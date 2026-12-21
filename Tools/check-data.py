@@ -56,6 +56,16 @@ EFFECTS = [
     "RevealsPh", "RevealsTrichomes", "ScaleStepGrams", "SeesVisitor", "WaterQuality",
 ]
 GRADES = ["Exotic", "Loud", "Good", "Mids", "Shake"]
+# Heat events, witnesses and responses each need code in the heat model
+# (Plugins/FeloniousSim/Source/FeloniousSim/Public/Heat/HeatModel.h). A new one is
+# a job for Claude: the name goes there and here in the same commit.
+HEAT_EVENTS = [
+    "SaleAtDoor", "VisitorAtNight", "ExtraVisitor", "NewFaceAtDoor", "SmellLeak", "LightLeakHour",
+    "NoiseHour", "PowerBillSpike", "GrowWasteInTrash", "DeliverySeesGrow", "LandlordSmellsGrow",
+    "RepairmanSeesGrow", "CustomerInTrouble", "UndercoverSale",
+]
+WITNESSES = ["Neighbor", "Landlord", "Police", "Utility", "DeliveryDriver", "Repairman"]
+RESPONSES = ["None", "NeighborComment", "InspectionNotice", "PatrolSlowsDown", "PoliceKnock", "WarningEnding"]
 
 TABLES = {
     "Core/DT_GameRules.csv": {
@@ -185,14 +195,14 @@ TABLES = {
         "DisplayName": ("text",),
         "HeatAdded": ("num", 0, 100),
         "FadeDays": ("num", 0.1, 365),
-        "NoticedBy": ("name",),
+        "NoticedBy": ("enum", WITNESSES),
         "Notes": ("text",),
     },
     "Heat/DT_HeatLevels.csv": {
         "Version": VERSION,
         "DisplayName": ("text",),
         "MinHeat": ("num", 0, 100),
-        "ResponseEvent": ("name",),
+        "ResponseEvent": ("enum", RESPONSES),
         "ChancePerDay": SHARE,
         "bOnlyOnce": ("bool",),
         "Notes": ("text",),
@@ -411,6 +421,17 @@ def main():
                 problem(f"{where}, row {name}", "only Light rows should have a LightOutput.")
             if row.get("Effect") == "None" and num(row, "EffectAmount"):
                 problem(f"{where}, row {name}", "EffectAmount is set but Effect is None.")
+
+    heat_events = rows_of("Heat/DT_HeatEvents.csv")
+    if heat_events is not None:
+        where = "Data/Heat/DT_HeatEvents.csv"
+        for name in heat_events:
+            if name not in HEAT_EVENTS:
+                problem(where, f"row {name} is not a heat event the game adds, so it would never happen. "
+                               "A new heat event needs code: ask Claude to add it to the heat model.")
+        for name in HEAT_EVENTS:
+            if name not in heat_events:
+                problem(where, f"has no row {name}. The heat model adds this event, so it needs its numbers here.")
 
     if levels:
         where = "Data/Heat/DT_HeatLevels.csv"

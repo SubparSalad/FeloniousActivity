@@ -1,7 +1,8 @@
 name: Simulation tests
 
-# Grows plants for hundreds of in-game days with the plant model and the real
-# data tables, and checks the results. No Unreal needed; runs in seconds.
+# Grows plants for hundreds of in-game days with the plant model, plays 14-day
+# demo runs through the heat model, all with the real data tables, and checks
+# the results. No Unreal needed; runs in seconds.
 # The same check runs on your PC with: bash Tools/test-sim.sh
 
 on:
