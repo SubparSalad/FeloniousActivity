@@ -162,5 +162,5 @@ A line the replay doesn't know is kept and ignored, so you can log anything else
 
 - **It doesn't record the picture.** It says they stood at the pot for a second and not where they looked before that. If you want that too, ask the tester whether you may record the screen, and keep the recording with the log.
 - **It doesn't know why.** That's what the sheet and the talk are for.
-- **It plays version one.** Heat, the police and the front business have their own models, and each will need its own lines when it reaches the game.
+- **It plays version one.** Heat, the police, the front business and skills have their own models. Each will need its own lines when it reaches the game, and a skill that changes a sale or a bag has to go on that line too. Until then the replay notices and says where.
 - **It's small.** A whole simulated week with every pinch in it is under 50 KB, so there's no reason to leave anything out.
