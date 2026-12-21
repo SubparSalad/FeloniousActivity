@@ -39,7 +39,7 @@ The knocks are one table in the sound script (`KNOCKS`), so a new visitor's knoc
 
 ### Sounds for the first ten minutes
 
-[How version one teaches itself](../docs/first-ten-minutes.md) asks for a sound on every first-time action and on every nudge for a player who stalls (its feature 17 row). These are those sounds. The lamp's hum is a loop, so it lives with the music and ambience in `SourceArt/Audio/`.
+[How version one teaches itself](../docs/first-ten-minutes.md) asks for a sound on every first-time action and on every nudge for a player who stalls (its feature 17 row). These are those sounds. The lamp's hum is a loop, so it comes with the music and ambience work instead.
 
 | When it plays | Files | Notes |
 | --- | --- | --- |

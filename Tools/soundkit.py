@@ -430,4 +430,4 @@ def make_backgrounds(items: list[dict], tool_name: str, only: str | None) -> Non
                 if old.get("Tool") == tool_name:
                     rows.setdefault(old["File"], old)
     update_asset_log(list(rows.values()), tool_name)
-    print(f"\nWrote {len(chosen)} files under SourceArt/Audio/ and updated SourceArt/asset-log.csv.")
+    print(f"\nWrote {len(chosen)} files under SourceArt/ and updated SourceArt/asset-log.csv.")
