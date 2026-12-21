@@ -1,0 +1,400 @@
+// The money side in the save. See EconomySaveSections.h.
+//
+// Each section lists its field numbers once, here. They are written into save
+// files: never change or reuse a number. A field that is no longer needed keeps
+// its number, commented as retired.
+
+#include "Saving/EconomySaveSections.h"
+
+#include "Saving/SaveSections.h"
+
+#include <algorithm>
+#include <cmath>
+#include <set>
+
+namespace SaveSim
+{
+	// If one of these fails to compile, a field was added to the selling model's state.
+	// Add it to the matching Write and Read below with a new field number, then update
+	// the size here. That keeps every field in the save. (FEconomy itself holds lists,
+	// whose size differs between compilers; the round-trip test covers its fields.)
+	static_assert(sizeof(EconomySim::FCustomerState) == 24, "EconomySim::FCustomerState changed: save its new field in EconomySaveSections.cpp, then update this size.");
+	static_assert(sizeof(EconomySim::FOrder) == 72, "EconomySim::FOrder changed: save its new field in EconomySaveSections.cpp, then update this size.");
+	static_assert(sizeof(EconomySim::FBillState) == 8, "EconomySim::FBillState changed: save its new field in EconomySaveSections.cpp, then update this size.");
+	static_assert(sizeof(EconomySim::FDayLedger) == 48, "EconomySim::FDayLedger changed: save its new field in EconomySaveSections.cpp, then update this size.");
+
+	namespace
+	{
+		namespace MoneyField
+		{
+			constexpr std::uint16_t Minute = 1;       // the in-game minute the economy has reached
+			constexpr std::uint16_t Cash = 2;
+			constexpr std::uint16_t PricePerGram = 3;
+			constexpr std::uint16_t Today = 4;        // ledger object
+			constexpr std::uint16_t Yesterday = 5;    // ledger object
+		}
+
+		// Inside a ledger object.
+		namespace LedgerField
+		{
+			constexpr std::uint16_t Day = 1;
+			constexpr std::uint16_t MoneyIn = 2;
+			constexpr std::uint16_t MoneyOut = 3;
+			constexpr std::uint16_t BagsSold = 4;
+			constexpr std::uint16_t GramsSold = 5;
+			constexpr std::uint16_t OrdersTexted = 6;
+			constexpr std::uint16_t CustomersLost = 7;
+			constexpr std::uint16_t CashAtEnd = 8;
+		}
+
+		namespace OrdersField
+		{
+			constexpr std::uint16_t Customer = 1;    // one object per regular, repeated
+			constexpr std::uint16_t Order = 2;       // one object per open order, repeated, oldest first
+			constexpr std::uint16_t NextOrderId = 3;
+			constexpr std::uint16_t RandomState = 4;
+		}
+
+		// Inside a customer object.
+		namespace CustomerField
+		{
+			constexpr std::uint16_t Name = 1;        // DT_Customers row
+			constexpr std::uint16_t Urge = 2;
+			constexpr std::uint16_t BudgetLeft = 3;
+			constexpr std::uint16_t HasTexted = 4;
+			constexpr std::uint16_t Visits = 5;
+		}
+
+		// Inside an order object.
+		namespace OrderField
+		{
+			constexpr std::uint16_t Id = 1;
+			constexpr std::uint16_t Customer = 2;    // DT_Customers row
+			constexpr std::uint16_t Package = 3;     // DT_PackageSizes row
+			constexpr std::uint16_t Status = 4;      // EconomySim::EOrderStatus as a number
+			constexpr std::uint16_t FirstOrder = 5;
+			constexpr std::uint16_t TextMinute = 6;
+			constexpr std::uint16_t VisitMinute = 7;
+			constexpr std::uint16_t LeaveMinute = 8;
+			constexpr std::uint16_t BagGrams = 9;
+			constexpr std::uint16_t BagGrade = 10;   // PlantSim::EGrade as a number
+			constexpr std::uint16_t AskPrice = 11;
+			constexpr std::uint16_t OfferPrice = 12;
+			constexpr std::uint16_t MiddlePrice = 13;
+		}
+
+		namespace BillsField
+		{
+			constexpr std::uint16_t Bill = 1;        // one object per bill, repeated
+			constexpr std::uint16_t Evicted = 2;
+		}
+
+		// Inside a bill object.
+		namespace BillField
+		{
+			constexpr std::uint16_t Name = 1;        // DT_Bills row
+			constexpr std::uint16_t NextDueDay = 2;
+			constexpr std::uint16_t DaysLate = 3;
+		}
+
+		// The shared OpenSection, plus a check that the section is there at all: the
+		// money side is three sections that only make sense together.
+		bool Open(const FSection* Section, std::uint16_t CurrentVersion, const char* What, FFieldReader& OutReader, std::string& OutProblem)
+		{
+			if (Section == nullptr)
+			{
+				OutProblem = std::string("The save has no ") + What + ", so the money side is incomplete.";
+				return false;
+			}
+			return OpenSection(*Section, CurrentVersion, What, OutReader, OutProblem);
+		}
+
+		template <typename RowType>
+		int IndexByName(const std::vector<RowType>& Rows, const std::string& Name)
+		{
+			for (size_t Index = 0; Index < Rows.size(); ++Index)
+			{
+				if (Rows[Index].Name == Name)
+				{
+					return static_cast<int>(Index);
+				}
+			}
+			return -1;
+		}
+
+		template <typename RowType>
+		std::string NameOf(const std::vector<RowType>& Rows, int Index)
+		{
+			return Index >= 0 && Index < static_cast<int>(Rows.size()) ? Rows[static_cast<size_t>(Index)].Name : std::string();
+		}
+
+		void WriteLedger(FFieldWriter& Out, std::uint16_t Tag, const EconomySim::FDayLedger& Ledger)
+		{
+			FFieldWriter Object;
+			Object.WriteInt32(LedgerField::Day, Ledger.Day);
+			Object.WriteInt64(LedgerField::MoneyIn, Ledger.MoneyIn);
+			Object.WriteInt64(LedgerField::MoneyOut, Ledger.MoneyOut);
+			Object.WriteInt32(LedgerField::BagsSold, Ledger.BagsSold);
+			Object.WriteFloat(LedgerField::GramsSold, Ledger.GramsSold);
+			Object.WriteInt32(LedgerField::OrdersTexted, Ledger.OrdersTexted);
+			Object.WriteInt32(LedgerField::CustomersLost, Ledger.CustomersLost);
+			Object.WriteInt64(LedgerField::CashAtEnd, Ledger.CashAtEnd);
+			Out.WriteObject(Tag, Object);
+		}
+
+		bool ReadLedger(const FFieldReader& In, std::uint16_t Tag, EconomySim::FDayLedger& Out)
+		{
+			FFieldReader Object;
+			if (!In.ReadObject(Tag, Object))
+			{
+				return true; // not saved: keeps its fresh value
+			}
+			EconomySim::FDayLedger Ledger = Out;
+			Object.ReadInt32(LedgerField::Day, Ledger.Day);
+			Object.ReadInt64(LedgerField::MoneyIn, Ledger.MoneyIn);
+			Object.ReadInt64(LedgerField::MoneyOut, Ledger.MoneyOut);
+			Object.ReadInt32(LedgerField::BagsSold, Ledger.BagsSold);
+			Object.ReadFloat(LedgerField::GramsSold, Ledger.GramsSold);
+			Object.ReadInt32(LedgerField::OrdersTexted, Ledger.OrdersTexted);
+			Object.ReadInt32(LedgerField::CustomersLost, Ledger.CustomersLost);
+			Object.ReadInt64(LedgerField::CashAtEnd, Ledger.CashAtEnd);
+			const bool bSensible = Ledger.Day >= 0 && Ledger.MoneyIn >= 0 && Ledger.MoneyOut >= 0 && Ledger.BagsSold >= 0
+				&& std::isfinite(Ledger.GramsSold) && Ledger.GramsSold >= 0.f && Ledger.OrdersTexted >= 0
+				&& Ledger.CustomersLost >= 0 && Ledger.CashAtEnd >= 0;
+			if (!bSensible)
+			{
+				return false;
+			}
+			Out = Ledger;
+			return true;
+		}
+	}
+
+	FEconomySave WriteEconomy(const EconomySim::FEconomy& Economy, const EconomySim::FSetup& Setup)
+	{
+		FEconomySave Save;
+
+		FFieldWriter Money;
+		Money.WriteInt64(MoneyField::Minute, Economy.Minute);
+		Money.WriteInt64(MoneyField::Cash, Economy.Cash);
+		Money.WriteInt64(MoneyField::PricePerGram, Economy.PricePerGram);
+		WriteLedger(Money, MoneyField::Today, Economy.Today);
+		WriteLedger(Money, MoneyField::Yesterday, Economy.Yesterday);
+		Save.Money = FinishSection(MoneyVersion, Money);
+
+		FFieldWriter Orders;
+		for (size_t Index = 0; Index < Economy.Customers.size() && Index < Setup.Customers.size(); ++Index)
+		{
+			const EconomySim::FCustomerState& State = Economy.Customers[Index];
+			FFieldWriter Customer;
+			Customer.WriteString(CustomerField::Name, Setup.Customers[Index].Name);
+			Customer.WriteDouble(CustomerField::Urge, State.Urge);
+			Customer.WriteInt64(CustomerField::BudgetLeft, State.BudgetLeft);
+			Customer.WriteBool(CustomerField::HasTexted, State.bHasTexted);
+			Customer.WriteInt32(CustomerField::Visits, State.Visits);
+			Orders.WriteObject(OrdersField::Customer, Customer);
+		}
+		for (const EconomySim::FOrder& Order : Economy.Orders)
+		{
+			FFieldWriter Object;
+			Object.WriteInt32(OrderField::Id, Order.Id);
+			Object.WriteString(OrderField::Customer, NameOf(Setup.Customers, Order.Customer));
+			Object.WriteString(OrderField::Package, NameOf(Setup.PackageSizes, Order.Package));
+			Object.WriteInt32(OrderField::Status, static_cast<std::int32_t>(Order.Status));
+			Object.WriteBool(OrderField::FirstOrder, Order.bFirstOrder);
+			Object.WriteInt64(OrderField::TextMinute, Order.TextMinute);
+			Object.WriteInt64(OrderField::VisitMinute, Order.VisitMinute);
+			Object.WriteInt64(OrderField::LeaveMinute, Order.LeaveMinute);
+			Object.WriteFloat(OrderField::BagGrams, Order.Bag.Grams);
+			Object.WriteInt32(OrderField::BagGrade, static_cast<std::int32_t>(Order.Bag.Grade));
+			Object.WriteInt64(OrderField::AskPrice, Order.AskPrice);
+			Object.WriteInt64(OrderField::OfferPrice, Order.OfferPrice);
+			Object.WriteInt64(OrderField::MiddlePrice, Order.MiddlePrice);
+			Orders.WriteObject(OrdersField::Order, Object);
+		}
+		Orders.WriteInt32(OrdersField::NextOrderId, Economy.NextOrderId);
+		Orders.WriteUInt64(OrdersField::RandomState, Economy.RandomState);
+		Save.Orders = FinishSection(OrdersVersion, Orders);
+
+		FFieldWriter Bills;
+		for (size_t Index = 0; Index < Economy.Bills.size() && Index < Setup.Bills.size(); ++Index)
+		{
+			FFieldWriter Bill;
+			Bill.WriteString(BillField::Name, Setup.Bills[Index].Name);
+			Bill.WriteInt32(BillField::NextDueDay, Economy.Bills[Index].NextDueDay);
+			Bill.WriteInt32(BillField::DaysLate, Economy.Bills[Index].DaysLate);
+			Bills.WriteObject(BillsField::Bill, Bill);
+		}
+		Bills.WriteBool(BillsField::Evicted, Economy.bEvicted);
+		Save.Bills = FinishSection(BillsVersion, Bills);
+
+		return Save;
+	}
+
+	std::vector<FChange> EconomyChanges(const FEconomySave& Save)
+	{
+		std::vector<FChange> Changes(3);
+		Changes[0].Id = FSectionId{ Section::Money, "" };
+		Changes[0].Section = Save.Money;
+		Changes[1].Id = FSectionId{ Section::Orders, "" };
+		Changes[1].Section = Save.Orders;
+		Changes[2].Id = FSectionId{ Section::Bills, "" };
+		Changes[2].Section = Save.Bills;
+		return Changes;
+	}
+
+	bool ReadEconomy(const FSection* MoneySection, const FSection* OrdersSection, const FSection* BillsSection, const EconomySim::FSetup& Setup,
+		EconomySim::FEconomy& InOut, std::vector<std::string>& OutNotes, std::string& OutProblem)
+	{
+		FFieldReader Money;
+		FFieldReader Orders;
+		FFieldReader Bills;
+		if (!Open(MoneySection, MoneyVersion, "cash jar", Money, OutProblem)
+			|| !Open(OrdersSection, OrdersVersion, "customers and orders", Orders, OutProblem)
+			|| !Open(BillsSection, BillsVersion, "rent and bills", Bills, OutProblem))
+		{
+			return false;
+		}
+
+		if (InOut.Customers.size() != Setup.Customers.size() || InOut.Bills.size() != Setup.Bills.size())
+		{
+			OutProblem = "The money side can only be loaded into a fresh economy made from the same data tables.";
+			return false;
+		}
+
+		// Read into a copy, so a refused save leaves the fresh economy untouched.
+		EconomySim::FEconomy Economy = InOut;
+		std::vector<std::string> Notes;
+
+		// ---- Money ----
+		Money.ReadInt64(MoneyField::Minute, Economy.Minute);
+		Money.ReadInt64(MoneyField::Cash, Economy.Cash);
+		EconomySim::FCents Price = Economy.PricePerGram;
+		Money.ReadInt64(MoneyField::PricePerGram, Price);
+		if (Economy.Minute < 0 || Economy.Cash < 0 || Price < 0
+			|| !ReadLedger(Money, MoneyField::Today, Economy.Today) || !ReadLedger(Money, MoneyField::Yesterday, Economy.Yesterday))
+		{
+			OutProblem = "The cash jar in the save is damaged.";
+			return false;
+		}
+		// The price limits are tuning, so a patch that moves them reaches the saved price too.
+		EconomySim::SetPricePerGram(Economy, Setup, Price);
+
+		// ---- Customers ----
+		for (const FFieldReader& Object : Orders.ReadObjects(OrdersField::Customer))
+		{
+			std::string Name;
+			Object.ReadString(CustomerField::Name, Name);
+			const int Index = IndexByName(Setup.Customers, Name);
+			if (Index < 0)
+			{
+				Notes.push_back("The save's customer " + Name + " is no longer in DT_Customers, so they were left out.");
+				continue;
+			}
+			EconomySim::FCustomerState State = Economy.Customers[static_cast<size_t>(Index)];
+			Object.ReadDouble(CustomerField::Urge, State.Urge);
+			Object.ReadInt64(CustomerField::BudgetLeft, State.BudgetLeft);
+			Object.ReadBool(CustomerField::HasTexted, State.bHasTexted);
+			Object.ReadInt32(CustomerField::Visits, State.Visits);
+			if (!std::isfinite(State.Urge) || State.Urge < 0.0 || State.BudgetLeft < 0 || State.Visits < 0)
+			{
+				OutProblem = "A customer in the save is damaged.";
+				return false;
+			}
+			Economy.Customers[static_cast<size_t>(Index)] = State;
+		}
+
+		// ---- Open orders ----
+		Economy.Orders.clear();
+		std::set<int> Ids;
+		int HighestId = 0;
+		for (const FFieldReader& Object : Orders.ReadObjects(OrdersField::Order))
+		{
+			EconomySim::FOrder Order;
+			std::string Customer;
+			std::string Package;
+			std::int32_t Status = -1;
+			std::int32_t Grade = static_cast<std::int32_t>(Order.Bag.Grade);
+			Object.ReadInt32(OrderField::Id, Order.Id);
+			Object.ReadString(OrderField::Customer, Customer);
+			Object.ReadString(OrderField::Package, Package);
+			Object.ReadInt32(OrderField::Status, Status);
+			Object.ReadBool(OrderField::FirstOrder, Order.bFirstOrder);
+			Object.ReadInt64(OrderField::TextMinute, Order.TextMinute);
+			Object.ReadInt64(OrderField::VisitMinute, Order.VisitMinute);
+			Object.ReadInt64(OrderField::LeaveMinute, Order.LeaveMinute);
+			Object.ReadFloat(OrderField::BagGrams, Order.Bag.Grams);
+			Object.ReadInt32(OrderField::BagGrade, Grade);
+			Object.ReadInt64(OrderField::AskPrice, Order.AskPrice);
+			Object.ReadInt64(OrderField::OfferPrice, Order.OfferPrice);
+			Object.ReadInt64(OrderField::MiddlePrice, Order.MiddlePrice);
+			const bool bSensible = Order.Id > 0 && Ids.count(Order.Id) == 0
+				&& Status >= static_cast<std::int32_t>(EconomySim::EOrderStatus::Planned)
+				&& Status <= static_cast<std::int32_t>(EconomySim::EOrderStatus::Haggling)
+				&& Grade >= 0 && Grade < EconomySim::GradeCount
+				&& std::isfinite(Order.Bag.Grams) && Order.Bag.Grams >= 0.f
+				&& Order.TextMinute >= 0 && Order.VisitMinute >= 0 && Order.LeaveMinute >= 0
+				&& Order.AskPrice >= 0 && Order.OfferPrice >= 0 && Order.MiddlePrice >= 0;
+			if (!bSensible)
+			{
+				OutProblem = "An order in the save is damaged.";
+				return false;
+			}
+			Ids.insert(Order.Id);
+			HighestId = std::max(HighestId, Order.Id);
+			Order.Customer = IndexByName(Setup.Customers, Customer);
+			Order.Package = IndexByName(Setup.PackageSizes, Package);
+			if (Order.Customer < 0 || Order.Package < 0)
+			{
+				Notes.push_back("An order from " + Customer + " for " + Package + " no longer matches the data tables, so it was left out.");
+				continue;
+			}
+			Order.Status = static_cast<EconomySim::EOrderStatus>(Status);
+			Order.Bag.Grade = static_cast<PlantSim::EGrade>(Grade);
+			Economy.Orders.push_back(Order);
+		}
+		Orders.ReadInt32(OrdersField::NextOrderId, Economy.NextOrderId);
+		Economy.NextOrderId = std::max(Economy.NextOrderId, HighestId + 1); // a new order never reuses an id
+		Orders.ReadUInt64(OrdersField::RandomState, Economy.RandomState);
+
+		// ---- Bills ----
+		const int Today = EconomySim::DayOf(Economy.Minute);
+		std::vector<bool> FromSave(Setup.Bills.size(), false);
+		for (const FFieldReader& Object : Bills.ReadObjects(BillsField::Bill))
+		{
+			std::string Name;
+			Object.ReadString(BillField::Name, Name);
+			const int Index = IndexByName(Setup.Bills, Name);
+			if (Index < 0)
+			{
+				Notes.push_back("The save's bill " + Name + " is no longer in DT_Bills, so it was left out.");
+				continue;
+			}
+			EconomySim::FBillState State = Economy.Bills[static_cast<size_t>(Index)];
+			Object.ReadInt32(BillField::NextDueDay, State.NextDueDay);
+			Object.ReadInt32(BillField::DaysLate, State.DaysLate);
+			if (State.NextDueDay < 1 || State.DaysLate < 0)
+			{
+				OutProblem = "A bill in the save is damaged.";
+				return false;
+			}
+			Economy.Bills[static_cast<size_t>(Index)] = State;
+			FromSave[static_cast<size_t>(Index)] = true;
+		}
+		// A bill added to the tables since this run began starts at its next due day from today.
+		for (size_t Index = 0; Index < Setup.Bills.size(); ++Index)
+		{
+			EconomySim::FBillState& State = Economy.Bills[Index];
+			const int Interval = std::max(1, Setup.Bills[Index].IntervalDays);
+			while (!FromSave[Index] && State.NextDueDay < Today)
+			{
+				State.NextDueDay += Interval;
+			}
+		}
+		Bills.ReadBool(BillsField::Evicted, Economy.bEvicted);
+
+		InOut = Economy;
+		OutNotes.insert(OutNotes.end(), Notes.begin(), Notes.end());
+		return true;
+	}
+}

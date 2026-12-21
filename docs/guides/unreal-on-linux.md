@@ -74,7 +74,7 @@ Not needed yet: stage 1 is gray boxes. When it is:
 | *Can't find Unreal Engine at…* | Unreal isn't at `~/UnrealEngine/5.9`. Move it there, or set `UE_ROOT` as in [Project setup step 3](project-setup.md#3-install-unreal-engine-59-for-linux) |
 | Mouse clicks do nothing, menus open in the wrong place, or pop-ups vanish | Start the editor with `bash Tools/open-editor.sh` or the app launcher, which use X11 mode. If you started `UnrealEditor` by hand, put `SDL_VIDEODRIVER=x11` in front |
 | The editor broke after a system update (black or flickering viewport, crashes on start) | Roll back to the snapshot you took before updating, as in [Project setup](project-setup.md#habits-that-keep-linux-stable), then ask Claude which package changed |
-| The mouse is trapped while playing | **Shift+F1**. **Esc** stops playing |
+| The mouse is trapped while playing | **Shift+F1**. **Esc** stops playing (**Shift+Esc** once you've done [build week 3](build-weeks/weeks-01-04.md#part-7-esc-and-a-pause-menu)) |
 | The first open takes ages | Shaders are compiling; there's a counter in the bottom right. Let it finish. It's much faster afterwards |
 | The room is flat and dark, with no light bouncing | Turn on SM6 (above). Make walls at least 20 cm thick. Check exposure, as in [session 4](first-month/week-1.md#session-4-light-a-dark-room) |
 | The editor crashed | Close the crash reporter. Then ask Claude: *"The editor crashed. Read the newest files in Saved/Logs and Saved/Crashes and tell me why."* Each start renames the previous log with `backup` and the date in its name, so the crash's log is still there after you reopen |
