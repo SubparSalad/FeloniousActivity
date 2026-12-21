@@ -41,7 +41,7 @@ The shell is exactly week 3's, so type the session's own tables. They're also th
 
 If your numbers match the table, well done. If they don't, find the step where they part.
 
-**2. The front door.** Week 3 has a plain slab here. If you've imported PR 7's models (step 6 below), use `SM_FrontDoor` from the **Studio/Props** table instead: its pivot is the hinge, so later the door can swing by turning it.
+**2. The front door.** Week 3 has a plain slab here. If you've imported the gray-box models (step 6 below), use `SM_FrontDoor` from the **Studio/Props** table instead: its pivot is the hinge, so later the door can swing by turning it.
 
 **3. The window.** The `Window_Blocker` row in **Studio/Shell**. For a Blocking Volume, type its size into **Brush Settings** (X 120, Y 20, Z 120) instead of scaling it.
 
@@ -49,7 +49,7 @@ If your numbers match the table, well done. If they don't, find the step where t
 
 **5. Outliner folders.** Put each actor in the folder its table names: `Studio/Shell`, `Studio/Closet`, `Studio/Props` and so on.
 
-**6. The models.** PR 7's 24 gray-box models are in `SourceArt/`. The [SourceArt guide](../../SourceArt/README.md#importing-into-unreal) says to import each one with the feature that uses it, not all at once. For a first walk-through, import the door and the props you want to see; for the rest, a cube at the model's size is fine until its feature comes.
+**6. The models.** The 24 gray-box models are in `SourceArt/`. The [SourceArt guide](../../SourceArt/README.md#importing-into-unreal) says to import each one with the feature that uses it, not all at once. For a first walk-through, import the door and the props you want to see; for the rest, a cube at the model's size is fine until its feature comes.
 
 **Check the first model's orientation.** The table assumes how the models come in, and nobody has checked that in Unreal yet. So check it with the first model before placing the rest:
 

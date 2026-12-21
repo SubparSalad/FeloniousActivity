@@ -21,7 +21,7 @@ PowerIncrease,"How much the electric bill went up, as a percent.",DT_Bills
 Price,The player's asking price for this order.,the price set on the phone
 PriceHigh,The top of the usual street price for a bag.,DT_Customers
 PriceLow,The bottom of the usual street price for a bag.,DT_Customers
-ProductName,The name the player gave the product being sold. Plumber's fronted ounce is always Plumber's Choice.,the naming box
+ProductName,"The name the player gave the product being sold. Product from the stash jar in the closet is always Plumber's Choice: version one's free 8 g, and Plumber's fronted ounce from version 4.",the naming box
 Rent,Weekly rent.,Rent in DT_Bills
 RentDay,The day of the week rent is due.,DT_Bills
 RentIncrease,How much rent goes up after Pruitt sees something new.,DT_Bills

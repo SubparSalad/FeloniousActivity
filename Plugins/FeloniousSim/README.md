@@ -2,7 +2,7 @@
 
 The game's simulation code: the plant, saving and loading, the heat that builds up around the player's home, selling and money, crafting (trimming, weighing and bagging, and every later recipe), money washing for stage 3 (dirty and clean money, a front business, the Cover meter and the money signals police notice), and the case file for stage 2 (the case police build from evidence, the warrants a judge signs, and what an arrest hands on to court). It is a plugin inside the project, so it can grow on its own and be tested without opening Unreal.
 
-**Status:** the plant, save, heat, selling, crafting, money-washing and case file code is written and tested (`bash Tools/test-sim.sh`, 248 tests), and a week-long playthrough plays them all together. The Unreal parts (the components, the data table rows and the save subsystem) have not been built in Unreal yet, and crafting has no Unreal parts yet: its row structs are in [Data/row-structs.md](../../Data/row-structs.md), and its component comes in build weeks 10 to 12. The plugin is switched off until build week 5, so it can't break the project before then. Heat belongs to demo version 2, so nothing in version one uses it; the economy component waits for build week 14, when the phone starts buzzing. Money washing belongs to the stage 3 slice and is switched off in every one-room demo preset; it has no Unreal parts yet. The case file belongs to stage 2 and is switched off in every one-room demo preset too; its data rows are written, its component isn't.
+**Status:** the plant, save, heat, selling, regulars' memory, crafting, money-washing and case file code is written and tested (`bash Tools/test-sim.sh`, 269 tests), and a week-long playthrough plays them all together. The Unreal parts (the components, the data table rows and the save subsystem) have not been built in Unreal yet, and crafting has no Unreal parts yet: its row structs are in [Data/row-structs.md](../../Data/row-structs.md), and its component comes in build weeks 10 to 12. The plugin is switched off until build week 1, when the Unreal project first needs it, so it can't break the project before then. Heat belongs to demo version 2, so nothing in version one uses it; the economy component waits for build week 14, when the phone starts buzzing. Money washing belongs to the stage 3 slice and is switched off in every one-room demo preset; it has no Unreal parts yet. The case file belongs to stage 2 and is switched off in every one-room demo preset too; its data rows are written, its component isn't.
 
 ## What's in it
 
@@ -13,10 +13,11 @@ The game's simulation code: the plant, saving and loading, the heat that builds 
 | Data table rows | `Public/Growing/PlantDataRows.h` | The row types for the data tables `DT_PlantStrains` and `DT_PlantRules`, and the types Blueprints see. |
 | Plant component | `Public/Growing/PlantGrowthComponent.h` | Goes on the pot Blueprint (`BP_Plant`). Runs the plant on the server and sends every player what the plant looks like. |
 | Batch component | `Public/Growing/ProductBatchComponent.h` | Goes on whatever holds harvested buds (a drying line, a jar). Runs drying and curing, and hands out buds for bagging. |
-| Saving | `Public/Saving/` and `Private/Saving/` | Saves the game as it changes and loads it back, safely, crashes included. The plain C++ part (`SaveStore.h`, `SaveSections.h`, `HeatSaveSections.h`, `ProductSaveSections.h`) is tested without Unreal; `SaveGameSubsystem.h` connects it to the game. See [Saving.md](Saving.md). |
+| Saving | `Public/Saving/` and `Private/Saving/` | Saves the game as it changes and loads it back, safely, crashes included. The plain C++ part (`SaveStore.h`, `SaveSections.h`, `HeatSaveSections.h`, `ProductSaveSections.h`, `EconomySaveSections.h`, `RegularsSave.h`) is tested without Unreal; `SaveGameSubsystem.h` connects it to the game. See [Saving.md](Saving.md). |
 | Heat model | `Public/Heat/HeatModel.h` and `Private/Heat/HeatModel.cpp` | The rules of heat in plain C++, with no Unreal code: what raises suspicion (smell, light, noise, visitors, sales, the power bill and what people see), how it fades, and what each heat level sets off. Demo version 2. |
 | Heat data rows | `Public/Heat/HeatDataRows.h` | The row types for `DT_HeatEvents`, `DT_HeatLevels` and `DT_HeatRules`, and the step that copies them into the heat model. |
 | Selling model | `Public/Economy/EconomyModel.h` and `Private/Economy/EconomyModel.cpp` | Selling and money in plain C++, with no Unreal code: order texts, the knock at the door, your price and one round of haggling, the cash jar, weekly rent and the day's money. |
+| Regulars' memory | `Public/Economy/RegularsModel.h` and `Private/Economy/RegularsModel.cpp` | Demo version 3, in plain C++: each regular's trust in you and a short diary of what you did, how memories fade, and how trust changes their orders, prices, tips, referrals, credit and lines. The selling model calls it at each step; it changes nothing until `DT_TrustRules` switches it on. Saved as section 33 (`Public/Saving/RegularsSave.h`), in the same save action as the money side. |
 | Economy data rows | `Public/Core/GameRulesRow.h` and `Public/Economy/EconomyDataRows.h` | The row types for `DT_GameRules` and the economy tables, and the types Blueprints see of orders, events and the day's summary. |
 | Economy component | `Public/Economy/EconomyComponent.h` | Goes on the game state. Runs selling and money on the server and sends every player the cash, the price, the open orders and what just happened. |
 | Crafting model | `Public/Crafting/CraftModel.h` and `Private/Crafting/CraftModel.cpp` | The rules of crafting in plain C++: a recipe's hands-on steps each score a number against a target window, add up to a finish from 0 to 1, can set off a hazard if overdone, and give practice toward a skill. Also version one's scale: handfuls, pinches and crumbs onto the pan, a reading rounded to the scale's step, and a sealed bag that keeps its true weight and the batch's report card. |
@@ -78,6 +79,37 @@ The selling model reads `Data/Core/DT_GameRules.csv` (the `VersionOne` row) and 
 - **The jar and rent.** Sales go into the jar. The phone reminds you the morning before rent, and rent comes out when its day ends. If the jar is short the run ends with an eviction (`EvictionDaysLate` 0 in version one).
 - **Lines.** Every event names the situation in `Data/Story/DT_Barks.csv` to pick a line from, such as `Haggle` or `Thanks`.
 - **Same seed, same week.** One random stream drives who texts when and who walks, and it is saved, so loading a save can't re-roll a customer walking away. Ticking the clock every minute, every hour or jumping a whole night gives exactly the same result.
+
+## How regulars remember, in short (demo version 3)
+
+Version 3's test is "a regular acts differently on day 5 because of day 2". The memory code reads `Data/Economy/DT_TrustRules.csv` (one row, `Demo`) and `DT_TrustEvents.csv` (one row per thing a regular can remember), plus the memory columns of `DT_Customers`. It is off unless the `Demo` row's Version is at or below the game's demo version, and while it is off, versions 1 and 2 play event for event as they did before it existed: a test plays 40 runs of 21 days of version one and checks a fingerprint of every event against one taken before the memory code was written.
+
+- **Trust.** Each regular starts at their `StartingTrust` (0 to 100). At that trust they behave exactly as their `DT_Customers` row says. Higher or lower, trust moves them in a straight line toward the `AtZeroTrust` or `AtFullTrust` numbers of `DT_TrustRules`.
+- **What they remember.** A fair or light or generous bag; opening the door on time (`OnTimeMinutes`), late, or not at all; being sent away; answering an order slowly (`ReplyWithinMinutes`) or never; paying more or less per gram than last time, and getting a better or worse grade; being given credit, or refused it. Each is a row of `DT_TrustEvents`: it changes trust by `TrustChange` once, the moment it happens, and goes in the regular's diary.
+- **Fading.** A memory starts as vivid as its trust change and halves every `HalfLifeDays` in-game days. Fainter than `ForgetBelow` and it's forgotten, though the trust it changed stays changed. The diary holds `MaxMemories`; when it's full the faintest goes.
+- **What they say.** While a memory is at least `LineMinStrength` vivid, it picks their next order text (`OrderLine`, such as `OrderAfterLightBag`) and their next hello at the door (`DoorLine`), in their own voice from `DT_Barks`. The same memory comes up again on the same channel at most every `LineCooldownDays`. Credit only comes up while they still owe it. The event still carries the usual line, for a regular who has no line for the memory.
+- **Orders.** Trust scales how often they want to buy (`OrdersAtZeroTrust` to `OrdersAtFullTrust`); below `StopsOrderingBelowTrust` they stop texting.
+- **Prices.** Trust scales what they pay without haggling and their haggle limit (`PayAtZeroTrust` to `PayAtFullTrust`), and how likely they walk if you hold your price (`WalkAwayAtZeroTrust` to `WalkAwayAtFullTrust`).
+- **The door.** Left knocking `WaitingTextMinutes`, they text from outside (`Waiting`); if nobody opens they give up with a `GaveUp` text and remember the missed meeting.
+- **Credit.** Short of money, a regular with `AsksForCreditChance` and at least `CreditFromTrust` trust may ask to pay later, at most once a week. Accept and the bag goes on the book: no cash, the day's summary shows it as credit given. They pay it back from their next cash sale, before anything else.
+- **Tips.** From `TipFromTrust`, a sale can come with a tip, more often the more they trust you (up to `TipChanceAtFullTrust` at 100): `TipPercent` of the price, in whole dollars, at least $1, and never more than they have left.
+- **Friends.** A regular at `ReferralFromTrust` or above can send the friend whose row names them in `ReferredBy` (Nadia sends Wren, Kai sends Tobes), with their `ReferralChancePerWeek` scaled by trust and by the word of mouth of what they remember. The friend can text from the next day, and starts with a share (`ReferralTrustShare`) of the trust the regular gained or lost with you. Before being sent, a friend never texts.
+- **Its own dice.** Memory rolls its own random stream, so switching it on never moves version one's rolls, and it is saved with the regulars, so a reload can't re-roll a tip.
+- **For other systems.** `RecordTrustEvent` lets another system add a memory, such as a bad batch making someone sick once version 4 brings mold.
+
+What the tests measured on the version 3 tables: a 1 g light bag for Lenny on day 2 makes his next text, on day 4, bring it up, and the two runs play differently for him from then on. A light bag colors lines for about 12 days and is forgotten after 20. Over 10 four-week runs Nadia texts 60 times at trust 90, 40 at her starting 40 and 30 at 15. Holding $13 a gram, a trusting Nadia walks 11 times in 300 and a wary one 120. A steady player who is never late and bags exactly sees about one tip a run, in weeks 3 and 4, once trust has built up.
+
+### Where the "regulars keep a diary" page would take this
+
+[Mechanics page 7](../../docs/mechanics/07-regulars-keep-a-diary.md) isn't kept or cut yet. This is the plain version the demo plan needs, built so the page's ideas slot in without changing saves:
+
+- **How much each regular cares** about each kind of memory (Nadia about weight and time, Lenny about credit): a per-regular multiplier on `TrustChange` and the line threshold, as a new `DT_Customers` column or a small table.
+- **MadeItRight:** an exact bag after a light one could weaken the light-bag memory instead of only adding a fair one, so a regular stops bringing it up once you've made up for it.
+- **Grudge floors:** a missed meeting or a bad batch could set a trust ceiling that only fades with the memory.
+- **Story tags from memories:** a `Remembered` event already goes out for each memory; the story system could set a tag from it for later scenes.
+- **Memories through word of mouth:** a friend sent by a regular could start with a faded copy of the referrer's strongest memories, not only a share of their trust.
+- **Plus-ones (#295):** Kai bringing Tobes along to the door, instead of only sending him.
+- `MeetingWindowHours` in `DT_Customers` waits for the meeting-window idea (#101); today the door wait is `DoorWaitMinutes` for everyone.
 
 ## How crafting works, in short
 
@@ -146,9 +178,9 @@ The reloads go through the real save code, the way the game will use it. Each ac
 bash Tools/test-sim.sh
 ```
 
-It needs a C++ compiler, which CachyOS has once `base-devel` is installed (`sudo pacman -S --needed base-devel`). It takes under half a minute and ends with `248 of 248 tests passed.` GitHub runs it on every push too.
+It needs a C++ compiler, which CachyOS has once `base-devel` is installed (`sudo pacman -S --needed base-devel`). It takes under half a minute and ends with `269 of 269 tests passed.` GitHub runs it on every push too.
 
-## Switch it on in Unreal (build week 5)
+## Switch it on in Unreal (build week 1)
 
 These steps are written ahead of time and haven't been tried in the editor yet. Claude will help with any build errors.
 
@@ -190,6 +222,23 @@ These steps are also written ahead of time and haven't been tried in the editor 
 
 Selling isn't joined to the rest yet. The scale and the bags (build weeks 11 and 12) will hand the server's own sealed bag to `OfferSealedBag` in C++, so the customer always gets the bag's true weight and sealed grade, never a number from a player's game. The game clock (build week 4) will call **Advance To Minute** instead of the test clock. With **Save And Load** ticked (build week 20), the economy saves the jar, the regulars, the orders and the rent as they change, and a run carries on after a restart; see [Saving.md](Saving.md).
 
+## Try regulars who remember in Unreal (demo version 3)
+
+Also written ahead of time and not tried in the editor yet. Do the selling steps above first, with `BP_EconomyTest`.
+
+1. **Import two more tables** into `Content/FeloniousActivity/Data`: `Data/Economy/DT_TrustRules.csv` as **Trust Rules Row** and `Data/Economy/DT_TrustEvents.csv` as **Trust Event Row**. Reimport `Data/Story/DT_Barks.csv` too, which gained the regulars' memory lines.
+2. **Switch memory on.** On the Economy component, under **Regulars**, set **Trust Rules** to `DT_TrustRules` / `Demo` and **Trust Events** to `DT_TrustEvents`. There is no version 3 preset in `DT_GameRules` yet, so under **Debug** set **Play As Demo Version** to `3`: version one's rules with version 3's customers and memory. Set it back to `0` and memory is off again, even with the tables set.
+3. **Short Lenny.** In the test Blueprint from step 3 above, change **Offer Bag**'s **Grams** to `6`. Lenny orders a quarter (7 g), so his bags are light; Kai's and Nadia's eighths (3.5 g) are generous. Add the event's **Memory Line** and **Trust Event** to the Print String. With Seed `1` you should see:
+   - **Day 1:** Lenny buys, with Bag Line `LightBag`, and a `Remembered` event with Trust Event `LightBag` and Trust Change `-8`.
+   - **Days 2 and 3:** Kai, then Nadia, get `HeavyBag` and remember it (`+3`).
+   - **Day 4:** Lenny's text has Memory Line `OrderAfterLightBag` ("I weighed the last one…"), and his knock has `DoorAfterLightBag`.
+   - **Day 6:** Kai's text has `OrderAfterGoodBag`, and his knock `DoorAfterGoodBag`.
+   - Set **Grams** back to `7` and play again: Lenny's day-4 text has no Memory Line. That difference is version 3's test.
+4. **See what they remember.** After a few days, call **Debug Describe Regular** with `Lenny` and Print String the result: his trust, what he owes and each memory with how vivid it still is. **Debug Set Trust** sets a regular's trust, to try how trust changes orders, prices and tips without playing weeks.
+5. **Two players.** As before, both windows print the same events. The memory itself stays on the server: other players only see the events and, in the view's **Regulars**, who owes you what.
+
+When the phone and the door show lines, they use **Memory Line** when it isn't None and the speaker has a line for it, and **Line** otherwise. A small "Lenny will remember that" hint can come from each `Remembered` event.
+
 ## What hasn't been tested in Unreal yet
 
-Everything Unreal-specific: building the plugin, the data table import, the components in the editor and in play, and replication to a second player. The economy's and the case file's Unreal files have been type-checked against stand-in Unreal headers, which catches typing mistakes but not wrong Unreal names. The plant and selling models those parts call are fully tested.
+Everything Unreal-specific: building the plugin, the data table import, the components in the editor and in play, and replication to a second player. The economy's Unreal files (the regulars' additions included) and the case file's have been type-checked against stand-in Unreal headers, which catches typing mistakes but not wrong Unreal names. The plant and selling models those parts call are fully tested.
