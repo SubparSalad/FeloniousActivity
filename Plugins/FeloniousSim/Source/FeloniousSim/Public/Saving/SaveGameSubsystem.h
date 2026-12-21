@@ -6,8 +6,12 @@
 // changes (the pot every in-game hour, the jar on every sale), so a crash loses
 // seconds, not a day. Sleeping calls Save Now, which tidies everything into one file.
 //
-// Only the server saves. On a player's own machine in co-op this does nothing,
-// because the parts of the game that save only run on the server.
+// Only the server saves. This subsystem exists on every player's machine, so on a
+// client (a guest in co-op, or the second window of the editor's two-player test)
+// it never opens the save: every function returns false or nothing there. A screen
+// on a guest's machine can't open the host's save, write over it or delete it, and
+// in co-op a guest's own solo run is safe. The save store also stops writing if
+// another copy of the game opens the same save (see SaveStore.h).
 //
 // The file format and its safety rules live in plain C++ (SaveStore.h and
 // SaveSections.h), where the automated tests check them without the engine.
@@ -36,20 +40,20 @@ public:
 	/**
 	 * Tidies the save into one fresh file and empties the journal. Call when the player
 	 * sleeps. Everything is already saved as it changes, so this is housekeeping, not a
-	 * requirement. Returns false if the save couldn't be written.
+	 * requirement. Returns false if the save couldn't be written, and on a client.
 	 */
 	UFUNCTION(BlueprintCallable, Category = "Save")
 	bool SaveNow();
 
-	/** Deletes the save, for a new run. Reload the level afterwards so everything starts fresh. */
+	/** Deletes the save, for a new run. Reload the level afterwards so everything starts fresh. False, and nothing deleted, on a client. */
 	UFUNCTION(BlueprintCallable, Category = "Save")
 	bool DeleteSave();
 
-	/** Whether a save from an earlier session was found when the game started. */
+	/** Whether a save from an earlier session was found when the game started. Always false on a client. */
 	UFUNCTION(BlueprintPure, Category = "Save")
 	bool HasLoadedSave();
 
-	/** Whether changes are being saved. False when the save couldn't be read, so it is never overwritten. */
+	/** Whether changes are being saved. False when the save couldn't be read, so it is never overwritten, and on a client. */
 	UFUNCTION(BlueprintPure, Category = "Save")
 	bool CanSave();
 
@@ -71,14 +75,17 @@ public:
 private:
 	friend class FSaveActionScope;
 
+	bool IsServerCopy() const;
 	void EnsureLoaded();
 	void ShowProblem(const FString& Message) const;
+	void ReportIfOpenedElsewhere();
 	bool Commit(std::vector<SaveSim::FChange> Changes);
 
 	TUniquePtr<SaveSim::IStorage> Storage;
 	TUniquePtr<SaveSim::FSaveStore> Store;
 	SaveSim::FLoadReport LoadReport;
 	bool bLoadAttempted = false;
+	bool bReportedOpenedElsewhere = false;
 
 	// Changes held back while a save action is open (see FSaveActionScope).
 	int32 ActionDepth = 0;
