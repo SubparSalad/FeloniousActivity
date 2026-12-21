@@ -9,6 +9,11 @@ public class FeloniousSim : ModuleRules
 	{
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 
+		// Build each file on its own. Unreal can glue a module's files together once
+		// there are enough of them, and small helpers with the same name in two files
+		// (such as HasRowType in the DataRows files) would then stop the build.
+		bUseUnity = false;
+
 		PublicDependencyModuleNames.AddRange(new string[]
 		{
 			"Core",
