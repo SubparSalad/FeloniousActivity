@@ -66,6 +66,18 @@ FIRST_BLOCKS = (6, 10)      # the tech plan's first neighborhood
 SERVER_RESIDENTS = (3000, 5000)   # the economy design's 64-player server
 RESIDENTS_PER_PLAYER = 90   # the economy design: about 15 regulars each at a 16% customer share
 COOP_PLAYERS = 4
+# Every kit in DT_Blocks: its name in the doc, the words that find its row in build-plan.csv, and what's new in it.
+KITS = {
+    "Walkup": ("Walk-up", "walk-up", "The first one, so everything is new"),
+    "Shopfront": ("Shopfront", "shopfront", "A 4 m ground floor with big windows. Walk-up walls above it"),
+    "Terrace": ("Terrace", "terrace", "A narrow house front, a step and a basement window"),
+    "Slab": ("Slab", "slab", "One balcony piece, repeated eight floors high"),
+    "Shed": ("Shed", "shed", "A big plain box, a roller door and a fence. The cheapest"),
+    "Civic": ("Civic", "civic", "Wide steps, a stone front and a flagpole"),
+    "Cottage": ("Cottage", "cottage", "A pitched roof, a garage and a lawn"),
+    "Strip": ("Strip mall", "strip mall", "A long low roof and a sign on a pole"),
+    "Farm": ("Farm", "barn", "A barn, a greenhouse and fences"),
+}
 # The most of the open blocks' spending a street-selling rung may need, before it stops being believable.
 # At the door you're nearly the only seller; on the road a rival crew holds the rest.
 RUNG_SHARE_MAX = {"Corner": 0.80, "Delivery": 0.50}
@@ -579,7 +591,7 @@ def property_cost(row, unlocks, fronts, bills) -> str:
         parts.append(" or ".join(f"{money(val(r, 'CostUSD'))} {r['MoneyKind'].lower()}" for r in grant))
     if source == "FrontType":
         front = fronts.get(row["FrontType"])
-        parts.append(money(val(front, "PriceUSD")) if front else "set with its front type")
+        parts.append(money(val(front, "PriceUSD")) if front else "priced in Update 2")
     if val(row, "PriceUSD"):
         later = f" from {RELEASE_NAMES[row['BuyRelease']]}" if row["Tenure"] == "Either" else ""
         parts.append(f"{'or buy for ' if row['Tenure'] == 'Either' else ''}{money(val(row, 'PriceUSD'))}{later}"
@@ -731,6 +743,18 @@ def main() -> int:
     for block in blocks.values():
         opened[block["WalkRelease"]] = opened.get(block["WalkRelease"], 0) + 1
     check(built == opened, "the build plan builds every block in the release it opens" + ("" if built == opened else f": plan {built}, blocks {opened}"))
+    # Every kit is built by the time its first block opens.
+    kit_md, late = ["| Kit | First needed | Blocks it builds | What's new in it |", "| --- | --- | --- | --- |"], []
+    users = {kit: [b["WalkRelease"] for b in blocks.values() if b["Kit"] == kit] for kit in KITS}
+    for kit in sorted(KITS, key=lambda k: min(map(when, users[k]), default=99)):
+        label, words, new = KITS[kit]
+        first_use = min(users[kit], key=when, default="Never")
+        ready = min((when(r["Release"]) for r in plan.values() if r["Kind"] == "Kit" and words in r["What"].lower()), default=99)
+        if ready > when(first_use):
+            late.append(label)
+        kit_md.append(f"| {label} | {RELEASE_NAMES[first_use]} | {len(users[kit])} | {new} |")
+    late += sorted({b["Kit"] for b in blocks.values()} - set(KITS))
+    check(not late, "every kit is built by the time its first block opens" + (": not " + ", ".join(late) if late else ""))
     done = [row for row in plan.values() if val(row, "ActualWeeks")]
     pace = sum(val(r, "ActualWeeks") for r in done) / sum(val(r, "Count") * val(r, "WeeksEach") for r in done) if done else 1.0
     weeks_md = ["| Slice | New blocks | New kits | Places to go inside | Build weeks | Share of the stage |", "| --- | --- | --- | --- | --- | --- |"]
@@ -788,7 +812,7 @@ def main() -> int:
     draw_halcyon()
     text = DOC_PATH.read_text(encoding="utf-8")
     for key, body in (("blocks", block_md), ("properties", property_md), ("law", law_md), ("demand", demand_md), ("travel", travel_md),
-                      ("weeks", weeks_md), ("items", item_md[:-1])):
+                      ("kits", kit_md), ("weeks", weeks_md), ("items", item_md[:-1])):
         text = replace_block(text, key, "\n".join(body))
     emit(DOC_PATH, text)
     if not CHECK_ONLY:

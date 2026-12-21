@@ -1551,8 +1551,8 @@ def check_world(rows_of):
         where = f"{folder}DT_Districts.csv, row {name}"
         place = row.get("Place", "")
         if backgrounds and backgrounds.get(place, {}).get("Axis") != "Place":
-            problem(f"{where}, Place", f"'{place}' must be a Place row in DT_Backgrounds: its rent and wholesale "
-                                       "multipliers are the ones that apply in this district.")
+            problem(f"{where}, Place", f"'{place}' must be a Place row in DT_Backgrounds: its "
+                                       "WholesaleMultiplier applies to what you buy in this district.")
         first = min((when(block.get("Release")) for block in blocks.values() if block.get("District") == name), default=None)
         if first is None:
             problem(where, "has no blocks in DT_Blocks.")

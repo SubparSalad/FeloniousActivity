@@ -27,3 +27,5 @@ jobs:
         run: python3 Tools/story.py check
       - name: Check the studio's floor plan
         run: python3 Tools/make-studio-plan.py --check
+      - name: Check the town map
+        run: python3 Tools/make-world-map.py --check
