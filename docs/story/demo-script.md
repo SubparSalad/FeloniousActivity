@@ -6,7 +6,7 @@ Every line of dialogue in the one-room demo. **v1** to **v6** say which version 
 
 | Version | Scene lines | Single lines |
 | --- | --- | --- |
-| v1 | 9 | 78 |
+| v1 | 9 | 85 |
 | v2 | 84 | 80 |
 | v3 | 99 | 61 |
 | v4 | 34 | 11 |
@@ -150,7 +150,7 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 
 > *Only if the economy keeps the fronted ounce, so the first sale can happen before the first harvest. Its product name is fixed: Plumber's Choice.*
 
-**Plumber:** the jar on the shelf is mine. an ounce. it's called Plumber's Choice. don't rename it
+**Plumber:** the jar in the closet is mine. an ounce. it's called Plumber's Choice. don't rename it
 
 **Plumber:** sell it while yours grows. it's on the bill  
 <sub>event `Story.Tutorial.ReadyToSell`</sub>
@@ -1496,9 +1496,12 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 - Hello, this is a voicemail. From Lenny. You know that, it says Lenny. Texting hurts my thumbs. {Amount} of the {ProductName}, around {Time}. Okay. This is Lenny. Goodbye. ...How do I stop this.
 
-**Declined** · phone text · v1
+**Declined** · phone text · v1  
+*Turned-down replies for the dry spell between the stash jar running out and the first harvest, so one line doesn't repeat (docs/proposals/opening-days.md).*
 
 - That's all right. I'll survive. Probably. LOL - Lenny
+- Understood. I will wait by the phone. Not literally. My back won't let me - Lenny
+- No problem at all. Tell the plant I said hello. LOL - Lenny
 
 **DoorHello** · at the door · v1
 
@@ -1621,6 +1624,8 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **Declined** · phone text · v1
 
 - all good. tomorrow tho?
+- dry?? its ok. text me the SECOND
+- no stress. im telling ppl ur worth the wait
 
 **DoorHello** · at the door · v1
 
@@ -1744,6 +1749,8 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **Declined** · phone text · v1
 
 - Understood. I'll note it.
+- That's fine. I'd rather hear no than get a light bag.
+- Noted. I'll ask again in a day or two. Please don't make me ask three times.
 
 **DoorHello** · at the door · v1
 
@@ -2127,6 +2134,11 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 - It's empty. It's just a jar.
 
+**Inspect_StashJar** · looking at something · v1  
+*Looking at the stash jar on the closet shelf. It holds FrontedProductGrams of ready buds (8 g in version one, free), and its name fills {ProductName} until the player names their own harvest. Nobody says who Plumber is until version 3.*
+
+- A little jar with masking tape on the lid. In marker: PLUMBER'S CHOICE. Whoever Plumber is, they left you a head start.
+
 **Inspect_Closet** · looking at something · v5
 
 - The last tenant left an eviction notice taped inside the door. Nice touch.
@@ -2411,7 +2423,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 - **{Price}** The player's asking price for this order. *From: the price set on the phone.*
 - **{PriceHigh}** The top of the usual street price for a bag. *From: DT_Customers.*
 - **{PriceLow}** The bottom of the usual street price for a bag. *From: DT_Customers.*
-- **{ProductName}** The name the player gave the product being sold. Plumber's fronted ounce is always Plumber's Choice. *From: the naming box.*
+- **{ProductName}** The name the player gave the product being sold. Product from the stash jar in the closet is always Plumber's Choice: version one's free 8 g, and Plumber's fronted ounce from version 4. *From: the naming box.*
 - **{Rent}** Weekly rent. *From: Rent in DT_Bills.*
 - **{RentDay}** The day of the week rent is due. *From: DT_Bills.*
 - **{RentIncrease}** How much rent goes up after Pruitt sees something new. *From: DT_Bills.*
