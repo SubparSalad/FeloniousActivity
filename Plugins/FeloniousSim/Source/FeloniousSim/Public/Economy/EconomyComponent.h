@@ -1,5 +1,6 @@
 // The money side of a run: order texts, knocks at the door, your price, one round of
-// haggling, the cash jar, rent and the day's summary. Add this component to the game
+// haggling, the cash jar, rent and the day's summary. From demo version 3, regulars
+// who remember what you did (set Trust Rules and Trust Events). Add this component to the game
 // state Blueprint, so every player gets it (until there is one, any actor in the level
 // with Replicates and Always Relevant ticked will do).
 //
@@ -51,6 +52,26 @@ public:
 	/** DT_Bills: rent, taken from the jar when its day ends. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Economy", meta = (RequiredAssetDataTags = "RowStructure=/Script/FeloniousSim.BillRow"))
 	TObjectPtr<UDataTable> Bills;
+
+	/**
+	 * Version 3: the Demo row of DT_TrustRules, for regulars who remember. Memory is on only
+	 * when this row's Version is at or below the Game Rules row's DemoVersion, so leaving it
+	 * set changes nothing in versions 1 and 2.
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Economy|Regulars", meta = (RowType = "/Script/FeloniousSim.TrustRulesRow"))
+	FDataTableRowHandle TrustRules;
+
+	/** Version 3: DT_TrustEvents, what regulars remember and how it changes their trust. Needed once memory is on. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Economy|Regulars", meta = (RequiredAssetDataTags = "RowStructure=/Script/FeloniousSim.TrustEventRow"))
+	TObjectPtr<UDataTable> TrustEvents;
+
+	/**
+	 * For trying a demo version before its Game Rules row exists: loads the customers, bag
+	 * sizes, grades and trust rows of this version on top of the Game Rules row (rent stays
+	 * the preset's). Set 3 with VersionOne to meet regulars who remember. 0 uses the preset's own.
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Economy|Debug", meta = (ClampMin = 0))
+	int32 PlayAsDemoVersion = 0;
 
 	/** Starts the random stream (who texts when, who walks). The same seed plays the same week. 0 picks a new one each run. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Economy")
@@ -138,6 +159,17 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Economy|Debug")
 	void DebugSetCash(float CashUSD);
 
+	/**
+	 * Test key for version 3: what a regular (a DT_Customers row name, such as Lenny)
+	 * remembers, their trust and what they owe, as text for Print String. Server only.
+	 */
+	UFUNCTION(BlueprintCallable, BlueprintPure = false, BlueprintAuthorityOnly, Category = "Economy|Debug")
+	FString DebugDescribeRegular(FName Customer) const;
+
+	/** Test key for version 3: sets a regular's trust (0 to 100), to try how trust changes orders, prices and tips. Server only. */
+	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Economy|Debug")
+	void DebugSetTrust(FName Customer, float Trust);
+
 	/** Fires for every player whenever cash, price, orders or the summary change. Update the jar, phone and summary from it. */
 	UPROPERTY(BlueprintAssignable, Category = "Economy")
 	FOnEconomyViewChanged OnViewChanged;
@@ -181,6 +213,7 @@ private:
 	FName CustomerName(int Index) const;
 	FName PackageName(int Index) const;
 	FName BillName(int Index) const;
+	int CustomerIndex(FName Customer) const;
 	void TickTestClock();
 	void ReportProblem(const FString& Message) const;
 	bool RestoreFromSave();

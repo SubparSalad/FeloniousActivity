@@ -6,11 +6,13 @@
 
 #include "Saving/EconomySaveSections.h"
 
+#include "Saving/RegularsSave.h"
 #include "Saving/SaveSections.h"
 
 #include <algorithm>
 #include <cmath>
 #include <set>
+#include <string>
 
 namespace SaveSim
 {
@@ -19,9 +21,9 @@ namespace SaveSim
 	// the size here. That keeps every field in the save. (FEconomy itself holds lists,
 	// whose size differs between compilers; the round-trip test covers its fields.)
 	static_assert(sizeof(EconomySim::FCustomerState) == 24, "EconomySim::FCustomerState changed: save its new field in EconomySaveSections.cpp, then update this size.");
-	static_assert(sizeof(EconomySim::FOrder) == 72, "EconomySim::FOrder changed: save its new field in EconomySaveSections.cpp, then update this size.");
+	static_assert(sizeof(EconomySim::FOrder) == 88, "EconomySim::FOrder changed: save its new field in EconomySaveSections.cpp, then update this size.");
 	static_assert(sizeof(EconomySim::FBillState) == 8, "EconomySim::FBillState changed: save its new field in EconomySaveSections.cpp, then update this size.");
-	static_assert(sizeof(EconomySim::FDayLedger) == 48, "EconomySim::FDayLedger changed: save its new field in EconomySaveSections.cpp, then update this size.");
+	static_assert(sizeof(EconomySim::FDayLedger) == 72, "EconomySim::FDayLedger changed: save its new field in EconomySaveSections.cpp, then update this size.");
 
 	namespace
 	{
@@ -45,6 +47,9 @@ namespace SaveSim
 			constexpr std::uint16_t OrdersTexted = 6;
 			constexpr std::uint16_t CustomersLost = 7;
 			constexpr std::uint16_t CashAtEnd = 8;
+			constexpr std::uint16_t Tips = 9;          // version 3 from here
+			constexpr std::uint16_t CreditGiven = 10;
+			constexpr std::uint16_t CreditRepaid = 11;
 		}
 
 		namespace OrdersField
@@ -81,6 +86,10 @@ namespace SaveSim
 			constexpr std::uint16_t AskPrice = 11;
 			constexpr std::uint16_t OfferPrice = 12;
 			constexpr std::uint16_t MiddlePrice = 13;
+			constexpr std::uint16_t OnCredit = 14;     // version 3 from here
+			constexpr std::uint16_t KnockMinute = 15;
+			constexpr std::uint16_t WaitingSent = 16;
+			constexpr std::uint16_t DoorAnswered = 17;
 		}
 
 		namespace BillsField
@@ -139,6 +148,9 @@ namespace SaveSim
 			Object.WriteInt32(LedgerField::OrdersTexted, Ledger.OrdersTexted);
 			Object.WriteInt32(LedgerField::CustomersLost, Ledger.CustomersLost);
 			Object.WriteInt64(LedgerField::CashAtEnd, Ledger.CashAtEnd);
+			Object.WriteInt64(LedgerField::Tips, Ledger.Tips);
+			Object.WriteInt64(LedgerField::CreditGiven, Ledger.CreditGiven);
+			Object.WriteInt64(LedgerField::CreditRepaid, Ledger.CreditRepaid);
 			Out.WriteObject(Tag, Object);
 		}
 
@@ -158,9 +170,13 @@ namespace SaveSim
 			Object.ReadInt32(LedgerField::OrdersTexted, Ledger.OrdersTexted);
 			Object.ReadInt32(LedgerField::CustomersLost, Ledger.CustomersLost);
 			Object.ReadInt64(LedgerField::CashAtEnd, Ledger.CashAtEnd);
+			Object.ReadInt64(LedgerField::Tips, Ledger.Tips);
+			Object.ReadInt64(LedgerField::CreditGiven, Ledger.CreditGiven);
+			Object.ReadInt64(LedgerField::CreditRepaid, Ledger.CreditRepaid);
 			const bool bSensible = Ledger.Day >= 0 && Ledger.MoneyIn >= 0 && Ledger.MoneyOut >= 0 && Ledger.BagsSold >= 0
 				&& std::isfinite(Ledger.GramsSold) && Ledger.GramsSold >= 0.f && Ledger.OrdersTexted >= 0
-				&& Ledger.CustomersLost >= 0 && Ledger.CashAtEnd >= 0;
+				&& Ledger.CustomersLost >= 0 && Ledger.CashAtEnd >= 0
+				&& Ledger.Tips >= 0 && Ledger.CreditGiven >= 0 && Ledger.CreditRepaid >= 0;
 			if (!bSensible)
 			{
 				return false;
@@ -210,6 +226,10 @@ namespace SaveSim
 			Object.WriteInt64(OrderField::AskPrice, Order.AskPrice);
 			Object.WriteInt64(OrderField::OfferPrice, Order.OfferPrice);
 			Object.WriteInt64(OrderField::MiddlePrice, Order.MiddlePrice);
+			Object.WriteBool(OrderField::OnCredit, Order.bOnCredit);
+			Object.WriteInt64(OrderField::KnockMinute, Order.KnockMinute);
+			Object.WriteBool(OrderField::WaitingSent, Order.bWaitingSent);
+			Object.WriteBool(OrderField::DoorAnswered, Order.bDoorAnswered);
 			Orders.WriteObject(OrdersField::Order, Object);
 		}
 		Orders.WriteInt32(OrdersField::NextOrderId, Economy.NextOrderId);
@@ -228,23 +248,40 @@ namespace SaveSim
 		Bills.WriteBool(BillsField::Evicted, Economy.bEvicted);
 		Save.Bills = FinishSection(BillsVersion, Bills);
 
+		if (Setup.Trust.bEnabled)
+		{
+			Save.Regulars = WriteRegulars(CaptureRegulars(Economy, Setup));
+			Save.bHasRegulars = true;
+		}
+
 		return Save;
 	}
 
 	std::vector<FChange> EconomyChanges(const FEconomySave& Save)
 	{
-		std::vector<FChange> Changes(3);
+		std::vector<FChange> Changes(Save.bHasRegulars ? 4 : 3);
 		Changes[0].Id = FSectionId{ Section::Money, "" };
 		Changes[0].Section = Save.Money;
 		Changes[1].Id = FSectionId{ Section::Orders, "" };
 		Changes[1].Section = Save.Orders;
 		Changes[2].Id = FSectionId{ Section::Bills, "" };
 		Changes[2].Section = Save.Bills;
+		if (Save.bHasRegulars)
+		{
+			Changes[3].Id = FSectionId{ Section::Regulars, "" };
+			Changes[3].Section = Save.Regulars;
+		}
 		return Changes;
 	}
 
 	bool ReadEconomy(const FSection* MoneySection, const FSection* OrdersSection, const FSection* BillsSection, const EconomySim::FSetup& Setup,
 		EconomySim::FEconomy& InOut, std::vector<std::string>& OutNotes, std::string& OutProblem)
+	{
+		return ReadEconomy(MoneySection, OrdersSection, BillsSection, nullptr, Setup, InOut, OutNotes, OutProblem);
+	}
+
+	bool ReadEconomy(const FSection* MoneySection, const FSection* OrdersSection, const FSection* BillsSection, const FSection* RegularsSection,
+		const EconomySim::FSetup& Setup, EconomySim::FEconomy& InOut, std::vector<std::string>& OutNotes, std::string& OutProblem)
 	{
 		FFieldReader Money;
 		FFieldReader Orders;
@@ -256,7 +293,13 @@ namespace SaveSim
 			return false;
 		}
 
-		if (InOut.Customers.size() != Setup.Customers.size() || InOut.Bills.size() != Setup.Bills.size())
+		FRegularsSave SavedRegulars;
+		if (RegularsSection != nullptr && !ReadRegulars(*RegularsSection, SavedRegulars, OutProblem))
+		{
+			return false;
+		}
+
+		if (InOut.Customers.size() != Setup.Customers.size() || InOut.Regulars.size() != Setup.Customers.size() || InOut.Bills.size() != Setup.Bills.size())
 		{
 			OutProblem = "The money side can only be loaded into a fresh economy made from the same data tables.";
 			return false;
@@ -328,12 +371,16 @@ namespace SaveSim
 			Object.ReadInt64(OrderField::AskPrice, Order.AskPrice);
 			Object.ReadInt64(OrderField::OfferPrice, Order.OfferPrice);
 			Object.ReadInt64(OrderField::MiddlePrice, Order.MiddlePrice);
+			Object.ReadBool(OrderField::OnCredit, Order.bOnCredit);
+			Object.ReadInt64(OrderField::KnockMinute, Order.KnockMinute);
+			Object.ReadBool(OrderField::WaitingSent, Order.bWaitingSent);
+			Object.ReadBool(OrderField::DoorAnswered, Order.bDoorAnswered);
 			const bool bSensible = Order.Id > 0 && Ids.count(Order.Id) == 0
 				&& Status >= static_cast<std::int32_t>(EconomySim::EOrderStatus::Planned)
 				&& Status <= static_cast<std::int32_t>(EconomySim::EOrderStatus::Haggling)
 				&& Grade >= 0 && Grade < EconomySim::GradeCount
 				&& std::isfinite(Order.Bag.Grams) && Order.Bag.Grams >= 0.f
-				&& Order.TextMinute >= 0 && Order.VisitMinute >= 0 && Order.LeaveMinute >= 0
+				&& Order.TextMinute >= 0 && Order.VisitMinute >= 0 && Order.LeaveMinute >= 0 && Order.KnockMinute >= 0
 				&& Order.AskPrice >= 0 && Order.OfferPrice >= 0 && Order.MiddlePrice >= 0;
 			if (!bSensible)
 			{
@@ -392,6 +439,16 @@ namespace SaveSim
 			}
 		}
 		Bills.ReadBool(BillsField::Evicted, Economy.bEvicted);
+
+		// ---- Regulars (version 3) ----
+		if (RegularsSection != nullptr)
+		{
+			const int Dropped = RestoreRegulars(SavedRegulars, Setup, Economy);
+			if (Dropped > 0)
+			{
+				Notes.push_back(std::to_string(Dropped) + " of the save's regulars are no longer in DT_Customers, so what they remembered was left out.");
+			}
+		}
 
 		InOut = Economy;
 		OutNotes.insert(OutNotes.end(), Notes.begin(), Notes.end());
