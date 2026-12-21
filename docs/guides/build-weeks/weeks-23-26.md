@@ -10,7 +10,7 @@ Nothing new gets built in these weeks. That's the point: the fun check tests wha
 
 ## Week 23: Tuning
 
-**Goal:** play at normal speed and change only data-table numbers. Two targets from the [demo plan](../../one-room-demo.md): **the first sale inside the first 30 to 45 minutes of play**, and **a first rent that is tight but payable**.
+**Goal:** play at normal speed and change only data-table numbers. Three targets from the [demo plan](../../one-room-demo.md): **the first sale on day 1, from the stash jar**, **the first sale from your own harvest within 45 minutes of play**, and **a first rent that is tight but payable**.
 
 **Before you start:** weeks 1 to 22 are merged. In `BP_GameState`, set the Economy component's **Seed** back to `0`, so every run is a different week. Check `RealMinutesPerGameDay` is `15`. Branch `balance/tuning-week`.
 
@@ -26,7 +26,7 @@ Every one of these is a number in a CSV in `Data/`. Change one at a time, check,
 
 | If… | Try changing | In |
 | --- | --- | --- |
-| The first sale comes too late | `RealMinutesPerGameDay`, or `BiologySpeed` in the `VersionOne` row | `Core/DT_GameRules.csv`, `Growing/DT_PlantRules.csv` |
+| Your own harvest's first sale comes too late | `RealMinutesPerGameDay`, or `BiologySpeed` in the `VersionOne` row | `Core/DT_GameRules.csv`, `Growing/DT_PlantRules.csv` |
 | The first rent is never in reach | `StartingCashUSD` (the data notes suggest 70 if careless players get evicted too often), or the rent's `FixedAmountUSD` | `Core/DT_GameRules.csv`, `Economy/DT_Bills.csv` |
 | Rent is too easy | Rent up, or the regulars' `WeeklyBudgetUSD` or `OrdersPerWeek` down | `Economy/DT_Bills.csv`, `Economy/DT_Customers.csv` |
 | Haggling never happens, or always does | `StartingPricePerGramUSD`, or each regular's `PaysPerGramUSD` and `HaggleLimitPerGramUSD` | `Core/DT_GameRules.csv`, `Economy/DT_Customers.csv` |
@@ -37,14 +37,14 @@ Every one of these is a number in a CSV in `Data/`. Change one at a time, check,
 
 ### Do it
 
-1. **Play once, fresh, at normal speed,** from 7 a.m. on day 1 to the first rent, without skipping. Keep a note open: write the real time of each first (first sprout, first harvest, first text, first sale, first rent), and every moment you were bored or confused.
+1. **Play once, fresh, at normal speed,** from 7 a.m. on day 1 to the first rent, without skipping. Keep a note open: write the real time of each first (first sprout, first harvest, first text, first sale from the stash jar, first sale of your own, first rent), and every moment you were bored or confused.
 2. **Pick the single biggest problem.** Ask Claude:
 
    > Tuning week, docs/guides/build-weeks. Here are my notes from a full first week: (paste them). Which one number in Data/ would you change first, by how much, and what will the week playthrough test say afterwards? Don't change it yet.
 
 3. **Change that one number** in the CSV, run `python3 Tools/check-data.py` and `bash Tools/test-sim.sh` (its balance numbers should move the way Claude said), reimport the table, and play again.
 4. **Commit each change on its own**, with what it's for: `balance: start with $70 so a half-kept plant can still make rent`. One number per commit makes it easy to undo the one that made things worse.
-5. Repeat for the week. Stop when a fresh run hits both targets for you three times in a row.
+5. Repeat for the week. Stop when a fresh run hits all three targets for you three times in a row.
 
 **Two players:** play one evening with a friend as the client (or two windows on your PC). It isn't part of the fun check, but it catches anything that only goes wrong with two.
 
@@ -61,8 +61,8 @@ Testers will want to change the look speed and the volume. The [settings screen]
 
 **Done when:**
 
-- [ ] A fresh run at normal speed makes the first sale inside 30 to 45 minutes, three times in a row
-- [ ] The first rent is tight but payable with reasonable care, and missed with careless play
+- [ ] A fresh run at normal speed makes the first sale on day 1, and the first sale from your own harvest within 45 minutes, three times in a row
+- [ ] The first rent is tight but payable
 - [ ] Every change was a number in `Data/`, each in its own `balance:` commit, with `bash Tools/test-sim.sh` still passing
 - [ ] The settings screen works, and its settings survive a restart and a new run (commit `feature: a settings screen for look speed, sound, display and captions`)
 

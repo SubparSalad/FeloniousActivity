@@ -19,7 +19,8 @@ The C++ row structs that Unreal needs to read these files, with a one-line meani
 | [Economy/DT_GradePrices.csv](Economy/DT_GradePrices.csv) | How much each quality grade multiplies the price. | Good | Exotic, Loud, Mids, Shake (v4) |
 | [Economy/DT_Seeds.csv](Economy/DT_Seeds.csv) | Strains as the shop sells them: name, price, seller, smell family. | Short Notice | Quiet Neighbor, Rent Party, Bagseed (v4) |
 | [Economy/DT_Bills.csv](Economy/DT_Bills.csv) | Bills on a schedule. | Rent | Electricity (v2) |
-| [Economy/DT_TrustEvents.csv](Economy/DT_TrustEvents.csv) | How each thing you do changes a customer's trust and word of mouth. | none | 13 events (v3) |
+| [Economy/DT_TrustEvents.csv](Economy/DT_TrustEvents.csv) | What regulars remember: how each thing you do changes their trust and word of mouth, how fast the memory fades, and which lines it colors while it's vivid. Row names are the memory's name in the code. | none | 16 memories (v3) |
+| [Economy/DT_TrustRules.csv](Economy/DT_TrustRules.csv) | How regulars remember, and what trust changes: how many memories they keep, when a memory colors a line, what counts as on time, and how trust moves orders, prices, walk-outs, tips, referrals and credit. One row, `Demo`. Memory is off until its version. | not used | `Demo` (v3) |
 | [Growing/DT_Equipment.csv](Growing/DT_Equipment.csv) | Every item of gear: the starter kit, room items and upgrades, with price, power, noise, light and smell numbers. Crafting stations and tools are rows here too. | 10 starter items | 7 in v2, 12 in v4, 1 in v5 |
 | [Heat/DT_HeatEvents.csv](Heat/DT_HeatEvents.csv) | What raises heat, by how much, and how fast it fades. Crafting hazards are rows here too. | none | 15 events (v2), 1 (v5) |
 | [Heat/DT_HeatLevels.csv](Heat/DT_HeatLevels.csv) | Heat bands from Calm to Raided and what each one can set off. | none | 6 levels (v2) |
@@ -27,6 +28,11 @@ The C++ row structs that Unreal needs to read these files, with a one-line meani
 | [Money/DT_MoneyRules.csv](Money/DT_MoneyRules.csv) | Money washing's rules for one mode: the laws' jurisdiction, starting bank balance, base Cover per month, when the meter turns red and when each week's books close. `DT_GameRules` names the row in `MoneyRules`. | not used | `Standard` (stage 3) |
 | [Money/DT_MoneyLaws.csv](Money/DT_MoneyLaws.csv) | The money laws, one row per law and jurisdiction: the cash deposit report, the structuring rule, the cash purchase report and income tax, each with its limit, window or rate and an on/off switch. | not used | 4 laws (stage 3) |
 | [Money/DT_FrontTypes.csv](Money/DT_FrontTypes.csv) | Kinds of front business: price, typical weekly sales, standard hours and machines, supplies, uncounted trade and fixed costs. | not used | `Laundromat` (stage 3) |
+| [Law/DT_CaseRules.csv](Law/DT_CaseRules.csv) | How the police department works: the three lines, when a detective opens a case or lets it go cold, how much each extra source adds, confirming tips, the lab, warrants and searches, paperwork mistakes and street whispers. `DT_GameRules` names the row in `CaseRules`. | not used | `Stage2`, `Stage3` |
+| [Law/DT_CaseEvidence.csv](Law/DT_CaseEvidence.csv) | Every kind of evidence: where it comes from, how strong it is and its cap, how fast it fades, lab days, and whether it needs a detective to confirm it, an open case, or a chain of custody. | not used | 15 kinds (stage 2), 5 money kinds (stage 3) |
+| [Law/DT_CaseFeeds.csv](Law/DT_CaseFeeds.csv) | How each heat event and money signal becomes evidence, and how much each point adds. | not used | 16 heat events (stage 2), 5 money signals (stage 3) |
+| [Law/DT_CaseWarrants.csv](Law/DT_CaseWarrants.csv) | What a judge needs to sign a search or arrest warrant, and how long one lasts. | not used | `Search`, `Arrest` (stage 2) |
+| [Law/DT_CaseCharges.csv](Law/DT_CaseCharges.csv) | The charges an arrest can bring: the evidence and weight each needs, how serious it is and its bail. | not used | 5 street charges (stage 2), 3 money charges (stage 3) |
 
 **Progression** (the climb past the one-room demo; design in [docs/progression.md](../docs/progression.md)). Version one reads only `DT_SkillRules`. The rest is designed now and built from demo version 4 and stage 3 on; every row has a `Release` (the roadmap stage or update that first uses it) and, where the demo loads it, a `Version`.
 
@@ -85,6 +91,7 @@ Do this once per table, after the row structs from [row-structs.md](row-structs.
 | `DT_Seeds` | `SeedRow` |
 | `DT_Bills` | `BillRow` |
 | `DT_TrustEvents` | `TrustEventRow` |
+| `DT_TrustRules` | `TrustRulesRow` |
 | `DT_Equipment` | `EquipmentRow` |
 | `DT_HeatEvents` | `HeatEventRow` |
 | `DT_HeatLevels` | `HeatLevelRow` |
@@ -129,13 +136,15 @@ A new heat event, witness (`NoticedBy`) or response (`ResponseEvent`) needs code
 
 These are the targets from [docs/one-room-demo.md](../docs/one-room-demo.md) and what the simulations say about them. The first-week numbers come from the selling model's test, which plays 100 first weeks with the real plant model (`VersionOne` rules, Short Notice under the starter lamp), from planting to the morning after rent. `bash Tools/test-sim.sh` prints them again after any change to these tables.
 
+This test's *careless* plant isn't the *careless* player of the week playthrough and the balance sweep, so their numbers differ. Here only the growing is careless: the plant still makes about 14 g, and every bag is weighed and sold well. The careless player also looks at the plant less, trims badly and rushes the scale, and harvests about 9 g.
+
 To see what a number does before changing it, `bash Tools/balance-sweep.sh` plays the same first week with each of the main numbers moved up and down, alone and in pairs, and writes the results to [docs/balance/week-one.md](../docs/balance/week-one.md) and an interactive page. `bash Tools/balance-sweep.sh --try GrowSpeed=24 --try FirstText=4` tries one mix of numbers. The numbers it moves are listed in `Tools/balance/levers.csv`; add a row there to sweep another one.
 
 | Target | What the numbers give |
 | --- | --- |
-| First sale in the first 30 to 45 minutes | Days are 15 minutes. If you sleep at 10 p.m., each day is about 9½ minutes of play. A well-kept plant ripens late on day 4, after the evening knocks, so the first sale lands on the evening of day 5 in every run: about 44 to 46 minutes in, at the top of the target. Until then the regulars' order texts can't be filled. The week-long playthrough test found that moving each regular's `FirstDay` to 4 cuts those turned-down texts from about 9 to 3 without changing the cash at the end of the week. |
+| The first sale on day 1, and the first from your own harvest within 45 minutes | Days are 15 minutes. If you sleep at 10 p.m., each day is about 9½ minutes of play. The stash jar of Plumber's Choice in the closet (`FrontedProductGrams` 8) covers Lenny's quarter, so the first sale is his knock on the evening of day 1, about 7½ minutes in. The plant is ready late on day 4, so the first sale from your own harvest lands on day 5: about 44 minutes in if you stay up every day, about 15 if you sleep whenever there's nothing to do. The week playthrough measures both ([the proposal](../docs/proposals/opening-days.md)). |
 | Stop at the first rent day or after an hour | Rent is due on day 7, about an hour in. |
-| A first rent that is tight but payable | You start with $60 and rent is $160. A well-kept plant (23 g, cut the morning after it ripens) paid the rent in all 100 runs, with $104 left in a typical run when you meet hagglers halfway and $110 when you hold your price (one eviction in 100). A careless plant (14 g) paid it 66 times in 100, with about $2 left: properly tight. A neglected plant (10 g) never paid it. The careful player's margin is wider than the earlier estimate of $61, but rent is a poor lever for tightening it: at $170 the careless plant pays 0 times in 100 (it sells about three eighths, which only just covers $160), while the well-kept plant still keeps $94. Playtest before changing it. |
+| A first rent that is tight but payable | You start with $60 and rent is $160. A well-kept plant (23 g, cut the morning after it ripens) paid the rent in all 100 runs, with $104 left in a typical run when you meet hagglers halfway and $110 when you hold your price (one eviction in 100). A careless plant (14 g) paid it 66 times in 100, with about $2 left: properly tight. A neglected plant (10 g) never paid it. The careful player's margin is wider than the earlier estimate of $61, but rent is a poor lever for tightening it: at $170 the careless plant pays 0 times in 100 (it sells about three eighths, which only just covers $160), while the well-kept plant still keeps $94. Playtest before changing it. These numbers come from the selling model's own test, which has no stash jar. In the week playthrough, with the 8 g stash jar, a careful player keeps about $171 and a careless one pays every time with about $37 left. |
 | Lenny runs short before payday | At the starting price he buys 2.5 times a week and spends about 2 days a month wanting with no money left, the gap version 3's credit asks fill. |
 | Full demo: the good ending takes effort | `MovingUpSavingsUSD` is $300. Careful play with no upgrades ended the 14 days with about $50 to $150. A better lamp and a stronger strain ended with about $280 to $450. |
 
@@ -182,6 +191,20 @@ The money tables belong to the stage 3 slice: one laundromat, the Cover meter an
 - **The tests read these tables.** `bash Tools/test-sim.sh` plays the `Standard` row for months and prints a tuning readout: how much a growing laundromat can wash in its first twelve weeks and how much of it ends up clean.
 
 A new law needs code before it does anything, so adding one is a job for Claude: its name goes into `ELaw` in `Plugins/FeloniousSim/Source/FeloniousSim/Public/Laundering/LaunderingModel.h` and into `MONEY_LAWS` in `Tools/check-data.py`.
+
+## The case file (stage 2, switched off in the demo)
+
+The law tables belong to stage 2, "Heat and AI cops": the case police build from evidence, from the law side design's "How police see heat" and "Evidence and building a case". They sit here, tested, and stay switched off in the one-room demo. How the case plays is in [the plugin's README](../Plugins/FeloniousSim/README.md#how-the-case-file-works-in-short).
+
+- **The switch.** `DT_GameRules` has a `CaseRules` column. `None` switches the case file off; a row name of `DT_CaseRules` switches it on. `VersionOne` and `FullDemo` say `None`, and `python3 Tools/check-data.py` refuses anything else for them. Stage 2 will get a preset of its own that names `Stage2`.
+- **Releases.** Every row has a `Release`. A row from a later release than the rules row's does nothing yet, so `Stage2` plays the street case and `Stage3` adds the money case (the money evidence, feeds and charges are `Stage3` rows).
+- **Strength is a score, not a percentage.** The lines are in `DT_CaseRules`: a case opens at 10, reasonable suspicion is 20, probable cause 50, beyond a reasonable doubt 85. A kind's `Strength` is what one item of it adds when police record it directly (an undercover buy adds 20, plain view 35); evidence made from heat or money gets its strength from `StrengthPerUnit` in `DT_CaseFeeds` instead, so its own `Strength` is 0. `MaxStrength` caps what all items of a kind can add together.
+- **Sources are what make a case.** Every source past the first that adds at least `SourceCountsFrom` makes the whole case count for `CorroborationPercent` more, up to `MaxCorroboratingSources`. With the starting numbers, smell complaints and tips alone top out at about 34, below probable cause; a test checks that this stays true.
+- **Fading.** `FadeDays` is how long an item takes to fade to nothing, evenly, from its last report; 0 never fades (what police bought, saw or seized). Reports of one kind about one place within `MergeDays` merge into one item.
+- **Charges are data only.** A new charge needs no code: name the evidence it needs, a weight (`MinGrams`, product seized and bought together) or a `MinTrackStrength`, its `Severity` from 1 to 5 and its `BailUSD`. Charges in one `Group` are one offense at different tiers, and only the most severe one the evidence carries is filed. There is no `Jurisdiction` column yet: the case file plays one fictional state until laws differ by place.
+- **The tests read these tables.** `bash Tools/test-sim.sh` plays the heat model with the full demo's heat numbers for 30 to 40 days and feeds it into the `Stage2` case: a careful player never has a case opened, a smelly grow that goes quiet goes cold, a careless grow that sells to the undercover buyer is raided within 20 days, and a player who keeps the stash away from home is charged with the sales only. If a change moves one of those, the test says which.
+
+A new kind of evidence, heat event or money signal needs code before it does anything, so adding one is a job for Claude: its name goes into `CaseModel.h` in `Plugins/FeloniousSim/Source/FeloniousSim/Public/Case/` and into `CASE_EVIDENCE` (or `HEAT_EVENTS`, `CASE_MONEY_SIGNALS`) in `Tools/check-data.py`.
 
 ## Content rules
 

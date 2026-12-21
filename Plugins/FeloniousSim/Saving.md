@@ -2,11 +2,11 @@
 
 The save keeps a run going between play sessions: the plant, the harvested buds, the clock, the product's name, the sealed bags, the seeds and baggies left, the cash jar and the regulars, and the heat around the home. It is written for the end-of-day save in build week 20 (feature 16 of the [one-room demo plan](../../docs/one-room-demo.md)): *after a day, a sleep and a quit, a fresh start shows the plant, jar, product, name and day exactly as you left them.*
 
-**Status:** the save code is written and tested without Unreal (`bash Tools/test-sim.sh`). The Unreal parts (the save subsystem and the save tick boxes on the pot and the tray) haven't been built in Unreal yet. They stay switched off until week 20.
+**Status:** the save code is written and tested without Unreal (`bash Tools/test-sim.sh`). The Unreal parts (the save subsystem and the save tick boxes on the pot, the tray and the economy) haven't been built in Unreal yet. They stay switched off until week 20.
 
 ## How a save works, in plain words
 
-- **One section per thing.** The save is a set of sections: one for the clock, one per pot, one per tray of buds, and later one for the cash jar and one for heat. Each part of the game writes its own section whenever it changes: the pot every in-game hour, the jar on every sale.
+- **One section per thing.** The save is a set of sections: one for the clock, one per pot, one per tray of buds, one for the cash jar, one for heat and so on ([the full list](#what-is-saved)). Each part of the game writes its own section whenever it changes: the pot every in-game hour, the jar on every sale.
 - **Changes are saved as they happen.** Each change is added to the end of a journal file straight away, so a crash or a power cut loses seconds, not a day. When the player sleeps, everything is tidied into one fresh snapshot file and the journal starts empty again.
 - **Labelled values.** Inside a section, every value has a field number, like a labelled box. Adding a new value later never breaks an old save: old saves just don't have that box, and the value starts at its default.
 - **Checksums.** Every change and every snapshot carries a checksum. If the power goes out halfway through writing, the half-written change is noticed and dropped, and everything before it is kept.
@@ -41,12 +41,13 @@ To start a fresh run while testing, close the game and delete the `Felonious` fo
 | Supplies | 21 | none | Seeds left by `DT_Seeds` row, and supplies left by `DT_Equipment` row, such as empty baggies | The starter kit, then feature 9 |
 | Bags | 22 | the container's save id | Every sealed bag in it, in order: its product, its packaging row, its true weight, what the scale showed, the order it was made for, light, heavy or exact, and its report card | Feature 9 |
 | Scale | 23 | the scale's save id | The buds on the pan and the scale's random stream, so a reload can't re-roll the next pinch | Feature 9 |
-| Money | 30 | none | The cash jar, your price per gram, and today's and yesterday's money for the summary | `UEconomyComponent` |
-| Orders | 31 | none | Each regular by name (how much they want to buy, budget left, visits), the open orders, and the economy's random stream | `UEconomyComponent` |
+| Money | 30 | none | The cash jar, your price per gram, and today's and yesterday's money for the summary (from version 3 with the day's tips and credit given and paid back) | `UEconomyComponent` |
+| Orders | 31 | none | Each regular by name (how much they want to buy, budget left, visits), the open orders, and the economy's random stream. From version 3 each open order also saves whether it is on credit, when its customer knocked, and whether the waiting text went and the door was answered | `UEconomyComponent` |
 | Bills | 32 | none | Each bill by name (when it is next due, how late it is), and whether the run ended in eviction | `UEconomyComponent` |
+| Regulars | 33 | none | What the regulars remember (version 3): each regular by `DT_Customers` row name, with their trust, their memories (by `DT_TrustEvents` row name, with when, how vivid and when last mentioned), what they last paid and got, what they owe, and whether a friend has sent them; and the regulars' own random stream. A memory the game no longer knows is dropped on load, not refused | `UEconomyComponent`, demo version 3 only: saved in the same action as 30 to 32, and not written before version 3 |
 | Heat | 40 (41 to 49 kept for heat) | the home's save id (`Home` in the demo) | The whole heat model: every mark with its event, heat and time, heat's random stream, the warnings already given and the highest level (by `DT_HeatLevels` row name), today's log, the case file, and when the announced inspection comes | The heat component, demo version 2 |
 
-The code for each section is in `Source/FeloniousSim/Public/Saving/SaveSections.h`, except heat (`HeatSaveSections.h`), the product, supplies, bags and scale (`ProductSaveSections.h`) and the money side (`EconomySaveSections.h`), which have files of their own. Reserved sections are kept untouched by this code until their own read and write code is added.
+The code for each section is in `Source/FeloniousSim/Public/Saving/SaveSections.h`, except heat (`HeatSaveSections.h`), the product, supplies, bags and scale (`ProductSaveSections.h`), the money side (`EconomySaveSections.h`) and the regulars (`RegularsSave.h`), which have files of their own. Reserved sections are kept untouched by this code until their own read and write code is added.
 
 ## Time in the save
 
@@ -72,7 +73,7 @@ Counting from midnight, not from the wake-up hour, keeps old saves correct if `W
 
 ## Adding something to the save
 
-Ask Claude, for example: *"save the cash jar."* The steps it follows:
+Ask Claude, for example: *"save the phone's texts."* The steps it follows:
 
 1. Pick the section number from the table above (or the next free one, and add it to the table).
 2. In `SaveSections.h` and `.cpp` (or files of its own for a big system, like `HeatSaveSections.h`), add a struct for what is saved, a version constant, a write function and a read function, with one field number per value. The read function checks that every number makes sense (no "not a number" values, no positions outside an array) and refuses the section otherwise.
@@ -118,7 +119,7 @@ How the bagging code will use it (written ahead for build weeks 10 to 12; nothin
 
 These steps are written ahead of time and haven't been tried in the editor yet. Claude will help with any build errors.
 
-1. The plugin is already on from build week 5. Run `bash Tools/generate-project-files.sh` and `bash Tools/build-editor.sh` (the new files need both), then open the editor with `bash Tools/open-editor.sh`.
+1. The plugin is already on from build week 1. Run `bash Tools/generate-project-files.sh` and `bash Tools/build-editor.sh` (the new files need both), then open the editor with `bash Tools/open-editor.sh`.
 2. Open `BP_Plant`, select the **Plant Growth** component, and in the Details panel under **Plant → Save** tick **Save And Load**. Leave **Save Id** empty for the one pot.
 3. Open the tray Blueprint that holds the harvested buds, select its **Product Batch** component, tick **Save And Load**, and set **Rules Table** to `DT_PlantRules`.
 4. Select the **Economy** component (on the game state, or on `BP_EconomyTest` until there is one) and under **Economy → Save** tick **Save And Load**. Money, orders and bills are always saved together, so the jar and the customers can't fall out of step.
@@ -138,4 +139,4 @@ These steps are written ahead of time and haven't been tried in the editor yet. 
 
 ## What hasn't been tested in Unreal yet
 
-Everything Unreal-specific: building the subsystem, the file access through Unreal's file system, the tick boxes on the three components, and loading in a two-player game. The save code underneath is fully tested: 48 tests, including a crash at every byte of a play session, damaged bytes anywhere in the journal, a plant saved and reloaded every 5 hours that grows bit for bit like one that never was, heat saved and reloaded every hour for 24 days that brings the very same patrols, knocks and inspections, and bagging saved after every tap that makes the very same bags. The money side has 5 tests of its own (`Tests/EconomySaveTests.cpp`), including a week of selling saved and reloaded every 5 hours that plays exactly like one that never was.
+Everything Unreal-specific: building the subsystem, the file access through Unreal's file system, the tick boxes on the three components, and loading in a two-player game. The save code underneath is fully tested, including a crash at every byte of a play session, damaged bytes anywhere in the journal, a plant saved and reloaded every 5 hours that grows bit for bit like one that never was, heat saved and reloaded every hour for 24 days that brings the very same patrols, knocks and inspections, and bagging saved after every tap that makes the very same bags. The money side has its own tests too (`Tests/EconomySaveTests.cpp`), including a week of selling saved and reloaded every 5 hours that plays exactly like one that never was. On top of those, the week playthrough (`Tests/WeekPlaythroughTests.cpp`) saves every section above as a player plays a whole week, reloads it each night and checks the week ends exactly the same.

@@ -51,8 +51,8 @@ INCLUDES=(-I "$SIM/Source/FeloniousSim/Public" -I "$SIM/Tests")
 echo "Building the week program with $("$CXX" --version | head -n 1)..." >&2
 OBJECTS=()
 PIDS=()
-for Model in Growing/PlantModel Crafting/CraftModel Economy/EconomyModel Heat/HeatModel \
-  Saving/SaveFields Saving/SaveStore Saving/SaveSections; do
+for Model in Growing/PlantModel Crafting/CraftModel Economy/EconomyModel Economy/RegularsModel Heat/HeatModel \
+  Saving/SaveFields Saving/SaveStore Saving/SaveSections Saving/EconomySaveSections Saving/ProductSaveSections Saving/RegularsSave; do
   "$CXX" "${MODEL_FLAGS[@]}" "${INCLUDES[@]}" -c "$SIM/Source/FeloniousSim/Private/$Model.cpp" -o "$BUILD_DIR/$(basename "$Model").o" &
   PIDS+=($!)
   OBJECTS+=("$BUILD_DIR/$(basename "$Model").o")

@@ -25,13 +25,14 @@ These structs live in the Felonious Sim plugin, so the plugin's components can r
 | Tables | Row structs | File |
 | --- | --- | --- |
 | `Core/DT_GameRules` | `FGameRulesRow` (and the `EWeekday` enum) | [`Plugins/FeloniousSim/Source/FeloniousSim/Public/Core/GameRulesRow.h`](../Plugins/FeloniousSim/Source/FeloniousSim/Public/Core/GameRulesRow.h) |
-| `Economy/DT_Customers`, `DT_PackageSizes`, `DT_GradePrices`, `DT_Seeds`, `DT_Bills`, `DT_TrustEvents` | `FCustomerRow`, `FPackageSizeRow`, `FGradePriceRow`, `FSeedRow`, `FBillRow`, `FTrustEventRow` (and the `ECustomerProfile` and `EScentFamily` enums) | [`Plugins/FeloniousSim/Source/FeloniousSim/Public/Economy/EconomyDataRows.h`](../Plugins/FeloniousSim/Source/FeloniousSim/Public/Economy/EconomyDataRows.h) |
+| `Economy/DT_Customers`, `DT_PackageSizes`, `DT_GradePrices`, `DT_Seeds`, `DT_Bills`, `DT_TrustEvents`, `DT_TrustRules` | `FCustomerRow`, `FPackageSizeRow`, `FGradePriceRow`, `FSeedRow`, `FBillRow`, `FTrustEventRow`, `FTrustRulesRow` (and the `ECustomerProfile` and `EScentFamily` enums) | [`Plugins/FeloniousSim/Source/FeloniousSim/Public/Economy/EconomyDataRows.h`](../Plugins/FeloniousSim/Source/FeloniousSim/Public/Economy/EconomyDataRows.h) |
 
 The selling model reads these columns, and `bash Tools/test-sim.sh` fails if one is missing from its struct or isn't copied into the model:
 
 - `DT_GameRules`: `DemoVersion`, `StartDayOfWeek`, `WakeUpHour`, `NightStartHour`, `StartingCashUSD`, `StartingPricePerGramUSD`, `PlayerMinPricePerGramUSD`, `PlayerMaxPricePerGramUSD`, `OrderTextFirstHour`, `VisitFirstHour`, `DoorWaitMinutes`, `EvictionDaysLate`.
 - `DT_Customers`: `Version`, `UsualOrder`, `OrdersPerWeek`, `FirstDay`, `PaysPerGramUSD`, `HaggleLimitPerGramUSD`, `WalkAwayChanceAtLimit`, `LightBagToleranceGrams`, `WeeklyBudgetUSD`, `PayDay`.
 - `DT_PackageSizes`: `Version`, `Grams`, `StreetPriceUSD`. `DT_GradePrices`: `Version`, `PriceMultiplier`. `DT_Bills`: `Version`, `FixedAmountUSD`, `PricePerUnitUSD` (must be 0 until version 2), `IntervalDays`, `FirstDueDay`.
+- From version 3, the regulars' memory also reads `DT_Customers`: `StartingTrust`, `ReferralChancePerWeek`, `AsksForCreditChance`, `ReferredBy`; `DT_TrustEvents`: `Version`, `TrustChange`, `WordOfMouth`, `HalfLifeDays`, `OrderLine`, `DoorLine`; and every column of `DT_TrustRules`.
 
 The other columns are imported and wait for the version that uses them.
 
@@ -1719,6 +1720,10 @@ struct FELONIOUSACTIVITY_API FBodySliderRow : public FTableRowBase
 	FString Notes;
 };
 ```
+
+## Case rows: in the FeloniousSim plugin
+
+`FCaseRulesRow` (DT_CaseRules), `FCaseEvidenceRow` (DT_CaseEvidence), `FCaseFeedRow` (DT_CaseFeeds), `FCaseWarrantRow` (DT_CaseWarrants) and `FCaseChargeRow` (DT_CaseCharges) live in the simulation plugin, next to the case file that reads them: [`Plugins/FeloniousSim/Source/FeloniousSim/Public/Case/CaseDataRows.h`](../Plugins/FeloniousSim/Source/FeloniousSim/Public/Case/CaseDataRows.h), with a one-line comment on every column. Don't create them under `Source/FeloniousActivity/` as well: two structs with the same name stop the project from building. The columns are the same as in the CSVs, and `bash Tools/test-sim.sh` fails if the two drift apart. The case file arrives with stage 2, so version one and the one-room demo don't import these tables. The one column they do see is `CaseRules` in `DT_GameRules` (`None` in both demo presets), which is in `FGameRulesRow`.
 
 ## Money rows: not yet
 

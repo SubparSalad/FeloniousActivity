@@ -73,6 +73,36 @@ HEAT_EVENTS = [
 ]
 WITNESSES = ["Neighbor", "Landlord", "Police", "Utility", "DeliveryDriver", "Repairman"]
 RESPONSES = ["None", "NeighborComment", "InspectionNotice", "PatrolSlowsDown", "PoliceKnock", "WarningEnding"]
+# Things a regular can remember, each raised by code in the regulars' memory
+# (Plugins/FeloniousSim/Source/FeloniousSim/Public/Economy/RegularsModel.h). A new one
+# is a job for Claude: the name goes there and here in the same commit.
+TRUST_EVENTS = [
+    "FairWeight", "LightBag", "HeavyBag", "OnTime", "Late", "MissedMeeting", "BetterThanUsual",
+    "WorseThanUsual", "PriceBelowUsual", "PriceAboveUsual", "GaveCredit", "RefusedCredit",
+    "SoldBadBatch", "SlowReply", "NoReply", "SentAway",
+]
+BARKS = "Story/DT_Barks.csv"
+# The case file's names (Plugins/FeloniousSim/Source/FeloniousSim/Public/Case/CaseModel.h).
+# An evidence kind needs code that adds it, so a new one is a job for Claude:
+# the name goes there and here in the same commit. Charges are data only.
+CASE_RELEASES = ["Stage1", "Stage2", "Stage3", "Stage4", "Update1", "Update2", "Update3", "Update4", "Update5"]
+CASE_SOURCES = [
+    "TipLine", "Complaint", "Witness", "Records", "Police", "Informant", "Undercover", "Physical", "Digital", "Financial",
+]
+CASE_TRACKS = ["Street", "Money"]
+CASE_EVIDENCE = [
+    "NeighborTip", "SmellComplaint", "WitnessStatement", "UtilityRecords", "TrashPull", "PatrolSighting",
+    "CustomerTalks", "UndercoverBuy", "PlainView", "SearchRecord", "ProductSeized", "GrowSeized",
+    "PackagingSeized", "CashSeized", "PhoneSeized", "LargeCashReport", "StructuringFlag", "BigCashPurchase",
+    "FrontAudit", "NetWorthGap",
+]
+CASE_LINES = ["None", "ReasonableSuspicion", "ProbableCause", "BeyondReasonableDoubt"]
+CASE_WARRANTS = ["Search", "Arrest"]
+# The money model's signals (Public/Laundering/MoneySignals.h), which DT_CaseFeeds turns into evidence.
+CASE_MONEY_SIGNALS = ["LargeCashReport", "StructuringFlag", "BigCashPurchase", "FrontDoesntAddUp", "LifestyleGap"]
+# What getting caught means (CaseSim::ECaught, after None). Each is a column of
+# DT_CaughtCarryover, so the carryover code can pick its column by name.
+CASE_CAUGHT = ["Warning", "Raid", "Bail", "Jail", "Prison"]
 CRAFT_FAMILIES = ["Product", "Build", "Repair", "Kitchen", "Lab"]
 CRAFT_SKILLS = ["None", "PostHarvest", "Engineering", "Chemistry"]
 # Controls a crafting step can score. Weight is a measurement; the rest are performed.
@@ -128,6 +158,7 @@ TABLES = {
         "CraftRules": ("name",),
         "SkillRules": ("name",),
         "MoneyRules": ("name",),
+        "CaseRules": ("name",),
         "RealMinutesPerGameDay": ("num", 0.5, 240),
         "StartDayOfWeek": ("enum", WEEKDAYS),
         "WakeUpHour": ("int", 0, 23),
@@ -227,6 +258,34 @@ TABLES = {
         "Version": VERSION,
         "TrustChange": ("num", -100, 100),
         "WordOfMouth": ("num", -1, 1),
+        "HalfLifeDays": ("num", 0.1, 365),
+        "OrderLine": ("name",),
+        "DoorLine": ("name",),
+        "Notes": ("text",),
+    },
+    "Economy/DT_TrustRules.csv": {
+        "Version": VERSION,
+        "MaxMemories": ("int", 1, 100),
+        "ForgetBelow": ("num", 0, 100),
+        "LineMinStrength": ("num", 0, 100),
+        "LineCooldownDays": ("int", 1, 365),
+        "OnTimeMinutes": ("int", 0, 1440),
+        "WaitingTextMinutes": ("int", 0, 1440),
+        "ReplyWithinMinutes": ("int", 0, 1440),
+        "OrdersAtZeroTrust": ("num", 0, 10),
+        "OrdersAtFullTrust": ("num", 0, 10),
+        "StopsOrderingBelowTrust": PERCENT,
+        "PayAtZeroTrust": ("num", 0, 10),
+        "PayAtFullTrust": ("num", 0, 10),
+        "WalkAwayAtZeroTrust": ("num", 0, 10),
+        "WalkAwayAtFullTrust": ("num", 0, 10),
+        "TipFromTrust": PERCENT,
+        "TipChanceAtFullTrust": SHARE,
+        "TipPercent": PERCENT,
+        "ReferralFromTrust": PERCENT,
+        "ReferralAtFullTrust": ("num", 0, 10),
+        "ReferralTrustShare": SHARE,
+        "CreditFromTrust": PERCENT,
         "Notes": ("text",),
     },
     "Growing/DT_Equipment.csv": {
@@ -311,6 +370,81 @@ TABLES = {
         "ResponseEvent": ("enum", RESPONSES),
         "ChancePerDay": SHARE,
         "bOnlyOnce": ("bool",),
+        "Notes": ("text",),
+    },
+    "Law/DT_CaseRules.csv": {
+        "Release": ("enum", CASE_RELEASES),
+        "OpenCaseAt": ("num", 0.1, 1000),
+        "ColdBelow": ("num", 0, 1000),
+        "ColdAfterDays": ("int", 1, 365),
+        "ReasonableSuspicionAt": ("num", 0, 10000),
+        "ProbableCauseAt": ("num", 0, 10000),
+        "BeyondDoubtAt": ("num", 0, 10000),
+        "SourceCountsFrom": ("num", 0, 1000),
+        "CorroborationPercent": ("num", 0, 200),
+        "MaxCorroboratingSources": ("int", 0, len(CASE_SOURCES) - 1),
+        "UnconfirmedShare": SHARE,
+        "ConfirmsPerDay": ("int", 0, 256),
+        "ReviewHour": ("int", 0, 23),
+        "LabPendingShare": SHARE,
+        "RetryWarrantDays": ("int", 0, 60),
+        "ServeHour": ("int", 0, 23),
+        "EmptySearchCutPercent": PERCENT,
+        "SkippedStepChance": SHARE,
+        "SkippedStepShare": SHARE,
+        "CustodyGapChance": SHARE,
+        "WhisperChancePerDay": SHARE,
+        "FalseWhisperChancePerDay": SHARE,
+        "Notes": ("text",),
+    },
+    "Law/DT_CaseEvidence.csv": {
+        "Release": ("enum", CASE_RELEASES),
+        "DisplayName": ("text",),
+        "Source": ("enum", CASE_SOURCES),
+        "Track": ("enum", CASE_TRACKS),
+        "Strength": ("num", 0, 1000),
+        "MaxStrength": ("num", 0, 1000),
+        "FadeDays": ("num", 0, 3650),
+        "LabDays": ("int", 0, 60),
+        "MergeDays": ("int", 0, 60),
+        "bNeedsConfirming": ("bool",),
+        "bNeedsOpenCase": ("bool",),
+        "bOpensCase": ("bool",),
+        "bSeizes": ("bool",),
+        "bChainOfCustody": ("bool",),
+        "Notes": ("text",),
+    },
+    "Law/DT_CaseFeeds.csv": {
+        "Feed": ("enum", ["Heat", "Money"]),
+        "Release": ("enum", CASE_RELEASES),
+        "Evidence": ("enum", CASE_EVIDENCE + ["None"]),
+        "StrengthPerUnit": ("num", 0, 100),
+        "Notes": ("text",),
+    },
+    "Law/DT_CaseWarrants.csv": {
+        "Release": ("enum", CASE_RELEASES),
+        "DisplayName": ("text",),
+        "NeedsLine": ("enum", CASE_LINES[1:]),
+        "MinSources": ("int", 1, len(CASE_SOURCES)),
+        "FreshDays": ("num", 0.1, 365),
+        "StaleShare": SHARE,
+        "ComeBackShare": ("num", 0.01, 1),
+        "ValidDays": ("int", 1, 60),
+        "bNamesPlace": ("bool",),
+        "MaxItems": ("int", 1, 8),
+        "Notes": ("text",),
+    },
+    "Law/DT_CaseCharges.csv": {
+        "Release": ("enum", CASE_RELEASES),
+        "DisplayName": ("text",),
+        "Group": ("name",),
+        "Track": ("enum", CASE_TRACKS),
+        "NeedsEvidence": ("enum", CASE_EVIDENCE + ["None"]),
+        "AlsoNeeds": ("enum", CASE_EVIDENCE + ["None"]),
+        "MinGrams": ("num", 0, 1000000),
+        "MinTrackStrength": ("num", 0, 10000),
+        "Severity": ("int", 1, 5),
+        "BailUSD": ("num", 0, 10000000),
         "Notes": ("text",),
     },
     "Heat/DT_HeatRules.csv": {
@@ -1277,6 +1411,102 @@ def check_money(game_rules, money_rules, laws, fronts):
                 problem(f"{where}, row {name}", "MaxMachines must be at least StandardMachines.")
 
 
+def check_law(game_rules, evidence, feeds, warrants, charges, rules):
+    """Links and design rules for the case file's tables in Data/Law (stage 2 and later)."""
+    for outcome in CASE_CAUGHT:
+        if outcome not in OUTCOMES:
+            problem("Tools/check-data.py, CASE_CAUGHT",
+                    f"{outcome} is an outcome of the case file but not a column of DT_CaughtCarryover (OUTCOMES): "
+                    "the carryover code couldn't find what getting caught takes.")
+    if game_rules:
+        where = "Data/Core/DT_GameRules.csv"
+        for name, row in game_rules.items():
+            value = row.get("CaseRules", "")
+            check_reference(where, name, "CaseRules", value, "DT_CaseRules", rules)
+            if name in DEMO_PRESETS and value != "None":
+                problem(f"{where}, row {name}, CaseRules",
+                        "must be None: the case file stays switched off in the one-room demo. "
+                        "It arrives with stage 2, heat and AI cops, in a preset of its own.")
+    evidence_where = "Data/Law/DT_CaseEvidence.csv"
+    feeds_where = "Data/Law/DT_CaseFeeds.csv"
+    release = {name: index for index, name in enumerate(CASE_RELEASES)}
+
+    def later_than(row, other):
+        mine, theirs = release.get(row.get("Release")), release.get(other.get("Release"))
+        return mine is not None and theirs is not None and theirs > mine
+
+    if evidence is not None:
+        for name in evidence:
+            if name not in CASE_EVIDENCE:
+                problem(evidence_where, f"row {name} is not evidence the case file adds, so nothing would ever add it. "
+                                        "A new kind of evidence needs code: ask Claude to add it to the case file.")
+        for name in CASE_EVIDENCE:
+            if name not in evidence:
+                problem(evidence_where, f"has no row {name}. The case file adds this evidence, so it needs its numbers here.")
+        for name, row in evidence.items():
+            strength, cap = num(row, "Strength"), num(row, "MaxStrength")
+            if strength is not None and cap is not None and cap < strength:
+                problem(f"{evidence_where}, row {name}", "MaxStrength must be at least Strength.")
+            if row.get("bOpensCase") == "True" and row.get("bNeedsOpenCase") == "True":
+                problem(f"{evidence_where}, row {name}", "evidence can't both open a case and wait for one.")
+
+    if feeds is not None:
+        heat = [name for name, row in feeds.items() if row.get("Feed") == "Heat"]
+        money = [name for name, row in feeds.items() if row.get("Feed") == "Money"]
+        for name in heat:
+            if name not in HEAT_EVENTS:
+                problem(feeds_where, f"row {name} is a Heat feed, but not a heat event the heat model has.")
+        for name in money:
+            if name not in CASE_MONEY_SIGNALS:
+                problem(feeds_where, f"row {name} is a Money feed, but not a signal the money model sends.")
+        for name in HEAT_EVENTS:
+            if name not in heat:
+                problem(feeds_where, f"has no Heat row {name}. Give every heat event a row (Evidence None if police never hear of it).")
+        for name in CASE_MONEY_SIGNALS:
+            if name not in money:
+                problem(feeds_where, f"has no Money row {name}. Give every money signal a row.")
+        for name, row in feeds.items():
+            target = row.get("Evidence", "")
+            if evidence is not None and target in evidence and later_than(row, evidence[target]):
+                problem(f"{feeds_where}, row {name}", f"feeds {target}, which only arrives in a later release.")
+            if target == "None" and num(row, "StrengthPerUnit"):
+                problem(f"{feeds_where}, row {name}", "StrengthPerUnit is set but Evidence is None.")
+
+    if warrants is not None:
+        for name in CASE_WARRANTS:
+            if name not in warrants:
+                problem("Data/Law/DT_CaseWarrants.csv", f"has no row {name}. The detective asks for this warrant.")
+        for name in warrants:
+            if name not in CASE_WARRANTS:
+                problem("Data/Law/DT_CaseWarrants.csv", f"row {name} is not a warrant the case file knows.")
+
+    if charges is not None:
+        where = "Data/Law/DT_CaseCharges.csv"
+        for name, row in charges.items():
+            needs = [row.get(column, "None") for column in ("NeedsEvidence", "AlsoNeeds")]
+            for column, target in zip(("NeedsEvidence", "AlsoNeeds"), needs):
+                if evidence is not None and target in evidence and later_than(row, evidence[target]):
+                    problem(f"{where}, row {name}, {column}", f"needs {target}, which only arrives in a later release.")
+            if needs[0] == "None" and not num(row, "MinTrackStrength"):
+                problem(f"{where}, row {name}", "a charge needs some evidence (NeedsEvidence) or a MinTrackStrength.")
+
+    if rules is not None:
+        where = "Data/Law/DT_CaseRules.csv"
+        if "Stage2" not in rules:
+            problem(where, "needs a row named Stage2: the case file switches on with it in stage 2.")
+        for name, row in rules.items():
+            lines = [num(row, c) for c in ("OpenCaseAt", "ReasonableSuspicionAt", "ProbableCauseAt", "BeyondDoubtAt")]
+            if None not in lines and not lines[0] <= lines[1] < lines[2] < lines[3]:
+                problem(f"{where}, row {name}", "the lines must go OpenCaseAt, then ReasonableSuspicionAt, "
+                                                "ProbableCauseAt and BeyondDoubtAt, each above the last.")
+            cold = num(row, "ColdBelow")
+            if cold is not None and lines[0] is not None and not cold < lines[0]:
+                problem(f"{where}, row {name}", "ColdBelow must be below OpenCaseAt, or a new case would go cold at once.")
+            chances = [num(row, c) for c in ("SkippedStepChance", "CustodyGapChance")]
+            if None not in chances and sum(chances) > 1:
+                problem(f"{where}, row {name}", "SkippedStepChance and CustodyGapChance add up to more than 1.")
+
+
 def main():
     if not DATA.is_dir():
         print("No Data/ folder, nothing to check.")
@@ -1400,6 +1630,27 @@ def main():
             if row.get("Effect") == "None" and num(row, "EffectAmount"):
                 problem(f"{where}, row {name}", "EffectAmount is set but Effect is None.")
 
+    trust_events = rows_of("Economy/DT_TrustEvents.csv")
+    if trust_events is not None:
+        where = "Data/Economy/DT_TrustEvents.csv"
+        barks = rows_of(BARKS)
+        situations = {row.get("Situation") for row in barks.values()} if barks else set()
+        for name, row in trust_events.items():
+            if name not in TRUST_EVENTS:
+                problem(where, f"row {name} is not something the regulars' memory knows, so nothing would ever raise it. "
+                               "A new one needs code: ask Claude to add it to the regulars' memory.")
+            for column in ("OrderLine", "DoorLine"):
+                line = row.get(column, "None")
+                if line != "None" and barks is not None and line not in situations:
+                    problem(f"{where}, row {name}",
+                            f"{column} {line} is not a Situation in Data/{BARKS}, so the usual line would always play.")
+        for name in TRUST_EVENTS:
+            if name not in trust_events:
+                problem(where, f"has no row {name}. The regulars' memory raises this event, so it needs its numbers here.")
+    trust_rules = rows_of("Economy/DT_TrustRules.csv")
+    if trust_rules is not None and "Demo" not in trust_rules:
+        problem("Data/Economy/DT_TrustRules.csv", "needs a row named Demo: the one-room demo plays by it.")
+
     heat_events = rows_of("Heat/DT_HeatEvents.csv")
     if heat_events is not None:
         where = "Data/Heat/DT_HeatEvents.csv"
@@ -1412,6 +1663,9 @@ def main():
                 problem(where, f"has no row {name}. The heat model adds this event, so it needs its numbers here.")
     check_crafting(equipment, heat_events, craft_items, recipes, recipe_steps)
     check_progression(rows_of)
+
+    check_law(rows_of("Core/DT_GameRules.csv"), rows_of("Law/DT_CaseEvidence.csv"), rows_of("Law/DT_CaseFeeds.csv"), rows_of("Law/DT_CaseWarrants.csv"),
+              rows_of("Law/DT_CaseCharges.csv"), rows_of("Law/DT_CaseRules.csv"))
 
     heat_rules = rows_of("Heat/DT_HeatRules.csv")
     if heat_rules is not None and "Demo" not in heat_rules:
