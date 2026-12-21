@@ -301,7 +301,7 @@ Add these to the testing checklist for each feature, on top of the two-player te
 
 ## Changes the existing code needs
 
-Found while writing this plan. Each is filed as an issue for the code that owns it, rather than fixed here.
+Found while writing this plan. Each is filed as an issue for the code that owns it, rather than fixed here. Since then #20, #21, #22 and #25 have been fixed, each with tests where the code can run without Unreal; #23, #24 and #26 wait for the week in their last column (#24 is now part of week 1 in the [build order](one-room-demo.md#the-features)).
 
 | Issue | Code | Problem | Fix | When |
 | --- | --- | --- | --- | --- |
