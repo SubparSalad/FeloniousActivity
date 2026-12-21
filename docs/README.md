@@ -13,6 +13,7 @@ The living design docs are kept as Claude Docs, where ideas get kept or cut by n
 | [Law side design: cops, courts and prison](https://claude.ai/artifact/UHZ27bHP4M1QTcimAgqbcV) | Who plays the law, how police see heat, building a case, warrants and raids, arrest, bail and court, prison, getting out, and what to build first. |
 | [Economy, money and laundering design](https://claude.ai/artifact/VjzDHJ2m5LbtksPMfazeHk) | Starting conditions, customers, prices and supply, territory and rivals, money as heat, fronts and property, laundering, money sinks and offline operations. |
 | [Story and real-world research](https://claude.ai/artifact/PUDESLYiohRfpaKRWcnEuz) | The prologue, five acts and six endings, plus sourced numbers on prices, policing, prison and money. |
+| [Crafting system design](https://claude.ai/artifact/9wghPWbD3Lj5Phyxz3LZoy) | How the player makes things: one recipe system for trimming and bagging, hiding spots, repairs, cooking and later labs, with hands-on steps, stations, skill, the trail crafting leaves, and which demo version gets what. |
 | [Outside ideas and suggestions](https://claude.ai/artifact/3U6qgjL9cwvhxiCHgiuFzx) | Ideas from player reviews, similar games, game theory and real events, with the evidence for each. |
 
 The design docs are private for now, so these links open only for the project's owner.
@@ -24,6 +25,8 @@ The design docs are private for now, so these links open only for the project's 
 | [Roadmap](roadmap.md) | The release order and what "done" means at each stage. |
 | [One-room demo build order](one-room-demo.md) | Stage 1 feature by feature, in build order, with the test that says each one is done. |
 | [Content rules](content-rules.md) | The ten rules every feature must pass. Check before adding content. |
+| [Similar games](research/similar-games.md) | What competing crime games and hands-on sims charge, sell and get praised or criticized for, and the gaps Felonious Activity can fill. Researched December 2026. |
+| [Steam store page draft](marketing/steam-store-page.md) | The store page text, tags and mature content text, briefs for the capsule, screenshots and trailer, and which stage delivers each claim. Not submitted to Steam. |
 | [Project setup](guides/project-setup.md) | Install the tools and get the project running on your PC. |
 | [Saving your work](guides/saving-your-work.md) | The daily loop: test, commit, push. |
 | [Naming and folders](guides/naming-and-folders.md) | Where files go and what to call them. |
@@ -34,7 +37,8 @@ The design docs are private for now, so these links open only for the project's 
 | [Unreal words](guides/unreal-words.md) | Every term the guides use, in plain words. |
 | [The demo story](story/demo-story.md) | The one-room demo's cast, how the story unfolds and its endings. |
 | [The demo script](story/demo-script.md) | Every line of the demo's dialogue, made from the tables in [Data/Story](../Data/Story/README.md). |
-| [Game data](../Data/README.md) | The data tables: prices, customers, rent, gear and heat, how to import them and how the numbers were chosen. |
+| [Game data](../Data/README.md) | The data tables: prices, customers, rent, gear, heat and crafting recipes, how to import them and how the numbers were chosen. |
+| [Mechanics in depth](mechanics/README.md) | Ten mechanics worked out the whole way, from exact bags to the neighbor who keeps a notebook: how each plays, its rules and numbers, the data it needs and which demo version it belongs to. |
 | [Patch notes](patch-notes/README.md) | Player-facing notes for each build, and the template. |
 
 ## Guides still to come

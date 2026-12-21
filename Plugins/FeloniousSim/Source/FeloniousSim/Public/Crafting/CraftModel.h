@@ -1,0 +1,271 @@
+// The crafting model, in plain C++: recipes, hands-on steps scored against a
+// target window, skill and practice, and version one's scale and bags.
+//
+// Like PlantModel.h, this file and CraftModel.cpp include no Unreal headers, so the
+// automated tests in Plugins/FeloniousSim/Tests run them without the engine.
+// Every tuning number arrives from the data tables in Data/Crafting: FRecipe and
+// FStep from DT_Recipes and DT_RecipeSteps, FRules from DT_CraftRules.
+//
+// How a craft runs, on the server:
+//   1. CheckCanCraft: the player is at the station, holding the tool, with the inputs.
+//   2. Each step's hands-on action ends in one number: grams on the pan, the share of
+//      clean cuts, how hard the pry bar was pushed, seconds on the heat. ScoreStep
+//      scores it against the step's window.
+//   3. Craft adds the steps up into a finish from 0 to 1, reports any hazard, and
+//      says how much practice the work was worth. AddPractice gives it to the crafter.
+//
+// The weighing helpers at the bottom are version one's scale and bags (build weeks
+// 11 and 12): handfuls, pinches and crumbs onto the pan, a scale that rounds, and a sealed bag that
+// remembers its true weight.
+
+#pragma once
+
+#include "Growing/PlantModel.h"
+
+#include <cstdint>
+
+namespace CraftSim
+{
+	// Limits of the table layout, not balance numbers.
+	inline constexpr int MaxSteps = 4;  // steps per recipe: StepOrder in DT_RecipeSteps runs 1 to this
+	inline constexpr int MaxInputs = 2; // Input1 and Input2 in DT_Recipes
+
+	// What a step's number measures.
+	enum class EControl : std::uint8_t
+	{
+		Weight, // grams on the scale pan. A measurement: skill and realism never stretch it.
+		Trim,   // share of clean cuts, 0 to 1
+		Force,  // how hard you push or lever; 1 is just right
+		Finish, // how neatly it ends up, 0 to 1
+		Time    // how long something stays on, in real seconds of the mini-game
+	};
+
+	// Where a step's target comes from.
+	enum class ETargetSource : std::uint8_t
+	{
+		Fixed, // the step's own Target
+		Order  // the grams the order asks for
+	};
+
+	// Who gets the practice (G30). Growing skills live with the plant sim.
+	enum class ESkill : std::uint8_t
+	{
+		None,
+		PostHarvest,
+		Engineering,
+		Chemistry
+	};
+	inline constexpr int SkillCount = 4;
+
+	// One hands-on step: a row of DT_RecipeSteps.
+	struct FStep
+	{
+		EControl Control = EControl::Finish;
+		ETargetSource TargetSource = ETargetSource::Fixed;
+		float Target = 0.f;           // the value aimed for; ignored when TargetSource is Order
+		float PerfectBand = 0.f;      // this close to the target scores 1
+		float Window = 0.f;           // this far from the target scores 0
+		float HazardBeyond = 0.f;     // this far ABOVE the target sets off the hazard; 0 means none
+		bool bHazardRuinsOutput = false;
+		float QualityWeight = 0.f;    // weight in the recipe's process score; 0 counts only as practice
+	};
+
+	// One recipe: a row of DT_Recipes and its steps in order.
+	struct FRecipe
+	{
+		ESkill Skill = ESkill::None;
+		float Input1Amount = 0.f;           // 0 for an unused input, or for grams weighed out to the order
+		float Input2Amount = 0.f;
+		int WeighedInput = -1;              // 0 or 1: the input the Weight step measures out to the order; -1 for none
+		float OutputAmount = 0.f;           // 0 when the amount comes from elsewhere (the plant's harvest)
+		float ByproductAmount = 0.f;
+		float WorkMinutes = 0.f;            // in-game minutes the work takes at skill 0
+		float QualityFloor = 0.f;           // finish of a complete job done as badly as possible
+		float Xp = 0.f;                     // practice for one craft done perfectly
+		int StepCount = 0;
+		FStep Steps[MaxSteps];
+	};
+
+	// The crafting rules for one preset: a row of DT_CraftRules.
+	struct FRules
+	{
+		float WindowScale = 0.f;          // stretches every performed step's widths (realism preset)
+		float HandfulGrams = 0.f;         // average handful of buds onto the scale, for filling big bags fast
+		float PinchGrams = 0.f;           // average pinch
+		float CrumbGrams = 0.f;           // average crumb, for the last tenth of a gram
+		float GrabVariation = 0.f;        // how much a handful, pinch or crumb varies, as a share of its size
+		float SkillXpScale = 0.f;         // multiplies all practice; 0 switches skill growth off
+		float XpFirstLevel = 0.f;         // practice to reach level 1
+		float XpGrowth = 0.f;             // each level costs this many times the last
+		float MaxSkillLevel = 0.f;
+		float WindowBonusPerLevel = 0.f;  // share each level widens performed windows
+		float SpeedBonusPerLevel = 0.f;   // share each level takes off WorkMinutes
+		float RevealEdgesLevel = 0.f;     // from this level, readouts mark the window's edges
+		float RevealPerfectLevel = 0.f;   // from this level, readouts mark the perfect band too
+	};
+
+	// Who is doing the work. Lives on the server.
+	struct FCrafter
+	{
+		float SkillXp[SkillCount] = {};
+		float Steadiness = 1.f; // 1 is steady. Lower after a close call or when exhausted (C13): narrows performed windows.
+	};
+
+	// How one step went.
+	struct FStepResult
+	{
+		float Value = 0.f;
+		float Target = 0.f;
+		float Miss = 0.f;      // Value minus Target: negative is short, positive is over
+		float Score = 0.f;     // 0 to 1
+		bool bPerfect = false; // inside the perfect band
+		bool bHazard = false;  // went far enough over to set off the hazard
+	};
+
+	// How a whole craft went.
+	struct FCraftResult
+	{
+		int StepCount = 0;
+		FStepResult Steps[MaxSteps];
+		float ProcessScore = 0.f;   // the steps' scores, averaged by QualityWeight
+		float Finish = 0.f;         // QualityFloor + (1 - QualityFloor) * ProcessScore; 0 if ruined
+		bool bHazard = false;       // any step set off its hazard
+		bool bRuined = false;       // a hazard that ruins the output went off: inputs are used, nothing is made
+		float OutputAmount = 0.f;
+		float ByproductAmount = 0.f;
+		float WorkMinutes = 0.f;    // after the crafter's skill
+		float XpGained = 0.f;
+	};
+
+	// Whether a craft can start.
+	enum class ECraftCheck : std::uint8_t
+	{
+		Ok,
+		NoSteps,      // a broken recipe row
+		NotAtStation,
+		NoTool,
+		MissingInput, // not enough of an input to hand
+		NoOrder       // a recipe that weighs to an order, with no order size
+	};
+
+	// What the game found around the player when they started.
+	struct FCraftContext
+	{
+		bool bAtStation = false;           // true also for recipes with no station
+		bool bHasTool = false;             // true also for recipes with no tool
+		float InputsOnHand[MaxInputs] = {};
+		float OrderGrams = 0.f;            // for recipes that weigh to an order
+	};
+
+	// What a scale or gauge may show of a step's window at a skill level (G30).
+	struct FReveal
+	{
+		bool bShowsEdges = false;   // where the step starts to score at all
+		bool bShowsPerfect = false; // where it scores full marks
+	};
+
+	ECraftCheck CheckCanCraft(const FRecipe& Recipe, const FCraftContext& Context);
+
+	// How much of input 0 or 1 one craft uses: its amount, or the order's grams for the weighed input.
+	float InputNeeded(const FRecipe& Recipe, int Input, float OrderGrams);
+
+	// Whether any step takes its target from the order.
+	bool WeighsToOrder(const FRecipe& Recipe);
+
+	// In-game minutes the work takes at a skill level.
+	float WorkMinutesAt(const FRecipe& Recipe, const FRules& Rules, int Level);
+
+	// Skill and practice.
+	bool IsMeasured(EControl Control);
+	float XpForLevel(const FRules& Rules, int Level); // total practice to reach Level
+	int SkillLevel(const FRules& Rules, float Xp);
+	int SkillLevelOf(const FCrafter& Crafter, const FRules& Rules, ESkill Skill);
+	FReveal RevealFor(const FRules& Rules, int Level);
+
+	// How much a step's widths stretch: 1 for a measurement, otherwise realism, skill and steady hands.
+	float WindowMultiplier(const FRules& Rules, EControl Control, int Level, float Steadiness);
+
+	// The step's target for this craft.
+	float TargetFor(const FStep& Step, float OrderGrams);
+
+	// Scores one hands-on result against a step's window, stretched by Multiplier.
+	FStepResult ScoreStep(const FStep& Step, float Value, float Target, float Multiplier);
+
+	// Runs a whole craft. Values holds one hands-on result per step, in step order;
+	// missing values count as 0. Doesn't change the crafter: see AddPractice.
+	FCraftResult Craft(const FRecipe& Recipe, const FRules& Rules, const FCrafter& Crafter,
+		const float* Values, int ValueCount, float OrderGrams);
+
+	// Gives the crafter the practice from a craft. Returns their new level in the recipe's skill.
+	int AddPractice(FCrafter& Crafter, const FRecipe& Recipe, const FRules& Rules, const FCraftResult& Result);
+
+	// ---------------------------------------------------------------------------
+	// Version one: the scale and the bags (features 9 and 10)
+
+	// A small, fast random number generator. The server seeds it, so the same seed
+	// always gives the same grabs.
+	struct FRandom
+	{
+		std::uint32_t State = 0x9E3779B9u;
+	};
+	FRandom SeededRandom(std::uint32_t Seed);
+	float NextUnit(FRandom& Random); // 0 to just under 1
+
+	// What a scale shows for a true weight: the nearest whole step. Never below 0.
+	float ScaleReading(float TrueGrams, float StepGrams);
+
+	// How much the player grabs at once: a handful to fill a big bag, a pinch to get
+	// close, a crumb for the last tenth of a gram.
+	enum class EGrab : std::uint8_t
+	{
+		Handful,
+		Pinch,
+		Crumb
+	};
+
+	// The size of one grab.
+	float GrabSize(const FRules& Rules, EGrab Grab, FRandom& Random);
+
+	// Buds on the scale pan. They stay part of their batch until the bag is sealed.
+	struct FPan
+	{
+		float TrueGrams = 0.f;
+	};
+
+	// Grams of the batch not already on the pan.
+	float GramsLeftOffPan(const PlantSim::FBatch& Batch, const FPan& Pan);
+
+	// Drops a grab from the batch onto the pan. Returns the grams added, which is less
+	// than the grab when the batch runs out.
+	float AddToPan(FPan& Pan, const PlantSim::FBatch& Batch, const FRules& Rules, EGrab Grab, FRandom& Random);
+
+	// Takes a grab off the pan, back to the batch. Returns the grams taken.
+	float TakeFromPan(FPan& Pan, const FRules& Rules, EGrab Grab, FRandom& Random);
+
+	enum class EBagVerdict : std::uint8_t
+	{
+		Exact,
+		Light,
+		Heavy
+	};
+
+	// A sealed bag. Lives on the server; clients see the label and ShownGrams.
+	struct FBag
+	{
+		float TrueGrams = 0.f;              // what is really in it
+		float ShownGrams = 0.f;             // what the scale read when it was sealed
+		float TargetGrams = 0.f;            // the order it was made for
+		EBagVerdict Verdict = EBagVerdict::Exact;
+		float SmellReductionPercent = 0.f;  // from the packaging that sealed it
+		PlantSim::FQuality Quality;         // the batch's report card when sealed; WeightGrams is this bag's
+	};
+
+	// Exact within ExactBand of the target, otherwise light or heavy.
+	EBagVerdict VerdictFor(float TrueGrams, float TargetGrams, float ExactBand);
+
+	// Seals what is on the pan into a bag: takes exactly those grams out of the batch,
+	// and empties the pan. Uses the weigh step's PerfectBand as the exact band.
+	// Returns false, and changes nothing, if the pan is empty.
+	bool SealBag(FPan& Pan, PlantSim::FBatch& Batch, const PlantSim::FRules& PlantRules, const FStep& WeighStep,
+		float TargetGrams, float ScaleStepGrams, float SmellReductionPercent, FBag& OutBag);
+}

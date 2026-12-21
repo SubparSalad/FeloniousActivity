@@ -13,3 +13,5 @@ LandlordSmellsGrow,2,The landlord smelled it,12,14,Landlord,"Landlord at the doo
 RepairmanSeesGrow,2,The repairman saw the closet,12,14,Repairman,"Broken-pipe visit with the grow in view (#299)."
 CustomerInTrouble,2,A customer in visible trouble,8,7,Police,"A regular's life falling apart where others can see it (#204)."
 UndercoverSale,2,Sold to an undercover buyer,25,30,Police,"Each sale to a customer with bIsUndercover. Fades slowly: it is in a case file now."
+LoudWork,2,Loud work in the apartment,2,3,Neighbor,"A crafting step pushed too hard, such as the floorboard cracking as you lift it (#116)."
+SmokeAlarm,5,The smoke alarm went off,2,2,Neighbor,"A meal burnt on the hot plate (#168). The neighbor bangs on the wall."
