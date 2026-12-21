@@ -27,6 +27,7 @@ Every one of these is a number in a CSV in `Data/`. Change one at a time, check,
 | If… | Try changing | In |
 | --- | --- | --- |
 | Your own harvest's first sale comes too late | `RealMinutesPerGameDay`, or `BiologySpeed` in the `VersionOne` row | `Core/DT_GameRules.csv`, `Growing/DT_PlantRules.csv` |
+| The stash jar sale gets a bigger reaction than your own harvest, or rent is too loose | `FrontedProductGrams` in the `VersionOne` row (8 now; 4 moves the first sale to day 2) | `Core/DT_GameRules.csv` |
 | The first rent is never in reach | `StartingCashUSD` (the data notes suggest 70 if careless players get evicted too often), or the rent's `FixedAmountUSD` | `Core/DT_GameRules.csv`, `Economy/DT_Bills.csv` |
 | Rent is too easy | Rent up, or the regulars' `WeeklyBudgetUSD` or `OrdersPerWeek` down | `Economy/DT_Bills.csv`, `Economy/DT_Customers.csv` |
 | Haggling never happens, or always does | `StartingPricePerGramUSD`, or each regular's `PaysPerGramUSD` and `HaggleLimitPerGramUSD` | `Core/DT_GameRules.csv`, `Economy/DT_Customers.csv` |
