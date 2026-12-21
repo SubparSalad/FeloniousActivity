@@ -286,7 +286,7 @@ struct FELONIOUSACTIVITY_API FRecipeStepRow : public FTableRowBase
 	FString Notes;
 };
 
-/** One row of DT_CraftRules: the crafting numbers for one preset. DT_GameRules names the row in CraftRules. */
+/** One row of DT_CraftRules: the crafting numbers for one preset. DT_GameRules names the row in CraftRules. The skill curve itself is in DT_SkillRules (Progression/ProgressionRows.h). */
 USTRUCT(BlueprintType)
 struct FELONIOUSACTIVITY_API FCraftRulesRow : public FTableRowBase
 {
@@ -311,22 +311,6 @@ struct FELONIOUSACTIVITY_API FCraftRulesRow : public FTableRowBase
 	/** How much a grab varies either way, as a share of its size (0.5 means half as much to half as much again). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Scale")
 	float GrabVariation = 0.5f;
-
-	/** Multiplies all practice. 0 switches skill growth off (VersionOne). */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Skill")
-	float SkillXpScale = 1.f;
-
-	/** Practice to reach level 1. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Skill")
-	float XpFirstLevel = 40.f;
-
-	/** Each level costs this many times the one before. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Skill")
-	float XpGrowth = 1.6f;
-
-	/** Top skill level, a whole number. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Skill")
-	float MaxSkillLevel = 10.f;
 
 	/** Share each level widens performed steps' windows. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Skill")
@@ -472,6 +456,887 @@ struct FELONIOUSACTIVITY_API FEquipmentRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
 	FString Notes;
 };
+```
+
+## Progression/ProgressionRows.h
+
+Skills that improve by doing, contacts, unlock routes, the ladder, pacing, getting caught, backgrounds, perks, flaws and titles. The design is [docs/progression.md](../docs/progression.md). No model reads these yet except the skill curve: the crafting model reads `SkillXpScale`, `XpFirstLevel`, `XpGrowth` and `MaxSkillLevel` from `DT_SkillRules`, and `Tools/pacing.py` reads the ladder. These structs move into the Felonious Sim plugin when skills by doing are built (demo version 4, stage 3).
+
+```cpp
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Engine/DataTable.h"
+#include "ProgressionRows.generated.h"
+
+/** When the full game first uses a row, in roadmap order. */
+UENUM(BlueprintType)
+enum class EReleaseStage : uint8
+{
+	Stage1,
+	Stage2,
+	Stage3,
+	Stage4,
+	Update1,
+	Update2,
+	Update3,
+	Update4,
+	Update5,
+	Later,
+};
+
+/** What kind of work a skill covers. */
+UENUM(BlueprintType)
+enum class ESkillGroup : uint8
+{
+	Grow,
+	Make,
+	Street,
+	Business,
+	Law,
+};
+
+/** Where practice comes from. */
+UENUM(BlueprintType)
+enum class ESkillXpKind : uint8
+{
+	Event,
+	Recipe,
+	Study,
+	Lesson,
+	Teach,
+};
+
+/** What reaching a skill level does. */
+UENUM(BlueprintType)
+enum class EMilestoneEffect : uint8
+{
+	RevealInfo,
+	EarlierWarning,
+	BetterEstimate,
+	BetterPrice,
+	FasterWork,
+	FewerFailures,
+	DialogueOption,
+	MoreReferrals,
+	UnlockRoute,
+	CanTeach,
+};
+
+/** One condition for meeting a contact or opening a route. */
+UENUM(BlueprintType)
+enum class ERequirementKind : uint8
+{
+	None,
+	Cash,
+	Clean,
+	Skill,
+	Contact,
+	Owns,
+	Customers,
+	WeeklySales,
+	Arrests,
+	Record,
+	DaysInside,
+	DaysClean,
+	Background,
+	Visits,
+};
+
+/** What kind of thing a route opens. */
+UENUM(BlueprintType)
+enum class EGrantKind : uint8
+{
+	Equipment,
+	Recipe,
+	Room,
+	Product,
+	Vehicle,
+	Crew,
+	Front,
+	Territory,
+	Service,
+	Path,
+};
+
+/** How a thing is opened: through a person, through practice, by buying it, or by reaching a milestone. */
+UENUM(BlueprintType)
+enum class EUnlockRoute : uint8
+{
+	People,
+	Practice,
+	Purchase,
+	Milestone,
+};
+
+/** Which money a cost takes. */
+UENUM(BlueprintType)
+enum class EMoneyKind : uint8
+{
+	None,
+	Dirty,
+	Clean,
+	Either,
+};
+
+/** Who builds the case at a rung (law design). */
+UENUM(BlueprintType)
+enum class ECaseAgency : uint8
+{
+	None,
+	Sheriff,
+	CityNarcotics,
+	StateBureau,
+	FederalTaskForce,
+};
+
+/** The story act a rung sits in. */
+UENUM(BlueprintType)
+enum class EStoryAct : uint8
+{
+	Prologue,
+	Act1,
+	Act2,
+	Act3,
+	Act4,
+	Act5,
+	Ending,
+};
+
+/** Which choice in character creation a background is. */
+UENUM(BlueprintType)
+enum class EBackgroundAxis : uint8
+{
+	Place,
+	Money,
+	Tie,
+};
+
+/** What family money does when you're arrested. */
+UENUM(BlueprintType)
+enum class ESafetyNet : uint8
+{
+	None,
+	OneSmallBond,
+	BailOnce,
+	PrivateLawyer,
+};
+
+/** A perk helps; a flaw costs. */
+UENUM(BlueprintType)
+enum class ETraitKind : uint8
+{
+	Perk,
+	Flaw,
+};
+
+/** What a perk or flaw changes outside skills. */
+UENUM(BlueprintType)
+enum class ETraitEffect : uint8
+{
+	None,
+	NerveGain,
+	WitnessMemory,
+	WakeHourShift,
+	StartingDebtUSD,
+	TalkRisk,
+	LifestyleHeat,
+	StartingArrests,
+};
+
+/** How a title's stat is compared with its threshold. */
+UENUM(BlueprintType)
+enum class ETitleComparison : uint8
+{
+	AtLeast,
+	AtMost,
+};
+
+/** Who sees a title. */
+UENUM(BlueprintType)
+enum class ETitleAudience : uint8
+{
+	Customers,
+	Crew,
+	Everyone,
+};
+
+/** One row of DT_Skills: a skill that improves by doing (#206). The row name is the skill. */
+USTRUCT(BlueprintType)
+struct FELONIOUSACTIVITY_API FSkillRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	/** Demo version (1 to 6) that loads this row; 0 means the 14-day demo never does. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
+	int32 Version = 0;
+
+	/** When the full game first uses this row. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
+	EReleaseStage Release = EReleaseStage::Stage1;
+
+	/** What kind of work it covers. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Skill")
+	ESkillGroup Group = ESkillGroup::Make;
+
+	/** Name shown to players. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Skill")
+	FText DisplayName;
+
+	/** One line for players: what practices it. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Skill")
+	FText GrowsBy;
+
+	/** One line for players: what it gives, as information and precision (G30). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Skill")
+	FText Gives;
+
+	/** The crew role that uses it (Update 2), or None. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Crew")
+	FName CrewRole;
+
+	/** Row in DT_Contacts whose lessons lift the self-taught cap. That contact's Teaches is this skill. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Teaching")
+	FName Teacher;
+
+	/** Designer notes. Not shown to players. */
+	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
+	FString Notes;
+};
+
+/** One row of DT_SkillRules: the curve every skill shares and the practice limits, for one preset. DT_GameRules names the row in SkillRules; the crafting model reads the first four columns. */
+USTRUCT(BlueprintType)
+struct FELONIOUSACTIVITY_API FSkillRulesRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	/** Multiplies all practice. 0 switches skill growth off (VersionOne). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Curve")
+	float SkillXpScale = 1.f;
+
+	/** Practice to reach level 1. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Curve")
+	float XpFirstLevel = 40.f;
+
+	/** Each level costs this many times the one before. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Curve")
+	float XpGrowth = 1.6f;
+
+	/** Top skill level, a whole number. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Curve")
+	float MaxSkillLevel = 10.f;
+
+	/** Times the same event gives full practice in one in-game day. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Practice")
+	int32 RepeatsBeforeFalloff = 5;
+
+	/** Each repeat after that is worth this share of the one before. Resets each in-game day. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Practice")
+	float RepeatFalloff = 0.8f;
+
+	/** Highest level practice alone reaches at full pace. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Practice")
+	int32 SelfTaughtCap = 7;
+
+	/** Share of practice that still counts above the self-taught cap without a lesson. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Practice")
+	float AboveCapShare = 0.25f;
+
+	/** Levels each teacher's lesson lifts the self-taught cap. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Practice")
+	int32 LessonCapRaise = 1;
+
+	/** In-game days unused before a skill rusts. 0 means skills never rust. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rust")
+	int32 RustAfterDays = 0;
+
+	/** Percent of the progress into the current level lost each rusting day. Rust never takes a level away. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rust")
+	float RustPercentPerDay = 0.f;
+
+	/** In-game days of the prison routine's practice that each sentenced year served counts as. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Prison")
+	int32 InsideDaysPerYear = 40;
+
+	/** Share of that practice a solo player keeps when they skip the sentence instead of playing it out (L28). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Prison")
+	float SkippedSentenceShare = 0.5f;
+
+	/** Designer notes. Not shown to players. */
+	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
+	FString Notes;
+};
+
+/** One row of DT_SkillXp: one way a skill gets practice. */
+USTRUCT(BlueprintType)
+struct FELONIOUSACTIVITY_API FSkillXpRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	/** Demo version (1 to 6) that loads this row; 0 means the 14-day demo never does. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
+	int32 Version = 0;
+
+	/** When the full game first uses this row. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
+	EReleaseStage Release = EReleaseStage::Stage1;
+
+	/** Row in DT_Skills, or Any for Teach rows (teaching practices what you teach). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Practice")
+	FName Skill;
+
+	/** Event: a game event. Recipe: a DT_Recipes row. Study: per in-game hour at a place or with an item. Lesson: a DT_Contacts teacher. Teach: teaching others. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Practice")
+	ESkillXpKind Kind = ESkillXpKind::Event;
+
+	/** The event tag, recipe, place, item or contact, by Kind. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Practice")
+	FName Source;
+
+	/** Practice per event, per study hour or per lesson. 0 for Recipe rows: the recipe's Xp counts. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Practice")
+	float Xp = 0.f;
+
+	/** How often a player who does this as their main job gets it in an in-game day. Only Tools/pacing.py reads it. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Tuning")
+	float TypicalPerDay = 0.f;
+
+	/** True: only while serving time. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Practice")
+	bool bInside = false;
+
+	/** Designer notes. Not shown to players. */
+	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
+	FString Notes;
+};
+
+/** One row of DT_SkillMilestones: what one skill level gives. */
+USTRUCT(BlueprintType)
+struct FELONIOUSACTIVITY_API FSkillMilestoneRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	/** Demo version (1 to 6) that loads this row; 0 means the 14-day demo never does. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
+	int32 Version = 0;
+
+	/** When the full game first uses this row. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
+	EReleaseStage Release = EReleaseStage::Stage1;
+
+	/** Row in DT_Skills. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Milestone")
+	FName Skill;
+
+	/** The level that gives it. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Milestone")
+	int32 Level = 1;
+
+	/** What it does. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Milestone")
+	EMilestoneEffect Effect = EMilestoneEffect::RevealInfo;
+
+	/** EarlierWarning: in-game hours. BetterEstimate: share of error left. BetterPrice, FasterWork, FewerFailures, MoreReferrals: share. 0 for yes-or-no effects. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Milestone")
+	float Amount = 0.f;
+
+	/** UnlockRoute: the DT_Unlocks row it opens. RevealEdgesLevel or RevealPerfectLevel: the DT_CraftRules column that holds this level. Otherwise None. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Milestone")
+	FName Target;
+
+	/** The line players read when they reach it. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Milestone")
+	FText PlayerText;
+
+	/** Designer notes. Not shown to players. */
+	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
+	FString Notes;
+};
+
+/** One row of DT_Contacts: a person who opens doors, teaches or both (#202). */
+USTRUCT(BlueprintType)
+struct FELONIOUSACTIVITY_API FContactRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	/** Demo version (1 to 6) that loads this row; 0 means the 14-day demo never does. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
+	int32 Version = 0;
+
+	/** When the full game first uses this row. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
+	EReleaseStage Release = EReleaseStage::Stage1;
+
+	/** Row in DT_Characters when the story has written them, or None. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Story")
+	FName Character;
+
+	/** Name shown until the story gives one. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Contact")
+	FText DisplayName;
+
+	/** One line for the phone's contact card. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Contact")
+	FText Blurb;
+
+	/** Row in DT_Skills they teach, or None. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Teaching")
+	FName Teaches;
+
+	/** Row in DT_Contacts who introduces them, or None. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Meeting")
+	FName IntroducedBy;
+
+	/** What it takes to meet them. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Meeting")
+	ERequirementKind MeetReqKind = ERequirementKind::None;
+
+	/** The skill, contact, owned thing, background or place the requirement names, or None. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Meeting")
+	FName MeetReqTarget;
+
+	/** The amount: dollars, customers, days, arrests or a skill level, by kind. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Meeting")
+	float MeetReqAmount = 0.f;
+
+	/** Dollars per lesson. 0 when they want a favor instead. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Teaching")
+	float LessonCostUSD = 0.f;
+
+	/** The favor a lesson costs, or None. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Teaching")
+	FText LessonFavor;
+
+	/** Chance from 0 to 1 that they talk when pressured (same meaning as DT_Customers). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Risk")
+	float TalkRisk = 0.f;
+
+	/** Designer notes. Not shown to players. */
+	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
+	FString Notes;
+};
+
+/** One row of DT_Unlocks: one route to a thing. Rows with the same Grants are different routes to the same thing. */
+USTRUCT(BlueprintType)
+struct FELONIOUSACTIVITY_API FUnlockRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	/** Demo version (1 to 6) that loads this row; 0 means the 14-day demo never does. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
+	int32 Version = 0;
+
+	/** When the full game first uses this row. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
+	EReleaseStage Release = EReleaseStage::Stage1;
+
+	/** The thing this route opens, shared by every route to it. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Unlock")
+	FName Grants;
+
+	/** What kind of thing it is. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Unlock")
+	EGrantKind GrantKind = EGrantKind::Service;
+
+	/** Row in DT_Equipment or DT_Recipes for those kinds, otherwise None. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Unlock")
+	FName GrantRow;
+
+	/** People, Practice, Purchase or Milestone. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Route")
+	EUnlockRoute Route = EUnlockRoute::Purchase;
+
+	/** People: the DT_Contacts row. Practice: the DT_Skills row. Otherwise None. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Route")
+	FName Through;
+
+	/** Practice: the skill level it needs. Otherwise 0. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Route")
+	int32 Level = 0;
+
+	/** One more condition. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Route")
+	ERequirementKind ReqKind = ERequirementKind::None;
+
+	/** What the condition names, or None. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Route")
+	FName ReqTarget;
+
+	/** The condition's amount. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Route")
+	float ReqAmount = 0.f;
+
+	/** One-time cost. 0 for equipment purchases: the price is in DT_Equipment. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Cost")
+	float CostUSD = 0.f;
+
+	/** Which money the cost takes. Dirty money spent above Cover feeds lifestyle heat. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Cost")
+	EMoneyKind MoneyKind = EMoneyKind::None;
+
+	/** Designer notes. Not shown to players. */
+	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
+	FString Notes;
+};
+
+/** One row of DT_Rungs: a step on the ladder from the closet to the way out. The ledger shows the rung; Tools/pacing.py reads the numbers. */
+USTRUCT(BlueprintType)
+struct FELONIOUSACTIVITY_API FRungRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	/** Position on the ladder, from 1. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rung")
+	int32 Order = 1;
+
+	/** When the full game first uses this row. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
+	EReleaseStage Release = EReleaseStage::Stage1;
+
+	/** Name shown in the ledger. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rung")
+	FText DisplayName;
+
+	/** The story act it sits in. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rung")
+	EStoryAct StoryAct = EStoryAct::Prologue;
+
+	/** One line: what the job is at this rung (#96). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rung")
+	FText TheJob;
+
+	/** The DT_Unlocks Grants value that starts this rung, or None. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rung")
+	FName EntryGrant;
+
+	/** Who builds the case against you here. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Law")
+	ECaseAgency CaseAgency = ECaseAgency::Sheriff;
+
+	/** Weekly sales when the rung starts. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pacing")
+	float SalesStartPerWeekUSD = 0.f;
+
+	/** Weekly sales once it's running. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pacing")
+	float SalesFullPerWeekUSD = 0.f;
+
+	/** In-game weeks to get from start to full sales. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pacing")
+	float RampWeeks = 1.f;
+
+	/** Percent of sales kept after product cost. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pacing")
+	float MarginPercent = 0.f;
+
+	/** Rent, power, cars, crew and the rest, per in-game week. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pacing")
+	float UpkeepPerWeekUSD = 0.f;
+
+	/** Savings the step up to the next rung spends. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pacing")
+	float MoveUpUSD = 0.f;
+
+	/** In-game weeks at this rung before moving up. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pacing")
+	float MinWeeks = 0.f;
+
+	/** In-game day the rung should start. Tools/pacing.py --check allows 25 percent either way. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pacing")
+	int32 TargetStartDay = 0;
+
+	/** Designer notes. Not shown to players. */
+	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
+	FString Notes;
+};
+
+/** One row of DT_Pacing: how fast the clock runs. Every pacing shares the same dollars per in-game day. */
+USTRUCT(BlueprintType)
+struct FELONIOUSACTIVITY_API FPacingRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	/** Real minutes for a whole in-game day. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Clock")
+	float RealMinutesPerGameDay = 24.f;
+
+	/** Share of the day played: 0.625 when sleep skips 10 pm to 7 am, 1 when nobody can skip. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Clock")
+	float AwakeShare = 1.f;
+
+	/** Biological days per in-game day (G29). Becomes a DT_PlantRules row when the plant side adds full-game presets. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Clock")
+	float BiologySpeed = 3.5f;
+
+	/** Row in DT_SkillRules. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Presets")
+	FName SkillRules;
+
+	/** Row in DT_PlantStrains for the first crop. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Presets")
+	FName StarterStrain;
+
+	/** Row in DT_Backgrounds the pacing assumes (its StartingCashUSD). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Presets")
+	FName Background;
+
+	/** True for the default in solo and co-op runs. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Defaults")
+	bool bDefaultSolo = false;
+
+	/** True for the default on community servers. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Defaults")
+	bool bDefaultServer = false;
+
+	/** Earliest real hours for the first $1,000 earned. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Targets")
+	float FirstThousandMinHours = 0.f;
+
+	/** Latest real hours for the first $1,000 earned. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Targets")
+	float FirstThousandMaxHours = 0.f;
+
+	/** Hours a typical player plays a week, to turn hours into weeks. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Targets")
+	float PlayHoursPerWeek = 10.f;
+
+	/** Designer notes. Not shown to players. */
+	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
+	FString Notes;
+};
+
+/** One row of DT_CaughtCarryover: the percent of one kind of holding kept after each way of getting caught or starting over. Outcomes stack: a raid with an arrest applies Raid, then Bail. */
+USTRUCT(BlueprintType)
+struct FELONIOUSACTIVITY_API FCaughtCarryoverRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	/** Name of the holding. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Carryover")
+	FText DisplayName;
+
+	/** Percent kept after a police warning. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Carryover")
+	float Warning = 100.f;
+
+	/** Percent kept after a raid on your home. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Carryover")
+	float Raid = 100.f;
+
+	/** Percent kept after an arrest and bail, with the case open. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Carryover")
+	float Bail = 100.f;
+
+	/** Percent kept after a short jail sentence. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Carryover")
+	float Jail = 100.f;
+
+	/** Percent kept after a prison sentence (Update 3). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Carryover")
+	float Prison = 100.f;
+
+	/** Percent kept when you start over in a new town after prison. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Carryover")
+	float NewName = 100.f;
+
+	/** Percent kept into the next community server season (#117). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Carryover")
+	float Season = 100.f;
+
+	/** Percent kept into a brand-new run. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Carryover")
+	float NextRun = 100.f;
+
+	/** Designer notes. Not shown to players. */
+	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
+	FString Notes;
+};
+
+/** One row of DT_Backgrounds: one choice at character creation (#82 to #94). A character picks one Place, one Money and up to one Tie. */
+USTRUCT(BlueprintType)
+struct FELONIOUSACTIVITY_API FBackgroundRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	/** When the full game first uses this row. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
+	EReleaseStage Release = EReleaseStage::Stage1;
+
+	/** Which choice it is. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Background")
+	EBackgroundAxis Axis = EBackgroundAxis::Place;
+
+	/** Name shown in character creation. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Background")
+	FText DisplayName;
+
+	/** One line: what it gives. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Background")
+	FText Gives;
+
+	/** One line: what it costs. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Background")
+	FText Costs;
+
+	/** Cash on day 1 (Money rows only). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Money")
+	float StartingCashUSD = 0.f;
+
+	/** A one-time draw available from the start. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Money")
+	float TrustUSD = 0.f;
+
+	/** Money from family each in-game month. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Money")
+	float AllowancePerMonthUSD = 0.f;
+
+	/** Monthly income your known life can explain. Spending above it feeds lifestyle heat. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Money")
+	float CoverPerMonthUSD = 0.f;
+
+	/** What family does when you're arrested. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Money")
+	ESafetyNet SafetyNet = ESafetyNet::None;
+
+	/** Multiplies rents (Place rows only). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Place")
+	float RentMultiplier = 1.f;
+
+	/** Multiplies wholesale prices. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Place")
+	float WholesaleMultiplier = 1.f;
+
+	/** Multiplies lifestyle heat. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Place")
+	float LifestyleHeatMultiplier = 1.f;
+
+	/** Row in DT_Contacts known from day 1, or None. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Start")
+	FName StartingContact;
+
+	/** Regulars who already know you. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Start")
+	int32 StartingRegulars = 0;
+
+	/** A DT_Unlocks Grants value owned from day 1, such as Car, or None. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Start")
+	FName StartingGrant;
+
+	/** Row in DT_Skills that starts above 0, or None. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Start")
+	FName Skill1;
+
+	/** Its starting level, at most 3. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Start")
+	int32 Skill1Level = 0;
+
+	/** A second starting skill, or None. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Start")
+	FName Skill2;
+
+	/** Its starting level, at most 3. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Start")
+	int32 Skill2Level = 0;
+
+	/** Designer notes. Not shown to players. */
+	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
+	FString Notes;
+};
+
+/** One row of DT_Traits: a perk or a flaw picked at character creation (#207). One perk is free; a second perk needs a flaw. */
+USTRUCT(BlueprintType)
+struct FELONIOUSACTIVITY_API FTraitRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	/** When the full game first uses this row. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
+	EReleaseStage Release = EReleaseStage::Stage1;
+
+	/** Perk or flaw. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Trait")
+	ETraitKind Kind = ETraitKind::Perk;
+
+	/** Name shown in character creation. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Trait")
+	FText DisplayName;
+
+	/** One line for players. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Trait")
+	FText Blurb;
+
+	/** Row in DT_Skills it changes, or None. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Skill")
+	FName Skill;
+
+	/** Multiplies practice in that skill: above 1 for perks, below 1 for flaws. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Skill")
+	float PracticeMultiplier = 1.f;
+
+	/** Levels added at the start. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Skill")
+	int32 StartLevelBonus = 0;
+
+	/** What it changes outside skills. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Effect")
+	ETraitEffect Effect = ETraitEffect::None;
+
+	/** Multiplier for NerveGain, WitnessMemory, TalkRisk and LifestyleHeat; hours for WakeHourShift; dollars for StartingDebtUSD; a count for StartingArrests. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Effect")
+	float EffectAmount = 0.f;
+
+	/** Designer notes. Not shown to players. */
+	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
+	FString Notes;
+};
+
+/** One row of DT_Titles: a title others see, earned from how you work (#251). */
+USTRUCT(BlueprintType)
+struct FELONIOUSACTIVITY_API FTitleRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	/** When the full game first uses this row. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
+	EReleaseStage Release = EReleaseStage::Stage1;
+
+	/** Name shown to others. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Title")
+	FText DisplayName;
+
+	/** The stat the ledger keeps, such as FullBagShare or AverageHeat. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Title")
+	FName Stat;
+
+	/** AtLeast or AtMost the threshold. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Title")
+	ETitleComparison Comparison = ETitleComparison::AtLeast;
+
+	/** The stat's threshold. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Title")
+	float Threshold = 0.f;
+
+	/** In-game days the stat is averaged over. 0 means the whole run. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Title")
+	int32 WindowDays = 0;
+
+	/** Events needed in the window before the title can show. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Title")
+	int32 MinCount = 0;
+
+	/** Who sees it. Police never see titles. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Title")
+	ETitleAudience ShownTo = ETitleAudience::Everyone;
+
+	/** One line for players: what it changes. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Title")
+	FText Changes;
+
+	/** Designer notes. Not shown to players. */
+	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
+	FString Notes;
+};
+
 ```
 
 ## Heat rows: in the FeloniousSim plugin
