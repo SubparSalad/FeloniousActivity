@@ -1,0 +1,9 @@
+Name,Release,DisplayName,Group,Track,NeedsEvidence,AlsoNeeds,MinGrams,MinTrackStrength,Severity,BailUSD,Notes
+Possession,Stage2,Possession,Possession,Street,ProductSeized,None,0,0,1,500,"Product found in a search. The charges in one Group are tiers of one offense: only the most severe that applies is filed."
+PossessionWithIntent,Stage2,Possession with intent to sell,Possession,Street,ProductSeized,PackagingSeized,0,0,3,5000,"Product plus scales and bags."
+Trafficking,Stage2,Trafficking,Possession,Street,ProductSeized,None,1000,0,4,25000,"A kilogram or more, seized and bought together: the weight sets the tier. Weights are this fictional state's."
+Cultivation,Stage2,Cultivation,Cultivation,Street,GrowSeized,None,0,0,2,2500,"The grow found in a search."
+SaleToUndercover,Stage2,Sale to an undercover officer,Sale,Street,UndercoverBuy,None,0,0,3,7500,"Any recorded buy."
+Structuring,Stage3,Structuring deposits,Structuring,Money,StructuringFlag,None,0,0,2,5000,"A crime even with clean money."
+MoneyLaundering,Stage3,Money laundering,Laundering,Money,FrontAudit,None,0,30,3,10000,"The audit, and enough money evidence on its own to carry it."
+TaxEvasion,Stage3,Tax evasion,Tax,Money,NetWorthGap,None,0,25,2,5000,"The Capone route (L31): spending the player can't explain wins a case when the drug evidence is thin."
