@@ -1,5 +1,6 @@
 // Reads the crafting tables in Data/Crafting for the tests, plus the rows of other
-// tables the crafting tests lean on (gear, bag sizes, customers, game rules). The
+// tables the crafting tests lean on (gear, bag sizes, customers, game rules, and the
+// skill curve in Data/Progression/DT_SkillRules). The
 // number columns are checked against CraftModelColumns.h, so a typo in a CSV header
 // fails the tests instead of quietly becoming a zero in the game.
 
@@ -51,7 +52,8 @@ namespace SimTest
 
 	struct FCraftData
 	{
-		std::map<std::string, CraftSim::FRules> Rules;
+		std::map<std::string, CraftSim::FRules> Rules;       // DT_CraftRules rows, curve numbers still 0
+		std::map<std::string, CraftSim::FRules> SkillCurves; // DT_SkillRules rows: only the four curve numbers are set
 		std::map<std::string, FCraftRecipeRow> Recipes;
 		std::vector<std::string> RecipeOrder;
 		FTextRows Items;
@@ -73,6 +75,15 @@ namespace SimTest
 			static const CraftSim::FRules Missing{};
 			auto Found = Rules.find(Name);
 			return Found != Rules.end() ? Found->second : Missing;
+		}
+
+		// The rules the crafting model plays by: a DT_CraftRules row with the skill
+		// curve of a DT_SkillRules row, the way the game joins the two rows DT_GameRules names.
+		CraftSim::FRules RulesFor(const std::string& CraftRow, const std::string& SkillRow) const
+		{
+			static const CraftSim::FRules Missing{};
+			auto Curve = SkillCurves.find(SkillRow);
+			return CraftSim::ApplySkillCurve(RulesRow(CraftRow), Curve != SkillCurves.end() ? Curve->second : Missing);
 		}
 
 		// A number cell from one of the text tables, or 0 if it isn't there.
@@ -169,6 +180,25 @@ namespace SimTest
 				Data.Problems.push_back(Where + ": the row name is used twice");
 			}
 			Data.Rules[Row[0]] = Entry;
+		}
+
+		// DT_SkillRules, in Data/Progression: the skill curve.
+		const std::string SkillRulesFile = "DT_SkillRules.csv";
+		const FCsvTable SkillRulesTable = ReadCsv(DataFolder + "/Progression/" + SkillRulesFile);
+		Data.Problems.insert(Data.Problems.end(), SkillRulesTable.Problems.begin(), SkillRulesTable.Problems.end());
+		const std::vector<std::string> SkillRulesText(std::begin(CraftSim::SkillRulesOtherColumns), std::end(CraftSim::SkillRulesOtherColumns));
+		CheckHeader(SkillRulesTable, SkillRulesText, CraftSim::SkillCurveColumns, SkillRulesFile, Data.Problems);
+		for (const std::vector<std::string>& Row : SkillRulesTable.Rows)
+		{
+			CraftSim::FRules Entry;
+			const std::string Where = SkillRulesFile + " row " + Row[0];
+			ReadNumbers(SkillRulesTable, Row, CraftSim::SkillCurveColumns, Entry, Where, Data.Problems);
+			CraftSim::ValidateSkillCurve(Entry, Report(Where));
+			if (Data.SkillCurves.count(Row[0]) != 0)
+			{
+				Data.Problems.push_back(Where + ": the row name is used twice");
+			}
+			Data.SkillCurves[Row[0]] = Entry;
 		}
 
 		// DT_Recipes

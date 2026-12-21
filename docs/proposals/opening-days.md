@@ -1,6 +1,6 @@
 # The quiet opening days: options and a recommendation
 
-**Status: a proposal, waiting on your decision.** Nothing in the game or the data tables changes until you choose. The ready-to-apply changes for the recommendation are written and tested, and stay off `main` until you say yes (see [Ready to apply](#ready-to-apply)).
+**Status: decided on 21 December 2026.** You chose the recommendation: an 8 g stash jar of Plumber's Choice in the closet, sleep as the way to skip a wait, and the new tuning target. Its table and text changes are in the data now (see [What was applied](#what-was-applied)). Every number on this page was measured before that, with no stash jar in the tables.
 
 Every number here comes from the week playthrough, which plays version one through the real plant, crafting, selling, save and heat code. Run `bash Tools/test-sim.sh` and look for the test called *ways to fill the quiet opening days*. It plays each option 100 times for a careful, a casual and a careless player, in about three seconds, without touching the tables.
 
@@ -18,7 +18,7 @@ Version one's first four days are 37 real minutes with about one minute of thing
 
 What it does, for the careful player unless a column says otherwise:
 
-| | Today | Recommended, player stays up | Recommended, player sleeps when idle |
+| | Before | Recommended, player stays up | Recommended, player sleeps when idle |
 | --- | --- | --- | --- |
 | First sale | day 5, 44 real min | **day 1, 7.5 min** | **day 1, 7.5 min** |
 | First sale from your own harvest | day 5, 44 min | day 5, 44 min | day 5, 15 min |
@@ -31,7 +31,7 @@ What it does, for the careful player unless a column says otherwise:
 
 Real players will land between the two right-hand columns: some stay up and watch the plant, some sleep the moment there's nothing to do.
 
-## What's wrong now
+## What was wrong
 
 The [week playthrough](../../Plugins/FeloniousSim/Tests/WeekPlaythroughTests.cpp) found four things, and they all start in the same place: version one has nothing for the player to sell, and nothing to happen, until the plant is ripe.
 
@@ -167,9 +167,9 @@ The 30 to 45 minute target in the demo plan then needs new words. I'd suggest: *
 - **Whether they sleep.** If testers sit through empty stretches without going to bed, the hint shows too late or too quietly. If they sleep through everything and never look at the plant, it shows too soon.
 - **Whether they check on the plant without being told.** The stash jar sale and the turned-down texts after it are meant to make them, because now they know what each day of waiting costs.
 
-## Ready to apply
+## What was applied
 
-The recommended changes are written and tested, but they're kept out of the pull request that adds this page, so merging the page changes nothing in the game. After it merges they go on the branch `claude/project-thread-fli5bh` as one commit, with no pull request, so nothing merges by itself. To see them, open [the comparison with main](https://github.com/SubparSalad/feloniousactivity/compare/main...claude/project-thread-fli5bh). To apply them, click **Create pull request** on that page, or ask for them to be merged. The commit changes:
+The recommended changes went in after this page, in one commit of their own, once you chose them. It changed:
 
 - `Data/Core/DT_GameRules.csv`: `FrontedProductGrams` 8 in the `VersionOne` row, with its note. `FrontedDebtUSD` stays 0.
 - `Data/Story/DT_Barks.csv`: two more turned-down replies each for Lenny, Kai and Nadia, and a line for looking at the stash jar, so its name can be read on day 1.
@@ -180,15 +180,17 @@ The recommended changes are written and tested, but they're kept out of the pull
 
 The sleep hint isn't in the commit, because the first-ten-minutes design already has it.
 
-**One follow-up if you apply it.** The [balance sweep](../balance/week-one.md) judges the first sale against the old 30 to 45 minute target, so with the stash jar it would call every first sale too early. Its target should become the first sale from your own harvest, which the week playthrough already records. That's about an hour on the sweep, then a fresh run of `bash Tools/balance-sweep.sh`. With the stash jar applied the sweep finds no disagreements between the systems.
+**One follow-up.** The [balance sweep](../balance/week-one.md) judges the first sale against the old 30 to 45 minute target, so with the stash jar it would call every first sale too early. Its target should become the first sale from your own harvest, which the week playthrough already records. That's about an hour on the sweep, then a fresh run of `bash Tools/balance-sweep.sh`. With the stash jar in, the sweep finds no disagreements between the systems.
 
-**To check it:** check out that branch and run `bash Tools/test-sim.sh`. The week test's *as the tables are* row then shows the first sale on day 1. There's nothing to try in the editor yet, because the stash jar, the scale and the mattress are features 8, 9 and 16, which aren't built.
+**To check it:** run `bash Tools/test-sim.sh`. The week test's *as the tables are* row now shows the first sale on day 1, and every other row is the tables with the stash jar plus the change it names. There's nothing to try in the editor yet, because the stash jar, the scale and the mattress are features 8, 9 and 16, which aren't built.
 
-## Decisions for you
+## Decisions
 
-1. **Put a stash jar of Plumber's Choice in the closet in version one?** 8 g (recommended), 4 g, or none.
-2. **Make sleep the way to skip a wait, with Ash saying so?** Recommended.
-3. **Change the tuning target** to "the first sale on day 1, and the first sale from your own harvest within 45 minutes"? Recommended if you take the stash jar.
+All three decided on 21 December 2026, as recommended:
+
+1. **A stash jar of Plumber's Choice in the closet in version one:** 8 g, free, with no debt.
+2. **Sleep is the way to skip a wait,** taught by the mattress prompt and its nudge in the [first-ten-minutes design](../first-ten-minutes.md#nudges-for-a-player-who-stalls).
+3. **The tuning target** is "the first sale on day 1, and the first sale from your own harvest within 45 minutes".
 
 ## Content rules
 
@@ -196,7 +198,7 @@ Plumber's Choice is the design's own invented name. A web search in December 202
 
 ## The full printout
 
-From `bash Tools/test-sim.sh`, 21 December 2026. Rent columns show weeks of 100 that paid it and the cash left in a typical one. "no'd" is texts turned down before the harvest; "stash sales" is bags sold from the stash jar; "quiet d1-4" and "longest quiet" are real minutes with nothing to do in days 1 to 4; "awake week" is real minutes awake from day 1 to rent day.
+From `bash Tools/test-sim.sh`, 21 December 2026, before the stash jar went into the tables. Run it now and every row includes the 8 g stash jar. Rent columns show weeks of 100 that paid it and the cash left in a typical one. "no'd" is texts turned down before the harvest; "stash sales" is bags sold from the stash jar; "quiet d1-4" and "longest quiet" are real minutes with nothing to do in days 1 to 4; "awake week" is real minutes awake from day 1 to rent day.
 
 ```
                                                        first sale    own first   careful      casual       careless     texts  stash quiet  longest awake

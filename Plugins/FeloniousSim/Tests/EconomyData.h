@@ -1,7 +1,8 @@
 // Reads the economy data tables for the tests: DT_GameRules, DT_Customers,
-// DT_PackageSizes, DT_GradePrices and DT_Bills, the same CSV files Unreal imports.
-// It loads one preset the way the game does: the DT_GameRules row, then only the
-// rows of the other tables whose Version is at or below its DemoVersion.
+// DT_PackageSizes, DT_GradePrices, DT_Bills, DT_TrustRules and DT_TrustEvents, the
+// same CSV files Unreal imports. It loads one preset the way the game does: the
+// DT_GameRules row, then only the rows of the other tables whose Version is at or
+// below its DemoVersion.
 // A column the model reads that is missing or misspelled fails the tests.
 
 #pragma once
@@ -132,7 +133,12 @@ namespace SimTest
 		return Reader;
 	}
 
-	inline FEconomyData LoadEconomyData(const std::string& DataFolder, const std::string& Preset)
+	// PlayAsVersion, when above 0, plays the preset's rules with the rows of that demo version,
+	// for testing systems built ahead of their version (regulars' memory is version 3). DT_Bills
+	// stays at the preset's version: the electric bill (version 2) isn't in the selling model yet.
+	// TrustRulesRow is the row of DT_TrustRules to use.
+	inline FEconomyData LoadEconomyData(const std::string& DataFolder, const std::string& Preset, int PlayAsVersion = 0,
+		const std::string& TrustRulesRow = "Demo")
 	{
 		using namespace EconomySim;
 		FEconomyData Data;
@@ -165,6 +171,11 @@ namespace SimTest
 		{
 			Problems.push_back("Core/DT_GameRules.csv has no row " + Preset);
 			return Data;
+		}
+		const int PresetVersion = Data.DemoVersion;
+		if (PlayAsVersion > 0)
+		{
+			Data.DemoVersion = PlayAsVersion;
 		}
 		const auto InVersion = [&Data](const FTableReader& Reader, const std::vector<std::string>& Row)
 		{
@@ -207,7 +218,28 @@ namespace SimTest
 			Customer.WeeklyBudget = Customers.Cents(Row, "WeeklyBudgetUSD");
 			Customer.PayDay = Customers.Weekday(Row, "PayDay");
 			Customer.WalkAwayChanceAtLimit = static_cast<float>(Customers.Number(Row, "WalkAwayChanceAtLimit"));
+			Customer.StartingTrust = static_cast<float>(Customers.Number(Row, "StartingTrust"));
+			Customer.ReferralChancePerWeek = static_cast<float>(Customers.Number(Row, "ReferralChancePerWeek"));
+			Customer.AsksForCreditChance = static_cast<float>(Customers.Number(Row, "AsksForCreditChance"));
 			Data.Setup.Customers.push_back(Customer);
+		}
+		// Who sends whom, once every customer of this version is known.
+		for (const std::vector<std::string>& Row : Customers.Table.Rows)
+		{
+			const int Index = Data.CustomerIndex(Row[0]);
+			if (Index < 0)
+			{
+				continue;
+			}
+			const std::string Referrer = Customers.Text(Row, "ReferredBy");
+			if (Referrer != "None")
+			{
+				Data.Setup.Customers[static_cast<size_t>(Index)].ReferredBy = Data.CustomerIndex(Referrer);
+				if (Data.CustomerIndex(Referrer) < 0)
+				{
+					Problems.push_back("Economy/DT_Customers.csv row " + Row[0] + ": ReferredBy " + Referrer + " isn't a customer in this version");
+				}
+			}
 		}
 
 		const FTableReader Grades = OpenTable(DataFolder, "Economy/DT_GradePrices.csv", Problems);
@@ -236,7 +268,7 @@ namespace SimTest
 		const FTableReader Bills = OpenTable(DataFolder, "Economy/DT_Bills.csv", Problems);
 		for (const std::vector<std::string>& Row : Bills.Table.Rows)
 		{
-			if (!InVersion(Bills, Row))
+			if (Bills.Whole(Row, "Version") > PresetVersion)
 			{
 				continue;
 			}
@@ -250,6 +282,72 @@ namespace SimTest
 				Problems.push_back("Economy/DT_Bills.csv row " + Row[0] + ": bills by the unit (such as electricity) come with demo version 2");
 			}
 			Data.Setup.Bills.push_back(Bill);
+		}
+
+		// Regulars who remember: on only if the trust rules row is in this version.
+		FTrust& Trust = Data.Setup.Trust;
+		const FTableReader TrustRules = OpenTable(DataFolder, "Economy/DT_TrustRules.csv", Problems);
+		bool bFoundTrustRules = false;
+		for (const std::vector<std::string>& Row : TrustRules.Table.Rows)
+		{
+			if (Row[0] != TrustRulesRow)
+			{
+				continue;
+			}
+			bFoundTrustRules = true;
+			if (!InVersion(TrustRules, Row))
+			{
+				break;
+			}
+			Trust.bEnabled = true;
+			FTrustRules& Out = Trust.Rules;
+			const auto Float = [&TrustRules, &Row](const char* Column) { return static_cast<float>(TrustRules.Number(Row, Column)); };
+			Out.MaxMemories = TrustRules.Whole(Row, "MaxMemories");
+			Out.ForgetBelow = Float("ForgetBelow");
+			Out.LineMinStrength = Float("LineMinStrength");
+			Out.LineCooldownDays = TrustRules.Whole(Row, "LineCooldownDays");
+			Out.OnTimeMinutes = TrustRules.Whole(Row, "OnTimeMinutes");
+			Out.WaitingTextMinutes = TrustRules.Whole(Row, "WaitingTextMinutes");
+			Out.ReplyWithinMinutes = TrustRules.Whole(Row, "ReplyWithinMinutes");
+			Out.OrdersAtZeroTrust = Float("OrdersAtZeroTrust");
+			Out.OrdersAtFullTrust = Float("OrdersAtFullTrust");
+			Out.StopsOrderingBelowTrust = Float("StopsOrderingBelowTrust");
+			Out.PayAtZeroTrust = Float("PayAtZeroTrust");
+			Out.PayAtFullTrust = Float("PayAtFullTrust");
+			Out.WalkAwayAtZeroTrust = Float("WalkAwayAtZeroTrust");
+			Out.WalkAwayAtFullTrust = Float("WalkAwayAtFullTrust");
+			Out.TipFromTrust = Float("TipFromTrust");
+			Out.TipChanceAtFullTrust = Float("TipChanceAtFullTrust");
+			Out.TipPercent = Float("TipPercent");
+			Out.ReferralFromTrust = Float("ReferralFromTrust");
+			Out.ReferralAtFullTrust = Float("ReferralAtFullTrust");
+			Out.ReferralTrustShare = Float("ReferralTrustShare");
+			Out.CreditFromTrust = Float("CreditFromTrust");
+		}
+		if (!bFoundTrustRules)
+		{
+			Problems.push_back("Economy/DT_TrustRules.csv has no row " + TrustRulesRow);
+		}
+		const FTableReader TrustEvents = OpenTable(DataFolder, "Economy/DT_TrustEvents.csv", Problems);
+		for (const std::vector<std::string>& Row : TrustEvents.Table.Rows)
+		{
+			ETrustEvent Event = ETrustEvent::None;
+			if (!FindTrustEvent(Row[0], Event))
+			{
+				Problems.push_back("Economy/DT_TrustEvents.csv row " + Row[0] + ": the regulars' memory has no event by this name, so nothing would ever raise it");
+				continue;
+			}
+			if (!Trust.bEnabled || !InVersion(TrustEvents, Row))
+			{
+				continue;
+			}
+			FTrustEventRule& Rule = Trust.Events[static_cast<int>(Event)];
+			Rule.bLoaded = true;
+			Rule.TrustChange = static_cast<float>(TrustEvents.Number(Row, "TrustChange"));
+			Rule.WordOfMouth = static_cast<float>(TrustEvents.Number(Row, "WordOfMouth"));
+			Rule.HalfLifeDays = static_cast<float>(TrustEvents.Number(Row, "HalfLifeDays"));
+			Rule.OrderLine = TrustEvents.Text(Row, "OrderLine");
+			Rule.DoorLine = TrustEvents.Text(Row, "DoorLine");
 		}
 
 		for (const std::string& Problem : ValidateSetup(Data.Setup))
