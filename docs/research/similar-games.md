@@ -195,7 +195,7 @@ The earlier research's top pick was building for roleplay servers (O12, #106), b
 - Rockstar has not announced a PC version, an online mode, private servers or roleplay support for it. A PC version in early 2027 is only a rumor ([LOW.MS](https://low.ms/blog/gta-6-online-pc-release-whats-confirmed)).
 - Rockstar publicly backs NoPixel, the biggest GTA roleplay server, and NoPixel is coming to the Rockstar Games Launcher ([TweakTown](https://www.tweaktown.com/news/107861/rockstar-confirms-partner-for-grand-theft-auto-6-roleplaying/index.html)).
 
-Our Early Access is planned for months 25 to 37, so about two to three years away. If GTA VI reaches PC with official roleplay before then, roleplay players will have a free choice they already know. **Keep #106, but don't make it the main reason to buy the game.** The case, the consequences and the hands-on feel are hooks GTA doesn't have.
+Our Early Access is planned for months 26 to 38, so about two to three years away. If GTA VI reaches PC with official roleplay before then, roleplay players will have a free choice they already know. **Keep #106, but don't make it the main reason to buy the game.** The case, the consequences and the hands-on feel are hooks GTA doesn't have.
 
 ## Gaps Felonious Activity can fill
 
