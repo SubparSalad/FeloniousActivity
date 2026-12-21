@@ -83,4 +83,10 @@ Add a screenshot path or ask Claude to read the log. See [Working with Claude](w
 
 ## Automatic tests
 
-CLAUDE.md asks for the game's simulations (the plant, the economy, heat) to be testable without graphics, so an automatic test can run 100 in-game days in seconds. Claude writes and runs these. You don't need to, but after a change it's worth asking: *"Run the automated tests and tell me what passed."* They start to matter when the plant arrives, in month two.
+CLAUDE.md asks for the game's simulations (the plant, the economy, heat) to be testable without graphics, so an automatic test can run 100 in-game days in seconds. Claude writes these, and GitHub runs them on every push. The simulations already have theirs, and they need no Unreal, so you can run them yourself in a terminal from the repository folder:
+
+```fish
+bash Tools/test-sim.sh
+```
+
+It takes under half a minute and ends by saying how many tests passed. If one fails, don't change the test: tell Claude which one, and what you changed. [The plugin's README](../../Plugins/FeloniousSim/README.md#run-the-tests-on-your-pc) says what it needs. Tests that run inside the editor join them in [build week 1](build-weeks/weeks-01-04.md#part-5-the-first-automated-test-in-the-editor).

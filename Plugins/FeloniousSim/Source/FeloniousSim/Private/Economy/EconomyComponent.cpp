@@ -98,8 +98,18 @@ bool UEconomyComponent::LoadRows()
 		return false;
 	}
 
+	// Version 3's memory is optional: with no Trust Rules row set, regulars simply don't remember.
+	const FTrustRulesRow* TrustRulesRow = nullptr;
 	TArray<FString> Problems;
-	EconomyRows::BuildSetup(*RulesRow, Customers, PackageSizes, GradePrices, Bills, Setup, Problems);
+	if (TrustRules.DataTable != nullptr)
+	{
+		TrustRulesRow = TrustRules.GetRow<FTrustRulesRow>(Context);
+		if (TrustRulesRow == nullptr)
+		{
+			Problems.Add(TEXT("pick the Demo row of DT_TrustRules for Trust Rules in the Details panel, or clear it."));
+		}
+	}
+	EconomyRows::BuildSetup(*RulesRow, Customers, PackageSizes, GradePrices, Bills, Setup, Problems, TrustRulesRow, TrustEvents, PlayAsDemoVersion);
 	for (const FString& Problem : Problems)
 	{
 		ReportProblem(Problem);
@@ -245,6 +255,37 @@ void UEconomyComponent::DebugSetCash(float CashUSD)
 	Publish({});
 }
 
+FString UEconomyComponent::DebugDescribeRegular(FName Customer) const
+{
+	const int Index = CustomerIndex(Customer);
+	if (!HasServerAuthority() || !bRowsLoaded || Index < 0 || Index >= static_cast<int>(Model.Regulars.size()))
+	{
+		return FString::Printf(TEXT("%s isn't a customer in this version."), *Customer.ToString());
+	}
+	if (!Setup.Trust.bEnabled)
+	{
+		return TEXT("Regulars don't remember before demo version 3 (or Trust Rules isn't set).");
+	}
+	const EconomySim::FRegular& Regular = Model.Regulars[static_cast<size_t>(Index)];
+	FString Out = FString::Printf(TEXT("%s: trust %.1f, owes $%.2f"), *Customer.ToString(), Regular.Trust, EconomyRows::ToDollars(Regular.Owed));
+	for (const EconomySim::FMemory& Memory : Regular.Memories)
+	{
+		Out += FString::Printf(TEXT("\n  day %d %s, vivid %.1f of %.1f"), EconomySim::DayOf(Memory.Minute), UTF8_TO_TCHAR(EconomySim::TrustEventName(Memory.Event)),
+			EconomySim::MemoryStrength(Setup.Trust, Memory, Model.Minute), Memory.Strength);
+	}
+	return Out;
+}
+
+void UEconomyComponent::DebugSetTrust(FName Customer, float Trust)
+{
+	const int Index = CustomerIndex(Customer);
+	if (!HasServerAuthority() || !bRowsLoaded || Index < 0 || Index >= static_cast<int>(Model.Regulars.size()) || !FMath::IsFinite(Trust))
+	{
+		return;
+	}
+	Model.Regulars[static_cast<size_t>(Index)].Trust = FMath::Clamp(static_cast<double>(Trust), 0.0, 100.0);
+}
+
 bool UEconomyComponent::RestoreFromSave()
 {
 	USaveGameSubsystem* Save = USaveGameSubsystem::Get(this);
@@ -256,6 +297,7 @@ bool UEconomyComponent::RestoreFromSave()
 	const SaveSim::FSection* MoneySection = Save->FindSection(SaveSim::Section::Money, FString());
 	const SaveSim::FSection* OrdersSection = Save->FindSection(SaveSim::Section::Orders, FString());
 	const SaveSim::FSection* BillsSection = Save->FindSection(SaveSim::Section::Bills, FString());
+	const SaveSim::FSection* RegularsSection = Save->FindSection(SaveSim::Section::Regulars, FString()); // version 3 only
 	if (MoneySection == nullptr && OrdersSection == nullptr && BillsSection == nullptr)
 	{
 		return false; // a new run
@@ -268,7 +310,7 @@ bool UEconomyComponent::RestoreFromSave()
 	EconomySim::FEconomy Loaded = EconomySim::NewEconomy(Setup, WakeUp, 1, Ignored);
 	std::vector<std::string> Notes;
 	std::string Problem;
-	if (!SaveSim::ReadEconomy(MoneySection, OrdersSection, BillsSection, Setup, Loaded, Notes, Problem))
+	if (!SaveSim::ReadEconomy(MoneySection, OrdersSection, BillsSection, RegularsSection, Setup, Loaded, Notes, Problem))
 	{
 		bKeepSaveUntouched = true;
 		ReportProblem(FString::Printf(TEXT("couldn't load the cash and orders from the save (%s). The save is left as it is."), UTF8_TO_TCHAR(Problem.c_str())));
@@ -294,12 +336,17 @@ void UEconomyComponent::WriteToSave()
 	{
 		return;
 	}
-	// The three sections always change together, so a crash can't leave the jar and the customers out of step.
+	// The sections always change together, so a crash can't leave the jar and the customers
+	// out of step, or a bag given on credit off the regular's book.
 	FSaveActionScope SaveAction(Save);
 	SaveSim::FEconomySave Saved = SaveSim::WriteEconomy(Model, Setup);
 	Save->WriteSection(SaveSim::Section::Money, FString(), MoveTemp(Saved.Money));
 	Save->WriteSection(SaveSim::Section::Orders, FString(), MoveTemp(Saved.Orders));
 	Save->WriteSection(SaveSim::Section::Bills, FString(), MoveTemp(Saved.Bills));
+	if (Saved.bHasRegulars)
+	{
+		Save->WriteSection(SaveSim::Section::Regulars, FString(), MoveTemp(Saved.Regulars)); // demo version 3
+	}
 }
 
 void UEconomyComponent::TickTestClock()
@@ -322,6 +369,18 @@ FName UEconomyComponent::BillName(int Index) const
 	return Index >= 0 && Index < static_cast<int>(Setup.Bills.size()) ? FName(UTF8_TO_TCHAR(Setup.Bills[static_cast<size_t>(Index)].Name.c_str())) : NAME_None;
 }
 
+int UEconomyComponent::CustomerIndex(FName Customer) const
+{
+	for (int Index = 0; Index < static_cast<int>(Setup.Customers.size()); ++Index)
+	{
+		if (CustomerName(Index) == Customer)
+		{
+			return Index;
+		}
+	}
+	return -1;
+}
+
 FEconomyEvent UEconomyComponent::ToBlueprintEvent(const EconomySim::FEvent& Event) const
 {
 	FEconomyEvent Out;
@@ -337,6 +396,11 @@ FEconomyEvent UEconomyComponent::ToBlueprintEvent(const EconomySim::FEvent& Even
 	Out.bFirstVisit = Event.bFirstVisit;
 	Out.Line = EconomyRows::LineName(Event.Line);
 	Out.BagLine = EconomyRows::LineName(Event.BagLine);
+	Out.MemoryLine = Event.MemoryLine.empty() ? NAME_None : FName(UTF8_TO_TCHAR(Event.MemoryLine.c_str()));
+	Out.TrustEvent = Event.TrustEvent == EconomySim::ETrustEvent::None ? NAME_None : FName(UTF8_TO_TCHAR(EconomySim::TrustEventName(Event.TrustEvent)));
+	Out.TrustChange = static_cast<float>(Event.TrustChange);
+	Out.Friend = CustomerName(Event.Friend);
+	Out.bOnCredit = Event.bOnCredit;
 	return Out;
 }
 
@@ -372,6 +436,7 @@ void UEconomyComponent::Publish(const EconomySim::FEvents& Events)
 		OrderView.AskUSD = EconomyRows::ToDollars(Order.AskPrice);
 		OrderView.OfferUSD = EconomyRows::ToDollars(Order.OfferPrice);
 		OrderView.MiddleUSD = EconomyRows::ToDollars(Order.MiddlePrice);
+		OrderView.bOnCredit = Order.bOnCredit;
 	}
 	const EconomySim::FDayLedger& Day = Model.Yesterday;
 	Next.LastDay.Day = Day.Day;
@@ -382,6 +447,19 @@ void UEconomyComponent::Publish(const EconomySim::FEvents& Events)
 	Next.LastDay.OrdersTexted = Day.OrdersTexted;
 	Next.LastDay.CustomersLost = Day.CustomersLost;
 	Next.LastDay.CashAtEndUSD = EconomyRows::ToDollars(Day.CashAtEnd);
+	Next.LastDay.TipsUSD = EconomyRows::ToDollars(Day.Tips);
+	Next.LastDay.CreditGivenUSD = EconomyRows::ToDollars(Day.CreditGiven);
+	Next.LastDay.CreditRepaidUSD = EconomyRows::ToDollars(Day.CreditRepaid);
+	for (int Index = 0; Index < static_cast<int>(Model.Regulars.size()); ++Index)
+	{
+		const EconomySim::FRegular& Regular = Model.Regulars[static_cast<size_t>(Index)];
+		if (Regular.Owed > 0)
+		{
+			FEconomyRegularView& RegularView = Next.Regulars.AddDefaulted_GetRef();
+			RegularView.Customer = CustomerName(Index);
+			RegularView.OwedUSD = EconomyRows::ToDollars(Regular.Owed);
+		}
+	}
 
 	View = MoveTemp(Next);
 	MARK_PROPERTY_DIRTY_FROM_NAME(UEconomyComponent, View, this);

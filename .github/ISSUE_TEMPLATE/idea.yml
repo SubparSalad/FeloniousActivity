@@ -19,7 +19,7 @@ body:
     id: design-number
     attributes:
       label: Design doc number
-      description: Like #255, if it has one.
+      description: "Like #255, if it has one."
       placeholder: "#255"
   - type: dropdown
     id: stage

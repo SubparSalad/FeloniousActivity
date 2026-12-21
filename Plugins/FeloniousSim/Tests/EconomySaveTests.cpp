@@ -51,7 +51,7 @@ namespace
 	{
 		return A.Day == B.Day && A.MoneyIn == B.MoneyIn && A.MoneyOut == B.MoneyOut && A.BagsSold == B.BagsSold
 			&& SameBits(A.GramsSold, B.GramsSold) && A.OrdersTexted == B.OrdersTexted && A.CustomersLost == B.CustomersLost
-			&& A.CashAtEnd == B.CashAtEnd;
+			&& A.CashAtEnd == B.CashAtEnd && A.Tips == B.Tips && A.CreditGiven == B.CreditGiven && A.CreditRepaid == B.CreditRepaid;
 	}
 
 	bool SameOrder(const FOrder& A, const FOrder& B)
@@ -59,10 +59,13 @@ namespace
 		return A.Id == B.Id && A.Customer == B.Customer && A.Package == B.Package && A.Status == B.Status
 			&& A.bFirstOrder == B.bFirstOrder && A.TextMinute == B.TextMinute && A.VisitMinute == B.VisitMinute
 			&& A.LeaveMinute == B.LeaveMinute && SameBits(A.Bag.Grams, B.Bag.Grams) && A.Bag.Grade == B.Bag.Grade
-			&& A.AskPrice == B.AskPrice && A.OfferPrice == B.OfferPrice && A.MiddlePrice == B.MiddlePrice;
+			&& A.AskPrice == B.AskPrice && A.OfferPrice == B.OfferPrice && A.MiddlePrice == B.MiddlePrice
+			&& A.bOnCredit == B.bOnCredit && A.KnockMinute == B.KnockMinute && A.bWaitingSent == B.bWaitingSent
+			&& A.bDoorAnswered == B.bDoorAnswered;
 	}
 
 	// Every field of the economy, compared bit for bit. A field added to FEconomy must be added here too.
+	// (The regulars' memory, saved only from demo version 3, is compared in RegularsModelTests.cpp.)
 	bool SameEconomy(const FEconomy& A, const FEconomy& B)
 	{
 		bool bSame = A.Minute == B.Minute && A.Cash == B.Cash && A.PricePerGram == B.PricePerGram
@@ -152,8 +155,8 @@ namespace
 		Economy.Minute = 12345;
 		Economy.Cash = 6789;
 		Economy.PricePerGram = 1234;
-		Economy.Today = FDayLedger{ 9, 111, 222, 3, 10.5f, 4, 5, 333 };
-		Economy.Yesterday = FDayLedger{ 8, 444, 555, 6, 21.25f, 7, 8, 666 };
+		Economy.Today = FDayLedger{ 9, 111, 222, 3, 10.5f, 4, 5, 333, 12, 34, 56 };
+		Economy.Yesterday = FDayLedger{ 8, 444, 555, 6, 21.25f, 7, 8, 666, 78, 90, 21 };
 		for (size_t Index = 0; Index < Economy.Customers.size(); ++Index)
 		{
 			FCustomerState& State = Economy.Customers[Index];
@@ -178,6 +181,10 @@ namespace
 			Order.AskPrice = 4000 + Status;
 			Order.OfferPrice = 5000 + Status;
 			Order.MiddlePrice = 6000 + Status;
+			Order.KnockMinute = 2500 + Status;
+			Order.bOnCredit = Status % 2 == 0;
+			Order.bWaitingSent = Status % 3 == 0;
+			Order.bDoorAnswered = Status % 3 == 1;
 			Economy.Orders.push_back(Order);
 		}
 		Economy.NextOrderId = 77;

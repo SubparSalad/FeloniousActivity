@@ -103,7 +103,7 @@ Every tunable number lives in a CSV file in `Data/`. Unreal reads each one as a 
 | You see | Try |
 | --- | --- |
 | The row type isn't in the dropdown | The plugin isn't on or isn't built (part 1), or for Equipment Row, the struct isn't built yet. Close the editor and ask Claude to build |
-| A list of problems after **Apply**, such as a column that isn't in the row type | Read it: a column the struct doesn't have yet (such as `CraftRules` in `DT_GameRules` before the crafting code arrives) is only a warning, and the table still imports. Tell Claude the column's name so the struct gets it. A *missing* column is a real problem: check you picked the right CSV |
+| A list of problems after **Apply**, such as a column that isn't in the row type | Read it: a column the struct doesn't have yet is only a warning, and the table still imports. Tell Claude the column's name so the struct gets it. A *missing* column is a real problem: check you picked the right CSV |
 | Numbers look wrong | Run `python3 Tools/check-data.py` in the repository. It explains every mistake in a CSV. Fix the CSV, then right-click the table → **Reimport** |
 
 The full list is in [When it doesn't work](when-it-doesnt-work.md#data-tables).
@@ -197,7 +197,7 @@ This one is all yours, in Blueprints. A door is a Blueprint job in CLAUDE.md.
 
 1. In `Growing/`, make `BP_PotSpot`: an Actor with an **Arrow** component pointing forward and a flat cylinder 28 cm across and 1 cm tall (the pot's footprint), with **Collision Presets: NoCollision** and **Hidden in Game** ticked. It marks where the pot goes; week 5 puts the pot on it.
 2. Place it on the closet floor at the `Pot` row's place in the [studio layout](../../level/studio-layout.md#placement-table), 265, 175, 0: centered in the closet, under the lamp's hook.
-3. **Optional closet door:** right-click `BP_FrontDoor` → **Create Child Blueprint Class**, name it `BP_ClosetDoor`, open it, hide the `Chain` component and untick **bChained**. Scale `Door` to the closet's 90 cm opening. A child Blueprint reuses everything you built, which is why it's worth knowing.
+3. **The closet door:** right-click `BP_FrontDoor` → **Create Child Blueprint Class**, name it `BP_ClosetDoor`, open it, hide the `Chain` component and untick **bChained**. Scale `Door` to the closet's 90 cm opening, and place it with the `Closet_Door` row of the [studio layout](../../level/studio-layout.md#placement-table). A child Blueprint reuses everything you built, which is why it's worth knowing. The run should start with this door ajar, so the lamp's light is the first thing the player sees ([the first frame](../../first-ten-minutes.md#the-first-frame)): ask Claude how to start it part open without changing how E works.
 
 ### Part 5: Walk everything
 

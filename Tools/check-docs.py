@@ -1,0 +1,232 @@
+#!/usr/bin/env python3
+"""Checks that the docs still match the repository.
+
+Docs go stale quietly: a file gets renamed, a heading changes, a test is added,
+and a page somewhere still says the old thing. This script catches the kinds of
+staleness a script can see.
+
+What it checks, in every Markdown page (and paths in scripts too):
+  1. Links: every link to a file in the repository points at a file that exists,
+     with the same upper and lower case (Linux cares), and every link to a
+     heading points at a heading that exists.
+  2. File names: every path written out, such as Tools/story.py or
+     Data/Core/DT_GameRules.csv, is a real file or folder.
+  3. Table and asset names: every DT_, SM_ and SW_ name is a real file in Data/ or
+     SourceArt/, or is listed below in PROPOSED as an idea that isn't built yet.
+     Where a page says `Something` in `DT_SomeTable`, the table has it.
+  4. Lost pages: every page can be reached by following links from docs/README.md.
+  5. The front page: README.md's folder tree lists every top-level folder.
+  6. The test count in the simulation plugin's README is the real number of tests.
+
+It can't tell whether two pages describe a design differently. That still takes
+a reader.
+
+Run it from anywhere:  python3 Tools/check-docs.py
+Tools/check-repo.sh runs it too, so GitHub checks every push.
+Only the Python standard library is used.
+"""
+
+import csv
+import re
+import subprocess
+import sys
+from pathlib import Path, PurePosixPath
+from posixpath import normpath
+from urllib.parse import unquote
+
+ROOT = Path(__file__).resolve().parent.parent
+INDEX = "docs/README.md"
+FRONT_PAGE = "README.md"
+PLUGIN = "Plugins/FeloniousSim"
+
+# Tables that a design proposes and nobody has made yet. Add a name here when a doc
+# proposes a new table, and take it out when the table arrives in Data/.
+PROPOSED = {
+    # docs/first-ten-minutes.md
+    "DT_Onboarding",
+    # docs/mechanics/
+    "DT_BuyerClues", "DT_Chores", "DT_CoverStories", "DT_HidingSpots", "DT_Items",
+    "DT_NerveBands", "DT_NerveEvents", "DT_Noses", "DT_SearchProfiles", "DT_SmellLinks",
+    "DT_SmellRooms", "DT_SmellSources", "DT_Wallets", "DT_WarmthEvents", "DT_Witnesses",
+}
+
+# Pages that GitHub or a tool shows on its own, so nothing needs to link to them.
+STANDALONE = re.compile(r"^(CLAUDE\.md$|\.github/)")
+
+FENCE = re.compile(r"^[ \t]*(```|~~~).*?^[ \t]*\1[ \t]*$", re.S | re.M)
+CODE = re.compile(r"`[^`\n]*`")
+LINK = re.compile(r"\]\(<?([^)\s>]+)>?(?:\s+\"[^\"]*\")?\)|(?:src|href)=\"([^\"]+)\"")
+HEADING = re.compile(r"^#{1,6}\s+(.*?)\s*#*$", re.M)
+HTML_ANCHOR = re.compile(r"(?:id|name)=\"([^\"]+)\"")
+EXTERNAL = re.compile(r"^[a-z][a-z0-9+.-]*:", re.I)
+WRITTEN_PATH = re.compile(r"(?<![\w/.~$-])((?:Tools|Data|docs|Plugins|SourceArt|\.github)/[\w./-]*\w)")
+ASSET = re.compile(r"\b(?:DT|SM|SW)_\w+")
+# `Column` in `DT_Table`, or `Column` in the `Row` row of `DT_Table`.
+IN_TABLE = re.compile(
+    r"`(\w+)`(?: \([^)]*\))?(?: (?:columns?|row|preset))? (?:in|of|from) (?:the )?"
+    r"(?:`(\w+)` (?:row|rows|rules|preset) (?:in|of) (?:the )?)?`(?:\w+/)*(DT_\w+)`")
+SIM_TEST = re.compile(r"^\s*SIM_TEST\(", re.M)
+COUNT_CLAIM = re.compile(r"\b(\d+)(?: of (\d+))? tests\b")
+
+problems = []
+
+
+def problem(where, message):
+    problems.append(f"{where}: {message}")
+
+
+def repository_files():
+    """Every file git tracks or would add, so a page is checked before it's committed."""
+    listed = subprocess.run(["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+                            cwd=ROOT, check=True, capture_output=True, text=True).stdout
+    return sorted({name for name in listed.split("\0") if name and (ROOT / name).is_file()})
+
+
+def folders_of(files):
+    folders = set()
+    for name in files:
+        folders.update(str(parent) for parent in PurePosixPath(name).parents if str(parent) != ".")
+    return folders
+
+
+def blank_fences(text):
+    """Blanks fenced code but keeps its line breaks, so line numbers stay right."""
+    return FENCE.sub(lambda block: "\n" * block.group(0).count("\n"), text)
+
+
+def heading_anchors(text):
+    """The names GitHub gives a page's headings: lower case, no punctuation, dashes for spaces."""
+    anchors, seen = set(HTML_ANCHOR.findall(text)), {}
+    for heading in HEADING.findall(text):
+        plain = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", heading)
+        name = re.sub(r"[^\w\- ]", "", plain.replace("*", "").strip().lower()).replace(" ", "-")
+        repeats = seen.get(name, 0)
+        seen[name] = repeats + 1
+        anchors.add(f"{name}-{repeats}" if repeats else name)
+    return anchors
+
+
+def check_links(pages, files, folders):
+    """Returns the pages each page links to, for the lost pages check."""
+    anchors = {name: heading_anchors(text) for name, text in pages.items()}
+    links = {name: set() for name in pages}
+    for name, text in pages.items():
+        for number, line in enumerate(text.split("\n"), 1):
+            for match in LINK.finditer(CODE.sub("", line)):
+                link = match.group(1) or match.group(2)
+                if EXTERNAL.match(link):
+                    continue
+                path, _, anchor = link.partition("#")
+                target = normpath(str(PurePosixPath(name).parent / unquote(path))) if path else name
+                if target not in files and target not in folders and target != ".":
+                    same = next((f for f in files if f.lower() == target.lower()), None)
+                    problem(f"{name}:{number}", f"the link to {link} goes nowhere"
+                            + (f"; the file is {same}, and upper and lower case must match." if same
+                               else ". Was the file moved or renamed?"))
+                    continue
+                if target in folders and f"{target}/README.md" in files:
+                    target = f"{target}/README.md"
+                if anchor and target in anchors and anchor not in anchors[target]:
+                    problem(f"{name}:{number}", f"the link to {link} names a heading that isn't in {target}.")
+                if target in pages:
+                    links[name].add(target)
+    return links
+
+
+def check_written_paths(texts, files, folders):
+    without_ending = {str(PurePosixPath(name).with_suffix("")) for name in files}
+    for name, text in texts.items():
+        for number, line in enumerate(text.split("\n"), 1):
+            for path in WRITTEN_PATH.findall(line):
+                if path not in files and path not in folders and path not in without_ending:
+                    problem(f"{name}:{number}", f"{path} doesn't exist. Was it moved or renamed?")
+
+
+def read_tables(files):
+    tables = {}
+    for name in files:
+        if name.startswith("Data/") and name.endswith(".csv"):
+            with open(ROOT / name, encoding="utf-8-sig", newline="") as handle:
+                rows = [row for row in csv.reader(handle) if row]
+            if rows:
+                tables[PurePosixPath(name).stem] = (
+                    {row[0] for row in rows[1:]}, {cell for row in rows for cell in row})
+    return tables
+
+
+def check_names(pages, files):
+    made = {PurePosixPath(name).stem for name in files if name.startswith(("Data/", "SourceArt/"))}
+    for name in sorted(PROPOSED & made):
+        problem("Tools/check-docs.py", f"{name} exists now, so take it out of PROPOSED.")
+    tables = read_tables(files)
+    for name, text in pages.items():
+        for number, line in enumerate(text.split("\n"), 1):
+            for asset in sorted(set(ASSET.findall(line)) - made - PROPOSED):
+                problem(f"{name}:{number}", f"{asset} isn't in Data/ or SourceArt/. Fix the name, or if the "
+                        "page proposes it for later, add it to PROPOSED in Tools/check-docs.py.")
+            for thing, row, table in IN_TABLE.findall(line):
+                if table not in tables:
+                    continue  # Reported above, or proposed.
+                row_names, everything = tables[table]
+                if row and row not in row_names:
+                    problem(f"{name}:{number}", f"{table} has no row called {row}.")
+                if thing not in everything:
+                    problem(f"{name}:{number}", f"{table} has no column, row or value called {thing}.")
+
+
+def check_lost_pages(pages, links):
+    reached, waiting = set(), [INDEX, FRONT_PAGE]
+    while waiting:
+        name = waiting.pop()
+        if name in reached or name not in links:
+            continue
+        reached.add(name)
+        waiting.extend(links[name])
+    for name in pages:
+        if name not in reached and not STANDALONE.match(name) and "/Fixtures/" not in name:
+            problem(name, f"no page leads here. Add a link to it in {INDEX}.")
+
+
+def check_front_page(files):
+    text = (ROOT / FRONT_PAGE).read_text(encoding="utf-8")
+    for folder in sorted({name.split("/")[0] for name in files if "/" in name}):
+        if not re.search(rf"^[├└]── {re.escape(folder)}/", text, re.M):
+            problem(FRONT_PAGE, f"the folder tree doesn't list {folder}/. Add a line that says what it's for.")
+
+
+def check_test_count(pages, files):
+    readme = f"{PLUGIN}/README.md"
+    tests = sum(len(SIM_TEST.findall((ROOT / name).read_text(encoding="utf-8")))
+                for name in files if name.startswith(f"{PLUGIN}/Tests/") and name.endswith(".cpp"))
+    for number, line in enumerate(pages.get(readme, "").split("\n"), 1):
+        for claim in COUNT_CLAIM.finditer(line):
+            if any(int(count) != tests for count in claim.groups() if count):
+                problem(f"{readme}:{number}", f"it says \"{claim.group(0)}\", but there are {tests} tests now.")
+
+
+def main():
+    files = repository_files()
+    known = set(files)
+    folders = folders_of(files)
+    texts = {name: (ROOT / name).read_text(encoding="utf-8")
+             for name in files if name.endswith((".md", ".py", ".sh", ".yml"))}
+    pages = {name: blank_fences(text) for name, text in texts.items() if name.endswith(".md")}
+
+    links = check_links(pages, known, folders)
+    check_written_paths(texts, known, folders)
+    check_names(pages, files)
+    check_lost_pages(pages, links)
+    check_front_page(files)
+    check_test_count(pages, files)
+
+    if problems:
+        for line in problems:
+            print(f"  ✗ {line}")
+        print(f"\nFound {len(problems)} problem(s) in the docs.")
+        return 1
+    print(f"  ✓ Docs: {len(pages)} pages read, links, names and the test count are right.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
