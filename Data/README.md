@@ -23,6 +23,10 @@ The C++ row structs that Unreal needs to read these files, with a one-line meani
 | [Economy/DT_TrustRules.csv](Economy/DT_TrustRules.csv) | How regulars remember, and what trust changes: how many memories they keep, when a memory colors a line, what counts as on time, how trust moves orders, prices, walk-outs, tips, referrals and credit, and how far from a regular's starting trust their lines turn wary or loyal. One row, `Demo`. Memory is off until its version. | not used | `Demo` (v3) |
 | [Growing/DT_Equipment.csv](Growing/DT_Equipment.csv) | Every item of gear: the starter kit, room items and upgrades, with price, power, noise, light and smell numbers. Crafting stations and tools are rows here too. | 10 starter items | 7 in v2, 12 in v4, 1 in v5 |
 | [Audio/DT_Soundscape.csv](Audio/DT_Soundscape.csv) | What music and background sound plays when: its hours, weather, heat, the place it comes from, how loud and how often. Explained in [the audio direction](../docs/audio/README.md). | 15 rows (optional, except the lamp hum) | 11 in v2, 14 in v5, 3 in v6 |
+| [Hallway/DT_HallPeople.csv](Hallway/DT_HallPeople.csv) | How each person who comes to the door moves: walking speed, their own knock, how long until they knock again, where they wait when someone else is there, and what the peephole shows. How it plays is in [the people outside the door](../docs/people-at-the-door.md). | Lenny, Kai, Nadia | 7 in v2, 2 in v3, 1 in v4 |
+| [Hallway/DT_HallRoutines.csv](Hallway/DT_HallRoutines.csv) | The neighbor's day, the landlord's rounds and the evening's patrol cars: who is where, on which days, between which hours, and from which heat level. | none | 12 (v2) |
+| [Hallway/DT_HallVisits.csv](Hallway/DT_HallVisits.csv) | Every knock and note that isn't an order: what sets it off, when it comes, how long they wait, and what they do if nobody opens. | none | 17 in v2, 1 in v4 |
+| [Hallway/DT_HallReactions.csv](Hallway/DT_HallReactions.csv) | The signs people give when they notice something (smell, noise, a grow in sight, a long wait, a deputy). A sign shows heat that's already there and never adds any. | none | 25 in v2, 4 in v3 |
 | [Heat/DT_HeatEvents.csv](Heat/DT_HeatEvents.csv) | What raises heat, by how much, and how fast it fades. Crafting hazards are rows here too. | none | 15 events (v2), 1 (v5) |
 | [Heat/DT_HeatLevels.csv](Heat/DT_HeatLevels.csv) | Heat bands from Calm to Raided and what each one can set off. | none | 6 levels (v2) |
 | [Heat/DT_HeatRules.csv](Heat/DT_HeatRules.csv) | How the inspection and a police knock play out: when the inspector comes, how much smell fails it, the time to hide and what a clean door does to heat. One row, `Demo`. | not used | `Demo` (v2) |
@@ -87,7 +91,7 @@ The one-room demo is built in six versions ([docs/one-room-demo.md](../docs/one-
 - The game loads the preset's row, then only the rows of other tables whose `Version` is at or below the preset's `DemoVersion`.
 - In any column, 0 means "not used in this preset". For example `VersionOne` has `FrontedDebtUSD` 0, because the shady contact arrives in version 4.
 
-Version one uses 30 rows in all: the `VersionOne` rules, three regulars, three bag sizes, the Good grade, Short Notice seeds, rent and ten starter items, plus nine crafting rows (the `VersionOne` crafting rules, four items, and the two recipes with one step each) and the `VersionOne` skill rules, which switch skill growth off. The 15 version-one rows of `DT_Soundscape` come on top and only play sound.
+Version one uses 33 rows in all: the `VersionOne` rules, three regulars and how each of them knocks, three bag sizes, the Good grade, Short Notice seeds, rent and ten starter items, plus nine crafting rows (the `VersionOne` crafting rules, four items, and the two recipes with one step each) and the `VersionOne` skill rules, which switch skill growth off. The 15 version-one rows of `DT_Soundscape` come on top and only play sound.
 
 ## Import a table into Unreal
 
@@ -115,6 +119,10 @@ Do this once per table, after the row structs from [row-structs.md](row-structs.
 | `DT_TrustEvents` | `TrustEventRow` |
 | `DT_TrustRules` | `TrustRulesRow` |
 | `DT_Equipment` | `EquipmentRow` |
+| `DT_HallPeople` | `HallPersonRow` |
+| `DT_HallRoutines` | `HallRoutineRow` |
+| `DT_HallVisits` | `HallVisitRow` |
+| `DT_HallReactions` | `HallReactionRow` |
 | `DT_HeatEvents` | `HeatEventRow` |
 | `DT_HeatLevels` | `HeatLevelRow` |
 | `DT_HeatRules` | `HeatRulesRow` |
