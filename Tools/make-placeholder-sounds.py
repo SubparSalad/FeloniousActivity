@@ -24,211 +24,15 @@ table of what it made, and updates its rows in SourceArt/asset-log.csv.
 
 from __future__ import annotations
 
-import csv
-import sys
-import wave
-from pathlib import Path
+import numpy as np
 
-try:
-    import numpy as np
-except ImportError:
-    sys.exit("This script needs numpy. Install it with: sudo pacman -S python-numpy")
+from soundkit import (OUT, PEAK_CEILING_DB, SR, TARGET_LUFS, band, convolve, fade, filtered, in_room, level,
+                      noise, place, ringing, samples, soft_pulse, time_axis, trim_silence, unit, update_asset_log,
+                      write_wav)
 
-SR = 48_000                 # sample rate, Hz
-TARGET_LUFS = -20.0         # loudest 400 ms of every sound lands here
-PEAK_CEILING_DB = -1.0      # no sample (or inter-sample peak) above this
 RECIPE_VERSION = "1"        # bump when a recipe changes, so the asset log shows it
 RECIPE_DATE = "2026-12-21"  # the date this recipe version was written
-
-ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "SourceArt"
-LOG = OUT / "asset-log.csv"
 TOOL_NAME = "Tools/make-placeholder-sounds.py"
-
-
-# ---------------------------------------------------------------------------
-# Building blocks
-# ---------------------------------------------------------------------------
-
-def samples(seconds: float) -> int:
-    return int(round(seconds * SR))
-
-
-def time_axis(seconds: float) -> np.ndarray:
-    return np.arange(samples(seconds)) / SR
-
-
-def next_pow2(n: int) -> int:
-    return 1 << (int(n) - 1).bit_length()
-
-
-def band(low: float | None, high: float | None, order: int = 2):
-    """A smooth band-pass shape (Butterworth magnitude), for filtering noise."""
-    def response(f: np.ndarray) -> np.ndarray:
-        f = np.maximum(f, 1e-3)
-        h = np.ones_like(f)
-        if low:
-            h /= np.sqrt(1.0 + (low / f) ** (2 * order))
-        if high:
-            h /= np.sqrt(1.0 + (f / high) ** (2 * order))
-        return h
-    return response
-
-
-def filtered(x: np.ndarray, response, circular: bool = False) -> np.ndarray:
-    """Filter in the frequency domain. circular=True keeps a loop seamless."""
-    n = len(x)
-    size = n if circular else next_pow2(n + SR // 5)
-    spectrum = np.fft.rfft(x, size)
-    spectrum *= response(np.fft.rfftfreq(size, 1.0 / SR))
-    return np.fft.irfft(spectrum, size)[:n]
-
-
-def noise(rng: np.random.Generator, seconds: float, low=None, high=None, order=2) -> np.ndarray:
-    x = rng.standard_normal(samples(seconds))
-    if low or high:
-        x = filtered(x, band(low, high, order))
-    return x / (np.sqrt(np.mean(x ** 2)) + 1e-12)
-
-
-def convolve(a: np.ndarray, b: np.ndarray) -> np.ndarray:
-    size = next_pow2(len(a) + len(b) - 1)
-    out = np.fft.irfft(np.fft.rfft(a, size) * np.fft.rfft(b, size), size)
-    return out[: len(a) + len(b) - 1]
-
-
-def convolve_circular(a: np.ndarray, b: np.ndarray) -> np.ndarray:
-    """Convolution that wraps around, so a loop's reverb tail feeds its start."""
-    n = len(a)
-    b = np.pad(b, (0, max(0, n - len(b))))[:n] if len(b) <= n else fold(b, n)
-    return np.fft.irfft(np.fft.rfft(a) * np.fft.rfft(b), n)
-
-
-def fold(x: np.ndarray, n: int) -> np.ndarray:
-    out = np.zeros(n)
-    for start in range(0, len(x), n):
-        chunk = x[start:start + n]
-        out[: len(chunk)] += chunk
-    return out
-
-
-def ringing(freqs, decays, amps, seconds: float, rng: np.random.Generator) -> np.ndarray:
-    """What an object sounds like when struck once: a sum of decaying tones (modes)."""
-    t = time_axis(seconds)
-    out = np.zeros_like(t)
-    for f, tau, a in zip(freqs, decays, amps):
-        out += a * np.exp(-t / tau) * np.sin(2 * np.pi * f * t + rng.uniform(0, 2 * np.pi))
-    return out
-
-
-def unit(x: np.ndarray) -> np.ndarray:
-    """Scale so the loudest sample is 1, to balance layers before mixing."""
-    return x / (np.max(np.abs(x)) + 1e-12)
-
-
-def soft_pulse(width_s: float) -> np.ndarray:
-    """A knuckle or fingertip hit: a short raised-cosine push."""
-    n = max(3, samples(width_s))
-    return np.sin(np.linspace(0, np.pi, n)) ** 2
-
-
-def place(track: np.ndarray, clip: np.ndarray, at_s: float, gain: float = 1.0, wrap: bool = False) -> None:
-    """Add a clip into a track at a time. wrap=True folds overflow back to the start (loops)."""
-    start = samples(at_s)
-    if wrap:
-        idx = (start + np.arange(len(clip))) % len(track)
-        np.add.at(track, idx, gain * clip)
-        return
-    if start >= len(track):
-        return
-    end = min(len(track), start + len(clip))
-    track[start:end] += gain * clip[: end - start]
-
-
-def fade(x: np.ndarray, in_s: float = 0.002, out_s: float = 0.02) -> np.ndarray:
-    x = x.copy()
-    n_in, n_out = samples(in_s), samples(out_s)
-    if n_in:
-        x[:n_in] *= np.sin(np.linspace(0, np.pi / 2, n_in)) ** 2
-    if n_out:
-        x[-n_out:] *= np.cos(np.linspace(0, np.pi / 2, n_out)) ** 2
-    return x
-
-
-def trim_silence(x: np.ndarray, threshold_db: float = -70.0, keep_s: float = 0.03) -> np.ndarray:
-    """Cut the silent end of a reverb tail, keeping a little air."""
-    level = np.abs(x) / (np.max(np.abs(x)) + 1e-12)
-    loud = np.nonzero(level > 10 ** (threshold_db / 20))[0]
-    end = min(len(x), (loud[-1] if len(loud) else len(x)) + samples(keep_s))
-    return x[:end]
-
-
-def room_response(rng: np.random.Generator, rt60: float = 0.3, brightness: float = 5000.0) -> np.ndarray:
-    """A small carpeted apartment: a few early bounces and a short, soft tail."""
-    seconds = rt60 * 1.1
-    t = time_axis(seconds)
-    tail = filtered(rng.standard_normal(len(t)), band(120, brightness, 1))
-    tail *= 10 ** (-3 * t / rt60)
-    onset = np.clip(t / 0.012, 0, 1)          # the tail builds up after the first bounces
-    ir = tail * onset * 0.5
-    for delay, gain in [(0.0029, 0.55), (0.0051, 0.45), (0.0083, 0.4), (0.0117, 0.32), (0.0163, 0.26)]:
-        ir[samples(delay)] += gain * rng.choice([-1.0, 1.0])
-    return ir / np.sqrt(np.sum(ir ** 2))
-
-
-def in_room(x: np.ndarray, rng: np.random.Generator, wet: float, rt60: float = 0.3,
-            loop: bool = False) -> np.ndarray:
-    ir = room_response(rng, rt60)
-    if loop:
-        return x + wet * convolve_circular(x, ir)
-    dry = np.pad(x, (0, len(ir) - 1))
-    return dry + wet * convolve(x, ir)
-
-
-# ---------------------------------------------------------------------------
-# Loudness: ITU-R BS.1770 (the measure behind LUFS), done in the frequency domain
-# ---------------------------------------------------------------------------
-
-def _biquad_power(b, a, f: np.ndarray) -> np.ndarray:
-    z = np.exp(-1j * 2 * np.pi * f / SR)
-    num = b[0] + b[1] * z + b[2] * z ** 2
-    den = a[0] + a[1] * z + a[2] * z ** 2
-    return np.abs(num / den)
-
-
-def k_weighted(x: np.ndarray) -> np.ndarray:
-    shelf_b, shelf_a = (1.53512485958697, -2.69169618940638, 1.19839281085285), (1.0, -1.69065929318241, 0.73248077421585)
-    hp_b, hp_a = (1.0, -2.0, 1.0), (1.0, -1.99004745483398, 0.99007225036621)
-    return filtered(x, lambda f: _biquad_power(shelf_b, shelf_a, f) * _biquad_power(hp_b, hp_a, f))
-
-
-def max_momentary_lufs(x: np.ndarray, loop: bool = False) -> float:
-    """The loudest 400 ms window, in LUFS. Short sounds count as one window."""
-    window, hop = samples(0.4), samples(0.1)
-    y = k_weighted(np.concatenate([x, x[:window]]) if loop else x)
-    if len(y) < window:
-        y = np.pad(y, (0, window - len(y)))
-    power = np.convolve(y ** 2, np.ones(window) / window, mode="valid")[::hop]
-    return -0.691 + 10 * np.log10(np.max(power) + 1e-20)
-
-
-def true_peak_db(x: np.ndarray) -> float:
-    """Peak level including peaks between samples (4x oversampled)."""
-    n = len(x)
-    up = np.fft.irfft(np.fft.rfft(x), 4 * n) * 4
-    return 20 * np.log10(max(np.max(np.abs(up)), np.max(np.abs(x))) + 1e-20)
-
-
-def level(x: np.ndarray, loop: bool = False) -> tuple[np.ndarray, float, float, bool]:
-    """Bring a sound to TARGET_LUFS, then pull it down if a peak would pass the ceiling."""
-    gain_db = TARGET_LUFS - max_momentary_lufs(x, loop)
-    limited = False
-    peak_after = true_peak_db(x) + gain_db
-    if peak_after > PEAK_CEILING_DB:
-        gain_db -= peak_after - PEAK_CEILING_DB
-        limited = True
-    y = x * 10 ** (gain_db / 20)
-    return y, max_momentary_lufs(y, loop), true_peak_db(y), limited
 
 
 # ---------------------------------------------------------------------------
@@ -556,38 +360,6 @@ def catalog():
     return items
 
 
-# ---------------------------------------------------------------------------
-# Files
-# ---------------------------------------------------------------------------
-
-def write_wav(path: Path, x: np.ndarray) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    pcm = np.clip(np.round(x * 32767), -32768, 32767).astype("<i2")
-    with wave.open(str(path), "wb") as f:
-        f.setnchannels(1)
-        f.setsampwidth(2)
-        f.setframerate(SR)
-        f.writeframes(pcm.tobytes())
-
-
-LOG_FIELDS = ["File", "Kind", "Tool", "Model", "Prompt", "Settings", "Date", "Plan", "GenerationId", "Status", "Notes"]
-
-
-def update_asset_log(rows: list[dict]) -> None:
-    """Replace this script's rows in the asset log and keep everyone else's."""
-    existing = []
-    if LOG.exists():
-        with LOG.open(newline="", encoding="utf-8") as f:
-            existing = [r for r in csv.DictReader(f) if r.get("Tool") != TOOL_NAME]
-    merged = sorted(existing + rows, key=lambda r: r["File"])
-    LOG.parent.mkdir(parents=True, exist_ok=True)
-    with LOG.open("w", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=LOG_FIELDS, lineterminator="\n")
-        writer.writeheader()
-        for row in merged:
-            writer.writerow({k: row.get(k, "") for k in LOG_FIELDS})
-
-
 def main() -> None:
     rows = []
     print(f"{'File':48} {'Length':>7} {'Loudest':>9} {'Peak':>8}")
@@ -614,7 +386,7 @@ def main() -> None:
             "Status": "Placeholder",
             "Notes": item["feature"],
         })
-    update_asset_log(rows)
+    update_asset_log(rows, TOOL_NAME)
     print(f"\nWrote {len(rows)} sounds under SourceArt/ and updated SourceArt/asset-log.csv.")
 
 
