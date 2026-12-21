@@ -6,6 +6,8 @@
 
 #include "Saving/SaveSections.h"
 
+#include "Saving/EconomySaveSections.h"
+
 #include <cmath>
 
 namespace SaveSim
@@ -472,6 +474,12 @@ namespace SaveSim
 			return PlantVersion;
 		case Section::Batch:
 			return BatchVersion;
+		case Section::Money:
+			return MoneyVersion;
+		case Section::Orders:
+			return OrdersVersion;
+		case Section::Bills:
+			return BillsVersion;
 		default:
 			return 0;
 		}
