@@ -45,6 +45,7 @@
 <polygon points="160.0,770.0 160.0,857.5 97.5,857.5 97.5,770.0" fill="#555555" fill-opacity="1.0" stroke="#333" stroke-width="0.8"/>
 <polygon points="153.8,776.2 153.8,851.2 103.8,851.2 103.8,776.2" fill="#555555" fill-opacity="1.0" stroke="#333" stroke-width="0.8"/>
 <polygon points="150.0,789.4 150.0,800.6 132.5,800.6 132.5,789.4" fill="#555555" fill-opacity="1.0" stroke="#333" stroke-width="0.8"/>
+<polygon points="134.9,807.6 134.9,819.9 122.6,819.9 122.6,807.6" fill="#f2c14e" fill-opacity="1.0" stroke="#8c6d1f" stroke-width="0.7"/>
 <polygon points="347.5,107.5 347.5,282.5 97.5,282.5 97.5,107.5" fill="#dcdcdc" fill-opacity="1.0" stroke="#666" stroke-width="1"/>
 <text x="222.5" y="199.0" font-size="11" text-anchor="middle" fill="#222" font-weight="normal">Mattress</text>
 <polygon points="403.8,457.5 403.8,607.5 316.2,607.5 316.2,457.5" fill="#dcdcdc" fill-opacity="1.0" stroke="#666" stroke-width="1"/>
@@ -137,7 +138,7 @@
 <text x="1119.0" y="142.0" font-size="12" text-anchor="start" fill="#d62728" font-weight="bold">+X</text>
 <text x="1063.0" y="94.0" font-size="12" text-anchor="end" fill="#2ca02c" font-weight="bold">+Y</text>
 <text x="855.0" y="170.0" font-size="12" text-anchor="start" fill="#222" font-weight="bold">Key to the small things</text>
-<text x="855.0" y="188.0" font-size="11" text-anchor="start" fill="#222" font-weight="normal">1. SoilBag on Closet_Shelf, StarterKit_Box below  (v1)</text>
+<text x="855.0" y="188.0" font-size="11" text-anchor="start" fill="#222" font-weight="normal">1. SoilBag on Closet_Shelf, StarterKit_Box and StashJar below  (v1)</text>
 <text x="855.0" y="204.0" font-size="11" text-anchor="start" fill="#222" font-weight="normal">2. Pot, GrowLamp hanging above  (v1)</text>
 <text x="855.0" y="220.0" font-size="11" text-anchor="start" fill="#222" font-weight="normal">3. WallClock  (v1)</text>
 <text x="855.0" y="236.0" font-size="11" text-anchor="start" fill="#222" font-weight="normal">4. Phone  (v1)</text>

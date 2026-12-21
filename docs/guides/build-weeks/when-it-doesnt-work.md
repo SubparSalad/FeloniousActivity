@@ -32,7 +32,7 @@ Most problems get much smaller once you can answer these:
 | You see | Try |
 | --- | --- |
 | The row type isn't in the import dropdown | The plugin isn't on or isn't built, or the struct for that table hasn't been written yet. Close the editor and ask Claude to build |
-| A list of problems after **Apply** about a column the row type doesn't have | Only a warning: the table still imports. Tell Claude the column's name so the struct gets it (in version one, `CraftRules` in `DT_GameRules` until week 10) |
+| A list of problems after **Apply** about a column the row type doesn't have | Only a warning: the table still imports. Tell Claude the column's name so the struct gets it |
 | A column is *missing* | A real problem: check you picked the right CSV and the right row type |
 | Numbers look wrong in the game | Run `python3 Tools/check-data.py`. It explains every mistake in a CSV. Fix the CSV in `Data/`, never the table in Unreal, then right-click the table → **Reimport** |
 | A change to the CSV does nothing | It wasn't reimported, or the component points at another row (`VersionOne` or `FullDemo`). Open the table in Unreal and check the number |
@@ -92,7 +92,7 @@ Two more checks: **Get Player Controller** with index 0 in gameplay code is alwa
 | Everything starts fresh after Stop and Play | **Save And Load** isn't ticked on the component, or the save couldn't be read. Search the Output Log for `Save:` |
 | A red message that the save can't be read | The safety rule working: the save is never overwritten. Don't delete it. Tell Claude the message and keep the files, so the bug can be found |
 | You want a fresh start | Close the editor and delete `Saved/SaveGames/Felonious` in the repository ([Saving.md](../../../Plugins/FeloniousSim/Saving.md#the-files)) |
-| Two players: the save goes back in time | A client's copy touched the save. Only the server opens, writes or deletes it (issue 20 in the [multiplayer plan](../../multiplayer.md#changes-the-existing-code-needs)) |
+| Two players: the save goes back in time | A client's copy touched the save. Only the server opens, writes or deletes it, and the plugin refuses anything else, so tell Claude: a prop or a screen may be going around it |
 | An old fixture test fails | Fixture files are never edited. A save change needs a new version and a new fixture. Tell Claude |
 
 ## The editor on Linux

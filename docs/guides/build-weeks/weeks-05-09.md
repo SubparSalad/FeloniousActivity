@@ -68,7 +68,7 @@ This runs on every PC, the server included, whenever the plant changes.
 
 ### Part 4: Quick test with the plant's own clock
 
-The plant can run its own clock for testing, before it's connected to the game's. This is the plugin's own test from [its README](../../../Plugins/FeloniousSim/README.md#switch-it-on-in-unreal-build-week-5).
+The plant can run its own clock for testing, before it's connected to the game's. This is the plugin's own test from [its README](../../../Plugins/FeloniousSim/README.md#switch-it-on-in-unreal-build-week-1).
 
 1. Select **Plant Growth**, tick **Run Own Clock** and set **Real Seconds Per Game Hour** to `0.5`.
 2. **Give it the lamp for now.** In the Event Graph, from **Event BeginPlay**, add **Switch Has Authority**. From **Authority**: **Get Data Table Row** with `DT_Equipment` and row `Lamp_GC75` → **Break Equipment Row** → **Make Grow Lamp Light** with its **Light Output**, **Best Distance Cm** and **Burn Distance Cm** → **Set Lamp** on Plant Growth, with **In Lamp Height Above Soil Cm** `90` and **In Lamp On** ticked. The 90 is a stand-in until the lamp's chain in week 9.
@@ -95,7 +95,7 @@ The starter kit has seeds, as many as `StarterSeedCount` in `DT_GameRules` (3 in
 
 2. In `BP_Plant`, untick **Start Planted**. Add **BPI_Usable** (Class Settings → Interfaces). In **On Used**: when **Action** is `UseHeld`, **Held Item** is a `BP_SeedPacket` (**Cast To BP_SeedPacket**) and Plant Growth's **Get Look → Has Plant** is false, ask the packet to use a seed and call **Plant Seed**. Claude's answer says which node takes the seed.
 3. **Get Use Prompt:** holding the packet at an empty pot, **Verb** `Plant a seed`, **Action** `UseHeld`, **Can Use Now** ticked. Holding it at a pot that already has a plant, the same verb with **Can Use Now** off and **Reason** `Already planted`, so the press says why it does nothing. Otherwise, an empty verb.
-4. Put the seed packet on the table. Play: the pot starts empty, and planting starts the growth.
+4. Put the seed packet on the closet shelf, on top of the soil bag, where the [studio layout](../../level/studio-layout.md#placement-table) has it. Play: the pot starts empty, and planting starts the growth.
 
 ### Part 7: The automated test, and two players
 
@@ -202,7 +202,7 @@ How fast the can pours is a tuning number, so it lives in data.
 
 1. Ask Claude:
 
-   > Build week 8, part 1. First fix issue 21 from docs/multiplayer.md, so the plant model refuses a pour or lamp number that isn't a real number, with a test. Then add the watering can's pour speed, as the share of a pot it pours per second, to the WateringCan row of DT_Equipment, using its Effect and EffectAmount columns if they fit, with check-data.py updated in the same commit. Start at a quarter of a pot per second. Then tell me how BP_Plant should read it.
+   > Build week 8, part 1. Add the watering can's pour speed, as the share of a pot it pours per second, to the WateringCan row of DT_Equipment, using its Effect and EffectAmount columns if they fit, with check-data.py updated in the same commit. Start at a quarter of a pot per second. Then tell me how BP_Plant should read it.
 
 2. **Reimport** `DT_Equipment` and check the row.
 
@@ -211,7 +211,7 @@ How fast the can pours is a tuning number, so it lives in data.
 1. In `BP_Plant`'s **On Used**, add a case: when **Action** is `HoldUse` and **Held Item** is your watering can Blueprint (a **Cast To** on the can succeeds):
    - **Get Data Table Row** `DT_Equipment`, `WateringCan`, and read the pour speed the way Claude said.
    - Call Plant Growth's **Add Water** with **Pot Share** = pour speed × **Seconds**. **Seconds** is timed by the server and is at most a quarter of a second per call (week 3), so a pour can never be bigger than the player really held it.
-2. **Get Use Prompt:** holding the can, **Verb** `Water` and **Action** `HoldUse`. The HUD shows `LMB  Water` with a ring that fills while you hold.
+2. **Get Use Prompt:** holding the can, **Verb** `Pour` and **Action** `HoldUse`. The HUD shows `LMB  Pour` with a ring that fills while you hold.
 3. Delete the **5** test key from `BP_Player`.
 
 **On Used** only runs on the server, so there's no Switch Has Authority here. The plant handles the rest: if the pot is full, the extra drains out and washes out a little of the soil's food.
@@ -267,7 +267,7 @@ The plant model needs one number from the lamp: **the height from the soil to th
 
 1. Ask Claude:
 
-   > Build week 9, part 1. The grow lamp hangs on a chain with notches. Put the notch spacing and the number of notches in data, wherever fits best with DT_Equipment and check-data.py, so the lowest notch hangs the lamp about 25 cm above the soil and the highest about 140 cm. Tell me the row and column names.
+   > Build week 9, part 1. The grow lamp hangs on a chain with notches. Put the notch spacing and the number of notches in data, wherever fits best with DT_Equipment and check-data.py, so the lowest notch hangs the lamp about 25 cm above the soil and the highest about 140 cm. Add the notch it starts at too, the one nearest 80 cm above the soil, as docs/level/studio-layout.md hangs it. Tell me the row and column names.
 
 2. Reimport whichever table changed.
 
@@ -285,7 +285,7 @@ The plant model needs one number from the lamp: **the height from the soil to th
    - Light: **Get Data Table Row** `DT_Equipment`, `Lamp_GC75` → **Break Equipment Row** → **Make Grow Lamp Light**, as in week 5.
    - `Plant` → **Plant Growth** → **Set Lamp** with the light, the height and **Lamp On** ticked. Version one's lamp stays on day and night; a timer comes with version 4.
 5. **Add BPI_Usable.** **On Used:** `AdjustUp` (the mouse wheel rolled forward, from week 3) raises one notch and `AdjustDown` lowers one, kept between 0 and the top notch with a **Clamp (Integer)**. The server steps it one notch per call, so a player's PC never says what height to use. **Get Use Prompt:** **Verb** `Raise or lower`, **Action** `Adjust`; at the top or bottom notch, add the reason (`As high as it goes`).
-6. **Event BeginPlay → Switch Has Authority → Authority:** set **Notch** to a middle notch, so the plant gets a lamp height from the start. Because setting a RepNotify variable in Blueprints runs its OnRep on the server too, the plant hears about it straight away.
+6. **Event BeginPlay → Switch Has Authority → Authority:** set **Notch** to the starting notch from the data, about 80 cm above the soil, so the plant gets a lamp height from the start. That height grows a plant you can sell even if nobody touches the lamp ([why](../../first-ten-minutes.md#measured-what-first-timer-habits-do-to-the-first-harvest)). Because setting a RepNotify variable in Blueprints runs its OnRep on the server too, the plant hears about it straight away.
 7. **The lamp's glow:** give the lamp's `Graybox_Emitter` slot a simple material with an **Emissive Color** (a warm white × 5).
 8. In `BP_Plant`, delete the BeginPlay **Set Lamp** from week 5. The lamp tells the plant now.
 9. **Place it:** drag `BP_GrowLamp` into the closet with `Hook` on the ceiling above the pot. In its Details, set **Plant** to the `BP_Plant` in the level.

@@ -686,7 +686,7 @@ COLORS = {"Shell": "#4a4a4a", "Closet": "#4a4a4a", "Hall": "#6b6b6b"}
 SMALL = {"WallClock", "WallClock_HourHand", "WallClock_MinuteHand", "Pot", "Plant", "LampHanger", "GrowLamp",
          "WateringCan", "TrimTray", "TrimScissors", "Bud", "Scale", "Baggie_Empty", "Baggie_Filled", "Phone",
          "Cash_Bill", "Cash_Fold", "CashJar", "CashJar_Fill", "DoorChain", "LightSwitch", "Outlet", "Radio",
-         "Closet_Shelf", "SoilBag", "SeedPacket",
+         "Closet_Shelf", "SoilBag", "SeedPacket", "StashJar",
          "Sink", "HotPlate", "Note_Welcome", "Bulb", "StarterKit_Box", "Floorboard", "Cord_Wall", "Cord_Turn",
          "Cord_Closet", "CerealBox"}
 KEYED = ["SoilBag", "Pot", "WallClock", "Phone", "WateringCan", "TrimTray", "Scale",
@@ -810,7 +810,7 @@ def draw_plan(items, facts):
         it = next((i for i in items if i.name == name), None)
         if not it:
             continue
-        extra = {"SoilBag": " on Closet_Shelf, StarterKit_Box below", "Pot": ", GrowLamp hanging above"}.get(name, "")
+        extra = {"SoilBag": " on Closet_Shelf, StarterKit_Box and StashJar below", "Pot": ", GrowLamp hanging above"}.get(name, "")
         svg.text(lx, ly + 108 + 16 * (n - 1), f"{n}. {name}{extra}  (v{it.version})", 11, "start")
     y = ly + 108 + 16 * len(KEYED) + 14
     for color, label in (("#555555", "walls, 20 cm (closet 10 cm)"), ("#dcdcdc", "furniture gray boxes"),
@@ -1210,7 +1210,8 @@ def main() -> int:
         h_ang = math.degrees(math.atan2(t[1] - eye[1], t[0] - eye[0])) - p1.yaw
         h_ang = (h_ang + 180) % 360 - 180
         v_ang = math.degrees(math.atan2(t[2] - eye[2], math.hypot(t[0] - eye[0], t[1] - eye[1])))
-        hit = blocked(eye, t, spawn_solids, ignore=("Pot", "StarterKit_Box", "Table", "Phone", "WallClock",
+        # The things aimed at, and what stands on them, don't count as in the way.
+        hit = blocked(eye, t, spawn_solids, ignore=("Pot", "StarterKit_Box", "StashJar", "Table", "Phone", "WallClock",
                                                     "WallClock_HourHand", "WallClock_MinuteHand", "Note_Welcome",
                                                     "Fridge", "Plant", "GrowLamp", "LampHanger"))
         ok = abs(h_ang) <= FOV_H / 2 - 2 and abs(v_ang) <= FOV_V / 2 - 1 and hit is None
