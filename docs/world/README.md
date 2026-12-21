@@ -273,7 +273,7 @@ A kit is a set of 10 to 20 wall, window, door and roof pieces that snap together
 The whole town is about 73 build weeks, 26.5 of them before Early Access. A build week is about 20 hours, as in the [one-room demo plan](../one-room-demo.md).
 <!-- END GENERATED: weeks -->
 
-These are estimates, and nobody has built a block yet. The first real measurement is stage 2's street and walk-up kits. Write the true number of weeks into the `ActualWeeks` column of [build-plan.csv](build-plan.csv), run the script, and every later slice is rescaled by how far off I was.
+These are estimates, and nobody has built a block yet. The first real measurement is stage 2's street and walk-up kits. Write the true number of weeks into the `ActualWeeks` column of [build-plan.csv](build-plan.csv), run the script, and every later slice is rescaled by how far off I was. If that pushes a stage past 30%, the script warns you instead of failing, because the honest number is the useful one.
 
 **If a slice runs late, cut in this order.**
 
