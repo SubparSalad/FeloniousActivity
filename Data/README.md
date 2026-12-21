@@ -74,6 +74,7 @@ More groups of tables join this folder from other parts of the work:
 
 - **Plants:** `Growing/DT_PlantStrains.csv` (how each strain grows) and `Growing/DT_PlantRules.csv` (grow speed and the rules for watering, light and smell) come with the plant simulation. A row in `DT_Seeds` has the same name as its strain's row in `DT_PlantStrains`. The plant simulation reads the lamp columns of `DT_Equipment` (`LightOutput`, `BestDistanceCm`, `BurnDistanceCm`).
 - **Story:** `Story/` holds the characters, scenes and text lines, with its own notes in `Story/README.md`. A customer's row name here (`Lenny`, `Kai`, `Nadia`, `Stranger`, `Referral`, `Undercover`) is the same as their row in `Story/DT_Characters`, and their `DisplayName`, `Age` and `Version` must match it there.
+- **Settings and captions:** `UI/` holds the settings screen as data: `DT_Settings` (one row per setting: its tab, limits, default, help line and where it's saved), `DT_SettingOptions` (the choices of each setting that has choices) and `DT_SoundCaptions` (the words shown for each sound that carries news, and what the room shows at the same moment). The design is in [Settings and accessibility](../docs/settings-and-accessibility.md). A new setting is a new row here plus one case in `Apply Setting`.
 - **World:** `World/` holds the town past the one-room demo (districts, blocks, places, property and ways to travel, first used from stage 2), with every column explained in `World/README.md`. The design and its maps are in [docs/world](../docs/world/README.md).
 - **Characters:** `Character/` holds the character creator's tables (looks, parts, colors, pronouns, voices and sliders, first used in demo versions 5 and 6), with its own notes in `Character/README.md`. Its `DT_CreatorRules` has one row per preset in `DT_GameRules`, with the same row names.
 - **Rivals:** `Rivals/` holds the rival crews, their moves and deals, and the rules for who holds a block (stage 3 and later), with every column explained in [Rivals/README.md](Rivals/README.md) and the design in [docs/rivals.md](../docs/rivals.md). Only the tools read them so far.
@@ -117,6 +118,9 @@ Do this once per table, after the row structs from [row-structs.md](row-structs.
 | `DT_HeatEvents` | `HeatEventRow` |
 | `DT_HeatLevels` | `HeatLevelRow` |
 | `DT_HeatRules` | `HeatRulesRow` |
+| `DT_Settings` | `SettingRow` |
+| `DT_SettingOptions` | `SettingOptionRow` |
+| `DT_SoundCaptions` | `SoundCaptionRow` |
 | `DT_Soundscape` | `SoundscapeRow` |
 
 **After you change a CSV:** run the check below, then right-click the table in the Content Browser and choose **Reimport**. If Unreal can't find the file (for example after cloning the repository to another folder), it asks you to pick it again.
@@ -130,11 +134,11 @@ To test a change in the editor: set `RealMinutesPerGameDay` in the `VersionOne` 
 - **Numbers** are plain, with a dot for decimals: `11.50`, never `$11.50`, `11,50` or `15%`. Dollars and percents are in the column names instead.
 - **Every number and word cell needs a value.** Use 0 when a number isn't used and `None` when a reference points nowhere. An empty number cell would load as a silent zero.
 - **True and False** for yes/no columns. Those columns start with a lowercase `b`, like `bIsUndercover`, which is how Unreal names them.
-- **Row names** (first column) are one word of letters, digits and `_`, and are unique in their table. Other tables find rows by these names, so renaming one means updating every reference.
+- **Row names** (first column) are one word of letters, digits and `_`, and are unique in their table. Other tables find rows by these names, so renaming one means updating every reference. Translations will find lines by them too, so once a line has shipped its row keeps its name ([why](../docs/translation.md#rules-for-writing-lines)).
 - **Text with a comma** goes in double quotes: `"Fabric pot, 11 L"`.
 - **Any editor works.** VS Code is fine. In a spreadsheet such as LibreOffice Calc (`sudo pacman -S libreoffice-fresh`), save as CSV with UTF-8 and commas, and quote text cells.
 - **Check before you import:** `python3 Tools/check-data.py`. It catches wrong column names, empty or badly typed cells, references to missing rows, customers under 18, and other mistakes, and says how to fix each one. `bash Tools/check-repo.sh` runs it too, and so does GitHub on every push.
-- **Adding a column** means changing the CSV, its row struct (see [row-structs.md](row-structs.md) for where it lives), and the table's entry in `Tools/check-data.py`, all in the same commit.
+- **Adding a column** means changing the CSV, its row struct (see [row-structs.md](row-structs.md) for where it lives), and the table's entry in `Tools/check-data.py`, all in the same commit. If players read the column, it's Text (`FText`) in the struct, never String: `python3 Tools/check-text.py` checks.
 
 ## How the numbers were chosen
 

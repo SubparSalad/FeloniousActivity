@@ -34,30 +34,30 @@
 <circle cx="960.0" cy="540.0" r="5" fill="#f3f1ec" stroke="none" stroke-width="2" opacity="0.8"/>
 <rect x="988.0" y="564.0" width="330" height="50" rx="10" fill="#101215" stroke="none" stroke-width="2" opacity="0.82"/>
 <rect x="1000.0" y="572.0" width="34" height="34" rx="6" fill="#f3f1ec" stroke="none" stroke-width="2"/>
-<text x="1017.0" y="595.12" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="700" fill="#26221c" text-anchor="middle">E</text>
-<text x="1042.0" y="596.0" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#6b7280" text-anchor="start">/</text>
+<text x="1017.0" y="596.14" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="700" fill="#26221c" text-anchor="middle">E</text>
+<text x="1042.0" y="596.0" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#9299a6" text-anchor="start">/</text>
 <rect x="1058.0" y="572.0" width="34" height="34" rx="17" fill="#2a2e35" stroke="#f3f1ec" stroke-width="2"/>
-<text x="1075.0" y="595.12" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="700" fill="#f3f1ec" text-anchor="middle">X</text>
+<text x="1075.0" y="596.14" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="700" fill="#f3f1ec" text-anchor="middle">X</text>
 <text x="1104.0" y="596.0" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="400" fill="#f3f1ec" text-anchor="start">Pick up phone</text>
 <rect x="988.0" y="620.0" width="420" height="40" rx="10" fill="#101215" stroke="none" stroke-width="2" opacity="0.6"/>
 <text x="1004.0" y="647.0" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#a7adb6" text-anchor="start">Esc or right click puts it back</text>
 <rect x="660.0" y="980" width="600" height="52" rx="10" fill="#101215" stroke="none" stroke-width="2" opacity="0.7"/>
-<text x="960.0" y="1014" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="400" fill="#a7adb6" text-anchor="middle" font-style="italic">[Phone buzzes]</text>
+<text x="960.0" y="1016" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="28" font-weight="400" fill="#a7adb6" text-anchor="middle" font-style="italic">[Phone buzzes]</text>
 <rect x="40" y="450" width="470" height="300" rx="12" fill="#1b1e24" stroke="#e0457b" stroke-width="2" stroke-dasharray="8 6"/>
 <text x="60" y="482" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="700" fill="#e0457b" text-anchor="start">Prompt states (one at a time)</text>
 <rect x="60" y="500" width="34" height="34" rx="6" fill="#f3f1ec" stroke="none" stroke-width="2"/>
-<text x="77.0" y="523.12" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="700" fill="#26221c" text-anchor="middle">E</text>
+<text x="77.0" y="524.14" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="700" fill="#26221c" text-anchor="middle">E</text>
 <text x="106" y="524" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="400" fill="#f3f1ec" text-anchor="start">Open closet</text>
-<rect x="60" y="550" width="46" height="34" rx="6" fill="#f3f1ec" stroke="none" stroke-width="2"/>
-<text x="83.0" y="573.12" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="700" fill="#26221c" text-anchor="middle">LMB</text>
-<text x="114" y="574" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#6b7280" text-anchor="start">/</text>
-<rect x="130" y="550" width="37" height="34" rx="17" fill="#2a2e35" stroke="#f3f1ec" stroke-width="2"/>
-<text x="148.5" y="573.12" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="700" fill="#f3f1ec" text-anchor="middle">RT</text>
-<text x="179" y="574" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="400" fill="#f3f1ec" text-anchor="start">Pour</text>
+<rect x="60" y="550" width="49" height="34" rx="6" fill="#f3f1ec" stroke="none" stroke-width="2"/>
+<text x="84.5" y="574.14" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="700" fill="#26221c" text-anchor="middle">LMB</text>
+<text x="117" y="574" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#9299a6" text-anchor="start">/</text>
+<rect x="133" y="550" width="38" height="34" rx="17" fill="#2a2e35" stroke="#f3f1ec" stroke-width="2"/>
+<text x="152.0" y="574.14" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="700" fill="#f3f1ec" text-anchor="middle">RT</text>
+<text x="183" y="574" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="400" fill="#f3f1ec" text-anchor="start">Pour</text>
 <circle cx="84" cy="640" r="17" fill="none" stroke="#f2b134" stroke-width="5" stroke-dasharray="70 50"/>
 <text x="110" y="648" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#a7adb6" text-anchor="start">Hold: the ring fills</text>
 <rect x="60" y="680" width="430" height="46" rx="8" fill="#262a31" stroke="#3a3f47" stroke-width="2"/>
-<text x="76" y="710" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="21" font-weight="400" fill="#6b7280" text-anchor="start">E  Plant seed   ·   Needs soil first</text>
+<text x="76" y="711" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="400" fill="#9299a6" text-anchor="start">E  Plant seed   ·   Needs soil first</text>
 <line x1="900.0" y1="480.0" x2="960.0" y2="540.0" stroke="#e0457b" stroke-width="3"/>
 <circle cx="960.0" cy="540.0" r="6" fill="#e0457b" stroke="none" stroke-width="2"/>
 <circle cx="900.0" cy="480.0" r="22" fill="#e0457b" stroke="#fff" stroke-width="3"/>
@@ -123,6 +123,6 @@
 <circle cx="998.0" cy="1544" r="16" fill="#e0457b"/>
 <text x="998.0" y="1551" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">10</text>
 <text x="1028.0" y="1552" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">The four prompt states: plain, hold (a ring fills while held),</text>
-<text x="1028.0" y="1582" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">first-use hint, and blocked (greyed, with the reason). Never a silent</text>
-<text x="1028.0" y="1612" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">fail.</text>
+<text x="1028.0" y="1582" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">first-use hint, and blocked (greyed but still easy to read, with the</text>
+<text x="1028.0" y="1612" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">reason). Never a silent fail.</text>
 </svg>

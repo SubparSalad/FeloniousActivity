@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1584" viewBox="0 0 1920 1584">
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1554" viewBox="0 0 1920 1554">
 <title>11. Settings</title>
-<rect width="1920" height="1584" fill="#f7f6f2"/>
+<rect width="1920" height="1554" fill="#f7f6f2"/>
 <text x="40" y="60" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="40" font-weight="700" fill="#1d1f23">11.  Settings</text>
 <text x="1880" y="60" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" fill="#4b5059" text-anchor="end">Version 1  ·  WBP_Settings</text>
 <g transform="translate(0,96)">
@@ -16,84 +16,91 @@
 <rect x="120" y="460" width="360" height="74" rx="10" fill="none" stroke="#2a2e35" stroke-width="2"/>
 <text x="150" y="507" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="28" font-weight="600" fill="#a7adb6" text-anchor="start">Captions</text>
 <rect x="120" y="600" width="34" height="34" rx="6" fill="#f3f1ec" stroke="none" stroke-width="2"/>
-<text x="137.0" y="623.12" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="700" fill="#26221c" text-anchor="middle">Q</text>
+<text x="137.0" y="624.14" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="700" fill="#26221c" text-anchor="middle">Q</text>
 <rect x="160" y="600" width="34" height="34" rx="6" fill="#f3f1ec" stroke="none" stroke-width="2"/>
-<text x="177.0" y="623.12" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="700" fill="#26221c" text-anchor="middle">E</text>
-<text x="202" y="624" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#6b7280" text-anchor="start">/</text>
-<rect x="218" y="600" width="37" height="34" rx="17" fill="#2a2e35" stroke="#f3f1ec" stroke-width="2"/>
-<text x="236.5" y="623.12" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="700" fill="#f3f1ec" text-anchor="middle">LB</text>
-<rect x="261" y="600" width="37" height="34" rx="17" fill="#2a2e35" stroke="#f3f1ec" stroke-width="2"/>
-<text x="279.5" y="623.12" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="700" fill="#f3f1ec" text-anchor="middle">RB</text>
-<text x="310" y="624" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#f3f1ec" text-anchor="start">Switch tab</text>
-<rect x="560" y="200" width="1240" height="90" rx="12" fill="#17191d" stroke="#f2b134" stroke-width="4"/>
-<text x="600" y="256" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="28" font-weight="400" fill="#f3f1ec" text-anchor="start">Look speed</text>
-<rect x="1200" y="242" width="440" height="8" rx="4" fill="#3a3f47" stroke="none" stroke-width="2"/>
-<rect x="1200" y="242" width="220" height="8" rx="4" fill="#f2b134" stroke="none" stroke-width="2"/>
-<circle cx="1420" cy="246" r="16" fill="#f3f1ec" stroke="none" stroke-width="2"/>
-<text x="1760" y="256" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="600" fill="#f3f1ec" text-anchor="end">1.0</text>
-<rect x="560" y="310" width="1240" height="90" rx="12" fill="#17191d" stroke="#2a2e35" stroke-width="2"/>
-<text x="600" y="366" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="28" font-weight="400" fill="#f3f1ec" text-anchor="start">Invert look up and down</text>
-<text x="1760" y="366" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="600" fill="#f3f1ec" text-anchor="end">Off</text>
-<rect x="560" y="420" width="1240" height="90" rx="12" fill="#17191d" stroke="#2a2e35" stroke-width="2"/>
-<text x="600" y="476" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="28" font-weight="400" fill="#f3f1ec" text-anchor="start">Field of view</text>
-<rect x="1200" y="462" width="440" height="8" rx="4" fill="#3a3f47" stroke="none" stroke-width="2"/>
-<rect x="1200" y="462" width="220" height="8" rx="4" fill="#f2b134" stroke="none" stroke-width="2"/>
-<circle cx="1420" cy="466" r="16" fill="#f3f1ec" stroke="none" stroke-width="2"/>
-<text x="1760" y="476" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="600" fill="#f3f1ec" text-anchor="end">90°</text>
-<rect x="560" y="530" width="1240" height="90" rx="12" fill="#17191d" stroke="#2a2e35" stroke-width="2"/>
-<text x="600" y="586" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="28" font-weight="400" fill="#f3f1ec" text-anchor="start">Hold to use</text>
-<text x="1760" y="586" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="600" fill="#f3f1ec" text-anchor="end">Hold · Toggle</text>
-<rect x="560" y="640" width="1240" height="90" rx="12" fill="#17191d" stroke="#2a2e35" stroke-width="2"/>
-<text x="600" y="696" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="28" font-weight="400" fill="#f3f1ec" text-anchor="start">Interaction hints</text>
-<text x="1760" y="696" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="600" fill="#f3f1ec" text-anchor="end">Always · First time only · Off</text>
-<rect x="560" y="750" width="1240" height="90" rx="12" fill="#17191d" stroke="#2a2e35" stroke-width="2"/>
-<text x="600" y="806" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="28" font-weight="400" fill="#f3f1ec" text-anchor="start">Controller vibration</text>
-<text x="1760" y="806" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="600" fill="#f3f1ec" text-anchor="end">On</text>
+<text x="177.0" y="624.14" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="700" fill="#26221c" text-anchor="middle">E</text>
+<text x="202" y="624" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#9299a6" text-anchor="start">/</text>
+<rect x="218" y="600" width="38" height="34" rx="17" fill="#2a2e35" stroke="#f3f1ec" stroke-width="2"/>
+<text x="237.0" y="624.14" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="700" fill="#f3f1ec" text-anchor="middle">LB</text>
+<rect x="262" y="600" width="38" height="34" rx="17" fill="#2a2e35" stroke="#f3f1ec" stroke-width="2"/>
+<text x="281.0" y="624.14" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="700" fill="#f3f1ec" text-anchor="middle">RB</text>
+<text x="312" y="624" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#f3f1ec" text-anchor="start">Switch tab</text>
+<rect x="560" y="190" width="1240" height="84" rx="12" fill="#17191d" stroke="#f2b134" stroke-width="4"/>
+<text x="600" y="242" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="28" font-weight="400" fill="#f3f1ec" text-anchor="start">Look speed</text>
+<rect x="1200" y="228" width="440" height="8" rx="4" fill="#3a3f47" stroke="none" stroke-width="2"/>
+<rect x="1200" y="228" width="136.55172413793116" height="8" rx="4" fill="#f2b134" stroke="none" stroke-width="2"/>
+<circle cx="1336.5517241379312" cy="232" r="16" fill="#f3f1ec" stroke="none" stroke-width="2"/>
+<text x="1760" y="242" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="600" fill="#f3f1ec" text-anchor="end">1.0×</text>
+<rect x="560" y="290" width="1240" height="84" rx="12" fill="#17191d" stroke="#2a2e35" stroke-width="2"/>
+<text x="600" y="342" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="28" font-weight="400" fill="#f3f1ec" text-anchor="start">Invert look up and down</text>
+<text x="1760" y="342" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="600" fill="#f3f1ec" text-anchor="end">‹   Off   ›</text>
+<rect x="560" y="390" width="1240" height="84" rx="12" fill="#17191d" stroke="#2a2e35" stroke-width="2"/>
+<text x="600" y="442" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="28" font-weight="400" fill="#f3f1ec" text-anchor="start">Field of view</text>
+<rect x="1200" y="428" width="440" height="8" rx="4" fill="#3a3f47" stroke="none" stroke-width="2"/>
+<rect x="1200" y="428" width="220.0" height="8" rx="4" fill="#f2b134" stroke="none" stroke-width="2"/>
+<circle cx="1420.0" cy="432" r="16" fill="#f3f1ec" stroke="none" stroke-width="2"/>
+<text x="1760" y="442" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="600" fill="#f3f1ec" text-anchor="end">90°</text>
+<rect x="560" y="490" width="1240" height="84" rx="12" fill="#17191d" stroke="#2a2e35" stroke-width="2"/>
+<text x="600" y="542" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="28" font-weight="400" fill="#f3f1ec" text-anchor="start">Camera movement</text>
+<text x="1760" y="542" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="600" fill="#f3f1ec" text-anchor="end">‹   Full   ›</text>
+<rect x="560" y="590" width="1240" height="84" rx="12" fill="#17191d" stroke="#2a2e35" stroke-width="2"/>
+<text x="600" y="642" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="28" font-weight="400" fill="#f3f1ec" text-anchor="start">Hold to use</text>
+<text x="1760" y="642" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="600" fill="#f3f1ec" text-anchor="end">‹   Hold   ›</text>
+<rect x="560" y="690" width="1240" height="84" rx="12" fill="#17191d" stroke="#2a2e35" stroke-width="2"/>
+<text x="600" y="742" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="28" font-weight="400" fill="#f3f1ec" text-anchor="start">Interaction hints</text>
+<text x="1760" y="742" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="600" fill="#f3f1ec" text-anchor="end">‹   Always   ›</text>
+<text x="560" y="850" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="400" fill="#a7adb6" text-anchor="start">How fast the view turns when you move the mouse.</text>
 <rect x="560" y="880" width="1240" height="2" rx="0" fill="#2a2e35" stroke="none" stroke-width="2"/>
 <rect x="1240" y="920" width="260" height="80" rx="10" fill="#2a2e35" stroke="#5c636e" stroke-width="2"/>
 <text x="1264" y="969.36" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="600" fill="#f3f1ec" text-anchor="start">Defaults</text>
 <rect x="1540" y="920" width="260" height="80" rx="10" fill="#3b4048" stroke="#5c636e" stroke-width="2"/>
 <text x="1564" y="969.36" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="600" fill="#f3f1ec" text-anchor="start">Back</text>
-<rect x="560" y="943" width="46" height="34" rx="6" fill="#f3f1ec" stroke="none" stroke-width="2"/>
-<text x="583.0" y="966.12" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="700" fill="#26221c" text-anchor="middle">Esc</text>
-<text x="614" y="967" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#6b7280" text-anchor="start">/</text>
-<rect x="630" y="943" width="34" height="34" rx="17" fill="#2a2e35" stroke="#f3f1ec" stroke-width="2"/>
-<text x="647.0" y="966.12" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="700" fill="#f3f1ec" text-anchor="middle">B</text>
-<text x="676" y="967" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#f3f1ec" text-anchor="start">Back</text>
+<rect x="560" y="943" width="49" height="34" rx="6" fill="#f3f1ec" stroke="none" stroke-width="2"/>
+<text x="584.5" y="967.14" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="700" fill="#26221c" text-anchor="middle">Esc</text>
+<text x="617" y="967" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#9299a6" text-anchor="start">/</text>
+<rect x="633" y="943" width="34" height="34" rx="17" fill="#2a2e35" stroke="#f3f1ec" stroke-width="2"/>
+<text x="650.0" y="967.14" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="700" fill="#f3f1ec" text-anchor="middle">B</text>
+<text x="679" y="967" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#f3f1ec" text-anchor="start">Back</text>
 <circle cx="80" cy="360" r="22" fill="#e0457b" stroke="#fff" stroke-width="3"/>
 <text x="80" y="369" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">1</text>
-<circle cx="1850" cy="245" r="22" fill="#e0457b" stroke="#fff" stroke-width="3"/>
-<text x="1850" y="254" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">2</text>
-<circle cx="1850" cy="575" r="22" fill="#e0457b" stroke="#fff" stroke-width="3"/>
-<text x="1850" y="584" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">3</text>
-<circle cx="1850" cy="685" r="22" fill="#e0457b" stroke="#fff" stroke-width="3"/>
-<text x="1850" y="694" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">4</text>
+<circle cx="1850" cy="232" r="22" fill="#e0457b" stroke="#fff" stroke-width="3"/>
+<text x="1850" y="241" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+<circle cx="1850" cy="532" r="22" fill="#e0457b" stroke="#fff" stroke-width="3"/>
+<text x="1850" y="541" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+<circle cx="1850" cy="632" r="22" fill="#e0457b" stroke="#fff" stroke-width="3"/>
+<text x="1850" y="641" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">4</text>
+<circle cx="520" cy="842" r="22" fill="#e0457b" stroke="#fff" stroke-width="3"/>
+<text x="520" y="851" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">5</text>
 <circle cx="1850" cy="960" r="22" fill="#e0457b" stroke="#fff" stroke-width="3"/>
-<text x="1850" y="969" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">5</text>
+<text x="1850" y="969" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">6</text>
 <rect width="1920" height="1080" fill="none" stroke="#1d1f23" stroke-width="4"/>
 </g>
 <text x="40" y="1232" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="700" fill="#1d1f23">Key: gray boxes are 3D objects in the room; dark panels and white text are on screen.</text>
 <circle cx="58.0" cy="1270" r="16" fill="#e0457b"/>
 <text x="58.0" y="1277" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">1</text>
-<text x="88.0" y="1278" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">Four tabs in version one. Controls: shown here. Sound: master, effects,</text>
-<text x="88.0" y="1308" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">phone and voices. Display: window mode, resolution, frame limit, vsync,</text>
-<text x="88.0" y="1338" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">brightness and upscaling quality (FSR). Captions: sound captions, text</text>
-<text x="88.0" y="1368" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">size and background.</text>
-<circle cx="58.0" cy="1406" r="16" fill="#e0457b"/>
-<text x="58.0" y="1413" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">2</text>
-<text x="88.0" y="1414" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">Every change applies at once so it can be felt. Display changes that</text>
-<text x="88.0" y="1444" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">can break the picture ask to keep or undo within 10 seconds.</text>
+<text x="88.0" y="1278" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">Four tabs in version one, and every row comes from DT_Settings:</text>
+<text x="88.0" y="1308" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">Controls (shown), Sound, Display and Captions. A new setting is a new</text>
+<text x="88.0" y="1338" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">table row plus the one place that applies it.</text>
+<circle cx="58.0" cy="1376" r="16" fill="#e0457b"/>
+<text x="58.0" y="1383" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+<text x="88.0" y="1384" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">Every change applies at once so it can be felt. Window and resolution</text>
+<text x="88.0" y="1414" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">changes, which can break the picture, ask to keep or undo within 10</text>
+<text x="88.0" y="1444" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">seconds.</text>
 <circle cx="58.0" cy="1482" r="16" fill="#e0457b"/>
 <text x="58.0" y="1489" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">3</text>
-<text x="88.0" y="1490" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">Hold to use: Toggle makes long holds (pouring, trimming) press to start</text>
-<text x="88.0" y="1520" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">and press to stop, and safety holds (seal, sleep) a press then a second</text>
-<text x="88.0" y="1550" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">press to confirm. Cheap now, part of accessibility (#219) later.</text>
+<text x="88.0" y="1490" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">Camera movement: Reduced cuts to close-ups instead of gliding, and</text>
+<text x="88.0" y="1520" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">turns off any sway or shake, for players who get motion sick.</text>
 <circle cx="998.0" cy="1270" r="16" fill="#e0457b"/>
 <text x="998.0" y="1277" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">4</text>
-<text x="1028.0" y="1278" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">Interaction hints: Always, First time only (the look-at prompt shows</text>
-<text x="1028.0" y="1308" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">until each action has been done 3 times), or Off for a clean screen.</text>
-<circle cx="998.0" cy="1346" r="16" fill="#e0457b"/>
-<text x="998.0" y="1353" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">5</text>
-<text x="1028.0" y="1354" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">Back saves. Display settings use Unreal's Game User Settings; the rest</text>
-<text x="1028.0" y="1384" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">go in a small settings save of their own, never in the run's save.</text>
+<text x="1028.0" y="1278" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">Hold to use: Press on and off makes long holds (pouring, trimming)</text>
+<text x="1028.0" y="1308" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">press to start and press to stop, and safety holds (seal, sleep) a</text>
+<text x="1028.0" y="1338" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">press then a second press to confirm.</text>
+<circle cx="998.0" cy="1376" r="16" fill="#e0457b"/>
+<text x="998.0" y="1383" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">5</text>
+<text x="1028.0" y="1384" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">One line of help for the row that has focus, from the table's Help</text>
+<text x="1028.0" y="1414" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">column.</text>
+<circle cx="998.0" cy="1452" r="16" fill="#e0457b"/>
+<text x="998.0" y="1459" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">6</text>
+<text x="1028.0" y="1460" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">Back saves. Display settings use Unreal's Game User Settings; the rest</text>
+<text x="1028.0" y="1490" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">go in a small settings save of their own, never in the run's save.</text>
 </svg>

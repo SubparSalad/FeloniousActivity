@@ -14,6 +14,8 @@ Changes collect under **Unreleased** until a build is made. Then that heading be
 
 ### Added
 
+- The settings screen's 21 version one settings as data tables in `Data/UI/`, not in the game yet, with a design in `docs/settings-and-accessibility.md`: text up to 60% bigger everywhere, captions for every sound that carries news, camera movement you can turn down, pressing instead of holding, and volume sliders that let you turn everything down but the phone and the knocks. Every cue in the room was checked for players who can't hear it or can't tell colors apart.
+- Every line in the game can be translated later: `docs/translation.md` has the plan, and `Tools/check-text.py` checks on every push that nothing a player reads is stored in a way that can't be.
 - What happens after an arrest, designed in detail and not in the game yet (`docs/after-the-arrest.md`): booking with a photo you pose for, one phone call dialed from memory, a night in the cell with one guess at what gave you away, a bail hearing with a free way out for every player, and a week out on bail spent taking the case against you apart, where the weak spots depend on how you lived before. Then court, a sentence ladder that shows every step, county jail, and prison and parole in Update 3. Fourteen data tables in `Data/Custody/`, and a check that no arrest is a dead end (`Tools/caught.py`).
 - The town past the one-room demo, designed and not in the game yet (`docs/world/README.md`): Corvale, an invented city of six districts and 24 blocks around the Halcyon, with maps, 19 places to rent, buy or be given, the laundromat and seven later fronts, where the police, court, jail and prison sit, and how long every trip takes. It opens a slice at a time from stage 2, and each slice is sized in build weeks. All of it is data in `Data/World/`, and `python Tools/make-world-map.py` checks it and draws the maps on every push.
 - A design for a solo cop career, not in the game yet (`docs/proposals/solo-cop-career.md`): a deputy with a few hours a shift works cases on people who live in the town and react, using the same case file the police use against you. It walks through one shift, three chapters, the build weeks it would take, and four roadmap options. The one chosen is on the roadmap: a one-hour test after stage 2, playing the deputy on a single case, before deciding on the rest. Stage 3 and later move by about a month.
@@ -61,10 +63,13 @@ Changes collect under **Unreleased** until a build is made. Then that heading be
 
 ### Changed
 
+- The guides and build weeks now use Unreal's own upscaler, TSR, because AMD's FSR plugin doesn't run on Linux. This is a working choice, not the director's decision yet, and it can be switched back.
+- The screen designs' smallest text is bigger, so it can be read on a Steam Deck. Good news is blue instead of green, because green and red look alike to many people, and rent day has a $ beside its color.
 - Version one's regulars wait at the door for 2 in-game hours (75 real seconds) instead of 1 before giving up, so a first-timer busy at the scale can still get to the door.
 
 ### Fixed
 
+- Plumber can no longer text "tuition. 1 days": his reminder names the day instead.
 - A pour, plant food, a lamp setting or a trim score that isn't a real number ("not a number" or infinity, from a bug or a modified game) is refused instead of breaking the plant for the rest of the run and stopping its pot from loading.
 - A guest's game never opens the save, so a screen on the guest's side can't write the host's save over with an older copy or delete it, and in co-op a guest's own solo run is safe. If two copies of the game open the same save, the one that opened it last keeps saving and the other stops with a message, instead of the two writing over each other.
 - Handing over a bag sells what is really in it: the server reads the sealed bag's true weight and grade itself, so a light bag or a modified game can't pass a gram off as an eighth. A price or cash amount that isn't a real number is refused instead of turning into a random amount of money.

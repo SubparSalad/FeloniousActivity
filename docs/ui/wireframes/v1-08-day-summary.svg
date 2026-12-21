@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1630" viewBox="0 0 1920 1630">
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1660" viewBox="0 0 1920 1660">
 <title>8. End of the day</title>
-<rect width="1920" height="1630" fill="#f7f6f2"/>
+<rect width="1920" height="1660" fill="#f7f6f2"/>
 <text x="40" y="60" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="40" font-weight="700" fill="#1d1f23">8.  End of the day</text>
 <text x="1880" y="60" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" fill="#4b5059" text-anchor="end">Version 1  ·  WBP_DaySummary</text>
 <g transform="translate(0,96)">
@@ -13,7 +13,7 @@
 <rect x="160" y="400" width="760" height="400" rx="16" fill="#17191d" stroke="#2a2e35" stroke-width="2"/>
 <text x="200" y="450" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#a7adb6" text-anchor="start">Money</text>
 <text x="200" y="520" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="30" font-weight="400" fill="#f3f1ec" text-anchor="start">In</text>
-<text x="880" y="520" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="34" font-weight="700" fill="#7cc48b" text-anchor="end">+$101</text>
+<text x="880" y="520" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="34" font-weight="700" fill="#6fb7e9" text-anchor="end">+$101</text>
 <text x="200" y="590" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="30" font-weight="400" fill="#f3f1ec" text-anchor="start">Out</text>
 <text x="880" y="590" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="34" font-weight="700" fill="#f3f1ec" text-anchor="end">$0</text>
 <text x="200" y="660" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="30" font-weight="400" fill="#f3f1ec" text-anchor="start">In the jar</text>
@@ -26,7 +26,8 @@
 <circle cx="332" cy="768" r="12" fill="#2a2e35" stroke="none" stroke-width="2"/>
 <circle cx="372" cy="768" r="12" fill="#5c636e" stroke="none" stroke-width="2"/>
 <circle cx="412" cy="768" r="12" fill="#5c636e" stroke="none" stroke-width="2"/>
-<circle cx="452" cy="768" r="12" fill="#f2b134" stroke="none" stroke-width="2"/>
+<circle cx="452" cy="768" r="16" fill="#f2b134" stroke="none" stroke-width="2"/>
+<text x="452" y="776" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="700" fill="#26221c" text-anchor="middle">$</text>
 <circle cx="332" cy="768" r="17" fill="none" stroke="#f3f1ec" stroke-width="2"/>
 <rect x="1000" y="400" width="760" height="400" rx="16" fill="#17191d" stroke="#2a2e35" stroke-width="2"/>
 <text x="1040" y="450" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#a7adb6" text-anchor="start">Product</text>
@@ -41,7 +42,7 @@
 <text x="1040" y="744" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="28" font-weight="400" fill="#f3f1ec" text-anchor="start">Customers lost</text>
 <text x="1720" y="744" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="30" font-weight="700" fill="#f3f1ec" text-anchor="end">1</text>
 <rect x="160" y="860" width="1600" height="2" rx="0" fill="#2a2e35" stroke="none" stroke-width="2"/>
-<text x="160" y="940" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="600" fill="#7cc48b" text-anchor="start">✓ Saved</text>
+<text x="160" y="940" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="600" fill="#6fb7e9" text-anchor="start">✓ Saved</text>
 <rect x="1140" y="890" width="300" height="90" rx="10" fill="#3b4048" stroke="#f2b134" stroke-width="4"/>
 <text x="1164" y="944.36" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="600" fill="#f3f1ec" text-anchor="start">Wake up</text>
 <rect x="1460" y="890" width="300" height="90" rx="10" fill="#2a2e35" stroke="#5c636e" stroke-width="2"/>
@@ -75,12 +76,13 @@
 <circle cx="58.0" cy="1452" r="16" fill="#e0457b"/>
 <text x="58.0" y="1459" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">3</text>
 <text x="88.0" y="1460" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">Rent: RentUSD and DaysUntilRent. The seven dots are the week: the</text>
-<text x="88.0" y="1490" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">ringed one is today and the amber one is rent day.</text>
-<circle cx="58.0" cy="1528" r="16" fill="#e0457b"/>
-<text x="58.0" y="1535" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">4</text>
-<text x="88.0" y="1536" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">Product: BagsSold and GramsSold from the summary, bags left from the</text>
-<text x="88.0" y="1566" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">bag count, buds left from the tray's batch weight. Orders is</text>
-<text x="88.0" y="1596" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">OrdersTexted; lost is CustomersLost.</text>
+<text x="88.0" y="1490" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">ringed one is today, and the bigger amber one with a $ is rent day, so</text>
+<text x="88.0" y="1520" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">it reads without color.</text>
+<circle cx="58.0" cy="1558" r="16" fill="#e0457b"/>
+<text x="58.0" y="1565" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">4</text>
+<text x="88.0" y="1566" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">Product: BagsSold and GramsSold from the summary, bags left from the</text>
+<text x="88.0" y="1596" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">bag count, buds left from the tray's batch weight. Orders is</text>
+<text x="88.0" y="1626" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">OrdersTexted; lost is CustomersLost.</text>
 <circle cx="998.0" cy="1270" r="16" fill="#e0457b"/>
 <text x="998.0" y="1277" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">5</text>
 <text x="1028.0" y="1278" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">The plant is left out on purpose: the fun check wants testers to go and</text>
