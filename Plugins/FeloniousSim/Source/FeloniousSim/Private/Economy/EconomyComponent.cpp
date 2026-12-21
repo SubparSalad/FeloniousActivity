@@ -8,6 +8,9 @@
 #include "Misc/DateTime.h"
 #include "Net/Core/PushModel/PushModel.h"
 #include "Net/UnrealNetwork.h"
+#include "Saving/EconomySaveSections.h"
+#include "Saving/SaveGameSubsystem.h"
+#include "Saving/SaveSections.h"
 #include "TimerManager.h"
 
 UEconomyComponent::UEconomyComponent()
@@ -36,7 +39,14 @@ void UEconomyComponent::BeginPlay()
 
 	if (LoadRows())
 	{
-		StartNewRun();
+		if (bSaveAndLoad && RestoreFromSave())
+		{
+			// The run carries on where it was left.
+		}
+		else
+		{
+			StartNewRun();
+		}
 	}
 
 	if (bRunOwnClock)
@@ -159,6 +169,10 @@ EEconomyOfferResult UEconomyComponent::OfferBag(int32 OrderId, float Grams, EPro
 	{
 		return EEconomyOfferResult::NotAtDoor;
 	}
+	// The cash and the customer change as one save action. Whatever hands over the bag
+	// should open its own FSaveActionScope around taking the bag and this call, so the
+	// bag leaving and the cash arriving are saved together too.
+	FSaveActionScope SaveAction(USaveGameSubsystem::Get(this));
 	EconomySim::FBag Bag;
 	Bag.Grams = Grams;
 	Bag.Grade = static_cast<PlantSim::EGrade>(Grade);
@@ -174,6 +188,7 @@ EEconomyOfferResult UEconomyComponent::AnswerHaggle(int32 OrderId, bool bHoldPri
 	{
 		return EEconomyOfferResult::NotAtDoor;
 	}
+	FSaveActionScope SaveAction(USaveGameSubsystem::Get(this)); // a sale: cash and customer saved together
 	EconomySim::FEvents Events;
 	const EconomySim::EHaggleAnswer Answer = bHoldPrice ? EconomySim::EHaggleAnswer::Hold : EconomySim::EHaggleAnswer::MeetInMiddle;
 	const EconomySim::EOfferResult Result = EconomySim::AnswerHaggle(Model, Setup, OrderId, Answer, Events);
@@ -208,14 +223,61 @@ void UEconomyComponent::DebugSetCash(float CashUSD)
 	Publish({});
 }
 
-void UEconomyComponent::RestoreModel(const EconomySim::FEconomy& Saved)
+bool UEconomyComponent::RestoreFromSave()
 {
-	if (!HasServerAuthority() || !bRowsLoaded)
+	USaveGameSubsystem* Save = USaveGameSubsystem::Get(this);
+	if (Save == nullptr)
+	{
+		return false;
+	}
+	// (Named ...Section so they don't hide the component's Customers and Bills tables.)
+	const SaveSim::FSection* MoneySection = Save->FindSection(SaveSim::Section::Money, FString());
+	const SaveSim::FSection* OrdersSection = Save->FindSection(SaveSim::Section::Orders, FString());
+	const SaveSim::FSection* BillsSection = Save->FindSection(SaveSim::Section::Bills, FString());
+	if (MoneySection == nullptr && OrdersSection == nullptr && BillsSection == nullptr)
+	{
+		return false; // a new run
+	}
+
+	// Start from a fresh economy, so anything the save doesn't mention (a regular added
+	// to the tables since) starts fresh, then put back what was saved.
+	EconomySim::FEvents Ignored;
+	const EconomySim::FMinute WakeUp = static_cast<EconomySim::FMinute>(Setup.Rules.WakeUpHour) * EconomySim::MinutesPerHour;
+	EconomySim::FEconomy Loaded = EconomySim::NewEconomy(Setup, WakeUp, 1, Ignored);
+	std::vector<std::string> Notes;
+	std::string Problem;
+	if (!SaveSim::ReadEconomy(MoneySection, OrdersSection, BillsSection, Setup, Loaded, Notes, Problem))
+	{
+		bKeepSaveUntouched = true;
+		ReportProblem(FString::Printf(TEXT("couldn't load the cash and orders from the save (%s). The save is left as it is."), UTF8_TO_TCHAR(Problem.c_str())));
+		return false;
+	}
+	for (const std::string& Note : Notes)
+	{
+		UE_LOG(LogFeloniousSim, Warning, TEXT("%s: %s"), *GetPathNameSafe(this), UTF8_TO_TCHAR(Note.c_str()));
+	}
+	Model = Loaded;
+	Publish({});
+	return true;
+}
+
+void UEconomyComponent::WriteToSave()
+{
+	if (!bSaveAndLoad || bKeepSaveUntouched || !HasServerAuthority())
 	{
 		return;
 	}
-	Model = Saved;
-	Publish({});
+	USaveGameSubsystem* Save = USaveGameSubsystem::Get(this);
+	if (Save == nullptr)
+	{
+		return;
+	}
+	// The three sections always change together, so a crash can't leave the jar and the customers out of step.
+	FSaveActionScope SaveAction(Save);
+	SaveSim::FEconomySave Saved = SaveSim::WriteEconomy(Model, Setup);
+	Save->WriteSection(SaveSim::Section::Money, FString(), MoveTemp(Saved.Money));
+	Save->WriteSection(SaveSim::Section::Orders, FString(), MoveTemp(Saved.Orders));
+	Save->WriteSection(SaveSim::Section::Bills, FString(), MoveTemp(Saved.Bills));
 }
 
 void UEconomyComponent::TickTestClock()
@@ -301,6 +363,11 @@ void UEconomyComponent::Publish(const EconomySim::FEvents& Events)
 
 	View = MoveTemp(Next);
 	MARK_PROPERTY_DIRTY_FROM_NAME(UEconomyComponent, View, this);
+
+	// Every change to the economy ends here, so this is where it gets saved, before
+	// anything reacts to it.
+	WriteToSave();
+
 	OnViewChanged.Broadcast(View);
 
 	if (!Events.empty())
