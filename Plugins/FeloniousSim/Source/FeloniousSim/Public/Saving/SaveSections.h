@@ -37,6 +37,7 @@ namespace SaveSim
 		// Reserved for systems being built elsewhere. Their sections are kept untouched
 		// by this code until their own Read and Write functions arrive.
 		inline constexpr std::uint16_t Product = 20; // the product name and the bags (features 9 and 10)
+		inline constexpr std::uint16_t Supplies = 21; // seeds and empty baggies left (the starter kit, then the bagging feature)
 		inline constexpr std::uint16_t Money = 30;   // cash jar, price per gram, the day's ledger (selling)
 		inline constexpr std::uint16_t Orders = 31;  // regulars, open orders, the economy's random stream (selling)
 		inline constexpr std::uint16_t Bills = 32;   // bills and rent due, eviction (selling)
