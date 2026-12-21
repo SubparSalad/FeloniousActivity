@@ -1,0 +1,30 @@
+Name,Version,Person,Trigger,AtLeast,Where,Priority,Action,Says,Caption,Notes
+Lenny_Police,2,Lenny,Police,1,Any,9,WaitsOnStairs,None,,Every real customer keeps off the floor while a deputy is on it.
+Lenny_Smell,2,Lenny,Smell,3,Any,4,SniffsAir,None,"[sniffs, pleased]",He approves.
+Lenny_Late,2,Lenny,Waited,40,Any,3,LooksAtPeephole,None,,Leans in and looks into the wrong side of the peephole.
+Kai_Police,2,Kai,Police,1,Any,9,WaitsOnStairs,None,,
+Kai_Smell,2,Kai,Smell,3,Any,4,SniffsAir,None,"[sniffs, impressed]",
+Kai_Late,2,Kai,Waited,20,Any,3,LooksAtPeephole,None,,Waves at it again.
+Nadia_Police,2,Nadia,Police,1,Any,9,WaitsOnStairs,None,,
+Nadia_Smell,2,Nadia,Smell,3,Any,5,CoversNose,Smell,,She says it once the door opens.
+Nadia_Late,2,Nadia,Waited,10,Any,3,ChecksWatch,None,,Ten minutes is late.
+Undercover_Police,2,Undercover,Police,1,Any,9,NodsHello,None,,"A tell: everyone else waits on the stairs, and Mitch nods to the deputy."
+Undercover_Grow,2,Undercover,GrowInSight,1,Any,6,LooksPastYou,Probing,,Looks at the closet instead of at the bag.
+Undercover_Smell,2,Undercover,Smell,1,Any,4,SniffsAir,None,"[breathes in, slowly]","Notices less than Nadia would, and shows it more."
+Doreen_Police,2,Doreen,Police,1,Any,9,OpensOnChain,None,[the door of 4A opens on its chain],She wants to hear this.
+Doreen_Crowded,2,Doreen,Others,2,Any,7,OpensOnChain,None,[the door of 4A opens on its chain],Two people waiting outside your door is a crowd.
+Doreen_Noise,2,Doreen,Noise,40,Home,6,KnocksOnWall,None,[three knocks on the wall from 4A],AtLeast is NightNoiseLimitDb. The game only asks at night.
+Doreen_Smell,2,Doreen,Smell,4,Hallway,5,SniffsAir,None,[sniffs],While Sergeant sits in front of your door.
+Doreen_Knock,2,Doreen,Knock,1,Peephole,4,DarkensPeephole,None,,The small light in the door of 4A goes out for as long as someone stands at yours.
+Pruitt_Grow,2,Pruitt,GrowInSight,1,Any,8,LooksPastYou,None,,"He looks, then very carefully doesn't."
+Pruitt_Smell,2,Pruitt,Smell,0.1,Any,5,DogSniffs,Smell,[the dog sniffs at the bottom of the door],"Any smell at all, the same line the heat rules draw for LandlordSmellsGrow. On his rounds the dog does it and he says nothing."
+Inspector_Grow,2,Inspector,GrowInSight,1,Any,8,LooksPastYou,None,,The flashlight stays on the closet.
+Inspector_Smell,2,Inspector,Smell,3,Any,5,WritesItDown,None,"[breathes in, then writes]","AtLeast is InspectionOdorLimit in DT_HeatRules, so her pen moving means a failed inspection."
+Repairman_Grow,2,Repairman,GrowInSight,1,Any,8,LooksPastYou,None,,The long pause before Repairman_Seen_02.
+Repairman_Smell,2,Repairman,Smell,1,Any,4,SniffsAir,None,[sniffs],
+Deputy_Grow,2,Deputy,GrowInSight,1,Any,8,LooksPastYou,None,,Plays into Deputy_Caught.
+Deputy_Smell,2,Deputy,Smell,3,Any,5,SniffsAir,None,[breathes in],"A sign only: what a deputy may act on is in the heat rules, and that is what is in sight."
+Stranger_Police,3,Stranger,Police,1,Any,9,LooksAtDoors,None,,Neither hides nor nods. Left ambiguous on purpose.
+Stranger_Grow,3,Stranger,GrowInSight,1,Any,6,LooksPastYou,None,,
+Referral_Police,3,Referral,Police,1,Any,9,WaitsOnStairs,None,,
+Referral_Late,3,Referral,Waited,20,Any,3,ReadsCard,None,,Rereads the rules on Nadia's index card.

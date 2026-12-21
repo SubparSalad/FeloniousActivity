@@ -95,7 +95,7 @@ Type the **Studio/Lights** table, using the [lighting plan](studio-layout.md#lig
 1. Type the **Hallway/Shell** table. Its north walls carry on from the studio's south wall, so the door opening is shared.
 2. The four fake doors in **Hallway/Doors** are more copies of `SM_FrontDoor`, or slabs if you haven't imported it. They never open in version one.
 3. The three tube lights in **Hallway/Lights**.
-4. The **Hallway/Spots**: Target Points, which are invisible in play and mark where visitors stand and arrive. Skip `Spot_NoteDrop` (version 2).
+4. The **Hallway/Spots**: Target Points, which are invisible in play and mark where visitors stand and arrive. Skip the ones with a 2 in the v column (`Spot_NoteDrop`, `Spot_NeighborDoor`), and all of **Studio/Spots**: they're for version 2.
 5. **Check the peephole view.** Stand inside the shut front door at eye height and look out through where the peephole will be (the middle of the door, 160 cm up). With the door hidden (select it and press **H**), you should see Doreen's door across the hall and the stair door at the far end.
 6. **Check the chain gap.** Type `FrontDoor`'s Yaw as 8.4: that's where the chain stops it. Without pressing Play, fly the viewport camera out into the hallway and up close to the gap at the door's latch side, at about 160 cm, the way a visitor would peer in. You should see across to the table and the closet, and not the mattress or the jar on the shelf. Put the Yaw back to 0.
 

@@ -1,8 +1,8 @@
 # Felonious Sim
 
-The game's simulation code: the plant, saving and loading, the heat that builds up around the player's home, selling and money, crafting (trimming, weighing and bagging, and every later recipe), money washing for stage 3 (dirty and clean money, a front business, the Cover meter and the money signals police notice), the case file for stage 2 (the case police build from evidence, the warrants a judge signs, and what an arrest hands on to court), the skills that grow by doing for demo version 4, and the crew for Update 2 (the people who work for the player). It is a plugin inside the project, so it can grow on its own and be tested without opening Unreal.
+The game's simulation code: the plant, saving and loading, the heat that builds up around the player's home, selling and money, the people outside the door, crafting (trimming, weighing and bagging, and every later recipe), money washing for stage 3 (dirty and clean money, a front business, the Cover meter and the money signals police notice), the case file for stage 2 (the case police build from evidence, the warrants a judge signs, and what an arrest hands on to court), the skills that grow by doing for demo version 4, and the crew for Update 2 (the people who work for the player). It is a plugin inside the project, so it can grow on its own and be tested without opening Unreal.
 
-**Status:** the plant, save, heat, selling, regulars' memory, crafting, money-washing, case file, skills and crew code is written and tested (`bash Tools/test-sim.sh`, 357 tests), and a week-long playthrough plays them all together. The Unreal parts (the components, the data table rows and the save subsystem) have not been built in Unreal yet, and crafting has no Unreal parts yet: its row structs are in [Data/row-structs.md](../../Data/row-structs.md), and its component comes in build weeks 10 to 12. The plugin is switched off until build week 1, when the Unreal project first needs it, so it can't break the project before then. Heat belongs to demo version 2, so nothing in version one uses it; the economy component waits for build week 14, when the phone starts buzzing. Money washing belongs to the stage 3 slice and is switched off in every one-room demo preset; it has no Unreal parts yet. The case file belongs to stage 2 and is switched off in every one-room demo preset too; its data rows are written, its component isn't. Skills belong to demo version 4 and stage 3, are switched off before then, and have no Unreal parts yet. The crew belongs to Update 2, is switched off everywhere before it, and has no Unreal parts yet.
+**Status:** the plant, save, heat, selling, regulars' memory, people at the door, crafting, money-washing, case file, skills and crew code is written and tested (`bash Tools/test-sim.sh`, 386 tests), and a week-long playthrough plays them all together. The Unreal parts (the components, the data table rows and the save subsystem) have not been built in Unreal yet, and crafting has no Unreal parts yet: its row structs are in [Data/row-structs.md](../../Data/row-structs.md), and its component comes in build weeks 10 to 12. The plugin is switched off until build week 1, when the Unreal project first needs it, so it can't break the project before then. Heat belongs to demo version 2, so nothing in version one uses it; the economy component waits for build week 14, when the phone starts buzzing, and the people at the door for weeks 15 and 16. Money washing belongs to the stage 3 slice and is switched off in every one-room demo preset; it has no Unreal parts yet. The case file belongs to stage 2 and is switched off in every one-room demo preset too; its data rows are written, its component isn't. Skills belong to demo version 4 and stage 3, are switched off before then, and have no Unreal parts yet. The crew belongs to Update 2, is switched off everywhere before it, and has no Unreal parts yet.
 
 ## What's in it
 
@@ -20,6 +20,9 @@ The game's simulation code: the plant, saving and loading, the heat that builds 
 | Regulars' memory | `Public/Economy/RegularsModel.h` and `Private/Economy/RegularsModel.cpp` | Demo version 3, in plain C++: each regular's trust in you and a short diary of what you did, how memories fade, and how trust changes their orders, prices, tips, referrals, credit and lines. The selling model calls it at each step; it changes nothing until `DT_TrustRules` switches it on. Saved as section 33 (`Public/Saving/RegularsSave.h`), in the same save action as the money side. |
 | Economy data rows | `Public/Core/GameRulesRow.h` and `Public/Economy/EconomyDataRows.h` | The row types for `DT_GameRules` and the economy tables, and the types Blueprints see of orders, events and the day's summary. |
 | Economy component | `Public/Economy/EconomyComponent.h` | Goes on the game state. Runs selling and money on the server and sends every player the cash, the price, the open orders and what just happened. |
+| People at the door | `Public/Hallway/HallwayModel.h` and `Private/Hallway/HallwayModel.cpp` | Who is in the hallway and when, in plain C++: the neighbor's day, visits that aren't orders, who may knock and who waits their turn, each person's knocks, and the signs they give when they notice something. Version one uses only the knocks and the line. |
+| Customers' knocks | `Public/Hallway/HallwayEconomy.h` and `Private/Hallway/HallwayEconomy.cpp` | Turns the selling model's accepted orders into people walking down the hallway, on the selling model's own times. |
+| Hallway data rows | `Public/Hallway/HallwayDataRows.h` | The row types for `DT_HallPeople`, `DT_HallRoutines`, `DT_HallVisits` and `DT_HallReactions`, and the step that copies them into the hallway model. |
 | Crafting model | `Public/Crafting/CraftModel.h` and `Private/Crafting/CraftModel.cpp` | The rules of crafting in plain C++: a recipe's hands-on steps each score a number against a target window, add up to a finish from 0 to 1, can set off a hazard if overdone, and give practice toward a skill. Also version one's scale: handfuls, pinches and crumbs onto the pan, a reading rounded to the scale's step, and a sealed bag that keeps its true weight and the batch's report card. |
 | Crafting data checks | `Public/Crafting/CraftModelColumns.h` | The same kind of checks for `DT_Recipes`, `DT_RecipeSteps` and `DT_CraftRules`, and for the skill curve the crafting model reads from `Data/Progression/DT_SkillRules`. |
 | Money-washing model | `Public/Laundering/LaunderingModel.h` and `Private/Laundering/LaunderingModel.cpp` | Dirty and clean money in plain C++: cash deposits and payments as the paper trail shows them, a front business whose believable takings cap how much cash it can wash, weekly books with tax and clean pay, and the Cover meter. Stage 3; switched off in the demo. |
@@ -120,6 +123,18 @@ What the tests measured on the version 3 tables: a 1 g light bag for Lenny on da
 - **Plus-ones (#295):** Kai bringing Tobes along to the door, instead of only sending him.
 - `MeetingWindowHours` in `DT_Customers` waits for the meeting-window idea (#101); today the door wait is `DoorWaitMinutes` for everyone.
 
+## How the people at the door work, in short
+
+The hallway model reads the four tables in `Data/Hallway/`. What each person does and how to build it in Unreal is in [the people outside the door](../../docs/people-at-the-door.md); its [planner section](../../docs/people-at-the-door.md#the-planner-for-whoever-writes-the-code) lists every call.
+
+- **It keeps no state.** Every time is worked out from the run's seed, the day and the row's name, so there is nothing to save and a reload gives the same day.
+- **The selling model stays in charge of customers.** It decides when they knock and when they give up. This only adds the walk before the knock, the knocks after it and the line at the door, and it never rolls the selling model's dice.
+- **One at a time.** First come, first served. The next person waits without knocking, in the hallway or on the stairs. While police are on the floor, every customer waits on the stairs.
+- **Visits have causes.** A heat response, a rent day, a story day, a burst pipe or another visit sets one off, and `PlanVisits` says who comes and at what minute.
+- **Signs show heat, never add it.** A sign has a threshold that matches the rule it stands for, such as the inspector's pen and the smell that fails the inspection. `python3 Tools/check-data.py` fails if one moves without the other.
+
+The tests play it beside the selling model for sixty days each of version one and the full demo, and refuse tables that send someone to your door while they're out, or put one person in two places at once.
+
 ## How crafting works, in short
 
 - **One number per step.** Every hands-on step ends in one number: grams on the pan, the share of clean cuts, how hard you levered. Inside the perfect band it scores 1, at the window's edge 0, and a straight line between.
@@ -217,7 +232,7 @@ The reloads go through the real save code, the way the game will use it. Each ac
 bash Tools/test-sim.sh
 ```
 
-It needs a C++ compiler, which CachyOS has once `base-devel` is installed (`sudo pacman -S --needed base-devel`). It takes under half a minute and ends with `357 of 357 tests passed.` GitHub runs it on every push too.
+It needs a C++ compiler, which CachyOS has once `base-devel` is installed (`sudo pacman -S --needed base-devel`). It takes under half a minute and ends with `386 of 386 tests passed.` GitHub runs it on every push too.
 
 ## Switch it on in Unreal (build week 1)
 
@@ -281,4 +296,4 @@ When the phone and the door show lines, they use **Memory Line** when it isn't N
 
 ## What hasn't been tested in Unreal yet
 
-Everything Unreal-specific: building the plugin, the data table import, the components in the editor and in play, and replication to a second player. The economy's Unreal files (the regulars' additions included) and the case file's have been type-checked against stand-in Unreal headers, which catches typing mistakes but not wrong Unreal names. The plant and selling models those parts call are fully tested.
+Everything Unreal-specific: building the plugin, the data table import, the components in the editor and in play, and replication to a second player. The economy's Unreal files (the regulars' additions included), the case file's and the hallway's data rows have been type-checked against stand-in Unreal headers, which catches typing mistakes but not wrong Unreal names. The plant and selling models those parts call are fully tested.

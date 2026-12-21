@@ -168,6 +168,31 @@ TRAIT_EFFECTS = [
     "LifestyleHeat", "StartingArrests",
 ]
 OUTCOMES = ["Warning", "Raid", "Bail", "Jail", "Prison", "NewName", "Season", "NextRun"]
+# The people outside the door (Data/Hallway, docs/people-at-the-door.md). The words the
+# hallway model acts on, in the same order as Plugins/FeloniousSim/Source/FeloniousSim/
+# Public/Hallway/HallwayModel.h: a new one needs code, so it's a job for Claude.
+HALL_FROM = ["Stairs", "Unit4A"]
+HALL_WAITS = ["Behind", "Stairs", "Home"]
+HALL_DAYS = [
+    "Daily", "Weekdays", "Weekend", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday",
+]
+HALL_PLACES = ["Home", "Asleep", "Out", "Peephole", "Hallway", "Street"]
+HALL_CAUSES = [
+    "StoryDay", "RentDue", "DebtDue", "NeighborComment", "InspectionNotice", "PatrolSlowsDown", "PoliceKnock",
+    "WarningEnding", "InspectionDay", "ExtraVisitor", "PatrolSlowed", "KnockPassed", "PipeBurst",
+]
+HALL_MOODS = ["Any", "Friendly", "NotFriendly"]
+HALL_SPOTS = ["Door", "UnderDoor", "Inside", "Street"]
+HALL_NO_ANSWER = ["Leaves", "Note", "Tomorrow", "OwnKey"]
+HALL_TRIGGERS = ["Waited", "Smell", "Noise", "Others", "GrowInSight", "Police", "Knock"]
+# Movements the visitor Blueprint plays. Each is a pose or a short animation to make, so
+# the list is short on purpose. The model never reads these.
+HALL_GESTURES = [
+    "None", "ChecksWatch", "CountsEnvelopes", "CoversNose", "DarkensPeephole", "DogSniffs", "GoesHome",
+    "HoldsCat", "KnocksOnWall", "LeansOnWall", "LooksAtDoors", "LooksAtPeephole", "LooksPastYou", "NodsHello",
+    "OpensOnChain", "PutsToolboxDown", "ReadsCard", "ReadsClipboard", "SitsOnFloor", "SniffsAir", "StandsStill", "TalksOnRadio",
+    "WaitsOnStairs", "WalksOff", "WritesItDown",
+]
 
 # The world past the one-room demo (Data/World, docs/world/README.md).
 RISK_ZONES = ["Low", "Medium", "High"]
@@ -382,6 +407,61 @@ TABLES = {
         "HeatAdded": ("num", 0, 100),
         "FadeDays": ("num", 0.1, 365),
         "NoticedBy": ("enum", WITNESSES),
+        "Notes": ("text",),
+    },
+    "Hallway/DT_HallPeople.csv": {
+        "Version": VERSION,
+        "ComesFrom": ("enum", HALL_FROM),
+        "WalkCmPerSec": ("num", 40, 300),
+        "Knock": ("name",),
+        "KnockAgainMinutes": ("int", 0, 240),
+        "IfBusy": ("enum", HALL_WAITS),
+        "bPolice": ("bool",),
+        "Waits": ("enum", HALL_GESTURES),
+        "Leaves": ("enum", HALL_GESTURES),
+        "FirstVisitWith": ("name",),
+        "Peephole": ("text",),
+        "Notes": ("text",),
+    },
+    "Hallway/DT_HallRoutines.csv": {
+        "Version": VERSION,
+        "Person": ("name",),
+        "Days": ("enum", HALL_DAYS),
+        "FromHour": ("num", 0, 24),
+        "ToHour": ("num", 0, 24),
+        "VaryMinutes": ("int", 0, 60),
+        "Place": ("enum", HALL_PLACES),
+        "FromHeat": ("name",),
+        "Doing": ("text",),
+        "Notes": ("text",),
+    },
+    "Hallway/DT_HallVisits.csv": {
+        "Version": VERSION,
+        "Person": ("name",),
+        "With": ("name",),
+        "Cause": ("enum", HALL_CAUSES),
+        "Day": ("int", 0, 60),
+        "Mood": ("enum", HALL_MOODS),
+        "AfterMinutes": ("int", 0, 1440),
+        "FromHour": ("num", 0, 24),
+        "ToHour": ("num", 0, 24),
+        "bTodayOnly": ("bool",),
+        "Place": ("enum", HALL_SPOTS),
+        "WaitMinutes": ("int", 0, 240),
+        "IfNoAnswer": ("enum", HALL_NO_ANSWER),
+        "Plays": ("text",),
+        "Notes": ("text",),
+    },
+    "Hallway/DT_HallReactions.csv": {
+        "Version": VERSION,
+        "Person": ("name",),
+        "Trigger": ("enum", HALL_TRIGGERS),
+        "AtLeast": ("num", 0, 1000),
+        "Where": ("enum", ["Any"] + HALL_PLACES),
+        "Priority": ("int", 1, 9),
+        "Action": ("enum", HALL_GESTURES),
+        "Says": ("name",),
+        "Caption": ("text",),
         "Notes": ("text",),
     },
     "Crafting/DT_CraftItems.csv": {
@@ -2588,6 +2668,88 @@ def check_crew(rows_of):
         problem(f"{folder}DT_CrewRules.csv", "needs a row named Update2: the crew switches on with it in Update 2.")
 
 
+def check_hallway(rows_of):
+    """Links between the hallway tables and the story, heat, bills and customers (docs/people-at-the-door.md).
+    Hours that clash with a routine are caught by the simulation tests (bash Tools/test-sim.sh)."""
+    people = rows_of("Hallway/DT_HallPeople.csv")
+    routines = rows_of("Hallway/DT_HallRoutines.csv") or {}
+    visits = rows_of("Hallway/DT_HallVisits.csv") or {}
+    reactions = rows_of("Hallway/DT_HallReactions.csv") or {}
+    if people is None:
+        return
+    where = "Data/Hallway/DT_HallPeople.csv"
+    characters = rows_of("Story/DT_Characters.csv")
+    customers = rows_of("Economy/DT_Customers.csv") or {}
+    for name, row in people.items():
+        version = num(row, "Version")
+        check_reference(where, name, "the row name", name, "DT_Characters", characters, allow_none=False, version=version)
+        check_reference(where, name, "FirstVisitWith", row.get("FirstVisitWith", ""), "DT_HallPeople", people, version=version)
+        if row.get("Knock") == "None" and num(row, "KnockAgainMinutes"):
+            problem(f"{where}, row {name}", "KnockAgainMinutes is set but Knock is None: they never knock.")
+    for name, row in customers.items():
+        if name not in people:
+            problem(where, f"has no row {name}. Every customer in DT_Customers walks to your door, so each needs one.")
+        elif num(people[name], "Version") != num(row, "Version"):
+            problem(f"{where}, row {name}", "Version must match the customer's in DT_Customers.")
+
+    # What plays when a visit happens: a story tag, a scene, or the start of a bark situation.
+    scenes = rows_of("Story/DT_StoryScenes.csv")
+    barks = rows_of("Story/DT_Barks.csv")
+    tags = rows_of("Story/DT_StoryTags.csv")
+    scene_days = {}
+    if scenes is not None:
+        for row in scenes.values():
+            days = scene_days.setdefault(row["Scene"], set())
+            if row["Day"]:
+                days.add(row["Day"])
+    tag_names = {row["Tag"] for row in tags.values()} if tags else set()
+
+    where = "Data/Hallway/DT_HallRoutines.csv"
+    levels = rows_of("Heat/DT_HeatLevels.csv")
+    for name, row in routines.items():
+        version = num(row, "Version")
+        check_reference(where, name, "Person", row.get("Person", ""), "DT_HallPeople", people, allow_none=False, version=version)
+        check_reference(where, name, "FromHeat", row.get("FromHeat", ""), "DT_HeatLevels", levels, version=version)
+
+    where = "Data/Hallway/DT_HallVisits.csv"
+    heat_rules = (rows_of("Heat/DT_HeatRules.csv") or {}).get("Demo", {})
+    full = max((rows_of("Core/DT_GameRules.csv") or {}).values(), key=lambda row: num(row, "DemoVersion") or 0, default={})
+    for name, row in visits.items():
+        version = num(row, "Version")
+        check_reference(where, name, "Person", row.get("Person", ""), "DT_HallPeople", people, allow_none=False, version=version)
+        check_reference(where, name, "With", row.get("With", ""), "DT_HallPeople", people, version=version)
+        plays = row.get("Plays", "")
+        speaker = row.get("Person")
+        bark = barks is not None and any(line["Speaker"] == speaker and line["Situation"].startswith(plays) for line in barks.values())
+        if None not in (scenes, barks, tags) and not (plays and (plays in tag_names or plays in scene_days or bark)):
+            problem(f"{where}, row {name}, Plays", f"'{plays}' is not a tag in DT_StoryTags, a scene in DT_StoryScenes, "
+                                                    f"or the start of a situation {speaker} has lines for in DT_Barks.")
+        days = scene_days.get(plays, set())
+        if row.get("Cause") == "StoryDay" and days and row.get("Day") not in days:
+            problem(f"{where}, row {name}, Day", f"is {row.get('Day')}, but the scene {plays} plays on day {', '.join(sorted(days))}.")
+        if row.get("Cause") == "InspectionDay" and num(row, "FromHour") != num(heat_rules, "InspectionHour"):
+            problem(f"{where}, row {name}, FromHour", "must be InspectionHour in DT_HeatRules: the heat model decides when the inspector knocks.")
+        hide, day = num(heat_rules, "KnockHideSeconds"), num(full, "RealMinutesPerGameDay")
+        if row.get("Cause") == "PoliceKnock" and None not in (hide, day) and num(row, "WaitMinutes") != round(hide * 24 / day):
+            problem(f"{where}, row {name}, WaitMinutes", f"must be {round(hide * 24 / day)}: KnockHideSeconds in DT_HeatRules, in game "
+                                                          "minutes at the full demo's day length, or he'd leave before the time to hide runs out.")
+
+    where = "Data/Hallway/DT_HallReactions.csv"
+    for name, row in reactions.items():
+        version = num(row, "Version")
+        check_reference(where, name, "Person", row.get("Person", ""), "DT_HallPeople", people, allow_none=False, version=version)
+        says = row.get("Says", "None")
+        if says != "None" and barks is not None and not any(
+                line["Speaker"] == row.get("Person") and line["Situation"] == says and (num(line, "Version") or 0) <= version
+                for line in barks.values()):
+            problem(f"{where}, row {name}, Says", f"{row.get('Person')} has no {says} line in DT_Barks by version {version:g}.")
+    # Signs that promise something: if the number behind one moves, the sign has to move with it.
+    for name, line, source in (("Inspector_Smell", num(heat_rules, "InspectionOdorLimit"), "InspectionOdorLimit in DT_HeatRules"),
+                               ("Doreen_Noise", num(full, "NightNoiseLimitDb"), "NightNoiseLimitDb in DT_GameRules")):
+        if name in reactions and line is not None and num(reactions[name], "AtLeast") != line:
+            problem(f"{where}, row {name}, AtLeast", f"must be {line:g}, the same as {source}, or the sign would lie.")
+
+
 def check_rivals(rows_of):
     """Links and design rules for the rival crews in Data/Rivals (docs/rivals.md)."""
     folder = "Rivals/DT_Rival"
@@ -3061,6 +3223,7 @@ def main():
     if heat_rules is not None and "Demo" not in heat_rules:
         problem("Data/Heat/DT_HeatRules.csv", "needs a row named Demo: the heat model reads that row.")
 
+    check_hallway(rows_of)
     check_custody(rows_of)
 
     check_money(rules, rows_of("Money/DT_MoneyRules.csv"), rows_of("Money/DT_MoneyLaws.csv"),
