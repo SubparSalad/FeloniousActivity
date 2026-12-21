@@ -100,6 +100,7 @@ Made by the script from [studio-layout.csv](studio-layout.csv). Every Outliner f
 | `Closet_Shelf` | Quick Add → Shapes → Cube | 265, 225, 78.5 | 0, 0, 0 | 0.7, 0.5, 0.03 | 1 | Beside the pot. Holds the soil and the seeds |
 | `SoilBag` | Quick Add → Shapes → Cube | 265, 225, 87.5 | 0, 0, 0 | 0.6, 0.4, 0.15 | 1 | The 50 L bag of potting mix on the shelf |
 | `SeedPacket` | Quick Add → Shapes → Cube | 250, 215, 95.5 | 0, 0, 0 | 0.09, 0.14, 0.01 | 1 | On top of the soil bag |
+| `StashJar` | `SM_CashJar` | 265, 225, 30 | 0, 0, 0 | 1, 1, 1 | 1 | The stash jar of Plumber's Choice, on top of StarterKit_Box. The cash jar's model without its fill, until it gets its own |
 
 **Studio/Props**
 
@@ -380,7 +381,6 @@ These are yours. The layout works either way; the script will tell you if a chan
 2. **The chain's gap.** A 20 cm chain gives a 9.6 cm gap: a bag and a hand fit through, and a visitor sees a fan of the room toward the table and the closet. A shorter chain shows less of the room. Change `CHAIN_LENGTH` in the script if the chain model changes.
 3. **Which side the front door hinges.** Hinged on the west, the gap opens toward the middle of the room and away from the cash jar. Hinged on the east, the gap's view would fan toward the bed corner instead, and the jar would be on the hinge side. Keep it west unless you want a different hide; the script can measure the other way if you want to compare.
 4. **The street below in version one.** Two optional cubes give the window a street and a building across at dusk. Skip them if the sky alone is enough until version 2.
-5. **The 8 g starter jar,** if you take the pacing work's proposal in the [first ten minutes](../first-ten-minutes.md#if-the-starter-stash-goes-in): copy `CashJar` (without the fill), name it `StashJar`, and stand it on top of `StarterKit_Box` at 265, 225, 30. It's then right beside the seed packet and found with the kit.
 
 ## Where the numbers come from
 

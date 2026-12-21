@@ -48,7 +48,7 @@ The design docs are private for now, so these links open only for the project's 
 | [Game data](../Data/README.md) | The data tables: prices, customers, rent, gear, heat and crafting recipes, how to import them and how the numbers were chosen. |
 | [Balance sweep](balance/week-one.md) | What each of version one's main numbers does to the first week, for five kinds of simulated player. Made by `bash Tools/balance-sweep.sh`. |
 | [Mechanics in depth](mechanics/README.md) | Ten mechanics worked out the whole way, from exact bags to the neighbor who keeps a notebook: how each plays, its rules and numbers, the data it needs and which demo version it belongs to. |
-| [The quiet opening days](proposals/opening-days.md) | A proposal: why version one's days 1 to 4 are empty, eight fixes measured with the week playthrough, and a recommendation waiting on your decision. |
+| [The quiet opening days](proposals/opening-days.md) | A proposal: why version one's days 1 to 4 are empty, eight fixes measured with the week playthrough, and the one chosen: a stash jar on day 1 and sleep as the skip. |
 | [Patch notes](patch-notes/README.md) | Player-facing notes for each build, and the template. |
 
 ## Guides still to come
