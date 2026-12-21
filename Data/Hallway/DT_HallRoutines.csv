@@ -1,0 +1,13 @@
+Name,Version,Person,Days,FromHour,ToHour,VaryMinutes,Place,FromHeat,Doing,Notes
+Doreen_SleepsLate,2,Doreen,Daily,0,6.5,0,Asleep,None,Her door is dark underneath.,After midnight. The other half of Doreen_LightsOut.
+Doreen_Paper,2,Doreen,Daily,7.25,7.5,5,Hallway,None,"Her door opens. She picks up the paper in her robe, reads the front page standing up and looks at your door.",The first thing you can see through the peephole each morning.
+Doreen_Route,2,Doreen,Weekdays,11,13,10,Out,None,"Her door locks, twice. Slow steps go to the stairs.",Walks her old mail route along Tallow Street to Calder and back. The only weekday hours the floor has nobody at a peephole.
+Doreen_Sister,2,Doreen,Sunday,9.5,14,10,Out,None,"Her door locks, twice. She has a foil plate with her.","Sunday lunch at her sister's, by the bus stop across the street."
+Doreen_Cat,2,Doreen,Daily,16.25,17,5,Hallway,None,Sergeant walks the hallway. Doreen stands in her doorway and lets him. He sits down in front of your door.,"The cat's walk. He likes your door, which is interesting."
+Doreen_Watch,2,Doreen,Daily,17.75,22.25,5,Peephole,None,The light in her peephole blinks out when someone passes.,She watches every evening knock. She counts.
+Doreen_LightsOut,2,Doreen,Daily,23.25,24,0,Asleep,None,The strip of light under her door goes out.,Late on purpose: her last note of the night has to fit before it.
+Pruitt_Rounds,2,Pruitt,Weekdays,9,9.25,5,Hallway,None,"Two sets of feet, one of them small. He tries the stair light, writes something down and goes.",Lawsuit stops at your door when the hallway smells (DT_HallReactions).
+Patrol_Evening,2,Deputy,Daily,20.4,20.5,10,Street,None,A patrol car rolls past the window without slowing down.,One car an evening is just the neighborhood.
+Patrol_Late,2,Deputy,Daily,22.6,22.7,10,Street,Noticed,A second patrol car.,"More cars pass as heat climbs, so the player reads heat by counting cars, never on a meter (#6)."
+Patrol_Early,2,Deputy,Daily,18.6,18.7,10,Street,Talked,"A third patrol car, before dark.",
+Patrol_Parked,2,Deputy,Daily,19.2,19.9,5,Street,Watched,A patrol car parks across the road with its lights off. Nobody gets out.,"Closer than passing, and before the first customers are done."

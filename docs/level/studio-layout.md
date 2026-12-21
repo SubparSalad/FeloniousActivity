@@ -62,7 +62,7 @@ The fourth-floor hallway runs east and west outside the door: 180 cm wide and 12
 - **The stairs** are at the west end, behind `Door_Stairs`. Visitors arrive from there (`Spot_VisitorArrive`).
 - **4A, Doreen's door,** is across the hall and 2 m along, so her "very good peephole" ([demo story](../story/demo-story.md)) looks across at whoever stands at your door.
 - **4C** is your neighbor on the same side, to the east, and **4D** is across from it. The other doors are fakes: the same door model, never opening, until a later version needs them.
-- **`Spot_Visitor`** is where a customer stands when they knock, 60 cm out from your door and facing it. **`Spot_Handover`** is the chain gap at hand height, where a bag goes out and cash comes in. **`Spot_NoteDrop`** (version 2) is the floor just inside the door, where notes slid under it land.
+- **`Spot_Visitor`** is where a customer stands when they knock, 60 cm out from your door and facing it. **`Spot_Handover`** is the chain gap at hand height, where a bag goes out and cash comes in. **`Spot_VisitorWait`** is where a second visitor stands while someone else is at the door ([the people outside the door](../people-at-the-door.md)). **`Spot_NoteDrop`** (version 2) is the floor just inside the door, where notes slid under it land.
 - **Light** comes from three flat tube lights on the ceiling, cooler than your own warm bulb, so the strip of light under your door looks like the hallway's.
 
 ## Placement table
@@ -197,7 +197,17 @@ Made by the script from [studio-layout.csv](studio-layout.csv). Every Outliner f
 | `Spot_Visitor` | Place Actors panel, search Target Point | -205, -330, 0 | 0, 0, 90 | — | 1 | Where a visitor stands to knock and to trade through the chain |
 | `Spot_VisitorArrive` | Place Actors panel, search Target Point | -650, -360, 0 | 0, 0, 0 | — | 1 | Visitors appear here behind the stair door and walk to the door |
 | `Spot_Handover` | Place Actors panel, search Target Point | -152, -246, 110 | 0, 0, 0 | — | 1 | The chain gap at hand height: bag out and cash in |
+| `Spot_VisitorWait` | Place Actors panel, search Target Point | -330, -400, 0 | 0, 0, 30 | — | 1 | Where a second visitor waits while someone else is at the door. A third stands 60 cm further back, toward the stairs |
+| `Spot_NeighborDoor` | Place Actors panel, search Target Point | 0, -425, 0 | 0, 0, 90 | — | 2 | Doreen's doorway: she stands here with the cat, for the paper, and to walk over to your door |
 | `Spot_NoteDrop` | Place Actors panel, search Target Point | -200, -235, 0 | 0, 0, 0 | — | 2 | Notes slid under the door land here |
+
+**Studio/Spots**
+
+| Name | Make it with | Location (X, Y, Z) | Rotation (X, Y, Z) | Scale (X, Y, Z) | v | Notes |
+| --- | --- | --- | --- | --- | --- | --- |
+| `Spot_InsideDoor` | Place Actors panel, search Target Point | -180, -190, 0 | 0, 0, 90 | — | 2 | Where someone you let in stops first: the inspector looks at the smoke alarm from here |
+| `Spot_InsideSink` | Place Actors panel, search Target Point | 200, -110, 0 | 0, 0, 0 | — | 2 | Where the inspector and Sal check under the sink |
+| `Spot_InsideCloset` | Place Actors panel, search Target Point | 170, 150, 0 | 0, 0, 0 | — | 2 | Where the inspector stands to look at the closet |
 
 **Street/Optional**
 
@@ -322,7 +332,7 @@ Session 14 of week 3 builds these. They are placeholders for the feel, not final
 
 | Light | What it is | Settings | When it's on |
 | --- | --- | --- | --- |
-| `Sun` | The Basic level's Directional Light | Rotation 0, -35, -90 by day: it comes in through the window and lands on the floor between the mattress and the table. For night, Rotation 0, 10, -90 points it up from below the horizon | Feature 3 moves it: day from `WakeUpHour` (7), night from `NightStartHour` (22) to `NightEndHour` (6), in `DT_GameRules` |
+| `Sun` | The Basic level's Directional Light | Rotation 0, -35, -90 by day: it comes in through the window and lands on the floor between the mattress and the table. For night, Rotation 0, 10, -90 points it up from below the horizon | Feature 3 moves it: up at 6 a.m. and down at 8 p.m., two hours that [build week 4](../guides/build-weeks/weeks-01-04.md) adds to the game rules. Night's rules, such as late visitors, start later, at 10 p.m. (`NightStartHour`) |
 | `Bulb_Light` | A bare bulb in the middle of the ceiling | Point Light, Use Temperature on, Temperature 2700, Intensity 800 lumens, Attenuation Radius 1000, Source Radius 3 | Always, in version one. The switch by the door turns it off in version 5 |
 | `Closet_GrowLight` | The starter lamp's panel | Rect Light pointing down, attached to `GrowLamp` so it moves with the chain. Source 29 × 19, Temperature 4500, 2500 lumens, Barn Door Angle 60, Barn Door Length 15 | Always: it's already on when the game starts, as the first ten minutes asks |
 | `Hall_Tube_A`, `_B`, `_C` | Ceiling tubes in the hallway | Rect Lights pointing down, Source 120 × 8, Temperature 4100, 1500 lumens | Always |
@@ -354,7 +364,7 @@ The script finds the shortest walk between the places a player uses, keeping 35 
 | 7 | Trim, weigh and bag it at the table | 1.6 m | 0.3 s | 0.5 s |
 | 8 | A knock: look out of the window first | 1.7 m | 0.3 s | 0.5 s |
 | 9 | Peephole, then sell through the chain | 4.1 m | 0.7 s | 1.2 s |
-| 10 | Cash into the jar | 1.1 m | 0.2 s | 0.3 s |
+| 10 | Count the jar | 1.1 m | 0.2 s | 0.3 s |
 | 11 | Sleep | 3.4 m | 0.6 s | 1.0 s |
 | | **The whole day** | **25.9 m** | **4 s** | **7 s** |
 <!-- END GENERATED: paths -->

@@ -52,6 +52,7 @@ echo "Building the week program with $("$CXX" --version | head -n 1)..." >&2
 OBJECTS=()
 PIDS=()
 for Model in Growing/PlantModel Crafting/CraftModel Economy/EconomyModel Economy/RegularsModel Heat/HeatModel \
+  Progression/SkillModel Progression/SkillHooks Progression/Carryover \
   Saving/SaveFields Saving/SaveStore Saving/SaveSections Saving/EconomySaveSections Saving/ProductSaveSections Saving/RegularsSave; do
   "$CXX" "${MODEL_FLAGS[@]}" "${INCLUDES[@]}" -c "$SIM/Source/FeloniousSim/Private/$Model.cpp" -o "$BUILD_DIR/$(basename "$Model").o" &
   PIDS+=($!)

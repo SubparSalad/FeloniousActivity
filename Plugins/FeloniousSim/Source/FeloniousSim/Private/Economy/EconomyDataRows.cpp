@@ -272,6 +272,7 @@ namespace EconomyRows
 		case ELine::Referral:      return TEXT("Referral");
 		case ELine::Tip:           return TEXT("Tip");
 		case ELine::StopsTexting:  return TEXT("StopsTexting");
+		case ELine::NoAnswer:      return TEXT("NoAnswer");
 		case ELine::None:
 		default:                  return NAME_None;
 		}

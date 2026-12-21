@@ -77,7 +77,7 @@ The pot, the tray and the economy can already save themselves: each component ha
 
 1. Paste:
 
-   > Build weeks 20 and 21 of docs/guides/build-weeks. Follow Plugins/FeloniousSim/Saving.md and its rules. Connect the save sections that are already written to the real game: the clock (2), the product's name (20), the seed packet and the baggie pack (21), the sealed bags with their true weights and report cards (22) and the scale (23). Then add new sections for the phone log and the lamp's notch, each with its read and write functions, version, tests, and a new fixture folder. A sale must save cash in and bag out as one action. Then build sleeping as docs/multiplayer.md and docs/ui/README.md screen 8 describe it: holding E on BP_Mattress lies down; the night passes only when every player is lying down, and the screen says how many are; the server runs every skipped hour in order through midnight to wake-up, so the economy's day ends; the save is written; and every player sees WBP_DaySummary, filled once from the Day Ended event, with Saved shown once the save is written and Wake up waiting until then. Also the title screen from screen 9 (L_Title and WBP_TitleMenu, with Continue only when a save exists, read without loading the run) and the settings save from docs/settings-and-accessibility.md (SG_Settings in the slot Settings, kept apart from the run's save: a Map called Values from a setting's row name to its value as text, a Map called HintsSeen that counts first-use hints, and a Get Setting function on the game instance that falls back to DefaultValue in Data/UI/DT_Settings.csv). Make the widgets' parts work and leave their layout to me. Explain what's left for me.
+   > Build weeks 20 and 21 of docs/guides/build-weeks. Follow Plugins/FeloniousSim/Saving.md and its rules. Connect the save sections that are already written to the real game: the clock (2), the product's name (20), the seed packet and the baggie pack (21), the sealed bags with their true weights and report cards (22) and the scale (23). Then add new sections for the phone log and the lamp's notch, each with its read and write functions, version, tests, and a new fixture folder. A sale must save cash in and bag out as one action. Then build sleeping as docs/multiplayer.md and docs/ui/README.md screen 8 describe it: holding E on BP_Mattress lies down; the night passes only when every player is lying down, and the screen says how many are; the server runs every skipped hour in order through midnight to wake-up, so the economy's day ends; the save is written; and every player sees WBP_DaySummary, filled once from the Day Ended event, with the two narrator lines the server picked (the money line, and the plant line from the pot's state at bedtime, in the orders screen 8 gives), and Saved shown once the save is written and Wake up waiting until then. Also the title screen from screen 9 (L_Title and WBP_TitleMenu, with Continue only when a save exists, read without loading the run) and the settings save from docs/settings-and-accessibility.md (SG_Settings in the slot Settings, kept apart from the run's save: a Map called Values from a setting's row name to its value as text, a Map called HintsSeen that counts first-use hints, and a Get Setting function on the game instance that falls back to DefaultValue in Data/UI/DT_Settings.csv). Make the widgets' parts work and leave their layout to me. Explain what's left for me.
 
 2. Expect this to take most of the first week. Read Claude's plan carefully: ask what happens if the power goes out during a sale, and during a night's sleep. Both answers should be "nothing is lost or doubled".
 
@@ -92,22 +92,35 @@ These steps are from [Saving.md](../../../Plugins/FeloniousSim/Saving.md#switch-
 ### Part 3: The mattress and the summary
 
 1. Make `BP_Mattress` in `Environment/Studio`: the mattress gray box from [session 13](../first-month/week-3.md#session-13-door-window-closet-and-furniture) as its mesh, and **BPI_Usable**. Claude's code does the sleeping; your **Get Use Prompt** returns **Verb** `Sleep` with **Action** `HoldInteract`, so the HUD shows a ring that fills while E is held. Replace the plain mattress box in `L_Studio` with it.
-2. **Lay out `WBP_DaySummary`** from the [screen design's picture](../../ui/README.md#8-end-of-the-day), with two **Uniform Grid Panels** for the numbers. From the Economy View's **Last Day**: the day number, **Money In USD**, **Money Out USD** (rent counts as money out), **Bags Sold**, **Grams Sold**, **Orders Texted**, **Customers Lost** and **Cash At End USD**. From Claude's additions: the product left (bags on the table and grams on the tray). From the view: **Rent USD** and **Days Until Rent**, as seven dots for the week. The plant is left out on purpose: the fun check wants testers to go and look at it themselves. At the top, one Narrator line that fits the day, with the line picker (**Speaker** `Narrator`, **Channel** `Summary`). The screen design picks the first that fits, in this order:
+2. **Lay out `WBP_DaySummary`** from the [screen design's picture](../../ui/README.md#8-end-of-the-day), with two **Uniform Grid Panels** for the numbers. From the Economy View's **Last Day**: the day number, **Money In USD**, **Money Out USD** (rent counts as money out), **Bags Sold**, **Grams Sold**, **Orders Texted**, **Customers Lost** and **Cash At End USD**. From Claude's additions: the product left (bags on the table and grams on the tray). From the view: **Rent USD** and **Days Until Rent**, as seven dots for the week. At the top, two Narrator lines that fit the day, from the line picker (**Speaker** `Narrator`, **Channel** `Summary`). Claude's code picks the situations on the server; you lay out two text blocks and hide the second when it's empty. The **money line** is the first that fits, in this order:
 
    | Order | The day | Situation |
    | --- | --- | --- |
-   | 1 | The plant died | `Summary_PlantDied` |
-   | 2 | Rent is due tomorrow | `Summary_RentTomorrow` |
-   | 3 | Rent was paid tonight | `Summary_RentPaid` |
-   | 4 | A light bag was sold | `Summary_Shorted` |
-   | 5 | No bags sold | `Summary_NoSales` |
-   | 6 | Otherwise | `Summary_GoodDay` |
-   | | On day 1, in place of 5 and 6 | `Summary_FirstDay` |
+   | 1 | Rent is due tomorrow | `Summary_RentTomorrow` |
+   | 2 | Rent was paid tonight | `Summary_RentPaid` |
+   | 3 | A light bag was sold | `Summary_Shorted` |
+   | 4 | No bags sold | `Summary_NoSales` |
+   | 5 | Otherwise | `Summary_GoodDay` |
+   | | On day 1, in place of 4 and 5 | `Summary_FirstDay` |
+
+   The **plant line** only shows when something is wrong with the plant or it's ready, and names one thing, the most urgent:
+
+   | Order | The plant at bedtime | Situation |
+   | --- | --- | --- |
+   | 1 | It died | `Summary_PlantDied` |
+   | 2 | There isn't one | `Summary_NothingPlanted` |
+   | 3 | It turned ripe today | `Summary_PlantReady` |
+   | 4 | Its leaf tips burned today | `Summary_Burned` |
+   | 5 | Its roots are soaked | `Summary_Soggy` |
+   | 6 | It's thirsty | `Summary_Thirsty` |
+   | 7 | It's stretching for a lamp that's too far away | `Summary_Stretching` |
+
+   The no-sales and first-day lines talk about a living plant, so they stay off when the plant line is 1 or 2. If nobody went to bed, `Summary_PassedOut` shows first, above both.
 
    At the bottom, **Saved** (shown once the save is written), **Wake up** (Enter or Space) and **Save and quit**. Fill it once, when it opens, and never update it while it's up.
 
 3. **Lay out `WBP_TitleMenu`** in `L_Title` from [screen 9](../../ui/README.md#9-title-screen): Continue (only with a save, with its day and cash), New run (which asks first when there's a save, with the safe answer focused), Settings and Quit. Point the eviction screen's **Quit to title** at it.
-4. Version one's summary shows money and product only. Heat and close calls join it in demo version 2.
+4. Version one's summary shows money, product and the plant line only. Heat and close calls join it in demo version 2.
 
 ### Part 4: Test the save
 
@@ -115,7 +128,7 @@ From [Saving.md's test steps](../../../Plugins/FeloniousSim/Saving.md#test-it-in
 
 1. **Start fresh:** with the editor closed, delete the folder `Saved/SaveGames/Felonious` in the repository. Open the editor and Play: the pot is empty, the jar has $60, it's 7 a.m. on day 1.
 2. **Play a day:** plant, water, name a harvest if you have one, sell a bag. Before you sleep, write down: the day, the time, the plant's stage and height, the jar's cash, the tray's weight, each bag's true weight (all from the sim readout, in the server window), and the product's name.
-3. **Sleep:** hold E on the mattress. The screen fades, the summary shows the day, and **Saved** appears before **Wake up** works. Press **Wake up**: it's 7 a.m. the next day. The Output Log shows the save being written.
+3. **Sleep:** hold E on the mattress. The screen fades, the summary shows the day, and **Saved** appears before **Wake up** works. Press **Wake up**: it's 7 a.m. the next day. The Output Log shows the save being written. On a day you let the pot dry out, the second line is the thirsty one; on a day the plant is fine, there's no second line.
 4. **Quit and come back:** press **Stop**, then **Play**. Everything you wrote down should be exactly as you left it, a night's growth later. The Output Log shows `Save: loaded`.
 5. **Quit without sleeping:** play an hour, Stop, Play. Everything up to about the last in-game hour is still there.
 6. **The crash test:** while playing, in another terminal, `pkill -9 UnrealEditor`. Open the editor again and Play: at most the last in-game hour is lost, and the jar and the bags agree (no sale is half there).
@@ -140,7 +153,7 @@ From [Saving.md's test steps](../../../Plugins/FeloniousSim/Saving.md#test-it-in
 **Done when:**
 
 - [ ] After a day, a sleep and a quit, a fresh start of the editor shows the plant, jar, product, name and day exactly as you left them
-- [ ] The summary shows money in and out, bags sold, product left and days to rent, its narrator line fits the day, and **Saved** shows before **Wake up** works
+- [ ] The summary shows money in and out, bags sold, product left and days to rent, its money line fits the day, a dry plant gets the thirsty line, and **Saved** shows before **Wake up** works
 - [ ] With two players, the night passes only when both lie down, and both see the same summary
 - [ ] After **Save and quit** and a restart, **Continue** on the title screen brings back the same day
 - [ ] A hard crash loses at most the last in-game hour, and never doubles cash or product
@@ -194,7 +207,7 @@ The 30 placeholder sounds were made by `Tools/make-placeholder-sounds.py` and ar
 
 1. Paste:
 
-   > Build week 22 of docs/guides/build-weeks. I'm adding sounds in Blueprints. Give every PC an event when a player starts and stops pouring, each trim cut, each grab on the scale and when the reading settles, and each bag sealed. Put each regular's knock sound in data next to their row rather than in a Blueprint, with Generic for anyone without one. Play the cash-count sound with the jar's counting caption from week 18. Add sound captions from Data/UI/DT_SoundCaptions.csv, with its row struct from Data/row-structs.md: a Show Sound Caption node that takes a row name, looks up the words and shows them through WBP_Captions, off by default behind the SoundCaptions row of DT_Settings, which the settings screen shows in week 23. Tell me where each event is.
+   > Build week 22 of docs/guides/build-weeks. I'm adding sounds in Blueprints. Give every PC an event when a player starts and stops pouring, each trim cut, each grab on the scale and when the reading settles, and each bag sealed. Pick each regular's knock sound from the Knock column of DT_HallPeople, with Generic for anyone without their own, and play it for every knock, the second and third ones too. Play the cash-count sound with the jar's counting caption from week 18. Add sound captions from Data/UI/DT_SoundCaptions.csv, with its row struct from Data/row-structs.md: a Show Sound Caption node that takes a row name, looks up the words and shows them through WBP_Captions, off by default behind the SoundCaptions row of DT_Settings, which the settings screen shows in week 23. Tell me where each event is.
 
 ### Part 3: Wire the sounds
 
@@ -207,7 +220,7 @@ Every sound plays on every PC, from an event every PC gets. No Switch Has Author
 | `MS_Snip` | The trim | Each cut |
 | `MS_ScaleTap`, `SW_Scale_Beep` | `BP_Scale` | A tap for each grab; the beep when the reading settles |
 | `MS_BagSeal` | `BP_Baggie` or `BP_Scale` | Each seal |
-| `MS_Knock_…` | `BP_FrontDoor` | **On Economy Event**: Visitor Arrived, picking the regular's knock from data |
+| `MS_Knock_…` | `BP_FrontDoor` | Each knock from `BP_Visitor`, the second and third ones too. `Knock` in `DT_HallPeople` picks the sound |
 | `MS_CashTake` | `BP_FrontDoor` | Sale Completed |
 | `MS_CashCount` | `BP_CashJar` | When you hold E to count it, with the caption |
 

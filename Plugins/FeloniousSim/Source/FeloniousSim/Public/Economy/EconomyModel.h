@@ -255,7 +255,9 @@ namespace EconomySim
 		CreditRefused, // you said no to credit
 		Referral,      // they're sending a friend
 		Tip,           // a tip on top of the price
-		StopsTexting   // their trust fell too low: a last text before they go quiet
+		StopsTexting,  // their trust fell too low: a last text before they go quiet
+		// Every version. Last, so the values above keep the numbers they had.
+		NoAnswer       // nobody opened the door, so they text (version 3 says GaveUp instead)
 	};
 
 	enum class EEventType : std::uint8_t
@@ -264,7 +266,7 @@ namespace EconomySim
 		OrderDeclined,  // you said no (Line: Declined)
 		OrderExpired,   // nobody answered by the visit time
 		VisitorArrived, // a knock (Line: DoorHello; bFirstVisit on their first ever visit)
-		VisitorLeft,    // gave up knocking, or sent away
+		VisitorLeft,    // gave up knocking (Line: NoAnswer, or GaveUp in version 3), or sent away
 		HaggleStarted,  // a counter-offer (Line: Haggle; Amount is the offer)
 		SaleCompleted,  // cash for a bag (Line: Thanks, MetInMiddle or HeldPays; BagLine: LightBag or HeavyBag)
 		WalkedAway,     // no sale (Line: TooExpensive or HeldLeaves)
@@ -342,11 +344,21 @@ namespace EconomySim
 	// Accepts or declines a texted order. Returns false if there is no such order waiting.
 	bool AnswerOrder(FEconomy& Economy, const FSetup& Setup, int OrderId, bool bAccept, FEvents& OutEvents);
 
+	// What the seller's Charm does at the door (SkillSim::CharmFor). All 0, as in version one,
+	// is a seller with no such skill.
+	struct FCharm
+	{
+		float BetterPriceShare = 0.f; // meeting in the middle ends this share higher, never above your price
+		float ReferralBonus = 0.f;    // regulars send friends this much more often (version 3)
+	};
+
 	// Hands a bag through the chain to the customer at the door for this order.
-	EOfferResult OfferBag(FEconomy& Economy, const FSetup& Setup, int OrderId, const FBag& Bag, FEvents& OutEvents);
+	EOfferResult OfferBag(FEconomy& Economy, const FSetup& Setup, int OrderId, const FBag& Bag, FEvents& OutEvents,
+		const FCharm& Charm = FCharm());
 
 	// Answers a counter-offer: hold your price (they may walk) or meet in the middle (they pay).
-	EOfferResult AnswerHaggle(FEconomy& Economy, const FSetup& Setup, int OrderId, EHaggleAnswer Answer, FEvents& OutEvents);
+	EOfferResult AnswerHaggle(FEconomy& Economy, const FSetup& Setup, int OrderId, EHaggleAnswer Answer, FEvents& OutEvents,
+		const FCharm& Charm = FCharm());
 
 	// Closes the door on a customer without selling. Returns false if nobody is there for this order.
 	bool SendAway(FEconomy& Economy, const FSetup& Setup, int OrderId, FEvents& OutEvents);

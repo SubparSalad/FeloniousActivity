@@ -461,7 +461,7 @@ struct FELONIOUSACTIVITY_API FEquipmentRow : public FTableRowBase
 
 ## Progression/ProgressionRows.h
 
-Skills that improve by doing, contacts, unlock routes, the ladder, pacing, getting caught, backgrounds, perks, flaws and titles. The design is [docs/progression.md](../docs/progression.md). No model reads these yet except the skill curve: the crafting model reads `SkillXpScale`, `XpFirstLevel`, `XpGrowth` and `MaxSkillLevel` from `DT_SkillRules`, and `Tools/pacing.py` reads the ladder. These structs move into the Felonious Sim plugin when skills by doing are built (demo version 4, stage 3).
+Skills that improve by doing, contacts, unlock routes, the ladder, pacing, getting caught, backgrounds, perks, flaws and titles. The design is [docs/progression.md](../docs/progression.md). The skill model (`Public/Progression/` in the Felonious Sim plugin) reads `DT_Skills`, `DT_SkillRules`, `DT_SkillXp`, `DT_SkillMilestones` and `DT_CaughtCarryover`; the crafting model reads the curve in the first four columns of `DT_SkillRules`, and `Tools/pacing.py` reads the ladder. No code reads the other tables yet. These structs move into the plugin when skills come to Unreal (demo version 4, stage 3).
 
 ```cpp
 #pragma once
@@ -798,7 +798,7 @@ struct FELONIOUSACTIVITY_API FSkillXpRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Practice")
 	float Xp = 0.f;
 
-	/** How often a player who does this as their main job gets it in an in-game day. Only Tools/pacing.py reads it. */
+	/** How often a player who does this as their main job gets it in an in-game day, for Tools/pacing.py. For a prison routine, its hours a day, which a served sentence counts. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Tuning")
 	float TypicalPerDay = 0.f;
 
@@ -1339,6 +1339,10 @@ struct FELONIOUSACTIVITY_API FTitleRow : public FTableRowBase
 };
 
 ```
+
+## Hallway rows: in the FeloniousSim plugin
+
+`FHallPersonRow` (DT_HallPeople), `FHallRoutineRow` (DT_HallRoutines), `FHallVisitRow` (DT_HallVisits) and `FHallReactionRow` (DT_HallReactions) live in the simulation plugin, next to the planner that reads them: [`Plugins/FeloniousSim/Source/FeloniousSim/Public/Hallway/HallwayDataRows.h`](../Plugins/FeloniousSim/Source/FeloniousSim/Public/Hallway/HallwayDataRows.h). Don't create them under `Source/FeloniousActivity/` as well: two structs with the same name stop the project from building. Version one imports only `DT_HallPeople`, in build weeks 15 and 16. [The people outside the door](../docs/people-at-the-door.md) says what the columns do in the game.
 
 ## Heat rows: in the FeloniousSim plugin
 
