@@ -93,8 +93,8 @@ The starter kit has seeds, as many as `StarterSeedCount` in `DT_GameRules` (3 in
 
    > Build weeks 5 and 6, part 6. Make BP_SeedPacket in Growing, a holdable item like the watering can, whose seed count starts at StarterSeedCount from the VersionOne row of DT_GameRules and is sent to every player. Using it on BP_Plant when the pot is empty should plant a seed and take one from the packet, on the server. Use a small flat box as its gray box. Then tell me what to change in BP_Plant.
 
-2. In `BP_Plant`, untick **Start Planted**. Add **BPI_Usable** (Class Settings → Interfaces). In **On Used**: if **Held Item** is a `BP_SeedPacket` (**Cast To BP_SeedPacket**) and Plant Growth's **Get Look → Has Plant** is false, ask the packet to use a seed and call **Plant Seed**. Claude's answer says which node takes the seed.
-3. **Get Use Prompt:** `E  Plant a seed` when holding the packet and the pot is empty; empty text otherwise.
+2. In `BP_Plant`, untick **Start Planted**. Add **BPI_Usable** (Class Settings → Interfaces). In **On Used**: when **Action** is `UseHeld`, **Held Item** is a `BP_SeedPacket` (**Cast To BP_SeedPacket**) and Plant Growth's **Get Look → Has Plant** is false, ask the packet to use a seed and call **Plant Seed**. Claude's answer says which node takes the seed.
+3. **Get Use Prompt:** holding the packet at an empty pot, **Verb** `Plant a seed`, **Action** `UseHeld`, **Can Use Now** ticked. Holding it at a pot that already has a plant, the same verb with **Can Use Now** off and **Reason** `Already planted`, so the press says why it does nothing. Otherwise, an empty verb.
 4. Put the seed packet on the table. Play: the pot starts empty, and planting starts the growth.
 
 ### Part 7: The automated test, and two players
@@ -192,7 +192,7 @@ The plant goes back to its real health within an in-game hour or so, because the
 
 *Ideas #254 and #268.*
 
-**Goal:** pick up the can and hold E on the pot to pour. Too little and the plant droops; too much hurts it too. The soil darkens when it's wet, and extra water drains away.
+**Goal:** pick up the can, look at the pot and hold the left mouse button to pour. Too little and the plant droops; too much hurts it too. The soil darkens when it's wet, and extra water drains away.
 
 **Before you start:** week 7 is merged. Branch `mcp/watering`.
 
@@ -202,16 +202,16 @@ How fast the can pours is a tuning number, so it lives in data.
 
 1. Ask Claude:
 
-   > Build week 8, part 1. Add the watering can's pour speed, as the share of a pot it pours per second, to the WateringCan row of DT_Equipment, using its Effect and EffectAmount columns if they fit, with check-data.py updated in the same commit. Start at a quarter of a pot per second. Then tell me how BP_Plant should read it.
+   > Build week 8, part 1. First fix issue 21 from docs/multiplayer.md, so the plant model refuses a pour or lamp number that isn't a real number, with a test. Then add the watering can's pour speed, as the share of a pot it pours per second, to the WateringCan row of DT_Equipment, using its Effect and EffectAmount columns if they fit, with check-data.py updated in the same commit. Start at a quarter of a pot per second. Then tell me how BP_Plant should read it.
 
 2. **Reimport** `DT_Equipment` and check the row.
 
 ### Part 2: Pour
 
-1. In `BP_Plant`'s **On Used**, add a case: when **Action** is `Hold` and **Held Item** is your watering can Blueprint (a **Cast To** on the can succeeds):
+1. In `BP_Plant`'s **On Used**, add a case: when **Action** is `HoldUse` and **Held Item** is your watering can Blueprint (a **Cast To** on the can succeeds):
    - **Get Data Table Row** `DT_Equipment`, `WateringCan`, and read the pour speed the way Claude said.
    - Call Plant Growth's **Add Water** with **Pot Share** = pour speed × **Seconds**. **Seconds** is timed by the server and is at most a quarter of a second per call (week 3), so a pour can never be bigger than the player really held it.
-2. **Get Use Prompt:** `Hold E  Water` when holding the can.
+2. **Get Use Prompt:** holding the can, **Verb** `Water` and **Action** `HoldUse`. The HUD shows `LMB  Water` with a ring that fills while you hold.
 3. Delete the **5** test key from `BP_Player`.
 
 **On Used** only runs on the server, so there's no Switch Has Authority here. The plant handles the rest: if the pot is full, the extra drains out and washes out a little of the soil's food.
@@ -235,7 +235,7 @@ Use the 2-minute day for this, as in week 4.
 
 | You see | Try |
 | --- | --- |
-| Holding E does nothing on the pot | Are you holding the can? Does the Cast To your can's Blueprint succeed? A Print String on **On Used** shows whether the server got the request, and with which Action |
+| Holding the mouse button does nothing on the pot | Are you holding the can? Does the Cast To your can's Blueprint succeed? A Print String on **On Used** shows whether the server got the request, and with which Action |
 | It fills instantly | The pour speed came through as a whole pot. Check the row in `DT_Equipment` and how it's read |
 | The soil doesn't change | `MI_Soil` isn't on the pot's `Graybox_Soil` slot, or the parameter name differs. Names must match exactly, case included |
 | Overwatering never droops it | Water more often: the roots "remember" about the last day of wetness (`SoggyAverageGameHours` in `DT_PlantRules`). It takes most of a day soaked |
@@ -284,7 +284,7 @@ The plant model needs one number from the lamp: **the height from the soil to th
    - Lamp height above soil = `Lamp`'s **World Location Z** − (`Plant`'s **Actor Location Z** + 19). The 19 is the top of the soil in the pot model.
    - Light: **Get Data Table Row** `DT_Equipment`, `Lamp_GC75` → **Break Equipment Row** → **Make Grow Lamp Light**, as in week 5.
    - `Plant` → **Plant Growth** → **Set Lamp** with the light, the height and **Lamp On** ticked. Version one's lamp stays on day and night; a timer comes with version 4.
-5. **Add BPI_Usable.** **On Used:** **Primary** (E) raises one notch, **Secondary** (Q) lowers one, kept between 0 and the top notch with a **Clamp (Integer)**. **Get Use Prompt:** `E  Raise   Q  Lower`.
+5. **Add BPI_Usable.** **On Used:** `AdjustUp` (the mouse wheel rolled forward, from week 3) raises one notch and `AdjustDown` lowers one, kept between 0 and the top notch with a **Clamp (Integer)**. The server steps it one notch per call, so a player's PC never says what height to use. **Get Use Prompt:** **Verb** `Raise or lower`, **Action** `Adjust`; at the top or bottom notch, add the reason (`As high as it goes`).
 6. **Event BeginPlay → Switch Has Authority → Authority:** set **Notch** to a middle notch, so the plant gets a lamp height from the start. Because setting a RepNotify variable in Blueprints runs its OnRep on the server too, the plant hears about it straight away.
 7. **The lamp's glow:** give the lamp's `Graybox_Emitter` slot a simple material with an **Emissive Color** (a warm white × 5).
 8. In `BP_Plant`, delete the BeginPlay **Set Lamp** from week 5. The lamp tells the plant now.
@@ -303,6 +303,7 @@ Use the 2-minute day.
 
 | You see | Try |
 | --- | --- |
+| No prompt when looking at the lamp or chain | The look-at trace needs something to hit: add box collision to `SM_GrowLamp_GC75` and `SM_LampHanger`, as in week 2 |
 | The lamp moves but the plant doesn't care | Is **Plant** set on the lamp in the level? Is Set Lamp after the Authority pin? Print the height you send: it should be between about 25 and 140 |
 | No burn at the lowest notch | The height sent is too big: check the 19 cm and that you use the lamp's world Z, not the hook's |
 | The chain stretches the wrong way | The hanger's pivot is its top: check `Chain` sits at the hook, and that `Lamp` moves down (negative Z) |

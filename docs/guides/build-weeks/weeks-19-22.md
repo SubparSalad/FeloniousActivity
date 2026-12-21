@@ -22,22 +22,22 @@ The Economy component already does it, from the `Rent` row of `DT_Bills`: $160, 
 
 ### Part 1: The reminder and the rent on the phone
 
-1. In `WBP_Phone`, show **Rent Reminder** and **Bill Paid** as texts from Mr. Pruitt, using the line picker with **Speaker** `Pruitt`, the event's **Line**, and **Channel** `Text`. `{Rent}` fills in the amount.
-2. At the top of the phone, show **Days Until Rent** from the Economy View: *Rent in 3 days*. On the day itself it's 0: *Rent due tonight*.
-3. The phone wiggles for these texts too.
+1. Ask Claude to write **Rent Reminder** and **Bill Paid** into the phone log from week 14, as texts from Mr. Pruitt with the event's **Line** (`RentReminder`, `RentTaken`) and **Channel** `Text`, the token helper filling `{Rent}`. They show in their own thread, under the contact name from `DT_Characters` (MGMT).
+2. Check `WBP_PhoneThread` shows MGMT's texts like anyone else's. The phone wiggles for these texts too.
+3. There's no rent countdown on the phone or the screen: the room is the interface. The welcome note says the rent and the day, and from week 20 the day's summary shows the days left.
 
 ### Part 2: The eviction screen
 
 1. Ask Claude:
 
-   > Build week 19 of docs/guides/build-weeks. When the economy sends Evicted, every player should see WBP_Evicted and stop being able to act, and the server should stop the clock. The screen has a Start Over button that, on the host, starts a fresh run: for now, reload the level; from week 20 also delete the save first. Tell me what to lay out.
+   > Build week 19 of docs/guides/build-weeks, following docs/ui/README.md screen 12. When the economy sends Evicted, or a player's view says Evicted (a reload, or a player who wasn't listening), every player should see WBP_EndCard showing the rows of an ending one after another, starting with Narrator_EvictedPlain_01, and stop being able to act, and the server should stop the clock. Start over and Quit to title ask the server, which starts a fresh run: for now, reload the level, and quit to the desktop until the title screen exists; from week 20 both also delete the save first. Make the widget's parts work and leave the layout to me.
 
-2. **Lay out `WBP_Evicted`:** a full-screen dark panel, the `EvictedPlain` line in big type (*EVICTED. Rent was due and the jar came up short…*), the day it happened, and the **Start Over** button. It's a plain end screen on purpose; the full ending comes in version 6.
+2. **Lay out `WBP_EndCard`** from the [screen design's picture](../../ui/README.md#12-the-plain-eviction-screen): black, the line in big type (*EVICTED. Rent was due and the jar came up short…*), and **Start over** and **Quit to title**. It's a plain end screen on purpose; version 6's full eviction card and version 2's caught card reuse the same widget with more rows.
 
 ### Part 3: Test both ways
 
 1. **Paying:** play with seed 1 and the 2-minute day, sell normally, and watch day 6's reminder and day 7's rent come out of the jar. In the plugin's seed 1 test, the jar ends day 7 at $206 after the $160.
-2. **Short:** play again. On day 7, before midnight, press a server-side test key that calls Economy's **Debug Set Cash** with `0` (as in [week 18](weeks-14-18.md#week-18-the-cash-jar), in the server window). When day 7 ends: the eviction screen, in both windows. Press **Start Over**.
+2. **Short:** play again. On day 7, before midnight, press a server-side test key that calls Economy's **Debug Set Cash** with `0` (as in [week 18](weeks-14-18.md#week-18-the-cash-jar), in the server window). When day 7 ends: the eviction screen, in both windows. Press **Start over**.
 3. **From data:** change `FixedAmountUSD` for `Rent` in `Data/Economy/DT_Bills.csv` to 100, check, reimport `DT_Bills`. The reminder and the rent now say $100. Put it back to 160.
 
 **If it doesn't work:**
@@ -46,7 +46,7 @@ The Economy component already does it, from the `Rent` row of `DT_Bills`: $160, 
 | --- | --- |
 | No reminder on day 6 | It comes in the morning, at wake-up. Did you skip past it with `fa.SkipHours`? The event still fires, so check the phone's message list rather than waiting for a wiggle |
 | Rent never comes out | Rent is taken when day 7 *ends*, at midnight. Play past it |
-| The eviction screen shows for the host only | The screen must come from the **Evicted** event, which reaches every PC. Tell Claude |
+| The eviction screen shows for the host only | Each player's own PC must open it, from the **Evicted** event or the view's **Evicted**. Tell Claude |
 | After eviction, things still happen | The run is over in the economy, but the clock or the plant may still tick. Claude's change stops the clock: check it did |
 
 **Done when:**
@@ -55,7 +55,7 @@ The Economy component already does it, from the `Rent` row of `DT_Bills`: $160, 
 - [ ] With too little cash, a plain eviction screen ends the run, in both windows
 - [ ] The amount comes from `DT_Bills`: changing it there changes the game, with no code
 
-**Commits:** `feature: rent comes out of the jar every week`, `feature: a plain eviction screen when the jar is short`.
+**Commits:** `feature: rent comes out of the jar every week`, `feature: a plain eviction screen when the jar is short`, `feature: the landlord texts about the rent`.
 
 ---
 
@@ -77,7 +77,7 @@ The pot and the tray can already save themselves. The clock, the economy, the pr
 
 1. Paste:
 
-   > Build weeks 20 and 21 of docs/guides/build-weeks. Following Plugins/FeloniousSim/Saving.md and its rules, add save sections for the clock (2), the product name and the sealed bags with their true weights and report cards (20), the seed packet and the baggie pack (21), and the economy through GetModel and RestoreModel (30 to 32), each with its read and write functions, version, tests in Tests/SaveTests.cpp, and a new fixture folder for anything that changes. A sale must save cash in and bag out as one action. Then build sleeping: using BP_Mattress ends the day: the server runs the clock to midnight so the economy's day ends, every player sees WBP_DaySummary, and on Continue the clock runs to wake-up, Save Now is called, and the morning starts. Explain what's left for me.
+   > Build weeks 20 and 21 of docs/guides/build-weeks. First fix issue 20 from docs/multiplayer.md, so only the server's copy of the game opens, writes or deletes the save. Then, following Plugins/FeloniousSim/Saving.md and its rules, add save sections for the clock (2), the product name and the sealed bags with their true weights and report cards (20), the seed packet and the baggie pack (21), the economy through GetModel and RestoreModel (30 to 32), and a new section for the phone log and the lamp's notch, each with its read and write functions, version, tests in Tests/SaveTests.cpp, and a new fixture folder for anything that changes. A sale must save cash in and bag out as one action. Then build sleeping as docs/multiplayer.md and docs/ui/README.md screen 8 describe it: holding E on BP_Mattress lies down; the night passes only when every player is lying down, and the screen says how many are; the server runs every skipped hour in order through midnight to wake-up, so the economy's day ends; the save is written; and every player sees WBP_DaySummary, filled once from the Day Ended event, with Saved shown once the save is written and Wake up waiting until then. Also the title screen from screen 9 (L_Title and WBP_TitleMenu, with Continue only when a save exists, read without loading the run) and the settings save from screen 11 (SG_Settings, kept apart from the run's save). Make the widgets' parts work and leave their layout to me. Explain what's left for me.
 
 2. Expect this to take most of the first week. Read Claude's plan carefully: ask what happens if the power goes out during a sale, and during a night's sleep. Both answers should be "nothing is lost or doubled".
 
@@ -90,37 +90,39 @@ These steps are from [Saving.md](../../../Plugins/FeloniousSim/Saving.md#switch-
 
 ### Part 3: The mattress and the summary
 
-1. Make `BP_Mattress` in `Environment/Studio`: the mattress gray box from [session 13](../first-month/week-3.md#session-13-door-window-closet-and-furniture) as its mesh, and **BPI_Usable**. Claude's code does the sleeping; your **Get Use Prompt** returns `E  Sleep`. Replace the plain mattress box in `L_Studio` with it.
-2. **Lay out `WBP_DaySummary`.** From the Economy View's **Last Day**: the day number, **Money In USD**, **Money Out USD**, **Bags Sold**, and **Cash At End USD**. From Claude's additions: the product left (grams in the tray and in sealed bags). From the view: **Days Until Rent**. At the top, one Narrator line that fits the day, with the line picker (**Speaker** `Narrator`, **Channel** `Summary`):
+1. Make `BP_Mattress` in `Environment/Studio`: the mattress gray box from [session 13](../first-month/week-3.md#session-13-door-window-closet-and-furniture) as its mesh, and **BPI_Usable**. Claude's code does the sleeping; your **Get Use Prompt** returns **Verb** `Sleep` with **Action** `HoldInteract`, so the HUD shows a ring that fills while E is held. Replace the plain mattress box in `L_Studio` with it.
+2. **Lay out `WBP_DaySummary`** from the [screen design's picture](../../ui/README.md#8-end-of-the-day), with two **Uniform Grid Panels** for the numbers. From the Economy View's **Last Day**: the day number, **Money In USD**, **Money Out USD** (rent counts as money out), **Bags Sold**, **Grams Sold**, **Orders Texted**, **Customers Lost** and **Cash At End USD**. From Claude's additions: the product left (bags on the table and grams on the tray). From the view: **Rent USD** and **Days Until Rent**, as seven dots for the week. The plant is left out on purpose: the fun check wants testers to go and look at it themselves. At the top, one Narrator line that fits the day, with the line picker (**Speaker** `Narrator`, **Channel** `Summary`). The screen design picks the first that fits, in this order:
 
-   | The day | Situation |
-   | --- | --- |
-   | Day 1 | `Summary_FirstDay` |
-   | No bags sold | `Summary_NoSales` |
-   | A light bag was sold | `Summary_Shorted` |
-   | Rent is due tomorrow | `Summary_RentTomorrow` |
-   | Rent was paid tonight | `Summary_RentPaid` |
-   | The plant died | `Summary_PlantDied` |
-   | Otherwise | `Summary_GoodDay` |
+   | Order | The day | Situation |
+   | --- | --- | --- |
+   | 1 | The plant died | `Summary_PlantDied` |
+   | 2 | Rent is due tomorrow | `Summary_RentTomorrow` |
+   | 3 | Rent was paid tonight | `Summary_RentPaid` |
+   | 4 | A light bag was sold | `Summary_Shorted` |
+   | 5 | No bags sold | `Summary_NoSales` |
+   | 6 | Otherwise | `Summary_GoodDay` |
+   | | On day 1, in place of 5 and 6 | `Summary_FirstDay` |
 
-   Which line wins when two fit is a design call; pick an order and tell Claude. A **Continue** button at the bottom.
+   At the bottom, **Saved** (shown once the save is written), **Wake up** (Enter or Space) and **Save and quit**. Fill it once, when it opens, and never update it while it's up.
 
-3. Version one's summary shows money only. Heat and close calls join it in demo version 2.
+3. **Lay out `WBP_TitleMenu`** in `L_Title` from [screen 9](../../ui/README.md#9-title-screen): Continue (only with a save, with its day and cash), New run (which asks first when there's a save, with the safe answer focused), Settings and Quit. Point the eviction screen's **Quit to title** at it.
+4. Version one's summary shows money and product only. Heat and close calls join it in demo version 2.
 
 ### Part 4: Test the save
 
 From [Saving.md's test steps](../../../Plugins/FeloniousSim/Saving.md#test-it-in-the-editor), extended to everything version one has. Use the 2-minute day.
 
 1. **Start fresh:** with the editor closed, delete the folder `Saved/SaveGames/Felonious` in the repository. Open the editor and Play: the pot is empty, the jar has $60, it's 7 a.m. on day 1.
-2. **Play a day:** plant, water, name a harvest if you have one, sell a bag. Before you sleep, write down: the day, the time, the plant's stage and height (from its readout), the jar's cash, the tray's weight, each bag's shown weight, and the product's name.
-3. **Sleep:** use the mattress. The summary shows the day. Press **Continue**: it's 7 a.m. the next day. The Output Log shows the save being written.
+2. **Play a day:** plant, water, name a harvest if you have one, sell a bag. Before you sleep, write down: the day, the time, the plant's stage and height, the jar's cash, the tray's weight, each bag's true weight (all from the sim readout, in the server window), and the product's name.
+3. **Sleep:** hold E on the mattress. The screen fades, the summary shows the day, and **Saved** appears before **Wake up** works. Press **Wake up**: it's 7 a.m. the next day. The Output Log shows the save being written.
 4. **Quit and come back:** press **Stop**, then **Play**. Everything you wrote down should be exactly as you left it, a night's growth later. The Output Log shows `Save: loaded`.
 5. **Quit without sleeping:** play an hour, Stop, Play. Everything up to about the last in-game hour is still there.
 6. **The crash test:** while playing, in another terminal, `pkill -9 UnrealEditor`. Open the editor again and Play: at most the last in-game hour is lost, and the jar and the bags agree (no sale is half there).
-7. **After eviction:** get evicted (week 19), press **Start Over**: the save is deleted and a fresh run starts.
-8. **Two players:** only the server writes the save. Stop, Play again with two players: both windows show the restored game.
-9. **Close the editor fully, reopen, and repeat step 4.** This is the real test: a fresh start of the whole editor, not just of Play.
-10. In a terminal, `bash Tools/test-sim.sh`: every save test passes, including the old fixture files, which must never be edited.
+7. **After eviction:** get evicted (week 19), press **Start over**: the save is deleted and a fresh run starts with $60. The title screen then has no Continue.
+8. **Two players:** only the server writes the save. Player 1 lies down: the night doesn't pass, and the screen says *1 of 2 asleep*. Player 2 lies down too: it does, and both see the same summary. Stop, Play again with two players: both windows show the restored game. Press **Start over** in the client window after an eviction: the host's save is the one deleted, once.
+9. **Save and quit**, then start from `L_Title`: **Continue** shows the right day and loads it.
+10. **Close the editor fully, reopen, and repeat step 4.** This is the real test: a fresh start of the whole editor, not just of Play.
+11. In a terminal, `bash Tools/test-sim.sh`: every save test passes, including the old fixture files, which must never be edited.
 
 **If it doesn't work:**
 
@@ -131,16 +133,20 @@ From [Saving.md's test steps](../../../Plugins/FeloniousSim/Saving.md#test-it-in
 | The plant comes back but the jar doesn't | That section isn't saved yet, or isn't read at start. Tell Claude which part didn't come back |
 | The summary shows yesterday's numbers | **Last Day** is filled when the economy's day ends at midnight. The sleep must run the clock past midnight before showing the summary |
 | Two players: the client restores but the host doesn't | Only the server reads the save. Tell Claude which window was wrong |
+| Two players: the host's save goes back in time after the client's window closes | The client's copy opened the save too: issue 20's fix isn't in, or something calls **Save Now** from the client. Tell Claude |
+| The night passes with only one player lying down | The sleep must wait for every player. Tell Claude |
 
 **Done when:**
 
 - [ ] After a day, a sleep and a quit, a fresh start of the editor shows the plant, jar, product, name and day exactly as you left them
-- [ ] The summary shows money in and out, bags sold, product left and days to rent
+- [ ] The summary shows money in and out, bags sold, product left and days to rent, its narrator line fits the day, and **Saved** shows before **Wake up** works
+- [ ] With two players, the night passes only when both lie down, and both see the same summary
+- [ ] After **Save and quit** and a restart, **Continue** on the title screen brings back the same day
 - [ ] A hard crash loses at most the last in-game hour, and never doubles cash or product
 - [ ] Every save test in `bash Tools/test-sim.sh` passes
 - [ ] (From week 13) The product's name survives the restart
 
-**Commits:** `feature: save the clock, the money, the bags and the name as they change`, `feature: sleep on the mattress to end the day`, `feature: an end-of-day summary`, plus Claude's save tests as `tools:` commits.
+**Commits:** `feature: save the clock, the money, the bags and the name as they change`, `feature: sleep on the mattress to end the day`, `feature: an end-of-day summary`, `feature: a title screen with Continue`, plus Claude's save tests as `tools:` commits.
 
 ---
 
@@ -177,7 +183,7 @@ The 30 placeholder sounds were made by `Tools/make-placeholder-sounds.py` and ar
 
 1. Paste:
 
-   > Build week 22 of docs/guides/build-weeks. I'm adding sounds in Blueprints. Give every PC an event when a player starts and stops pouring, each trim cut, each grab on the scale and when the reading settles, and each bag sealed. Put each regular's knock sound in data next to their row rather than in a Blueprint, with Generic for anyone without one. Tell me where each event is.
+   > Build week 22 of docs/guides/build-weeks. I'm adding sounds in Blueprints. Give every PC an event when a player starts and stops pouring, each trim cut, each grab on the scale and when the reading settles, and each bag sealed. Put each regular's knock sound in data next to their row rather than in a Blueprint, with Generic for anyone without one. Play the cash-count sound with the jar's counting caption from week 18. Add sound captions from docs/ui/README.md screen 1, such as [Phone buzzes] and the knock, through WBP_Captions, off by default behind a setting the settings screen shows in week 23. Tell me where each event is.
 
 ### Part 3: Wire the sounds
 
@@ -192,7 +198,7 @@ Every sound plays on every PC, from an event every PC gets. No Switch Has Author
 | `MS_BagSeal` | `BP_Baggie` or `BP_Scale` | Each seal |
 | `MS_Knock_…` | `BP_FrontDoor` | **On Economy Event**: Visitor Arrived, picking the regular's knock from data |
 | `MS_CashTake` | `BP_FrontDoor` | Sale Completed |
-| `MS_CashCount` | `BP_CashJar` | When the cash in the view goes up |
+| `MS_CashCount` | `BP_CashJar` | When you hold E to count it, with the caption |
 
 ### Part 4: The sound-off test
 
@@ -200,6 +206,7 @@ Every sound plays on every PC, from an event every PC gets. No Switch Has Author
 2. Play the same loop with sound off: mute the editor in your desktop's volume mixer.
 3. If any action feels the same with sound off, it's missing its sound or its sound is too quiet.
 4. **Two players:** the client window hears the knock at the door and the server's pouring, from where they happen.
+5. **Sound captions:** switch them on (Claude says how until the settings screen exists). The buzz and the knock show as captions, and a deaf tester could play the loop.
 
 **If it doesn't work:**
 

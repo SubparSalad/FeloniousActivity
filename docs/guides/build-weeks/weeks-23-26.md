@@ -48,11 +48,23 @@ Every one of these is a number in a CSV in `Data/`. Change one at a time, check,
 
 **Two players:** play one evening with a friend as the client (or two windows on your PC). It isn't part of the fun check, but it catches anything that only goes wrong with two.
 
+### Settings, before the testers come
+
+Testers will want to change the look speed and the volume. The [settings screen](../../ui/README.md#11-settings) is built now, on its own branch, `mcp/settings`, so it doesn't mix with the balance commits.
+
+1. Ask Claude:
+
+   > Build the settings screen from docs/ui/README.md screen 11: WBP_Settings with its four tabs, every change applied at once, saved in SG_Settings (from weeks 20 and 21), never in the run's save. The Display tab uses Get Game User Settings, offers FSR for upscaling and nothing NVIDIA-only, and undoes a resolution or window change after 10 seconds unless I keep it. Add the hold-to-use Toggle option and the interaction hints option. Make the parts work and leave the layout to me.
+
+2. Lay out `WBP_Settings` from the picture, and add **Settings** to the pause menu and the title screen.
+3. **Test it:** each setting changes something you can see or hear; settings survive a restart and a **New run**; a bad resolution undoes itself.
+
 **Done when:**
 
 - [ ] A fresh run at normal speed makes the first sale inside 30 to 45 minutes, three times in a row
 - [ ] The first rent is tight but payable with reasonable care, and missed with careless play
 - [ ] Every change was a number in `Data/`, each in its own `balance:` commit, with `bash Tools/test-sim.sh` still passing
+- [ ] The settings screen works, and its settings survive a restart and a new run (commit `feature: a settings screen for look speed, sound, display and captions`)
 
 ---
 
@@ -64,7 +76,7 @@ Every one of these is a number in a CSV in `Data/`. Change one at a time, check,
 
 ### Get ready (an evening)
 
-1. **A packaged build.** In the editor, **Platforms → Linux → Package Project**, into a folder outside the repository such as `~/Dev/Builds/FunCheck`. Run the `.sh` inside it once yourself to check it starts, plays, and saves to `~/.config/Epic/FeloniousActivity/Saved/SaveGames/Felonious/`. A packaged build is closer to what players get than the editor, and the debug readouts and test keys should be gone in it: check. It runs on a Steam Deck too.
+1. **A packaged build.** In the editor, **Platforms → Linux → Package Project**, into a folder outside the repository such as `~/Dev/Builds/FunCheck`. Run the `.sh` inside it once yourself to check it starts, plays, and saves to `~/.config/Epic/FeloniousActivity/Saved/SaveGames/Felonious/`. A packaged build is closer to what players get than the editor, and the sim readout and test keys should be gone in it: check. It runs on a Steam Deck too.
 2. **A fresh save for each tester:** before each one, delete `~/.config/Epic/FeloniousActivity/Saved/SaveGames/Felonious/`.
 3. **A notes sheet** with the four questions below and room for the time of each first (sprout, harvest, text, sale, rent), and anything they said out loud.
 4. **The testers:** three adults who haven't seen the game or heard you describe it in detail. They don't need to play many games.
@@ -93,7 +105,7 @@ It passes when every tester checks on the plant on their own and reacts to the f
 
 ### If it doesn't pass
 
-From the demo plan: **fix the selling before anything else**: the price, the haggle, the feel of bagging and the sounds. These are numbers in `Data/`, the sounds from week 22, and how bagging feels in `WBP_Scale`, so most fixes are tuning, not building. Then run the fun check again with new testers.
+From the demo plan: **fix the selling before anything else**: the price, the haggle, the feel of bagging and the sounds. These are numbers in `Data/`, the sounds from week 22, and how bagging feels at the scale station, so most fixes are tuning, not building. Then run the fun check again with new testers.
 
 If testers ask for something to spend money on, two ideas are first in line to pull forward from later versions: **#259** (one early upgrade, the SP-100 lamp already in `DT_Equipment`) and **#276** (a second plant slot). Both are version 4 ideas: add them to the roadmap and decide there, don't build them in the fun check week.
 

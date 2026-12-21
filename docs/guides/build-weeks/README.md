@@ -15,7 +15,7 @@ These walkthroughs pick up where [your first month](../first-month/README.md) en
 | 19 to 22 | [Rent, the end of the day, saving and sounds](weeks-19-22.md) | Weekly rent, a day summary, sleeping and a save that survives a restart, and a sound for every action |
 | 23 to 26 | [Tuning, the fun check and spare weeks](weeks-23-26.md) | Numbers tuned by playing, three testers, and a decision on what comes next |
 
-When something goes wrong in any week, [When it doesn't work](when-it-doesnt-work.md) has the checks that fix most problems: the plugin, the build, data table imports, two-player bugs, Blueprints and the save.
+When something goes wrong in any week, [When it doesn't work](when-it-doesnt-work.md) has the checks that fix most problems: the plugin and the build, data tables, two-player bugs, Blueprints, screens and keys, the clock, the save, and the editor on Linux.
 
 ## Before week 1
 
@@ -36,8 +36,21 @@ Every week has the same parts:
 3. **Your steps in the editor.** Placing, importing, dressing gray boxes and wiring Blueprints. These are yours, the same as in the first month: the editor sticks by doing it.
 4. **What you should see** when it works.
 5. **If it doesn't work.** The usual causes, most likely first.
-6. **Done when.** The test from the [demo plan](../../one-room-demo.md), as a checklist, with the two-player test wherever anything is networked.
+6. **Done when.** The test from the [demo plan](../../one-room-demo.md), as a checklist, with the two-player test and the network check below wherever anything is networked.
 7. **Commits**, in the project's format.
+
+Two plans sit behind every week, and the weeks follow them: the [screen design](../../ui/README.md) for every widget, key and caption, and the [multiplayer plan](../../multiplayer.md) for what the server keeps and what each player gets. When a week and those plans disagree, the plans win: tell Claude, and fix the week in the same pull request.
+
+## Every feature's network check
+
+From the [multiplayer plan](../../multiplayer.md#every-features-network-check), on top of the two-player test in [Testing your work](../testing-your-work.md#testing-with-two-players). Do it for each feature before you tick **Done when**:
+
+1. Do it as the **client**, then as the **server**, then **both at once**.
+2. Do it with **Network Emulation** set to the **Bad** profile.
+3. Stop and play again: the client sees the same as the server from the first moment, before anything changes.
+4. Look in the Output Log for *No owning connection* and *Accessed None*. Neither should be there.
+
+From stage 3 there's a fifth: join late, leave in the middle of the action, and rejoin.
 
 A week is about 20 hours, as in the demo plan: weekday evenings of about 2 hours and two longer weekend days. The parts of each week are in the order to do them, and each one ends with something you can try. Stop at **Done when**, and carry anything unfinished into the next sitting rather than starting the next feature.
 
@@ -77,22 +90,26 @@ The weeks build on each other, so they use the same names throughout. Where the 
 | The player | The Blueprint in `Characters/Player/`, called `BP_Player` here | First month, session 15 |
 | The game mode | The Blueprint in `Core/`, called `BP_GameMode` here | First month, session 15 |
 | Picking things up | The Interact ability from the first month, called `GA_Interact` here | First month, sessions 17 to 19 |
+| The keys | `IA_Interact` (E), `IA_UseHeld` (left mouse), `IA_Adjust` (mouse wheel) and `IA_Pause` (Esc) in the room's mapping context, which the screen design calls `IMC_Room` | First month, then week 3 |
 | The game state | `BP_GameState` in `Core/`. It holds the clock and, from week 14, the economy | Week 1 |
 | The shared event list | **Post Game Event** and **On Game Event**, on the game event subsystem | Week 1 |
-| Things you can use | The Blueprint Interface `BPI_Usable` in `Interaction/`, with its event **On Used**, which only the server runs | Week 2 |
+| Things you can use | The Blueprint Interface `BPI_Usable` in `Interaction/`: **Get Use Prompt**, which every PC can ask, and **On Used**, which only the server runs. Its actions are `Interact`, `HoldInteract`, `UseHeld`, `HoldUse`, `AdjustUp` and `AdjustDown` | Weeks 2 and 3 |
+| The HUD | `WBP_HUD`, with `WBP_InteractPrompt` and `WBP_Captions`, in `UI/` | Week 3 |
 | The clock | The **Game Clock** component on `BP_GameState` | Week 4 |
 | The pot and plant | `BP_Plant` in `Growing/`, with the plugin's **Plant Growth** component | Weeks 5 and 6 |
 | The grow lamp | `BP_GrowLamp` in `Growing/` | Week 9 |
 | The trim tray | `BP_TrimTray` in `Growing/`, with the plugin's **Product Batch** component | Week 10 |
 | The scale and bags | `BP_Scale` and `BP_Baggie` in `Products/` | Weeks 11 and 12 |
-| The phone | `BP_Phone` with `WBP_Phone` on its screen, in `UI/` | Week 14 |
+| The sim readout | `WBP_DebugSim` in `UI/`, a test overlay with the numbers players never see | Week 10 |
+| The phone | `BP_Phone` in `UI/`, which raises `WBP_Phone` on the holder's screen | Week 14 |
 | The front door | `BP_FrontDoor` in `Environment/Studio/` | Week 2 |
 | The customer at the door | `BP_Visitor` in `Economy/` | Weeks 15 and 16 |
 | The cash jar | `BP_CashJar` in `Economy/` | Week 18 |
 | The mattress | `BP_Mattress` in `Environment/Studio/` | Weeks 20 and 21 |
-| The day summary | `WBP_DaySummary` in `UI/` | Weeks 20 and 21 |
+| The end of a run | `WBP_EndCard` in `UI/` | Week 19 |
+| The day summary and title screen | `WBP_DaySummary` and `WBP_TitleMenu` in `UI/`, and the level `L_Title` | Weeks 20 and 21 |
 
-The data tables all go in `Content/FeloniousActivity/Data/` and keep their CSV file's name, such as `DT_PlantRules`. Folders and prefixes follow [Naming and folders](../naming-and-folders.md).
+Every other screen has its name in the [screen design's list](../../ui/README.md#the-screens). The data tables all go in `Content/FeloniousActivity/Data/` and keep their CSV file's name, such as `DT_PlantRules`. Folders and prefixes follow [Naming and folders](../naming-and-folders.md).
 
 ## Where the plugin's own notes fit
 
@@ -103,7 +120,7 @@ The simulation plugin has its own setup notes, written by the same project: [Fel
 
 ## New words
 
-The terms these weeks add, such as **game state**, **Switch Has Authority**, **row handle**, **Widget Component** and **dynamic material instance**, are in [Unreal words](../unreal-words.md#build-weeks).
+The terms these weeks add, such as **game state**, **Switch Has Authority**, **row handle**, **RepNotify** and **dynamic material instance**, are in [Unreal words](../unreal-words.md#build-weeks).
 
 ## Sources
 
@@ -114,6 +131,6 @@ The Unreal details were checked against Epic's documentation and forums in Decem
 - [Using Gameplay Abilities](https://dev.epicgames.com/documentation/en-us/unreal-engine/using-gameplay-abilities-in-unreal-engine): Net Execution Policy (Local Predicted, Local Only, Server Initiated, Server Only), and that only the server can give abilities.
 - [Running automation tests](https://dev.epicgames.com/documentation/en-us/unreal-engine/run-automation-tests-in-unreal-engine): **Tools → Test Automation**, the **Automation** tab and **Start Tests**.
 - [Sky Lights](https://dev.epicgames.com/documentation/en-us/unreal-engine/sky-lights-in-unreal-engine): **Real Time Capture** for a sky that changes with a moving sun.
-- [Widget Components](https://dev.epicgames.com/documentation/unreal-engine/widget-components-in-unreal-engine): a widget on a surface in the world, for the phone's screen.
+- [Changing the Esc shortcut in Play](https://forums.unrealengine.com/t/directions-on-how-to-change-esc-key-from-stopping-play-world-pie-sie-w-screenshots/149300), and a [2026 thread](https://forums.unrealengine.com/t/project-wide-override-of-the-pie-stop-shortcut-from-escape-to-shift-escape/2744952) showing Esc still stops Play by default: why week 3 moves it to Shift+Esc.
 - [Live Coding on Linux](https://forums.unrealengine.com/t/on-linux-how-can-you-compile-c-code-without-closing-the-editor/749959): still close the editor, build and reopen.
 - Linux and Wayland: reports for [5.7](https://forums.unrealengine.com/t/unreal-editor-5-7-ui-interaction-is-broken-on-linux-for-3-month-already/2652325) and [5.8](https://forums.unrealengine.com/t/ue-5-8-1-linux-wayland-slate-mouse-hit-testing-uses-desktop-global-coordinates-on-offset-monitor/2747109) of mouse problems under Wayland, which is why the editor runs in X11 mode.

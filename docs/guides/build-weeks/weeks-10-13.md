@@ -14,10 +14,10 @@ These steps were written ahead, without an editor to test them in. See [the note
 
 | Step | Who | What happens |
 | --- | --- | --- |
-| Cut and trim | You, at the plant and the tray | A short hold-and-click mini-game. The server scores the share of clean cuts as the trim quality, then calls the plant's **Harvest Into** with the tray |
+| Cut and trim | You, at the plant and the tray | A short hold-and-click mini-game that runs on your own PC, for feel. At the end it sends one number, the share of clean cuts; the server checks it and calls the plant's **Harvest Into** with the tray |
 | The tray | `BP_TrimTray` with the plugin's **Product Batch** component | Holds the buds as one batch, with a weight every player can see and a report card only the server knows |
-| The scale | `BP_Scale` on the table | You add and take grabs. The server moves real grams between the tray and the pan, and every player sees the reading, rounded to 0.1 g |
-| Sealing | `BP_Baggie` | Takes exactly what's on the pan out of the batch. The bag keeps its true weight and the batch's grade on the server, and shows what the scale read |
+| The scale | `BP_Scale` on the table | You add and take grabs, one player at a time. The server moves real grams between the tray and the pan, and every player sees the reading, rounded to 0.1 g |
+| Sealing | `BP_Baggie` | Takes exactly what's on the pan out of the batch. The bag keeps its true weight and the batch's grade on the server, and its label shows only the name and the size |
 
 Version one leaves drying and curing out on purpose: the `VersionOne` row of `DT_PlantRules` has buds come off the plant already dry, so trimmed buds go straight to the scale. Drying comes back in version 4, and the tray's Product Batch component already knows how.
 
@@ -35,7 +35,7 @@ Version one leaves drying and curing out on purpose: the `VersionOne` row of `DT
 
 1. Ask Claude:
 
-   > Build week 10 of docs/guides/build-weeks. Move the crafting row structs from Data/row-structs.md into the FeloniousSim plugin as the plugin README says, add the CraftRules column to the game rules row struct, and build the Unreal side of trimming: a Trim ability for a short hold-and-click mini-game where each cut is clean or not, judged on the server, scored with CraftModel's Trim_Hand recipe and its step from DT_RecipeSteps, ending in Harvest Into with the finish as the trim quality. The number of cuts goes in data. Add a debug readout on BP_Plant, editor builds only, of what a harvest right now would weigh on the scale. Tell me which tables to import and with which row types.
+   > Build week 10 of docs/guides/build-weeks. Move the crafting row structs from Data/row-structs.md into the FeloniousSim plugin as the plugin README says, add the CraftRules column to the game rules row struct, and build the Unreal side of trimming as docs/multiplayer.md describes it: a short hold-and-click mini-game with the scissors (left mouse) that runs on my PC and sends only the share of clean cuts at the end, through a Trim ability. The server refuses a share outside 0 to 1 or a trim faster than a person could do it, scores it with CraftModel's Trim_Hand recipe and its step from DT_RecipeSteps, and calls Harvest Into with the result as the trim quality, as one save action. The number of cuts goes in data. Also start the sim readout from docs/ui/README.md, WBP_DebugSim, toggled by a console command and left out of shipped builds: for now the plant's look values, what a harvest right now would weigh, and the tray's weight. Tell me which tables to import and with which row types.
 
 2. **Import the crafting tables** into `Content/FeloniousActivity/Data`, as in [week 1](weeks-01-04.md#part-4-wire-in-the-data-tables): `Data/Crafting/DT_Recipes.csv`, `DT_RecipeSteps.csv`, `DT_CraftItems.csv` and `DT_CraftRules.csv`, with the row types Claude names. Then **Reimport** `DT_GameRules`: the warning about `CraftRules` from week 1 should be gone.
 
@@ -53,11 +53,11 @@ Version one leaves drying and curing out on purpose: the `VersionOne` row of `DT
 
 1. Follow Claude's notes to connect the Trim ability: usually, holding the scissors and using them on a ripe `BP_Plant` starts the mini-game, and the tray on the table is where the buds go. If Claude's plan put the tray in a variable on the plant, set it in the level.
 2. **Play the plant to ready** with the 2-minute day, or with the plant's test clock.
-3. Before cutting, read the plant's debug readout: it says what the harvest would weigh now. Write it down.
-4. Cut and trim. Play the mini-game well. The pot empties, the tray fills, and the tray's readout should match what you wrote down, give or take a tenth of a gram.
+3. Before cutting, open the sim readout (the console command Claude gave you) in the server window: it says what the harvest would weigh now. Write it down. Once the readout works, you can hide the plant's `DebugText` from week 5 (untick **Visible**).
+4. Cut and trim. Play the mini-game well. The pot empties, the tray fills, and the tray's weight should match what you wrote down, give or take a tenth of a gram.
 5. **Cut early:** grow another plant and cut it a game day before ready. The readout and the tray both show less.
 6. **Trim badly:** on a third plant, play the mini-game sloppily. The weight is the same, but the batch's report card has a worse Look. Ask Claude for a server-side print of **Get Quality Report** to see it, since players never see the report card directly.
-7. **Two players:** trim from the client window. The server window sees the pot empty and the tray fill.
+7. **Two players:** trim from the client window. The server window sees the pot empty and the tray fill. Then do it with the **Bad** network profile: the mini-game should feel the same, because it runs on your PC and only the result travels.
 
 **If it doesn't work:**
 
@@ -70,11 +70,11 @@ Version one leaves drying and curing out on purpose: the `VersionOne` row of `DT
 
 **Done when:**
 
-- [ ] A harvested, trimmed plant fills the tray with the weight the readout said it grew
+- [ ] A harvested, trimmed plant fills the tray with the weight the sim readout said it grew
 - [ ] A plant cut early gives less
-- [ ] In the two-player test, both windows see the pot empty and the tray fill
+- [ ] In the two-player test, both windows see the pot empty and the tray fill, and trimming passes the [network check](README.md#every-features-network-check)
 
-**Commits:** `tools: move the crafting row structs into the simulation plugin`, `art: add the trim tray, scissors and bud models`, `feature: cut the ripe plant and trim it by hand over a tray`.
+**Commits:** `tools: move the crafting row structs into the simulation plugin`, `art: add the trim tray, scissors and bud models`, `feature: cut the ripe plant and trim it by hand over a tray`, `tools: a sim readout for testing`.
 
 ---
 
@@ -97,7 +97,7 @@ Version one leaves drying and curing out on purpose: the `VersionOne` row of `DT
 
 1. Paste:
 
-   > Build weeks 11 and 12 of docs/guides/build-weeks. Build the Unreal side of CraftModel's weighing for BP_Scale in Products: Add Grab and Take Grab (handful, pinch, crumb) moving grams between a tray's batch and the scale's pan on the server, the reading rounded to the scale's step and sent to every player, and Seal Bag, which spawns a BP_Baggie holding the true grams, the target, the verdict and the batch's report card on the server, and the shown grams for every player. Use the Bag_Zip recipe, and take one baggie from the starter pack (Baggies_100 in DT_Equipment) per bag. Until the phone exists, the target is a bag size from DT_PackageSizes that I pick on the scale. Add a weighing view with a widget, WBP_Scale, and keys for each grab. Add a server-only debug print of every bag's true weight. Explain what my PC sends for each tap.
+   > Build weeks 11 and 12 of docs/guides/build-weeks. Build the Unreal side of CraftModel's weighing for BP_Scale in Products: Add Grab and Take Grab (handful, pinch, crumb) moving grams between a tray's batch and the scale's pan on the server, the reading rounded to the scale's step and sent to every player, and Seal Bag, which spawns a BP_Baggie holding the true grams, the target, the verdict and the batch's report card on the server, and only its size for every player. Use the Bag_Zip recipe, and take one baggie from the starter pack (Baggies_100 in DT_Equipment) per bag. Until the phone exists, the target is a bag size from DT_PackageSizes that I pick on the scale. Follow docs/ui/README.md screen 4 for the station: E on the scale blends the camera to a close-up of the table and swaps IMC_Room for a new IMC_Station with its input actions (add with left mouse, take back with right mouse, grab size on the wheel, bag size on 1, 2 and 3, hold F to seal, Esc to step away), and an empty WBP_ScaleStation for me to lay out. The scale belongs to one player until they seal or walk away, and the other sees it's busy. Bags are holdable items with a label, so I can carry one to the door later. Follow docs/multiplayer.md's scale section, including a short flicker before the reading settles. Add every bag's true weight and verdict to the sim readout. Explain what my PC sends for each tap.
 
 2. Drag `SM_Scale_Pocket.glb`, `SM_Baggie_Empty.glb` and `SM_Baggie_Filled.glb` from `SourceArt/Products/` into `Content/FeloniousActivity/Products`. Add box collision to all three.
 
@@ -106,22 +106,24 @@ Version one leaves drying and curing out on purpose: the `VersionOne` row of `DT
 Claude builds the logic; you dress it and lay it out.
 
 1. **Dress `BP_Scale`.** Its mesh is `SM_Scale_Pocket`. The pan is **2.3 cm** up: put a `PanBuds` Instanced Static Mesh with `SM_Bud` there and fill it from the pan's reading, like the tray in week 10, but one bud per 0.5 g so small bags still show something.
-2. **The screen.** The model has a `Graybox_Screen` slot. Add a **Text Render** just above it, facing up, showing the reading Claude sends, such as `3.5 g`. Make it big enough to read from standing height.
-3. **WBP_Scale**, the weighing view's widget: open it and lay out the buttons and the readout so they're easy to hit. Show the target size (Gram, Eighth or Quarter), the reading, and the keys. You decide the layout; Claude made it work.
-4. **`BP_Baggie`:** dress it with `SM_Baggie_Filled`. Its `Graybox_Label` slot is the label. Put a **Text Render** on the label showing the shown grams for now; next week adds the name.
-5. Put the scale on the table next to the tray, and the starter pack of baggies beside it.
+2. **The screen.** The model has a `Graybox_Screen` slot. Add a **Text Render** just above it, facing up, showing the reading Claude sends, such as `3.5 g`. Make it big enough to read from standing height. The reading lives on the scale in the world, not in a widget, so both players see the same number on the same scale.
+3. **The camera.** Place a **Camera Actor** above the table looking down at the tray, the scale and the bags, and set it on `BP_Scale` the way Claude says.
+4. **`WBP_ScaleStation`:** lay it out from the [screen design's picture](../../ui/README.md#4-the-scale-and-the-bags): a **Grab** panel (handful, pinch, crumb, with the chosen one marked), a **Making** panel (Gram, Eighth, Quarter), and a strip along the bottom with the keys. The scale's number stays off it. Body text 24 or bigger, so it reads on a Steam Deck.
+5. **`BP_Baggie`:** dress it with `SM_Baggie_Filled`. Its `Graybox_Label` slot is the label. Put a **Text Render** on the label showing the bag size for now, such as `Eighth`; next week adds the name. Never the true weight, and never whether it's light: the customer finds that out at the door.
+6. Put the scale on the table next to the tray, and the starter pack of baggies beside it.
+7. Delete week 7's test keys **1**, **2** and **3** from `BP_Player`: the station uses those keys for bag sizes.
 
 ### Part 3: Make three bags
 
 1. Harvest a plant into the tray (week 10).
-2. Look at the scale and start weighing. Pick **Eighth** (3.5 g).
-3. **An exact bag:** handfuls until about 3, pinches until 3.4, crumbs until the scale reads 3.5. Seal.
+2. Press E on the scale: the camera moves to the table. Press **2** for an **Eighth** (3.5 g).
+3. **An exact bag:** handfuls (left mouse) until about 3, roll the wheel to pinches until 3.4, then crumbs until the scale reads 3.5. Hold F to seal.
 4. **A light bag:** stop at 3.3. Seal.
-5. **A heavy bag:** go to 3.8. Seal.
-6. Press the debug key for true weights, in the server window. You should see three lines, such as `exact 3.49 g`, `light 3.31 g`, `heavy 3.82 g`, and the labels should show what the scale read.
+5. **A heavy bag:** go to 3.8. Seal. Press Esc to step away.
+6. Open the sim readout in the server window. You should see three bags, such as `exact 3.49 g`, `light 3.31 g`, `heavy 3.82 g`. Nothing on any label gives away which is which.
 7. The tray's weight has gone down by exactly the three bags together.
-8. **Try to break it:** take more off the pan than is on it; add a handful with the tray empty; seal an empty pan (nothing should happen); walk away mid-weighing.
-9. **Two players:** weigh from the client window. The reading and the buds on the pan match in the server window. The client's window never knows the true weight: only the server's debug print does.
+8. **Try to break it:** take more off the pan than is on it (right mouse); add a handful with the tray empty; seal an empty pan (nothing should happen); walk away mid-weighing.
+9. **Two players:** weigh from the client window while player 2 stands by the table. The reading and the buds on the pan match in both windows, and player 2's E on the scale says it's busy. The client's window never knows the true weight: only the server's readout does. Try it once with the **Bad** network profile: the reading should flicker briefly and settle, like a real scale.
 
 **If it doesn't work:**
 
@@ -131,13 +133,15 @@ Claude builds the logic; you dress it and lay it out.
 | A bag the scale called 3.5 is called light | That can be right: 3.44 shows as 3.4, but 3.46 shows as 3.5 and is still 0.04 under. Only a bag more than 0.05 off is light or heavy. Check the debug print |
 | The tray's weight doesn't add up | Tell Claude the numbers: grams must never appear or vanish between the tray, the pan and the bags. The plugin's week playthrough test checks this in plain C++ |
 | The reading is different in the two windows | The reading must come from the server. Tell Claude which window is right |
+| You walk around while weighing | `IMC_Room` is still on. Entering the station must remove it and add `IMC_Station`; stepping away swaps them back |
 
 **Done when:**
 
-- [ ] You make one exact bag, one light and one heavy, and the debug readout shows each true weight
-- [ ] Each label shows what the scale read, and the tray lost exactly what the bags hold
+- [ ] You make one exact bag, one light and one heavy, and the sim readout shows each true weight
+- [ ] The scale reads 3.5 for the exact one, no label gives away which bag is light, and the tray lost exactly what the bags hold
 - [ ] The server decides every weight: the client window shows the same reading and never the true weight
 - [ ] Each bag used one baggie from the starter pack
+- [ ] Player 2 sees the scale's number change as player 1 adds buds, and weighing passes the [network check](README.md#every-features-network-check)
 
 **Commits:** `art: add the pocket scale and baggie models`, `feature: weigh buds by hand on the scale`, `feature: seal bags that remember their true weight`.
 
@@ -157,21 +161,21 @@ The naming box uses the Narrator's lines, `NamePrompt` and `NameRefused`, from `
 
 1. Ask Claude:
 
-   > Build week 13 of docs/guides/build-weeks. Write the row structs for Data/Story's DT_Barks and DT_Characters as Data/Story/README.md describes, in the plugin so its components can read them, and a small Blueprint function library to pick a random line by Speaker, Situation and Channel, filling the {Tokens}. Then build product naming: the first seal of a harvest asks for a name in a widget WBP_NameProduct, using the NamePrompt line; the server checks it (length, plain characters, and a block list of real brand names kept in a data table in Data/) and refuses with the NameRefused line; the accepted name is kept on the server, sent to every player, and stamped on every BP_Baggie. Tell me what to import.
+   > Build week 13 of docs/guides/build-weeks. Write the row structs for Data/Story's DT_Barks and DT_Characters as Data/Story/README.md describes, in the plugin so its components can read them, and a small Blueprint function library to pick a random line by Speaker, Situation and Channel, filling the {Tokens}. Then build product naming as docs/ui/README.md screen 5 describes it: the first seal of a harvest opens WBP_NameProduct, using the NamePrompt line, with no Cancel; the name is sent once and the server checks it (a length limit as a new DT_GameRules column, 24 to start, plain characters, and a block list of real brand names kept in a data table in Data/) and refuses with the NameRefused line; Suggest a name fills the box from a small table of invented words; the accepted name is kept on the game state, so every player gets it, and shows on every BP_Baggie's label. Make the widget's parts work and leave the layout to me. Tell me what to import.
 
 2. Import `DT_Barks` and `DT_Characters` from `Data/Story/`, and the block list table Claude made, with the row types Claude names.
 
 ### Part 2: Your parts
 
-1. **Lay out `WBP_NameProduct`:** the prompt line at the top, a text box, an OK button, and room for the refusal line under the box. Keep it plain: a dark panel, big type.
-2. **The label:** in `BP_Baggie`, change the label's Text Render to show the product name above the shown grams, such as `SHORT FUSE` over `3.5 g`. Make it legible on the bag from a step away.
+1. **Lay out `WBP_NameProduct`** from the [screen design's picture](../../ui/README.md#5-name-your-product): the prompt line at the top, the name box (an **Editable Text Box** that takes keyboard focus when the screen opens), a label preview under it that follows your typing, **Suggest a name** (Tab) and **Done** (Enter), and room for the refusal line. Keep it plain: a dark panel, big type.
+2. **The label:** in `BP_Baggie`, change the label's Text Render to show the product name above the size, such as `SHORT FUSE` over `Eighth`. Make it legible on the bag from a step away.
 3. **Fill the block list.** Open the block list CSV in `Data/` and add a few names you'd expect players to try, such as famous brands. Run `python3 Tools/check-data.py`, then **Reimport**. Every name on it must follow the [content rules](../../content-rules.md): the list exists so the game's world stays fictional.
 
 ### Part 3: Test it
 
 1. Harvest and start weighing. On the first seal, the naming box appears with the Narrator's line.
 2. Type a name from the block list: refused, with the `NameRefused` line, and the box stays open.
-3. Type your own name for it: accepted. The bag's label shows it.
+3. Press Tab a few times: Suggest a name fills the box with invented words. Then type your own name for it: accepted. The bag's label shows it.
 4. Seal two more bags: no box this time, and both labels show the name.
 5. **Two players:** name it from the client window. Both windows' labels show it. Try a blocked name from the client: refused, because the server checks.
 6. The order texts in week 14 will use the name through `{ProductName}`, and from week 21 the name survives a restart. Both are checked again then.
