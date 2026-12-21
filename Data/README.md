@@ -19,7 +19,8 @@ The C++ row structs that Unreal needs to read these files, with a one-line meani
 | [Economy/DT_GradePrices.csv](Economy/DT_GradePrices.csv) | How much each quality grade multiplies the price. | Good | Exotic, Loud, Mids, Shake (v4) |
 | [Economy/DT_Seeds.csv](Economy/DT_Seeds.csv) | Strains as the shop sells them: name, price, seller, smell family. | Short Notice | Quiet Neighbor, Rent Party, Bagseed (v4) |
 | [Economy/DT_Bills.csv](Economy/DT_Bills.csv) | Bills on a schedule. | Rent | Electricity (v2) |
-| [Economy/DT_TrustEvents.csv](Economy/DT_TrustEvents.csv) | How each thing you do changes a customer's trust and word of mouth. | none | 13 events (v3) |
+| [Economy/DT_TrustEvents.csv](Economy/DT_TrustEvents.csv) | What regulars remember: how each thing you do changes their trust and word of mouth, how fast the memory fades, and which lines it colors while it's vivid. Row names are the memory's name in the code. | none | 16 memories (v3) |
+| [Economy/DT_TrustRules.csv](Economy/DT_TrustRules.csv) | How regulars remember, and what trust changes: how many memories they keep, when a memory colors a line, what counts as on time, and how trust moves orders, prices, walk-outs, tips, referrals and credit. One row, `Demo`. Memory is off until its version. | not used | `Demo` (v3) |
 | [Growing/DT_Equipment.csv](Growing/DT_Equipment.csv) | Every item of gear: the starter kit, room items and upgrades, with price, power, noise, light and smell numbers. Crafting stations and tools are rows here too. | 10 starter items | 7 in v2, 12 in v4, 1 in v5 |
 | [Heat/DT_HeatEvents.csv](Heat/DT_HeatEvents.csv) | What raises heat, by how much, and how fast it fades. Crafting hazards are rows here too. | none | 15 events (v2), 1 (v5) |
 | [Heat/DT_HeatLevels.csv](Heat/DT_HeatLevels.csv) | Heat bands from Calm to Raided and what each one can set off. | none | 6 levels (v2) |
@@ -89,6 +90,7 @@ Do this once per table, after the row structs from [row-structs.md](row-structs.
 | `DT_Seeds` | `SeedRow` |
 | `DT_Bills` | `BillRow` |
 | `DT_TrustEvents` | `TrustEventRow` |
+| `DT_TrustRules` | `TrustRulesRow` |
 | `DT_Equipment` | `EquipmentRow` |
 | `DT_HeatEvents` | `HeatEventRow` |
 | `DT_HeatLevels` | `HeatLevelRow` |
@@ -137,9 +139,9 @@ To see what a number does before changing it, `bash Tools/balance-sweep.sh` play
 
 | Target | What the numbers give |
 | --- | --- |
-| First sale in the first 30 to 45 minutes | Days are 15 minutes. If you sleep at 10 p.m., each day is about 9½ minutes of play. A well-kept plant ripens late on day 4, after the evening knocks, so the first sale lands on the evening of day 5 in every run: about 44 to 46 minutes in, at the top of the target. Until then the regulars' order texts can't be filled. The week-long playthrough test found that moving each regular's `FirstDay` to 4 cuts those turned-down texts from about 9 to 3 without changing the cash at the end of the week. |
+| The first sale on day 1, and the first from your own harvest within 45 minutes | Days are 15 minutes. If you sleep at 10 p.m., each day is about 9½ minutes of play. The stash jar of Plumber's Choice in the closet (`FrontedProductGrams` 8) covers Lenny's quarter, so the first sale is his knock on the evening of day 1, about 7½ minutes in. The plant is ready late on day 4, so the first sale from your own harvest lands on day 5: about 44 minutes in if you stay up every day, about 15 if you sleep whenever there's nothing to do. The week playthrough measures both ([the proposal](../docs/proposals/opening-days.md)). |
 | Stop at the first rent day or after an hour | Rent is due on day 7, about an hour in. |
-| A first rent that is tight but payable | You start with $60 and rent is $160. A well-kept plant (23 g, cut the morning after it ripens) paid the rent in all 100 runs, with $104 left in a typical run when you meet hagglers halfway and $110 when you hold your price (one eviction in 100). A careless plant (14 g) paid it 66 times in 100, with about $2 left: properly tight. A neglected plant (10 g) never paid it. The careful player's margin is wider than the earlier estimate of $61, but rent is a poor lever for tightening it: at $170 the careless plant pays 0 times in 100 (it sells about three eighths, which only just covers $160), while the well-kept plant still keeps $94. Playtest before changing it. |
+| A first rent that is tight but payable | You start with $60 and rent is $160. A well-kept plant (23 g, cut the morning after it ripens) paid the rent in all 100 runs, with $104 left in a typical run when you meet hagglers halfway and $110 when you hold your price (one eviction in 100). A careless plant (14 g) paid it 66 times in 100, with about $2 left: properly tight. A neglected plant (10 g) never paid it. The careful player's margin is wider than the earlier estimate of $61, but rent is a poor lever for tightening it: at $170 the careless plant pays 0 times in 100 (it sells about three eighths, which only just covers $160), while the well-kept plant still keeps $94. Playtest before changing it. These numbers come from the selling model's own test, which has no stash jar. In the week playthrough, with the 8 g stash jar, a careful player keeps about $171 and a careless one pays every time with about $37 left. |
 | Lenny runs short before payday | At the starting price he buys 2.5 times a week and spends about 2 days a month wanting with no money left, the gap version 3's credit asks fill. |
 | Full demo: the good ending takes effort | `MovingUpSavingsUSD` is $300. Careful play with no upgrades ended the 14 days with about $50 to $150. A better lamp and a stronger strain ended with about $280 to $450. |
 
