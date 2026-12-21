@@ -11,4 +11,4 @@ Yawn,1,[You yawn],Effects,None,Light falls across the mattress.,The nudge that s
 Knock_Police,2,[Three hard knocks],Cues,None,The whole door jumps in its frame.,The first police knock. The thirty seconds start here (#273).
 Knock_PoliceLouder,2,[Harder knocking],Cues,None,The door shakes harder and the chain swings.,The middle of the thirty seconds.
 Knock_PoliceLast,2,[Pounding on the door],Cues,None,The door shakes without stopping.,The last ten seconds.
-PatrolCar,2,[A car slows down outside],Cues,None,Red and blue light crosses the ceiling once.,
+PatrolCar,2,[A car slows down outside],Cues,MS_Spot_PatrolPass,Red and blue light crosses the ceiling once.,
