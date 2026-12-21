@@ -51,7 +51,7 @@ Stage 2. Fourteen short scenes on one small set, Corvale County Jail: a booking 
 
 **The questions (75 seconds).** A detective with a folder and all day. Three questions. Four answers each time: *I want a lawyer*, answer, dodge, or lie. The lawyer answer is first in the list, always there, for everyone, and it costs nothing. The others are tempting for a reason: a dodge can show you what they already know, because the next question gives it away. A lie is written down and checked during the week ([lies are inventory](mechanics/10-lies-are-inventory.md)). Keeping quiet counts toward the Stand Up title.
 
-**One phone call (75 seconds).** Your phone is in the tray, with everyone's number in it. **You dial by hand, from memory** (list 312, one of the top picks). Two numbers are painted on the wall, the public defender and Night Heron Bail Bonds. For anyone else you have to know the number yourself: you, the player. A wrong digit gets a stranger who has a minute.
+**One phone call (75 seconds).** Your phone is in the tray, with everyone's number in it. **You dial by hand, from memory** (list 312, one of the list's own top picks). Two numbers are painted on the wall, the public defender and Night Heron Bail Bonds. For anyone else you have to know the number yourself: you, the player. A wrong digit gets a stranger who has a minute.
 
 | Who | What the call does |
 | --- | --- |
@@ -202,7 +202,7 @@ Until Update 3 the ladder stops at rung 6, and anything higher becomes a month i
 
 **Stage 3 adds** the walk home from the bus, the courthouse, house arrest, weak spots for the money evidence, and a hearing to win back what was seized. **Update 3 adds** the trial you play, five to ten minutes: pick from the jury pool, question two witnesses, choose when to object, and watch the odds move with each good question (list 576, 577). It also adds the hardest offer, giving someone up, which works on any case and follows you everywhere.
 
-**House arrest (stage 3)** deserves its own line, since it's one of your top picks (list 550). It's the one-room game again, five days, with an ankle monitor that has to charge two hours a day **from the wall socket your lamp uses.**
+**House arrest (stage 3)** deserves its own line, since it's one of the list's own top picks (list 550). It's the one-room game again, five days, with an ankle monitor that has to charge two hours a day **from the wall socket your lamp uses.**
 
 ## 4. County jail
 
