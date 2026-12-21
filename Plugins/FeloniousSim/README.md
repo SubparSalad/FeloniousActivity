@@ -95,7 +95,7 @@ With the version one numbers, a careful player weighs an exact gram in about 9 t
 | impatient | looks every 2 hours, cuts before ripe, sleeps as soon as there's nothing to do | good | the same |
 | pushy | like careful | like careful | $11 a gram and holds the price |
 
-It also plays the changes weighed in [the quiet opening days proposal](../../docs/proposals/opening-days.md) (a faster grow, shorter days, a jar of product on the shelf, sleeping through the wait and more), each 100 times for the careful, casual and careless players, on copies of the tables in memory, so trying one never changes a table.
+It also plays the changes weighed in [the quiet opening days proposal](../../docs/proposals/opening-days.md) (a faster grow, shorter days, a stash jar of product in the closet, sleeping through the wait and more), each 100 times for the careful, casual and careless players, on copies of the tables in memory, so trying one never changes a table.
 
 It fails only if the systems disagree: a gram or a cent goes missing between the harvest, the bags, the sales and the jar, a bag the scale calls exact gets a remark at the door, a reload changes the week, or version one shows any heat. The balance numbers it prints are for tuning, and never fail a test.
 

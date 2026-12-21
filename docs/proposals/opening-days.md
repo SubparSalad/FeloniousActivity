@@ -1,18 +1,18 @@
 # The quiet opening days: options and a recommendation
 
-**Status: a proposal, waiting on your decision.** Nothing in the game or the data tables changes until you choose. The ready-to-apply changes for the recommendation are on their own branch (see [Ready to apply](#ready-to-apply)).
+**Status: a proposal, waiting on your decision.** Nothing in the game or the data tables changes until you choose. The ready-to-apply changes for the recommendation are written and tested, and stay off `main` until you say yes (see [Ready to apply](#ready-to-apply)).
 
-Every number here comes from the week playthrough, which plays version one through the real plant, crafting, selling, save and heat code. Run `bash Tools/test-sim.sh` and look for the test called *ways to fill the quiet opening days*. It plays each option 100 times for a careful, a casual and a careless player, in under two seconds, without touching the tables.
+Every number here comes from the week playthrough, which plays version one through the real plant, crafting, selling, save and heat code. Run `bash Tools/test-sim.sh` and look for the test called *ways to fill the quiet opening days*. It plays each option 100 times for a careful, a casual and a careless player, in about three seconds, without touching the tables.
 
 ## The short version
 
 Version one's first four days are 37 real minutes with about one minute of things to do in them. Nothing can be sold before day 5, because the only product is a plant that ripens at 10 p.m. on day 4. And the first rent isn't tight for anyone: careful and casual players have $104 left, and careless players never pay it.
 
-**Recommendation: put a small jar on the shelf, and make sleep the way to skip a wait.**
+**Recommendation: put a small stash jar in the closet, and make sleep the way to skip a wait.**
 
-1. **A jar of 8 g of Plumber's Choice on the shelf on day 1.** This is the `FrontedProductGrams` column that already exists for the full demo, set to 8 in the `VersionOne` row with no debt. Lenny's first text can be answered, and his first knock (the "plant money" envelope) becomes the first sale, on the evening of day 1.
-2. **When nothing needs doing, Ash says so, and the mattress is right there.** Sleep already moves the clock to the next morning. The game only has to tell the player that it's how you skip a wait.
-3. **Two more "turned down" replies for each regular,** so the dry spell between the jar running out and the harvest doesn't repeat one line six times.
+1. **A stash jar of 8 g of Plumber's Choice on the closet shelf on day 1,** beside the seed packet and well away from the cash jar by the door. This is the `FrontedProductGrams` column that already exists for the full demo, set to 8 in the `VersionOne` row with no debt. Lenny's first text can be answered, and his first knock (the "plant money" envelope) becomes the first sale, on the evening of day 1.
+2. **When nothing needs doing, the game shows that the mattress skips the wait.** Sleep already moves the clock to the next morning. The [first-ten-minutes design](../first-ten-minutes.md#nudges-for-a-player-who-stalls) has the hint, without any text: by day the mattress reads "Hold E  Sleep until morning", and after 45 quiet seconds Ash yawns and sunlight falls across it.
+3. **Two more "turned down" replies for each regular,** so the dry spell between the stash jar running out and the harvest doesn't repeat one line six times.
 
 **Cost:** about half a build week (8 to 12 hours) inside features 9 and 16. No new system and no new table column.
 
@@ -60,6 +60,7 @@ Version one itself has no scripted line in days 2 to 4 at all. Pulling Plumber's
 - **Nothing to do** means awake while the plant needs nothing, no text is waiting, no bag needs making and no knock is due today. Waiting for a knock that's coming tonight is counted separately.
 - **Real minutes** use the `VersionOne` day: 15 real minutes per in-game day, awake from 7 a.m. to 10 p.m., so 9.4 real minutes a day.
 - **"Sleeps when idle"** is the extreme: the player goes to bed the moment nothing is pending, as the impatient player in PR 15 does. Real players sleep less often than that.
+- **The balance sweep** ([week one](../balance/week-one.md)) plays the same players while it changes one table number at a time. Its *as the tables stand* row matches the first row here. It doesn't try a stash jar or sleep.
 - **What it can't tell you.** Simulated players answer every text and knock at once and never get distracted, and a simulation can't say whether something is fun. It says when things happen, how much time is empty and where the money ends up. The fun check is still the judge.
 
 ## The options
@@ -74,9 +75,9 @@ A build week is about 20 hours, as in the [demo plan](../one-room-demo.md). Ever
 | C. Texts wait for the harvest (`FirstDay` 5) | none, or half a week as a proper gate | day 5, 44 min | **$37** | 0 of 100 | 0 | 36.7 min |
 | D. The starter pot holds a 1-day sprout | about 4 hours | day 4, 35 min | $104 | 100 of 100, $37 | 6 | 30.3 min |
 | E. Sleep through the wait (sleeps when idle) | about 4 hours | day 5, 7.3 min | $104 | 0 of 100 | 0 | 0.2 min |
-| F. A jar of 4 g on the shelf | about 8 hours | day 2, 16.9 min | $139 | 100 of 100, $5 | 6 | 33.4 min |
-| F. A jar of 8 g on the shelf | about 8 hours | day 1, 7.5 min | $171 | 100 of 100, $37 | 6 | 33.6 min |
-| F. A jar of 11 g on the shelf | about 8 hours | day 1, 7.5 min | $206 | 100 of 100, $69 | 3 | 30.2 min |
+| F. A stash jar of 4 g | about 8 hours | day 2, 16.9 min | $139 | 100 of 100, $5 | 6 | 33.4 min |
+| F. A stash jar of 8 g | about 8 hours | day 1, 7.5 min | $171 | 100 of 100, $37 | 6 | 33.6 min |
+| F. A stash jar of 11 g | about 8 hours | day 1, 7.5 min | $206 | 100 of 100, $69 | 3 | 30.2 min |
 | **E and F (8 g), recommended** | **about 12 hours** | **day 1, 7.5 min** | **$171** | **100 of 100, $37** | **0 to 6** | **4.8 to 33.6 min** |
 
 Careful players paid rent in all 100 weeks of every option. The full printout, with the casual player and a few more combinations, is at the end.
@@ -93,7 +94,7 @@ Set `BiologySpeed` to 24 in the `VersionOne` row of `DT_PlantRules`, and every r
 Set `RealMinutesPerGameDay` to 12.
 
 - **Gains:** free; everything is a fifth shorter, so the first sale comes at 35.5 minutes.
-- **Costs:** the quiet shrinks in proportion but keeps its shape. The knock window, the chores and the first-ten-minutes teaching all get squeezed too: a regular waits at the door for 30 real seconds instead of 37.5.
+- **Costs:** the quiet shrinks in proportion but keeps its shape. The knock window, the chores and the first-ten-minutes teaching all get squeezed too: a regular waits at the door for 60 real seconds instead of 75.
 
 ### C. Texts wait for the harvest
 
@@ -111,18 +112,20 @@ The kit's pot arrives with a seedling already a day old. Schedule I opens this w
 
 ### E. Sleep through the wait, and say so
 
-The mattress already ends the day and moves the clock to the next morning (feature 16). Add one thing: when nothing needs doing for a little while (the plant is fine, no text is waiting, no knock is due today), Ash says so, and lying down at noon is fine. Something like *"Nothing to do but wait. The mattress is right there."* How the hint looks and exactly when it shows belong to the first-ten-minutes design.
+The mattress already ends the day and moves the clock to the next morning (feature 16). Add one thing: when nothing needs doing for a little while (the plant is fine, no text is waiting, no knock is due today), the game shows that lying down at noon is fine. The [first-ten-minutes design](../first-ten-minutes.md#nudges-for-a-player-who-stalls) has worked out how, without any text: by day the mattress prompt reads "Hold E  Sleep until morning", and after 45 real seconds with nothing pending Ash yawns and a beam of sunlight falls across the mattress. Its cost is part of feature 16.
 
 - **Gains:** for a player who sleeps whenever there's nothing to do, the empty time in days 1 to 4 drops from 36.7 to 0.2 real minutes, money doesn't change, and texts that arrive while they sleep cost nothing (the regular texts again later). This is the loop Stardew Valley uses for the same four days: its first parsnips also take four days, and the player does the chores, goes to bed and wakes up to see what grew ([StrategyWiki](https://strategywiki.org/wiki/Stardew_Valley/First_Spring)). Version one's plant looks different every morning, which is the point of feature 4.
 - **Costs:** on its own it makes the first week very short (24 awake minutes to rent day for that player) and the first sale still waits for day 5. The first 7 minutes of play have no selling in them.
 
-### F. A jar on the shelf: an earlier small sale
+### F. A stash jar in the closet: an earlier small sale
 
-`FrontedProductGrams` in the `VersionOne` row goes from 0 to a few grams, and `FrontedDebtUSD` stays 0: a jar of ready buds on the shelf, labeled Plumber's Choice. The column, the name and the jar already exist for the full demo, where Plumber fronts an ounce on credit (`Tut_FrontedOunce`, version 4). Version one keeps it small and free, and doesn't say who Plumber is. Version 3 answers that when Plumber's first text arrives, and version 4 adds the bill.
+`FrontedProductGrams` in the `VersionOne` row goes from 0 to a few grams, and `FrontedDebtUSD` stays 0: a stash jar of ready buds on the closet shelf, labeled Plumber's Choice. The column, the name and the jar already exist for the full demo, where Plumber fronts an ounce on credit (`Tut_FrontedOunce`, version 4). Version one keeps it small and free, and doesn't say who Plumber is. Version 3 answers that when Plumber's first text arrives, and version 4 adds the bill.
 
-To build it: the game spawns the jar as a container holding that many grams (feature 8 already gives containers a weight, and feature 9 weighs from them), and the label's name fills `{ProductName}` until the player names their own harvest, so the naming moment stays with the first harvest. The save code already writes a container of buds, so the jar needs nothing new there.
+The [first-ten-minutes design](../first-ten-minutes.md#if-the-starter-stash-goes-in) puts it beside the seed packet, so it's found with the kit (beats S1 to S8). The cash jar is a pickle jar by the door, and the game's lines already call it *the jar*. So everything that names this one says *stash jar* or *Plumber's Choice*, and never just *the jar*.
 
-| Jar | What it covers | First sale | Careful rent | Careless rent |
+To build it: the game spawns the stash jar as a container holding that many grams (feature 8 already gives containers a weight, and feature 9 weighs from them), and the label's name fills `{ProductName}` until the player names their own harvest, so the naming moment stays with the first harvest. The save code already writes a container of buds, so the stash jar needs nothing new there.
+
+| Stash jar | What it covers | First sale | Careful rent | Careless rent |
 | --- | --- | --- | --- | --- |
 | 4 g | one eighth | Kai, day 2, 16.9 min | $139 | 100 of 100, $5 |
 | 8 g | Lenny's quarter | Lenny, day 1, 7.5 min | $171 | 100 of 100, $37 |
@@ -131,7 +134,7 @@ To build it: the game spawns the jar as a container holding that many grams (fea
 Each size leaves a little over the bag, so a careful hand can weigh an exact bag from it.
 
 - **Gains:** the selling loop that the fun check is betting on (scale, bag, door, haggle, cash jar) is taught on day 1, when the stakes are low. The story page already imagines the first sale this way: through the chain lock, to Lenny with an envelope marked "plant money", whose door scene is written for version one. The waiting days then mean something: each text turned down is now a sale the player knows the value of, which is a reason to go and look at the plant, the first thing the fun check watches for. It also makes the first rent tight but payable for a careless player, instead of impossible. And with 8 g there's a small first choice with no new system: Lenny's quarter tonight, or two eighths for whoever texts next.
-- **Costs:** the first sale isn't the player's own harvest, so it may get less of a reaction. Rent gets looser for careful players ($171 left). Rent can't fix that: at $200 careful players keep $131 but careless players can't pay at all, 0 of 100. No single number can make rent tight for both, because the $134 gap between them is the reward for growing well. On its own the jar barely shortens the quiet (36.7 to 33.6 minutes).
+- **Costs:** the first sale isn't the player's own harvest, so it may get less of a reaction. Rent gets looser for careful players ($171 left). Rent can't fix that: at $200 careful players keep $131 but careless players can't pay at all, 0 of 100. No single number can make rent tight for both, because the $134 gap between them is the reward for growing well. On its own the stash jar barely shortens the quiet (36.7 to 33.6 minutes).
 
 ### G. Plumber's lessons in version one
 
@@ -143,78 +146,77 @@ A second plant slot (#276), one early upgrade (#259), drying and curing (#17) an
 
 ### Also measured
 
-- **`StartWater` 0.4** (proposed by the first-ten-minutes design, because the soggy start teaches first-timers to overwater): the careless player pays rent 66 times in 100 with $2 left, and the careful player doesn't change. With the 8 g jar as well, the careless player ends with $69.
-- **Regulars waiting 2 hours at the door** instead of 1: nothing measured changes, because simulated players always answer at once. The economy is fine with a longer wait. How long a first-timer at the scale needs is a playtest question.
+- **`StartWater` 0.4** (proposed by the first-ten-minutes design, because the soggy start teaches first-timers to overwater): the careless player pays rent 66 times in 100 with $2 left, and the careful player doesn't change. With the 8 g stash jar as well, the careless player ends with $69. That design has asked you about it already, so it isn't one of the decisions here.
+- **Regulars waiting 2 hours at the door** instead of 1: the first-ten-minutes design has since set `DoorWaitMinutes` to 120 in the `VersionOne` row, and every number on this page was measured again with it. Nothing changed, because simulated players always answer at once. How long a first-timer at the scale needs is a playtest question.
 
 ## Recommendation
 
-**E and F together, with an 8 g jar, plus two more turned-down replies for each regular.**
+**E and F together, with an 8 g stash jar, plus two more turned-down replies for each regular.**
 
-Neither works alone. The jar fixes the first sale and gives the wait some stakes, but it barely shortens the quiet. Sleep removes the quiet, but leaves the first sale on day 5. Together the first sale lands on day 1 for every kind of player, a player who sleeps through the waits reaches their own first harvest sale at 15 real minutes, and the careless player pays rent with $37 left instead of being evicted.
+Neither works alone. The stash jar fixes the first sale and gives the wait some stakes, but it barely shortens the quiet. Sleep removes the quiet, but leaves the first sale on day 5. Together the first sale lands on day 1 for every kind of player, a player who sleeps through the waits reaches their own first harvest sale at 15 real minutes, and the careless player pays rent with $37 left instead of being evicted.
 
 The 30 to 45 minute target in the demo plan then needs new words. I'd suggest: **the first sale on day 1, and the first sale from your own harvest within 45 minutes.**
 
 **Why 8 g and not 4.** At 4 g the first sale waits until Kai on day 2, and Lenny's first door scene, the funniest in version one, is no longer the first sale. At 11 g everyone has a lot of free money and fewer texts to turn down, so the wait loses its stakes.
 
-**If you also take `StartWater` 0.4,** careless players end the week with $69 instead of $37. I'd take both and judge rent at the fun check rather than retune now. If rent turns out too loose there, the jar is the knob: 4 g with `StartWater` 0.4 puts the careless player back at $37, at the price of the first sale moving to day 2.
+**If you also take `StartWater` 0.4,** careless players end the week with $69 instead of $37. I'd take both and judge rent at the fun check rather than retune now. If rent turns out too loose there, the stash jar is the knob: 4 g with `StartWater` 0.4 puts the careless player back at $37, at the price of the first sale moving to day 2.
 
 **What to watch at the fun check:**
 
-- **Where the first reaction comes.** If testers light up at the jar sale and shrug at their own harvest, the jar is covering for the plant: shrink it to 4 g, or take it out.
+- **Where the first reaction comes.** If testers light up at the stash jar sale and shrug at their own harvest, Plumber's Choice is covering for the plant: shrink it to 4 g, or take it out.
 - **Whether they sleep.** If testers sit through empty stretches without going to bed, the hint shows too late or too quietly. If they sleep through everything and never look at the plant, it shows too soon.
-- **Whether they check on the plant without being told.** The jar sale and the turned-down texts after it are meant to make them, because now they know what each day of waiting costs.
+- **Whether they check on the plant without being told.** The stash jar sale and the turned-down texts after it are meant to make them, because now they know what each day of waiting costs.
 
 ## Ready to apply
 
-The recommended changes are on the branch [`claude/opening-days-apply`](https://github.com/SubparSalad/feloniousactivity/compare/main...claude/opening-days-apply). They aren't in a pull request, so nothing merges by itself. To apply them, open that link and click **Create pull request**. The branch changes:
+The recommended changes are written and tested, but they're kept out of the pull request that adds this page, so merging the page changes nothing in the game. After it merges they go on the branch `claude/project-thread-fli5bh` as one commit, with no pull request, so nothing merges by itself. To see them, open [the comparison with main](https://github.com/SubparSalad/feloniousactivity/compare/main...claude/project-thread-fli5bh). To apply them, click **Create pull request** on that page, or ask for them to be merged. The commit changes:
 
 - `Data/Core/DT_GameRules.csv`: `FrontedProductGrams` 8 in the `VersionOne` row, with its note. `FrontedDebtUSD` stays 0.
-- `Data/Story/DT_Barks.csv`: two more turned-down replies each for Lenny, Kai and Nadia.
-- `Data/Story/DT_StoryScenes.csv`: the jar's label, as one line you read by looking at the jar.
+- `Data/Story/DT_Barks.csv`: two more turned-down replies each for Lenny, Kai and Nadia, and a line for looking at the stash jar, so its name can be read on day 1.
+- `Data/Story/DT_StoryScenes.csv`: Plumber's version 4 line "the jar on the shelf is mine" says "the jar in the closet", so it can't mean the cash jar.
 - `Data/Story/Tokens.csv`, the demo script and the story tags, rebuilt by `python3 Tools/story.py build`.
-- The demo plan's tuning target, feature 9's note about the jar, the data README's tuning checks and the story page's decision about the fronted ounce, updated to match.
+- The demo plan's tuning target, feature 9's note about the stash jar, feature 16's note about sleep, the data README's tuning checks and the story page's decision about the fronted ounce, updated to match.
 
-The sleep hint isn't on the branch. Its line and timing belong to the first-ten-minutes design, which is being written now.
+The sleep hint isn't in the commit, because the first-ten-minutes design already has it.
 
-**To check the branch:** run `bash Tools/test-sim.sh`. The week test's *as the tables are* row then shows the first sale on day 1. There's nothing to try in the editor yet, because the jar, the scale and the mattress are features 8, 9 and 16, which aren't built.
+**To check it:** check out that branch and run `bash Tools/test-sim.sh`. The week test's *as the tables are* row then shows the first sale on day 1. There's nothing to try in the editor yet, because the stash jar, the scale and the mattress are features 8, 9 and 16, which aren't built.
 
 ## Decisions for you
 
-1. **Put a jar on the shelf in version one?** 8 g (recommended), 4 g, or no jar.
+1. **Put a stash jar of Plumber's Choice in the closet in version one?** 8 g (recommended), 4 g, or none.
 2. **Make sleep the way to skip a wait, with Ash saying so?** Recommended.
-3. **Change the tuning target** to "the first sale on day 1, and the first sale from your own harvest within 45 minutes"? Recommended if you take the jar.
+3. **Change the tuning target** to "the first sale on day 1, and the first sale from your own harvest within 45 minutes"? Recommended if you take the stash jar.
 
 ## Content rules
 
-Plumber's Choice is the design's own invented name. A web search in December 2026 found no strain or brand called that; the nearest were Plumberry and Plumber's Krack. Nobody gains anything from using product, every regular is an adult, and nothing here describes a real-world method. The jar is free in version one and carries no debt until version 4 brings Plumber's bill.
+Plumber's Choice is the design's own invented name. A web search in December 2026 found no strain or brand called that; the nearest were Plumberry and Plumber's Krack. Nobody gains anything from using product, every regular is an adult, and nothing here describes a real-world method. The stash jar is free in version one and carries no debt until version 4 brings Plumber's bill.
 
 ## The full printout
 
-From `bash Tools/test-sim.sh`, 21 December 2026. Rent columns show weeks of 100 that paid it and the cash left in a typical one. "no'd" is texts turned down before the harvest; "jar sales" is bags sold from the jar; "quiet d1-4" and "longest quiet" are real minutes with nothing to do in days 1 to 4; "awake week" is real minutes awake from day 1 to rent day.
+From `bash Tools/test-sim.sh`, 21 December 2026. Rent columns show weeks of 100 that paid it and the cash left in a typical one. "no'd" is texts turned down before the harvest; "stash sales" is bags sold from the stash jar; "quiet d1-4" and "longest quiet" are real minutes with nothing to do in days 1 to 4; "awake week" is real minutes awake from day 1 to rent day.
 
 ```
-                                                 first sale    own first   careful      casual       careless     texts  jar   quiet  longest awake
-    change (careful player unless named)         day, real min sale        rent, left   rent, left   rent, left   no'd   sales d1-4   quiet   week
-    as the tables are                            d5 44.4       d5 44.4     100 $104     100 $104       0 -        9      0     36.7   8.1     66
-    tune: BiologySpeed 24, FirstDay 4            d4 35.0       d4 35.0     100 $104     100 $37       63 $2       0      0     30.4   2.5     66
-    texts wait for the harvest (FirstDay 5)      d5 44.4       d5 44.4     100 $37      100 $37        0 -        0      0     36.7   8.1     66
-    shorter days (12 real min a day)             d5 35.5       d5 35.5     100 $104     100 $104       0 -        9      0     29.4   6.5     52
-    kit pot holds a 1-day sprout                 d4 35.0       d4 35.0     100 $104     100 $104     100 $37      6      0     30.3   8.1     66
-    sleep when there's nothing to do             d5  7.3       d5  7.3     100 $104     100 $104       0 -        0      0     0.2    0.1     24
-    tune, and sleep when idle                    d5  7.3       d5  7.3     100 $104     100 $104      63 $2       0      0     0.2    0.1     24
-    a jar of 4 g on the shelf                    d2 16.9       d5 45.0     100 $139     100 $139     100 $5       6      1     33.4   8.1     66
-    a jar of 8 g on the shelf                    d1  7.5       d5 44.4     100 $171     100 $171     100 $37      6      1     33.6   8.1     66
-    a jar of 11 g on the shelf                   d1  7.5       d5 44.4     100 $206     100 $206     100 $69      3      2     30.2   8.1     66
-    jar of 8 g, rent $200                        d1  7.5       d5 44.4     100 $131     100 $131       0 -        6      1     33.6   8.1     66
-    jar of 8 g, sleep when idle                  d1  7.5       d5 15.4     100 $171     100 $171     100 $37      0      1     4.8    2.5     32
-    pot starts less wet (StartWater 0.4)         d5 44.4       d5 44.4     100 $104     100 $104      66 $2       9      0     36.7   9.4     66
-    regulars wait 2 hours at the door            d5 44.4       d5 44.4     100 $104     100 $104       0 -        9      0     36.7   8.1     66
-    jar of 4 g, StartWater 0.4                   d2 16.9       d5 45.0     100 $139     100 $139     100 $37      6      1     33.4   9.4     66
-    jar of 8 g, StartWater 0.4                   d1  7.5       d5 44.4     100 $171     100 $171     100 $69      6      1     33.6   9.4     66
-    jar of 8 g, StartWater 0.4, sleep when idle  d1  7.5       d5 15.4     100 $171     100 $171     100 $69      0      1     4.7    1.9     32
+                                                       first sale    own first   careful      casual       careless     texts  stash quiet  longest awake
+    change (careful player unless named)               day, real min sale        rent, left   rent, left   rent, left   no'd   sales d1-4   quiet   week
+    as the tables are                                  d5 44.4       d5 44.4     100 $104     100 $104       0 -        9      0     36.7   8.1     66
+    tune: BiologySpeed 24, FirstDay 4                  d4 35.0       d4 35.0     100 $104     100 $37       63 $2       0      0     30.4   2.5     66
+    texts wait for the harvest (FirstDay 5)            d5 44.4       d5 44.4     100 $37      100 $37        0 -        0      0     36.7   8.1     66
+    shorter days (12 real min a day)                   d5 35.5       d5 35.5     100 $104     100 $104       0 -        9      0     29.4   6.5     52
+    kit pot holds a 1-day sprout                       d4 35.0       d4 35.0     100 $104     100 $104     100 $37      6      0     30.3   8.1     66
+    sleep when there's nothing to do                   d5  7.3       d5  7.3     100 $104     100 $104       0 -        0      0     0.2    0.1     24
+    tune, and sleep when idle                          d5  7.3       d5  7.3     100 $104     100 $104      63 $2       0      0     0.2    0.1     24
+    a stash jar of 4 g in the closet                   d2 16.9       d5 45.0     100 $139     100 $139     100 $5       6      1     33.4   8.1     66
+    a stash jar of 8 g in the closet                   d1  7.5       d5 44.4     100 $171     100 $171     100 $37      6      1     33.6   8.1     66
+    a stash jar of 11 g in the closet                  d1  7.5       d5 44.4     100 $206     100 $206     100 $69      3      2     30.2   8.1     66
+    stash jar of 8 g, rent $200                        d1  7.5       d5 44.4     100 $131     100 $131       0 -        6      1     33.6   8.1     66
+    stash jar of 8 g, sleep when idle                  d1  7.5       d5 15.4     100 $171     100 $171     100 $37      0      1     4.8    2.5     32
+    pot starts less wet (StartWater 0.4)               d5 44.4       d5 44.4     100 $104     100 $104      66 $2       9      0     36.7   9.4     66
+    stash jar of 4 g, StartWater 0.4                   d2 16.9       d5 45.0     100 $139     100 $139     100 $37      6      1     33.4   9.4     66
+    stash jar of 8 g, StartWater 0.4                   d1  7.5       d5 44.4     100 $171     100 $171     100 $69      6      1     33.6   9.4     66
+    stash jar of 8 g, StartWater 0.4, sleep when idle  d1  7.5       d5 15.4     100 $171     100 $171     100 $69      0      1     4.7    1.9     32
 ```
 
-A careful player's week with the 8 g jar, from the test *a careful player's week with a jar of 8 g on the shelf*:
+A careful player's week with the 8 g stash jar, from the test *a careful player's week with a stash jar of 8 g in the closet*:
 
 ```
       day 1 07:00  planted a seed (2 left)

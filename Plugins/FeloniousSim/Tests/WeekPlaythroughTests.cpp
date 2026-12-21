@@ -201,7 +201,6 @@ namespace
 		bool bSleepsWhenIdle = false;       // every kind of player goes to bed once nothing is left to do today
 		double RentUSD = 0.0;               // DT_Bills' Rent
 		float StartWater = 0.f;             // DT_PlantRules' StartWater: how wet the pot is when the seed goes in
-		int DoorWaitMinutes = 0;            // DT_GameRules': how long a regular waits at the door
 	};
 
 	FWorld WorldFor(const FVariant& Variant)
@@ -215,7 +214,7 @@ namespace
 			Out.OwnedPlantRules = Rules;
 			Out.PlantRules = Rules.get();
 		}
-		if (Variant.FirstDay > 0 || Variant.RentUSD > 0.0 || Variant.DoorWaitMinutes > 0)
+		if (Variant.FirstDay > 0 || Variant.RentUSD > 0.0)
 		{
 			auto Selling = std::make_shared<EconomySim::FSetup>(*Out.Selling);
 			for (EconomySim::FCustomer& Customer : Selling->Customers)
@@ -226,7 +225,6 @@ namespace
 			{
 				Selling->Bills[0].Amount = static_cast<FCents>(std::llround(Variant.RentUSD * 100.0));
 			}
-			Selling->Rules.DoorWaitMinutes = Variant.DoorWaitMinutes > 0 ? Variant.DoorWaitMinutes : Selling->Rules.DoorWaitMinutes;
 			Out.OwnedSelling = Selling;
 			Out.Selling = Selling.get();
 		}
@@ -1786,7 +1784,6 @@ namespace
 		{ .Name = "stash jar of 8 g, rent $200", .StashGrams = 8.f, .RentUSD = 200.0 },
 		{ .Name = "stash jar of 8 g, sleep when idle", .StashGrams = 8.f, .bSleepsWhenIdle = true },
 		{ .Name = "pot starts less wet (StartWater 0.4)", .StartWater = 0.4f },
-		{ .Name = "regulars wait 2 hours at the door", .DoorWaitMinutes = 120 },
 		{ .Name = "stash jar of 4 g, StartWater 0.4", .StashGrams = 4.f, .StartWater = 0.4f },
 		{ .Name = "stash jar of 8 g, StartWater 0.4", .StashGrams = 8.f, .StartWater = 0.4f },
 		{ .Name = "stash jar of 8 g, StartWater 0.4, sleep when idle", .StashGrams = 8.f, .bSleepsWhenIdle = true, .StartWater = 0.4f },
