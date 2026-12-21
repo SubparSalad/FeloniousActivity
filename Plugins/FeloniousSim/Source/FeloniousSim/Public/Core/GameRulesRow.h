@@ -45,6 +45,10 @@ struct FELONIOUSSIM_API FGameRulesRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
 	FName PlantRules;
 
+	/** Row name in DT_CraftRules (the crafting rules' table): grab sizes on the scale, and how skill grows. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
+	FName CraftRules;
+
 	/** Real minutes for one whole in-game day, night included. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Time")
 	float RealMinutesPerGameDay = 15.f;
