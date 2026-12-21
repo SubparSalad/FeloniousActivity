@@ -502,4 +502,4 @@ Each has a default already drawn in; change any by saying so.
 - **Sound captions off by default.** Door and phone lines always show. Switch the default on if testers miss buzzes from inside the closet.
 - **Interaction hints: Always by default.** First time only gives a cleaner screen once the controls are learned.
 - **Plain UMG now, Common UI at stage 4.** Explained in rule 9 above.
-- **Settings:** three more, on upscaling, colors and changing keys, are in [Settings and accessibility](../settings-and-accessibility.md#decisions-for-the-director).
+- **Settings:** two more, on colors and changing keys, are in [Settings and accessibility](../settings-and-accessibility.md#decisions-for-the-director).
