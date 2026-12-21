@@ -41,7 +41,7 @@ echo "Building with $("$CXX" --version | head -n 1)..."
 # The models and the save code, built exactly as Unreal builds them.
 MODEL_OBJECTS=()
 for Model in Growing/PlantModel Growing/StrainGenetics Crafting/CraftModel Economy/EconomyModel Heat/HeatModel \
-  Saving/SaveFields Saving/SaveStore Saving/SaveSections; do
+  Saving/SaveFields Saving/SaveStore Saving/SaveSections Saving/HeatSaveSections; do
   "$CXX" "${MODEL_FLAGS[@]}" "${INCLUDES[@]}" -c "$SIM/Source/FeloniousSim/Private/$Model.cpp" -o "$BUILD_DIR/$(basename "$Model").o"
   MODEL_OBJECTS+=("$BUILD_DIR/$(basename "$Model").o")
 done
@@ -57,7 +57,7 @@ printf '%s\n' '#include "Growing/PlantModelColumns.h"' '#include "Growing/Strain
 # The test files are the slow part of the build, so they compile side by side.
 # They link in this order, which is the order they run: each model's own tests
 # first, then the week-long playthrough that plays them all together.
-TEST_FILES=(PlantModelTests StrainGeneticsTests SaveTests HeatModelTests EconomyModelTests CraftModelTests WeekPlaythroughTests TestMain)
+TEST_FILES=(PlantModelTests StrainGeneticsTests SaveTests HeatModelTests HeatSaveTests EconomyModelTests CraftModelTests WeekPlaythroughTests TestMain)
 PIDS=()
 for Tests in "${TEST_FILES[@]}"; do
   "$CXX" "${TEST_FLAGS[@]}" "${INCLUDES[@]}" -c "$SIM/Tests/$Tests.cpp" -o "$BUILD_DIR/$Tests.o" &
