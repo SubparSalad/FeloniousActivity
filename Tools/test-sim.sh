@@ -1,14 +1,10 @@
 #!/usr/bin/env bash
-# Builds and runs the simulation's automated tests: the plant model grown for
-# hundreds of in-game days against the real data tables in Data/, and saving and
-# loading, crashes included. No Unreal needed, only a C++ compiler
-# (on CachyOS: sudo pacman -S --needed base-devel).
-# hundreds of in-game days, and the heat model played through whole demo runs,
-# against the real data tables in Data/. No Unreal
-# needed, only a C++ compiler (on CachyOS: sudo pacman -S --needed base-devel).
-# hundreds of in-game days, and the selling and money model played for weeks,
-# against the real data tables in Data/. No Unreal needed, only a C++ compiler
-# (on CachyOS: sudo pacman -S --needed base-devel).
+# Builds and runs the simulation's automated tests against the real data tables
+# in Data/: the plant model grown for hundreds of in-game days, saving and
+# loading with crashes included, the heat model played through whole demo runs,
+# weeks of selling, trimming and bagging thousands of times, and a whole first
+# week of demo version one played by simulated players of different skill.
+# No Unreal needed, only a C++ compiler (on CachyOS: sudo pacman -S --needed base-devel).
 # Takes a few seconds. GitHub runs it too, on every push and pull request.
 # Usage: bash Tools/test-sim.sh
 
@@ -41,35 +37,38 @@ TEST_FLAGS=(-std=c++20 -O2 -Wall -Wextra -Werror)
 INCLUDES=(-I "$SIM/Source/FeloniousSim/Public" -I "$SIM/Tests")
 
 echo "Building with $("$CXX" --version | head -n 1)..."
-"$CXX" "${MODEL_FLAGS[@]}" "${INCLUDES[@]}" -c "$SIM/Source/FeloniousSim/Private/Growing/PlantModel.cpp" -o "$BUILD_DIR/PlantModel.o"
-# The save code, also built exactly as Unreal builds it.
-SAVE_OBJECTS=()
-for source in SaveFields SaveStore SaveSections; do
-  "$CXX" "${MODEL_FLAGS[@]}" "${INCLUDES[@]}" -c "$SIM/Source/FeloniousSim/Private/Saving/$source.cpp" -o "$BUILD_DIR/$source.o"
-  SAVE_OBJECTS+=("$BUILD_DIR/$source.o")
+# The models and the save code, built exactly as Unreal builds them.
+MODEL_OBJECTS=()
+for Model in Growing/PlantModel Crafting/CraftModel Economy/EconomyModel Heat/HeatModel \
+  Saving/SaveFields Saving/SaveStore Saving/SaveSections; do
+  "$CXX" "${MODEL_FLAGS[@]}" "${INCLUDES[@]}" -c "$SIM/Source/FeloniousSim/Private/$Model.cpp" -o "$BUILD_DIR/$(basename "$Model").o"
+  MODEL_OBJECTS+=("$BUILD_DIR/$(basename "$Model").o")
 done
-"$CXX" "${MODEL_FLAGS[@]}" "${INCLUDES[@]}" -c "$SIM/Source/FeloniousSim/Private/Economy/EconomyModel.cpp" -o "$BUILD_DIR/EconomyModel.o"
 # The column checks are shared with Unreal too, so they get the strict build as well.
-printf '%s\n' '#include "Growing/PlantModelColumns.h"' '#include "Heat/HeatModel.h"' \
+printf '%s\n' '#include "Growing/PlantModelColumns.h"' '#include "Crafting/CraftModelColumns.h"' '#include "Heat/HeatModel.h"' \
   'int main() { int N = 0; const auto Count = [&N](const char*, const char*) { ++N; };' \
   '  PlantSim::ValidateRules(PlantSim::FRules{}, Count); PlantSim::ValidateStrain(PlantSim::FStrain{}, Count);' \
+  '  CraftSim::ValidateRules(CraftSim::FRules{}, Count); CraftSim::ValidateRecipe(CraftSim::FRecipe{}, Count);' \
   '  HeatSim::ValidateData(HeatSim::FData{}, Count); return N > 0 ? 0 : 1; }' \
   > "$BUILD_DIR/ColumnsCheck.cpp"
 "$CXX" "${MODEL_FLAGS[@]}" "${INCLUDES[@]}" -fsyntax-only "$BUILD_DIR/ColumnsCheck.cpp"
-"$CXX" "${TEST_FLAGS[@]}" "${INCLUDES[@]}" -c "$SIM/Tests/PlantModelTests.cpp" -o "$BUILD_DIR/PlantModelTests.o"
-"$CXX" "${TEST_FLAGS[@]}" "${INCLUDES[@]}" -c "$SIM/Tests/SaveTests.cpp" -o "$BUILD_DIR/SaveTests.o"
-"$CXX" "$BUILD_DIR/PlantModel.o" "${SAVE_OBJECTS[@]}" "$BUILD_DIR/PlantModelTests.o" "$BUILD_DIR/SaveTests.o" -o "$BUILD_DIR/sim-tests"
-"$CXX" "${MODEL_FLAGS[@]}" "${INCLUDES[@]}" -c "$SIM/Source/FeloniousSim/Private/Heat/HeatModel.cpp" -o "$BUILD_DIR/HeatModel.o"
-# The two test files are the slow part of the build, so they compile side by side.
-"$CXX" "${TEST_FLAGS[@]}" "${INCLUDES[@]}" -c "$SIM/Tests/PlantModelTests.cpp" -o "$BUILD_DIR/PlantModelTests.o" &
-plant_tests=$!
-"$CXX" "${TEST_FLAGS[@]}" "${INCLUDES[@]}" -c "$SIM/Tests/HeatModelTests.cpp" -o "$BUILD_DIR/HeatModelTests.o" &
-heat_tests=$!
-wait "$plant_tests"
-wait "$heat_tests"
-"$CXX" "$BUILD_DIR/PlantModel.o" "$BUILD_DIR/HeatModel.o" "$BUILD_DIR/PlantModelTests.o" "$BUILD_DIR/HeatModelTests.o" -o "$BUILD_DIR/sim-tests"
-"$CXX" "${TEST_FLAGS[@]}" "${INCLUDES[@]}" -c "$SIM/Tests/EconomyModelTests.cpp" -o "$BUILD_DIR/EconomyModelTests.o"
-"$CXX" "$BUILD_DIR/PlantModel.o" "$BUILD_DIR/EconomyModel.o" "$BUILD_DIR/PlantModelTests.o" "$BUILD_DIR/EconomyModelTests.o" -o "$BUILD_DIR/plant-tests"
+# The test files are the slow part of the build, so they compile side by side.
+# They link in this order, which is the order they run: each model's own tests
+# first.
+TEST_FILES=(PlantModelTests SaveTests HeatModelTests EconomyModelTests CraftModelTests TestMain)
+PIDS=()
+for Tests in "${TEST_FILES[@]}"; do
+  "$CXX" "${TEST_FLAGS[@]}" "${INCLUDES[@]}" -c "$SIM/Tests/$Tests.cpp" -o "$BUILD_DIR/$Tests.o" &
+  PIDS+=($!)
+done
+for Pid in "${PIDS[@]}"; do
+  wait "$Pid"
+done
+TEST_OBJECTS=()
+for Tests in "${TEST_FILES[@]}"; do
+  TEST_OBJECTS+=("$BUILD_DIR/$Tests.o")
+done
+"$CXX" "${MODEL_OBJECTS[@]}" "${TEST_OBJECTS[@]}" -o "$BUILD_DIR/sim-tests"
 
 echo
 SIM_REPO_ROOT="$REPO_ROOT" "$BUILD_DIR/sim-tests"

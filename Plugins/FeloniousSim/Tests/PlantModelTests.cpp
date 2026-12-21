@@ -949,25 +949,3 @@ SIM_TEST("empty or nonsense data can't crash the model or produce broken numbers
 	ValidateRules(Broken, [&Problems](const char*, const char*) { ++Problems; });
 	EXPECT_TRUE(Problems == 2, "the rules check catches a backwards water band and backwards grades");
 }
-
-int main()
-{
-	int Failed = 0;
-	for (const SimTest::FTestCase& Test : SimTest::AllTests())
-	{
-		SimTest::FailuresInCurrentTest() = 0;
-		std::printf("%s\n", Test.Name);
-		Test.Run();
-		if (SimTest::FailuresInCurrentTest() > 0)
-		{
-			++Failed;
-			std::printf("  FAILED\n");
-		}
-		else
-		{
-			std::printf("  ok\n");
-		}
-	}
-	std::printf("\n%d of %zu tests passed.\n", static_cast<int>(SimTest::AllTests().size()) - Failed, SimTest::AllTests().size());
-	return Failed == 0 ? 0 : 1;
-}

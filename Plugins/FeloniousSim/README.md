@@ -7,6 +7,9 @@ The game's simulation code: the plant, and the heat that builds up around the pl
 The game's simulation code: the plant, and selling and money. It is a plugin inside the project, so it can grow on its own and be tested without opening Unreal.
 
 **Status:** the plant model and the selling model are written and tested (`bash Tools/test-sim.sh`, 52 tests). The Unreal parts (the three components and the data table rows) have not been built in Unreal yet. The plugin is switched off until build week 5, so it can't break the project before then. The economy component waits for build week 14, when the phone starts buzzing.
+The game's simulation code: the plant, and crafting (trimming, weighing and bagging, and every later recipe). It is a plugin inside the project, so it can grow on its own and be tested without opening Unreal.
+
+**Status:** the plant model and the crafting model are written and tested (`bash Tools/test-sim.sh`, 54 tests). The Unreal parts (the plant's two components and the data table rows) have not been built in Unreal yet, and crafting has no Unreal parts yet: its row structs are in [Data/row-structs.md](../../Data/row-structs.md), and its component comes in build weeks 10 to 12. The plugin is switched off until build week 5, so it can't break the project before then.
 
 ## What's in it
 
@@ -26,11 +29,15 @@ The game's simulation code: the plant, and selling and money. It is a plugin ins
 | Economy data rows | `Public/Core/GameRulesRow.h` and `Public/Economy/EconomyDataRows.h` | The row types for `DT_GameRules` and the economy tables, and the types Blueprints see of orders, events and the day's summary. |
 | Economy component | `Public/Economy/EconomyComponent.h` | Goes on the game state. Runs selling and money on the server and sends every player the cash, the price, the open orders and what just happened. |
 | Tests | `Tests/` | Grows every strain for hundreds of in-game days, plays 100 first weeks of selling from seed to rent, and checks the results. |
+| Crafting model | `Public/Crafting/CraftModel.h` and `Private/Crafting/CraftModel.cpp` | The rules of crafting in plain C++: a recipe's hands-on steps each score a number against a target window, add up to a finish from 0 to 1, can set off a hazard if overdone, and give practice toward a skill. Also version one's scale: handfuls, pinches and crumbs onto the pan, a reading rounded to the scale's step, and a sealed bag that keeps its true weight and the batch's report card. |
+| Crafting data checks | `Public/Crafting/CraftModelColumns.h` | The same kind of checks for `DT_Recipes`, `DT_RecipeSteps` and `DT_CraftRules`. |
+| Tests | `Tests/` | Grows every strain for hundreds of in-game days, then trims and bags the harvest hundreds of times, and checks the results. |
 
 The numbers live in CSV files at the top of the repository, never in the code. The plant reads two:
 
 - `Data/Growing/DT_PlantStrains.csv`: one row per strain (how fast it grows, how big, how strong, how thirsty).
 - `Data/Growing/DT_PlantRules.csv`: the rules of biology, one row per game mode. `VersionOne` is the first playable version (plants grow 20 times faster than real, no plant food, the harvest comes off dry). `Demo` is the full one-room demo (10 times faster). `Standard` is for the full game (3.5 times faster).
+- `Data/Crafting/`: recipes, their steps, the items they use and make, and the crafting rules (grab sizes and skill), described in [Data/README.md](../../Data/README.md#crafting).
 
 ## How the plant works, in short
 
@@ -70,6 +77,15 @@ The selling model reads `Data/Core/DT_GameRules.csv` (the `VersionOne` row) and 
 - **The jar and rent.** Sales go into the jar. The phone reminds you the morning before rent, and rent comes out when its day ends. If the jar is short the run ends with an eviction (`EvictionDaysLate` 0 in version one).
 - **Lines.** Every event names the situation in `Data/Story/DT_Barks.csv` to pick a line from, such as `Haggle` or `Thanks`.
 - **Same seed, same week.** One random stream drives who texts when and who walks, and it is saved, so loading a save can't re-roll a customer walking away. Ticking the clock every minute, every hour or jumping a whole night gives exactly the same result.
+## How crafting works, in short
+
+- **One number per step.** Every hands-on step ends in one number: grams on the pan, the share of clean cuts, how hard you levered. Inside the perfect band it scores 1, at the window's edge 0, and a straight line between.
+- **Finish.** The steps add up to a finish from 0 to 1. A clean trim gives the batch a better Look; a careful stash conceals better.
+- **Hazards come from overdoing.** Lever the board too hard and it cracks loudly (heat); leave the noodles on and the smoke alarm goes off. Falling short only costs quality.
+- **Weighing is honest.** The scale rounds to its step, but the bag remembers its true weight, so a light bag is found out by the customer, not by the scale. Skill never stretches weighing.
+- **Skill from version 4.** Practice raises a skill that widens windows and speeds the work. Version one grows none.
+
+With the version one numbers, a careful player weighs an exact gram in about 9 taps, an eighth in about 11 and a quarter in about 15.
 
 ## Run the tests on your PC
 
@@ -80,6 +96,7 @@ bash Tools/test-sim.sh
 It needs a C++ compiler, which CachyOS has once `base-devel` is installed (`sudo pacman -S --needed base-devel`). It takes a few seconds and ends with `56 of 56 tests passed.` GitHub runs it on every push too.
 It needs a C++ compiler, which CachyOS has once `base-devel` is installed (`sudo pacman -S --needed base-devel`). It takes a few seconds and ends with `61 of 61 tests passed.` GitHub runs it on every push too.
 It needs a C++ compiler, which CachyOS has once `base-devel` is installed (`sudo pacman -S --needed base-devel`). It takes a few seconds and ends with `52 of 52 tests passed.` GitHub runs it on every push too.
+It needs a C++ compiler, which CachyOS has once `base-devel` is installed (`sudo pacman -S --needed base-devel`). It takes a few seconds and ends with `54 of 54 tests passed.` GitHub runs it on every push too.
 
 ## Switch it on in Unreal (build week 5)
 

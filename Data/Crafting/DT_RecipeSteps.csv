@@ -1,0 +1,7 @@
+Name,Version,Recipe,StepOrder,DisplayName,Control,TargetSource,Target,PerfectBand,Window,HazardBeyond,Hazard,bHazardRuinsOutput,QualityWeight,Notes
+Trim_Hand_1,1,Trim_Hand,1,Trim the buds,Trim,Fixed,1,0.1,0.7,0,None,False,1,"The value is the share of clean cuts in the trim mini-game, from 0 to 1. Nine clean cuts in ten is perfect."
+Bag_Zip_1,1,Bag_Zip,1,Weigh,Weight,Order,0,0.05,0.5,0,None,False,0,"Grams on the pan against the order. Within PerfectBand the bag is exact. Weighing is a measurement, so skill never widens it, and it counts only as practice."
+Build_FloorStash_1,2,Build_FloorStash,1,Lift the board,Force,Fixed,1,0.15,0.8,0.5,LoudWork,False,1,"The value is how hard you lever, where 1 is just right. Past 1.5 the board cracks loudly but the stash still gets built."
+Build_FloorStash_2,2,Build_FloorStash,2,Set it flush,Finish,Fixed,1,0.05,0.5,0,None,False,2,"The value is how flush the board sits, from 0 to 1. Counts twice as much as lifting."
+Bag_Mylar_1,4,Bag_Mylar,1,Weigh,Weight,Order,0,0.05,0.5,0,None,False,0,"As Bag_Zip_1."
+Cook_Noodles_1,5,Cook_Noodles,1,Take it off the heat,Time,Fixed,20,3,12,10,SmokeAlarm,True,1,"The value is real seconds on the heat in the mini-game. Ten seconds past the target and it burns."
