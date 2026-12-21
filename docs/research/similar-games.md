@@ -195,7 +195,7 @@ The earlier research's top pick was building for roleplay servers (O12, #106), b
 - Rockstar has not announced a PC version, an online mode, private servers or roleplay support for it. A PC version in early 2027 is only a rumor ([LOW.MS](https://low.ms/blog/gta-6-online-pc-release-whats-confirmed)).
 - Rockstar publicly backs NoPixel, the biggest GTA roleplay server, and NoPixel is coming to the Rockstar Games Launcher ([TweakTown](https://www.tweaktown.com/news/107861/rockstar-confirms-partner-for-grand-theft-auto-6-roleplaying/index.html)).
 
-Our Early Access is planned for months 24 to 36, so about two to three years away. If GTA VI reaches PC with official roleplay before then, roleplay players will have a free choice they already know. **Keep #106, but don't make it the main reason to buy the game.** The case, the consequences and the hands-on feel are hooks GTA doesn't have.
+Our Early Access is planned for months 25 to 37, so about two to three years away. If GTA VI reaches PC with official roleplay before then, roleplay players will have a free choice they already know. **Keep #106, but don't make it the main reason to buy the game.** The case, the consequences and the hands-on feel are hooks GTA doesn't have.
 
 ## Gaps Felonious Activity can fill
 
@@ -219,7 +219,7 @@ These are recommendations for your call. None of them changes the design doc unt
 3. **Keep stage 1 as planned.** The hands-on sims prove the one-room loop can sell. The fun check in week 24 is the right test.
 4. **Price at $15 to $20 for Early Access.** That's where every hit in this research sits.
 5. **Stability is a feature.** Saves that never break (#95) beat new content in reviews.
-6. **Move the solo cop career (L30) earlier?** The single-player cop games sold as well as most crime games. It reuses the same systems and doesn't need big servers. This is a scope question for later, not for stage 1.
+6. **Move the solo cop career (L30) earlier?** The single-player cop games sold as well as most crime games. It reuses the same systems and doesn't need big servers. This is a scope question for later, not for stage 1. *Decided on 21 December 2026: a one-hour test after stage 2, then decide ([the design](../proposals/solo-cop-career.md)).*
 7. **Roleplay servers (#106) are a bonus, not the pitch.** GTA VI may reach PC with official roleplay before our Early Access.
 8. **Plan the free demo around a moment.** Cash Cleaner's seasonal demo and Next Fest drove its wishlists. That belongs with the demo and Early Access plan (#221).
 9. **Watch DRUG Schedule.** Its pitch (empty room, burner phone, fronts, snitches, undercover agents, crews of 4) is closest to ours, and it will be free.
