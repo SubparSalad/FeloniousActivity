@@ -84,7 +84,10 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Economy")
 	void AdvanceGameMinutes(int32 Minutes);
 
-	/** Sets your price per gram, in dollars, kept within the game rules' limits. Returns the price set. Server only. */
+	/**
+	 * Sets your price per gram, in dollars, kept within the game rules' limits. Returns the price set.
+	 * A price that isn't a real number is refused and the price stays as it was. Server only.
+	 */
 	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Economy")
 	float SetPricePerGram(float PricePerGramUSD);
 
@@ -93,11 +96,19 @@ public:
 	bool AnswerOrder(int32 OrderId, bool bAccept);
 
 	/**
-	 * Hands a bag through the door chain to the customer of this order. Grams is what the bag
-	 * really weighs; Grade comes from the batch's report card. Server only.
+	 * Hands a sealed bag through the door chain to the customer of this order. The bag is the
+	 * server's own (the one the player holds), so its true weight and sealed grade are what the
+	 * customer gets, whatever any player's game says. The handover ability calls this. Server only.
 	 */
-	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Economy")
-	EEconomyOfferResult OfferBag(int32 OrderId, float Grams, EProductGrade Grade = EProductGrade::Good);
+	EEconomyOfferResult OfferSealedBag(int32 OrderId, const CraftSim::FBag& Bag);
+
+	/**
+	 * Test key: hands over a made-up bag of these grams and grade. Gameplay never calls this,
+	 * because a weight passed in from a Blueprint could be anything the player's game says;
+	 * the handover uses Offer Sealed Bag. Server only.
+	 */
+	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Economy|Debug")
+	EEconomyOfferResult DebugOfferBag(int32 OrderId, float Grams, EProductGrade Grade = EProductGrade::Good);
 
 	/** Answers a counter-offer: hold your price (they may walk) or meet in the middle (they pay). Server only. */
 	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Economy")
@@ -115,7 +126,7 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Economy")
 	static float BagPriceUSD(float PricePerGramUSD, float Grams);
 
-	/** Test key for the rent checks: sets the cash in the jar, in dollars. Server only. */
+	/** Test key for the rent checks: sets the cash in the jar, in dollars. An amount that isn't a real number is refused. Server only. */
 	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Economy|Debug")
 	void DebugSetCash(float CashUSD);
 
@@ -158,6 +169,7 @@ protected:
 
 private:
 	bool HasServerAuthority() const;
+	EEconomyOfferResult OfferModelBag(int32 OrderId, const EconomySim::FBag& Bag);
 	bool LoadRows();
 	void Publish(const EconomySim::FEvents& Events);
 	FEconomyEvent ToBlueprintEvent(const EconomySim::FEvent& Event) const;

@@ -132,7 +132,7 @@ These steps are also written ahead of time and haven't been tried in the editor 
 2. **Give the game an economy.** It belongs on the game state Blueprint, so every player gets it. Until the project has one, make a stand-in: in the Content Browser, **Add → Blueprint Class → Actor**, named `BP_EconomyTest`. In its **Class Defaults** tick **Replicates** and **Always Relevant**. Click **Add** and add **Economy**. In its Details panel set **Game Rules** to `DT_GameRules` / `VersionOne`, and **Customers**, **Package Sizes**, **Grade Prices** and **Bills** to the four economy tables. Set **Seed** to `1`, so the week below plays the same every time. Drag `BP_EconomyTest` into the level.
 3. **Play a week with the test clock.** Tick **Run Own Clock** and set **Real Seconds Per Game Hour** to `0.5` (a game day every 12 seconds). In the Event Graph, select the Economy component and add its **On Economy Event**. Drag off **Event**, choose **Break Economy Event**, and add a **Switch on EEconomyEventType** on **Type**:
    - **Order Texted:** call **Answer Order** with the event's **Order Id** and **Accept** ticked.
-   - **Visitor Arrived:** call **Offer Bag** with the **Order Id**, **Grams** `7` and **Grade** Good.
+   - **Visitor Arrived:** call **Debug Offer Bag** with the **Order Id**, **Grams** `7` and **Grade** Good. It's a test key that makes up a bag; the real handover passes the bag the player holds.
    - **Haggle Started:** call **Answer Haggle** with the **Order Id** and **Hold Price** unticked (meet in the middle).
 
    Before the switch, **Print String** the event's **Type**, **Customer**, **Line**, **Bag Line** and **Amount USD** (join them with an **Append** node). Also add **On View Changed** and print its **Day** and **Cash USD**. Press **Play**. With seed 1 you should see:
@@ -143,9 +143,9 @@ These steps are also written ahead of time and haven't been tried in the editor 
 
    If the numbers differ, check that Seed is 1 and the tables were imported from the CSV files unchanged, then ask Claude.
 4. **Miss the rent.** After **Event BeginPlay**, add a **Delay** of `75` seconds, then call **Debug Set Cash** with `0`. Play again: Lenny's $67 on day 7 isn't enough, so when day 7 ends you see `BillMissed`, then `Evicted` (line `EvictedPlain`), and after that no more events come: the run is over. Remove the Delay when you're done.
-5. **Two players.** Set **Number of Players** to 2 and **Net Mode** to **Play As Listen Server**. Both windows should print the same events and the same cash, the server's lines starting with `Server:` and the other's with `Client 1:`. Only the server answers orders: in the client window, the Answer Order, Offer Bag and Answer Haggle calls do nothing, which is correct. Players will act through the phone and the door, using server-checked abilities, later.
+5. **Two players.** Set **Number of Players** to 2 and **Net Mode** to **Play As Listen Server**. Both windows should print the same events and the same cash, the server's lines starting with `Server:` and the other's with `Client 1:`. Only the server answers orders: in the client window, the Answer Order, Debug Offer Bag and Answer Haggle calls do nothing, which is correct. Players will act through the phone and the door, using server-checked abilities, later.
 
-Selling isn't joined to the rest yet. The scale and the bags (build weeks 11 and 12) will pass each bag's real weight and grade to **Offer Bag**. The game clock (build week 4) will call **Advance To Minute** instead of the test clock. The save system will save the economy's state through `GetModel` and `RestoreModel` when both are merged.
+Selling isn't joined to the rest yet. The scale and the bags (build weeks 11 and 12) will hand the server's own sealed bag to `OfferSealedBag` in C++, so the customer always gets the bag's true weight and sealed grade, never a number from a player's game. The game clock (build week 4) will call **Advance To Minute** instead of the test clock. The save system will save the economy's state through `GetModel` and `RestoreModel` when both are merged.
 
 ## What hasn't been tested in Unreal yet
 

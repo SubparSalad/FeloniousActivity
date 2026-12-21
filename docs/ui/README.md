@@ -276,7 +276,7 @@ E on the door opens it as far as the chain. The customer talks; their lines are 
 | Choose | Click, or 1 and 2 | D-pad and A |
 | Close the door (send them away) | E | X |
 
-Handing over is a world action, not a button: hold a bag, look at the gap, press. That asks the server to **Offer Bag** with the bag's true grams, and the result picks the next line.
+Handing over is a world action, not a button: hold a bag, look at the gap, press. That asks the server to hand over the bag the player holds (`OfferSealedBag`, which reads the bag's true grams and grade on the server), and the result picks the next line.
 
 **Build it in UMG:** `WBP_DoorChoices` is a dark panel with one Text and two Buttons, shown when an order's status becomes `Haggling` and removed when it changes. While it's up, the mouse cursor shows and the camera stops turning (**Set Input Mode Game and UI**, **Set Ignore Look Input**). Choosing sends **Answer Haggle** through the server.
 
