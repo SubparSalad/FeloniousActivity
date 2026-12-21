@@ -4,7 +4,7 @@ How version one of the one-room demo teaches itself: what the player sees when t
 
 Nothing here is a feature of its own. Each piece goes in with the build-order feature it belongs to ([what this adds to the build order](#what-this-adds-to-the-build-order)). Version one has no tutorial texts: Plumber's lessons by text (#217) and the short goal list (#220) arrive in version 3 and sit on top of this design, which stays the fallback underneath them.
 
-**Who owns what.** This page covers *how* things are taught. *When* things happen (grow speed, when the regulars first text, anything added to fill the opening days) belongs to the pacing work in [Fix the quiet opening days](https://claude.ai/code/project/chan_015x7V93tZq3mJE9Bd72uo1S?thread=cmsg_015x7V93tZq3mJE9Bd72uo1SNpcPJVPKRXN2jR5XBNDk83). Every beat below starts from a game event, not a clock time, so it survives that tuning. The room's measurements come from the room layout, the screens from the phone and HUD spec, and the networking from the co-op plan; where those differ from this page, they win.
+**Who owns what.** This page covers *how* things are taught. *When* things happen (grow speed, when the regulars first text, anything added to fill the opening days) belongs to the pacing work in [Fix the quiet opening days](https://claude.ai/code/project/chan_015x7V93tZq3mJE9Bd72uo1S?thread=cmsg_015x7V93tZq3mJE9Bd72uo1SNpcPJVPKRXN2jR5XBNDk83). Every beat below starts from a game event, not a clock time, so it survives that tuning. The room's measurements come from the room layout, the screens from the [screens spec](ui/README.md), and the networking from the multiplayer plan; where those differ from this page, they win.
 
 ## The short version
 
@@ -56,7 +56,7 @@ No text appears until the player looks at something they can use.
 
 ## Beat by beat, without a starter stash
 
-Times are for a typical first-timer. "If they don't" is the world's nudge for a player who stalls; the [stall rules](#nudges-for-a-player-who-stalls) are below.
+Times are for a typical first-timer. A player who stalls on a step gets a nudge from the world, never a message; the [stall rules](#nudges-for-a-player-who-stalls) are below.
 
 | # | When (real, game) | What happens | What it teaches | How the world teaches it | Prompt | Event |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -72,6 +72,8 @@ Times are for a typical first-timer. "If they don't" is the world's nudge for a 
 | 10 | 9:22, 10 p.m. | Night | Sleep is how you move on | The window goes dark. The closet light falls across the mattress, which is now the second-brightest thing in the room | "Hold E  Sleep" | |
 | 11 | about 9:30 | Sleep, then the summary | The day has a result | The summary shows money in and out, bags, product and days to rent, then one money line and one plant line. Day one: "Day one. You own a plant, a lamp and a small amount of hope." The game saves | | |
 | 12 | about 9:45, day 2, 7 a.m. | The morning reveal | Sleeping grows the plant, and the lamp needs checking | The player wakes facing the closet again. The plant has roughly doubled overnight, from about 6 cm to 14 cm, and is visibly closer to the lamp | | |
+
+Without the jar, a regular's first text can still arrive from 10 a.m. (`OrderTextFirstHour`, 1:52 real) on day 1, before there's anything to sell. The phone handles that as described [below](#if-the-starter-stash-goes-in).
 
 Twelve beats, six new actions (open, pick up, use what you hold, pour, the lamp chain, sleep), two readings (the note, the phone) and one payoff (the sprout). Beat 12 repeats every morning: waking facing the plant and the lamp is how a player learns to re-check the lamp's height each day, which turns out to be worth 4 to 5 g at harvest ([measured](#measured-what-first-timer-habits-do-to-the-first-harvest)).
 
@@ -171,7 +173,7 @@ The summary's plant line only ever names one thing, the most urgent. Its order: 
 
 ### Nudges for a player who stalls
 
-A step counts as stalled when the player has been awake for its stall time without finishing it. The world then plays one nudge at the object that comes next. A nudge is a sound and a small movement, never text. Each nudge plays once per day, and the timer starts again after every sleep.
+A step counts as stalled when the player has been awake for its stall time without finishing it. The world then plays one nudge at the object that comes next. A nudge is a sound and a small movement, never text. Each nudge plays once per day unless its row says otherwise, and the timers start again after every sleep.
 
 | Step | Done on | Stall after | Nudge |
 | --- | --- | --- | --- |
@@ -223,7 +225,7 @@ Small additions to features that are already in [the build order](one-room-demo.
 | Feature | What onboarding adds | Add to its **Done when** |
 | --- | --- | --- |
 | 1. The studio and its closet | Host start beside the mattress facing the closet; Guest start inside the door; the closet door starts ajar; the welcome note on the fridge in the first view; the jar visible from the door; a tap to fill the can (version one's room list has no sink, and the can needs refilling) | The first frame shows the closet's light, the table and the clock |
-| 2. Pick up and use | The prompt with key and verb, the greyed reason and the first-use second line, each player's own. E picks up and puts down, LMB uses what you hold | Looking at the scale with nothing to weigh shows "Nothing to weigh yet". The second line shows once per player |
+| 2. Pick up and use | The prompt with key and verb, the greyed reason and the first-use second line, each player's own. E picks up and puts down, LMB uses what you hold | Looking at the scale with nothing to weigh shows "Nothing to weigh yet". The second line shows until that player has done the action once |
 | 3. Time passes | Waking facing the closet every morning; `PassOutHour` | Staying up past 2 a.m. ends the day with the passed-out line |
 | 4. One plant | Soil and seed as two uses; the sprout's crack and leaves; the leftover seeds on the shelf | The sprout appears about two real minutes after planting, with a sound |
 | 5. Plant health | Soil color follows the pot's water. Soaked and thirsty look different in the soil, while the leaves droop for both | Standing at the closet door, a tester can tell a soaked pot from a dry one without picking it up |
@@ -240,6 +242,14 @@ Small additions to features that are already in [the build order](one-room-demo.
 | 17. Sounds | The cues this page needs that aren't in the placeholder set yet: lamp hum, closet creak, soil pour, seed pat, sprout crack, overflow drip, can-spout drip, chain clank, door open and close, yawn | Every nudge and every first-time feedback makes a sound |
 
 **A first-timer test at both checkpoints.** At Checkpoint A (week 9) and Checkpoint B (week 18), hand the game to one person who hasn't seen it. Tell them only that rent is due, and watch for 15 minutes without helping. Write down where they stall. It's a small rehearsal of the fun check that catches teaching problems months earlier. Use a different person each time, because someone who has played once can't be a first-timer again.
+
+**A two-player check,** once features 1 to 7 are in. Set two players and Play As Listen Server, and put the windows side by side.
+
+1. Window 2 starts inside the front door, looking down the room at player 1 and the lit closet.
+2. Open the closet in window 1. Window 2 sees it open, and the closet's nudge never plays in either window afterwards.
+3. Adjust the lamp chain in window 1, then look at it in window 2. Window 2 still shows the "Wheel  Raise or lower" line, because it hasn't used the chain yet.
+4. Pour in window 1. Window 2 sees the stream, the soil darkening and the drip at full.
+5. Lie on the mattress in window 1 only. The day doesn't end until window 2 is in bed too, and then both windows show the same summary.
 
 ## Measuring it at the fun check
 
