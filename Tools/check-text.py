@@ -35,7 +35,8 @@ DATA = ROOT / "Data"
 STRUCT_FILES = [DATA / "row-structs.md", *sorted(ROOT.glob("Plugins/*/Source/**/Public/**/*.h")),
                 *sorted(ROOT.glob("Source/**/*.h"))]
 
-# FString columns that players never see. Add a column here only if that is true of it.
+# FString columns that players never see, or that read the same in every language.
+# Add a column here only if one of those is true of it.
 NOT_SHOWN = {
     "Notes",        # designer notes
     "VoiceCard",    # how a voice should sound, for whoever makes it
@@ -43,6 +44,8 @@ NOT_SHOWN = {
     "SeenAs",       # what the room shows when a sound plays, for the builder
     "DefaultValue", # a setting's starting value, which the code compares
     "Value",        # what a setting's choice saves; DisplayName is what players read
+    "Number",       # a phone number: the same digits in every language
+    "HelpedByEvent",# an event's name, for the code
 }
 # The dialogue tables have no structs yet (Data/Story/README.md lists their types).
 STORY_TEXT = {"Line", "Choice1", "Choice2", "Choice3", "DisplayName", "ContactName"}
@@ -80,7 +83,7 @@ def main():
                 shown.add(field)
             elif field not in NOT_SHOWN:
                 problems.append(f"{path}, {name}.{field}: is an FString, so Unreal can't translate it. Make it an FText. "
-                                "If players never see it, add it to NOT_SHOWN in Tools/check-text.py.")
+                                "If players never see it, or it's the same in every language, add it to NOT_SHOWN in Tools/check-text.py.")
     if structs < 10:
         problems.append(f"Only {structs} row structs were found, so this check isn't seeing the C++ files.")
 

@@ -6,7 +6,7 @@ The demo ships in English. This page is about not closing the door: a few habits
 
 ## The short version
 
-- **The tables are ready.** All 2,000 or so pieces of text a player can read sit in columns Unreal can translate. `python3 Tools/check-text.py` now checks that on every push, because the mistake is invisible in English.
+- **The tables are ready.** Every piece of text a player can read sits in a column Unreal can translate. `python3 Tools/check-text.py` now checks that on every push, because the mistake is invisible in English.
 - **One plan had to change.** The phone log was going to keep finished English sentences on the server. That would fix one language into every save, and into every guest's phone in co-op. It has to keep *which line* and *which values*, and let each player's PC write the sentence. The build weeks and the multiplayer plan now say so.
 - **Row names are forever.** `Lenny_Order_01` is how Unreal will match a line to its translation. Never rename or reuse one.
 - **Two real bugs in the English turned up on the way.** Lenny's and Nadia's order texts would start with a small letter ("Good evening. a quarter of the Kevin please"), and Plumber could say "1 days". The second is fixed. The first needs one rule in the helper that fills in the words, now in week 13.
@@ -26,7 +26,7 @@ It goes wrong in three ways, and all three look perfect in English:
 
 | Question | Answer |
 | --- | --- |
-| Is any player text stored as a String? | No. Of the 45 row types, only notes, voice directions, color codes and saved values are Strings |
+| Is any player text stored as a String? | No. Of the 60 row types, only notes, voice directions, color codes, phone numbers and names for the code are Strings |
 | Does any line hold a character that breaks Unreal's fill-in step? | No backticks, and no `|` after a `{Token}` |
 | Do our `{Tokens}` match Unreal's own format? | Yes, exactly. **Format Text** uses the same braces |
 | Is any sentence built in C++ code? | No. The plugin sends names of lines, never words |
@@ -41,7 +41,7 @@ It goes wrong in three ways, and all three look perfect in English:
 | of which version one | 1,100 |
 | Everything a version one player can read, with menus, gear and settings | 1,600 |
 | The whole demo | 16,500 |
-| Also in the tables but not in the demo (skills, contacts, the case, the town) | 1,800 |
+| Also in the tables but not in the demo (skills, contacts, the town, the case and what follows an arrest) | 6,200 |
 
 ## The phone log keeps the line, not the sentence
 

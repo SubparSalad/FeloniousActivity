@@ -20,7 +20,7 @@ The C++ row structs that Unreal needs to read these files, with a one-line meani
 | [Economy/DT_Seeds.csv](Economy/DT_Seeds.csv) | Strains as the shop sells them: name, price, seller, smell family. | Short Notice | Quiet Neighbor, Rent Party, Bagseed (v4) |
 | [Economy/DT_Bills.csv](Economy/DT_Bills.csv) | Bills on a schedule. | Rent | Electricity (v2) |
 | [Economy/DT_TrustEvents.csv](Economy/DT_TrustEvents.csv) | What regulars remember: how each thing you do changes their trust and word of mouth, how fast the memory fades, and which lines it colors while it's vivid. Row names are the memory's name in the code. | none | 16 memories (v3) |
-| [Economy/DT_TrustRules.csv](Economy/DT_TrustRules.csv) | How regulars remember, and what trust changes: how many memories they keep, when a memory colors a line, what counts as on time, and how trust moves orders, prices, walk-outs, tips, referrals and credit. One row, `Demo`. Memory is off until its version. | not used | `Demo` (v3) |
+| [Economy/DT_TrustRules.csv](Economy/DT_TrustRules.csv) | How regulars remember, and what trust changes: how many memories they keep, when a memory colors a line, what counts as on time, how trust moves orders, prices, walk-outs, tips, referrals and credit, and how far from a regular's starting trust their lines turn wary or loyal. One row, `Demo`. Memory is off until its version. | not used | `Demo` (v3) |
 | [Growing/DT_Equipment.csv](Growing/DT_Equipment.csv) | Every item of gear: the starter kit, room items and upgrades, with price, power, noise, light and smell numbers. Crafting stations and tools are rows here too. | 10 starter items | 7 in v2, 12 in v4, 1 in v5 |
 | [Audio/DT_Soundscape.csv](Audio/DT_Soundscape.csv) | What music and background sound plays when: its hours, weather, heat, the place it comes from, how loud and how often. Explained in [the audio direction](../docs/audio/README.md). | 15 rows (optional, except the lamp hum) | 11 in v2, 14 in v5, 3 in v6 |
 | [Heat/DT_HeatEvents.csv](Heat/DT_HeatEvents.csv) | What raises heat, by how much, and how fast it fades. Crafting hazards are rows here too. | none | 15 events (v2), 1 (v5) |
@@ -50,6 +50,25 @@ The C++ row structs that Unreal needs to read these files, with a one-line meani
 | [Progression/DT_Backgrounds.csv](Progression/DT_Backgrounds.csv) | Character creation's starting place, family money and ties (#82 to #94). |
 | [Progression/DT_Traits.csv](Progression/DT_Traits.csv) | Perks and flaws (#207). |
 | [Progression/DT_Titles.csv](Progression/DT_Titles.csv) | Titles others see, earned from how you work (#251). |
+
+**After an arrest** (stage 2 and later; design in [docs/after-the-arrest.md](../docs/after-the-arrest.md)). Nothing in the game reads these yet. Every row has a `Release`, and `python3 Tools/caught.py` plays the numbers and prints how a week on bail ends.
+
+| File | What it holds |
+| --- | --- |
+| [Custody/DT_CustodyRules.csv](Custody/DT_CustodyRules.csv) | The main numbers: days on bail, appointments a day, day-work pay, how bail adds up, the odds in court, strikes and prison time. One row for each row of `DT_CaseRules`, with the same name. |
+| [Custody/DT_CustodyScenes.csv](Custody/DT_CustodyScenes.csv) | Every scene from the handcuffs on, in order, with its set and its minutes the first time and later. |
+| [Custody/DT_PhoneCalls.csv](Custody/DT_PhoneCalls.csv) | Who the one phone call can reach, their number and what they do. |
+| [Custody/DT_ReleaseRoutes.csv](Custody/DT_ReleaseRoutes.csv) | The ways out after the bail hearing and what each costs. |
+| [Custody/DT_Conditions.csv](Custody/DT_Conditions.csv) | The rules, and which of bail, probation, house arrest and parole use each. |
+| [Custody/DT_WeakSpots.csv](Custody/DT_WeakSpots.csv) | What a week's work can do to each kind of evidence in `DT_CaseEvidence`, and what from before the arrest helps. |
+| [Custody/DT_DefenseWork.csv](Custody/DT_DefenseWork.csv) | Everything else an appointment buys, and what the judge notices by itself. |
+| [Custody/DT_Lawyers.csv](Custody/DT_Lawyers.csv) | How much each lawyer has time for. |
+| [Custody/DT_Deals.csv](Custody/DT_Deals.csv) | The prosecutor's offers: when they come, when they end and what they take off. |
+| [Custody/DT_SentenceLadder.csv](Custody/DT_SentenceLadder.csv) | Every sentence as a rung, from dropped to fifteen years. |
+| [Custody/DT_SentenceFactors.csv](Custody/DT_SentenceFactors.csv) | The rung a charge starts on, and every step up or down. |
+| [Custody/DT_CustodyEvents.csv](Custody/DT_CustodyEvents.csv) | What happens during the week on bail, in county, in prison and on parole. |
+| [Custody/DT_InsideRoutines.csv](Custody/DT_InsideRoutines.csv) | What to do with a block of time inside, what it pays and what it teaches. |
+| [Custody/DT_InsideTrade.csv](Custody/DT_InsideTrade.csv) | What soup buys inside. |
 
 More groups of tables join this folder from other parts of the work:
 
@@ -211,6 +230,16 @@ The law tables belong to stage 2, "Heat and AI cops": the case police build from
 - **The tests read these tables.** `bash Tools/test-sim.sh` plays the heat model with the full demo's heat numbers for 30 to 40 days and feeds it into the `Stage2` case: a careful player never has a case opened, a smelly grow that goes quiet goes cold, a careless grow that sells to the undercover buyer is raided within 20 days, and a player who keeps the stash away from home is charged with the sales only. If a change moves one of those, the test says which.
 
 A new kind of evidence, heat event or money signal needs code before it does anything, so adding one is a job for Claude: its name goes into `CaseModel.h` in `Plugins/FeloniousSim/Source/FeloniousSim/Public/Case/` and into `CASE_EVIDENCE` (or `HEAT_EVENTS`, `CASE_MONEY_SIGNALS`) in `Tools/check-data.py`.
+
+## After an arrest (stage 2, not built yet)
+
+- **Try a change.** Edit a number in `Custody/`, then run `python3 Tools/caught.py`. It prints the time from handcuffs to the street, what each way out costs, how a week ends for four usual cases, and the sentence ladder. `--check` fails if a promise in the design breaks, such as a first arrest over 12 minutes, a broke player with no way out, or a choice that's never worth taking.
+- **Weak spots follow the evidence.** `DT_WeakSpots` needs one row for each kind in `DT_CaseEvidence`. `KeepsShare` is how much of that evidence is left after the work, and `KeepsShareHelped` is how much when `HelpedByEvent` (a `Tag` in `Story/DT_StoryTags`) happened or `HelpedByItem` (a row of `DT_Equipment`) was in the room before the arrest. Evidence with no weak spot has 0 appointments and keeps all of its strength.
+- **One step is one rung.** Sentences are rungs 0 to 10 with none missing. When two rows share a rung, the game uses the newest one the stage has that the player qualifies for: house arrest replaces the long weekend in stage 3, and time served stands in for the first-offender program when there's a record.
+- **Words in braces** are filled in by the game: `{Day}` is the last day an offer is good for, `{Pays}` is the row's `PaysUSD`.
+- **Phone numbers** come from 555-0100 to 555-0199, the block kept for fiction.
+
+A new phone effect, sentence factor, place or kind of row needs code before it does anything, so adding one is a job for Claude: its name goes into the lists at the top of `Tools/check-data.py`.
 
 ## Content rules
 
