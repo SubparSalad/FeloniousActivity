@@ -23,7 +23,9 @@ Tables from other systems (for example Data/Story/ or the plant tables) get the
 general checks in step 1 only. The number columns of DT_CraftRules are checked by
 the simulation tests (bash Tools/test-sim.sh), the same way as the plant tables.
 The progression tables in Data/Progression get steps 2 to 4 here; their design rules
-are in check_progression below, and docs/progression.md explains them.
+are in check_progression below, and docs/progression.md explains them. The custody
+tables in Data/Custody are checked the same way, in check_custody
+(docs/after-the-arrest.md); Tools/caught.py plays them and checks their promises.
 
 Run it from anywhere:  python3 Tools/check-data.py
 Tools/check-repo.sh runs it too, so GitHub checks every push.
@@ -147,10 +149,50 @@ TRAIT_EFFECTS = [
     "LifestyleHeat", "StartingArrests",
 ]
 OUTCOMES = ["Warning", "Raid", "Bail", "Jail", "Prison", "NewName", "Season", "NextRun"]
+
+# The world past the one-room demo (Data/World, docs/world/README.md).
+RISK_ZONES = ["Low", "Medium", "High"]
+# Building kits: the modular sets a block is built from (docs/world/build-plan.csv sizes them).
+WORLD_KITS = ["Walkup", "Shopfront", "Terrace", "Slab", "Shed", "Civic", "Strip", "Cottage", "Farm"]
+PLACE_KINDS = [
+    "Shop", "Food", "Bar", "Bank", "Medical", "School", "Worship", "Park", "Transit", "Crossing", "Home",
+    "Police", "Custody", "Court", "Parole", "Government", "Gang", "Casino",
+]
+PROPERTY_KINDS = ["Home", "Front", "Garage", "GrowSite", "Stash", "Land"]
+TENURES = ["Rent", "Buy", "Either", "Assigned"]
+# Where a property's opening price lives. One price for one thing (docs/progression.md):
+# Here is this table, Unlock is DT_Unlocks, FrontType is DT_FrontTypes, Bills is DT_Bills.
+PRICE_SOURCES = ["None", "Here", "Unlock", "FrontType", "Bills"]
+RELEASE_OR_NEVER = ("enum", RELEASES + ["Never"])
+MAP_METERS = ("num", -10000, 10000)
+
 EVENT_TAG = re.compile(r"^[A-Z][A-Za-z]*(\.[A-Z][A-Za-z]*)+$")
 # Content rule 3: using product never pays, so no practice comes from it.
 NO_PRACTICE_FROM = ("Use.", "Consume.", "Smoke.", "Dose.", "High.", "Product.Used")
 SKILL_LEVEL = ("int", 0, 10)
+
+# After an arrest (Data/Custody, docs/after-the-arrest.md). Each phone effect, place and
+# kind below is a word the custody code will know, so a new one is a job for Claude.
+CUSTODY_PHASES = ["Custody", "Court", "Prison"]
+CUSTODY_PLACES = ["Home", "Van", "BookingHall", "HoldingCell", "InterviewRoom", "Courtroom", "PrisonIntake",
+                  "PrisonUnit", "Street"]
+PHONE_EFFECTS = ["LawyerEarly", "BondReady", "HomeKept", "MoneyOffer", "ExtraQuestions", "RentWaits",
+                 "FriendHelps", "CrewRunsThings", "Comfort", "Nothing"]
+ROUTE_NEEDS = ["Nothing", "Friend", "SafetyNet", "Crew"]
+# The situations rules can belong to: a way out on bail, or a sentence served at home.
+RULE_SETS = ["bPaidInFull", "bBond", "bSupervised", "bProgram", "bProbation", "bHouseArrest", "bParole"]
+WORK_KINDS = ["Appointment", "Noticed"]
+SENTENCE_KINDS = ["Free", "Program", "Fine", "Probation", "HouseArrest", "County", "Prison"]
+FACTOR_KINDS = ["Start", "Add"]
+CUSTODY_FACTORS = ["MoreCharges", "Prior", "ArrestedOnBail", "GoodView", "BadView", "LostInCourt"]
+CUSTODY_WHERE = ["BailWeek", "County", "Prison", "Parole"]
+TRADE_SHELVES = ["Canteen", "Swap", "Contraband"]
+# Phone numbers the player dials are from the block kept for fiction (555-0100 to 555-0199).
+PHONE_NUMBER = re.compile(r"^555-01\d\d$")
+REAL_MINUTES = ("num", 0, 600)
+HOUR = ("int", 0, 23)
+DAY_OF_WEEK_ON_BAIL = ("int", 0, 31)
+ANY_PRIORS = 99   # MaxPriors that lets everyone in
 
 TABLES = {
     "Core/DT_GameRules.csv": {
@@ -287,6 +329,8 @@ TABLES = {
         "ReferralAtFullTrust": ("num", 0, 10),
         "ReferralTrustShare": SHARE,
         "CreditFromTrust": PERCENT,
+        "WaryBelowStart": PERCENT,
+        "LoyalAboveStart": PERCENT,
         "Notes": ("text",),
     },
     "Growing/DT_Equipment.csv": {
@@ -650,6 +694,193 @@ TABLES = {
         "WeeklyFixedCostsUSD": ("num", 0, 100000000),
         "Notes": ("text",),
     },
+    "Custody/DT_CustodyRules.csv": {
+        "Release": RELEASE,
+        "BailWeekDays": ("int", 1, 31),
+        "AppointmentsPerDay": ("int", 1, 6),
+        "FirstDayAppointments": ("int", 0, 6),
+        "OddJobPayUSD": MONEY,
+        "BailPerPriorPercent": ("num", 0, 1000),
+        "BailMissedCourtPercent": ("num", 0, 1000),
+        "BailPerTiePercent": PERCENT,
+        "BailMaxTiesPercent": PERCENT,
+        "GuiltyAtProbableCausePercent": PERCENT,
+        "GuiltyAtBeyondDoubtPercent": PERCENT,
+        "GuiltyMinPercent": PERCENT,
+        "GuiltyMaxPercent": PERCENT,
+        "ViewPointsPerRung": ("int", 1, 20),
+        "ViewMaxRungsDown": ("int", 0, 5),
+        "ViewRungUpBelow": ("int", -20, 0),
+        "StrikesToRevoke": ("int", 1, 10),
+        "FirstArrestMaxRung": ("int", 0, 10),
+        "GraceDaysAfterRelease": ("int", 0, 30),
+        "RentWeeksOwedAfterStay": ("num", 0, 10),
+        "PrisonMinutesPerYear": REAL_MINUTES,
+        "PrisonMaxMinutes": REAL_MINUTES,
+        "ParoleHearingAtPercent": PERCENT,
+        "Notes": ("text",),
+    },
+    "Custody/DT_CustodyScenes.csv": {
+        "Release": RELEASE,
+        "Phase": ("enum", CUSTODY_PHASES),
+        "Order": ("int", 1, 999),
+        "Place": ("enum", CUSTODY_PLACES),
+        "DisplayName": ("text",),
+        "FirstMinutes": REAL_MINUTES,
+        "RepeatMinutes": REAL_MINUTES,
+        "YouDo": ("text",),
+        "YouChoose": ("text",),
+        "ItChanges": ("text",),
+        "Notes": ("text",),
+    },
+    "Custody/DT_PhoneCalls.csv": {
+        "Release": RELEASE,
+        "DisplayName": ("text",),
+        "Character": ("name",),
+        "Number": ("text",),
+        "bOnTheWall": ("bool",),
+        "bRecorded": ("bool",),
+        "Effect": ("enum", PHONE_EFFECTS),
+        "EffectAmount": ("num", 0, 100000),
+        "WhatTheySay": ("text",),
+        "WhatItDoes": ("text",),
+        "Notes": ("text",),
+    },
+    "Custody/DT_ReleaseRoutes.csv": {
+        "Release": RELEASE,
+        "DisplayName": ("text",),
+        "Needs": ("enum", ROUTE_NEEDS),
+        "PayNowPercent": PERCENT,
+        "PayLaterPercent": PERCENT,
+        "ReturnedPercent": PERCENT,
+        "MaxSeverity": ("int", 1, 5),
+        "MaxPriors": ("int", 0, ANY_PRIORS),
+        "bGetsYouOut": ("bool",),
+        "MinutesInside": REAL_MINUTES,
+        "YouRead": ("text",),
+        "Notes": ("text",),
+    },
+    "Custody/DT_Conditions.csv": {
+        "Release": RELEASE,
+        "DisplayName": ("text",),
+        **{column: ("bool",) for column in RULE_SETS},
+        "TimesPerWeek": ("int", 0, 14),
+        "Appointments": ("int", 0, 6),
+        "FromHour": HOUR,
+        "ToHour": HOUR,
+        "NoticedPercent": PERCENT,
+        "StrikesIfBroken": ("int", 0, 10),
+        "YouRead": ("text",),
+        "HowItPlays": ("text",),
+        "Notes": ("text",),
+    },
+    "Custody/DT_WeakSpots.csv": {
+        "Release": RELEASE,
+        "Appointments": ("int", 0, 6),
+        "CostUSD": MONEY,
+        "KeepsShare": SHARE,
+        "KeepsShareHelped": SHARE,
+        "HelpedByEvent": ("text",),
+        "HelpedByItem": ("name",),
+        "FileNote": ("text",),
+        "YouDo": ("text",),
+        "HelpedLine": ("text",),
+        "Notes": ("text",),
+    },
+    "Custody/DT_DefenseWork.csv": {
+        "Release": RELEASE,
+        "Kind": ("enum", WORK_KINDS),
+        "DisplayName": ("text",),
+        "Appointments": ("int", 0, 6),
+        "CostUSD": MONEY,
+        "PaysUSD": MONEY,
+        "ViewPoints": ("int", -10, 10),
+        "MaxTimes": ("int", 1, 100),
+        "AfterWork": ("name",),
+        "AfterTimes": ("int", 0, 100),
+        "YouDo": ("text",),
+        "JudgeLine": ("text",),
+        "Notes": ("text",),
+    },
+    "Custody/DT_Lawyers.csv": {
+        "Release": RELEASE,
+        "DisplayName": ("text",),
+        "UnlockRow": ("name",),
+        "QuestionsAtVisit": ("int", 0, 99),
+        "SpotsArgued": ("int", 0, 20),
+        "GuiltyCutPercent": PERCENT,
+        "YouRead": ("text",),
+        "Notes": ("text",),
+    },
+    "Custody/DT_Deals.csv": {
+        "Release": RELEASE,
+        "DisplayName": ("text",),
+        "OfferDay": DAY_OF_WEEK_ON_BAIL,
+        "ExpiresDay": DAY_OF_WEEK_ON_BAIL,
+        "RungsDownWeak": ("int", 0, 10),
+        "RungsDownStrong": ("int", 0, 10),
+        "MaxSeverity": ("int", 1, 5),
+        "bCooperate": ("bool",),
+        "YouRead": ("text",),
+        "Notes": ("text",),
+    },
+    "Custody/DT_SentenceLadder.csv": {
+        "Release": RELEASE,
+        "Rung": ("int", 0, 10),
+        "Kind": ("enum", SENTENCE_KINDS),
+        "DisplayName": ("text",),
+        "MaxPriors": ("int", 0, ANY_PRIORS),
+        "bConviction": ("bool",),
+        "FineUSD": MONEY,
+        "DaysOutside": ("int", 0, 10000),
+        "Years": ("num", 0, 99),
+        "RealMinutes": REAL_MINUTES,
+        "YouRead": ("text",),
+        "Notes": ("text",),
+    },
+    "Custody/DT_SentenceFactors.csv": {
+        "Release": RELEASE,
+        "Kind": ("enum", FACTOR_KINDS),
+        "Rungs": ("int", -10, 10),
+        "MaxTimes": ("int", 1, 10),
+        "DisplayName": ("text",),
+        "YouRead": ("text",),
+        "Notes": ("text",),
+    },
+    "Custody/DT_CustodyEvents.csv": {
+        "Release": RELEASE,
+        "Where": ("enum", CUSTODY_WHERE),
+        "Day": DAY_OF_WEEK_ON_BAIL,
+        "Hour": HOUR,
+        "Weight": ("num", 0, 100),
+        "PaysUSD": MONEY,
+        "DisplayName": ("text",),
+        "WhatHappens": ("text",),
+        "YouChoose": ("text",),
+        "ItChanges": ("text",),
+        "Notes": ("text",),
+    },
+    "Custody/DT_InsideRoutines.csv": {
+        "Release": RELEASE,
+        "Where": ("enum", CUSTODY_WHERE),
+        "DisplayName": ("text",),
+        "PracticeSource": ("name",),
+        "SoupsPerBlock": ("num", 0, 100),
+        "GoodDaysPerBlock": ("num", 0, 100),
+        "OpensDoor": ("text",),
+        "YouDo": ("text",),
+        "Notes": ("text",),
+    },
+    "Custody/DT_InsideTrade.csv": {
+        "Release": RELEASE,
+        "Shelf": ("enum", TRADE_SHELVES),
+        "DisplayName": ("text",),
+        "PriceSoups": ("num", 0, 1000),
+        "MaxHeld": ("int", 1, 100),
+        "FoundPercent": PERCENT,
+        "YouRead": ("text",),
+        "Notes": ("text",),
+    },
 }
 
 # Tables owned by other threads of work. Checked for references only, when present.
@@ -743,6 +974,97 @@ TABLES.update({
         "Notes": ("text",),
     },
 })
+# The world past the one-room demo, explained in Data/World/README.md. Map columns are in
+# meters from apartment 4B, which is the center of the map: X is east and Y is south.
+TABLES.update({
+    "World/DT_Districts.csv": {
+        "Release": RELEASE,
+        "DisplayName": ("text",),
+        "Place": ("name",),
+        "PatrolAgency": ("enum", CASE_AGENCIES[1:]),
+        "WhatFor": ("text",),
+        "Notes": ("text",),
+    },
+    "World/DT_Blocks.csv": {
+        "Release": RELEASE,
+        "WalkRelease": RELEASE,
+        "District": ("name",),
+        "DisplayName": ("text",),
+        "RiskZone": ("enum", RISK_ZONES),
+        "Kit": ("enum", WORLD_KITS),
+        "Residents": ("int", 0, 5000),
+        "CustomerShare": SHARE,
+        "SpendPerCustomerUSD": ("num", 0, 1000),
+        "PatrolsPerDay": ("int", 0, 100),
+        "CenterXM": MAP_METERS,
+        "CenterYM": MAP_METERS,
+        "WidthM": ("num", 10, 1000),
+        "DepthM": ("num", 10, 1000),
+        "WhatFor": ("text",),
+        "Notes": ("text",),
+    },
+    "World/DT_Places.csv": {
+        "Release": RELEASE,
+        "EnterRelease": RELEASE_OR_NEVER,
+        "Block": ("name",),
+        "DisplayName": ("text",),
+        "Kind": ("enum", PLACE_KINDS),
+        "OpenHour": ("int", 0, 23),
+        "CloseHour": ("int", 0, 24),
+        "Contact": ("name",),
+        "Agency": ("enum", CASE_AGENCIES),
+        "bProtected": ("bool",),
+        "XM": MAP_METERS,
+        "YM": MAP_METERS,
+        "WhatFor": ("text",),
+        "Notes": ("text",),
+    },
+    "World/DT_Properties.csv": {
+        "Release": RELEASE,
+        "Block": ("name",),
+        "DisplayName": ("text",),
+        "Kind": ("enum", PROPERTY_KINDS),
+        "Tenure": ("enum", TENURES),
+        "BuyRelease": RELEASE_OR_NEVER,
+        "PriceFrom": ("enum", PRICE_SOURCES),
+        "Grant": ("name",),
+        "FrontType": ("name",),
+        "Place": ("name",),
+        "RentPerWeekUSD": ("num", 0, 100000),
+        "UpfrontUSD": ("num", 0, 1000000),
+        "PriceUSD": ("num", 0, 10000000),
+        "UpkeepPerWeekUSD": ("num", 0, 100000),
+        "bMortgage": ("bool",),
+        "FloorAreaM2": ("num", 1, 100000),
+        "GrowTier": ("int", 0, 5),
+        "PowerLimitWatts": ("num", 0, 10000000),
+        "bFitsGrowRoom": ("bool",),
+        "bFitsLab": ("bool",),
+        "bFitsWorkshop": ("bool",),
+        "bFitsNewsRoom": ("bool",),
+        "StashLevel": ("int", 0, 5),
+        "CrewSlots": ("int", 0, 100),
+        "SharedWalls": ("int", 0, 20),
+        "Exits": ("int", 1, 20),
+        "ParkingSpaces": ("int", 0, 200),
+        "XM": MAP_METERS,
+        "YM": MAP_METERS,
+        "Unlocks": ("text",),
+        "Notes": ("text",),
+    },
+    "World/DT_TravelModes.csv": {
+        "Release": RELEASE,
+        "DisplayName": ("text",),
+        "SpeedMps": ("num", 0.5, 100),
+        "WaitGameMinutes": ("num", 0, 240),
+        "FareUSD": MONEY,
+        "CarryLiters": ("num", 0, 100000),
+        "bHasPlates": ("bool",),
+        "bStoppedAtCheckpoints": ("bool",),
+        "WhatFor": ("text",),
+        "Notes": ("text",),
+    },
+})
 # Look columns that name a color, and the palette each must come from.
 LOOK_COLORS = {"SkinTone": "Skin", "HairColor": "Hair", "EyeColor": "Eyes",
                "TopColor": "Clothing", "BottomColor": "Clothing", "ShoesColor": "Clothing"}
@@ -751,6 +1073,39 @@ PRONOUN_FORMS = ["Subject", "Object", "PossessiveAdjective", "PossessivePronoun"
 
 problems = []
 notes = []
+
+
+# The soundscape: what plays when (docs/audio/README.md). Every sound belongs to one of
+# the five groups the settings menu has a volume slider for.
+SOUND_GROUPS = ["Music", "Background", "Effects", "Cues", "Voices"]
+SOUND_KINDS = ["Loop", "Spot", "Cue"]
+SOUND_WEATHER = ["Any", "Dry", "Rain", "Storm"]
+SOUNDSCAPE = "Audio/DT_Soundscape.csv"
+STUDIO_LAYOUT = ROOT / "docs" / "level" / "studio-layout.csv"
+SOUND_SOURCES = ROOT / "SourceArt" / "Audio"
+EVENT_TAG = re.compile(r"^[A-Z][A-Za-z0-9]*(\.[A-Z][A-Za-z0-9]*)+$")
+TABLES[SOUNDSCAPE] = {
+    "Version": VERSION,
+    "Kind": ("enum", SOUND_KINDS),
+    "SoundGroup": ("enum", SOUND_GROUPS),
+    "Sound": ("text",),
+    "Takes": ("int", 1, 9),
+    "Place": ("name",),
+    "FromHour": ("num", 0, 24),
+    "ToHour": ("num", 0, 24),
+    "Weather": ("enum", SOUND_WEATHER),
+    "MinTension": ("int", 0, 3),
+    "MaxTension": ("int", 0, 3),
+    "StartsOn": ("text",),
+    "HushedBy": ("text",),
+    "HushSeconds": ("num", 0, 600),
+    "MinGapSeconds": ("num", 0, 3600),
+    "MaxGapSeconds": ("num", 0, 3600),
+    "FadeSeconds": ("num", 0, 60),
+    "Volume": SHARE,
+    "bNeedsPower": ("bool",),
+    "Notes": ("text",),
+}
 
 
 def problem(where, message):
@@ -962,6 +1317,68 @@ def check_character(rules, creator, pronouns, colors, parts, looks, voices, slid
             low, base, high = num(row, "HeightMinCm"), num(row, "BaseHeightCm"), num(row, "HeightMaxCm")
             if None not in (low, base, high) and not low <= base <= high:
                 problem(f"{where}, row {name}", "BaseHeightCm should sit between HeightMinCm and HeightMaxCm.")
+
+
+def check_soundscape(rows):
+    """Links and design rules for DT_Soundscape, explained in docs/audio/README.md."""
+    where = f"Data/{SOUNDSCAPE}"
+    places = {}
+    if STUDIO_LAYOUT.is_file():
+        with STUDIO_LAYOUT.open(newline="", encoding="utf-8") as f:
+            places = {row["Name"]: row for row in csv.DictReader(f)}
+    files = {path.stem for path in SOUND_SOURCES.rglob("*.wav")}
+    used = set()
+    for name, row in rows.items():
+        spot = f"{where}, row {name}"
+        version, kind = num(row, "Version"), row.get("Kind")
+        sound, takes, event = row.get("Sound", ""), num(row, "Takes") or 1, row.get("StartsOn", "")
+
+        if sound == "None":
+            problem(f"{spot}, Sound", "every row needs a sound.")
+            continue
+        check_asset_path(where, name, "Sound", sound, "MS" if takes > 1 else "SW")
+        asset = sound.rpartition(".")[2]
+        wanted = [f"SW_{asset.partition('_')[2]}_{take:02d}" for take in range(1, int(takes) + 1)] if takes > 1 else [asset]
+        used.update(wanted)
+        for missing in sorted(set(wanted) - files):
+            problem(f"{spot}, Sound", f"there is no {missing}.wav under SourceArt/Audio.")
+        if (kind == "Loop") != asset.endswith("_Loop") and kind != "Spot":
+            problem(f"{spot}, Sound", "a Loop needs a file whose name ends in _Loop, and a Cue needs one that doesn't.")
+
+        place = row.get("Place", "")
+        if place != "Room" and places:
+            if place not in places:
+                problem(f"{spot}, Place", f"'{place}' is not Room or a Name in docs/level/studio-layout.csv.")
+            elif version is not None and int(places[place]["Version"]) > version:
+                problem(f"{spot}, Place", f"{place} only arrives in version {places[place]['Version']}.")
+
+        start, end = num(row, "FromHour"), num(row, "ToHour")
+        if None not in (start, end) and start == end:
+            problem(spot, "FromHour and ToHour are the same, so it would never play. Use 0 and 24 for all day.")
+        low, high = num(row, "MinTension"), num(row, "MaxTension")
+        if None not in (low, high) and low > high:
+            problem(spot, "MinTension is above MaxTension, so it would never play.")
+        if version == 1 and low:
+            problem(spot, "version one has no heat, so tension stays at 0 and this would never play. Set MinTension to 0.")
+
+        hush, hush_seconds = row.get("HushedBy", ""), num(row, "HushSeconds")
+        for column, value in (("StartsOn", event), ("HushedBy", hush)):
+            if value != "None" and not EVENT_TAG.match(value):
+                problem(f"{spot}, {column}", f"'{value}' should be None or an event name like Heat.Knock.Police.")
+        if hush_seconds is not None and (hush != "None") != (hush_seconds > 0):
+            problem(spot, "HushedBy and HushSeconds go together: an event and how long the sound stays off, or None and 0.")
+        if kind == "Cue" and event == "None":
+            problem(f"{spot}, StartsOn", "a Cue plays once when something happens, so it needs an event.")
+        shortest, longest = num(row, "MinGapSeconds"), num(row, "MaxGapSeconds")
+        if None not in (shortest, longest):
+            if kind == "Spot" and not 0 < shortest <= longest:
+                problem(spot, "a Spot needs a MinGapSeconds above 0 and a MaxGapSeconds at least as long.")
+            if kind != "Spot" and (shortest or longest):
+                problem(spot, "only a Spot has gaps. Leave MinGapSeconds and MaxGapSeconds at 0.")
+        if num(row, "Volume") == 0:
+            problem(f"{spot}, Volume", "is 0, so nobody would hear it.")
+    for unused in sorted(files - used):
+        problem(where, f"SourceArt/Audio has {unused}.wav, but no row plays it.")
 
 
 def check_crafting(equipment, heat_events, items, recipes, steps):
@@ -1421,6 +1838,141 @@ def check_money(game_rules, money_rules, laws, fronts):
                 problem(f"{where}, row {name}", "MaxMachines must be at least StandardMachines.")
 
 
+def check_world(rows_of):
+    """Links and design rules for the world tables in Data/World (stage 2 and later).
+    Tools/make-world-map.py checks the geometry: overlaps, distances, demand and build weeks."""
+    districts = rows_of("World/DT_Districts.csv") or {}
+    blocks = rows_of("World/DT_Blocks.csv") or {}
+    places = rows_of("World/DT_Places.csv") or {}
+    properties = rows_of("World/DT_Properties.csv") or {}
+    backgrounds = rows_of("Progression/DT_Backgrounds.csv") or {}
+    contacts = rows_of("Progression/DT_Contacts.csv") or {}
+    unlocks = rows_of("Progression/DT_Unlocks.csv") or {}
+    fronts = rows_of("Money/DT_FrontTypes.csv") or {}
+    game_rules = rows_of("Core/DT_GameRules.csv") or {}
+    folder = "Data/World/"
+
+    def when(value):
+        return RELEASES.index(value) if value in RELEASES else len(RELEASES)
+
+    def link(where, row, column, target, rows, allow_none=True):
+        """The cell names a row of rows, and that row doesn't arrive later than this one."""
+        value = row.get(column, "")
+        if value == "None" and allow_none:
+            return
+        if value not in rows:
+            problem(f"{where}, {column}", f"'{value}' is not a row in {target}.")
+        elif when(rows[value].get("Release")) > when(row.get("Release")):
+            problem(f"{where}, {column}", f"points at {value}, which only arrives in {rows[value].get('Release')}, "
+                                          f"after this row's {row.get('Release')}.")
+
+    for name, row in districts.items():
+        where = f"{folder}DT_Districts.csv, row {name}"
+        place = row.get("Place", "")
+        if backgrounds and backgrounds.get(place, {}).get("Axis") != "Place":
+            problem(f"{where}, Place", f"'{place}' must be a Place row in DT_Backgrounds: its "
+                                       "WholesaleMultiplier applies to what you buy in this district.")
+        first = min((when(block.get("Release")) for block in blocks.values() if block.get("District") == name), default=None)
+        if first is None:
+            problem(where, "has no blocks in DT_Blocks.")
+        elif first != when(row.get("Release")):
+            problem(f"{where}, Release", "should be the release of the district's first block in DT_Blocks.")
+
+    for name, row in blocks.items():
+        where = f"{folder}DT_Blocks.csv, row {name}"
+        link(where, row, "District", "DT_Districts", districts, allow_none=False)
+        if when(row.get("WalkRelease")) < when(row.get("Release")):
+            problem(f"{where}, WalkRelease", "a block's people exist (Release) before or when you can walk there.")
+        people, share, spend = (num(row, c) for c in ("Residents", "CustomerShare", "SpendPerCustomerUSD"))
+        if people and not (share and spend):
+            problem(where, "has residents, so it needs a CustomerShare and a SpendPerCustomerUSD above 0.")
+
+    for name, row in places.items():
+        where = f"{folder}DT_Places.csv, row {name}"
+        # A set, such as the county jail in stage 2, may open before the block around it does.
+        if row.get("Block") != "None" and row.get("Block") not in blocks:
+            problem(f"{where}, Block", f"'{row.get('Block')}' is not a row in DT_Blocks.")
+        if when(row.get("EnterRelease")) < when(row.get("Release")):
+            problem(f"{where}, EnterRelease", "you can't go inside before the place exists (Release).")
+        if row.get("Contact") != "None" and row.get("Contact") not in contacts:
+            problem(f"{where}, Contact", f"'{row.get('Contact')}' is not a row in DT_Contacts.")
+        if row.get("Kind") == "School" and row.get("EnterRelease") != "Never":
+            problem(f"{where}, EnterRelease", "a school stays shut to the player: use Never (content rule 5).")
+
+    # Everyone you can meet or visit is somewhere on the map by the time you can meet them.
+    # The Plumber is the exception: the demo's first contact lives in your phone.
+    for name, row in contacts.items():
+        homes = [place for place in places.values() if place.get("Contact") == name]
+        if name != "Plumber" and not any(when(place.get("Release")) <= when(row.get("Release")) for place in homes):
+            problem(f"Data/Progression/DT_Contacts.csv, row {name}",
+                    f"has no place in DT_Places by {row.get('Release')}. Name the contact in the row of the place they're found.")
+    for table, kind, target in (("DT_Contacts", "MeetReqKind", "MeetReqTarget"), ("DT_Unlocks", "ReqKind", "ReqTarget")):
+        for name, row in (rows_of(f"Progression/{table}.csv") or {}).items():
+            if row.get(kind) == "Visits" and row.get(target) not in places:
+                problem(f"Data/Progression/{table}.csv, row {name}, {target}",
+                        f"'{row.get(target)}' is not a row in DT_Places, so the visit could never happen.")
+
+    waiting = set()
+    for name, row in properties.items():
+        where = f"{folder}DT_Properties.csv, row {name}"
+        if row.get("Release") == "Stage1":  # the demo's room exists before the block around it does
+            check_reference(f"{folder}DT_Properties.csv", name, "Block", row.get("Block", ""), "DT_Blocks", blocks,
+                            allow_none=False)
+        else:
+            link(where, row, "Block", "DT_Blocks", blocks, allow_none=False)
+        link(where, row, "Place", "DT_Places", places)
+        tenure, source, grant = row.get("Tenure"), row.get("PriceFrom"), row.get("Grant", "")
+        front_type = row.get("FrontType", "")
+        rent, upfront, price = (num(row, c) or 0 for c in ("RentPerWeekUSD", "UpfrontUSD", "PriceUSD"))
+        routes = [route for route in unlocks.values() if route.get("Grants") == grant]
+        if grant != "None":
+            if not routes:
+                problem(f"{where}, Grant", f"'{grant}' is not something DT_Unlocks grants.")
+            elif min(when(route.get("Release")) for route in routes) > when(row.get("Release")):
+                problem(f"{where}, Grant", f"{grant} only arrives after this row's {row.get('Release')}.")
+
+        # One price for one thing: an amount that lives in another table is 0 here.
+        if source == "Unlock":
+            costs = [num(route, "CostUSD") for route in routes if num(route, "CostUSD")]
+            move_in = rent * 52 / 12 * 2
+            if not costs:
+                problem(f"{where}, PriceFrom", "Unlock needs a Grant whose DT_Unlocks row has a CostUSD.")
+            elif tenure in ("Rent", "Either") and abs(move_in - min(costs)) > 0.1 * min(costs):
+                problem(f"{where}, RentPerWeekUSD",
+                        f"a month's deposit and the first month's rent come to ${move_in:,.0f}, but DT_Unlocks charges "
+                        f"${min(costs):,.0f} for {grant}. Bring them within 10%.")
+        if source == "FrontType" and front_type not in fronts:
+            if front_type == "None" or when(row.get("Release")) <= when("Stage3"):
+                problem(f"{where}, FrontType", f"'{front_type}' is not a row in DT_FrontTypes, which holds this front's price.")
+            else:
+                waiting.add(front_type)
+        if source != "Here" and (upfront or (price and tenure == "Buy") or (rent and source != "Unlock")):
+            problem(where, f"PriceFrom is {source}, so the price lives there: use 0 here, or the two could disagree.")
+        if source == "Here" and not (rent if tenure == "Rent" else price):
+            problem(where, f"PriceFrom is Here, so a {tenure} property needs its price in this row.")
+        if (tenure in ("Buy", "Either")) != (row.get("BuyRelease") != "Never"):
+            problem(f"{where}, BuyRelease", "is the release you can buy it in: set it for Buy and Either, and use Never for the rest.")
+        elif when(row.get("BuyRelease")) < when(row.get("Release")):
+            problem(f"{where}, BuyRelease", "you can't buy it before it exists (Release).")
+        if row.get("bMortgage") == "True" and not price:
+            problem(f"{where}, bMortgage", "a bank lends against a price: set PriceUSD.")
+
+        # The front you buy is the shop on the map, open the hours its believable takings count on.
+        front, place = fronts.get(front_type), places.get(row.get("Place"))
+        if front and place:
+            hours = 7 * ((num(place, "CloseHour") or 0) - (num(place, "OpenHour") or 0))
+            standard = num(front, "StandardOpenHoursPerWeek")
+            if standard is not None and hours != standard:
+                problem(f"{where}, Place", f"{row.get('Place')} is open {hours:g} hours a week, but DT_FrontTypes counts on {standard:g}.")
+
+    room = properties.get("Halcyon_4B")
+    if room and game_rules and num(room, "PowerLimitWatts") not in {num(row, "CircuitLimitWatts") for row in game_rules.values()}:
+        problem(f"{folder}DT_Properties.csv, row Halcyon_4B, PowerLimitWatts", "must match CircuitLimitWatts in DT_GameRules.")
+    if waiting:
+        notes.append("Front sites on the map whose numbers still have to join Data/Money/DT_FrontTypes.csv (Update 2): "
+                     + ", ".join(sorted(waiting)) + ".")
+
+
 def check_law(game_rules, evidence, feeds, warrants, charges, rules):
     """Links and design rules for the case file's tables in Data/Law (stage 2 and later)."""
     for outcome in CASE_CAUGHT:
@@ -1515,6 +2067,198 @@ def check_law(game_rules, evidence, feeds, warrants, charges, rules):
             chances = [num(row, c) for c in ("SkippedStepChance", "CustodyGapChance")]
             if None not in chances and sum(chances) > 1:
                 problem(f"{where}, row {name}", "SkippedStepChance and CustodyGapChance add up to more than 1.")
+
+
+def check_custody(rows_of):
+    """Links and design rules for what happens after an arrest (Data/Custody, docs/after-the-arrest.md).
+    Tools/caught.py plays the numbers; this only checks that the tables fit together."""
+    folder = "Data/Custody/"
+
+    def table(name):
+        return rows_of(f"Custody/{name}.csv") or {}
+
+    def spot(name, row, column=None):
+        return f"{folder}{name}.csv, row {row}" + (f", {column}" if column else "")
+
+    def release(row):
+        value = row.get("Release")
+        return RELEASES.index(value) if value in RELEASES else None
+
+    def not_later(name, row_name, row, column, other, target):
+        mine, theirs = release(row), release(other)
+        if None not in (mine, theirs) and theirs > mine:
+            problem(spot(name, row_name, column),
+                    f"needs {target}, which only arrives in {RELEASES[theirs]}, after this row's {RELEASES[mine]}.")
+
+    rules, scenes, calls = table("DT_CustodyRules"), table("DT_CustodyScenes"), table("DT_PhoneCalls")
+    routes, conditions, spots = table("DT_ReleaseRoutes"), table("DT_Conditions"), table("DT_WeakSpots")
+    work, lawyers, deals = table("DT_DefenseWork"), table("DT_Lawyers"), table("DT_Deals")
+    ladder, factors, events = table("DT_SentenceLadder"), table("DT_SentenceFactors"), table("DT_CustodyEvents")
+    routines = table("DT_InsideRoutines")
+    if not rules:
+        return
+
+    # The rules: one row for each way the police department works, so an arrest always has one.
+    for name, row in (rows_of("Law/DT_CaseRules.csv") or {}).items():
+        if name not in rules:
+            problem(f"{folder}DT_CustodyRules.csv", f"has no row {name}. DT_CaseRules has one, so an arrest under it would have no rules.")
+        elif rules[name].get("Release") != row.get("Release"):
+            problem(spot("DT_CustodyRules", name, "Release"), f"must be {row.get('Release')}, the same as in DT_CaseRules.")
+    rent = (rows_of("Economy/DT_Bills.csv") or {}).get("Rent")
+    for name, row in rules.items():
+        week, every = num(row, "BailWeekDays"), num(rent, "IntervalDays") if rent else None
+        if None not in (week, every) and week < every:
+            problem(spot("DT_CustodyRules", name, "BailWeekDays"),
+                    f"must be at least the {every:g} days between rents: a rent day always falls in the week on bail.")
+        odds = [num(row, c) for c in ("GuiltyMinPercent", "GuiltyAtProbableCausePercent", "GuiltyAtBeyondDoubtPercent", "GuiltyMaxPercent")]
+        if None not in odds and not odds[0] <= odds[1] < odds[2] <= odds[3]:
+            problem(spot("DT_CustodyRules", name), "the odds must go GuiltyMinPercent, GuiltyAtProbableCausePercent, "
+                                                   "GuiltyAtBeyondDoubtPercent, GuiltyMaxPercent, from low to high.")
+    strikes = min((num(row, "StrikesToRevoke") or 1 for row in rules.values()), default=1)
+    last_day = max((num(row, "BailWeekDays") or 0 for row in rules.values()), default=0) + 1
+
+    orders = {}
+    for name, row in scenes.items():
+        first, repeat = num(row, "FirstMinutes"), num(row, "RepeatMinutes")
+        if None not in (first, repeat) and repeat > first:
+            problem(spot("DT_CustodyScenes", name, "RepeatMinutes"), "can't be longer than the first time.")
+        if row.get("Order") in orders:
+            problem(spot("DT_CustodyScenes", name, "Order"), f"{row.get('Order')} is already used by {orders[row.get('Order')]}.")
+        orders.setdefault(row.get("Order"), name)
+
+    characters, numbers = rows_of("Story/DT_Characters.csv"), {}
+    for name, row in calls.items():
+        check_reference(f"{folder}DT_PhoneCalls.csv", name, "Character", row.get("Character", ""), "DT_Characters", characters)
+        dialed = row.get("Number", "")
+        if dialed and not PHONE_NUMBER.match(dialed):
+            problem(spot("DT_PhoneCalls", name, "Number"), f"'{dialed}' should be from 555-0100 to 555-0199, the numbers kept for fiction.")
+        if dialed and dialed in numbers:
+            problem(spot("DT_PhoneCalls", name, "Number"), f"{dialed} is already {numbers[dialed]}'s number.")
+        numbers.setdefault(dialed, name)
+        if row.get("Effect") == "LawyerEarly" and row.get("bRecorded") == "True":
+            problem(spot("DT_PhoneCalls", name, "bRecorded"), "a call to a lawyer is never recorded.")
+
+    for name, row in routes.items():
+        now, later, back = (num(row, c) for c in ("PayNowPercent", "PayLaterPercent", "ReturnedPercent"))
+        if None not in (now, later, back) and (now + later > 100 or back > now + later):
+            problem(spot("DT_ReleaseRoutes", name), "can't ask for more than the whole bail, or give back more than was paid.")
+        if row.get("bGetsYouOut") == "True" and num(row, "MinutesInside"):
+            problem(spot("DT_ReleaseRoutes", name, "MinutesInside"), "is for waiting inside; use 0 when bGetsYouOut is True.")
+
+    for name, row in conditions.items():
+        if all(row.get(column) != "True" for column in RULE_SETS):
+            problem(spot("DT_Conditions", name), "belongs to nothing: set at least one of the yes/no columns to True.")
+        broken = num(row, "StrikesIfBroken")
+        if broken is not None and broken > strikes:
+            problem(spot("DT_Conditions", name, "StrikesIfBroken"), f"can't be more than StrikesToRevoke ({strikes:g}).")
+
+    # Weak spots: one row for each kind of evidence, so the discovery screen never has a blank.
+    evidence = rows_of("Law/DT_CaseEvidence.csv") or {}
+    tags = {row.get("Tag") for row in (rows_of("Story/DT_StoryTags.csv") or {}).values()}
+    equipment = rows_of("Growing/DT_Equipment.csv")
+    for kind in CASE_EVIDENCE:
+        if kind not in spots:
+            problem(f"{folder}DT_WeakSpots.csv", f"has no row {kind}. Every kind of evidence needs one, even if it says there's no weak spot.")
+    for name, row in spots.items():
+        if name not in CASE_EVIDENCE:
+            problem(f"{folder}DT_WeakSpots.csv", f"row {name} is not a kind of evidence the case file adds.")
+        elif name in evidence and row.get("Release") != evidence[name].get("Release"):
+            problem(spot("DT_WeakSpots", name, "Release"), f"must be {evidence[name].get('Release')}, the same as in DT_CaseEvidence.")
+        event, item = row.get("HelpedByEvent", ""), row.get("HelpedByItem", "")
+        if event != "None" and tags and event not in tags:
+            problem(spot("DT_WeakSpots", name, "HelpedByEvent"), f"'{event}' is not a Tag in DT_StoryTags, so it could never help.")
+        check_reference(f"{folder}DT_WeakSpots.csv", name, "HelpedByItem", item, "DT_Equipment", equipment)
+        keeps, helped, slots = (num(row, c) for c in ("KeepsShare", "KeepsShareHelped", "Appointments"))
+        if None in (keeps, helped, slots):
+            continue
+        if helped > keeps:
+            problem(spot("DT_WeakSpots", name), "KeepsShareHelped must not be above KeepsShare: help never makes evidence stronger.")
+        if (helped < keeps) != (event != "None" or item != "None"):
+            problem(spot("DT_WeakSpots", name), "a lower KeepsShareHelped and something that helps (HelpedByEvent or HelpedByItem) go together.")
+        if helped < keeps and not row.get("HelpedLine"):
+            problem(spot("DT_WeakSpots", name, "HelpedLine"), "is empty. The player should read why it went better.")
+        if (slots == 0) != (keeps == 1):
+            problem(spot("DT_WeakSpots", name), "no weak spot means Appointments 0 and KeepsShare 1; a weak spot needs both to change.")
+
+    for name, row in work.items():
+        noticed = row.get("Kind") == "Noticed"
+        if noticed and any(num(row, c) for c in ("Appointments", "CostUSD", "PaysUSD")):
+            problem(spot("DT_DefenseWork", name), "the judge notices this by itself, so Appointments, CostUSD and PaysUSD must be 0.")
+        if not noticed and not num(row, "Appointments"):
+            problem(spot("DT_DefenseWork", name, "Appointments"), "an appointment takes at least 1.")
+        check_reference(f"{folder}DT_DefenseWork.csv", name, "AfterWork", row.get("AfterWork", ""), "DT_DefenseWork", work)
+        if (row.get("AfterWork") != "None") != bool(num(row, "AfterTimes")):
+            problem(spot("DT_DefenseWork", name), "AfterWork and AfterTimes go together.")
+
+    unlocks = rows_of("Progression/DT_Unlocks.csv") or {}
+    for name, row in lawyers.items():
+        unlock = row.get("UnlockRow", "")
+        check_reference(f"{folder}DT_Lawyers.csv", name, "UnlockRow", unlock, "DT_Unlocks", unlocks, allow_none=False)
+        if unlock in unlocks:
+            not_later("DT_Lawyers", name, row, "UnlockRow", unlocks[unlock], unlock)
+            if unlocks[unlock].get("Grants") != "Lawyer":
+                problem(spot("DT_Lawyers", name, "UnlockRow"), f"{unlock} doesn't grant a Lawyer in DT_Unlocks.")
+
+    for name, row in deals.items():
+        offer, ends = num(row, "OfferDay"), num(row, "ExpiresDay")
+        if None not in (offer, ends) and not offer <= ends <= last_day:
+            problem(spot("DT_Deals", name), f"OfferDay must not be after ExpiresDay, and court is on day {last_day:g}.")
+
+    # The ladder: no missing rung, and a row on every rung that takes anyone.
+    where = f"{folder}DT_SentenceLadder.csv"
+    rungs = {int(num(row, "Rung")) for row in ladder.values() if num(row, "Rung") is not None}
+    if rungs and rungs != set(range(max(rungs) + 1)):
+        problem(where, "skips a rung. Rungs go 0, 1, 2 and so on, so one step always means one rung.")
+    for rung in sorted(rungs):
+        if not any(num(row, "Rung") == rung and num(row, "MaxPriors") == ANY_PRIORS for row in ladder.values()):
+            problem(where, f"rung {rung} has no row with MaxPriors {ANY_PRIORS}, so someone with a record would have no sentence there.")
+    for name, row in ladder.items():
+        prison = row.get("Kind") == "Prison"
+        if prison != bool(num(row, "Years")):
+            problem(spot("DT_SentenceLadder", name, "Years"), "is for prison rows, and every prison row needs it.")
+        if row.get("Kind") == "Program" and row.get("bConviction") == "True":
+            problem(spot("DT_SentenceLadder", name, "bConviction"), "finishing the program leaves no conviction, so it must be False.")
+    top = max(rungs, default=0)
+    for name, row in rules.items():
+        highest = num(row, "FirstArrestMaxRung")
+        if highest is not None and any(num(r, "Rung") is not None and num(r, "Rung") <= highest and r.get("Kind") == "Prison"
+                                       for r in ladder.values()):
+            problem(spot("DT_CustodyRules", name, "FirstArrestMaxRung"), "reaches a prison row: a first arrest never ends in prison.")
+
+    where = f"{folder}DT_SentenceFactors.csv"
+    starts = []
+    for severity in range(1, 6):
+        row = factors.get(f"Severity{severity}")
+        if row is None:
+            problem(where, f"has no row Severity{severity}, the rung a charge that serious starts on.")
+            continue
+        starts.append(num(row, "Rungs"))
+        for charge, charge_row in (rows_of("Law/DT_CaseCharges.csv") or {}).items():
+            if num(charge_row, "Severity") == severity:
+                not_later("DT_SentenceFactors", f"Severity{severity}", charge_row, "Release", row, f"row Severity{severity} (charge {charge})")
+    if None not in starts and (starts != sorted(starts) or any(not 0 < start <= top for start in starts)):
+        problem(where, "Severity1 to Severity5 must go up in order and stay on the ladder.")
+    for name in CUSTODY_FACTORS:
+        if name not in factors:
+            problem(where, f"has no row {name}. The sentence adds it up, so it needs its rungs here.")
+    for name, row in factors.items():
+        if name not in CUSTODY_FACTORS and not re.match(r"^Severity[1-5]$", name):
+            problem(where, f"row {name} is not something the sentence adds up. A new one needs code: ask Claude.")
+        if (row.get("Kind") == "Start") != name.startswith("Severity"):
+            problem(spot("DT_SentenceFactors", name, "Kind"), "is Start for the Severity rows and Add for the rest.")
+
+    for name, row in events.items():
+        day, weight = num(row, "Day"), num(row, "Weight")
+        if None not in (day, weight) and (day > 0) == (weight > 0):
+            problem(spot("DT_CustodyEvents", name), "an event has either a fixed Day (Weight 0) or a Weight to be picked by (Day 0).")
+        if row.get("Where") == "BailWeek" and day is not None and day > last_day:
+            problem(spot("DT_CustodyEvents", name, "Day"), f"is after court, which is on day {last_day:g}.")
+
+    inside = {row.get("Source") for row in (rows_of("Progression/DT_SkillXp.csv") or {}).values() if row.get("bInside") == "True"}
+    for name, row in routines.items():
+        source = row.get("PracticeSource", "")
+        if source != "None" and source not in inside:
+            problem(spot("DT_InsideRoutines", name, "PracticeSource"), f"'{source}' is not an inside Source in DT_SkillXp, so it would teach nothing.")
 
 
 def main():
@@ -1672,6 +2416,9 @@ def main():
             if name not in heat_events:
                 problem(where, f"has no row {name}. The heat model adds this event, so it needs its numbers here.")
     check_crafting(equipment, heat_events, craft_items, recipes, recipe_steps)
+    soundscape = rows_of(SOUNDSCAPE)
+    if soundscape:
+        check_soundscape(soundscape)
     check_progression(rows_of)
 
     check_law(rows_of("Core/DT_GameRules.csv"), rows_of("Law/DT_CaseEvidence.csv"), rows_of("Law/DT_CaseFeeds.csv"), rows_of("Law/DT_CaseWarrants.csv"),
@@ -1681,8 +2428,11 @@ def main():
     if heat_rules is not None and "Demo" not in heat_rules:
         problem("Data/Heat/DT_HeatRules.csv", "needs a row named Demo: the heat model reads that row.")
 
+    check_custody(rows_of)
+
     check_money(rules, rows_of("Money/DT_MoneyRules.csv"), rows_of("Money/DT_MoneyLaws.csv"),
                 rows_of("Money/DT_FrontTypes.csv"))
+    check_world(rows_of)
 
     if levels:
         where = "Data/Heat/DT_HeatLevels.csv"

@@ -497,7 +497,7 @@ SIM_TEST("the Unreal row structs have every memory column, and the game copies e
 	Check("FTrustRulesRow", { "Version", "MaxMemories", "ForgetBelow", "LineMinStrength", "LineCooldownDays", "OnTimeMinutes",
 		"WaitingTextMinutes", "ReplyWithinMinutes", "OrdersAtZeroTrust", "OrdersAtFullTrust", "StopsOrderingBelowTrust",
 		"PayAtZeroTrust", "PayAtFullTrust", "WalkAwayAtZeroTrust", "WalkAwayAtFullTrust", "TipFromTrust", "TipChanceAtFullTrust",
-		"TipPercent", "ReferralFromTrust", "ReferralAtFullTrust", "ReferralTrustShare", "CreditFromTrust" });
+		"TipPercent", "ReferralFromTrust", "ReferralAtFullTrust", "ReferralTrustShare", "CreditFromTrust", "WaryBelowStart", "LoyalAboveStart" });
 
 	// The CSV headers match the struct, so a new column can't be forgotten in one place.
 	const std::string TrustRules = ReadFile(RepoRoot() + "/Data/Economy/DT_TrustRules.csv");
@@ -1342,4 +1342,305 @@ SIM_TEST("nonsense memory data is named by the setup check, and can't crash the 
 	EXPECT_TRUE(Kept == nullptr || std::isfinite(Kept->Detail), "a broken number never gets into a memory");
 	SimTest::FingerprintRun(Broken, 1, 14);
 	EXPECT_TRUE(true, "two weeks on broken data run to the end");
+}
+
+// ---------------------------------------------------------------------------
+// For the version 3 dialogue: how they feel, the memory's number, a goodbye, a friend now
+
+namespace
+{
+	double StartOf(int Customer)
+	{
+		return std::clamp(static_cast<double>(V3().Customers[static_cast<size_t>(Customer)].StartingTrust), 0.0, 100.0);
+	}
+
+	bool SaysALine(const FEvent& Event)
+	{
+		return Event.Customer >= 0 && (Event.Line != ELine::None || !Event.MemoryLine.empty());
+	}
+}
+
+SIM_TEST("trust levels: everyone starts with their usual lines, turns wary well below their own start and loyal well above it")
+{
+	const FTrustRules& R = Rules();
+	EXPECT_TRUE(R.WaryBelowStart > 0.f && R.LoyalAboveStart > 0.f, "DT_TrustRules sets both cut-offs");
+	FEconomy Economy = Fresh(1);
+	for (int Customer = 0; Customer < static_cast<int>(V3().Customers.size()); ++Customer)
+	{
+		const std::string Name = V3().Customers[static_cast<size_t>(Customer)].Name;
+		const double Start = StartOf(Customer);
+		const double WaryLine = Start - static_cast<double>(R.WaryBelowStart);
+		const double LoyalLine = Start + static_cast<double>(R.LoyalAboveStart);
+		EXPECT_TRUE(TrustLevelOf(Economy, V3(), Customer) == ETrustLevel::None, Name + " starts with their usual lines");
+		const auto LevelAt = [&](double Trust)
+		{
+			RegularOf(Economy, Customer).Trust = Trust;
+			return TrustLevelOf(Economy, V3(), Customer);
+		};
+		if (WaryLine - 0.5 >= 0.0)
+		{
+			EXPECT_TRUE(LevelAt(WaryLine - 0.5) == ETrustLevel::Wary, Name + " is wary more than WaryBelowStart under their start");
+		}
+		EXPECT_TRUE(LevelAt(WaryLine + 0.5) == ETrustLevel::None, Name + " is still usual just above that");
+		EXPECT_TRUE(LevelAt(LoyalLine - 0.5) == ETrustLevel::None, Name + " is still usual just under the loyal line");
+		if (LoyalLine + 0.5 <= 100.0)
+		{
+			EXPECT_TRUE(LevelAt(LoyalLine + 0.5) == ETrustLevel::Loyal, Name + " is loyal more than LoyalAboveStart over their start");
+		}
+		RegularOf(Economy, Customer).Trust = Start;
+	}
+	EXPECT_TRUE(TrustLevelOf(Economy, V1Data().Setup, 0) == ETrustLevel::None, "no levels before version 3");
+	EXPECT_TRUE(TrustLevelOf(Economy, V3(), -1) == ETrustLevel::None && TrustLevelOf(Economy, V3(), 999) == ETrustLevel::None,
+		"no level for someone who isn't a customer");
+	EXPECT_TRUE(std::string(TrustLevelName(ETrustLevel::Wary)) == "Wary" && std::string(TrustLevelName(ETrustLevel::Loyal)) == "Loyal"
+		&& std::string(TrustLevelName(ETrustLevel::None)).empty(), "the level names are the DT_Barks suffixes");
+}
+
+SIM_TEST("every line carries the trust level its speaker had as they said it, and a goodbye follows each fall below StopsOrderingBelowTrust; 30 chaotic runs")
+{
+	const FTrustRules& R = Rules();
+	const double Stops = static_cast<double>(R.StopsOrderingBelowTrust);
+	int Lines = 0;
+	int Checked = 0;
+	int Wrong = 0;
+	int Unstamped = 0;
+	int Wary = 0;
+	int Loyal = 0;
+	int Falls = 0;
+	int Goodbyes = 0;
+	int MissedGoodbyes = 0;
+	int ExtraGoodbyes = 0;
+	for (std::uint64_t Seed = 1; Seed <= 30; ++Seed)
+	{
+		FEvents All;
+		SimTest::FingerprintRun(V3(), Seed, 28, nullptr, nullptr, &All);
+		// Replay each regular's trust from the event list alone.
+		std::vector<double> Trust(V3().Customers.size());
+		for (size_t Customer = 0; Customer < Trust.size(); ++Customer)
+		{
+			Trust[Customer] = StartOf(static_cast<int>(Customer));
+		}
+		for (size_t Index = 0; Index < All.size(); ++Index)
+		{
+			const FEvent& Event = All[Index];
+			if (Event.Type == EEventType::Remembered)
+			{
+				const double Before = Trust[static_cast<size_t>(Event.Customer)];
+				const double After = Before + Event.TrustChange;
+				Trust[static_cast<size_t>(Event.Customer)] = After;
+				// Trust changes are small whole and half points, so the replay is exact.
+				const bool bNext = Index + 1 < All.size() && All[Index + 1].Type == EEventType::StoppedTexting && All[Index + 1].Customer == Event.Customer;
+				if (Before >= Stops && After < Stops)
+				{
+					++Falls;
+					MissedGoodbyes += bNext ? 0 : 1;
+				}
+				else
+				{
+					ExtraGoodbyes += bNext ? 1 : 0;
+				}
+				continue;
+			}
+			if (Event.Type == EEventType::StoppedTexting)
+			{
+				++Goodbyes;
+				EXPECT_TRUE(Event.Line == ELine::StopsTexting, "a goodbye has the StopsTexting line");
+			}
+			if (!SaysALine(Event))
+			{
+				Unstamped += Event.TrustLevel == ETrustLevel::None ? 0 : 1;
+			}
+			else
+			{
+				++Lines;
+				const size_t Customer = static_cast<size_t>(Event.Customer);
+				const double ToWary = Trust[Customer] - (StartOf(Event.Customer) - static_cast<double>(R.WaryBelowStart));
+				const double ToLoyal = Trust[Customer] - (StartOf(Event.Customer) + static_cast<double>(R.LoyalAboveStart));
+				if (std::fabs(ToWary) > 1e-6 && std::fabs(ToLoyal) > 1e-6) // right on a cut-off, rounding could go either way
+				{
+					++Checked;
+					const ETrustLevel Expected = ToWary < 0.0 ? ETrustLevel::Wary : ToLoyal > 0.0 ? ETrustLevel::Loyal : ETrustLevel::None;
+					Wrong += Event.TrustLevel == Expected ? 0 : 1;
+				}
+				Wary += Event.TrustLevel == ETrustLevel::Wary ? 1 : 0;
+				Loyal += Event.TrustLevel == ETrustLevel::Loyal ? 1 : 0;
+			}
+			if (Event.Type == EEventType::Referred && Event.Friend >= 0)
+			{
+				const size_t Friend = static_cast<size_t>(Event.Friend);
+				Trust[Friend] = std::clamp(StartOf(Event.Friend) + static_cast<double>(R.ReferralTrustShare)
+					* (Trust[static_cast<size_t>(Event.Customer)] - StartOf(Event.Customer)), 0.0, 100.0);
+			}
+		}
+	}
+	std::printf("    %d lines: %d wary, %d loyal; %d falls below StopsOrderingBelowTrust, %d goodbyes\n", Lines, Wary, Loyal, Falls, Goodbyes);
+	EXPECT_GT(Checked, 1000, "lines checked against the replayed trust");
+	EXPECT_TRUE(Wrong == 0, "every line's level matches its speaker's trust at that moment (" + std::to_string(Wrong) + " wrong)");
+	EXPECT_TRUE(Unstamped == 0, "events without a line carry no level");
+	EXPECT_TRUE(Wary > 0, "the chaotic player makes some regulars wary");
+	EXPECT_TRUE(Falls > 0 && Goodbyes == Falls && MissedGoodbyes == 0 && ExtraGoodbyes == 0,
+		"one goodbye right after each fall (" + std::to_string(MissedGoodbyes) + " missing), and none without one (" + std::to_string(ExtraGoodbyes) + ")");
+
+	FEvents V1Events;
+	SimTest::FingerprintRun(V1Data().Setup, 1, 21, nullptr, nullptr, &V1Events);
+	bool bPlain = !V1Events.empty();
+	for (const FEvent& Event : V1Events)
+	{
+		bPlain = bPlain && Event.TrustLevel == ETrustLevel::None && Event.MemoryDetail == 0.f && Event.Type != EEventType::StoppedTexting;
+	}
+	EXPECT_TRUE(bPlain, "version 1 has no levels, no memory numbers and no goodbyes");
+}
+
+SIM_TEST("a steady player earns Kai's loyal lines within two weeks and once-a-week Nadia's within three, and a newcomer like Tobes starts with usual lines")
+{
+	const int Kai = Who("Kai");
+	const int Nadia = Who("Nadia");
+	const int Tobes = Who("Stranger");
+	int KaiLoyal = 0;
+	int NadiaLoyal = 0;
+	int KaiDay = 0;
+	int NadiaDay = 0;
+	int TobesFirst = 0;
+	int TobesUsual = 0;
+	const int Runs = 10;
+	for (std::uint64_t Seed = 1; Seed <= static_cast<std::uint64_t>(Runs); ++Seed)
+	{
+		FEconomy Economy = Fresh(Seed);
+		FEvents All;
+		Play(Economy, V3(), FSteady(), At(22, 0), All);
+		bool bKai = false;
+		bool bNadia = false;
+		for (const FEvent& Event : All)
+		{
+			const bool bLoyal = SaysALine(Event) && Event.TrustLevel == ETrustLevel::Loyal;
+			if (bLoyal && Event.Customer == Kai && !bKai)
+			{
+				bKai = true;
+				KaiDay = std::max(KaiDay, DayOf(Event.Minute));
+			}
+			if (bLoyal && Event.Customer == Nadia && !bNadia)
+			{
+				bNadia = true;
+				NadiaDay = std::max(NadiaDay, DayOf(Event.Minute));
+			}
+		}
+		bKai = bKai && KaiDay <= 14;
+		KaiLoyal += bKai ? 1 : 0;
+		NadiaLoyal += bNadia ? 1 : 0;
+		FEconomy Introduced = Fresh(Seed);
+		FEvents Scene;
+		IntroduceFriend(Introduced, V3(), Tobes, Scene);
+		FEvents Later;
+		Play(Introduced, V3(), FSteady(), At(15, 0), Later);
+		const FEvent* First = FirstFrom(Later, EEventType::OrderTexted, Tobes, 0);
+		if (First != nullptr)
+		{
+			++TobesFirst;
+			TobesUsual += First->TrustLevel == ETrustLevel::None ? 1 : 0;
+		}
+	}
+	std::printf("    steady play: Kai loyal by day %d in %d of %d runs, Nadia by day %d in %d; Tobes' first text usual in %d of %d\n",
+		KaiDay, KaiLoyal, Runs, NadiaDay, NadiaLoyal, TobesUsual, TobesFirst);
+	EXPECT_TRUE(KaiLoyal >= Runs * 8 / 10, "a steady player sees Kai loyal within two weeks in most runs");
+	EXPECT_TRUE(NadiaLoyal >= Runs * 8 / 10, "and Nadia, who buys about once a week, within three");
+	EXPECT_TRUE(TobesFirst > 0 && TobesUsual == TobesFirst, "Tobes starts with his usual lines, not wary ones");
+}
+
+SIM_TEST("a memory line carries the memory's number: Lenny's light bag in grams, and each kind of memory in the units a line would say")
+{
+	const int Lenny = Who("Lenny");
+	FEvents Light;
+	LennyWeek(1.0f, Light);
+	const FEvent* Text = FirstFrom(Light, EEventType::OrderTexted, Lenny, At(3, 0));
+	EXPECT_TRUE(Text != nullptr && Text->TrustEvent == ETrustEvent::LightBag, "Lenny's next text is about the light bag");
+	if (Text != nullptr)
+	{
+		std::printf("    Lenny's text says the bag was %.1f g\n", MemoryDetailInPlainUnits(Text->TrustEvent, Text->MemoryDetail));
+		EXPECT_TRUE(std::fabs(Text->MemoryDetail - (Usual(Lenny) - 1.0f)) < 1e-4f, "the number is the light bag's true weight");
+	}
+	const FEvent* Knock = FirstFrom(Light, EEventType::VisitorArrived, Lenny, At(3, 0));
+	EXPECT_TRUE(Knock != nullptr && Knock->MemoryDetail == (Text != nullptr ? Text->MemoryDetail : -1.f), "and the same number at the door");
+	for (const FEvent& Event : Light)
+	{
+		EXPECT_TRUE(!Event.MemoryLine.empty() || Event.MemoryDetail == 0.f, "no number without a memory line");
+	}
+
+	EXPECT_TRUE(MemoryDetailInPlainUnits(ETrustEvent::LightBag, 6.25f) == 6.25, "grams stay grams");
+	EXPECT_TRUE(MemoryDetailInPlainUnits(ETrustEvent::Late, 35.f) == 35.0, "minutes stay minutes");
+	EXPECT_TRUE(std::fabs(MemoryDetailInPlainUnits(ETrustEvent::PriceAboveUsual, 1250.f) - 12.5) < 1e-9, "cents per gram become dollars per gram");
+	EXPECT_TRUE(std::fabs(MemoryDetailInPlainUnits(ETrustEvent::GaveCredit, 7000.f) - 70.0) < 1e-9, "cents owed become dollars");
+	EXPECT_TRUE(MemoryDetailInPlainUnits(ETrustEvent::NoReply, 5.f) == 0.0, "no number for an unanswered text");
+	EXPECT_TRUE(MemoryDetailInPlainUnits(ETrustEvent::LightBag, std::nanf("")) == 0.0, "a number that isn't real says 0");
+}
+
+SIM_TEST("a goodbye: when trust falls below StopsOrderingBelowTrust they text once and go quiet, and only a second fall brings a second goodbye")
+{
+	const int Lenny = Who("Lenny");
+	const double Stops = static_cast<double>(Rules().StopsOrderingBelowTrust);
+	const auto Goodbyes = [Lenny](const FEvents& Events) { return static_cast<int>(Of(Events, EEventType::StoppedTexting, Lenny).size()); };
+	FEconomy Economy = Fresh(5);
+	FEvents Events;
+	RegularOf(Economy, Lenny).Trust = Stops + 2.0;
+	const double Change = RecordTrustEvent(Economy, V3(), Lenny, ETrustEvent::MissedMeeting, 60.f, Events);
+	EXPECT_TRUE(Change == static_cast<double>(Rule(ETrustEvent::MissedMeeting).TrustChange), "RecordTrustEvent still returns the trust change");
+	EXPECT_TRUE(Goodbyes(Events) == 1 && Events.back().Type == EEventType::StoppedTexting, "one goodbye, right after the memory that did it");
+	if (!Events.empty())
+	{
+		const FEvent& Goodbye = Events.back();
+		EXPECT_TRUE(Goodbye.Line == ELine::StopsTexting && Goodbye.TrustLevel == ETrustLevel::Wary && Goodbye.Minute == Economy.Minute,
+			"its line is StopsTexting, said warily, at that minute");
+	}
+	RecordTrustEvent(Economy, V3(), Lenny, ETrustEvent::SentAway, 0.f, Events);
+	EXPECT_TRUE(Goodbyes(Events) == 1, "falling further doesn't say goodbye again");
+	FEvents Quiet;
+	Play(Economy, V3(), FSteady(), At(15, 0), Quiet);
+	EXPECT_TRUE(Of(Quiet, EEventType::OrderTexted, Lenny).empty(), "after his goodbye Lenny doesn't text for two weeks");
+
+	RegularOf(Economy, Lenny).Trust = Stops + 2.0; // as if something won him back
+	FEvents Again;
+	RecordTrustEvent(Economy, V3(), Lenny, ETrustEvent::MissedMeeting, 60.f, Again);
+	EXPECT_TRUE(Goodbyes(Again) == 1, "a second fall brings a second goodbye");
+
+	FEvents Off;
+	FEconomy Plain = Fresh(5, V1Data().Setup);
+	RecordTrustEvent(Plain, V1Data().Setup, Lenny, ETrustEvent::MissedMeeting, 60.f, Off);
+	EXPECT_TRUE(Off.empty(), "no goodbyes before version 3");
+}
+
+SIM_TEST("a story scene can bring Tobes in now: Kai sends him at once, once only, and he texts from a later day")
+{
+	const int Kai = Who("Kai");
+	const int Tobes = Who("Stranger");
+	const int Lenny = Who("Lenny");
+	FEconomy Economy = Fresh(8);
+	FEvents Before;
+	AdvanceTo(Economy, V3(), At(5, 21), Before);
+	FEvents Events;
+	EXPECT_TRUE(!RegularOf(Economy, Tobes).bIntroduced, "nobody has sent Tobes yet");
+	const double KaiTrust = RegularOf(Economy, Kai).Trust;
+	EXPECT_TRUE(IntroduceFriend(Economy, V3(), Tobes, Events), "the scene introduces Tobes");
+	const std::vector<FEvent> Referred = Of(Events, EEventType::Referred, Kai);
+	EXPECT_TRUE(Events.size() == 1 && Referred.size() == 1 && Referred[0].Friend == Tobes && Referred[0].Line == ELine::None,
+		"one Referred event from Kai for Tobes, with no line: the scene has its own words");
+	const FRegular& Sent = RegularOf(Economy, Tobes);
+	EXPECT_TRUE(Sent.bIntroduced && Sent.IntroducedDay == std::max(6, V3().Customers[static_cast<size_t>(Tobes)].FirstDay),
+		"Tobes can text from tomorrow");
+	const double Expected = std::clamp(StartOf(Tobes) + static_cast<double>(Rules().ReferralTrustShare) * (KaiTrust - StartOf(Kai)), 0.0, 100.0);
+	EXPECT_TRUE(std::fabs(Sent.Trust - Expected) < 1e-9, "he starts as warm as Kai's trust in you makes him, as with a rolled referral");
+	FEvents Twice;
+	EXPECT_TRUE(!IntroduceFriend(Economy, V3(), Tobes, Twice) && Twice.empty(), "a second call does nothing");
+	EXPECT_TRUE(!IntroduceFriend(Economy, V3(), Lenny, Twice) && Twice.empty(), "Lenny has nobody to be sent by");
+	EXPECT_TRUE(!IntroduceFriend(Economy, V3(), -1, Twice) && !IntroduceFriend(Economy, V3(), 999, Twice), "nonsense customers are ignored");
+	FEconomy Plain = Fresh(8, V1Data().Setup);
+	EXPECT_TRUE(!IntroduceFriend(Plain, V1Data().Setup, Tobes, Twice) && Twice.empty(), "nothing before version 3");
+
+	FEvents Later;
+	Play(Economy, V3(), FSteady(), At(20, 0), Later);
+	const FEvent* First = FirstFrom(Later, EEventType::OrderTexted, Tobes, 0);
+	EXPECT_TRUE(First != nullptr && DayOf(First->Minute) >= Sent.IntroducedDay && First->Line == ELine::FirstOrder,
+		"his first order text comes on or after that day");
+	if (First != nullptr)
+	{
+		std::printf("    Tobes, brought in on day 5, first texts on day %d\n", DayOf(First->Minute));
+	}
 }

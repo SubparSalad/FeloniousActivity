@@ -69,6 +69,10 @@ namespace EconomySim::Regulars
 	// Midnight, after the day's summary: a new week of credit asks on payday, and faded memories go.
 	void OnNewDay(FEconomy& Economy, const FSetup& Setup, int NewDay);
 
+	// Puts the regular's trust level on an event that carries a line for them, as they say it.
+	// Changes nothing while memory is off.
+	void StampLevel(const FEconomy& Economy, const FSetup& Setup, FEvent& Event);
+
 	// Mistakes in the memory data. Empty while memory is off.
 	std::vector<std::string> Validate(const FSetup& Setup);
 }
