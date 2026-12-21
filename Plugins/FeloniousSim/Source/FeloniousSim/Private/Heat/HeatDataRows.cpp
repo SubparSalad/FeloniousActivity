@@ -17,11 +17,16 @@ namespace
 }
 
 bool BuildHeatData(const UDataTable* EventsTable, const UDataTable* LevelsTable, const UDataTable* RulesTable,
-	FName RulesRowName, int32 DemoVersion, const HeatSim::FRules& Rules, HeatSim::FData& OutData, TArray<FString>& OutProblems)
+	FName RulesRowName, int32 DemoVersion, const HeatSim::FRules& Rules, HeatSim::FData& OutData, TArray<FString>& OutProblems,
+	TArray<FName>* OutLevelNames)
 {
 	const int32 ProblemsBefore = OutProblems.Num();
 	OutData = HeatSim::FData{};
 	OutData.Rules = Rules;
+	if (OutLevelNames != nullptr)
+	{
+		OutLevelNames->Reset();
+	}
 
 	if (!HasRowType(EventsTable, FHeatEventRow::StaticStruct()))
 	{
@@ -86,6 +91,10 @@ bool BuildHeatData(const UDataTable* EventsTable, const UDataTable* LevelsTable,
 				continue;
 			}
 			HeatSim::FLevelRow& Out = OutData.Levels[OutData.LevelCount++];
+			if (OutLevelNames != nullptr)
+			{
+				OutLevelNames->Add(Pair.Key);
+			}
 			Out.MinHeat = Row.MinHeat;
 			Out.ChancePerDay = Row.ChancePerDay;
 			Out.bOnlyOnce = Row.bOnlyOnce;

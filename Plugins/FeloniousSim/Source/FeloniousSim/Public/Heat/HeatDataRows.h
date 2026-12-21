@@ -124,6 +124,9 @@ struct FELONIOUSSIM_API FHeatRulesRow : public FTableRowBase
  * game rules row's DemoVersion). Rules carries the heat columns of the game rules row. Returns
  * false, with a line per problem in OutProblems, if a table or row is missing, has the wrong
  * row type, or names an event, witness or response the model doesn't know.
+ * OutLevelNames, if given, gets the DT_HeatLevels row name of each level in OutData, in the
+ * same order: the save keeps levels by name (Saving/HeatSaveSections.h).
  */
 FELONIOUSSIM_API bool BuildHeatData(const UDataTable* EventsTable, const UDataTable* LevelsTable, const UDataTable* RulesTable,
-	FName RulesRowName, int32 DemoVersion, const HeatSim::FRules& Rules, HeatSim::FData& OutData, TArray<FString>& OutProblems);
+	FName RulesRowName, int32 DemoVersion, const HeatSim::FRules& Rules, HeatSim::FData& OutData, TArray<FString>& OutProblems,
+	TArray<FName>* OutLevelNames = nullptr);
