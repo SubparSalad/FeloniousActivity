@@ -1,0 +1,86 @@
+# Testing your work
+
+You're the game's tester. Claude can build code and check that it compiles, but it can't feel whether picking up a can is satisfying, or notice that the doorway is too tight. This guide covers the ways to play your game in the editor, the keys and commands that help, and how to report a problem so it gets fixed quickly.
+
+## Ways to play
+
+The **▶ Play** button plays in the level viewport. The **⋮** menu next to it has the other options.
+
+| Mode | Where | Use it for |
+| --- | --- | --- |
+| **Selected Viewport** | ▶ Play, or Alt+P | Quick checks while you're building |
+| **New Editor Window** | ⋮ menu | The game in its own window, closer to what a player sees |
+| **Standalone Game** | ⋮ menu | Closest to the real game without packaging. Slower to start |
+| **Simulate** | ⋮ menu | The level runs without a player, and you can still select and inspect things |
+| **Two players** | ⋮ menu → **Number of Players** 2, **Net Mode** → **Play As Listen Server** | Anything multiplayer, which in this game means nearly everything |
+| **Play From Here** | Right-click in the viewport | Start right where you're looking, instead of at the Player Start |
+| **A packaged build** | **Platforms → Linux → Package Project** | The real thing, outside the editor. Save it outside the repository, such as `~/Dev/Builds` |
+
+## Keys while playing
+
+| Key | Does |
+| --- | --- |
+| **Esc** | Stop playing |
+| **Shift+F1** | Free the mouse, so you can click the editor while the game runs |
+| **F8** | *Eject*: leave your character and fly around while the game keeps running. Select things to check their settings. Press F8 again to go back |
+| **`** (left of 1) | Open the console for the commands below |
+
+## Handy console commands
+
+Type these into the console while playing, and press Enter.
+
+| Command | Shows or does |
+| --- | --- |
+| `stat fps` | Frames per second. The roadmap's target for stage 3 is 60 on a mid-range PC |
+| `stat unit` | Where each frame's time goes: **Game** (the game's logic), **Draw** and **GPU** (graphics). The biggest number is what's slowing things down |
+| `show collision` | Draws collision shapes, including invisible walls. Type it again to turn it off |
+| `slomo 0.25` | Slow motion, to watch something that happens too fast. `slomo 1` is normal speed |
+| `t.MaxFPS 30` | Caps the frame rate, to feel the game on a slower PC. `t.MaxFPS 0` removes the cap |
+
+Write down `stat fps` in the same spot of the studio now and then. A sudden drop after a change is a bug too.
+
+## Testing with two players
+
+The game is built so the server decides everything, even in solo play (see [CLAUDE.md](../../CLAUDE.md)). So test every feature with two players, not just the multiplayer ones.
+
+- Two windows open. Their titles say which is the **server** (the host, who is also player 1) and which is the **client**. Put them side by side.
+- **Do the action in one window and watch the other.** What the other player sees is the real test.
+- Do it from **both** windows: once as the client, once as the server. Bugs often show up from only one side.
+- Try the **same thing at the same moment** in both windows, such as both grabbing the can.
+- **Slow the connection down.** Your two windows talk instantly; a friend over the internet won't. In **Edit → Editor Preferences → Level Editor → Play**, under **Multiplayer Options**, turn on **Network Emulation** and pick a bad profile. Turn it off when you're done.
+
+Epic's [Play In Editor multiplayer options](https://dev.epicgames.com/documentation/en-us/unreal-engine/play-in-editor-multiplayer-options-in-unreal-engine) page covers the rest.
+
+## A checklist for any feature
+
+1. **The normal way.** Does it do what the spec says?
+2. **The edges.** Too far away, right up close, through a wall, while walking, while jumping, looking straight up or down.
+3. **Spam it.** Press the key ten times fast. Press two keys at once.
+4. **Out of order.** Do the second step before the first, such as dropping before picking up.
+5. **Two players.** From the client, from the server, and both at once.
+6. **Again, from the start.** Stop and play again. Before calling it done, close the editor, reopen it and test once more.
+7. **Speed.** Check `stat fps` before and after.
+
+## Reporting a problem
+
+**To Claude**, while you're working on it:
+
+> **What I did:** step by step.
+> **What I saw:** what actually happened.
+> **What I expected:** what should have happened.
+> **How often:** every time, or once in five tries.
+> **Mode:** solo, or two players (and which window).
+
+Add a screenshot path or ask Claude to read the log. See [Working with Claude](working-with-claude.md#reporting-a-problem).
+
+**As a GitHub issue**, for a bug you'll fix later: open **Issues → New issue → Bug report** in the repository. The form asks for the same things. That way it isn't forgotten, and it doesn't interrupt the feature you're on.
+
+**Where the evidence is:**
+
+- **The log:** `Saved/Logs/FeloniousActivity.log` in the repository folder. Each time the editor starts, the previous log is kept with `backup` and the date in its name.
+- **Crashes:** `Saved/Crashes/`.
+- **Screenshots:** press **Print Screen** to open Spectacle on KDE.
+
+## Automatic tests
+
+CLAUDE.md asks for the game's simulations (the plant, the economy, heat) to be testable without graphics, so an automatic test can run 100 in-game days in seconds. Claude writes and runs these. You don't need to, but after a change it's worth asking: *"Run the automated tests and tell me what passed."* They start to matter when the plant arrives, in month two.

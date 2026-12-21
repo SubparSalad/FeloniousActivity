@@ -1,0 +1,130 @@
+# Game data
+
+Every number you tune in the one-room demo lives in this folder: prices, rent, customers, gear and heat. Each CSV file becomes one Unreal **data table** (the `DT_` files), so you change the game by changing a number here and reimporting, with no code. The CSV files are the source of truth: edit them here, not inside Unreal.
+
+The C++ row structs that Unreal needs to read these files, with a one-line meaning and unit for every column, are in [row-structs.md](row-structs.md).
+
+## What's here
+
+| File | What it holds | Rows in version one | Rows later |
+| --- | --- | --- | --- |
+| [Core/DT_GameRules.csv](Core/DT_GameRules.csv) | Whole-game numbers: day length, starting cash, the starter strain, your price limits, eviction. One row per preset. | `VersionOne` | `FullDemo` |
+| [Economy/DT_Customers.csv](Economy/DT_Customers.csv) | Who buys: name, age, job, usual order, what they pay, how far they haggle, how much a light bag bothers them, budget and payday. | Lenny, Kai, Nadia | Undercover (v2), Stranger and Referral (v3) |
+| [Economy/DT_PackageSizes.csv](Economy/DT_PackageSizes.csv) | Bag sizes customers order, with the going street price of each. | Gram, Eighth, Quarter | Half (v2), Ounce (v4) |
+| [Economy/DT_GradePrices.csv](Economy/DT_GradePrices.csv) | How much each quality grade multiplies the price. | Good | Exotic, Loud, Mids, Shake (v4) |
+| [Economy/DT_Seeds.csv](Economy/DT_Seeds.csv) | Strains as the shop sells them: name, price, seller, smell family. | Short Notice | Quiet Neighbor, Rent Party, Bagseed (v4) |
+| [Economy/DT_Bills.csv](Economy/DT_Bills.csv) | Bills on a schedule. | Rent | Electricity (v2) |
+| [Economy/DT_TrustEvents.csv](Economy/DT_TrustEvents.csv) | How each thing you do changes a customer's trust and word of mouth. | none | 13 events (v3) |
+| [Growing/DT_Equipment.csv](Growing/DT_Equipment.csv) | Every item of gear: the starter kit, room items and upgrades, with price, power, noise, light and smell numbers. | 9 starter items | 5 in v2, 12 in v4 |
+| [Heat/DT_HeatEvents.csv](Heat/DT_HeatEvents.csv) | What raises heat, by how much, and how fast it fades. | none | 14 events (v2) |
+| [Heat/DT_HeatLevels.csv](Heat/DT_HeatLevels.csv) | Heat bands from Calm to Raided and what each one can set off. | none | 6 levels (v2) |
+
+Two more groups of tables join this folder from other parts of the work:
+
+- **Plants:** `Growing/DT_PlantStrains.csv` (how each strain grows) and `Growing/DT_PlantRules.csv` (grow speed and the rules for watering, light and smell) come with the plant simulation. A row in `DT_Seeds` has the same name as its strain's row in `DT_PlantStrains`. The plant simulation reads the lamp columns of `DT_Equipment` (`LightOutput`, `BestDistanceCm`, `BurnDistanceCm`).
+- **Story:** `Story/` holds the characters, scenes and text lines, with its own notes in `Story/README.md`. A customer's row name here (`Lenny`, `Kai`, `Nadia`, `Stranger`, `Referral`, `Undercover`) is the same as their row in `Story/DT_Characters`, and their `DisplayName`, `Age` and `Version` must match it there.
+
+## Demo versions
+
+The one-room demo is built in six versions ([docs/one-room-demo.md](../docs/one-room-demo.md)). Every row has a `Version` column saying which version first uses it, so the later rows can sit in the tables without getting in the way.
+
+- `DT_GameRules` holds one row per preset. `VersionOne` is the stage 1 build and the fun check. `FullDemo` is the 14-day demo once versions 2 to 6 are built.
+- The game loads the preset's row, then only the rows of other tables whose `Version` is at or below the preset's `DemoVersion`.
+- In any column, 0 means "not used in this preset". For example `VersionOne` has `FrontedDebtUSD` 0, because the shady contact arrives in version 4.
+
+Version one uses 19 rows in all: the `VersionOne` rules, three regulars, three bag sizes, the Good grade, Short Notice seeds, rent and nine starter items.
+
+## Import a table into Unreal
+
+Do this once per table, after the row structs from [row-structs.md](row-structs.md) are compiled.
+
+1. In the Content Browser, open `Content/FeloniousActivity/Data/`.
+2. Click **Import** and pick the CSV from this folder, for example `Data/Economy/DT_Customers.csv`.
+3. In the window that opens, set **Import As** to **DataTable**, choose the row struct (for `DT_Customers` it is `CustomerRow`), and click **Apply**. The new asset keeps the file's name, `DT_Customers`.
+4. Open the asset to check it: you should see one line per row, and no column should be all zeros or blank unless it is meant to be.
+5. Click **Save All** and commit the new `.uasset` with the CSV.
+
+| CSV | Row struct |
+| --- | --- |
+| `DT_GameRules` | `GameRulesRow` |
+| `DT_Customers` | `CustomerRow` |
+| `DT_PackageSizes` | `PackageSizeRow` |
+| `DT_GradePrices` | `GradePriceRow` |
+| `DT_Seeds` | `SeedRow` |
+| `DT_Bills` | `BillRow` |
+| `DT_TrustEvents` | `TrustEventRow` |
+| `DT_Equipment` | `EquipmentRow` |
+| `DT_HeatEvents` | `HeatEventRow` |
+| `DT_HeatLevels` | `HeatLevelRow` |
+
+**After you change a CSV:** run the check below, then right-click the table in the Content Browser and choose **Reimport**. If Unreal can't find the file (for example after cloning the repository to another folder), it asks you to pick it again.
+
+**If you tuned numbers inside Unreal**, copy them back before the next reimport overwrites them: right-click the table, choose **Export as CSV**, and save over the file in this folder.
+
+To test a change in the editor: set `RealMinutesPerGameDay` in the `VersionOne` row to 2, reimport `DT_GameRules`, press **Play**, and the day should fly by. Set it back to 15 when you're done.
+
+## Editing rules
+
+- **Numbers** are plain, with a dot for decimals: `11.50`, never `$11.50`, `11,50` or `15%`. Dollars and percents are in the column names instead.
+- **Every number and word cell needs a value.** Use 0 when a number isn't used and `None` when a reference points nowhere. An empty number cell would load as a silent zero.
+- **True and False** for yes/no columns. Those columns start with a lowercase `b`, like `bIsUndercover`, which is how Unreal names them.
+- **Row names** (first column) are one word of letters, digits and `_`, and are unique in their table. Other tables find rows by these names, so renaming one means updating every reference.
+- **Text with a comma** goes in double quotes: `"Fabric pot, 11 L"`.
+- **Any editor works.** VS Code is fine. In a spreadsheet such as LibreOffice Calc (`sudo pacman -S libreoffice-fresh`), save as CSV with UTF-8 and commas, and quote text cells.
+- **Check before you import:** `python3 Tools/check-data.py`. It catches wrong column names, empty or badly typed cells, references to missing rows, customers under 18, and other mistakes, and says how to fix each one. `bash Tools/check-repo.sh` runs it too, and so does GitHub on every push.
+- **Adding a column** means changing the CSV, the row struct in [row-structs.md](row-structs.md) (and in `Source/`), and the table's entry in `Tools/check-data.py`, all in the same commit.
+
+## How the numbers were chosen
+
+Numbers start from real-world figures, then get bent so the game feels right. The game wins every time it and reality disagree, and every number is meant to be retuned in the tuning week.
+
+**Prices.** Street prices in the US averaged $7.14 a gram in states with legal dispensaries and $8.93 in states without, 2018 to 2024 ([Hebert, Joshi and Boehnke, from crowd-sourced PriceOfWeed data](https://www.researchsquare.com/article/rs-8950795/latest)). Corvale has no dispensaries and the player sells small bags, which cost more per gram, so the regulars pay $9 to $11.50 a gram. Bags get cheaper per gram as they grow: $12 for a gram, $35 for an eighth, $65 for a quarter. The grade multipliers (Shake 0.4 to Exotic 2.2) give a careful grower a clear payoff in version 4.
+
+**Rent and bills.** Fair Market Rent for a studio in the cheaper big US cities is about $970 to $1,120 a month in HUD's 2026 figures (Louisville, Tucson, Little Rock, Birmingham, Indianapolis; [HUD Fair Market Rents](https://www.huduser.gov/portal/datasets/fmr.html)). A run-down studio rents for less: $160 a week, about $693 a month. Rent is weekly so the first rent day lands inside the first hour of play. Electricity costs 18.2 cents per kWh, the US home average that the [EIA forecasts for 2026](https://www.eia.gov/outlooks/steo/), plus 10 kWh a day of normal living.
+
+**Gear.** Prices sit a little under 2026 retail prices for similar budget gear (100 watt LED panels for about $90 to $150, a 4-inch fan and carbon filter kit for about $68 that draws 28 watts at about 30 dB), rounded, with invented brands. `LightOutput` is the share of the light a flowering plant wants: the cheap starter lamp gives about a third, so the first upgrade feels like a real jump.
+
+**Customers.** The three regulars cover the three buying habits (heavy, regular, occasional) and three kinds of judge: Lenny cares about weight, Kai about a fair deal, Nadia about smell and looks. Budgets let each one afford their usual order most weeks, except Lenny, whose money runs out before payday on purpose: in version 3 he asks for credit. Every customer is an adult, aged 26 to 58.
+
+**Heat.** Tuned with a simple model of a 14-day run. An unfiltered Rent Party grow peaks around 44 near harvest (People are talking: an inspection notice). The fan and carbon filter keep it near 22. Quiet Neighbor peaks near 24 and Short Notice near 30. Two sales to the undercover buyer push heat to about 60, where patrols slow down outside. A raid needs several mistakes stacked together, so one bad call is a warning, not a game over.
+
+## Tuning checks
+
+These are the targets from [docs/one-room-demo.md](../docs/one-room-demo.md) and what a quick model of version one says about them. They use the plant simulation's `VersionOne` row in `DT_PlantRules` (plants grow at speed 20) and the harvests the plant simulation's own test measured with the starter lamp.
+
+| Target | What the numbers give |
+| --- | --- |
+| First sale in the first 30 to 45 minutes | Days are 15 minutes. If you sleep at 10 p.m., each day is about 9½ minutes of play. The plant is ready on day 4, and the first sale lands about 35 minutes in. |
+| Stop at the first rent day or after an hour | Rent is due on day 7, about an hour in. |
+| A first rent that is tight but payable | You start with $60 and rent is $160. In 100 model runs, a well-kept plant (19.5 g) sold at the regulars' usual prices paid the rent 83 times, with $61 left over in a typical run. A half-kept plant (about 12 g) paid it 32 times, or 77 times if you charge 15% more. A badly neglected plant (8.8 g) never paid it: the most it can sell is two eighths. If careless testers get evicted too often, raising `StartingCashUSD` to 70 lifts the half-kept plant to 77 times in 100. |
+| Full demo: the good ending takes effort | `MovingUpSavingsUSD` is $300. Careful play with no upgrades ended the 14 days with about $50 to $150. A better lamp and a stronger strain ended with about $280 to $450. |
+
+## Equipment effects
+
+The `Effect` column of `DT_Equipment` names one extra thing an item does, and `EffectAmount` says how strong it is.
+
+| Effect | What it does | `EffectAmount` means |
+| --- | --- | --- |
+| `Airflow` | Moves air around the plant, lowering stress | 1 when on |
+| `AutoLightSchedule` | Switches the lamp on a schedule by itself | 1 when on |
+| `BlocksLightLeak` | Stops grow light showing through the window | Percent blocked |
+| `CoolingWatts` | Pulls lamp heat out of the room | Watts of heat removed |
+| `CureCapacityGrams` | Holds product for curing, smell-proof | Grams it holds |
+| `DoorSecurity` | Makes the door harder to force | Strength, 0 to 100 |
+| `HangDrying` | Lets you hang branches to dry slowly | 1 when on |
+| `RevealsClimate` | Shows temperature and humidity | 1 when on |
+| `RevealsPh` | Shows the water's pH | 1 when on |
+| `RevealsTrichomes` | Shows ripeness up close | 1 when on |
+| `ScaleStepGrams` | Sets how finely the scale reads | Grams per step |
+| `SeesVisitor` | Shows who is at the door before you open it | 1 when on |
+| `WaterQuality` | Improves water over tap | Quality points added |
+
+A new effect needs code to do something, so adding one is a job for Claude, and its name gets added to `EFFECTS` in `Tools/check-data.py`.
+
+## Content rules
+
+These tables follow [docs/content-rules.md](../docs/content-rules.md):
+
+- Strain names, brands, the city of Corvale and its power company are invented. A web search in December 2026 found no real strain or grow-gear brand with these names.
+- Every customer is 18 or over, and the check refuses a row that isn't.
+- The gear numbers are tuned for the game, not taken from a grow guide, and no table gives a drug-use benefit.
