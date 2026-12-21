@@ -17,6 +17,7 @@ The developer is the director, designer and tester, and is new to coding. You wr
 - Before a big change, make sure the last working version is committed.
 - After a change, say exactly what to press or try in the editor to check it, including a two-player test when networking is involved.
 - Never ask for, paste or commit passwords, keys or payment details.
+- **Learning path:** the developer is learning with [docs/guides/first-month/](docs/guides/first-month/README.md). When they say which session they're on, read it and coach them through it: they do the hands-on editor steps themselves, and you explain, check their work where you can, and build the parts the session hands to you. Point to [Unreal words](docs/guides/unreal-words.md) for terms and [Testing your work](docs/guides/testing-your-work.md) for tests.
 
 ## Development machine
 

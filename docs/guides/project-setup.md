@@ -109,7 +109,7 @@ The project is now saved on GitHub. From here on, follow [Saving your work](savi
 
 ## 7. Connect Claude to Unreal
 
-Turn on Epic's **Unreal MCP** plugin so Claude Code can work inside the editor ([Epic's guide](https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-mcp-in-unreal-editor)). It's experimental, so work done through it goes on its own branch first; see [Saving your work](saving-your-work.md#trying-something-risky).
+Turn on Epic's **Unreal MCP** plugin so Claude Code can work inside the editor ([Epic's guide](https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-mcp-in-unreal-editor)). The step-by-step for this project is in [Working with Claude](working-with-claude.md#claude-inside-the-editor). It's experimental, so work done through it goes on its own branch first; see [Saving your work](saving-your-work.md#trying-something-risky).
 
 Leave Unreal's own **Revision Control** setting off. VS Code and Claude Code do the saving.
 
