@@ -66,7 +66,7 @@ Changes collect under **Unreleased** until a build is made. Then that heading be
 ### Changed
 
 - Three version one designs that pages disagreed on are settled, before anything is built on them: the window goes dark at 8 p.m. while night's rules still start at 10, the end-of-day summary adds a line about the plant only when something is wrong with it or it's ready, and a sale's cash goes straight into the jar.
-- The guides and build weeks now use Unreal's own upscaler, TSR, because AMD's FSR plugin doesn't run on Linux. This is a working choice, not the director's decision yet, and it can be switched back.
+- The guides and build weeks now use Unreal's own upscaler, TSR, because AMD's FSR plugin doesn't run on Linux. FSR gets another look when Windows builds start.
 - The screen designs' smallest text is bigger, so it can be read on a Steam Deck. Good news is blue instead of green, because green and red look alike to many people, and rent day has a $ beside its color.
 - Version one's regulars wait at the door for 2 in-game hours (75 real seconds) instead of 1 before giving up, so a first-timer busy at the scale can still get to the door.
 
