@@ -2,7 +2,7 @@
 
 What each of version one's main numbers does to the first week, for each kind of simulated player. Made by `bash Tools/balance-sweep.sh`, which changes one number at a time on a scratch copy of the tables and plays 100 first weeks per player with the week playthrough test's own code. The real tables are never changed. Tuning is the designer's call: this only shows what a number does.
 
-Tables as of commit `e3fe0f5`. The interactive page, with every pair of numbers changed together, is at `Saved/Balance/week-one.html` after a run.
+Tables as of commit `f9019c9`. The interactive page, with every pair of numbers changed together, is at `Saved/Balance/week-one.html` after a run.
 
 **How to read it.** "Rent" cells say in how many of the 100 weeks the rent got paid, and the money left in a typical week (or how short the jar was). "First sale" is the real minutes of play before the first sale in a typical week; sleeping skips time, so a player who goes to bed early gets there in fewer minutes. The targets come from [the demo build order](../one-room-demo.md): the first sale lands 30 to 45 real minutes into play, and a first rent that is tight but payable.
 
