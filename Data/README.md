@@ -59,6 +59,7 @@ More groups of tables join this folder from other parts of the work:
 
 - **Plants:** `Growing/DT_PlantStrains.csv` (how each strain grows) and `Growing/DT_PlantRules.csv` (grow speed and the rules for watering, light and smell) come with the plant simulation. A row in `DT_Seeds` has the same name as its strain's row in `DT_PlantStrains`. The plant simulation reads the lamp columns of `DT_Equipment` (`LightOutput`, `BestDistanceCm`, `BurnDistanceCm`).
 - **Story:** `Story/` holds the characters, scenes and text lines, with its own notes in `Story/README.md`. A customer's row name here (`Lenny`, `Kai`, `Nadia`, `Stranger`, `Referral`, `Undercover`) is the same as their row in `Story/DT_Characters`, and their `DisplayName`, `Age` and `Version` must match it there.
+- **World:** `World/` holds the town past the one-room demo (districts, blocks, places, property and ways to travel, first used from stage 2), with every column explained in `World/README.md`. The design and its maps are in [docs/world](../docs/world/README.md).
 - **Characters:** `Character/` holds the character creator's tables (looks, parts, colors, pronouns, voices and sliders, first used in demo versions 5 and 6), with its own notes in `Character/README.md`. Its `DT_CreatorRules` has one row per preset in `DT_GameRules`, with the same row names.
 
 ## Demo versions
@@ -221,6 +222,7 @@ The crew tables belong to Update 2, "AI crew": the people who work for the playe
 - **Knowing is the risk.** `KnowsPerShift` is what a worker learns each shift, up to `KnowsMax`, from 0 to 1. It becomes the size of what they can tell police.
 - **Chances are per day or per shift,** from 0 to 1, as each name says. `FlipChancePerDay` is for someone with no loyalty and no nerve; nobody in the table is that person.
 - **The tests read these tables.** `bash Tools/test-sim.sh` plays years of payroll with them. A crew that is paid stays, a crew that isn't leaves, and one person talking is never probable cause. If a change moves one of those, the test says which.
+- **Room for workers belongs to the place.** `CrewSlots` in `World/DT_Properties` says how many people can work at each property before it looks odd. `QuietWorkersPerPost` is only for a place without a number.
 
 New people, mistakes and wages are data only. A new job, a new thing that moves loyalty or a new crew signal needs code, so ask Claude: the name goes into `CrewModel.h` or `CrewSignals.h` in `Plugins/FeloniousSim/Source/FeloniousSim/Public/Crew/` and into `CREW_ROLES`, `CREW_LOYALTY` or `CASE_CREW_SIGNALS` in `Tools/check-data.py`.
 

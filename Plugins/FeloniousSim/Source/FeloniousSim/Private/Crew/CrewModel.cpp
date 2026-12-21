@@ -312,6 +312,18 @@ namespace CrewSim
 			return PercentShare(Percent);
 		}
 
+		int QuietWorkersAt(const FCrew& Crew, const FData& Data, std::uint32_t Post)
+		{
+			for (const FPlace& Place : Crew.Places)
+			{
+				if (Place.QuietWorkers >= 0 && Place.Post == Post)
+				{
+					return Place.QuietWorkers;
+				}
+			}
+			return Data.Rules.QuietWorkersPerPost;
+		}
+
 		// People come and go: past the quiet number for a place, and at night,
 		// somebody notices.
 		void ComeAndGo(const FCrew& Crew, const FData& Data, const FWorker& Worker, FMinute Start, FEvents& OutEvents)
@@ -328,7 +340,7 @@ namespace CrewSim
 					&& (Other.WorkDays >> Weekday & 1) != 0;
 				Before += bSameDay ? 1 : 0;
 			}
-			if (Before >= Data.Rules.QuietWorkersPerPost)
+			if (Before >= QuietWorkersAt(Crew, Data, Worker.Post))
 			{
 				SendHeat(Crew, Worker, HeatSim::EHeatEvent::ExtraVisitor, OutEvents);
 			}
@@ -843,6 +855,37 @@ namespace CrewSim
 			return EResult::BadAmount;
 		}
 		Found->WorkWaiting = Waiting < 0.f ? -1.f : Waiting;
+		return EResult::Done;
+	}
+
+	EResult SetQuietWorkers(FCrew& Crew, const FData& Data, std::uint32_t Post, int Workers)
+	{
+		if (!Data.Rules.bEnabled)
+		{
+			return EResult::Off;
+		}
+		if (Workers < 0)
+		{
+			return EResult::BadAmount;
+		}
+		FPlace* Free = nullptr;
+		for (FPlace& Place : Crew.Places)
+		{
+			if (Place.QuietWorkers >= 0 && Place.Post == Post)
+			{
+				Place.QuietWorkers = Workers;
+				return EResult::Done;
+			}
+			if (Place.QuietWorkers < 0 && Free == nullptr)
+			{
+				Free = &Place;
+			}
+		}
+		if (Free == nullptr)
+		{
+			return EResult::NotNow; // far more places than the game has
+		}
+		*Free = FPlace{ Post, Workers };
 		return EResult::Done;
 	}
 

@@ -312,7 +312,8 @@ SIM_TEST("switched off, every crew call says so and changes nothing, even with t
 		EXPECT_TRUE(Hire(Crew, Data, 0, InPerson, GrowHouse, Worker) == EResult::Off && Worker == 0, "no hiring");
 		EXPECT_TRUE(Fire(Crew, Data, 1, 0, Run.Events) == EResult::Off && Promote(Crew, Data, 1) == EResult::Off, "no firing, no promotions");
 		EXPECT_TRUE(SetWage(Crew, Data, 1, 100) == EResult::Off && SetSchedule(Crew, Data, 1, 9, 1) == EResult::Off
-			&& SetPost(Crew, Data, 1, 2) == EResult::Off && SetWork(Crew, Data, 1, 5.f) == EResult::Off, "no orders");
+			&& SetPost(Crew, Data, 1, 2) == EResult::Off && SetWork(Crew, Data, 1, 5.f) == EResult::Off
+			&& SetQuietWorkers(Crew, Data, 2, 5) == EResult::Off, "no orders");
 		EXPECT_TRUE(Meet(Crew, Data, 1, 0) == EResult::Off && Teach(Crew, Data, 1, 10.f) == EResult::Off && HelpOut(Crew, Data, 1) == EResult::Off,
 			"no meeting, teaching or helping");
 		EXPECT_TRUE(Pay(Crew, Data, 1, 100, EPay::Cash, Paid, Tax) == EResult::Off && Paid == 0 && Tax == 0, "no pay");
@@ -1111,6 +1112,51 @@ SIM_TEST("a raid picks up whoever is inside on shift, and nobody who is off, els
 	}
 	AdvanceTo(Crew, Data, At(1, 23), Run.Events, Run.Signals);
 	EXPECT_TRUE(FindWorker(Crew, Trim)->Earned == 0, "a shift cut short by a raid isn't finished");
+}
+
+SIM_TEST("coming and going: a place has room for so many workers before the street notices, and a night shift is noticed anywhere")
+{
+	const FData Data = Calm();
+	// A week of three people working days in one house, and one in another.
+	const auto Noticed = [&Data](int QuietHere, HeatSim::EHeatEvent What, int StartHour)
+	{
+		FCrew Crew = NewCrew(Data, 1, At(1, 7));
+		if (QuietHere >= 0)
+		{
+			EXPECT_TRUE(SetQuietWorkers(Crew, Data, GrowHouse, QuietHere) == EResult::Done, "the house has a number of its own");
+		}
+		for (const char* Row : { "TrimHand", "TrimHand", "GardenHand" })
+		{
+			SetSchedule(Crew, Data, HireOne(Crew, Data, Row), StartHour, 0b0011111);
+		}
+		HireOne(Crew, Data, "CounterClerk", InPerson, 99);
+		FRun Run;
+		AdvanceTo(Crew, Data, At(8), Run.Events, Run.Signals);
+		int Total = 0;
+		for (const FEvent& Event : Run.Events)
+		{
+			if (Event.Type == EEvent::Noticed && Event.HeatEvent == static_cast<int>(What))
+			{
+				EXPECT_TRUE(Event.Post == GrowHouse, "nobody minds one clerk in a shop");
+				++Total;
+			}
+		}
+		return Total;
+	};
+	const int Two = Data.Rules.QuietWorkersPerPost;
+	EXPECT_TRUE(Noticed(-1, HeatSim::EHeatEvent::ExtraVisitor, 9) == 5 * (3 - Two), "past the usual number, every working day");
+	EXPECT_TRUE(Noticed(3, HeatSim::EHeatEvent::ExtraVisitor, 9) == 0, "a bigger place hides three");
+	EXPECT_TRUE(Noticed(0, HeatSim::EHeatEvent::ExtraVisitor, 9) == 15, "a studio apartment hides nobody");
+	EXPECT_TRUE(Noticed(3, HeatSim::EHeatEvent::VisitorAtNight, 9) == 0, "nine to five is quiet");
+	EXPECT_TRUE(Noticed(3, HeatSim::EHeatEvent::VisitorAtNight, 23) == 15, "eleven at night isn't, however big the place");
+
+	FCrew Crew = NewCrew(Data, 1, At(1, 7));
+	EXPECT_TRUE(SetQuietWorkers(Crew, Data, GrowHouse, -1) == EResult::BadAmount, "no negative room");
+	for (std::uint32_t Post = 0; Post < static_cast<std::uint32_t>(MaxPlaces); ++Post)
+	{
+		EXPECT_TRUE(SetQuietWorkers(Crew, Data, Post, 1) == EResult::Done && SetQuietWorkers(Crew, Data, Post, 2) == EResult::Done, "set and changed");
+	}
+	EXPECT_TRUE(SetQuietWorkers(Crew, Data, 1000, 1) == EResult::NotNow, "and a full list says so");
 }
 
 SIM_TEST("letting people go: a week's severance keeps the peace, and someone sent away angry and unpaid often calls the tip line")

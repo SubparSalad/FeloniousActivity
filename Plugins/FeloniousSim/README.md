@@ -2,7 +2,7 @@
 
 The game's simulation code: the plant, saving and loading, the heat that builds up around the player's home, selling and money, crafting (trimming, weighing and bagging, and every later recipe), money washing for stage 3 (dirty and clean money, a front business, the Cover meter and the money signals police notice), the case file for stage 2 (the case police build from evidence, the warrants a judge signs, and what an arrest hands on to court), and the crew for Update 2 (the people who work for the player). It is a plugin inside the project, so it can grow on its own and be tested without opening Unreal.
 
-**Status:** the plant, save, heat, selling, regulars' memory, crafting, money-washing, case file and crew code is written and tested (`bash Tools/test-sim.sh`, 304 tests), and a week-long playthrough plays them all together. The Unreal parts (the components, the data table rows and the save subsystem) have not been built in Unreal yet, and crafting has no Unreal parts yet: its row structs are in [Data/row-structs.md](../../Data/row-structs.md), and its component comes in build weeks 10 to 12. The plugin is switched off until build week 1, when the Unreal project first needs it, so it can't break the project before then. Heat belongs to demo version 2, so nothing in version one uses it; the economy component waits for build week 14, when the phone starts buzzing. Money washing belongs to the stage 3 slice and is switched off in every one-room demo preset; it has no Unreal parts yet. The case file belongs to stage 2 and is switched off in every one-room demo preset too; its data rows are written, its component isn't. The crew belongs to Update 2, is switched off everywhere before it, and has no Unreal parts yet.
+**Status:** the plant, save, heat, selling, regulars' memory, crafting, money-washing, case file and crew code is written and tested (`bash Tools/test-sim.sh`, 305 tests), and a week-long playthrough plays them all together. The Unreal parts (the components, the data table rows and the save subsystem) have not been built in Unreal yet, and crafting has no Unreal parts yet: its row structs are in [Data/row-structs.md](../../Data/row-structs.md), and its component comes in build weeks 10 to 12. The plugin is switched off until build week 1, when the Unreal project first needs it, so it can't break the project before then. Heat belongs to demo version 2, so nothing in version one uses it; the economy component waits for build week 14, when the phone starts buzzing. Money washing belongs to the stage 3 slice and is switched off in every one-room demo preset; it has no Unreal parts yet. The case file belongs to stage 2 and is switched off in every one-room demo preset too; its data rows are written, its component isn't. The crew belongs to Update 2, is switched off everywhere before it, and has no Unreal parts yet.
 
 ## What's in it
 
@@ -195,7 +195,7 @@ The reloads go through the real save code, the way the game will use it. Each ac
 bash Tools/test-sim.sh
 ```
 
-It needs a C++ compiler, which CachyOS has once `base-devel` is installed (`sudo pacman -S --needed base-devel`). It takes under half a minute and ends with `304 of 304 tests passed.` GitHub runs it on every push too.
+It needs a C++ compiler, which CachyOS has once `base-devel` is installed (`sudo pacman -S --needed base-devel`). It takes under half a minute and ends with `305 of 305 tests passed.` GitHub runs it on every push too.
 
 ## Switch it on in Unreal (build week 1)
 

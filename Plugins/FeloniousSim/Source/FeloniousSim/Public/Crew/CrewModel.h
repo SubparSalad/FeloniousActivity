@@ -143,7 +143,8 @@ namespace CrewSim
 		int PayGraceDays = 0;             // midnights that may pass before a payday counts as missed
 		int MaxCrew = 0;                  // people working or held at once
 		int StateBureauCrew = 0;          // crew this size or bigger interests the State Bureau
-		int QuietWorkersPerPost = 0;      // workers who can come and go at one place in a day without it looking odd
+		int QuietWorkersPerPost = 0;      // workers who can come and go at one place in a day without it looking odd, where
+		                                  // the place has no number of its own (SetQuietWorkers)
 		float LoyaltyDriftPerWeek = 0.f;  // loyalty moves back toward the person's own level by this much
 		float WagePerLevelPercent = 0.f;  // each skill level adds this to what they ask
 		float RaiseAskPercent = 0.f;      // they ask for a raise once their wage is this far below what they're worth
@@ -310,6 +311,14 @@ namespace CrewSim
 	};
 
 	inline constexpr int MaxWorkers = 32; // working, held and recently gone
+	inline constexpr int MaxPlaces = 64;  // places with a number of their own
+
+	// How many people can come and go at one place in a day before it looks odd.
+	struct FPlace
+	{
+		std::uint32_t Post = 0;
+		int QuietWorkers = -1; // below 0 is an empty slot
+	};
 
 	// The crew of one save. In co-op it is the crew of the host's run, shared by
 	// every player in it.
@@ -320,6 +329,7 @@ namespace CrewSim
 		FWorker Workers[MaxWorkers] = {};
 		int NextId = 1;
 		std::uint64_t HiredOnce = 0; // one bit per DT_CrewHires row: each person of the cast is hired once at most
+		FPlace Places[MaxPlaces] = {};
 		// Set by the game before advancing the clock.
 		bool bBossAway = false;      // every player is inside or offline
 		float PolicePressure = 0.f;  // 0 to 1: how much police the crew sees
@@ -392,6 +402,9 @@ namespace CrewSim
 	EResult SetSchedule(FCrew& Crew, const FData& Data, int Worker, int ShiftStartHour, std::uint8_t WorkDays);
 	EResult SetPost(FCrew& Crew, const FData& Data, int Worker, std::uint32_t Post);
 	EResult SetWork(FCrew& Crew, const FData& Data, int Worker, float Waiting); // below 0: as much as they can do
+	// The place's own number of people who can work there unnoticed: CrewSlots in
+	// DT_Properties (Data/World). A place never set uses QuietWorkersPerPost.
+	EResult SetQuietWorkers(FCrew& Crew, const FData& Data, std::uint32_t Post, int Workers);
 	EResult Meet(FCrew& Crew, const FData& Data, int Worker, int Player);       // that player dealt with them in person
 	EResult Teach(FCrew& Crew, const FData& Data, int Worker, float Xp);        // a lesson from the player (#159)
 	EResult HelpOut(FCrew& Crew, const FData& Data, int Worker);                // a favor outside work (#153)
