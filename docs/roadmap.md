@@ -42,7 +42,7 @@ The other 85 kept demo ideas wait for versions 2 to 6, about 44 build weeks in a
 
 *Months 9 to 15.*
 
-Heat and evidence (#6) with smell and noise meters (#231), witnesses (#47, #111), a patrolling cop, a warrant and a raid (#31), then arrest, a short jail scene and bail (#160).
+Heat and evidence (#6) with smell and noise meters (#231), witnesses (#47, #111), a patrolling cop, a warrant and a raid (#31), then arrest, a short jail scene and bail (#160). What the player does from the handcuffs to the end of the case is worked out in [After the arrest](after-the-arrest.md). Stage 2 starts with its 4-week smallest version; all of it is about 9 build weeks.
 
 **Done when:** getting caught feels fair and opens new play (#215).
 

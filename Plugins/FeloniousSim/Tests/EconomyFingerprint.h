@@ -98,9 +98,9 @@ namespace SimTest
 	// Plays Days days of selling on Setup from Seed and returns the fingerprint.
 	// The player looks every 15 in-game minutes.
 	// TypeCounts, when given, counts the events of each type, to show which paths were walked.
-	// OutEnd, when given, receives the economy as the run left it.
+	// OutEnd, when given, receives the economy as the run left it, and OutAll every event in order.
 	inline std::uint64_t FingerprintRun(const EconomySim::FSetup& Setup, std::uint64_t Seed, int Days,
-		std::map<int, int>* TypeCounts = nullptr, EconomySim::FEconomy* OutEnd = nullptr)
+		std::map<int, int>* TypeCounts = nullptr, EconomySim::FEconomy* OutEnd = nullptr, EconomySim::FEvents* OutAll = nullptr)
 	{
 		using namespace EconomySim;
 		FFingerprint Print;
@@ -134,6 +134,10 @@ namespace SimTest
 				{
 					const FEvent Event = Events[Seen];
 					AddEvent(Print, Event);
+					if (OutAll != nullptr)
+					{
+						OutAll->push_back(Event);
+					}
 					if (TypeCounts != nullptr)
 					{
 						++(*TypeCounts)[static_cast<int>(Event.Type)];

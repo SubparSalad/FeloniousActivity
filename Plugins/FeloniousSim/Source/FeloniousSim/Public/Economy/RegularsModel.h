@@ -99,7 +99,30 @@ namespace EconomySim
 		float ReferralAtFullTrust = 1.f;  // multiplies ReferralChancePerWeek (0 at trust 0)
 		float ReferralTrustShare = 0.f;   // 0 to 1: the share of the referrer's trust gained or lost that the friend starts with
 		float CreditFromTrust = 100.f;    // they only ask for credit at this trust or above
+		float WaryBelowStart = 100.f;     // their lines turn wary this far below their StartingTrust...
+		float LoyalAboveStart = 100.f;    // ...and loyal this far above it (100: never)
 	};
+
+	// How a regular feels about you, for their lines: Wary well below the trust they
+	// started with, Loyal well above it, None in between (their usual lines). The game
+	// looks for DT_Barks situation "<Situation>_Wary" or "<Situation>_Loyal" first.
+	enum class ETrustLevel : std::uint8_t
+	{
+		None,
+		Wary,
+		Loyal
+	};
+
+	// "Wary", "Loyal", or "" for None.
+	const char* TrustLevelName(ETrustLevel Level);
+
+	// A memory's Detail in the units a line would say it in: grams of the bag for
+	// FairWeight, LightBag and HeavyBag; minutes waited for OnTime, Late and
+	// MissedMeeting, and minutes to reply for SlowReply; dollars per gram for
+	// PriceBelowUsual and PriceAboveUsual; dollars owed for GaveCredit; the grade's
+	// number for BetterThanUsual and WorseThanUsual. 0 for the others, and for
+	// anything that isn't a real number.
+	double MemoryDetailInPlainUnits(ETrustEvent Event, float Detail);
 
 	// Everything memory reads from the data tables. Off unless DT_TrustRules has a row for this demo version.
 	struct FTrust

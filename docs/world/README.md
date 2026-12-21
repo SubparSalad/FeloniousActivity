@@ -160,7 +160,7 @@ Seven more fronts are placed for Update 2, all in the front types the economy de
 
 **Fallow Ridge is a separate map.** The van ride there hides the load.
 
-What happens in these rooms belongs to the after-the-arrest design. This page says where they are and when they get built.
+What happens in these rooms is in [After the arrest](../after-the-arrest.md). This page says where they are and when they get built.
 
 ## Getting around
 
