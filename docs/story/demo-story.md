@@ -16,7 +16,7 @@ Every line is in [the demo script](demo-script.md), and the tables behind it are
 
 | Who | Age | Voice | First needed |
 | --- | --- | --- | --- |
-| **Ash**, the main character | 18 | Dry, tired, funny under pressure. Nobody uses pronouns for Ash, so the character can be anyone. | v1 |
+| **Ash**, the main character | 18 | Dry, tired, funny under pressure. Nobody uses pronouns or gendered words for Ash, so the player can make the character anyone. | v1 |
 | **Lenny**, regular | 58 | Long polite texts signed "- Lenny". Thinks LOL means lots of love. Has a signature knock. The heavy user whose life visibly slips. | v1 |
 | **Kai**, regular | 26 | Ash's old coworker, laid off by the same robot. lowercase hype. Loyal, talks too much, brings people. | v1 |
 | **Nadia**, regular | 41 | Paralegal. Full sentences, exact times, weighs everything. Her compliments are also warnings. | v1 |
@@ -69,6 +69,6 @@ Everything else is written and marked with the version that first needs it.
 
 ## Decisions for the director
 
-- **Ash's name.** Ash is the default and fits anyone. Stage 3's character creation (#82) can let players pick.
+- **Ash's name.** Decided: Ash is the default, and character creation in stage 3 lets each player pick their own name and look. The dialogue already fits any character: nobody uses pronouns or gendered words for Ash or describes Ash's looks, and the name only appears as `{PlayerName}`.
 - **The fronted ounce.** The data tables keep Plumber's fronted ounce for the full demo, so a first sale can happen before the first harvest. The dialogue works either way: if it's on, Plumber calls it *Plumber's Choice* and the door lessons come right after.
 - **Tobes.** Left ambiguous on purpose. Stage 2 can make him nobody, a rival's eyes or a future informant.

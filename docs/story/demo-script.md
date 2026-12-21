@@ -17,7 +17,7 @@ Every line of dialogue in the one-room demo. **v1** to **v6** say which version 
 
 **Ash**, 18 · v1 · `Player`  
 The main character. Just turned 18, laid off from a warehouse job three weeks ago, now renting the cheapest studio in the Halcyon: unit 4B.  
-*Dry, tired, funny under pressure. The player's choices stay short, under 40 characters, and never preach. Other characters never use pronouns for Ash, so the character can be anyone.*
+*Dry, tired, funny under pressure. The player's choices stay short, under 40 characters, and never preach. Other characters never use pronouns or gendered words for Ash, never describe Ash's looks, and say the name only as {PlayerName}, so the player can make the character anyone.*
 
 **Plumber**, 38 · v3 · `Plumber`  
 The shady contact. Gives Ash the starter kit, teaches the basics by text, and later fronts product, sells seeds and buys back harvests. Real name never given. Saved in the phone as **Plumber**.  
@@ -29,7 +29,7 @@ Regular customer and the heavy user. Retired bus mechanic with a bad back, short
 
 **Kai**, 26 · v1 · `Kai`  
 Regular customer and Ash's old coworker. They were laid off by the same robot. Steady, loyal, talks too much, brings people. Saved in the phone as **Kai**.  
-*lowercase slang, hype, no emoji. Says "bro", "W", "say less". Loyal for now; the full game can let him rise with Ash or turn (idea #201).*
+*lowercase slang, hype, no emoji. Says "yo", "W", "say less". Saves "bro" for Tobes. Loyal for now; the full game can let him rise with Ash or turn (idea #201).*
 
 **Nadia**, 41 · v1 · `Nadia`  
 Regular customer who buys less often and pays more. A paralegal who reads case files all day. Cares about weight, smell and how a bag looks. Saved in the phone as **N.**  
@@ -382,7 +382,7 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 
 *v3 · phone text · on `Story.Tutorial.RulesDone`*
 
-**Lenny:** Hello this is Lenny. Plumber gave me your number. He said you are the new guy. Or gal. He did not specify. - Lenny
+**Lenny:** Hello this is Lenny. Plumber gave me your number. He said you are the new guy. Or gal. Or whoever. He did not specify. - Lenny
 
 - ▸ *It's me. What do you need?* → `04`
 - ▸ *Wrong number* → `02`
@@ -451,16 +451,16 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 
 *v3 · phone text · day 2+ · on `Time.Morning` · only if `Story.FirstSale.Done`*
 
-**Kai:** ASH
+**Kai:** {PlayerName}!!!
 
-**Kai:** why is a 58 year old man named lenny at the bus stop telling everyone you're "the guy" now
+**Kai:** why is a 58 year old man named lenny at the bus stop telling everyone you're "the new guy or gal or whoever" now
 
 - ▸ *I don't know a Lenny* → `03`
 - ▸ *Lenny talks a lot* → `04`
 
 `03` **Kai:** he described your door. in detail. he said it has "a nice peephole"
 
-`04` **Kai:** bro we got laid off by the same robot three weeks ago and now you have a BUSINESS
+`04` **Kai:** yo we got laid off by the same robot three weeks ago and now you have a BUSINESS
 
 **Kai:** i'm proud of you. also i need a bag. also what's it called
 
@@ -512,7 +512,7 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 
 > *Letting anyone in adds a witness who has seen the grow. Kai is loyal for now (idea #201: a friend who rises with you and can turn on you).*
 
-`03` **Kai:** ...dude it's so small. it's like a baby. a baby that pays rent  
+`03` **Kai:** ...wait it's so small. it's like a baby. a baby that pays rent  
 <sub>event `Story.Kai.LetIn`</sub>
 
 
@@ -622,7 +622,7 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 
 > *The ledger (idea #228) opens with Lenny's name and what he owes.*
 
-`02` **Lenny:** You are a prince. A prince of the night. I'll come by later. You write it down so I don't forget. Actually so you don't forget - Lenny  
+`02` **Lenny:** You are royalty. Royalty of the night. I'll come by later. You write it down so I don't forget. Actually so you don't forget - Lenny  
 <sub>event `Story.Lenny.Fronted`</sub>
 
 `03` **Lenny:** Understood. Business is business. I respect that. I'm going to go sit in my car for a while - Lenny  
@@ -1285,7 +1285,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **FirstOrder** · phone text · v1
 
-- Hello this is Lenny. A man at the bus stop gave me your number. He said you're the new guy. Or gal. He did not specify. One bag around {Time}? - Lenny
+- Hello this is Lenny. A man at the bus stop gave me your number. He said you're the new guy. Or gal. Or whoever. He did not specify. One bag around {Time}? - Lenny
 
 **Order** · phone text · v1
 
@@ -1402,7 +1402,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **TooExpensive** · at the door · v1
 
-- {Price}?? bro i got laid off. YOU got laid off. we were there
+- {Price}?? i got laid off. YOU got laid off. we were there
 
 **Thanks** · at the door · v1
 
@@ -1419,7 +1419,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **Waiting** · phone text · v3
 
-- bro i'm outside. ur hallway is spooky
+- yo i'm outside. ur hallway is spooky
 
 **GaveUp** · phone text · v3
 
@@ -1533,7 +1533,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 *The undercover buyer's tells (idea #34), kept at news level: too eager, too curious about quantity, wants inside, won't haggle.*
 
 - hey!! friend of a friend. how much for a bunch? like a real amount. price is no problem
-- you the guy with {ProductName}? i'll take whatever you got. all of it. i'm a big fan of whatever you got
+- you the one with {ProductName}? i'll take whatever you got. all of it. i'm a big fan of whatever you got
 
 **DoorHello** · at the door · v2
 
@@ -1795,6 +1795,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 - **{MiddlePrice}** Halfway between the player's price and the customer's offer. *From: the haggle.*
 - **{OfferPrice}** The customer's counter-offer. *From: the customer's row in DT_Customers.*
 - **{PackageFee}** What Plumber pays for holding the box. *From: DT_GameRules.*
+- **{PlayerName}** The player character's name: Ash unless the player picks another. *From: Character creation (stage 3); Ash until then.*
 - **{PowerCharge}** What Pruitt adds to rent for the electric bill. *From: DT_Bills.*
 - **{PowerIncrease}** How much the electric bill went up, as a percent. *From: DT_Bills.*
 - **{Price}** The player's asking price for this order. *From: the price set on the phone.*
