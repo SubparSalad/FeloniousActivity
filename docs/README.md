@@ -23,6 +23,7 @@ The design docs are private for now, so these links open only for the project's 
 | --- | --- |
 | [Roadmap](roadmap.md) | The release order and what "done" means at each stage. |
 | [One-room demo build order](one-room-demo.md) | Stage 1 feature by feature, in build order, with the test that says each one is done. |
+| [Screens and HUD](ui/README.md) | Every screen of the one-room demo: wireframes, the data each shows, keyboard and gamepad keys, and how to build it in Unreal's UMG. |
 | [Content rules](content-rules.md) | The ten rules every feature must pass. Check before adding content. |
 | [Project setup](guides/project-setup.md) | Install the tools and get the project running on your PC. |
 | [Saving your work](guides/saving-your-work.md) | The daily loop: test, commit, push. |
