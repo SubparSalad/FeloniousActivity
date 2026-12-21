@@ -1,0 +1,86 @@
+Folder,Name,Kind,Asset,X,Y,Z,Pitch,Yaw,ScaleX,ScaleY,ScaleZ,SizeX,SizeY,SizeZ,Version,Note
+Studio/Shell,Floor,Cube,,0,0,-10,0,0,6.4,5.4,0.2,,,,1,Week 3 session 12. Top at Z 0
+Studio/Shell,Ceiling,Cube,,0,0,270,0,0,6.4,5.4,0.2,,,,1,Week 3 session 12. Hide it with H while you work
+Studio/Shell,Wall_East,Cube,,310,0,130,0,0,0.2,5.0,2.6,,,,1,Week 3 session 12
+Studio/Shell,Wall_West,Cube,,-310,0,130,0,0,0.2,5.0,2.6,,,,1,Week 3 session 12
+Studio/Shell,Wall_South_Left,Cube,,-285,-260,130,0,0,0.7,0.2,2.6,,,,1,Week 3 session 12. Hinge side of the front door
+Studio/Shell,Wall_South_Right,Cube,,85,-260,130,0,0,4.7,0.2,2.6,,,,1,Week 3 session 12. Latch side of the front door
+Studio/Shell,Wall_South_OverDoor,Cube,,-200,-260,237.5,0,0,1.0,0.2,0.45,,,,1,Week 3 session 12. Door opening 100 wide and 215 tall
+Studio/Shell,Wall_North_Left,Cube,,-240,260,130,0,0,1.6,0.2,2.6,,,,1,Week 3 session 12
+Studio/Shell,Wall_North_Right,Cube,,140,260,130,0,0,3.6,0.2,2.6,,,,1,Week 3 session 12
+Studio/Shell,Wall_North_UnderWindow,Cube,,-100,260,45,0,0,1.2,0.2,0.9,,,,1,Week 3 session 12. Window sill at 90 cm
+Studio/Shell,Wall_North_OverWindow,Cube,,-100,260,235,0,0,1.2,0.2,0.5,,,,1,Week 3 session 12. Window head at 210 cm
+Studio/Shell,Window_Blocker,BlockingVolume,,-100,260,150,0,0,1,1,1,120,20,120,1,Week 3 session 13. Set Brush Settings to these sizes instead of scaling. Blocks players and not light
+Studio/Closet,Closet_Wall_Side,Cube,,265,95,130,0,0,0.7,0.1,2.6,,,,1,The closet's side wall. Inside the closet is 70 deep and 150 wide
+Studio/Closet,Closet_Wall_Front_A,Cube,,225,115,130,0,0,0.1,0.5,2.6,,,,1,The clock hangs on this piece
+Studio/Closet,Closet_Wall_Front_B,Cube,,225,240,130,0,0,0.1,0.2,2.6,,,,1,The closet door's hinge side
+Studio/Closet,Closet_Header,Cube,,225,185,230,0,0,0.1,0.9,0.6,,,,1,Over the 90 cm opening. The opening is 200 tall
+Studio/Closet,Closet_Door,Model,SM_FrontDoor,218,230,2,0,-160,0.9,0.8,0.91,,,,1,The front door's model at closet size: the pivot is the hinge. Yaw -90 is shut and -180 is wide open. -160 is ajar for the first view. Leaves a 2 cm gap underneath for the lamp's glow
+Studio/Closet,StarterKit_Box,Cube,,265,225,15,0,0,0.4,0.3,0.3,,,,1,The box Plumber left. Under the closet shelf and in view from Player 1's start
+Studio/Closet,Closet_Shelf,Cube,,265,225,78.5,0,0,0.7,0.5,0.03,,,,1,Beside the pot. Holds the soil and the seeds
+Studio/Closet,SoilBag,Cube,,265,225,87.5,0,0,0.6,0.4,0.15,,,,1,The 50 L bag of potting mix on the shelf
+Studio/Closet,SeedPacket,Cube,,250,215,95.5,0,0,0.09,0.14,0.01,,,,1,On top of the soil bag
+Studio/Props,Mattress,Cube,,-230,150,12.5,0,0,1.4,2.0,0.25,,,,1,On the floor. Sleep and save
+Studio/Props,Table,Cube,,40,40,37.5,0,0,1.2,0.7,0.75,,,,1,Work from its window side and you face the front door
+Studio/Props,Counter,Cube,,270,-160,45,0,0,0.6,1.8,0.9,,,,1,Kitchenette. Top at 90 cm
+Studio/Props,HotPlate,Cube,,270,-205,94,0,0,0.3,0.5,0.08,,,,1,On the counter. THE HOT PLATE IS FINE
+Studio/Props,Sink,Cube,,270,-110,89,0,0,0.4,0.45,0.04,,,,1,The tap where the watering can is filled. The leaking pipe (#299) is under it in version 2
+Studio/Props,CerealBox,Cube,,282,-160,105,0,0,0.07,0.2,0.3,,,,2,A hiding spot for small things in the thirty-second hide (mechanics page 4). Leave it out until version 2
+Studio/Props,Fridge,Cube,,267.5,-40,85,0,0,0.65,0.6,1.7,,,,1,Gray box only. It opens in version 5 (#168)
+Studio/Props,Note_Welcome,Cube,,234.5,-40,140,0,0,0.01,0.15,0.2,,,,1,Pruitt's welcome note taped to the fridge, in Player 1's first view
+Studio/Props,Shelf,Cube,,-75,-237.5,148.5,0,0,0.9,0.25,0.03,,,,1,The cash jar's shelf. Seen from the door by you and not by the visitor
+Studio/Props,Radio,Cube,,-42,-238,157.5,0,0,0.22,0.1,0.15,,,,5,Marker only until #170
+Studio/Props,LightSwitch,Cube,,-137,-249,120,0,0,0.08,0.02,0.12,,,,1,Marker. Works by hand in version 5 (#262)
+Studio/Props,Outlet,Cube,,-20,249,30,0,0,0.08,0.02,0.12,,,,1,The lamp is plugged in here
+Studio/Props,Cord_Wall,Cube,,95,247,0.5,0,0,2.3,0.01,0.01,,,,1,The lamp's cord along the window wall. Leads the eye to the closet
+Studio/Props,Cord_Turn,Cube,,210,222,0.5,0,0,0.01,0.5,0.01,,,,1,
+Studio/Props,Cord_Closet,Cube,,240,197,0.5,0,0,0.6,0.01,0.01,,,,1,Runs under the closet door
+Studio/Props,Floorboard,Cube,,-230,25,1,0,0,0.6,0.2,0.02,,,,2,Marker. The loose floorboard (#116)
+Studio/Props,Bulb,Sphere,,0,0,246,0,0,0.06,0.06,0.06,,,,1,Untick Cast Shadow in its Details
+Studio/Props,FrontDoor,Model,SM_FrontDoor,-250,-252.5,1.5,0,0,1,1,0.99,,,,1,Hinge on the west jamb. Yaw 0 is shut; positive Yaw swings it into the room. Lifted 1.5 cm for light and notes under the door
+Studio/Props,DoorChain,Model,SM_DoorChain,-142,-248.5,160,0,180,1,1,1,,,,1,The plate on the frame. Lies along the wall toward the door while the door is shut
+Studio/Props,WallClock,Model,SM_WallClock,220,115,190,0,-90,1,1,1,,,,1,Faces the mattress
+Studio/Props,WallClock_HourHand,Model,SM_WallClock_HourHand,220,115,190,0,-90,1,1,1,,,,1,Same place and turn as the clock
+Studio/Props,WallClock_MinuteHand,Model,SM_WallClock_MinuteHand,220,115,190,0,-90,1,1,1,,,,1,Same place and turn as the clock
+Studio/Props,Pot,Model,SM_Pot_Fabric11L,265,175,0,0,0,1,1,1,,,,1,The closet's one plant spot
+Studio/Props,Plant,Model,SM_Plant_Seedling,265,175,19,0,0,1,1,1,,,,1,On the soil. Swap in _Vegetative _Flowering and _Ripe at the same spot
+Studio/Props,LampHanger,Model,SM_LampHanger,265,175,260,0,0,1,1,1.545,,,,1,From the closet ceiling. Scale Z sets the lamp height: see the lamp table
+Studio/Props,GrowLamp,Model,SM_GrowLamp_GC75,265,175,105.5,0,0,1,1,1,,,,1,Hangs from the cord's end: Z = 260 - 100 x the cord's Scale Z
+Studio/Props,WateringCan,Model,SM_WateringCan_4L,88,40,75,0,0,1,1,1,,,,1,On the table's closet end with the spout toward the closet
+Studio/Props,TrimTray,Model,SM_TrimTray,10,45,75,0,0,1,1,1,,,,1,
+Studio/Props,TrimScissors,Model,SM_TrimScissors,10,68,75,0,0,1,1,1,,,,1,
+Studio/Props,Bud,Model,SM_Bud,5,45,75.4,0,0,1,1,1,,,,1,In the tray. A sample for checking size
+Studio/Props,Scale,Model,SM_Scale_Pocket,50,55,75,0,0,1,1,1,,,,1,
+Studio/Props,Baggie_Empty,Model,SM_Baggie_Empty,70,62,75,0,0,1,1,1,,,,1,
+Studio/Props,Baggie_Filled,Model,SM_Baggie_Filled,70,47,75,0,0,1,1,1,,,,1,
+Studio/Props,Phone,Model,SM_Phone,45,22,75,0,0,1,1,1,,,,1,In view from Player 1's start
+Studio/Props,Cash_Bill,Model,SM_Cash_Bill,-95,-238,150,0,0,1,1,1,,,,1,A sample for checking size
+Studio/Props,Cash_Fold,Model,SM_Cash_Fold,-80,-238,150,0,0,1,1,1,,,,1,A sample. In play it comes through the chain gap
+Studio/Props,CashJar,Model,SM_CashJar,-60,-238,150,0,0,1,1,1,,,,1,
+Studio/Props,CashJar_Fill,Model,SM_CashJar_Fill,-60,-238,150,0,0,1,1,0.5,,,,1,Scale Z 0 is empty and 1 is full. 0.5 to check it
+Studio/Lights,Sun,DirectionalLight,,0,0,500,-35,-90,1,1,1,,,,1,The Basic level's own sun. Only its rotation matters. For night set Pitch (Y) to 10
+Studio/Lights,Bulb_Light,PointLight,,0,0,239,0,0,1,1,1,,,,1,Use Temperature 2700. Intensity Units Lumens and Intensity 800. Attenuation Radius 1000. Source Radius 3
+Studio/Lights,Closet_GrowLight,RectLight,,265,175,98.5,-90,0,1,1,1,29,19,,1,Attach it to GrowLamp. Use Temperature 4500. Lumens 2500. Barn Door Angle 60 and Length 15
+Studio/Lights,Exposure,PostProcessVolume,,0,0,130,0,0,1,1,1,,,,1,Infinite Extent ticked. Min and Max EV100 both 1 to start
+Studio/Starts,PlayerStart_P1,PlayerStart,,-120,130,100,0,5,1,1,1,,,,1,Player Start Tag: Host. Press End to drop it to the floor. Faces the closet
+Studio/Starts,PlayerStart_P2,PlayerStart,,-80,-150,100,0,70,1,1,1,,,,1,Player Start Tag: Guest. Inside the front door; sees Player 1 and the closet
+Hallway/Shell,Hall_Floor,Cube,,-90,-370,-10,0,0,12.6,2.0,0.2,,,,1,The hallway is 180 wide inside and 12.2 m long
+Hallway/Shell,Hall_Ceiling,Cube,,-90,-370,270,0,0,12.6,2.0,0.2,,,,1,
+Hallway/Shell,Hall_Wall_North_West,Cube,,-520,-260,130,0,0,4.0,0.2,2.6,,,,1,
+Hallway/Shell,Hall_Wall_North_East,Cube,,430,-260,130,0,0,2.2,0.2,2.6,,,,1,
+Hallway/Shell,Hall_Wall_South,Cube,,-90,-460,130,0,0,12.6,0.2,2.6,,,,1,
+Hallway/Shell,Hall_Wall_West,Cube,,-710,-360,130,0,0,0.2,1.8,2.6,,,,1,The stairs end
+Hallway/Shell,Hall_Wall_East,Cube,,530,-360,130,0,0,0.2,1.8,2.6,,,,1,
+Hallway/Doors,Door_4A,Model,SM_FrontDoor,0,-447.5,0,0,180,1,1,1,,,,1,Doreen's door across the hall. Doesn't open. Her peephole sees yours
+Hallway/Doors,Door_4C,Model,SM_FrontDoor,400,-272.5,0,0,0,1,1,1,,,,1,Doesn't open
+Hallway/Doors,Door_4D,Model,SM_FrontDoor,400,-447.5,0,0,180,1,1,1,,,,1,Doesn't open
+Hallway/Doors,Door_Stairs,Model,SM_FrontDoor,-697.5,-410,0,0,90,1,1,1,,,,1,Visitors come and go through here. Locked for the player in version one
+Hallway/Lights,Hall_Tube_A,RectLight,,-200,-360,255,-90,0,1,1,1,120,8,,1,Outside your door. Use Temperature 4100. Lumens 1500. Flickers from version 2
+Hallway/Lights,Hall_Tube_B,RectLight,,-600,-360,255,-90,0,1,1,1,120,8,,1,By the stairs. Same settings
+Hallway/Lights,Hall_Tube_C,RectLight,,350,-360,255,-90,0,1,1,1,120,8,,1,Far end. Same settings
+Hallway/Spots,Spot_Visitor,TargetPoint,,-205,-330,0,0,90,1,1,1,,,,1,Where a visitor stands to knock and to trade through the chain
+Hallway/Spots,Spot_VisitorArrive,TargetPoint,,-650,-360,0,0,0,1,1,1,,,,1,Visitors appear here behind the stair door and walk to the door
+Hallway/Spots,Spot_Handover,TargetPoint,,-152,-246,110,0,0,1,1,1,,,,1,The chain gap at hand height: bag out and cash in
+Hallway/Spots,Spot_NoteDrop,TargetPoint,,-200,-235,0,0,0,1,1,1,,,,2,Notes slid under the door land here
+Street/Optional,Street_Ground,Cube,,0,1145,-1010,0,0,60,17.5,0.2,,,,1,Optional in version one. The street 10 m below the window
+Street/Optional,Building_Across,Cube,,0,2770,-450,0,0,60,15,11,,,,1,Optional in version one. 11 m tall across the street, with its roof about level with your window sill
