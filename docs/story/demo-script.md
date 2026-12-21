@@ -1139,9 +1139,9 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 
 ### Rival_Note
 
-*v2 · paper note · day 15+ · on `Time.Morning`*
+*v2 · paper note · day 12+ · on `Time.Morning`*
 
-> *An index card slid under the door. Neat block capitals. No name. Teases the rival crew of the neighborhood (stage 3).*
+> *An index card slid under the door. Neat block capitals. No name. Teases the rival crew of the neighborhood (stage 3). Day 12 so it lands before the 14-day demo ends (DemoLengthDays in DT\_GameRules): after Plumber's package (day 11) and before Lenny's sister (day 13).*
 
 **Unknown number:** 4B. THIS BUILDING IS SPOKEN FOR. FINISH YOUR LITTLE SEMESTER AND MOVE ALONG.  
 <sub>event `Story.Rival.NoteRead`</sub>
