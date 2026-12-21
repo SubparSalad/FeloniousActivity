@@ -1,0 +1,19 @@
+Name,Release,Kind,DisplayName,Blurb,Skill,PracticeMultiplier,StartLevelBonus,Effect,EffectAmount,Notes
+GreenHands,Stage4,Perk,Green hands,"Things grow for you.",Horticulture,1.25,0,None,0,"#207."
+Gearhead,Stage4,Perk,Gearhead,"You fix things before you read the manual.",Engineering,1.25,0,None,0,
+SteadyHands,Stage4,Perk,Steady hands,"Your trims are clean and your bags are fair.",PostHarvest,1.25,0,None,0,
+EasyTalker,Stage4,Perk,Easy talker,"People like you before they know why.",Charm,1.25,0,None,0,
+StreetRaised,Stage4,Perk,Street raised,"You grew up knowing which corners to avoid.",StreetSmarts,1,1,None,0,
+BornDriver,Stage4,Perk,Born driver,"You learned on back roads.",Driving,1.25,0,None,0,
+HeadForNumbers,Stage4,Perk,Head for numbers,"The ledger always balances.",Bookkeeping,1.25,0,None,0,
+ForgettableFace,Stage4,Perk,Forgettable face,"Witnesses describe you as average.",None,1,0,WitnessMemory,0.75,"Multiplies how well witnesses remember you (heat design)."
+CoolHead,Stage4,Perk,Cool head,"A knock at the door doesn't make you jump.",None,1,0,NerveGain,0.8,"Multiplies Nerve gains (M9)."
+EarlyRiser,Stage4,Perk,Early riser,"You're up before the street is.",None,1,0,WakeHourShift,-1,"Wake an hour earlier than DT_GameRules WakeUpHour (M8)."
+Jumpy,Stage4,Flaw,Jumpy,"Every car that slows down is the police.",None,1,0,NerveGain,1.25,"M9."
+MemorableFace,Stage4,Flaw,Memorable face,"People remember you, for better and worse.",None,1,0,WitnessMemory,1.5,
+HeavySleeper,Stage4,Flaw,Heavy sleeper,"Alarms are a suggestion.",None,1,0,WakeHourShift,1,"Wake an hour later (M8)."
+OwesMoney,Stage4,Flaw,Owes money,"Someone expects $1,500 by the end of the month.",None,1,0,StartingDebtUSD,1500,
+Loudmouth,Stage4,Flaw,Loudmouth,"You tell good stories, some of them true.",None,1,0,TalkRisk,1.3,"Multiplies how much regulars learn about you (M10)."
+BadWithMoney,Stage4,Flaw,Bad with money,"New money burns a hole in your pocket.",None,1,0,LifestyleHeat,1.25,"Multiplies lifestyle heat from spending above Cover (economy design)."
+KnownToPolice,Stage4,Flaw,Known to police,"You have one old arrest from when you were 18 and stupid.",None,1,0,StartingArrests,1,"No conviction: the licensed way out stays open."
+Clumsy,Stage4,Flaw,Clumsy,"You drop things, mostly small and expensive ones.",PostHarvest,0.8,0,None,0,
