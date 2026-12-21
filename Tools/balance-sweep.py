@@ -745,7 +745,7 @@ def main():
         return 1 if disagreements or "" not in results else 0
 
     commit = git_text("rev-parse", "--short", "HEAD")
-    dirty = bool(git_text("status", "--porcelain", "--", "Data"))
+    dirty = bool(git_text("status", "--porcelain", "--", "Data/**/*.csv"))  # a changed table, not a changed readme
     report = REPO / "docs" / "balance" / "week-one.md"
     write_report(report, levers, values, results, data_problems, players, descriptions, targets, meta, weeks, commit, dirty)
     page_folder = REPO / "Saved" / "Balance"
