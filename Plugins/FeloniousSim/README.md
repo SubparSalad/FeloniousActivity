@@ -2,7 +2,7 @@
 
 The game's simulation code: the plant and its strains and genetics, saving and loading, the heat that builds up around the player's home, selling and money, and crafting (trimming, weighing and bagging, and every later recipe). It is a plugin inside the project, so it can grow on its own and be tested without opening Unreal.
 
-**Status:** the plant, genetics, save, heat, selling and crafting code is written and tested (`bash Tools/test-sim.sh`, 179 tests), and a week-long playthrough plays them all together. The Unreal parts (the components, the data table rows and the save subsystem) have not been built in Unreal yet, and crafting has no Unreal parts yet: its row structs are in [Data/row-structs.md](../../Data/row-structs.md), and its component comes in build weeks 10 to 12. The plugin is switched off until build week 5, so it can't break the project before then. Heat belongs to demo version 2, so nothing in version one uses it; the economy component waits for build week 14, when the phone starts buzzing.
+**Status:** the plant, genetics, save, heat, selling and crafting code is written and tested (`bash Tools/test-sim.sh`, 179 tests), and a week-long playthrough plays them all together. The Unreal parts (the components, the data table rows and the save subsystem) have not been built in Unreal yet, and crafting has no Unreal parts yet: its row structs are in [Data/row-structs.md](../../Data/row-structs.md), and its component comes in build weeks 10 to 12. The plugin is switched off until build week 5, so it can't break the project before then. Heat belongs to demo version 2 and genetics to demo version 4, so nothing in version one uses them; the economy component waits for build week 14, when the phone starts buzzing.
 
 ## What's in it
 
