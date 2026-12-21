@@ -76,12 +76,18 @@ CRAFT_SKILLS = ["None", "PostHarvest", "Engineering", "Chemistry"]
 # Controls a crafting step can score. Weight is a measurement; the rest are performed.
 CRAFT_CONTROLS = ["Weight", "Trim", "Force", "Finish", "Time"]
 MAX_RECIPE_STEPS = 4
+# Laws the money model applies, the Rule column of DT_MoneyLaws. Each needs code in
+# Plugins/FeloniousSim/Source/FeloniousSim/Public/Laundering/LaunderingModel.h (ELaw).
+MONEY_LAWS = ["CashDepositReport", "Structuring", "CashPurchaseReport", "IncomeTax"]
+# Presets of the one-room demo. Money washing stays switched off in them.
+DEMO_PRESETS = ["VersionOne", "FullDemo"]
 
 TABLES = {
     "Core/DT_GameRules.csv": {
         "DemoVersion": VERSION,
         "PlantRules": ("name",),
         "CraftRules": ("name",),
+        "MoneyRules": ("name",),
         "RealMinutesPerGameDay": ("num", 0.5, 240),
         "StartDayOfWeek": ("enum", WEEKDAYS),
         "WakeUpHour": ("int", 0, 23),
@@ -274,6 +280,37 @@ TABLES = {
         "InspectionGrowSeenTimes": ("num", 0, 10),
         "KnockHideSeconds": ("num", 5, 300),
         "KnockPassedHeatCutPercent": PERCENT,
+        "Notes": ("text",),
+    },
+    "Money/DT_MoneyRules.csv": {
+        "Jurisdiction": ("name",),
+        "StartingBankUSD": ("num", 0, 100000000),
+        "BaseCoverPerMonthUSD": ("num", 0, 100000000),
+        "CoverAmberPercent": ("num", 0, 1000),
+        "BooksDay": ("enum", WEEKDAYS),
+        "BooksHour": ("int", 0, 23),
+        "Notes": ("text",),
+    },
+    "Money/DT_MoneyLaws.csv": {
+        "Rule": ("enum", MONEY_LAWS),
+        "Jurisdiction": ("name",),
+        "bInForce": ("bool",),
+        "AmountUSD": ("num", 0, 100000000),
+        "WindowHours": ("int", 0, 8784),
+        "Percent": PERCENT,
+        "Notes": ("text",),
+    },
+    "Money/DT_FrontTypes.csv": {
+        "DisplayName": ("text",),
+        "PriceUSD": ("num", 0, 100000000),
+        "TypicalWeeklySalesUSD": ("num", 1, 100000000),
+        "StandardOpenHoursPerWeek": ("int", 1, 168),
+        "StandardMachines": ("int", 1, 1000),
+        "MaxMachines": ("int", 1, 1000),
+        "MachinePriceUSD": ("num", 0, 100000000),
+        "SupplyCostPercent": ("num", 0.1, 100),
+        "UncountedTradePercent": PERCENT,
+        "WeeklyFixedCostsUSD": ("num", 0, 100000000),
         "Notes": ("text",),
     },
 }
@@ -686,6 +723,46 @@ def check_crafting(equipment, heat_events, items, recipes, steps):
             problem(spot, "Byproduct is set but ByproductAmount is 0.")
 
 
+def check_money(game_rules, money_rules, laws, fronts):
+    """Links and design rules for the money tables in Data/Money (stage 3 and later)."""
+    if game_rules:
+        where = "Data/Core/DT_GameRules.csv"
+        for name, row in game_rules.items():
+            value = row.get("MoneyRules", "")
+            check_reference(where, name, "MoneyRules", value, "DT_MoneyRules", money_rules)
+            if name in DEMO_PRESETS and value != "None":
+                problem(f"{where}, row {name}, MoneyRules",
+                        "must be None: money washing stays switched off in the one-room demo. "
+                        "It arrives with the stage 3 slice, in a preset of its own.")
+    if money_rules is None or laws is None:
+        return
+    rules_where = "Data/Money/DT_MoneyRules.csv"
+    laws_where = "Data/Money/DT_MoneyLaws.csv"
+    in_force = {}
+    for name, row in laws.items():
+        if row.get("bInForce") != "True":
+            continue
+        key = (row.get("Jurisdiction", ""), row.get("Rule", ""))
+        if key in in_force:
+            problem(laws_where, f"rows {in_force[key]} and {name} are both in force for {key[1]} in {key[0]}. "
+                                "Switch one off (bInForce False).")
+        in_force[key] = name
+    for name, row in money_rules.items():
+        place = row.get("Jurisdiction", "")
+        if not any(key[0] == place for key in in_force):
+            problem(f"{rules_where}, row {name}, Jurisdiction",
+                    f"no row of DT_MoneyLaws is in force for {place}, so no law would apply.")
+        if (place, "Structuring") in in_force and (place, "CashDepositReport") not in in_force:
+            problem(f"{rules_where}, row {name}",
+                    f"Structuring is in force in {place} but CashDepositReport isn't, so there is no limit to split deposits under.")
+    if fronts:
+        where = "Data/Money/DT_FrontTypes.csv"
+        for name, row in fronts.items():
+            standard, most = num(row, "StandardMachines"), num(row, "MaxMachines")
+            if standard is not None and most is not None and most < standard:
+                problem(f"{where}, row {name}", "MaxMachines must be at least StandardMachines.")
+
+
 def main():
     if not DATA.is_dir():
         print("No Data/ folder, nothing to check.")
@@ -824,6 +901,9 @@ def main():
     heat_rules = rows_of("Heat/DT_HeatRules.csv")
     if heat_rules is not None and "Demo" not in heat_rules:
         problem("Data/Heat/DT_HeatRules.csv", "needs a row named Demo: the heat model reads that row.")
+
+    check_money(rules, rows_of("Money/DT_MoneyRules.csv"), rows_of("Money/DT_MoneyLaws.csv"),
+                rows_of("Money/DT_FrontTypes.csv"))
 
     if levels:
         where = "Data/Heat/DT_HeatLevels.csv"
