@@ -339,11 +339,12 @@ namespace SaveSim
 	{
 	}
 
-	bool FSaveStore::TakeOwnership()
+	// The owner file is a guard, never a reason to stop saving by itself: if it can't be
+	// written, this copy saves as before, just without noticing another copy.
+	void FSaveStore::TakeOwnership()
 	{
 		bOwnsSave = Storage.Write(OwnerName(), EncodeOwner(OwnerNumber));
 		bOpenedElsewhere = false;
-		return bOwnsSave;
 	}
 
 	bool FSaveStore::StillOwnsSave()
@@ -353,7 +354,9 @@ namespace SaveSim
 			return false;
 		}
 		// Only another copy's number counts. A missing or unreadable owner file says nothing
-		// about who else is playing, so it never stops this copy saving.
+		// about who else is playing, so it never stops this copy saving. Two copies running at
+		// the same moment could still both pass this check just before the other writes; it
+		// is meant for a second window or copy opened later, not for writes racing in parallel.
 		FBytes Owner;
 		if (!bOwnsSave || !Storage.Read(OwnerName(), Owner) || Owner == EncodeOwner(OwnerNumber))
 		{
@@ -431,7 +434,8 @@ namespace SaveSim
 			}
 			// No save yet: start an empty one.
 			Report.bLoaded = true;
-			bCanWrite = TakeOwnership();
+			TakeOwnership();
+			bCanWrite = true;
 			bNeedsCompact = true;
 			Report.bCanWrite = Compact();
 			if (!Report.bCanWrite)
@@ -516,7 +520,8 @@ namespace SaveSim
 		// 3. Tidy up: one fresh snapshot, an empty journal. This also clears any
 		// cut-off record, so new changes are never written after a broken one.
 		// First this copy takes the save, so any other copy that has it open stops writing.
-		bCanWrite = TakeOwnership();
+		TakeOwnership();
+		bCanWrite = true;
 		bNeedsCompact = true;
 		Report.bCanWrite = Compact();
 		if (!Report.bCanWrite)
@@ -672,7 +677,11 @@ namespace SaveSim
 		JournalSize = 0;
 		bSnapshotOnDiskIsGood = false;
 		bNeedsCompact = true;
-		bCanWrite = bAllGone && TakeOwnership();
+		bCanWrite = bAllGone;
+		if (bCanWrite)
+		{
+			TakeOwnership(); // the fresh save belongs to this copy
+		}
 		return bCanWrite && Compact();
 	}
 }

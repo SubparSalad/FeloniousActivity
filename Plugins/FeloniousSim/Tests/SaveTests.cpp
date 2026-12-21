@@ -988,6 +988,34 @@ SIM_TEST("a second copy of the game opening the same save can't write over the f
 		"the next start opens the save and saves as normal");
 }
 
+SIM_TEST("an owner file that can't be written never stops a good save from saving")
+{
+	// A folder where only the owner file is refused (its permissions, say).
+	class FNoOwnerFile : public FMemoryStorage
+	{
+	public:
+		bool Write(const std::string& Name, const FBytes& Bytes) override
+		{
+			return Name != "Run.faowner" && FMemoryStorage::Write(Name, Bytes);
+		}
+	};
+
+	FNoOwnerFile Disk;
+	FSaveStore Store(Disk, "Run");
+	const FLoadReport Report = Store.Load(&CheckVersions);
+	EXPECT_TRUE(Report.bLoaded && Report.bCanWrite && Report.Problem.empty(), "a new save starts and can be written: " + Report.Problem);
+	EXPECT_TRUE(Store.Put(200, "Pot1", MakeSection(1, "watered")) && Store.Compact(), "changes and tidy-ups are saved");
+	EXPECT_TRUE(Store.DeleteSave() && Store.CanWrite(), "the save can still be deleted for a new run");
+	EXPECT_TRUE(Store.Put(200, "Pot1", MakeSection(1, "new run")), "and the new run saves");
+
+	FNoOwnerFile Again;
+	Again.Files = Disk.Files;
+	FSaveStore Reopened(Again, "Run");
+	const FLoadReport Loaded = Reopened.Load(&CheckVersions);
+	const FSection* Pot = Reopened.Find(200, "Pot1");
+	EXPECT_TRUE(Loaded.bCanWrite && Pot != nullptr && *Pot == MakeSection(1, "new run"), "it loads and keeps saving after a restart");
+}
+
 SIM_TEST("several changes saved as one action come back together")
 {
 	FMemoryStorage Disk;

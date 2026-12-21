@@ -29,6 +29,7 @@
 // game) has opened the save since, the number has changed, so the older copy stops
 // saving instead of writing its older state over the newer copy's. The copy that
 // opened the save last wins, so a copy that crashed never blocks the next start.
+// The owner file is only a guard: if it can't be written or read, saving goes on.
 //
 // Plain C++ with no Unreal headers. The game supplies the file access through
 // IStorage; the tests supply an in-memory one that can simulate a crash at any byte.
@@ -183,7 +184,7 @@ namespace SaveSim
 
 	private:
 		bool AppendRecord(const FBytes& Record);
-		bool TakeOwnership();
+		void TakeOwnership();
 		bool StillOwnsSave();
 
 		IStorage& Storage;

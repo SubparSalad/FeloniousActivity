@@ -25,7 +25,7 @@ The save lives in `Saved/SaveGames/Felonious/` inside the project while playing 
 | `Run.fajournal` | Every change since then, one after another |
 | `Run.fasave.backup` | The snapshot before that, in case the newest is damaged |
 | `Run.fasave.next` | Only while a new snapshot is being written |
-| `Run.faowner` | A number that says which copy of the game opened the save last (not part of the save itself) |
+| `Run.faowner` | A number that says which copy of the game opened the save last. Not part of the save itself: **Delete Save** leaves it, and the next save takes it over |
 
 To start a fresh run while testing, close the game and delete the `Felonious` folder. The game itself calls **Delete Save** (for example on the eviction screen).
 
@@ -106,4 +106,4 @@ These steps are written ahead of time and haven't been tried in the editor yet. 
 
 ## What hasn't been tested in Unreal yet
 
-Everything Unreal-specific: building the subsystem, the file access through Unreal's file system, the tick boxes on the two components, and loading in a two-player game. The save code underneath is fully tested: 25 tests, including a crash at every byte of a play session, damaged bytes anywhere in the journal, and a plant saved and reloaded every 5 hours that grows bit for bit like one that never was.
+Everything Unreal-specific: building the subsystem, the file access through Unreal's file system, the tick boxes on the two components, and loading in a two-player game. The save code underneath is fully tested: 26 tests, including a crash at every byte of a play session, damaged bytes anywhere in the journal, and a plant saved and reloaded every 5 hours that grows bit for bit like one that never was.
