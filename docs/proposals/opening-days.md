@@ -174,7 +174,8 @@ The recommended changes are written and tested, but they're kept out of the pull
 - `Data/Core/DT_GameRules.csv`: `FrontedProductGrams` 8 in the `VersionOne` row, with its note. `FrontedDebtUSD` stays 0.
 - `Data/Story/DT_Barks.csv`: two more turned-down replies each for Lenny, Kai and Nadia, and a line for looking at the stash jar, so its name can be read on day 1.
 - `Data/Story/DT_StoryScenes.csv`: Plumber's version 4 line "the jar on the shelf is mine" says "the jar in the closet", so it can't mean the cash jar.
-- `Data/Story/Tokens.csv`, the demo script and the story tags, rebuilt by `python3 Tools/story.py build`.
+- `Data/Story/Tokens.csv`'s note on `{ProductName}`, and the demo script, rebuilt by `python3 Tools/story.py build`.
+- `CHANGELOG.md`: one line under **Unreleased**.
 - The demo plan's tuning target, feature 9's note about the stash jar, feature 16's note about sleep, the data README's tuning checks and the story page's decision about the fronted ounce, updated to match.
 
 The sleep hint isn't in the commit, because the first-ten-minutes design already has it.
