@@ -14,6 +14,7 @@ Changes collect under **Unreleased** until a build is made. Then that heading be
 
 ### Added
 
+- The long-term progression design, not in the game yet (`docs/progression.md`): eleven skills that improve by doing and give you information rather than power, contacts who teach and open doors, a person-or-practice route to every room, car, front and crew member, a seven-rung ladder from the closet to the way out, what you keep after a raid, bail, jail or prison (never your skills), prison routines that build skills, starting backgrounds, perks and flaws, and titles others see. Two pacings share the same dollars per day: Game pace reaches the first $1,000 in about 6 hours and the way out in about 75; Real pace takes about 18 and 240. All of it is data in `Data/Progression/`, and `Tools/pacing.py` checks the climb on every push.
 - A measured floor plan for the one-room demo, in `docs/level/`: apartment 4B and the hallway outside its door, with every gray box, model, light and player start placed by number, a tap at the sink to fill the watering can, the lamp starting 80 cm above the soil, what the window shows by day and night, what a visitor can see through the chain, where the later hiding spots go, and the routes of a typical day. `python Tools/make-studio-plan.py` checks it (no overlaps, 100 cm walkways, doors that swing clear, the sight lines) and draws the plan, and a step-by-step guide builds it in week 3.
 - Character creation designed, not built yet: name, pronouns, six starting looks, skin tone, hair, voice, and later body and face sliders and mixed outfits, as data tables in `Data/Character/` that the data check now covers, including its adult-only rules.
 - A balance sweep for the tuning week (`bash Tools/balance-sweep.sh`): it changes one of version one's main numbers at a time, and every pair of them, on scratch copies of the tables (starting cash, rent, prices, how often regulars order, when they start texting, plant yield, grow speed and day length), plays 100 first weeks per kind of player for each, and writes a readable report (`docs/balance/week-one.md`) and an interactive page that works on a phone. `--try` tests any mix of numbers without touching a table.
@@ -51,3 +52,9 @@ Changes collect under **Unreleased** until a build is made. Then that heading be
 ### Changed
 
 - Version one's regulars wait at the door for 2 in-game hours (75 real seconds) instead of 1 before giving up, so a first-timer busy at the scale can still get to the door.
+
+### Fixed
+
+- A pour, plant food, a lamp setting or a trim score that isn't a real number ("not a number" or infinity, from a bug or a modified game) is refused instead of breaking the plant for the rest of the run and stopping its pot from loading.
+- A guest's game never opens the save, so a screen on the guest's side can't write the host's save over with an older copy or delete it, and in co-op a guest's own solo run is safe. If two copies of the game open the same save, the one that opened it last keeps saving and the other stops with a message, instead of the two writing over each other.
+- Handing over a bag sells what is really in it: the server reads the sealed bag's true weight and grade itself, so a light bag or a modified game can't pass a gram off as an eighth. A price or cash amount that isn't a real number is refused instead of turning into a random amount of money.

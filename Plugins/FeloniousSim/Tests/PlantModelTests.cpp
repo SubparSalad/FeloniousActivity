@@ -18,9 +18,12 @@
 #include <cstdlib>
 #include <fstream>
 #include <functional>
+#include <iterator>
+#include <limits>
 #include <regex>
 #include <sstream>
 #include <string>
+#include <vector>
 
 using namespace PlantSim;
 
@@ -212,6 +215,48 @@ namespace
 		case EGrade::Shake: return "Shake";
 		}
 		return "?";
+	}
+
+	// Every number of a plant, so a test can check that a call changed nothing at all.
+	// A number that isn't real never equals anything, so a broken one shows as a change.
+	std::vector<float> Numbers(const FPlant& Plant)
+	{
+		std::vector<float> Out = { static_cast<float>(Plant.Stage), Plant.AgeHours, Plant.StageHours, Plant.Frame,
+			Plant.BudGrams, Plant.FlowerProgress, Plant.Water, Plant.RootWetness, Plant.Feed, Plant.Health,
+			Plant.Stress, Plant.TipBurn, Plant.Legginess, Plant.GrowthHours, Plant.LastWaterScore,
+			Plant.LastFeedScore, Plant.LastDailyLight, Plant.FlowerStatHours, Plant.FlowerCareSum,
+			Plant.FlowerStressSum, Plant.FlowerLightSum, static_cast<float>(Plant.LightHistoryNext),
+			static_cast<float>(Plant.LightHoursRecorded) };
+		Out.insert(Out.end(), std::begin(Plant.LightHistory), std::end(Plant.LightHistory));
+		return Out;
+	}
+
+	std::vector<float> Numbers(const FBatch& Batch)
+	{
+		return { static_cast<float>(Batch.Stage), Batch.DryGrams, Batch.Moisture, Batch.PotencyPercent, Batch.Care,
+			Batch.AromaPotential, Batch.Consistency, Batch.TrimQuality, Batch.DryingHours, Batch.DryProgress,
+			Batch.DaysToDry, Batch.DrySmoothnessScore, Batch.AromaKeep, Batch.MoldDays, Batch.CureHours };
+	}
+
+	bool AllReal(const std::vector<float>& Values)
+	{
+		for (float Value : Values)
+		{
+			if (!std::isfinite(Value))
+			{
+				return false;
+			}
+		}
+		return true;
+	}
+
+	// The numbers a buggy Blueprint, a bad float or a modified client could send.
+	const float NotReal[] = { std::numeric_limits<float>::quiet_NaN(), std::numeric_limits<float>::infinity(),
+		-std::numeric_limits<float>::infinity() };
+
+	std::string NameOf(float Value)
+	{
+		return std::isnan(Value) ? "not-a-number" : (Value > 0.f ? "infinity" : "minus infinity");
 	}
 
 	std::string ReadFile(const std::string& Path)
@@ -948,4 +993,76 @@ SIM_TEST("empty or nonsense data can't crash the model or produce broken numbers
 	Broken.GradeLoudMin = 95.f;
 	ValidateRules(Broken, [&Problems](const char*, const char*) { ++Problems; });
 	EXPECT_TRUE(Problems == 2, "the rules check catches a backwards water band and backwards grades");
+}
+
+SIM_TEST("a pour, food, a lamp or a trim that isn't a real number changes nothing, so one bad request can't break the pot")
+{
+	const FRules& Rules = RulesRow("VersionOne");
+	const FStrain& Strain = StrainRow("ShortNotice");
+	const FRun Growing = Grow(Strain, Rules, FGrower{}, Days(2.f));
+	const FRun Ripe = Grow(Strain, Rules, FGrower{}, CropHours(Strain, Rules), IsRipe);
+	EXPECT_TRUE(AllReal(Numbers(Growing.Plant)) && CanHarvest(Ripe.Plant), "the test plants grew normally");
+
+	for (float Bad : NotReal)
+	{
+		const std::string What = " of " + NameOf(Bad);
+
+		FPlant Poured = Growing.Plant;
+		Water(Poured, Rules, Bad);
+		EXPECT_TRUE(Numbers(Poured) == Numbers(Growing.Plant), "a pour" + What + " leaves the plant exactly as it was");
+
+		FPlant Fed = Growing.Plant;
+		Feed(Fed, Bad);
+		EXPECT_TRUE(Numbers(Fed) == Numbers(Growing.Plant), "food" + What + " leaves the plant exactly as it was");
+
+		const FLight AtBadDistance = LightAtCanopy(StarterLamp, true, Bad);
+		EXPECT_TRUE(AtBadDistance.Intensity == 0.f && AtBadDistance.Burn == 0.f, "a lamp at a distance" + What + " gives no light and no burn");
+		EXPECT_TRUE(!IsUsableLamp(StarterLamp, Bad), "a lamp height" + What + " is refused");
+		const FLamp BadLamps[] = { { Bad, 40.f, 25.f }, { 0.35f, Bad, 25.f }, { 0.35f, 40.f, Bad } };
+		for (const FLamp& Lamp : BadLamps)
+		{
+			const FLight Light = LightAtCanopy(Lamp, true, 30.f);
+			EXPECT_TRUE(Light.Intensity == 0.f && Light.Burn == 0.f, "a lamp with a number" + What + " gives no light and no burn");
+			EXPECT_TRUE(!IsUsableLamp(Lamp, 60.f), "a lamp with a number" + What + " is refused");
+		}
+
+		FBatch Untouched;
+		Untouched.DryGrams = 12.5f;
+		EXPECT_TRUE(!Harvest(Ripe.Plant, Strain, Rules, Bad, Untouched) && Untouched.DryGrams == 12.5f,
+			"a harvest with a trim quality" + What + " is refused and leaves the tray alone");
+	}
+	EXPECT_TRUE(IsUsableLamp(StarterLamp, 60.f), "a real lamp at a real height is accepted");
+}
+
+SIM_TEST("light or a drying speed that isn't a real number counts as none, so the plant and the batch keep only real numbers")
+{
+	const FRules& Rules = RulesRow("VersionOne");
+	const FStrain& Strain = StrainRow("ShortNotice");
+	const FRun Growing = Grow(Strain, Rules, FGrower{}, Days(2.f));
+	const FRun Ripe = Grow(Strain, Rules, FGrower{}, CropHours(Strain, Rules), IsRipe);
+	const FBatch Cut = HarvestOrFail(Ripe.Plant, Strain, Rules);
+
+	FPlant Dark = Growing.Plant;
+	FBatch Still = Cut;
+	for (int Hour = 0; Hour < Days(2.f); ++Hour)
+	{
+		AdvanceGameHour(Dark, Strain, Rules, FLight{});
+		AdvanceBatchGameHour(Still, Rules, 0.f);
+	}
+
+	for (float Bad : NotReal)
+	{
+		const std::string What = " of " + NameOf(Bad);
+		FPlant Plant = Growing.Plant;
+		FBatch Batch = Cut;
+		for (int Hour = 0; Hour < Days(2.f); ++Hour)
+		{
+			AdvanceGameHour(Plant, Strain, Rules, FLight{ Bad, Bad });
+			AdvanceBatchGameHour(Batch, Rules, Bad);
+		}
+		EXPECT_TRUE(AllReal(Numbers(Plant)) && Numbers(Plant) == Numbers(Dark),
+			"two days of light" + What + " grow the plant exactly like two dark days");
+		EXPECT_TRUE(AllReal(Numbers(Batch)) && Numbers(Batch) == Numbers(Still),
+			"two days at a drying speed" + What + " leave the batch exactly like two days that don't dry it");
+	}
 }

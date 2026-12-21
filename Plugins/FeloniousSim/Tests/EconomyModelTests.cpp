@@ -10,6 +10,7 @@
 #include "PlantData.h"
 #include "TestFramework.h"
 
+#include "Crafting/CraftModel.h"
 #include "Economy/EconomyModel.h"
 #include "Growing/PlantModel.h"
 
@@ -21,6 +22,7 @@
 #include <fstream>
 #include <functional>
 #include <initializer_list>
+#include <limits>
 #include <map>
 #include <regex>
 #include <sstream>
@@ -745,6 +747,60 @@ SIM_TEST("a light bag gets a grumble, a heavy one a thank-you, and a bag that lo
 		"a generous bag: a thank-you");
 	EXPECT_TRUE(Sell(2.0f, Line) == EOfferResult::BagTooLight, "2 g handed over as an eighth looks like the wrong bag");
 	EXPECT_TRUE(Sell(0.1f, Line) == EOfferResult::BagTooLight, "a pinch handed over as an eighth is refused");
+}
+
+SIM_TEST("a sealed bag is sold by what is really in it and the grade it was sealed with, never by what the scale showed")
+{
+	const int Kai = Customer("Kai");
+	const FCustomer& Row = CustomerRow("Kai");
+	const float Grams = UsualGrams(Kai);
+
+	// A bag weighed on a scale that read high: it shows the order's weight but holds less.
+	CraftSim::FBag Sealed;
+	Sealed.TrueGrams = Grams - Row.LightBagToleranceGrams - 0.1f;
+	Sealed.ShownGrams = Grams;
+	Sealed.TargetGrams = Grams;
+	Sealed.Quality.Grade = PlantSim::EGrade::Loud;
+	Sealed.Quality.WeightGrams = Sealed.TrueGrams;
+	const FBag ForSale = BagForSale(Sealed);
+	EXPECT_TRUE(ForSale.Grams == Sealed.TrueGrams && ForSale.Grade == PlantSim::EGrade::Loud,
+		"the economy gets the bag's true weight and its sealed grade");
+
+	int Order = 0;
+	FEvents Events;
+	FEconomy Economy = WithCustomerAtDoor(Kai, Row.PaysPerGram, 1, Order);
+	EXPECT_TRUE(OfferBag(Economy, Setup(), Order, BagForSale(Sealed), Events) == EOfferResult::Sold
+		&& !Events.empty() && Events.back().BagLine == ELine::LightBag, "the customer notices it is light, whatever the scale said");
+
+	// One gram sealed while the scale (or a modified client) claimed an eighth.
+	CraftSim::FBag Gram = Sealed;
+	Gram.TrueGrams = 1.f;
+	Economy = WithCustomerAtDoor(Kai, Row.PaysPerGram, 1, Order);
+	EXPECT_TRUE(OfferBag(Economy, Setup(), Order, BagForSale(Gram), Events) == EOfferResult::BagTooLight,
+		"a gram can't be sold as an eighth");
+}
+
+SIM_TEST("dollars that aren't a real number, or are too many for any jar, never turn into cents")
+{
+	FCents Cents = 77;
+	EXPECT_TRUE(DollarsToCents(12.34, Cents) && Cents == 1234, "$12.34 is 1234 cents");
+	EXPECT_TRUE(DollarsToCents(-0.5, Cents) && Cents == -50, "minus 50 cents");
+	EXPECT_TRUE(DollarsToCents(0.0, Cents) && Cents == 0, "nothing is 0 cents");
+	const double Bad[] = { std::numeric_limits<double>::quiet_NaN(), std::numeric_limits<double>::infinity(),
+		-std::numeric_limits<double>::infinity(), 1e30, -1e30 };
+	for (double Dollars : Bad)
+	{
+		Cents = 77;
+		EXPECT_TRUE(!DollarsToCents(Dollars, Cents) && Cents == 77, "$" + SimTest::Num(Dollars) + " is refused and changes nothing");
+	}
+
+	const float BadGrams[] = { std::numeric_limits<float>::quiet_NaN(), std::numeric_limits<float>::infinity(),
+		-std::numeric_limits<float>::infinity(), 1e30f };
+	for (float Grams : BadGrams)
+	{
+		EXPECT_TRUE(BagPrice(Dollars(10), Grams) == 0, "a bag of " + SimTest::Num(Grams) + " g has no price");
+	}
+	EXPECT_TRUE(BagPrice(Dollars(10), 3.5f) == Dollars(35), "a real eighth at $10 a gram is $35");
 }
 
 SIM_TEST("the price on the phone stays inside the rules' limits, and starts at the rules' starting price")

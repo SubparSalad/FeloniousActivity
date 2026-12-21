@@ -44,10 +44,13 @@ namespace
 		return Data().Recipe(Name);
 	}
 
-	const FRules& RulesRow(const char* Name)
+	// A preset's crafting rules with its skill curve. DT_CraftRules and DT_SkillRules
+	// name their rows alike (VersionOne, Demo, Standard), so one name picks both.
+	FRules RulesRow(const char* Name)
 	{
 		EXPECT_TRUE(Data().Rules.count(Name) == 1, std::string("craft rules row missing: ") + Name);
-		return Data().RulesRow(Name);
+		EXPECT_TRUE(Data().SkillCurves.count(Name) == 1, std::string("skill rules row missing: ") + Name);
+		return Data().RulesFor(Name, Name);
 	}
 
 	float Gear(const char* Row, const char* Column)
@@ -149,6 +152,8 @@ SIM_TEST("the crafting data tables load with every column present, spelled right
 	EXPECT_TRUE(!Data().Recipes.empty(), "DT_Recipes has rows");
 	EXPECT_TRUE(Data().Rules.count("VersionOne") == 1, "DT_CraftRules has a VersionOne row");
 	EXPECT_TRUE(Data().Rules.count("Demo") == 1, "DT_CraftRules has a Demo row");
+	EXPECT_TRUE(Data().SkillCurves.count("VersionOne") == 1, "DT_SkillRules has a VersionOne row");
+	EXPECT_TRUE(Data().SkillCurves.count("Demo") == 1, "DT_SkillRules has a Demo row");
 }
 
 SIM_TEST("every game rules preset names a crafting rules row, and version one has its two recipes")
@@ -158,6 +163,9 @@ SIM_TEST("every game rules preset names a crafting rules row, and version one ha
 		const auto Found = Cells.find("CraftRules");
 		EXPECT_TRUE(Found != Cells.end() && Data().Rules.count(Found->second) == 1,
 			"DT_GameRules row " + Preset + " names a row of DT_CraftRules");
+		const auto Curve = Cells.find("SkillRules");
+		EXPECT_TRUE(Curve != Cells.end() && Data().SkillCurves.count(Curve->second) == 1,
+			"DT_GameRules row " + Preset + " names a row of DT_SkillRules");
 	}
 	for (const char* Name : { "Trim_Hand", "Bag_Zip" })
 	{

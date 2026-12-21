@@ -47,9 +47,11 @@ namespace EconomySim
 			return Low + static_cast<std::int64_t>(NextRandom(State) % Span);
 		}
 
+		// For amounts the model works out itself. Anything DollarsToCents refuses counts as nothing.
 		FCents ToCents(double Dollars)
 		{
-			return static_cast<FCents>(std::llround(Dollars * static_cast<double>(CentsPerDollar)));
+			FCents Cents = 0;
+			return DollarsToCents(Dollars, Cents) ? Cents : 0;
 		}
 
 		FCents RoundToDollar(FCents Cents)
@@ -828,8 +830,32 @@ namespace EconomySim
 		return true;
 	}
 
+	FBag BagForSale(const CraftSim::FBag& Sealed)
+	{
+		FBag Bag;
+		Bag.Grams = Sealed.TrueGrams;
+		Bag.Grade = Sealed.Quality.Grade;
+		return Bag;
+	}
+
+	bool DollarsToCents(double Dollars, FCents& OutCents)
+	{
+		// Turning "not a number", infinity or an amount too big for 64 bits into a whole
+		// number is undefined in C++, so those are refused before rounding.
+		if (!std::isfinite(Dollars) || std::fabs(Dollars) > MaxDollars)
+		{
+			return false;
+		}
+		OutCents = static_cast<FCents>(std::llround(Dollars * static_cast<double>(CentsPerDollar)));
+		return true;
+	}
+
 	FCents BagPrice(FCents PricePerGram, float Grams)
 	{
+		if (!std::isfinite(Grams))
+		{
+			return 0;
+		}
 		const double Dollars = static_cast<double>(PricePerGram) / static_cast<double>(CentsPerDollar) * static_cast<double>(std::max(0.f, Grams));
 		return RoundToDollar(ToCents(Dollars));
 	}

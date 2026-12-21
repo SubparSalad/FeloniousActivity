@@ -1,0 +1,8 @@
+Name,Order,Release,DisplayName,StoryAct,TheJob,EntryGrant,CaseAgency,SalesStartPerWeekUSD,SalesFullPerWeekUSD,RampWeeks,MarginPercent,UpkeepPerWeekUSD,MoveUpUSD,MinWeeks,TargetStartDay,Notes
+Closet,1,Stage1,The closet,Prologue,"One plant in a closet, weighed and bagged by hand, sold to the first names in your phone.",None,Sheriff,200,800,1.5,55,160,300,2,0,Version one's loop. Upkeep is the weekly rent (DT_Bills Rent). The margin is low because the first stock is fronted or bought.
+Corner,2,Stage2,The door,Act1,"Regulars text and you answer the door: two plants, a tent, a lamp worth having.",None,Sheriff,900,1600,1.5,65,190,2200,2,14,About 20 to 25 regulars (E9). Upkeep adds the power bill.
+Delivery,3,Stage3,On the road,Act2,A car and a phone full of orders across the neighborhood.,Delivery,CityNarcotics,1500,4000,2.5,58,700,5500,3,35,"Upkeep adds the car, a second phone and a house."
+Supplier,4,Update1,Supplier,Act3,Pounds instead of ounces: you sell to sellers.,Wholesale,CityNarcotics,4000,10000,4,45,2200,14000,4,70,Wholesale margins are thinner (economy design).
+Operator,5,Update2,Operator,Act4,"Crew, fronts and stash houses. You manage more than you do.",Runner,StateBureau,10000,30000,5,42,7500,45000,6,130,The State Bureau opens a file at crew of three or several properties (law design).
+Boss,6,Later,Boss,Act5,"Blocks, rivals and a name people say quietly.",Block,FederalTaskForce,30000,80000,6,38,21000,50000,8,220,Upkeep grows faster than blocks held (economy design).
+WayOut,7,Later,The way out,Ending,"Go legit, hand it over or walk away (#158).",License,None,0,0,1,0,0,0,0,300,Where the climb ends. The six story endings decide how.

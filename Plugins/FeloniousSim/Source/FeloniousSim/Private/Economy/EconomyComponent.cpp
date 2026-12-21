@@ -156,7 +156,13 @@ float UEconomyComponent::SetPricePerGram(float PricePerGramUSD)
 	{
 		return View.PricePerGramUSD;
 	}
-	const EconomySim::FCents Set = EconomySim::SetPricePerGram(Model, Setup, EconomyRows::ToCents(PricePerGramUSD));
+	EconomySim::FCents Asked = 0;
+	if (!EconomySim::DollarsToCents(PricePerGramUSD, Asked))
+	{
+		ReportProblem(TEXT("Set Price Per Gram was given a price that isn't a real number, so the price wasn't changed."));
+		return View.PricePerGramUSD;
+	}
+	const EconomySim::FCents Set = EconomySim::SetPricePerGram(Model, Setup, Asked);
 	Publish({});
 	return EconomyRows::ToDollars(Set);
 }
@@ -173,19 +179,29 @@ bool UEconomyComponent::AnswerOrder(int32 OrderId, bool bAccept)
 	return bAnswered;
 }
 
-EEconomyOfferResult UEconomyComponent::OfferBag(int32 OrderId, float Grams, EProductGrade Grade)
+EEconomyOfferResult UEconomyComponent::OfferSealedBag(int32 OrderId, const CraftSim::FBag& Bag)
+{
+	return OfferModelBag(OrderId, EconomySim::BagForSale(Bag));
+}
+
+EEconomyOfferResult UEconomyComponent::DebugOfferBag(int32 OrderId, float Grams, EProductGrade Grade)
+{
+	EconomySim::FBag Bag;
+	Bag.Grams = Grams;
+	Bag.Grade = static_cast<PlantSim::EGrade>(Grade);
+	return OfferModelBag(OrderId, Bag);
+}
+
+EEconomyOfferResult UEconomyComponent::OfferModelBag(int32 OrderId, const EconomySim::FBag& Bag)
 {
 	if (!HasServerAuthority() || !bRowsLoaded)
 	{
 		return EEconomyOfferResult::NotAtDoor;
 	}
 	// The cash and the customer change as one save action. Whatever hands over the bag
-	// should open its own FSaveActionScope around taking the bag and this call, so the
-	// bag leaving and the cash arriving are saved together too.
+	// should open its own FSaveActionScope around taking the bag and calling Offer Sealed Bag,
+	// so the bag leaving and the cash arriving are saved together too.
 	FSaveActionScope SaveAction(USaveGameSubsystem::Get(this));
-	EconomySim::FBag Bag;
-	Bag.Grams = Grams;
-	Bag.Grade = static_cast<PlantSim::EGrade>(Grade);
 	EconomySim::FEvents Events;
 	const EconomySim::EOfferResult Result = EconomySim::OfferBag(Model, Setup, OrderId, Bag, Events);
 	Publish(Events);
@@ -229,7 +245,13 @@ void UEconomyComponent::DebugSetCash(float CashUSD)
 	{
 		return;
 	}
-	Model.Cash = FMath::Max<int64>(0, EconomyRows::ToCents(CashUSD));
+	EconomySim::FCents Cash = 0;
+	if (!EconomySim::DollarsToCents(CashUSD, Cash))
+	{
+		ReportProblem(TEXT("Debug Set Cash was given an amount that isn't a real number, so the jar wasn't changed."));
+		return;
+	}
+	Model.Cash = FMath::Max<int64>(0, Cash);
 	Publish({});
 }
 

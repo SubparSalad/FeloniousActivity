@@ -12,7 +12,8 @@ The C++ row structs that Unreal needs to read these files, with a one-line meani
 | [Crafting/DT_Recipes.csv](Crafting/DT_Recipes.csv) | What you can make: inputs, output, the station and tool it needs, how long it takes and how much practice it gives. | Trim by hand, Bag it | Floorboard stash (v2), smell-proof bags (v4), noodles (v5) |
 | [Crafting/DT_RecipeSteps.csv](Crafting/DT_RecipeSteps.csv) | Each recipe's hands-on steps: the number you aim for, how close counts as perfect, and what happens if you overdo it. | 2 steps | 4 more (v2 to v5) |
 | [Crafting/DT_CraftItems.csv](Crafting/DT_CraftItems.csv) | Things recipes use and make that aren't gear: buds, baggies, sealed bags, trim. | 4 items | 4 more (v2 to v5) |
-| [Crafting/DT_CraftRules.csv](Crafting/DT_CraftRules.csv) | Handful, pinch and crumb sizes on the scale, and how skill grows. One row per preset, named by `DT_GameRules`. | `VersionOne` | `Demo`, `Standard` |
+| [Crafting/DT_CraftRules.csv](Crafting/DT_CraftRules.csv) | Handful, pinch and crumb sizes on the scale, and what each skill level does for crafting. One row per preset, named by `DT_GameRules`. | `VersionOne` | `Demo`, `Standard` |
+| [Progression/DT_SkillRules.csv](Progression/DT_SkillRules.csv) | How every skill grows: the XP curve, repeats that count less, the self-taught cap, lessons, rust and practice inside. One row per preset, named by `DT_GameRules`. | `VersionOne` (no growth) | `Demo`, `Standard`, `Arcade`, `Hardcore` |
 | [Economy/DT_Customers.csv](Economy/DT_Customers.csv) | Who buys: name, age, job, usual order, what they pay, how far they haggle and how likely they walk if you hold your price, how much a light bag bothers them, budget and payday. | Lenny, Kai, Nadia | Undercover (v2), Stranger and Referral (v3) |
 | [Economy/DT_PackageSizes.csv](Economy/DT_PackageSizes.csv) | Bag sizes customers order, with the going street price of each. | Gram, Eighth, Quarter | Half (v2), Ounce (v4) |
 | [Economy/DT_GradePrices.csv](Economy/DT_GradePrices.csv) | How much each quality grade multiplies the price. | Good | Exotic, Loud, Mids, Shake (v4) |
@@ -28,6 +29,22 @@ The C++ row structs that Unreal needs to read these files, with a one-line meani
 | [Money/DT_MoneyLaws.csv](Money/DT_MoneyLaws.csv) | The money laws, one row per law and jurisdiction: the cash deposit report, the structuring rule, the cash purchase report and income tax, each with its limit, window or rate and an on/off switch. | not used | 4 laws (stage 3) |
 | [Money/DT_FrontTypes.csv](Money/DT_FrontTypes.csv) | Kinds of front business: price, typical weekly sales, standard hours and machines, supplies, uncounted trade and fixed costs. | not used | `Laundromat` (stage 3) |
 
+**Progression** (the climb past the one-room demo; design in [docs/progression.md](../docs/progression.md)). Version one reads only `DT_SkillRules`. The rest is designed now and built from demo version 4 and stage 3 on; every row has a `Release` (the roadmap stage or update that first uses it) and, where the demo loads it, a `Version`.
+
+| File | What it holds |
+| --- | --- |
+| [Progression/DT_Skills.csv](Progression/DT_Skills.csv) | The 11 skills that improve by doing, what grows each one, what it gives and who teaches it. |
+| [Progression/DT_SkillXp.csv](Progression/DT_SkillXp.csv) | Every source of practice: game events, recipes, study hours, lessons, teaching and the prison routines. |
+| [Progression/DT_SkillMilestones.csv](Progression/DT_SkillMilestones.csv) | What each skill level gives, with the line the player reads. |
+| [Progression/DT_Contacts.csv](Progression/DT_Contacts.csv) | The people who open doors or teach: how you meet them, what lessons cost and how likely they talk. |
+| [Progression/DT_Unlocks.csv](Progression/DT_Unlocks.csv) | Routes to every room, car, front, crew member and path, through a person, practice, money or a milestone. |
+| [Progression/DT_Rungs.csv](Progression/DT_Rungs.csv) | The ladder from the closet to the way out, with the money numbers `Tools/pacing.py` checks. |
+| [Progression/DT_Pacing.csv](Progression/DT_Pacing.csv) | The two clocks, Game pace and Real pace, and their targets for the first $1,000. |
+| [Progression/DT_CaughtCarryover.csv](Progression/DT_CaughtCarryover.csv) | What you keep after a warning, a raid, bail, jail, prison, a new name, a new season or a new run. |
+| [Progression/DT_Backgrounds.csv](Progression/DT_Backgrounds.csv) | Character creation's starting place, family money and ties (#82 to #94). |
+| [Progression/DT_Traits.csv](Progression/DT_Traits.csv) | Perks and flaws (#207). |
+| [Progression/DT_Titles.csv](Progression/DT_Titles.csv) | Titles others see, earned from how you work (#251). |
+
 More groups of tables join this folder from other parts of the work:
 
 - **Plants:** `Growing/DT_PlantStrains.csv` (how each strain grows) and `Growing/DT_PlantRules.csv` (grow speed and the rules for watering, light and smell) come with the plant simulation. A row in `DT_Seeds` has the same name as its strain's row in `DT_PlantStrains`. The plant simulation reads the lamp columns of `DT_Equipment` (`LightOutput`, `BestDistanceCm`, `BurnDistanceCm`).
@@ -42,7 +59,7 @@ The one-room demo is built in six versions ([docs/one-room-demo.md](../docs/one-
 - The game loads the preset's row, then only the rows of other tables whose `Version` is at or below the preset's `DemoVersion`.
 - In any column, 0 means "not used in this preset". For example `VersionOne` has `FrontedDebtUSD` 0, because the shady contact arrives in version 4.
 
-Version one uses 29 rows in all: the `VersionOne` rules, three regulars, three bag sizes, the Good grade, Short Notice seeds, rent and ten starter items, plus nine crafting rows (the `VersionOne` crafting rules, four items, and the two recipes with one step each).
+Version one uses 30 rows in all: the `VersionOne` rules, three regulars, three bag sizes, the Good grade, Short Notice seeds, rent and ten starter items, plus nine crafting rows (the `VersionOne` crafting rules, four items, and the two recipes with one step each) and the `VersionOne` skill rules, which switch skill growth off.
 
 ## Import a table into Unreal
 
@@ -61,6 +78,7 @@ Do this once per table, after the row structs from [row-structs.md](row-structs.
 | `DT_Recipes` | `RecipeRow` |
 | `DT_RecipeSteps` | `RecipeStepRow` |
 | `DT_CraftRules` | `CraftRulesRow` |
+| `DT_SkillRules` | `SkillRulesRow` |
 | `DT_Customers` | `CustomerRow` |
 | `DT_PackageSizes` | `PackageSizeRow` |
 | `DT_GradePrices` | `GradePriceRow` |
@@ -152,7 +170,7 @@ Every crafting job is one recipe in `DT_Recipes` with one to four hands-on steps
 - **Stations and tools are gear.** A recipe's `Station` and `Tool` are rows of `DT_Equipment`. The table (`Table`) is version one's only station.
 - **Hazards are heat events.** A step that goes more than `HazardBeyond` past its target raises the `DT_HeatEvents` row named in `Hazard`. Only overdoing sets one off, never falling short.
 - **Weighing is a measurement.** A `Weight` step aims at the grams the order asks for (`TargetSource` `Order`). Skill and the realism preset never stretch it, and it has no hazard.
-- **Version one grows no skill.** `SkillXpScale` is 0 in the `VersionOne` row of `DT_CraftRules`; skills arrive in version 4.
+- **Version one grows no skill.** `SkillXpScale` is 0 in the `VersionOne` row of `Progression/DT_SkillRules`; skills arrive in version 4. The crafting model reads the curve from there (the row `DT_GameRules` names in `SkillRules`) and what a level does for crafting from `DT_CraftRules`.
 - **The tests read these tables.** `bash Tools/test-sim.sh` weighs hundreds of bags with the real numbers and checks that a careful player hits an exact quarter in about 15 taps. If you change a grab size or a step's window, run it.
 
 ## Money (stage 3, switched off in the demo)

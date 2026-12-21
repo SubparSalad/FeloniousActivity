@@ -168,6 +168,12 @@ void UPlantGrowthComponent::AddWater(float PotShare)
 	{
 		return;
 	}
+	if (!FMath::IsFinite(PotShare))
+	{
+		// The model refuses it too; this says where it came from.
+		ReportProblem(TEXT("Add Water was given a pour that isn't a real number, so nothing was poured."));
+		return;
+	}
 	PlantSim::Water(Model, ModelRules, PotShare);
 	PublishLook();
 }
@@ -178,6 +184,11 @@ void UPlantGrowthComponent::AddFeed(float Amount)
 	{
 		return;
 	}
+	if (!FMath::IsFinite(Amount))
+	{
+		ReportProblem(TEXT("Add Feed was given an amount that isn't a real number, so nothing was added."));
+		return;
+	}
 	PlantSim::Feed(Model, Amount);
 	PublishLook();
 }
@@ -186,6 +197,13 @@ void UPlantGrowthComponent::SetLamp(const FGrowLampLight& InLamp, float InLampHe
 {
 	if (!HasServerAuthority())
 	{
+		return;
+	}
+	// The lamp is saved with the pot, and the save refuses numbers that aren't real, so one
+	// such number here would stop the pot loading for the rest of the run.
+	if (!PlantSim::IsUsableLamp(PlantSim::FLamp{ InLamp.LightOutput, InLamp.BestDistanceCm, InLamp.BurnDistanceCm }, InLampHeightAboveSoilCm))
+	{
+		ReportProblem(TEXT("Set Lamp was given a number that isn't a real number, so the lamp was left as it was."));
 		return;
 	}
 	Lamp = InLamp;
@@ -206,7 +224,7 @@ bool UPlantGrowthComponent::HarvestInto(UProductBatchComponent* Batch, float Tri
 	FSaveActionScope SaveAction(USaveGameSubsystem::Get(this));
 
 	PlantSim::FBatch Cut;
-	const float Trim = TrimQuality >= 0.f ? TrimQuality : ModelRules.DefaultTrimQuality;
+	const float Trim = FMath::IsFinite(TrimQuality) && TrimQuality >= 0.f ? TrimQuality : ModelRules.DefaultTrimQuality;
 	if (!PlantSim::Harvest(Model, ModelStrain, ModelRules, Trim, Cut))
 	{
 		return false;

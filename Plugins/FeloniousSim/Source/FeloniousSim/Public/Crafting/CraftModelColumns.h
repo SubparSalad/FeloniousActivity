@@ -1,4 +1,5 @@
-// The number columns of DT_Recipes, DT_RecipeSteps and DT_CraftRules, in plain C++.
+// The number columns of DT_Recipes, DT_RecipeSteps and DT_CraftRules, and the skill
+// curve columns of DT_SkillRules, in plain C++.
 //
 // Works like Growing/PlantModelColumns.h: each number the crafting model reads is
 // listed once with its name and a sanity range. The automated tests use these lists
@@ -57,15 +58,53 @@ namespace CraftSim
 		{ "PinchGrams", &FRules::PinchGrams, 0.01f, 5.f },
 		{ "CrumbGrams", &FRules::CrumbGrams, 0.001f, 1.f },
 		{ "GrabVariation", &FRules::GrabVariation, 0.f, 0.95f },
-		{ "SkillXpScale", &FRules::SkillXpScale, 0.f, 10.f },
-		{ "XpFirstLevel", &FRules::XpFirstLevel, 1.f, 100000.f },
-		{ "XpGrowth", &FRules::XpGrowth, 1.f, 5.f },
-		{ "MaxSkillLevel", &FRules::MaxSkillLevel, 0.f, 100.f },
 		{ "WindowBonusPerLevel", &FRules::WindowBonusPerLevel, 0.f, 1.f },
 		{ "SpeedBonusPerLevel", &FRules::SpeedBonusPerLevel, 0.f, 1.f },
 		{ "RevealEdgesLevel", &FRules::RevealEdgesLevel, 0.f, 100.f },
 		{ "RevealPerfectLevel", &FRules::RevealPerfectLevel, 0.f, 100.f },
 	};
+
+	// DT_SkillRules (Data/Progression): the skill curve every skill shares, one row per
+	// preset, named by DT_GameRules' SkillRules column. The crafting model reads these
+	// four columns into FRules (see ApplySkillCurve below).
+	inline constexpr TNumberColumn<FRules> SkillCurveColumns[] = {
+		{ "SkillXpScale", &FRules::SkillXpScale, 0.f, 10.f },
+		{ "XpFirstLevel", &FRules::XpFirstLevel, 1.f, 100000.f },
+		{ "XpGrowth", &FRules::XpGrowth, 1.f, 5.f },
+		{ "MaxSkillLevel", &FRules::MaxSkillLevel, 0.f, 100.f },
+	};
+
+	// The rest of DT_SkillRules: practice limits for skills by doing (repeats, the
+	// self-taught cap, lessons, rust and practice in prison). No model reads them until skills by doing are
+	// built (demo version 4, stage 3); they are listed so the header check still knows
+	// every column. docs/progression.md says what each one does.
+	inline constexpr const char* SkillRulesOtherColumns[] = {
+		"RepeatsBeforeFalloff", "RepeatFalloff", "SelfTaughtCap", "AboveCapShare", "LessonCapRaise",
+		"RustAfterDays", "RustPercentPerDay", "InsideDaysPerYear", "SkippedSentenceShare", "Notes",
+	};
+
+	// Copies a preset's skill curve (read from DT_SkillRules into Curve) into its
+	// crafting rules (read from DT_CraftRules), so the crafting model sees one FRules.
+	inline FRules ApplySkillCurve(FRules Rules, const FRules& Curve)
+	{
+		for (const TNumberColumn<FRules>& Column : SkillCurveColumns)
+		{
+			Rules.*(Column.Member) = Curve.*(Column.Member);
+		}
+		return Rules;
+	}
+
+	template <typename TReport>
+	int ValidateSkillCurve(const FRules& Curve, TReport&& Report)
+	{
+		int Problems = CheckRanges(Curve, SkillCurveColumns, Report);
+		if (std::floor(Curve.MaxSkillLevel) != Curve.MaxSkillLevel)
+		{
+			Report("MaxSkillLevel", "must be a whole number");
+			++Problems;
+		}
+		return Problems;
+	}
 
 	template <typename TReport>
 	int ValidateRules(const FRules& Rules, TReport&& Report)
@@ -83,7 +122,6 @@ namespace CraftSim
 		Require(Rules.PinchGrams < Rules.HandfulGrams, "PinchGrams", "must be smaller than HandfulGrams");
 		Require(Rules.RevealEdgesLevel <= Rules.RevealPerfectLevel, "RevealEdgesLevel",
 			"must not be above RevealPerfectLevel: the edges show before the perfect band");
-		Require(std::floor(Rules.MaxSkillLevel) == Rules.MaxSkillLevel, "MaxSkillLevel", "must be a whole number");
 		return Problems;
 	}
 

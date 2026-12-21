@@ -777,6 +777,6 @@ namespace EconomyRows
 	/** Whole cents to dollars, for display. */
 	FELONIOUSSIM_API float ToDollars(int64 Cents);
 
-	/** Dollars from a data table or the phone to whole cents. */
+	/** Dollars from a data table or the phone to whole cents. 0 for a number that isn't real (see EconomySim::DollarsToCents). */
 	FELONIOUSSIM_API int64 ToCents(double Dollars);
 }

@@ -22,6 +22,8 @@ What it checks:
 Tables from other systems (for example Data/Story/ or the plant tables) get the
 general checks in step 1 only. The number columns of DT_CraftRules are checked by
 the simulation tests (bash Tools/test-sim.sh), the same way as the plant tables.
+The progression tables in Data/Progression get steps 2 to 4 here; their design rules
+are in check_progression below, and docs/progression.md explains them.
 
 Run it from anywhere:  python3 Tools/check-data.py
 Tools/check-repo.sh runs it too, so GitHub checks every push.
@@ -91,11 +93,49 @@ MONEY_LAWS = ["CashDepositReport", "Structuring", "CashPurchaseReport", "IncomeT
 # Presets of the one-room demo. Money washing stays switched off in them.
 DEMO_PRESETS = ["VersionOne", "FullDemo"]
 
+# Progression (Data/Progression, docs/progression.md).
+# Release: when the full game first uses a row, in roadmap order. Version is the demo
+# version (1 to 6) that loads it, or 0 for rows the 14-day demo never loads.
+RELEASES = ["Stage1", "Stage2", "Stage3", "Stage4", "Update1", "Update2", "Update3", "Update4", "Update5", "Later"]
+RELEASE = ("enum", RELEASES)
+DEMO_VERSION = ("int", 0, 6)
+# The stage each demo version folds into (docs/roadmap.md, "Later one-room demo versions").
+VERSION_FOLDS = {1: "Stage1", 2: "Stage2", 3: "Stage3", 4: "Stage3", 5: "Stage3", 6: "Stage4"}
+SKILL_GROUPS = ["Grow", "Make", "Street", "Business", "Law"]
+XP_KINDS = ["Event", "Recipe", "Study", "Lesson", "Teach"]
+MILESTONE_EFFECTS = [
+    "RevealInfo", "EarlierWarning", "BetterEstimate", "BetterPrice", "FasterWork", "FewerFailures",
+    "DialogueOption", "MoreReferrals", "UnlockRoute", "CanTeach",
+]
+# Effects that are a yes or no: their Amount is 0. The rest need an Amount above 0.
+FLAG_EFFECTS = ["RevealInfo", "DialogueOption", "UnlockRoute", "CanTeach"]
+REQ_KINDS = [
+    "None", "Cash", "Clean", "Skill", "Contact", "Owns", "Customers", "WeeklySales",
+    "Arrests", "Record", "DaysInside", "DaysClean", "Background", "Visits",
+]
+GRANT_KINDS = ["Equipment", "Recipe", "Room", "Product", "Vehicle", "Crew", "Front", "Territory", "Service", "Path"]
+ROUTES = ["People", "Practice", "Purchase", "Milestone"]
+MONEY_KINDS = ["None", "Dirty", "Clean", "Either"]
+CASE_AGENCIES = ["None", "Sheriff", "CityNarcotics", "StateBureau", "FederalTaskForce"]
+STORY_ACTS = ["Prologue", "Act1", "Act2", "Act3", "Act4", "Act5", "Ending"]
+BACKGROUND_AXES = ["Place", "Money", "Tie"]
+SAFETY_NETS = ["None", "OneSmallBond", "BailOnce", "PrivateLawyer"]
+TRAIT_EFFECTS = [
+    "None", "NerveGain", "WitnessMemory", "WakeHourShift", "StartingDebtUSD", "TalkRisk",
+    "LifestyleHeat", "StartingArrests",
+]
+OUTCOMES = ["Warning", "Raid", "Bail", "Jail", "Prison", "NewName", "Season", "NextRun"]
+EVENT_TAG = re.compile(r"^[A-Z][A-Za-z]*(\.[A-Z][A-Za-z]*)+$")
+# Content rule 3: using product never pays, so no practice comes from it.
+NO_PRACTICE_FROM = ("Use.", "Consume.", "Smoke.", "Dose.", "High.", "Product.Used")
+SKILL_LEVEL = ("int", 0, 10)
+
 TABLES = {
     "Core/DT_GameRules.csv": {
         "DemoVersion": VERSION,
         "PlantRules": ("name",),
         "CraftRules": ("name",),
+        "SkillRules": ("name",),
         "MoneyRules": ("name",),
         "RealMinutesPerGameDay": ("num", 0.5, 240),
         "StartDayOfWeek": ("enum", WEEKDAYS),
@@ -317,6 +357,168 @@ TABLES = {
         "InspectionGrowSeenTimes": ("num", 0, 10),
         "KnockHideSeconds": ("num", 5, 300),
         "KnockPassedHeatCutPercent": PERCENT,
+        "Notes": ("text",),
+    },
+    "Progression/DT_Skills.csv": {
+        "Version": DEMO_VERSION,
+        "Release": RELEASE,
+        "Group": ("enum", SKILL_GROUPS),
+        "DisplayName": ("text",),
+        "GrowsBy": ("text",),
+        "Gives": ("text",),
+        "CrewRole": ("name",),
+        "Teacher": ("name",),
+        "Notes": ("text",),
+    },
+    "Progression/DT_SkillRules.csv": {
+        "SkillXpScale": ("num", 0, 10),
+        "XpFirstLevel": ("num", 1, 100000),
+        "XpGrowth": ("num", 1, 5),
+        "MaxSkillLevel": ("int", 0, 100),
+        "RepeatsBeforeFalloff": ("int", 0, 100),
+        "RepeatFalloff": SHARE,
+        "SelfTaughtCap": ("int", 0, 100),
+        "AboveCapShare": SHARE,
+        "LessonCapRaise": ("int", 0, 10),
+        "RustAfterDays": ("int", 0, 365),
+        "RustPercentPerDay": PERCENT,
+        "InsideDaysPerYear": ("int", 0, 365),
+        "SkippedSentenceShare": SHARE,
+        "Notes": ("text",),
+    },
+    "Progression/DT_SkillXp.csv": {
+        "Version": DEMO_VERSION,
+        "Release": RELEASE,
+        "Skill": ("name",),
+        "Kind": ("enum", XP_KINDS),
+        "Source": ("text",),
+        "Xp": ("num", 0, 1000),
+        "TypicalPerDay": ("num", 0, 100),
+        "bInside": ("bool",),
+        "Notes": ("text",),
+    },
+    "Progression/DT_SkillMilestones.csv": {
+        "Version": DEMO_VERSION,
+        "Release": RELEASE,
+        "Skill": ("name",),
+        "Level": ("int", 1, 100),
+        "Effect": ("enum", MILESTONE_EFFECTS),
+        "Amount": ("num", 0, 1000),
+        "Target": ("name",),
+        "PlayerText": ("text",),
+        "Notes": ("text",),
+    },
+    "Progression/DT_Contacts.csv": {
+        "Version": DEMO_VERSION,
+        "Release": RELEASE,
+        "Character": ("name",),
+        "DisplayName": ("text",),
+        "Blurb": ("text",),
+        "Teaches": ("name",),
+        "IntroducedBy": ("name",),
+        "MeetReqKind": ("enum", REQ_KINDS),
+        "MeetReqTarget": ("name",),
+        "MeetReqAmount": MONEY,
+        "LessonCostUSD": MONEY,
+        "LessonFavor": ("text",),
+        "TalkRisk": SHARE,
+        "Notes": ("text",),
+    },
+    "Progression/DT_Unlocks.csv": {
+        "Version": DEMO_VERSION,
+        "Release": RELEASE,
+        "Grants": ("name",),
+        "GrantKind": ("enum", GRANT_KINDS),
+        "GrantRow": ("name",),
+        "Route": ("enum", ROUTES),
+        "Through": ("name",),
+        "Level": SKILL_LEVEL,
+        "ReqKind": ("enum", REQ_KINDS),
+        "ReqTarget": ("name",),
+        "ReqAmount": MONEY,
+        "CostUSD": MONEY,
+        "MoneyKind": ("enum", MONEY_KINDS),
+        "Notes": ("text",),
+    },
+    "Progression/DT_Rungs.csv": {
+        "Order": ("int", 1, 20),
+        "Release": RELEASE,
+        "DisplayName": ("text",),
+        "StoryAct": ("enum", STORY_ACTS),
+        "TheJob": ("text",),
+        "EntryGrant": ("name",),
+        "CaseAgency": ("enum", CASE_AGENCIES),
+        "SalesStartPerWeekUSD": ("num", 0, 1000000),
+        "SalesFullPerWeekUSD": ("num", 0, 1000000),
+        "RampWeeks": ("num", 0, 52),
+        "MarginPercent": PERCENT,
+        "UpkeepPerWeekUSD": ("num", 0, 1000000),
+        "MoveUpUSD": ("num", 0, 1000000),
+        "MinWeeks": ("num", 0, 52),
+        "TargetStartDay": ("int", 0, 2000),
+        "Notes": ("text",),
+    },
+    "Progression/DT_Pacing.csv": {
+        "RealMinutesPerGameDay": ("num", 0.5, 240),
+        "AwakeShare": SHARE,
+        "BiologySpeed": ("num", 0.1, 100),
+        "SkillRules": ("name",),
+        "StarterStrain": ("name",),
+        "Background": ("name",),
+        "bDefaultSolo": ("bool",),
+        "bDefaultServer": ("bool",),
+        "FirstThousandMinHours": ("num", 0, 1000),
+        "FirstThousandMaxHours": ("num", 0, 1000),
+        "PlayHoursPerWeek": ("num", 1, 100),
+        "Notes": ("text",),
+    },
+    "Progression/DT_CaughtCarryover.csv": dict(
+        [("DisplayName", ("text",))] + [(outcome, PERCENT) for outcome in OUTCOMES] + [("Notes", ("text",))]),
+    "Progression/DT_Backgrounds.csv": {
+        "Release": RELEASE,
+        "Axis": ("enum", BACKGROUND_AXES),
+        "DisplayName": ("text",),
+        "Gives": ("text",),
+        "Costs": ("text",),
+        "StartingCashUSD": MONEY,
+        "TrustUSD": MONEY,
+        "AllowancePerMonthUSD": MONEY,
+        "CoverPerMonthUSD": MONEY,
+        "SafetyNet": ("enum", SAFETY_NETS),
+        "RentMultiplier": ("num", 0.1, 5),
+        "WholesaleMultiplier": ("num", 0.1, 5),
+        "LifestyleHeatMultiplier": ("num", 0.1, 5),
+        "StartingContact": ("name",),
+        "StartingRegulars": ("int", 0, 20),
+        "StartingGrant": ("name",),
+        "Skill1": ("name",),
+        "Skill1Level": ("int", 0, 3),
+        "Skill2": ("name",),
+        "Skill2Level": ("int", 0, 3),
+        "Notes": ("text",),
+    },
+    "Progression/DT_Traits.csv": {
+        "Release": RELEASE,
+        "Kind": ("enum", ["Perk", "Flaw"]),
+        "DisplayName": ("text",),
+        "Blurb": ("text",),
+        "Skill": ("name",),
+        "PracticeMultiplier": ("num", 0.5, 2),
+        "StartLevelBonus": ("int", 0, 2),
+        "Effect": ("enum", TRAIT_EFFECTS),
+        "EffectAmount": ("num", -24, 100000),
+        "Notes": ("text",),
+    },
+    "Progression/DT_Titles.csv": {
+        "Release": RELEASE,
+        "DisplayName": ("text",),
+        "Stat": ("name",),
+        "Comparison": ("enum", ["AtLeast", "AtMost"]),
+        "Threshold": ("num", 0, 100000),
+        "WindowDays": ("int", 0, 365),
+        "MinCount": ("int", 0, 1000),
+        "ShownTo": ("enum", ["Customers", "Crew", "Everyone"]),
+        "Changes": ("text",),
         "Notes": ("text",),
     },
     "Money/DT_MoneyRules.csv": {
@@ -760,6 +962,318 @@ def check_crafting(equipment, heat_events, items, recipes, steps):
             problem(spot, "Byproduct is set but ByproductAmount is 0.")
 
 
+def check_progression(rows_of):
+    """Links and design rules for the progression tables in Data/Progression."""
+    skills = rows_of("Progression/DT_Skills.csv")
+    if skills is None:
+        return
+    skill_rules = rows_of("Progression/DT_SkillRules.csv") or {}
+    xp = rows_of("Progression/DT_SkillXp.csv") or {}
+    milestones = rows_of("Progression/DT_SkillMilestones.csv") or {}
+    contacts = rows_of("Progression/DT_Contacts.csv") or {}
+    unlocks = rows_of("Progression/DT_Unlocks.csv") or {}
+    rungs = rows_of("Progression/DT_Rungs.csv") or {}
+    pacing = rows_of("Progression/DT_Pacing.csv") or {}
+    carryover = rows_of("Progression/DT_CaughtCarryover.csv") or {}
+    backgrounds = rows_of("Progression/DT_Backgrounds.csv") or {}
+    traits = rows_of("Progression/DT_Traits.csv") or {}
+    recipes = rows_of("Crafting/DT_Recipes.csv") or {}
+    equipment = rows_of("Growing/DT_Equipment.csv") or {}
+    characters = rows_of("Story/DT_Characters.csv")
+    craft_rules = rows_of(CRAFT_RULES) or {}
+    strains = rows_of(PLANT_STRAINS)
+    folder = "Data/Progression/"
+    grants = {row["Grants"] for row in unlocks.values()}
+
+    def release(row):
+        value = row.get("Release")
+        return RELEASES.index(value) if value in RELEASES else None
+
+    def spot(table, name):
+        return f"{folder}{table}, row {name}"
+
+    def not_before(table, name, row, column, target_table, target_rows, value):
+        """value names a row of target_rows; it must not arrive later than this row."""
+        if value == "None" or target_rows is None:
+            return
+        if value not in target_rows:
+            problem(f"{spot(table, name)}, {column}", f"'{value}' is not a row in {target_table}.")
+            return
+        mine, theirs = release(row), release(target_rows[value])
+        if None not in (mine, theirs) and theirs > mine:
+            problem(f"{spot(table, name)}, {column}",
+                    f"points at {value}, which only arrives in {RELEASES[theirs]}, after this row's {RELEASES[mine]}.")
+        version, other = num(row, "Version"), num(target_rows[value], "Version")
+        if version and (other == 0 or (other is not None and other > version)):
+            problem(f"{spot(table, name)}, {column}",
+                    f"points at {value}, which the demo doesn't load by version {version:g}.")
+
+    def requirement(table, name, row, kind_column, target_column, amount_column):
+        kind, target, amount = row.get(kind_column), row.get(target_column), num(row, amount_column)
+        where = spot(table, name)
+        named = {"Skill": ("DT_Skills", skills), "Contact": ("DT_Contacts", contacts),
+                 "Background": ("DT_Backgrounds", backgrounds)}
+        if kind in named:
+            label, rows = named[kind]
+            if target not in rows:
+                problem(where, f"{kind_column} {kind} needs {target_column} to be a row in {label}, not '{target}'.")
+        elif kind == "Owns":
+            if target not in grants:
+                problem(where, f"{kind_column} Owns needs {target_column} to be something DT_Unlocks grants, not '{target}'.")
+        elif kind == "Visits":
+            if target == "None":
+                problem(where, f"{kind_column} Visits needs {target_column} to name the place.")
+        elif target != "None":
+            problem(where, f"{kind_column} {kind} takes no {target_column}; use None.")
+        if kind == "Skill" and amount is not None and not 1 <= amount <= 10:
+            problem(where, f"{amount_column} is a skill level, so it must be 1 to 10.")
+        if kind in ("None", "Contact", "Owns", "Background") and amount:
+            problem(where, f"{kind_column} {kind} takes no {amount_column}; use 0.")
+        if kind not in ("None", "Contact", "Owns", "Background", "Record") and not amount:
+            problem(where, f"{kind_column} {kind} needs an {amount_column} above 0.")
+
+    # Every row a demo version loads belongs to the stage that version folds into, or later.
+    for table in ("DT_Skills", "DT_SkillXp", "DT_SkillMilestones", "DT_Contacts", "DT_Unlocks"):
+        for name, row in (rows_of(f"Progression/{table}.csv") or {}).items():
+            version, mine = num(row, "Version"), release(row)
+            if version and mine is not None and int(version) in VERSION_FOLDS:
+                fold = RELEASES.index(VERSION_FOLDS[int(version)])
+                if mine < fold:
+                    problem(spot(table, name), f"demo version {version:g} folds into {RELEASES[fold]}, "
+                                               f"so Release can't be the earlier {RELEASES[mine]}.")
+
+    # Skills: every crafting skill exists, and each skill's teacher teaches it.
+    for skill in CRAFT_SKILLS:
+        if skill != "None" and skill not in skills:
+            problem(f"{folder}DT_Skills", f"has no row {skill}, which DT_Recipes' Skill column uses.")
+    for name, recipe in recipes.items():
+        not_before("DT_Recipes (via Skill)", name, {"Release": "Later", "Version": recipe.get("Version", "0")},
+                   "Skill", "DT_Skills", skills, recipe.get("Skill", "None"))
+    for name, row in skills.items():
+        not_before("DT_Skills", name, {"Release": "Later", "Version": "0"}, "Teacher", "DT_Contacts", contacts, row["Teacher"])
+        teacher = contacts.get(row["Teacher"])
+        if teacher is not None and teacher["Teaches"] != name:
+            problem(spot("DT_Skills", name), f"Teacher {row['Teacher']} teaches {teacher['Teaches']} in DT_Contacts, not {name}.")
+
+    # Skill rules: the rows the crafting model and the presets need, and a sane curve.
+    for needed in ("VersionOne", "Demo", "Standard"):
+        if skill_rules and needed not in skill_rules:
+            problem(f"{folder}DT_SkillRules.csv", f"needs a row named {needed}.")
+    for name, row in skill_rules.items():
+        cap, top = num(row, "SelfTaughtCap"), num(row, "MaxSkillLevel")
+        if None not in (cap, top) and cap > top:
+            problem(spot("DT_SkillRules", name), "SelfTaughtCap can't be above MaxSkillLevel.")
+        if num(row, "RepeatFalloff") == 0 and num(row, "RepeatsBeforeFalloff") == 0:
+            problem(spot("DT_SkillRules", name), "with no repeats and a falloff of 0, nothing would ever give practice.")
+    for name, row in (rows_of("Core/DT_GameRules.csv") or {}).items():
+        check_reference("Data/Core/DT_GameRules.csv", name, "SkillRules", row.get("SkillRules", ""),
+                        "DT_SkillRules", skill_rules or None, allow_none=False)
+
+    # Practice sources.
+    for name, row in xp.items():
+        where, kind, source, skill = spot("DT_SkillXp", name), row["Kind"], row["Source"], row["Skill"]
+        if skill == "Any":
+            if kind != "Teach":
+                problem(where, "Skill Any is only for Teach rows: teaching gives practice in whatever you teach.")
+        else:
+            not_before("DT_SkillXp", name, row, "Skill", "DT_Skills", skills, skill)
+            if kind == "Teach":
+                problem(where, "a Teach row gives practice in whatever is taught, so its Skill is Any.")
+        if source.startswith(NO_PRACTICE_FROM):
+            problem(where, f"'{source}' is product use. Content rule 3: using product never gives practice.")
+        if kind == "Recipe":
+            recipe = recipes.get(source)
+            if recipe is None:
+                problem(where, f"Recipe rows name a row in DT_Recipes, and '{source}' isn't one.")
+            elif recipe.get("Skill") != skill:
+                problem(where, f"recipe {source} trains {recipe.get('Skill')} in DT_Recipes, not {skill}.")
+            if num(row, "Xp"):
+                problem(where, "a Recipe row's Xp lives in DT_Recipes, so it is 0 here.")
+        elif kind == "Lesson":
+            teacher = contacts.get(source)
+            if teacher is None:
+                problem(where, f"Lesson rows name a teacher in DT_Contacts, and '{source}' isn't one.")
+            elif teacher["Teaches"] != skill:
+                problem(where, f"{source} teaches {teacher['Teaches']} in DT_Contacts, not {skill}.")
+        elif kind == "Event" or (kind == "Teach" and "." in source):
+            if not EVENT_TAG.match(source):
+                problem(where, f"'{source}' should be a game event such as Grow.Plant.Harvested.")
+        elif not ROW_NAME.match(source):
+            problem(where, f"'{source}' should name the place or item as one word.")
+        if kind != "Recipe" and not num(row, "Xp"):
+            problem(where, "Xp is 0, so this row would never give practice.")
+
+    # Milestones: real skills and levels, honest targets, and one for every practice route.
+    top = num(skill_rules.get("Standard", {}), "MaxSkillLevel") or 10
+    told = set()
+    for name, row in milestones.items():
+        where, skill, effect, target = spot("DT_SkillMilestones", name), row["Skill"], row["Effect"], row["Target"]
+        level, amount = num(row, "Level"), num(row, "Amount")
+        not_before("DT_SkillMilestones", name, row, "Skill", "DT_Skills", skills, skill)
+        if level is not None and level > top:
+            problem(where, f"Level {level:g} is above the Standard MaxSkillLevel {top:g}.")
+        if effect in FLAG_EFFECTS and amount:
+            problem(where, f"{effect} is a yes or no, so Amount is 0.")
+        if effect not in FLAG_EFFECTS and not amount:
+            problem(where, f"{effect} needs an Amount above 0.")
+        if effect == "UnlockRoute":
+            route = unlocks.get(target)
+            if route is None:
+                problem(where, f"UnlockRoute needs Target to be a row in DT_Unlocks, not '{target}'.")
+            elif (route["Route"], route["Through"], num(route, "Level")) != ("Practice", skill, level):
+                problem(where, f"{target} in DT_Unlocks isn't the Practice route through {skill} at level {level:g}.")
+            else:
+                told.add(target)
+        elif target in ("RevealEdgesLevel", "RevealPerfectLevel"):
+            standard = craft_rules.get("Standard")
+            if skill not in CRAFT_SKILLS:
+                problem(where, f"{target} is a crafting number, but {skill} isn't a crafting skill.")
+            elif standard is not None and num(standard, target) != level:
+                problem(where, f"Level {level:g} must match DT_CraftRules {target} ({standard.get(target)}), "
+                               "which is where the crafting model reads it.")
+        elif target != "None":
+            problem(where, f"Target is only for UnlockRoute and the crafting reveal levels; use None, not '{target}'.")
+
+    # Contacts.
+    for name, row in contacts.items():
+        if characters is not None:
+            not_before("DT_Contacts", name, row, "Character", "DT_Characters", characters, row["Character"])
+        if row["Teaches"] != "None":
+            not_before("DT_Contacts", name, {"Release": "Later", "Version": "0"}, "Teaches", "DT_Skills", skills, row["Teaches"])
+        if row["IntroducedBy"] == name:
+            problem(spot("DT_Contacts", name), "a contact can't introduce themselves.")
+        not_before("DT_Contacts", name, row, "IntroducedBy", "DT_Contacts", contacts, row["IntroducedBy"])
+        requirement("DT_Contacts", name, row, "MeetReqKind", "MeetReqTarget", "MeetReqAmount")
+
+    # Unlock routes: people or practice, never practice alone.
+    by_grant = {}
+    for name, row in unlocks.items():
+        where, route, through, level = spot("DT_Unlocks", name), row["Route"], row["Through"], num(row, "Level")
+        by_grant.setdefault(row["Grants"], set()).add(route)
+        if route == "People":
+            not_before("DT_Unlocks", name, row, "Through", "DT_Contacts", contacts, through)
+            if through == "None":
+                problem(where, "a People route names the contact in Through.")
+        elif route == "Practice":
+            not_before("DT_Unlocks", name, row, "Through", "DT_Skills", skills, through)
+            if through == "None" or not level:
+                problem(where, "a Practice route names the skill in Through and the level in Level.")
+            if name not in told:
+                problem(where, "no row of DT_SkillMilestones tells the player about this route (Effect UnlockRoute).")
+        elif through != "None":
+            problem(where, f"a {route} route has no Through; use None.")
+        if route != "Practice" and level:
+            problem(where, "Level is only for Practice routes; use 0.")
+        kind, grant_row = row["GrantKind"], row["GrantRow"]
+        if kind == "Equipment":
+            not_before("DT_Unlocks", name, row, "GrantRow", "DT_Equipment", equipment, grant_row)
+            if route == "Purchase" and num(row, "CostUSD"):
+                problem(where, "an Equipment purchase takes its price from DT_Equipment, so CostUSD is 0.")
+        elif kind == "Recipe":
+            not_before("DT_Unlocks", name, row, "GrantRow", "DT_Recipes", recipes, grant_row)
+        elif kind == "Front" and grant_row != "None":
+            fronts = rows_of("Money/DT_FrontTypes.csv")
+            if fronts is not None and grant_row not in fronts:
+                problem(where, f"GrantRow '{grant_row}' is not a row in DT_FrontTypes.")
+            if route == "Purchase" and num(row, "CostUSD"):
+                problem(where, "a front bought outright takes its price from DT_FrontTypes, so CostUSD is 0.")
+        elif kind != "Front" and grant_row != "None":
+            problem(where, "GrantRow is only for Equipment, Recipe and Front grants; use None.")
+        cost, money = num(row, "CostUSD"), row["MoneyKind"]
+        if cost and money == "None":
+            problem(where, "CostUSD is set, so MoneyKind says whether it takes Dirty, Clean or Either money.")
+        if not cost and money != "None":
+            problem(where, "MoneyKind is set but CostUSD is 0.")
+        requirement("DT_Unlocks", name, row, "ReqKind", "ReqTarget", "ReqAmount")
+    for grant, routes in by_grant.items():
+        if routes == {"Practice"}:
+            problem(f"{folder}DT_Unlocks.csv", f"{grant} can only be reached by practice. Give it a People or "
+                                               "Purchase route too: nothing waits on grinding alone.")
+
+    # The ladder.
+    order = sorted(rungs.values(), key=lambda row: num(row, "Order") or 0)
+    names = sorted(rungs, key=lambda name: num(rungs[name], "Order") or 0)
+    if [num(row, "Order") for row in order] != [float(i) for i in range(1, len(order) + 1)]:
+        problem(f"{folder}DT_Rungs.csv", "Order must count 1, 2, 3 and so on with no gaps or repeats.")
+    for index, (name, row) in enumerate(zip(names, order)):
+        where = spot("DT_Rungs", name)
+        if row["EntryGrant"] != "None" and row["EntryGrant"] not in grants:
+            problem(where, f"EntryGrant '{row['EntryGrant']}' isn't something DT_Unlocks grants.")
+        if index == 0 and num(row, "TargetStartDay") != 0:
+            problem(where, "the first rung starts on day 0.")
+        if index > 0:
+            before = order[index - 1]
+            if num(row, "TargetStartDay") <= num(before, "TargetStartDay"):
+                problem(where, "TargetStartDay must be later than the rung before.")
+            if release(row) is not None and release(before) is not None and release(row) < release(before):
+                problem(where, "Release can't be earlier than the rung before.")
+        if num(row, "SalesFullPerWeekUSD") < num(row, "SalesStartPerWeekUSD"):
+            problem(where, "SalesFullPerWeekUSD is below SalesStartPerWeekUSD.")
+
+    # Pacings.
+    if pacing:
+        for column in ("bDefaultSolo", "bDefaultServer"):
+            chosen = [name for name, row in pacing.items() if row[column] == "True"]
+            if len(chosen) != 1:
+                problem(f"{folder}DT_Pacing.csv", f"exactly one row needs {column} True, not {len(chosen)}.")
+    for name, row in pacing.items():
+        where = f"{folder}DT_Pacing.csv"
+        check_reference(where, name, "SkillRules", row["SkillRules"], "DT_SkillRules", skill_rules, allow_none=False)
+        check_reference(where, name, "StarterStrain", row["StarterStrain"], "DT_PlantStrains", strains, allow_none=False)
+        check_reference(where, name, "Background", row["Background"], "DT_Backgrounds", backgrounds, allow_none=False)
+        if num(row, "FirstThousandMinHours") >= num(row, "FirstThousandMaxHours"):
+            problem(spot("DT_Pacing", name), "FirstThousandMinHours must be below FirstThousandMaxHours.")
+
+    # Getting caught takes holdings, never skills (#215); the secure stash survives arrest (#116).
+    for name, outcomes in (("Skills", OUTCOMES[:6]), ("SecureStash", OUTCOMES[:6])):
+        row = carryover.get(name)
+        if carryover and row is None:
+            problem(f"{folder}DT_CaughtCarryover.csv", f"needs a row named {name}.")
+        elif row is not None:
+            for outcome in outcomes:
+                if num(row, outcome) != 100:
+                    problem(spot("DT_CaughtCarryover", name), f"{outcome} must keep 100: "
+                            + ("getting caught never takes a skill (#215)." if name == "Skills"
+                               else "the secure stash survives arrest (#116)."))
+
+    # Backgrounds and traits.
+    for name, row in backgrounds.items():
+        where = spot("DT_Backgrounds", name)
+        for column, level in (("Skill1", "Skill1Level"), ("Skill2", "Skill2Level")):
+            if row[column] == "None":
+                if num(row, level):
+                    problem(where, f"{level} is set but {column} is None.")
+            else:
+                not_before("DT_Backgrounds", name, row, column, "DT_Skills", skills, row[column])
+                if not num(row, level):
+                    problem(where, f"{column} is set but {level} is 0.")
+        if row["StartingContact"] != "None":
+            not_before("DT_Backgrounds", name, row, "StartingContact", "DT_Contacts", contacts, row["StartingContact"])
+        if row["StartingGrant"] != "None" and row["StartingGrant"] not in grants:
+            problem(where, f"StartingGrant '{row['StartingGrant']}' isn't something DT_Unlocks grants.")
+        if row["Axis"] != "Place" and any(num(row, c) != 1 for c in
+                                          ("RentMultiplier", "WholesaleMultiplier", "LifestyleHeatMultiplier")):
+            problem(where, "only Place backgrounds change rent, wholesale or lifestyle heat; keep them at 1.")
+        if row["Axis"] != "Money" and any(num(row, c) for c in
+                                          ("StartingCashUSD", "TrustUSD", "AllowancePerMonthUSD", "CoverPerMonthUSD")):
+            problem(where, "only Money backgrounds set money; keep it at 0.")
+    for name, row in traits.items():
+        where = spot("DT_Traits", name)
+        if row["Skill"] == "None":
+            if num(row, "PracticeMultiplier") != 1 or num(row, "StartLevelBonus"):
+                problem(where, "with no Skill, PracticeMultiplier is 1 and StartLevelBonus is 0.")
+        else:
+            not_before("DT_Traits", name, row, "Skill", "DT_Skills", skills, row["Skill"])
+        if row["Effect"] == "None" and num(row, "EffectAmount"):
+            problem(where, "EffectAmount is set but Effect is None.")
+        if row["Effect"] != "None" and not num(row, "EffectAmount"):
+            problem(where, f"{row['Effect']} needs an EffectAmount.")
+        if row["Kind"] == "Perk" and num(row, "PracticeMultiplier") < 1:
+            problem(where, "a perk can't slow practice down.")
+        if row["Kind"] == "Flaw" and num(row, "PracticeMultiplier") > 1:
+            problem(where, "a flaw can't speed practice up.")
+
+
 def check_money(game_rules, money_rules, laws, fronts):
     """Links and design rules for the money tables in Data/Money (stage 3 and later)."""
     if game_rules:
@@ -955,6 +1469,7 @@ def main():
             if name not in heat_events:
                 problem(where, f"has no row {name}. The heat model adds this event, so it needs its numbers here.")
     check_crafting(equipment, heat_events, craft_items, recipes, recipe_steps)
+    check_progression(rows_of)
 
     heat_rules = rows_of("Heat/DT_HeatRules.csv")
     if heat_rules is not None and "Demo" not in heat_rules:

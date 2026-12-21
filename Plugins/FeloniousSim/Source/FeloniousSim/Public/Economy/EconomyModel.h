@@ -36,6 +36,7 @@
 
 #pragma once
 
+#include "Crafting/CraftModel.h"
 #include "Economy/RegularsModel.h"
 #include "Growing/PlantModel.h"
 
@@ -50,6 +51,10 @@ namespace EconomySim
 
 	// Units, not balance numbers.
 	inline constexpr FCents CentsPerDollar = 100;
+
+	// The most dollars any amount can be: a safety limit far above anything in the game,
+	// not a balance number. It keeps every amount well inside 64-bit cents.
+	inline constexpr double MaxDollars = 1e12;
 	inline constexpr FMinute MinutesPerHour = 60;
 	inline constexpr FMinute MinutesPerDay = 24 * MinutesPerHour;
 	inline constexpr int DaysPerWeek = 7;
@@ -343,7 +348,17 @@ namespace EconomySim
 	bool SendAway(FEconomy& Economy, const FSetup& Setup, int OrderId, FEvents& OutEvents);
 
 	// A price for a bag: per gram times grams, in whole dollars, as cash changes hands.
+	// Grams that aren't a real number, or a price too big for any jar, give 0.
 	FCents BagPrice(FCents PricePerGram, float Grams);
+
+	// The bag to offer for a sealed bag the server holds: what is really in it and the grade
+	// it was sealed with, never what the scale showed or what a player's game says. The
+	// handover always goes through this, so a client can't sell a gram as an eighth.
+	FBag BagForSale(const CraftSim::FBag& Sealed);
+
+	// Dollars (from a data table or the phone) to whole cents, to the nearest cent. Returns
+	// false, and leaves OutCents alone, for a number that isn't real or is above MaxDollars.
+	bool DollarsToCents(double Dollars, FCents& OutCents);
 
 	// The open order with this id, or null.
 	const FOrder* FindOrder(const FEconomy& Economy, int OrderId);

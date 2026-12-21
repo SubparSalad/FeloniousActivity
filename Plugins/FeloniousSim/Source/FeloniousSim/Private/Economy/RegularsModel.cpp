@@ -37,9 +37,15 @@ namespace EconomySim
 			return static_cast<double>(Mixed >> 11) * (1.0 / 9007199254740992.0);
 		}
 
+		// Like DollarsToCents: an amount that isn't a real number, or is past MaxDollars, counts as nothing.
 		FCents RoundToDollar(double Cents)
 		{
-			return static_cast<FCents>(std::llround(Cents / static_cast<double>(CentsPerDollar))) * CentsPerDollar;
+			const double Dollars = Cents / static_cast<double>(CentsPerDollar);
+			if (!std::isfinite(Dollars) || std::fabs(Dollars) > MaxDollars)
+			{
+				return 0;
+			}
+			return static_cast<FCents>(std::llround(Dollars)) * CentsPerDollar;
 		}
 
 		bool HasLine(const std::string& Line)
