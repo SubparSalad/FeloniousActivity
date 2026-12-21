@@ -71,7 +71,7 @@ Week 1 starts when the learning months end: the Unreal project is committed, a c
 **8. Harvest and trim by hand** (#195). Cut the ripe plant and trim the buds over a tray with a short hold-and-click action. The buds go into a container that knows its weight.
 - Done when: a harvested, trimmed plant fills the container with the weight the test readout says it grew. A plant cut early gives less.
 
-**9. The scale and the bags** (#68, #195). Put buds on the scale, add or take a pinch to hit the order's weight, and seal the bag. A light or heavy bag is remembered. A stash jar on the closet shelf holds a quarter's worth of Plumber's Choice from day 1 (`FrontedProductGrams` in `DT_GameRules`, free in version one), so the first bag can be weighed and sold while the plant grows ([why](proposals/opening-days.md)). It is never called just "the jar", which is the cash jar's name.
+**9. The scale and the bags** (#68, #195). Put buds on the scale, add or take a pinch to hit the order's weight, and seal the bag. A light or heavy bag is remembered. A stash jar in the closet holds a quarter's worth of Plumber's Choice from day 1 (`FrontedProductGrams` in `DT_GameRules`, free in version one), so the first bag can be weighed and sold while the plant grows ([why](proposals/opening-days.md)). It is never called just "the jar", which is the cash jar's name.
 - Done when: you make one exact bag, one light and one heavy, and the readout shows each true weight. The server decides the weight, not the screen.
 
 **10. Name your product** (#229). The first time you bag a harvest, you type a name. It goes on every bag label and into order texts.
