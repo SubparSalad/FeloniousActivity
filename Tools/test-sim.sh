@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Builds and runs the simulation's automated tests: the plant model grown for
-# hundreds of in-game days against the real data tables in Data/. No Unreal
-# needed, only a C++ compiler (on CachyOS: sudo pacman -S --needed base-devel).
+# hundreds of in-game days, and the selling and money model played for weeks,
+# against the real data tables in Data/. No Unreal needed, only a C++ compiler
+# (on CachyOS: sudo pacman -S --needed base-devel).
 # Takes a few seconds. GitHub runs it too, on every push and pull request.
 # Usage: bash Tools/test-sim.sh
 
@@ -35,6 +36,7 @@ INCLUDES=(-I "$SIM/Source/FeloniousSim/Public" -I "$SIM/Tests")
 
 echo "Building with $("$CXX" --version | head -n 1)..."
 "$CXX" "${MODEL_FLAGS[@]}" "${INCLUDES[@]}" -c "$SIM/Source/FeloniousSim/Private/Growing/PlantModel.cpp" -o "$BUILD_DIR/PlantModel.o"
+"$CXX" "${MODEL_FLAGS[@]}" "${INCLUDES[@]}" -c "$SIM/Source/FeloniousSim/Private/Economy/EconomyModel.cpp" -o "$BUILD_DIR/EconomyModel.o"
 # The column checks are shared with Unreal too, so they get the strict build as well.
 printf '%s\n' '#include "Growing/PlantModelColumns.h"' \
   'int main() { int N = 0; const auto Count = [&N](const char*, const char*) { ++N; };' \
@@ -42,7 +44,8 @@ printf '%s\n' '#include "Growing/PlantModelColumns.h"' \
   > "$BUILD_DIR/ColumnsCheck.cpp"
 "$CXX" "${MODEL_FLAGS[@]}" "${INCLUDES[@]}" -fsyntax-only "$BUILD_DIR/ColumnsCheck.cpp"
 "$CXX" "${TEST_FLAGS[@]}" "${INCLUDES[@]}" -c "$SIM/Tests/PlantModelTests.cpp" -o "$BUILD_DIR/PlantModelTests.o"
-"$CXX" "$BUILD_DIR/PlantModel.o" "$BUILD_DIR/PlantModelTests.o" -o "$BUILD_DIR/plant-tests"
+"$CXX" "${TEST_FLAGS[@]}" "${INCLUDES[@]}" -c "$SIM/Tests/EconomyModelTests.cpp" -o "$BUILD_DIR/EconomyModelTests.o"
+"$CXX" "$BUILD_DIR/PlantModel.o" "$BUILD_DIR/EconomyModel.o" "$BUILD_DIR/PlantModelTests.o" "$BUILD_DIR/EconomyModelTests.o" -o "$BUILD_DIR/plant-tests"
 
 echo
 SIM_REPO_ROOT="$REPO_ROOT" "$BUILD_DIR/plant-tests"

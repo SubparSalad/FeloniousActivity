@@ -2,14 +2,14 @@
 
 Every number you tune in the one-room demo lives in this folder: prices, rent, customers, gear and heat. Each CSV file becomes one Unreal **data table** (the `DT_` files), so you change the game by changing a number here and reimporting, with no code. The CSV files are the source of truth: edit them here, not inside Unreal.
 
-The C++ row structs that Unreal needs to read these files, with a one-line meaning and unit for every column, are in [row-structs.md](row-structs.md).
+The C++ row structs that Unreal needs to read these files, with a one-line meaning and unit for every column, are in [row-structs.md](row-structs.md). The structs of tables a simulation reads (the game rules, the economy tables and the plant tables) live in the Felonious Sim plugin next to the code that reads them; row-structs.md links to them.
 
 ## What's here
 
 | File | What it holds | Rows in version one | Rows later |
 | --- | --- | --- | --- |
-| [Core/DT_GameRules.csv](Core/DT_GameRules.csv) | Whole-game numbers: day length, starting cash, the starter strain, your price limits, eviction. One row per preset. | `VersionOne` | `FullDemo` |
-| [Economy/DT_Customers.csv](Economy/DT_Customers.csv) | Who buys: name, age, job, usual order, what they pay, how far they haggle, how much a light bag bothers them, budget and payday. | Lenny, Kai, Nadia | Undercover (v2), Stranger and Referral (v3) |
+| [Core/DT_GameRules.csv](Core/DT_GameRules.csv) | Whole-game numbers: day length, starting cash, the starter strain, your price limits and starting price, when order texts and knocks come, how long a customer waits at the door, eviction. One row per preset. | `VersionOne` | `FullDemo` |
+| [Economy/DT_Customers.csv](Economy/DT_Customers.csv) | Who buys: name, age, job, usual order, what they pay, how far they haggle and how likely they walk if you hold your price, how much a light bag bothers them, budget and payday. | Lenny, Kai, Nadia | Undercover (v2), Stranger and Referral (v3) |
 | [Economy/DT_PackageSizes.csv](Economy/DT_PackageSizes.csv) | Bag sizes customers order, with the going street price of each. | Gram, Eighth, Quarter | Half (v2), Ounce (v4) |
 | [Economy/DT_GradePrices.csv](Economy/DT_GradePrices.csv) | How much each quality grade multiplies the price. | Good | Exotic, Loud, Mids, Shake (v4) |
 | [Economy/DT_Seeds.csv](Economy/DT_Seeds.csv) | Strains as the shop sells them: name, price, seller, smell family. | Short Notice | Quiet Neighbor, Rent Party, Bagseed (v4) |
@@ -72,7 +72,7 @@ To test a change in the editor: set `RealMinutesPerGameDay` in the `VersionOne` 
 - **Text with a comma** goes in double quotes: `"Fabric pot, 11 L"`.
 - **Any editor works.** VS Code is fine. In a spreadsheet such as LibreOffice Calc (`sudo pacman -S libreoffice-fresh`), save as CSV with UTF-8 and commas, and quote text cells.
 - **Check before you import:** `python3 Tools/check-data.py`. It catches wrong column names, empty or badly typed cells, references to missing rows, customers under 18, and other mistakes, and says how to fix each one. `bash Tools/check-repo.sh` runs it too, and so does GitHub on every push.
-- **Adding a column** means changing the CSV, the row struct in [row-structs.md](row-structs.md) (and in `Source/`), and the table's entry in `Tools/check-data.py`, all in the same commit.
+- **Adding a column** means changing the CSV, its row struct (see [row-structs.md](row-structs.md) for where it lives), and the table's entry in `Tools/check-data.py`, all in the same commit.
 
 ## How the numbers were chosen
 
@@ -84,19 +84,20 @@ Numbers start from real-world figures, then get bent so the game feels right. Th
 
 **Gear.** Prices sit a little under 2026 retail prices for similar budget gear (100 watt LED panels for about $90 to $150, a 4-inch fan and carbon filter kit for about $68 that draws 28 watts at about 30 dB), rounded, with invented brands. `LightOutput` is the share of the light a flowering plant wants: the cheap starter lamp gives about a third, so the first upgrade feels like a real jump.
 
-**Customers.** The three regulars cover the three buying habits (heavy, regular, occasional) and three kinds of judge: Lenny cares about weight, Kai about a fair deal, Nadia about smell and looks. Budgets let each one afford their usual order most weeks, except Lenny, whose money runs out before payday on purpose: in version 3 he asks for credit. Every customer is an adult, aged 26 to 58.
+**Customers.** The three regulars cover the three buying habits (heavy, regular, occasional) and three kinds of judge: Lenny cares about weight, Kai about a fair deal, Nadia about smell and looks. Budgets let each one afford their usual order most weeks, except Lenny, whose money runs out before payday on purpose: in version 3 he asks for credit. If you hold your price at a customer's haggle limit, Lenny walks 1 time in 10, Kai 1 in 4 and Nadia 2 in 5 (`WalkAwayChanceAtLimit`): the less someone depends on you, the readier they are to leave. Just above their usual price the risk is close to nothing. Every customer is an adult, aged 26 to 58.
 
 **Heat.** Tuned with a simple model of a 14-day run. An unfiltered Rent Party grow peaks around 44 near harvest (People are talking: an inspection notice). The fan and carbon filter keep it near 22. Quiet Neighbor peaks near 24 and Short Notice near 30. Two sales to the undercover buyer push heat to about 60, where patrols slow down outside. A raid needs several mistakes stacked together, so one bad call is a warning, not a game over.
 
 ## Tuning checks
 
-These are the targets from [docs/one-room-demo.md](../docs/one-room-demo.md) and what a quick model of version one says about them. They use the plant simulation's `VersionOne` row in `DT_PlantRules` (plants grow at speed 20) and the harvests the plant simulation's own test measured with the starter lamp.
+These are the targets from [docs/one-room-demo.md](../docs/one-room-demo.md) and what the simulations say about them. The first-week numbers come from the selling model's test, which plays 100 first weeks with the real plant model (`VersionOne` rules, Short Notice under the starter lamp), from planting to the morning after rent. `bash Tools/test-sim.sh` prints them again after any change to these tables.
 
 | Target | What the numbers give |
 | --- | --- |
-| First sale in the first 30 to 45 minutes | Days are 15 minutes. If you sleep at 10 p.m., each day is about 9½ minutes of play. The plant is ready on day 4, and the first sale lands about 35 minutes in. |
+| First sale in the first 30 to 45 minutes | Days are 15 minutes. If you sleep at 10 p.m., each day is about 9½ minutes of play. The plant is ready on day 4, and the first sale lands on the evening of day 4 or 5: about 35 to 45 minutes in. |
 | Stop at the first rent day or after an hour | Rent is due on day 7, about an hour in. |
-| A first rent that is tight but payable | You start with $60 and rent is $160. In 100 model runs, a well-kept plant (19.5 g) sold at the regulars' usual prices paid the rent 83 times, with $61 left over in a typical run. A half-kept plant (about 12 g) paid it 32 times, or 77 times if you charge 15% more. A badly neglected plant (8.8 g) never paid it: the most it can sell is two eighths. If careless testers get evicted too often, raising `StartingCashUSD` to 70 lifts the half-kept plant to 77 times in 100. |
+| A first rent that is tight but payable | You start with $60 and rent is $160. A well-kept plant (23 g, cut the morning after it ripens) paid the rent in all 100 runs, with $104 left in a typical run when you meet hagglers halfway and $110 when you hold your price (one eviction in 100). A careless plant (14 g) paid it 66 times in 100, with about $2 left: properly tight. A neglected plant (10 g) never paid it. The careful player's margin is wider than the earlier estimate of $61, but rent is a poor lever for tightening it: at $170 the careless plant pays 0 times in 100 (it sells about three eighths, which only just covers $160), while the well-kept plant still keeps $94. Playtest before changing it. |
+| Lenny runs short before payday | At the starting price he buys 2.5 times a week and spends about 2 days a month wanting with no money left, the gap version 3's credit asks fill. |
 | Full demo: the good ending takes effort | `MovingUpSavingsUSD` is $300. Careful play with no upgrades ended the 14 days with about $50 to $150. A better lamp and a stronger strain ended with about $280 to $450. |
 
 ## Equipment effects

@@ -1,0 +1,1012 @@
+// Automated tests for the selling and money model. They read the real data
+// tables in Data/, so they also check that the tuned numbers still make a
+// playable first week. Run them with: bash Tools/test-sim.sh
+//
+// Like the plant tests, most compare situations (a fair price against a silly
+// one, a full bag against a light one) rather than exact amounts, so retuning a
+// table only breaks a test if the rules stop making sense.
+
+#include "EconomyData.h"
+#include "PlantData.h"
+#include "TestFramework.h"
+
+#include "Economy/EconomyModel.h"
+#include "Growing/PlantModel.h"
+
+#include <algorithm>
+#include <chrono>
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <fstream>
+#include <functional>
+#include <initializer_list>
+#include <map>
+#include <regex>
+#include <sstream>
+#include <string>
+#include <vector>
+
+using namespace EconomySim;
+
+namespace
+{
+	std::string RepoRoot()
+	{
+		const char* FromEnvironment = std::getenv("SIM_REPO_ROOT");
+		return FromEnvironment ? FromEnvironment : ".";
+	}
+
+	const SimTest::FEconomyData& Data()
+	{
+		static const SimTest::FEconomyData Loaded = SimTest::LoadEconomyData(RepoRoot() + "/Data", "VersionOne");
+		return Loaded;
+	}
+
+	const FSetup& Setup()
+	{
+		return Data().Setup;
+	}
+
+	const SimTest::FPlantData& PlantData()
+	{
+		static const SimTest::FPlantData Loaded = SimTest::LoadPlantData(RepoRoot() + "/Data/Growing");
+		return Loaded;
+	}
+
+	int Customer(const char* Name)
+	{
+		const int Index = Data().CustomerIndex(Name);
+		EXPECT_TRUE(Index >= 0, std::string("customer row missing: ") + Name);
+		return Index;
+	}
+
+	const FCustomer& CustomerRow(const char* Name)
+	{
+		static const FCustomer Missing{};
+		const int Index = Customer(Name);
+		return Index >= 0 ? Setup().Customers[static_cast<size_t>(Index)] : Missing;
+	}
+
+	float UsualGrams(int CustomerIndex)
+	{
+		return Setup().PackageSizes[static_cast<size_t>(Setup().Customers[static_cast<size_t>(CustomerIndex)].UsualOrder)].Grams;
+	}
+
+	FCents Dollars(double Amount)
+	{
+		return static_cast<FCents>(std::llround(Amount * 100.0));
+	}
+
+	std::string Money(FCents Cents)
+	{
+		char Buffer[32];
+		std::snprintf(Buffer, sizeof(Buffer), "$%.2f", static_cast<double>(Cents) / 100.0);
+		return Buffer;
+	}
+
+	FMinute At(int Day, int Hour, int Minute = 0)
+	{
+		return StartOfDay(Day) + Hour * MinutesPerHour + Minute;
+	}
+
+	FMinute RunStart()
+	{
+		return At(1, Setup().Rules.WakeUpHour);
+	}
+
+	FEconomy Fresh(std::uint64_t Seed = 1)
+	{
+		FEvents Ignored;
+		return NewEconomy(Setup(), RunStart(), Seed, Ignored);
+	}
+
+	// A fresh economy with one customer already knocking, for the door tests.
+	FEconomy WithCustomerAtDoor(int CustomerIndex, FCents PricePerGram, std::uint64_t Seed, int& OutOrderId)
+	{
+		FEconomy Economy = Fresh(Seed);
+		Economy.Orders.clear();
+		SetPricePerGram(Economy, Setup(), PricePerGram);
+		FOrder Order;
+		Order.Id = Economy.NextOrderId++;
+		Order.Customer = CustomerIndex;
+		Order.Package = Setup().Customers[static_cast<size_t>(CustomerIndex)].UsualOrder;
+		Order.Status = EOrderStatus::AtDoor;
+		Order.VisitMinute = Economy.Minute;
+		Order.LeaveMinute = Economy.Minute + Setup().Rules.DoorWaitMinutes;
+		Economy.Orders.push_back(Order);
+		OutOrderId = Order.Id;
+		return Economy;
+	}
+
+	FBag Bag(float Grams)
+	{
+		FBag Out;
+		Out.Grams = Grams;
+		return Out;
+	}
+
+	std::vector<FEvent> OfType(const FEvents& Events, EEventType Type)
+	{
+		std::vector<FEvent> Out;
+		for (const FEvent& Event : Events)
+		{
+			if (Event.Type == Type)
+			{
+				Out.push_back(Event);
+			}
+		}
+		return Out;
+	}
+
+	bool SameEvents(const FEvents& A, const FEvents& B)
+	{
+		if (A.size() != B.size())
+		{
+			return false;
+		}
+		for (size_t Index = 0; Index < A.size(); ++Index)
+		{
+			const FEvent& X = A[Index];
+			const FEvent& Y = B[Index];
+			if (X.Type != Y.Type || X.Minute != Y.Minute || X.OrderId != Y.OrderId || X.Customer != Y.Customer
+				|| X.Amount != Y.Amount || X.VisitMinute != Y.VisitMinute || X.Line != Y.Line || X.BagLine != Y.BagLine)
+			{
+				return false;
+			}
+		}
+		return true;
+	}
+
+	std::string ReadFile(const std::string& Path)
+	{
+		std::ifstream File(Path);
+		std::stringstream Text;
+		Text << File.rdbuf();
+		return Text.str();
+	}
+
+	// -----------------------------------------------------------------------
+	// A scripted player for whole-week runs: sleeps from NightStartHour to
+	// WakeUpHour, accepts an order only when there's product to fill it, bags
+	// the exact weight and answers every haggle the same way.
+
+	struct FSeller
+	{
+		float Stock = 0.f;                // grams on hand and not promised
+		std::map<int, float> Promised;    // order id to grams set aside
+		EHaggleAnswer HaggleAnswer = EHaggleAnswer::MeetInMiddle;
+		float BagError = 0.f;             // grams added to every bag (negative: light bags)
+		int Sales = 0;
+		float GramsSold = 0.f;
+		FMinute FirstSaleMinute = -1;
+	};
+
+	// Answers what just happened. Returns the new events that the answers caused (sales, walk-outs).
+	FEvents React(FEconomy& Economy, FSeller& Seller, const FEvents& Events)
+	{
+		FEvents Queue = Events;
+		for (size_t Next = 0; Next < Queue.size(); ++Next)
+		{
+			const FEvent Event = Queue[Next];
+			FEvents More;
+			switch (Event.Type)
+			{
+			case EEventType::OrderTexted:
+			{
+				const float Grams = Setup().PackageSizes[static_cast<size_t>(Event.Package)].Grams;
+				const bool bCanFill = Seller.Stock >= Grams;
+				if (bCanFill)
+				{
+					Seller.Stock -= Grams;
+					Seller.Promised[Event.OrderId] = Grams;
+				}
+				AnswerOrder(Economy, Setup(), Event.OrderId, bCanFill, More);
+				break;
+			}
+			case EEventType::VisitorArrived:
+			{
+				const auto Found = Seller.Promised.find(Event.OrderId);
+				if (Found == Seller.Promised.end())
+				{
+					SendAway(Economy, Setup(), Event.OrderId, More);
+					break;
+				}
+				const EOfferResult Result = OfferBag(Economy, Setup(), Event.OrderId, Bag(Found->second + Seller.BagError), More);
+				if (Result == EOfferResult::Haggling)
+				{
+					AnswerHaggle(Economy, Setup(), Event.OrderId, Seller.HaggleAnswer, More);
+				}
+				break;
+			}
+			case EEventType::SaleCompleted:
+				Seller.Promised.erase(Event.OrderId);
+				Seller.Sales += 1;
+				Seller.GramsSold += Event.Grams;
+				if (Seller.FirstSaleMinute < 0)
+				{
+					Seller.FirstSaleMinute = Event.Minute;
+				}
+				break;
+			case EEventType::WalkedAway:
+			case EEventType::VisitorLeft:
+			case EEventType::OrderExpired:
+			{
+				const auto Found = Seller.Promised.find(Event.OrderId);
+				if (Found != Seller.Promised.end())
+				{
+					Seller.Stock += Found->second;
+					Seller.Promised.erase(Found);
+				}
+				break;
+			}
+			default:
+				break;
+			}
+			Queue.insert(Queue.end(), More.begin(), More.end());
+		}
+		return FEvents(Queue.begin() + static_cast<std::ptrdiff_t>(Events.size()), Queue.end());
+	}
+
+	// Runs the economy to the end of a day with the scripted player awake in 10-minute steps,
+	// then sleeps through the night. OnHour runs at the top of every waking hour (for the plant).
+	void PlayDay(FEconomy& Economy, FSeller& Seller, FEvents& AllEvents, const std::function<void(FMinute)>& OnHour)
+	{
+		const int Day = DayOf(Economy.Minute);
+		const FMinute Bedtime = At(Day, Setup().Rules.NightStartHour);
+		while (Economy.Minute < Bedtime && !Economy.bEvicted)
+		{
+			if (Economy.Minute % MinutesPerHour == 0 && OnHour)
+			{
+				OnHour(Economy.Minute);
+			}
+			FEvents Events;
+			AdvanceTo(Economy, Setup(), std::min(Bedtime, Economy.Minute + 10), Events);
+			const FEvents Caused = React(Economy, Seller, Events);
+			AllEvents.insert(AllEvents.end(), Events.begin(), Events.end());
+			AllEvents.insert(AllEvents.end(), Caused.begin(), Caused.end());
+		}
+		FEvents Night;
+		AdvanceTo(Economy, Setup(), At(Day + 1, Setup().Rules.WakeUpHour), Night);
+		const FEvents Caused = React(Economy, Seller, Night);
+		AllEvents.insert(AllEvents.end(), Night.begin(), Night.end());
+		AllEvents.insert(AllEvents.end(), Caused.begin(), Caused.end());
+	}
+
+	// How a test grower looks after version one's single plant.
+	struct FGrowerStyle
+	{
+		const char* Name;
+		float WaterBelow;          // waters when the pot drops below this
+		bool bLampFollowsPlant;    // keeps the lamp at its best distance above the plant...
+		float LampHeightCm;        // ...or leaves it hanging at this height above the soil
+	};
+
+	const FGrowerStyle WellKept{ "well kept", 0.35f, true, 0.f };
+	const FGrowerStyle Careless{ "careless", 0.2f, false, 70.f };
+	const FGrowerStyle Neglected{ "neglected", 0.12f, false, 90.f };
+
+	// The starter lamp's row in DT_Equipment (Lamp_GC75).
+	const PlantSim::FLamp StarterLamp{ 0.35f, 40.f, 25.f };
+
+	struct FWeekResult
+	{
+		bool bPaidRent = false;
+		FCents CashAfterRent = 0;
+		float HarvestGrams = 0.f;
+		int Sales = 0;
+		float GramsSold = 0.f;
+		int FirstSaleDay = 0;
+		FEvents Events;
+	};
+
+	// Seed to the first rent: plants Short Notice at 8 a.m. on day 1, tends it, harvests it
+	// the first waking hour it is ripe (version one's harvest comes off dry, ready to bag),
+	// and sells to whoever texts, until the morning after rent day.
+	FWeekResult PlayFirstWeek(const FGrowerStyle& Style, std::uint64_t Seed, FSeller Seller = FSeller())
+	{
+		const PlantSim::FStrain& Strain = PlantData().Strain("ShortNotice");
+		const PlantSim::FRules& Rules = PlantData().RulesRow("VersionOne");
+		PlantSim::FPlant Plant = PlantSim::NewPlant(Rules);
+		bool bPlanted = false;
+		bool bHarvested = false;
+		FMinute PlantClock = 0;
+
+		FWeekResult Result;
+		FEconomy Economy = Fresh(Seed);
+		const int RentDay = Setup().Bills.empty() ? 7 : Setup().Bills[0].FirstDueDay;
+
+		const auto TendTo = [&](FMinute Now)
+		{
+			// The plant runs every in-game hour, asleep or awake.
+			while (bPlanted && PlantClock + MinutesPerHour <= Now)
+			{
+				if (Plant.Water < Style.WaterBelow && HourOf(PlantClock) >= Setup().Rules.WakeUpHour
+					&& HourOf(PlantClock) < Setup().Rules.NightStartHour)
+				{
+					PlantSim::Water(Plant, Rules, 0.8f);
+				}
+				const float Height = PlantSim::HeightCm(Plant, Strain, Rules);
+				const float Lamp = Style.bLampFollowsPlant ? Height + StarterLamp.BestDistanceCm : Style.LampHeightCm;
+				PlantSim::AdvanceGameHour(Plant, Strain, Rules, PlantSim::LightAtCanopy(StarterLamp, true, Lamp - Height));
+				PlantClock += MinutesPerHour;
+			}
+		};
+		const auto OnHour = [&](FMinute Now)
+		{
+			if (!bPlanted && Now >= At(1, 8))
+			{
+				bPlanted = true;
+				PlantClock = Now;
+			}
+			TendTo(Now);
+			if (bPlanted && !bHarvested && (Plant.Stage == PlantSim::EStage::Ripe || Plant.Stage == PlantSim::EStage::Overripe))
+			{
+				PlantSim::FBatch Batch;
+				if (PlantSim::Harvest(Plant, Strain, Rules, Rules.DefaultTrimQuality, Batch))
+				{
+					bHarvested = true;
+					Result.HarvestGrams = PlantSim::GradeBatch(Batch, Rules).WeightGrams;
+					Seller.Stock += Result.HarvestGrams;
+				}
+			}
+		};
+
+		while (DayOf(Economy.Minute) <= RentDay && !Economy.bEvicted)
+		{
+			PlayDay(Economy, Seller, Result.Events, OnHour);
+			TendTo(Economy.Minute);
+		}
+		Result.bPaidRent = !Economy.bEvicted;
+		Result.CashAfterRent = Economy.Cash;
+		Result.Sales = Seller.Sales;
+		Result.GramsSold = Seller.GramsSold;
+		Result.FirstSaleDay = Seller.FirstSaleMinute >= 0 ? DayOf(Seller.FirstSaleMinute) : 0;
+		return Result;
+	}
+
+	FCents Median(std::vector<FCents> Values)
+	{
+		if (Values.empty())
+		{
+			return 0;
+		}
+		std::sort(Values.begin(), Values.end());
+		return Values[Values.size() / 2];
+	}
+}
+
+// ---------------------------------------------------------------------------
+// The data tables
+
+SIM_TEST("the economy data tables load with every column the model reads, spelled right and in range")
+{
+	for (const std::string& Problem : Data().Problems)
+	{
+		EXPECT_TRUE(false, Problem);
+	}
+	EXPECT_TRUE(Data().DemoVersion == 1, "VersionOne is demo version 1");
+	EXPECT_TRUE(Setup().Customers.size() == 3, "version one has three regulars");
+	EXPECT_TRUE(Customer("Lenny") >= 0 && Customer("Kai") >= 0 && Customer("Nadia") >= 0, "the three regulars are Lenny, Kai and Nadia");
+	EXPECT_TRUE(Setup().PackageSizes.size() == 3, "version one has three bag sizes");
+	EXPECT_TRUE(Setup().Bills.size() == 1 && Data().BillIndex("Rent") == 0, "version one has one bill, rent");
+	for (float Multiplier : Setup().GradeMultiplier)
+	{
+		EXPECT_NEAR(Multiplier, 1.f, 1e-6f, "version one loads only the Good grade, so every grade sells at 1x");
+	}
+}
+
+SIM_TEST("the Unreal row structs have every column the economy model reads, and the game copies each one")
+{
+	const std::string Folder = RepoRoot() + "/Plugins/FeloniousSim/Source/FeloniousSim";
+	const std::string Rules = ReadFile(Folder + "/Public/Core/GameRulesRow.h");
+	const std::string Rows = ReadFile(Folder + "/Public/Economy/EconomyDataRows.h");
+	const std::string Copy = ReadFile(Folder + "/Private/Economy/EconomyDataRows.cpp");
+	EXPECT_TRUE(!Rules.empty(), "Public/Core/GameRulesRow.h can be read");
+	EXPECT_TRUE(!Rows.empty(), "Public/Economy/EconomyDataRows.h can be read");
+	EXPECT_TRUE(!Copy.empty(), "Private/Economy/EconomyDataRows.cpp can be read");
+	const auto Check = [&Copy](const std::string& Header, const char* Struct, std::initializer_list<const char*> Columns)
+	{
+		const size_t Start = Header.find(std::string("struct FELONIOUSSIM_API ") + Struct);
+		const size_t End = Header.find("};", Start);
+		const std::string Body = Start == std::string::npos ? std::string() : Header.substr(Start, End - Start);
+		for (const char* Column : Columns)
+		{
+			// UPROPERTY(...) with one level of brackets inside, such as meta = (ClampMin = 0), then the type and the name.
+			const std::regex Property(std::string(R"(UPROPERTY\((?:[^()]|\([^()]*\))*\)\s*\w+\s+)") + Column + R"(\s*[=;])");
+			EXPECT_TRUE(std::regex_search(Body, Property), std::string(Struct) + " has no property " + Column);
+			const std::regex Read(std::string(R"((\.|->))") + Column + R"(\b)");
+			EXPECT_TRUE(std::regex_search(Copy, Read), std::string("EconomyDataRows.cpp never copies ") + Struct + "::" + Column + " into the model");
+		}
+	};
+	Check(Rules, "FGameRulesRow", { "DemoVersion", "StartDayOfWeek", "WakeUpHour", "NightStartHour", "StartingCashUSD",
+		"StartingPricePerGramUSD", "PlayerMinPricePerGramUSD", "PlayerMaxPricePerGramUSD", "EvictionDaysLate",
+		"OrderTextFirstHour", "VisitFirstHour", "DoorWaitMinutes" });
+	Check(Rows, "FCustomerRow", { "Version", "UsualOrder", "OrdersPerWeek", "FirstDay", "PaysPerGramUSD", "HaggleLimitPerGramUSD",
+		"WalkAwayChanceAtLimit", "LightBagToleranceGrams", "WeeklyBudgetUSD", "PayDay" });
+	Check(Rows, "FPackageSizeRow", { "Version", "Grams", "StreetPriceUSD" });
+	Check(Rows, "FGradePriceRow", { "Version", "PriceMultiplier" });
+	Check(Rows, "FBillRow", { "Version", "FixedAmountUSD", "PricePerUnitUSD", "IntervalDays", "FirstDueDay" });
+}
+
+// ---------------------------------------------------------------------------
+// The phone: orders by text
+
+SIM_TEST("nobody texts before their first day; each regular's first order comes on that day, and the knock is that evening")
+{
+	FEconomy Economy = Fresh(7);
+	FEvents Events;
+	AdvanceTo(Economy, Setup(), At(5, 0), Events); // nobody answers, so every order expires
+	std::map<int, FEvent> First;
+	for (const FEvent& Event : OfType(Events, EEventType::OrderTexted))
+	{
+		const FRules& Rules = Setup().Rules;
+		const std::string Who = Setup().Customers[static_cast<size_t>(Event.Customer)].Name;
+		EXPECT_GE(HourOf(Event.Minute), Rules.OrderTextFirstHour, Who + "'s text hour");
+		EXPECT_LT(HourOf(Event.Minute), Rules.VisitFirstHour, Who + "'s text hour");
+		EXPECT_GE(HourOf(Event.VisitMinute), Rules.VisitFirstHour, Who + "'s visit hour");
+		EXPECT_LT(HourOf(Event.VisitMinute), Rules.NightStartHour, Who + "'s visit hour");
+		EXPECT_TRUE(DayOf(Event.VisitMinute) == DayOf(Event.Minute), Who + " knocks the same evening");
+		EXPECT_GE(static_cast<double>(Event.VisitMinute - Event.Minute), 60.0, Who + ": minutes from the text to the knock");
+		EXPECT_TRUE(Event.VisitMinute % MinutesPerHour == 0, Who + "'s visit is on the hour, \"around {Time}\"");
+		if (First.count(Event.Customer) == 0)
+		{
+			First[Event.Customer] = Event;
+		}
+		else
+		{
+			EXPECT_TRUE(Event.Line == ELine::Order, Who + "'s later texts use the Order lines");
+		}
+	}
+	for (size_t Index = 0; Index < Setup().Customers.size(); ++Index)
+	{
+		const FCustomer& Row = Setup().Customers[Index];
+		const auto Found = First.find(static_cast<int>(Index));
+		EXPECT_TRUE(Found != First.end(), Row.Name + " texted in the first four days");
+		if (Found != First.end())
+		{
+			EXPECT_TRUE(DayOf(Found->second.Minute) == Row.FirstDay, Row.Name + "'s first text is on FirstDay " + std::to_string(Row.FirstDay));
+			EXPECT_TRUE(Found->second.Line == ELine::FirstOrder, Row.Name + "'s first text uses the FirstOrder lines");
+		}
+	}
+}
+
+SIM_TEST("an order nobody answers expires at its visit time, and nobody knocks without an accepted order")
+{
+	FEconomy Economy = Fresh(3);
+	FEvents Events;
+	AdvanceTo(Economy, Setup(), At(7, 23), Events);
+	const auto Texts = OfType(Events, EEventType::OrderTexted);
+	const auto Expired = OfType(Events, EEventType::OrderExpired);
+	EXPECT_GT(static_cast<double>(Texts.size()), 5.0, "order texts in a week");
+	EXPECT_TRUE(Expired.size() == Texts.size(), "every unanswered order expired");
+	for (const FEvent& Event : Expired)
+	{
+		EXPECT_TRUE(Event.Minute == Event.VisitMinute, "an unanswered order expires at its visit time");
+	}
+	EXPECT_TRUE(OfType(Events, EEventType::VisitorArrived).empty(), "nobody knocked");
+}
+
+SIM_TEST("an accepted order brings a knock at the visit time; a customer nobody answers gives up after the door wait")
+{
+	FEconomy Economy = Fresh(5);
+	FEvents Events;
+	int Accepted = 0;
+	for (int Step = 0; Step < 3 * 24 * 6; ++Step)
+	{
+		FEvents New;
+		AdvanceTo(Economy, Setup(), Economy.Minute + 10, New);
+		for (const FEvent& Event : New)
+		{
+			if (Event.Type == EEventType::OrderTexted)
+			{
+				EXPECT_TRUE(AnswerOrder(Economy, Setup(), Event.OrderId, true, Events), "accepting a texted order works");
+				++Accepted;
+			}
+		}
+		Events.insert(Events.end(), New.begin(), New.end());
+	}
+	const auto Knocks = OfType(Events, EEventType::VisitorArrived);
+	const auto Left = OfType(Events, EEventType::VisitorLeft);
+	EXPECT_TRUE(static_cast<int>(Knocks.size()) == Accepted, "one knock per accepted order");
+	EXPECT_TRUE(Left.size() == Knocks.size(), "everyone nobody let in gave up");
+	std::map<int, int> Visits;
+	for (const FEvent& Knock : Knocks)
+	{
+		EXPECT_TRUE(Knock.Minute == Knock.VisitMinute, "the knock comes at the visit time");
+		EXPECT_TRUE(Knock.bFirstVisit == (Visits[Knock.Customer]++ == 0), "only a customer's first knock counts as a first visit");
+		EXPECT_TRUE(Knock.Line == ELine::DoorHello, "a knock uses the DoorHello lines");
+		for (const FEvent& Leave : Left)
+		{
+			if (Leave.OrderId == Knock.OrderId)
+			{
+				EXPECT_TRUE(Leave.Minute == Knock.Minute + Setup().Rules.DoorWaitMinutes, "they wait DoorWaitMinutes, then go");
+			}
+		}
+	}
+	EXPECT_TRUE(!AnswerOrder(Economy, Setup(), 9999, true, Events), "answering an order that doesn't exist does nothing");
+}
+
+SIM_TEST("a regular you turn down texts again the next day")
+{
+	FEconomy Economy = Fresh(11);
+	const int Kai = Customer("Kai");
+	std::vector<int> DaysKaiTexted;
+	FEvents Events;
+	for (int Step = 0; Step < 5 * 24 * 6; ++Step)
+	{
+		FEvents New;
+		AdvanceTo(Economy, Setup(), Economy.Minute + 10, New);
+		for (const FEvent& Event : New)
+		{
+			if (Event.Type == EEventType::OrderTexted)
+			{
+				if (Event.Customer == Kai)
+				{
+					DaysKaiTexted.push_back(DayOf(Event.Minute));
+				}
+				AnswerOrder(Economy, Setup(), Event.OrderId, false, Events);
+			}
+		}
+	}
+	const auto Declines = OfType(Events, EEventType::OrderDeclined);
+	EXPECT_TRUE(!Declines.empty() && Declines[0].Line == ELine::Declined, "a decline uses the Declined lines");
+	EXPECT_TRUE(DaysKaiTexted.size() == 4, "Kai texted on each of days 2 to 5 after being turned down");
+	for (size_t Index = 0; Index < DaysKaiTexted.size(); ++Index)
+	{
+		EXPECT_TRUE(DaysKaiTexted[Index] == CustomerRow("Kai").FirstDay + static_cast<int>(Index), "Kai texts the day after each no");
+	}
+}
+
+// ---------------------------------------------------------------------------
+// The door: price, haggling and the bag
+
+SIM_TEST("at or below a regular's usual price they pay; a little above, they haggle once; above their limit they walk")
+{
+	const int Kai = Customer("Kai");
+	const FCustomer& Row = CustomerRow("Kai");
+	const float Grams = UsualGrams(Kai);
+	int Order = 0;
+
+	FEvents Events;
+	FEconomy Fair = WithCustomerAtDoor(Kai, Row.PaysPerGram, 1, Order);
+	const FCents Before = Fair.Cash;
+	EXPECT_TRUE(OfferBag(Fair, Setup(), Order, Bag(Grams), Events) == EOfferResult::Sold, "a fair price sells at once");
+	EXPECT_TRUE(Fair.Cash - Before == BagPrice(Row.PaysPerGram, Grams), "they pay the asked price: " + Money(Fair.Cash - Before));
+	EXPECT_TRUE(!Events.empty() && Events.back().Line == ELine::Thanks, "a straight sale uses the Thanks lines");
+
+	Events.clear();
+	FEconomy Cheap = WithCustomerAtDoor(Kai, Setup().Rules.PlayerMinPricePerGram, 1, Order);
+	EXPECT_TRUE(OfferBag(Cheap, Setup(), Order, Bag(Grams), Events) == EOfferResult::Sold, "a cheap price sells at once");
+	EXPECT_TRUE(Cheap.Cash - Before == BagPrice(Setup().Rules.PlayerMinPricePerGram, Grams), "they pay the cheap price, not their usual");
+
+	Events.clear();
+	const FCents High = (Row.PaysPerGram + Row.HaggleLimitPerGram) / 2;
+	FEconomy Haggle = WithCustomerAtDoor(Kai, High, 1, Order);
+	EXPECT_TRUE(OfferBag(Haggle, Setup(), Order, Bag(Grams), Events) == EOfferResult::Haggling, "a high price starts a haggle");
+	const FOrder* Open = FindOrder(Haggle, Order);
+	EXPECT_TRUE(Open != nullptr && Open->Status == EOrderStatus::Haggling, "the order waits for your answer");
+	EXPECT_TRUE(!Events.empty() && Events.back().Line == ELine::Haggle, "a haggle uses the Haggle lines");
+	EXPECT_TRUE(!Events.empty() && Events.back().Amount == BagPrice(Row.PaysPerGram, Grams), "their offer is their usual price: " + Money(Events.back().Amount));
+	EXPECT_TRUE(Haggle.Cash == Before, "no cash changes hands during a haggle");
+	EXPECT_TRUE(OfferBag(Haggle, Setup(), Order, Bag(Grams), Events) == EOfferResult::NotAtDoor, "only one bag can be on offer at a time");
+
+	Events.clear();
+	FEconomy Silly = WithCustomerAtDoor(Kai, Row.HaggleLimitPerGram + Dollars(2), 1, Order);
+	EXPECT_TRUE(OfferBag(Silly, Setup(), Order, Bag(Grams), Events) == EOfferResult::WalkedAway, "a silly price sends them away");
+	EXPECT_TRUE(Silly.Cash == Before, "no sale at a silly price");
+	EXPECT_TRUE(!Events.empty() && Events.back().Line == ELine::TooExpensive, "walking off uses the TooExpensive lines");
+	EXPECT_TRUE(FindOrder(Silly, Order) == nullptr, "the order is over");
+}
+
+SIM_TEST("meeting in the middle always sells, at the half-way price in whole dollars")
+{
+	for (const char* Name : { "Lenny", "Kai", "Nadia" })
+	{
+		const int Index = Customer(Name);
+		const FCustomer& Row = CustomerRow(Name);
+		const float Grams = UsualGrams(Index);
+		for (FCents Price = Row.PaysPerGram + Dollars(0.5); Price <= Row.HaggleLimitPerGram; Price += Dollars(0.5))
+		{
+			for (std::uint64_t Seed = 1; Seed <= 20; ++Seed)
+			{
+				int Order = 0;
+				FEvents Events;
+				FEconomy Economy = WithCustomerAtDoor(Index, Price, Seed, Order);
+				const FCents Before = Economy.Cash;
+				if (OfferBag(Economy, Setup(), Order, Bag(Grams), Events) != EOfferResult::Haggling)
+				{
+					continue; // rounding to whole dollars can make the bag cost their usual price
+				}
+				const FCents Ask = BagPrice(Price, Grams);
+				const FCents Usual = BagPrice(Row.PaysPerGram, Grams);
+				EXPECT_TRUE(AnswerHaggle(Economy, Setup(), Order, EHaggleAnswer::MeetInMiddle, Events) == EOfferResult::Sold,
+					std::string(Name) + " always takes the middle");
+				const FCents Paid = Economy.Cash - Before;
+				EXPECT_TRUE(Paid % 100 == 0, std::string(Name) + " pays whole dollars: " + Money(Paid));
+				EXPECT_TRUE(Paid >= Usual && Paid <= Ask, std::string(Name) + " pays between their offer and your price: " + Money(Paid));
+				EXPECT_TRUE(std::llabs(2 * Paid - (Ask + Usual)) <= 100, std::string(Name) + " pays half way: " + Money(Paid));
+				EXPECT_TRUE(Events.back().Line == ELine::MetInMiddle, "meeting in the middle uses the MetInMiddle lines");
+			}
+		}
+	}
+}
+
+SIM_TEST("holding your price: nearly always paid just above their usual price, a real risk at their limit, and Nadia walks more than Lenny")
+{
+	const int Trials = 4000;
+	std::map<std::string, double> WalkAtLimit;
+	for (const char* Name : { "Lenny", "Kai", "Nadia" })
+	{
+		const int Index = Customer(Name);
+		const FCustomer& Row = CustomerRow(Name);
+		const float Grams = UsualGrams(Index);
+		const auto WalkShare = [&](FCents Price)
+		{
+			int Walks = 0;
+			for (int Trial = 0; Trial < Trials; ++Trial)
+			{
+				int Order = 0;
+				FEvents Events;
+				FEconomy Economy = WithCustomerAtDoor(Index, Price, static_cast<std::uint64_t>(Trial) + 1, Order);
+				OfferBag(Economy, Setup(), Order, Bag(Grams), Events);
+				const FCents Before = Economy.Cash;
+				const EOfferResult Result = AnswerHaggle(Economy, Setup(), Order, EHaggleAnswer::Hold, Events);
+				if (Result == EOfferResult::WalkedAway)
+				{
+					++Walks;
+					EXPECT_TRUE(Events.back().Line == ELine::HeldLeaves, "walking after a hold uses the HeldLeaves lines");
+				}
+				else
+				{
+					EXPECT_TRUE(Economy.Cash - Before == BagPrice(Price, Grams), "a held price is paid in full");
+					EXPECT_TRUE(Events.back().Line == ELine::HeldPays, "paying a held price uses the HeldPays lines");
+				}
+			}
+			return static_cast<double>(Walks) / Trials;
+		};
+		const double AtLimit = WalkShare(Row.HaggleLimitPerGram);
+		const double JustAbove = WalkShare(Row.PaysPerGram + Dollars(0.5));
+		std::printf("    %s walks %.0f%% of holds at the limit, %.0f%% just above the usual price\n", Name, AtLimit * 100, JustAbove * 100);
+		EXPECT_NEAR(AtLimit, Row.WalkAwayChanceAtLimit, 0.03, std::string(Name) + "'s walk-out share at their limit");
+		EXPECT_LT(JustAbove, 0.5 * Row.WalkAwayChanceAtLimit + 0.01, std::string(Name) + "'s walk-out share just above their usual price");
+		WalkAtLimit[Name] = AtLimit;
+	}
+	EXPECT_GT(WalkAtLimit["Nadia"], WalkAtLimit["Lenny"], "Nadia walks out on a held price more than Lenny");
+}
+
+SIM_TEST("a light bag gets a grumble, a heavy one a thank-you, and a bag that looks like a smaller size is refused")
+{
+	const int Kai = Customer("Kai");
+	const FCustomer& Row = CustomerRow("Kai");
+	const float Grams = UsualGrams(Kai);
+	const auto Sell = [&](float BagGrams, ELine& OutBagLine)
+	{
+		int Order = 0;
+		FEvents Events;
+		FEconomy Economy = WithCustomerAtDoor(Kai, Row.PaysPerGram, 1, Order);
+		const FCents Before = Economy.Cash;
+		const EOfferResult Result = OfferBag(Economy, Setup(), Order, Bag(BagGrams), Events);
+		OutBagLine = Events.empty() ? ELine::None : Events.back().BagLine;
+		if (Result == EOfferResult::BagTooLight)
+		{
+			EXPECT_TRUE(Events.empty() && Economy.Cash == Before && FindOrder(Economy, Order) != nullptr,
+				"a refused bag changes nothing: the customer is still at the door");
+		}
+		else
+		{
+			EXPECT_TRUE(Economy.Cash - Before == BagPrice(Row.PaysPerGram, Grams), "the bag is paid at the agreed price, light or heavy");
+		}
+		return Result;
+	};
+	ELine Line = ELine::None;
+	EXPECT_TRUE(Sell(Grams, Line) == EOfferResult::Sold && Line == ELine::None, "an exact bag: no remark");
+	EXPECT_TRUE(Sell(Grams - Row.LightBagToleranceGrams, Line) == EOfferResult::Sold && Line == ELine::None,
+		"short by exactly the tolerance: no remark");
+	EXPECT_TRUE(Sell(Grams - Row.LightBagToleranceGrams - 0.1f, Line) == EOfferResult::Sold && Line == ELine::LightBag,
+		"short by more than the tolerance: a grumble");
+	EXPECT_TRUE(Sell(Grams + Row.LightBagToleranceGrams + 0.1f, Line) == EOfferResult::Sold && Line == ELine::HeavyBag,
+		"a generous bag: a thank-you");
+	EXPECT_TRUE(Sell(2.0f, Line) == EOfferResult::BagTooLight, "2 g handed over as an eighth looks like the wrong bag");
+	EXPECT_TRUE(Sell(0.1f, Line) == EOfferResult::BagTooLight, "a pinch handed over as an eighth is refused");
+}
+
+SIM_TEST("the price on the phone stays inside the rules' limits, and starts at the rules' starting price")
+{
+	FEconomy Economy = Fresh();
+	EXPECT_TRUE(Economy.PricePerGram == Setup().Rules.StartingPricePerGram, "the day 1 price is StartingPricePerGramUSD");
+	EXPECT_TRUE(SetPricePerGram(Economy, Setup(), Dollars(1)) == Setup().Rules.PlayerMinPricePerGram, "too low is raised to the minimum");
+	EXPECT_TRUE(SetPricePerGram(Economy, Setup(), Dollars(500)) == Setup().Rules.PlayerMaxPricePerGram, "too high is cut to the maximum");
+	EXPECT_TRUE(SetPricePerGram(Economy, Setup(), Dollars(11.5)) == Dollars(11.5), "a price inside the limits is kept");
+}
+
+// ---------------------------------------------------------------------------
+// The cash jar, budgets and the day's summary
+
+SIM_TEST("three sales fill the jar in steps, and the day's summary counts them")
+{
+	FEconomy Economy = Fresh();
+	Economy.Orders.clear();
+	FEvents Events;
+	FCents Expected = Economy.Cash;
+	FCents Last = Economy.Cash;
+	float Grams = 0.f;
+	for (const char* Name : { "Lenny", "Kai", "Nadia" })
+	{
+		const int Index = Customer(Name);
+		FOrder Order;
+		Order.Id = Economy.NextOrderId++;
+		Order.Customer = Index;
+		Order.Package = Setup().Customers[static_cast<size_t>(Index)].UsualOrder;
+		Order.Status = EOrderStatus::AtDoor;
+		Order.LeaveMinute = Economy.Minute + 60;
+		Economy.Orders.push_back(Order);
+		SetPricePerGram(Economy, Setup(), CustomerRow(Name).PaysPerGram);
+		EXPECT_TRUE(OfferBag(Economy, Setup(), Order.Id, Bag(UsualGrams(Index)), Events) == EOfferResult::Sold, std::string(Name) + " buys");
+		EXPECT_GT(static_cast<double>(Economy.Cash), static_cast<double>(Last), "the jar fills with each sale");
+		Expected += BagPrice(CustomerRow(Name).PaysPerGram, UsualGrams(Index));
+		Grams += UsualGrams(Index);
+		Last = Economy.Cash;
+	}
+	EXPECT_TRUE(Economy.Cash == Expected, "the jar holds the starting cash plus every sale: " + Money(Economy.Cash));
+	AdvanceTo(Economy, Setup(), At(2, 0), Events);
+	const auto Ended = OfType(Events, EEventType::DayEnded);
+	EXPECT_TRUE(Ended.size() == 1, "day 1 ended at midnight");
+	EXPECT_TRUE(Economy.Yesterday.Day == 1, "the summary is for day 1");
+	EXPECT_TRUE(Economy.Yesterday.MoneyIn == Expected - Setup().Rules.StartingCash, "money in: " + Money(Economy.Yesterday.MoneyIn));
+	EXPECT_TRUE(Economy.Yesterday.MoneyOut == 0, "no money out on day 1");
+	EXPECT_TRUE(Economy.Yesterday.BagsSold == 3, "three bags sold");
+	EXPECT_NEAR(Economy.Yesterday.GramsSold, Grams, 0.001f, "grams sold");
+	EXPECT_TRUE(Economy.Yesterday.CashAtEnd == Economy.Cash, "cash at the end of the day");
+	EXPECT_TRUE(Economy.Today.Day == 2 && Economy.Today.MoneyIn == 0, "day 2 starts a fresh ledger");
+}
+
+SIM_TEST("a regular only texts when their budget covers their usual bag, and it refills on payday")
+{
+	const int Lenny = Customer("Lenny");
+	const FCustomer& Row = CustomerRow("Lenny");
+	const FCents UsualBag = BagPrice(Row.PaysPerGram, UsualGrams(Lenny));
+	const int Weeks = 4;
+	const int Runs = 10;
+	// Four weeks of selling to Lenny at one price. Returns the days a month he wanted to buy
+	// but had too little money left before payday.
+	const auto Month = [&](FCents Price, EHaggleAnswer Answer, double& OutBuysPerWeek)
+	{
+		int BlockedDays = 0;
+		int Refills = 0;
+		int Sales = 0;
+		for (int Run = 1; Run <= Runs; ++Run)
+		{
+			FEconomy Economy = Fresh(static_cast<std::uint64_t>(Run));
+			Economy.Cash = Dollars(10000); // rent is not what this test is about
+			SetPricePerGram(Economy, Setup(), Price);
+			FSeller Seller;
+			Seller.Stock = 1000.f;
+			Seller.HaggleAnswer = Answer;
+			while (DayOf(Economy.Minute) <= Weeks * DaysPerWeek)
+			{
+				const FCustomerState Before = Economy.Customers[static_cast<size_t>(Lenny)];
+				FEvents New;
+				AdvanceTo(Economy, Setup(), Economy.Minute + 10, New);
+				const FCustomerState After = Economy.Customers[static_cast<size_t>(Lenny)];
+				const FEvents Caused = React(Economy, Seller, New);
+				New.insert(New.end(), Caused.begin(), Caused.end());
+				for (const FEvent& Event : New)
+				{
+					if (Event.Type == EEventType::OrderTexted && Event.Customer == Lenny)
+					{
+						EXPECT_GE(static_cast<double>(After.BudgetLeft), static_cast<double>(UsualBag), "Lenny's budget when he texts");
+					}
+					Sales += Event.Type == EEventType::SaleCompleted && Event.Customer == Lenny ? 1 : 0;
+					if (Event.Type == EEventType::DayEnded)
+					{
+						if (WeekdayOf(Setup().Rules, DayOf(Economy.Minute)) == Row.PayDay)
+						{
+							EXPECT_TRUE(After.BudgetLeft == Row.WeeklyBudget, "Lenny's budget refills on payday");
+							++Refills;
+						}
+						else if (Before.Urge >= 1.0 && Before.BudgetLeft < UsualBag)
+						{
+							++BlockedDays;
+						}
+					}
+				}
+			}
+		}
+		EXPECT_TRUE(Refills == Runs * Weeks, "a payday every week");
+		OutBuysPerWeek = static_cast<double>(Sales) / (Runs * Weeks);
+		return static_cast<double>(BlockedDays) / Runs;
+	};
+	double BuysAtStart = 0.0;
+	double BuysAtLimit = 0.0;
+	const double AtStart = Month(Setup().Rules.StartingPricePerGram, EHaggleAnswer::MeetInMiddle, BuysAtStart);
+	const double AtLimit = Month(Row.HaggleLimitPerGram, EHaggleAnswer::Hold, BuysAtLimit);
+	std::printf("    at the starting price Lenny buys %.1f times a week and goes %.1f days a month wanting with no money left\n", BuysAtStart, AtStart);
+	std::printf("    at his limit, held, he buys %.1f times a week and goes %.1f days a month wanting with no money left\n", BuysAtLimit, AtLimit);
+	EXPECT_GT(AtLimit, 0.0, "days a month Lenny wants to buy but has no money left, at his limit price");
+	EXPECT_LE(BuysAtStart, static_cast<double>(Row.OrdersPerWeek) + 0.01, "Lenny's purchases a week stay at or below his OrdersPerWeek");
+	EXPECT_LT(BuysAtLimit, BuysAtStart, "a pricier bag empties his budget sooner, so he buys less often");
+}
+
+// ---------------------------------------------------------------------------
+// Rent
+
+SIM_TEST("rent: a reminder the morning before, then on day 7 the rent comes out of the jar as the day ends")
+{
+	FEconomy Economy = Fresh();
+	Economy.Cash = Dollars(500);
+	FEvents Events;
+	const int Rent = Data().BillIndex("Rent");
+	const FBill& Bill = Setup().Bills[static_cast<size_t>(Rent)];
+	EXPECT_TRUE(DaysUntilDue(Economy, Rent) == Bill.FirstDueDay - 1, "days to rent on day 1");
+	AdvanceTo(Economy, Setup(), At(Bill.FirstDueDay + 1, Setup().Rules.WakeUpHour), Events);
+	const auto Reminders = OfType(Events, EEventType::RentReminder);
+	EXPECT_TRUE(Reminders.size() == 1, "one reminder");
+	EXPECT_TRUE(!Reminders.empty() && Reminders[0].Minute == At(Bill.FirstDueDay - 1, Setup().Rules.WakeUpHour),
+		"the reminder comes at wake-up the day before");
+	EXPECT_TRUE(!Reminders.empty() && Reminders[0].Amount == Bill.Amount && Reminders[0].Line == ELine::RentReminder, "the reminder says how much");
+	const auto Paid = OfType(Events, EEventType::BillPaid);
+	EXPECT_TRUE(Paid.size() == 1 && Paid[0].Minute == At(Bill.FirstDueDay + 1, 0), "rent comes out at the end of the due day");
+	EXPECT_TRUE(Economy.Cash == Dollars(500) - Bill.Amount, "the jar is down by the rent: " + Money(Economy.Cash));
+	EXPECT_TRUE(Economy.Yesterday.Day == Bill.FirstDueDay && Economy.Yesterday.MoneyOut == Bill.Amount, "rent day's summary shows the rent as money out");
+	EXPECT_TRUE(DaysUntilDue(Economy, Rent) == Bill.IntervalDays - 1, "the next rent is a week on");
+	EXPECT_TRUE(!Economy.bEvicted, "not evicted");
+}
+
+SIM_TEST("too little cash on rent day ends the run with an eviction, and nothing happens after it")
+{
+	FEconomy Economy = Fresh(); // the starting cash can't pay the first rent without a sale
+	FEvents Events;
+	AdvanceTo(Economy, Setup(), At(9, 12), Events);
+	const auto Evicted = OfType(Events, EEventType::Evicted);
+	EXPECT_TRUE(Economy.bEvicted, "evicted");
+	EXPECT_TRUE(Evicted.size() == 1 && Evicted[0].Minute == At(8, 0), "evicted as rent day ends");
+	EXPECT_TRUE(!Evicted.empty() && Evicted[0].Line == ELine::EvictedPlain, "the plain eviction screen");
+	EXPECT_TRUE(Economy.Cash == Setup().Rules.StartingCash, "the jar keeps what little it had");
+	EXPECT_TRUE(Events.back().Type == EEventType::Evicted, "nothing happens after the eviction");
+	FEvents After;
+	AdvanceTo(Economy, Setup(), At(20, 0), After);
+	EXPECT_TRUE(After.empty() && Economy.Orders.empty(), "the clock moving on changes nothing");
+}
+
+// ---------------------------------------------------------------------------
+// Time, randomness and speed
+
+SIM_TEST("a night's sleep in one jump gives exactly what the clock gives ticking every minute")
+{
+	for (std::uint64_t Seed : { 1ull, 2ull, 99ull })
+	{
+		FEconomy Ticking = Fresh(Seed);
+		FEconomy Hourly = Fresh(Seed);
+		FEconomy Jumping = Fresh(Seed);
+		FEvents A;
+		FEvents B;
+		FEvents C;
+		const FMinute End = At(15, 9);
+		while (Ticking.Minute < End)
+		{
+			AdvanceTo(Ticking, Setup(), Ticking.Minute + 1, A);
+		}
+		while (Hourly.Minute < End)
+		{
+			AdvanceTo(Hourly, Setup(), Hourly.Minute + 60, B);
+		}
+		AdvanceTo(Jumping, Setup(), End, C);
+		EXPECT_TRUE(!A.empty(), "things happened");
+		EXPECT_TRUE(SameEvents(A, B), "hour steps match minute steps, seed " + std::to_string(Seed));
+		EXPECT_TRUE(SameEvents(A, C), "one big jump matches minute steps, seed " + std::to_string(Seed));
+		EXPECT_TRUE(Ticking.RandomState == Jumping.RandomState && Ticking.Cash == Jumping.Cash, "the same state after the jump");
+	}
+}
+
+SIM_TEST("the same seed plays the same week; another seed moves the order times")
+{
+	const auto Week = [](std::uint64_t Seed)
+	{
+		const FWeekResult Result = PlayFirstWeek(WellKept, Seed);
+		return Result.Events;
+	};
+	EXPECT_TRUE(SameEvents(Week(5), Week(5)), "seed 5 twice");
+	EXPECT_TRUE(!SameEvents(Week(5), Week(6)), "seeds 5 and 6 differ");
+}
+
+SIM_TEST("seed to rent: a well-kept first plant pays the first rent; a neglected one can't")
+{
+	// The tuning target in docs/one-room-demo.md: the first sale inside the first
+	// 30 to 45 minutes of play, and a first rent that is tight but payable.
+	const int Runs = 100;
+	for (const FGrowerStyle* Style : { &WellKept, &Careless, &Neglected })
+	{
+		for (EHaggleAnswer Answer : { EHaggleAnswer::MeetInMiddle, EHaggleAnswer::Hold })
+		{
+			int Paid = 0;
+			std::vector<FCents> Left;
+			float Harvest = 0.f;
+			float Sold = 0.f;
+			int FirstSaleDay = 0;
+			for (int Run = 0; Run < Runs; ++Run)
+			{
+				FSeller Seller;
+				Seller.HaggleAnswer = Answer;
+				const FWeekResult Result = PlayFirstWeek(*Style, static_cast<std::uint64_t>(Run) + 1, Seller);
+				Harvest = Result.HarvestGrams;
+				Sold += Result.GramsSold / Runs;
+				FirstSaleDay = std::max(FirstSaleDay, Result.FirstSaleDay);
+				if (Result.bPaidRent)
+				{
+					++Paid;
+					Left.push_back(Result.CashAfterRent);
+				}
+				for (const FEvent& Event : Result.Events)
+				{
+					EXPECT_TRUE(Event.Type != EEventType::SaleCompleted || Event.Amount % 100 == 0, "every sale is whole dollars");
+				}
+			}
+			std::printf("    %-10s plant, %-14s: %4.1f g harvested, %4.1f g sold, first sale by day %d, rent paid in %3d of %d runs, median %s left\n",
+				Style->Name, Answer == EHaggleAnswer::Hold ? "holds price" : "meets halfway", Harvest, Sold, FirstSaleDay, Paid, Runs,
+				Money(Median(Left)).c_str());
+			if (Style == &WellKept)
+			{
+				EXPECT_GE(static_cast<double>(Paid), 0.8 * Runs, "runs where a well-kept plant pays the first rent");
+				EXPECT_LE(static_cast<double>(Median(Left)), static_cast<double>(Dollars(120)), "the first rent stays tight: median cash left after it");
+				EXPECT_TRUE(FirstSaleDay >= 4 && FirstSaleDay <= 5, "the first sale comes on day 4 or 5, 30 to 45 minutes into play");
+			}
+			if (Style == &Neglected)
+			{
+				EXPECT_LE(static_cast<double>(Paid), 0.2 * Runs, "runs where a neglected plant pays the first rent");
+			}
+		}
+	}
+}
+
+SIM_TEST("100 first weeks of selling run in well under a second, money stays in whole cents and the jar never goes negative")
+{
+	const auto Start = std::chrono::steady_clock::now();
+	for (std::uint64_t Seed = 1; Seed <= 100; ++Seed)
+	{
+		FEconomy Economy = Fresh(Seed);
+		FSeller Seller;
+		Seller.Stock = 30.f;
+		FEvents Events;
+		while (DayOf(Economy.Minute) <= 7 && !Economy.bEvicted)
+		{
+			PlayDay(Economy, Seller, Events, nullptr);
+			EXPECT_GE(static_cast<double>(Economy.Cash), 0.0, "cash in the jar");
+		}
+	}
+	const double Seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - Start).count();
+	std::printf("    100 weeks in %.3f s\n", Seconds);
+	EXPECT_LT(Seconds, 1.0, "seconds for 100 weeks");
+}
+
+SIM_TEST("empty or nonsense data can't crash the model, and the setup check names the mistakes")
+{
+	FSetup Empty;
+	FEvents Events;
+	FEconomy Economy = NewEconomy(Empty, 0, 1, Events);
+	AdvanceTo(Economy, Empty, At(30, 0), Events);
+	EXPECT_TRUE(Economy.Cash == 0, "an empty setup runs without crashing");
+	EXPECT_TRUE(OfferBag(Economy, Empty, 1, Bag(3.5f), Events) == EOfferResult::NotAtDoor, "offering to nobody does nothing");
+	EXPECT_TRUE(!ValidateSetup(Empty).empty(), "an empty setup is reported");
+
+	int Order = 0;
+	FEconomy AtDoor = WithCustomerAtDoor(Customer("Kai"), Dollars(10), 1, Order);
+	EXPECT_TRUE(OfferBag(AtDoor, Setup(), Order, Bag(std::nanf("")), Events) == EOfferResult::BagTooLight, "a broken bag weight is refused");
+	EXPECT_TRUE(OfferBag(AtDoor, Setup(), Order, Bag(-3.f), Events) == EOfferResult::BagTooLight, "a negative bag weight is refused");
+
+	FSetup Broken = Setup();
+	Broken.Rules.VisitFirstHour = Broken.Rules.NightStartHour + 1;
+	Broken.Customers[0].HaggleLimitPerGram = Broken.Customers[0].PaysPerGram - 1;
+	Broken.Customers[1].WalkAwayChanceAtLimit = 1.5f;
+	Broken.Rules.StartingPricePerGram = Broken.Rules.PlayerMaxPricePerGram + 100;
+	const std::vector<std::string> Problems = ValidateSetup(Broken);
+	for (const std::string& Problem : Problems)
+	{
+		std::printf("    caught: %s\n", Problem.c_str());
+	}
+	EXPECT_TRUE(Problems.size() == 4, "the setup check catches visits after night, a limit below the usual price, "
+		"a walk-out chance above 1 and a starting price above the maximum");
+	FEconomy Odd = NewEconomy(Broken, RunStart(), 1, Events);
+	AdvanceTo(Odd, Broken, At(10, 0), Events);
+	EXPECT_TRUE(Odd.Minute == At(10, 0), "even broken data runs to the end without hanging");
+}
