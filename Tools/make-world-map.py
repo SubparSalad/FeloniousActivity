@@ -55,8 +55,8 @@ RELEASE_NAMES = {"Stage1": "Stage 1", "Stage2": "Stage 2", "Stage3": "Stage 3", 
                  "Update5": "Update 5", "Later": "Later", "Never": "never"}
 RELEASE_COLORS = {"Stage1": "#a83f33", "Stage2": "#d9705f", "Stage3": "#eda35c", "Stage4": "#f0cf73", "Update1": "#74b3b5",
                   "Update2": "#9cc28c", "Update3": "#9aa3dc", "Update4": "#c5a3d6", "Update5": "#b9b2a6", "Later": "#cfcac0"}
-# The stages' months in docs/roadmap.md. Updates have no dates yet.
-STAGE_MONTHS = {"Stage2": (9, 15), "Stage3": (15, 24), "Stage4": (24, 36)}
+# How many months each stage lasts in docs/roadmap.md. Updates have no dates yet.
+STAGE_MONTHS = {"Stage2": 6, "Stage3": 9, "Stage4": 12}
 WEEKS_PER_MONTH = 52 / 12
 WORLD_SHARE_MAX = 0.30      # the town may take this much of a stage, so the game gets the rest
 
@@ -773,7 +773,7 @@ def main() -> int:
         kinds = {kind: int(sum(val(r, "Count") for r in rows if r["Kind"] in kind.split("+"))) for kind in ("Blocks", "Kit", "Inside+Set")}
         share = "no dates yet"
         if release in STAGE_MONTHS:
-            length = (STAGE_MONTHS[release][1] - STAGE_MONTHS[release][0]) * WEEKS_PER_MONTH
+            length = STAGE_MONTHS[release] * WEEKS_PER_MONTH
             share = f"{weeks / length:.0%} of about {length:.0f} weeks"
             line = f"{RELEASE_NAMES[release]}: the town takes {weeks:g} build weeks, {weeks / length:.0%} of the stage (at most {WORLD_SHARE_MAX:.0%})"
             if done and weeks > WORLD_SHARE_MAX * length:
