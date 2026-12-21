@@ -23,3 +23,4 @@ Changes collect under **Unreleased** until a build is made. Then that heading be
 - Issue forms for bugs and ideas, a pull request checklist, and an automatic check that keeps large files in Git LFS and temporary Unreal folders out of the repository.
 - Starting numbers for the one-room demo as data tables: three regulars with their habits and budgets, bag sizes and street prices, weekly rent, the starter kit and later gear, and heat, each tagged with the demo version that first uses it.
 - A data check (`Tools/check-data.py`) that runs with the repo check, so a typo in a table is caught before Unreal imports it.
+- Plant simulation, not in the game yet: growth stages, watering, lamp light and burn, plant food, stress and health, harvest timing, drying, curing and a quality grade from Shake to Exotic. Four strains and the rules for version one, the demo and the full game live in data tables, and automatic tests grow every strain for 100 in-game days on every push.
