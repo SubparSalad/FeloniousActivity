@@ -24,3 +24,5 @@ jobs:
         run: bash Tools/check-repo.sh
       - name: Check the dialogue tables
         run: python3 Tools/story.py check
+      - name: Check the studio's floor plan
+        run: python3 Tools/make-studio-plan.py --check
