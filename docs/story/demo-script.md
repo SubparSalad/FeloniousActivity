@@ -1622,7 +1622,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **NoAnswer** · phone text · v1
 
-- yo i was at ur door. knocked like four times. text me when ur alive
+- yo i was at ur door. knocked like a hundred times. text me when ur alive
 
 **Waiting** · phone text · v3
 
