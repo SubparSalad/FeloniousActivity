@@ -70,8 +70,7 @@ The one-room demo is built in six versions ([docs/one-room-demo.md](../docs/one-
 - The game loads the preset's row, then only the rows of other tables whose `Version` is at or below the preset's `DemoVersion`.
 - In any column, 0 means "not used in this preset". For example `VersionOne` has `FrontedDebtUSD` 0, because the shady contact arrives in version 4.
 
-Version one uses 30 rows in all: the `VersionOne` rules, three regulars, three bag sizes, the Good grade, Short Notice seeds, rent and ten starter items, plus nine crafting rows (the `VersionOne` crafting rules, four items, and the two recipes with one step each) and the `VersionOne` skill rules, which switch skill growth off. The 15 version-one rows of `DT_Soundscape` come on top and only play sound.
-Version one uses 33 rows in all: the `VersionOne` rules, three regulars and how each of them knocks, three bag sizes, the Good grade, Short Notice seeds, rent and ten starter items, plus nine crafting rows (the `VersionOne` crafting rules, four items, and the two recipes with one step each) and the `VersionOne` skill rules, which switch skill growth off.
+Version one uses 33 rows in all: the `VersionOne` rules, three regulars and how each of them knocks, three bag sizes, the Good grade, Short Notice seeds, rent and ten starter items, plus nine crafting rows (the `VersionOne` crafting rules, four items, and the two recipes with one step each) and the `VersionOne` skill rules, which switch skill growth off. The 15 version-one rows of `DT_Soundscape` come on top and only play sound.
 
 ## Import a table into Unreal
 
