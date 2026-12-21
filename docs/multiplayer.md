@@ -188,6 +188,7 @@ The server cleans up straight away, so nothing is lost or duplicated:
 - **Handing a run to a crewmate** is a menu button in stage 3: export the run to a file, the crewmate imports it and hosts. Steam Cloud only syncs each player's own files, so it can't share a run on its own.
 - When a known member joins, they get their entry back. A new face gets a fresh entry.
 - The [save code](../Plugins/FeloniousSim/Saving.md) already sets the rules this needs: sections, as-it-happens journaling, and all-or-nothing actions. Stage 3 adds a crew section and one member section per player.
+- **Hired workers are something else.** From Update 2 the run also holds the people who work for the players, with rules for co-op of their own: see [the crew](crew.md#the-crew-in-co-op).
 
 ## Hosting on Linux and Steam
 

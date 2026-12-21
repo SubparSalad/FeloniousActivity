@@ -67,7 +67,7 @@ A Steam page and a free demo, playtests, then launch with a public roadmap and p
 | Update | What it adds | Done when |
 | --- | --- | --- |
 | **Update 1** | Cooked products with invented chemistry (#3, #19), a second neighborhood, smuggling cars and the compartment workshop (#141, #142, #147), and breeding, pests and grow setups (#13, #15, #233, #234). | Cooked products pass content rule 2: no real reagents, steps or quantities. |
-| **Update 2** | Front businesses, staff and laundering in depth (#7, #27, #128, #137, #174), AI crew (#120, #159) and stash houses (#177). | A front can only wash what it could earn (#27). |
+| **Update 2** | Front businesses, staff and laundering in depth (#7, #27, #128, #137, #174), [AI crew](crew.md) (#120, #159) and stash houses (#177). | A front can only wash what it could earn (#27). |
 | **Update 3** | The prison game (#5, #42 to #45, #77 to #79) and courts (#41). | An arrest becomes a new chapter, not a game over (#215). |
 | **Update 4** | Community servers (#12, #106, #54, #55, #52, #224, #188, #189, #241). | Servers hold up under load, and moderation tools work (#224). |
 | **Update 5** | Player cops (#4, #31 to #40, #74 to #76, #118, #119). | AI officers fill gaps when few players are cops (#52). |
