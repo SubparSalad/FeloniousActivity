@@ -36,6 +36,18 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Batch|Test Clock")
 	float RealSecondsPerGameHour = 0.f;
 
+	/** Saves the buds whenever they change, and puts them back when the game starts again. Turn on for the end-of-day save (build week 20). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Batch|Save")
+	bool bSaveAndLoad = false;
+
+	/** This container's name in the save. Every container needs a different one. Empty uses the actor's name. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Batch|Save")
+	FString SaveId;
+
+	/** DT_PlantRules, to look up the saved buds' rules row when the game loads. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Batch|Save")
+	TObjectPtr<UDataTable> RulesTable;
+
 	/** Runs drying or curing forward. Call once per in-game hour from the game clock. Server only. */
 	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Batch")
 	void AdvanceGameHours(int32 Hours = 1);
@@ -95,11 +107,18 @@ private:
 	bool HasServerAuthority() const;
 	void PublishView();
 	void TickTestClock();
+	FString GetSaveKey() const;
+	bool RestoreFromSave();
+	void WriteToSave();
 
 	// The batch model's state. Server only; never sent to players.
 	PlantSim::FBatch Model;
 	PlantSim::FRules ModelRules;
+	FName ModelRulesRow;
 	bool bHasBatch = false;
+
+	// Set when the save holds this container but it couldn't be used, so it isn't overwritten.
+	bool bKeepSaveUntouched = false;
 
 	FTimerHandle TestClockTimer;
 };

@@ -6,6 +6,8 @@
 #include "GameFramework/Actor.h"
 #include "Net/Core/PushModel/PushModel.h"
 #include "Net/UnrealNetwork.h"
+#include "Saving/SaveGameSubsystem.h"
+#include "Saving/SaveSections.h"
 #include "TimerManager.h"
 
 UProductBatchComponent::UProductBatchComponent()
@@ -31,7 +33,10 @@ void UProductBatchComponent::BeginPlay()
 	{
 		return;
 	}
-	PublishView();
+	if (!(bSaveAndLoad && RestoreFromSave()))
+	{
+		PublishView();
+	}
 	if (bRunOwnClock && RealSecondsPerGameHour > 0.f)
 	{
 		GetWorld()->GetTimerManager().SetTimer(TestClockTimer, this, &UProductBatchComponent::TickTestClock, RealSecondsPerGameHour, true);
@@ -67,6 +72,7 @@ bool UProductBatchComponent::ReceiveHarvest(const PlantSim::FBatch& Cut, const F
 		return false;
 	}
 	ModelRules = Row->ToModel();
+	ModelRulesRow = RulesRow.RowName;
 	Model = Cut;
 	bHasBatch = true;
 	PublishView();
@@ -157,6 +163,73 @@ void UProductBatchComponent::PublishView()
 	View = NewView;
 	MARK_PROPERTY_DIRTY_FROM_NAME(UProductBatchComponent, View, this);
 	OnViewChanged.Broadcast(View);
+
+	// Every change to the batch ends here, so this is where it gets saved.
+	WriteToSave();
+}
+
+FString UProductBatchComponent::GetSaveKey() const
+{
+	return SaveId.IsEmpty() ? GetNameSafe(GetOwner()) : SaveId;
+}
+
+bool UProductBatchComponent::RestoreFromSave()
+{
+	USaveGameSubsystem* Save = USaveGameSubsystem::Get(this);
+	const SaveSim::FSection* Section = Save ? Save->FindSection(SaveSim::Section::Batch, GetSaveKey()) : nullptr;
+	if (Section == nullptr)
+	{
+		return false; // a new run, or a container that wasn't in the save yet
+	}
+
+	SaveSim::FBatchSave Saved;
+	std::string Problem;
+	if (!SaveSim::ReadBatch(*Section, Saved, Problem))
+	{
+		bKeepSaveUntouched = true;
+		UE_LOG(LogFeloniousSim, Error, TEXT("%s: couldn't load these buds from the save (%s). The save is left as it is."), *GetPathNameSafe(this), UTF8_TO_TCHAR(Problem.c_str()));
+		return false;
+	}
+
+	if (Saved.bHasBatch)
+	{
+		const FName RowName(UTF8_TO_TCHAR(Saved.RulesRow.c_str()));
+		static const FString Context(TEXT("UProductBatchComponent"));
+		const FPlantRulesRow* Row = RulesTable ? RulesTable->FindRow<FPlantRulesRow>(RowName, Context) : nullptr;
+		if (Row == nullptr)
+		{
+			bKeepSaveUntouched = true;
+			UE_LOG(LogFeloniousSim, Error, TEXT("%s: the saved buds use rules row %s, which isn't in Rules Table. Set Rules Table to DT_PlantRules in the Details panel. The save is left as it is."),
+				*GetPathNameSafe(this), *RowName.ToString());
+			return false;
+		}
+		ModelRules = Row->ToModel();
+		ModelRulesRow = RowName;
+	}
+
+	Model = Saved.Batch;
+	bHasBatch = Saved.bHasBatch;
+	PublishView();
+	return true;
+}
+
+void UProductBatchComponent::WriteToSave()
+{
+	if (!bSaveAndLoad || bKeepSaveUntouched || !HasServerAuthority())
+	{
+		return;
+	}
+	USaveGameSubsystem* Save = USaveGameSubsystem::Get(this);
+	if (Save == nullptr)
+	{
+		return;
+	}
+
+	SaveSim::FBatchSave Container;
+	Container.bHasBatch = bHasBatch;
+	Container.RulesRow = bHasBatch ? std::string(TCHAR_TO_UTF8(*ModelRulesRow.ToString())) : std::string();
+	Container.Batch = Model;
+	Save->WriteSection(SaveSim::Section::Batch, GetSaveKey(), SaveSim::WriteBatch(Container));
 }
 
 void UProductBatchComponent::OnRep_View()
