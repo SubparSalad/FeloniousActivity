@@ -1,0 +1,3 @@
+Name,Version,DisplayName,PaidTo,FixedAmountUSD,PricePerUnitUSD,Unit,BaselineUnitsPerDay,IntervalDays,FirstDueDay,GraceDays,LateFeeUSD,Notes
+Rent,1,Rent,Landlord,160,0,None,0,7,7,2,25,"Weekly rent for the run-down studio, about $693 a month. Version one ignores grace and late fee: no cash on rent day ends the run."
+Electricity,2,Electric bill,Corvale Power and Light,0,0.182,kWh,10,7,7,3,10,"Paid weekly in the demo so the climb shows (#234). The bill is 10 kWh a day of normal living plus everything plugged in."

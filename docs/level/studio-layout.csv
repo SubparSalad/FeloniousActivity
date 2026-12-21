@@ -20,6 +20,7 @@ Studio/Closet,StarterKit_Box,Cube,,265,225,15,0,0,0.4,0.3,0.3,,,,1,The box Plumb
 Studio/Closet,Closet_Shelf,Cube,,265,225,78.5,0,0,0.7,0.5,0.03,,,,1,Beside the pot. Holds the soil and the seeds
 Studio/Closet,SoilBag,Cube,,265,225,87.5,0,0,0.6,0.4,0.15,,,,1,The 50 L bag of potting mix on the shelf
 Studio/Closet,SeedPacket,Cube,,250,215,95.5,0,0,0.09,0.14,0.01,,,,1,On top of the soil bag
+Studio/Closet,StashJar,Model,SM_CashJar,265,225,30,0,0,1,1,1,,,,1,"The stash jar of Plumber's Choice, on top of StarterKit_Box. The cash jar's model without its fill, until it gets its own"
 Studio/Props,Mattress,Cube,,-230,150,12.5,0,0,1.4,2.0,0.25,,,,1,On the floor. Sleep and save
 Studio/Props,Table,Cube,,40,40,37.5,0,0,1.2,0.7,0.75,,,,1,Work from its window side and you face the front door
 Studio/Props,Counter,Cube,,270,-160,45,0,0,0.6,1.8,0.9,,,,1,Kitchenette. Top at 90 cm

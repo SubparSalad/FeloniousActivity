@@ -71,22 +71,23 @@ The Economy component already does it, from the `Rent` row of `DT_Bills`: $160, 
 
 [Saving.md](../../../Plugins/FeloniousSim/Saving.md) explains it in plain words. The short version: every part of the game writes its own section as it changes (the pot every in-game hour, the jar on every sale) into a journal, so a crash loses seconds. Sleeping tidies everything into one file. A save that can't be read is never overwritten. And tuning numbers are never saved: they come from the data tables, so a balance change reaches old saves.
 
-The pot and the tray can already save themselves. The clock, the economy, the product's name, the bags and the starter kit's seeds and baggies can't yet: their sections are reserved in `SaveSections.h`, waiting for this week.
+The pot, the tray and the economy can already save themselves: each component has a **Save And Load** tick box. The clock, the product's name, the bags, the scale and the starter kit's seeds and baggies have their save sections written and tested, and this week connects them to the real props. The phone's texts and the lamp's notch still need sections of their own.
 
 ### Part 1: Ask Claude for the rest of the save
 
 1. Paste:
 
-   > Build weeks 20 and 21 of docs/guides/build-weeks. First fix issue 20 from docs/multiplayer.md, so only the server's copy of the game opens, writes or deletes the save. Then, following Plugins/FeloniousSim/Saving.md and its rules, add save sections for the clock (2), the product name and the sealed bags with their true weights and report cards (20), the seed packet and the baggie pack (21), the economy through GetModel and RestoreModel (30 to 32), and a new section for the phone log and the lamp's notch, each with its read and write functions, version, tests in Tests/SaveTests.cpp, and a new fixture folder for anything that changes. A sale must save cash in and bag out as one action. Then build sleeping as docs/multiplayer.md and docs/ui/README.md screen 8 describe it: holding E on BP_Mattress lies down; the night passes only when every player is lying down, and the screen says how many are; the server runs every skipped hour in order through midnight to wake-up, so the economy's day ends; the save is written; and every player sees WBP_DaySummary, filled once from the Day Ended event, with Saved shown once the save is written and Wake up waiting until then. Also the title screen from screen 9 (L_Title and WBP_TitleMenu, with Continue only when a save exists, read without loading the run) and the settings save from screen 11 (SG_Settings, kept apart from the run's save). Make the widgets' parts work and leave their layout to me. Explain what's left for me.
+   > Build weeks 20 and 21 of docs/guides/build-weeks. Follow Plugins/FeloniousSim/Saving.md and its rules. Connect the save sections that are already written to the real game: the clock (2), the product's name (20), the seed packet and the baggie pack (21), the sealed bags with their true weights and report cards (22) and the scale (23). Then add new sections for the phone log and the lamp's notch, each with its read and write functions, version, tests, and a new fixture folder. A sale must save cash in and bag out as one action. Then build sleeping as docs/multiplayer.md and docs/ui/README.md screen 8 describe it: holding E on BP_Mattress lies down; the night passes only when every player is lying down, and the screen says how many are; the server runs every skipped hour in order through midnight to wake-up, so the economy's day ends; the save is written; and every player sees WBP_DaySummary, filled once from the Day Ended event, with Saved shown once the save is written and Wake up waiting until then. Also the title screen from screen 9 (L_Title and WBP_TitleMenu, with Continue only when a save exists, read without loading the run) and the settings save from screen 11 (SG_Settings, kept apart from the run's save). Make the widgets' parts work and leave their layout to me. Explain what's left for me.
 
 2. Expect this to take most of the first week. Read Claude's plan carefully: ask what happens if the power goes out during a sale, and during a night's sleep. Both answers should be "nothing is lost or doubled".
 
-### Part 2: Turn on saving for the pot and the tray
+### Part 2: Turn on saving for the pot, the tray and the money
 
 These steps are from [Saving.md](../../../Plugins/FeloniousSim/Saving.md#switch-it-on-in-unreal-build-week-20).
 
 1. Open `BP_Plant`, select **Plant Growth**, and under **Plant → Save** tick **Save And Load**. Leave **Save Id** empty for the one pot. (If you ever have two pots, each needs its own Save Id.)
 2. Open `BP_TrimTray`, select **Product Batch**, tick **Save And Load**, and set **Rules Table** to `DT_PlantRules`.
+3. Open `BP_GameState`, select **Economy**, and under **Economy → Save** tick **Save And Load**. The jar, the orders and the rent are always saved together.
 
 ### Part 3: The mattress and the summary
 
@@ -133,7 +134,7 @@ From [Saving.md's test steps](../../../Plugins/FeloniousSim/Saving.md#test-it-in
 | The plant comes back but the jar doesn't | That section isn't saved yet, or isn't read at start. Tell Claude which part didn't come back |
 | The summary shows yesterday's numbers | **Last Day** is filled when the economy's day ends at midnight. The sleep must run the clock past midnight before showing the summary |
 | Two players: the client restores but the host doesn't | Only the server reads the save. Tell Claude which window was wrong |
-| Two players: the host's save goes back in time after the client's window closes | The client's copy opened the save too: issue 20's fix isn't in, or something calls **Save Now** from the client. Tell Claude |
+| Two players: the host's save goes back in time after the client's window closes | Something wrote the save from the client's copy of the game. The plugin refuses that, so tell Claude: a prop or a screen may be going around it |
 | The night passes with only one player lying down | The sleep must wait for every player. Tell Claude |
 
 **Done when:**
