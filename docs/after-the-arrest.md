@@ -358,7 +358,7 @@ What the table says in words: with no work, take the deal today. After a raid, t
 
 **Stage 2's size, as a guess: about 9 build weeks.** One for the rules and the scene order, one for the gray-box jail, two for booking and the call, one for the cell and the file, one for the hearing and the ways out, two for the week, and one for court and county.
 
-**The smallest version that still delivers the idea is about 4 weeks:** the photo, the guess, the file, a hearing with three ways out (bond, supervised, wait), a week with weak spots and three rules, and one screen for the offer and the ladder. Booking's tray, prints and questions, the phone call and the county moments come after it, in that order of value: the call first, the questions second.
+**Start with the smallest version, about 4 weeks.** Stage 2 also has to fit demo version 2, the first of the town, the patrol, the warrant and the raid, and there isn't room for all 9 weeks of this beside them. The rest waits for spare weeks. The smallest version that still delivers the idea is the photo, the guess, the file, a hearing with three ways out (bond, supervised, wait), a week with weak spots and three rules, and one screen for the offer and the ladder. Booking's tray, prints and questions, the phone call and the county moments come after it, in that order of value: the call first, the questions second.
 
 **If time runs short, cut from the bottom:** county moments (play it as one line and a fade), the tray and prints, random week events, the judge's view. **Never cut** the file, the guess, or the week.
 
