@@ -6,6 +6,9 @@
 # hundreds of in-game days, and the heat model played through whole demo runs,
 # against the real data tables in Data/. No Unreal
 # needed, only a C++ compiler (on CachyOS: sudo pacman -S --needed base-devel).
+# hundreds of in-game days, and the selling and money model played for weeks,
+# against the real data tables in Data/. No Unreal needed, only a C++ compiler
+# (on CachyOS: sudo pacman -S --needed base-devel).
 # Takes a few seconds. GitHub runs it too, on every push and pull request.
 # Usage: bash Tools/test-sim.sh
 
@@ -45,6 +48,7 @@ for source in SaveFields SaveStore SaveSections; do
   "$CXX" "${MODEL_FLAGS[@]}" "${INCLUDES[@]}" -c "$SIM/Source/FeloniousSim/Private/Saving/$source.cpp" -o "$BUILD_DIR/$source.o"
   SAVE_OBJECTS+=("$BUILD_DIR/$source.o")
 done
+"$CXX" "${MODEL_FLAGS[@]}" "${INCLUDES[@]}" -c "$SIM/Source/FeloniousSim/Private/Economy/EconomyModel.cpp" -o "$BUILD_DIR/EconomyModel.o"
 # The column checks are shared with Unreal too, so they get the strict build as well.
 printf '%s\n' '#include "Growing/PlantModelColumns.h"' '#include "Heat/HeatModel.h"' \
   'int main() { int N = 0; const auto Count = [&N](const char*, const char*) { ++N; };' \
@@ -64,6 +68,8 @@ heat_tests=$!
 wait "$plant_tests"
 wait "$heat_tests"
 "$CXX" "$BUILD_DIR/PlantModel.o" "$BUILD_DIR/HeatModel.o" "$BUILD_DIR/PlantModelTests.o" "$BUILD_DIR/HeatModelTests.o" -o "$BUILD_DIR/sim-tests"
+"$CXX" "${TEST_FLAGS[@]}" "${INCLUDES[@]}" -c "$SIM/Tests/EconomyModelTests.cpp" -o "$BUILD_DIR/EconomyModelTests.o"
+"$CXX" "$BUILD_DIR/PlantModel.o" "$BUILD_DIR/EconomyModel.o" "$BUILD_DIR/PlantModelTests.o" "$BUILD_DIR/EconomyModelTests.o" -o "$BUILD_DIR/plant-tests"
 
 echo
 SIM_REPO_ROOT="$REPO_ROOT" "$BUILD_DIR/sim-tests"

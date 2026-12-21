@@ -5,6 +5,8 @@ name: Simulation tests
 # the save at every byte. No Unreal needed; runs in seconds.
 # Grows plants for hundreds of in-game days with the plant model, plays 14-day
 # demo runs through the heat model, all with the real data tables, and checks
+# Grows plants for hundreds of in-game days with the plant model, plays weeks
+# of selling with the selling model, both on the real data tables, and checks
 # the results. No Unreal needed; runs in seconds.
 # The same check runs on your PC with: bash Tools/test-sim.sh
 
@@ -18,7 +20,7 @@ permissions:
 
 jobs:
   test:
-    name: Plant model (${{ matrix.compiler }})
+    name: Plant and selling models (${{ matrix.compiler }})
     runs-on: ubuntu-latest
     timeout-minutes: 5
     strategy:

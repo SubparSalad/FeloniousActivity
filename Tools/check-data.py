@@ -82,6 +82,10 @@ TABLES = {
         "StarterSeedCount": ("int", 0, 20),
         "PlayerMinPricePerGramUSD": MONEY,
         "PlayerMaxPricePerGramUSD": MONEY,
+        "StartingPricePerGramUSD": MONEY,
+        "OrderTextFirstHour": ("int", 0, 23),
+        "VisitFirstHour": ("int", 0, 23),
+        "DoorWaitMinutes": ("int", 1, 1440),
         "EvictionDaysLate": ("int", 0, 30),
         "FrontedProductGrams": ("num", 0, 1000),
         "FrontedDebtUSD": MONEY,
@@ -107,6 +111,7 @@ TABLES = {
         "FirstDay": ("int", 1, 365),
         "PaysPerGramUSD": MONEY,
         "HaggleLimitPerGramUSD": MONEY,
+        "WalkAwayChanceAtLimit": SHARE,
         "LightBagToleranceGrams": ("num", 0, 28),
         "WeeklyBudgetUSD": MONEY,
         "PayDay": ("enum", WEEKDAYS),
@@ -379,6 +384,15 @@ def main():
             low, high = num(row, "PlayerMinPricePerGramUSD"), num(row, "PlayerMaxPricePerGramUSD")
             if low is not None and high is not None and low >= high:
                 problem(f"{where}, row {name}", "PlayerMinPricePerGramUSD must be below PlayerMaxPricePerGramUSD.")
+            start = num(row, "StartingPricePerGramUSD")
+            if None not in (low, high, start) and not low <= start <= high:
+                problem(f"{where}, row {name}",
+                        "StartingPricePerGramUSD must be between PlayerMinPricePerGramUSD and PlayerMaxPricePerGramUSD.")
+            texts, visits, night = (num(row, c) for c in ("OrderTextFirstHour", "VisitFirstHour", "NightStartHour"))
+            if None not in (texts, visits, night) and not texts < visits < night:
+                problem(f"{where}, row {name}",
+                        "the hours must go OrderTextFirstHour, then VisitFirstHour, then NightStartHour: "
+                        "texts come first, knocks in the evening, and everyone is gone by night.")
 
     if customers:
         where = "Data/Economy/DT_Customers.csv"
