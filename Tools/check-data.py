@@ -171,6 +171,23 @@ HALL_GESTURES = [
     "OpensOnChain", "PutsToolboxDown", "ReadsCard", "ReadsClipboard", "SitsOnFloor", "SniffsAir", "StandsStill", "TalksOnRadio",
     "WaitsOnStairs", "WalksOff", "WritesItDown",
 ]
+
+# The world past the one-room demo (Data/World, docs/world/README.md).
+RISK_ZONES = ["Low", "Medium", "High"]
+# Building kits: the modular sets a block is built from (docs/world/build-plan.csv sizes them).
+WORLD_KITS = ["Walkup", "Shopfront", "Terrace", "Slab", "Shed", "Civic", "Strip", "Cottage", "Farm"]
+PLACE_KINDS = [
+    "Shop", "Food", "Bar", "Bank", "Medical", "School", "Worship", "Park", "Transit", "Crossing", "Home",
+    "Police", "Custody", "Court", "Parole", "Government", "Gang", "Casino",
+]
+PROPERTY_KINDS = ["Home", "Front", "Garage", "GrowSite", "Stash", "Land"]
+TENURES = ["Rent", "Buy", "Either", "Assigned"]
+# Where a property's opening price lives. One price for one thing (docs/progression.md):
+# Here is this table, Unlock is DT_Unlocks, FrontType is DT_FrontTypes, Bills is DT_Bills.
+PRICE_SOURCES = ["None", "Here", "Unlock", "FrontType", "Bills"]
+RELEASE_OR_NEVER = ("enum", RELEASES + ["Never"])
+MAP_METERS = ("num", -10000, 10000)
+
 EVENT_TAG = re.compile(r"^[A-Z][A-Za-z]*(\.[A-Z][A-Za-z]*)+$")
 # Content rule 3: using product never pays, so no practice comes from it.
 NO_PRACTICE_FROM = ("Use.", "Consume.", "Smoke.", "Dose.", "High.", "Product.Used")
@@ -819,6 +836,97 @@ TABLES.update({
         "LowLabel": ("text",),
         "HighLabel": ("text",),
         "DefaultValue": SHARE,
+        "Notes": ("text",),
+    },
+})
+# The world past the one-room demo, explained in Data/World/README.md. Map columns are in
+# meters from apartment 4B, which is the center of the map: X is east and Y is south.
+TABLES.update({
+    "World/DT_Districts.csv": {
+        "Release": RELEASE,
+        "DisplayName": ("text",),
+        "Place": ("name",),
+        "PatrolAgency": ("enum", CASE_AGENCIES[1:]),
+        "WhatFor": ("text",),
+        "Notes": ("text",),
+    },
+    "World/DT_Blocks.csv": {
+        "Release": RELEASE,
+        "WalkRelease": RELEASE,
+        "District": ("name",),
+        "DisplayName": ("text",),
+        "RiskZone": ("enum", RISK_ZONES),
+        "Kit": ("enum", WORLD_KITS),
+        "Residents": ("int", 0, 5000),
+        "CustomerShare": SHARE,
+        "SpendPerCustomerUSD": ("num", 0, 1000),
+        "PatrolsPerDay": ("int", 0, 100),
+        "CenterXM": MAP_METERS,
+        "CenterYM": MAP_METERS,
+        "WidthM": ("num", 10, 1000),
+        "DepthM": ("num", 10, 1000),
+        "WhatFor": ("text",),
+        "Notes": ("text",),
+    },
+    "World/DT_Places.csv": {
+        "Release": RELEASE,
+        "EnterRelease": RELEASE_OR_NEVER,
+        "Block": ("name",),
+        "DisplayName": ("text",),
+        "Kind": ("enum", PLACE_KINDS),
+        "OpenHour": ("int", 0, 23),
+        "CloseHour": ("int", 0, 24),
+        "Contact": ("name",),
+        "Agency": ("enum", CASE_AGENCIES),
+        "bProtected": ("bool",),
+        "XM": MAP_METERS,
+        "YM": MAP_METERS,
+        "WhatFor": ("text",),
+        "Notes": ("text",),
+    },
+    "World/DT_Properties.csv": {
+        "Release": RELEASE,
+        "Block": ("name",),
+        "DisplayName": ("text",),
+        "Kind": ("enum", PROPERTY_KINDS),
+        "Tenure": ("enum", TENURES),
+        "BuyRelease": RELEASE_OR_NEVER,
+        "PriceFrom": ("enum", PRICE_SOURCES),
+        "Grant": ("name",),
+        "FrontType": ("name",),
+        "Place": ("name",),
+        "RentPerWeekUSD": ("num", 0, 100000),
+        "UpfrontUSD": ("num", 0, 1000000),
+        "PriceUSD": ("num", 0, 10000000),
+        "UpkeepPerWeekUSD": ("num", 0, 100000),
+        "bMortgage": ("bool",),
+        "FloorAreaM2": ("num", 1, 100000),
+        "GrowTier": ("int", 0, 5),
+        "PowerLimitWatts": ("num", 0, 10000000),
+        "bFitsGrowRoom": ("bool",),
+        "bFitsLab": ("bool",),
+        "bFitsWorkshop": ("bool",),
+        "bFitsNewsRoom": ("bool",),
+        "StashLevel": ("int", 0, 5),
+        "CrewSlots": ("int", 0, 100),
+        "SharedWalls": ("int", 0, 20),
+        "Exits": ("int", 1, 20),
+        "ParkingSpaces": ("int", 0, 200),
+        "XM": MAP_METERS,
+        "YM": MAP_METERS,
+        "Unlocks": ("text",),
+        "Notes": ("text",),
+    },
+    "World/DT_TravelModes.csv": {
+        "Release": RELEASE,
+        "DisplayName": ("text",),
+        "SpeedMps": ("num", 0.5, 100),
+        "WaitGameMinutes": ("num", 0, 240),
+        "FareUSD": MONEY,
+        "CarryLiters": ("num", 0, 100000),
+        "bHasPlates": ("bool",),
+        "bStoppedAtCheckpoints": ("bool",),
+        "WhatFor": ("text",),
         "Notes": ("text",),
     },
 })
@@ -1491,6 +1599,141 @@ def check_money(game_rules, money_rules, laws, fronts):
                 problem(f"{where}, row {name}", "MaxMachines must be at least StandardMachines.")
 
 
+def check_world(rows_of):
+    """Links and design rules for the world tables in Data/World (stage 2 and later).
+    Tools/make-world-map.py checks the geometry: overlaps, distances, demand and build weeks."""
+    districts = rows_of("World/DT_Districts.csv") or {}
+    blocks = rows_of("World/DT_Blocks.csv") or {}
+    places = rows_of("World/DT_Places.csv") or {}
+    properties = rows_of("World/DT_Properties.csv") or {}
+    backgrounds = rows_of("Progression/DT_Backgrounds.csv") or {}
+    contacts = rows_of("Progression/DT_Contacts.csv") or {}
+    unlocks = rows_of("Progression/DT_Unlocks.csv") or {}
+    fronts = rows_of("Money/DT_FrontTypes.csv") or {}
+    game_rules = rows_of("Core/DT_GameRules.csv") or {}
+    folder = "Data/World/"
+
+    def when(value):
+        return RELEASES.index(value) if value in RELEASES else len(RELEASES)
+
+    def link(where, row, column, target, rows, allow_none=True):
+        """The cell names a row of rows, and that row doesn't arrive later than this one."""
+        value = row.get(column, "")
+        if value == "None" and allow_none:
+            return
+        if value not in rows:
+            problem(f"{where}, {column}", f"'{value}' is not a row in {target}.")
+        elif when(rows[value].get("Release")) > when(row.get("Release")):
+            problem(f"{where}, {column}", f"points at {value}, which only arrives in {rows[value].get('Release')}, "
+                                          f"after this row's {row.get('Release')}.")
+
+    for name, row in districts.items():
+        where = f"{folder}DT_Districts.csv, row {name}"
+        place = row.get("Place", "")
+        if backgrounds and backgrounds.get(place, {}).get("Axis") != "Place":
+            problem(f"{where}, Place", f"'{place}' must be a Place row in DT_Backgrounds: its "
+                                       "WholesaleMultiplier applies to what you buy in this district.")
+        first = min((when(block.get("Release")) for block in blocks.values() if block.get("District") == name), default=None)
+        if first is None:
+            problem(where, "has no blocks in DT_Blocks.")
+        elif first != when(row.get("Release")):
+            problem(f"{where}, Release", "should be the release of the district's first block in DT_Blocks.")
+
+    for name, row in blocks.items():
+        where = f"{folder}DT_Blocks.csv, row {name}"
+        link(where, row, "District", "DT_Districts", districts, allow_none=False)
+        if when(row.get("WalkRelease")) < when(row.get("Release")):
+            problem(f"{where}, WalkRelease", "a block's people exist (Release) before or when you can walk there.")
+        people, share, spend = (num(row, c) for c in ("Residents", "CustomerShare", "SpendPerCustomerUSD"))
+        if people and not (share and spend):
+            problem(where, "has residents, so it needs a CustomerShare and a SpendPerCustomerUSD above 0.")
+
+    for name, row in places.items():
+        where = f"{folder}DT_Places.csv, row {name}"
+        # A set, such as the county jail in stage 2, may open before the block around it does.
+        if row.get("Block") != "None" and row.get("Block") not in blocks:
+            problem(f"{where}, Block", f"'{row.get('Block')}' is not a row in DT_Blocks.")
+        if when(row.get("EnterRelease")) < when(row.get("Release")):
+            problem(f"{where}, EnterRelease", "you can't go inside before the place exists (Release).")
+        if row.get("Contact") != "None" and row.get("Contact") not in contacts:
+            problem(f"{where}, Contact", f"'{row.get('Contact')}' is not a row in DT_Contacts.")
+        if row.get("Kind") == "School" and row.get("EnterRelease") != "Never":
+            problem(f"{where}, EnterRelease", "a school stays shut to the player: use Never (content rule 5).")
+
+    # Everyone you can meet or visit is somewhere on the map by the time you can meet them.
+    # The Plumber is the exception: the demo's first contact lives in your phone.
+    for name, row in contacts.items():
+        homes = [place for place in places.values() if place.get("Contact") == name]
+        if name != "Plumber" and not any(when(place.get("Release")) <= when(row.get("Release")) for place in homes):
+            problem(f"Data/Progression/DT_Contacts.csv, row {name}",
+                    f"has no place in DT_Places by {row.get('Release')}. Name the contact in the row of the place they're found.")
+    for table, kind, target in (("DT_Contacts", "MeetReqKind", "MeetReqTarget"), ("DT_Unlocks", "ReqKind", "ReqTarget")):
+        for name, row in (rows_of(f"Progression/{table}.csv") or {}).items():
+            if row.get(kind) == "Visits" and row.get(target) not in places:
+                problem(f"Data/Progression/{table}.csv, row {name}, {target}",
+                        f"'{row.get(target)}' is not a row in DT_Places, so the visit could never happen.")
+
+    waiting = set()
+    for name, row in properties.items():
+        where = f"{folder}DT_Properties.csv, row {name}"
+        if row.get("Release") == "Stage1":  # the demo's room exists before the block around it does
+            check_reference(f"{folder}DT_Properties.csv", name, "Block", row.get("Block", ""), "DT_Blocks", blocks,
+                            allow_none=False)
+        else:
+            link(where, row, "Block", "DT_Blocks", blocks, allow_none=False)
+        link(where, row, "Place", "DT_Places", places)
+        tenure, source, grant = row.get("Tenure"), row.get("PriceFrom"), row.get("Grant", "")
+        front_type = row.get("FrontType", "")
+        rent, upfront, price = (num(row, c) or 0 for c in ("RentPerWeekUSD", "UpfrontUSD", "PriceUSD"))
+        routes = [route for route in unlocks.values() if route.get("Grants") == grant]
+        if grant != "None":
+            if not routes:
+                problem(f"{where}, Grant", f"'{grant}' is not something DT_Unlocks grants.")
+            elif min(when(route.get("Release")) for route in routes) > when(row.get("Release")):
+                problem(f"{where}, Grant", f"{grant} only arrives after this row's {row.get('Release')}.")
+
+        # One price for one thing: an amount that lives in another table is 0 here.
+        if source == "Unlock":
+            costs = [num(route, "CostUSD") for route in routes if num(route, "CostUSD")]
+            move_in = rent * 52 / 12 * 2
+            if not costs:
+                problem(f"{where}, PriceFrom", "Unlock needs a Grant whose DT_Unlocks row has a CostUSD.")
+            elif tenure in ("Rent", "Either") and abs(move_in - min(costs)) > 0.1 * min(costs):
+                problem(f"{where}, RentPerWeekUSD",
+                        f"a month's deposit and the first month's rent come to ${move_in:,.0f}, but DT_Unlocks charges "
+                        f"${min(costs):,.0f} for {grant}. Bring them within 10%.")
+        if source == "FrontType" and front_type not in fronts:
+            if front_type == "None" or when(row.get("Release")) <= when("Stage3"):
+                problem(f"{where}, FrontType", f"'{front_type}' is not a row in DT_FrontTypes, which holds this front's price.")
+            else:
+                waiting.add(front_type)
+        if source != "Here" and (upfront or (price and tenure == "Buy") or (rent and source != "Unlock")):
+            problem(where, f"PriceFrom is {source}, so the price lives there: use 0 here, or the two could disagree.")
+        if source == "Here" and not (rent if tenure == "Rent" else price):
+            problem(where, f"PriceFrom is Here, so a {tenure} property needs its price in this row.")
+        if (tenure in ("Buy", "Either")) != (row.get("BuyRelease") != "Never"):
+            problem(f"{where}, BuyRelease", "is the release you can buy it in: set it for Buy and Either, and use Never for the rest.")
+        elif when(row.get("BuyRelease")) < when(row.get("Release")):
+            problem(f"{where}, BuyRelease", "you can't buy it before it exists (Release).")
+        if row.get("bMortgage") == "True" and not price:
+            problem(f"{where}, bMortgage", "a bank lends against a price: set PriceUSD.")
+
+        # The front you buy is the shop on the map, open the hours its believable takings count on.
+        front, place = fronts.get(front_type), places.get(row.get("Place"))
+        if front and place:
+            hours = 7 * ((num(place, "CloseHour") or 0) - (num(place, "OpenHour") or 0))
+            standard = num(front, "StandardOpenHoursPerWeek")
+            if standard is not None and hours != standard:
+                problem(f"{where}, Place", f"{row.get('Place')} is open {hours:g} hours a week, but DT_FrontTypes counts on {standard:g}.")
+
+    room = properties.get("Halcyon_4B")
+    if room and game_rules and num(room, "PowerLimitWatts") not in {num(row, "CircuitLimitWatts") for row in game_rules.values()}:
+        problem(f"{folder}DT_Properties.csv, row Halcyon_4B, PowerLimitWatts", "must match CircuitLimitWatts in DT_GameRules.")
+    if waiting:
+        notes.append("Front sites on the map whose numbers still have to join Data/Money/DT_FrontTypes.csv (Update 2): "
+                     + ", ".join(sorted(waiting)) + ".")
+
+
 def check_law(game_rules, evidence, feeds, warrants, charges, rules):
     """Links and design rules for the case file's tables in Data/Law (stage 2 and later)."""
     for outcome in CASE_CAUGHT:
@@ -1837,6 +2080,7 @@ def main():
 
     check_money(rules, rows_of("Money/DT_MoneyRules.csv"), rows_of("Money/DT_MoneyLaws.csv"),
                 rows_of("Money/DT_FrontTypes.csv"))
+    check_world(rows_of)
 
     if levels:
         where = "Data/Heat/DT_HeatLevels.csv"
