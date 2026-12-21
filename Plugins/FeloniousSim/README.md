@@ -113,6 +113,8 @@ What it leaves to later: cash as a physical object (weight, rot, seizure), staff
 
 It fails only if the systems disagree: a gram or a cent goes missing between the harvest, the bags, the sales and the jar, a bag the scale calls exact gets a remark at the door, a reload changes the week, or version one shows any heat. The balance numbers it prints are for tuning, and never fail a test.
 
+The reloads go through the real save code, the way the game will use it. Each action writes what it changed in one save action: planting saves the pot and the seed count, sealing a bag saves the tray, the shelf of bags, the baggie count and the scale together (and names the product on the first bag), and each round of texts, knocks, sales and rent saves the cash jar, orders, bills and shelf together, so a sold bag leaves the shelf in the same action that puts its cash in the jar. Each night, and once in the middle of day 4, the test reopens the save, rebuilds every one of those from the file and plays on. Only the player's own memory is carried across by hand: which bag is for whom, and what is still to bag.
+
 ## Run the tests on your PC
 
 ```fish

@@ -24,6 +24,8 @@
 #include "Economy/EconomyModel.h"
 #include "Growing/PlantModel.h"
 #include "Heat/HeatModel.h"
+#include "Saving/EconomySaveSections.h"
+#include "Saving/ProductSaveSections.h"
 #include "Saving/SaveSections.h"
 #include "Saving/SaveStore.h"
 
@@ -375,6 +377,7 @@ namespace
 		float LampCm = 0.f;
 		int SeedsLeft = 0;
 		int BaggiesLeft = 0;
+		std::string ProductName; // typed the first time the player bags a harvest (feature 10)
 		std::vector<FTray> Trays;
 		std::vector<FHeldBag> Bags;
 		std::vector<FJob> Jobs;
@@ -457,15 +460,72 @@ namespace
 			return "Tray" + std::to_string(Index + 1);
 		}
 
-		void SavePot()
+		static constexpr const char* ShelfKey = "Shelf";
+		static constexpr const char* ScaleKey = "Scale";
+		static constexpr const char* BaggieRow = "Baggies_100";
+
+		SaveSim::FSection ShelfSection() const
+		{
+			SaveSim::FBagsSave Shelf;
+			for (const FHeldBag& Held : Bags)
+			{
+				Shelf.Bags.push_back(SaveSim::FBagSave{ SaveSim::FirstProductSaveKey, BaggieRow, Held.Bag });
+			}
+			return SaveSim::WriteBags(Shelf);
+		}
+
+		SaveSim::FSection SuppliesSection() const
+		{
+			SaveSim::FSuppliesSave Supplies;
+			Supplies.Seeds[W.StrainRow] = SeedsLeft;
+			Supplies.Items[BaggieRow] = BaggiesLeft;
+			return SaveSim::WriteSupplies(Supplies);
+		}
+
+		SaveSim::FSection ScaleSection() const
+		{
+			SaveSim::FScaleSave Scale;
+			Scale.Random = Hands; // the pan is empty between bags
+			return SaveSim::WriteScale(Scale);
+		}
+
+		SaveSim::FSection ProductSection() const
+		{
+			SaveSim::FProductSave Product;
+			Product.Name = ProductName;
+			Product.StrainRow = W.StrainRow;
+			return SaveSim::WriteProduct(Product);
+		}
+
+		// The cash jar, the regulars and their orders, and the rent, with the shelf of bags:
+		// a sale changes both, so they are always saved as one action.
+		std::vector<SaveSim::FChange> MoneyAndShelfChanges() const
+		{
+			std::vector<SaveSim::FChange> Changes = SaveSim::EconomyChanges(SaveSim::WriteEconomy(Economy, Setup()));
+			Changes.push_back({ { SaveSim::Section::Bags, ShelfKey }, false, ShelfSection() });
+			return Changes;
+		}
+
+		void SaveAction(std::vector<SaveSim::FChange> Changes)
 		{
 			if (Store)
 			{
-				SaveSim::FClockSave Now;
-				Now.GameMinutes = Economy.Minute;
-				Store->Apply({ { { SaveSim::Section::Clock, "" }, false, SaveSim::WriteClock(Now) },
-					{ { SaveSim::Section::Plant, "Pot1" }, false, PotSection() } });
+				Store->Apply(std::move(Changes));
 			}
+		}
+
+		// The pot writes itself every in-game hour, with the clock. Planting also uses a seed.
+		void SavePot(bool bUsedSeed = false)
+		{
+			SaveSim::FClockSave Now;
+			Now.GameMinutes = Economy.Minute;
+			std::vector<SaveSim::FChange> Changes = { { { SaveSim::Section::Clock, "" }, false, SaveSim::WriteClock(Now) },
+				{ { SaveSim::Section::Plant, "Pot1" }, false, PotSection() } };
+			if (bUsedSeed)
+			{
+				Changes.push_back({ { SaveSim::Section::Supplies, "" }, false, SuppliesSection() });
+			}
+			SaveAction(std::move(Changes));
 		}
 
 		void SaveTray(size_t Index)
@@ -477,8 +537,10 @@ namespace
 		}
 
 		// Loads the save into a fresh copy of the game, as if the player had quit and started it again.
-		// Only the pot, the trays and the clock come back from the save; everything else is carried
-		// across by hand, because it has no save section yet.
+		// Everything the game keeps comes back from the save: the clock, the pot, the trays, the cash
+		// jar, the regulars and their orders, the rent, the shelf of bags, the seeds and baggies left,
+		// the product's name and the scale. Only the simulated player's own plans are carried across
+		// by hand: which bag is for whom, and what is still to bag.
 		void Reload(const char* When)
 		{
 			Store.emplace(Disk, "Run");
@@ -530,6 +592,77 @@ namespace
 			if (Store->Find(SaveSim::Section::Batch, TrayKey(Trays.size())) != nullptr)
 			{
 				Problem(std::string("the save holds a tray the game doesn't have ") + When);
+			}
+
+			// The money side loads into a fresh economy; the saved random stream replaces its seed.
+			EconomySim::FEvents Ignored;
+			EconomySim::FEconomy Fresh = EconomySim::NewEconomy(Setup(), At(1, Setup().Rules.WakeUpHour), Seed + 1000, Ignored);
+			std::vector<std::string> Notes;
+			if (!SaveSim::ReadEconomy(Store->Find(SaveSim::Section::Money, ""), Store->Find(SaveSim::Section::Orders, ""),
+					Store->Find(SaveSim::Section::Bills, ""), Setup(), Fresh, Notes, Why))
+			{
+				Problem(std::string("the cash jar and orders didn't come back ") + When + " " + Why);
+			}
+			else
+			{
+				Economy = Fresh;
+			}
+			for (const std::string& Line : Notes)
+			{
+				Problem(std::string("the money side left something out ") + When + ": " + Line);
+			}
+
+			SaveSim::FBagsSave Shelf;
+			const SaveSim::FSection* ShelfFound = Store->Find(SaveSim::Section::Bags, ShelfKey);
+			if (!Bags.empty() && (ShelfFound == nullptr || !SaveSim::ReadBags(*ShelfFound, Shelf, Why)))
+			{
+				Problem(std::string("the shelf of bags didn't come back ") + When + " " + Why);
+			}
+			else if (Shelf.Bags.size() != Bags.size())
+			{
+				Problem(std::string("the shelf came back with a different number of bags ") + When);
+			}
+			else
+			{
+				for (size_t Index = 0; Index < Bags.size(); ++Index)
+				{
+					Bags[Index].Bag = Shelf.Bags[Index].Bag; // the player still remembers which bag is for whom
+				}
+			}
+
+			SaveSim::FSuppliesSave Supplies;
+			const SaveSim::FSection* SuppliesFound = Store->Find(SaveSim::Section::Supplies, "");
+			if (SuppliesFound == nullptr || !SaveSim::ReadSupplies(*SuppliesFound, Supplies, Why)
+				|| Supplies.Seeds.count(W.StrainRow) == 0 || Supplies.Items.count(BaggieRow) == 0)
+			{
+				Problem(std::string("the seeds and baggies didn't come back ") + When + " " + Why);
+			}
+			else
+			{
+				SeedsLeft = Supplies.Seeds[W.StrainRow];
+				BaggiesLeft = Supplies.Items[BaggieRow];
+			}
+
+			SaveSim::FScaleSave Scale;
+			const SaveSim::FSection* ScaleFound = Store->Find(SaveSim::Section::Scale, ScaleKey);
+			if (ScaleFound == nullptr || !SaveSim::ReadScale(*ScaleFound, Scale, Why))
+			{
+				Problem(std::string("the scale didn't come back ") + When + " " + Why);
+			}
+			else
+			{
+				Hands = Scale.Random;
+			}
+
+			SaveSim::FProductSave Product;
+			const SaveSim::FSection* ProductFound = Store->Find(SaveSim::Section::Product, SaveSim::FirstProductSaveKey);
+			if (!ProductName.empty() && (ProductFound == nullptr || !SaveSim::ReadProduct(*ProductFound, Product, Why)))
+			{
+				Problem(std::string("the product's name didn't come back ") + When + " " + Why);
+			}
+			else
+			{
+				ProductName = Product.Name;
 			}
 		}
 
@@ -685,7 +818,7 @@ namespace
 				SeedsLeft -= 1;
 				LampCm = Style.Lamp == ELampHabit::FollowsPlant ? PlantHeight() + W.Lamp.BestDistanceCm : Style.LampStartCm;
 				Note(Now, "planted a seed (" + std::to_string(SeedsLeft) + " left)");
-				SavePot();
+				SavePot(true);
 				return Work + 10;
 			}
 			if (!bHasPlant)
@@ -812,7 +945,19 @@ namespace
 			Note(Now, "bagged " + SimTest::Num(Held.Bag.TrueGrams) + " g for a " + SimTest::Num(Job.Grams) + " g order (scale shows "
 				+ SimTest::Num(Held.Bag.ShownGrams) + ")");
 			Bags.push_back(Held);
-			SaveTray(static_cast<size_t>(Job.Tray));
+			// Sealing changes four things at once: the tray loses the grams, the shelf gains a bag,
+			// a baggie is used and the scale's random stream moves on. The first bag also names the product.
+			std::vector<SaveSim::FChange> Seal = { { { SaveSim::Section::Batch, TrayKey(static_cast<size_t>(Job.Tray)) }, false, TraySection(static_cast<size_t>(Job.Tray)) },
+				{ { SaveSim::Section::Bags, ShelfKey }, false, ShelfSection() },
+				{ { SaveSim::Section::Supplies, "" }, false, SuppliesSection() },
+				{ { SaveSim::Section::Scale, ScaleKey }, false, ScaleSection() } };
+			if (ProductName.empty())
+			{
+				ProductName = "Closet Classic";
+				Note(Now, "named the product " + ProductName);
+				Seal.push_back({ { SaveSim::Section::Product, SaveSim::FirstProductSaveKey }, false, ProductSection() });
+			}
+			SaveAction(std::move(Seal));
 			return static_cast<FMinute>(std::lround(CraftSim::WorkMinutesAt(*W.Bag, *W.CraftRules,
 				CraftSim::SkillLevelOf(Crafter, *W.CraftRules, W.Bag->Skill))));
 		}
@@ -1047,6 +1192,8 @@ namespace
 				}
 				Queue.insert(Queue.end(), More.begin(), More.end());
 			}
+			// The texts, knocks, sales and rent just handled, saved as one action with the shelf.
+			SaveAction(MoneyAndShelfChanges());
 		}
 
 		// ---- How a waking ten minutes went, for the idle numbers.
@@ -1182,6 +1329,9 @@ namespace
 			Info.GameRulesRow = "VersionOne";
 			Info.SavedByBuild = "week playthrough test";
 			Store->Put(SaveSim::Section::RunInfo, "", SaveSim::WriteRunInfo(Info));
+			// The starter kit and the scale, before anything is used.
+			SaveAction({ { { SaveSim::Section::Supplies, "" }, false, SuppliesSection() },
+				{ { SaveSim::Section::Scale, ScaleKey }, false, ScaleSection() } });
 		}
 		Handle(Start);
 
@@ -1256,6 +1406,13 @@ namespace
 		{
 			R.FinalState.push_back(TraySection(Index).Payload);
 		}
+		for (const SaveSim::FChange& Change : MoneyAndShelfChanges())
+		{
+			R.FinalState.push_back(Change.Section.Payload);
+		}
+		R.FinalState.push_back(SuppliesSection().Payload);
+		R.FinalState.push_back(ScaleSection().Payload);
+		R.FinalState.push_back(ProductSection().Payload);
 		return R;
 	}
 
@@ -1285,7 +1442,7 @@ namespace
 		}
 		if (A.FinalState != B.FinalState)
 		{
-			OutWhy = "the pot or a tray ended the week different";
+			OutWhy = "the pot, a tray, the money, the bags, the supplies, the scale or the product's name ended the week different";
 			return false;
 		}
 		if (A.CashAfterRent != B.CashAfterRent || A.HarvestGrams != B.HarvestGrams)
@@ -1493,10 +1650,10 @@ SIM_TEST("week playthrough: saving as the game will and reloading every night (a
 			EXPECT_GE(Reloaded.Reloads, 7, "the save was loaded every morning");
 		}
 	}
-	std::printf("    reloaded: the clock, the pot with its plant and lamp, and every tray of buds\n");
-	std::printf("    not saved yet, carried across by hand here: the cash jar and price, the regulars and open orders,\n");
-	std::printf("      the rent (sections 30 to 32 are reserved), the sealed bags and the product's name (20 is reserved),\n");
-	std::printf("      and the seeds and baggies left in the starter kit (21 is reserved)\n");
+	std::printf("    reloaded: the clock, the pot with its plant and lamp, every tray of buds, the cash jar and price,\n");
+	std::printf("      the regulars and open orders, the rent, the shelf of bags, the seeds and baggies left,\n");
+	std::printf("      the product's name and the scale's random stream\n");
+	std::printf("    carried across by hand, as the player's own memory: which bag is for whom, and what is still to bag\n");
 }
 
 SIM_TEST("week playthrough: the same seed plays the same week, and other seeds move the orders around")
