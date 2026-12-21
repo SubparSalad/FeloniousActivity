@@ -56,10 +56,10 @@ Version one itself has no scripted line in days 2 to 4 at all. Pulling Plumber's
 
 ## How it was measured
 
-- **The players.** Careful looks every in-game hour and keeps the lamp at its best height; casual looks every 3 hours; careless twice a day and leaves the lamp hanging. They are the same players as in PR 15's report, and their care, trim and bagging habits are described in the [plugin README](../../Plugins/FeloniousSim/README.md#the-week-playthrough-in-short).
+- **The players.** Careful looks every in-game hour and keeps the lamp at its best height; casual looks every 3 hours; careless twice a day and leaves the lamp hanging. They are the same players as in the week playthrough, and their care, trim and bagging habits are described in the [plugin README](../../Plugins/FeloniousSim/README.md#the-week-playthrough-in-short).
 - **Nothing to do** means awake while the plant needs nothing, no text is waiting, no bag needs making and no knock is due today. Waiting for a knock that's coming tonight is counted separately.
 - **Real minutes** use the `VersionOne` day: 15 real minutes per in-game day, awake from 7 a.m. to 10 p.m., so 9.4 real minutes a day.
-- **"Sleeps when idle"** is the extreme: the player goes to bed the moment nothing is pending, as the impatient player in PR 15 does. Real players sleep less often than that.
+- **"Sleeps when idle"** is the extreme: the player goes to bed the moment nothing is pending, as the impatient player in the week playthrough does. Real players sleep less often than that.
 - **The balance sweep** ([week one](../balance/week-one.md)) plays the same players while it changes one table number at a time. Its *as the tables stand* row matches the first row here. It doesn't try a stash jar or sleep.
 - **What it can't tell you.** Simulated players answer every text and knock at once and never get distracted, and a simulation can't say whether something is fun. It says when things happen, how much time is empty and where the money ends up. The fun check is still the judge.
 
@@ -84,10 +84,10 @@ Careful players paid rent in all 100 weeks of every option. The full printout, w
 
 ### A. Tune the grow and the first texts
 
-Set `BiologySpeed` to 24 in the `VersionOne` row of `DT_PlantRules`, and every regular's `FirstDay` to 4 in `DT_Customers`. PR 15 found this as its best lever.
+Set `BiologySpeed` to 24 in the `VersionOne` row of `DT_PlantRules`, and every regular's `FirstDay` to 4 in `DT_Customers`. The week playthrough found this as its best lever.
 
 - **Gains:** free; the first sale moves to day 4 at 35 minutes, inside the target; no texts are turned down, because the first text comes with the harvest close.
-- **Costs:** days 1 to 3 are still empty, only one day shorter. Every grow speeds up, so the second plant ripens before rent day. The casual player drops to $37, because their harvest now lands under the 21 g cliff PR 15 found (no second quarter for Lenny).
+- **Costs:** days 1 to 3 are still empty, only one day shorter. Every grow speeds up, so the second plant ripens before rent day. The casual player drops to $37, because their harvest now lands under the 21 g cliff the week playthrough found (no second quarter for Lenny).
 
 ### B. Shorter days
 

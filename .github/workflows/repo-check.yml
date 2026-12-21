@@ -1,7 +1,8 @@
 name: Repo check
 
 # Keeps the repository clean: big files in Git LFS, no generated Unreal
-# folders, no secret files. Runs in seconds and doesn't download LFS files.
+# folders, no secret files, data tables that read cleanly and docs whose links
+# and names are right. Runs in seconds and doesn't download LFS files.
 
 on:
   push:
@@ -26,3 +27,5 @@ jobs:
         run: python3 Tools/story.py check
       - name: Check the studio's floor plan
         run: python3 Tools/make-studio-plan.py --check
+      - name: Check the town map
+        run: python3 Tools/make-world-map.py --check

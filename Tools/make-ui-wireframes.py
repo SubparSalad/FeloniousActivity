@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draws the gray-box wireframes for every screen in docs/ui/screens.md.
+"""Draws the gray-box wireframes for every screen in docs/ui/README.md.
 
 Each wireframe is an SVG at 1920 x 1080, the size Unreal's UMG designer uses by
 default, so a box drawn here at x 1400 is at x 1400 in the widget designer too.

@@ -1,0 +1,44 @@
+Name,Release,EnterRelease,Block,DisplayName,Kind,OpenHour,CloseHour,Contact,Agency,bProtected,XM,YM,WhatFor,Notes
+BusStop_Tallow,Stage2,Stage2,Kilnside_Brickyard,Tallow Street bus stop,Transit,5,24,None,None,False,-2,21,"Lenny's spot, and later the way to everywhere.",Seen from 4B's window. The bus itself runs from Update 1 (DT_TravelModes).
+CornerStore,Stage2,Stage3,Kilnside_Brickyard,Sunup Grocery,Shop,6,23,None,None,False,28,21,"Food, bags, lighters and small bills changed for big ones, for a fee.","Breaking twenties is from mechanic M6. Outside only in stage 2."
+SheriffSubstation,Stage2,Update5,None,"Sheriff's substation, County Road 9",Police,0,24,None,Sheriff,False,-420,2,Where Deputy Coombs and the county patrols come from.,"Off the edge of the map until Update 5: patrol cars simply arrive from the west."
+CountyJail,Stage2,Stage2,Exchange_Courthouse,Corvale County Jail,Custody,0,24,Lawyer,Sheriff,False,112,-526,"Booking, the holding cell and the interview room.",A set until Update 3 builds the square around it. You meet the lawyer here.
+Viaduct,Stage3,Stage3,None,The viaduct,Crossing,0,24,None,None,False,55,11.45,"The city line. Sheriff on one side, city police on the other.","A wall across the view, so each side only has to draw itself."
+Laundromat,Stage3,Stage3,Calder_Laundry,Bright Side Laundry,Shop,7,21,None,None,False,169,1,The front you can buy (#29).,"DT_Properties Calder_Laundromat. Open 14 hours a day, 7 days a week, to match DT_FrontTypes StandardOpenHoursPerWeek."
+GardenStore,Stage3,Stage3,Calder_Market,Potter's Row Garden Supply,Shop,9,18,GardenClerk,None,False,196,1,"Lamps, pots and seeds in person, with no delivery driver to notice.",DT_Contacts GardenClerk counts visits here.
+DryCleaner,Stage3,Update2,Calder_Market,Marsh & Daughter Dry Cleaning,Shop,8,19,None,None,False,238,1,"The Pressers, the crew that says Calder is theirs.",A rival crew's storefront: see the rivals design for who they are.
+BankMachine,Stage3,Stage3,Calder_Market,Corvale Mutual,Bank,0,24,None,None,False,190,-40,A cash machine and a night deposit slot in a wall.,Deposits here are what the money laws watch (DT_MoneyLaws).
+BusStop_Calder,Stage3,Stage3,Calder_Market,Calder Street bus stop,Transit,5,24,Mentor,None,False,189,-60,"The old head's bench.",DT_Contacts Mentor sits here most afternoons.
+Bar,Stage3,Update2,Calder_Yard,The Late Shift,Bar,16,2,None,None,False,192,40,Where Wren works and where the late customers are.,"Adults only (content rule 5). You see it from stage 4 and go in when fronts open in Update 2; a poker table in the back is Later (#61)."
+HardwareStore,Stage3,Update1,Calder_Yard,Corvale Hardware,Shop,7,18,Electrician,None,False,230,22,"Wood, wire and locks. The electrician stops here for coffee.","The gear brand in DT_Equipment. You order from it online until its door opens in Update 1."
+Park,Stage3,Stage4,Calder_Green,Calder Green,Park,0,24,None,None,True,212,-90,"Grass, benches and nobody dealing.",Protected ground (#249): selling here costs more.
+School,Stage3,Never,Calder_Green,Calder Street School,School,7,17,None,None,True,250,-92,A fence you don't sell beside.,"Protected ground (#249). No children are ever shown: the building, the fence and the sign are enough (content rule 5)."
+Church,Stage3,Update4,Calder_Terrace,St. Brannoc's Hall,Worship,8,21,None,None,True,98,-84,Community meetings (#247).,Protected ground (#249).
+PoliceStation,Stage3,Update5,Calder_Green,"Corvale City Police, Calder Station",Police,0,24,None,CityNarcotics,False,250,-132,Where the city's patrol cars leave from.,"In stage 3 the cars simply arrive from its side; the outside is built in stage 4 and the inside for player cops in Update 5."
+Courthouse,Stage3,Stage3,Exchange_Courthouse,Corvale County Courthouse,Court,8,17,None,None,False,140,-526,One courtroom and a hallway.,A set until Update 3 builds the square around it.
+Allotments,Update1,Update1,Calder_Terrace,The viaduct allotments,Park,6,20,Breeder,None,False,76,-108,Vegetable plots under the arches. The seed breeder trades cuttings here.,"Shared garden plots on the strip beside the railway."
+MerrowBridge,Update1,Update1,None,Merrow Bridge,Crossing,0,24,None,CityNarcotics,False,180,390,"The only road to Ropewalk, so the only place a checkpoint needs to be (#147).","Checkpoints and dogs come and go with heat, at the level of news reports (content rule 10)."
+MechanicGarage,Update1,Update1,Ropewalk_Sheds,Halfshaft Motors,Shop,8,20,Mechanic,None,False,120,519,Repairs with no paperwork.,DT_Properties Ropewalk_Garage from Update 2.
+BusStop_Ropewalk,Update1,Update1,Ropewalk_Docks,Ropewalk bus stop,Transit,5,24,None,None,False,200,520,"The bus over the bridge, which a checkpoint also stops.",
+TruckStop,Update1,Update1,Ropewalk_Truckstop,The Long Haul,Food,0,24,Connect,None,False,320,545,A corner booth and someone who doesn't do small talk.,Wholesale meetings and off-map buyers.
+OldCookHouse,Update1,Update1,Ropewalk_Rows,The retired cook's house,Home,10,22,OldCook,None,False,110,545,"One more favor, then lessons.",Invented chemistry only (content rule 2).
+CustomsShed,Update1,Later,Ropewalk_Docks,Slip Nine,Gang,0,24,None,FederalTaskForce,False,300,519,"The crew that sets the wholesale price, in a shed customs stopped using.",A rival crew's place: see the rivals design. The task force's cameras point at it.
+CanneryBar,Update1,Later,Ropewalk_Cannery,The Cannery,Bar,12,4,None,None,False,230,545,Two for one every night.,"A rival crew's front: see the rivals design. Adults only."
+RealtorOffice,Update2,Update2,Pellmoor_Shops,Pellmoor Homes,Shop,9,17,Realtor,None,False,680,-5,Stash houses and mortgages.,
+AccountantOffice,Update2,Update2,Pellmoor_Shops,"Office 2, up the outside stairs",Shop,9,17,Accountant,None,False,700,-5,Two sets of books.,
+BusStop_Pellmoor,Update2,Update2,Pellmoor_Shops,Quarry Road bus stop,Transit,6,21,None,None,False,776,-3,"One bus an hour. People here notice who gets off it.",
+TravelAgency,Update2,Update2,Calder_Market,Far and Away Travel,Shop,10,16,Launderer,None,False,262,1,A travel agency that has never sold a trip.,The launderer's paper business. One of Calder's empty shopfronts until then.
+ResidentsHall,Update2,Later,Pellmoor_Drive,Pellmoor Residents' Association,Gang,9,21,None,None,False,870,-12,Complaints are drafted here.,A rival crew's place: see the rivals design.
+CareHome,Update2,Never,Pellmoor_Hill,Hillcrest Care Home,Medical,8,20,None,None,False,970,-8,Where Mom's shifts are.,From the demo story. A landmark only.
+StatePrison,Update3,Update3,None,Fallow Ridge State Prison,Custody,0,24,Lifer,None,False,-2300,-1100,The prison game (#42).,Its own map. A transport van hides the load.
+PrisonLibrary,Update3,Update3,None,The library at Fallow Ridge,Custody,9,16,JailhouseLawyer,None,False,-2300,-1100,Where Legal knowledge is earned.,A room of the prison map.
+ParoleOffice,Update3,Update3,Calder_Market,Parole and Probation,Parole,8,17,None,None,False,190,-30,"Meetings, tests and a chair that faces the door (#45).",One of Calder's empty shopfronts until then.
+LawyerOffice,Update3,Update3,Exchange_Courthouse,Law offices over the bail bonds,Shop,9,18,None,None,False,160,-526,"Your lawyer, now with a door.",Until then the lawyer comes to you (DT_Contacts Lawyer).
+BusStop_Exchange,Update3,Update3,Exchange_Courthouse,Courthouse Square bus stop,Transit,5,24,None,None,False,170,-524,"The ride home after court, or after a cell.",
+SocialHall,Update4,Later,Exchange_Arcade,The Bellwether Social Club,Gang,12,24,None,None,False,230,-526,Bingo on Thursdays.,A rival crew's place: see the rivals design.
+Hospital,Update4,Update4,Exchange_Civic,Corvale General,Medical,0,24,None,None,True,210,-616,Gets you back on your feet and asks how it happened (#208).,
+CityHall,Update4,Later,Exchange_Civic,Corvale City Hall,Government,8,17,None,None,False,255,-616,"Permits, and the council that votes on plate cameras (#135).",
+PoliceHeadquarters,Update5,Update5,Exchange_Civic,Corvale City Police Headquarters,Police,0,24,None,CityNarcotics,False,232,-684,The detectives' floor and the evidence room.,Player cops start here.
+Casino,Later,Later,Exchange_Market,The Marquee,Casino,12,6,None,None,False,330,-526,"Chips, tables and a cage that writes things down (#65).",Game money only (content rule 4).
+Airstrip,Later,Later,Harrow_Farms,Harrow field,Crossing,0,24,None,FederalTaskForce,False,-2280,80,Small planes (#199).,
+CountyLine,Later,Later,None,The county line,Crossing,0,24,None,Sheriff,False,-2420,-160,Where the law changes (#236).,The next county has licensed shops (#26). Corvale County never allowed any.

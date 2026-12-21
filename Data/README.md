@@ -44,7 +44,7 @@ The C++ row structs that Unreal needs to read these files, with a one-line meani
 | [Progression/DT_Contacts.csv](Progression/DT_Contacts.csv) | The people who open doors or teach: how you meet them, what lessons cost and how likely they talk. |
 | [Progression/DT_Unlocks.csv](Progression/DT_Unlocks.csv) | Routes to every room, car, front, crew member and path, through a person, practice, money or a milestone. |
 | [Progression/DT_Rungs.csv](Progression/DT_Rungs.csv) | The ladder from the closet to the way out, with the money numbers `Tools/pacing.py` checks. |
-| [Progression/DT_Pacing.csv](Progression/DT_Pacing.csv) | The two clocks, Game pace and Real pace, and their targets for the first $1,000. |
+| [Progression/DT_Pacing.csv](Progression/DT_Pacing.csv) | The two clocks and their targets for the first $1,000: Real pace, the default in every mode, and Game pace, the comparison and the 14-day demo's clock. |
 | [Progression/DT_CaughtCarryover.csv](Progression/DT_CaughtCarryover.csv) | What you keep after a warning, a raid, bail, jail, prison, a new name, a new season or a new run. |
 | [Progression/DT_Backgrounds.csv](Progression/DT_Backgrounds.csv) | Character creation's starting place, family money and ties (#82 to #94). |
 | [Progression/DT_Traits.csv](Progression/DT_Traits.csv) | Perks and flaws (#207). |
@@ -54,6 +54,7 @@ More groups of tables join this folder from other parts of the work:
 
 - **Plants:** `Growing/DT_PlantStrains.csv` (how each strain grows) and `Growing/DT_PlantRules.csv` (grow speed and the rules for watering, light and smell) come with the plant simulation. A row in `DT_Seeds` has the same name as its strain's row in `DT_PlantStrains`. The plant simulation reads the lamp columns of `DT_Equipment` (`LightOutput`, `BestDistanceCm`, `BurnDistanceCm`).
 - **Story:** `Story/` holds the characters, scenes and text lines, with its own notes in `Story/README.md`. A customer's row name here (`Lenny`, `Kai`, `Nadia`, `Stranger`, `Referral`, `Undercover`) is the same as their row in `Story/DT_Characters`, and their `DisplayName`, `Age` and `Version` must match it there.
+- **World:** `World/` holds the town past the one-room demo (districts, blocks, places, property and ways to travel, first used from stage 2), with every column explained in `World/README.md`. The design and its maps are in [docs/world](../docs/world/README.md).
 - **Characters:** `Character/` holds the character creator's tables (looks, parts, colors, pronouns, voices and sliders, first used in demo versions 5 and 6), with its own notes in `Character/README.md`. Its `DT_CreatorRules` has one row per preset in `DT_GameRules`, with the same row names.
 
 ## Demo versions
@@ -134,6 +135,8 @@ A new heat event, witness (`NoticedBy`) or response (`ResponseEvent`) needs code
 ## Tuning checks
 
 These are the targets from [docs/one-room-demo.md](../docs/one-room-demo.md) and what the simulations say about them. The first-week numbers come from the selling model's test, which plays 100 first weeks with the real plant model (`VersionOne` rules, Short Notice under the starter lamp), from planting to the morning after rent. `bash Tools/test-sim.sh` prints them again after any change to these tables.
+
+This test's *careless* plant isn't the *careless* player of the week playthrough and the balance sweep, so their numbers differ. Here only the growing is careless: the plant still makes about 14 g, and every bag is weighed and sold well. The careless player also looks at the plant less, trims badly and rushes the scale, and harvests about 9 g.
 
 To see what a number does before changing it, `bash Tools/balance-sweep.sh` plays the same first week with each of the main numbers moved up and down, alone and in pairs, and writes the results to [docs/balance/week-one.md](../docs/balance/week-one.md) and an interactive page. `bash Tools/balance-sweep.sh --try GrowSpeed=24 --try FirstText=4` tries one mix of numbers. The numbers it moves are listed in `Tools/balance/levers.csv`; add a row there to sweep another one.
 

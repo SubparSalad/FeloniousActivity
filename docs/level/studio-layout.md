@@ -33,7 +33,7 @@ GitHub runs it with `--check` on every pull request, so this page, the pictures 
 
 - **Centimeters,** as in Unreal. X and Y are across the floor and Z is up. The middle of the studio's floor is (0, 0, 0), and the floor's top is at Z 0, exactly as [session 12](../guides/first-month/week-3.md#session-12-floor-walls-and-ceiling) sets it up.
 - **Location, Rotation and Scale** are the three rows of the **Transform** section in the Details panel. Rotation's three boxes are X, Y and Z: roll, pitch and yaw. Almost everything here only turns on Z (yaw). A positive yaw turns something from +X toward +Y.
-- **Cubes** from Quick Add are 100 cm on each side with their pivot in the middle, so Scale 1.2 makes a side 120 cm. **Models** from PR 7 are real size, so their Scale is 1 unless the table says otherwise. Their pivots are listed in [SourceArt/README.md](../../SourceArt/README.md#gray-box-models).
+- **Cubes** from Quick Add are 100 cm on each side with their pivot in the middle, so Scale 1.2 makes a side 120 cm. **Models** from `SourceArt/` are real size, so their Scale is 1 unless the table says otherwise. Their pivots are listed in [SourceArt/README.md](../../SourceArt/README.md#gray-box-models).
 - **North, east, south and west** are only names, kept from week 3: `Wall_North` is the wall at +Y (the window wall) and `Wall_East` is at +X (the closet and kitchenette wall). They are not a real compass and don't match the editor's views.
 - **The pictures are drawn the way Unreal 5.6 and later show the Top view:** +X points down the page and +Y points left. If your Top view is turned another way, turn the picture until its axis arrows match the ones in the viewport's corner.
 - **The v column** is the version that needs the thing. Build the 1s now. A 2 or a 5 is a spot kept free for later; skip it for now.
@@ -100,6 +100,7 @@ Made by the script from [studio-layout.csv](studio-layout.csv). Every Outliner f
 | `Closet_Shelf` | Quick Add → Shapes → Cube | 265, 225, 78.5 | 0, 0, 0 | 0.7, 0.5, 0.03 | 1 | Beside the pot. Holds the soil and the seeds |
 | `SoilBag` | Quick Add → Shapes → Cube | 265, 225, 87.5 | 0, 0, 0 | 0.6, 0.4, 0.15 | 1 | The 50 L bag of potting mix on the shelf |
 | `SeedPacket` | Quick Add → Shapes → Cube | 250, 215, 95.5 | 0, 0, 0 | 0.09, 0.14, 0.01 | 1 | On top of the soil bag |
+| `StashJar` | `SM_CashJar` | 265, 225, 30 | 0, 0, 0 | 1, 1, 1 | 1 | The stash jar of Plumber's Choice, on top of StarterKit_Box. The cash jar's model without its fill, until it gets its own |
 
 **Studio/Props**
 
@@ -380,12 +381,11 @@ These are yours. The layout works either way; the script will tell you if a chan
 2. **The chain's gap.** A 20 cm chain gives a 9.6 cm gap: a bag and a hand fit through, and a visitor sees a fan of the room toward the table and the closet. A shorter chain shows less of the room. Change `CHAIN_LENGTH` in the script if the chain model changes.
 3. **Which side the front door hinges.** Hinged on the west, the gap opens toward the middle of the room and away from the cash jar. Hinged on the east, the gap's view would fan toward the bed corner instead, and the jar would be on the hinge side. Keep it west unless you want a different hide; the script can measure the other way if you want to compare.
 4. **The street below in version one.** Two optional cubes give the window a street and a building across at dusk. Skip them if the sky alone is enough until version 2.
-5. **The 8 g starter jar,** if you take the pacing work's proposal in the [first ten minutes](../first-ten-minutes.md#if-the-starter-stash-goes-in): copy `CashJar` (without the fill), name it `StashJar`, and stand it on top of `StarterKit_Box` at 265, 225, 30. It's then right beside the seed packet and found with the kit.
 
 ## Where the numbers come from
 
 - The room's sizes and the shell's numbers: [week 3](../guides/first-month/week-3.md) of the first month, unchanged.
-- The models' sizes and pivots: PR 7's [`Tools/make-graybox-meshes.py`](../../Tools/make-graybox-meshes.py) and [SourceArt/README.md](../../SourceArt/README.md).
+- The models' sizes and pivots: [`Tools/make-graybox-meshes.py`](../../Tools/make-graybox-meshes.py) and [SourceArt/README.md](../../SourceArt/README.md).
 - The lamp's distances: `DT_Equipment`, row `Lamp_GC75`. The plant heights: the four stage models. The lamp's starting height and travel: [the first ten minutes](../first-ten-minutes.md#measured-what-first-timer-habits-do-to-the-first-harvest), measured with the plant model.
 - The player's size: the character from session 15 (35 cm radius, 176 cm tall, eyes at 165 cm), Unreal's Character Movement defaults (600 cm/s walk, 45 cm step) and its default 90 degree field of view.
 - Day and night hours: `DT_GameRules`, row `VersionOne`.
