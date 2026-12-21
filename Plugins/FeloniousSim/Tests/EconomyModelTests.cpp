@@ -991,6 +991,66 @@ SIM_TEST("a night's sleep in one jump gives exactly what the clock gives ticking
 	}
 }
 
+SIM_TEST("three weeks of selling come out the same however often the clock ticks between the player's answers")
+{
+	// The game ticks the money side about once a real second and a night in one jump; a replayed
+	// session jumps from one answer to the next. Lenny wants a bag every 4032 minutes exactly, so
+	// adding that up in small steps must not land him a minute late and roll him another evening.
+	struct FAnswer
+	{
+		FMinute Minute = 0;
+		int OrderId = 0;
+		bool bAtDoor = false;
+	};
+	const auto Give = [](FEconomy& Economy, const FAnswer& Answer, FEvents& Out)
+	{
+		const FOrder* Order = FindOrder(Economy, Answer.OrderId);
+		if (Answer.bAtDoor && Order != nullptr)
+		{
+			FBag Bag;
+			Bag.Grams = Setup().PackageSizes[static_cast<size_t>(Order->Package)].Grams;
+			OfferBag(Economy, Setup(), Answer.OrderId, Bag, Out);
+		}
+		else
+		{
+			AnswerOrder(Economy, Setup(), Answer.OrderId, true, Out);
+		}
+	};
+	int Different = 0;
+	int Sales = 0;
+	for (std::uint64_t Seed = 1; Seed <= 40; ++Seed)
+	{
+		FEconomy Ticking = Fresh(Seed);
+		Ticking.Cash = 1000000; // rent never ends the run
+		FEconomy Jumping = Ticking;
+		const FMinute End = At(22, 7);
+		FEvents A, B;
+		std::vector<FAnswer> Answers;
+		for (size_t Seen = 0; Ticking.Minute < End;)
+		{
+			AdvanceTo(Ticking, Setup(), Ticking.Minute + 1, A);
+			for (; Seen < A.size(); ++Seen)
+			{
+				if (A[Seen].Type == EEventType::OrderTexted || A[Seen].Type == EEventType::VisitorArrived)
+				{
+					Answers.push_back({ Ticking.Minute, A[Seen].OrderId, A[Seen].Type == EEventType::VisitorArrived });
+					Give(Ticking, Answers.back(), A);
+				}
+				Sales += A[Seen].Type == EEventType::SaleCompleted ? 1 : 0;
+			}
+		}
+		for (const FAnswer& Answer : Answers)
+		{
+			AdvanceTo(Jumping, Setup(), Answer.Minute, B);
+			Give(Jumping, Answer, B);
+		}
+		AdvanceTo(Jumping, Setup(), End, B);
+		Different += SameEvents(A, B) && Ticking.RandomState == Jumping.RandomState && Ticking.Cash == Jumping.Cash ? 0 : 1;
+	}
+	EXPECT_GT(Sales, 200, "plenty was sold");
+	EXPECT_TRUE(Different == 0, std::to_string(Different) + " of 40 runs changed with the size of the clock's steps");
+}
+
 SIM_TEST("the same seed plays the same week; another seed moves the order times")
 {
 	const auto Week = [](std::uint64_t Seed)

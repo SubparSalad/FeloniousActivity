@@ -69,6 +69,7 @@ Changes collect under **Unreleased** until a build is made. Then that heading be
 
 ### Fixed
 
+- When a regular texts no longer depends on how often the game's clock ticks: the same week now plays out the same to the minute, however smoothly the game runs.
 - Plumber can no longer text "tuition. 1 days": his reminder names the day instead.
 - A pour, plant food, a lamp setting or a trim score that isn't a real number ("not a number" or infinity, from a bug or a modified game) is refused instead of breaking the plant for the rest of the run and stopping its pot from loading.
 - A guest's game never opens the save, so a screen on the guest's side can't write the host's save over with an older copy or delete it, and in co-op a guest's own solo run is safe. If two copies of the game open the same save, the one that opened it last keeps saving and the other stops with a message, instead of the two writing over each other.

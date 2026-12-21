@@ -19,6 +19,11 @@ namespace EconomySim
 		// the model, not a balance number: OrdersPerWeek sets how fast the want grows.
 		constexpr double MaxUrge = 2.0;
 
+		// The urge is added up in as many steps as the clock ticks, so a wait of exactly 4032
+		// minutes can come out a billionth of a minute over. That must not round up to 4033,
+		// or how often the game ticks would change who texts when. Far below a real minute.
+		constexpr double WholeMinuteSlack = 1e-6;
+
 		// SplitMix64: a small, fast random stream whose whole state is one number,
 		// so the save file can hold it and a reload can't re-roll an outcome.
 		std::uint64_t NextRandom(std::uint64_t& State)
@@ -268,7 +273,7 @@ namespace EconomySim
 					{
 						continue;
 					}
-					Ready = From + static_cast<FMinute>(std::ceil((1.0 - State.Urge) / Rate));
+					Ready = From + static_cast<FMinute>(std::ceil((1.0 - State.Urge) / Rate - WholeMinuteSlack));
 				}
 				Ready = std::max(Ready, WindowStart);
 				if (Ready >= WindowEnd)
