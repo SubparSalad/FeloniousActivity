@@ -23,7 +23,8 @@ Tables from other systems (for example Data/Story/ or the plant tables) get the
 general checks in step 1 only. The number columns of DT_CraftRules are checked by
 the simulation tests (bash Tools/test-sim.sh), the same way as the plant tables.
 The progression tables in Data/Progression get steps 2 to 4 here; their design rules
-are in check_progression below, and docs/progression.md explains them.
+are in check_progression below, and docs/progression.md explains them. So do the crew
+tables in Data/Crew (check_crew below, docs/crew.md).
 
 Run it from anywhere:  python3 Tools/check-data.py
 Tools/check-repo.sh runs it too, so GitHub checks every push.
@@ -85,12 +86,14 @@ CASE_EVIDENCE = [
     "NeighborTip", "SmellComplaint", "WitnessStatement", "UtilityRecords", "TrashPull", "PatrolSighting",
     "CustomerTalks", "UndercoverBuy", "PlainView", "SearchRecord", "ProductSeized", "GrowSeized",
     "PackagingSeized", "CashSeized", "PhoneSeized", "LargeCashReport", "StructuringFlag", "BigCashPurchase",
-    "FrontAudit", "NetWorthGap",
+    "FrontAudit", "NetWorthGap", "KnownAssociates", "CrewArrest", "CrewStatement", "CrewTip",
 ]
 CASE_LINES = ["None", "ReasonableSuspicion", "ProbableCause", "BeyondReasonableDoubt"]
 CASE_WARRANTS = ["Search", "Arrest"]
 # The money model's signals (Public/Laundering/MoneySignals.h), which DT_CaseFeeds turns into evidence.
 CASE_MONEY_SIGNALS = ["LargeCashReport", "StructuringFlag", "BigCashPurchase", "FrontDoesntAddUp", "LifestyleGap"]
+# The crew model's signals (Public/Crew/CrewSignals.h), which DT_CaseFeeds turns into evidence too.
+CASE_CREW_SIGNALS = ["SeenWithYou", "CrewArrested", "CrewTalked", "CrewTipped"]
 # What getting caught means (CaseSim::ECaught, after None). Each is a column of
 # DT_CaughtCarryover, so the carryover code can pick its column by name.
 CASE_CAUGHT = ["Warning", "Raid", "Bail", "Jail", "Prison"]
@@ -102,7 +105,21 @@ MAX_RECIPE_STEPS = 4
 # Laws the money model applies, the Rule column of DT_MoneyLaws. Each needs code in
 # Plugins/FeloniousSim/Source/FeloniousSim/Public/Laundering/LaunderingModel.h (ELaw).
 MONEY_LAWS = ["CashDepositReport", "Structuring", "CashPurchaseReport", "IncomeTax"]
-# Presets of the one-room demo. Money washing stays switched off in them.
+# The crew (Data/Crew, docs/crew.md). Each role, loyalty event and way of leaving needs code in
+# Plugins/FeloniousSim/Source/FeloniousSim/Public/Crew/CrewModel.h. A new one is a job for Claude:
+# the name goes there and here in the same commit. Hires and mistakes are data only.
+CREW_ROLES = [
+    "Runner", "Lookout", "Trimmer", "Grower", "Attendant", "Accountant", "Handyman", "Driver", "Cook", "Breeder",
+    "Enforcer", "Manager",
+]
+CREW_LOYALTY = [
+    "PaidOnTime", "MissedPayday", "StillOwed", "PaidUp", "Underpaid", "RaiseGiven", "Promoted", "Overworked",
+    "HelpedOut", "CaughtStealing", "WronglyAccused", "RaidAtWork", "BailedOut", "LawyerPaid", "LeftInside",
+    "BossCaught", "Fired",
+]
+MAX_HIRES = 48
+MAX_MISTAKES = 64
+# Presets of the one-room demo. Money washing, the case file and the crew stay switched off in them.
 DEMO_PRESETS = ["VersionOne", "FullDemo"]
 
 # Progression (Data/Progression, docs/progression.md).
@@ -150,6 +167,7 @@ TABLES = {
         "SkillRules": ("name",),
         "MoneyRules": ("name",),
         "CaseRules": ("name",),
+        "CrewRules": ("name",),
         "RealMinutesPerGameDay": ("num", 0.5, 240),
         "StartDayOfWeek": ("enum", WEEKDAYS),
         "WakeUpHour": ("int", 0, 23),
@@ -378,7 +396,7 @@ TABLES = {
         "Notes": ("text",),
     },
     "Law/DT_CaseFeeds.csv": {
-        "Feed": ("enum", ["Heat", "Money"]),
+        "Feed": ("enum", ["Heat", "Money", "Crew"]),
         "Release": ("enum", CASE_RELEASES),
         "Evidence": ("enum", CASE_EVIDENCE + ["None"]),
         "StrengthPerUnit": ("num", 0, 100),
@@ -408,6 +426,110 @@ TABLES = {
         "MinTrackStrength": ("num", 0, 10000),
         "Severity": ("int", 1, 5),
         "BailUSD": ("num", 0, 10000000),
+        "Notes": ("text",),
+    },
+    "Crew/DT_CrewRules.csv": {
+        "Release": ("enum", CASE_RELEASES),
+        "PayDayOfWeek": ("enum", WEEKDAYS),
+        "PayHour": ("int", 0, 23),
+        "PayGraceDays": ("int", 0, 6),
+        "MaxCrew": ("int", 1, 16),
+        "StateBureauCrew": ("int", 1, 100),
+        "QuietWorkersPerPost": ("int", 0, 16),
+        "LoyaltyDriftPerWeek": PERCENT,
+        "WagePerLevelPercent": PERCENT,
+        "RaiseAskPercent": PERCENT,
+        "PayrollTaxPercent": PERCENT,
+        "TiredAfterShifts": ("int", 1, 7),
+        "TiredMistakeTimes": ("num", 1, 100),
+        "NoShowMaxChance": SHARE,
+        "XpPerShift": ("num", 0, 1000),
+        "CarePerLevelPercent": ("num", 0, 10),
+        "PromoteAtLevel": SKILL_LEVEL,
+        "SkimChancePerShift": SHARE,
+        "OwedSkimTimes": ("num", 0, 100),
+        "AwaySkimTimes": ("num", 0, 100),
+        "ManagerSkimShare": SHARE,
+        "AwaySpeedPercent": PERCENT,
+        "ManagerSpeedPerLevelPercent": PERCENT,
+        "QuitBelowLoyalty": PERCENT,
+        "QuitChancePerDay": SHARE,
+        "ScaredQuitChancePerDay": SHARE,
+        "AngryBelowLoyalty": PERCENT,
+        "AngryDays": ("int", 0, 365),
+        "TalkChancePerDay": SHARE,
+        "AngryTalkTimes": ("num", 0, 100),
+        "CashTalkTimes": ("num", 0, 100),
+        "StopPressureTimes": ("num", 0, 100),
+        "HeldDays": ("int", 1, 60),
+        "FlipChancePerDay": SHARE,
+        "LawyerFlipShare": SHARE,
+        "DroppedChancePerDay": SHARE,
+        "InformantReportDays": ("int", 1, 60),
+        "CaughtHonestyGain": PERCENT,
+        "PoachBaseLoyalty": PERCENT,
+        "PoachLoyaltyPerDouble": PERCENT,
+        "Notes": ("text",),
+    },
+    "Crew/DT_CrewRoles.csv": {
+        "Release": ("enum", CASE_RELEASES),
+        "DisplayName": ("text",),
+        "Skill": ("name",),
+        "WorkUnit": ("text",),
+        "WorkPerShift": ("num", 0.1, 100000),
+        "ShiftHours": ("int", 1, 16),
+        "ShiftStartHour": ("int", 0, 23),
+        "WagePerShiftUSD": ("num", 1, 100000),
+        "SpeedPerLevelPercent": PERCENT,
+        "NormalLossPercent": PERCENT,
+        "SkimMaxPercent": PERCENT,
+        "MistakeChance": SHARE,
+        "StopChance": SHARE,
+        "CarryGrams": ("num", 0, 100000),
+        "KnowsPerShift": SHARE,
+        "KnowsMax": SHARE,
+        "BailUSD": ("num", 0, 10000000),
+        "TurfPresence": ("num", 0, 10),
+        "bInside": ("bool",),
+        "bPromotionOnly": ("bool",),
+        "Blurb": ("text",),
+        "Notes": ("text",),
+    },
+    "Crew/DT_CrewHires.csv": {
+        "Release": ("enum", CASE_RELEASES),
+        "Character": ("name",),
+        "DisplayName": ("text",),
+        "Age": ("int", 18, 99),
+        "Role": ("enum", CREW_ROLES),
+        "Through": ("name",),
+        "MinTrust": PERCENT,
+        "SkillLevel": SKILL_LEVEL,
+        "MaxSkill": SKILL_LEVEL,
+        "Loyalty": PERCENT,
+        "Nerve": PERCENT,
+        "Reliability": PERCENT,
+        "Honesty": PERCENT,
+        "Spread": ("num", 0, 50),
+        "WagePercent": ("num", 1, 1000),
+        "bIsUndercover": ("bool",),
+        "bRepeats": ("bool",),
+        "Blurb": ("text",),
+        "Notes": ("text",),
+    },
+    "Crew/DT_CrewLoyalty.csv": {
+        "Release": ("enum", CASE_RELEASES),
+        "Change": ("num", -100, 100),
+        "SeenByCrew": ("num", -100, 100),
+        "Notes": ("text",),
+    },
+    "Crew/DT_CrewMistakes.csv": {
+        "Release": ("enum", CASE_RELEASES),
+        "Role": ("enum", CREW_ROLES + ["Any"]),
+        "Weight": ("num", 0.1, 1000),
+        "LostPercent": PERCENT,
+        "HeatEvent": ("enum", HEAT_EVENTS + ["None"]),
+        "HeatTimes": ("num", 0, 100),
+        "Text": ("text",),
         "Notes": ("text",),
     },
     "Heat/DT_HeatRules.csv": {
@@ -1237,6 +1359,8 @@ def check_progression(rows_of):
                 problem(where, f"GrantRow '{grant_row}' is not a row in DT_FrontTypes.")
             if route == "Purchase" and num(row, "CostUSD"):
                 problem(where, "a front bought outright takes its price from DT_FrontTypes, so CostUSD is 0.")
+        elif kind == "Crew" and row["Grants"] not in CREW_ROLES:
+            problem(where, f"Grants '{row['Grants']}' is not a role in DT_CrewRoles.")
         elif kind != "Front" and grant_row != "None":
             problem(where, "GrantRow is only for Equipment, Recipe and Front grants; use None.")
         cost, money = num(row, "CostUSD"), row["MoneyKind"]
@@ -1416,18 +1540,25 @@ def check_law(game_rules, evidence, feeds, warrants, charges, rules):
     if feeds is not None:
         heat = [name for name, row in feeds.items() if row.get("Feed") == "Heat"]
         money = [name for name, row in feeds.items() if row.get("Feed") == "Money"]
+        crew = [name for name, row in feeds.items() if row.get("Feed") == "Crew"]
         for name in heat:
             if name not in HEAT_EVENTS:
                 problem(feeds_where, f"row {name} is a Heat feed, but not a heat event the heat model has.")
         for name in money:
             if name not in CASE_MONEY_SIGNALS:
                 problem(feeds_where, f"row {name} is a Money feed, but not a signal the money model sends.")
+        for name in crew:
+            if name not in CASE_CREW_SIGNALS:
+                problem(feeds_where, f"row {name} is a Crew feed, but not a signal the crew model sends.")
         for name in HEAT_EVENTS:
             if name not in heat:
                 problem(feeds_where, f"has no Heat row {name}. Give every heat event a row (Evidence None if police never hear of it).")
         for name in CASE_MONEY_SIGNALS:
             if name not in money:
                 problem(feeds_where, f"has no Money row {name}. Give every money signal a row.")
+        for name in CASE_CREW_SIGNALS:
+            if name not in crew:
+                problem(feeds_where, f"has no Crew row {name}. Give every crew signal a row.")
         for name, row in feeds.items():
             target = row.get("Evidence", "")
             if evidence is not None and target in evidence and later_than(row, evidence[target]):
@@ -1468,6 +1599,122 @@ def check_law(game_rules, evidence, feeds, warrants, charges, rules):
             chances = [num(row, c) for c in ("SkippedStepChance", "CustodyGapChance")]
             if None not in chances and sum(chances) > 1:
                 problem(f"{where}, row {name}", "SkippedStepChance and CustodyGapChance add up to more than 1.")
+
+
+def check_crew(rows_of):
+    """Links and design rules for the crew's tables in Data/Crew (Update 2; docs/crew.md)."""
+    folder = "Data/Crew/"
+    rules, roles, hires = (rows_of(f"Crew/DT_Crew{name}.csv") for name in ("Rules", "Roles", "Hires"))
+    loyalty, mistakes = (rows_of(f"Crew/DT_Crew{name}.csv") for name in ("Loyalty", "Mistakes"))
+    skills = rows_of("Progression/DT_Skills.csv") or {}
+    contacts = rows_of("Progression/DT_Contacts.csv") or {}
+    unlocks = rows_of("Progression/DT_Unlocks.csv") or {}
+    characters = rows_of("Story/DT_Characters.csv") or {}
+    order = {name: index for index, name in enumerate(RELEASES)}
+
+    def later(row, other):
+        mine, theirs = order.get(row.get("Release")), order.get(other.get("Release"))
+        return mine is not None and theirs is not None and theirs > mine
+
+    game_rules = rows_of("Core/DT_GameRules.csv")
+    if game_rules:
+        where = "Data/Core/DT_GameRules.csv"
+        for name, row in game_rules.items():
+            value = row.get("CrewRules", "")
+            check_reference(where, name, "CrewRules", value, "DT_CrewRules", rules)
+            if name in DEMO_PRESETS and value != "None":
+                problem(f"{where}, row {name}, CrewRules",
+                        "must be None: there is no crew in the one-room demo. It arrives in Update 2, in a preset of its own.")
+
+    for table, names, rows, what in (("DT_CrewRoles", CREW_ROLES, roles, "role"),
+                                     ("DT_CrewLoyalty", CREW_LOYALTY, loyalty, "loyalty event")):
+        where = f"{folder}{table}.csv"
+        if rows is None:
+            continue
+        for name in rows:
+            if name not in names:
+                problem(where, f"row {name} is not a {what} the crew model knows. A new one needs code: ask Claude.")
+        for name in names:
+            if name not in rows:
+                problem(where, f"has no row {name}. The crew model uses this {what}, so it needs its numbers here.")
+
+    if roles is not None:
+        hired = {row.get("Role") for row in (hires or {}).values()}
+        by_mistake = {row.get("Role") for row in (mistakes or {}).values()}
+        opened = {row.get("Grants") for row in unlocks.values() if row.get("GrantKind") == "Crew"}
+        for name, row in roles.items():
+            where = f"{folder}DT_CrewRoles.csv, row {name}"
+            skill = row.get("Skill", "")
+            if skills and skill not in skills:
+                problem(where, f"Skill '{skill}' is not a row in DT_Skills.")
+            elif skill in skills and later(row, skills[skill]):
+                problem(where, f"uses {skill}, a skill that only arrives in a later release.")
+            loss, skim = num(row, "NormalLossPercent"), num(row, "SkimMaxPercent")
+            if None not in (loss, skim) and skim and not loss:
+                problem(where, "SkimMaxPercent is set but NormalLossPercent is 0: with no honest loss to hide in, "
+                               "the first short count would prove who took it.")
+            if row.get("bPromotionOnly") == "True":
+                if name in hired:
+                    problem(where, "is a promotion only, but a DT_CrewHires row is hired straight into it.")
+                continue
+            if name not in hired:
+                problem(where, "has nobody in DT_CrewHires who can fill it.")
+            if unlocks and name not in opened:
+                problem(where, "has no route in DT_Unlocks (GrantKind Crew), so the player could never hire one.")
+            if name not in by_mistake:
+                problem(where, "has no row in DT_CrewMistakes: give every job a way to go wrong that players will recognize.")
+        for name, row in skills.items():
+            role = row.get("CrewRole", "None")
+            if role != "None" and role not in roles:
+                problem(f"Data/Progression/DT_Skills.csv, row {name}, CrewRole", f"'{role}' is not a row in DT_CrewRoles.")
+            elif role in roles and roles[role].get("Skill") != name:
+                problem(f"Data/Progression/DT_Skills.csv, row {name}, CrewRole",
+                        f"{role} uses {roles[role].get('Skill')} in DT_CrewRoles, so the two tables disagree.")
+
+    if hires is not None:
+        where = f"{folder}DT_CrewHires.csv"
+        if len(hires) > MAX_HIRES:
+            problem(where, f"has {len(hires)} rows; the crew model holds {MAX_HIRES}. Ask Claude to raise MaxHires.")
+        for name, row in hires.items():
+            spot = f"{where}, row {name}"
+            person = row.get("Character", "None")
+            if person != "None":
+                if characters and person not in characters:
+                    problem(f"{spot}, Character", f"'{person}' is not a row in DT_Characters.")
+                elif person in characters:
+                    for column in ("Age", "DisplayName"):
+                        if row.get(column) != characters[person].get(column):
+                            problem(f"{spot}, {column}", f"must match DT_Characters ({characters[person].get(column)}).")
+                if row.get("bRepeats") == "True" or num(row, "Spread"):
+                    problem(spot, "a person from the cast is hired once and is always themselves: bRepeats False and Spread 0.")
+            through = row.get("Through", "None")
+            if through != "None":
+                if contacts and through not in contacts:
+                    problem(f"{spot}, Through", f"'{through}' is not a row in DT_Contacts.")
+                elif through in contacts and later(row, contacts[through]):
+                    problem(f"{spot}, Through", f"{through} only arrives in a later release.")
+            elif person == "None":
+                problem(f"{spot}, Through", "somebody has to vouch for a stranger: name the contact who sends them.")
+            level, top = num(row, "SkillLevel"), num(row, "MaxSkill")
+            if None not in (level, top) and level > top:
+                problem(spot, "SkillLevel can't be above MaxSkill.")
+            role = row.get("Role")
+            if roles is not None and role in roles and later(row, roles[role]):
+                problem(spot, f"{role} only arrives in a later release.")
+
+    if mistakes is not None and len(mistakes) > MAX_MISTAKES:
+        problem(f"{folder}DT_CrewMistakes.csv", f"has {len(mistakes)} rows; the crew model holds {MAX_MISTAKES}. "
+                                                "Ask Claude to raise MaxMistakes.")
+    for name, row in (mistakes or {}).items():
+        if row.get("HeatEvent") == "None" and num(row, "HeatTimes"):
+            problem(f"{folder}DT_CrewMistakes.csv, row {name}", "HeatTimes is set but HeatEvent is None.")
+        if row.get("HeatEvent") != "None" and not num(row, "HeatTimes"):
+            problem(f"{folder}DT_CrewMistakes.csv, row {name}", "HeatEvent is set but HeatTimes is 0, so nobody would notice.")
+        if row.get("HeatEvent") == "None" and not num(row, "LostPercent"):
+            problem(f"{folder}DT_CrewMistakes.csv, row {name}", "costs nothing: give it a LostPercent or a HeatEvent.")
+
+    if rules is not None and "Update2" not in rules:
+        problem(f"{folder}DT_CrewRules.csv", "needs a row named Update2: the crew switches on with it in Update 2.")
 
 
 def main():
@@ -1615,6 +1862,8 @@ def main():
 
     check_money(rules, rows_of("Money/DT_MoneyRules.csv"), rows_of("Money/DT_MoneyLaws.csv"),
                 rows_of("Money/DT_FrontTypes.csv"))
+
+    check_crew(rows_of)
 
     if levels:
         where = "Data/Heat/DT_HeatLevels.csv"

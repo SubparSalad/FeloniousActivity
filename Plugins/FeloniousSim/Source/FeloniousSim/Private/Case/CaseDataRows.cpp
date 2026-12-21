@@ -149,6 +149,7 @@ bool BuildCaseData(const UDataTable* RulesTable, FName RulesRowName, const UData
 	{
 		bool bHeatSeen[HeatSim::EventCount] = {};
 		bool bMoneySeen[MoneySignalCount] = {};
+		bool bCrewSeen[CrewSignalCount] = {};
 		for (const TPair<FName, uint8*>& Pair : FeedsTable->GetRowMap())
 		{
 			const FCaseFeedRow& Row = *reinterpret_cast<const FCaseFeedRow*>(Pair.Value);
@@ -172,9 +173,18 @@ bool BuildCaseData(const UDataTable* RulesTable, FName RulesRowName, const UData
 					Out = &OutData.MoneyFeeds[Signal];
 				}
 			}
+			else if (Row.Feed == FName(TEXT("Crew")))
+			{
+				const int32 Signal = FindCrewSignal(TCHAR_TO_UTF8(*Pair.Key.ToString()));
+				if (Signal >= 0)
+				{
+					bCrewSeen[Signal] = true;
+					Out = &OutData.CrewFeeds[Signal];
+				}
+			}
 			if (Out == nullptr)
 			{
-				OutProblems.Add(FString::Printf(TEXT("DT_CaseFeeds row %s: Feed %s with this row name isn't a heat event or money signal the case file knows"),
+				OutProblems.Add(FString::Printf(TEXT("DT_CaseFeeds row %s: Feed %s with this row name isn't a heat event, money signal or crew signal the case file knows"),
 					*Pair.Key.ToString(), *Row.Feed.ToString()));
 				continue;
 			}
@@ -194,6 +204,13 @@ bool BuildCaseData(const UDataTable* RulesTable, FName RulesRowName, const UData
 			if (!bMoneySeen[Signal])
 			{
 				OutProblems.Add(FString::Printf(TEXT("DT_CaseFeeds has no row for the money signal %s"), UTF8_TO_TCHAR(MoneySignalNames[Signal])));
+			}
+		}
+		for (int32 Signal = 0; Signal < CrewSignalCount; ++Signal)
+		{
+			if (!bCrewSeen[Signal])
+			{
+				OutProblems.Add(FString::Printf(TEXT("DT_CaseFeeds has no row for the crew signal %s"), UTF8_TO_TCHAR(CrewSignalNames[Signal])));
 			}
 		}
 	}
