@@ -4,7 +4,8 @@
 // Like PlantModel.h, this file and CraftModel.cpp include no Unreal headers, so the
 // automated tests in Plugins/FeloniousSim/Tests run them without the engine.
 // Every tuning number arrives from the data tables in Data/Crafting: FRecipe and
-// FStep from DT_Recipes and DT_RecipeSteps, FRules from DT_CraftRules.
+// FStep from DT_Recipes and DT_RecipeSteps, FRules from DT_CraftRules plus the skill
+// curve from Data/Progression/DT_SkillRules.
 //
 // How a craft runs, on the server:
 //   1. CheckCanCraft: the player is at the station, holding the tool, with the inputs.
@@ -86,7 +87,9 @@ namespace CraftSim
 		FStep Steps[MaxSteps];
 	};
 
-	// The crafting rules for one preset: a row of DT_CraftRules.
+	// The crafting rules for one preset: a row of DT_CraftRules, with the four skill
+	// curve numbers filled from the preset's row of DT_SkillRules (ApplySkillCurve in
+	// CraftModelColumns.h). DT_GameRules names both rows.
 	struct FRules
 	{
 		float WindowScale = 0.f;          // stretches every performed step's widths (realism preset)
@@ -94,10 +97,12 @@ namespace CraftSim
 		float PinchGrams = 0.f;           // average pinch
 		float CrumbGrams = 0.f;           // average crumb, for the last tenth of a gram
 		float GrabVariation = 0.f;        // how much a handful, pinch or crumb varies, as a share of its size
+		// From DT_SkillRules: the curve every skill shares.
 		float SkillXpScale = 0.f;         // multiplies all practice; 0 switches skill growth off
 		float XpFirstLevel = 0.f;         // practice to reach level 1
 		float XpGrowth = 0.f;             // each level costs this many times the last
 		float MaxSkillLevel = 0.f;
+		// From DT_CraftRules: what a level does for crafting.
 		float WindowBonusPerLevel = 0.f;  // share each level widens performed windows
 		float SpeedBonusPerLevel = 0.f;   // share each level takes off WorkMinutes
 		float RevealEdgesLevel = 0.f;     // from this level, readouts mark the window's edges

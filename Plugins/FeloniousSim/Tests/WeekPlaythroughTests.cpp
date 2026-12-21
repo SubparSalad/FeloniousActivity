@@ -124,7 +124,7 @@ namespace
 		std::string PlantRulesRow;
 		const PlantSim::FStrain* Strain = nullptr;
 		const PlantSim::FRules* PlantRules = nullptr;
-		const CraftSim::FRules* CraftRules = nullptr;
+		CraftSim::FRules CraftRules;  // DT_CraftRules with DT_SkillRules' curve
 		const CraftSim::FRecipe* Trim = nullptr;
 		const CraftSim::FRecipe* Bag = nullptr;
 		PlantSim::FLamp Lamp;
@@ -145,7 +145,7 @@ namespace
 			Out.PlantRulesRow = Rule("PlantRules");
 			Out.Strain = &Plants().Strain(Out.StrainRow);
 			Out.PlantRules = &Plants().RulesRow(Out.PlantRulesRow);
-			Out.CraftRules = &Crafts().RulesRow(Rule("CraftRules"));
+			Out.CraftRules = Crafts().RulesFor(Rule("CraftRules"), Rule("SkillRules"));
 			Out.Trim = &Crafts().Recipe("Trim_Hand");
 			Out.Bag = &Crafts().Recipe("Bag_Zip");
 			Out.Lamp = { Gear("Lamp_GC75", "LightOutput"), Gear("Lamp_GC75", "BestDistanceCm"), Gear("Lamp_GC75", "BurnDistanceCm") };
@@ -631,8 +631,8 @@ namespace
 		FMinute HarvestAndTrim(FMinute Now)
 		{
 			const float Clean = std::clamp(Style.TrimClean + Style.TrimSpread * (2.f * CraftSim::NextUnit(TrimHands) - 1.f), 0.f, 1.f);
-			const CraftSim::FCraftResult Trim = CraftSim::Craft(*W.Trim, *W.CraftRules, Crafter, &Clean, 1, 0.f);
-			CraftSim::AddPractice(Crafter, *W.Trim, *W.CraftRules, Trim);
+			const CraftSim::FCraftResult Trim = CraftSim::Craft(*W.Trim, W.CraftRules, Crafter, &Clean, 1, 0.f);
+			CraftSim::AddPractice(Crafter, *W.Trim, W.CraftRules, Trim);
 			FTray Tray;
 			if (!PlantSim::Harvest(Plant, *W.Strain, *W.PlantRules, Trim.Finish, Tray.Batch))
 			{
@@ -730,7 +730,7 @@ namespace
 
 		int WeighOut(CraftSim::FPan& Pan, const PlantSim::FBatch& Batch, float Target)
 		{
-			const CraftSim::FRules& Rules = *W.CraftRules;
+			const CraftSim::FRules& Rules = W.CraftRules;
 			const float Step = W.ScaleStepGrams;
 			for (int Taps = 1; Taps <= 200; ++Taps)
 			{
@@ -800,8 +800,8 @@ namespace
 				Problem("sealing a bag failed");
 				return 0;
 			}
-			const CraftSim::FCraftResult Practice = CraftSim::Craft(*W.Bag, *W.CraftRules, Crafter, &OnPan, 1, Job.Grams);
-			CraftSim::AddPractice(Crafter, *W.Bag, *W.CraftRules, Practice);
+			const CraftSim::FCraftResult Practice = CraftSim::Craft(*W.Bag, W.CraftRules, Crafter, &OnPan, 1, Job.Grams);
+			CraftSim::AddPractice(Crafter, *W.Bag, W.CraftRules, Practice);
 			BaggiesLeft -= 1;
 			Tray.Promised = std::max(0.f, Tray.Promised - Job.Grams);
 			Held.OrderId = Job.OrderId;
@@ -813,8 +813,8 @@ namespace
 				+ SimTest::Num(Held.Bag.ShownGrams) + ")");
 			Bags.push_back(Held);
 			SaveTray(static_cast<size_t>(Job.Tray));
-			return static_cast<FMinute>(std::lround(CraftSim::WorkMinutesAt(*W.Bag, *W.CraftRules,
-				CraftSim::SkillLevelOf(Crafter, *W.CraftRules, W.Bag->Skill))));
+			return static_cast<FMinute>(std::lround(CraftSim::WorkMinutesAt(*W.Bag, W.CraftRules,
+				CraftSim::SkillLevelOf(Crafter, W.CraftRules, W.Bag->Skill))));
 		}
 
 		// Runs the queued bagging job for this order now, if there is one. Returns the work minutes.
@@ -1329,6 +1329,7 @@ SIM_TEST("week playthrough: every table the week reads loads, and the systems ag
 	EXPECT_TRUE(Plants().Strains.count(World().StrainRow) == 1, "DT_GameRules' StarterStrain is a row of DT_PlantStrains");
 	EXPECT_TRUE(Plants().Rules.count(World().PlantRulesRow) == 1, "DT_GameRules' PlantRules is a row of DT_PlantRules");
 	EXPECT_TRUE(Crafts().Rules.count(Rule("CraftRules")) == 1, "DT_GameRules' CraftRules is a row of DT_CraftRules");
+	EXPECT_TRUE(Crafts().SkillCurves.count(Rule("SkillRules")) == 1, "DT_GameRules' SkillRules is a row of DT_SkillRules");
 	EXPECT_TRUE(World().Trim->StepCount > 0 && World().Bag->StepCount > 0, "version one has its trim and bag recipes");
 	EXPECT_TRUE(World().Bag->Steps[0].Control == CraftSim::EControl::Weight, "bagging starts by weighing");
 	EXPECT_GT(World().Seeds, 0, "the starter kit has seeds");
