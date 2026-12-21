@@ -11,7 +11,7 @@ The town lives in tables, in [Data/World](../../Data/World/README.md). The maps 
 - **It opens a slice at a time:** your own block in stage 2, half a neighborhood in stage 3, the other half in stage 4, then a district with each of the first four updates.
 - **There are 19 places to rent, buy or be given,** from 4B to a farm. The house is the hinge of stage 3, and the laundromat is the one the money-washing code already knows.
 - **It costs about 26.5 build weeks before Early Access,** and about 73 in all. No stage spends more than 30% of its time on the town.
-- **Stage 3 is overbooked, and the town isn't the main reason.** I recommend moving one demo version out of it. See [the stage 3 problem](#the-stage-3-problem).
+- **Stages 2 and 3 hold more work than they have weeks,** and the town isn't the main reason. I have a fix for each. See [stages 2 and 3 are too full](#stages-2-and-3-are-too-full).
 
 ## The map
 
@@ -284,13 +284,24 @@ These are estimates, and nobody has built a block yet. The first real measuremen
 | Stage 4 | The Towers, as a backdrop you can't walk to | Shopfronts that change | The speed pass |
 | Update 1 | The Cannery block | The dock's insides | The bridge |
 
-### The stage 3 problem
+### Stages 2 and 3 are too full
 
-Stage 3 has about 39 weeks. The town takes 11 of them. Demo versions 3, 4 and 5 are also folded into it, by the [roadmap](../roadmap.md): 8 weeks, part of 10, and 8, so 21 to 26 weeks in all. That leaves **2 to 7 weeks** for the car, the front, residents with routines, co-op for four, saves that hold and character creation. It doesn't fit.
+Sizing the town meant adding up everything else that lands in the same months. Every design counts its own weeks, and nobody had added them together.
 
-**What I'd do: move demo version 5, "a room that feels lived in", to stage 4.** That frees 8 weeks. Stage 4 has about 52 weeks and carries 9.5 for the town and 6 for version 6, so it has room. The room's comforts also matter most right before strangers see the game.
+| | Stage 2 | Stage 3 |
+| --- | --- | --- |
+| Weeks there are | about 26 | about 39 |
+| The town | 6 | 11 |
+| Demo versions folded in by the [roadmap](../roadmap.md) | 12, for version 2 | 21 to 26, for versions 3 and 5 and part of 4 |
+| Getting arrested, booked and bailed | about 8, besides the jail set above | not counted here |
+| **Left for the rest** | **none** | **2 to 7** |
+| What the rest is | The patrolling officer, witnesses, the warrant and the raid | The car, the front, residents with routines, co-op for four, saves that hold and character creation |
 
-Even then stage 3 has 10 to 15 weeks for all of that, which is still tight. This is one more reason to read your real pace at the fun check before promising dates.
+**What I'd do in stage 2: build the smallest version of the arrest first.** Its design sizes that at about 4 weeks. Version 2 already brings heat and a first knock, so the 4 weeks this frees can go to the patrol and the raid.
+
+**What I'd do in stage 3: move demo version 5, "a room that feels lived in", to stage 4.** That frees 8 weeks. Stage 4 has about 52 and carries 9.5 for the town and 6 for version 6, so it has room. The room's comforts also matter most right before strangers see the game.
+
+Even then both stages are tight. The honest answer comes at the fun check, when you know how long 22 planned weeks really took you.
 
 ### Every item
 
@@ -420,9 +431,10 @@ None of these is urgent. I've designed for the recommended answer each time, and
 | # | Question | What I recommend | Decide by |
 | --- | --- | --- | --- |
 | W1 | Should demo version 5 move from stage 3 to stage 4? | Yes. Stage 3 doesn't fit otherwise | The fun check |
-| W2 | Character creation lets you come from the farm county, the suburb or the port in stage 4, but those districts open in Updates 1 and 2 and later. What then? | Everyone starts at the Halcyon. Your hometown gives its skills, prices and people by phone from the start, and becomes somewhere to visit when it opens | Stage 4 |
-| W3 | Does the name Corvale stay? | Yes. The tables and the story already use it. I searched the web for the city, district and prison names and found no real town or known game place using them | Before the Steam page |
-| W4 | Is one more district per update the right rhythm? | Yes, until Update 4. After that, finish and change the blocks you have (#49) before adding more | Update 1 |
+| W2 | Should stage 2 start with the smallest version of the arrest? | Yes, and add the rest if weeks are left | The fun check |
+| W3 | Character creation lets you come from the farm county, the suburb or the port in stage 4, but those districts open in Updates 1 and 2 and later. What then? | Everyone starts at the Halcyon. Your hometown gives its skills, prices and people by phone from the start, and becomes somewhere to visit when it opens | Stage 4 |
+| W4 | Does the name Corvale stay? | Yes. The tables and the story already use it. I searched the web for the city, district and prison names and found no real town or known game place using them | Before the Steam page |
+| W5 | Is one more district per update the right rhythm? | Yes, until Update 4. After that, finish and change the blocks you have (#49) before adding more | Update 1 |
 
 ## Checked against the content rules
 

@@ -14,7 +14,7 @@ work a town planner does with a ruler:
   rung of the ladder the player is on fits inside it (Data/Progression/DT_Rungs);
 - finds the way along the roads between places, how long the trip takes on foot,
   by bike, by bus and by car, and how much of an in-game day it costs on the
-  full game's clock (DT_Pacing's Real pace);
+  full game's clock (the default pacing in DT_Pacing);
 - adds up each stage's build weeks and its share of the stage;
 - draws the county map, the first neighborhood and the Halcyon as SVG pictures,
   and fills the generated tables in docs/world/README.md.
@@ -429,7 +429,7 @@ NEIGHBORHOOD_PINS = [
     "ParoleOffice", "DryCleaner", "TravelAgency", "Calder_NailSalon", "BankMachine", "BusStop_Calder", "Bar", "HardwareStore",
     "Calder_FoodPitch", "Park", "School", "PoliceStation", "Church", "Allotments",
 ]
-NEIGHBORHOOD_PIN_NUDGE = {"Allotments": (-6, 0), "Calder_NailSalon": (4, 0), "BankMachine": (4, 0)}
+NEIGHBORHOOD_PIN_NUDGE = {"Allotments": (-6, 0), "Calder_NailSalon": (4, 0), "BankMachine": (4, 0), "ParoleOffice": (4, 0)}
 
 
 def draw_neighborhood(blocks, places, properties, roads):
@@ -681,7 +681,7 @@ def main() -> int:
         check(bill <= 0.5 * upkeep, f"{rungs[rung]['DisplayName']}: holding every property so far costs {money(bill)} a week, within half of the rung's {money(upkeep)} upkeep")
 
     # 6. Getting around, on the clock the full game runs on: a 48-minute day, so one real second is half an in-game minute.
-    day = val(pacing["RealPace"], "RealMinutesPerGameDay")
+    day = val(next(row for row in pacing.values() if row["bDefaultSolo"] == "True"), "RealMinutesPerGameDay")
     hours_per_second = 24 / (day * 60)
     home = properties["Calder_House"]
     start = (val(home, "XM"), val(home, "YM"))

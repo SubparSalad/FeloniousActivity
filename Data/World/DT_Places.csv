@@ -32,7 +32,7 @@ ResidentsHall,Update2,Later,Pellmoor_Drive,Pellmoor Residents' Association,Gang,
 CareHome,Update2,Never,Pellmoor_Hill,Hillcrest Care Home,Medical,8,20,None,None,False,970,-8,Where Mom's shifts are.,From the demo story. A landmark only.
 StatePrison,Update3,Update3,None,Fallow Ridge State Prison,Custody,0,24,Lifer,None,False,-2300,-1100,The prison game (#42).,Its own map. A transport van hides the load.
 PrisonLibrary,Update3,Update3,None,The library at Fallow Ridge,Custody,9,16,JailhouseLawyer,None,False,-2300,-1100,Where Legal knowledge is earned.,A room of the prison map.
-ParoleOffice,Update3,Update3,Calder_Market,Parole and Probation,Parole,8,17,None,None,False,216,1,"Meetings, tests and a chair that faces the door (#45).",One of Calder's empty shopfronts until then.
+ParoleOffice,Update3,Update3,Calder_Market,Parole and Probation,Parole,8,17,None,None,False,190,-30,"Meetings, tests and a chair that faces the door (#45).",One of Calder's empty shopfronts until then.
 LawyerOffice,Update3,Update3,Exchange_Courthouse,Law offices over the bail bonds,Shop,9,18,None,None,False,160,-526,"Your lawyer, now with a door.",Until then the lawyer comes to you (DT_Contacts Lawyer).
 BusStop_Exchange,Update3,Update3,Exchange_Courthouse,Courthouse Square bus stop,Transit,5,24,None,None,False,170,-524,"The ride home after court, or after a cell.",
 SocialHall,Update4,Later,Exchange_Arcade,The Bellwether Social Club,Gang,12,24,None,None,False,230,-526,Bingo on Thursdays.,A rival crew's place: see the rivals design.
