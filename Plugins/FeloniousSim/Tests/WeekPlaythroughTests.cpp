@@ -419,6 +419,7 @@ namespace
 		int LightRemarks = 0;
 		int HeavyRemarks = 0;
 		int Refused = 0;
+		int ShortTrays = 0; // accepted orders the tray couldn't fill because an earlier bag from it came out heavy
 		bool bPaidRent = false;
 		FCents CashAfterRent = 0;
 		float GramsLeft = 0.f;  // in trays and unsold bags the morning after rent
@@ -901,6 +902,17 @@ namespace
 			Context.InputsOnHand[0] = TrayGrams(Tray);
 			Context.InputsOnHand[1] = static_cast<float>(BaggiesLeft);
 			Context.OrderGrams = Job.Grams;
+			if (Context.InputsOnHand[0] < Job.Grams)
+			{
+				// The player promised this tray's last grams, and an earlier bag from it came out a
+				// crumb heavy. The crafting model rightly won't start a bag it can't fill, so this
+				// order goes unbagged and the regular is sent away at the door.
+				Tray.Promised = std::max(0.f, Tray.Promised - Job.Grams);
+				R.ShortTrays += 1;
+				Note(Now, "only " + SimTest::Num(Context.InputsOnHand[0]) + " g left in the tray for a " + SimTest::Num(Job.Grams)
+					+ " g order: no bag");
+				return 0;
+			}
 			if (CraftSim::CheckCanCraft(*W.Bag, Context) != CraftSim::ECraftCheck::Ok)
 			{
 				Problem("the crafting model won't bag an accepted order the tray has the grams for");
