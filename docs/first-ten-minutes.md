@@ -17,11 +17,11 @@ Nothing here is a feature of its own. Each piece goes in with the build-order fe
 
 ## What "the first ten minutes" is
 
-Version one's day is 15 real minutes long (`RealMinutesPerGameDay` in `DT_GameRules`), so one in-game hour is 37.5 real seconds. The player wakes at 7 a.m. (`WakeUpHour`), so the first ten minutes is all of day 1: morning, planting, the afternoon, nightfall at 10 p.m. (`NightStartHour`, at 9:22) and the first sleep.
+Version one's day is 15 real minutes long (`RealMinutesPerGameDay` in `DT_GameRules`), so one in-game hour is 37.5 real seconds. The player wakes at 7 a.m. (`WakeUpHour`), so the first ten minutes is all of day 1: morning, planting, the afternoon, sunset at 8 p.m. (8:07), bedtime at 10 p.m. (`NightStartHour`, at 9:22) and the first sleep.
 
-| Real time | 0:00 | 1:00 | 2:00 | 3:00 | 4:00 | 5:00 | 6:00 | 6:52 | 8:00 | 9:22 | 10:00 |
+| Real time | 0:00 | 1:00 | 2:00 | 3:00 | 4:00 | 5:00 | 6:00 | 6:52 | 8:07 | 9:22 | 10:00 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Game clock, day 1 | 7:00 a.m. | 8:36 | 10:12 | 11:48 | 1:24 p.m. | 3:00 | 4:36 | 6:00 | 7:48 | 10:00 | 11:00 |
+| Game clock, day 1 | 7:00 a.m. | 8:36 | 10:12 | 11:48 | 1:24 p.m. | 3:00 | 4:36 | 6:00 | 8:00 | 10:00 | 11:00 |
 
 The [week playthrough](../Plugins/FeloniousSim/README.md#the-week-playthrough-in-short) measured about one minute of chores in days 1 to 4, so the plant's chores fill only the start of this window. The pacing work recommended two things for the rest, and the director chose both on 21 December 2026: a small jar of product in the closet, so a whole sale can happen on the evening of day 1, and sleep as the way to skip a quiet stretch. Both paths are covered here: [without the jar](#beat-by-beat-without-a-starter-stash) and [with it](#if-the-starter-stash-goes-in), and the sleep hint is in [the nudges](#nudges-for-a-player-who-stalls).
 
@@ -46,7 +46,7 @@ The player wakes on the mattress (the host's start point, tagged `Host`), sittin
 - **The table,** with the phone face up, the watering can, the trim tray and scissors, the pocket scale and the box of baggies. The player sees on day 1 where the whole loop will happen.
 - **The wall clock,** readable from the mattress and from the closet.
 - **The fridge,** with Pruitt's welcome note taped to it (`Pruitt_Welcome_01`). The note says rent is `{Rent}` cash every `{RentDay}`. The fridge is a gray box that doesn't open until version 5, but it's in the first view, so the note is too.
-- **The window,** with morning light, which turns orange around 6 p.m. and dark at 10 p.m. This is the day's progress bar, without a bar.
+- **The window,** with morning light, which turns orange around 6 p.m. and dark at 8 p.m., so most knocks come after dark. This is the day's progress bar, without a bar.
 - **The lamp's cord,** running from an outlet on the window wall along the floor and under the closet door, which leads the eye to the closet.
 - **Out of frame, one turn away:** the front door, and the cash jar on the shelf by its latch side with the starting $60 (`StartingCashUSD`) in the bottom. Against the rent on the note, the jar shows how far there is to go.
 
@@ -68,9 +68,9 @@ Times are for a typical first-timer. A player who stalls on a step gets a nudge 
 | 6 | about 1:45 to 2:30 | Water it | Holding to pour, and "enough" | The fresh soil looks pale and dry. Pouring darkens it. When the pot is full, water drips out of the bottom and puddles on the closet floor, with a drip sound: stop | "E  Pick up" on the can, then "Hold LMB  Pour" | |
 | 7 | about 2:30 to 3:00 | Look at the lamp | The lamp has a height | The light makes a pool on the soil. At the starter height it's wide and soft. Lowering it tightens the pool and brightens it. Too close, and the pool turns harsh white on the leaves | "Wheel  Raise or lower" (first time only) | |
 | 8 | about 3:10, 12:10 p.m. | **The sprout** | It's alive, and it changes on its own | Two leaves push up through the soil with a small crack, 112 real seconds (3 game hours) after planting. The player is usually still at the closet to see it | none | `Grow.Plant.StageChanged` |
-| 9 | 3:10 to 9:22 | The afternoon | Time passes, and the plant follows; sleep skips a wait | The clock moves, the window turns orange, the seedling grows from about 2 to 5 cm. Pouring again while the soil is still dark makes it drip almost at once, which says it's full. Once nothing is left to do, Ash yawns and a beam of light falls across the mattress: sleeping now moves on to tomorrow, and beats 10 to 12 come early | "Hold E  Sleep until morning" | |
-| 10 | 9:22, 10 p.m. | Night | Sleep is how you move on | The window goes dark. The closet light falls across the mattress, which is now the second-brightest thing in the room | "Hold E  Sleep" | |
-| 11 | about 9:30 | Sleep, then the summary | The day has a result | The summary shows money in and out, bags, product and days to rent, then one money line and one plant line. Day one: "Day one. You own a plant, a lamp and a small amount of hope." The game saves | | |
+| 9 | 3:10 to 9:22 | The afternoon | Time passes, and the plant follows; sleep skips a wait | The clock moves, the window turns orange and then dark at 8 p.m. (8:07), the seedling grows from about 2 to 5 cm. Pouring again while the soil is still dark makes it drip almost at once, which says it's full. Once nothing is left to do, Ash yawns and a beam of light falls across the mattress: sleeping now moves on to tomorrow, and beats 10 to 12 come early | "Hold E  Sleep until morning" | |
+| 10 | 9:22, 10 p.m. | Night | Sleep is how you move on | The window has been dark for two hours. Now the closet light falls across the mattress, which becomes the second-brightest thing in the room | "Hold E  Sleep" | |
+| 11 | about 9:30 | Sleep, then the summary | The day has a result | The summary shows money in and out, bags, product and days to rent, then one money line and, when the plant needs something, one plant line. Day one: "Day one. You own a plant, a lamp and a small amount of hope." The game saves | | |
 | 12 | about 9:45, day 2, 7 a.m. | The morning reveal | Sleeping grows the plant, and the lamp needs checking | The player wakes facing the closet again. The plant has roughly doubled overnight, from about 6 cm to 14 cm, and is visibly closer to the lamp | | |
 
 Without the jar, a regular's first text can still arrive from 10 a.m. (`OrderTextFirstHour`, 1:52 real) on day 1, before there's anything to sell. The phone handles that as described [below](#if-the-starter-stash-goes-in).
@@ -94,7 +94,7 @@ Version one has a stash jar of 8 g of product in the closet, from the `FrontedPr
 | S5 | the order's time, from 6 p.m. (6:52); about 7:30 typically | **The knock** | A knock is a customer | Each regular has their own knock (Lenny's knock-knock, knock). The door rattles in its frame. If nobody answers, they knock again every 15 to 30 game minutes, each in their own time (`KnockAgainMinutes` in `DT_HallPeople`), until they give up | "E  Open" | `Visitor.Arrived.Lenny` |
 | S6 | straight after | The door opens to the chain | Sales happen through the gap | The door stops at the chain with a clank. The regular's first-visit lines play as captions (`Lenny_FirstDoor`). Holding the bag, looking at the gap and clicking hands it over | "LMB  Hand over" | |
 | S7 | at the door | Price, and one haggle | Your price, holding or meeting in the middle | The phone's price starts at `StartingPricePerGramUSD` ($10 a gram). That's above Lenny's usual $9, so Lenny's first visit teaches the haggle, with two buttons: hold your price, or meet in the middle. Kai and Nadia pay $10 without a fuss | Choice buttons | `Sale.Completed` |
-| S8 | straight after | Cash into the jar | Money lives in the jar | Cash comes through the gap into your hand. The jar is beside the door: putting it in makes the jar visibly fuller, with the counting sound. Cash still in hand at bedtime goes into the jar by itself | "E  Put in jar" | |
+| S8 | straight after | The jar fills | Money lives in the jar | Cash comes through the gap, and the jar beside the door gets visibly fuller, with the counting sound. There's nothing to carry: the sale and the money are one step, so a crash can't lose either | none | |
 
 **Naming waits for the player's own harvest.** The naming prompt ("Name your product...") is one of the best moments in the loop. Because the jar comes already named Plumber's Choice, the first product the player names is the one they grew.
 
@@ -118,7 +118,7 @@ Version one has a stash jar of 8 g of product in the closet, from the `FrontedPr
 | Naming | | the first sealed bag of your own harvest | The naming prompt (`Narrator_NamePrompt_01`) | The name is on the bag's label | A real brand: "That name belongs to somebody else." |
 | Door and chain (E) | 0:00, one turn away | the first knock | Each regular's own knock, and the door rattling | The chain stops the door with a clank | Not answering: they knock again every 15 to 30 game minutes for 75 real seconds, then text to say they came ([new lines](#lines-this-page-added)) |
 | Price and haggle | the phone's price page | the first visit | The regular's counter-offer and two buttons | They pay, or they leave | A silly price: they leave, and the summary says no sales |
-| Cash jar (E) | 0:00, $60 inside | the first sale | The jar next to the door | The jar fills in steps, with the counting sound | Cash left in your hand: it goes in at bedtime |
+| Cash jar (hold E to count) | 0:00, $60 inside | the first sale | The jar next to the door fills by itself when they pay | The jar fills in steps, with the counting sound | none possible: a sale's cash goes straight in |
 | Rent | 0:00, the note on the fridge | day 7 | The note, MGMT's text the day before, the summary's days to rent | "RECEIVED." | Short on rent: the eviction screen |
 
 ## Measured: what first-timer habits do to the first harvest
@@ -164,12 +164,12 @@ What follows from this:
 | Never touches the lamp | Nothing goes wrong: the default height grows about 12 g | | A small harvest that can sometimes pay rent |
 | Lowers the lamp onto the plant | A harsh white pool, then crispy tips within a game day | "The top leaves are going crispy. The lamp's too close." | Dies if never raised |
 | Hangs the lamp far too high | Long, thin stems reaching up | "Long, thin stems, reaching for a lamp that's too far away." | A tiny harvest |
-| Never sleeps | Night falls. Half an hour of game time after 10 p.m., Ash yawns. At 2 a.m. they pass out where they stand | "You fell asleep on the floor. The mattress was right there." | The day ends as if they'd slept |
+| Never sleeps | The window goes dark at 8 p.m. Half an hour of game time after 10 p.m., Ash yawns. At 2 a.m. they pass out where they stand | "You fell asleep on the floor. The mattress was right there." | The day ends as if they'd slept |
 | Ignores the phone | It buzzes again once each game hour, up to three times, then the order expires at its visit time | No sales: "No sales. The plant grew. The rent didn't care." | |
 | Doesn't answer the door | A knock again every 15 to 30 game minutes while they wait (120 game minutes, 75 real seconds), then they leave and text | Lenny: "I knocked. Then I did the knock. Nothing. I'll try another day - Lenny" | They want it again tomorrow |
 | Ignores the haggle | The default price is fair, so most sales go through without one | | |
 
-The summary's plant line only ever names one thing, the most urgent. Its order: the plant died, nothing planted, ready to harvest, burned, drowning, thirsty, stretching. With none of those it's left out. The existing money line stays as it is (first day, good day, no sales, shorted, rent tomorrow, rent paid).
+The summary's plant line only ever names one thing, the most urgent. Its order: the plant died, nothing planted, ready to harvest, burned, drowning, thirsty, stretching. With none of those it's left out. The existing money line stays as it is (first day, good day, no sales, shorted, rent tomorrow, rent paid), with one exception: the first-day and no-sales lines talk about a living plant, so when the plant line says the plant died or nothing is planted, those two stay off.
 
 ### Nudges for a player who stalls
 
@@ -181,14 +181,14 @@ A step counts as stalled when the player has been awake for its stall time witho
 | Fill the pot | the pot holds soil | 45 s after the closet opens | The soil bag slumps on the shelf with a soft thump |
 | Plant a seed | `Grow.Seed.Planted` | 45 s after the soil | The seed packet slides on the shelf and rattles |
 | First watering | the first pour | 90 s after planting | A single drip from the watering can's spout, plink |
-| Skip a quiet stretch | sleep starts | 45 real s by day with nothing pending | Ash yawns, and a beam of sunlight falls across the mattress. Once per quiet stretch |
+| Skip a quiet stretch | sleep starts | 45 real s before 10 p.m. with nothing pending | Ash yawns, and a beam of sunlight falls across the mattress (after sunset, the closet's light). Once per quiet stretch |
 | Go to bed | sleep starts | 30 game min after 10 p.m. | Ash yawns, and the closet light finds the mattress |
 | Read a text | the phone opens | 1 game hour | The phone buzzes again (up to 3) |
 | Answer the door | the door opens | 15 to 30 game min (`KnockAgainMinutes`) | The regular knocks again, until `DoorWaitMinutes` runs out |
 
 **Sleeping through a quiet stretch.** The pacing work measured that a player who sleeps whenever nothing is pending has 4.8 quiet real minutes in days 1 to 4 instead of 33.6, and reaches the first sale of their own harvest at 15 real minutes instead of 44. The game teaches it in three ways, none of them text:
 
-- **The prompt says what sleep does.** By day the mattress reads "Hold E  Sleep until morning", and at night "Hold E  Sleep". The verb is the lesson.
+- **The prompt says what sleep does.** Before 10 p.m. the mattress reads "Hold E  Sleep until morning", and from then on "Hold E  Sleep". The verb is the lesson.
 - **The nudge** in the table above plays when nothing is pending: no unread text, no order waiting at the door, no step from this table still open, and the plant not thirsty or drowning.
 - **The morning reveal** (beat 12) pays it off: the plant has visibly grown overnight.
 
@@ -237,7 +237,7 @@ Small additions to features that are already in [the build order](one-room-demo.
 | 11. The phone | Rattle and lit screen; a buzz again each game hour, up to three times; Accept greyed with "Nothing to sell yet" while there's no product | An unread text buzzes again, and stops after three. With nothing to sell, Accept says why it's greyed |
 | 12. Three regulars at the door | Each regular's knock, the door rattling, a knock again every 15 to 30 game minutes (`KnockAgainMinutes` in `DT_HallPeople`), the chain's clank; the `NoAnswer` text when they give up. `DoorWaitMinutes` in the `VersionOne` rules was raised from 60 to 120 game minutes for this (37.5 to 75 real seconds), so a first-timer busy at the scale can get to the door. The pacing work measured that it changes nothing in the economy | A missed knock ends with that regular's text |
 | 13. Your price | The price starts at `StartingPricePerGramUSD` | |
-| 14. The cash jar | "E  Put in jar"; cash in hand goes in at bedtime | |
+| 14. The cash jar | The jar gets fuller, with the counting sound, the moment the customer pays | |
 | 16. End the day | The plant line beside the money line, from the new summary situations | Each new situation shows its line when its condition is true at bedtime |
 | 17. Sounds | The cues this page needs that aren't in the placeholder set yet: lamp hum, closet creak, soil pour, seed pat, sprout crack, overflow drip, can-spout drip, chain clank, door open and close, yawn | Every nudge and every first-time feedback makes a sound |
 
@@ -263,7 +263,7 @@ Each onboarding step's event goes on the shared event list anyway, so the server
 | Saw the sprout | 3:15 | |
 | First sleep | 9:30 | 11:00 |
 | Lamp adjusted at least once | by day 2 | never |
-| Checked the plant on day 2 without being told | yes | |
+| Looked at the plant on day 2 before any plant line in a summary | yes | |
 
 The last row is the fun check's own first test ("they check on the plant without being told to").
 
@@ -285,7 +285,7 @@ Version one's rows in `Data/Story/DT_Barks.csv`, all checked by `Tools/story.py`
 | `Kai_NoAnswer_01` | `NoAnswer` | yo i was at ur door. knocked like a hundred times. text me when ur alive |
 | `Nadia_NoAnswer_01` | `NoAnswer` | I was at your door at {Time}. You weren't. Noted. |
 
-The plant lines come from the plant's state at bedtime: no plant; the plant model's `BecameThirsty` today or the pot below its comfort band; root wetness above `WaterComfortMax`; tip burn that rose today; legginess rising with the lamp farther than its best distance; the `Ripe` stage. The selling model's `VisitorLeft` event needs to name `NoAnswer` as its line when the player never opened the door. Today it names none.
+The plant lines come from the plant's state at bedtime: no plant; the plant model's `BecameThirsty` today or the pot below its comfort band; root wetness above `WaterComfortMax`; tip burn that rose today; legginess rising with the lamp farther than its best distance; the `Ripe` stage. The selling model's `VisitorLeft` event names `NoAnswer` as its line when nobody opened the door, and no line when you sent them away or they left in the middle of a haggle.
 
 ## Content rules
 
@@ -295,14 +295,20 @@ The plant lines come from the plant's state at bedtime: no plant; the plant mode
 - [x] Everyone is an adult (rule 5): Lenny 58, Kai 26, Nadia 41, Ash 18.
 - [x] Names, brands and places are invented (rule 6).
 
+## Settled for now
+
+Three small choices were made on 21 December 2026 so the pages agree. Each is cheap to change until its week is built, and the director can turn any of them around with a comment on its issue.
+
+| Choice | Issue |
+| --- | --- |
+| The window goes dark at 8 p.m. Night's rules, such as bedtime and late visitors, still start at 10 p.m. (`NightStartHour`) | [47](https://github.com/SubparSalad/FeloniousActivity/issues/47) |
+| The end-of-day summary has a plant line, only when something is wrong with the plant or it's ready | [48](https://github.com/SubparSalad/FeloniousActivity/issues/48) |
+| A sale's cash goes straight into the jar | [49](https://github.com/SubparSalad/FeloniousActivity/issues/49) |
+
 ## Open questions and who has them
 
 | Question | Who decides |
 | --- | --- |
 | `StartWater` 0.4 for version one | The director (asked separately) |
-| Does the window go dark at 8 p.m., as the demo plan has it, or at 10 p.m., as here ([issue 47](https://github.com/SubparSalad/FeloniousActivity/issues/47))? | The director |
-| Does the end-of-day summary get the plant line, or leave the plant out as the screens spec does ([issue 48](https://github.com/SubparSalad/FeloniousActivity/issues/48))? | The director |
-| Does a sale's cash go straight into the jar, as the selling code does it, or into your hand first, as here ([issue 49](https://github.com/SubparSalad/FeloniousActivity/issues/49))? | The director |
-| The text after a missed knock: the line is written, but the selling code doesn't send it yet ([issue 50](https://github.com/SubparSalad/FeloniousActivity/issues/50)) | The selling code |
 | The server-side phone log ([issue 23](https://github.com/SubparSalad/FeloniousActivity/issues/23)) | The multiplayer plan |
 | The lamp starts on in version one. When the electric bill (version 2), Plumber's lamp text (version 3) and strains that need dark hours (version 4, see [hours in the day](mechanics/08-hours-in-the-day.md)) give the switch a reason, should it start off again? Plumber's `Tut_Water` starts on `Grow.Lamp.On`, which never fires if the lamp is already on | Whoever builds version 3's tutorial texts |
