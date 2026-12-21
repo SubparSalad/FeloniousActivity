@@ -110,7 +110,7 @@ The same columns as [DT_CaseEvidence](../Law/DT_CaseEvidence.csv), explained in 
 | `WarningSignDays`, `QuietMinutesAfterLoading` | Days between a sign and its move (never 0), and real minutes of peace after loading |
 | `UpkeepPerBlockUSD`, `UpkeepPower` | Weekly cost of the blocks you lead: the price of one, times the count raised to this power |
 | `bOneDetective` | Whether the whole town shares one detective, who works the strongest case |
-| `CrewCasePerThousandSales` | Case strength a crew gains for each $1,000 it sells, times its `Loudness` |
-| `BlockHeatPerThousandSales`, `BlockHeatFadeDays` | The same for the block's shared heat, and how long that takes to fade |
+| `CasePerDayAtFullShare` | Case strength a seller would gain a day with every customer in the neighborhood, times their `Loudness`. It goes by share and not by dollars, so a small neighborhood isn't a safe one. |
+| `BlockHeatPerThousandSales`, `BlockHeatFadeDays` | Shared heat a block gains for each $1,000 sold there, times the seller's `Loudness`, and how long it takes to fade |
 | `CrewRaidCashLossPercent`, `CrewRaidShareLossPercent`, `DroughtDays`, `DroughtPriceRisePercent` | What a raid costs a crew, and what it does to prices |
 | `FoldAfterBrokeDays` | Days with no cash before a crew gives up |

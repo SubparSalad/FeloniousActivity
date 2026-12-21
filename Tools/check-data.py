@@ -897,7 +897,7 @@ TABLES.update({
         "UpkeepPerBlockUSD": MONEY,
         "UpkeepPower": ("num", 1, 3),
         "bOneDetective": ("bool",),
-        "CrewCasePerThousandSales": ("num", 0, 10),
+        "CasePerDayAtFullShare": ("num", 0, 100),
         "BlockHeatPerThousandSales": ("num", 0, 100),
         "BlockHeatFadeDays": ("num", 1, 60),
         "CrewRaidCashLossPercent": PERCENT,

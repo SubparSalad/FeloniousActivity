@@ -121,12 +121,15 @@ def play(tables, crew_name, rules_name, answer, seed, loudness=ORDINARY, one_det
     demand, crew_start = tables.neighborhood(crew_name)
 
     # The rung's money: what a week costs, and what each dollar of normal-price sales costs to supply.
-    upkeep = num(tables.rung, "UpkeepPerWeekUSD") / 7
+    # The rung is played in the first rival's neighborhood. Beside another crew the player has the
+    # same share of that neighborhood, so the money is what the neighborhood adds, whatever its size.
+    home, _ = tables.neighborhood(SCENES[0][0])
+    upkeep = num(tables.rung, "UpkeepPerWeekUSD") / 7 * demand / home
     supply = 1 - num(tables.rung, "MarginPercent") / 100
-    top_share = num(tables.rung, "SalesFullPerWeekUSD") / demand
+    top_share = num(tables.rung, "SalesFullPerWeekUSD") / home
 
     here = answer is not None
-    share = {"player": num(tables.rung, "SalesStartPerWeekUSD") / demand if here else 0.0}
+    share = {"player": num(tables.rung, "SalesStartPerWeekUSD") / home if here else 0.0}
     share["crew"] = crew_start * (1 - share["player"])
     share["others"] = 1 - share["player"] - share["crew"]
     known = {"crew": crew_start, "others": 1 - crew_start}
@@ -134,6 +137,7 @@ def play(tables, crew_name, rules_name, answer, seed, loudness=ORDINARY, one_det
     crew_supply = normal_price * (1 - num(crew, "MarginPercent") / 100)
 
     cash, broke_days, folded = num(crew, "StartingCashUSD"), 0, False
+    week = num(crew, "FixedCostPerWeekUSD")     # they never spend their last week of costs, or start a price war on less than three
     crew_case = 0.0
     piles = {"own": 0.0, "RivalTip": 0.0, "WitnessStatement": 0.0, "NeighborTip": 0.0, "SeenWithCrew": 0.0, "RivalTalks": 0.0}
     fade = {"own": 0.07}
@@ -217,7 +221,7 @@ def play(tables, crew_name, rules_name, answer, seed, loudness=ORDINARY, one_det
         unconfirmed = num(case_rules, "UnconfirmedShare")
         on_me = 1.0 if worked == "player" or not one_detective else unconfirmed
         on_them = 1.0 if worked == "crew" or not one_detective else unconfirmed
-        rate = num(rules, "CrewCasePerThousandSales") / 1000 * 7
+        rate = num(rules, "CasePerDayAtFullShare") / (demand / 7)
         crew_case = crew_case * 0.93 + num(crew, "Loudness") * (1 - quiet) * sold["crew"] * rate * on_them
         for kind in piles:
             piles[kind] *= 1 - fade[kind]
@@ -321,7 +325,7 @@ def play(tables, crew_name, rules_name, answer, seed, loudness=ORDINARY, one_det
                     continue
                 if num(tables.steps[move["MinStep"]], "Order") > step or day - last_move.get(name, -999) < num(move, "CooldownDays"):
                     continue
-                if cash < num(move, "CostUSD") + 1000 or (name == "UndercutBlock" and cash < 2500):
+                if cash < num(move, "CostUSD") + week or (name == "UndercutBlock" and cash < 3 * week):
                     continue
                 choices.append(name)
             if choices and rng.random() < num(crew, "Boldness") / 2:
@@ -435,11 +439,15 @@ def check(tables, results, loud, alone):
     return list(dict.fromkeys(found))
 
 
+def usd(amount):
+    return f"{'-' if amount < 0 else ''}${abs(amount):,.0f}"
+
+
 def rows(tables, results, crew, rules):
     out = []
     for answer in answers_in(rules):
         r = results[crew, rules, answer]
-        out.append([answer, f"${r['profit']:,.0f}", f"{r['share']:.0%}", f"{r['crew_share']:.0%}", f"{r['peak']:.0f}",
+        out.append([answer, f"{usd(r['profit'])}", f"{r['share']:.0%}", f"{r['crew_share']:.0%}", f"{r['peak']:.0f}",
                     f"{r['raided']:.1f}", f"{r['crew_raids']:.1f}", f"{r['robbed']:.1f}"])
     return out
 
@@ -459,7 +467,7 @@ def shake(tables, crew, rules):
         line = [f"{column} {was} to {row[column]}" if column else "As it is"]
         for answer in ("Say no", "Call it in"):
             r = average(tables, crew, rules, answer, loudness=CARELESS)
-            line.append(f"${r['profit']:,.0f} / {r['raided']:.1f}")
+            line.append(f"{usd(r['profit'])} / {r['raided']:.1f}")
         body.append(line)
         if column:
             row[column] = was
@@ -506,13 +514,13 @@ def main():
                       f"Left alone for 12 weeks they hold {left['crew_share']:.0%}, have ${left['cash']:,.0f} and are raided {left['crew_raids']:.1f} times.\n")
                 print(table(header, rows(tables, results, crew, rules), False))
         print("\nTwelve weeks for an ordinary player: what you keep, and what your case peaks at:\n")
-        body = [[answer] + [f"${results[crew, rules, answer]['profit']:,.0f} / {results[crew, rules, answer]['peak']:.0f}"
+        body = [[answer] + [f"{usd(results[crew, rules, answer]['profit'])} / {results[crew, rules, answer]['peak']:.0f}"
                             if answer in answers_in(rules) else "" for crew, rules in SCENES] for answer in ANSWERS]
         print(table(["Your answer"] + [name_of[scene] for scene in SCENES], body, args.markdown))
         print("\nThe same for a careless player, twice as loud: what you keep, and how often you're raided:\n")
         scenes = [scene for scene in SCENES if scene[1] != "Stage3"]
         print(table(["Your answer"] + [name_of[scene] for scene in scenes],
-                    [[answer] + [f"${loud[crew, answer]['profit']:,.0f} / {loud[crew, answer]['raided']:.1f}" for crew, _ in scenes]
+                    [[answer] + [f"{usd(loud[crew, answer]['profit'])} / {loud[crew, answer]['raided']:.1f}" for crew, _ in scenes]
                      for answer in ANSWERS], args.markdown))
         print("\nHow loud can you be? Times raided in twelve weeks for a player who says no, with one detective in town:\n")
         body = []

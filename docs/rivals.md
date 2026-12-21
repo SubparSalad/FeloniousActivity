@@ -18,7 +18,7 @@ Who else sells in Corvale, how you compete with them for customers and blocks, w
 | Release | What the player gets | What stays out |
 | --- | --- | --- |
 | Stage 2 | Nothing. The case file it builds is what rivals plug into later. | |
-| **Stage 3** | The Pressers sell in the same neighborhood as you. Customers choose between you by trust, price and reliability. Notices and warnings, three small moves (a rumor, a courted regular, a word with the landlord) and one deal, *Keep to your side*. Each block's page in the notebook says in words how you stand there. | Money demands, robberies, price wars, tips |
+| **Stage 3** | The Pressers sell in the same neighborhood as you. Customers choose between you by trust, price and reliability. Notices and warnings, three small moves (a rumor, a courted regular, a word with the landlord) and one deal, *Keep to your side*. Each block's page in the notebook says in words how you stand there. Three of the eight blocks aren't walkable until stage 4, so there you hear about it by phone. | Money demands, robberies, price wars, tips |
 | Stage 4 | A content toggle for robbery and violence (#226), ready before Update 1 needs it. | |
 | **Update 1** | The port town with the Twofers and Slip Nine. Terms, the squeeze and stash robberies (#178). Price wars (#124), anonymous tips in both directions (#161), police raids on rivals and the droughts they cause (#25), wholesale deals. | Posted crew, upkeep |
 | **Update 2** | The suburb with the Carpool. Your own crew holds corners, blocks cost upkeep, rivals hire your people away and break front windows (#154). The city map shades each block by who leads it (#211). | |
@@ -73,8 +73,8 @@ If a block's shares pass 100% together, everyone's is scaled down to fit. Posted
 - **Gained** by selling. Nobody hands over a block and there's no button to take one.
 - **Held** by coming back. The window is 14 days, so a block you skip for seven loses half your share and one you skip for fourteen loses all of it. On community servers those are real days, as in the economy design. In solo and co-op they're in-game days, because nobody should lose a neighborhood by going on holiday (T6).
 - **Lost** to a rival's better price, a rumor, a raid that empties your shelves, or simply more blocks than you can visit.
-- **Upkeep outgrows it.** From Update 2 each block you lead costs money, and the cost grows faster than the count: $450 a week for one, $1,877 for three, $3,646 for five and $8,979 for ten. That's the economy design's power of 1.3, and it's why the biggest crew on a server can still be beaten.
-- **Block heat is shared** (O28, #122). Every seller's noise lands on the same number, from 0 to 100, and it uses the same thresholds as your own heat levels. The Twofers' home block runs about ten times hotter than the Pressers'. Selling there means selling in their weather.
+- **Upkeep outgrows it.** From Update 2 each block you lead costs money, and the cost grows faster than the count: $100 a week for one, $417 for three, $810 for five and $1,995 for ten, on top of wages. That's the economy design's power of 1.3. Some small blocks cost more to lead than they bring in, so taking everything is never the plan. On a server the first block costs $300, and it's why the biggest crew there can still be beaten.
+- **Block heat is shared** (O28, #122). Every seller's noise lands on the same number, from 0 to 100, and it uses the same thresholds as your own heat levels. The Twofers' home block runs more than five times hotter than the Pressers'. Selling there means selling in their weather.
 
 ## Be second
 
@@ -87,8 +87,8 @@ Rivals have cases too. The Twofers sell loudly, so theirs is usually the stronge
 | --- | --- | --- | --- | --- |
 | Ordinary (0.8) | 0.0 | 0.0 | 0.0 | 0.0 |
 | Sloppy (1.2) | 0.1 | 0.0 | 0.1 | 0.2 |
-| Careless (1.6) | 1.2 | 0.0 | 1.3 | 1.6 |
-| Reckless (2) | 2.8 | 1.1 | 2.8 | 3.0 |
+| Careless (1.6) | 1.1 | 0.0 | 0.8 | 1.5 |
+| Reckless (2) | 2.7 | 1.0 | 2.0 | 3.0 |
 <!-- /turf:loud -->
 
 An ordinary player is fine anywhere. A careless one is raided about once beside a quiet crew and hardly ever beside the Twofers. Get close to the Twofers' own noise and the cover is gone, because now you're first.
@@ -149,7 +149,7 @@ You can use most of these yourself, at the same prices and with the same evidenc
 
 **An anonymous tip is the cheapest move and the worst one to be caught at.** It costs nothing and works both ways. One time in seven it's traced, and then every crew's respect for you collapses and some of your regulars stop texting for a month. Beside the Twofers it pays a quiet player best of all, with more police attention as the price. For a careless one it's the worst idea there is: it leads to raids on them, and the case it closes was the one in front of yours.
 
-**A price war has no winner.** In the runs below it costs you a sixth to a quarter of what you'd have kept, and the crew's cash hardly moves, because arguing with you was already costing them. It's a way to pay for hurting somebody. The 25% comes from a real gang's books (see the end).
+**A price war has no winner.** In the runs below it costs you a sixth to a fifth of what you'd have kept, and the crew's cash hardly moves, because arguing with you was already costing them. It's a way to pay for hurting somebody. The 25% comes from a real gang's books (see the end).
 
 ## Deals
 
@@ -182,37 +182,37 @@ Four new kinds of evidence come with this: a rival's tip, a rival's statement, b
 
 ## Twelve weeks beside each crew
 
-`python3 Tools/turf.py` plays 120 runs of twelve in-game weeks for each crew and each way of answering it, as a delivery dealer arriving with $1,500 a week of regulars. Each cell shows what you keep and where your case peaks; 20 is reasonable suspicion and 50 is probable cause.
+`python3 Tools/turf.py` plays 120 runs of twelve in-game weeks for each crew and each way of answering it, on the world map's real blocks. The player is the ladder's delivery dealer, arriving with about a fifth of a neighborhood's customers. The money is what that neighborhood adds: people spend $8,074 a week around Calder, $4,753 in Ropewalk and $2,588 in Pellmoor. Each cell shows what you keep and where your case peaks; 20 is reasonable suspicion and 50 is probable cause.
 
 <!-- turf:ordinary -->
 | Your answer | The Pressers, Stage3 | The Pressers, Update1 | The Twofers, Update1 | The Carpool, Update2 |
 | --- | --- | --- | --- | --- |
-| Stay small | $3,050 / 7 | $3,050 / 7 | $4,695 / 9 | $3,018 / 7 |
-| Keep your side | $8,068 / 18 | $8,068 / 18 | $9,483 / 16 | $8,113 / 19 |
-| Pay the tax |  | $10,764 / 28 | $10,790 / 27 | $10,662 / 29 |
-| Say no | $11,952 / 29 | $12,296 / 35 | $13,364 / 20 | $13,289 / 35 |
-| Price war |  | $9,772 / 34 | $11,028 / 20 | $9,951 / 33 |
-| Call it in |  | $11,426 / 33 | $15,454 / 32 | $12,607 / 33 |
+| Stay small | $2,829 / 7 | $2,829 / 7 | $2,554 / 9 | $551 / 7 |
+| Keep your side | $7,767 / 18 | $7,767 / 18 | $5,313 / 15 | $2,024 / 15 |
+| Pay the tax |  | $10,424 / 28 | $6,159 / 27 | $2,882 / 28 |
+| Say no | $11,587 / 28 | $11,930 / 35 | $7,502 / 19 | $3,576 / 32 |
+| Price war |  | $9,583 / 34 | $6,308 / 20 | $2,912 / 32 |
+| Call it in |  | $11,075 / 33 | $8,610 / 35 | $3,347 / 30 |
 <!-- /turf:ordinary -->
 
-**What this shows.** No answer is best at both money and police risk, beside any crew. *Keep your side* always stays under suspicion and pays more than twice what staying small does, so peace is a real choice and not a consolation. Saying no pays best beside the quiet crews and puts the police on you. Beside the Twofers, saying no pays well *and* barely reaches suspicion, though they rob you in most runs.
+**What this shows.** No answer is best at both money and police risk, beside any crew. *Keep your side* always stays under suspicion and pays more than twice what staying small does, so peace is a real choice and not a consolation. Saying no pays best beside the quiet crews and puts the police on you. Beside the Twofers, saying no pays well *and* stays just under suspicion, though they rob you in most runs.
 
 The same weeks for a careless player, twice as loud, with how often they're raided:
 
 <!-- turf:careless -->
 | Your answer | The Pressers, Update1 | The Twofers, Update1 | The Carpool, Update2 |
 | --- | --- | --- | --- |
-| Stay small | $3,050 / 0.0 | $4,695 / 0.0 | $3,018 / 0.0 |
-| Keep your side | $8,068 / 0.0 | $9,483 / 0.0 | $8,113 / 0.0 |
-| Pay the tax | $2,679 / 1.1 | $4,263 / 0.8 | $1,149 / 1.3 |
-| Say no | $3,539 / 1.2 | $13,301 / 0.0 | $3,704 / 1.3 |
-| Price war | $702 / 1.2 | $10,851 / 0.0 | $2,108 / 1.1 |
-| Call it in | $4,325 / 1.0 | $4,693 / 1.3 | $4,557 / 1.1 |
+| Stay small | $2,829 / 0.0 | $2,554 / 0.0 | $551 / 0.0 |
+| Keep your side | $7,767 / 0.0 | $5,313 / 0.0 | $2,024 / 0.0 |
+| Pay the tax | $2,435 / 1.1 | $1,831 / 0.7 | -$1,434 / 0.9 |
+| Say no | $3,413 / 1.1 | $7,454 / 0.0 | -$110 / 0.8 |
+| Price war | $503 / 1.2 | $5,941 / 0.1 | -$1,755 / 1.0 |
+| Call it in | $4,539 / 0.9 | $680 / 1.4 | $813 / 0.6 |
 <!-- /turf:careless -->
 
 For that player the right answer flips. Beside the Pressers or the Carpool, keep to your side. Beside the Twofers, say no and leave them standing.
 
-**How solid this is.** *Keep to your side* works at every setting tried. The cover beside the Twofers needs a margin, because the detective turns to whoever is ahead: with the Twofers only a little louder than you, small changes swing it either way. So they're set clearly louder. `python3 Tools/turf.py --shake` moves their numbers up and down one at a time, and the careless player who leaves them alone is never raided more than half a time in twelve weeks, against more than once beside the Pressers. What a tip is worth swings much more, because it depends on whether it ends in a raid. Treat that number as open until a playtest.
+**How solid this is.** *Keep to your side* works at every setting tried. The cover beside the Twofers needs a margin, because the detective turns to whoever is ahead: with the Twofers only a little louder than you, small changes swing it either way. So they're set clearly louder. `python3 Tools/turf.py --shake` moves their numbers up and down one at a time, and the careless player who leaves them alone is raided at most 0.6 times in twelve weeks, against 1.1 beside the Pressers. What a tip is worth swings much more, because it depends on whether it ends in a raid. Treat that number as open until a playtest.
 
 When each step lands for a player who says no:
 
@@ -222,8 +222,10 @@ When each step lands for a player who says no:
 | The Pressers, Stage3 | day 14 | day 20 |  |  |  | day 27 |
 | The Pressers, Update1 | day 14 | day 20 | day 27 | day 34 |  | day 27 |
 | The Twofers, Update1 | day 12 | day 18 | day 25 | day 32 | day 42 | day 20 |
-| The Carpool, Update2 | day 14 | day 20 | day 27 | day 34 |  | day 23 |
+| The Carpool, Update2 | day 13 | day 19 | day 26 | day 33 |  | day 22 |
 <!-- /turf:steps -->
+
+At the default 48-minute day a week is about 5.6 hours of play, so the first notice comes about 11 hours into a neighborhood, the first move after 16 to 22, and a robbery after about 34. If a playtest finds that slow, `GrudgePerPointPerDay` is the number to raise.
 
 **What the simulation leaves out:** named regulars, posted crew, respect's bonus to turf, poaching, broken windows, supply squeezes, street tax and shootings. Its police are a simple stand-in for the real case file, good for comparing answers and not for exact strengths. All of it needs a playtest before anyone calls it balanced.
 
