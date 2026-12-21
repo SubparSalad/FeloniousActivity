@@ -29,6 +29,8 @@ CHARACTERS = STORY / "DT_Characters.csv"
 SCENES = STORY / "DT_StoryScenes.csv"
 BARKS = STORY / "DT_Barks.csv"
 TOKENS = STORY / "Tokens.csv"
+# Owned by the economy tables. When it exists, its people must match DT_Characters.
+CUSTOMERS = ROOT / "Data" / "Economy" / "DT_Customers.csv"
 TAGS = STORY / "DT_StoryTags.csv"
 SCRIPT = ROOT / "docs" / "story" / "demo-script.md"
 
@@ -280,6 +282,27 @@ def check(characters, scenes, barks, tokens) -> None:
     for name in tokens:
         if name not in used_tokens:
             warn(f"Tokens.csv {name}", "isn't used by any line")
+
+    check_customers(speakers)
+
+
+def check_customers(speakers: dict[str, dict[str, str]]) -> None:
+    """Every customer in the economy table is a character, with the same name, age and version."""
+    if not CUSTOMERS.exists():
+        return
+    with CUSTOMERS.open(encoding="utf-8", newline="") as f:
+        reader = csv.DictReader(f)
+        shared = [c for c in ("DisplayName", "Age", "Version") if c in (reader.fieldnames or [])]
+        for number, row in enumerate(reader, start=2):
+            name = (row.get("Name") or "").strip()
+            where = f"Economy/DT_Customers.csv line {number} ({name})"
+            if name not in speakers:
+                problem(where, "has no row in DT_Characters with the same Name")
+                continue
+            for column in shared:
+                theirs, ours = (row.get(column) or "").strip(), speakers[name][column]
+                if theirs != ours:
+                    problem(where, f"{column} is {theirs!r} but DT_Characters says {ours!r}; make them match")
 
 
 def tags_csv(scenes) -> str:

@@ -7,7 +7,7 @@ Every line of dialogue in the one-room demo. **v1** to **v6** say which version 
 | Version | Scene lines | Single lines |
 | --- | --- | --- |
 | v1 | 9 | 67 |
-| v2 | 52 | 24 |
+| v2 | 52 | 25 |
 | v3 | 99 | 29 |
 | v4 | 34 | 9 |
 | v5 | 20 | 21 |
@@ -27,11 +27,11 @@ The shady contact. Gives Ash the starter kit, teaches the basics by text, and la
 Regular customer and the heavy user. Retired bus mechanic with a bad back, short on money, the first to ask for credit and the one whose life visibly slips. Saved in the phone as **Lenny**.  
 *Long, polite texts signed "- Lenny". Thinks LOL means lots of love. Has a signature knock. Funny and a little sad, and the game never laughs at him.*
 
-**Kai**, 22 · v1 · `Kai`  
+**Kai**, 26 · v1 · `Kai`  
 Regular customer and Ash's old coworker. They were laid off by the same robot. Steady, loyal, talks too much, brings people. Saved in the phone as **Kai**.  
 *lowercase slang, hype, no emoji. Says "bro", "W", "say less". Loyal for now; the full game can let him rise with Ash or turn (idea #201).*
 
-**Nadia**, 34 · v1 · `Nadia`  
+**Nadia**, 41 · v1 · `Nadia`  
 Regular customer who buys less often and pays more. A paralegal who reads case files all day. Cares about weight, smell and how a bag looks. Saved in the phone as **N.**  
 *Full sentences, correct punctuation, no small talk. Precise times. Weighs everything. Her compliments are also warnings.*
 
@@ -51,16 +51,16 @@ Ash's mother, on the phone. Off work after shoulder surgery, picking up extra sh
 The real plumber, sent by the landlord when Ash's pipe leaks.  
 *Blunt and cheerful. Sees everything, and charges for forgetting it.*
 
-**Tobes**, 26 · v3 · `Stranger`  
+**Tobes**, 29 · v3 · `Stranger`  
 Kai's plus-one. Too curious, too clean. Left ambiguous on purpose.  
 *Eager, flattering, asks how much Ash moves and wants to come in.*
 
-**Nadia's colleague**, 31 · v3 · `Referral`  
-A friend Nadia sends once she trusts Ash. Saved in the phone as **N.'s friend**.  
+**Wren**, 33 · v3 · `Referral`  
+Nadia's friend, a bartender. Nadia sends her once she trusts Ash. Works late, so most visits come after 10 p.m., which the neighbors notice. Saved in the phone as **Wren**.  
 *Polite and nervous. Follows Nadia's rules to the letter.*
 
-**Brett**, 29 · v2 · `Undercover`  
-A buyer who isn't what he says. His tells are the kind news reports describe: too eager, wants in, asks about amounts, never haggles. Saved in the phone as **Brett**.  
+**Mitch**, 38 · v2 · `Undercover`  
+A buyer who isn't what he says. Says he manages a warehouse but can't say which one. His tells are the kind news reports describe: too eager, wants in, asks about amounts, never haggles. Saved in the phone as **Mitch**.  
 *Over-friendly, overpays, asks one question too many.*
 
 **Marjorie**, 61 · v3 · `LennysSister`  
@@ -1511,13 +1511,13 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **Referral** · phone text · v3
 
-- A colleague would like your number. She's discreet. I wouldn't have asked otherwise.
+- A friend would like your number. Wren. She tends bar, so she keeps late hours. She's discreet, or I wouldn't have asked.
 
-### Nadia's colleague
+### Wren
 
 **Order** · phone text · v3
 
-- Hi. Nadia's friend. She said text first, knock once, don't chat. One bag, please?
+- Hi, it's Wren. Nadia's friend. She said text first, knock once, don't chat. One bag after my shift, around {Time}?
 
 **DoorHello** · at the door · v3
 
@@ -1527,7 +1527,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 - Thank you. She was right about you. She's always right. It's exhausting.
 
-### Brett
+### Mitch
 
 **Order** · phone text · v2  
 *The undercover buyer's tells (idea #34), kept at news level: too eager, too curious about quantity, wants inside, won't haggle.*
@@ -1539,6 +1539,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 - Hey! Can I come in? It's kind of exposed out here.
 - Love the setup. Well, the door. Love the door. Can I see the rest?
+- Mitch. I manage a warehouse. Shipping, receiving, boxes. Which one? Oh, you know. The big one.
 
 **Probing** · at the door · v2
 

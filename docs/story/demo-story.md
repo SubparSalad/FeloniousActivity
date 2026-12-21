@@ -18,14 +18,14 @@ Every line is in [the demo script](demo-script.md), and the tables behind it are
 | --- | --- | --- | --- |
 | **Ash**, the main character | 18 | Dry, tired, funny under pressure. Nobody uses pronouns for Ash, so the character can be anyone. | v1 |
 | **Lenny**, regular | 58 | Long polite texts signed "- Lenny". Thinks LOL means lots of love. Has a signature knock. The heavy user whose life visibly slips. | v1 |
-| **Kai**, regular | 22 | Ash's old coworker, laid off by the same robot. lowercase hype. Loyal, talks too much, brings people. | v1 |
-| **Nadia**, regular | 34 | Paralegal. Full sentences, exact times, weighs everything. Her compliments are also warnings. | v1 |
+| **Kai**, regular | 26 | Ash's old coworker, laid off by the same robot. lowercase hype. Loyal, talks too much, brings people. | v1 |
+| **Nadia**, regular | 41 | Paralegal. Full sentences, exact times, weighs everything. Her compliments are also warnings. | v1 |
 | **Mr. Pruitt**, landlord | 63 | MGMT on the phone, in capitals. In person, flat and tired, with a small dog named Lawsuit. Doesn't want to know; wants rent. | v1 texts, v2 at the door |
 | **Doreen**, neighbor in 4A | 67 | Retired mail carrier, true-crime podcasts, a cat named Sergeant. Becomes a lookout or a snitch. | v2 |
 | **Plumber**, the contact | 38 | All lowercase, numbered rules. Friendly until money is late. Had a student before Ash. | v3 |
 | **Mom**, on the phone | 44 | Warm, proud, funny, tired. Mostly voicemails, because Ash doesn't pick up. | v5 |
 
-Bit parts: **Sal** the real plumber, **Tobes** (Kai's too-curious plus-one), **Marjorie** (Lenny's sister), **Brett** (a buyer with too many tells), **Deputy Coombs**, Nadia's colleague, an unknown number, and **R.**, who lived in 4B before Ash. Everyone is an adult.
+Bit parts: **Sal** the real plumber, **Tobes** (Kai's too-curious plus-one), **Marjorie** (Lenny's sister), **Mitch** (a buyer with too many tells), **Deputy Coombs**, **Wren** (Nadia's bartender friend), an unknown number, and **R.**, who lived in 4B before Ash. Everyone is an adult.
 
 ## How it unfolds
 
