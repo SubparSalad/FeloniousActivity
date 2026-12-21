@@ -1,0 +1,2 @@
+Name,InspectionDelayDays,InspectionHour,InspectionOdorLimit,InspectionGrowSeenTimes,KnockHideSeconds,KnockPassedHeatCutPercent,Notes
+Demo,2,10,3,3,30,25,"How the inspection (#300) and the knock (#273) play out. The inspector comes InspectionDelayDays after the notice, at InspectionHour. A room smelling at or above InspectionOdorLimit (0 to 10) fails; a fainter smell passes but adds a share of LandlordSmellsGrow. A grow in sight adds InspectionGrowSeenTimes of it. A knock gives KnockHideSeconds of real time to hide; a clean door takes KnockPassedHeatCutPercent off all heat."

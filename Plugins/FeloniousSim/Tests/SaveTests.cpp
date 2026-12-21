@@ -1,0 +1,1258 @@
+// Automated tests for saving and loading. Run them with: bash Tools/test-sim.sh
+//
+// What they check:
+//   - every value comes back exactly as it was saved, bit for bit;
+//   - a crash at any byte of any write loses at most the change being written;
+//   - damaged files never load broken numbers, and fall back to the backup when they can;
+//   - a save from a newer version is refused and left untouched;
+//   - a plant saved and loaded every few hours grows exactly like one that never was;
+//   - the version one save in Tests/Fixtures still loads (saves must never break).
+
+#include "PlantData.h"
+#include "TestFramework.h"
+
+#include "Growing/PlantModel.h"
+#include "Saving/SaveFields.h"
+#include "Saving/SaveSections.h"
+#include "Saving/SaveStore.h"
+
+#include <cmath>
+#include <cstdint>
+#include <cstdlib>
+#include <cstring>
+#include <filesystem>
+#include <fstream>
+#include <functional>
+#include <limits>
+#include <map>
+#include <sstream>
+#include <string>
+#include <vector>
+
+using namespace SaveSim;
+
+namespace
+{
+	std::string RepoRoot()
+	{
+		const char* FromEnvironment = std::getenv("SIM_REPO_ROOT");
+		return FromEnvironment ? FromEnvironment : ".";
+	}
+
+	const SimTest::FPlantData& Data()
+	{
+		static const SimTest::FPlantData Loaded = SimTest::LoadPlantData(RepoRoot() + "/Data/Growing");
+		return Loaded;
+	}
+
+	bool SameBits(float A, float B)
+	{
+		std::uint32_t BitsA = 0;
+		std::uint32_t BitsB = 0;
+		std::memcpy(&BitsA, &A, 4);
+		std::memcpy(&BitsB, &B, 4);
+		return BitsA == BitsB;
+	}
+
+	bool SameBits(double A, double B)
+	{
+		std::uint64_t BitsA = 0;
+		std::uint64_t BitsB = 0;
+		std::memcpy(&BitsA, &A, 8);
+		std::memcpy(&BitsB, &B, 8);
+		return BitsA == BitsB;
+	}
+
+	// Every float of the plant and batch models. With the size checks in
+	// SaveSections.cpp, this makes sure no field is left out of the save.
+	using FPlantFloat = float PlantSim::FPlant::*;
+	const FPlantFloat PlantFloats[] = {
+		&PlantSim::FPlant::AgeHours, &PlantSim::FPlant::StageHours, &PlantSim::FPlant::Frame,
+		&PlantSim::FPlant::BudGrams, &PlantSim::FPlant::FlowerProgress, &PlantSim::FPlant::Water,
+		&PlantSim::FPlant::RootWetness, &PlantSim::FPlant::Feed, &PlantSim::FPlant::Health,
+		&PlantSim::FPlant::Stress, &PlantSim::FPlant::TipBurn, &PlantSim::FPlant::Legginess,
+		&PlantSim::FPlant::GrowthHours, &PlantSim::FPlant::LastWaterScore, &PlantSim::FPlant::LastFeedScore,
+		&PlantSim::FPlant::LastDailyLight, &PlantSim::FPlant::FlowerStatHours, &PlantSim::FPlant::FlowerCareSum,
+		&PlantSim::FPlant::FlowerStressSum, &PlantSim::FPlant::FlowerLightSum,
+	};
+
+	using FBatchFloat = float PlantSim::FBatch::*;
+	const FBatchFloat BatchFloats[] = {
+		&PlantSim::FBatch::DryGrams, &PlantSim::FBatch::Moisture, &PlantSim::FBatch::PotencyPercent,
+		&PlantSim::FBatch::Care, &PlantSim::FBatch::AromaPotential, &PlantSim::FBatch::Consistency,
+		&PlantSim::FBatch::TrimQuality, &PlantSim::FBatch::DryingHours, &PlantSim::FBatch::DryProgress,
+		&PlantSim::FBatch::DaysToDry, &PlantSim::FBatch::DrySmoothnessScore, &PlantSim::FBatch::AromaKeep,
+		&PlantSim::FBatch::MoldDays, &PlantSim::FBatch::CureHours,
+	};
+
+	// The fields counted here plus the stage fill the whole struct; if a field is
+	// added to the model, these fail along with the size checks.
+	static_assert(sizeof(PlantFloats) / sizeof(PlantFloats[0]) == 20, "list every float of FPlant");
+	static_assert(sizeof(BatchFloats) / sizeof(BatchFloats[0]) == 14, "list every float of FBatch");
+
+	bool SamePlant(const PlantSim::FPlant& A, const PlantSim::FPlant& B)
+	{
+		bool bSame = A.Stage == B.Stage && A.LightHistoryNext == B.LightHistoryNext && A.LightHoursRecorded == B.LightHoursRecorded;
+		for (FPlantFloat Field : PlantFloats)
+		{
+			bSame = bSame && SameBits(A.*Field, B.*Field);
+		}
+		for (int Hour = 0; Hour < PlantSim::HoursPerDay; ++Hour)
+		{
+			bSame = bSame && SameBits(A.LightHistory[Hour], B.LightHistory[Hour]);
+		}
+		return bSame;
+	}
+
+	bool SameBatch(const PlantSim::FBatch& A, const PlantSim::FBatch& B)
+	{
+		bool bSame = A.Stage == B.Stage;
+		for (FBatchFloat Field : BatchFloats)
+		{
+			bSame = bSame && SameBits(A.*Field, B.*Field);
+		}
+		return bSame;
+	}
+
+	// A small, fixed random stream, so every run of the tests is the same.
+	struct FRandom
+	{
+		std::uint64_t State = 0x5EED5EEDu;
+
+		std::uint64_t Next()
+		{
+			State += 0x9E3779B97F4A7C15ull;
+			std::uint64_t Z = State;
+			Z = (Z ^ (Z >> 30)) * 0xBF58476D1CE4E5B9ull;
+			Z = (Z ^ (Z >> 27)) * 0x94D049BB133111EBull;
+			return Z ^ (Z >> 31);
+		}
+
+		std::size_t Below(std::size_t Limit)
+		{
+			return Limit == 0 ? 0 : static_cast<std::size_t>(Next() % Limit);
+		}
+	};
+
+	FSection MakeSection(std::uint16_t Version, const std::string& Text)
+	{
+		FFieldWriter Writer;
+		Writer.WriteString(1, Text);
+		return FSection{ Version, Writer.TakeBytes() };
+	}
+
+	// Files kept in memory. It can also "lose power" part way through: set
+	// CrashBudget, and once that many bytes (a rename or delete counts as one) have
+	// been written, the write in progress stops where it is and every later call fails.
+	class FMemoryStorage : public IStorage
+	{
+	public:
+		std::map<std::string, FBytes> Files;
+		long long CrashBudget = -1; // below 0: never crash
+		bool bCrashed = false;
+		bool bFailAppends = false;   // simulates a full disk for journal writes
+
+		bool Exists(const std::string& Name) override
+		{
+			return !bCrashed && Files.count(Name) == 1;
+		}
+
+		bool Read(const std::string& Name, FBytes& Out) override
+		{
+			if (bCrashed)
+			{
+				return false;
+			}
+			const auto It = Files.find(Name);
+			if (It == Files.end())
+			{
+				return false;
+			}
+			Out = It->second;
+			return true;
+		}
+
+		bool Write(const std::string& Name, const FBytes& Bytes) override
+		{
+			if (bCrashed)
+			{
+				return false;
+			}
+			Files[Name].clear();
+			return AddBytes(Files[Name], Bytes);
+		}
+
+		bool Append(const std::string& Name, const FBytes& Bytes) override
+		{
+			if (bCrashed || bFailAppends)
+			{
+				return false;
+			}
+			return AddBytes(Files[Name], Bytes);
+		}
+
+		bool Rename(const std::string& From, const std::string& To) override
+		{
+			if (bCrashed || Files.count(From) == 0 || !Spend())
+			{
+				return false;
+			}
+			FBytes Moved = std::move(Files[From]);
+			Files.erase(From);
+			Files[To] = std::move(Moved);
+			return true;
+		}
+
+		bool Remove(const std::string& Name) override
+		{
+			if (bCrashed)
+			{
+				return false;
+			}
+			if (Files.count(Name) == 0)
+			{
+				return true;
+			}
+			if (!Spend())
+			{
+				return false;
+			}
+			Files.erase(Name);
+			return true;
+		}
+
+	private:
+		bool Spend()
+		{
+			if (CrashBudget == 0)
+			{
+				bCrashed = true;
+				return false;
+			}
+			if (CrashBudget > 0)
+			{
+				--CrashBudget;
+			}
+			return true;
+		}
+
+		bool AddBytes(FBytes& File, const FBytes& Bytes)
+		{
+			for (std::uint8_t Byte : Bytes)
+			{
+				if (!Spend())
+				{
+					return false;
+				}
+				File.push_back(Byte);
+			}
+			return true;
+		}
+	};
+
+	// Files on the real disk, in a folder of their own. The game's version of this
+	// (in the Unreal subsystem) also makes sure each write reaches the disk.
+	class FDiskStorage : public IStorage
+	{
+	public:
+		explicit FDiskStorage(std::filesystem::path InFolder)
+			: Folder(std::move(InFolder))
+		{
+			std::filesystem::create_directories(Folder);
+		}
+
+		bool Exists(const std::string& Name) override
+		{
+			return std::filesystem::exists(Folder / Name);
+		}
+
+		bool Read(const std::string& Name, FBytes& Out) override
+		{
+			std::ifstream File(Folder / Name, std::ios::binary);
+			if (!File)
+			{
+				return false;
+			}
+			Out.assign(std::istreambuf_iterator<char>(File), std::istreambuf_iterator<char>());
+			return true;
+		}
+
+		bool Write(const std::string& Name, const FBytes& Bytes) override
+		{
+			std::ofstream File(Folder / Name, std::ios::binary | std::ios::trunc);
+			File.write(reinterpret_cast<const char*>(Bytes.data()), static_cast<std::streamsize>(Bytes.size()));
+			File.flush();
+			return static_cast<bool>(File);
+		}
+
+		bool Append(const std::string& Name, const FBytes& Bytes) override
+		{
+			std::ofstream File(Folder / Name, std::ios::binary | std::ios::app);
+			File.write(reinterpret_cast<const char*>(Bytes.data()), static_cast<std::streamsize>(Bytes.size()));
+			File.flush();
+			return static_cast<bool>(File);
+		}
+
+		bool Rename(const std::string& From, const std::string& To) override
+		{
+			std::error_code Error;
+			std::filesystem::rename(Folder / From, Folder / To, Error);
+			return !Error;
+		}
+
+		bool Remove(const std::string& Name) override
+		{
+			std::error_code Error;
+			std::filesystem::remove(Folder / Name, Error);
+			return !Error && !std::filesystem::exists(Folder / Name);
+		}
+
+		std::filesystem::path Folder;
+	};
+
+	// Opens a save on the given files, as the game does when it starts.
+	FSections Reopen(FMemoryStorage& Disk, FLoadReport* OutReport = nullptr)
+	{
+		FMemoryStorage Restarted;
+		Restarted.Files = Disk.Files;
+		FSaveStore Store(Restarted, "Run");
+		const FLoadReport Report = Store.Load(&CheckVersions);
+		if (OutReport != nullptr)
+		{
+			*OutReport = Report;
+		}
+		Disk.Files = Restarted.Files;
+		return Store.All();
+	}
+
+	std::string Describe(const FSections& Sections)
+	{
+		std::string Text;
+		for (const auto& [Id, Section] : Sections)
+		{
+			Text += std::to_string(Id.Type) + "/" + Id.Key + " v" + std::to_string(Section.Version) + " (" + std::to_string(Section.Payload.size()) + " bytes); ";
+		}
+		return Text.empty() ? "nothing" : Text;
+	}
+
+	// ---- The plant, grown the way a careful player would ----
+
+	struct FPot
+	{
+		PlantSim::FPlant Plant;
+		PlantSim::FLamp Lamp{ 0.35f, 40.f, 25.f }; // the starter lamp
+		int LightHours = 18;
+	};
+
+	void TendOneHour(FPot& Pot, const PlantSim::FStrain& Strain, const PlantSim::FRules& Rules, int Hour)
+	{
+		if (Pot.Plant.Water < 0.35f)
+		{
+			PlantSim::Water(Pot.Plant, Rules, 0.8f);
+		}
+		if (Strain.FloweringType == PlantSim::EFloweringType::Photoperiod && Pot.Plant.Stage == PlantSim::EStage::Vegetative
+			&& Pot.Plant.StageHours >= Strain.VegDays * PlantSim::HoursPerDay)
+		{
+			Pot.LightHours = 12;
+		}
+		const bool bLampOn = Hour % PlantSim::HoursPerDay < Pot.LightHours;
+		const float Distance = Pot.Lamp.BestDistanceCm; // the lamp is kept at its best height
+		PlantSim::AdvanceGameHour(Pot.Plant, Strain, Rules, PlantSim::LightAtCanopy(Pot.Lamp, bLampOn, Distance));
+	}
+
+	// Saves the pot into a store on memory files, closes it, opens a new one and loads the pot back.
+	PlantSim::FPlant SaveAndLoadPlant(const PlantSim::FPlant& Plant, FMemoryStorage& Disk)
+	{
+		FPlantSave Pot;
+		Pot.bHasPlant = true;
+		Pot.StrainRow = "Strain";
+		Pot.RulesRow = "Rules";
+		Pot.Plant = Plant;
+		{
+			FSaveStore Store(Disk, "Run");
+			Store.Load(&CheckVersions);
+			EXPECT_TRUE(Store.Put(Section::Plant, "Pot1", WritePlant(Pot)), "the pot was saved");
+		}
+		const FSections Loaded = Reopen(Disk);
+		const auto It = Loaded.find(FSectionId{ Section::Plant, "Pot1" });
+		FPlantSave Back;
+		std::string Problem;
+		EXPECT_TRUE(It != Loaded.end() && ReadPlant(It->second, Back, Problem), "the pot loaded back: " + Problem);
+		return Back.Plant;
+	}
+
+	FBytes ReadHexFile(const std::string& Path, bool& bOk)
+	{
+		std::ifstream File(Path);
+		bOk = static_cast<bool>(File);
+		FBytes Bytes;
+		std::string Token;
+		while (File >> Token)
+		{
+			if (Token.size() != 2)
+			{
+				bOk = false;
+				break;
+			}
+			Bytes.push_back(static_cast<std::uint8_t>(std::stoul(Token, nullptr, 16)));
+		}
+		return Bytes;
+	}
+}
+
+// ---------------------------------------------------------------------------
+// Tagged fields
+// ---------------------------------------------------------------------------
+
+SIM_TEST("every kind of saved value comes back exactly as it was written")
+{
+	const float Floats[] = { 0.f, -0.f, 1.f / 3.f, std::numeric_limits<float>::denorm_min(), -1e30f, 1e-30f };
+	FFieldWriter Nested;
+	Nested.WriteInt32(1, -7);
+	Nested.WriteString(2, "inside");
+
+	FFieldWriter Writer;
+	Writer.WriteBool(1, true);
+	Writer.WriteBool(2, false);
+	Writer.WriteInt32(3, std::numeric_limits<std::int32_t>::min());
+	Writer.WriteInt64(4, -1234567890123456789LL);
+	Writer.WriteUInt64(5, std::numeric_limits<std::uint64_t>::max());
+	Writer.WriteFloat(6, 0.1f);
+	Writer.WriteDouble(7, 0.1);
+	Writer.WriteString(8, std::string("Short Notice \xE2\x80\x94 caf\xC3\xA9 \0 end", 25));
+	Writer.WriteString(9, "");
+	Writer.WriteFloats(10, Floats, 6);
+	Writer.WriteObject(11, Nested);
+
+	const FFieldReader Reader(Writer.Bytes());
+	EXPECT_TRUE(Reader.IsValid(), "the fields read back as valid");
+	bool True = false;
+	bool False = true;
+	std::int32_t Int32 = 0;
+	std::int64_t Int64 = 0;
+	std::uint64_t UInt64 = 0;
+	float Float = 0.f;
+	double Double = 0.0;
+	std::string Text;
+	std::string Empty = "not empty";
+	float FloatsBack[6] = {};
+	FFieldReader NestedBack;
+	EXPECT_TRUE(Reader.ReadBool(1, True) && True, "true");
+	EXPECT_TRUE(Reader.ReadBool(2, False) && !False, "false");
+	EXPECT_TRUE(Reader.ReadInt32(3, Int32) && Int32 == std::numeric_limits<std::int32_t>::min(), "the smallest int32");
+	EXPECT_TRUE(Reader.ReadInt64(4, Int64) && Int64 == -1234567890123456789LL, "a large negative int64");
+	EXPECT_TRUE(Reader.ReadUInt64(5, UInt64) && UInt64 == std::numeric_limits<std::uint64_t>::max(), "the largest uint64 (a random stream's state)");
+	EXPECT_TRUE(Reader.ReadFloat(6, Float) && SameBits(Float, 0.1f), "a float, bit for bit");
+	EXPECT_TRUE(Reader.ReadDouble(7, Double) && SameBits(Double, 0.1), "a double, bit for bit");
+	EXPECT_TRUE(Reader.ReadString(8, Text) && Text == std::string("Short Notice \xE2\x80\x94 caf\xC3\xA9 \0 end", 25), "UTF-8 text with a zero byte inside");
+	EXPECT_TRUE(Reader.ReadString(9, Empty) && Empty.empty(), "empty text");
+	EXPECT_TRUE(Reader.ReadFloats(10, FloatsBack, 6) == 6, "six floats");
+	for (int Index = 0; Index < 6; ++Index)
+	{
+		EXPECT_TRUE(SameBits(FloatsBack[Index], Floats[Index]), "float list entry " + std::to_string(Index) + ", bit for bit (signed zero and tiny numbers too)");
+	}
+	EXPECT_TRUE(Reader.ReadObject(11, NestedBack) && NestedBack.IsValid(), "a nested object");
+	NestedBack.ReadInt32(1, Int32);
+	NestedBack.ReadString(2, Text);
+	EXPECT_TRUE(Int32 == -7 && Text == "inside", "the nested object's fields");
+	EXPECT_TRUE(Reader.FieldCount() == 11, "eleven fields");
+}
+
+SIM_TEST("missing fields keep their defaults, and fields or types this version doesn't know are skipped")
+{
+	FFieldWriter Writer;
+	Writer.WriteInt32(1, 5);
+	Writer.WriteFloat(500, 9.f); // a field from a later version
+	FBytes Bytes = Writer.TakeBytes();
+	// A field of a type added in a later version (type 200, 3 bytes).
+	const std::uint8_t FutureField[] = { 2, 0, 200, 3, 0, 0, 0, 0xAA, 0xBB, 0xCC };
+	Bytes.insert(Bytes.end(), std::begin(FutureField), std::end(FutureField));
+
+	const FFieldReader Reader(Bytes);
+	EXPECT_TRUE(Reader.IsValid(), "fields from a later version don't make the section invalid");
+	std::int32_t Known = 0;
+	float Missing = 42.f;
+	EXPECT_TRUE(Reader.ReadInt32(1, Known) && Known == 5, "the known field reads");
+	EXPECT_TRUE(!Reader.ReadFloat(3, Missing) && Missing == 42.f, "a missing field keeps its default");
+	EXPECT_TRUE(!Reader.Has(2), "a field of an unknown type is skipped");
+	EXPECT_TRUE(Reader.Has(500), "an unknown field number is still stepped over cleanly");
+}
+
+SIM_TEST("a field saved as a different type counts as missing instead of being misread")
+{
+	FFieldWriter Writer;
+	Writer.WriteFloat(1, 2.5f);
+	const FFieldReader Reader(Writer.Bytes());
+	std::int32_t AsInt = 77;
+	std::string AsText = "default";
+	EXPECT_TRUE(!Reader.ReadInt32(1, AsInt) && AsInt == 77, "a float isn't read as an int");
+	EXPECT_TRUE(!Reader.ReadString(1, AsText) && AsText == "default", "a float isn't read as text");
+}
+
+SIM_TEST("a repeated field reads back as a list in order, and a single read takes the last copy")
+{
+	FFieldWriter Writer;
+	for (int Index = 0; Index < 300; ++Index)
+	{
+		FFieldWriter Mark;
+		Mark.WriteString(1, "SmellLeak");
+		Mark.WriteInt64(2, 420 + Index * 60);
+		Writer.WriteObject(5, Mark);
+		Writer.WriteString(6, "Level" + std::to_string(Index));
+	}
+	const FFieldReader Reader(Writer.Bytes());
+	const std::vector<FFieldReader> Marks = Reader.ReadObjects(5);
+	const std::vector<std::string> Levels = Reader.ReadStrings(6);
+	EXPECT_TRUE(Marks.size() == 300 && Levels.size() == 300, "300 copies of each come back");
+	bool bInOrder = true;
+	for (std::size_t Index = 0; Index < Marks.size(); ++Index)
+	{
+		std::int64_t Minute = 0;
+		Marks[Index].ReadInt64(2, Minute);
+		bInOrder = bInOrder && Minute == 420 + static_cast<std::int64_t>(Index) * 60 && Levels[Index] == "Level" + std::to_string(Index);
+	}
+	EXPECT_TRUE(bInOrder, "the copies are in the order they were written");
+	std::string Last;
+	EXPECT_TRUE(Reader.ReadString(6, Last) && Last == "Level299", "a single read takes the last copy");
+}
+
+SIM_TEST("cut-off or random bytes in a section never read out of bounds")
+{
+	FFieldWriter Writer;
+	Writer.WriteString(1, "abc");
+	Writer.WriteFloat(2, 1.f);
+	Writer.WriteInt64(3, 9);
+	const FBytes Full = Writer.Bytes();
+	int ValidCuts = 0;
+	for (std::size_t Length = 0; Length < Full.size(); ++Length)
+	{
+		const FFieldReader Cut(Full.data(), Length);
+		ValidCuts += Cut.IsValid() ? 1 : 0;
+	}
+	EXPECT_TRUE(ValidCuts == 3, "only cuts between whole fields are valid (got " + std::to_string(ValidCuts) + ")");
+
+	FRandom Random;
+	for (int Round = 0; Round < 20000; ++Round)
+	{
+		FBytes Noise(Random.Below(64));
+		for (std::uint8_t& Byte : Noise)
+		{
+			Byte = static_cast<std::uint8_t>(Random.Next());
+		}
+		const FFieldReader Reader(Noise);
+		std::string Text;
+		float Floats[4];
+		Reader.ReadString(static_cast<std::uint16_t>(Random.Below(4)), Text);
+		Reader.ReadFloats(static_cast<std::uint16_t>(Random.Below(4)), Floats, 4);
+		Reader.ReadObjects(static_cast<std::uint16_t>(Random.Below(4)));
+
+		FSections Sections;
+		std::uint64_t Sequence = 0;
+		DecodeSnapshot(Noise, Sections, Sequence);
+	}
+	EXPECT_TRUE(true, "20,000 random inputs read without a crash");
+}
+
+SIM_TEST("the checksum is the standard CRC-32")
+{
+	const char* Text = "123456789";
+	EXPECT_TRUE(Crc32(reinterpret_cast<const std::uint8_t*>(Text), 9) == 0xCBF43926u, "CRC-32 of 123456789 is CBF43926");
+	EXPECT_TRUE(Crc32(nullptr, 0) == 0u, "CRC-32 of nothing is 0");
+}
+
+// ---------------------------------------------------------------------------
+// The store: files on disk
+// ---------------------------------------------------------------------------
+
+SIM_TEST("a save comes back exactly after closing and reopening the game")
+{
+	FMemoryStorage Disk;
+	FSections Expected;
+	{
+		FSaveStore Store(Disk, "Run");
+		const FLoadReport First = Store.Load(&CheckVersions);
+		EXPECT_TRUE(First.bLoaded && First.bCanWrite && !First.bFoundSave, "a first start makes an empty save");
+		for (int Index = 0; Index < 20; ++Index)
+		{
+			const std::string Key = "Thing" + std::to_string(Index % 7);
+			const FSection Section = MakeSection(1, "value " + std::to_string(Index));
+			EXPECT_TRUE(Store.Put(static_cast<std::uint16_t>(100 + Index % 3), Key, Section), "put " + std::to_string(Index));
+			Expected[FSectionId{ static_cast<std::uint16_t>(100 + Index % 3), Key }] = Section;
+		}
+	}
+	FLoadReport Report;
+	const FSections Loaded = Reopen(Disk, &Report);
+	EXPECT_TRUE(Report.bLoaded && Report.bFoundSave && Report.Problem.empty() && Report.Notes.empty(), "the save loads cleanly");
+	EXPECT_TRUE(Report.JournalRecordsApplied == 20, "all 20 changes came from the journal");
+	EXPECT_TRUE(Loaded == Expected, "the loaded save is " + Describe(Loaded) + " but should be " + Describe(Expected));
+}
+
+SIM_TEST("the newest copy of a section wins, deleted sections stay deleted, and unchanged writes cost nothing")
+{
+	FMemoryStorage Disk;
+	FSaveStore Store(Disk, "Run");
+	Store.Load();
+	Store.Put(30, "", MakeSection(1, "cash 6000"));
+	Store.Put(30, "", MakeSection(1, "cash 9500"));
+	Store.Put(11, "Tray1", MakeSection(1, "buds"));
+	Store.Remove(11, "Tray1");
+	const std::size_t Before = Store.JournalBytes();
+	const std::uint64_t SequenceBefore = Store.LastSequence();
+	EXPECT_TRUE(Store.Put(30, "", MakeSection(1, "cash 9500")), "writing the same section again succeeds");
+	EXPECT_TRUE(Store.Remove(11, "Tray1"), "deleting a section that is already gone succeeds");
+	EXPECT_TRUE(Store.JournalBytes() == Before && Store.LastSequence() == SequenceBefore, "and writes nothing");
+
+	const FSections Loaded = Reopen(Disk);
+	EXPECT_TRUE(Loaded.size() == 1, "one section is left: " + Describe(Loaded));
+	EXPECT_TRUE(Loaded.count(FSectionId{ 30, "" }) == 1 && Loaded.at(FSectionId{ 30, "" }) == MakeSection(1, "cash 9500"), "the cash is the newest value");
+}
+
+SIM_TEST("compacting keeps everything, empties the journal and keeps the old snapshot as a backup")
+{
+	FMemoryStorage Disk;
+	FSaveStore Store(Disk, "Run");
+	Store.Load();
+	Store.Put(2, "", MakeSection(1, "day 1"));
+	EXPECT_TRUE(Store.Compact(), "the first compaction works");
+	Store.Put(2, "", MakeSection(1, "day 2"));
+	Store.Put(10, "Pot1", MakeSection(1, "seedling"));
+	EXPECT_TRUE(Store.Compact(), "the second compaction works");
+	EXPECT_TRUE(Store.JournalBytes() == 8 && Disk.Files.at("Run.fajournal").size() == 8, "the journal holds only its header");
+	EXPECT_TRUE(Disk.Files.count("Run.fasave.backup") == 1 && Disk.Files.count("Run.fasave.next") == 0, "the old snapshot became the backup");
+
+	FSections BackupSections;
+	std::uint64_t BackupSequence = 0;
+	EXPECT_TRUE(DecodeSnapshot(Disk.Files.at("Run.fasave.backup"), BackupSections, BackupSequence) == EDecode::Ok, "the backup is a good snapshot");
+	EXPECT_TRUE(BackupSections.at(FSectionId{ 2, "" }) == MakeSection(1, "day 1"), "the backup holds day 1");
+
+	const FSections Loaded = Reopen(Disk);
+	EXPECT_TRUE(Loaded.size() == 2 && Loaded.at(FSectionId{ 2, "" }) == MakeSection(1, "day 2"), "the save holds day 2 and the pot");
+
+	// A long journal compacts by itself.
+	FMemoryStorage Disk2;
+	FSaveStore Small(Disk2, "Run");
+	Small.Load();
+	Small.SetCompactAtJournalBytes(400);
+	for (int Hour = 0; Hour < 100; ++Hour)
+	{
+		Small.Put(2, "", MakeSection(1, "hour " + std::to_string(Hour)));
+		EXPECT_TRUE(Small.JournalBytes() <= 400, "the journal stays under its limit");
+	}
+	EXPECT_TRUE(Reopen(Disk2).at(FSectionId{ 2, "" }) == MakeSection(1, "hour 99"), "the last hour survives the automatic compactions");
+}
+
+SIM_TEST("a crash at any byte of any write loses at most the action being written, and a sale is never half saved")
+{
+	// One play session's worth of changes, including compactions and deletions.
+	struct FStep
+	{
+		int Kind; // 0 put, 1 remove, 2 compact, 3 a sale: put the cash and remove the bag together
+		std::uint16_t Type;
+		std::string Key;
+		std::string Text;
+	};
+	const std::vector<FStep> Script = {
+		{ 0, 1, "", "run info" }, { 0, 2, "", "minute 420" }, { 0, 10, "Pot1", "seed" },
+		{ 0, 2, "", "minute 480" }, { 0, 10, "Pot1", "sprout" }, { 2, 0, "", "" },
+		{ 0, 20, "Bag1", "3.5 g" }, { 0, 20, "Bag2", "7 g" }, { 3, 30, "Bag1", "cash 95" },
+		{ 0, 2, "", "minute 1500" }, { 2, 0, "", "" }, { 3, 30, "Bag2", "cash 160" },
+		{ 0, 10, "Pot1", "replanted" }, { 1, 10, "Pot1", "" }, { 0, 2, "", "minute 1560" },
+	};
+	const auto Run = [](FSaveStore& Store, const FStep& Step, FSections* Expected)
+	{
+		if (Step.Kind == 0)
+		{
+			if (Expected != nullptr)
+			{
+				(*Expected)[FSectionId{ Step.Type, Step.Key }] = MakeSection(1, Step.Text);
+			}
+			return Store.Put(Step.Type, Step.Key, MakeSection(1, Step.Text));
+		}
+		if (Step.Kind == 1)
+		{
+			if (Expected != nullptr)
+			{
+				Expected->erase(FSectionId{ Step.Type, Step.Key });
+			}
+			return Store.Remove(Step.Type, Step.Key);
+		}
+		if (Step.Kind == 3)
+		{
+			std::vector<FChange> Sale(2);
+			Sale[0].Id = FSectionId{ Step.Type, "" };
+			Sale[0].Section = MakeSection(1, Step.Text);
+			Sale[1].Id = FSectionId{ 20, Step.Key };
+			Sale[1].bRemove = true;
+			if (Expected != nullptr)
+			{
+				(*Expected)[Sale[0].Id] = Sale[0].Section;
+				Expected->erase(Sale[1].Id);
+			}
+			return Store.Apply(std::move(Sale));
+		}
+		return Store.Compact();
+	};
+
+	// Total bytes the whole script writes, to try a crash at every one of them.
+	long long TotalUnits = 0;
+	{
+		FMemoryStorage Counter;
+		Counter.CrashBudget = 1LL << 40;
+		FSaveStore Store(Counter, "Run");
+		Store.Load(&CheckVersions);
+		for (const FStep& Step : Script)
+		{
+			Run(Store, Step, nullptr);
+		}
+		TotalUnits = (1LL << 40) - Counter.CrashBudget;
+	}
+	EXPECT_GT(TotalUnits, 500, "the script writes enough to be a real test");
+
+	int Failures = 0;
+	for (long long Budget = 0; Budget <= TotalUnits; ++Budget)
+	{
+		FMemoryStorage Disk;
+		Disk.CrashBudget = Budget;
+		FSections Done;       // every change whose write finished
+		FSections WithCrashed; // the same plus the change that was being written
+		{
+			FSaveStore Store(Disk, "Run");
+			Store.Load(&CheckVersions);
+			for (const FStep& Step : Script)
+			{
+				if (Disk.bCrashed)
+				{
+					break;
+				}
+				WithCrashed = Done;
+				const bool bOk = Run(Store, Step, &WithCrashed);
+				if (bOk && !Disk.bCrashed)
+				{
+					Done = WithCrashed;
+				}
+			}
+		}
+
+		// The power comes back and the game starts again.
+		FLoadReport Report;
+		const FSections Loaded = Reopen(Disk, &Report);
+		const bool bGood = Report.bLoaded && Report.bCanWrite && (Loaded == Done || Loaded == WithCrashed);
+
+		// And the save keeps working afterwards.
+		Disk.bCrashed = false;
+		Disk.CrashBudget = -1;
+		FSaveStore After(Disk, "Run");
+		After.Load(&CheckVersions);
+		After.Put(99, "after", MakeSection(1, "after the crash"));
+		const FSections Final = Reopen(Disk);
+		const bool bKeepsWorking = Final.count(FSectionId{ 99, "after" }) == 1 && Final.size() == Loaded.size() + 1;
+
+		if ((!bGood || !bKeepsWorking) && ++Failures <= 3)
+		{
+			SimTest::Fail(__FILE__, __LINE__, "crash after " + std::to_string(Budget) + " bytes: loaded " + Describe(Loaded)
+				+ " but expected " + Describe(Done) + (Report.Problem.empty() ? "" : " (" + Report.Problem + ")")
+				+ (bKeepsWorking ? "" : "; the save stopped working afterwards"));
+		}
+	}
+	EXPECT_TRUE(Failures == 0, std::to_string(Failures) + " of " + std::to_string(TotalUnits + 1) + " crash points lost or broke the save");
+}
+
+SIM_TEST("a damaged byte anywhere in the journal never loads a broken save")
+{
+	FMemoryStorage Disk;
+	std::vector<FSections> States; // the save after each change
+	{
+		FSaveStore Store(Disk, "Run");
+		Store.Load();
+		Store.Put(2, "", MakeSection(1, "minute 420"));
+		Store.Compact();
+		States.push_back(Store.All());
+		for (int Index = 0; Index < 8; ++Index)
+		{
+			if (Index == 5)
+			{
+				Store.Remove(2, "");
+			}
+			else
+			{
+				Store.Put(static_cast<std::uint16_t>(10 + Index % 2), "Pot" + std::to_string(Index % 3), MakeSection(1, "change " + std::to_string(Index)));
+			}
+			States.push_back(Store.All());
+		}
+	}
+	const FBytes Journal = Disk.Files.at("Run.fajournal");
+	int Bad = 0;
+	for (std::size_t Position = 0; Position < Journal.size(); ++Position)
+	{
+		for (std::uint8_t Flip : { std::uint8_t(0x01), std::uint8_t(0x80), std::uint8_t(0xFF) })
+		{
+			FMemoryStorage Damaged;
+			Damaged.Files = Disk.Files;
+			Damaged.Files["Run.fajournal"][Position] ^= Flip;
+			FLoadReport Report;
+			const FSections Loaded = Reopen(Damaged, &Report);
+			bool bIsAnEarlierState = false;
+			for (const FSections& State : States)
+			{
+				bIsAnEarlierState = bIsAnEarlierState || Loaded == State;
+			}
+			if (!Report.bLoaded || !bIsAnEarlierState)
+			{
+				++Bad;
+			}
+		}
+	}
+	EXPECT_TRUE(Bad == 0, std::to_string(Bad) + " damaged journals loaded something that was never saved");
+}
+
+SIM_TEST("a damaged snapshot falls back to the backup without mixing in newer changes")
+{
+	FMemoryStorage Disk;
+	{
+		FSaveStore Store(Disk, "Run");
+		Store.Load();
+		Store.Put(10, "Pot1", MakeSection(1, "seedling"));
+		Store.Put(30, "", MakeSection(1, "cash 60"));
+		Store.Compact(); // backup: empty; snapshot: seedling, 60
+		Store.Put(10, "Pot1", MakeSection(1, "flowering"));
+		Store.Put(30, "", MakeSection(1, "cash 95"));
+		Store.Compact(); // backup: seedling, 60; snapshot: flowering, 95
+		Store.Put(30, "", MakeSection(1, "cash 120")); // journal
+	}
+	Disk.Files["Run.fasave"][20] ^= 0x10;
+
+	FLoadReport Report;
+	const FSections Loaded = Reopen(Disk, &Report);
+	EXPECT_TRUE(Report.bLoaded && Report.SnapshotFile == "Run.fasave.backup", "the backup was used");
+	EXPECT_TRUE(Loaded.size() == 2 && Loaded.at(FSectionId{ 10, "Pot1" }) == MakeSection(1, "seedling")
+		&& Loaded.at(FSectionId{ 30, "" }) == MakeSection(1, "cash 60"), "the backup is loaded as it was: " + Describe(Loaded));
+	EXPECT_TRUE(Report.Notes.size() >= 2, "the log says what happened");
+
+	// Both snapshots damaged: refuse, and change nothing.
+	FMemoryStorage Broken;
+	{
+		FSaveStore Store(Broken, "Run");
+		Store.Load();
+		Store.Put(30, "", MakeSection(1, "cash 60"));
+		Store.Compact();
+		Store.Put(30, "", MakeSection(1, "cash 95"));
+		Store.Compact();
+	}
+	Broken.Files["Run.fasave"][12] ^= 0x01;
+	Broken.Files["Run.fasave.backup"][12] ^= 0x01;
+	const auto FilesBefore = Broken.Files;
+	FSaveStore Store(Broken, "Run");
+	const FLoadReport Refused = Store.Load(&CheckVersions);
+	EXPECT_TRUE(!Refused.bLoaded && !Refused.Problem.empty() && !Store.CanWrite(), "a save with no good snapshot is refused");
+	EXPECT_TRUE(!Store.Put(30, "", MakeSection(1, "cash 0")), "and nothing can be written over it");
+	EXPECT_TRUE(Broken.Files == FilesBefore, "the damaged files are left exactly as they were");
+}
+
+SIM_TEST("a save from a newer version of the game is refused and left untouched")
+{
+	// The file layout is newer.
+	FMemoryStorage Disk;
+	{
+		FSaveStore Store(Disk, "Run");
+		Store.Load();
+		Store.Put(2, "", MakeSection(1, "minute 420"));
+		Store.Compact();
+	}
+	FBytes& Snapshot = Disk.Files["Run.fasave"];
+	Snapshot[4] = static_cast<std::uint8_t>(FileFormatVersion + 1);
+	Snapshot.resize(Snapshot.size() - 4);
+	const std::uint32_t Checksum = Crc32(Snapshot.data(), Snapshot.size());
+	for (int Shift = 0; Shift < 32; Shift += 8)
+	{
+		Snapshot.push_back(static_cast<std::uint8_t>((Checksum >> Shift) & 0xFFu));
+	}
+	auto FilesBefore = Disk.Files;
+	{
+		FSaveStore Store(Disk, "Run");
+		const FLoadReport Report = Store.Load(&CheckVersions);
+		EXPECT_TRUE(!Report.bLoaded && Report.Problem.find("newer version") != std::string::npos, "a newer file layout is refused: " + Report.Problem);
+		EXPECT_TRUE(!Store.Put(2, "", MakeSection(1, "minute 0")), "and can't be written over");
+	}
+	EXPECT_TRUE(Disk.Files == FilesBefore, "the files are untouched");
+
+	// A section is newer.
+	FMemoryStorage Disk2;
+	{
+		FSaveStore Store(Disk2, "Run");
+		Store.Load();
+		FSection Future = WritePlant(FPlantSave{});
+		Future.Version = PlantVersion + 1;
+		Store.Put(Section::Plant, "Pot1", Future);
+	}
+	FilesBefore = Disk2.Files;
+	{
+		FSaveStore Store(Disk2, "Run");
+		const FLoadReport Report = Store.Load(&CheckVersions);
+		EXPECT_TRUE(!Report.bLoaded && Report.Problem.find("newer version") != std::string::npos, "a newer plant section is refused: " + Report.Problem);
+		EXPECT_TRUE(!Store.CanWrite(), "and can't be written over");
+	}
+	EXPECT_TRUE(Disk2.Files == FilesBefore, "the files are untouched");
+
+	FPlantSave Pot;
+	std::string Problem;
+	FSection Future = WritePlant(FPlantSave{});
+	Future.Version = PlantVersion + 1;
+	EXPECT_TRUE(!ReadPlant(Future, Pot, Problem) && !Problem.empty(), "the plant reader refuses a newer plant too");
+}
+
+SIM_TEST("sections this version doesn't know are kept through loads and compactions")
+{
+	FMemoryStorage Disk;
+	const FSection Unknown = MakeSection(3, "from a system this build doesn't have");
+	{
+		FSaveStore Store(Disk, "Run");
+		Store.Load();
+		Store.Put(777, "Somewhere", Unknown);
+		Store.Compact();
+	}
+	Reopen(Disk);
+	const FSections Loaded = Reopen(Disk);
+	EXPECT_TRUE(Loaded.count(FSectionId{ 777, "Somewhere" }) == 1 && Loaded.at(FSectionId{ 777, "Somewhere" }) == Unknown, "the unknown section is unchanged");
+}
+
+SIM_TEST("damaged sizes in the journal can't make the loader read or allocate too much")
+{
+	FMemoryStorage Disk;
+	{
+		FSaveStore Store(Disk, "Run");
+		Store.Load();
+		Store.Put(2, "", MakeSection(1, "minute 420"));
+	}
+	const std::uint8_t Huge[] = { 0xF0, 0xFF, 0xFF, 0xFF, 0, 0, 0, 0, 1, 2, 3 };
+	FBytes& Journal = Disk.Files["Run.fajournal"];
+	Journal.insert(Journal.end(), std::begin(Huge), std::end(Huge));
+	FLoadReport Report;
+	const FSections Loaded = Reopen(Disk, &Report);
+	EXPECT_TRUE(Report.bLoaded && Loaded.size() == 1 && Report.JournalBytesDropped == sizeof(Huge), "the bad record is dropped and the rest kept");
+}
+
+SIM_TEST("deleting the save starts an empty one")
+{
+	FMemoryStorage Disk;
+	FSaveStore Store(Disk, "Run");
+	Store.Load();
+	Store.Put(30, "", MakeSection(1, "cash 60"));
+	Store.Compact();
+	Store.Put(30, "", MakeSection(1, "cash 95"));
+	EXPECT_TRUE(Store.DeleteSave(), "the save is deleted");
+	EXPECT_TRUE(Store.All().empty() && Store.CanWrite(), "the new save is empty and writable");
+	EXPECT_TRUE(Disk.Files.count("Run.fasave.backup") == 0, "the backup went too");
+	FLoadReport Report;
+	EXPECT_TRUE(Reopen(Disk, &Report).empty() && Report.bLoaded, "an empty save loads");
+}
+
+SIM_TEST("several changes saved as one action come back together")
+{
+	FMemoryStorage Disk;
+	FSaveStore Store(Disk, "Run");
+	Store.Load();
+	Store.Put(20, "Bag1", MakeSection(1, "3.5 g"));
+	Store.Put(30, "", MakeSection(1, "cash 60"));
+	const std::uint64_t Before = Store.LastSequence();
+	std::vector<FChange> Sale(3);
+	Sale[0].Id = FSectionId{ 30, "" };
+	Sale[0].Section = MakeSection(1, "cash 95");
+	Sale[1].Id = FSectionId{ 20, "Bag1" };
+	Sale[1].bRemove = true;
+	Sale[2].Id = FSectionId{ 20, "NeverExisted" };
+	Sale[2].bRemove = true;
+	EXPECT_TRUE(Store.Apply(Sale), "the sale is saved");
+	EXPECT_TRUE(Store.LastSequence() == Before + 1, "as one journal record");
+	const FSections Loaded = Reopen(Disk);
+	EXPECT_TRUE(Loaded.size() == 1 && Loaded.at(FSectionId{ 30, "" }) == MakeSection(1, "cash 95"), "cash in and bag out: " + Describe(Loaded));
+	EXPECT_TRUE(Store.Apply({}), "an empty action is fine");
+	EXPECT_TRUE(Store.LastSequence() == Before + 1, "and writes nothing");
+}
+
+SIM_TEST("a full disk loses no change: the next write saves everything in a fresh snapshot")
+{
+	FMemoryStorage Disk;
+	FSaveStore Store(Disk, "Run");
+	Store.Load();
+	Store.Put(30, "", MakeSection(1, "cash 60"));
+	Disk.bFailAppends = true;
+	EXPECT_TRUE(!Store.Put(30, "", MakeSection(1, "cash 95")), "the failed write is reported");
+	Disk.bFailAppends = false;
+	EXPECT_TRUE(Store.Put(10, "Pot1", MakeSection(1, "seedling")), "the next write works");
+	const FSections Loaded = Reopen(Disk);
+	EXPECT_TRUE(Loaded.at(FSectionId{ 30, "" }) == MakeSection(1, "cash 95") && Loaded.count(FSectionId{ 10, "Pot1" }) == 1, "both changes are in the save");
+}
+
+SIM_TEST("the store works the same on real files on disk")
+{
+	const std::filesystem::path Folder = std::filesystem::temp_directory_path() / ("felonious-save-test-" + std::to_string(std::rand()));
+	std::filesystem::remove_all(Folder);
+	{
+		FDiskStorage Disk(Folder);
+		FSaveStore Store(Disk, "Run");
+		EXPECT_TRUE(Store.Load(&CheckVersions).bCanWrite, "a new save is made on disk");
+		Store.Put(2, "", MakeSection(1, "minute 420"));
+		Store.Compact();
+		Store.Put(2, "", MakeSection(1, "minute 480"));
+		Store.Put(10, "Pot1", MakeSection(1, "seed"));
+	}
+	{
+		// Cut the last record in half, as a power cut would.
+		const std::filesystem::path Journal = Folder / "Run.fajournal";
+		std::filesystem::resize_file(Journal, std::filesystem::file_size(Journal) - 5);
+		FDiskStorage Disk(Folder);
+		FSaveStore Store(Disk, "Run");
+		const FLoadReport Report = Store.Load(&CheckVersions);
+		EXPECT_TRUE(Report.bLoaded && Report.JournalRecordsApplied == 1 && Report.JournalBytesDropped > 0, "the cut-off record is dropped");
+		EXPECT_TRUE(Store.All().size() == 1 && *Store.Find(2, "") == MakeSection(1, "minute 480"), "everything before it is kept");
+		EXPECT_TRUE(std::filesystem::file_size(Journal) == 8, "the journal was tidied");
+	}
+	std::filesystem::remove_all(Folder);
+}
+
+// ---------------------------------------------------------------------------
+// The game's sections
+// ---------------------------------------------------------------------------
+
+SIM_TEST("every field of the plant and the batch survives a save, bit for bit")
+{
+	FPlantSave Pot;
+	Pot.bHasPlant = true;
+	Pot.StrainRow = "ShortNotice";
+	Pot.RulesRow = "VersionOne";
+	Pot.Plant.Stage = PlantSim::EStage::Flowering;
+	float Value = 1.25f;
+	for (FPlantFloat Field : PlantFloats)
+	{
+		Pot.Plant.*Field = Value;
+		Value += 1.f;
+	}
+	for (int Hour = 0; Hour < PlantSim::HoursPerDay; ++Hour)
+	{
+		Pot.Plant.LightHistory[Hour] = 100.f + static_cast<float>(Hour) / 7.f;
+	}
+	Pot.Plant.LightHistoryNext = 17;
+	Pot.Plant.LightHoursRecorded = 23;
+	Pot.LampLightOutput = 0.35f;
+	Pot.LampBestDistanceCm = 40.f;
+	Pot.LampBurnDistanceCm = 25.f;
+	Pot.LampHeightAboveSoilCm = 87.5f;
+	Pot.bLampOn = true;
+
+	FPlantSave PotBack;
+	std::string Problem;
+	EXPECT_TRUE(ReadPlant(WritePlant(Pot), PotBack, Problem), "the plant reads back: " + Problem);
+	EXPECT_TRUE(SamePlant(Pot.Plant, PotBack.Plant), "every plant field is the same");
+	EXPECT_TRUE(PotBack.bHasPlant && PotBack.StrainRow == "ShortNotice" && PotBack.RulesRow == "VersionOne", "the pot's rows are the same");
+	EXPECT_TRUE(PotBack.LampHeightAboveSoilCm == 87.5f && PotBack.bLampOn && PotBack.LampLightOutput == 0.35f
+		&& PotBack.LampBestDistanceCm == 40.f && PotBack.LampBurnDistanceCm == 25.f, "the lamp is the same");
+
+	FBatchSave Tray;
+	Tray.bHasBatch = true;
+	Tray.RulesRow = "VersionOne";
+	Tray.Batch.Stage = PlantSim::EBatchStage::Curing;
+	Value = -3.5f;
+	for (FBatchFloat Field : BatchFloats)
+	{
+		Tray.Batch.*Field = Value;
+		Value += 0.75f;
+	}
+	FBatchSave TrayBack;
+	EXPECT_TRUE(ReadBatch(WriteBatch(Tray), TrayBack, Problem), "the batch reads back: " + Problem);
+	EXPECT_TRUE(SameBatch(Tray.Batch, TrayBack.Batch) && TrayBack.bHasBatch && TrayBack.RulesRow == "VersionOne", "every batch field is the same");
+
+	FPlantSave EmptyPot;
+	EXPECT_TRUE(ReadPlant(WritePlant(FPlantSave{}), EmptyPot, Problem) && !EmptyPot.bHasPlant, "an empty pot saves and loads");
+
+	FClockSave Clock;
+	Clock.GameMinutes = 420 + 6 * MinutesPerDay + 13 * 60 + 5;
+	FClockSave ClockBack;
+	EXPECT_TRUE(ReadClock(WriteClock(Clock), ClockBack, Problem) && ClockBack.GameMinutes == Clock.GameMinutes, "the clock saves and loads");
+
+	FRunInfoSave Info{ "VersionOne", "0.1.0" };
+	FRunInfoSave InfoBack;
+	EXPECT_TRUE(ReadRunInfo(WriteRunInfo(Info), InfoBack, Problem) && InfoBack.GameRulesRow == "VersionOne" && InfoBack.SavedByBuild == "0.1.0", "the run info saves and loads");
+}
+
+SIM_TEST("the clock turns in-game minutes into the day and the time")
+{
+	FClockSave Clock;
+	Clock.GameMinutes = 7 * 60; // a new run, WakeUpHour 7
+	EXPECT_TRUE(Clock.Day() == 1 && Clock.HourOfDay() == 7 && Clock.MinuteOfHour() == 0, "minute 420 is 7:00 on day 1");
+	Clock.GameMinutes = MinutesPerDay;
+	EXPECT_TRUE(Clock.Day() == 2 && Clock.HourOfDay() == 0, "minute 1440 is midnight starting day 2");
+	Clock.GameMinutes = 7 * MinutesPerDay - 1;
+	EXPECT_TRUE(Clock.Day() == 7 && Clock.HourOfDay() == 23 && Clock.MinuteOfHour() == 59, "the minute before day 8 is 23:59 on day 7, rent day");
+}
+
+SIM_TEST("a damaged plant is refused rather than loaded with broken numbers")
+{
+	FPlantSave Good;
+	Good.bHasPlant = true;
+	Good.StrainRow = "ShortNotice";
+	Good.RulesRow = "VersionOne";
+
+	const auto Refused = [](const FSection& Section)
+	{
+		FPlantSave Back;
+		std::string Problem;
+		return !ReadPlant(Section, Back, Problem) && !Problem.empty();
+	};
+
+	FPlantSave NaN = Good;
+	NaN.Plant.Health = std::numeric_limits<float>::quiet_NaN();
+	EXPECT_TRUE(Refused(WritePlant(NaN)), "a health that isn't a number");
+
+	FPlantSave Infinite = Good;
+	Infinite.Plant.LightHistory[3] = std::numeric_limits<float>::infinity();
+	EXPECT_TRUE(Refused(WritePlant(Infinite)), "an endless light reading");
+
+	FPlantSave PastEnd = Good;
+	PastEnd.Plant.LightHistoryNext = PlantSim::HoursPerDay;
+	EXPECT_TRUE(Refused(WritePlant(PastEnd)), "a light history position past the end, which would read outside memory");
+
+	FPlantSave Negative = Good;
+	Negative.Plant.LightHistoryNext = -1;
+	EXPECT_TRUE(Refused(WritePlant(Negative)), "a negative light history position");
+
+	FPlantSave TooMany = Good;
+	TooMany.Plant.LightHoursRecorded = PlantSim::HoursPerDay + 1;
+	EXPECT_TRUE(Refused(WritePlant(TooMany)), "more recorded light hours than a day has");
+
+	FPlantSave NoStrain = Good;
+	NoStrain.StrainRow.clear();
+	EXPECT_TRUE(Refused(WritePlant(NoStrain)), "a plant with no strain");
+
+	// A stage number that doesn't exist, written by hand.
+	FFieldWriter Model;
+	Model.WriteInt32(1, 99);
+	FFieldWriter Pot;
+	Pot.WriteBool(1, true);
+	Pot.WriteString(2, "ShortNotice");
+	Pot.WriteString(3, "VersionOne");
+	Pot.WriteObject(4, Model);
+	EXPECT_TRUE(Refused(FSection{ PlantVersion, Pot.TakeBytes() }), "an unknown growth stage");
+
+	FBatchSave BadBatch;
+	BadBatch.bHasBatch = true;
+	BadBatch.RulesRow = "VersionOne";
+	BadBatch.Batch.Moisture = -std::numeric_limits<float>::infinity();
+	FBatchSave BatchBack;
+	std::string Problem;
+	EXPECT_TRUE(!ReadBatch(WriteBatch(BadBatch), BatchBack, Problem), "a batch with an endless moisture");
+
+	FClockSave ClockBack;
+	FClockSave Backwards;
+	Backwards.GameMinutes = -5;
+	EXPECT_TRUE(!ReadClock(WriteClock(Backwards), ClockBack, Problem), "a clock before the run began");
+}
+
+SIM_TEST("a plant saved and loaded every few hours grows exactly like one that never was")
+{
+	const PlantSim::FRules& Rules = Data().RulesRow("VersionOne");
+	for (const char* StrainName : { "ShortNotice", "RentParty" })
+	{
+		const PlantSim::FStrain& Strain = Data().Strain(StrainName);
+		const int Hours = static_cast<int>(PlantSim::HoursPerDay * 12);
+
+		FPot Straight;
+		Straight.Plant = PlantSim::NewPlant(Rules);
+		FPot Saved = Straight;
+		FMemoryStorage Disk;
+		int Loads = 0;
+		bool bSameAllAlong = true;
+		for (int Hour = 0; Hour < Hours; ++Hour)
+		{
+			TendOneHour(Straight, Strain, Rules, Hour);
+			TendOneHour(Saved, Strain, Rules, Hour);
+			if (Hour % 5 == 4)
+			{
+				Saved.Plant = SaveAndLoadPlant(Saved.Plant, Disk);
+				++Loads;
+			}
+			bSameAllAlong = bSameAllAlong && SamePlant(Straight.Plant, Saved.Plant);
+		}
+		EXPECT_GT(Loads, 50, "the plant was saved and loaded many times");
+		EXPECT_TRUE(bSameAllAlong, std::string(StrainName) + ": the saved plant matched the unsaved one every hour");
+		EXPECT_TRUE(Straight.Plant.Stage != PlantSim::EStage::Seed && Straight.Plant.BudGrams > 0.f, std::string(StrainName) + ": the test grew a real plant");
+
+		// Harvest both, then dry and cure, saving the batch every few hours.
+		PlantSim::FBatch StraightBatch;
+		PlantSim::FBatch SavedBatch;
+		const bool bCut = PlantSim::Harvest(Straight.Plant, Strain, Rules, Rules.DefaultTrimQuality, StraightBatch)
+			&& PlantSim::Harvest(Saved.Plant, Strain, Rules, Rules.DefaultTrimQuality, SavedBatch);
+		EXPECT_TRUE(bCut, std::string(StrainName) + ": both plants could be harvested");
+		for (int Hour = 0; Hour < 72; ++Hour)
+		{
+			if (Hour == 24)
+			{
+				PlantSim::MoveToJar(StraightBatch);
+				PlantSim::MoveToJar(SavedBatch);
+			}
+			if (Hour % 12 == 0)
+			{
+				PlantSim::Burp(StraightBatch, Rules);
+				PlantSim::Burp(SavedBatch, Rules);
+			}
+			PlantSim::AdvanceBatchGameHour(StraightBatch, Rules, 1.f);
+			PlantSim::AdvanceBatchGameHour(SavedBatch, Rules, 1.f);
+			if (Hour % 7 == 3)
+			{
+				FBatchSave Tray{ true, "VersionOne", SavedBatch };
+				FBatchSave Back;
+				std::string Problem;
+				EXPECT_TRUE(ReadBatch(WriteBatch(Tray), Back, Problem), "the batch loads back");
+				SavedBatch = Back.Batch;
+			}
+		}
+		EXPECT_TRUE(SameBatch(StraightBatch, SavedBatch), std::string(StrainName) + ": the saved batch matches the unsaved one");
+		const PlantSim::FQuality A = PlantSim::GradeBatch(StraightBatch, Rules);
+		const PlantSim::FQuality B = PlantSim::GradeBatch(SavedBatch, Rules);
+		EXPECT_TRUE(SameBits(A.Overall, B.Overall) && SameBits(A.WeightGrams, B.WeightGrams) && A.Grade == B.Grade,
+			std::string(StrainName) + ": both batches get the same report card");
+	}
+}
+
+SIM_TEST("the version one save in Tests/Fixtures still loads (saves must never break)")
+{
+	// These files were made by the first version of the save code. They must keep
+	// loading, with these exact values, in every later version of the game. Never
+	// change or regenerate them: when a section's version goes up, add a new fixture
+	// beside them and keep this test.
+	const std::string Folder = RepoRoot() + "/Plugins/FeloniousSim/Tests/Fixtures/SaveVersion1/";
+	FMemoryStorage Disk;
+	bool bSnapshotRead = false;
+	bool bJournalRead = false;
+	Disk.Files["Run.fasave"] = ReadHexFile(Folder + "Run.fasave.hex", bSnapshotRead);
+	Disk.Files["Run.fajournal"] = ReadHexFile(Folder + "Run.fajournal.hex", bJournalRead);
+	EXPECT_TRUE(bSnapshotRead && bJournalRead, "the fixture files were found in " + Folder);
+
+	FLoadReport Report;
+	const FSections Loaded = Reopen(Disk, &Report);
+	EXPECT_TRUE(Report.bLoaded && Report.Problem.empty() && Report.Notes.empty(), "the version one save loads cleanly: " + Report.Problem);
+	EXPECT_TRUE(Report.JournalRecordsApplied == 3, "three changes came from its journal");
+	EXPECT_TRUE(Loaded.size() == 4, "it holds run info, the clock, a pot and a tray: " + Describe(Loaded));
+	EXPECT_TRUE(Loaded.count(FSectionId{ Section::Batch, "Tray2" }) == 0, "the tray its journal deleted stays deleted");
+
+	std::string Problem;
+	FRunInfoSave Info;
+	EXPECT_TRUE(Loaded.count(FSectionId{ Section::RunInfo, "" }) == 1 && ReadRunInfo(Loaded.at(FSectionId{ Section::RunInfo, "" }), Info, Problem), "run info: " + Problem);
+	EXPECT_TRUE(Info.GameRulesRow == "VersionOne" && Info.SavedByBuild == "fixture-1", "run info values");
+
+	FClockSave Clock;
+	EXPECT_TRUE(Loaded.count(FSectionId{ Section::Clock, "" }) == 1 && ReadClock(Loaded.at(FSectionId{ Section::Clock, "" }), Clock, Problem), "clock: " + Problem);
+	EXPECT_TRUE(Clock.GameMinutes == 4865 && Clock.Day() == 4 && Clock.HourOfDay() == 9 && Clock.MinuteOfHour() == 5, "the clock reads 9:05 on day 4");
+
+	FPlantSave Pot;
+	EXPECT_TRUE(Loaded.count(FSectionId{ Section::Plant, "Pot1" }) == 1 && ReadPlant(Loaded.at(FSectionId{ Section::Plant, "Pot1" }), Pot, Problem), "pot: " + Problem);
+	EXPECT_TRUE(Pot.bHasPlant && Pot.StrainRow == "ShortNotice" && Pot.RulesRow == "VersionOne", "the pot holds Short Notice on version one rules");
+	EXPECT_TRUE(Pot.Plant.Stage == PlantSim::EStage::Flowering, "the plant is flowering");
+	EXPECT_TRUE(Pot.Plant.AgeHours == 820.f && Pot.Plant.Water == 0.427832842f && Pot.Plant.Health == 0.98963356f, "age, water and health");
+	EXPECT_TRUE(Pot.Plant.Frame == 0.168459237f && Pot.Plant.LightHistory[5] == 0.0835031793f && Pot.Plant.LightHistoryNext == 17, "frame and light history");
+	EXPECT_TRUE(Pot.LampHeightAboveSoilCm == 90.f && Pot.bLampOn && Pot.LampLightOutput == 0.35f, "the lamp");
+
+	FBatchSave Tray;
+	EXPECT_TRUE(Loaded.count(FSectionId{ Section::Batch, "Tray1" }) == 1 && ReadBatch(Loaded.at(FSectionId{ Section::Batch, "Tray1" }), Tray, Problem), "tray: " + Problem);
+	EXPECT_TRUE(Tray.bHasBatch && Tray.RulesRow == "VersionOne" && Tray.Batch.Stage == PlantSim::EBatchStage::Drying, "the tray holds a drying batch");
+	EXPECT_TRUE(Tray.Batch.DryGrams == 4.47027349f && Tray.Batch.PotencyPercent == 10.4574881f, "its weight and potency");
+}

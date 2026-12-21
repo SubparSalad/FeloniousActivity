@@ -54,6 +54,18 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Plant|Test Clock")
 	float RealSecondsPerGameHour = 0.f;
 
+	/**
+	 * Saves the pot whenever it changes, and puts it back as it was when the game starts
+	 * again. Leave off while testing growth, so every Play starts from a seed; turn on
+	 * for the end-of-day save (build week 20).
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Plant|Save")
+	bool bSaveAndLoad = false;
+
+	/** This pot's name in the save. Every pot needs a different one. Empty uses the actor's name, such as BP_Plant_C_1. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Plant|Save")
+	FString SaveId;
+
 	/** Puts a fresh seed in the pot, replacing whatever was there. Server only. */
 	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Plant")
 	void PlantSeed();
@@ -139,6 +151,9 @@ private:
 	void PublishLook();
 	void TickTestClock();
 	void ReportProblem(const FString& Message) const;
+	FString GetSaveKey() const;
+	bool RestoreFromSave();
+	void WriteToSave();
 
 	// The plant model's state. Server only; never sent to players.
 	PlantSim::FPlant Model;
@@ -150,6 +165,10 @@ private:
 	FGrowLampLight Lamp;
 	float LampHeightAboveSoilCm = 0.f;
 	bool bLampOn = false;
+
+	// Set when the save holds this pot but it couldn't be used: the save is then left
+	// alone instead of being overwritten, so the problem can be fixed without losing it.
+	bool bKeepSaveUntouched = false;
 
 	FTimerHandle TestClockTimer;
 };

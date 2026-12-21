@@ -1,0 +1,109 @@
+// The game's save, kept for as long as the game runs.
+//
+// There is one save in version one, stored in Saved/SaveGames/Felonious/ as Run.fasave
+// (with its journal and backup beside it). The first thing that asks for the save
+// loads it. After that, each part of the game writes its own section whenever it
+// changes (the pot every in-game hour, the jar on every sale), so a crash loses
+// seconds, not a day. Sleeping calls Save Now, which tidies everything into one file.
+//
+// Only the server saves. On a player's own machine in co-op this does nothing,
+// because the parts of the game that save only run on the server.
+//
+// The file format and its safety rules live in plain C++ (SaveStore.h and
+// SaveSections.h), where the automated tests check them without the engine.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Saving/SaveStore.h"
+#include "Subsystems/GameInstanceSubsystem.h"
+#include "Templates/UniquePtr.h"
+#include "UObject/WeakObjectPtrTemplates.h"
+#include <vector>
+#include "SaveGameSubsystem.generated.h"
+
+UCLASS()
+class FELONIOUSSIM_API USaveGameSubsystem : public UGameInstanceSubsystem
+{
+	GENERATED_BODY()
+
+public:
+	/** The save subsystem for whatever world the object is in, or null. */
+	static USaveGameSubsystem* Get(const UObject* WorldContextObject);
+
+	virtual void Deinitialize() override;
+
+	/**
+	 * Tidies the save into one fresh file and empties the journal. Call when the player
+	 * sleeps. Everything is already saved as it changes, so this is housekeeping, not a
+	 * requirement. Returns false if the save couldn't be written.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "Save")
+	bool SaveNow();
+
+	/** Deletes the save, for a new run. Reload the level afterwards so everything starts fresh. */
+	UFUNCTION(BlueprintCallable, Category = "Save")
+	bool DeleteSave();
+
+	/** Whether a save from an earlier session was found when the game started. */
+	UFUNCTION(BlueprintPure, Category = "Save")
+	bool HasLoadedSave();
+
+	/** Whether changes are being saved. False when the save couldn't be read, so it is never overwritten. */
+	UFUNCTION(BlueprintPure, Category = "Save")
+	bool CanSave();
+
+	/** Why the save couldn't be loaded or written, in words for the player. Empty when all is well. */
+	UFUNCTION(BlueprintPure, Category = "Save")
+	FString GetProblem();
+
+	// For C++ parts of the game (see SaveSections.h for the section types).
+
+	/** A saved section, or null if the save has none (a fresh run, or a new object). */
+	const SaveSim::FSection* FindSection(uint16 Type, const FString& Key);
+
+	/** Saves a section. Cheap when nothing changed. */
+	bool WriteSection(uint16 Type, const FString& Key, SaveSim::FSection Section);
+
+	/** Deletes a section, such as a bag that was sold. */
+	bool RemoveSection(uint16 Type, const FString& Key);
+
+private:
+	friend class FSaveActionScope;
+
+	void EnsureLoaded();
+	void ShowProblem(const FString& Message) const;
+	bool Commit(std::vector<SaveSim::FChange> Changes);
+
+	TUniquePtr<SaveSim::IStorage> Storage;
+	TUniquePtr<SaveSim::FSaveStore> Store;
+	SaveSim::FLoadReport LoadReport;
+	bool bLoadAttempted = false;
+
+	// Changes held back while a save action is open (see FSaveActionScope).
+	int32 ActionDepth = 0;
+	std::vector<SaveSim::FChange> PendingChanges;
+};
+
+/**
+ * Saves every change made while it exists as one action: after a crash, either all
+ * of them are in the save or none are. Put one at the top of anything that changes
+ * two things at once, such as a harvest (the pot empties, the tray fills) or a sale
+ * (cash in, bag out), so a crash at the wrong moment can never keep both:
+ *
+ *     FSaveActionScope SaveAction(USaveGameSubsystem::Get(this));
+ *
+ * While it is open, Find Section still returns what was saved before it.
+ */
+class FELONIOUSSIM_API FSaveActionScope
+{
+public:
+	explicit FSaveActionScope(USaveGameSubsystem* InSave);
+	~FSaveActionScope();
+
+	FSaveActionScope(const FSaveActionScope&) = delete;
+	FSaveActionScope& operator=(const FSaveActionScope&) = delete;
+
+private:
+	TWeakObjectPtr<USaveGameSubsystem> Save;
+};

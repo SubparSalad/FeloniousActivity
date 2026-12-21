@@ -1,8 +1,8 @@
 # Felonious Sim
 
-The game's simulation code, starting with the plant. It is a plugin inside the project, so it can grow on its own and be tested without opening Unreal.
+The game's simulation code: the plant, saving and loading, the heat that builds up around the player's home, selling and money, and crafting (trimming, weighing and bagging, and every later recipe). It is a plugin inside the project, so it can grow on its own and be tested without opening Unreal.
 
-**Status:** the plant model is written and tested (`bash Tools/test-sim.sh`, 32 tests). The Unreal parts (the two components and the data table rows) have not been built in Unreal yet. The plugin is switched off until build week 5, so it can't break the project before then.
+**Status:** the plant, save, heat, selling and crafting code is written and tested (`bash Tools/test-sim.sh`, 143 tests), and a week-long playthrough plays them all together. The Unreal parts (the components, the data table rows and the save subsystem) have not been built in Unreal yet, and crafting has no Unreal parts yet: its row structs are in [Data/row-structs.md](../../Data/row-structs.md), and its component comes in build weeks 10 to 12. The plugin is switched off until build week 5, so it can't break the project before then. Heat belongs to demo version 2, so nothing in version one uses it; the economy component waits for build week 14, when the phone starts buzzing.
 
 ## What's in it
 
@@ -13,12 +13,22 @@ The game's simulation code, starting with the plant. It is a plugin inside the p
 | Data table rows | `Public/Growing/PlantDataRows.h` | The row types for the data tables `DT_PlantStrains` and `DT_PlantRules`, and the types Blueprints see. |
 | Plant component | `Public/Growing/PlantGrowthComponent.h` | Goes on the pot Blueprint (`BP_Plant`). Runs the plant on the server and sends every player what the plant looks like. |
 | Batch component | `Public/Growing/ProductBatchComponent.h` | Goes on whatever holds harvested buds (a drying line, a jar). Runs drying and curing, and hands out buds for bagging. |
-| Tests | `Tests/` | Grows every strain for hundreds of in-game days and checks the results. |
+| Saving | `Public/Saving/` and `Private/Saving/` | Saves the game as it changes and loads it back, safely, crashes included. The plain C++ part (`SaveStore.h`, `SaveSections.h`) is tested without Unreal; `SaveGameSubsystem.h` connects it to the game. See [Saving.md](Saving.md). |
+| Heat model | `Public/Heat/HeatModel.h` and `Private/Heat/HeatModel.cpp` | The rules of heat in plain C++, with no Unreal code: what raises suspicion (smell, light, noise, visitors, sales, the power bill and what people see), how it fades, and what each heat level sets off. Demo version 2. |
+| Heat data rows | `Public/Heat/HeatDataRows.h` | The row types for `DT_HeatEvents`, `DT_HeatLevels` and `DT_HeatRules`, and the step that copies them into the heat model. |
+| Selling model | `Public/Economy/EconomyModel.h` and `Private/Economy/EconomyModel.cpp` | Selling and money in plain C++, with no Unreal code: order texts, the knock at the door, your price and one round of haggling, the cash jar, weekly rent and the day's money. |
+| Economy data rows | `Public/Core/GameRulesRow.h` and `Public/Economy/EconomyDataRows.h` | The row types for `DT_GameRules` and the economy tables, and the types Blueprints see of orders, events and the day's summary. |
+| Economy component | `Public/Economy/EconomyComponent.h` | Goes on the game state. Runs selling and money on the server and sends every player the cash, the price, the open orders and what just happened. |
+| Crafting model | `Public/Crafting/CraftModel.h` and `Private/Crafting/CraftModel.cpp` | The rules of crafting in plain C++: a recipe's hands-on steps each score a number against a target window, add up to a finish from 0 to 1, can set off a hazard if overdone, and give practice toward a skill. Also version one's scale: handfuls, pinches and crumbs onto the pan, a reading rounded to the scale's step, and a sealed bag that keeps its true weight and the batch's report card. |
+| Crafting data checks | `Public/Crafting/CraftModelColumns.h` | The same kind of checks for `DT_Recipes`, `DT_RecipeSteps` and `DT_CraftRules`. |
+| Tests | `Tests/` | Each model's own tests: grows every strain for hundreds of in-game days, crashes the save at every byte, plays 14-day heat runs and 100 first weeks of selling, and trims and bags hundreds of times. |
+| Week playthrough | `Tests/WeekPlaythroughTests.cpp` | Plays a whole first week of version one through every model at once, with five kinds of simulated player, and checks that no gram or cent goes missing between them and that saving and reloading changes nothing. It prints the week's balance numbers: when the first sale lands in real minutes, the rent, and how much of each day has nothing to do in it. |
 
-The numbers live in two CSV files at the top of the repository, never in the code:
+The numbers live in CSV files at the top of the repository, never in the code. The plant reads two:
 
 - `Data/Growing/DT_PlantStrains.csv`: one row per strain (how fast it grows, how big, how strong, how thirsty).
 - `Data/Growing/DT_PlantRules.csv`: the rules of biology, one row per game mode. `VersionOne` is the first playable version (plants grow 20 times faster than real, no plant food, the harvest comes off dry). `Demo` is the full one-room demo (10 times faster). `Standard` is for the full game (3.5 times faster).
+- `Data/Crafting/`: recipes, their steps, the items they use and make, and the crafting rules (grab sizes and skill), described in [Data/README.md](../../Data/README.md#crafting).
 
 ## How the plant works, in short
 
@@ -31,13 +41,69 @@ The numbers live in two CSV files at the top of the repository, never in the cod
 
 Version one's first plant, Short Notice under the starter lamp, is ready on game day 3.6. Kept well it weighs about 19 g on the scale, the weight the demo's prices were set for. Neglected, about 9 g.
 
+## How heat works, in short
+
+Heat is version 2 of the one-room demo, "Someone is watching". Its goal: a player who gets caught can say what gave them away.
+
+- **Marks that fade.** Each time somebody notices something, a mark goes on a list: what it was, how much heat it added and when. A sale at the door adds 1.5 and is forgotten in 3 days; a sale to the undercover buyer adds 25 and takes 30 days, because it is in a case file. Heat is the sum of what is left of every mark, so the list itself is the "what gave you away" screen.
+- **Hourly leaks.** Every in-game hour the grow's smell in the hallway adds heat (the plant model reports the smell, and the closet door, a carbon filter or a jar each cut it). At night, a lit grow seen through the window and machines louder than the night limit add heat too. Sound adds up the way it does in real life: two 35 dB fans make 38 dB, not 70.
+- **The door.** Every handover adds a little, a late-night visit and a new face add more, and too many visitors in one day add more again.
+- **Levels and responses.** Heat sits in a level from `DT_HeatLevels`: Calm, Noticed, People are talking, Watched, Police at the door, Raided. Every morning the level can set off one thing for the day: the neighbor's comment, the inspection notice, a patrol car slowing down, a knock, the warning ending. At most one a day, and a warning can't be skipped: if heat jumps straight to the knock level, the inspection notice still comes first, and the knock can only come on a later day.
+- **The inspection.** The inspection notice announces an inspection for two days later at 10:00 (`DT_HeatRules`), and the date is kept in the heat state so a save keeps it. When the inspector knocks, the game plays the visit and tells the model two things: could the inspector see the grow, and how strong is the smell in the room. A grow in sight is found (`GrowSeen`). Otherwise a room at or above the odor limit fails (`Failed`), and anything less passes (`Passed`). Smell adds landlord heat in proportion, so even a pass with a faint smell adds a little, and a grow in sight adds three times as much as a failed smell test.
+- **The knock.** A knock gives the player 30 real seconds to hide (`KnockHideSeconds`; the game times it). Then the model takes two answers: did the door open, and was anything in sight. Staying quiet changes nothing, and the deputy leaves a card (`Ignored`). Opening on a clean room takes a quarter off all heat, every cause by the same share (`Passed`). Opening with anything in sight ends the run (`Caught`).
+- **For the dialogue.** The game can ask for the first time each cause was noticed (`NoticedMask`, for `Heat.Noticed.` events), the biggest causes overall (`TopCauses`, for the deputy and the end card) and the biggest causes one witness noticed (`TopCausesNoticedBy`, for the neighbor's comment).
+- **The day's summary.** The model keeps each day's log: heat at wake-up, what each cause added, visitors and close calls. It also keeps a run-long total per cause for the ending.
+- **Saved and repeatable.** The heat state is plain data, its random rolls come from a stream stored inside it, so a save can't re-roll a patrol, and the same seed with the same play gives the same run.
+
+What the tuning tests measured with the real plants and the demo's customers over 14 days: an unfiltered Rent Party peaks at about 36 (an inspection notice, no patrol), the fan and carbon filter keep it near 13, Short Notice peaks near 22 and Quiet Neighbor near 18. Two sales to the undercover buyer reach about 60 (patrols); an unfiltered Rent Party plus those two sales reaches about 84, and the police knock in about a third of those runs. A raid at 100 needs more mistakes still. The unfiltered Rent Party is inspected on day 13, when its buds are drying: a shut closet passes, and an open one takes heat from about 26 to about 62, which brings patrols. After a clean door, heat stays below the knock level for the rest of the demo.
+
+### Heat in Unreal (demo version 2)
+
+Only the data rows are written. The heat component comes when version 2 starts, because it hangs off things that don't exist yet: the game clock (build week 4), the shared event list and the selling code. It will hold the heat on the server, tick once per in-game hour (once for each hour skipped by sleeping, in order), take the plant's `On Smell` event and the gear in the room, hear the economy's `VisitorArrived` and `SaleCompleted` events, and turn each day's response into a Blueprint event the level can play. The dialogue listens for these event names (see "How heat plays" in `Data/Story/README.md`): `Heat.Noticed.` plus a `DT_HeatEvents` row the first time it adds heat, `Building.Inspection.Announced` with the notice, `Visitor.Arrived.Inspector` when the report says `bInspectionNow`, then `Building.Inspection.Passed`, `Failed` or `GrowSeen` from `ResolveInspection`, `Heat.Knock.Police` for a knock, then `Heat.Knock.Ignored`, `Heat.Knock.Passed` or `Demo.Ending.Caught` from `ResolveKnock`, and `Heat.Raid.Started` for the warning ending.
+
+## How selling works, in short
+
+The selling model reads `Data/Core/DT_GameRules.csv` (the `VersionOne` row) and `Data/Economy/`: `DT_Customers`, `DT_PackageSizes`, `DT_GradePrices` and `DT_Bills`. It plays features 11 to 16 of [the demo plan](../../docs/one-room-demo.md).
+
+- **Time and money.** Time is whole in-game minutes, with minute 0 at midnight starting day 1, the same count the save and heat systems use. Money is whole cents, and cash changes hands in whole dollars, so it never drifts.
+- **Wanting to buy.** Each regular's wish to buy grows at their `OrdersPerWeek`, from their `FirstDay`. When it is full, and their budget covers their usual bag, they text an order during the day (`OrderTextFirstHour` to `VisitFirstHour`) for a knock on the hour that evening. Payday refills the budget.
+- **The phone.** Accept and they come; decline and they try again tomorrow. An order nobody answers expires at its visit time.
+- **The door.** They wait `DoorWaitMinutes`. Hand over a bag: at or below their usual price per gram they pay; up to their haggle limit they make one counter-offer; above it they walk. Hold your price and they may walk, more likely the closer you are to their limit (`WalkAwayChanceAtLimit`); meet in the middle and they pay. A bag that looks like a smaller size is refused; one a little light gets a grumble but is paid.
+- **The jar and rent.** Sales go into the jar. The phone reminds you the morning before rent, and rent comes out when its day ends. If the jar is short the run ends with an eviction (`EvictionDaysLate` 0 in version one).
+- **Lines.** Every event names the situation in `Data/Story/DT_Barks.csv` to pick a line from, such as `Haggle` or `Thanks`.
+- **Same seed, same week.** One random stream drives who texts when and who walks, and it is saved, so loading a save can't re-roll a customer walking away. Ticking the clock every minute, every hour or jumping a whole night gives exactly the same result.
+
+## How crafting works, in short
+
+- **One number per step.** Every hands-on step ends in one number: grams on the pan, the share of clean cuts, how hard you levered. Inside the perfect band it scores 1, at the window's edge 0, and a straight line between.
+- **Finish.** The steps add up to a finish from 0 to 1. A clean trim gives the batch a better Look; a careful stash conceals better.
+- **Hazards come from overdoing.** Lever the board too hard and it cracks loudly (heat); leave the noodles on and the smoke alarm goes off. Falling short only costs quality.
+- **Weighing is honest.** The scale rounds to its step, but the bag remembers its true weight, so a light bag is found out by the customer, not by the scale. Skill never stretches weighing.
+- **Skill from version 4.** Practice raises a skill that widens windows and speeds the work. Version one grows none.
+
+With the version one numbers, a careful player weighs an exact gram in about 9 taps, an eighth in about 11 and a quarter in about 15.
+
+## The week playthrough, in short
+
+`Tests/WeekPlaythroughTests.cpp` plays demo version one from planting to the morning after the first rent, the way a player would: every in-game hour the plant grows, and every ten in-game minutes the player looks up to water, move the lamp, cut and trim, bag an accepted order, answer a text or open the door. It plays each week 100 times with different random seeds, for five kinds of player:
+
+| Player | Plant care | Trim and bags | Selling |
+| --- | --- | --- | --- |
+| careful | looks every hour, keeps the lamp at its best height | clean trim, exact bags | the phone's starting price, meets hagglers halfway |
+| casual | looks every 3 hours, moves the lamp only when it's clearly wrong | so-so trim, bags within 0.2 g | the same |
+| careless | looks twice a day, leaves the lamp hanging | sloppy trim, rushed bags | the same |
+| impatient | looks every 2 hours, cuts before ripe, sleeps as soon as there's nothing to do | good | the same |
+| pushy | like careful | like careful | $11 a gram and holds the price |
+
+It fails only if the systems disagree: a gram or a cent goes missing between the harvest, the bags, the sales and the jar, a bag the scale calls exact gets a remark at the door, a reload changes the week, or version one shows any heat. The balance numbers it prints are for tuning, and never fail a test.
+
 ## Run the tests on your PC
 
 ```fish
 bash Tools/test-sim.sh
 ```
 
-It needs a C++ compiler, which CachyOS has once `base-devel` is installed (`sudo pacman -S --needed base-devel`). It takes a few seconds and ends with `32 of 32 tests passed.` GitHub runs it on every push too.
+It needs a C++ compiler, which CachyOS has once `base-devel` is installed (`sudo pacman -S --needed base-devel`). It takes under half a minute and ends with `143 of 143 tests passed.` GitHub runs it on every push too.
 
 ## Switch it on in Unreal (build week 5)
 
@@ -49,6 +115,38 @@ These steps are written ahead of time and haven't been tried in the editor yet. 
 4. **Try it with the test clock.** Still in the Details panel, tick **Run Own Clock** and set **Real Seconds Per Game Hour** to `0.5`. In the Event Graph, use the component's **On Look Changed** event to scale the plant mesh by **Size** and print **Stage**. Press **Play**: the plant should sprout, grow and turn Ripe in about 45 seconds. It needs light, so call **Set Lamp** on Begin Play with the starter lamp's numbers (Light Output `0.35`, Best Distance Cm `40`, Burn Distance Cm `25`), a height of `90` and Lamp On ticked. At 90 cm it ripens on a weak light, small. Try `45` too: the leaf tips burn as it grows into the lamp, and it dies after about three game days. Raising the lamp as the plant grows gives the best harvest; that comes with the lamp controls.
 5. **Two players.** In the Play menu, set **Number of Players** to 2 and **Net Mode** to **Play As Listen Server**. Both windows should show the plant at the same stage and size. Only the server window changes it: a client calling **Add Water** directly does nothing, which is correct. Players will act through server-checked abilities later.
 
+## Switch on selling in Unreal (build week 14)
+
+These steps are also written ahead of time and haven't been tried in the editor yet. The plugin must be on (step 1 above).
+
+1. **Import the tables.** Into `Content/FeloniousActivity/Data`, as in step 2 above. Keep the file names.
+
+   | CSV | Row type |
+   | --- | --- |
+   | `Data/Core/DT_GameRules.csv` | **Game Rules Row** |
+   | `Data/Economy/DT_Customers.csv` | **Customer Row** |
+   | `Data/Economy/DT_PackageSizes.csv` | **Package Size Row** |
+   | `Data/Economy/DT_GradePrices.csv` | **Grade Price Row** |
+   | `Data/Economy/DT_Bills.csv` | **Bill Row** |
+
+2. **Give the game an economy.** It belongs on the game state Blueprint, so every player gets it. Until the project has one, make a stand-in: in the Content Browser, **Add → Blueprint Class → Actor**, named `BP_EconomyTest`. In its **Class Defaults** tick **Replicates** and **Always Relevant**. Click **Add** and add **Economy**. In its Details panel set **Game Rules** to `DT_GameRules` / `VersionOne`, and **Customers**, **Package Sizes**, **Grade Prices** and **Bills** to the four economy tables. Set **Seed** to `1`, so the week below plays the same every time. Drag `BP_EconomyTest` into the level.
+3. **Play a week with the test clock.** Tick **Run Own Clock** and set **Real Seconds Per Game Hour** to `0.5` (a game day every 12 seconds). In the Event Graph, select the Economy component and add its **On Economy Event**. Drag off **Event**, choose **Break Economy Event**, and add a **Switch on EEconomyEventType** on **Type**:
+   - **Order Texted:** call **Answer Order** with the event's **Order Id** and **Accept** ticked.
+   - **Visitor Arrived:** call **Offer Bag** with the **Order Id**, **Grams** `7` and **Grade** Good.
+   - **Haggle Started:** call **Answer Haggle** with the **Order Id** and **Hold Price** unticked (meet in the middle).
+
+   Before the switch, **Print String** the event's **Type**, **Customer**, **Line**, **Bag Line** and **Amount USD** (join them with an **Append** node). Also add **On View Changed** and print its **Day** and **Cash USD**. Press **Play**. With seed 1 you should see:
+   - **Day 1:** Lenny's first text (line `FirstOrder`), a knock at 9 p.m., a counter-offer of $63 (`Haggle`), then a sale at $67 (`MetInMiddle`). The jar goes from $60 to $127.
+   - **Days 2 and 3:** Kai, then Nadia, each pay $35 (`Thanks`, with `HeavyBag`: 7 g is twice the eighth they asked for). **Day 4:** Lenny again, $67.
+   - **Day 6:** the rent reminder in the morning ($160), and Kai buys again. **Day 7:** Lenny buys again.
+   - **When day 7 ends** (about 80 seconds in): `RentTaken`, $160 out of the jar, leaving $206.
+
+   If the numbers differ, check that Seed is 1 and the tables were imported from the CSV files unchanged, then ask Claude.
+4. **Miss the rent.** After **Event BeginPlay**, add a **Delay** of `75` seconds, then call **Debug Set Cash** with `0`. Play again: Lenny's $67 on day 7 isn't enough, so when day 7 ends you see `BillMissed`, then `Evicted` (line `EvictedPlain`), and after that no more events come: the run is over. Remove the Delay when you're done.
+5. **Two players.** Set **Number of Players** to 2 and **Net Mode** to **Play As Listen Server**. Both windows should print the same events and the same cash, the server's lines starting with `Server:` and the other's with `Client 1:`. Only the server answers orders: in the client window, the Answer Order, Offer Bag and Answer Haggle calls do nothing, which is correct. Players will act through the phone and the door, using server-checked abilities, later.
+
+Selling isn't joined to the rest yet. The scale and the bags (build weeks 11 and 12) will pass each bag's real weight and grade to **Offer Bag**. The game clock (build week 4) will call **Advance To Minute** instead of the test clock. The save system will save the economy's state through `GetModel` and `RestoreModel` when both are merged.
+
 ## What hasn't been tested in Unreal yet
 
-Everything Unreal-specific: building the plugin, the data table import, the components in the editor and in play, and replication to a second player. The plant model those parts call is fully tested.
+Everything Unreal-specific: building the plugin, the data table import, the components in the editor and in play, and replication to a second player. The economy's Unreal files have been type-checked against stand-in Unreal headers, which catches typing mistakes but not wrong Unreal names. The plant and selling models those parts call are fully tested.

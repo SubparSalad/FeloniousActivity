@@ -1,0 +1,176 @@
+// The money side of a run: order texts, knocks at the door, your price, one round of
+// haggling, the cash jar, rent and the day's summary. Add this component to the game
+// state Blueprint, so every player gets it (until there is one, any actor in the level
+// with Replicates and Always Relevant ticked will do).
+//
+// The selling model (EconomyModel.h) lives only on the server. The server runs it
+// and sends every player a small FEconomyView (cash, price, open orders, yesterday's
+// summary), and an FEconomyEvent for each thing that happens (a buzz, a knock, a
+// sale), so each player's game can show the text, play the knock and pick a line
+// from DT_Barks.
+//
+// Player choices reach these functions through server-checked abilities, so a
+// player's game can ask but never decide. Money never lives on a player's machine.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Components/ActorComponent.h"
+#include "Economy/EconomyDataRows.h"
+#include "Economy/EconomyModel.h"
+#include "Engine/DataTable.h"
+#include "EconomyComponent.generated.h"
+
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnEconomyViewChanged, const FEconomyView&, View);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnEconomyEvent, const FEconomyEvent&, Event);
+
+UCLASS(ClassGroup = (FeloniousActivity), meta = (BlueprintSpawnableComponent))
+class FELONIOUSSIM_API UEconomyComponent : public UActorComponent
+{
+	GENERATED_BODY()
+
+public:
+	UEconomyComponent();
+
+	/** The whole-game numbers: a row of DT_GameRules, such as VersionOne. Its DemoVersion picks which rows of the other tables load. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Economy", meta = (RowType = "/Script/FeloniousSim.GameRulesRow"))
+	FDataTableRowHandle GameRules;
+
+	/** DT_Customers: the regulars who text orders. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Economy", meta = (RequiredAssetDataTags = "RowStructure=/Script/FeloniousSim.CustomerRow"))
+	TObjectPtr<UDataTable> Customers;
+
+	/** DT_PackageSizes: the bag sizes they order. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Economy", meta = (RequiredAssetDataTags = "RowStructure=/Script/FeloniousSim.PackageSizeRow"))
+	TObjectPtr<UDataTable> PackageSizes;
+
+	/** DT_GradePrices: how product grade changes what they pay. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Economy", meta = (RequiredAssetDataTags = "RowStructure=/Script/FeloniousSim.GradePriceRow"))
+	TObjectPtr<UDataTable> GradePrices;
+
+	/** DT_Bills: rent, taken from the jar when its day ends. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Economy", meta = (RequiredAssetDataTags = "RowStructure=/Script/FeloniousSim.BillRow"))
+	TObjectPtr<UDataTable> Bills;
+
+	/** Starts the random stream (who texts when, who walks). The same seed plays the same week. 0 picks a new one each run. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Economy")
+	int32 Seed = 0;
+
+	/**
+	 * For testing before the game clock drives the economy: when on, it moves itself forward
+	 * one in-game hour every Real Seconds Per Game Hour. Leave off once the game clock calls
+	 * Advance To Minute.
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Economy|Test Clock")
+	bool bRunOwnClock = false;
+
+	/** Real seconds per in-game hour for the test clock. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Economy|Test Clock")
+	float RealSecondsPerGameHour = 0.f;
+
+	/** Starts a fresh run at wake-up time on day 1: starting cash, starting price, no orders yet. Server only. */
+	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Economy")
+	void StartNewRun();
+
+	/**
+	 * Runs the economy forward to an in-game minute (minute 0 is midnight starting day 1):
+	 * texts, knocks, customers giving up, paydays, rent and the end of each day, in order.
+	 * Call from the game clock as often as you like; a night's sleep is one call. Server only.
+	 */
+	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Economy")
+	void AdvanceToMinute(int64 Minute);
+
+	/** Runs the economy forward by some in-game minutes. Server only. */
+	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Economy")
+	void AdvanceGameMinutes(int32 Minutes);
+
+	/** Sets your price per gram, in dollars, kept within the game rules' limits. Returns the price set. Server only. */
+	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Economy")
+	float SetPricePerGram(float PricePerGramUSD);
+
+	/** Accepts or declines a texted order. Returns false if no such order is waiting for an answer. Server only. */
+	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Economy")
+	bool AnswerOrder(int32 OrderId, bool bAccept);
+
+	/**
+	 * Hands a bag through the door chain to the customer of this order. Grams is what the bag
+	 * really weighs; Grade comes from the batch's report card. Server only.
+	 */
+	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Economy")
+	EEconomyOfferResult OfferBag(int32 OrderId, float Grams, EProductGrade Grade = EProductGrade::Good);
+
+	/** Answers a counter-offer: hold your price (they may walk) or meet in the middle (they pay). Server only. */
+	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Economy")
+	EEconomyOfferResult AnswerHaggle(int32 OrderId, bool bHoldPrice);
+
+	/** Closes the door on the customer of this order without selling. Returns false if nobody is there. Server only. */
+	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Economy")
+	bool SendAway(int32 OrderId);
+
+	/** What every player sees of the money side. */
+	UFUNCTION(BlueprintPure, Category = "Economy")
+	FEconomyView GetView() const { return View; }
+
+	/** A bag's price at a price per gram, in whole dollars, as cash changes hands: for the phone's price screen. */
+	UFUNCTION(BlueprintPure, Category = "Economy")
+	static float BagPriceUSD(float PricePerGramUSD, float Grams);
+
+	/** Test key for the rent checks: sets the cash in the jar, in dollars. Server only. */
+	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Economy|Debug")
+	void DebugSetCash(float CashUSD);
+
+	/** Fires for every player whenever cash, price, orders or the summary change. Update the jar, phone and summary from it. */
+	UPROPERTY(BlueprintAssignable, Category = "Economy")
+	FOnEconomyViewChanged OnViewChanged;
+
+	/**
+	 * Fires for every player, once per thing that happens, in order: a buzz, a knock, a sale,
+	 * rent. Show it, play it, or pick a line from DT_Barks by its Line. Only the server should
+	 * change anything because of it (Switch Has Authority).
+	 */
+	UPROPERTY(BlueprintAssignable, Category = "Economy")
+	FOnEconomyEvent OnEconomyEvent;
+
+	/** The model's whole state, for the save system. Server only. */
+	const EconomySim::FEconomy& GetModel() const { return Model; }
+
+	/** The setup built from the data tables, for the save system and other C++ systems. */
+	const EconomySim::FSetup& GetSetup() const { return Setup; }
+
+	/** Puts back a saved state, then sends every player the view. Server only. */
+	void RestoreModel(const EconomySim::FEconomy& Saved);
+
+protected:
+	virtual void BeginPlay() override;
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+
+	/** What every player sees. Sent from the server. */
+	UPROPERTY(ReplicatedUsing = OnRep_View, BlueprintReadOnly, Category = "Economy")
+	FEconomyView View;
+
+	UFUNCTION()
+	void OnRep_View();
+
+	/** Sends what happened to every player, the server included. */
+	UFUNCTION(NetMulticast, Reliable)
+	void MulticastEvents(const TArray<FEconomyEvent>& Events);
+
+private:
+	bool HasServerAuthority() const;
+	bool LoadRows();
+	void Publish(const EconomySim::FEvents& Events);
+	FEconomyEvent ToBlueprintEvent(const EconomySim::FEvent& Event) const;
+	FName CustomerName(int Index) const;
+	FName PackageName(int Index) const;
+	FName BillName(int Index) const;
+	void TickTestClock();
+	void ReportProblem(const FString& Message) const;
+
+	// The model's state and setup. Server only; never sent to players.
+	EconomySim::FEconomy Model;
+	EconomySim::FSetup Setup;
+	bool bRowsLoaded = false;
+
+	FTimerHandle TestClockTimer;
+};

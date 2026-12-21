@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
-# Builds and runs the simulation's automated tests: the plant model grown for
-# hundreds of in-game days against the real data tables in Data/. No Unreal
-# needed, only a C++ compiler (on CachyOS: sudo pacman -S --needed base-devel).
+# Builds and runs the simulation's automated tests against the real data tables
+# in Data/: the plant model grown for hundreds of in-game days, saving and
+# loading with crashes included, the heat model played through whole demo runs,
+# weeks of selling, trimming and bagging thousands of times, and a whole first
+# week of demo version one played by simulated players of different skill.
+# No Unreal needed, only a C++ compiler (on CachyOS: sudo pacman -S --needed base-devel).
 # Takes a few seconds. GitHub runs it too, on every push and pull request.
 # Usage: bash Tools/test-sim.sh
 
@@ -34,15 +37,38 @@ TEST_FLAGS=(-std=c++20 -O2 -Wall -Wextra -Werror)
 INCLUDES=(-I "$SIM/Source/FeloniousSim/Public" -I "$SIM/Tests")
 
 echo "Building with $("$CXX" --version | head -n 1)..."
-"$CXX" "${MODEL_FLAGS[@]}" "${INCLUDES[@]}" -c "$SIM/Source/FeloniousSim/Private/Growing/PlantModel.cpp" -o "$BUILD_DIR/PlantModel.o"
+# The models and the save code, built exactly as Unreal builds them.
+MODEL_OBJECTS=()
+for Model in Growing/PlantModel Crafting/CraftModel Economy/EconomyModel Heat/HeatModel \
+  Saving/SaveFields Saving/SaveStore Saving/SaveSections; do
+  "$CXX" "${MODEL_FLAGS[@]}" "${INCLUDES[@]}" -c "$SIM/Source/FeloniousSim/Private/$Model.cpp" -o "$BUILD_DIR/$(basename "$Model").o"
+  MODEL_OBJECTS+=("$BUILD_DIR/$(basename "$Model").o")
+done
 # The column checks are shared with Unreal too, so they get the strict build as well.
-printf '%s\n' '#include "Growing/PlantModelColumns.h"' \
+printf '%s\n' '#include "Growing/PlantModelColumns.h"' '#include "Crafting/CraftModelColumns.h"' '#include "Heat/HeatModel.h"' \
   'int main() { int N = 0; const auto Count = [&N](const char*, const char*) { ++N; };' \
-  '  PlantSim::ValidateRules(PlantSim::FRules{}, Count); PlantSim::ValidateStrain(PlantSim::FStrain{}, Count); return N > 0 ? 0 : 1; }' \
+  '  PlantSim::ValidateRules(PlantSim::FRules{}, Count); PlantSim::ValidateStrain(PlantSim::FStrain{}, Count);' \
+  '  CraftSim::ValidateRules(CraftSim::FRules{}, Count); CraftSim::ValidateRecipe(CraftSim::FRecipe{}, Count);' \
+  '  HeatSim::ValidateData(HeatSim::FData{}, Count); return N > 0 ? 0 : 1; }' \
   > "$BUILD_DIR/ColumnsCheck.cpp"
 "$CXX" "${MODEL_FLAGS[@]}" "${INCLUDES[@]}" -fsyntax-only "$BUILD_DIR/ColumnsCheck.cpp"
-"$CXX" "${TEST_FLAGS[@]}" "${INCLUDES[@]}" -c "$SIM/Tests/PlantModelTests.cpp" -o "$BUILD_DIR/PlantModelTests.o"
-"$CXX" "$BUILD_DIR/PlantModel.o" "$BUILD_DIR/PlantModelTests.o" -o "$BUILD_DIR/plant-tests"
+# The test files are the slow part of the build, so they compile side by side.
+# They link in this order, which is the order they run: each model's own tests
+# first, then the week-long playthrough that plays them all together.
+TEST_FILES=(PlantModelTests SaveTests HeatModelTests EconomyModelTests CraftModelTests WeekPlaythroughTests TestMain)
+PIDS=()
+for Tests in "${TEST_FILES[@]}"; do
+  "$CXX" "${TEST_FLAGS[@]}" "${INCLUDES[@]}" -c "$SIM/Tests/$Tests.cpp" -o "$BUILD_DIR/$Tests.o" &
+  PIDS+=($!)
+done
+for Pid in "${PIDS[@]}"; do
+  wait "$Pid"
+done
+TEST_OBJECTS=()
+for Tests in "${TEST_FILES[@]}"; do
+  TEST_OBJECTS+=("$BUILD_DIR/$Tests.o")
+done
+"$CXX" "${MODEL_OBJECTS[@]}" "${TEST_OBJECTS[@]}" -o "$BUILD_DIR/sim-tests"
 
 echo
-SIM_REPO_ROOT="$REPO_ROOT" "$BUILD_DIR/plant-tests"
+SIM_REPO_ROOT="$REPO_ROOT" "$BUILD_DIR/sim-tests"
