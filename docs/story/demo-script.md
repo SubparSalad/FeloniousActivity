@@ -7,10 +7,10 @@ Every line of dialogue in the one-room demo. **v1** to **v6** say which version 
 | Version | Scene lines | Single lines |
 | --- | --- | --- |
 | v1 | 9 | 67 |
-| v2 | 84 | 76 |
+| v2 | 84 | 80 |
 | v3 | 99 | 31 |
 | v4 | 34 | 11 |
-| v5 | 20 | 21 |
+| v5 | 20 | 25 |
 | v6 | 46 | 0 |
 
 ## Cast
@@ -1807,6 +1807,14 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 - Evening. We've had some reports about this unit. Let's leave it at that.
 
+**CallAbout_LoudWork** · at the door · v2
+
+- Evening. Your neighbors heard a lot of banging and cracking from this unit.
+
+**CallAbout_SmokeAlarm** · at the door · v5
+
+- Evening. We had a call about a smoke alarm up here. Everything all right?
+
 **KnockAgain** · at the door · v2  
 *Second and later knocks, through the door. The hide timer starts on the knock, and the door's own buttons stay quiet or open on the chain.*
 
@@ -1884,6 +1892,14 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 - Hello, dear. Somebody put plant clippings in the bin. I moved them under the newspapers. I'm not saying it was you. I'm saying they're under the newspapers now.
 
+**Comment_LoudWork** · at the door · v2
+
+- Hello, dear. Was that a floorboard? It sounded like the building was arguing with you. Everyone on this floor heard who won.
+
+**Comment_SmokeAlarm** · at the door · v5
+
+- Hello, dear. I heard your smoke alarm. I'm not here about the smoke. I'm here because I've never once seen you eat.
+
 **Comment_SaleAtDoor** · paper note · v2
 
 - 4B. Your visitors never stay long. In and out, like the mail. I would know. I was the mail. - D.
@@ -1899,6 +1915,14 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **Comment_GrowWasteInTrash** · paper note · v2
 
 - 4B. Someone put plant clippings in the bin. Sergeant found them. I'm not saying it was you. Sergeant is. - D.
+
+**Comment_LoudWork** · paper note · v2
+
+- 4B. Something in your apartment went CRACK this afternoon. Sergeant is still under the bed. - D.
+
+**Comment_SmokeAlarm** · paper note · v5
+
+- 4B. Your smoke alarm went off at {Time}. I banged on the wall. You may have heard. The whole floor did. - D.
 
 **Comment_ExtraVisitor** · paper note · v2
 
@@ -2124,6 +2148,14 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **GaveAway_UndercoverSale** · end card · v2
 
 - Mitch. He never haggled, never checked a bag, and wanted to come in. He didn't manage a warehouse.
+
+**GaveAway_LoudWork** · end card · v2
+
+- The racket. A cracking floorboard and a lot of banging, through walls that carry everything.
+
+**GaveAway_SmokeAlarm** · end card · v5
+
+- The smoke alarm. A burnt dinner brings the whole floor into the hallway, and everyone looks at your door.
 
 **Summary_FirstDay** · end-of-day summary · v1
 
