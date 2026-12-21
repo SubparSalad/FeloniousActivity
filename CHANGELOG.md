@@ -17,5 +17,6 @@ Changes collect under **Unreleased** until a build is made. Then that heading be
 - Repository set up: README, roadmap, content rules, setup and workflow guides, patch notes template and this changelog.
 - Git LFS tracking for Unreal assets and source art, and an Unreal-ready `.gitignore`.
 - `CLAUDE.md` with the game's rules, so every Claude Code session starts from the same decisions.
+- Beginner guides: a first-month learning path in 20 sessions, from installing Unreal to a gray-box studio with a watering can you can pick up, plus guides for working with Claude, Unreal on Linux, testing in the editor and Unreal's terms in plain words.
 - Native Linux setup for CachyOS: a setup guide for the Linux Unreal Editor, Vulkan and VS Code, and helper scripts to open the editor, build the C++ code, refresh project files and add an app launcher.
 - Issue forms for bugs and ideas, a pull request checklist, and an automatic check that keeps large files in Git LFS and temporary Unreal folders out of the repository.

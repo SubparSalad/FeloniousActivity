@@ -60,6 +60,8 @@ Big binary files (Unreal assets, textures, audio, 3D models) are stored with [Gi
 2. Learn the save-test-commit loop: [Saving your work](docs/guides/saving-your-work.md)
 3. Keep files tidy as the game grows: [Naming and folders](docs/guides/naming-and-folders.md)
 
+New to Unreal? [Your first month](docs/guides/first-month/README.md) takes you through all three, session by session, and ends with a gray-box studio you can walk around. Alongside it: [Working with Claude](docs/guides/working-with-claude.md), [Unreal on Linux](docs/guides/unreal-on-linux.md), [Testing your work](docs/guides/testing-your-work.md) and [Unreal words](docs/guides/unreal-words.md).
+
 Day to day, from the repository folder:
 
 | Command | What it does |
