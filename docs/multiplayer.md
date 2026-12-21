@@ -1,0 +1,327 @@
+# Multiplayer plan: two-player co-op and beyond
+
+How Felonious Activity is networked: which state lives on the server, how each simulation part reaches the players, what happens when someone joins or leaves, who owns a save, how hosting works on Linux and Steam, and the replication mistakes that catch beginners. It follows the multiplayer section of the [Unreal Engine tech plan](https://claude.ai/artifact/MSg7vmfadiGEK1gwuGu35n). When the two disagree, the tech plan wins and this file is updated.
+
+Unreal details were checked against Epic's 5.9 documentation and forums in December 2026. Sources are at the end.
+
+## What gets built when
+
+Most of this plan is for later stages. Version one only has to keep the one rule below and pass the two-player test in the editor. Nothing here asks for co-op to be finished early (see the scope guard in [CLAUDE.md](../CLAUDE.md)).
+
+| Stage | Multiplayer work | Done when |
+| --- | --- | --- |
+| **1, version one (now)** | The groundwork week below. Every feature keeps money, product and plants on the server, and every feature passes the two-player test. No joining, no Steam, no crew saves. | Each feature's **Done when** passes from both windows of the two-player test. |
+| 2, heat and AI cops | Heat, the knock and the search stay on the server. Optional: a LAN test between two packaged Linux builds. | A client never receives the heat total or its marks, and the knock plays the same in both windows. |
+| **3, playable slice** | Real co-op for up to 4 (#95, #223): Steam invites, joining through the front door, leaving and rejoining, the crew save. | Two people on two PCs play a full in-game day through Steam, one leaves and rejoins, and the save holds. |
+| 4, demo and Early Access | The Steam Deck as a test machine, Windows and Linux players together. | A Linux host and a Windows guest finish a day together. |
+| Update 4, community servers | A dedicated Linux server, built from Unreal's source code. Relevancy, dormancy, bots and an Iris trial. | The tech plan's load test with bots passes. |
+
+## The one rule
+
+**The server decides. A player's game asks.** Each player runs their own copy of the game. One copy is the server: in solo and co-op, the host's own game. The server's copy is the truth. When a player wants to do something ("harvest plant 12", "hand Lenny the bag"), their game sends a request, the server checks it and applies it, and every player is told the result.
+
+Solo is a server with one player, so solo and co-op run the same code. That is why every feature is tested with two players from the first week, as [Testing your work](guides/testing-your-work.md#testing-with-two-players) says.
+
+## Where each kind of state lives
+
+| Kind of state | Lives on | Every player gets | Saved | Examples |
+| --- | --- | --- | --- | --- |
+| The simulation's inner numbers | Server only | Nothing | Yes | The plant model, a batch's report card, heat marks, a bag's true weight, customers' budgets |
+| What the world shows | Server, copied out | A small summary that changes slowly | Yes | The plant's look, the tray's weight, the cash jar's level, the scale's rounded reading, the door and the chain, the clock |
+| Random streams | Server only | Nothing | Yes, with their system | Who texts when, how big a pinch is, the morning's heat roll |
+| Things that happen once | Server, then a one-off message | The event, while they're in the game | No | A buzz, a knock, a sale's cha-ching, a line of dialogue |
+| One player's own things | Server, copied to that player only | Only the owner (stage 3) | Yes, under that player | A personal phone, pockets, practice and skill |
+| Screen and feel | That player's machine only | Nothing | In that player's settings | Menus, hints already seen, camera, the trimming mini-game while it plays |
+
+Two rules come out of the table:
+
+- **A player's machine only keeps screen and feel.** Hints seen and settings are the one kind of thing a client saves, and they go in the player's own settings, never in the run's save.
+- **Anything a player who joins late must see goes in replicated state, not in a one-off message.** One-off messages reach only the players in the game at that moment, so a joiner catches up from what the world shows: the plant, the jar, the clock and the phone's history.
+
+### Which Unreal class holds what
+
+| Class | Exists on | Holds |
+| --- | --- | --- |
+| **Game mode** | Server only | The rules of play: who may join, where they appear, when the night's sleep starts, when to save. Never put anything a player must see here. |
+| **Game state** | Server and every player | Shared, crew-wide state: the clock, the economy component (cash, price, orders, rent), the phone log, the product's name. |
+| **Player state** | Server and every player | One per player: their name, their Steam ID (stage 3), their Gameplay Ability System component, their practice and skill. It outlives the character, so it can wait for a player who drops and rejoins. |
+| **Player controller** | Server and that player only | Input and that player's screens. Other players never get yours, so never use it for anything others must see. |
+| **Character** | Server and every player | Walking (the Character Movement Component replicates it already), what the player is holding. |
+| **World actors** | Server and every player | The pot (`BP_Plant`), the tray, the scale, the door, the jar, the phone. Each one has **Replicates** ticked. |
+
+## How players ask: abilities
+
+CLAUDE.md puts every networked player action through the Gameplay Ability System. The setup, once, in the groundwork week:
+
+- The ability system component goes on the **player state**, with replication mode **Mixed**, the mode for player-controlled characters. AI customers and cops, which have no player state, keep theirs on the character with mode **Minimal**.
+- The player state's network update rate starts very low, which makes abilities feel slow to start. Raise it, as Epic's Lyra sample does.
+- Each ability sends what the player is aiming at. The server checks it again before anything changes.
+
+Two kinds of ability:
+
+| Kind | Net execution policy | Used for | Why |
+| --- | --- | --- | --- |
+| Hands-on actions | **Local Predicted** | Pick up and put down, pour, snip, open the door | The player's own game plays the animation and sound at once, so it feels instant over a slow connection. Only the server's half changes state. If the server refuses, the animation is cut short. |
+| Decisions | **Server Only** | Accept or decline an order, set the price, hand over a bag, answer a haggle, name the product, pay rent | Nothing to animate, and the answer comes from the server anyway. |
+
+**Every request is checked on the server, in this order.** This list goes in the comment above every ability's server code.
+
+1. **Who:** the asking player is in the game and their character exists.
+2. **Reach:** the target is within reach of where the server has the character, with a small allowance for lag, and not through a wall.
+3. **State:** the target is free (nobody else holds the can or stands at the scale) and in the right state (the plant can be harvested, the order is at the door).
+4. **Numbers:** every number from the player is a real number (not "not a number" or infinity) and inside its limits. A pour is at most one can's worth. A trim score is 0 to 1.
+5. **Pace:** no faster than a person could do it.
+6. **First come, first served:** when two players ask for the same thing, the first request the server reads wins, and the second player gets "already taken", not silence.
+
+Anything the server already knows, it never takes from the player. A bag's weight and grade come from the server's own bag, never from the request. The model functions themselves should refuse non-numbers too, so one mistake can't spread (see [changes the code needs](#changes-the-existing-code-needs)).
+
+## How each part of the game is networked
+
+### The clock and sleep
+
+- **Server:** the in-game minute, counted from midnight on day 1, as the save system defines it ([Saving and loading](../Plugins/FeloniousSim/Saving.md#time-in-the-save)). Every system ticks from this one clock.
+- **Every player gets:** not a tick every second, but three numbers on the game state: the in-game minute at a moment of server time, the rate (15 real minutes per in-game day in version one) and whether time is running. Each player's game works out the wall clock from those and the game state's server time, so the clock is smooth on every screen and costs nothing to send. The three numbers change only when time jumps or stops.
+- **Sleep:** the night skips only when **every** player has chosen to sleep. The screen shows how many are lying down. A player who joins during a sleep arrives awake, and the sleep waits for them. While time jumps, each system still runs every skipped hour in order, as the save code promises.
+- **No pause with company.** Solo can pause. With two or more players nobody can pause, because the server can't stop for one person. The knock's thirty seconds to hide (version 2) count in real seconds on the server.
+
+### The plant (feature 4 to 7)
+
+Already built this way in `UPlantGrowthComponent`.
+
+- **Server:** the whole plant model, the lamp it was told about, and the smell it gives off each hour.
+- **Every player gets:** `FPlantLook`, about forty bytes once per in-game hour (every 37.5 real seconds in version one) and after each watering. Stage, size, height, droop, yellowing, burn and soil wetness are all a player needs to draw the plant.
+- **Players ask:** water, feed, move the lamp and harvest go through abilities that call the component on the server. Calling **Add Water** from a player's own Blueprint does nothing, which is correct.
+- **Two-player trap:** a client's Blueprint that waits for **On Look Changed** to draw the plant can wait forever. Unreal only sends a change, and a pot that is still empty looks the same as the default. Draw once from **Get Look** in Begin Play, then listen for changes.
+
+### Harvest, trim and the tray (feature 8)
+
+Built in `UProductBatchComponent`.
+
+- **Server:** the batch and its report card. The report card stays on the server, so a player can't learn the grade before the game decides they've earned it.
+- **Every player gets:** `FProductBatchView`: stage, weight and moisture.
+- **The trimming mini-game** runs on the player's own machine, because it's about feel. At the end it sends one number, the share of clean cuts, which the server checks (0 to 1, and a trim that took less time than a person needs is refused). In co-op among friends that is enough. Community servers (Update 4) can move the scoring to the server later.
+- **The harvest** empties the pot and fills the tray as one save action, so a crash or a disconnect in the middle can't duplicate buds.
+
+### The scale and the bags (feature 9)
+
+- **Server:** the buds on the pan, each handful, pinch and crumb (their size is random, from the server's stream), the true weight, and each sealed bag with its true weight and report card.
+- **Every player gets:** the scale's rounded reading, as a real scale shows it, and who is using the scale. The true weight never leaves the server until the game shows it on purpose.
+- **Feel over a slow connection:** each pinch is a request, so over the internet the reading changes a tenth of a second or so after the click. A real digital scale takes a moment to settle too, so the gray-box scale should flicker briefly before it settles: the wait looks like the scale, not like lag.
+- **One player at a time:** the scale belongs to whoever started weighing until they seal the bag or walk away. The other player sees it's busy.
+- **Practice and skill** belong to the player, not the room. Each player's crafter record (`FCrafter`) lives on their player state and is saved under their ID (stage 3).
+
+### Naming the product (feature 10)
+
+- The name is typed on the player's machine and sent once. The server checks its length and the block list (a real brand is refused), and only the server's copy counts. It goes on the game state, so it shows on every label and in every order text for every player, and it is saved.
+
+### Orders, the door and haggling (features 11 to 13)
+
+Built in `UEconomyComponent`, which goes on the game state.
+
+- **Server:** the economy model: who texts when, budgets, patience, the random stream.
+- **Every player gets:** `FEconomyView` (cash, price, open orders, yesterday's summary) whenever it changes, and each thing that happens (a buzz, a knock, a sale) as a one-off message.
+- **The phone needs a history.** Texts arrive only as one-off messages, and an order leaves the view once it ends, so a player who joins late, or anyone after a reload, sees an empty phone. The plan is a phone log on the server: the last few dozen texts, from selling and from the story, copied to every player and saved. See [changes the code needs](#changes-the-existing-code-needs).
+- **A one-off message can arrive before the state it belongs to.** A client may hear "sale" before its copy of the cash has changed. So screens update from **On View Changed**, and an event handler uses only what is inside the event (the event already carries the amount and the grams).
+- **Two players, one phone:** version one has one phone on the table, so one player holds it at a time and the other sees it in their hand ([the phone screen](ui/README.md) works this way). Whoever holds it answers. From stage 3, when each player has a phone, the first answer the server reads stands and the other phone shows it. The player standing at the chain hands over the bag and answers the haggle.
+- **A crewmate is never a customer.** Heat (version 2) counts visitors from the economy's knock events, never from the door opening, so a crewmate coming home adds no heat.
+
+### The cash jar and rent (features 14 and 15)
+
+- Cash lives only in the economy model on the server, in whole cents. The jar's fill level on screen comes from the view. The cash jar's **Done when** already includes the networking test: *a test that adds cash from the player's side is refused.*
+- In co-op the jar and the rent are the crew's, not one player's. Personal wallets are a stage 3 design question, not a version one feature.
+
+### The day's summary and saving (feature 16)
+
+- The summary is built on the server from yesterday's ledger and copied to every player in the view.
+- Only the server writes the save. See [who owns a save](#saves-belong-to-a-crew).
+
+### Heat, the knock and the search (version 2)
+
+- **Server only:** every heat mark, the total, the level, the morning's roll. Players get only what they could notice in the room: the smell and noise readings if version 2 shows them (#231), and what heat sets off: the neighbor's comment, the notice, the patrol car, the knock.
+- **The knock:** the server times the thirty seconds to hide. When the door opens, the server decides what the deputy can see from the doorway by checking the room itself (the closet door, the lamp, bags left out), never from any player's camera. Any player can open the door.
+- **The caught ending** sends the "what gave you away" breakdown to every player once, at the end.
+
+### Sounds and story scenes (feature 17, story)
+
+- Sounds and barks are one-off messages, played on each machine. A scene plays once for the players in the room and never replays for someone who joins late.
+
+## Two players at once
+
+| Situation | What the server does | What the other player sees |
+| --- | --- | --- |
+| Both grab the watering can | The first request wins; the can records who holds it | It in the other player's hands, and a short "taken" sound |
+| Both reach for the phone | The first to pick it up holds it | It in the other player's hand |
+| Both accept the same order (stage 3, a phone each) | The first answer stands; the second is refused | The order already accepted |
+| One weighs at the scale | The scale is in use until the bag is sealed or the player walks off | The scale's reading, but no controls |
+| Both stand at the door | The player at the chain is the one the customer deals with | The handover, from behind |
+| One player sleeps | Nothing until everyone sleeps | "1 of 2 asleep" |
+
+## Joining, leaving and the host leaving
+
+### Joining (stage 3)
+
+- A friend joins through a Steam invite or the friends list, into the host's game.
+- **They arrive through the front door with their own keys, never with a knock**, because in this game a knock always means a customer or the police. They appear in the hallway and walk in. If the door is busy (a customer at the chain, or the police knock), they wait out of sight until it clears. If the chain is on, the server takes it off for them.
+- They catch up from replicated state: the plant, the tray, the jar, the clock and the phone's history. Story scenes and one-off messages don't replay.
+- In version one the only second player is the editor's two-player test. Both players start at once, player 2 by the front door. The default game mode puts each player at a random free start, so tag the two starts `Host` and `Guest` and have the game mode pick by tag.
+
+### A player leaves or drops
+
+The server cleans up straight away, so nothing is lost or duplicated:
+
+1. Whatever they held is put down at their feet, on the floor. (A held item that is only attached to the character would be left floating where they stood.)
+2. A mini-game they were in the middle of is cancelled, and its inputs go back where they came from.
+3. The scale, the door or anything else they were using is freed.
+4. Their part of the save is written.
+5. Their player state waits for a while in case they rejoin. Unreal's game mode class `AGameMode` (not the simpler `AGameModeBase`) keeps leavers' player states in its inactive list and gives them back when the same player returns (`FindInactivePlayer`, `OverridePlayerState`). So the project's game mode and game state are `AGameMode` and `AGameState` from the groundwork week; the two must match.
+
+### The host leaves
+
+- **Unreal has no host migration.** When the host quits or crashes, the other players go back to the main menu with a plain message: *The host left. The run is saved on their PC.* There is no attempt to keep the game running on someone else's machine.
+- Because changes are saved as they happen, a host crash loses seconds. A sale or a harvest in progress is saved whole or not at all.
+
+## Saves belong to a crew
+
+- **A run lives on the host's PC and only the host's game writes it.** The run holds the world (the room, the plant, the jar, heat) and the crew: one entry per member, under their Steam ID, with what is theirs (practice and skill, and in stage 3 their pockets).
+- **A player's own machine never opens the run's save.** Guests don't keep a copy, so they can't edit one and bring it back.
+- **Joining a friend's run never changes your own runs.** Cash, product and skill earned in a friend's run stay in that run, so nothing can be duplicated by moving between runs. Whether skill should travel with a player is a stage 3 design choice; this plan keeps it in the run.
+- **Handing a run to a crewmate** is a menu button in stage 3: export the run to a file, the crewmate imports it and hosts. Steam Cloud only syncs each player's own files, so it can't share a run on its own.
+- When a known member joins, they get their entry back. A new face gets a fresh entry.
+- The [save code](../Plugins/FeloniousSim/Saving.md) already sets the rules this needs: sections, as-it-happens journaling, and all-or-nothing actions. Stage 3 adds a crew section and one member section per player.
+
+## Hosting on Linux and Steam
+
+### Stage 1 and 2: the editor's two-player test
+
+- **Play As Listen Server with 2 players** is the test for every feature. Both windows run inside one editor process by default (**Run Under One Process**), which loads fast but shares one `Saved/` folder. So the save code must make sure only the server's copy of the game touches it (see the changes below).
+- **Slow it down.** Network emulation (Editor Preferences, Level Editor, Play, Multiplayer Options) has Average and Bad profiles. In the console: `NetEmulation.PktLag 150` adds 150 ms, `NetEmulation.PktLoss 5` drops 5% of packets, `NetEmulation.Off` turns it off. These delay what the window they're typed in sends.
+- **Late joining** can be tried in the editor in stage 3: Editor Preferences has had an experimental **Allow Late Joining** setting that adds an **Add Client** option to the Play menu during play (reported on Epic's forums in 2022; check it's still there in 5.9).
+
+### Optional: two packaged builds on the home network (stage 2)
+
+A packaged Linux build can host and join over the home network with no Steam at all:
+
+```fish
+./FeloniousActivity.sh 'L_Studio?listen' -log
+```
+
+and on the second PC, with the host's address:
+
+```fish
+./FeloniousActivity.sh 192.168.1.20 -log
+```
+
+**CachyOS turns its firewall (ufw) on by default, and it blocks this.** Open Unreal's game port on the host first:
+
+```fish
+sudo ufw allow 7777/udp
+```
+
+### Stage 3: Steam
+
+- **Use Online Subsystem Steam with the Steam Sockets net driver.** Epic's newer Online Services reaches Steam only through an adapter around the older system, and Epic's staff recommend the older Online Subsystem for Steam (January 2026). Steam Sockets sends the game through Valve's relay network: no port forwarding for the host, the players' home addresses stay hidden, it's encrypted, and it works between Windows, Mac and Linux.
+- **The config**, for the stage 3 work (from Epic's 5.9 pages; not tried in this project yet). Switch on the **Online Subsystem Steam** and **Steam Sockets** plugins. In `Config/DefaultEngine.ini`:
+
+  ```ini
+  [OnlineSubsystem]
+  DefaultPlatformService=Steam
+
+  [OnlineSubsystemSteam]
+  bEnabled=true
+  SteamDevAppId=480
+  bInitServerOnClient=true
+  ```
+
+  and in each platform's file, `Config/Linux/LinuxEngine.ini` and `Config/Windows/WindowsEngine.ini`, as Epic's Steam Sockets page shows:
+
+  ```ini
+  [/Script/Engine.GameEngine]
+  !NetDriverDefinitions=ClearArray
+  +NetDriverDefinitions=(DefName="GameNetDriver",DriverClassName="/Script/SteamSockets.SteamSocketsNetDriver",DriverClassNameFallback="/Script/SteamSockets.SteamNetSocketsNetDriver")
+  ```
+
+  `480` is the test app ID every developer shares. The game's own app ID replaces it before anyone outside the project plays.
+- **Test Steam in Standalone or a packaged build**, not the editor's play windows. **The Steam client must be running**, on Linux too. While testing, Unreal writes `steam_appid.txt` next to the game; it must never be uploaded to Steam.
+- **One Steam account per machine.** Steam runs one client per computer, so testing two players through Steam needs a second machine: a second PC, a Steam Deck (the Linux build runs on it), or a friend.
+- **Host and guest must run the same build.** Unreal compares a network version when a player joins and refuses a mismatch, so both need the same commit and the same Unreal hotfix version. Raise **Project Version** (Project Settings, Description) for every build that goes to a friend, so an old build gets a clear refusal instead of strange bugs. A Linux host and a Windows guest on the same build can play together.
+- **Known trouble in recent versions, to check early in stage 3** (each one is from a 5.6 or 5.7 report; whether 5.9.0 has the fixes is unconfirmed):
+  - Steam Sockets failed to open a listen socket on non-seamless travel from a menu to the game map (UE-239936, marked resolved on December 1, 2026). Use seamless travel from the menu, or host straight into the studio, and test the host flow in a packaged build in the first week of stage 3.
+  - Some 5.6 and 5.7 users had to call `Listen` on the world themselves after creating the session.
+  - Direct connections with Valve's relay switched off were reported broken in 5.6 and 5.7. Leave the relay on, which is the default.
+
+### Update 4: dedicated Linux servers
+
+- **A dedicated server needs Unreal built from source.** Epic's 5.9 page on dedicated servers says so, and the ready-made Linux engine in `$UE_ROOT` can't make one. The tech plan's line that the dedicated server is "already a Linux program" holds for running it, but building it needs a source build of Unreal 5.9 on CachyOS first. Suggest adding that step to the roadmap before Update 4.
+- Community servers then add relevancy (players only get what's near them), dormancy for objects that change once an hour, bots for load tests, and a trial of Iris behind a switch. Iris is still off by default in 5.9.
+
+## Beginner mistakes in Unreal replication, and how to avoid them
+
+| Mistake | What you see | How to avoid it |
+| --- | --- | --- |
+| A **Run on Server** event on something the player doesn't own: a placed actor, the game state, another player's character | Works for the host, does nothing for the client. The log says the actor has no owning connection | Send every request through the player's own character, controller or an ability, as above |
+| The actor's **Replicates** box isn't ticked | The component's changes never reach the other window | Tick **Replicates** on every Blueprint whose state players must see: the pot, the tray, the scale, the door, the jar |
+| Changing a replicated variable on a client | It changes on that screen only, then snaps back | Change replicated state only on the server. In C++, keep it `BlueprintReadOnly`, as the plant and economy code do |
+| A one-off message (multicast) used for something that lasts | Players who join late, or after a reload, never see it | One-off messages for sounds and barks; replicated variables for anything that lasts |
+| Reading the state inside an event handler | The sale shows the old cash for a moment | Update screens from the view-changed event; event handlers use only what's in the event |
+| Waiting for a change notice to draw the first time | An empty pot or a jar at zero never draws on the client | Draw once from **Get Look** or **Get View** at Begin Play, then listen |
+| Begin Play spawning or changing things on every machine | Two cans, one of them a ghost only one player sees | Wrap it in **Switch Has Authority** and only spawn on the server |
+| **Get Player Controller (index 0)** or **Get Player Character (0)** in gameplay code | On the server it is always the host, so the client's actions happen to the host | Use the player who made the request: the ability's owner, or the instigator |
+| A widget created in server code | The host sees the client's screen | Create widgets only for local players (**Is Local Controller**) |
+| Random numbers on players' machines | Each screen rolls a different result | Roll only on the server, from the system's saved stream |
+| Trusting a number from the player | A bag that weighs whatever the client says, or a "not a number" that breaks a pot for good | The checks in [How players ask](#how-players-ask-abilities); the server reads its own data |
+| A reliable message every frame | The connection fills up and the player is kicked | Never send on tick. Simulate slowly, as CLAUDE.md says |
+| Putting shared state on the game mode | Clients get nothing: the game mode exists only on the server | Shared state on the game state, rules on the game mode |
+| Mixing `AGameModeBase` with `AGameState` (or `AGameMode` with `AGameStateBase`) | Warnings at start and odd match behaviour | Use the matching pair: `AGameMode` and `AGameState` |
+| Push-model replication marked in C++ but not switched on | Nothing breaks, but every property is compared every update | Add `net.IsPushModelEnabled=1` under `[SystemSettings]` in `DefaultEngine.ini` |
+| Changing a push-model property without marking it dirty | The change never reaches players once push model is on | Every change goes through one function that marks it dirty, like `PublishLook` |
+| Testing only as the host | Everything works, because the host is the server | Do each test from the client window first, then the server window, then both at once |
+| Testing only with no lag | Fine at home, broken with a friend | Use network emulation's Bad profile once per feature |
+| A held item that is only attached to the character | When the player drops, the item floats in the air | Put held items down on the server when a player leaves |
+
+## The groundwork week
+
+Version one's week 1 ("the game rules run on the server even in solo") becomes these steps. Claude writes the C++ parts; you check them with the two-player test.
+
+1. Game mode `AGameMode` and game state `AGameState`, C++ classes with Blueprint children in `Content/FeloniousActivity/Core`, set as the project defaults. The economy component goes on the game state when the selling code is switched on.
+2. Player state with the ability system component (Mixed) and a higher network update rate.
+3. `DefaultEngine.ini`: `[SystemSettings]` `net.IsPushModelEnabled=1`.
+4. Two player starts in the studio, tagged `Host` and `Guest`, and the game mode picks by tag.
+5. A note in each Blueprint's description of whether it replicates.
+
+**Done when** (adds to the groundwork week's test in the [build order](one-room-demo.md)): in the two-player test both players spawn at their own start, the console command `net.IsPushModelEnabled` prints 1, and the log has no "No owning connection" warnings.
+
+## Every feature's network check
+
+Add these to the testing checklist for each feature, on top of the two-player test in [Testing your work](guides/testing-your-work.md#testing-with-two-players):
+
+1. Do it as the **client**, then as the **server**, then **both at once**.
+2. Do it with the **Bad** network emulation profile on.
+3. Stop, play again: the client sees the same state as the server from the first frame.
+4. From stage 3: join late, leave in the middle of the action, rejoin.
+
+## Changes the existing code needs
+
+Found while writing this plan. Each is filed as an issue for the code that owns it, rather than fixed here.
+
+| Issue | Code | Problem | Fix | When |
+| --- | --- | --- | --- | --- |
+| [#20](https://github.com/SubparSalad/feloniousactivity/issues/20) | Save subsystem (`USaveGameSubsystem`) | It's a game instance subsystem, so it exists on every machine, and its Blueprint functions (**Save Now**, **Delete Save**, **Has Loaded Save**, **Can Save**, **Get Problem**) open the save with no server check. On a guest's own PC in stage 3, the eviction screen's **Delete Save** would delete the guest's own solo run. In the two-player test both windows share one `Saved/` folder, so a client screen calling any of them opens a second copy of the host's save and adds to its journal; its **Save Now**, or closing the window, then writes that older copy over the host's and empties the journal, losing what the host saved since. | Open the save only where the world isn't a client (`GetNetMode() != NM_Client`), and only tidy up on close if this copy opened it. | Before the save is switched on, week 20 |
+| [#21](https://github.com/SubparSalad/feloniousactivity/issues/21) | Plant model (`PlantModel.cpp`) | `Water`, `Feed` and the lamp numbers accept "not a number". One such pour leaves the soil water as not-a-number for good, the plant keeps losing health, and the save refuses the pot on the next load. Measured with the plant model: health fell from 1.00 to 0.36 in 48 in-game hours after one bad pour. | Refuse non-finite numbers at every public model function, as the heat and crafting code already do. | Before the watering ability, week 8 |
+| [#22](https://github.com/SubparSalad/feloniousactivity/issues/22) | Economy component (`UEconomyComponent`) | `OfferBag` takes grams and grade as free numbers from Blueprint, which invites passing what the client says. `SetPricePerGram` turns "not a number" into cents through undefined behaviour before clamping it. | Take the server's own bag, not numbers; check `isfinite` before converting dollars to cents. | Before the handover ability, week 15 |
+| [#23](https://github.com/SubparSalad/feloniousactivity/issues/23) | Economy component and the phone design | Texts are one-off messages and finished orders leave the view, so the phone has no history for a late joiner or after a reload. | A server-side phone log, replicated and saved, that selling and story both write to. | Feature 11, week 14 |
+| [#24](https://github.com/SubparSalad/feloniousactivity/issues/24) | Plant, batch and economy components | Push-model replication is marked in C++ but off in the engine by default. | Add `net.IsPushModelEnabled=1` to `DefaultEngine.ini` in the groundwork week. | Week 1 |
+| [#25](https://github.com/SubparSalad/feloniousactivity/issues/25) | Component hookup steps ([plugin README](../Plugins/FeloniousSim/README.md)) | The steps don't say to tick **Replicates** on `BP_Plant` and the tray, or to draw once from **Get Look** at Begin Play. | Add both to the hookup steps. | Week 5 |
+| [#26](https://github.com/SubparSalad/feloniousactivity/issues/26) | Crafting model (`CraftModel.h`) | One crafter record (`FCrafter`) per world; in co-op each player needs their own. | Keep one per player state, saved under the player's ID in stage 3. Version one has one player, so nothing changes yet. | Stage 3 |
+
+## Scale check
+
+At 4 players almost all the traffic is walking, which the Character Movement Component already handles well. The simulation adds very little because it changes slowly: one forty-byte plant look every 37.5 seconds, a small economy view on each sale, a clock that sends three numbers only when time jumps. At 64 players on a community server the first things to fill up will be characters and customers walking, not the simulation. That is when relevancy, dormancy for once-an-hour objects and the Iris trial come in (Update 4).
+
+## Sources
+
+- Epic, Unreal Engine 5.9 docs: [Online Subsystem Steam](https://dev.epicgames.com/documentation/en-us/unreal-engine/online-subsystem-steam-interface-in-unreal-engine), [Steam Sockets](https://dev.epicgames.com/documentation/en-us/unreal-engine/using-steam-sockets-in-unreal-engine), [Setting up dedicated servers](https://dev.epicgames.com/documentation/en-us/unreal-engine/setting-up-dedicated-servers-in-unreal-engine) ("You must use a source build of Unreal Engine"), [Introduction to Iris](https://dev.epicgames.com/documentation/en-us/unreal-engine/introduction-to-iris-in-unreal-engine), [Play In Editor multiplayer options](https://dev.epicgames.com/documentation/en-us/unreal-engine/play-in-editor-multiplayer-options-in-unreal-engine), [Network emulation](https://dev.epicgames.com/documentation/unreal-engine/using-network-emulation-in-unreal-engine), [AGameMode](https://dev.epicgames.com/documentation/unreal-engine/API/Runtime/Engine/AGameMode), [APlayerState](https://dev.epicgames.com/documentation/en-us/unreal-engine/API/Runtime/Engine/APlayerState), [5.9 release notes](https://dev.epicgames.com/documentation/unreal-engine/unreal-engine-5-9-release-notes) (Steamworks SDK 1.64).
+- Epic forums: [OSSv2 and Steam readiness](https://forums.unrealengine.com/t/ossv2-multiplatform-viability-and-steam-readiness/2699262) (staff: "we generally recommend using OSSv1 for Steam"), [5.7 Iris strategy](https://forums.unrealengine.com/t/5-7-iris-strategy/2699685), [Online Subsystem Steam in 5.6](https://forums.unrealengine.com/t/is-there-anyone-who-can-run-the-online-subsystem-steam-properly-in-ue-5-6/2543935?page=4), [UE-239936](https://issues.unrealengine.com/issue/UE-239936), [Steam networking without relays in 5.6](https://forums.unrealengine.com/t/steam-networking-without-relays-is-broken-in-ue5-6/2683846), [the Add Client button](https://forums.unrealengine.com/t/apparently-there-is-a-button-for-adding-clients/683432).
+- Push model: [what bIsPushBased does](https://james65535.github.io/posts/thereplicatedcakeisalie), [net.IsPushModelEnabled defaults to false](https://indxzero.github.io/ue544cvarwiki/articles/net.ispushmodelenabled) (checked in 5.4; check it in 5.9 with the console).
+- Gameplay Ability System: [GASDocumentation](https://github.com/phalasz/gasdocumentation) (where the component goes, replication modes, the low player state update rate).
+- CachyOS: [the post-install guide](https://wiki.cachyos.org/ko/configuration/post_install_setup) (ufw is on after install) and [LAN games not found](https://discuss.cachyos.org/t/lan-gaming-games-dont-discover/24683).
+- Steam: [one Steam client per computer](https://edgegap.com/blog/steamworks-multiplayer-testing-in-unreal-skip-the-two-machine-setup).

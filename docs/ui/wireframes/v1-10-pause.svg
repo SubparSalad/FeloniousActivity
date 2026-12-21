@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1448" viewBox="0 0 1920 1448">
+<title>10. Pause</title>
+<rect width="1920" height="1448" fill="#f7f6f2"/>
+<text x="40" y="60" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="40" font-weight="700" fill="#1d1f23">10.  Pause</text>
+<text x="1880" y="60" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" fill="#4b5059" text-anchor="end">Version 1  ·  WBP_PauseMenu</text>
+<g transform="translate(0,96)">
+<rect width="1920" height="1080" fill="#30343b"/>
+<rect x="0" y="0" width="1920" height="1080" rx="6" fill="#464c56" stroke="#6f7784" stroke-width="2"/>
+<text x="10" y="26" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="400" fill="#a3abb7" text-anchor="start" font-style="italic">The room, frozen</text>
+<rect x="0" y="0" width="1920" height="1080" rx="0" fill="#000" stroke="none" stroke-width="2" opacity="0.65"/>
+<text x="160" y="200" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="64" font-weight="700" fill="#f3f1ec" text-anchor="start">Paused</text>
+<text x="160" y="250" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="400" fill="#a7adb6" text-anchor="start">Thursday · Day 4 · 7:42 PM</text>
+<rect x="160" y="310" width="480" height="84" rx="10" fill="#3b4048" stroke="#f2b134" stroke-width="4"/>
+<text x="184" y="361.36" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="600" fill="#f3f1ec" text-anchor="start">Resume</text>
+<rect x="160" y="410" width="480" height="84" rx="10" fill="#2a2e35" stroke="#5c636e" stroke-width="2"/>
+<text x="184" y="461.36" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="600" fill="#f3f1ec" text-anchor="start">Settings</text>
+<rect x="160" y="510" width="480" height="84" rx="10" fill="#2a2e35" stroke="#5c636e" stroke-width="2"/>
+<text x="184" y="561.36" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="600" fill="#f3f1ec" text-anchor="start">Quit to title</text>
+<text x="160" y="640" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="400" fill="#a7adb6" text-anchor="start">Your run is saved as you play.</text>
+<rect x="900" y="160" width="860" height="760" rx="16" fill="#17191d" stroke="#2a2e35" stroke-width="2"/>
+<text x="940" y="214" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="28" font-weight="700" fill="#f3f1ec" text-anchor="start">Controls</text>
+<text x="940" y="286" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="400" fill="#f3f1ec" text-anchor="start">Move</text>
+<rect x="1400" y="260" width="34" height="34" rx="6" fill="#f3f1ec" stroke="none" stroke-width="2"/>
+<text x="1417.0" y="283.12" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="700" fill="#26221c" text-anchor="middle">W</text>
+<rect x="1440" y="260" width="34" height="34" rx="6" fill="#f3f1ec" stroke="none" stroke-width="2"/>
+<text x="1457.0" y="283.12" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="700" fill="#26221c" text-anchor="middle">A</text>
+<rect x="1480" y="260" width="34" height="34" rx="6" fill="#f3f1ec" stroke="none" stroke-width="2"/>
+<text x="1497.0" y="283.12" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="700" fill="#26221c" text-anchor="middle">S</text>
+<rect x="1520" y="260" width="34" height="34" rx="6" fill="#f3f1ec" stroke="none" stroke-width="2"/>
+<text x="1537.0" y="283.12" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="700" fill="#26221c" text-anchor="middle">D</text>
+<rect x="1574" y="260" width="84" height="34" rx="17" fill="#2a2e35" stroke="#f3f1ec" stroke-width="2"/>
+<text x="1616.0" y="283.12" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="700" fill="#f3f1ec" text-anchor="middle">L stick</text>
+<text x="940" y="372" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="400" fill="#f3f1ec" text-anchor="start">Look</text>
+<rect x="1400" y="346" width="65" height="34" rx="6" fill="#f3f1ec" stroke="none" stroke-width="2"/>
+<text x="1432.5" y="369.12" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="700" fill="#26221c" text-anchor="middle">Mouse</text>
+<rect x="1485" y="346" width="84" height="34" rx="17" fill="#2a2e35" stroke="#f3f1ec" stroke-width="2"/>
+<text x="1527.0" y="369.12" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="700" fill="#f3f1ec" text-anchor="middle">R stick</text>
+<text x="940" y="458" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="400" fill="#f3f1ec" text-anchor="start">Pick up, open, put down</text>
+<rect x="1400" y="432" width="34" height="34" rx="6" fill="#f3f1ec" stroke="none" stroke-width="2"/>
+<text x="1417.0" y="455.12" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="700" fill="#26221c" text-anchor="middle">E</text>
+<rect x="1454" y="432" width="34" height="34" rx="17" fill="#2a2e35" stroke="#f3f1ec" stroke-width="2"/>
+<text x="1471.0" y="455.12" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="700" fill="#f3f1ec" text-anchor="middle">X</text>
+<text x="940" y="544" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="400" fill="#f3f1ec" text-anchor="start">Use what you hold</text>
+<rect x="1400" y="518" width="46" height="34" rx="6" fill="#f3f1ec" stroke="none" stroke-width="2"/>
+<text x="1423.0" y="541.12" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="700" fill="#26221c" text-anchor="middle">LMB</text>
+<rect x="1466" y="518" width="37" height="34" rx="17" fill="#2a2e35" stroke="#f3f1ec" stroke-width="2"/>
+<text x="1484.5" y="541.12" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="700" fill="#f3f1ec" text-anchor="middle">RT</text>
+<text x="940" y="630" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="400" fill="#f3f1ec" text-anchor="start">Raise or lower the lamp</text>
+<rect x="1400" y="604" width="65" height="34" rx="6" fill="#f3f1ec" stroke="none" stroke-width="2"/>
+<text x="1432.5" y="627.12" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="700" fill="#26221c" text-anchor="middle">Wheel</text>
+<rect x="1485" y="604" width="65" height="34" rx="17" fill="#2a2e35" stroke="#f3f1ec" stroke-width="2"/>
+<text x="1517.5" y="627.12" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="700" fill="#f3f1ec" text-anchor="middle">D-pad</text>
+<text x="940" y="716" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="400" fill="#f3f1ec" text-anchor="start">Sleep (on the mattress)</text>
+<rect x="1400" y="690" width="75" height="34" rx="6" fill="#f3f1ec" stroke="none" stroke-width="2"/>
+<text x="1437.5" y="713.12" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="700" fill="#26221c" text-anchor="middle">Hold E</text>
+<rect x="1495" y="690" width="75" height="34" rx="17" fill="#2a2e35" stroke="#f3f1ec" stroke-width="2"/>
+<text x="1532.5" y="713.12" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="700" fill="#f3f1ec" text-anchor="middle">Hold X</text>
+<text x="940" y="802" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="400" fill="#f3f1ec" text-anchor="start">Pause</text>
+<rect x="1400" y="776" width="46" height="34" rx="6" fill="#f3f1ec" stroke="none" stroke-width="2"/>
+<text x="1423.0" y="799.12" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="700" fill="#26221c" text-anchor="middle">Esc</text>
+<rect x="1466" y="776" width="56" height="34" rx="17" fill="#2a2e35" stroke="#f3f1ec" stroke-width="2"/>
+<text x="1494.0" y="799.12" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="700" fill="#f3f1ec" text-anchor="middle">Menu</text>
+<circle cx="120" cy="350" r="22" fill="#e0457b" stroke="#fff" stroke-width="3"/>
+<text x="120" y="359" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+<circle cx="120" cy="640" r="22" fill="#e0457b" stroke="#fff" stroke-width="3"/>
+<text x="120" y="649" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+<circle cx="1800" cy="300" r="22" fill="#e0457b" stroke="#fff" stroke-width="3"/>
+<text x="1800" y="309" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+<circle cx="680" cy="200" r="22" fill="#e0457b" stroke="#fff" stroke-width="3"/>
+<text x="680" y="209" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">4</text>
+<rect width="1920" height="1080" fill="none" stroke="#1d1f23" stroke-width="4"/>
+</g>
+<text x="40" y="1232" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="700" fill="#1d1f23">Key: gray boxes are 3D objects in the room; dark panels and white text are on screen.</text>
+<circle cx="58.0" cy="1270" r="16" fill="#e0457b"/>
+<text x="58.0" y="1277" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+<text x="88.0" y="1278" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">Esc or the gamepad Menu button. In solo the world stops. With two</text>
+<text x="88.0" y="1308" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">players the world keeps running, as in any co-op game, and the menu</text>
+<text x="88.0" y="1338" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">says so.</text>
+<circle cx="58.0" cy="1376" r="16" fill="#e0457b"/>
+<text x="58.0" y="1383" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+<text x="88.0" y="1384" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">No Save button: the save records changes as they happen (see</text>
+<text x="88.0" y="1414" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">Plugins/FeloniousSim/Saving.md), so quitting keeps the run.</text>
+<circle cx="998.0" cy="1270" r="16" fill="#e0457b"/>
+<text x="998.0" y="1277" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+<text x="1028.0" y="1278" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">A controls card, so fun-check testers can help themselves without being</text>
+<text x="1028.0" y="1308" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">told. It lists only version one's actions.</text>
+<circle cx="998.0" cy="1346" r="16" fill="#e0457b"/>
+<text x="998.0" y="1353" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">4</text>
+<text x="1028.0" y="1354" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">The time line shows where the run stands, since the room's clock is out</text>
+<text x="1028.0" y="1384" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">of sight behind the menu.</text>
+</svg>
