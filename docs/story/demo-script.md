@@ -2135,7 +2135,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 - It's empty. It's just a jar.
 
 **Inspect_StashJar** · looking at something · v1  
-*Looking at the stash jar on the closet shelf. It holds FrontedProductGrams of ready buds (8 g in version one, free), and its name fills {ProductName} until the player names their own harvest. Nobody says who Plumber is until version 3.*
+*Looking at the stash jar in the closet. It holds FrontedProductGrams of ready buds (8 g in version one, free), and its name fills {ProductName} until the player names their own harvest. Nobody says who Plumber is until version 3.*
 
 - A little jar with masking tape on the lid. In marker: PLUMBER'S CHOICE. Whoever Plumber is, they left you a head start.
 
