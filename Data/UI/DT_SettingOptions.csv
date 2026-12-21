@@ -1,0 +1,32 @@
+Name,Version,Setting,Value,DisplayName,Notes
+CameraMovement_Full,1,CameraMovement,Full,Full,
+CameraMovement_Reduced,1,CameraMovement,Reduced,Reduced,
+HoldToUse_Hold,1,HoldToUse,Hold,Hold,
+HoldToUse_Toggle,1,HoldToUse,Toggle,Press on and off,
+InteractionHints_Always,1,InteractionHints,Always,Always,
+InteractionHints_FirstTime,1,InteractionHints,FirstTime,First time only,Hides a hint once that action has been done 3 times.
+InteractionHints_Off,1,InteractionHints,Off,Off,The reason something can't be used still shows.
+WindowMode_Borderless,1,WindowMode,Borderless,Borderless,Windowed Fullscreen in Unreal.
+WindowMode_Windowed,1,WindowMode,Windowed,Window,
+WindowMode_Fullscreen,1,WindowMode,Fullscreen,Fullscreen,"If this misbehaves on Linux, delete the row and the choice is gone."
+FrameLimit_30,1,FrameLimit,30,30,
+FrameLimit_40,6,FrameLimit,40,40,For a Steam Deck set to 40 Hz.
+FrameLimit_60,1,FrameLimit,60,60,
+FrameLimit_120,1,FrameLimit,120,120,
+FrameLimit_Unlimited,1,FrameLimit,0,No limit,
+TextSize_100,1,TextSize,100,Normal,
+TextSize_130,1,TextSize,130,Large,
+TextSize_160,1,TextSize,160,Largest,24 px body text becomes 38 px: Steam's Adjustable Text Size tag asks for 38 px at 1080p.
+CaptionTime_100,1,CaptionTime,100,Normal,
+CaptionTime_150,1,CaptionTime,150,Longer,
+CaptionTime_200,1,CaptionTime,200,Longest,
+QualityPreset_Low,6,QualityPreset,Low,Low,"No Lumen, so the light looks different. Every plant and room cue must still read."
+QualityPreset_Medium,6,QualityPreset,Medium,Medium,Unreal's Lumen setting for handhelds and low-end PCs.
+QualityPreset_High,6,QualityPreset,High,High,
+QualityPreset_Epic,6,QualityPreset,Epic,Very high,
+CaptionSize_100,6,CaptionSize,100,Normal,
+CaptionSize_130,6,CaptionSize,130,Large,
+CaptionSize_160,6,CaptionSize,160,Largest,
+DotSize_Normal,6,DotSize,Normal,Normal,
+DotSize_Large,6,DotSize,Large,Large,
+DotSize_Off,6,DotSize,Off,Off,

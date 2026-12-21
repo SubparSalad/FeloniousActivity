@@ -31,7 +31,7 @@
 <text x="182" y="694.7" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="21" font-weight="400" fill="#f3f1ec" text-anchor="start">the hospital sent a bill with a</text>
 <text x="182" y="723.05" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="21" font-weight="400" fill="#f3f1ec" text-anchor="start">number on it I had to sit down</text>
 <text x="182" y="751.4" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="21" font-weight="400" fill="#f3f1ec" text-anchor="start">for.</text>
-<text x="182" y="878" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="400" fill="#6b7280" text-anchor="start" font-style="italic">Transcript, as it plays</text>
+<text x="182" y="878" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#9299a6" text-anchor="start" font-style="italic">Transcript, as it plays</text>
 <rect x="720" y="60" width="480" height="940" rx="56" fill="#0b0c0f" stroke="#3d424b" stroke-width="3"/>
 <rect x="738" y="78" width="444" height="904" rx="42" fill="#1a1d23" stroke="none" stroke-width="2"/>
 <rect x="900.0" y="90" width="120" height="26" rx="13" fill="#0b0c0f" stroke="none" stroke-width="2"/>
@@ -72,8 +72,9 @@
 <text x="1748" y="130" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#a7adb6" text-anchor="end">Sat · Day 6</text>
 <text x="1372" y="188" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="30" font-weight="700" fill="#f3f1ec" text-anchor="start">‹  Goals</text>
 <line x1="1338" y1="212" x2="1782" y2="212" stroke="#2a2e35" stroke-width="2"/>
-<rect x="1378" y="238" width="40" height="40" rx="8" fill="#7cc48b" stroke="#7cc48b" stroke-width="3"/>
-<text x="1438" y="268" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="400" fill="#6b7280" text-anchor="start">Make your first sale</text>
+<rect x="1378" y="238" width="40" height="40" rx="8" fill="#6fb7e9" stroke="#6fb7e9" stroke-width="3"/>
+<text x="1398" y="268" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="28" font-weight="700" fill="#26221c" text-anchor="middle">✓</text>
+<text x="1438" y="268" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="400" fill="#9299a6" text-anchor="start">Make your first sale</text>
 <rect x="1378" y="328" width="40" height="40" rx="8" fill="none" stroke="#a7adb6" stroke-width="3"/>
 <text x="1438" y="358" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="400" fill="#f3f1ec" text-anchor="start">Pay $160 rent by Sunday</text>
 <rect x="1378" y="418" width="40" height="40" rx="8" fill="none" stroke="#a7adb6" stroke-width="3"/>

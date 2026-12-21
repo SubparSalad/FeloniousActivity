@@ -748,6 +748,46 @@ LOOK_COLORS = {"SkinTone": "Skin", "HairColor": "Hair", "EyeColor": "Eyes",
 HEX_COLOR = re.compile(r"^[0-9A-Fa-f]{6}$")
 PRONOUN_FORMS = ["Subject", "Object", "PossessiveAdjective", "PossessivePronoun", "Reflexive"]
 
+# The settings screen and sound captions (Data/UI, docs/settings-and-accessibility.md).
+# A new Kind or Store needs code in the settings screen, so it's a job for Claude.
+SETTING_TABS = ["Controls", "Sound", "Display", "Captions"]
+SETTING_KINDS = ["Slider", "Switch", "Choice", "ChoiceFromPC", "Page"]
+SETTING_UNITS = ["None", "Percent", "Degrees", "Times"]
+SETTING_STORES = ["SettingsSave", "GameUserSettings", "KeyBindings"]
+SOUND_GROUPS = ["Music", "Background", "Effects", "Cues", "Voices"]
+SETTING_WORD = re.compile(r"^[A-Za-z0-9]+$")
+TABLES.update({
+    "UI/DT_Settings.csv": {
+        "Version": VERSION,
+        "Tab": ("enum", SETTING_TABS),
+        "Kind": ("enum", SETTING_KINDS),
+        "DisplayName": ("text",),
+        "Help": ("text",),
+        "MinValue": ("num", 0, 1000),
+        "MaxValue": ("num", 0, 1000),
+        "Step": ("num", 0, 1000),
+        "DefaultValue": ("text",),       # a number, True or False, or an option's Value: check_settings
+        "Unit": ("enum", SETTING_UNITS),
+        "Store": ("enum", SETTING_STORES),
+        "Notes": ("text",),
+    },
+    "UI/DT_SettingOptions.csv": {
+        "Version": VERSION,
+        "Setting": ("name",),
+        "Value": ("text",),              # one word or number: check_settings
+        "DisplayName": ("text",),
+        "Notes": ("text",),
+    },
+    "UI/DT_SoundCaptions.csv": {
+        "Version": VERSION,
+        "Caption": ("text",),
+        "SoundGroup": ("enum", SOUND_GROUPS),
+        "Sound": ("name",),
+        "SeenAs": ("text",),
+        "Notes": ("text",),
+    },
+})
+
 problems = []
 notes = []
 
@@ -961,6 +1001,78 @@ def check_character(rules, creator, pronouns, colors, parts, looks, voices, slid
             low, base, high = num(row, "HeightMinCm"), num(row, "BaseHeightCm"), num(row, "HeightMaxCm")
             if None not in (low, base, high) and not low <= base <= high:
                 problem(f"{where}, row {name}", "BaseHeightCm should sit between HeightMinCm and HeightMaxCm.")
+
+
+def check_settings(settings, options, captions):
+    """Every setting can be drawn and reset from its row, and every captioned sound can also be seen."""
+    if settings is not None:
+        where = "Data/UI/DT_Settings.csv"
+        values = {}
+        for option in (options or {}).values():
+            values.setdefault(option.get("Setting"), []).append(option)
+        for name, row in settings.items():
+            spot = f"{where}, row {name}"
+            kind, default = row.get("Kind"), row.get("DefaultValue", "")
+            for column in ("DisplayName", "Help"):
+                if not row.get(column, "").strip():
+                    problem(spot, f"{column} is empty. The settings screen shows it.")
+            low, high, step = (num(row, c) for c in ("MinValue", "MaxValue", "Step"))
+            if kind == "Slider":
+                if not NUMBER.match(default):
+                    problem(spot, f"DefaultValue '{default}' should be a number for a Slider.")
+                elif None in (low, high, step):
+                    pass    # check_cell already said which number is wrong
+                elif not (low < high and step > 0):
+                    problem(spot, "a Slider needs MinValue below MaxValue and a Step above 0.")
+                else:
+                    steps = (float(default) - low) / step
+                    if not low <= float(default) <= high or abs(steps - round(steps)) > 0.001:
+                        problem(spot, f"DefaultValue {default} is not a stop on a slider from {low:g} to {high:g} in steps of {step:g}.")
+            elif low or high or step:
+                problem(spot, "only a Slider uses MinValue, MaxValue and Step; use 0 in the others.")
+            if kind == "Switch" and default not in ("True", "False"):
+                problem(spot, f"DefaultValue '{default}' should be True or False for a Switch.")
+            mine = values.get(name, [])
+            if kind == "Choice":
+                version = num(row, "Version")
+                ready = [o.get("Value") for o in mine if None not in (version, num(o, "Version")) and num(o, "Version") <= version]
+                if len(ready) < 2:
+                    problem(spot, "a Choice needs at least two rows in DT_SettingOptions that arrive no later than it does.")
+                if default not in ready:
+                    problem(spot, f"DefaultValue '{default}' is not the Value of one of its options in DT_SettingOptions.")
+            elif mine:
+                problem(spot, f"has options in DT_SettingOptions, but its Kind is {kind}, not Choice.")
+        # The biggest text has to reach 38 px from 24 px body text, which Steam's text size tag asks for.
+        sizes = [float(o["Value"]) for o in values.get("TextSize", []) if NUMBER.match(o.get("Value", ""))]
+        if "TextSize" in settings and sizes and max(sizes) < 159:
+            problem(f"{where}, row TextSize", f"the largest option is {max(sizes):g}%. It needs 160% for 24 px body text to reach 38 px.")
+
+    if options is not None:
+        where = "Data/UI/DT_SettingOptions.csv"
+        seen = set()
+        for name, row in options.items():
+            spot = f"{where}, row {name}"
+            setting, value = row.get("Setting", ""), row.get("Value", "")
+            check_reference(where, name, "Setting", setting, "DT_Settings", settings, allow_none=False)
+            if not SETTING_WORD.match(value):
+                problem(spot, f"Value '{value}' should be one word or a whole number. It's what gets saved; DisplayName is what players read.")
+            if not row.get("DisplayName", "").strip():
+                problem(spot, "DisplayName is empty. The settings screen shows it.")
+            if (setting, value) in seen:
+                problem(spot, f"{setting} already has an option with the Value {value}.")
+            seen.add((setting, value))
+
+    if captions is not None:
+        where = "Data/UI/DT_SoundCaptions.csv"
+        for name, row in captions.items():
+            spot = f"{where}, row {name}"
+            caption = row.get("Caption", "")
+            if not (caption.startswith("[") and caption.endswith("]")):
+                problem(spot, "Caption should be in square brackets, like [Phone buzzes], so nobody mistakes it for speech.")
+            if len(caption) > 40:
+                problem(spot, f"Caption is {len(caption)} characters; keep it to one line of 40.")
+            if not row.get("SeenAs", "").strip():
+                problem(spot, "SeenAs is empty. Say what a player sees when this sound plays, or give the sound something to see.")
 
 
 def check_crafting(equipment, heat_events, items, recipes, steps):
@@ -1691,6 +1803,8 @@ def main():
                     rows_of("Character/DT_LookPresets.csv"),
                     rows_of("Character/DT_VoiceSets.csv"),
                     rows_of("Character/DT_BodySliders.csv"))
+
+    check_settings(rows_of("UI/DT_Settings.csv"), rows_of("UI/DT_SettingOptions.csv"), rows_of("UI/DT_SoundCaptions.csv"))
 
     checked = len(tables)
     for line in notes:

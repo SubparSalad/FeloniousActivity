@@ -7,7 +7,8 @@
 #   5. The data tables under Data/ read cleanly (Tools/check-data.py).
 #   6. The progression climb still meets its pacing targets (Tools/pacing.py --check).
 #   7. The docs match the repository: links, file names and test counts (Tools/check-docs.py).
-# Checks 1 to 4 look at the last commit (HEAD); checks 5 to 7 read the files in the folder.
+#   8. Everything a player reads can be translated later (Tools/check-text.py).
+# Checks 1 to 4 look at the last commit (HEAD); checks 5 to 8 read the files in the folder.
 # Run it before pushing: bash Tools/check-repo.sh
 # GitHub runs it on every push and pull request.
 
@@ -85,6 +86,10 @@ if [[ -d Data ]]; then
     fi
     # 6. The climb from a broke start to the way out (docs/progression.md).
     if [[ -f Data/Progression/DT_Pacing.csv ]] && ! python3 Tools/pacing.py --check; then
+      problems=$((problems + 1))
+    fi
+    # 8. Everything a player reads can be translated later (docs/translation.md).
+    if ! python3 Tools/check-text.py; then
       problems=$((problems + 1))
     fi
   else

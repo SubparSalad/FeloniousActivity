@@ -14,6 +14,8 @@ Changes collect under **Unreleased** until a build is made. Then that heading be
 
 ### Added
 
+- The settings screen's 21 version one settings as data tables in `Data/UI/`, not in the game yet, with a design in `docs/settings-and-accessibility.md`: text up to 60% bigger everywhere, captions for every sound that carries news, camera movement you can turn down, pressing instead of holding, and volume sliders that let you turn everything down but the phone and the knocks. Every cue in the room was checked for players who can't hear it or can't tell colors apart.
+- Every line in the game can be translated later: `docs/translation.md` has the plan, and `Tools/check-text.py` checks on every push that nothing a player reads is stored in a way that can't be.
 - A design exploration for a solo cop career, not in the game and not on the roadmap yet (`docs/proposals/solo-cop-career.md`): a deputy with a few hours a shift works cases on people who live in the town and react, using the same case file the police use against you. It walks through one shift, three chapters, the build weeks it would take, a small first test, and four roadmap options to choose from.
 - A stash jar of Plumber's Choice in the closet in version one, about a quarter's worth, so your first sale can come on the evening of day 1 while your plant grows, plus two more ways for each regular to take no for an answer while you wait for the harvest.
 - The long-term progression design, not in the game yet (`docs/progression.md`): eleven skills that improve by doing and give you information rather than power, contacts who teach and open doors, a person-or-practice route to every room, car, front and crew member, a seven-rung ladder from the closet to the way out, what you keep after a raid, bail, jail or prison (never your skills), prison routines that build skills, starting backgrounds, perks and flaws, and titles others see. Two pacings share the same dollars per day: Game pace reaches the first $1,000 in about 6 hours and the way out in about 75; Real pace takes about 18 and 240. All of it is data in `Data/Progression/`, and `Tools/pacing.py` checks the climb on every push.
@@ -55,6 +57,7 @@ Changes collect under **Unreleased** until a build is made. Then that heading be
 
 ### Changed
 
+- The screen designs' smallest text is bigger, so it can be read on a Steam Deck. Good news is blue instead of green, because green and red look alike to many people, and rent day has a $ beside its color.
 - Version one's regulars wait at the door for 2 in-game hours (75 real seconds) instead of 1 before giving up, so a first-timer busy at the scale can still get to the door.
 
 ### Fixed

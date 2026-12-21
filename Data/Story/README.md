@@ -71,6 +71,16 @@ Every row has a **Version** from 1 to 6: the version of the [demo plan](../../do
 
 `{Rent}`, `{ProductName}`, `{Time}` and the rest are filled in when the line shows. `Tokens.csv` lists each one and where its value comes from, mostly the data tables in [Data](../). The numbers never live in the dialogue, so changing rent never means rewriting a line.
 
+## Keeping lines translatable
+
+The demo is in English, but the tables are ready for other languages. [Keeping the text translatable](../../docs/translation.md) has the reasons. While writing:
+
+- **A row's name is its line's name tag.** Never rename a row, and never reuse one for a different line. Add new rows instead.
+- **Whole sentences only.** A line doesn't continue from a button or from another line.
+- **Write around plurals.** "Rent is due Sunday" needs none. If a line must say "3 days", use Unreal's form: `{DaysSurvived} {DaysSurvived}|plural(one=day,other=days)`.
+- **Use the Note column** to say who's joking, and about what. A translator sees a list, not the scene.
+- **A line may start with a token.** The game gives "a quarter" its capital letter when it starts a sentence, except for people who never use capitals, like Kai.
+
 ## Importing into Unreal
 
 Each data table needs a row structure whose fields match the column names (the first column, **Name**, becomes the row name). Claude writes these structures when the phone and the door are built (version one, features 11 and 12). The field types:
