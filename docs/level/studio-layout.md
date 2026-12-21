@@ -129,8 +129,8 @@ Made by the script from [studio-layout.csv](studio-layout.csv). Every Outliner f
 | `WallClock_MinuteHand` | `SM_WallClock_MinuteHand` | 220, 115, 190 | 0, 0, -90 | 1, 1, 1 | 1 | Same place and turn as the clock |
 | `Pot` | `SM_Pot_Fabric11L` | 265, 175, 0 | 0, 0, 0 | 1, 1, 1 | 1 | The closet's one plant spot |
 | `Plant` | `SM_Plant_Seedling` | 265, 175, 19 | 0, 0, 0 | 1, 1, 1 | 1 | On the soil. Swap in _Vegetative _Flowering and _Ripe at the same spot |
-| `LampHanger` | `SM_LampHanger` | 265, 175, 260 | 0, 0, 0 | 1, 1, 1.545 | 1 | From the closet ceiling. Scale Z sets the lamp height: see the lamp table |
-| `GrowLamp` | `SM_GrowLamp_GC75` | 265, 175, 105.5 | 0, 0, 0 | 1, 1, 1 | 1 | Hangs from the cord's end: Z = 260 - 100 x the cord's Scale Z |
+| `LampHanger` | `SM_LampHanger` | 265, 175, 260 | 0, 0, 0 | 1, 1, 1.61 | 1 | From the closet ceiling. Scale Z sets the lamp height: see the lamp table |
+| `GrowLamp` | `SM_GrowLamp_GC75` | 265, 175, 99 | 0, 0, 0 | 1, 1, 1 | 1 | Hangs from the cord's end: Z = 260 - 100 x the cord's Scale Z |
 | `WateringCan` | `SM_WateringCan_4L` | 88, 40, 75 | 0, 0, 0 | 1, 1, 1 | 1 | On the table's closet end with the spout toward the closet |
 | `TrimTray` | `SM_TrimTray` | 10, 45, 75 | 0, 0, 0 | 1, 1, 1 | 1 |  |
 | `TrimScissors` | `SM_TrimScissors` | 10, 68, 75 | 0, 0, 0 | 1, 1, 1 | 1 |  |
@@ -150,7 +150,7 @@ Made by the script from [studio-layout.csv](studio-layout.csv). Every Outliner f
 | --- | --- | --- | --- | --- | --- | --- |
 | `Sun` | The level's own Directional Light | 0, 0, 500 | 0, -35, -90 | — | 1 | The Basic level's own sun. Only its rotation matters. For night set Pitch (Y) to 10 |
 | `Bulb_Light` | Quick Add → Lights → Point Light | 0, 0, 239 | 0, 0, 0 | — | 1 | Use Temperature 2700. Intensity Units Lumens and Intensity 800. Attenuation Radius 1000. Source Radius 3 |
-| `Closet_GrowLight` | Quick Add → Lights → Rect Light | 265, 175, 98.5 | 0, -90, 0 | Source 29 × 19 | 1 | Attach it to GrowLamp. Use Temperature 4500. Lumens 2500. Barn Door Angle 60 and Length 15 |
+| `Closet_GrowLight` | Quick Add → Lights → Rect Light | 265, 175, 92 | 0, -90, 0 | Source 29 × 19 | 1 | Attach it to GrowLamp. Use Temperature 4500. Lumens 2500. Barn Door Angle 60 and Length 15 |
 | `Exposure` | Quick Add → Visual Effects → Post Process Volume | 0, 0, 130 | 0, 0, 0 | — | 1 | Infinite Extent ticked. Min and Max EV100 both 1 to start |
 
 **Studio/Starts**
@@ -210,18 +210,20 @@ Made by the script from [studio-layout.csv](studio-layout.csv). Every Outliner f
 
 The grow lamp hangs from the closet ceiling on `LampHanger`, a 100 cm cord model whose pivot is at its top. Scaling the cord on Z lowers the lamp: the lamp's Z is always 260 minus 100 × the cord's Scale Z. In the game the lamp chain does this (feature 7), with its heights in a data table; in the gray box you set it by hand to see each stage.
 
-The [first ten minutes](../first-ten-minutes.md) start the lamp 80 cm above the soil, the height that grows the best harvest for a player who never touches it, and need the chain to travel at least 25 to 110 cm above the soil. The best height for each stage puts the lamp's lit face `BestDistanceCm` (40 cm) above the plant's top, and it burns closer than `BurnDistanceCm` (25 cm), both from `DT_Equipment`. Made by the script:
+Heights are measured from the soil's top (Z 19) to the lamp's pivot, its top where it hangs, which is how [build week 9](../guides/build-weeks/weeks-05-09.md#week-9-the-lamp-and-its-height)'s `BP_GrowLamp` tells the plant model. The lamp's lit face is 6.5 cm below that.
+
+The [first ten minutes](../first-ten-minutes.md) start the lamp 80 cm above the soil, the height that grows the best harvest for a player who never touches it, and need the chain to travel at least 25 to 110 cm. The best height for each stage hangs the lamp `BestDistanceCm` (40 cm) above the plant's top, and it burns closer than `BurnDistanceCm` (25 cm), both from `DT_Equipment`. Made by the script:
 
 <!-- BEGIN GENERATED: lamp -->
 | Stage | Plant height | Plant top (Z) | `LampHanger` Scale Z | `GrowLamp` Z | Burns below Scale Z |
 | --- | --- | --- | --- | --- | --- |
-| Seedling | 7 | 26 | 1.87 | 73 | 2.02 and up |
-| Vegetative | 33 | 52 | 1.61 | 99 | 1.76 and up |
-| Flowering | 51 | 70 | 1.43 | 117 | 1.58 and up |
-| Ripe | 60 | 79 | 1.34 | 126 | 1.49 and up |
+| Seedling | 7 | 26 | 1.94 | 66 | 2.09 and up |
+| Vegetative | 33 | 52 | 1.68 | 92 | 1.83 and up |
+| Flowering | 51 | 70 | 1.50 | 110 | 1.65 and up |
+| Ripe | 60 | 79 | 1.41 | 119 | 1.56 and up |
 
-- **Where it starts:** 80 cm above the soil, the height the first ten minutes asks for. The placement table hangs it there: `LampHanger` Scale Z **1.545** and `GrowLamp` Z **105.5**.
-- **How far the chain must travel:** 25 to 110 cm above the soil, which is Scale Z 2.09 (lowest) to 1.24 (highest). Both ends fit in the closet.
+- **Where it starts:** 80 cm above the soil, the height the first ten minutes asks for. The placement table hangs it there: `LampHanger` Scale Z **1.61** and `GrowLamp` Z **99**.
+- **How far the chain travels:** 25 to 140 cm above the soil, build week 9's lowest and highest notch, which is Scale Z 2.16 (lowest) to 1.01 (highest). Both ends fit in the closet, and it covers the 25 to 110 cm the first ten minutes needs.
 <!-- END GENERATED: lamp -->
 
 ## The window at night
@@ -257,7 +259,7 @@ The [mechanics page on the thirty-second hide](../mechanics/04-thirty-seconds-an
 <!-- BEGIN GENERATED: facts -->
 - The chain stops the front door at **Yaw 8.4**, leaving a **9.6 cm** gap at the latch side.
 - The visitor's view through that gap fans out across the room toward the closet; 1780 of the room's 3000 10 cm squares are visible at table height.
-- With the door wide open, 2275 squares are visible. The rest is the blind pocket behind the open door, the strip along the door's own wall and the inside of a shut closet.
+- With the door wide open, 2274 squares are visible. The rest is the blind pocket behind the open door, the strip along the door's own wall and the inside of a shut closet.
 - The peephole sees 1288 of the hallway's 10 cm squares, including Doreen's door and the stair door.
 - At Pitch -35 the sun lands on the floor at X -160 to -40, Y -30 to 121, between the mattress and the table.
 - The whole day's walking is 25.9 m: 4 s at Unreal's default walk speed (600 cm/s) and 7 s at 350 cm/s.

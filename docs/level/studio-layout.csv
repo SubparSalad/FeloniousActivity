@@ -44,8 +44,8 @@ Studio/Props,WallClock_HourHand,Model,SM_WallClock_HourHand,220,115,190,0,-90,1,
 Studio/Props,WallClock_MinuteHand,Model,SM_WallClock_MinuteHand,220,115,190,0,-90,1,1,1,,,,1,Same place and turn as the clock
 Studio/Props,Pot,Model,SM_Pot_Fabric11L,265,175,0,0,0,1,1,1,,,,1,The closet's one plant spot
 Studio/Props,Plant,Model,SM_Plant_Seedling,265,175,19,0,0,1,1,1,,,,1,On the soil. Swap in _Vegetative _Flowering and _Ripe at the same spot
-Studio/Props,LampHanger,Model,SM_LampHanger,265,175,260,0,0,1,1,1.545,,,,1,From the closet ceiling. Scale Z sets the lamp height: see the lamp table
-Studio/Props,GrowLamp,Model,SM_GrowLamp_GC75,265,175,105.5,0,0,1,1,1,,,,1,Hangs from the cord's end: Z = 260 - 100 x the cord's Scale Z
+Studio/Props,LampHanger,Model,SM_LampHanger,265,175,260,0,0,1,1,1.61,,,,1,From the closet ceiling. Scale Z sets the lamp height: see the lamp table
+Studio/Props,GrowLamp,Model,SM_GrowLamp_GC75,265,175,99,0,0,1,1,1,,,,1,Hangs from the cord's end: Z = 260 - 100 x the cord's Scale Z
 Studio/Props,WateringCan,Model,SM_WateringCan_4L,88,40,75,0,0,1,1,1,,,,1,On the table's closet end with the spout toward the closet
 Studio/Props,TrimTray,Model,SM_TrimTray,10,45,75,0,0,1,1,1,,,,1,
 Studio/Props,TrimScissors,Model,SM_TrimScissors,10,68,75,0,0,1,1,1,,,,1,
@@ -60,7 +60,7 @@ Studio/Props,CashJar,Model,SM_CashJar,-60,-238,150,0,0,1,1,1,,,,1,
 Studio/Props,CashJar_Fill,Model,SM_CashJar_Fill,-60,-238,150,0,0,1,1,0.5,,,,1,Scale Z 0 is empty and 1 is full. 0.5 to check it
 Studio/Lights,Sun,DirectionalLight,,0,0,500,-35,-90,1,1,1,,,,1,The Basic level's own sun. Only its rotation matters. For night set Pitch (Y) to 10
 Studio/Lights,Bulb_Light,PointLight,,0,0,239,0,0,1,1,1,,,,1,Use Temperature 2700. Intensity Units Lumens and Intensity 800. Attenuation Radius 1000. Source Radius 3
-Studio/Lights,Closet_GrowLight,RectLight,,265,175,98.5,-90,0,1,1,1,29,19,,1,Attach it to GrowLamp. Use Temperature 4500. Lumens 2500. Barn Door Angle 60 and Length 15
+Studio/Lights,Closet_GrowLight,RectLight,,265,175,92,-90,0,1,1,1,29,19,,1,Attach it to GrowLamp. Use Temperature 4500. Lumens 2500. Barn Door Angle 60 and Length 15
 Studio/Lights,Exposure,PostProcessVolume,,0,0,130,0,0,1,1,1,,,,1,Infinite Extent ticked. Min and Max EV100 both 1 to start
 Studio/Starts,PlayerStart_P1,PlayerStart,,-120,130,100,0,5,1,1,1,,,,1,Player Start Tag: Host. Press End to drop it to the floor. Faces the closet
 Studio/Starts,PlayerStart_P2,PlayerStart,,-80,-150,100,0,70,1,1,1,,,,1,Player Start Tag: Guest. Inside the front door; sees Player 1 and the closet

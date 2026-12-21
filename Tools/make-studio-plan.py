@@ -76,9 +76,12 @@ ACROSS_ROOF_Z = 100.0
 
 LAMP_BEST_CM = 40.0        # DT_Equipment, Lamp_GC75: BestDistanceCm
 LAMP_BURN_CM = 25.0        # DT_Equipment, Lamp_GC75: BurnDistanceCm
-LAMP_FACE_BELOW_PIVOT = 6.55   # SM_GrowLamp_GC75: the lit face is this far under its pivot
+# Lamp heights are measured from the soil's top to the lamp's pivot (its top, where it
+# hangs), the way build week 9's BP_GrowLamp tells the plant model. The lit face is
+# 6.55 cm lower (SM_GrowLamp_GC75).
 LAMP_START_CM = 80.0       # docs/first-ten-minutes.md: the lamp starts 80 cm above the soil
-LAMP_TRAVEL_CM = (25.0, 110.0)  # docs/first-ten-minutes.md: the chain travels at least this far above the soil
+LAMP_TRAVEL_CM = (25.0, 140.0)  # build week 9's chain: lowest and highest notch above the soil
+LAMP_TRAVEL_NEEDED = (25.0, 110.0)  # docs/first-ten-minutes.md: the travel it needs at least
 SOIL_TOP = 19.0            # SM_Pot_Fabric11L: the soil's top
 PLANT_HEIGHTS = {"Seedling": 7.0, "Vegetative": 33.0, "Flowering": 51.0, "Ripe": 60.0}
 CHAIN_LENGTH = 20.0        # SM_DoorChain
@@ -505,16 +508,16 @@ def lamp_table():
     rows = []
     for stage, h in PLANT_HEIGHTS.items():
         top = SOIL_TOP + h
-        face = top + LAMP_BEST_CM
-        scale = (CEILING - LAMP_FACE_BELOW_PIVOT - face) / 100
-        burn_scale = (CEILING - LAMP_FACE_BELOW_PIVOT - (top + LAMP_BURN_CM)) / 100
+        hang = top + LAMP_BEST_CM
+        scale = (CEILING - hang) / 100
+        burn_scale = (CEILING - (top + LAMP_BURN_CM)) / 100
         rows.append((stage, h, top, scale, CEILING - 100 * scale, burn_scale))
     return rows
 
 
 def lamp_scale_for(above_soil):
     """LampHanger Scale Z that puts the lamp's lit face this many cm above the soil."""
-    return (CEILING - LAMP_FACE_BELOW_PIVOT - (SOIL_TOP + above_soil)) / 100
+    return (CEILING - (SOIL_TOP + above_soil)) / 100
 
 
 def window_view(eye_back):
@@ -1146,10 +1149,12 @@ def main() -> int:
     hanger, lamp = by["LampHanger"], by["GrowLamp"]
     check(abs(lamp.pos[2] - (CEILING - 100 * hanger.scale[2])) < 0.6,
           f"GrowLamp hangs at the end of its cord (Z {fmt(lamp.pos[2])} for Scale Z {fmt(hanger.scale[2])})")
-    start_above = lamp.pos[2] - LAMP_FACE_BELOW_PIVOT - SOIL_TOP
+    start_above = lamp.pos[2] - SOIL_TOP
     check(abs(start_above - LAMP_START_CM) < 1.0,
           f"the lamp starts {start_above:.0f} cm above the soil, as the first ten minutes asks")
     lo, hi = LAMP_TRAVEL_CM
+    check(lo <= LAMP_TRAVEL_NEEDED[0] and hi >= LAMP_TRAVEL_NEEDED[1],
+          f"the chain's travel covers the {LAMP_TRAVEL_NEEDED[0]:.0f} to {LAMP_TRAVEL_NEEDED[1]:.0f} cm the first ten minutes needs")
     pot_rim = SOIL_TOP + 3.0   # SM_Pot_Fabric11L is 22 tall and its soil is 3 below the rim
     check(lamp_scale_for(hi) >= 0.3 and SOIL_TOP + lo > pot_rim,
           f"the lamp chain's whole travel, {lo:.0f} to {hi:.0f} cm above the soil, fits in the closet")
@@ -1251,8 +1256,10 @@ def main() -> int:
                 f"- **Where it starts:** {start_above:.0f} cm above the soil, the height the first ten minutes asks for. "
                 f"The placement table hangs it there: `LampHanger` Scale Z **{fmt(hanger.scale[2])}** and "
                 f"`GrowLamp` Z **{fmt(lamp.pos[2])}**.",
-                f"- **How far the chain must travel:** {lo:.0f} to {hi:.0f} cm above the soil, which is Scale Z "
-                f"{lamp_scale_for(lo):.2f} (lowest) to {lamp_scale_for(hi):.2f} (highest). Both ends fit in the closet."]
+                f"- **How far the chain travels:** {lo:.0f} to {hi:.0f} cm above the soil, build week 9's lowest and "
+                f"highest notch, which is Scale Z {lamp_scale_for(lo):.2f} (lowest) to {lamp_scale_for(hi):.2f} (highest). "
+                f"Both ends fit in the closet, and it covers the {LAMP_TRAVEL_NEEDED[0]:.0f} to "
+                f"{LAMP_TRAVEL_NEEDED[1]:.0f} cm the first ten minutes needs."]
     sight_md = ["| What | Through the chain gap | Door wide open |", "| --- | --- | --- |"]
     for label, c, o, n in sight_rows:
         def word(v):

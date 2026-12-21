@@ -74,7 +74,7 @@ Type the **Studio/Lights** table, using the [lighting plan](studio-layout.md#lig
 - **Night:** set the sun's Pitch to 10. The room should be dark but walkable, with the closet the brightest thing in it.
 - **Exposure:** the Post Process Volume from session 4, with Min and Max EV100 both 1 to start.
 
-**Try the lamp heights.** Select `LampHanger` and change its Scale Z to the numbers in the [lamp table](studio-layout.md#the-lamps-height), then set `GrowLamp`'s Z to match (260 minus 100 × the Scale Z). Put it back to the starting height (Scale Z 1.545, Z 105.5) when you're done.
+**Try the lamp heights.** Select `LampHanger` and change its Scale Z to the numbers in the [lamp table](studio-layout.md#the-lamps-height), then set `GrowLamp`'s Z to match (260 minus 100 × the Scale Z). Put it back to the starting height (Scale Z 1.61, Z 99) when you're done.
 
 **Done when** day and night both look right and you've noted your `stat fps`, as in week 3.
 
