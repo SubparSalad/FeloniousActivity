@@ -7,7 +7,7 @@ answers four questions from docs/after-the-arrest.md:
   1. How long is it from the handcuffs to the street, the first time and later on?
   2. Can a player with no money always get out, pay the rent and start again?
   3. How does each way of playing the week on bail end, for a few typical cases?
-  4. How long is each sentence, in in-game days outside and real minutes?
+  4. How long is each sentence, in in-game days and real time on the full game's clock?
 
 The typical cases below are the usual arrests from 2,000 simulated stage 2 cases played
 with the case file's own code (docs/after-the-arrest.md, "How the numbers were chosen").
@@ -32,6 +32,7 @@ DATA = ROOT / "Data"
 # The promises docs/after-the-arrest.md makes.
 FIRST_ARREST_MAX_MINUTES = 12
 REPEAT_ARREST_MAX_MINUTES = 6
+MAX_HOURS_AT_HOME = 6       # the week on bail, or a sentence served at home, on the default clock
 FULL_WORK_MAX_RUNG = 3      # probation: a first street case with a week's honest work
 NO_WORK_WORST_KIND = "County"  # a first arrest with no work at all never ends in prison
 
@@ -86,6 +87,7 @@ class Tables:
         self.case_rules = read("Law/DT_CaseRules.csv").get(stage) or read("Law/DT_CaseRules.csv")["Stage3"]
         self.skill_rules = read("Progression/DT_SkillRules.csv")["Standard"]
         self.bills = read("Economy/DT_Bills.csv")
+        self.pacing = read("Progression/DT_Pacing.csv")
         self.equipment = read("Growing/DT_Equipment.csv")
 
     def here(self, row):
@@ -253,6 +255,13 @@ def restart_cost(tables):
     return gear, number(tables.bills["Rent"], "FixedAmountUSD")
 
 
+def play_hours(tables, days, pacing=None):
+    """Real hours that in-game days at home take, on the full game's default solo clock."""
+    rows = tables.pacing.values()
+    row = tables.pacing[pacing] if pacing else next(row for row in rows if row["bDefaultSolo"] == "True")
+    return days * number(row, "RealMinutesPerGameDay") * number(row, "AwakeShare") / 60
+
+
 def appointments(tables, route):
     """Free appointments in the week on bail, after the ones the route's rules take."""
     rules = tables.rules
@@ -303,6 +312,13 @@ def main():
         problems.append(f"the first arrest takes {first:g} real minutes from cuffs to street; the promise is {FIRST_ARREST_MAX_MINUTES}.")
     if repeat > REPEAT_ARREST_MAX_MINUTES:
         problems.append(f"a repeat arrest takes {repeat:g} real minutes; the promise is {REPEAT_ARREST_MAX_MINUTES}.")
+
+    week = number(tables.rules, "BailWeekDays")
+    out.append(f"The week on bail: {week:g} in-game days, " + ", ".join(
+        f"{play_hours(tables, week, name):.1f} real hours on {name}" for name in tables.pacing) + ".")
+    out.append("")
+    if play_hours(tables, week) > MAX_HOURS_AT_HOME:
+        problems.append(f"the week on bail takes {play_hours(tables, week):.1f} real hours on the default clock; the promise is {MAX_HOURS_AT_HOME}.")
 
     # 2. Money and time for a player with nothing.
     for stage in (tables, later):
@@ -399,7 +415,12 @@ def main():
     outside = number(later.skill_rules, "InsideDaysPerYear")
     for name, row in sorted(later.ladder.items(), key=lambda pair: (number(pair[1], "Rung"), RELEASES.index(pair[1]["Release"]))):
         years, minutes = number(row, "Years"), number(row, "RealMinutes")
-        rows.append([f"{number(row, 'Rung'):g}", row["DisplayName"], row["Release"], f"{number(row, 'DaysOutside'):g}", f"{minutes:g}"])
+        days = number(row, "DaysOutside")
+        at_home = row["Kind"] in ("Program", "Probation", "HouseArrest")
+        time = f"{play_hours(tables, days):.1f} hours of normal play" if at_home else f"{minutes:g} minutes inside" if minutes else "none"
+        rows.append([f"{number(row, 'Rung'):g}", row["DisplayName"], row["Release"], f"{days:g}", time])
+        if at_home and play_hours(tables, days) > MAX_HOURS_AT_HOME:
+            problems.append(f"{name}: {days:g} in-game days is {play_hours(tables, days):.1f} real hours on the default clock; the promise is {MAX_HOURS_AT_HOME}.")
         if row["Kind"] == "Prison":
             if minutes != min(years * per_year, most):
                 problems.append(f"{name}: RealMinutes should be {min(years * per_year, most):g} ({years:g} years at {per_year:g} minutes, {most:g} at most).")
@@ -407,7 +428,7 @@ def main():
                 problems.append(f"{name}: DaysOutside should be {years * outside:g} (InsideDaysPerYear in DT_SkillRules).")
     out.append("The ladder:")
     out.append("")
-    table(["Rung", "Sentence", "From", "In-game days it lasts", "Real minutes inside"], rows)
+    table(["Rung", "Sentence", "From", "In-game days it lasts", "Real time"], rows)
 
     if not args.check or md:
         print("\n".join(out).rstrip())

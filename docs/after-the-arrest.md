@@ -14,7 +14,7 @@ Each promise has a way to check it. The ones marked *checked* fail the repositor
 
 | Promise | How it's kept |
 | --- | --- |
-| **Nobody waits.** From handcuffs to the street is 12 real minutes or less the first time, and 6 or less after that, with a choice every minute or so. | *Checked.* Now 11¾ and 5 minutes. |
+| **Nobody waits.** From handcuffs to the street is 12 real minutes or less the first time, and 6 or less after that, with a choice every minute or so. | *Checked.* Now 11¾ and 5 minutes. The week on bail and any sentence served at home stay under 6 real hours of normal play on the full game's clock, also checked. |
 | **You always learn why.** You see what gave you away before you decide anything. | The discovery scene comes before the bail hearing. The stage 2 test: 8 of 10 arrested testers can name what gave them away, and fewer than 2 in 10 call it random (law design). |
 | **Being broke is never a dead end.** There's always a free way out, and honest work covers the rent and a new start. | *Checked,* for every kind of charge and any record. |
 | **Money buys fewer rules, not a better result.** | Paying in full, a bond and supervised release all lead to the same courtroom. |
@@ -28,12 +28,14 @@ Each promise has a way to check it. The ones marked *checked* fail the repositor
 | Part | Stage | In the game | Real time |
 | --- | --- | --- | --- |
 | [Booking and the cell](#1-cuffs-to-street) | 2 | One evening, one night, one morning | 12 minutes, then 5 on later arrests |
-| [The week on bail](#2-the-week-on-bail) | 2 | 7 days, played as normal days with a file on the table | A normal week of play |
+| [The week on bail](#2-the-week-on-bail) | 2 | 7 days, played as normal days with a file on the table | About 5½ hours of normal play on Real pace, under 2 on the demo's clock |
 | [Court](#3-court) | 2 | One morning | About 4 minutes |
 | [County jail](#4-county-jail) | 2 | 3, 10 or 30 days | 3, 6 or 10 minutes |
-| House arrest and probation | 2 and 3 | 10 or 14 days at home | Normal play with rules |
+| House arrest and probation | 2 and 3 | 5 or 7 days at home | 4 to 5½ hours of normal play, with rules |
 | [Prison](#5-prison-update-3) | Update 3 | Two years or more | 10 minutes a year, 3 hours at most (L17) |
 | [Parole](#parole) | Update 3 | A level of its own (L22) | 30 to 60 minutes |
+
+**What the clock does.** The full game runs on [Real pace](progression.md), a 48-minute day nobody skips. Being locked up is the one exception, in solo only: the night in the cell cuts to morning, and a stay in county or prison moves the world outside by its days. With friends the world never jumps. You're out when your scenes are over, whatever the hour.
 
 ## 1. Cuffs to street
 
@@ -91,7 +93,7 @@ Later stages add friends (co-op, stage 3), family (stage 4, from your background
 
 ## 2. The week on bail
 
-Stage 2. This is the heart of it, and it's played in the room you already have. Seven normal days, because a rent day always falls inside them, then court on the morning of day 8. You can still grow and sell. The difference is a file on the table, a list of rules on the fridge, and two appointments a day.
+Stage 2. This is the heart of it, and it's played in the room you already have. Seven normal days, because a rent day always falls inside them, then court on the morning of day 8. On Real pace that's three or four evenings of play, so the case hangs over you the way it should. You can still grow and sell. The difference is a file on the table, a list of rules on the fridge, and two appointments a day.
 
 ### Appointments
 
@@ -186,10 +188,10 @@ Stage 2 plays court on the interview room set with the flag moved. The courthous
 | Rung | Sentence | From | In-game days | Real minutes inside |
 | --- | --- | --- | --- | --- |
 | 0 | Case dropped | Stage 2 | | |
-| 1 | First-offender program: a week of rules, then no conviction. With a record: time served. | Stage 2 | 7 | |
+| 1 | First-offender program: four days of rules, then no conviction. With a record: time served. | Stage 2 | 4, at home | |
 | 2 | A $250 fine, in parts if you like | Stage 2 | | |
-| 3 | Probation | Stage 2 | 14, at home | |
-| 4 | A long weekend in county. **From stage 3: house arrest** | Stage 2, 3 | 3, or 10 at home | 3 |
+| 3 | Probation | Stage 2 | 7, at home | |
+| 4 | A long weekend in county. **From stage 3: house arrest** | Stage 2, 3 | 3, or 5 at home | 3 |
 | 5 | Ten days in county | Stage 2 | 10 | 6 |
 | 6 | A month in county | Stage 2 | 30 | 10 |
 | 7 to 10 | Two, five, eight or fifteen years | Update 3 | 80 to 600 | 20 to 150 |
@@ -200,7 +202,7 @@ Until Update 3 the ladder stops at rung 6, and anything higher becomes a month i
 
 **Stage 3 adds** the walk home from the bus, the courthouse, house arrest, weak spots for the money evidence, and a hearing to win back what was seized. **Update 3 adds** the trial you play, five to ten minutes: pick from the jury pool, question two witnesses, choose when to object, and watch the odds move with each good question (list 576, 577). It also adds the hardest offer, giving someone up, which works on any case and follows you everywhere.
 
-**House arrest (stage 3)** deserves its own line, since it's one of your top picks (list 550). It's the one-room game again, ten days, with an ankle monitor that has to charge two hours a day **from the wall socket your lamp uses.**
+**House arrest (stage 3)** deserves its own line, since it's one of your top picks (list 550). It's the one-room game again, five days, with an ankle monitor that has to charge two hours a day **from the wall socket your lamp uses.**
 
 ## 4. County jail
 
@@ -264,7 +266,7 @@ A storefront office on Calder Street, an officer with ninety cases, and a form w
 
 ## 6. Friends, crews and servers
 
-- **Co-op (stage 3).** Your ten minutes inside are ten real minutes for your friends too, so nobody waits for anybody. They can raise your bail, keep the plants alive or go through your drawers. Your one call can ring a friend's phone for sixty seconds of real talk. Until you're out, they see a chair with your jacket on it.
+- **Co-op (stage 3).** Your ten minutes inside are ten real minutes for your friends too, and the clock never jumps for you, so nobody waits for anybody. They can raise your bail, keep the plants alive or go through your drawers. Your one call can ring a friend's phone for sixty seconds of real talk. Until you're out, they see a chair with your jacket on it.
 - **The crew (Update 2).** The Manager role takes over while you're inside. A crew member's own arrest uses these same bail and deal tables, and whether they talk is up to how you treated them.
 - **Community servers (Update 4).** Logging off in custody counts as an arrest (L26), skipping court puts a bounty on you (L16), and there's a fresh start after release (L27).
 - **Player cops (Update 5)** get the other side of the same table: the questions, the offer and the witness stand.
@@ -384,6 +386,7 @@ None of these block anything, and each is a row or a cell to change.
 
 - **A short court morning comes in stage 2,** while the roadmap keeps courts (#41) for Update 3. Without an ending to the week on bail, stage 2 would stop halfway. It's one screen for the offer, the odds and the ladder; the trial you play stays in Update 3.
 - **Dialing the one call from memory** (list 312) is in, with a setting that turns it off.
+- **The week on bail is seven days on any clock.** On Real pace that's about 5½ hours, in a climb that takes about 240. If playtests find it thin, raise `AppointmentsPerDay` or shorten `BailWeekDays` in the stage's row of `DT_CustodyRules`.
 - **Your guess in the cell** earns an extra appointment. It isn't from your lists: it was added here.
 - **A first arrest can't reach prison.** Harder difficulty presets in stage 4 could lift that.
 - **You can sell while on bail.** It's risky rather than forbidden, because a week without the core game would be a punishment.
