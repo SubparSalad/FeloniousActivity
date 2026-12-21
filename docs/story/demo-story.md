@@ -63,7 +63,8 @@ Version one of the [demo plan](../one-room-demo.md) has no contact, landlord at 
 - the haggle: an offer, then paying, meeting in the middle, or leaving
 - a light-bag grumble and a heavy-bag thank-you
 - MGMT's rent reminder the day before rent and a receipt after it
-- the naming prompt, the end-of-day summary lines and the plain eviction screen
+- a text from each regular who knocked and got no answer
+- the naming prompt, the end-of-day summary lines (one about money and one about the plant) and the plain eviction screen
 
 Everything else is written and marked with the version that first needs it.
 
