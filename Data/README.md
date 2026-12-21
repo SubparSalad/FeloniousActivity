@@ -22,7 +22,7 @@ The C++ row structs that Unreal needs to read these files, with a one-line meani
 Two more groups of tables join this folder from other parts of the work:
 
 - **Plants:** `Growing/DT_PlantStrains.csv` (how each strain grows) and `Growing/DT_PlantRules.csv` (grow speed and the rules for watering, light and smell) come with the plant simulation. A row in `DT_Seeds` has the same name as its strain's row in `DT_PlantStrains`. The plant simulation reads the lamp columns of `DT_Equipment` (`LightOutput`, `BestDistanceCm`, `BurnDistanceCm`).
-- **Story:** `Story/` holds the characters, scenes and text lines, with its own notes in `Story/README.md`. A customer's row name here (`Lenny`, `Kai`, `Nadia`, `Stranger`) is the same as their row in `Story/DT_Characters`.
+- **Story:** `Story/` holds the characters, scenes and text lines, with its own notes in `Story/README.md`. A customer's row name here (`Lenny`, `Kai`, `Nadia`, `Stranger`, `Referral`, `Undercover`) is the same as their row in `Story/DT_Characters`, and their `DisplayName`, `Age` and `Version` must match it there.
 
 ## Demo versions
 
@@ -84,7 +84,7 @@ Numbers start from real-world figures, then get bent so the game feels right. Th
 
 **Gear.** Prices sit a little under 2026 retail prices for similar budget gear (100 watt LED panels for about $90 to $150, a 4-inch fan and carbon filter kit for about $68 that draws 28 watts at about 30 dB), rounded, with invented brands. `LightOutput` is the share of the light a flowering plant wants: the cheap starter lamp gives about a third, so the first upgrade feels like a real jump.
 
-**Customers.** The three regulars cover the three buying habits (heavy, regular, occasional) and three kinds of judge: Lenny cares about weight, Kai about a fair deal, Nadia about smell and looks. Budgets let each one afford their usual order most weeks, except Lenny, whose money runs out before payday on purpose: in version 3 he asks for credit. Every customer is an adult, aged 26 to 41.
+**Customers.** The three regulars cover the three buying habits (heavy, regular, occasional) and three kinds of judge: Lenny cares about weight, Kai about a fair deal, Nadia about smell and looks. Budgets let each one afford their usual order most weeks, except Lenny, whose money runs out before payday on purpose: in version 3 he asks for credit. Every customer is an adult, aged 26 to 58.
 
 **Heat.** Tuned with a simple model of a 14-day run. An unfiltered Rent Party grow peaks around 44 near harvest (People are talking: an inspection notice). The fan and carbon filter keep it near 22. Quiet Neighbor peaks near 24 and Short Notice near 30. Two sales to the undercover buyer push heat to about 60, where patrols slow down outside. A raid needs several mistakes stacked together, so one bad call is a warning, not a game over.
 
