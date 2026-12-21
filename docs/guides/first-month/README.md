@@ -72,3 +72,5 @@ Claude reads the session, answers questions as you go, checks your work where it
 ## After the month
 
 The next box on the [roadmap](../../roadmap.md) is a plant that grows through visible stages. [Session 20](week-4.md#session-20-month-checkpoint) ends with asking Claude to plan month two the same way: weeknight-sized sessions, each ending with something that works.
+
+The [build weeks](../build-weeks/README.md) are that plan, written out ahead: version one of the one-room demo, week by week, in the same format as these sessions, from switching on the simulation plugin to the fun check.
