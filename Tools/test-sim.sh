@@ -4,8 +4,9 @@
 # loading with crashes included, the heat model played through whole demo runs,
 # weeks of selling, trimming and bagging thousands of times, months of money
 # washing, the police case file fed by heat and money signals, the people outside
-# the door planned against the selling code's own knocks, and a whole first week of
-# demo version one played by simulated players of different skill.
+# the door planned against the selling code's own knocks, years of practice in every
+# skill, and a whole first week of demo version one played by simulated players of
+# different skill.
 # No Unreal needed, only a C++ compiler (on CachyOS: sudo pacman -S --needed base-devel).
 # Takes a few seconds. GitHub runs it too, on every push and pull request.
 # Usage: bash Tools/test-sim.sh
@@ -43,6 +44,7 @@ echo "Building with $("$CXX" --version | head -n 1)..."
 MODEL_OBJECTS=()
 for Model in Growing/PlantModel Crafting/CraftModel Economy/EconomyModel Economy/RegularsModel Heat/HeatModel \
   Laundering/LaunderingModel Case/CaseModel Hallway/HallwayModel Hallway/HallwayEconomy \
+  Progression/SkillModel Progression/SkillHooks Progression/Carryover \
   Saving/SaveFields Saving/SaveStore Saving/SaveSections Saving/EconomySaveSections Saving/HeatSaveSections \
   Saving/ProductSaveSections Saving/RegularsSave; do
   "$CXX" "${MODEL_FLAGS[@]}" "${INCLUDES[@]}" -c "$SIM/Source/FeloniousSim/Private/$Model.cpp" -o "$BUILD_DIR/$(basename "$Model").o"
@@ -50,17 +52,18 @@ for Model in Growing/PlantModel Crafting/CraftModel Economy/EconomyModel Economy
 done
 # The column checks are shared with Unreal too, so they get the strict build as well.
 printf '%s\n' '#include "Growing/PlantModelColumns.h"' '#include "Crafting/CraftModelColumns.h"' '#include "Heat/HeatModel.h"' \
-  '#include "Case/CaseModel.h"' \
+  '#include "Case/CaseModel.h"' '#include "Progression/SkillModelColumns.h"' \
   'int main() { int N = 0; const auto Count = [&N](const char*, const char*) { ++N; };' \
   '  PlantSim::ValidateRules(PlantSim::FRules{}, Count); PlantSim::ValidateStrain(PlantSim::FStrain{}, Count);' \
   '  CraftSim::ValidateRules(CraftSim::FRules{}, Count); CraftSim::ValidateRecipe(CraftSim::FRecipe{}, Count);' \
+  '  SkillSim::ValidateRules(SkillSim::FRules{}, Count);' \
   '  HeatSim::ValidateData(HeatSim::FData{}, Count); CaseSim::ValidateData(CaseSim::FData{}, Count); return N > 0 ? 0 : 1; }' \
   > "$BUILD_DIR/ColumnsCheck.cpp"
 "$CXX" "${MODEL_FLAGS[@]}" "${INCLUDES[@]}" -fsyntax-only "$BUILD_DIR/ColumnsCheck.cpp"
 # The test files are the slow part of the build, so they compile side by side.
 # They link in this order, which is the order they run: each model's own tests
 # first, then the week-long playthrough that plays them all together.
-TEST_FILES=(PlantModelTests SaveTests HeatModelTests HeatSaveTests ProductSaveTests EconomyModelTests EconomySaveTests CraftModelTests LaunderingModelTests RegularsModelTests CaseModelTests HallwayModelTests WeekPlaythroughTests TestMain)
+TEST_FILES=(PlantModelTests SaveTests HeatModelTests HeatSaveTests ProductSaveTests EconomyModelTests EconomySaveTests CraftModelTests LaunderingModelTests RegularsModelTests CaseModelTests HallwayModelTests SkillModelTests WeekPlaythroughTests TestMain)
 PIDS=()
 for Tests in "${TEST_FILES[@]}"; do
   "$CXX" "${TEST_FLAGS[@]}" "${INCLUDES[@]}" -c "$SIM/Tests/$Tests.cpp" -o "$BUILD_DIR/$Tests.o" &
