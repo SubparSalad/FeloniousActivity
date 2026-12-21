@@ -122,7 +122,7 @@ Built in `UEconomyComponent`, which goes on the game state.
 - **Every player gets:** `FEconomyView` (cash, price, open orders, yesterday's summary) whenever it changes, and each thing that happens (a buzz, a knock, a sale) as a one-off message.
 - **The phone needs a history.** Texts arrive only as one-off messages, and an order leaves the view once it ends, so a player who joins late, or anyone after a reload, sees an empty phone. The plan is a phone log on the server: the last few dozen texts, from selling and from the story, copied to every player and saved. See [changes the code needs](#changes-the-existing-code-needs).
 - **A one-off message can arrive before the state it belongs to.** A client may hear "sale" before its copy of the cash has changed. So screens update from **On View Changed**, and an event handler uses only what is inside the event (the event already carries the amount and the grams).
-- **Two players, one order:** both can read the phone. The first to accept or decline wins, and the other sees the answer. The player standing at the chain hands over the bag and answers the haggle.
+- **Two players, one phone:** version one has one phone on the table, so one player holds it at a time and the other sees it in their hand ([the phone screen](ui/README.md) works this way). Whoever holds it answers. From stage 3, when each player has a phone, the first answer the server reads stands and the other phone shows it. The player standing at the chain hands over the bag and answers the haggle.
 - **A crewmate is never a customer.** Heat (version 2) counts visitors from the economy's knock events, never from the door opening, so a crewmate coming home adds no heat.
 
 ### The cash jar and rent (features 14 and 15)
@@ -150,7 +150,8 @@ Built in `UEconomyComponent`, which goes on the game state.
 | Situation | What the server does | What the other player sees |
 | --- | --- | --- |
 | Both grab the watering can | The first request wins; the can records who holds it | It in the other player's hands, and a short "taken" sound |
-| Both accept the same order | The first answer stands; the second is refused | The order already accepted |
+| Both reach for the phone | The first to pick it up holds it | It in the other player's hand |
+| Both accept the same order (stage 3, a phone each) | The first answer stands; the second is refused | The order already accepted |
 | One weighs at the scale | The scale is in use until the bag is sealed or the player walks off | The scale's reading, but no controls |
 | Both stand at the door | The player at the chain is the one the customer deals with | The handover, from behind |
 | One player sleeps | Nothing until everyone sleeps | "1 of 2 asleep" |
