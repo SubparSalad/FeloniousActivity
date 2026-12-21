@@ -2725,3 +2725,7 @@ struct FELONIOUSACTIVITY_API FSoundscapeRow : public FTableRowBase
 ## Crew rows: not yet
 
 `DT_CrewRules`, `DT_CrewRoles`, `DT_CrewHires`, `DT_CrewLoyalty` and `DT_CrewMistakes` belong to Update 2, so they have no Unreal row structs yet and nothing before then imports them. Until then the column reference is the model that reads them: `FRules`, `FRoleRow`, `FHireRow`, `FLoyaltyRow` and `FMistakeRow` in [`Plugins/FeloniousSim/Source/FeloniousSim/Public/Crew/CrewModel.h`](../Plugins/FeloniousSim/Source/FeloniousSim/Public/Crew/CrewModel.h), with a comment on the fields whose names don't say it all, and the column lists in `Tools/check-data.py`. The one column version one does see is `CrewRules` in `DT_GameRules` (`None` in both demo presets), which is already in `FGameRulesRow`.
+
+## Rival rows: not yet
+
+The tables in [`Rivals/`](Rivals/README.md) start in stage 3, so they have no Unreal row structs yet and version one doesn't import them. Until the rival model is built, the column reference is [Rivals/README.md](Rivals/README.md) and the column lists in `Tools/check-data.py`.

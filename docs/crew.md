@@ -68,7 +68,7 @@ Twelve rows in `DT_CrewRoles`. Wages are for a beginner and rise 6% per skill le
 
 The manager is a promotion, never a stranger: someone who reaches level 3 in their job, one at a time.
 
-A worker's **post** is the house, front or block they work. Every property in [the town](world/README.md) has a number of people who can come and go in a day before it looks odd (`CrewSlots` in `DT_Properties`): none in your studio, two in the house on Calder, eight in the Ropewalk warehouse. Past that, and at night anywhere, the street notices. Runners and lookouts give presence on their block, which the territory design uses. Handymen and anyone else can be given less work than they could do, so a trimmer with nothing to trim costs a wage and does nothing, and that's your scheduling problem.
+A worker's **post** is the house, front or block they work. Every property in [the town](world/README.md) has a number of people who can come and go in a day before it looks odd (`CrewSlots` in `DT_Properties`): none in your studio, two in the house on Calder, eight in the Ropewalk warehouse. Past that, and at night anywhere, the street notices. Runners and lookouts give presence on their block, which counts toward [who holds it](rivals.md). Handymen and anyone else can be given less work than they could do, so a trimmer with nothing to trim costs a wage and does nothing, and that's your scheduling problem.
 
 ## Four things you're never told
 
@@ -170,7 +170,7 @@ Bail gets them out the same day, before the first night. Someone who talks goes 
 
 ### When someone leaves
 
-People quit when loyalty is low, walk when they're nervous and there are patrols about, drift off after you're caught, or take a rival's offer. Someone who leaves angry can call the tip line for two weeks. A week's pay as severance prevents that every time.
+People quit when loyalty is low, walk when they're nervous and there are patrols about, drift off after you're caught, or take a rival's offer (usually half as much again, and only the loyal say no). Someone who leaves angry can call the tip line for two weeks. A week's pay as severance prevents that every time.
 
 ## How it adds up
 
@@ -236,7 +236,7 @@ A worker needs a body, a walk and a place to stand, which are the character and 
 | Subject | Who decides | What the crew gives them |
 | --- | --- | --- |
 | What evidence is worth | The case file | Four plain facts, with who was met and where they work |
-| Blocks and rivals | The rivals design | Presence per block, and an answer when a rival makes an offer |
+| Blocks and rivals | [Rival crews](rivals.md) | Presence per block, and an answer when a rival makes an offer |
 | Arrest, bail and prison | [After the arrest](after-the-arrest.md) | Who stays, and how the crew runs while you're away |
 | Houses, fronts and blocks | [The town](world/README.md) | Each worker's post, and a heat event when too many people come and go |
 | Practice and teaching | [Progression](progression.md) | Workers use the same skills and the same curve |
