@@ -8,6 +8,7 @@ The living design docs are kept as Claude Docs, where ideas get kept or cut by n
 | --- | --- |
 | [Design doc and release order](https://claude.ai/artifact/Ptj1GLUosdvbepAJHhhn6y) | The master doc: every idea by number (kept, pending or cut), names, the release order, the realism line, guides plan and the master changelog. |
 | [Unreal Engine tech plan](https://claude.ai/artifact/MSg7vmfadiGEK1gwuGu35n) | How the game is built: engine version, how you and Claude work, multiplayer, animation, NPCs, simulation, tools, milestones, costs and risks. |
+| [One-room demo plan](https://claude.ai/artifact/QtYfhRUJ9hmutfghk7j1SW) | Version one of the one-room demo (the stage 1 build), its week-by-week order and fun check, and which version each of the 109 kept demo ideas belongs to. |
 | [Growing and production systems](https://claude.ai/artifact/QvJEPxNW21wyGBC63g6keb) | The plant model, pests and mold, genetics and breeding, harvest to package, quality grades, grow spaces, heat signature, the fictional-chemistry lab framework and Unreal build notes. |
 | [Law side design: cops, courts and prison](https://claude.ai/artifact/UHZ27bHP4M1QTcimAgqbcV) | Who plays the law, how police see heat, building a case, warrants and raids, arrest, bail and court, prison, getting out, and what to build first. |
 | [Economy, money and laundering design](https://claude.ai/artifact/VjzDHJ2m5LbtksPMfazeHk) | Starting conditions, customers, prices and supply, territory and rivals, money as heat, fronts and property, laundering, money sinks and offline operations. |
@@ -21,6 +22,7 @@ The design docs are private for now, so these links open only for the project's 
 | Doc | What it's for |
 | --- | --- |
 | [Roadmap](roadmap.md) | The release order and what "done" means at each stage. |
+| [One-room demo build order](one-room-demo.md) | Stage 1 feature by feature, in build order, with the test that says each one is done. |
 | [Content rules](content-rules.md) | The ten rules every feature must pass. Check before adding content. |
 | [Project setup](guides/project-setup.md) | Install the tools and get the project running on your PC. |
 | [Saving your work](guides/saving-your-work.md) | The daily loop: test, commit, push. |
