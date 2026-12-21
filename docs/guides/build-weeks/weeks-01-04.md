@@ -1,0 +1,366 @@
+# Build weeks 1 to 4: groundwork, the studio, pick up and use, and time
+
+**By the end of week 4** the simulation plugin is on, the version one data tables are in Unreal, the front door opens to its chain, you can use the watering can on things, and a wall clock ticks while the window turns from day to night. Nothing grows yet, but everything that will grow, sell and save has somewhere to plug in.
+
+These steps were written ahead, without an editor to test them in. See [the note on the index page](README.md).
+
+[← Build weeks](README.md) · [Weeks 5 to 9 →](weeks-05-09.md)
+
+---
+
+## Week 1: Groundwork
+
+**Goal:** the game's rules run on the server even in solo, the shared event list exists, the data tables are wired in, and the editor's automation window runs a first test. No feature for the player this week: this is the plumbing every later week uses.
+
+**Before you start:** the [first month's checkpoint](README.md#before-week-1) passes, and everything is committed (Source Control is empty).
+
+### Part 1: Switch the simulation plugin on
+
+The game's simulations live in a plugin, `Plugins/FeloniousSim`, which has been switched off so it couldn't break the project before it was needed. Now it's needed: its row types read the data tables, and the clock in week 4 reads the day length from one of them.
+
+1. Start Claude Code and paste:
+
+   > Build week 1 of docs/guides/build-weeks, part 1. Switch on the FeloniousSim plugin: add it to the Plugins list in FeloniousActivity.uproject, regenerate project files and build the editor. The plugin's components use push-model replication, so also make sure DefaultEngine.ini switches it on (net.IsPushModelEnabled=1 under [SystemSettings]). Work on a branch called `mcp/groundwork`. Fix any build errors, and explain each one to me in a sentence.
+
+2. Close the editor when Claude asks. It runs `bash Tools/generate-project-files.sh` and `bash Tools/build-editor.sh`. The first build of the plugin may stop on errors that only a real Unreal build finds, because the plugin's Unreal code has only been checked without Unreal so far. That's expected; Claude reads the output and fixes them.
+3. Open the editor with `bash Tools/open-editor.sh`.
+4. **Edit → Plugins**, type `Felonious` in the search box. **Felonious Sim** should be listed with its box ticked.
+5. While you're there, search `Gameplay Abilities` and check it's ticked too (the first month turned it on for picking up the can).
+
+**What you should see:** the editor opens normally, and the Plugins window shows Felonious Sim enabled.
+
+**If it doesn't work:**
+
+| You see | Try |
+| --- | --- |
+| *The following modules are missing or built with a different engine version* | Click **Yes** to rebuild. If that fails, close the editor and ask Claude to run `bash Tools/build-editor.sh` and read the errors |
+| The build stops with red `error:` lines | Normal for a first build. Paste nothing: Claude reads the build output itself. If it's stuck after three tries, ask it to explain the error in plain words before trying again |
+| Felonious Sim isn't in the Plugins list | The `.uproject` change didn't save, or the plugin folder isn't at `Plugins/FeloniousSim`. Ask Claude to check both |
+
+More in [When it doesn't work](when-it-doesnt-work.md#the-build-and-the-plugin).
+
+### Part 2: A game state, and the server in charge
+
+The **game state** is an actor the server keeps that every player can see: the right home for things the whole game shares, like the clock and the cash. Your game mode decides which game state the game uses.
+
+1. Ask Claude:
+
+   > Part 2: add a C++ game state class for the game, and a Blueprint child BP_GameState in Content/FeloniousActivity/Core. Set it as the game state class in our game mode, and tell me which Blueprint that is. If docs/multiplayer.md is in the repository, follow its groundwork choices: the game mode and game state based on AGameMode and AGameState rather than the Base pair, and the ability system component on the player state with Mixed replication. Tell me in plain words what moved and why.
+
+2. When Claude is done and you've reopened the editor, open `BP_GameMode` (your game mode Blueprint in `Core/`). Click **Class Defaults** in the toolbar and check **Game State Class** says `BP_GameState`. If it doesn't, pick it from the dropdown, **Compile** and **Save**.
+3. Open `BP_GameState`. In the Event Graph, from **Event BeginPlay** drag a wire and add **Switch Has Authority**. From **Authority** add a **Print String** that says `Game state ready on the server`; from **Remote** another that says `Game state ready on a player's PC`. Compile and save.
+4. Press Play. The top left should show `Server: Game state ready on the server`.
+5. Two players: next to Play, open **⋮**, set **Number of Players** to 2 and **Net Mode** to **Play As Listen Server**. Press Play. You should see the server line, and `Client 1: Game state ready on a player's PC`.
+
+That one **Switch Has Authority** is the whole idea of "the server is in charge": the same Blueprint runs on every PC, and the Authority pin is the copy that decides. You'll use it every week.
+
+### Part 3: The shared event list
+
+Systems talk through one list of game events, such as *a sale happened* or *it's morning*. Each system listens for the events it cares about. That keeps the plant from needing to know about the phone, and the phone from needing to know about the plant.
+
+Events are named with **Gameplay Tags**, dotted names like `Time.Morning`. The story's tags are already in the repository as a table, `Data/Story/DT_StoryTags.csv`, made by `Tools/story.py`.
+
+1. Ask Claude:
+
+   > Part 3: build the shared event list from CLAUDE.md as a world subsystem in the FeloniousSim plugin, so the game and the plugin's components can both use it. Blueprints need a Post Game Event node (a Gameplay Tag, plus an optional customer or item name and an amount) that only works on the server, and an On Game Event dispatcher to listen. Log every event to the Output Log. Add a Debug.Hello tag for testing. Then tell me how to import DT_StoryTags as a Gameplay Tag table.
+
+2. **Import the story tags.** In the Content Drawer open `FeloniousActivity/Data` (make the folder if it's missing: right-click → **New Folder**). Click **Import**, pick `Data/Story/DT_StoryTags.csv` from the repository, and in the options window set **Import As** to **DataTable** and the row type to **GameplayTagTableRow**. Click **Apply**.
+3. Open **Edit → Project Settings → Project → GameplayTags**. Under **Gameplay Tag Table List**, click **+** and pick `DT_StoryTags`. Restart the editor if the tags don't show up in the next step.
+4. **Try it.** In `BP_GameState`, after the Authority pin's Print String, add **Post Game Event** (right-click and search for it) with the tag `Debug.Hello`. Play. Open **Window → Output Log** (or the **Output Log** button at the bottom), and type `GameEvent` in its search box: you should see one line for `Debug.Hello`. With two players there's still only one line, from the server, because only the server posts events.
+
+### Part 4: Wire in the data tables
+
+Every tunable number lives in a CSV file in `Data/`. Unreal reads each one as a **data table**. A table needs a **row struct**: C++ that names each column. The plugin brings the row structs for the plant, the game rules and the economy. The gear table's struct is written out in [`Data/row-structs.md`](../../../Data/row-structs.md), waiting to be pasted in.
+
+1. Ask Claude:
+
+   > Part 4: paste the EquipmentRow struct from Data/row-structs.md into Source/FeloniousActivity, build, and tell me when to import the tables in the table in week 1 of the build-weeks guide.
+
+2. **Import each table** in the list below, the same way as the story tags: Content Drawer → `FeloniousActivity/Data` → **Import** → pick the CSV → **Import As: DataTable** → pick the row type → **Apply**. Keep the names Unreal suggests (the CSV's name). The row type may show with spaces (**Plant Strain Row**) or without (`PlantStrainRow`); either is the same thing.
+
+   | CSV in `Data/` | Row type |
+   | --- | --- |
+   | `Core/DT_GameRules.csv` | Game Rules Row |
+   | `Growing/DT_PlantStrains.csv` | Plant Strain Row |
+   | `Growing/DT_PlantRules.csv` | Plant Rules Row |
+   | `Growing/DT_Equipment.csv` | Equipment Row |
+   | `Economy/DT_Customers.csv` | Customer Row |
+   | `Economy/DT_PackageSizes.csv` | Package Size Row |
+   | `Economy/DT_GradePrices.csv` | Grade Price Row |
+   | `Economy/DT_Bills.csv` | Bill Row |
+   | `Economy/DT_Seeds.csv` | Seed Row |
+
+   The rest come later, with the system that reads them: the crafting tables in week 10, the story's lines and characters in week 14, and heat in demo version 2.
+
+3. **Check each one.** Double-click it. You should see one line per row of the CSV (for example `VersionOne` and `FullDemo` in `DT_GameRules`), and clicking a row shows its values below. No column should be blank or all zeros unless the CSV has it that way.
+4. **Save All** (Ctrl+Shift+S). The new `.uasset` files appear in Source Control next to the CSVs they came from.
+
+**If it doesn't work:**
+
+| You see | Try |
+| --- | --- |
+| The row type isn't in the dropdown | The plugin isn't on or isn't built (part 1), or for Equipment Row, the struct isn't built yet. Close the editor and ask Claude to build |
+| A list of problems after **Apply**, such as a column that isn't in the row type | Read it: a column the struct doesn't have yet (such as `CraftRules` in `DT_GameRules` before the crafting code arrives) is only a warning, and the table still imports. Tell Claude the column's name so the struct gets it. A *missing* column is a real problem: check you picked the right CSV |
+| Numbers look wrong | Run `python3 Tools/check-data.py` in the repository. It explains every mistake in a CSV. Fix the CSV, then right-click the table → **Reimport** |
+
+The full list is in [When it doesn't work](when-it-doesnt-work.md#data-tables).
+
+### Part 5: The first automated test in the editor
+
+The plant, selling and save code already has its own tests (`bash Tools/test-sim.sh`). This part adds the editor's own test window, so tests that need Unreal (a data table loads, a ring of the clock fires) can run with one click.
+
+1. Ask Claude:
+
+   > Part 5: add the project's first Unreal automation test: it loads DT_GameRules, finds the VersionOne row and checks that the day length is above zero. Name it so it shows under FeloniousActivity in the Test Automation window. Tell me which plugins the window needs.
+
+2. **Edit → Plugins**, search `Functional Testing Editor`, tick it, and restart the editor when asked.
+3. **Tools → Test Automation.** In the **Automation** tab, type `FeloniousActivity` in the search box, tick the test, and click **Start Tests**. A green result means it passed.
+4. In a terminal, run `bash Tools/test-sim.sh` too. It should end with every test passed.
+
+**Done when:**
+
+- [ ] In the two-player test, both players spawn, and both windows print their game state line
+- [ ] The Output Log shows the `Debug.Hello` event once, from the server
+- [ ] Every version one table is imported into `Content/FeloniousActivity/Data`, and each opens with its rows
+- [ ] **Tools → Test Automation** shows the first test passing
+
+**Commits:** `tools: switch on the simulation plugin`, `tools: add the game state and the shared event list`, `tools: import the version one data tables`, `tools: add the first automated test in the editor`. Then ask Claude to open the pull request for `mcp/groundwork`, read it on GitHub, and merge it.
+
+---
+
+## Week 2: The studio and its closet
+
+*Ideas #260 and #261.*
+
+**Goal:** the gray-box studio from the first month gets a front door that opens, closes and takes a chain, and the closet gets a marked spot where the pot will stand. Both players can walk the whole room without falling through anything.
+
+**Before you start:** week 1 is merged.
+
+### Part 1: Bring in the door models
+
+The gray-box models were made by `Tools/make-graybox-meshes.py` and live in `SourceArt/`, in folders that match `Content/FeloniousActivity/`. [SourceArt/README.md](../../../SourceArt/README.md) lists every model with its size and pivot.
+
+1. In the Content Drawer, open (or make) `FeloniousActivity/Environment/Studio`.
+2. From your file manager, drag `SourceArt/Environment/Studio/SM_FrontDoor.glb` and `SM_DoorChain.glb` into it. Keep the import window's defaults.
+3. Double-click `SM_FrontDoor`. The **Approx Size** in the viewport's corner should read about 100 × 5 × 215. If it's 100 times off, tell Claude.
+4. In the mesh editor, **Collision → Add Box Simplified Collision**, then **Save**. Do the same for the chain.
+
+### Part 2: Things you can use
+
+Until now, pressing E could only pick something up. A door isn't picked up; it's *used*. This part adds that, once, for every prop from here on.
+
+1. Ask Claude:
+
+   > Build week 2, part 2, on a branch called `mcp/front-door`. Add a Blueprint Interface BPI_Usable in Content/FeloniousActivity/Interaction with: Get Use Prompt (returns the prompt text, works on every PC) and On Used (User, Held Item, Action name, Seconds), which only the server runs. Extend the Interact ability so that pressing E while looking at something with BPI_Usable, within reach, makes the server call On Used with Action "Primary", and Q does the same with "Secondary". The server checks reach and line of sight first. Show the prompt text on screen while looking at it. Keep picking up working as it does now.
+
+2. When it builds, look in `Interaction/` for `BPI_Usable`. Open it to see its two functions. You won't change it; your props *implement* it.
+
+**Why On Used only runs on the server:** your PC's E key only sends the request. The server checks you're close enough and not reaching through a wall, then runs **On Used** on its own copy of the door. So anything you put after **On Used** is already server-checked, and you never need a Switch Has Authority there.
+
+### Part 3: Build the front door
+
+This one is all yours, in Blueprints. A door is a Blueprint job in CLAUDE.md.
+
+1. In `Environment/Studio`, right-click → **Blueprint Class → Actor**, named `BP_FrontDoor`. Open it.
+2. **Class Defaults:** tick **Replicates**.
+3. **Components:** with **DefaultSceneRoot** selected, click **Add** → **Static Mesh**, name it `Door`, and set its mesh to `SM_FrontDoor`. Its pivot is the bottom of the hinge edge, so the root sits at the hinge. Add another Static Mesh, `Chain`, with `SM_DoorChain`, attached to the root (not the door), and move it to where the chain plate sits on the frame, about 150 cm up on the side away from the hinge.
+4. **Class Settings → Interfaces → Add → BPI_Usable.** Compile. `Get Use Prompt` and `On Used` now appear under **Interfaces** in the My Blueprint panel.
+5. **Variables:**
+
+   | Name | Type | Settings |
+   | --- | --- | --- |
+   | `bOpen` | Boolean | **Replication: RepNotify** |
+   | `bChained` | Boolean | **Replication: RepNotify** |
+   | `OpenAngle` | Float | Default 95, **Instance Editable** |
+   | `ChainAngle` | Float | Default 12, **Instance Editable** |
+
+   Two angles typed into a door are fine: they're how the prop is drawn, not a tuning number for the game.
+
+6. **On Used** (double-click it under Interfaces): add a **Switch on Name** on **Action**, with two pins, `Primary` and `Secondary`.
+   - **Primary:** **Set w/ Notify bOpen** to **NOT bOpen**.
+   - **Secondary:** only while closed (a **Branch** on **NOT bOpen**): **Set w/ Notify bChained** to **NOT bChained**.
+7. **The swing.** Setting a RepNotify variable runs its **OnRep** function on every PC, the server included. In `OnRep_bOpen` and `OnRep_bChained`, call one custom event, `UpdateSwing`. In `UpdateSwing`:
+   - Work out the target angle: if **bOpen**, use **ChainAngle** when **bChained**, else **OpenAngle**; if not open, 0. A **Select Float** node does each choice. Store it in a float variable `TargetYaw`.
+   - Store where the door is now: `Door` → **Get Relative Rotation** → **Break Rotator** → **Z (Yaw)**, into a float `StartYaw`.
+   - Add a **Timeline** (right-click → **Add Timeline**), 0.4 seconds long, one float track going from 0 to 1. Play it **From Start**. On its **Update** pin, **Lerp** from `StartYaw` to `TargetYaw` with the track as **Alpha**, put the result into a **Make Rotator** as **Z (Yaw)**, and **Set Relative Rotation** on `Door`.
+8. **Get Use Prompt:** return `E  Open` or `E  Close` depending on **bOpen**, and add `   Q  Chain` when it's closed. Text for the prompt is fine in a Blueprint for now; the story table takes over prompts later.
+9. Compile, save.
+10. **Place it.** In `L_Studio`, delete the plain door slab from [session 13](../first-month/week-3.md#session-13-door-window-closet-and-furniture) and drag `BP_FrontDoor` in at the hinge side of the doorway. Turn it until it fills the opening when closed.
+
+**What you should see:** walk up, the prompt appears, E swings the door open and closed. Close it, press Q, press E: it stops at the chain, a gap too small to walk through.
+
+### Part 4: The closet's pot spot
+
+1. In `Growing/`, make `BP_PotSpot`: an Actor with an **Arrow** component pointing forward and a flat cylinder 28 cm across and 1 cm tall (the pot's footprint), with **Collision Presets: NoCollision** and **Hidden in Game** ticked. It marks where the pot goes; week 5 puts the pot on it.
+2. Place it on the closet floor, against the back wall, centered.
+3. **Optional closet door:** right-click `BP_FrontDoor` → **Create Child Blueprint Class**, name it `BP_ClosetDoor`, open it, hide the `Chain` component and set **ChainAngle** to the same as **OpenAngle**. Scale `Door` to the closet's 90 cm opening. A child Blueprint reuses everything you built, which is why it's worth knowing.
+
+### Part 5: Walk everything
+
+1. Play, and walk into every wall, corner and piece of furniture. Jump onto the mattress and the table. Walk in and out of the closet.
+2. Open the console (the **`** key) and type `show collision`. The green lines are what the game bumps into. Every wall, the floor, the door and the window's blocking volume should have them. Type it again to turn it off.
+3. Close the door on yourself while standing in the doorway. Note what happens and tell Claude if it pushes you through a wall.
+
+**If it doesn't work:**
+
+| You see | Try |
+| --- | --- |
+| No prompt when you look at the door | The door needs collision that blocks the look trace: check `SM_FrontDoor` has box collision (part 1). Check BPI_Usable is under **Class Settings → Interfaces** |
+| The door swings in the server window only | **Replicates** isn't ticked in Class Defaults, or `bOpen` isn't set to **RepNotify** |
+| It swings around its middle | The model's pivot should be at the hinge. Check `Door` sits at the root's 0, 0, 0 |
+| It swings the wrong way | Use a negative **OpenAngle** |
+| You fall through the floor | The floor cube's collision is off, or the Player Start is under it. Select the Player Start and press **End** |
+
+**Done when:**
+
+- [ ] In the two-player test, both players walk the whole room
+- [ ] Each player opens and closes the door, and the other window sees it swing
+- [ ] On the chain, the door stops at the gap in both windows, and nobody can walk through it
+- [ ] Nobody falls through the floor or walks through a wall
+
+**Commits:** `art: add the front door and chain models`, `feature: things you can use with E and Q`, `feature: a front door that opens, closes and takes a chain`, `art: mark the pot's spot in the closet`.
+
+---
+
+## Week 3: Pick up and use
+
+*The groundwork for #195.*
+
+**Goal:** look at an object, press E to pick it up, carry it, put it down on something, or use it on something. The server approves every request. The test is the watering can: carry it from the table to the closet, and use it on a test block.
+
+**Before you start:** week 2 is merged.
+
+### Part 1: The real watering can
+
+1. Drag `SourceArt/Growing/SM_WateringCan_4L.glb` into `Content/FeloniousActivity/Growing`. Check its size (22 × 14 × 18 body, 47 long with the spout) and add box collision, as in week 2.
+2. Open your watering can Blueprint from the first month and swap its cylinder and spout for one Static Mesh with `SM_WateringCan_4L`. Its pivot is the center of the base, so it sits flat on the table.
+
+### Part 2: Ask Claude for using and putting down
+
+1. Paste:
+
+   > Build week 3, on a branch called `mcp/pick-up-and-use`. Extend the Interact ability: while holding something, E on a target with BPI_Usable makes the server call that target's On Used with the held item; holding E down calls it every quarter of a second with Action "Hold" and the seconds since the last call, timed by the server itself (never a number from my PC, and never more than a quarter of a second at a time), so pouring can use it in week 8; E anywhere else puts the item down where I'm looking, on the table, shelf or floor, upright, never inside anything. Make the watering can a child of a holdable item base class in Interaction, so the seed packet, scissors and bags can reuse it. The reach distance and put-down distance stay in data. Explain what my PC sends and what the server checks.
+
+2. Read Claude's answer about what your PC sends. You should be able to say it back in one sentence, such as *"my PC says 'use what I'm holding on that pot'; the server checks I'm close and can see it, then does it"*. Notice that your PC never says *how long* you held E: the server times that itself. If a player's PC could say "I poured for 1000 seconds", or send a broken number, one cheat could ruin a pot for good.
+
+### Part 3: A test block to use things on
+
+You'll want to test using things long before there's a plant. Build a throwaway target.
+
+1. In `Interaction/`, make `BP_UseTest`: an Actor, **Replicates** ticked, with a cube (scale 0.3) and **BPI_Usable** added under **Class Settings → Interfaces**.
+2. Add a variable `Color` (Linear Color, **RepNotify**). In `OnRep_Color`, create a **Dynamic Material Instance** on the cube (first time only; store it in a variable) and **Set Vector Parameter Value** `Color`. For that, the cube's material needs a vector parameter called `Color`: make `M_UseTest` (right-click → **Material**), add a **Vector Parameter** named `Color` into **Base Color**, and give the cube that material.
+3. In **On Used**: if **Held Item** is valid, set `Color` to blue; if not (used with empty hands), set it to white. With Action `Hold`, set it to green.
+4. **Get Use Prompt:** return `E  Try it`.
+5. Place one on the table.
+
+### Part 4: Try every case
+
+1. Pick up the can (E), walk to the closet, look at the floor and press E: it should sit upright on the floor. Pick it up again, put it on the shelf.
+2. Look at the test block holding the can, press E: it turns blue. Hold E: green. Put the can down and press E on it empty-handed: white.
+3. **Try to break it:** grab the can from across the room (nothing happens); grab through the closet wall (nothing); put it down while facing a wall up close (it should land beside you, not in the wall); spam E.
+4. Two players: do each of these from the client window and watch the server window, then the other way round. Turn on **Network Emulation** (in [Testing your work](../testing-your-work.md#testing-with-two-players)) and do it once more.
+
+**If it doesn't work:**
+
+| You see | Try |
+| --- | --- |
+| The block changes color only in one window | `Color` isn't **RepNotify**, or `BP_UseTest` doesn't have **Replicates** ticked |
+| The can lands inside the table | Tell Claude exactly where you stood and looked. Put-down placement is its code |
+| Holding E doesn't turn it green | Check you're still looking at the block while holding. Tell Claude if it turns green only after letting go |
+
+**Done when:**
+
+- [ ] You carry the watering can from the table to the closet, and player 2 sees it move the whole way
+- [ ] Grabbing something across the room, or through a wall, does nothing
+- [ ] Using the can on the test block turns it blue in both windows, and holding E turns it green
+- [ ] Putting it down never leaves it inside a wall, the table or the floor
+
+**Commits:** `art: swap in the gray-box watering can`, `feature: put things down where you look, and use what you hold on things`, `tools: add a test block for trying use actions`.
+
+---
+
+## Week 4: Time passes
+
+*Ideas #263 and #286.*
+
+**Goal:** an in-game clock that runs on the server, a wall clock you can read, and daylight through the window that turns to night. The day's length comes from `DT_GameRules`, so you can speed it up for testing without touching code.
+
+**Before you start:** week 3 is merged.
+
+### How time works in this game
+
+- The clock counts **in-game minutes**, starting at midnight on day 1. A new run wakes up at 7 a.m. on day 1, minute 420. The plant, selling, saving and heat code all count time this way.
+- `RealMinutesPerGameDay` in the `VersionOne` row of `DT_GameRules` is 15: one in-game day is 15 real minutes, so an in-game hour is 37.5 seconds.
+- The clock runs on the server. Every player's PC gets the time from it and moves the clock hands and the sun smoothly on its own.
+- **The clock's promise:** when time jumps, such as sleeping for 8 hours, it still rings every skipped hour, in order. The plant and heat rely on this: a night's sleep is 8 separate hours of growth, not one big jump.
+
+### Part 1: Ask Claude for the clock
+
+1. Paste:
+
+   > Build week 4, on a branch called `mcp/game-clock`. Build a Game Clock component in C++ for BP_GameState, following the time rules in Plugins/FeloniousSim/Saving.md: in-game minutes from midnight on day 1, starting at WakeUpHour, at RealMinutesPerGameDay from a Game Rules row handle. It runs on the server and every player gets the time. Blueprints need: Get Day, Get Hour Of Day (a smooth float on every PC), Get Minute, Get Sun Progress (0 at sunrise, 0.5 at noon, 1 at sunset, -1 at night), On Hour Passed (server only, once per in-game hour, in order, even when skipping), and Skip Hours (server only). Add SunriseHour 6 and SunsetHour 20 to DT_GameRules, with the struct and check-data.py in the same commit. Post Time.Morning on the event list at wake-up. Add console commands fa.Time hours minutes and fa.SkipHours hours for testing, and an automation test that Skip Hours 8 rings exactly 8 hours in order.
+
+2. When it builds, reimport `DT_GameRules` (right-click → **Reimport**), because it has two new columns. Open it and check `SunriseHour` and `SunsetHour` are there.
+3. Open `BP_GameState`, click **Add**, search `Game Clock`, and add it. In its Details, set **Game Rules** to `DT_GameRules` and the row to `VersionOne`. Compile and save.
+4. Remove the `Debug.Hello` event from week 1 if you like; it has done its job.
+
+### Part 2: The wall clock
+
+1. Drag `SM_WallClock.glb`, `SM_WallClock_HourHand.glb` and `SM_WallClock_MinuteHand.glb` from `SourceArt/Environment/Studio/` into `Environment/Studio`.
+2. Make `BP_WallClock` (Actor). Add three Static Mesh components: `Face` (`SM_WallClock`), and `HourHand` and `MinuteHand`, both attached to `Face` at 0, 0, 0. The hands' pivots are already at the clock's center.
+3. **Work out which way the hands turn.** In the viewport, select `MinuteHand` and change its **Rotation**: try **X (Roll)** first. If the hand sweeps around the face, that's the axis. If it swings out of the face, put Roll back and try **Y (Pitch)**. Note which one it is.
+4. **Event Graph:** from **Event BeginPlay**, add **Set Timer by Event** with **Time** 0.25 and **Looping** ticked. Drag from its red **Event** pin and add a **Custom Event**, `UpdateHands`. In `UpdateHands`:
+   - **Get Game State** → **Cast To BP_GameState** → get **Game Clock** → **Get Hour Of Day**. It's a number from 0 to 24, such as 13.5 for half past one.
+   - Minute hand angle: **Fraction** of the hour × 360.
+   - Hour hand angle: (hour **%** 12) × 30. (The `%` node is the remainder.)
+   - **Set Relative Rotation** on each hand, putting the angle on the axis you found. If the hands run backwards, multiply by -1.
+5. Place it on a wall where you can see it from the mattress, about 200 cm up.
+
+This runs on every PC, which is right: hands are only looks. The time itself comes from the server.
+
+### Part 3: Day and night through the window
+
+1. **Get the lights ready.** In `L_Studio`, select the **Directional Light** (the sun) and set **Mobility** to **Movable**. Select the **Sky Light**, set **Mobility** to **Movable** and tick **Real Time Capture**, so the sky's light changes as the sun moves. With the sun selected, check **Atmosphere Sun Light** is ticked, so the sky itself darkens at night.
+2. Make `BP_DayNight` in `Environment/Studio` (Actor). Add a variable `Sun`, type **Directional Light** (Object Reference), **Instance Editable**, and a float `SunYaw`.
+3. **Event BeginPlay:** get `Sun`'s **Actor Rotation**, **Break Rotator**, and store its **Yaw** (Z) in `SunYaw`. You keep the direction you chose in [session 14](../first-month/week-3.md#session-14-light-the-studio), so the light still comes through your window.
+4. Add a looping timer every 0.5 seconds, as with the wall clock, calling `UpdateSun`:
+   - Get **Game Clock → Get Sun Progress**.
+   - If it's 0 or more (day): pitch = progress × -180. At sunrise the sun is level (0), at noon straight down (-90), at sunset level the other way (-180).
+   - If it's below 0 (night): pitch = 30, pointing up from below the horizon.
+   - **Set Actor Rotation** on `Sun` with **Make Rotator**: **Y (Pitch)** your pitch, **Z (Yaw)** `SunYaw`, **X (Roll)** 0.
+5. Drag `BP_DayNight` into the level. In its Details, set **Sun** to the level's Directional Light with the dropdown or the eyedropper.
+
+**Why no tuning numbers here:** sunrise and sunset come from `DT_GameRules` through the clock. The -180 and the 30 only describe how a sun moves across a sky, which never needs tuning.
+
+### Part 4: Test it with a two-minute day
+
+1. In the repository, open `Data/Core/DT_GameRules.csv` in VS Code. In the `VersionOne` row, change `RealMinutesPerGameDay` from `15` to `2`. Save, then run `python3 Tools/check-data.py`.
+2. In Unreal, right-click `DT_GameRules` → **Reimport**.
+3. Play. An in-game hour now takes 5 seconds. From 7 a.m., the window should go dark about 65 seconds in, as the wall clock passes 8 p.m.
+4. Try the console: `fa.Time 19 50` jumps to ten to eight, and `fa.SkipHours 8` sleeps through the night.
+5. **Two players:** both windows' clocks should agree, and both go dark together.
+6. Set `RealMinutesPerGameDay` back to `15`, check, reimport. Make sure the CSV is back to 15 before you commit.
+7. **Tools → Test Automation**: run the clock's test from Claude.
+
+**If it doesn't work:**
+
+| You see | Try |
+| --- | --- |
+| The hands don't move | Check the Cast To BP_GameState succeeds: put a **Print String** on its **Cast Failed** pin. If it fails, the game mode isn't using `BP_GameState` (week 1, part 2) |
+| The day is still 15 minutes long | The reimport didn't happen, or the CSV wasn't saved. Open `DT_GameRules` in Unreal and check the number. Is **Game Rules** on the clock set to `VersionOne`? |
+| The window never goes dark | The sun's **Mobility** isn't Movable, or the Sky Light's **Real Time Capture** is off. Check `BP_DayNight`'s **Sun** is set. A fixed exposure from session 14 can hide the change: set **Min EV100** and **Max EV100** lower, or remove the volume to compare |
+| Light comes from the wrong side | Change the sun's yaw in the level, then play again: `BP_DayNight` keeps whatever yaw it starts with |
+| The client's clock is a few seconds behind | Up to a second is normal. More than that, tell Claude, with Network Emulation off |
+
+**Done when:**
+
+- [ ] With the day length set to 2 minutes in `DT_GameRules`, the window goes dark as the wall clock passes 8 p.m.
+- [ ] Both players' wall clocks agree
+- [ ] You set the day length back to 15 without touching code
+- [ ] The clock's automation test passes: 8 skipped hours ring 8 times, in order
+
+**Commits:** `feature: an in-game clock that runs on the server`, `feature: a wall clock you can read`, `feature: daylight through the window turns to night`, `balance: add sunrise and sunset hours to the game rules`. Then tick **Weeks 1 to 4** on the [roadmap](../../roadmap.md) and commit `docs: tick the first four build weeks on the roadmap`.
+
+---
+
+[← Build weeks](README.md) · [Weeks 5 to 9: the plant →](weeks-05-09.md)

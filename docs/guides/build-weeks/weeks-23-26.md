@@ -1,0 +1,129 @@
+# Build weeks 23 to 26: tuning, the fun check and spare weeks
+
+**By the end of week 26** version one has been played at normal speed and tuned by changing only numbers, three people who'd never seen it have played it while you watched, and you know whether selling the first harvest is fun. That's stage 1's finish line on the [roadmap](../../roadmap.md).
+
+Nothing new gets built in these weeks. That's the point: the fun check tests what's there.
+
+[← Weeks 19 to 22](weeks-19-22.md) · [Build weeks](README.md)
+
+---
+
+## Week 23: Tuning
+
+**Goal:** play at normal speed and change only data-table numbers. Two targets from the [demo plan](../../one-room-demo.md): **the first sale inside the first 30 to 45 minutes of play**, and **a first rent that is tight but payable**.
+
+**Before you start:** weeks 1 to 22 are merged. In `BP_GameState`, set the Economy component's **Seed** back to `0`, so every run is a different week. Check `RealMinutesPerGameDay` is `15`. Branch `balance/tuning-week`.
+
+### What the numbers already say
+
+The plugin's week playthrough test plays version one's first week 100 times for five kinds of player, and prints the balance numbers each time you run `bash Tools/test-sim.sh`: when the first sale lands in real minutes, how the rent goes, and how much of each day has nothing to do in it. Run it now and keep the output: it's your starting point. [Data/README.md](../../../Data/README.md#tuning-checks) has the targets and what a quick model of version one said about each.
+
+These are predictions from code. Your job this week is to see whether playing it feels the same.
+
+### The knobs
+
+Every one of these is a number in a CSV in `Data/`. Change one at a time, check, reimport, play.
+
+| If… | Try changing | In |
+| --- | --- | --- |
+| The first sale comes too late | `RealMinutesPerGameDay`, or `BiologySpeed` in the `VersionOne` row | `Core/DT_GameRules.csv`, `Growing/DT_PlantRules.csv` |
+| The first rent is never in reach | `StartingCashUSD` (the data notes suggest 70 if careless players get evicted too often), or the rent's `FixedAmountUSD` | `Core/DT_GameRules.csv`, `Economy/DT_Bills.csv` |
+| Rent is too easy | Rent up, or the regulars' `WeeklyBudgetUSD` or `OrdersPerWeek` down | `Economy/DT_Bills.csv`, `Economy/DT_Customers.csv` |
+| Haggling never happens, or always does | `StartingPricePerGramUSD`, or each regular's `PaysPerGramUSD` and `HaggleLimitPerGramUSD` | `Core/DT_GameRules.csv`, `Economy/DT_Customers.csv` |
+| Weighing is fiddly | `HandfulGrams`, `PinchGrams`, `CrumbGrams` | `Crafting/DT_CraftRules.csv` |
+| The trim is too hard or too easy | `Trim_Hand_1`'s `PerfectBand` and `Window` | `Crafting/DT_RecipeSteps.csv` |
+| The plant needs water too often | `SoilDryingPerGameDay`, the pour speed | `Growing/DT_PlantRules.csv`, `Growing/DT_Equipment.csv` |
+| Days drag with nothing to do | `OrderTextFirstHour`, `VisitFirstHour`, or the day length | `Core/DT_GameRules.csv` |
+
+### Do it
+
+1. **Play once, fresh, at normal speed,** from 7 a.m. on day 1 to the first rent, without skipping. Keep a note open: write the real time of each first (first sprout, first harvest, first text, first sale, first rent), and every moment you were bored or confused.
+2. **Pick the single biggest problem.** Ask Claude:
+
+   > Tuning week, docs/guides/build-weeks. Here are my notes from a full first week: (paste them). Which one number in Data/ would you change first, by how much, and what will the week playthrough test say afterwards? Don't change it yet.
+
+3. **Change that one number** in the CSV, run `python3 Tools/check-data.py` and `bash Tools/test-sim.sh` (its balance numbers should move the way Claude said), reimport the table, and play again.
+4. **Commit each change on its own**, with what it's for: `balance: start with $70 so a half-kept plant can still make rent`. One number per commit makes it easy to undo the one that made things worse.
+5. Repeat for the week. Stop when a fresh run hits both targets for you three times in a row.
+
+**Two players:** play one evening with a friend as the client (or two windows on your PC). It isn't part of the fun check, but it catches anything that only goes wrong with two.
+
+**Done when:**
+
+- [ ] A fresh run at normal speed makes the first sale inside 30 to 45 minutes, three times in a row
+- [ ] The first rent is tight but payable with reasonable care, and missed with careless play
+- [ ] Every change was a number in `Data/`, each in its own `balance:` commit, with `bash Tools/test-sim.sh` still passing
+
+---
+
+## Week 24: The fun check
+
+**Goal:** three people who haven't seen the game play it one at a time from a fresh save, while you watch without helping. It passes when they check on the plant without being told to, the first sale gets a reaction, and at least two of the three want to start a second grow and name bagging or selling among the best moments.
+
+**Before you start:** week 23's tuning is merged into `main`.
+
+### Get ready (an evening)
+
+1. **A packaged build.** In the editor, **Platforms → Linux → Package Project**, into a folder outside the repository such as `~/Dev/Builds/FunCheck`. Run the `.sh` inside it once yourself to check it starts, plays, and saves to `~/.config/Epic/FeloniousActivity/Saved/SaveGames/Felonious/`. A packaged build is closer to what players get than the editor, and the debug readouts and test keys should be gone in it: check. It runs on a Steam Deck too.
+2. **A fresh save for each tester:** before each one, delete `~/.config/Epic/FeloniousActivity/Saved/SaveGames/Felonious/`.
+3. **A notes sheet** with the four questions below and room for the time of each first (sprout, harvest, text, sale, rent), and anything they said out loud.
+4. **The testers:** three adults who haven't seen the game or heard you describe it in detail. They don't need to play many games.
+
+### Run it (about an hour each)
+
+1. Tell them only this: *"Rent is due. That's all I can tell you."*
+2. Watch without helping. If they're stuck, write down where and for how long, and keep quiet. Being stuck is the finding.
+3. Stop at the first rent day, or after an hour, whichever comes first.
+4. Ask, and write down their words:
+   - What was the best moment?
+   - Where were you bored?
+   - Could you tell what the plant needed?
+   - Did you want to grow the next one?
+
+### Did it pass?
+
+| Check | Tester 1 | Tester 2 | Tester 3 |
+| --- | --- | --- | --- |
+| Checked on the plant without being told | | | |
+| Reacted to the first sale | | | |
+| Wants to start a second grow | | | |
+| Named bagging or selling among the best moments | | | |
+
+It passes when every tester checks on the plant on their own and reacts to the first sale, and at least two of the three both want a second grow and name bagging or selling.
+
+### If it doesn't pass
+
+From the demo plan: **fix the selling before anything else**: the price, the haggle, the feel of bagging and the sounds. These are numbers in `Data/`, the sounds from week 22, and how bagging feels in `WBP_Scale`, so most fixes are tuning, not building. Then run the fun check again with new testers.
+
+If testers ask for something to spend money on, two ideas are first in line to pull forward from later versions: **#259** (one early upgrade, the SP-100 lamp already in `DT_Equipment`) and **#276** (a second plant slot). Both are version 4 ideas: add them to the roadmap and decide there, don't build them in the fun check week.
+
+**Done when:**
+
+- [ ] Three testers played from a fresh save, and you have their answers and times
+- [ ] You know whether it passed, and if not, the one thing to fix first
+
+---
+
+## Weeks 25 and 26: Spare weeks
+
+Every plan needs slack, and this one has two weeks of it. Use them in this order:
+
+1. **Anything that ran over** from weeks 1 to 24.
+2. **Fixes from the fun check,** then a second fun check with new testers if the first didn't pass.
+3. **Bugs** filed as GitHub issues during the build weeks.
+4. **The first build's notes.** Version one is the game's first playable build, `0.1.0` in [CHANGELOG.md](../../../CHANGELOG.md)'s numbering. Move the **Unreleased** lines under a `0.1.0` heading with the date, and ask Claude to draft the player-facing notes in [docs/patch-notes](../../patch-notes/README.md).
+5. **Decide what comes next.** The [roadmap](../../roadmap.md) says the later demo versions are decided at the fun check: fold each into the roadmap stage it matches (the recommendation, so stage 2 stays on time), or build them straight after version one. Ask Claude:
+
+   > Version one passed the fun check. Here are the testers' notes: (paste). Read docs/roadmap.md and docs/one-room-demo.md and lay out both options for the later versions, with what each does to the dates. Recommend one.
+
+**Done when:**
+
+- [ ] Version one is tagged `0.1.0` in the changelog, with patch notes
+- [ ] The last stage 1 boxes are ticked on the roadmap
+- [ ] You've decided where versions 2 to 6 go, and the roadmap says so
+
+When the fun check passes, stage 1 is done: *selling the first harvest is fun.*
+
+---
+
+[← Weeks 19 to 22](weeks-19-22.md) · [Build weeks](README.md)

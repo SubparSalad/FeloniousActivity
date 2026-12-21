@@ -1,0 +1,268 @@
+# Build weeks 14 to 18: the phone, the door, your price and the jar
+
+**By the end of week 18** the phone on the table buzzes with a regular's order, the regular knocks that evening, you hand the bag through the chain and take the cash, and the jar on the shelf fills up. You set your price on the phone, and a regular who thinks it's too high haggles once. Then **Checkpoint B**: seed to cash in one sitting.
+
+The money side is already written and tested: the plugin's **Economy** component runs the selling model on the server, decides who texts and when, judges each bag and price, and sends every player what happened. These weeks put it on the game state, connect it to the clock, and build the phone, the visitor and the jar around it.
+
+These steps were written ahead, without an editor to test them in. See [the note on the index page](README.md).
+
+[← Weeks 10 to 13](weeks-10-13.md) · [Build weeks](README.md) · [Weeks 19 to 22 →](weeks-19-22.md)
+
+---
+
+## How the economy talks to the game
+
+| Direction | What | Where it runs |
+| --- | --- | --- |
+| The game tells it | **Advance To Minute** (the clock), **Answer Order** (the phone), **Offer Bag**, **Answer Haggle** and **Send Away** (the door), **Set Price Per Gram** (the phone) | Server only |
+| It tells every PC | **On Economy Event**, once per thing that happens, in order: Order Texted, Order Declined, Order Expired, Visitor Arrived, Visitor Left, Haggle Started, Sale Completed, Walked Away, Rent Reminder, Bill Paid, Bill Missed, Evicted, Day Ended | Every PC. Show it, play it, or pick a line for it |
+| It tells every PC | **On View Changed**, with the **Economy View**: Day, Cash USD, Price Per Gram USD, Days Until Rent, Rent USD, Evicted, the open **Orders**, and **Last Day**'s summary | Every PC. Draw the jar, the phone and the summary from it |
+
+Each event names a **Line**, the situation in `Data/Story/DT_Barks.csv` to pick a line from, such as `Haggle` or `Thanks`, and sometimes a **Bag Line** (`LightBag` or `HeavyBag`). The line picker from [week 13](weeks-10-13.md#week-13-name-your-product) turns that into words.
+
+**Only the server should change anything because of an event.** Events reach every PC, so a Blueprint that answers one (such as a stand-in that meets every haggle in the middle) needs **Switch Has Authority** first.
+
+The regulars in version one, from `DT_Customers`:
+
+| Regular | Usual order | Pays per gram | Haggles up to | Starts texting |
+| --- | --- | --- | --- | --- |
+| Lenny | a quarter (7 g) | $9.00 | $11.00 | day 1 |
+| Kai | an eighth (3.5 g) | $10.00 | $12.00 | day 2 |
+| Nadia | an eighth (3.5 g) | $11.50 | $15.00 | day 3 |
+
+Your starting price is $10 a gram (`StartingPricePerGramUSD` in `DT_GameRules`), so Lenny haggles from his very first visit.
+
+---
+
+## Week 14: The phone buzzes with orders
+
+*Ideas #22 and #157, in their smallest form.*
+
+**Goal:** a phone on the table buzzes. Pick it up to read a regular's text, with the amount, your product's name and a time, then accept or decline. Order texts come from a data table, so new lines need no code.
+
+**Before you start:** weeks 10 to 13 are merged, and the economy tables from [week 1](weeks-01-04.md#part-4-wire-in-the-data-tables) are imported. Branch `mcp/phone-orders`.
+
+### Part 1 (optional, about an hour): try selling on a stand-in
+
+The plugin's README has a stand-in test that plays a whole week of orders, knocks and haggles in about 80 seconds, with known results for seed 1: [Switch on selling in Unreal](../../../Plugins/FeloniousSim/README.md#switch-on-selling-in-unreal-build-week-14). Doing it first shows the economy works before any of your props are involved. Delete `BP_EconomyTest` afterwards.
+
+### Part 2: The economy on the game state
+
+1. Open `BP_GameState`, click **Add**, search `Economy`, and add it. In its Details:
+   - **Game Rules:** `DT_GameRules`, row `VersionOne`.
+   - **Customers**, **Package Sizes**, **Grade Prices**, **Bills:** the four economy tables.
+   - **Seed:** `1` while you build and test, so the same week plays every time. Set it back to `0` (a new week each run) for the tuning week.
+   - **Run Own Clock:** off. The game's clock drives it.
+2. **Drive it from the clock.** On BeginPlay → **Switch Has Authority → Authority** → **Set Timer by Event**, **Time** 1, **Looping**. In the timer's custom event: Economy → **Advance To Minute** with **Game Clock → Get Minute**. Once a real second is "simulate slowly" enough, and after a sleep the next call catches up on every skipped minute in order.
+3. **A first look:** add Economy's **On Economy Event** (Details → Events → **+**). **Break Economy Event**, then **Print String** its **Type**, **Customer** and **Line**. Play with the 2-minute day: on day 1, Lenny's first text should print during the day, around 10 a.m. or later (`OrderTextFirstHour`).
+
+### Part 3: Ask Claude for the phone's plumbing
+
+1. Paste:
+
+   > Build week 14 of docs/guides/build-weeks. Add server-checked requests for every economy choice a player makes (answer an order, set the price, and later offer a bag, answer a haggle and send someone away) as nodes my widgets and props can call, such as Request Answer Order, going through the ability system to the Economy component on BP_GameState. Make BP_Phone in UI, a holdable item with SM_Phone, that shows WBP_Phone on screen while held up to read, with the mouse free. Make the line picker fill {Amount}, {ProductName} and {Time} from an economy event. Tell me what's left for me to lay out.
+
+2. Drag `SourceArt/UI/SM_Phone.glb` into `Content/FeloniousActivity/UI` and add box collision.
+
+### Part 4: Your parts of the phone
+
+1. **The buzz.** In `BP_Phone`, bind the game state's Economy **On Economy Event** on BeginPlay (every PC, no Switch: a buzz is only a look). When **Type** is **Order Texted**, play a short **Timeline** that wiggles the phone's mesh a few degrees around Z and back, twice. Sounds come in week 22.
+2. **`WBP_Phone`.** Draw it from Economy's **Get View** when it opens, and again on **On View Changed**. Lay out a phone screen: the time at the top (from the Game Clock), and a list of messages. For each order in the Economy View's **Orders** with **Status** Texted, show the sender's name, the line, and two buttons, **Accept** and **Decline**. Claude wired the buttons to **Request Answer Order**; check they pass the order's **Order Id**.
+3. **The line.** For each text, call the line picker with **Speaker** = the order's **Customer**, **Situation** = the event's **Line** (`FirstOrder` the first time, then `Order`), and **Channel** `Text`. It fills in the amount, your product's name and the time.
+4. Put the phone on the table in `L_Studio`.
+
+### Part 5: Test it
+
+1. Play with the 2-minute day and seed 1. Lenny texts on day 1. The phone wiggles. Pick it up: his first text, with the bag size, your product's name and a time that evening.
+2. **Decline** it: his `Declined` line, and he tries again tomorrow.
+3. Next day, **Accept**. Nothing else happens yet: next week makes him knock.
+4. **Leave one unanswered** until its visit time: it expires (an **Order Expired** event).
+5. **New lines without code:** in `Data/Story/DT_Barks.csv`, copy one of Lenny's `Order` rows, give it a new row name (such as `Lenny_Order_05`) and a new line. Run `python3 Tools/story.py build`, then **Reimport** `DT_Barks`. Play until Lenny has texted a few times: your line turns up.
+6. **Two players:** both windows' phones wiggle together. Accept from the client: the server's view shows it accepted.
+
+**If it doesn't work:**
+
+| You see | Try |
+| --- | --- |
+| No events at all | Red text at the top left says why the economy couldn't load: usually a table missing from the Economy component's Details, or `DT_GameRules`'s row not set |
+| Events, but never an order | Is the timer calling **Advance To Minute**? Print **Game Clock → Get Minute**: it should climb. Lenny texts from day 1, during the day |
+| Accept does nothing | Accept must go through **Request Answer Order** to the server. A widget that calls **Answer Order** directly does nothing on a player's PC, by design |
+| The text shows `{ProductName}` | The product has no name yet. Bag a harvest first (week 13), or ask Claude what the line picker should say before there's a name |
+
+**Done when:**
+
+- [ ] An order arrives at its set time and the phone buzzes
+- [ ] Accept and decline both work, from either window
+- [ ] The text shows the amount, your product's name and a time
+- [ ] A line added to `DT_Barks.csv` turns up in game with no code changed
+
+**Commits:** `art: add the phone`, `feature: order texts arrive on the phone`, `feature: accept or decline an order`.
+
+---
+
+## Weeks 15 and 16: Three regulars at the door
+
+*Idea #256, and #8 in its smallest form.*
+
+**Goal:** after you accept, the regular knocks that evening. Open the door to the chain, hand over the bag and take the cash. A light bag gets a grumble. Nobody knocks without an order, and player 2 sees the door and the customer.
+
+**Before you start:** week 14 is merged. Branch `mcp/door-visits`.
+
+### Part 1: Ask Claude for the visitor
+
+1. Paste:
+
+   > Build weeks 15 and 16 of docs/guides/build-weeks. Make BP_Visitor in Economy: a gray-box adult figure the server spawns in the hallway outside the front door on Visitor Arrived and removes when they leave, sent to every player, knowing its order id and customer. Through the door on the chain, using a BP_Baggie on the door (or the visitor, whichever traces better through the gap) should offer the bag to that order on the server, with the bag's true grams and the batch's grade. Destroy the bag on a sale, and play a short cash hand-over on Sale Completed. Until week 17, meet every haggle in the middle automatically, on the server. Show door lines as subtitles in a WBP_Subtitle. Tell me what's left for me.
+
+2. Drag `SM_Cash_Fold.glb` and `SM_Cash_Bill.glb` from `SourceArt/Economy/` into `Content/FeloniousActivity/Economy`.
+
+### Part 2: Your parts
+
+1. **Dress `BP_Visitor`.** A capsule about 175 cm tall with a box for a head is enough. Give each regular a different color, from a **Map** variable of customer name to color: it's how they're drawn, nothing more. Add a **Text Render** over their head with their name from `DT_Characters`'s **DisplayName**, so testers can tell them apart.
+2. **The hallway.** They stand outside the front door, in the hallway, which doesn't exist yet. Add a floor and two walls outside the door, 150 cm wide, so they have somewhere to stand. Two plain boxes and a floor are enough.
+3. **The knock.** Until sounds arrive in week 22, on **Visitor Arrived** (every PC) shake the front door a little with a Timeline, three times. That's the knock.
+4. **Subtitles.** Lay out `WBP_Subtitle`: one line of text at the bottom of the screen, the speaker's name in a color, fading out after a few seconds. Claude's code fills it from **Line** and **Bag Line**.
+
+### Part 3: Play a full evening
+
+1. Play with the 2-minute day and seed 1. Accept Lenny's order on day 1.
+2. Bag a quarter (7 g) on the scale while you wait.
+3. At his visit time (9 p.m. in the plugin's seed 1 test), the door shakes and his subtitle says hello (`DoorHello`). He's standing in the hallway.
+4. Open the door to the chain (close it, Q, then E). Hold the bag and use it on the door: he takes it. He haggles first, because your $10 a gram is above his $9: he offers about $63 for a 7 g bag, and the stand-in meets him in the middle at about $67, with his `MetInMiddle` line. Cash changes hands through the gap.
+5. **A light bag:** on Kai's eighth, seal a bag at 3.0 g. Kai lets up to 0.3 g go (`LightBagToleranceGrams` in `DT_Customers`), so at half a gram short he grumbles (`LightBag`) but pays. A bag that looks like a smaller size is refused at the door and nothing changes: for an eighth, that's anything under 2.25 g, half way down to a gram.
+6. **Nobody answers:** accept an order and don't open the door. After an hour (`DoorWaitMinutes`), they give up and leave.
+7. **Send them away:** ask Claude for a way to close the door on someone (it calls **Send Away**), and try it.
+8. **No order, no knock:** decline everything for a day. Nobody comes.
+9. **Two players:** the client sees the visitor, the door and the hand-over. Hand over the bag from the client window: it works the same, through the server.
+
+**If it doesn't work:**
+
+| You see | Try |
+| --- | --- |
+| Nobody comes after you accept | Their knock comes on the hour of their visit time, that evening. Print the order's **Visit Minute** from the phone and the clock's minute |
+| The visitor appears in the server window only | `BP_Visitor` must replicate, and only the server spawns it |
+| Using the bag on the door does nothing | The door must be on the chain and open to it. The trace may hit the door instead of the visitor; tell Claude which you looked at |
+| They walk away at a fair price | Check **Price Per Gram USD** in the view: it should be 10 unless you changed it. Next week sets it on the phone |
+| Two visitors at once | Possible with two accepted orders on the same hour. Tell Claude if it confuses the door |
+
+**Done when:**
+
+- [ ] An accepted order brings a knock, and a bag-for-cash swap through the chain
+- [ ] A light bag gets a grumble
+- [ ] Nobody knocks without an order
+- [ ] Player 2 sees the door, the customer and the swap
+
+**Commits:** `art: add the cash models and the hallway`, `feature: regulars knock and buy through the door chain`, `feature: door lines as subtitles`.
+
+---
+
+## Week 17: Your price and one line of haggling
+
+*Ideas #270 and #256.*
+
+**Goal:** set your price per gram on the phone. Each regular pays, haggles once, or leaves. Haggling is one choice: hold your price, or meet in the middle.
+
+**Before you start:** weeks 15 and 16 are merged. Branch `mcp/price-and-haggle`.
+
+### How each regular decides
+
+- At or below what they usually pay per gram: they pay.
+- Above that, up to their haggle limit: they make one counter-offer (**Haggle Started**, with the offer).
+  - **Meet in the middle:** they pay half way between.
+  - **Hold your price:** they may walk, more likely the closer you are to their limit (`WalkAwayChanceAtLimit`).
+- Above their haggle limit: they leave (`TooExpensive`).
+
+All of these numbers are in `DT_Customers`. The prices you can set run from $4 to $30 a gram (`PlayerMinPricePerGramUSD` and `PlayerMaxPricePerGramUSD` in `DT_GameRules`).
+
+### Part 1: The price screen
+
+1. Ask Claude:
+
+   > Build week 17 of docs/guides/build-weeks. Remove the meet-in-the-middle stand-in from weeks 15 and 16. Add Request Set Price and Request Answer Haggle. While someone at the door is haggling, E on the door should hold my price and Q meet in the middle, instead of moving the door, and the prompt should say so.
+
+2. In `WBP_Phone`, add a **Price** page: the price per gram from the Economy View, **−** and **+** buttons that change it by 50 cents through **Request Set Price**, and under it what each bag costs at that price, from Economy's **Bag Price USD** (it rounds to whole dollars, as cash does): *Gram $10 · Eighth $35 · Quarter $70*.
+3. Show the haggle: the visitor's `Haggle` line already says their offer. Make sure `WBP_Subtitle` shows it long enough to read.
+
+### Part 2: Test with Kai's eighth
+
+Kai pays $10 a gram and haggles up to $12. Seed 1 brings his first order on day 2.
+
+| Your price | Eighth costs | Kai should |
+| --- | --- | --- |
+| $10.00 | $35 | Pay (`Thanks`) |
+| $11.50 | $40 | Haggle. Meet in the middle: pays. Hold: may walk (`HeldLeaves`) or pay (`HeldPays`) |
+| $20.00 | $70 | Leave (`TooExpensive`) |
+
+1. Set each price on the phone before his knock, and try each answer to the haggle.
+2. Try the limits: −  below $4 and + above $30 stop at the limits.
+3. **Two players:** set the price from the client. The server's phone shows the new price. Answer a haggle from the client window.
+
+**If it doesn't work:**
+
+| You see | Try |
+| --- | --- |
+| The price snaps back | It's kept between $4 and $30. If it snaps back inside that range, the request isn't reaching the server |
+| They never haggle | Your price must be above their usual price and at or under their limit. Check the bag cost line on the phone |
+| E opens the door during a haggle | The door must check for a haggling visitor first. Tell Claude |
+
+**Done when:**
+
+- [ ] A high price gets a haggle, a fair price gets paid, and a silly price sends them away
+- [ ] Holding your price and meeting in the middle both work
+- [ ] Their limits come from `DT_Customers`: change Kai's `HaggleLimitPerGramUSD` to 11 in the CSV, check, reimport, and $11.50 now sends him away. Put it back
+
+**Commits:** `feature: set your price on the phone`, `feature: hold your price or meet in the middle`.
+
+---
+
+## Week 18: The cash jar
+
+*Idea #258.*
+
+**Goal:** cash goes into a jar on the shelf that fills up as you earn. The money itself lives on the server. Then Checkpoint B.
+
+**Before you start:** week 17 is merged. Branch `mcp/cash-jar`.
+
+### Part 1: Build the jar
+
+This one is all Blueprint.
+
+1. Drag `SM_CashJar.glb` and `SM_CashJar_Fill.glb` from `SourceArt/Economy/` into `Economy/`.
+2. Make `BP_CashJar` (Actor). Components: `Jar` (`SM_CashJar`) and `Fill` (`SM_CashJar_Fill`), both at the jar's pivot. The fill is scaled on Z from 0 (empty) to 1 (full).
+3. Variable `FullAtUSD`, Float, default 500, **Instance Editable**: how much cash makes the jar look full. It's how the jar is drawn, not what anything costs.
+4. Make a function `DrawJar` with an **Economy View** input. On BeginPlay (every PC), call it once with the game state's Economy **Get View**, then bind Economy's **On View Changed** to call it too, as with the plant. In it: Fill's Z scale = **Cash USD** ÷ `FullAtUSD`, clamped between 0 and 1, with **Set Relative Scale 3D** (X and Y stay 1). Hide `Fill` when it's 0.
+5. Give the jar's `Graybox_Glass` slot a see-through material: **Blend Mode: Translucent**, **Opacity** 0.3.
+6. Put it on the shelf.
+
+There's no Switch Has Authority anywhere here: the jar only draws what the server sent. That's why a player's PC can't fake the cash.
+
+### Part 2: Test it
+
+1. Play with seed 1 and the 2-minute day, and sell three bags over the first days. The jar rises in three steps: $60 at the start, about $127 after Lenny's first sale, and so on.
+2. **Player 2 sees the same level.** Check both windows after each sale.
+3. **The cheat test:** in `BP_Player`, add a keyboard event **9** that calls Economy's **Debug Set Cash** with `1000`, with no Switch Has Authority. Press 9 in the **client** window: nothing happens, in either window, because **Debug Set Cash** only works on the server. Press it in the server window: the jar fills, which is what a test key on the server is for. Delete the key afterwards.
+
+### Checkpoint B
+
+Seed to cash in one sitting, sped up through the day-length table if needed.
+
+1. Set `RealMinutesPerGameDay` to 5 for this, check, reimport. Seed `0`, so it's a week you haven't seen.
+2. Start from an empty pot. Plant, water, raise the lamp, harvest, trim, weigh, name, accept a text, sell at the door, watch the jar.
+3. Note the real minutes from Play to the first cash in the jar, and anything that confused you, bored you or felt good.
+4. Ask Claude:
+
+   > I just played Checkpoint B of docs/guides/build-weeks. Here are my notes: (paste them). What should I look at first, and which numbers in Data/ are the knobs for it? Don't change anything yet.
+
+5. Set the day length back to 15.
+
+**Done when:**
+
+- [ ] Three sales fill the jar in steps, and player 2 sees the same level
+- [ ] Adding cash from the player's side is refused
+- [ ] **Checkpoint B:** seed to cash in one sitting, with notes on what to fix
+
+**Commits:** `art: add the cash jar`, `feature: a cash jar on the shelf that fills as you earn`. Then tick **Weeks 14 to 18** on the [roadmap](../../roadmap.md).
+
+---
+
+[← Weeks 10 to 13](weeks-10-13.md) · [Build weeks](README.md) · [Weeks 19 to 22: rent, sleep, saving and sounds →](weeks-19-22.md)
