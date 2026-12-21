@@ -1,0 +1,100 @@
+Name,Tag,DevComment
+Tag001,Building.Inspection.Announced,"Building events. Starts or gates Plumber_Inspection, Pruitt_InspectionNotice."
+Tag002,Building.Inspection.Failed,Building events. Starts or gates Pruitt_InspectionFailed.
+Tag003,Building.Inspection.Passed,Building events. Starts or gates Pruitt_InspectionPassed.
+Tag004,Cash.Enough.Debt,Cash and the jar. Starts or gates Plumber_CollectPaid.
+Tag005,Cash.Enough.Rent,Cash and the jar. Starts or gates Pruitt_FirstRent.
+Tag006,Cash.Fake.Found,Cash and the jar. Starts or gates Plumber_FakeBill.
+Tag007,Cash.Short.Debt,Cash and the jar. Starts or gates Plumber_CollectShort.
+Tag008,Cash.Short.Rent,Cash and the jar. Starts or gates Pruitt_FirstShort.
+Tag009,Debt.Due,Debt system. Starts or gates Plumber_DebtDue.
+Tag010,Debt.Late,Debt system. Fired in Plumber_CollectShort.
+Tag011,Debt.Paid,"Debt system. Starts or gates End_Evicted_PlumberPaid, Plumber_Squeeze."
+Tag012,Debt.Pay,Fired by the dialogue; the economy checks the cash and pays the debt. Fired in Plumber_CollectPaid.
+Tag013,Debt.Unpaid,Debt system. Starts or gates End_Evicted_PlumberOwed.
+Tag014,Demo.Ending.Caught,Demo flow: starts or ends an ending. Fired in Deputy_Caught. Starts or gates End_Caught_Card.
+Tag015,Demo.Ending.Evicted,"Demo flow: starts or ends an ending. Starts or gates End_Evicted_Door, End_Evicted_Notice."
+Tag016,Demo.Ending.MoveUp,Demo flow: starts or ends an ending. Starts or gates End_MoveUp_Plumber.
+Tag017,Feature.Drying,Switch: on when this feature is built. Starts or gates Tut_Dry.
+Tag018,Feature.Front,Switch: on when this feature is built. Starts or gates Plumber_Front.
+Tag019,Feature.FrontedOunce,Switch: on when this feature is built. Starts or gates Tut_FrontedOunce.
+Tag020,Grow.Lamp.On,Plant simulation. Starts or gates Tut_Water.
+Tag021,Grow.Plant.Burned,Plant simulation. Starts or gates Tut_Burned.
+Tag022,Grow.Plant.Harvested,"Plant simulation. Starts or gates Plumber_Buyback, Tut_Dry, Tut_Harvested."
+Tag023,Grow.Plant.Overwatered,Plant simulation. Starts or gates Tut_Drowning.
+Tag024,Grow.Plant.Ready,Plant simulation. Starts or gates Tut_Ready.
+Tag025,Grow.Plant.StageChanged,Plant simulation. Starts or gates Tut_Growing.
+Tag026,Grow.Plant.Thirsty,Plant simulation. Starts or gates Tut_Thirsty.
+Tag027,Grow.Seed.Planted,Plant simulation. Starts or gates Tut_Lamp.
+Tag028,Heat.Knock.Answered,Heat system. Fired in Deputy_Knock.
+Tag029,Heat.Knock.DoorOpened,"Heat system. Starts or gates Deputy_Caught, Deputy_Clean."
+Tag030,Heat.Knock.Ignored,Heat system. Fired in Deputy_Knock.
+Tag031,Heat.Knock.Passed,Heat system. Fired in Deputy_Clean.
+Tag032,Heat.Knock.Police,Heat system. Starts or gates Deputy_Knock.
+Tag033,Heat.Patrol.Slowed,"Heat system. Starts or gates Doreen_Lookout, Tut_CloseCall."
+Tag034,Heat.Tipline.Posted,Heat system. Starts or gates Lobby_Flyer.
+Tag035,Heat.Visitors.TooMany,Heat system. Starts or gates Doreen_Warning.
+Tag036,Order.Accepted,Fired by the dialogue; the order system creates the order. Starts or gates Tut_Bag.
+Tag037,Order.Requested,"Fired by the dialogue; the order system creates the order. Fired in Kai_Hello, Kai_PlusOne, Lenny_First, Nadia_Hello."
+Tag038,Package.PickedUp,Package favor. Starts or gates Plumber_PackageDone.
+Tag039,Power.Bill.High,Power and bills. Starts or gates Pruitt_PowerBill.
+Tag040,Power.Outage,"Power and bills. Starts or gates Plumber_Outage, Pruitt_Outage."
+Tag041,Product.Named,"Harvest, scale and naming. Starts or gates Tut_Named."
+Tag042,Rent.Late,Fired by the dialogue; the economy applies it. Fired in Pruitt_FirstShort.
+Tag043,Rent.Pay,Fired by the dialogue; the economy checks the cash and pays the rent. Fired in Pruitt_FirstRent.
+Tag044,Rent.Raise,Fired by the dialogue; the economy applies it. Fired in Pruitt_NiceThings.
+Tag045,Rent.Surcharge,Fired by the dialogue; the economy applies it. Fired in Pruitt_PowerBill.
+Tag046,Room.Closet.Opened,"Room and its objects. Starts or gates Tut_FrontedOunce, Tut_Plant."
+Tag047,Room.Floorboard.Opened,Room and its objects. Starts or gates Secret_Floorboard.
+Tag048,Room.Grow.Hidden,"Room and its objects. Starts or gates Deputy_Clean, Repairman_Clean."
+Tag049,Room.Grow.Visible,"Room and its objects. Starts or gates Deputy_Caught, Repairman_Seen."
+Tag050,Room.Pipe.Burst,"Room and its objects. Starts or gates Plumber_RealPlumber, Pruitt_PipeText."
+Tag051,Room.Upgrades.Visible,Room and its objects. Starts or gates Pruitt_NiceThings.
+Tag052,Sale.Completed,Sales at the door. Starts or gates Tut_FirstSale.
+Tag053,Story.Buyback.Taken,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Plumber_Buyback.
+Tag054,Story.Debt.Started,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Plumber_Front.
+Tag055,Story.Doreen.Cold,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Doreen_Door. Starts or gates Doreen_Warning, End_MoveUp_DoreenCold."
+Tag056,Story.Doreen.Friendly,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Doreen_Door. Starts or gates Doreen_Lookout, End_MoveUp_DoreenWarm."
+Tag057,Story.Doreen.Hostile,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Doreen_Warning.
+Tag058,Story.Doreen.Lookout,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Doreen_Lookout.
+Tag059,Story.Evicted.KeysReturned,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in End_Evicted_Door. Starts or gates End_Evicted_Card, End_Evicted_Floorboard, End_Evicted_Mom, End_Evicted_PlumberOwed, End_Evicted_PlumberPaid."
+Tag060,Story.FirstSale.Done,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Tut_FirstSale. Starts or gates Kai_Hello, Lenny_Credit, Plumber_Buyback, Plumber_Package."
+Tag061,Story.Kai.KeptOut,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Kai_WantsIn.
+Tag062,Story.Kai.LetIn,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Kai_WantsIn.
+Tag063,Story.Kai.Met,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Kai_Hello. Starts or gates Kai_PlusOne, Nadia_Hello."
+Tag064,Story.Kai.Visited,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Kai_FirstDoor. Starts or gates Kai_WantsIn.
+Tag065,Story.Lenny.CreditCut,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in LennysSister_Text.
+Tag066,Story.Lenny.CreditKept,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in LennysSister_Text.
+Tag067,Story.Lenny.Fronted,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Lenny_Credit. Starts or gates Lenny_Late, LennysSister_Text."
+Tag068,Story.Lenny.HalfPaid,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Lenny_Late.
+Tag069,Story.Lenny.Pressed,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Lenny_Late.
+Tag070,Story.Lenny.Refused,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Lenny_Credit.
+Tag071,Story.Mom.Lied,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Mom_Text.
+Tag072,Story.MoveUp.Accepted,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in End_MoveUp_Plumber. Starts or gates End_MoveUp_Card, End_MoveUp_DoreenCold, End_MoveUp_DoreenWarm, End_MoveUp_Mom, End_MoveUp_Pruitt, End_MoveUp_Tease."
+Tag073,Story.Package.Accepted,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Plumber_Package. Starts or gates Plumber_PackageDone.
+Tag074,Story.Package.Refused,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Plumber_Package.
+Tag075,Story.Pruitt.Warned,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Pruitt_InspectionFailed.
+Tag076,Story.Referral.Loud,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Kai_Hello.
+Tag077,Story.Referral.Quiet,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Kai_Hello.
+Tag078,Story.Repairman.Paid,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Repairman_Seen.
+Tag079,Story.Repairman.Talks,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Repairman_Seen.
+Tag080,Story.Rival.NoteRead,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Rival_Note. Starts or gates Plumber_Rival.
+Tag081,Story.Secret.Found,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Secret_Floorboard.
+Tag082,Story.Stranger.Coming,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Kai_PlusOne. Starts or gates Stranger_Door.
+Tag083,Story.Stranger.KeptOut,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Stranger_Door.
+Tag084,Story.Stranger.LetIn,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Stranger_Door.
+Tag085,Story.Tutorial.ReadyToSell,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Tut_FrontedOunce, Tut_Named. Starts or gates Tut_Door."
+Tag086,Story.Tutorial.RulesDone,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Tut_Door. Starts or gates Lenny_First.
+Tag087,Story.Tutorial.Started,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Tut_MoveIn. Starts or gates Plumber_Front.
+Tag088,Supply.Ordered,Fired by the dialogue; the economy applies it. Starts or gates Plumber_Squeeze.
+Tag089,Supply.PriceRaise,Fired by the dialogue; the economy applies it. Fired in Plumber_Squeeze.
+Tag090,Time.Evening,"Clock: fired at each time of day. Starts or gates Doreen_Door, Kai_PlusOne, LennysSister_Text, Mom_Voicemail1, Mom_Voicemail2, Mom_Voicemail3, Nadia_Hello, Plumber_Package."
+Tag091,Time.Morning,"Clock: fired at each time of day. Starts or gates Kai_Hello, Lenny_Credit, Lenny_Late, Mom_Text, Rival_Note, Tut_MoveIn."
+Tag092,Time.Night,Clock: fired at each time of day. Starts or gates Tut_Sleep.
+Tag093,Visitor.Arrived.Kai,"Door: fired when someone knocks. Starts or gates Kai_FirstDoor, Kai_WantsIn."
+Tag094,Visitor.Arrived.Lenny,Door: fired when someone knocks. Starts or gates Lenny_FirstDoor.
+Tag095,Visitor.Arrived.Nadia,Door: fired when someone knocks. Starts or gates Nadia_FirstDoor.
+Tag096,Visitor.Arrived.Plumber,"Door: fired when someone knocks. Starts or gates Plumber_CollectPaid, Plumber_CollectShort."
+Tag097,Visitor.Arrived.Pruitt,"Door: fired when someone knocks. Starts or gates Pruitt_FirstRent, Pruitt_FirstShort, Pruitt_NiceThings."
+Tag098,Visitor.Arrived.Repairman,"Door: fired when someone knocks. Starts or gates Repairman_Clean, Repairman_Seen."
+Tag099,Visitor.Arrived.Stranger,Door: fired when someone knocks. Starts or gates Stranger_Door.

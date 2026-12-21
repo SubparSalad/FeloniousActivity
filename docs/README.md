@@ -32,6 +32,8 @@ The design docs are private for now, so these links open only for the project's 
 | [Unreal on Linux](guides/unreal-on-linux.md) | Where CachyOS differs from Windows tutorials, and what to do when the editor misbehaves. |
 | [Testing your work](guides/testing-your-work.md) | Ways to play in the editor, two-player tests, console commands and bug reports. |
 | [Unreal words](guides/unreal-words.md) | Every term the guides use, in plain words. |
+| [The demo story](story/demo-story.md) | The one-room demo's cast, how the story unfolds and its endings. |
+| [The demo script](story/demo-script.md) | Every line of the demo's dialogue, made from the tables in [Data/Story](../Data/Story/README.md). |
 | [Patch notes](patch-notes/README.md) | Player-facing notes for each build, and the template. |
 
 ## Guides still to come
