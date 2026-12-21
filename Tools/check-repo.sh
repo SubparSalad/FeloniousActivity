@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+# Checks that the repository stays clean:
+#   1. Files that .gitattributes sends to Git LFS really are stored in LFS.
+#   2. No other file is bigger than 10 MB (its type belongs in .gitattributes).
+#   3. No generated Unreal folders (Saved, Intermediate, Binaries, DerivedDataCache).
+#   4. No secret files (.env, *.pem, *.key).
+# It checks the last commit (HEAD). Run it before pushing: bash Tools/check-repo.sh
+# GitHub runs it on every push and pull request.
+
+set -euo pipefail
+
+cd "$(git rev-parse --show-toplevel)"
+
+if ! git rev-parse --verify --quiet HEAD >/dev/null; then
+  echo "No commits yet, nothing to check."
+  exit 0
+fi
+
+if ! git lfs version >/dev/null 2>&1; then
+  echo "Git LFS is not installed. Install Git for Windows (it includes Git LFS) and run: git lfs install"
+  exit 1
+fi
+
+max_bytes=$((10 * 1024 * 1024))
+problems=0
+
+report() {
+  echo "  ✗ $1"
+  problems=$((problems + 1))
+}
+
+# Files stored as LFS pointers in HEAD.
+declare -A in_lfs=()
+while IFS= read -r -d '' path; do
+  in_lfs["$path"]=1
+done < <(git lfs ls-files --name-only HEAD | tr '\n' '\0')
+
+# Files whose type .gitattributes sends to LFS.
+declare -A wants_lfs=()
+while IFS= read -r -d '' path && IFS= read -r -d '' _attr && IFS= read -r -d '' value; do
+  if [[ "$value" == "lfs" ]]; then
+    wants_lfs["$path"]=1
+  fi
+done < <(git ls-tree -r -z --name-only HEAD | git check-attr -z --stdin filter)
+
+declare -A reported_folders=()
+
+echo "Checking $(git rev-parse --short HEAD)..."
+
+# Every tracked file in HEAD, with its size: "<mode> <type> <id> <size>\t<path>"
+while IFS= read -r -d '' entry; do
+  meta="${entry%%$'\t'*}"
+  path="${entry#*$'\t'}"
+  size="${meta##* }"
+
+  if [[ -n "${wants_lfs[$path]:-}" && -z "${in_lfs[$path]:-}" ]]; then
+    report "$path should be stored in Git LFS but isn't. Fix: git rm --cached \"$path\" then add and commit it again with Git LFS installed."
+  elif [[ -z "${in_lfs[$path]:-}" && "$size" =~ ^[0-9]+$ && "$size" -gt "$max_bytes" ]]; then
+    report "$path is $((size / 1024 / 1024)) MB and not in Git LFS. Add its file type to .gitattributes."
+  fi
+
+  if [[ "$path" =~ ^(.*/)?(Saved|Intermediate|Binaries|DerivedDataCache)/ ]]; then
+    folder="${BASH_REMATCH[1]}${BASH_REMATCH[2]}"
+    if [[ -z "${reported_folders[$folder]:-}" ]]; then
+      reported_folders["$folder"]=1
+      report "$folder/ is a folder Unreal generates and shouldn't be committed. Remove it with: git rm -r --cached \"$folder\""
+    fi
+  fi
+
+  base="${path##*/}"
+  if [[ "$base" == ".env" || "$base" == .env.* || "$base" == *.pem || "$base" == *.key ]]; then
+    report "$path looks like a secret file. Remove it, and change any password or key it held."
+  fi
+done < <(git ls-tree -r -z -l HEAD)
+
+if [[ $problems -gt 0 ]]; then
+  echo
+  echo "Found $problems problem(s). Ask Claude to help fix them before pushing."
+  exit 1
+fi
+
+echo "  ✓ All clean: big files are in Git LFS, and no generated folders or secrets are committed."

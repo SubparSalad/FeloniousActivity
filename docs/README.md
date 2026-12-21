@@ -1,0 +1,42 @@
+# Docs
+
+The living design docs are kept as Claude Docs, where ideas get kept or cut by number and every change is logged. This repository holds the parts that the code depends on: the roadmap, the content rules and the guides. When the two disagree, the design doc wins and the repository gets updated to match.
+
+## Design docs
+
+| Doc | What's in it |
+| --- | --- |
+| [Design doc and release order](https://claude.ai/artifact/Ptj1GLUosdvbepAJHhhn6y) | The master doc: every idea by number (kept, pending or cut), names, the release order, the realism line, guides plan and the master changelog. |
+| [Unreal Engine tech plan](https://claude.ai/artifact/MSg7vmfadiGEK1gwuGu35n) | How the game is built: engine version, how you and Claude work, multiplayer, animation, NPCs, simulation, tools, milestones, costs and risks. |
+| [Growing and production systems](https://claude.ai/artifact/QvJEPxNW21wyGBC63g6keb) | The plant model, pests and mold, genetics and breeding, harvest to package, quality grades, grow spaces, heat signature, the fictional-chemistry lab framework and Unreal build notes. |
+| [Law side design: cops, courts and prison](https://claude.ai/artifact/UHZ27bHP4M1QTcimAgqbcV) | Who plays the law, how police see heat, building a case, warrants and raids, arrest, bail and court, prison, getting out, and what to build first. |
+| [Economy, money and laundering design](https://claude.ai/artifact/VjzDHJ2m5LbtksPMfazeHk) | Starting conditions, customers, prices and supply, territory and rivals, money as heat, fronts and property, laundering, money sinks and offline operations. |
+| [Story and real-world research](https://claude.ai/artifact/PUDESLYiohRfpaKRWcnEuz) | The prologue, five acts and six endings, plus sourced numbers on prices, policing, prison and money. |
+| [Outside ideas and suggestions](https://claude.ai/artifact/3U6qgjL9cwvhxiCHgiuFzx) | Ideas from player reviews, similar games, game theory and real events, with the evidence for each. |
+
+The design docs are private for now, so these links open only for the project's owner.
+
+## In this repository
+
+| Doc | What it's for |
+| --- | --- |
+| [Roadmap](roadmap.md) | The release order and what "done" means at each stage. |
+| [Content rules](content-rules.md) | The ten rules every feature must pass. Check before adding content. |
+| [Project setup](guides/project-setup.md) | Install the tools and get the project running on your PC. |
+| [Saving your work](guides/saving-your-work.md) | The daily loop: test, commit, push. |
+| [Naming and folders](guides/naming-and-folders.md) | Where files go and what to call them. |
+| [Patch notes](patch-notes/README.md) | Player-facing notes for each build, and the template. |
+
+## Guides still to come
+
+Each guide is written when the system it covers works in the game, so guides always match what's built.
+
+| Guide | For | Written when |
+| --- | --- | --- |
+| Your first week | Players | The first playable slice works |
+| Growing, seed to cured product | Players | The plant sim prototype works |
+| Running a front business | Players | The first front business works |
+| Building a case | Players on the law side | Warrants and the case board work |
+| Surviving prison | Players | The prison map works |
+| Adding a product or strain | Team | Products are data-driven in the build |
+| Hosting a server | Server owners | Dedicated servers run |

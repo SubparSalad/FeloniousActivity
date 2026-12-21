@@ -1,0 +1,43 @@
+name: Bug report
+description: Something in the game or the project is broken.
+title: "Bug: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What you saw, and what you expected instead.
+      placeholder: I harvested the plant and the scale showed 0 grams.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to make it happen again
+      description: The steps, one per line. "It happens every time" or "it happened once" both help.
+      placeholder: |
+        1. Water the plant until it's fully grown
+        2. Harvest it
+        3. Put the bud on the scale
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Build or version
+      description: A version like 0.1.0, or "in the editor" with the date.
+      placeholder: in the editor, 2027-01-12
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Mode
+      options:
+        - Solo
+        - Co-op (two players in the editor)
+        - Not sure
+  - type: textarea
+    id: logs
+    attributes:
+      label: Screenshots or log
+      description: Drag in a screenshot, or paste the end of Saved/Logs/FeloniousActivity.log.

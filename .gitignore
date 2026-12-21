@@ -1,0 +1,86 @@
+# Felonious Activity: files Git should never save.
+# Based on github/gitignore's UnrealEngine.gitignore, plus editor, OS and build extras.
+
+# --- Unreal: generated folders (rebuilt automatically, never commit) ---
+Binaries/
+Intermediate/
+Saved/
+DerivedDataCache/
+Plugins/**/Binaries/
+Plugins/**/Intermediate/
+
+# Built lighting data for maps (rebuilt by the editor)
+*_BuiltData.uasset
+
+# Each developer's personal Content folder
+Content/Developers/
+
+# --- Unreal: build output ---
+# Keep Build/ settings and icons, ignore everything the build writes there
+Build/*
+!Build/*/
+Build/*/**
+!Build/*/PakBlacklist*.txt
+!Build/**/*.ico
+
+# Packaged games: package to a folder outside this repository
+/Packaged/
+/Packages/
+/Releases/
+/Archive/
+
+# --- IDE and project files Unreal can regenerate ---
+.vs/
+.vscode/
+.idea/
+*.sln
+*.slnx
+*.suo
+*.opensdf
+*.sdf
+*.VC.db
+*.VC.opendb
+*.code-workspace
+*.xcodeproj
+*.xcworkspace
+.vsconfig
+
+# --- Compiled code ---
+*.slo
+*.lo
+*.o
+# (*.obj is not ignored here: compiled objects only appear in Intermediate/, and .obj is also a 3D model format)
+*.gch
+*.pch
+*.so
+*.dylib
+*.dll
+*.lai
+*.la
+*.a
+*.lib
+*.exe
+*.out
+*.app
+*.ipa
+*.pdb
+
+# ...except prebuilt libraries that a plugin ships in a ThirdParty folder
+!**/ThirdParty/**/*.dll
+!**/ThirdParty/**/*.lib
+!**/ThirdParty/**/*.so
+!**/ThirdParty/**/*.dylib
+!**/ThirdParty/**/*.a
+
+# --- Operating system clutter ---
+.DS_Store
+Thumbs.db
+ehthumbs.db
+desktop.ini
+$RECYCLE.BIN/
+
+# --- Secrets: never commit keys or passwords ---
+.env
+.env.*
+*.pem
+*.key

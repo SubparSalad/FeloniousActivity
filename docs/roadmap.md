@@ -1,0 +1,66 @@
+# Roadmap
+
+Felonious Activity ships small and grows in updates. This is the release order from the [design doc](https://claude.ai/artifact/Ptj1GLUosdvbepAJHhhn6y); numbers like #2 are idea numbers there. Months assume about 20 to 30 hours a week and are estimates. The fun check at the end of stage 1 is the first real measure of pace.
+
+**Rule:** a new idea goes on this list, not into the stage being built.
+
+## Before launch
+
+### Stage 1: Prototype, one room and one plant 🔨
+
+*Months 0 to 9, starting with learning the tools.*
+
+Grow one plant (#2, kept simple), weigh and bag it by hand (#68, #195), name it (#229), take an order by text and sell it (#22), and see the day's result (#230). Played solo, built so a second player can join later. The one-room demo ideas, #253 to #307, belong here, from the run-down studio and the closet grow to the knock at the door and the weekly rent.
+
+- [ ] Unreal project created and committed, with a gray-box room
+- [ ] A plant that grows through visible stages and responds to water and light
+- [ ] Harvest, weigh and bag by hand
+- [ ] Name the product
+- [ ] An order arrives by text; sell at the door
+- [ ] End-of-day summary: money, heat, close calls
+- [ ] Sleep to skip time and save
+
+**Done when:** selling the first harvest is fun. This is the fun check.
+
+### Stage 2: Heat and AI cops
+
+*Months 9 to 15.*
+
+Heat and evidence (#6) with smell and noise meters (#231), witnesses (#47, #111), a patrolling cop, a warrant and a raid (#31), then arrest, a short jail scene and bail (#160).
+
+**Done when:** getting caught feels fair and opens new play (#215).
+
+### Stage 3: Playable slice
+
+*Months 15 to 24.*
+
+One small neighborhood with your home (#156), residents with routines, needs and memory (#8, #21, #242), the phone hub (#157), drying and packaging (#16, #17), one front business (#29), one car (#50), your ledger (#228), a home base room for following the news (#252), a start at 18 with one background (#82), a guided first hour (#217), and co-op for up to 4 players with saves that hold (#95, #223).
+
+**Done when:** new players finish the first hour without help, at 60 frames per second on a mid-range PC.
+
+### Stage 4: Demo, then Early Access
+
+*Months 24 to 36.*
+
+A Steam page and a free demo, playtests, then launch with a public roadmap and player votes (#221, #109), controller and Steam Deck (#104), accessibility (#219), difficulty presets (#218), content toggles (#226) and the story's prologue and first act (#192).
+
+**Done when:** content rules 8 and 9 are done and the [content rules checklist](content-rules.md) passes.
+
+## After launch
+
+| Update | What it adds | Done when |
+| --- | --- | --- |
+| **Update 1** | Cooked products with invented chemistry (#3, #19), a second neighborhood, smuggling cars and the compartment workshop (#141, #142, #147), and breeding, pests and grow setups (#13, #15, #233, #234). | Cooked products pass content rule 2: no real reagents, steps or quantities. |
+| **Update 2** | Front businesses, staff and laundering in depth (#7, #27, #128, #137, #174), AI crew (#120, #159) and stash houses (#177). | A front can only wash what it could earn (#27). |
+| **Update 3** | The prison game (#5, #42 to #45, #77 to #79) and courts (#41). | An arrest becomes a new chapter, not a game over (#215). |
+| **Update 4** | Community servers (#12, #106, #54, #55, #52, #224, #188, #189, #241). | Servers hold up under load, and moderation tools work (#224). |
+| **Update 5** | Player cops (#4, #31 to #40, #74 to #76, #118, #119). | AI officers fill gaps when few players are cops (#52). |
+| **Later** | More towns and products, factions and story depth (#146, #151 to #153), law seasons (#144, #155), gambling minigames (#61 to #67), boats and planes (#199), AI text chat (#242, rule 9) and bigger servers. | Players vote it up (#109). |
+
+Every kept idea not listed here joins the stage of the idea it builds on. The story has five acts, so after the prologue and first act it can ship one act per update.
+
+## Why this order
+
+- **Solo first, server in charge from day one.** Stage 1 is played solo, but it's built the way a server-run game is, because switching co-op on later is far easier than adding it to a finished solo game.
+- **AI cops before player cops.** Player cops need many players, so they arrive after community servers. AI cops cover the law until then.
+- **Community servers, not an MMO.** They start at 32 to 64 players and reach 100 only after a load test with bots passes (#12).

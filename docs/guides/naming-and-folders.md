@@ -1,0 +1,55 @@
+# Naming and folders
+
+A game picks up thousands of files. These conventions keep them findable, and they're the ones most Unreal teams use, so bought assets, tutorials and Claude all speak the same language.
+
+## Where things go
+
+```text
+Content/
+├── FeloniousActivity/        Everything made for this game
+│   ├── Core/                 Game mode, player controller, game state, save game
+│   ├── Characters/
+│   │   └── Player/
+│   ├── Growing/              Plants, pots, soil, lights, watering
+│   ├── Products/             Scale, bags, labels, packaging
+│   ├── Economy/              Money, prices, orders, the daily summary
+│   ├── Heat/                 Smell, noise, neighbors, police
+│   ├── Interaction/          Picking up, pulling open, inspecting
+│   ├── Environment/
+│   │   └── Studio/           The first apartment: walls, props, lighting
+│   ├── Data/                 Data assets and data tables: strains, prices, rules
+│   ├── UI/                   Phone, menus, HUD
+│   ├── Audio/
+│   └── Maps/                 Levels
+└── (bought packs)            Fab and other packs stay in the folder they install to
+```
+
+- **Group by game system, then by type.** Everything for growing lives under `Growing/`, whether it's a mesh, a material or a Blueprint. Add subfolders like `Growing/Meshes/` only when a folder gets crowded.
+- **Never edit a bought pack in place.** Copy the asset into `Content/FeloniousActivity/` first, then change the copy. Updating or removing the pack then can't break the game.
+- **Move and rename inside Unreal, never in Windows Explorer.** Unreal leaves redirectors so references don't break. After moving things, right-click the folder → **Fix Up Redirectors**.
+- **Gray boxes are fine.** Prototype stand-ins get the same names and folders as final assets, so swapping art in later is one replace.
+
+## Asset names
+
+`Prefix_Name_Variant`, in PascalCase, with no spaces or special characters. For example: `SM_GrowLamp_Cheap`, `BP_Plant`, `T_Leaf_Healthy_D`.
+
+| Prefix | Asset type | Example |
+| --- | --- | --- |
+| `BP_` | Blueprint | `BP_Plant`, `BP_FrontDoor` |
+| `WBP_` | Widget Blueprint (UI) | `WBP_Phone`, `WBP_DaySummary` |
+| `ABP_` | Animation Blueprint | `ABP_Player` |
+| `GA_` / `GE_` | Gameplay Ability / Gameplay Effect | `GA_Harvest`, `GE_PlantStress` |
+| `SM_` | Static mesh | `SM_Pot_Plastic` |
+| `SK_` | Skeletal mesh | `SK_Player` |
+| `AM_` / `AS_` | Animation montage / sequence | `AM_WeighBag` |
+| `M_` / `MI_` | Material / material instance | `M_Plant`, `MI_Plant_Wilted` |
+| `T_` | Texture, with a suffix for its kind: `_D` color, `_N` normal, `_ORM` packed masks | `T_Leaf_N` |
+| `NS_` | Niagara particle system | `NS_LampDust` |
+| `DA_` / `DT_` | Data asset / data table | `DA_Strain_Starter`, `DT_Prices` |
+| `E_` / `F_` | Enum / struct | `E_GrowthStage`, `F_PlantState` |
+| `MS_` / `SW_` | MetaSound / sound wave | `MS_PourWater`, `SW_Knock` |
+| `L_` | Level (map) | `L_Studio` |
+
+## C++ code
+
+Claude follows Epic's [coding standard](https://dev.epicgames.com/documentation/en-us/unreal-engine/epic-cplusplus-coding-standard-for-unreal-engine): class prefixes `A` for actors, `U` for objects and components, `F` for structs, `E` for enums and `I` for interfaces, with tabs for indentation. Game code lives under `Source/FeloniousActivity/`, grouped by the same systems as `Content/`.

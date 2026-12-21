@@ -1,0 +1,59 @@
+# CLAUDE.md
+
+Read this before every task in this repository. It holds the decisions already made, so nothing has to be explained twice.
+
+## The game
+
+**Felonious Activity** is an original crime empire sim: grow and sell product, launder money, and stay ahead of a case the police build against you. It ships small and grows in updates. Design source of truth: the design doc and tech plan linked in [docs/README.md](docs/README.md).
+
+**Current stage: 1, Prototype.** One room, one plant, played solo. Grow one plant, weigh and bag it by hand, name it, take an order by text, sell it, and see the day's result. Done when selling the first harvest is fun. See [docs/roadmap.md](docs/roadmap.md).
+
+## Who you are working with
+
+The developer is the director, designer and tester, and is new to coding. You write the code.
+
+- Explain each new piece in plain words: what it does and how to test it in the editor.
+- Keep each change small enough to finish and test in a day or two. One feature at a time.
+- Before a big change, make sure the last working version is committed.
+- After a change, say exactly what to press or try in the editor to check it, including a two-player test when networking is involved.
+- Never ask for, paste or commit passwords, keys or payment details.
+
+## Scope guard
+
+Build only what the current stage needs. When an idea belongs to a later stage, don't build it: say which stage it belongs to, and suggest adding it to the roadmap. Gray boxes are fine until the fun check passes; don't spend effort on final art before then.
+
+## Engine and architecture
+
+- **Engine:** Unreal Engine 5.9. Don't upgrade the engine version without being asked.
+- **C++** for systems that must be fast or secure: simulation, networking, saves, NPC brains, anti-cheat checks.
+- **Blueprints** for content and quick tuning: doors, props, UI, one-off events.
+- **Data assets and data tables** for every plant strain, recipe, price, NPC type and police rule. Tunable numbers never live in code.
+- **Gameplay Ability System** for networked player actions: interact, harvest, package, sell.
+- **The server is in charge, even in solo.** Solo is a server with one player. Clients send requests ("harvest plant 12"); the server checks and applies them. Money, product and evidence never live on a client.
+- **Simulate slowly.** Growth, economy and heat update every 1 to 10 seconds of real time (or once per in-game hour), never every frame.
+- **One event list.** Systems talk through shared game events (a sale, a power bill, a smell complaint), and each system reacts to the events it cares about.
+- **Simulation is testable without graphics.** Keep plant, economy and heat models in plain C++ that an automated test can run for 100 in-game days in seconds.
+- **Proven features first.** Character Movement Component for characters, Chaos Vehicles for cars, push-model replication. Experimental features (Mover, Iris, Nanite Foliage) sit behind a switch.
+- **Saves** record changes as they happen, not whole-world dumps.
+
+## Content rules
+
+Every feature, asset and line of text must pass [docs/content-rules.md](docs/content-rules.md). The short version:
+
+- Plants are deep and real; cooked products use **invented** chemistry. No real reagents, steps or quantities, anywhere: code, data, comments, docs or commit messages.
+- Drug use never gives the player a stat, perk or advantage.
+- Gambling uses game money only. No crypto, NFTs or real-money trading.
+- Every character who buys, sells or carries is an adult. The world, brands, agencies and gangs are fictional.
+- Police and street tactics stay at the level of news reports, never a real-world how-to.
+
+## Repository rules
+
+- **This repository is public.** Bought assets (Fab packs, Megascans and other store content) may only be shared through a private repository under their licenses. Before the first bought asset is committed, stop and remind the developer to switch the repository to private.
+- Unreal project files live at the repository root: `FeloniousActivity.uproject`, `Config/`, `Content/`, `Source/`.
+- Game-made assets go under `Content/FeloniousActivity/`. Bought packs stay in the folder they install to; copy an asset into `Content/FeloniousActivity/` before changing it. Follow [docs/guides/naming-and-folders.md](docs/guides/naming-and-folders.md).
+- Binary files go through Git LFS (see `.gitattributes`). If you add a new binary file type, add it to `.gitattributes` in the same commit.
+- Never commit `Saved/`, `Intermediate/`, `DerivedDataCache/`, `Binaries/` or packaged builds.
+- Commit messages start with a type: `feature:`, `fix:`, `balance:`, `art:`, `performance:`, `docs:` or `tools:`. One line, plain words, describing what changed for the player where possible.
+- Add player-visible changes to the **Unreleased** section of `CHANGELOG.md` in the same commit.
+- Run `Tools/check-repo.sh` before pushing. GitHub runs it too.
+- Work done through the Unreal MCP plugin (experimental) goes on its own branch, such as `mcp/plant-stages`, and is reviewed before it merges into `main`.
