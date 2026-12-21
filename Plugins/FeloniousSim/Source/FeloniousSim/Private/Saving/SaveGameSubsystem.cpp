@@ -122,7 +122,9 @@ USaveGameSubsystem* USaveGameSubsystem::Get(const UObject* WorldContextObject)
 
 void USaveGameSubsystem::Deinitialize()
 {
-	// Everything is already on disk; a last tidy-up makes the next start quicker.
+	// Everything is already on disk; a last tidy-up makes the next start quicker. Only a copy
+	// that opened the save tidies it (a client never does), and not once another copy of the
+	// game has opened it since (the store then refuses).
 	if (Store && Store->CanWrite())
 	{
 		Store->Compact();
@@ -132,9 +134,19 @@ void USaveGameSubsystem::Deinitialize()
 	Super::Deinitialize();
 }
 
+bool USaveGameSubsystem::IsServerCopy() const
+{
+	// Asked on every call, not only when the save opens: in co-op a guest's game can load its
+	// own solo run and later join someone else's game as a client.
+	const UGameInstance* GameInstance = GetGameInstance();
+	const UWorld* World = GameInstance ? GameInstance->GetWorld() : nullptr;
+	return World != nullptr && World->GetNetMode() != NM_Client;
+}
+
 void USaveGameSubsystem::EnsureLoaded()
 {
-	if (bLoadAttempted)
+	// A client never opens the save, so it can never add to it, tidy it or delete it.
+	if (bLoadAttempted || !IsServerCopy())
 	{
 		return;
 	}
@@ -168,6 +180,17 @@ void USaveGameSubsystem::EnsureLoaded()
 	Store->Put(SaveSim::Section::RunInfo, "", SaveSim::WriteRunInfo(Info));
 }
 
+void USaveGameSubsystem::ReportIfOpenedElsewhere()
+{
+	if (!Store || !Store->OpenedElsewhere() || bReportedOpenedElsewhere)
+	{
+		return;
+	}
+	bReportedOpenedElsewhere = true;
+	LoadReport.Problem = "Another copy of the game opened this save, so this copy stopped saving to keep from writing over it. Keep playing in the other copy.";
+	ShowProblem(UTF8_TO_TCHAR(LoadReport.Problem.c_str()));
+}
+
 void USaveGameSubsystem::ShowProblem(const FString& Message) const
 {
 	UE_LOG(LogFeloniousSim, Error, TEXT("Save: %s"), *Message);
@@ -180,13 +203,20 @@ void USaveGameSubsystem::ShowProblem(const FString& Message) const
 bool USaveGameSubsystem::SaveNow()
 {
 	EnsureLoaded();
-	if (!Store || !Store->CanWrite())
+	if (!IsServerCopy() || !Store || !Store->CanWrite())
 	{
 		return false;
 	}
 	if (!Store->Compact())
 	{
-		ShowProblem(TEXT("The game couldn't write its save. Check that the disk isn't full."));
+		if (Store->OpenedElsewhere())
+		{
+			ReportIfOpenedElsewhere();
+		}
+		else
+		{
+			ShowProblem(TEXT("The game couldn't write its save. Check that the disk isn't full."));
+		}
 		return false;
 	}
 	return true;
@@ -195,11 +225,16 @@ bool USaveGameSubsystem::SaveNow()
 bool USaveGameSubsystem::DeleteSave()
 {
 	EnsureLoaded();
-	if (!Store)
+	if (!IsServerCopy() || !Store)
 	{
 		return false;
 	}
 	const bool bDeleted = Store->DeleteSave();
+	if (!bDeleted && Store->OpenedElsewhere())
+	{
+		ReportIfOpenedElsewhere();
+		return false;
+	}
 	LoadReport = SaveSim::FLoadReport();
 	if (bDeleted)
 	{
@@ -212,25 +247,25 @@ bool USaveGameSubsystem::DeleteSave()
 bool USaveGameSubsystem::HasLoadedSave()
 {
 	EnsureLoaded();
-	return LoadReport.bLoaded && LoadReport.bFoundSave;
+	return IsServerCopy() && LoadReport.bLoaded && LoadReport.bFoundSave;
 }
 
 bool USaveGameSubsystem::CanSave()
 {
 	EnsureLoaded();
-	return Store && Store->CanWrite();
+	return IsServerCopy() && Store && Store->CanWrite();
 }
 
 FString USaveGameSubsystem::GetProblem()
 {
 	EnsureLoaded();
-	return FString(UTF8_TO_TCHAR(LoadReport.Problem.c_str()));
+	return IsServerCopy() ? FString(UTF8_TO_TCHAR(LoadReport.Problem.c_str())) : FString();
 }
 
 const SaveSim::FSection* USaveGameSubsystem::FindSection(uint16 Type, const FString& Key)
 {
 	EnsureLoaded();
-	if (!Store || !LoadReport.bLoaded)
+	if (!IsServerCopy() || !Store || !LoadReport.bLoaded)
 	{
 		return nullptr;
 	}
@@ -256,7 +291,7 @@ bool USaveGameSubsystem::RemoveSection(uint16 Type, const FString& Key)
 bool USaveGameSubsystem::Commit(std::vector<SaveSim::FChange> Changes)
 {
 	EnsureLoaded();
-	if (!Store || !Store->CanWrite())
+	if (!IsServerCopy() || !Store || !Store->CanWrite())
 	{
 		return false;
 	}
@@ -270,7 +305,14 @@ bool USaveGameSubsystem::Commit(std::vector<SaveSim::FChange> Changes)
 	}
 	if (!Store->Apply(MoveTemp(Changes)))
 	{
-		UE_LOG(LogFeloniousSim, Warning, TEXT("Save: a change couldn't be written; the next change will try again with a full save."));
+		if (Store->OpenedElsewhere())
+		{
+			ReportIfOpenedElsewhere();
+		}
+		else
+		{
+			UE_LOG(LogFeloniousSim, Warning, TEXT("Save: a change couldn't be written; the next change will try again with a full save."));
+		}
 		return false;
 	}
 	return true;
