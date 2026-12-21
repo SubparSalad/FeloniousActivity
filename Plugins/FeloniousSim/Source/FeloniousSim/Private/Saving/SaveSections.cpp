@@ -6,6 +6,9 @@
 
 #include "Saving/SaveSections.h"
 
+#include "Saving/HeatSaveSections.h"
+#include "Saving/ProductSaveSections.h"
+
 #include <cmath>
 
 namespace SaveSim
@@ -98,28 +101,6 @@ namespace SaveSim
 			constexpr std::uint16_t CureHours = 15;
 		}
 
-		// Checks the version and shape of a section before its fields are read.
-		bool OpenSection(const FSection& Section, std::uint16_t CurrentVersion, const char* What, FFieldReader& OutReader, std::string& OutProblem)
-		{
-			if (Section.Version > CurrentVersion)
-			{
-				OutProblem = std::string("The ") + What + " was saved by a newer version of the game.";
-				return false;
-			}
-			if (Section.Version == 0)
-			{
-				OutProblem = std::string("The ") + What + " in the save is damaged (version 0).";
-				return false;
-			}
-			OutReader = FFieldReader(Section.Payload);
-			if (!OutReader.IsValid())
-			{
-				OutProblem = std::string("The ") + What + " in the save is damaged.";
-				return false;
-			}
-			return true;
-		}
-
 		// Reads floats and remembers whether any of them was not a real number, which
 		// would break the simulation. Missing fields keep their default.
 		struct FFloatReader
@@ -133,14 +114,37 @@ namespace SaveSim
 				bAllFinite = bAllFinite && std::isfinite(Value);
 			}
 		};
+	}
 
-		FSection Finish(std::uint16_t Version, FFieldWriter& Writer)
+	// ---- Shared by every section's Read and Write ----
+
+	bool OpenSection(const FSection& Section, std::uint16_t CurrentVersion, const char* What, FFieldReader& OutReader, std::string& OutProblem)
+	{
+		if (Section.Version > CurrentVersion)
 		{
-			FSection Section;
-			Section.Version = Version;
-			Section.Payload = Writer.TakeBytes();
-			return Section;
+			OutProblem = std::string("The ") + What + " was saved by a newer version of the game.";
+			return false;
 		}
+		if (Section.Version == 0)
+		{
+			OutProblem = std::string("The ") + What + " in the save is damaged (version 0).";
+			return false;
+		}
+		OutReader = FFieldReader(Section.Payload);
+		if (!OutReader.IsValid())
+		{
+			OutProblem = std::string("The ") + What + " in the save is damaged.";
+			return false;
+		}
+		return true;
+	}
+
+	FSection FinishSection(std::uint16_t Version, FFieldWriter& Writer)
+	{
+		FSection Section;
+		Section.Version = Version;
+		Section.Payload = Writer.TakeBytes();
+		return Section;
 	}
 
 	// ---- Run info ----
@@ -150,7 +154,7 @@ namespace SaveSim
 		FFieldWriter Out;
 		Out.WriteString(RunInfoField::GameRulesRow, Info.GameRulesRow);
 		Out.WriteString(RunInfoField::SavedByBuild, Info.SavedByBuild);
-		return Finish(RunInfoVersion, Out);
+		return FinishSection(RunInfoVersion, Out);
 	}
 
 	bool ReadRunInfo(const FSection& Section, FRunInfoSave& Out, std::string& OutProblem)
@@ -173,7 +177,7 @@ namespace SaveSim
 	{
 		FFieldWriter Out;
 		Out.WriteInt64(ClockField::GameMinutes, Clock.GameMinutes);
-		return Finish(ClockVersion, Out);
+		return FinishSection(ClockVersion, Out);
 	}
 
 	bool ReadClock(const FSection& Section, FClockSave& Out, std::string& OutProblem)
@@ -305,7 +309,7 @@ namespace SaveSim
 		Out.WriteFloat(PlantField::LampBurnDistanceCm, Pot.LampBurnDistanceCm);
 		Out.WriteFloat(PlantField::LampHeightAboveSoilCm, Pot.LampHeightAboveSoilCm);
 		Out.WriteBool(PlantField::LampOn, Pot.bLampOn);
-		return Finish(PlantVersion, Out);
+		return FinishSection(PlantVersion, Out);
 	}
 
 	bool ReadPlant(const FSection& Section, FPlantSave& Out, std::string& OutProblem)
@@ -427,7 +431,7 @@ namespace SaveSim
 			WriteBatchModel(Model, Container.Batch);
 			Out.WriteObject(BatchField::Model, Model);
 		}
-		return Finish(BatchVersion, Out);
+		return FinishSection(BatchVersion, Out);
 	}
 
 	bool ReadBatch(const FSection& Section, FBatchSave& Out, std::string& OutProblem)
@@ -472,6 +476,16 @@ namespace SaveSim
 			return PlantVersion;
 		case Section::Batch:
 			return BatchVersion;
+		case Section::Product:
+			return ProductVersion;
+		case Section::Supplies:
+			return SuppliesVersion;
+		case Section::Bags:
+			return BagsVersion;
+		case Section::Scale:
+			return ScaleVersion;
+		case Section::Heat:
+			return HeatVersion;
 		default:
 			return 0;
 		}

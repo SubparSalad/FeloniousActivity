@@ -33,15 +33,17 @@ namespace SaveSim
 		inline constexpr std::uint16_t Clock = 2;    // in-game time
 		inline constexpr std::uint16_t Plant = 10;   // a pot and its plant, keyed by the pot's save id
 		inline constexpr std::uint16_t Batch = 11;   // harvested buds in a container, keyed by its save id
+		inline constexpr std::uint16_t Product = 20;  // a product's name, keyed by the product's save id (ProductSaveSections.h)
+		inline constexpr std::uint16_t Supplies = 21; // seeds and supplies left, such as empty baggies (ProductSaveSections.h)
+		inline constexpr std::uint16_t Bags = 22;     // sealed bags in a container, keyed by its save id (ProductSaveSections.h)
+		inline constexpr std::uint16_t Scale = 23;    // the scale's pan and random stream, keyed by its save id (ProductSaveSections.h)
+		inline constexpr std::uint16_t Heat = 40;    // the heat around a home, keyed by the home's save id (HeatSaveSections.h); 41 to 49 kept for heat
 
 		// Reserved for systems being built elsewhere. Their sections are kept untouched
 		// by this code until their own Read and Write functions arrive.
-		inline constexpr std::uint16_t Product = 20; // the product name and the bags (features 9 and 10)
-		inline constexpr std::uint16_t Supplies = 21; // seeds and empty baggies left (the starter kit, then the bagging feature)
 		inline constexpr std::uint16_t Money = 30;   // cash jar, price per gram, the day's ledger (selling)
 		inline constexpr std::uint16_t Orders = 31;  // regulars, open orders, the economy's random stream (selling)
 		inline constexpr std::uint16_t Bills = 32;   // bills and rent due, eviction (selling)
-		inline constexpr std::uint16_t Heat = 40;    // heat marks, responses fired, heat's random stream; 41 to 49 kept for heat
 	}
 
 	// ---- Run info: section 1, one per save ----
@@ -120,6 +122,16 @@ namespace SaveSim
 	bool ReadPlantModel(const FFieldReader& In, PlantSim::FPlant& Out, std::string& OutProblem);
 	void WriteBatchModel(FFieldWriter& Out, const PlantSim::FBatch& Batch);
 	bool ReadBatchModel(const FFieldReader& In, PlantSim::FBatch& Out, std::string& OutProblem);
+
+	// ---- Shared by every section's Read and Write ----
+
+	// Checks a section's version and shape before its fields are read. What names the
+	// section in the message for the player, such as "clock". False, with OutProblem
+	// set, if it was saved by a newer version of the game or is damaged.
+	bool OpenSection(const FSection& Section, std::uint16_t CurrentVersion, const char* What, FFieldReader& OutReader, std::string& OutProblem);
+
+	// Turns written fields into a section of the given version.
+	FSection FinishSection(std::uint16_t Version, FFieldWriter& Writer);
 
 	// ---- Checks on a whole save ----
 

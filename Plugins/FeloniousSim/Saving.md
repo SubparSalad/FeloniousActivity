@@ -1,6 +1,6 @@
 # Saving and loading
 
-The save keeps a run going between play sessions: the plant, the harvested buds, the clock, and soon the cash jar, the bags and the heat. It is written for the end-of-day save in build week 20 (feature 16 of the [one-room demo plan](../../docs/one-room-demo.md)): *after a day, a sleep and a quit, a fresh start shows the plant, jar, product, name and day exactly as you left them.*
+The save keeps a run going between play sessions: the plant, the harvested buds, the clock, the product's name, the sealed bags, the seeds and baggies left, and the heat around the home, and soon the cash jar. It is written for the end-of-day save in build week 20 (feature 16 of the [one-room demo plan](../../docs/one-room-demo.md)): *after a day, a sleep and a quit, a fresh start shows the plant, jar, product, name and day exactly as you left them.*
 
 **Status:** the save code is written and tested without Unreal (`bash Tools/test-sim.sh`). The Unreal parts (the save subsystem and the save tick boxes on the pot and the tray) haven't been built in Unreal yet. They stay switched off until week 20.
 
@@ -37,14 +37,16 @@ To start a fresh run while testing, close the game and delete the `Felonious` fo
 | Clock | 2 | none | In-game minutes since the run began (see below) | The clock, build week 4 |
 | Plant | 10 | the pot's Save Id | The whole plant model, its strain and rules rows, and the lamp it was last told about | `UPlantGrowthComponent` |
 | Batch | 11 | the tray's Save Id | The harvested buds, drying or curing, and their rules row | `UProductBatchComponent` |
-| Product | 20 | | Reserved: the product's name and the bags | Features 9 and 10 |
-| Supplies | 21 | | Reserved: seeds and empty baggies left | The starter kit, then feature 9 |
+| Product | 20 | the product's save id (`Product1` in version one) | The product's name, empty until the player names it, and the strain it is made from | Feature 10 |
+| Supplies | 21 | none | Seeds left by `DT_Seeds` row, and supplies left by `DT_Equipment` row, such as empty baggies | The starter kit, then feature 9 |
+| Bags | 22 | the container's save id | Every sealed bag in it, in order: its product, its packaging row, its true weight, what the scale showed, the order it was made for, light, heavy or exact, and its report card | Feature 9 |
+| Scale | 23 | the scale's save id | The buds on the pan and the scale's random stream, so a reload can't re-roll the next pinch | Feature 9 |
 | Money | 30 | | Reserved: cash jar, price per gram, the day's ledger | Selling code |
 | Orders | 31 | | Reserved: regulars, open orders, the economy's random stream | Selling code |
 | Bills | 32 | | Reserved: bills and rent due, eviction | Selling code |
-| Heat | 40 to 49 | | Reserved: heat marks, responses fired, heat's random stream | Heat code |
+| Heat | 40 (41 to 49 kept for heat) | the home's save id (`Home` in the demo) | The whole heat model: every mark with its event, heat and time, heat's random stream, the warnings already given and the highest level (by `DT_HeatLevels` row name), today's log, the case file, and when the announced inspection comes | The heat component, demo version 2 |
 
-The code for each section is in `Source/FeloniousSim/Public/Saving/SaveSections.h`. Reserved sections are kept untouched by this code until their own read and write code is added.
+The code for each section is in `Source/FeloniousSim/Public/Saving/SaveSections.h`, except heat (`HeatSaveSections.h`) and the product, supplies, bags and scale (`ProductSaveSections.h`), which have files of their own. Reserved sections are kept untouched by this code until their own read and write code is added.
 
 ## Time in the save
 
@@ -73,16 +75,44 @@ Counting from midnight, not from the wake-up hour, keeps old saves correct if `W
 Ask Claude, for example: *"save the cash jar."* The steps it follows:
 
 1. Pick the section number from the table above (or the next free one, and add it to the table).
-2. In `SaveSections.h` and `.cpp`, add a struct for what is saved, a version constant, a write function and a read function, with one field number per value. The read function checks that every number makes sense (no "not a number" values, no positions outside an array) and refuses the section otherwise.
+2. In `SaveSections.h` and `.cpp` (or files of its own for a big system, like `HeatSaveSections.h`), add a struct for what is saved, a version constant, a write function and a read function, with one field number per value. The read function checks that every number makes sense (no "not a number" values, no positions outside an array) and refuses the section otherwise.
 3. Add the version to `CurrentVersionOf` so a newer save is refused.
-4. Add a test to `Tests/SaveTests.cpp` that saves every field with a different value and reads it back.
+4. Add a test that saves every field with a different value and reads it back, in `Tests/SaveTests.cpp` or a test file of its own. `Tests/SaveTestStorage.h` has files in memory that can lose power mid-write, a bit-for-bit compare and the fixture reader.
 5. In the Unreal component, write the section whenever the state changes and read it in `BeginPlay`, like the pot does.
 
 If a plant or batch field is added to the plant model, the build stops with a message that says exactly where to add it to the save. That keeps every field saved.
 
 ## Saves must never break
 
-`Tests/Fixtures/SaveVersion1/` holds a save made by the first version of this code, written as text (hex). A test loads it on every push and checks its exact values. **Never edit or regenerate these files.** When a section's version goes up, add a new fixture folder beside them, and keep every old one loading.
+`Tests/Fixtures/SaveVersion1/` holds a save made by the first version of this code, `Tests/Fixtures/HeatVersion1/` one made by the first version of the heat section, and `Tests/Fixtures/ProductVersion1/` one with the product, supplies, bags and scale, written as text (hex). A test loads it on every push and checks its exact values. **Never edit or regenerate these files.** When a section's version goes up, add a new fixture folder beside them, and keep every old one loading.
+
+## Heat in the save (demo version 2)
+
+Heat is saved whole, so a reload gives back the same heat, the same list of what gave the player away, and the same patrols and knocks: heat's random stream is in the save, so quitting before a bad morning and loading again can't re-roll it.
+
+What happens when the data tables change after a save was made:
+
+- **A balance change to `DT_HeatEvents`** (more heat per sale, a slower fade) reaches old saves: the marks only remember how much heat they added and when, and fade by today's numbers.
+- **New or reordered rows in `DT_HeatLevels`** keep old saves right, because the warnings already given and the highest level are saved by row name. A level row that is removed is forgotten: its once-only warning can come again.
+- **An event the game no longer has** (an `EHeatEvent` taken out of the code) is left out when loading: its marks and its lines in the case file go, and everything else loads.
+
+How the heat component will use it (written ahead for demo version 2; nothing calls it yet):
+
+1. Load the heat tables with `BuildHeatData(..., &LevelNames)`, which also gives the level row names the save needs.
+2. In `BeginPlay`, on the server only: `FindSection(SaveSim::Section::Heat, TEXT("Home"))`. If there is one, `SaveSim::ReadHeat` it; if not, or it is refused, start with `HeatSim::NewHeat`.
+3. After every `AdvanceGameHour`, `Record...` and `Resolve...` call, `WriteSection` with `SaveSim::WriteHeat`.
+4. A sale changes the cash jar and the heat at once: wrap the sale in one `FSaveActionScope` so they are saved as one action.
+
+## Bags and the product in the save (features 9 and 10)
+
+How the bagging code will use it (written ahead for build weeks 10 to 12; nothing calls it yet):
+
+1. Every grab on the scale changes the pan and the scale's random stream: write the **Scale** section after each one. The buds on the pan still belong to their jar, so the jar's section doesn't change until the bag is sealed.
+2. Sealing a bag changes three sections at once: the jar loses the grams, the pan empties, and the shelf gains a bag. Wrap the seal in one `FSaveActionScope`, so after a crash the buds are either still in the jar or in the bag, never lost and never in both. A test crashes the seal at every byte to check this.
+3. Using a baggie lowers the count in **Supplies**; planting a seed does the same for seeds. Put each in the same save action as what used it.
+4. A sale hands a bag over and puts cash in the jar: the bag leaves the shelf's **Bags** section in the same save action as the economy's change.
+5. When the player names the product (feature 10), write the **Product** section. Order texts read the name from there after a reload.
+6. On load, read each bag's smell cut again from its packaging row in `DT_Equipment`, so a balance change to the packaging reaches bags already sealed.
 
 ## Switch it on in Unreal (build week 20)
 
@@ -106,4 +136,4 @@ These steps are written ahead of time and haven't been tried in the editor yet. 
 
 ## What hasn't been tested in Unreal yet
 
-Everything Unreal-specific: building the subsystem, the file access through Unreal's file system, the tick boxes on the two components, and loading in a two-player game. The save code underneath is fully tested: 26 tests, including a crash at every byte of a play session, damaged bytes anywhere in the journal, and a plant saved and reloaded every 5 hours that grows bit for bit like one that never was.
+Everything Unreal-specific: building the subsystem, the file access through Unreal's file system, the tick boxes on the two components, and loading in a two-player game. The save code underneath is fully tested: 43 tests, including a crash at every byte of a play session, damaged bytes anywhere in the journal, a plant saved and reloaded every 5 hours that grows bit for bit like one that never was, heat saved and reloaded every hour for 24 days that brings the very same patrols, knocks and inspections, and bagging saved after every tap that makes the very same bags.

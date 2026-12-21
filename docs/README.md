@@ -15,6 +15,7 @@ The living design docs are kept as Claude Docs, where ideas get kept or cut by n
 | [Story and real-world research](https://claude.ai/artifact/PUDESLYiohRfpaKRWcnEuz) | The prologue, five acts and six endings, plus sourced numbers on prices, policing, prison and money. |
 | [Crafting system design](https://claude.ai/artifact/9wghPWbD3Lj5Phyxz3LZoy) | How the player makes things: one recipe system for trimming and bagging, hiding spots, repairs, cooking and later labs, with hands-on steps, stations, skill, the trail crafting leaves, and which demo version gets what. |
 | [Outside ideas and suggestions](https://claude.ai/artifact/3U6qgjL9cwvhxiCHgiuFzx) | Ideas from player reviews, similar games, game theory and real events, with the evidence for each. |
+| [Character creation design](https://claude.ai/artifact/SCpM5RJLNjG3r4ep1rGCm9) | What players can set for their character, the rules every choice follows, how it's built from generated assets, how dialogue, saves and co-op refer to it, and the cheapest first version. Its tables are in [Data/Character](../Data/Character/README.md). |
 
 The design docs are private for now, so these links open only for the project's owner.
 
@@ -24,6 +25,7 @@ The design docs are private for now, so these links open only for the project's 
 | --- | --- |
 | [Roadmap](roadmap.md) | The release order and what "done" means at each stage. |
 | [One-room demo build order](one-room-demo.md) | Stage 1 feature by feature, in build order, with the test that says each one is done. |
+| [The first ten minutes](first-ten-minutes.md) | How version one teaches itself: the first frame, beat by beat, how each control is introduced, what a player who ignores everything sees, and how a second player is brought in. |
 | [Screens and HUD](ui/README.md) | Every screen of the one-room demo: wireframes, the data each shows, keyboard and gamepad keys, and how to build it in Unreal's UMG. |
 | [Content rules](content-rules.md) | The ten rules every feature must pass. Check before adding content. |
 | [Multiplayer plan](multiplayer.md) | How co-op is networked: what lives on the server, how the plant, selling, cash, saves, bagging and heat reach every player, joining and leaving, crew saves, hosting on Linux and Steam, and the replication mistakes to avoid. |
@@ -33,6 +35,7 @@ The design docs are private for now, so these links open only for the project's 
 | [Saving your work](guides/saving-your-work.md) | The daily loop: test, commit, push. |
 | [Naming and folders](guides/naming-and-folders.md) | Where files go and what to call them. |
 | [Your first month](guides/first-month/README.md) | A learning path in 20 sessions, from never having opened Unreal to walking around the gray-box studio and picking up a watering can. |
+| [Build weeks](guides/build-weeks/README.md) | What comes after the first month: the 26 build weeks of the one-room demo's version one, click by click, from switching on the simulation plugin to the fun check, with a [troubleshooting page](guides/build-weeks/when-it-doesnt-work.md). Written ahead of the editor. |
 | [Working with Claude](guides/working-with-claude.md) | Claude Code on your PC and Claude in the project: describing features, reporting problems, Unreal MCP and Remote Control. |
 | [Unreal on Linux](guides/unreal-on-linux.md) | Where CachyOS differs from Windows tutorials, and what to do when the editor misbehaves. |
 | [Testing your work](guides/testing-your-work.md) | Ways to play in the editor, two-player tests, console commands and bug reports. |

@@ -1,0 +1,5 @@
+Name,Rule,Jurisdiction,bInForce,AmountUSD,WindowHours,Percent,Notes
+CashDepositReport,CashDepositReport,Default,True,10000,0,0,"The bank reports a day's cash deposits over this amount. Modeled on the US currency transaction report. Low weight alone: banks file millions a year."
+Structuring,Structuring,Default,True,0,720,0,"Splitting cash deposits to stay under the report limit is an offense in itself. Deposits on days that stayed under the limit, adding up to more than it within this window, set off the flag. A trap: one big deposit is safer than many small ones."
+CashPurchaseReport,CashPurchaseReport,Default,True,10000,24,0,"Car dealers, jewelers, landlords, lawyers and bail agents report cash payments over this amount, counting related payments to them within the window. Modeled on IRS Form 8300."
+IncomeTax,IncomeTax,Default,True,0,0,30,"Tax on a front's declared weekly profit. A tuning value inside the design's 25% to 35%."
