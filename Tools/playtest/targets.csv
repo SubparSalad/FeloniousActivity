@@ -1,0 +1,12 @@
+Step,Name,TargetReal,WorryReal,ByDay
+ClosetOpened,Closet opened,0:45,2:00,
+SeedPlanted,Seed planted,1:30,3:30,
+FirstWater,First watering,2:30,5:00,
+SproutSeen,Saw the sprout,3:15,,
+LampMoved,Lamp adjusted,,,2
+FirstSleep,First sleep,9:30,11:00,
+FirstText,First text,,,1
+FirstBag,First bag sealed,,,1
+FirstSale,First sale,,,1
+OwnSale,First sale of their own harvest,45:00,,
+SecondSeed,Second seed planted,,,

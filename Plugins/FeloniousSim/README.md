@@ -2,7 +2,7 @@
 
 The game's simulation code: the plant, saving and loading, the heat that builds up around the player's home, selling and money, the people outside the door, crafting (trimming, weighing and bagging, and every later recipe), money washing for stage 3 (dirty and clean money, a front business, the Cover meter and the money signals police notice), and the case file for stage 2 (the case police build from evidence, the warrants a judge signs, and what an arrest hands on to court), and the skills that grow by doing for demo version 4. It is a plugin inside the project, so it can grow on its own and be tested without opening Unreal.
 
-**Status:** the plant, save, heat, selling, regulars' memory, people at the door, crafting, money-washing, case file and skills code is written and tested (`bash Tools/test-sim.sh`, 351 tests), and a week-long playthrough plays them all together. The Unreal parts (the components, the data table rows and the save subsystem) have not been built in Unreal yet, and crafting has no Unreal parts yet: its row structs are in [Data/row-structs.md](../../Data/row-structs.md), and its component comes in build weeks 10 to 12. The plugin is switched off until build week 1, when the Unreal project first needs it, so it can't break the project before then. Heat belongs to demo version 2, so nothing in version one uses it; the economy component waits for build week 14, when the phone starts buzzing, and the people at the door for weeks 15 and 16. Money washing belongs to the stage 3 slice and is switched off in every one-room demo preset; it has no Unreal parts yet. The case file belongs to stage 2 and is switched off in every one-room demo preset too; its data rows are written, its component isn't. Skills belong to demo version 4 and stage 3, are switched off before then, and have no Unreal parts yet.
+**Status:** the plant, save, heat, selling, regulars' memory, people at the door, crafting, money-washing, case file and skills code is written and tested (`bash Tools/test-sim.sh`, 372 tests), a week-long playthrough plays them all together, and a playtest's log can be played again through them. The Unreal parts (the components, the data table rows and the save subsystem) have not been built in Unreal yet, and crafting has no Unreal parts yet: its row structs are in [Data/row-structs.md](../../Data/row-structs.md), and its component comes in build weeks 10 to 12. The plugin is switched off until build week 1, when the Unreal project first needs it, so it can't break the project before then. Heat belongs to demo version 2, so nothing in version one uses it; the economy component waits for build week 14, when the phone starts buzzing, and the people at the door for weeks 15 and 16. Money washing belongs to the stage 3 slice and is switched off in every one-room demo preset; it has no Unreal parts yet. The case file belongs to stage 2 and is switched off in every one-room demo preset too; its data rows are written, its component isn't. Skills belong to demo version 4 and stage 3, are switched off before then, and have no Unreal parts yet.
 
 ## What's in it
 
@@ -35,6 +35,8 @@ The game's simulation code: the plant, saving and loading, the heat that builds 
 | Skill data checks | `Public/Progression/SkillModelColumns.h` | The same kind of checks for `DT_SkillRules`. |
 | Tests | `Tests/` | Each model's own tests: grows every strain for hundreds of in-game days, crashes the save at every byte, plays 14-day heat runs and 100 first weeks of selling, and trims and bags hundreds of times. |
 | Week playthrough | `Tests/WeekPlaythroughTests.cpp` | Plays a whole first week of version one through every model at once, with five kinds of simulated player, and checks that no gram or cent goes missing between them and that saving and reloading changes nothing. It prints the week's balance numbers: when the first sale lands in real minutes, the rent, and how much of each day has nothing to do in it. |
+| Session log | `Public/Playtest/SessionLog.h` and `Private/Playtest/SessionLog.cpp` | The text file the game writes during a playtest, one line per thing that happened, with everything needed to play the session again. |
+| Session replay | `Tests/SessionReplay.h` | Plays a session log again through the same models, checks that the two agree, and works out the facts for the report: `bash Tools/replay-session.sh`. |
 
 The numbers live in CSV files at the top of the repository, never in the code. The plant reads two:
 
@@ -209,13 +211,21 @@ It fails only if the systems disagree: a gram or a cent goes missing between the
 
 The reloads go through the real save code, the way the game will use it. Each action writes what it changed in one save action: planting saves the pot and the seed count, sealing a bag saves the tray, the shelf of bags, the baggie count and the scale together (and names the product on the first bag), and each round of texts, knocks, sales and rent saves the cash jar, orders, bills and shelf together, so a sold bag leaves the shelf in the same action that puts its cash in the jar. Each night, and once in the middle of day 4, the test reopens the save, rebuilds every one of those from the file and plays on. Only the player's own memory is carried across by hand: which bag is for whom, and what is still to bag.
 
+## The session log and its replay, in short
+
+`Public/Playtest/SessionLog.h` and `Private/Playtest/SessionLog.cpp` are the format of the text file the game writes during a playtest: a copy of the save at the start, then one line for every call into a model and everything that came of it. `Tests/SessionReplay.h` reads one back and makes the same calls again, so it ends with the same plant, bags and cash, and it names the first line where the log and the replay part ways. `bash Tools/replay-session.sh` builds it into a report. The design, the list of lines and how to hook it up in build week 9 are in [the session log](../../docs/playtest/session-log.md).
+
+The tests replay 200 weeks played by the five simulated players from the log's text alone: fresh runs, runs with a stash jar, runs carried on from a save on day 6 and runs with trays that dry. Each has to end with the same pot, trays, jar, bills and bags, byte for byte, and a line that goes missing or a table that changed has to be noticed. Writing the log never changes the week.
+
+That found one bug in the selling model. The minute a regular's next text came depended, by a hair of rounding, on how often the clock ticked, so the same week could go differently in the game (which ticks every second) and in a replay. The order's minute is now worked out the same way however the clock moves.
+
 ## Run the tests on your PC
 
 ```fish
 bash Tools/test-sim.sh
 ```
 
-It needs a C++ compiler, which CachyOS has once `base-devel` is installed (`sudo pacman -S --needed base-devel`). It takes under half a minute and ends with `351 of 351 tests passed.` GitHub runs it on every push too.
+It needs a C++ compiler, which CachyOS has once `base-devel` is installed (`sudo pacman -S --needed base-devel`). It takes under half a minute and ends with `372 of 372 tests passed.` GitHub runs it on every push too.
 
 ## Switch it on in Unreal (build week 1)
 
