@@ -66,7 +66,7 @@ Week 1 starts when the learning months end: the Unreal project is committed, a c
 
 **7. The lamp and its height** (#269). Raise or lower the lamp on its chain. Too high and the plant stretches and grows slowly; too low and the top leaves burn.
 - Done when: the lamp at its lowest notch shows burn within an in-game day, and raising it stops the burn spreading.
-- **Checkpoint A:** grow one plant to ready with good care and let another die of neglect. Both should be obvious just by looking. Then hand the game to one person who hasn't seen it, tell them only that rent is due, and watch 15 minutes without helping. Note where they stall ([the first ten minutes](first-ten-minutes.md#measuring-it-at-the-fun-check)).
+- **Checkpoint A:** grow one plant to ready with good care and let another die of neglect. Both should be obvious just by looking. Then hand the game to one person who hasn't seen it, tell them only that rent is due, and watch 15 minutes without helping. Note where they stall ([what to look for](playtest/README.md#checkpoint-a-week-9)).
 
 **8. Harvest and trim by hand** (#195). Cut the ripe plant and trim the buds over a tray with a short hold-and-click action. The buds go into a container that knows its weight.
 - Done when: a harvested, trimmed plant fills the container with the weight the test readout says it grew. A plant cut early gives less.
@@ -88,7 +88,7 @@ Week 1 starts when the learning months end: the Unreal project is committed, a c
 
 **14. The cash jar** (#258). Cash goes into a jar on the shelf that fills up as you earn. The money itself lives on the server.
 - Done when: three sales fill the jar in steps and player 2 sees the same level. A test that adds cash from the player's side is refused.
-- **Checkpoint B:** seed to cash in one sitting, sped up through the day-length table if needed. Repeat the first-timer test from Checkpoint A with someone new.
+- **Checkpoint B:** seed to cash in one sitting, sped up through the day-length table if needed. Repeat the first-timer test from Checkpoint A with someone new ([what to look for](playtest/README.md#checkpoint-b-week-18)).
 
 **15. Weekly rent** (#275). Rent is due every 7 in-game days. The phone reminds you the day before, and you pay from the jar.
 - Done when: on day 7 the rent comes out of the jar, and with too little cash a plain eviction screen ends the run. The amount comes from a data table.
@@ -108,6 +108,8 @@ Three people who have not seen the game play one at a time from a fresh save. Te
 It passes when they check on the plant without being told to, the first sale gets a reaction, and at least two of three want to start a second grow and name bagging or selling among the best moments.
 
 If it fails, fix the selling before anything else: the price, the haggle, the feel of bagging and the sounds. If testers ask for something to spend money on, #259 (one early upgrade) and #276 (a second plant slot) are the first ideas to pull forward.
+
+The [playtest kit](playtest/README.md) has everything for it: [how to judge each part and what a near miss means](playtest/fun-check.md), the [words to say](playtest/running-a-session.md), sheets to print, and [which number each problem points to](playtest/findings.md#from-a-finding-to-a-number).
 
 ### What version one leaves simple on purpose
 

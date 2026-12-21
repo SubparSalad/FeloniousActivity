@@ -52,6 +52,8 @@ From the [multiplayer plan](../../multiplayer.md#every-features-network-check), 
 3. Stop and play again: the client sees the same as the server from the first moment, before anything changes.
 4. Look in the Output Log for *No owning connection* and *Accessed None*. Neither should be there.
 
+**From week 9, one more:** play a day with a [session log](../../playtest/session-log.md) and run `bash Tools/replay-session.sh` on it. *The same plant, bags and cash as in the game* means everything you wired up this week reaches the simulation the way it should. If it names a line instead, give that line to Claude.
+
 From stage 3 there's a fifth: join late, leave in the middle of the action, and rejoin.
 
 A week is about 20 hours, as in the demo plan: weekday evenings of about 2 hours and two longer weekend days. The parts of each week are in the order to do them, and each one ends with something you can try. Stop at **Done when**, and carry anything unfinished into the next sitting rather than starting the next feature.

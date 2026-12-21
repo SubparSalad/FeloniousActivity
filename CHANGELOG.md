@@ -14,6 +14,7 @@ Changes collect under **Unreleased** until a build is made. Then that heading be
 
 ### Added
 
+- A playtest kit (`docs/playtest/`): what to test in each build week and with whom, the words for running a session without leading the player, sheets to print with a short survey, what counts as a pass at the fun check and what a near miss means, and which number each kind of finding points to.
 - A session log for playtests. The simulation side is built: a text file of everything that happened in a sitting, which `bash Tools/replay-session.sh` plays again through the real models and turns into a report (how long each first step took, how the plant was kept, the bags, the haggling, the rent, and how much time had nothing in it), beside the simulated player it was most like. The game starts writing it in build week 9. It stays on the PC and holds no names.
 - The settings screen's 21 version one settings as data tables in `Data/UI/`, not in the game yet, with a design in `docs/settings-and-accessibility.md`: text up to 60% bigger everywhere, captions for every sound that carries news, camera movement you can turn down, pressing instead of holding, and volume sliders that let you turn everything down but the phone and the knocks. Every cue in the room was checked for players who can't hear it or can't tell colors apart.
 - Every line in the game can be translated later: `docs/translation.md` has the plan, and `Tools/check-text.py` checks on every push that nothing a player reads is stored in a way that can't be.
