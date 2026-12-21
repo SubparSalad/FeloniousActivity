@@ -179,6 +179,8 @@ The recommended changes are written and tested, but they're kept out of the pull
 
 The sleep hint isn't in the commit, because the first-ten-minutes design already has it.
 
+**One follow-up if you apply it.** The [balance sweep](../balance/week-one.md) judges the first sale against the old 30 to 45 minute target, so with the stash jar it would call every first sale too early. Its target should become the first sale from your own harvest, which the week playthrough already records. That's about an hour on the sweep, then a fresh run of `bash Tools/balance-sweep.sh`. With the stash jar applied the sweep finds no disagreements between the systems.
+
 **To check it:** check out that branch and run `bash Tools/test-sim.sh`. The week test's *as the tables are* row then shows the first sale on day 1. There's nothing to try in the editor yet, because the stash jar, the scale and the mattress are features 8, 9 and 16, which aren't built.
 
 ## Decisions for you
