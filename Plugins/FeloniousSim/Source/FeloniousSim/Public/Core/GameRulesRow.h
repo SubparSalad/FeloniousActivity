@@ -45,9 +45,13 @@ struct FELONIOUSSIM_API FGameRulesRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
 	FName PlantRules;
 
-	/** Row name in DT_CraftRules (the crafting rules' table): grab sizes on the scale, and how skill grows. */
+	/** Row name in DT_CraftRules: handful sizes and what a skill level does for crafting. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
 	FName CraftRules;
+
+	/** Row name in DT_SkillRules (Data/Progression): the skill curve and practice limits. VersionOne grows no skill. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
+	FName SkillRules;
 
 	/** Row name in DT_MoneyRules (dirty and clean money, fronts and Cover), or None: money washing is off in this preset. None in the one-room demo. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")

@@ -1,0 +1,50 @@
+Name,Version,Release,Skill,Level,Effect,Amount,Target,PlayerText,Notes
+PH_Edges,4,Stage3,PostHarvest,3,RevealInfo,0,RevealEdgesLevel,"You can see where a fair bag and a clean trim start and stop.","The level lives in DT_CraftRules; check-data.py keeps the two equal."
+PH_Mylar,0,Stage3,PostHarvest,4,UnlockRoute,0,Mylar_SelfTaught,"You've bagged enough to work out smell-proof bags yourself.",
+PH_Perfect,4,Stage3,PostHarvest,6,RevealInfo,0,RevealPerfectLevel,"You can see the perfect band inside the window.","The level lives in DT_CraftRules."
+PH_Trainer,0,Update2,PostHarvest,8,UnlockRoute,0,Trimmer_Trained,"You can train a trimmer yourself.",
+PH_Teach,0,Update2,PostHarvest,8,CanTeach,0,None,"You can teach Post-harvest to crew.",
+Hort_Thirst,4,Stage3,Horticulture,2,EarlierWarning,12,None,"A thirsty plant shows you half a day before it droops.","Hours of in-game time."
+Hort_Yield,4,Stage3,Horticulture,4,BetterEstimate,0.25,None,"Your harvest guess lands within a quarter of the real weight.","Share of error left."
+Hort_Trouble,0,Stage3,Horticulture,6,EarlierWarning,24,None,"You catch burn and rot a day sooner.",
+Hort_Cross,0,Update1,Horticulture,7,UnlockRoute,0,Crossing_SelfTaught,"You know plants well enough to start crossing them.",
+Hort_RipeByEye,0,Stage3,Horticulture,8,RevealInfo,0,None,"You can read the best harvest day by eye, without the loupe.","The loupe (DT_Equipment Loupe_60x) gives the same read: gear or practice."
+Hort_Teach,0,Update2,Horticulture,8,CanTeach,0,None,"You can teach Horticulture to crew.",
+Hort_Master,0,Stage3,Horticulture,10,BetterEstimate,0.05,None,"Your harvest guess lands within a few grams.",
+Eng_Load,4,Stage3,Engineering,3,RevealInfo,0,None,"You can see how close a circuit is to tripping.","DT_GameRules CircuitLimitWatts."
+Eng_GrowRoom,0,Update1,Engineering,6,UnlockRoute,0,GrowRoom_SelfWired,"You can wire a grow room yourself.",
+Eng_Compartment,0,Update1,Engineering,8,UnlockRoute,0,Compartment_SelfBuilt,"You can build a hidden compartment yourself.","Content rule 10."
+Eng_Teach,0,Update2,Engineering,8,CanTeach,0,None,"You can teach Engineering to crew.",
+Breed_Traits,0,Update1,Breeding,2,RevealInfo,0,None,"You can read one parent's trait off a seed.",
+Breed_True,0,Update1,Breeding,5,FewerFailures,0.3,None,"Your crosses come out true more often.","Share fewer off-type seeds."
+Breed_Teach,0,Update2,Breeding,8,CanTeach,0,None,"You can teach Breeding to crew.",
+Breed_Master,0,Update1,Breeding,10,RevealInfo,0,None,"You can see both parents' traits before you cross.",
+Chem_Edges,0,Update1,Chemistry,3,RevealInfo,0,RevealEdgesLevel,"The lab's gauges show where a batch stays safe.","Invented chemistry only (content rule 2)."
+Chem_Perfect,0,Update1,Chemistry,6,RevealInfo,0,RevealPerfectLevel,"The gauges show the perfect band.",
+Chem_Teach,0,Update2,Chemistry,8,CanTeach,0,None,"You can teach Chemistry to crew.",
+Street_Gut,0,Stage3,StreetSmarts,2,BetterEstimate,0.7,None,"Your gut about a new face is right more often.","The gut feeling about strangers (M5)."
+Street_Wary,0,Stage3,StreetSmarts,3,DialogueOption,0,None,"Wary answers open when talk gets tense.","Dialogue checks (#152)."
+Street_Watched,0,Stage3,StreetSmarts,5,EarlierWarning,24,None,"You notice a watched street a day sooner.","Content rule 10: a warning in the game, never a real technique."
+Street_Teach,0,Update2,StreetSmarts,8,CanTeach,0,None,"You can teach Street smarts to crew.",
+Street_Master,0,Stage3,StreetSmarts,10,RevealInfo,0,None,"You can tell when a regular has started talking to someone.","Reads the regular's TalkRisk as a hint."
+Charm_Haggle,0,Stage3,Charm,2,BetterPrice,0.03,None,"Haggles end a little higher.","Share of price."
+Charm_Neighbor,0,Stage3,Charm,4,DialogueOption,0,None,"Neighbors accept an excuse they'd question from a stranger.",
+Charm_Referral,0,Stage3,Charm,6,MoreReferrals,0.2,None,"Regulars send their friends a fifth more often.","Multiplies DT_Customers ReferralChancePerWeek."
+Charm_Teach,0,Update2,Charm,8,CanTeach,0,None,"You can teach Charm to crew.",
+Charm_Master,0,Stage3,Charm,10,BetterPrice,0.08,None,"People pay what you ask and thank you for it.",
+Drive_Smooth,0,Stage3,Driving,2,FasterWork,0.1,None,"Runs take a tenth less time.",
+Drive_Stop,0,Stage3,Driving,4,DialogueOption,0,None,"A traffic stop opens a calm answer.",
+Drive_Teach,0,Update2,Driving,8,CanTeach,0,None,"You can teach Driving to crew.",
+Books_Clean,0,Stage3,Bookkeeping,2,FewerFailures,0.25,None,"Fewer ledger mistakes that flag a front.",
+Books_Limit,0,Stage3,Bookkeeping,4,RevealInfo,0,None,"You can see how much a front can wash before it looks odd.","Information, not more washing: a front still washes only what it could earn (#27)."
+Books_Second,0,Update2,Bookkeeping,6,UnlockRoute,0,SecondFront_Books,"You can run a second front's books yourself.",
+Books_Teach,0,Update2,Bookkeeping,8,CanTeach,0,None,"You can teach Bookkeeping to crew.",
+Intim_Debt,0,Update2,Intimidation,2,FewerFailures,0.2,None,"Debtors pay on time more often.",
+Intim_Firm,0,Update2,Intimidation,4,DialogueOption,0,None,"A firm answer opens in a standoff.","Dialogue checks (#152). Never a fight."
+Intim_Teach,0,Update2,Intimidation,8,CanTeach,0,None,"You can teach Intimidation to crew.",
+Legal_Rights,0,Update3,Legal,2,DialogueOption,0,None,"In questioning you know which questions you don't have to answer.","Asking for a lawyer is always open to everyone, at any level."
+Legal_Bail,0,Update3,Legal,3,BetterPrice,0.1,None,"Bail comes in a tenth lower.",
+Legal_Self,0,Update3,Legal,6,UnlockRoute,0,Lawyer_Self,"You can represent yourself in court.",
+Legal_Parole,0,Update3,Legal,7,UnlockRoute,0,EarlyParole_Self,"You can file for early parole yourself.",
+Legal_Teach,0,Update3,Legal,8,CanTeach,0,None,"Other inmates bring you their papers.","The jailhouse lawyer path."
+Legal_Record,0,Update3,Legal,10,UnlockRoute,0,Record_SelfFiled,"You can file to clear your own record.",

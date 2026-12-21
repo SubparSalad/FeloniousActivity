@@ -1,0 +1,55 @@
+Name,Version,Release,Skill,Kind,Source,Xp,TypicalPerDay,bInside,Notes
+PH_Trim,1,Stage1,PostHarvest,Recipe,Trim_Hand,0,0.3,False,"XP lives in DT_Recipes. About one harvest every three days at the door, with two plants."
+PH_Bag,1,Stage1,PostHarvest,Recipe,Bag_Zip,0,5,False,"About five orders a day with 20 to 25 regulars."
+PH_Mylar,4,Stage3,PostHarvest,Recipe,Bag_Mylar,0,1,False,"Once the Plumber shows you."
+PH_Burp,0,Stage3,PostHarvest,Event,Cure.Jar.Opened,2,2,False,"Opening curing jars on time (#16, #17). A new event."
+PH_Kitchen,0,Update3,PostHarvest,Study,PrisonKitchen,4,3,True,"Prison kitchen work: careful hands."
+Hort_Water,4,Stage3,Horticulture,Event,Grow.Plant.Watered,2,4,False,"Two plants, twice a day. A new event."
+Hort_Check,4,Stage3,Horticulture,Event,Grow.Plant.Checked,2,4,False,"Looking a plant over. A new event."
+Hort_Stage,4,Stage3,Horticulture,Event,Grow.Plant.StageChanged,8,0.4,False,
+Hort_Harvest,4,Stage3,Horticulture,Event,Grow.Plant.Harvested,25,0.15,False,
+Hort_Recovered,4,Stage3,Horticulture,Event,Grow.Plant.Recovered,6,0.3,False,"Bringing a thirsty, soggy or burned plant back. A new event."
+Hort_Book,4,Stage3,Horticulture,Study,Book_GrowGuide,4,0.5,False,"Reading the grow guide, per in-game hour."
+Hort_Lesson,4,Stage3,Horticulture,Lesson,GardenClerk,40,0.1,False,
+Hort_Garden,0,Update3,Horticulture,Study,PrisonGarden,6,3,True,"The prison garden (#553)."
+Eng_Build,2,Stage2,Engineering,Recipe,Build_FloorStash,0,0.02,False,"One stash, built once."
+Eng_Install,4,Stage3,Engineering,Event,Gear.Installed,10,0.6,False,"Fitting a lamp, fan or timer. A new event."
+Eng_Repair,4,Stage3,Engineering,Event,Gear.Repaired,8,0.5,False,"A new event."
+Eng_Wire,0,Update1,Engineering,Event,Power.Circuit.Wired,20,0.1,False,"A new event."
+Eng_Lesson,0,Update1,Engineering,Lesson,Electrician,50,0.1,False,
+Eng_Shop,0,Update3,Engineering,Study,PrisonWorkshop,6,3,True,"The prison workshop (#551, #552)."
+Breed_Cross,0,Update1,Breeding,Event,Grow.Strain.Crossed,25,0.15,False,"A new event."
+Breed_Mother,0,Update1,Breeding,Event,Grow.Mother.Kept,10,0.3,False,"A new event."
+Breed_Lesson,0,Update1,Breeding,Lesson,Breeder,50,0.1,False,
+Chem_Lesson,0,Update1,Chemistry,Lesson,OldCook,50,0.1,False,"Cooking XP itself lives in the Update 1 lab recipes in DT_Recipes."
+Street_NewBuyer,0,Stage3,StreetSmarts,Event,Customer.Met,6,1,False,"A new event."
+Street_Knock,0,Stage3,StreetSmarts,Event,Heat.Knock.Passed,15,0.1,False,
+Street_Stop,0,Stage3,StreetSmarts,Event,Stop.Passed,15,0.1,False,"A street or traffic stop that ends without arrest. A new event."
+Street_Refused,0,Stage3,StreetSmarts,Event,Customer.Undercover.Refused,30,0.02,False,"Turning away a buyer who turns out to be undercover. A new event."
+Street_Lesson,0,Stage3,StreetSmarts,Lesson,Mentor,40,0.1,False,
+Street_Yard,0,Update3,StreetSmarts,Study,PrisonYard,4,3,True,
+Charm_Sale,0,Stage3,Charm,Event,Sale.Completed,1,5,False,
+Charm_Haggle,0,Stage3,Charm,Event,Sale.Haggled,3,2,False,"A haggle that ends in a sale. A new event."
+Charm_Neighbor,0,Stage3,Charm,Event,Neighbor.Talked,4,1,False,"A new event."
+Charm_Referral,0,Stage3,Charm,Event,Customer.Referred,10,0.2,False,"A new event."
+Charm_Lesson,0,Update2,Charm,Lesson,Realtor,40,0.1,False,
+Drive_Run,0,Stage3,Driving,Event,Drive.Run.Clean,6,3,False,"A run that ends without a stop or a scrape. A new event."
+Drive_Stop,0,Stage3,Driving,Event,Drive.Stop.Passed,15,0.1,False,"A new event."
+Drive_Lesson,0,Update1,Driving,Lesson,Mechanic,40,0.1,False,
+Books_Close,0,Stage3,Bookkeeping,Event,Ledger.Day.Closed,6,1,False,"Closing the day's ledger (#228). A new event."
+Books_Week,0,Stage3,Bookkeeping,Event,Front.Week.Clean,25,0.14,False,"A front's week washes without a flag. A new event."
+Books_Audit,0,Update2,Bookkeeping,Event,Front.Audit.Passed,60,0.01,False,"A new event."
+Books_Lesson,0,Update2,Bookkeeping,Lesson,Accountant,50,0.1,False,
+Books_Class,0,Update3,Bookkeeping,Study,PrisonClass,5,2,True,"A prison class."
+Intim_Debt,0,Update2,Intimidation,Event,Debt.Collected,10,1,False,"A debt collected on time without a fight. A new event."
+Intim_Standoff,0,Update2,Intimidation,Event,Talk.Standoff.Won,15,0.1,False,"A new event."
+Intim_Lesson,0,Update3,Intimidation,Lesson,Lifer,40,0.1,True,
+Intim_Yard,0,Update3,Intimidation,Study,PrisonYard,3,3,True,
+Legal_Questioned,0,Update3,Legal,Event,Law.Questioning.Ended,15,0.02,False,"A new event."
+Legal_Court,0,Update3,Legal,Event,Court.Day.Attended,30,0.01,False,"A new event."
+Legal_Parole,0,Update3,Legal,Event,Parole.Meeting.Kept,10,0.14,False,"Parole is a level (L22). A new event."
+Legal_Lesson,0,Update3,Legal,Lesson,Lawyer,40,0.05,False,
+Legal_Library,0,Update3,Legal,Study,PrisonLibrary,8,3,True,"The prison library."
+Legal_JailLesson,0,Update3,Legal,Lesson,JailhouseLawyer,50,0.1,True,
+Teach_Crew,0,Update2,Any,Teach,Crew.Lesson.Given,10,0.1,False,"Teaching crew a skill you have gives you practice in it too (#159)."
+Teach_Class,0,Update3,Any,Teach,PrisonClass,15,0.3,True,"Teaching a class inside (#556)."

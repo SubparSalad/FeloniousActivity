@@ -1,0 +1,11 @@
+Name,Release,DisplayName,Stat,Comparison,Threshold,WindowDays,MinCount,ShownTo,Changes,Notes
+FairWeight,Stage3,Fair weight,FullBagShare,AtLeast,0.98,14,20,Customers,"Regulars haggle one step less and refer more.","#251. FullBagShare is the share of bags at or over their size."
+LightHands,Stage3,Light hands,LightBagShare,AtLeast,0.2,14,20,Customers,"Regulars warn their friends and check the scale.","A title you don't want."
+Clockwork,Stage3,Clockwork,OnTimeShare,AtLeast,0.95,14,20,Customers,"Customers wait longer before they walk.",
+GreenThumb,Stage3,Green thumb,AverageFinish,AtLeast,0.85,28,4,Customers,"Customers pay a little more for your name on the bag.","Average harvest finish over the last four harvests."
+Ghost,Stage3,Ghost,AverageHeat,AtMost,10,28,30,Crew,"Crew trust your calls and ask for less.","Police never see titles: the case file is its own thing."
+Loud,Stage3,Loud,AverageHeat,AtLeast,60,7,5,Everyone,"Neighbors close their curtains when you pass.",
+Plug,Stage3,The plug,Regulars,AtLeast,30,7,0,Everyone,"New buyers find you without a referral.",
+StandUp,Update3,Stands up,SilentArrests,AtLeast,1,0,0,Everyone,"Contacts and crew forgive a lot.","Kept quiet in questioning at least once. 0 days means for the whole run."
+OldHead,Update2,Old head,DaysInBusiness,AtLeast,200,0,0,Everyone,"Young sellers come to you for advice, and you can teach them.",
+Licensed,Later,Licensed,LicenseHeld,AtLeast,1,0,0,Everyone,"The town knows you as a business owner.","The way out (#158)."
