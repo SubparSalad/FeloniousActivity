@@ -14,7 +14,8 @@ What it checks:
      False, or one of a fixed list of words.
   3. Links between tables point at rows that exist, such as a customer's
      UsualOrder naming a row in DT_PackageSizes.
-  4. Design rules, such as every customer being an adult (content rule 5).
+  4. Design rules, such as every customer being an adult (content rule 5), and
+     the character creator's rules (Data/Character/README.md).
 
 Tables from other systems (for example Data/Story/ or the plant tables) get the
 general checks in step 1 only.
@@ -203,6 +204,98 @@ TABLES = {
 PLANT_STRAINS = "Growing/DT_PlantStrains.csv"
 PLANT_RULES = "Growing/DT_PlantRules.csv"
 
+# The character creator's tables (Data/Character/README.md). Their colors, asset
+# paths and cross-links are checked in check_character() below.
+SLOTS = ["Body", "Head", "Hair", "FacialHair", "Brows", "Top", "Bottom", "Shoes", "Glasses"]
+REQUIRED_SLOTS = ["Body", "Head", "Brows", "Top", "Bottom", "Shoes"]
+PALETTES = ["Skin", "Hair", "Eyes", "Clothing"]
+SLEEVES = ["None", "Sleeveless", "Short", "Long"]
+HEIGHT_CM = ("num", 150, 220)   # the floor keeps every body adult-sized (content rule 5)
+NAME_LENGTH = ("int", 1, 24)
+TABLES.update({
+    "Character/DT_CreatorRules.csv": {
+        "bShowCreator": ("bool",),
+        "DefaultLook": ("name",),
+        "DefaultPronouns": ("name",),
+        "DefaultVoice": ("name",),
+        "NameMinLength": NAME_LENGTH,
+        "NameMaxLength": NAME_LENGTH,
+        "bAllowCustomPronouns": ("bool",),
+        "CustomPronounMaxLength": NAME_LENGTH,
+        "HeightMinCm": HEIGHT_CM,
+        "HeightMaxCm": HEIGHT_CM,
+        "BaseHeightCm": HEIGHT_CM,
+        "VoicePitchMaxSemitones": ("num", 0, 4),
+        "Notes": ("text",),
+    },
+    "Character/DT_PronounSets.csv": {
+        "Version": VERSION,
+        "DisplayName": ("text",),
+        "Subject": ("text",),
+        "Object": ("text",),
+        "PossessiveAdjective": ("text",),
+        "PossessivePronoun": ("text",),
+        "Reflexive": ("text",),
+        "bPluralVerbs": ("bool",),
+        "TextGender": ("enum", ["Masculine", "Feminine", "Neuter"]),
+        "Notes": ("text",),
+    },
+    "Character/DT_AppearanceColors.csv": {
+        "Version": VERSION,
+        "Palette": ("enum", PALETTES),
+        "DisplayName": ("text",),
+        "ColorHex": ("text",),
+        "Notes": ("text",),
+    },
+    "Character/DT_AppearanceParts.csv": {
+        "Version": VERSION,
+        "Slot": ("enum", SLOTS),
+        "DisplayName": ("text",),
+        "Mesh": ("text",),
+        "ColorPalette": ("enum", ["None"] + PALETTES),
+        "DefaultColor": ("name",),
+        "Sleeves": ("enum", SLEEVES),
+        "Notes": ("text",),
+    },
+    "Character/DT_LookPresets.csv": {
+        "Version": VERSION,
+        "DisplayName": ("text",),
+        "CombinedMesh": ("text",),
+        **{slot: ("name",) for slot in SLOTS},
+        "SkinTone": ("name",),
+        "HairColor": ("name",),
+        "EyeColor": ("name",),
+        "TopColor": ("name",),
+        "BottomColor": ("name",),
+        "ShoesColor": ("name",),
+        "Height": SHARE,
+        "Frame": SHARE,
+        "Build": SHARE,
+        "Notes": ("text",),
+    },
+    "Character/DT_VoiceSets.csv": {
+        "Version": VERSION,
+        "DisplayName": ("text",),
+        "VoiceCard": ("text",),
+        "VoiceAsset": ("text",),
+        "Notes": ("text",),
+    },
+    "Character/DT_BodySliders.csv": {
+        "Version": VERSION,
+        "Group": ("enum", ["Body", "Face"]),
+        "DisplayName": ("text",),
+        "LowLabel": ("text",),
+        "HighLabel": ("text",),
+        "DefaultValue": SHARE,
+        "Notes": ("text",),
+    },
+})
+# Look columns that name a color, and the palette each must come from.
+LOOK_COLORS = {"SkinTone": "Skin", "HairColor": "Hair", "EyeColor": "Eyes",
+               "TopColor": "Clothing", "BottomColor": "Clothing", "ShoesColor": "Clothing"}
+HEX_COLOR = re.compile(r"^[0-9A-Fa-f]{6}$")
+PRONOUN_FORMS = ["Subject", "Object", "PossessiveAdjective", "PossessivePronoun", "Reflexive"]
+
 problems = []
 notes = []
 
@@ -303,6 +396,119 @@ def check_reference(where, row_name, column, value, target, target_rows, allow_n
             problem(f"{where}, row {row_name}, {column}",
                     f"points at {value}, which only arrives in version {other:g}, "
                     f"later than this row's version {version:g}.")
+
+
+def check_asset_path(where, row_name, column, value, prefix):
+    """An asset path is None, or /Game/FeloniousActivity/.../<prefix>_Name.<prefix>_Name."""
+    if value == "None":
+        return
+    match = re.match(r"^/Game/FeloniousActivity/(?:[A-Za-z0-9_]+/)+([A-Za-z0-9_]+)\.([A-Za-z0-9_]+)$", value)
+    if not match or match.group(1) != match.group(2) or not match.group(1).startswith(prefix + "_"):
+        problem(f"{where}, row {row_name}, {column}",
+                f"'{value}' should be None or an asset path like "
+                f"/Game/FeloniousActivity/<Folder>/{prefix}_Name.{prefix}_Name (the name twice, "
+                f"starting with {prefix}_).")
+
+
+def check_character(rules, creator, pronouns, colors, parts, looks, voices, sliders):
+    """Cross-checks for the character creator's tables, explained in Data/Character/README.md."""
+    folder = "Data/Character"
+
+    def color_of(where, row_name, column, value, palette, version):
+        check_reference(where, row_name, column, value, "DT_AppearanceColors", colors, version=version)
+        if colors and value in colors and colors[value].get("Palette") != palette:
+            problem(f"{where}, row {row_name}, {column}",
+                    f"'{value}' is a {colors[value].get('Palette')} color; this column needs a {palette} color.")
+
+    if colors:
+        where = f"{folder}/DT_AppearanceColors.csv"
+        for name, row in colors.items():
+            if not HEX_COLOR.match(row.get("ColorHex", "")):
+                problem(f"{where}, row {name}, ColorHex",
+                        f"'{row.get('ColorHex', '')}' should be six hex digits, like 8D5524 (no #).")
+
+    if parts:
+        where = f"{folder}/DT_AppearanceParts.csv"
+        for name, row in parts.items():
+            version = num(row, "Version")
+            check_asset_path(where, name, "Mesh", row.get("Mesh", ""), "SK")
+            palette, default = row.get("ColorPalette"), row.get("DefaultColor", "")
+            if palette == "None" and default != "None":
+                problem(f"{where}, row {name}", "has a DefaultColor but ColorPalette is None.")
+            elif palette in PALETTES and default != "None":
+                color_of(where, name, "DefaultColor", default, palette, version)
+            is_top = row.get("Slot") == "Top"
+            if is_top and row.get("Sleeves") == "None":
+                problem(f"{where}, row {name}",
+                        "a Top needs Sleeves set to Sleeveless, Short or Long, so the first-person arms match it.")
+            if not is_top and row.get("Sleeves") != "None":
+                problem(f"{where}, row {name}", "only a Top has Sleeves; set it to None.")
+
+    if looks:
+        where = f"{folder}/DT_LookPresets.csv"
+        for name, row in looks.items():
+            version = num(row, "Version")
+            check_asset_path(where, name, "CombinedMesh", row.get("CombinedMesh", ""), "SK")
+            for slot in SLOTS:
+                value = row.get(slot, "")
+                if value == "None":
+                    if slot in REQUIRED_SLOTS:
+                        problem(f"{where}, row {name}, {slot}", f"every look needs a part in {slot}; only Hair, FacialHair and Glasses can be None.")
+                    continue
+                check_reference(where, name, slot, value, "DT_AppearanceParts", parts, version=version)
+                if parts and value in parts and parts[value].get("Slot") != slot:
+                    problem(f"{where}, row {name}, {slot}",
+                            f"'{value}' is a {parts[value].get('Slot')} part, not a {slot} part.")
+            for column, palette in LOOK_COLORS.items():
+                color_of(where, name, column, row.get(column, ""), palette, version)
+
+    if pronouns:
+        where = f"{folder}/DT_PronounSets.csv"
+        for name, row in pronouns.items():
+            for column in PRONOUN_FORMS:
+                value = row.get(column, "")
+                if not re.match(r"^[a-z]+$", value):
+                    problem(f"{where}, row {name}, {column}",
+                            f"'{value}' should be one lowercase word: the game capitalizes it when needed.")
+
+    if voices:
+        where = f"{folder}/DT_VoiceSets.csv"
+        for name, row in voices.items():
+            check_asset_path(where, name, "VoiceAsset", row.get("VoiceAsset", ""), "DA")
+            if "adult" not in row.get("VoiceCard", "").lower():
+                problem(f"{where}, row {name}, VoiceCard",
+                        "a voice card is a prompt for a generated voice, so it must say the voice is an adult (content rule 5).")
+
+    if sliders is not None:
+        for needed in ("Height", "Frame", "Build"):
+            if needed not in sliders:
+                problem(f"{folder}/DT_BodySliders.csv",
+                        f"needs a {needed} row: every look in DT_LookPresets sets it.")
+
+    if creator is not None and rules is not None:
+        where = f"{folder}/DT_CreatorRules.csv"
+        for name in rules:
+            if name not in creator:
+                problem(where, f"needs a row named {name}, to match the preset in DT_GameRules.")
+        for name, row in creator.items():
+            if name not in rules:
+                problem(where, f"row {name} has no preset of the same name in DT_GameRules.")
+                continue
+            version = num(rules[name], "DemoVersion")
+            shown = row.get("bShowCreator") == "True"
+            for column, target, table in (("DefaultLook", "DT_LookPresets", looks),
+                                          ("DefaultPronouns", "DT_PronounSets", pronouns),
+                                          ("DefaultVoice", "DT_VoiceSets", voices)):
+                value = row.get(column, "")
+                if shown and value == "None":
+                    problem(f"{where}, row {name}, {column}", "the creator is shown, so it needs a default.")
+                check_reference(where, name, column, value, target, table, version=version)
+            low, high = num(row, "NameMinLength"), num(row, "NameMaxLength")
+            if low is not None and high is not None and low > high:
+                problem(f"{where}, row {name}", "NameMinLength is longer than NameMaxLength.")
+            low, base, high = num(row, "HeightMinCm"), num(row, "BaseHeightCm"), num(row, "HeightMaxCm")
+            if None not in (low, base, high) and not low <= base <= high:
+                problem(f"{where}, row {name}", "BaseHeightCm should sit between HeightMinCm and HeightMaxCm.")
 
 
 def main():
@@ -420,6 +626,15 @@ def main():
                 problem(where, "rows should go from the lowest MinHeat to the highest.")
             if thresholds and thresholds[0] != 0:
                 problem(where, "the first level should start at MinHeat 0.")
+
+    check_character(rules,
+                    rows_of("Character/DT_CreatorRules.csv"),
+                    rows_of("Character/DT_PronounSets.csv"),
+                    rows_of("Character/DT_AppearanceColors.csv"),
+                    rows_of("Character/DT_AppearanceParts.csv"),
+                    rows_of("Character/DT_LookPresets.csv"),
+                    rows_of("Character/DT_VoiceSets.csv"),
+                    rows_of("Character/DT_BodySliders.csv"))
 
     checked = len(tables)
     for line in notes:

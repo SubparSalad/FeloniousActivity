@@ -14,6 +14,7 @@ Changes collect under **Unreleased** until a build is made. Then that heading be
 
 ### Added
 
+- Character creation designed, not built yet: name, pronouns, six starting looks, skin tone, hair, voice, and later body and face sliders and mixed outfits, as data tables in `Data/Character/` that the data check now covers, including its adult-only rules.
 - Ten game mechanics worked out in depth in `docs/mechanics/`, each with how it plays, its rules and numbers, the data it needs, its demo version and a test: exact bags from real buds, smell that moves between rooms, neighbors who remember, the search after a knock, vetting new buyers, making change, regulars who remember, hours in the day, nerve and cover stories. Design only, nothing built yet.
 - The one-room demo's story and dialogue: three regulars, the landlord, the neighbor, the contact's text-message tutorial, Mom's voicemails, and the moving-up, evicted and caught endings, as data tables in `Data/Story/` with a readable script and a checker (`Tools/story.py`).
 - Every line of dialogue fits a character the player makes: nobody gives Ash a gender or a look, and the name comes from `{PlayerName}`, ready for character creation in stage 3.
