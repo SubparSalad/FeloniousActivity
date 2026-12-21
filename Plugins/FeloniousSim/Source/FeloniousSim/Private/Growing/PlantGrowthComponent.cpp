@@ -9,6 +9,8 @@
 #include "Growing/ProductBatchComponent.h"
 #include "Net/Core/PushModel/PushModel.h"
 #include "Net/UnrealNetwork.h"
+#include "Saving/SaveGameSubsystem.h"
+#include "Saving/SaveSections.h"
 #include "TimerManager.h"
 
 UPlantGrowthComponent::UPlantGrowthComponent()
@@ -36,7 +38,11 @@ void UPlantGrowthComponent::BeginPlay()
 	}
 
 	LoadRows();
-	if (bStartPlanted)
+	if (bSaveAndLoad && RestoreFromSave())
+	{
+		// The pot is back as it was when the game was last played.
+	}
+	else if (bStartPlanted)
 	{
 		PlantSeed();
 	}
@@ -185,6 +191,7 @@ void UPlantGrowthComponent::SetLamp(const FGrowLampLight& InLamp, float InLampHe
 	Lamp = InLamp;
 	LampHeightAboveSoilCm = InLampHeightAboveSoilCm;
 	bLampOn = bInLampOn;
+	WriteToSave();
 }
 
 bool UPlantGrowthComponent::HarvestInto(UProductBatchComponent* Batch, float TrimQuality)
@@ -193,6 +200,10 @@ bool UPlantGrowthComponent::HarvestInto(UProductBatchComponent* Batch, float Tri
 	{
 		return false;
 	}
+
+	// The tray fills and the pot empties as one save action, so a crash in between
+	// can't leave the buds in both (or in neither).
+	FSaveActionScope SaveAction(USaveGameSubsystem::Get(this));
 
 	PlantSim::FBatch Cut;
 	const float Trim = TrimQuality >= 0.f ? TrimQuality : ModelRules.DefaultTrimQuality;
@@ -243,6 +254,87 @@ void UPlantGrowthComponent::PublishLook()
 	Look = bHasPlant ? FPlantLook::FromModel(PlantSim::LookOf(Model, ModelStrain, ModelRules)) : FPlantLook();
 	MARK_PROPERTY_DIRTY_FROM_NAME(UPlantGrowthComponent, Look, this);
 	OnLookChanged.Broadcast(Look);
+
+	// Every change to the plant ends here, so this is where it gets saved.
+	WriteToSave();
+}
+
+FString UPlantGrowthComponent::GetSaveKey() const
+{
+	return SaveId.IsEmpty() ? GetNameSafe(GetOwner()) : SaveId;
+}
+
+bool UPlantGrowthComponent::RestoreFromSave()
+{
+	USaveGameSubsystem* Save = USaveGameSubsystem::Get(this);
+	const SaveSim::FSection* Section = Save ? Save->FindSection(SaveSim::Section::Plant, GetSaveKey()) : nullptr;
+	if (Section == nullptr)
+	{
+		return false; // a new run, or a pot that wasn't in the save yet
+	}
+
+	SaveSim::FPlantSave Saved;
+	std::string Problem;
+	if (!SaveSim::ReadPlant(*Section, Saved, Problem))
+	{
+		bKeepSaveUntouched = true;
+		ReportProblem(FString::Printf(TEXT("couldn't load this pot from the save (%s). The save is left as it is."), UTF8_TO_TCHAR(Problem.c_str())));
+		return false;
+	}
+
+	if (Saved.bHasPlant)
+	{
+		// The saved rows win over the Details panel, so the pot keeps the strain it was planted with.
+		const FDataTableRowHandle DetailsStrain = Strain;
+		const FDataTableRowHandle DetailsRules = Rules;
+		Strain.RowName = FName(UTF8_TO_TCHAR(Saved.StrainRow.c_str()));
+		Rules.RowName = FName(UTF8_TO_TCHAR(Saved.RulesRow.c_str()));
+		if (!LoadRows())
+		{
+			bKeepSaveUntouched = true;
+			ReportProblem(FString::Printf(TEXT("the save's strain %s or rules %s is no longer in the data tables. The save is left as it is."),
+				*Strain.RowName.ToString(), *Rules.RowName.ToString()));
+			Strain = DetailsStrain;
+			Rules = DetailsRules;
+			LoadRows();
+			return false;
+		}
+	}
+
+	Model = Saved.Plant;
+	bHasPlant = Saved.bHasPlant;
+	Lamp.LightOutput = Saved.LampLightOutput;
+	Lamp.BestDistanceCm = Saved.LampBestDistanceCm;
+	Lamp.BurnDistanceCm = Saved.LampBurnDistanceCm;
+	LampHeightAboveSoilCm = Saved.LampHeightAboveSoilCm;
+	bLampOn = Saved.bLampOn;
+	PublishLook();
+	return true;
+}
+
+void UPlantGrowthComponent::WriteToSave()
+{
+	if (!bSaveAndLoad || bKeepSaveUntouched || !HasServerAuthority())
+	{
+		return;
+	}
+	USaveGameSubsystem* Save = USaveGameSubsystem::Get(this);
+	if (Save == nullptr)
+	{
+		return;
+	}
+
+	SaveSim::FPlantSave Pot;
+	Pot.bHasPlant = bHasPlant;
+	Pot.StrainRow = std::string(TCHAR_TO_UTF8(*Strain.RowName.ToString()));
+	Pot.RulesRow = std::string(TCHAR_TO_UTF8(*Rules.RowName.ToString()));
+	Pot.Plant = Model;
+	Pot.LampLightOutput = Lamp.LightOutput;
+	Pot.LampBestDistanceCm = Lamp.BestDistanceCm;
+	Pot.LampBurnDistanceCm = Lamp.BurnDistanceCm;
+	Pot.LampHeightAboveSoilCm = LampHeightAboveSoilCm;
+	Pot.bLampOn = bLampOn;
+	Save->WriteSection(SaveSim::Section::Plant, GetSaveKey(), SaveSim::WritePlant(Pot));
 }
 
 void UPlantGrowthComponent::OnRep_Look()

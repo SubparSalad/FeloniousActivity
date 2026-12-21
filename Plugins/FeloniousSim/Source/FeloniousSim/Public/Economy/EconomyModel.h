@@ -1,0 +1,312 @@
+// The selling and money model, in plain C++: regulars who text orders, the
+// knock at the door, your price and one round of haggling, the cash jar,
+// weekly rent and the day's money for the summary. Demo version one,
+// features 11 to 16 of docs/one-room-demo.md.
+//
+// Like the plant model, this file and EconomyModel.cpp include no Unreal
+// headers, so the automated tests (Plugins/FeloniousSim/Tests) run weeks of
+// selling in milliseconds. Every balance number arrives through FSetup, which
+// the game fills from the data tables DT_GameRules, DT_Customers,
+// DT_PackageSizes, DT_GradePrices and DT_Bills. Nothing here is a tuning value.
+//
+// Money is whole cents in an int64 (FCents), so it never drifts by fractions
+// of a cent. Time is whole in-game minutes in an int64: minute 0 is midnight
+// at the start of day 1, so a run starts at minute WakeUpHour x 60. The save
+// system and the heat system count time the same way.
+//
+// The model lives on the server only. Players ask (accept an order, hand over
+// a bag); the server calls these functions and sends players what they may see.
+//
+// How it's driven:
+//   - The game clock calls AdvanceTo with the current minute, as often as it
+//     likes (every in-game hour is plenty). A night's sleep is one call.
+//   - Player choices call SetPricePerGram, AnswerOrder, OfferBag, AnswerHaggle
+//     and SendAway.
+//   - Every call appends what happened to an event list (FEvent). The game
+//     turns each event into a phone buzz, a knock, a line of dialogue (the
+//     Line field names the situation in Data/Story/DT_Barks.csv) or a sound,
+//     and passes it on to other systems such as heat.
+
+#pragma once
+
+#include "Growing/PlantModel.h"
+
+#include <cstdint>
+#include <string>
+#include <vector>
+
+namespace EconomySim
+{
+	using FCents = std::int64_t;
+	using FMinute = std::int64_t;
+
+	// Units, not balance numbers.
+	inline constexpr FCents CentsPerDollar = 100;
+	inline constexpr FMinute MinutesPerHour = 60;
+	inline constexpr FMinute MinutesPerDay = 24 * MinutesPerHour;
+	inline constexpr int DaysPerWeek = 7;
+	inline constexpr int GradeCount = 5; // PlantSim::EGrade, Shake to Exotic
+
+	enum class EWeekday : std::uint8_t
+	{
+		Monday,
+		Tuesday,
+		Wednesday,
+		Thursday,
+		Friday,
+		Saturday,
+		Sunday
+	};
+
+	// The selling part of one row of DT_GameRules.
+	struct FRules
+	{
+		EWeekday StartDayOfWeek = EWeekday::Monday; // weekday of day 1
+		int WakeUpHour = 0;                         // the run starts at this hour of day 1; the rent reminder comes at it
+		int NightStartHour = 0;                     // visitors are all gone before this hour
+		FCents StartingCash = 0;                    // in the jar on day 1
+		FCents StartingPricePerGram = 0;            // the phone's price on day 1
+		FCents PlayerMinPricePerGram = 0;           // the lowest price the phone lets you set
+		FCents PlayerMaxPricePerGram = 0;           // the highest
+		int EvictionDaysLate = 0;                   // 0: evicted the night rent can't be paid
+		int OrderTextFirstHour = 0;                 // order texts arrive from this hour...
+		int VisitFirstHour = 0;                     // ...until this one, when the knocks begin (until NightStartHour)
+		int DoorWaitMinutes = 0;                    // how long a customer waits at the door before giving up
+	};
+
+	// One row of DT_PackageSizes: a bag size customers order.
+	struct FPackageSize
+	{
+		std::string Name;   // row name, such as Eighth
+		float Grams = 0.f;
+		FCents StreetPrice = 0; // the going rate, shown on the phone as a hint
+	};
+
+	// One row of DT_Customers: a regular.
+	struct FCustomer
+	{
+		std::string Name;                    // row name, such as Lenny
+		int UsualOrder = -1;                 // index into FSetup::PackageSizes
+		float OrdersPerWeek = 0.f;           // how often they want to buy, while they have money
+		int FirstDay = 1;                    // the day of their first text
+		FCents PaysPerGram = 0;              // they pay up to this without haggling (for Good product)
+		FCents HaggleLimitPerGram = 0;       // above this they walk; between the two they haggle once
+		float LightBagToleranceGrams = 0.f;  // a bag this much off (light or heavy) gets a remark
+		FCents WeeklyBudget = 0;             // refilled on PayDay; they don't text if it can't cover their usual
+		EWeekday PayDay = EWeekday::Friday;
+		float WalkAwayChanceAtLimit = 0.f;   // 0 to 1: chance they walk if you hold your price at their limit
+	};
+
+	// One row of DT_Bills. Version one has one bill, rent, at a fixed amount.
+	struct FBill
+	{
+		std::string Name; // row name, such as Rent
+		FCents Amount = 0;
+		int IntervalDays = 7;
+		int FirstDueDay = 7;
+	};
+
+	// Everything the model reads from the data tables for one preset.
+	struct FSetup
+	{
+		FRules Rules;
+		std::vector<FPackageSize> PackageSizes;
+		std::vector<FCustomer> Customers;
+		std::vector<FBill> Bills;
+		// DT_GradePrices, by PlantSim::EGrade. A grade whose row isn't loaded (version one
+		// loads only Good) counts as 1, so version one ignores grades.
+		float GradeMultiplier[GradeCount] = { 1.f, 1.f, 1.f, 1.f, 1.f };
+	};
+
+	// A sealed bag, as the scale and the bag system know it.
+	struct FBag
+	{
+		float Grams = 0.f; // what it really weighs
+		PlantSim::EGrade Grade = PlantSim::EGrade::Good;
+	};
+
+	enum class EOrderStatus : std::uint8_t
+	{
+		Planned,  // the customer will text at TextMinute
+		Texted,   // the phone buzzed; waiting for accept or decline
+		Accepted, // they'll knock at VisitMinute
+		AtDoor,   // knocking, waiting until LeaveMinute
+		Haggling  // they made a counter-offer; waiting for hold or meet in the middle
+	};
+
+	// An open order. Orders leave the list once they end; the events say how.
+	struct FOrder
+	{
+		int Id = 0;
+		int Customer = -1;            // index into FSetup::Customers
+		int Package = -1;             // index into FSetup::PackageSizes
+		EOrderStatus Status = EOrderStatus::Planned;
+		bool bFirstOrder = false;     // the customer's first text ever
+		FMinute TextMinute = 0;       // when the phone buzzes
+		FMinute VisitMinute = 0;      // "around {Time}": when they knock
+		FMinute LeaveMinute = 0;      // at the door: when they give up
+		// While haggling: the bag on offer and the three prices.
+		FBag Bag;
+		FCents AskPrice = 0;          // your price for the bag
+		FCents OfferPrice = 0;        // their counter-offer
+		FCents MiddlePrice = 0;       // half way between
+	};
+
+	// What the model remembers about a regular.
+	struct FCustomerState
+	{
+		double Urge = 0.0;       // 0 to 2: each whole 1 is an order they want. Grows at OrdersPerWeek; a sale or walk-out uses 1
+		FCents BudgetLeft = 0;   // spending money left until payday
+		bool bHasTexted = false; // their first order text has been sent
+		int Visits = 0;          // knocks at the door so far
+	};
+
+	struct FBillState
+	{
+		int NextDueDay = 0; // the day it is due; paid when that day ends
+		int DaysLate = 0;   // nights it has gone unpaid
+	};
+
+	// One day's money, for the end-of-day summary.
+	struct FDayLedger
+	{
+		int Day = 0;
+		FCents MoneyIn = 0;  // sales
+		FCents MoneyOut = 0; // bills
+		int BagsSold = 0;
+		float GramsSold = 0.f;
+		int OrdersTexted = 0;
+		int CustomersLost = 0; // walked out at the door, or gave up knocking
+		FCents CashAtEnd = 0;  // in the jar when the day ended
+	};
+
+	// The whole selling side of a run. Server only.
+	struct FEconomy
+	{
+		FMinute Minute = 0;
+		FCents Cash = 0;
+		FCents PricePerGram = 0;
+		std::vector<FCustomerState> Customers; // same order as FSetup::Customers
+		std::vector<FOrder> Orders;            // open orders, oldest first
+		std::vector<FBillState> Bills;         // same order as FSetup::Bills
+		FDayLedger Today;
+		FDayLedger Yesterday; // the last finished day: what the summary shows
+		int NextOrderId = 1;
+		std::uint64_t RandomState = 0; // one random stream for the whole economy; saved, so a reload can't re-roll
+		bool bEvicted = false;         // the run is over
+	};
+
+	// The situations in Data/Story/DT_Barks.csv, so the game can pick a line.
+	enum class ELine : std::uint8_t
+	{
+		None,
+		FirstOrder,
+		Order,
+		Declined,
+		DoorHello,
+		Haggle,       // {OfferPrice}
+		MetInMiddle,  // {MiddlePrice}
+		HeldPays,
+		HeldLeaves,
+		TooExpensive, // {Price}
+		Thanks,
+		LightBag,     // {Weight}, {BagWeight}
+		HeavyBag,
+		RentReminder, // {Rent}
+		RentTaken,
+		EvictedPlain
+	};
+
+	enum class EEventType : std::uint8_t
+	{
+		OrderTexted,    // the phone buzzes with an order (Line: FirstOrder or Order)
+		OrderDeclined,  // you said no (Line: Declined)
+		OrderExpired,   // nobody answered by the visit time
+		VisitorArrived, // a knock (Line: DoorHello; bFirstVisit on their first ever visit)
+		VisitorLeft,    // gave up knocking, or sent away
+		HaggleStarted,  // a counter-offer (Line: Haggle; Amount is the offer)
+		SaleCompleted,  // cash for a bag (Line: Thanks, MetInMiddle or HeldPays; BagLine: LightBag or HeavyBag)
+		WalkedAway,     // no sale (Line: TooExpensive or HeldLeaves)
+		RentReminder,   // the day before a bill is due (Line: RentReminder)
+		BillPaid,       // a bill came out of the jar (Line: RentTaken)
+		BillMissed,     // the jar was short on the night a bill was due
+		Evicted,        // the run is over (Line: EvictedPlain)
+		DayEnded        // midnight: FEconomy::Yesterday holds the day's summary
+	};
+
+	struct FEvent
+	{
+		EEventType Type = EEventType::DayEnded;
+		FMinute Minute = 0;
+		int OrderId = 0;
+		int Customer = -1; // index into FSetup::Customers
+		int Package = -1;  // index into FSetup::PackageSizes
+		int Bill = -1;     // index into FSetup::Bills
+		FCents Amount = 0; // cash paid, the offer, or the bill
+		float Grams = 0.f; // the bag's true weight
+		FMinute VisitMinute = 0;
+		bool bFirstVisit = false;
+		ELine Line = ELine::None;
+		ELine BagLine = ELine::None;
+	};
+
+	using FEvents = std::vector<FEvent>;
+
+	enum class EOfferResult : std::uint8_t
+	{
+		NotAtDoor,   // no such order at the door right now: nothing changes
+		BagTooLight, // the bag is closer to a smaller size than the one ordered: refused, nothing changes
+		Sold,
+		Haggling,    // they countered; answer with AnswerHaggle
+		WalkedAway
+	};
+
+	enum class EHaggleAnswer : std::uint8_t
+	{
+		Hold,
+		MeetInMiddle
+	};
+
+	// Mistakes in the data that would break selling, in plain words. Empty when the setup is fine.
+	// The ranges only catch typing mistakes, such as a visit hour after night falls; balance is
+	// up to the data tables.
+	std::vector<std::string> ValidateSetup(const FSetup& Setup);
+
+	// A fresh run at StartMinute (normally WakeUpHour x 60 on day 1), with the starting
+	// cash and price, and the day's orders planned. Seed starts the random stream.
+	FEconomy NewEconomy(const FSetup& Setup, FMinute StartMinute, std::uint64_t Seed, FEvents& OutEvents);
+
+	// Runs the economy forward to Minute: texts, knocks, customers giving up, paydays,
+	// bills and the end of each day, in order. Once evicted, only the clock moves.
+	void AdvanceTo(FEconomy& Economy, const FSetup& Setup, FMinute Minute, FEvents& OutEvents);
+
+	// Sets your price per gram, clamped to the rules' limits. Returns the price set.
+	FCents SetPricePerGram(FEconomy& Economy, const FSetup& Setup, FCents PricePerGram);
+
+	// Accepts or declines a texted order. Returns false if there is no such order waiting.
+	bool AnswerOrder(FEconomy& Economy, const FSetup& Setup, int OrderId, bool bAccept, FEvents& OutEvents);
+
+	// Hands a bag through the chain to the customer at the door for this order.
+	EOfferResult OfferBag(FEconomy& Economy, const FSetup& Setup, int OrderId, const FBag& Bag, FEvents& OutEvents);
+
+	// Answers a counter-offer: hold your price (they may walk) or meet in the middle (they pay).
+	EOfferResult AnswerHaggle(FEconomy& Economy, const FSetup& Setup, int OrderId, EHaggleAnswer Answer, FEvents& OutEvents);
+
+	// Closes the door on a customer without selling. Returns false if nobody is there for this order.
+	bool SendAway(FEconomy& Economy, const FSetup& Setup, int OrderId, FEvents& OutEvents);
+
+	// A price for a bag: per gram times grams, in whole dollars, as cash changes hands.
+	FCents BagPrice(FCents PricePerGram, float Grams);
+
+	// The open order with this id, or null.
+	const FOrder* FindOrder(const FEconomy& Economy, int OrderId);
+
+	// Days until a bill is due: 0 on the day itself. -1 for no such bill.
+	int DaysUntilDue(const FEconomy& Economy, int Bill);
+
+	// Clock helpers. Day 1 starts at minute 0.
+	int DayOf(FMinute Minute);
+	int HourOf(FMinute Minute);
+	FMinute StartOfDay(int Day);
+	EWeekday WeekdayOf(const FRules& Rules, int Day);
+}

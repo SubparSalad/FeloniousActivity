@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1478" viewBox="0 0 1920 1478">
+<title>12. The plain eviction screen</title>
+<rect width="1920" height="1478" fill="#f7f6f2"/>
+<text x="40" y="60" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="40" font-weight="700" fill="#1d1f23">12.  The plain eviction screen</text>
+<text x="1880" y="60" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" fill="#4b5059" text-anchor="end">Version 1  ·  WBP_EndCard</text>
+<g transform="translate(0,96)">
+<rect width="1920" height="1080" fill="#30343b"/>
+<rect x="0" y="0" width="1920" height="1080" rx="0" fill="#000" stroke="none" stroke-width="2"/>
+<text x="960.0" y="400" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="120" font-weight="800" fill="#f3f1ec" text-anchor="middle">EVICTED.</text>
+<text x="960.0" y="500.0" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="34" font-weight="400" fill="#a7adb6" text-anchor="middle">Rent was due and the jar came up short. The Halcyon already</text>
+<text x="960.0" y="545.9" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="34" font-weight="400" fill="#a7adb6" text-anchor="middle">has a new tenant.</text>
+<rect x="630.0" y="720" width="300" height="90" rx="10" fill="#3b4048" stroke="#f2b134" stroke-width="4"/>
+<text x="654.0" y="774.36" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="600" fill="#f3f1ec" text-anchor="start">Start over</text>
+<rect x="990.0" y="720" width="300" height="90" rx="10" fill="#2a2e35" stroke="#5c636e" stroke-width="2"/>
+<text x="1014.0" y="774.36" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="600" fill="#f3f1ec" text-anchor="start">Quit to title</text>
+<circle cx="600.0" cy="380" r="22" fill="#e0457b" stroke="#fff" stroke-width="3"/>
+<text x="600.0" y="389" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+<circle cx="1520.0" cy="520" r="22" fill="#e0457b" stroke="#fff" stroke-width="3"/>
+<text x="1520.0" y="529" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+<circle cx="590.0" cy="765" r="22" fill="#e0457b" stroke="#fff" stroke-width="3"/>
+<text x="590.0" y="774" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+<rect width="1920" height="1080" fill="none" stroke="#1d1f23" stroke-width="4"/>
+</g>
+<text x="40" y="1232" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="700" fill="#1d1f23">Key: gray boxes are 3D objects in the room; dark panels and white text are on screen.</text>
+<circle cx="58.0" cy="1270" r="16" fill="#e0457b"/>
+<text x="58.0" y="1277" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+<text x="88.0" y="1278" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">The heading and line are Narrator_EvictedPlain_01 (Channel Ending). The</text>
+<text x="88.0" y="1308" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">same WBP_EndCard later shows every ending's card rows from</text>
+<text x="88.0" y="1338" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">DT_StoryScenes.</text>
+<circle cx="58.0" cy="1376" r="16" fill="#e0457b"/>
+<text x="58.0" y="1383" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+<text x="88.0" y="1384" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">It opens when the economy view says bEvicted, or on its Evicted event.</text>
+<text x="88.0" y="1414" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">No numbers in version one: the full card with days survived comes in</text>
+<text x="88.0" y="1444" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">version 6.</text>
+<circle cx="998.0" cy="1270" r="16" fill="#e0457b"/>
+<text x="998.0" y="1277" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+<text x="1028.0" y="1278" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">Start over deletes the save (Delete Save) and starts a new run. Quit to</text>
+<text x="1028.0" y="1308" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">title also deletes it, since an evicted run can't continue.</text>
+</svg>

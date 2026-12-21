@@ -1,0 +1,26 @@
+name: Balance sweep
+
+# Checks that the balance sweep (Tools/balance-sweep.sh) still builds and runs
+# against the real tables: every lever in Tools/balance/levers.csv loads, and
+# the week plays with no disagreements between the systems. A quick run, so it
+# writes no report; run the full sweep on your PC with: bash Tools/balance-sweep.sh
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  sweep:
+    name: Balance sweep (quick)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          lfs: false
+      - name: Build the week program and play every lever briefly
+        run: bash Tools/balance-sweep.sh --quick
