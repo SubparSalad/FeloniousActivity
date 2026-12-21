@@ -3,6 +3,7 @@
 // never was, rows are matched by name, and a damaged save is refused.
 
 #include "EconomyData.h"
+#include "SaveTestStorage.h"
 #include "TestFramework.h"
 
 #include "Economy/EconomyModel.h"
@@ -13,9 +14,7 @@
 #include <cmath>
 #include <cstdint>
 #include <cstdlib>
-#include <cstring>
 #include <limits>
-#include <map>
 #include <string>
 #include <vector>
 
@@ -46,11 +45,7 @@ namespace
 		return NewEconomy(ForSetup, RunStart(ForSetup), Seed, Ignored);
 	}
 
-	template <typename T>
-	bool SameBits(const T& A, const T& B)
-	{
-		return std::memcmp(&A, &B, sizeof(T)) == 0;
-	}
+	using SimTest::SameBits;
 
 	bool SameLedger(const FDayLedger& A, const FDayLedger& B)
 	{
@@ -148,44 +143,6 @@ namespace
 			}
 		}
 	}
-
-	// A plain in-memory disk for the store.
-	class FMemoryDisk : public SaveSim::IStorage
-	{
-	public:
-		std::map<std::string, SaveSim::FBytes> Files;
-
-		bool Exists(const std::string& Name) override { return Files.count(Name) != 0; }
-		bool Read(const std::string& Name, SaveSim::FBytes& Out) override
-		{
-			const auto Found = Files.find(Name);
-			if (Found == Files.end())
-			{
-				return false;
-			}
-			Out = Found->second;
-			return true;
-		}
-		bool Write(const std::string& Name, const SaveSim::FBytes& Bytes) override { Files[Name] = Bytes; return true; }
-		bool Append(const std::string& Name, const SaveSim::FBytes& Bytes) override
-		{
-			SaveSim::FBytes& File = Files[Name];
-			File.insert(File.end(), Bytes.begin(), Bytes.end());
-			return true;
-		}
-		bool Rename(const std::string& From, const std::string& To) override
-		{
-			const auto Found = Files.find(From);
-			if (Found == Files.end())
-			{
-				return false;
-			}
-			Files[To] = Found->second;
-			Files.erase(From);
-			return true;
-		}
-		bool Remove(const std::string& Name) override { Files.erase(Name); return true; }
-	};
 
 	// An economy with a different value in every saved field.
 	FEconomy EveryFieldSet()
@@ -416,7 +373,7 @@ SIM_TEST("a damaged or newer money save is refused, and the fresh economy is lef
 SIM_TEST("the money side goes into the save store as one action and comes back after the game restarts")
 {
 	const FSetup& S = Setup();
-	FMemoryDisk Disk;
+	SimTest::FMemoryStorage Disk;
 	const FEconomy Before = EveryFieldSet();
 	{
 		SaveSim::FSaveStore Store(Disk, "Run");

@@ -97,15 +97,8 @@ namespace SaveSim
 			constexpr std::uint16_t DaysLate = 3;
 		}
 
-		FSection Finish(std::uint16_t Version, FFieldWriter& Writer)
-		{
-			FSection Section;
-			Section.Version = Version;
-			Section.Payload = Writer.TakeBytes();
-			return Section;
-		}
-
-		// Checks the version and shape of a section before its fields are read.
+		// The shared OpenSection, plus a check that the section is there at all: the
+		// money side is three sections that only make sense together.
 		bool Open(const FSection* Section, std::uint16_t CurrentVersion, const char* What, FFieldReader& OutReader, std::string& OutProblem)
 		{
 			if (Section == nullptr)
@@ -113,23 +106,7 @@ namespace SaveSim
 				OutProblem = std::string("The save has no ") + What + ", so the money side is incomplete.";
 				return false;
 			}
-			if (Section->Version > CurrentVersion)
-			{
-				OutProblem = std::string("The ") + What + " was saved by a newer version of the game.";
-				return false;
-			}
-			if (Section->Version == 0)
-			{
-				OutProblem = std::string("The ") + What + " in the save is damaged (version 0).";
-				return false;
-			}
-			OutReader = FFieldReader(Section->Payload);
-			if (!OutReader.IsValid())
-			{
-				OutProblem = std::string("The ") + What + " in the save is damaged.";
-				return false;
-			}
-			return true;
+			return OpenSection(*Section, CurrentVersion, What, OutReader, OutProblem);
 		}
 
 		template <typename RowType>
@@ -203,7 +180,7 @@ namespace SaveSim
 		Money.WriteInt64(MoneyField::PricePerGram, Economy.PricePerGram);
 		WriteLedger(Money, MoneyField::Today, Economy.Today);
 		WriteLedger(Money, MoneyField::Yesterday, Economy.Yesterday);
-		Save.Money = Finish(MoneyVersion, Money);
+		Save.Money = FinishSection(MoneyVersion, Money);
 
 		FFieldWriter Orders;
 		for (size_t Index = 0; Index < Economy.Customers.size() && Index < Setup.Customers.size(); ++Index)
@@ -237,7 +214,7 @@ namespace SaveSim
 		}
 		Orders.WriteInt32(OrdersField::NextOrderId, Economy.NextOrderId);
 		Orders.WriteUInt64(OrdersField::RandomState, Economy.RandomState);
-		Save.Orders = Finish(OrdersVersion, Orders);
+		Save.Orders = FinishSection(OrdersVersion, Orders);
 
 		FFieldWriter Bills;
 		for (size_t Index = 0; Index < Economy.Bills.size() && Index < Setup.Bills.size(); ++Index)
@@ -249,7 +226,7 @@ namespace SaveSim
 			Bills.WriteObject(BillsField::Bill, Bill);
 		}
 		Bills.WriteBool(BillsField::Evicted, Economy.bEvicted);
-		Save.Bills = Finish(BillsVersion, Bills);
+		Save.Bills = FinishSection(BillsVersion, Bills);
 
 		return Save;
 	}
