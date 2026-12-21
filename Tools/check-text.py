@@ -12,6 +12,9 @@ What it checks:
   2. No text a player reads holds a character that breaks Unreal's fill-in step
      (FText::Format): a backtick, or a | straight after a {Token} that isn't one
      of Unreal's own forms such as {DaysSurvived}|plural(one=day,other=days).
+  3. Each character's lines agree on whether "a quarter" gets a capital at the
+     start of a sentence, by the capital letter rule in docs/translation.md. Kai
+     writes in small letters and everyone else doesn't.
 
 Usage (works in fish and bash):
   python3 Tools/check-text.py           check
@@ -46,6 +49,9 @@ STORY_TEXT = {"Line", "Choice1", "Choice2", "Choice3", "DisplayName", "ContactNa
 
 STRUCT = re.compile(r"struct\s+(?:\w+_API\s+)?(F\w+)\s*:\s*public\s+FTableRowBase\s*\{(.*?)\n\};", re.S)
 FIELD = re.compile(r"^\s*(FText|FString)\s+(\w+)\s*(?:=[^;]*)?;", re.M)
+TOKEN = re.compile(r"\{\w+\}")
+AMOUNT_START = re.compile(r"(?:^|[.!?]\s+)\{Amount\}")    # {Amount} starting a sentence
+SMALL_START = re.compile(r"(?:^|[.!?]\s+)[a-z]")          # a sentence starting with a small letter
 BAD_PIPE = re.compile(r"\}\|(?!(?:plural|ordinal|gender|hpp)\()")
 
 problems = []
@@ -56,6 +62,13 @@ def row_structs():
     for path in STRUCT_FILES:
         for match in STRUCT.finditer(path.read_text(encoding="utf-8")):
             yield match.group(1), path.relative_to(ROOT), FIELD.findall(match.group(2))
+
+
+def takes_capital(line):
+    """The capital letter rule in docs/translation.md: does a filled-in value that starts a sentence get a capital?
+    No, if any sentence in the line starts with a small letter, or if the line's own words have no capitals."""
+    own_words = TOKEN.sub("", line)
+    return not SMALL_START.search(line) and any(letter.isupper() for letter in own_words)
 
 
 def main():
@@ -73,6 +86,7 @@ def main():
 
     words = defaultdict(lambda: defaultdict(int))
     cells = 0
+    styles = defaultdict(lambda: {True: [], False: []})
     for path in sorted(DATA.rglob("*.csv")):
         table = path.relative_to(DATA).as_posix()
         columns = STORY_TEXT if table.startswith("Story/") else shown
@@ -90,6 +104,16 @@ def main():
                     if BAD_PIPE.search(text):
                         problems.append(f"Data/{table}, row {key}, {column}: has a | straight after a {{Token}}. Unreal reads that as a "
                                         "command, such as {DaysSurvived}|plural(one=day,other=days).")
+                    if table.startswith("Story/") and column == "Line" and AMOUNT_START.search(text):
+                        styles[row.get("Speaker")][takes_capital(text)].append(key)
+
+    for speaker, rows in styles.items():
+        if rows[True] and rows[False]:
+            odd, usual = sorted((True, False), key=lambda capital: len(rows[capital]))
+            for key in rows[odd]:
+                problems.append(f"Data/Story, row {key}: the game would write {{Amount}} as "
+                                f"\"{'A quarter' if odd else 'a quarter'}\", unlike {speaker}'s other lines. Start its sentences "
+                                f"with {'capitals' if usual else 'small letters'}, as {speaker} does elsewhere.")
 
     if "--count" in sys.argv[1:]:
         for table, by_version in sorted(words.items(), key=lambda item: -sum(item[1].values())):

@@ -6,11 +6,11 @@ The demo ships in English. This page is about not closing the door: a few habits
 
 ## The short version
 
-- **The tables are ready.** All 1,300 or so pieces of text a player can read sit in columns Unreal can translate. `python3 Tools/check-text.py` now checks that on every push, because the mistake is invisible in English.
+- **The tables are ready.** All 1,900 or so pieces of text a player can read sit in columns Unreal can translate. `python3 Tools/check-text.py` now checks that on every push, because the mistake is invisible in English.
 - **One plan had to change.** The phone log was going to keep finished English sentences on the server. That would fix one language into every save, and into every guest's phone in co-op. It has to keep *which line* and *which values*, and let each player's PC write the sentence. The build weeks and the multiplayer plan now say so.
 - **Row names are forever.** `Lenny_Order_01` is how Unreal will match a line to its translation. Never rename or reuse one.
 - **Two real bugs in the English turned up on the way.** Lenny's and Nadia's order texts would start with a small letter ("Good evening. a quarter of the Kevin please"), and Plumber could say "1 days". The second is fixed. The first needs one rule in the helper that fills in the words, now in week 13.
-- **Translating the whole demo would cost roughly $600 to $1,200 a language** at 2026 rates. Translate the store page first.
+- **Translating the whole demo would cost roughly $1,200 to $2,300 a language** at 2026 rates. Translate the store page first.
 
 ## How it works in Unreal, in plain words
 
@@ -37,10 +37,10 @@ It goes wrong in three ways, and all three look perfect in English:
 
 | What | Words |
 | --- | --- |
-| Dialogue, all six demo versions | 7,300 |
+| Dialogue, all six demo versions | 15,300 |
 | of which version one | 1,100 |
 | Everything a version one player can read, with menus, gear and settings | 1,600 |
-| The whole demo | 8,400 |
+| The whole demo | 16,500 |
 | Also in the tables but not in the demo (skills, contacts, the case) | 1,500 |
 
 ## The phone log keeps the line, not the sentence
@@ -69,12 +69,13 @@ One shared helper does it, using Unreal's **Format Text**. Never **Replace** on 
 | `{Time}`, `{WindowStart}` | the game's minute | **As Time** with the short style, and the **invariant** time zone. Otherwise Unreal shifts it to the player's own zone |
 | `{RentDay}`, `{InspectionDay}` | the day number | A small table of the seven day names |
 | `{Amount}`, `{BagWeight}` | a row of `DT_PackageSizes` | Its `DisplayName` |
-| `{DaysSurvived}`, `{VisitorsToday}` | a whole number | **As Number**, passed as a number so plurals work |
+| `{Weight}`, `{MemoryWeight}` | grams | **As Number** with one decimal place, put into a tiny line of its own, `{Number} g` |
+| `{DaysSurvived}`, `{VisitorsToday}`, `{MemoryMinutes}` | a whole number | **As Number**, passed as a number so plurals work |
 | `{ProductName}`, `{PlayerName}` | what the player typed | As it is |
 
 `As Time` gives "8:00 PM" in English, like the phone's status bar, where the notes say "8 p.m.". Take what Unreal gives.
 
-**The capital letter rule.** Bag sizes are written "a quarter", so a line that starts with `{Amount}` needs a capital, but not from Kai, who never uses one. The rule: *when a filled-in value starts a sentence, give it a capital, unless the line's own words have no capitals at all.* Tried on all 25 lines where it matters, it's right every time: capitals for Lenny's 10 and Nadia's 6, none for Kai's 9.
+**The capital letter rule.** Bag sizes are written "a quarter", so a line that starts with `{Amount}` needs a capital, but not from Kai, who never uses one. The rule: *when a filled-in value starts a sentence, give it a capital, unless some sentence in that line starts with a small letter, or the line's own words have no capitals at all.* The first half matters because Kai shouts now and then ("u left me on read. ME. {Amount} {Time}?"). Tried on all 218 lines where it matters, it's right every time: none for Kai's 50, capitals for everyone else. `Tools/check-text.py` tells you if a new line breaks the pattern.
 
 **MGMT shouts.** Mr. Pruitt writes in capitals, but `{RentDay}` arrives as "Sunday". Show his texts and notes with the text block's **Transform Policy: To Upper**, so the filled-in words shout too.
 
@@ -141,7 +142,7 @@ Do it again in week 23, when the menus exist, and before each demo version goes 
 Not before version 6. The order that wastes least:
 
 1. **The Steam page first.** A few hundred words, and wishlists by country show which languages are worth more. Steam lists the store page's languages and the game's languages separately, so the page can go first. Say plainly on it that the game is in English.
-2. **Freeze the script.** Every line changed after this is paid for twice.
+2. **Freeze the script.** Every line changed after this is paid for twice. Trim it first, too: version three's dialogue alone is more than half of the words, and nobody hears every line.
 3. **In Unreal:** **Tools → Localization Dashboard**. Under the **Game** target, tick to gather from text files and from packages, add a language, then **Gather Text**. **Export** gives a `.po` file, the format every translator works with. **Import** brings it back, and **Compile** makes it playable.
 4. **Send notes with it:** the Note column, the cast's voices from `DT_Characters`, and the [content rules](content-rules.md), which hold in every language. Get the store and legal text read by a second person.
 5. **Fonts.** Inter covers languages written in Latin, Greek and Cyrillic letters. Chinese, Japanese and Korean need a second font, added in the font asset with **Add Sub-Font Family** and a **Character Range**. Noto Sans CJK has the same free license as Inter, but the files are large. One **WBP_Text** widget means one place to change.
@@ -150,7 +151,7 @@ Not before version 6. The order that wastes least:
 
 **Which languages.** Simplified Chinese and Russian are the biggest after English on Steam. German, French, Spanish and Brazilian Portuguese are the usual next four. The wishlists decide. One caution: this is a game about growing and selling drugs, and some countries' stores or laws may keep it out whatever language it speaks. Check before paying.
 
-**What it costs.** Average 2026 rates per word from English are about $0.07 for Russian, $0.08 for Spanish and Brazilian Portuguese, $0.10 for French and Simplified Chinese, $0.11 for German and $0.14 for Japanese ([Alconost, 3,200 projects](https://alconost.com/en/blog/localization-cost)). For the demo's 8,400 words that's about $590 for Russian, $840 for Chinese and $1,180 for Japanese, before checking it in the game. Dialogue with jokes can cost more than average.
+**What it costs.** Average 2026 rates per word from English are about $0.07 for Russian, $0.08 for Spanish and Brazilian Portuguese, $0.10 for French and Simplified Chinese, $0.11 for German and $0.14 for Japanese ([Alconost, 3,200 projects](https://alconost.com/en/blog/localization-cost)). For the demo's 16,500 words that's about $1,150 for Russian, $1,650 for Chinese and $2,310 for Japanese, before checking it in the game. Dialogue with jokes can cost more than average.
 
 **Machine translation** is tempting for lines like these, and players notice: the humor is the first thing to go. If it's ever used, Steam's AI disclosure on the store page has to say so.
 

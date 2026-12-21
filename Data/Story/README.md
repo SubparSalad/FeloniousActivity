@@ -28,6 +28,7 @@ When saving from a spreadsheet, keep the file as CSV in UTF-8, with commas betwe
 Each row of `DT_StoryScenes.csv` is one line. Rows with the same **Scene** sit together and play from the first row down.
 
 - **Starting:** a scene plays once, the first time the event in **StartsOn** happens on or after **Day**, and only if the story flag in **OnlyIf** is set. These three go on the scene's first row only. A scene with no StartsOn is started by a prop or another system by name, like the welcome note on the fridge.
+- **Sharing a moment:** when several scenes start on the same event, they play one after another in the table's order.
 - **Moving on:** after a row, the scene goes to the row in **Next**. An empty Next ends the scene.
 - **Choices:** a row with **Choice1** to **Choice3** shows those as buttons instead of moving on. Each choice says where it goes in **Choice1Next** to **Choice3Next**; empty means the scene ends. A choice in brackets, like *(Pay {Rent})*, is an action, not something Ash says.
 - **Events:** when a row plays, the event in **Event** goes out on the game's shared event list. `Story.` events are story flags that later scenes check with OnlyIf. The others ask a system to act, such as `Order.Requested` (Speaker is the customer) or `Rent.Pay`. The server checks and applies them, so the dialogue never moves money itself.
@@ -40,9 +41,9 @@ Each row of `DT_StoryScenes.csv` is one line. Rows with the same **Scene** sit t
 
 The situations version one needs, for each of Lenny, Kai and Nadia: `FirstOrder`, `Order`, `Declined`, `DoorHello`, `Haggle`, `MetInMiddle`, `HeldPays`, `HeldLeaves`, `TooExpensive`, `Thanks`, `LightBag` and `HeavyBag`. Plus each regular's `NoAnswer` text when they give up knocking, Pruitt's `RentReminder` and `RentTaken`, and the Narrator's `NamePrompt`, `NameRefused`, `EvictedPlain` and day summaries. The day summary shows two lines: a money line (`Summary_FirstDay`, `Summary_GoodDay`, `Summary_NoSales`, `Summary_Shorted`, `Summary_RentTomorrow`, `Summary_RentPaid`) and, when something is wrong with the plant or it's ready, a plant line (`Summary_PlantDied`, `Summary_NothingPlanted`, `Summary_PlantReady`, `Summary_Burned`, `Summary_Soggy`, `Summary_Thirsty`, `Summary_Stretching`, picked in that order), plus `Summary_PassedOut` when nobody went to bed. [The first ten minutes](../../docs/first-ten-minutes.md) says when each one shows.
 
-Version 3, regulars who remember, adds `Waiting` (a text from outside the door), `GaveUp`, `AsksCredit`, `CreditRefused`, `Referral` and `Tip`, and the memory lines: `OrderAfterLightBag`, `OrderAfterGoodBag`, `OrderAfterLate`, `OrderAfterPriceRise` and `OrderAfterCredit` for order texts (with `{Amount}` and `{Time}` like `Order`), and `DoorAfterLightBag`, `DoorAfterGoodBag`, `DoorAfterLate` and `DoorAfterCredit` for the hello at the door. A memory line replaces the regular's usual `Order` or `DoorHello` line while the memory is vivid; which memory picks which situation is the `OrderLine` and `DoorLine` of `Economy/DT_TrustEvents.csv`. A regular with no line for a situation just says their usual line, so a new character only needs the lines that suit them (Nadia never asks for credit, so she has no credit lines).
-
 Version two adds the heat lines in [How heat plays](#how-heat-plays): Doreen's `Comment_` lines and `PatrolSeen`, Coombs's `CallAbout_`, `KnockAgain`, `IgnoredAgain` and `CleanAgain`, the Player's `PatrolOutside` and `Hiding` thoughts, the Narrator's `GaveAway_` lines and a summary line for each close call.
+
+Version three adds everything a regular says once they remember you, in [How remembering plays](#how-remembering-plays).
 
 ## How heat plays
 
@@ -62,6 +63,55 @@ Heat is version 2 of the demo, "Someone is watching". The heat model in `Plugins
 Other systems report heat to the model from what the dialogue sends: a sale and a knock at the door (the economy), a high electric bill (`Power.Bill.High`, the `PowerBillSpike` row), Sal seeing the closet (the visit that plays `Repairman_Seen`, the `RepairmanSeesGrow` row), and the inspection (`Building.Inspection.Done` with smell, or `Building.Inspection.GrowSeen`, both the `LandlordSmellsGrow` row).
 
 `python3 Tools/story.py check` makes sure every cause has its lines. It fails if a row of `DT_HeatEvents` has no `GaveAway_` or `CallAbout_` line, if a cause a neighbor notices (`NoticedBy` Neighbor) has no Doreen `Comment_` line at the door and as a note, if a heat level's response has no summary line or starts no scene, or if a `Heat.Noticed.` event names a row that doesn't exist. A new cause of heat needs code first (ask Claude), and then its lines.
+
+## How remembering plays
+
+Version 3 of the demo is "Customers who remember": a regular acts differently on day 5 because of day 2. The memory code in `Plugins/FeloniousSim` keeps a diary for each regular. Each thing they can remember is a row of `Data/Economy/DT_TrustEvents.csv`, such as `LightBag` or `MissedMeeting`, and it changes two things about what they say.
+
+**What they bring up.** While a memory is vivid, the regular's next order text or hello at the door is about it instead of the usual `Order` or `DoorHello`. The row's `OrderLine` and `DoorLine` name the situation:
+
+| They remember | Next order text | Next hello at the door |
+| --- | --- | --- |
+| A light bag | `OrderAfterLightBag` | `DoorAfterLightBag` |
+| A generous bag, or a better grade than last time | `OrderAfterGoodBag` | `DoorAfterGoodBag` |
+| A worse grade than last time | `OrderAfterWorseBag` | usual |
+| Waiting a long time at the door | `OrderAfterLate` | `DoorAfterLate` |
+| Nobody opening at all | `OrderAfterMissed` | `DoorAfterMissed` |
+| Being sent home without a sale | `OrderAfterSentAway` | `DoorAfterSentAway` |
+| An order text you never answered | `OrderAfterNoReply` | usual |
+| A higher price | `OrderAfterPriceRise` | usual |
+| Credit, while they still owe it | `OrderAfterCredit` | `DoorAfterCredit` |
+| Being refused credit | `OrderAfterNoCredit` | usual |
+| A bad batch | `OrderAfterBadBatch` | `DoorAfterBadBatch` |
+
+A right-sized bag, opening on time, a lower price and a slow reply are too small for a line of their own. They still move trust, and the notebook writes them down.
+
+**How warm they are.** Any situation can have two more versions, ending in `_Wary` and `_Loyal`. The game looks for the one that matches how the regular feels about you now, such as `OrderAfterLate_Wary`, and falls back to the plain one. Wary and loyal are measured from where each regular started (`StartingTrust` in `DT_Customers`), not from one number for everybody, because Tobes starts at 20 and Kai at 55: 8 points below their start is wary, 8 above is loyal.
+
+**Numbers they quote.** `{MemoryWeight}` is what the remembered bag weighed and `{MemoryMinutes}` is how long they stood outside, so Nadia can say the exact figure three days later. Use them only in lines for a memory that has that number; the check fails otherwise.
+
+Every order text has `{Amount}` and `{Time}` in it, whatever else it says, because it's still the order.
+
+The other lines version three needs for each regular: `OrderWindow` (an order with a meeting window), `Waiting` (a text from outside the door), `GaveUp`, `Tip`, `BadBatch` (the text when a bag makes them sick) and `StopsTexting` (their goodbye, when trust falls so low that they stop ordering). `AsksCredit` and `CreditRefused` are for the ones who ask for credit, which Nadia never does. `Referral` is the text from whoever sends a friend. A friend's first text is `FirstOrder`, unless they've already been at the door, like Tobes when Kai brings him along.
+
+| When this happens | Event it sends | What plays |
+| --- | --- | --- |
+| A regular remembers something new | `Customer.` plus their DT_Customers row, `.Remembers.` and the DT_TrustEvents row, such as `Customer.Lenny.Remembers.LightBag`. It stays set as a flag until they forget. The same event goes out with `Anyone` in place of the name | Word of mouth the player can hear (#21): `Kai_HeardLight` and `Kai_HeardGood` about Lenny, `Nadia_AboutWren`. Plumber's lessons: `Plumber_MissedDoor`, `Plumber_Book` for the first credit, `Plumber_BatchSold` |
+| A regular's trust turns loyal | `Customer.` plus the name and `.Loyal`, and the same with `Anyone` | `Plumber_Regulars`, the first time |
+| A regular stops texting | `Customer.` plus the name and `.Left`, and the same with `Anyone` | Their `StopsTexting` line, and `Plumber_LostOne` the first time |
+| Kai offers to bring Tobes (`Kai_PlusOne`) | `Story.Stranger.Coming` | `Stranger_Door` that evening. From then on Tobes is a regular like the others, and the memory code doesn't send him a second time. If he hears about you from Kai first, he just starts texting |
+| The player spots a fake bill while the buyer is still at the door | `Cash.Fake.Spotted` | `Stranger_FakeBill` (only Tobes pays with fakes), then `Kai_FakeBill` the next morning if the player says something |
+| The player finds a fake later, or takes it anyway | `Cash.Fake.Found` | `Plumber_FakeBill` |
+| Lenny's knock on day 10 or later | `Visitor.Arrived.Lenny` | `Lenny_Trouble` (#204), once. Helping him or sending him home ends the visit with no sale and isn't a `SentAway`. Selling to him goes on as usual and reports the `CustomerInTrouble` row of `DT_HeatEvents`. Each choice has its own next morning |
+| A harvest turns out bad | `Product.Batch.Bad` | `Batch_Bad` (#133): throw it out, or bag it and every buyer remembers `SoldBadBatch` |
+
+**Not built yet:** the plant model has no mold until version 4, so nothing sends `Product.Batch.Bad`. The lines and scenes are ready for it. If version 3 should have bad batches before then, the simplest cause is a pot that was soggy at harvest.
+
+**The notebook and the calendar.** The notebook of who owes what (#228) is in Ash's handwriting. It writes the Player's `Notebook_` line for each thing a regular will remember (`Notebook_LightBag`, `Notebook_GaveCredit`), `Notebook_PaidBack`, `Notebook_StoppedTexting`, and on its first page a `NotebookAbout_` line for each person who has bought here. It tells the player what each regular knows without showing a trust number. The calendar (#303) uses the Narrator's `Calendar_` lines.
+
+**Mitch remembers nothing.** The undercover buyer (`bIsUndercover`) has no memory lines on purpose. Short his bag or leave him in the hallway and he never mentions it. Everyone else in the building would, so his silence is one of his tells.
+
+`python3 Tools/story.py check` makes sure nobody goes blank. It fails if a regular has no line for something they can remember, at any of the three trust levels; if an order text has no `{Amount}` or `{Time}`; if a line quotes a number its memory doesn't have; if a row of `DT_TrustEvents` has no `Notebook_` line; or if a `Customer.` event names a person or a memory that doesn't exist. A new regular needs the same set of lines, and the check lists the ones that are missing.
 
 ## Versions
 

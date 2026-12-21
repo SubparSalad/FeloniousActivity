@@ -179,7 +179,7 @@ Valve says the smallest character on screen must never drop below 9 px at 1280 Ã
 
 Version one has no voices, so captions *are* the dialogue.
 
-- **Length.** Guidelines ask for at most about 40 characters a line and two lines, three at a push ([Xbox guideline 104](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/104)). Version one's 38 door lines all fit in three (3 take one line, 28 take two, 7 take three). In the whole demo, 7 of 215 need four or more. `WBP_Captions` should split a long line into pages at a sentence end, not shrink it.
+- **Length.** Guidelines ask for at most about 40 characters a line and two lines, three at a push ([Xbox guideline 104](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/104)). Version one's 38 door lines all fit in three (3 take one line, 29 take two, 6 take three). In the whole demo, 9 of 346 need four or more. `WBP_Captions` should split a long line into pages at a sentence end, not shrink it.
 - **How long they stay.** Work it out from the line, never a fixed number of seconds: about one second, plus one for every 15 characters, times the **Caption time** setting. That gives Lenny's coupon line about 7 seconds. Keep both numbers as variables on `WBP_Captions` so they can be tuned.
 - **Choices wait.** Hold your price or Meet in the middle has no timer. Keep it that way: Steam's **Playable at Your Own Pace** tag asks for exactly that.
 - **Name first.** The speaker's name comes first, in capitals. A color per speaker is fine as an extra, never alone.
