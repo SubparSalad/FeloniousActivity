@@ -23,7 +23,7 @@ Version one's day is 15 real minutes long (`RealMinutesPerGameDay` in `DT_GameRu
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Game clock, day 1 | 7:00 a.m. | 8:36 | 10:12 | 11:48 | 1:24 p.m. | 3:00 | 4:36 | 6:00 | 7:48 | 10:00 | 11:00 |
 
-The week-one playthrough (PR 15) measured about one minute of chores in days 1 to 4, so the plant's chores fill only the start of this window. The pacing work recommends two things for the rest, and the director decides: a small jar of product on the shelf, so a whole sale can happen on the evening of day 1, and sleep as the way to skip a quiet stretch. Both paths are covered here: [without the jar](#beat-by-beat-without-a-starter-stash) and [with it](#if-the-starter-stash-goes-in), and the sleep hint is in [the nudges](#nudges-for-a-player-who-stalls).
+The week-one playthrough (PR 15) measured about one minute of chores in days 1 to 4, so the plant's chores fill only the start of this window. The pacing work recommends two things for the rest, and the director decides: a small jar of product in the closet, so a whole sale can happen on the evening of day 1, and sleep as the way to skip a quiet stretch. Both paths are covered here: [without the jar](#beat-by-beat-without-a-starter-stash) and [with it](#if-the-starter-stash-goes-in), and the sleep hint is in [the nudges](#nudges-for-a-player-who-stalls).
 
 The fun check tells testers only that rent is due and then watches without helping. The [similar-games research](research/similar-games.md) found a thin tutorial among the top complaints of a crime game with 33% positive reviews. So these ten minutes have to carry a stranger from a bare room to a planted, lit, watered seed and a first night's sleep with no help at all. If they don't, the fun check measures confusion instead of fun.
 
@@ -50,7 +50,7 @@ The player wakes on the mattress (the host's start point, tagged `Host`), sittin
 - **The lamp's cord,** running from an outlet on the window wall along the floor and under the closet door, which leads the eye to the closet.
 - **Out of frame, one turn away:** the front door, and the cash jar on the shelf by its latch side with the starting $60 (`StartingCashUSD`) in the bottom. Against the rent on the note, the jar shows how far there is to go.
 
-The positions are in the room layout (from [Lay out the demo room](https://claude.ai/code/project/chan_015x7V93tZq3mJE9Bd72uo1S?thread=cmsg_015x7V93tZq3mJE9Bd72uo1S2mZ51iCApqhefNCxQfD2yZ)). The spawn faces the closet, with the door ajar about 70 degrees so the pot and the starter-kit box are in plain view, and the table and phone about 33 degrees to the left. The clock hangs on the closet's front wall, face-on from the mattress and in reach of a glance from the plant. The watering can starts at the table's closet end, about 2 m from the pot.
+The positions are in [the studio layout](level/studio-layout.md). The spawn faces the closet, with the door ajar about 70 degrees so the pot and the starter-kit box are in plain view, and the table and phone about 33 degrees to the left. The clock hangs on the closet's front wall, face-on from the mattress and in reach of a glance from the plant. The watering can starts at the table's closet end, about 2 m from the pot.
 
 No text appears until the player looks at something they can use.
 
@@ -83,11 +83,11 @@ Twelve beats, six new actions (open, pick up, use what you hold, pour, the lamp 
 
 ## If the starter stash goes in
 
-The pacing work recommends a jar of about 8 g of product on the shelf, using the `FrontedProductGrams` column of the `VersionOne` rules (0 today; `FrontedDebtUSD` stays 0, so nobody is owed for it). Its label already says Plumber's Choice. In their runs Lenny's first text lands late in the morning of day 1 and he knocks that evening, with a median first sale at 7.5 real minutes (one run: the text at 11:10 a.m., the knock at 9 p.m.). So the scale and the door get taught on the evening of day 1, inside the first ten minutes. The director decides whether it goes in. These beats slot into the afternoon and evening (beat 9). They also describe the first sale on any later day, because the same events start them whichever day it is.
+The pacing work recommends a jar of about 8 g of product in the closet, using the `FrontedProductGrams` column of the `VersionOne` rules (0 today; `FrontedDebtUSD` stays 0, so nobody is owed for it). Its label already says Plumber's Choice. In their runs Lenny's first text lands late in the morning of day 1 and he knocks that evening, with a median first sale at 7.5 real minutes (one run: the text at 11:10 a.m., the knock at 9 p.m.). So the scale and the door get taught on the evening of day 1, inside the first ten minutes. The director decides whether it goes in. These beats slot into the afternoon and evening (beat 9). They also describe the first sale on any later day, because the same events start them whichever day it is.
 
 | # | When (real, game) | What happens | What it teaches | How the world teaches it | Prompt | Event |
 | --- | --- | --- | --- | --- | --- | --- |
-| S1 | with beat 3 | The jar is on the closet shelf, labelled Plumber's Choice | There's something to sell already | It sits beside the seed packet, so it's found with the kit | "E  Pick up" | |
+| S1 | with beat 3 | The jar is in the closet, labelled Plumber's Choice | There's something to sell already | It sits on the starter-kit box beside the seed packet, so it's found with the kit | "E  Pick up" | |
 | S2 | late morning, about 2:40 (11:10 a.m. in one run) | **The phone buzzes** | Texts come to the phone on the table | The phone rattles on the table and its screen lights up. If nobody picks it up, it buzzes again once each game hour, up to three times | "E  Pick up" | `Order.Requested` |
 | S3 | straight after | Read the order: Lenny's or Kai's first text, then Accept or Decline | Orders have an amount and a time | The phone opens straight to the newest unread text, with the amount ("one bag") and a time that evening. Accept shows that time again | Phone buttons | `Order.Accepted` |
 | S4 | about 3:30 to 6:00 | Weigh and bag at the table | Bag sizes, the scale, sealing | With the stash jar carried to the table, the scale stops being greyed. Pick the bag size on the scale: the scale's own display shows the target weight for that size. Add and take pinches; the scale beeps when it's exact. Hold to seal | "LMB  Add", "RMB  Take back", "1 to 3  Bag size", "Hold F  Seal" (from the HUD spec) | |
@@ -224,13 +224,13 @@ Small additions to features that are already in [the build order](one-room-demo.
 
 | Feature | What onboarding adds | Add to its **Done when** |
 | --- | --- | --- |
-| 1. The studio and its closet | Host start beside the mattress facing the closet; Guest start inside the door; the closet door starts ajar; the welcome note on the fridge in the first view; the jar visible from the door; a tap to fill the can (version one's room list has no sink, and the can needs refilling) | The first frame shows the closet's light, the table and the clock |
+| 1. The studio and its closet | Host start beside the mattress facing the closet; Guest start inside the door; the closet door starts ajar; the welcome note on the fridge in the first view; the jar visible from the door; the sink on the counter, where the can is filled (the leak under it stays a version 2 beat) | The first frame shows the closet's light, the table and the clock |
 | 2. Pick up and use | The prompt with key and verb, the greyed reason and the first-use second line, each player's own. E picks up and puts down, LMB uses what you hold | Looking at the scale with nothing to weigh shows "Nothing to weigh yet". The second line shows until that player has done the action once |
 | 3. Time passes | Waking facing the closet every morning; `PassOutHour` | Staying up past 2 a.m. ends the day with the passed-out line |
 | 4. One plant | Soil and seed as two uses; the sprout's crack and leaves; the leftover seeds on the shelf | The sprout appears about two real minutes after planting, with a sound |
 | 5. Plant health | Soil color follows the pot's water. Soaked and thirsty look different in the soil, while the leaves droop for both | Standing at the closet door, a tester can tell a soaked pot from a dry one without picking it up |
 | 6. Watering by hand | The drip and puddle at full; the `StartWater` decision | Pouring into a full pot drips straight away |
-| 7. The lamp | Starts on at 80 cm above the soil; the light pool sized from `BestDistanceCm` and `BurnDistanceCm` | The pool covers the plant at the best distance and turns harsh below the burn distance |
+| 7. The lamp | Starts on at 80 cm above the soil, on a chain that travels 25 to 140 cm; the light pool sized from `BestDistanceCm` and `BurnDistanceCm` | The pool covers the plant at the best distance and turns harsh below the burn distance |
 | 8. Harvest and trim | "Harvest (early)" while flowering; the "ready" plant line | |
 | 9. The scale and the bags | The target for the picked bag size shown beside the reading; the beep at exact | Player 2 can read the weight off the scale model (already in the screens spec) |
 | 10. Name your product | The prompt on the first sealed bag of the player's own harvest only | |
@@ -301,6 +301,5 @@ The plant lines come from the plant's state at bedtime: no plant; the plant mode
 | --- | --- |
 | `StartWater` 0.4 for version one | The director (asked separately) |
 | Does the 8 g jar of Plumber's Choice go in, and is sleep the way to skip a wait? | The director, from the pacing work's proposal |
-| Where does the tap go, and how far does the lamp chain travel (at least 25 to 110 cm above the soil)? | The room layout |
 | The server-side phone log ([issue 23](https://github.com/SubparSalad/FeloniousActivity/issues/23)) | The multiplayer plan |
 | The lamp starts on in version one. When the electric bill (version 2), Plumber's lamp text (version 3) and strains that need dark hours (version 4, see [hours in the day](mechanics/08-hours-in-the-day.md)) give the switch a reason, should it start off again? Plumber's `Tut_Water` starts on `Grow.Lamp.On`, which never fires if the lamp is already on | Whoever builds version 3's tutorial texts |
