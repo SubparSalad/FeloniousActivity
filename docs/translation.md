@@ -41,7 +41,7 @@ It goes wrong in three ways, and all three look perfect in English:
 | of which version one | 1,100 |
 | Everything a version one player can read, with menus, gear and settings | 1,600 |
 | The whole demo | 16,500 |
-| Also in the tables but not in the demo (skills, contacts, the town, the case and what follows an arrest) | 6,200 |
+| Also in the tables but not in the demo (skills, contacts, the town, rivals, the case and what follows an arrest) | 6,400 |
 
 ## The phone log keeps the line, not the sentence
 
