@@ -14,6 +14,7 @@ Changes collect under **Unreleased** until a build is made. Then that heading be
 
 ### Added
 
+- A balance sweep for the tuning week (`bash Tools/balance-sweep.sh`): it changes one of version one's main numbers at a time, and every pair of them, on scratch copies of the tables (starting cash, rent, prices, how often regulars order, when they start texting, plant yield, grow speed and day length), plays 100 first weeks per kind of player for each, and writes a readable report (`docs/balance/week-one.md`) and an interactive page that works on a phone. `--try` tests any mix of numbers without touching a table.
 - Crafting rules, not in the game yet: one recipe system for everything the player makes, starting with version one's hand trim and bagging. Weigh with handfuls, pinches and crumbs on a pocket scale that rounds to a tenth of a gram, and every sealed bag remembers its true weight, so a light bag is caught later. Recipes, steps and grab sizes live in data tables, with rows ready for a floorboard stash (version 2), smell-proof bags (version 4) and cooking on a hot plate (version 5). Automatic tests weigh hundreds of bags on every push.
 - The one-room demo's story and dialogue: three regulars, the landlord, the neighbor, the contact's text-message tutorial, Mom's voicemails, and the moving-up, evicted and caught endings, as data tables in `Data/Story/` with a readable script and a checker (`Tools/story.py`).
 - Repository set up: README, roadmap, content rules, setup and workflow guides, patch notes template and this changelog.
