@@ -31,7 +31,7 @@ Each one passes three tests:
 2. **It ties systems together.** Every mechanic here reads from at least one other system and feeds at least one more, through the shared event list.
 3. **A beginner can build the first cut.** The simulation parts are plain C++ that automated tests can run without graphics, and every number is in a data table.
 
-They also line up with what the similar-games research found (its full write-up is coming to `docs/research/similar-games.md` from that thread's pull request):
+They also line up with what the [similar-games research](../research/similar-games.md) found:
 
 | What the research found | Mechanics that answer it |
 | --- | --- |
@@ -95,7 +95,7 @@ That keeps the roadmap's dates: every mechanic fits inside a version that is alr
 
 ## Not here
 
-- **Crafting.** Another thread owns the crafting system. The crafting ideas that came up while writing these (hiding spots as recipes, a maker's mark that forensics can match, props that back a lie, repairs, cash bricks) went to that thread.
+- **Crafting.** The crafting system is designed on its own: its recipes and rules are in [the crafting tables](../../Data/README.md#crafting) and its model is in the [simulation plugin](../../Plugins/FeloniousSim/README.md). The crafting ideas that came up while writing these (hiding spots as recipes, a maker's mark that forensics can match, props that back a lie, repairs, cash bricks) belong there.
 - **The law side's own mechanics.** Leads, case files, warrants, court and prison are already worked out in the law design. M3 and M4 feed it rather than repeat it.
 
 ## Content rules

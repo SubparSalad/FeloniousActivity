@@ -33,7 +33,7 @@ GitHub runs it with `--check` on every pull request, so this page, the pictures 
 
 - **Centimeters,** as in Unreal. X and Y are across the floor and Z is up. The middle of the studio's floor is (0, 0, 0), and the floor's top is at Z 0, exactly as [session 12](../guides/first-month/week-3.md#session-12-floor-walls-and-ceiling) sets it up.
 - **Location, Rotation and Scale** are the three rows of the **Transform** section in the Details panel. Rotation's three boxes are X, Y and Z: roll, pitch and yaw. Almost everything here only turns on Z (yaw). A positive yaw turns something from +X toward +Y.
-- **Cubes** from Quick Add are 100 cm on each side with their pivot in the middle, so Scale 1.2 makes a side 120 cm. **Models** from PR 7 are real size, so their Scale is 1 unless the table says otherwise. Their pivots are listed in [SourceArt/README.md](../../SourceArt/README.md#gray-box-models).
+- **Cubes** from Quick Add are 100 cm on each side with their pivot in the middle, so Scale 1.2 makes a side 120 cm. **Models** from `SourceArt/` are real size, so their Scale is 1 unless the table says otherwise. Their pivots are listed in [SourceArt/README.md](../../SourceArt/README.md#gray-box-models).
 - **North, east, south and west** are only names, kept from week 3: `Wall_North` is the wall at +Y (the window wall) and `Wall_East` is at +X (the closet and kitchenette wall). They are not a real compass and don't match the editor's views.
 - **The pictures are drawn the way Unreal 5.6 and later show the Top view:** +X points down the page and +Y points left. If your Top view is turned another way, turn the picture until its axis arrows match the ones in the viewport's corner.
 - **The v column** is the version that needs the thing. Build the 1s now. A 2 or a 5 is a spot kept free for later; skip it for now.
@@ -385,7 +385,7 @@ These are yours. The layout works either way; the script will tell you if a chan
 ## Where the numbers come from
 
 - The room's sizes and the shell's numbers: [week 3](../guides/first-month/week-3.md) of the first month, unchanged.
-- The models' sizes and pivots: PR 7's [`Tools/make-graybox-meshes.py`](../../Tools/make-graybox-meshes.py) and [SourceArt/README.md](../../SourceArt/README.md).
+- The models' sizes and pivots: [`Tools/make-graybox-meshes.py`](../../Tools/make-graybox-meshes.py) and [SourceArt/README.md](../../SourceArt/README.md).
 - The lamp's distances: `DT_Equipment`, row `Lamp_GC75`. The plant heights: the four stage models. The lamp's starting height and travel: [the first ten minutes](../first-ten-minutes.md#measured-what-first-timer-habits-do-to-the-first-harvest), measured with the plant model.
 - The player's size: the character from session 15 (35 cm radius, 176 cm tall, eyes at 165 cm), Unreal's Character Movement defaults (600 cm/s walk, 45 cm step) and its default 90 degree field of view.
 - Day and night hours: `DT_GameRules`, row `VersionOne`.

@@ -135,6 +135,8 @@ A new heat event, witness (`NoticedBy`) or response (`ResponseEvent`) needs code
 
 These are the targets from [docs/one-room-demo.md](../docs/one-room-demo.md) and what the simulations say about them. The first-week numbers come from the selling model's test, which plays 100 first weeks with the real plant model (`VersionOne` rules, Short Notice under the starter lamp), from planting to the morning after rent. `bash Tools/test-sim.sh` prints them again after any change to these tables.
 
+This test's *careless* plant isn't the *careless* player of the week playthrough and the balance sweep. Here only the growing is careless: the plant still makes about 14 g, and every bag is weighed and sold well. The careless player also looks at the plant less, trims badly and rushes the scale, ends up with about 9 g and never pays the first rent.
+
 To see what a number does before changing it, `bash Tools/balance-sweep.sh` plays the same first week with each of the main numbers moved up and down, alone and in pairs, and writes the results to [docs/balance/week-one.md](../docs/balance/week-one.md) and an interactive page. `bash Tools/balance-sweep.sh --try GrowSpeed=24 --try FirstText=4` tries one mix of numbers. The numbers it moves are listed in `Tools/balance/levers.csv`; add a row there to sweep another one.
 
 | Target | What the numbers give |
