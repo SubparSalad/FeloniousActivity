@@ -59,6 +59,7 @@ CHOICES = (("Choice1", "Choice1Next"), ("Choice2", "Choice2Next"), ("Choice3", "
 VERSIONS = range(1, 7)
 ROW_NAME = re.compile(r"^[A-Za-z][A-Za-z0-9_]*$")
 TAG = re.compile(r"^[A-Z][A-Za-z0-9]*(\.[A-Z][A-Za-z0-9]*)+$")
+PLAYER_NAME = ""  # the player character's default name; lines must use {PlayerName} instead
 TOKEN = re.compile(r"\{([^{}]*)\}")
 MAX_CHOICE = 40     # characters: a choice has to fit on a button
 MAX_LINE = 240      # characters: longer than this is hard to read in one bubble or subtitle
@@ -151,6 +152,8 @@ def check_text(row: dict[str, str], field: str, tokens: dict[str, dict[str, str]
         warn(row["_where"], "has an emoji or symbol the game font may not draw")
     if "  " in value:
         warn(row["_where"], f"double space in {field}")
+    if PLAYER_NAME and re.search(rf"\b{re.escape(PLAYER_NAME)}\b", value, re.IGNORECASE):
+        problem(row["_where"], f"write {{PlayerName}}, not {PLAYER_NAME}, so a player who renames the character still fits the line")
 
 
 def check_tag(row: dict[str, str], field: str) -> None:
@@ -172,6 +175,8 @@ def load() -> tuple[list, list, list, dict]:
 
 
 def check(characters, scenes, barks, tokens) -> None:
+    global PLAYER_NAME
+    PLAYER_NAME = next((row["DisplayName"] for row in characters if row["Name"] == "Player"), "")
     check_names(characters, "DT_Characters")
     check_names(scenes, "DT_StoryScenes")
     check_names(barks, "DT_Barks")

@@ -72,6 +72,7 @@ To make the event names real Gameplay Tags, open **Project Settings → Gameplay
 
 Every line here was checked against the [content rules](../../docs/content-rules.md). The build script checks what a script can: every character is 18 or older, every token exists, every choice fits on a button and no line uses an emoji the game font may not draw. The rest is on whoever writes the line:
 
+- Players will be able to rename and redesign Ash (stage 3). Write `{PlayerName}` instead of Ash, and never give Ash a gender or describe Ash's looks. The build script catches the name.
 - No real brands, places, agencies or people. The city is Corvale, the building is the Halcyon and the police are the Corvale County Sheriff's Office.
 - Nobody, Ash included, gains anything from using product. Customers use off screen. Plumber's rule 5 says it out loud.
 - The costs are shown, never preached: Lenny's sister, Mom's questions, the record in the caught ending.

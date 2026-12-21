@@ -64,7 +64,7 @@ Tut_Door_02,Tut_Door,Text,Plumber,i gave your number to somebody. Lenny. he's ha
 Tut_Door_03,Tut_Door,Text,Plumber,"rule 4. you sell through the door, chain on. window first, then peephole. two looks are free. nobody comes in. nobody",,Why nobody?,Tut_Door_04,Got it,Tut_Door_05,,,,,,,3,
 Tut_Door_04,Tut_Door,Text,Plumber,"because a room tells on you. the smell, the lamp, the plant. a door only tells them you have a door",Tut_Door_05,,,,,,,,,,,3,
 Tut_Door_05,Tut_Door,Text,Plumber,"rule 5. don't smoke the product. you're running a business, not a party",,,,,,,,Story.Tutorial.RulesDone,,,,3,
-Lenny_First_01,Lenny_First,Text,Lenny,Hello this is Lenny. Plumber gave me your number. He said you are the new guy. Or gal. He did not specify. - Lenny,,It's me. What do you need?,Lenny_First_04,Wrong number,Lenny_First_02,,,,,Story.Tutorial.RulesDone,,3,
+Lenny_First_01,Lenny_First,Text,Lenny,Hello this is Lenny. Plumber gave me your number. He said you are the new guy. Or gal. Or whoever. He did not specify. - Lenny,,It's me. What do you need?,Lenny_First_04,Wrong number,Lenny_First_02,,,,,Story.Tutorial.RulesDone,,3,
 Lenny_First_02,Lenny_First,Text,Lenny,"Plumber said you would say that. He said to say ""the pipes are fine."" The pipes are fine. - Lenny",,...okay. What do you need?,Lenny_First_04,The pipes are fine,Lenny_First_03,,,,,,,3,
 Lenny_First_03,Lenny_First,Text,Lenny,Great. I did not know what that meant. I still don't. - Lenny,Lenny_First_04,,,,,,,,,,,3,
 Lenny_First_04,Lenny_First,Text,Lenny,One bag of the {ProductName} please. What a name. LOL - Lenny,Lenny_First_05,,,,,,,,,,,3,
@@ -80,10 +80,10 @@ Tut_CloseCall_01,Tut_CloseCall,Text,Plumber,car out front? relax. they slow down
 Tut_CloseCall_02,Tut_CloseCall,Text,Plumber,but no sales for a bit. closet shut. fan stays on,Tut_CloseCall_03,,,,,,,,,,,3,
 Tut_CloseCall_03,Tut_CloseCall,Text,Plumber,rule 6. it's never the first time a car goes by. it's the third time the same car comes back,,How many times has it been?,Tut_CloseCall_04,Noted,,,,,,,,3,
 Tut_CloseCall_04,Tut_CloseCall,Text,Plumber,once. you're fine. probably,,,,,,,,,,,,3,
-Kai_Hello_01,Kai_Hello,Text,Kai,ASH,Kai_Hello_02,,,,,,,,2,Time.Morning,Story.FirstSale.Done,3,
-Kai_Hello_02,Kai_Hello,Text,Kai,"why is a 58 year old man named lenny at the bus stop telling everyone you're ""the guy"" now",,I don't know a Lenny,Kai_Hello_03,Lenny talks a lot,Kai_Hello_04,,,,,,,3,
+Kai_Hello_01,Kai_Hello,Text,Kai,{PlayerName}!!!,Kai_Hello_02,,,,,,,,2,Time.Morning,Story.FirstSale.Done,3,
+Kai_Hello_02,Kai_Hello,Text,Kai,"why is a 58 year old man named lenny at the bus stop telling everyone you're ""the new guy or gal or whoever"" now",,I don't know a Lenny,Kai_Hello_03,Lenny talks a lot,Kai_Hello_04,,,,,,,3,
 Kai_Hello_03,Kai_Hello,Text,Kai,"he described your door. in detail. he said it has ""a nice peephole""",Kai_Hello_04,,,,,,,,,,,3,
-Kai_Hello_04,Kai_Hello,Text,Kai,bro we got laid off by the same robot three weeks ago and now you have a BUSINESS,Kai_Hello_05,,,,,,,,,,,3,
+Kai_Hello_04,Kai_Hello,Text,Kai,yo we got laid off by the same robot three weeks ago and now you have a BUSINESS,Kai_Hello_05,,,,,,,,,,,3,
 Kai_Hello_05,Kai_Hello,Text,Kai,i'm proud of you. also i need a bag. also what's it called,Kai_Hello_06,,,,,,,,,,,3,
 Kai_Hello_06,Kai_Hello,Text,Player,{ProductName},Kai_Hello_07,,,,,,,,,,,3,
 Kai_Hello_07,Kai_Hello,Text,Kai,{ProductName}?? that's hard. that's so hard. i'm telling everybody,,Please don't tell everybody,Kai_Hello_08,Tell everybody,Kai_Hello_09,,,Story.Kai.Met,,,,3,
@@ -94,7 +94,7 @@ Kai_FirstDoor_01,Kai_FirstDoor,Door,Kai,it's me. open up. i'm not a cop. a cop w
 Kai_FirstDoor_02,Kai_FirstDoor,Door,Kai,wait you're doing the chain thing. this is so professional,,,,,,,,Story.Kai.Visited,,,,1,
 Kai_WantsIn_01,Kai_WantsIn,Door,Kai,can i at least see the plant? i want to meet {ProductName}'s mom,,Nobody comes in,Kai_WantsIn_02,Quick look. Don't touch,Kai_WantsIn_03,,,,,Visitor.Arrived.Kai,Story.Kai.Visited,2,"Kai's second visit. Needs heat and witnesses, so it waits for version 2."
 Kai_WantsIn_02,Kai_WantsIn,Door,Kai,respect. rules are rules. Plumber's rules? sounds like Plumber's rules,,,,,,,,Story.Kai.KeptOut,,,,2,
-Kai_WantsIn_03,Kai_WantsIn,Door,Kai,...dude it's so small. it's like a baby. a baby that pays rent,,,,,,,,Story.Kai.LetIn,,,,2,Letting anyone in adds a witness who has seen the grow. Kai is loyal for now (idea #201: a friend who rises with you and can turn on you).
+Kai_WantsIn_03,Kai_WantsIn,Door,Kai,...wait it's so small. it's like a baby. a baby that pays rent,,,,,,,,Story.Kai.LetIn,,,,2,Letting anyone in adds a witness who has seen the grow. Kai is loyal for now (idea #201: a friend who rises with you and can turn on you).
 Nadia_Hello_01,Nadia_Hello,Text,Nadia,Hello. Kai gave me this number. I'm Nadia. I'll be brief.,Nadia_Hello_02,,,,,,,,3,Time.Evening,Story.Kai.Met,3,
 Nadia_Hello_02,Nadia_Hello,Text,Nadia,"One bag, between {WindowStart} and {WindowEnd}. I'll be on time, and I'd appreciate the same.",Nadia_Hello_03,,,,,,,,,,,3,
 Nadia_Hello_03,Nadia_Hello,Text,Nadia,"I don't need your name. Please don't ask for mine. I already gave it to you, which was a mistake.",,Sounds good,Nadia_Hello_04,What do you do?,Nadia_Hello_05,,,,,,,3,
@@ -118,7 +118,7 @@ Stranger_Door_07,Stranger_Door,Door,Stranger,"Oh, this is cute. Is that the only
 Plumber_FakeBill_01,Plumber_FakeBill,Text,Plumber,somebody paid you in fake paper? welcome to the industry,Plumber_FakeBill_02,,,,,,,,,Cash.Fake.Found,,3,
 Plumber_FakeBill_02,Plumber_FakeBill,Text,Plumber,"new faces get every bill checked. old faces too, eventually",,,,,,,,,,,,3,
 Lenny_Credit_01,Lenny_Credit,Text,Lenny,Good morning. Question. Could I owe you until the 1st? My check comes the 1st. The 1st is reliable. I am less reliable but the 1st is - Lenny,,Sure. You're good for it,Lenny_Credit_02,"Cash only, Lenny",Lenny_Credit_03,,,,6,Time.Morning,Story.FirstSale.Done,3,
-Lenny_Credit_02,Lenny_Credit,Text,Lenny,You are a prince. A prince of the night. I'll come by later. You write it down so I don't forget. Actually so you don't forget - Lenny,,,,,,,,Story.Lenny.Fronted,,,,3,The ledger (idea #228) opens with Lenny's name and what he owes.
+Lenny_Credit_02,Lenny_Credit,Text,Lenny,You are royalty. Royalty of the night. I'll come by later. You write it down so I don't forget. Actually so you don't forget - Lenny,,,,,,,,Story.Lenny.Fronted,,,,3,The ledger (idea #228) opens with Lenny's name and what he owes.
 Lenny_Credit_03,Lenny_Credit,Text,Lenny,Understood. Business is business. I respect that. I'm going to go sit in my car for a while - Lenny,,,,,,,,Story.Lenny.Refused,,,,3,
 Mom_Text_01,Mom_Text,Text,Mom,You didn't call back Sunday. Just tell me you're alive.,,Alive. Busy. Love you,Mom_Text_02,Sorry. New job's crazy,Mom_Text_03,,,,8,Time.Morning,,5,
 Mom_Text_02,Mom_Text,Text,Mom,Alive is the main thing. Busy is the second thing. Call me when busy stops.,,,,,,,,,,,,5,
