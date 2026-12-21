@@ -2330,6 +2330,8 @@ def check_rivals(rows_of):
     for name, row in rules.items():
         if row.get("FadeClock") == "Real" and row.get("Release") != "Update4":
             problem(f"{where}, row {name}, FadeClock", "real days are for community servers: solo and co-op turf waits while nobody plays.")
+
+
 def check_custody(rows_of):
     """Links and design rules for what happens after an arrest (Data/Custody, docs/after-the-arrest.md).
     Tools/caught.py plays the numbers; this only checks that the tables fit together."""
