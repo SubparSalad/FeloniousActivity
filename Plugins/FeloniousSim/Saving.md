@@ -38,11 +38,12 @@ To start a fresh run while testing, close the game and delete the `Felonious` fo
 | Product | 20 | | Reserved: the product's name and the bags | Features 9 and 10 |
 | Supplies | 21 | | Reserved: seeds and empty baggies left | The starter kit, then feature 9 |
 | Money | 30 | | Reserved: cash jar, price per gram, the day's ledger | Selling code |
-| Orders | 31 | | Reserved: regulars, open orders, the economy's random stream | Selling code |
+| Orders | 31 | | Reserved: regulars, open orders, the economy's random stream. From version 3 each open order also saves whether it is on credit, when its customer knocked, and whether the waiting text went and the door was answered (`FOrder`) | Selling code |
 | Bills | 32 | | Reserved: bills and rent due, eviction | Selling code |
+| Regulars | 33 | none | What the regulars remember (version 3): each regular by `DT_Customers` row name, with their trust, their memories (by `DT_TrustEvents` row name, with when, how vivid and when last mentioned), what they last paid and got, what they owe, and whether a friend has sent them; and the regulars' own random stream. A memory the game no longer knows is dropped on load, not refused | The Economy component, demo version 3 |
 | Heat | 40 (41 to 49 kept for heat) | the home's save id (`Home` in the demo) | The whole heat model: every mark with its event, heat and time, heat's random stream, the warnings already given and the highest level (by `DT_HeatLevels` row name), today's log, the case file, and when the announced inspection comes | The heat component, demo version 2 |
 
-The code for each section is in `Source/FeloniousSim/Public/Saving/SaveSections.h`, except heat, which has its own file, `HeatSaveSections.h`. Reserved sections are kept untouched by this code until their own read and write code is added.
+The code for each section is in `Source/FeloniousSim/Public/Saving/SaveSections.h`, except heat, which has its own file, `HeatSaveSections.h`, and the regulars, in `RegularsSave.h`. Reserved sections are kept untouched by this code until their own read and write code is added.
 
 ## Time in the save
 

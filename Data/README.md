@@ -18,7 +18,8 @@ The C++ row structs that Unreal needs to read these files, with a one-line meani
 | [Economy/DT_GradePrices.csv](Economy/DT_GradePrices.csv) | How much each quality grade multiplies the price. | Good | Exotic, Loud, Mids, Shake (v4) |
 | [Economy/DT_Seeds.csv](Economy/DT_Seeds.csv) | Strains as the shop sells them: name, price, seller, smell family. | Short Notice | Quiet Neighbor, Rent Party, Bagseed (v4) |
 | [Economy/DT_Bills.csv](Economy/DT_Bills.csv) | Bills on a schedule. | Rent | Electricity (v2) |
-| [Economy/DT_TrustEvents.csv](Economy/DT_TrustEvents.csv) | How each thing you do changes a customer's trust and word of mouth. | none | 13 events (v3) |
+| [Economy/DT_TrustEvents.csv](Economy/DT_TrustEvents.csv) | What regulars remember: how each thing you do changes their trust and word of mouth, how fast the memory fades, and which lines it colors while it's vivid. Row names are the memory's name in the code. | none | 16 memories (v3) |
+| [Economy/DT_TrustRules.csv](Economy/DT_TrustRules.csv) | How regulars remember, and what trust changes: how many memories they keep, when a memory colors a line, what counts as on time, and how trust moves orders, prices, walk-outs, tips, referrals and credit. One row, `Demo`. Memory is off until its version. | not used | `Demo` (v3) |
 | [Growing/DT_Equipment.csv](Growing/DT_Equipment.csv) | Every item of gear: the starter kit, room items and upgrades, with price, power, noise, light and smell numbers. Crafting stations and tools are rows here too. | 10 starter items | 7 in v2, 12 in v4, 1 in v5 |
 | [Heat/DT_HeatEvents.csv](Heat/DT_HeatEvents.csv) | What raises heat, by how much, and how fast it fades. Crafting hazards are rows here too. | none | 15 events (v2), 1 (v5) |
 | [Heat/DT_HeatLevels.csv](Heat/DT_HeatLevels.csv) | Heat bands from Calm to Raided and what each one can set off. | none | 6 levels (v2) |
@@ -63,6 +64,7 @@ Do this once per table, after the row structs from [row-structs.md](row-structs.
 | `DT_Seeds` | `SeedRow` |
 | `DT_Bills` | `BillRow` |
 | `DT_TrustEvents` | `TrustEventRow` |
+| `DT_TrustRules` | `TrustRulesRow` |
 | `DT_Equipment` | `EquipmentRow` |
 | `DT_HeatEvents` | `HeatEventRow` |
 | `DT_HeatLevels` | `HeatLevelRow` |
