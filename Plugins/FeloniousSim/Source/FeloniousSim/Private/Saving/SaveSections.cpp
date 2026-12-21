@@ -6,6 +6,8 @@
 
 #include "Saving/SaveSections.h"
 
+#include "Saving/RegularsSave.h"
+
 #include <cmath>
 
 namespace SaveSim
@@ -472,6 +474,8 @@ namespace SaveSim
 			return PlantVersion;
 		case Section::Batch:
 			return BatchVersion;
+		case Section::Regulars:
+			return RegularsVersion;
 		default:
 			return 0;
 		}

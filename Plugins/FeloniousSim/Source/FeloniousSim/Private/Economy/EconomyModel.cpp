@@ -2,6 +2,8 @@
 
 #include "Economy/EconomyModel.h"
 
+#include "RegularsHooks.h"
+
 #include <algorithm>
 #include <cmath>
 
@@ -78,11 +80,19 @@ namespace EconomySim
 		}
 
 		// What a customer pays without haggling, and the most they'll pay after one round,
-		// for a bag of this size and grade, in whole dollars.
-		void CustomerPrices(const FSetup& Setup, const FCustomer& Customer, float Grams, PlantSim::EGrade Grade,
+		// for a bag of this size and grade, in whole dollars. From version 3, trust moves both.
+		void CustomerPrices(const FEconomy& Economy, const FSetup& Setup, int CustomerIndex, float Grams, PlantSim::EGrade Grade,
 			FCents& OutUsual, FCents& OutLimit)
 		{
-			const double Multiplier = static_cast<double>(GradeMultiplier(Setup, Grade));
+			const FCustomer& Customer = Setup.Customers[static_cast<size_t>(CustomerIndex)];
+			double Multiplier = static_cast<double>(GradeMultiplier(Setup, Grade));
+			if (Setup.Trust.bEnabled)
+			{
+				double Pay = 1.0;
+				double WalkAway = 1.0;
+				Regulars::PriceScales(Economy, Setup, CustomerIndex, Pay, WalkAway);
+				Multiplier *= Pay;
+			}
 			const FCents UsualPerGram = static_cast<FCents>(std::llround(static_cast<double>(Customer.PaysPerGram) * Multiplier));
 			const FCents LimitPerGram = static_cast<FCents>(std::llround(static_cast<double>(Customer.HaggleLimitPerGram) * Multiplier));
 			OutUsual = BagPrice(UsualPerGram, Grams);
@@ -104,14 +114,14 @@ namespace EconomySim
 			return 0.5f * (Grams + Smaller);
 		}
 
-		FMinute PendingMinute(const FOrder& Order)
+		FMinute PendingMinute(const FSetup& Setup, const FOrder& Order)
 		{
 			switch (Order.Status)
 			{
 			case EOrderStatus::Planned: return Order.TextMinute;
 			case EOrderStatus::Texted: return Order.VisitMinute; // unanswered by then, it expires
 			case EOrderStatus::Accepted: return Order.VisitMinute;
-			case EOrderStatus::AtDoor: return Order.LeaveMinute;
+			case EOrderStatus::AtDoor: return Regulars::NextDoorMinute(Setup, Order); // from version 3, a text from outside first
 			case EOrderStatus::Haggling: return Order.LeaveMinute;
 			}
 			return Order.VisitMinute;
@@ -173,9 +183,11 @@ namespace EconomySim
 			return Event;
 		}
 
-		double UrgePerMinute(const FCustomer& Customer)
+		double UrgePerMinute(const FEconomy& Economy, const FSetup& Setup, int CustomerIndex)
 		{
-			return std::max(0.0, static_cast<double>(Customer.OrdersPerWeek)) / static_cast<double>(DaysPerWeek * MinutesPerDay);
+			const FCustomer& Customer = Setup.Customers[static_cast<size_t>(CustomerIndex)];
+			const double Rate = std::max(0.0, static_cast<double>(Customer.OrdersPerWeek)) / static_cast<double>(DaysPerWeek * MinutesPerDay);
+			return Setup.Trust.bEnabled ? Rate * Regulars::OrderRateScale(Economy, Setup, CustomerIndex) : Rate;
 		}
 
 		// Picks the hour a customer will knock: on the hour, at least an hour after the text,
@@ -226,7 +238,8 @@ namespace EconomySim
 			{
 				const FCustomer& Customer = Setup.Customers[static_cast<size_t>(Index)];
 				FCustomerState& State = Economy.Customers[static_cast<size_t>(Index)];
-				if (Day < Customer.FirstDay || !IsValidPackage(Setup, Customer.UsualOrder) || HasOpenOrder(Economy, Index))
+				if (Day < Customer.FirstDay || !IsValidPackage(Setup, Customer.UsualOrder) || HasOpenOrder(Economy, Index)
+					|| !Regulars::WillText(Economy, Setup, Index, Day))
 				{
 					continue;
 				}
@@ -235,8 +248,10 @@ namespace EconomySim
 					State.Urge = std::max(State.Urge, 1.0); // the first text comes on FirstDay
 				}
 				// They only text if they can afford their usual bag at their usual price.
+				// From version 3, some ask to pay later instead (decided below, once they want to buy today).
 				const FCents Usual = BagPrice(Customer.PaysPerGram, Setup.PackageSizes[static_cast<size_t>(Customer.UsualOrder)].Grams);
-				if (State.BudgetLeft < Usual)
+				const bool bShort = State.BudgetLeft < Usual;
+				if (bShort && !Setup.Trust.bEnabled)
 				{
 					continue;
 				}
@@ -244,7 +259,7 @@ namespace EconomySim
 				FMinute Ready = WindowStart;
 				if (State.Urge < 1.0)
 				{
-					const double Rate = UrgePerMinute(Customer);
+					const double Rate = UrgePerMinute(Economy, Setup, Index);
 					if (Rate <= 0.0)
 					{
 						continue;
@@ -256,12 +271,17 @@ namespace EconomySim
 				{
 					continue;
 				}
+				if (bShort && !Regulars::AsksForCredit(Economy, Setup, Index))
+				{
+					continue;
+				}
 				FOrder Order;
 				Order.Id = Economy.NextOrderId++;
 				Order.Customer = Index;
 				Order.Package = Customer.UsualOrder;
 				Order.Status = EOrderStatus::Planned;
 				Order.bFirstOrder = !State.bHasTexted;
+				Order.bOnCredit = bShort;
 				Order.TextMinute = RandomBetween(Economy.RandomState, Ready, WindowEnd);
 				Order.VisitMinute = PickVisitMinute(Economy, Setup, Day, Order.TextMinute);
 				Economy.Orders.push_back(Order);
@@ -281,7 +301,7 @@ namespace EconomySim
 				FCustomerState& State = Economy.Customers[Index];
 				if (Day >= Customer.FirstDay)
 				{
-					State.Urge = std::min(MaxUrge, State.Urge + UrgePerMinute(Customer) * static_cast<double>(Minutes));
+					State.Urge = std::min(MaxUrge, State.Urge + UrgePerMinute(Economy, Setup, static_cast<int>(Index)) * static_cast<double>(Minutes));
 				}
 			}
 		}
@@ -292,10 +312,19 @@ namespace EconomySim
 			FCustomerState& State = Economy.Customers[static_cast<size_t>(Order.Customer)];
 			const float OrderedGrams = Setup.PackageSizes[static_cast<size_t>(Order.Package)].Grams;
 
-			Economy.Cash += Price;
-			State.BudgetLeft = std::max<FCents>(0, State.BudgetLeft - Price);
+			if (Order.bOnCredit)
+			{
+				// Version 3: on the book, not in the jar.
+				State.Regular.Owed += Price;
+				Economy.Today.CreditGiven += Price;
+			}
+			else
+			{
+				Economy.Cash += Price;
+				State.BudgetLeft = std::max<FCents>(0, State.BudgetLeft - Price);
+				Economy.Today.MoneyIn += Price;
+			}
 			State.Urge = std::max(0.0, State.Urge - 1.0);
-			Economy.Today.MoneyIn += Price;
 			Economy.Today.BagsSold += 1;
 			Economy.Today.GramsSold += Order.Bag.Grams;
 
@@ -311,7 +340,9 @@ namespace EconomySim
 			{
 				Event.BagLine = ELine::HeavyBag;
 			}
+			Event.bOnCredit = Order.bOnCredit;
 			OutEvents.push_back(Event);
+			Regulars::OnSale(Economy, Setup, Order, Price, OutEvents);
 			RemoveOrder(Economy, Order.Id);
 		}
 
@@ -335,7 +366,7 @@ namespace EconomySim
 				bChanged = false;
 				for (FOrder& Order : Economy.Orders)
 				{
-					if (PendingMinute(Order) > Economy.Minute)
+					if (PendingMinute(Setup, Order) > Economy.Minute)
 					{
 						continue;
 					}
@@ -350,11 +381,13 @@ namespace EconomySim
 						Economy.Today.OrdersTexted += 1;
 						OutEvents.push_back(EventFor(Economy, Order, EEventType::OrderTexted,
 							Order.bFirstOrder ? ELine::FirstOrder : ELine::Order));
+						Regulars::OnOrderTexted(Economy, Setup, Order, OutEvents);
 						break;
 					}
 					case EOrderStatus::Texted:
 						KeepOneWant(Economy, Order);
 						OutEvents.push_back(EventFor(Economy, Order, EEventType::OrderExpired, ELine::None));
+						Regulars::OnNoReply(Economy, Setup, Order, OutEvents);
 						RemoveOrder(Economy, OrderId);
 						break;
 					case EOrderStatus::Accepted:
@@ -365,15 +398,29 @@ namespace EconomySim
 						Event.bFirstVisit = State.Visits == 0;
 						State.Visits += 1;
 						OutEvents.push_back(Event);
+						Regulars::OnKnock(Economy, Setup, Order, OutEvents);
 						break;
 					}
 					case EOrderStatus::AtDoor:
+						if (Regulars::WaitingTextDue(Economy, Setup, Order))
+						{
+							Regulars::SendWaitingText(Economy, Setup, Order, OutEvents); // version 3: still knocking
+							break;
+						}
+						[[fallthrough]];
 					case EOrderStatus::Haggling:
+					{
+						const bool bNeverOpened = Order.Status == EOrderStatus::AtDoor;
 						KeepOneWant(Economy, Order);
 						Economy.Today.CustomersLost += 1;
 						OutEvents.push_back(EventFor(Economy, Order, EEventType::VisitorLeft, ELine::None));
+						if (bNeverOpened)
+						{
+							Regulars::OnGaveUp(Economy, Setup, Order, OutEvents);
+						}
 						RemoveOrder(Economy, OrderId);
 						break;
+					}
 					}
 					bChanged = true;
 					break; // the list may have changed: look again from the start
@@ -447,6 +494,7 @@ namespace EconomySim
 					Economy.Customers[Index].BudgetLeft = Setup.Customers[Index].WeeklyBudget;
 				}
 			}
+			Regulars::OnNewDay(Economy, Setup, NewDay);
 			PlanDay(Economy, Setup, NewDay, Economy.Minute);
 		}
 	}
@@ -565,6 +613,10 @@ namespace EconomySim
 				Problems.push_back("DT_GradePrices: PriceMultiplier can't be negative");
 			}
 		}
+		for (const std::string& Problem : Regulars::Validate(Setup))
+		{
+			Problems.push_back(Problem);
+		}
 		return Problems;
 	}
 
@@ -580,6 +632,7 @@ namespace EconomySim
 		{
 			Economy.Customers[Index].BudgetLeft = Setup.Customers[Index].WeeklyBudget;
 		}
+		Regulars::Start(Economy, Setup, Seed);
 		Economy.Bills.resize(Setup.Bills.size());
 		for (size_t Index = 0; Index < Setup.Bills.size(); ++Index)
 		{
@@ -611,7 +664,7 @@ namespace EconomySim
 			FMinute Next = std::min(Minute, Midnight);
 			for (const FOrder& Order : Economy.Orders)
 			{
-				const FMinute Due = PendingMinute(Order);
+				const FMinute Due = PendingMinute(Setup, Order);
 				if (Due > Economy.Minute)
 				{
 					Next = std::min(Next, Due);
@@ -662,7 +715,6 @@ namespace EconomySim
 
 	bool AnswerOrder(FEconomy& Economy, const FSetup& Setup, int OrderId, bool bAccept, FEvents& OutEvents)
 	{
-		(void)Setup;
 		FOrder* Order = FindOpenOrder(Economy, OrderId);
 		if (Economy.bEvicted || Order == nullptr || Order->Status != EOrderStatus::Texted)
 		{
@@ -671,11 +723,13 @@ namespace EconomySim
 		if (bAccept)
 		{
 			Order->Status = EOrderStatus::Accepted;
+			Regulars::OnAnswered(Economy, Setup, *Order, true, OutEvents);
 			return true;
 		}
 		// They still want it: they'll try again tomorrow.
 		KeepOneWant(Economy, *Order);
 		OutEvents.push_back(EventFor(Economy, *Order, EEventType::OrderDeclined, ELine::Declined));
+		Regulars::OnAnswered(Economy, Setup, *Order, false, OutEvents);
 		RemoveOrder(Economy, OrderId);
 		return true;
 	}
@@ -688,15 +742,15 @@ namespace EconomySim
 		{
 			return EOfferResult::NotAtDoor;
 		}
+		Regulars::OnDoorAnswered(Economy, Setup, *Order, OutEvents); // version 3: on time, or left knocking?
 		if (!std::isfinite(Bag.Grams) || Bag.Grams < SmallestAcceptableGrams(Setup, Order->Package))
 		{
 			return EOfferResult::BagTooLight;
 		}
-		const FCustomer& Customer = Setup.Customers[static_cast<size_t>(Order->Customer)];
 		const float Grams = Setup.PackageSizes[static_cast<size_t>(Order->Package)].Grams;
 		FCents Usual = 0;
 		FCents Limit = 0;
-		CustomerPrices(Setup, Customer, Grams, Bag.Grade, Usual, Limit);
+		CustomerPrices(Economy, Setup, Order->Customer, Grams, Bag.Grade, Usual, Limit);
 
 		Order->Bag = Bag;
 		Order->AskPrice = BagPrice(Economy.PricePerGram, Grams);
@@ -737,11 +791,18 @@ namespace EconomySim
 		const FCustomer& Customer = Setup.Customers[static_cast<size_t>(Order->Customer)];
 		FCents Usual = 0;
 		FCents Limit = 0;
-		CustomerPrices(Setup, Customer, Setup.PackageSizes[static_cast<size_t>(Order->Package)].Grams, Order->Bag.Grade, Usual, Limit);
+		CustomerPrices(Economy, Setup, Order->Customer, Setup.PackageSizes[static_cast<size_t>(Order->Package)].Grams, Order->Bag.Grade, Usual, Limit);
 		const double Into = Limit > Usual
 			? static_cast<double>(Order->AskPrice - Usual) / static_cast<double>(Limit - Usual)
 			: 1.0;
-		const double WalkChance = std::clamp(static_cast<double>(Customer.WalkAwayChanceAtLimit) * std::clamp(Into, 0.0, 1.0), 0.0, 1.0);
+		double WalkChance = std::clamp(static_cast<double>(Customer.WalkAwayChanceAtLimit) * std::clamp(Into, 0.0, 1.0), 0.0, 1.0);
+		if (Setup.Trust.bEnabled)
+		{
+			double Pay = 1.0;
+			double WalkAway = 1.0;
+			Regulars::PriceScales(Economy, Setup, Order->Customer, Pay, WalkAway);
+			WalkChance = std::clamp(WalkChance * WalkAway, 0.0, 1.0); // version 3: trust makes them stay
+		}
 		if (RandomUnit(Economy.RandomState) < WalkChance)
 		{
 			Walk(Economy, *Order, ELine::HeldLeaves, OutEvents);
@@ -753,7 +814,6 @@ namespace EconomySim
 
 	bool SendAway(FEconomy& Economy, const FSetup& Setup, int OrderId, FEvents& OutEvents)
 	{
-		(void)Setup;
 		FOrder* Order = FindOpenOrder(Economy, OrderId);
 		if (Economy.bEvicted || Order == nullptr
 			|| (Order->Status != EOrderStatus::AtDoor && Order->Status != EOrderStatus::Haggling))
@@ -763,6 +823,7 @@ namespace EconomySim
 		KeepOneWant(Economy, *Order);
 		Economy.Today.CustomersLost += 1;
 		OutEvents.push_back(EventFor(Economy, *Order, EEventType::VisitorLeft, ELine::None));
+		Regulars::OnSentAway(Economy, Setup, *Order, OutEvents);
 		RemoveOrder(Economy, OrderId);
 		return true;
 	}

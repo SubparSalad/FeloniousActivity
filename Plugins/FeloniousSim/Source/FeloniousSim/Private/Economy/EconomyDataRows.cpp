@@ -12,6 +12,8 @@ static_assert(static_cast<uint8>(EEconomyOrderStatus::Haggling) == static_cast<u
 static_assert(static_cast<uint8>(EEconomyEventType::OrderTexted) == static_cast<uint8>(EconomySim::EEventType::OrderTexted), "EEconomyEventType must match EconomySim::EEventType");
 static_assert(static_cast<uint8>(EEconomyEventType::SaleCompleted) == static_cast<uint8>(EconomySim::EEventType::SaleCompleted), "EEconomyEventType must match EconomySim::EEventType");
 static_assert(static_cast<uint8>(EEconomyEventType::DayEnded) == static_cast<uint8>(EconomySim::EEventType::DayEnded), "EEconomyEventType must match EconomySim::EEventType");
+static_assert(static_cast<uint8>(EEconomyEventType::WaitingAtDoor) == static_cast<uint8>(EconomySim::EEventType::WaitingAtDoor), "EEconomyEventType must match EconomySim::EEventType");
+static_assert(static_cast<uint8>(EEconomyEventType::Remembered) == static_cast<uint8>(EconomySim::EEventType::Remembered), "EEconomyEventType must match EconomySim::EEventType");
 static_assert(static_cast<uint8>(EEconomyOfferResult::NotAtDoor) == static_cast<uint8>(EconomySim::EOfferResult::NotAtDoor), "EEconomyOfferResult must match EconomySim::EOfferResult");
 static_assert(static_cast<uint8>(EEconomyOfferResult::WalkedAway) == static_cast<uint8>(EconomySim::EOfferResult::WalkedAway), "EEconomyOfferResult must match EconomySim::EOfferResult");
 static_assert(static_cast<uint8>(EProductGrade::Shake) == static_cast<uint8>(PlantSim::EGrade::Shake), "EProductGrade must match PlantSim::EGrade");
@@ -35,6 +37,12 @@ namespace
 		return Out;
 	}
 
+	// A data table name as the model spells it: empty for None.
+	std::string ModelName(const FName& Name)
+	{
+		return Name.IsNone() ? std::string() : std::string(TCHAR_TO_UTF8(*Name.ToString()));
+	}
+
 	// The table is set in the Details panel and has the expected row type.
 	bool CheckTable(const UDataTable* Table, const UScriptStruct* RowType, const TCHAR* Name, TArray<FString>& OutProblems)
 	{
@@ -55,7 +63,8 @@ namespace
 namespace EconomyRows
 {
 	bool BuildSetup(const FGameRulesRow& Rules, const UDataTable* Customers, const UDataTable* PackageSizes,
-		const UDataTable* GradePrices, const UDataTable* Bills, EconomySim::FSetup& OutSetup, TArray<FString>& OutProblems)
+		const UDataTable* GradePrices, const UDataTable* Bills, EconomySim::FSetup& OutSetup, TArray<FString>& OutProblems,
+		const FTrustRulesRow* TrustRules, const UDataTable* TrustEvents)
 	{
 		// Model types are spelled out in full: Unreal has many global names of its own.
 		OutSetup = EconomySim::FSetup();
@@ -95,7 +104,8 @@ namespace EconomyRows
 			SizeNames.Add(Pair.Key);
 		}
 
-		for (const TPair<FName, const FCustomerRow*>& Pair : RowsInVersion<FCustomerRow>(Customers, Rules.DemoVersion))
+		const TArray<TPair<FName, const FCustomerRow*>> CustomerRows = RowsInVersion<FCustomerRow>(Customers, Rules.DemoVersion);
+		for (const TPair<FName, const FCustomerRow*>& Pair : CustomerRows)
 		{
 			const FCustomerRow& Row = *Pair.Value;
 			EconomySim::FCustomer Customer;
@@ -114,7 +124,26 @@ namespace EconomyRows
 			Customer.WeeklyBudget = ToCents(Row.WeeklyBudgetUSD);
 			Customer.PayDay = static_cast<EconomySim::EWeekday>(Row.PayDay);
 			Customer.WalkAwayChanceAtLimit = Row.WalkAwayChanceAtLimit;
+			Customer.StartingTrust = Row.StartingTrust;
+			Customer.ReferralChancePerWeek = Row.ReferralChancePerWeek;
+			Customer.AsksForCreditChance = Row.AsksForCreditChance;
 			OutSetup.Customers.push_back(Customer);
+		}
+		// Who sends whom, once every customer of this version is known.
+		for (int32 Index = 0; Index < CustomerRows.Num(); ++Index)
+		{
+			const FName Referrer = CustomerRows[Index].Value->ReferredBy;
+			if (Referrer.IsNone())
+			{
+				continue;
+			}
+			const int32 ReferrerIndex = CustomerRows.IndexOfByPredicate([&Referrer](const TPair<FName, const FCustomerRow*>& Other) { return Other.Key == Referrer; });
+			OutSetup.Customers[static_cast<size_t>(Index)].ReferredBy = ReferrerIndex;
+			if (ReferrerIndex == INDEX_NONE)
+			{
+				OutProblems.Add(FString::Printf(TEXT("%s row %s: ReferredBy %s isn't a customer in this version."),
+					*Customers->GetName(), *CustomerRows[Index].Key.ToString(), *Referrer.ToString()));
+			}
 		}
 
 		// Row names are the plant sim's grades, in EProductGrade order.
@@ -152,6 +181,55 @@ namespace EconomyRows
 			OutSetup.Bills.push_back(Bill);
 		}
 
+		// Version 3: regulars who remember. Off unless the trust rules row is in this version,
+		// so earlier versions play exactly as before.
+		if (TrustRules != nullptr && TrustRules->Version <= Rules.DemoVersion
+			&& CheckTable(TrustEvents, FTrustEventRow::StaticStruct(), TEXT("Trust Events"), OutProblems))
+		{
+			EconomySim::FTrust& Trust = OutSetup.Trust;
+			Trust.bEnabled = true;
+			EconomySim::FTrustRules& Out = Trust.Rules;
+			Out.MaxMemories = TrustRules->MaxMemories;
+			Out.ForgetBelow = TrustRules->ForgetBelow;
+			Out.LineMinStrength = TrustRules->LineMinStrength;
+			Out.LineCooldownDays = TrustRules->LineCooldownDays;
+			Out.OnTimeMinutes = TrustRules->OnTimeMinutes;
+			Out.WaitingTextMinutes = TrustRules->WaitingTextMinutes;
+			Out.ReplyWithinMinutes = TrustRules->ReplyWithinMinutes;
+			Out.OrdersAtZeroTrust = TrustRules->OrdersAtZeroTrust;
+			Out.OrdersAtFullTrust = TrustRules->OrdersAtFullTrust;
+			Out.StopsOrderingBelowTrust = TrustRules->StopsOrderingBelowTrust;
+			Out.PayAtZeroTrust = TrustRules->PayAtZeroTrust;
+			Out.PayAtFullTrust = TrustRules->PayAtFullTrust;
+			Out.WalkAwayAtZeroTrust = TrustRules->WalkAwayAtZeroTrust;
+			Out.WalkAwayAtFullTrust = TrustRules->WalkAwayAtFullTrust;
+			Out.TipFromTrust = TrustRules->TipFromTrust;
+			Out.TipChanceAtFullTrust = TrustRules->TipChanceAtFullTrust;
+			Out.TipPercent = TrustRules->TipPercent;
+			Out.ReferralFromTrust = TrustRules->ReferralFromTrust;
+			Out.ReferralAtFullTrust = TrustRules->ReferralAtFullTrust;
+			Out.ReferralTrustShare = TrustRules->ReferralTrustShare;
+			Out.CreditFromTrust = TrustRules->CreditFromTrust;
+
+			for (const TPair<FName, const FTrustEventRow*>& Pair : RowsInVersion<FTrustEventRow>(TrustEvents, Rules.DemoVersion))
+			{
+				EconomySim::ETrustEvent Event = EconomySim::ETrustEvent::None;
+				if (!EconomySim::FindTrustEvent(ModelName(Pair.Key), Event))
+				{
+					OutProblems.Add(FString::Printf(TEXT("%s row %s: the regulars' memory has no event by this name, so nothing would ever raise it."),
+						*TrustEvents->GetName(), *Pair.Key.ToString()));
+					continue;
+				}
+				EconomySim::FTrustEventRule& Rule = Trust.Events[static_cast<int>(Event)];
+				Rule.bLoaded = true;
+				Rule.TrustChange = Pair.Value->TrustChange;
+				Rule.WordOfMouth = Pair.Value->WordOfMouth;
+				Rule.HalfLifeDays = Pair.Value->HalfLifeDays;
+				Rule.OrderLine = ModelName(Pair.Value->OrderLine);
+				Rule.DoorLine = ModelName(Pair.Value->DoorLine);
+			}
+		}
+
 		for (const std::string& Problem : EconomySim::ValidateSetup(OutSetup))
 		{
 			OutProblems.Add(UTF8_TO_TCHAR(Problem.c_str()));
@@ -179,6 +257,12 @@ namespace EconomyRows
 		case ELine::RentReminder: return TEXT("RentReminder");
 		case ELine::RentTaken:    return TEXT("RentTaken");
 		case ELine::EvictedPlain: return TEXT("EvictedPlain");
+		case ELine::Waiting:       return TEXT("Waiting");
+		case ELine::GaveUp:        return TEXT("GaveUp");
+		case ELine::AsksCredit:    return TEXT("AsksCredit");
+		case ELine::CreditRefused: return TEXT("CreditRefused");
+		case ELine::Referral:      return TEXT("Referral");
+		case ELine::Tip:           return TEXT("Tip");
 		case ELine::None:
 		default:                  return NAME_None;
 		}

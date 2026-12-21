@@ -26,9 +26,17 @@
 //     turns each event into a phone buzz, a knock, a line of dialogue (the
 //     Line field names the situation in Data/Story/DT_Barks.csv) or a sound,
 //     and passes it on to other systems such as heat.
+//
+// From demo version 3, regulars remember what you did (RegularsModel.h): trust
+// and memories change how often they text, what they pay, whether they tip, ask
+// for credit or send a friend, and which line they say. It is switched on by the
+// data (FSetup::Trust), and with it off every function here plays exactly as in
+// versions 1 and 2. Fields and events marked "version 3" stay at their defaults
+// until then.
 
 #pragma once
 
+#include "Economy/RegularsModel.h"
 #include "Growing/PlantModel.h"
 
 #include <cstdint>
@@ -95,6 +103,11 @@ namespace EconomySim
 		FCents WeeklyBudget = 0;             // refilled on PayDay; they don't text if it can't cover their usual
 		EWeekday PayDay = EWeekday::Friday;
 		float WalkAwayChanceAtLimit = 0.f;   // 0 to 1: chance they walk if you hold your price at their limit
+		// Version 3: what memory reads.
+		float StartingTrust = 50.f;          // 0 to 100: trust in you before the first visit
+		float ReferralChancePerWeek = 0.f;   // chance a week they send a friend, at their starting trust
+		float AsksForCreditChance = 0.f;     // chance they ask to pay later when their budget can't cover their usual
+		int ReferredBy = -1;                 // index into FSetup::Customers of whoever sends them, or -1
 	};
 
 	// One row of DT_Bills. Version one has one bill, rent, at a fixed amount.
@@ -116,6 +129,8 @@ namespace EconomySim
 		// DT_GradePrices, by PlantSim::EGrade. A grade whose row isn't loaded (version one
 		// loads only Good) counts as 1, so version one ignores grades.
 		float GradeMultiplier[GradeCount] = { 1.f, 1.f, 1.f, 1.f, 1.f };
+		// DT_TrustRules and DT_TrustEvents: regulars who remember. Off before version 3.
+		FTrust Trust;
 	};
 
 	// A sealed bag, as the scale and the bag system know it.
@@ -150,6 +165,11 @@ namespace EconomySim
 		FCents AskPrice = 0;          // your price for the bag
 		FCents OfferPrice = 0;        // their counter-offer
 		FCents MiddlePrice = 0;       // half way between
+		// Version 3.
+		bool bOnCredit = false;       // they asked to pay later: the bag goes on the book, not in the jar
+		FMinute KnockMinute = 0;      // when they started knocking
+		bool bWaitingSent = false;    // they've texted that they're outside
+		bool bDoorAnswered = false;   // you've opened the door to them
 	};
 
 	// What the model remembers about a regular.
@@ -159,6 +179,7 @@ namespace EconomySim
 		FCents BudgetLeft = 0;   // spending money left until payday
 		bool bHasTexted = false; // their first order text has been sent
 		int Visits = 0;          // knocks at the door so far
+		FRegular Regular;        // version 3: trust, memories and what they owe
 	};
 
 	struct FBillState
@@ -178,6 +199,10 @@ namespace EconomySim
 		int OrdersTexted = 0;
 		int CustomersLost = 0; // walked out at the door, or gave up knocking
 		FCents CashAtEnd = 0;  // in the jar when the day ended
+		// Version 3. MoneyIn already counts tips and repayments.
+		FCents Tips = 0;          // tips on top of the price
+		FCents CreditGiven = 0;   // bags handed over on credit, at their price
+		FCents CreditRepaid = 0;  // credit paid back
 	};
 
 	// The whole selling side of a run. Server only.
@@ -194,6 +219,9 @@ namespace EconomySim
 		int NextOrderId = 1;
 		std::uint64_t RandomState = 0; // one random stream for the whole economy; saved, so a reload can't re-roll
 		bool bEvicted = false;         // the run is over
+		// Version 3: the regulars' own random stream (tips, credit asks, referrals), so memory
+		// never moves the dice of the rest of the economy. Saved with the regulars.
+		std::uint64_t RegularsRandomState = 0;
 	};
 
 	// The situations in Data/Story/DT_Barks.csv, so the game can pick a line.
@@ -214,7 +242,14 @@ namespace EconomySim
 		HeavyBag,
 		RentReminder, // {Rent}
 		RentTaken,
-		EvictedPlain
+		EvictedPlain,
+		// Version 3.
+		Waiting,       // they're outside, knocking
+		GaveUp,        // they waited and went home
+		AsksCredit,    // an order text asking to pay later
+		CreditRefused, // you said no to credit
+		Referral,      // they're sending a friend
+		Tip            // a tip on top of the price
 	};
 
 	enum class EEventType : std::uint8_t
@@ -231,7 +266,13 @@ namespace EconomySim
 		BillPaid,       // a bill came out of the jar (Line: RentTaken)
 		BillMissed,     // the jar was short on the night a bill was due
 		Evicted,        // the run is over (Line: EvictedPlain)
-		DayEnded        // midnight: FEconomy::Yesterday holds the day's summary
+		DayEnded,       // midnight: FEconomy::Yesterday holds the day's summary
+		// Version 3.
+		WaitingAtDoor,  // left knocking a while, they text that they're outside (Line: Waiting)
+		Tipped,         // a tip on top of the price (Line: Tip; Amount is the tip)
+		CreditRepaid,   // they paid back what they owed (Amount)
+		Referred,       // they're sending a friend (Line: Referral; Friend is who)
+		Remembered      // a regular will remember this (TrustEvent, TrustChange): for the notebook, the story and debugging
 	};
 
 	struct FEvent
@@ -248,6 +289,12 @@ namespace EconomySim
 		bool bFirstVisit = false;
 		ELine Line = ELine::None;
 		ELine BagLine = ELine::None;
+		// Version 3.
+		std::string MemoryLine;  // a DT_Barks situation to use instead of Line when it has a line for this speaker, such as OrderAfterLightBag
+		ETrustEvent TrustEvent = ETrustEvent::None; // Remembered: what; on a line: the memory behind MemoryLine
+		double TrustChange = 0.0; // Remembered: how much trust it cost or gained
+		int Friend = -1;          // Referred: index into FSetup::Customers of the friend
+		bool bOnCredit = false;   // OrderTexted and SaleCompleted: on credit (Amount is then owed, not paid)
 	};
 
 	using FEvents = std::vector<FEvent>;
@@ -300,6 +347,11 @@ namespace EconomySim
 
 	// The open order with this id, or null.
 	const FOrder* FindOrder(const FEconomy& Economy, int OrderId);
+
+	// Version 3: tells a regular about something another system saw, such as a bad batch
+	// (SoldBadBatch, from version 4's mold). Does nothing while memory is off. Returns
+	// the trust change.
+	double RecordTrustEvent(FEconomy& Economy, const FSetup& Setup, int Customer, ETrustEvent Event, float Detail, FEvents& OutEvents);
 
 	// Days until a bill is due: 0 on the day itself. -1 for no such bill.
 	int DaysUntilDue(const FEconomy& Economy, int Bill);

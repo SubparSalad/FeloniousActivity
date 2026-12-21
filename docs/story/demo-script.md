@@ -8,7 +8,7 @@ Every line of dialogue in the one-room demo. **v1** to **v6** say which version 
 | --- | --- | --- |
 | v1 | 9 | 67 |
 | v2 | 52 | 25 |
-| v3 | 99 | 29 |
+| v3 | 99 | 59 |
 | v4 | 34 | 9 |
 | v5 | 20 | 21 |
 | v6 | 46 | 0 |
@@ -1362,6 +1362,46 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 - Understood. I'll find a way. I'm resourceful. I once fixed a bus with a shoelace - Lenny
 
+**OrderAfterLightBag** · phone text · v3
+
+- Hello it's Lenny. {Amount} around {Time}. I weighed the last one. I'm not saying anything. I'm saying I weighed it - Lenny
+
+**OrderAfterLate** · phone text · v3
+
+- {Amount} around {Time} please. I'll bring a folding chair this time. For the hallway. In case - Lenny
+
+**OrderAfterCredit** · phone text · v3
+
+- {Amount} around {Time}? I'm bringing what I owe you too. I counted it twice. Then once more for luck - Lenny
+
+**OrderAfterGoodBag** · phone text · v3
+
+- Hello it's Lenny. The last one was very good. I told my plant about it. I don't have a plant. {Amount} around {Time}? - Lenny
+
+**OrderAfterPriceRise** · phone text · v3
+
+- {Amount} around {Time} please. I see the price went up. Everything goes up. Except me, in the mornings - Lenny
+
+**DoorAfterLightBag** · at the door · v3
+
+- It's Lenny. I brought my own scale. That's a joke. It's in my pocket. That part isn't a joke.
+
+**DoorAfterLate** · at the door · v3
+
+- It's Lenny. Last time I stood out here a long while. I learned a lot about your hallway.
+
+**DoorAfterCredit** · at the door · v3
+
+- It's Lenny. I've got what I owe you. It's mostly fives. I've been saving fives.
+
+**DoorAfterGoodBag** · at the door · v3
+
+- It's Lenny. The last bag was so good I wrote you a review. In my head. Five stars.
+
+**Tip** · at the door · v3
+
+- Keep the change. I don't know how much change there is. Keep it anyway.
+
 ### Kai
 
 **FirstOrder** · phone text · v1
@@ -1433,6 +1473,54 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 - told my cousin about u. he's 30 and has a job. he's legit. ish
 - my roommate's girlfriend wants ur number. she's a dental hygienist. she's so normal it's scary
+
+**AsksCredit** · phone text · v3
+
+- {Amount} {Time}? can u spot me til payday. i'm good for it. i'm good for most things
+
+**CreditRefused** · phone text · v3
+
+- fair. the robot took my job and now this. jk. all good
+
+**OrderAfterLightBag** · phone text · v3
+
+- {Amount} {Time}? full weight this time pls. i weighed the last one on my kitchen scale. it's a food scale but still
+
+**OrderAfterLate** · phone text · v3
+
+- {Amount} at {Time}. and actually open the door this time lol. ur hallway cat judged me
+
+**OrderAfterCredit** · phone text · v3
+
+- {Amount} {Time}? got ur money from last time too. told u i'm good for it
+
+**OrderAfterGoodBag** · phone text · v3
+
+- last one was crazy good. {Amount} {Time}? the exact same thing pls
+
+**OrderAfterPriceRise** · phone text · v3
+
+- {Amount} {Time}. saw the price went up. inflation got u too huh
+
+**DoorAfterLightBag** · at the door · v3
+
+- it's kai. not saying anything about last time. ok i'm saying a little
+
+**DoorAfterLate** · at the door · v3
+
+- it's kai. i timed u last time. not mad. i just know the number
+
+**DoorAfterCredit** · at the door · v3
+
+- it's kai. brought what i owe u. we're square after this. square-ish
+
+**DoorAfterGoodBag** · at the door · v3
+
+- it's kai. been thinking about the last bag all week. that's normal right
+
+**Tip** · at the door · v3
+
+- keep a little extra. for the robot survivors fund
 
 ### Nadia
 
@@ -1512,6 +1600,38 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **Referral** · phone text · v3
 
 - A friend would like your number. Wren. She tends bar, so she keeps late hours. She's discreet, or I wouldn't have asked.
+
+**OrderAfterLightBag** · phone text · v3
+
+- {Amount}. {Time}. The last one was light. I'll be weighing this one.
+
+**OrderAfterLate** · phone text · v3
+
+- {Amount}. {Time}. Last time I waited. Please don't make it a pattern.
+
+**OrderAfterGoodBag** · phone text · v3
+
+- {Amount}. {Time}. Last time was good. I'd like exactly that again.
+
+**OrderAfterPriceRise** · phone text · v3
+
+- {Amount}. {Time}. Your price went up. I noticed. I'm still texting, for now.
+
+**DoorAfterLightBag** · at the door · v3
+
+- Nadia. I'll be checking the weight before I go.
+
+**DoorAfterLate** · at the door · v3
+
+- Nadia. On time. Again. One of us is.
+
+**DoorAfterGoodBag** · at the door · v3
+
+- Nadia. Last time was good. I'm hoping that wasn't an accident.
+
+**Tip** · at the door · v3
+
+- There's a little extra in there. For consistency. Don't spend it on being late.
 
 ### Wren
 
