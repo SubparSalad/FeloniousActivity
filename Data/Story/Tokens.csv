@@ -3,7 +3,6 @@ Amount,"How much the customer wants, as a bag count or weight.",the order
 BagWeight,What one bag should weigh.,DT_PackageSizes
 Bribe,What Sal wants to forget the closet.,DT_GameRules
 BuybackPrice,What Plumber pays for the whole harvest.,the harvest weight times ContactBuysPerGramUSD in DT_GameRules
-CaughtReasons,"The two or three things that gave Ash away, such as the smell in the hallway or a neighbor's call.",the heat system
 DaysLeft,Days until the debt is due.,the debt
 DaysSurvived,Days played before the ending.,the clock
 Debt,What Ash owes Plumber for the front.,FrontedDebtUSD in DT_GameRules
