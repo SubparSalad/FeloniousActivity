@@ -322,7 +322,8 @@ namespace EconomySim
 			}
 		}
 
-		void CompleteSale(FEconomy& Economy, const FSetup& Setup, FOrder& Order, FCents Price, ELine Line, FEvents& OutEvents)
+		void CompleteSale(FEconomy& Economy, const FSetup& Setup, FOrder& Order, FCents Price, ELine Line, const FCharm& Charm,
+			FEvents& OutEvents)
 		{
 			const FCustomer& Customer = Setup.Customers[static_cast<size_t>(Order.Customer)];
 			FCustomerState& State = Economy.Customers[static_cast<size_t>(Order.Customer)];
@@ -358,7 +359,7 @@ namespace EconomySim
 			}
 			Event.bOnCredit = Order.bOnCredit;
 			OutEvents.push_back(Event);
-			Regulars::OnSale(Economy, Setup, Order, Price, OutEvents);
+			Regulars::OnSale(Economy, Setup, Order, Price, Charm.ReferralBonus, OutEvents);
 			RemoveOrder(Economy, Order.Id);
 		}
 
@@ -751,7 +752,7 @@ namespace EconomySim
 	}
 
 	EOfferResult OfferBag(FEconomy& Economy, const FSetup& Setup, int OrderId, const FBag& Bag, FEvents& OutEvents,
-		float BetterPriceShare)
+		const FCharm& Charm)
 	{
 		FOrder* Order = FindOpenOrder(Economy, OrderId);
 		if (Economy.bEvicted || Order == nullptr || Order->Status != EOrderStatus::AtDoor
@@ -773,7 +774,7 @@ namespace EconomySim
 		Order->AskPrice = BagPrice(Economy.PricePerGram, Grams);
 		if (Order->AskPrice <= Usual)
 		{
-			CompleteSale(Economy, Setup, *Order, Order->AskPrice, ELine::Thanks, OutEvents);
+			CompleteSale(Economy, Setup, *Order, Order->AskPrice, ELine::Thanks, Charm, OutEvents);
 			return EOfferResult::Sold;
 		}
 		if (Order->AskPrice > Limit)
@@ -783,7 +784,7 @@ namespace EconomySim
 		}
 		Order->Status = EOrderStatus::Haggling;
 		Order->OfferPrice = Usual;
-		Order->MiddlePrice = MiddlePriceFor(Order->AskPrice, Usual, BetterPriceShare);
+		Order->MiddlePrice = MiddlePriceFor(Order->AskPrice, Usual, Charm.BetterPriceShare);
 		Order->LeaveMinute = std::max(Order->LeaveMinute, Economy.Minute + std::max(1, Setup.Rules.DoorWaitMinutes));
 		FEvent Event = EventFor(Economy, *Order, EEventType::HaggleStarted, ELine::Haggle);
 		Event.Amount = Order->OfferPrice;
@@ -791,7 +792,8 @@ namespace EconomySim
 		return EOfferResult::Haggling;
 	}
 
-	EOfferResult AnswerHaggle(FEconomy& Economy, const FSetup& Setup, int OrderId, EHaggleAnswer Answer, FEvents& OutEvents)
+	EOfferResult AnswerHaggle(FEconomy& Economy, const FSetup& Setup, int OrderId, EHaggleAnswer Answer, FEvents& OutEvents,
+		const FCharm& Charm)
 	{
 		FOrder* Order = FindOpenOrder(Economy, OrderId);
 		if (Economy.bEvicted || Order == nullptr || Order->Status != EOrderStatus::Haggling)
@@ -800,7 +802,7 @@ namespace EconomySim
 		}
 		if (Answer == EHaggleAnswer::MeetInMiddle)
 		{
-			CompleteSale(Economy, Setup, *Order, Order->MiddlePrice, ELine::MetInMiddle, OutEvents);
+			CompleteSale(Economy, Setup, *Order, Order->MiddlePrice, ELine::MetInMiddle, Charm, OutEvents);
 			return EOfferResult::Sold;
 		}
 		// Holding: almost sure just above their usual price, and up to WalkAwayChanceAtLimit
@@ -825,7 +827,7 @@ namespace EconomySim
 			Walk(Economy, *Order, ELine::HeldLeaves, OutEvents);
 			return EOfferResult::WalkedAway;
 		}
-		CompleteSale(Economy, Setup, *Order, Order->AskPrice, ELine::HeldPays, OutEvents);
+		CompleteSale(Economy, Setup, *Order, Order->AskPrice, ELine::HeldPays, Charm, OutEvents);
 		return EOfferResult::Sold;
 	}
 

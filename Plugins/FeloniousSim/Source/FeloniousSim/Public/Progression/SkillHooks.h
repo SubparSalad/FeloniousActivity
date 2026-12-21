@@ -7,8 +7,8 @@
 //   PlantHarvested when the player does it, and PracticePlantHour after each hour the
 //   plant grows. LookAhead and GuessHarvest are what a good grower can tell by looking.
 // - Crafting: CrafterFor before a craft, PracticeCraft after it.
-// - Selling: PracticeSelling with the events the selling model just sent, and
-//   PerksOf(...).BetterPriceShare into EconomySim::OfferBag.
+// - Selling: CharmFor into EconomySim::OfferBag and AnswerHaggle, and PracticeSelling
+//   with the events they sent.
 //
 // With skills switched off (version one) all of it gives an unskilled player.
 // Plain C++, no Unreal headers.
@@ -36,6 +36,7 @@ namespace SkillSim
 		inline constexpr const char* JarOpened = "Cure.Jar.Opened";
 		inline constexpr const char* SaleCompleted = "Sale.Completed";
 		inline constexpr const char* SaleHaggled = "Sale.Haggled";
+		inline constexpr const char* CustomerReferred = "Customer.Referred";
 		inline constexpr const char* CustomerMet = "Customer.Met"; // sent when the player opens the door to a new face
 		inline constexpr const char* KnockPassed = "Heat.Knock.Passed";
 	}
@@ -95,7 +96,11 @@ namespace SkillSim
 
 	// ---- Selling
 
-	// Every sale, and every haggle that ended in one, is practice. Meeting a new buyer isn't
-	// read from here: a knock slept through teaches nothing, so the door sends CustomerMet.
+	// The seller the selling model needs: what this player's Charm does at the door.
+	EconomySim::FCharm CharmFor(const FSkills& Skills, const FData& Data);
+
+	// Every sale, every haggle that ended in one and every friend a regular sends is practice.
+	// Meeting a new buyer isn't read from here: a knock slept through teaches nothing, so the
+	// door sends CustomerMet.
 	void PracticeSelling(FSkills& Skills, const FData& Data, const EconomySim::FEvents& Events, FPractices& Out);
 }

@@ -69,6 +69,11 @@ namespace SkillSim
 		float KeepPercent[HoldingCount][OutcomeCount] = {}; // 0 to 100
 	};
 
+	// The outcome with this name. The case file names what getting caught meant with the same
+	// words (CaseSim::CaughtNames), so its answer goes straight in. Returns false, and leaves
+	// Out alone, for "None" or any other word: then nothing is taken.
+	bool FindOutcome(const char* Name, EOutcome& Out);
+
 	// The share of a holding kept, from 0 to 1.
 	float KeptShare(const FCarryover& Carryover, EHolding Holding, EOutcome Outcome);
 

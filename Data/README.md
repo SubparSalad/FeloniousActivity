@@ -34,7 +34,7 @@ The C++ row structs that Unreal needs to read these files, with a one-line meani
 | [Law/DT_CaseWarrants.csv](Law/DT_CaseWarrants.csv) | What a judge needs to sign a search or arrest warrant, and how long one lasts. | not used | `Search`, `Arrest` (stage 2) |
 | [Law/DT_CaseCharges.csv](Law/DT_CaseCharges.csv) | The charges an arrest can bring: the evidence and weight each needs, how serious it is and its bail. | not used | 5 street charges (stage 2), 3 money charges (stage 3) |
 
-**Progression** (the climb past the one-room demo; design in [docs/progression.md](../docs/progression.md)). Version one reads only `DT_SkillRules`. The rest is designed now and built from demo version 4 and stage 3 on; every row has a `Release` (the roadmap stage or update that first uses it) and, where the demo loads it, a `Version`.
+**Progression** (the climb past the one-room demo; design in [docs/progression.md](../docs/progression.md)). Version one reads only `DT_SkillRules`. The skill model is built ahead and switched off until demo version 4 (see [the plugin's README](../Plugins/FeloniousSim/README.md#how-skills-work-in-short)); the rest is designed now and built from stage 3 on; every row has a `Release` (the roadmap stage or update that first uses it) and, where the demo loads it, a `Version`.
 
 | File | What it holds |
 | --- | --- |
@@ -177,7 +177,7 @@ Every crafting job is one recipe in `DT_Recipes` with one to four hands-on steps
 - **Stations and tools are gear.** A recipe's `Station` and `Tool` are rows of `DT_Equipment`. The table (`Table`) is version one's only station.
 - **Hazards are heat events.** A step that goes more than `HazardBeyond` past its target raises the `DT_HeatEvents` row named in `Hazard`. Only overdoing sets one off, never falling short.
 - **Weighing is a measurement.** A `Weight` step aims at the grams the order asks for (`TargetSource` `Order`). Skill and the realism preset never stretch it, and it has no hazard.
-- **Version one grows no skill.** `SkillXpScale` is 0 in the `VersionOne` row of `Progression/DT_SkillRules`; skills arrive in version 4. The crafting model reads the curve from there (the row `DT_GameRules` names in `SkillRules`) and what a level does for crafting from `DT_CraftRules`.
+- **Version one grows no skill.** `SkillXpScale` is 0 in the `VersionOne` row of `Progression/DT_SkillRules`; skills arrive in version 4, and the data check refuses a preset that switches them on earlier. The crafting model reads the curve from there (the row `DT_GameRules` names in `SkillRules`) and what a level does for crafting from `DT_CraftRules`.
 - **The tests read these tables.** `bash Tools/test-sim.sh` weighs hundreds of bags with the real numbers and checks that a careful player hits an exact quarter in about 15 taps. If you change a grab size or a step's window, run it.
 
 ## Money (stage 3, switched off in the demo)

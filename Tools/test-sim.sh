@@ -3,8 +3,9 @@
 # in Data/: the plant model grown for hundreds of in-game days, saving and
 # loading with crashes included, the heat model played through whole demo runs,
 # weeks of selling, trimming and bagging thousands of times, months of money
-# washing, the police case file fed by heat and money signals, and a whole first
-# week of demo version one played by simulated players of different skill.
+# washing, the police case file fed by heat and money signals, years of practice
+# in every skill, and a whole first week of demo version one played by simulated
+# players of different skill.
 # No Unreal needed, only a C++ compiler (on CachyOS: sudo pacman -S --needed base-devel).
 # Takes a few seconds. GitHub runs it too, on every push and pull request.
 # Usage: bash Tools/test-sim.sh

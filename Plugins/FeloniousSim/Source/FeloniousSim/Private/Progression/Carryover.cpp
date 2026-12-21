@@ -8,6 +8,21 @@
 
 namespace SkillSim
 {
+	bool FindOutcome(const char* Name, EOutcome& Out)
+	{
+		if (Name == nullptr)
+		{
+			return false;
+		}
+		const auto Found = std::find(std::begin(OutcomeNames), std::end(OutcomeNames), std::string(Name));
+		if (Found == std::end(OutcomeNames))
+		{
+			return false;
+		}
+		Out = static_cast<EOutcome>(std::distance(std::begin(OutcomeNames), Found));
+		return true;
+	}
+
 	float KeptShare(const FCarryover& Carryover, EHolding Holding, EOutcome Outcome)
 	{
 		const int Row = static_cast<int>(Holding);

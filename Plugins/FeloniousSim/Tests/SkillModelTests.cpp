@@ -12,6 +12,7 @@
 #include "SkillData.h"
 #include "TestFramework.h"
 
+#include "Case/CaseModel.h"
 #include "Progression/Carryover.h"
 #include "Progression/SkillHooks.h"
 #include "Progression/SkillModel.h"
@@ -1082,7 +1083,7 @@ namespace
 		int Order = 0;
 		EconomySim::FEconomy Economy = AtTheDoor(Customer, 0.6, Order);
 		EconomySim::FEvents Events;
-		const EconomySim::EOfferResult Result = EconomySim::OfferBag(Economy, Selling(), Order, OrderedBag(Customer), Events, BetterPriceShare);
+		const EconomySim::EOfferResult Result = EconomySim::OfferBag(Economy, Selling(), Order, OrderedBag(Customer), Events, { BetterPriceShare, 0.f });
 		EXPECT_TRUE(Result == EconomySim::EOfferResult::Haggling, "they haggle");
 		const EconomySim::FOrder* Open = EconomySim::FindOrder(Economy, Order);
 		OutAsked = Open != nullptr ? Open->AskPrice : 0;
@@ -1165,6 +1166,97 @@ SIM_TEST("skills and selling: holding your price and getting it is haggling prac
 	EXPECT_TRUE(Paid > 0 && Walked > 0, "the rolls show both endings");
 }
 
+namespace
+{
+	// The selling tables with version 3's regulars, who remember and send friends.
+	const EconomySim::FSetup& Remembering()
+	{
+		static const SimTest::FEconomyData Loaded = SimTest::LoadEconomyData(DataFolder(), "VersionOne", 3);
+		return Loaded.Setup;
+	}
+
+	// Sells one bag to a regular who trusts you completely and has a friend to send. Returns whether they did.
+	bool SendsAFriend(std::uint64_t Roll, bool bHaggles, float ReferralBonus, EconomySim::FEvents& Events)
+	{
+		const EconomySim::FSetup& Setup = Remembering();
+		int Customer = 0;
+		while (Customer < static_cast<int>(Setup.Customers.size()) && Setup.Customers[static_cast<size_t>(Customer)].Name != "Nadia")
+		{
+			++Customer;
+		}
+		const EconomySim::FCustomer& Row = Setup.Customers[static_cast<size_t>(Customer)];
+		EconomySim::FEconomy Economy = EconomySim::NewEconomy(Setup, At(20, 7), 1, Events);
+		EconomySim::SetPricePerGram(Economy, Setup, bHaggles ? (Row.PaysPerGram + Row.HaggleLimitPerGram) / 2 : Row.PaysPerGram);
+		Economy.Regulars[static_cast<size_t>(Customer)].Trust = 100.0;
+		Economy.RegularsRandomState = Roll;
+		EconomySim::FOrder Order;
+		Order.Id = 900;
+		Order.Customer = Customer;
+		Order.Package = Row.UsualOrder;
+		Order.Status = EconomySim::EOrderStatus::AtDoor;
+		Order.VisitMinute = Economy.Minute;
+		Order.LeaveMinute = Economy.Minute + 60;
+		Economy.Orders = { Order };
+		Events.clear();
+		const EconomySim::FCharm Charm{ 0.f, ReferralBonus };
+		EconomySim::EOfferResult Result = EconomySim::OfferBag(Economy, Setup, 900, OrderedBag(Customer), Events, Charm);
+		EXPECT_TRUE(Result == (bHaggles ? EconomySim::EOfferResult::Haggling : EconomySim::EOfferResult::Sold), "the price does what this test means it to");
+		if (bHaggles)
+		{
+			Result = EconomySim::AnswerHaggle(Economy, Setup, 900, EconomySim::EHaggleAnswer::MeetInMiddle, Events, Charm);
+		}
+		EXPECT_TRUE(Result == EconomySim::EOfferResult::Sold, "they buy");
+		return std::any_of(Events.begin(), Events.end(), [](const EconomySim::FEvent& Event) { return Event.Type == EconomySim::EEventType::Referred; });
+	}
+}
+
+SIM_TEST("skills and selling: with Charm, regulars send friends more often, haggled or not, and none changes nothing")
+{
+	const float Bonus = Milestone(Standard(), "Charm_Referral").Amount;
+	for (const bool bHaggles : { false, true })
+	{
+		int Plain = 0;
+		int Charming = 0;
+		int Always = 0;
+		constexpr int Rolls = 4000;
+		for (int Roll = 1; Roll <= Rolls; ++Roll)
+		{
+			const std::uint64_t Seed = static_cast<std::uint64_t>(Roll) * 7919u;
+			EconomySim::FEvents A, B, C, D;
+			const bool bPlain = SendsAFriend(Seed, bHaggles, 0.f, A);
+			const bool bCharming = SendsAFriend(Seed, bHaggles, Bonus, B);
+			EXPECT_TRUE(bCharming || !bPlain, "more Charm never costs a friend");
+			EXPECT_TRUE(SendsAFriend(Seed, bHaggles, std::numeric_limits<float>::quiet_NaN(), C) == bPlain, "a bonus that isn't a number is no bonus");
+			Plain += bPlain ? 1 : 0;
+			Charming += bCharming ? 1 : 0;
+			Always += SendsAFriend(Seed, bHaggles, 1e9f, D) ? 1 : 0;
+		}
+		EXPECT_GT(Plain, 0, "Nadia sends a friend now and then");
+		const float Ratio = static_cast<float>(Charming) / static_cast<float>(std::max(1, Plain));
+		EXPECT_NEAR(Ratio, 1.f + Bonus, 0.5f * Bonus, "a fifth more often");
+		EXPECT_TRUE(Always == Rolls, "and never more than once a sale");
+	}
+}
+
+SIM_TEST("skills and selling: a friend sent is Charm practice")
+{
+	EconomySim::FEvents Events;
+	EXPECT_TRUE(SendsAFriend(1, false, 1e9f, Events), "a friend comes");
+	FSkills Skills;
+	FPractices Out;
+	PracticeSelling(Skills, Standard(), Events, Out);
+	EXPECT_NEAR(Xp(Skills, ESkill::Charm), Source(Standard(), "Charm_Sale").Xp + Source(Standard(), "Charm_Referral").Xp, 1e-4, "the sale and the friend");
+}
+
+SIM_TEST("skills and selling: the seller at the door has the player's Charm, and none when skills are off")
+{
+	const EconomySim::FCharm Best = CharmFor(AtLevel(Standard(), ESkill::Charm, 10), Standard());
+	EXPECT_TRUE(Best.BetterPriceShare == Milestone(Standard(), "Charm_Master").Amount
+		&& Best.ReferralBonus == Milestone(Standard(), "Charm_Referral").Amount, "level 10 has both");
+	const EconomySim::FCharm Off = CharmFor(AtLevel(Standard(), ESkill::Charm, 10), VersionOne());
+	EXPECT_TRUE(Off.BetterPriceShare == 0.f && Off.ReferralBonus == 0.f, "version one's seller has neither");
+}
+
 // ---------------------------------------------------------------------------
 // Getting caught
 
@@ -1201,6 +1293,29 @@ SIM_TEST("getting caught: no warning, raid, bail, jail, prison or new name takes
 		ApplyOutcome(Skills, Caught(), Outcome);
 		EXPECT_TRUE(Same(Skills, Before), std::string(OutcomeNames[static_cast<int>(Outcome)]) + " leaves every skill, lesson and count as it was");
 	}
+}
+
+SIM_TEST("getting caught: the case file's word for what happened picks the column, and a bust and an arrest take no skill")
+{
+	for (int Index = 0; Index < CaseSim::CaughtCount; ++Index)
+	{
+		const char* Name = CaseSim::CaughtNames[Index];
+		EOutcome Outcome = EOutcome::Count;
+		const bool bFound = FindOutcome(Name, Outcome);
+		EXPECT_TRUE(bFound == (Index != static_cast<int>(CaseSim::ECaught::None)), std::string(Name) + " is a column, unless nothing happened");
+		if (!bFound)
+		{
+			EXPECT_TRUE(Outcome == EOutcome::Count, "nothing happened, nothing is touched");
+			continue;
+		}
+		EXPECT_TRUE(std::string(OutcomeNames[static_cast<int>(Outcome)]) == Name, std::string(Name) + " finds its own column");
+		const FSkills Before = Veteran();
+		FSkills Skills = Before;
+		ApplyOutcome(Skills, Caught(), Outcome);
+		EXPECT_TRUE(Same(Skills, Before), std::string(Name) + " takes no skill");
+	}
+	EOutcome Untouched = EOutcome::Raid;
+	EXPECT_TRUE(!FindOutcome(nullptr, Untouched) && !FindOutcome("Escaped", Untouched) && Untouched == EOutcome::Raid, "an unknown word is no outcome");
 }
 
 SIM_TEST("getting caught: a new season or a new run starts every skill again")

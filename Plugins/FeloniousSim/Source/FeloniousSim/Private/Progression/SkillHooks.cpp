@@ -150,10 +150,20 @@ namespace SkillSim
 
 	// ---- Selling
 
+	EconomySim::FCharm CharmFor(const FSkills& Skills, const FData& Data)
+	{
+		const FPerks Perks = PerksOf(Skills, Data);
+		return { Perks.BetterPriceShare, Perks.ReferralBonus };
+	}
+
 	void PracticeSelling(FSkills& Skills, const FData& Data, const EconomySim::FEvents& Events, FPractices& Out)
 	{
 		for (const EconomySim::FEvent& Event : Events)
 		{
+			if (Event.Type == EconomySim::EEventType::Referred)
+			{
+				PracticeEvent(Skills, Data, GameEvent::CustomerReferred, Event.Minute, Out);
+			}
 			if (Event.Type != EconomySim::EEventType::SaleCompleted)
 			{
 				continue;

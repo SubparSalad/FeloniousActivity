@@ -25,6 +25,7 @@
 #include "Economy/EconomyModel.h"
 #include "Growing/PlantModel.h"
 #include "Heat/HeatModel.h"
+#include "Progression/Carryover.h"
 #include "Progression/SkillHooks.h"
 #include "Progression/SkillModel.h"
 #include "Saving/EconomySaveSections.h"
@@ -1291,11 +1292,12 @@ namespace
 					EconomySim::FBag Offer;
 					Offer.Grams = Held->Bag.TrueGrams;
 					Offer.Grade = Held->Bag.Quality.Grade;
+					const EconomySim::FCharm Charm = Options.Skills != nullptr ? SkillSim::CharmFor(R.Skills, *Options.Skills) : EconomySim::FCharm();
 					EconomySim::EOfferResult Result = EconomySim::OfferBag(Economy, Setup(), Event.OrderId, Offer, More,
-						Options.Skills != nullptr ? SkillSim::PerksOf(R.Skills, *Options.Skills).BetterPriceShare : 0.f);
+						Charm);
 					if (Result == EconomySim::EOfferResult::Haggling)
 					{
-						Result = EconomySim::AnswerHaggle(Economy, Setup(), Event.OrderId, Style.Haggle, More);
+						Result = EconomySim::AnswerHaggle(Economy, Setup(), Event.OrderId, Style.Haggle, More, Charm);
 					}
 					if (Result == EconomySim::EOfferResult::BagTooLight)
 					{
@@ -1985,6 +1987,16 @@ SIM_TEST("week playthrough: with skills switched on, the same weeks grow them, a
 			EXPECT_GT(Xp(SkillSim::ESkill::Charm), 0.f, std::string(Style->Name) + " sold, so Charm grew");
 		}
 		EXPECT_TRUE(Xp(SkillSim::ESkill::Engineering) == 0.f, "nobody built anything, so Engineering didn't");
+		// A raid that night takes the jar and the buds, and not one point of skill.
+		std::vector<std::string> TableProblems;
+		static const SkillSim::FCarryover Carryover = SimTest::LoadCarryover(Root() + "/Data", TableProblems);
+		SkillSim::EOutcome Raid = SkillSim::EOutcome::Count;
+		EXPECT_TRUE(SkillSim::FindOutcome("Raid", Raid), "a raid is a column of DT_CaughtCarryover");
+		SkillSim::FSkills After = Week.Skills;
+		SkillSim::ApplyOutcome(After, Carryover, Raid);
+		EXPECT_TRUE(SameSkills(After, Week.Skills), std::string(Style->Name) + " keeps every skill after a raid");
+		EXPECT_TRUE(Week.CashAfterRent > 0 && SkillSim::Keep(Carryover, SkillSim::EHolding::DirtyCash, Raid, Week.CashAfterRent) == 0
+			&& SkillSim::Keep(Carryover, SkillSim::EHolding::Product, Raid, std::lround(Week.GramsLeft)) == 0, "and loses the cash and the product");
 		std::printf("    %-9s  after the week: Horticulture %d (%.0f), Post-harvest %d (%.0f), Charm %d (%.0f)\n", Style->Name,
 			Level(SkillSim::ESkill::Horticulture), static_cast<double>(Xp(SkillSim::ESkill::Horticulture)),
 			Level(SkillSim::ESkill::PostHarvest), static_cast<double>(Xp(SkillSim::ESkill::PostHarvest)),

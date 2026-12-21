@@ -559,7 +559,7 @@ namespace EconomySim
 			}
 		}
 
-		void OnSale(FEconomy& Economy, const FSetup& Setup, const FOrder& Order, FCents Price, FEvents& OutEvents)
+		void OnSale(FEconomy& Economy, const FSetup& Setup, const FOrder& Order, FCents Price, float ReferralBonus, FEvents& OutEvents)
 		{
 			if (!Setup.Trust.bEnabled || !IsCustomer(Setup, Order.Customer))
 			{
@@ -671,7 +671,8 @@ namespace EconomySim
 				const double Weekly = static_cast<double>(Row.ReferralChancePerWeek)
 					* std::max(0.0, TrustScale(Regular.Trust, StartingTrust(Setup, Customer), 0.0, static_cast<double>(Rules.ReferralAtFullTrust)))
 					+ WordOfMouth(Regular, Setup.Trust, Economy.Minute);
-				const double PerSale = std::clamp(Weekly / std::max(1.0, static_cast<double>(Row.OrdersPerWeek)), 0.0, 1.0);
+				const double Charm = std::isfinite(ReferralBonus) && ReferralBonus > 0.f ? 1.0 + static_cast<double>(ReferralBonus) : 1.0;
+				const double PerSale = std::clamp(Weekly * Charm / std::max(1.0, static_cast<double>(Row.OrdersPerWeek)), 0.0, 1.0);
 				if (RandomUnit(Economy.RegularsRandomState) < PerSale)
 				{
 					FRegular& Sent = RegularOf(Economy, Friend);
