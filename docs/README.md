@@ -35,6 +35,7 @@ The design docs are private for now, so these links open only for the project's 
 | [The demo story](story/demo-story.md) | The one-room demo's cast, how the story unfolds and its endings. |
 | [The demo script](story/demo-script.md) | Every line of the demo's dialogue, made from the tables in [Data/Story](../Data/Story/README.md). |
 | [Game data](../Data/README.md) | The data tables: prices, customers, rent, gear and heat, how to import them and how the numbers were chosen. |
+| [Mechanics in depth](mechanics/README.md) | Ten mechanics worked out the whole way, from exact bags to the neighbor who keeps a notebook: how each plays, its rules and numbers, the data it needs and which demo version it belongs to. |
 | [Patch notes](patch-notes/README.md) | Player-facing notes for each build, and the template. |
 
 ## Guides still to come

@@ -14,6 +14,7 @@ Changes collect under **Unreleased** until a build is made. Then that heading be
 
 ### Added
 
+- Ten game mechanics worked out in depth in `docs/mechanics/`, each with how it plays, its rules and numbers, the data it needs, its demo version and a test: exact bags from real buds, smell that moves between rooms, neighbors who remember, the search after a knock, vetting new buyers, making change, regulars who remember, hours in the day, nerve and cover stories. Design only, nothing built yet.
 - The one-room demo's story and dialogue: three regulars, the landlord, the neighbor, the contact's text-message tutorial, Mom's voicemails, and the moving-up, evicted and caught endings, as data tables in `Data/Story/` with a readable script and a checker (`Tools/story.py`).
 - Repository set up: README, roadmap, content rules, setup and workflow guides, patch notes template and this changelog.
 - Git LFS tracking for Unreal assets and source art, and an Unreal-ready `.gitignore`.
