@@ -18,6 +18,7 @@ Lenny_Thanks_01,Lenny,Thanks,Door,Thank you. You're the most dependable person i
 Lenny_Thanks_02,Lenny,Thanks,Door,Pleasure as always. Same knock next time.,1,
 Lenny_LightBag_01,Lenny,LightBag,Door,Small question. This bag feels light. Either that or my hands are getting stronger.,1,
 Lenny_HeavyBag_01,Lenny,HeavyBag,Text,The bag was generous. I noticed. I'm telling everyone at the bus stop - Lenny,1,
+Lenny_NoAnswer_01,Lenny,NoAnswer,Text,I knocked. Then I did the knock. Nothing. I'll try another day - Lenny,1,"Sent when a regular gives up knocking because nobody opened the door, so a missed knock is never silent."
 Lenny_Waiting_01,Lenny,Waiting,Text,I'm outside. It's cold. I'm not complaining. I'm describing - Lenny,3,
 Lenny_GaveUp_01,Lenny,GaveUp,Text,I waited. Then I went home. Then I watched a show about people who wait - Lenny,3,
 Lenny_LowQuality_01,Lenny,LowQuality,Text,The {ProductName} was weak. Like decaf. I respect the effort - Lenny,4,
@@ -41,6 +42,7 @@ Kai_Thanks_01,Kai,Thanks,Door,ur the goat. not a real goat. that would be weird,
 Kai_Thanks_02,Kai,Thanks,Door,love u. not in a weird way. in a customer way,1,
 Kai_LightBag_01,Kai,LightBag,Door,uh this feels light? not accusing. just vibes. light vibes,1,
 Kai_HeavyBag_01,Kai,HeavyBag,Text,yo u put extra in that?? ur too good to me,1,
+Kai_NoAnswer_01,Kai,NoAnswer,Text,yo i was at ur door. knocked like a hundred times. text me when ur alive,1,
 Kai_Waiting_01,Kai,Waiting,Text,yo i'm outside. ur hallway is spooky,3,
 Kai_GaveUp_01,Kai,GaveUp,Text,waited like 20 min. u good? text me,3,
 Kai_LowQuality_01,Kai,LowQuality,Text,ngl this batch is mid. still love u,4,
@@ -62,6 +64,7 @@ Nadia_Thanks_01,Nadia,Thanks,Door,Correct weight. Thank you. You'd be surprised 
 Nadia_Thanks_02,Nadia,Thanks,Door,Good. See you next week. Probably.,1,
 Nadia_LightBag_01,Nadia,LightBag,Text,This is {Weight}. I paid for {BagWeight}. I'm not angry. I'm documenting.,1,
 Nadia_HeavyBag_01,Nadia,HeavyBag,Text,This was heavy. I'm not complaining. I am noticing.,1,
+Nadia_NoAnswer_01,Nadia,NoAnswer,Text,I was at your door at {Time}. You weren't. Noted.,1,
 Nadia_Waiting_01,Nadia,Waiting,Text,It's {Time}. The window is closing. I'm leaving in two minutes.,3,
 Nadia_GaveUp_01,Nadia,GaveUp,Text,Window missed. I've adjusted my expectations. Please adjust your schedule.,3,
 Nadia_LowQuality_01,Nadia,LowQuality,Text,"This was cut too early or too late. Either way, it wasn't cut right.",4,
@@ -213,3 +216,11 @@ Narrator_Summary_RentTomorrow_01,Narrator,Summary_RentTomorrow,Summary,Rent is d
 Narrator_Summary_RentPaid_01,Narrator,Summary_RentPaid,Summary,Rent paid. One more week at the Halcyon. Congratulations?,1,
 Narrator_Summary_RentLate_01,Narrator,Summary_RentLate,Summary,You're behind on rent. Mr. Pruitt owns tape.,2,
 Narrator_Summary_PlantDied_01,Narrator,Summary_PlantDied,Summary,"The plant died. You had one job, and it was mostly watering.",1,
+Narrator_Summary_NothingPlanted_01,Narrator,Summary_NothingPlanted,Summary,"Day one. You own a lamp, a pot and a packet of seeds that are still seeds.",1,"The plant line of the day summary, beside the money line. Shown on day one when nothing is planted. See docs/first-ten-minutes.md."
+Narrator_Summary_NothingPlanted_02,Narrator,Summary_NothingPlanted,Summary,"Another day, and the seeds are still in the packet. The rent isn't waiting for them.",1,"The same, from day two on."
+Narrator_Summary_Thirsty_01,Narrator,Summary_Thirsty,Summary,The soil's gone pale and the leaves are hanging. Somebody's thirsty.,1,The pot ended the day below its comfort band.
+Narrator_Summary_Soggy_01,Narrator,Summary_Soggy,Summary,"The pot stayed soaked all day and the leaves are hanging. That's drowning, not thirst.",1,The roots stayed wetter than the comfort band (overwatering).
+Narrator_Summary_Burned_01,Narrator,Summary_Burned,Summary,The top leaves are going crispy. The lamp's too close.,1,Tip burn rose today.
+Narrator_Summary_Stretching_01,Narrator,Summary_Stretching,Summary,"Long, thin stems, reaching for a lamp that's too far away.",1,The plant is stretching with the lamp farther than its best distance.
+Narrator_Summary_PlantReady_01,Narrator,Summary_PlantReady,Summary,The plant looks finished. Tomorrow it's inventory.,1,The plant turned ripe today.
+Narrator_Summary_PassedOut_01,Narrator,Summary_PassedOut,Summary,You fell asleep on the floor. The mattress was right there.,1,The day ended at PassOutHour because nobody went to bed.

@@ -21,6 +21,7 @@ Changes collect under **Unreleased** until a build is made. Then that heading be
 - Crafting rules, not in the game yet: one recipe system for everything the player makes, starting with version one's hand trim and bagging. Weigh with handfuls, pinches and crumbs on a pocket scale that rounds to a tenth of a gram, and every sealed bag remembers its true weight, so a light bag is caught later. Recipes, steps and grab sizes live in data tables, with rows ready for a floorboard stash (version 2), smell-proof bags (version 4) and cooking on a hot plate (version 5). Automatic tests weigh hundreds of bags on every push.
 - The one-room demo's story and dialogue: three regulars, the landlord, the neighbor, the contact's text-message tutorial, Mom's voicemails, and the moving-up, evicted and caught endings, as data tables in `Data/Story/` with a readable script and a checker (`Tools/story.py`).
 - Every line of dialogue fits a character the player makes: nobody gives Ash a gender or a look, and the name comes from `{PlayerName}`, ready for character creation in stage 3.
+- How version one teaches itself, in `docs/first-ten-minutes.md`: what you see when the game starts, the first ten minutes beat by beat, how the closet, pot, watering can, lamp, phone, scale, door and jar are introduced without tutorial pop-ups, what happens to a player who ignores everything, and how a second player is brought in. Design only, nothing built yet. New lines for it: the day summary now has a plant line (thirsty, drowning, burned, stretching, ready, nothing planted) and a line for passing out on the floor, and each regular texts when nobody answered the door.
 - Repository set up: README, roadmap, content rules, setup and workflow guides, patch notes template and this changelog.
 - Git LFS tracking for Unreal assets and source art, and an Unreal-ready `.gitignore`.
 - `CLAUDE.md` with the game's rules, so every Claude Code session starts from the same decisions.
@@ -39,3 +40,7 @@ Changes collect under **Unreleased** until a build is made. Then that heading be
 - New data columns for selling: the starting price per gram, when order texts and knocks come, how long a customer waits at the door, and how likely each regular walks if you hold your price at their limit.
 - An automatic playthrough of version one's whole first week, not a feature yet: five kinds of simulated player grow, trim, bag, sell, pay rent, save and reload through every simulation at once, and the test prints when the first sale lands, how the rent goes and how much of each day has nothing to do.
 - How the inspection and a police knock end, for demo version 2: the inspector comes two days after the notice and passes the room, fails it for odor or finds the grow; after a knock and thirty seconds to hide, staying quiet leaves a card, a clean door lowers heat and anything in sight ends the run. The numbers are in a new table, `Data/Heat/DT_HeatRules.csv`.
+
+### Changed
+
+- Version one's regulars wait at the door for 2 in-game hours (75 real seconds) instead of 1 before giving up, so a first-timer busy at the scale can still get to the door.
