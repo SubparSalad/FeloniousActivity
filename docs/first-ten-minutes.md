@@ -23,7 +23,7 @@ Version one's day is 15 real minutes long (`RealMinutesPerGameDay` in `DT_GameRu
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Game clock, day 1 | 7:00 a.m. | 8:36 | 10:12 | 11:48 | 1:24 p.m. | 3:00 | 4:36 | 6:00 | 7:48 | 10:00 | 11:00 |
 
-The week-one playthrough (PR 15) measured about one minute of chores in days 1 to 4, so the plant's chores fill only the start of this window. The pacing work recommends two things for the rest, and the director decides: a small jar of product in the closet, so a whole sale can happen on the evening of day 1, and sleep as the way to skip a quiet stretch. Both paths are covered here: [without the jar](#beat-by-beat-without-a-starter-stash) and [with it](#if-the-starter-stash-goes-in), and the sleep hint is in [the nudges](#nudges-for-a-player-who-stalls).
+The week-one playthrough (PR 15) measured about one minute of chores in days 1 to 4, so the plant's chores fill only the start of this window. The pacing work recommended two things for the rest, and the director chose both on 21 December 2026: a small jar of product in the closet, so a whole sale can happen on the evening of day 1, and sleep as the way to skip a quiet stretch. Both paths are covered here: [without the jar](#beat-by-beat-without-a-starter-stash) and [with it](#if-the-starter-stash-goes-in), and the sleep hint is in [the nudges](#nudges-for-a-player-who-stalls).
 
 The fun check tells testers only that rent is due and then watches without helping. The [similar-games research](research/similar-games.md) found a thin tutorial among the top complaints of a crime game with 33% positive reviews. So these ten minutes have to carry a stranger from a bare room to a planted, lit, watered seed and a first night's sleep with no help at all. If they don't, the fun check measures confusion instead of fun.
 
@@ -83,7 +83,7 @@ Twelve beats, six new actions (open, pick up, use what you hold, pour, the lamp 
 
 ## If the starter stash goes in
 
-The pacing work recommends a jar of about 8 g of product in the closet, using the `FrontedProductGrams` column of the `VersionOne` rules (0 today; `FrontedDebtUSD` stays 0, so nobody is owed for it). Its label already says Plumber's Choice. In their runs Lenny's first text lands late in the morning of day 1 and he knocks that evening, with a median first sale at 7.5 real minutes (one run: the text at 11:10 a.m., the knock at 9 p.m.). So the scale and the door get taught on the evening of day 1, inside the first ten minutes. The director decides whether it goes in. These beats slot into the afternoon and evening (beat 9). They also describe the first sale on any later day, because the same events start them whichever day it is.
+Version one has a stash jar of 8 g of product in the closet, from the `FrontedProductGrams` column of the `VersionOne` rules (`FrontedDebtUSD` stays 0, so nobody is owed for it), as [the pacing work](proposals/opening-days.md) recommended. Its label already says Plumber's Choice. In their runs Lenny's first text lands late in the morning of day 1 and he knocks that evening, with a median first sale at 7.5 real minutes (one run: the text at 11:10 a.m., the knock at 9 p.m.). So the scale and the door get taught on the evening of day 1, inside the first ten minutes. The director chose it on 21 December 2026. These beats slot into the afternoon and evening (beat 9). They also describe the first sale on any later day, because the same events start them whichever day it is.
 
 | # | When (real, game) | What happens | What it teaches | How the world teaches it | Prompt | Event |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -300,6 +300,5 @@ The plant lines come from the plant's state at bedtime: no plant; the plant mode
 | Question | Who decides |
 | --- | --- |
 | `StartWater` 0.4 for version one | The director (asked separately) |
-| Does the 8 g jar of Plumber's Choice go in, and is sleep the way to skip a wait? | The director, from the pacing work's proposal |
 | The server-side phone log ([issue 23](https://github.com/SubparSalad/FeloniousActivity/issues/23)) | The multiplayer plan |
 | The lamp starts on in version one. When the electric bill (version 2), Plumber's lamp text (version 3) and strains that need dark hours (version 4, see [hours in the day](mechanics/08-hours-in-the-day.md)) give the switch a reason, should it start off again? Plumber's `Tut_Water` starts on `Grow.Lamp.On`, which never fires if the lamp is already on | Whoever builds version 3's tutorial texts |

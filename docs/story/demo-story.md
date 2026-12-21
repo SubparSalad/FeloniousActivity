@@ -65,6 +65,7 @@ Version one of the [demo plan](../one-room-demo.md) has no contact, landlord at 
 - MGMT's rent reminder the day before rent and a receipt after it
 - a text from each regular who knocked and got no answer
 - the naming prompt, the end-of-day summary lines (one about money and one about the plant) and the plain eviction screen
+- the stash jar of Plumber's Choice in the closet, and each regular's replies when there's nothing to sell yet
 
 Everything else is written and marked with the version that first needs it.
 
@@ -101,5 +102,5 @@ Version three, *Customers who remember*, makes the regulars people who were ther
 ## Decisions for the director
 
 - **Ash's name.** Decided: Ash is the default, and character creation in stage 3 lets each player pick their own name and look. The dialogue already fits any character: nobody uses pronouns or gendered words for Ash or describes Ash's looks, and the name only appears as `{PlayerName}`.
-- **The fronted ounce.** The data tables keep Plumber's fronted ounce for the full demo, so a first sale can happen before the first harvest. The dialogue works either way: if it's on, Plumber calls it *Plumber's Choice* and the door lessons come right after.
+- **The fronted ounce.** Version one has a small, free stash jar of *Plumber's Choice* in the closet (8 g), so the first sale can happen on day 1, before the first harvest ([why](../proposals/opening-days.md)). Nobody says who Plumber is until version 3. The full demo keeps the fronted ounce, on credit.
 - **Tobes.** Left ambiguous on purpose. Stage 2 can make him nobody, a rival's eyes or a future informant.
