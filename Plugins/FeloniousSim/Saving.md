@@ -1,6 +1,6 @@
 # Saving and loading
 
-The save keeps a run going between play sessions: the plant, the harvested buds, the clock, and soon the cash jar, the bags and the heat. It is written for the end-of-day save in build week 20 (feature 16 of the [one-room demo plan](../../docs/one-room-demo.md)): *after a day, a sleep and a quit, a fresh start shows the plant, jar, product, name and day exactly as you left them.*
+The save keeps a run going between play sessions: the plant, the harvested buds, the clock, the cash jar and the regulars, and soon the bags and the heat. It is written for the end-of-day save in build week 20 (feature 16 of the [one-room demo plan](../../docs/one-room-demo.md)): *after a day, a sleep and a quit, a fresh start shows the plant, jar, product, name and day exactly as you left them.*
 
 **Status:** the save code is written and tested without Unreal (`bash Tools/test-sim.sh`). The Unreal parts (the save subsystem and the save tick boxes on the pot and the tray) haven't been built in Unreal yet. They stay switched off until week 20.
 
@@ -37,9 +37,9 @@ To start a fresh run while testing, close the game and delete the `Felonious` fo
 | Batch | 11 | the tray's Save Id | The harvested buds, drying or curing, and their rules row | `UProductBatchComponent` |
 | Product | 20 | | Reserved: the product's name and the bags | Features 9 and 10 |
 | Supplies | 21 | | Reserved: seeds and empty baggies left | The starter kit, then feature 9 |
-| Money | 30 | | Reserved: cash jar, price per gram, the day's ledger | Selling code |
-| Orders | 31 | | Reserved: regulars, open orders, the economy's random stream | Selling code |
-| Bills | 32 | | Reserved: bills and rent due, eviction | Selling code |
+| Money | 30 | none | The cash jar, your price per gram, and today's and yesterday's money for the summary | `UEconomyComponent` |
+| Orders | 31 | none | Each regular by name (how much they want to buy, budget left, visits), the open orders, and the economy's random stream | `UEconomyComponent` |
+| Bills | 32 | none | Each bill by name (when it is next due, how late it is), and whether the run ended in eviction | `UEconomyComponent` |
 | Heat | 40 to 49 | | Reserved: heat marks, responses fired, heat's random stream | Heat code |
 
 The code for each section is in `Source/FeloniousSim/Public/Saving/SaveSections.h`. Reserved sections are kept untouched by this code until their own read and write code is added.
@@ -89,17 +89,19 @@ These steps are written ahead of time and haven't been tried in the editor yet. 
 1. The plugin is already on from build week 5. Run `bash Tools/generate-project-files.sh` and `bash Tools/build-editor.sh` (the new files need both), then open the editor with `bash Tools/open-editor.sh`.
 2. Open `BP_Plant`, select the **Plant Growth** component, and in the Details panel under **Plant → Save** tick **Save And Load**. Leave **Save Id** empty for the one pot.
 3. Open the tray Blueprint that holds the harvested buds, select its **Product Batch** component, tick **Save And Load**, and set **Rules Table** to `DT_PlantRules`.
-4. On the mattress's sleep action, after the day summary, call **Save Now** (right-click in the Event Graph, search for *Save Now*; it is on the Save Game Subsystem).
+4. Select the **Economy** component (on the game state, or on `BP_EconomyTest` until there is one) and under **Economy → Save** tick **Save And Load**. Money, orders and bills are always saved together, so the jar and the customers can't fall out of step.
+5. On the mattress's sleep action, after the day summary, call **Save Now** (right-click in the Event Graph, search for *Save Now*; it is on the Save Game Subsystem).
 
 ## Test it in the editor
 
 1. Press **Play**. Water the plant and let a few in-game hours pass. Note the plant's stage and how it looks.
 2. Press **Stop**, then **Play** again. The plant should be exactly as you left it, not a new seed. The Output Log shows `Save: loaded ... changes from the journal.`
 3. Harvest into the tray, stop, and play again. The pot should be empty and the tray should hold the same weight.
-4. **Crash test:** while playing, kill the editor the hard way from another terminal with `pkill -9 UnrealEditor`. Open it again and press Play: at most the last in-game hour is lost.
-5. **Two players:** set **Number of Players** to 2 and **Net Mode** to **Play As Listen Server**. Only the server window writes the save. Stop, play again with two players, and both windows show the restored plant.
-6. **A fresh run:** stop, delete `Saved/SaveGames/Felonious`, and play: the pot starts from a seed.
+4. With the economy's test clock on (see [the plugin README](README.md)), play until after Lenny's first sale, note the day and the jar, then stop and play again. The day and the jar should carry on from where you stopped instead of starting again at day 1 with $60, and an order waiting on the phone should still be there.
+5. **Crash test:** while playing, kill the editor the hard way from another terminal with `pkill -9 UnrealEditor`. Open it again and press Play: at most the last in-game hour is lost.
+6. **Two players:** set **Number of Players** to 2 and **Net Mode** to **Play As Listen Server**. Only the server window writes the save. Stop, play again with two players, and both windows show the restored plant.
+7. **A fresh run:** stop, delete `Saved/SaveGames/Felonious`, and play: the pot starts from a seed and the jar from $60.
 
 ## What hasn't been tested in Unreal yet
 
-Everything Unreal-specific: building the subsystem, the file access through Unreal's file system, the tick boxes on the two components, and loading in a two-player game. The save code underneath is fully tested: 24 tests, including a crash at every byte of a play session, damaged bytes anywhere in the journal, and a plant saved and reloaded every 5 hours that grows bit for bit like one that never was.
+Everything Unreal-specific: building the subsystem, the file access through Unreal's file system, the tick boxes on the three components, and loading in a two-player game. The save code underneath is fully tested: 24 tests, including a crash at every byte of a play session, damaged bytes anywhere in the journal, and a plant saved and reloaded every 5 hours that grows bit for bit like one that never was. The money side has 5 tests of its own (`Tests/EconomySaveTests.cpp`), including a week of selling saved and reloaded every 5 hours that plays exactly like one that never was.
