@@ -172,7 +172,7 @@ Every mode runs on Real pace. Game pace stays beside it as the comparison, and i
 
 ## Getting caught feeds the climb
 
-Getting caught opens play instead of ending it (#215). Nothing is safe forever and nothing is lost instantly (#214). [DT_CaughtCarryover](../Data/Progression/DT_CaughtCarryover.csv) says what percent of each holding you keep after each outcome; outcomes stack, so a raid followed by an arrest applies Raid and then Bail.
+Getting caught opens play instead of ending it (#215). Nothing is safe forever and nothing is lost instantly (#214). [DT_CaughtCarryover](../Data/Progression/DT_CaughtCarryover.csv) says what percent of each holding you keep after each outcome; outcomes stack, so a raid followed by an arrest applies Raid and then Bail. What the player does in between, from booking to the end of a sentence, is in [After the arrest](after-the-arrest.md).
 
 | Holding | Warning | Raid | Bail | Jail | Prison | New name | New season | New run |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |

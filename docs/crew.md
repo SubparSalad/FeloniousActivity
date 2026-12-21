@@ -203,7 +203,7 @@ At three people, the State Bureau can take an interest, as the Operator rung in 
 
 **Who stays** follows the Crew row of `DT_CaughtCarryover`: 90% after a raid, 80% after bail, 75% after jail, 50% after prison. Those are averages. The loyal stay more often than that and the rest less, so how you treated people is what decides who's there when you get out.
 
-Everything else about arrest (the cell, bail, the hearing, what the game plays like meanwhile) belongs to the design for play after getting caught. The held days, bail prices and lawyer here are plain stand-ins until courts arrive in Update 3.
+Everything else about your arrest (the cell, bail, the hearing, the week you get to take the case apart) is in [after the arrest](after-the-arrest.md). What the crew told police is in the file you read there, and each of the four facts has a weak spot you can work on. The held days, bail prices and lawyer for a worker's own arrest are plain stand-ins until they use that design's tables too.
 
 ## The crew in co-op
 
@@ -237,7 +237,7 @@ A worker needs a body, a walk and a place to stand, which are the character and 
 | --- | --- | --- |
 | What evidence is worth | The case file | Four plain facts, with who was met and where they work |
 | Blocks and rivals | The rivals design | Presence per block, and an answer when a rival makes an offer |
-| Arrest, bail and prison | The design for play after getting caught | Who stays, and how the crew runs while you're away |
+| Arrest, bail and prison | [After the arrest](after-the-arrest.md) | Who stays, and how the crew runs while you're away |
 | Houses, fronts and blocks | [The town](world/README.md) | Each worker's post, and a heat event when too many people come and go |
 | Practice and teaching | [Progression](progression.md) | Workers use the same skills and the same curve |
 
