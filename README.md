@@ -45,6 +45,7 @@ FeloniousActivity/
 ├── Content/          Game assets (stored with Git LFS)        │ added when the Unreal
 ├── Source/           C++ game code                            │ project is created
 ├── FeloniousActivity.uproject                                 ┘
+├── Data/             Game numbers as CSV files that Unreal imports as data tables
 ├── docs/             Roadmap, content rules, guides and patch notes
 ├── Tools/            Helper scripts: open the editor, build, repo checks, changelog drafts
 ├── CHANGELOG.md      Every notable change, newest first
@@ -76,6 +77,7 @@ Day to day, from the repository folder:
 | --- | --- |
 | [Design docs](docs/README.md) | Links to the full design doc, tech plan and research |
 | [Roadmap](docs/roadmap.md) | Release order, stage by stage |
+| [Game data](Data/README.md) | Every tunable number as a data table: what each file is, how to import it and how the numbers were chosen |
 | [Content rules](docs/content-rules.md) | The ten rules every feature, asset and line of dialogue must pass |
 | [Changelog](CHANGELOG.md) | What changed in the project, newest first |
 | [Patch notes](docs/patch-notes/README.md) | Player-facing notes for each build |
