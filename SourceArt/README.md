@@ -10,7 +10,7 @@ Everything here was made by two scripts in `Tools/`, with no paid service and no
 
 | Script | Makes | Run it with |
 | --- | --- | --- |
-| `Tools/make-placeholder-sounds.py` | 30 sounds: 48 kHz, 16-bit mono WAV, all levelled to the same loudness | `python Tools/make-placeholder-sounds.py` |
+| `Tools/make-placeholder-sounds.py` | 49 sounds: 48 kHz, 16-bit mono WAV, all levelled to the same loudness | `python Tools/make-placeholder-sounds.py` |
 | `Tools/make-graybox-meshes.py` | 24 gray-box models as binary glTF (`.glb`), real size, pivots placed for the game | `python Tools/make-graybox-meshes.py` |
 
 Both need numpy once: `sudo pacman -S python-numpy`. Both commands work in fish.
@@ -36,6 +36,29 @@ These are **placeholders and gray boxes**, the stand-ins the scope guard asks fo
 | 14. The cash jar | `Economy/SW_CashCount_01` to `_03` | Counting 7 to 10 bills, then squaring the stack |
 
 The knocks are one table in the sound script (`KNOCKS`), so a new visitor's knock is one line.
+
+### Sounds for the first ten minutes
+
+[How version one teaches itself](../docs/first-ten-minutes.md) asks for a sound on every first-time action and on every nudge for a player who stalls (its feature 17 row). These are those sounds. The lamp's hum is a loop, so it lives with the music and ambience in `SourceArt/Audio/`.
+
+| When it plays | Files | Notes |
+| --- | --- | --- |
+| Beat 3: open the closet | `Environment/Studio/SW_ClosetCreak_Long` | A dry hinge through a full swing, then the door bumping its stop |
+| Nudge: the closet stays shut | `Environment/Studio/SW_ClosetCreak_Short` | The door creaking a few centimetres wider on its own |
+| Beat 4: fill the pot | `Growing/SW_SoilPour` | Potting mix sliding out of the bag: a rush, clumps landing, the last trickle |
+| Nudge: the pot stays empty | `Growing/SW_SoilBagSlump` | The bag sagging on the shelf with a soft thump |
+| Beat 5: plant a seed | `Growing/SW_SeedPat_01`, `_02` | A fingertip pressing in the seed, then a lighter second pat |
+| Nudge: no seed yet | `Growing/SW_SeedPacketRattle` | The packet sliding on the shelf, the seeds inside shaking |
+| Beat 6: water until it drips | `Growing/SW_OverflowDrip` | Water running out of the pot's base, then drops into the puddle, slowing |
+| Nudge: never watered | `Growing/SW_CanDrip` | One drop off the can's spout: plink |
+| Beat 7: the lamp's height | `Growing/SW_LampChain_Notch_01`, `_02` | Links sliding over the hook and one click per notch. Play one each time the wheel moves the lamp a notch |
+| Beat 8: the sprout | `Growing/SW_SproutCrack` | A few tiny cracks and a crumble as two leaves push up |
+| S5: the knock | `Environment/Studio/SW_FrontDoor_Rattle_01`, `_02` | The latch chattering in its frame. Play it with the last, hardest hit of a knock |
+| S6: the door to the chain | `Environment/Studio/SW_FrontDoor_Open`, `Environment/Studio/SW_DoorChain_Clank` | Open plays on the handle; the clank plays when the chain stops the door |
+| Closing the door | `Environment/Studio/SW_FrontDoor_Close` | The slab meeting the frame and the latch catching |
+| Nudges: bedtime and quiet stretches | `Characters/Player/SW_Yawn_01`, `_02` | Ash breathing in, then a sigh that falls from "aah" to "mm". The pitch sits in the middle of adult voices, since Ash has no set gender. This is the roughest placeholder here: a voice is the hardest thing to fake from code |
+
+They are levelled like the rest. The quiet, sharp ones (drips, cracks, clicks) are held under the peak ceiling, so they come out a few LUFS softer, which suits them.
 
 ### Gray-box models
 
