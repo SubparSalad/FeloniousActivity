@@ -17,7 +17,8 @@
 //   the item that led to it.
 // - Heat becomes evidence through DT_CaseFeeds: each heat event names the kind
 //   of evidence it turns into, and how much strength each point of heat adds.
-//   Money signals from the laundering code feed in the same way.
+//   Money signals from the laundering code and crew signals from the people who
+//   work for the player feed in the same way.
 // - Items fade unless something backs them up. Tips and witness statements
 //   count for less until a detective confirms them, and lab tests take days.
 // - Case strength is the totality of the circumstances: each kind of evidence
@@ -44,6 +45,7 @@
 
 #pragma once
 
+#include "Crew/CrewSignals.h"
 #include "Heat/HeatModel.h"
 #include "Laundering/MoneySignals.h"
 
@@ -135,6 +137,11 @@ namespace CaseSim
 		BigCashPurchase,
 		FrontAudit,
 		NetWorthGap,
+		// Made from crew signals, through DT_CaseFeeds.
+		KnownAssociates, // police keep seeing the same people around the player
+		CrewArrest,      // someone who works for the player was picked up
+		CrewStatement,   // a crew member told police what they know
+		CrewTip,         // someone who works, or worked, for the player let it slip
 		Count
 	};
 	inline constexpr int EvidenceCount = static_cast<int>(EEvidence::Count);
@@ -143,7 +150,7 @@ namespace CaseSim
 		"NeighborTip", "SmellComplaint", "WitnessStatement", "UtilityRecords", "TrashPull", "PatrolSighting",
 		"CustomerTalks", "UndercoverBuy", "PlainView", "SearchRecord", "ProductSeized", "GrowSeized",
 		"PackagingSeized", "CashSeized", "PhoneSeized", "LargeCashReport", "StructuringFlag", "BigCashPurchase",
-		"FrontAudit", "NetWorthGap",
+		"FrontAudit", "NetWorthGap", "KnownAssociates", "CrewArrest", "CrewStatement", "CrewTip",
 	};
 
 	// The money signals the laundering code sends (LaunderingSim::ESignal), by the
@@ -163,15 +170,32 @@ namespace CaseSim
 	};
 	static_assert(MoneySignalCount == LaunderingSim::SignalCount, "the case file needs a feed row name for every money signal");
 
+	// The crew signals the crew model sends (CrewSim::ESignal), by the same names.
+	// The glue that turns one into evidence matches them by name.
+	enum class ECrewSignal : std::uint8_t
+	{
+		SeenWithYou,  // someone who works for the player and has met them, once a week
+		CrewArrested, // police picked them up
+		CrewTalked,   // they told police what they know
+		CrewTipped,   // they let it slip
+		Count
+	};
+	inline constexpr int CrewSignalCount = static_cast<int>(ECrewSignal::Count);
+	inline constexpr const char* CrewSignalNames[CrewSignalCount] = {
+		"SeenWithYou", "CrewArrested", "CrewTalked", "CrewTipped",
+	};
+	static_assert(CrewSignalCount == CrewSim::SignalCount, "the case file needs a feed row name for every crew signal");
+
 	// What an item came from.
 	enum class EFeed : std::uint8_t
 	{
 		Police, // police work: a buy, a search, a sighting
 		Heat,   // a heat event (FItem::FeedIndex is its HeatSim::EHeatEvent)
 		Money,  // a money signal (FItem::FeedIndex is its EMoneySignal)
+		Crew,   // a crew signal (FItem::FeedIndex is its ECrewSignal)
 		Count
 	};
-	inline constexpr const char* FeedNames[static_cast<int>(EFeed::Count)] = { "Police", "Heat", "Money" };
+	inline constexpr const char* FeedNames[static_cast<int>(EFeed::Count)] = { "Police", "Heat", "Money", "Crew" };
 
 	// How police got an item. Every police power needs a legal reason, and an item
 	// got with none is thrown out at once, with everything that came from it (L24).
@@ -362,12 +386,12 @@ namespace CaseSim
 		bool bChainOfCustody = false;  // police hold it (product, a phone), so its paperwork can be weak
 	};
 
-	// One row of DT_CaseFeeds: how one heat event or money signal becomes evidence.
+	// One row of DT_CaseFeeds: how one heat event, money signal or crew signal becomes evidence.
 	struct FFeedRow
 	{
 		bool bActive = false;          // false for Evidence None, a missing row or a later release
 		EEvidence Evidence = NoEvidence;
-		float StrengthPerUnit = 0.f;   // strength per point of heat, or per Size of a money signal
+		float StrengthPerUnit = 0.f;   // strength per point of heat, or per Size of a money or crew signal
 	};
 
 	// One row of DT_CaseWarrants.
@@ -406,6 +430,7 @@ namespace CaseSim
 		FEvidenceRow Evidence[EvidenceCount];
 		FFeedRow HeatFeeds[HeatSim::EventCount];
 		FFeedRow MoneyFeeds[MoneySignalCount];
+		FFeedRow CrewFeeds[CrewSignalCount];
 		FWarrantRow Warrants[WarrantCount];
 		FChargeRow Charges[MaxCharges];
 		int ChargeCount = 0;
@@ -420,7 +445,7 @@ namespace CaseSim
 		int CaseNumber = 1;            // the case it belongs to
 		EEvidence Kind = EEvidence::NeighborTip;
 		EFeed From = EFeed::Police;
-		int FeedIndex = -1;            // the heat event or money signal it came from
+		int FeedIndex = -1;            // the heat event, money signal or crew signal it came from
 		float Strength = 0.f;          // at full strength, before fading, custody, confirming and the lab;
 		                               // once it goes to court, what it counted for at the arrest
 		float Grams = 0.f;             // product bought or seized
@@ -441,7 +466,7 @@ namespace CaseSim
 	// Room for a long case: items that have faded away are dropped every review
 	// (and counted, for discovery), so a busy case keeps about 60 at a time.
 	inline constexpr int MaxItems = 256;
-	inline constexpr int MaxTies = 16;
+	inline constexpr int MaxTies = 32; // the player, their places and fronts, and a crew of 12
 	inline constexpr int MaxAffidavitItems = 8;
 
 	// A judge's ruling on a warrant, with the reasons, for the ruling screen.
@@ -618,7 +643,7 @@ namespace CaseSim
 		EEvidence Kind = EEvidence::NeighborTip;
 		ESource Source = ESource::TipLine;
 		EFeed From = EFeed::Police;
-		int FeedIndex = -1;       // the heat event or money signal: "smell in the hallway"
+		int FeedIndex = -1;       // the heat event, money signal or crew signal: "smell in the hallway"
 		int Day = 0;              // the day of the first report
 		int Reports = 1;
 		float StrengthNow = 0.f;  // what it counts for now
@@ -683,6 +708,25 @@ namespace CaseSim
 	int RecordMoneySignals(FCase& Case, const FData& Data, const LaunderingSim::FSignal* Signals, int Count);
 	// The link for the front at this index of the money model's FMoney::Fronts.
 	FLink FrontLink(int Front);
+
+	// The glue from the crew model (CrewModel.h): hands each crew signal to this
+	// suspect's case, matched by row name. Player is the suspect's index in the
+	// crew's Met bits (0 in solo). In co-op, call it once per player's case with
+	// the same signals: a crew member can name only the players they have met.
+	// - What a crew member says about someone they've met points at that person. If
+	//   they work inside a place, it names and ties the place too.
+	// - Someone who has never met this player can only name the place, or nothing,
+	//   so it waits until police tie them or the place some other way.
+	// - A crew member's own arrest points at them, and at the place if they work
+	//   inside one. It counts once police know they work for the player (seen
+	//   together while a case is open, or paid in clean wages) or know the place.
+	// Call it with the signals in the order they came. Returns how many became
+	// evidence: none while the case file or the crew's release is switched off.
+	int RecordCrewSignals(FCase& Case, const FData& Data, const CrewSim::FSignal* Signals, int Count, int Player);
+	// The same names as RecordMoneySignals' FindMoneySignal: -1 if no crew signal has that name.
+	int FindCrewSignal(const char* Name);
+	// The link for a crew member, by their id in the crew model.
+	FLink CrewLink(int Worker);
 
 	// A sale to an undercover officer (the customer row's bIsUndercover). Each buy
 	// is its own item, recorded with the grams and the money for the charges.
@@ -837,6 +881,10 @@ namespace CaseSim
 		for (int Index = 0; Index < MoneySignalCount; ++Index)
 		{
 			CheckFeed(Data.MoneyFeeds[Index], MoneySignalNames[Index]);
+		}
+		for (int Index = 0; Index < CrewSignalCount; ++Index)
+		{
+			CheckFeed(Data.CrewFeeds[Index], CrewSignalNames[Index]);
 		}
 		for (int Index = 0; Index < WarrantCount; ++Index)
 		{

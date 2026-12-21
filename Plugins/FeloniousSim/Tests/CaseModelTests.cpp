@@ -290,13 +290,28 @@ SIM_TEST("the case data tables load, and every evidence kind, feed, warrant and 
 	{
 		EXPECT_TRUE(false, "Stage3: " + Problem);
 	}
-	EXPECT_TRUE(Stage2().Rules.bEnabled && Stage3().Rules.bEnabled, "the Stage2 and Stage3 rows switch the case file on");
-	EXPECT_TRUE(Stage2().Rules.Release == ERelease::Stage2 && Stage3().Rules.Release == ERelease::Stage3, "each row plays its own release");
+	static const SimTest::FCaseDataLoad Crewed = SimTest::LoadCaseData(Root() + "/Data", "Update2");
+	for (const std::string& Problem : Crewed.Problems)
+	{
+		EXPECT_TRUE(false, "Update2: " + Problem);
+	}
+	EXPECT_TRUE(Stage2().Rules.bEnabled && Stage3().Rules.bEnabled && Crewed.Data.Rules.bEnabled, "the Stage2, Stage3 and Update2 rows switch the case file on");
+	EXPECT_TRUE(Stage2().Rules.Release == ERelease::Stage2 && Stage3().Rules.Release == ERelease::Stage3 && Crewed.Data.Rules.Release == ERelease::Update2,
+		"each row plays its own release");
 	for (int Kind = 0; Kind < EvidenceCount; ++Kind)
 	{
+		// What crew members say and do is evidence only once there is a crew, in Update 2.
+		const EEvidence What = static_cast<EEvidence>(Kind);
+		const bool bCrew = What == EEvidence::KnownAssociates || What == EEvidence::CrewArrest || What == EEvidence::CrewStatement || What == EEvidence::CrewTip;
 		const bool bMoney = Stage3().Evidence[Kind].Track == ETrack::Money;
-		EXPECT_TRUE(Stage3().Evidence[Kind].bActive, std::string("stage 3 uses evidence ") + EvidenceNames[Kind]);
-		EXPECT_TRUE(Stage2().Evidence[Kind].bActive == !bMoney, std::string("stage 2 uses the street evidence only: ") + EvidenceNames[Kind]);
+		EXPECT_TRUE(Crewed.Data.Evidence[Kind].bActive, std::string("Update 2 uses evidence ") + EvidenceNames[Kind]);
+		EXPECT_TRUE(Stage3().Evidence[Kind].bActive == !bCrew, std::string("stage 3 uses everything but the crew's: ") + EvidenceNames[Kind]);
+		EXPECT_TRUE(Stage2().Evidence[Kind].bActive == (!bMoney && !bCrew), std::string("stage 2 uses the street evidence only: ") + EvidenceNames[Kind]);
+	}
+	for (int Signal = 0; Signal < CrewSignalCount; ++Signal)
+	{
+		EXPECT_TRUE(!Stage2().CrewFeeds[Signal].bActive && !Stage3().CrewFeeds[Signal].bActive && Crewed.Data.CrewFeeds[Signal].bActive,
+			std::string("crew signals feed the case from Update 2: ") + CrewSignalNames[Signal]);
 	}
 	for (int Signal = 0; Signal < MoneySignalCount; ++Signal)
 	{
@@ -310,9 +325,11 @@ SIM_TEST("the case data tables load, and every evidence kind, feed, warrant and 
 	for (int Index = 0; Index < Stage2().ChargeCount; ++Index)
 	{
 		const FChargeRow& Charge = Stage3().Charges[Index];
-		EXPECT_TRUE(Charge.bActive, "stage 3 uses every charge: " + Stage3Load().ChargeNames[static_cast<size_t>(Index)]);
-		EXPECT_TRUE(Stage2().Charges[Index].bActive == (Charge.Track == ETrack::Street),
-			"stage 2 files street charges only: " + Stage2Load().ChargeNames[static_cast<size_t>(Index)]);
+		const std::string& Name = Stage3Load().ChargeNames[static_cast<size_t>(Index)];
+		const bool bCrew = Name == "Conspiracy"; // needs a crew to conspire with
+		EXPECT_TRUE(Crewed.Data.Charges[Index].bActive, "Update 2 uses every charge: " + Name);
+		EXPECT_TRUE(Charge.bActive == !bCrew, "stage 3 uses every charge but the crew's: " + Name);
+		EXPECT_TRUE(Stage2().Charges[Index].bActive == (Charge.Track == ETrack::Street && !bCrew), "stage 2 files street charges only: " + Name);
 	}
 }
 

@@ -126,7 +126,7 @@ Each property differs in things you can feel, and all of them are columns in the
 - **Shared walls** carry noise and smell. 4B has two, the bungalow has none.
 - **The power supply** caps how much you can grow: 1,440 W in 4B, 19,200 W in the house, 38,400 W in the grow house.
 - **Exits** decide how a raid goes. 4B has one door.
-- **Crew slots** say how many people can work there in a day before it looks odd.
+- **Crew slots** say how many people can work there in a day before it looks odd ([the crew](../crew.md)).
 - **Stash level** runs from 0, a halfway house where rooms get searched, to 4, a garage that shuts (#177).
 
 **Three kinds of money open three kinds of place.** Dirty cash rents a room or a lock-up. Clean cash buys a front. Only income you can prove gets a mortgage on the bungalow, and that's the clearest reason to wash money at all.

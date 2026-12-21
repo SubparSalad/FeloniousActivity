@@ -994,6 +994,92 @@ namespace CaseSim
 		return Recorded;
 	}
 
+	int FindCrewSignal(const char* Name)
+	{
+		return FindName(CrewSignalNames, CrewSignalCount, Name);
+	}
+
+	FLink CrewLink(int Worker)
+	{
+		// The game numbers people from 1 up. Crew members get their own range far
+		// above, so nobody's number is ever a crew member's by accident.
+		constexpr std::uint32_t FirstCrewPerson = 1u << 30;
+		return FLink{ ELinkKind::Person, FirstCrewPerson + (Worker < 0 ? 0u : static_cast<std::uint32_t>(Worker)) };
+	}
+
+	int RecordCrewSignals(FCase& Case, const FData& Data, const CrewSim::FSignal* Signals, int Count, int Player)
+	{
+		int Recorded = 0;
+		for (int Index = 0; Signals != nullptr && Index < Count; ++Index)
+		{
+			const CrewSim::FSignal& Signal = Signals[Index];
+			const int From = static_cast<int>(Signal.Signal);
+			const int Found = From >= 0 && From < CrewSim::SignalCount ? FindCrewSignal(CrewSim::SignalNames[From]) : -1;
+			if (Found < 0 || !Enabled(Data) || !Data.CrewFeeds[Found].bActive)
+			{
+				continue;
+			}
+			const FFeedRow& Feed = Data.CrewFeeds[Found];
+			const bool bMet = Player >= 0 && Player < CrewSim::MaxPlayers && (Signal.Met >> Player & 1) != 0;
+			const FLink Person = CrewLink(Signal.Worker);
+			const FLink Place{ ELinkKind::Place, Signal.Post };
+
+			FNewItem Item = OneLink(Feed.Evidence, Person, Signal.Minute > Case.Minute ? Case.Minute : (Signal.Minute < 0 ? 0 : Signal.Minute));
+			const auto AddLink = [&Item](FLink Link)
+			{
+				if (Item.LinkCount < MaxLinks)
+				{
+					Item.Links[Item.LinkCount++] = Link;
+				}
+			};
+			switch (Signal.Signal)
+			{
+			case CrewSim::ESignal::SeenWithYou:
+				if (!bMet)
+				{
+					continue; // seen with somebody else
+				}
+				AddLink(Case.Suspect);
+				if (Case.State == ECaseState::Open)
+				{
+					TieLink(Case, Person); // a detective is watching, and writes the name down
+				}
+				break;
+			case CrewSim::ESignal::CrewArrested:
+				if (Signal.bInside)
+				{
+					AddLink(Place);
+				}
+				if (Signal.bOnPayroll)
+				{
+					TieLink(Case, Person); // the wage records say who they work for
+				}
+				break;
+			default: // CrewTalked and CrewTipped: they say what they know
+				if (Signal.bInside)
+				{
+					AddLink(Place);
+				}
+				if (bMet)
+				{
+					AddLink(Case.Suspect);
+					if (Signal.bInside)
+					{
+						TieLink(Case, Place); // "that's where they grow it"
+					}
+				}
+				break;
+			}
+			Item.From = EFeed::Crew;
+			Item.FeedIndex = Found;
+			Item.Strength = Clamp(Signal.Size, 0.f, 100.f) * Clamp(Feed.StrengthPerUnit, 0.f, 100.f);
+			Item.Grams = Clamp(Signal.Grams, 0.f, 1.0e6f);
+			Item.Basis = RowOf(Data, Feed.Evidence).Source == ESource::Police ? EBasis::PlainView : EBasis::Report;
+			Recorded += Item.Strength > 0.f && AddItem(Case, Data, Item) != 0 ? 1 : 0;
+		}
+		return Recorded;
+	}
+
 	int RecordUndercoverBuy(FCase& Case, const FData& Data, float Grams, std::int64_t PaidCents, FLink Place)
 	{
 		FNewItem Item = OneLink(EEvidence::UndercoverBuy, Place, Case.Minute);

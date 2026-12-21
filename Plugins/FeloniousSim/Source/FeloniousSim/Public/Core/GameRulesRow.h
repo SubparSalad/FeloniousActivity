@@ -61,6 +61,10 @@ struct FELONIOUSSIM_API FGameRulesRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
 	FName CaseRules;
 
+	/** Row name in DT_CrewRules (the people who work for the player: wages, loyalty, mistakes and what they tell police), or None: there is no crew in this preset. None in the one-room demo; it arrives in Update 2. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
+	FName CrewRules;
+
 	/** Real minutes for one whole in-game day, night included. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Time")
 	float RealMinutesPerGameDay = 15.f;
