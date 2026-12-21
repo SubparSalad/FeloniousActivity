@@ -2,7 +2,7 @@
 
 The game's simulation code: the plant, saving and loading, the heat that builds up around the player's home, selling and money, and crafting (trimming, weighing and bagging, and every later recipe). It is a plugin inside the project, so it can grow on its own and be tested without opening Unreal.
 
-**Status:** the plant, save, heat, selling and crafting code is written and tested (`bash Tools/test-sim.sh`, 135 tests), and a week-long playthrough plays them all together. The Unreal parts (the components, the data table rows and the save subsystem) have not been built in Unreal yet, and crafting has no Unreal parts yet: its row structs are in [Data/row-structs.md](../../Data/row-structs.md), and its component comes in build weeks 10 to 12. The plugin is switched off until build week 5, so it can't break the project before then. Heat belongs to demo version 2, so nothing in version one uses it; the economy component waits for build week 14, when the phone starts buzzing.
+**Status:** the plant, save, heat, selling and crafting code is written and tested (`bash Tools/test-sim.sh`, 137 tests), and a week-long playthrough plays them all together. The Unreal parts (the components, the data table rows and the save subsystem) have not been built in Unreal yet, and crafting has no Unreal parts yet: its row structs are in [Data/row-structs.md](../../Data/row-structs.md), and its component comes in build weeks 10 to 12. The plugin is switched off until build week 5, so it can't break the project before then. Heat belongs to demo version 2, so nothing in version one uses it; the economy component waits for build week 14, when the phone starts buzzing.
 
 ## What's in it
 
@@ -91,6 +91,8 @@ With the version one numbers, a careful player weighs an exact gram in about 9 t
 | careless | looks twice a day, leaves the lamp hanging | sloppy trim, rushed bags | the same |
 | impatient | looks every 2 hours, cuts before ripe, sleeps as soon as there's nothing to do | good | the same |
 | pushy | like careful | like careful | $11 a gram and holds the price |
+
+It also plays the changes weighed in [the quiet opening days proposal](../../docs/proposals/opening-days.md) (a faster grow, shorter days, a jar of product on the shelf, sleeping through the wait and more), each 100 times for the careful, casual and careless players, on copies of the tables in memory, so trying one never changes a table.
 
 It fails only if the systems disagree: a gram or a cent goes missing between the harvest, the bags, the sales and the jar, a bag the scale calls exact gets a remark at the door, a reload changes the week, or version one shows any heat. The balance numbers it prints are for tuning, and never fail a test.
 
