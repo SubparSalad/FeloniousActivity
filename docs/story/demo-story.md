@@ -16,7 +16,7 @@ Every line is in [the demo script](demo-script.md), and the tables behind it are
 
 | Who | Age | Voice | First needed |
 | --- | --- | --- | --- |
-| **Ash**, the main character | 18 | Dry, tired, funny under pressure. Nobody uses pronouns for Ash, so the character can be anyone. | v1 |
+| **Ash**, the main character | 18 | Dry, tired, funny under pressure. Nobody uses pronouns or gendered words for Ash, so the player can make the character anyone. | v1 |
 | **Lenny**, regular | 58 | Long polite texts signed "- Lenny". Thinks LOL means lots of love. Has a signature knock. The heavy user whose life visibly slips. | v1 |
 | **Kai**, regular | 26 | Ash's old coworker, laid off by the same robot. lowercase hype. Loyal, talks too much, brings people. | v1 |
 | **Nadia**, regular | 41 | Paralegal. Full sentences, exact times, weighs everything. Her compliments are also warnings. | v1 |
@@ -25,7 +25,7 @@ Every line is in [the demo script](demo-script.md), and the tables behind it are
 | **Plumber**, the contact | 38 | All lowercase, numbered rules. Friendly until money is late. Had a student before Ash. | v3 |
 | **Mom**, on the phone | 44 | Warm, proud, funny, tired. Mostly voicemails, because Ash doesn't pick up. | v5 |
 
-Bit parts: **Sal** the real plumber, **Tobes** (Kai's too-curious plus-one), **Marjorie** (Lenny's sister), **Mitch** (a buyer with too many tells), **Deputy Coombs**, **Wren** (Nadia's bartender friend), an unknown number, and **R.**, who lived in 4B before Ash. Everyone is an adult.
+Bit parts: **Sal** the real plumber, **Tobes** (Kai's too-curious plus-one), **Marjorie** (Lenny's sister), **Mitch** (a buyer with too many tells), **Deputy Coombs**, **Ms. Varga** (the county building inspector), **Wren** (Nadia's bartender friend), an unknown number, and **R.**, who lived in 4B before Ash. Everyone is an adult.
 
 ## How it unfolds
 
@@ -45,7 +45,7 @@ The story is built from events, not a fixed clock, so it bends to whatever the g
 | --- | --- | --- | --- |
 | **Moved up** | Every rent paid, the debt cleared and enough saved (the numbers are in the data tables) | Plumber offers two rooms and a basement on Calder Street. Doreen and Pruitt say goodbye in their own ways, Mom finds an envelope of cash marked "for the shoulder" and says she'll ask where it came from on Sunday, and an unknown number texts: *Calder is ours. see you soon.* | v6 |
 | **Evicted** | Rent still unpaid after the grace day | A notice to pay or quit on the door, then Pruitt at the door for the keys. Plumber texts about the debt, Mom says the couch pulls out, and Ash leaves a note under the floorboard for whoever's next: *Rent comes first. Every week.* | v6, with a plain one-line eviction screen in v1 |
-| **Caught** (the warning ending) | A deputy knocks and the grow is still visible when the door opens | A first offense: a court date, a fine and a record that follows Ash to every job application, plus what gave Ash away. The full game makes an arrest a new chapter; the demo restarts. | v2 |
+| **Caught** (the warning ending) | A deputy knocks and the grow is still visible when the door opens, or heat climbs all the way to Raided and the deputies come with a warrant | A first offense: a court date, a fine and a record that follows Ash to every job application, plus what gave Ash away: the three biggest causes of heat, one line each, biggest first. The full game makes an arrest a new chapter; the demo restarts. | v2 |
 
 ## Threads that pay off
 
@@ -67,8 +67,24 @@ Version one of the [demo plan](../one-room-demo.md) has no contact, landlord at 
 
 Everything else is written and marked with the version that first needs it.
 
+## What version two needs
+
+Version two, *Someone is watching*, adds heat: the neighbor, the landlord at the door, the inspection and the police. Its goal is that a player who gets caught can say what gave them away, so the story names the cause at every step, from the first sign to the end card. How each step starts is in [How heat plays](../../Data/Story/README.md#how-heat-plays).
+
+- **The first sign of each leak.** The first time the smell reaches the hallway, the lamp lights up the window, the fan hums at night or someone knocks after ten, Ash notices it in one thought. Version two has no Plumber to teach, so the room does.
+- **Doreen.** Her first visit with banana bread decides whether she's warm or cold. After that, when heat reaches Noticed, she comments on whatever she noticed most: the smell, the visitors, the late knocks, the fan, the bin. Warm, she knocks and warns Ash. Cold, she slides a note under the door that sounds like a warning and is one. Warm Doreen tips Ash off about patrol cars and covers for Ash with the deputy; cold Doreen tells the deputy everything.
+- **Mr. Pruitt at the door.** Rent in person, the electric bill, the bin, the smell on the floor.
+- **The inspection.** At People are talking, a notice goes under every door and the sheriff's flyer goes up. Two days later Mr. Pruitt brings Ms. Varga, the one visitor who has to come in. A boring apartment passes, a smelly one gets a warning, and a plant in plain sight gets written down.
+- **Patrols.** At Watched, a patrol car slows outside: the first close call. Later patrols get a thought from Ash and, if Doreen is warm, a note.
+- **The knock.** At Police at the door, Deputy Coombs knocks and Ash has thirty seconds. Stay quiet and he leaves a card. Open on the chain and he says what the call was about, which is the biggest cause of heat right now, then finds nothing or finds the grow.
+- **The raid.** At Raided, there are no thirty seconds.
+- **Caught.** The end card lists what gave Ash away, with a line for each cause: *The smell. You got used to it. The hallway never did.*
+- **The day's summary.** Each close call gets a line, and so does heat rising or falling.
+
+Still to write for version two: a break-in when the lock is cheap (#154). Holding Plumber's package (#301) is in the demo plan's version two but needs Plumber, who arrives in version three, so its scenes are marked v4.
+
 ## Decisions for the director
 
-- **Ash's name.** Ash is the default and fits anyone. Stage 3's character creation (#82) can let players pick.
+- **Ash's name.** Decided: Ash is the default, and character creation in stage 3 lets each player pick their own name and look. The dialogue already fits any character: nobody uses pronouns or gendered words for Ash or describes Ash's looks, and the name only appears as `{PlayerName}`.
 - **The fronted ounce.** The data tables keep Plumber's fronted ounce for the full demo, so a first sale can happen before the first harvest. The dialogue works either way: if it's on, Plumber calls it *Plumber's Choice* and the door lessons come right after.
 - **Tobes.** Left ambiguous on purpose. Stage 2 can make him nobody, a rival's eyes or a future informant.

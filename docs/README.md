@@ -24,7 +24,10 @@ The design docs are private for now, so these links open only for the project's 
 | --- | --- |
 | [Roadmap](roadmap.md) | The release order and what "done" means at each stage. |
 | [One-room demo build order](one-room-demo.md) | Stage 1 feature by feature, in build order, with the test that says each one is done. |
+| [Screens and HUD](ui/README.md) | Every screen of the one-room demo: wireframes, the data each shows, keyboard and gamepad keys, and how to build it in Unreal's UMG. |
 | [Content rules](content-rules.md) | The ten rules every feature must pass. Check before adding content. |
+| [Similar games](research/similar-games.md) | What competing crime games and hands-on sims charge, sell and get praised or criticized for, and the gaps Felonious Activity can fill. Researched December 2026. |
+| [Steam store page draft](marketing/steam-store-page.md) | The store page text, tags and mature content text, briefs for the capsule, screenshots and trailer, and which stage delivers each claim. Not submitted to Steam. |
 | [Project setup](guides/project-setup.md) | Install the tools and get the project running on your PC. |
 | [Saving your work](guides/saving-your-work.md) | The daily loop: test, commit, push. |
 | [Naming and folders](guides/naming-and-folders.md) | Where files go and what to call them. |
@@ -37,6 +40,7 @@ The design docs are private for now, so these links open only for the project's 
 | [The demo script](story/demo-script.md) | Every line of the demo's dialogue, made from the tables in [Data/Story](../Data/Story/README.md). |
 | [Game data](../Data/README.md) | The data tables: prices, customers, rent, gear, heat and crafting recipes, how to import them and how the numbers were chosen. |
 | [Balance sweep](balance/week-one.md) | What each of version one's main numbers does to the first week, for five kinds of simulated player. Made by `bash Tools/balance-sweep.sh`. |
+| [Mechanics in depth](mechanics/README.md) | Ten mechanics worked out the whole way, from exact bags to the neighbor who keeps a notebook: how each plays, its rules and numbers, the data it needs and which demo version it belongs to. |
 | [Patch notes](patch-notes/README.md) | Player-facing notes for each build, and the template. |
 
 ## Guides still to come

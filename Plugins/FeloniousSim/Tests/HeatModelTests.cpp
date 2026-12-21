@@ -14,6 +14,7 @@
 #include "Growing/PlantModel.h"
 #include "Heat/HeatModel.h"
 
+#include <algorithm>
 #include <chrono>
 #include <cmath>
 #include <cstdlib>
@@ -288,6 +289,15 @@ namespace
 		return Plan;
 	}
 
+	// What the player does when heat comes to the door. By default: the closet
+	// is shut for the inspector, and the door opens on a clean room after a knock.
+	struct FDemoPlay
+	{
+		bool bGrowInSightAtInspection = false;
+		bool bOpenDoorToKnock = true;
+		bool bAnythingInSightAtKnock = false;
+	};
+
 	struct FDemoResult
 	{
 		float Peak = 0.f;
@@ -295,9 +305,18 @@ namespace
 		std::vector<std::pair<int, EResponse>> Responses; // day, response
 		int FirstKnockDay = 0;
 		int HighestLevel = -1;
+		int Knocks = 0;
+		int CaughtDay = 0; // the day a knock found something in sight and the run ended, or 0
+		bool bInspected = false;
+		int InspectionDay = 0;
+		EInspectionResult Inspection = EInspectionResult::Passed;
+		float InspectionSmell = 0.f;
+		float HeatAfterInspection = 0.f;
+		int HighestLevelAfterInspection = -1;
+		int HoursAtKnockLevelAfterKnock = 0; // hours still at Police at the door or above after the first knock
 	};
 
-	FDemoResult PlayDemo(const std::vector<FDemoHour>& Plan, std::uint64_t Seed)
+	FDemoResult PlayDemo(const std::vector<FDemoHour>& Plan, std::uint64_t Seed, const FDemoPlay& Play = {})
 	{
 		const FData& Data = Demo();
 		FDemoResult Result;
@@ -325,14 +344,40 @@ namespace
 				Result.Peak = Report.Heat;
 				Result.AtPeak = Breakdown(Heat, Data);
 			}
+			if (Report.bInspectionNow)
+			{
+				Result.bInspected = true;
+				Result.InspectionDay = DayOf(Heat.Minute);
+				Result.InspectionSmell = Hour.Smell;
+				Result.Inspection = ResolveInspection(Heat, Data, Play.bGrowInSightAtInspection, Hour.Smell);
+				Result.HeatAfterInspection = HeatNow(Heat, Data);
+			}
+			if (Report.Response == EResponse::PoliceKnock)
+			{
+				++Result.Knocks;
+				if (ResolveKnock(Heat, Data, Play.bOpenDoorToKnock, Play.bAnythingInSightAtKnock) == EKnockResult::Caught)
+				{
+					Result.CaughtDay = Heat.Today.Day;
+					break;
+				}
+			}
+			const int LevelNow = LevelFor(HeatNow(Heat, Data), Data);
+			if (Result.bInspected)
+			{
+				Result.HighestLevelAfterInspection = std::max(Result.HighestLevelAfterInspection, LevelNow);
+			}
+			if (Result.Knocks > 0 && LevelNow >= LevelNamed("Knock"))
+			{
+				++Result.HoursAtKnockLevelAfterKnock;
+			}
 		}
 		Result.HighestLevel = Heat.HighestLevel;
 		return Result;
 	}
 
-	FDemoResult PlayDemo(const FDemoSetup& Setup, std::uint64_t Seed = 1)
+	FDemoResult PlayDemo(const FDemoSetup& Setup, std::uint64_t Seed = 1, const FDemoPlay& Play = {})
 	{
-		return PlayDemo(PlanDemo(Setup), Seed);
+		return PlayDemo(PlanDemo(Setup), Seed, Play);
 	}
 
 	int CountOf(const FDemoResult& Result, EResponse Response)
@@ -393,8 +438,12 @@ SIM_TEST("the Unreal heat row structs have every column of the heat tables, and 
 	};
 	CheckTable("DT_HeatEvents.csv", "FHeatEventRow");
 	CheckTable("DT_HeatLevels.csv", "FHeatLevelRow");
+	CheckTable("DT_HeatRules.csv", "FHeatRulesRow");
 	for (const char* Copy : { "Out.HeatAdded = Row.HeatAdded;", "Out.FadeDays = Row.FadeDays;", "Out.MinHeat = Row.MinHeat;",
-		"Out.ChancePerDay = Row.ChancePerDay;", "Out.bOnlyOnce = Row.bOnlyOnce;" })
+		"Out.ChancePerDay = Row.ChancePerDay;", "Out.bOnlyOnce = Row.bOnlyOnce;",
+		"Out.InspectionDelayDays = Row.InspectionDelayDays;", "Out.InspectionHour = Row.InspectionHour;",
+		"Out.InspectionOdorLimit = Row.InspectionOdorLimit;", "Out.InspectionGrowSeenTimes = Row.InspectionGrowSeenTimes;",
+		"Out.KnockHideSeconds = Row.KnockHideSeconds;", "Out.KnockPassedHeatCutPercent = Row.KnockPassedHeatCutPercent;" })
 	{
 		EXPECT_TRUE(Source.find(Copy) != std::string::npos, std::string("HeatDataRows.cpp doesn't copy a column (expected: ") + Copy + ")");
 	}
@@ -461,10 +510,13 @@ SIM_TEST("version one has no heat: sales, smell, noise, light and bills add noth
 			RecordEvent(Heat, Data, static_cast<EHeatEvent>(Event));
 		}
 		Responses += static_cast<int>(RunHours(Heat, Data, HoursPerDay, Loud).size());
+		ResolveInspection(Heat, Data, true, 10.f);
+		ResolveKnock(Heat, Data, true, false);
 	}
 	EXPECT_NEAR(HeatNow(Heat, Data), 0.f, 0.f, "heat after 30 wild days in version one");
 	EXPECT_TRUE(Heat.MarkCount == 0, "version one keeps no heat marks");
 	EXPECT_TRUE(Responses == 0, "nothing happens in version one");
+	EXPECT_TRUE(InspectionDay(Heat) == 0 && NoticedMask(Heat) == 0, "no inspection is announced and nothing is ever noticed");
 }
 
 // ---------------------------------------------------------------------------
@@ -932,6 +984,258 @@ SIM_TEST("demo run: a careful player never sees a patrol or a knock")
 
 // ---------------------------------------------------------------------------
 // Robustness and speed
+
+// ---------------------------------------------------------------------------
+// What heat sets off, played out: the inspection and the knock
+
+SIM_TEST("the inspection notice announces the inspection InspectionDelayDays later, and the inspector knocks once, at InspectionHour")
+{
+	const FData Data = SteadyHeatData();
+	const FResponseRules& Rules = Data.Responses;
+	FHeat Heat = HeatHeldAt(Data, MinHeatOf("Talked") + 5.f, 3);
+	EXPECT_TRUE(InspectionDay(Heat) == 0 && !InspectionDue(Heat), "nothing is announced before the notice");
+
+	int NoticeDay = 0;
+	int Visits = 0;
+	int VisitDay = 0;
+	int VisitHour = -1;
+	bool bDueUntilResolved = true;
+	for (int Hour = 0; Hour < 12 * HoursPerDay; ++Hour)
+	{
+		const FHourReport Report = AdvanceGameHour(Heat, Data, {});
+		if (Report.Response == EResponse::InspectionNotice)
+		{
+			NoticeDay = Heat.Today.Day;
+			EXPECT_TRUE(InspectionDay(Heat) == NoticeDay + Rules.InspectionDelayDays,
+				"the notice names the inspection day: day " + std::to_string(InspectionDay(Heat)) + ", notice on day " + std::to_string(NoticeDay));
+		}
+		if (Report.bInspectionNow)
+		{
+			++Visits;
+			VisitDay = DayOf(Heat.Minute);
+			VisitHour = HourOfDay(Heat.Minute);
+		}
+		if (Visits == 1 && VisitDay != 0 && DayOf(Heat.Minute) < VisitDay + 2)
+		{
+			// The game hasn't played the visit yet (or a reload skipped it): still due.
+			bDueUntilResolved = bDueUntilResolved && InspectionDue(Heat);
+		}
+		if (Visits == 1 && DayOf(Heat.Minute) == VisitDay + 2 && InspectionDue(Heat))
+		{
+			ResolveInspection(Heat, Data, false, 0.f);
+		}
+	}
+	EXPECT_TRUE(NoticeDay == 2, "the notice comes on the first morning at People are talking (day " + std::to_string(NoticeDay) + ")");
+	EXPECT_TRUE(Visits == 1, "the inspector knocks exactly once (" + std::to_string(Visits) + ")");
+	EXPECT_TRUE(VisitDay == NoticeDay + Rules.InspectionDelayDays && VisitHour == Rules.InspectionHour,
+		"the inspector knocks on day " + std::to_string(VisitDay) + " at " + std::to_string(VisitHour) + ":00");
+	EXPECT_TRUE(bDueUntilResolved, "the inspection stays due from its hour until it is resolved, so a reload can't lose it");
+	EXPECT_TRUE(InspectionDay(Heat) == 0 && !InspectionDue(Heat), "a resolved inspection is over");
+}
+
+SIM_TEST("the inspection: a faint smell passes with a little heat, a smelly room fails, and a grow in sight is worse")
+{
+	const FData& Data = Demo();
+	const FResponseRules& Rules = Data.Responses;
+	const float Row = Added(EHeatEvent::LandlordSmellsGrow);
+	const auto Inspect = [&Data](bool bGrowInSight, float Smell, EInspectionResult& Result)
+	{
+		FHeat Heat = NewHeat(Data, 1);
+		Result = ResolveInspection(Heat, Data, bGrowInSight, Smell);
+		return HeatNow(Heat, Data);
+	};
+	EInspectionResult Result{};
+	EXPECT_NEAR(Inspect(false, 0.f, Result), 0.f, 0.f, "no smell, no heat");
+	EXPECT_TRUE(Result == EInspectionResult::Passed, "a boring apartment passes");
+	EXPECT_NEAR(Inspect(false, Rules.InspectionOdorLimit * 0.5f, Result), Row * 0.5f, 1e-4, "half the odor limit adds half of LandlordSmellsGrow");
+	EXPECT_TRUE(Result == EInspectionResult::Passed, "a faint smell still passes: an mm, not a bad mm");
+	EXPECT_NEAR(Inspect(false, Rules.InspectionOdorLimit, Result), Row, 1e-4, "at the odor limit");
+	EXPECT_TRUE(Result == EInspectionResult::Failed, "a room at the odor limit fails");
+	EXPECT_NEAR(Inspect(false, 10.f, Result), Row, 1e-4, "a stronger smell fails the same way");
+	const float Seen = Inspect(true, 0.f, Result);
+	EXPECT_TRUE(Result == EInspectionResult::GrowSeen, "a grow in sight is found, smell or not");
+	EXPECT_NEAR(Seen, Row * Rules.InspectionGrowSeenTimes, 1e-4, "the grow seen adds InspectionGrowSeenTimes of LandlordSmellsGrow");
+	EXPECT_GT(Seen, Row, "being seen is worse than smelling");
+
+	FHeat Heat = NewHeat(Data, 1);
+	ResolveInspection(Heat, Data, true, 10.f);
+	const FBreakdown Split = Breakdown(Heat, Data);
+	EXPECT_NEAR(Split.ByWitness[static_cast<int>(EWitness::Landlord)], Split.Total, 1e-4, "the landlord noticed it");
+}
+
+SIM_TEST("demo run: the inspection measures the grow: an unfiltered Rent Party in late flower fails, filtered it never does")
+{
+	const float Limit = Demo().Responses.InspectionOdorLimit;
+	const auto Strongest = [](const FDemoSetup& Setup)
+	{
+		float Most = 0.f;
+		for (const FDemoHour& Hour : PlanDemo(Setup))
+		{
+			Most = std::max(Most, Hour.Smell);
+		}
+		return Most;
+	};
+	FDemoSetup RentParty;
+	RentParty.Strain = "RentParty";
+	FDemoSetup Filtered = RentParty;
+	Filtered.bCarbonFilter = true;
+	const float Unfiltered = Strongest(RentParty);
+	const float WithFilter = Strongest(Filtered);
+	std::printf("    strongest smell in the room: Rent Party %.2f, with the carbon filter %.2f, odor limit %.2f\n", Unfiltered, WithFilter, Limit);
+	EXPECT_GT(Unfiltered, Limit * 1.5f, "an unfiltered Rent Party in late flower fails the inspection with room to spare");
+	EXPECT_LT(WithFilter, Limit * 0.67f, "with the fan and carbon filter it passes with room to spare");
+}
+
+SIM_TEST("demo run: an unfiltered Rent Party gets inspected two days after the notice; a shut closet passes, an open one brings patrols")
+{
+	FDemoSetup Setup;
+	Setup.Strain = "RentParty";
+	const std::vector<FDemoHour> Plan = PlanDemo(Setup);
+	const FDemoResult Hidden = PlayDemo(Plan, 1);
+	FDemoPlay Careless;
+	Careless.bGrowInSightAtInspection = true;
+	const FDemoResult Seen = PlayDemo(Plan, 1, Careless);
+	std::printf("    inspection on day %d, smell %.2f: closet shut, heat %.1f after; closet open, heat %.1f after\n",
+		Hidden.InspectionDay, Hidden.InspectionSmell, Hidden.HeatAfterInspection, Seen.HeatAfterInspection);
+	EXPECT_TRUE(Hidden.bInspected && Seen.bInspected, "the inspection comes within the 14-day demo");
+	EXPECT_TRUE(Hidden.Inspection == EInspectionResult::Passed, "the buds are drying by then, so a shut closet passes");
+	EXPECT_TRUE(Hidden.HighestLevelAfterInspection < LevelNamed("Watched"), "and patrols never start");
+	EXPECT_TRUE(Seen.Inspection == EInspectionResult::GrowSeen, "an open closet is found");
+	EXPECT_TRUE(Seen.HighestLevelAfterInspection >= LevelNamed("Watched"), "and the inspector's report brings patrols");
+	EXPECT_TRUE(Seen.HighestLevelAfterInspection < LevelNamed("Knock"), "but not the police at the door: it's one warning");
+}
+
+SIM_TEST("a police knock: staying quiet changes nothing, a clean door cuts heat evenly, anything in sight ends the run")
+{
+	const FData& Data = Demo();
+	FHeat Heat = NewHeat(Data, 5);
+	RecordSale(Heat, Data, true);
+	RecordEvent(Heat, Data, EHeatEvent::GrowWasteInTrash);
+	FHourConditions Smelly;
+	Smelly.SmellInHallway = 6.f;
+	RunHours(Heat, Data, 20, Smelly);
+	const float Before = HeatNow(Heat, Data);
+	const FBreakdown SplitBefore = Breakdown(Heat, Data);
+
+	FHeat Quiet = Heat;
+	EXPECT_TRUE(ResolveKnock(Quiet, Data, false, true) == EKnockResult::Ignored, "nobody opened: the deputy leaves a card");
+	EXPECT_NEAR(HeatNow(Quiet, Data), Before, 0.f, "an ignored knock changes no heat");
+
+	FHeat Caught = Heat;
+	EXPECT_TRUE(ResolveKnock(Caught, Data, true, true) == EKnockResult::Caught, "anything in sight ends the run");
+
+	FHeat Clean = Heat;
+	EXPECT_TRUE(ResolveKnock(Clean, Data, true, false) == EKnockResult::Passed, "a clean door passes");
+	const float Keep = 1.f - Data.Responses.KnockPassedHeatCutPercent / 100.f;
+	EXPECT_NEAR(HeatNow(Clean, Data), Before * Keep, Before * 1e-5f, "a clean door cuts heat by KnockPassedHeatCutPercent");
+	const FBreakdown SplitAfter = Breakdown(Clean, Data);
+	for (int Index = 0; Index < EventCount; ++Index)
+	{
+		EXPECT_NEAR(SplitAfter.ByEvent[Index], SplitBefore.ByEvent[Index] * Keep, 1e-4, std::string("the same share of ") + EventNames[Index]);
+	}
+	for (int Index = 0; Index < EventCount; ++Index)
+	{
+		EXPECT_NEAR(Clean.LifetimeAdded[Index], Heat.LifetimeAdded[Index], 0.f, "the case file still remembers everything");
+	}
+	EXPECT_TRUE(LevelFor(MinHeatOf("Knock") + 15.f, Data) == LevelNamed("Knock")
+		&& LevelFor((MinHeatOf("Knock") + 15.f) * Keep, Data) < LevelNamed("Knock"),
+		"from the middle of Police at the door, a clean door brings heat below the knock level");
+}
+
+SIM_TEST("demo run: stacked mistakes: the police knock once at most, a clean door takes the heat down a level, and an open closet ends the run")
+{
+	FDemoSetup Setup;
+	Setup.Strain = "RentParty";
+	Setup.UndercoverSales = 2;
+	const std::vector<FDemoHour> Plan = PlanDemo(Setup);
+	FDemoPlay Quiet;
+	Quiet.bOpenDoorToKnock = false;
+	FDemoPlay Sloppy;
+	Sloppy.bAnythingInSightAtKnock = true;
+	int RunsKnocked = 0;
+	int MostKnocks = 0;
+	int CaughtAtFirstKnock = 0;
+	int CleanHoursAtKnock = 0;
+	int QuietHoursAtKnock = 0;
+	for (std::uint64_t Seed = 1; Seed <= 500; ++Seed)
+	{
+		const FDemoResult Clean = PlayDemo(Plan, Seed);
+		const FDemoResult Ignored = PlayDemo(Plan, Seed, Quiet);
+		const FDemoResult Caught = PlayDemo(Plan, Seed, Sloppy);
+		EXPECT_TRUE(Clean.FirstKnockDay == Ignored.FirstKnockDay && Clean.FirstKnockDay == Caught.FirstKnockDay,
+			"the first knock comes on the same day whatever is done about it");
+		MostKnocks = std::max({ MostKnocks, Clean.Knocks, Ignored.Knocks });
+		CleanHoursAtKnock += Clean.HoursAtKnockLevelAfterKnock;
+		QuietHoursAtKnock += Ignored.HoursAtKnockLevelAfterKnock;
+		if (Clean.Knocks > 0)
+		{
+			++RunsKnocked;
+			CaughtAtFirstKnock += Caught.CaughtDay == Clean.FirstKnockDay ? 1 : 0;
+			EXPECT_TRUE(Clean.HoursAtKnockLevelAfterKnock == 0, "after a clean door, heat is below the knock level for the rest of the run");
+		}
+	}
+	std::printf("    %d of 500 runs get a knock, at most %d per run; hours still at the knock level afterwards: %d after a clean door, %d after staying quiet\n",
+		RunsKnocked, MostKnocks, CleanHoursAtKnock, QuietHoursAtKnock);
+	EXPECT_TRUE(RunsKnocked > 0, "the police come in some runs");
+	EXPECT_TRUE(MostKnocks == 1, "heat isn't at the knock level long enough in 14 days for a second knock");
+	EXPECT_TRUE(CaughtAtFirstKnock == RunsKnocked, "an open closet at the knock ends every one of those runs that day");
+	EXPECT_GT(static_cast<float>(QuietHoursAtKnock), 0.f, "staying quiet leaves heat at the knock level for a while");
+}
+
+SIM_TEST("for the dialogue: the first time each cause is noticed, and the biggest cause the neighbor noticed")
+{
+	const FData& Data = Demo();
+	FHeat Heat = NewHeat(Data, 2);
+	EXPECT_TRUE(NoticedMask(Heat) == 0, "nothing is noticed at the start");
+	RecordSale(Heat, Data, false);
+	const std::uint32_t AfterSale = NoticedMask(Heat);
+	EXPECT_TRUE(AfterSale == (1u << static_cast<int>(EHeatEvent::SaleAtDoor)), "the first sale is noticed");
+	RecordSale(Heat, Data, false);
+	EXPECT_TRUE(NoticedMask(Heat) == AfterSale, "a second sale is nothing new");
+	FHourConditions Smelly;
+	Smelly.SmellInHallway = 3.f;
+	AdvanceGameHour(Heat, Data, Smelly);
+	const std::uint32_t New = NoticedMask(Heat) & ~AfterSale;
+	EXPECT_TRUE(New == (1u << static_cast<int>(EHeatEvent::SmellLeak)), "the smell's first hour is its first notice");
+
+	RecordEvent(Heat, Data, EHeatEvent::UndercoverSale, 5.f);
+	const FBreakdown Split = Breakdown(Heat, Data);
+	EHeatEvent Top[3] = {};
+	EXPECT_TRUE(TopCauses(Split, Top, 1) == 1 && Top[0] == EHeatEvent::UndercoverSale, "the undercover sales are the biggest cause");
+	const int Neighbor = TopCausesNoticedBy(Split, Data, EWitness::Neighbor, Top, 3);
+	EXPECT_TRUE(Neighbor >= 1 && Data.Events[static_cast<int>(Top[0])].NoticedBy == EWitness::Neighbor, "the neighbor's list holds only what she noticed");
+	for (int Index = 0; Index < Neighbor; ++Index)
+	{
+		EXPECT_TRUE(Top[Index] != EHeatEvent::UndercoverSale, "the neighbor doesn't know about the undercover buyer");
+	}
+	EXPECT_TRUE(Neighbor < 2 || Split.ByEvent[static_cast<int>(Top[0])] >= Split.ByEvent[static_cast<int>(Top[1])], "biggest first");
+}
+
+SIM_TEST("broken inspection and knock data or nonsense inputs can't crash the model or make broken numbers")
+{
+	FData Broken = Demo();
+	Broken.Responses.InspectionOdorLimit = 0.f;
+	Broken.Responses.InspectionGrowSeenTimes = std::numeric_limits<float>::quiet_NaN();
+	Broken.Responses.KnockPassedHeatCutPercent = 400.f;
+	Broken.Responses.InspectionHour = -3;
+	Broken.Responses.InspectionDelayDays = 1000;
+	int Problems = 0;
+	ValidateData(Broken, [&Problems](const char*, const char*) { ++Problems; });
+	EXPECT_TRUE(Problems >= 5, "the data check reports each broken heat rule (" + std::to_string(Problems) + ")");
+
+	const float NaN = std::numeric_limits<float>::quiet_NaN();
+	FHeat Heat = HeatHeldAt(SteadyHeatData(), 40.f, 9);
+	FData Steady = SteadyHeatData();
+	Steady.Responses = Broken.Responses;
+	RunHours(Heat, Steady, 3 * HoursPerDay);
+	EXPECT_TRUE(InspectionDay(Heat) > 0, "a nonsense delay still announces an inspection, within 30 days");
+	ResolveInspection(Heat, Steady, false, NaN);
+	ResolveInspection(Heat, Steady, true, -5.f);
+	ResolveInspection(Heat, Steady, false, 1.0e30f);
+	ResolveKnock(Heat, Steady, true, false);
+	const float After = HeatNow(Heat, Steady);
+	EXPECT_TRUE(std::isfinite(After) && After >= 0.f, "heat stays a real, non-negative number");
+}
 
 SIM_TEST("empty or broken data and nonsense inputs can't crash the model or make broken numbers")
 {

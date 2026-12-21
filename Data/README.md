@@ -22,6 +22,7 @@ The C++ row structs that Unreal needs to read these files, with a one-line meani
 | [Growing/DT_Equipment.csv](Growing/DT_Equipment.csv) | Every item of gear: the starter kit, room items and upgrades, with price, power, noise, light and smell numbers. Crafting stations and tools are rows here too. | 10 starter items | 7 in v2, 12 in v4, 1 in v5 |
 | [Heat/DT_HeatEvents.csv](Heat/DT_HeatEvents.csv) | What raises heat, by how much, and how fast it fades. Crafting hazards are rows here too. | none | 15 events (v2), 1 (v5) |
 | [Heat/DT_HeatLevels.csv](Heat/DT_HeatLevels.csv) | Heat bands from Calm to Raided and what each one can set off. | none | 6 levels (v2) |
+| [Heat/DT_HeatRules.csv](Heat/DT_HeatRules.csv) | How the inspection and a police knock play out: when the inspector comes, how much smell fails it, the time to hide and what a clean door does to heat. One row, `Demo`. | not used | `Demo` (v2) |
 
 Two more groups of tables join this folder from other parts of the work:
 
@@ -64,6 +65,7 @@ Do this once per table, after the row structs from [row-structs.md](row-structs.
 | `DT_Equipment` | `EquipmentRow` |
 | `DT_HeatEvents` | `HeatEventRow` |
 | `DT_HeatLevels` | `HeatLevelRow` |
+| `DT_HeatRules` | `HeatRulesRow` |
 
 **After you change a CSV:** run the check below, then right-click the table in the Content Browser and choose **Reimport**. If Unreal can't find the file (for example after cloning the repository to another folder), it asks you to pick it again.
 
@@ -94,7 +96,9 @@ Numbers start from real-world figures, then get bent so the game feels right. Th
 
 **Customers.** The three regulars cover the three buying habits (heavy, regular, occasional) and three kinds of judge: Lenny cares about weight, Kai about a fair deal, Nadia about smell and looks. Budgets let each one afford their usual order most weeks, except Lenny, whose money runs out before payday on purpose: in version 3 he asks for credit. If you hold your price at a customer's haggle limit, Lenny walks 1 time in 10, Kai 1 in 4 and Nadia 2 in 5 (`WalkAwayChanceAtLimit`): the less someone depends on you, the readier they are to leave. Just above their usual price the risk is close to nothing. Every customer is an adult, aged 26 to 58.
 
-**Heat.** First tuned with a simple model of a 14-day run, then measured with the real plant and heat models (`bash Tools/test-sim.sh` plays 14-day runs with the demo's customers). An unfiltered Rent Party grow peaks at about 36 just after harvest (People are talking: an inspection notice, no patrol). The fan and carbon filter keep it near 13. Quiet Neighbor peaks near 18 and Short Notice near 22. Two sales to the undercover buyer push heat to about 60, where patrols slow down outside; one sale stops at about 48, just short of that. An unfiltered Rent Party with those two sales reaches about 81, and the police knock in about a third of such runs. A raid needs several mistakes stacked together, so one bad call is a warning, not a game over. The tests check these as bands (for example "below People are talking"), so retuning a number only fails a test when it moves a run into another band.
+**Heat.** First tuned with a simple model of a 14-day run, then measured with the real plant and heat models (`bash Tools/test-sim.sh` plays 14-day runs with the demo's customers). An unfiltered Rent Party grow peaks at about 36 just after harvest (People are talking: an inspection notice, no patrol). The fan and carbon filter keep it near 13. Quiet Neighbor peaks near 18 and Short Notice near 22. Two sales to the undercover buyer push heat to about 60, where patrols slow down outside; one sale stops at about 48, just short of that. An unfiltered Rent Party with those two sales reaches about 84, and the police knock in about a third of such runs. A raid needs several mistakes stacked together, so one bad call is a warning, not a game over. The tests check these as bands (for example "below People are talking"), so retuning a number only fails a test when it moves a run into another band.
+
+**The inspection and the knock** (`DT_HeatRules`). The inspector comes two days after the notice, at 10:00. The odor limit of 3 sits between the two kinds of grow: an unfiltered Rent Party in late flower smells up to about 7.7 in the room, and with the fan and carbon filter it never passes about 1.5. In the 14-day demo the notice comes on day 11, so by inspection day the buds are drying and the room smells of about 0.8. A shut closet passes and adds about 3 heat. An open closet adds three times LandlordSmellsGrow (36), which takes heat from about 26 to about 62: patrols, but not the police at the door. When the police do knock, a clean door takes a quarter off all heat. That always drops it below the knock level in the demo, which ends that run's knocks. Staying quiet leaves heat where it was, but in 14 days it never stays at the knock level long enough for a second knock, so the 25% and staying quiet are both worth a playtest.
 
 A new heat event, witness (`NoticedBy`) or response (`ResponseEvent`) needs code before it does anything, so adding one is a job for Claude: its name goes into the heat model and into `HEAT_EVENTS`, `WITNESSES` or `RESPONSES` in `Tools/check-data.py`.
 
@@ -106,7 +110,7 @@ To see what a number does before changing it, `bash Tools/balance-sweep.sh` play
 
 | Target | What the numbers give |
 | --- | --- |
-| First sale in the first 30 to 45 minutes | Days are 15 minutes. If you sleep at 10 p.m., each day is about 9½ minutes of play. The plant is ready on day 4, and the first sale lands on the evening of day 4 or 5: about 35 to 45 minutes in. |
+| First sale in the first 30 to 45 minutes | Days are 15 minutes. If you sleep at 10 p.m., each day is about 9½ minutes of play. A well-kept plant ripens late on day 4, after the evening knocks, so the first sale lands on the evening of day 5 in every run: about 44 to 46 minutes in, at the top of the target. Until then the regulars' order texts can't be filled. The week-long playthrough test found that moving each regular's `FirstDay` to 4 cuts those turned-down texts from about 9 to 3 without changing the cash at the end of the week. |
 | Stop at the first rent day or after an hour | Rent is due on day 7, about an hour in. |
 | A first rent that is tight but payable | You start with $60 and rent is $160. A well-kept plant (23 g, cut the morning after it ripens) paid the rent in all 100 runs, with $104 left in a typical run when you meet hagglers halfway and $110 when you hold your price (one eviction in 100). A careless plant (14 g) paid it 66 times in 100, with about $2 left: properly tight. A neglected plant (10 g) never paid it. The careful player's margin is wider than the earlier estimate of $61, but rent is a poor lever for tightening it: at $170 the careless plant pays 0 times in 100 (it sells about three eighths, which only just covers $160), while the well-kept plant still keeps $94. Playtest before changing it. |
 | Lenny runs short before payday | At the starting price he buys 2.5 times a week and spends about 2 days a month wanting with no money left, the gap version 3's credit asks fill. |

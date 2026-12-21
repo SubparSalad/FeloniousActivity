@@ -6,7 +6,8 @@
 // (Plugins/FeloniousSim/Tests), which play whole demo runs in a fraction of a second.
 //
 // Every balance number arrives through FData: the rows of DT_HeatEvents and
-// DT_HeatLevels and a few columns of DT_GameRules. Nothing here is a tuning value.
+// DT_HeatLevels, the Demo row of DT_HeatRules and a few columns of DT_GameRules.
+// Nothing here is a tuning value.
 //
 // How heat works:
 // - Each time somebody notices something (a sale at the door, smell in the
@@ -19,6 +20,9 @@
 // - Every morning at the wake-up hour, the heat level (a row of DT_HeatLevels)
 //   can set off one response for the day: a neighbor's comment, an inspection
 //   notice, a patrol car slowing down, a knock, the warning ending.
+// - Two responses play out over time, and the model decides how they end:
+//   the inspection comes a set number of days after its notice and passes,
+//   fails for odor or finds the grow; a knock is ignored, passes or ends the run.
 //
 // Time is in-game minutes since midnight at the start of day 1, the same clock
 // the save system uses. A new run starts at the wake-up hour of day 1.
@@ -52,15 +56,18 @@ namespace HeatSim
 		RepairmanSeesGrow,  // the repairman sees the closet
 		CustomerInTrouble,  // a regular whose life is falling apart in public
 		UndercoverSale,     // a sale to an undercover buyer
+		LoudWork,           // a crafting step pushed too hard, such as the floorboard cracking (crafting reports it)
+		SmokeAlarm,         // a meal burnt on the hot plate (crafting reports it; demo version 5)
 		Count
 	};
 	inline constexpr int EventCount = static_cast<int>(EHeatEvent::Count);
+	static_assert(EventCount <= 32, "NoticedMask keeps one bit per event in 32 bits");
 
 	// Row names in DT_HeatEvents, in the order of EHeatEvent.
 	inline constexpr const char* EventNames[EventCount] = {
 		"SaleAtDoor", "VisitorAtNight", "ExtraVisitor", "NewFaceAtDoor", "SmellLeak", "LightLeakHour",
 		"NoiseHour", "PowerBillSpike", "GrowWasteInTrash", "DeliverySeesGrow", "LandlordSmellsGrow",
-		"RepairmanSeesGrow", "CustomerInTrouble", "UndercoverSale",
+		"RepairmanSeesGrow", "CustomerInTrouble", "UndercoverSale", "LoudWork", "SmokeAlarm",
 	};
 
 	// Who notices: the NoticedBy column of DT_HeatEvents.
@@ -96,6 +103,33 @@ namespace HeatSim
 		"None", "NeighborComment", "InspectionNotice", "PatrolSlowsDown", "PoliceKnock", "WarningEnding",
 	};
 
+	// How the building inspection ends (#300). The names are the game events the
+	// dialogue listens for after Building.Inspection.Done: Building.Inspection.Passed,
+	// Building.Inspection.Failed and Building.Inspection.GrowSeen.
+	enum class EInspectionResult : std::uint8_t
+	{
+		Passed,   // nothing in sight and little or no smell
+		Failed,   // the room smells at or above InspectionOdorLimit: the inspector writes "odor"
+		GrowSeen, // the inspector saw the grow
+		Count
+	};
+	inline constexpr const char* InspectionResultNames[static_cast<int>(EInspectionResult::Count)] = {
+		"Passed", "Failed", "GrowSeen",
+	};
+
+	// How a police knock ends (#273). Ignored and Passed are the game events
+	// Heat.Knock.Ignored and Heat.Knock.Passed; Caught sets off Demo.Ending.Caught.
+	enum class EKnockResult : std::uint8_t
+	{
+		Ignored, // nobody opened the door: the deputy leaves a card, and heat stays as it is
+		Passed,  // the door opened on a room with nothing in sight: heat drops by KnockPassedHeatCutPercent
+		Caught,  // the door opened with something in sight: the run ends
+		Count
+	};
+	inline constexpr const char* KnockResultNames[static_cast<int>(EKnockResult::Count)] = {
+		"Ignored", "Passed", "Caught",
+	};
+
 	// One row of DT_HeatEvents.
 	struct FEventRow
 	{
@@ -126,10 +160,22 @@ namespace HeatSim
 		float PowerSpikePercent = 0.f; // a bill more than this percent above normal living adds PowerBillSpike
 	};
 
+	// How the inspection and the knock play out: the Demo row of DT_HeatRules.
+	struct FResponseRules
+	{
+		int InspectionDelayDays = 0;        // the inspection comes this many days after its notice...
+		int InspectionHour = 0;             // ...at this hour
+		float InspectionOdorLimit = 0.f;    // smell in the room (0 to 10) at or above which the inspection fails
+		float InspectionGrowSeenTimes = 0.f; // LandlordSmellsGrow heat, times this, when the inspector sees the grow
+		float KnockHideSeconds = 0.f;       // real seconds to hide between the knock and the door opening (the game times it)
+		float KnockPassedHeatCutPercent = 0.f; // a knock that finds nothing takes this share off every heat mark
+	};
+
 	// Everything the model reads from the data tables.
 	struct FData
 	{
 		FRules Rules;
+		FResponseRules Responses;
 		FEventRow Events[EventCount];
 		FLevelRow Levels[MaxLevels];
 		int LevelCount = 0;
@@ -172,6 +218,7 @@ namespace HeatSim
 		int HighestLevel = -1;        // highest level reached this run, -1 for none
 		FDayLog Today;
 		float LifetimeAdded[EventCount] = {}; // all the heat each event ever added: the case file
+		std::int64_t InspectionAtMinute = 0; // when the announced inspection comes; 0 when none is announced
 	};
 
 	// What the conditions in the home were during one in-game hour.
@@ -191,6 +238,7 @@ namespace HeatSim
 		bool bNewDay = false;   // the wake-up hour passed, and Response is today's
 		EResponse Response = EResponse::None;
 		int ResponseLevel = -1; // the level whose response it is
+		bool bInspectionNow = false; // the inspector knocks this hour: play the visit, then ResolveInspection
 	};
 
 	// Heat split by cause, for the "what gave you away" screen.
@@ -232,6 +280,35 @@ namespace HeatSim
 	// Returns the heat added.
 	float RecordEvent(FHeat& Heat, const FData& Data, EHeatEvent Event, float Times = 1.f);
 
+	// The day of the announced inspection (the {InspectionDay} in the notice), or 0
+	// when none is announced. The InspectionNotice response announces it.
+	int InspectionDay(const FHeat& Heat);
+
+	// True from the inspection's hour until ResolveInspection: also after a reload
+	// that skipped past the hour, so the visit can't be lost.
+	bool InspectionDue(const FHeat& Heat);
+
+	// The inspection visit is over. bGrowInSight: the inspector could see the grow,
+	// such as the closet open or the lamp glowing through the gap. SmellInRoom: the
+	// grow's smell (0 to 10) after the barriers inside the home, worked out like
+	// SmellInHallway. Adds LandlordSmellsGrow heat: InspectionGrowSeenTimes rows of
+	// it when the grow is seen, one row at or above InspectionOdorLimit, and below
+	// that a share in proportion to the smell, so a faint smell adds a little.
+	// Clears the announced inspection.
+	EInspectionResult ResolveInspection(FHeat& Heat, const FData& Data, bool bGrowInSight, float SmellInRoom);
+
+	// A police knock is over. bOpenedDoor: the player opened the door when the
+	// hide time ran out. bAnythingInSight: the deputy could see the grow, product
+	// or gear through the door. Anything in sight ends the run (Caught). A clean
+	// door takes KnockPassedHeatCutPercent off every mark, so the breakdown keeps
+	// its shape; an ignored knock changes nothing, and the knocks keep coming.
+	EKnockResult ResolveKnock(FHeat& Heat, const FData& Data, bool bOpenedDoor, bool bAnythingInSight);
+
+	// One bit per event (1 << EHeatEvent) that has ever added heat this run. Keep the
+	// last value; a bit that is new since then is the first time somebody noticed
+	// that cause, which the game sends as Heat.Noticed plus the event's name.
+	std::uint32_t NoticedMask(const FHeat& Heat);
+
 	// Heat right now, and what is left of one mark.
 	float HeatNow(const FHeat& Heat, const FData& Data);
 	float MarkHeatNow(const FMark& Mark, const FData& Data, std::int64_t Minute);
@@ -245,6 +322,10 @@ namespace HeatSim
 	// The events behind the most heat, biggest first. Writes up to MaxCount events
 	// into Out and returns how many it wrote; events with no heat left are skipped.
 	int TopCauses(const FBreakdown& Split, EHeatEvent* Out, int MaxCount);
+
+	// The same, counting only events one witness notices, such as the neighbor's
+	// biggest cause for her comment.
+	int TopCausesNoticedBy(const FBreakdown& Split, const FData& Data, EWitness Witness, EHeatEvent* Out, int MaxCount);
 
 	// Smell that reaches the hallway: the grow's smell (0 to 10) cut by each
 	// barrier in turn, such as the closet door, a carbon filter or a jar, each
@@ -310,6 +391,13 @@ namespace HeatSim
 		Require(Rules.MaxVisitorsPerDay >= 0, "DT_GameRules", "MaxVisitorsPerDay must not be negative");
 		Require(Rules.NightNoiseLimitDb >= 0.f && Rules.NightNoiseLimitDb <= 200.f, "DT_GameRules", "NightNoiseLimitDb must be 0 to 200");
 		Require(Rules.PowerSpikePercent >= 0.f && Rules.PowerSpikePercent <= 10000.f, "DT_GameRules", "PowerSpikePercent must be 0 to 10000");
+		const FResponseRules& Responses = Data.Responses;
+		Require(Responses.InspectionDelayDays >= 0 && Responses.InspectionDelayDays <= 30, "DT_HeatRules", "InspectionDelayDays must be 0 to 30");
+		Require(Responses.InspectionHour >= 0 && Responses.InspectionHour < HoursPerDay, "DT_HeatRules", "InspectionHour must be 0 to 23");
+		Require(Responses.InspectionOdorLimit >= 0.1f && Responses.InspectionOdorLimit <= 10.f, "DT_HeatRules", "InspectionOdorLimit must be 0.1 to 10");
+		Require(Responses.InspectionGrowSeenTimes >= 0.f && Responses.InspectionGrowSeenTimes <= 10.f, "DT_HeatRules", "InspectionGrowSeenTimes must be 0 to 10");
+		Require(Responses.KnockHideSeconds >= 5.f && Responses.KnockHideSeconds <= 300.f, "DT_HeatRules", "KnockHideSeconds must be 5 to 300");
+		Require(Responses.KnockPassedHeatCutPercent >= 0.f && Responses.KnockPassedHeatCutPercent <= 100.f, "DT_HeatRules", "KnockPassedHeatCutPercent must be 0 to 100");
 		return Problems;
 	}
 }

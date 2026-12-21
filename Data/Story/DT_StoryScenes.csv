@@ -64,7 +64,7 @@ Tut_Door_02,Tut_Door,Text,Plumber,i gave your number to somebody. Lenny. he's ha
 Tut_Door_03,Tut_Door,Text,Plumber,"rule 4. you sell through the door, chain on. window first, then peephole. two looks are free. nobody comes in. nobody",,Why nobody?,Tut_Door_04,Got it,Tut_Door_05,,,,,,,3,
 Tut_Door_04,Tut_Door,Text,Plumber,"because a room tells on you. the smell, the lamp, the plant. a door only tells them you have a door",Tut_Door_05,,,,,,,,,,,3,
 Tut_Door_05,Tut_Door,Text,Plumber,"rule 5. don't smoke the product. you're running a business, not a party",,,,,,,,Story.Tutorial.RulesDone,,,,3,
-Lenny_First_01,Lenny_First,Text,Lenny,Hello this is Lenny. Plumber gave me your number. He said you are the new guy. Or gal. He did not specify. - Lenny,,It's me. What do you need?,Lenny_First_04,Wrong number,Lenny_First_02,,,,,Story.Tutorial.RulesDone,,3,
+Lenny_First_01,Lenny_First,Text,Lenny,Hello this is Lenny. Plumber gave me your number. He said you are the new guy. Or gal. Or whoever. He did not specify. - Lenny,,It's me. What do you need?,Lenny_First_04,Wrong number,Lenny_First_02,,,,,Story.Tutorial.RulesDone,,3,
 Lenny_First_02,Lenny_First,Text,Lenny,"Plumber said you would say that. He said to say ""the pipes are fine."" The pipes are fine. - Lenny",,...okay. What do you need?,Lenny_First_04,The pipes are fine,Lenny_First_03,,,,,,,3,
 Lenny_First_03,Lenny_First,Text,Lenny,Great. I did not know what that meant. I still don't. - Lenny,Lenny_First_04,,,,,,,,,,,3,
 Lenny_First_04,Lenny_First,Text,Lenny,One bag of the {ProductName} please. What a name. LOL - Lenny,Lenny_First_05,,,,,,,,,,,3,
@@ -80,10 +80,10 @@ Tut_CloseCall_01,Tut_CloseCall,Text,Plumber,car out front? relax. they slow down
 Tut_CloseCall_02,Tut_CloseCall,Text,Plumber,but no sales for a bit. closet shut. fan stays on,Tut_CloseCall_03,,,,,,,,,,,3,
 Tut_CloseCall_03,Tut_CloseCall,Text,Plumber,rule 6. it's never the first time a car goes by. it's the third time the same car comes back,,How many times has it been?,Tut_CloseCall_04,Noted,,,,,,,,3,
 Tut_CloseCall_04,Tut_CloseCall,Text,Plumber,once. you're fine. probably,,,,,,,,,,,,3,
-Kai_Hello_01,Kai_Hello,Text,Kai,ASH,Kai_Hello_02,,,,,,,,2,Time.Morning,Story.FirstSale.Done,3,
-Kai_Hello_02,Kai_Hello,Text,Kai,"why is a 58 year old man named lenny at the bus stop telling everyone you're ""the guy"" now",,I don't know a Lenny,Kai_Hello_03,Lenny talks a lot,Kai_Hello_04,,,,,,,3,
+Kai_Hello_01,Kai_Hello,Text,Kai,{PlayerName}!!!,Kai_Hello_02,,,,,,,,2,Time.Morning,Story.FirstSale.Done,3,
+Kai_Hello_02,Kai_Hello,Text,Kai,"why is a 58 year old man named lenny at the bus stop telling everyone you're ""the new guy or gal or whoever"" now",,I don't know a Lenny,Kai_Hello_03,Lenny talks a lot,Kai_Hello_04,,,,,,,3,
 Kai_Hello_03,Kai_Hello,Text,Kai,"he described your door. in detail. he said it has ""a nice peephole""",Kai_Hello_04,,,,,,,,,,,3,
-Kai_Hello_04,Kai_Hello,Text,Kai,bro we got laid off by the same robot three weeks ago and now you have a BUSINESS,Kai_Hello_05,,,,,,,,,,,3,
+Kai_Hello_04,Kai_Hello,Text,Kai,yo we got laid off by the same robot three weeks ago and now you have a BUSINESS,Kai_Hello_05,,,,,,,,,,,3,
 Kai_Hello_05,Kai_Hello,Text,Kai,i'm proud of you. also i need a bag. also what's it called,Kai_Hello_06,,,,,,,,,,,3,
 Kai_Hello_06,Kai_Hello,Text,Player,{ProductName},Kai_Hello_07,,,,,,,,,,,3,
 Kai_Hello_07,Kai_Hello,Text,Kai,{ProductName}?? that's hard. that's so hard. i'm telling everybody,,Please don't tell everybody,Kai_Hello_08,Tell everybody,Kai_Hello_09,,,Story.Kai.Met,,,,3,
@@ -94,7 +94,7 @@ Kai_FirstDoor_01,Kai_FirstDoor,Door,Kai,it's me. open up. i'm not a cop. a cop w
 Kai_FirstDoor_02,Kai_FirstDoor,Door,Kai,wait you're doing the chain thing. this is so professional,,,,,,,,Story.Kai.Visited,,,,1,
 Kai_WantsIn_01,Kai_WantsIn,Door,Kai,can i at least see the plant? i want to meet {ProductName}'s mom,,Nobody comes in,Kai_WantsIn_02,Quick look. Don't touch,Kai_WantsIn_03,,,,,Visitor.Arrived.Kai,Story.Kai.Visited,2,"Kai's second visit. Needs heat and witnesses, so it waits for version 2."
 Kai_WantsIn_02,Kai_WantsIn,Door,Kai,respect. rules are rules. Plumber's rules? sounds like Plumber's rules,,,,,,,,Story.Kai.KeptOut,,,,2,
-Kai_WantsIn_03,Kai_WantsIn,Door,Kai,...dude it's so small. it's like a baby. a baby that pays rent,,,,,,,,Story.Kai.LetIn,,,,2,Letting anyone in adds a witness who has seen the grow. Kai is loyal for now (idea #201: a friend who rises with you and can turn on you).
+Kai_WantsIn_03,Kai_WantsIn,Door,Kai,...wait it's so small. it's like a baby. a baby that pays rent,,,,,,,,Story.Kai.LetIn,,,,2,Letting anyone in adds a witness who has seen the grow. Kai is loyal for now (idea #201: a friend who rises with you and can turn on you).
 Nadia_Hello_01,Nadia_Hello,Text,Nadia,Hello. Kai gave me this number. I'm Nadia. I'll be brief.,Nadia_Hello_02,,,,,,,,3,Time.Evening,Story.Kai.Met,3,
 Nadia_Hello_02,Nadia_Hello,Text,Nadia,"One bag, between {WindowStart} and {WindowEnd}. I'll be on time, and I'd appreciate the same.",Nadia_Hello_03,,,,,,,,,,,3,
 Nadia_Hello_03,Nadia_Hello,Text,Nadia,"I don't need your name. Please don't ask for mine. I already gave it to you, which was a mistake.",,Sounds good,Nadia_Hello_04,What do you do?,Nadia_Hello_05,,,,,,,3,
@@ -118,7 +118,7 @@ Stranger_Door_07,Stranger_Door,Door,Stranger,"Oh, this is cute. Is that the only
 Plumber_FakeBill_01,Plumber_FakeBill,Text,Plumber,somebody paid you in fake paper? welcome to the industry,Plumber_FakeBill_02,,,,,,,,,Cash.Fake.Found,,3,
 Plumber_FakeBill_02,Plumber_FakeBill,Text,Plumber,"new faces get every bill checked. old faces too, eventually",,,,,,,,,,,,3,
 Lenny_Credit_01,Lenny_Credit,Text,Lenny,Good morning. Question. Could I owe you until the 1st? My check comes the 1st. The 1st is reliable. I am less reliable but the 1st is - Lenny,,Sure. You're good for it,Lenny_Credit_02,"Cash only, Lenny",Lenny_Credit_03,,,,6,Time.Morning,Story.FirstSale.Done,3,
-Lenny_Credit_02,Lenny_Credit,Text,Lenny,You are a prince. A prince of the night. I'll come by later. You write it down so I don't forget. Actually so you don't forget - Lenny,,,,,,,,Story.Lenny.Fronted,,,,3,The ledger (idea #228) opens with Lenny's name and what he owes.
+Lenny_Credit_02,Lenny_Credit,Text,Lenny,You are royalty. Royalty of the night. I'll come by later. You write it down so I don't forget. Actually so you don't forget - Lenny,,,,,,,,Story.Lenny.Fronted,,,,3,The ledger (idea #228) opens with Lenny's name and what he owes.
 Lenny_Credit_03,Lenny_Credit,Text,Lenny,Understood. Business is business. I respect that. I'm going to go sit in my car for a while - Lenny,,,,,,,,Story.Lenny.Refused,,,,3,
 Mom_Text_01,Mom_Text,Text,Mom,You didn't call back Sunday. Just tell me you're alive.,,Alive. Busy. Love you,Mom_Text_02,Sorry. New job's crazy,Mom_Text_03,,,,8,Time.Morning,,5,
 Mom_Text_02,Mom_Text,Text,Mom,Alive is the main thing. Busy is the second thing. Call me when busy stops.,,,,,,,,,,,,5,
@@ -150,11 +150,20 @@ Lenny_Late_03,Lenny_Late,Text,Lenny,I know. I know. I'll figure it out. I always
 Pruitt_PowerBill_01,Pruitt_PowerBill,Text,Pruitt,4B. YOUR ELECTRIC IS ON MY METER. IT'S UP {PowerIncrease}. ARE YOU RUNNING A TANNING SALON. -MGMT,,Space heater. It's cold,Pruitt_PowerBill_02,I'll cover it,Pruitt_PowerBill_03,,,,,Power.Bill.High,,2,
 Pruitt_PowerBill_02,Pruitt_PowerBill,Text,Pruitt,THEN YOU'RE THE WARMEST PERSON IN THIS BUILDING. {PowerCharge} ADDED TO RENT. -MGMT,,,,,,,,Rent.Surcharge,,,,2,
 Pruitt_PowerBill_03,Pruitt_PowerBill,Text,Pruitt,{PowerCharge} ADDED TO RENT. I LIKE A TENANT WHO DOESN'T MAKE ME ASK TWICE. -MGMT,,,,,,,,Rent.Surcharge,,,,2,
+Notice_Smell_01,Notice_Smell,Thought,Player,The whole apartment smells like the closet now. The hallway probably does too.,,,,,,,,,,Heat.Noticed.SmellLeak,,2,"The first hour the grow's smell reaches the hallway in a run. A shut closet door, the fan and carbon filter or a jar each cut it (#231)."
+Notice_Light_01,Notice_Light,Thought,Player,"The lamp lights up the whole window. From the street, this place must glow like a fish tank.",,,,,,,,,,Heat.Noticed.LightLeakHour,,2,The first night hour a lit grow shows through an uncovered window (#257). Blackout curtains stop it.
+Notice_Noise_01,Notice_Noise,Thought,Player,"The fan sounds twice as loud at night. These walls are mostly paper, and 4A is on the other side.",,,,,,,,,,Heat.Noticed.NoiseHour,,2,The first night hour the equipment is louder than NightNoiseLimitDb (#14).
+Notice_LateVisitor_01,Notice_LateVisitor,Thought,Player,A knock after ten carries down the whole hallway. Everybody on this floor just heard that.,,,,,,,,,,Heat.Noticed.VisitorAtNight,,2,The first visit between NightStartHour and NightEndHour.
+Notice_Trash_01,Notice_Trash,Text,Pruitt,TO WHOEVER PUT PLANT CLIPPINGS IN THE BIN: THIS BUILDING DOES NOT HAVE A GARDEN. -MGMT,Notice_Trash_02,,,,,,,,,Heat.Noticed.GrowWasteInTrash,,2,"Sent to every unit, the first time grow waste goes in the building's bin (#287)."
+Notice_Trash_02,Notice_Trash,Thought,Player,Trash is the one thing anybody in the building is allowed to look through.,,,,,,,,,,,,2,
 Pruitt_NiceThings_01,Pruitt_NiceThings,Door,Pruitt,4B. Rent. ...That's new.,Pruitt_NiceThings_02,,,,,,,,,Visitor.Arrived.Pruitt,Room.Upgrades.Visible,5,Plays instead of the usual rent visit the first time Pruitt sees a bought upgrade through the gap (idea #250).
 Pruitt_NiceThings_02,Pruitt_NiceThings,Door,Pruitt,Funny thing about new things. They make me think the rent's too low.,Pruitt_NiceThings_03,,,,,,,,,,,5,
 Pruitt_NiceThings_03,Pruitt_NiceThings,Door,Pruitt,"{RentIncrease} more starting next week. Inflation. Yours, specifically.",,,,,,,,Rent.Raise,,,,5,
+Patrol_First_01,Patrol_First,Thought,Player,A patrol car. It slowed down right outside the building.,Patrol_First_02,,,,,,,,,Heat.Patrol.Slowed,,2,The first time heat reaches Watched: version 2's first close call (#217). Tires on a wet road; red and blue sweep the ceiling once. Plumber's lesson about it (Tut_CloseCall) joins in version 3. Later patrols use the PatrolOutside thoughts in DT_Barks.
+Patrol_First_02,Patrol_First,Thought,Player,It's gone. Maybe skip the door tonight. Maybe shut the closet.,,,,,,,,,,,,2,
 Doreen_Lookout_01,Doreen_Lookout,Note,Doreen,4B. A police car went around the block twice this afternoon. Sergeant noticed. I'm only telling you because you seem like a young person who likes to know things. - D.,,,,,,,,Story.Doreen.Lookout,,Heat.Patrol.Slowed,Story.Doreen.Friendly,2,"Slid under the door on flowered stationery, the first time a patrol car slows outside after Doreen has warmed to Ash."
-Doreen_Warning_01,Doreen_Warning,Note,Doreen,4B. You had {VisitorsToday} visitors today. I counted. I have a lot of time and a very good peephole. I'd hate to have to call someone about it. - D.,,,,,,,,Story.Doreen.Hostile,,Heat.Visitors.TooMany,Story.Doreen.Cold,2,Slid under the door on the back of a utility bill envelope.
+Doreen_Warning_01,Doreen_Warning,Note,Doreen,4B. You had {VisitorsToday} visitors today. I counted. I have a lot of time and a very good peephole. I'd hate to have to call someone about it. - D.,,,,,,,,Story.Doreen.Hostile,,Heat.Noticed.ExtraVisitor,Story.Doreen.Cold,2,Slid under the door on the back of a utility bill envelope.
+Doreen_VisitorsWarm_01,Doreen_VisitorsWarm,Door,Doreen,"Me again, dear. You had {VisitorsToday} visitors today. I only know because I notice everything. The rest of this floor notices too, and they're not as nice as me.",,,,,,,,,,Heat.Noticed.ExtraVisitor,Story.Doreen.Friendly,2,Friendly Doreen's side of Doreen_Warning: she knocks instead of writing. Three polite knocks; the cat is under one arm.
 Lobby_Flyer_01,Lobby_Flyer,Note,Deputy,CORVALE COUNTY SHERIFF'S OFFICE. HAVE YOU NOTICED UNUSUAL ACTIVITY IN YOUR BUILDING? STRONG ODORS? FREQUENT SHORT VISITS? CALL THE ANONYMOUS TIP LINE. YOU DON'T HAVE TO GIVE YOUR NAME.,,,,,,,,,,Heat.Tipline.Posted,,2,"A flyer slid under every door on the floor (idea #302). If Doreen is hostile, someone has circled FREQUENT SHORT VISITS in pen."
 Plumber_Package_01,Plumber_Package,Text,Plumber,favor. a friend's leaving a box at your door tonight. hold it two days. don't open it. {PackageFee} for your trouble,,What's in it?,Plumber_Package_02,Sure,Plumber_Package_03,No,Plumber_Package_04,,11,Time.Evening,Story.FirstSale.Done,4,
 Plumber_Package_02,Plumber_Package,Text,Plumber,a box. that's what's in it,,Fine. Two days,Plumber_Package_03,Not for me,Plumber_Package_04,,,,,,,4,
@@ -181,11 +190,26 @@ Repairman_Seen_03,Repairman_Seen,Door,Repairman,"I didn't see that closet. I'm g
 Repairman_Seen_04,Repairman_Seen,Door,Repairman,Not seeing things costs extra. {Bribe}.,,(Pay {Bribe}),Repairman_Seen_05,I don't know what you mean,Repairman_Seen_06,,,,,,,2,
 Repairman_Seen_05,Repairman_Seen,Door,Repairman,Pleasure. Your pipe's fixed and my memory's foggy.,,,,,,,,Story.Repairman.Paid,,,,2,
 Repairman_Seen_06,Repairman_Seen,Door,Repairman,"Sure you don't. I fix a lot of pipes for a lot of landlords, you know. Just saying.",,,,,,,,Story.Repairman.Talks,,,,2,
-Pruitt_InspectionNotice_01,Pruitt_InspectionNotice,Note,Pruitt,"NOTICE. BUILDING INSPECTION ON {InspectionDay}. EVERY UNIT. SMOKE ALARMS, PIPES, WIRING. THE INSPECTOR HAS A NOSE. -MGMT",,,,,,,,,,Building.Inspection.Announced,,2,Slid under every door (idea #300).
+Pruitt_InspectionNotice_01,Pruitt_InspectionNotice,Note,Pruitt,"NOTICE. BUILDING INSPECTION ON {InspectionDay}. EVERY UNIT. SMOKE ALARMS, PIPES, WIRING. THE INSPECTOR HAS A NOSE. -MGMT",Pruitt_InspectionNotice_02,,,,,,,,,Building.Inspection.Announced,,2,Slid under every door (idea #300).
+Pruitt_InspectionNotice_02,Pruitt_InspectionNotice,Thought,Player,"Smoke alarms, pipes, wiring. And a closet with a plant in it.",,,,,,,,,,,,2,On {InspectionDay} the inspector comes with Mr. Pruitt (Inspection_Clean or Inspection_Seen). Until then there is time to make the apartment boring.
 Plumber_Inspection_01,Plumber_Inspection,Text,Plumber,heard your building's getting inspected,,How did you hear that?,Plumber_Inspection_02,What do I do?,Plumber_Inspection_03,,,,,Building.Inspection.Announced,,3,
 Plumber_Inspection_02,Plumber_Inspection,Text,Plumber,i'm a plumber. pipes talk,Plumber_Inspection_03,,,,,,,,,,,3,
 Plumber_Inspection_03,Plumber_Inspection,Text,Plumber,you've got two days to make that apartment boring,Plumber_Inspection_04,,,,,,,,,,,3,
 Plumber_Inspection_04,Plumber_Inspection,Text,Plumber,"boring is the whole job, student",,,,,,,,,,,,3,
+Inspection_Clean_01,Inspection_Clean,Door,Pruitt,"4B. Inspection. This is Ms. Varga from the county. Chain off, please. She has to come in.",Inspection_Clean_02,,,,,,,,,Visitor.Arrived.Inspector,Room.Grow.Hidden,2,"Inspection day (#300). Two flat knocks. Peephole: Mr. Pruitt, Lawsuit, and a woman with a clipboard and a small flashlight. The one visitor who has to come in. The closet is shut and the lamp is off."
+Inspection_Clean_02,Inspection_Clean,Door,Inspector,Smoke alarm. Mm-hm. Outlets. Mm-hm. Under the sink.,Inspection_Clean_03,,,,,,,,,,,2,
+Inspection_Clean_03,Inspection_Clean,Door,Pruitt,She's thorough. Last year she failed 3C over a toaster in the bathroom.,Inspection_Clean_04,,,,,,,,,,,2,
+Inspection_Clean_04,Inspection_Clean,Door,Inspector,Mm.,Inspection_Clean_05,,,,,,,,,,,2,"She breathes in through her nose, slowly, and writes something."
+Inspection_Clean_05,Inspection_Clean,Door,Pruitt,Is that a good mm or a bad mm?,Inspection_Clean_06,,,,,,,,,,,2,
+Inspection_Clean_06,Inspection_Clean,Door,Inspector,It's an mm. You'll both get it in writing.,,,,,,,,Building.Inspection.Done,,,,2,"The building decides from the smell in the room: Building.Inspection.Passed, or Building.Inspection.Failed when it smells. Any smell also adds LandlordSmellsGrow heat. The smell limit goes in a data table when the inspection is built."
+Inspection_Seen_01,Inspection_Seen,Door,Pruitt,"4B. Inspection. This is Ms. Varga from the county. Chain off, please. She has to come in.",Inspection_Seen_02,,,,,,,,,Visitor.Arrived.Inspector,Room.Grow.Visible,2,"Same visit, but the closet is open or the lamp still glows through the gap."
+Inspection_Seen_02,Inspection_Seen,Door,Inspector,Smoke alarm. Mm-hm. Outlets. Mm-hm. Closet.,Inspection_Seen_03,,,,,,,,,,,2,
+Inspection_Seen_03,Inspection_Seen,Door,Inspector,...Mm-hm.,Inspection_Seen_04,,,,,,,,,,,2,The flashlight stays on the closet for a long time.
+Inspection_Seen_04,Inspection_Seen,Door,Pruitt,"That's a plant, 4B.",,It's a tomato,Inspection_Seen_05,(Say nothing),Inspection_Seen_06,,,,,,,2,
+Inspection_Seen_05,Inspection_Seen,Door,Inspector,It's not a tomato.,Inspection_Seen_06,,,,,,,,,,,2,
+Inspection_Seen_06,Inspection_Seen,Door,Inspector,I write down what I see. That's the whole job.,Inspection_Seen_07,,,,,,,,,,,2,She writes for a long time.
+Inspection_Seen_07,Inspection_Seen,Door,Pruitt,I didn't see anything. She did. I can't do anything about what she saw.,,,,,,,,Building.Inspection.GrowSeen,,,,2,Counts as LandlordSmellsGrow heat (the landlord inspecting and finding the grow) and fails the inspection.
+Pruitt_InspectionGrowSeen_01,Pruitt_InspectionGrowSeen,Text,Pruitt,"4B. SHE WROTE ""PLANT"" WITH A QUESTION MARK. THEN SHE ERASED THE QUESTION MARK. I DON'T DO TWO WARNINGS. THAT WAS ONE. -MGMT",,,,,,,,Story.Pruitt.Warned,,Building.Inspection.GrowSeen,,2,
 Pruitt_InspectionPassed_01,Pruitt_InspectionPassed,Text,Pruitt,4B PASSED. CONGRATULATIONS ON BEING BORING. -MGMT,,,,,,,,,,Building.Inspection.Passed,,2,
 Pruitt_InspectionFailed_01,Pruitt_InspectionFailed,Text,Pruitt,"4B. THE INSPECTOR WROTE ""ODOR"" AND UNDERLINED IT TWICE. THAT'S A WARNING. I DON'T DO TWO WARNINGS. -MGMT",,,,,,,,Story.Pruitt.Warned,,Building.Inspection.Failed,,2,
 Mom_Voicemail3_01,Mom_Voicemail3,Voicemail,Mom,"Hi baby. Your aunt Lorraine asked if you're ""doing okay for money,"" in the voice. You know the voice.",Mom_Voicemail3_02,,,,,,,,12,Time.Evening,,5,
@@ -200,17 +224,25 @@ Plumber_Rival_01,Plumber_Rival,Text,Plumber,a note? neat handwriting?,,How did y
 Plumber_Rival_02,Plumber_Rival,Text,Plumber,because i know who has neat handwriting,Plumber_Rival_03,,,,,,,,,,,3,
 Plumber_Rival_03,Plumber_Rival,Text,Plumber,nothing. you pay your rent and you keep your door shut. notes are cheap,Plumber_Rival_04,,,,,,,,,,,3,
 Plumber_Rival_04,Plumber_Rival,Text,Plumber,worry when they stop writing,,,,,,,,,,,,3,
+Floorboard_Found_01,Floorboard_Found,Thought,Player,"A loose board, and a dry gap under it. Room for a jar. Or a bag. Or a bad idea.",,,,,,,,,,Room.Floorboard.Opened,,2,The floorboard hiding spot (#116): whatever is under it is out of sight when the door opens. R.'s note under it (Secret_Floorboard) comes in version 6.
 Secret_Floorboard_01,Secret_Floorboard,Note,PreviousTenant,"If you found this, you found the only good spot in this apartment.",Secret_Floorboard_02,,,,,,,,,Room.Floorboard.Opened,,6,"The hidden secret (idea #307). A folded note under the loose floorboard, left by the last tenant of 4B."
 Secret_Floorboard_02,Secret_Floorboard,Note,PreviousTenant,The starter kit isn't a gift. Pay him early. Don't let him get comfortable. And don't let anyone in. I let one person in.,Secret_Floorboard_03,,,,,,,,,,,6,
 Secret_Floorboard_03,Secret_Floorboard,Note,PreviousTenant,"- R., 4B, before you",,,,,,,,Story.Secret.Found,,,,6,
-Deputy_Knock_01,Deputy_Knock,Door,Deputy,"Corvale County Sheriff's Office. We had a call about an odor on this floor. Can you open the door, please?",,(Stay quiet),Deputy_Knock_02,Just a second!,Deputy_Knock_03,,,,,Heat.Knock.Police,,2,Three hard knocks. A radio crackles in the hallway. The thirty-second hide timer starts on the first knock (idea #273).
-Deputy_Knock_02,Deputy_Knock,Door,Deputy,"I can hear your fan, 4B. ...All right. I'm leaving a card.",,,,,,,,Heat.Knock.Ignored,,,,2,
+Deputy_Knock_01,Deputy_Knock,Door,Deputy,"Corvale County Sheriff's Office. Can you open the door, please?",,(Stay quiet),Deputy_Knock_02,Just a second!,Deputy_Knock_03,,,,,Heat.Knock.Police,,2,"Three hard knocks. A radio crackles in the hallway. The thirty-second hide timer starts on the first knock (idea #273), and the Player's Hiding thoughts show while it runs. When the door opens on the chain, Coombs first says his CallAbout line for the biggest cause of heat, then Deputy_Clean or Deputy_Caught plays. Second and later knocks use his KnockAgain, IgnoredAgain and CleanAgain lines."
+Deputy_Knock_02,Deputy_Knock,Door,Deputy,"I can hear you in there, 4B. ...All right. I'm leaving a card.",,,,,,,,Heat.Knock.Ignored,,,,2,
 Deputy_Knock_03,Deputy_Knock,Door,Deputy,Take your time.,,,,,,,,Heat.Knock.Answered,,,,2,"The hide timer keeps running. When it ends, the door opens on the chain and Deputy_Clean or Deputy_Caught plays."
-Deputy_Clean_01,Deputy_Clean,Door,Deputy,Evening. A neighbor called about a smell. You cooking something?,Deputy_Clean_02,,,,,,,,,Heat.Knock.DoorOpened,Room.Grow.Hidden,2,
-Deputy_Clean_02,Deputy_Clean,Door,Deputy,...Huh. Smells like nothing in here. Nothing's a strange smell for this hallway.,Deputy_Clean_03,,,,,,,,,,,2,
+Deputy_Card_01,Deputy_Card,Note,Deputy,"DEPUTY T. COOMBS. CORVALE COUNTY SHERIFF'S OFFICE. On the back, in pen: Stopped by. Would like a word.",Deputy_Card_02,,,,,,,,,Heat.Knock.Ignored,,2,A business card slid under the door after an ignored knock.
+Deputy_Card_02,Deputy_Card,Thought,Player,Nobody calls the number on these cards. Everybody keeps them.,,,,,,,,,,,,2,
+Deputy_Clean_01,Deputy_Clean,Door,Deputy,...Huh.,Deputy_Clean_02,,,,,,,,,Heat.Knock.DoorOpened,Room.Grow.Hidden,2,"Plays after Coombs's CallAbout line. Through the gap: a mattress, a table, a shut closet door. He takes his time looking at all three."
+Deputy_Clean_02,Deputy_Clean,Door,Deputy,That's a lot of nothing in there. Nothing's a strange thing to find in this building.,Deputy_Clean_03,,,,,,,,,,,2,
 Deputy_Clean_03,Deputy_Clean,Door,Deputy,"All right. Keep it down, keep it legal. Have a good night.",,,,,,,,Heat.Knock.Passed,,,,2,
-Deputy_Caught_01,Deputy_Caught,Door,Deputy,Evening. A neighbor called about a smell.,Deputy_Caught_02,,,,,,,,,Heat.Knock.DoorOpened,Room.Grow.Visible,2,
-Deputy_Caught_02,Deputy_Caught,Door,Deputy,"...And I can see why. Step into the hallway for me, please.",,,,,,,,Demo.Ending.Caught,,,,2,
+Doreen_KnockWarm_01,Doreen_KnockWarm,Note,Doreen,4B. That deputy knocked on my door too. I told him you work nights and you're very tired. I don't know why I said nights. Don't make me a liar. - D.,,,,,,,,,,Heat.Knock.Passed,Story.Doreen.Friendly,2,Slid under the door a few minutes after the deputy leaves. The lookout pays off.
+Doreen_KnockCold_01,Doreen_KnockCold,Note,Doreen,"4B. That deputy knocked on my door too. He asked about you. I told him everything I know, and I know a great deal. - D.",,,,,,,,,,Heat.Knock.Passed,Story.Doreen.Cold,2,"Slid under the door a few minutes after the deputy leaves. The snitch, politely."
+Deputy_Caught_01,Deputy_Caught,Door,Deputy,...And I can see why.,Deputy_Caught_02,,,,,,,,,Heat.Knock.DoorOpened,Room.Grow.Visible,2,Plays after Coombs's CallAbout line.
+Deputy_Caught_02,Deputy_Caught,Door,Deputy,"Step into the hallway for me, please.",,,,,,,,Demo.Ending.Caught,,,,2,
+Deputy_Raid_01,Deputy_Raid,Thought,Player,That isn't a knock. That's a lot of knocks.,Deputy_Raid_02,,,,,,,,,Heat.Raid.Started,,2,"Heat has reached Raided: the warning ending (#274), with no thirty seconds this time. Heavy knocks, several voices, radios in the hallway. Kept at news level: no tactics, no procedure."
+Deputy_Raid_02,Deputy_Raid,Door,Deputy,Corvale County Sheriff's Office! We have a warrant for unit 4B. Open the door.,,(Open the door),Deputy_Raid_03,,,,,,,,,2,
+Deputy_Raid_03,Deputy_Raid,Door,Deputy,"Evening, 4B. Hallway, please. We're going to be here a while.",,,,,,,,Demo.Ending.Caught,,,,2,
 End_MoveUp_Plumber_01,End_MoveUp_Plumber,Text,Plumber,student,End_MoveUp_Plumber_02,,,,,,,,,Demo.Ending.MoveUp,,6,"Plays when the demo's moving-up check passes: every rent paid, the debt cleared and enough saved. The numbers live in the data tables."
 End_MoveUp_Plumber_02,End_MoveUp_Plumber,Text,Plumber,rent paid every week. tuition paid. door on the chain. you know how rare that is,End_MoveUp_Plumber_03,,,,,,,,,,,6,
 End_MoveUp_Plumber_03,End_MoveUp_Plumber,Text,Plumber,i got a friend with a place on Calder Street. two rooms. a basement. a landlord who has never once asked a question,End_MoveUp_Plumber_04,,,,,,,,,,,6,
@@ -256,6 +288,6 @@ End_Evicted_Card_04,End_Evicted_Card,Ending,Narrator,"Suspected of everything. C
 End_Evicted_Card_05,End_Evicted_Card,Ending,Narrator,Try again?,,,,,,,,,,,,6,
 End_Caught_Card_01,End_Caught_Card,Ending,Narrator,CAUGHT,End_Caught_Card_02,,,,,,,,,Demo.Ending.Caught,,2,
 End_Caught_Card_02,End_Caught_Card,Ending,Narrator,"A first offense and a small amount. A court date, a fine, and a record that follows you to every job application.",End_Caught_Card_03,,,,,,,,,,,2,
-End_Caught_Card_03,End_Caught_Card,Ending,Narrator,What gave you away: {CaughtReasons}.,End_Caught_Card_04,,,,,,,,,,,2,
+End_Caught_Card_03,End_Caught_Card,Ending,Narrator,"What gave you away, biggest first:",End_Caught_Card_04,,,,,,,,,,,2,"Then, for each of the top three causes in the heat breakdown (TopCauses), its GaveAway line from DT_Barks and the share of the heat it made. This is version 2's goal: a player who gets caught can say what gave them away."
 End_Caught_Card_04,End_Caught_Card,Ending,Narrator,"In the full game, getting caught opens a new chapter. In this demo, it's a restart.",End_Caught_Card_05,,,,,,,,,,,2,
 End_Caught_Card_05,End_Caught_Card,Ending,Narrator,Try again?,,,,,,,,,,,,2,

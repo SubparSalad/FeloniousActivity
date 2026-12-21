@@ -1,6 +1,6 @@
 // Reads the heat numbers for the tests: Data/Heat/DT_HeatEvents.csv,
-// Data/Heat/DT_HeatLevels.csv and one row of Data/Core/DT_GameRules.csv, the
-// same files Unreal imports. Rows from a later demo version than the game rules
+// Data/Heat/DT_HeatLevels.csv, one row of Data/Heat/DT_HeatRules.csv and one row
+// of Data/Core/DT_GameRules.csv, the same files Unreal imports. Rows from a later demo version than the game rules
 // row's DemoVersion are left out, as the game does.
 //
 // Every heat event and response is matched to a name in HeatModel.h, so a typo
@@ -56,7 +56,9 @@ namespace SimTest
 	}
 
 	// GameRulesRow: the row of DT_GameRules to play, such as FullDemo or VersionOne.
-	inline FHeatDataLoad LoadHeatData(const std::string& DataFolder, const std::string& GameRulesRow)
+	// HeatRulesRow: the row of DT_HeatRules, Demo unless a test says otherwise.
+	inline FHeatDataLoad LoadHeatData(const std::string& DataFolder, const std::string& GameRulesRow,
+		const std::string& HeatRulesRow = "Demo")
 	{
 		FHeatDataLoad Load;
 		HeatSim::FData& Data = Load.Data;
@@ -84,6 +86,30 @@ namespace SimTest
 		if (!bFoundRules)
 		{
 			Problems.push_back("DT_GameRules.csv has no row " + GameRulesRow);
+		}
+
+		const FCsvTable HeatRules = ReadCsv(DataFolder + "/Heat/DT_HeatRules.csv");
+		Problems.insert(Problems.end(), HeatRules.Problems.begin(), HeatRules.Problems.end());
+		bool bFoundHeatRules = false;
+		for (const std::vector<std::string>& Row : HeatRules.Rows)
+		{
+			if (Row.empty() || Row[0] != HeatRulesRow)
+			{
+				continue;
+			}
+			bFoundHeatRules = true;
+			const std::string Where = "DT_HeatRules.csv row " + HeatRulesRow;
+			HeatSim::FResponseRules& Out = Data.Responses;
+			Out.InspectionDelayDays = WholeCell(HeatRules, Row, "InspectionDelayDays", Where, Problems);
+			Out.InspectionHour = WholeCell(HeatRules, Row, "InspectionHour", Where, Problems);
+			NumberCell(HeatRules, Row, "InspectionOdorLimit", Out.InspectionOdorLimit, Where, Problems);
+			NumberCell(HeatRules, Row, "InspectionGrowSeenTimes", Out.InspectionGrowSeenTimes, Where, Problems);
+			NumberCell(HeatRules, Row, "KnockHideSeconds", Out.KnockHideSeconds, Where, Problems);
+			NumberCell(HeatRules, Row, "KnockPassedHeatCutPercent", Out.KnockPassedHeatCutPercent, Where, Problems);
+		}
+		if (!bFoundHeatRules)
+		{
+			Problems.push_back("DT_HeatRules.csv has no row " + HeatRulesRow);
 		}
 
 		const FCsvTable Events = ReadCsv(DataFolder + "/Heat/DT_HeatEvents.csv");
