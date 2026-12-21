@@ -2,7 +2,7 @@
 
 The game's simulation code: the plant, saving and loading, the heat that builds up around the player's home, selling and money, crafting (trimming, weighing and bagging, and every later recipe), and money washing for stage 3 (dirty and clean money, a front business, the Cover meter and the money signals police notice). It is a plugin inside the project, so it can grow on its own and be tested without opening Unreal.
 
-**Status:** the plant, save, heat, selling, crafting and money-washing code is written and tested (`bash Tools/test-sim.sh`, 191 tests), and a week-long playthrough plays them all together. The Unreal parts (the components, the data table rows and the save subsystem) have not been built in Unreal yet, and crafting has no Unreal parts yet: its row structs are in [Data/row-structs.md](../../Data/row-structs.md), and its component comes in build weeks 10 to 12. The plugin is switched off until build week 5, so it can't break the project before then. Heat belongs to demo version 2, so nothing in version one uses it; the economy component waits for build week 14, when the phone starts buzzing. Money washing belongs to the stage 3 slice and is switched off in every one-room demo preset; it has no Unreal parts yet.
+**Status:** the plant, save, heat, selling, crafting and money-washing code is written and tested (`bash Tools/test-sim.sh`, 193 tests), and a week-long playthrough plays them all together. The Unreal parts (the components, the data table rows and the save subsystem) have not been built in Unreal yet, and crafting has no Unreal parts yet: its row structs are in [Data/row-structs.md](../../Data/row-structs.md), and its component comes in build weeks 10 to 12. The plugin is switched off until build week 5, so it can't break the project before then. Heat belongs to demo version 2, so nothing in version one uses it; the economy component waits for build week 14, when the phone starts buzzing. Money washing belongs to the stage 3 slice and is switched off in every one-room demo preset; it has no Unreal parts yet.
 
 ## What's in it
 
@@ -20,7 +20,7 @@ The game's simulation code: the plant, saving and loading, the heat that builds 
 | Economy data rows | `Public/Core/GameRulesRow.h` and `Public/Economy/EconomyDataRows.h` | The row types for `DT_GameRules` and the economy tables, and the types Blueprints see of orders, events and the day's summary. |
 | Economy component | `Public/Economy/EconomyComponent.h` | Goes on the game state. Runs selling and money on the server and sends every player the cash, the price, the open orders and what just happened. |
 | Crafting model | `Public/Crafting/CraftModel.h` and `Private/Crafting/CraftModel.cpp` | The rules of crafting in plain C++: a recipe's hands-on steps each score a number against a target window, add up to a finish from 0 to 1, can set off a hazard if overdone, and give practice toward a skill. Also version one's scale: handfuls, pinches and crumbs onto the pan, a reading rounded to the scale's step, and a sealed bag that keeps its true weight and the batch's report card. |
-| Crafting data checks | `Public/Crafting/CraftModelColumns.h` | The same kind of checks for `DT_Recipes`, `DT_RecipeSteps` and `DT_CraftRules`. |
+| Crafting data checks | `Public/Crafting/CraftModelColumns.h` | The same kind of checks for `DT_Recipes`, `DT_RecipeSteps` and `DT_CraftRules`, and for the skill curve the crafting model reads from `Data/Progression/DT_SkillRules`. |
 | Money-washing model | `Public/Laundering/LaunderingModel.h` and `Private/Laundering/LaunderingModel.cpp` | Dirty and clean money in plain C++: cash deposits and payments as the paper trail shows them, a front business whose believable takings cap how much cash it can wash, weekly books with tax and clean pay, and the Cover meter. Stage 3; switched off in the demo. |
 | Money signals | `Public/Laundering/MoneySignals.h` | The facts the money model hands the case file: a big cash day, split deposits, a big cash purchase, a front's books that don't add up and a lifestyle gap. What police make of them is the case file's job. |
 | Tests | `Tests/` | Each model's own tests: grows every strain for hundreds of in-game days, crashes the save at every byte, plays 14-day heat runs and 100 first weeks of selling, and trims and bags hundreds of times. |
@@ -111,6 +111,8 @@ What it leaves to later: cash as a physical object (weight, rot, seizure), staff
 | impatient | looks every 2 hours, cuts before ripe, sleeps as soon as there's nothing to do | good | the same |
 | pushy | like careful | like careful | $11 a gram and holds the price |
 
+It also plays the changes weighed in [the quiet opening days proposal](../../docs/proposals/opening-days.md) (a faster grow, shorter days, a stash jar of product in the closet, sleeping through the wait and more), each 100 times for the careful, casual and careless players, on copies of the tables in memory, so trying one never changes a table.
+
 It fails only if the systems disagree: a gram or a cent goes missing between the harvest, the bags, the sales and the jar, a bag the scale calls exact gets a remark at the door, a reload changes the week, or version one shows any heat. The balance numbers it prints are for tuning, and never fail a test.
 
 The reloads go through the real save code, the way the game will use it. Each action writes what it changed in one save action: planting saves the pot and the seed count, sealing a bag saves the tray, the shelf of bags, the baggie count and the scale together (and names the product on the first bag), and each round of texts, knocks, sales and rent saves the cash jar, orders, bills and shelf together, so a sold bag leaves the shelf in the same action that puts its cash in the jar. Each night, and once in the middle of day 4, the test reopens the save, rebuilds every one of those from the file and plays on. Only the player's own memory is carried across by hand: which bag is for whom, and what is still to bag.
@@ -121,7 +123,7 @@ The reloads go through the real save code, the way the game will use it. Each ac
 bash Tools/test-sim.sh
 ```
 
-It needs a C++ compiler, which CachyOS has once `base-devel` is installed (`sudo pacman -S --needed base-devel`). It takes under half a minute and ends with `191 of 191 tests passed.` GitHub runs it on every push too.
+It needs a C++ compiler, which CachyOS has once `base-devel` is installed (`sudo pacman -S --needed base-devel`). It takes under half a minute and ends with `193 of 193 tests passed.` GitHub runs it on every push too.
 
 ## Switch it on in Unreal (build week 5)
 

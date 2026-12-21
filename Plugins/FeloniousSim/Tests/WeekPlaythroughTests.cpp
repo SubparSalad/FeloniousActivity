@@ -35,6 +35,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <map>
+#include <memory>
 #include <optional>
 #include <string>
 #include <vector>
@@ -126,7 +127,7 @@ namespace
 		std::string PlantRulesRow;
 		const PlantSim::FStrain* Strain = nullptr;
 		const PlantSim::FRules* PlantRules = nullptr;
-		const CraftSim::FRules* CraftRules = nullptr;
+		CraftSim::FRules CraftRules;  // DT_CraftRules with DT_SkillRules' curve
 		const CraftSim::FRecipe* Trim = nullptr;
 		const CraftSim::FRecipe* Bag = nullptr;
 		PlantSim::FLamp Lamp;
@@ -136,6 +137,25 @@ namespace
 		int Seeds = 0;
 		int Baggies = 0;
 		double RealSecondsPerGameMinute = 0.0;
+		const EconomySim::FSetup* Selling = nullptr; // the VersionOne regulars, sizes, rent and rules
+
+		// Ready-to-sell buds already in the room on day 1: DT_GameRules' FrontedProductGrams,
+		// a stash jar of Plumber's Choice on the closet shelf (not the cash jar by the door). VersionOne has none; docs/proposals/opening-days.md
+		// weighs giving it some.
+		float StashGramsAtStart = 0.f;
+
+		// Ideas for the opening days that have no column yet. Off unless a variant turns them on.
+		int HeadStartGameHours = 0;       // the first seed goes in this many in-game hours along, as a sprout
+		bool bEveryoneSleepsWhenIdle = false;
+
+		// A variant's own copies of the tables it changes, kept alive with the world.
+		std::shared_ptr<const PlantSim::FRules> OwnedPlantRules;
+		std::shared_ptr<const EconomySim::FSetup> OwnedSelling;
+
+		double RealMinutesOf(FMinute GameMinutes) const
+		{
+			return static_cast<double>(GameMinutes) * RealSecondsPerGameMinute / 60.0;
+		}
 	};
 
 	const FWorld& World()
@@ -143,11 +163,12 @@ namespace
 		static const FWorld Loaded = []
 		{
 			FWorld Out;
+			Out.Selling = &Setup();
 			Out.StrainRow = Rule("StarterStrain");
 			Out.PlantRulesRow = Rule("PlantRules");
 			Out.Strain = &Plants().Strain(Out.StrainRow);
 			Out.PlantRules = &Plants().RulesRow(Out.PlantRulesRow);
-			Out.CraftRules = &Crafts().RulesRow(Rule("CraftRules"));
+			Out.CraftRules = Crafts().RulesFor(Rule("CraftRules"), Rule("SkillRules"));
 			Out.Trim = &Crafts().Recipe("Trim_Hand");
 			Out.Bag = &Crafts().Recipe("Bag_Zip");
 			Out.Lamp = { Gear("Lamp_GC75", "LightOutput"), Gear("Lamp_GC75", "BestDistanceCm"), Gear("Lamp_GC75", "BurnDistanceCm") };
@@ -157,6 +178,7 @@ namespace
 			Out.Seeds = std::atoi(Rule("StarterSeedCount").c_str());
 			Out.Baggies = static_cast<int>(Gear("Baggies_100", "Uses"));
 			Out.RealSecondsPerGameMinute = std::atof(Rule("RealMinutesPerGameDay").c_str()) * 60.0 / static_cast<double>(EconomySim::MinutesPerDay);
+			Out.StashGramsAtStart = static_cast<float>(std::atof(Rule("FrontedProductGrams").c_str()));
 			return Out;
 		}();
 		return Loaded;
@@ -164,7 +186,87 @@ namespace
 
 	double RealMinutes(FMinute GameMinutes)
 	{
-		return static_cast<double>(GameMinutes) * World().RealSecondsPerGameMinute / 60.0;
+		return World().RealMinutesOf(GameMinutes);
+	}
+
+	// A change to version one's opening days, played without touching the tables: the
+	// opening-days test below plays each one and prints what it does to the week.
+	// docs/proposals/opening-days.md explains each one. 0 or false keeps the tables' value.
+	struct FVariant
+	{
+		const char* Name = "as the tables are";
+		float BiologySpeed = 0.f;           // DT_PlantRules' BiologySpeed
+		int FirstDay = 0;                   // every regular's first text comes on this day (DT_Customers' FirstDay)
+		double RealMinutesPerGameDay = 0.0; // DT_GameRules'
+		float StashGrams = 0.f;             // DT_GameRules' FrontedProductGrams: a stash jar of ready-to-sell buds in the closet on day 1
+		int HeadStartGameHours = 0;         // the starter pot comes with a sprout this many in-game hours old (not a column yet)
+		bool bSleepsWhenIdle = false;       // every kind of player goes to bed once nothing is left to do today
+		double RentUSD = 0.0;               // DT_Bills' Rent
+		float StartWater = 0.f;             // DT_PlantRules' StartWater: how wet the pot is when the seed goes in
+	};
+
+	FWorld WorldFor(const FVariant& Variant)
+	{
+		FWorld Out = World();
+		if (Variant.BiologySpeed > 0.f || Variant.StartWater > 0.f)
+		{
+			auto Rules = std::make_shared<PlantSim::FRules>(*Out.PlantRules);
+			Rules->BiologySpeed = Variant.BiologySpeed > 0.f ? Variant.BiologySpeed : Rules->BiologySpeed;
+			Rules->StartWater = Variant.StartWater > 0.f ? Variant.StartWater : Rules->StartWater;
+			Out.OwnedPlantRules = Rules;
+			Out.PlantRules = Rules.get();
+		}
+		if (Variant.FirstDay > 0 || Variant.RentUSD > 0.0)
+		{
+			auto Selling = std::make_shared<EconomySim::FSetup>(*Out.Selling);
+			for (EconomySim::FCustomer& Customer : Selling->Customers)
+			{
+				Customer.FirstDay = Variant.FirstDay > 0 ? Variant.FirstDay : Customer.FirstDay;
+			}
+			if (Variant.RentUSD > 0.0 && !Selling->Bills.empty())
+			{
+				Selling->Bills[0].Amount = static_cast<FCents>(std::llround(Variant.RentUSD * 100.0));
+			}
+			Out.OwnedSelling = Selling;
+			Out.Selling = Selling.get();
+		}
+		if (Variant.RealMinutesPerGameDay > 0.0)
+		{
+			Out.RealSecondsPerGameMinute = Variant.RealMinutesPerGameDay * 60.0 / static_cast<double>(EconomySim::MinutesPerDay);
+		}
+		Out.StashGramsAtStart = Variant.StashGrams > 0.f ? Variant.StashGrams : Out.StashGramsAtStart;
+		Out.HeadStartGameHours = Variant.HeadStartGameHours;
+		Out.bEveryoneSleepsWhenIdle = Variant.bSleepsWhenIdle;
+		return Out;
+	}
+
+	// One hour of a careful grower's care when nobody is watching: water when it's getting
+	// dry, the lamp at its best distance. Used for the sprout's head start and the stash.
+	void TendCarefully(PlantSim::FPlant& Plant, const FWorld& W)
+	{
+		if (Plant.Water < W.PlantRules->WaterComfortMin + 0.05f)
+		{
+			PlantSim::Water(Plant, *W.PlantRules, 0.8f);
+		}
+		PlantSim::AdvanceGameHour(Plant, *W.Strain, *W.PlantRules, PlantSim::LightAtCanopy(W.Lamp, true, W.Lamp.BestDistanceCm));
+	}
+
+	// Buds as a careful grower would have cut them, scaled to the grams asked for: what a
+	// stash already in the room would hold. Same strain, same rules, so it sells the same.
+	PlantSim::FBatch StashBatch(const FWorld& W, float Grams)
+	{
+		PlantSim::FPlant Plant = PlantSim::NewPlant(*W.PlantRules);
+		for (int Hour = 0; Hour < 24 * 60 && Plant.Stage != PlantSim::EStage::Ripe; ++Hour)
+		{
+			TendCarefully(Plant, W);
+		}
+		PlantSim::FBatch Batch;
+		if (PlantSim::Harvest(Plant, *W.Strain, *W.PlantRules, W.PlantRules->DefaultTrimQuality, Batch))
+		{
+			const float Weight = PlantSim::WeightGrams(Batch);
+			Batch.DryGrams *= Weight > 0.f ? Grams / Weight : 0.f;
+		}
+		return Batch;
 	}
 
 	// -----------------------------------------------------------------------
@@ -301,6 +403,9 @@ namespace
 		// Selling
 		FMinute FirstSaleMinute = -1;
 		double FirstSaleRealMinutes = -1.0;
+		FMinute FirstOwnSaleMinute = -1;       // the first bag from a plant grown in the room
+		double FirstOwnSaleRealMinutes = -1.0;
+		int StashSales = 0;                    // bags sold from a stash that was in the room on day 1
 		int Sales = 0;
 		float GramsSold = 0.f;
 		FCents MoneyIn = 0;
@@ -316,6 +421,7 @@ namespace
 		int LightRemarks = 0;
 		int HeavyRemarks = 0;
 		int Refused = 0;
+		int ShortTrays = 0; // accepted orders the tray couldn't fill because an earlier bag from it came out heavy
 		bool bPaidRent = false;
 		FCents CashAfterRent = 0;
 		float GramsLeft = 0.f;  // in trays and unsold bags the morning after rent
@@ -341,9 +447,10 @@ namespace
 	class FWeek
 	{
 	public:
-		FWeek(const FStyle& InStyle, std::uint64_t InSeed, FRunOptions InOptions)
-			: Style(InStyle), Seed(InSeed), Options(InOptions), W(World())
+		FWeek(const FStyle& InStyle, std::uint64_t InSeed, FRunOptions InOptions, const FWorld& InWorld)
+			: Style(InStyle), Seed(InSeed), Options(InOptions), W(InWorld)
 		{
+			Style.bSleepsWhenIdle = Style.bSleepsWhenIdle || W.bEveryoneSleepsWhenIdle;
 		}
 
 		FWeekResult Play();
@@ -357,7 +464,8 @@ namespace
 		struct FHeldBag
 		{
 			CraftSim::FBag Bag;
-			int OrderId = -1; // the order it is set aside for, -1 for none
+			int OrderId = -1;    // the order it is set aside for, -1 for none
+			bool bStash = false; // weighed from the stash that was in the room on day 1, not grown here
 		};
 		struct FJob
 		{
@@ -366,10 +474,17 @@ namespace
 			int Tray = 0;
 		};
 
-		const FStyle& Style;
+		FStyle Style;
 		std::uint64_t Seed;
 		FRunOptions Options;
 		const FWorld& W;
+		int StashTray = -1; // the tray holding the stash, if the world has one
+
+		// The world's regulars, sizes and rent (a variant may have its own copy).
+		const EconomySim::FSetup& Setup() const
+		{
+			return *W.Selling;
+		}
 
 		EconomySim::FEconomy Economy;
 		PlantSim::FPlant Plant;
@@ -626,7 +741,7 @@ namespace
 			{
 				for (size_t Index = 0; Index < Bags.size(); ++Index)
 				{
-					Bags[Index].Bag = Shelf.Bags[Index].Bag; // the player still remembers which bag is for whom
+					Bags[Index].Bag = Shelf.Bags[Index].Bag; // the player still remembers which bag is for whom (and the test, which came from the stash)
 				}
 			}
 
@@ -764,8 +879,8 @@ namespace
 		FMinute HarvestAndTrim(FMinute Now)
 		{
 			const float Clean = std::clamp(Style.TrimClean + Style.TrimSpread * (2.f * CraftSim::NextUnit(TrimHands) - 1.f), 0.f, 1.f);
-			const CraftSim::FCraftResult Trim = CraftSim::Craft(*W.Trim, *W.CraftRules, Crafter, &Clean, 1, 0.f);
-			CraftSim::AddPractice(Crafter, *W.Trim, *W.CraftRules, Trim);
+			const CraftSim::FCraftResult Trim = CraftSim::Craft(*W.Trim, W.CraftRules, Crafter, &Clean, 1, 0.f);
+			CraftSim::AddPractice(Crafter, *W.Trim, W.CraftRules, Trim);
 			FTray Tray;
 			if (!PlantSim::Harvest(Plant, *W.Strain, *W.PlantRules, Trim.Finish, Tray.Batch))
 			{
@@ -814,6 +929,10 @@ namespace
 			if (!bHasPlant && SeedsLeft > 0)
 			{
 				Plant = PlantSim::NewPlant(*W.PlantRules);
+				for (int Hour = 0; SeedsLeft == W.Seeds && Hour < W.HeadStartGameHours; ++Hour)
+				{
+					TendCarefully(Plant, W); // the starter kit's sprout, grown before the player arrived
+				}
 				bHasPlant = true;
 				SeedsLeft -= 1;
 				LampCm = Style.Lamp == ELampHabit::FollowsPlant ? PlantHeight() + W.Lamp.BestDistanceCm : Style.LampStartCm;
@@ -863,7 +982,7 @@ namespace
 
 		int WeighOut(CraftSim::FPan& Pan, const PlantSim::FBatch& Batch, float Target)
 		{
-			const CraftSim::FRules& Rules = *W.CraftRules;
+			const CraftSim::FRules& Rules = W.CraftRules;
 			const float Step = W.ScaleStepGrams;
 			for (int Taps = 1; Taps <= 200; ++Taps)
 			{
@@ -916,6 +1035,17 @@ namespace
 			Context.InputsOnHand[0] = TrayGrams(Tray);
 			Context.InputsOnHand[1] = static_cast<float>(BaggiesLeft);
 			Context.OrderGrams = Job.Grams;
+			if (Context.InputsOnHand[0] < Job.Grams)
+			{
+				// The player promised this tray's last grams, and an earlier bag from it came out a
+				// crumb heavy. The crafting model rightly won't start a bag it can't fill, so this
+				// order goes unbagged and the regular is sent away at the door.
+				Tray.Promised = std::max(0.f, Tray.Promised - Job.Grams);
+				R.ShortTrays += 1;
+				Note(Now, "only " + SimTest::Num(Context.InputsOnHand[0]) + " g left in the tray for a " + SimTest::Num(Job.Grams)
+					+ " g order: no bag");
+				return 0;
+			}
 			if (CraftSim::CheckCanCraft(*W.Bag, Context) != CraftSim::ECraftCheck::Ok)
 			{
 				Problem("the crafting model won't bag an accepted order the tray has the grams for");
@@ -933,11 +1063,12 @@ namespace
 				Problem("sealing a bag failed");
 				return 0;
 			}
-			const CraftSim::FCraftResult Practice = CraftSim::Craft(*W.Bag, *W.CraftRules, Crafter, &OnPan, 1, Job.Grams);
-			CraftSim::AddPractice(Crafter, *W.Bag, *W.CraftRules, Practice);
+			const CraftSim::FCraftResult Practice = CraftSim::Craft(*W.Bag, W.CraftRules, Crafter, &OnPan, 1, Job.Grams);
+			CraftSim::AddPractice(Crafter, *W.Bag, W.CraftRules, Practice);
 			BaggiesLeft -= 1;
 			Tray.Promised = std::max(0.f, Tray.Promised - Job.Grams);
 			Held.OrderId = Job.OrderId;
+			Held.bStash = Job.Tray == StashTray;
 			SealedGrams += Held.Bag.TrueGrams;
 			R.ExactBags += Held.Bag.Verdict == CraftSim::EBagVerdict::Exact ? 1 : 0;
 			R.LightBags += Held.Bag.Verdict == CraftSim::EBagVerdict::Light ? 1 : 0;
@@ -958,8 +1089,8 @@ namespace
 				Seal.push_back({ { SaveSim::Section::Product, SaveSim::FirstProductSaveKey }, false, ProductSection() });
 			}
 			SaveAction(std::move(Seal));
-			return static_cast<FMinute>(std::lround(CraftSim::WorkMinutesAt(*W.Bag, *W.CraftRules,
-				CraftSim::SkillLevelOf(Crafter, *W.CraftRules, W.Bag->Skill))));
+			return static_cast<FMinute>(std::lround(CraftSim::WorkMinutesAt(*W.Bag, W.CraftRules,
+				CraftSim::SkillLevelOf(Crafter, W.CraftRules, W.Bag->Skill))));
 		}
 
 		// Runs the queued bagging job for this order now, if there is one. Returns the work minutes.
@@ -1005,10 +1136,14 @@ namespace
 
 		bool HasSomethingToSell() const
 		{
+			// The smallest bag a regular actually orders: a gram left in the tray sells to nobody.
 			float Smallest = 1e9f;
-			for (const EconomySim::FPackageSize& Size : Setup().PackageSizes)
+			for (const EconomySim::FCustomer& Customer : Setup().Customers)
 			{
-				Smallest = std::min(Smallest, Size.Grams);
+				if (Customer.UsualOrder >= 0 && Customer.UsualOrder < static_cast<int>(Setup().PackageSizes.size()))
+				{
+					Smallest = std::min(Smallest, Setup().PackageSizes[static_cast<size_t>(Customer.UsualOrder)].Grams);
+				}
 			}
 			for (const FHeldBag& Held : Bags)
 			{
@@ -1143,14 +1278,25 @@ namespace
 					R.LightRemarks += Event.BagLine == EconomySim::ELine::LightBag ? 1 : 0;
 					R.HeavyRemarks += Event.BagLine == EconomySim::ELine::HeavyBag ? 1 : 0;
 					SoldBagGrams += Found->Bag.TrueGrams;
+					const bool bFromStash = Found->bStash;
 					Bags.erase(Found);
 					R.Sales += 1;
 					R.GramsSold += Event.Grams;
 					R.MoneyIn += Event.Amount;
+					const double RealMinutesIn = W.RealMinutesOf(AwakeBeforeToday + (Event.Minute - WokeAt));
 					if (R.FirstSaleMinute < 0)
 					{
 						R.FirstSaleMinute = Event.Minute;
-						R.FirstSaleRealMinutes = RealMinutes(AwakeBeforeToday + (Event.Minute - WokeAt));
+						R.FirstSaleRealMinutes = RealMinutesIn;
+					}
+					if (bFromStash)
+					{
+						R.StashSales += 1;
+					}
+					else if (R.FirstOwnSaleMinute < 0)
+					{
+						R.FirstOwnSaleMinute = Event.Minute;
+						R.FirstOwnSaleRealMinutes = RealMinutesIn;
 					}
 					Note(Event.Minute, "sold " + Who + " " + SimTest::Num(Event.Grams) + " g for " + Money(Event.Amount)
 						+ (Event.BagLine == EconomySim::ELine::LightBag ? " (grumbled: light)" : Event.BagLine == EconomySim::ELine::HeavyBag ? " (noticed: heavy)" : ""));
@@ -1333,6 +1479,15 @@ namespace
 			SaveAction({ { { SaveSim::Section::Supplies, "" }, false, SuppliesSection() },
 				{ { SaveSim::Section::Scale, ScaleKey }, false, ScaleSection() } });
 		}
+		if (W.StashGramsAtStart > 0.f)
+		{
+			FTray Stash;
+			Stash.Batch = StashBatch(W, W.StashGramsAtStart);
+			Trays.push_back(Stash);
+			StashTray = 0;
+			HarvestedGrams += TrayGrams(Trays.back()); // counted in, so the books still balance
+			SaveTray(0);
+		}
 		Handle(Start);
 
 		const int RentDay = Setup().Bills.empty() ? 7 : Setup().Bills[0].FirstDueDay;
@@ -1416,9 +1571,9 @@ namespace
 		return R;
 	}
 
-	FWeekResult PlayWeek(const FStyle& Style, std::uint64_t Seed, FRunOptions Options = FRunOptions())
+	FWeekResult PlayWeek(const FStyle& Style, std::uint64_t Seed, FRunOptions Options = FRunOptions(), const FWorld& InWorld = World())
 	{
-		FWeek Week(Style, Seed, Options);
+		FWeek Week(Style, Seed, Options, InWorld);
 		return Week.Play();
 	}
 
@@ -1486,6 +1641,7 @@ SIM_TEST("week playthrough: every table the week reads loads, and the systems ag
 	EXPECT_TRUE(Plants().Strains.count(World().StrainRow) == 1, "DT_GameRules' StarterStrain is a row of DT_PlantStrains");
 	EXPECT_TRUE(Plants().Rules.count(World().PlantRulesRow) == 1, "DT_GameRules' PlantRules is a row of DT_PlantRules");
 	EXPECT_TRUE(Crafts().Rules.count(Rule("CraftRules")) == 1, "DT_GameRules' CraftRules is a row of DT_CraftRules");
+	EXPECT_TRUE(Crafts().SkillCurves.count(Rule("SkillRules")) == 1, "DT_GameRules' SkillRules is a row of DT_SkillRules");
 	EXPECT_TRUE(World().Trim->StepCount > 0 && World().Bag->StepCount > 0, "version one has its trim and bag recipes");
 	EXPECT_TRUE(World().Bag->Steps[0].Control == CraftSim::EControl::Weight, "bagging starts by weighing");
 	EXPECT_GT(World().Seeds, 0, "the starter kit has seeds");
@@ -1771,4 +1927,214 @@ SIM_TEST("week playthrough: what the hour of the cut does to version one's harve
 			Clock(At(1, 7) + (Trial.Hour + 1) * MinutesPerHour).c_str(), static_cast<double>(Trial.Grams), static_cast<double>(Trial.Potency));
 	}
 	EXPECT_LT(Trials[0].Grams, Trials[1].Grams, "cutting early gives less");
+}
+
+// ---------------------------------------------------------------------------
+// The quiet opening days. The week above finds the first harvest ripening at 10 p.m. on
+// day 4, the first sale on day 5, and days 1 to 4 almost empty. These are the changes
+// docs/proposals/opening-days.md weighs, each played as 100 weeks per kind of player
+// without touching the tables. Like the balance numbers above, the printout is for the
+// designer to read; only the checks that the systems still fit together can fail.
+
+namespace
+{
+	// The jar sizes leave a little over a bag's weight, so a careful hand can weigh an exact
+	// bag from it: 4 g is an eighth, 8 g is a quarter, 11 g is a quarter and an eighth.
+	const FVariant OpeningDayVariants[] = {
+		{ .Name = "as the tables are" },
+		{ .Name = "tune: BiologySpeed 24, FirstDay 4", .BiologySpeed = 24.f, .FirstDay = 4 },
+		{ .Name = "texts wait for the harvest (FirstDay 5)", .FirstDay = 5 },
+		{ .Name = "shorter days (12 real min a day)", .RealMinutesPerGameDay = 12.0 },
+		{ .Name = "kit pot holds a 1-day sprout", .HeadStartGameHours = 24 },
+		{ .Name = "sleep when there's nothing to do", .bSleepsWhenIdle = true },
+		{ .Name = "tune, and sleep when idle", .BiologySpeed = 24.f, .FirstDay = 4, .bSleepsWhenIdle = true },
+		{ .Name = "a stash jar of 4 g in the closet", .StashGrams = 4.f },
+		{ .Name = "a stash jar of 8 g in the closet", .StashGrams = 8.f },
+		{ .Name = "a stash jar of 11 g in the closet", .StashGrams = 11.f },
+		{ .Name = "stash jar of 8 g, rent $200", .StashGrams = 8.f, .RentUSD = 200.0 },
+		{ .Name = "stash jar of 8 g, sleep when idle", .StashGrams = 8.f, .bSleepsWhenIdle = true },
+		{ .Name = "pot starts less wet (StartWater 0.4)", .StartWater = 0.4f },
+		{ .Name = "stash jar of 4 g, StartWater 0.4", .StashGrams = 4.f, .StartWater = 0.4f },
+		{ .Name = "stash jar of 8 g, StartWater 0.4", .StashGrams = 8.f, .StartWater = 0.4f },
+		{ .Name = "stash jar of 8 g, StartWater 0.4, sleep when idle", .StashGrams = 8.f, .bSleepsWhenIdle = true, .StartWater = 0.4f },
+	};
+
+	struct FVariantSummary
+	{
+		int FirstSaleDay = 0;           // the most common day of the careful player's first sale
+		double FirstSaleRealMinutes = 0.0;
+		int OwnSaleDay = 0;
+		double OwnSaleRealMinutes = 0.0;
+		FCents CarefulCash = 0;         // after rent, among the weeks that paid it
+		int CarefulPaid = 0;
+		int CasualPaid = 0;
+		FCents CasualCash = 0;
+		int CarelessPaid = 0;
+		FCents CarelessCash = 0;
+		int TurnedDown = 0;             // texts turned down before the first harvest
+		int StashSales = 0;
+		double QuietDays1To4 = 0.0;     // real minutes awake with nothing at all to do, days 1 to 4
+		double LongestQuiet = 0.0;      // the longest such stretch in days 1 to 4
+		double AwakeWeek = 0.0;         // real minutes awake from day 1 to rent day
+		int Problems = 0;
+		std::string FirstProblem;
+	};
+
+	int MostCommonDay(const std::vector<FMinute>& Minutes)
+	{
+		std::map<int, int> Count;
+		for (FMinute Minute : Minutes)
+		{
+			Count[Minute >= 0 ? EconomySim::DayOf(Minute) : 0] += 1;
+		}
+		int Best = 0, Most = -1;
+		for (const auto& [Day, N] : Count)
+		{
+			if (N > Most)
+			{
+				Best = Day;
+				Most = N;
+			}
+		}
+		return Best;
+	}
+
+	FVariantSummary PlayVariant(const FVariant& Variant)
+	{
+		const FWorld World = WorldFor(Variant);
+		FVariantSummary Out;
+		std::vector<FMinute> SaleMinutes, OwnMinutes;
+		std::vector<double> SaleReal, OwnReal, Quiet, Longest, Awake;
+		std::vector<FCents> CarefulCash, CasualCash, CarelessCash;
+		std::vector<int> TurnedDown, StashSales;
+		const FStyle* Styles[] = { &Careful, &Casual, &Careless };
+		for (const FStyle* Style : Styles)
+		{
+			for (int Run = 1; Run <= Runs; ++Run)
+			{
+				const FWeekResult Week = PlayWeek(*Style, static_cast<std::uint64_t>(Run), FRunOptions(), World);
+				for (const std::string& Problem : Week.Problems)
+				{
+					Out.FirstProblem = Out.Problems++ == 0 ? Problem : Out.FirstProblem;
+				}
+				if (Style == &Casual)
+				{
+					Out.CasualPaid += Week.bPaidRent ? 1 : 0;
+					if (Week.bPaidRent)
+					{
+						CasualCash.push_back(Week.CashAfterRent);
+					}
+					continue;
+				}
+				if (Style == &Careless)
+				{
+					Out.CarelessPaid += Week.bPaidRent ? 1 : 0;
+					if (Week.bPaidRent)
+					{
+						CarelessCash.push_back(Week.CashAfterRent);
+					}
+					continue;
+				}
+				Out.CarefulPaid += Week.bPaidRent ? 1 : 0;
+				if (Week.bPaidRent)
+				{
+					CarefulCash.push_back(Week.CashAfterRent);
+				}
+				SaleMinutes.push_back(Week.FirstSaleMinute);
+				OwnMinutes.push_back(Week.FirstOwnSaleMinute);
+				if (Week.FirstSaleMinute >= 0)
+				{
+					SaleReal.push_back(Week.FirstSaleRealMinutes);
+				}
+				if (Week.FirstOwnSaleMinute >= 0)
+				{
+					OwnReal.push_back(Week.FirstOwnSaleRealMinutes);
+				}
+				TurnedDown.push_back(Week.TextsTurnedAwayBeforeHarvest);
+				StashSales.push_back(Week.StashSales);
+				FMinute QuietMinutes = 0, LongestMinutes = 0;
+				for (int Day = 1; Day <= 4; ++Day)
+				{
+					QuietMinutes += Week.Days[Day].Idle;
+					LongestMinutes = std::max(LongestMinutes, Week.Days[Day].LongestIdle);
+				}
+				Quiet.push_back(World.RealMinutesOf(QuietMinutes));
+				Longest.push_back(World.RealMinutesOf(LongestMinutes));
+				Awake.push_back(World.RealMinutesOf(Week.AwakeTotal));
+			}
+		}
+		Out.FirstSaleDay = MostCommonDay(SaleMinutes);
+		Out.FirstSaleRealMinutes = Median(SaleReal);
+		Out.OwnSaleDay = MostCommonDay(OwnMinutes);
+		Out.OwnSaleRealMinutes = Median(OwnReal);
+		Out.CarefulCash = Median(CarefulCash);
+		Out.CasualCash = Median(CasualCash);
+		Out.CarelessCash = Median(CarelessCash);
+		Out.TurnedDown = Median(TurnedDown);
+		Out.StashSales = Median(StashSales);
+		Out.QuietDays1To4 = Median(Quiet);
+		Out.LongestQuiet = Median(Longest);
+		Out.AwakeWeek = Median(Awake);
+		return Out;
+	}
+}
+
+SIM_TEST("week playthrough: ways to fill the quiet opening days, each played 100 times by careful, casual and careless players")
+{
+	const auto Started = std::chrono::steady_clock::now();
+	std::printf("    %-50s %-13s %-11s %-12s %-12s %-12s %-6s %-5s %-6s %-7s %-5s\n", "", "first sale", "own first", "careful",
+		"casual", "careless", "texts", "stash", "quiet", "longest", "awake");
+	std::printf("    %-50s %-13s %-11s %-12s %-12s %-12s %-6s %-5s %-6s %-7s %-5s\n", "change (careful player unless named)", "day, real min",
+		"sale", "rent, left", "rent, left", "rent, left", "no'd", "sales", "d1-4", "quiet", "week");
+	for (const FVariant& Variant : OpeningDayVariants)
+	{
+		const FVariantSummary S = PlayVariant(Variant);
+		EXPECT_TRUE(S.Problems == 0, std::string(Variant.Name) + ": " + std::to_string(S.Problems) + " disagreements between the systems, first: "
+			+ S.FirstProblem);
+		char First[32], Own[32], CarefulRent[32], CasualRent[32], CarelessRent[32];
+		std::snprintf(First, sizeof(First), "d%d %4.1f", S.FirstSaleDay, S.FirstSaleRealMinutes);
+		std::snprintf(Own, sizeof(Own), "d%d %4.1f", S.OwnSaleDay, S.OwnSaleRealMinutes);
+		std::snprintf(CarefulRent, sizeof(CarefulRent), "%3d %s", S.CarefulPaid, S.CarefulPaid > 0 ? Money(S.CarefulCash).c_str() : "-");
+		std::snprintf(CasualRent, sizeof(CasualRent), "%3d %s", S.CasualPaid, S.CasualPaid > 0 ? Money(S.CasualCash).c_str() : "-");
+		std::snprintf(CarelessRent, sizeof(CarelessRent), "%3d %s", S.CarelessPaid, S.CarelessPaid > 0 ? Money(S.CarelessCash).c_str() : "-");
+		std::printf("    %-50s %-13s %-11s %-12s %-12s %-12s %-6d %-5d %-6.1f %-7.1f %-5.0f\n", Variant.Name, First, Own, CarefulRent, CasualRent,
+			CarelessRent, S.TurnedDown, S.StashSales, S.QuietDays1To4, S.LongestQuiet, S.AwakeWeek);
+	}
+	std::printf("    rent: weeks of 100 that paid it, and the cash left in a typical one. quiet: real minutes awake with nothing to do.\n");
+	const double Seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - Started).count();
+	std::printf("    %d weeks in %.2f s\n", Runs * 3 * static_cast<int>(std::size(OpeningDayVariants)), Seconds);
+}
+
+SIM_TEST("week playthrough: a careful player's week with a stash jar of 8 g in the closet, day by day")
+{
+	FVariant Stash;
+	Stash.Name = "a stash jar of 8 g in the closet";
+	Stash.StashGrams = 8.f;
+	const FWorld World = WorldFor(Stash);
+	FRunOptions Options;
+	Options.bDiary = true;
+	const FWeekResult Week = PlayWeek(Careful, 1, Options, World);
+	for (const std::string& Problem : Week.Problems)
+	{
+		EXPECT_TRUE(false, Problem);
+	}
+	EXPECT_TRUE(Week.FirstSaleMinute >= 0 && EconomySim::DayOf(Week.FirstSaleMinute) == 1, "with a quarter's worth in the stash jar, the first sale is on day 1");
+	EXPECT_TRUE(Week.StashSales >= 1 && Week.FirstOwnSaleMinute > Week.FirstSaleMinute, "the stash jar sells first, the plant's buds later");
+	std::printf("    day  awake  chores  waiting  idle  longest idle  (real minutes)\n");
+	for (int Day = 1; Day <= 7; ++Day)
+	{
+		const FDayLog& Log = Week.Days[Day];
+		std::printf("    %3d  %5.1f  %6.1f  %7.1f  %4.1f  %12.1f\n", Day, World.RealMinutesOf(Log.Awake), World.RealMinutesOf(Log.Busy + Log.Neglected),
+			World.RealMinutesOf(Log.Waiting), World.RealMinutesOf(Log.Idle), World.RealMinutesOf(Log.LongestIdle));
+	}
+	for (const std::string& Line : Week.Diary)
+	{
+		const bool bWorthPrinting = Line.find("texted") != std::string::npos || Line.find("sold") != std::string::npos
+			|| Line.find("cut") != std::string::npos || Line.find("planted") != std::string::npos || Line.find("rent") != std::string::npos
+			|| Line.find("bagged") != std::string::npos || Line.find("ripe") != std::string::npos || Line.find("flowering") != std::string::npos;
+		if (bWorthPrinting)
+		{
+			std::printf("%s\n", Line.c_str());
+		}
+	}
 }
