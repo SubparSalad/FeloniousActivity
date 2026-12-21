@@ -12,6 +12,7 @@
 //                       record each, added to the end of the file as it happens.
 //   Run.fasave.backup   The snapshot before the current one, in case it is damaged.
 //   Run.fasave.next     A new snapshot while it is being written.
+//   Run.faowner         Which copy of the game has the save open (see below).
 //
 // Every record and snapshot carries a checksum, so a half-written record (the
 // power went out mid-write) is noticed and dropped on loading, and everything
@@ -21,6 +22,14 @@
 //
 // The store never overwrites a save it could not read, such as one made by a
 // newer version of the game.
+//
+// Only one copy of the game may write a save. Each store that loads it writes a
+// number of its own to Run.faowner and checks it before every write. If another
+// copy (a second window in the editor's two-player test, or a second copy of the
+// game) has opened the save since, the number has changed, so the older copy stops
+// saving instead of writing its older state over the newer copy's. The copy that
+// opened the save last wins, so a copy that crashed never blocks the next start.
+// The owner file is only a guard: if it can't be written or read, saving goes on.
 //
 // Plain C++ with no Unreal headers. The game supplies the file access through
 // IStorage; the tests supply an in-memory one that can simulate a crash at any byte.
@@ -132,6 +141,10 @@ namespace SaveSim
 		// Whether changes can be saved: true after a good load, false after a failed one.
 		bool CanWrite() const { return bCanWrite; }
 
+		// True once another copy of the game has opened this save since this one did. This
+		// copy then stops saving, so it can't write its older state over the other copy's.
+		bool OpenedElsewhere() const { return bOpenedElsewhere; }
+
 		// A section, or nullptr if the save has none.
 		const FSection* Find(std::uint16_t Type, const std::string& Key) const;
 		const FSections& All() const { return Sections; }
@@ -167,9 +180,12 @@ namespace SaveSim
 		std::string NextName() const { return Slot + ".fasave.next"; }
 		std::string BackupName() const { return Slot + ".fasave.backup"; }
 		std::string JournalName() const { return Slot + ".fajournal"; }
+		std::string OwnerName() const { return Slot + ".faowner"; }
 
 	private:
 		bool AppendRecord(const FBytes& Record);
+		void TakeOwnership();
+		bool StillOwnsSave();
 
 		IStorage& Storage;
 		std::string Slot;
@@ -180,6 +196,9 @@ namespace SaveSim
 		bool bCanWrite = false;
 		bool bSnapshotOnDiskIsGood = false; // the current snapshot file is worth keeping as the backup
 		bool bNeedsCompact = false;         // the journal may end in a broken record: snapshot before appending
+		std::uint64_t OwnerNumber = 0;      // this store's own number in the owner file
+		bool bOwnsSave = false;             // this store has written its number to the owner file
+		bool bOpenedElsewhere = false;
 	};
 
 	// ---- The file layout, open for the tests and for tools ----
