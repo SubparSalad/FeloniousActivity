@@ -1,0 +1,3 @@
+Target,Low,High,Source,Means
+FirstSaleRealMinutes,30,45,docs/one-room-demo.md (week 23),The first sale lands 30 to 45 real minutes into play.
+RentDayRealMinutes,0,60,docs/one-room-demo.md (the fun check),The fun check stops at the first rent day or after an hour.
