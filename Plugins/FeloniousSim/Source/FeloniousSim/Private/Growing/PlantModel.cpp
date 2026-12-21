@@ -9,6 +9,14 @@ namespace PlantSim
 {
 	namespace
 	{
+		// Numbers from outside the model (a pour, a lamp, a trim score) go through this
+		// first. "Not a number" and infinity never equal anything and slip past every
+		// comparison, so one of them kept in the plant would break it, and its save, for good.
+		bool IsReal(float Value)
+		{
+			return std::isfinite(Value);
+		}
+
 		float Clamp01(float Value)
 		{
 			return Value < 0.f ? 0.f : (Value > 1.f ? 1.f : Value);
@@ -270,10 +278,17 @@ namespace PlantSim
 		}
 	}
 
+	bool IsUsableLamp(const FLamp& Lamp, float HeightAboveSoilCm)
+	{
+		return IsReal(Lamp.LightOutput) && IsReal(Lamp.BestDistanceCm)
+			&& IsReal(Lamp.BurnDistanceCm) && IsReal(HeightAboveSoilCm);
+	}
+
 	FLight LightAtCanopy(const FLamp& Lamp, bool bLampOn, float DistanceCm)
 	{
 		FLight Light;
-		if (!bLampOn || Lamp.LightOutput <= 0.f)
+		// A lamp or a distance that isn't a real number gives no light, the same as switched off.
+		if (!bLampOn || !IsUsableLamp(Lamp, DistanceCm) || Lamp.LightOutput <= 0.f)
 		{
 			return Light;
 		}
@@ -303,7 +318,7 @@ namespace PlantSim
 		return Plant;
 	}
 
-	std::uint32_t AdvanceGameHour(FPlant& Plant, const FStrain& Strain, const FRules& Rules, const FLight& Light)
+	std::uint32_t AdvanceGameHour(FPlant& Plant, const FStrain& Strain, const FRules& Rules, const FLight& InLight)
 	{
 		const float Day = static_cast<float>(HoursPerDay);
 		std::uint32_t Events = Event::None;
@@ -314,6 +329,9 @@ namespace PlantSim
 			Plant.Water = Clamp01(Plant.Water - Rules.SoilDryingPerGameDay / Day);
 			return Events;
 		}
+
+		// Light that isn't a real number counts as none, so it can't reach the light history.
+		const FLight Light = IsReal(InLight.Intensity) && IsReal(InLight.Burn) ? InLight : FLight{};
 
 		const bool bWasThirsty = Plant.Water < Rules.WaterComfortMin;
 		const bool bWasHungry = Plant.Feed < Rules.FeedComfortMin;
@@ -408,6 +426,10 @@ namespace PlantSim
 
 	void Water(FPlant& Plant, const FRules& Rules, float PotShare)
 	{
+		if (!IsReal(PotShare))
+		{
+			return;
+		}
 		const float Poured = AtLeast(PotShare, 0.f);
 		float NewWater = Plant.Water + Poured;
 		if (NewWater > 1.f)
@@ -421,6 +443,10 @@ namespace PlantSim
 
 	void Feed(FPlant& Plant, float Amount)
 	{
+		if (!IsReal(Amount))
+		{
+			return;
+		}
 		Plant.Feed += AtLeast(Amount, 0.f);
 	}
 
@@ -433,7 +459,7 @@ namespace PlantSim
 
 	bool Harvest(const FPlant& Plant, const FStrain& Strain, const FRules& Rules, float TrimQuality, FBatch& OutBatch)
 	{
-		if (!CanHarvest(Plant))
+		if (!CanHarvest(Plant) || !IsReal(TrimQuality))
 		{
 			return false;
 		}
@@ -470,7 +496,8 @@ namespace PlantSim
 		}
 		const int Steps = StepsFor(BioHours);
 		const float Hours = BioHours / static_cast<float>(Steps);
-		const float Speed = AtLeast(DryingSpeed, 0.f);
+		// A drying speed that isn't a real number counts as a spot where nothing dries.
+		const float Speed = IsReal(DryingSpeed) ? AtLeast(DryingSpeed, 0.f) : 0.f;
 
 		for (int Step = 0; Step < Steps; ++Step)
 		{
