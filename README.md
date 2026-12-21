@@ -46,6 +46,7 @@ FeloniousActivity/
 ├── Source/           C++ game code                            │ project is created
 ├── FeloniousActivity.uproject                                 ┘
 ├── Data/             Game numbers as CSV files that Unreal imports as data tables
+├── SourceArt/        Sounds and models to import into Content/, with the asset log
 ├── docs/             Roadmap, content rules, guides and patch notes
 ├── Tools/            Helper scripts: open the editor, build, repo checks, changelog drafts
 ├── CHANGELOG.md      Every notable change, newest first
