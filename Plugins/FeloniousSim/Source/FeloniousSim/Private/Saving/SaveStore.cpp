@@ -21,11 +21,17 @@
 //                    and for a put: version (2), payload size (4), payload
 // A record holds every change of one action (a sale: cash in, bag out), so the
 // checksum makes the whole action reach the save or none of it.
+//
+// Owner file: the 8-byte number of the store that opened the save last. It isn't
+// part of the save itself, so it has no header and a damaged one does no harm.
 
 #include "Saving/SaveStore.h"
 
 #include "SaveBytes.h"
 
+#include <atomic>
+#include <chrono>
+#include <cstdint>
 #include <utility>
 
 namespace SaveSim
@@ -187,6 +193,30 @@ namespace SaveSim
 			Out = std::move(Record);
 			return true;
 		}
+
+		// A number for one store, different from every other store's: in this copy of the
+		// game (the counter), and in any other copy running at the same time (the clock and
+		// where the store sits in memory). Never 0.
+		std::uint64_t NewOwnerNumber(const void* Store)
+		{
+			static std::atomic<std::uint64_t> Counter{ 0 };
+			std::uint64_t Value = static_cast<std::uint64_t>(std::chrono::system_clock::now().time_since_epoch().count())
+				^ static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(Store))
+				^ (++Counter << 40);
+			// SplitMix64, so numbers made close together still differ in every byte.
+			Value += 0x9E3779B97F4A7C15ull;
+			Value = (Value ^ (Value >> 30)) * 0xBF58476D1CE4E5B9ull;
+			Value = (Value ^ (Value >> 27)) * 0x94D049BB133111EBull;
+			Value ^= Value >> 31;
+			return Value == 0 ? 1 : Value;
+		}
+
+		FBytes EncodeOwner(std::uint64_t Number)
+		{
+			FBytes Out;
+			Bytes::PutU64(Out, Number);
+			return Out;
+		}
 	}
 
 	std::uint32_t Crc32(const std::uint8_t* Data, std::size_t Size)
@@ -305,8 +335,33 @@ namespace SaveSim
 	// ---- The store ----
 
 	FSaveStore::FSaveStore(IStorage& InStorage, std::string InSlot)
-		: Storage(InStorage), Slot(std::move(InSlot))
+		: Storage(InStorage), Slot(std::move(InSlot)), OwnerNumber(NewOwnerNumber(this))
 	{
+	}
+
+	bool FSaveStore::TakeOwnership()
+	{
+		bOwnsSave = Storage.Write(OwnerName(), EncodeOwner(OwnerNumber));
+		bOpenedElsewhere = false;
+		return bOwnsSave;
+	}
+
+	bool FSaveStore::StillOwnsSave()
+	{
+		if (bOpenedElsewhere)
+		{
+			return false;
+		}
+		// Only another copy's number counts. A missing or unreadable owner file says nothing
+		// about who else is playing, so it never stops this copy saving.
+		FBytes Owner;
+		if (!bOwnsSave || !Storage.Read(OwnerName(), Owner) || Owner == EncodeOwner(OwnerNumber))
+		{
+			return true;
+		}
+		bOpenedElsewhere = true;
+		bCanWrite = false;
+		return false;
 	}
 
 	FLoadReport FSaveStore::Load(FSectionCheck Check)
@@ -318,6 +373,8 @@ namespace SaveSim
 		bCanWrite = false;
 		bSnapshotOnDiskIsGood = false;
 		bNeedsCompact = false;
+		bOwnsSave = false;
+		bOpenedElsewhere = false;
 
 		// 1. The snapshot. A crash while compacting can leave the newest one in the
 		// .next file, so every candidate is read and the newest good one wins.
@@ -374,7 +431,7 @@ namespace SaveSim
 			}
 			// No save yet: start an empty one.
 			Report.bLoaded = true;
-			bCanWrite = true;
+			bCanWrite = TakeOwnership();
 			bNeedsCompact = true;
 			Report.bCanWrite = Compact();
 			if (!Report.bCanWrite)
@@ -458,7 +515,8 @@ namespace SaveSim
 
 		// 3. Tidy up: one fresh snapshot, an empty journal. This also clears any
 		// cut-off record, so new changes are never written after a broken one.
-		bCanWrite = true;
+		// First this copy takes the save, so any other copy that has it open stops writing.
+		bCanWrite = TakeOwnership();
 		bNeedsCompact = true;
 		Report.bCanWrite = Compact();
 		if (!Report.bCanWrite)
@@ -538,6 +596,10 @@ namespace SaveSim
 
 	bool FSaveStore::AppendRecord(const FBytes& Record)
 	{
+		if (!StillOwnsSave())
+		{
+			return false;
+		}
 		if (bNeedsCompact || JournalSize + Record.size() > CompactAtJournalBytes || Record.size() > MaxRecordBytes)
 		{
 			// The snapshot holds this change too, since memory is already up to date.
@@ -556,7 +618,7 @@ namespace SaveSim
 
 	bool FSaveStore::Compact()
 	{
-		if (!bCanWrite)
+		if (!bCanWrite || !StillOwnsSave())
 		{
 			return false;
 		}
@@ -593,6 +655,11 @@ namespace SaveSim
 
 	bool FSaveStore::DeleteSave()
 	{
+		// Never delete a save another copy of the game has opened since this one did.
+		if (bOwnsSave && !StillOwnsSave())
+		{
+			return false;
+		}
 		bool bAllGone = true;
 		// The journal goes first and the snapshot last, so if the game stops part way
 		// through, what is left still loads (as an older save) instead of looking damaged.
@@ -605,7 +672,7 @@ namespace SaveSim
 		JournalSize = 0;
 		bSnapshotOnDiskIsGood = false;
 		bNeedsCompact = true;
-		bCanWrite = bAllGone;
-		return bAllGone && Compact();
+		bCanWrite = bAllGone && TakeOwnership();
+		return bCanWrite && Compact();
 	}
 }

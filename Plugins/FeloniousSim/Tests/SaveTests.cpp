@@ -946,6 +946,48 @@ SIM_TEST("deleting the save starts an empty one")
 	EXPECT_TRUE(Reopen(Disk, &Report).empty() && Report.bLoaded, "an empty save loads");
 }
 
+SIM_TEST("a second copy of the game opening the same save can't write over the first: the older copy stops saving and says so")
+{
+	// In the editor's two-player test both windows share one save folder, and two copies of
+	// the game can be started on one computer. Whichever opened the save last owns it.
+	FMemoryStorage Disk;
+	FSaveStore First(Disk, "Run");
+	EXPECT_TRUE(First.Load(&CheckVersions).bCanWrite, "the first copy opens the save");
+	EXPECT_TRUE(First.Put(200, "Pot1", MakeSection(1, "watered once")), "the first copy saves a pour");
+
+	FSaveStore Second(Disk, "Run");
+	EXPECT_TRUE(Second.Load(&CheckVersions).bCanWrite, "a second copy opens the same save");
+	const FSection* Seen = Second.Find(200, "Pot1");
+	EXPECT_TRUE(Seen != nullptr && *Seen == MakeSection(1, "watered once"), "and sees what the first had saved");
+	EXPECT_TRUE(Second.Put(201, "", MakeSection(1, "opened by the second copy")), "the second copy saves a change of its own");
+
+	// The first copy keeps playing. Saving now would mix its changes into the second copy's
+	// files, and the second copy's next tidy-up would write over them anyway.
+	const bool bHarvestSaved = First.Put(202, "Tray1", MakeSection(1, "harvested by the first copy"));
+	EXPECT_TRUE(!bHarvestSaved, "the first copy's next change is refused");
+	EXPECT_TRUE(First.OpenedElsewhere() && !First.CanWrite(), "the first copy knows another copy has the save and stops saving");
+	EXPECT_TRUE(!First.Compact(), "it can't tidy up over the second copy's files");
+	EXPECT_TRUE(!First.DeleteSave(), "or delete the save the second copy has open");
+	EXPECT_TRUE(!Second.OpenedElsewhere() && Second.CanWrite(), "the second copy carries on saving");
+
+	EXPECT_TRUE(Second.Put(200, "Pot1", MakeSection(1, "watered by the second copy")), "the second copy saves a pour");
+	EXPECT_TRUE(Second.Compact(), "and tidies up as it closes");
+
+	// Everything a copy was told it saved is in the save, and nothing it was refused.
+	const FSections Loaded = Reopen(Disk);
+	const auto Pot = Loaded.find(FSectionId{ 200, "Pot1" });
+	const auto Note = Loaded.find(FSectionId{ 201, "" });
+	EXPECT_TRUE(Pot != Loaded.end() && Pot->second == MakeSection(1, "watered by the second copy"), "the pot is the second copy's last save");
+	EXPECT_TRUE(Note != Loaded.end() && Note->second == MakeSection(1, "opened by the second copy"), "the second copy's own change is kept");
+	EXPECT_TRUE(bHarvestSaved == (Loaded.count(FSectionId{ 202, "Tray1" }) == 1),
+		"the first copy's harvest is in the save exactly when it was told it was saved");
+
+	// A copy that stopped, or crashed, never blocks the next start.
+	FSaveStore Restarted(Disk, "Run");
+	EXPECT_TRUE(Restarted.Load(&CheckVersions).bCanWrite && Restarted.Put(200, "Pot1", MakeSection(1, "after a restart")),
+		"the next start opens the save and saves as normal");
+}
+
 SIM_TEST("several changes saved as one action come back together")
 {
 	FMemoryStorage Disk;

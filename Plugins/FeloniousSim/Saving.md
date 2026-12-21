@@ -12,6 +12,7 @@ The save keeps a run going between play sessions: the plant, the harvested buds,
 - **Checksums.** Every change and every snapshot carries a checksum. If the power goes out halfway through writing, the half-written change is noticed and dropped, and everything before it is kept.
 - **All or nothing.** When one action changes two things, such as a harvest (the pot empties, the tray fills) or a sale (cash in, bag out), both changes go into the journal as one. After a crash either both are in the save or neither is, so a crash can never duplicate buds or cash.
 - **Never overwrite what can't be read.** A save made by a newer version of the game, or one that is damaged with no good backup, is refused and left exactly as it is, with a message on screen.
+- **Only the server, and only one copy, writes.** On a client (a guest in co-op, or the second window of the editor's two-player test) the save is never opened: **Save Now**, **Delete Save** and the rest return false or nothing there. If two copies of the game that are both servers open the same save (two **Play Standalone** windows, say), the one that opened it last keeps saving and the other stops, with a message on screen, so neither can write over the other.
 - **Save state, not numbers.** Growth rates, prices and heat amounts are never saved. They come from the data tables when the game loads, so a balance change reaches old saves too.
 
 ## The files
@@ -24,6 +25,7 @@ The save lives in `Saved/SaveGames/Felonious/` inside the project while playing 
 | `Run.fajournal` | Every change since then, one after another |
 | `Run.fasave.backup` | The snapshot before that, in case the newest is damaged |
 | `Run.fasave.next` | Only while a new snapshot is being written |
+| `Run.faowner` | A number that says which copy of the game opened the save last (not part of the save itself) |
 
 To start a fresh run while testing, close the game and delete the `Felonious` folder. The game itself calls **Delete Save** (for example on the eviction screen).
 
@@ -98,8 +100,10 @@ These steps are written ahead of time and haven't been tried in the editor yet. 
 3. Harvest into the tray, stop, and play again. The pot should be empty and the tray should hold the same weight.
 4. **Crash test:** while playing, kill the editor the hard way from another terminal with `pkill -9 UnrealEditor`. Open it again and press Play: at most the last in-game hour is lost.
 5. **Two players:** set **Number of Players** to 2 and **Net Mode** to **Play As Listen Server**. Only the server window writes the save. Stop, play again with two players, and both windows show the restored plant.
-6. **A fresh run:** stop, delete `Saved/SaveGames/Felonious`, and play: the pot starts from a seed.
+6. **A client can't touch the save:** in a widget shown in both windows, print **Can Save** and **Get Problem** on Begin Play. The server window prints true; the client window prints false and an empty line. Water the plant a few times as the server, stop, and play again: every pour is still there, whichever window closed last.
+7. **Two copies at once:** set **Net Mode** to **Play Standalone** with 2 players. Both windows are servers, so the one that opened the save last keeps it, and the first one shows *Another copy of the game opened this save* when it next tries to save.
+8. **A fresh run:** stop, delete `Saved/SaveGames/Felonious`, and play: the pot starts from a seed.
 
 ## What hasn't been tested in Unreal yet
 
-Everything Unreal-specific: building the subsystem, the file access through Unreal's file system, the tick boxes on the two components, and loading in a two-player game. The save code underneath is fully tested: 24 tests, including a crash at every byte of a play session, damaged bytes anywhere in the journal, and a plant saved and reloaded every 5 hours that grows bit for bit like one that never was.
+Everything Unreal-specific: building the subsystem, the file access through Unreal's file system, the tick boxes on the two components, and loading in a two-player game. The save code underneath is fully tested: 25 tests, including a crash at every byte of a play session, damaged bytes anywhere in the journal, and a plant saved and reloaded every 5 hours that grows bit for bit like one that never was.
