@@ -1,0 +1,1559 @@
+// The case file. See CaseModel.h for how a case builds.
+
+#include "Case/CaseModel.h"
+
+#include <cmath>
+
+namespace CaseSim
+{
+	namespace
+	{
+		float Clamp(float Value, float Low, float High)
+		{
+			if (!std::isfinite(Value))
+			{
+				return Low;
+			}
+			return Value < Low ? Low : (Value > High ? High : Value);
+		}
+
+		int ClampInt(int Value, int Low, int High)
+		{
+			return Value < Low ? Low : (Value > High ? High : Value);
+		}
+
+		// Rounds down, also for times before midnight of day 1.
+		std::int64_t FloorDiv(std::int64_t Value, std::int64_t By)
+		{
+			const std::int64_t Quotient = Value / By;
+			return (Value % By != 0 && Value < 0) ? Quotient - 1 : Quotient;
+		}
+
+		std::int64_t DaysToMinutes(int Days)
+		{
+			return static_cast<std::int64_t>(Days) * MinutesPerDay;
+		}
+
+		// splitmix64, as in the heat model: the whole random state is one number,
+		// so a save can store it and a reload can't re-roll a custody gap.
+		std::uint64_t NextRandom(std::uint64_t& State)
+		{
+			std::uint64_t Value = (State += 0x9E3779B97F4A7C15ull);
+			Value = (Value ^ (Value >> 30)) * 0xBF58476D1CE4E5B9ull;
+			Value = (Value ^ (Value >> 27)) * 0x94D049BB133111EBull;
+			return Value ^ (Value >> 31);
+		}
+
+		// 0 up to (not including) 1.
+		float RandomShare(std::uint64_t& State)
+		{
+			return static_cast<float>(NextRandom(State) >> 40) / 16777216.f;
+		}
+
+		// One draw per roll, whatever the chance, so the stream stays in step.
+		bool Roll(FCase& Case, float Chance)
+		{
+			return RandomShare(Case.RandomState) < Chance;
+		}
+
+		bool Enabled(const FData& Data)
+		{
+			return Data.Rules.bEnabled;
+		}
+
+		int KindIndex(EEvidence Kind)
+		{
+			return static_cast<int>(Kind);
+		}
+
+		const FEvidenceRow& RowOf(const FData& Data, EEvidence Kind)
+		{
+			static const FEvidenceRow Missing{};
+			const int Index = KindIndex(Kind);
+			return Index >= 0 && Index < EvidenceCount ? Data.Evidence[Index] : Missing;
+		}
+
+		int ItemCountOf(const FCase& Case)
+		{
+			return ClampInt(Case.ItemCount, 0, MaxItems);
+		}
+
+		int TiedCountOf(const FCase& Case)
+		{
+			return ClampInt(Case.TiedCount, 0, MaxTies);
+		}
+
+		bool LinksTied(const FCase& Case, const FItem& Item)
+		{
+			const int Count = ClampInt(Item.LinkCount, 0, MaxLinks);
+			for (int Index = 0; Index < Count; ++Index)
+			{
+				if (IsTied(Case, Item.Links[Index]))
+				{
+					return true;
+				}
+			}
+			return false;
+		}
+
+		bool LinksTo(const FItem& Item, FLink Link)
+		{
+			const int Count = ClampInt(Item.LinkCount, 0, MaxLinks);
+			for (int Index = 0; Index < Count; ++Index)
+			{
+				if (SameLink(Item.Links[Index], Link))
+				{
+					return true;
+				}
+			}
+			return false;
+		}
+
+		bool SameLinks(const FItem& A, const FLink* Links, int Count)
+		{
+			if (A.LinkCount != Count)
+			{
+				return false;
+			}
+			for (int Index = 0; Index < Count; ++Index)
+			{
+				if (!SameLink(A.Links[Index], Links[Index]))
+				{
+					return false;
+				}
+			}
+			return true;
+		}
+
+		// Which items a score looks at: the live case, or a case already in court,
+		// whose items keep what they counted for at the arrest.
+		struct FView
+		{
+			bool bCourt = false;
+			int CaseNumber = 0;
+		};
+
+		FView LiveView(const FCase& Case)
+		{
+			return FView{ false, Case.CaseNumber };
+		}
+
+		float FadeLeft(const FEvidenceRow& Row, const FItem& Item, std::int64_t Minute)
+		{
+			if (!(Row.FadeDays > 0.f))
+			{
+				return 1.f;
+			}
+			const std::int64_t Elapsed = Minute - Item.LastAtMinute;
+			if (Elapsed <= 0)
+			{
+				return 1.f;
+			}
+			const double Left = 1.0 - static_cast<double>(Elapsed) / (static_cast<double>(Row.FadeDays) * MinutesPerDay);
+			return Left > 0.0 ? static_cast<float>(Left) : 0.f;
+		}
+
+		bool LabPending(const FCase& Case, const FEvidenceRow& Row, const FItem& Item)
+		{
+			return Row.LabDays > 0 && Case.Minute < Item.AddedAtMinute + DaysToMinutes(Row.LabDays);
+		}
+
+		// What an item counts for. bIgnoreExclusion: as if it hadn't been thrown
+		// out, for the judge's "tainted" reason. bForCourt: with the lab assumed
+		// done, for the strength it takes to court.
+		float ItemValue(const FCase& Case, const FData& Data, const FItem& Item, FView View, bool bIgnoreExclusion, bool bForCourt = false)
+		{
+			if (!Enabled(Data))
+			{
+				return 0.f;
+			}
+			const int Kind = KindIndex(Item.Kind);
+			if (Kind < 0 || Kind >= EvidenceCount || !Data.Evidence[Kind].bActive || Item.CaseNumber != View.CaseNumber)
+			{
+				return 0.f;
+			}
+			if (Item.Excluded != EExclusion::None && !bIgnoreExclusion)
+			{
+				return 0.f;
+			}
+			const float Full = Clamp(Item.Strength, 0.f, 1000.f);
+			if (View.bCourt)
+			{
+				return Item.bWithCourt ? Full : 0.f;
+			}
+			if (Item.bWithCourt)
+			{
+				return 0.f;
+			}
+			const FEvidenceRow& Row = Data.Evidence[Kind];
+			const FRules& Rules = Data.Rules;
+			if ((Row.bNeedsOpenCase && Case.State != ECaseState::Open) || !LinksTied(Case, Item))
+			{
+				return 0.f;
+			}
+			float Value = Full * FadeLeft(Row, Item, Case.Minute);
+			if (Item.Custody == ECustody::SkippedStep)
+			{
+				Value *= Clamp(Rules.SkippedStepShare, 0.f, 1.f);
+			}
+			if (Row.bNeedsConfirming && !Item.bConfirmed)
+			{
+				Value *= Clamp(Rules.UnconfirmedShare, 0.f, 1.f);
+			}
+			if (!bForCourt && LabPending(Case, Row, Item))
+			{
+				Value *= Clamp(Rules.LabPendingShare, 0.f, 1.f);
+			}
+			return Value;
+		}
+
+		// Adds up strength by kind into a case strength: each kind up to its cap,
+		// then the corroboration bonus for every independent source past the first.
+		FBreakdown Aggregate(const FData& Data, const float (&ByKind)[EvidenceCount])
+		{
+			FBreakdown Split;
+			const FRules& Rules = Data.Rules;
+			for (int Kind = 0; Kind < EvidenceCount; ++Kind)
+			{
+				const FEvidenceRow& Row = Data.Evidence[Kind];
+				if (!Row.bActive)
+				{
+					continue;
+				}
+				const float Capped = Clamp(ByKind[Kind], 0.f, Clamp(Row.MaxStrength, 0.f, 1000.f));
+				Split.ByKind[Kind] = Capped;
+				const int Source = ClampInt(static_cast<int>(Row.Source), 0, SourceCount - 1);
+				Split.BySource[Source] += Capped;
+			}
+			float Sum = 0.f;
+			const float CountsFrom = Clamp(Rules.SourceCountsFrom, 0.f, 1000.f);
+			for (int Source = 0; Source < SourceCount; ++Source)
+			{
+				Sum += Split.BySource[Source];
+				if (Split.BySource[Source] > 0.f && Split.BySource[Source] >= CountsFrom)
+				{
+					++Split.Sources;
+				}
+			}
+			const int Extra = Split.Sources > 1 ? ClampInt(Split.Sources - 1, 0, ClampInt(Rules.MaxCorroboratingSources, 0, SourceCount)) : 0;
+			Split.CorroborationTimes = 1.f + Clamp(Rules.CorroborationPercent, 0.f, 200.f) / 100.f * static_cast<float>(Extra);
+			Split.Total = Sum * Split.CorroborationTimes;
+			return Split;
+		}
+
+		// The whole case in one view, or one track of it.
+		FBreakdown Score(const FCase& Case, const FData& Data, FView View, bool bOneTrack = false, ETrack Track = ETrack::Street)
+		{
+			float ByKind[EvidenceCount] = {};
+			const int Count = ItemCountOf(Case);
+			for (int Index = 0; Index < Count; ++Index)
+			{
+				const FItem& Item = Case.Items[Index];
+				const int Kind = KindIndex(Item.Kind);
+				if (Kind < 0 || Kind >= EvidenceCount || (bOneTrack && Data.Evidence[Kind].Track != Track))
+				{
+					continue;
+				}
+				ByKind[Kind] += ItemValue(Case, Data, Item, View, false);
+			}
+			return Aggregate(Data, ByKind);
+		}
+
+		FItem* FindItemMutable(FCase& Case, int ItemId)
+		{
+			if (ItemId <= 0)
+			{
+				return nullptr;
+			}
+			const int Count = ItemCountOf(Case);
+			for (int Index = 0; Index < Count; ++Index)
+			{
+				if (Case.Items[Index].Id == ItemId)
+				{
+					return &Case.Items[Index];
+				}
+			}
+			return nullptr;
+		}
+
+		bool LeadsToOthers(const FCase& Case, int ItemId)
+		{
+			const int Count = ItemCountOf(Case);
+			for (int Index = 0; Index < Count; ++Index)
+			{
+				if (Case.Items[Index].LedBy == ItemId)
+				{
+					return true;
+				}
+			}
+			return false;
+		}
+
+		void RemoveItemAt(FCase& Case, int At)
+		{
+			const int Count = ItemCountOf(Case);
+			for (int Next = At + 1; Next < Count; ++Next)
+			{
+				Case.Items[Next - 1] = Case.Items[Next];
+			}
+			Case.ItemCount = Count - 1;
+		}
+
+		void CountFaded(FCase& Case, const FItem& Item)
+		{
+			const int Kind = KindIndex(Item.Kind);
+			if (Item.CaseNumber == Case.CaseNumber && !Item.bWithCourt && Kind >= 0 && Kind < EvidenceCount)
+			{
+				++Case.FadedAway[Kind];
+			}
+		}
+
+		// Drops items that have faded to nothing, counting them for discovery.
+		// Items that were thrown out stay, so the player can see the chain fall,
+		// and so do items that led to others.
+		void RemoveFaded(FCase& Case, const FData& Data)
+		{
+			for (int Index = ItemCountOf(Case) - 1; Index >= 0; --Index)
+			{
+				const FItem& Item = Case.Items[Index];
+				const FEvidenceRow& Row = RowOf(Data, Item.Kind);
+				if (Item.bWithCourt || Item.Excluded != EExclusion::None || !(Row.FadeDays > 0.f)
+					|| FadeLeft(Row, Item, Case.Minute) > 0.f || LeadsToOthers(Case, Item.Id))
+				{
+					continue;
+				}
+				CountFaded(Case, Item);
+				RemoveItemAt(Case, Index);
+			}
+		}
+
+		// Frees one place in a full item list: a faded item first, then the oldest
+		// item already in court, then the item that counts for least now.
+		void MakeRoom(FCase& Case, const FData& Data)
+		{
+			RemoveFaded(Case, Data);
+			if (ItemCountOf(Case) < MaxItems)
+			{
+				return;
+			}
+			const int Count = ItemCountOf(Case);
+			for (int Index = 0; Index < Count; ++Index)
+			{
+				if (Case.Items[Index].bWithCourt && !LeadsToOthers(Case, Case.Items[Index].Id))
+				{
+					RemoveItemAt(Case, Index);
+					return;
+				}
+			}
+			int Weakest = -1;
+			float WeakestValue = 0.f;
+			for (int Index = 0; Index < Count; ++Index)
+			{
+				const FItem& Item = Case.Items[Index];
+				if (LeadsToOthers(Case, Item.Id))
+				{
+					continue;
+				}
+				const float Value = ItemValue(Case, Data, Item, LiveView(Case), false);
+				if (Weakest < 0 || Value < WeakestValue)
+				{
+					Weakest = Index;
+					WeakestValue = Value;
+				}
+			}
+			if (Weakest < 0)
+			{
+				Weakest = 0;
+			}
+			CountFaded(Case, Case.Items[Weakest]);
+			RemoveItemAt(Case, Weakest);
+		}
+
+		// Throws an item out, and everything that came from it.
+		void ExcludeWithFruit(FCase& Case, int ItemId, EExclusion Why)
+		{
+			FItem* Root = FindItemMutable(Case, ItemId);
+			if (Root == nullptr)
+			{
+				return;
+			}
+			if (Root->Excluded == EExclusion::None)
+			{
+				Root->Excluded = Why;
+			}
+			bool bChanged = true;
+			while (bChanged)
+			{
+				bChanged = false;
+				const int Count = ItemCountOf(Case);
+				for (int Index = 0; Index < Count; ++Index)
+				{
+					FItem& Item = Case.Items[Index];
+					if (Item.Excluded != EExclusion::None || Item.LedBy <= 0)
+					{
+						continue;
+					}
+					const FItem* Parent = FindItemMutable(Case, Item.LedBy);
+					if (Parent != nullptr && Parent->Excluded != EExclusion::None)
+					{
+						Item.Excluded = EExclusion::FruitOfExcluded;
+						bChanged = true;
+					}
+				}
+			}
+		}
+
+		struct FNewItem
+		{
+			EEvidence Kind = EEvidence::NeighborTip;
+			EFeed From = EFeed::Police;
+			int FeedIndex = -1;
+			float Strength = 0.f;
+			float Grams = 0.f;
+			std::int64_t Cents = 0;
+			FLink Links[MaxLinks] = {};
+			int LinkCount = 0;
+			EBasis Basis = EBasis::Report;
+			int LedBy = 0;
+			std::int64_t Minute = 0;
+		};
+
+		// Puts an item in the case, merging it into a recent item of the same kind
+		// when its row says so. Returns the item's id, or 0.
+		int AddItem(FCase& Case, const FData& Data, FNewItem New)
+		{
+			if (!Enabled(Data))
+			{
+				return 0;
+			}
+			const FEvidenceRow& Row = RowOf(Data, New.Kind);
+			if (!Row.bActive)
+			{
+				return 0;
+			}
+			New.Strength = Clamp(New.Strength, 0.f, 1000.f);
+			New.Grams = Clamp(New.Grams, 0.f, 1000000.f);
+			New.Cents = New.Cents < 0 ? 0 : New.Cents;
+			New.LinkCount = ClampInt(New.LinkCount, 0, MaxLinks);
+			if (New.LinkCount == 0)
+			{
+				New.Links[0] = Case.Suspect;
+				New.LinkCount = 1;
+			}
+			const int BasisIndex = ClampInt(static_cast<int>(New.Basis), 0, BasisCount - 1);
+			New.Basis = static_cast<EBasis>(BasisIndex);
+
+			if (Row.MergeDays > 0)
+			{
+				const std::int64_t Window = DaysToMinutes(Row.MergeDays);
+				for (int Index = ItemCountOf(Case) - 1; Index >= 0; --Index)
+				{
+					FItem& Item = Case.Items[Index];
+					if (Item.Kind != New.Kind || Item.From != New.From || Item.FeedIndex != New.FeedIndex || Item.Basis != New.Basis
+						|| Item.LedBy != New.LedBy || Item.Excluded != EExclusion::None || Item.bWithCourt
+						|| Item.CaseNumber != Case.CaseNumber || !SameLinks(Item, New.Links, New.LinkCount))
+					{
+						continue;
+					}
+					const std::int64_t SinceFirst = New.Minute - Item.AddedAtMinute;
+					if (SinceFirst < 0 || SinceFirst >= Window)
+					{
+						continue;
+					}
+					// Two items fading at the same even rate add up to one that starts at
+					// their strength-weighted time: the same strength until the older one
+					// would have run out, and very nearly the same after.
+					const double Total = static_cast<double>(Item.Strength) + static_cast<double>(New.Strength);
+					if (Total > 0.0)
+					{
+						const double Time = (static_cast<double>(Item.Strength) * static_cast<double>(Item.LastAtMinute)
+							+ static_cast<double>(New.Strength) * static_cast<double>(New.Minute)) / Total;
+						Item.LastAtMinute = static_cast<std::int64_t>(std::llround(Time));
+					}
+					Item.Strength = Clamp(static_cast<float>(Total), 0.f, 1000.f);
+					Item.Grams += New.Grams;
+					Item.Cents += New.Cents;
+					++Item.Reports;
+					return Item.Id;
+				}
+			}
+
+			Case.ItemCount = ItemCountOf(Case);
+			if (Case.ItemCount >= MaxItems)
+			{
+				MakeRoom(Case, Data);
+			}
+			FItem& Item = Case.Items[Case.ItemCount++];
+			Item = FItem{};
+			Item.Id = Case.NextItemId++;
+			Item.CaseNumber = Case.CaseNumber;
+			Item.Kind = New.Kind;
+			Item.From = New.From;
+			Item.FeedIndex = New.FeedIndex;
+			Item.Strength = New.Strength;
+			Item.Grams = New.Grams;
+			Item.Cents = New.Cents;
+			Item.AddedAtMinute = New.Minute;
+			Item.LastAtMinute = New.Minute;
+			for (int Index = 0; Index < New.LinkCount; ++Index)
+			{
+				Item.Links[Index] = New.Links[Index];
+			}
+			Item.LinkCount = New.LinkCount;
+			Item.Basis = New.Basis;
+			Item.LedBy = New.LedBy > 0 && New.LedBy < Item.Id ? New.LedBy : 0;
+			if (Row.bChainOfCustody)
+			{
+				const float Draw = RandomShare(Case.RandomState);
+				const float Gap = Clamp(Data.Rules.CustodyGapChance, 0.f, 1.f);
+				const float Skipped = Clamp(Data.Rules.SkippedStepChance, 0.f, 1.f);
+				Item.Custody = Draw < Gap ? ECustody::Gap : (Draw < Gap + Skipped ? ECustody::SkippedStep : ECustody::Intact);
+			}
+			if (Item.Basis == EBasis::NoBasis)
+			{
+				Item.Excluded = EExclusion::NoBasis;
+			}
+			else if (Item.LedBy > 0)
+			{
+				const FItem* Parent = FindItemMutable(Case, Item.LedBy);
+				if (Parent != nullptr && Parent->Excluded != EExclusion::None)
+				{
+					Item.Excluded = EExclusion::FruitOfExcluded;
+				}
+			}
+			return Item.Id;
+		}
+
+		FNewItem OneLink(EEvidence Kind, FLink Link, std::int64_t Minute)
+		{
+			FNewItem New;
+			New.Kind = Kind;
+			New.Links[0] = Link;
+			New.LinkCount = 1;
+			New.Minute = Minute;
+			return New;
+		}
+
+		// Confirms the strongest items that wait for a detective.
+		int ConfirmItems(FCase& Case, const FData& Data, int HowMany)
+		{
+			int Confirmed = 0;
+			for (; Confirmed < HowMany; ++Confirmed)
+			{
+				int Best = -1;
+				float BestValue = 0.f;
+				const int Count = ItemCountOf(Case);
+				for (int Index = 0; Index < Count; ++Index)
+				{
+					const FItem& Item = Case.Items[Index];
+					if (Item.bConfirmed || !RowOf(Data, Item.Kind).bNeedsConfirming)
+					{
+						continue;
+					}
+					const float Value = ItemValue(Case, Data, Item, LiveView(Case), false);
+					if (Value > BestValue)
+					{
+						Best = Index;
+						BestValue = Value;
+					}
+				}
+				if (Best < 0)
+				{
+					break;
+				}
+				Case.Items[Best].bConfirmed = true;
+			}
+			return Confirmed;
+		}
+
+		bool AnyCounting(const FCase& Case, const FData& Data, bool (*Test)(const FEvidenceRow&, const FItem&))
+		{
+			const int Count = ItemCountOf(Case);
+			for (int Index = 0; Index < Count; ++Index)
+			{
+				const FItem& Item = Case.Items[Index];
+				if (Test(RowOf(Data, Item.Kind), Item) && ItemValue(Case, Data, Item, LiveView(Case), false) > 0.f)
+				{
+					return true;
+				}
+			}
+			return false;
+		}
+
+		std::int64_t NextHourMinute(std::int64_t After, int Hour)
+		{
+			const std::int64_t At = static_cast<std::int64_t>(ClampInt(Hour, 0, HoursPerDay - 1)) * MinutesPerHour;
+			std::int64_t Next = FloorDiv(After - At, MinutesPerDay) * MinutesPerDay + At;
+			while (Next <= After)
+			{
+				Next += MinutesPerDay;
+			}
+			return Next;
+		}
+
+		// The detective's warrants for the day: a search of the place first, then,
+		// once the place has been searched or if the judge won't sign a search, an
+		// arrest warrant.
+		void TryWarrants(FCase& Case, const FData& Data, FHourReport& Report)
+		{
+			if (Case.Warrant.bActive || Case.Minute < Case.NextWarrantAtMinute)
+			{
+				return;
+			}
+			const float CaseStrength = Strength(Case, Data);
+			const EWarrant Order[WarrantCount] = { EWarrant::Search, EWarrant::Arrest };
+			for (const EWarrant Type : Order)
+			{
+				const FWarrantRow& Row = Data.Warrants[static_cast<int>(Type)];
+				if (!Row.bActive || (Type == EWarrant::Search && Case.bSearchedSinceOpen) || CaseStrength < LineStrength(Row.NeedsLine, Data))
+				{
+					continue;
+				}
+				const FLink Place = Type == EWarrant::Search ? BestPlace(Case, Data) : Case.Suspect;
+				int Items[MaxAffidavitItems] = {};
+				const int Count = BuildAffidavit(Case, Data, Type, Place, Items, MaxAffidavitItems);
+				const FRuling Ruling = RequestWarrant(Case, Data, Type, Items, Count, Place);
+				if (Report.RulingCount < WarrantCount)
+				{
+					Report.Rulings[Report.RulingCount++] = Ruling;
+				}
+				if (Ruling.Result == ERuling::Approved)
+				{
+					return;
+				}
+			}
+		}
+
+		// A sign of the case reaches the player, true or false (L5).
+		void Whisper(FCase& Case, const FData& Data, FHourReport& Report)
+		{
+			const FRules& Rules = Data.Rules;
+			if (Case.State == ECaseState::Open)
+			{
+				EWhisper True = EWhisper::AskingAround;
+				if (Case.Warrant.bActive && !Case.Warrant.bServed)
+				{
+					True = EWhisper::FriendOnTheForce;
+				}
+				else if (AnyCounting(Case, Data, [](const FEvidenceRow&, const FItem& Item) { return Item.Kind == EEvidence::UndercoverBuy; }))
+				{
+					True = EWhisper::NewCustomerTooKeen;
+				}
+				else if (AnyCounting(Case, Data, [](const FEvidenceRow& Row, const FItem&) { return Row.bNeedsOpenCase; }))
+				{
+					True = EWhisper::RecordsPulled;
+				}
+				else if (Strength(Case, Data) >= LineStrength(ELine::ReasonableSuspicion, Data))
+				{
+					True = EWhisper::SameCarTwice;
+				}
+				if (Roll(Case, Clamp(Rules.WhisperChancePerDay, 0.f, 1.f)))
+				{
+					Report.Whisper = True;
+					Report.bWhisperTrue = true;
+				}
+				return;
+			}
+			if (Roll(Case, Clamp(Rules.FalseWhisperChancePerDay, 0.f, 1.f)))
+			{
+				Report.Whisper = Roll(Case, 0.5f) ? EWhisper::AskingAround : EWhisper::SameCarTwice;
+				Report.bWhisperTrue = false;
+			}
+		}
+
+		// The detective's daily review.
+		void Review(FCase& Case, const FData& Data, FHourReport& Report)
+		{
+			const FRules& Rules = Data.Rules;
+			Report.bReview = true;
+			RemoveFaded(Case, Data);
+			if (Case.State != ECaseState::Open)
+			{
+				const bool bOpener = AnyCounting(Case, Data, [](const FEvidenceRow& Row, const FItem&) { return Row.bOpensCase; });
+				if (bOpener || Strength(Case, Data) >= Rules.OpenCaseAt)
+				{
+					Case.State = ECaseState::Open;
+					Case.OpenedAtMinute = Case.Minute;
+					Case.ColdReviews = 0;
+					Case.bSearchedSinceOpen = false;
+					Report.bCaseOpened = true;
+				}
+			}
+			if (Case.State == ECaseState::Open)
+			{
+				Report.Confirmed = ConfirmItems(Case, Data, ClampInt(Rules.ConfirmsPerDay, 0, MaxItems));
+				if (Strength(Case, Data) < Rules.ColdBelow)
+				{
+					if (++Case.ColdReviews >= Rules.ColdAfterDays)
+					{
+						Case.State = ECaseState::Cold;
+						Case.OpenedAtMinute = 0;
+						Case.ColdReviews = 0;
+						Report.bCaseWentCold = true;
+					}
+				}
+				else
+				{
+					Case.ColdReviews = 0;
+				}
+			}
+			if (Case.State == ECaseState::Open)
+			{
+				TryWarrants(Case, Data, Report);
+			}
+			Whisper(Case, Data, Report);
+		}
+
+		// The report on a case, live or in court. Doesn't change the case.
+		FArrestReport BuildReport(const FCase& Case, const FData& Data, FView View)
+		{
+			FArrestReport Report;
+			Report.CaseNumber = View.CaseNumber;
+			Report.Minute = Case.Minute;
+			Report.PriorArrests = View.bCourt ? ClampInt(Case.Arrests - 1, 0, 1 << 20) : Case.Arrests;
+			if (!Enabled(Data))
+			{
+				return Report;
+			}
+			const FBreakdown Split = Score(Case, Data, View);
+			Report.Strength = Split.Total;
+			Report.Line = LineFor(Split.Total, Data);
+			for (int Track = 0; Track < TrackCount; ++Track)
+			{
+				Report.TrackStrength[Track] = Score(Case, Data, View, true, static_cast<ETrack>(Track)).Total;
+			}
+			// What gave the player away: the leads that brought police, not what
+			// they found once they came.
+			{
+				float Leads[EvidenceCount] = {};
+				const int Count = ItemCountOf(Case);
+				for (int Index = 0; Index < Count; ++Index)
+				{
+					const FItem& Item = Case.Items[Index];
+					const int Kind = KindIndex(Item.Kind);
+					if (Kind >= 0 && Kind < EvidenceCount && Item.LedBy == 0 && Item.Kind != EEvidence::SearchRecord)
+					{
+						Leads[Kind] += ItemValue(Case, Data, Item, View, false);
+					}
+				}
+				Report.TopCount = TopKinds(Aggregate(Data, Leads), Report.TopKinds, 3);
+			}
+
+			// What is in the case, and the first item of each kind that still counts.
+			int FirstOfKind[EvidenceCount] = {};
+			const int Count = ItemCountOf(Case);
+			for (int Index = 0; Index < Count; ++Index)
+			{
+				const FItem& Item = Case.Items[Index];
+				const int Kind = KindIndex(Item.Kind);
+				if (Kind < 0 || Kind >= EvidenceCount || Item.CaseNumber != View.CaseNumber || Item.Excluded != EExclusion::None)
+				{
+					continue;
+				}
+				const bool bCounts = ItemValue(Case, Data, Item, View, false) > 0.f;
+				if (bCounts && FirstOfKind[Kind] == 0)
+				{
+					FirstOfKind[Kind] = Item.Id;
+				}
+				if (bCounts && Item.Kind == EEvidence::ProductSeized)
+				{
+					Report.GramsSeized += Item.Grams;
+				}
+				if (bCounts && Item.Kind == EEvidence::UndercoverBuy)
+				{
+					Report.GramsBought += Item.Grams;
+				}
+				// Seized and marked money stays seized whatever happens to the case;
+				// a lawyer fights a seizure separately.
+				if (Item.Kind == EEvidence::CashSeized)
+				{
+					Report.CashSeizedCents += Item.Cents;
+				}
+				else if (Data.Evidence[Kind].bSeizes)
+				{
+					Report.AssetsMarkedCents += Item.Cents;
+				}
+				if (bCounts && Item.Custody != ECustody::Intact && Report.ChallengeableCount < MaxItems)
+				{
+					Report.Challengeable[Report.ChallengeableCount++] = Item.Id;
+				}
+			}
+
+			Report.bHeld = Data.Rules.ProbableCauseAt > 0.f && Split.Total >= Data.Rules.ProbableCauseAt;
+			if (!Report.bHeld)
+			{
+				return Report;
+			}
+			const float Grams = Report.GramsSeized + Report.GramsBought;
+			const int Charges = ClampInt(Data.ChargeCount, 0, MaxCharges);
+			bool bApplies[MaxCharges] = {};
+			for (int Index = 0; Index < Charges; ++Index)
+			{
+				const FChargeRow& Row = Data.Charges[Index];
+				const auto Has = [&FirstOfKind](EEvidence Kind)
+				{
+					const int At = KindIndex(Kind);
+					return Kind == NoEvidence || (At >= 0 && At < EvidenceCount && FirstOfKind[At] != 0);
+				};
+				const int Track = ClampInt(static_cast<int>(Row.Track), 0, TrackCount - 1);
+				bApplies[Index] = Row.bActive && (Row.Needs != NoEvidence || Row.MinTrackStrength > 0.f) && Has(Row.Needs)
+					&& Has(Row.AlsoNeeds) && Grams >= Row.MinGrams && Report.TrackStrength[Track] >= Row.MinTrackStrength;
+			}
+			for (int Index = 0; Index < Charges; ++Index)
+			{
+				if (!bApplies[Index])
+				{
+					continue;
+				}
+				const FChargeRow& Row = Data.Charges[Index];
+				// One offense, one charge: only the most severe tier of a group is filed.
+				bool bBeaten = false;
+				for (int Other = 0; Other < Charges && !bBeaten; ++Other)
+				{
+					const FChargeRow& Rival = Data.Charges[Other];
+					bBeaten = Other != Index && bApplies[Other] && Rival.Group == Row.Group
+						&& (Rival.Severity > Row.Severity || (Rival.Severity == Row.Severity && Other < Index));
+				}
+				if (bBeaten || Report.ChargeCount >= MaxCharges)
+				{
+					continue;
+				}
+				FFiledCharge& Filed = Report.Charges[Report.ChargeCount++];
+				Filed.Charge = Index;
+				Filed.Severity = Row.Severity;
+				Filed.BailCents = Row.BailCents < 0 ? 0 : Row.BailCents;
+				const auto First = [&FirstOfKind](EEvidence Kind)
+				{
+					const int At = KindIndex(Kind);
+					return At >= 0 && At < EvidenceCount ? FirstOfKind[At] : 0;
+				};
+				Filed.Evidence[0] = First(Row.Needs);
+				Filed.Evidence[1] = First(Row.AlsoNeeds);
+				for (const int Id : Filed.Evidence)
+				{
+					const FItem* Item = FindItem(Case, Id);
+					if (!View.bCourt && Item != nullptr && AwaitingLab(Case, Data, *Item))
+					{
+						Filed.bAwaitingLab = true;
+					}
+				}
+				Report.BailCents += Filed.BailCents;
+			}
+			return Report;
+		}
+	}
+
+	FCase NewCase(const FData& Data, std::uint64_t Seed, FLink Suspect, FLink Home, std::int64_t Minute)
+	{
+		(void)Data;
+		FCase Case;
+		Case.Minute = Minute;
+		Case.RandomState = Seed;
+		Case.Suspect = Suspect;
+		TieLink(Case, Suspect);
+		TieLink(Case, Home);
+		return Case;
+	}
+
+	FHourReport AdvanceGameHour(FCase& Case, const FData& Data)
+	{
+		FHourReport Report;
+		Report.PreviousLine = LineFor(Strength(Case, Data), Data);
+		const std::int64_t From = Case.Minute;
+		Case.Minute += MinutesPerHour;
+
+		if (Enabled(Data))
+		{
+			// Lab results that came back this hour.
+			const int Count = ItemCountOf(Case);
+			for (int Index = 0; Index < Count; ++Index)
+			{
+				const FItem& Item = Case.Items[Index];
+				const FEvidenceRow& Row = RowOf(Data, Item.Kind);
+				if (Row.bActive && Row.LabDays > 0 && !Item.bWithCourt && Item.Excluded == EExclusion::None)
+				{
+					const std::int64_t Back = Item.AddedAtMinute + DaysToMinutes(Row.LabDays);
+					Report.LabResults += Back > From && Back <= Case.Minute ? 1 : 0;
+				}
+			}
+
+			const std::int64_t ReviewAt = NextHourMinute(From, Data.Rules.ReviewHour);
+			if (ReviewAt <= Case.Minute)
+			{
+				Review(Case, Data, Report);
+			}
+
+			FWarrant& Warrant = Case.Warrant;
+			if (Warrant.bActive && !Warrant.bServed && Warrant.ServeAtMinute <= Case.Minute)
+			{
+				Warrant.bServed = true;
+				Report.bServeWarrant = true;
+				Report.ServeType = Warrant.Type;
+				Report.ServePlace = Warrant.Place;
+			}
+			else if (Warrant.bActive && Case.Minute >= Warrant.ExpiresAtMinute)
+			{
+				Warrant = FWarrant{};
+				Report.bWarrantExpired = true;
+			}
+		}
+
+		Report.Strength = Strength(Case, Data);
+		Report.Line = LineFor(Report.Strength, Data);
+		Report.State = Case.State;
+		return Report;
+	}
+
+	float SyncHeat(FCase& Case, const FData& Data, const float (&LifetimeAdded)[HeatSim::EventCount], FLink Place)
+	{
+		float Added = 0.f;
+		for (int Event = 0; Event < HeatSim::EventCount; ++Event)
+		{
+			const float Now = LifetimeAdded[Event];
+			if (!std::isfinite(Now))
+			{
+				continue;
+			}
+			// Lower than last time: a new heat run, all of whose heat is new.
+			const float Seen = std::isfinite(Case.HeatSeen[Event]) ? Case.HeatSeen[Event] : 0.f;
+			const float New = Now >= Seen ? Now - Seen : Now;
+			Case.HeatSeen[Event] = Now;
+			const FFeedRow& Feed = Data.HeatFeeds[Event];
+			if (!Enabled(Data) || !Feed.bActive || !(New > 0.f))
+			{
+				continue;
+			}
+			FNewItem Item = OneLink(Feed.Evidence, Place, Case.Minute);
+			Item.From = EFeed::Heat;
+			Item.FeedIndex = Event;
+			Item.Strength = New * Clamp(Feed.StrengthPerUnit, 0.f, 100.f);
+			Item.Basis = RowOf(Data, Feed.Evidence).Source == ESource::Police ? EBasis::PlainView : EBasis::Report;
+			if (Item.Strength > 0.f && AddItem(Case, Data, Item) != 0)
+			{
+				Added += Item.Strength;
+			}
+		}
+		return Added;
+	}
+
+	int FindMoneySignal(const char* Name)
+	{
+		return FindName(MoneySignalNames, MoneySignalCount, Name);
+	}
+
+	int RecordMoneySignal(FCase& Case, const FData& Data, EMoneySignal Signal, float Size, std::int64_t Cents,
+		FLink Link, std::int64_t Minute)
+	{
+		const int Index = static_cast<int>(Signal);
+		if (Index < 0 || Index >= MoneySignalCount)
+		{
+			return 0;
+		}
+		const FFeedRow& Feed = Data.MoneyFeeds[Index];
+		if (!Feed.bActive)
+		{
+			return 0;
+		}
+		// A signal can't be from the future, and one from before the case clock
+		// started counts from then.
+		const std::int64_t At = Minute > Case.Minute ? Case.Minute : (Minute < 0 ? 0 : Minute);
+		FNewItem Item = OneLink(Feed.Evidence, Link, At);
+		Item.From = EFeed::Money;
+		Item.FeedIndex = Index;
+		Item.Strength = Clamp(Size, 0.f, 100.f) * Clamp(Feed.StrengthPerUnit, 0.f, 100.f);
+		Item.Cents = Cents;
+		Item.Basis = EBasis::Report;
+		return Item.Strength > 0.f ? AddItem(Case, Data, Item) : 0;
+	}
+
+	FLink FrontLink(int Front)
+	{
+		return FLink{ ELinkKind::Business, Front < 0 ? 0u : static_cast<std::uint32_t>(Front) };
+	}
+
+	int RecordMoneySignals(FCase& Case, const FData& Data, const LaunderingSim::FSignal* Signals, int Count)
+	{
+		int Recorded = 0;
+		for (int Index = 0; Signals != nullptr && Index < Count; ++Index)
+		{
+			const LaunderingSim::FSignal& Signal = Signals[Index];
+			const int From = static_cast<int>(Signal.Signal);
+			const int Found = From >= 0 && From < LaunderingSim::SignalCount ? FindMoneySignal(LaunderingSim::SignalNames[From]) : -1;
+			if (Found < 0 || !Enabled(Data) || !Data.MoneyFeeds[Found].bActive)
+			{
+				continue;
+			}
+			FLink Link = Case.Suspect;
+			if (Signal.Link == LaunderingSim::ELink::Front)
+			{
+				Link = FrontLink(Signal.LinkId);
+				TieLink(Case, Link);
+			}
+			Recorded += RecordMoneySignal(Case, Data, static_cast<EMoneySignal>(Found), Signal.Size, Signal.AmountCents, Link, Signal.Minute) != 0 ? 1 : 0;
+		}
+		return Recorded;
+	}
+
+	int RecordUndercoverBuy(FCase& Case, const FData& Data, float Grams, std::int64_t PaidCents, FLink Place)
+	{
+		FNewItem Item = OneLink(EEvidence::UndercoverBuy, Place, Case.Minute);
+		Item.Links[1] = Case.Suspect;
+		Item.LinkCount = SameLink(Place, Case.Suspect) ? 1 : 2;
+		Item.Strength = RowOf(Data, EEvidence::UndercoverBuy).Strength;
+		Item.Grams = Grams;
+		Item.Cents = PaidCents;
+		Item.Basis = EBasis::Undercover;
+		return AddItem(Case, Data, Item);
+	}
+
+	int RecordEvidence(FCase& Case, const FData& Data, EEvidence Kind, float Times, FLink Link, EBasis Basis, int LedBy)
+	{
+		FNewItem Item = OneLink(Kind, Link, Case.Minute);
+		Item.Strength = RowOf(Data, Kind).Strength * Clamp(Times, 0.f, 1000.f);
+		Item.Basis = Basis;
+		Item.LedBy = LedBy;
+		return AddItem(Case, Data, Item);
+	}
+
+	void TieLink(FCase& Case, FLink Link)
+	{
+		Case.TiedCount = TiedCountOf(Case);
+		if (!IsTied(Case, Link) && Case.TiedCount < MaxTies)
+		{
+			Case.Tied[Case.TiedCount++] = Link;
+		}
+	}
+
+	bool IsTied(const FCase& Case, FLink Link)
+	{
+		const int Count = TiedCountOf(Case);
+		for (int Index = 0; Index < Count; ++Index)
+		{
+			if (SameLink(Case.Tied[Index], Link))
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
+	float Strength(const FCase& Case, const FData& Data)
+	{
+		return Score(Case, Data, LiveView(Case)).Total;
+	}
+
+	float TrackStrength(const FCase& Case, const FData& Data, ETrack Track)
+	{
+		return Score(Case, Data, LiveView(Case), true, Track).Total;
+	}
+
+	float LineStrength(ELine Line, const FData& Data)
+	{
+		switch (Line)
+		{
+		case ELine::ReasonableSuspicion:
+			return Data.Rules.ReasonableSuspicionAt;
+		case ELine::ProbableCause:
+			return Data.Rules.ProbableCauseAt;
+		case ELine::BeyondReasonableDoubt:
+			return Data.Rules.BeyondDoubtAt;
+		default:
+			return 0.f;
+		}
+	}
+
+	ELine LineFor(float CaseStrength, const FData& Data)
+	{
+		if (!Enabled(Data) || !std::isfinite(CaseStrength))
+		{
+			return ELine::None;
+		}
+		const FRules& Rules = Data.Rules;
+		if (Rules.BeyondDoubtAt > 0.f && CaseStrength >= Rules.BeyondDoubtAt)
+		{
+			return ELine::BeyondReasonableDoubt;
+		}
+		if (Rules.ProbableCauseAt > 0.f && CaseStrength >= Rules.ProbableCauseAt)
+		{
+			return ELine::ProbableCause;
+		}
+		if (Rules.ReasonableSuspicionAt > 0.f && CaseStrength >= Rules.ReasonableSuspicionAt)
+		{
+			return ELine::ReasonableSuspicion;
+		}
+		return ELine::None;
+	}
+
+	FBreakdown Breakdown(const FCase& Case, const FData& Data)
+	{
+		return Score(Case, Data, LiveView(Case));
+	}
+
+	int TopKinds(const FBreakdown& Split, EEvidence* Out, int MaxCount)
+	{
+		bool Used[EvidenceCount] = {};
+		int Written = 0;
+		while (Out != nullptr && Written < MaxCount)
+		{
+			int Best = -1;
+			for (int Kind = 0; Kind < EvidenceCount; ++Kind)
+			{
+				if (!Used[Kind] && Split.ByKind[Kind] > 0.f && (Best < 0 || Split.ByKind[Kind] > Split.ByKind[Best]))
+				{
+					Best = Kind;
+				}
+			}
+			if (Best < 0)
+			{
+				break;
+			}
+			Used[Best] = true;
+			Out[Written++] = static_cast<EEvidence>(Best);
+		}
+		return Written;
+	}
+
+	float ItemStrengthNow(const FCase& Case, const FData& Data, const FItem& Item)
+	{
+		const FView View{ Item.bWithCourt, Item.CaseNumber };
+		return View.bCourt || Item.CaseNumber == Case.CaseNumber ? ItemValue(Case, Data, Item, View, false) : 0.f;
+	}
+
+	bool AwaitingLab(const FCase& Case, const FData& Data, const FItem& Item)
+	{
+		const FEvidenceRow& Row = RowOf(Data, Item.Kind);
+		return Enabled(Data) && Row.bActive && !Item.bWithCourt && LabPending(Case, Row, Item);
+	}
+
+	const FItem* FindItem(const FCase& Case, int ItemId)
+	{
+		return FindItemMutable(const_cast<FCase&>(Case), ItemId);
+	}
+
+	FLink BestPlace(const FCase& Case, const FData& Data)
+	{
+		FLink Best;
+		bool bFound = false;
+		float BestStrength = -1.f;
+		const int Ties = TiedCountOf(Case);
+		for (int Tie = 0; Tie < Ties; ++Tie)
+		{
+			const FLink Place = Case.Tied[Tie];
+			if (Place.Kind != ELinkKind::Place)
+			{
+				continue;
+			}
+			float About = 0.f;
+			const int Count = ItemCountOf(Case);
+			for (int Index = 0; Index < Count; ++Index)
+			{
+				if (LinksTo(Case.Items[Index], Place))
+				{
+					About += ItemValue(Case, Data, Case.Items[Index], LiveView(Case), false);
+				}
+			}
+			if (About > BestStrength)
+			{
+				Best = Place;
+				BestStrength = About;
+				bFound = true;
+			}
+		}
+		return bFound ? Best : Case.Suspect;
+	}
+
+	namespace
+	{
+		// What an item counts for in an affidavit: fresh evidence in full, stale
+		// evidence for StaleShare. A search warrant reads only evidence about its place.
+		float AffidavitWeight(const FCase& Case, const FWarrantRow& Row, EWarrant Type, FLink Place, const FItem& Item)
+		{
+			if (Type == EWarrant::Search && !LinksTo(Item, Place))
+			{
+				return 0.f;
+			}
+			const std::int64_t Age = Case.Minute - Item.LastAtMinute;
+			const double FreshMinutes = static_cast<double>(Clamp(Row.FreshDays, 0.f, 365.f)) * MinutesPerDay;
+			return static_cast<double>(Age) > FreshMinutes ? Clamp(Row.StaleShare, 0.f, 1.f) : 1.f;
+		}
+	}
+
+	int BuildAffidavit(const FCase& Case, const FData& Data, EWarrant Type, FLink Place, int* OutItems, int MaxCount)
+	{
+		const int TypeIndex = static_cast<int>(Type);
+		if (OutItems == nullptr || TypeIndex < 0 || TypeIndex >= WarrantCount || !Enabled(Data))
+		{
+			return 0;
+		}
+		const FWarrantRow& Row = Data.Warrants[TypeIndex];
+		const int Room = ClampInt(MaxCount < Row.MaxItems ? MaxCount : Row.MaxItems, 0, MaxAffidavitItems);
+		float Weight[MaxItems] = {};
+		bool Taken[MaxItems] = {};
+		const int Count = ItemCountOf(Case);
+		for (int Index = 0; Index < Count; ++Index)
+		{
+			const FItem& Item = Case.Items[Index];
+			Weight[Index] = ItemValue(Case, Data, Item, LiveView(Case), false) * AffidavitWeight(Case, Row, Type, Place, Item);
+		}
+		int Written = 0;
+		// The strongest item of each source first, so the affidavit shows every source...
+		for (int Source = 0; Source < SourceCount && Written < Room; ++Source)
+		{
+			int Best = -1;
+			for (int Index = 0; Index < Count; ++Index)
+			{
+				const int Kind = KindIndex(Case.Items[Index].Kind);
+				if (Kind >= 0 && Kind < EvidenceCount && static_cast<int>(Data.Evidence[Kind].Source) == Source
+					&& Weight[Index] > 0.f && (Best < 0 || Weight[Index] > Weight[Best]))
+				{
+					Best = Index;
+				}
+			}
+			if (Best >= 0)
+			{
+				Taken[Best] = true;
+				OutItems[Written++] = Case.Items[Best].Id;
+			}
+		}
+		// ...then the next strongest, whatever their source.
+		while (Written < Room)
+		{
+			int Best = -1;
+			for (int Index = 0; Index < Count; ++Index)
+			{
+				if (!Taken[Index] && Weight[Index] > 0.f && (Best < 0 || Weight[Index] > Weight[Best]))
+				{
+					Best = Index;
+				}
+			}
+			if (Best < 0)
+			{
+				break;
+			}
+			Taken[Best] = true;
+			OutItems[Written++] = Case.Items[Best].Id;
+		}
+		return Written;
+	}
+
+	FRuling JudgeWarrant(const FCase& Case, const FData& Data, EWarrant Type, const int* ItemIds, int Count, FLink Place)
+	{
+		FRuling Ruling;
+		Ruling.Type = Type;
+		Ruling.Place = Place;
+		Ruling.Result = ERuling::Denied;
+		Ruling.Reason = EReason::TooWeak;
+		const int TypeIndex = static_cast<int>(Type);
+		if (!Enabled(Data) || TypeIndex < 0 || TypeIndex >= WarrantCount || !Data.Warrants[TypeIndex].bActive)
+		{
+			return Ruling;
+		}
+		const FWarrantRow& Row = Data.Warrants[TypeIndex];
+		Ruling.Needed = LineStrength(Row.NeedsLine, Data);
+		Ruling.MinSources = Row.MinSources;
+		if (Row.bNamesPlace && (Place.Kind != ELinkKind::Place || !IsTied(Case, Place)))
+		{
+			Ruling.Reason = EReason::NoPlaceNamed;
+			return Ruling;
+		}
+
+		float Fresh[EvidenceCount] = {};
+		float Full[EvidenceCount] = {};
+		float WithTainted[EvidenceCount] = {};
+		const int Listed = ItemIds == nullptr ? 0 : ClampInt(Count, 0, MaxItems);
+		const int Shown = ClampInt(Listed, 0, MaxAffidavitItems);
+		for (int Index = 0; Index < Listed; ++Index)
+		{
+			// An item listed twice counts once.
+			bool bRepeat = false;
+			for (int Earlier = 0; Earlier < Index && !bRepeat; ++Earlier)
+			{
+				bRepeat = ItemIds[Earlier] == ItemIds[Index];
+			}
+			const FItem* Item = bRepeat ? nullptr : FindItem(Case, ItemIds[Index]);
+			float Weight = 0.f;
+			if (Item != nullptr)
+			{
+				const int Kind = KindIndex(Item->Kind);
+				const float Place01 = AffidavitWeight(Case, Row, Type, Place, *Item);
+				const float Counted = ItemValue(Case, Data, *Item, LiveView(Case), false);
+				const float AsIfIn = ItemValue(Case, Data, *Item, LiveView(Case), true);
+				Weight = Counted * Place01;
+				Fresh[Kind] += Weight;
+				Full[Kind] += Place01 > 0.f ? Counted : 0.f;
+				WithTainted[Kind] += AsIfIn * Place01;
+			}
+			if (Index < Shown)
+			{
+				Ruling.Items[Index] = ItemIds[Index];
+				Ruling.Weights[Index] = Weight;
+			}
+		}
+		Ruling.ItemCount = Shown;
+
+		const FBreakdown Split = Aggregate(Data, Fresh);
+		Ruling.Strength = Split.Total;
+		Ruling.Sources = Split.Sources;
+		if (Split.Total >= Ruling.Needed && Split.Sources >= Row.MinSources)
+		{
+			Ruling.Result = ERuling::Approved;
+			Ruling.Reason = EReason::None;
+			return Ruling;
+		}
+		const FBreakdown IfUntainted = Aggregate(Data, WithTainted);
+		const FBreakdown IfFresh = Aggregate(Data, Full);
+		if (IfUntainted.Total >= Ruling.Needed && IfUntainted.Sources >= Row.MinSources && IfUntainted.Total > Split.Total)
+		{
+			Ruling.Reason = EReason::Tainted;
+		}
+		else if (Split.Total >= Ruling.Needed)
+		{
+			Ruling.Reason = EReason::NotCorroborated;
+		}
+		else if (IfFresh.Total >= Ruling.Needed && IfFresh.Sources >= Row.MinSources)
+		{
+			Ruling.Reason = EReason::Stale;
+		}
+		else
+		{
+			Ruling.Reason = EReason::TooWeak;
+		}
+		Ruling.Result = Split.Total >= Clamp(Row.ComeBackShare, 0.f, 1.f) * Ruling.Needed && Ruling.Reason != EReason::Tainted
+			? ERuling::ComeBackWithMore : ERuling::Denied;
+		return Ruling;
+	}
+
+	FRuling RequestWarrant(FCase& Case, const FData& Data, EWarrant Type, const int* ItemIds, int Count, FLink Place)
+	{
+		const FRuling Ruling = JudgeWarrant(Case, Data, Type, ItemIds, Count, Place);
+		if (!Enabled(Data))
+		{
+			return Ruling;
+		}
+		if (Ruling.Result == ERuling::Approved)
+		{
+			FWarrant& Warrant = Case.Warrant;
+			Warrant = FWarrant{};
+			Warrant.bActive = true;
+			Warrant.Type = Type;
+			Warrant.Place = Place;
+			Warrant.ApprovedAtMinute = Case.Minute;
+			Warrant.ServeAtMinute = NextHourMinute(Case.Minute, Data.Rules.ServeHour);
+			const int TypeIndex = static_cast<int>(Type);
+			Warrant.ExpiresAtMinute = Warrant.ServeAtMinute + DaysToMinutes(ClampInt(Data.Warrants[TypeIndex].ValidDays, 1, 60));
+			Case.bHasApproved = true;
+			Case.LastApproved = Ruling;
+		}
+		else
+		{
+			Case.NextWarrantAtMinute = Case.Minute + DaysToMinutes(ClampInt(Data.Rules.RetryWarrantDays, 0, 60));
+		}
+		return Ruling;
+	}
+
+	FSearchResult ResolveSearch(FCase& Case, const FData& Data, const FSearch& Search)
+	{
+		FSearchResult Result;
+		if (!Enabled(Data))
+		{
+			return Result;
+		}
+		// The server checks the reason the officer gave (L24): a warrant must be
+		// the active search warrant for this place, and only a warrant, consent or
+		// plain view can open a door.
+		EBasis Basis = Search.Basis;
+		if (Basis == EBasis::Warrant)
+		{
+			FWarrant& Warrant = Case.Warrant;
+			if (Warrant.bActive && Warrant.Type == EWarrant::Search && SameLink(Warrant.Place, Search.Place)
+				&& Case.Minute <= Warrant.ExpiresAtMinute)
+			{
+				Warrant = FWarrant{};
+				Result.bUsedWarrant = true;
+				Case.bSearchedSinceOpen = true;
+			}
+			else
+			{
+				Basis = EBasis::NoBasis;
+			}
+		}
+		else if (Basis != EBasis::Consent && Basis != EBasis::PlainView)
+		{
+			Basis = EBasis::NoBasis;
+		}
+
+		FNewItem Record = OneLink(EEvidence::SearchRecord, Search.Place, Case.Minute);
+		Record.Strength = RowOf(Data, EEvidence::SearchRecord).Strength;
+		Record.Basis = Basis;
+		Result.SearchItem = AddItem(Case, Data, Record);
+
+		const auto Find = [&](EEvidence Kind, float Grams, std::int64_t Cents)
+		{
+			FNewItem Found = OneLink(Kind, Search.Place, Case.Minute);
+			Found.Strength = RowOf(Data, Kind).Strength;
+			Found.Grams = Grams;
+			Found.Cents = Cents;
+			Found.Basis = Basis;
+			Found.LedBy = Result.SearchItem;
+			const int Id = AddItem(Case, Data, Found);
+			if (Id != 0 && Result.FoundCount < MaxFindings)
+			{
+				Result.Found[Result.FoundCount++] = Id;
+			}
+		};
+		const float Grams = Clamp(Search.ProductGrams, 0.f, 1000000.f);
+		if (Grams > 0.f)
+		{
+			Find(EEvidence::ProductSeized, Grams, 0);
+		}
+		if (Search.bGrowFound)
+		{
+			Find(EEvidence::GrowSeized, 0.f, 0);
+		}
+		if (Search.bPackagingFound)
+		{
+			Find(EEvidence::PackagingSeized, 0.f, 0);
+		}
+		if (Search.CashCents > 0)
+		{
+			Find(EEvidence::CashSeized, 0.f, Search.CashCents);
+		}
+		if (Search.bPhoneFound)
+		{
+			Find(EEvidence::PhoneSeized, 0.f, 0);
+		}
+
+		if (Basis == EBasis::NoBasis)
+		{
+			ExcludeWithFruit(Case, Result.SearchItem, EExclusion::NoBasis);
+			Result.bThrownOut = true;
+		}
+		else if (Result.FoundCount == 0)
+		{
+			// Nothing there: the tips look wrong, and the detective has to start again.
+			Result.bEmpty = true;
+			const float Keep = 1.f - Clamp(Data.Rules.EmptySearchCutPercent, 0.f, 100.f) / 100.f;
+			const int Count = ItemCountOf(Case);
+			for (int Index = 0; Index < Count; ++Index)
+			{
+				FItem& Item = Case.Items[Index];
+				if (!Item.bWithCourt && Item.CaseNumber == Case.CaseNumber)
+				{
+					Item.Strength *= Keep;
+				}
+			}
+			const std::int64_t Wait = Case.Minute + DaysToMinutes(ClampInt(Data.Rules.RetryWarrantDays, 0, 60));
+			Case.NextWarrantAtMinute = Wait > Case.NextWarrantAtMinute ? Wait : Case.NextWarrantAtMinute;
+		}
+		Result.bCanArrest = Data.Rules.ProbableCauseAt > 0.f && Strength(Case, Data) >= Data.Rules.ProbableCauseAt;
+		return Result;
+	}
+
+	EChallenge ChallengeItem(FCase& Case, const FData& Data, int ItemId)
+	{
+		FItem* Item = FindItemMutable(Case, ItemId);
+		if (Item == nullptr || !Enabled(Data))
+		{
+			return EChallenge::NoSuchItem;
+		}
+		if (Item->Excluded != EExclusion::None)
+		{
+			return EChallenge::AlreadyOut;
+		}
+		if (Item->Custody == ECustody::Gap)
+		{
+			ExcludeWithFruit(Case, ItemId, EExclusion::CustodyGap);
+			return EChallenge::ThrownOut;
+		}
+		return EChallenge::Stands;
+	}
+
+	FArrestReport Arrest(FCase& Case, const FData& Data)
+	{
+		FArrestReport Report = BuildReport(Case, Data, LiveView(Case));
+		Report.bByWarrant = Case.bHasApproved;
+		if (Case.bHasApproved)
+		{
+			Report.Warrant = Case.LastApproved;
+		}
+		if (!Report.bHeld)
+		{
+			return Report;
+		}
+		// The case goes to court as it stands: each item keeps what it counts for
+		// now (with the lab's result assumed), and stops counting for a new case.
+		const int Count = ItemCountOf(Case);
+		for (int Index = 0; Index < Count; ++Index)
+		{
+			FItem& Item = Case.Items[Index];
+			if (Item.bWithCourt || Item.CaseNumber != Case.CaseNumber)
+			{
+				continue;
+			}
+			Item.Strength = ItemValue(Case, Data, Item, LiveView(Case), true, true);
+			Item.bWithCourt = true;
+			++Report.ItemsToCourt;
+		}
+		for (int Kind = 0; Kind < EvidenceCount; ++Kind)
+		{
+			Report.FadedAway[Kind] = Case.FadedAway[Kind];
+			Case.FadedAway[Kind] = 0;
+		}
+		++Case.Arrests;
+		++Case.CaseNumber;
+		Case.State = ECaseState::Leads;
+		Case.OpenedAtMinute = 0;
+		Case.ColdReviews = 0;
+		Case.Warrant = FWarrant{};
+		Case.NextWarrantAtMinute = 0;
+		Case.bHasApproved = false;
+		Case.LastApproved = FRuling{};
+		Case.bSearchedSinceOpen = false;
+		return Report;
+	}
+
+	FArrestReport CourtReview(const FCase& Case, const FData& Data, int CaseNumber)
+	{
+		return BuildReport(Case, Data, FView{ true, CaseNumber });
+	}
+
+	int Discovery(const FCase& Case, const FData& Data, int CaseNumber, FDiscoveryLine* Out, int MaxCount)
+	{
+		if (Out == nullptr)
+		{
+			return 0;
+		}
+		int Written = 0;
+		int Informants = 0;
+		const int Count = ItemCountOf(Case);
+		for (int Index = 0; Index < Count && Written < MaxCount; ++Index)
+		{
+			const FItem& Item = Case.Items[Index];
+			if (Item.CaseNumber != CaseNumber)
+			{
+				continue;
+			}
+			const FEvidenceRow& Row = RowOf(Data, Item.Kind);
+			FDiscoveryLine& Line = Out[Written++];
+			Line = FDiscoveryLine{};
+			Line.Item = Item.Id;
+			Line.Kind = Item.Kind;
+			Line.Source = Row.Source;
+			Line.From = Item.From;
+			Line.FeedIndex = Item.FeedIndex;
+			Line.Day = DayOf(Item.AddedAtMinute);
+			Line.Reports = Item.Reports;
+			Line.StrengthNow = ItemStrengthNow(Case, Data, Item);
+			Line.Grams = Item.Grams;
+			Line.Cents = Item.Cents;
+			Line.Basis = Item.Basis;
+			Line.Custody = Item.Custody;
+			Line.Excluded = Item.Excluded;
+			Line.LedBy = Item.LedBy;
+			Line.Informant = Row.Source == ESource::Informant ? ++Informants : 0;
+			Line.bConfirmed = Item.bConfirmed;
+			Line.bAwaitingLab = AwaitingLab(Case, Data, Item);
+		}
+		return Written;
+	}
+}

@@ -49,6 +49,10 @@ struct FELONIOUSSIM_API FGameRulesRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
 	FName MoneyRules;
 
+	/** Row name in DT_CaseRules (the case the police build: evidence, warrants and arrests), or None: the case file is off in this preset. None in the one-room demo; it arrives in stage 2. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
+	FName CaseRules;
+
 	/** Real minutes for one whole in-game day, night included. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Time")
 	float RealMinutesPerGameDay = 15.f;
