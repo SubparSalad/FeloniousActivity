@@ -1,0 +1,74 @@
+# The one-room demo's story
+
+*Suspected of everything. Convicted of nothing.*
+
+Ash just turned 18, got laid off from a warehouse job by a robot, and rents the cheapest studio in the Halcyon: unit 4B, weekly rent, cash only. Mom is off work after shoulder surgery with a hospital bill she won't talk about. A man who texts as "Plumber" leaves a starter kit in the closet and calls Ash "student." The demo is one room and a few weeks: grow, bag, sell through the chain lock, pay the rent, and find out whether Ash moves up or gets evicted.
+
+Every line is in [the demo script](demo-script.md), and the tables behind it are in [Data/Story](../../Data/Story/README.md). This page is the story bible: who's who, how the story unfolds, and how it ends.
+
+## The place
+
+- **Corvale**, a fictional city in Corvale County. The police are the Corvale County Sheriff's Office.
+- **The Halcyon**, a run-down building with a hopeful name. Ash is in **4B**, Doreen is in **4A**, the pipe leaks into **3B**, and the man in **3C** is, according to Doreen, almost certainly a murderer.
+- **Calder Street**, the next neighborhood over, where the moving-up ending sends Ash and where a rival crew is waiting. It's the stage 3 neighborhood, teased and never shown.
+
+## The cast
+
+| Who | Age | Voice | First needed |
+| --- | --- | --- | --- |
+| **Ash**, the main character | 18 | Dry, tired, funny under pressure. Nobody uses pronouns for Ash, so the character can be anyone. | v1 |
+| **Lenny**, regular | 58 | Long polite texts signed "- Lenny". Thinks LOL means lots of love. Has a signature knock. The heavy user whose life visibly slips. | v1 |
+| **Kai**, regular | 26 | Ash's old coworker, laid off by the same robot. lowercase hype. Loyal, talks too much, brings people. | v1 |
+| **Nadia**, regular | 41 | Paralegal. Full sentences, exact times, weighs everything. Her compliments are also warnings. | v1 |
+| **Mr. Pruitt**, landlord | 63 | MGMT on the phone, in capitals. In person, flat and tired, with a small dog named Lawsuit. Doesn't want to know; wants rent. | v1 texts, v2 at the door |
+| **Doreen**, neighbor in 4A | 67 | Retired mail carrier, true-crime podcasts, a cat named Sergeant. Becomes a lookout or a snitch. | v2 |
+| **Plumber**, the contact | 38 | All lowercase, numbered rules. Friendly until money is late. Had a student before Ash. | v3 |
+| **Mom**, on the phone | 44 | Warm, proud, funny, tired. Mostly voicemails, because Ash doesn't pick up. | v5 |
+
+Bit parts: **Sal** the real plumber, **Tobes** (Kai's too-curious plus-one), **Marjorie** (Lenny's sister), **Mitch** (a buyer with too many tells), **Deputy Coombs**, **Wren** (Nadia's bartender friend), an unknown number, and **R.**, who lived in 4B before Ash. Everyone is an adult.
+
+## How it unfolds
+
+The story is built from events, not a fixed clock, so it bends to whatever the grow speed and rent end up being. The days below are where things land with a weekly rent and a plant that's ready in under a week.
+
+**Week one: class is in session.** Plumber's texts teach the room one action at a time: the closet, the pot, the lamp's height, watering, sleeping to let it grow (v3). Mom leaves a voicemail about the haunted first apartment (v5). Doreen knocks with banana bread and a question about all the visitors (v2). The first harvest gets a name, Plumber gives Ash Lenny's number, and the first sale goes through the chain lock to a man with an envelope marked "plant money." Then a patrol car slows down outside (the first close call).
+
+**Week two: the regulars.** Kai finds out from Lenny at the bus stop and tells everybody, or only six people. Nadia texts with a window and weighs everything at home. Lenny asks to pay on the 1st. Kai brings Tobes, who wants to see the setup and pays with a fake bill. Mom asks what the new job is, and Ash lies. Pruitt notices the smell and the electric bill. Plumber's tuition comes due.
+
+**Week three: the building pushes back.** The pipe leaks and a real plumber has to come in. An inspection is announced and Ash has two days to make the apartment boring. Lenny's sister texts from his phone. A note in neat capitals says the building is spoken for. A box arrives that Plumber says not to open.
+
+**Then an ending.**
+
+## The endings
+
+| Ending | When | What happens | Version |
+| --- | --- | --- | --- |
+| **Moved up** | Every rent paid, the debt cleared and enough saved (the numbers are in the data tables) | Plumber offers two rooms and a basement on Calder Street. Doreen and Pruitt say goodbye in their own ways, Mom finds an envelope of cash marked "for the shoulder" and says she'll ask where it came from on Sunday, and an unknown number texts: *Calder is ours. see you soon.* | v6 |
+| **Evicted** | Rent still unpaid after the grace day | A notice to pay or quit on the door, then Pruitt at the door for the keys. Plumber texts about the debt, Mom says the couch pulls out, and Ash leaves a note under the floorboard for whoever's next: *Rent comes first. Every week.* | v6, with a plain one-line eviction screen in v1 |
+| **Caught** (the warning ending) | A deputy knocks and the grow is still visible when the door opens | A first offense: a court date, a fine and a record that follows Ash to every job application, plus what gave Ash away. The full game makes an arrest a new chapter; the demo restarts. | v2 |
+
+## Threads that pay off
+
+- **Plumber's last student.** The eviction notice taped inside the closet says *TELL PLUMBER*, crossed out. R.'s note under the floorboard says *Pay him early.* Plumber mentions a student who "wasn't on time." The rival's note says *finish your little semester.* An evicted Ash leaves a note of their own, and the cycle goes on.
+- **Lenny.** Funny at the start, on credit by the middle, and by the end his sister is texting from his phone. Ash decides whether to keep selling to him on the book. The game never laughs at him.
+- **Doreen.** Treat her kindly and she warns Ash about patrol cars. Brush her off and she counts the visitors and circles *FREQUENT SHORT VISITS* on the sheriff's flyer.
+- **Mom.** She never asks for money. She asks what the job is. Every answer Ash can give is a lie, and in the moving-up ending she's going to ask again on Sunday.
+
+## What version one needs
+
+Version one of the [demo plan](../one-room-demo.md) has no contact, landlord at the door, neighbor or police. Its lines are:
+
+- each regular's first order text and order texts, with the amount, the product's name and a time
+- each regular's knock and door lines through the chain, and their first visit
+- the haggle: an offer, then paying, meeting in the middle, or leaving
+- a light-bag grumble and a heavy-bag thank-you
+- MGMT's rent reminder the day before rent and a receipt after it
+- the naming prompt, the end-of-day summary lines and the plain eviction screen
+
+Everything else is written and marked with the version that first needs it.
+
+## Decisions for the director
+
+- **Ash's name.** Ash is the default and fits anyone. Stage 3's character creation (#82) can let players pick.
+- **The fronted ounce.** The data tables keep Plumber's fronted ounce for the full demo, so a first sale can happen before the first harvest. The dialogue works either way: if it's on, Plumber calls it *Plumber's Choice* and the door lessons come right after.
+- **Tobes.** Left ambiguous on purpose. Stage 2 can make him nobody, a rival's eyes or a future informant.

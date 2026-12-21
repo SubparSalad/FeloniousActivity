@@ -7,7 +7,7 @@ A game picks up thousands of files. These conventions keep them findable, and th
 ```text
 Content/
 ├── FeloniousActivity/        Everything made for this game
-│   ├── Core/                 Game mode, player controller, game state, save game
+│   ├── Core/                 Game mode, player controller, game state, save game, input
 │   ├── Characters/
 │   │   └── Player/
 │   ├── Growing/              Plants, pots, soil, lights, watering
@@ -46,6 +46,7 @@ Content/
 | `T_` | Texture, with a suffix for its kind: `_D` color, `_N` normal, `_ORM` packed masks | `T_Leaf_N` |
 | `NS_` | Niagara particle system | `NS_LampDust` |
 | `DA_` / `DT_` | Data asset / data table | `DA_Strain_Starter`, `DT_Prices` |
+| `IA_` / `IMC_` | Input action / input mapping context | `IA_Interact`, `IMC_Default` |
 | `E_` / `F_` | Enum / struct | `E_GrowthStage`, `F_PlantState` |
 | `MS_` / `SW_` | MetaSound / sound wave | `MS_PourWater`, `SW_Knock` |
 | `L_` | Level (map) | `L_Studio` |

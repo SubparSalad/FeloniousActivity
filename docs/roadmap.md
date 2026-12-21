@@ -12,15 +12,31 @@ Felonious Activity ships small and grows in updates. This is the release order f
 
 Grow one plant (#2, kept simple), weigh and bag it by hand (#68, #195), name it (#229), take an order by text and sell it (#22), and see the day's result (#230). Played solo, built so a second player can join later. The one-room demo ideas, #253 to #307, belong here, from the run-down studio and the closet grow to the knock at the door and the weekly rent.
 
-- [ ] Unreal project created and committed, with a gray-box room
-- [ ] A plant that grows through visible stages and responds to water and light
-- [ ] Harvest, weigh and bag by hand
-- [ ] Name the product
-- [ ] An order arrives by text; sell at the door
-- [ ] End-of-day summary: money, heat, close calls
-- [ ] Sleep to skip time and save
+The [one-room demo plan](one-room-demo.md) orders those ideas into six versions. Version one is this stage's build: 17 features in 22 build weeks after the learning months, then a tuning week and the fun check in week 24, with 2 spare weeks. Each feature there has a test that says when it's done.
+
+- [ ] Learning months: Unreal project created and committed, a character walking a gray-box space, a second player connected
+- [ ] Weeks 1 to 4: groundwork, the studio and its closet, pick up and use, time that passes
+- [ ] Weeks 5 to 9: a plant that grows through visible stages and responds to water and light
+- [ ] Weeks 10 to 13: harvest, weigh and bag by hand; name the product
+- [ ] Weeks 14 to 18: an order arrives by text; sell at the door; the cash jar
+- [ ] Weeks 19 to 22: weekly rent; end-of-day summary; sleep to skip time and save; sounds
+- [ ] Weeks 23 to 26: tuning, the fun check and 2 spare weeks
+
+The day's summary shows money in version one. Heat and close calls join it with demo version 2, the first version that has any.
 
 **Done when:** selling the first harvest is fun. This is the fun check.
+
+#### Later one-room demo versions
+
+The other 85 kept demo ideas wait for versions 2 to 6, about 44 build weeks in all. The recommendation is to fold each into the stage it already matches, so the dates below hold. Built straight after version one, they would move stage 2 to about month 19 and every later date by about 10 months. This is decided at the fun check.
+
+| Version | Theme | Size | Fits with |
+| --- | --- | --- | --- |
+| 2 | Someone is watching | about 12 weeks | Stage 2 |
+| 3 | Customers who remember | about 8 weeks | Stage 3 |
+| 4 | A better grower | about 10 weeks | Stage 3 and Update 1 |
+| 5 | A room that feels lived in | about 8 weeks | Stage 3 |
+| 6 | Ready to share | about 6 weeks | Stage 4 |
 
 ### Stage 2: Heat and AI cops
 

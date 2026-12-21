@@ -45,6 +45,7 @@ FeloniousActivity/
 ├── Content/          Game assets (stored with Git LFS)        │ added when the Unreal
 ├── Source/           C++ game code                            │ project is created
 ├── FeloniousActivity.uproject                                 ┘
+├── Data/             Game numbers as CSV files that Unreal imports as data tables
 ├── docs/             Roadmap, content rules, guides and patch notes
 ├── Tools/            Helper scripts: open the editor, build, repo checks, changelog drafts
 ├── CHANGELOG.md      Every notable change, newest first
@@ -60,6 +61,8 @@ Big binary files (Unreal assets, textures, audio, 3D models) are stored with [Gi
 2. Learn the save-test-commit loop: [Saving your work](docs/guides/saving-your-work.md)
 3. Keep files tidy as the game grows: [Naming and folders](docs/guides/naming-and-folders.md)
 
+New to Unreal? [Your first month](docs/guides/first-month/README.md) takes you through all three, session by session, and ends with a gray-box studio you can walk around. Alongside it: [Working with Claude](docs/guides/working-with-claude.md), [Unreal on Linux](docs/guides/unreal-on-linux.md), [Testing your work](docs/guides/testing-your-work.md) and [Unreal words](docs/guides/unreal-words.md).
+
 Day to day, from the repository folder:
 
 | Command | What it does |
@@ -67,7 +70,8 @@ Day to day, from the repository folder:
 | `bash Tools/open-editor.sh` | Opens the project in the Unreal Editor |
 | `bash Tools/build-editor.sh` | Compiles the C++ code (close the editor first) |
 | `bash Tools/generate-project-files.sh` | Refreshes the VS Code project after adding C++ files |
-| `bash Tools/check-repo.sh` | Checks big files are in Git LFS and nothing generated is committed |
+| `bash Tools/check-repo.sh` | Checks big files are in Git LFS and nothing generated is committed, and checks the data tables |
+| `python3 Tools/check-data.py` | Checks the data tables in `Data/` before you import them |
 | `bash Tools/draft-changelog.sh` | Drafts changelog lines from commit messages |
 
 ## Docs
@@ -76,6 +80,7 @@ Day to day, from the repository folder:
 | --- | --- |
 | [Design docs](docs/README.md) | Links to the full design doc, tech plan and research |
 | [Roadmap](docs/roadmap.md) | Release order, stage by stage |
+| [Game data](Data/README.md) | Every tunable number as a data table: what each file is, how to import it and how the numbers were chosen |
 | [Content rules](docs/content-rules.md) | The ten rules every feature, asset and line of dialogue must pass |
 | [Changelog](CHANGELOG.md) | What changed in the project, newest first |
 | [Patch notes](docs/patch-notes/README.md) | Player-facing notes for each build |
