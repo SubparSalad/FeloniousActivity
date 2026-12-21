@@ -461,14 +461,14 @@ SIM_TEST("the story's times hold: the inspection on its hour, the car in the aft
 SIM_TEST("before the evening, no two people can want your door at the same time")
 {
 	const FSetup& Setup = Full();
-	const int Evening = 18 * 60; // VisitFirstHour: from here on, the line at the door sorts it out
+	constexpr int Evening = 18 * 60; // VisitFirstHour: from here on, the line at the door sorts it out
 	for (size_t A = 0; A < Setup.Visits.size(); ++A)
 	{
 		for (size_t B = A + 1; B < Setup.Visits.size(); ++B)
 		{
 			const FVisit& One = Setup.Visits[A];
 			const FVisit& Two = Setup.Visits[B];
-			const auto WantsDoor = [Evening](const FVisit& Visit) { return (Visit.Spot == ESpot::Door || Visit.Spot == ESpot::Inside) && Visit.FromMinute < Evening; };
+			const auto WantsDoor = [](const FVisit& Visit) { return (Visit.Spot == ESpot::Door || Visit.Spot == ESpot::Inside) && Visit.FromMinute < Evening; };
 			if (WantsDoor(One) && WantsDoor(Two))
 			{
 				EXPECT_TRUE(One.ToMinute + One.WaitMinutes <= Two.FromMinute || Two.ToMinute + Two.WaitMinutes <= One.FromMinute,
