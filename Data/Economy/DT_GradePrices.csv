@@ -1,0 +1,6 @@
+Name,Version,PriceMultiplier,Notes
+Exotic,4,2.2,"Score 90 and up in the plant rules."
+Loud,4,1.5,"Score 75 to 89."
+Good,1,1.0,"Score 55 to 74. Every price in these tables is for Good product."
+Mids,4,0.7,"Score 35 to 54."
+Shake,4,0.4,"Under 35."

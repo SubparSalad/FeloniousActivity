@@ -34,6 +34,7 @@ The design docs are private for now, so these links open only for the project's 
 | [Unreal words](guides/unreal-words.md) | Every term the guides use, in plain words. |
 | [The demo story](story/demo-story.md) | The one-room demo's cast, how the story unfolds and its endings. |
 | [The demo script](story/demo-script.md) | Every line of the demo's dialogue, made from the tables in [Data/Story](../Data/Story/README.md). |
+| [Game data](../Data/README.md) | The data tables: prices, customers, rent, gear and heat, how to import them and how the numbers were chosen. |
 | [Patch notes](patch-notes/README.md) | Player-facing notes for each build, and the template. |
 
 ## Guides still to come
