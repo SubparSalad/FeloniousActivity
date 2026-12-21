@@ -9,7 +9,8 @@
 #   7. Getting caught stays fair: no arrest is a dead end (Tools/caught.py --check).
 #   8. The docs match the repository: links, file names and test counts (Tools/check-docs.py).
 #   9. The rival crews still keep their design rules (Tools/turf.py --check).
-# Checks 1 to 4 look at the last commit (HEAD); checks 5 to 9 read the files in the folder.
+#   10. Everything a player reads can be translated later (Tools/check-text.py).
+# Checks 1 to 4 look at the last commit (HEAD); checks 5 to 10 read the files in the folder.
 # Run it before pushing: bash Tools/check-repo.sh
 # GitHub runs it on every push and pull request.
 
@@ -95,6 +96,10 @@ if [[ -d Data ]]; then
     fi
     # 9. Twelve weeks beside each rival crew (docs/rivals.md).
     if [[ -f Data/Rivals/DT_RivalCrews.csv ]] && ! python3 Tools/turf.py --check; then
+      problems=$((problems + 1))
+    fi
+    # 10. Everything a player reads can be translated later (docs/translation.md).
+    if ! python3 Tools/check-text.py; then
       problems=$((problems + 1))
     fi
   else

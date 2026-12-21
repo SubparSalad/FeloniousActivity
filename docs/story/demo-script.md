@@ -3924,7 +3924,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **DebtReminder** · phone text · v4
 
 - {Debt} by day {DebtDueDay}. i'm not reminding you. i'm just saying numbers
-- tuition. {DaysLeft} days
+- tuition. day {DebtDueDay}
 
 **DebtLate** · phone text · v4
 
@@ -4399,7 +4399,6 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 - **{Bribe}** What Sal wants to forget the closet. *From: DT_GameRules.*
 - **{BuybackPrice}** What Plumber pays for the whole harvest. *From: the harvest weight times ContactBuysPerGramUSD in DT_GameRules.*
 - **{Customer}** The name of the regular a note or a calendar line is about. *From: DisplayName in DT_Customers (version 3).*
-- **{DaysLeft}** Days until the debt is due. *From: the debt.*
 - **{DaysSurvived}** Days played before the ending. *From: the clock.*
 - **{Debt}** What Ash owes Plumber for the front. *From: FrontedDebtUSD in DT_GameRules.*
 - **{DebtDueDay}** The day the debt is due. *From: DT_GameRules.*

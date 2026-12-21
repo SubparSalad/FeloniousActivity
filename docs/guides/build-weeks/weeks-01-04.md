@@ -248,6 +248,8 @@ The first month made `IA_Interact` on E. Using what you hold and adjusting get t
 1. In the folder where `IA_Interact` lives, right-click → **Input → Input Action**, named `IA_UseHeld`, **Value Type** **Digital (bool)**.
 2. Another, `IA_Adjust`, with **Value Type** **Axis1D (float)**. The lamp uses it in week 9.
 3. Open the mapping context that lists `IA_Interact` (the screen design calls it `IMC_Room`; keep your template's name if you like). Map `IA_UseHeld` to **Left Mouse Button** and `IA_Adjust` to **Mouse Wheel Axis**. Save.
+4. **Let the arrow keys walk too.** In the same mapping context, under `IA_Move`, add four more keys with **+**: **Up**, **Down**, **Left** and **Right**. Give each the same **Modifiers** as the letter it copies (Up like W, Left like A, Down like S, Right like D). Left-handed testers and anyone with a French keyboard will thank you.
+5. **Give each action a name a player could read,** so a later version can offer key changing without redoing this. Open `IA_Interact`, `IA_UseHeld` and `IA_Adjust` one at a time. Under **User Settings**, choose **Player Mappable Key Settings**, and fill in **Name** (`Interact`, `UseHeld`, `Adjust`; these never change) and **Display Name** (`Pick up, open, put down`; `Use what you hold`; `Adjust`). Nothing looks different yet. [Why](../../settings-and-accessibility.md#changing-keys).
 
 ### Part 3: Ask Claude for using and putting down
 
@@ -261,10 +263,14 @@ The first month made `IA_Interact` on E. Using what you hold and adjusting get t
 
 The game has almost no HUD: a dot to aim with, the look-at prompt, and captions. The [screen design](../../ui/README.md#1-the-rooms-hud) has a picture and the steps; this part follows them.
 
-1. In `Content/FeloniousActivity/UI/`, make the three widgets from the screen design's **Build it in UMG** steps 1 to 3: `WBP_HUD` with the dot, `WBP_InteractPrompt` with the key glyph, the verb and a hint line underneath, and `WBP_Captions` with its `ShowLine` function. Plain text for the key (`E`, `LMB`) is fine until glyph images exist.
-2. In your player controller Blueprint, **Event BeginPlay** → **Is Local Controller** → **Branch** → **True** → **Create Widget** (`WBP_HUD`) → **Add to Viewport**. Store it in a variable `HUD`. Only the player's own PC makes widgets: the server never makes one for a client.
-3. Feed the prompt from the look-at trace: a looping **Set Timer by Event** every 0.1 seconds that calls `FindThingInReach` (from the first month's week 2). If the hit actor **Does Implement Interface** `BPI_Usable`, call its **Get Use Prompt** with the player and the held item, and show it: the key (`LMB` when **Action** is `UseHeld` or `HoldUse`, `Wheel` when it's `Adjust`, otherwise `E`, with a ring that fills while the key is held for the two `Hold` actions), the **Verb**, and when **Can Use Now** is off, the **Reason** in grey. Only set the widget's text when the thing looked at, or its answer, changed. Hide the prompt when nothing usable is in reach.
-4. Ask Claude to remove the week 2 stand-in text in the top left, now that the HUD shows the prompt.
+Steps 1 and 2 come first because every later screen builds on them. Changing them in week 20 would mean redoing a dozen screens.
+
+1. **Font size.** **Edit → Project Settings → Engine → User Interface**, under **UMG Fonts**, set **Font Resolution** to **72**. Now size 24 in a widget is the same size as 24 in the design's pictures. At Unreal's old default of 96, everything comes out a third bigger.
+2. **One text widget for the whole game.** Ask Claude to make the small enum `EFATextRole` (Small, Body, Caption, Title), then make `WBP_Text` in `UI/Common/`: one **Text** block, a variable `Role`, and in **Event Pre Construct** a **Switch** on `Role` that sets the size to 20, 24, 28 or 40. From here on, use `WBP_Text` wherever a player reads something, never a plain Text block. The **Text size** setting in week 23 then works on every screen at once. [Why](../../settings-and-accessibility.md#week-3-before-the-first-widget).
+3. In `Content/FeloniousActivity/UI/`, make the three widgets from the screen design's **Build it in UMG** steps 1 to 3: `WBP_HUD` with the dot, `WBP_InteractPrompt` with the key glyph, the verb and a hint line underneath, and `WBP_Captions` with its `ShowLine` function. Plain text for the key (`E`, `LMB`) is fine until glyph images exist, but the key comes from a variable, never typed into the widget.
+4. In your player controller Blueprint, **Event BeginPlay** → **Is Local Controller** → **Branch** → **True** → **Create Widget** (`WBP_HUD`) → **Add to Viewport**. Store it in a variable `HUD`. Only the player's own PC makes widgets: the server never makes one for a client.
+5. Feed the prompt from the look-at trace: a looping **Set Timer by Event** every 0.1 seconds that calls `FindThingInReach` (from the first month's week 2). If the hit actor **Does Implement Interface** `BPI_Usable`, call its **Get Use Prompt** with the player and the held item, and show it: the key (`LMB` when **Action** is `UseHeld` or `HoldUse`, `Wheel` when it's `Adjust`, otherwise `E`, with a ring that fills while the key is held for the two `Hold` actions), the **Verb**, and when **Can Use Now** is off, the **Reason** in grey (`#9299A6`; a darker grey is hard to read on the dark panel). Only set the widget's text when the thing looked at, or its answer, changed. Hide the prompt when nothing usable is in reach.
+6. Ask Claude to remove the week 2 stand-in text in the top left, now that the HUD shows the prompt.
 
 The first-use hint line and sound captions come later: the hint is counted in the settings save (weeks 20 and 21), and sound captions are a setting.
 
@@ -314,6 +320,8 @@ The game uses Esc to back out of every screen and to pause. In the editor, Esc s
 - [ ] Putting it down never leaves it inside a wall, the table or the floor
 - [ ] Picking up and using pass the [network check](README.md#every-features-network-check)
 - [ ] Esc opens the pause menu, which pauses solo play but not a two-player game
+- [ ] The arrow keys walk as W A S D do
+- [ ] Every piece of text on screen is a `WBP_Text`: changing its Body size changes them all
 
 **Commits:** `art: swap in the gray-box watering can`, `feature: put things down where you look, and use what you hold on things`, `feature: a dot and a prompt that say what E and the mouse will do`, `feature: a pause menu`, `tools: add a test block for trying use actions`.
 
