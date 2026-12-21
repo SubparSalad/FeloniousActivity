@@ -51,14 +51,33 @@ Every one of these is a number in a CSV in `Data/`. Change one at a time, check,
 
 ### Settings, before the testers come
 
-Testers will want to change the look speed and the volume. The [settings screen](../../ui/README.md#11-settings) is built now, on its own branch, `mcp/settings`, so it doesn't mix with the balance commits.
+Testers will want to change the look speed and the volume, and some will need bigger text or captions for sounds. The [settings screen](../../ui/README.md#11-settings) is built now, on its own branch, `mcp/settings`, so it doesn't mix with the balance commits. The whole list, with what each one does in Unreal, is in [Settings and accessibility](../../settings-and-accessibility.md#every-setting).
+
+The settings are rows in a table, so you build one row widget, not 21 rows.
 
 1. Ask Claude:
 
-   > Build the settings screen from docs/ui/README.md screen 11: WBP_Settings with its four tabs, every change applied at once, saved in SG_Settings (from weeks 20 and 21), never in the run's save. The Display tab uses Get Game User Settings, offers FSR for upscaling and nothing NVIDIA-only, and undoes a resolution or window change after 10 seconds unless I keep it. Add the hold-to-use Toggle option and the interaction hints option. Make the parts work and leave the layout to me.
+   > Build the version one settings screen from docs/settings-and-accessibility.md and docs/ui/README.md screen 11. Add the row structs from Data/row-structs.md for DT_Settings and DT_SettingOptions. WBP_Settings has four tabs and adds one WBP_SettingRow for each row of DT_Settings with that Tab whose Version is no higher than DemoVersion in DT_GameRules; WBP_SettingRow shows a slider, a choice or a button depending on Kind. Every change applies at once through one Apply Setting function with a case for each row, and prints a red warning for a row it doesn't know. Values are saved where the Store column says: in SG_Settings from weeks 20 and 21, or in Get Game User Settings, never in the run's save. A window or resolution change undoes itself after 10 seconds unless I keep it. TextSize changes every WBP_Text at once, and the four volumes move their Sound Classes from week 22. For upscaling leave Unreal's own TSR on, as the doc explains; nothing NVIDIA-only. Make the parts work and leave the layout to me.
 
-2. Lay out `WBP_Settings` from the picture, and add **Settings** to the pause menu and the title screen.
-3. **Test it:** each setting changes something you can see or hear; settings survive a restart and a **New run**; a bad resolution undoes itself.
+2. Import `DT_Settings` (row type `SettingRow`) and `DT_SettingOptions` (`SettingOptionRow`) from `Data/UI/`.
+3. Lay out `WBP_Settings` and `WBP_SettingRow` from the picture, and add **Settings** to the pause menu and the title screen.
+4. **Test it** with [the settings doc's list](../../settings-and-accessibility.md#how-to-test-it). The ones not to skip:
+   - Each setting changes something you can see or hear, and survives a restart and a **New run**.
+   - Pick another resolution and touch nothing: it goes back after 10 seconds.
+   - **Text size: Largest**, then open every screen. Nothing is cut off and nothing overlaps.
+   - **Press on and off**: water the plant, seal a bag and go to sleep without holding a button.
+   - Two players: changing a setting in one window leaves the other alone.
+5. Now that every menu exists, run [the ten-minute translation check](../../translation.md#week-14-a-ten-minute-check-that-everything-has-a-key) again.
+
+**If it doesn't work:**
+
+| You see | Try |
+| --- | --- |
+| A red warning naming a setting | `Apply Setting` has no case for that row. Give Claude the name |
+| The music, or room and street, slider does nothing | No sound uses that group yet: they come with [week 22's optional Part 5](weeks-19-22.md#week-22-satisfying-sounds). Until then, set that row's `Version` to 2 in `Data/UI/DT_Settings.csv` and reimport, and the slider goes away |
+| Brightness does nothing | Expected: it's the one setting nobody has been able to confirm in 5.9. The doc has [a second way to try](../../settings-and-accessibility.md#what-hasnt-been-tested) |
+| Fullscreen flickers or goes black | Delete the `WindowMode_Fullscreen` row from `Data/UI/DT_SettingOptions.csv` and reimport. Borderless is enough |
+| One piece of text ignores Text size | It's a plain Text block. Swap it for `WBP_Text` |
 
 **Done when:**
 
@@ -78,7 +97,7 @@ Testers will want to change the look speed and the volume. The [settings screen]
 ### Get ready (an evening)
 
 1. **A packaged build.** In the editor, **Platforms → Linux → Package Project**, into a folder outside the repository such as `~/Dev/Builds/FunCheck`. Run the `.sh` inside it once yourself to check it starts, plays, and saves to `~/.config/Epic/FeloniousActivity/Saved/SaveGames/Felonious/`. A packaged build is closer to what players get than the editor, and the sim readout and test keys should be gone in it: check. It runs on a Steam Deck too.
-2. **A fresh save for each tester:** before each one, delete `~/.config/Epic/FeloniousActivity/Saved/SaveGames/Felonious/`.
+2. **A fresh save for each tester:** before each one, delete `~/.config/Epic/FeloniousActivity/Saved/SaveGames/Felonious/`, and `Settings.sav` beside it. The settings file also remembers which first-use hints were seen, so without this the second tester gets none. Then open Settings with them for a minute before they start: text size, sound captions and look speed are theirs to choose.
 3. **A notes sheet** with the four questions below and room for the time of each first (sprout, harvest, text, sale, rent), whether they had looked at the plant before the day summary's first line about it, and anything they said out loud.
 4. **The testers:** three adults who haven't seen the game or heard you describe it in detail. They don't need to play many games.
 

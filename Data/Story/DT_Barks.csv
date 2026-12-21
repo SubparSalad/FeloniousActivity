@@ -566,7 +566,7 @@ Plumber_Checkin_02,Plumber,Checkin,Text,you eating? not my business. you're my b
 Plumber_Checkin_03,Plumber,Checkin,Text,slow day? slow days are how you know nobody's looking,3,
 Plumber_Buyback_01,Plumber,Buyback,Text,"harvest's in? i'll take it all for {BuybackPrice}. less money, no knocking. offer stands till sundown",4,
 Plumber_DebtReminder_01,Plumber,DebtReminder,Text,{Debt} by day {DebtDueDay}. i'm not reminding you. i'm just saying numbers,4,
-Plumber_DebtReminder_02,Plumber,DebtReminder,Text,tuition. {DaysLeft} days,4,
+Plumber_DebtReminder_02,Plumber,DebtReminder,Text,tuition. day {DebtDueDay},4,
 Plumber_DebtLate_01,Plumber,DebtLate,Text,"you're late, student. late is a habit. don't start habits",4,
 Mom_Missed_01,Mom,Missed,Voicemail,"Hi, it's me again. Not calling about anything. Just calling. Call me back.",5,
 Mom_Missed_02,Mom,Missed,Voicemail,It's Mom. I made too much soup. That's the whole message. Love you.,5,

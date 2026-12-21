@@ -12,13 +12,20 @@ screen is a change here followed by one command:
 
 It rewrites every file in docs/ui/wireframes/. Only the Python standard
 library is used. The numbers on the screens are examples taken from the
-version one data tables (Data/), not live values.
+version one data tables (Data/), not live values. The settings screen reads its
+rows from Data/UI/DT_Settings.csv, so the picture always matches the table.
+
+Two rules are built in, from docs/settings-and-accessibility.md: no text a player
+reads is smaller than MIN_TEXT, and good and bad news never differ by green and
+red alone.
 """
 
+import csv
 from pathlib import Path
 from xml.sax.saxutils import escape
 
-OUT = Path(__file__).resolve().parent.parent / "docs" / "ui" / "wireframes"
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "docs" / "ui" / "wireframes"
 
 W, H = 1920, 1080          # the screen, in UMG's 1080p design pixels
 HEADER = 96                # title band above the screen
@@ -35,14 +42,17 @@ WORLD_LABEL = "#a3abb7"
 PANEL = "#101215"
 TEXT = "#f3f1ec"
 DIM = "#a7adb6"
-FAINT = "#6b7280"
+FAINT = "#9299a6"
 PAPER = "#eee7d8"
 INK = "#26221c"
 FOCUS = "#f2b134"
-GOOD = "#7cc48b"
+GOOD = "#6fb7e9"        # blue, not green: about 1 man in 12 can't tell green from the red below
 BAD = "#e8836b"
 NOTE = "#e0457b"
-LATER = "#7a8597"
+LATER = "#8d98aa"
+MONEY = "#7cc48b"       # banknotes in the room
+
+MIN_TEXT = 20           # px at 1080p: about 15 px on a Steam Deck's 1280 x 800 screen
 
 
 def esc(s):
@@ -97,6 +107,8 @@ class Screen:
         self.add(f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{stroke}" stroke-width="{sw}"{d}/>')
 
     def text(self, x, y, s, size=24, fill=TEXT, weight=400, anchor="start", family=FONT, italic=False, opacity=1):
+        if size < MIN_TEXT and fill != WORLD_LABEL:
+            raise ValueError(f"{self.slug}: '{s}' is {size} px. Players can't read under {MIN_TEXT} px on a Steam Deck.")
         st = ' font-style="italic"' if italic else ""
         o = f' opacity="{opacity}"' if opacity != 1 else ""
         self.add(f'<text x="{x}" y="{y}" font-family="{family}" font-size="{size}" font-weight="{weight}" '
@@ -121,13 +133,13 @@ class Screen:
 
     def key(self, x, y, label, pad=False, h=34):
         """A key or button glyph. Returns its width. Gamepad glyphs are pills with a ring."""
-        w = max(h, int(text_width(label, 17, 700)) + 18)
+        w = max(h, int(text_width(label, 20, 700)) + 16)
         if pad:
             self.rect(x, y, w, h, "#2a2e35", TEXT, h // 2, 2)
-            self.text(x + w / 2, y + h * 0.68, label, 17, TEXT, 700, "middle")
+            self.text(x + w / 2, y + h * 0.71, label, 20, TEXT, 700, "middle")
         else:
             self.rect(x, y, w, h, TEXT, "none", 6)
-            self.text(x + w / 2, y + h * 0.68, label, 17, INK, 700, "middle")
+            self.text(x + w / 2, y + h * 0.71, label, 20, INK, 700, "middle")
         return w
 
     def hint(self, x, y, keys, verb, pad_keys=None, size=22, fill=TEXT):
@@ -150,7 +162,7 @@ class Screen:
         colour = FAINT if disabled else TEXT
         if sub:
             self.text(x + 24, y + h / 2 - 2, label, size, colour, 600)
-            self.text(x + 24, y + h / 2 + 26, sub, 18, DIM)
+            self.text(x + 24, y + h / 2 + 28, sub, 20, DIM)
         else:
             self.text(x + 24, y + h / 2 + size * 0.36, label, size, colour, 600)
 
@@ -244,7 +256,7 @@ def room_hud():
     s.world(1560, 420, 160, 300, "Plant: leaves and soil")
     s.world(900, 330, 380, 40, "Shelf")
     s.world(1040, 220, 100, 110, "Cash jar")
-    s.rect(1052, 280, 76, 46, "#7cc48b", "none", 6, opacity=0.6)
+    s.rect(1052, 280, 76, 46, MONEY, "none", 6, opacity=0.6)
     s.world(560, 620, 640, 60, "Table")
     s.world(640, 575, 120, 44, "Phone")
     s.rect(652, 583, 96, 28, "#cfe3ff", "none", 6, opacity=0.9)  # lit screen: a new text
@@ -257,7 +269,7 @@ def room_hud():
     s.rect(W / 2 + 28, H / 2 + 80, 420, 40, PANEL, "none", 10, opacity=0.6)
     s.text(W / 2 + 44, H / 2 + 107, "Esc or right click puts it back", 20, DIM)
     s.rect(W / 2 - 300, 980, 600, 52, PANEL, "none", 10, opacity=0.7)
-    s.text(W / 2, 1014, "[Phone buzzes]", 24, DIM, anchor="middle", italic=True)
+    s.text(W / 2, 1016, "[Phone buzzes]", 28, DIM, anchor="middle", italic=True)
     # States of the look-at prompt, as an inset.
     s.rect(40, 450, 470, 300, "#1b1e24", NOTE, 12, 2, dash="8 6")
     s.text(60, 482, "Prompt states (one at a time)", 20, NOTE, 700)
@@ -266,7 +278,7 @@ def room_hud():
     s.circle(84, 640, 17, "none", FOCUS, 5, dash="70 50")
     s.text(110, 648, "Hold: the ring fills", 20, DIM)
     s.rect(60, 680, 430, 46, "#262a31", "#3a3f47", 8)
-    s.text(76, 710, "E  Plant seed   ·   Needs soil first", 21, FAINT)
+    s.text(76, 711, "E  Plant seed   ·   Needs soil first", 22, FAINT)
     s.callout(1, W / 2 - 60, H / 2 - 60, (W / 2, H / 2))
     s.callout(2, W / 2 + 400, H / 2 + 10)
     s.callout(3, W / 2 + 480, H / 2 + 100)
@@ -286,7 +298,7 @@ def room_hud():
     s.note("Plant: no meters. Droop, yellowing, burnt tips, stretch and dark soil come from the plant's look data.")
     s.note("Phone: a new text lights the screen in the world and plays the buzz. Nothing pops up on screen.")
     s.note("Window: daylight and street light tell the time of day.")
-    s.note("The four prompt states: plain, hold (a ring fills while held), first-use hint, and blocked (greyed, with the reason). Never a silent fail.")
+    s.note("The four prompt states: plain, hold (a ring fills while held), first-use hint, and blocked (greyed but still easy to read, with the reason). Never a silent fail.")
     return s
 
 
@@ -299,50 +311,53 @@ def phone_messages():
     hx, hy, hw, hh = s.phone(120, 150, 380, 730)
     s.text(hx + hw / 2, hy + 130, "7:42", 72, TEXT, 300, "middle")
     s.text(hx + hw / 2, hy + 170, "Thursday · Day 4", 22, DIM, anchor="middle")
-    s.rect(hx + 20, hy + 200, hw - 40, 110, "#2a2e35", "none", 18)
-    s.text(hx + 40, hy + 236, "Lenny · now", 19, DIM, 600)
-    s.para(hx + 40, hy + 266, "Good evening. A quarter of the Kevin please...", 20, hw - 90)
+    s.rect(hx + 20, hy + 200, hw - 40, 126, "#2a2e35", "none", 18)
+    s.text(hx + 40, hy + 236, "Lenny · now", 20, DIM, 600)
+    s.para(hx + 40, hy + 268, "Good evening. A quarter of the...", 24, hw - 80)
     s.rect(hx + 40, hy + 350, 120, 120, "#2f6f4f", "none", 26)
     s.text(hx + 100, hy + 420, "Texts", 22, TEXT, 600, "middle")
     s.circle(hx + 152, hy + 358, 16, BAD)
-    s.text(hx + 152, hy + 365, "1", 18, "#fff", 700, "middle")
+    s.text(hx + 152, hy + 366, "1", 20, INK, 700, "middle")
     s.rect(hx + 184, hy + 350, 120, 120, "#6a5a2f", "none", 26)
     s.text(hx + 244, hy + 420, "Price", 22, TEXT, 600, "middle")
     for i, name in enumerate(["Voicemail", "Calendar", "Notes"]):
         s.rect(hx + 40 + i * 100, hy + 500, 84, 84, "none", LATER, 20, 2, dash="6 6")
-        s.text(hx + 82 + i * 100, hy + 610, name, 15, LATER, anchor="middle")
-    s.text(hx + hw / 2, hy + 640, "version 3 apps", 16, LATER, anchor="middle", italic=True)
+        s.text(hx + 82 + i * 100, hy + 610, name, 20, LATER, anchor="middle")
+    s.text(hx + hw / 2, hy + 640, "version 3 apps", 20, LATER, anchor="middle", italic=True)
     # The conversation, as it opens.
     px, py, pw, ph = s.phone(980, 40, 540, 1000)
     s.status_bar(px, py, pw)
     s.text(px + 34, py + 110, "‹  Lenny", 30, TEXT, 700)
     s.line(px, py + 134, px + pw, py + 134, "#2a2e35", 2)
     y = py + 168
-    s.text(px + pw / 2, y, "Yesterday 6:10 PM", 17, FAINT, anchor="middle")
-    s.rect(px + 30, y + 16, 400, 108, "#2a2e35", "none", 22)
-    s.para(px + 50, y + 52, "That's all right. I'll survive. Probably. LOL - Lenny", 21, 360, DIM)
-    s.text(px + 300, y + 112, "Declined", 16, FAINT)
-    y += 160
-    s.text(px + pw / 2, y, "Today 7:41 PM", 17, FAINT, anchor="middle")
-    s.rect(px + 30, y + 16, 440, 170, "#2a2e35", "none", 22)
-    s.para(px + 50, y + 52, "Good evening. A quarter of the Kevin please, around 8 p.m. Same knock. I've been practicing the knock - Lenny", 21, 400)
+    s.text(px + pw / 2, y, "Yesterday 6:10 PM", 20, FAINT, anchor="middle")
+    s.rect(px + 30, y + 14, 444, 90, "#2a2e35", "none", 22)
+    s.para(px + 50, y + 48, "That's all right. I'll survive. Probably. LOL - Lenny", 24, 420, DIM)
+    s.text(px + 474, y + 128, "Declined", 20, FAINT, anchor="end")
+    y += 162
+    s.text(px + pw / 2, y, "Today 7:41 PM", 20, FAINT, anchor="middle")
+    s.rect(px + 30, y + 14, 444, 154, "#2a2e35", "none", 22)
+    s.para(px + 50, y + 48, "Good evening. A quarter of the Kevin please, around 8 p.m. Same knock. I've been practicing the knock - Lenny", 24, 420)
     # Order card.
-    cy = y + 206
-    s.rect(px + 30, cy, pw - 60, 210, "#20242b", FOCUS, 18, 2)
-    s.text(px + 54, cy + 40, "Order", 18, FOCUS, 700)
+    cy = y + 184
+    s.rect(px + 30, cy, pw - 60, 232, "#20242b", FOCUS, 18, 2)
+    s.text(px + 54, cy + 40, "Order", 20, FOCUS, 700)
     s.text(px + 54, cy + 76, "A quarter · 7 g", 28, TEXT, 700)
-    s.text(px + 54, cy + 110, "Knocks around 8 p.m.  ·  Your price $70", 21, DIM)
-    s.button(px + 54, cy + 132, 196, 60, "Accept", focused=True, primary=True, size=24)
-    s.button(px + 270, cy + 132, 196, 60, "Decline", size=24)
+    s.text(px + 54, cy + 108, "Around 8 p.m.", 24, DIM)
+    s.text(px + 54, cy + 140, "$70 at your price", 24, DIM)
+    s.button(px + 54, cy + 156, 196, 60, "Accept", focused=True, primary=True, size=24)
+    s.button(px + 270, cy + 156, 180, 60, "Decline", size=24)
     # Other threads, collapsed.
-    ty = cy + 240
-    s.text(px + 34, ty, "Other texts", 18, FAINT, 700)
-    s.text(px + 34, ty + 36, "MGMT   RENT IS DUE TOMORROW. $160. CASH.", 19, DIM, family=MONO)
-    s.text(px + 34, ty + 70, "Kai     big day today. jk nothing happened...", 19, DIM)
+    ty = cy + 262
+    s.text(px + 34, ty, "Other texts", 20, FAINT, 700)
+    s.text(px + 34, ty + 34, "MGMT", 24, DIM, 700)
+    s.text(px + 120, ty + 34, "RENT IS DUE TOMORROW...", 24, DIM, family=MONO)
+    s.text(px + 34, ty + 68, "Kai", 24, DIM, 700)
+    s.text(px + 120, ty + 68, "big day today. jk...", 24, DIM)
     # Footer hints.
     s.line(px, py + ph - 70, px + pw, py + ph - 70, "#2a2e35", 2)
     s.hint(px + 30, py + ph - 54, ["Esc"], "Put down", ["B"], 20)
-    s.hint(px + 290, py + ph - 54, ["Click"], "Choose", ["A"], 20)
+    s.hint(px + 268, py + ph - 54, ["Click"], "Choose", ["A"], 20)
     s.callout(1, 940, 90)
     s.callout(2, px + pw + 44, py + 46)
     s.callout(3, px + pw + 40, y + 90)
@@ -374,18 +389,18 @@ def phone_price():
     s.line(px, py + 134, px + pw, py + 134, "#2a2e35", 2)
     s.text(px + pw / 2, py + 200, "Your price per gram", 22, DIM, anchor="middle")
     s.text(px + pw / 2, py + 300, "$10.00", 96, TEXT, 700, "middle")
-    s.text(px + pw / 2, py + 340, "Now: $9.00", 20, FAINT, anchor="middle")
+    s.text(px + pw / 2, py + 340, "Now: $9.00", 24, FAINT, anchor="middle")
     # Slider.
     sy = py + 380
     s.rect(px + 50, sy, pw - 100, 10, "#3a3f47", "none", 5)
     knob = px + 50 + (10 - 4) / (30 - 4) * (pw - 100)
     s.rect(px + 50, sy, knob - px - 50, 10, FOCUS, "none", 5)
     s.circle(knob, sy + 5, 20, TEXT, FOCUS, 4)
-    s.text(px + 50, sy + 50, "$4", 18, FAINT)
-    s.text(px + pw - 50, sy + 50, "$30", 18, FAINT, anchor="end")
+    s.text(px + 50, sy + 50, "$4", 20, FAINT)
+    s.text(px + pw - 50, sy + 50, "$30", 20, FAINT, anchor="end")
     s.button(px + 50, sy + 80, 90, 64, "−", size=34)
     s.button(px + pw - 140, sy + 80, 90, 64, "+", size=34)
-    s.text(px + pw / 2, sy + 122, "25¢ a step", 18, FAINT, anchor="middle")
+    s.text(px + pw / 2, sy + 122, "25¢ a step", 20, FAINT, anchor="middle")
     # What each bag costs.
     ty = sy + 180
     s.text(px + 40, ty, "A bag at this price", 20, DIM, 700)
@@ -398,7 +413,7 @@ def phone_price():
         s.text(px + 340, y, price, 26, TEXT, 700, "end")
         s.text(px + pw - 40, y, street, 22, FAINT, anchor="end")
     s.button(px + 40, ty + 206, pw - 80, 70, "Set price", focused=True, primary=True)
-    s.text(px + pw / 2, ty + 306, "Applies to the next knock", 18, FAINT, anchor="middle")
+    s.text(px + pw / 2, ty + 306, "Applies to the next knock", 20, FAINT, anchor="middle")
     s.line(px, py + ph - 70, px + pw, py + ph - 70, "#2a2e35", 2)
     s.hint(px + 24, py + ph - 54, ["Esc"], "Back", ["B"], 20)
     s.hint(px + 230, py + ph - 54, ["Wheel"], "Change", ["D-pad"], 20)
@@ -434,18 +449,19 @@ def scale_station():
     for i, lbl in enumerate(["Kevin · 3.5 g", "Kevin · 7 g"]):
         s.rect(1330 + i * 210, 540, 190, 190, "#d8dde4", "#8f98a5", 10)
         s.rect(1350 + i * 210, 640, 150, 60, PAPER, "none", 6)
-        s.text(1425 + i * 210, 667, lbl.split(" · ")[0], 18, INK, 700, "middle")
-        s.text(1425 + i * 210, 690, lbl.split(" · ")[1], 18, INK, anchor="middle")
+        s.text(1425 + i * 210, 667, lbl.split(" · ")[0], 22, INK, 700, "middle")
+        s.text(1425 + i * 210, 690, lbl.split(" · ")[1], 20, INK, anchor="middle")
     # On-screen: bag size and the orders to fill.
     s.rect(40, 40, 620, 300, PANEL, "none", 14, opacity=0.85)
     s.text(70, 86, "Making", 20, DIM, 700)
-    for i, (lbl, on) in enumerate([("1  A gram · 1 g", False), ("2  An eighth · 3.5 g", False), ("3  A quarter · 7 g", True)]):
+    for i, (lbl, on) in enumerate([("1 g", False), ("3.5 g", False), ("7 g ✓", True)]):
         s.rect(70 + i * 190, 104, 178, 58, "#2a2e35", FOCUS if on else "#5c636e", 10, 4 if on else 2)
-        s.text(84 + i * 190, 140, lbl, 18, TEXT if on else DIM, 600)
+        s.key(80 + i * 190, 116, str(i + 1))
+        s.text(128 + i * 190, 142, lbl, 24, TEXT if on else DIM, 600)
     s.text(70, 210, "Orders to fill", 20, DIM, 700)
-    s.text(70, 248, "Lenny · a quarter · around 8 p.m.", 22, TEXT)
-    s.text(70, 284, "Kai · an eighth · around 9 p.m.", 22, TEXT)
-    s.text(70, 318, "Bags made today: 2", 18, FAINT)
+    s.text(70, 248, "Lenny · a quarter · around 8 p.m.", 24, TEXT)
+    s.text(70, 284, "Kai · an eighth · around 9 p.m.", 24, TEXT)
+    s.text(70, 318, "Bags made today: 2", 20, FAINT)
     # Grab size by the hand.
     s.rect(1220, 40, 420, 150, PANEL, "none", 14, opacity=0.85)
     s.text(1250, 86, "Grab", 20, DIM, 700)
@@ -499,14 +515,14 @@ def name_product():
     s.rect(cx - 420, 610, 320, 96, PAPER, "none", 8)
     s.text(cx - 260, 652, "Kevin", 30, INK, 700, "middle", HAND)
     s.text(cx - 260, 688, "a quarter", 20, INK, anchor="middle", family=HAND)
-    s.text(cx - 260, 580, "Label preview", 18, "#4b5059", anchor="middle")
+    s.text(cx - 260, 580, "Label preview", 20, "#4b5059", anchor="middle")
     s.text(cx - 30, 580, "That name belongs to somebody else.", 22, BAD)
     s.text(cx - 30, 612, "Pick one that's yours.", 22, BAD)
-    s.text(cx - 30, 650, "(shown only when the server refuses a name)", 18, FAINT, italic=True)
+    s.text(cx - 30, 650, "(shown only when the server refuses a name)", 20, FAINT, italic=True)
     s.button(cx - 450, 780, 360, 80, "Suggest a name", size=26)
     s.button(cx + 90, 780, 360, 80, "Done", focused=True, primary=True)
-    s.hint(cx - 450, 880, ["Enter"], "Done", ["A"], 20)
-    s.hint(cx - 160, 880, ["Tab"], "Suggest", ["Y"], 20)
+    s.hint(cx - 450, 868, ["Enter"], "Done", ["A"], 20)
+    s.hint(cx - 160, 868, ["Tab"], "Suggest", ["Y"], 20)
     s.callout(1, cx + 560, 260)
     s.callout(2, cx + 560, 405)
     s.callout(3, cx + 560, 485)
@@ -538,8 +554,8 @@ def door():
     s.text(600, 664, "Lenny offers $62 for the quarter.", 24, DIM)
     s.button(600, 684, 350, 120, "Hold your price", focused=True, sub="$70 · may walk away")
     s.button(970, 684, 350, 120, "Meet in the middle", sub="$66 · a sure sale")
-    s.text(600, 830, "1", 18, FAINT)
-    s.text(970, 830, "2", 18, FAINT)
+    s.text(600, 832, "1", 20, FAINT)
+    s.text(970, 832, "2", 20, FAINT)
     # Caption.
     s.rect(360, 880, 1200, 140, PANEL, "none", 14, opacity=0.82)
     s.text(400, 926, "LENNY", 22, FOCUS, 700)
@@ -575,7 +591,7 @@ def note_and_jar():
     s.rect(1440, 600, 440, 400, "#1b1e24", NOTE, 12, 2, dash="8 6")
     s.text(1460, 632, "Inset: hold E on the cash jar", 20, NOTE, 700)
     s.world(1580, 660, 160, 180, "Cash jar")
-    s.rect(1596, 760, 128, 74, GOOD, "none", 8, opacity=0.6)
+    s.rect(1596, 760, 128, 74, MONEY, "none", 8, opacity=0.6)
     s.rect(1460, 880, 400, 90, PANEL, "none", 10, opacity=0.85)
     s.text(1660, 935, "You count it: $161.", 28, TEXT, anchor="middle", italic=True)
     s.callout(1, 520, 140)
@@ -605,7 +621,8 @@ def day_summary():
     s.line(200, 680, 880, 680, "#2a2e35")
     s.text(200, 730, "Rent $160 is due in 3 days, on Sunday", 26, TEXT)
     for i in range(7):
-        s.circle(212 + i * 40, 768, 12, FOCUS if i == 6 else ("#5c636e" if i > 3 else "#2a2e35"))
+        s.circle(212 + i * 40, 768, 16 if i == 6 else 12, FOCUS if i == 6 else ("#5c636e" if i > 3 else "#2a2e35"))
+    s.text(212 + 6 * 40, 776, "$", 22, INK, 700, "middle")
     s.circle(212 + 3 * 40, 768, 17, "none", TEXT, 2)
     # Product and customers.
     s.rect(1000, 400, 760, 400, "#17191d", "#2a2e35", 16)
@@ -628,7 +645,7 @@ def day_summary():
     s.note("The money line, from DT_Barks by priority: RentTomorrow, RentPaid, Shorted, NoSales, GoodDay, and FirstDay on day 1. Version 2 adds CloseCall, HighHeat and RentLate.")
     s.note("The plant line, only when something is wrong with the plant or it's ready, most urgent first: PlantDied, NothingPlanted, PlantReady, Burned, Soggy, Thirsty, Stretching.")
     s.note("Money: MoneyInUSD, MoneyOutUSD and CashAtEndUSD from LastDay in the economy view. The day's rent shows here as money out.")
-    s.note("Rent: RentUSD and DaysUntilRent. The seven dots are the week: the ringed one is today and the amber one is rent day.")
+    s.note("Rent: RentUSD and DaysUntilRent. The seven dots are the week: the ringed one is today, and the bigger amber one with a $ is rent day, so it reads without color.")
     s.note("Product: BagsSold and GramsSold from the summary, bags left from the bag count, buds left from the tray's batch weight. Orders is OrdersTexted; lost is CustomersLost.")
     s.note("Saved appears once the save system finishes the night's snapshot. Until then Wake up waits, so quitting can never lose the day.")
     s.note("Wake up (Enter, Space or A) starts the morning. Save and quit goes to the title screen.")
@@ -702,6 +719,18 @@ def pause_menu():
     return s
 
 
+def setting_rows(tab, version):
+    """The rows one tab shows, straight from the settings tables."""
+    ui = ROOT / "Data" / "UI"
+    with (ui / "DT_Settings.csv").open(encoding="utf-8", newline="") as f:
+        rows = [r for r in csv.DictReader(f) if r["Tab"] == tab and int(r["Version"]) <= version]
+    with (ui / "DT_SettingOptions.csv").open(encoding="utf-8", newline="") as f:
+        options = [r for r in csv.DictReader(f) if int(r["Version"]) <= version]
+    for r in rows:
+        r["Options"] = [o for o in options if o["Setting"] == r["Name"]]
+    return rows
+
+
 def settings():
     s = Screen("v1-11-settings", "11.", "Settings", "Version 1", "WBP_Settings")
     s.rect(0, 0, W, H, "#0d0e10")
@@ -712,34 +741,42 @@ def settings():
         s.rect(120, 190 + i * 90, 360, 74, "#2a2e35" if on else "none", FOCUS if on else "#2a2e35", 10, 4 if on else 2)
         s.text(150, 237 + i * 90, t, 28, TEXT if on else DIM, 600)
     s.hint(120, 600, ["Q", "E"], "Switch tab", ["LB", "RB"], 20)
-    rows = [("Look speed", "slider", "1.0"), ("Invert look up and down", "toggle", "Off"),
-            ("Field of view", "slider", "90°"), ("Hold to use", "choice", "Hold · Toggle"),
-            ("Interaction hints", "choice", "Always · First time only · Off"), ("Controller vibration", "toggle", "On")]
-    for i, (k, kind, v) in enumerate(rows):
-        y = 200 + i * 110
+    rows = setting_rows("Controls", 1)
+    units = {"Times": "{:.1f}×", "Degrees": "{:.0f}°", "Percent": "{:.0f}%", "None": "{:g}"}
+    for i, row in enumerate(rows):
+        y = 190 + i * 100
         focused = i == 0
-        s.rect(560, y, 1240, 90, "#17191d", FOCUS if focused else "#2a2e35", 12, 4 if focused else 2)
-        s.text(600, y + 56, k, 28, TEXT)
-        if kind == "slider":
-            s.rect(1200, y + 42, 440, 8, "#3a3f47", "none", 4)
-            s.rect(1200, y + 42, 220, 8, FOCUS, "none", 4)
-            s.circle(1420, y + 46, 16, TEXT)
-            s.text(1760, y + 56, v, 26, TEXT, 600, "end")
+        s.rect(560, y, 1240, 84, "#17191d", FOCUS if focused else "#2a2e35", 12, 4 if focused else 2)
+        s.text(600, y + 52, row["DisplayName"], 28, TEXT)
+        if row["Kind"] == "Slider":
+            low, high, now = (float(row[c]) for c in ("MinValue", "MaxValue", "DefaultValue"))
+            at = 1200 + 440 * (now - low) / (high - low)
+            s.rect(1200, y + 38, 440, 8, "#3a3f47", "none", 4)
+            s.rect(1200, y + 38, at - 1200, 8, FOCUS, "none", 4)
+            s.circle(at, y + 42, 16, TEXT)
+            s.text(1760, y + 52, units[row["Unit"]].format(now), 26, TEXT, 600, "end")
         else:
-            s.text(1760, y + 56, v, 26, TEXT, 600, "end")
+            words = "On" if row["DefaultValue"] == "True" else "Off"
+            for option in row["Options"]:
+                if option["Value"] == row["DefaultValue"]:
+                    words = option["DisplayName"]
+            s.text(1760, y + 52, f"‹   {words}   ›", 26, TEXT, 600, "end")
+    s.text(560, 850, rows[0]["Help"], 26, DIM)
     s.rect(560, 880, 1240, 2, "#2a2e35")
     s.button(1240, 920, 260, 80, "Defaults")
     s.button(1540, 920, 260, 80, "Back", primary=True)
     s.hint(560, 943, ["Esc"], "Back", ["B"], 20)
     s.callout(1, 80, 360)
-    s.callout(2, 1850, 245)
-    s.callout(3, 1850, 575)
-    s.callout(4, 1850, 685)
-    s.callout(5, 1850, 960)
-    s.note("Four tabs in version one. Controls: shown here. Sound: master, effects, phone and voices. Display: window mode, resolution, frame limit, vsync, brightness and upscaling quality (FSR). Captions: sound captions, text size and background.")
-    s.note("Every change applies at once so it can be felt. Display changes that can break the picture ask to keep or undo within 10 seconds.")
-    s.note("Hold to use: Toggle makes long holds (pouring, trimming) press to start and press to stop, and safety holds (seal, sleep) a press then a second press to confirm. Cheap now, part of accessibility (#219) later.")
-    s.note("Interaction hints: Always, First time only (the look-at prompt shows until each action has been done 3 times), or Off for a clean screen.")
+    s.callout(2, 1850, 232)
+    s.callout(3, 1850, 532)
+    s.callout(4, 1850, 632)
+    s.callout(5, 520, 842)
+    s.callout(6, 1850, 960)
+    s.note("Four tabs in version one, and every row comes from DT_Settings: Controls (shown), Sound, Display and Captions. A new setting is a new table row plus the one place that applies it.")
+    s.note("Every change applies at once so it can be felt. Window and resolution changes, which can break the picture, ask to keep or undo within 10 seconds.")
+    s.note("Camera movement: Reduced cuts to close-ups instead of gliding, and turns off any sway or shake, for players who get motion sick.")
+    s.note("Hold to use: Press on and off makes long holds (pouring, trimming) press to start and press to stop, and safety holds (seal, sleep) a press then a second press to confirm.")
+    s.note("One line of help for the row that has focus, from the table's Help column.")
     s.note("Back saves. Display settings use Unreal's Game User Settings; the rest go in a small settings save of their own, never in the run's save.")
     return s
 
@@ -868,7 +905,7 @@ def v3_phone():
                 s.text(px + 104, y + 58, when + " · " + dur, 20, DIM)
             s.rect(px + 24, py + 520, pw - 48, 300, "#20242b", "none", 16)
             s.para(px + 44, py + 560, "Hi, it's me. Good news, the shoulder's healing. Bad news, the hospital sent a bill with a number on it I had to sit down for.", 21, pw - 100, TEXT)
-            s.text(px + 44, py + 800, "Transcript, as it plays", 18, FAINT, italic=True)
+            s.text(px + 44, py + 800, "Transcript, as it plays", 20, FAINT, italic=True)
         elif col == 1:
             days = ["M", "T", "W", "T", "F", "S", "S"]
             for i, d in enumerate(days):
@@ -884,6 +921,8 @@ def v3_phone():
                                            ("Water the plant", False)]):
                 y = py + 190 + i * 90
                 s.rect(px + 40, y - 30, 40, 40, GOOD if done else "none", GOOD if done else DIM, 8, 3)
+                if done:
+                    s.text(px + 60, y, "✓", 28, INK, 700, "middle")
                 s.text(px + 100, y, g, 24, FAINT if done else TEXT)
             s.para(px + 40, py + 520, "Short goals for a 30-minute session (#220). Lines are the Narrator Goal rows in DT_Barks.", 20, pw - 80, DIM, italic=True)
     s.callout(1, 360, 30)
@@ -937,8 +976,8 @@ def later_menus():
     for i, t in enumerate(["Relaxed", "Normal", "Realistic"]):
         s.button(100 + i * 260, 590, 240, 80, t, focused=i == 1)
     s.text(100, 740, "Stage 3 co-op: Host, Join and a friend list", 26, LATER, italic=True)
-    s.text(100, 790, "Stage 4: remap controls, colorblind modes (#219),", 26, LATER, italic=True)
-    s.text(100, 830, "graphics presets and controller support (#104)", 26, LATER, italic=True)
+    s.text(100, 790, "Settings: change keys, quality presets,", 26, LATER, italic=True)
+    s.text(100, 830, "controller and language (#104, #219)", 26, LATER, italic=True)
     # Moved up card.
     s.rect(980, 100, 840, 880, "#17191d", "#2a2e35", 16)
     s.text(1400, 200, "MOVED UP", 72, TEXT, 800, "middle")
@@ -954,7 +993,7 @@ def later_menus():
     s.callout(3, 1860, 480)
     s.callout(4, 1860, 760)
     s.note("Three save slots (#95), each showing its product name, day, cash and difficulty, read from the save's run info section.")
-    s.note("Difficulty presets (#218) pick a DT_GameRules row. Settings gain remapping and colorblind modes in stage 4 (#219).")
+    s.note("Difficulty presets (#218) pick a DT_GameRules row. Settings gain a page for changing keys, quality presets, controller options and a language list; docs/settings-and-accessibility.md has the full list.")
     s.note("End-of-demo stats (#230) on the moved-up and evicted cards, from the run's totals. The closing scene (#278) plays before the card.")
     s.note("Wishlist (#306) only once the Steam page exists, and a feedback button (#305). Nothing here asks for an email or personal details.")
     return s

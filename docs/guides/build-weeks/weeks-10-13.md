@@ -161,7 +161,7 @@ The naming box uses the Narrator's lines, `NamePrompt` and `NameRefused`, from `
 
 1. Ask Claude:
 
-   > Build week 13 of docs/guides/build-weeks. Write the row structs for Data/Story's DT_Barks and DT_Characters as Data/Story/README.md describes, in the plugin so its components can read them, and a small Blueprint function library to pick a random line by Speaker, Situation and Channel, filling the {Tokens}. Then build product naming as docs/ui/README.md screen 5 describes it: the first seal of a harvest opens WBP_NameProduct, using the NamePrompt line, with no Cancel; the name is sent once and the server checks it (a length limit as a new DT_GameRules column, 24 to start, plain characters, and a block list of real brand names kept in a data table in Data/) and refuses with the NameRefused line; Suggest a name fills the box from a small table of invented words; the accepted name is kept on the game state, so every player gets it, and shows on every BP_Baggie's label. Make the widget's parts work and leave the layout to me. Tell me what to import.
+   > Build week 13 of docs/guides/build-weeks. Write the row structs for Data/Story's DT_Barks and DT_Characters as Data/Story/README.md describes, in the plugin so its components can read them, and a small Blueprint function library to pick a random line by Speaker, Situation and Channel, filling the {Tokens}. Follow docs/translation.md: every line a player reads is FText, the row structs set their own translation keys from the table, row and column names when a CSV is imported, and the {Tokens} are filled with Format Text, never by replacing letters in a String, with the capital letter rule from that page and a test for it. Then build product naming as docs/ui/README.md screen 5 describes it: the first seal of a harvest opens WBP_NameProduct, using the NamePrompt line, with no Cancel; the name is sent once and the server checks it (a length limit as a new DT_GameRules column, 24 to start, plain characters, and a block list of real brand names kept in a data table in Data/) and refuses with the NameRefused line; Suggest a name fills the box from a small table of invented words; the accepted name is kept on the game state, so every player gets it, and shows on every BP_Baggie's label. Make the widget's parts work and leave the layout to me. Tell me what to import.
 
 2. Import `DT_Barks` and `DT_Characters` from `Data/Story/`, and the block list table Claude made, with the row types Claude names.
 
@@ -188,6 +188,7 @@ The naming box uses the Narrator's lines, `NamePrompt` and `NameRefused`, from `
 | A blocked name goes through | Check spelling and case in the block list, and that the table was reimported. Ask Claude whether the check ignores case and spaces (it should) |
 | The label shows the name in one window only | The name must come from the server. Tell Claude which window was missing it |
 | `{ProductName}` shows in a line as it is | The line picker didn't fill the token; tell Claude which line |
+| A line starts with a small letter, such as "a quarter of the Kevin please" from Lenny | The [capital letter rule](../../translation.md#filling-in-the-words) is missing from the fill-in helper. Kai never uses capitals, so his lines should stay small |
 
 **Done when:**
 
