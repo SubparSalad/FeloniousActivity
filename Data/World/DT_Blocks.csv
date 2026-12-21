@@ -1,0 +1,25 @@
+Name,Release,WalkRelease,District,DisplayName,RiskZone,Kit,Residents,CustomerShare,SpendPerCustomerUSD,PatrolsPerDay,CenterXM,CenterYM,WidthM,DepthM,WhatFor,Notes
+Kilnside_Halcyon,Stage2,Stage2,Kilnside,The Halcyon block,Medium,Walkup,170,0.16,48,2,-10,-28.55,82.5,62.5,"Your building and its neighbors.","Seven walk-ups like the Halcyon around a shared yard. 4B is the center of the map."
+Kilnside_Brickyard,Stage2,Stage2,Kilnside,The Brickyard,Medium,Walkup,110,0.16,48,2,-10,51.45,82.5,62.5,"The view from your window: the bus stop, the corner store and a low brick row.","The 11 m building across the street in docs/level/studio-layout.csv. Half the block is empty kiln yard."
+Calder_Terrace,Stage3,Stage3,Calder,The Terrace,Medium,Terrace,90,0.13,55,3,130,-108.55,82.5,62.5,"Row houses with basements. Your first house.","The quiet end. People here know which car belongs to whom."
+Calder_Green,Stage3,Stage4,Calder,Calder Green,Medium,Civic,40,0.1,52,8,230,-108.55,82.5,62.5,"A park, a school and the police station: nowhere to sell.","Protected ground (#249) next door to the patrol cars. The block that teaches you where not to stand."
+Calder_Laundry,Stage3,Stage3,Calder,Laundry corner,Medium,Shopfront,150,0.16,50,4,130,-28.55,82.5,62.5,"The front: the laundromat, with flats above it.","Tallow Street meets Calder Street here."
+Calder_Market,Stage3,Stage3,Calder,The Market side,Medium,Shopfront,130,0.17,54,4,230,-28.55,82.5,62.5,"Shops: garden supplies, the dry cleaner's, the bank machine.","The rival crew's block. Empty shopfronts here become the parole office and second fronts later."
+Calder_Towers,Stage3,Stage4,Calder,The Towers,Medium,Slab,240,0.17,48,4,130,51.45,82.5,62.5,"The most customers on one block, and the most eyes.","Two eight-floor slabs on stilts over a car park."
+Calder_Yard,Stage3,Stage4,Calder,The Yard,Medium,Shed,60,0.2,60,3,230,51.45,82.5,62.5,"Nights: the bar, the hardware store and the lot where cars change hands.","Shift workers and the late crowd."
+Ropewalk_Rows,Update1,Update1,Ropewalk,The Rows,High,Terrace,220,0.18,54,3,130,580,82.5,72.5,"Dockworkers' row houses, packed tight. The first grow house.",The loud crew lives here.
+Ropewalk_Cannery,Update1,Update1,Ropewalk,The Cannery,High,Walkup,170,0.19,56,3,230,580,82.5,72.5,"Flats in an old cannery over a bar that never shuts.",The loud crew's front.
+Ropewalk_Docks,Update1,Update1,Ropewalk,The Docks,High,Shed,0,0,0,6,262.5,489,130,62,"Where product comes in. Nobody lives here.","Cranes, stacked containers and the customs shed. The crew that sets wholesale."
+Ropewalk_Sheds,Update1,Update1,Ropewalk,The Sheds,High,Shed,20,0.15,56,2,95,489,130,62,"Lock-ups, boat sheds and the mechanic: room to work on a car.","Big simple boxes, the cheapest kit to build."
+Ropewalk_Truckstop,Update1,Update1,Ropewalk,The Truck stop,High,Shed,50,0.22,58,3,350,580,110,72.5,"The Connect's table, and the road out of town.","Open all night. Off-map buyers and sellers arrive here. A big canopy over the pumps and a low diner, both from the shed kit."
+Pellmoor_Shops,Update2,Update2,Pellmoor,Quarry Road shops,Low,Strip,20,0.13,80,4,720,-40,110,72.5,"A strip mall, a car wash and a car lot: fronts with parking.",On the only road into Pellmoor.
+Pellmoor_Drive,Update2,Update2,Pellmoor,Pellmoor Drive,Low,Cottage,80,0.13,80,4,870,-55,130,90,"Lawns, driveways and the residents' association.",
+Pellmoor_Court,Update2,Update2,Pellmoor,Pellmoor Court,Low,Cottage,60,0.13,80,3,870,78,130,90,"A dead-end street. Quiet, and every car on it is somebody's news.",The bungalow is here.
+Pellmoor_Hill,Update2,Update2,Pellmoor,The Hill,Low,Cottage,60,0.14,110,5,1020,-60,130,110,"Big houses and the best-paying customers on the map.","Few buyers who each spend twice as much: low pay per block, high pay per person (#115)."
+Exchange_Courthouse,Update3,Update3,Exchange,Courthouse Square,High,Civic,120,0.16,56,10,130,-560,82.5,72.5,"The courthouse, the county jail and the lawyers around them.","The jail and one courtroom exist as sets from stages 2 and 3, before the square does."
+Exchange_Arcade,Update4,Update4,Exchange,The Arcade,High,Shopfront,320,0.19,70,8,230,-560,82.5,72.5,"Clubs, bars and the old crew's social club.",
+Exchange_Market,Update4,Update4,Exchange,Market Hall,High,Shopfront,460,0.17,56,7,330,-560,82.5,72.5,"Crowds: the easiest place to vanish and the easiest to be seen.",
+Exchange_Heights,Update4,Update4,Exchange,The Heights,High,Slab,900,0.15,58,7,130,-650,82.5,72.5,"Apartment towers, homes for a full server's players and customers.",
+Exchange_Civic,Update4,Update4,Exchange,The Civic block,High,Civic,180,0.14,58,12,230,-650,82.5,72.5,"City hall, the hospital and police headquarters.",
+Harrow_Crossroads,Later,Later,Harrow,The Crossroads,Low,Cottage,120,0.12,40,1,-1700,-330,220,140,"One store, one bar and a grange hall. Everyone knows everyone.",
+Harrow_Farms,Later,Later,Harrow,Harrow farms,Low,Farm,40,0.12,40,1,-2100,-40,520,400,"Fields, barns and greenhouses.","The grandparent's farm (#94) and the airstrip (#199)."
