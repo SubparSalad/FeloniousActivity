@@ -131,12 +131,12 @@ The phone is a real object on the table. Pressing E on it picks it up and raises
 | --- | --- |
 | Status bar time and day | The game clock's minute, as "7:42 PM" and "Thursday · Day 4". Day names start from `StartDayOfWeek` in `DT_GameRules`. |
 | Home page | The newest text, the two version one apps (Texts and Price) and an unread badge. |
-| Threads | One per contact, newest first, named by `ContactName` in `DT_Characters` (Lenny, Kai, N., MGMT). |
+| Threads | One per contact, newest first, named by `ContactName` in `DT_Characters` (Lenny, Kai, N., MGMT). The history comes from the phone log on the server ([issue 23](https://github.com/SubparSalad/FeloniousActivity/issues/23)), so a second player, a late joiner or a reloaded save sees the same texts. |
 | A text bubble | A `DT_Barks` line for that speaker with Channel `Text`: `FirstOrder` on their first order, then `Order`, `Declined`, `HeavyBag`, and MGMT's `RentReminder` and `RentTaken`. |
 | The order card | From the economy view's order list (`FEconomyOrderView`): the bag size (`Package`, shown with `DisplayName` and `Grams` from `DT_PackageSizes`), the visit time (`VisitMinute`), and the bag's price at your current price (`BagPriceUSD`). |
-| Accept and Decline | Shown while the order's status is `Texted`. Afterwards the card shows how it ended: Accepted, Declined, Missed, Sold or Walked away. |
+| Accept and Decline | Shown while the order's status is `Texted`. An order leaves the economy view once it ends, so afterwards the card's ending (Accepted, Declined, Missed, Sold or Walked away) comes from the phone log. |
 
-The economy code lives in the selling simulation (`EconomyComponent.h`); its `On View Changed` event fires whenever cash, price, orders or the summary change, and `On Economy Event` fires once for each buzz, knock and sale.
+The economy code lives in the selling simulation (`EconomyComponent.h`); its `On View Changed` event fires whenever cash, price, orders or the summary change, and `On Economy Event` fires once for each buzz, knock and sale. Events are one-off messages: a player who isn't listening at that moment never gets them. So the phone never builds its history from events. It reads the phone log for past texts and the economy view for open orders, and uses events only to buzz and light up.
 
 **Inputs**
 
@@ -156,7 +156,7 @@ The economy code lives in the selling simulation (`EconomyComponent.h`); its `On
 5. Bind to the economy component's **On View Changed** once, when the phone opens, and rebuild the open page from the view. Don't use UMG's property bindings (the "Bind" dropdown): they run every frame.
 6. Accept and Decline send a request that the server checks (a Gameplay Ability or a Server event on the player controller, which then calls **Answer Order**). The buttons disable when pressed and come back only when the next view arrives, so a double click can't answer twice.
 
-**Done when:** an order arrives at its set time, the phone on the table lights up and buzzes; picking it up opens Lenny's text with the order card; Accept and Decline both work and the card changes to say so; Esc and gamepad B both put it down. Two-player test: player 1 picks up the phone and player 2 sees it in their hand, not on the table; when player 2 picks it up later, the thread shows the same texts and the same answer.
+**Done when:** an order arrives at its set time, the phone on the table lights up and buzzes; picking it up opens Lenny's text with the order card; Accept and Decline both work and the card changes to say so; Esc and gamepad B both put it down. Two-player test: player 1 picks up the phone and player 2 sees it in their hand, not on the table; when player 2 picks it up later, the thread shows the same texts and the same answer. This last check needs the phone log from issue 23.
 
 ### 3. The phone: your price
 
@@ -422,7 +422,7 @@ These rules keep the screens simple to build, cheap to run and safe with the ser
 
 1. **Widgets only show and ask.** A widget never changes money, weights, orders or the plant. It displays what the server sent (the economy view, the plant's look, the batch view) and sends requests through server-checked abilities. If a widget's number disagrees with the server's, the server wins.
 2. **Widgets live on the player's own machine.** Create them only after **Is Local Controller** is true. A listen server's host is also a player, so the check still matters there.
-3. **Update on events, never every frame.** Bind to `On View Changed`, `On Economy Event`, `On Look Changed` and your own events, then set the text. Don't use UMG's property bindings: they run every frame. The simulation only changes every in-game hour anyway.
+3. **Update on events, never every frame.** Bind to `On View Changed`, `On Economy Event`, `On Look Changed` and your own events, then set the text. Don't use UMG's property bindings: they run every frame. The simulation only changes every in-game hour anyway. An event can reach a player before the view it belongs to, so a screen redraws from the view (`On View Changed`), and an event handler uses only what is in the event itself: play the buzz, show the caption.
 4. **Every screen has a way back, and the same key does it.** Esc on a keyboard, B on a gamepad, closes the top screen. Put this in one place, the player controller, which keeps a list of open screens.
 5. **Give focus when a screen opens.** Call **Set Keyboard Focus** on the first button (or **Set User Focus** for the player's controller), so a gamepad works without a mouse. The confirm dialogs focus the safe choice.
 6. **Text comes from data tables.** Lines live in `Data/Story`, names and sizes in the other tables. A widget never holds a sentence a player reads, except button labels, so changing a line never means opening a widget.
@@ -484,6 +484,7 @@ Gaps found while designing, for whoever builds each feature:
 | Need | For | When |
 | --- | --- | --- |
 | A shared helper that fills `{Tokens}` in a line | Every screen that shows a line | Feature 11 |
+| A phone log on the server, replicated and saved ([issue 23](https://github.com/SubparSalad/FeloniousActivity/issues/23)) | Screen 2's thread history | Feature 11 |
 | `BPI_Usable`: verb, can-use-now and reason, for the look-at prompt | Screen 1 | Feature 2 |
 | A price step column, a product-name length limit and a block list, in data tables | Screens 3 and 5 | Features 10 and 13 |
 | A small table of invented words for Suggest a name | Screen 5 | Feature 10 |
