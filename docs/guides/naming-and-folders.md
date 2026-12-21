@@ -31,7 +31,7 @@ Content/
 
 ## Asset names
 
-`Prefix_Name_Variant`, in PascalCase, with no spaces or special characters. Linux file names are case-sensitive, so `BP_Plant` and `Bp_plant` are two different files: always match the case exactly. For example: `SM_GrowLamp_Cheap`, `BP_Plant`, `T_Leaf_Healthy_D`.
+`Prefix_Name_Variant`, in PascalCase, with no spaces or special characters. Linux file names are case-sensitive, so `BP_Plant` and `Bp_plant` are two different files: always match the case exactly. For example: `SM_GrowLamp_GC75`, `BP_Plant`, `T_Leaf_Healthy_D`.
 
 | Prefix | Asset type | Example |
 | --- | --- | --- |
@@ -39,16 +39,16 @@ Content/
 | `WBP_` | Widget Blueprint (UI) | `WBP_Phone`, `WBP_DaySummary` |
 | `ABP_` | Animation Blueprint | `ABP_Player` |
 | `GA_` / `GE_` | Gameplay Ability / Gameplay Effect | `GA_Harvest`, `GE_PlantStress` |
-| `SM_` | Static mesh | `SM_Pot_Plastic` |
+| `SM_` | Static mesh | `SM_Pot_Fabric11L` |
 | `SK_` | Skeletal mesh | `SK_Player` |
 | `AM_` / `AS_` | Animation montage / sequence | `AM_WeighBag` |
-| `M_` / `MI_` | Material / material instance | `M_Plant`, `MI_Plant_Wilted` |
+| `M_` / `MI_` | Material / material instance | `M_PlantLeaf`, `MI_PlantLeaf` |
 | `T_` | Texture, with a suffix for its kind: `_D` color, `_N` normal, `_ORM` packed masks | `T_Leaf_N` |
 | `NS_` | Niagara particle system | `NS_LampDust` |
-| `DA_` / `DT_` | Data asset / data table | `DA_Strain_Starter`, `DT_Prices` |
-| `IA_` / `IMC_` | Input action / input mapping context | `IA_Interact`, `IMC_Default` |
+| `DA_` / `DT_` | Data asset / data table | `DA_Strain_Starter`, `DT_Customers` |
+| `IA_` / `IMC_` | Input action / input mapping context | `IA_Interact`, `IMC_Room` |
 | `E_` / `F_` | Enum / struct | `E_GrowthStage`, `F_PlantState` |
-| `MS_` / `SW_` | MetaSound / sound wave | `MS_PourWater`, `SW_Knock` |
+| `MS_` / `SW_` | MetaSound / sound wave | `MS_Snip`, `SW_Snip_01` |
 | `L_` | Level (map) | `L_Studio` |
 
 ## C++ code
