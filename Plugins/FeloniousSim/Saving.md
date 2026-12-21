@@ -36,6 +36,7 @@ To start a fresh run while testing, close the game and delete the `Felonious` fo
 | Plant | 10 | the pot's Save Id | The whole plant model, its strain and rules rows, and the lamp it was last told about | `UPlantGrowthComponent` |
 | Batch | 11 | the tray's Save Id | The harvested buds, drying or curing, and their rules row | `UProductBatchComponent` |
 | Product | 20 | | Reserved: the product's name and the bags | Features 9 and 10 |
+| Supplies | 21 | | Reserved: seeds and empty baggies left | The starter kit, then feature 9 |
 | Money | 30 | | Reserved: cash jar, price per gram, the day's ledger | Selling code |
 | Orders | 31 | | Reserved: regulars, open orders, the economy's random stream | Selling code |
 | Bills | 32 | | Reserved: bills and rent due, eviction | Selling code |
