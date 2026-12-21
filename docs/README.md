@@ -25,6 +25,7 @@ The design docs are private for now, so these links open only for the project's 
 | [Project setup](guides/project-setup.md) | Install the tools and get the project running on your PC. |
 | [Saving your work](guides/saving-your-work.md) | The daily loop: test, commit, push. |
 | [Naming and folders](guides/naming-and-folders.md) | Where files go and what to call them. |
+| [Game data](../Data/README.md) | The data tables: prices, customers, rent, gear and heat, how to import them and how the numbers were chosen. |
 | [Patch notes](patch-notes/README.md) | Player-facing notes for each build, and the template. |
 
 ## Guides still to come

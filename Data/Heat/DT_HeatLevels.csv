@@ -1,0 +1,7 @@
+Name,Version,DisplayName,MinHeat,ResponseEvent,ChancePerDay,bOnlyOnce,Notes
+Calm,2,Calm,0,None,0,False,"Nobody is paying attention."
+Noticed,2,Noticed,15,NeighborComment,0.5,False,"The neighbor mentions the smell or the visitors (#165)."
+Talked,2,People are talking,30,InspectionNotice,1.0,True,"The landlord posts a building inspection for two days later (#300); a police flyer goes up in the lobby (#302)."
+Watched,2,Watched,50,PatrolSlowsDown,0.6,False,"A patrol car slows outside: a close call (#217)."
+Knock,2,Police at the door,70,PoliceKnock,0.35,False,"A knock with thirty seconds to hide (#273). Anything in sight ends the run."
+Raided,2,Raided,100,WarningEnding,1.0,True,"The warning ending (#274)."
