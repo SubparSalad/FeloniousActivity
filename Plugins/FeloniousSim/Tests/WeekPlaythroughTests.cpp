@@ -138,7 +138,7 @@ namespace
 		const EconomySim::FSetup* Selling = nullptr; // the VersionOne regulars, sizes, rent and rules
 
 		// Ready-to-sell buds already in the room on day 1: DT_GameRules' FrontedProductGrams,
-		// a jar of Plumber's Choice on the shelf. VersionOne has none; docs/proposals/opening-days.md
+		// a stash jar of Plumber's Choice on the closet shelf (not the cash jar by the door). VersionOne has none; docs/proposals/opening-days.md
 		// weighs giving it some.
 		float StashGramsAtStart = 0.f;
 
@@ -196,7 +196,7 @@ namespace
 		float BiologySpeed = 0.f;           // DT_PlantRules' BiologySpeed
 		int FirstDay = 0;                   // every regular's first text comes on this day (DT_Customers' FirstDay)
 		double RealMinutesPerGameDay = 0.0; // DT_GameRules'
-		float StashGrams = 0.f;             // DT_GameRules' FrontedProductGrams: a jar of ready-to-sell buds on the shelf on day 1
+		float StashGrams = 0.f;             // DT_GameRules' FrontedProductGrams: a stash jar of ready-to-sell buds in the closet on day 1
 		int HeadStartGameHours = 0;         // the starter pot comes with a sprout this many in-game hours old (not a column yet)
 		bool bSleepsWhenIdle = false;       // every kind of player goes to bed once nothing is left to do today
 		double RentUSD = 0.0;               // DT_Bills' Rent
@@ -1780,16 +1780,16 @@ namespace
 		{ .Name = "kit pot holds a 1-day sprout", .HeadStartGameHours = 24 },
 		{ .Name = "sleep when there's nothing to do", .bSleepsWhenIdle = true },
 		{ .Name = "tune, and sleep when idle", .BiologySpeed = 24.f, .FirstDay = 4, .bSleepsWhenIdle = true },
-		{ .Name = "a jar of 4 g on the shelf", .StashGrams = 4.f },
-		{ .Name = "a jar of 8 g on the shelf", .StashGrams = 8.f },
-		{ .Name = "a jar of 11 g on the shelf", .StashGrams = 11.f },
-		{ .Name = "jar of 8 g, rent $200", .StashGrams = 8.f, .RentUSD = 200.0 },
-		{ .Name = "jar of 8 g, sleep when idle", .StashGrams = 8.f, .bSleepsWhenIdle = true },
+		{ .Name = "a stash jar of 4 g in the closet", .StashGrams = 4.f },
+		{ .Name = "a stash jar of 8 g in the closet", .StashGrams = 8.f },
+		{ .Name = "a stash jar of 11 g in the closet", .StashGrams = 11.f },
+		{ .Name = "stash jar of 8 g, rent $200", .StashGrams = 8.f, .RentUSD = 200.0 },
+		{ .Name = "stash jar of 8 g, sleep when idle", .StashGrams = 8.f, .bSleepsWhenIdle = true },
 		{ .Name = "pot starts less wet (StartWater 0.4)", .StartWater = 0.4f },
 		{ .Name = "regulars wait 2 hours at the door", .DoorWaitMinutes = 120 },
-		{ .Name = "jar of 4 g, StartWater 0.4", .StashGrams = 4.f, .StartWater = 0.4f },
-		{ .Name = "jar of 8 g, StartWater 0.4", .StashGrams = 8.f, .StartWater = 0.4f },
-		{ .Name = "jar of 8 g, StartWater 0.4, sleep when idle", .StashGrams = 8.f, .bSleepsWhenIdle = true, .StartWater = 0.4f },
+		{ .Name = "stash jar of 4 g, StartWater 0.4", .StashGrams = 4.f, .StartWater = 0.4f },
+		{ .Name = "stash jar of 8 g, StartWater 0.4", .StashGrams = 8.f, .StartWater = 0.4f },
+		{ .Name = "stash jar of 8 g, StartWater 0.4, sleep when idle", .StashGrams = 8.f, .bSleepsWhenIdle = true, .StartWater = 0.4f },
 	};
 
 	struct FVariantSummary
@@ -1915,9 +1915,9 @@ namespace
 SIM_TEST("week playthrough: ways to fill the quiet opening days, each played 100 times by careful, casual and careless players")
 {
 	const auto Started = std::chrono::steady_clock::now();
-	std::printf("    %-44s %-13s %-11s %-12s %-12s %-12s %-6s %-5s %-6s %-7s %-5s\n", "", "first sale", "own first", "careful",
-		"casual", "careless", "texts", "jar", "quiet", "longest", "awake");
-	std::printf("    %-44s %-13s %-11s %-12s %-12s %-12s %-6s %-5s %-6s %-7s %-5s\n", "change (careful player unless named)", "day, real min",
+	std::printf("    %-50s %-13s %-11s %-12s %-12s %-12s %-6s %-5s %-6s %-7s %-5s\n", "", "first sale", "own first", "careful",
+		"casual", "careless", "texts", "stash", "quiet", "longest", "awake");
+	std::printf("    %-50s %-13s %-11s %-12s %-12s %-12s %-6s %-5s %-6s %-7s %-5s\n", "change (careful player unless named)", "day, real min",
 		"sale", "rent, left", "rent, left", "rent, left", "no'd", "sales", "d1-4", "quiet", "week");
 	for (const FVariant& Variant : OpeningDayVariants)
 	{
@@ -1930,7 +1930,7 @@ SIM_TEST("week playthrough: ways to fill the quiet opening days, each played 100
 		std::snprintf(CarefulRent, sizeof(CarefulRent), "%3d %s", S.CarefulPaid, S.CarefulPaid > 0 ? Money(S.CarefulCash).c_str() : "-");
 		std::snprintf(CasualRent, sizeof(CasualRent), "%3d %s", S.CasualPaid, S.CasualPaid > 0 ? Money(S.CasualCash).c_str() : "-");
 		std::snprintf(CarelessRent, sizeof(CarelessRent), "%3d %s", S.CarelessPaid, S.CarelessPaid > 0 ? Money(S.CarelessCash).c_str() : "-");
-		std::printf("    %-44s %-13s %-11s %-12s %-12s %-12s %-6d %-5d %-6.1f %-7.1f %-5.0f\n", Variant.Name, First, Own, CarefulRent, CasualRent,
+		std::printf("    %-50s %-13s %-11s %-12s %-12s %-12s %-6d %-5d %-6.1f %-7.1f %-5.0f\n", Variant.Name, First, Own, CarefulRent, CasualRent,
 			CarelessRent, S.TurnedDown, S.StashSales, S.QuietDays1To4, S.LongestQuiet, S.AwakeWeek);
 	}
 	std::printf("    rent: weeks of 100 that paid it, and the cash left in a typical one. quiet: real minutes awake with nothing to do.\n");
@@ -1938,10 +1938,10 @@ SIM_TEST("week playthrough: ways to fill the quiet opening days, each played 100
 	std::printf("    %d weeks in %.2f s\n", Runs * 3 * static_cast<int>(std::size(OpeningDayVariants)), Seconds);
 }
 
-SIM_TEST("week playthrough: a careful player's week with a jar of 8 g on the shelf, day by day")
+SIM_TEST("week playthrough: a careful player's week with a stash jar of 8 g in the closet, day by day")
 {
 	FVariant Stash;
-	Stash.Name = "a jar of 8 g on the shelf";
+	Stash.Name = "a stash jar of 8 g in the closet";
 	Stash.StashGrams = 8.f;
 	const FWorld World = WorldFor(Stash);
 	FRunOptions Options;
@@ -1951,8 +1951,8 @@ SIM_TEST("week playthrough: a careful player's week with a jar of 8 g on the she
 	{
 		EXPECT_TRUE(false, Problem);
 	}
-	EXPECT_TRUE(Week.FirstSaleMinute >= 0 && EconomySim::DayOf(Week.FirstSaleMinute) == 1, "with a quarter's worth in the jar, the first sale is on day 1");
-	EXPECT_TRUE(Week.StashSales >= 1 && Week.FirstOwnSaleMinute > Week.FirstSaleMinute, "the jar sells first, the plant's buds later");
+	EXPECT_TRUE(Week.FirstSaleMinute >= 0 && EconomySim::DayOf(Week.FirstSaleMinute) == 1, "with a quarter's worth in the stash jar, the first sale is on day 1");
+	EXPECT_TRUE(Week.StashSales >= 1 && Week.FirstOwnSaleMinute > Week.FirstSaleMinute, "the stash jar sells first, the plant's buds later");
 	std::printf("    day  awake  chores  waiting  idle  longest idle  (real minutes)\n");
 	for (int Day = 1; Day <= 7; ++Day)
 	{
