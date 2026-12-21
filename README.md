@@ -7,7 +7,8 @@
 A crime empire sim where you grow it, sell it, wash the money and stay one step ahead of a case that builds against you.
 
 ![Engine](https://img.shields.io/badge/Unreal_Engine-5.9-0E1128?logo=unrealengine&logoColor=white)
-![Platform](https://img.shields.io/badge/platform-Windows_PC-0078D6)
+![Target](https://img.shields.io/badge/target-PC_·_Steam-1b2838?logo=steam&logoColor=white)
+![Dev](https://img.shields.io/badge/developed_on-CachyOS_(Linux)-08A07C?logo=linux&logoColor=white)
 ![Stage](https://img.shields.io/badge/stage-1_·_prototype-orange)
 ![Status](https://img.shields.io/badge/status-in_development-yellow)
 
@@ -21,7 +22,7 @@ Felonious Activity starts in one run-down studio apartment with one plant, a che
 
 The game grows in updates from there: a neighborhood, cooked products with invented chemistry, front businesses and laundering, a prison game where an arrest becomes a new chapter, community servers, and eventually a player-run law side that is a full investigation game of its own.
 
-It is built in Unreal Engine 5.9 by a solo developer working with Claude.
+It is built in Unreal Engine 5.9 by a solo developer working with Claude, natively on Linux (CachyOS).
 
 ## Where it stands
 
@@ -45,7 +46,7 @@ FeloniousActivity/
 ├── Source/           C++ game code                            │ project is created
 ├── FeloniousActivity.uproject                                 ┘
 ├── docs/             Roadmap, content rules, guides and patch notes
-├── Tools/            Helper scripts: repo checks and changelog drafts
+├── Tools/            Helper scripts: open the editor, build, repo checks, changelog drafts
 ├── CHANGELOG.md      Every notable change, newest first
 ├── CLAUDE.md         The rules every Claude Code session reads first
 └── README.md         You are here
@@ -55,9 +56,19 @@ Big binary files (Unreal assets, textures, audio, 3D models) are stored with [Gi
 
 ## Getting started
 
-1. Set up your PC and get the project running: [Project setup](docs/guides/project-setup.md)
+1. Set up CachyOS and get the project running: [Project setup](docs/guides/project-setup.md)
 2. Learn the save-test-commit loop: [Saving your work](docs/guides/saving-your-work.md)
 3. Keep files tidy as the game grows: [Naming and folders](docs/guides/naming-and-folders.md)
+
+Day to day, from the repository folder:
+
+| Command | What it does |
+| --- | --- |
+| `bash Tools/open-editor.sh` | Opens the project in the Unreal Editor |
+| `bash Tools/build-editor.sh` | Compiles the C++ code (close the editor first) |
+| `bash Tools/generate-project-files.sh` | Refreshes the VS Code project after adding C++ files |
+| `bash Tools/check-repo.sh` | Checks big files are in Git LFS and nothing generated is committed |
+| `bash Tools/draft-changelog.sh` | Drafts changelog lines from commit messages |
 
 ## Docs
 

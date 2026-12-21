@@ -1,56 +1,124 @@
-# Project setup
+# Project setup on CachyOS
 
-This gets the game's repository onto your PC and the Unreal project into it. Do it once. It takes an evening, most of it waiting for downloads.
+This gets the game running natively on CachyOS (Arch-based Linux): the Linux Unreal Editor, Vulkan on your AMD card, and Git with Git LFS. Do it once. It takes an evening, most of it waiting for downloads.
 
-> **Shortcut:** once Claude Code is installed on your PC (step 1), you can open it in the repository folder and say *"Follow docs/guides/project-setup.md and set up the Unreal project with me."* It will walk through the rest and do the file moves for you.
+> **Shortcut:** once Claude Code is installed (step 2), open a terminal in the repository folder, run `claude`, and say *"Follow docs/guides/project-setup.md and set up the Unreal project with me."* It can run every command below for you.
 
-## 1. Install the tools
+Commands go in a terminal (Konsole on KDE). CachyOS uses the **fish** shell by default; every command here works in fish.
 
-| Tool | What it's for | Where |
+## 1. Install the system packages
+
+```fish
+sudo pacman -S --needed git git-lfs github-cli vulkan-radeon vulkan-tools
+git lfs install
+```
+
+Check that Vulkan sees your Radeon RX 6700 XT through the RADV driver:
+
+```fish
+vulkaninfo --summary
+```
+
+The output should list your card with `driverName = radv`. Epic asks for RADV 24.2.8 or newer and recommends 25 or newer ([Epic's Linux quickstart](https://dev.epicgames.com/documentation/en-us/unreal-engine/linux-development-quickstart-for-unreal-engine)); CachyOS ships newer than that.
+
+## 2. Install the tools
+
+| Tool | What it's for | How |
 | --- | --- | --- |
-| Epic Games Launcher, then **Unreal Engine 5.9** | The engine | [unrealengine.com](https://www.unrealengine.com/download) |
-| **Visual Studio** with the *Game development with C++* workload | Builds the game's C++ code | [visualstudio.microsoft.com](https://visualstudio.microsoft.com/) (install the version Epic lists for 5.9) |
-| **GitHub Desktop** | Saves your work to GitHub with buttons instead of commands | [desktop.github.com](https://desktop.github.com/) |
-| **Git for Windows** | Lets Claude Code save work too; includes Git LFS for big files | [git-scm.com](https://git-scm.com/download/win) |
-| **Claude Code** | Writes and builds the code with you | [claude.com/claude-code](https://claude.com/claude-code) |
+| **Claude Code** | Writes, builds and fixes the code with you | `curl -fsSL https://claude.ai/install.sh \| bash`, then open a new terminal and run `claude --version` ([install docs](https://code.claude.com/docs/en/setup)) |
+| **Visual Studio Code** | Code editor, and buttons for saving your work to GitHub | In **Shelly** (the CachyOS software app), search *Visual Studio Code* and install **visual-studio-code-bin** from the AUR. Or: `shelly aur install visual-studio-code-bin` |
+| VS Code extensions | C++ and C# support that Unreal's project files expect | In VS Code, install **C/C++ Extension Pack** and **C#** (both by Microsoft) |
 
-Sign in to GitHub Desktop with the GitHub account that owns this repository.
+Use `visual-studio-code-bin` rather than the `code` package from the main repositories: Microsoft's C/C++ extension only works in Microsoft's own build.
 
-## 2. Clone the repository
+## 3. Install Unreal Engine 5.9 for Linux
 
-1. In GitHub Desktop, choose **File → Clone repository**, pick **FeloniousActivity**, and set the local path to a short folder such as `C:\Dev\FeloniousActivity`.
-   - Keep the path short. Unreal hits Windows path-length limits in deep folders.
-   - Don't put it in OneDrive, Dropbox or another synced folder. Syncing fights with Unreal and Git.
-2. If GitHub Desktop asks to initialize **Git LFS**, say yes.
+The Epic Games Launcher doesn't run on Linux. Epic publishes the Linux editor as a download instead.
 
-## 3. Create the Unreal project inside it
+1. Sign in at [unrealengine.com/linux](https://www.unrealengine.com/en-US/linux) with your Epic account and download the **Unreal Engine 5.9** zip for Linux. It's large; give it time.
+2. Unzip it to `~/UnrealEngine/5.9`, so that this file exists: `~/UnrealEngine/5.9/Engine/Binaries/Linux/UnrealEditor`.
+3. Set up Unreal's C++ compiler (once):
+
+   ```fish
+   bash ~/UnrealEngine/5.9/Engine/Build/BatchFiles/Linux/SetupToolchain.sh
+   ```
+
+If you put Unreal somewhere else, tell the repository's scripts where it is (fish):
+
+```fish
+set -Ux UE_ROOT /path/to/UnrealEngine/5.9
+```
+
+## 4. Sign in to GitHub and clone the repository
+
+```fish
+gh auth login          # choose GitHub.com, HTTPS, and "Login with a web browser"
+gh auth setup-git      # lets git and VS Code push with that login
+mkdir -p ~/Dev
+gh repo clone SubparSalad/FeloniousActivity ~/Dev/FeloniousActivity
+cd ~/Dev/FeloniousActivity
+```
+
+Tell Git who you are, using the private `noreply` address from [github.com/settings/emails](https://github.com/settings/emails) so your real email stays out of the public history:
+
+```fish
+git config --global user.name "SubparSalad"
+git config --global user.email "YOUR-ID+SubparSalad@users.noreply.github.com"
+```
+
+Keep the project on your local SSD, not in a synced or network folder, and keep the path free of spaces.
+
+## 5. Create the Unreal project inside the repository
 
 Unreal creates a new project in a new folder, so make it in a temporary place and move it in.
 
-1. Open Unreal Engine 5.9. In the Project Browser choose **Games → Blank**.
-2. Set **C++** (not Blueprint), **Desktop**, **Maximum** quality, and turn **Starter Content off**.
-3. Name it `FeloniousActivity` and set the location to a temporary folder, such as `C:\Dev\Temp`. Click **Create**, wait for it to open, then close Unreal.
-4. From `C:\Dev\Temp\FeloniousActivity`, move these into `C:\Dev\FeloniousActivity` (the repository):
-   - `FeloniousActivity.uproject`
-   - `Config`
-   - `Content`
-   - `Source`
-5. Delete `C:\Dev\Temp`. Folders like `Binaries`, `Intermediate`, `Saved` and `DerivedDataCache` are rebuilt automatically and are never saved to GitHub.
-6. Double-click `C:\Dev\FeloniousActivity\FeloniousActivity.uproject`. If it asks to rebuild modules, click **Yes**.
+1. Start the editor: `~/UnrealEngine/5.9/Engine/Binaries/Linux/UnrealEditor`
+2. In the Project Browser choose **Games → Blank**. Set **C++** (not Blueprint), **Desktop**, **Maximum** quality, and turn **Starter Content off**.
+3. Name it `FeloniousActivity`, set the location to `~/Dev/Temp`, click **Create**, wait for it to open, then close Unreal.
+4. Move the project into the repository and remove the temporary folder:
 
-## 4. Make the first commit
+   ```fish
+   mv ~/Dev/Temp/FeloniousActivity/FeloniousActivity.uproject ~/Dev/Temp/FeloniousActivity/{Config,Content,Source} ~/Dev/FeloniousActivity/
+   rm -r ~/Dev/Temp
+   ```
 
-1. Open GitHub Desktop. The **Changes** list should show `FeloniousActivity.uproject` and files under `Config/`, `Content/` and `Source/`, and nothing under `Saved/`, `Intermediate/` or `Binaries/`. If those appear, stop and ask Claude to check `.gitignore`.
-2. In **Summary**, type `tools: add Unreal project`.
-3. Click **Commit to main**, then **Push origin**.
+5. From the repository folder, make the VS Code project files, build, and open the editor:
+
+   ```fish
+   cd ~/Dev/FeloniousActivity
+   bash Tools/generate-project-files.sh
+   bash Tools/build-editor.sh
+   bash Tools/open-editor.sh
+   ```
+
+6. Optional: add **Felonious Activity** to your app launcher, so you can open the project with a click:
+
+   ```fish
+   bash Tools/install-desktop-launcher.sh
+   ```
+
+Folders like `Binaries`, `Intermediate`, `Saved` and `DerivedDataCache` are rebuilt automatically and are never saved to GitHub.
+
+## 6. Make the first commit
+
+1. Open the project in VS Code: `code ~/Dev/FeloniousActivity/FeloniousActivity.code-workspace`
+2. Open **Source Control** (the branch icon on the left, or Ctrl+Shift+G). The list should show `FeloniousActivity.uproject` and files under `Config/`, `Content/` and `Source/`, and nothing under `Saved/`, `Intermediate/` or `Binaries/`. If those appear, stop and ask Claude to check `.gitignore`.
+3. In the message box, type `tools: add Unreal project`, click **Commit** (choose **Yes** if it asks to stage all changes), then click **Sync Changes**.
 
 The project is now saved on GitHub. From here on, follow [Saving your work](saving-your-work.md).
 
-## 5. Connect Claude to Unreal
+## 7. Connect Claude to Unreal
 
 Turn on Epic's **Unreal MCP** plugin so Claude Code can work inside the editor ([Epic's guide](https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-mcp-in-unreal-editor)). It's experimental, so work done through it goes on its own branch first; see [Saving your work](saving-your-work.md#trying-something-risky).
 
-Leave Unreal's own **Revision Control** setting off for now. GitHub Desktop does the saving.
+Leave Unreal's own **Revision Control** setting off. VS Code and Claude Code do the saving.
+
+## Good to know on Linux
+
+- **Building for players.** The editor packages a native Linux build (**Platforms → Linux → Package Project**), which also runs on Steam Deck. Unreal can't package the Windows version from Linux, so a Windows PC or Windows virtual machine is needed for that. It isn't needed until the Steam demo in stage 4 of the [roadmap](../roadmap.md).
+- **File names are case-sensitive.** `BP_Plant` and `bp_plant` are different files on Linux. The [naming rules](naming-and-folders.md) keep this from biting.
+- **If editor menus or windows misbehave** under Wayland, try starting it through X11: `SDL_VIDEODRIVER=x11 bash Tools/open-editor.sh`
+- **NVIDIA-only features** such as DLSS don't apply to your Radeon. Use AMD's FSR.
 
 ## Public repository and bought assets
 

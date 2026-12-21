@@ -26,12 +26,12 @@ Content/
 
 - **Group by game system, then by type.** Everything for growing lives under `Growing/`, whether it's a mesh, a material or a Blueprint. Add subfolders like `Growing/Meshes/` only when a folder gets crowded.
 - **Never edit a bought pack in place.** Copy the asset into `Content/FeloniousActivity/` first, then change the copy. Updating or removing the pack then can't break the game.
-- **Move and rename inside Unreal, never in Windows Explorer.** Unreal leaves redirectors so references don't break. After moving things, right-click the folder → **Fix Up Redirectors**.
+- **Move and rename inside Unreal, never in the file manager or a terminal.** Unreal leaves redirectors so references don't break. After moving things, right-click the folder → **Fix Up Redirectors**.
 - **Gray boxes are fine.** Prototype stand-ins get the same names and folders as final assets, so swapping art in later is one replace.
 
 ## Asset names
 
-`Prefix_Name_Variant`, in PascalCase, with no spaces or special characters. For example: `SM_GrowLamp_Cheap`, `BP_Plant`, `T_Leaf_Healthy_D`.
+`Prefix_Name_Variant`, in PascalCase, with no spaces or special characters. Linux file names are case-sensitive, so `BP_Plant` and `Bp_plant` are two different files: always match the case exactly. For example: `SM_GrowLamp_Cheap`, `BP_Plant`, `T_Leaf_Healthy_D`.
 
 | Prefix | Asset type | Example |
 | --- | --- | --- |
@@ -52,4 +52,4 @@ Content/
 
 ## C++ code
 
-Claude follows Epic's [coding standard](https://dev.epicgames.com/documentation/en-us/unreal-engine/epic-cplusplus-coding-standard-for-unreal-engine): class prefixes `A` for actors, `U` for objects and components, `F` for structs, `E` for enums and `I` for interfaces, with tabs for indentation. Game code lives under `Source/FeloniousActivity/`, grouped by the same systems as `Content/`.
+Claude follows Epic's [coding standard](https://dev.epicgames.com/documentation/en-us/unreal-engine/epic-cplusplus-coding-standard-for-unreal-engine): class prefixes `A` for actors, `U` for objects and components, `F` for structs, `E` for enums and `I` for interfaces, with tabs for indentation. `#include` paths must match the file's case exactly, since Linux treats `Plant.h` and `plant.h` as different files. Game code lives under `Source/FeloniousActivity/`, grouped by the same systems as `Content/`.

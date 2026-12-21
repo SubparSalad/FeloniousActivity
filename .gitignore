@@ -42,6 +42,16 @@ Build/*/**
 *.VC.opendb
 *.code-workspace
 *.xcodeproj
+# Linux project files from GenerateProjectFiles.sh
+/Makefile
+/CMakeLists.txt
+/*.pro
+/*.pri
+/*.pro.user
+/*.kdev4
+/.kdev4/
+/compile_commands.json
+/.cache/
 *.xcworkspace
 .vsconfig
 
@@ -73,6 +83,10 @@ Build/*/**
 !**/ThirdParty/**/*.a
 
 # --- Operating system clutter ---
+.directory
+*~
+.*.swp
+.Trash-*/
 .DS_Store
 Thumbs.db
 ehthumbs.db

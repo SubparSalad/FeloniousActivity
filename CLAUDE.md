@@ -18,6 +18,19 @@ The developer is the director, designer and tester, and is new to coding. You wr
 - After a change, say exactly what to press or try in the editor to check it, including a two-player test when networking is involved.
 - Never ask for, paste or commit passwords, keys or payment details.
 
+## Development machine
+
+The developer works natively on **CachyOS** (Arch-based Linux): Ryzen 7 3700X, 64 GB RAM, Radeon RX 6700 XT on Vulkan (Mesa RADV). Everything must run there.
+
+- **Unreal Engine 5.9 for Linux**, unzipped at `$UE_ROOT` (default `~/UnrealEngine/5.9`). There is no Epic Games Launcher on Linux.
+- **Build and run with the scripts in `Tools/`:** `open-editor.sh`, `build-editor.sh` (compile the editor target; close the editor first), `generate-project-files.sh` (after adding or removing C++ files). Read compiler errors from their output and fix them yourself.
+- **Editor:** VS Code (`visual-studio-code-bin`) with Microsoft's C/C++ and C# extensions. Git through VS Code's Source Control panel, `git` and `gh`.
+- **Shell:** fish is the default. Put multi-step logic in bash scripts run as `bash script.sh`; one-line commands you give the developer must work in fish (no `export`, `&&` is fine).
+- **Packages:** `pacman` for repository packages, Shelly (`shelly aur install …`) for the AUR. Never suggest Windows-only tools, `.bat` files or Windows paths.
+- **Case-sensitive file system.** File names, asset names and `#include` paths must match case exactly.
+- **No DLSS or other NVIDIA-only features.** Use FSR for upscaling.
+- **Windows builds can't be packaged on Linux.** Linux builds (which also run on Steam Deck) can. Flag it when a Windows build is first needed (stage 4) rather than working around it.
+
 ## Scope guard
 
 Build only what the current stage needs. When an idea belongs to a later stage, don't build it: say which stage it belongs to, and suggest adding it to the roadmap. Gray boxes are fine until the fun check passes; don't spend effort on final art before then.

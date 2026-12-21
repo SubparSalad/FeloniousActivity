@@ -17,7 +17,7 @@ if ! git rev-parse --verify --quiet HEAD >/dev/null; then
 fi
 
 if ! git lfs version >/dev/null 2>&1; then
-  echo "Git LFS is not installed. Install Git for Windows (it includes Git LFS) and run: git lfs install"
+  echo "Git LFS is not installed. Install it with: sudo pacman -S git-lfs   then run: git lfs install"
   exit 1
 fi
 
