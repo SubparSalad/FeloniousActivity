@@ -18,12 +18,16 @@
 #include "EconomyData.h"
 #include "HeatData.h"
 #include "PlantData.h"
+#include "SkillData.h"
 #include "TestFramework.h"
 
 #include "Crafting/CraftModel.h"
 #include "Economy/EconomyModel.h"
 #include "Growing/PlantModel.h"
 #include "Heat/HeatModel.h"
+#include "Progression/Carryover.h"
+#include "Progression/SkillHooks.h"
+#include "Progression/SkillModel.h"
 #include "Saving/EconomySaveSections.h"
 #include "Saving/ProductSaveSections.h"
 #include "Saving/SaveSections.h"
@@ -34,6 +38,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <map>
 #include <memory>
 #include <optional>
@@ -373,6 +378,11 @@ namespace
 		bool bSaveAndReload = false; // save as the game will, quit and reload every night and once mid-afternoon on day 4
 		bool bTickTrays = false;     // harvested buds tick every hour, as UProductBatchComponent does when the clock drives it
 		bool bDiary = false;         // keep a line for everything that happens
+
+		// Runs the skills beside every action, as the server will: practice for what the player does,
+		// and their levels into the crafting and the haggling. Null plays the week without that code.
+		const SkillSim::FData* Skills = nullptr;
+		SkillSim::FSkills StartingSkills;
 	};
 
 	struct FDayLog
@@ -442,6 +452,10 @@ namespace
 		float HeatPreviewPeak = 0.f;
 		HeatSim::EHeatEvent HeatPreviewTopCause = HeatSim::EHeatEvent::SaleAtDoor;
 		int HeatPreviewLevel = -1;
+
+		// Skills, when the run attaches them
+		SkillSim::FSkills Skills;
+		SkillSim::FPractices Practice;
 	};
 
 	class FWeek
@@ -527,6 +541,33 @@ namespace
 		void Problem(const std::string& Text)
 		{
 			R.Problems.push_back(std::string(Style.Name) + " seed " + std::to_string(Seed) + ", " + Clock(Economy.Minute) + ": " + Text);
+		}
+
+		// ---- Skills, beside the other models
+
+		void Did(const char* Event, FMinute Minute)
+		{
+			if (Options.Skills != nullptr)
+			{
+				SkillSim::PracticeEvent(R.Skills, *Options.Skills, Event, Minute, R.Practice);
+			}
+		}
+
+		CraftSim::FCrafter CrafterNow() const
+		{
+			return Options.Skills != nullptr ? SkillSim::CrafterFor(R.Skills, *Options.Skills) : Crafter;
+		}
+
+		void Crafted(const char* RecipeRow, const CraftSim::FRecipe& Recipe, const CraftSim::FCraftResult& Result, FMinute Minute)
+		{
+			if (Options.Skills != nullptr)
+			{
+				SkillSim::PracticeCraft(R.Skills, *Options.Skills, RecipeRow, Result, Minute, R.Practice);
+			}
+			else
+			{
+				CraftSim::AddPractice(Crafter, Recipe, W.CraftRules, Result);
+			}
 		}
 
 		float PlantHeight() const
@@ -791,8 +832,13 @@ namespace
 				float Smell = 0.f;
 				if (bHasPlant)
 				{
+					const PlantSim::FPlant Before = Plant;
 					const std::uint32_t Happened = PlantSim::AdvanceGameHour(Plant, *W.Strain, *W.PlantRules, Light);
 					const FMinute Then = HourClock + MinutesPerHour;
+					if (Options.Skills != nullptr)
+					{
+						SkillSim::PracticePlantHour(R.Skills, *Options.Skills, Before, Plant, Happened, *W.PlantRules, Then, R.Practice);
+					}
 					if ((Happened & PlantSim::Event::Died) != 0)
 					{
 						R.bPlantDied = true;
@@ -826,6 +872,10 @@ namespace
 					Smell += PlantSim::SmellOf(Trays[Index].Batch, *W.PlantRules); // on the table, in the open
 				}
 				HourClock += MinutesPerHour;
+				if (Options.Skills != nullptr)
+				{
+					SkillSim::AdvanceTo(R.Skills, *Options.Skills, HourClock);
+				}
 
 				HeatSim::FHourConditions Conditions;
 				Conditions.SmellInHallway = std::min(10.f, Smell);
@@ -879,8 +929,8 @@ namespace
 		FMinute HarvestAndTrim(FMinute Now)
 		{
 			const float Clean = std::clamp(Style.TrimClean + Style.TrimSpread * (2.f * CraftSim::NextUnit(TrimHands) - 1.f), 0.f, 1.f);
-			const CraftSim::FCraftResult Trim = CraftSim::Craft(*W.Trim, W.CraftRules, Crafter, &Clean, 1, 0.f);
-			CraftSim::AddPractice(Crafter, *W.Trim, W.CraftRules, Trim);
+			const CraftSim::FCraftResult Trim = CraftSim::Craft(*W.Trim, W.CraftRules, CrafterNow(), &Clean, 1, 0.f);
+			Crafted("Trim_Hand", *W.Trim, Trim, Now);
 			FTray Tray;
 			if (!PlantSim::Harvest(Plant, *W.Strain, *W.PlantRules, Trim.Finish, Tray.Batch))
 			{
@@ -893,6 +943,7 @@ namespace
 				Problem("version one's harvest isn't ready to sell straight off the plant");
 			}
 			R.Harvests += 1;
+			Did(SkillSim::GameEvent::PlantHarvested, Now);
 			if (R.HarvestMinute < 0)
 			{
 				R.HarvestMinute = Now;
@@ -944,6 +995,7 @@ namespace
 			{
 				return Work;
 			}
+			Did(SkillSim::GameEvent::PlantChecked, Now);
 			if (WantsToCut())
 			{
 				return Work + HarvestAndTrim(Now);
@@ -951,6 +1003,7 @@ namespace
 			if (Plant.Water < Style.WaterBelow)
 			{
 				PlantSim::Water(Plant, *W.PlantRules, Style.PourShare);
+				Did(SkillSim::GameEvent::PlantWatered, Now);
 				Work += 5;
 			}
 			const float Distance = LampCm - PlantHeight();
@@ -1063,8 +1116,8 @@ namespace
 				Problem("sealing a bag failed");
 				return 0;
 			}
-			const CraftSim::FCraftResult Practice = CraftSim::Craft(*W.Bag, W.CraftRules, Crafter, &OnPan, 1, Job.Grams);
-			CraftSim::AddPractice(Crafter, *W.Bag, W.CraftRules, Practice);
+			const CraftSim::FCraftResult Practice = CraftSim::Craft(*W.Bag, W.CraftRules, CrafterNow(), &OnPan, 1, Job.Grams);
+			Crafted("Bag_Zip", *W.Bag, Practice, Now);
 			BaggiesLeft -= 1;
 			Tray.Promised = std::max(0.f, Tray.Promised - Job.Grams);
 			Held.OrderId = Job.OrderId;
@@ -1090,7 +1143,7 @@ namespace
 			}
 			SaveAction(std::move(Seal));
 			return static_cast<FMinute>(std::lround(CraftSim::WorkMinutesAt(*W.Bag, W.CraftRules,
-				CraftSim::SkillLevelOf(Crafter, W.CraftRules, W.Bag->Skill))));
+				CraftSim::SkillLevelOf(CrafterNow(), W.CraftRules, W.Bag->Skill))));
 		}
 
 		// Runs the queued bagging job for this order now, if there is one. Returns the work minutes.
@@ -1239,10 +1292,12 @@ namespace
 					EconomySim::FBag Offer;
 					Offer.Grams = Held->Bag.TrueGrams;
 					Offer.Grade = Held->Bag.Quality.Grade;
-					EconomySim::EOfferResult Result = EconomySim::OfferBag(Economy, Setup(), Event.OrderId, Offer, More);
+					const EconomySim::FCharm Charm = Options.Skills != nullptr ? SkillSim::CharmFor(R.Skills, *Options.Skills) : EconomySim::FCharm();
+					EconomySim::EOfferResult Result = EconomySim::OfferBag(Economy, Setup(), Event.OrderId, Offer, More,
+						Charm);
 					if (Result == EconomySim::EOfferResult::Haggling)
 					{
-						Result = EconomySim::AnswerHaggle(Economy, Setup(), Event.OrderId, Style.Haggle, More);
+						Result = EconomySim::AnswerHaggle(Economy, Setup(), Event.OrderId, Style.Haggle, More, Charm);
 					}
 					if (Result == EconomySim::EOfferResult::BagTooLight)
 					{
@@ -1253,6 +1308,10 @@ namespace
 					if (Result == EconomySim::EOfferResult::NotAtDoor)
 					{
 						Problem("the selling model says nobody is at the door right after the knock");
+					}
+					if (Options.Skills != nullptr)
+					{
+						SkillSim::PracticeSelling(R.Skills, *Options.Skills, More, R.Practice);
 					}
 					BusyUntil = std::max(BusyUntil, Economy.Minute) + 5;
 					break;
@@ -1456,6 +1515,7 @@ namespace
 		const EconomySim::FRules& Rules = Setup().Rules;
 		SeedsLeft = W.Seeds;
 		BaggiesLeft = W.Baggies;
+		R.Skills = Options.StartingSkills;
 		Hands = CraftSim::SeededRandom(static_cast<std::uint32_t>(Seed * 2654435761u));
 		TrimHands = CraftSim::SeededRandom(static_cast<std::uint32_t>(Seed * 40503u + 17u));
 		EconomySim::FEvents Start;
@@ -1605,7 +1665,46 @@ namespace
 			OutWhy = "the cash or the harvest ended different";
 			return false;
 		}
+		if (A.Diary != B.Diary)
+		{
+			OutWhy = "the player did something at a different time";
+			return false;
+		}
 		return true;
+	}
+
+	SkillSim::FSkills MasterOfEverything()
+	{
+		SkillSim::FSkills Skills;
+		for (SkillSim::FSkillState& Skill : Skills.Skills)
+		{
+			Skill.Xp = 1e6f; // past level 10 on any curve
+			Skill.Lessons = 3;
+			Skill.LastPracticeDay = 1;
+		}
+		return Skills;
+	}
+
+	bool SameSkills(const SkillSim::FSkills& A, const SkillSim::FSkills& B)
+	{
+		return std::memcmp(&A, &B, sizeof(A)) == 0;
+	}
+
+	// The same players, but asking a dollar over and meeting in the middle: every price goes through a haggle.
+	FStyle Haggler()
+	{
+		FStyle Style = Careful;
+		Style.Name = "haggler";
+		Style.PricePerGramUSD = 11.0;
+		return Style;
+	}
+
+	// The world with a DT_SkillRules row where practice counts. Everything else is version one's.
+	FWorld GrowingWorld(const char* SkillRulesRow)
+	{
+		FWorld Out = World();
+		Out.CraftRules = Crafts().RulesFor(Rule("CraftRules"), SkillRulesRow);
+		return Out;
 	}
 
 	template <typename T>
@@ -1821,6 +1920,109 @@ SIM_TEST("week playthrough: the same seed plays the same week, and other seeds m
 	}
 	std::string Why;
 	EXPECT_TRUE(!SameWeek(PlayWeek(Careful, 7), PlayWeek(Careful, 8), Why), "seed 8 plays a different week from seed 7");
+}
+
+SIM_TEST("week playthrough: with skills switched off, demo versions 1, 2 and 3 play the very same week as a game without skills")
+{
+	const FStyle Haggling = Haggler();
+	std::vector<const FStyle*> Styles(std::begin(AllStyles), std::end(AllStyles));
+	Styles.push_back(&Haggling);
+	const auto Started = std::chrono::steady_clock::now();
+	int Weeks = 0;
+	for (int Version = 1; Version <= 3; ++Version)
+	{
+		SkillSim::FContent Content;
+		Content.DemoVersion = Version;
+		const SimTest::FSkillDataLoad Off = SimTest::LoadSkillData(Root() + "/Data", Rule("SkillRules"), Content);
+		EXPECT_TRUE(!SkillSim::IsOn(Off.Data), "version one's DT_SkillRules row switches skills off");
+		for (const FStyle* Style : Styles)
+		{
+			for (std::uint64_t Seed = 1; Seed <= 20; ++Seed)
+			{
+				FRunOptions Without;
+				Without.bDiary = true;
+				const FWeekResult Plain = PlayWeek(*Style, Seed, Without);
+				// A new player, and one whose save somehow holds a master's skills.
+				for (const SkillSim::FSkills& Start : { SkillSim::FSkills(), MasterOfEverything() })
+				{
+					FRunOptions With = Without;
+					With.Skills = &Off.Data;
+					With.StartingSkills = Start;
+					const FWeekResult Week = PlayWeek(*Style, Seed, With);
+					std::string Why;
+					EXPECT_TRUE(SameWeek(Plain, Week, Why), "demo version " + std::to_string(Version) + ", " + Style->Name + " seed "
+						+ std::to_string(Seed) + ": " + Why);
+					EXPECT_TRUE(SameSkills(Week.Skills, Start) && Week.Practice.empty(), "a whole week changes no skill, not by a bit");
+					++Weeks;
+				}
+			}
+		}
+	}
+	std::printf("    %d weeks with the skills code attached and switched off, each the same as without it, in %.1f s\n", Weeks,
+		std::chrono::duration<double>(std::chrono::steady_clock::now() - Started).count());
+}
+
+SIM_TEST("week playthrough: with skills switched on, the same weeks grow them, and a master's week does come out different")
+{
+	SkillSim::FContent StageThree;
+	StageThree.Release = SkillSim::ERelease::Stage3;
+	const SimTest::FSkillDataLoad On = SimTest::LoadSkillData(Root() + "/Data", "Standard", StageThree);
+	const FWorld Growing = GrowingWorld("Standard");
+	const FStyle Haggling = Haggler();
+	for (const FStyle* Style : { &Careful, &Casual, &Careless, &Impatient, &Pushy, &Haggling })
+	{
+		FRunOptions Options;
+		Options.Skills = &On.Data;
+		const FWeekResult Week = PlayWeek(*Style, 1, Options, Growing);
+		for (const std::string& Problem : Week.Problems)
+		{
+			EXPECT_TRUE(false, Problem);
+		}
+		const auto Level = [&](SkillSim::ESkill Skill) { return SkillSim::LevelOf(Week.Skills, On.Data, Skill); };
+		const auto Xp = [&](SkillSim::ESkill Skill) { return Week.Skills.Skills[static_cast<int>(Skill)].Xp; };
+		EXPECT_GT(Xp(SkillSim::ESkill::Horticulture), 0.f, std::string(Style->Name) + " grew something, so Horticulture grew");
+		if (Week.Sales > 0)
+		{
+			EXPECT_GT(Xp(SkillSim::ESkill::PostHarvest), 0.f, std::string(Style->Name) + " trimmed and bagged, so Post-harvest grew");
+			EXPECT_GT(Xp(SkillSim::ESkill::Charm), 0.f, std::string(Style->Name) + " sold, so Charm grew");
+		}
+		EXPECT_TRUE(Xp(SkillSim::ESkill::Engineering) == 0.f, "nobody built anything, so Engineering didn't");
+		// A raid that night takes the jar and the buds, and not one point of skill.
+		std::vector<std::string> TableProblems;
+		static const SkillSim::FCarryover Carryover = SimTest::LoadCarryover(Root() + "/Data", TableProblems);
+		SkillSim::EOutcome Raid = SkillSim::EOutcome::Count;
+		EXPECT_TRUE(SkillSim::FindOutcome("Raid", Raid), "a raid is a column of DT_CaughtCarryover");
+		SkillSim::FSkills After = Week.Skills;
+		SkillSim::ApplyOutcome(After, Carryover, Raid);
+		EXPECT_TRUE(SameSkills(After, Week.Skills), std::string(Style->Name) + " keeps every skill after a raid");
+		EXPECT_TRUE(Week.CashAfterRent > 0 && SkillSim::Keep(Carryover, SkillSim::EHolding::DirtyCash, Raid, Week.CashAfterRent) == 0
+			&& SkillSim::Keep(Carryover, SkillSim::EHolding::Product, Raid, std::lround(Week.GramsLeft)) == 0, "and loses the cash and the product");
+		std::printf("    %-9s  after the week: Horticulture %d (%.0f), Post-harvest %d (%.0f), Charm %d (%.0f)\n", Style->Name,
+			Level(SkillSim::ESkill::Horticulture), static_cast<double>(Xp(SkillSim::ESkill::Horticulture)),
+			Level(SkillSim::ESkill::PostHarvest), static_cast<double>(Xp(SkillSim::ESkill::PostHarvest)),
+			Level(SkillSim::ESkill::Charm), static_cast<double>(Xp(SkillSim::ESkill::Charm)));
+	}
+
+	// The check above isn't blind: switched on, a master's week earns more from the same haggles.
+	FRunOptions New;
+	New.Skills = &On.Data;
+	FRunOptions Master = New;
+	Master.StartingSkills = MasterOfEverything();
+	int Different = 0;
+	FCents NewIn = 0;
+	FCents MasterIn = 0;
+	for (std::uint64_t Seed = 1; Seed <= 20; ++Seed)
+	{
+		const FWeekResult Beginner = PlayWeek(Haggling, Seed, New, Growing);
+		const FWeekResult Expert = PlayWeek(Haggling, Seed, Master, Growing);
+		std::string Why;
+		Different += SameWeek(Beginner, Expert, Why) ? 0 : 1;
+		NewIn += Beginner.MoneyIn;
+		MasterIn += Expert.MoneyIn;
+	}
+	EXPECT_GT(Different, 0, "a master's week is not a beginner's");
+	EXPECT_GT(MasterIn, NewIn, "a master haggler takes in more");
+	std::printf("    haggling over 20 weeks: a beginner takes in %s, a master of everything %s\n", Money(NewIn).c_str(), Money(MasterIn).c_str());
 }
 
 SIM_TEST("week playthrough: version one stays free of heat all week; a preview of what version 2's heat rows would make of it")
