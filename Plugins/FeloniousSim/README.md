@@ -1,8 +1,8 @@
 # Felonious Sim
 
-The game's simulation code: the plant, saving and loading, the heat that builds up around the player's home, selling and money, crafting (trimming, weighing and bagging, and every later recipe), and money washing for stage 3 (dirty and clean money, a front business, the Cover meter and the money signals police notice). It is a plugin inside the project, so it can grow on its own and be tested without opening Unreal.
+The game's simulation code: the plant, saving and loading, the heat that builds up around the player's home, selling and money, crafting (trimming, weighing and bagging, and every later recipe), money washing for stage 3 (dirty and clean money, a front business, the Cover meter and the money signals police notice), and the case file for stage 2 (the case police build from evidence, the warrants a judge signs, and what an arrest hands on to court). It is a plugin inside the project, so it can grow on its own and be tested without opening Unreal.
 
-**Status:** the plant, save, heat, selling, crafting and money-washing code is written and tested (`bash Tools/test-sim.sh`, 193 tests), and a week-long playthrough plays them all together. The Unreal parts (the components, the data table rows and the save subsystem) have not been built in Unreal yet, and crafting has no Unreal parts yet: its row structs are in [Data/row-structs.md](../../Data/row-structs.md), and its component comes in build weeks 10 to 12. The plugin is switched off until build week 5, so it can't break the project before then. Heat belongs to demo version 2, so nothing in version one uses it; the economy component waits for build week 14, when the phone starts buzzing. Money washing belongs to the stage 3 slice and is switched off in every one-room demo preset; it has no Unreal parts yet.
+**Status:** the plant, save, heat, selling, crafting, money-washing and case file code is written and tested (`bash Tools/test-sim.sh`, 246 tests), and a week-long playthrough plays them all together. The Unreal parts (the components, the data table rows and the save subsystem) have not been built in Unreal yet, and crafting has no Unreal parts yet: its row structs are in [Data/row-structs.md](../../Data/row-structs.md), and its component comes in build weeks 10 to 12. The plugin is switched off until build week 5, so it can't break the project before then. Heat belongs to demo version 2, so nothing in version one uses it; the economy component waits for build week 14, when the phone starts buzzing. Money washing belongs to the stage 3 slice and is switched off in every one-room demo preset; it has no Unreal parts yet. The case file belongs to stage 2 and is switched off in every one-room demo preset too; its data rows are written, its component isn't.
 
 ## What's in it
 
@@ -23,6 +23,8 @@ The game's simulation code: the plant, saving and loading, the heat that builds 
 | Crafting data checks | `Public/Crafting/CraftModelColumns.h` | The same kind of checks for `DT_Recipes`, `DT_RecipeSteps` and `DT_CraftRules`, and for the skill curve the crafting model reads from `Data/Progression/DT_SkillRules`. |
 | Money-washing model | `Public/Laundering/LaunderingModel.h` and `Private/Laundering/LaunderingModel.cpp` | Dirty and clean money in plain C++: cash deposits and payments as the paper trail shows them, a front business whose believable takings cap how much cash it can wash, weekly books with tax and clean pay, and the Cover meter. Stage 3; switched off in the demo. |
 | Money signals | `Public/Laundering/MoneySignals.h` | The facts the money model hands the case file: a big cash day, split deposits, a big cash purchase, a front's books that don't add up and a lifestyle gap. What police make of them is the case file's job. |
+| Case file | `Public/Case/CaseModel.h` and `Private/Case/CaseModel.cpp` | The case the police build against the player, in plain C++: evidence items with a source, a strength, links and a chain of custody; how heat, sales to an undercover officer, searches and money signals add to it; the three lines (reasonable suspicion, probable cause, beyond a reasonable doubt); a detective who reviews it daily and asks a judge for warrants; what the player can do to weaken it; and the arrest report handed on to booking, bail and court. Also the glue that hands the money model's signals to it. Stage 2; switched off in the demo. |
+| Case data rows | `Public/Case/CaseDataRows.h` | The row types for `DT_CaseRules`, `DT_CaseEvidence`, `DT_CaseFeeds`, `DT_CaseWarrants` and `DT_CaseCharges`, and the step that copies them into the case file. |
 | Tests | `Tests/` | Each model's own tests: grows every strain for hundreds of in-game days, crashes the save at every byte, plays 14-day heat runs and 100 first weeks of selling, and trims and bags hundreds of times. |
 | Week playthrough | `Tests/WeekPlaythroughTests.cpp` | Plays a whole first week of version one through every model at once, with five kinds of simulated player, and checks that no gram or cent goes missing between them and that saving and reloading changes nothing. It prints the week's balance numbers: when the first sale lands in real minutes, the rent, and how much of each day has nothing to do in it. |
 
@@ -32,6 +34,7 @@ The numbers live in CSV files at the top of the repository, never in the code. T
 - `Data/Growing/DT_PlantRules.csv`: the rules of biology, one row per game mode. `VersionOne` is the first playable version (plants grow 20 times faster than real, no plant food, the harvest comes off dry). `Demo` is the full one-room demo (10 times faster). `Standard` is for the full game (3.5 times faster).
 - `Data/Crafting/`: recipes, their steps, the items they use and make, and the crafting rules (grab sizes and skill), described in [Data/README.md](../../Data/README.md#crafting).
 - `Data/Money/`: the money rules (`DT_MoneyRules`), the laws (`DT_MoneyLaws`) and the kinds of front business (`DT_FrontTypes`), described in [Data/README.md](../../Data/README.md#money-stage-3-switched-off-in-the-demo).
+- `Data/Law/`: the case file's rules, evidence, feeds, warrants and charges, described in [Data/README.md](../../Data/README.md#the-case-file-stage-2-switched-off-in-the-demo).
 
 ## How the plant works, in short
 
@@ -99,6 +102,26 @@ This is stage 3 work (the playable slice's laundromat and Cover meter, from the 
 
 What it leaves to later: cash as a physical object (weight, rot, seizure), staff, schedules and bills in depth, other fronts, property, casinos and the other washing methods are Update 2 and later.
 
+## How the case file works, in short
+
+This is stage 2 work ("Heat and AI cops" in the [roadmap](../../docs/roadmap.md)), from the law side design's "How police see heat" and "Evidence and building a case", built ahead and switched off. `DT_GameRules` names a row of `DT_CaseRules` in its `CaseRules` column; both one-room demo presets say `None`, so every case call does nothing there, and `python3 Tools/check-data.py` refuses anything else for them.
+
+- **Police never see the heat number.** They see evidence: a neighbor's tip, a smell complaint, a patrol that saw a grow light, the power company's records, a customer who talks, a sale to an undercover officer, what a search found, a bank's report. Each piece is an item with a kind, a source, a strength, what it's about (the player, the home, a car, a front), how police got it, its chain of custody and the item that led to it.
+- **Heat turns into evidence.** Each heat event has a row in `DT_CaseFeeds` that names the evidence it becomes and how much each point of heat adds. Money signals from the money model feed in the same way, from stage 3.
+- **Leads fade, and talk counts for less.** Tips and complaints fade in days unless something backs them up, and count for 60% until the detective confirms them. Lab tests take two days; until then seized product counts as a field test.
+- **The whole case, not one piece.** Each kind of evidence adds up to a cap, and every extra independent source makes the whole case count for 25% more. Smell complaints and tips alone can never reach probable cause, however many there are; a test checks it.
+- **Three lines.** Reasonable suspicion (20): police may follow and stop the player. Probable cause (50): they may arrest and ask for a search warrant. Beyond a reasonable doubt (85): the plea offer gets harsh.
+- **The detective.** Once a day, at 09:00, a detective reviews the case: opens it once the leads add up, confirms the strongest tips, lets it go cold if they dry up, and asks a judge for a warrant. A search warrant must name a place tied to the player, from fresh evidence about that place, from at least two sources. The judge's ruling and reasons are kept, for the screen that shows them later. A warrant is served at 06:00 the next morning and expires after five days.
+- **Street whispers.** There is no meter. Instead, signs reach the player: someone asking around, the same car parked outside twice, records pulled, a new customer who asks too many questions, a friend who hears police are about to move. Some are false.
+- **Weakening the case.** Go quiet, and the leads fade until the case goes cold. Keep the stash somewhere police haven't tied to the player, and a raid on the home finds nothing, which cuts the case by 30% and costs the detective days. After an arrest, a lawyer can challenge any item with a weak chain of custody: one with a gap is thrown out, and so is everything that came from it.
+- **The server checks every search.** A search on a warrant must use the active warrant for that place; with none, or on no legal basis at all, it is thrown out with everything it found.
+- **Getting caught is a new chapter.** An arrest with probable cause files the charges the evidence carries (one per offense, the most serious tier; weight tiers count product seized and bought), adds up bail, and hands on an arrest report: what gave the player away (the leads, not what the raid found), the warrant the judge signed and why, what was seized, what a lawyer can challenge, and discovery, the full case file with informants as CI-1, CI-2. The evidence goes to court with it, and a new case starts from new evidence only.
+- **The money case can win alone.** From stage 3, structured deposits, a front whose books don't add up and spending the player's income can't explain build a case of their own, with charges of their own, even with no street evidence at all.
+
+### The case file in Unreal (stage 2)
+
+Only the data rows are written (`Public/Case/CaseDataRows.h`; `BuildCaseData` copies the five tables into the case file and checks them). The case component comes with stage 2, because it hangs off things that don't exist yet: the heat component, the customers and the search scene. It will keep one `FCase` per player on the server, tie each new home, car or front to the player when police learn of it (`TieLink`), call `SyncHeat` with the heat model's `LifetimeAdded` and `AdvanceGameHour` once per in-game hour, call `RecordUndercoverBuy` for each sale to a customer with `bIsUndercover`, hand over the money model's signals with `RecordMoneySignals`, play a raid when the hour report says `bServeWarrant` and then call `ResolveSearch` with what police found, and call `Arrest` when the search says `bCanArrest` or an arrest warrant is served. Saves copy `FCase` as it is (a test checks it stays plain data).
+
 ## The week playthrough, in short
 
 `Tests/WeekPlaythroughTests.cpp` plays demo version one from planting to the morning after the first rent, the way a player would: every in-game hour the plant grows, and every ten in-game minutes the player looks up to water, move the lamp, cut and trim, bag an accepted order, answer a text or open the door. It plays each week 100 times with different random seeds, for five kinds of player:
@@ -121,7 +144,7 @@ It fails only if the systems disagree: a gram or a cent goes missing between the
 bash Tools/test-sim.sh
 ```
 
-It needs a C++ compiler, which CachyOS has once `base-devel` is installed (`sudo pacman -S --needed base-devel`). It takes under half a minute and ends with `193 of 193 tests passed.` GitHub runs it on every push too.
+It needs a C++ compiler, which CachyOS has once `base-devel` is installed (`sudo pacman -S --needed base-devel`). It takes under half a minute and ends with `246 of 246 tests passed.` GitHub runs it on every push too.
 
 ## Switch it on in Unreal (build week 5)
 
@@ -167,4 +190,4 @@ Selling isn't joined to the rest yet. The scale and the bags (build weeks 11 and
 
 ## What hasn't been tested in Unreal yet
 
-Everything Unreal-specific: building the plugin, the data table import, the components in the editor and in play, and replication to a second player. The economy's Unreal files have been type-checked against stand-in Unreal headers, which catches typing mistakes but not wrong Unreal names. The plant and selling models those parts call are fully tested.
+Everything Unreal-specific: building the plugin, the data table import, the components in the editor and in play, and replication to a second player. The economy's and the case file's Unreal files have been type-checked against stand-in Unreal headers, which catches typing mistakes but not wrong Unreal names. The plant and selling models those parts call are fully tested.

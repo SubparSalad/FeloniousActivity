@@ -27,6 +27,11 @@ The C++ row structs that Unreal needs to read these files, with a one-line meani
 | [Money/DT_MoneyRules.csv](Money/DT_MoneyRules.csv) | Money washing's rules for one mode: the laws' jurisdiction, starting bank balance, base Cover per month, when the meter turns red and when each week's books close. `DT_GameRules` names the row in `MoneyRules`. | not used | `Standard` (stage 3) |
 | [Money/DT_MoneyLaws.csv](Money/DT_MoneyLaws.csv) | The money laws, one row per law and jurisdiction: the cash deposit report, the structuring rule, the cash purchase report and income tax, each with its limit, window or rate and an on/off switch. | not used | 4 laws (stage 3) |
 | [Money/DT_FrontTypes.csv](Money/DT_FrontTypes.csv) | Kinds of front business: price, typical weekly sales, standard hours and machines, supplies, uncounted trade and fixed costs. | not used | `Laundromat` (stage 3) |
+| [Law/DT_CaseRules.csv](Law/DT_CaseRules.csv) | How the police department works: the three lines, when a detective opens a case or lets it go cold, how much each extra source adds, confirming tips, the lab, warrants and searches, paperwork mistakes and street whispers. `DT_GameRules` names the row in `CaseRules`. | not used | `Stage2`, `Stage3` |
+| [Law/DT_CaseEvidence.csv](Law/DT_CaseEvidence.csv) | Every kind of evidence: where it comes from, how strong it is and its cap, how fast it fades, lab days, and whether it needs a detective to confirm it, an open case, or a chain of custody. | not used | 15 kinds (stage 2), 5 money kinds (stage 3) |
+| [Law/DT_CaseFeeds.csv](Law/DT_CaseFeeds.csv) | How each heat event and money signal becomes evidence, and how much each point adds. | not used | 16 heat events (stage 2), 5 money signals (stage 3) |
+| [Law/DT_CaseWarrants.csv](Law/DT_CaseWarrants.csv) | What a judge needs to sign a search or arrest warrant, and how long one lasts. | not used | `Search`, `Arrest` (stage 2) |
+| [Law/DT_CaseCharges.csv](Law/DT_CaseCharges.csv) | The charges an arrest can bring: the evidence and weight each needs, how serious it is and its bail. | not used | 5 street charges (stage 2), 3 money charges (stage 3) |
 
 **Progression** (the climb past the one-room demo; design in [docs/progression.md](../docs/progression.md)). Version one reads only `DT_SkillRules`. The rest is designed now and built from demo version 4 and stage 3 on; every row has a `Release` (the roadmap stage or update that first uses it) and, where the demo loads it, a `Version`.
 
@@ -181,6 +186,20 @@ The money tables belong to the stage 3 slice: one laundromat, the Cover meter an
 - **The tests read these tables.** `bash Tools/test-sim.sh` plays the `Standard` row for months and prints a tuning readout: how much a growing laundromat can wash in its first twelve weeks and how much of it ends up clean.
 
 A new law needs code before it does anything, so adding one is a job for Claude: its name goes into `ELaw` in `Plugins/FeloniousSim/Source/FeloniousSim/Public/Laundering/LaunderingModel.h` and into `MONEY_LAWS` in `Tools/check-data.py`.
+
+## The case file (stage 2, switched off in the demo)
+
+The law tables belong to stage 2, "Heat and AI cops": the case police build from evidence, from the law side design's "How police see heat" and "Evidence and building a case". They sit here, tested, and stay switched off in the one-room demo. How the case plays is in [the plugin's README](../Plugins/FeloniousSim/README.md#how-the-case-file-works-in-short).
+
+- **The switch.** `DT_GameRules` has a `CaseRules` column. `None` switches the case file off; a row name of `DT_CaseRules` switches it on. `VersionOne` and `FullDemo` say `None`, and `python3 Tools/check-data.py` refuses anything else for them. Stage 2 will get a preset of its own that names `Stage2`.
+- **Releases.** Every row has a `Release`. A row from a later release than the rules row's does nothing yet, so `Stage2` plays the street case and `Stage3` adds the money case (the money evidence, feeds and charges are `Stage3` rows).
+- **Strength is a score, not a percentage.** The lines are in `DT_CaseRules`: a case opens at 10, reasonable suspicion is 20, probable cause 50, beyond a reasonable doubt 85. A kind's `Strength` is what one item of it adds when police record it directly (an undercover buy adds 20, plain view 35); evidence made from heat or money gets its strength from `StrengthPerUnit` in `DT_CaseFeeds` instead, so its own `Strength` is 0. `MaxStrength` caps what all items of a kind can add together.
+- **Sources are what make a case.** Every source past the first that adds at least `SourceCountsFrom` makes the whole case count for `CorroborationPercent` more, up to `MaxCorroboratingSources`. With the starting numbers, smell complaints and tips alone top out at about 34, below probable cause; a test checks that this stays true.
+- **Fading.** `FadeDays` is how long an item takes to fade to nothing, evenly, from its last report; 0 never fades (what police bought, saw or seized). Reports of one kind about one place within `MergeDays` merge into one item.
+- **Charges are data only.** A new charge needs no code: name the evidence it needs, a weight (`MinGrams`, product seized and bought together) or a `MinTrackStrength`, its `Severity` from 1 to 5 and its `BailUSD`. Charges in one `Group` are one offense at different tiers, and only the most severe one the evidence carries is filed. There is no `Jurisdiction` column yet: the case file plays one fictional state until laws differ by place.
+- **The tests read these tables.** `bash Tools/test-sim.sh` plays the heat model with the full demo's heat numbers for 30 to 40 days and feeds it into the `Stage2` case: a careful player never has a case opened, a smelly grow that goes quiet goes cold, a careless grow that sells to the undercover buyer is raided within 20 days, and a player who keeps the stash away from home is charged with the sales only. If a change moves one of those, the test says which.
+
+A new kind of evidence, heat event or money signal needs code before it does anything, so adding one is a job for Claude: its name goes into `CaseModel.h` in `Plugins/FeloniousSim/Source/FeloniousSim/Public/Case/` and into `CASE_EVIDENCE` (or `HEAT_EVENTS`, `CASE_MONEY_SIGNALS`) in `Tools/check-data.py`.
 
 ## Content rules
 
