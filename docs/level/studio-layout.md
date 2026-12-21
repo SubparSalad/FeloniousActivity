@@ -62,7 +62,7 @@ The fourth-floor hallway runs east and west outside the door: 180 cm wide and 12
 - **The stairs** are at the west end, behind `Door_Stairs`. Visitors arrive from there (`Spot_VisitorArrive`).
 - **4A, Doreen's door,** is across the hall and 2 m along, so her "very good peephole" ([demo story](../story/demo-story.md)) looks across at whoever stands at your door.
 - **4C** is your neighbor on the same side, to the east, and **4D** is across from it. The other doors are fakes: the same door model, never opening, until a later version needs them.
-- **`Spot_Visitor`** is where a customer stands when they knock, 60 cm out from your door and facing it. **`Spot_Handover`** is the chain gap at hand height, where a bag goes out and cash comes in. **`Spot_NoteDrop`** (version 2) is the floor just inside the door, where notes slid under it land.
+- **`Spot_Visitor`** is where a customer stands when they knock, 60 cm out from your door and facing it. **`Spot_Handover`** is the chain gap at hand height, where a bag goes out and cash comes in. **`Spot_VisitorWait`** is where a second visitor stands while someone else is at the door ([the people outside the door](../people-at-the-door.md)). **`Spot_NoteDrop`** (version 2) is the floor just inside the door, where notes slid under it land.
 - **Light** comes from three flat tube lights on the ceiling, cooler than your own warm bulb, so the strip of light under your door looks like the hallway's.
 
 ## Placement table
@@ -197,7 +197,17 @@ Made by the script from [studio-layout.csv](studio-layout.csv). Every Outliner f
 | `Spot_Visitor` | Place Actors panel, search Target Point | -205, -330, 0 | 0, 0, 90 | — | 1 | Where a visitor stands to knock and to trade through the chain |
 | `Spot_VisitorArrive` | Place Actors panel, search Target Point | -650, -360, 0 | 0, 0, 0 | — | 1 | Visitors appear here behind the stair door and walk to the door |
 | `Spot_Handover` | Place Actors panel, search Target Point | -152, -246, 110 | 0, 0, 0 | — | 1 | The chain gap at hand height: bag out and cash in |
+| `Spot_VisitorWait` | Place Actors panel, search Target Point | -330, -400, 0 | 0, 0, 30 | — | 1 | Where a second visitor waits while someone else is at the door. A third stands 60 cm further back, toward the stairs |
+| `Spot_NeighborDoor` | Place Actors panel, search Target Point | 0, -425, 0 | 0, 0, 90 | — | 2 | Doreen's doorway: she stands here with the cat, for the paper, and to walk over to your door |
 | `Spot_NoteDrop` | Place Actors panel, search Target Point | -200, -235, 0 | 0, 0, 0 | — | 2 | Notes slid under the door land here |
+
+**Studio/Spots**
+
+| Name | Make it with | Location (X, Y, Z) | Rotation (X, Y, Z) | Scale (X, Y, Z) | v | Notes |
+| --- | --- | --- | --- | --- | --- | --- |
+| `Spot_InsideDoor` | Place Actors panel, search Target Point | -180, -190, 0 | 0, 0, 90 | — | 2 | Where someone you let in stops first: the inspector looks at the smoke alarm from here |
+| `Spot_InsideSink` | Place Actors panel, search Target Point | 200, -110, 0 | 0, 0, 0 | — | 2 | Where the inspector and Sal check under the sink |
+| `Spot_InsideCloset` | Place Actors panel, search Target Point | 170, 150, 0 | 0, 0, 0 | — | 2 | Where the inspector stands to look at the closet |
 
 **Street/Optional**
 

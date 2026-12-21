@@ -207,7 +207,7 @@ The 30 placeholder sounds were made by `Tools/make-placeholder-sounds.py` and ar
 
 1. Paste:
 
-   > Build week 22 of docs/guides/build-weeks. I'm adding sounds in Blueprints. Give every PC an event when a player starts and stops pouring, each trim cut, each grab on the scale and when the reading settles, and each bag sealed. Put each regular's knock sound in data next to their row rather than in a Blueprint, with Generic for anyone without one. Play the cash-count sound with the jar's counting caption from week 18. Add sound captions from Data/UI/DT_SoundCaptions.csv, with its row struct from Data/row-structs.md: a Show Sound Caption node that takes a row name, looks up the words and shows them through WBP_Captions, off by default behind the SoundCaptions row of DT_Settings, which the settings screen shows in week 23. Tell me where each event is.
+   > Build week 22 of docs/guides/build-weeks. I'm adding sounds in Blueprints. Give every PC an event when a player starts and stops pouring, each trim cut, each grab on the scale and when the reading settles, and each bag sealed. Pick each regular's knock sound from the Knock column of DT_HallPeople, with Generic for anyone without their own, and play it for every knock, the second and third ones too. Play the cash-count sound with the jar's counting caption from week 18. Add sound captions from Data/UI/DT_SoundCaptions.csv, with its row struct from Data/row-structs.md: a Show Sound Caption node that takes a row name, looks up the words and shows them through WBP_Captions, off by default behind the SoundCaptions row of DT_Settings, which the settings screen shows in week 23. Tell me where each event is.
 
 ### Part 3: Wire the sounds
 
@@ -220,7 +220,7 @@ Every sound plays on every PC, from an event every PC gets. No Switch Has Author
 | `MS_Snip` | The trim | Each cut |
 | `MS_ScaleTap`, `SW_Scale_Beep` | `BP_Scale` | A tap for each grab; the beep when the reading settles |
 | `MS_BagSeal` | `BP_Baggie` or `BP_Scale` | Each seal |
-| `MS_Knock_…` | `BP_FrontDoor` | **On Economy Event**: Visitor Arrived, picking the regular's knock from data |
+| `MS_Knock_…` | `BP_FrontDoor` | Each knock from `BP_Visitor`, the second and third ones too. `Knock` in `DT_HallPeople` picks the sound |
 | `MS_CashTake` | `BP_FrontDoor` | Sale Completed |
 | `MS_CashCount` | `BP_CashJar` | When you hold E to count it, with the caption |
 

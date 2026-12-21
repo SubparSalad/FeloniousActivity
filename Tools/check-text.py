@@ -46,6 +46,9 @@ NOT_SHOWN = {
     "Value",        # what a setting's choice saves; DisplayName is what players read
     "Number",       # a phone number: the same digits in every language
     "HelpedByEvent",# an event's name, for the code
+    "Peephole",     # what the peephole shows, for whoever makes the model and pose
+    "Doing",        # what a routine looks and sounds like, for the builder
+    "Plays",        # the event, scene or bark a visit starts, for the code
 }
 # The dialogue tables have no structs yet (Data/Story/README.md lists their types).
 STORY_TEXT = {"Line", "Choice1", "Choice2", "Choice3", "DisplayName", "ContactName"}

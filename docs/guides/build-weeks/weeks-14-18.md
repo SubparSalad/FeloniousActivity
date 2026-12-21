@@ -150,6 +150,10 @@ The [screen design](../../ui/README.md#2-the-phone-home-page-and-an-order-text) 
 8. **No order, no knock:** decline everything for a day. Nobody comes.
 9. **Two players:** the client sees the visitor, the door and the hand-over, and reads the same captions. Hand over the bag from the client window: it works the same, through the server. Then once with the **Bad** network profile.
 
+### Part 4: Give the regulars their manners
+
+Follow [version one of the people outside the door](../../people-at-the-door.md#version-one-inside-build-weeks-15-16-and-22): import `DT_HallPeople`, place `Spot_VisitorWait`, and paste its prompt. After it, each regular walks at their own pace, knocks again in their own time if you don't answer, and waits their turn if someone else is at the door. Its own **Done when** list says how to check.
+
 **If it doesn't work:**
 
 | You see | Try |
@@ -158,7 +162,7 @@ The [screen design](../../ui/README.md#2-the-phone-home-page-and-an-order-text) 
 | The visitor appears in the server window only | `BP_Visitor` must replicate, and only the server spawns it |
 | Clicking with the bag does nothing | The door must be open to the chain, and you must be looking at the gap. The trace may hit the door instead of the visitor; tell Claude which you looked at |
 | They walk away at a fair price | Check **Price Per Gram USD** in the view: it should be 10 unless you changed it. Next week sets it on the phone |
-| Two visitors at once | Possible with two accepted orders on the same hour. Tell Claude if it confuses the door |
+| Two visitors at once | Possible: a customer waits two in-game hours, so the next can turn up while the first is still there. Part 4 gives them a line to stand in |
 
 **Done when:**
 
@@ -166,6 +170,7 @@ The [screen design](../../ui/README.md#2-the-phone-home-page-and-an-order-text) 
 - [ ] A light bag gets a grumble
 - [ ] Nobody knocks without an order
 - [ ] A knock you miss ends with that regular's text on the phone
+- [ ] With two regulars there at once, the second waits until the first has gone
 - [ ] Player 2 sees the door, the customer and the swap, and reads the same captions
 - [ ] The hand-over passes the [network check](README.md#every-features-network-check)
 
