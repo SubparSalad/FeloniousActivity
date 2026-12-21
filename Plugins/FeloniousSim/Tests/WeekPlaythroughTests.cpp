@@ -1496,7 +1496,7 @@ SIM_TEST("week playthrough: saving as the game will and reloading every night (a
 	std::printf("    reloaded: the clock, the pot with its plant and lamp, and every tray of buds\n");
 	std::printf("    not saved yet, carried across by hand here: the cash jar and price, the regulars and open orders,\n");
 	std::printf("      the rent (sections 30 to 32 are reserved), the sealed bags and the product's name (20 is reserved),\n");
-	std::printf("      and the seeds and baggies left in the starter kit (no section yet)\n");
+	std::printf("      and the seeds and baggies left in the starter kit (21 is reserved)\n");
 }
 
 SIM_TEST("week playthrough: the same seed plays the same week, and other seeds move the orders around")
