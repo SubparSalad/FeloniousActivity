@@ -61,7 +61,7 @@ Week 1 starts when the learning months end: the Unreal project is committed, a c
 - Done when: a test key sets stress to none, some and a lot, and the plant looks healthy, tired and sick. Player 2 sees the same plant.
 
 **6. Watering by hand** (#254, #268). Pick up the can and hold to pour. Too little and the plant droops; too much hurts it too.
-- Done when: watering darkens the soil, two dry in-game days make the leaves droop, and three waterings in a row show overwatering. After the fix, the plant recovers slowly.
+- Done when: watering darkens the soil and extra water drains out, two dry in-game days make the leaves droop, and watering again before the soil dries, so it stays soaked for most of a day, makes the leaves droop within a game day. After the fix, the plant recovers slowly.
 
 **7. The lamp and its height** (#269). Raise or lower the lamp on its chain. Too high and the plant stretches and grows slowly; too low and the top leaves burn.
 - Done when: the lamp at its lowest notch shows burn within an in-game day, and raising it stops the burn spreading.
