@@ -1,6 +1,6 @@
 # Playing the law, alone: a design for a solo cop career
 
-**Status: a design exploration, waiting on your decision.** Nothing here is built, the roadmap hasn't changed, and none of it belongs to stage 1. The [options](#the-roadmap-options) are at the end.
+**Status: decided on 21 December 2026.** You chose option B: [one hour as the deputy](#the-first-test-the-other-side-of-the-door) after stage 2, then decide about the career. The test is on the [roadmap](../roadmap.md#the-deputy-test-one-hour-as-a-cop), and the career itself isn't. Nothing here is built, and none of it belongs to stage 1. The rest of this page is as it was when you chose.
 
 Numbers like #32 are idea numbers in the design doc, and L30 is an idea in the law side design. "I" is Claude.
 
@@ -253,4 +253,4 @@ The roadmap has player cops in Update 5, after community servers, because player
 
 **What would change my mind:** if stage 2 runs more than two months late, skip the test and take option A until after launch. If early players keep asking to be the cop, go straight to C.
 
-Whichever you choose, the roadmap changes only after you say so.
+**Decided on 21 December 2026: B.** The roadmap has the test after stage 2, and the dates after it moved by a month. The months in the table above are from before that. The next choice, A or C, comes after the hour has been played.
