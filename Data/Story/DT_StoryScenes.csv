@@ -90,6 +90,16 @@ Kai_Hello_07,Kai_Hello,Text,Kai,{ProductName}?? that's hard. that's so hard. i'm
 Kai_Hello_08,Kai_Hello,Text,Kai,ok i'm telling like four people. five max. ok six,Kai_Hello_10,,,,,,,Story.Referral.Quiet,,,,3,
 Kai_Hello_09,Kai_Hello,Text,Kai,say less. you're about to be famous,Kai_Hello_10,,,,,,,Story.Referral.Loud,,,,3,
 Kai_Hello_10,Kai_Hello,Text,Kai,omw. i'll knock like a normal person. lenny tried to teach me his knock,,,,,,,,Order.Requested,,,,3,
+Kai_HeardLight_01,Kai_HeardLight,Text,Kai,yo lenny's at the bus stop with a kitchen scale,Kai_HeardLight_02,,,,,,,,3,Time.Morning,Customer.Lenny.Remembers.LightBag,3,"The morning after Lenny gets a light bag. Word of mouth (#21) the player can hear: the regulars talk, and Kai passes it on."
+Kai_HeardLight_02,Kai_HeardLight,Text,Kai,he's not even mad. he's just showing people the number,,It was one bag,Kai_HeardLight_03,I'll fix it with him,Kai_HeardLight_04,Let him talk,Kai_HeardLight_05,,,,,3,
+Kai_HeardLight_03,Kai_HeardLight,Text,Kai,one bag is like four people at that bus stop. they've got nothing else to do. there's no bus,,,,,,,,,,,,3,
+Kai_HeardLight_04,Kai_HeardLight,Text,Kai,W. he likes extra. he'll say he doesn't notice. he notices,,,,,,,,,,,,3,
+Kai_HeardLight_05,Kai_HeardLight,Text,Kai,ok but he's really good at it,,,,,,,,,,,,3,
+Kai_HeardGood_01,Kai_HeardGood,Text,Kai,what did you put in lenny's bag,Kai_HeardGood_02,,,,,,,,3,Time.Morning,Customer.Lenny.Remembers.HeavyBag,3,The morning after Lenny gets a generous bag. The other side of Kai_HeardLight.
+Kai_HeardGood_02,Kai_HeardGood,Text,Kai,"he told the whole bus stop he's ""been blessed."" there was applause. ok it was one person",Kai_HeardGood_03,,,,,,,,,,,3,
+Kai_HeardGood_03,Kai_HeardGood,Text,Kai,two people asked me for your number. i said what number,,Good. Don't give it out,Kai_HeardGood_04,Give it to someone you trust,Kai_HeardGood_05,,,,,,,3,
+Kai_HeardGood_04,Kai_HeardGood,Text,Kai,say less. literally. i'll say less,,,,,,,,,,,,3,
+Kai_HeardGood_05,Kai_HeardGood,Text,Kai,ok. i got somebody in mind. he's a lot. but he's a good a lot,,,,,,,,,,,,3,Tobes. Kai brings him up on day 5.
 Kai_FirstDoor_01,Kai_FirstDoor,Door,Kai,it's me. open up. i'm not a cop. a cop would say that too. but i'm not,Kai_FirstDoor_02,,,,,,,,,Visitor.Arrived.Kai,,1,"Peephole: Kai in a hoodie with the warehouse logo picked off, waving at the peephole like it's a camera."
 Kai_FirstDoor_02,Kai_FirstDoor,Door,Kai,wait you're doing the chain thing. this is so professional,,,,,,,,Story.Kai.Visited,,,,1,
 Kai_WantsIn_01,Kai_WantsIn,Door,Kai,can i at least see the plant? i want to meet {ProductName}'s mom,,Nobody comes in,Kai_WantsIn_02,Quick look. Don't touch,Kai_WantsIn_03,,,,,Visitor.Arrived.Kai,Story.Kai.Visited,2,"Kai's second visit. Needs heat and witnesses, so it waits for version 2."
@@ -101,6 +111,18 @@ Nadia_Hello_03,Nadia_Hello,Text,Nadia,"I don't need your name. Please don't ask 
 Nadia_Hello_04,Nadia_Hello,Text,Nadia,Good.,,,,,,,,Order.Requested,,,,3,
 Nadia_Hello_05,Nadia_Hello,Text,Nadia,I'm a paralegal. I read about people like you all day. Most of them talked too much.,Nadia_Hello_06,,,,,,,,,,,3,
 Nadia_Hello_06,Nadia_Hello,Text,Nadia,{WindowStart} to {WindowEnd}.,,,,,,,,Order.Requested,,,,3,
+Robot_Voicemail1_01,Robot_Voicemail1,Voicemail,OldJob,"Hello, VALUED FORMER TEAM MEMBER. This is an automated wellness call. Our records show you were recently... REPLACED.",Robot_Voicemail1_02,,,,,,,,4,Time.Morning,,3,"A cheerful recording with the wrong words dropped in, each a different volume. Voicemails (#297)."
+Robot_Voicemail1_02,Robot_Voicemail1,Voicemail,OldJob,How are you feeling about being... REPLACED? Press one for good. Press two for great.,Robot_Voicemail1_03,,,,,,,,,,,3,
+Robot_Voicemail1_03,Robot_Voicemail1,Voicemail,OldJob,You pressed... NOTHING. Great! Your final paycheck will arrive in... SIX TO EIGHT... MONTHS.,,,,,,,,,,,,3,
+Kai_RobotCall_01,Kai_RobotCall,Text,Kai,did the robot call you,Kai_RobotCall_02,,,,,,,,4,Time.Evening,Story.Kai.Met,3,
+Kai_RobotCall_02,Kai_RobotCall,Text,Kai,it asked how i felt and i told it. for like twenty minutes,Kai_RobotCall_03,,,,,,,,,,,3,
+Kai_RobotCall_03,Kai_RobotCall,Text,Kai,it said great,,What did you tell it?,Kai_RobotCall_04,It left me a voicemail,Kai_RobotCall_05,,,,,,,3,
+Kai_RobotCall_04,Kai_RobotCall,Text,Kai,that i miss the vending machine. i didn't know that about myself until i said it,,,,,,,,,,,,3,
+Kai_RobotCall_05,Kai_RobotCall,Text,Kai,a VOICEMAIL. you're so senior,,,,,,,,,,,,3,
+Plumber_Calendar_01,Plumber_Calendar,Text,Plumber,look at your calendar. {RentDay} has a circle on it,Plumber_Calendar_02,,,,,,,,5,Time.Morning,,3,"Points at the calendar (#303). The circle is already there, in Mr. Pruitt's red pen."
+Plumber_Calendar_02,Plumber_Calendar,Text,Plumber,that circle is the whole job. everything else on there is decoration,,,,,,,,,,,,3,
+Plumber_MissedDoor_01,Plumber_MissedDoor,Text,Plumber,somebody knocked and you weren't there,Plumber_MissedDoor_02,,,,,,,,,Customer.Anyone.Remembers.MissedMeeting,,3,The first time anyone gives up at the door. Teaches requested times (#101).
+Plumber_MissedDoor_02,Plumber_MissedDoor,Text,Plumber,"they give you a time, be home for the time. a customer in a hallway is just a witness with feelings",,,,,,,,,,,,3,
 Nadia_FirstDoor_01,Nadia_FirstDoor,Door,Nadia,Nadia. On time. I'll note whether you are.,Nadia_FirstDoor_02,,,,,,,,,Visitor.Arrived.Nadia,,1,"Exactly on time. Peephole: a woman in a long coat checking her watch, then the peephole, then her watch."
 Nadia_FirstDoor_02,Nadia_FirstDoor,Door,Nadia,I'll weigh this at home. I weigh everything. I weigh my mail.,Nadia_FirstDoor_03,,,,,,,,,,,1,
 Nadia_FirstDoor_03,Nadia_FirstDoor,Door,Nadia,That's not a threat. It's a policy.,,,,,,,,,,,,1,
@@ -115,11 +137,39 @@ Stranger_Door_04,Stranger_Door,Door,Stranger,"""Enough."" Love that. Can I come 
 Stranger_Door_05,Stranger_Door,Door,Kai,tobes. bro. the chain is there for a reason,,Nobody comes in,Stranger_Door_06,Two minutes,Stranger_Door_07,,,,,,,3,
 Stranger_Door_06,Stranger_Door,Door,Stranger,Respect. Here. Keep the change.,,,,,,,,Story.Stranger.KeptOut,,,,3,One of Tobes's bills is fake (idea #179). The player can spot it by holding it up to the lamp.
 Stranger_Door_07,Stranger_Door,Door,Stranger,"Oh, this is cute. Is that the only plant? Where do you keep the money? I'm kidding. Where though?",,,,,,,,Story.Stranger.LetIn,,,,3,
+Stranger_FakeBill_01,Stranger_FakeBill,Thought,Player,One of these is fake. The ink's still thinking about it.,,"This one's fake, Tobes",Stranger_FakeBill_02,(Take it and say nothing),Stranger_FakeBill_03,,,,,Cash.Fake.Spotted,,3,The player spots a fake while Tobes is still at the door (#179). He's the only regular who pays with one. The chain is on and he's smiling.
+Stranger_FakeBill_02,Stranger_FakeBill,Door,Stranger,"What? No. Let me see. Oh wow. Somebody must have gotten me. I am so embarrassed. Here, a real one. They're all real from here.",,,,,,,,Story.Stranger.FakeBill,,,,3,He swaps it without looking for a real one. He knew which pocket.
+Stranger_FakeBill_03,Stranger_FakeBill,Door,Stranger,Great doing business. You count fast. Do you always count that fast?,,,,,,,,Cash.Fake.Found,,,,3,The fake goes in the jar and Plumber hears about it.
 Plumber_FakeBill_01,Plumber_FakeBill,Text,Plumber,somebody paid you in fake paper? welcome to the industry,Plumber_FakeBill_02,,,,,,,,,Cash.Fake.Found,,3,
 Plumber_FakeBill_02,Plumber_FakeBill,Text,Plumber,"new faces get every bill checked. old faces too, eventually",,,,,,,,,,,,3,
+Kai_FakeBill_01,Kai_FakeBill,Text,Kai,tobes told me what happened. he says he got it as change at a car wash,Kai_FakeBill_02,,,,,,,,,Time.Morning,Story.Stranger.FakeBill,3,The morning after the player calls out Tobes's fake bill.
+Kai_FakeBill_02,Kai_FakeBill,Text,Kai,i checked his wallet. he had like three more from the same car wash,,He's not coming back,Kai_FakeBill_03,One more chance,Kai_FakeBill_04,,,,,,,3,
+Kai_FakeBill_03,Kai_FakeBill,Text,Kai,yeah. no. i get it. i'll tell him. he's gonna text you anyway. he's like that,,,,,,,,,,,,3,Tobes does keep texting. Keeping him out is up to the player.
+Kai_FakeBill_04,Kai_FakeBill,Text,Kai,ok. but count everything. count his hands,,,,,,,,,,,,3,
 Lenny_Credit_01,Lenny_Credit,Text,Lenny,Good morning. Question. Could I owe you until the 1st? My check comes the 1st. The 1st is reliable. I am less reliable but the 1st is - Lenny,,Sure. You're good for it,Lenny_Credit_02,"Cash only, Lenny",Lenny_Credit_03,,,,6,Time.Morning,Story.FirstSale.Done,3,
 Lenny_Credit_02,Lenny_Credit,Text,Lenny,You are royalty. Royalty of the night. I'll come by later. You write it down so I don't forget. Actually so you don't forget - Lenny,,,,,,,,Story.Lenny.Fronted,,,,3,The ledger (idea #228) opens with Lenny's name and what he owes.
 Lenny_Credit_03,Lenny_Credit,Text,Lenny,Understood. Business is business. I respect that. I'm going to go sit in my car for a while - Lenny,,,,,,,,Story.Lenny.Refused,,,,3,
+Plumber_Book_01,Plumber_Book,Text,Plumber,put somebody on the book?,Plumber_Book_02,,,,,,,,,Customer.Anyone.Remembers.GaveCredit,,3,The first time the player gives credit (#24). Introduces the notebook (#228).
+Plumber_Book_02,Plumber_Book,Text,Plumber,"then get a book. write the name, write the number, cross it out when they pay. people remember what's convenient. paper doesn't",,What if somebody finds it?,Plumber_Book_03,Got it,,,,,,,,3,
+Plumber_Book_03,Plumber_Book,Text,Plumber,then it's the only thing in that room that can testify. keep it somewhere boring,,,,,,,,,,,,3,
+Referral_FirstDoor_01,Referral_FirstDoor,Door,Referral,Hi. Wren. Nadia's friend. I'm supposed to say that once and then stop talking.,Referral_FirstDoor_02,,,,,,,,,Visitor.Arrived.Referral,,3,"One knock. Peephole: a woman with a bar apron under her coat, reading an index card. Plays on her first visit instead of DoorHello."
+Referral_FirstDoor_02,Referral_FirstDoor,Door,Referral,"She gave me a card. It says exact cash, be polite, don't look past the door. I'm not looking past the door.",Referral_FirstDoor_03,,,,,,,,,,,3,
+Referral_FirstDoor_03,Referral_FirstDoor,Door,Referral,"I looked a little. I didn't see anything. That's the right answer, right?",,There's nothing to see,Referral_FirstDoor_04,What's on the back of the card?,Referral_FirstDoor_05,,,,,,,3,
+Referral_FirstDoor_04,Referral_FirstDoor,Door,Referral,Perfect. That's what the card says you'd say.,,,,,,,,,,,,3,
+Referral_FirstDoor_05,Referral_FirstDoor,Door,Referral,Your address. Oh. That's probably bad. I'll eat it.,,,,,,,,,,,,3,
+Nadia_AboutWren_01,Nadia_AboutWren,Text,Nadia,You shorted Wren. She apologized to me for it. I'd like you to think about that.,,I'll make it right,Nadia_AboutWren_02,It was a mistake,Nadia_AboutWren_03,That's between me and Wren,Nadia_AboutWren_04,,,Time.Morning,Customer.Referral.Remembers.LightBag,3,The morning after Wren gets a light bag. Whoever sent a friend hears how it went (#21).
+Nadia_AboutWren_02,Nadia_AboutWren,Text,Nadia,Good. She won't ask you to. So I am.,,,,,,,,,,,,3,
+Nadia_AboutWren_03,Nadia_AboutWren,Text,Nadia,Then it'll be a short conversation. Make it right.,,,,,,,,,,,,3,
+Nadia_AboutWren_04,Nadia_AboutWren,Text,Nadia,"It was, until you shorted her. Now there are three of us.",,,,,,,,,,,,3,
+Lenny_Voicemail_Bus_01,Lenny_Voicemail_Bus,Voicemail,Lenny,"Hello, this is Lenny. I'm not calling for a bag. I'm calling because I found a picture from when I worked on the buses.",Lenny_Voicemail_Bus_02,,,,,,,,8,Time.Evening,Story.FirstSale.Done,3,"Who he was before. It plays before his bad night, so the player knows what the tools were."
+Lenny_Voicemail_Bus_02,Lenny_Voicemail_Bus,Voicemail,Lenny,There's eleven of us in it. I'm the one with the hair. I'm holding a wrench like it's a fish I caught.,Lenny_Voicemail_Bus_03,,,,,,,,,,,3,
+Lenny_Voicemail_Bus_03,Lenny_Voicemail_Bus,Voicemail,Lenny,"I didn't know who to show it to, so I'm describing it to your phone.",Lenny_Voicemail_Bus_04,,,,,,,,,,,3,
+Lenny_Voicemail_Bus_04,Lenny_Voicemail_Bus,Voicemail,Lenny,Okay. That's the picture. Goodbye. ...The red button. It's the red button.,,,,,,,,,,,,3,
+Kai_PocketDial_01,Kai_PocketDial,Voicemail,Kai,"...no, i'm telling you, it's the realest thing i've got going. and it's not even mine. it's my friend's. i just knock.",Kai_PocketDial_02,,,,,,,,9,Time.Evening,Story.Kai.Met,3,"A pocket dial: street noise, a bike bell, Kai talking to somebody else."
+Kai_PocketDial_02,Kai_PocketDial,Voicemail,Kai,"...four B. no, i didn't say four B. who said four B?",Kai_PocketDial_03,,,,,,,,,,,3,
+Kai_PocketDial_03,Kai_PocketDial,Text,Kai,ignore that voicemail. i sat on my phone,,You said my apartment number,Kai_PocketDial_04,What friend?,Kai_PocketDial_05,,,,,,,3,
+Kai_PocketDial_04,Kai_PocketDial,Text,Kai,i said it quietly. i'll stop. i'm stopping. i'm a vault now,,,,,,,,Story.Kai.Warned,,,,3,
+Kai_PocketDial_05,Kai_PocketDial,Text,Kai,you. obviously you. i'm not out here knocking for other people,,,,,,,,,,,,3,
 Mom_Text_01,Mom_Text,Text,Mom,You didn't call back Sunday. Just tell me you're alive.,,Alive. Busy. Love you,Mom_Text_02,Sorry. New job's crazy,Mom_Text_03,,,,8,Time.Morning,,5,
 Mom_Text_02,Mom_Text,Text,Mom,Alive is the main thing. Busy is the second thing. Call me when busy stops.,,,,,,,,,,,,5,
 Mom_Text_03,Mom_Text,Text,Mom,A job! What kind of job?,,"Deliveries, sort of",Mom_Text_04,Customer service,Mom_Text_06,,,,,,,5,
@@ -147,6 +197,30 @@ Pruitt_FirstShort_03,Pruitt_FirstShort,Door,Pruitt,"Late fee is {LateFee}. You'v
 Lenny_Late_01,Lenny_Late,Text,Lenny,The 1st came. Then the gas bill came. Then my truck made a noise like a goose. I can pay you half - Lenny,,Half is fine. Rest next week,Lenny_Late_02,"I need all of it, Lenny",Lenny_Late_03,,,,10,Time.Morning,Story.Lenny.Fronted,3,
 Lenny_Late_02,Lenny_Late,Text,Lenny,Thank you. I mean it. I'll get you the rest. Could I also get one more on the book? That's a joke. Mostly - Lenny,,,,,,,,Story.Lenny.HalfPaid,,,,3,
 Lenny_Late_03,Lenny_Late,Text,Lenny,I know. I know. I'll figure it out. I always figure it out. That's not true but it's nice to say - Lenny,,,,,,,,Story.Lenny.Pressed,,,,3,
+Lenny_PaidCash_01,Lenny_PaidCash,Text,Lenny,"The 1st came. I paid the gas company, and my sister, and what's left is in an envelope. I wrote ""what's left"" on it - Lenny",Lenny_PaidCash_02,,,,,,,,10,Time.Morning,Story.Lenny.Refused,3,The other side of Lenny_Late: the player said cash only on day 6.
+Lenny_PaidCash_02,Lenny_PaidCash,Text,Lenny,You were right not to let me owe you. I was mad for an afternoon. Then I had soup - Lenny,,,,,,,,,,,,3,
+Lenny_Trouble_01,Lenny_Trouble,Door,Lenny,It's Lenny. I forgot the knock. I stood here and I couldn't think how it went.,Lenny_Trouble_02,,,,,,,,10,Visitor.Arrived.Lenny,,3,"A customer in visible trouble (#204). The knock comes out wrong. Peephole: Lenny without the windbreaker, in slippers, one hand on the wall. Never played for laughs. Plays instead of DoorHello."
+Lenny_Trouble_02,Lenny_Trouble,Door,Lenny,I sold my tools today. The good ones. Thirty years of wrenches. It came to one bag.,,Sit down. I'll get you some water,Lenny_Trouble_03,"Go home, Lenny. No sale tonight",Lenny_Trouble_05,(Sell him the bag),Lenny_Trouble_06,,,,,3,
+Lenny_Trouble_03,Lenny_Trouble,Door,Lenny,That's kind. I'll sit. Don't sell me anything for a minute. Let me just sit here like a person.,Lenny_Trouble_04,,,,,,,,,,,3,He slides down the wall. The glass goes out through the gap; the chain stays on. No sale tonight.
+Lenny_Trouble_04,Lenny_Trouble,Door,Lenny,Would you call my sister? Marjorie. It's under M. I can't see the buttons too well.,,,,,,,,Story.Lenny.Helped,,,,3,Helping him or sending him home ends the visit with no sale and no lost trust. It isn't a SentAway.
+Lenny_Trouble_05,Lenny_Trouble,Door,Lenny,You're right. You're right. That's the first time anybody's told me no and I felt better.,,,,,,,,Story.Lenny.SentHome,,,,3,
+Lenny_Trouble_06,Lenny_Trouble,Door,Lenny,Thank you. You're very dependable.,,,,,,,,Story.Lenny.SoldAnyway,,,,3,The sale goes on as usual. The money's the same as any other night. Heat gets the CustomerInTrouble row.
+Lenny_AfterHelped_01,Lenny_AfterHelped,Voicemail,Lenny,Hello. This is Lenny. I'm at my sister's. She has a guest room with a duck theme. I don't know why ducks.,Lenny_AfterHelped_02,,,,,,,,11,Time.Morning,Story.Lenny.Helped,3,
+Lenny_AfterHelped_02,Lenny_AfterHelped,Voicemail,Lenny,She's making me eat an egg. I wanted to say thank you for the water. It was good water.,Lenny_AfterHelped_03,,,,,,,,,,,3,
+Lenny_AfterHelped_03,Lenny_AfterHelped,Voicemail,Lenny,"My sister says she doesn't know whether to thank you or report you. She says I ate dinner, so it's a tie.",Lenny_AfterHelped_04,,,,,,,,,,,3,
+Lenny_AfterHelped_04,Lenny_AfterHelped,Voicemail,Lenny,I'll still want a bag on Friday. I'm not a new man. I'm the same man with an egg in him. Goodbye.,,,,,,,,,,,,3,
+Lenny_AfterSentHome_01,Lenny_AfterSentHome,Text,Lenny,I went home. I slept nine hours. I'd forgotten there were that many - Lenny,Lenny_AfterSentHome_02,,,,,,,,11,Time.Morning,Story.Lenny.SentHome,3,
+Lenny_AfterSentHome_02,Lenny_AfterSentHome,Text,Lenny,I went back for my tools. The man wants double. I'm thinking about one wrench - Lenny,,,,,,,,,,,,3,
+Lenny_AfterSold_01,Lenny_AfterSold,Text,Lenny,I don't remember getting home. My keys were in the refrigerator. I'm all right - Lenny,Lenny_AfterSold_02,,,,,,,,11,Time.Morning,Story.Lenny.SoldAnyway,3,
+Lenny_AfterSold_02,Lenny_AfterSold,Text,Lenny,Did I do the knock? I'd like to think I did the knock - Lenny,,You did the knock,Lenny_AfterSold_03,"You should see somebody, Lenny",Lenny_AfterSold_04,,,,,,,3,
+Lenny_AfterSold_03,Lenny_AfterSold,Text,Lenny,Good. That's good - Lenny,,,,,,,,,,,,3,
+Lenny_AfterSold_04,Lenny_AfterSold,Text,Lenny,I see you twice a week - Lenny,,,,,,,,,,,,3,
+Doreen_SawLenny_01,Doreen_SawLenny,Note,Doreen,4B. The gentleman with the grocery bag sat on our stairs for an hour. I gave him a blanket. He folded it and gave it back. - D.,,,,,,,,,,Time.Evening,Story.Lenny.SoldAnyway,3,"Slid under the door the evening after. The neighbors saw it too, which is what the CustomerInTrouble heat is."
+Robot_Voicemail2_01,Robot_Voicemail2,Voicemail,OldJob,"Hello, VALUED FORMER TEAM MEMBER. We are hiring! Your experience as a... BOX PERSON... makes you a strong match.",Robot_Voicemail2_02,,,,,,,,11,Time.Morning,,3,
+Robot_Voicemail2_02,Robot_Voicemail2,Voicemail,OldJob,The position is... ASSISTANT TO THE ROBOT. The robot requested you by... NUMBER.,Robot_Voicemail2_03,,,,,,,,,,,3,
+Robot_Voicemail2_03,Robot_Voicemail2,Voicemail,OldJob,"To accept, say your full name after the tone. There is... NO... tone.",,,,,,,,,,,,3,
+Nadia_Voicemail_01,Nadia_Voicemail,Voicemail,Nadia,This is Nadia. I don't leave voicemails. They're discoverable.,Nadia_Voicemail_02,,,,,,,,11,Time.Evening,Customer.Nadia.Remembers.FairWeight,3,Only while she remembers a correct bag. The warmest thing she does in the demo.
+Nadia_Voicemail_02,Nadia_Voicemail,Voicemail,Nadia,This one says hello. That's all it says.,,,,,,,,,,,,3,
 Pruitt_PowerBill_01,Pruitt_PowerBill,Text,Pruitt,4B. YOUR ELECTRIC IS ON MY METER. IT'S UP {PowerIncrease}. ARE YOU RUNNING A TANNING SALON. -MGMT,,Space heater. It's cold,Pruitt_PowerBill_02,I'll cover it,Pruitt_PowerBill_03,,,,,Power.Bill.High,,2,
 Pruitt_PowerBill_02,Pruitt_PowerBill,Text,Pruitt,THEN YOU'RE THE WARMEST PERSON IN THIS BUILDING. {PowerCharge} ADDED TO RENT. -MGMT,,,,,,,,Rent.Surcharge,,,,2,
 Pruitt_PowerBill_03,Pruitt_PowerBill,Text,Pruitt,{PowerCharge} ADDED TO RENT. I LIKE A TENANT WHO DOESN'T MAKE ME ASK TWICE. -MGMT,,,,,,,,Rent.Surcharge,,,,2,
@@ -219,6 +293,23 @@ LennysSister_Text_02,LennysSister_Text,Text,LennysSister,"He says he owes you mo
 LennysSister_Text_03,LennysSister_Text,Text,LennysSister,I'm not threatening you. I don't even know what you look like. I'm asking. Please don't sell to him on credit anymore.,,Okay. No more credit,LennysSister_Text_04,That's between me and Lenny,LennysSister_Text_05,(Don't reply),,,,,,3,
 LennysSister_Text_04,LennysSister_Text,Text,LennysSister,Thank you. He'll be mad at me. He's been mad at me since 1987.,,,,,,,,Story.Lenny.CreditCut,,,,3,
 LennysSister_Text_05,LennysSister_Text,Text,LennysSister,Then I hope he pays you before he pays Duane.,,,,,,,,Story.Lenny.CreditKept,,,,3,
+Lenny_CreditCut_01,Lenny_CreditCut,Text,Lenny,My sister says the book is closed. I told her it's your book. She said it's closed anyway - Lenny,Lenny_CreditCut_02,,,,,,,,14,Time.Morning,Story.Lenny.CreditCut,3,The player promised Marjorie: no more credit. He'll still ask now and then. Keeping the promise is up to the player.
+Lenny_CreditCut_02,Lenny_CreditCut,Text,Lenny,"She's right. Don't tell her I said so. She keeps track. If I ask you again, say no - Lenny",,,,,,,,,,,,3,
+Batch_Bad_01,Batch_Bad,Inspect,Player,There's gray fuzz on the buds at the bottom. The good ones are touching it.,Batch_Bad_02,,,,,,,,,Product.Batch.Bad,,3,"A bad batch (#133), noticed while bagging. The plant model has no mold until version 4, so until then nothing sends this event."
+Batch_Bad_02,Batch_Bad,Thought,Player,Rent doesn't care what's in the bag. The people who buy it might.,,(Throw the batch out),Batch_Bad_03,(Bag it like nothing happened),Batch_Bad_04,,,,,,,3,
+Batch_Bad_03,Batch_Bad,Thought,Player,"Days of watering, in the bin. Under the newspapers.",,,,,,,,Product.Batch.ThrownOut,,,,3,
+Batch_Bad_04,Batch_Bad,Thought,Player,It looks fine in the bag. Everything looks fine in a bag.,,,,,,,,Product.Batch.Kept,,,,3,Every bag from this harvest is a SoldBadBatch for whoever buys it.
+Plumber_BatchOut_01,Plumber_BatchOut,Text,Plumber,threw out a batch? good,Plumber_BatchOut_02,,,,,,,,,Product.Batch.ThrownOut,,3,
+Plumber_BatchOut_02,Plumber_BatchOut,Text,Plumber,that hurt. it's supposed to. sick customers hurt longer,,,,,,,,,,,,3,
+Plumber_BatchSold_01,Plumber_BatchSold,Text,Plumber,heard somebody got sick off your bag,Plumber_BatchSold_02,,,,,,,,,Customer.Anyone.Remembers.SoldBadBatch,,3,The first time a bad bag makes someone sick.
+Plumber_BatchSold_02,Plumber_BatchSold,Text,Plumber,rule 7. bad product is worse than no product. no product is just a slow week,,How bad are they?,Plumber_BatchSold_03,I didn't know,Plumber_BatchSold_04,,,,,,,3,
+Plumber_BatchSold_03,Plumber_BatchSold,Text,Plumber,they'll live. they'll also talk,,,,,,,,,,,,3,
+Plumber_BatchSold_04,Plumber_BatchSold,Text,Plumber,you looked at it. you always look at it,,,,,,,,,,,,3,
+Plumber_Regulars_01,Plumber_Regulars,Text,Plumber,somebody put in a good word for you. that's worth more than the bag was,Plumber_Regulars_02,,,,,,,,,Customer.Anyone.Loyal,,3,The first time any regular turns loyal.
+Plumber_Regulars_02,Plumber_Regulars,Text,Plumber,rule 8. a regular is rent that knocks,Plumber_Regulars_03,,,,,,,,,,,3,
+Plumber_Regulars_03,Plumber_Regulars,Text,Plumber,careful though. regulars know where you live. that's what makes them regulars,,,,,,,,,,,,3,
+Plumber_LostOne_01,Plumber_LostOne,Text,Plumber,lost one?,Plumber_LostOne_02,,,,,,,,,Customer.Anyone.Left,,3,The first time a regular says goodbye (their StopsTexting line).
+Plumber_LostOne_02,Plumber_LostOne,Text,Plumber,they don't come back because you're sorry. they come back because somebody else is worse,,,,,,,,,,,,3,
 Rival_Note_01,Rival_Note,Note,Unknown,4B. THIS BUILDING IS SPOKEN FOR. FINISH YOUR LITTLE SEMESTER AND MOVE ALONG.,,,,,,,,Story.Rival.NoteRead,12,Time.Morning,,2,An index card slid under the door. Neat block capitals. No name. Teases the rival crew of the neighborhood (stage 3). Day 12 so it lands before the 14-day demo ends (DemoLengthDays in DT_GameRules): after Plumber's package (day 11) and before Lenny's sister (day 13).
 Plumber_Rival_01,Plumber_Rival,Text,Plumber,a note? neat handwriting?,,How did you know?,Plumber_Rival_02,What do I do?,Plumber_Rival_03,,,,,Story.Rival.NoteRead,,3,
 Plumber_Rival_02,Plumber_Rival,Text,Plumber,because i know who has neat handwriting,Plumber_Rival_03,,,,,,,,,,,3,
