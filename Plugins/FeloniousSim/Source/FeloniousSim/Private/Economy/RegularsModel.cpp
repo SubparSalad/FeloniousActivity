@@ -212,6 +212,10 @@ namespace EconomySim
 			{
 				continue;
 			}
+			if (Memory.Event == ETrustEvent::GaveCredit && Regular.Owed <= 0)
+			{
+				continue; // "I'm bringing what I owe you" only while they owe it
+			}
 			const int LastSaid = bAtDoor ? Memory.LastSaidAtDoorDay : Memory.LastSaidInTextDay;
 			if (LastSaid > 0 && Day - LastSaid < std::max(1, Trust.Rules.LineCooldownDays))
 			{

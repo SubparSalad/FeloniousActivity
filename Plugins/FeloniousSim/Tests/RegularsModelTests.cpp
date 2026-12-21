@@ -1034,6 +1034,20 @@ SIM_TEST("credit: Lenny, short of money, asks to pay later; the bag goes on the 
 		std::printf("    Lenny asked on day %d; his next text, on day %d, was '%s'; he paid %s back on day %d\n", DayOf(Ask.Minute),
 			DayOf(Next->Minute), Next->MemoryLine.c_str(), Money(Owed).c_str(), DayOf(PaidBack));
 	}
+	// The favor only comes up while he owes it: never once he's paid it back.
+	bool bOwing = false;
+	for (const FEvent& Event : All)
+	{
+		if (Event.Customer != Lenny)
+		{
+			continue;
+		}
+		bOwing = (Event.Type == EEventType::SaleCompleted && Event.bOnCredit) || (bOwing && Event.Type != EEventType::CreditRepaid);
+		if (Event.MemoryLine == Rule(ETrustEvent::GaveCredit).OrderLine || Event.MemoryLine == Rule(ETrustEvent::GaveCredit).DoorLine)
+		{
+			EXPECT_TRUE(bOwing, "he brings up the credit only while he owes it (day " + std::to_string(DayOf(Event.Minute)) + ")");
+		}
+	}
 
 	// Say no instead.
 	FEvents Refused = Events;

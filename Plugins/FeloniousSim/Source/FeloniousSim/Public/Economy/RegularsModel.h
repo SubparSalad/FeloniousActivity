@@ -148,7 +148,8 @@ namespace EconomySim
 
 	// The memory that colors a line now: the most vivid one whose event has a line for this
 	// channel, at least LineMinStrength, not mentioned on this channel in the last
-	// LineCooldownDays. Null for none: then the usual line plays.
+	// LineCooldownDays. Credit they were given only comes up while they still owe it.
+	// Null for none: then the usual line plays.
 	FMemory* LineMemory(FRegular& Regular, const FTrust& Trust, FMinute Now, bool bAtDoor);
 
 	// The most vivid memory of any kind, or null. For the debug view and the notebook.
