@@ -10,7 +10,7 @@ Nothing new gets built in these weeks. That's the point: the fun check tests wha
 
 ## Week 23: Tuning
 
-**Goal:** play at normal speed and change only data-table numbers. Two targets from the [demo plan](../../one-room-demo.md): **the first sale inside the first 30 to 45 minutes of play**, and **a first rent that is tight but payable**.
+**Goal:** play at normal speed and change only data-table numbers. Two targets from the [demo plan](../../one-room-demo.md): **the first sale on day 1, from the stash jar, and the first sale from your own harvest within 45 minutes of play**, and **a first rent that is tight but payable**.
 
 **Before you start:** weeks 1 to 22 are merged. In `BP_GameState`, set the Economy component's **Seed** back to `0`, so every run is a different week. Check `RealMinutesPerGameDay` is `15`. Branch `balance/tuning-week`.
 
@@ -26,7 +26,8 @@ Every one of these is a number in a CSV in `Data/`. Change one at a time, check,
 
 | If… | Try changing | In |
 | --- | --- | --- |
-| The first sale comes too late | `RealMinutesPerGameDay`, or `BiologySpeed` in the `VersionOne` row | `Core/DT_GameRules.csv`, `Growing/DT_PlantRules.csv` |
+| The first sale from your own harvest comes too late | `RealMinutesPerGameDay`, or `BiologySpeed` in the `VersionOne` row | `Core/DT_GameRules.csv`, `Growing/DT_PlantRules.csv` |
+| The stash jar sale gets a bigger reaction than your own harvest, or rent is too loose | `FrontedProductGrams` in the `VersionOne` row (8 now; 4 moves the first sale to day 2) | `Core/DT_GameRules.csv` |
 | The first rent is never in reach | `StartingCashUSD` (the data notes suggest 70 if careless players get evicted too often), or the rent's `FixedAmountUSD` | `Core/DT_GameRules.csv`, `Economy/DT_Bills.csv` |
 | Rent is too easy | Rent up, or the regulars' `WeeklyBudgetUSD` or `OrdersPerWeek` down | `Economy/DT_Bills.csv`, `Economy/DT_Customers.csv` |
 | Haggling never happens, or always does | `StartingPricePerGramUSD`, or each regular's `PaysPerGramUSD` and `HaggleLimitPerGramUSD` | `Core/DT_GameRules.csv`, `Economy/DT_Customers.csv` |
@@ -61,7 +62,7 @@ Testers will want to change the look speed and the volume. The [settings screen]
 
 **Done when:**
 
-- [ ] A fresh run at normal speed makes the first sale inside 30 to 45 minutes, three times in a row
+- [ ] A fresh run at normal speed makes the first sale on day 1 and the first sale from your own harvest inside 45 minutes, three times in a row
 - [ ] The first rent is tight but payable with reasonable care, and missed with careless play
 - [ ] Every change was a number in `Data/`, each in its own `balance:` commit, with `bash Tools/test-sim.sh` still passing
 - [ ] The settings screen works, and its settings survive a restart and a new run (commit `feature: a settings screen for look speed, sound, display and captions`)
