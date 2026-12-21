@@ -58,7 +58,7 @@ So the way to take customers from the Twofers (60% reliable) is to turn up. The 
 
 > **Your turf on a block** = your share of its sales over the last 14 in-game days, plus up to a fifth more for people you've posted there, plus up to a tenth more for respect.
 
-If a block's shares pass 100% together, everyone's is scaled down to fit. Posted people count from Update 2, and the crew design decides how much each one is worth: a street seller 1, a lookout half. Two points on a block give the whole bonus. A block is one street or building from the world map, such as `Calder_Market`.
+If a block's shares pass 100% together, everyone's is scaled down to fit. Posted people count from Update 2, and the crew design decides how much each one is worth: a street seller 1, a lookout half. Two points on a block give the whole bonus. A block is one of the 24 on [the town map](world/README.md), such as `Calder_Market`.
 
 | Your share | The notebook says | What it gives you | What it costs | Release |
 | --- | --- | --- | --- | --- |
@@ -182,7 +182,7 @@ Four new kinds of evidence come with this: a rival's tip, a rival's statement, b
 
 ## Twelve weeks beside each crew
 
-`python3 Tools/turf.py` plays 120 runs of twelve in-game weeks for each crew and each way of answering it, on the world map's real blocks. The player is the ladder's delivery dealer, arriving with about a fifth of a neighborhood's customers. The money is what that neighborhood adds: people spend $8,074 a week around Calder, $4,753 in Ropewalk and $2,588 in Pellmoor. Each cell shows what you keep and where your case peaks; 20 is reasonable suspicion and 50 is probable cause.
+`python3 Tools/turf.py` plays 120 runs of twelve in-game weeks for each crew and each way of answering it, on the blocks of [the town map](world/README.md). The player is the ladder's delivery dealer, arriving with about a fifth of a neighborhood's customers. The money is what that neighborhood adds: people spend $8,074 a week around Calder, $4,753 in Ropewalk and $2,588 in Pellmoor. Each cell shows what you keep and where your case peaks; 20 is reasonable suspicion and 50 is probable cause.
 
 <!-- turf:ordinary -->
 | Your answer | The Pressers, Stage3 | The Pressers, Update1 | The Twofers, Update1 | The Carpool, Update2 |

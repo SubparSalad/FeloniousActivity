@@ -12,7 +12,7 @@ Every row has a `Release`, the roadmap stage or update that first uses it. A row
 | --- | --- |
 | `DisplayName`, `BossName`, `BossAge`, `PlayerText` | What the player reads. A boss is 21 or older. |
 | `Style` | What kind of problem they are: Quiet, Loud, Supply, Civic or Tax |
-| `Place` | Their front, a row of the world map's places, or None |
+| `Place` | Their front, a row of [`DT_Places`](../World/README.md), or None |
 | `SignatureMove` | The move they reach for three times as often as any other, a row of `DT_RivalMoves` |
 | `MaxStep` | The last step they'll ever take, a row of `DT_RivalSteps` |
 | `bSellsProduct`, `Grade`, `PriceFactor` | Whether they sell, the grade, and their price against the usual one (0.80 is 20% cheaper) |
@@ -31,7 +31,7 @@ Every row has a `Release`, the roadmap stage or update that first uses it. A row
 
 | Column | What it means |
 | --- | --- |
-| `Crew`, `Block` | A row of `DT_RivalCrews`, and a block of the world map |
+| `Crew`, `Block` | A row of `DT_RivalCrews`, and a row of [`DT_Blocks`](../World/README.md) |
 | `StartSharePercent` | Their share of the block's customers before you arrive. For a crew that sells nothing, the share of the block's sellers who pay them. |
 | `PostedPoints` | People standing there: a street seller counts 1 and a lookout half, the crew design's `TurfPresence` |
 | `bHome` | Their home block. A crew with blocks has exactly one. |

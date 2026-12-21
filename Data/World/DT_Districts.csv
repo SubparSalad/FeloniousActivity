@@ -1,0 +1,7 @@
+Name,Release,DisplayName,Place,PatrolAgency,WhatFor,Notes
+Kilnside,Stage2,Kilnside,CityBlock,Sheriff,"Home, the first regulars and the first time you're watched.","Old brickworks land the city never annexed, west of the railway viaduct. County land, so the sheriff polices it. The Halcyon is here."
+Calder,Stage3,Calder,CityBlock,CityNarcotics,"The neighborhood you learn by heart: a house, a front, shops and a rival.","The stage 3 slice. The city line runs along the viaduct, so crossing it swaps the sheriff for the city police (DT_Rungs switches agency on the same rung)."
+Ropewalk,Update1,Ropewalk,PortTown,CityNarcotics,"Cheap wholesale, cars with hidden space and one bridge everybody has to cross.","The port town, on the far bank of the Merrow. The federal task force watches the docks (DT_Places CustomsShed)."
+Pellmoor,Update2,Pellmoor,Suburb,Sheriff,"Quiet houses to hide things in, customers with money and neighbors who notice.","The suburb. Outside the city line, so the sheriff again."
+Exchange,Update3,The Exchange,CityBlock,CityNarcotics,"Court, jail, city hall and the crowds a big server needs.","Downtown. Courthouse Square opens with the courts in Update 3 and the rest with community servers in Update 4."
+Harrow,Later,Harrow Valley,FarmCounty,Sheriff,"Land: greenhouses, open fields and a long drive.","The farm county. Outdoor grows (#18) and the county line, where the law changes (#236)."
