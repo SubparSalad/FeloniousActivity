@@ -355,7 +355,7 @@ SIM_TEST("the Unreal case row structs have every column of the case tables, and 
 	EXPECT_TRUE(Source.find("ValidateData(") != std::string::npos, "the Unreal loader runs the same checks as the tests");
 }
 
-SIM_TEST("the data check (Tools/check-data.py) knows the same evidence, sources, lines, warrants and money signals as the case file")
+SIM_TEST("the data check (Tools/check-data.py) knows the same evidence, sources, lines, warrants, money signals and outcomes as the case file")
 {
 	const std::string Checker = ReadText(Root() + "/Tools/check-data.py");
 	const auto ListIn = [&Checker](const std::string& Name)
@@ -392,6 +392,26 @@ SIM_TEST("the data check (Tools/check-data.py) knows the same evidence, sources,
 	Same(ListIn("CASE_LINES"), LineNames, LineCount, "CASE_LINES");
 	Same(ListIn("CASE_WARRANTS"), WarrantNames, WarrantCount, "CASE_WARRANTS");
 	Same(ListIn("CASE_MONEY_SIGNALS"), MoneySignalNames, MoneySignalCount, "CASE_MONEY_SIGNALS");
+	Same(ListIn("CASE_CAUGHT"), CaughtNames + 1, CaughtCount - 1, "CASE_CAUGHT");
+}
+
+SIM_TEST("every getting-caught outcome is a column of the progression's carryover table, so its code can pick the column by name")
+{
+	const std::string Table = ReadText(Root() + "/Data/Progression/DT_CaughtCarryover.csv");
+	const std::string Header = Table.substr(0, Table.find('\n'));
+	std::vector<std::string> Columns;
+	std::stringstream Cells(Header);
+	for (std::string Cell; std::getline(Cells, Cell, ',');)
+	{
+		Columns.push_back(Cell.size() && Cell.back() == '\r' ? Cell.substr(0, Cell.size() - 1) : Cell);
+	}
+	EXPECT_TRUE(!Columns.empty(), "DT_CaughtCarryover.csv has a header");
+	EXPECT_TRUE(std::string(CaughtNames[0]) == "None", "None comes first and is no column: nothing happened");
+	for (int Outcome = 1; Outcome < CaughtCount; ++Outcome)
+	{
+		EXPECT_TRUE(std::find(Columns.begin(), Columns.end(), CaughtNames[Outcome]) != Columns.end(),
+			std::string("DT_CaughtCarryover has a column ") + CaughtNames[Outcome]);
+	}
 }
 
 SIM_TEST("every money signal the money model sends has a feed row name the case file knows, so the glue can match them")
@@ -1389,6 +1409,55 @@ SIM_TEST("an arrest without probable cause files nothing: the player walks and t
 	EXPECT_TRUE(Case.CaseNumber == 1 && Case.Arrests == 0 && !Case.Items[0].bWithCourt, "the case carries on");
 	EXPECT_NEAR(Strength(Case, Data), Before, 1e-5, "as strong as before");
 	EXPECT_TRUE(Report.TopCount == 1 && Report.TopKinds[0] == EEvidence::UndercoverBuy, "the report still says what police had");
+}
+
+SIM_TEST("getting caught has a name: a search is a Raid, a walk is a Warning, a booking is Bail, and Jail if bail isn't posted")
+{
+	const FData Data = Exact(Stage2());
+	FSearch Search;
+	Search.Basis = EBasis::Consent;
+	Search.Place = Home;
+	Search.ProductGrams = 12.f;
+	Search.bGrowFound = true;
+	Search.bPackagingFound = true;
+
+	// A raid that finds plenty, then the arrest it allows.
+	FCase Case = Start(Data);
+	BuildHomeCase(Case, Data, 3, false);
+	const FSearchResult Raid = ResolveSearch(Case, Data, Search);
+	EXPECT_TRUE(Raid.Caught == ECaught::Raid && Raid.bCanArrest, "a search that finds plenty is a Raid");
+	const FArrestReport Booked = Arrest(Case, Data);
+	EXPECT_TRUE(Booked.bHeld && Booked.Caught == ECaught::Bail, "booked with bail set: Bail");
+	EXPECT_TRUE(AfterBailHearing(Booked, true) == ECaught::Bail, "bail posted: still Bail");
+	EXPECT_TRUE(AfterBailHearing(Booked, false) == ECaught::Jail, "bail not posted: Jail");
+	EXPECT_TRUE(CourtReview(Case, Data, Booked.CaseNumber).Caught == ECaught::None, "a court review is no new outcome");
+
+	// A raid is a raid even when it finds nothing or is thrown out.
+	FCase Empty = Start(Data);
+	FSearch Nothing;
+	Nothing.Basis = EBasis::Consent;
+	Nothing.Place = Home;
+	const FSearchResult EmptyRaid = ResolveSearch(Empty, Data, Nothing);
+	EXPECT_TRUE(EmptyRaid.bEmpty && EmptyRaid.Caught == ECaught::Raid, "an empty search is still a Raid");
+	FCase Unlawful = Start(Data);
+	FSearch NoBasis = Search;
+	NoBasis.Basis = EBasis::NoBasis;
+	const FSearchResult Thrown = ResolveSearch(Unlawful, Data, NoBasis);
+	EXPECT_TRUE(Thrown.bThrownOut && Thrown.Caught == ECaught::Raid, "a search thrown out in court still took what it found: Raid");
+
+	// Picked up with too little: a Warning, and a hearing doesn't change it.
+	FCase Thin = Start(Data);
+	BuildHomeCase(Thin, Data, 1, false);
+	const FArrestReport Walked = Arrest(Thin, Data);
+	EXPECT_TRUE(!Walked.bHeld && Walked.Caught == ECaught::Warning, "no probable cause: Warning");
+	EXPECT_TRUE(AfterBailHearing(Walked, false) == ECaught::Warning, "nothing to post bail for");
+
+	// Before stage 2 nothing happens, so nothing is named.
+	const FData Off;
+	FCase Quiet = Start(Off);
+	EXPECT_TRUE(ResolveSearch(Quiet, Off, Search).Caught == ECaught::None, "case file off: no Raid");
+	const FArrestReport Unnamed = Arrest(Quiet, Off);
+	EXPECT_TRUE(Unnamed.Caught == ECaught::None && AfterBailHearing(Unnamed, false) == ECaught::None, "case file off: no outcome at all");
 }
 
 // ---------------------------------------------------------------------------

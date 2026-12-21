@@ -531,6 +531,24 @@ namespace CaseSim
 		bool bPhoneFound = false;
 	};
 
+	// What getting caught means for what the player keeps. The names are the
+	// columns of Data/Progression/DT_CaughtCarryover.csv, so the carryover code
+	// picks its column by name (the data check and the tests hold the two
+	// together). Outcomes stack: a raid and then an arrest apply Raid, then Bail
+	// or Jail.
+	enum class ECaught : std::uint8_t
+	{
+		None,
+		Warning, // picked up and let go: no probable cause, nothing filed
+		Raid,    // a search: it takes what it found
+		Bail,    // booked, with bail set
+		Jail,    // booked and held: bail wasn't posted (AfterBailHearing)
+		Prison,  // sentenced: comes with the court step in update 3, unused until then
+		Count
+	};
+	inline constexpr int CaughtCount = static_cast<int>(ECaught::Count);
+	inline constexpr const char* CaughtNames[CaughtCount] = { "None", "Warning", "Raid", "Bail", "Jail", "Prison" };
+
 	inline constexpr int MaxFindings = 5;
 	struct FSearchResult
 	{
@@ -541,6 +559,7 @@ namespace CaseSim
 		bool bThrownOut = false;     // no legal basis: it and everything it found are excluded
 		bool bEmpty = false;         // found nothing: the case was cut
 		bool bCanArrest = false;     // the case now has probable cause: arrest on the spot
+		ECaught Caught = ECaught::None; // Raid for every search, empty or thrown out too; None if the case file is off
 	};
 
 	// What a lawyer's challenge to one item did.
@@ -589,6 +608,7 @@ namespace CaseSim
 		int ItemsToCourt = 0;        // items that went to court with the case
 		int FadedAway[EvidenceCount] = {}; // leads that faded before anyone needed them
 		int PriorArrests = 0;        // arrests before this one
+		ECaught Caught = ECaught::None; // from Arrest: Warning if the suspect walks, Bail once booked (AfterBailHearing can make it Jail); None from CourtReview or with the case file off
 	};
 
 	// One line of discovery (L6): the case file as the player's lawyer gets it.
@@ -725,6 +745,10 @@ namespace CaseSim
 	// Without it, nothing is filed and the suspect walks. The report names the
 	// latest warrant the judge signed in the case, if any.
 	FArrestReport Arrest(FCase& Case, const FData& Data);
+
+	// After booking, the player posts bail or doesn't. Bail stays Bail when it
+	// was posted and becomes Jail when it wasn't; any other outcome is unchanged.
+	ECaught AfterBailHearing(const FArrestReport& Report, bool bBailPosted);
 
 	// The same report for a case already in court, as it stands now: after a
 	// lawyer's challenges, which charges still carry, and whether probable cause
