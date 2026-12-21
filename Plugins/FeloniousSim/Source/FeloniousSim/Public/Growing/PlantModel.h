@@ -1,0 +1,342 @@
+// The plant growth model, in plain C++.
+//
+// This file and PlantModel.cpp include no Unreal headers, so the same code
+// builds inside the game and in the automated tests (Plugins/FeloniousSim/Tests),
+// which run 100 in-game days in well under a second without the engine.
+//
+// Every balance number arrives through FStrain (one row of DT_PlantStrains) and
+// FRules (one row of DT_PlantRules). Nothing in the model itself is a tuning value.
+//
+// How time works: the game clock calls AdvanceGameHour once per in-game hour.
+// Day length (when the lamp is on) follows the in-game clock, while growth,
+// drying and curing run on "biological" time, which is the in-game time
+// multiplied by FRules::BiologySpeed.
+
+#pragma once
+
+#include <cstdint>
+
+namespace PlantSim
+{
+	// A unit, not a balance number.
+	inline constexpr int HoursPerDay = 24;
+
+	enum class EStage : std::uint8_t
+	{
+		Seed,       // in the soil, sprouting
+		Seedling,   // small and fragile
+		Vegetative, // building its frame of stems and leaves
+		Flowering,  // growing buds
+		Ripe,       // the best time to harvest
+		Overripe,   // weight has stopped, potency is fading
+		Dead
+	};
+
+	enum class EFloweringType : std::uint8_t
+	{
+		Photoperiod, // starts flowering when the light is cut to short days
+		Autoflower   // starts flowering by age, whatever the light
+	};
+
+	enum class EBatchStage : std::uint8_t
+	{
+		Drying, // hanging after harvest
+		Curing  // sealed in a jar
+	};
+
+	enum class EGrade : std::uint8_t
+	{
+		Shake,
+		Mids,
+		Good,
+		Loud,
+		Exotic
+	};
+
+	// One strain's genetics: a row of DT_PlantStrains.
+	// "Days" are biological days. "PerGameDay" is per in-game day, whatever the biology speed.
+	struct FStrain
+	{
+		EFloweringType FloweringType = EFloweringType::Autoflower;
+		float GerminationDays = 0.f;     // seed to sprout
+		float SeedlingDays = 0.f;        // sprout to vegetative
+		float VegDays = 0.f;             // autoflower: days of veg before it flowers; photoperiod: the least veg before short days can flip it
+		float FloweringDays = 0.f;       // flowering start to ripe, stretch included
+		float RipeWindowDays = 0.f;      // how long it stays at its best before it turns overripe
+		float FrameGrowthPerDay = 0.f;   // how fast the plant fills out its frame of stems and leaves
+		float HeightAtFullFrameCm = 0.f; // height of a full-size plant
+		float MaxDryYieldGrams = 0.f;    // dry buds at ripe from a full frame in full light with perfect care
+		float PotencyPercent = 0.f;      // the best potency this strain can reach, in % THC
+		float AromaPotential = 0.f;      // 0 to 100: the best aroma
+		float Stability = 0.f;           // 0 to 100: how alike its plants turn out; becomes Consistency
+		float Hardiness = 0.f;           // 0 to 100: share of stress and damage it shrugs off
+		float WaterUsePerGameDay = 0.f;  // share of a full pot a full-size plant drinks per in-game day
+		float FeedUsePerGameDay = 0.f;   // soil food a full-size, thriving plant eats per in-game day
+	};
+
+	// The rules of biology for one realism preset: a row of DT_PlantRules.
+	struct FRules
+	{
+		// Time
+		float BiologySpeed = 0.f; // biological days that pass per in-game day
+
+		// Planting
+		float StartWater = 0.f;         // pot water at planting, 0 to 1
+		float StartFeed = 0.f;          // soil food at planting
+		float SeedlingStartFrame = 0.f; // frame size when the seed sprouts, 0 to 1
+
+		// Water. Pot water runs from 0 (dust dry) to 1 (soaked). Water runs on in-game time.
+		float WaterWiltPoint = 0.f;         // at or below this the water score is 0
+		float WaterComfortMin = 0.f;        // drier than this starts to hurt
+		float WaterComfortMax = 0.f;        // roots kept wetter than this on average start to drown
+		float WaterSoggyScore = 0.f;        // water score when the roots stay soaked
+		float SoggyAverageGameHours = 0.f;  // how many in-game hours of wetness the roots "remember"
+		float SoilDryingPerGameDay = 0.f;   // water the soil loses per in-game day by itself
+		float FlushFeedLoss = 0.f;          // share of soil food washed out per full pot of overflow
+
+		// Food
+		float FeedStarvedScore = 0.f;   // food score with no food in the soil
+		float FeedComfortMin = 0.f;     // less food than this slows the plant
+		float FeedComfortMax = 0.f;     // more than this starts to burn
+		float FeedBurnMax = 0.f;        // food score is 0 here
+		float FeedUseMultiplier = 0.f;  // scales how much plants eat; 0 switches feeding off (demo version one)
+
+		// Light
+		float VegLightHours = 0.f;           // lit hours a day that count as a full day before flowering
+		float FlowerLightHours = 0.f;        // lit hours a day that count as a full day in flower
+		float FlowerTriggerLightHours = 0.f; // a photoperiod plant flowers once a whole day has this many lit hours or fewer
+		float LightStarvationBelow = 0.f;    // daily light below this stresses the plant
+		float LowLightStretch = 0.f;         // extra height share a plant grown in total darkness would reach
+
+		// Stress and health, on in-game time, so the time to react doesn't shrink at high biology speed
+		float StressThreshold = 0.f;          // any score below this adds stress
+		float DamageThreshold = 0.f;          // any score below this also costs health
+		float StressGainPerGameDay = 0.f;     // stress added per in-game day at the worst conditions
+		float StressRecoveryPerGameDay = 0.f; // stress that fades per in-game day once things are fixed
+		float HealthLossPerGameDay = 0.f;     // health lost per in-game day at the worst conditions (a score of 0)
+		float HealthRecoveryPerGameDay = 0.f; // health regained per in-game day in good conditions, slowed by stress
+
+		// Harvest
+		float PotencyScorePerPercent = 0.f;    // turns % THC into the 0 to 100 Potency score
+		float EarlyHarvestPotency = 0.f;       // share of potency if cut on the first day of flowering
+		float OverripePotencyLossPerDay = 0.f; // share of potency lost per day past the ripe window
+		float PotencyStressPenalty = 0.f;      // potency share lost at full stress through flowering
+		float PotencyLowLightPenalty = 0.f;    // potency share lost in total darkness through flowering
+		float AromaCareWeight = 0.f;           // how much care in flower decides aroma, 0 to 1
+		float LookTrimWeight = 0.f;            // how much trimming decides look, 0 to 1 (the rest is care)
+		float DefaultTrimQuality = 0.f;        // trim quality used until the trimming mini-game exists
+
+		// Drying. Moisture is the share of a bud's weight that is water.
+		float WetMoisture = 0.f;            // moisture of fresh-cut buds
+		float DryMoisture = 0.f;            // moisture when dry enough for the jar
+		float MinMoisture = 0.f;            // bone dry
+		float IdealDryDays = 0.f;           // days to dry at drying speed 1
+		float HarshDryDays = 0.f;           // drying faster than this turns harsh
+		float MoldDryDays = 0.f;            // still damp after this many days and mold sets in
+		float FastDryAromaKeep = 0.f;       // share of aroma kept by an instant dry
+		float OverDryAromaLossPerDay = 0.f; // aroma share lost per day left hanging after it is dry
+		float DrySmoothness = 0.f;          // smoothness after a good dry, before curing
+		float SellableMaxMoisture = 0.f;    // wetter than this and it can't be sold
+
+		// Curing. Water activity is how damp the air in the jar gets, 0 to 1.
+		float JarActivityAtDry = 0.f;       // jar water activity with buds at DryMoisture
+		float JarActivityPerMoisture = 0.f; // how much it rises per unit of extra moisture
+		float JarMoldActivity = 0.f;        // above this, mold grows
+		float JarDryActivity = 0.f;         // below this, the smell fades
+		float RoomMoisture = 0.f;           // moisture buds settle at in room air
+		float BurpExchange = 0.f;           // share of the gap to RoomMoisture one burp removes
+		float CureSmoothnessMax = 0.f;      // smoothness a full cure adds
+		float CureHalfDays = 0.f;           // days for half of the curing gain
+		float DryJarAromaLossPerDay = 0.f;  // aroma share lost per day in a too-dry jar
+		float MoldSafetyLossPerDay = 0.f;   // safety points lost per day of mold
+
+		// Smell, on a 0 to 10 scale, before any filter, jar or bag cuts it
+		float SmellAtRipe = 0.f;    // smell of a ripe plant, or of drying or jarred buds, with aroma 100
+		float SmellVegFactor = 0.f; // share of that smell from a seedling or vegetative plant
+
+		// Quality report: the overall score is the weighted average of the six scores
+		float WeightPotency = 0.f;     // weight of Potency in the overall score
+		float WeightAroma = 0.f;       // weight of Aroma
+		float WeightLook = 0.f;        // weight of Look
+		float WeightSmoothness = 0.f;  // weight of Smoothness
+		float WeightSafety = 0.f;      // weight of Safety
+		float WeightConsistency = 0.f; // weight of Consistency
+		float GradeExoticMin = 0.f;    // lowest overall score that grades Exotic
+		float GradeLoudMin = 0.f;      // lowest overall score that grades Loud
+		float GradeGoodMin = 0.f;      // lowest overall score that grades Good
+		float GradeMidsMin = 0.f;      // lowest overall score that grades Mids; below it is Shake
+	};
+
+	// A grow lamp's light: from a lamp row.
+	struct FLamp
+	{
+		float LightOutput = 0.f;    // light at the best distance; 1 is full light
+		float BestDistanceCm = 0.f; // farther than this, light falls off with the square of the distance
+		float BurnDistanceCm = 0.f; // closer than this, the leaves burn
+	};
+
+	// The light reaching the plant during one in-game hour.
+	struct FLight
+	{
+		float Intensity = 0.f; // 0 is dark, 1 is full light
+		float Burn = 0.f;      // 0 is safe, 1 is the lamp touching the leaves
+	};
+
+	// What happened during an hour, so the game can react (sounds, messages, events).
+	namespace Event
+	{
+		inline constexpr std::uint32_t None = 0;
+		inline constexpr std::uint32_t StageChanged = 1u << 0;
+		inline constexpr std::uint32_t Died = 1u << 1;
+		inline constexpr std::uint32_t BecameThirsty = 1u << 2; // pot water dropped below the comfort band
+		inline constexpr std::uint32_t BecameHungry = 1u << 3;  // soil food dropped below the comfort band
+	}
+
+	// One growing plant. Lives on the server only.
+	struct FPlant
+	{
+		EStage Stage = EStage::Seed;
+		float AgeHours = 0.f;        // biological hours since planting
+		float StageHours = 0.f;      // biological hours in the current stage
+		float Frame = 0.f;           // 0 to 1: how much of a full-size plant it has built (sets its height)
+		float BudGrams = 0.f;        // dry weight of its buds
+		float FlowerProgress = 0.f;  // 0 when flowering starts, 1 at ripe
+		float Water = 0.f;           // pot water, 0 to 1
+		float RootWetness = 0.f;     // the pot water the roots have felt lately (an average)
+		float Feed = 0.f;            // soil food
+		float Health = 1.f;          // 0 to 1; the plant dies at 0
+		float Stress = 0.f;          // 0 to 1; fades slowly after a problem is fixed
+		float TipBurn = 0.f;         // 0 to 1; burnt leaf tips from a close lamp or too much food
+		float Legginess = 0.f;       // 0 to 1: how short of light it has been while growing; makes it stretch
+		float GrowthHours = 0.f;     // biological hours spent building its frame, for Legginess
+
+		// Light the plant got in each of the last 24 in-game hours.
+		float LightHistory[HoursPerDay] = {};
+		int LightHistoryNext = 0;
+		int LightHoursRecorded = 0;
+
+		// Scores from the last hour, for the look and for meters.
+		float LastWaterScore = 1.f;
+		float LastFeedScore = 1.f;
+		float LastDailyLight = 0.f;
+
+		// Running totals over flowering, which decide quality at harvest.
+		float FlowerStatHours = 0.f;
+		float FlowerCareSum = 0.f;
+		float FlowerStressSum = 0.f;
+		float FlowerLightSum = 0.f;
+	};
+
+	// What a client needs to draw the plant. Everything else stays on the server.
+	struct FLook
+	{
+		EStage Stage = EStage::Seed;
+		float Size = 0.f;         // 0 to 1
+		float HeightCm = 0.f;
+		float BudFill = 0.f;      // 0 to about 1: bud mass against the strain's best
+		float Droop = 0.f;        // 0 to 1: too dry or too wet
+		float Yellowing = 0.f;    // 0 to 1: poor health or hunger
+		float TipBurn = 0.f;      // 0 to 1
+		float Legginess = 0.f;    // 0 to 1: long, thin stems from too little light
+		float WaterLevel = 0.f;   // 0 to 1: how heavy the pot feels
+		float ClearShare = 1.f;   // trichome colors under a loupe; the three add up to 1
+		float CloudyShare = 0.f;
+		float AmberShare = 0.f;
+	};
+
+	// A harvested batch, drying or curing. Lives on the server only.
+	struct FBatch
+	{
+		EBatchStage Stage = EBatchStage::Drying;
+		float DryGrams = 0.f;      // weight of the plant matter with no water at all
+		float Moisture = 0.f;      // share of the current weight that is water
+		float PotencyPercent = 0.f; // % THC, fixed at harvest
+		float Care = 0.f;          // 0 to 1: average care through flowering
+		float AromaPotential = 0.f;
+		float Consistency = 0.f;
+		float TrimQuality = 0.f;   // 0 to 1
+
+		float DryingHours = 0.f;
+		float DryProgress = 0.f;   // 0 at harvest, 1 when dry enough for the jar
+		float DaysToDry = -1.f;    // set when it first got dry; negative until then
+		float DrySmoothnessScore = -1.f; // set when it first got dry; negative until then
+		float AromaKeep = 1.f;     // share of aroma not yet lost
+		float MoldDays = 0.f;      // days spent in conditions where mold grows
+		float CureHours = 0.f;
+	};
+
+	// The batch's report card.
+	struct FQuality
+	{
+		float PotencyPercent = 0.f; // what a lab test would read, in % THC
+		float Potency = 0.f;
+		float Aroma = 0.f;
+		float Look = 0.f;
+		float Smoothness = 0.f;
+		float Safety = 0.f;
+		float Consistency = 0.f;
+		float Overall = 0.f;
+		EGrade Grade = EGrade::Shake;
+		bool bReadyToSell = false;
+		float WeightGrams = 0.f;
+	};
+
+	// Light from a lamp at a distance from the top of the plant.
+	FLight LightAtCanopy(const FLamp& Lamp, bool bLampOn, float DistanceCm);
+
+	// A seed, just planted.
+	FPlant NewPlant(const FRules& Rules);
+
+	// Runs one in-game hour. Returns the Event flags for what happened.
+	std::uint32_t AdvanceGameHour(FPlant& Plant, const FStrain& Strain, const FRules& Rules, const FLight& Light);
+
+	// Pours water, as a share of the pot. Water past a full pot drains out and washes out some food.
+	void Water(FPlant& Plant, const FRules& Rules, float PotShare);
+
+	// Adds plant food to the soil.
+	void Feed(FPlant& Plant, float Amount);
+
+	// Whether there is anything worth cutting.
+	bool CanHarvest(const FPlant& Plant);
+
+	// Cuts the plant. Returns false, and leaves OutBatch alone, if there is nothing to harvest.
+	bool Harvest(const FPlant& Plant, const FStrain& Strain, const FRules& Rules, float TrimQuality, FBatch& OutBatch);
+
+	// Runs one in-game hour for a batch. DryingSpeed only matters while drying: 1 is ideal,
+	// higher is a hot, dry spot, lower is a cold, damp one.
+	void AdvanceBatchGameHour(FBatch& Batch, const FRules& Rules, float DryingSpeed);
+
+	// Moves a drying batch into a sealed jar. Jarring it too wet invites mold unless the jar is burped.
+	void MoveToJar(FBatch& Batch);
+
+	// Opens a jar for a moment to let damp air out.
+	void Burp(FBatch& Batch, const FRules& Rules);
+
+	// How damp the air in the jar is, 0 to 1.
+	float JarWaterActivity(const FBatch& Batch, const FRules& Rules);
+
+	// Current weight, water included.
+	float WeightGrams(const FBatch& Batch);
+
+	// Takes up to Grams of buds (water included) out of the batch, for weighing and
+	// bagging. Returns the weight actually taken. What stays keeps its quality.
+	float TakeGrams(FBatch& Batch, float Grams);
+
+	// The report card for a batch as it is right now.
+	FQuality GradeBatch(const FBatch& Batch, const FRules& Rules);
+
+	// The grade for an overall score.
+	EGrade GradeForScore(float Overall, const FRules& Rules);
+
+	// The plant's height, for measuring the lamp distance.
+	float HeightCm(const FPlant& Plant, const FStrain& Strain, const FRules& Rules);
+
+	// What clients see.
+	FLook LookOf(const FPlant& Plant, const FStrain& Strain, const FRules& Rules);
+
+	// How strongly a growing plant smells right now, 0 to 10, before any filter.
+	float SmellOf(const FPlant& Plant, const FStrain& Strain, const FRules& Rules);
+
+	// How strongly a batch smells right now, 0 to 10, before any jar, bag or filter.
+	float SmellOf(const FBatch& Batch, const FRules& Rules);
+}

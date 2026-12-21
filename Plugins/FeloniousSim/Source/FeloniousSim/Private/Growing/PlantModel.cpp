@@ -1,0 +1,698 @@
+// The plant growth model, in plain C++. See PlantModel.h for the overview.
+// No Unreal headers here: this file also builds in the automated tests.
+
+#include "Growing/PlantModel.h"
+
+#include <cmath>
+
+namespace PlantSim
+{
+	namespace
+	{
+		float Clamp01(float Value)
+		{
+			return Value < 0.f ? 0.f : (Value > 1.f ? 1.f : Value);
+		}
+
+		float AtLeast(float Value, float Floor)
+		{
+			return Value < Floor ? Floor : Value;
+		}
+
+		float Mix(float From, float To, float Share)
+		{
+			return From + (To - From) * Share;
+		}
+
+		float Smaller(float A, float B)
+		{
+			return A < B ? A : B;
+		}
+
+		float Larger(float A, float B)
+		{
+			return A > B ? A : B;
+		}
+
+		// 0 at From, 1 at To, straight in between. Works whichever way round From and To are.
+		float Ramp(float Value, float From, float To)
+		{
+			if (From == To)
+			{
+				return Value >= To ? 1.f : 0.f;
+			}
+			return Clamp01((Value - From) / (To - From));
+		}
+
+		// Splits a stretch of biological hours into steps of at most one hour, so a fast
+		// biology speed can't jump past a stage change or a threshold.
+		int StepsFor(float BioHours)
+		{
+			const int Steps = static_cast<int>(std::ceil(BioHours));
+			return Steps < 1 ? 1 : Steps;
+		}
+
+		bool IsFloweringStage(EStage Stage)
+		{
+			return Stage == EStage::Flowering || Stage == EStage::Ripe || Stage == EStage::Overripe;
+		}
+
+		void ChangeStage(FPlant& Plant, EStage NewStage)
+		{
+			Plant.Stage = NewStage;
+			Plant.StageHours = 0.f;
+		}
+
+		void RecordLight(FPlant& Plant, float Intensity)
+		{
+			Plant.LightHistory[Plant.LightHistoryNext] = AtLeast(Intensity, 0.f);
+			Plant.LightHistoryNext = (Plant.LightHistoryNext + 1) % HoursPerDay;
+			if (Plant.LightHoursRecorded < HoursPerDay)
+			{
+				++Plant.LightHoursRecorded;
+			}
+		}
+
+		int LitHoursLastDay(const FPlant& Plant)
+		{
+			int Lit = 0;
+			for (int Hour = 0; Hour < Plant.LightHoursRecorded; ++Hour)
+			{
+				if (Plant.LightHistory[Hour] > 0.f)
+				{
+					++Lit;
+				}
+			}
+			return Lit;
+		}
+
+		// The day's light against what counts as a full day for this stage, 0 to 1.
+		float DailyLight(const FPlant& Plant, const FRules& Rules)
+		{
+			if (Plant.LightHoursRecorded == 0)
+			{
+				return 0.f;
+			}
+			float Sum = 0.f;
+			for (int Hour = 0; Hour < Plant.LightHoursRecorded; ++Hour)
+			{
+				Sum += Plant.LightHistory[Hour];
+			}
+			// On the first day, scale what has been seen so far up to a whole day.
+			Sum *= static_cast<float>(HoursPerDay) / static_cast<float>(Plant.LightHoursRecorded);
+
+			const float FullDay = IsFloweringStage(Plant.Stage) ? Rules.FlowerLightHours : Rules.VegLightHours;
+			return FullDay > 0.f ? Clamp01(Sum / FullDay) : 0.f;
+		}
+
+		float WaterScore(const FPlant& Plant, const FRules& Rules)
+		{
+			const float DrySide = Ramp(Plant.Water, Rules.WaterWiltPoint, Rules.WaterComfortMin);
+			const float Soak = Ramp(Plant.RootWetness, Rules.WaterComfortMax, 1.f);
+			const float WetSide = Mix(1.f, Rules.WaterSoggyScore, Soak);
+			return Smaller(DrySide, WetSide);
+		}
+
+		float FeedBurn(const FPlant& Plant, const FRules& Rules)
+		{
+			return Plant.Feed > Rules.FeedComfortMax ? Ramp(Plant.Feed, Rules.FeedComfortMax, Rules.FeedBurnMax) : 0.f;
+		}
+
+		float FeedScore(const FPlant& Plant, const FRules& Rules)
+		{
+			if (Plant.Feed < Rules.FeedComfortMin)
+			{
+				return Mix(Rules.FeedStarvedScore, 1.f, Ramp(Plant.Feed, 0.f, Rules.FeedComfortMin));
+			}
+			return 1.f - FeedBurn(Plant, Rules);
+		}
+
+		float Hunger(const FPlant& Plant, const FRules& Rules)
+		{
+			return Plant.Feed < Rules.FeedComfortMin ? 1.f - Ramp(Plant.Feed, 0.f, Rules.FeedComfortMin) : 0.f;
+		}
+
+		// 1 when there is enough light to live on, falling to 0 in darkness.
+		float LightStarvationScore(float Daily, const FRules& Rules)
+		{
+			return Rules.LightStarvationBelow > 0.f ? Ramp(Daily, 0.f, Rules.LightStarvationBelow) : 1.f;
+		}
+
+		// Share of the strain's potency kept, by when the plant is cut.
+		float RipenessPotencyShare(const FPlant& Plant, const FStrain& Strain, const FRules& Rules)
+		{
+			const float Progress = Plant.FlowerProgress;
+			const float Window = Strain.FloweringDays > 0.f ? Strain.RipeWindowDays / Strain.FloweringDays : 0.f;
+			if (Progress < 1.f)
+			{
+				return Mix(Rules.EarlyHarvestPotency, 1.f, Clamp01(Progress));
+			}
+			if (Progress <= 1.f + Window)
+			{
+				return 1.f;
+			}
+			const float DaysPastWindow = (Progress - 1.f - Window) * Strain.FloweringDays;
+			return Clamp01(1.f - Rules.OverripePotencyLossPerDay * DaysPastWindow);
+		}
+
+		// One step of biological time: stages, frame and buds.
+		void GrowBiologically(FPlant& Plant, const FStrain& Strain, const FRules& Rules, float Hours,
+			float Daily, float FrameCare, float BudCare, std::uint32_t& Events)
+		{
+			Plant.AgeHours += Hours;
+			Plant.StageHours += Hours;
+
+			const float Day = static_cast<float>(HoursPerDay);
+			const EStage Stage = Plant.Stage;
+
+			// The frame of stems and leaves fills out from sprouting until the plant is ripe.
+			if (Stage == EStage::Seedling || Stage == EStage::Vegetative || Stage == EStage::Flowering)
+			{
+				Plant.Frame += Strain.FrameGrowthPerDay * FrameCare * Plant.Frame * (1.f - Plant.Frame) * Hours / Day;
+				Plant.Frame = Clamp01(Plant.Frame);
+
+				// Legginess is the plant's average shortage of light while it grew.
+				const float Shortage = 1.f - Daily;
+				Plant.Legginess = (Plant.Legginess * Plant.GrowthHours + Shortage * Hours) / (Plant.GrowthHours + Hours);
+				Plant.GrowthHours += Hours;
+			}
+
+			// Buds put on weight through flowering and the ripe window, then stop.
+			if (Stage == EStage::Flowering || Stage == EStage::Ripe)
+			{
+				const float FloweringHours = Strain.FloweringDays * Day;
+				if (FloweringHours > 0.f)
+				{
+					Plant.BudGrams += Strain.MaxDryYieldGrams * Plant.Frame * BudCare * Hours / FloweringHours;
+				}
+				Plant.FlowerStatHours += Hours;
+				Plant.FlowerCareSum += BudCare * Hours;
+				Plant.FlowerStressSum += Plant.Stress * Hours;
+				Plant.FlowerLightSum += Daily * Hours;
+			}
+
+			if (IsFloweringStage(Stage) && Strain.FloweringDays > 0.f)
+			{
+				Plant.FlowerProgress += Hours / (Strain.FloweringDays * Day);
+			}
+
+			// Stage changes.
+			switch (Stage)
+			{
+			case EStage::Seed:
+				if (Plant.StageHours >= Strain.GerminationDays * Day)
+				{
+					ChangeStage(Plant, EStage::Seedling);
+					Plant.Frame = Rules.SeedlingStartFrame;
+					Events |= Event::StageChanged;
+				}
+				break;
+			case EStage::Seedling:
+				if (Plant.StageHours >= Strain.SeedlingDays * Day)
+				{
+					ChangeStage(Plant, EStage::Vegetative);
+					Events |= Event::StageChanged;
+				}
+				break;
+			case EStage::Vegetative:
+				if (Plant.StageHours >= Strain.VegDays * Day)
+				{
+					const bool bShortDays = Plant.LightHoursRecorded >= HoursPerDay
+						&& static_cast<float>(LitHoursLastDay(Plant)) <= Rules.FlowerTriggerLightHours;
+					if (Strain.FloweringType == EFloweringType::Autoflower || bShortDays)
+					{
+						ChangeStage(Plant, EStage::Flowering);
+						Events |= Event::StageChanged;
+					}
+				}
+				break;
+			case EStage::Flowering:
+				if (Plant.FlowerProgress >= 1.f)
+				{
+					ChangeStage(Plant, EStage::Ripe);
+					Events |= Event::StageChanged;
+				}
+				break;
+			case EStage::Ripe:
+			{
+				const float Window = Strain.FloweringDays > 0.f ? Strain.RipeWindowDays / Strain.FloweringDays : 0.f;
+				if (Plant.FlowerProgress >= 1.f + Window)
+				{
+					ChangeStage(Plant, EStage::Overripe);
+					Events |= Event::StageChanged;
+				}
+				break;
+			}
+			case EStage::Overripe:
+			case EStage::Dead:
+				break;
+			}
+		}
+
+		float MoistureForProgress(float Progress, const FRules& Rules)
+		{
+			if (Progress <= 1.f)
+			{
+				return Mix(Rules.WetMoisture, Rules.DryMoisture, Clamp01(Progress));
+			}
+			return Larger(Rules.MinMoisture, Rules.DryMoisture - (Progress - 1.f) * (Rules.DryMoisture - Rules.MinMoisture));
+		}
+
+		float SmoothnessFromDrying(const FBatch& Batch, const FRules& Rules)
+		{
+			if (Batch.DrySmoothnessScore >= 0.f)
+			{
+				return Batch.DrySmoothnessScore;
+			}
+			// Never went through drying but already dry enough to sell: rules where the
+			// harvest comes off dry (demo version one) count it as a good dry.
+			return Batch.Moisture <= Rules.SellableMaxMoisture ? Rules.DrySmoothness : 0.f;
+		}
+	}
+
+	FLight LightAtCanopy(const FLamp& Lamp, bool bLampOn, float DistanceCm)
+	{
+		FLight Light;
+		if (!bLampOn || Lamp.LightOutput <= 0.f)
+		{
+			return Light;
+		}
+		const float Distance = AtLeast(DistanceCm, 0.f);
+		if (Distance <= Lamp.BestDistanceCm || Distance <= 0.f)
+		{
+			Light.Intensity = Lamp.LightOutput;
+		}
+		else
+		{
+			const float Ratio = Lamp.BestDistanceCm / Distance;
+			Light.Intensity = Lamp.LightOutput * Ratio * Ratio;
+		}
+		if (Lamp.BurnDistanceCm > 0.f && Distance < Lamp.BurnDistanceCm)
+		{
+			Light.Burn = Clamp01((Lamp.BurnDistanceCm - Distance) / Lamp.BurnDistanceCm);
+		}
+		return Light;
+	}
+
+	FPlant NewPlant(const FRules& Rules)
+	{
+		FPlant Plant;
+		Plant.Water = Clamp01(Rules.StartWater);
+		Plant.RootWetness = Plant.Water;
+		Plant.Feed = AtLeast(Rules.StartFeed, 0.f);
+		return Plant;
+	}
+
+	std::uint32_t AdvanceGameHour(FPlant& Plant, const FStrain& Strain, const FRules& Rules, const FLight& Light)
+	{
+		const float Day = static_cast<float>(HoursPerDay);
+		std::uint32_t Events = Event::None;
+
+		// The soil keeps drying even around a dead plant.
+		if (Plant.Stage == EStage::Dead)
+		{
+			Plant.Water = Clamp01(Plant.Water - Rules.SoilDryingPerGameDay / Day);
+			return Events;
+		}
+
+		const bool bWasThirsty = Plant.Water < Rules.WaterComfortMin;
+		const bool bWasHungry = Plant.Feed < Rules.FeedComfortMin;
+		const bool bIsSeed = Plant.Stage == EStage::Seed;
+
+		// Light follows the in-game clock.
+		RecordLight(Plant, Light.Intensity);
+		const float Daily = DailyLight(Plant, Rules);
+		Plant.LastDailyLight = Daily;
+
+		// Water, food, stress and health run on in-game time, whatever the biology speed.
+		Plant.Water = Clamp01(Plant.Water - (Rules.SoilDryingPerGameDay + Strain.WaterUsePerGameDay * Plant.Frame) / Day);
+		if (Rules.SoggyAverageGameHours > 0.f)
+		{
+			Plant.RootWetness += (Plant.Water - Plant.RootWetness) * Clamp01(1.f / Rules.SoggyAverageGameHours);
+		}
+
+		const float WaterOk = WaterScore(Plant, Rules);
+		const float FoodOk = bIsSeed ? 1.f : FeedScore(Plant, Rules);
+		const float Starving = bIsSeed ? 1.f : LightStarvationScore(Daily, Rules);
+		const float LampBurn = bIsSeed ? 0.f : Clamp01(Light.Burn);
+		Plant.LastWaterScore = WaterOk;
+		Plant.LastFeedScore = FoodOk;
+
+		// Care for the frame doesn't need bright light, only enough to live on.
+		// Buds grow with the light they get.
+		const float FrameCare = Smaller(Smaller(WaterOk, FoodOk), Starving) * Plant.Health;
+		const float BudCare = Daily * Smaller(WaterOk, FoodOk) * Plant.Health;
+
+		Plant.Feed = AtLeast(Plant.Feed - Strain.FeedUsePerGameDay * Rules.FeedUseMultiplier * Plant.Frame * BudCare / Day, 0.f);
+
+		const float Worst = Smaller(Smaller(WaterOk, FoodOk), Smaller(Starving, 1.f - LampBurn));
+		const float Shrug = 1.f - Clamp01(Strain.Hardiness / 100.f);
+		if (Worst < Rules.StressThreshold && Rules.StressThreshold > 0.f)
+		{
+			// A mild problem only stresses the plant; a bad one also injures it.
+			const float Deficit = (Rules.StressThreshold - Worst) / Rules.StressThreshold;
+			Plant.Stress += Deficit * Rules.StressGainPerGameDay * Shrug / Day;
+			if (Worst < Rules.DamageThreshold)
+			{
+				const float Damage = (Rules.DamageThreshold - Worst) / Rules.DamageThreshold;
+				Plant.Health -= Damage * Rules.HealthLossPerGameDay * Shrug / Day;
+			}
+		}
+		else
+		{
+			Plant.Stress -= Rules.StressRecoveryPerGameDay / Day;
+			Plant.Health += Rules.HealthRecoveryPerGameDay * (1.f - Plant.Stress) / Day;
+		}
+		Plant.Stress = Clamp01(Plant.Stress);
+		Plant.Health = Clamp01(Plant.Health);
+
+		const float Burning = bIsSeed ? 0.f : Larger(FeedBurn(Plant, Rules), LampBurn);
+		if (Burning > 0.f)
+		{
+			Plant.TipBurn += Burning * Rules.StressGainPerGameDay * Shrug / Day;
+		}
+		else
+		{
+			Plant.TipBurn -= Rules.StressRecoveryPerGameDay / Day;
+		}
+		Plant.TipBurn = Clamp01(Plant.TipBurn);
+
+		if (!bWasThirsty && Plant.Water < Rules.WaterComfortMin)
+		{
+			Events |= Event::BecameThirsty;
+		}
+		if (!bIsSeed && !bWasHungry && Plant.Feed < Rules.FeedComfortMin)
+		{
+			Events |= Event::BecameHungry;
+		}
+
+		if (Plant.Health <= 0.f)
+		{
+			ChangeStage(Plant, EStage::Dead);
+			return Events | Event::Died | Event::StageChanged;
+		}
+
+		// Growth and stages run on biological time.
+		const float BioHours = AtLeast(Rules.BiologySpeed, 0.f);
+		if (BioHours > 0.f)
+		{
+			const int Steps = StepsFor(BioHours);
+			const float StepHours = BioHours / static_cast<float>(Steps);
+			for (int Step = 0; Step < Steps; ++Step)
+			{
+				GrowBiologically(Plant, Strain, Rules, StepHours, Daily, FrameCare, BudCare, Events);
+			}
+		}
+		return Events;
+	}
+
+	void Water(FPlant& Plant, const FRules& Rules, float PotShare)
+	{
+		const float Poured = AtLeast(PotShare, 0.f);
+		float NewWater = Plant.Water + Poured;
+		if (NewWater > 1.f)
+		{
+			const float Overflow = NewWater - 1.f;
+			Plant.Feed -= Plant.Feed * Clamp01(Overflow * Rules.FlushFeedLoss);
+			NewWater = 1.f;
+		}
+		Plant.Water = NewWater;
+	}
+
+	void Feed(FPlant& Plant, float Amount)
+	{
+		Plant.Feed += AtLeast(Amount, 0.f);
+	}
+
+	bool CanHarvest(const FPlant& Plant)
+	{
+		return (Plant.Stage == EStage::Flowering && Plant.BudGrams > 0.f)
+			|| Plant.Stage == EStage::Ripe
+			|| Plant.Stage == EStage::Overripe;
+	}
+
+	bool Harvest(const FPlant& Plant, const FStrain& Strain, const FRules& Rules, float TrimQuality, FBatch& OutBatch)
+	{
+		if (!CanHarvest(Plant))
+		{
+			return false;
+		}
+
+		const bool bHasStats = Plant.FlowerStatHours > 0.f;
+		const float AverageCare = bHasStats ? Plant.FlowerCareSum / Plant.FlowerStatHours : 0.f;
+		const float AverageStress = bHasStats ? Plant.FlowerStressSum / Plant.FlowerStatHours : Plant.Stress;
+		const float AverageLight = bHasStats ? Plant.FlowerLightSum / Plant.FlowerStatHours : Plant.LastDailyLight;
+
+		const float CareShare = Clamp01(1.f
+			- Rules.PotencyStressPenalty * AverageStress
+			- Rules.PotencyLowLightPenalty * (1.f - AverageLight));
+
+		FBatch Batch;
+		Batch.Stage = EBatchStage::Drying;
+		Batch.DryGrams = Plant.BudGrams;
+		Batch.Moisture = Rules.WetMoisture;
+		Batch.PotencyPercent = Strain.PotencyPercent * RipenessPotencyShare(Plant, Strain, Rules) * CareShare;
+		Batch.Care = Clamp01(AverageCare);
+		Batch.AromaPotential = Strain.AromaPotential;
+		Batch.Consistency = Strain.Stability;
+		Batch.TrimQuality = Clamp01(TrimQuality);
+		OutBatch = Batch;
+		return true;
+	}
+
+	void AdvanceBatchGameHour(FBatch& Batch, const FRules& Rules, float DryingSpeed)
+	{
+		const float Day = static_cast<float>(HoursPerDay);
+		const float BioHours = AtLeast(Rules.BiologySpeed, 0.f);
+		if (BioHours <= 0.f)
+		{
+			return;
+		}
+		const int Steps = StepsFor(BioHours);
+		const float Hours = BioHours / static_cast<float>(Steps);
+		const float Speed = AtLeast(DryingSpeed, 0.f);
+
+		for (int Step = 0; Step < Steps; ++Step)
+		{
+			if (Batch.Stage == EBatchStage::Drying)
+			{
+				Batch.DryingHours += Hours;
+				if (Rules.IdealDryDays > 0.f)
+				{
+					Batch.DryProgress += Speed * Hours / (Rules.IdealDryDays * Day);
+				}
+
+				if (Batch.DryProgress >= 1.f && Batch.DaysToDry < 0.f)
+				{
+					// The first moment it is dry decides how harsh the dry was.
+					Batch.DaysToDry = Batch.DryingHours / Day;
+					const float Gentle = Ramp(Batch.DaysToDry, 0.f, Rules.HarshDryDays);
+					Batch.AromaKeep *= Mix(Rules.FastDryAromaKeep, 1.f, Gentle);
+					Batch.DrySmoothnessScore = Rules.DrySmoothness * Gentle;
+				}
+				else if (Batch.DryProgress > 1.f)
+				{
+					Batch.AromaKeep -= Rules.OverDryAromaLossPerDay * Hours / Day;
+				}
+
+				if (Batch.DryProgress < 1.f && Batch.DryingHours > Rules.MoldDryDays * Day)
+				{
+					Batch.MoldDays += Hours / Day;
+				}
+				Batch.Moisture = MoistureForProgress(Batch.DryProgress, Rules);
+			}
+			else
+			{
+				Batch.CureHours += Hours;
+				const float Activity = JarWaterActivity(Batch, Rules);
+				if (Activity > Rules.JarMoldActivity)
+				{
+					Batch.MoldDays += Hours / Day;
+				}
+				if (Activity < Rules.JarDryActivity)
+				{
+					Batch.AromaKeep -= Rules.DryJarAromaLossPerDay * Hours / Day;
+				}
+			}
+			Batch.AromaKeep = Clamp01(Batch.AromaKeep);
+		}
+	}
+
+	void MoveToJar(FBatch& Batch)
+	{
+		Batch.Stage = EBatchStage::Curing;
+	}
+
+	void Burp(FBatch& Batch, const FRules& Rules)
+	{
+		if (Batch.Stage == EBatchStage::Curing && Batch.Moisture > Rules.RoomMoisture)
+		{
+			Batch.Moisture -= Clamp01(Rules.BurpExchange) * (Batch.Moisture - Rules.RoomMoisture);
+		}
+	}
+
+	float JarWaterActivity(const FBatch& Batch, const FRules& Rules)
+	{
+		return Clamp01(Rules.JarActivityAtDry + (Batch.Moisture - Rules.DryMoisture) * Rules.JarActivityPerMoisture);
+	}
+
+	float WeightGrams(const FBatch& Batch)
+	{
+		const float Moisture = Batch.Moisture < 0.99f ? Batch.Moisture : 0.99f;
+		return Batch.DryGrams / (1.f - (Moisture > 0.f ? Moisture : 0.f));
+	}
+
+	float TakeGrams(FBatch& Batch, float Grams)
+	{
+		const float Have = WeightGrams(Batch);
+		if (!(Grams > 0.f) || !(Have > 0.f))
+		{
+			return 0.f;
+		}
+		const float Taken = Smaller(Grams, Have);
+		Batch.DryGrams = Taken < Have ? Batch.DryGrams * (1.f - Taken / Have) : 0.f;
+		return Taken;
+	}
+
+	EGrade GradeForScore(float Overall, const FRules& Rules)
+	{
+		if (Overall >= Rules.GradeExoticMin)
+		{
+			return EGrade::Exotic;
+		}
+		if (Overall >= Rules.GradeLoudMin)
+		{
+			return EGrade::Loud;
+		}
+		if (Overall >= Rules.GradeGoodMin)
+		{
+			return EGrade::Good;
+		}
+		if (Overall >= Rules.GradeMidsMin)
+		{
+			return EGrade::Mids;
+		}
+		return EGrade::Shake;
+	}
+
+	FQuality GradeBatch(const FBatch& Batch, const FRules& Rules)
+	{
+		const float Day = static_cast<float>(HoursPerDay);
+		FQuality Quality;
+
+		Quality.PotencyPercent = AtLeast(Batch.PotencyPercent, 0.f);
+		Quality.Potency = 100.f * Clamp01(Batch.PotencyPercent * Rules.PotencyScorePerPercent / 100.f);
+		Quality.Aroma = 100.f * Clamp01(Batch.AromaPotential / 100.f
+			* Mix(1.f - Rules.AromaCareWeight, 1.f, Batch.Care)
+			* Clamp01(Batch.AromaKeep));
+		Quality.Look = 100.f * Clamp01(Mix(Batch.Care, Batch.TrimQuality, Rules.LookTrimWeight));
+
+		float Smoothness = SmoothnessFromDrying(Batch, Rules);
+		if (Batch.Stage == EBatchStage::Curing && Rules.CureHalfDays > 0.f)
+		{
+			const float CureDays = Batch.CureHours / Day;
+			Smoothness += Rules.CureSmoothnessMax * (1.f - std::exp2(-CureDays / Rules.CureHalfDays));
+		}
+		Quality.Smoothness = 100.f * Clamp01(Smoothness / 100.f);
+		Quality.Safety = 100.f * Clamp01((100.f - Rules.MoldSafetyLossPerDay * Batch.MoldDays) / 100.f);
+		Quality.Consistency = 100.f * Clamp01(Batch.Consistency / 100.f);
+
+		const float WeightSum = Rules.WeightPotency + Rules.WeightAroma + Rules.WeightLook
+			+ Rules.WeightSmoothness + Rules.WeightSafety + Rules.WeightConsistency;
+		if (WeightSum > 0.f)
+		{
+			Quality.Overall = (Quality.Potency * Rules.WeightPotency
+				+ Quality.Aroma * Rules.WeightAroma
+				+ Quality.Look * Rules.WeightLook
+				+ Quality.Smoothness * Rules.WeightSmoothness
+				+ Quality.Safety * Rules.WeightSafety
+				+ Quality.Consistency * Rules.WeightConsistency) / WeightSum;
+		}
+		Quality.Grade = GradeForScore(Quality.Overall, Rules);
+		Quality.bReadyToSell = Batch.DryGrams > 0.f && Batch.Moisture <= Rules.SellableMaxMoisture;
+		Quality.WeightGrams = WeightGrams(Batch);
+		return Quality;
+	}
+
+	float HeightCm(const FPlant& Plant, const FStrain& Strain, const FRules& Rules)
+	{
+		return Strain.HeightAtFullFrameCm * Plant.Frame * (1.f + Rules.LowLightStretch * Clamp01(Plant.Legginess));
+	}
+
+	FLook LookOf(const FPlant& Plant, const FStrain& Strain, const FRules& Rules)
+	{
+		FLook Look;
+		Look.Stage = Plant.Stage;
+		Look.Size = Plant.Frame;
+		Look.HeightCm = HeightCm(Plant, Strain, Rules);
+		Look.BudFill = Strain.MaxDryYieldGrams > 0.f ? Plant.BudGrams / Strain.MaxDryYieldGrams : 0.f;
+		Look.TipBurn = Plant.TipBurn;
+		Look.Legginess = Plant.Legginess;
+		Look.WaterLevel = Plant.Water;
+
+		if (Plant.Stage == EStage::Dead)
+		{
+			Look.Droop = 1.f;
+			Look.Yellowing = 1.f;
+		}
+		else
+		{
+			Look.Droop = 1.f - Plant.LastWaterScore;
+			Look.Yellowing = Larger(1.f - Plant.Health, Plant.Stage == EStage::Seed ? 0.f : Hunger(Plant, Rules));
+		}
+
+		// Trichomes under a loupe: clear while the buds fill, all cloudy at ripe, then turning
+		// amber, half amber by the end of the ripe window. This is only what the player sees.
+		if (IsFloweringStage(Plant.Stage) || (Plant.Stage == EStage::Dead && Plant.FlowerProgress > 0.f))
+		{
+			const float Progress = Plant.FlowerProgress;
+			if (Progress < 1.f)
+			{
+				Look.CloudyShare = Clamp01(Progress);
+				Look.ClearShare = 1.f - Look.CloudyShare;
+				Look.AmberShare = 0.f;
+			}
+			else
+			{
+				const float Window = Strain.FloweringDays > 0.f ? Strain.RipeWindowDays / Strain.FloweringDays : 0.f;
+				Look.AmberShare = Window > 0.f ? Clamp01(0.5f * (Progress - 1.f) / Window) : 1.f;
+				Look.CloudyShare = 1.f - Look.AmberShare;
+				Look.ClearShare = 0.f;
+			}
+		}
+		return Look;
+	}
+
+	float SmellOf(const FPlant& Plant, const FStrain& Strain, const FRules& Rules)
+	{
+		float StageShare = 0.f;
+		switch (Plant.Stage)
+		{
+		case EStage::Seed:
+		case EStage::Dead:
+			StageShare = 0.f;
+			break;
+		case EStage::Seedling:
+		case EStage::Vegetative:
+			StageShare = Rules.SmellVegFactor;
+			break;
+		case EStage::Flowering:
+			StageShare = Mix(Rules.SmellVegFactor, 1.f, Clamp01(Plant.FlowerProgress));
+			break;
+		case EStage::Ripe:
+		case EStage::Overripe:
+			StageShare = 1.f;
+			break;
+		}
+		return Rules.SmellAtRipe * StageShare * Clamp01(Strain.AromaPotential / 100.f);
+	}
+
+	float SmellOf(const FBatch& Batch, const FRules& Rules)
+	{
+		if (Batch.DryGrams <= 0.f)
+		{
+			return 0.f;
+		}
+		return Rules.SmellAtRipe * Clamp01(Batch.AromaPotential / 100.f) * Clamp01(Batch.AromaKeep);
+	}
+}

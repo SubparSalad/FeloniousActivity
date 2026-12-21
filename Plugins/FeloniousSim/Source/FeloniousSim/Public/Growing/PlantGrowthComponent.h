@@ -1,0 +1,155 @@
+// A plant in a pot. Add this component to the pot Blueprint (BP_Plant).
+//
+// The plant itself lives only on the server. Every in-game hour the server runs
+// the plant model (PlantModel.h) and sends all players a small FPlantLook (stage,
+// size, droop, color...) that the Blueprint uses to draw the plant.
+//
+// Player actions (water, harvest) reach these functions through server-checked
+// abilities, so a player's game can ask but never decide.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Components/ActorComponent.h"
+#include "Engine/DataTable.h"
+#include "Growing/PlantDataRows.h"
+#include "Growing/PlantModel.h"
+#include "PlantGrowthComponent.generated.h"
+
+class UProductBatchComponent;
+
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnPlantStageChanged, EPlantStage, NewStage);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnPlantSignal);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnPlantLookChanged, const FPlantLook&, Look);
+
+UCLASS(ClassGroup = (FeloniousActivity), meta = (BlueprintSpawnableComponent))
+class FELONIOUSSIM_API UPlantGrowthComponent : public UActorComponent
+{
+	GENERATED_BODY()
+
+public:
+	UPlantGrowthComponent();
+
+	/** The strain: a row of DT_PlantStrains. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Plant", meta = (RowType = "/Script/FeloniousSim.PlantStrainRow"))
+	FDataTableRowHandle Strain;
+
+	/** The biology rules: a row of DT_PlantRules, such as VersionOne. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Plant", meta = (RowType = "/Script/FeloniousSim.PlantRulesRow"))
+	FDataTableRowHandle Rules;
+
+	/** Start with a seed already in the pot. Turn off to start with an empty pot until Plant Seed is called. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Plant")
+	bool bStartPlanted = true;
+
+	/**
+	 * For testing before the game clock drives the plant: when on, the plant moves itself
+	 * forward one in-game hour every Real Seconds Per Game Hour. Leave off once the game
+	 * clock calls Advance Game Hours.
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Plant|Test Clock")
+	bool bRunOwnClock = false;
+
+	/** Real seconds per in-game hour for the test clock. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Plant|Test Clock")
+	float RealSecondsPerGameHour = 0.f;
+
+	/** Puts a fresh seed in the pot, replacing whatever was there. Server only. */
+	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Plant")
+	void PlantSeed();
+
+	/** Runs the plant forward. Call once per in-game hour from the game clock, or with 8 for a night's sleep. Server only. */
+	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Plant")
+	void AdvanceGameHours(int32 Hours = 1);
+
+	/** Pours water, as a share of the pot (1 fills an empty pot). Extra water drains out and washes out some food. Server only. */
+	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Plant")
+	void AddWater(float PotShare);
+
+	/** Adds plant food to the soil. Server only. */
+	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Plant")
+	void AddFeed(float Amount);
+
+	/**
+	 * Tells the plant about the lamp above it. Call when the lamp is switched, moved or swapped.
+	 * Lamp numbers come from the lamp's row in DT_Equipment. The height is from the soil to the lamp. Server only.
+	 */
+	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Plant")
+	void SetLamp(const FGrowLampLight& InLamp, float InLampHeightAboveSoilCm, bool bInLampOn);
+
+	/**
+	 * Cuts the plant and puts the buds into a batch (on a drying line, jar or tray), leaving the pot empty.
+	 * Trim Quality is 0 to 1 from the trimming mini-game; below 0 uses the rules' default. Returns false
+	 * if there was nothing to harvest or the batch already holds buds. Server only.
+	 */
+	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Plant")
+	bool HarvestInto(UProductBatchComponent* Batch, float TrimQuality = -1.0f);
+
+	/** Whether there is anything worth cutting. Works for every player. */
+	UFUNCTION(BlueprintPure, Category = "Plant")
+	bool CanHarvest() const;
+
+	/** What every player sees of the plant. */
+	UFUNCTION(BlueprintPure, Category = "Plant")
+	FPlantLook GetLook() const { return Look; }
+
+	/** Test key for the plant-health checks: sets stress and health, 0 to 1. Server only. */
+	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Plant|Debug")
+	void DebugSetStressAndHealth(float Stress, float Health);
+
+	/** Fires on the server when the plant moves to a new stage. */
+	UPROPERTY(BlueprintAssignable, Category = "Plant")
+	FOnPlantStageChanged OnStageChanged;
+
+	/** Fires on the server when the plant dies. */
+	UPROPERTY(BlueprintAssignable, Category = "Plant")
+	FOnPlantSignal OnPlantDied;
+
+	/** Fires on the server when the pot water drops below the comfortable level. */
+	UPROPERTY(BlueprintAssignable, Category = "Plant")
+	FOnPlantSignal OnPlantThirsty;
+
+	/** Fires on the server when the soil food drops below the comfortable level. */
+	UPROPERTY(BlueprintAssignable, Category = "Plant")
+	FOnPlantSignal OnPlantHungry;
+
+	/** Fires on the server every in-game hour with the plant's smell, 0 to 10, before any filter. For the heat system. */
+	UPROPERTY(BlueprintAssignable, Category = "Plant")
+	FOnSimSmell OnSmell;
+
+	/** Fires for every player whenever the plant's look changes. Update the mesh and materials from it. */
+	UPROPERTY(BlueprintAssignable, Category = "Plant")
+	FOnPlantLookChanged OnLookChanged;
+
+protected:
+	virtual void BeginPlay() override;
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+
+	/** What every player sees. Sent from the server. */
+	UPROPERTY(ReplicatedUsing = OnRep_Look, BlueprintReadOnly, Category = "Plant")
+	FPlantLook Look;
+
+	UFUNCTION()
+	void OnRep_Look();
+
+private:
+	bool HasServerAuthority() const;
+	bool LoadRows();
+	void PublishLook();
+	void TickTestClock();
+	void ReportProblem(const FString& Message) const;
+
+	// The plant model's state. Server only; never sent to players.
+	PlantSim::FPlant Model;
+	PlantSim::FStrain ModelStrain;
+	PlantSim::FRules ModelRules;
+	bool bRowsLoaded = false;
+	bool bHasPlant = false;
+
+	FGrowLampLight Lamp;
+	float LampHeightAboveSoilCm = 0.f;
+	bool bLampOn = false;
+
+	FTimerHandle TestClockTimer;
+};

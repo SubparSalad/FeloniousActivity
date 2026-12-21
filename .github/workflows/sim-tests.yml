@@ -1,0 +1,32 @@
+name: Simulation tests
+
+# Grows plants for hundreds of in-game days with the plant model and the real
+# data tables, and checks the results. No Unreal needed; runs in seconds.
+# The same check runs on your PC with: bash Tools/test-sim.sh
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Plant model (${{ matrix.compiler }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        # Unreal builds with Clang on Linux; GCC catches a few other mistakes.
+        compiler: [clang++, g++]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          lfs: false
+      - name: Build and run the tests
+        env:
+          CXX: ${{ matrix.compiler }}
+        run: bash Tools/test-sim.sh
