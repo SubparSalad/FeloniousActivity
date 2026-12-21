@@ -1072,6 +1072,39 @@ problems = []
 notes = []
 
 
+# The soundscape: what plays when (docs/audio/README.md). Every sound belongs to one of
+# the five groups the settings menu has a volume slider for.
+SOUND_GROUPS = ["Music", "Background", "Effects", "Cues", "Voices"]
+SOUND_KINDS = ["Loop", "Spot", "Cue"]
+SOUND_WEATHER = ["Any", "Dry", "Rain", "Storm"]
+SOUNDSCAPE = "Audio/DT_Soundscape.csv"
+STUDIO_LAYOUT = ROOT / "docs" / "level" / "studio-layout.csv"
+SOUND_SOURCES = ROOT / "SourceArt" / "Audio"
+EVENT_TAG = re.compile(r"^[A-Z][A-Za-z0-9]*(\.[A-Z][A-Za-z0-9]*)+$")
+TABLES[SOUNDSCAPE] = {
+    "Version": VERSION,
+    "Kind": ("enum", SOUND_KINDS),
+    "SoundGroup": ("enum", SOUND_GROUPS),
+    "Sound": ("text",),
+    "Takes": ("int", 1, 9),
+    "Place": ("name",),
+    "FromHour": ("num", 0, 24),
+    "ToHour": ("num", 0, 24),
+    "Weather": ("enum", SOUND_WEATHER),
+    "MinTension": ("int", 0, 3),
+    "MaxTension": ("int", 0, 3),
+    "StartsOn": ("text",),
+    "HushedBy": ("text",),
+    "HushSeconds": ("num", 0, 600),
+    "MinGapSeconds": ("num", 0, 3600),
+    "MaxGapSeconds": ("num", 0, 3600),
+    "FadeSeconds": ("num", 0, 60),
+    "Volume": SHARE,
+    "bNeedsPower": ("bool",),
+    "Notes": ("text",),
+}
+
+
 def problem(where, message):
     problems.append(f"{where}: {message}")
 
@@ -1281,6 +1314,68 @@ def check_character(rules, creator, pronouns, colors, parts, looks, voices, slid
             low, base, high = num(row, "HeightMinCm"), num(row, "BaseHeightCm"), num(row, "HeightMaxCm")
             if None not in (low, base, high) and not low <= base <= high:
                 problem(f"{where}, row {name}", "BaseHeightCm should sit between HeightMinCm and HeightMaxCm.")
+
+
+def check_soundscape(rows):
+    """Links and design rules for DT_Soundscape, explained in docs/audio/README.md."""
+    where = f"Data/{SOUNDSCAPE}"
+    places = {}
+    if STUDIO_LAYOUT.is_file():
+        with STUDIO_LAYOUT.open(newline="", encoding="utf-8") as f:
+            places = {row["Name"]: row for row in csv.DictReader(f)}
+    files = {path.stem for path in SOUND_SOURCES.rglob("*.wav")}
+    used = set()
+    for name, row in rows.items():
+        spot = f"{where}, row {name}"
+        version, kind = num(row, "Version"), row.get("Kind")
+        sound, takes, event = row.get("Sound", ""), num(row, "Takes") or 1, row.get("StartsOn", "")
+
+        if sound == "None":
+            problem(f"{spot}, Sound", "every row needs a sound.")
+            continue
+        check_asset_path(where, name, "Sound", sound, "MS" if takes > 1 else "SW")
+        asset = sound.rpartition(".")[2]
+        wanted = [f"SW_{asset.partition('_')[2]}_{take:02d}" for take in range(1, int(takes) + 1)] if takes > 1 else [asset]
+        used.update(wanted)
+        for missing in sorted(set(wanted) - files):
+            problem(f"{spot}, Sound", f"there is no {missing}.wav under SourceArt/Audio.")
+        if (kind == "Loop") != asset.endswith("_Loop") and kind != "Spot":
+            problem(f"{spot}, Sound", "a Loop needs a file whose name ends in _Loop, and a Cue needs one that doesn't.")
+
+        place = row.get("Place", "")
+        if place != "Room" and places:
+            if place not in places:
+                problem(f"{spot}, Place", f"'{place}' is not Room or a Name in docs/level/studio-layout.csv.")
+            elif version is not None and int(places[place]["Version"]) > version:
+                problem(f"{spot}, Place", f"{place} only arrives in version {places[place]['Version']}.")
+
+        start, end = num(row, "FromHour"), num(row, "ToHour")
+        if None not in (start, end) and start == end:
+            problem(spot, "FromHour and ToHour are the same, so it would never play. Use 0 and 24 for all day.")
+        low, high = num(row, "MinTension"), num(row, "MaxTension")
+        if None not in (low, high) and low > high:
+            problem(spot, "MinTension is above MaxTension, so it would never play.")
+        if version == 1 and low:
+            problem(spot, "version one has no heat, so tension stays at 0 and this would never play. Set MinTension to 0.")
+
+        hush, hush_seconds = row.get("HushedBy", ""), num(row, "HushSeconds")
+        for column, value in (("StartsOn", event), ("HushedBy", hush)):
+            if value != "None" and not EVENT_TAG.match(value):
+                problem(f"{spot}, {column}", f"'{value}' should be None or an event name like Heat.Knock.Police.")
+        if hush_seconds is not None and (hush != "None") != (hush_seconds > 0):
+            problem(spot, "HushedBy and HushSeconds go together: an event and how long the sound stays off, or None and 0.")
+        if kind == "Cue" and event == "None":
+            problem(f"{spot}, StartsOn", "a Cue plays once when something happens, so it needs an event.")
+        shortest, longest = num(row, "MinGapSeconds"), num(row, "MaxGapSeconds")
+        if None not in (shortest, longest):
+            if kind == "Spot" and not 0 < shortest <= longest:
+                problem(spot, "a Spot needs a MinGapSeconds above 0 and a MaxGapSeconds at least as long.")
+            if kind != "Spot" and (shortest or longest):
+                problem(spot, "only a Spot has gaps. Leave MinGapSeconds and MaxGapSeconds at 0.")
+        if num(row, "Volume") == 0:
+            problem(f"{spot}, Volume", "is 0, so nobody would hear it.")
+    for unused in sorted(files - used):
+        problem(where, f"SourceArt/Audio has {unused}.wav, but no row plays it.")
 
 
 def check_crafting(equipment, heat_events, items, recipes, steps):
@@ -2309,6 +2404,9 @@ def main():
             if name not in heat_events:
                 problem(where, f"has no row {name}. The heat model adds this event, so it needs its numbers here.")
     check_crafting(equipment, heat_events, craft_items, recipes, recipe_steps)
+    soundscape = rows_of(SOUNDSCAPE)
+    if soundscape:
+        check_soundscape(soundscape)
     check_progression(rows_of)
 
     check_law(rows_of("Core/DT_GameRules.csv"), rows_of("Law/DT_CaseEvidence.csv"), rows_of("Law/DT_CaseFeeds.csv"), rows_of("Law/DT_CaseWarrants.csv"),
