@@ -429,6 +429,42 @@ SIM_TEST("the Unreal row structs have every column the economy model reads, and 
 	Check(Rows, "FBillRow", { "Version", "FixedAmountUSD", "PricePerUnitUSD", "IntervalDays", "FirstDueDay" });
 }
 
+SIM_TEST("every column of the game rules and economy tables has a property in its Unreal row struct, so none is dropped on import")
+{
+	const std::string Data = RepoRoot() + "/Data/";
+	const std::string Folder = RepoRoot() + "/Plugins/FeloniousSim/Source/FeloniousSim/Public";
+	const std::string Rules = ReadFile(Folder + "/Core/GameRulesRow.h");
+	const std::string Rows = ReadFile(Folder + "/Economy/EconomyDataRows.h");
+	const struct
+	{
+		const char* Csv;
+		const std::string* Header;
+		const char* Struct;
+	} Tables[] = {
+		{ "Core/DT_GameRules.csv", &Rules, "FGameRulesRow" },
+		{ "Economy/DT_Customers.csv", &Rows, "FCustomerRow" },
+		{ "Economy/DT_PackageSizes.csv", &Rows, "FPackageSizeRow" },
+		{ "Economy/DT_GradePrices.csv", &Rows, "FGradePriceRow" },
+		{ "Economy/DT_Seeds.csv", &Rows, "FSeedRow" },
+		{ "Economy/DT_Bills.csv", &Rows, "FBillRow" },
+		{ "Economy/DT_TrustEvents.csv", &Rows, "FTrustEventRow" },
+	};
+	for (const auto& Table : Tables)
+	{
+		const SimTest::FCsvTable Csv = SimTest::ReadCsv(Data + Table.Csv);
+		EXPECT_TRUE(Csv.Problems.empty() && Csv.Header.size() > 1, std::string(Table.Csv) + " can be read");
+		const size_t Start = Table.Header->find(std::string("struct FELONIOUSSIM_API ") + Table.Struct);
+		const size_t End = Table.Header->find("};", Start);
+		const std::string Body = Start == std::string::npos ? std::string() : Table.Header->substr(Start, End - Start);
+		for (size_t Column = 1; Column < Csv.Header.size(); ++Column) // column 0 is the row name
+		{
+			const std::regex Property(std::string(R"(UPROPERTY\((?:[^()]|\([^()]*\))*\)\s*\w+\s+)") + Csv.Header[Column] + R"(\s*[=;])");
+			EXPECT_TRUE(std::regex_search(Body, Property),
+				std::string(Table.Struct) + " has no property " + Csv.Header[Column] + ", so Unreal would drop that column of " + Table.Csv);
+		}
+	}
+}
+
 // ---------------------------------------------------------------------------
 // The phone: orders by text
 

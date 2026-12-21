@@ -2,7 +2,7 @@
 
 The game's simulation code: the plant and its strains and genetics, saving and loading, the heat that builds up around the player's home, selling and money, crafting (trimming, weighing and bagging, and every later recipe), and money washing for stage 3 (dirty and clean money, a front business, the Cover meter and the money signals police notice). It is a plugin inside the project, so it can grow on its own and be tested without opening Unreal.
 
-**Status:** the plant, genetics, save, heat, selling, crafting and money-washing code is written and tested (`bash Tools/test-sim.sh`, 205 tests), and a week-long playthrough plays them all together. The Unreal parts (the components, the data table rows and the save subsystem) have not been built in Unreal yet, and crafting has no Unreal parts yet: its row structs are in [Data/row-structs.md](../../Data/row-structs.md), and its component comes in build weeks 10 to 12. The plugin is switched off until build week 5, so it can't break the project before then. Heat belongs to demo version 2 and genetics to demo version 4, so nothing in version one uses them; the economy component waits for build week 14, when the phone starts buzzing. Money washing belongs to the stage 3 slice and is switched off in every one-room demo preset; it has no Unreal parts yet.
+**Status:** the plant, genetics, save, heat, selling, crafting and money-washing code is written and tested (`bash Tools/test-sim.sh`, 211 tests), and a week-long playthrough plays them all together. The Unreal parts (the components, the data table rows and the save subsystem) have not been built in Unreal yet, and crafting has no Unreal parts yet: its row structs are in [Data/row-structs.md](../../Data/row-structs.md), and its component comes in build weeks 10 to 12. The plugin is switched off until build week 5, so it can't break the project before then. Heat belongs to demo version 2 and genetics to demo version 4, so nothing in version one uses them; the economy component waits for build week 14, when the phone starts buzzing. Money washing belongs to the stage 3 slice and is switched off in every one-room demo preset; it has no Unreal parts yet.
 
 ## What's in it
 
@@ -142,7 +142,7 @@ It fails only if the systems disagree: a gram or a cent goes missing between the
 bash Tools/test-sim.sh
 ```
 
-It needs a C++ compiler, which CachyOS has once `base-devel` is installed (`sudo pacman -S --needed base-devel`). It takes under half a minute and ends with `205 of 205 tests passed.` GitHub runs it on every push too.
+It needs a C++ compiler, which CachyOS has once `base-devel` is installed (`sudo pacman -S --needed base-devel`). It takes under half a minute and ends with `211 of 211 tests passed.` GitHub runs it on every push too.
 
 ## Switch it on in Unreal (build week 5)
 
@@ -184,7 +184,7 @@ These steps are also written ahead of time and haven't been tried in the editor 
 4. **Miss the rent.** After **Event BeginPlay**, add a **Delay** of `75` seconds, then call **Debug Set Cash** with `0`. Play again: Lenny's $67 on day 7 isn't enough, so when day 7 ends you see `BillMissed`, then `Evicted` (line `EvictedPlain`), and after that no more events come: the run is over. Remove the Delay when you're done.
 5. **Two players.** Set **Number of Players** to 2 and **Net Mode** to **Play As Listen Server**. Both windows should print the same events and the same cash, the server's lines starting with `Server:` and the other's with `Client 1:`. Only the server answers orders: in the client window, the Answer Order, Offer Bag and Answer Haggle calls do nothing, which is correct. Players will act through the phone and the door, using server-checked abilities, later.
 
-Selling isn't joined to the rest yet. The scale and the bags (build weeks 11 and 12) will pass each bag's real weight and grade to **Offer Bag**. The game clock (build week 4) will call **Advance To Minute** instead of the test clock. The save system will save the economy's state through `GetModel` and `RestoreModel` when both are merged.
+Selling isn't joined to the rest yet. The scale and the bags (build weeks 11 and 12) will pass each bag's real weight and grade to **Offer Bag**. The game clock (build week 4) will call **Advance To Minute** instead of the test clock. With **Save And Load** ticked (build week 20), the economy saves the jar, the regulars, the orders and the rent as they change, and a run carries on after a restart; see [Saving.md](Saving.md).
 
 ## What hasn't been tested in Unreal yet
 
