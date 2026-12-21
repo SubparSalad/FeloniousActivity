@@ -315,7 +315,7 @@ namespace EconomySim
 			if (Order.bOnCredit)
 			{
 				// Version 3: on the book, not in the jar.
-				State.Regular.Owed += Price;
+				Economy.Regulars[static_cast<size_t>(Order.Customer)].Owed += Price;
 				Economy.Today.CreditGiven += Price;
 			}
 			else

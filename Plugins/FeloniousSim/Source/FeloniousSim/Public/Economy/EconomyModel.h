@@ -166,8 +166,8 @@ namespace EconomySim
 		FCents OfferPrice = 0;        // their counter-offer
 		FCents MiddlePrice = 0;       // half way between
 		// Version 3.
-		bool bOnCredit = false;       // they asked to pay later: the bag goes on the book, not in the jar
 		FMinute KnockMinute = 0;      // when they started knocking
+		bool bOnCredit = false;       // they asked to pay later: the bag goes on the book, not in the jar
 		bool bWaitingSent = false;    // they've texted that they're outside
 		bool bDoorAnswered = false;   // you've opened the door to them
 	};
@@ -179,7 +179,6 @@ namespace EconomySim
 		FCents BudgetLeft = 0;   // spending money left until payday
 		bool bHasTexted = false; // their first order text has been sent
 		int Visits = 0;          // knocks at the door so far
-		FRegular Regular;        // version 3: trust, memories and what they owe
 	};
 
 	struct FBillState
@@ -222,6 +221,7 @@ namespace EconomySim
 		// Version 3: the regulars' own random stream (tips, credit asks, referrals), so memory
 		// never moves the dice of the rest of the economy. Saved with the regulars.
 		std::uint64_t RegularsRandomState = 0;
+		std::vector<FRegular> Regulars;        // version 3: trust, memories and what they owe; same order as FSetup::Customers
 	};
 
 	// The situations in Data/Story/DT_Barks.csv, so the game can pick a line.

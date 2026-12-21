@@ -1,8 +1,8 @@
 # Felonious Sim
 
-The game's simulation code: the plant, saving and loading, the heat that builds up around the player's home, selling and money, and crafting (trimming, weighing and bagging, and every later recipe). It is a plugin inside the project, so it can grow on its own and be tested without opening Unreal.
+The game's simulation code: the plant, saving and loading, the heat that builds up around the player's home, selling and money, crafting (trimming, weighing and bagging, and every later recipe), and money washing for stage 3 (dirty and clean money, a front business, the Cover meter and the money signals police notice). It is a plugin inside the project, so it can grow on its own and be tested without opening Unreal.
 
-**Status:** the plant, save, heat, selling, regulars' memory and crafting code is written and tested (`bash Tools/test-sim.sh`, 173 tests), and a week-long playthrough plays them all together. The Unreal parts (the components, the data table rows and the save subsystem) have not been built in Unreal yet, and crafting has no Unreal parts yet: its row structs are in [Data/row-structs.md](../../Data/row-structs.md), and its component comes in build weeks 10 to 12. The plugin is switched off until build week 5, so it can't break the project before then. Heat belongs to demo version 2, so nothing in version one uses it; the economy component waits for build week 14, when the phone starts buzzing.
+**Status:** the plant, save, heat, selling, regulars' memory, crafting and money-washing code is written and tested (`bash Tools/test-sim.sh`, 206 tests), and a week-long playthrough plays them all together. The Unreal parts (the components, the data table rows and the save subsystem) have not been built in Unreal yet, and crafting has no Unreal parts yet: its row structs are in [Data/row-structs.md](../../Data/row-structs.md), and its component comes in build weeks 10 to 12. The plugin is switched off until build week 5, so it can't break the project before then. Heat belongs to demo version 2, so nothing in version one uses it; the economy component waits for build week 14, when the phone starts buzzing. Money washing belongs to the stage 3 slice and is switched off in every one-room demo preset; it has no Unreal parts yet.
 
 ## What's in it
 
@@ -13,15 +13,17 @@ The game's simulation code: the plant, saving and loading, the heat that builds 
 | Data table rows | `Public/Growing/PlantDataRows.h` | The row types for the data tables `DT_PlantStrains` and `DT_PlantRules`, and the types Blueprints see. |
 | Plant component | `Public/Growing/PlantGrowthComponent.h` | Goes on the pot Blueprint (`BP_Plant`). Runs the plant on the server and sends every player what the plant looks like. |
 | Batch component | `Public/Growing/ProductBatchComponent.h` | Goes on whatever holds harvested buds (a drying line, a jar). Runs drying and curing, and hands out buds for bagging. |
-| Saving | `Public/Saving/` and `Private/Saving/` | Saves the game as it changes and loads it back, safely, crashes included. The plain C++ part (`SaveStore.h`, `SaveSections.h`, `HeatSaveSections.h`) is tested without Unreal; `SaveGameSubsystem.h` connects it to the game. See [Saving.md](Saving.md). |
+| Saving | `Public/Saving/` and `Private/Saving/` | Saves the game as it changes and loads it back, safely, crashes included. The plain C++ part (`SaveStore.h`, `SaveSections.h`, `HeatSaveSections.h`, `ProductSaveSections.h`) is tested without Unreal; `SaveGameSubsystem.h` connects it to the game. See [Saving.md](Saving.md). |
 | Heat model | `Public/Heat/HeatModel.h` and `Private/Heat/HeatModel.cpp` | The rules of heat in plain C++, with no Unreal code: what raises suspicion (smell, light, noise, visitors, sales, the power bill and what people see), how it fades, and what each heat level sets off. Demo version 2. |
 | Heat data rows | `Public/Heat/HeatDataRows.h` | The row types for `DT_HeatEvents`, `DT_HeatLevels` and `DT_HeatRules`, and the step that copies them into the heat model. |
 | Selling model | `Public/Economy/EconomyModel.h` and `Private/Economy/EconomyModel.cpp` | Selling and money in plain C++, with no Unreal code: order texts, the knock at the door, your price and one round of haggling, the cash jar, weekly rent and the day's money. |
-| Regulars' memory | `Public/Economy/RegularsModel.h` and `Private/Economy/RegularsModel.cpp` | Demo version 3, in plain C++: each regular's trust in you and a short diary of what you did, how memories fade, and how trust changes their orders, prices, tips, referrals, credit and lines. The selling model calls it at each step; it changes nothing until `DT_TrustRules` switches it on. Saved as section 33 (`Public/Saving/RegularsSave.h`). |
+| Regulars' memory | `Public/Economy/RegularsModel.h` and `Private/Economy/RegularsModel.cpp` | Demo version 3, in plain C++: each regular's trust in you and a short diary of what you did, how memories fade, and how trust changes their orders, prices, tips, referrals, credit and lines. The selling model calls it at each step; it changes nothing until `DT_TrustRules` switches it on. Saved as section 33 (`Public/Saving/RegularsSave.h`), in the same save action as the money side. |
 | Economy data rows | `Public/Core/GameRulesRow.h` and `Public/Economy/EconomyDataRows.h` | The row types for `DT_GameRules` and the economy tables, and the types Blueprints see of orders, events and the day's summary. |
 | Economy component | `Public/Economy/EconomyComponent.h` | Goes on the game state. Runs selling and money on the server and sends every player the cash, the price, the open orders and what just happened. |
 | Crafting model | `Public/Crafting/CraftModel.h` and `Private/Crafting/CraftModel.cpp` | The rules of crafting in plain C++: a recipe's hands-on steps each score a number against a target window, add up to a finish from 0 to 1, can set off a hazard if overdone, and give practice toward a skill. Also version one's scale: handfuls, pinches and crumbs onto the pan, a reading rounded to the scale's step, and a sealed bag that keeps its true weight and the batch's report card. |
 | Crafting data checks | `Public/Crafting/CraftModelColumns.h` | The same kind of checks for `DT_Recipes`, `DT_RecipeSteps` and `DT_CraftRules`. |
+| Money-washing model | `Public/Laundering/LaunderingModel.h` and `Private/Laundering/LaunderingModel.cpp` | Dirty and clean money in plain C++: cash deposits and payments as the paper trail shows them, a front business whose believable takings cap how much cash it can wash, weekly books with tax and clean pay, and the Cover meter. Stage 3; switched off in the demo. |
+| Money signals | `Public/Laundering/MoneySignals.h` | The facts the money model hands the case file: a big cash day, split deposits, a big cash purchase, a front's books that don't add up and a lifestyle gap. What police make of them is the case file's job. |
 | Tests | `Tests/` | Each model's own tests: grows every strain for hundreds of in-game days, crashes the save at every byte, plays 14-day heat runs and 100 first weeks of selling, and trims and bags hundreds of times. |
 | Week playthrough | `Tests/WeekPlaythroughTests.cpp` | Plays a whole first week of version one through every model at once, with five kinds of simulated player, and checks that no gram or cent goes missing between them and that saving and reloading changes nothing. It prints the week's balance numbers: when the first sale lands in real minutes, the rent, and how much of each day has nothing to do in it. |
 
@@ -30,6 +32,7 @@ The numbers live in CSV files at the top of the repository, never in the code. T
 - `Data/Growing/DT_PlantStrains.csv`: one row per strain (how fast it grows, how big, how strong, how thirsty).
 - `Data/Growing/DT_PlantRules.csv`: the rules of biology, one row per game mode. `VersionOne` is the first playable version (plants grow 20 times faster than real, no plant food, the harvest comes off dry). `Demo` is the full one-room demo (10 times faster). `Standard` is for the full game (3.5 times faster).
 - `Data/Crafting/`: recipes, their steps, the items they use and make, and the crafting rules (grab sizes and skill), described in [Data/README.md](../../Data/README.md#crafting).
+- `Data/Money/`: the money rules (`DT_MoneyRules`), the laws (`DT_MoneyLaws`) and the kinds of front business (`DT_FrontTypes`), described in [Data/README.md](../../Data/README.md#money-stage-3-switched-off-in-the-demo).
 
 ## How the plant works, in short
 
@@ -115,6 +118,19 @@ What the tests measured on the version 3 tables: a 1 g light bag for Lenny on da
 
 With the version one numbers, a careful player weighs an exact gram in about 9 taps, an eighth in about 11 and a quarter in about 15.
 
+## How money washing works, in short
+
+This is stage 3 work (the playable slice's laundromat and Cover meter, from the [economy, money and laundering design](https://claude.ai/artifact/VjzDHJ2m5LbtksPMfazeHk)), built ahead and switched off. `DT_GameRules` names a row of `DT_MoneyRules` in its `MoneyRules` column; both one-room demo presets say `None`, so every money call does nothing there. `python3 Tools/check-data.py` refuses anything else for `VersionOne` and `FullDemo`, and a test plays version one's selling with the money layer attached and checks that every text, knock, sale and rent day comes out the same.
+
+- **Two kinds of money.** Dirty cash is physical and lives in the jar or a stash, which other systems own. The model keeps the paper trail: the bank (clean money), each front's books, and the deposits, payments and spending people can see.
+- **A front can only wash what it could earn (#27).** A laundromat's believable takings are the least of three numbers: what it could sell at its machines and opening hours, what its supplies could produce, and what the customers seen coming in, plus the trade nobody counts, could have paid. Real sales always explain themselves. Cash through the till up to that line blends in; past it, the books don't add up. No customers, no room at all.
+- **Tax is the price of clean.** Each Sunday night the books close: declared profit is taxed, real customers' supplies and the fixed costs are paid, and the rest goes to the bank as clean pay. With the starting numbers, washed cash keeps about half its value once tax and matching supplies are paid.
+- **Cover.** The income the player's life can explain: a Broke start's $1,200 a month plus clean pay from fronts. The meter compares the last 30 days of cash deposits and visible cash spending with it: green, amber up to 50% over, red beyond.
+- **The paper trail.** The model sends five money signals to the case file: a day's cash deposits over the report limit, deposits split so no day goes over it (worse than one big deposit), cash payments to a seller who reports, a front's books that don't add up, and a weekly lifestyle gap while spending is over Cover. Each is a plain fact with a size; the case file decides what police do with it.
+- **Laws are data.** The report limits, the windows and the tax rate are rows of `DT_MoneyLaws`, one per law and jurisdiction, so a patch can change them the way real law changes.
+
+What it leaves to later: cash as a physical object (weight, rot, seizure), staff, schedules and bills in depth, other fronts, property, casinos and the other washing methods are Update 2 and later.
+
 ## The week playthrough, in short
 
 `Tests/WeekPlaythroughTests.cpp` plays demo version one from planting to the morning after the first rent, the way a player would: every in-game hour the plant grows, and every ten in-game minutes the player looks up to water, move the lamp, cut and trim, bag an accepted order, answer a text or open the door. It plays each week 100 times with different random seeds, for five kinds of player:
@@ -135,7 +151,7 @@ It fails only if the systems disagree: a gram or a cent goes missing between the
 bash Tools/test-sim.sh
 ```
 
-It needs a C++ compiler, which CachyOS has once `base-devel` is installed (`sudo pacman -S --needed base-devel`). It takes under half a minute and ends with `173 of 173 tests passed.` GitHub runs it on every push too.
+It needs a C++ compiler, which CachyOS has once `base-devel` is installed (`sudo pacman -S --needed base-devel`). It takes under half a minute and ends with `206 of 206 tests passed.` GitHub runs it on every push too.
 
 ## Switch it on in Unreal (build week 5)
 
@@ -177,7 +193,7 @@ These steps are also written ahead of time and haven't been tried in the editor 
 4. **Miss the rent.** After **Event BeginPlay**, add a **Delay** of `75` seconds, then call **Debug Set Cash** with `0`. Play again: Lenny's $67 on day 7 isn't enough, so when day 7 ends you see `BillMissed`, then `Evicted` (line `EvictedPlain`), and after that no more events come: the run is over. Remove the Delay when you're done.
 5. **Two players.** Set **Number of Players** to 2 and **Net Mode** to **Play As Listen Server**. Both windows should print the same events and the same cash, the server's lines starting with `Server:` and the other's with `Client 1:`. Only the server answers orders: in the client window, the Answer Order, Offer Bag and Answer Haggle calls do nothing, which is correct. Players will act through the phone and the door, using server-checked abilities, later.
 
-Selling isn't joined to the rest yet. The scale and the bags (build weeks 11 and 12) will pass each bag's real weight and grade to **Offer Bag**. The game clock (build week 4) will call **Advance To Minute** instead of the test clock. The save system will save the economy's state through `GetModel` and `RestoreModel` when both are merged.
+Selling isn't joined to the rest yet. The scale and the bags (build weeks 11 and 12) will pass each bag's real weight and grade to **Offer Bag**. The game clock (build week 4) will call **Advance To Minute** instead of the test clock. With **Save And Load** ticked (build week 20), the economy saves the jar, the regulars, the orders and the rent as they change, and a run carries on after a restart; see [Saving.md](Saving.md).
 
 ## Try regulars who remember in Unreal (demo version 3)
 

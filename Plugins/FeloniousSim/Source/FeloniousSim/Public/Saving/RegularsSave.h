@@ -8,9 +8,11 @@
 // regular or a memory the data tables no longer have is dropped on load, and
 // the rest load as saved.
 //
-// The selling model's own sections (30 to 32: the jar, the open orders and
-// bills) are still reserved; whoever writes section 31 saves the version-3
-// fields of FOrder with it (bOnCredit, KnockMinute, bWaitingSent, bDoorAnswered).
+// It is written and read with the selling model's own sections (30 to 32: the
+// jar, the open orders and bills), as one save action: see EconomySaveSections.h,
+// whose WriteEconomy and ReadEconomy call the functions here. Section 31 carries the
+// version-3 fields of each open order (on credit, when they knocked, the waiting
+// text, the door answered), and section 30 the day's tips and credit.
 //
 // Plain C++ with no Unreal headers, so the automated tests can run it without the engine.
 

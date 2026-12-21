@@ -54,12 +54,12 @@ namespace EconomySim
 
 		FRegular& RegularOf(FEconomy& Economy, int Customer)
 		{
-			return Economy.Customers[static_cast<size_t>(Customer)].Regular;
+			return Economy.Regulars[static_cast<size_t>(Customer)];
 		}
 
 		const FRegular& RegularOf(const FEconomy& Economy, int Customer)
 		{
-			return Economy.Customers[static_cast<size_t>(Customer)].Regular;
+			return Economy.Regulars[static_cast<size_t>(Customer)];
 		}
 
 		double StartingTrust(const FSetup& Setup, int Customer)
@@ -357,6 +357,7 @@ namespace EconomySim
 		{
 			// A different stream from the economy's, from the same seed.
 			Economy.RegularsRandomState = Seed ^ 0xA0761D6478BD642Full;
+			Economy.Regulars.assign(Setup.Customers.size(), FRegular());
 			for (int Index = 0; Index < static_cast<int>(Setup.Customers.size()); ++Index)
 			{
 				FRegular& Regular = RegularOf(Economy, Index);
@@ -561,7 +562,7 @@ namespace EconomySim
 			const int Customer = Order.Customer;
 			const FCustomer& Row = Setup.Customers[static_cast<size_t>(Customer)];
 			FCustomerState& State = Economy.Customers[static_cast<size_t>(Customer)];
-			FRegular& Regular = State.Regular;
+			FRegular& Regular = RegularOf(Economy, Customer);
 			const FTrustRules& Rules = Setup.Trust.Rules;
 			const float OrderedGrams = Setup.PackageSizes[static_cast<size_t>(Order.Package)].Grams;
 

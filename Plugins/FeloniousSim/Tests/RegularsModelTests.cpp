@@ -13,6 +13,7 @@
 
 #include "Economy/EconomyModel.h"
 #include "Economy/RegularsModel.h"
+#include "Saving/EconomySaveSections.h"
 #include "Saving/RegularsSave.h"
 #include "Saving/SaveSections.h"
 
@@ -116,7 +117,7 @@ namespace
 
 	FRegular& RegularOf(FEconomy& Economy, int Customer)
 	{
-		return Economy.Customers[static_cast<size_t>(Customer)].Regular;
+		return Economy.Regulars[static_cast<size_t>(Customer)];
 	}
 
 	std::vector<FEvent> Of(const FEvents& Events, EEventType Type, int Customer = -1)
@@ -397,9 +398,9 @@ SIM_TEST("versions 1 and 2 play exactly as they did before regulars could rememb
 	{
 		FEconomy End;
 		SimTest::FingerprintRun(V2Data().Setup, Seed, 21, &Counts, &End);
-		for (size_t Index = 0; Index < End.Customers.size(); ++Index)
+		EXPECT_TRUE(End.Regulars.size() == End.Customers.size(), "one diary per regular");
+		for (const FRegular& Regular : End.Regulars)
 		{
-			const FRegular& Regular = End.Customers[Index].Regular;
 			EXPECT_TRUE(Regular.Memories.empty() && Regular.Owed == 0 && !Regular.bHasBought,
 				"in version 2 nobody remembers, owes or keeps a buying history");
 		}
@@ -1074,9 +1075,9 @@ SIM_TEST("what the regulars remember saves and loads exactly, and a reloaded run
 	Player.BagGrams = [](int Customer, int Day) { return Usual(Customer) - (Day % 3 == 0 ? 0.8f : 0.f); };
 	Play(Economy, V3(), Player, At(9, 12), Events);
 	int Memories = 0;
-	for (const FCustomerState& State : Economy.Customers)
+	for (const FRegular& Regular : Economy.Regulars)
 	{
-		Memories += static_cast<int>(State.Regular.Memories.size());
+		Memories += static_cast<int>(Regular.Memories.size());
 	}
 	EXPECT_GT(Memories, 5, "after a week the regulars remember plenty");
 
@@ -1088,16 +1089,16 @@ SIM_TEST("what the regulars remember saves and loads exactly, and a reloaded run
 	EXPECT_TRUE(SaveSim::ReadRegulars(Section, Loaded, Problem), "the section reads back: " + Problem);
 
 	FEconomy Reloaded = Economy;
-	for (FCustomerState& State : Reloaded.Customers)
+	for (FRegular& Regular : Reloaded.Regulars)
 	{
-		State.Regular = FRegular(); // as if the game had just started up
+		Regular = FRegular(); // as if the game had just started up
 	}
 	Reloaded.RegularsRandomState = 0;
 	EXPECT_TRUE(SaveSim::RestoreRegulars(Loaded, V3(), Reloaded) == 0, "every saved regular is in the data tables");
 	EXPECT_TRUE(Reloaded.RegularsRandomState == Economy.RegularsRandomState, "the regulars' random stream comes back");
 	for (size_t Index = 0; Index < Economy.Customers.size(); ++Index)
 	{
-		EXPECT_TRUE(SameRegular(Economy.Customers[Index].Regular, Reloaded.Customers[Index].Regular),
+		EXPECT_TRUE(SameRegular(Economy.Regulars[Index], Reloaded.Regulars[Index]),
 			V3().Customers[Index].Name + " is restored exactly");
 	}
 
@@ -1111,6 +1112,75 @@ SIM_TEST("what the regulars remember saves and loads exactly, and a reloaded run
 		bSame = SameEvent(Original[Index], AfterLoad[Index]);
 	}
 	EXPECT_TRUE(bSame && !Original.empty(), "the next week plays event for event the same after the reload");
+}
+
+SIM_TEST("a version 3 run saved and loaded with the whole money side every five hours plays exactly like one that never was")
+{
+	const FSetup& V1 = V1Data().Setup;
+	const SaveSim::FEconomySave Before = SaveSim::WriteEconomy(Fresh(1, V1), V1);
+	EXPECT_TRUE(!Before.bHasRegulars && SaveSim::EconomyChanges(Before).size() == 3,
+		"before version 3 the save has no regulars section, so earlier saves are unchanged");
+
+	FSteady Player;
+	Player.ReplyAfter = 40; // slow now and then, for late-reply memories
+	Player.OpenAfter = 25;  // long enough for "I'm outside" texts
+	Player.BagGrams = [](int Customer, int Day) { return Usual(Customer) + (Day % 4 == 0 ? -0.8f : Day % 5 == 0 ? 0.6f : 0.f); };
+	for (std::uint64_t Seed : { 2u, 9u, 31u })
+	{
+		FEconomy Straight = Fresh(Seed);
+		FEconomy Reloaded = Fresh(Seed);
+		FEvents StraightEvents;
+		FEvents ReloadedEvents;
+		int Loads = 0;
+		bool bLoaded = true;
+		// Both runs play in the same five-hour pieces, so the only difference is the save.
+		for (FMinute Until = At(1, 12); bLoaded && Until <= At(22, 0); Until += 5 * MinutesPerHour)
+		{
+			Play(Straight, V3(), Player, Until, StraightEvents);
+			Play(Reloaded, V3(), Player, Until, ReloadedEvents);
+			const SaveSim::FEconomySave Saved = SaveSim::WriteEconomy(Reloaded, V3());
+			bLoaded = Saved.bHasRegulars && SaveSim::EconomyChanges(Saved).size() == 4;
+			FEconomy Loaded = Fresh(999); // a different seed: the regulars' dice too must come from the save
+			std::vector<std::string> Notes;
+			std::string Problem;
+			bLoaded = bLoaded && SaveSim::ReadEconomy(&Saved.Money, &Saved.Orders, &Saved.Bills, &Saved.Regulars, V3(), Loaded, Notes, Problem) && Notes.empty();
+			EXPECT_TRUE(bLoaded, "the money side and the regulars save as one action and load: " + Problem);
+			Reloaded = Loaded;
+			++Loads;
+		}
+		const std::string Run = ", seed " + std::to_string(Seed);
+		EXPECT_GT(Loads, 90, "the run was saved and loaded many times" + Run);
+		bool bSame = StraightEvents.size() == ReloadedEvents.size();
+		for (size_t Index = 0; bSame && Index < StraightEvents.size(); ++Index)
+		{
+			bSame = SameEvent(StraightEvents[Index], ReloadedEvents[Index]);
+		}
+		EXPECT_TRUE(bSame, "every text, knock, memory, tip, credit and referral comes at the same minute" + Run);
+		bool bSameState = Straight.Cash == Reloaded.Cash && Straight.RegularsRandomState == Reloaded.RegularsRandomState
+			&& Straight.Today.Tips == Reloaded.Today.Tips && Straight.Today.CreditGiven == Reloaded.Today.CreditGiven
+			&& Straight.Today.CreditRepaid == Reloaded.Today.CreditRepaid && Straight.Orders.size() == Reloaded.Orders.size()
+			&& Straight.Regulars.size() == Reloaded.Regulars.size();
+		for (size_t Index = 0; bSameState && Index < Straight.Regulars.size(); ++Index)
+		{
+			bSameState = SameRegular(Straight.Regulars[Index], Reloaded.Regulars[Index]);
+		}
+		for (size_t Index = 0; bSameState && Index < Straight.Orders.size(); ++Index)
+		{
+			const FOrder& X = Straight.Orders[Index];
+			const FOrder& Y = Reloaded.Orders[Index];
+			bSameState = X.Id == Y.Id && X.bOnCredit == Y.bOnCredit && X.KnockMinute == Y.KnockMinute
+				&& X.bWaitingSent == Y.bWaitingSent && X.bDoorAnswered == Y.bDoorAnswered;
+		}
+		EXPECT_TRUE(bSameState, "the two runs end with the same jar, diaries, debts, open orders and dice" + Run);
+		int Remembered = 0;
+		int Waiting = 0;
+		for (const FEvent& Event : StraightEvents)
+		{
+			Remembered += Event.Type == EEventType::Remembered ? 1 : 0;
+			Waiting += Event.Type == EEventType::WaitingAtDoor ? 1 : 0;
+		}
+		EXPECT_TRUE(Remembered > 20 && Waiting > 0, "the run really made memories (" + std::to_string(Remembered) + ") and waiting texts" + Run);
+	}
 }
 
 SIM_TEST("a save of regulars loads what it can: an unknown regular or memory is dropped, and damaged numbers are refused")
@@ -1195,9 +1265,10 @@ SIM_TEST("four weeks of version 3, 100 chaotic runs and 20 steady ones: trust st
 	const auto Check = [](const FEconomy& End)
 	{
 		EXPECT_TRUE(End.Cash >= 0, "the jar never goes negative");
-		for (const FCustomerState& State : End.Customers)
+		for (size_t Index = 0; Index < End.Customers.size(); ++Index)
 		{
-			const FRegular& Regular = State.Regular;
+			const FCustomerState& State = End.Customers[Index];
+			const FRegular& Regular = End.Regulars[Index];
 			EXPECT_TRUE(Regular.Trust >= 0.0 && Regular.Trust <= 100.0, "trust stays from 0 to 100");
 			EXPECT_TRUE(static_cast<int>(Regular.Memories.size()) <= Rules().MaxMemories, "diaries stay within MaxMemories");
 			EXPECT_TRUE(Regular.Owed >= 0 && Regular.Owed % CentsPerDollar == 0, "debts are whole dollars, never negative");
@@ -1267,7 +1338,7 @@ SIM_TEST("nonsense memory data is named by the setup check, and can't crash the 
 	EXPECT_TRUE(RecordTrustEvent(Economy, Broken, 0, ETrustEvent::LightBag, std::nanf(""), Events) != 0.0, "another system can report an event");
 	EXPECT_TRUE(RecordTrustEvent(Economy, Broken, 99, ETrustEvent::LightBag, 1.f, Events) == 0.0, "an unknown customer is ignored");
 	EXPECT_TRUE(RecordTrustEvent(Economy, V1Data().Setup, 0, ETrustEvent::LightBag, 1.f, Events) == 0.0, "nothing is recorded while memory is off");
-	const FMemory* Kept = StrongestMemory(Economy.Customers[0].Regular, Broken.Trust, Economy.Minute);
+	const FMemory* Kept = StrongestMemory(Economy.Regulars[0], Broken.Trust, Economy.Minute);
 	EXPECT_TRUE(Kept == nullptr || std::isfinite(Kept->Detail), "a broken number never gets into a memory");
 	SimTest::FingerprintRun(Broken, 1, 14);
 	EXPECT_TRUE(true, "two weeks on broken data run to the end");

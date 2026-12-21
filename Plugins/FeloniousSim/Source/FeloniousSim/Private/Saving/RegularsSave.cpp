@@ -162,12 +162,12 @@ namespace SaveSim
 	{
 		FRegularsSave Out;
 		Out.RandomState = Economy.RegularsRandomState;
-		const size_t Count = std::min(Setup.Customers.size(), Economy.Customers.size());
+		const size_t Count = std::min(Setup.Customers.size(), Economy.Regulars.size());
 		for (size_t Index = 0; Index < Count; ++Index)
 		{
 			FRegularSave Saved;
 			Saved.CustomerRow = Setup.Customers[Index].Name;
-			Saved.Regular = Economy.Customers[Index].Regular;
+			Saved.Regular = Economy.Regulars[Index];
 			Out.Regulars.push_back(Saved);
 		}
 		return Out;
@@ -180,11 +180,11 @@ namespace SaveSim
 		for (const FRegularSave& One : Saved.Regulars)
 		{
 			bool bFound = false;
-			for (size_t Index = 0; Index < Setup.Customers.size() && Index < Economy.Customers.size(); ++Index)
+			for (size_t Index = 0; Index < Setup.Customers.size() && Index < Economy.Regulars.size(); ++Index)
 			{
 				if (Setup.Customers[Index].Name == One.CustomerRow)
 				{
-					Economy.Customers[Index].Regular = One.Regular;
+					Economy.Regulars[Index] = One.Regular;
 					bFound = true;
 				}
 			}

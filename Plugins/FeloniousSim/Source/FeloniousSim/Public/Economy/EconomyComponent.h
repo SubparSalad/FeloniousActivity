@@ -78,6 +78,14 @@ public:
 	int32 Seed = 0;
 
 	/**
+	 * Keep the cash, the regulars, the orders and the rent in the save (see Plugins/FeloniousSim/Saving.md).
+	 * When on, a saved run carries on where it was left, and every change is saved as it happens.
+	 * Leave off until the end-of-day save is switched on (build week 20).
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Economy|Save")
+	bool bSaveAndLoad = false;
+
+	/**
 	 * For testing before the game clock drives the economy: when on, it moves itself forward
 	 * one in-game hour every Real Seconds Per Game Hour. Leave off once the game clock calls
 	 * Advance To Minute.
@@ -89,7 +97,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Economy|Test Clock")
 	float RealSecondsPerGameHour = 0.f;
 
-	/** Starts a fresh run at wake-up time on day 1: starting cash, starting price, no orders yet. Server only. */
+	/** Starts a fresh run at wake-up time on day 1: starting cash, starting price, no orders yet. With Save And Load on, it replaces the saved money side. Server only. */
 	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Economy")
 	void StartNewRun();
 
@@ -163,14 +171,11 @@ public:
 	UPROPERTY(BlueprintAssignable, Category = "Economy")
 	FOnEconomyEvent OnEconomyEvent;
 
-	/** The model's whole state, for the save system. Server only. */
+	/** The model's whole state, for other C++ systems. Server only. */
 	const EconomySim::FEconomy& GetModel() const { return Model; }
 
-	/** The setup built from the data tables, for the save system and other C++ systems. */
+	/** The setup built from the data tables, for other C++ systems. */
 	const EconomySim::FSetup& GetSetup() const { return Setup; }
-
-	/** Puts back a saved state, then sends every player the view. Server only. */
-	void RestoreModel(const EconomySim::FEconomy& Saved);
 
 protected:
 	virtual void BeginPlay() override;
@@ -199,11 +204,17 @@ private:
 	int CustomerIndex(FName Customer) const;
 	void TickTestClock();
 	void ReportProblem(const FString& Message) const;
+	bool RestoreFromSave();
+	void WriteToSave();
 
 	// The model's state and setup. Server only; never sent to players.
 	EconomySim::FEconomy Model;
 	EconomySim::FSetup Setup;
 	bool bRowsLoaded = false;
+
+	// Set when the save holds a money side that couldn't be used: the save is then left
+	// alone instead of being overwritten, so the problem can be fixed without losing it.
+	bool bKeepSaveUntouched = false;
 
 	FTimerHandle TestClockTimer;
 };

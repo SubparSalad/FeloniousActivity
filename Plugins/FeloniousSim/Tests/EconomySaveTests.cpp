@@ -1,0 +1,401 @@
+// Tests for the money side in the save (Saving/EconomySaveSections.h): every field
+// comes back, a run saved and loaded every few hours plays exactly like one that
+// never was, rows are matched by name, and a damaged save is refused.
+
+#include "EconomyData.h"
+#include "SaveTestStorage.h"
+#include "TestFramework.h"
+
+#include "Economy/EconomyModel.h"
+#include "Saving/EconomySaveSections.h"
+#include "Saving/SaveSections.h"
+#include "Saving/SaveStore.h"
+
+#include <cmath>
+#include <cstdint>
+#include <cstdlib>
+#include <limits>
+#include <string>
+#include <vector>
+
+using namespace EconomySim;
+
+namespace
+{
+	std::string RepoRoot()
+	{
+		const char* FromEnvironment = std::getenv("SIM_REPO_ROOT");
+		return FromEnvironment ? FromEnvironment : ".";
+	}
+
+	const FSetup& Setup()
+	{
+		static const SimTest::FEconomyData Loaded = SimTest::LoadEconomyData(RepoRoot() + "/Data", "VersionOne");
+		return Loaded.Setup;
+	}
+
+	FMinute RunStart(const FSetup& ForSetup)
+	{
+		return static_cast<FMinute>(ForSetup.Rules.WakeUpHour) * MinutesPerHour;
+	}
+
+	FEconomy Fresh(const FSetup& ForSetup, std::uint64_t Seed = 1)
+	{
+		FEvents Ignored;
+		return NewEconomy(ForSetup, RunStart(ForSetup), Seed, Ignored);
+	}
+
+	using SimTest::SameBits;
+
+	bool SameLedger(const FDayLedger& A, const FDayLedger& B)
+	{
+		return A.Day == B.Day && A.MoneyIn == B.MoneyIn && A.MoneyOut == B.MoneyOut && A.BagsSold == B.BagsSold
+			&& SameBits(A.GramsSold, B.GramsSold) && A.OrdersTexted == B.OrdersTexted && A.CustomersLost == B.CustomersLost
+			&& A.CashAtEnd == B.CashAtEnd && A.Tips == B.Tips && A.CreditGiven == B.CreditGiven && A.CreditRepaid == B.CreditRepaid;
+	}
+
+	bool SameOrder(const FOrder& A, const FOrder& B)
+	{
+		return A.Id == B.Id && A.Customer == B.Customer && A.Package == B.Package && A.Status == B.Status
+			&& A.bFirstOrder == B.bFirstOrder && A.TextMinute == B.TextMinute && A.VisitMinute == B.VisitMinute
+			&& A.LeaveMinute == B.LeaveMinute && SameBits(A.Bag.Grams, B.Bag.Grams) && A.Bag.Grade == B.Bag.Grade
+			&& A.AskPrice == B.AskPrice && A.OfferPrice == B.OfferPrice && A.MiddlePrice == B.MiddlePrice
+			&& A.bOnCredit == B.bOnCredit && A.KnockMinute == B.KnockMinute && A.bWaitingSent == B.bWaitingSent
+			&& A.bDoorAnswered == B.bDoorAnswered;
+	}
+
+	// Every field of the economy, compared bit for bit. A field added to FEconomy must be added here too.
+	// (The regulars' memory, saved only from demo version 3, is compared in RegularsModelTests.cpp.)
+	bool SameEconomy(const FEconomy& A, const FEconomy& B)
+	{
+		bool bSame = A.Minute == B.Minute && A.Cash == B.Cash && A.PricePerGram == B.PricePerGram
+			&& SameLedger(A.Today, B.Today) && SameLedger(A.Yesterday, B.Yesterday) && A.NextOrderId == B.NextOrderId
+			&& A.RandomState == B.RandomState && A.bEvicted == B.bEvicted
+			&& A.Customers.size() == B.Customers.size() && A.Orders.size() == B.Orders.size() && A.Bills.size() == B.Bills.size();
+		for (size_t Index = 0; bSame && Index < A.Customers.size(); ++Index)
+		{
+			const FCustomerState& X = A.Customers[Index];
+			const FCustomerState& Y = B.Customers[Index];
+			bSame = SameBits(X.Urge, Y.Urge) && X.BudgetLeft == Y.BudgetLeft && X.bHasTexted == Y.bHasTexted && X.Visits == Y.Visits;
+		}
+		for (size_t Index = 0; bSame && Index < A.Orders.size(); ++Index)
+		{
+			bSame = SameOrder(A.Orders[Index], B.Orders[Index]);
+		}
+		for (size_t Index = 0; bSame && Index < A.Bills.size(); ++Index)
+		{
+			bSame = A.Bills[Index].NextDueDay == B.Bills[Index].NextDueDay && A.Bills[Index].DaysLate == B.Bills[Index].DaysLate;
+		}
+		return bSame;
+	}
+
+	bool SameEvents(const FEvents& A, const FEvents& B)
+	{
+		if (A.size() != B.size())
+		{
+			return false;
+		}
+		for (size_t Index = 0; Index < A.size(); ++Index)
+		{
+			const FEvent& X = A[Index];
+			const FEvent& Y = B[Index];
+			if (X.Type != Y.Type || X.Minute != Y.Minute || X.OrderId != Y.OrderId || X.Customer != Y.Customer || X.Package != Y.Package
+				|| X.Bill != Y.Bill || X.Amount != Y.Amount || !SameBits(X.Grams, Y.Grams) || X.VisitMinute != Y.VisitMinute
+				|| X.bFirstVisit != Y.bFirstVisit || X.Line != Y.Line || X.BagLine != Y.BagLine)
+			{
+				return false;
+			}
+		}
+		return true;
+	}
+
+	// Saves the economy and loads it back into a fresh one, as quitting and starting the game again does.
+	FEconomy SaveAndLoad(const FEconomy& Economy, const FSetup& ForSetup, std::vector<std::string>* OutNotes = nullptr)
+	{
+		const SaveSim::FEconomySave Saved = SaveSim::WriteEconomy(Economy, ForSetup);
+		FEconomy Loaded = Fresh(ForSetup, 999); // a different seed: everything must come from the save
+		std::vector<std::string> Notes;
+		std::string Problem;
+		EXPECT_TRUE(SaveSim::ReadEconomy(&Saved.Money, &Saved.Orders, &Saved.Bills, ForSetup, Loaded, Notes, Problem), "the money side loads: " + Problem);
+		if (OutNotes != nullptr)
+		{
+			*OutNotes = Notes;
+		}
+		return Loaded;
+	}
+
+	// A player who answers every order, hands over the bag that was ordered, and answers
+	// haggling by turns. Reacts to the events in order, including the ones it causes.
+	void React(FEconomy& Economy, const FSetup& ForSetup, FEvents& Events, size_t& Seen)
+	{
+		while (Seen < Events.size())
+		{
+			const FEvent Event = Events[Seen++];
+			if (Event.Type == EEventType::OrderTexted)
+			{
+				AnswerOrder(Economy, ForSetup, Event.OrderId, Event.OrderId % 5 != 0, Events);
+			}
+			else if (Event.Type == EEventType::VisitorArrived)
+			{
+				const float Grams = ForSetup.PackageSizes[static_cast<size_t>(Event.Package)].Grams;
+				OfferBag(Economy, ForSetup, Event.OrderId, FBag{ Grams, PlantSim::EGrade::Good }, Events);
+			}
+			else if (Event.Type == EEventType::HaggleStarted)
+			{
+				AnswerHaggle(Economy, ForSetup, Event.OrderId, Event.OrderId % 2 == 0 ? EHaggleAnswer::Hold : EHaggleAnswer::MeetInMiddle, Events);
+			}
+		}
+	}
+
+	// An economy with a different value in every saved field.
+	FEconomy EveryFieldSet()
+	{
+		const FSetup& S = Setup();
+		FEconomy Economy = Fresh(S);
+		Economy.Minute = 12345;
+		Economy.Cash = 6789;
+		Economy.PricePerGram = 1234;
+		Economy.Today = FDayLedger{ 9, 111, 222, 3, 10.5f, 4, 5, 333, 12, 34, 56 };
+		Economy.Yesterday = FDayLedger{ 8, 444, 555, 6, 21.25f, 7, 8, 666, 78, 90, 21 };
+		for (size_t Index = 0; Index < Economy.Customers.size(); ++Index)
+		{
+			FCustomerState& State = Economy.Customers[Index];
+			State.Urge = 0.25 + 0.5 * static_cast<double>(Index) + 1e-9;
+			State.BudgetLeft = 1000 + static_cast<FCents>(Index);
+			State.bHasTexted = Index % 2 == 0;
+			State.Visits = static_cast<int>(Index) + 2;
+		}
+		Economy.Orders.clear();
+		for (int Status = 0; Status <= static_cast<int>(EOrderStatus::Haggling); ++Status)
+		{
+			FOrder Order;
+			Order.Id = 40 + Status;
+			Order.Customer = Status % static_cast<int>(S.Customers.size());
+			Order.Package = Status % static_cast<int>(S.PackageSizes.size());
+			Order.Status = static_cast<EOrderStatus>(Status);
+			Order.bFirstOrder = Status % 2 == 1;
+			Order.TextMinute = 1000 + Status;
+			Order.VisitMinute = 2000 + Status;
+			Order.LeaveMinute = 3000 + Status;
+			Order.Bag = FBag{ 3.3f + static_cast<float>(Status), static_cast<PlantSim::EGrade>(Status % GradeCount) };
+			Order.AskPrice = 4000 + Status;
+			Order.OfferPrice = 5000 + Status;
+			Order.MiddlePrice = 6000 + Status;
+			Order.KnockMinute = 2500 + Status;
+			Order.bOnCredit = Status % 2 == 0;
+			Order.bWaitingSent = Status % 3 == 0;
+			Order.bDoorAnswered = Status % 3 == 1;
+			Economy.Orders.push_back(Order);
+		}
+		Economy.NextOrderId = 77;
+		Economy.RandomState = 0x123456789ABCDEF0ull;
+		Economy.Bills[0] = FBillState{ 14, 1 };
+		Economy.bEvicted = true;
+		return Economy;
+	}
+}
+
+SIM_TEST("every field of the money side survives a save, bit for bit")
+{
+	const FEconomy Before = EveryFieldSet();
+	const FEconomy After = SaveAndLoad(Before, Setup());
+	EXPECT_TRUE(SameEconomy(Before, After), "cash, price, ledgers, every regular, every order, the random stream, rent and eviction all come back");
+}
+
+SIM_TEST("a run saved and loaded every five hours plays exactly like one that never was")
+{
+	const FSetup& S = Setup();
+	for (std::uint64_t Seed : { 1u, 7u, 42u })
+	{
+		FEconomy Straight = Fresh(S, Seed);
+		FEconomy Reloaded = Fresh(S, Seed);
+		FEvents StraightEvents;
+		FEvents ReloadedEvents;
+		size_t StraightSeen = 0;
+		size_t ReloadedSeen = 0;
+		int Loads = 0;
+		for (FMinute Minute = RunStart(S) + MinutesPerHour; Minute <= StartOfDay(22); Minute += MinutesPerHour)
+		{
+			AdvanceTo(Straight, S, Minute, StraightEvents);
+			React(Straight, S, StraightEvents, StraightSeen);
+			AdvanceTo(Reloaded, S, Minute, ReloadedEvents);
+			React(Reloaded, S, ReloadedEvents, ReloadedSeen);
+			if ((Minute / MinutesPerHour) % 5 == 0)
+			{
+				Reloaded = SaveAndLoad(Reloaded, S);
+				++Loads;
+			}
+		}
+		EXPECT_TRUE(Loads > 60, "the run was saved and loaded many times");
+		EXPECT_TRUE(SameEvents(StraightEvents, ReloadedEvents), "every text, knock, sale and rent day comes at the same minute with the same amounts, seed " + SimTest::Num(static_cast<double>(Seed)));
+		EXPECT_TRUE(SameEconomy(Straight, Reloaded), "the two runs end in exactly the same state, seed " + SimTest::Num(static_cast<double>(Seed)));
+		int Sales = 0;
+		for (const FEvent& Event : StraightEvents)
+		{
+			Sales += Event.Type == EEventType::SaleCompleted ? 1 : 0;
+		}
+		EXPECT_TRUE(Sales > 10, "the test run really sold things");
+	}
+}
+
+SIM_TEST("rows are matched by name: a regular dropped from the tables is left out with a note, one added since starts fresh")
+{
+	const FSetup& S = Setup();
+	FEconomy Played = Fresh(S, 3);
+	FEvents Events;
+	size_t Seen = 0;
+	for (FMinute Minute = RunStart(S) + MinutesPerHour; Minute <= StartOfDay(20) + 12 * MinutesPerHour; Minute += MinutesPerHour)
+	{
+		AdvanceTo(Played, S, Minute, Events);
+		React(Played, S, Events, Seen);
+	}
+	const SaveSim::FEconomySave Saved = SaveSim::WriteEconomy(Played, S);
+
+	// The tables change: Kai is gone, the others swap places, a new regular and a new bill arrive.
+	FSetup Patched = S;
+	Patched.Customers.clear();
+	int Lenny = -1;
+	int Nadia = -1;
+	for (size_t Index = 0; Index < S.Customers.size(); ++Index)
+	{
+		Lenny = S.Customers[Index].Name == "Lenny" ? static_cast<int>(Index) : Lenny;
+		Nadia = S.Customers[Index].Name == "Nadia" ? static_cast<int>(Index) : Nadia;
+	}
+	EXPECT_TRUE(Lenny >= 0 && Nadia >= 0, "Lenny and Nadia are in the tables");
+	if (Lenny < 0 || Nadia < 0)
+	{
+		return;
+	}
+	Patched.Customers.push_back(S.Customers[static_cast<size_t>(Nadia)]);
+	Patched.Customers.push_back(S.Customers[static_cast<size_t>(Lenny)]);
+	FCustomer Newcomer = S.Customers[static_cast<size_t>(Lenny)];
+	Newcomer.Name = "Newcomer";
+	Patched.Customers.push_back(Newcomer);
+	Patched.Bills.push_back(FBill{ "Water", 2500, 7, 7 });
+
+	FEconomy Loaded = Fresh(Patched, 999);
+	const FEconomy FreshPatched = Loaded;
+	std::vector<std::string> Notes;
+	std::string Problem;
+	EXPECT_TRUE(SaveSim::ReadEconomy(&Saved.Money, &Saved.Orders, &Saved.Bills, Patched, Loaded, Notes, Problem), "loads into the changed tables: " + Problem);
+
+	const auto SameCustomer = [](const FCustomerState& A, const FCustomerState& B)
+	{
+		return SameBits(A.Urge, B.Urge) && A.BudgetLeft == B.BudgetLeft && A.bHasTexted == B.bHasTexted && A.Visits == B.Visits;
+	};
+	EXPECT_TRUE(SameCustomer(Loaded.Customers[0], Played.Customers[static_cast<size_t>(Nadia)]), "Nadia keeps her saved state in her new place");
+	EXPECT_TRUE(SameCustomer(Loaded.Customers[1], Played.Customers[static_cast<size_t>(Lenny)]), "Lenny keeps his saved state in his new place");
+	EXPECT_TRUE(SameCustomer(Loaded.Customers[2], FreshPatched.Customers[2]), "the newcomer starts fresh");
+	bool bNoteForKai = false;
+	for (const std::string& Note : Notes)
+	{
+		bNoteForKai = bNoteForKai || Note.find("Kai") != std::string::npos;
+	}
+	EXPECT_TRUE(bNoteForKai, "a note says Kai was left out");
+	for (const FOrder& Order : Loaded.Orders)
+	{
+		EXPECT_TRUE(Order.Customer >= 0 && Order.Customer < 2, "every order kept belongs to a regular still in the tables");
+	}
+	EXPECT_TRUE(Loaded.Bills.size() == 2 && Loaded.Bills[1].NextDueDay >= DayOf(Loaded.Minute), "a bill added since falls due from today, not in the past");
+	EXPECT_TRUE(Loaded.Cash == Played.Cash && Loaded.Minute == Played.Minute, "cash and time come back");
+
+	// And the patched run keeps playing without breaking.
+	FEvents After;
+	AdvanceTo(Loaded, Patched, Loaded.Minute + 10 * MinutesPerDay, After);
+	EXPECT_TRUE(Loaded.Cash >= 0, "the jar never goes negative after the patch");
+}
+
+SIM_TEST("a damaged or newer money save is refused, and the fresh economy is left as it was")
+{
+	const FSetup& S = Setup();
+	const FEconomy Good = EveryFieldSet();
+	const auto Refused = [&S](const SaveSim::FSection* Money, const SaveSim::FSection* Orders, const SaveSim::FSection* Bills, const std::string& Why)
+	{
+		FEconomy Target = Fresh(S, 5);
+		const FEconomy Untouched = Target;
+		std::vector<std::string> Notes;
+		std::string Problem;
+		const bool bLoaded = SaveSim::ReadEconomy(Money, Orders, Bills, S, Target, Notes, Problem);
+		EXPECT_TRUE(!bLoaded && !Problem.empty(), "refused: " + Why);
+		EXPECT_TRUE(SameEconomy(Target, Untouched), "nothing half-loaded: " + Why);
+	};
+	const auto Broken = [&S](FEconomy Economy) { return SaveSim::WriteEconomy(Economy, S); };
+
+	const SaveSim::FEconomySave Saved = SaveSim::WriteEconomy(Good, S);
+	Refused(&Saved.Money, nullptr, &Saved.Bills, "the orders section is missing");
+	Refused(nullptr, &Saved.Orders, &Saved.Bills, "the money section is missing");
+
+	SaveSim::FSection Newer = Saved.Money;
+	Newer.Version = SaveSim::MoneyVersion + 1;
+	Refused(&Newer, &Saved.Orders, &Saved.Bills, "the money section is from a newer game");
+	SaveSim::FSection Zero = Saved.Bills;
+	Zero.Version = 0;
+	Refused(&Saved.Money, &Saved.Orders, &Zero, "version 0");
+	SaveSim::FSection CutOff = Saved.Orders;
+	CutOff.Payload.resize(CutOff.Payload.size() / 2);
+	Refused(&Saved.Money, &CutOff, &Saved.Bills, "a cut-off orders section");
+
+	FEconomy NotANumber = Good;
+	NotANumber.Customers[0].Urge = std::numeric_limits<double>::quiet_NaN();
+	SaveSim::FEconomySave Bad = Broken(NotANumber);
+	Refused(&Bad.Money, &Bad.Orders, &Bad.Bills, "a customer's urge is not a number");
+
+	FEconomy Negative = Good;
+	Negative.Cash = -1;
+	Bad = Broken(Negative);
+	Refused(&Bad.Money, &Bad.Orders, &Bad.Bills, "negative cash");
+
+	FEconomy BadStatus = Good;
+	BadStatus.Orders[0].Status = static_cast<EOrderStatus>(9);
+	Bad = Broken(BadStatus);
+	Refused(&Bad.Money, &Bad.Orders, &Bad.Bills, "an order status that doesn't exist");
+
+	FEconomy BadGrade = Good;
+	BadGrade.Orders[0].Bag.Grade = static_cast<PlantSim::EGrade>(7);
+	Bad = Broken(BadGrade);
+	Refused(&Bad.Money, &Bad.Orders, &Bad.Bills, "a bag grade that doesn't exist");
+
+	FEconomy SameId = Good;
+	SameId.Orders[1].Id = SameId.Orders[0].Id;
+	Bad = Broken(SameId);
+	Refused(&Bad.Money, &Bad.Orders, &Bad.Bills, "two orders with the same id");
+
+	FEconomy BadBag = Good;
+	BadBag.Orders[0].Bag.Grams = std::numeric_limits<float>::infinity();
+	Bad = Broken(BadBag);
+	Refused(&Bad.Money, &Bad.Orders, &Bad.Bills, "a bag weight that is not a number");
+
+	FEconomy BadBill = Good;
+	BadBill.Bills[0].NextDueDay = 0;
+	Bad = Broken(BadBill);
+	Refused(&Bad.Money, &Bad.Orders, &Bad.Bills, "a bill due on day 0");
+
+	// The whole-save check refuses a newer money section before anything reads it.
+	SaveSim::FSections Sections;
+	Sections[SaveSim::FSectionId{ SaveSim::Section::Money, "" }] = Newer;
+	std::string Problem;
+	EXPECT_TRUE(!SaveSim::CheckVersions(Sections, Problem), "the version check knows the money sections and refuses a newer one");
+}
+
+SIM_TEST("the money side goes into the save store as one action and comes back after the game restarts")
+{
+	const FSetup& S = Setup();
+	SimTest::FMemoryStorage Disk;
+	const FEconomy Before = EveryFieldSet();
+	{
+		SaveSim::FSaveStore Store(Disk, "Run");
+		Store.Load(SaveSim::CheckVersions);
+		EXPECT_TRUE(Store.Apply(SaveSim::EconomyChanges(SaveSim::WriteEconomy(Before, S))), "the three sections are saved");
+	}
+	SaveSim::FSaveStore Reopened(Disk, "Run");
+	const SaveSim::FLoadReport Report = Reopened.Load(SaveSim::CheckVersions);
+	EXPECT_TRUE(Report.bLoaded, "the save loads again: " + Report.Problem);
+	EXPECT_TRUE(Report.JournalRecordsApplied == 1, "cash, customers and rent were one journal record, so a crash keeps all of them or none");
+	FEconomy After = Fresh(S, 999);
+	std::vector<std::string> Notes;
+	std::string Problem;
+	EXPECT_TRUE(SaveSim::ReadEconomy(Reopened.Find(SaveSim::Section::Money, ""), Reopened.Find(SaveSim::Section::Orders, ""),
+		Reopened.Find(SaveSim::Section::Bills, ""), S, After, Notes, Problem), "the money side reads back: " + Problem);
+	EXPECT_TRUE(SameEconomy(Before, After), "and it is exactly what was saved");
+	EXPECT_TRUE(Notes.empty(), "with nothing left out");
+}
