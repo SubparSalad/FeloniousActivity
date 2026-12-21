@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1418" viewBox="0 0 1920 1418">
+<title>L.1 How the menus grow: versions 4 to 6 and stage 3</title>
+<rect width="1920" height="1418" fill="#f7f6f2"/>
+<text x="40" y="60" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="40" font-weight="700" fill="#1d1f23">L.1  How the menus grow: versions 4 to 6 and stage 3</text>
+<text x="1880" y="60" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" fill="#4b5059" text-anchor="end">Later sketch  ·  WBP_SaveSlots · WBP_EndCard</text>
+<g transform="translate(0,96)">
+<rect width="1920" height="1080" fill="#30343b"/>
+<rect x="0" y="0" width="1920" height="1080" rx="0" fill="#0d0e10" stroke="none" stroke-width="2"/>
+<text x="100" y="120" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="30" font-weight="700" fill="#f3f1ec" text-anchor="start">Save slots (#95, version 6)</text>
+<rect x="100" y="160" width="760" height="100" rx="10" fill="#2a2e35" stroke="#f2b134" stroke-width="4"/>
+<text x="124" y="208.0" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="600" fill="#f3f1ec" text-anchor="start">Slot 1 · Kevin</text>
+<text x="124" y="236.0" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="400" fill="#a7adb6" text-anchor="start">Day 11 · $240 · Normal</text>
+<rect x="100" y="280" width="760" height="100" rx="10" fill="#2a2e35" stroke="#5c636e" stroke-width="2"/>
+<text x="124" y="328.0" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="600" fill="#f3f1ec" text-anchor="start">Slot 2 · empty</text>
+<text x="124" y="356.0" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="400" fill="#a7adb6" text-anchor="start">New run</text>
+<rect x="100" y="400" width="760" height="100" rx="10" fill="#2a2e35" stroke="#5c636e" stroke-width="2"/>
+<text x="124" y="448.0" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="600" fill="#f3f1ec" text-anchor="start">Slot 3 · Rent Money</text>
+<text x="124" y="476.0" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="400" fill="#a7adb6" text-anchor="start">Evicted on day 7</text>
+<text x="100" y="560" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="30" font-weight="700" fill="#f3f1ec" text-anchor="start">Difficulty (#218)</text>
+<rect x="100" y="590" width="240" height="80" rx="10" fill="#2a2e35" stroke="#5c636e" stroke-width="2"/>
+<text x="124" y="639.36" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="600" fill="#f3f1ec" text-anchor="start">Relaxed</text>
+<rect x="360" y="590" width="240" height="80" rx="10" fill="#2a2e35" stroke="#f2b134" stroke-width="4"/>
+<text x="384" y="639.36" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="600" fill="#f3f1ec" text-anchor="start">Normal</text>
+<rect x="620" y="590" width="240" height="80" rx="10" fill="#2a2e35" stroke="#5c636e" stroke-width="2"/>
+<text x="644" y="639.36" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="600" fill="#f3f1ec" text-anchor="start">Realistic</text>
+<text x="100" y="740" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="400" fill="#7a8597" text-anchor="start" font-style="italic">Stage 3 co-op: Host, Join and a friend list</text>
+<text x="100" y="790" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="400" fill="#7a8597" text-anchor="start" font-style="italic">Stage 4: remap controls, colorblind modes (#219),</text>
+<text x="100" y="830" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="400" fill="#7a8597" text-anchor="start" font-style="italic">graphics presets and controller support (#104)</text>
+<rect x="980" y="100" width="840" height="880" rx="16" fill="#17191d" stroke="#2a2e35" stroke-width="2"/>
+<text x="1400" y="200" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="72" font-weight="800" fill="#f3f1ec" text-anchor="middle">MOVED UP</text>
+<text x="1400" y="270.0" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="400" fill="#a7adb6" text-anchor="middle">You paid every rent, cleared your debt and kept the</text>
+<text x="1400" y="305.1" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="400" fill="#a7adb6" text-anchor="middle">door on the chain.</text>
+<text x="1080" y="420" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="28" font-weight="400" fill="#f3f1ec" text-anchor="start">Days</text>
+<text x="1720" y="420" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="30" font-weight="700" fill="#f3f1ec" text-anchor="end">14</text>
+<text x="1080" y="484" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="28" font-weight="400" fill="#f3f1ec" text-anchor="start">Earned</text>
+<text x="1720" y="484" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="30" font-weight="700" fill="#f3f1ec" text-anchor="end">$1,240</text>
+<text x="1080" y="548" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="28" font-weight="400" fill="#f3f1ec" text-anchor="start">Bags sold</text>
+<text x="1720" y="548" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="30" font-weight="700" fill="#f3f1ec" text-anchor="end">41</text>
+<text x="1080" y="612" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="28" font-weight="400" fill="#f3f1ec" text-anchor="start">Close calls</text>
+<text x="1720" y="612" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="30" font-weight="700" fill="#f3f1ec" text-anchor="end">3</text>
+<rect x="1080" y="720" width="640" height="84" rx="10" fill="#3b4048" stroke="#5c636e" stroke-width="2"/>
+<text x="1104" y="771.36" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="600" fill="#f3f1ec" text-anchor="start">Wishlist on Steam</text>
+<rect x="1080" y="820" width="310" height="84" rx="10" fill="#2a2e35" stroke="#5c636e" stroke-width="2"/>
+<text x="1104" y="871.36" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="600" fill="#f3f1ec" text-anchor="start">Send feedback</text>
+<rect x="1410" y="820" width="310" height="84" rx="10" fill="#2a2e35" stroke="#f2b134" stroke-width="4"/>
+<text x="1434" y="871.36" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="600" fill="#f3f1ec" text-anchor="start">Title screen</text>
+<circle cx="900" cy="210" r="22" fill="#e0457b" stroke="#fff" stroke-width="3"/>
+<text x="900" y="219" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+<circle cx="900" cy="630" r="22" fill="#e0457b" stroke="#fff" stroke-width="3"/>
+<text x="900" y="639" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+<circle cx="1860" cy="480" r="22" fill="#e0457b" stroke="#fff" stroke-width="3"/>
+<text x="1860" y="489" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+<circle cx="1860" cy="760" r="22" fill="#e0457b" stroke="#fff" stroke-width="3"/>
+<text x="1860" y="769" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">4</text>
+<rect width="1920" height="1080" fill="none" stroke="#1d1f23" stroke-width="4"/>
+</g>
+<text x="40" y="1232" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="700" fill="#1d1f23">Key: gray boxes are 3D objects in the room; dark panels and white text are on screen.</text>
+<circle cx="58.0" cy="1270" r="16" fill="#e0457b"/>
+<text x="58.0" y="1277" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+<text x="88.0" y="1278" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">Three save slots (#95), each showing its product name, day, cash and</text>
+<text x="88.0" y="1308" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">difficulty, read from the save's run info section.</text>
+<circle cx="58.0" cy="1346" r="16" fill="#e0457b"/>
+<text x="58.0" y="1353" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+<text x="88.0" y="1354" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">Difficulty presets (#218) pick a DT_GameRules row. Settings gain</text>
+<text x="88.0" y="1384" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">remapping and colorblind modes in stage 4 (#219).</text>
+<circle cx="998.0" cy="1270" r="16" fill="#e0457b"/>
+<text x="998.0" y="1277" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+<text x="1028.0" y="1278" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">End-of-demo stats (#230) on the moved-up and evicted cards, from the</text>
+<text x="1028.0" y="1308" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">run's totals. The closing scene (#278) plays before the card.</text>
+<circle cx="998.0" cy="1346" r="16" fill="#e0457b"/>
+<text x="998.0" y="1353" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">4</text>
+<text x="1028.0" y="1354" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">Wishlist (#306) only once the Steam page exists, and a feedback button</text>
+<text x="1028.0" y="1384" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">(#305). Nothing here asks for an email or personal details.</text>
+</svg>

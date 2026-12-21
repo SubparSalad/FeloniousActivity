@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1478" viewBox="0 0 1920 1478">
+<title>V2.2 End of the day, with heat and close calls</title>
+<rect width="1920" height="1478" fill="#f7f6f2"/>
+<text x="40" y="60" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="40" font-weight="700" fill="#1d1f23">V2.2  End of the day, with heat and close calls</text>
+<text x="1880" y="60" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" fill="#4b5059" text-anchor="end">Version 2 sketch  ·  WBP_DaySummary</text>
+<g transform="translate(0,96)">
+<rect width="1920" height="1080" fill="#30343b"/>
+<rect x="0" y="0" width="1920" height="1080" rx="0" fill="#0d0e10" stroke="none" stroke-width="2"/>
+<text x="160" y="150" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="30" font-weight="600" fill="#a7adb6" text-anchor="start">Saturday · Day 6</text>
+<text x="160" y="230" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="64" font-weight="700" fill="#f3f1ec" text-anchor="start">End of the day</text>
+<text x="160" y="310.0" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="34" font-weight="400" fill="#f3f1ec" text-anchor="start" font-style="italic">You made money. You also made an impression. Neighbors remember</text>
+<text x="160" y="355.9" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="34" font-weight="400" fill="#f3f1ec" text-anchor="start" font-style="italic">impressions.</text>
+<rect x="160" y="400" width="500" height="420" rx="16" fill="#17191d" stroke="#2a2e35" stroke-width="2"/>
+<text x="200" y="450" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#a7adb6" text-anchor="start">Money</text>
+<text x="200" y="520" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="28" font-weight="400" fill="#f3f1ec" text-anchor="start">In</text>
+<text x="620" y="520" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="30" font-weight="700" fill="#f3f1ec" text-anchor="end">+$142</text>
+<text x="200" y="590" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="28" font-weight="400" fill="#f3f1ec" text-anchor="start">Out</text>
+<text x="620" y="590" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="30" font-weight="700" fill="#f3f1ec" text-anchor="end">−$9</text>
+<text x="200" y="660" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="28" font-weight="400" fill="#f3f1ec" text-anchor="start">In the jar</text>
+<text x="620" y="660" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="30" font-weight="700" fill="#f3f1ec" text-anchor="end">$118</text>
+<text x="200" y="740" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="400" fill="#a7adb6" text-anchor="start">Electric bill $9 · up 40%</text>
+<rect x="700" y="400" width="500" height="420" rx="16" fill="#17191d" stroke="#2a2e35" stroke-width="2"/>
+<text x="740" y="450" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#a7adb6" text-anchor="start">The building</text>
+<text x="740" y="530" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="40" font-weight="700" fill="#e8836b" text-anchor="start">People are talking</text>
+<text x="740" y="575" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="400" fill="#a7adb6" text-anchor="start">▲ from Noticed yesterday</text>
+<text x="740" y="650" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="400" fill="#f3f1ec" text-anchor="start">Visitors today: 4</text>
+<text x="740" y="700" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="400" fill="#f3f1ec" text-anchor="start">Late visitors: 1</text>
+<rect x="1240" y="400" width="520" height="420" rx="16" fill="#17191d" stroke="#2a2e35" stroke-width="2"/>
+<text x="1280" y="450" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#a7adb6" text-anchor="start">What got noticed</text>
+<text x="1280" y="510" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="400" fill="#f3f1ec" text-anchor="start">10:40 PM  A visitor late at night</text>
+<text x="1280" y="566" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="400" fill="#f3f1ec" text-anchor="start">8:15 PM  Too many visitors</text>
+<text x="1280" y="622" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="400" fill="#f3f1ec" text-anchor="start">3:00 PM  Smell in the hallway</text>
+<line x1="1280" y1="680" x2="1720" y2="680" stroke="#2a2e35" stroke-width="2"/>
+<text x="1280" y="726" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="700" fill="#e8836b" text-anchor="start">Close call</text>
+<text x="1280" y="764" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="400" fill="#f3f1ec" text-anchor="start">9:40 PM  A patrol car slowed outside</text>
+<text x="160" y="940" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="600" fill="#7cc48b" text-anchor="start">✓ Saved</text>
+<rect x="1140" y="890" width="300" height="90" rx="10" fill="#3b4048" stroke="#f2b134" stroke-width="4"/>
+<text x="1164" y="944.36" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="600" fill="#f3f1ec" text-anchor="start">Wake up</text>
+<rect x="1460" y="890" width="300" height="90" rx="10" fill="#2a2e35" stroke="#5c636e" stroke-width="2"/>
+<text x="1484" y="944.36" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="600" fill="#f3f1ec" text-anchor="start">Save and quit</text>
+<circle cx="940" cy="380" r="22" fill="#e0457b" stroke="#fff" stroke-width="3"/>
+<text x="940" y="389" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+<circle cx="1500" cy="380" r="22" fill="#e0457b" stroke="#fff" stroke-width="3"/>
+<text x="1500" y="389" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+<circle cx="400" cy="380" r="22" fill="#e0457b" stroke="#fff" stroke-width="3"/>
+<text x="400" y="389" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+<rect width="1920" height="1080" fill="none" stroke="#1d1f23" stroke-width="4"/>
+</g>
+<text x="40" y="1232" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="700" fill="#1d1f23">Key: gray boxes are 3D objects in the room; dark panels and white text are on screen.</text>
+<circle cx="58.0" cy="1270" r="16" fill="#e0457b"/>
+<text x="58.0" y="1277" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+<text x="88.0" y="1278" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">Heat shows as words, never a number: the DisplayName of the band in</text>
+<text x="88.0" y="1308" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">DT_HeatLevels (Calm, Noticed, People are talking, Watched...), with</text>
+<text x="88.0" y="1338" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">which way it moved since yesterday.</text>
+<circle cx="58.0" cy="1376" r="16" fill="#e0457b"/>
+<text x="58.0" y="1383" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+<text x="88.0" y="1384" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">What got noticed: the day's heat events with a time, in the DisplayName</text>
+<text x="88.0" y="1414" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">words of DT_HeatEvents. Close calls, such as a patrol slowing (#217),</text>
+<text x="88.0" y="1444" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">sit apart. Together they let a caught player say what gave them away.</text>
+<circle cx="998.0" cy="1270" r="16" fill="#e0457b"/>
+<text x="998.0" y="1277" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+<text x="1028.0" y="1278" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">The electric bill (#234) joins money out, with how much it climbed.</text>
+<text x="1028.0" y="1308" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">Otherwise the screen is version one's.</text>
+</svg>

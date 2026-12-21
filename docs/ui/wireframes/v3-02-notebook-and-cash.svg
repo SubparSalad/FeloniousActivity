@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1372" viewBox="0 0 1920 1372">
+<title>V3.2 The notebook and counting cash</title>
+<rect width="1920" height="1372" fill="#f7f6f2"/>
+<text x="40" y="60" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="40" font-weight="700" fill="#1d1f23">V3.2  The notebook and counting cash</text>
+<text x="1880" y="60" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" fill="#4b5059" text-anchor="end">Version 3 sketch  ·  WBP_Notebook · WBP_CashCount</text>
+<g transform="translate(0,96)">
+<rect width="1920" height="1080" fill="#30343b"/>
+<rect x="0" y="0" width="1920" height="1080" rx="6" fill="#464c56" stroke="#6f7784" stroke-width="2"/>
+<text x="10" y="26" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="400" fill="#a3abb7" text-anchor="start" font-style="italic">The table, close up</text>
+<rect x="0" y="0" width="1920" height="1080" rx="0" fill="#000" stroke="none" stroke-width="2" opacity="0.45"/>
+<rect x="160" y="100" width="1000" height="800" rx="8" fill="#eee7d8" stroke="#bdb39f" stroke-width="2"/>
+<line x1="660" y1="100" x2="660" y2="900" stroke="#c9bfa8" stroke-width="3"/>
+<text x="200" y="170" font-family="'Comic Neue', 'DejaVu Sans', Arial, sans-serif" font-size="34" font-weight="700" fill="#26221c" text-anchor="start">Who owes what</text>
+<text x="200" y="250" font-family="'Comic Neue', 'DejaVu Sans', Arial, sans-serif" font-size="28" font-weight="400" fill="#26221c" text-anchor="start">Lenny  $30  since Tue</text>
+<line x1="200" y1="266" x2="620" y2="266" stroke="#c9bfa8" stroke-width="1"/>
+<text x="200" y="320" font-family="'Comic Neue', 'DejaVu Sans', Arial, sans-serif" font-size="28" font-weight="400" fill="#26221c" text-anchor="start">Lenny  $20  Thu</text>
+<line x1="200" y1="336" x2="620" y2="336" stroke="#c9bfa8" stroke-width="1"/>
+<text x="200" y="390" font-family="'Comic Neue', 'DejaVu Sans', Arial, sans-serif" font-size="28" font-weight="400" fill="#26221c" text-anchor="start">Kai  paid back  Wed</text>
+<line x1="200" y1="406" x2="620" y2="406" stroke="#c9bfa8" stroke-width="1"/>
+<text x="700" y="170" font-family="'Comic Neue', 'DejaVu Sans', Arial, sans-serif" font-size="34" font-weight="700" fill="#26221c" text-anchor="start">Regulars</text>
+<text x="700" y="250" font-family="'Comic Neue', 'DejaVu Sans', Arial, sans-serif" font-size="28" font-weight="400" fill="#26221c" text-anchor="start">Nadia  weighs everything</text>
+<text x="700" y="320" font-family="'Comic Neue', 'DejaVu Sans', Arial, sans-serif" font-size="28" font-weight="400" fill="#26221c" text-anchor="start">Kai  brings people</text>
+<text x="700" y="390" font-family="'Comic Neue', 'DejaVu Sans', Arial, sans-serif" font-size="28" font-weight="400" fill="#26221c" text-anchor="start">Tobes  ???</text>
+<text x="660" y="870" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#e8836b" text-anchor="middle" font-style="italic">Evidence if found</text>
+<rect x="1240" y="160" width="600" height="640" rx="12" fill="#1b1e24" stroke="#e0457b" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="1260" y="194" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="700" fill="#e0457b" text-anchor="start">Counting at the door (#69)</text>
+<rect x="1320" y="280" width="220" height="110" rx="6" fill="#9fb59a" stroke="#4d6149" stroke-width="2"/>
+<rect x="1380" y="298" width="220" height="110" rx="6" fill="#9fb59a" stroke="#4d6149" stroke-width="2"/>
+<rect x="1440" y="316" width="220" height="110" rx="6" fill="#9fb59a" stroke="#4d6149" stroke-width="2"/>
+<rect x="1500" y="334" width="220" height="110" rx="6" fill="#9fb59a" stroke="#4d6149" stroke-width="2"/>
+<rect x="1560" y="352" width="220" height="110" rx="6" fill="#9fb59a" stroke="#4d6149" stroke-width="2"/>
+<rect x="1560" y="352" width="220" height="110" rx="6" fill="#b9a98f" stroke="#e8836b" stroke-width="4"/>
+<text x="1540" y="560" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="44" font-weight="700" fill="#f3f1ec" text-anchor="middle">$40 of $70</text>
+<text x="1540" y="610" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="400" fill="#e8836b" text-anchor="middle" font-style="italic">One feels wrong</text>
+<rect x="1270" y="700" width="46" height="34" rx="6" fill="#f3f1ec" stroke="none" stroke-width="2"/>
+<text x="1293.0" y="723.12" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="700" fill="#26221c" text-anchor="middle">LMB</text>
+<text x="1324" y="724" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#6b7280" text-anchor="start">/</text>
+<rect x="1340" y="700" width="34" height="34" rx="17" fill="#2a2e35" stroke="#f3f1ec" stroke-width="2"/>
+<text x="1357.0" y="723.12" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="700" fill="#f3f1ec" text-anchor="middle">A</text>
+<text x="1386" y="724" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#f3f1ec" text-anchor="start">Next bill</text>
+<rect x="1270" y="744" width="46" height="34" rx="6" fill="#f3f1ec" stroke="none" stroke-width="2"/>
+<text x="1293.0" y="767.12" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="700" fill="#26221c" text-anchor="middle">RMB</text>
+<text x="1324" y="768" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#6b7280" text-anchor="start">/</text>
+<rect x="1340" y="744" width="34" height="34" rx="17" fill="#2a2e35" stroke="#f3f1ec" stroke-width="2"/>
+<text x="1357.0" y="767.12" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="700" fill="#f3f1ec" text-anchor="middle">Y</text>
+<text x="1386" y="768" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#f3f1ec" text-anchor="start">Look closer</text>
+<circle cx="120" cy="150" r="22" fill="#e0457b" stroke="#fff" stroke-width="3"/>
+<text x="120" y="159" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+<circle cx="1200" cy="520" r="22" fill="#e0457b" stroke="#fff" stroke-width="3"/>
+<text x="1200" y="529" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+<rect width="1920" height="1080" fill="none" stroke="#1d1f23" stroke-width="4"/>
+</g>
+<text x="40" y="1232" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="700" fill="#1d1f23">Key: gray boxes are 3D objects in the room; dark panels and white text are on screen.</text>
+<circle cx="58.0" cy="1270" r="16" fill="#e0457b"/>
+<text x="58.0" y="1277" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+<text x="88.0" y="1278" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">The ledger (#228) is a physical notebook on the table, opened like a</text>
+<text x="88.0" y="1308" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">note. It writes itself from credit and trust events, in a</text>
+<text x="88.0" y="1338" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">handwritten-style font. Found in a search, it is evidence.</text>
+<circle cx="998.0" cy="1270" r="16" fill="#e0457b"/>
+<text x="998.0" y="1277" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+<text x="1028.0" y="1278" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">Counting cash note by note (#69) at the door, with a fake bill (#179)</text>
+<text x="1028.0" y="1308" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">to spot by looking closer. The total and the bills come from the</text>
+<text x="1028.0" y="1338" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">server's sale.</text>
+</svg>

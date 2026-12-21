@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1600" viewBox="0 0 1920 1600">
+<title>5. Name your product</title>
+<rect width="1920" height="1600" fill="#f7f6f2"/>
+<text x="40" y="60" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="40" font-weight="700" fill="#1d1f23">5.  Name your product</text>
+<text x="1880" y="60" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" fill="#4b5059" text-anchor="end">Version 1  ·  WBP_NameProduct</text>
+<g transform="translate(0,96)">
+<rect width="1920" height="1080" fill="#30343b"/>
+<rect x="0" y="380" width="1920" height="700" rx="0" fill="#4a4f58" stroke="none" stroke-width="2"/>
+<rect x="760" y="420" width="420" height="420" rx="6" fill="#464c56" stroke="#6f7784" stroke-width="2"/>
+<text x="770" y="446" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="400" fill="#a3abb7" text-anchor="start" font-style="italic">Pocket scale</text>
+<rect x="0" y="0" width="1920" height="1080" rx="0" fill="#000" stroke="none" stroke-width="2" opacity="0.6"/>
+<rect x="440.0" y="150" width="1040" height="760" rx="20" fill="#101215" stroke="#3a3f47" stroke-width="2"/>
+<text x="510.0" y="240.0" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="32" font-weight="600" fill="#f3f1ec" text-anchor="start">Name your product. It goes on every bag, and</text>
+<text x="510.0" y="283.2" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="32" font-weight="600" fill="#f3f1ec" text-anchor="start">customers will ask for it by name.</text>
+<rect x="510.0" y="360" width="900" height="90" rx="12" fill="#1f2228" stroke="#f2b134" stroke-width="4"/>
+<text x="540.0" y="420" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="40" font-weight="600" fill="#f3f1ec" text-anchor="start">Kevin</text>
+<rect x="649.04" y="380" width="3" height="50" rx="0" fill="#f3f1ec" stroke="none" stroke-width="2"/>
+<text x="1390.0" y="485" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#6b7280" text-anchor="end">5 / 24</text>
+<text x="510.0" y="485" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#6b7280" text-anchor="start">Letters, numbers, spaces and - ' only</text>
+<rect x="510.0" y="530" width="380" height="200" rx="12" fill="#d8dde4" stroke="#8f98a5" stroke-width="2"/>
+<rect x="540.0" y="610" width="320" height="96" rx="8" fill="#eee7d8" stroke="none" stroke-width="2"/>
+<text x="700.0" y="652" font-family="'Comic Neue', 'DejaVu Sans', Arial, sans-serif" font-size="30" font-weight="700" fill="#26221c" text-anchor="middle">Kevin</text>
+<text x="700.0" y="688" font-family="'Comic Neue', 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#26221c" text-anchor="middle">a quarter</text>
+<text x="700.0" y="580" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="400" fill="#4b5059" text-anchor="middle">Label preview</text>
+<text x="930.0" y="580" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="400" fill="#e8836b" text-anchor="start">That name belongs to somebody else.</text>
+<text x="930.0" y="612" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="400" fill="#e8836b" text-anchor="start">Pick one that's yours.</text>
+<text x="930.0" y="650" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="400" fill="#6b7280" text-anchor="start" font-style="italic">(shown only when the server refuses a name)</text>
+<rect x="510.0" y="780" width="360" height="80" rx="10" fill="#2a2e35" stroke="#5c636e" stroke-width="2"/>
+<text x="534.0" y="829.36" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="600" fill="#f3f1ec" text-anchor="start">Suggest a name</text>
+<rect x="1050.0" y="780" width="360" height="80" rx="10" fill="#3b4048" stroke="#f2b134" stroke-width="4"/>
+<text x="1074.0" y="829.36" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="600" fill="#f3f1ec" text-anchor="start">Done</text>
+<rect x="510.0" y="880" width="65" height="34" rx="6" fill="#f3f1ec" stroke="none" stroke-width="2"/>
+<text x="542.5" y="903.12" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="700" fill="#26221c" text-anchor="middle">Enter</text>
+<text x="583.0" y="904" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#6b7280" text-anchor="start">/</text>
+<rect x="599.0" y="880" width="34" height="34" rx="17" fill="#2a2e35" stroke="#f3f1ec" stroke-width="2"/>
+<text x="616.0" y="903.12" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="700" fill="#f3f1ec" text-anchor="middle">A</text>
+<text x="645.0" y="904" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#f3f1ec" text-anchor="start">Done</text>
+<rect x="800.0" y="880" width="46" height="34" rx="6" fill="#f3f1ec" stroke="none" stroke-width="2"/>
+<text x="823.0" y="903.12" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="700" fill="#26221c" text-anchor="middle">Tab</text>
+<text x="854.0" y="904" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#6b7280" text-anchor="start">/</text>
+<rect x="870.0" y="880" width="34" height="34" rx="17" fill="#2a2e35" stroke="#f3f1ec" stroke-width="2"/>
+<text x="887.0" y="903.12" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="700" fill="#f3f1ec" text-anchor="middle">Y</text>
+<text x="916.0" y="904" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#f3f1ec" text-anchor="start">Suggest</text>
+<circle cx="1520.0" cy="260" r="22" fill="#e0457b" stroke="#fff" stroke-width="3"/>
+<text x="1520.0" y="269" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+<circle cx="1520.0" cy="405" r="22" fill="#e0457b" stroke="#fff" stroke-width="3"/>
+<text x="1520.0" y="414" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+<circle cx="1520.0" cy="485" r="22" fill="#e0457b" stroke="#fff" stroke-width="3"/>
+<text x="1520.0" y="494" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+<circle cx="460.0" cy="640" r="22" fill="#e0457b" stroke="#fff" stroke-width="3"/>
+<text x="460.0" y="649" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">4</text>
+<circle cx="1520.0" cy="600" r="22" fill="#e0457b" stroke="#fff" stroke-width="3"/>
+<text x="1520.0" y="609" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">5</text>
+<circle cx="460.0" cy="820" r="22" fill="#e0457b" stroke="#fff" stroke-width="3"/>
+<text x="460.0" y="829" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">6</text>
+<circle cx="1520.0" cy="820" r="22" fill="#e0457b" stroke="#fff" stroke-width="3"/>
+<text x="1520.0" y="829" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">7</text>
+<rect width="1920" height="1080" fill="none" stroke="#1d1f23" stroke-width="4"/>
+</g>
+<text x="40" y="1232" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="700" fill="#1d1f23">Key: gray boxes are 3D objects in the room; dark panels and white text are on screen.</text>
+<circle cx="58.0" cy="1270" r="16" fill="#e0457b"/>
+<text x="58.0" y="1277" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+<text x="88.0" y="1278" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">The prompt is Narrator_NamePrompt_01 in DT_Barks (Channel Prompt). It</text>
+<text x="88.0" y="1308" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">opens once, the first time a harvest is bagged, and the bagging waits</text>
+<text x="88.0" y="1338" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">behind it.</text>
+<circle cx="58.0" cy="1376" r="16" fill="#e0457b"/>
+<text x="58.0" y="1383" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+<text x="88.0" y="1384" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">The text box starts focused, so typing works straight away. On a Steam</text>
+<text x="88.0" y="1414" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">Deck, Steam's own keyboard opens with Steam + X.</text>
+<circle cx="58.0" cy="1452" r="16" fill="#e0457b"/>
+<text x="58.0" y="1459" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+<text x="88.0" y="1460" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">Length and allowed characters: 24 characters is a suggested limit. It</text>
+<text x="88.0" y="1490" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">belongs in a data table with feature 10, not in the widget.</text>
+<circle cx="58.0" cy="1528" r="16" fill="#e0457b"/>
+<text x="58.0" y="1535" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">4</text>
+<text x="88.0" y="1536" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">The label preview updates as you type, using the bag size being made.</text>
+<text x="88.0" y="1566" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">It is the same label widget the bags in the world use.</text>
+<circle cx="998.0" cy="1270" r="16" fill="#e0457b"/>
+<text x="998.0" y="1277" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">5</text>
+<text x="1028.0" y="1278" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">Refusals come from the server's block-list check (real brands and so</text>
+<text x="1028.0" y="1308" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">on) and show Narrator_NameRefused_01. The widget never decides on its</text>
+<text x="1028.0" y="1338" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">own.</text>
+<circle cx="998.0" cy="1376" r="16" fill="#e0457b"/>
+<text x="998.0" y="1383" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">6</text>
+<text x="1028.0" y="1384" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">Suggest a name fills the box from a small table of invented words, so</text>
+<text x="1028.0" y="1414" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">controller players and stuck players have a way through.</text>
+<circle cx="998.0" cy="1452" r="16" fill="#e0457b"/>
+<text x="998.0" y="1459" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">7</text>
+<text x="1028.0" y="1460" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">Done sends the name to the server. The name then fills {ProductName} in</text>
+<text x="1028.0" y="1490" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">every order text and label. It can't be changed in version one.</text>
+</svg>
