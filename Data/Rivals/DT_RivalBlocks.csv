@@ -1,0 +1,23 @@
+Name,Release,Crew,Block,StartSharePercent,PostedPoints,bHome,Notes
+Pressers_Halcyon,Stage3,Pressers,Kilnside_Halcyon,10,0,False,"Your building. They want it, and it's the one place you start ahead."
+Pressers_Brickyard,Stage3,Pressers,Kilnside_Brickyard,20,0,False,
+Pressers_Laundry,Stage3,Pressers,Calder_Laundry,55,1,False,
+Pressers_Market,Stage3,Pressers,Calder_Market,65,2,True,"The dry cleaner's is here."
+Pressers_Terrace,Stage3,Pressers,Calder_Terrace,50,1,False,
+Pressers_Green,Stage3,Pressers,Calder_Green,10,0,False,"A park, a school and the police station. Nobody sells here; the few customers who live here text."
+Pressers_Towers,Stage3,Pressers,Calder_Towers,40,0,False,"The most customers and the least loyalty: the easiest block to grow on."
+Pressers_Yard,Stage3,Pressers,Calder_Yard,30,0,False,"The late crowd, and the bar where cars change hands."
+Twofers_Rows,Update1,Twofers,Ropewalk_Rows,50,2,False,"Where most of them live."
+Twofers_Cannery,Update1,Twofers,Ropewalk_Cannery,55,2,True,"The bar is here."
+Twofers_Sheds,Update1,Twofers,Ropewalk_Sheds,40,0,False,
+Twofers_Truckstop,Update1,Twofers,Ropewalk_Truckstop,30,1,False,
+SlipNine_Docks,Update1,SlipNine,Ropewalk_Docks,90,4,True,"Nobody lives here, so the share is how much of what lands is theirs. Selling on this block is a different conversation."
+SlipNine_Sheds,Update1,SlipNine,Ropewalk_Sheds,20,1,False,
+Carpool_Court,Update2,Carpool,Pellmoor_Court,55,1,False,
+Carpool_Drive,Update2,Carpool,Pellmoor_Drive,60,2,True,"Where the dinners are."
+Carpool_Shops,Update2,Carpool,Pellmoor_Shops,40,0,False,
+Carpool_Hill,Update2,Carpool,Pellmoor_Hill,50,1,False,"The best customers on the map, and the ones who complain most."
+Bellwether_Arcade,Update4,Bellwether,Exchange_Arcade,80,4,True,"The social hall is here. For a crew that sells nothing, the share is how many of the block's sellers pay them."
+Bellwether_Heights,Update4,Bellwether,Exchange_Heights,60,2,False,
+Bellwether_Civic,Update4,Bellwether,Exchange_Civic,30,0,False,"Too many police to collect in the open."
+Bellwether_Market,Update4,Bellwether,Exchange_Market,70,3,False,

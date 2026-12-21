@@ -1,0 +1,11 @@
+Name,Release,Shelf,DisplayName,PriceSoups,MaxHeld,FoundPercent,YouRead,Notes
+Soup,Stage2,Canteen,Soup,1,20,0,"Chicken flavor. It's also money.","Everything else is priced in these."
+Coffee,Stage2,Canteen,Instant coffee,3,6,0,"Good for one conversation with anyone.","Opens a talk with somebody who wouldn't otherwise."
+Stamps,Stage2,Canteen,Stamps,2,10,0,"One letter, or half a haircut.","546 in the 500-idea list."
+HoneyBun,Stage2,Canteen,Honey bun,2,6,0,"A birthday, in plastic.","Gifts count double here."
+Headphones,Update3,Canteen,Headphones,12,1,0,"The only door in here you can close.","Lets you skip the night noise."
+CellMeal,Update3,Swap,A cell meal,5,2,0,"Four soups, a bag of chips and a method. Feeds four, or makes four friends.","543 in the 500-idea list. A cooking mini-scene for a group."
+Portrait,Update3,Swap,A drawn portrait,8,1,0,"From a photo. He makes everyone look like they're forgiven.","Send it home. Mom puts it up."
+LegalWork,Update3,Swap,Papers done right,10,1,0,"The jailhouse lawyer's handwriting. Judges know it.","Counts toward an appeal or early parole."
+ExtraBlanket,Update3,Contraband,A second blanket,6,1,20,"Against the rules, which tells you about the rules.","The mildest contraband there is, so new players learn searches with something small."
+HiddenPhone,Update3,Contraband,A phone,60,1,45,"Four percent battery and the whole world.","Run things outside without the recorded line. If it's found you lose it, good days and your contacts' safety. How it got in stays off screen (content rule 10)."

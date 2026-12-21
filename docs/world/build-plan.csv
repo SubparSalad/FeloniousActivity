@@ -1,0 +1,57 @@
+Item,Release,Kind,Count,WeeksEach,ActualWeeks,What,Notes
+Street_Kit,Stage2,Kit,1,1,0,"Street kit in gray boxes: road, curb, sidewalk, lamp, sign, bus stop, parked car","One street section for the whole city, the 17.5 m one measured from 4B's window"
+Walkup_Kit,Stage2,Kit,1,1.5,0,"Walk-up kit in gray boxes: wall, window, door, steps, stairs, roof edge, all on a 3 m grid","The studio is two 3 m bays wide, so it already fits"
+Halcyon_Inside,Stage2,Inside,1,1,0,"The Halcyon: stairs, four hallways, lobby, front steps and roof","One hallway, reused on every floor"
+Tallow_Street,Stage2,Blocks,2,0.25,0,"Tallow Street: the two block faces you see from the window",Street fronts only
+Patrol_Night,Stage2,Systems,1,1,0,"The walk out of the front door: patrol route, walking paths, street lighting at night",
+Jail_Set,Stage2,Set,1,1,0,"County jail: booking hall, holding cell, interview room",A set with no outside. What happens in it belongs to the after-the-arrest design
+Streaming,Stage3,Systems,1,1,0,"The big map: streaming cells, buildings as level instances, the demo room placed at the center",
+Calder_Kits,Stage3,Kit,2,0.75,0,Shopfront and terrace kits in gray boxes,Both reuse the walk-up kit's walls and windows
+Calder_First,Stage3,Blocks,3,0.5,0,"Calder's first three blocks: the Terrace, Laundry corner, the Market side",
+House_Inside,Stage3,Inside,1,1,0,"The house: two rooms, a basement and the news room corner",
+Laundromat_Inside,Stage3,Inside,1,1,0,The laundromat floor and its back office,
+Shops_Inside,Stage3,Inside,2,0.5,0,Potter's Row Garden Supply and Sunup Grocery,
+Court_Set,Stage3,Set,1,0.5,0,One courtroom and a hallway,A set until Update 3
+Car_Streets,Stage3,Systems,1,1,0,"Streets a car can use: lanes, parking, signs",The car itself is a separate feature
+First_Look,Stage3,Look,1,2,0,"First textured pass: brick, stucco, asphalt, glass, signs",Generated textures on the gray-box kits
+Slice_Speed,Stage3,Speed,1,0.5,0,60 frames a second in the walkable blocks,
+Calder_Kits_Two,Stage4,Kit,3,0.5,0,"Slab, shed and civic kits",
+Calder_Second,Stage4,Blocks,3,0.5,0,"Calder's other three blocks: Calder Green, the Towers, the Yard",
+Final_Look,Stage4,Look,1,2,0,Final look for Kilnside and Calder,
+Clutter_Rules,Stage4,Look,1,1,0,"Street clutter placed by rules: bins, puddles, posters, parked cars",
+Night_Weather,Stage4,Look,1,1,0,"Night, rain and what they do to the street",
+Changing_Fronts,Stage4,Systems,1,1,0,"Shopfronts that change: open, shut, boarded up, reopened (#49)",
+Launch_Speed,Stage4,Speed,1,1.5,0,60 frames a second on a mid-range PC and a steady rate on Steam Deck,
+River_Bridge,Update1,Crossing,1,1,0,"The Merrow, its banks and Merrow Bridge",
+Bus_Line,Update1,Systems,1,0.5,0,"The bus: a seat, a window and a fixed line","You sit in it, so it needs no driving code"
+Dock_Kit,Update1,Kit,1,1,0,"Dock pieces: big shed, crane, container, chain fence",
+Ropewalk_Blocks,Update1,Blocks,5,0.5,0,Ropewalk's five blocks,
+Ropewalk_Inside,Update1,Inside,5,0.4,0,"A lock-up, the mechanic's, the truck stop, the retired cook's kitchen, the grow house",
+Basement_Fitout,Update1,Inside,1,0.5,0,"The house's basement, wired as a grow room and fitted as a lab",
+Checkpoint,Update1,Systems,1,0.5,0,A checkpoint on the bridge that comes and goes,
+Ropewalk_Look,Update1,Look,1,1,0,"Rust, wet concrete, container paint, water",
+Ropewalk_Speed,Update1,Speed,1,0.5,0,Speed pass,
+Suburb_Kits,Update2,Kit,2,0.5,0,Cottage and strip mall kits,
+Pellmoor_Blocks,Update2,Blocks,4,0.5,0,Pellmoor's four blocks,
+Fronts_Inside,Update2,Inside,7,0.5,0,"Seven fronts fitted out: food truck, nail salon, grocery, bar, garage, car wash, car lot",The nail salon and bar shells are already built
+Holdings_Inside,Update2,Inside,5,0.3,0,"The bungalow, the boarded-up house, Shed 12, the realtor's and the accountant's",
+Pellmoor_Look,Update2,Look,1,0.5,0,"Lawns, siding, driveways",
+Pellmoor_Speed,Update2,Speed,1,0.5,0,Speed pass,
+Prison_Kit,Update3,Kit,1,1.5,0,"Prison kit: cell, tier, bars, concrete, fence, tower",
+Prison_Rooms,Update3,Inside,11,0.5,0,"Fallow Ridge: cell block, yard, chow hall, kitchen, laundry, workshop, library, chapel, infirmary, visiting room, segregation",The law design's list
+Prison_Ride,Update3,Set,1,0.5,0,The van there and the bus back,Hides the map load
+Square_Block,Update3,Blocks,1,0.75,0,Courthouse Square around the jail and courtroom sets,
+Square_Inside,Update3,Inside,3,0.25,0,"The parole office, the lawyer's office, the halfway room",
+Prison_Look,Update3,Look,1,1,0,Prison and square,
+Prison_Speed,Update3,Speed,1,0.5,0,Speed pass,
+Tower_Kit,Update4,Kit,1,1.5,0,Downtown towers and the arcade,
+Exchange_Blocks,Update4,Blocks,4,0.75,0,The rest of the Exchange,
+Exchange_Inside,Update4,Inside,3,0.5,0,"The hospital, St. Brannoc's Hall, a flat in the Heights",
+Server_Streaming,Update4,Systems,1,1.5,0,Streaming for 32 to 64 players spread across the city,
+Exchange_Look,Update4,Look,1,1,0,Downtown at night,
+Exchange_Speed,Update4,Speed,1,1,0,Speed pass with a full server,
+Stations_Inside,Update5,Inside,3,0.75,0,"Calder Station, headquarters and the sheriff's substation, inside",For player cops
+Valley_Land,Later,Crossing,1,2,0,"Harrow Valley's hills, fields and County Road 9",
+Farm_Kit,Later,Kit,1,1,0,"Barn, greenhouse, fence, silo",
+Valley_Blocks,Later,Blocks,2,0.75,0,The Crossroads and the farms,
+Later_Places,Later,Inside,3,0.5,0,"The Marquee, Slip Nine and the airstrip",

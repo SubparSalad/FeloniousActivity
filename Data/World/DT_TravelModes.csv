@@ -1,0 +1,5 @@
+Name,Release,DisplayName,SpeedMps,WaitGameMinutes,FareUSD,CarryLiters,bHasPlates,bStoppedAtCheckpoints,WhatFor,Notes
+Walk,Stage2,On foot,3.5,0,0,25,False,False,"Free, quiet and slow. You learn faces and they learn yours.",The indoor walking pace from docs/level/studio-layout.md. A backpack's worth.
+Bus,Update1,The bus,9,20,2,25,False,False,"Cheap and anonymous. You sit, look out of the window and answer texts while it drives.","Stop to stop, while BusStop_Tallow is open. It starts when there's somewhere too far to walk: inside Kilnside and Calder it would be slower than walking."
+Bike,Stage3,A bike,6.5,0,0,40,False,False,Twice as fast as walking and nobody runs its plates.,#166.
+Car,Stage3,Your car,12,0,0,400,True,True,A trunk and speed. The plates lead back to you (#50).,Average speed through town with stops. Fuel and insurance are in the rung's upkeep.

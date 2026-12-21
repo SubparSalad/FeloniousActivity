@@ -8,7 +8,7 @@ Every line of dialogue in the one-room demo. **v1** to **v6** say which version 
 | --- | --- | --- |
 | v1 | 9 | 85 |
 | v2 | 84 | 80 |
-| v3 | 99 | 61 |
+| v3 | 190 | 493 |
 | v4 | 34 | 11 |
 | v5 | 20 | 25 |
 | v6 | 46 | 0 |
@@ -66,6 +66,10 @@ A buyer who isn't what he says. Says he manages a warehouse but can't say which 
 **Marjorie**, 61 · v3 · `LennysSister`  
 Lenny's sister, texting from his phone. Saved in the phone as **Lenny**.  
 *Calm, tired, direct. Asks instead of threatens.*
+
+**The old job**, 40 · v3 · `OldJob`  
+The automated phone line of the warehouse that laid off Ash and Kai. Only ever a voicemail, and the company is never named. The age is the recorded voice's. Saved in the phone as **Old Job**.  
+*A cheerful recording with the wrong words dropped in, in capitals. Thinks everything is great.*
 
 **Deputy Coombs**, 40 · v2 · `Deputy`  
 Corvale County Sheriff's Office. Knocks when the heat is high enough.  
@@ -488,6 +492,49 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 <sub>event `Order.Requested`</sub>
 
 
+### Kai_HeardLight
+
+*v3 · phone text · day 3+ · on `Time.Morning` · only if `Customer.Lenny.Remembers.LightBag`*
+
+> *The morning after Lenny gets a light bag. Word of mouth (#21) the player can hear: the regulars talk, and Kai passes it on.*
+
+**Kai:** yo lenny's at the bus stop with a kitchen scale
+
+**Kai:** he's not even mad. he's just showing people the number
+
+- ▸ *It was one bag* → `03`
+- ▸ *I'll fix it with him* → `04`
+- ▸ *Let him talk* → `05`
+
+`03` **Kai:** one bag is like four people at that bus stop. they've got nothing else to do. there's no bus
+
+`04` **Kai:** W. he likes extra. he'll say he doesn't notice. he notices
+
+`05` **Kai:** ok but he's really good at it
+
+
+### Kai_HeardGood
+
+*v3 · phone text · day 3+ · on `Time.Morning` · only if `Customer.Lenny.Remembers.HeavyBag`*
+
+> *The morning after Lenny gets a generous bag. The other side of Kai\_HeardLight.*
+
+**Kai:** what did you put in lenny's bag
+
+**Kai:** he told the whole bus stop he's "been blessed." there was applause. ok it was one person
+
+**Kai:** two people asked me for your number. i said what number
+
+- ▸ *Good. Don't give it out* → `04`
+- ▸ *Give it to someone you trust* → `05`
+
+`04` **Kai:** say less. literally. i'll say less
+
+> *Tobes. Kai brings him up on day 5.*
+
+`05` **Kai:** ok. i got somebody in mind. he's a lot. but he's a good a lot
+
+
 ### Kai_FirstDoor
 
 *v1 · at the door · on `Visitor.Arrived.Kai`*
@@ -540,6 +587,59 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 
 **Nadia:** {WindowStart} to {WindowEnd}.  
 <sub>event `Order.Requested`</sub>
+
+
+### Robot_Voicemail1
+
+*v3 · voicemail · day 4+ · on `Time.Morning`*
+
+> *A cheerful recording with the wrong words dropped in, each a different volume. Voicemails (#297).*
+
+**The old job:** Hello, VALUED FORMER TEAM MEMBER. This is an automated wellness call. Our records show you were recently... REPLACED.
+
+**The old job:** How are you feeling about being... REPLACED? Press one for good. Press two for great.
+
+**The old job:** You pressed... NOTHING. Great! Your final paycheck will arrive in... SIX TO EIGHT... MONTHS.
+
+
+### Kai_RobotCall
+
+*v3 · phone text · day 4+ · on `Time.Evening` · only if `Story.Kai.Met`*
+
+**Kai:** did the robot call you
+
+**Kai:** it asked how i felt and i told it. for like twenty minutes
+
+**Kai:** it said great
+
+- ▸ *What did you tell it?* → `04`
+- ▸ *It left me a voicemail* → `05`
+
+`04` **Kai:** that i miss the vending machine. i didn't know that about myself until i said it
+
+`05` **Kai:** a VOICEMAIL. you're so senior
+
+
+### Plumber_Calendar
+
+*v3 · phone text · day 5+ · on `Time.Morning`*
+
+> *Points at the calendar (#303). The circle is already there, in Mr. Pruitt's red pen.*
+
+**Plumber:** look at your calendar. {RentDay} has a circle on it
+
+**Plumber:** that circle is the whole job. everything else on there is decoration
+
+
+### Plumber_MissedDoor
+
+*v3 · phone text · on `Customer.Anyone.Remembers.MissedMeeting`*
+
+> *The first time anyone gives up at the door. Teaches requested times (#101).*
+
+**Plumber:** somebody knocked and you weren't there
+
+**Plumber:** they give you a time, be home for the time. a customer in a hallway is just a witness with feelings
 
 
 ### Nadia_FirstDoor
@@ -606,6 +706,28 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 <sub>event `Story.Stranger.LetIn`</sub>
 
 
+### Stranger_FakeBill
+
+*v3 · a thought, shown as a subtitle · on `Cash.Fake.Spotted`*
+
+> *The player spots a fake while Tobes is still at the door (#179). He's the only regular who pays with one. The chain is on and he's smiling.*
+
+**Ash:** One of these is fake. The ink's still thinking about it.
+
+- ▸ *This one's fake, Tobes* → `02`
+- ▸ *(Take it and say nothing)* → `03`
+
+> *He swaps it without looking for a real one. He knew which pocket.*
+
+`02` **Tobes:** What? No. Let me see. Oh wow. Somebody must have gotten me. I am so embarrassed. Here, a real one. They're all real from here.  
+<sub>event `Story.Stranger.FakeBill`</sub>
+
+> *The fake goes in the jar and Plumber hears about it.*
+
+`03` **Tobes:** Great doing business. You count fast. Do you always count that fast?  
+<sub>event `Cash.Fake.Found`</sub>
+
+
 ### Plumber_FakeBill
 
 *v3 · phone text · on `Cash.Fake.Found`*
@@ -613,6 +735,26 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 **Plumber:** somebody paid you in fake paper? welcome to the industry
 
 **Plumber:** new faces get every bill checked. old faces too, eventually
+
+
+### Kai_FakeBill
+
+*v3 · phone text · on `Time.Morning` · only if `Story.Stranger.FakeBill`*
+
+> *The morning after the player calls out Tobes's fake bill.*
+
+**Kai:** tobes told me what happened. he says he got it as change at a car wash
+
+**Kai:** i checked his wallet. he had like three more from the same car wash
+
+- ▸ *He's not coming back* → `03`
+- ▸ *One more chance* → `04`
+
+> *Tobes does keep texting. Keeping him out is up to the player.*
+
+`03` **Kai:** yeah. no. i get it. i'll tell him. he's gonna text you anyway. he's like that
+
+`04` **Kai:** ok. but count everything. count his hands
 
 
 ### Lenny_Credit
@@ -631,6 +773,97 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 
 `03` **Lenny:** Understood. Business is business. I respect that. I'm going to go sit in my car for a while - Lenny  
 <sub>event `Story.Lenny.Refused`</sub>
+
+
+### Plumber_Book
+
+*v3 · phone text · on `Customer.Anyone.Remembers.GaveCredit`*
+
+> *The first time the player gives credit (#24). Introduces the notebook (#228).*
+
+**Plumber:** put somebody on the book?
+
+**Plumber:** then get a book. write the name, write the number, cross it out when they pay. people remember what's convenient. paper doesn't
+
+- ▸ *What if somebody finds it?* → `03`
+- ▸ *Got it* → ends
+
+`03` **Plumber:** then it's the only thing in that room that can testify. keep it somewhere boring
+
+
+### Referral_FirstDoor
+
+*v3 · at the door · on `Visitor.Arrived.Referral`*
+
+> *One knock. Peephole: a woman with a bar apron under her coat, reading an index card. Plays on her first visit instead of DoorHello.*
+
+**Wren:** Hi. Wren. Nadia's friend. I'm supposed to say that once and then stop talking.
+
+**Wren:** She gave me a card. It says exact cash, be polite, don't look past the door. I'm not looking past the door.
+
+**Wren:** I looked a little. I didn't see anything. That's the right answer, right?
+
+- ▸ *There's nothing to see* → `04`
+- ▸ *What's on the back of the card?* → `05`
+
+`04` **Wren:** Perfect. That's what the card says you'd say.
+
+`05` **Wren:** Your address. Oh. That's probably bad. I'll eat it.
+
+
+### Nadia_AboutWren
+
+*v3 · phone text · on `Time.Morning` · only if `Customer.Referral.Remembers.LightBag`*
+
+> *The morning after Wren gets a light bag. Whoever sent a friend hears how it went (#21).*
+
+**Nadia:** You shorted Wren. She apologized to me for it. I'd like you to think about that.
+
+- ▸ *I'll make it right* → `02`
+- ▸ *It was a mistake* → `03`
+- ▸ *That's between me and Wren* → `04`
+
+`02` **Nadia:** Good. She won't ask you to. So I am.
+
+`03` **Nadia:** Then it'll be a short conversation. Make it right.
+
+`04` **Nadia:** It was, until you shorted her. Now there are three of us.
+
+
+### Lenny_Voicemail_Bus
+
+*v3 · voicemail · day 8+ · on `Time.Evening` · only if `Story.FirstSale.Done`*
+
+> *Who he was before. It plays before his bad night, so the player knows what the tools were.*
+
+**Lenny:** Hello, this is Lenny. I'm not calling for a bag. I'm calling because I found a picture from when I worked on the buses.
+
+**Lenny:** There's eleven of us in it. I'm the one with the hair. I'm holding a wrench like it's a fish I caught.
+
+**Lenny:** I didn't know who to show it to, so I'm describing it to your phone.
+
+**Lenny:** Okay. That's the picture. Goodbye. ...The red button. It's the red button.
+
+
+### Kai_PocketDial
+
+*v3 · voicemail · day 9+ · on `Time.Evening` · only if `Story.Kai.Met`*
+
+> *A pocket dial: street noise, a bike bell, Kai talking to somebody else.*
+
+**Kai:** ...no, i'm telling you, it's the realest thing i've got going. and it's not even mine. it's my friend's. i just knock.
+
+**Kai:** ...four B. no, i didn't say four B. who said four B?
+
+**Kai:** ignore that voicemail. i sat on my phone
+
+- ▸ *You said my apartment number* → `04`
+- ▸ *What friend?* → `05`
+
+`04` **Kai:** i said it quietly. i'll stop. i'm stopping. i'm a vault now  
+<sub>event `Story.Kai.Warned`</sub>
+
+`05` **Kai:** you. obviously you. i'm not out here knocking for other people
 
 
 ### Mom_Text
@@ -750,6 +983,118 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 
 `03` **Lenny:** I know. I know. I'll figure it out. I always figure it out. That's not true but it's nice to say - Lenny  
 <sub>event `Story.Lenny.Pressed`</sub>
+
+
+### Lenny_PaidCash
+
+*v3 · phone text · day 10+ · on `Time.Morning` · only if `Story.Lenny.Refused`*
+
+> *The other side of Lenny\_Late: the player said cash only on day 6.*
+
+**Lenny:** The 1st came. I paid the gas company, and my sister, and what's left is in an envelope. I wrote "what's left" on it - Lenny
+
+**Lenny:** You were right not to let me owe you. I was mad for an afternoon. Then I had soup - Lenny
+
+
+### Lenny_Trouble
+
+*v3 · at the door · day 10+ · on `Visitor.Arrived.Lenny`*
+
+> *A customer in visible trouble (#204). The knock comes out wrong. Peephole: Lenny without the windbreaker, in slippers, one hand on the wall. Never played for laughs. Plays instead of DoorHello.*
+
+**Lenny:** It's Lenny. I forgot the knock. I stood here and I couldn't think how it went.
+
+**Lenny:** I sold my tools today. The good ones. Thirty years of wrenches. It came to one bag.
+
+- ▸ *Sit down. I'll get you some water* → `03`
+- ▸ *Go home, Lenny. No sale tonight* → `05`
+- ▸ *(Sell him the bag)* → `06`
+
+> *He slides down the wall. The glass goes out through the gap; the chain stays on. No sale tonight.*
+
+`03` **Lenny:** That's kind. I'll sit. Don't sell me anything for a minute. Let me just sit here like a person.
+
+> *Helping him or sending him home ends the visit with no sale and no lost trust. It isn't a SentAway.*
+
+**Lenny:** Would you call my sister? Marjorie. It's under M. I can't see the buttons too well.  
+<sub>event `Story.Lenny.Helped`</sub>
+
+`05` **Lenny:** You're right. You're right. That's the first time anybody's told me no and I felt better.  
+<sub>event `Story.Lenny.SentHome`</sub>
+
+> *The sale goes on as usual. The money's the same as any other night. Heat gets the CustomerInTrouble row.*
+
+`06` **Lenny:** Thank you. You're very dependable.  
+<sub>event `Story.Lenny.SoldAnyway`</sub>
+
+
+### Lenny_AfterHelped
+
+*v3 · voicemail · day 11+ · on `Time.Morning` · only if `Story.Lenny.Helped`*
+
+**Lenny:** Hello. This is Lenny. I'm at my sister's. She has a guest room with a duck theme. I don't know why ducks.
+
+**Lenny:** She's making me eat an egg. I wanted to say thank you for the water. It was good water.
+
+**Lenny:** My sister says she doesn't know whether to thank you or report you. She says I ate dinner, so it's a tie.
+
+**Lenny:** I'll still want a bag on Friday. I'm not a new man. I'm the same man with an egg in him. Goodbye.
+
+
+### Lenny_AfterSentHome
+
+*v3 · phone text · day 11+ · on `Time.Morning` · only if `Story.Lenny.SentHome`*
+
+**Lenny:** I went home. I slept nine hours. I'd forgotten there were that many - Lenny
+
+**Lenny:** I went back for my tools. The man wants double. I'm thinking about one wrench - Lenny
+
+
+### Lenny_AfterSold
+
+*v3 · phone text · day 11+ · on `Time.Morning` · only if `Story.Lenny.SoldAnyway`*
+
+**Lenny:** I don't remember getting home. My keys were in the refrigerator. I'm all right - Lenny
+
+**Lenny:** Did I do the knock? I'd like to think I did the knock - Lenny
+
+- ▸ *You did the knock* → `03`
+- ▸ *You should see somebody, Lenny* → `04`
+
+`03` **Lenny:** Good. That's good - Lenny
+
+`04` **Lenny:** I see you twice a week - Lenny
+
+
+### Doreen_SawLenny
+
+*v3 · paper note · on `Time.Evening` · only if `Story.Lenny.SoldAnyway`*
+
+> *Slid under the door the evening after. The neighbors saw it too, which is what the CustomerInTrouble heat is.*
+
+**Doreen:** 4B. The gentleman with the grocery bag sat on our stairs for an hour. I gave him a blanket. He folded it and gave it back. - D.
+
+
+### Robot_Voicemail2
+
+*v3 · voicemail · day 11+ · on `Time.Morning`*
+
+**The old job:** Hello, VALUED FORMER TEAM MEMBER. We are hiring! Your experience as a... BOX PERSON... makes you a strong match.
+
+**The old job:** The position is... ASSISTANT TO THE ROBOT. The robot requested you by... NUMBER.
+
+**The old job:** To accept, say your full name after the tone. There is... NO... tone.
+
+
+### Nadia_Voicemail
+
+*v3 · voicemail · day 11+ · on `Time.Evening` · only if `Customer.Nadia.Remembers.FairWeight`*
+
+> *Only while she remembers a correct bag. The warmest thing she does in the demo.*
+
+**Nadia:** This is Nadia. I don't leave voicemails. They're discoverable.
+
+**Nadia:** This one says hello. That's all it says.
 
 
 ### Pruitt_PowerBill
@@ -1135,6 +1480,90 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 
 `05` **Marjorie:** Then I hope he pays you before he pays Duane.  
 <sub>event `Story.Lenny.CreditKept`</sub>
+
+
+### Lenny_CreditCut
+
+*v3 · phone text · day 14+ · on `Time.Morning` · only if `Story.Lenny.CreditCut`*
+
+> *The player promised Marjorie: no more credit. He'll still ask now and then. Keeping the promise is up to the player.*
+
+**Lenny:** My sister says the book is closed. I told her it's your book. She said it's closed anyway - Lenny
+
+**Lenny:** She's right. Don't tell her I said so. She keeps track. If I ask you again, say no - Lenny
+
+
+### Batch_Bad
+
+*v3 · looking at something · on `Product.Batch.Bad`*
+
+> *A bad batch (#133), noticed while bagging. The plant model has no mold until version 4, so until then nothing sends this event.*
+
+**Ash:** There's gray fuzz on the buds at the bottom. The good ones are touching it.
+
+**Ash:** Rent doesn't care what's in the bag. The people who buy it might.
+
+- ▸ *(Throw the batch out)* → `03`
+- ▸ *(Bag it like nothing happened)* → `04`
+
+`03` **Ash:** Days of watering, in the bin. Under the newspapers.  
+<sub>event `Product.Batch.ThrownOut`</sub>
+
+> *Every bag from this harvest is a SoldBadBatch for whoever buys it.*
+
+`04` **Ash:** It looks fine in the bag. Everything looks fine in a bag.  
+<sub>event `Product.Batch.Kept`</sub>
+
+
+### Plumber_BatchOut
+
+*v3 · phone text · on `Product.Batch.ThrownOut`*
+
+**Plumber:** threw out a batch? good
+
+**Plumber:** that hurt. it's supposed to. sick customers hurt longer
+
+
+### Plumber_BatchSold
+
+*v3 · phone text · on `Customer.Anyone.Remembers.SoldBadBatch`*
+
+> *The first time a bad bag makes someone sick.*
+
+**Plumber:** heard somebody got sick off your bag
+
+**Plumber:** rule 7. bad product is worse than no product. no product is just a slow week
+
+- ▸ *How bad are they?* → `03`
+- ▸ *I didn't know* → `04`
+
+`03` **Plumber:** they'll live. they'll also talk
+
+`04` **Plumber:** you looked at it. you always look at it
+
+
+### Plumber_Regulars
+
+*v3 · phone text · on `Customer.Anyone.Loyal`*
+
+> *The first time any regular turns loyal.*
+
+**Plumber:** somebody put in a good word for you. that's worth more than the bag was
+
+**Plumber:** rule 8. a regular is rent that knocks
+
+**Plumber:** careful though. regulars know where you live. that's what makes them regulars
+
+
+### Plumber_LostOne
+
+*v3 · phone text · on `Customer.Anyone.Left`*
+
+> *The first time a regular says goodbye (their StopsTexting line).*
+
+**Plumber:** lost one?
+
+**Plumber:** they don't come back because you're sorry. they come back because somebody else is worse
 
 
 ### Rival_Note
@@ -1554,6 +1983,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **GaveUp** · phone text · v3
 
 - I waited. Then I went home. Then I watched a show about people who wait - Lenny
+- I knocked for a good while. Your neighbor's cat came out to look at me. We agreed it was sad - Lenny
 
 **LowQuality** · phone text · v4
 
@@ -1561,8 +1991,8 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **AsksCredit** · phone text · v3
 
-- Could you put this one on the book? The 1st is coming. It always comes - Lenny
-- I'm a little short. Only on money. Otherwise I'm average height - Lenny
+- Could you put this one on the book? {Amount}, around {Time}. The 1st is coming. It always comes - Lenny
+- I'm a little short. Only on money. Otherwise I'm average height. {Amount} around {Time}, on the book? - Lenny
 
 **CreditRefused** · phone text · v3
 
@@ -1571,10 +2001,12 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **OrderAfterLightBag** · phone text · v3
 
 - Hello it's Lenny. {Amount} around {Time}. I weighed the last one. I'm not saying anything. I'm saying I weighed it - Lenny
+- {Amount} around {Time} please. The last one came to {MemoryWeight} on my scale. My scale was a wedding gift. It has never lied to me - Lenny
 
 **OrderAfterLate** · phone text · v3
 
 - {Amount} around {Time} please. I'll bring a folding chair this time. For the hallway. In case - Lenny
+- {Amount} around {Time}. Last time you took {MemoryMinutes} minutes to open. I used them to think about my life. Please be quicker - Lenny
 
 **OrderAfterCredit** · phone text · v3
 
@@ -1591,6 +2023,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **DoorAfterLightBag** · at the door · v3
 
 - It's Lenny. I brought my own scale. That's a joke. It's in my pocket. That part isn't a joke.
+- It's Lenny. I had a light week. I'm hoping for a regular-sized one.
 
 **DoorAfterLate** · at the door · v3
 
@@ -1607,6 +2040,257 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **Tip** · at the door · v3
 
 - Keep the change. I don't know how much change there is. Keep it anyway.
+- That's a tip. I've always wanted to say that. That's a tip.
+- There's a little extra in the envelope. I wrote "extra" on it so you'd know it wasn't an accident.
+
+**OrderWindow** · phone text · v3
+
+- {Amount} please, any time between {WindowStart} and {WindowEnd}. I'll be the one knocking - Lenny
+
+**Order** · phone text · v3
+
+- The bus was late today. I fixed buses for thirty years, so I took it personally. {Amount} around {Time} please - Lenny
+- I told myself I'd wait a few more days. I'm not a good listener. {Amount} around {Time} - Lenny
+
+**Order_Wary** · phone text · v3
+
+- Hello. {Amount} around {Time}, if you're in. If you're not in, that's all right too. I'd just like to know which - Lenny
+- {Amount} around {Time} please. I'm keeping my hopes at a medium height - Lenny
+
+**Order_Loyal** · phone text · v3
+
+- Hello, friend. I'm allowed to say that now. I checked with myself. {Amount} of the {ProductName} around {Time} please - Lenny
+- {Amount} around {Time}? I told the pharmacist about you. Only that you're punctual. She was impressed - Lenny
+- Good evening. {Amount}, {Time}. I'm bringing you a sandwich. It's not payment. It's a sandwich - Lenny
+
+**DoorHello_Wary** · at the door · v3
+
+- It's Lenny. I did the short knock. The full knock is for when things are good.
+- It's Lenny. I brought a magazine, in case I'm out here a while.
+
+**DoorHello_Loyal** · at the door · v3
+
+- Knock knock. Knock. I added a little flourish at the end. You've earned a flourish.
+- It's your favorite customer. Or it's Lenny. I'm hoping it's both.
+
+**Thanks_Wary** · at the door · v3
+
+- Thank you. I'll look at it under a good light, if that's all right. It's not personal. It's a little personal.
+
+**Thanks_Loyal** · at the door · v3
+
+- Thank you. My sister asked who my friends are. I said you. She asked for a second one. I'm working on it.
+- You're good people. I've met a lot of people. I've been on a lot of buses.
+
+**LightBag_Wary** · at the door · v3
+
+- This is light. I was hoping it wouldn't be. I said so to the stairs on the way up.
+
+**LightBag_Loyal** · at the door · v3
+
+- This one's light. You're usually so good. Are you eating? You can tell me.
+
+**HeavyBag_Wary** · phone text · v3
+
+- The bag was heavy. I weighed it three times. I thought the scale was trying to cheer me up - Lenny
+
+**BadBatch** · phone text · v3
+
+- I don't feel right. I think it was the bag. I'm going to lie on the floor for a bit. The floor is cool - Lenny
+
+**StopsTexting** · phone text · v3
+
+- This is Lenny. I won't be coming by anymore. I found a fellow two stops down. He answers the door. I hope you do all right. I mean that - Lenny
+
+**AsksCredit_Loyal** · phone text · v3
+
+- {Amount} around {Time}, on the book? You've never made me feel bad about asking. That's why I'm asking you - Lenny
+
+**CreditRefused_Loyal** · phone text · v3
+
+- That's fair. You've been good to me. I'll ask the couch. The couch has come through before - Lenny
+
+**OrderAfterLightBag_Wary** · phone text · v3
+
+- {Amount} around {Time}. I'm bringing the scale. I've named it Justice. Please don't make me use Justice - Lenny
+
+**OrderAfterLightBag_Loyal** · phone text · v3
+
+- {Amount} around {Time}? The last one was a little light. I know it was an accident. I told the scale it was an accident - Lenny
+
+**DoorAfterLightBag_Wary** · at the door · v3
+
+- It's Lenny. I'd like to hold the bag a minute before I pay. I'm good at holding things.
+
+**DoorAfterLightBag_Loyal** · at the door · v3
+
+- It's Lenny. I forgive you for the light one. I decided on the bus. It was a long bus ride.
+
+**OrderAfterGoodBag_Wary** · phone text · v3
+
+- {Amount} around {Time}. The last bag was very good. I'm still a little nervous. Both things are true - Lenny
+
+**OrderAfterGoodBag_Loyal** · phone text · v3
+
+- {Amount} around {Time} please. I told the whole bus stop about that last bag. One man clapped. It may have been unrelated - Lenny
+
+**DoorAfterGoodBag_Wary** · at the door · v3
+
+- It's Lenny. The last bag was good. I'm trying not to get used to it.
+
+**DoorAfterGoodBag_Loyal** · at the door · v3
+
+- It's Lenny. I brought you a tomato. It's from a neighbor. The last bag deserved a tomato.
+
+**OrderAfterLate_Wary** · phone text · v3
+
+- {Amount} around {Time}? My knee can do about ten minutes of hallway. After that it makes its own decisions - Lenny
+
+**OrderAfterLate_Loyal** · phone text · v3
+
+- {Amount} around {Time}. No rush on the door. I know you get busy. Rush a little, though - Lenny
+
+**DoorAfterLate_Wary** · at the door · v3
+
+- It's Lenny. I told the cat next door I'd be out here a while. He didn't look surprised.
+
+**DoorAfterLate_Loyal** · at the door · v3
+
+- It's Lenny. Take your time. I've got a crossword. Seven letters, starts with H. Might be "hallway."
+
+**OrderAfterMissed** · phone text · v3
+
+- I came by last time and nobody answered. I'm going to try again, because I'm an optimist. {Amount} around {Time}? - Lenny
+- {Amount} around {Time} please. If you could be home. That's the main thing I'm asking. The bag is second - Lenny
+
+**OrderAfterMissed_Wary** · phone text · v3
+
+- {Amount} around {Time}. Please only say yes if you mean it. I can take a no. I can't take the stairs for nothing - Lenny
+- My knee has asked me to check that you'll be in this time. {Amount} around {Time} - Lenny
+
+**OrderAfterMissed_Loyal** · phone text · v3
+
+- You weren't in last time and I worried. Are you all right? If you're all right, {Amount} around {Time} please - Lenny
+
+**DoorAfterMissed** · at the door · v3
+
+- It's Lenny. I'm knocking with low expectations. Surprise me.
+
+**DoorAfterMissed_Wary** · at the door · v3
+
+- It's Lenny. I'll count to a hundred. I've gotten good at it, out here.
+
+**DoorAfterMissed_Loyal** · at the door · v3
+
+- It's Lenny. You missed me last time. I mean you weren't in. I'm hoping the other one is true too.
+
+**OrderAfterNoReply** · phone text · v3
+
+- I sent you a message before. I think it got lost. Or you did. {Amount} around {Time}? - Lenny
+
+**OrderAfterNoReply_Wary** · phone text · v3
+
+- This is Lenny. You didn't write back last time. I'm writing anyway. It's what I do. {Amount} around {Time}? - Lenny
+
+**OrderAfterNoReply_Loyal** · phone text · v3
+
+- You didn't answer last time. I assume the phone was in the couch. Mine is usually in the couch. {Amount} around {Time}? - Lenny
+
+**OrderAfterPriceRise_Wary** · phone text · v3
+
+- {Amount} around {Time}. The new price is a lot of fives. I have a finite number of fives - Lenny
+
+**OrderAfterPriceRise_Loyal** · phone text · v3
+
+- {Amount} around {Time}. I saw the new price. You're worth it. I'm not sure I am, but you are - Lenny
+
+**OrderAfterCredit_Wary** · phone text · v3
+
+- {Amount} around {Time}? I know I still owe you. I haven't forgotten. I forget birthdays, but not this - Lenny
+
+**OrderAfterCredit_Loyal** · phone text · v3
+
+- {Amount} around {Time}. I have your money. It's in its own envelope. I wrote "NOT MINE" on it so I wouldn't spend it - Lenny
+
+**DoorAfterCredit_Wary** · at the door · v3
+
+- It's Lenny. I've got what I owe you. Count it if you like. I would.
+
+**DoorAfterCredit_Loyal** · at the door · v3
+
+- It's Lenny. Here's what I owe you, and thank you. Not a lot of people write my name down and mean it nicely.
+
+**OrderAfterNoCredit** · phone text · v3
+
+- {Amount} around {Time}. Cash this time. I found some in a coat. It was my coat - Lenny
+
+**OrderAfterNoCredit_Wary** · phone text · v3
+
+- {Amount} around {Time}. I won't ask about the book again. I'll ask about the weather. How's the weather - Lenny
+
+**OrderAfterNoCredit_Loyal** · phone text · v3
+
+- {Amount} around {Time}, and I'm paying. You were right to say no. I'd have said no to me - Lenny
+
+**OrderAfterSentAway** · phone text · v3
+
+- {Amount} around {Time}? Last time you sent me home. I assume it was a bad night. I've had those - Lenny
+
+**OrderAfterSentAway_Wary** · phone text · v3
+
+- I'd like {Amount} around {Time}. If you're going to send me home again, tell me now, so I can wear the comfortable shoes - Lenny
+
+**OrderAfterSentAway_Loyal** · phone text · v3
+
+- You sent me home last time, so I figured something was wrong. Is something wrong? If not, {Amount} around {Time} - Lenny
+
+**DoorAfterSentAway** · at the door · v3
+
+- It's Lenny. You sent me home last time. I went. I'm back. I'm like a boomerang with a bad knee.
+
+**DoorAfterSentAway_Wary** · at the door · v3
+
+- It's Lenny. I'll stand where you can see me. I don't want any trouble. I want a bag.
+
+**DoorAfterSentAway_Loyal** · at the door · v3
+
+- It's Lenny. If it's a bad night, just say so. We can do this tomorrow. I'd rather you were all right.
+
+**OrderAfterWorseBag** · phone text · v3
+
+- {Amount} around {Time}. The last one wasn't up to your usual. I didn't say anything. I'm saying it now - Lenny
+
+**OrderAfterWorseBag_Wary** · phone text · v3
+
+- {Amount} around {Time}. The last one tasted like a basement. I've lived in a basement. I know the flavor - Lenny
+
+**OrderAfterWorseBag_Loyal** · phone text · v3
+
+- {Amount} around {Time}? The last one was weak, but everyone has an off day. I had an off decade - Lenny
+
+**OrderAfterBadBatch** · phone text · v3
+
+- That last bag made me sick. I was on the bathroom floor so long I named the tiles. {Amount} around {Time}, please. A different batch - Lenny
+
+**OrderAfterBadBatch_Wary** · phone text · v3
+
+- {Amount} around {Time}. Please look at it first. I can't be sick like that again. I live alone - Lenny
+
+**OrderAfterBadBatch_Loyal** · phone text · v3
+
+- I was sick from the last one. I haven't told my sister where I got it. {Amount} around {Time}, if you've thrown that batch out - Lenny
+
+**DoorAfterBadBatch** · at the door · v3
+
+- It's Lenny. I've lost some weight. I don't recommend how.
+
+**DoorAfterBadBatch_Wary** · at the door · v3
+
+- It's Lenny. Before I pay, hold it up to the light for me. Please.
+
+**DoorAfterBadBatch_Loyal** · at the door · v3
+
+- It's Lenny. I know you wouldn't do it on purpose. I've been telling myself that.
 
 ### Kai
 
@@ -1617,7 +2301,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **Order** · phone text · v1
 
 - yo u open? need {Amount}. maybe more. no. {Amount}. {Time}
-- {ProductName} restock? asking for me. {Time}
+- {ProductName} restock? asking for me. {Amount}, {Time}
 - {Amount} pls. i'll be there at {Time}. or a little after. i'll be there
 - big day today. jk nothing happened. {Amount}, {Time}
 
@@ -1676,6 +2360,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **GaveUp** · phone text · v3
 
 - waited like 20 min. u good? text me
+- ok i left. i met ur whole hallway tho. mostly a cat
 
 **LowQuality** · phone text · v4
 
@@ -1683,8 +2368,8 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **Referral** · phone text · v3
 
-- told my cousin about u. he's 30 and has a job. he's legit. ish
-- my roommate's girlfriend wants ur number. she's a dental hygienist. she's so normal it's scary
+- my boy tobes wants ur number. he's like me but taller. i already gave it to him so this is more of an announcement
+- so tobes has ur number now. i know. he asks a lot of questions. it's not a cop thing it's a tobes thing
 
 **AsksCredit** · phone text · v3
 
@@ -1697,10 +2382,12 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **OrderAfterLightBag** · phone text · v3
 
 - {Amount} {Time}? full weight this time pls. i weighed the last one on my kitchen scale. it's a food scale but still
+- {Amount} {Time}. last one was {MemoryWeight} on my scale btw. i wrote it down. i don't write anything down
 
 **OrderAfterLate** · phone text · v3
 
-- {Amount} at {Time}. and actually open the door this time lol. ur hallway cat judged me
+- {Amount} at {Time}. and maybe open the door in the first five minutes this time lol. ur hallway cat judged me
+- {Amount} {Time}? last time it took u {MemoryMinutes} min to get to the door. it's one room. how
 
 **OrderAfterCredit** · phone text · v3
 
@@ -1717,6 +2404,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **DoorAfterLightBag** · at the door · v3
 
 - it's kai. not saying anything about last time. ok i'm saying a little
+- it's kai. did some math about that last bag. i hate math. that's how light it was
 
 **DoorAfterLate** · at the door · v3
 
@@ -1733,6 +2421,261 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **Tip** · at the door · v3
 
 - keep a little extra. for the robot survivors fund
+- that's for u. don't argue. i had a good route today
+- keep it. ur the only place i tip besides the taco truck
+
+**OrderWindow** · phone text · v3
+
+- {Amount}? i'm around like {WindowStart} to {WindowEnd}. after that i'm a pumpkin
+
+**Order** · phone text · v3
+
+- yo. {Amount} at {Time}? i biked four sandwiches across town today and nobody tipped
+- {Amount} {Time}? my app gave me a gold star today. it's not worth anything. i asked
+
+**Order_Wary** · phone text · v3
+
+- hey. {Amount} at {Time}? if ur around. no worries if not. some worries
+- {Amount} {Time}. keeping it simple today
+
+**Order_Loyal** · phone text · v3
+
+- yoooo it's ur favorite. {Amount} at {Time}. u don't even have to say it
+- the robot fired us and now u run a business and i know the owner. who won. {Amount} {Time}?
+- {Amount} at {Time} pls. also u up for tacos sometime? no business. just tacos
+
+**DoorHello_Wary** · at the door · v3
+
+- it's kai. just the bag today
+- it's kai. u good? we good? ok
+
+**DoorHello_Loyal** · at the door · v3
+
+- it's me. i did lenny's knock. it felt right
+- delivery for u. it's me. i'm the delivery
+
+**Thanks_Wary** · at the door · v3
+
+- ok. thanks. i'm gonna weigh it tho
+
+**Thanks_Loyal** · at the door · v3
+
+- ur a real one. i tell everybody. i mean i tell nobody. i tell like two people
+- remember when our whole job was tape? look at us now
+
+**LightBag_Wary** · at the door · v3
+
+- nah come on. this is light. i can feel it and i carry bags for a living
+
+**LightBag_Loyal** · at the door · v3
+
+- hey this one's a little light? u never do that. long day?
+
+**HeavyBag_Wary** · phone text · v3
+
+- wait this was heavy. is this an apology. i accept
+
+**BadBatch** · phone text · v3
+
+- yo that bag was BAD bad. i've been sick since last night. did u look at it before u sold it to me
+
+**StopsTexting** · phone text · v3
+
+- hey. i'm gonna stop coming by for a while. it's not the robot thing. it's the other things. take care of urself ok
+
+**AsksCredit_Loyal** · phone text · v3
+
+- {Amount} {Time}? and can u spot me. ur the only person i'd ask. i asked two other people first but ur the only one i MEANT it with
+
+**CreditRefused_Loyal** · phone text · v3
+
+- no yeah that's fair. i wouldn't spot me either and i love me
+
+**Referral_Loyal** · phone text · v3
+
+- i told tobes ur the best in the building. he said what building. i said exactly. anyway he's gonna text u
+
+**OrderAfterLightBag_Wary** · phone text · v3
+
+- {Amount} {Time}. if it's light again i'm gonna be so normal about it. i'm not gonna be normal about it
+
+**OrderAfterLightBag_Loyal** · phone text · v3
+
+- {Amount} at {Time}? last one was a lil light but i know u. u probably sneezed
+
+**DoorAfterLightBag_Wary** · at the door · v3
+
+- it's kai. i'm gonna check it this time. sorry. not that sorry
+
+**DoorAfterLightBag_Loyal** · at the door · v3
+
+- it's kai. last one was light so u owe me a good one. i'm kidding. i'm like half kidding
+
+**OrderAfterGoodBag_Wary** · phone text · v3
+
+- ok that last bag was actually really good?? {Amount} {Time}. do that again and we're fine
+
+**OrderAfterGoodBag_Loyal** · phone text · v3
+
+- not saying i wrote a song about the last bag. it's called {ProductName}. it's short. {Amount} at {Time}?
+
+**DoorAfterGoodBag_Wary** · at the door · v3
+
+- it's kai. that last one was good. see? we can do this
+
+**DoorAfterGoodBag_Loyal** · at the door · v3
+
+- it's kai. last bag was legendary. i used the word legendary at work. nobody asked
+
+**OrderAfterLate_Wary** · phone text · v3
+
+- {Amount} {Time}. pls be quick at the door. i leave my bike outside and this street is this street
+
+**OrderAfterLate_Loyal** · phone text · v3
+
+- {Amount} at {Time}. no stress on the door. i'll just be out there being friends with the cat
+
+**DoorAfterLate_Wary** · at the door · v3
+
+- it's kai. starting the timer. i'm kidding. it's started tho
+
+**DoorAfterLate_Loyal** · at the door · v3
+
+- it's kai. take ur time. i got snacks this time
+
+**OrderAfterMissed** · phone text · v3
+
+- {Amount} at {Time}. and actually open the door this time lol. i stood there like a package
+- yo u weren't there last time and i had like a whole bit planned. {Amount} {Time}?
+
+**OrderAfterMissed_Wary** · phone text · v3
+
+- {Amount} at {Time}. but like for real this time. i rode across town for a closed door
+- be honest are u gonna be there. {Amount} {Time}
+
+**OrderAfterMissed_Loyal** · phone text · v3
+
+- u weren't home last time and i got worried. did the robot get u. {Amount} {Time} if ur alive
+
+**DoorAfterMissed** · at the door · v3
+
+- it's kai. round two
+
+**DoorAfterMissed_Wary** · at the door · v3
+
+- it's kai. i can hear ur fan so i know somebody's in there
+
+**DoorAfterMissed_Loyal** · at the door · v3
+
+- it's kai. if last time was a bit it was a good bit. open up
+
+**OrderAfterNoReply** · phone text · v3
+
+- u left me on read. ME. {Amount} {Time}?
+
+**OrderAfterNoReply_Wary** · phone text · v3
+
+- not gonna take the no reply personally. i took it a little personally. {Amount} {Time}
+
+**OrderAfterNoReply_Loyal** · phone text · v3
+
+- u didn't text back last time so i told everyone u joined a cult. {Amount} {Time}?
+
+**OrderAfterPriceRise_Wary** · phone text · v3
+
+- {Amount} {Time}. ngl the new price hurts. i get paid in gas money and i ride a bike
+
+**OrderAfterPriceRise_Loyal** · phone text · v3
+
+- {Amount} {Time}. price went up and i'm still here. that's called loyalty. put it on a shirt
+
+**OrderAfterCredit_Wary** · phone text · v3
+
+- {Amount} {Time}. i still owe u and i know i still owe u. bringing it
+
+**OrderAfterCredit_Loyal** · phone text · v3
+
+- {Amount} {Time}? got what i owe u. u spotted me when nobody else would so. yeah. anyway
+
+**DoorAfterCredit_Wary** · at the door · v3
+
+- it's kai. ur money first. then the bag. so it's not weird
+
+**DoorAfterCredit_Loyal** · at the door · v3
+
+- it's kai. got what i owe u plus a granola bar. the granola bar is interest
+
+**OrderAfterNoCredit** · phone text · v3
+
+- {Amount} {Time}. got real money this time. paper and everything
+
+**OrderAfterNoCredit_Wary** · phone text · v3
+
+- {Amount} {Time}. paying cash. not gonna ask again. we're good. we're fine
+
+**OrderAfterNoCredit_Loyal** · phone text · v3
+
+- {Amount} {Time}, cash. u were right not to spot me. i would've bought a skateboard
+
+**OrderAfterSentAway** · phone text · v3
+
+- so u sent me home last time?? was it something i said. it's usually something i said. {Amount} {Time}
+
+**OrderAfterSentAway_Wary** · phone text · v3
+
+- {Amount} {Time}. if it's a no just say it in text. the hallway no is rough
+
+**OrderAfterSentAway_Loyal** · phone text · v3
+
+- last time was weird. u ok? u can tell me. also {Amount} {Time}
+
+**DoorAfterSentAway** · at the door · v3
+
+- it's kai. am i allowed in the hallway today
+
+**DoorAfterSentAway_Wary** · at the door · v3
+
+- it's kai. don't do the thing where u close the door. that thing sucked
+
+**DoorAfterSentAway_Loyal** · at the door · v3
+
+- it's kai. blink twice if the landlord's in there. wait u can't blink through a door. knock twice
+
+**OrderAfterWorseBag** · phone text · v3
+
+- {Amount} {Time}? hoping this one's more like the good ones and less like the last one
+
+**OrderAfterWorseBag_Wary** · phone text · v3
+
+- {Amount} {Time}. last one was not it. i said it. somebody had to
+
+**OrderAfterWorseBag_Loyal** · phone text · v3
+
+- last one was kinda weak but i defended u. nobody was attacking u. {Amount} {Time}?
+
+**OrderAfterBadBatch** · phone text · v3
+
+- ok i'm alive. that last bag wrecked me. {Amount} {Time} but a DIFFERENT batch. please
+
+**OrderAfterBadBatch_Wary** · phone text · v3
+
+- {Amount} {Time}. if it's from that same batch don't even answer. i was sick for two days and i don't get sick days
+
+**OrderAfterBadBatch_Loyal** · phone text · v3
+
+- i know u didn't mean it but i was really sick. check it this time? {Amount} {Time}
+
+**DoorAfterBadBatch** · at the door · v3
+
+- it's kai. i can stand up again. so that's cool
+
+**DoorAfterBadBatch_Wary** · at the door · v3
+
+- it's kai. show me it first. like actually show me
+
+**DoorAfterBadBatch_Loyal** · at the door · v3
+
+- it's kai. still ur friend. still a little nauseous
 
 ### Nadia
 
@@ -1743,7 +2686,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **Order** · phone text · v1
 
 - {Amount}. {Time}. Thank you.
-- Same as last time, at {Time}. Please be the same person you were last time.
+- {Amount}, same as last time, at {Time}. Please be the same person you were last time.
 - It's been a long week. Don't respond to that. {Amount}, {Time}.
 
 **Declined** · phone text · v1
@@ -1801,6 +2744,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **GaveUp** · phone text · v3
 
 - Window missed. I've adjusted my expectations. Please adjust your schedule.
+- I waited, which I don't do. I've added it to a short list of things I won't do again.
 
 **LowQuality** · phone text · v4
 
@@ -1822,10 +2766,12 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **OrderAfterLightBag** · phone text · v3
 
 - {Amount}. {Time}. The last one was light. I'll be weighing this one.
+- {Amount}. {Time}. The last bag was {MemoryWeight}. I'll assume that was a mistake. I only assume once.
 
 **OrderAfterLate** · phone text · v3
 
 - {Amount}. {Time}. Last time I waited. Please don't make it a pattern.
+- {Amount}. {Time}. Last time you opened the door after {MemoryMinutes} minutes. I billed you for none of them.
 
 **OrderAfterGoodBag** · phone text · v3
 
@@ -1838,6 +2784,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **DoorAfterLightBag** · at the door · v3
 
 - Nadia. I'll be checking the weight before I go.
+- Nadia. Same order. Full weight. That's the whole conversation.
 
 **DoorAfterLate** · at the door · v3
 
@@ -1850,20 +2797,900 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **Tip** · at the door · v3
 
 - There's a little extra in there. For consistency. Don't spend it on being late.
+- I rounded up. I don't usually round.
 
-### Wren
+**OrderWindow** · phone text · v3
+
+- {Amount}. Between {WindowStart} and {WindowEnd}. Not before. Not after.
 
 **Order** · phone text · v3
 
-- Hi, it's Wren. Nadia's friend. She said text first, knock once, don't chat. One bag after my shift, around {Time}?
+- {Amount} at {Time}. I have a hearing tomorrow. It isn't mine.
+- {Time}. {Amount}. If that changes, tell me before I leave, not after.
+
+**Order_Wary** · phone text · v3
+
+- {Amount}. {Time}. I'm reviewing the arrangement.
+- {Amount} at {Time}. There's another number I could text. I'd rather not have to train someone new.
+
+**Order_Loyal** · phone text · v3
+
+- {Amount} at {Time}, please. You may notice I said please.
+- {Amount}. {Time}. I've stopped double-checking the address. Take that how it's meant.
+
+**DoorHello_Wary** · at the door · v3
+
+- Nadia. I'm on time. I've written down that I was.
+- It's Nadia. Let's keep this short and correct.
+
+**DoorHello_Loyal** · at the door · v3
+
+- It's Nadia. I'm two minutes early. Don't make anything of it.
+- Nadia. I almost said good evening. Good evening.
+
+**Thanks_Wary** · at the door · v3
+
+- I'll confirm the weight at home. You'll hear from me if you need to.
+
+**Thanks_Loyal** · at the door · v3
+
+- Thank you. I've stopped weighing them in the car. I still weigh them.
+- Good. I'd recommend you, if recommending you weren't a conspiracy.
+
+**LightBag_Wary** · phone text · v3
+
+- {Weight}. I paid for {BagWeight}. I've started a folder.
+
+**LightBag_Loyal** · phone text · v3
+
+- This is {Weight}. You don't usually do this. I'm asking before I assume.
+
+**HeavyBag_Wary** · phone text · v3
+
+- This was heavy. If that's an apology, say so next time. I like things in writing.
+
+**BadBatch** · phone text · v3
+
+- I've been ill since I opened that bag. I kept what's left of it. I took photographs.
+
+**StopsTexting** · phone text · v3
+
+- I won't be ordering again. You'll want a reason. I kept a list. Goodbye.
+
+**Referral_Loyal** · phone text · v3
+
+- I've given a friend your number. Wren. She tends bar, so she's up late. I don't do this often. I've done it once. This is the once.
+
+**OrderAfterLightBag_Wary** · phone text · v3
+
+- {Amount}. {Time}. I'll weigh it at the door this time. Before the money, not after.
+
+**OrderAfterLightBag_Loyal** · phone text · v3
+
+- {Amount} at {Time}. The last one was short. You've earned one of those. That was it.
+
+**DoorAfterLightBag_Wary** · at the door · v3
+
+- Nadia. I brought a scale. It's calibrated. Are you?
+
+**DoorAfterLightBag_Loyal** · at the door · v3
+
+- It's Nadia. We don't need to discuss the last one. We both know what it weighed.
+
+**OrderAfterGoodBag_Wary** · phone text · v3
+
+- {Amount}. {Time}. The last one was correct, and then some. That's one. I'm counting.
+
+**OrderAfterGoodBag_Loyal** · phone text · v3
+
+- {Amount} at {Time}. The last one was excellent. I don't use that word at work either.
+
+**DoorAfterGoodBag_Wary** · at the door · v3
+
+- Nadia. The last one was good. I'm told trends start somewhere.
+
+**DoorAfterGoodBag_Loyal** · at the door · v3
+
+- It's Nadia. The last one was excellent. I'm not going to say it again through a door.
+
+**OrderAfterLate_Wary** · phone text · v3
+
+- {Amount} at {Time}. I'll knock once and wait five minutes. That's more than a judge would give you.
+
+**OrderAfterLate_Loyal** · phone text · v3
+
+- {Amount}. {Time}. You were late to your own door last time. It's a short walk. I've decided it's charming, once.
+
+**DoorAfterLate_Wary** · at the door · v3
+
+- Nadia. It is exactly when I said it would be.
+
+**DoorAfterLate_Loyal** · at the door · v3
+
+- It's Nadia. I allowed an extra five minutes for you. I don't do that for the court.
+
+**OrderAfterMissed** · phone text · v3
+
+- {Amount}. {Time}. I kept our last appointment. You didn't. I'm trying this once more.
+- {Amount} at {Time}. Confirm that you'll be there. A yes is a commitment. I work with those.
+
+**OrderAfterMissed_Wary** · phone text · v3
+
+- {Amount}. {Time}. If the door doesn't open, I won't text again, and I won't explain why. This is the explanation.
+- {Time}. {Amount}. Last time I stood in your hallway for {MemoryMinutes} minutes. Several people saw me. I dislike being seen.
+
+**OrderAfterMissed_Loyal** · phone text · v3
+
+- {Amount} at {Time}. You missed the last one. That isn't like you, so I checked the arrest log first. You weren't in it.
+
+**DoorAfterMissed** · at the door · v3
+
+- Nadia. Second attempt.
+
+**DoorAfterMissed_Wary** · at the door · v3
+
+- Nadia. I'm giving this two minutes.
+
+**DoorAfterMissed_Loyal** · at the door · v3
+
+- It's Nadia. I'm glad you're in. I'm assuming you're in.
+
+**OrderAfterNoReply** · phone text · v3
+
+- My last message went unanswered. I'm resending it. {Amount}. {Time}.
+
+**OrderAfterNoReply_Wary** · phone text · v3
+
+- {Amount}. {Time}. A reply is customary. Even a no.
+
+**OrderAfterNoReply_Loyal** · phone text · v3
+
+- You didn't answer last time. I noticed more than I'd like. {Amount} at {Time}.
+
+**OrderAfterPriceRise_Wary** · phone text · v3
+
+- {Amount}. {Time}. Your price went up and your service didn't. I'd think about the order of those.
+
+**OrderAfterPriceRise_Loyal** · phone text · v3
+
+- {Amount} at {Time}. I saw the new price. You're reliable, and reliable costs more. Don't quote me back to me.
+
+**OrderAfterSentAway** · phone text · v3
+
+- {Amount}. {Time}. Last time you closed the door on me. I'd like to hear that it won't happen twice.
+
+**OrderAfterSentAway_Wary** · phone text · v3
+
+- I don't get turned away from places. It's happened once. It was you. {Amount}. {Time}.
+
+**OrderAfterSentAway_Loyal** · phone text · v3
+
+- You sent me away last time. I assume you had a reason, and that it was a good one. {Amount} at {Time}.
+
+**DoorAfterSentAway** · at the door · v3
+
+- Nadia. Are we doing this today, or not?
+
+**DoorAfterSentAway_Wary** · at the door · v3
+
+- Nadia. If it's a no, say it now. I'll save us both the minute.
+
+**DoorAfterSentAway_Loyal** · at the door · v3
+
+- It's Nadia. If something's wrong, say "wrong apartment" and I'll keep walking.
+
+**OrderAfterWorseBag** · phone text · v3
+
+- {Amount}. {Time}. The last one was beneath your standard. You have one. I've been keeping track of it.
+
+**OrderAfterWorseBag_Wary** · phone text · v3
+
+- {Amount}. {Time}. The last one was poor. I pay more than the others do. I'd like to be able to tell.
+
+**OrderAfterWorseBag_Loyal** · phone text · v3
+
+- {Amount} at {Time}. The last one wasn't your best. I'd rather tell you than tell someone else.
+
+**OrderAfterBadBatch** · phone text · v3
+
+- {Amount}. {Time}. The last bag made me ill. I expect this one to come from somewhere else entirely.
+
+**OrderAfterBadBatch_Wary** · phone text · v3
+
+- {Amount}. {Time}. I still have what was in that bag. It's labeled and dated. Let's not add to it.
+
+**OrderAfterBadBatch_Loyal** · phone text · v3
+
+- I was ill for two days. I told my office it was shellfish. {Amount} at {Time}. Inspect it first.
+
+**DoorAfterBadBatch** · at the door · v3
+
+- Nadia. I'll be looking at it closely. So should you have.
+
+**DoorAfterBadBatch_Wary** · at the door · v3
+
+- Nadia. Show me what's in the bag. Then we'll talk about money.
+
+**DoorAfterBadBatch_Loyal** · at the door · v3
+
+- It's Nadia. I lied to my office for you. Once.
+
+### Tobes
+
+**FirstOrder** · phone text · v3
+
+- Hey hey! Tobes. Kai's friend. Kai says you're the one. The one what? The one with {ProductName}. One bag around {Time}?
+
+**FirstOrder_Wary** · phone text · v3
+
+- Hey! Tobes. Kai's friend. He said you're a little hit or miss. I love that. I'm a risk guy. One bag around {Time}?
+
+**FirstOrder_Loyal** · phone text · v3
+
+- Hey hey! Tobes. Kai's friend. Kai won't stop talking about you. I asked him to stop. One bag around {Time}?
+
+**OrderWindow** · phone text · v3
+
+- {Amount}, any time from {WindowStart} to {WindowEnd}! What's your quietest hour? Or your busiest. Either.
+
+**Order** · phone text · v3
+
+- Hey hey! Big fan checking in. {Amount} around {Time}? How's business? Busy? How busy?
+- {Amount} of the {ProductName} around {Time}? I'd take more. How much more could I take? Hypothetically.
+- It's Tobes! Putting in for {Amount} at {Time}. Do I put in? Is there a form? I love the whole operation.
+
+**Order_Wary** · phone text · v3
+
+- Hey. Tobes. {Amount} around {Time}, if the operation is still operating.
+
+**Order_Loyal** · phone text · v3
+
+- My favorite business in the whole building! {Amount} around {Time}? I've been saying we should get dinner. I've been saying it to Kai.
+
+**Declined** · phone text · v3
+
+- Totally. Totally get it. Supply issue? Is it a supply issue? You can tell me.
+
+**DoorHello** · at the door · v3
+
+- Hey hey. It's Tobes. Love the door. Is it a new door?
+- Tobes! Wow, you can really hear the fan from out here. Is that one fan?
+
+**DoorHello_Wary** · at the door · v3
+
+- Hey. Tobes. Just the bag. I've only got a couple of questions.
+
+**DoorHello_Loyal** · at the door · v3
+
+- It's Tobes! Your guy! Can I say that? Your guy?
+
+**Haggle** · at the door · v3
+
+- {OfferPrice}? Call it a friends price. We're friends. I told people we're friends.
+- Would {OfferPrice} work? I know a place that does {OfferPrice}. I won't say where. Unless you want me to.
+
+**MetInMiddle** · at the door · v3
+
+- {MiddlePrice}. Love it. See, that's a partnership.
+
+**HeldPays** · at the door · v3
+
+- Firm. Respect. Who taught you that? Somebody taught you that.
+
+**HeldLeaves** · at the door · v3
+
+- No worries, no worries. I'll circle back. I always circle back.
+
+**TooExpensive** · at the door · v3
+
+- {Price}! Wow. Okay. And people pay that? How many people, would you say?
+
+**Thanks** · at the door · v3
+
+- Beautiful. Pleasure. Say hi to whoever you work for. Do you work for someone?
+- Love it. Same time next week? Is next week a busy week, typically?
+
+**Thanks_Wary** · at the door · v3
+
+- Cool. I'll just hold this up to the hallway light for a second. In front of everybody.
+
+**Thanks_Loyal** · at the door · v3
+
+- You're the best in the building. I've asked around. Not around around.
+
+**LightBag** · at the door · v3
+
+- Is this a little light? Not a complaint. Big fan. It's light, though.
+
+**HeavyBag** · phone text · v3
+
+- Whoa, generous! You must have a LOT in there. How much is in there?
+
+**Waiting** · phone text · v3
+
+- Out front! Well, out door. Take your time. I'm just reading everybody's doormats.
+
+**GaveUp** · phone text · v3
+
+- No answer! All good. I hung around a while. Met your neighbor. She has so many questions. We got along great.
+
+**BadBatch** · phone text · v3
+
+- Not a complaint! Still a big fan. But I've been sick since I opened that bag, and I once ate gas station sushi on a dare.
+
+**StopsTexting** · phone text · v3
+
+- Hey! Going in a different direction, supplier-wise. Nothing personal. Loved the door.
+
+**AsksCredit** · phone text · v3
+
+- {Amount} around {Time}, and could I get you next week? I'm good for it. Ask Kai. Actually, don't ask Kai.
+
+**CreditRefused** · phone text · v3
+
+- Smart. No, that's smart. I'd have said no to me too. How many people do you say yes to?
+
+**Tip** · at the door · v3
+
+- Keep the change. Buy yourself something nice. A second chain, maybe.
+- Little extra in there. We're friends now, right? That's how that works.
+
+**Referral** · phone text · v3  
+*Not sent yet: in DT\_Customers Mitch still turns up on his own. Setting his ReferredBy to Stranger makes Tobes vouch for him and plays this line.*
+
+- Hey! Gave your number to a buddy. Mitch. Manages a warehouse. Which one? Great question. Never asked.
+
+**OrderAfterLightBag** · phone text · v3
+
+- {Amount} around {Time}? The last one came up a little short. Happens! Does it happen a lot? To everyone, or just me?
+
+**OrderAfterLightBag_Wary** · phone text · v3
+
+- {Amount} around {Time}. Full size this time, yeah? I told a few people about the last one. Just a few.
+
+**OrderAfterLightBag_Loyal** · phone text · v3
+
+- {Amount} around {Time}? Last one was light, but hey, who's counting. I was. I counted. We're good, though.
+
+**DoorAfterLightBag** · at the door · v3
+
+- It's Tobes. Not going to mention the last bag. Kai said don't mention the last bag.
+
+**DoorAfterLightBag_Wary** · at the door · v3
+
+- Hey. Tobes. I'd like to see this one on the scale. I'd like to see the scale, honestly. Can I come in and see the scale?
+
+**DoorAfterLightBag_Loyal** · at the door · v3
+
+- Tobes! Fresh start. New bag. Nobody's bringing up the old bag.
+
+**OrderAfterGoodBag** · phone text · v3
+
+- That last bag! Where do you GET this stuff? Seriously, where? {Amount} around {Time}?
+
+**OrderAfterGoodBag_Wary** · phone text · v3
+
+- Okay, the last one was great. Didn't see that coming. {Amount} around {Time}?
+
+**OrderAfterGoodBag_Loyal** · phone text · v3
+
+- I've told everyone I know about that last bag. Everyone. {Amount} around {Time}?
+
+**DoorAfterGoodBag** · at the door · v3
+
+- It's Tobes. That last one? Incredible. Is it the lamp? It's the lamp, isn't it?
+
+**DoorAfterGoodBag_Wary** · at the door · v3
+
+- Hey, Tobes. Last one was a pleasant surprise. I don't get a lot of those.
+
+**DoorAfterGoodBag_Loyal** · at the door · v3
+
+- Tobes! I'd hug you if there wasn't a chain. Is the chain always there?
+
+**OrderAfterLate** · phone text · v3
+
+- {Amount} around {Time}? Took you a while to get to the door last time. Were you hiding something? I'm kidding. Were you?
+
+**OrderAfterLate_Wary** · phone text · v3
+
+- {Amount} around {Time}. Don't leave me standing in that hallway, yeah? I start talking to people.
+
+**OrderAfterLate_Loyal** · phone text · v3
+
+- {Amount} around {Time}! And take your time with the door. I know you've got a lot going on in there. What have you got going on in there?
+
+**DoorAfterLate** · at the door · v3
+
+- Tobes here. I heard a lot of shuffling last time. Love a busy place.
+
+**DoorAfterLate_Wary** · at the door · v3
+
+- It's Tobes. I'm not great at waiting quietly. Ask anyone on this floor.
+
+**DoorAfterLate_Loyal** · at the door · v3
+
+- Tobes! No rush. I'll just describe the hallway to myself.
+
+**OrderAfterMissed** · phone text · v3
+
+- Swung by last time and nobody was home! Or somebody was home. The light was on. {Amount} around {Time}?
+
+**OrderAfterMissed_Wary** · phone text · v3
+
+- {Amount} around {Time}. Be there this time, okay? I ended up chatting with your whole floor.
+
+**OrderAfterMissed_Loyal** · phone text · v3
+
+- Missed you last time! I almost left a note with your neighbor. I thought about it. {Amount} around {Time}?
+
+**DoorAfterMissed** · at the door · v3
+
+- It's Tobes. Take two. I know you're in there. I mean, I hope you're in there.
+
+**DoorAfterMissed_Wary** · at the door · v3
+
+- Tobes. Again. I'll knock until somebody opens a door. It doesn't have to be yours.
+
+**DoorAfterMissed_Loyal** · at the door · v3
+
+- Tobes! You in? Say something only you would say.
+
+**OrderAfterNoReply** · phone text · v3
+
+- Not sure you saw my last text! Or you saw it. {Amount} around {Time}?
+
+**OrderAfterNoReply_Wary** · phone text · v3
+
+- Hey, you didn't write back. People who don't write back are usually busy or nervous. {Amount} around {Time}?
+
+**OrderAfterNoReply_Loyal** · phone text · v3
+
+- You ghosted me! Me! I told Kai, and he laughed for a while. {Amount} around {Time}?
+
+**OrderAfterPriceRise** · phone text · v3
+
+- {Amount} around {Time}. Prices are up, I see. Is that the rent? Is it the power? What's your biggest cost, would you say?
+
+**OrderAfterPriceRise_Wary** · phone text · v3
+
+- {Amount} around {Time}. That new price is a lot of money for a hallway.
+
+**OrderAfterPriceRise_Loyal** · phone text · v3
+
+- {Amount} around {Time}. New price, no problem. You know your worth. What is it, roughly? Per month?
+
+**OrderAfterCredit** · phone text · v3
+
+- {Amount} around {Time}. And I have your money! Most of the bills are great.
+
+**OrderAfterCredit_Wary** · phone text · v3
+
+- {Amount} around {Time}? I know, I know, I owe you. It's handled. It's being handled.
+
+**OrderAfterCredit_Loyal** · phone text · v3
+
+- {Amount} around {Time}, plus what I owe you. You trusted me. People don't, usually. Weird, right?
+
+**DoorAfterCredit** · at the door · v3
+
+- It's Tobes. Got your money. No need to hold it up to anything.
+
+**DoorAfterCredit_Wary** · at the door · v3
+
+- Tobes. I've got what I owe you, or close to it. Let's call it it.
+
+**DoorAfterCredit_Loyal** · at the door · v3
+
+- Tobes! Here's everything I owe you. Count it. I counted it. Count it.
+
+**OrderAfterNoCredit** · phone text · v3
+
+- {Amount} around {Time}. Cash in hand. See? I can be a cash person.
+
+**OrderAfterNoCredit_Wary** · phone text · v3
+
+- {Amount} around {Time}. Paying up front, since that's how we are now.
+
+**OrderAfterNoCredit_Loyal** · phone text · v3
+
+- {Amount} around {Time}, cash. You said no last time, and honestly, I respected it for hours.
+
+**OrderAfterSentAway** · phone text · v3
+
+- {Amount} around {Time}? You shut the door on me last time, which I get, I had a lot of questions. I have fewer now.
+
+**OrderAfterSentAway_Wary** · phone text · v3
+
+- So that was cold, last time. {Amount} around {Time}? I'm not mad. I told Kai I'm not mad.
+
+**OrderAfterSentAway_Loyal** · phone text · v3
+
+- Last time was a no, so this time's a maybe? {Amount} around {Time}. I'll bring zero questions. Two questions.
+
+**DoorAfterSentAway** · at the door · v3
+
+- It's Tobes. No questions today. What's the cat's name, though?
+
+**DoorAfterSentAway_Wary** · at the door · v3
+
+- Tobes. You going to open it this time, or do I tell the hallway my order?
+
+**DoorAfterSentAway_Loyal** · at the door · v3
+
+- Tobes! Let's try that again. I've been practicing being normal.
+
+**OrderAfterWorseBag** · phone text · v3
+
+- {Amount} around {Time}? Last one was a bit different. New batch? New supplier? New plant?
+
+**OrderAfterWorseBag_Wary** · phone text · v3
+
+- {Amount} around {Time}. The last one wasn't great, and I'm a guy who says everything's great.
+
+**OrderAfterWorseBag_Loyal** · phone text · v3
+
+- {Amount} around {Time}! Last one was off, but I told everyone it was me.
+
+**OrderAfterBadBatch** · phone text · v3
+
+- Hey! So I was extremely sick. Not blaming anyone. What was in that? {Amount} around {Time}, if it's a new batch.
+
+**OrderAfterBadBatch_Wary** · phone text · v3
+
+- {Amount} around {Time}, and a different batch. A nurse asked me where I got the last one. I said I'd think about it.
+
+**OrderAfterBadBatch_Loyal** · phone text · v3
+
+- I was sick as a dog and I still like you. {Amount} around {Time}? Maybe look at it first.
+
+**DoorAfterBadBatch** · at the door · v3
+
+- It's Tobes. I've been to a clinic! Nice people. Very curious.
+
+**DoorAfterBadBatch_Wary** · at the door · v3
+
+- Tobes. Show me that one up close. Closer. There's a chain, so, closer.
+
+**DoorAfterBadBatch_Loyal** · at the door · v3
+
+- Tobes! Upright again. Let's do a nice healthy one.
+
+### Wren
 
 **DoorHello** · at the door · v3
 
 - Hi. Nadia's friend. I'm told I'm supposed to say nothing else.
+- Hi. One knock. That was it. That was the knock.
 
 **Thanks** · at the door · v3
 
 - Thank you. She was right about you. She's always right. It's exhausting.
+- Thank you. Have a good night. What's left of it.
+
+**FirstOrder** · phone text · v3
+
+- Hi, this is Wren. Nadia gave me your number and a list of rules. Rule one was introduce yourself. One bag around {Time}? I get off late.
+- Hi, it's Wren. Nadia's friend. She said text first, knock once, don't chat. One bag after my shift, around {Time}?
+
+**FirstOrder_Wary** · phone text · v3
+
+- Hi, it's Wren, Nadia's friend. She said you're good, but to count everything. One bag around {Time}?
+
+**FirstOrder_Loyal** · phone text · v3
+
+- Hi! It's Wren. Nadia says you're the only person she's never had to correct. One bag around {Time}?
+
+**OrderWindow** · phone text · v3
+
+- Hi. {Amount}, between {WindowStart} and {WindowEnd}? I finish in the middle of that, so I'll walk fast.
+
+**Order** · phone text · v3
+
+- Hi, it's Wren. {Amount} around {Time}, after my shift. I'll be the one who smells like limes.
+- Hi. {Amount} around {Time}, please? It was trivia night. I need quiet and a chair.
+
+**Order_Wary** · phone text · v3
+
+- Hi, it's Wren. {Amount} around {Time}? Nadia said to ask you to confirm. I'm asking you to confirm.
+
+**Order_Loyal** · phone text · v3
+
+- Hi, it's Wren! I saved your number under "Door." I hope that's all right. {Amount} around {Time}?
+
+**Declined** · phone text · v3
+
+- Okay! That's okay. Nadia said that might happen. She had a whole part about it.
+
+**DoorHello_Wary** · at the door · v3
+
+- Hi, it's Wren. I'm supposed to look at it before I pay. I'm sorry. It's on the list.
+
+**DoorHello_Loyal** · at the door · v3
+
+- It's Wren. I'm chatting. I'm not supposed to chat. How are you?
+
+**Haggle** · at the door · v3
+
+- I'm supposed to say {OfferPrice}. Nadia wrote it on my hand.
+- Would {OfferPrice} be okay? I'm sorry. I hate this part.
+
+**MetInMiddle** · at the door · v3
+
+- {MiddlePrice}? Yes. Thank you. That was awful. You were very nice about it.
+
+**HeldPays** · at the door · v3
+
+- Okay. Yes. Full price. I don't know why I tried.
+
+**HeldLeaves** · at the door · v3
+
+- Then I think I'm supposed to leave now? I'm going to leave. Sorry. Good night.
+
+**TooExpensive** · at the door · v3
+
+- {Price}? Oh. No. I pour drinks for a living. I know what a markup looks like.
+
+**Thanks_Wary** · at the door · v3
+
+- Thank you. I'll tell Nadia it went fine. It did go fine, right?
+
+**Thanks_Loyal** · at the door · v3
+
+- Thank you. You're the calmest part of my week, and I work next to a karaoke machine.
+
+**LightBag** · phone text · v3
+
+- Hi, sorry. I weighed it, because of the rules, and it's {Weight}. It's supposed to be {BagWeight}. I'm sorry. Why am I sorry?
+
+**HeavyBag** · phone text · v3
+
+- Hi! It's a little over. Did you mean that? I can bring some back. Nadia says don't bring any back.
+
+**Waiting** · phone text · v3
+
+- Hi. I knocked once. I'm only supposed to knock once. I'm still here, though.
+
+**GaveUp** · phone text · v3
+
+- Hi, I went home. It was getting late, and a lady with a cat asked me who I was visiting. I said a friend. I'm not good at this.
+
+**BadBatch** · phone text · v3
+
+- Hi. I'm sorry to write. I was sick all through my shift. I think it was the bag. I haven't told Nadia. I should probably tell Nadia.
+
+**StopsTexting** · phone text · v3
+
+- Hi. Nadia says I don't have to explain, so I won't. Thank you for the times it was fine.
+
+**AsksCredit** · phone text · v3
+
+- Hi. Tips were bad this week. Could I pay next time for {Amount} around {Time}? It's okay if not. Nadia said never ask. Please don't tell her.
+
+**CreditRefused** · phone text · v3
+
+- That's okay. Please don't tell Nadia I asked. I'm going to pretend I didn't.
+
+**Tip** · at the door · v3
+
+- That's a tip. I work for tips. I know what they mean.
+- I put a little extra in. Nadia said not to. I think she was testing me.
+
+**OrderAfterLightBag** · phone text · v3
+
+- Hi, it's Wren. {Amount} around {Time}? The last one was a little light. I wasn't going to say anything. Nadia said to say something.
+
+**OrderAfterLightBag_Wary** · phone text · v3
+
+- Hi. {Amount} around {Time}. Nadia's lending me her scale. She said you'd know what that means.
+
+**OrderAfterLightBag_Loyal** · phone text · v3
+
+- Hi! {Amount} around {Time}? The last one was light, but I'm sure it was a busy night. I know about busy nights.
+
+**DoorAfterLightBag** · at the door · v3
+
+- Hi. It's Wren. I have to weigh this one. I brought a scale in my purse. It's Nadia's. It's very heavy.
+
+**DoorAfterLightBag_Wary** · at the door · v3
+
+- It's Wren. Could you weigh it where I can see? I'm sorry. I'm not that sorry. I've been practicing that.
+
+**DoorAfterLightBag_Loyal** · at the door · v3
+
+- Hi, it's Wren. I know the last one was an accident. I under-pour sometimes. By accident.
+
+**OrderAfterGoodBag** · phone text · v3
+
+- Hi, it's Wren. {Amount} around {Time}? The last one was really nice. I told Nadia. She said "Hm." That's a big one, from her.
+
+**OrderAfterGoodBag_Wary** · phone text · v3
+
+- Hi. {Amount} around {Time}? The last one was good, so I'm a little less nervous. A little.
+
+**OrderAfterGoodBag_Loyal** · phone text · v3
+
+- Hi! {Amount} around {Time}? The last one was perfect. I told one person. It was Nadia. She already knew.
+
+**DoorAfterGoodBag** · at the door · v3
+
+- Hi, it's Wren. The last one was lovely. Is that okay to say through a door?
+
+**DoorAfterGoodBag_Wary** · at the door · v3
+
+- It's Wren. The last one was good. I'm hoping that's just how you are.
+
+**DoorAfterGoodBag_Loyal** · at the door · v3
+
+- It's Wren. I brought you a little dish of olives. They're from work. The last one was that good.
+
+**OrderAfterLate** · phone text · v3
+
+- Hi, it's Wren. {Amount} around {Time}? If you could be quick at the door, that'd be great. People look at me in that hallway.
+
+**OrderAfterLate_Wary** · phone text · v3
+
+- Hi. {Amount} around {Time}. Please don't leave me out there again. It's late, and that hallway has one light.
+
+**OrderAfterLate_Loyal** · phone text · v3
+
+- Hi! {Amount} around {Time}? Take the time you need at the door. Not all of it, though. It's late.
+
+**DoorAfterLate** · at the door · v3
+
+- It's Wren. I knocked once and now I'm waiting. I'm doing it right, I think.
+
+**DoorAfterLate_Wary** · at the door · v3
+
+- It's Wren. Please open up. Somebody's door just opened down the hall.
+
+**DoorAfterLate_Loyal** · at the door · v3
+
+- Hi, it's Wren. No hurry. I've been on my feet nine hours. What's one more minute.
+
+**OrderAfterMissed** · phone text · v3
+
+- Hi, it's Wren. You weren't in last time. Should I still come? {Amount} around {Time}?
+
+**OrderAfterMissed_Wary** · phone text · v3
+
+- Hi. {Amount} around {Time}? Could you promise you'll be there? I walked home in the dark last time, with nothing.
+
+**OrderAfterMissed_Loyal** · phone text · v3
+
+- Hi, I hope you're okay. You're always there, and then you weren't. {Amount} around {Time}, if you're all right?
+
+**DoorAfterMissed** · at the door · v3
+
+- Hi. It's Wren. Are you there this time? I can't tell. Nadia said don't knock twice.
+
+**DoorAfterMissed_Wary** · at the door · v3
+
+- It's Wren. I'll give it a minute. Nadia says a minute.
+
+**DoorAfterMissed_Loyal** · at the door · v3
+
+- It's Wren! Please be in. I really like it when you're in.
+
+**OrderAfterNoReply** · phone text · v3
+
+- Hi, it's Wren. I don't know if my last text went through. {Amount} around {Time}?
+
+**OrderAfterNoReply_Wary** · phone text · v3
+
+- Hi. You didn't answer last time, so I asked Nadia if I did something wrong. She said no. She said you did. {Amount} around {Time}?
+
+**OrderAfterNoReply_Loyal** · phone text · v3
+
+- Hi! No answer last time, so I figured you were asleep. I'm jealous. {Amount} around {Time}?
+
+**OrderAfterPriceRise** · phone text · v3
+
+- Hi, it's Wren. {Amount} around {Time}? I saw it costs more now. That's okay. I just wanted to say I saw.
+
+**OrderAfterPriceRise_Wary** · phone text · v3
+
+- Hi. {Amount} around {Time}. It's more than it was. I get paid in singles, so it's also thicker than it was.
+
+**OrderAfterPriceRise_Loyal** · phone text · v3
+
+- Hi! {Amount} around {Time}? The new price is fine. We put ours up too. Nobody thanked us either.
+
+**OrderAfterCredit** · phone text · v3
+
+- Hi, it's Wren. {Amount} around {Time}, and I have what I owe you. It's been in my coat for days. It's been terrifying.
+
+**OrderAfterCredit_Wary** · phone text · v3
+
+- Hi. I have your money. I'm bringing it first and asking second. {Amount} around {Time}?
+
+**OrderAfterCredit_Loyal** · phone text · v3
+
+- Hi! {Amount} around {Time}, and I have what I owe you. Thank you for not telling Nadia. You didn't tell Nadia?
+
+**DoorAfterCredit** · at the door · v3
+
+- It's Wren. I have what I owe you. It's all singles. I'm sorry. It was a singles night.
+
+**DoorAfterCredit_Wary** · at the door · v3
+
+- It's Wren. Here's what I owe you. Could you cross me out while I watch?
+
+**DoorAfterCredit_Loyal** · at the door · v3
+
+- It's Wren. I have what I owe you, and a thank-you card. The card's blank. Nadia said don't write anything down.
+
+**OrderAfterNoCredit** · phone text · v3
+
+- Hi, it's Wren. {Amount} around {Time}, and I have the money this time. I shouldn't have asked. Nadia was right.
+
+**OrderAfterNoCredit_Wary** · phone text · v3
+
+- Hi. {Amount} around {Time}. I'll pay. I won't ask again. I've been embarrassed for days.
+
+**OrderAfterNoCredit_Loyal** · phone text · v3
+
+- Hi! {Amount} around {Time}, with money. You were nice about saying no. Most people aren't that nice about saying yes.
+
+**OrderAfterSentAway** · phone text · v3
+
+- Hi, it's Wren. Did I do the knock wrong last time? {Amount} around {Time}, if it's okay to come back?
+
+**OrderAfterSentAway_Wary** · phone text · v3
+
+- Hi. You sent me away last time, and I went over the list twice. I did everything on it. {Amount} around {Time}?
+
+**OrderAfterSentAway_Loyal** · phone text · v3
+
+- Hi, last time seemed like a bad night. I hope this one's better. {Amount} around {Time}?
+
+**DoorAfterSentAway** · at the door · v3
+
+- Hi. It's Wren. Is now okay? I can come back. I'd rather not come back.
+
+**DoorAfterSentAway_Wary** · at the door · v3
+
+- It's Wren. Please just tell me if it's a no. I'll go. I'm good at going.
+
+**DoorAfterSentAway_Loyal** · at the door · v3
+
+- Hi, it's Wren. If tonight's bad too, just cough.
+
+**OrderAfterWorseBag** · phone text · v3
+
+- Hi, it's Wren. {Amount} around {Time}? The last one was a little different. Not bad. Different. I'm being polite.
+
+**OrderAfterWorseBag_Wary** · phone text · v3
+
+- Hi. {Amount} around {Time}. The last one wasn't as good. I'm supposed to say that out loud, so. It wasn't as good.
+
+**OrderAfterWorseBag_Loyal** · phone text · v3
+
+- Hi! {Amount} around {Time}? The last one was a bit off, but every kitchen has a bad night.
+
+**OrderAfterBadBatch** · phone text · v3
+
+- Hi, it's Wren. I'm better now. I was sick for a while. Could it be from a different batch this time? {Amount} around {Time}?
+
+**OrderAfterBadBatch_Wary** · phone text · v3
+
+- Hi. Nadia says I shouldn't buy from you again. I said you'd fix it. Please have fixed it. {Amount} around {Time}?
+
+**OrderAfterBadBatch_Loyal** · phone text · v3
+
+- Hi. I was really sick. I know you'd never mean to. Could you check it first? {Amount} around {Time}?
+
+**DoorAfterBadBatch** · at the door · v3
+
+- It's Wren. Could you look at it before you hand it over? Really look?
+
+**DoorAfterBadBatch_Wary** · at the door · v3
+
+- It's Wren. Nadia's on the phone. She wants to hear you say it's a new batch.
+
+**DoorAfterBadBatch_Loyal** · at the door · v3
+
+- Hi, it's Wren. I missed two shifts. I'm not mad. I'm just telling you the number.
 
 ### Mitch
 
@@ -2097,7 +3924,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **DebtReminder** · phone text · v4
 
 - {Debt} by day {DebtDueDay}. i'm not reminding you. i'm just saying numbers
-- tuition. {DaysLeft} days
+- tuition. day {DebtDueDay}
 
 **DebtLate** · phone text · v4
 
@@ -2135,7 +3962,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 - It's empty. It's just a jar.
 
 **Inspect_StashJar** · looking at something · v1  
-*Looking at the stash jar on the closet shelf. It holds FrontedProductGrams of ready buds (8 g in version one, free), and its name fills {ProductName} until the player names their own harvest. Nobody says who Plumber is until version 3.*
+*Looking at the stash jar in the closet. It holds FrontedProductGrams of ready buds (8 g in version one, free), and its name fills {ProductName} until the player names their own harvest. Nobody says who Plumber is until version 3.*
 
 - A little jar with masking tape on the lid. In marker: PLUMBER'S CHOICE. Whoever Plumber is, they left you a head start.
 
@@ -2204,6 +4031,119 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 - Nobody's supposed to come today.
 
+**Notebook_FairWeight** · paper note · v3  
+*The notebook of who owes what (#228), in Ash's handwriting. It writes a line for each thing a regular will remember: Notebook\_ plus the row of Economy/DT\_TrustEvents. Found in a search, it's evidence.*
+
+- {Customer}. Right weight. Nothing to add.
+
+**Notebook_LightBag** · paper note · v3
+
+- {Customer} got a light one. {Customer} knows.
+
+**Notebook_HeavyBag** · paper note · v3
+
+- {Customer} got extra. On purpose. Mostly.
+
+**Notebook_OnTime** · paper note · v3
+
+- {Customer}. Answered the door like a professional.
+
+**Notebook_Late** · paper note · v3
+
+- Left {Customer} in the hallway too long.
+
+**Notebook_MissedMeeting** · paper note · v3
+
+- {Customer} knocked. Nobody answered. Nobody was me.
+
+**Notebook_BetterThanUsual** · paper note · v3
+
+- Best bag {Customer}'s had from me. Do that again.
+
+**Notebook_WorseThanUsual** · paper note · v3
+
+- {Customer} got a worse one than last time. Didn't mention it. Will.
+
+**Notebook_PriceBelowUsual** · paper note · v3
+
+- Charged {Customer} less. Either friendly or soft.
+
+**Notebook_PriceAboveUsual** · paper note · v3
+
+- Charged {Customer} more. {Customer} did the math out loud.
+
+**Notebook_GaveCredit** · paper note · v3
+
+- {Customer} owes {Owed}. Written down, so it's real.
+
+**Notebook_RefusedCredit** · paper note · v3
+
+- {Customer} asked to go on the book. Said no. Felt like a bank.
+
+**Notebook_SoldBadBatch** · paper note · v3
+
+- {Customer} got sick. That was my bag.
+
+**Notebook_SlowReply** · paper note · v3
+
+- Took too long to text {Customer} back.
+
+**Notebook_NoReply** · paper note · v3
+
+- Never answered {Customer}. That's an answer.
+
+**Notebook_SentAway** · paper note · v3
+
+- Sent {Customer} home with nothing.
+
+**Notebook_PaidBack** · paper note · v3
+
+- {Customer} paid up. Crossed out. Pressed hard.
+
+**Notebook_StoppedTexting** · paper note · v3
+
+- {Customer} doesn't text anymore.
+
+**Notebook_NobodyOwes** · paper note · v3
+
+- Nobody owes anybody anything. Suspicious.
+
+**NotebookAbout_Lenny** · paper note · v3  
+*The first page: a line about each person who has bought here, added after their first visit.*
+
+- Lenny. Two knocks, then one. Pays in fives.
+
+**NotebookAbout_Kai** · paper note · v3
+
+- Kai. Same robot. Brings people.
+
+**NotebookAbout_Nadia** · paper note · v3
+
+- Nadia. Weighs everything. Weighs her mail.
+
+**NotebookAbout_Stranger** · paper note · v3
+
+- Tobes. ???
+
+**NotebookAbout_Referral** · paper note · v3
+
+- Wren. One knock. Late. Nadia's rules.
+
+**NotebookAbout_Undercover** · paper note · v3
+
+- Mitch. Runs a warehouse. Which one?
+
+**CountingCash** · a thought, shown as a subtitle · v3  
+*A thought while counting cash note by note at the door (#69).*
+
+- Fives, a ten, another five. It's a lot of paper for not a lot of money.
+- Count it once for the total. Count it again because Plumber said so.
+
+**FakeBillNoticed** · a thought, shown as a subtitle · v3  
+*When the player looks closer at a fake bill (#179). Speaking up or taking it plays Stranger\_FakeBill.*
+
+- One of these feels wrong. Too smooth. Too proud of itself.
+
 ### 
 
 **Goal** · goal list · v3  
@@ -2219,6 +4159,9 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 - Name your product
 - Make your first sale
 - Pay {Rent} rent by {RentDay}
+- Make two sales to the same person
+- Get paid back what you're owed
+- Get a regular to bring a friend
 
 **GoalDebt** · goal list · v4
 
@@ -2399,13 +4342,63 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 - You fell asleep on the floor. The mattress was right there.
 
+**Calendar_Rent** · on-screen prompt · v3  
+*The calendar (#303): one short line per marked day. Rent day comes from DT\_Bills, harvest day from the plant, paydays from DT\_Customers, visits from accepted orders.*
+
+- Rent. {Rent}.
+
+**Calendar_Harvest** · on-screen prompt · v3
+
+- The plant should be ready
+
+**Calendar_PayDay** · on-screen prompt · v3
+
+- {Customer} gets paid
+
+**Calendar_Visit** · on-screen prompt · v3
+
+- {Customer}, {WindowStart} to {WindowEnd}
+
+**Calendar_Inspection** · on-screen prompt · v3
+
+- Inspection. Be boring.
+
+**Calendar_Empty** · on-screen prompt · v3
+
+- Nothing due. It won't last.
+
+**Summary_BadBatchSold** · end-of-day summary · v3  
+*A bad batch reached a customer today (#133).*
+
+- Somebody got sick today. The money still counted.
+
+**Summary_BadBatchThrown** · end-of-day summary · v3  
+*The batch went in the bin today.*
+
+- You threw a harvest away. Nobody will ever thank you for it.
+
+**Summary_RegularLost** · end-of-day summary · v3  
+*Someone's trust fell so low that they said goodbye today.*
+
+- A regular stopped texting. The phone's quieter. So is the jar.
+
+**Summary_CreditGiven** · end-of-day summary · v3  
+*A bag went on the book today.*
+
+- One bag went out for a promise. Promises don't pay {RentDay}.
+
+**Summary_CreditRepaid** · end-of-day summary · v3  
+*A debt came back today.*
+
+- Somebody paid you back. Mark the date.
+
 ## Words the game fills in
 
 - **{Amount}** How much the customer wants, as a bag count or weight. *From: the order.*
 - **{BagWeight}** What one bag should weigh. *From: DT_PackageSizes.*
 - **{Bribe}** What Sal wants to forget the closet. *From: DT_GameRules.*
 - **{BuybackPrice}** What Plumber pays for the whole harvest. *From: the harvest weight times ContactBuysPerGramUSD in DT_GameRules.*
-- **{DaysLeft}** Days until the debt is due. *From: the debt.*
+- **{Customer}** The name of the regular a note or a calendar line is about. *From: DisplayName in DT_Customers (version 3).*
 - **{DaysSurvived}** Days played before the ending. *From: the clock.*
 - **{Debt}** What Ash owes Plumber for the front. *From: FrontedDebtUSD in DT_GameRules.*
 - **{DebtDueDay}** The day the debt is due. *From: DT_GameRules.*
@@ -2414,8 +4407,11 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 - **{GraceDay}** The last day late rent is accepted. *From: DT_Bills.*
 - **{InspectionDay}** The day of the building inspection. *From: the event that announces it.*
 - **{LateFee}** Pruitt's late fee. *From: DT_Bills.*
+- **{MemoryMinutes}** How many minutes the regular stood outside the last time they were kept waiting. *From: the detail of the memory the line is about (version 3).*
+- **{MemoryWeight}** What the bag a regular still remembers weighed. *From: the detail of the memory the line is about (version 3).*
 - **{MiddlePrice}** Halfway between the player's price and the customer's offer. *From: the haggle.*
 - **{OfferPrice}** The customer's counter-offer. *From: the customer's row in DT_Customers.*
+- **{Owed}** What a regular owes for bags on the book. *From: the regulars' credit (version 3).*
 - **{PackageFee}** What Plumber pays for holding the box. *From: DT_GameRules.*
 - **{PlayerName}** The player character's name: Ash unless the player picks another. *From: Character creation (stage 3); Ash until then.*
 - **{PowerCharge}** What Pruitt adds to rent for the electric bill. *From: DT_Bills.*

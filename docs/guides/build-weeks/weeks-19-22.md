@@ -22,8 +22,8 @@ The Economy component already does it, from the `Rent` row of `DT_Bills`: $160, 
 
 ### Part 1: The reminder and the rent on the phone
 
-1. Ask Claude to write **Rent Reminder** and **Bill Paid** into the phone log from week 14, as texts from Mr. Pruitt with the event's **Line** (`RentReminder`, `RentTaken`) and **Channel** `Text`, the token helper filling `{Rent}`. They show in their own thread, under the contact name from `DT_Characters` (MGMT).
-2. Check `WBP_PhoneThread` shows MGMT's texts like anyone else's. The phone wiggles for these texts too.
+1. Ask Claude to write **Rent Reminder** and **Bill Paid** into the phone log from week 14, as texts from Mr. Pruitt with the event's **Line** (`RentReminder`, `RentTaken`) and **Channel** `Text`. Like every entry they keep the row name and the raw rent and day, and each PC fills in `{Rent}` and `{RentDay}`. They show in their own thread, under the contact name from `DT_Characters` (MGMT).
+2. Check `WBP_PhoneThread` shows MGMT's texts like anyone else's. Mr. Pruitt writes in capitals, so for his bubbles set the text's **Transform Policy** to **To Upper**: otherwise the filled-in day says "Sunday" in the middle of the shouting. The phone wiggles for these texts too.
 3. There's no rent countdown on the phone or the screen: the room is the interface. The welcome note says the rent and the day, and from week 20 the day's summary shows the days left.
 
 ### Part 2: The eviction screen
@@ -71,22 +71,23 @@ The Economy component already does it, from the `Rent` row of `DT_Bills`: $160, 
 
 [Saving.md](../../../Plugins/FeloniousSim/Saving.md) explains it in plain words. The short version: every part of the game writes its own section as it changes (the pot every in-game hour, the jar on every sale) into a journal, so a crash loses seconds. Sleeping tidies everything into one file. A save that can't be read is never overwritten. And tuning numbers are never saved: they come from the data tables, so a balance change reaches old saves.
 
-The pot and the tray can already save themselves. The clock, the economy, the product's name, the bags and the starter kit's seeds and baggies can't yet: their sections are reserved in `SaveSections.h`, waiting for this week.
+The pot, the tray and the economy can already save themselves: each component has a **Save And Load** tick box. The clock, the product's name, the bags, the scale and the starter kit's seeds and baggies have their save sections written and tested, and this week connects them to the real props. The phone's texts and the lamp's notch still need sections of their own.
 
 ### Part 1: Ask Claude for the rest of the save
 
 1. Paste:
 
-   > Build weeks 20 and 21 of docs/guides/build-weeks. First fix issue 20 from docs/multiplayer.md, so only the server's copy of the game opens, writes or deletes the save. Then, following Plugins/FeloniousSim/Saving.md and its rules, add save sections for the clock (2), the product name and the sealed bags with their true weights and report cards (20), the seed packet and the baggie pack (21), the economy through GetModel and RestoreModel (30 to 32), and a new section for the phone log and the lamp's notch, each with its read and write functions, version, tests in Tests/SaveTests.cpp, and a new fixture folder for anything that changes. A sale must save cash in and bag out as one action. Then build sleeping as docs/multiplayer.md and docs/ui/README.md screen 8 describe it: holding E on BP_Mattress lies down; the night passes only when every player is lying down, and the screen says how many are; the server runs every skipped hour in order through midnight to wake-up, so the economy's day ends; the save is written; and every player sees WBP_DaySummary, filled once from the Day Ended event, with Saved shown once the save is written and Wake up waiting until then. Also the title screen from screen 9 (L_Title and WBP_TitleMenu, with Continue only when a save exists, read without loading the run) and the settings save from screen 11 (SG_Settings, kept apart from the run's save). Make the widgets' parts work and leave their layout to me. Explain what's left for me.
+   > Build weeks 20 and 21 of docs/guides/build-weeks. Follow Plugins/FeloniousSim/Saving.md and its rules. Connect the save sections that are already written to the real game: the clock (2), the product's name (20), the seed packet and the baggie pack (21), the sealed bags with their true weights and report cards (22) and the scale (23). Then add new sections for the phone log and the lamp's notch, each with its read and write functions, version, tests, and a new fixture folder. A sale must save cash in and bag out as one action. Then build sleeping as docs/multiplayer.md and docs/ui/README.md screen 8 describe it: holding E on BP_Mattress lies down; the night passes only when every player is lying down, and the screen says how many are; the server runs every skipped hour in order through midnight to wake-up, so the economy's day ends; the save is written; and every player sees WBP_DaySummary, filled once from the Day Ended event, with Saved shown once the save is written and Wake up waiting until then. Also the title screen from screen 9 (L_Title and WBP_TitleMenu, with Continue only when a save exists, read without loading the run) and the settings save from docs/settings-and-accessibility.md (SG_Settings in the slot Settings, kept apart from the run's save: a Map called Values from a setting's row name to its value as text, a Map called HintsSeen that counts first-use hints, and a Get Setting function on the game instance that falls back to DefaultValue in Data/UI/DT_Settings.csv). Make the widgets' parts work and leave their layout to me. Explain what's left for me.
 
 2. Expect this to take most of the first week. Read Claude's plan carefully: ask what happens if the power goes out during a sale, and during a night's sleep. Both answers should be "nothing is lost or doubled".
 
-### Part 2: Turn on saving for the pot and the tray
+### Part 2: Turn on saving for the pot, the tray and the money
 
 These steps are from [Saving.md](../../../Plugins/FeloniousSim/Saving.md#switch-it-on-in-unreal-build-week-20).
 
 1. Open `BP_Plant`, select **Plant Growth**, and under **Plant → Save** tick **Save And Load**. Leave **Save Id** empty for the one pot. (If you ever have two pots, each needs its own Save Id.)
 2. Open `BP_TrimTray`, select **Product Batch**, tick **Save And Load**, and set **Rules Table** to `DT_PlantRules`.
+3. Open `BP_GameState`, select **Economy**, and under **Economy → Save** tick **Save And Load**. The jar, the orders and the rent are always saved together.
 
 ### Part 3: The mattress and the summary
 
@@ -133,7 +134,7 @@ From [Saving.md's test steps](../../../Plugins/FeloniousSim/Saving.md#test-it-in
 | The plant comes back but the jar doesn't | That section isn't saved yet, or isn't read at start. Tell Claude which part didn't come back |
 | The summary shows yesterday's numbers | **Last Day** is filled when the economy's day ends at midnight. The sleep must run the clock past midnight before showing the summary |
 | Two players: the client restores but the host doesn't | Only the server reads the save. Tell Claude which window was wrong |
-| Two players: the host's save goes back in time after the client's window closes | The client's copy opened the save too: issue 20's fix isn't in, or something calls **Save Now** from the client. Tell Claude |
+| Two players: the host's save goes back in time after the client's window closes | Something wrote the save from the client's copy of the game. The plugin refuses that, so tell Claude: a prop or a screen may be going around it |
 | The night passes with only one player lying down | The sleep must wait for every player. Tell Claude |
 
 **Done when:**
@@ -178,12 +179,22 @@ The 30 placeholder sounds were made by `Tools/make-placeholder-sounds.py` and ar
    | `MS_CashCount` | `SW_CashCount_01` to `_03` |
 
 5. **Sound from where it happens:** right-click → **Audio → Sound Attenuation**, `ATT_Room`, with a falloff of about 800 cm, so a knock sounds like it's at the door. Set it on each MetaSound.
+6. **Give each sound a group,** so the volume sliders in week 23 have something to turn. Right-click → **Audio → Classes → Sound Class**, and make `SC_Master`, then `SC_Music`, `SC_Background`, `SC_Effects`, `SC_Cues` and `SC_Voices`. Open `SC_Master` and add the other five as its **Child Classes**. Then set **Sound Class** on every MetaSound and sound wave:
+
+   | Sound Class | What goes in it |
+   | --- | --- |
+   | `SC_Cues` | Only the sounds that want an answer: `MS_PhoneBuzz` and the four `MS_Knock_…` |
+   | `SC_Effects` | Everything you do with your hands: pouring, snipping, the scale, sealing, cash, doors |
+   | `SC_Background`, `SC_Music` | The lamp's hum, the building, the street and 4C's record, when you do Part 5 |
+   | `SC_Voices` | Empty until version 3 |
+
+   Keep `SC_Cues` that short. A player may turn everything else down and leave only it on.
 
 ### Part 2: Ask Claude for the hooks you can't reach
 
 1. Paste:
 
-   > Build week 22 of docs/guides/build-weeks. I'm adding sounds in Blueprints. Give every PC an event when a player starts and stops pouring, each trim cut, each grab on the scale and when the reading settles, and each bag sealed. Put each regular's knock sound in data next to their row rather than in a Blueprint, with Generic for anyone without one. Play the cash-count sound with the jar's counting caption from week 18. Add sound captions from docs/ui/README.md screen 1, such as [Phone buzzes] and the knock, through WBP_Captions, off by default behind a setting the settings screen shows in week 23. Tell me where each event is.
+   > Build week 22 of docs/guides/build-weeks. I'm adding sounds in Blueprints. Give every PC an event when a player starts and stops pouring, each trim cut, each grab on the scale and when the reading settles, and each bag sealed. Put each regular's knock sound in data next to their row rather than in a Blueprint, with Generic for anyone without one. Play the cash-count sound with the jar's counting caption from week 18. Add sound captions from Data/UI/DT_SoundCaptions.csv, with its row struct from Data/row-structs.md: a Show Sound Caption node that takes a row name, looks up the words and shows them through WBP_Captions, off by default behind the SoundCaptions row of DT_Settings, which the settings screen shows in week 23. Tell me where each event is.
 
 ### Part 3: Wire the sounds
 
@@ -200,13 +211,21 @@ Every sound plays on every PC, from an event every PC gets. No Switch Has Author
 | `MS_CashTake` | `BP_FrontDoor` | Sale Completed |
 | `MS_CashCount` | `BP_CashJar` | When you hold E to count it, with the caption |
 
+Beside each **Play Sound**, call Claude's **Show Sound Caption** with the matching row of `DT_SoundCaptions` (import it first; its row type is `SoundCaptionRow`). The table's `SeenAs` column says what the room shows at the same moment. If a sound carries news and nothing in the room shows it, a deaf player misses it: fix that before moving on.
+
 ### Part 4: The sound-off test
 
 1. Play a full loop from planting to a sale with sound on.
 2. Play the same loop with sound off: mute the editor in your desktop's volume mixer.
 3. If any action feels the same with sound off, it's missing its sound or its sound is too quiet.
 4. **Two players:** the client window hears the knock at the door and the server's pouring, from where they happen.
-5. **Sound captions:** switch them on (Claude says how until the settings screen exists). The buzz and the knock show as captions, and a deaf tester could play the loop.
+5. **Sound captions:** switch them on (Claude says how until the settings screen exists), mute your PC, and play a whole day. You should never miss a text, a knock or a pot that's full.
+
+### Part 5, optional: the building around you
+
+The lamp's hum, the neighbors through the walls, the street, and 4C's record every evening. The files and the table are ready, and it's about an evening's work: [build version one's part](../../audio/README.md#build-version-ones-part-in-unreal). At least bring in the lamp's hum, which leads a new player to the closet.
+
+You can hear a whole day of it now, without Unreal: `python Tools/preview-soundscape.py`.
 
 **If it doesn't work:**
 
@@ -222,6 +241,8 @@ Every sound plays on every PC, from an event every PC gets. No Switch Has Author
 - [ ] Every core action makes its sound: the phone, pouring, snipping, the scale, sealing, the knock, taking cash and counting it
 - [ ] Each regular knocks their own way
 - [ ] Played with sound off, the loop feels flatter than with it on
+- [ ] Muted, with sound captions on, you can still play a whole day without missing anything
+- [ ] Every sound belongs to one Sound Class
 
 **Commits:** `art: import version one's placeholder sounds`, `art: MetaSounds so repeated sounds vary`, `feature: every core action makes a sound`. Then tick **Weeks 19 to 22** on the [roadmap](../../roadmap.md).
 

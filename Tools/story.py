@@ -50,6 +50,32 @@ HEAT_RESPONSE_EVENTS = {
 HEAT_ENDINGS = {"None", "WarningEnding"}
 # Fired the first time a heat event adds heat in a run: Heat.Noticed.<row of DT_HeatEvents>.
 HEAT_NOTICED = "Heat.Noticed."
+# Owned by the regulars' memory. When it exists, every regular needs a line for everything
+# they can remember, at every trust level, so none of them ever goes blank or out of character.
+TRUST_EVENTS = ROOT / "Data" / "Economy" / "DT_TrustEvents.csv"
+# The endings a situation can have, for a regular whose trust is well below or well above
+# where they started. The game tries the ending first and falls back to the plain situation.
+TRUST_LEVELS = ("_Wary", "_Loyal")
+# Fired when a regular remembers something: Customer.<row of DT_Customers, or Anyone>.Remembers.<row of DT_TrustEvents>.
+CUSTOMER = "Customer."
+ANYONE = "Anyone"
+CUSTOMER_MOMENTS = {"Loyal", "Left"}  # Customer.<who>.Loyal and Customer.<who>.Left
+# What every regular needs to get through one order: situation and channel.
+REGULAR_LINES = [
+    ("FirstOrder", "Text"), ("Order", "Text"), ("OrderWindow", "Text"), ("Declined", "Text"),
+    ("DoorHello", "Door"), ("Haggle", "Door"), ("MetInMiddle", "Door"), ("HeldPays", "Door"),
+    ("HeldLeaves", "Door"), ("TooExpensive", "Door"), ("Thanks", "Door"),
+    ("Waiting", "Text"), ("GaveUp", "Text"), ("Tip", "Door"), ("BadBatch", "Text"), ("StopsTexting", "Text"),
+]
+# The ones that change with how much they trust you, whatever they remember.
+LEVEL_LINES = [("Order", "Text"), ("DoorHello", "Door"), ("Thanks", "Door")]
+# The memories whose lines may quote a number, and what it is. A line that quotes one
+# must only ever play for a memory that has it.
+MEMORY_TOKENS = {
+    "MemoryWeight": {"FairWeight", "LightBag", "HeavyBag"},
+    "MemoryMinutes": {"OnTime", "Late", "MissedMeeting"},
+}
+CREDIT_EVENTS = {"GaveCredit", "RefusedCredit"}  # only for regulars who ask for credit
 TAGS = STORY / "DT_StoryTags.csv"
 SCRIPT = ROOT / "docs" / "story" / "demo-script.md"
 
@@ -97,7 +123,9 @@ OWNER_BY_PREFIX = [
     ("Heat.", "Heat system"),
     ("Time.", "Clock: fired at each time of day"),
     ("Grow.", "Plant simulation"),
+    ("Product.Batch.", "A harvest gone bad: the plant simulation finds it, the dialogue says what the player did with it"),
     ("Product.", "Harvest, scale and naming"),
+    ("Customer.", "The regulars' memory: an event when it happens, and a flag for as long as they remember it"),
     ("Sale.", "Sales at the door"),
     ("Visitor.", "Door: fired when someone knocks"),
     ("Room.", "Room and its objects"),
@@ -309,6 +337,7 @@ def check(characters, scenes, barks, tokens) -> None:
 
     check_customers(speakers)
     check_heat(scenes, barks)
+    check_memory(scenes, barks)
 
 
 def read_rows(path: Path) -> dict[str, dict[str, str]]:
@@ -353,6 +382,90 @@ def check_heat(scenes, barks) -> None:
             problem(where, f"{response} sends {tag}, but no scene starts on it")
         if response not in HEAT_ENDINGS:
             need("Narrator", f"Summary_{response}", "Summary", where, "the day's summary line for this close call")
+
+
+def check_memory(scenes, barks) -> None:
+    """Every regular has a line for everything they can remember, at every trust level."""
+    if not TRUST_EVENTS.exists() or not CUSTOMERS.exists():
+        return
+    events = read_rows(TRUST_EVENTS)
+    customers = read_rows(CUSTOMERS)
+
+    def cell(row: dict[str, str], column: str) -> str:
+        value = (row.get(column) or "").strip()
+        return "" if value == "None" else value
+
+    # An undercover buyer pretends to be a regular and remembers nothing, which is one of his tells.
+    regulars = {name: row for name, row in customers.items() if cell(row, "bIsUndercover") != "True"}
+    lines: dict[tuple[str, str, str], list[dict[str, str]]] = defaultdict(list)
+    for row in barks:
+        lines[(row["Speaker"], row["Situation"], row["Channel"])].append(row)
+
+    def need(speaker: str, situation: str, channel: str, where: str, why: str) -> None:
+        if (speaker, situation, channel) not in lines:
+            problem(where, f"needs a {speaker} line in DT_Barks with Situation {situation} and Channel {channel}: {why}")
+
+    # What each regular says anyway.
+    for name, row in regulars.items():
+        where = f"Economy/DT_Customers.csv row {name}"
+        for situation, channel in REGULAR_LINES:
+            need(name, situation, channel, where, "every regular needs one")
+        for situation, channel in LEVEL_LINES:
+            for level in TRUST_LEVELS:
+                need(name, situation + level, channel, where, "how they sound once their trust has moved")
+        if float(cell(row, "AsksForCreditChance") or 0) > 0:
+            need(name, "AsksCredit", "Text", where, "AsksForCreditChance is above 0, so they ask")
+            need(name, "CreditRefused", "Text", where, "AsksForCreditChance is above 0, so they can be told no")
+        sender = cell(row, "ReferredBy")
+        if sender:
+            need(sender, "Referral", "Text", where, f"{sender} is their ReferredBy, so {sender} says they're coming")
+
+    # What each regular says about each thing they remember.
+    used_by: dict[str, set[str]] = defaultdict(set)
+    for event, row in events.items():
+        where = f"Economy/DT_TrustEvents.csv row {event}"
+        need("Player", f"Notebook_{event}", "Note", where, "what the player's notebook says about it")
+        for column, channel in (("OrderLine", "Text"), ("DoorLine", "Door")):
+            situation = cell(row, column)
+            if not situation:
+                continue
+            used_by[situation].add(event)
+            for name, customer in regulars.items():
+                if event in CREDIT_EVENTS and float(cell(customer, "AsksForCreditChance") or 0) <= 0:
+                    continue
+                for level in ("",) + TRUST_LEVELS:
+                    need(name, situation + level, channel, where, f"what {name} says while they remember it")
+
+    for row in barks:
+        situation = row["Situation"]
+        base = next((situation[:-len(level)] for level in TRUST_LEVELS if situation.endswith(level)), situation)
+        if base != situation and (row["Speaker"], base, row["Channel"]) not in lines:
+            problem(row["_where"], f"needs a plain {base} line too, for when their trust is about where it started")
+        said = set(TOKEN.findall(row["Line"]))
+        # These texts replace the usual order text, so they have to place the order.
+        if row["Speaker"] in regulars and row["Channel"] == "Text" and (base in ("Order", "AsksCredit") or base.startswith("OrderAfter")):
+            for token in ("Amount", "Time"):
+                if token not in said:
+                    problem(row["_where"], f"is an order text, so it needs {{{token}}}")
+        for token, known in MEMORY_TOKENS.items():
+            if token in said and not (used_by[base] and used_by[base] <= known):
+                problem(row["_where"], f"{{{token}}} only works in a line for {', '.join(sorted(known))}, and this one can play for something else")
+
+    # A misspelled memory would mean a scene that never plays.
+    for row in scenes:
+        for field in ("StartsOn", "OnlyIf"):
+            if not row[field].startswith(CUSTOMER):
+                continue
+            who, _, what = row[field][len(CUSTOMER):].partition(".")
+            if who != ANYONE and who not in regulars:
+                problem(row["_where"], f"{row[field]} names no regular of DT_Customers, so it never happens")
+            kind, _, event = what.partition(".")
+            if kind == "Remembers" and event not in events:
+                problem(row["_where"], f"{row[field]} names no row of DT_TrustEvents, so it never happens")
+            elif kind != "Remembers" and what not in CUSTOMER_MOMENTS:
+                problem(row["_where"], f"{row[field]} should end in Remembers.<row of DT_TrustEvents>, {' or '.join(sorted(CUSTOMER_MOMENTS))}")
+            if field == "OnlyIf" and who == ANYONE:
+                problem(row["_where"], f"{row[field]} is an event, not a flag: use it in StartsOn, or name one regular")
 
 
 def check_customers(speakers: dict[str, dict[str, str]]) -> None:
