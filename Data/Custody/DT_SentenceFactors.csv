@@ -1,0 +1,12 @@
+Name,Release,Kind,Rungs,MaxTimes,DisplayName,YouRead,Notes
+Severity1,Stage2,Start,1,1,Least serious charge,"The most serious charge sets where you start.","Possession. Severity comes from DT_CaseCharges."
+Severity2,Stage2,Start,3,1,Minor charge,"The most serious charge sets where you start.","Cultivation, structuring or tax evasion on its own."
+Severity3,Stage2,Start,5,1,Serious charge,"The most serious charge sets where you start.","Selling, intent to sell or laundering."
+Severity4,Stage2,Start,7,1,Very serious charge,"The most serious charge sets where you start.","Trafficking. Before Update 3 this lands on the ladder's top rung, a month in county."
+Severity5,Update3,Start,9,1,Most serious charge,"The most serious charge sets where you start.","No charge uses it yet. Kept for Update 5's cases."
+MoreCharges,Stage2,Add,1,1,More than one charge,"It wasn't only the one thing.","One step however many there are."
+Prior,Stage2,Add,1,3,Been here before,"They found the other folder.","One step for each earlier conviction, three at most. Arrests that were dropped or finished in the program don't count."
+ArrestedOnBail,Stage2,Add,1,1,Arrested while on bail,"You had one week.",""
+GoodView,Stage2,Add,-1,2,The judge thinks well of you,"The week you just had is on this side of the page.","One step for each ViewPointsPerRung points, up to ViewMaxRungsDown (DT_CustodyRules)."
+BadView,Stage2,Add,1,1,The judge doesn't,"The judge has been reading about your week.","When the points fall below ViewRungUpBelow."
+LostInCourt,Stage2,Add,1,1,Made them prove it,"You asked them to prove it, and they did.","Only after a guilty verdict. A deal never adds it."

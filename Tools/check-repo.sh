@@ -6,9 +6,10 @@
 #   4. No secret files (.env, *.pem, *.key).
 #   5. The data tables under Data/ read cleanly (Tools/check-data.py).
 #   6. The progression climb still meets its pacing targets (Tools/pacing.py --check).
-#   7. The docs match the repository: links, file names and test counts (Tools/check-docs.py).
-#   8. The rival crews still keep their design rules (Tools/turf.py --check).
-# Checks 1 to 4 look at the last commit (HEAD); checks 5 to 8 read the files in the folder.
+#   7. Getting caught stays fair: no arrest is a dead end (Tools/caught.py --check).
+#   8. The docs match the repository: links, file names and test counts (Tools/check-docs.py).
+#   9. The rival crews still keep their design rules (Tools/turf.py --check).
+# Checks 1 to 4 look at the last commit (HEAD); checks 5 to 9 read the files in the folder.
 # Run it before pushing: bash Tools/check-repo.sh
 # GitHub runs it on every push and pull request.
 
@@ -88,7 +89,11 @@ if [[ -d Data ]]; then
     if [[ -f Data/Progression/DT_Pacing.csv ]] && ! python3 Tools/pacing.py --check; then
       problems=$((problems + 1))
     fi
-    # 8. Twelve weeks beside each rival crew (docs/rivals.md).
+    # 7. What an arrest leads to (docs/after-the-arrest.md).
+    if [[ -f Data/Custody/DT_CustodyRules.csv ]] && ! python3 Tools/caught.py --check; then
+      problems=$((problems + 1))
+    fi
+    # 9. Twelve weeks beside each rival crew (docs/rivals.md).
     if [[ -f Data/Rivals/DT_RivalCrews.csv ]] && ! python3 Tools/turf.py --check; then
       problems=$((problems + 1))
     fi
@@ -97,7 +102,7 @@ if [[ -d Data ]]; then
   fi
 fi
 
-# 7. The docs: links, file names, table names and test counts.
+# 8. The docs: links, file names, table names and test counts.
 if command -v python3 >/dev/null 2>&1 && ! python3 Tools/check-docs.py; then
   problems=$((problems + 1))
 fi
@@ -108,4 +113,4 @@ if [[ $problems -gt 0 ]]; then
   exit 1
 fi
 
-echo "  ✓ All clean: big files are in Git LFS, no generated folders or secrets are committed, and the data tables, pacing and docs check out."
+echo "  ✓ All clean: big files are in Git LFS, no generated folders or secrets are committed, and the data tables, pacing, arrests and docs check out."
