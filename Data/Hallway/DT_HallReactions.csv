@@ -27,4 +27,4 @@ Deputy_Smell,2,Deputy,Smell,3,Any,5,SniffsAir,None,[breathes in],"A sign only: w
 Stranger_Police,3,Stranger,Police,1,Any,9,LooksAtDoors,None,,Neither hides nor nods. Left ambiguous on purpose.
 Stranger_Grow,3,Stranger,GrowInSight,1,Any,6,LooksPastYou,None,,
 Referral_Police,3,Referral,Police,1,Any,9,WaitsOnStairs,None,,
-Referral_Late,3,Referral,Waited,20,Any,3,ChecksPhone,None,,Rereads the rules Nadia sent.
+Referral_Late,3,Referral,Waited,20,Any,3,ReadsCard,None,,Rereads the rules on Nadia's index card.

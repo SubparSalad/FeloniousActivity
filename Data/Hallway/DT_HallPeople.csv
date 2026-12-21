@@ -10,5 +10,5 @@ Repairman,2,Stairs,130,Generic,15,Behind,False,PutsToolboxDown,WalksOff,None,A m
 Deputy,2,Stairs,120,Deputy,15,Stairs,True,TalksOnRadio,WalksOff,None,"A deputy in uniform, thumbs in the belt, looking at the wrong door on purpose.","Coombs. Three hard knocks and a radio. Waits by the stair door until a customer has gone, so police and customers never meet at your door."
 Unknown,2,Stairs,150,None,0,Stairs,False,None,WalksOff,None,Nobody. The hallway is empty.,The rival. Only ever a card on the floor: never spawn a body.
 Stranger,3,Stairs,140,Generic,15,Behind,False,LooksAtDoors,WalksOff,Kai,"A tall man in a very clean jacket, looking at every door but yours.",Tobes. Walks in with Kai the first time and alone after that.
-Referral,3,Stairs,130,Generic,30,Stairs,False,ChecksPhone,WalksOff,None,"A woman still in a bar apron, trying to stand quietly.","Wren. Follows Nadia's rules, which start with not standing next to anyone."
+Referral,3,Stairs,130,Generic,30,Stairs,False,ReadsCard,WalksOff,None,"A woman with a bar apron under her coat, reading an index card.","Wren. Follows Nadia's rules, which start with not standing next to anyone."
 Plumber,4,Stairs,110,Plumber,0,Stairs,False,StandsStill,WalksOff,None,A man in a clean work jacket with a toolbox he never opens.,"One knock. KnockAgainMinutes 0, because he told you: don't make me knock twice."

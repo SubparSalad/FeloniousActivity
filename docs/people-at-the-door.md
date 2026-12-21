@@ -135,7 +135,7 @@ Version one builds the first three. All of them come up the stairs, and all of t
 | **Nadia** | Steady, 140 | 30 | Checks her watch | Waits on the stairs | One knock should be enough. The silence is the pressure |
 | **Mitch** (v2) | Unhurried, 130 | 30 | Looks at the doors | Stands behind, listening | Too relaxed |
 | **Tobes** (v3) | 140 | 15 | Looks at the doors | Stands behind | Looks at every door but yours |
-| **Wren** (v3) | 130 | 30 | Checks her phone | Waits on the stairs | Following Nadia's rules to the letter |
+| **Wren** (v3) | 130 | 30 | Reads an index card | Waits on the stairs | Following Nadia's rules to the letter |
 
 **What they react to, from version two** (`DT_HallReactions`):
 
@@ -146,9 +146,11 @@ Version one builds the first three. All of them come up the stairs, and all of t
 | **Nadia** | Checks her watch after 10 minutes | Covers her nose, and says so when you open | | Back to the stairs |
 | **Mitch** | | Breathes in, slowly | Looks at the closet instead of the bag, and starts asking questions | **Nods hello** |
 | **Tobes** | | | Looks past you | Looks at the doors. Neither hides nor nods |
-| **Wren** | Rereads the rules on her phone | | | Back to the stairs |
+| **Wren** | Rereads the card with Nadia's rules | | | Back to the stairs |
 
 **Mitch's nod is a real clue.** Every other buyer hides from a deputy. A player who watches the peephole on the right evening can work out what he is before the money does it for them. Keep it: it's the cheapest good detective scene in the demo.
+
+**Lenny's bad night (version 3, day 10).** One evening his knock comes out wrong, and the peephole shows him in slippers with one hand on the wall. The [story](story/demo-script.md) has the scene (`Lenny_Trouble`). It's the one visit that breaks his own row on purpose: play the `Generic` knock, once, and let him slide down the wall instead of leaning on it. Helping him or sending him home isn't a **Send Away**, so nobody's trust drops. Never play it for laughs.
 
 **Leaving.** Sold to, they walk off at their normal speed. Sent away or left knocking, the same, and the text that follows says how they feel. Lenny goes to sit in his car. Tobes walks in with Kai on his first visit (`FirstVisitWith`) and alone after that.
 
@@ -262,7 +264,7 @@ stateDiagram-v2
     state "Knocking on 4A" as Knocking4A
     [*] --> OnTheStairs: one evening, between about 6 and 10 p.m.
     OnTheStairs --> Knocking: your door is free
-    Knocking --> Talking: thirty seconds are up and you open
+    Knocking --> Talking: you open the door
     Knocking --> CardUnderDoor: you stay quiet
     Talking --> Knocking4A: nothing in sight
     Talking --> Arrest: something in sight, the run ends

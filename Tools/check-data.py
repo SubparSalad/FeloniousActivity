@@ -166,9 +166,9 @@ HALL_TRIGGERS = ["Waited", "Smell", "Noise", "Others", "GrowInSight", "Police", 
 # Movements the visitor Blueprint plays. Each is a pose or a short animation to make, so
 # the list is short on purpose. The model never reads these.
 HALL_GESTURES = [
-    "None", "ChecksPhone", "ChecksWatch", "CountsEnvelopes", "CoversNose", "DarkensPeephole", "DogSniffs", "GoesHome",
+    "None", "ChecksWatch", "CountsEnvelopes", "CoversNose", "DarkensPeephole", "DogSniffs", "GoesHome",
     "HoldsCat", "KnocksOnWall", "LeansOnWall", "LooksAtDoors", "LooksAtPeephole", "LooksPastYou", "NodsHello",
-    "OpensOnChain", "PutsToolboxDown", "ReadsClipboard", "SitsOnFloor", "SniffsAir", "StandsStill", "TalksOnRadio",
+    "OpensOnChain", "PutsToolboxDown", "ReadsCard", "ReadsClipboard", "SitsOnFloor", "SniffsAir", "StandsStill", "TalksOnRadio",
     "WaitsOnStairs", "WalksOff", "WritesItDown",
 ]
 EVENT_TAG = re.compile(r"^[A-Z][A-Za-z]*(\.[A-Z][A-Za-z]*)+$")

@@ -48,7 +48,7 @@ The C++ row structs that Unreal needs to read these files, with a one-line meani
 | [Progression/DT_Contacts.csv](Progression/DT_Contacts.csv) | The people who open doors or teach: how you meet them, what lessons cost and how likely they talk. |
 | [Progression/DT_Unlocks.csv](Progression/DT_Unlocks.csv) | Routes to every room, car, front, crew member and path, through a person, practice, money or a milestone. |
 | [Progression/DT_Rungs.csv](Progression/DT_Rungs.csv) | The ladder from the closet to the way out, with the money numbers `Tools/pacing.py` checks. |
-| [Progression/DT_Pacing.csv](Progression/DT_Pacing.csv) | The two clocks, Game pace and Real pace, and their targets for the first $1,000. |
+| [Progression/DT_Pacing.csv](Progression/DT_Pacing.csv) | The two clocks and their targets for the first $1,000: Real pace, the default in every mode, and Game pace, the comparison and the 14-day demo's clock. |
 | [Progression/DT_CaughtCarryover.csv](Progression/DT_CaughtCarryover.csv) | What you keep after a warning, a raid, bail, jail, prison, a new name, a new season or a new run. |
 | [Progression/DT_Backgrounds.csv](Progression/DT_Backgrounds.csv) | Character creation's starting place, family money and ties (#82 to #94). |
 | [Progression/DT_Traits.csv](Progression/DT_Traits.csv) | Perks and flaws (#207). |
