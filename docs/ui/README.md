@@ -222,6 +222,8 @@ The bag's true weight and whether it's light are kept by the server (the craftin
 4. Every add, take back and seal is a request to the server. The widget never adds grams itself.
 5. The first seal of a harvest opens Name your product (screen 5) before the bag appears.
 
+**If bud by bud is kept.** The proposed [bud-by-bud mechanic](../mechanics/01-bud-by-bud.md) (M1) swaps grab sizes for real buds of different sizes. The screen still works: the Grab panel goes away, the reticle picks a bud on the tray (left mouse puts it on the pan, right mouse takes it back), and holding the use key on a bud tears it. Everything else on this screen stays.
+
 **Done when:** you make one exact bag, one light and one heavy; the scale reads 7.0 for the exact one; the test readout (the debug overlay below) shows each bag's true weight; nothing on screen gives away which was light. Two-player test: player 2, standing by the table, sees the scale's number change as player 1 adds buds.
 
 ### 5. Name your product
@@ -445,6 +447,7 @@ These are sketches, not specs: enough to check that version one's widgets have r
 
 ![End of the day with heat](wireframes/v2-02-summary-heat.svg)
 
+- **The search recap.** If [thirty seconds and a search](../mechanics/04-thirty-seconds-and-a-search.md) (M4) is kept, the summary after a knock also lists the officer's path in order and what each spot held.
 - **Heat on the summary (#230)** as words, never a number: the band's `DisplayName` from `DT_HeatLevels` (Calm, Noticed, People are talking, Watched...) and whether it rose or fell since yesterday. The day's heat events are listed in `DT_HeatEvents` words with a time, and close calls, like the first patrol car slowing down (#217), sit apart. Heat never appears in the room's HUD.
 
 ![Caught](wireframes/v2-03-caught-card.svg)
@@ -469,6 +472,7 @@ These are sketches, not specs: enough to check that version one's widgets have r
 
 ![How the menus grow](wireframes/later-01-menus-grow.svg)
 
+- **Version 4:** if [hours in the day](../mechanics/08-hours-in-the-day.md) (M8) is kept, the summary gains a time card: hours spent growing, selling, working and sleeping.
 - **Version 6:** three save slots (#95), difficulty presets (#218) as a choice of `DT_GameRules` row, end-of-demo stats on the end cards (#230), the closing scene before the card (#278), a feedback button (#305) and a wishlist prompt once the Steam page exists (#306).
 - **Stage 3:** Host and Join for co-op, which the co-op plan will shape.
 - **Stage 4:** remappable controls and colourblind modes (#219), graphics presets and full controller support (#104), content toggles (#226).
