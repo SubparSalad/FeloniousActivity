@@ -577,7 +577,7 @@ Player_Inspect_Window_02,Player,Inspect_Window,Inspect,Nobody's out there. Or ev
 Player_Inspect_Mattress_01,Player,Inspect_Mattress,Inspect,It came with the apartment. So did the stain. Don't think about the stain.,5,
 Player_Inspect_CashJar_01,Player,Inspect_CashJar,Inspect,A pickle jar full of money. Less dignified than a bank. Asks fewer questions.,5,
 Player_Inspect_CashJarEmpty_01,Player,Inspect_CashJarEmpty,Inspect,It's empty. It's just a jar.,5,
-Player_Inspect_StashJar_01,Player,Inspect_StashJar,Inspect,"A little jar with masking tape on the lid. In marker: PLUMBER'S CHOICE. Whoever Plumber is, they left you a head start.",1,"Looking at the stash jar on the closet shelf. It holds FrontedProductGrams of ready buds (8 g in version one, free), and its name fills {ProductName} until the player names their own harvest. Nobody says who Plumber is until version 3."
+Player_Inspect_StashJar_01,Player,Inspect_StashJar,Inspect,"A little jar with masking tape on the lid. In marker: PLUMBER'S CHOICE. Whoever Plumber is, they left you a head start.",1,"Looking at the stash jar in the closet. It holds FrontedProductGrams of ready buds (8 g in version one, free), and its name fills {ProductName} until the player names their own harvest. Nobody says who Plumber is until version 3."
 Player_Inspect_Closet_01,Player,Inspect_Closet,Inspect,The last tenant left an eviction notice taped inside the door. Nice touch.,5,
 Player_Inspect_EvictionNotice_01,Player,Inspect_EvictionNotice,Inspect,"NOTICE TO PAY OR QUIT. Unit 4B. Someone wrote ""TELL PLUMBER"" across the bottom in pen, then crossed it out.",5,
 Player_Inspect_Clock_01,Player,Inspect_Clock,Inspect,It runs four minutes fast. Rent day still shows up on time.,5,

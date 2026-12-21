@@ -41,6 +41,8 @@ Every week has the same parts:
 
 Two plans sit behind every week, and the weeks follow them: the [screen design](../../ui/README.md) for every widget, key and caption, and the [multiplayer plan](../../multiplayer.md) for what the server keeps and what each player gets. When a week and those plans disagree, the plans win: tell Claude, and fix the week in the same pull request.
 
+Two more pages add detail the weeks don't spell out in full. The [studio layout](../../level/studio-layout.md) has the measured place of every prop, and the [first ten minutes](../../first-ten-minutes.md#what-this-adds-to-the-build-order) lists what each feature needs so a new player can teach themselves the game, such as the soil that goes in before the seed, refilling the can at the sink, and the knock that repeats. Read your feature's row there before you start its week.
+
 ## Every feature's network check
 
 From the [multiplayer plan](../../multiplayer.md#every-features-network-check), on top of the two-player test in [Testing your work](../testing-your-work.md#testing-with-two-players). Do it for each feature before you tick **Done when**:
@@ -113,9 +115,9 @@ Every other screen has its name in the [screen design's list](../../ui/README.md
 
 ## Where the plugin's own notes fit
 
-The simulation plugin has its own setup notes, written by the same project: [Felonious Sim](../../../Plugins/FeloniousSim/README.md) (the plant and selling, with a stand-in test for each) and [Saving](../../../Plugins/FeloniousSim/Saving.md). These walkthroughs use those steps and carry them further, into the real props. Two differences on purpose:
+The simulation plugin has its own setup notes, written by the same project: [Felonious Sim](../../../Plugins/FeloniousSim/README.md) (the plant and selling, with a stand-in test for each) and [Saving](../../../Plugins/FeloniousSim/Saving.md). These walkthroughs use those steps and carry them further, into the real props. Two things to know:
 
-- **The plugin goes on in week 1, not week 5.** The clock in week 4 reads the day length from `DT_GameRules`, whose row type lives in the plugin, and the shared event list needs a home that both the game and the plugin can reach. Groundwork week, with no feature due, is also the calmest time to meet the plugin's first build errors.
+- **The plugin goes on in week 1, before the plant needs it in week 5.** The clock in week 4 reads the day length from `DT_GameRules`, whose row type lives in the plugin, and the shared event list needs a home that both the game and the plugin can reach. Groundwork week, with no feature due, is also the calmest time to meet the plugin's first build errors.
 - **The stand-in test actors are optional.** The plugin's notes test each system on a throwaway actor with its own test clock. Each week here says when that quick test is worth doing first.
 
 ## New words

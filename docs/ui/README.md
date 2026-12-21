@@ -90,7 +90,7 @@ Numbers on the screens are examples from the version one tables: rent $160 due S
 | On screen | Data |
 | --- | --- |
 | The dot | Always on, 5 px, 80% white. Grows into a small ring when something usable is in reach. |
-| The look-at prompt | Shown within the pick-up reach (about 2 m). The looked-at thing's verb ("Pick up", "Open", "Water") and whether it can be used now, or why not ("Needs soil first"). The thing answers for itself through one Blueprint interface (`BPI_Usable`), so the HUD never needs to know what a pot is. |
+| The look-at prompt | Shown within the pick-up reach (about 2 m). The looked-at thing's verb ("Pick up", "Open", "Pour") and whether it can be used now, or why not ("Needs soil first"). The thing answers for itself through one Blueprint interface (`BPI_Usable`), so the HUD never needs to know what a pot is. |
 | First-use hint | A second line, shown until the player has done that action once. Counted per player and kept in the settings save, not the run's save. |
 | Captions | Door lines and phone lines always. Sound captions such as *[Phone buzzes]* and *[Knock knock. Knock.]* only when switched on in Settings. |
 
