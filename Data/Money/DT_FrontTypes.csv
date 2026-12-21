@@ -1,0 +1,2 @@
+Name,DisplayName,PriceUSD,TypicalWeeklySalesUSD,StandardOpenHoursPerWeek,StandardMachines,MaxMachines,MachinePriceUSD,SupplyCostPercent,UncountedTradePercent,WeeklyFixedCostsUSD,Notes
+Laundromat,Laundromat,9000,3300,98,24,36,1500,25,35,1000,"The slice's one front. Sales: US laundromats average about $3,300 a week (Coin Laundry Association, in the economy design). Open 7 a.m. to 9 p.m. Supplies are soap, water and power. Coin machines leave no receipts, so a fair share of trade goes uncounted. Price, machines, supplies, uncounted trade and fixed costs are tuning guesses."
