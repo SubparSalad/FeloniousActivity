@@ -8,6 +8,8 @@ This week is in the **real project**. Commit at the end of every session.
 
 [← Week 2](week-2.md) · [The first month](README.md) · [Week 4 →](week-4.md)
 
+**A measured plan of this room** is in [the studio layout](../../level/studio-layout.md): every gray box with the numbers to type, the lights, the player starts and the hallway outside the door, checked by a script. The [blockout guide](../../level/studio-blockout.md) follows these sessions step by step. Sketch your own room first: the layout is your design call, and the plan is there to compare with.
+
 ---
 
 ## Session 11: Plan the room
@@ -127,7 +129,7 @@ Then:
 
 **Goal:** everything from your sketch is in the room as a gray box.
 
-1. **The closet.** Wall off a 150 × 70 cm space in a corner with 10 cm thick walls and a 90 cm opening, the same way you made the door. Work out the numbers yourself this time. If you get stuck, ask Claude: *"Give me the location and scale for each piece of the closet wall. The closet is in the north-east corner, 150 wide and 70 deep inside."*
+1. **The closet.** Wall off a 150 × 70 cm space in a corner with 10 cm thick walls and a 90 cm opening, the same way you made the door. Work out the numbers yourself this time. If you get stuck, ask Claude: *"Give me the location and scale for each piece of the closet wall. The closet is in the north-east corner, 150 wide and 70 deep inside."* Once you've tried, compare with the layout's `Studio/Closet` table; the [blockout guide](../../level/studio-blockout.md#session-13-door-window-closet-and-furniture) shows how its numbers are worked out.
 2. **The front door.** A slab 100 × 5 × 215 cm standing in the doorway. It doesn't open yet; that's a later feature.
 3. **The window.** Leave the opening empty so daylight comes in. To stop the player climbing out, add an invisible wall: Quick Add → **Volumes → Blocking Volume**, sized to fill the opening. It blocks players but not light.
 4. **Furniture.** Cubes and cylinders at the sizes from session 11: mattress, counter, fridge, a small box on the counter for the hot plate, the table, a small box for the radio.
@@ -187,7 +189,7 @@ This is your first full feature with Claude, through the loop in [Saving your wo
    - make the input assets (`IA_Move`, `IA_Look`, `IA_Jump` and a mapping context) inside the editor through Unreal MCP, or walk you through making them as you did in session 8.
 4. **Test on foot.** Walk into every corner. Go through the door, into the closet, round the table. Jump under the ceiling. Look for anywhere you get stuck or that feels too tight or too wide.
 5. **Fix the room.** Now that you're walking, adjust sizes in `L_Studio`. This is exactly what gray boxes are for.
-6. **Two players.** Add a second **Player Start** a little apart from the first. Next to Play, open the **⋮** menu, set **Number of Players** to 2 and **Net Mode** to **Play As Listen Server**, and press Play. Two windows open. Walk in one and watch the other. Movement is shared between players without extra work, because the Character Movement Component handles it: your first multiplayer feature.
+6. **Two players.** Add a second **Player Start** a little apart from the first, or use the two starts from the layout's `Studio/Starts` table, tagged `Host` and `Guest`. Next to Play, open the **⋮** menu, set **Number of Players** to 2 and **Net Mode** to **Play As Listen Server**, and press Play. Two windows open. Walk in one and watch the other. Movement is shared between players without extra work, because the Character Movement Component handles it: your first multiplayer feature.
 7. Ask Claude to commit, push and open a pull request. On GitHub, read the changes, then click **Merge pull request** ([Trying something risky](../saving-your-work.md#trying-something-risky) has the steps). Back on your PC, switch to `main` and pull.
 
 **Done when:**
