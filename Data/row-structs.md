@@ -1721,6 +1721,875 @@ struct FELONIOUSACTIVITY_API FBodySliderRow : public FTableRowBase
 };
 ```
 
+## Custody/CustodyRows.h
+
+What happens after an arrest: booking, the one phone call, bail, the week out, court, sentences and time inside. The design is [docs/after-the-arrest.md](../docs/after-the-arrest.md). Nothing reads these yet except `Tools/caught.py`, which plays the numbers. They arrive with stage 2, so version one and the one-room demo don't import them, and they move into the Felonious Sim plugin when the custody code is built next to the case file.
+
+```cpp
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Engine/DataTable.h"
+#include "Progression/ProgressionRows.h" // EReleaseStage
+#include "CustodyRows.generated.h"
+
+/** Which part of getting caught a scene belongs to. */
+UENUM(BlueprintType)
+enum class ECustodyPhase : uint8
+{
+	Custody,
+	Court,
+	Prison,
+};
+
+/** Which set a scene plays on. */
+UENUM(BlueprintType)
+enum class ECustodyPlace : uint8
+{
+	Home,
+	Van,
+	BookingHall,
+	HoldingCell,
+	InterviewRoom,
+	Courtroom,
+	PrisonIntake,
+	PrisonUnit,
+	Street,
+};
+
+/** What the one phone call from booking does. */
+UENUM(BlueprintType)
+enum class EPhoneCallEffect : uint8
+{
+	LawyerEarly,
+	BondReady,
+	HomeKept,
+	MoneyOffer,
+	ExtraQuestions,
+	RentWaits,
+	FriendHelps,
+	CrewRunsThings,
+	Comfort,
+	Nothing,
+};
+
+/** Who a way out depends on, besides you. */
+UENUM(BlueprintType)
+enum class EReleaseRouteNeeds : uint8
+{
+	Nothing,
+	Friend,
+	SafetyNet,
+	Crew,
+};
+
+/** Something you spend an appointment on, or something the judge notices by itself. */
+UENUM(BlueprintType)
+enum class EDefenseWorkKind : uint8
+{
+	Appointment,
+	Noticed,
+};
+
+/** What a rung of the sentence ladder is. */
+UENUM(BlueprintType)
+enum class ESentenceKind : uint8
+{
+	Free,
+	Program,
+	Fine,
+	Probation,
+	HouseArrest,
+	County,
+	Prison,
+};
+
+/** Where the sentence starts, or a step up or down from there. */
+UENUM(BlueprintType)
+enum class ESentenceFactorKind : uint8
+{
+	Start,
+	Add,
+};
+
+/** Where an event or a routine happens. */
+UENUM(BlueprintType)
+enum class ECustodyWhere : uint8
+{
+	BailWeek,
+	County,
+	Prison,
+	Parole,
+};
+
+/** How something is got inside. */
+UENUM(BlueprintType)
+enum class ETradeShelf : uint8
+{
+	Canteen,
+	Swap,
+	Contraband,
+};
+
+/** One row of DT_CustodyRules: the numbers for one version of getting caught. The row has the same name as the DT_CaseRules row in play. */
+USTRUCT(BlueprintType)
+struct FELONIOUSACTIVITY_API FCustodyRulesRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	/** Roadmap stage or update that first uses this row. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Custody")
+	EReleaseStage Release = EReleaseStage::Stage2;
+
+	/** In-game days from release to the night before court. Court is the morning after. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Custody")
+	int32 BailWeekDays = 7;
+
+	/** Appointments a full day on bail holds: one in the morning, one in the afternoon. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Custody")
+	int32 AppointmentsPerDay = 2;
+
+	/** Appointments left on the day you get out. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Custody")
+	int32 FirstDayAppointments = 1;
+
+	/** Dollars a day-work appointment pays. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Custody")
+	float OddJobPayUSD = 70.f;
+
+	/** Percent added to bail for each earlier arrest. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Custody")
+	float BailPerPriorPercent = 50.f;
+
+	/** Percent added to bail if you have ever missed court. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Custody")
+	float BailMissedCourtPercent = 100.f;
+
+	/** Percent taken off bail for each tie to the town: a rent paid on time, a job, someone who came to the hearing. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Custody")
+	float BailPerTiePercent = 10.f;
+
+	/** Most percent ties can take off bail. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Custody")
+	float BailMaxTiesPercent = 30.f;
+
+	/** Chance of losing at the end when what is left of the case is exactly at ProbableCauseAt (DT_CaseRules). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Custody")
+	float GuiltyAtProbableCausePercent = 35.f;
+
+	/** Chance of losing when it is at BeyondDoubtAt or above. Straight line in between, and on down below. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Custody")
+	float GuiltyAtBeyondDoubtPercent = 90.f;
+
+	/** The chance never goes under this. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Custody")
+	float GuiltyMinPercent = 5.f;
+
+	/** The chance never goes over this. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Custody")
+	float GuiltyMaxPercent = 97.f;
+
+	/** Points of the judge's view that make one rung down the sentence ladder. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Custody")
+	int32 ViewPointsPerRung = 3;
+
+	/** Most rungs a good view can take off. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Custody")
+	int32 ViewMaxRungsDown = 2;
+
+	/** Below this many points the sentence goes up a rung (the BadView row of DT_SentenceFactors). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Custody")
+	int32 ViewRungUpBelow = -1;
+
+	/** Broken rules that send you back inside until court. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Custody")
+	int32 StrikesToRevoke = 3;
+
+	/** Highest rung a first arrest can reach, whatever adds up, unless the charge is severity 4 or 5. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Custody")
+	int32 FirstArrestMaxRung = 6;
+
+	/** Days after a stay inside before rent that fell due counts as late. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Custody")
+	int32 GraceDaysAfterRelease = 3;
+
+	/** Weeks of rent owed after a stay inside, however long it was. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Custody")
+	float RentWeeksOwedAfterStay = 1.f;
+
+	/** Real minutes of play for each sentenced year. 0 while prison isn't built. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Custody")
+	float PrisonMinutesPerYear = 0.f;
+
+	/** Most real minutes any sentence takes. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Custody")
+	float PrisonMaxMinutes = 0.f;
+
+	/** Percent of a prison sentence served before the first parole hearing. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Custody")
+	float ParoleHearingAtPercent = 0.f;
+
+	/** Designer notes. Not shown to players. */
+	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
+	FString Notes;
+};
+
+/** One row of DT_CustodyScenes: one scene between the arrest and the end of the case, in order. */
+USTRUCT(BlueprintType)
+struct FELONIOUSACTIVITY_API FCustodySceneRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	/** Roadmap stage or update that first uses this row. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Scene")
+	EReleaseStage Release = EReleaseStage::Stage2;
+
+	/** Custody (cuffs to street), Court, or Prison. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Scene")
+	ECustodyPhase Phase = ECustodyPhase::Custody;
+
+	/** Order of play. Unique, with gaps to add scenes between. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Scene")
+	int32 Order = 1;
+
+	/** The set it plays on. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Scene")
+	ECustodyPlace Place = ECustodyPlace::InterviewRoom;
+
+	/** Name on the skip screen and in the playtest log. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Scene")
+	FText DisplayName;
+
+	/** Typical real minutes the first time. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Scene")
+	float FirstMinutes = 0.f;
+
+	/** Typical real minutes after that. 0 is skipped. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Scene")
+	float RepeatMinutes = 0.f;
+
+	/** What the player does with their hands. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Scene")
+	FText YouDo;
+
+	/** What the player decides. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Scene")
+	FText YouChoose;
+
+	/** What comes out of it. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Scene")
+	FText ItChanges;
+
+	/** Designer notes. Not shown to players. */
+	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
+	FString Notes;
+};
+
+/** One row of DT_PhoneCalls: one person you can reach with your one phone call. */
+USTRUCT(BlueprintType)
+struct FELONIOUSACTIVITY_API FPhoneCallRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	/** Roadmap stage or update that first uses this row. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Call")
+	EReleaseStage Release = EReleaseStage::Stage2;
+
+	/** Name, once they pick up. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Call")
+	FText DisplayName;
+
+	/** Row name in DT_Characters, or None. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Call")
+	FName Character = NAME_None;
+
+	/** Number to dial, from 555-0100 to 555-0199 (kept for fiction). Empty for a friend's real call or a crew member. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Call")
+	FString Number;
+
+	/** True if the number is painted on the wall, so nobody has to know it. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Call")
+	bool bOnTheWall = false;
+
+	/** True if the call is recorded. Never for a lawyer. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Call")
+	bool bRecorded = false;
+
+	/** What the call does. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Call")
+	EPhoneCallEffect Effect = EPhoneCallEffect::Nothing;
+
+	/** How much: extra questions, percent off the first payment, dollars or days, depending on Effect. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Call")
+	float EffectAmount = 0.f;
+
+	/** Their first line. Empty for a real friend. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Call")
+	FText WhatTheySay;
+
+	/** What the player reads afterwards. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Call")
+	FText WhatItDoes;
+
+	/** Designer notes. Not shown to players. */
+	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
+	FString Notes;
+};
+
+/** One row of DT_ReleaseRoutes: one way out after the bail hearing. */
+USTRUCT(BlueprintType)
+struct FELONIOUSACTIVITY_API FReleaseRouteRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	/** Roadmap stage or update that first uses this row. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Route")
+	EReleaseStage Release = EReleaseStage::Stage2;
+
+	/** Name on the ways-out screen. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Route")
+	FText DisplayName;
+
+	/** Who it depends on. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Route")
+	EReleaseRouteNeeds Needs = EReleaseRouteNeeds::Nothing;
+
+	/** Percent of the bail paid now. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Route")
+	float PayNowPercent = 0.f;
+
+	/** Percent of the bail paid by the night before court. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Route")
+	float PayLaterPercent = 0.f;
+
+	/** Percent of the bail that comes back when you show up. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Route")
+	float ReturnedPercent = 0.f;
+
+	/** Most serious charge it takes, 1 to 5 (DT_CaseCharges). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Route")
+	int32 MaxSeverity = 5;
+
+	/** Most earlier arrests it takes. 99 takes anyone. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Route")
+	int32 MaxPriors = 99;
+
+	/** False for waiting inside. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Route")
+	bool bGetsYouOut = false;
+
+	/** Real minutes the wait takes. 0 when it gets you out. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Route")
+	float MinutesInside = 0.f;
+
+	/** The line under the name. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Route")
+	FText YouRead;
+
+	/** Designer notes. Not shown to players. */
+	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
+	FString Notes;
+};
+
+/** One row of DT_Conditions: one rule you live under, on bail or on a sentence served at home. */
+USTRUCT(BlueprintType)
+struct FELONIOUSACTIVITY_API FConditionRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	/** Roadmap stage or update that first uses this row. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rule")
+	EReleaseStage Release = EReleaseStage::Stage2;
+
+	/** Name on the rules sheet. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rule")
+	FText DisplayName;
+
+	/** Applies when you, friends, family or the crew paid all of the bail. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rule")
+	bool bPaidInFull = false;
+
+	/** Applies on a bondsman's bond. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rule")
+	bool bBond = false;
+
+	/** Applies on supervised release. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rule")
+	bool bSupervised = false;
+
+	/** Applies in the first-offender program. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rule")
+	bool bProgram = false;
+
+	/** Applies on probation. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rule")
+	bool bProbation = false;
+
+	/** Applies under house arrest. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rule")
+	bool bHouseArrest = false;
+
+	/** Applies on parole. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rule")
+	bool bParole = false;
+
+	/** Times a week it comes up. 0 for a rule that is always on. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rule")
+	int32 TimesPerWeek = 0;
+
+	/** Appointments each time takes. 0 for a call or a rule at home. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rule")
+	int32 Appointments = 0;
+
+	/** Hour it starts, 0 to 23. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rule")
+	int32 FromHour = 0;
+
+	/** Hour it ends, 0 to 23. Smaller than FromHour runs past midnight. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rule")
+	int32 ToHour = 0;
+
+	/** Chance a broken rule is noticed at all. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rule")
+	float NoticedPercent = 100.f;
+
+	/** Strikes for breaking it. As many as StrikesToRevoke sends you straight back in. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rule")
+	int32 StrikesIfBroken = 1;
+
+	/** The line on the rules sheet. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rule")
+	FText YouRead;
+
+	/** What it is in play. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rule")
+	FText HowItPlays;
+
+	/** Designer notes. Not shown to players. */
+	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
+	FString Notes;
+};
+
+/** One row of DT_WeakSpots: what a week's work can do to one kind of evidence. Row names are the kinds in DT_CaseEvidence. */
+USTRUCT(BlueprintType)
+struct FELONIOUSACTIVITY_API FWeakSpotRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	/** Roadmap stage or update that first uses this row. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "WeakSpot")
+	EReleaseStage Release = EReleaseStage::Stage2;
+
+	/** Appointments the work takes. 0 means there is no weak spot, and the file says so. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "WeakSpot")
+	int32 Appointments = 0;
+
+	/** Dollars the work costs. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "WeakSpot")
+	float CostUSD = 0.f;
+
+	/** Share of this kind's strength left after the lawyer argues it, 0 to 1. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "WeakSpot")
+	float KeepsShare = 1.f;
+
+	/** The same, when something from before the arrest helps. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "WeakSpot")
+	float KeepsShareHelped = 1.f;
+
+	/** A Tag in DT_StoryTags that helps if it happened in this run, or None. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "WeakSpot")
+	FString HelpedByEvent;
+
+	/** A DT_Equipment row that helps if it was in the room before the arrest, or None. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "WeakSpot")
+	FName HelpedByItem = NAME_None;
+
+	/** The line in the case file. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "WeakSpot")
+	FText FileNote;
+
+	/** The work, in one line. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "WeakSpot")
+	FText YouDo;
+
+	/** What the player reads when something helped. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "WeakSpot")
+	FText HelpedLine;
+
+	/** Designer notes. Not shown to players. */
+	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
+	FString Notes;
+};
+
+/** One row of DT_DefenseWork: something else to do with an appointment, or something the judge notices. */
+USTRUCT(BlueprintType)
+struct FELONIOUSACTIVITY_API FDefenseWorkRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	/** Roadmap stage or update that first uses this row. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Work")
+	EReleaseStage Release = EReleaseStage::Stage2;
+
+	/** Appointment, or Noticed. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Work")
+	EDefenseWorkKind Kind = EDefenseWorkKind::Appointment;
+
+	/** Name on the door list, or on the judge's sheet. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Work")
+	FText DisplayName;
+
+	/** Appointments it takes. 0 for Noticed. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Work")
+	int32 Appointments = 0;
+
+	/** Dollars it costs. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Work")
+	float CostUSD = 0.f;
+
+	/** Dollars it pays. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Work")
+	float PaysUSD = 0.f;
+
+	/** Points added to the judge's view each time. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Work")
+	int32 ViewPoints = 0;
+
+	/** Most times it counts in one case. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Work")
+	int32 MaxTimes = 1;
+
+	/** Another row that has to be done first, or None. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Work")
+	FName AfterWork = NAME_None;
+
+	/** How many times that row has to be done. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Work")
+	int32 AfterTimes = 0;
+
+	/** What the player does. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Work")
+	FText YouDo;
+
+	/** What the judge's sheet says about it. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Work")
+	FText JudgeLine;
+
+	/** Designer notes. Not shown to players. */
+	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
+	FString Notes;
+};
+
+/** One row of DT_Lawyers: one kind of lawyer. */
+USTRUCT(BlueprintType)
+struct FELONIOUSACTIVITY_API FLawyerRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	/** Roadmap stage or update that first uses this row. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Lawyer")
+	EReleaseStage Release = EReleaseStage::Stage2;
+
+	/** Name on the lawyer screen. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Lawyer")
+	FText DisplayName;
+
+	/** Row in DT_Unlocks that gets you this lawyer, with its price. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Lawyer")
+	FName UnlockRow = NAME_None;
+
+	/** Lines of the case file they have time to explain at the visit. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Lawyer")
+	int32 QuestionsAtVisit = 0;
+
+	/** Weak spots they can argue in one case. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Lawyer")
+	int32 SpotsArgued = 0;
+
+	/** Points they take off the chance of losing at the end. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Lawyer")
+	float GuiltyCutPercent = 0.f;
+
+	/** What the player reads about them. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Lawyer")
+	FText YouRead;
+
+	/** Designer notes. Not shown to players. */
+	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
+	FString Notes;
+};
+
+/** One row of DT_Deals: one offer from the prosecutor. */
+USTRUCT(BlueprintType)
+struct FELONIOUSACTIVITY_API FDealRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	/** Roadmap stage or update that first uses this row. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Deal")
+	EReleaseStage Release = EReleaseStage::Stage2;
+
+	/** Name on the offer. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Deal")
+	FText DisplayName;
+
+	/** Day of the week on bail it is made. 0 is the hearing. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Deal")
+	int32 OfferDay = 0;
+
+	/** Last day it can be taken. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Deal")
+	int32 ExpiresDay = 0;
+
+	/** Rungs off the sentence when the case is under BeyondDoubtAt that day. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Deal")
+	int32 RungsDownWeak = 0;
+
+	/** Rungs off when it is at or over it. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Deal")
+	int32 RungsDownStrong = 0;
+
+	/** Most serious charge it is offered for, 1 to 5. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Deal")
+	int32 MaxSeverity = 5;
+
+	/** True if it asks you to give someone up. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Deal")
+	bool bCooperate = false;
+
+	/** What the prosecutor says. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Deal")
+	FText YouRead;
+
+	/** Designer notes. Not shown to players. */
+	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
+	FString Notes;
+};
+
+/** One row of DT_SentenceLadder: one sentence. When two rows share a rung, the game uses the newest one the stage has that the player qualifies for. */
+USTRUCT(BlueprintType)
+struct FELONIOUSACTIVITY_API FSentenceLadderRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	/** Roadmap stage or update that first uses this row. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Sentence")
+	EReleaseStage Release = EReleaseStage::Stage2;
+
+	/** Step on the ladder, from 0 (dropped). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Sentence")
+	int32 Rung = 0;
+
+	/** What it is. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Sentence")
+	ESentenceKind Kind = ESentenceKind::Free;
+
+	/** Name on the ladder. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Sentence")
+	FText DisplayName;
+
+	/** Most earlier convictions it takes. 99 takes anyone. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Sentence")
+	int32 MaxPriors = 99;
+
+	/** True if it goes on your record. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Sentence")
+	bool bConviction = false;
+
+	/** Dollars to pay, all at once or in parts. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Sentence")
+	float FineUSD = 0.f;
+
+	/** In-game days it lasts. The world outside moves on by this much while you are inside. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Sentence")
+	int32 DaysOutside = 0;
+
+	/** Sentenced years, for prison. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Sentence")
+	float Years = 0.f;
+
+	/** Real minutes of play inside. 0 when you serve it at home. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Sentence")
+	float RealMinutes = 0.f;
+
+	/** What the player reads. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Sentence")
+	FText YouRead;
+
+	/** Designer notes. Not shown to players. */
+	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
+	FString Notes;
+};
+
+/** One row of DT_SentenceFactors: one step in working out the sentence. Every step is shown. */
+USTRUCT(BlueprintType)
+struct FELONIOUSACTIVITY_API FSentenceFactorRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	/** Roadmap stage or update that first uses this row. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Factor")
+	EReleaseStage Release = EReleaseStage::Stage2;
+
+	/** Start for the Severity rows, Add for the rest. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Factor")
+	ESentenceFactorKind Kind = ESentenceFactorKind::Add;
+
+	/** The rung to start on, or steps up (above 0) or down (below 0). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Factor")
+	int32 Rungs = 0;
+
+	/** Most times it counts. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Factor")
+	int32 MaxTimes = 1;
+
+	/** Name beside the step. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Factor")
+	FText DisplayName;
+
+	/** What the player reads. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Factor")
+	FText YouRead;
+
+	/** Designer notes. Not shown to players. */
+	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
+	FString Notes;
+};
+
+/** One row of DT_CustodyEvents: something that happens on bail, in county, in prison or on parole. */
+USTRUCT(BlueprintType)
+struct FELONIOUSACTIVITY_API FCustodyEventRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	/** Roadmap stage or update that first uses this row. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Event")
+	EReleaseStage Release = EReleaseStage::Stage2;
+
+	/** Where it can happen. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Event")
+	ECustodyWhere Where = ECustodyWhere::BailWeek;
+
+	/** Day it always happens on, or 0 to be picked by Weight. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Event")
+	int32 Day = 0;
+
+	/** Hour it starts, 0 to 23. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Event")
+	int32 Hour = 0;
+
+	/** How often it is picked, against the others in the same place. 0 for a fixed day. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Event")
+	float Weight = 0.f;
+
+	/** Dollars on offer, shown as {Pays} in the text. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Event")
+	float PaysUSD = 0.f;
+
+	/** Name in the playtest log. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Event")
+	FText DisplayName;
+
+	/** What the player sees. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Event")
+	FText WhatHappens;
+
+	/** What the player decides. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Event")
+	FText YouChoose;
+
+	/** What comes out of it. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Event")
+	FText ItChanges;
+
+	/** Designer notes. Not shown to players. */
+	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
+	FString Notes;
+};
+
+/** One row of DT_InsideRoutines: something to do with a block of time inside. */
+USTRUCT(BlueprintType)
+struct FELONIOUSACTIVITY_API FInsideRoutineRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	/** Roadmap stage or update that first uses this row. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Routine")
+	EReleaseStage Release = EReleaseStage::Stage2;
+
+	/** County or Prison. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Routine")
+	ECustodyWhere Where = ECustodyWhere::Prison;
+
+	/** Name on the day sheet. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Routine")
+	FText DisplayName;
+
+	/** An inside Source in DT_SkillXp, or None. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Routine")
+	FName PracticeSource = NAME_None;
+
+	/** Soups one block pays. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Routine")
+	float SoupsPerBlock = 0.f;
+
+	/** Days one block takes off a prison sentence. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Routine")
+	float GoodDaysPerBlock = 0.f;
+
+	/** What it gets you close to. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Routine")
+	FText OpensDoor;
+
+	/** What the player does. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Routine")
+	FText YouDo;
+
+	/** Designer notes. Not shown to players. */
+	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
+	FString Notes;
+};
+
+/** One row of DT_InsideTrade: something to buy, swap or hide inside. */
+USTRUCT(BlueprintType)
+struct FELONIOUSACTIVITY_API FInsideTradeRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	/** Roadmap stage or update that first uses this row. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Trade")
+	EReleaseStage Release = EReleaseStage::Stage2;
+
+	/** Canteen, Swap or Contraband. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Trade")
+	ETradeShelf Shelf = ETradeShelf::Canteen;
+
+	/** Its name. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Trade")
+	FText DisplayName;
+
+	/** Price in soups. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Trade")
+	float PriceSoups = 0.f;
+
+	/** Most you can keep. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Trade")
+	int32 MaxHeld = 1;
+
+	/** Chance one cell search finds it. 0 for things you may have. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Trade")
+	float FoundPercent = 0.f;
+
+	/** What the player reads. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Trade")
+	FText YouRead;
+
+	/** Designer notes. Not shown to players. */
+	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
+	FString Notes;
+};
+```
+
 ## Audio/SoundscapeRow.h
 
 What music and background sound plays when. The rules behind the columns are in [the audio direction](../docs/audio/README.md). `SoundGroup` uses `ESoundGroup`, the five volume sliders, which the settings tables use too: keep one copy of that enum, in `UI/SettingsRows.h`, because two with the same name stop the project from building.
