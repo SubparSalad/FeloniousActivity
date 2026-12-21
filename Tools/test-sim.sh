@@ -54,8 +54,8 @@ printf '%s\n' '#include "Growing/PlantModelColumns.h"' '#include "Crafting/Craft
 "$CXX" "${MODEL_FLAGS[@]}" "${INCLUDES[@]}" -fsyntax-only "$BUILD_DIR/ColumnsCheck.cpp"
 # The test files are the slow part of the build, so they compile side by side.
 # They link in this order, which is the order they run: each model's own tests
-# first.
-TEST_FILES=(PlantModelTests SaveTests HeatModelTests EconomyModelTests CraftModelTests TestMain)
+# first, then the week-long playthrough that plays them all together.
+TEST_FILES=(PlantModelTests SaveTests HeatModelTests EconomyModelTests CraftModelTests WeekPlaythroughTests TestMain)
 PIDS=()
 for Tests in "${TEST_FILES[@]}"; do
   "$CXX" "${TEST_FLAGS[@]}" "${INCLUDES[@]}" -c "$SIM/Tests/$Tests.cpp" -o "$BUILD_DIR/$Tests.o" &

@@ -1,15 +1,8 @@
 # Felonious Sim
 
-The game's simulation code: the plant, and the heat that builds up around the player's home. It is a plugin inside the project, so it can grow on its own and be tested without opening Unreal.
+The game's simulation code: the plant, saving and loading, the heat that builds up around the player's home, selling and money, and crafting (trimming, weighing and bagging, and every later recipe). It is a plugin inside the project, so it can grow on its own and be tested without opening Unreal.
 
-**Status:** the plant model and the save code are written and tested (`bash Tools/test-sim.sh`, 56 tests). The Unreal parts (the two components, the data table rows and the save subsystem) have not been built in Unreal yet. The plugin is switched off until build week 5, so it can't break the project before then.
-**Status:** the plant model and the heat model are written and tested (`bash Tools/test-sim.sh`, 61 tests). The Unreal parts (the plant's two components and the data table rows) have not been built in Unreal yet. The plugin is switched off until build week 5, so it can't break the project before then. Heat belongs to demo version 2, so nothing in version one uses it.
-The game's simulation code: the plant, and selling and money. It is a plugin inside the project, so it can grow on its own and be tested without opening Unreal.
-
-**Status:** the plant model and the selling model are written and tested (`bash Tools/test-sim.sh`, 52 tests). The Unreal parts (the three components and the data table rows) have not been built in Unreal yet. The plugin is switched off until build week 5, so it can't break the project before then. The economy component waits for build week 14, when the phone starts buzzing.
-The game's simulation code: the plant, and crafting (trimming, weighing and bagging, and every later recipe). It is a plugin inside the project, so it can grow on its own and be tested without opening Unreal.
-
-**Status:** the plant model and the crafting model are written and tested (`bash Tools/test-sim.sh`, 54 tests). The Unreal parts (the plant's two components and the data table rows) have not been built in Unreal yet, and crafting has no Unreal parts yet: its row structs are in [Data/row-structs.md](../../Data/row-structs.md), and its component comes in build weeks 10 to 12. The plugin is switched off until build week 5, so it can't break the project before then.
+**Status:** the plant, save, heat, selling and crafting code is written and tested (`bash Tools/test-sim.sh`, 135 tests), and a week-long playthrough plays them all together. The Unreal parts (the components, the data table rows and the save subsystem) have not been built in Unreal yet, and crafting has no Unreal parts yet: its row structs are in [Data/row-structs.md](../../Data/row-structs.md), and its component comes in build weeks 10 to 12. The plugin is switched off until build week 5, so it can't break the project before then. Heat belongs to demo version 2, so nothing in version one uses it; the economy component waits for build week 14, when the phone starts buzzing.
 
 ## What's in it
 
@@ -21,17 +14,15 @@ The game's simulation code: the plant, and crafting (trimming, weighing and bagg
 | Plant component | `Public/Growing/PlantGrowthComponent.h` | Goes on the pot Blueprint (`BP_Plant`). Runs the plant on the server and sends every player what the plant looks like. |
 | Batch component | `Public/Growing/ProductBatchComponent.h` | Goes on whatever holds harvested buds (a drying line, a jar). Runs drying and curing, and hands out buds for bagging. |
 | Saving | `Public/Saving/` and `Private/Saving/` | Saves the game as it changes and loads it back, safely, crashes included. The plain C++ part (`SaveStore.h`, `SaveSections.h`) is tested without Unreal; `SaveGameSubsystem.h` connects it to the game. See [Saving.md](Saving.md). |
-| Tests | `Tests/` | Grows every strain for hundreds of in-game days and checks the results, and tests saving and loading (crashes, damaged files, old saves). |
 | Heat model | `Public/Heat/HeatModel.h` and `Private/Heat/HeatModel.cpp` | The rules of heat in plain C++, with no Unreal code: what raises suspicion (smell, light, noise, visitors, sales, the power bill and what people see), how it fades, and what each heat level sets off. Demo version 2. |
 | Heat data rows | `Public/Heat/HeatDataRows.h` | The row types for `DT_HeatEvents` and `DT_HeatLevels`, and the step that copies them into the heat model. |
-| Tests | `Tests/` | Grows every strain for hundreds of in-game days, plays 14-day demo runs with real plants and customers, and checks the results. |
 | Selling model | `Public/Economy/EconomyModel.h` and `Private/Economy/EconomyModel.cpp` | Selling and money in plain C++, with no Unreal code: order texts, the knock at the door, your price and one round of haggling, the cash jar, weekly rent and the day's money. |
 | Economy data rows | `Public/Core/GameRulesRow.h` and `Public/Economy/EconomyDataRows.h` | The row types for `DT_GameRules` and the economy tables, and the types Blueprints see of orders, events and the day's summary. |
 | Economy component | `Public/Economy/EconomyComponent.h` | Goes on the game state. Runs selling and money on the server and sends every player the cash, the price, the open orders and what just happened. |
-| Tests | `Tests/` | Grows every strain for hundreds of in-game days, plays 100 first weeks of selling from seed to rent, and checks the results. |
 | Crafting model | `Public/Crafting/CraftModel.h` and `Private/Crafting/CraftModel.cpp` | The rules of crafting in plain C++: a recipe's hands-on steps each score a number against a target window, add up to a finish from 0 to 1, can set off a hazard if overdone, and give practice toward a skill. Also version one's scale: handfuls, pinches and crumbs onto the pan, a reading rounded to the scale's step, and a sealed bag that keeps its true weight and the batch's report card. |
 | Crafting data checks | `Public/Crafting/CraftModelColumns.h` | The same kind of checks for `DT_Recipes`, `DT_RecipeSteps` and `DT_CraftRules`. |
-| Tests | `Tests/` | Grows every strain for hundreds of in-game days, then trims and bags the harvest hundreds of times, and checks the results. |
+| Tests | `Tests/` | Each model's own tests: grows every strain for hundreds of in-game days, crashes the save at every byte, plays 14-day heat runs and 100 first weeks of selling, and trims and bags hundreds of times. |
+| Week playthrough | `Tests/WeekPlaythroughTests.cpp` | Plays a whole first week of version one through every model at once, with five kinds of simulated player, and checks that no gram or cent goes missing between them and that saving and reloading changes nothing. It prints the week's balance numbers: when the first sale lands in real minutes, the rent, and how much of each day has nothing to do in it. |
 
 The numbers live in CSV files at the top of the repository, never in the code. The plant reads two:
 
@@ -66,6 +57,7 @@ What the tuning tests measured with the real plants and the demo's customers ove
 ### Heat in Unreal (demo version 2)
 
 Only the data rows are written. The heat component comes when version 2 starts, because it hangs off things that don't exist yet: the game clock (build week 4), the shared event list and the selling code. It will hold the heat on the server, tick once per in-game hour (once for each hour skipped by sleeping, in order), take the plant's `On Smell` event and the gear in the room, hear the economy's `VisitorArrived` and `SaleCompleted` events, and turn each day's response into a Blueprint event the level can play.
+
 ## How selling works, in short
 
 The selling model reads `Data/Core/DT_GameRules.csv` (the `VersionOne` row) and `Data/Economy/`: `DT_Customers`, `DT_PackageSizes`, `DT_GradePrices` and `DT_Bills`. It plays features 11 to 16 of [the demo plan](../../docs/one-room-demo.md).
@@ -77,6 +69,7 @@ The selling model reads `Data/Core/DT_GameRules.csv` (the `VersionOne` row) and 
 - **The jar and rent.** Sales go into the jar. The phone reminds you the morning before rent, and rent comes out when its day ends. If the jar is short the run ends with an eviction (`EvictionDaysLate` 0 in version one).
 - **Lines.** Every event names the situation in `Data/Story/DT_Barks.csv` to pick a line from, such as `Haggle` or `Thanks`.
 - **Same seed, same week.** One random stream drives who texts when and who walks, and it is saved, so loading a save can't re-roll a customer walking away. Ticking the clock every minute, every hour or jumping a whole night gives exactly the same result.
+
 ## How crafting works, in short
 
 - **One number per step.** Every hands-on step ends in one number: grams on the pan, the share of clean cuts, how hard you levered. Inside the perfect band it scores 1, at the window's edge 0, and a straight line between.
@@ -87,16 +80,27 @@ The selling model reads `Data/Core/DT_GameRules.csv` (the `VersionOne` row) and 
 
 With the version one numbers, a careful player weighs an exact gram in about 9 taps, an eighth in about 11 and a quarter in about 15.
 
+## The week playthrough, in short
+
+`Tests/WeekPlaythroughTests.cpp` plays demo version one from planting to the morning after the first rent, the way a player would: every in-game hour the plant grows, and every ten in-game minutes the player looks up to water, move the lamp, cut and trim, bag an accepted order, answer a text or open the door. It plays each week 100 times with different random seeds, for five kinds of player:
+
+| Player | Plant care | Trim and bags | Selling |
+| --- | --- | --- | --- |
+| careful | looks every hour, keeps the lamp at its best height | clean trim, exact bags | the phone's starting price, meets hagglers halfway |
+| casual | looks every 3 hours, moves the lamp only when it's clearly wrong | so-so trim, bags within 0.2 g | the same |
+| careless | looks twice a day, leaves the lamp hanging | sloppy trim, rushed bags | the same |
+| impatient | looks every 2 hours, cuts before ripe, sleeps as soon as there's nothing to do | good | the same |
+| pushy | like careful | like careful | $11 a gram and holds the price |
+
+It fails only if the systems disagree: a gram or a cent goes missing between the harvest, the bags, the sales and the jar, a bag the scale calls exact gets a remark at the door, a reload changes the week, or version one shows any heat. The balance numbers it prints are for tuning, and never fail a test.
+
 ## Run the tests on your PC
 
 ```fish
 bash Tools/test-sim.sh
 ```
 
-It needs a C++ compiler, which CachyOS has once `base-devel` is installed (`sudo pacman -S --needed base-devel`). It takes a few seconds and ends with `56 of 56 tests passed.` GitHub runs it on every push too.
-It needs a C++ compiler, which CachyOS has once `base-devel` is installed (`sudo pacman -S --needed base-devel`). It takes a few seconds and ends with `61 of 61 tests passed.` GitHub runs it on every push too.
-It needs a C++ compiler, which CachyOS has once `base-devel` is installed (`sudo pacman -S --needed base-devel`). It takes a few seconds and ends with `52 of 52 tests passed.` GitHub runs it on every push too.
-It needs a C++ compiler, which CachyOS has once `base-devel` is installed (`sudo pacman -S --needed base-devel`). It takes a few seconds and ends with `54 of 54 tests passed.` GitHub runs it on every push too.
+It needs a C++ compiler, which CachyOS has once `base-devel` is installed (`sudo pacman -S --needed base-devel`). It takes under half a minute and ends with `135 of 135 tests passed.` GitHub runs it on every push too.
 
 ## Switch it on in Unreal (build week 5)
 
