@@ -91,6 +91,9 @@ CASE_LINES = ["None", "ReasonableSuspicion", "ProbableCause", "BeyondReasonableD
 CASE_WARRANTS = ["Search", "Arrest"]
 # The money model's signals (Public/Laundering/MoneySignals.h), which DT_CaseFeeds turns into evidence.
 CASE_MONEY_SIGNALS = ["LargeCashReport", "StructuringFlag", "BigCashPurchase", "FrontDoesntAddUp", "LifestyleGap"]
+# What getting caught means (CaseSim::ECaught, after None). Each is a column of
+# DT_CaughtCarryover, so the carryover code can pick its column by name.
+CASE_CAUGHT = ["Warning", "Raid", "Bail", "Jail", "Prison"]
 CRAFT_FAMILIES = ["Product", "Build", "Repair", "Kitchen", "Lab"]
 CRAFT_SKILLS = ["None", "PostHarvest", "Engineering", "Chemistry"]
 # Controls a crafting step can score. Weight is a measurement; the rest are performed.
@@ -1373,6 +1376,11 @@ def check_money(game_rules, money_rules, laws, fronts):
 
 def check_law(game_rules, evidence, feeds, warrants, charges, rules):
     """Links and design rules for the case file's tables in Data/Law (stage 2 and later)."""
+    for outcome in CASE_CAUGHT:
+        if outcome not in OUTCOMES:
+            problem("Tools/check-data.py, CASE_CAUGHT",
+                    f"{outcome} is an outcome of the case file but not a column of DT_CaughtCarryover (OUTCOMES): "
+                    "the carryover code couldn't find what getting caught takes.")
     if game_rules:
         where = "Data/Core/DT_GameRules.csv"
         for name, row in game_rules.items():
