@@ -185,8 +185,8 @@ The 30 placeholder sounds were made by `Tools/make-placeholder-sounds.py` and ar
    | --- | --- |
    | `SC_Cues` | Only the sounds that want an answer: `MS_PhoneBuzz` and the four `MS_Knock_…` |
    | `SC_Effects` | Everything you do with your hands: pouring, snipping, the scale, sealing, cash, doors |
-   | `SC_Background` | Hums, the street, the building, when they come |
-   | `SC_Music`, `SC_Voices` | Empty for now |
+   | `SC_Background`, `SC_Music` | The lamp's hum, the building, the street and 4C's record, when you do Part 5 |
+   | `SC_Voices` | Empty until version 3 |
 
    Keep `SC_Cues` that short. A player may turn everything else down and leave only it on.
 
@@ -220,6 +220,12 @@ Beside each **Play Sound**, call Claude's **Show Sound Caption** with the matchi
 3. If any action feels the same with sound off, it's missing its sound or its sound is too quiet.
 4. **Two players:** the client window hears the knock at the door and the server's pouring, from where they happen.
 5. **Sound captions:** switch them on (Claude says how until the settings screen exists), mute your PC, and play a whole day. You should never miss a text, a knock or a pot that's full.
+
+### Part 5, optional: the building around you
+
+The lamp's hum, the neighbors through the walls, the street, and 4C's record every evening. The files and the table are ready, and it's about an evening's work: [build version one's part](../../audio/README.md#build-version-ones-part-in-unreal). At least bring in the lamp's hum, which leads a new player to the closet.
+
+You can hear a whole day of it now, without Unreal: `python Tools/preview-soundscape.py`.
 
 **If it doesn't work:**
 

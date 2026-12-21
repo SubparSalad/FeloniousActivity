@@ -27,6 +27,7 @@ Every one of these is a number in a CSV in `Data/`. Change one at a time, check,
 | If… | Try changing | In |
 | --- | --- | --- |
 | Your own harvest's first sale comes too late | `RealMinutesPerGameDay`, or `BiologySpeed` in the `VersionOne` row | `Core/DT_GameRules.csv`, `Growing/DT_PlantRules.csv` |
+| The stash jar sale gets a bigger reaction than your own harvest, or rent is too loose | `FrontedProductGrams` in the `VersionOne` row (8 now; 4 moves the first sale to day 2) | `Core/DT_GameRules.csv` |
 | The first rent is never in reach | `StartingCashUSD` (the data notes suggest 70 if careless players get evicted too often), or the rent's `FixedAmountUSD` | `Core/DT_GameRules.csv`, `Economy/DT_Bills.csv` |
 | Rent is too easy | Rent up, or the regulars' `WeeklyBudgetUSD` or `OrdersPerWeek` down | `Economy/DT_Bills.csv`, `Economy/DT_Customers.csv` |
 | Haggling never happens, or always does | `StartingPricePerGramUSD`, or each regular's `PaysPerGramUSD` and `HaggleLimitPerGramUSD` | `Core/DT_GameRules.csv`, `Economy/DT_Customers.csv` |
@@ -73,7 +74,7 @@ The settings are rows in a table, so you build one row widget, not 21 rows.
 | You see | Try |
 | --- | --- |
 | A red warning naming a setting | `Apply Setting` has no case for that row. Give Claude the name |
-| The music, or room and street, slider does nothing | No sound uses that group yet. Set that row's `Version` to 2 in `Data/UI/DT_Settings.csv` and reimport: the slider goes away until there's something to turn down |
+| The music, or room and street, slider does nothing | No sound uses that group yet: they come with [week 22's optional Part 5](weeks-19-22.md#week-22-satisfying-sounds). Until then, set that row's `Version` to 2 in `Data/UI/DT_Settings.csv` and reimport, and the slider goes away |
 | Brightness does nothing | Expected: it's the one setting nobody has been able to confirm in 5.9. The doc has [a second way to try](../../settings-and-accessibility.md#what-hasnt-been-tested) |
 | Fullscreen flickers or goes black | Delete the `WindowMode_Fullscreen` row from `Data/UI/DT_SettingOptions.csv` and reimport. Borderless is enough |
 | One piece of text ignores Text size | It's a plain Text block. Swap it for `WBP_Text` |

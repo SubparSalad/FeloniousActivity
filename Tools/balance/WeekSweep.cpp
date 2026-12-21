@@ -25,6 +25,8 @@ namespace
 		"harvests",           // plants cut this week
 		"first_sale_minute",  // game minute of the first sale, -1 for none
 		"first_sale_real",    // real minutes of play before it (waking time only), -1 for none
+		"own_sale_minute",    // game minute of the first sale from a plant grown in the room, -1 for none
+		"own_sale_real",      // real minutes of play before it, -1 for none
 		"sales",              // bags sold
 		"grams_sold",
 		"money_in_cents",     // cash from sales
@@ -81,6 +83,8 @@ namespace
 			static_cast<double>(Week.Harvests),
 			static_cast<double>(Week.FirstSaleMinute),
 			Week.FirstSaleRealMinutes,
+			static_cast<double>(Week.FirstOwnSaleMinute),
+			Week.FirstOwnSaleRealMinutes,
 			static_cast<double>(Week.Sales),
 			static_cast<double>(Week.GramsSold),
 			static_cast<double>(Week.MoneyIn),

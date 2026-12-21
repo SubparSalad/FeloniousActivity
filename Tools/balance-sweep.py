@@ -99,7 +99,7 @@ def load_targets():
             "source": row["Source"].strip(),
             "means": row["Means"].strip(),
         }
-    for needed in ("FirstSaleRealMinutes", "RentDayRealMinutes"):
+    for needed in ("FirstSaleDay", "OwnSaleRealMinutes", "RentDayRealMinutes"):
         if needed not in targets:
             raise SweepError(f"targets.csv has no {needed} row")
     return targets
@@ -227,8 +227,10 @@ METRICS = [
     ("margin_good", "money left after rent in a good week (1 in 10 weeks did better)"),
     ("first_sale_min", "typical real minutes of play before the first sale, in weeks with one"),
     ("first_sale_day", "typical day of the first sale"),
+    ("own_sale_min", "typical real minutes of play before the first sale from the player's own harvest, in weeks with one"),
+    ("own_sale_day", "typical day of the first sale from the player's own harvest"),
     ("no_sale_pct", "share of weeks with no sale at all"),
-    ("first_sale_target_pct", "share of weeks whose first sale landed inside the target minutes"),
+    ("first_sale_target_pct", "share of weeks that met both first-sale targets: the first sale on the target day, and the first from your own harvest inside the target minutes"),
     ("ripe_minute", "typical game minute the first plant turned ripe (minute 0 is midnight before day 1)"),
     ("harvest_g", "typical weight of the first harvest, in grams"),
     ("harvests", "plants cut in the week, on average"),
@@ -273,8 +275,8 @@ def rounded(value, places):
 def summarize(raw, targets):
     fields = raw["fields"]
     rent = raw["rent_cents"] / 100.0
-    first_low = targets["FirstSaleRealMinutes"]["low"]
-    first_high = targets["FirstSaleRealMinutes"]["high"]
+    day_low, day_high = targets["FirstSaleDay"]["low"], targets["FirstSaleDay"]["high"]
+    own_low, own_high = targets["OwnSaleRealMinutes"]["low"], targets["OwnSaleRealMinutes"]["high"]
     summaries = []
     for weeks in raw["players"].values():
         column = {name: [week[index] for week in weeks] for index, name in enumerate(fields)}
@@ -283,6 +285,10 @@ def summarize(raw, targets):
         margins = [cash / 100.0 - (0.0 if was_paid else rent) for cash, was_paid in zip(column["cash_cents"], paid)]
         sold = [minutes for minutes in column["first_sale_real"] if minutes >= 0]
         sale_days = [math.floor(minute / 1440) + 1 for minute in column["first_sale_minute"] if minute >= 0]
+        own_sold = [minutes for minutes in column["own_sale_real"] if minutes >= 0]
+        own_days = [math.floor(minute / 1440) + 1 for minute in column["own_sale_minute"] if minute >= 0]
+        on_target = sum(1 for first, own in zip(column["first_sale_minute"], column["own_sale_real"])
+                        if first >= 0 and day_low <= math.floor(first / 1440) + 1 <= day_high and own >= 0 and own_low <= own <= own_high)
         ripe = [minute for minute in column["ripe_minute"] if minute >= 0]
         harvest = [grams for grams, minute in zip(column["harvest_grams"], column["harvest_minute"]) if minute >= 0]
         missed = [texts + knocks for texts, knocks in zip(column["texts_missed_asleep"], column["knocks_missed_asleep"])]
@@ -295,8 +301,10 @@ def summarize(raw, targets):
             "margin_good": rounded(percentile(margins, 0.9), 0),
             "first_sale_min": rounded(median(sold), 1) if sold else None,
             "first_sale_day": rounded(median(sale_days), 0) if sale_days else None,
+            "own_sale_min": rounded(median(own_sold), 1) if own_sold else None,
+            "own_sale_day": rounded(median(own_days), 0) if own_days else None,
             "no_sale_pct": rounded(100.0 * (count - len(sold)) / count, 0),
-            "first_sale_target_pct": rounded(100.0 * sum(1 for minutes in sold if first_low <= minutes <= first_high) / count, 0),
+            "first_sale_target_pct": rounded(100.0 * on_target / count, 0),
             "ripe_minute": rounded(median(ripe), 0) if ripe else None,
             "harvest_g": rounded(median(harvest), 1) if harvest else 0.0,
             "harvests": rounded(mean(column["harvests"]), 1),
@@ -456,7 +464,18 @@ def sale_cell(results, key, player, players):
     text = f"{minutes:g} min (day {day})"
     if none:
         text += f", {none}% none"
+    own = metric(results, key, index, "own_sale_min")
+    own_day = metric(results, key, index, "own_sale_day")
+    if (own, own_day) != (minutes, day):
+        text += "; own harvest " + ("none" if own is None else f"{own:g} min (day {own_day})")
     return text
+
+
+def minute_target(target):
+    """'within 45 real minutes' or 'inside the 30 to 45 real minute target'."""
+    if target["low"] <= 0:
+        return f"within {target['high']:g} real minutes"
+    return f"inside the {target['low']:g} to {target['high']:g} real minute target"
 
 
 def lever_findings(lever, values, results, players, targets):
@@ -471,7 +490,8 @@ def lever_findings(lever, values, results, players, targets):
         if rows and all(row == rows[0] for row in rows):
             unchanged.append(player)
     if len(unchanged) == len(players):
-        timing = [results[key][0][METRIC_NAMES.index("first_sale_min")] for key in keys if key in results]
+        timing = [(results[key][0][METRIC_NAMES.index("first_sale_min")], results[key][0][METRIC_NAMES.index("own_sale_min")])
+                  for key in keys if key in results]
         if len(set(timing)) > 1:
             pass  # only real minutes move; said below
         else:
@@ -510,14 +530,23 @@ def lever_findings(lever, values, results, players, targets):
         lines.append(f"{who} {pays} the rent {sentence}.")
 
     careful = players.index("careful") if "careful" in players else 0
-    low, high = targets["FirstSaleRealMinutes"]["low"], targets["FirstSaleRealMinutes"]["high"]
-    first = [results[key][careful][METRIC_NAMES.index("first_sale_min")] if key in results else None for key in keys]
-    if len(set(first)) > 1:
-        inside = [shown[i] for i, minutes in enumerate(first) if minutes is not None and low <= minutes <= high]
-        if inside:
-            lines.append(f"The {players[careful]} player's first sale is inside the {low:g} to {high:g} minute target at {join_range(inside, shown)}.")
+    day_low, day_high = targets["FirstSaleDay"]["low"], targets["FirstSaleDay"]["high"]
+    days = [results[key][careful][METRIC_NAMES.index("first_sale_day")] if key in results else None for key in keys]
+    if len(set(days)) > 1:
+        on_day = [shown[i] for i, day in enumerate(days) if day is not None and day_low <= day <= day_high]
+        when = f"day {day_low:g}" if day_low == day_high else f"days {day_low:g} to {day_high:g}"
+        if on_day:
+            lines.append(f"The {players[careful]} player's first sale comes on {when} at {join_range(on_day, shown)}.")
         else:
-            lines.append(f"The {players[careful]} player's first sale is never inside the {low:g} to {high:g} minute target.")
+            lines.append(f"The {players[careful]} player's first sale never comes on {when}.")
+    own_target = targets["OwnSaleRealMinutes"]
+    own = [results[key][careful][METRIC_NAMES.index("own_sale_min")] if key in results else None for key in keys]
+    if len(set(own)) > 1:
+        inside = [shown[i] for i, minutes in enumerate(own) if minutes is not None and own_target["low"] <= minutes <= own_target["high"]]
+        if inside:
+            lines.append(f"The {players[careful]} player's first sale from their own harvest is {minute_target(own_target)} at {join_range(inside, shown)}.")
+        else:
+            lines.append(f"The {players[careful]} player's first sale from their own harvest is never {minute_target(own_target)}.")
     return lines
 
 
@@ -548,10 +577,12 @@ def write_report(path, levers, values, results, data_problems, players, descript
     write(f"{stamp}. The interactive page, with every pair of numbers changed together, is at `Saved/Balance/week-one.html` after a run.")
     write("")
     write(f"**How to read it.** \"Rent\" cells say in how many of the {weeks} weeks the rent got paid, and the money left in a typical week "
-          "(or how short the jar was). \"First sale\" is the real minutes of play before the first sale in a typical week; "
+          "(or how short the jar was). \"First sale\" is the real minutes of play before the first sale in a typical week, "
+          "and before the first sale from the player's own harvest when that comes later (the stash jar sells first); "
           "sleeping skips time, so a player who goes to bed early gets there in fewer minutes. "
-          f"The targets come from [the demo build order](../one-room-demo.md): {targets['FirstSaleRealMinutes']['means'][0].lower()}"
-          f"{targets['FirstSaleRealMinutes']['means'][1:-1]}, and a first rent that is tight but payable.")
+          f"The targets come from [the demo build order](../one-room-demo.md): {targets['FirstSaleDay']['means'][0].lower()}"
+          f"{targets['FirstSaleDay']['means'][1:-1]}, {targets['OwnSaleRealMinutes']['means'][0].lower()}"
+          f"{targets['OwnSaleRealMinutes']['means'][1:-1]}, and a first rent that is tight but payable.")
     write("")
     write("## The players")
     write("")
@@ -689,7 +720,8 @@ def try_setting(binary, weeks, levers, asked, targets):
     now, tried = summarize(before, targets), summarize(after, targets)
     print(f"\n{describe_setting(levers_by_id, setting)}, against the tables as they stand ({weeks} weeks per player):\n")
     shown = [("rent paid", "rent_paid_pct", "{}%"), ("money left after rent", "margin", "money"),
-             ("first sale, real min", "first_sale_min", "{}"), ("harvest", "harvest_g", "{} g"),
+             ("first sale, real min", "first_sale_min", "{}"), ("own harvest's first sale, real min", "own_sale_min", "{}"),
+             ("harvest", "harvest_g", "{} g"),
              ("unsold at the end", "grams_left", "{} g"), ("idle", "idle_pct", "{}%")]
     width = max(len(label) for label, _, _ in shown)
     for number, player in enumerate(before["players"]):
