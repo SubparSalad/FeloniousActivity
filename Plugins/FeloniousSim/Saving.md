@@ -1,6 +1,6 @@
 # Saving and loading
 
-The save keeps a run going between play sessions: the plant, the harvested buds, the clock, and soon the cash jar, the bags and the heat. It is written for the end-of-day save in build week 20 (feature 16 of the one-room demo plan, and the roadmap's "Sleep to skip time and save"): *after a day, a sleep and a quit, a fresh start shows the plant, jar, product, name and day exactly as you left them.*
+The save keeps a run going between play sessions: the plant, the harvested buds, the clock, and soon the cash jar, the bags and the heat. It is written for the end-of-day save in build week 20 (feature 16 of the [one-room demo plan](../../docs/one-room-demo.md)): *after a day, a sleep and a quit, a fresh start shows the plant, jar, product, name and day exactly as you left them.*
 
 **Status:** the save code is written and tested without Unreal (`bash Tools/test-sim.sh`). The Unreal parts (the save subsystem and the save tick boxes on the pot and the tray) haven't been built in Unreal yet. They stay switched off until week 20.
 
