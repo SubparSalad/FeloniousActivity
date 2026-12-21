@@ -22,7 +22,7 @@ The [one-room demo plan](one-room-demo.md) orders those ideas into six versions.
 - [ ] Weeks 19 to 22: weekly rent; end-of-day summary; sleep to skip time and save; sounds
 - [ ] Weeks 23 to 26: tuning, the fun check and 2 spare weeks
 
-The day's summary shows money in version one. Heat and close calls join it with demo version 2, the first version that has any.
+The day's summary shows money and a line about the plant in version one. Heat and close calls join it with demo version 2, the first version that has any.
 
 **Done when:** selling the first harvest is fun. This is the fun check.
 
@@ -42,13 +42,23 @@ The other 85 kept demo ideas wait for versions 2 to 6, about 44 build weeks in a
 
 *Months 9 to 15.*
 
-Heat and evidence (#6) with smell and noise meters (#231), witnesses (#47, #111), a patrolling cop, a warrant and a raid (#31), then arrest, a short jail scene and bail (#160).
+Heat and evidence (#6) with smell and noise meters (#231), witnesses (#47, #111), a patrolling cop, a warrant and a raid (#31), then arrest, a short jail scene and bail (#160). What the player does from the handcuffs to the end of the case is worked out in [After the arrest](after-the-arrest.md). Stage 2 starts with its 4-week smallest version; all of it is about 9 build weeks.
 
 **Done when:** getting caught feels fair and opens new play (#215).
 
+### The deputy test: one hour as a cop
+
+*About 5 build weeks (3 to 8), around month 15.*
+
+One case at the Halcyon, played alone from the other side of the door (L30): you're the sheriff's deputy, with a tip, a bin, two neighbors (one of them wrong), a judge to convince and one search of the studio. It reuses what stage 2 just built. The [solo cop career design](proposals/solo-cop-career.md#the-first-test-the-other-side-of-the-door) has the pieces and their build weeks. If stage 2 runs more than two months late, skip this test.
+
+**Done when:** three people who haven't seen it play the hour, at least two ask for another case without being prompted, all three can say why the judge said no, and a second try with the stash somewhere else doesn't feel the same.
+
+**Then decide:** plan a solo cop career between Update 3 and Update 4, or leave playing the law to Update 5. Nothing past this test is on the roadmap yet.
+
 ### Stage 3: Playable slice
 
-*Months 15 to 24.*
+*Months 16 to 25.*
 
 One small neighborhood with your home (#156), residents with routines, needs and memory (#8, #21, #242), the phone hub (#157), drying and packaging (#16, #17), one front business (#29), one car (#50), your ledger (#228), a home base room for following the news (#252), a start at 18 with one background (#82), character creation so each player picks their own name and look, a guided first hour (#217), and co-op for up to 4 players with saves that hold (#95, #223).
 
@@ -56,7 +66,7 @@ One small neighborhood with your home (#156), residents with routines, needs and
 
 ### Stage 4: Demo, then Early Access
 
-*Months 24 to 36.*
+*Months 25 to 37.*
 
 A Steam page and a free demo, playtests, then launch with a public roadmap and player votes (#221, #109), controller and Steam Deck (#104), accessibility (#219), difficulty presets (#218), content toggles (#226) and the story's prologue and first act (#192).
 
@@ -78,5 +88,5 @@ Every kept idea not listed here joins the stage of the idea it builds on. The st
 ## Why this order
 
 - **Solo first, server in charge from day one.** Stage 1 is played solo, but it's built the way a server-run game is, because switching co-op on later is far easier than adding it to a finished solo game.
-- **AI cops before player cops.** Player cops need many players, so they arrive after community servers. AI cops cover the law until then.
+- **AI cops before player cops.** Player cops need many players, so they arrive after community servers. AI cops cover the law until then. A solo cop career doesn't need other players, which is why it gets a small test of its own after stage 2.
 - **Community servers, not an MMO.** They start at 32 to 64 players and reach 100 only after a load test with bots passes (#12).

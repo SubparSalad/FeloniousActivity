@@ -1,0 +1,19 @@
+Name,Version,Person,With,Cause,Day,Mood,AfterMinutes,FromHour,ToHour,bTodayOnly,Place,WaitMinutes,IfNoAnswer,Plays,Notes
+Doreen_Welcome,2,Doreen,None,StoryDay,3,Any,0,17.25,17.4,False,Door,30,Tomorrow,Doreen_Door,"Banana bread, half an hour before the evening knocks can start."
+Doreen_Comment,2,Doreen,None,NeighborComment,0,Friendly,0,14.5,15.5,False,Door,30,Note,Comment_,One Comment_<heat event> line. Nobody opens: the same comment comes as a note.
+Doreen_CommentNote,2,Doreen,None,NeighborComment,0,NotFriendly,0,14.5,15.5,False,UnderDoor,0,Leaves,Comment_,The Note version of the same line.
+Doreen_Crowd,2,Doreen,None,ExtraVisitor,0,Friendly,10,18,22.75,True,Door,20,Leaves,Doreen_VisitorsWarm,"Today only: the line counts ""visitors today""."
+Doreen_CrowdNote,2,Doreen,None,ExtraVisitor,0,NotFriendly,10,18,22.75,True,UnderDoor,0,Leaves,Doreen_Warning,"Today only, like Doreen_Crowd."
+Patrol_Slows,2,Deputy,None,PatrolSlowsDown,0,Any,0,15.75,16.25,False,Street,0,Leaves,Heat.Patrol.Slowed,"The car that slows down outside. Doreen's note says this afternoon, so it does."
+Doreen_PatrolNote,2,Doreen,None,PatrolSlowed,0,Friendly,30,16.75,17.75,True,UnderDoor,0,Leaves,Doreen_Lookout,"The first time plays Doreen_Lookout, later times a PatrolSeen line."
+Pruitt_Rent,2,Pruitt,None,RentDue,0,Any,0,16.25,16.6,True,Door,30,Leaves,Visitor.Arrived.Pruitt,"Rent at the door, before the evening. Nobody opens: rent comes out of the jar at midnight, as in version one."
+Inspection_Notice,2,Pruitt,None,InspectionNotice,0,Any,0,8,8.5,False,UnderDoor,0,Leaves,Pruitt_InspectionNotice,"Slid under every door on the floor, one after another. Yours is the second."
+Lobby_Flyer,2,Deputy,None,InspectionNotice,0,Any,0,9.5,10,False,UnderDoor,0,Leaves,Lobby_Flyer,"The tip line flyer, the same morning as the notice."
+Inspection_Visit,2,Pruitt,Inspector,InspectionDay,0,Any,0,10,10,False,Inside,20,OwnKey,Visitor.Arrived.Inspector,"FromHour is InspectionHour in DT_HeatRules. The notice was two days, so if nobody opens Mr. Pruitt uses his key."
+Sal_Leak,2,Repairman,None,PipeBurst,0,Any,60,12.5,13.5,False,Inside,30,Tomorrow,Visitor.Arrived.Repairman,"At least an hour's warning, so MGMT's text can give the {Time}."
+Rival_Card,2,Unknown,None,StoryDay,12,Any,0,4,5,False,UnderDoor,0,Leaves,Rival_Note,Before anyone is up. The player finds it in the morning.
+Deputy_Visit,2,Deputy,None,PoliceKnock,0,Any,0,18.4,21.6,False,Door,30,Note,Heat.Knock.Police,WaitMinutes is KnockHideSeconds in game minutes at the full demo's day length. Nobody opens: his card comes under the door.
+Deputy_Warrant,2,Deputy,None,WarningEnding,0,Any,0,19.1,20.9,False,Inside,0,OwnKey,Heat.Raid.Started,No thirty seconds and no waiting: the run ends here.
+Doreen_AfterWarm,2,Doreen,None,KnockPassed,0,Friendly,5,18.5,23,True,UnderDoor,0,Leaves,Doreen_KnockWarm,A few minutes after the deputy leaves.
+Doreen_AfterCold,2,Doreen,None,KnockPassed,0,NotFriendly,5,18.5,23,True,UnderDoor,0,Leaves,Doreen_KnockCold,A few minutes after the deputy leaves.
+Plumber_Collect,4,Plumber,None,DebtDue,0,Any,0,19.4,21.6,False,Door,30,Tomorrow,Visitor.Arrived.Plumber,He texted that he'll come by tonight.

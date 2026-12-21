@@ -254,7 +254,10 @@ namespace EconomySim
 		AsksCredit,    // an order text asking to pay later
 		CreditRefused, // you said no to credit
 		Referral,      // they're sending a friend
-		Tip            // a tip on top of the price
+		Tip,           // a tip on top of the price
+		StopsTexting,  // their trust fell too low: a last text before they go quiet
+		// Every version. Last, so the values above keep the numbers they had.
+		NoAnswer       // nobody opened the door, so they text (version 3 says GaveUp instead)
 	};
 
 	enum class EEventType : std::uint8_t
@@ -263,7 +266,7 @@ namespace EconomySim
 		OrderDeclined,  // you said no (Line: Declined)
 		OrderExpired,   // nobody answered by the visit time
 		VisitorArrived, // a knock (Line: DoorHello; bFirstVisit on their first ever visit)
-		VisitorLeft,    // gave up knocking, or sent away
+		VisitorLeft,    // gave up knocking (Line: NoAnswer, or GaveUp in version 3), or sent away
 		HaggleStarted,  // a counter-offer (Line: Haggle; Amount is the offer)
 		SaleCompleted,  // cash for a bag (Line: Thanks, MetInMiddle or HeldPays; BagLine: LightBag or HeavyBag)
 		WalkedAway,     // no sale (Line: TooExpensive or HeldLeaves)
@@ -277,7 +280,8 @@ namespace EconomySim
 		Tipped,         // a tip on top of the price (Line: Tip; Amount is the tip)
 		CreditRepaid,   // they paid back what they owed (Amount)
 		Referred,       // they're sending a friend (Line: Referral; Friend is who)
-		Remembered      // a regular will remember this (TrustEvent, TrustChange): for the notebook, the story and debugging
+		Remembered,     // a regular will remember this (TrustEvent, TrustChange): for the notebook, the story and debugging
+		StoppedTexting  // their trust just fell below StopsOrderingBelowTrust: they won't text again unless it recovers (Line: StopsTexting)
 	};
 
 	struct FEvent
@@ -300,6 +304,8 @@ namespace EconomySim
 		double TrustChange = 0.0; // Remembered: how much trust it cost or gained
 		int Friend = -1;          // Referred: index into FSetup::Customers of the friend
 		bool bOnCredit = false;   // OrderTexted and SaleCompleted: on credit (Amount is then owed, not paid)
+		ETrustLevel TrustLevel = ETrustLevel::None; // on a customer's Line or MemoryLine: how they feel about you as they say it
+		float MemoryDetail = 0.f; // beside MemoryLine: the memory's number (FMemory::Detail), such as the bag's grams or minutes waited
 	};
 
 	using FEvents = std::vector<FEvent>;
@@ -338,11 +344,21 @@ namespace EconomySim
 	// Accepts or declines a texted order. Returns false if there is no such order waiting.
 	bool AnswerOrder(FEconomy& Economy, const FSetup& Setup, int OrderId, bool bAccept, FEvents& OutEvents);
 
+	// What the seller's Charm does at the door (SkillSim::CharmFor). All 0, as in version one,
+	// is a seller with no such skill.
+	struct FCharm
+	{
+		float BetterPriceShare = 0.f; // meeting in the middle ends this share higher, never above your price
+		float ReferralBonus = 0.f;    // regulars send friends this much more often (version 3)
+	};
+
 	// Hands a bag through the chain to the customer at the door for this order.
-	EOfferResult OfferBag(FEconomy& Economy, const FSetup& Setup, int OrderId, const FBag& Bag, FEvents& OutEvents);
+	EOfferResult OfferBag(FEconomy& Economy, const FSetup& Setup, int OrderId, const FBag& Bag, FEvents& OutEvents,
+		const FCharm& Charm = FCharm());
 
 	// Answers a counter-offer: hold your price (they may walk) or meet in the middle (they pay).
-	EOfferResult AnswerHaggle(FEconomy& Economy, const FSetup& Setup, int OrderId, EHaggleAnswer Answer, FEvents& OutEvents);
+	EOfferResult AnswerHaggle(FEconomy& Economy, const FSetup& Setup, int OrderId, EHaggleAnswer Answer, FEvents& OutEvents,
+		const FCharm& Charm = FCharm());
 
 	// Closes the door on a customer without selling. Returns false if nobody is there for this order.
 	bool SendAway(FEconomy& Economy, const FSetup& Setup, int OrderId, FEvents& OutEvents);
@@ -367,6 +383,17 @@ namespace EconomySim
 	// (SoldBadBatch, from version 4's mold). Does nothing while memory is off. Returns
 	// the trust change.
 	double RecordTrustEvent(FEconomy& Economy, const FSetup& Setup, int Customer, ETrustEvent Event, float Detail, FEvents& OutEvents);
+
+	// Version 3: how this regular feels about you right now (see ETrustLevel). None while
+	// memory is off, and for anyone who isn't a customer.
+	ETrustLevel TrustLevelOf(const FEconomy& Economy, const FSetup& Setup, int Customer);
+
+	// Version 3: their friend (the customer whose ReferredBy they are) is introduced now, as
+	// if the referral roll had come up, for a story scene that brings the friend in. A
+	// Referred event with no line goes into OutEvents (the scene has its own words). The
+	// friend's first text still comes from a later day. Returns false, changing nothing,
+	// while memory is off, for a customer with no ReferredBy, or one already introduced.
+	bool IntroduceFriend(FEconomy& Economy, const FSetup& Setup, int Friend, FEvents& OutEvents);
 
 	// Days until a bill is due: 0 on the day itself. -1 for no such bill.
 	int DaysUntilDue(const FEconomy& Economy, int Bill);

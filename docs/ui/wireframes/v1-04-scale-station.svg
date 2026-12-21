@@ -28,24 +28,30 @@
 <text x="1310" y="496" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="400" fill="#a3abb7" text-anchor="start" font-style="italic">Sealed bags</text>
 <rect x="1330" y="540" width="190" height="190" rx="10" fill="#d8dde4" stroke="#8f98a5" stroke-width="2"/>
 <rect x="1350" y="640" width="150" height="60" rx="6" fill="#eee7d8" stroke="none" stroke-width="2"/>
-<text x="1425" y="667" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#26221c" text-anchor="middle">Kevin</text>
-<text x="1425" y="690" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="400" fill="#26221c" text-anchor="middle">3.5 g</text>
+<text x="1425" y="667" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="700" fill="#26221c" text-anchor="middle">Kevin</text>
+<text x="1425" y="690" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#26221c" text-anchor="middle">3.5 g</text>
 <rect x="1540" y="540" width="190" height="190" rx="10" fill="#d8dde4" stroke="#8f98a5" stroke-width="2"/>
 <rect x="1560" y="640" width="150" height="60" rx="6" fill="#eee7d8" stroke="none" stroke-width="2"/>
-<text x="1635" y="667" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#26221c" text-anchor="middle">Kevin</text>
-<text x="1635" y="690" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="400" fill="#26221c" text-anchor="middle">7 g</text>
+<text x="1635" y="667" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="700" fill="#26221c" text-anchor="middle">Kevin</text>
+<text x="1635" y="690" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#26221c" text-anchor="middle">7 g</text>
 <rect x="40" y="40" width="620" height="300" rx="14" fill="#101215" stroke="none" stroke-width="2" opacity="0.85"/>
 <text x="70" y="86" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="700" fill="#a7adb6" text-anchor="start">Making</text>
 <rect x="70" y="104" width="178" height="58" rx="10" fill="#2a2e35" stroke="#5c636e" stroke-width="2"/>
-<text x="84" y="140" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="600" fill="#a7adb6" text-anchor="start">1  A gram · 1 g</text>
+<rect x="80" y="116" width="34" height="34" rx="6" fill="#f3f1ec" stroke="none" stroke-width="2"/>
+<text x="97.0" y="140.14" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="700" fill="#26221c" text-anchor="middle">1</text>
+<text x="128" y="142" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="600" fill="#a7adb6" text-anchor="start">1 g</text>
 <rect x="260" y="104" width="178" height="58" rx="10" fill="#2a2e35" stroke="#5c636e" stroke-width="2"/>
-<text x="274" y="140" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="600" fill="#a7adb6" text-anchor="start">2  An eighth · 3.5 g</text>
+<rect x="270" y="116" width="34" height="34" rx="6" fill="#f3f1ec" stroke="none" stroke-width="2"/>
+<text x="287.0" y="140.14" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="700" fill="#26221c" text-anchor="middle">2</text>
+<text x="318" y="142" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="600" fill="#a7adb6" text-anchor="start">3.5 g</text>
 <rect x="450" y="104" width="178" height="58" rx="10" fill="#2a2e35" stroke="#f2b134" stroke-width="4"/>
-<text x="464" y="140" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="600" fill="#f3f1ec" text-anchor="start">3  A quarter · 7 g</text>
+<rect x="460" y="116" width="34" height="34" rx="6" fill="#f3f1ec" stroke="none" stroke-width="2"/>
+<text x="477.0" y="140.14" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="700" fill="#26221c" text-anchor="middle">3</text>
+<text x="508" y="142" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="600" fill="#f3f1ec" text-anchor="start">7 g ✓</text>
 <text x="70" y="210" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="700" fill="#a7adb6" text-anchor="start">Orders to fill</text>
-<text x="70" y="248" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="400" fill="#f3f1ec" text-anchor="start">Lenny · a quarter · around 8 p.m.</text>
-<text x="70" y="284" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="400" fill="#f3f1ec" text-anchor="start">Kai · an eighth · around 9 p.m.</text>
-<text x="70" y="318" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="400" fill="#6b7280" text-anchor="start">Bags made today: 2</text>
+<text x="70" y="248" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="400" fill="#f3f1ec" text-anchor="start">Lenny · a quarter · around 8 p.m.</text>
+<text x="70" y="284" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="400" fill="#f3f1ec" text-anchor="start">Kai · an eighth · around 9 p.m.</text>
+<text x="70" y="318" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#9299a6" text-anchor="start">Bags made today: 2</text>
 <rect x="1220" y="40" width="420" height="150" rx="14" fill="#101215" stroke="none" stroke-width="2" opacity="0.85"/>
 <text x="1250" y="86" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="700" fill="#a7adb6" text-anchor="start">Grab</text>
 <rect x="1250" y="104" width="115" height="56" rx="10" fill="#2a2e35" stroke="#5c636e" stroke-width="2"/>
@@ -55,38 +61,38 @@
 <rect x="1500" y="104" width="115" height="56" rx="10" fill="#2a2e35" stroke="#5c636e" stroke-width="2"/>
 <text x="1557" y="140" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="600" fill="#a7adb6" text-anchor="middle">Crumb</text>
 <rect x="160" y="970" width="1600" height="70" rx="14" fill="#101215" stroke="none" stroke-width="2" opacity="0.85"/>
-<rect x="190" y="988" width="46" height="34" rx="6" fill="#f3f1ec" stroke="none" stroke-width="2"/>
-<text x="213.0" y="1011.12" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="700" fill="#26221c" text-anchor="middle">LMB</text>
-<text x="244" y="1012" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#6b7280" text-anchor="start">/</text>
-<rect x="260" y="988" width="37" height="34" rx="17" fill="#2a2e35" stroke="#f3f1ec" stroke-width="2"/>
-<text x="278.5" y="1011.12" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="700" fill="#f3f1ec" text-anchor="middle">RT</text>
-<text x="309" y="1012" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="400" fill="#f3f1ec" text-anchor="start">Add</text>
-<rect x="373.32" y="988" width="46" height="34" rx="6" fill="#f3f1ec" stroke="none" stroke-width="2"/>
-<text x="396.32" y="1011.12" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="700" fill="#26221c" text-anchor="middle">RMB</text>
-<text x="427.32" y="1012" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#6b7280" text-anchor="start">/</text>
-<rect x="443.32" y="988" width="37" height="34" rx="17" fill="#2a2e35" stroke="#f3f1ec" stroke-width="2"/>
-<text x="461.82" y="1011.12" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="700" fill="#f3f1ec" text-anchor="middle">LT</text>
-<text x="492.32" y="1012" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="400" fill="#f3f1ec" text-anchor="start">Take back</text>
-<rect x="625.28" y="988" width="65" height="34" rx="6" fill="#f3f1ec" stroke="none" stroke-width="2"/>
-<text x="657.78" y="1011.12" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="700" fill="#26221c" text-anchor="middle">Wheel</text>
-<text x="698.28" y="1012" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#6b7280" text-anchor="start">/</text>
-<rect x="714.28" y="988" width="37" height="34" rx="17" fill="#2a2e35" stroke="#f3f1ec" stroke-width="2"/>
-<text x="732.78" y="1011.12" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="700" fill="#f3f1ec" text-anchor="middle">LB</text>
-<rect x="757.28" y="988" width="37" height="34" rx="17" fill="#2a2e35" stroke="#f3f1ec" stroke-width="2"/>
-<text x="775.78" y="1011.12" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="700" fill="#f3f1ec" text-anchor="middle">RB</text>
-<text x="806.28" y="1012" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="400" fill="#f3f1ec" text-anchor="start">Grab size</text>
-<rect x="939.24" y="988" width="75" height="34" rx="6" fill="#f3f1ec" stroke="none" stroke-width="2"/>
-<text x="976.74" y="1011.12" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="700" fill="#26221c" text-anchor="middle">Hold F</text>
-<text x="1022.24" y="1012" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#6b7280" text-anchor="start">/</text>
-<rect x="1038.24" y="988" width="75" height="34" rx="17" fill="#2a2e35" stroke="#f3f1ec" stroke-width="2"/>
-<text x="1075.74" y="1011.12" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="700" fill="#f3f1ec" text-anchor="middle">Hold A</text>
-<text x="1125.24" y="1012" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="400" fill="#f3f1ec" text-anchor="start">Seal bag</text>
-<rect x="1246.76" y="988" width="46" height="34" rx="6" fill="#f3f1ec" stroke="none" stroke-width="2"/>
-<text x="1269.76" y="1011.12" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="700" fill="#26221c" text-anchor="middle">Esc</text>
-<text x="1300.76" y="1012" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#6b7280" text-anchor="start">/</text>
-<rect x="1316.76" y="988" width="34" height="34" rx="17" fill="#2a2e35" stroke="#f3f1ec" stroke-width="2"/>
-<text x="1333.76" y="1011.12" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="700" fill="#f3f1ec" text-anchor="middle">B</text>
-<text x="1362.76" y="1012" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="400" fill="#f3f1ec" text-anchor="start">Step away</text>
+<rect x="190" y="988" width="49" height="34" rx="6" fill="#f3f1ec" stroke="none" stroke-width="2"/>
+<text x="214.5" y="1012.14" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="700" fill="#26221c" text-anchor="middle">LMB</text>
+<text x="247" y="1012" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#9299a6" text-anchor="start">/</text>
+<rect x="263" y="988" width="38" height="34" rx="17" fill="#2a2e35" stroke="#f3f1ec" stroke-width="2"/>
+<text x="282.0" y="1012.14" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="700" fill="#f3f1ec" text-anchor="middle">RT</text>
+<text x="313" y="1012" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="400" fill="#f3f1ec" text-anchor="start">Add</text>
+<rect x="377.32" y="988" width="49" height="34" rx="6" fill="#f3f1ec" stroke="none" stroke-width="2"/>
+<text x="401.82" y="1012.14" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="700" fill="#26221c" text-anchor="middle">RMB</text>
+<text x="434.32" y="1012" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#9299a6" text-anchor="start">/</text>
+<rect x="450.32" y="988" width="38" height="34" rx="17" fill="#2a2e35" stroke="#f3f1ec" stroke-width="2"/>
+<text x="469.32" y="1012.14" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="700" fill="#f3f1ec" text-anchor="middle">LT</text>
+<text x="500.32" y="1012" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="400" fill="#f3f1ec" text-anchor="start">Take back</text>
+<rect x="633.28" y="988" width="72" height="34" rx="6" fill="#f3f1ec" stroke="none" stroke-width="2"/>
+<text x="669.28" y="1012.14" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="700" fill="#26221c" text-anchor="middle">Wheel</text>
+<text x="713.28" y="1012" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#9299a6" text-anchor="start">/</text>
+<rect x="729.28" y="988" width="38" height="34" rx="17" fill="#2a2e35" stroke="#f3f1ec" stroke-width="2"/>
+<text x="748.28" y="1012.14" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="700" fill="#f3f1ec" text-anchor="middle">LB</text>
+<rect x="773.28" y="988" width="38" height="34" rx="17" fill="#2a2e35" stroke="#f3f1ec" stroke-width="2"/>
+<text x="792.28" y="1012.14" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="700" fill="#f3f1ec" text-anchor="middle">RB</text>
+<text x="823.28" y="1012" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="400" fill="#f3f1ec" text-anchor="start">Grab size</text>
+<rect x="956.24" y="988" width="83" height="34" rx="6" fill="#f3f1ec" stroke="none" stroke-width="2"/>
+<text x="997.74" y="1012.14" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="700" fill="#26221c" text-anchor="middle">Hold F</text>
+<text x="1047.24" y="1012" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#9299a6" text-anchor="start">/</text>
+<rect x="1063.24" y="988" width="83" height="34" rx="17" fill="#2a2e35" stroke="#f3f1ec" stroke-width="2"/>
+<text x="1104.74" y="1012.14" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="700" fill="#f3f1ec" text-anchor="middle">Hold A</text>
+<text x="1158.24" y="1012" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="400" fill="#f3f1ec" text-anchor="start">Seal bag</text>
+<rect x="1279.76" y="988" width="49" height="34" rx="6" fill="#f3f1ec" stroke="none" stroke-width="2"/>
+<text x="1304.26" y="1012.14" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="700" fill="#26221c" text-anchor="middle">Esc</text>
+<text x="1336.76" y="1012" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#9299a6" text-anchor="start">/</text>
+<rect x="1352.76" y="988" width="34" height="34" rx="17" fill="#2a2e35" stroke="#f3f1ec" stroke-width="2"/>
+<text x="1369.76" y="1012.14" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="700" fill="#f3f1ec" text-anchor="middle">B</text>
+<text x="1398.76" y="1012" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="400" fill="#f3f1ec" text-anchor="start">Step away</text>
 <circle cx="960.0" cy="640" r="5" fill="#f3f1ec" stroke="none" stroke-width="2" opacity="0.8"/>
 <line x1="1180" y1="470" x2="1120" y2="530" stroke="#e0457b" stroke-width="3"/>
 <circle cx="1120" cy="530" r="6" fill="#e0457b" stroke="none" stroke-width="2"/>

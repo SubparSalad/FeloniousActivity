@@ -151,7 +151,7 @@ PR numbers say where the work landed.
 | Thirty seconds to hide | #273 | Demo version 2 | Simulated: the police knock is a heat response in `DT_HeatLevels` (PR 8). The hiding itself is designed. |
 | Booking, a night in a cell and bail | #160 | Stage 2 | Designed |
 | You see exactly what gave you away | #215, demo version 2's goal | Demo version 2 as the caught ending, stage 2 as the discovery screen | Simulated and written: the heat marks are the list (PR 8), and the caught ending names the cause (PR 14) |
-| You walk out on bail | #121, #214, #215 | Stage 2 | Designed only in outline. What you can do while out on bail needs designing before stage 2 is built, since courts wait for Update 3. |
+| You walk out on bail | #121, #214, #215 | Stage 2 | Designed in detail, not built: a week out with your own case file, in [After the arrest](../after-the-arrest.md). The trial you play waits for Update 3. |
 | Water, lamp height, health in the leaves | #254, #269, #255 | Demo version 1 | Simulated: plant model and tests (merged) |
 | A harvest cut early weighs less | #195 | Demo version 1 | Simulated (merged) |
 | Trim over a tray, weigh a pinch at a time | #195, #68 | Demo version 1 | Simulated: crafting rules for the trim and the scale (PR 13) |

@@ -80,7 +80,9 @@ namespace EconomySim
 			{
 				return;
 			}
-			const double Change = Remember(RegularOf(Economy, Customer), Setup.Trust, Event, Economy.Minute, Detail);
+			FRegular& Regular = RegularOf(Economy, Customer);
+			const double Before = Regular.Trust;
+			const double Change = Remember(Regular, Setup.Trust, Event, Economy.Minute, Detail);
 			FEvent Out;
 			Out.Type = EEventType::Remembered;
 			Out.Minute = Economy.Minute;
@@ -88,6 +90,20 @@ namespace EconomySim
 			Out.TrustEvent = Event;
 			Out.TrustChange = Change;
 			OutEvents.push_back(Out);
+
+			// That was the last straw: a goodbye text, once each time trust falls past the point
+			// where they stop texting (WillText), instead of going quiet without a word.
+			const double Stops = static_cast<double>(Setup.Trust.Rules.StopsOrderingBelowTrust);
+			if (Regular.bIntroduced && Before >= Stops && Regular.Trust < Stops)
+			{
+				FEvent Goodbye;
+				Goodbye.Type = EEventType::StoppedTexting;
+				Goodbye.Minute = Economy.Minute;
+				Goodbye.Customer = Customer;
+				Goodbye.Line = ELine::StopsTexting;
+				Regulars::StampLevel(Economy, Setup, Goodbye);
+				OutEvents.push_back(Goodbye);
+			}
 		}
 
 		// Puts the line of the memory that colors this moment, if any, on the event.
@@ -101,6 +117,8 @@ namespace EconomySim
 			const FTrustEventRule& Rule = Setup.Trust.Rule(Memory->Event);
 			Event.MemoryLine = bAtDoor ? Rule.DoorLine : Rule.OrderLine;
 			Event.TrustEvent = Memory->Event;
+			Event.MemoryDetail = Memory->Detail;
+			Regulars::StampLevel(Economy, Setup, Event);
 			const int Day = DayOf(Economy.Minute);
 			(bAtDoor ? Memory->LastSaidAtDoorDay : Memory->LastSaidInTextDay) = Day;
 		}
@@ -117,10 +135,69 @@ namespace EconomySim
 			}
 			return -1;
 		}
+
+		// The referrer sends their friend: from a later day the friend may text, starting
+		// warmer if the referrer is happy with you, colder if not.
+		void Introduce(FEconomy& Economy, const FSetup& Setup, int Referrer, int Friend, int OrderId, ELine Line, FEvents& OutEvents)
+		{
+			const double ReferrerTrust = RegularOf(Economy, Referrer).Trust;
+			FRegular& Sent = RegularOf(Economy, Friend);
+			Sent.bIntroduced = true;
+			Sent.IntroducedDay = std::max(DayOf(Economy.Minute) + 1, Setup.Customers[static_cast<size_t>(Friend)].FirstDay);
+			Sent.Trust = std::clamp(StartingTrust(Setup, Friend)
+				+ static_cast<double>(Setup.Trust.Rules.ReferralTrustShare) * (ReferrerTrust - StartingTrust(Setup, Referrer)), 0.0, MaxTrust);
+			FEvent Event;
+			Event.Type = EEventType::Referred;
+			Event.Minute = Economy.Minute;
+			Event.OrderId = OrderId;
+			Event.Customer = Referrer;
+			Event.Friend = Friend;
+			Event.Line = Line;
+			Regulars::StampLevel(Economy, Setup, Event);
+			OutEvents.push_back(Event);
+		}
 	}
 
 	// -----------------------------------------------------------------------
 	// The memory itself
+
+	const char* TrustLevelName(ETrustLevel Level)
+	{
+		switch (Level)
+		{
+		case ETrustLevel::Wary:  return "Wary";
+		case ETrustLevel::Loyal: return "Loyal";
+		case ETrustLevel::None:
+		default:                 return "";
+		}
+	}
+
+	double MemoryDetailInPlainUnits(ETrustEvent Event, float Detail)
+	{
+		if (!std::isfinite(Detail))
+		{
+			return 0.0;
+		}
+		switch (Event)
+		{
+		case ETrustEvent::FairWeight:
+		case ETrustEvent::LightBag:
+		case ETrustEvent::HeavyBag:        // grams
+		case ETrustEvent::OnTime:
+		case ETrustEvent::Late:
+		case ETrustEvent::MissedMeeting:
+		case ETrustEvent::SlowReply:       // minutes
+		case ETrustEvent::BetterThanUsual:
+		case ETrustEvent::WorseThanUsual:  // the grade's number
+			return static_cast<double>(Detail);
+		case ETrustEvent::PriceBelowUsual:
+		case ETrustEvent::PriceAboveUsual: // cents per gram, as dollars
+		case ETrustEvent::GaveCredit:      // cents, as dollars
+			return static_cast<double>(Detail) / static_cast<double>(CentsPerDollar);
+		default:
+			return 0.0;
+		}
+	}
 
 	const char* TrustEventName(ETrustEvent Event)
 	{
@@ -318,6 +395,14 @@ namespace EconomySim
 		TrustLevel("TipFromTrust", Rules.TipFromTrust);
 		TrustLevel("ReferralFromTrust", Rules.ReferralFromTrust);
 		TrustLevel("CreditFromTrust", Rules.CreditFromTrust);
+		if (!(Rules.WaryBelowStart >= 0.f && Rules.WaryBelowStart <= 100.f))
+		{
+			Problems.push_back(Where + "WaryBelowStart is trust points below a regular's StartingTrust, from 0 to 100");
+		}
+		if (!(Rules.LoyalAboveStart >= 0.f && Rules.LoyalAboveStart <= 100.f))
+		{
+			Problems.push_back(Where + "LoyalAboveStart is trust points above a regular's StartingTrust, from 0 to 100");
+		}
 		if (!(Rules.TipChanceAtFullTrust >= 0.f && Rules.TipChanceAtFullTrust <= 1.f))
 		{
 			Problems.push_back(Where + "TipChanceAtFullTrust is a chance, from 0 to 1");
@@ -485,7 +570,6 @@ namespace EconomySim
 
 		void SendWaitingText(FEconomy& Economy, const FSetup& Setup, FOrder& Order, FEvents& OutEvents)
 		{
-			(void)Setup;
 			Order.bWaitingSent = true;
 			FEvent Event;
 			Event.Type = EEventType::WaitingAtDoor;
@@ -495,6 +579,7 @@ namespace EconomySim
 			Event.Package = Order.Package;
 			Event.VisitMinute = Order.VisitMinute;
 			Event.Line = ELine::Waiting;
+			StampLevel(Economy, Setup, Event);
 			OutEvents.push_back(Event);
 		}
 
@@ -513,6 +598,7 @@ namespace EconomySim
 				return;
 			}
 			OutEvents.back().Line = ELine::GaveUp;
+			StampLevel(Economy, Setup, OutEvents.back());
 			const float Waited = static_cast<float>(Economy.Minute - Order.KnockMinute);
 			Record(Economy, Setup, Order.Customer, ETrustEvent::MissedMeeting, Waited, OutEvents);
 		}
@@ -559,7 +645,7 @@ namespace EconomySim
 			}
 		}
 
-		void OnSale(FEconomy& Economy, const FSetup& Setup, const FOrder& Order, FCents Price, FEvents& OutEvents)
+		void OnSale(FEconomy& Economy, const FSetup& Setup, const FOrder& Order, FCents Price, float ReferralBonus, FEvents& OutEvents)
 		{
 			if (!Setup.Trust.bEnabled || !IsCustomer(Setup, Order.Customer))
 			{
@@ -657,6 +743,7 @@ namespace EconomySim
 							Event.Customer = Customer;
 							Event.Amount = Tip;
 							Event.Line = ELine::Tip;
+							StampLevel(Economy, Setup, Event);
 							OutEvents.push_back(Event);
 						}
 					}
@@ -671,23 +758,11 @@ namespace EconomySim
 				const double Weekly = static_cast<double>(Row.ReferralChancePerWeek)
 					* std::max(0.0, TrustScale(Regular.Trust, StartingTrust(Setup, Customer), 0.0, static_cast<double>(Rules.ReferralAtFullTrust)))
 					+ WordOfMouth(Regular, Setup.Trust, Economy.Minute);
-				const double PerSale = std::clamp(Weekly / std::max(1.0, static_cast<double>(Row.OrdersPerWeek)), 0.0, 1.0);
+				const double Charm = std::isfinite(ReferralBonus) && ReferralBonus > 0.f ? 1.0 + static_cast<double>(ReferralBonus) : 1.0;
+				const double PerSale = std::clamp(Weekly * Charm / std::max(1.0, static_cast<double>(Row.OrdersPerWeek)), 0.0, 1.0);
 				if (RandomUnit(Economy.RegularsRandomState) < PerSale)
 				{
-					FRegular& Sent = RegularOf(Economy, Friend);
-					Sent.bIntroduced = true;
-					Sent.IntroducedDay = std::max(DayOf(Economy.Minute) + 1, Setup.Customers[static_cast<size_t>(Friend)].FirstDay);
-					// A happy regular's friend starts warmer; an unhappy one's, colder.
-					Sent.Trust = std::clamp(StartingTrust(Setup, Friend)
-						+ static_cast<double>(Rules.ReferralTrustShare) * (Regular.Trust - StartingTrust(Setup, Customer)), 0.0, MaxTrust);
-					FEvent Event;
-					Event.Type = EEventType::Referred;
-					Event.Minute = Economy.Minute;
-					Event.OrderId = Order.Id;
-					Event.Customer = Customer;
-					Event.Friend = Friend;
-					Event.Line = ELine::Referral;
-					OutEvents.push_back(Event);
+					Introduce(Economy, Setup, Customer, Friend, Order.Id, ELine::Referral, OutEvents);
 				}
 			}
 		}
@@ -707,6 +782,14 @@ namespace EconomySim
 					Regular.bAskedCreditThisWeek = false;
 				}
 				ForgetFaded(Regular, Setup.Trust, Economy.Minute);
+			}
+		}
+
+		void StampLevel(const FEconomy& Economy, const FSetup& Setup, FEvent& Event)
+		{
+			if (Event.Line != ELine::None || !Event.MemoryLine.empty())
+			{
+				Event.TrustLevel = TrustLevelOf(Economy, Setup, Event.Customer);
 			}
 		}
 
@@ -750,6 +833,40 @@ namespace EconomySim
 		}
 		const size_t Before = OutEvents.size();
 		Record(Economy, Setup, Customer, Event, Detail, OutEvents);
-		return OutEvents.size() > Before ? OutEvents.back().TrustChange : 0.0;
+		return OutEvents.size() > Before ? OutEvents[Before].TrustChange : 0.0; // the Remembered event (a goodbye may follow it)
+	}
+
+	ETrustLevel TrustLevelOf(const FEconomy& Economy, const FSetup& Setup, int Customer)
+	{
+		if (!Setup.Trust.bEnabled || !IsCustomer(Setup, Customer) || Customer >= static_cast<int>(Economy.Regulars.size()))
+		{
+			return ETrustLevel::None;
+		}
+		const double Trust = RegularOf(Economy, Customer).Trust;
+		const double Starting = StartingTrust(Setup, Customer);
+		if (Trust < Starting - static_cast<double>(Setup.Trust.Rules.WaryBelowStart))
+		{
+			return ETrustLevel::Wary;
+		}
+		if (Trust > Starting + static_cast<double>(Setup.Trust.Rules.LoyalAboveStart))
+		{
+			return ETrustLevel::Loyal;
+		}
+		return ETrustLevel::None;
+	}
+
+	bool IntroduceFriend(FEconomy& Economy, const FSetup& Setup, int Friend, FEvents& OutEvents)
+	{
+		if (Economy.bEvicted || !Setup.Trust.bEnabled || !IsCustomer(Setup, Friend) || Friend >= static_cast<int>(Economy.Regulars.size()))
+		{
+			return false;
+		}
+		const int Referrer = Setup.Customers[static_cast<size_t>(Friend)].ReferredBy;
+		if (!IsCustomer(Setup, Referrer) || Referrer >= static_cast<int>(Economy.Regulars.size()) || RegularOf(Economy, Friend).bIntroduced)
+		{
+			return false;
+		}
+		Introduce(Economy, Setup, Referrer, Friend, 0, ELine::None, OutEvents);
+		return true;
 	}
 }
