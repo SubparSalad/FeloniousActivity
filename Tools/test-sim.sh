@@ -41,23 +41,26 @@ echo "Building with $("$CXX" --version | head -n 1)..."
 # The models and the save code, built exactly as Unreal builds them.
 MODEL_OBJECTS=()
 for Model in Growing/PlantModel Crafting/CraftModel Economy/EconomyModel Heat/HeatModel \
-  Laundering/LaunderingModel Case/CaseModel Saving/SaveFields Saving/SaveStore Saving/SaveSections Saving/EconomySaveSections Saving/HeatSaveSections Saving/ProductSaveSections; do
+  Laundering/LaunderingModel Case/CaseModel \
+  Progression/SkillModel Progression/SkillHooks Progression/Carryover \
+  Saving/SaveFields Saving/SaveStore Saving/SaveSections Saving/EconomySaveSections Saving/HeatSaveSections Saving/ProductSaveSections; do
   "$CXX" "${MODEL_FLAGS[@]}" "${INCLUDES[@]}" -c "$SIM/Source/FeloniousSim/Private/$Model.cpp" -o "$BUILD_DIR/$(basename "$Model").o"
   MODEL_OBJECTS+=("$BUILD_DIR/$(basename "$Model").o")
 done
 # The column checks are shared with Unreal too, so they get the strict build as well.
 printf '%s\n' '#include "Growing/PlantModelColumns.h"' '#include "Crafting/CraftModelColumns.h"' '#include "Heat/HeatModel.h"' \
-  '#include "Case/CaseModel.h"' \
+  '#include "Case/CaseModel.h"' '#include "Progression/SkillModelColumns.h"' \
   'int main() { int N = 0; const auto Count = [&N](const char*, const char*) { ++N; };' \
   '  PlantSim::ValidateRules(PlantSim::FRules{}, Count); PlantSim::ValidateStrain(PlantSim::FStrain{}, Count);' \
   '  CraftSim::ValidateRules(CraftSim::FRules{}, Count); CraftSim::ValidateRecipe(CraftSim::FRecipe{}, Count);' \
+  '  SkillSim::ValidateRules(SkillSim::FRules{}, Count);' \
   '  HeatSim::ValidateData(HeatSim::FData{}, Count); CaseSim::ValidateData(CaseSim::FData{}, Count); return N > 0 ? 0 : 1; }' \
   > "$BUILD_DIR/ColumnsCheck.cpp"
 "$CXX" "${MODEL_FLAGS[@]}" "${INCLUDES[@]}" -fsyntax-only "$BUILD_DIR/ColumnsCheck.cpp"
 # The test files are the slow part of the build, so they compile side by side.
 # They link in this order, which is the order they run: each model's own tests
 # first, then the week-long playthrough that plays them all together.
-TEST_FILES=(PlantModelTests SaveTests HeatModelTests HeatSaveTests ProductSaveTests EconomyModelTests EconomySaveTests CraftModelTests LaunderingModelTests CaseModelTests WeekPlaythroughTests TestMain)
+TEST_FILES=(PlantModelTests SaveTests HeatModelTests HeatSaveTests ProductSaveTests EconomyModelTests EconomySaveTests CraftModelTests LaunderingModelTests CaseModelTests SkillModelTests WeekPlaythroughTests TestMain)
 PIDS=()
 for Tests in "${TEST_FILES[@]}"; do
   "$CXX" "${TEST_FLAGS[@]}" "${INCLUDES[@]}" -c "$SIM/Tests/$Tests.cpp" -o "$BUILD_DIR/$Tests.o" &

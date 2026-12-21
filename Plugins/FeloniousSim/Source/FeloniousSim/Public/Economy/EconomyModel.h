@@ -291,8 +291,11 @@ namespace EconomySim
 	// Accepts or declines a texted order. Returns false if there is no such order waiting.
 	bool AnswerOrder(FEconomy& Economy, const FSetup& Setup, int OrderId, bool bAccept, FEvents& OutEvents);
 
-	// Hands a bag through the chain to the customer at the door for this order.
-	EOfferResult OfferBag(FEconomy& Economy, const FSetup& Setup, int OrderId, const FBag& Bag, FEvents& OutEvents);
+	// Hands a bag through the chain to the customer at the door for this order. BetterPriceShare
+	// is the seller's Charm (SkillSim::FPerks): if they haggle, meeting in the middle ends this
+	// share higher, never above your price. 0, as in version one, is the plain middle.
+	EOfferResult OfferBag(FEconomy& Economy, const FSetup& Setup, int OrderId, const FBag& Bag, FEvents& OutEvents,
+		float BetterPriceShare = 0.f);
 
 	// Answers a counter-offer: hold your price (they may walk) or meet in the middle (they pay).
 	EOfferResult AnswerHaggle(FEconomy& Economy, const FSetup& Setup, int OrderId, EHaggleAnswer Answer, FEvents& OutEvents);
