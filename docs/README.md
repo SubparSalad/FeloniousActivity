@@ -26,6 +26,7 @@ The design docs are private for now, so these links open only for the project's 
 | [Roadmap](roadmap.md) | The release order and what "done" means at each stage. |
 | [One-room demo build order](one-room-demo.md) | Stage 1 feature by feature, in build order, with the test that says each one is done. |
 | [The first ten minutes](first-ten-minutes.md) | How version one teaches itself: the first frame, beat by beat, how each control is introduced, what a player who ignores everything sees, and how a second player is brought in. |
+| [Studio layout](level/studio-layout.md) | The one-room demo's level: a measured floor plan of the studio and the hallway, every gray box with the numbers to type into the editor, the window view, sight lines from the door, hiding spots for later versions, the lighting plan and the day's walking routes. Checked and drawn by `python Tools/make-studio-plan.py`, with a [step-by-step blockout guide](level/studio-blockout.md) for week 3. |
 | [Screens and HUD](ui/README.md) | Every screen of the one-room demo: wireframes, the data each shows, keyboard and gamepad keys, and how to build it in Unreal's UMG. |
 | [Content rules](content-rules.md) | The ten rules every feature must pass. Check before adding content. |
 | [Multiplayer plan](multiplayer.md) | How co-op is networked: what lives on the server, how the plant, selling, cash, saves, bagging and heat reach every player, joining and leaving, crew saves, hosting on Linux and Steam, and the replication mistakes to avoid. |
