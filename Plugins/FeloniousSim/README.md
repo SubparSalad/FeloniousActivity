@@ -2,7 +2,7 @@
 
 The game's simulation code: the plant, saving and loading, the heat that builds up around the player's home, selling and money, crafting (trimming, weighing and bagging, and every later recipe), money washing for stage 3 (dirty and clean money, a front business, the Cover meter and the money signals police notice), and the case file for stage 2 (the case police build from evidence, the warrants a judge signs, and what an arrest hands on to court). It is a plugin inside the project, so it can grow on its own and be tested without opening Unreal.
 
-**Status:** the plant, save, heat, selling, crafting, money-washing and case file code is written and tested (`bash Tools/test-sim.sh`, 244 tests), and a week-long playthrough plays them all together. The Unreal parts (the components, the data table rows and the save subsystem) have not been built in Unreal yet, and crafting has no Unreal parts yet: its row structs are in [Data/row-structs.md](../../Data/row-structs.md), and its component comes in build weeks 10 to 12. The plugin is switched off until build week 5, so it can't break the project before then. Heat belongs to demo version 2, so nothing in version one uses it; the economy component waits for build week 14, when the phone starts buzzing. Money washing belongs to the stage 3 slice and is switched off in every one-room demo preset; it has no Unreal parts yet. The case file belongs to stage 2 and is switched off in every one-room demo preset too; its data rows are written, its component isn't.
+**Status:** the plant, save, heat, selling, crafting, money-washing and case file code is written and tested (`bash Tools/test-sim.sh`, 246 tests), and a week-long playthrough plays them all together. The Unreal parts (the components, the data table rows and the save subsystem) have not been built in Unreal yet, and crafting has no Unreal parts yet: its row structs are in [Data/row-structs.md](../../Data/row-structs.md), and its component comes in build weeks 10 to 12. The plugin is switched off until build week 5, so it can't break the project before then. Heat belongs to demo version 2, so nothing in version one uses it; the economy component waits for build week 14, when the phone starts buzzing. Money washing belongs to the stage 3 slice and is switched off in every one-room demo preset; it has no Unreal parts yet. The case file belongs to stage 2 and is switched off in every one-room demo preset too; its data rows are written, its component isn't.
 
 ## What's in it
 
@@ -134,6 +134,8 @@ Only the data rows are written (`Public/Case/CaseDataRows.h`; `BuildCaseData` co
 | impatient | looks every 2 hours, cuts before ripe, sleeps as soon as there's nothing to do | good | the same |
 | pushy | like careful | like careful | $11 a gram and holds the price |
 
+It also plays the changes weighed in [the quiet opening days proposal](../../docs/proposals/opening-days.md) (a faster grow, shorter days, a stash jar of product in the closet, sleeping through the wait and more), each 100 times for the careful, casual and careless players, on copies of the tables in memory, so trying one never changes a table.
+
 It fails only if the systems disagree: a gram or a cent goes missing between the harvest, the bags, the sales and the jar, a bag the scale calls exact gets a remark at the door, a reload changes the week, or version one shows any heat. The balance numbers it prints are for tuning, and never fail a test.
 
 ## Run the tests on your PC
@@ -142,7 +144,7 @@ It fails only if the systems disagree: a gram or a cent goes missing between the
 bash Tools/test-sim.sh
 ```
 
-It needs a C++ compiler, which CachyOS has once `base-devel` is installed (`sudo pacman -S --needed base-devel`). It takes under half a minute and ends with `244 of 244 tests passed.` GitHub runs it on every push too.
+It needs a C++ compiler, which CachyOS has once `base-devel` is installed (`sudo pacman -S --needed base-devel`). It takes under half a minute and ends with `246 of 246 tests passed.` GitHub runs it on every push too.
 
 ## Switch it on in Unreal (build week 5)
 
