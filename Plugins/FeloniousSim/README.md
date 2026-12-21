@@ -2,7 +2,7 @@
 
 The game's simulation code: the plant, saving and loading, the heat that builds up around the player's home, selling and money, crafting (trimming, weighing and bagging, and every later recipe), money washing for stage 3 (dirty and clean money, a front business, the Cover meter and the money signals police notice), and the case file for stage 2 (the case police build from evidence, the warrants a judge signs, and what an arrest hands on to court), and the skills that grow by doing for demo version 4. It is a plugin inside the project, so it can grow on its own and be tested without opening Unreal.
 
-**Status:** the plant, save, heat, selling, regulars' memory, crafting, money-washing, case file and skills code is written and tested (`bash Tools/test-sim.sh`, 321 tests), and a week-long playthrough plays them all together. The Unreal parts (the components, the data table rows and the save subsystem) have not been built in Unreal yet, and crafting has no Unreal parts yet: its row structs are in [Data/row-structs.md](../../Data/row-structs.md), and its component comes in build weeks 10 to 12. The plugin is switched off until build week 1, when the Unreal project first needs it, so it can't break the project before then. Heat belongs to demo version 2, so nothing in version one uses it; the economy component waits for build week 14, when the phone starts buzzing. Money washing belongs to the stage 3 slice and is switched off in every one-room demo preset; it has no Unreal parts yet. The case file belongs to stage 2 and is switched off in every one-room demo preset too; its data rows are written, its component isn't. Skills belong to demo version 4 and stage 3, are switched off before then, and have no Unreal parts yet.
+**Status:** the plant, save, heat, selling, regulars' memory, crafting, money-washing, case file and skills code is written and tested (`bash Tools/test-sim.sh`, 330 tests), and a week-long playthrough plays them all together. The Unreal parts (the components, the data table rows and the save subsystem) have not been built in Unreal yet, and crafting has no Unreal parts yet: its row structs are in [Data/row-structs.md](../../Data/row-structs.md), and its component comes in build weeks 10 to 12. The plugin is switched off until build week 1, when the Unreal project first needs it, so it can't break the project before then. Heat belongs to demo version 2, so nothing in version one uses it; the economy component waits for build week 14, when the phone starts buzzing. Money washing belongs to the stage 3 slice and is switched off in every one-room demo preset; it has no Unreal parts yet. The case file belongs to stage 2 and is switched off in every one-room demo preset too; its data rows are written, its component isn't. Skills belong to demo version 4 and stage 3, are switched off before then, and have no Unreal parts yet.
 
 ## What's in it
 
@@ -13,7 +13,7 @@ The game's simulation code: the plant, saving and loading, the heat that builds 
 | Data table rows | `Public/Growing/PlantDataRows.h` | The row types for the data tables `DT_PlantStrains` and `DT_PlantRules`, and the types Blueprints see. |
 | Plant component | `Public/Growing/PlantGrowthComponent.h` | Goes on the pot Blueprint (`BP_Plant`). Runs the plant on the server and sends every player what the plant looks like. |
 | Batch component | `Public/Growing/ProductBatchComponent.h` | Goes on whatever holds harvested buds (a drying line, a jar). Runs drying and curing, and hands out buds for bagging. |
-| Saving | `Public/Saving/` and `Private/Saving/` | Saves the game as it changes and loads it back, safely, crashes included. The plain C++ part (`SaveStore.h`, `SaveSections.h`, `HeatSaveSections.h`, `ProductSaveSections.h`, `EconomySaveSections.h`, `RegularsSave.h`) is tested without Unreal; `SaveGameSubsystem.h` connects it to the game. See [Saving.md](Saving.md). |
+| Saving | `Public/Saving/` and `Private/Saving/` | Saves the game as it changes and loads it back, safely, crashes included. The plain C++ part (`SaveStore.h`, `SaveSections.h`, `HeatSaveSections.h`, `ProductSaveSections.h`, `EconomySaveSections.h`, `RegularsSave.h`, `PlayerSaveSections.h`) is tested without Unreal; `SaveGameSubsystem.h` connects it to the game. See [Saving.md](Saving.md). |
 | Heat model | `Public/Heat/HeatModel.h` and `Private/Heat/HeatModel.cpp` | The rules of heat in plain C++, with no Unreal code: what raises suspicion (smell, light, noise, visitors, sales, the power bill and what people see), how it fades, and what each heat level sets off. Demo version 2. |
 | Heat data rows | `Public/Heat/HeatDataRows.h` | The row types for `DT_HeatEvents`, `DT_HeatLevels` and `DT_HeatRules`, and the step that copies them into the heat model. |
 | Selling model | `Public/Economy/EconomyModel.h` and `Private/Economy/EconomyModel.cpp` | Selling and money in plain C++, with no Unreal code: order texts, the knock at the door, your price and one round of haggling, the cash jar, weekly rent and the day's money. |
@@ -141,7 +141,7 @@ This is demo version 4 and stage 3 work, from [the progression design](../../doc
 
 With skills switched on, a careful player's first week ends at Horticulture 3, with Post-harvest and Charm still under level 1.
 
-Not built yet: the save section, contacts, unlock routes and titles, the ledger's next steps and everything in Unreal. Events the other systems don't send yet (a wired circuit, a knock passed, a debt collected) already have their rows, and count as soon as something sends them.
+Each player's skills are saved whole in section 50, by skill and row name (`Saving/PlayerSaveSections.h`, see [Saving.md](Saving.md)). Not built yet: contacts, unlock routes and titles, the ledger's next steps and everything in Unreal. Events the other systems don't send yet (a wired circuit, a knock passed, a debt collected) already have their rows, and count as soon as something sends them.
 
 ## How money washing works, in short
 
@@ -192,7 +192,7 @@ It also plays the changes weighed in [the quiet opening days proposal](../../doc
 
 It fails only if the systems disagree: a gram or a cent goes missing between the harvest, the bags, the sales and the jar, a bag the scale calls exact gets a remark at the door, a reload changes the week, or version one shows any heat. The balance numbers it prints are for tuning, and never fail a test.
 
-The reloads go through the real save code, the way the game will use it. Each action writes what it changed in one save action: planting saves the pot and the seed count, sealing a bag saves the tray, the shelf of bags, the baggie count and the scale together (and names the product on the first bag), and each round of texts, knocks, sales and rent saves the cash jar, orders, bills and shelf together, so a sold bag leaves the shelf in the same action that puts its cash in the jar. Each night, and once in the middle of day 4, the test reopens the save, rebuilds every one of those from the file and plays on. Only the player's own memory is carried across by hand: which bag is for whom, and what is still to bag.
+The reloads go through the real save code, the way the game will use it. Each action writes what it changed in one save action: planting saves the pot and the seed count, sealing a bag saves the tray, the shelf of bags, the baggie count and the scale together (and names the product on the first bag), and each round of texts, knocks, sales and rent saves the cash jar, orders, bills and shelf together, so a sold bag leaves the shelf in the same action that puts its cash in the jar. With skills switched on, the player's skills go in the same save action as the work that gave the practice. Each night, and once in the middle of day 4, the test reopens the save, rebuilds every one of those from the file and plays on. Only the player's own memory is carried across by hand: which bag is for whom, and what is still to bag.
 
 ## Run the tests on your PC
 
@@ -200,7 +200,7 @@ The reloads go through the real save code, the way the game will use it. Each ac
 bash Tools/test-sim.sh
 ```
 
-It needs a C++ compiler, which CachyOS has once `base-devel` is installed (`sudo pacman -S --needed base-devel`). It takes under half a minute and ends with `321 of 321 tests passed.` GitHub runs it on every push too.
+It needs a C++ compiler, which CachyOS has once `base-devel` is installed (`sudo pacman -S --needed base-devel`). It takes under half a minute and ends with `330 of 330 tests passed.` GitHub runs it on every push too.
 
 ## Switch it on in Unreal (build week 1)
 
