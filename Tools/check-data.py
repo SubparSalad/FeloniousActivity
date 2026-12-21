@@ -73,6 +73,15 @@ HEAT_EVENTS = [
 ]
 WITNESSES = ["Neighbor", "Landlord", "Police", "Utility", "DeliveryDriver", "Repairman"]
 RESPONSES = ["None", "NeighborComment", "InspectionNotice", "PatrolSlowsDown", "PoliceKnock", "WarningEnding"]
+# Things a regular can remember, each raised by code in the regulars' memory
+# (Plugins/FeloniousSim/Source/FeloniousSim/Public/Economy/RegularsModel.h). A new one
+# is a job for Claude: the name goes there and here in the same commit.
+TRUST_EVENTS = [
+    "FairWeight", "LightBag", "HeavyBag", "OnTime", "Late", "MissedMeeting", "BetterThanUsual",
+    "WorseThanUsual", "PriceBelowUsual", "PriceAboveUsual", "GaveCredit", "RefusedCredit",
+    "SoldBadBatch", "SlowReply", "NoReply", "SentAway",
+]
+BARKS = "Story/DT_Barks.csv"
 # The case file's names (Plugins/FeloniousSim/Source/FeloniousSim/Public/Case/CaseModel.h).
 # An evidence kind needs code that adds it, so a new one is a job for Claude:
 # the name goes there and here in the same commit. Charges are data only.
@@ -249,6 +258,34 @@ TABLES = {
         "Version": VERSION,
         "TrustChange": ("num", -100, 100),
         "WordOfMouth": ("num", -1, 1),
+        "HalfLifeDays": ("num", 0.1, 365),
+        "OrderLine": ("name",),
+        "DoorLine": ("name",),
+        "Notes": ("text",),
+    },
+    "Economy/DT_TrustRules.csv": {
+        "Version": VERSION,
+        "MaxMemories": ("int", 1, 100),
+        "ForgetBelow": ("num", 0, 100),
+        "LineMinStrength": ("num", 0, 100),
+        "LineCooldownDays": ("int", 1, 365),
+        "OnTimeMinutes": ("int", 0, 1440),
+        "WaitingTextMinutes": ("int", 0, 1440),
+        "ReplyWithinMinutes": ("int", 0, 1440),
+        "OrdersAtZeroTrust": ("num", 0, 10),
+        "OrdersAtFullTrust": ("num", 0, 10),
+        "StopsOrderingBelowTrust": PERCENT,
+        "PayAtZeroTrust": ("num", 0, 10),
+        "PayAtFullTrust": ("num", 0, 10),
+        "WalkAwayAtZeroTrust": ("num", 0, 10),
+        "WalkAwayAtFullTrust": ("num", 0, 10),
+        "TipFromTrust": PERCENT,
+        "TipChanceAtFullTrust": SHARE,
+        "TipPercent": PERCENT,
+        "ReferralFromTrust": PERCENT,
+        "ReferralAtFullTrust": ("num", 0, 10),
+        "ReferralTrustShare": SHARE,
+        "CreditFromTrust": PERCENT,
         "Notes": ("text",),
     },
     "Growing/DT_Equipment.csv": {
@@ -1592,6 +1629,27 @@ def main():
                 problem(f"{where}, row {name}", "only Light rows should have a LightOutput.")
             if row.get("Effect") == "None" and num(row, "EffectAmount"):
                 problem(f"{where}, row {name}", "EffectAmount is set but Effect is None.")
+
+    trust_events = rows_of("Economy/DT_TrustEvents.csv")
+    if trust_events is not None:
+        where = "Data/Economy/DT_TrustEvents.csv"
+        barks = rows_of(BARKS)
+        situations = {row.get("Situation") for row in barks.values()} if barks else set()
+        for name, row in trust_events.items():
+            if name not in TRUST_EVENTS:
+                problem(where, f"row {name} is not something the regulars' memory knows, so nothing would ever raise it. "
+                               "A new one needs code: ask Claude to add it to the regulars' memory.")
+            for column in ("OrderLine", "DoorLine"):
+                line = row.get(column, "None")
+                if line != "None" and barks is not None and line not in situations:
+                    problem(f"{where}, row {name}",
+                            f"{column} {line} is not a Situation in Data/{BARKS}, so the usual line would always play.")
+        for name in TRUST_EVENTS:
+            if name not in trust_events:
+                problem(where, f"has no row {name}. The regulars' memory raises this event, so it needs its numbers here.")
+    trust_rules = rows_of("Economy/DT_TrustRules.csv")
+    if trust_rules is not None and "Demo" not in trust_rules:
+        problem("Data/Economy/DT_TrustRules.csv", "needs a row named Demo: the one-room demo plays by it.")
 
     heat_events = rows_of("Heat/DT_HeatEvents.csv")
     if heat_events is not None:

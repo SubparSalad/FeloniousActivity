@@ -41,12 +41,13 @@ To start a fresh run while testing, close the game and delete the `Felonious` fo
 | Supplies | 21 | none | Seeds left by `DT_Seeds` row, and supplies left by `DT_Equipment` row, such as empty baggies | The starter kit, then feature 9 |
 | Bags | 22 | the container's save id | Every sealed bag in it, in order: its product, its packaging row, its true weight, what the scale showed, the order it was made for, light, heavy or exact, and its report card | Feature 9 |
 | Scale | 23 | the scale's save id | The buds on the pan and the scale's random stream, so a reload can't re-roll the next pinch | Feature 9 |
-| Money | 30 | none | The cash jar, your price per gram, and today's and yesterday's money for the summary | `UEconomyComponent` |
-| Orders | 31 | none | Each regular by name (how much they want to buy, budget left, visits), the open orders, and the economy's random stream | `UEconomyComponent` |
+| Money | 30 | none | The cash jar, your price per gram, and today's and yesterday's money for the summary (from version 3 with the day's tips and credit given and paid back) | `UEconomyComponent` |
+| Orders | 31 | none | Each regular by name (how much they want to buy, budget left, visits), the open orders, and the economy's random stream. From version 3 each open order also saves whether it is on credit, when its customer knocked, and whether the waiting text went and the door was answered | `UEconomyComponent` |
 | Bills | 32 | none | Each bill by name (when it is next due, how late it is), and whether the run ended in eviction | `UEconomyComponent` |
+| Regulars | 33 | none | What the regulars remember (version 3): each regular by `DT_Customers` row name, with their trust, their memories (by `DT_TrustEvents` row name, with when, how vivid and when last mentioned), what they last paid and got, what they owe, and whether a friend has sent them; and the regulars' own random stream. A memory the game no longer knows is dropped on load, not refused | `UEconomyComponent`, demo version 3 only: saved in the same action as 30 to 32, and not written before version 3 |
 | Heat | 40 (41 to 49 kept for heat) | the home's save id (`Home` in the demo) | The whole heat model: every mark with its event, heat and time, heat's random stream, the warnings already given and the highest level (by `DT_HeatLevels` row name), today's log, the case file, and when the announced inspection comes | The heat component, demo version 2 |
 
-The code for each section is in `Source/FeloniousSim/Public/Saving/SaveSections.h`, except heat (`HeatSaveSections.h`), the product, supplies, bags and scale (`ProductSaveSections.h`) and the money side (`EconomySaveSections.h`), which have files of their own. Reserved sections are kept untouched by this code until their own read and write code is added.
+The code for each section is in `Source/FeloniousSim/Public/Saving/SaveSections.h`, except heat (`HeatSaveSections.h`), the product, supplies, bags and scale (`ProductSaveSections.h`), the money side (`EconomySaveSections.h`) and the regulars (`RegularsSave.h`), which have files of their own. Reserved sections are kept untouched by this code until their own read and write code is added.
 
 ## Time in the save
 

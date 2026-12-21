@@ -1,0 +1,73 @@
+// Where the selling model (EconomyModel.cpp) asks the regulars' memory
+// (RegularsModel.cpp) what to do. Private to the plugin: only those two files
+// include it.
+//
+// Every function here gives version one's answer while memory is off
+// (FSetup::Trust.bEnabled false): a scale of 1, "yes, they text", no line, no
+// event, and no random number drawn. That is what keeps versions 1 and 2 playing
+// exactly as before, and RegularsModelTests.cpp checks it.
+
+#pragma once
+
+#include "Economy/EconomyModel.h"
+
+#include <cstdint>
+
+namespace EconomySim::Regulars
+{
+	// NewEconomy: every regular's starting trust, who is waiting to be sent by a friend,
+	// and the regulars' own random stream.
+	void Start(FEconomy& Economy, const FSetup& Setup, std::uint64_t Seed);
+
+	// What OrdersPerWeek is multiplied by, from their trust. 1 while memory is off.
+	double OrderRateScale(const FEconomy& Economy, const FSetup& Setup, int Customer);
+
+	// False if this regular won't text today: trust too low, or a friend nobody has sent yet.
+	bool WillText(const FEconomy& Economy, const FSetup& Setup, int Customer, int Day);
+
+	// Their budget can't cover their usual bag: do they ask to pay later? Draws a random number when it could.
+	bool AsksForCredit(FEconomy& Economy, const FSetup& Setup, int Customer);
+
+	// What their usual price and haggle limit (Pay) and walk-out chance (WalkAway) are multiplied by.
+	void PriceScales(const FEconomy& Economy, const FSetup& Setup, int Customer, double& OutPay, double& OutWalkAway);
+
+	// When an at-the-door customer's next step comes: the waiting text, or else leaving.
+	FMinute NextDoorMinute(const FSetup& Setup, const FOrder& Order);
+
+	// True if the waiting text is due now for this customer at the door.
+	bool WaitingTextDue(const FEconomy& Economy, const FSetup& Setup, const FOrder& Order);
+
+	// The order text just went into OutEvents: a credit ask's line, or a memory's line.
+	void OnOrderTexted(FEconomy& Economy, const FSetup& Setup, const FOrder& Order, FEvents& OutEvents);
+
+	// The knock just went into OutEvents: remember when it started, and pick a memory's line.
+	void OnKnock(FEconomy& Economy, const FSetup& Setup, FOrder& Order, FEvents& OutEvents);
+
+	// Sends the "I'm outside" text.
+	void SendWaitingText(FEconomy& Economy, const FSetup& Setup, FOrder& Order, FEvents& OutEvents);
+
+	// Their text went unanswered until it expired.
+	void OnNoReply(FEconomy& Economy, const FSetup& Setup, const FOrder& Order, FEvents& OutEvents);
+
+	// They gave up knocking; the VisitorLeft event just went into OutEvents.
+	void OnGaveUp(FEconomy& Economy, const FSetup& Setup, const FOrder& Order, FEvents& OutEvents);
+
+	// You answered their text. For a decline, the OrderDeclined event just went into OutEvents.
+	void OnAnswered(FEconomy& Economy, const FSetup& Setup, const FOrder& Order, bool bAccept, FEvents& OutEvents);
+
+	// You opened the door to them (offered a bag or sent them away): on time or late.
+	void OnDoorAnswered(FEconomy& Economy, const FSetup& Setup, FOrder& Order, FEvents& OutEvents);
+
+	// You closed the door on them without selling.
+	void OnSentAway(FEconomy& Economy, const FSetup& Setup, const FOrder& Order, FEvents& OutEvents);
+
+	// The sale just went into OutEvents (cash or credit already counted): what they remember
+	// about the bag, the price and the favor, then repayment, a tip and a friend.
+	void OnSale(FEconomy& Economy, const FSetup& Setup, const FOrder& Order, FCents Price, FEvents& OutEvents);
+
+	// Midnight, after the day's summary: a new week of credit asks on payday, and faded memories go.
+	void OnNewDay(FEconomy& Economy, const FSetup& Setup, int NewDay);
+
+	// Mistakes in the memory data. Empty while memory is off.
+	std::vector<std::string> Validate(const FSetup& Setup);
+}
