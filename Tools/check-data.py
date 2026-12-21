@@ -774,6 +774,8 @@ TABLES[SOUNDSCAPE] = {
     "MinTension": ("int", 0, 3),
     "MaxTension": ("int", 0, 3),
     "StartsOn": ("text",),
+    "HushedBy": ("text",),
+    "HushSeconds": ("num", 0, 600),
     "MinGapSeconds": ("num", 0, 3600),
     "MaxGapSeconds": ("num", 0, 3600),
     "FadeSeconds": ("num", 0, 60),
@@ -1033,11 +1035,15 @@ def check_soundscape(rows):
         low, high = num(row, "MinTension"), num(row, "MaxTension")
         if None not in (low, high) and low > high:
             problem(spot, "MinTension is above MaxTension, so it would never play.")
-        if version == 1 and (low, high) != (0, 3):
-            problem(spot, "version one has no heat, so its rows play at every tension (0 to 3).")
+        if version == 1 and low:
+            problem(spot, "version one has no heat, so tension stays at 0 and this would never play. Set MinTension to 0.")
 
-        if event != "None" and not EVENT_TAG.match(event):
-            problem(f"{spot}, StartsOn", f"'{event}' should be None or an event name like Heat.Knock.Police.")
+        hush, hush_seconds = row.get("HushedBy", ""), num(row, "HushSeconds")
+        for column, value in (("StartsOn", event), ("HushedBy", hush)):
+            if value != "None" and not EVENT_TAG.match(value):
+                problem(f"{spot}, {column}", f"'{value}' should be None or an event name like Heat.Knock.Police.")
+        if hush_seconds is not None and (hush != "None") != (hush_seconds > 0):
+            problem(spot, "HushedBy and HushSeconds go together: an event and how long the sound stays off, or None and 0.")
         if kind == "Cue" and event == "None":
             problem(f"{spot}, StartsOn", "a Cue plays once when something happens, so it needs an event.")
         shortest, longest = num(row, "MinGapSeconds"), num(row, "MaxGapSeconds")

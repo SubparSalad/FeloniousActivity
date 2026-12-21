@@ -100,9 +100,9 @@ def main() -> None:
         name, _, at = event.partition("@")
         events.append((name, float(at or args.start)))
     rows = [r for r in read_csv(TABLE) if int(r["Version"]) <= args.version and fits(r, args.weather, args.tension)]
-    known = {r["StartsOn"] for r in rows} - {"None"}
+    known = {r[c] for r in rows for c in ("StartsOn", "HushedBy")} - {"None"}
     for name, _ in events:
-        if name not in known:
+        if not any(name == k or name.startswith(k + ".") for k in known):
             sys.exit(f"Nothing in version {args.version} starts on {name}. It knows: {', '.join(sorted(known)) or 'no events'}.")
     dark_from = min((at for name, at in events if name == "Power.Outage"), default=np.inf)
     where = {r["Name"]: float(r["X"]) for r in read_csv(LAYOUT)}
@@ -126,6 +126,10 @@ def main() -> None:
             on = np.array([is_on(row, h) and (not starts or h >= min(starts)) for h in hours[checks]], dtype=float)
             if on.any():
                 gate = smooth(np.repeat(on, SR // 20)[:n], min(float(row["FadeSeconds"]), 0.75 * args.seconds_per_hour))
+                for name, at in events:
+                    if name == row["HushedBy"] or name.startswith(row["HushedBy"] + "."):
+                        off = max(1.0, float(row["HushSeconds"]) * squeeze) / args.seconds_per_hour
+                        gate *= smooth(((hours < at) | (hours > at + off)).astype(float), 0.4)
                 if row["bNeedsPower"] == "True":
                     gate *= smooth((hours < dark_from).astype(float), 0.05)
                 offset = int(rng.integers(len(clips[0])))

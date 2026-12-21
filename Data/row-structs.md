@@ -1721,6 +1721,126 @@ struct FELONIOUSACTIVITY_API FBodySliderRow : public FTableRowBase
 };
 ```
 
+## Audio/SoundscapeRow.h
+
+What music and background sound plays when. The rules behind the columns are in [the audio direction](../docs/audio/README.md). `SoundGroup` uses `ESoundGroup`, the five volume sliders, which the settings tables use too: keep one copy of that enum, in `UI/SettingsRows.h`, because two with the same name stop the project from building.
+
+```cpp
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Engine/DataTable.h"
+#include "Sound/SoundBase.h"
+#include "UI/SettingsRows.h"
+#include "SoundscapeRow.generated.h"
+
+/** Loop: plays for as long as its hours, weather and tension fit. Spot: plays once at random gaps while they fit. Cue: plays once when StartsOn happens. */
+UENUM(BlueprintType)
+enum class ESoundscapeKind : uint8
+{
+	Loop,
+	Spot,
+	Cue
+};
+
+/** The weather a row needs. Any plays in all of them. */
+UENUM(BlueprintType)
+enum class ESoundscapeWeather : uint8
+{
+	Any,
+	Dry,
+	Rain,
+	Storm
+};
+
+/** One row of DT_Soundscape. */
+USTRUCT(BlueprintType)
+struct FELONIOUSACTIVITY_API FSoundscapeRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	/** Demo version that adds this sound. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
+	int32 Version = 1;
+
+	/** Loop, Spot or Cue. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Sound")
+	ESoundscapeKind Kind = ESoundscapeKind::Loop;
+
+	/** The volume slider this sound listens to. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Sound")
+	ESoundGroup SoundGroup = ESoundGroup::Background;
+
+	/** The sound wave, or the MetaSound that picks one of its takes. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Sound")
+	TSoftObjectPtr<USoundBase> Sound;
+
+	/** How many takes the MetaSound picks from. 1 means Sound is a single sound wave. For people and the data check. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Sound")
+	int32 Takes = 1;
+
+	/** The actor it comes from, by its actor tag, or Room for in both ears. The same word as its Name in docs/level/studio-layout.csv. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Where")
+	FName Place;
+
+	/** Game hour it may start playing, 0 to 24. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "When")
+	float FromHour = 0.f;
+
+	/** Game hour it stops. Lower than FromHour means it plays past midnight. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "When")
+	float ToHour = 24.f;
+
+	/** Weather it needs, or Any. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "When")
+	ESoundscapeWeather Weather = ESoundscapeWeather::Any;
+
+	/** Lowest tension step it plays at, 0 to 3. The step follows signs the player was shown, never the heat number. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "When")
+	int32 MinTension = 0;
+
+	/** Highest tension step it plays at, 0 to 3. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "When")
+	int32 MaxTension = 3;
+
+	/** Event that starts it, or None. A Cue always has one; a Loop with one waits for it. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "When")
+	FName StartsOn;
+
+	/** Event that silences it for HushSeconds, or None. Heat.Noticed means any event under it, such as Heat.Noticed.SmellLeak. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "When")
+	FName HushedBy;
+
+	/** Real seconds it stays silent after HushedBy happens. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "When")
+	float HushSeconds = 0.f;
+
+	/** Spots only: shortest wait between plays, in real seconds. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "When")
+	float MinGapSeconds = 0.f;
+
+	/** Spots only: longest wait between plays, in real seconds. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "When")
+	float MaxGapSeconds = 0.f;
+
+	/** Real seconds to fade in and out. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Mix")
+	float FadeSeconds = 0.f;
+
+	/** Loudness, 0 to 1. Every file is equally loud, so this column is the whole mix. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Mix")
+	float Volume = 1.f;
+
+	/** Falls silent at once in an outage. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "When")
+	bool bNeedsPower = false;
+
+	/** Designer notes. Not shown to players. */
+	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
+	FString Notes;
+};
+```
+
 ## Case rows: in the FeloniousSim plugin
 
 `FCaseRulesRow` (DT_CaseRules), `FCaseEvidenceRow` (DT_CaseEvidence), `FCaseFeedRow` (DT_CaseFeeds), `FCaseWarrantRow` (DT_CaseWarrants) and `FCaseChargeRow` (DT_CaseCharges) live in the simulation plugin, next to the case file that reads them: [`Plugins/FeloniousSim/Source/FeloniousSim/Public/Case/CaseDataRows.h`](../Plugins/FeloniousSim/Source/FeloniousSim/Public/Case/CaseDataRows.h), with a one-line comment on every column. Don't create them under `Source/FeloniousActivity/` as well: two structs with the same name stop the project from building. The columns are the same as in the CSVs, and `bash Tools/test-sim.sh` fails if the two drift apart. The case file arrives with stage 2, so version one and the one-room demo don't import these tables. The one column they do see is `CaseRules` in `DT_GameRules` (`None` in both demo presets), which is in `FGameRulesRow`.
