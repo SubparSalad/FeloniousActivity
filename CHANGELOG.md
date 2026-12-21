@@ -53,6 +53,7 @@ Changes collect under **Unreleased** until a build is made. Then that heading be
 
 ### Changed
 
+- Version one's pot starts half wet instead of nearly soaked, so watering right after planting is the right move, and a first-timer who waters whenever the leaves droop no longer drowns the plant.
 - Version one's regulars wait at the door for 2 in-game hours (75 real seconds) instead of 1 before giving up, so a first-timer busy at the scale can still get to the door.
 
 ### Fixed
