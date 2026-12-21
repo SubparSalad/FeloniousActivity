@@ -364,11 +364,11 @@ struct FELONIOUSSIM_API FTrustRulesRow : public FTableRowBase
 
 	/** A memory at least this vivid (in trust points) colors their texts and hellos. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Memory")
-	float LineMinStrength = 3.f;
+	float LineMinStrength = 1.5f;
 
 	/** The same memory comes up on the phone, or at the door, at most once in this many days. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Memory", meta = (ClampMin = 1))
-	int32 LineCooldownDays = 3;
+	int32 LineCooldownDays = 7;
 
 	/** Open the door within this many minutes of the knock and you're on time. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Timing")
@@ -763,10 +763,13 @@ namespace EconomyRows
 	 * a plain-words problem for each mistake, if selling can't run on this data.
 	 * Regulars remember (version 3) only when TrustRules is given and its Version is at or
 	 * below the preset's; TrustEvents is then needed too.
+	 * PlayAsVersion, when above 0, loads the customers, bag sizes, grades and trust rows of
+	 * that demo version instead, for trying a version before its preset exists. Bills stay at
+	 * the preset's version. The automated tests load the CSV files the same way (Tests/EconomyData.h).
 	 */
 	FELONIOUSSIM_API bool BuildSetup(const FGameRulesRow& Rules, const UDataTable* Customers, const UDataTable* PackageSizes,
 		const UDataTable* GradePrices, const UDataTable* Bills, EconomySim::FSetup& OutSetup, TArray<FString>& OutProblems,
-		const FTrustRulesRow* TrustRules = nullptr, const UDataTable* TrustEvents = nullptr);
+		const FTrustRulesRow* TrustRules = nullptr, const UDataTable* TrustEvents = nullptr, int32 PlayAsVersion = 0);
 
 	/** The Situation name in DT_Barks for a model line, or None. */
 	FELONIOUSSIM_API FName LineName(EconomySim::ELine Line);

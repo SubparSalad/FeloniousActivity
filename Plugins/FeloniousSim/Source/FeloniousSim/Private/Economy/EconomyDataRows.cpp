@@ -64,7 +64,7 @@ namespace EconomyRows
 {
 	bool BuildSetup(const FGameRulesRow& Rules, const UDataTable* Customers, const UDataTable* PackageSizes,
 		const UDataTable* GradePrices, const UDataTable* Bills, EconomySim::FSetup& OutSetup, TArray<FString>& OutProblems,
-		const FTrustRulesRow* TrustRules, const UDataTable* TrustEvents)
+		const FTrustRulesRow* TrustRules, const UDataTable* TrustEvents, int32 PlayAsVersion)
 	{
 		// Model types are spelled out in full: Unreal has many global names of its own.
 		OutSetup = EconomySim::FSetup();
@@ -93,8 +93,11 @@ namespace EconomyRows
 		OutRules.VisitFirstHour = Rules.VisitFirstHour;
 		OutRules.DoorWaitMinutes = Rules.DoorWaitMinutes;
 
+		// Bills always follow the preset; the other rows can be tried at a later version.
+		const int32 RowsVersion = PlayAsVersion > 0 ? PlayAsVersion : Rules.DemoVersion;
+
 		TArray<FName> SizeNames;
-		for (const TPair<FName, const FPackageSizeRow*>& Pair : RowsInVersion<FPackageSizeRow>(PackageSizes, Rules.DemoVersion))
+		for (const TPair<FName, const FPackageSizeRow*>& Pair : RowsInVersion<FPackageSizeRow>(PackageSizes, RowsVersion))
 		{
 			EconomySim::FPackageSize Size;
 			Size.Name = TCHAR_TO_UTF8(*Pair.Key.ToString());
@@ -104,7 +107,7 @@ namespace EconomyRows
 			SizeNames.Add(Pair.Key);
 		}
 
-		const TArray<TPair<FName, const FCustomerRow*>> CustomerRows = RowsInVersion<FCustomerRow>(Customers, Rules.DemoVersion);
+		const TArray<TPair<FName, const FCustomerRow*>> CustomerRows = RowsInVersion<FCustomerRow>(Customers, RowsVersion);
 		for (const TPair<FName, const FCustomerRow*>& Pair : CustomerRows)
 		{
 			const FCustomerRow& Row = *Pair.Value;
@@ -148,7 +151,7 @@ namespace EconomyRows
 
 		// Row names are the plant sim's grades, in EProductGrade order.
 		const UEnum* GradeEnum = StaticEnum<EProductGrade>();
-		for (const TPair<FName, const FGradePriceRow*>& Pair : RowsInVersion<FGradePriceRow>(GradePrices, Rules.DemoVersion))
+		for (const TPair<FName, const FGradePriceRow*>& Pair : RowsInVersion<FGradePriceRow>(GradePrices, RowsVersion))
 		{
 			int32 Grade = INDEX_NONE;
 			for (int32 Value = 0; Value < EconomySim::GradeCount; ++Value)
@@ -183,7 +186,7 @@ namespace EconomyRows
 
 		// Version 3: regulars who remember. Off unless the trust rules row is in this version,
 		// so earlier versions play exactly as before.
-		if (TrustRules != nullptr && TrustRules->Version <= Rules.DemoVersion
+		if (TrustRules != nullptr && TrustRules->Version <= RowsVersion
 			&& CheckTable(TrustEvents, FTrustEventRow::StaticStruct(), TEXT("Trust Events"), OutProblems))
 		{
 			EconomySim::FTrust& Trust = OutSetup.Trust;
@@ -211,7 +214,7 @@ namespace EconomyRows
 			Out.ReferralTrustShare = TrustRules->ReferralTrustShare;
 			Out.CreditFromTrust = TrustRules->CreditFromTrust;
 
-			for (const TPair<FName, const FTrustEventRow*>& Pair : RowsInVersion<FTrustEventRow>(TrustEvents, Rules.DemoVersion))
+			for (const TPair<FName, const FTrustEventRow*>& Pair : RowsInVersion<FTrustEventRow>(TrustEvents, RowsVersion))
 			{
 				EconomySim::ETrustEvent Event = EconomySim::ETrustEvent::None;
 				if (!EconomySim::FindTrustEvent(ModelName(Pair.Key), Event))

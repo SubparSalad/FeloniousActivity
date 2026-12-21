@@ -99,7 +99,7 @@ bool UEconomyComponent::LoadRows()
 			Problems.Add(TEXT("pick the Demo row of DT_TrustRules for Trust Rules in the Details panel, or clear it."));
 		}
 	}
-	EconomyRows::BuildSetup(*RulesRow, Customers, PackageSizes, GradePrices, Bills, Setup, Problems, TrustRulesRow, TrustEvents);
+	EconomyRows::BuildSetup(*RulesRow, Customers, PackageSizes, GradePrices, Bills, Setup, Problems, TrustRulesRow, TrustEvents, PlayAsDemoVersion);
 	for (const FString& Problem : Problems)
 	{
 		ReportProblem(Problem);
