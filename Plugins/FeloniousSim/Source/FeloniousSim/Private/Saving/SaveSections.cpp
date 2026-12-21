@@ -9,6 +9,7 @@
 #include "Saving/EconomySaveSections.h"
 #include "Saving/HeatSaveSections.h"
 #include "Saving/ProductSaveSections.h"
+#include "Saving/RegularsSave.h"
 
 #include <cmath>
 
@@ -491,6 +492,8 @@ namespace SaveSim
 			return OrdersVersion;
 		case Section::Bills:
 			return BillsVersion;
+		case Section::Regulars:
+			return RegularsVersion;
 		case Section::Heat:
 			return HeatVersion;
 		default:

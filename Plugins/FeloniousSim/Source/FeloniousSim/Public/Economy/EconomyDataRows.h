@@ -1,6 +1,7 @@
 // The Unreal side of the economy data: the row types of DT_Customers,
-// DT_PackageSizes, DT_GradePrices, DT_Seeds, DT_Bills and DT_TrustEvents, and the
-// types Blueprints see of the selling model (orders, the day's summary, events).
+// DT_PackageSizes, DT_GradePrices, DT_Seeds, DT_Bills, DT_TrustRules and
+// DT_TrustEvents, and the types Blueprints see of the selling model (orders, the
+// day's summary, events).
 //
 // The CSV sources are in Data/Economy at the top of the repository. Import them in
 // the Content Browser (Import, pick the CSV, choose the row type below) into
@@ -122,16 +123,16 @@ struct FELONIOUSSIM_API FCustomerRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Memory")
 	float MeetingWindowHours = 2.f;
 
-	/** Trust in you on the first visit, 0 to 100. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Memory")
+	/** Trust in you on the first visit, 0 to 100 (version 3). At this trust they behave exactly as this row says. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Memory", meta = (ClampMin = 0, ClampMax = 100))
 	float StartingTrust = 50.f;
 
-	/** Chance each week they bring a friend, before trust changes it (#21). */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Memory")
+	/** Chance each week they send a friend, before trust changes it (#21, version 3). The friend's row names them in ReferredBy. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Memory", meta = (ClampMin = 0, ClampMax = 1))
 	float ReferralChancePerWeek = 0.f;
 
-	/** Chance per order that they ask to pay later (#24). */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Memory")
+	/** Chance per order, when they're short of money, that they ask to pay later (#24, version 3). At most once a week. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Memory", meta = (ClampMin = 0, ClampMax = 1))
 	float AsksForCreditChance = 0.f;
 
 	/** Chance they give your name away if they get into trouble. 1 for an undercover buyer. */
@@ -142,7 +143,7 @@ struct FELONIOUSSIM_API FCustomerRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Memory")
 	float FakeBillChance = 0.f;
 
-	/** Row name in DT_Customers of whoever brings them, or None. */
+	/** Row name in DT_Customers of whoever brings them, or None. From version 3 they only text once that regular has sent them. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Memory")
 	FName ReferredBy;
 
@@ -295,7 +296,11 @@ struct FELONIOUSSIM_API FBillRow : public FTableRowBase
 	FString Notes;
 };
 
-/** One row of DT_TrustEvents: how one thing you do changes a customer's trust. */
+/**
+ * One row of DT_TrustEvents: one thing you do that a regular remembers, and how it
+ * changes their trust. The row name is the memory's name in the model (RegularsModel.h),
+ * such as LightBag or MissedMeeting; Tools/check-data.py refuses any other.
+ */
 USTRUCT(BlueprintType)
 struct FELONIOUSSIM_API FTrustEventRow : public FTableRowBase
 {
@@ -310,11 +315,128 @@ struct FELONIOUSSIM_API FTrustEventRow : public FTableRowBase
 	float TrustChange = 0.f;
 
 	/**
-	 * Word of mouth, from -1 to 1. Positive adds to their referral chance that week.
-	 * Negative is the chance they warn a friend off you (#21).
+	 * Word of mouth, from -1 to 1 (#21). Added to their weekly chance of sending a friend
+	 * while they remember it, fading with the memory. Negative makes it less likely.
 	 */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Trust")
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Trust", meta = (ClampMin = -1, ClampMax = 1))
 	float WordOfMouth = 0.f;
+
+	/** In-game days for the memory to fade to half as vivid. Bad news usually lasts longer than good. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Memory", meta = (ClampMin = 0.01))
+	float HalfLifeDays = 3.f;
+
+	/** Situation in DT_Barks for their order texts while the memory is vivid, or None for their usual lines. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Memory")
+	FName OrderLine;
+
+	/** Situation in DT_Barks for their hello at the door while the memory is vivid, or None. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Memory")
+	FName DoorLine;
+
+	/** Designer notes. Not shown to players. */
+	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
+	FString Notes;
+};
+
+/**
+ * The row of DT_TrustRules: how regulars remember (version 3), and how trust changes
+ * what they do. Memory is off unless the Economy component's Trust Rules row has a
+ * Version at or below the preset's DemoVersion, so versions 1 and 2 play as before.
+ * Every "At Zero Trust" and "At Full Trust" number multiplies a column of the regular's
+ * DT_Customers row: 1 at their StartingTrust, this at trust 0 or 100, in a straight line between.
+ */
+USTRUCT(BlueprintType)
+struct FELONIOUSSIM_API FTrustRulesRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	/** Demo version that switches memory on. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
+	int32 Version = 3;
+
+	/** Memories each regular keeps. When full, the faintest is forgotten to make room. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Memory", meta = (ClampMin = 1))
+	int32 MaxMemories = 12;
+
+	/** A memory fainter than this (in trust points) is forgotten. Trust it changed stays changed. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Memory")
+	float ForgetBelow = 0.5f;
+
+	/** A memory at least this vivid (in trust points) colors their texts and hellos. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Memory")
+	float LineMinStrength = 1.5f;
+
+	/** The same memory comes up on the phone, or at the door, at most once in this many days. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Memory", meta = (ClampMin = 1))
+	int32 LineCooldownDays = 7;
+
+	/** Open the door within this many minutes of the knock and you're on time. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Timing")
+	int32 OnTimeMinutes = 10;
+
+	/** Left knocking this long, they text that they're outside. Must be shorter than DT_GameRules DoorWaitMinutes. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Timing")
+	int32 WaitingTextMinutes = 20;
+
+	/** Answer an order text later than this many minutes and it's a slow reply. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Timing")
+	int32 ReplyWithinMinutes = 120;
+
+	/** Multiplies OrdersPerWeek at trust 0. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Orders")
+	float OrdersAtZeroTrust = 0.25f;
+
+	/** Multiplies OrdersPerWeek at trust 100. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Orders")
+	float OrdersAtFullTrust = 1.5f;
+
+	/** Below this trust they stop texting you. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Orders")
+	float StopsOrderingBelowTrust = 10.f;
+
+	/** Multiplies PaysPerGramUSD and HaggleLimitPerGramUSD at trust 0. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Money")
+	float PayAtZeroTrust = 0.85f;
+
+	/** Multiplies PaysPerGramUSD and HaggleLimitPerGramUSD at trust 100. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Money")
+	float PayAtFullTrust = 1.1f;
+
+	/** Multiplies WalkAwayChanceAtLimit at trust 0. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Money")
+	float WalkAwayAtZeroTrust = 2.f;
+
+	/** Multiplies WalkAwayChanceAtLimit at trust 100. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Money")
+	float WalkAwayAtFullTrust = 0.5f;
+
+	/** They start tipping at this trust... */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Tips")
+	float TipFromTrust = 65.f;
+
+	/** ...with a chance per sale rising in a straight line to this at trust 100. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Tips", meta = (ClampMin = 0, ClampMax = 1))
+	float TipChanceAtFullTrust = 0.5f;
+
+	/** A tip is this percent of the bag's price, in whole dollars, at least $1, and never more than they have left. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Tips", meta = (ClampMin = 0, ClampMax = 100))
+	float TipPercent = 10.f;
+
+	/** They only send a friend at this trust or above. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Referrals")
+	float ReferralFromTrust = 50.f;
+
+	/** Multiplies ReferralChancePerWeek at trust 100 (and it is 0 at trust 0). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Referrals")
+	float ReferralAtFullTrust = 2.f;
+
+	/** 0 to 1: the share of the trust the referrer gained or lost with you that the friend starts with. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Referrals", meta = (ClampMin = 0, ClampMax = 1))
+	float ReferralTrustShare = 0.5f;
+
+	/** They only ask to pay later at this trust or above. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Credit")
+	float CreditFromTrust = 40.f;
 
 	/** Designer notes. Not shown to players. */
 	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
@@ -367,7 +489,18 @@ enum class EEconomyEventType : uint8
 	/** The run is over. Line is EvictedPlain. */
 	Evicted,
 	/** Midnight: the day's summary is ready. */
-	DayEnded
+	DayEnded,
+	// Version 3: regulars who remember.
+	/** Left knocking a while, they text that they're outside. Line is Waiting. */
+	WaitingAtDoor,
+	/** A tip on top of the price. Amount is the tip. Line is Tip. */
+	Tipped,
+	/** They paid back what they owed. Amount is what they paid. */
+	CreditRepaid,
+	/** They're sending a friend, who can text from tomorrow. Friend is who. Line is Referral. */
+	Referred,
+	/** A regular will remember this: Trust Event and Trust Change say what and how much. For a "they'll remember that" hint, the notebook and debugging. */
+	Remembered
 };
 
 UENUM(BlueprintType)
@@ -426,6 +559,10 @@ struct FELONIOUSSIM_API FEconomyOrderView
 	/** While haggling: half way between, in dollars ({MiddlePrice}). */
 	UPROPERTY(BlueprintReadOnly, Category = "Order")
 	float MiddleUSD = 0.f;
+
+	/** They asked to pay later (version 3). Accepting puts the bag on the book. */
+	UPROPERTY(BlueprintReadOnly, Category = "Order")
+	bool bOnCredit = false;
 };
 
 /** One day's money, for the end-of-day summary. */
@@ -458,6 +595,33 @@ struct FELONIOUSSIM_API FEconomyDaySummary
 
 	UPROPERTY(BlueprintReadOnly, Category = "Summary")
 	float CashAtEndUSD = 0.f;
+
+	/** Tips, in dollars (version 3). Already counted in Money In. */
+	UPROPERTY(BlueprintReadOnly, Category = "Summary")
+	float TipsUSD = 0.f;
+
+	/** Bags handed over on credit, at their price, in dollars (version 3). Not in Money In: no cash came. */
+	UPROPERTY(BlueprintReadOnly, Category = "Summary")
+	float CreditGivenUSD = 0.f;
+
+	/** Old debts paid back, in dollars (version 3). Already counted in Money In. */
+	UPROPERTY(BlueprintReadOnly, Category = "Summary")
+	float CreditRepaidUSD = 0.f;
+};
+
+/** What every player sees of one regular (version 3): for the notebook. Trust itself stays on the server. */
+USTRUCT(BlueprintType)
+struct FELONIOUSSIM_API FEconomyRegularView
+{
+	GENERATED_BODY()
+
+	/** Row name in DT_Customers. */
+	UPROPERTY(BlueprintReadOnly, Category = "Regular")
+	FName Customer;
+
+	/** What they owe you, in dollars ({Amount} in the notebook, #228). */
+	UPROPERTY(BlueprintReadOnly, Category = "Regular")
+	float OwedUSD = 0.f;
 };
 
 /** What every player sees of the money side. Sent from the server. */
@@ -508,6 +672,10 @@ struct FELONIOUSSIM_API FEconomyView
 	/** The last finished day, for the end-of-day summary. */
 	UPROPERTY(BlueprintReadOnly, Category = "Economy")
 	FEconomyDaySummary LastDay;
+
+	/** Regulars who owe you money (version 3). Empty while memory is off. */
+	UPROPERTY(BlueprintReadOnly, Category = "Economy")
+	TArray<FEconomyRegularView> Regulars;
 };
 
 /** Something that happened in the money side: a buzz, a knock, a sale, rent. */
@@ -561,6 +729,30 @@ struct FELONIOUSSIM_API FEconomyEvent
 	/** A second line about the bag: LightBag, HeavyBag or None. */
 	UPROPERTY(BlueprintReadOnly, Category = "Event")
 	FName BagLine;
+
+	/**
+	 * Version 3: a Situation in DT_Barks to use instead of Line, because they remember
+	 * something (such as OrderAfterLightBag on a text, or DoorAfterLate at the door). None
+	 * for their usual line. If no line of theirs has this Situation, use Line.
+	 */
+	UPROPERTY(BlueprintReadOnly, Category = "Event")
+	FName MemoryLine;
+
+	/** Version 3: the memory behind Memory Line, or what a Remembered event remembers, as its DT_TrustEvents row name. */
+	UPROPERTY(BlueprintReadOnly, Category = "Event")
+	FName TrustEvent;
+
+	/** Remembered events: how much their trust in you changed. */
+	UPROPERTY(BlueprintReadOnly, Category = "Event")
+	float TrustChange = 0.f;
+
+	/** Referred events: row name in DT_Customers of the friend they're sending. */
+	UPROPERTY(BlueprintReadOnly, Category = "Event")
+	FName Friend;
+
+	/** The order or sale is on credit: they asked to pay later, or the bag went on the book. */
+	UPROPERTY(BlueprintReadOnly, Category = "Event")
+	bool bOnCredit = false;
 };
 
 namespace EconomyRows
@@ -569,9 +761,15 @@ namespace EconomyRows
 	 * Builds the selling model's setup from the data tables for one DT_GameRules preset:
 	 * only rows whose Version is at or below the preset's DemoVersion. Returns false, with
 	 * a plain-words problem for each mistake, if selling can't run on this data.
+	 * Regulars remember (version 3) only when TrustRules is given and its Version is at or
+	 * below the preset's; TrustEvents is then needed too.
+	 * PlayAsVersion, when above 0, loads the customers, bag sizes, grades and trust rows of
+	 * that demo version instead, for trying a version before its preset exists. Bills stay at
+	 * the preset's version. The automated tests load the CSV files the same way (Tests/EconomyData.h).
 	 */
 	FELONIOUSSIM_API bool BuildSetup(const FGameRulesRow& Rules, const UDataTable* Customers, const UDataTable* PackageSizes,
-		const UDataTable* GradePrices, const UDataTable* Bills, EconomySim::FSetup& OutSetup, TArray<FString>& OutProblems);
+		const UDataTable* GradePrices, const UDataTable* Bills, EconomySim::FSetup& OutSetup, TArray<FString>& OutProblems,
+		const FTrustRulesRow* TrustRules = nullptr, const UDataTable* TrustEvents = nullptr, int32 PlayAsVersion = 0);
 
 	/** The Situation name in DT_Barks for a model line, or None. */
 	FELONIOUSSIM_API FName LineName(EconomySim::ELine Line);

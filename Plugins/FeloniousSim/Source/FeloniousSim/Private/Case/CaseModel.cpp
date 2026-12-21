@@ -1386,6 +1386,7 @@ namespace CaseSim
 		Record.Strength = RowOf(Data, EEvidence::SearchRecord).Strength;
 		Record.Basis = Basis;
 		Result.SearchItem = AddItem(Case, Data, Record);
+		Result.Caught = ECaught::Raid;
 
 		const auto Find = [&](EEvidence Kind, float Grams, std::int64_t Cents)
 		{
@@ -1471,6 +1472,10 @@ namespace CaseSim
 	FArrestReport Arrest(FCase& Case, const FData& Data)
 	{
 		FArrestReport Report = BuildReport(Case, Data, LiveView(Case));
+		if (Enabled(Data))
+		{
+			Report.Caught = Report.bHeld ? ECaught::Bail : ECaught::Warning;
+		}
 		Report.bByWarrant = Case.bHasApproved;
 		if (Case.bHasApproved)
 		{
@@ -1510,6 +1515,15 @@ namespace CaseSim
 		Case.LastApproved = FRuling{};
 		Case.bSearchedSinceOpen = false;
 		return Report;
+	}
+
+	ECaught AfterBailHearing(const FArrestReport& Report, bool bBailPosted)
+	{
+		if (Report.Caught != ECaught::Bail)
+		{
+			return Report.Caught;
+		}
+		return bBailPosted ? ECaught::Bail : ECaught::Jail;
 	}
 
 	FArrestReport CourtReview(const FCase& Case, const FData& Data, int CaseNumber)
