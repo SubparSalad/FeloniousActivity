@@ -1,0 +1,17 @@
+Name,DisplayName,Warning,Raid,Bail,Jail,Prison,NewName,Season,NextRun,Notes
+Skills,Skills and practice,100,100,100,100,100,100,0,0,"Getting caught never takes a skill (#215). Prison adds practice."
+Unlocks,Things you've learned to make,100,100,100,100,100,100,0,0,"Recipes and routes you've opened."
+Contacts,Contacts,100,100,100,90,50,25,0,0,"Who still answers your call. Some drift away while you're inside."
+Regulars,Regulars,100,80,70,50,10,0,0,0,"A raid scares some off; a long sentence loses nearly all."
+Standing,Standing and title progress,100,90,90,90,75,0,0,0,"Keeping quiet in questioning earns it back (DT_Titles StandUp)."
+DirtyCash,Dirty cash at home and on you,100,0,0,0,0,0,0,0,"A raid takes what it finds. Keep it in the secure stash instead."
+SecureStash,The secure stash,100,100,100,100,100,100,0,0,"The stash survives arrest (#116, O22). Nothing safe forever, nothing lost instantly (#214)."
+CleanMoney,Clean money,100,100,100,90,75,75,10,0,"Lawyers and frozen accounts take a share. A season keeps up to 10% as legacy (#117, capped in the season rules)."
+Product,Product and supplies,100,0,0,0,0,0,0,0,
+RoomsAndGear,Rooms and gear,100,25,100,100,25,0,0,0,"A raid takes the grow and leaves the furniture. A long sentence loses the lease; a friend keeps some gear. A seized farm (#94) is in here too."
+Vehicles,Vehicles,100,100,100,100,50,0,0,0,"A car with a found compartment is seized with the raid's evidence."
+Crew,Crew,100,90,80,75,50,0,0,0,"Who stays depends on loyalty (Update 2)."
+Fronts,Fronts,100,100,100,100,75,0,0,0,"A manager keeps a front running while you're inside, at a cost."
+Turf,Blocks you hold,100,90,75,50,25,0,0,0,"Control fades by half after 7 real days untended (economy design)."
+Record,Arrests and convictions,100,100,100,100,100,0,0,0,"Kept, not lost: the record follows you until it is cleared or you take a new name."
+OpenCases,Open cases,100,100,100,100,0,0,0,0,"Serving a sentence closes the case it was for."

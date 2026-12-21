@@ -281,29 +281,37 @@ namespace PlantSim
 		float WeightGrams = 0.f;
 	};
 
-	// Light from a lamp at a distance from the top of the plant.
+	// Light from a lamp at a distance from the top of the plant. A lamp or a distance
+	// that isn't a real number gives no light.
 	FLight LightAtCanopy(const FLamp& Lamp, bool bLampOn, float DistanceCm);
+
+	// Whether every number of a lamp and its height above the soil is a real number.
+	// The game refuses any other lamp, so one bad number can't break the pot or its save.
+	bool IsUsableLamp(const FLamp& Lamp, float HeightAboveSoilCm);
 
 	// A seed, just planted.
 	FPlant NewPlant(const FRules& Rules);
 
-	// Runs one in-game hour. Returns the Event flags for what happened.
+	// Runs one in-game hour. Returns the Event flags for what happened. Light that isn't
+	// a real number counts as darkness.
 	std::uint32_t AdvanceGameHour(FPlant& Plant, const FStrain& Strain, const FRules& Rules, const FLight& Light);
 
 	// Pours water, as a share of the pot. Water past a full pot drains out and washes out some food.
+	// A pour that isn't a real number ("not a number" or infinity) is refused and changes nothing.
 	void Water(FPlant& Plant, const FRules& Rules, float PotShare);
 
-	// Adds plant food to the soil.
+	// Adds plant food to the soil. An amount that isn't a real number is refused and changes nothing.
 	void Feed(FPlant& Plant, float Amount);
 
 	// Whether there is anything worth cutting.
 	bool CanHarvest(const FPlant& Plant);
 
-	// Cuts the plant. Returns false, and leaves OutBatch alone, if there is nothing to harvest.
+	// Cuts the plant. Returns false, and leaves OutBatch alone, if there is nothing to harvest
+	// or the trim quality isn't a real number.
 	bool Harvest(const FPlant& Plant, const FStrain& Strain, const FRules& Rules, float TrimQuality, FBatch& OutBatch);
 
 	// Runs one in-game hour for a batch. DryingSpeed only matters while drying: 1 is ideal,
-	// higher is a hot, dry spot, lower is a cold, damp one.
+	// higher is a hot, dry spot, lower is a cold, damp one. A speed that isn't a real number counts as 0.
 	void AdvanceBatchGameHour(FBatch& Batch, const FRules& Rules, float DryingSpeed);
 
 	// Moves a drying batch into a sealed jar. Jarring it too wet invites mold unless the jar is burped.

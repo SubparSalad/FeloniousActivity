@@ -57,6 +57,14 @@ public:
 	int32 Seed = 0;
 
 	/**
+	 * Keep the cash, the regulars, the orders and the rent in the save (see Plugins/FeloniousSim/Saving.md).
+	 * When on, a saved run carries on where it was left, and every change is saved as it happens.
+	 * Leave off until the end-of-day save is switched on (build week 20).
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Economy|Save")
+	bool bSaveAndLoad = false;
+
+	/**
 	 * For testing before the game clock drives the economy: when on, it moves itself forward
 	 * one in-game hour every Real Seconds Per Game Hour. Leave off once the game clock calls
 	 * Advance To Minute.
@@ -68,7 +76,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Economy|Test Clock")
 	float RealSecondsPerGameHour = 0.f;
 
-	/** Starts a fresh run at wake-up time on day 1: starting cash, starting price, no orders yet. Server only. */
+	/** Starts a fresh run at wake-up time on day 1: starting cash, starting price, no orders yet. With Save And Load on, it replaces the saved money side. Server only. */
 	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Economy")
 	void StartNewRun();
 
@@ -84,7 +92,10 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Economy")
 	void AdvanceGameMinutes(int32 Minutes);
 
-	/** Sets your price per gram, in dollars, kept within the game rules' limits. Returns the price set. Server only. */
+	/**
+	 * Sets your price per gram, in dollars, kept within the game rules' limits. Returns the price set.
+	 * A price that isn't a real number is refused and the price stays as it was. Server only.
+	 */
 	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Economy")
 	float SetPricePerGram(float PricePerGramUSD);
 
@@ -93,11 +104,19 @@ public:
 	bool AnswerOrder(int32 OrderId, bool bAccept);
 
 	/**
-	 * Hands a bag through the door chain to the customer of this order. Grams is what the bag
-	 * really weighs; Grade comes from the batch's report card. Server only.
+	 * Hands a sealed bag through the door chain to the customer of this order. The bag is the
+	 * server's own (the one the player holds), so its true weight and sealed grade are what the
+	 * customer gets, whatever any player's game says. The handover ability calls this. Server only.
 	 */
-	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Economy")
-	EEconomyOfferResult OfferBag(int32 OrderId, float Grams, EProductGrade Grade = EProductGrade::Good);
+	EEconomyOfferResult OfferSealedBag(int32 OrderId, const CraftSim::FBag& Bag);
+
+	/**
+	 * Test key: hands over a made-up bag of these grams and grade. Gameplay never calls this,
+	 * because a weight passed in from a Blueprint could be anything the player's game says;
+	 * the handover uses Offer Sealed Bag. Server only.
+	 */
+	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Economy|Debug")
+	EEconomyOfferResult DebugOfferBag(int32 OrderId, float Grams, EProductGrade Grade = EProductGrade::Good);
 
 	/** Answers a counter-offer: hold your price (they may walk) or meet in the middle (they pay). Server only. */
 	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Economy")
@@ -115,7 +134,7 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Economy")
 	static float BagPriceUSD(float PricePerGramUSD, float Grams);
 
-	/** Test key for the rent checks: sets the cash in the jar, in dollars. Server only. */
+	/** Test key for the rent checks: sets the cash in the jar, in dollars. An amount that isn't a real number is refused. Server only. */
 	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Economy|Debug")
 	void DebugSetCash(float CashUSD);
 
@@ -131,14 +150,11 @@ public:
 	UPROPERTY(BlueprintAssignable, Category = "Economy")
 	FOnEconomyEvent OnEconomyEvent;
 
-	/** The model's whole state, for the save system. Server only. */
+	/** The model's whole state, for other C++ systems. Server only. */
 	const EconomySim::FEconomy& GetModel() const { return Model; }
 
-	/** The setup built from the data tables, for the save system and other C++ systems. */
+	/** The setup built from the data tables, for other C++ systems. */
 	const EconomySim::FSetup& GetSetup() const { return Setup; }
-
-	/** Puts back a saved state, then sends every player the view. Server only. */
-	void RestoreModel(const EconomySim::FEconomy& Saved);
 
 protected:
 	virtual void BeginPlay() override;
@@ -158,6 +174,7 @@ protected:
 
 private:
 	bool HasServerAuthority() const;
+	EEconomyOfferResult OfferModelBag(int32 OrderId, const EconomySim::FBag& Bag);
 	bool LoadRows();
 	void Publish(const EconomySim::FEvents& Events);
 	FEconomyEvent ToBlueprintEvent(const EconomySim::FEvent& Event) const;
@@ -166,11 +183,17 @@ private:
 	FName BillName(int Index) const;
 	void TickTestClock();
 	void ReportProblem(const FString& Message) const;
+	bool RestoreFromSave();
+	void WriteToSave();
 
 	// The model's state and setup. Server only; never sent to players.
 	EconomySim::FEconomy Model;
 	EconomySim::FSetup Setup;
 	bool bRowsLoaded = false;
+
+	// Set when the save holds a money side that couldn't be used: the save is then left
+	// alone instead of being overwritten, so the problem can be fixed without losing it.
+	bool bKeepSaveUntouched = false;
 
 	FTimerHandle TestClockTimer;
 };

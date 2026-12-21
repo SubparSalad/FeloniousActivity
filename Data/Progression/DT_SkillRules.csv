@@ -1,0 +1,6 @@
+Name,SkillXpScale,XpFirstLevel,XpGrowth,MaxSkillLevel,RepeatsBeforeFalloff,RepeatFalloff,SelfTaughtCap,AboveCapShare,LessonCapRaise,RustAfterDays,RustPercentPerDay,InsideDaysPerYear,SkippedSentenceShare,Notes
+VersionOne,0,40,1.6,10,5,0.8,7,0.25,1,0,0,40,0.5,"Stage 1 and the fun check: no skill grows, so the fun check measures the game and not a number going up. The curve is kept so SkillXpScale is the only switch."
+Demo,1,40,1.6,10,5,0.8,7,0.25,1,0,0,40,0.5,"The 14-day demo from version 4 (a better grower, #206). A careful player reaches Post-harvest level 2 in the demo."
+Standard,1,40,1.6,10,5,0.8,7,0.25,1,0,0,40,0.5,"The full game's default. Levels 1 to 7 come from practice alone; 8 to 10 need a teacher's lessons, or come at a quarter of the pace without them."
+Arcade,1.5,40,1.6,10,8,0.85,8,0.5,1,0,0,40,0.5,"Faster practice and a gentler wall above the self-taught cap, for players who want the empire more than the craft."
+Hardcore,0.75,40,1.6,10,4,0.75,7,0.1,1,14,2,40,0.5,"Slower practice, a hard wall without teachers, and rust: a skill unused for 14 in-game days loses 2 percent of its progress into the current level each day. Rust never takes a level away (#214)."

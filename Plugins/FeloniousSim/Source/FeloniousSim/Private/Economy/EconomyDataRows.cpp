@@ -191,6 +191,7 @@ namespace EconomyRows
 
 	int64 ToCents(double Dollars)
 	{
-		return FMath::RoundToInt64(Dollars * static_cast<double>(EconomySim::CentsPerDollar));
+		EconomySim::FCents Cents = 0;
+		return EconomySim::DollarsToCents(Dollars, Cents) ? Cents : 0;
 	}
 }
