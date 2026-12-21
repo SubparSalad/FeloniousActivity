@@ -38,3 +38,7 @@ Changes collect under **Unreleased** until a build is made. Then that heading be
 - New data columns for selling: the starting price per gram, when order texts and knocks come, how long a customer waits at the door, and how likely each regular walks if you hold your price at their limit.
 - An automatic playthrough of version one's whole first week, not a feature yet: five kinds of simulated player grow, trim, bag, sell, pay rent, save and reload through every simulation at once, and the test prints when the first sale lands, how the rent goes and how much of each day has nothing to do.
 - How the inspection and a police knock end, for demo version 2: the inspector comes two days after the notice and passes the room, fails it for odor or finds the grow; after a knock and thirty seconds to hide, staying quiet leaves a card, a clean door lowers heat and anything in sight ends the run. The numbers are in a new table, `Data/Heat/DT_HeatRules.csv`.
+
+### Fixed
+
+- A pour, plant food, a lamp setting or a trim score that isn't a real number ("not a number" or infinity, from a bug or a modified game) is refused instead of breaking the plant for the rest of the run and stopping its pot from loading.
