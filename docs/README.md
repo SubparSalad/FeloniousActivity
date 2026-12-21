@@ -15,6 +15,7 @@ The living design docs are kept as Claude Docs, where ideas get kept or cut by n
 | [Story and real-world research](https://claude.ai/artifact/PUDESLYiohRfpaKRWcnEuz) | The prologue, five acts and six endings, plus sourced numbers on prices, policing, prison and money. |
 | [Crafting system design](https://claude.ai/artifact/9wghPWbD3Lj5Phyxz3LZoy) | How the player makes things: one recipe system for trimming and bagging, hiding spots, repairs, cooking and later labs, with hands-on steps, stations, skill, the trail crafting leaves, and which demo version gets what. |
 | [Outside ideas and suggestions](https://claude.ai/artifact/3U6qgjL9cwvhxiCHgiuFzx) | Ideas from player reviews, similar games, game theory and real events, with the evidence for each. |
+| [Character creation design](https://claude.ai/artifact/SCpM5RJLNjG3r4ep1rGCm9) | What players can set for their character, the rules every choice follows, how it's built from generated assets, how dialogue, saves and co-op refer to it, and the cheapest first version. Its tables are in [Data/Character](../Data/Character/README.md). |
 
 The design docs are private for now, so these links open only for the project's owner.
 

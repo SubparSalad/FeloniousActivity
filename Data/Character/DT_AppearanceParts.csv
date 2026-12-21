@@ -1,0 +1,43 @@
+Name,Version,Slot,DisplayName,Mesh,ColorPalette,DefaultColor,Sleeves,Notes
+BodyBase,5,Body,Base body,/Game/FeloniousActivity/Characters/Parts/SK_Body_Base.SK_Body_Base,Skin,None,None,"One MPFB body with the Height, Frame, Build and Muscle sliders baked in as morph targets. Skin tone comes from the profile."
+HeadA,5,Head,Face 1,/Game/FeloniousActivity/Characters/Parts/SK_Head_A.SK_Head_A,Skin,None,None,"Six MPFB base faces, each set to an adult age. Face sliders adjust around the chosen one from version 6."
+HeadB,5,Head,Face 2,/Game/FeloniousActivity/Characters/Parts/SK_Head_B.SK_Head_B,Skin,None,None,
+HeadC,5,Head,Face 3,/Game/FeloniousActivity/Characters/Parts/SK_Head_C.SK_Head_C,Skin,None,None,
+HeadD,5,Head,Face 4,/Game/FeloniousActivity/Characters/Parts/SK_Head_D.SK_Head_D,Skin,None,None,
+HeadE,5,Head,Face 5,/Game/FeloniousActivity/Characters/Parts/SK_Head_E.SK_Head_E,Skin,None,None,
+HeadF,5,Head,Face 6,/Game/FeloniousActivity/Characters/Parts/SK_Head_F.SK_Head_F,Skin,None,None,
+HairBuzzCut,5,Hair,Buzz cut,/Game/FeloniousActivity/Characters/Parts/SK_Hair_BuzzCut.SK_Hair_BuzzCut,Hair,None,None,"Hair parts take the profile's one hair color, so a new style keeps the color. None in a look's Hair column means no hair at all."
+HairShortWavy,5,Hair,Short and wavy,/Game/FeloniousActivity/Characters/Parts/SK_Hair_ShortWavy.SK_Hair_ShortWavy,Hair,None,None,
+HairShortCoils,5,Hair,Short coils,/Game/FeloniousActivity/Characters/Parts/SK_Hair_ShortCoils.SK_Hair_ShortCoils,Hair,None,None,"Coily hair, locs and braids are generated first if MPFB's free library lacks them (rule 4)."
+HairLocs,5,Hair,Locs,/Game/FeloniousActivity/Characters/Parts/SK_Hair_Locs.SK_Hair_Locs,Hair,None,None,
+HairBraids,5,Hair,Braids,/Game/FeloniousActivity/Characters/Parts/SK_Hair_Braids.SK_Hair_Braids,Hair,None,None,
+HairLongStraight,5,Hair,Long and straight,/Game/FeloniousActivity/Characters/Parts/SK_Hair_LongStraight.SK_Hair_LongStraight,Hair,None,None,
+HairCurlyMedium,6,Hair,Medium curls,/Game/FeloniousActivity/Characters/Parts/SK_Hair_CurlyMedium.SK_Hair_CurlyMedium,Hair,None,None,
+HairBun,6,Hair,Bun,/Game/FeloniousActivity/Characters/Parts/SK_Hair_Bun.SK_Hair_Bun,Hair,None,None,
+FacialHairStubble,5,FacialHair,Stubble,/Game/FeloniousActivity/Characters/Parts/SK_FacialHair_Stubble.SK_FacialHair_Stubble,Hair,None,None,Takes the hair color.
+FacialHairShortBeard,5,FacialHair,Short beard,/Game/FeloniousActivity/Characters/Parts/SK_FacialHair_ShortBeard.SK_FacialHair_ShortBeard,Hair,None,None,
+FacialHairMoustache,6,FacialHair,Moustache,/Game/FeloniousActivity/Characters/Parts/SK_FacialHair_Moustache.SK_FacialHair_Moustache,Hair,None,None,
+BrowsMedium,5,Brows,Medium brows,/Game/FeloniousActivity/Characters/Parts/SK_Brows_Medium.SK_Brows_Medium,Hair,None,None,Every look has brows. Takes the hair color.
+BrowsThin,6,Brows,Thin brows,/Game/FeloniousActivity/Characters/Parts/SK_Brows_Thin.SK_Brows_Thin,Hair,None,None,
+BrowsThick,6,Brows,Thick brows,/Game/FeloniousActivity/Characters/Parts/SK_Brows_Thick.SK_Brows_Thick,Hair,None,None,
+TopHoodie,5,Top,Worn hoodie,/Game/FeloniousActivity/Characters/Parts/SK_Top_Hoodie.SK_Top_Hoodie,Clothing,ClothHeather,Long,Ash's default: the hoodie from the warehouse job.
+TopTee,5,Top,T-shirt,/Game/FeloniousActivity/Characters/Parts/SK_Top_Tee.SK_Top_Tee,Clothing,ClothWhite,Short,
+TopFlannel,5,Top,Flannel shirt,/Game/FeloniousActivity/Characters/Parts/SK_Top_Flannel.SK_Top_Flannel,Clothing,ClothMaroon,Long,
+TopWorkJacket,5,Top,Work jacket,/Game/FeloniousActivity/Characters/Parts/SK_Top_WorkJacket.SK_Top_WorkJacket,Clothing,ClothOlive,Long,
+TopKnitSweater,5,Top,Knit sweater,/Game/FeloniousActivity/Characters/Parts/SK_Top_KnitSweater.SK_Top_KnitSweater,Clothing,ClothForest,Long,
+TopTrackJacket,5,Top,Track jacket,/Game/FeloniousActivity/Characters/Parts/SK_Top_TrackJacket.SK_Top_TrackJacket,Clothing,ClothNavy,Long,
+TopTankTop,6,Top,Tank top,/Game/FeloniousActivity/Characters/Parts/SK_Top_TankTop.SK_Top_TankTop,Clothing,ClothBlack,Sleeveless,
+TopButtonShirt,6,Top,Button-up shirt,/Game/FeloniousActivity/Characters/Parts/SK_Top_ButtonShirt.SK_Top_ButtonShirt,Clothing,ClothWhite,Long,
+BottomWorkPants,5,Bottom,Work pants,/Game/FeloniousActivity/Characters/Parts/SK_Bottom_WorkPants.SK_Bottom_WorkPants,Clothing,ClothCharcoal,None,
+BottomJeans,5,Bottom,Jeans,/Game/FeloniousActivity/Characters/Parts/SK_Bottom_Jeans.SK_Bottom_Jeans,Clothing,ClothDenim,None,
+BottomSweatpants,5,Bottom,Sweatpants,/Game/FeloniousActivity/Characters/Parts/SK_Bottom_Sweatpants.SK_Bottom_Sweatpants,Clothing,ClothHeather,None,
+BottomChinos,5,Bottom,Chinos,/Game/FeloniousActivity/Characters/Parts/SK_Bottom_Chinos.SK_Bottom_Chinos,Clothing,ClothKhaki,None,
+BottomShorts,6,Bottom,Shorts,/Game/FeloniousActivity/Characters/Parts/SK_Bottom_Shorts.SK_Bottom_Shorts,Clothing,ClothKhaki,None,
+BottomMidiSkirt,6,Bottom,Midi skirt,/Game/FeloniousActivity/Characters/Parts/SK_Bottom_MidiSkirt.SK_Bottom_MidiSkirt,Clothing,ClothBlack,None,Every piece fits every body: Mutable refits it to the sliders.
+ShoesWornSneakers,5,Shoes,Worn sneakers,/Game/FeloniousActivity/Characters/Parts/SK_Shoes_WornSneakers.SK_Shoes_WornSneakers,Clothing,ClothWhite,None,
+ShoesWorkBoots,5,Shoes,Work boots,/Game/FeloniousActivity/Characters/Parts/SK_Shoes_WorkBoots.SK_Shoes_WorkBoots,Clothing,ClothKhaki,None,
+ShoesSlides,5,Shoes,Slides,/Game/FeloniousActivity/Characters/Parts/SK_Shoes_Slides.SK_Shoes_Slides,Clothing,ClothBlack,None,
+ShoesHighTops,5,Shoes,High-tops,/Game/FeloniousActivity/Characters/Parts/SK_Shoes_HighTops.SK_Shoes_HighTops,Clothing,ClothRed,None,
+ShoesLoafers,6,Shoes,Loafers,/Game/FeloniousActivity/Characters/Parts/SK_Shoes_Loafers.SK_Shoes_Loafers,Clothing,ClothBlack,None,
+GlassesRound,5,Glasses,Round glasses,/Game/FeloniousActivity/Characters/Parts/SK_Glasses_Round.SK_Glasses_Round,Clothing,ClothBlack,None,None in a look's Glasses column means no glasses.
+GlassesSquare,6,Glasses,Square glasses,/Game/FeloniousActivity/Characters/Parts/SK_Glasses_Square.SK_Glasses_Square,Clothing,ClothCharcoal,None,
