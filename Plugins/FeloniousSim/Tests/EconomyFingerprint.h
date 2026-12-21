@@ -76,7 +76,10 @@ namespace SimTest
 		Print.AddGrams(Event.Grams);
 		Print.Add(Event.VisitMinute);
 		Print.Add(Event.bFirstVisit ? 1 : 0);
-		Print.Add(static_cast<std::int64_t>(Event.Line));
+		// NoAnswer, the text after a knock nobody answered, came after the number was taken: that
+		// event used to name no line. Counting it as None proves nothing else moved, and
+		// EconomyModelTests.cpp checks the text itself.
+		Print.Add(static_cast<std::int64_t>(Event.Line == EconomySim::ELine::NoAnswer ? EconomySim::ELine::None : Event.Line));
 		Print.Add(static_cast<std::int64_t>(Event.BagLine));
 	}
 

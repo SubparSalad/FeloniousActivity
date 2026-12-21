@@ -472,7 +472,7 @@ enum class EEconomyEventType : uint8
 	OrderExpired,
 	/** A knock at the door. Line is DoorHello; First Visit is set on their first ever visit. */
 	VisitorArrived,
-	/** They gave up knocking, or you sent them away. */
+	/** They gave up knocking, or you sent them away. If nobody opened the door, Line is NoAnswer (GaveUp in version 3): send it as a text. */
 	VisitorLeft,
 	/** A counter-offer. Amount is the offer. Line is Haggle. */
 	HaggleStarted,

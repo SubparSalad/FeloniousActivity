@@ -266,6 +266,7 @@ namespace EconomyRows
 		case ELine::CreditRefused: return TEXT("CreditRefused");
 		case ELine::Referral:      return TEXT("Referral");
 		case ELine::Tip:           return TEXT("Tip");
+		case ELine::NoAnswer:      return TEXT("NoAnswer");
 		case ELine::None:
 		default:                  return NAME_None;
 		}

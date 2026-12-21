@@ -59,6 +59,7 @@ Changes collect under **Unreleased** until a build is made. Then that heading be
 
 ### Fixed
 
+- A regular who knocks and gets no answer now sends a text about it, so a missed knock is never silent. The words were written, but the selling code never asked for them. Someone you send away, or who leaves in the middle of a haggle, still says nothing.
 - A pour, plant food, a lamp setting or a trim score that isn't a real number ("not a number" or infinity, from a bug or a modified game) is refused instead of breaking the plant for the rest of the run and stopping its pot from loading.
 - A guest's game never opens the save, so a screen on the guest's side can't write the host's save over with an older copy or delete it, and in co-op a guest's own solo run is safe. If two copies of the game open the same save, the one that opened it last keeps saving and the other stops with a message, instead of the two writing over each other.
 - Handing over a bag sells what is really in it: the server reads the sealed bag's true weight and grade itself, so a light bag or a modified game can't pass a gram off as an eighth. A price or cash amount that isn't a real number is refused instead of turning into a random amount of money.

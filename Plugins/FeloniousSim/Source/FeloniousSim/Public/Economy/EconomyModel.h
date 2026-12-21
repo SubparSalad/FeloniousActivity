@@ -254,7 +254,9 @@ namespace EconomySim
 		AsksCredit,    // an order text asking to pay later
 		CreditRefused, // you said no to credit
 		Referral,      // they're sending a friend
-		Tip            // a tip on top of the price
+		Tip,           // a tip on top of the price
+		// Every version. Last, so the values above keep the numbers they had.
+		NoAnswer       // nobody opened the door, so they text (version 3 says GaveUp instead)
 	};
 
 	enum class EEventType : std::uint8_t
@@ -263,7 +265,7 @@ namespace EconomySim
 		OrderDeclined,  // you said no (Line: Declined)
 		OrderExpired,   // nobody answered by the visit time
 		VisitorArrived, // a knock (Line: DoorHello; bFirstVisit on their first ever visit)
-		VisitorLeft,    // gave up knocking, or sent away
+		VisitorLeft,    // gave up knocking (Line: NoAnswer, or GaveUp in version 3), or sent away
 		HaggleStarted,  // a counter-offer (Line: Haggle; Amount is the offer)
 		SaleCompleted,  // cash for a bag (Line: Thanks, MetInMiddle or HeldPays; BagLine: LightBag or HeavyBag)
 		WalkedAway,     // no sale (Line: TooExpensive or HeldLeaves)

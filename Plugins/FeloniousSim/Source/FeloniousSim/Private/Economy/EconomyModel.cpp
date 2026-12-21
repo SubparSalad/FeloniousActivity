@@ -415,7 +415,8 @@ namespace EconomySim
 						const bool bNeverOpened = Order.Status == EOrderStatus::AtDoor;
 						KeepOneWant(Economy, Order);
 						Economy.Today.CustomersLost += 1;
-						OutEvents.push_back(EventFor(Economy, Order, EEventType::VisitorLeft, ELine::None));
+						OutEvents.push_back(EventFor(Economy, Order, EEventType::VisitorLeft,
+							bNeverOpened ? ELine::NoAnswer : ELine::None));
 						if (bNeverOpened)
 						{
 							Regulars::OnGaveUp(Economy, Setup, Order, OutEvents);
