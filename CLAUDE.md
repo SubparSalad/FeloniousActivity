@@ -29,7 +29,7 @@ The developer works natively on **CachyOS** (Arch-based Linux): Ryzen 7 3700X, 6
 - **Shell:** fish is the default. Put multi-step logic in bash scripts run as `bash script.sh`; one-line commands you give the developer must work in fish (no `export`, `&&` is fine).
 - **Packages:** `pacman` for repository packages, Shelly (`shelly aur install …`) for the AUR. Never suggest Windows-only tools, `.bat` files or Windows paths.
 - **Case-sensitive file system.** File names, asset names and `#include` paths must match case exactly.
-- **No DLSS or other NVIDIA-only features.** Use FSR for upscaling.
+- **No DLSS or other NVIDIA-only features.** Use Unreal's own TSR for upscaling. AMD's FSR plugin for Unreal is Windows only; look at it again when Windows builds start.
 - **Editor runs in X11 mode.** `Tools/open-editor.sh` sets `SDL_VIDEODRIVER=x11`; pure Wayland gives the 5.9 editor no mouse clicks. Launch the editor through that script, not `UnrealEditor` directly.
 - **Windows builds can't be packaged on Linux.** Linux builds (which also run on Steam Deck) can. Windows builds will come from a Windows 11 dual boot on a second NVMe drive, planned before the first Windows build goes to a friend (roughly months 3 to 9). Don't work around this with cross-compiling or a VM.
 - **Before risky system changes,** remind the developer to take a snapshot (Snapper or Timeshift). Driver updates have broken the editor viewport on AMD before.

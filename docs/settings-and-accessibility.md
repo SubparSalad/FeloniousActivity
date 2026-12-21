@@ -8,7 +8,7 @@ Every setting the one-room demo needs, which version it arrives in, where it is 
 
 - **Version one ships 21 settings**, most of them one or two nodes each. Three matter most: **text size**, **sound captions** and **hold to use**. They're cheap now and expensive to add once twelve screens exist.
 - **Two things to do before the first widget (week 3),** because changing them later means redoing every screen: set Unreal's font resolution to 72 DPI, and make every piece of text through one shared text widget. Steps are [below](#week-3-before-the-first-widget).
-- **FSR can't run in the Linux build.** AMD's Unreal plugin supports DirectX 12 on Windows only. Unreal's own upscaler, TSR, works on Linux and is already on. [What to do about it](#graphics-on-linux-and-the-steam-deck) is a decision for the director.
+- **FSR can't run in the Linux build.** AMD's Unreal plugin supports DirectX 12 on Windows only. Unreal's own upscaler, TSR, works on Linux and is already on. The director chose TSR on 21 December 2026 ([why](#fsr-doesnt-work-here-use-tsr)).
 - **The room mostly passes.** Of the 15 things version one tells the player, 11 already work without sound and without color. Four needed a fix; three are fixed in this change (rent day, the greyed reasons, good and bad news in the summary) and one is for the plant's builder (burnt tips must curl, not only turn brown).
 - **Version 2's thirty seconds to hide is the biggest gap.** Its only clock is how loud the knocks are. The door has to shake harder too, and the captions have to say so.
 - **No difficulty options in version one.** The fun check has to measure one game. They arrive in version 6 as rules of the run, not as settings.
@@ -221,12 +221,12 @@ Changing keys arrives in version 6 with the controller. The [roadmap](roadmap.md
 
 ### FSR doesn't work here: use TSR
 
-[CLAUDE.md](../CLAUDE.md) says to use FSR for upscaling. That can't be done in the build this project makes:
+The first plan was AMD's FSR for upscaling. That can't be done in the build this project makes:
 
 - AMD's Unreal plugin supports Unreal 5.3 to 5.8, on **Windows with DirectX 12 only** ([AMD](https://gpuopen.com/learn/ue-fsr4/)). The latest version still can't run through Vulkan ([OC3D](https://overclock3d.net/news/software/amd-brings-fsr-4-1-2-to-unreal-engine-5-with-an-official-plugin/)), and Vulkan is all there is on Linux. No version for 5.9 turned up.
 - The one developer found trying to build it on Linux couldn't get it to compile ([Unreal forums](https://forums.unrealengine.com/t/bug-help-compiling-amd-fsr3-plugin-for-linux-on-ue-5-6-1-cascading-clang-linker-errors/2699974)).
 
-**Temporal Super Resolution (TSR)** does the same job, comes with Unreal, runs on every brand of graphics card, and is already on by default. **Recommendation: TSR everywhere, and look at FSR again when Windows builds start.** The guides and build weeks are written for TSR in the meantime, which is easy to switch back. The rule in CLAUDE.md stays as it is until the director decides.
+**Temporal Super Resolution (TSR)** does the same job, comes with Unreal, runs on every brand of graphics card, and is already on by default. **Decided on 21 December 2026: TSR everywhere, and look at FSR again when Windows builds start.** [CLAUDE.md](../CLAUDE.md) says so too.
 
 ### Quality presets (version 6)
 
@@ -322,11 +322,11 @@ Steam shows accessibility tags on store pages, and players filter by them ([the 
 
 ## Decisions for the director
 
-1. **Upscaling: Unreal's TSR instead of FSR?** Recommended, for the reasons [above](#fsr-doesnt-work-here-use-tsr). If you agree, one line of CLAUDE.md changes.
+1. **Upscaling: Unreal's TSR instead of FSR?** Decided: TSR, on 21 December 2026.
 2. **Safe colors instead of a colorblind mode?** Recommended and drawn in. Say so if you'd rather have a mode as well.
 3. **Changing keys in version 6, not later?** Recommended, since controller support needs the same work.
 
-Only the first one is waiting on you. The other two are easy to change until version 6.
+Nothing is waiting on the last two: they are easy to change until version 6.
 
 ## What hasn't been tested
 
