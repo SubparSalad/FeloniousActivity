@@ -4,7 +4,9 @@
 #   2. No other file is bigger than 10 MB (its type belongs in .gitattributes).
 #   3. No generated Unreal folders (Saved, Intermediate, Binaries, DerivedDataCache).
 #   4. No secret files (.env, *.pem, *.key).
-# It checks the last commit (HEAD). Run it before pushing: bash Tools/check-repo.sh
+#   5. The data tables under Data/ read cleanly (Tools/check-data.py).
+# Checks 1 to 4 look at the last commit (HEAD); check 5 reads the files in the folder.
+# Run it before pushing: bash Tools/check-repo.sh
 # GitHub runs it on every push and pull request.
 
 set -euo pipefail
@@ -73,10 +75,21 @@ while IFS= read -r -d '' entry; do
   fi
 done < <(git ls-tree -r -z -l HEAD)
 
+# 5. The data tables: column names, values and links between tables.
+if [[ -d Data ]]; then
+  if command -v python3 >/dev/null 2>&1; then
+    if ! python3 Tools/check-data.py; then
+      problems=$((problems + 1))
+    fi
+  else
+    echo "  - Python 3 is not installed, so the data tables were not checked. Install it with: sudo pacman -S python"
+  fi
+fi
+
 if [[ $problems -gt 0 ]]; then
   echo
   echo "Found $problems problem(s). Ask Claude to help fix them before pushing."
   exit 1
 fi
 
-echo "  ✓ All clean: big files are in Git LFS, and no generated folders or secrets are committed."
+echo "  ✓ All clean: big files are in Git LFS, no generated folders or secrets are committed, and the data tables check out."

@@ -68,7 +68,8 @@ Day to day, from the repository folder:
 | `bash Tools/open-editor.sh` | Opens the project in the Unreal Editor |
 | `bash Tools/build-editor.sh` | Compiles the C++ code (close the editor first) |
 | `bash Tools/generate-project-files.sh` | Refreshes the VS Code project after adding C++ files |
-| `bash Tools/check-repo.sh` | Checks big files are in Git LFS and nothing generated is committed |
+| `bash Tools/check-repo.sh` | Checks big files are in Git LFS and nothing generated is committed, and checks the data tables |
+| `python3 Tools/check-data.py` | Checks the data tables in `Data/` before you import them |
 | `bash Tools/draft-changelog.sh` | Drafts changelog lines from commit messages |
 
 ## Docs
