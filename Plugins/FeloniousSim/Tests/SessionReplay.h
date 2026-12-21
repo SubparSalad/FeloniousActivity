@@ -153,7 +153,7 @@ namespace SessionReplay
 		std::int64_t QuietMs = 0;    // nothing at all needed doing
 		std::int64_t LongestQuietMs = 0;
 		int PlantVisits = 0;
-		bool bVisitedUnprompted = false; // the day's first look at the plant came before any nudge that day
+		bool bVisitedUnprompted = false; // the day's first look at the plant came before any nudge that day, or in the summary the night before
 		int Texts = 0;
 		int Accepted = 0;
 		int Sales = 0;
@@ -315,6 +315,7 @@ namespace SessionReplay
 		std::map<std::string, int> Grabs;
 		std::map<std::string, bool> CutHere; // trays filled by a harvest in this sitting
 		std::map<int, bool> NudgedOnDay;
+		bool bToldAsleep = false; // the day summary said something about the plant tonight
 
 		const EconomySim::FSetup& Setup() const { return T.Selling.Setup; }
 
@@ -584,6 +585,12 @@ namespace SessionReplay
 			{
 				bAsleep = false;
 				QuietRun = 0;
+				// A plant line in the summary is what sends them the next morning.
+				if (bToldAsleep)
+				{
+					NudgedOnDay[EconomySim::DayOf(Line.GameMinute)] = true;
+					bToldAsleep = false;
+				}
 			}
 			else if (Line.Is(Kind::ClosetOpened))
 			{
@@ -595,6 +602,7 @@ namespace SessionReplay
 				Line.GetText("nudge", Nudge.Name);
 				Facts.Nudges.push_back(Nudge);
 				NudgedOnDay[EconomySim::DayOf(Line.GameMinute)] = true;
+				bToldAsleep = bToldAsleep || bAsleep;
 			}
 			// Anything else is something this replay doesn't know: kept in the log, no part of the models.
 		}

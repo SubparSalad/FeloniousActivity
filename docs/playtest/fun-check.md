@@ -10,11 +10,11 @@ Score each one yes or no, straight after the session, and write what you saw bes
 
 ### 1. They check on the plant without being told
 
-**Yes:** on day 2 or day 3 they go to the closet and look at the plant, and nothing sent them: no word from you, and no nudge from the game earlier that day.
+**Yes:** on day 2 or day 3 they go to the closet and look at the plant, and nothing sent them: no word from you, no nudge from the game earlier that day, and no line about the plant in a day summary yet. (The summary only mentions the plant when something is wrong with it or it's ready.)
 
-**Not enough:** looking on day 1, when they've only just planted it. Looking once the leaves already droop and the summary has said so. Walking past.
+**Not enough:** looking on day 1, when they've only just planted it. Looking only after a summary has said the plant is thirsty, soaked, burned or stretching. Walking past.
 
-**Where to look:** the report's *Days they looked at it unprompted*, and the **P**s on your sheet.
+**Where to look:** the **P**s on your sheet, and in the report the days table and *Nudges the game played*, which lists the summary's plant lines as well (`Summary_Thirsty`).
 
 ### 2. The first sale gets a reaction
 

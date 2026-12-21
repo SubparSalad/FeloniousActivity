@@ -98,7 +98,7 @@ The settings are rows in a table, so you build one row widget, not 21 rows.
 
 1. **A packaged build.** In the editor, **Platforms → Linux → Package Project**, into a folder outside the repository such as `~/Dev/Builds/FunCheck`. Run the `.sh` inside it once yourself to check it starts, plays, and saves to `~/.config/Epic/FeloniousActivity/Saved/SaveGames/Felonious/`. A packaged build is closer to what players get than the editor, and the sim readout and test keys should be gone in it: check. It runs on a Steam Deck too.
 2. **A fresh save for each tester:** before each one, delete `~/.config/Epic/FeloniousActivity/Saved/SaveGames/Felonious/`, and `Settings.sav` beside it. The settings file also remembers which first-use hints were seen, so without this the second tester gets none. Then open Settings with them for a minute before they start: text size, sound captions and look speed are theirs to choose.
-3. **The sheets,** printed from `docs/playtest/sheets.html` (open it in a browser and press Ctrl+P): one for the time of each first and the four checks, a page for notes, and the tester's survey. The [checklist](../../playtest/README.md#before-every-session-with-someone-else) has the rest.
+3. **The sheets,** printed from `docs/playtest/sheets.html` (open it in a browser and press Ctrl+P): one for the time of each first and the four checks (the first asks whether they had looked at the plant before the day summary's first line about it), a page for notes, and the tester's survey. The [checklist](../../playtest/README.md#before-every-session-with-someone-else) has the rest.
 4. **The testers:** three adults who haven't seen the game or heard you describe it in detail. They don't need to play many games. Have a fourth ready, in case a session [doesn't count](../../playtest/fun-check.md#which-sessions-count).
 
 ### Run it (about an hour each)
@@ -119,7 +119,7 @@ The [session script](../../playtest/running-a-session.md) has the exact words fo
 
 | Check | Tester 1 | Tester 2 | Tester 3 |
 | --- | --- | --- | --- |
-| Checked on the plant without being told | | | |
+| Checked on the plant without being told (before the summary's first plant line) | | | |
 | Reacted to the first sale | | | |
 | Wants to start a second grow | | | |
 | Named bagging or selling among the best moments | | | |

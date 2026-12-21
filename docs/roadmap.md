@@ -22,7 +22,7 @@ The [one-room demo plan](one-room-demo.md) orders those ideas into six versions.
 - [ ] Weeks 19 to 22: weekly rent; end-of-day summary; sleep to skip time and save; sounds
 - [ ] Weeks 23 to 26: tuning, the fun check and 2 spare weeks
 
-The day's summary shows money in version one. Heat and close calls join it with demo version 2, the first version that has any.
+The day's summary shows money and a line about the plant in version one. Heat and close calls join it with demo version 2, the first version that has any.
 
 **Done when:** selling the first harvest is fun. This is the fun check.
 

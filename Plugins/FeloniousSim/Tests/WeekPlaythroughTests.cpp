@@ -2748,6 +2748,28 @@ SIM_TEST("session replay: the facts for the report agree with what the week itse
 	}
 }
 
+SIM_TEST("session replay: a plant line in the day summary counts as a nudge for the next morning, and only that one")
+{
+	FRunOptions Logging;
+	Logging.LogFromDay = 1;
+	const std::string Text = PlayWeek(Careful, 1, Logging).SessionLog;
+	const SessionReplay::FReplay Alone = Replay(Text);
+	EXPECT_TRUE(Alone.Facts.Days.at(2).bVisitedUnprompted && Alone.Facts.Days.at(3).bVisitedUnprompted, "a careful player looks at the plant by themselves");
+
+	// The summary comes up while the player sleeps, before the night's hours have passed.
+	const std::size_t Asleep = Text.find('\n', Text.find(SessionSim::Kind::SleepStarted)) + 1;
+	SessionSim::FLine Told = SessionSim::Nudged("Summary_Thirsty");
+	for (const SessionSim::FLine& Line : SessionSim::ParseLog(Text.substr(0, Asleep)).Lines)
+	{
+		Told.RealMs = Line.RealMs;
+		Told.GameMinute = Line.GameMinute;
+	}
+	const SessionReplay::FReplay Nudged = Replay(Text.substr(0, Asleep) + SessionSim::Format(Told) + Text.substr(Asleep));
+	EXPECT_TRUE(Nudged.bPlayed && Nudged.Differences.empty(), "the line changes nothing in the game: " + JoinFirst(Nudged.Differences, 1));
+	EXPECT_TRUE(Nudged.Facts.Days.at(2).PlantVisits > 0 && !Nudged.Facts.Days.at(2).bVisitedUnprompted, "the summary sent them on day 2");
+	EXPECT_TRUE(Nudged.Facts.Days.at(3).bVisitedUnprompted, "and on day 3 they went by themselves again");
+}
+
 SIM_TEST("session replay: a simulated player's log is recognised as that kind of player")
 {
 	for (const FStyle* Style : AllStyles)

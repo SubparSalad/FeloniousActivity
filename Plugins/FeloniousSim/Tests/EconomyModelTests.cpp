@@ -565,6 +565,39 @@ SIM_TEST("an accepted order brings a knock at the visit time; a customer nobody 
 	EXPECT_TRUE(!AnswerOrder(Economy, Setup(), 9999, true, Events), "answering an order that doesn't exist does nothing");
 }
 
+SIM_TEST("a customer whose knock nobody answers sends the NoAnswer text; one you send away or leave waiting on a haggle sends nothing")
+{
+	const std::string Barks = ReadFile(RepoRoot() + "/Data/Story/DT_Barks.csv");
+	for (size_t Index = 0; Index < Setup().Customers.size(); ++Index)
+	{
+		const std::string& Name = Setup().Customers[Index].Name;
+		EXPECT_TRUE(Barks.find("," + Name + ",NoAnswer,") != std::string::npos, "DT_Barks has a NoAnswer text for " + Name);
+
+		int Order = 0;
+		FEvents Events;
+		FEconomy Ignored = WithCustomerAtDoor(static_cast<int>(Index), Setup().Customers[Index].PaysPerGram, 1, Order);
+		AdvanceTo(Ignored, Setup(), Ignored.Minute + Setup().Rules.DoorWaitMinutes, Events);
+		const auto Left = OfType(Events, EEventType::VisitorLeft);
+		EXPECT_TRUE(Left.size() == 1 && Left[0].Line == ELine::NoAnswer, Name + " knocks, nobody opens, and they text about it");
+	}
+
+	const int Kai = Customer("Kai");
+	int Order = 0;
+	FEvents Events;
+	FEconomy SentAway = WithCustomerAtDoor(Kai, CustomerRow("Kai").PaysPerGram, 1, Order);
+	EXPECT_TRUE(SendAway(SentAway, Setup(), Order, Events), "you can send a customer away");
+	auto Left = OfType(Events, EEventType::VisitorLeft);
+	EXPECT_TRUE(Left.size() == 1 && Left[0].Line == ELine::None, "someone you sent away saw you, so no text");
+
+	Events.clear();
+	const FCents High = (CustomerRow("Kai").PaysPerGram + CustomerRow("Kai").HaggleLimitPerGram) / 2;
+	FEconomy Haggle = WithCustomerAtDoor(Kai, High, 1, Order);
+	EXPECT_TRUE(OfferBag(Haggle, Setup(), Order, Bag(UsualGrams(Kai)), Events) == EOfferResult::Haggling, "a high price starts a haggle");
+	AdvanceTo(Haggle, Setup(), Haggle.Minute + Setup().Rules.DoorWaitMinutes, Events);
+	Left = OfType(Events, EEventType::VisitorLeft);
+	EXPECT_TRUE(Left.size() == 1 && Left[0].Line == ELine::None, "someone who left mid-haggle saw you too, so no text");
+}
+
 SIM_TEST("a regular you turn down texts again the next day")
 {
 	FEconomy Economy = Fresh(11);

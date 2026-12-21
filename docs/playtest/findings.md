@@ -85,7 +85,7 @@ The first column is what you saw. The second is the row of the [report](session-
 | It needs water all the time | *Waterings*, with most of them into a thirsty pot | `SoilDryingPerGameDay` in `DT_PlantRules`, down |
 | They drowned it | *Time spent soaked*, *Waterings* into a pot that wasn't thirsty | If they poured straight after planting: `StartWater` in `DT_PlantRules`, down to 0.4 ([the measurements](../first-ten-minutes.md#measured-what-first-timer-habits-do-to-the-first-harvest)). If they kept pouring: the wet soil doesn't look wet enough, which isn't a number |
 | It burned and they didn't see why | *Time spent too near the lamp*, *Lamp moves* | `BurnDistanceCm` of `Lamp_GC75` in `DT_Equipment`, down, if they did move the lamp. If they never did, it's teaching |
-| They never went to look at it | *Days they looked at it unprompted* | Not a number. Can they see the closet from where they stand? Does the summary's plant line say something they'd act on? |
+| They never went to look at it | *Days they looked at it unprompted* | Not a number. Can they see the closet from where they stand? Does the closet's light catch their eye? If the summary had a plant line, did it say something they'd act on? |
 
 ### The table and the door
 

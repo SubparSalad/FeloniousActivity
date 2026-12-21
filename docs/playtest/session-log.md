@@ -66,10 +66,10 @@ It takes about ten seconds and changes nothing. Give it several logs and the tes
 | --- | --- |
 | **The top lines** | Whether the replay agrees with the game, and which simulated player they were closest to |
 | **Firsts** | When each first happened, in real time and by game day, next to its target. The targets are in `Tools/playtest/targets.csv` |
-| **The plant** | On how many days they went to look at it before the game nudged them, how they watered, and how much of its life it spent thirsty, soaked or too near the lamp |
+| **The plant** | On how many days they went to look at it before the game sent them (a nudge that day, or a plant line in the summary the night before), how they watered, and how much of its life it spent thirsty, soaked or too near the lamp |
 | **The table and the door** | Bags and how exact they were, grabs and seconds for a typical bag, sales, haggles, sales lost and why, and the rent |
 | **Real time awake** | Where the minutes went: doing something, something waiting to be done, waiting for a knock, or nothing at all |
-| **Day by day** | The same for each day, then every watering and every sale. "Nudged" beside a day's looks means the game had to send them |
+| **Day by day** | The same for each day, then every watering and every sale. "Nudged" beside a day's looks means the game sent them |
 
 **Doing something** counts ten seconds from each thing they did, because the log can't see somebody thinking. **Nothing needed doing** isn't the same as bored: they may have been enjoying the view. Your sheet says which.
 
@@ -146,7 +146,7 @@ Version 3's regulars add `Visitor.Waiting`, `Sale.Tipped`, `Sale.Credit.Repaid`,
 | --- | --- | --- |
 | `Grow.Plant.Checked` | The player's look-at code on the server: within reach of the pot, looking at the plant for a full second. Once per look | 9 |
 | `Room.Closet.Opened` | The closet door | 9 |
-| `Teach.Nudge.Played` | Whatever plays the [nudges](../first-ten-minutes.md#nudges-for-a-player-who-stalls), with the step's name | whichever week adds the nudge |
+| `Teach.Nudge.Played` | Whatever plays the [nudges](../first-ten-minutes.md#nudges-for-a-player-who-stalls), with the step's name. The day summary writes one too when it shows a plant line, with the line's situation (`Summary_Thirsty`), before the player wakes. Money lines don't count | whichever week adds the nudge; 21 for the summary |
 
 A line the replay doesn't know is kept and ignored, so you can log anything else from the shared event list that you're curious about.
 
