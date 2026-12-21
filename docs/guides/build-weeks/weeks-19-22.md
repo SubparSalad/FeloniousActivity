@@ -209,6 +209,12 @@ Every sound plays on every PC, from an event every PC gets. No Switch Has Author
 4. **Two players:** the client window hears the knock at the door and the server's pouring, from where they happen.
 5. **Sound captions:** switch them on (Claude says how until the settings screen exists). The buzz and the knock show as captions, and a deaf tester could play the loop.
 
+### Part 5, optional: the building around you
+
+The lamp's hum, the neighbors through the walls, the street, and 4C's record every evening. The files and the table are ready, and it's about an evening's work: [build version one's part](../../audio/README.md#build-version-ones-part-in-unreal). At least bring in the lamp's hum, which leads a new player to the closet.
+
+You can hear a whole day of it now, without Unreal: `python Tools/preview-soundscape.py`.
+
 **If it doesn't work:**
 
 | You see | Try |
