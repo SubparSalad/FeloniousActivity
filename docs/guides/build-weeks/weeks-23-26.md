@@ -22,7 +22,7 @@ These are predictions from code. Your job this week is to see whether playing it
 
 ### The knobs
 
-Every one of these is a number in a CSV in `Data/`. Change one at a time, check, reimport, play.
+Every one of these is a number in a CSV in `Data/`. Change one at a time, check, reimport, play. [Findings](../../playtest/findings.md#from-a-finding-to-a-number) has a longer list, with what to check in a session's report before you change anything.
 
 | If… | Try changing | In |
 | --- | --- | --- |
@@ -38,7 +38,7 @@ Every one of these is a number in a CSV in `Data/`. Change one at a time, check,
 
 ### Do it
 
-1. **Play once, fresh, at normal speed,** from 7 a.m. on day 1 to the first rent, without skipping. Keep a note open: write the real time of each first (first sprout, first harvest, first text, first sale from the stash jar, first sale of your own, first rent), and every moment you were bored or confused.
+1. **Play once, fresh, at normal speed,** from 7 a.m. on day 1 to the first rent, without skipping, with [a session log](../../playtest/session-log.md#start-a-log) labelled `D1`. Keep a note open for every moment you were bored or confused. The log keeps the real time of each first for you, and `bash Tools/replay-session.sh` prints your week beside the simulated player you were most like.
 2. **Pick the single biggest problem.** Ask Claude:
 
    > Tuning week, docs/guides/build-weeks. Here are my notes from a full first week: (paste them). Which one number in Data/ would you change first, by how much, and what will the week playthrough test say afterwards? Don't change it yet.
@@ -92,24 +92,27 @@ The settings are rows in a table, so you build one row widget, not 21 rows.
 
 **Goal:** three people who haven't seen the game play it one at a time from a fresh save, while you watch without helping. It passes when they check on the plant without being told to, the first sale gets a reaction, and at least two of the three want to start a second grow and name bagging or selling among the best moments.
 
-**Before you start:** week 23's tuning is merged into `main`.
+**Before you start:** week 23's tuning is merged into `main`, and you've done a practice hour with your co-op friend. Read [the fun check](../../playtest/fun-check.md) the evening before: it says what counts for each check, which sessions don't count, and what to do with a near miss.
 
 ### Get ready (an evening)
 
 1. **A packaged build.** In the editor, **Platforms → Linux → Package Project**, into a folder outside the repository such as `~/Dev/Builds/FunCheck`. Run the `.sh` inside it once yourself to check it starts, plays, and saves to `~/.config/Epic/FeloniousActivity/Saved/SaveGames/Felonious/`. A packaged build is closer to what players get than the editor, and the sim readout and test keys should be gone in it: check. It runs on a Steam Deck too.
 2. **A fresh save for each tester:** before each one, delete `~/.config/Epic/FeloniousActivity/Saved/SaveGames/Felonious/`, and `Settings.sav` beside it. The settings file also remembers which first-use hints were seen, so without this the second tester gets none. Then open Settings with them for a minute before they start: text size, sound captions and look speed are theirs to choose.
-3. **A notes sheet** with the four questions below and room for the time of each first (sprout, harvest, text, sale, rent), whether they had looked at the plant before the day summary's first line about it, and anything they said out loud.
-4. **The testers:** three adults who haven't seen the game or heard you describe it in detail. They don't need to play many games.
+3. **The sheets,** printed from `docs/playtest/sheets.html` (open it in a browser and press Ctrl+P): one for the time of each first and the four checks (the first asks whether they had looked at the plant before the day summary's first line about it), a page for notes, and the tester's survey. The [checklist](../../playtest/README.md#before-every-session-with-someone-else) has the rest.
+4. **The testers:** three adults who haven't seen the game or heard you describe it in detail. They don't need to play many games. Have a fourth ready, in case a session [doesn't count](../../playtest/fun-check.md#which-sessions-count).
 
 ### Run it (about an hour each)
+
+The [session script](../../playtest/running-a-session.md) has the exact words for all of this, and what to say when they ask for help.
 
 1. Tell them only this: *"Rent is due. That's all I can tell you."*
 2. Watch without helping. If they're stuck, write down where and for how long, and keep quiet. Being stuck is the finding.
 3. Stop at the first rent day, or after an hour, whichever comes first.
-4. Ask, and write down their words:
+4. Give them the survey to fill in alone, then ask, and write down their words:
    - What was the best moment?
    - Where were you bored?
    - Could you tell what the plant needed?
+   - If you had another hour right now, what would you do?
    - Did you want to grow the next one?
 
 ### Did it pass?
@@ -121,7 +124,7 @@ The settings are rows in a table, so you build one row widget, not 21 rows.
 | Wants to start a second grow | | | |
 | Named bagging or selling among the best moments | | | |
 
-It passes when every tester checks on the plant on their own and reacts to the first sale, and at least two of the three both want a second grow and name bagging or selling.
+It passes when every tester checks on the plant on their own and reacts to the first sale, and at least two of the three both want a second grow and name bagging or selling. If it's one yes short, that's a near miss: fix that one thing and test it with two new people ([why](../../playtest/fun-check.md#what-three-testers-can-tell-you)).
 
 ### If it doesn't pass
 

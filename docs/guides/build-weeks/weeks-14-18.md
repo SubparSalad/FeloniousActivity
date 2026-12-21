@@ -292,6 +292,7 @@ Seed to cash in one sitting, sped up through the day-length table if needed.
    > I just played Checkpoint B of docs/guides/build-weeks. Here are my notes: (paste them). What should I look at first, and which numbers in Data/ are the knobs for it? Don't change anything yet.
 
 5. Set the day length back to 15.
+6. Then one new first-timer for 15 minutes, at normal speed. [Checkpoint B in the playtest kit](../../playtest/README.md#checkpoint-b-week-18) says what to look for.
 
 **Done when:**
 
@@ -299,6 +300,7 @@ Seed to cash in one sitting, sped up through the day-length table if needed.
 - [ ] Adding cash from the player's side is refused
 - [ ] Holding E on the jar shows the exact cash, and the welcome note shows the real rent and day
 - [ ] **Checkpoint B:** seed to cash in one sitting, with notes on what to fix
+- [ ] One new first-timer has played day 1 for 15 minutes while you watched
 
 **Commits:** `art: add the cash jar`, `feature: a cash jar on the shelf that fills as you earn`, `feature: hold E on the jar to count the cash`, `feature: the landlord's welcome note on the fridge`. Then tick **Weeks 14 to 18** on the [roadmap](../../roadmap.md).
 

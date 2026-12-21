@@ -5,8 +5,9 @@
 # weeks of selling, trimming and bagging thousands of times, months of money
 # washing, the police case file fed by heat and money signals, the people outside
 # the door planned against the selling code's own knocks, years of practice in every
-# skill, years of a crew working, stealing and talking, and a whole first week of
-# demo version one played by simulated players of different skill.
+# skill, years of a crew working, stealing and talking, a whole first week of demo
+# version one played by simulated players of different skill, and those weeks played
+# again from their session logs.
 # No Unreal needed, only a C++ compiler (on CachyOS: sudo pacman -S --needed base-devel).
 # Takes a few seconds. GitHub runs it too, on every push and pull request.
 # Usage: bash Tools/test-sim.sh
@@ -46,7 +47,7 @@ for Model in Growing/PlantModel Crafting/CraftModel Economy/EconomyModel Economy
   Laundering/LaunderingModel Crew/CrewModel Case/CaseModel Hallway/HallwayModel Hallway/HallwayEconomy \
   Progression/SkillModel Progression/SkillHooks Progression/Carryover \
   Saving/SaveFields Saving/SaveStore Saving/SaveSections Saving/EconomySaveSections Saving/HeatSaveSections \
-  Saving/ProductSaveSections Saving/RegularsSave; do
+  Saving/ProductSaveSections Saving/RegularsSave Playtest/SessionLog; do
   "$CXX" "${MODEL_FLAGS[@]}" "${INCLUDES[@]}" -c "$SIM/Source/FeloniousSim/Private/$Model.cpp" -o "$BUILD_DIR/$(basename "$Model").o"
   MODEL_OBJECTS+=("$BUILD_DIR/$(basename "$Model").o")
 done
@@ -63,7 +64,7 @@ printf '%s\n' '#include "Growing/PlantModelColumns.h"' '#include "Crafting/Craft
 # The test files are the slow part of the build, so they compile side by side.
 # They link in this order, which is the order they run: each model's own tests
 # first, then the week-long playthrough that plays them all together.
-TEST_FILES=(PlantModelTests SaveTests HeatModelTests HeatSaveTests ProductSaveTests EconomyModelTests EconomySaveTests CraftModelTests LaunderingModelTests RegularsModelTests CaseModelTests HallwayModelTests SkillModelTests CrewModelTests WeekPlaythroughTests TestMain)
+TEST_FILES=(PlantModelTests SaveTests HeatModelTests HeatSaveTests ProductSaveTests EconomyModelTests EconomySaveTests CraftModelTests LaunderingModelTests RegularsModelTests CaseModelTests HallwayModelTests SkillModelTests CrewModelTests SessionLogTests WeekPlaythroughTests TestMain)
 PIDS=()
 for Tests in "${TEST_FILES[@]}"; do
   "$CXX" "${TEST_FLAGS[@]}" "${INCLUDES[@]}" -c "$SIM/Tests/$Tests.cpp" -o "$BUILD_DIR/$Tests.o" &

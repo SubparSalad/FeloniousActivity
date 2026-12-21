@@ -14,6 +14,8 @@ Changes collect under **Unreleased** until a build is made. Then that heading be
 
 ### Added
 
+- A playtest kit (`docs/playtest/`): what to test in each build week and with whom, the words for running a session without leading the player, sheets to print with a short survey, what counts as a pass at the fun check and what a near miss means, and which number each kind of finding points to.
+- A session log for playtests. The simulation side is built: a text file of everything that happened in a sitting, which `bash Tools/replay-session.sh` plays again through the real models and turns into a report (how long each first step took, how the plant was kept, the bags, the haggling, the rent, and how much time had nothing in it), beside the simulated player it was most like. The game starts writing it in build week 9. It stays on the PC and holds no names.
 - The people outside the door designed, not in the game yet (`docs/people-at-the-door.md`): in version one each regular walks, knocks and waits in their own way, knocks again in their own time, and stands in line when someone else is at the door. From version two the neighbor has a day you can learn through the peephole, patrol cars pass more often as heat climbs, and people show what they've noticed: a covered nose, a dog at the bottom of the door, a pen that starts to move. Their times and habits are data tables in `Data/Hallway/`, with a tested planner in the simulation plugin that keeps the selling code's own knock times.
 - The settings screen's 21 version one settings as data tables in `Data/UI/`, not in the game yet, with a design in `docs/settings-and-accessibility.md`: text up to 60% bigger everywhere, captions for every sound that carries news, camera movement you can turn down, pressing instead of holding, and volume sliders that let you turn everything down but the phone and the knocks. Every cue in the room was checked for players who can't hear it or can't tell colors apart.
 - Every line in the game can be translated later: `docs/translation.md` has the plan, and `Tools/check-text.py` checks on every push that nothing a player reads is stored in a way that can't be.
@@ -74,6 +76,7 @@ Changes collect under **Unreleased** until a build is made. Then that heading be
 
 ### Fixed
 
+- When a regular texts no longer depends on how often the game's clock ticks: the same week now plays out the same to the minute, however smoothly the game runs.
 - A regular who knocks and gets no answer now sends a text about it, so a missed knock is never silent. The words were written, but the selling code never asked for them. Someone you send away, or who leaves in the middle of a haggle, still says nothing.
 - Plumber can no longer text "tuition. 1 days": his reminder names the day instead.
 - A pour, plant food, a lamp setting or a trim score that isn't a real number ("not a number" or infinity, from a bug or a modified game) is refused instead of breaking the plant for the rest of the run and stopping its pot from loading.

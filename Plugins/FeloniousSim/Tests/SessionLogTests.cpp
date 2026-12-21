@@ -1,0 +1,322 @@
+// Tests for the session log's text: every line reads back exactly, and a crash or a
+// damaged line costs that line, never the session. Replaying a whole log is tested
+// in WeekPlaythroughTests.cpp, with weeks played by the simulated players.
+// Run them with: bash Tools/test-sim.sh
+
+#include "EconomyData.h"
+#include "TestFramework.h"
+
+#include "Playtest/SessionLog.h"
+#include "Saving/SaveSections.h"
+
+#include <clocale>
+#include <cmath>
+#include <cstdint>
+#include <cstdlib>
+#include <cstring>
+#include <limits>
+#include <set>
+#include <string>
+#include <utility>
+
+namespace
+{
+	using namespace SessionSim;
+
+	FLine At(FLine Line, std::int64_t RealMs, std::int64_t GameMinute, int Player = 1)
+	{
+		Line.RealMs = RealMs;
+		Line.GameMinute = GameMinute;
+		Line.Player = Player;
+		return Line;
+	}
+
+	bool SameLine(const FLine& A, const FLine& B)
+	{
+		return A.RealMs == B.RealMs && A.GameMinute == B.GameMinute && A.Player == B.Player && A.Kind == B.Kind && A.Details == B.Details;
+	}
+
+	bool SameBits(float A, float B)
+	{
+		return std::memcmp(&A, &B, sizeof(float)) == 0;
+	}
+
+	std::string SmallLog()
+	{
+		return Format(At(Started("test build", "VersionOne", "T1"), 0, 420))
+			+ Format(At(SeedPlanted("Pot1", "ShortNotice", "VersionOne"), 81250, 555))
+			+ Format(At(Watered("Pot1", 0.35f), 120000, 612));
+	}
+
+	const EconomySim::FSetup& Setup()
+	{
+		static const SimTest::FEconomyData Loaded = []
+		{
+			const char* Root = std::getenv("SIM_REPO_ROOT");
+			return SimTest::LoadEconomyData(std::string(Root ? Root : ".") + "/Data", "VersionOne");
+		}();
+		return Loaded.Setup;
+	}
+}
+
+SIM_TEST("session log: a line is plain text a person can read, and reads back exactly")
+{
+	const FLine Line = At(SeedPlanted("Pot1", "ShortNotice", "VersionOne"), 81250, 555);
+	const std::string Text = Format(Line);
+	EXPECT_TRUE(Text == "81250 555 1 Grow.Seed.Planted pot=Pot1 strain=ShortNotice rules=VersionOne\n", "the line reads: " + Text);
+	FLine Back;
+	std::string Problem;
+	EXPECT_TRUE(Parse(Text, Back, Problem), Problem);
+	EXPECT_TRUE(SameLine(Line, Back), "the line came back the same");
+}
+
+SIM_TEST("session log: every line the game writes keeps its wording, so old logs stay readable")
+{
+	CraftSim::FBag Bag;
+	Bag.TargetGrams = 3.5f;
+	Bag.ShownGrams = 3.5f;
+	Bag.TrueGrams = 3.465f;
+	const std::pair<FLine, const char*> Lines[] = {
+		{ Started("a1b2c3d", "VersionOne", "T1"), "Session.Started format=1 build=a1b2c3d rules=VersionOne tester=T1" },
+		{ State({ 2, "" }, { 1, { 0x00, 0xAB } }), "Session.State section=2 key= version=1 data=00ab" },
+		{ SeedPlanted("Pot1", "ShortNotice", "VersionOne"), "Grow.Seed.Planted pot=Pot1 strain=ShortNotice rules=VersionOne" },
+		{ PotCleared("Pot1"), "Grow.Pot.Cleared pot=Pot1" },
+		{ Watered("Pot1", 0.35f), "Grow.Plant.Watered pot=Pot1 amount=0.35" },
+		{ LampSet("Pot1", { 0.35f, 40.f, 25.f }, 52.5f, true), "Grow.Lamp.Set pot=Pot1 height=52.5 on=yes light=0.35 best=40 burn=25" },
+		{ PlantHours("Pot1", 9), "Grow.Hours.Passed pot=Pot1 hours=9" },
+		{ Harvested("Pot1", "Tray1", 0.9f, 0.95f, 23.4f), "Grow.Plant.Harvested pot=Pot1 tray=Tray1 clean=0.9 trim=0.95 grams=23.4" },
+		{ TrayHours("Tray1", 1, 1.f), "Craft.Hours.Passed tray=Tray1 hours=1 drying=1" },
+		{ Grabbed("Scale1", "Tray1", CraftSim::EGrab::Pinch, true, 0.5f), "Craft.Scale.Added scale=Scale1 tray=Tray1 grab=pinch grams=0.5" },
+		{ Grabbed("Scale1", "Tray1", CraftSim::EGrab::Crumb, false, 0.1f), "Craft.Scale.Taken scale=Scale1 tray=Tray1 grab=crumb grams=0.1" },
+		{ BagSealed("Scale1", "Tray1", 2, Bag), "Craft.Bag.Sealed scale=Scale1 tray=Tray1 bag=2 target=3.5 shown=3.5 grams=3.465" },
+		{ PriceSet(1100), "Sale.Price.Set cents=1100" },
+		{ OrderAnswered(4, true), "Order.Answered order=4 accept=yes" },
+		{ BagOffered(4, 2), "Sale.Bag.Offered order=4 bag=2" },
+		{ HaggleAnswered(4, true), "Sale.Haggle.Answered order=4 answer=hold" },
+		{ HaggleAnswered(4, false), "Sale.Haggle.Answered order=4 answer=middle" },
+		{ SentAway(4), "Visitor.SentAway order=4" },
+		{ SleepStarted(), "Time.Sleep.Started" },
+		{ Woke(), "Time.Sleep.Ended" },
+		{ StageChanged("Pot1", PlantSim::EStage::Flowering), "Grow.Plant.StageChanged pot=Pot1 stage=flowering" },
+		{ PlantChecked("Pot1"), "Grow.Plant.Checked pot=Pot1" },
+		{ ClosetOpened(), "Room.Closet.Opened" },
+		{ Nudged("thirsty"), "Teach.Nudge.Played nudge=thirsty" },
+	};
+	for (const auto& [Line, Expected] : Lines)
+	{
+		const std::string Text = Format(Line);
+		EXPECT_TRUE(Text == std::string("0 0 0 ") + Expected + "\n", "the line reads: " + Text);
+	}
+}
+
+SIM_TEST("session log: spaces, equals signs, new lines, percent signs and accents in a detail survive")
+{
+	FLine Line = At(FLine(), 5, 6);
+	Line.Kind = "Room.Note.Read";
+	const std::string Awkward = "a b=c%20\nd\te\r \xC3\xA9";
+	Line.Text("text", Awkward).Text("empty", "");
+	const std::string Text = Format(Line);
+	EXPECT_TRUE(Text.find('\n') == Text.size() - 1, "still one line");
+	FLine Back;
+	std::string Problem;
+	EXPECT_TRUE(Parse(Text, Back, Problem), Problem);
+	std::string Read;
+	EXPECT_TRUE(Back.GetText("text", Read) && Read == Awkward, "the awkward text came back");
+	EXPECT_TRUE(Back.GetText("empty", Read) && Read.empty(), "an empty detail came back empty");
+}
+
+SIM_TEST("session log: every float reads back bit for bit, so a replay pours exactly what the player poured")
+{
+	std::uint32_t Bits = 0x12345678u;
+	int Wrong = 0;
+	for (int Index = 0; Index < 300000; ++Index)
+	{
+		Bits = Bits * 1664525u + 1013904223u;
+		float Value = 0.f;
+		std::memcpy(&Value, &Bits, sizeof(Value));
+		if (!std::isfinite(Value))
+		{
+			continue;
+		}
+		float Back = -1.f;
+		Wrong += TextToReal(RealToText(Value), Back) && SameBits(Value, Back) ? 0 : 1;
+	}
+	EXPECT_TRUE(Wrong == 0, std::to_string(Wrong) + " floats changed on the way");
+	for (const float Value : { 0.f, 0.1f, 0.35f, 80.f, 1.f / 3.f, 16777216.f, std::numeric_limits<float>::max(), std::numeric_limits<float>::min(),
+			std::numeric_limits<float>::denorm_min() })
+	{
+		float Back = -1.f;
+		EXPECT_TRUE(TextToReal(RealToText(Value), Back) && SameBits(Value, Back), "came back different: " + RealToText(Value));
+	}
+	float Kept = 7.f;
+	for (const char* NotANumber : { "", "-", ".", "nan", "inf", "1,5", "1.5x", "1e", "0x10", " 1", "1e999" })
+	{
+		EXPECT_TRUE(!TextToReal(NotANumber, Kept) && Kept == 7.f, std::string("not a number: '") + NotANumber + "'");
+	}
+	FLine Line;
+	Line.Kind = Kind::Watered;
+	Line.Real("amount", std::numeric_limits<float>::quiet_NaN());
+	EXPECT_TRUE(!Line.GetReal("amount", Kept) && Kept == 7.f, "a pour that isn't a real number is written down but never read as a number");
+}
+
+SIM_TEST("session log: a PC set to a language with decimal commas writes the same log")
+{
+	const std::string Before = std::setlocale(LC_NUMERIC, nullptr);
+	const char* Changed = nullptr;
+	for (const char* Name : { "de_DE.UTF-8", "de_DE.utf8", "fr_FR.UTF-8", "fr_FR.utf8" })
+	{
+		Changed = Changed ? Changed : std::setlocale(LC_NUMERIC, Name);
+	}
+	EXPECT_TRUE(RealToText(0.5f) == "0.5", "one half is written " + RealToText(0.5f));
+	float Back = 0.f;
+	EXPECT_TRUE(TextToReal("0.5", Back) && Back == 0.5f, "one half reads back");
+	std::setlocale(LC_NUMERIC, Before.c_str());
+	std::printf("    %s\n", Changed ? "checked with decimal commas switched on" : "no such language on this PC, so checked with decimal points only");
+}
+
+SIM_TEST("session log: a detail that is missing or of the wrong sort is refused and leaves the caller's value alone")
+{
+	const FLine Line = Watered("Pot1", 0.35f);
+	std::int64_t Whole = 9;
+	float Real = 9.f;
+	bool bFlag = true;
+	std::string Text = "kept";
+	SaveSim::FBytes Bytes = { 1 };
+	EXPECT_TRUE(!Line.GetWhole("amount", Whole) && Whole == 9, "0.35 isn't a whole number");
+	EXPECT_TRUE(!Line.GetReal("nothing", Real) && Real == 9.f, "a missing number");
+	EXPECT_TRUE(!Line.GetFlag("pot", bFlag) && bFlag, "Pot1 isn't yes or no");
+	EXPECT_TRUE(!Line.GetText("nothing", Text) && Text == "kept", "a missing text");
+	EXPECT_TRUE(!Line.GetBytes("pot", Bytes) && Bytes.size() == 1, "Pot1 isn't bytes");
+	FLine Big;
+	Big.Whole("low", std::numeric_limits<std::int64_t>::min()).Whole("high", std::numeric_limits<std::int64_t>::max()).Text("over", "9223372036854775808");
+	EXPECT_TRUE(Big.GetWhole("low", Whole) && Whole == std::numeric_limits<std::int64_t>::min(), "the smallest whole number");
+	EXPECT_TRUE(Big.GetWhole("high", Whole) && Whole == std::numeric_limits<std::int64_t>::max(), "the biggest whole number");
+	EXPECT_TRUE(!Big.GetWhole("over", Whole), "one past the biggest is refused, not wrapped around");
+}
+
+SIM_TEST("session log: a crash mid-line loses that line and nothing before it, wherever it lands")
+{
+	const std::string Whole = SmallLog();
+	const std::size_t FirstLine = Whole.find('\n') + 1;
+	for (std::size_t Length = FirstLine; Length <= Whole.size(); ++Length)
+	{
+		const std::string Cut = Whole.substr(0, Length);
+		const FLog Log = ParseLog(Cut);
+		std::size_t WholeLines = 0;
+		for (const char Character : Cut)
+		{
+			WholeLines += Character == '\n' ? 1 : 0;
+		}
+		EXPECT_TRUE(Log.bReadable && Log.Problems.empty(), "a cut at byte " + std::to_string(Length) + " still reads");
+		EXPECT_TRUE(Log.Lines.size() == WholeLines, "a cut at byte " + std::to_string(Length) + " keeps every whole line");
+		EXPECT_TRUE(Log.bCutOff == (Cut.back() != '\n'), "a cut at byte " + std::to_string(Length) + " is noticed");
+	}
+}
+
+SIM_TEST("session log: a damaged line in the middle is named, and the rest is kept")
+{
+	const std::string Whole = SmallLog();
+	const std::size_t Second = Whole.find('\n') + 1;
+	const std::string Damaged = Whole.substr(0, Second) + "81250 oops 1 Grow.Seed.Planted\n" + "# a note to self\n\n" + Whole.substr(Second);
+	const FLog Log = ParseLog(Damaged);
+	EXPECT_TRUE(Log.bReadable, "still a log");
+	EXPECT_TRUE(Log.Lines.size() == 3, "every good line is kept");
+	EXPECT_TRUE(Log.Problems.size() == 1 && Log.Problems[0].find("line 2") != std::string::npos, "the bad line is named");
+	EXPECT_TRUE(Log.LineNumbers.size() == 3 && Log.LineNumbers[1] == 5, "line numbers count notes and blank lines, as a text editor does");
+}
+
+SIM_TEST("session log: something that isn't a session log, or comes from a newer game, is refused with a reason")
+{
+	EXPECT_TRUE(!ParseLog("").bReadable, "an empty file");
+	EXPECT_TRUE(!ParseLog("hello\nthere\n").bReadable, "some other file");
+	const FLog Headless = ParseLog(Format(At(Watered("Pot1", 0.35f), 0, 420)));
+	EXPECT_TRUE(!Headless.bReadable && !Headless.Problems.empty(), "a log without its first line");
+	FLine Newer = Started("later build", "VersionOne", "T1");
+	for (auto& [Key, Value] : Newer.Details)
+	{
+		Value = Key == "format" ? std::to_string(FormatVersion + 1) : Value;
+	}
+	const FLog Refused = ParseLog(Format(Newer));
+	EXPECT_TRUE(!Refused.bReadable && !Refused.Problems.empty() && Refused.Problems[0].find("newer") != std::string::npos, "a newer log says so");
+}
+
+SIM_TEST("session log: two sittings joined in one file are told apart, not played as one")
+{
+	const std::string One = SmallLog();
+	const FLog Log = ParseLog(One + One);
+	EXPECT_TRUE(Log.bReadable && Log.Lines.size() == 3, "the first sitting is read whole");
+	EXPECT_TRUE(Log.Problems.size() == 1 && Log.Problems[0].find("line 4") != std::string::npos, "and the line where the second begins is named");
+}
+
+SIM_TEST("session log: a save section goes into the log and comes out the same")
+{
+	SaveSim::FClockSave Clock;
+	Clock.GameMinutes = 4321;
+	const SaveSim::FSectionId Id{ SaveSim::Section::Clock, "a key with spaces" };
+	const SaveSim::FSection Section = SaveSim::WriteClock(Clock);
+	FLine Back;
+	std::string Problem;
+	EXPECT_TRUE(Parse(Format(State(Id, Section)), Back, Problem), Problem);
+	SaveSim::FSectionId IdBack;
+	SaveSim::FSection SectionBack;
+	EXPECT_TRUE(ReadState(Back, IdBack, SectionBack) && IdBack == Id && SectionBack == Section, "the section came back");
+	EXPECT_TRUE(!ReadState(Watered("Pot1", 1.f), IdBack, SectionBack), "a watering isn't a section");
+	FLine Odd = Back;
+	for (auto& [Key, Value] : Odd.Details)
+	{
+		Value = Key == "data" ? Value.substr(1) : Value;
+	}
+	EXPECT_TRUE(!ReadState(Odd, IdBack, SectionBack), "half a byte is refused");
+}
+
+SIM_TEST("session log: every selling event has a name of its own, and a new one is never lost")
+{
+	std::set<std::string> Names;
+	const int Known = static_cast<int>(EconomySim::EEventType::Remembered) + 1;
+	for (int Type = 0; Type < Known; ++Type)
+	{
+		EconomySim::FEvent Event;
+		Event.Type = static_cast<EconomySim::EEventType>(Type);
+		Event.Minute = 1234;
+		const FLine Line = Happened(Event, Setup());
+		EXPECT_TRUE(Line.Kind.find("Selling.Event") == std::string::npos, "event " + std::to_string(Type) + " has a name");
+		EXPECT_TRUE(Line.GameMinute == 1234, "the line happened when the event did");
+		EXPECT_TRUE(IsSellingOutcome(Line) && Line.Is(OutcomeName(Event.Type)), "the line is known as something that came of selling");
+		Names.insert(Line.Kind);
+	}
+	EXPECT_TRUE(static_cast<int>(Names.size()) == Known, "no two events share a name");
+	EXPECT_TRUE(!IsSellingOutcome(OrderAnswered(4, true)) && !IsSellingOutcome(ClosetOpened()), "what a player did isn't something that came of it");
+	EconomySim::FEvent Later;
+	Later.Type = static_cast<EconomySim::EEventType>(200);
+	std::int64_t Number = 0;
+	const FLine Line = Happened(Later, Setup());
+	EXPECT_TRUE(Line.Is("Selling.Event") && Line.GetWhole("number", Number) && Number == 200, "an event from a later version keeps its number");
+
+	EconomySim::FEvent Sale;
+	Sale.Type = EconomySim::EEventType::SaleCompleted;
+	Sale.OrderId = 4;
+	Sale.Customer = 0;
+	Sale.Amount = 3500;
+	Sale.Grams = 3.46f;
+	const FLine Sold = Happened(Sale, Setup());
+	std::int64_t Cents = 0;
+	float Grams = 0.f;
+	std::string Who;
+	EXPECT_TRUE(Sold.GetText("customer", Who) && Who == Setup().Customers[0].Name, "a sale names the regular by row");
+	EXPECT_TRUE(Sold.GetWhole("cents", Cents) && Cents == 3500 && Sold.GetReal("grams", Grams) && Grams == 3.46f, "and says what was paid for how much");
+
+	// Version 3: a bag handed over on credit isn't cash, and a memory says what it was.
+	Sale.bOnCredit = true;
+	bool bCredit = false;
+	EXPECT_TRUE(Happened(Sale, Setup()).GetFlag("credit", bCredit) && bCredit, "a sale on credit says so");
+	EconomySim::FEvent Memory;
+	Memory.Type = EconomySim::EEventType::Remembered;
+	Memory.Customer = 0;
+	Memory.TrustEvent = EconomySim::ETrustEvent::LightBag;
+	Memory.TrustChange = -0.1;
+	std::string What;
+	float Trust = 0.f;
+	const FLine Remembered = Happened(Memory, Setup());
+	EXPECT_TRUE(Remembered.GetText("memory", What) && What == EconomySim::TrustEventName(Memory.TrustEvent), "a memory says what it was");
+	EXPECT_TRUE(Remembered.GetReal("trust", Trust) && Trust == -0.1f, "and what it did to their trust");
+}

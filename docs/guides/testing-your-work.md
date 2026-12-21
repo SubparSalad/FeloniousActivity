@@ -81,6 +81,10 @@ Add a screenshot path or ask Claude to read the log. See [Working with Claude](w
 - **Crashes:** `Saved/Crashes/`.
 - **Screenshots:** press **Print Screen** to open Spectacle on KDE.
 
+## Watching somebody else play
+
+You can't test whether the game is clear, because you know how it works. The [playtest kit](../playtest/README.md) covers that: what to try with somebody else each week, what to say, a sheet to write on, and how to turn what you saw into a change.
+
 ## Automatic tests
 
 CLAUDE.md asks for the game's simulations (the plant, the economy, heat) to be testable without graphics, so an automatic test can run 100 in-game days in seconds. Claude writes these, and GitHub runs them on every push. The simulations already have theirs, and they need no Unreal, so you can run them yourself in a terminal from the repository folder:
