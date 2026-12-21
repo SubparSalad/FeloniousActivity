@@ -24,6 +24,9 @@ The C++ row structs that Unreal needs to read these files, with a one-line meani
 | [Heat/DT_HeatEvents.csv](Heat/DT_HeatEvents.csv) | What raises heat, by how much, and how fast it fades. Crafting hazards are rows here too. | none | 15 events (v2), 1 (v5) |
 | [Heat/DT_HeatLevels.csv](Heat/DT_HeatLevels.csv) | Heat bands from Calm to Raided and what each one can set off. | none | 6 levels (v2) |
 | [Heat/DT_HeatRules.csv](Heat/DT_HeatRules.csv) | How the inspection and a police knock play out: when the inspector comes, how much smell fails it, the time to hide and what a clean door does to heat. One row, `Demo`. | not used | `Demo` (v2) |
+| [Money/DT_MoneyRules.csv](Money/DT_MoneyRules.csv) | Money washing's rules for one mode: the laws' jurisdiction, starting bank balance, base Cover per month, when the meter turns red and when each week's books close. `DT_GameRules` names the row in `MoneyRules`. | not used | `Standard` (stage 3) |
+| [Money/DT_MoneyLaws.csv](Money/DT_MoneyLaws.csv) | The money laws, one row per law and jurisdiction: the cash deposit report, the structuring rule, the cash purchase report and income tax, each with its limit, window or rate and an on/off switch. | not used | 4 laws (stage 3) |
+| [Money/DT_FrontTypes.csv](Money/DT_FrontTypes.csv) | Kinds of front business: price, typical weekly sales, standard hours and machines, supplies, uncounted trade and fixed costs. | not used | `Laundromat` (stage 3) |
 
 **Progression** (the climb past the one-room demo; design in [docs/progression.md](../docs/progression.md)). Version one reads only `DT_SkillRules`. The rest is designed now and built from demo version 4 and stage 3 on; every row has a `Release` (the roadmap stage or update that first uses it) and, where the demo loads it, a `Version`.
 
@@ -41,10 +44,11 @@ The C++ row structs that Unreal needs to read these files, with a one-line meani
 | [Progression/DT_Traits.csv](Progression/DT_Traits.csv) | Perks and flaws (#207). |
 | [Progression/DT_Titles.csv](Progression/DT_Titles.csv) | Titles others see, earned from how you work (#251). |
 
-Two more groups of tables join this folder from other parts of the work:
+More groups of tables join this folder from other parts of the work:
 
 - **Plants:** `Growing/DT_PlantStrains.csv` (how each strain grows) and `Growing/DT_PlantRules.csv` (grow speed and the rules for watering, light and smell) come with the plant simulation. A row in `DT_Seeds` has the same name as its strain's row in `DT_PlantStrains`. The plant simulation reads the lamp columns of `DT_Equipment` (`LightOutput`, `BestDistanceCm`, `BurnDistanceCm`).
 - **Story:** `Story/` holds the characters, scenes and text lines, with its own notes in `Story/README.md`. A customer's row name here (`Lenny`, `Kai`, `Nadia`, `Stranger`, `Referral`, `Undercover`) is the same as their row in `Story/DT_Characters`, and their `DisplayName`, `Age` and `Version` must match it there.
+- **Characters:** `Character/` holds the character creator's tables (looks, parts, colors, pronouns, voices and sliders, first used in demo versions 5 and 6), with its own notes in `Character/README.md`. Its `DT_CreatorRules` has one row per preset in `DT_GameRules`, with the same row names.
 
 ## Demo versions
 
@@ -167,6 +171,17 @@ Every crafting job is one recipe in `DT_Recipes` with one to four hands-on steps
 - **Version one grows no skill.** `SkillXpScale` is 0 in the `VersionOne` row of `Progression/DT_SkillRules`; skills arrive in version 4. The crafting model reads the curve from there (the row `DT_GameRules` names in `SkillRules`) and what a level does for crafting from `DT_CraftRules`.
 - **The tests read these tables.** `bash Tools/test-sim.sh` weighs hundreds of bags with the real numbers and checks that a careful player hits an exact quarter in about 15 taps. If you change a grab size or a step's window, run it.
 
+## Money (stage 3, switched off in the demo)
+
+The money tables belong to the stage 3 slice: one laundromat, the Cover meter and the money signals police notice, from the [economy, money and laundering design](https://claude.ai/artifact/VjzDHJ2m5LbtksPMfazeHk). They sit here, tested, and stay switched off in the one-room demo.
+
+- **The switch.** `DT_GameRules` has a `MoneyRules` column. `None` switches money washing off; a row name of `DT_MoneyRules` switches it on. `VersionOne` and `FullDemo` say `None`, and `python3 Tools/check-data.py` refuses anything else for them. The slice will get a preset of its own.
+- **Laws are rows.** Each row of `DT_MoneyLaws` is one law (`Rule`) in one place (`Jurisdiction`). The game uses the rows whose `Jurisdiction` matches the rules row and whose `bInForce` is True. To change a law in a patch, change its numbers or switch it off and add a new row; only one row per law and place may be in force. `AmountUSD`, `WindowHours` and `Percent` are 0 where a law doesn't use them. `Default` is the fictional state built on US federal rules.
+- **A front's numbers.** A front's believable weekly takings are the least of what it could sell (`TypicalWeeklySalesUSD`, scaled by its opening hours and machines), what its supplies could produce (`SupplyCostPercent` of sales), and what its customers seen coming in could have paid plus `UncountedTradePercent` on top. The laundromat's sales come from the design doc; its price, machines, supplies, uncounted trade and fixed costs are tuning guesses.
+- **The tests read these tables.** `bash Tools/test-sim.sh` plays the `Standard` row for months and prints a tuning readout: how much a growing laundromat can wash in its first twelve weeks and how much of it ends up clean.
+
+A new law needs code before it does anything, so adding one is a job for Claude: its name goes into `ELaw` in `Plugins/FeloniousSim/Source/FeloniousSim/Public/Laundering/LaunderingModel.h` and into `MONEY_LAWS` in `Tools/check-data.py`.
+
 ## Content rules
 
 These tables follow [docs/content-rules.md](../docs/content-rules.md):
@@ -174,3 +189,4 @@ These tables follow [docs/content-rules.md](../docs/content-rules.md):
 - Strain names, brands, the city of Corvale and its power company are invented. A web search in December 2026 found no real strain or grow-gear brand with these names.
 - Every customer is 18 or over, and the check refuses a row that isn't.
 - The gear numbers are tuned for the game, not taken from a grow guide, and no table gives a drug-use benefit.
+- The money tables are game rules at the level the design uses: limits, rates and a front's believable takings. Nothing in them is a real-world method.

@@ -53,6 +53,10 @@ struct FELONIOUSSIM_API FGameRulesRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
 	FName SkillRules;
 
+	/** Row name in DT_MoneyRules (dirty and clean money, fronts and Cover), or None: money washing is off in this preset. None in the one-room demo. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
+	FName MoneyRules;
+
 	/** Real minutes for one whole in-game day, night included. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Time")
 	float RealMinutesPerGameDay = 15.f;

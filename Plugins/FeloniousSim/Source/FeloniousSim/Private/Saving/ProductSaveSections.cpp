@@ -1,0 +1,373 @@
+// The product part of the save. See ProductSaveSections.h.
+//
+// The field numbers are listed once, here. They are written into save files:
+// never change or reuse a number. A field that is no longer needed keeps its
+// number, commented as retired.
+
+#include "Saving/ProductSaveSections.h"
+
+#include "Saving/SaveSections.h"
+
+#include <cmath>
+
+namespace SaveSim
+{
+	namespace
+	{
+		// The models' structs field by field, in the same order. If a size check below
+		// fails to compile, a field was added to one of them: save it in the Write and
+		// Read functions here with a new field number, then add it here too.
+		struct FQualityFields
+		{
+			float PotencyPercent;
+			float Potency;
+			float Aroma;
+			float Look;
+			float Smoothness;
+			float Safety;
+			float Consistency;
+			float Overall;
+			PlantSim::EGrade Grade;
+			bool bReadyToSell;
+			float WeightGrams;
+		};
+		struct FBagFields
+		{
+			float TrueGrams;
+			float ShownGrams;
+			float TargetGrams;
+			CraftSim::EBagVerdict Verdict;
+			float SmellReductionPercent;
+			PlantSim::FQuality Quality;
+		};
+	}
+
+	static_assert(sizeof(PlantSim::FQuality) == sizeof(FQualityFields), "PlantSim::FQuality changed: save its new field in ProductSaveSections.cpp.");
+	static_assert(sizeof(CraftSim::FBag) == sizeof(FBagFields), "CraftSim::FBag changed: save its new field in ProductSaveSections.cpp.");
+	static_assert(sizeof(CraftSim::FPan) == sizeof(float), "CraftSim::FPan changed: save its new field in ProductSaveSections.cpp.");
+	static_assert(sizeof(CraftSim::FRandom) == sizeof(std::uint32_t), "CraftSim::FRandom changed: save its new field in ProductSaveSections.cpp.");
+
+	namespace
+	{
+		namespace ProductField
+		{
+			constexpr std::uint16_t Name = 1;
+			constexpr std::uint16_t StrainRow = 2;
+		}
+
+		namespace SuppliesField
+		{
+			constexpr std::uint16_t Seed = 1; // repeated: one row count per seed row
+			constexpr std::uint16_t Item = 2; // repeated: one row count per equipment row
+		}
+
+		// Inside one row count.
+		namespace RowCountField
+		{
+			constexpr std::uint16_t Row = 1;
+			constexpr std::uint16_t Count = 2;
+		}
+
+		namespace BagsField
+		{
+			constexpr std::uint16_t Bag = 1; // repeated: one object per bag, in order
+		}
+
+		// Inside one bag.
+		namespace BagField
+		{
+			constexpr std::uint16_t ProductKey = 1;
+			constexpr std::uint16_t PackagingRow = 2;
+			constexpr std::uint16_t Model = 3;
+		}
+
+		// Inside the bag model object.
+		namespace BagModelField
+		{
+			constexpr std::uint16_t TrueGrams = 1;
+			constexpr std::uint16_t ShownGrams = 2;
+			constexpr std::uint16_t TargetGrams = 3;
+			constexpr std::uint16_t Verdict = 4;
+			constexpr std::uint16_t SmellReductionPercent = 5;
+			constexpr std::uint16_t Quality = 6;
+		}
+
+		// Inside a report card.
+		namespace QualityField
+		{
+			constexpr std::uint16_t PotencyPercent = 1;
+			constexpr std::uint16_t Potency = 2;
+			constexpr std::uint16_t Aroma = 3;
+			constexpr std::uint16_t Look = 4;
+			constexpr std::uint16_t Smoothness = 5;
+			constexpr std::uint16_t Safety = 6;
+			constexpr std::uint16_t Consistency = 7;
+			constexpr std::uint16_t Overall = 8;
+			constexpr std::uint16_t Grade = 9;
+			constexpr std::uint16_t ReadyToSell = 10;
+			constexpr std::uint16_t WeightGrams = 11;
+		}
+
+		namespace ScaleField
+		{
+			constexpr std::uint16_t PanTrueGrams = 1;
+			constexpr std::uint16_t RandomState = 2;
+		}
+
+		bool IsGrams(float Value)
+		{
+			return std::isfinite(Value) && Value >= 0.f;
+		}
+
+		void WriteRowCounts(FFieldWriter& Out, std::uint16_t Tag, const std::map<std::string, std::int32_t>& Counts)
+		{
+			for (const auto& [Row, Count] : Counts)
+			{
+				FFieldWriter Entry;
+				Entry.WriteString(RowCountField::Row, Row);
+				Entry.WriteInt32(RowCountField::Count, Count);
+				Out.WriteObject(Tag, Entry);
+			}
+		}
+
+		bool ReadRowCounts(const FFieldReader& In, std::uint16_t Tag, std::map<std::string, std::int32_t>& Out)
+		{
+			for (const FFieldReader& Entry : In.ReadObjects(Tag))
+			{
+				std::string Row;
+				std::int32_t Count = 0;
+				Entry.ReadString(RowCountField::Row, Row);
+				Entry.ReadInt32(RowCountField::Count, Count);
+				if (!Entry.IsValid() || Row.empty() || Count < 0)
+				{
+					return false;
+				}
+				Out[Row] = Count;
+			}
+			return true;
+		}
+	}
+
+	// ---- Report card ----
+
+	void WriteQuality(FFieldWriter& Out, const PlantSim::FQuality& Quality)
+	{
+		using namespace QualityField;
+		Out.WriteFloat(PotencyPercent, Quality.PotencyPercent);
+		Out.WriteFloat(Potency, Quality.Potency);
+		Out.WriteFloat(Aroma, Quality.Aroma);
+		Out.WriteFloat(Look, Quality.Look);
+		Out.WriteFloat(Smoothness, Quality.Smoothness);
+		Out.WriteFloat(Safety, Quality.Safety);
+		Out.WriteFloat(Consistency, Quality.Consistency);
+		Out.WriteFloat(Overall, Quality.Overall);
+		Out.WriteInt32(Grade, static_cast<std::int32_t>(Quality.Grade));
+		Out.WriteBool(ReadyToSell, Quality.bReadyToSell);
+		Out.WriteFloat(WeightGrams, Quality.WeightGrams);
+	}
+
+	bool ReadQuality(const FFieldReader& In, PlantSim::FQuality& Out, std::string& OutProblem)
+	{
+		using namespace QualityField;
+		PlantSim::FQuality Quality;
+		bool bOk = In.IsValid();
+		const auto Float = [&In, &bOk](std::uint16_t Tag, float& Value)
+		{
+			In.ReadFloat(Tag, Value);
+			bOk = bOk && std::isfinite(Value);
+		};
+		Float(PotencyPercent, Quality.PotencyPercent);
+		Float(Potency, Quality.Potency);
+		Float(Aroma, Quality.Aroma);
+		Float(Look, Quality.Look);
+		Float(Smoothness, Quality.Smoothness);
+		Float(Safety, Quality.Safety);
+		Float(Consistency, Quality.Consistency);
+		Float(Overall, Quality.Overall);
+		Float(WeightGrams, Quality.WeightGrams);
+		std::int32_t GradeValue = 0;
+		In.ReadInt32(Grade, GradeValue);
+		In.ReadBool(ReadyToSell, Quality.bReadyToSell);
+		bOk = bOk && GradeValue >= 0 && GradeValue <= static_cast<std::int32_t>(PlantSim::EGrade::Exotic) && Quality.WeightGrams >= 0.f;
+		if (!bOk)
+		{
+			OutProblem = "A bag's grade in the save is damaged.";
+			return false;
+		}
+		Quality.Grade = static_cast<PlantSim::EGrade>(GradeValue);
+		Out = Quality;
+		return true;
+	}
+
+	// ---- Bag model ----
+
+	void WriteBagModel(FFieldWriter& Out, const CraftSim::FBag& Bag)
+	{
+		using namespace BagModelField;
+		Out.WriteFloat(TrueGrams, Bag.TrueGrams);
+		Out.WriteFloat(ShownGrams, Bag.ShownGrams);
+		Out.WriteFloat(TargetGrams, Bag.TargetGrams);
+		Out.WriteInt32(Verdict, static_cast<std::int32_t>(Bag.Verdict));
+		Out.WriteFloat(SmellReductionPercent, Bag.SmellReductionPercent);
+		FFieldWriter Card;
+		WriteQuality(Card, Bag.Quality);
+		Out.WriteObject(Quality, Card);
+	}
+
+	bool ReadBagModel(const FFieldReader& In, CraftSim::FBag& Out, std::string& OutProblem)
+	{
+		using namespace BagModelField;
+		CraftSim::FBag Bag;
+		std::int32_t VerdictValue = 0;
+		In.ReadFloat(TrueGrams, Bag.TrueGrams);
+		In.ReadFloat(ShownGrams, Bag.ShownGrams);
+		In.ReadFloat(TargetGrams, Bag.TargetGrams);
+		In.ReadInt32(Verdict, VerdictValue);
+		In.ReadFloat(SmellReductionPercent, Bag.SmellReductionPercent);
+		const bool bOk = In.IsValid() && IsGrams(Bag.TrueGrams) && IsGrams(Bag.ShownGrams) && IsGrams(Bag.TargetGrams)
+			&& VerdictValue >= 0 && VerdictValue <= static_cast<std::int32_t>(CraftSim::EBagVerdict::Heavy)
+			&& std::isfinite(Bag.SmellReductionPercent) && Bag.SmellReductionPercent >= 0.f && Bag.SmellReductionPercent <= 100.f;
+		if (!bOk)
+		{
+			OutProblem = "A bag in the save is damaged.";
+			return false;
+		}
+		Bag.Verdict = static_cast<CraftSim::EBagVerdict>(VerdictValue);
+		FFieldReader Card;
+		if (In.ReadObject(Quality, Card) && !ReadQuality(Card, Bag.Quality, OutProblem))
+		{
+			return false;
+		}
+		Out = Bag;
+		return true;
+	}
+
+	// ---- Product ----
+
+	FSection WriteProduct(const FProductSave& Product)
+	{
+		FFieldWriter Out;
+		Out.WriteString(ProductField::Name, Product.Name);
+		Out.WriteString(ProductField::StrainRow, Product.StrainRow);
+		return FinishSection(ProductVersion, Out);
+	}
+
+	bool ReadProduct(const FSection& Section, FProductSave& Out, std::string& OutProblem)
+	{
+		FFieldReader In;
+		if (!OpenSection(Section, ProductVersion, "product", In, OutProblem))
+		{
+			return false;
+		}
+		FProductSave Product;
+		In.ReadString(ProductField::Name, Product.Name);
+		In.ReadString(ProductField::StrainRow, Product.StrainRow);
+		Out = Product;
+		return true;
+	}
+
+	// ---- Supplies ----
+
+	FSection WriteSupplies(const FSuppliesSave& Supplies)
+	{
+		FFieldWriter Out;
+		WriteRowCounts(Out, SuppliesField::Seed, Supplies.Seeds);
+		WriteRowCounts(Out, SuppliesField::Item, Supplies.Items);
+		return FinishSection(SuppliesVersion, Out);
+	}
+
+	bool ReadSupplies(const FSection& Section, FSuppliesSave& Out, std::string& OutProblem)
+	{
+		FFieldReader In;
+		if (!OpenSection(Section, SuppliesVersion, "supplies", In, OutProblem))
+		{
+			return false;
+		}
+		FSuppliesSave Supplies;
+		if (!ReadRowCounts(In, SuppliesField::Seed, Supplies.Seeds) || !ReadRowCounts(In, SuppliesField::Item, Supplies.Items))
+		{
+			OutProblem = "The supplies in the save are damaged.";
+			return false;
+		}
+		Out = Supplies;
+		return true;
+	}
+
+	// ---- Bags ----
+
+	FSection WriteBags(const FBagsSave& Container)
+	{
+		FFieldWriter Out;
+		for (const FBagSave& Each : Container.Bags)
+		{
+			FFieldWriter Entry;
+			Entry.WriteString(BagField::ProductKey, Each.ProductKey);
+			Entry.WriteString(BagField::PackagingRow, Each.PackagingRow);
+			FFieldWriter Model;
+			WriteBagModel(Model, Each.Bag);
+			Entry.WriteObject(BagField::Model, Model);
+			Out.WriteObject(BagsField::Bag, Entry);
+		}
+		return FinishSection(BagsVersion, Out);
+	}
+
+	bool ReadBags(const FSection& Section, FBagsSave& Out, std::string& OutProblem)
+	{
+		FFieldReader In;
+		if (!OpenSection(Section, BagsVersion, "bags", In, OutProblem))
+		{
+			return false;
+		}
+		FBagsSave Container;
+		for (const FFieldReader& Entry : In.ReadObjects(BagsField::Bag))
+		{
+			FBagSave Each;
+			Entry.ReadString(BagField::ProductKey, Each.ProductKey);
+			Entry.ReadString(BagField::PackagingRow, Each.PackagingRow);
+			FFieldReader Model;
+			if (!Entry.IsValid() || !Entry.ReadObject(BagField::Model, Model))
+			{
+				OutProblem = "A bag in the save is damaged.";
+				return false;
+			}
+			if (!ReadBagModel(Model, Each.Bag, OutProblem))
+			{
+				return false;
+			}
+			Container.Bags.push_back(Each);
+		}
+		Out = Container;
+		return true;
+	}
+
+	// ---- Scale ----
+
+	FSection WriteScale(const FScaleSave& Scale)
+	{
+		FFieldWriter Out;
+		Out.WriteFloat(ScaleField::PanTrueGrams, Scale.Pan.TrueGrams);
+		Out.WriteUInt64(ScaleField::RandomState, Scale.Random.State);
+		return FinishSection(ScaleVersion, Out);
+	}
+
+	bool ReadScale(const FSection& Section, FScaleSave& Out, std::string& OutProblem)
+	{
+		FFieldReader In;
+		if (!OpenSection(Section, ScaleVersion, "scale", In, OutProblem))
+		{
+			return false;
+		}
+		FScaleSave Scale;
+		std::uint64_t State = Scale.Random.State;
+		In.ReadFloat(ScaleField::PanTrueGrams, Scale.Pan.TrueGrams);
+		In.ReadUInt64(ScaleField::RandomState, State);
+		if (!IsGrams(Scale.Pan.TrueGrams) || State > 0xFFFFFFFFull)
+		{
+			OutProblem = "The scale in the save is damaged.";
+			return false;
+		}
+		Scale.Random.State = static_cast<std::uint32_t>(State);
+		Out = Scale;
+		return true;
+	}
+}

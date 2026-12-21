@@ -102,7 +102,7 @@ The rules, all checked by `Tools/check-data.py`:
 
 - **Nothing waits on grinding alone.** A thing reachable only by practice fails the check.
 - **The player is told.** Every practice route has a milestone row whose text the player reads when they reach the level.
-- **One price for one thing.** Equipment bought outright takes its price from `DT_Equipment`, not from here.
+- **One price for one thing.** Equipment and fronts bought outright take their price from `DT_Equipment` and `Data/Money/DT_FrontTypes`, not from here. The stage 3 front is the money design's laundromat.
 - **Money has a color.** A cost says whether it takes dirty money, clean money or either. Spending dirty money above your Cover (economy design) feeds lifestyle heat, so the cheap route is often the loud one.
 
 ### Contacts
@@ -207,6 +207,7 @@ Character creation picks one place, one family money and up to one tie (#82 to #
 
 - Stage 3 ships one start, Broke on a city block, as the roadmap says (#82). The rest belong with the full character creator; this design suggests adding them to stage 4 on the roadmap.
 - No background starts a skill above level 3, so nobody skips the early game.
+- A family money row's `CoverPerMonthUSD` replaces the base Cover in `Data/Money/DT_MoneyRules`, which holds the Broke start's $1,200 until backgrounds are built.
 - **Perks and flaws.** One perk is free; a second perk needs a flaw. Perks multiply practice in one skill by 1.25 (green hands, gearhead, steady hands, easy talker, born driver, head for numbers), start a skill one level up (street raised), or change something outside skills (forgettable face, cool head, early riser). Flaws do the opposite (jumpy, memorable face, heavy sleeper, owes money, loudmouth, bad with money, known to police, clumsy). No trait touches using product (content rule 3).
 
 ## Titles others see
@@ -223,7 +224,7 @@ Every session should end near something (#220). The ledger shows three next step
 | --- | --- | --- |
 | Stage 1 (now) | Nothing but the switch: `SkillXpScale` 0 in the `VersionOne` row | The existing sim test passes: fifty perfect trims leave you at level 0 |
 | Stage 2 | Warning, raid, bail and jail carryover; the lawyer routes | A raid in the playthrough test removes dirty cash and product, and every skill is unchanged |
-| Demo version 4 and stage 3 | A plain C++ skill model with repeats, the cap and lessons; the Post-harvest, Engineering and Horticulture milestones; the street skills; contacts and routes for stage 3; titles; the ledger's next steps | A 100-day automated run with scripted play reaches each rung within 25% of its target day and each main skill within 25% of the hours above, in seconds, without graphics |
+| Demo version 4 and stage 3 | A plain C++ skill model with repeats, the cap and lessons, and its save section (section 50, player state: one entry per player's save id, each skill saved by its `DT_Skills` row name, never by position); the Post-harvest, Engineering and Horticulture milestones; the street skills; contacts and routes for stage 3; titles; the ledger's next steps | A 100-day automated run with scripted play reaches each rung within 25% of its target day and each main skill within 25% of the hours above, in seconds, without graphics; a save and reload in the middle of it changes no skill |
 | Stage 4 | Backgrounds, perks and flaws in character creation; the pacing choice | A new player picks a start and reaches the first $1,000 inside the pacing's band |
 | Update 1 to 3 | Each row's `Release` | Each update's routes open by person and by practice, and the check passes |
 | Update 4 | Real pace as the server default, season carryover | A season reset keeps exactly the legacy share of clean money and nothing else |

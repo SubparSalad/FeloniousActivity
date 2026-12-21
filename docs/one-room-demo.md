@@ -11,6 +11,7 @@ The readable version with the reasoning, a picture of the build order and every 
 - **Done when** says what to press or try in the editor to check a feature.
 - **The two-player test:** next to the Play button, open the options, set the number of players to 2 and the net mode to Play As Listen Server, then check that the second window sees the same thing. Solo is a server with one player, so this catches anything living on the wrong side.
 - Gray boxes and placeholder sounds until the fun check passes. Every tunable number (day length, grow speed, prices, rent, customer limits) lives in a data table.
+- **Teaching the loop:** version one has no tutorial texts, so the room does the teaching. [The first ten minutes](first-ten-minutes.md) lists what each feature adds for that (a look-at prompt, a nudge, a summary line) and what to add to its **Done when**.
 
 ## Version one: First harvest, first sale
 
@@ -65,7 +66,7 @@ Week 1 starts when the learning months end: the Unreal project is committed, a c
 
 **7. The lamp and its height** (#269). Raise or lower the lamp on its chain. Too high and the plant stretches and grows slowly; too low and the top leaves burn.
 - Done when: the lamp at its lowest notch shows burn within an in-game day, and raising it stops the burn spreading.
-- **Checkpoint A:** grow one plant to ready with good care and let another die of neglect. Both should be obvious just by looking.
+- **Checkpoint A:** grow one plant to ready with good care and let another die of neglect. Both should be obvious just by looking. Then hand the game to one person who hasn't seen it, tell them only that rent is due, and watch 15 minutes without helping. Note where they stall ([the first ten minutes](first-ten-minutes.md#measuring-it-at-the-fun-check)).
 
 **8. Harvest and trim by hand** (#195). Cut the ripe plant and trim the buds over a tray with a short hold-and-click action. The buds go into a container that knows its weight.
 - Done when: a harvested, trimmed plant fills the container with the weight the test readout says it grew. A plant cut early gives less.
@@ -87,7 +88,7 @@ Week 1 starts when the learning months end: the Unreal project is committed, a c
 
 **14. The cash jar** (#258). Cash goes into a jar on the shelf that fills up as you earn. The money itself lives on the server.
 - Done when: three sales fill the jar in steps and player 2 sees the same level. A test that adds cash from the player's side is refused.
-- **Checkpoint B:** seed to cash in one sitting, sped up through the day-length table if needed.
+- **Checkpoint B:** seed to cash in one sitting, sped up through the day-length table if needed. Repeat the first-timer test from Checkpoint A with someone new.
 
 **15. Weekly rent** (#275). Rent is due every 7 in-game days. The phone reminds you the day before, and you pay from the jar.
 - Done when: on day 7 the rent comes out of the jar, and with too little cash a plain eviction screen ends the run. The amount comes from a data table.
