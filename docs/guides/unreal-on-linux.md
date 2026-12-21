@@ -17,7 +17,7 @@ Setting up from scratch is in [Project setup](project-setup.md). The rules Claud
 | `C:\Users\You\Documents\Unreal Projects\…` | `~/Dev/…`. Linux paths use forward slashes `/` |
 | DirectX 12 | Vulkan. Turn on SM6 for Lumen: see [Lighting needs SM6](#lighting-needs-sm6) |
 | The launcher's **Fab** tab, or Quixel Bridge | A Fab plugin made for Linux. See [Bought assets and Fab](#bought-assets-and-fab) |
-| Turn on **DLSS** | NVIDIA only. Your Radeon uses AMD's **FSR** |
+| Turn on **DLSS** or **FSR** | DLSS is NVIDIA only, and AMD's FSR plugin for Unreal is Windows only. Unreal's own **TSR** does the same job on Linux and is already on ([why](../settings-and-accessibility.md#fsr-doesnt-work-here-use-tsr)) |
 | **Package for Windows** | Linux builds only, which also run on a Steam Deck. Windows builds will come from a Windows 11 dual boot, planned before the first Windows build goes to a friend (see [Project setup](project-setup.md#good-to-know-on-linux)) |
 | Move files in Windows Explorer | Move and rename assets only inside Unreal, never in Dolphin or a terminal, so references don't break |
 

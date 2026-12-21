@@ -22,17 +22,17 @@
 <text x="640" y="750" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="40" font-weight="700" fill="#26221c" text-anchor="start">-MGMT</text>
 <rect x="660" y="890" width="600" height="56" rx="10" fill="#101215" stroke="none" stroke-width="2" opacity="0.8"/>
 <rect x="700" y="901" width="34" height="34" rx="6" fill="#f3f1ec" stroke="none" stroke-width="2"/>
-<text x="717.0" y="924.12" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="700" fill="#26221c" text-anchor="middle">E</text>
-<text x="742" y="925" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#6b7280" text-anchor="start">/</text>
+<text x="717.0" y="925.14" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="700" fill="#26221c" text-anchor="middle">E</text>
+<text x="742" y="925" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#9299a6" text-anchor="start">/</text>
 <rect x="758" y="901" width="34" height="34" rx="17" fill="#2a2e35" stroke="#f3f1ec" stroke-width="2"/>
-<text x="775.0" y="924.12" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="700" fill="#f3f1ec" text-anchor="middle">B</text>
+<text x="775.0" y="925.14" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="700" fill="#f3f1ec" text-anchor="middle">B</text>
 <text x="804" y="925" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="400" fill="#f3f1ec" text-anchor="start">Put it back</text>
-<rect x="990" y="901" width="65" height="34" rx="6" fill="#f3f1ec" stroke="none" stroke-width="2"/>
-<text x="1022.5" y="924.12" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="700" fill="#26221c" text-anchor="middle">Wheel</text>
-<text x="1063" y="925" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#6b7280" text-anchor="start">/</text>
-<rect x="1079" y="901" width="84" height="34" rx="17" fill="#2a2e35" stroke="#f3f1ec" stroke-width="2"/>
-<text x="1121.0" y="924.12" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="700" fill="#f3f1ec" text-anchor="middle">L stick</text>
-<text x="1175" y="925" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="400" fill="#f3f1ec" text-anchor="start">Scroll</text>
+<rect x="990" y="901" width="72" height="34" rx="6" fill="#f3f1ec" stroke="none" stroke-width="2"/>
+<text x="1026.0" y="925.14" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="700" fill="#26221c" text-anchor="middle">Wheel</text>
+<text x="1070" y="925" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#9299a6" text-anchor="start">/</text>
+<rect x="1086" y="901" width="94" height="34" rx="17" fill="#2a2e35" stroke="#f3f1ec" stroke-width="2"/>
+<text x="1133.0" y="925.14" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="700" fill="#f3f1ec" text-anchor="middle">L stick</text>
+<text x="1192" y="925" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="400" fill="#f3f1ec" text-anchor="start">Scroll</text>
 <rect x="1440" y="600" width="440" height="400" rx="12" fill="#1b1e24" stroke="#e0457b" stroke-width="2" stroke-dasharray="8 6"/>
 <text x="1460" y="632" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="700" fill="#e0457b" text-anchor="start">Inset: hold E on the cash jar</text>
 <rect x="1580" y="660" width="160" height="180" rx="6" fill="#464c56" stroke="#6f7784" stroke-width="2"/>

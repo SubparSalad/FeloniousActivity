@@ -62,8 +62,9 @@ namespace EconomySim::Regulars
 	void OnSentAway(FEconomy& Economy, const FSetup& Setup, const FOrder& Order, FEvents& OutEvents);
 
 	// The sale just went into OutEvents (cash or credit already counted): what they remember
-	// about the bag, the price and the favor, then repayment, a tip and a friend.
-	void OnSale(FEconomy& Economy, const FSetup& Setup, const FOrder& Order, FCents Price, FEvents& OutEvents);
+	// about the bag, the price and the favor, then repayment, a tip and a friend. ReferralBonus
+	// is the seller's Charm: friends come this much more often, 0 for no such skill.
+	void OnSale(FEconomy& Economy, const FSetup& Setup, const FOrder& Order, FCents Price, float ReferralBonus, FEvents& OutEvents);
 
 	// Midnight, after the day's summary: a new week of credit asks on payday, and faded memories go.
 	void OnNewDay(FEconomy& Economy, const FSetup& Setup, int NewDay);

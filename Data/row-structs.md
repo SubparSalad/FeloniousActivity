@@ -461,7 +461,7 @@ struct FELONIOUSACTIVITY_API FEquipmentRow : public FTableRowBase
 
 ## Progression/ProgressionRows.h
 
-Skills that improve by doing, contacts, unlock routes, the ladder, pacing, getting caught, backgrounds, perks, flaws and titles. The design is [docs/progression.md](../docs/progression.md). No model reads these yet except the skill curve: the crafting model reads `SkillXpScale`, `XpFirstLevel`, `XpGrowth` and `MaxSkillLevel` from `DT_SkillRules`, and `Tools/pacing.py` reads the ladder. These structs move into the Felonious Sim plugin when skills by doing are built (demo version 4, stage 3).
+Skills that improve by doing, contacts, unlock routes, the ladder, pacing, getting caught, backgrounds, perks, flaws and titles. The design is [docs/progression.md](../docs/progression.md). The skill model (`Public/Progression/` in the Felonious Sim plugin) reads `DT_Skills`, `DT_SkillRules`, `DT_SkillXp`, `DT_SkillMilestones` and `DT_CaughtCarryover`; the crafting model reads the curve in the first four columns of `DT_SkillRules`, and `Tools/pacing.py` reads the ladder. No code reads the other tables yet. These structs move into the plugin when skills come to Unreal (demo version 4, stage 3).
 
 ```cpp
 #pragma once
@@ -798,7 +798,7 @@ struct FELONIOUSACTIVITY_API FSkillXpRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Practice")
 	float Xp = 0.f;
 
-	/** How often a player who does this as their main job gets it in an in-game day. Only Tools/pacing.py reads it. */
+	/** How often a player who does this as their main job gets it in an in-game day, for Tools/pacing.py. For a prison routine, its hours a day, which a served sentence counts. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Tuning")
 	float TypicalPerDay = 0.f;
 
@@ -2583,6 +2583,185 @@ struct FELONIOUSACTIVITY_API FInsideTradeRow : public FTableRowBase
 	/** What the player reads. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Trade")
 	FText YouRead;
+
+	/** Designer notes. Not shown to players. */
+	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
+	FString Notes;
+};
+```
+
+## UI/SettingsRows.h
+
+The settings screen's rows and choices, and the words shown for sounds. What each setting does, where it is saved and how the screen is built from these tables is in [settings and accessibility](../docs/settings-and-accessibility.md). Paste them in when the settings screen is built (build week 23), and `FSoundCaptionRow` a week earlier with the sounds.
+
+```cpp
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Engine/DataTable.h"
+#include "SettingsRows.generated.h"
+
+/** The settings screen's four tabs. */
+UENUM(BlueprintType)
+enum class ESettingTab : uint8
+{
+	Controls,
+	Sound,
+	Display,
+	Captions
+};
+
+/** What the player moves. ChoiceFromPC is a list the PC gives, such as its resolutions. Page opens another screen. */
+UENUM(BlueprintType)
+enum class ESettingKind : uint8
+{
+	Slider,
+	Switch,
+	Choice,
+	ChoiceFromPC,
+	Page
+};
+
+/** How a slider's number is written: 90°, 75%, 1.0×, or plain. */
+UENUM(BlueprintType)
+enum class ESettingUnit : uint8
+{
+	None,
+	Percent,
+	Degrees,
+	Times
+};
+
+/** Where the value is saved. The run's own save never holds a setting. */
+UENUM(BlueprintType)
+enum class ESettingStore : uint8
+{
+	/** SG_Settings, our own small save. */
+	SettingsSave,
+	/** Unreal's GameUserSettings.ini. */
+	GameUserSettings,
+	/** Enhanced Input's own save of changed keys. */
+	KeyBindings
+};
+
+/** The volume slider a sound listens to. Every sound belongs to exactly one. */
+UENUM(BlueprintType)
+enum class ESoundGroup : uint8
+{
+	Music,
+	Background,
+	Effects,
+	Cues,
+	Voices
+};
+
+/** One row of DT_Settings: one line on the settings screen. */
+USTRUCT(BlueprintType)
+struct FELONIOUSACTIVITY_API FSettingRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	/** Demo version that adds it. The screen skips rows from later versions. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
+	int32 Version = 1;
+
+	/** The tab it sits on. Rows show in the table's order. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Setting")
+	ESettingTab Tab = ESettingTab::Controls;
+
+	/** Slider, switch, choice, a choice the PC fills in, or a page of its own. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Setting")
+	ESettingKind Kind = ESettingKind::Slider;
+
+	/** Name on the row. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Setting")
+	FText DisplayName;
+
+	/** One plain sentence under the list, for the row that has focus. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Setting")
+	FText Help;
+
+	/** Slider only: the left end. 0 otherwise. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Setting")
+	float MinValue = 0.0f;
+
+	/** Slider only: the right end. 0 otherwise. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Setting")
+	float MaxValue = 0.0f;
+
+	/** Slider only: how far one press moves it. 0 otherwise. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Setting")
+	float Step = 0.0f;
+
+	/** What a new player gets, and what Defaults puts back: a number, True or False, or the Value of one option. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Setting")
+	FString DefaultValue;
+
+	/** How a slider's number is written. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Setting")
+	ESettingUnit Unit = ESettingUnit::None;
+
+	/** Where the value is saved. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Setting")
+	ESettingStore Store = ESettingStore::SettingsSave;
+
+	/** Designer notes, mostly the Unreal node that applies it. Not shown to players. */
+	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
+	FString Notes;
+};
+
+/** One row of DT_SettingOptions: one answer of a Choice setting, in the order they show. */
+USTRUCT(BlueprintType)
+struct FELONIOUSACTIVITY_API FSettingOptionRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	/** Demo version that adds it. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
+	int32 Version = 1;
+
+	/** Row in DT_Settings it belongs to. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Option")
+	FName Setting;
+
+	/** What gets saved and what the code compares: one word or a whole number. Never change it once players have saves. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Option")
+	FString Value;
+
+	/** What the player reads. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Option")
+	FText DisplayName;
+
+	/** Designer notes. Not shown to players. */
+	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
+	FString Notes;
+};
+
+/** One row of DT_SoundCaptions: a sound that tells the player something, and how to know it without hearing it. */
+USTRUCT(BlueprintType)
+struct FELONIOUSACTIVITY_API FSoundCaptionRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	/** Demo version that adds it. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
+	int32 Version = 1;
+
+	/** The words, in square brackets. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Caption")
+	FText Caption;
+
+	/** The volume slider this sound listens to. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Caption")
+	ESoundGroup SoundGroup = ESoundGroup::Cues;
+
+	/** The sound's asset name, or None until it exists. For people: the game shows a caption by its row name. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Caption")
+	FName Sound;
+
+	/** What the room shows at the same moment. Never empty: a sound alone can't carry news. Not shown to players. */
+	UPROPERTY(EditAnywhere, Category = "Notes")
+	FString SeenAs;
 
 	/** Designer notes. Not shown to players. */
 	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
