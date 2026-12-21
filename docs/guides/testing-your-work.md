@@ -20,7 +20,7 @@ The **▶ Play** button plays in the level viewport. The **⋮** menu next to it
 
 | Key | Does |
 | --- | --- |
-| **Esc** | Stop playing |
+| **Esc** | Stop playing. From [build week 3](build-weeks/weeks-01-04.md#part-7-esc-and-a-pause-menu), **Shift+Esc**, because the game uses Esc itself |
 | **Shift+F1** | Free the mouse, so you can click the editor while the game runs |
 | **F8** | *Eject*: leave your character and fly around while the game keeps running. Select things to check their settings. Press F8 again to go back |
 | **`** (left of 1) | Open the console for the commands below |

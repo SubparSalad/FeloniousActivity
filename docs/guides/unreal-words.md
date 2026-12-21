@@ -110,6 +110,41 @@ Every term the guides use, in plain words, grouped by where you'll meet it. Exam
 | **SM5 / SM6** | Shader Model 5 or 6: how modern the graphics features are. SM6 is needed for Lumen on Linux |
 | **Packaging** | Making a build that runs without the editor |
 
+## Build weeks
+
+The words the [build weeks](build-weeks/README.md) add.
+
+| Word | Means |
+| --- | --- |
+| **Game state** | An actor the server keeps that every player can see, for what the whole game shares: the clock, the cash, the phone's texts. `BP_GameState` |
+| **Player state** | One actor per player that every player can see: their name and, in this game, their Gameplay Ability System component. It outlives the character |
+| **Subsystem** | A helper Unreal makes for you, one per game or per level, that any Blueprint can reach. The shared event list is one |
+| **Gameplay Tag** | A dotted name such as `Time.Morning` that names an event or a kind of thing, picked from a list instead of typed, so it can't be misspelled |
+| **Switch Has Authority** | A Blueprint node with two exits: **Authority** runs on the server's copy, **Remote** on a player's. Anything that changes the game goes after Authority |
+| **Is Local Controller** | True only on the PC of the player that controller belongs to. Widgets are made after it, so each player gets their own screens |
+| **RepNotify** | A replicated variable that runs a function, `OnRep_…`, on every PC when it changes. The door's `bOpen` uses one to swing |
+| **Push model** | A faster way for the server to send changes: it sends a property only when the code marks it changed. Switched on with `net.IsPushModelEnabled=1` |
+| **Owning connection** | The player a thing belongs to. A client can only send a Run on Server request through things it owns (its character, controller or player state), which is why requests go through abilities |
+| **Network Emulation** | An editor setting that adds lag and lost packets to the two-player test. The **Bad** profile is the one each feature is tried with |
+| **Row struct** | The C++ that names a data table's columns. A CSV can only be imported as a table whose row struct matches it |
+| **Row handle** | A setting that points at one row of one data table, such as `VersionOne` in `DT_GameRules` |
+| **Reimport** | Reading a changed CSV into its data table again: right-click the table → **Reimport** |
+| **Timer** | A Blueprint node that calls an event after a time, once or on a loop. The build weeks use timers instead of Tick, so things update every quarter second, not every frame |
+| **Timeline** | A small animation inside a Blueprint that runs a value from one number to another over time, such as a door swinging |
+| **Instanced Static Mesh** | One component that draws many copies of the same mesh cheaply, like the buds on the tray |
+| **Text Render** | Text drawn in the world, not on the screen, like the scale's display |
+| **Material instance** | A copy of a material with its own settings, made without code. Names start with `MI_` |
+| **Dynamic material instance** | A material instance a Blueprint makes while playing, so it can change a setting, like the soil's wetness |
+| **Widget Blueprint** | A screen or part of one, built in UMG. Names start with `WBP_` |
+| **UMG** | Unreal's tool for building screens: the widget designer |
+| **Widget Switcher** | A widget that shows one of its children at a time, like the phone's pages |
+| **Input mode** | Whether keys and the mouse go to the game, the screen, or both. **Set Input Mode Game and UI** frees the mouse for the phone |
+| **View target** | What the player's camera looks through. The scale station blends it to a camera above the table |
+| **MetaSound** | Unreal's sound graph, used here to pick a random take each time so repeats don't grate. Names start with `MS_` |
+| **Sound Attenuation** | How a sound gets quieter with distance, so a knock sounds like it's at the door |
+| **Output Log** | The editor's message window (**Window → Output Log**). Search it for `GameEvent`, `Save:` or `owning` |
+| **Automation test** | A test the editor runs from **Tools → Test Automation**, such as the clock ringing 8 skipped hours |
+
 ## Saving your work
 
 | Word | Means |
