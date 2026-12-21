@@ -150,7 +150,7 @@ DAY_ROUTE = [
     ("Trim, weigh and bag it at the table", "plant", "table"),
     ("A knock: look out of the window first", "table", "window"),
     ("Peephole, then sell through the chain", "window", "door"),
-    ("Cash into the jar", "door", "shelf"),
+    ("Count the jar", "door", "shelf"),
     ("Sleep", "shelf", "mattress"),
 ]
 HIDE_ROUTE = [  # version 2's thirty seconds to hide (#273), from the first knock

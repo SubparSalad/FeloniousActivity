@@ -565,6 +565,39 @@ SIM_TEST("an accepted order brings a knock at the visit time; a customer nobody 
 	EXPECT_TRUE(!AnswerOrder(Economy, Setup(), 9999, true, Events), "answering an order that doesn't exist does nothing");
 }
 
+SIM_TEST("a customer whose knock nobody answers sends the NoAnswer text; one you send away or leave waiting on a haggle sends nothing")
+{
+	const std::string Barks = ReadFile(RepoRoot() + "/Data/Story/DT_Barks.csv");
+	for (size_t Index = 0; Index < Setup().Customers.size(); ++Index)
+	{
+		const std::string& Name = Setup().Customers[Index].Name;
+		EXPECT_TRUE(Barks.find("," + Name + ",NoAnswer,") != std::string::npos, "DT_Barks has a NoAnswer text for " + Name);
+
+		int Order = 0;
+		FEvents Events;
+		FEconomy Ignored = WithCustomerAtDoor(static_cast<int>(Index), Setup().Customers[Index].PaysPerGram, 1, Order);
+		AdvanceTo(Ignored, Setup(), Ignored.Minute + Setup().Rules.DoorWaitMinutes, Events);
+		const auto Left = OfType(Events, EEventType::VisitorLeft);
+		EXPECT_TRUE(Left.size() == 1 && Left[0].Line == ELine::NoAnswer, Name + " knocks, nobody opens, and they text about it");
+	}
+
+	const int Kai = Customer("Kai");
+	int Order = 0;
+	FEvents Events;
+	FEconomy SentAway = WithCustomerAtDoor(Kai, CustomerRow("Kai").PaysPerGram, 1, Order);
+	EXPECT_TRUE(SendAway(SentAway, Setup(), Order, Events), "you can send a customer away");
+	auto Left = OfType(Events, EEventType::VisitorLeft);
+	EXPECT_TRUE(Left.size() == 1 && Left[0].Line == ELine::None, "someone you sent away saw you, so no text");
+
+	Events.clear();
+	const FCents High = (CustomerRow("Kai").PaysPerGram + CustomerRow("Kai").HaggleLimitPerGram) / 2;
+	FEconomy Haggle = WithCustomerAtDoor(Kai, High, 1, Order);
+	EXPECT_TRUE(OfferBag(Haggle, Setup(), Order, Bag(UsualGrams(Kai)), Events) == EOfferResult::Haggling, "a high price starts a haggle");
+	AdvanceTo(Haggle, Setup(), Haggle.Minute + Setup().Rules.DoorWaitMinutes, Events);
+	Left = OfType(Events, EEventType::VisitorLeft);
+	EXPECT_TRUE(Left.size() == 1 && Left[0].Line == ELine::None, "someone who left mid-haggle saw you too, so no text");
+}
+
 SIM_TEST("a regular you turn down texts again the next day")
 {
 	FEconomy Economy = Fresh(11);
@@ -989,6 +1022,66 @@ SIM_TEST("a night's sleep in one jump gives exactly what the clock gives ticking
 		EXPECT_TRUE(SameEvents(A, C), "one big jump matches minute steps, seed " + std::to_string(Seed));
 		EXPECT_TRUE(Ticking.RandomState == Jumping.RandomState && Ticking.Cash == Jumping.Cash, "the same state after the jump");
 	}
+}
+
+SIM_TEST("three weeks of selling come out the same however often the clock ticks between the player's answers")
+{
+	// The game ticks the money side about once a real second and a night in one jump; a replayed
+	// session jumps from one answer to the next. Lenny wants a bag every 4032 minutes exactly, so
+	// adding that up in small steps must not land him a minute late and roll him another evening.
+	struct FAnswer
+	{
+		FMinute Minute = 0;
+		int OrderId = 0;
+		bool bAtDoor = false;
+	};
+	const auto Give = [](FEconomy& Economy, const FAnswer& Answer, FEvents& Out)
+	{
+		const FOrder* Order = FindOrder(Economy, Answer.OrderId);
+		if (Answer.bAtDoor && Order != nullptr)
+		{
+			FBag Bag;
+			Bag.Grams = Setup().PackageSizes[static_cast<size_t>(Order->Package)].Grams;
+			OfferBag(Economy, Setup(), Answer.OrderId, Bag, Out);
+		}
+		else
+		{
+			AnswerOrder(Economy, Setup(), Answer.OrderId, true, Out);
+		}
+	};
+	int Different = 0;
+	int Sales = 0;
+	for (std::uint64_t Seed = 1; Seed <= 40; ++Seed)
+	{
+		FEconomy Ticking = Fresh(Seed);
+		Ticking.Cash = 1000000; // rent never ends the run
+		FEconomy Jumping = Ticking;
+		const FMinute End = At(22, 7);
+		FEvents A, B;
+		std::vector<FAnswer> Answers;
+		for (size_t Seen = 0; Ticking.Minute < End;)
+		{
+			AdvanceTo(Ticking, Setup(), Ticking.Minute + 1, A);
+			for (; Seen < A.size(); ++Seen)
+			{
+				if (A[Seen].Type == EEventType::OrderTexted || A[Seen].Type == EEventType::VisitorArrived)
+				{
+					Answers.push_back({ Ticking.Minute, A[Seen].OrderId, A[Seen].Type == EEventType::VisitorArrived });
+					Give(Ticking, Answers.back(), A);
+				}
+				Sales += A[Seen].Type == EEventType::SaleCompleted ? 1 : 0;
+			}
+		}
+		for (const FAnswer& Answer : Answers)
+		{
+			AdvanceTo(Jumping, Setup(), Answer.Minute, B);
+			Give(Jumping, Answer, B);
+		}
+		AdvanceTo(Jumping, Setup(), End, B);
+		Different += SameEvents(A, B) && Ticking.RandomState == Jumping.RandomState && Ticking.Cash == Jumping.Cash ? 0 : 1;
+	}
+	EXPECT_GT(Sales, 200, "plenty was sold");
+	EXPECT_TRUE(Different == 0, std::to_string(Different) + " of 40 runs changed with the size of the clock's steps");
 }
 
 SIM_TEST("the same seed plays the same week; another seed moves the order times")

@@ -47,8 +47,10 @@ The design docs are private for now, so these links open only for the project's 
 | [Working with Claude](guides/working-with-claude.md) | Claude Code on your PC and Claude in the project: describing features, reporting problems, Unreal MCP and Remote Control. |
 | [Unreal on Linux](guides/unreal-on-linux.md) | Where CachyOS differs from Windows tutorials, and what to do when the editor misbehaves. |
 | [Testing your work](guides/testing-your-work.md) | Ways to play in the editor, two-player tests, console commands and bug reports. |
+| [Playtest kit](playtest/README.md) | Watching somebody else play: what to test each build week and with whom, [the words to say](playtest/running-a-session.md), sheets to print, [what counts as a pass at the fun check](playtest/fun-check.md), [how a finding becomes a change](playtest/findings.md), and [the session log](playtest/session-log.md) that plays a session again and reports on it. |
 | [Unreal words](guides/unreal-words.md) | Every term the guides use, in plain words. |
 | [The demo story](story/demo-story.md) | The one-room demo's cast, how the story unfolds and its endings. |
+| [The people outside the door](people-at-the-door.md) | How everyone who comes to the door behaves: when they come, where they wait, what they notice, how they knock, react and leave, with state charts, the neighbor's day, and how to build it in Unreal for each demo version. |
 | [The demo script](story/demo-script.md) | Every line of the demo's dialogue, made from the tables in [Data/Story](../Data/Story/README.md). |
 | [Simulation plugin](../Plugins/FeloniousSim/README.md) | The game's simulations in C++ (plant, selling, heat, crafting, saves and later stages): how each works in short, how to test them, and how to switch them on in Unreal. Its [saving page](../Plugins/FeloniousSim/Saving.md) covers what the save holds and why it never breaks. |
 | [Game data](../Data/README.md) | The data tables: prices, customers, rent, gear, heat and crafting recipes, how to import them and how the numbers were chosen. |

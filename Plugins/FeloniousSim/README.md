@@ -1,8 +1,8 @@
 # Felonious Sim
 
-The game's simulation code: the plant, saving and loading, the heat that builds up around the player's home, selling and money, crafting (trimming, weighing and bagging, and every later recipe), money washing for stage 3 (dirty and clean money, a front business, the Cover meter and the money signals police notice), and the case file for stage 2 (the case police build from evidence, the warrants a judge signs, and what an arrest hands on to court), and the skills that grow by doing for demo version 4. It is a plugin inside the project, so it can grow on its own and be tested without opening Unreal.
+The game's simulation code: the plant, saving and loading, the heat that builds up around the player's home, selling and money, the people outside the door, crafting (trimming, weighing and bagging, and every later recipe), money washing for stage 3 (dirty and clean money, a front business, the Cover meter and the money signals police notice), and the case file for stage 2 (the case police build from evidence, the warrants a judge signs, and what an arrest hands on to court), and the skills that grow by doing for demo version 4. It is a plugin inside the project, so it can grow on its own and be tested without opening Unreal.
 
-**Status:** the plant, save, heat, selling, regulars' memory, crafting, money-washing, case file and skills code is written and tested (`bash Tools/test-sim.sh`, 330 tests), and a week-long playthrough plays them all together. The Unreal parts (the components, the data table rows and the save subsystem) have not been built in Unreal yet, and crafting has no Unreal parts yet: its row structs are in [Data/row-structs.md](../../Data/row-structs.md), and its component comes in build weeks 10 to 12. The plugin is switched off until build week 1, when the Unreal project first needs it, so it can't break the project before then. Heat belongs to demo version 2, so nothing in version one uses it; the economy component waits for build week 14, when the phone starts buzzing. Money washing belongs to the stage 3 slice and is switched off in every one-room demo preset; it has no Unreal parts yet. The case file belongs to stage 2 and is switched off in every one-room demo preset too; its data rows are written, its component isn't. Skills belong to demo version 4 and stage 3, are switched off before then, and have no Unreal parts yet.
+**Status:** the plant, save, heat, selling, regulars' memory, people at the door, crafting, money-washing, case file and skills code is written and tested (`bash Tools/test-sim.sh`, 381 tests), a week-long playthrough plays them all together, and a playtest's log can be played again through them. The Unreal parts (the components, the data table rows and the save subsystem) have not been built in Unreal yet, and crafting has no Unreal parts yet: its row structs are in [Data/row-structs.md](../../Data/row-structs.md), and its component comes in build weeks 10 to 12. The plugin is switched off until build week 1, when the Unreal project first needs it, so it can't break the project before then. Heat belongs to demo version 2, so nothing in version one uses it; the economy component waits for build week 14, when the phone starts buzzing, and the people at the door for weeks 15 and 16. Money washing belongs to the stage 3 slice and is switched off in every one-room demo preset; it has no Unreal parts yet. The case file belongs to stage 2 and is switched off in every one-room demo preset too; its data rows are written, its component isn't. Skills belong to demo version 4 and stage 3, are switched off before then, and have no Unreal parts yet.
 
 ## What's in it
 
@@ -20,6 +20,9 @@ The game's simulation code: the plant, saving and loading, the heat that builds 
 | Regulars' memory | `Public/Economy/RegularsModel.h` and `Private/Economy/RegularsModel.cpp` | Demo version 3, in plain C++: each regular's trust in you and a short diary of what you did, how memories fade, and how trust changes their orders, prices, tips, referrals, credit and lines. The selling model calls it at each step; it changes nothing until `DT_TrustRules` switches it on. Saved as section 33 (`Public/Saving/RegularsSave.h`), in the same save action as the money side. |
 | Economy data rows | `Public/Core/GameRulesRow.h` and `Public/Economy/EconomyDataRows.h` | The row types for `DT_GameRules` and the economy tables, and the types Blueprints see of orders, events and the day's summary. |
 | Economy component | `Public/Economy/EconomyComponent.h` | Goes on the game state. Runs selling and money on the server and sends every player the cash, the price, the open orders and what just happened. |
+| People at the door | `Public/Hallway/HallwayModel.h` and `Private/Hallway/HallwayModel.cpp` | Who is in the hallway and when, in plain C++: the neighbor's day, visits that aren't orders, who may knock and who waits their turn, each person's knocks, and the signs they give when they notice something. Version one uses only the knocks and the line. |
+| Customers' knocks | `Public/Hallway/HallwayEconomy.h` and `Private/Hallway/HallwayEconomy.cpp` | Turns the selling model's accepted orders into people walking down the hallway, on the selling model's own times. |
+| Hallway data rows | `Public/Hallway/HallwayDataRows.h` | The row types for `DT_HallPeople`, `DT_HallRoutines`, `DT_HallVisits` and `DT_HallReactions`, and the step that copies them into the hallway model. |
 | Crafting model | `Public/Crafting/CraftModel.h` and `Private/Crafting/CraftModel.cpp` | The rules of crafting in plain C++: a recipe's hands-on steps each score a number against a target window, add up to a finish from 0 to 1, can set off a hazard if overdone, and give practice toward a skill. Also version one's scale: handfuls, pinches and crumbs onto the pan, a reading rounded to the scale's step, and a sealed bag that keeps its true weight and the batch's report card. |
 | Crafting data checks | `Public/Crafting/CraftModelColumns.h` | The same kind of checks for `DT_Recipes`, `DT_RecipeSteps` and `DT_CraftRules`, and for the skill curve the crafting model reads from `Data/Progression/DT_SkillRules`. |
 | Money-washing model | `Public/Laundering/LaunderingModel.h` and `Private/Laundering/LaunderingModel.cpp` | Dirty and clean money in plain C++: cash deposits and payments as the paper trail shows them, a front business whose believable takings cap how much cash it can wash, weekly books with tax and clean pay, and the Cover meter. Stage 3; switched off in the demo. |
@@ -32,6 +35,8 @@ The game's simulation code: the plant, saving and loading, the heat that builds 
 | Skill data checks | `Public/Progression/SkillModelColumns.h` | The same kind of checks for `DT_SkillRules`. |
 | Tests | `Tests/` | Each model's own tests: grows every strain for hundreds of in-game days, crashes the save at every byte, plays 14-day heat runs and 100 first weeks of selling, and trims and bags hundreds of times. |
 | Week playthrough | `Tests/WeekPlaythroughTests.cpp` | Plays a whole first week of version one through every model at once, with five kinds of simulated player, and checks that no gram or cent goes missing between them and that saving and reloading changes nothing. It prints the week's balance numbers: when the first sale lands in real minutes, the rent, and how much of each day has nothing to do in it. |
+| Session log | `Public/Playtest/SessionLog.h` and `Private/Playtest/SessionLog.cpp` | The text file the game writes during a playtest, one line per thing that happened, with everything needed to play the session again. |
+| Session replay | `Tests/SessionReplay.h` | Plays a session log again through the same models, checks that the two agree, and works out the facts for the report: `bash Tools/replay-session.sh`. |
 
 The numbers live in CSV files at the top of the repository, never in the code. The plant reads two:
 
@@ -80,7 +85,7 @@ The selling model reads `Data/Core/DT_GameRules.csv` (the `VersionOne` row) and 
 - **Time and money.** Time is whole in-game minutes, with minute 0 at midnight starting day 1, the same count the save and heat systems use. Money is whole cents, and cash changes hands in whole dollars, so it never drifts.
 - **Wanting to buy.** Each regular's wish to buy grows at their `OrdersPerWeek`, from their `FirstDay`. When it is full, and their budget covers their usual bag, they text an order during the day (`OrderTextFirstHour` to `VisitFirstHour`) for a knock on the hour that evening. Payday refills the budget.
 - **The phone.** Accept and they come; decline and they try again tomorrow. An order nobody answers expires at its visit time.
-- **The door.** They wait `DoorWaitMinutes`. Hand over a bag: at or below their usual price per gram they pay; up to their haggle limit they make one counter-offer; above it they walk. Hold your price and they may walk, more likely the closer you are to their limit (`WalkAwayChanceAtLimit`); meet in the middle and they pay. A bag that looks like a smaller size is refused; one a little light gets a grumble but is paid.
+- **The door.** They wait `DoorWaitMinutes`, and if nobody opens they leave and text you about it (`NoAnswer`). Hand over a bag: at or below their usual price per gram they pay; up to their haggle limit they make one counter-offer; above it they walk. Hold your price and they may walk, more likely the closer you are to their limit (`WalkAwayChanceAtLimit`); meet in the middle and they pay. A bag that looks like a smaller size is refused; one a little light gets a grumble but is paid.
 - **The jar and rent.** Sales go into the jar. The phone reminds you the morning before rent, and rent comes out when its day ends. If the jar is short the run ends with an eviction (`EvictionDaysLate` 0 in version one).
 - **Lines.** Every event names the situation in `Data/Story/DT_Barks.csv` to pick a line from, such as `Haggle` or `Thanks`.
 - **Same seed, same week.** One random stream drives who texts when and who walks, and it is saved, so loading a save can't re-roll a customer walking away. Ticking the clock every minute, every hour or jumping a whole night gives exactly the same result.
@@ -96,7 +101,7 @@ Version 3's test is "a regular acts differently on day 5 because of day 2". The 
 - **How they feel.** More than `WaryBelowStart` trust points under their own `StartingTrust`, every line a regular says carries the trust level Wary; more than `LoyalAboveStart` over it, Loyal (8 points each in the version 3 tables). The game looks for the `DT_Barks` situation with `_Wary` or `_Loyal` added, such as `Order_Wary`, and falls back to the plain one. A memory line also carries the memory's number for the line to say: the bag's grams, the minutes they waited or the price per gram.
 - **Orders.** Trust scales how often they want to buy (`OrdersAtZeroTrust` to `OrdersAtFullTrust`). Below `StopsOrderingBelowTrust` they stop texting, after one last text (`StopsTexting`) the moment their trust falls past it, and a text already planned for that day doesn't come. If trust climbs back and falls again, they say goodbye again.
 - **Prices.** Trust scales what they pay without haggling and their haggle limit (`PayAtZeroTrust` to `PayAtFullTrust`), and how likely they walk if you hold your price (`WalkAwayAtZeroTrust` to `WalkAwayAtFullTrust`).
-- **The door.** Left knocking `WaitingTextMinutes`, they text from outside (`Waiting`); if nobody opens they give up with a `GaveUp` text and remember the missed meeting.
+- **The door.** Left knocking `WaitingTextMinutes`, they text from outside (`Waiting`); if nobody opens they give up with a `GaveUp` text, in place of `NoAnswer`, and remember the missed meeting.
 - **Credit.** Short of money, a regular with `AsksForCreditChance` and at least `CreditFromTrust` trust may ask to pay later, at most once a week. Accept and the bag goes on the book: no cash, the day's summary shows it as credit given. They pay it back from their next cash sale, before anything else.
 - **Tips.** From `TipFromTrust`, a sale can come with a tip, more often the more they trust you (up to `TipChanceAtFullTrust` at 100): `TipPercent` of the price, in whole dollars, at least $1, and never more than they have left.
 - **Friends.** A regular at `ReferralFromTrust` or above can send the friend whose row names them in `ReferredBy` (Nadia sends Wren, Kai sends Tobes), with their `ReferralChancePerWeek` scaled by trust and by the word of mouth of what they remember. The friend can text from the next day, and starts with a share (`ReferralTrustShare`) of the trust the regular gained or lost with you. Before being sent, a friend never texts. A story scene can send the friend at once with `IntroduceFriend` (Kai's plus-one scene sending Tobes): the same as a rolled referral, but the `Referred` event has no line, because the scene has its own words.
@@ -116,6 +121,18 @@ What the tests measured on the version 3 tables: a 1 g light bag for Lenny on da
 - **Memories through word of mouth:** a friend sent by a regular could start with a faded copy of the referrer's strongest memories, not only a share of their trust.
 - **Plus-ones (#295):** Kai bringing Tobes along to the door, instead of only sending him.
 - `MeetingWindowHours` in `DT_Customers` waits for the meeting-window idea (#101); today the door wait is `DoorWaitMinutes` for everyone.
+
+## How the people at the door work, in short
+
+The hallway model reads the four tables in `Data/Hallway/`. What each person does and how to build it in Unreal is in [the people outside the door](../../docs/people-at-the-door.md); its [planner section](../../docs/people-at-the-door.md#the-planner-for-whoever-writes-the-code) lists every call.
+
+- **It keeps no state.** Every time is worked out from the run's seed, the day and the row's name, so there is nothing to save and a reload gives the same day.
+- **The selling model stays in charge of customers.** It decides when they knock and when they give up. This only adds the walk before the knock, the knocks after it and the line at the door, and it never rolls the selling model's dice.
+- **One at a time.** First come, first served. The next person waits without knocking, in the hallway or on the stairs. While police are on the floor, every customer waits on the stairs.
+- **Visits have causes.** A heat response, a rent day, a story day, a burst pipe or another visit sets one off, and `PlanVisits` says who comes and at what minute.
+- **Signs show heat, never add it.** A sign has a threshold that matches the rule it stands for, such as the inspector's pen and the smell that fails the inspection. `python3 Tools/check-data.py` fails if one moves without the other.
+
+The tests play it beside the selling model for sixty days each of version one and the full demo, and refuse tables that send someone to your door while they're out, or put one person in two places at once.
 
 ## How crafting works, in short
 
@@ -194,13 +211,21 @@ It fails only if the systems disagree: a gram or a cent goes missing between the
 
 The reloads go through the real save code, the way the game will use it. Each action writes what it changed in one save action: planting saves the pot and the seed count, sealing a bag saves the tray, the shelf of bags, the baggie count and the scale together (and names the product on the first bag), and each round of texts, knocks, sales and rent saves the cash jar, orders, bills and shelf together, so a sold bag leaves the shelf in the same action that puts its cash in the jar. With skills switched on, the player's skills go in the same save action as the work that gave the practice. Each night, and once in the middle of day 4, the test reopens the save, rebuilds every one of those from the file and plays on. Only the player's own memory is carried across by hand: which bag is for whom, and what is still to bag.
 
+## The session log and its replay, in short
+
+`Public/Playtest/SessionLog.h` and `Private/Playtest/SessionLog.cpp` are the format of the text file the game writes during a playtest: a copy of the save at the start, then one line for every call into a model and everything that came of it. `Tests/SessionReplay.h` reads one back and makes the same calls again, so it ends with the same plant, bags and cash, and it names the first line where the log and the replay part ways. `bash Tools/replay-session.sh` builds it into a report. The design, the list of lines and how to hook it up in build week 9 are in [the session log](../../docs/playtest/session-log.md).
+
+The tests replay 200 weeks played by the five simulated players from the log's text alone: fresh runs, runs with a stash jar, runs carried on from a save on day 6 and runs with trays that dry. Each has to end with the same pot, trays, jar, bills and bags, byte for byte, and a line that goes missing or a table that changed has to be noticed. Writing the log never changes the week.
+
+That found one bug in the selling model. The minute a regular's next text came depended, by a hair of rounding, on how often the clock ticked, so the same week could go differently in the game (which ticks every second) and in a replay. The order's minute is now worked out the same way however the clock moves.
+
 ## Run the tests on your PC
 
 ```fish
 bash Tools/test-sim.sh
 ```
 
-It needs a C++ compiler, which CachyOS has once `base-devel` is installed (`sudo pacman -S --needed base-devel`). It takes under half a minute and ends with `330 of 330 tests passed.` GitHub runs it on every push too.
+It needs a C++ compiler, which CachyOS has once `base-devel` is installed (`sudo pacman -S --needed base-devel`). It takes under half a minute and ends with `381 of 381 tests passed.` GitHub runs it on every push too.
 
 ## Switch it on in Unreal (build week 1)
 
@@ -264,4 +289,4 @@ When the phone and the door show lines, they use **Memory Line** when it isn't N
 
 ## What hasn't been tested in Unreal yet
 
-Everything Unreal-specific: building the plugin, the data table import, the components in the editor and in play, and replication to a second player. The economy's Unreal files (the regulars' additions included) and the case file's have been type-checked against stand-in Unreal headers, which catches typing mistakes but not wrong Unreal names. The plant and selling models those parts call are fully tested.
+Everything Unreal-specific: building the plugin, the data table import, the components in the editor and in play, and replication to a second player. The economy's Unreal files (the regulars' additions included), the case file's and the hallway's data rows have been type-checked against stand-in Unreal headers, which catches typing mistakes but not wrong Unreal names. The plant and selling models those parts call are fully tested.

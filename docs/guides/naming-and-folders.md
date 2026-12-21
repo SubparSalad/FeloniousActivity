@@ -48,6 +48,7 @@ Content/
 | `DA_` / `DT_` | Data asset / data table | `DA_Strain_Starter`, `DT_Customers` |
 | `IA_` / `IMC_` | Input action / input mapping context | `IA_Interact`, `IMC_Room` |
 | `E_` / `F_` | Enum / struct | `E_GrowthStage`, `F_PlantState` |
+| `ST_` / `STT_` | StateTree / StateTree task, from demo version 2 | `ST_Visitor`, `STT_ShowSign` |
 | `MS_` / `SW_` | MetaSound / sound wave | `MS_Snip`, `SW_Snip_01` |
 | `L_` | Level (map) | `L_Studio` |
 

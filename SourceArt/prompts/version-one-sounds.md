@@ -10,7 +10,7 @@ Version one already has free placeholder sounds, made by `Tools/make-placeholder
 
 ## Cost
 
-11 prompts at 4 takes each is about 4,400 credits. That's an estimate from the plan's measured rate of about 100 credits a take, which fits easily in ElevenLabs Starter's 30,000 monthly credits. Starter was $1 for the first month and $6 a month after on 21 December 2026, so subscribe, generate, keep the best take of each, and cancel. Files made during a paid month stay licensed after you cancel.
+26 prompts at 4 takes each is about 10,400 credits: 11 for the first placeholders and 15 for the first ten minutes. That's an estimate from the plan's measured rate of about 100 credits a take, which fits in ElevenLabs Starter's 30,000 monthly credits with room for retakes. Starter was $1 for the first month and $6 a month after on 21 December 2026, so subscribe, generate, keep the best take of each, and cancel. Files made during a paid month stay licensed after you cancel.
 
 The scale's beep stays the generated one: a synthetic beep is exactly what a real scale makes.
 
@@ -39,6 +39,30 @@ The scale's beep stays the generated one: a synthetic beep is exactly what a rea
 | `Economy/SW_CashTake_01` | 0.6 s | No | Taking a few folded paper banknotes from someone's hand, a short paper rustle, close, small carpeted apartment, dry. |
 
 The knocks follow the demo script: Lenny's signature "Knock knock. Knock.", Kai who knocks "like a normal person", and Nadia, exactly on time.
+
+### The first ten minutes
+
+These replace the sounds from [How version one teaches itself](../../docs/first-ten-minutes.md). The lamp's hum is a loop and is prompted with the ambience, not here.
+
+| File it replaces | Length | Loop | Prompt |
+| --- | --- | --- | --- |
+| `Environment/Studio/SW_ClosetCreak_Long` | 1.5 s | No | A small closet door on dry hinges swinging fully open with a long wooden creak, then softly bumping its stop, close, small carpeted apartment, dry. |
+| `Environment/Studio/SW_ClosetCreak_Short` | 0.6 s | No | A small closet door on dry hinges drifting open a few centimetres on its own, one short quiet creak, close, small carpeted apartment, dry. |
+| `Growing/SW_SoilPour` | 2 s | No | Loose potting soil poured from a paper bag into a fabric plant pot, a soft rush of soil and small clumps landing, then a last trickle, close, small carpeted apartment, dry. |
+| `Growing/SW_SoilBagSlump` | 0.5 s | No | A half-full paper bag of potting soil sagging over on a wooden shelf, a soft papery thump, close, small carpeted apartment, dry. |
+| `Growing/SW_SeedPat_01` (keep 2 takes) | 0.5 s | No | A fingertip pressing into soft potting soil and patting it down twice, a quiet muffled pat, close, small carpeted apartment, dry. |
+| `Growing/SW_SeedPacketRattle` | 0.6 s | No | A small paper seed packet sliding a few centimetres on a wooden shelf, the seeds inside rattling lightly, close, small carpeted apartment, dry. |
+| `Growing/SW_OverflowDrip` | 2 s | No | Water running out of the bottom of an overfull plant pot onto a hard floor, a short trickle, then drops falling into a small puddle, slowing down, close, small carpeted apartment, dry. |
+| `Growing/SW_CanDrip` | 0.3 s | No | A single drop of water falling from a watering can spout into a puddle, one clear plink, close, small carpeted apartment, dry. |
+| `Growing/SW_LampChain_Notch_01` (keep 2 takes) | 0.5 s | No | A light metal chain slipping one link over a ceiling hook, a small metallic click, a hanging lamp shade ringing faintly, close, small carpeted apartment, dry. |
+| `Growing/SW_SproutCrack` | 0.4 s | No | A tiny seedling pushing up through dry potting soil, a few very small crackles and a soft crumble, close, small carpeted apartment, dry. |
+| `Environment/Studio/SW_FrontDoor_Rattle_01` (keep 2 takes) | 0.5 s | No | An apartment front door rattling in its frame after a hard knock, the loose latch chattering against the strike plate, heard from inside, close, small carpeted apartment, dry. |
+| `Environment/Studio/SW_FrontDoor_Open` | 0.8 s | No | An apartment front door handle turning, the latch clicking open, and the door starting to swing with a short hinge creak, heard from inside, close, small carpeted apartment, dry. |
+| `Environment/Studio/SW_DoorChain_Clank` | 0.7 s | No | An apartment door pulled open until its security chain snaps taut, the chain links rattling and one hard metal clank, close, small carpeted apartment, dry. |
+| `Environment/Studio/SW_FrontDoor_Close` | 0.8 s | No | An apartment front door pushed shut, a solid wooden thud and the latch clicking into place, heard from inside, close, small carpeted apartment, dry. |
+| `Characters/Player/SW_Yawn_01` (keep 2 takes) | 2.5 s | No | One adult with a mid-range voice yawning: a long breath in with the mouth wide open, then a relaxed sigh that trails off, no words, close, small carpeted apartment, dry. |
+
+For the yawn, keep a take whose voice could belong to anyone: Ash has no set gender, and character creation (stage 3) is where the player picks a voice.
 
 ## Checking a take
 
