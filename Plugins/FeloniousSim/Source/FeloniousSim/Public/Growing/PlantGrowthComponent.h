@@ -74,24 +74,28 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Plant")
 	void AdvanceGameHours(int32 Hours = 1);
 
-	/** Pours water, as a share of the pot (1 fills an empty pot). Extra water drains out and washes out some food. Server only. */
+	/**
+	 * Pours water, as a share of the pot (1 fills an empty pot). Extra water drains out and washes out some food.
+	 * A pour that isn't a real number is refused. Server only.
+	 */
 	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Plant")
 	void AddWater(float PotShare);
 
-	/** Adds plant food to the soil. Server only. */
+	/** Adds plant food to the soil. An amount that isn't a real number is refused. Server only. */
 	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Plant")
 	void AddFeed(float Amount);
 
 	/**
 	 * Tells the plant about the lamp above it. Call when the lamp is switched, moved or swapped.
-	 * Lamp numbers come from the lamp's row in DT_Equipment. The height is from the soil to the lamp. Server only.
+	 * Lamp numbers come from the lamp's row in DT_Equipment. The height is from the soil to the lamp.
+	 * A lamp with a number that isn't real is refused, and the plant keeps the lamp it had. Server only.
 	 */
 	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Plant")
 	void SetLamp(const FGrowLampLight& InLamp, float InLampHeightAboveSoilCm, bool bInLampOn);
 
 	/**
 	 * Cuts the plant and puts the buds into a batch (on a drying line, jar or tray), leaving the pot empty.
-	 * Trim Quality is 0 to 1 from the trimming mini-game; below 0 uses the rules' default. Returns false
+	 * Trim Quality is 0 to 1 from the trimming mini-game; below 0, or not a real number, uses the rules' default. Returns false
 	 * if there was nothing to harvest or the batch already holds buds. Server only.
 	 */
 	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Plant")

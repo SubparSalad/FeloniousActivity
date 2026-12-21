@@ -51,3 +51,9 @@ Changes collect under **Unreleased** until a build is made. Then that heading be
 ### Changed
 
 - Version one's regulars wait at the door for 2 in-game hours (75 real seconds) instead of 1 before giving up, so a first-timer busy at the scale can still get to the door.
+
+### Fixed
+
+- A pour, plant food, a lamp setting or a trim score that isn't a real number ("not a number" or infinity, from a bug or a modified game) is refused instead of breaking the plant for the rest of the run and stopping its pot from loading.
+- A guest's game never opens the save, so a screen on the guest's side can't write the host's save over with an older copy or delete it, and in co-op a guest's own solo run is safe. If two copies of the game open the same save, the one that opened it last keeps saving and the other stops with a message, instead of the two writing over each other.
+- Handing over a bag sells what is really in it: the server reads the sealed bag's true weight and grade itself, so a light bag or a modified game can't pass a gram off as an eighth. A price or cash amount that isn't a real number is refused instead of turning into a random amount of money.
