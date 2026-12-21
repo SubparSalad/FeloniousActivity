@@ -226,7 +226,7 @@ Changing keys arrives in version 6 with the controller. The [roadmap](roadmap.md
 - AMD's Unreal plugin supports Unreal 5.3 to 5.8, on **Windows with DirectX 12 only** ([AMD](https://gpuopen.com/learn/ue-fsr4/)). The latest version still can't run through Vulkan ([OC3D](https://overclock3d.net/news/software/amd-brings-fsr-4-1-2-to-unreal-engine-5-with-an-official-plugin/)), and Vulkan is all there is on Linux. No version for 5.9 turned up.
 - The one developer found trying to build it on Linux couldn't get it to compile ([Unreal forums](https://forums.unrealengine.com/t/bug-help-compiling-amd-fsr3-plugin-for-linux-on-ue-5-6-1-cascading-clang-linker-errors/2699974)).
 
-**Temporal Super Resolution (TSR)** does the same job, comes with Unreal, runs on every brand of graphics card, and is already on by default. **Recommendation: TSR everywhere, and look at FSR again when Windows builds start.** CLAUDE.md stays as it is until the director decides.
+**Temporal Super Resolution (TSR)** does the same job, comes with Unreal, runs on every brand of graphics card, and is already on by default. **Recommendation: TSR everywhere, and look at FSR again when Windows builds start.** The guides and build weeks are written for TSR in the meantime, which is easy to switch back. The rule in CLAUDE.md stays as it is until the director decides.
 
 ### Quality presets (version 6)
 
