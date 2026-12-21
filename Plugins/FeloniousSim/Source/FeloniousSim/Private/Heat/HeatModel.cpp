@@ -170,6 +170,51 @@ namespace HeatSim
 			Heat.Today.StartHeat = HeatNow(Heat, Data);
 		}
 
+		// The inspection notice went up this morning: the inspection comes
+		// InspectionDelayDays later at InspectionHour. A second notice while one is
+		// announced doesn't move it. If that time has already gone (a delay of 0 and
+		// an hour before wake-up), the inspector comes the next hour instead.
+		void AnnounceInspection(FHeat& Heat, const FData& Data, int Day)
+		{
+			if (Heat.InspectionAtMinute != 0)
+			{
+				return;
+			}
+			const std::int64_t Delay = ClampInt(Data.Responses.InspectionDelayDays, 0, 30);
+			const std::int64_t Hour = ClampInt(Data.Responses.InspectionHour, 0, HoursPerDay - 1);
+			std::int64_t At = (static_cast<std::int64_t>(Day) - 1 + Delay) * MinutesPerDay + Hour * MinutesPerHour;
+			if (At <= Heat.Minute)
+			{
+				At = Heat.Minute + MinutesPerHour;
+			}
+			Heat.InspectionAtMinute = At;
+		}
+
+		// Writes the events with heat left, biggest first, skipping those Include rules out.
+		int BiggestCauses(const FBreakdown& Split, const bool (&Include)[EventCount], EHeatEvent* Out, int MaxCount)
+		{
+			bool Used[EventCount] = {};
+			int Written = 0;
+			while (Out != nullptr && Written < MaxCount)
+			{
+				int Best = -1;
+				for (int Index = 0; Index < EventCount; ++Index)
+				{
+					if (Include[Index] && !Used[Index] && Split.ByEvent[Index] > 0.f && (Best < 0 || Split.ByEvent[Index] > Split.ByEvent[Best]))
+					{
+						Best = Index;
+					}
+				}
+				if (Best < 0)
+				{
+					break;
+				}
+				Used[Best] = true;
+				Out[Written++] = static_cast<EHeatEvent>(Best);
+			}
+			return Written;
+		}
+
 		bool Roll(FHeat& Heat, float Chance)
 		{
 			// One draw per roll, whatever the chance, so the stream stays in step.
@@ -282,7 +327,15 @@ namespace HeatSim
 			{
 				Heat.Today.Responses[Heat.Today.ResponseCount++] = Report.Response;
 			}
+			if (Report.Response == EResponse::InspectionNotice)
+			{
+				AnnounceInspection(Heat, Data, DayOf(LastWake));
+			}
 		}
+
+		// Did the inspection's time come during this hour?
+		const std::int64_t Inspection = Heat.InspectionAtMinute;
+		Report.bInspectionNow = Inspection != 0 && Inspection > From && Inspection <= Heat.Minute;
 
 		Report.Heat = HeatNow(Heat, Data);
 		Report.Level = LevelFor(Report.Heat, Data);
@@ -339,6 +392,74 @@ namespace HeatSim
 	{
 		const float Scale = Clamp(Times, 0.f, 1000.f);
 		return AddMark(Heat, Data, Event, EventRowOf(Data, Event).HeatAdded * Scale);
+	}
+
+	int InspectionDay(const FHeat& Heat)
+	{
+		return Heat.InspectionAtMinute != 0 ? DayOf(Heat.InspectionAtMinute) : 0;
+	}
+
+	bool InspectionDue(const FHeat& Heat)
+	{
+		return Heat.InspectionAtMinute != 0 && Heat.Minute >= Heat.InspectionAtMinute;
+	}
+
+	EInspectionResult ResolveInspection(FHeat& Heat, const FData& Data, bool bGrowInSight, float SmellInRoom)
+	{
+		Heat.InspectionAtMinute = 0;
+		const FResponseRules& Rules = Data.Responses;
+		const float OneRow = EventRowOf(Data, EHeatEvent::LandlordSmellsGrow).HeatAdded;
+		if (bGrowInSight)
+		{
+			AddMark(Heat, Data, EHeatEvent::LandlordSmellsGrow, OneRow * Clamp(Rules.InspectionGrowSeenTimes, 0.f, 10.f));
+			return EInspectionResult::GrowSeen;
+		}
+		const float Limit = Rules.InspectionOdorLimit;
+		if (!(Limit > 0.f) || !std::isfinite(Limit))
+		{
+			return EInspectionResult::Passed; // broken data, which ValidateData reports: smell can't fail it
+		}
+		const float Smell = Clamp(SmellInRoom, 0.f, 10.f);
+		if (Smell >= Limit)
+		{
+			AddMark(Heat, Data, EHeatEvent::LandlordSmellsGrow, OneRow);
+			return EInspectionResult::Failed;
+		}
+		AddMark(Heat, Data, EHeatEvent::LandlordSmellsGrow, OneRow * Smell / Limit);
+		return EInspectionResult::Passed;
+	}
+
+	EKnockResult ResolveKnock(FHeat& Heat, const FData& Data, bool bOpenedDoor, bool bAnythingInSight)
+	{
+		if (!bOpenedDoor)
+		{
+			return EKnockResult::Ignored;
+		}
+		if (bAnythingInSight)
+		{
+			return EKnockResult::Caught;
+		}
+		const float Keep = 1.f - Clamp(Data.Responses.KnockPassedHeatCutPercent, 0.f, 100.f) / 100.f;
+		Heat.MarkCount = ClampInt(Heat.MarkCount, 0, MaxMarks);
+		for (int Index = 0; Index < Heat.MarkCount; ++Index)
+		{
+			Heat.Marks[Index].Heat *= Keep;
+		}
+		RemoveFadedMarks(Heat, Data);
+		return EKnockResult::Passed;
+	}
+
+	std::uint32_t NoticedMask(const FHeat& Heat)
+	{
+		std::uint32_t Mask = 0;
+		for (int Index = 0; Index < EventCount; ++Index)
+		{
+			if (Heat.LifetimeAdded[Index] > 0.f)
+			{
+				Mask |= 1u << Index;
+			}
+		}
+		return Mask;
 	}
 
 	float MarkHeatNow(const FMark& Mark, const FData& Data, std::int64_t Minute)
@@ -406,26 +527,22 @@ namespace HeatSim
 
 	int TopCauses(const FBreakdown& Split, EHeatEvent* Out, int MaxCount)
 	{
-		bool Used[EventCount] = {};
-		int Written = 0;
-		while (Out != nullptr && Written < MaxCount)
+		bool All[EventCount];
+		for (bool& Include : All)
 		{
-			int Best = -1;
-			for (int Index = 0; Index < EventCount; ++Index)
-			{
-				if (!Used[Index] && Split.ByEvent[Index] > 0.f && (Best < 0 || Split.ByEvent[Index] > Split.ByEvent[Best]))
-				{
-					Best = Index;
-				}
-			}
-			if (Best < 0)
-			{
-				break;
-			}
-			Used[Best] = true;
-			Out[Written++] = static_cast<EHeatEvent>(Best);
+			Include = true;
 		}
-		return Written;
+		return BiggestCauses(Split, All, Out, MaxCount);
+	}
+
+	int TopCausesNoticedBy(const FBreakdown& Split, const FData& Data, EWitness Witness, EHeatEvent* Out, int MaxCount)
+	{
+		bool ByWitness[EventCount];
+		for (int Index = 0; Index < EventCount; ++Index)
+		{
+			ByWitness[Index] = Data.Events[Index].NoticedBy == Witness;
+		}
+		return BiggestCauses(Split, ByWitness, Out, MaxCount);
 	}
 
 	float SmellReachingHallway(float RawSmell, const float* ReductionPercents, int Count)

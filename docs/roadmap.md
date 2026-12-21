@@ -50,7 +50,7 @@ Heat and evidence (#6) with smell and noise meters (#231), witnesses (#47, #111)
 
 *Months 15 to 24.*
 
-One small neighborhood with your home (#156), residents with routines, needs and memory (#8, #21, #242), the phone hub (#157), drying and packaging (#16, #17), one front business (#29), one car (#50), your ledger (#228), a home base room for following the news (#252), a start at 18 with one background (#82), a guided first hour (#217), and co-op for up to 4 players with saves that hold (#95, #223).
+One small neighborhood with your home (#156), residents with routines, needs and memory (#8, #21, #242), the phone hub (#157), drying and packaging (#16, #17), one front business (#29), one car (#50), your ledger (#228), a home base room for following the news (#252), a start at 18 with one background (#82), character creation so each player picks their own name and look, a guided first hour (#217), and co-op for up to 4 players with saves that hold (#95, #223).
 
 **Done when:** new players finish the first hour without help, at 60 frames per second on a mid-range PC.
 

@@ -16,12 +16,17 @@ namespace
 	}
 }
 
-bool BuildHeatData(const UDataTable* EventsTable, const UDataTable* LevelsTable, int32 DemoVersion,
-	const HeatSim::FRules& Rules, HeatSim::FData& OutData, TArray<FString>& OutProblems)
+bool BuildHeatData(const UDataTable* EventsTable, const UDataTable* LevelsTable, const UDataTable* RulesTable,
+	FName RulesRowName, int32 DemoVersion, const HeatSim::FRules& Rules, HeatSim::FData& OutData, TArray<FString>& OutProblems,
+	TArray<FName>* OutLevelNames)
 {
 	const int32 ProblemsBefore = OutProblems.Num();
 	OutData = HeatSim::FData{};
 	OutData.Rules = Rules;
+	if (OutLevelNames != nullptr)
+	{
+		OutLevelNames->Reset();
+	}
 
 	if (!HasRowType(EventsTable, FHeatEventRow::StaticStruct()))
 	{
@@ -86,11 +91,35 @@ bool BuildHeatData(const UDataTable* EventsTable, const UDataTable* LevelsTable,
 				continue;
 			}
 			HeatSim::FLevelRow& Out = OutData.Levels[OutData.LevelCount++];
+			if (OutLevelNames != nullptr)
+			{
+				OutLevelNames->Add(Pair.Key);
+			}
 			Out.MinHeat = Row.MinHeat;
 			Out.ChancePerDay = Row.ChancePerDay;
 			Out.bOnlyOnce = Row.bOnlyOnce;
 			Out.Response = static_cast<HeatSim::EResponse>(Response < 0 ? 0 : Response);
 		}
+	}
+
+	if (!HasRowType(RulesTable, FHeatRulesRow::StaticStruct()))
+	{
+		OutProblems.Add(TEXT("DT_HeatRules is missing or isn't a Heat Rules Row table"));
+	}
+	else if (const FHeatRulesRow* Found = RulesTable->FindRow<FHeatRulesRow>(RulesRowName, TEXT("BuildHeatData"), false))
+	{
+		const FHeatRulesRow& Row = *Found;
+		HeatSim::FResponseRules& Out = OutData.Responses;
+		Out.InspectionDelayDays = Row.InspectionDelayDays;
+		Out.InspectionHour = Row.InspectionHour;
+		Out.InspectionOdorLimit = Row.InspectionOdorLimit;
+		Out.InspectionGrowSeenTimes = Row.InspectionGrowSeenTimes;
+		Out.KnockHideSeconds = Row.KnockHideSeconds;
+		Out.KnockPassedHeatCutPercent = Row.KnockPassedHeatCutPercent;
+	}
+	else
+	{
+		OutProblems.Add(FString::Printf(TEXT("DT_HeatRules has no row %s"), *RulesRowName.ToString()));
 	}
 
 	HeatSim::ValidateData(OutData, [&OutProblems](const char* Where, const char* Problem)

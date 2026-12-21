@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1478" viewBox="0 0 1920 1478">
+<title>V3.1 Phone apps: voicemail, calendar and goals</title>
+<rect width="1920" height="1478" fill="#f7f6f2"/>
+<text x="40" y="60" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="40" font-weight="700" fill="#1d1f23">V3.1  Phone apps: voicemail, calendar and goals</text>
+<text x="1880" y="60" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" fill="#4b5059" text-anchor="end">Version 3 sketch  ·  three new WBP_Phone pages</text>
+<g transform="translate(0,96)">
+<rect width="1920" height="1080" fill="#30343b"/>
+<rect x="0" y="0" width="1920" height="1080" rx="0" fill="#000" stroke="none" stroke-width="2" opacity="0.4"/>
+<rect x="120" y="60" width="480" height="940" rx="56" fill="#0b0c0f" stroke="#3d424b" stroke-width="3"/>
+<rect x="138" y="78" width="444" height="904" rx="42" fill="#1a1d23" stroke="none" stroke-width="2"/>
+<rect x="300.0" y="90" width="120" height="26" rx="13" fill="#0b0c0f" stroke="none" stroke-width="2"/>
+<text x="172" y="130" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="600" fill="#f3f1ec" text-anchor="start">8:15 PM</text>
+<text x="548" y="130" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#a7adb6" text-anchor="end">Sat · Day 6</text>
+<text x="172" y="188" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="30" font-weight="700" fill="#f3f1ec" text-anchor="start">‹  Voicemail</text>
+<line x1="138" y1="212" x2="582" y2="212" stroke="#2a2e35" stroke-width="2"/>
+<circle cx="198" cy="278" r="26" fill="#2a2e35" stroke="#f2b134" stroke-width="3"/>
+<text x="198" y="287" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="400" fill="#f3f1ec" text-anchor="middle">▶</text>
+<text x="242" y="274" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="700" fill="#f3f1ec" text-anchor="start">Mom</text>
+<text x="242" y="306" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#a7adb6" text-anchor="start">Today 6:02 PM · 0:41</text>
+<circle cx="198" cy="388" r="26" fill="#2a2e35" stroke="#5c636e" stroke-width="3"/>
+<text x="198" y="397" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="400" fill="#f3f1ec" text-anchor="middle">▶</text>
+<text x="242" y="384" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="700" fill="#f3f1ec" text-anchor="start">Lenny</text>
+<text x="242" y="416" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#a7adb6" text-anchor="start">Yesterday · 0:18</text>
+<circle cx="198" cy="498" r="26" fill="#2a2e35" stroke="#5c636e" stroke-width="3"/>
+<text x="198" y="507" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="400" fill="#f3f1ec" text-anchor="middle">▶</text>
+<text x="242" y="494" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="700" fill="#f3f1ec" text-anchor="start">Mom</text>
+<text x="242" y="526" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#a7adb6" text-anchor="start">Day 1 · 0:35</text>
+<rect x="162" y="598" width="396" height="300" rx="16" fill="#20242b" stroke="none" stroke-width="2"/>
+<text x="182" y="638.0" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="21" font-weight="400" fill="#f3f1ec" text-anchor="start">Hi, it's me. Good news, the</text>
+<text x="182" y="666.35" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="21" font-weight="400" fill="#f3f1ec" text-anchor="start">shoulder's healing. Bad news,</text>
+<text x="182" y="694.7" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="21" font-weight="400" fill="#f3f1ec" text-anchor="start">the hospital sent a bill with a</text>
+<text x="182" y="723.05" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="21" font-weight="400" fill="#f3f1ec" text-anchor="start">number on it I had to sit down</text>
+<text x="182" y="751.4" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="21" font-weight="400" fill="#f3f1ec" text-anchor="start">for.</text>
+<text x="182" y="878" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="400" fill="#6b7280" text-anchor="start" font-style="italic">Transcript, as it plays</text>
+<rect x="720" y="60" width="480" height="940" rx="56" fill="#0b0c0f" stroke="#3d424b" stroke-width="3"/>
+<rect x="738" y="78" width="444" height="904" rx="42" fill="#1a1d23" stroke="none" stroke-width="2"/>
+<rect x="900.0" y="90" width="120" height="26" rx="13" fill="#0b0c0f" stroke="none" stroke-width="2"/>
+<text x="772" y="130" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="600" fill="#f3f1ec" text-anchor="start">8:15 PM</text>
+<text x="1148" y="130" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#a7adb6" text-anchor="end">Sat · Day 6</text>
+<text x="772" y="188" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="30" font-weight="700" fill="#f3f1ec" text-anchor="start">‹  Calendar</text>
+<line x1="738" y1="212" x2="1182" y2="212" stroke="#2a2e35" stroke-width="2"/>
+<text x="798" y="258" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="700" fill="#a7adb6" text-anchor="middle">M</text>
+<rect x="778" y="274" width="44" height="44" rx="8" fill="#2a2e35" stroke="none" stroke-width="2"/>
+<text x="800" y="304" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="700" fill="#f3f1ec" text-anchor="middle">1</text>
+<text x="856" y="258" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="700" fill="#a7adb6" text-anchor="middle">T</text>
+<rect x="836" y="274" width="44" height="44" rx="8" fill="#2a2e35" stroke="none" stroke-width="2"/>
+<text x="858" y="304" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="700" fill="#f3f1ec" text-anchor="middle">2</text>
+<text x="914" y="258" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="700" fill="#a7adb6" text-anchor="middle">W</text>
+<rect x="894" y="274" width="44" height="44" rx="8" fill="#2a2e35" stroke="none" stroke-width="2"/>
+<text x="916" y="304" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="700" fill="#f3f1ec" text-anchor="middle">3</text>
+<text x="972" y="258" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="700" fill="#a7adb6" text-anchor="middle">T</text>
+<rect x="952" y="274" width="44" height="44" rx="8" fill="#2a2e35" stroke="none" stroke-width="2"/>
+<text x="974" y="304" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="700" fill="#f3f1ec" text-anchor="middle">4</text>
+<text x="1030" y="258" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="700" fill="#a7adb6" text-anchor="middle">F</text>
+<rect x="1010" y="274" width="44" height="44" rx="8" fill="#2a2e35" stroke="none" stroke-width="2"/>
+<text x="1032" y="304" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="700" fill="#f3f1ec" text-anchor="middle">5</text>
+<text x="1088" y="258" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="700" fill="#a7adb6" text-anchor="middle">S</text>
+<rect x="1068" y="274" width="44" height="44" rx="8" fill="#f2b134" stroke="none" stroke-width="2"/>
+<text x="1090" y="304" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="700" fill="#26221c" text-anchor="middle">6</text>
+<text x="1146" y="258" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="700" fill="#a7adb6" text-anchor="middle">S</text>
+<rect x="1126" y="274" width="44" height="44" rx="8" fill="#2a2e35" stroke="none" stroke-width="2"/>
+<text x="1148" y="304" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="700" fill="#f3f1ec" text-anchor="middle">7</text>
+<text x="778" y="398" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="400" fill="#f3f1ec" text-anchor="start">Sun  Rent $160</text>
+<text x="778" y="458" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="400" fill="#f3f1ec" text-anchor="start">Fri  Lenny and Nadia get paid</text>
+<text x="778" y="518" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="400" fill="#f3f1ec" text-anchor="start">Wed  Kai gets paid</text>
+<text x="778" y="578" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="400" fill="#f3f1ec" text-anchor="start">Today 8-10 PM  Kai's window</text>
+<text x="778" y="638" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="400" fill="#f3f1ec" text-anchor="start">Mon  Inspection</text>
+<rect x="1320" y="60" width="480" height="940" rx="56" fill="#0b0c0f" stroke="#3d424b" stroke-width="3"/>
+<rect x="1338" y="78" width="444" height="904" rx="42" fill="#1a1d23" stroke="none" stroke-width="2"/>
+<rect x="1500.0" y="90" width="120" height="26" rx="13" fill="#0b0c0f" stroke="none" stroke-width="2"/>
+<text x="1372" y="130" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="600" fill="#f3f1ec" text-anchor="start">8:15 PM</text>
+<text x="1748" y="130" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#a7adb6" text-anchor="end">Sat · Day 6</text>
+<text x="1372" y="188" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="30" font-weight="700" fill="#f3f1ec" text-anchor="start">‹  Goals</text>
+<line x1="1338" y1="212" x2="1782" y2="212" stroke="#2a2e35" stroke-width="2"/>
+<rect x="1378" y="238" width="40" height="40" rx="8" fill="#7cc48b" stroke="#7cc48b" stroke-width="3"/>
+<text x="1438" y="268" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="400" fill="#6b7280" text-anchor="start">Make your first sale</text>
+<rect x="1378" y="328" width="40" height="40" rx="8" fill="none" stroke="#a7adb6" stroke-width="3"/>
+<text x="1438" y="358" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="400" fill="#f3f1ec" text-anchor="start">Pay $160 rent by Sunday</text>
+<rect x="1378" y="418" width="40" height="40" rx="8" fill="none" stroke="#a7adb6" stroke-width="3"/>
+<text x="1438" y="448" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="400" fill="#f3f1ec" text-anchor="start">Water the plant</text>
+<text x="1378" y="598.0" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#a7adb6" text-anchor="start" font-style="italic">Short goals for a 30-minute session</text>
+<text x="1378" y="625.0" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#a7adb6" text-anchor="start" font-style="italic">(#220). Lines are the Narrator Goal</text>
+<text x="1378" y="652.0" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#a7adb6" text-anchor="start" font-style="italic">rows in DT_Barks.</text>
+<circle cx="360" cy="30" r="22" fill="#e0457b" stroke="#fff" stroke-width="3"/>
+<text x="360" y="39" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+<circle cx="960" cy="30" r="22" fill="#e0457b" stroke="#fff" stroke-width="3"/>
+<text x="960" y="39" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+<circle cx="1560" cy="30" r="22" fill="#e0457b" stroke="#fff" stroke-width="3"/>
+<text x="1560" y="39" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+<rect width="1920" height="1080" fill="none" stroke="#1d1f23" stroke-width="4"/>
+</g>
+<text x="40" y="1232" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="700" fill="#1d1f23">Key: gray boxes are 3D objects in the room; dark panels and white text are on screen.</text>
+<circle cx="58.0" cy="1270" r="16" fill="#e0457b"/>
+<text x="58.0" y="1277" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+<text x="88.0" y="1278" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">Voicemail (#297): the Voicemail channel of DT_StoryScenes and DT_Barks.</text>
+<text x="88.0" y="1308" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">Played as audio when voices exist; the transcript always shows, line by</text>
+<text x="88.0" y="1338" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">line.</text>
+<circle cx="58.0" cy="1376" r="16" fill="#e0457b"/>
+<text x="58.0" y="1383" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+<text x="88.0" y="1384" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">Calendar (#303): rent day from DT_Bills, customers' PayDay from</text>
+<text x="88.0" y="1414" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">DT_Customers, and meeting windows (#101) from accepted orders. Events</text>
+<text x="88.0" y="1444" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">like the inspection join in version 2's content.</text>
+<circle cx="998.0" cy="1270" r="16" fill="#e0457b"/>
+<text x="998.0" y="1277" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+<text x="1028.0" y="1278" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">Goals (#220): three short goals at a time, ticked by the same events</text>
+<text x="1028.0" y="1308" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">the story listens to. The guided first hour (#217) runs through</text>
+<text x="1028.0" y="1338" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">Plumber's texts in the Texts app.</text>
+</svg>

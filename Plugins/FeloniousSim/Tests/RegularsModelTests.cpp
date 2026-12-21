@@ -47,6 +47,15 @@ namespace
 		return Loaded;
 	}
 
+	// Version one's selling tables as they were when the memory code was written, so the
+	// "unchanged" test is about the code, not today's balance (see Tests/Fixtures/EconomyVersion1).
+	const SimTest::FEconomyData& FrozenV1Data()
+	{
+		static const SimTest::FEconomyData Loaded =
+			SimTest::LoadEconomyData(RepoRoot() + "/Plugins/FeloniousSim/Tests/Fixtures/EconomyVersion1", "VersionOne");
+		return Loaded;
+	}
+
 	const SimTest::FEconomyData& V2Data()
 	{
 		static const SimTest::FEconomyData Loaded = SimTest::LoadEconomyData(RepoRoot() + "/Data", "VersionOne", 2);
@@ -350,10 +359,12 @@ namespace
 
 SIM_TEST("versions 1 and 2 play exactly as they did before regulars could remember")
 {
-	EXPECT_TRUE(V1Data().Problems.empty() && V2Data().Problems.empty(), "VersionOne loads as version 1 and as version 2");
-	for (const std::string& Problem : V2Data().Problems)
+	for (const SimTest::FEconomyData* Data : { &FrozenV1Data(), &V1Data(), &V2Data() })
 	{
-		EXPECT_TRUE(false, Problem);
+		for (const std::string& Problem : Data->Problems)
+		{
+			EXPECT_TRUE(false, Problem);
+		}
 	}
 	EXPECT_TRUE(!V1Data().Setup.Trust.bEnabled, "memory is off in version 1: DT_TrustRules has no row for it");
 	EXPECT_TRUE(!V2Data().Setup.Trust.bEnabled, "memory is off in version 2");
@@ -361,16 +372,24 @@ SIM_TEST("versions 1 and 2 play exactly as they did before regulars could rememb
 
 	// The fingerprint of 40 runs of 21 days of version one with a scripted player who walks
 	// nearly every path (EconomyFingerprint.h), taken from the selling model before the
-	// memory code existed. Every event, day summary and final state goes into it.
+	// memory code existed, on version one's tables of that day (Tests/Fixtures/EconomyVersion1).
+	// Every event, day summary and final state goes into it.
 	constexpr std::uint64_t BeforeMemory = 6889498633790722191ull;
-	const std::uint64_t Now = SimTest::FingerprintRuns(V1Data().Setup, 40, 21);
+	const std::uint64_t Now = SimTest::FingerprintRuns(FrozenV1Data().Setup, 40, 21);
 	EXPECT_TRUE(Now == BeforeMemory, "version one's selling is unchanged, event for event (fingerprint " + std::to_string(Now) + ")");
 
 	// The switch alone decides: version 3's memory data attached but switched off plays the same.
-	FSetup Attached = V1Data().Setup;
+	FSetup Attached = FrozenV1Data().Setup;
 	Attached.Trust = V3().Trust;
 	Attached.Trust.bEnabled = false;
 	EXPECT_TRUE(SimTest::FingerprintRuns(Attached, 40, 21) == BeforeMemory, "memory data that is switched off changes nothing");
+
+	// And on today's tables too, whatever their numbers.
+	FSetup Today = V1Data().Setup;
+	Today.Trust = V3().Trust;
+	Today.Trust.bEnabled = false;
+	EXPECT_TRUE(SimTest::FingerprintRuns(Today, 40, 21) == SimTest::FingerprintRuns(V1Data().Setup, 40, 21),
+		"today's version one plays the same with version 3's memory data attached and switched off");
 
 	// Version 2's rows (the undercover buyer and the half bag) play with no trace of memory.
 	std::map<int, int> Counts;
@@ -1012,8 +1031,8 @@ SIM_TEST("credit: Lenny, short of money, asks to pay later; the bag goes on the 
 		"he pays back all he owed from his next pay, that week: " + Money(Repaid.empty() ? 0 : Repaid[0].Amount));
 	if (Next != nullptr)
 	{
-		std::printf("    Lenny asked on day %d, paid %s back on day %d, and texted '%s' in between\n", DayOf(Ask.Minute),
-			Money(Owed).c_str(), DayOf(PaidBack), Next->MemoryLine.c_str());
+		std::printf("    Lenny asked on day %d; his next text, on day %d, was '%s'; he paid %s back on day %d\n", DayOf(Ask.Minute),
+			DayOf(Next->Minute), Next->MemoryLine.c_str(), Money(Owed).c_str(), DayOf(PaidBack));
 	}
 
 	// Say no instead.

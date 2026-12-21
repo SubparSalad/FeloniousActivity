@@ -1,0 +1,13 @@
+Name,Version,Group,DisplayName,LowLabel,HighLabel,DefaultValue,Notes
+Height,6,Body,Height,Shorter,Taller,0.4,"Applied by code, not Mutable: scales the whole skeleton between HeightMinCm and HeightMaxCm in DT_CreatorRules. 0.4 is 172 cm."
+Frame,6,Body,Frame,Narrow,Broad,0.5,Every other row is a Mutable float parameter of the same name. Slider positions are saved from 0 to 1; how far a morph goes lives in the Mutable graph.
+Build,6,Body,Build,Slim,Heavy,0.45,
+Muscle,6,Body,Muscle,Soft,Muscular,0.4,
+FaceWidth,6,Face,Face width,Narrow,Wide,0.5,"There is no eye-size slider: large eyes on a small face read young, and every look must read as an adult (content rule 5)."
+Jaw,6,Face,Jaw,Soft,Strong,0.5,
+Chin,6,Face,Chin,Short,Long,0.5,
+Cheekbones,6,Face,Cheekbones,Low,High,0.5,
+NoseWidth,6,Face,Nose width,Narrow,Wide,0.5,
+NoseLength,6,Face,Nose length,Short,Long,0.5,
+LipFullness,6,Face,Lips,Thin,Full,0.5,
+BrowHeight,6,Face,Brow height,Low,High,0.5,

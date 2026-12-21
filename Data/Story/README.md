@@ -38,7 +38,28 @@ Each row of `DT_StoryScenes.csv` is one line. Rows with the same **Scene** sit t
 
 `DT_Barks.csv` is for things that happen again and again. The game picks a random row that matches the **Speaker**, the **Situation** (such as `Order`, `Haggle` or `LightBag`) and the **Channel**. To add variety, add a row with the same three and a new row name.
 
-The situations version one needs, for each of Lenny, Kai and Nadia: `FirstOrder`, `Order`, `Declined`, `DoorHello`, `Haggle`, `MetInMiddle`, `HeldPays`, `HeldLeaves`, `TooExpensive`, `Thanks`, `LightBag` and `HeavyBag`. Plus Pruitt's `RentReminder` and `RentTaken`, and the Narrator's `NamePrompt`, `NameRefused`, `EvictedPlain` and day summaries.
+The situations version one needs, for each of Lenny, Kai and Nadia: `FirstOrder`, `Order`, `Declined`, `DoorHello`, `Haggle`, `MetInMiddle`, `HeldPays`, `HeldLeaves`, `TooExpensive`, `Thanks`, `LightBag` and `HeavyBag`. Plus each regular's `NoAnswer` text when they give up knocking, Pruitt's `RentReminder` and `RentTaken`, and the Narrator's `NamePrompt`, `NameRefused`, `EvictedPlain` and day summaries. The day summary shows two lines: a money line (`Summary_FirstDay`, `Summary_GoodDay`, `Summary_NoSales`, `Summary_Shorted`, `Summary_RentTomorrow`, `Summary_RentPaid`) and, when something is wrong with the plant or it's ready, a plant line (`Summary_PlantDied`, `Summary_NothingPlanted`, `Summary_PlantReady`, `Summary_Burned`, `Summary_Soggy`, `Summary_Thirsty`, `Summary_Stretching`, picked in that order), plus `Summary_PassedOut` when nobody went to bed. [The first ten minutes](../../docs/first-ten-minutes.md) says when each one shows.
+
+Version two adds the heat lines in [How heat plays](#how-heat-plays): Doreen's `Comment_` lines and `PatrolSeen`, Coombs's `CallAbout_`, `KnockAgain`, `IgnoredAgain` and `CleanAgain`, the Player's `PatrolOutside` and `Hiding` thoughts, the Narrator's `GaveAway_` lines and a summary line for each close call.
+
+## How heat plays
+
+Heat is version 2 of the demo, "Someone is watching". The heat model in `Plugins/FeloniousSim` keeps a list of everything somebody noticed (each a row of `Data/Heat/DT_HeatEvents.csv`, such as `SmellLeak` or `UndercoverSale`) and each morning lets the heat level in `DT_HeatLevels.csv` set off one response. The heat component in Unreal, written when version 2 starts, turns those into events on the shared event list, and the dialogue answers:
+
+| In the heat model | Event it sends | What plays |
+| --- | --- | --- |
+| A cause adds heat for the first time in a run | `Heat.Noticed.` plus its DT_HeatEvents row, such as `Heat.Noticed.SmellLeak` | A one-off scene that shows the leak: a thought about the smell, the glowing window, the fan or a late knock; MGMT's text about the bin; Doreen about the visitors |
+| `NeighborComment` (Noticed) | none: the game shows a line | Doreen's `Comment_` line for the biggest cause a neighbor noticed, such as `Comment_SmellLeak`. At the door if `Story.Doreen.Friendly` is set, as a note otherwise |
+| `InspectionNotice` (People are talking) | `Building.Inspection.Announced` and `Heat.Tipline.Posted` | The notice and the sheriff's flyer. On `{InspectionDay}`, `Visitor.Arrived.Inspector` brings Ms. Varga: `Inspection_Clean` or `Inspection_Seen` |
+| `PatrolSlowsDown` (Watched) | `Heat.Patrol.Slowed` | The first time, `Patrol_First` (and Doreen's tip if she's friendly). Later, the `PatrolOutside` thoughts and friendly Doreen's `PatrolSeen` notes |
+| `PoliceKnock` (Police at the door) | `Heat.Knock.Police` | The first time, `Deputy_Knock`, with the `Hiding` thoughts during the thirty seconds. When the door opens, Coombs's `CallAbout_` line for the biggest cause of heat, then `Deputy_Clean` or `Deputy_Caught`. Later knocks use `KnockAgain`, `IgnoredAgain` and `CleanAgain` |
+| `WarningEnding` (Raided) | `Heat.Raid.Started` | `Deputy_Raid`, then the caught ending |
+| The caught ending | `Demo.Ending.Caught` | `End_Caught_Card`, with the `GaveAway_` line for each of the top three causes of heat, biggest first |
+| The day's summary | none: the summary shows lines | `Summary_` plus the response for each close call that day, and `Summary_HeatRose` or `Summary_HeatFell` when the level changed |
+
+Other systems report heat to the model from what the dialogue sends: a sale and a knock at the door (the economy), a high electric bill (`Power.Bill.High`, the `PowerBillSpike` row), Sal seeing the closet (the visit that plays `Repairman_Seen`, the `RepairmanSeesGrow` row), and the inspection (`Building.Inspection.Done` with smell, or `Building.Inspection.GrowSeen`, both the `LandlordSmellsGrow` row).
+
+`python3 Tools/story.py check` makes sure every cause has its lines. It fails if a row of `DT_HeatEvents` has no `GaveAway_` or `CallAbout_` line, if a cause a neighbor notices (`NoticedBy` Neighbor) has no Doreen `Comment_` line at the door and as a note, if a heat level's response has no summary line or starts no scene, or if a `Heat.Noticed.` event names a row that doesn't exist. A new cause of heat needs code first (ask Claude), and then its lines.
 
 ## Versions
 
@@ -72,6 +93,7 @@ To make the event names real Gameplay Tags, open **Project Settings → Gameplay
 
 Every line here was checked against the [content rules](../../docs/content-rules.md). The build script checks what a script can: every character is 18 or older, every token exists, every choice fits on a button and no line uses an emoji the game font may not draw. The rest is on whoever writes the line:
 
+- Players will be able to rename and redesign Ash (stage 3). Write `{PlayerName}` instead of Ash, and never give Ash a gender or describe Ash's looks. The build script catches the name.
 - No real brands, places, agencies or people. The city is Corvale, the building is the Halcyon and the police are the Corvale County Sheriff's Office.
 - Nobody, Ash included, gains anything from using product. Customers use off screen. Plumber's rule 5 says it out loud.
 - The costs are shown, never preached: Lenny's sister, Mom's questions, the record in the caught ending.
