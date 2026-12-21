@@ -72,7 +72,7 @@ Keep the project on your local SSD, not in a synced or network folder, and keep 
 
 Unreal creates a new project in a new folder, so make it in a temporary place and move it in.
 
-1. Start the editor: `~/UnrealEngine/5.9/Engine/Binaries/Linux/UnrealEditor`
+1. Start the editor in X11 mode (see [Good to know](#good-to-know-on-linux)): `SDL_VIDEODRIVER=x11 ~/UnrealEngine/5.9/Engine/Binaries/Linux/UnrealEditor`
 2. In the Project Browser choose **Games → Blank**. Set **C++** (not Blueprint), **Desktop**, **Maximum** quality, and turn **Starter Content off**.
 3. Name it `FeloniousActivity`, set the location to `~/Dev/Temp`, click **Create**, wait for it to open, then close Unreal.
 4. Move the project into the repository and remove the temporary folder:
@@ -115,10 +115,16 @@ Leave Unreal's own **Revision Control** setting off. VS Code and Claude Code do 
 
 ## Good to know on Linux
 
-- **Building for players.** The editor packages a native Linux build (**Platforms → Linux → Package Project**), which also runs on Steam Deck. Unreal can't package the Windows version from Linux, so a Windows PC or Windows virtual machine is needed for that. It isn't needed until the Steam demo in stage 4 of the [roadmap](../roadmap.md).
+- **The editor runs in X11 mode.** `Tools/open-editor.sh` and the app launcher start it with `SDL_VIDEODRIVER=x11`, because under pure Wayland the editor doesn't receive mouse clicks ([Epic's SDL3 notes](https://dev.epicgames.com/documentation/unreal-engine/updating-unreal-engine-on-linux-to-sdl3)). On a Wayland desktop it runs through XWayland, which works normally. If you start `UnrealEditor` by hand, put `SDL_VIDEODRIVER=x11` in front of it.
+- **Building for players.** The editor packages a native Linux build (**Platforms → Linux → Package Project**), which also runs on Steam Deck. Unreal can't package the Windows version from Linux. The plan is a second NVMe drive with Windows 11 (dual boot), set up before the first Windows build goes to a friend, roughly months 3 to 9. A virtual machine can package a build, but with one graphics card it can't properly test it.
 - **File names are case-sensitive.** `BP_Plant` and `bp_plant` are different files on Linux. The [naming rules](naming-and-folders.md) keep this from biting.
-- **If editor menus or windows misbehave** under Wayland, try starting it through X11: `SDL_VIDEODRIVER=x11 bash Tools/open-editor.sh`
 - **NVIDIA-only features** such as DLSS don't apply to your Radeon. Use AMD's FSR.
+
+## Habits that keep Linux stable
+
+- **Snapshot before every system update.** A Mesa, kernel or driver update can break the editor's viewport on AMD cards. With a snapshot you roll back in minutes. On btrfs, use Snapper (Btrfs Assistant gives it buttons); on other file systems, use Timeshift. Update the system on a day off, not the evening before a build is due.
+- **Week one: stress-test the editor.** Before building the game, create a throwaway project from the **Third Person** template (Lumen is on by default), turn on Nanite for a few meshes, and play for ten minutes. If the viewport goes black, flickers or freezes, sort that out first.
+- **The Fab plugin is a separate download.** Epic's [Linux page](https://www.unrealengine.com/en-US/linux) offers it next to the engine, uncompiled. It's only needed once you start using Fab assets; ask Claude to build and install it then.
 
 ## Public repository and bought assets
 
