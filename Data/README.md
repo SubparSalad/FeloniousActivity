@@ -90,13 +90,13 @@ Numbers start from real-world figures, then get bent so the game feels right. Th
 
 ## Tuning checks
 
-These are the targets from [docs/one-room-demo.md](../docs/one-room-demo.md) and what a quick model of version one says about them. They assume the plant simulation's `VersionOne` row in `DT_PlantRules` grows plants at speed 20, which the plant work is adding.
+These are the targets from [docs/one-room-demo.md](../docs/one-room-demo.md) and what a quick model of version one says about them. They use the plant simulation's `VersionOne` row in `DT_PlantRules` (plants grow at speed 20) and the harvests the plant simulation's own test measured with the starter lamp.
 
 | Target | What the numbers give |
 | --- | --- |
 | First sale in the first 30 to 45 minutes | Days are 15 minutes. If you sleep at 10 p.m., each day is about 9½ minutes of play. The plant is ready on day 4, and the first sale lands about 35 minutes in. |
 | Stop at the first rent day or after an hour | Rent is due on day 7, about an hour in. |
-| A first rent that is tight but payable | You start with $60 and rent is $160. In 100 model runs, a well-kept plant (about 19 g) sold at the regulars' usual prices paid the rent 83 times, with $61 left over in a typical run. A neglected plant (about 12 g) paid it 32 times, or 77 times if you charge 15% more. |
+| A first rent that is tight but payable | You start with $60 and rent is $160. In 100 model runs, a well-kept plant (19.5 g) sold at the regulars' usual prices paid the rent 83 times, with $61 left over in a typical run. A half-kept plant (about 12 g) paid it 32 times, or 77 times if you charge 15% more. A badly neglected plant (8.8 g) never paid it: the most it can sell is two eighths. If careless testers get evicted too often, raising `StartingCashUSD` to 70 lifts the half-kept plant to 77 times in 100. |
 | Full demo: the good ending takes effort | `MovingUpSavingsUSD` is $300. Careful play with no upgrades ended the 14 days with about $50 to $150. A better lamp and a stronger strain ended with about $280 to $450. |
 
 ## Equipment effects
