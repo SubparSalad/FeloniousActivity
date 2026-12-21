@@ -24,10 +24,11 @@ The C++ row structs that Unreal needs to read these files, with a one-line meani
 | [Heat/DT_HeatLevels.csv](Heat/DT_HeatLevels.csv) | Heat bands from Calm to Raided and what each one can set off. | none | 6 levels (v2) |
 | [Heat/DT_HeatRules.csv](Heat/DT_HeatRules.csv) | How the inspection and a police knock play out: when the inspector comes, how much smell fails it, the time to hide and what a clean door does to heat. One row, `Demo`. | not used | `Demo` (v2) |
 
-Two more groups of tables join this folder from other parts of the work:
+More groups of tables join this folder from other parts of the work:
 
 - **Plants:** `Growing/DT_PlantStrains.csv` (how each strain grows) and `Growing/DT_PlantRules.csv` (grow speed and the rules for watering, light and smell) come with the plant simulation. A row in `DT_Seeds` has the same name as its strain's row in `DT_PlantStrains`. The plant simulation reads the lamp columns of `DT_Equipment` (`LightOutput`, `BestDistanceCm`, `BurnDistanceCm`).
 - **Story:** `Story/` holds the characters, scenes and text lines, with its own notes in `Story/README.md`. A customer's row name here (`Lenny`, `Kai`, `Nadia`, `Stranger`, `Referral`, `Undercover`) is the same as their row in `Story/DT_Characters`, and their `DisplayName`, `Age` and `Version` must match it there.
+- **Characters:** `Character/` holds the character creator's tables (looks, parts, colors, pronouns, voices and sliders, first used in demo versions 5 and 6), with its own notes in `Character/README.md`. Its `DT_CreatorRules` has one row per preset in `DT_GameRules`, with the same row names.
 
 ## Demo versions
 

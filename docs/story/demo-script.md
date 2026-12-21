@@ -6,7 +6,7 @@ Every line of dialogue in the one-room demo. **v1** to **v6** say which version 
 
 | Version | Scene lines | Single lines |
 | --- | --- | --- |
-| v1 | 9 | 67 |
+| v1 | 9 | 78 |
 | v2 | 84 | 80 |
 | v3 | 99 | 31 |
 | v4 | 34 | 11 |
@@ -1539,6 +1539,11 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 - The bag was generous. I noticed. I'm telling everyone at the bus stop - Lenny
 
+**NoAnswer** · phone text · v1  
+*Sent when a regular gives up knocking because nobody opened the door, so a missed knock is never silent.*
+
+- I knocked. Then I did the knock. Nothing. I'll try another day - Lenny
+
 **Waiting** · phone text · v3
 
 - I'm outside. It's cold. I'm not complaining. I'm describing - Lenny
@@ -1615,6 +1620,10 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 - yo u put extra in that?? ur too good to me
 
+**NoAnswer** · phone text · v1
+
+- yo i was at ur door. knocked like a hundred times. text me when ur alive
+
 **Waiting** · phone text · v3
 
 - yo i'm outside. ur hallway is spooky
@@ -1685,6 +1694,10 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **HeavyBag** · phone text · v1
 
 - This was heavy. I'm not complaining. I am noticing.
+
+**NoAnswer** · phone text · v1
+
+- I was at your door at {Time}. You weren't. Noted.
 
 **Waiting** · phone text · v3
 
@@ -2217,6 +2230,42 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **Summary_PlantDied** · end-of-day summary · v1
 
 - The plant died. You had one job, and it was mostly watering.
+
+**Summary_NothingPlanted** · end-of-day summary · v1  
+*The plant line of the day summary, beside the money line. Shown on day one when nothing is planted. See docs/first-ten-minutes.md.*
+
+- Day one. You own a lamp, a pot and a packet of seeds that are still seeds.
+- Another day, and the seeds are still in the packet. The rent isn't waiting for them.
+
+**Summary_Thirsty** · end-of-day summary · v1  
+*The pot ended the day below its comfort band.*
+
+- The soil's gone pale and the leaves are hanging. Somebody's thirsty.
+
+**Summary_Soggy** · end-of-day summary · v1  
+*The roots stayed wetter than the comfort band (overwatering).*
+
+- The pot stayed soaked all day and the leaves are hanging. That's drowning, not thirst.
+
+**Summary_Burned** · end-of-day summary · v1  
+*Tip burn rose today.*
+
+- The top leaves are going crispy. The lamp's too close.
+
+**Summary_Stretching** · end-of-day summary · v1  
+*The plant is stretching with the lamp farther than its best distance.*
+
+- Long, thin stems, reaching for a lamp that's too far away.
+
+**Summary_PlantReady** · end-of-day summary · v1  
+*The plant turned ripe today.*
+
+- The plant looks finished. Tomorrow it's inventory.
+
+**Summary_PassedOut** · end-of-day summary · v1  
+*The day ended at PassOutHour because nobody went to bed.*
+
+- You fell asleep on the floor. The mattress was right there.
 
 ## Words the game fills in
 
