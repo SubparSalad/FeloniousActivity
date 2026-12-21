@@ -7,7 +7,7 @@ Who else sells in Corvale, how you compete with them for customers and blocks, w
 ## The short version
 
 - **Be second.** Police work the loudest case first. A noisy rival next door is a shield, and every way of getting rid of them makes you the loudest. That one rule turns "beat the rival" into a real question.
-- **Fights happen to your business, not to a health bar.** Rivals spread stories, court your regulars, undercut you, file complaints, tip off the police and rob stashes. Each move leaves evidence against somebody.
+- **Fights happen to your business, not to a health bar.** Rivals spread stories, court your regulars, undercut you, file complaints, tip off the police and rob stashes. The ugly ones leave evidence against whoever did them.
 - **Each crew is a different kind of problem.** A quiet one, a loud one, a supplier, a homeowners' committee and an old club that only collects. What works against one is wrong for the next.
 - **Turf is customers, not a flag.** Your turf is your share of a block's sales over the last 14 days. Nothing gets captured, and a block you stop working fades by itself.
 - **Trouble climbs one step at a time.** A notice, a warning, terms, a squeeze, a robbery. No step is ever skipped, every move has a sign the day before, and there is always a peaceful answer.
@@ -32,7 +32,7 @@ Who else sells in Corvale, how you compete with them for customers and blocks, w
 | Crew | Boss | Where | What kind of problem | Release |
 | --- | --- | --- | --- | --- |
 | **The Pressers** | Billie Marsh, 30 | Marsh & Daughter Dry Cleaning, Calder | **Quiet.** Fair weight, clean jackets, never late. They fight with manners and a word to your landlord. | Stage 3 |
-| **The Twofers** | Dez Halloran, 27 | The Cannery, a bar in Ropewalk | **Loud.** Two for one, every night. Cheap, unreliable, five times as noisy as the Pressers, and quick to rob. | Update 1 |
+| **The Twofers** | Dez Halloran, 27 | The Cannery, a bar in Ropewalk | **Loud.** Two for one, every night. Cheap, unreliable, almost six times as noisy as the Pressers, and quick to rob. | Update 1 |
 | **Slip Nine** | Mags Dunne, 52 | The customs shed on the Ropewalk docks | **Supply.** A supplier first and a rival second. They set the wholesale price, let the Twofers sell cheap, and close the tap on whoever crosses them. | Update 1 |
 | **The Carpool** | Gretchen Vail, 45 | The Pellmoor Residents' Association | **Civic.** Suburban sellers who never raise a hand. They file complaints until an inspector comes (#247). | Update 2 |
 | **A splinter crew** | Whoever is loudest this week | What a fallen boss left behind | **Desperate.** Broke, bold and careless. Two of them share the old crew's blocks and rarely last long (#125). | Update 3 |
@@ -74,7 +74,7 @@ If a block's shares pass 100% together, everyone's is scaled down to fit. Posted
 - **Held** by coming back. The window is 14 days, so a block you skip for seven loses half your share and one you skip for fourteen loses all of it. On community servers those are real days, as in the economy design. In solo and co-op they're in-game days, because nobody should lose a neighborhood by going on holiday (T6).
 - **Lost** to a rival's better price, a rumor, a raid that empties your shelves, or simply more blocks than you can visit.
 - **Upkeep outgrows it.** From Update 2 each block you lead costs money, and the cost grows faster than the count: $450 a week for one, $1,877 for three, $3,646 for five and $8,979 for ten. That's the economy design's power of 1.3, and it's why the biggest crew on a server can still be beaten.
-- **Block heat is shared** (O28, #122). Every seller's noise lands on the same number, from 0 to 100, and it uses the same thresholds as your own heat levels. The Twofers' home block runs about nine times hotter than the Pressers'. Selling there means selling in their weather.
+- **Block heat is shared** (O28, #122). Every seller's noise lands on the same number, from 0 to 100, and it uses the same thresholds as your own heat levels. The Twofers' home block runs about ten times hotter than the Pressers'. Selling there means selling in their weather.
 
 ## Be second
 
@@ -83,15 +83,15 @@ The police department has one detective in solo and co-op. Each morning the dete
 Rivals have cases too. The Twofers sell loudly, so theirs is usually the strongest, and it stands between you and the detective for as long as you're clearly quieter than they are. This is how often a player who says no to everything gets raided in twelve weeks:
 
 <!-- turf:loud -->
-| How loud you are | Beside the Pressers (0.4) | Beside the Twofers (2.1) | Beside the Carpool (0.3) | Beside the Twofers, with a detective for each case |
+| How loud you are | Beside the Pressers (0.4) | Beside the Twofers (2.3) | Beside the Carpool (0.3) | Beside the Twofers, with a detective for each case |
 | --- | --- | --- | --- | --- |
 | Ordinary (0.8) | 0.0 | 0.0 | 0.0 | 0.0 |
 | Sloppy (1.2) | 0.1 | 0.0 | 0.1 | 0.2 |
-| Careless (1.6) | 1.2 | 0.2 | 1.3 | 1.6 |
-| Reckless (2) | 2.8 | 1.7 | 2.8 | 3.0 |
+| Careless (1.6) | 1.2 | 0.0 | 1.3 | 1.6 |
+| Reckless (2) | 2.8 | 1.1 | 2.8 | 3.0 |
 <!-- /turf:loud -->
 
-An ordinary player is fine anywhere. A careless one is raided about once beside a quiet crew and almost never beside the Twofers. Match the Twofers' own noise and the cover is gone, because now you're first.
+An ordinary player is fine anywhere. A careless one is raided about once beside a quiet crew and hardly ever beside the Twofers. Get close to the Twofers' own noise and the cover is gone, because now you're first.
 
 This gives the player real decisions with no obvious answer:
 
@@ -115,9 +115,9 @@ A crew keeps two numbers about you, as in the economy design. **Grudge** grows b
 | **A robbery** | The day before: a car that sits, a wrong number, a dog that won't stop | Move the stash, be home, post a lookout, or pay | Update 1, medium and high-risk districts |
 | **A war** | Shutters down at noon | Truce, or lose the block with everyone else on it | Later, high-risk districts only |
 
-**The best line in the demo pays off here.** Plumber's advice about the index card is *"worry when they stop writing."* The cards come at the first three steps. At the squeeze they stop.
+**The best line in the demo pays off here.** Plumber's advice about the index card is *"worry when they stop writing."* The cards come with the notice, the warning and the terms. At the squeeze they stop.
 
-Rules that keep it fair, checked on every push:
+Rules that keep it fair, the first three checked on every push:
 
 - **No step is skipped,** each needs days on the one before, and the notice costs you nothing.
 - **Every move has a sign the day before.** No sign, no move.
@@ -147,9 +147,9 @@ You can use most of these yourself, at the same prices and with the same evidenc
 
 **A robbery is a scene at your door.** You get the sign the day before. If you're home that night, you hear them at the lock and have the same thirty seconds as at a police knock. You can hide what's out, talk through the chain, or hand something over and hope it's enough. You can also call the police, and the phone says what a friend would: *Think about what they'll see.* If you're out, you come back to an open door. Either way they take about a third of what isn't hidden and never find a proper stash. There's no fighting in it: nerve and preparation decide how it goes.
 
-**An anonymous tip is the cheapest move and the worst one to be caught at.** It costs nothing and works both ways. One time in seven it's traced, and then every crew's respect for you collapses and some of your regulars stop texting for a month. Beside the Twofers it pays a quiet player about as well as doing nothing. For a careless one it's a mistake: it leads to raids on them, and the case it closes was the one in front of yours.
+**An anonymous tip is the cheapest move and the worst one to be caught at.** It costs nothing and works both ways. One time in seven it's traced, and then every crew's respect for you collapses and some of your regulars stop texting for a month. Beside the Twofers it pays a quiet player best of all, with more police attention as the price. For a careless one it's the worst idea there is: it leads to raids on them, and the case it closes was the one in front of yours.
 
-**A price war has no winner.** In the runs below it costs you about a fifth to a quarter of what you'd have kept, and the crew's cash hardly moves, because arguing with you was already costing them. It's a way to pay for hurting somebody. The 25% comes from a real gang's books (see the end).
+**A price war has no winner.** In the runs below it costs you a sixth to a quarter of what you'd have kept, and the crew's cash hardly moves, because arguing with you was already costing them. It's a way to pay for hurting somebody. The 25% comes from a real gang's books (see the end).
 
 ## Deals
 
@@ -187,32 +187,32 @@ Four new kinds of evidence come with this: a rival's tip, a rival's statement, b
 <!-- turf:ordinary -->
 | Your answer | The Pressers, Stage3 | The Pressers, Update1 | The Twofers, Update1 | The Carpool, Update2 |
 | --- | --- | --- | --- | --- |
-| Stay small | $3,050 / 7 | $3,050 / 7 | $4,128 / 8 | $3,018 / 7 |
-| Keep your side | $8,068 / 18 | $8,068 / 18 | $9,481 / 16 | $8,113 / 19 |
-| Pay the tax |  | $10,764 / 28 | $10,784 / 28 | $10,662 / 29 |
-| Say no | $11,952 / 29 | $12,296 / 35 | $13,349 / 20 | $13,289 / 35 |
-| Price war |  | $9,772 / 34 | $11,025 / 20 | $9,951 / 33 |
-| Call it in |  | $11,426 / 33 | $13,621 / 26 | $12,607 / 33 |
+| Stay small | $3,050 / 7 | $3,050 / 7 | $4,695 / 9 | $3,018 / 7 |
+| Keep your side | $8,068 / 18 | $8,068 / 18 | $9,483 / 16 | $8,113 / 19 |
+| Pay the tax |  | $10,764 / 28 | $10,790 / 27 | $10,662 / 29 |
+| Say no | $11,952 / 29 | $12,296 / 35 | $13,364 / 20 | $13,289 / 35 |
+| Price war |  | $9,772 / 34 | $11,028 / 20 | $9,951 / 33 |
+| Call it in |  | $11,426 / 33 | $15,454 / 32 | $12,607 / 33 |
 <!-- /turf:ordinary -->
 
-**What this shows.** No answer is best at both money and police risk, beside any crew. *Keep your side* always stays under suspicion and pays more than twice what staying small does, so peace is a real choice and not a consolation. Saying no pays best beside the quiet crews and puts the police on you. Beside the Twofers, saying no pays well *and* stays quiet, until they rob you.
+**What this shows.** No answer is best at both money and police risk, beside any crew. *Keep your side* always stays under suspicion and pays more than twice what staying small does, so peace is a real choice and not a consolation. Saying no pays best beside the quiet crews and puts the police on you. Beside the Twofers, saying no pays well *and* barely reaches suspicion, though they rob you in most runs.
 
 The same weeks for a careless player, twice as loud, with how often they're raided:
 
 <!-- turf:careless -->
 | Your answer | The Pressers, Update1 | The Twofers, Update1 | The Carpool, Update2 |
 | --- | --- | --- | --- |
-| Stay small | $3,050 / 0.0 | $4,128 / 0.0 | $3,018 / 0.0 |
-| Keep your side | $8,068 / 0.0 | $9,481 / 0.0 | $8,113 / 0.0 |
-| Pay the tax | $2,679 / 1.1 | $2,956 / 1.0 | $1,149 / 1.3 |
-| Say no | $3,539 / 1.2 | $11,686 / 0.2 | $3,704 / 1.3 |
-| Price war | $702 / 1.2 | $8,205 / 0.4 | $2,108 / 1.1 |
-| Call it in | $4,325 / 1.0 | $9,123 / 0.6 | $4,557 / 1.1 |
+| Stay small | $3,050 / 0.0 | $4,695 / 0.0 | $3,018 / 0.0 |
+| Keep your side | $8,068 / 0.0 | $9,483 / 0.0 | $8,113 / 0.0 |
+| Pay the tax | $2,679 / 1.1 | $4,263 / 0.8 | $1,149 / 1.3 |
+| Say no | $3,539 / 1.2 | $13,301 / 0.0 | $3,704 / 1.3 |
+| Price war | $702 / 1.2 | $10,851 / 0.0 | $2,108 / 1.1 |
+| Call it in | $4,325 / 1.0 | $4,693 / 1.3 | $4,557 / 1.1 |
 <!-- /turf:careless -->
 
 For that player the right answer flips. Beside the Pressers or the Carpool, keep to your side. Beside the Twofers, say no and leave them standing.
 
-**How solid this is.** The peaceful answer holds at every setting tried. The cover beside the Twofers depends on a margin: an earlier setting had them only a little louder than the careless player, and small changes to other numbers swung that player between 0.1 and 0.7 raids. They're now set loud enough that the result holds with their noise 10% up or down. What a tip is worth is the least certain number here, because it depends on whether it ends in a raid.
+**How solid this is.** *Keep to your side* works at every setting tried. The cover beside the Twofers needs a margin, because the detective turns to whoever is ahead: with the Twofers only a little louder than you, small changes swing it either way. So they're set clearly louder. `python3 Tools/turf.py --shake` moves their numbers up and down one at a time, and the careless player who leaves them alone is never raided more than half a time in twelve weeks, against more than once beside the Pressers. What a tip is worth swings much more, because it depends on whether it ends in a raid. Treat that number as open until a playtest.
 
 When each step lands for a player who says no:
 
