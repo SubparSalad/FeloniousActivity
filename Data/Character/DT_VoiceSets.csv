@@ -1,0 +1,5 @@
+Name,Version,DisplayName,VoiceCard,VoiceAsset,Notes
+VoiceLow,5,Low and dry,"An adult in their early twenties. Low register, dry and tired, unhurried. Sighs more than speaks.",/Game/FeloniousActivity/Audio/Voices/Player/DA_PlayerVoice_Low.DA_PlayerVoice_Low,"The default. Voices are named by sound, never by gender, and any voice goes with any body and pronouns."
+VoiceMiddle,5,Middle and warm,"An adult in their early twenties. Middle register, warm and a little hoarse, quick to laugh under their breath.",/Game/FeloniousActivity/Audio/Voices/Player/DA_PlayerVoice_Middle.DA_PlayerVoice_Middle,
+VoiceLight,5,Light and quick,"An adult in their early twenties. Light, clear register, quick and a bit nervous, breathes fast when lifting.",/Game/FeloniousActivity/Audio/Voices/Player/DA_PlayerVoice_Light.DA_PlayerVoice_Light,
+VoiceRough,6,Rough and slow,"An adult in their early twenties. Rough, gravelly low register, slow, clears their throat before anything hard.",/Game/FeloniousActivity/Audio/Voices/Player/DA_PlayerVoice_Rough.DA_PlayerVoice_Rough,Voice cards are prompts for ElevenLabs voice design: they always state an adult age and never name or imitate a real person.

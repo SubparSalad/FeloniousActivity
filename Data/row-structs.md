@@ -478,6 +478,383 @@ struct FELONIOUSACTIVITY_API FEquipmentRow : public FTableRowBase
 
 `FHeatEventRow` (DT_HeatEvents), `FHeatLevelRow` (DT_HeatLevels) and `FHeatRulesRow` (DT_HeatRules) live in the simulation plugin, next to the heat model that reads them: [`Plugins/FeloniousSim/Source/FeloniousSim/Public/Heat/HeatDataRows.h`](../Plugins/FeloniousSim/Source/FeloniousSim/Public/Heat/HeatDataRows.h). Don't create them under `Source/FeloniousActivity/` as well: two structs with the same name stop the project from building. The columns are the same as in the CSVs, and `bash Tools/test-sim.sh` fails if the two drift apart. Heat arrives in demo version 2, so version one doesn't import these tables.
 
+## Character/CharacterRows.h
+
+The character creator's tables, explained in [Character/README.md](Character/README.md). They are first used in demo version 5. `ETextGender` is Unreal's own enum (Masculine, Feminine, Neuter), the one its text formatting uses for gender forms.
+
+```cpp
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Engine/DataTable.h"
+#include "CharacterRows.generated.h"
+
+class USkeletalMesh;
+class UPrimaryDataAsset;
+
+/** The parts a character is built from, one part per slot. */
+UENUM(BlueprintType)
+enum class ECharacterSlot : uint8
+{
+	Body,
+	Head,
+	Hair,
+	FacialHair,
+	Brows,
+	Top,
+	Bottom,
+	Shoes,
+	Glasses
+};
+
+/** Which set of swatches a color belongs to, and which set a part is recolored from. */
+UENUM(BlueprintType)
+enum class EAppearancePalette : uint8
+{
+	None,
+	Skin,
+	Hair,
+	Eyes,
+	Clothing
+};
+
+/** How much arm a top covers, so the first-person arms match it. None for anything that isn't a top. */
+UENUM(BlueprintType)
+enum class ESleeveLength : uint8
+{
+	None,
+	Sleeveless,
+	Short,
+	Long
+};
+
+/** Where a slider sits on the card. */
+UENUM(BlueprintType)
+enum class EBodySliderGroup : uint8
+{
+	Body,
+	Face
+};
+
+/**
+ * One row of DT_CreatorRules. The row name matches a preset in DT_GameRules
+ * (VersionOne, FullDemo), and the game reads the row with its preset's name.
+ */
+USTRUCT(BlueprintType)
+struct FELONIOUSACTIVITY_API FCreatorRulesRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	/** Show the "Who you are" card on a new game. False means everyone plays the default character. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Creator")
+	bool bShowCreator = false;
+
+	/** Row in DT_LookPresets for a new character, or None. The default name is the Player row's DisplayName in Data/Story/DT_Characters. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Defaults")
+	FName DefaultLook;
+
+	/** Row in DT_PronounSets for a new character, or None. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Defaults")
+	FName DefaultPronouns;
+
+	/** Row in DT_VoiceSets for a new character, or None. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Defaults")
+	FName DefaultVoice;
+
+	/** Shortest name a player can type, in characters. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Name")
+	int32 NameMinLength = 1;
+
+	/** Longest name a player can type, in characters. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Name")
+	int32 NameMaxLength = 16;
+
+	/** Let players type their own pronouns (English only). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pronouns")
+	bool bAllowCustomPronouns = false;
+
+	/** Longest custom pronoun form, in characters. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pronouns")
+	int32 CustomPronounMaxLength = 12;
+
+	/** Height at slider position 0, in centimeters. Never below 150 (content rule 5). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Body", meta = (ClampMin = 150))
+	float HeightMinCm = 160.f;
+
+	/** Height at slider position 1, in centimeters. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Body")
+	float HeightMaxCm = 190.f;
+
+	/** Height of the base body as exported, in centimeters. The skeleton is scaled by chosen height / this. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Body")
+	float BaseHeightCm = 172.f;
+
+	/** How far the voice pitch slider goes up or down, in semitones. 0 hides the slider. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Voice")
+	float VoicePitchMaxSemitones = 0.f;
+
+	/** Designer notes. Not shown to players. */
+	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
+	FString Notes;
+};
+
+/** One row of DT_PronounSets. Custom pronouns are typed by the player and saved with the character instead. */
+USTRUCT(BlueprintType)
+struct FELONIOUSACTIVITY_API FPronounSetRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	/** Demo version that adds this set. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
+	int32 Version = 5;
+
+	/** How the card shows it, such as "they/them". */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pronouns")
+	FText DisplayName;
+
+	/** Fills {AboutThey}: they, she, he. Lowercase; the game never starts a sentence with it. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pronouns")
+	FText Subject;
+
+	/** Fills {AboutThem}: them, her, him. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pronouns")
+	FText Object;
+
+	/** Fills {AboutTheir}: their, her, his. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pronouns")
+	FText PossessiveAdjective;
+
+	/** Fills {AboutTheirs}: theirs, hers, his. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pronouns")
+	FText PossessivePronoun;
+
+	/** Fills {AboutThemself}: themself, herself, himself. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pronouns")
+	FText Reflexive;
+
+	/** True if verbs agree as plural (they are, they were, they have). Picks the form {AboutIs}, {AboutWas} and {AboutHas} take. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Grammar")
+	bool bPluralVerbs = false;
+
+	/** The gender translators' |gender(...) forms use in other languages. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Grammar")
+	ETextGender TextGender = ETextGender::Neuter;
+
+	/** Designer notes. Not shown to players. */
+	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
+	FString Notes;
+};
+
+/** One row of DT_AppearanceColors: a swatch for skin, hair, eyes or clothes. */
+USTRUCT(BlueprintType)
+struct FELONIOUSACTIVITY_API FAppearanceColorRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	/** Demo version that adds this color. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
+	int32 Version = 5;
+
+	/** Which swatches it appears among. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Color")
+	EAppearancePalette Palette = EAppearancePalette::Clothing;
+
+	/** Name read out for the swatch, such as "Tone 3" or "Olive". */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Color")
+	FText DisplayName;
+
+	/** The color as six sRGB hex digits, such as 8D5524. Code turns it into a material color with
+	 *  FLinearColor::FromSRGBColor(FColor::FromHex(ColorHex)). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Color")
+	FString ColorHex;
+
+	/** Designer notes. Not shown to players. */
+	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
+	FString Notes;
+};
+
+/** One row of DT_AppearanceParts: one piece a character can wear or be made of. */
+USTRUCT(BlueprintType)
+struct FELONIOUSACTIVITY_API FAppearancePartRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	/** Demo version that adds this part. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
+	int32 Version = 5;
+
+	/** The slot it fills. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Part")
+	ECharacterSlot Slot = ECharacterSlot::Top;
+
+	/** Name shown on the card. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Part")
+	FText DisplayName;
+
+	/** The skeletal mesh, on the shared character skeleton. Until it exists, the slot shows its gray box. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Part")
+	TSoftObjectPtr<USkeletalMesh> Mesh;
+
+	/** Which swatches recolor it. Skin and Hair parts follow the character's one skin tone and hair color. None means it can't be recolored. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Color")
+	EAppearancePalette ColorPalette = EAppearancePalette::None;
+
+	/** Row in DT_AppearanceColors it starts in, or None. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Color")
+	FName DefaultColor;
+
+	/** For a top: how much arm the first-person arms show. None for every other slot. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "First person")
+	ESleeveLength Sleeves = ESleeveLength::None;
+
+	/** Designer notes. Not shown to players. */
+	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
+	FString Notes;
+};
+
+/** One row of DT_LookPresets: a whole starting look. Picking a look never changes name, pronouns or voice. */
+USTRUCT(BlueprintType)
+struct FELONIOUSACTIVITY_API FLookPresetRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	/** Demo version that adds this look. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
+	int32 Version = 5;
+
+	/** Name shown on the card. Looks have names, never genders. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Look")
+	FText DisplayName;
+
+	/** Version 5 only: the whole look as one skeletal mesh. The full creator builds the look from the parts below instead. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Look")
+	TSoftObjectPtr<USkeletalMesh> CombinedMesh;
+
+	/** Rows in DT_AppearanceParts, one per slot. Hair, FacialHair and Glasses can be None. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Parts")
+	FName Body;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Parts")
+	FName Head;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Parts")
+	FName Hair;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Parts")
+	FName FacialHair;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Parts")
+	FName Brows;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Parts")
+	FName Top;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Parts")
+	FName Bottom;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Parts")
+	FName Shoes;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Parts")
+	FName Glasses;
+
+	/** Rows in DT_AppearanceColors from the matching palette. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Colors")
+	FName SkinTone;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Colors")
+	FName HairColor;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Colors")
+	FName EyeColor;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Colors")
+	FName TopColor;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Colors")
+	FName BottomColor;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Colors")
+	FName ShoesColor;
+
+	/** Slider positions from 0 to 1 for the Height, Frame and Build rows of DT_BodySliders. Other sliders start at their DefaultValue. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Shape", meta = (ClampMin = 0, ClampMax = 1))
+	float Height = 0.5f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Shape", meta = (ClampMin = 0, ClampMax = 1))
+	float Frame = 0.5f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Shape", meta = (ClampMin = 0, ClampMax = 1))
+	float Build = 0.5f;
+
+	/** Designer notes. Not shown to players. */
+	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
+	FString Notes;
+};
+
+/** One row of DT_VoiceSets: the breaths, sighs and effort sounds of one player voice. */
+USTRUCT(BlueprintType)
+struct FELONIOUSACTIVITY_API FVoiceSetRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	/** Demo version that adds this voice. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
+	int32 Version = 5;
+
+	/** Name shown on the card, by sound, never by gender. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Voice")
+	FText DisplayName;
+
+	/** The prompt the voice was designed from. Always states an adult age; never names a real person. Not shown to players. */
+	UPROPERTY(EditAnywhere, Category = "Voice", meta = (MultiLine = true))
+	FString VoiceCard;
+
+	/** Data asset holding this voice's sounds, one per effort (Sigh, Cough, LiftShort and the rest). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Voice")
+	TSoftObjectPtr<UPrimaryDataAsset> VoiceAsset;
+
+	/** Designer notes. Not shown to players. */
+	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
+	FString Notes;
+};
+
+/** One row of DT_BodySliders. The row name is the Mutable float parameter it drives, except Height, which scales the skeleton. */
+USTRUCT(BlueprintType)
+struct FELONIOUSACTIVITY_API FBodySliderRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	/** Demo version that adds this slider. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
+	int32 Version = 6;
+
+	/** Body or Face page of the card. Rows show in table order. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Slider")
+	EBodySliderGroup Group = EBodySliderGroup::Body;
+
+	/** Name shown beside the slider. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Slider")
+	FText DisplayName;
+
+	/** Word at the slider's left end, such as "Narrow". */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Slider")
+	FText LowLabel;
+
+	/** Word at the slider's right end, such as "Broad". */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Slider")
+	FText HighLabel;
+
+	/** Starting position from 0 to 1 when a look doesn't set it. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Slider", meta = (ClampMin = 0, ClampMax = 1))
+	float DefaultValue = 0.5f;
+
+	/** Designer notes. Not shown to players. */
+	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
+	FString Notes;
+};
+```
+
 ## Money rows: not yet
 
 `DT_MoneyRules`, `DT_MoneyLaws` and `DT_FrontTypes` belong to the stage 3 slice, so they have no Unreal row structs yet and version one doesn't import them. Until then the column reference is the model that reads them: `FRules`, `FLaws` and `FFrontType` in [`Plugins/FeloniousSim/Source/FeloniousSim/Public/Laundering/LaunderingModel.h`](../Plugins/FeloniousSim/Source/FeloniousSim/Public/Laundering/LaunderingModel.h), with a one-line comment on every field, and the column lists in `Tools/check-data.py`. The row structs join the plugin, next to that model, when the slice's front business is built. The one column version one does see is `MoneyRules` in `DT_GameRules` (`None` in both demo presets), which is already in `FGameRulesRow`.
