@@ -15,6 +15,7 @@ Changes collect under **Unreleased** until a build is made. Then that heading be
 ### Added
 
 - The one-room demo's story and dialogue: three regulars, the landlord, the neighbor, the contact's text-message tutorial, Mom's voicemails, and the moving-up, evicted and caught endings, as data tables in `Data/Story/` with a readable script and a checker (`Tools/story.py`).
+- Demo version two's heat dialogue: the first sign of each leak, the neighbor's comments on whatever she noticed most, the inspector's visit, the first patrol, every knock after the first, the raid, and a caught ending that says what gave you away, one line per cause. The story check now fails if a cause of heat is missing its lines.
 - Repository set up: README, roadmap, content rules, setup and workflow guides, patch notes template and this changelog.
 - Git LFS tracking for Unreal assets and source art, and an Unreal-ready `.gitignore`.
 - `CLAUDE.md` with the game's rules, so every Claude Code session starts from the same decisions.

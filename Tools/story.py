@@ -31,6 +31,25 @@ BARKS = STORY / "DT_Barks.csv"
 TOKENS = STORY / "Tokens.csv"
 # Owned by the economy tables. When it exists, its people must match DT_Characters.
 CUSTOMERS = ROOT / "Data" / "Economy" / "DT_Customers.csv"
+# Owned by the heat model. When they exist, every cause of heat and every response
+# needs its lines, so the caught ending can always say what gave the player away.
+HEAT_EVENTS = ROOT / "Data" / "Heat" / "DT_HeatEvents.csv"
+HEAT_LEVELS = ROOT / "Data" / "Heat" / "DT_HeatLevels.csv"
+# The event each heat response sends out, and so the scene it starts. NeighborComment
+# has no scene: the game shows one of Doreen's Comment lines. A new response in
+# DT_HeatLevels needs its event here before the check passes.
+HEAT_RESPONSE_EVENTS = {
+    "None": None,
+    "NeighborComment": None,
+    "InspectionNotice": "Building.Inspection.Announced",
+    "PatrolSlowsDown": "Heat.Patrol.Slowed",
+    "PoliceKnock": "Heat.Knock.Police",
+    "WarningEnding": "Heat.Raid.Started",
+}
+# Responses that end the run, so they get no line on the day's summary.
+HEAT_ENDINGS = {"None", "WarningEnding"}
+# Fired the first time a heat event adds heat in a run: Heat.Noticed.<row of DT_HeatEvents>.
+HEAT_NOTICED = "Heat.Noticed."
 TAGS = STORY / "DT_StoryTags.csv"
 SCRIPT = ROOT / "docs" / "story" / "demo-script.md"
 
@@ -284,6 +303,51 @@ def check(characters, scenes, barks, tokens) -> None:
             warn(f"Tokens.csv {name}", "isn't used by any line")
 
     check_customers(speakers)
+    check_heat(scenes, barks)
+
+
+def read_rows(path: Path) -> dict[str, dict[str, str]]:
+    """A table from outside Data/Story, by row name. Its own checker owns its format."""
+    with path.open(encoding="utf-8-sig", newline="") as f:
+        return {(row.get("Name") or "").strip(): row for row in csv.DictReader(f)}
+
+
+def check_heat(scenes, barks) -> None:
+    """Every cause of heat and every heat response has the lines that explain it to the player."""
+    lines = {(row["Speaker"], row["Situation"], row["Channel"]) for row in barks}
+
+    def need(speaker: str, situation: str, channel: str, where: str, why: str) -> None:
+        if (speaker, situation, channel) not in lines:
+            problem(where, f"needs a {speaker} line in DT_Barks with Situation {situation} and Channel {channel}: {why}")
+
+    events = read_rows(HEAT_EVENTS) if HEAT_EVENTS.exists() else {}
+    for name, row in events.items():
+        where = f"Heat/DT_HeatEvents.csv row {name}"
+        need("Narrator", f"GaveAway_{name}", "Ending", where, "the caught ending's line for this cause")
+        need("Deputy", f"CallAbout_{name}", "Door", where, "what Coombs says the call was about")
+        if (row.get("NoticedBy") or "").strip() == "Neighbor":
+            for channel in ("Door", "Note"):
+                need("Doreen", f"Comment_{name}", channel, where, "Doreen's comment when this is what she noticed most")
+    if events:
+        for row in scenes:
+            for field in ("StartsOn", "OnlyIf"):
+                if row[field].startswith(HEAT_NOTICED) and row[field][len(HEAT_NOTICED):] not in events:
+                    problem(row["_where"], f"{row[field]} names no row of DT_HeatEvents, so it never happens")
+
+    if not HEAT_LEVELS.exists():
+        return
+    started = {row["StartsOn"] for row in scenes if row["StartsOn"]}
+    for name, row in read_rows(HEAT_LEVELS).items():
+        response = (row.get("ResponseEvent") or "").strip()
+        where = f"Heat/DT_HeatLevels.csv row {name}"
+        if response not in HEAT_RESPONSE_EVENTS:
+            problem(where, f"the dialogue doesn't know the response {response}; add the event it sends to HEAT_RESPONSE_EVENTS in Tools/story.py")
+            continue
+        tag = HEAT_RESPONSE_EVENTS[response]
+        if tag and tag not in started:
+            problem(where, f"{response} sends {tag}, but no scene starts on it")
+        if response not in HEAT_ENDINGS:
+            need("Narrator", f"Summary_{response}", "Summary", where, "the day's summary line for this close call")
 
 
 def check_customers(speakers: dict[str, dict[str, str]]) -> None:

@@ -7,9 +7,9 @@ Every line of dialogue in the one-room demo. **v1** to **v6** say which version 
 | Version | Scene lines | Single lines |
 | --- | --- | --- |
 | v1 | 9 | 67 |
-| v2 | 52 | 25 |
-| v3 | 99 | 29 |
-| v4 | 34 | 9 |
+| v2 | 84 | 76 |
+| v3 | 99 | 31 |
+| v4 | 34 | 11 |
 | v5 | 20 | 21 |
 | v6 | 46 | 0 |
 
@@ -70,6 +70,10 @@ Lenny's sister, texting from his phone. Saved in the phone as **Lenny**.
 **Deputy Coombs**, 40 · v2 · `Deputy`  
 Corvale County Sheriff's Office. Knocks when the heat is high enough.  
 *Polite, procedural, unhurried. Never explains the law.*
+
+**Ms. Varga**, 56 · v2 · `Inspector`  
+The county building inspector. Comes once, with Mr. Pruitt, two days after the inspection notice.  
+*Pleasant, thorough, unhurried. Says "mm-hm" and writes everything down. Has a very good nose and no interest in a chase.*
 
 **R.**, 23 · v6 · `PreviousTenant`  
 Lived in 4B before Ash. Appears only in a note under the loose floorboard.  
@@ -764,6 +768,53 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 <sub>event `Rent.Surcharge`</sub>
 
 
+### Notice_Smell
+
+*v2 · a thought, shown as a subtitle · on `Heat.Noticed.SmellLeak`*
+
+> *The first hour the grow's smell reaches the hallway in a run. A shut closet door, the fan and carbon filter or a jar each cut it (#231).*
+
+**Ash:** The whole apartment smells like the closet now. The hallway probably does too.
+
+
+### Notice_Light
+
+*v2 · a thought, shown as a subtitle · on `Heat.Noticed.LightLeakHour`*
+
+> *The first night hour a lit grow shows through an uncovered window (#257). Blackout curtains stop it.*
+
+**Ash:** The lamp lights up the whole window. From the street, this place must glow like a fish tank.
+
+
+### Notice_Noise
+
+*v2 · a thought, shown as a subtitle · on `Heat.Noticed.NoiseHour`*
+
+> *The first night hour the equipment is louder than NightNoiseLimitDb (#14).*
+
+**Ash:** The fan sounds twice as loud at night. These walls are mostly paper, and 4A is on the other side.
+
+
+### Notice_LateVisitor
+
+*v2 · a thought, shown as a subtitle · on `Heat.Noticed.VisitorAtNight`*
+
+> *The first visit between NightStartHour and NightEndHour.*
+
+**Ash:** A knock after ten carries down the whole hallway. Everybody on this floor just heard that.
+
+
+### Notice_Trash
+
+*v2 · phone text · on `Heat.Noticed.GrowWasteInTrash`*
+
+> *Sent to every unit, the first time grow waste goes in the building's bin (#287).*
+
+**Mr. Pruitt:** TO WHOEVER PUT PLANT CLIPPINGS IN THE BIN: THIS BUILDING DOES NOT HAVE A GARDEN. -MGMT
+
+**Ash:** Trash is the one thing anybody in the building is allowed to look through.
+
+
 ### Pruitt_NiceThings
 
 *v5 · at the door · on `Visitor.Arrived.Pruitt` · only if `Room.Upgrades.Visible`*
@@ -778,6 +829,17 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 <sub>event `Rent.Raise`</sub>
 
 
+### Patrol_First
+
+*v2 · a thought, shown as a subtitle · on `Heat.Patrol.Slowed`*
+
+> *The first time heat reaches Watched: version 2's first close call (#217). Tires on a wet road; red and blue sweep the ceiling once. Plumber's lesson about it (Tut\_CloseCall) joins in version 3. Later patrols use the PatrolOutside thoughts in DT\_Barks.*
+
+**Ash:** A patrol car. It slowed down right outside the building.
+
+**Ash:** It's gone. Maybe skip the door tonight. Maybe shut the closet.
+
+
 ### Doreen_Lookout
 
 *v2 · paper note · on `Heat.Patrol.Slowed` · only if `Story.Doreen.Friendly`*
@@ -790,12 +852,21 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 
 ### Doreen_Warning
 
-*v2 · paper note · on `Heat.Visitors.TooMany` · only if `Story.Doreen.Cold`*
+*v2 · paper note · on `Heat.Noticed.ExtraVisitor` · only if `Story.Doreen.Cold`*
 
 > *Slid under the door on the back of a utility bill envelope.*
 
 **Doreen:** 4B. You had {VisitorsToday} visitors today. I counted. I have a lot of time and a very good peephole. I'd hate to have to call someone about it. - D.  
 <sub>event `Story.Doreen.Hostile`</sub>
+
+
+### Doreen_VisitorsWarm
+
+*v2 · at the door · on `Heat.Noticed.ExtraVisitor` · only if `Story.Doreen.Friendly`*
+
+> *Friendly Doreen's side of Doreen\_Warning: she knocks instead of writing. Three polite knocks; the cat is under one arm.*
+
+**Doreen:** Me again, dear. You had {VisitorsToday} visitors today. I only know because I notice everything. The rest of this floor notices too, and they're not as nice as me.
 
 
 ### Lobby_Flyer
@@ -935,6 +1006,10 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 
 **Mr. Pruitt:** NOTICE. BUILDING INSPECTION ON {InspectionDay}. EVERY UNIT. SMOKE ALARMS, PIPES, WIRING. THE INSPECTOR HAS A NOSE. -MGMT
 
+> *On {InspectionDay} the inspector comes with Mr. Pruitt (Inspection\_Clean or Inspection\_Seen). Until then there is time to make the apartment boring.*
+
+**Ash:** Smoke alarms, pipes, wiring. And a closet with a plant in it.
+
 
 ### Plumber_Inspection
 
@@ -950,6 +1025,69 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 `03` **Plumber:** you've got two days to make that apartment boring
 
 **Plumber:** boring is the whole job, student
+
+
+### Inspection_Clean
+
+*v2 · at the door · on `Visitor.Arrived.Inspector` · only if `Room.Grow.Hidden`*
+
+> *Inspection day (#300). Two flat knocks. Peephole: Mr. Pruitt, Lawsuit, and a woman with a clipboard and a small flashlight. The one visitor who has to come in. The closet is shut and the lamp is off.*
+
+**Mr. Pruitt:** 4B. Inspection. This is Ms. Varga from the county. Chain off, please. She has to come in.
+
+**Ms. Varga:** Smoke alarm. Mm-hm. Outlets. Mm-hm. Under the sink.
+
+**Mr. Pruitt:** She's thorough. Last year she failed 3C over a toaster in the bathroom.
+
+> *She breathes in through her nose, slowly, and writes something.*
+
+**Ms. Varga:** Mm.
+
+**Mr. Pruitt:** Is that a good mm or a bad mm?
+
+> *The building decides from the smell in the room: Building.Inspection.Passed, or Building.Inspection.Failed when it smells. Any smell also adds LandlordSmellsGrow heat. The smell limit goes in a data table when the inspection is built.*
+
+**Ms. Varga:** It's an mm. You'll both get it in writing.  
+<sub>event `Building.Inspection.Done`</sub>
+
+
+### Inspection_Seen
+
+*v2 · at the door · on `Visitor.Arrived.Inspector` · only if `Room.Grow.Visible`*
+
+> *Same visit, but the closet is open or the lamp still glows through the gap.*
+
+**Mr. Pruitt:** 4B. Inspection. This is Ms. Varga from the county. Chain off, please. She has to come in.
+
+**Ms. Varga:** Smoke alarm. Mm-hm. Outlets. Mm-hm. Closet.
+
+> *The flashlight stays on the closet for a long time.*
+
+**Ms. Varga:** ...Mm-hm.
+
+**Mr. Pruitt:** That's a plant, 4B.
+
+- ▸ *It's a tomato* → `05`
+- ▸ *(Say nothing)* → `06`
+
+`05` **Ms. Varga:** It's not a tomato.
+
+> *She writes for a long time.*
+
+`06` **Ms. Varga:** I write down what I see. That's the whole job.
+
+> *Counts as LandlordSmellsGrow heat (the landlord inspecting and finding the grow) and fails the inspection.*
+
+**Mr. Pruitt:** I didn't see anything. She did. I can't do anything about what she saw.  
+<sub>event `Building.Inspection.GrowSeen`</sub>
+
+
+### Pruitt_InspectionGrowSeen
+
+*v2 · phone text · on `Building.Inspection.GrowSeen`*
+
+**Mr. Pruitt:** 4B. SHE WROTE "PLANT" WITH A QUESTION MARK. THEN SHE ERASED THE QUESTION MARK. I DON'T DO TWO WARNINGS. THAT WAS ONE. -MGMT  
+<sub>event `Story.Pruitt.Warned`</sub>
 
 
 ### Pruitt_InspectionPassed
@@ -1025,6 +1163,15 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 **Plumber:** worry when they stop writing
 
 
+### Floorboard_Found
+
+*v2 · a thought, shown as a subtitle · on `Room.Floorboard.Opened`*
+
+> *The floorboard hiding spot (#116): whatever is under it is out of sight when the door opens. R.'s note under it (Secret\_Floorboard) comes in version 6.*
+
+**Ash:** A loose board, and a dry gap under it. Room for a jar. Or a bag. Or a bad idea.
+
+
 ### Secret_Floorboard
 
 *v6 · paper note · on `Room.Floorboard.Opened`*
@@ -1043,14 +1190,14 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 
 *v2 · at the door · on `Heat.Knock.Police`*
 
-> *Three hard knocks. A radio crackles in the hallway. The thirty-second hide timer starts on the first knock (idea #273).*
+> *Three hard knocks. A radio crackles in the hallway. The thirty-second hide timer starts on the first knock (idea #273), and the Player's Hiding thoughts show while it runs. When the door opens on the chain, Coombs first says his CallAbout line for the biggest cause of heat, then Deputy\_Clean or Deputy\_Caught plays. Second and later knocks use his KnockAgain, IgnoredAgain and CleanAgain lines.*
 
-**Deputy Coombs:** Corvale County Sheriff's Office. We had a call about an odor on this floor. Can you open the door, please?
+**Deputy Coombs:** Corvale County Sheriff's Office. Can you open the door, please?
 
 - ▸ *(Stay quiet)* → `02`
 - ▸ *Just a second!* → `03`
 
-`02` **Deputy Coombs:** I can hear your fan, 4B. ...All right. I'm leaving a card.  
+`02` **Deputy Coombs:** I can hear you in there, 4B. ...All right. I'm leaving a card.  
 <sub>event `Heat.Knock.Ignored`</sub>
 
 > *The hide timer keeps running. When it ends, the door opens on the chain and Deputy\_Clean or Deputy\_Caught plays.*
@@ -1059,25 +1206,74 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 <sub>event `Heat.Knock.Answered`</sub>
 
 
+### Deputy_Card
+
+*v2 · paper note · on `Heat.Knock.Ignored`*
+
+> *A business card slid under the door after an ignored knock.*
+
+**Deputy Coombs:** DEPUTY T. COOMBS. CORVALE COUNTY SHERIFF'S OFFICE. On the back, in pen: Stopped by. Would like a word.
+
+**Ash:** Nobody calls the number on these cards. Everybody keeps them.
+
+
 ### Deputy_Clean
 
 *v2 · at the door · on `Heat.Knock.DoorOpened` · only if `Room.Grow.Hidden`*
 
-**Deputy Coombs:** Evening. A neighbor called about a smell. You cooking something?
+> *Plays after Coombs's CallAbout line. Through the gap: a mattress, a table, a shut closet door. He takes his time looking at all three.*
 
-**Deputy Coombs:** ...Huh. Smells like nothing in here. Nothing's a strange smell for this hallway.
+**Deputy Coombs:** ...Huh.
+
+**Deputy Coombs:** That's a lot of nothing in there. Nothing's a strange thing to find in this building.
 
 **Deputy Coombs:** All right. Keep it down, keep it legal. Have a good night.  
 <sub>event `Heat.Knock.Passed`</sub>
+
+
+### Doreen_KnockWarm
+
+*v2 · paper note · on `Heat.Knock.Passed` · only if `Story.Doreen.Friendly`*
+
+> *Slid under the door a few minutes after the deputy leaves. The lookout pays off.*
+
+**Doreen:** 4B. That deputy knocked on my door too. I told him you work nights and you're very tired. I don't know why I said nights. Don't make me a liar. - D.
+
+
+### Doreen_KnockCold
+
+*v2 · paper note · on `Heat.Knock.Passed` · only if `Story.Doreen.Cold`*
+
+> *Slid under the door a few minutes after the deputy leaves. The snitch, politely.*
+
+**Doreen:** 4B. That deputy knocked on my door too. He asked about you. I told him everything I know, and I know a great deal. - D.
 
 
 ### Deputy_Caught
 
 *v2 · at the door · on `Heat.Knock.DoorOpened` · only if `Room.Grow.Visible`*
 
-**Deputy Coombs:** Evening. A neighbor called about a smell.
+> *Plays after Coombs's CallAbout line.*
 
-**Deputy Coombs:** ...And I can see why. Step into the hallway for me, please.  
+**Deputy Coombs:** ...And I can see why.
+
+**Deputy Coombs:** Step into the hallway for me, please.  
+<sub>event `Demo.Ending.Caught`</sub>
+
+
+### Deputy_Raid
+
+*v2 · a thought, shown as a subtitle · on `Heat.Raid.Started`*
+
+> *Heat has reached Raided: the warning ending (#274), with no thirty seconds this time. Heavy knocks, several voices, radios in the hallway. Kept at news level: no tactics, no procedure.*
+
+**Ash:** That isn't a knock. That's a lot of knocks.
+
+**Deputy Coombs:** Corvale County Sheriff's Office! We have a warrant for unit 4B. Open the door.
+
+- ▸ *(Open the door)* → `03`
+
+`03` **Deputy Coombs:** Evening, 4B. Hallway, please. We're going to be here a while.  
 <sub>event `Demo.Ending.Caught`</sub>
 
 
@@ -1270,7 +1466,9 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 
 **:** A first offense and a small amount. A court date, a fine, and a record that follows you to every job application.
 
-**:** What gave you away: {CaughtReasons}.
+> *Then, for each of the top three causes in the heat breakdown (TopCauses), its GaveAway line from DT\_Barks and the share of the heat it made. This is version 2's goal: a player who gets caught can say what gave them away.*
+
+**:** What gave you away, biggest first:
 
 **:** In the full game, getting caught opens a new chapter. In this demo, it's a restart.
 
@@ -1550,6 +1748,82 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 - Wow, no haggling, I'll just pay full price. Keep the change. Here's a little extra too.
 
+### Deputy Coombs
+
+**CallAbout_SaleAtDoor** · at the door · v2  
+*What the call was about. When the door opens on a knock, Coombs says the line for the biggest cause of heat right now (the first of TopCauses), so the player hears what gave them away before it's too late. One per row of DT\_HeatEvents.*
+
+- Evening. We've had calls about a lot of short visits to this unit.
+
+**CallAbout_VisitorAtNight** · at the door · v2
+
+- Evening. Your neighbors say your door gets knocks at all hours.
+
+**CallAbout_ExtraVisitor** · at the door · v2
+
+- Evening. We had a call about foot traffic. A lot of foot traffic, for one studio.
+
+**CallAbout_NewFaceAtDoor** · at the door · v2
+
+- Evening. A neighbor says there's a new face at your door every other day.
+
+**CallAbout_SmellLeak** · at the door · v2
+
+- Evening. We had a call about an odor on this floor.
+
+**CallAbout_LightLeakHour** · at the door · v2
+
+- Evening. One of our cars keeps seeing a bright light in your window. Every night, same window.
+
+**CallAbout_NoiseHour** · at the door · v2
+
+- Evening. Noise complaint. Something running all night, right through the wall.
+
+**CallAbout_PowerBillSpike** · at the door · v2
+
+- Evening. Somebody's been very interested in this unit's electric bill.
+
+**CallAbout_GrowWasteInTrash** · at the door · v2
+
+- Evening. Somebody found plant waste in the building's bin and wanted us to know.
+
+**CallAbout_DeliverySeesGrow** · at the door · v4
+
+- Evening. A delivery driver mentioned something about this unit.
+
+**CallAbout_LandlordSmellsGrow** · at the door · v2
+
+- Evening. The building's management has some concerns about this unit.
+
+**CallAbout_RepairmanSeesGrow** · at the door · v2
+
+- Evening. A repairman who worked on this floor had a few things to say about your closet.
+
+**CallAbout_CustomerInTrouble** · at the door · v3
+
+- Evening. We've been talking to someone who says they get what they need at this door.
+
+**CallAbout_UndercoverSale** · at the door · v2
+
+- Evening. We've had some reports about this unit. Let's leave it at that.
+
+**KnockAgain** · at the door · v2  
+*Second and later knocks, through the door. The hide timer starts on the knock, and the door's own buttons stay quiet or open on the chain.*
+
+- Sheriff's office again, 4B. Same building, same door. Can you open up, please?
+- Corvale County Sheriff's Office. Me again. Door, please.
+
+**IgnoredAgain** · at the door · v2  
+*A later knock that nobody answers. Another card goes under the door.*
+
+- Another card, then. I've got a whole box of them, 4B.
+
+**CleanAgain** · at the door · v2  
+*After the CallAbout line, when a later knock finds nothing in sight.*
+
+- Still nothing in there. You run a very tidy nothing.
+- Same nothing as last time. I'll be back to check on it.
+
 ### Mr. Pruitt
 
 **RentReminder** · phone text · v1  
@@ -1581,17 +1855,68 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 ### Doreen
 
-**Visitors** · paper note · v2
+**Comment_SaleAtDoor** · at the door · v2  
+*The neighbor's comment (#165), the Noticed level's response. The situation is Comment\_ plus the DT\_HeatEvents row of the biggest cause a neighbor noticed. Door lines when Story.Doreen.Friendly is set (she knocks to chat), Note lines otherwise (slid under the door). The story check fails if a cause a neighbor notices is missing either one.*
+
+- Hello, dear. Your visitors never stay long, do they? In and out like the mail. People on this floor talk about that kind of thing. Not me. Other people.
+
+**Comment_VisitorAtNight** · at the door · v2
+
+- Hello, dear. Somebody knocked on your door at {Time}. Sergeant didn't care for it. Late knocks carry in this building.
+
+**Comment_ExtraVisitor** · at the door · v2
+
+- Busy day, dear? I stopped counting at {VisitorsToday}. I stopped because I'm polite. The others on this floor aren't.
+
+**Comment_NewFaceAtDoor** · at the door · v2
+
+- Hello, dear. A new friend today? Lovely. New faces are lovely. They're also what people remember.
+
+**Comment_SmellLeak** · at the door · v2
+
+- Hello, dear. I'll be quick. The hallway smells like your apartment. I like you, so I'm telling you before anyone else does.
+
+**Comment_NoiseHour** · at the door · v2
+
+- Hello, dear. Your fan hums through my wall all night. I don't mind. Sergeant minds. Sergeant has opinions about walls.
+
+**Comment_GrowWasteInTrash** · at the door · v2
+
+- Hello, dear. Somebody put plant clippings in the bin. I moved them under the newspapers. I'm not saying it was you. I'm saying they're under the newspapers now.
+
+**Comment_SaleAtDoor** · paper note · v2
+
+- 4B. Your visitors never stay long. In and out, like the mail. I would know. I was the mail. - D.
+
+**Comment_VisitorAtNight** · paper note · v2
+
+- 4B. Someone knocked on your door at {Time}. Sergeant woke up. Then I woke up. Then I stayed up. - D.
+
+**Comment_NewFaceAtDoor** · paper note · v2
+
+- 4B. A new face at your door today. I didn't recognize them. I recognize everyone. - D.
+
+**Comment_GrowWasteInTrash** · paper note · v2
+
+- 4B. Someone put plant clippings in the bin. Sergeant found them. I'm not saying it was you. Sergeant is. - D.
+
+**Comment_ExtraVisitor** · paper note · v2
 
 - 4B. Your door gets more knocks than mine got all of last year. - D.
 
-**Smell** · paper note · v2
+**Comment_SmellLeak** · paper note · v2
 
 - 4B. Sergeant sat by your door for an hour today, sniffing. He's never done that. - D.
 
-**Noise** · paper note · v2
+**Comment_NoiseHour** · paper note · v2
 
 - 4B. Your fan hums all night. It's a lovely hum. It's also through my wall. - D.
+
+**PatrolSeen** · paper note · v2  
+*Friendly Doreen's tip on later patrols, slid under the door (Doreen\_Lookout covers the first). Only when Story.Doreen.Friendly is set.*
+
+- 4B. The police car went by again. Slowly. The same one as before, I think. Sergeant and I are keeping an eye out. - D.
+- 4B. A patrol car sat on the corner for twenty minutes this afternoon. I made tea and watched it. It didn't make tea. - D.
 
 ### Plumber
 
@@ -1697,6 +2022,14 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 - That car is going very slowly.
 - Don't look at the car. Looking is suspicious. Is not looking suspicious?
+- Same car as last time? It's always the same car. Every car is the same car.
+
+**Hiding** · a thought, shown as a subtitle · v2  
+*Shown while the thirty-second hide timer runs after a knock (#273).*
+
+- Lamp off. Closet shut. Breathe.
+- Thirty seconds. Make this place boring.
+- Where does a plant go? Where does a plant go?
 
 **KnockUnknown** · a thought, shown as a subtitle · v2
 
@@ -1735,6 +2068,63 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 - EVICTED. Rent was due and the jar came up short. The Halcyon already has a new tenant.
 
+**GaveAway_SaleAtDoor** · end card · v2  
+*The caught ending's list of what gave you away: the line for each of the top three causes of heat, biggest first. One per row of DT\_HeatEvents; the story check fails if one is missing.*
+
+- The door. Every sale was quick. All of them together made a pattern, and patterns get noticed.
+
+**GaveAway_VisitorAtNight** · end card · v2
+
+- Late knocks. After ten, every knock on your door woke somebody up.
+
+**GaveAway_ExtraVisitor** · end card · v2
+
+- Too many visitors. One studio, one tenant, and a line of people who never stayed.
+
+**GaveAway_NewFaceAtDoor** · end card · v2
+
+- New faces. Every new buyer was one more stranger in the hallway for the neighbors to remember.
+
+**GaveAway_SmellLeak** · end card · v2
+
+- The smell. You got used to it. The hallway never did.
+
+**GaveAway_LightLeakHour** · end card · v2
+
+- The window. Every night the grow lit it up, and patrol cars drive past windows for a living.
+
+**GaveAway_NoiseHour** · end card · v2
+
+- The noise. Something hummed all night through a very thin wall.
+
+**GaveAway_PowerBillSpike** · end card · v2
+
+- The electric bill. A studio doesn't use that much power unless something in it is growing.
+
+**GaveAway_GrowWasteInTrash** · end card · v2
+
+- The trash. Plant clippings in a shared bin, where anyone can look.
+
+**GaveAway_DeliverySeesGrow** · end card · v4
+
+- The delivery. The driver saw more than a doorway.
+
+**GaveAway_LandlordSmellsGrow** · end card · v2
+
+- Mr. Pruitt. He didn't want to know. He found out anyway, and landlords keep records.
+
+**GaveAway_RepairmanSeesGrow** · end card · v2
+
+- Sal. He saw the closet, and he fixes pipes for a lot of landlords.
+
+**GaveAway_CustomerInTrouble** · end card · v3
+
+- One of your regulars. Their life came apart where people could see it, and somebody asked where they'd been going.
+
+**GaveAway_UndercoverSale** · end card · v2
+
+- Mitch. He never haggled, never checked a bag, and wanted to come in. He didn't manage a warehouse.
+
 **Summary_FirstDay** · end-of-day summary · v1
 
 - Day one. You own a plant, a lamp and a small amount of hope.
@@ -1748,17 +2138,37 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 - No sales. The plant grew. The rent didn't care.
 
-**Summary_HighHeat** · end-of-day summary · v2
+**Summary_HeatRose** · end-of-day summary · v2  
+*When heat climbed to a higher level during the day. The summary also lists the day's biggest causes by their DisplayName in DT\_HeatEvents.*
 
 - You made money. You also made an impression. Neighbors remember impressions.
+
+**Summary_HeatFell** · end-of-day summary · v2  
+*When heat dropped to a lower level during the day.*
+
+- Quiet day. The building is forgetting you, a little at a time.
 
 **Summary_Shorted** · end-of-day summary · v1
 
 - You shorted a customer. They'll be back once, to tell you about it.
 
-**Summary_CloseCall** · end-of-day summary · v2
+**Summary_PatrolSlowsDown** · end-of-day summary · v2  
+*Close calls on the day's summary (#230): one line for each heat response today, Summary\_ plus its ResponseEvent in DT\_HeatLevels. The story check fails if a response has none.*
 
 - A patrol car slowed down. Your heart didn't.
+- A patrol car took the long way past your building. It was not lost.
+
+**Summary_NeighborComment** · end-of-day summary · v2
+
+- Doreen had a word. Doreen always has a word. Today the word was about you.
+
+**Summary_InspectionNotice** · end-of-day summary · v2
+
+- An inspection notice went up, and so did a flyer with a phone number on it. You have until {InspectionDay} to be boring.
+
+**Summary_PoliceKnock** · end-of-day summary · v2
+
+- A deputy knocked. You're still here. Today that counts as a good day.
 
 **Summary_RentTomorrow** · end-of-day summary · v1
 
@@ -1782,7 +2192,6 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 - **{BagWeight}** What one bag should weigh. *From: DT_PackageSizes.*
 - **{Bribe}** What Sal wants to forget the closet. *From: DT_GameRules.*
 - **{BuybackPrice}** What Plumber pays for the whole harvest. *From: the harvest weight times ContactBuysPerGramUSD in DT_GameRules.*
-- **{CaughtReasons}** The two or three things that gave Ash away, such as the smell in the hallway or a neighbor's call. *From: the heat system.*
 - **{DaysLeft}** Days until the debt is due. *From: the debt.*
 - **{DaysSurvived}** Days played before the ending. *From: the clock.*
 - **{Debt}** What Ash owes Plumber for the front. *From: FrontedDebtUSD in DT_GameRules.*
