@@ -254,7 +254,7 @@ Everything here is a plain C++ model with no Unreal in it, like the plant and th
 
 ## Build order
 
-One feature at a time, each with a test. Sizes are guesses in build weeks for one person, to show what a line on the roadmap would cost.
+One feature at a time, each with a test. Sizes are guesses in build weeks for one person, to show what each line on the [roadmap](roadmap.md) costs.
 
 | Release | Build | Done when | Size |
 | --- | --- | --- | --- |
@@ -297,11 +297,11 @@ All in [`Data/Rivals/`](../Data/Rivals/README.md), where every column is explain
 
 ## Decisions for the director
 
-Each has a recommendation, and the tables already follow it.
+T1 is decided. The others have a recommendation, and the tables already follow it.
 
 | # | Decision | Recommendation |
 | --- | --- | --- |
-| T1 | The roadmap doesn't list rivals anywhere before Later. Add them? | Yes, three lines. Stage 3: "one rival crew competing for customers (#203), words and small moves only". Update 1: "rival crews, stash robberies and price wars (#178, #124)". Update 2: "holding blocks with your own crew (#211)". |
+| T1 | Put rivals on the roadmap, starting in stage 3? | **Decided on 21 December 2026: yes, from stage 3.** The [roadmap](roadmap.md) has one quiet crew in stage 3, and more crews in updates 1 and 2. Stage 3 grew by a month to fit it, so stage 4 now starts in month 26. |
 | T2 | One detective for the whole town in solo and co-op, so being second protects you? | Yes. It's what makes a rival worth keeping. |
 | T3 | No gunfights before Later? | Yes. Robbery is as far as Update 1 goes. |
 | T4 | The five crews and their names | Keep them |
