@@ -24,7 +24,11 @@ The design docs are private for now, so these links open only for the project's 
 | --- | --- |
 | [Roadmap](roadmap.md) | The release order and what "done" means at each stage. |
 | [One-room demo build order](one-room-demo.md) | Stage 1 feature by feature, in build order, with the test that says each one is done. |
+| [Screens and HUD](ui/README.md) | Every screen of the one-room demo: wireframes, the data each shows, keyboard and gamepad keys, and how to build it in Unreal's UMG. |
 | [Content rules](content-rules.md) | The ten rules every feature must pass. Check before adding content. |
+| [Multiplayer plan](multiplayer.md) | How co-op is networked: what lives on the server, how the plant, selling, cash, saves, bagging and heat reach every player, joining and leaving, crew saves, hosting on Linux and Steam, and the replication mistakes to avoid. |
+| [Similar games](research/similar-games.md) | What competing crime games and hands-on sims charge, sell and get praised or criticized for, and the gaps Felonious Activity can fill. Researched December 2026. |
+| [Steam store page draft](marketing/steam-store-page.md) | The store page text, tags and mature content text, briefs for the capsule, screenshots and trailer, and which stage delivers each claim. Not submitted to Steam. |
 | [Project setup](guides/project-setup.md) | Install the tools and get the project running on your PC. |
 | [Saving your work](guides/saving-your-work.md) | The daily loop: test, commit, push. |
 | [Naming and folders](guides/naming-and-folders.md) | Where files go and what to call them. |
@@ -36,6 +40,8 @@ The design docs are private for now, so these links open only for the project's 
 | [The demo story](story/demo-story.md) | The one-room demo's cast, how the story unfolds and its endings. |
 | [The demo script](story/demo-script.md) | Every line of the demo's dialogue, made from the tables in [Data/Story](../Data/Story/README.md). |
 | [Game data](../Data/README.md) | The data tables: prices, customers, rent, gear, heat and crafting recipes, how to import them and how the numbers were chosen. |
+| [Balance sweep](balance/week-one.md) | What each of version one's main numbers does to the first week, for five kinds of simulated player. Made by `bash Tools/balance-sweep.sh`. |
+| [Mechanics in depth](mechanics/README.md) | Ten mechanics worked out the whole way, from exact bags to the neighbor who keeps a notebook: how each plays, its rules and numbers, the data it needs and which demo version it belongs to. |
 | [The quiet opening days](proposals/opening-days.md) | A proposal: why version one's days 1 to 4 are empty, eight fixes measured with the week playthrough, and a recommendation waiting on your decision. |
 | [Patch notes](patch-notes/README.md) | Player-facing notes for each build, and the template. |
 

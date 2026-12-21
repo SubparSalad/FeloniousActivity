@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Version one balance</title>
+<meta name="claude:search" content="An interactive balance dashboard for a game's first week. Pick one of the game's numbers, such as rent, starting cash, price per gram, plant yield or grow speed, and a grid shows what each value does for five kinds of simulated player: money left after rent, the first sale's timing, the harvest and idle time. A second number can be changed at the same time. Like a tuning sheet or a what-if table.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<!--
+  Made by Tools/balance-sweep.py from this template (Tools/balance/page.html).
+  The sweep puts its numbers in place of the SWEEP_DATA marker below; with no
+  numbers there, the page reads week-one.json from beside itself.
+-->
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#f4f1ea,#13110e);--card:light-dark(#ffffff,#1d1a16);--ink:light-dark(#1d1b18,#eeeae2);
+  --muted:light-dark(#615b52,#a69e92);--line:light-dark(#e1dbd0,#35302a);--accent:light-dark(#b0164f,#ff6f9f);
+  --pos:light-dark(#257de0,#338ced);--neg:light-dark(#dc3c3d,#eb6263);--neutral:light-dark(#efefef,#2c2925);
+  --good:light-dark(#0c7a24,#53c556);--top:light-dark(#1d1b18,#2a251f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3.5vw,44px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1100px;margin-inline:auto}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,system-ui,sans-serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,6vw,52px)}
+h2{font-size:clamp(26px,4vw,34px)}
+h3{font-size:22px}
+p{margin:.4em 0;max-width:70ch}
+.top{background:var(--top);color:#f4f1ea;padding-bottom:20px}
+.top .lede{font-size:17px;margin-top:10px}
+.top .meta{font-size:14px;opacity:.8}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.chips{display:flex;gap:8px;padding:2px 2px 10px;scroll-snap-type:x proximity}
+.chips button,.vals button{flex:none;scroll-snap-align:start}
+button{font:inherit;color:inherit}
+.chip{min-height:44px;padding:8px 14px;border-radius:22px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-weight:600;font-size:15px;white-space:nowrap}
+.chip[aria-pressed=true],.chip[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip:focus-visible,select:focus-visible,td button:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.head{margin:18px 0 6px}
+.head .cell{font-size:14px;color:var(--muted)}
+.head .cell code{font-size:13px}
+.row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:12px 0}
+.row label{font-weight:600}
+select{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);max-width:100%}
+.vals{display:flex;gap:6px;flex-wrap:wrap}
+.vals .chip{padding:8px 12px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:10px}
+table{border-collapse:separate;border-spacing:3px;font-variant-numeric:tabular-nums}
+#grid{min-width:100%}
+#grid th{font-weight:600;font-size:14px;text-align:center;padding:4px 2px;color:var(--muted)}
+#grid th.now{color:var(--accent)}
+#grid th.pick{color:var(--ink)}
+#grid th.who{text-align:left;position:sticky;left:0;background:var(--card);color:var(--ink);font-size:15px;padding-right:8px;z-index:1}
+#grid td{padding:0;min-width:58px}
+#grid td button{display:block;width:100%;min-height:48px;padding:5px 4px;border:0;border-radius:8px;cursor:pointer;line-height:1.15;text-align:center;background:var(--neutral)}
+#grid td button b{display:block;font-size:16px}
+#grid td button small{display:block;font-size:13px;opacity:.85}
+#grid td.pick button{box-shadow:inset 0 0 0 2.5px var(--ink)}
+#grid td button.target{box-shadow:inset 0 0 0 2px var(--good)}
+#grid td.pick button.target{box-shadow:inset 0 0 0 2.5px var(--ink),inset 0 0 0 5px var(--good)}
+.key{font-size:14px;color:var(--muted);margin-top:8px}
+.key i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:4px}
+.notes{margin:12px 0 0;padding-left:20px}
+.notes li{margin:4px 0;max-width:70ch}
+.players{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-top:12px}
+details.p{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+details.p summary{cursor:pointer;list-style:none}
+details.p summary::-webkit-details-marker{display:none}
+details.p summary h3::after{content:" +";color:var(--muted);font-family:Barlow,sans-serif;font-size:18px}
+details.p[open] summary h3::after{content:" −"}
+.big{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:6px}
+.big div{font-size:14px;color:var(--muted)}
+.big b{display:block;font-size:24px;color:var(--ink);font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.1}
+.about{font-size:14px;color:var(--muted);margin:6px 0 2px}
+dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;margin:10px 0 0;font-size:15px}
+dt{color:var(--muted)}
+dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.was{color:var(--muted);font-size:13px}
+.up{color:var(--good)}.down{color:var(--neg)}
+.foot{background:var(--card);border-top:1px solid var(--line);font-size:15px}
+.foot li{margin:4px 0}
+code{font-size:14px;overflow-wrap:anywhere}
+pre{overflow-x:auto;background:var(--bg);padding:10px;border-radius:8px;font-size:14px}
+.loading{font-size:18px;padding:40px 0}
+.warn{color:var(--neg);font-weight:600}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="band top">
+  <div class="wrap">
+    <h1>Version one balance</h1>
+    <p class="lede">What each number in the game's tables does to the first week, for five kinds of player. Pick a number, then tap a value in the grid.</p>
+    <p class="meta" id="meta">Loading the sweep…</p>
+  </div>
+</header>
+
+<main>
+  <section class="band" id="tool">
+    <div class="wrap">
+      <div class="chips scroll" id="levers" role="tablist" aria-label="The number to change"></div>
+      <div class="head">
+        <h2 id="lever-name">Loading…</h2>
+        <p id="lever-means"></p>
+        <p class="cell" id="lever-cell"></p>
+      </div>
+      <div class="panel">
+        <div class="chips scroll" id="metrics" role="radiogroup" aria-label="What the grid shows"></div>
+        <div class="scroll" id="grid-wrap"><table id="grid"></table></div>
+        <p class="key" id="key"></p>
+        <div class="row">
+          <label for="also">Also change</label>
+          <select id="also"></select>
+        </div>
+        <div class="row" id="also-row" hidden>
+          <span id="also-name"></span>
+          <div class="vals" id="also-vals"></div>
+        </div>
+      </div>
+      <ul class="notes" id="notes"></ul>
+    </div>
+  </section>
+
+  <section class="band" id="detail">
+    <div class="wrap">
+      <h2 id="detail-title">The week</h2>
+      <p id="detail-sub" class="about"></p>
+      <div class="players" id="players"></div>
+    </div>
+  </section>
+
+  <footer class="band foot" id="how">
+    <div class="wrap">
+      <h2>How these numbers are made</h2>
+      <p id="how-made"></p>
+      <p>Tuning is the designer's call. This page only shows what a number does. To try numbers yourself on the PC, from the repository folder:</p>
+      <pre>bash Tools/balance-sweep.sh
+bash Tools/balance-sweep.sh --try GrowSpeed=24 --try FirstText=4</pre>
+      <p>The first plays everything again and writes <code>docs/balance/week-one.md</code> and this page. The second tries one mix of numbers and prints the difference. Neither changes a table. Once a number looks right, change it in its table, run <code>bash Tools/test-sim.sh</code>, and play it in the editor.</p>
+      <h3>The players</h3>
+      <ul id="who"></ul>
+    </div>
+  </footer>
+</main>
+
+<script>
+const SWEEP = /*SWEEP_DATA*/null;
+</script>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+  const SHOWS = [
+    { id: "money", name: "Money after rent" },
+    { id: "sale", name: "First sale" },
+    { id: "harvest", name: "Harvest" },
+    { id: "idle", name: "Idle time" },
+  ];
+  const STORE = "felonious-balance-v1";
+
+  let D = null, M = {}, state = { lever: 0, pick: -1, show: "money", also: -1, alsoPick: -1 };
+
+  const money = v => v == null ? "–" : (v < 0 ? "−$" + (-v) : "$" + v);
+  const num = v => v == null ? "–" : String(v);
+  const clock = m => {
+    if (m == null) return "never";
+    const day = Math.floor(m / 1440) + 1, h = Math.floor((m % 1440) / 60);
+    return "day " + day + ", " + ((h % 12) || 12) + " " + (h < 12 ? "a.m." : "p.m.");
+  };
+
+  function keyFor(choices) {
+    // choices: [[leverIndex, valueIndex], ...]; levers at their value now drop out, as in the sweep.
+    return choices
+      .filter(([l, v]) => l >= 0 && v >= 0 && D.levers[l].values[v] !== D.levers[l].now)
+      .sort((a, b) => a[0] - b[0])
+      .map(([l, v]) => D.levers[l].id + "=" + D.levers[l].keys[v]).join("&");
+  }
+  const nowIndex = l => D.levers[l].values.indexOf(D.levers[l].now);
+  function row(key, player) {
+    const r = D.results[key];
+    if (!r) return null;
+    const out = {};
+    D.metrics.forEach((m, i) => out[m.id] = r[player][i]);
+    return out;
+  }
+  const extra = () => state.also >= 0 && state.alsoPick >= 0 ? [[state.also, state.alsoPick]] : [];
+
+  // Colour for money after rent: blue when there's money left, red when the jar was short.
+  function mix(a, b, t) {
+    const pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16);
+    const ch = s => [(s >> 16) & 255, (s >> 8) & 255, s & 255];
+    const ca = ch(pa), cb = ch(pb);
+    return "rgb(" + ca.map((x, i) => Math.round(x + (cb[i] - x) * t)).join(",") + ")";
+  }
+  let C = {};
+  function readColours() {
+    const cs = getComputedStyle(document.body);
+    const probe = document.createElement("span");
+    document.body.appendChild(probe);
+    const resolve = v => { probe.style.color = cs.getPropertyValue(v); const c = getComputedStyle(probe).color.match(/\d+/g).map(Number); return "#" + c.slice(0, 3).map(x => x.toString(16).padStart(2, "0")).join(""); };
+    C = { pos: resolve("--pos"), neg: resolve("--neg"), neutral: resolve("--neutral"), card: resolve("--card"), good: resolve("--good"), accent: resolve("--accent") };
+    probe.remove();
+  }
+  function fill(show, r, scale) {
+    if (!r) return C.neutral;
+    if (show === "money") {
+      const t = Math.min(1, Math.abs(r.margin) / 150) * 0.55 + 0.12;
+      return mix(C.card, r.margin >= 0 ? C.pos : C.neg, t);
+    }
+    if (show === "sale") return isTarget(r) ? mix(C.card, C.good, 0.28) : C.neutral;
+    if (show === "harvest") return mix(C.card, C.pos, 0.1 + 0.5 * (r.harvest_g / Math.max(1, scale)));
+    if (show === "idle") return mix(C.card, C.accent, 0.08 + 0.45 * (r.idle_pct / 100));
+    return C.neutral;
+  }
+  const isTarget = r => {
+    const t = D.targets.FirstSaleRealMinutes;
+    return r.first_sale_min != null && r.first_sale_min >= t.low && r.first_sale_min <= t.high;
+  };
+  function cellText(show, r) {
+    if (!r) return "<b>–</b><small>won't load</small>";
+    if (show === "money") {
+      const paid = r.rent_paid_pct;
+      const sub = paid >= 95 ? "paid" : paid <= 5 ? "short" : paid + "% paid";
+      return "<b>" + esc(money(r.margin)) + "</b><small>" + esc(sub) + "</small>";
+    }
+    if (show === "sale") {
+      if (r.first_sale_min == null) return "<b>none</b><small>no sale</small>";
+      const sub = r.no_sale_pct > 0 ? r.no_sale_pct + "% none" : "day " + r.first_sale_day;
+      return "<b>" + esc(Math.round(r.first_sale_min)) + "m</b><small>" + esc(sub) + "</small>";
+    }
+    if (show === "harvest") return "<b>" + esc(r.harvest_g) + "g</b><small>" + esc(r.sales) + " sales</small>";
+    if (show === "idle") return "<b>" + esc(r.idle_pct) + "%</b><small>" + esc(r.longest_idle_min) + "m max</small>";
+    return "";
+  }
+  const KEYS = {
+    money: "Typical money in the jar after rent day. <i style=\"background:var(--pos)\"></i>left over, <i style=\"background:var(--neg)\"></i>short of the rent. \"paid\" means the rent got paid in nearly every week, \"short\" in almost none.",
+    sale: "Typical real minutes of play before the first sale, and its day. <i style=\"background:var(--good)\"></i>inside the TARGET target. Sleeping skips time, so a player who goes to bed early gets there in fewer minutes.",
+    harvest: "Typical weight of the first harvest, and bags sold on average.",
+    idle: "Typical share of waking time with nothing to do, and the longest such stretch in real minutes.",
+  };
+
+  function draw() {
+    const L = D.levers[state.lever];
+    if (state.pick < 0 || state.pick >= L.values.length) state.pick = nowIndex(state.lever);
+    if (state.also === state.lever) { state.also = -1; state.alsoPick = -1; }
+
+    $("levers").innerHTML = D.levers.map((l, i) =>
+      '<button class="chip" role="tab" id="lever-' + esc(l.id) + '" aria-selected="' + (i === state.lever) + '" data-l="' + i + '">' + esc(l.name) + "</button>").join("");
+    const chip = $("lever-" + L.id), bar = $("levers");
+    if (chip && (chip.offsetLeft < bar.scrollLeft || chip.offsetLeft + chip.offsetWidth > bar.scrollLeft + bar.clientWidth)) bar.scrollLeft = Math.max(0, chip.offsetLeft - 16);
+    $("lever-name").textContent = L.name;
+    $("lever-means").textContent = L.means;
+    const rows = L.rows.length === 1 && L.rows[0] === "*" ? "every row" : L.rows.join(", ");
+    const how = { set: "set to the value", times: "multiplied by the value", atleast: "raised to at least the value" }[L.change];
+    $("lever-cell").innerHTML = "In <code>" + esc(L.table) + "</code>: " + esc(rows) + ", " + L.columns.map(c => "<code>" + esc(c) + "</code>").join(" and ") + " (" + esc(how) + "). Now: <b>" + esc(L.labels[nowIndex(state.lever)]) + "</b>.";
+
+    $("also").innerHTML = '<option value="-1">nothing else</option>' + D.levers.map((l, i) =>
+      i === state.lever ? "" : '<option value="' + i + '"' + (i === state.also ? " selected" : "") + ">" + esc(l.name) + "</option>").join("");
+    if (state.also >= 0) {
+      const B = D.levers[state.also];
+      if (state.alsoPick < 0) state.alsoPick = nowIndex(state.also);
+      $("also-row").hidden = false;
+      $("also-name").textContent = B.name + ":";
+      $("also-vals").innerHTML = B.labels.map((lab, i) =>
+        '<button class="chip" aria-pressed="' + (i === state.alsoPick) + '" data-b="' + i + '">' + esc(lab) + (B.values[i] === B.now ? " (now)" : "") + "</button>").join("");
+    } else {
+      $("also-row").hidden = true;
+    }
+
+    $("metrics").innerHTML = SHOWS.map(s => '<button class="chip" role="radio" aria-checked="' + (s.id === state.show) + '" aria-pressed="' + (s.id === state.show) + '" data-s="' + s.id + '">' + esc(s.name) + "</button>").join("");
+
+    // The grid: one column per value of the chosen number, one row per player.
+    const keys = L.values.map((_, v) => keyFor([[state.lever, v], ...extra()]));
+    let scale = 1;
+    keys.forEach(k => D.players.forEach((_, p) => { const r = row(k, p); if (r) scale = Math.max(scale, r.harvest_g); }));
+    let html = "<thead><tr><th class=\"who\" scope=\"col\">Player</th>" + L.labels.map((lab, v) => {
+      const cls = v === state.pick ? "pick" : (L.values[v] === L.now ? "now" : "");
+      return '<th scope="col" class="' + cls + '">' + esc(lab) + (L.values[v] === L.now ? "<br>now" : "") + "</th>";
+    }).join("") + "</tr></thead><tbody>";
+    D.players.forEach((pl, p) => {
+      html += '<tr><th class="who" scope="row">' + esc(pl.id) + "</th>" + keys.map((k, v) => {
+        const r = row(k, p);
+        const target = state.show === "sale" && r && isTarget(r) ? " target" : "";
+        const label = pl.id + ", " + L.name + " " + L.labels[v];
+        return '<td class="' + (v === state.pick ? "pick" : "") + '"><button class="c' + target + '" data-v="' + v + '" aria-label="' + esc(label) + '" style="background:' + fill(state.show, r, scale) + '">' + cellText(state.show, r) + "</button></td>";
+      }).join("") + "</tr>";
+    });
+    const wrap = $("grid-wrap"), keep = wrap.scrollLeft;
+    $("grid").innerHTML = html + "</tbody>";
+    // Keep the chosen value in view without moving the page up or down.
+    const picked = $("grid").querySelector("thead th:nth-child(" + (state.pick + 2) + ")");
+    const who = $("grid").querySelector("th.who");
+    wrap.scrollLeft = keep;
+    if (picked && who) {
+      const left = picked.offsetLeft - who.offsetWidth - 8, right = picked.offsetLeft + picked.offsetWidth - wrap.clientWidth + 8;
+      if (wrap.scrollLeft > left) wrap.scrollLeft = Math.max(0, left);
+      else if (wrap.scrollLeft < right) wrap.scrollLeft = right;
+    }
+    const t = D.targets.FirstSaleRealMinutes;
+    $("key").innerHTML = KEYS[state.show].replace("TARGET", esc(t.low + " to " + t.high + " minute"));
+
+    const notes = extra().length ? [] : L.findings;
+    $("notes").innerHTML = notes.map(n => "<li>" + esc(n) + "</li>").join("") +
+      (extra().length ? "<li>" + esc("These notes are for one number at a time. Set “Also change” back to nothing else to see them.") + "</li>" : "");
+
+    drawDetail(keys[state.pick]);
+    save();
+  }
+
+  function delta(now, then, kind, better) {
+    if (now == null || then == null || now === then) return "";
+    const d = Math.round((now - then) * 10) / 10;
+    const up = better === "more" ? d > 0 : better === "less" ? d < 0 : null;
+    const shown = kind === "money" ? money(then) : then + (kind === "pct" ? "%" : kind === "min" ? " min" : kind === "g" ? " g" : "");
+    return ' <span class="was ' + (up === true ? "up" : up === false ? "down" : "") + '">(now ' + esc(shown) + ")</span>";
+  }
+
+  function drawDetail(key) {
+    const L = D.levers[state.lever];
+    const parts = [[state.lever, state.pick], ...extra()].filter(([l, v]) => D.levers[l].values[v] !== D.levers[l].now)
+      .map(([l, v]) => D.levers[l].name.toLowerCase() + " " + D.levers[l].labels[v]);
+    const changed = key !== "";
+    $("detail-title").textContent = changed ? "The week with " + parts.join(" and ") : "The week as the tables stand";
+    $("detail-sub").textContent = changed ? "Each number is compared with the tables as they stand. Tap a player for the rest." : "Tap a value in the grid to compare. Tap a player for the rest.";
+    if (!D.results[key]) {
+      $("players").innerHTML = '<p class="warn">The tables don\'t load with these numbers, so the week can\'t be played.</p>';
+      return;
+    }
+    $("players").innerHTML = D.players.map((pl, p) => {
+      const r = row(key, p), b = row("", p);
+      const rent = r.rent_paid_pct >= 95 ? "Pays the rent" : r.rent_paid_pct <= 5 ? "Can't pay the rent" : "Pays the rent " + r.rent_paid_pct + "% of weeks";
+      const items = [
+        ["Rent paid", r.rent_paid_pct + "% of weeks", delta(r.rent_paid_pct, b.rent_paid_pct, "pct", "more")],
+        ["Money after rent, typical", money(r.margin), delta(r.margin, b.margin, "money", "more")],
+        ["…in a bad week / a good week", money(r.margin_bad) + " / " + money(r.margin_good), ""],
+        ["Money from sales", money(r.money_in), delta(r.money_in, b.money_in, "money", "more")],
+        ["First sale", r.first_sale_min == null ? "none" : r.first_sale_min + " min, day " + r.first_sale_day, delta(r.first_sale_min, b.first_sale_min, "min", null)],
+        ["First sale inside the target", r.first_sale_target_pct + "% of weeks", delta(r.first_sale_target_pct, b.first_sale_target_pct, "pct", "more")],
+        ["Plant ripe", clock(r.ripe_minute), r.ripe_minute !== b.ripe_minute ? ' <span class="was">(now ' + esc(clock(b.ripe_minute)) + ")</span>" : ""],
+        ["First harvest", r.harvest_g + " g", delta(r.harvest_g, b.harvest_g, "g", "more")],
+        ["Plants cut", num(r.harvests), delta(r.harvests, b.harvests, "", null)],
+        ["Bags sold, on average", num(r.sales), delta(r.sales, b.sales, "", "more")],
+        ["Grams sold", r.grams_sold + " g", delta(r.grams_sold, b.grams_sold, "g", "more")],
+        ["Unsold after rent day", r.grams_left + " g", delta(r.grams_left, b.grams_left, "g", null)],
+        ["Texts turned down before the harvest", num(r.turned_down_before_harvest), delta(r.turned_down_before_harvest, b.turned_down_before_harvest, "", "less")],
+        ["Texts and knocks missed asleep", num(r.missed_asleep), delta(r.missed_asleep, b.missed_asleep, "", "less")],
+        ["Walked away at the door", num(r.walked_away), delta(r.walked_away, b.walked_away, "", "less")],
+        ["Remarks about a bag's weight", num(r.weight_remarks), delta(r.weight_remarks, b.weight_remarks, "", "less")],
+        ["Real minutes of play to rent day", r.awake_min + " min", delta(r.awake_min, b.awake_min, "min", null)],
+        ["Idle, nothing to do", r.idle_pct + "%", delta(r.idle_pct, b.idle_pct, "pct", "less")],
+        ["Chores left undone", r.neglect_pct + "%", delta(r.neglect_pct, b.neglect_pct, "pct", "less")],
+        ["Longest stretch with nothing to do", r.longest_idle_min + " min", delta(r.longest_idle_min, b.longest_idle_min, "min", "less")],
+        ["A plant died", r.died_pct + "% of weeks", delta(r.died_pct, b.died_pct, "pct", "less")],
+      ];
+      const problems = r.problems > 0 ? '<p class="warn">The systems disagreed ' + esc(r.problems) + " times here. Run bash Tools/test-sim.sh.</p>" : "";
+      return '<details class="p" id="player-' + esc(pl.id) + '"><summary><h3>' + esc(pl.id) + "</h3>" +
+        '<p class="about">' + esc(pl.about) + "</p>" +
+        '<div class="big"><div><b>' + esc(money(r.margin)) + "</b>" + esc(rent.toLowerCase().startsWith("can") ? "short, can't pay rent" : r.rent_paid_pct >= 95 ? "left after rent" : "after rent, " + r.rent_paid_pct + "% pay") + "</div>" +
+        "<div><b>" + esc(r.first_sale_min == null ? "none" : Math.round(r.first_sale_min) + " min") + "</b>to the first sale</div>" +
+        "<div><b>" + esc(r.harvest_g) + " g</b>harvest</div></div></summary>" + problems +
+        "<dl>" + items.map(([k, v, d]) => "<dt>" + esc(k) + "</dt><dd>" + esc(v) + d + "</dd>").join("") + "</dl></details>";
+    }).join("");
+  }
+
+  function save() {
+    try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) { /* private mode: fine */ }
+  }
+  function restore(saved) {
+    if (!saved || typeof saved !== "object") return;
+    const ok = (v, n) => Number.isInteger(v) && v >= -1 && v < n;
+    if (ok(saved.lever, D.levers.length) && saved.lever >= 0) state.lever = saved.lever;
+    if (Number.isInteger(saved.pick)) state.pick = saved.pick;
+    if (SHOWS.some(s => s.id === saved.show)) state.show = saved.show;
+    if (ok(saved.also, D.levers.length)) state.also = saved.also;
+    if (Number.isInteger(saved.alsoPick)) state.alsoPick = saved.alsoPick;
+    if (state.also >= 0 && (state.alsoPick < 0 || state.alsoPick >= D.levers[state.also].values.length)) state.alsoPick = -1;
+  }
+
+  function wire() {
+    $("levers").addEventListener("click", e => {
+      const b = e.target.closest("[data-l]"); if (!b) return;
+      state.lever = +b.dataset.l; state.pick = -1; draw();
+    });
+    $("also").addEventListener("change", e => { state.also = +e.target.value; state.alsoPick = -1; draw(); });
+    $("also-vals").addEventListener("click", e => {
+      const b = e.target.closest("[data-b]"); if (!b) return;
+      state.alsoPick = +b.dataset.b; draw();
+    });
+    $("metrics").addEventListener("click", e => {
+      const b = e.target.closest("[data-s]"); if (!b) return;
+      state.show = b.dataset.s; draw();
+    });
+    $("grid").addEventListener("click", e => {
+      const b = e.target.closest("[data-v]"); if (!b) return;
+      state.pick = +b.dataset.v; draw();
+    });
+    const scheme = window.matchMedia("(prefers-color-scheme: dark)");
+    const recolour = () => { readColours(); draw(); };
+    scheme.addEventListener?.("change", recolour);
+    new MutationObserver(recolour).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    window.claude?.hot?.snapshot?.(() => state);
+    addEventListener("claude:export", e => {
+      const rows = [];
+      D.levers.forEach((l, li) => l.values.forEach((_, v) => D.players.forEach((pl, p) => {
+        const r = row(keyFor([[li, v]]), p);
+        if (!r) return;
+        rows.push({ Number: l.name, Value: l.labels[v], Player: pl.id, "Rent paid": r.rent_paid_pct + "%", "Money after rent": money(r.margin),
+          "First sale (real min)": num(r.first_sale_min), Harvest: r.harvest_g + " g", Idle: r.idle_pct + "%" });
+      })));
+      e.detail?.setRows?.("#grid", rows);
+    });
+  }
+
+  function start(data, hot) {
+    D = data;
+    D.metrics.forEach((m, i) => M[m.id] = i);
+    const made = "Made " + D.made + " from the tables at commit " + (D.commit || "unknown") + (D.dirty ? ", with uncommitted table changes" : "") + ". " + D.weeks + " simulated first weeks per player for every value.";
+    $("meta").textContent = made;
+    $("how-made").textContent = "Each value is played on a scratch copy of the tables: the sweep changes only that number (or that pair), then plays " + D.weeks + " first weeks per player with the same code as the game's automated week playthrough test, from planting to the morning after rent day. Typical means the middle week of the " + D.weeks + "; a bad week is one that only 1 in 10 did worse than. The real tables are never changed.";
+    $("who").innerHTML = D.players.map(p => "<li><b>" + esc(p.id) + ":</b> " + esc(p.about) + "</li>").join("");
+    let saved = hot;
+    if (!saved) { try { saved = JSON.parse(localStorage.getItem(STORE) || "null"); } catch (e) { saved = null; } }
+    restore(saved);
+    readColours();
+    wire();
+    draw();
+  }
+
+  function boot(hot) {
+    if (SWEEP) { start(SWEEP, hot); return; }
+    fetch("week-one.json").then(async res => {
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const reader = res.body.getReader(); const chunks = []; let got = 0;
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        chunks.push(value); got += value.length;
+        $("meta").textContent = "Loading the sweep… " + Math.round(got / 1024) + " KB";
+      }
+      const text = new TextDecoder().decode(await new Blob(chunks).arrayBuffer());
+      start(JSON.parse(text), hot);
+    }).catch(err => {
+      $("meta").textContent = "The sweep's numbers didn't load (" + err.message + "). Run bash Tools/balance-sweep.sh again.";
+    });
+  }
+
+  const hot = window.claude?.hot;
+  if (hot?.ready) hot.ready(d => boot(d && Object.keys(d).length ? d : null)); else boot(hot?.data ?? null);
+}
+</script>
+</body>
+</html>
