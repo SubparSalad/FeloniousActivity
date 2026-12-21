@@ -1,0 +1,96 @@
+# Source art
+
+The raw files that get imported into Unreal: sounds, models, and later textures. Unreal never reads this folder; you import from it into `Content/FeloniousActivity/`, and each subfolder here matches the Content folder it goes to. Every file is tracked by Git LFS and has a row in [`asset-log.csv`](asset-log.csv).
+
+How assets get made is in the [Generated art and sound plan](https://claude.ai/artifact/1BUEazXGHSdCpEDwD9VEwt). This folder holds **version one** of the [one-room demo](../docs/one-room-demo.md): what the 17 features need to reach the fun check.
+
+## What's here, and what it cost
+
+Everything here was made by two scripts in `Tools/`, with no paid service and no AI generator: **$0**. The scripts build each sound from small physical models (a motor rattling a phone on a table, water bubbles, metal and wood that ring when struck, paper that snaps) and each model from simple shapes at its real size. Run a script again and you get the same files.
+
+| Script | Makes | Run it with |
+| --- | --- | --- |
+| `Tools/make-placeholder-sounds.py` | 30 sounds: 48 kHz, 16-bit mono WAV, all levelled to the same loudness | `python Tools/make-placeholder-sounds.py` |
+| `Tools/make-graybox-meshes.py` | 24 gray-box models as binary glTF (`.glb`), real size, pivots placed for the game | `python Tools/make-graybox-meshes.py` |
+
+Both need numpy once: `sudo pacman -S python-numpy`. Both commands work in fish.
+
+These are **placeholders and gray boxes**, the stand-ins the scope guard asks for until the fun check. Better sounds can come from ElevenLabs with the prompts in [`prompts/version-one-sounds.md`](prompts/version-one-sounds.md), and final models come in versions 5 and 6.
+
+## Version one's asset list
+
+### Sounds (feature 17, idea #277)
+
+| Feature | Files | Notes |
+| --- | --- | --- |
+| 11. The phone buzzes | `UI/SW_PhoneBuzz_01` to `_03` | Two buzzes on a wooden table. Three takes that differ only slightly, like a real phone |
+| 6. Watering by hand | `Growing/SW_PourWater_Start`, `_Loop`, `_Stop` | Hold to pour: the loop plays while the button is held (seamless, 4 s), the start splash plays on top as it fades in, the drips play as it fades out |
+| 8. Harvest and trim | `Growing/SW_Snip_01` to `_04` | Blade slide, stem crunch, metal click |
+| 9. The scale | `Products/SW_Scale_Tap_01` to `_03`, `Products/SW_Scale_Beep` | Buds set on the platform; the beep is for tare or a settled reading |
+| 9. The bags | `Products/SW_BagSeal_01` to `_03` | Fingers running along a zip seal |
+| 12. Regulars at the door | `Environment/Studio/SW_Knock_Lenny_01`, `_02` | "Knock knock. Knock." Lenny's signature knock from the demo script |
+| | `Environment/Studio/SW_Knock_Kai_01`, `_02` | Three quick knocks, "like a normal person" |
+| | `Environment/Studio/SW_Knock_Nadia_01`, `_02` | Three crisp, evenly spaced knocks: she's exactly on time |
+| | `Environment/Studio/SW_Knock_Generic_01`, `_02` | Anyone without a knock of their own |
+| 12. Regulars at the door | `Economy/SW_CashTake_01`, `_02` | Taking folded cash through the chain gap |
+| 14. The cash jar | `Economy/SW_CashCount_01` to `_03` | Counting 7 to 10 bills, then squaring the stack |
+
+The knocks are one table in the sound script (`KNOCKS`), so a new visitor's knock is one line.
+
+### Gray-box models
+
+| Feature | Model | Size (cm) | Pivot | Slots that change in play |
+| --- | --- | --- | --- | --- |
+| 1. The studio | `Environment/Studio/SM_FrontDoor` | 100 × 5 × 215 | Bottom of the hinge edge: turn it around Z to swing it | |
+| 1. The studio | `Environment/Studio/SM_DoorChain` | 20 long | The plate on the door frame | |
+| 3. Time passes | `Environment/Studio/SM_WallClock` | 30 wide, 4 deep | Center of the back, against the wall | `Graybox_ClockFace` (0 to 1 UVs, for a face texture) |
+| 3. Time passes | `…/SM_WallClock_HourHand`, `…/SM_WallClock_MinuteHand` | 8 and 12 long | The clock's center: place both at the clock's pivot, then turn them around the axis out of the face, 30° an hour and 6° a minute | |
+| 4. One plant | `Growing/SM_Pot_Fabric11L` | 28 wide, 22 tall | Center of the base | `Graybox_Soil`, which can darken when watered (feature 6). The soil's top is **19 cm** up: attach the plant there |
+| 4. One plant | `Growing/SM_Plant_Seedling`, `_Vegetative`, `_Flowering`, `_Ripe` | 7, 33, 51 and 60 tall | Base of the stem | `Graybox_Leaf` for leaf color (feature 5). The names match the plant simulation's stages |
+| 6. Watering | `Growing/SM_WateringCan_4L` | 22 × 14 × 18 body, 47 long with the spout | Center of the base | Water leaves the spout 34 cm in front of the pivot and 24 cm up |
+| 7. The lamp | `Growing/SM_GrowLamp_GC75` | 32 × 22 × 4 | Top center, where it hangs | `Graybox_Emitter`, the lit face, for a glowing material |
+| 7. The lamp | `Growing/SM_LampHanger` | 100 long | The top: scale it on Z to set the lamp's height | |
+| 8. Harvest and trim | `Growing/SM_TrimTray`, `Growing/SM_TrimScissors`, `Growing/SM_Bud` | 40 × 30 × 3, 18 long, 4.5 long | Center of the base; the scissors' screw | |
+| 9. The scale | `Products/SM_Scale_Pocket` | 12.5 × 7 × 2 | Center of the base | `Graybox_Screen`, the display. Set buds on the platform at **2.3 cm** up |
+| 9. The bags | `Products/SM_Baggie_Empty`, `Products/SM_Baggie_Filled` | 7.5 × 10 | Center of the base | `Graybox_Label` on the filled bag, for the product's name (feature 10) |
+| 11. The phone | `UI/SM_Phone` | 7.2 × 15 × 0.8 | Center of the back | `Graybox_Screen` with 0 to 1 UVs, for the phone widget |
+| 12 and 14. Cash | `Economy/SM_Cash_Bill`, `Economy/SM_Cash_Fold` | 15.6 × 6.6, 7.8 × 6.6 | Center of the base | |
+| 14. The cash jar | `Economy/SM_CashJar`, `Economy/SM_CashJar_Fill` | 9.5 wide, 15.6 tall | Center of the base. Put the fill at the jar's pivot and scale it on Z from 0 (empty) to 1 (full) | `Graybox_Glass` |
+
+Every surface has UVs in meters, so a grid texture shows true scale. Props that share a slot name share one material in Unreal, which is the "one master material" idea from the plan.
+
+### Built in Unreal instead
+
+- **The room**: floor, walls, ceiling, closet, window opening, mattress, counter, fridge and table. Plain boxes are quick to place in Unreal and are the exercise in week 3 of the learning guide. The door model above fits that guide's 100 × 215 cm opening.
+- **The plant's growth between stages**: the Blueprint swaps the stage model and scales it with the simulation's size.
+- **Words**: the product name on the bag label, the phone's texts and the clock's numbers are typed in Unreal, never baked into a picture.
+
+## Importing into Unreal
+
+Do this when the feature that uses an asset is being built, not all at once.
+
+**Sounds**
+
+1. In the Content Drawer, open the matching folder, such as `Content/FeloniousActivity/Growing/`.
+2. Drag the WAV files from your file manager into it. Each becomes a Sound Wave with the same name.
+3. Open `SW_PourWater_Loop` and tick **Looping**.
+4. For sounds with takes (`_01`, `_02`…), make a MetaSound so repeats don't grate: right-click → **Audio → MetaSound Source**, name it like `MS_Snip`, add a **Random Get (WaveAsset:Array)** node holding the takes, and feed it into a **Wave Player (Mono)** that goes to the output.
+
+To check: click a sound's play button in the Content Drawer. Each one should be clean at the start and end with no click, and all of them about equally loud.
+
+**Models**
+
+1. Drag the `.glb` file into the matching Content folder and keep the import dialog's defaults. The gray-box materials come in with it.
+2. Open the mesh. The viewport's **Approx Size** should match the size in the table above. If it's 100 times too small or big, tell Claude.
+3. For anything you pick up or bump into, add collision in the mesh editor: **Collision → Add Box Simplified Collision**.
+4. If a model comes in facing the wrong way, rotate it where you place it. Sizes and pivots are what matter.
+
+To check: drag the model into `L_Studio` next to a placed **Player Start** and see that it sits on the floor (or hangs from its top, for the lamp and its cord) at a believable size.
+
+**The plant's droop (for feature 5).** The plant models store a droop weight in their vertex color's alpha: 0 where a leaf meets the stem, rising toward the tip. In the plant's leaf material, multiply **Vertex Color**'s A pin by itself, multiply that by a Scalar Parameter `DroopCm`, and plug it into the Z of **World Position Offset** as a negative number. Then `DroopCm` from 0 to 15 takes the leaves from perky to wilted, and the simulation's stress can drive it. If the leaves don't move, reimport the plant with **Vertex Color Import Option** set to **Replace**.
+
+## The asset log and Steam
+
+[`asset-log.csv`](asset-log.csv) has one row per file: what made it, the prompt or recipe, the date, the plan it was made on and an ID. The scripts keep their own rows up to date, and any file from ElevenLabs or Meshy gets a row by hand. It proves each generated file came from a paid month, and it's where the Steam content survey's AI disclosure gets written from at stage 4.
+
+The files here come from code in this repository, so committing them to a public repository gives away nothing that isn't already public. The plan's rule still stands for paid generators: **switch the repository to private before the first ElevenLabs or Meshy file is committed.**

@@ -45,6 +45,7 @@ FeloniousActivity/
 ├── Content/          Game assets (stored with Git LFS)        │ added when the Unreal
 ├── Source/           C++ game code                            │ project is created
 ├── FeloniousActivity.uproject                                 ┘
+├── SourceArt/        Sounds and models to import into Content/, with the asset log
 ├── docs/             Roadmap, content rules, guides and patch notes
 ├── Tools/            Helper scripts: open the editor, build, repo checks, changelog drafts
 ├── CHANGELOG.md      Every notable change, newest first

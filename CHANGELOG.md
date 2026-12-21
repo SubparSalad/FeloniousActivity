@@ -19,3 +19,4 @@ Changes collect under **Unreleased** until a build is made. Then that heading be
 - `CLAUDE.md` with the game's rules, so every Claude Code session starts from the same decisions.
 - Native Linux setup for CachyOS: a setup guide for the Linux Unreal Editor, Vulkan and VS Code, and helper scripts to open the editor, build the C++ code, refresh project files and add an app launcher.
 - Issue forms for bugs and ideas, a pull request checklist, and an automatic check that keeps large files in Git LFS and temporary Unreal folders out of the repository.
+- Version one's placeholder sounds and gray-box models, made from code for free: the phone buzz, pouring water, snipping, the scale, sealing a bag, each regular's own knock and counting cash, plus the plant at four growth stages and the props you use (pot, lamp, watering can, tray, scissors, scale, bags, cash jar, phone, wall clock and front door). They're in `SourceArt/`, ready to import as each feature is built.
