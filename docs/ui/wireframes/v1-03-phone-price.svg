@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1524" viewBox="0 0 1920 1524">
+<title>3. Phone: your price</title>
+<rect width="1920" height="1524" fill="#f7f6f2"/>
+<text x="40" y="60" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="40" font-weight="700" fill="#1d1f23">3.  Phone: your price</text>
+<text x="1880" y="60" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" fill="#4b5059" text-anchor="end">Version 1  ·  WBP_PhonePrice</text>
+<g transform="translate(0,96)">
+<rect width="1920" height="1080" fill="#30343b"/>
+<rect x="0" y="760" width="1920" height="320" rx="6" fill="#464c56" stroke="#6f7784" stroke-width="2"/>
+<text x="10" y="786" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="400" fill="#a3abb7" text-anchor="start" font-style="italic">Table (blurred behind the phone)</text>
+<rect x="0" y="0" width="1920" height="1080" rx="0" fill="#000" stroke="none" stroke-width="2" opacity="0.5"/>
+<rect x="690" y="40" width="540" height="1000" rx="56" fill="#0b0c0f" stroke="#3d424b" stroke-width="3"/>
+<rect x="708" y="58" width="504" height="964" rx="42" fill="#1a1d23" stroke="none" stroke-width="2"/>
+<rect x="900.0" y="70" width="120" height="26" rx="13" fill="#0b0c0f" stroke="none" stroke-width="2"/>
+<text x="742" y="110" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="600" fill="#f3f1ec" text-anchor="start">10:05 AM</text>
+<text x="1178" y="110" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#a7adb6" text-anchor="end">Thu · Day 4</text>
+<text x="742" y="168" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="30" font-weight="700" fill="#f3f1ec" text-anchor="start">‹  Price</text>
+<line x1="708" y1="192" x2="1212" y2="192" stroke="#2a2e35" stroke-width="2"/>
+<text x="960.0" y="258" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="400" fill="#a7adb6" text-anchor="middle">Your price per gram</text>
+<text x="960.0" y="358" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="96" font-weight="700" fill="#f3f1ec" text-anchor="middle">$10.00</text>
+<text x="960.0" y="398" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#6b7280" text-anchor="middle">Now: $9.00</text>
+<rect x="758" y="438" width="404" height="10" rx="5" fill="#3a3f47" stroke="none" stroke-width="2"/>
+<rect x="758" y="438" width="93.23076923076928" height="10" rx="5" fill="#f2b134" stroke="none" stroke-width="2"/>
+<circle cx="851.2307692307693" cy="443" r="20" fill="#f3f1ec" stroke="#f2b134" stroke-width="4"/>
+<text x="758" y="488" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="400" fill="#6b7280" text-anchor="start">$4</text>
+<text x="1162" y="488" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="400" fill="#6b7280" text-anchor="end">$30</text>
+<rect x="758" y="518" width="90" height="64" rx="10" fill="#2a2e35" stroke="#5c636e" stroke-width="2"/>
+<text x="782" y="562.24" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="34" font-weight="600" fill="#f3f1ec" text-anchor="start">−</text>
+<rect x="1072" y="518" width="90" height="64" rx="10" fill="#2a2e35" stroke="#5c636e" stroke-width="2"/>
+<text x="1096" y="562.24" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="34" font-weight="600" fill="#f3f1ec" text-anchor="start">+</text>
+<text x="960.0" y="560" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="400" fill="#6b7280" text-anchor="middle">25¢ a step</text>
+<text x="748" y="618" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="700" fill="#a7adb6" text-anchor="start">A bag at this price</text>
+<text x="1172" y="618" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="700" fill="#6b7280" text-anchor="end">On the street</text>
+<text x="748" y="668" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="400" fill="#f3f1ec" text-anchor="start">A gram · 1 g</text>
+<text x="1048" y="668" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="700" fill="#f3f1ec" text-anchor="end">$10</text>
+<text x="1172" y="668" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="400" fill="#6b7280" text-anchor="end">$12</text>
+<text x="748" y="724" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="400" fill="#f3f1ec" text-anchor="start">An eighth · 3.5 g</text>
+<text x="1048" y="724" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="700" fill="#f3f1ec" text-anchor="end">$35</text>
+<text x="1172" y="724" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="400" fill="#6b7280" text-anchor="end">$35</text>
+<text x="748" y="780" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="400" fill="#f3f1ec" text-anchor="start">A quarter · 7 g</text>
+<text x="1048" y="780" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="700" fill="#f3f1ec" text-anchor="end">$70</text>
+<text x="1172" y="780" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="400" fill="#6b7280" text-anchor="end">$65</text>
+<rect x="748" y="824" width="424" height="70" rx="10" fill="#3b4048" stroke="#f2b134" stroke-width="4"/>
+<text x="772" y="868.36" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="600" fill="#f3f1ec" text-anchor="start">Set price</text>
+<text x="960.0" y="924" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="400" fill="#6b7280" text-anchor="middle">Applies to the next knock</text>
+<line x1="708" y1="952" x2="1212" y2="952" stroke="#2a2e35" stroke-width="2"/>
+<rect x="732" y="968" width="46" height="34" rx="6" fill="#f3f1ec" stroke="none" stroke-width="2"/>
+<text x="755.0" y="991.12" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="700" fill="#26221c" text-anchor="middle">Esc</text>
+<text x="786" y="992" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#6b7280" text-anchor="start">/</text>
+<rect x="802" y="968" width="34" height="34" rx="17" fill="#2a2e35" stroke="#f3f1ec" stroke-width="2"/>
+<text x="819.0" y="991.12" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="700" fill="#f3f1ec" text-anchor="middle">B</text>
+<text x="848" y="992" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#f3f1ec" text-anchor="start">Back</text>
+<rect x="938" y="968" width="65" height="34" rx="6" fill="#f3f1ec" stroke="none" stroke-width="2"/>
+<text x="970.5" y="991.12" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="700" fill="#26221c" text-anchor="middle">Wheel</text>
+<text x="1011" y="992" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#6b7280" text-anchor="start">/</text>
+<rect x="1027" y="968" width="65" height="34" rx="17" fill="#2a2e35" stroke="#f3f1ec" stroke-width="2"/>
+<text x="1059.5" y="991.12" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="700" fill="#f3f1ec" text-anchor="middle">D-pad</text>
+<text x="1104" y="992" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#f3f1ec" text-anchor="start">Change</text>
+<circle cx="1252" cy="348" r="22" fill="#e0457b" stroke="#fff" stroke-width="3"/>
+<text x="1252" y="357" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+<circle cx="1252" cy="448" r="22" fill="#e0457b" stroke="#fff" stroke-width="3"/>
+<text x="1252" y="457" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+<circle cx="1252" cy="550" r="22" fill="#e0457b" stroke="#fff" stroke-width="3"/>
+<text x="1252" y="559" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+<circle cx="668" cy="724" r="22" fill="#e0457b" stroke="#fff" stroke-width="3"/>
+<text x="668" y="733" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">4</text>
+<circle cx="1252" cy="724" r="22" fill="#e0457b" stroke="#fff" stroke-width="3"/>
+<text x="1252" y="733" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">5</text>
+<circle cx="1252" cy="859" r="22" fill="#e0457b" stroke="#fff" stroke-width="3"/>
+<text x="1252" y="868" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">6</text>
+<rect width="1920" height="1080" fill="none" stroke="#1d1f23" stroke-width="4"/>
+</g>
+<text x="40" y="1232" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="700" fill="#1d1f23">Key: gray boxes are 3D objects in the room; dark panels and white text are on screen.</text>
+<circle cx="58.0" cy="1270" r="16" fill="#e0457b"/>
+<text x="58.0" y="1277" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+<text x="88.0" y="1278" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">The big number is what you are about to set. Under it is the price the</text>
+<text x="88.0" y="1308" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">server has now (PricePerGramUSD in the economy view).</text>
+<circle cx="58.0" cy="1346" r="16" fill="#e0457b"/>
+<text x="58.0" y="1353" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+<text x="88.0" y="1354" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">Slider limits: PlayerMinPricePerGramUSD and PlayerMaxPricePerGramUSD in</text>
+<text x="88.0" y="1384" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">DT_GameRules ($4 and $30 in VersionOne). The step size should live in</text>
+<text x="88.0" y="1414" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">the same table.</text>
+<circle cx="58.0" cy="1452" r="16" fill="#e0457b"/>
+<text x="58.0" y="1459" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+<text x="88.0" y="1460" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">Minus and plus move one step. The mouse wheel, D-pad left and right, or</text>
+<text x="88.0" y="1490" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">LB and RB for a dollar, do the same.</text>
+<circle cx="998.0" cy="1270" r="16" fill="#e0457b"/>
+<text x="998.0" y="1277" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">4</text>
+<text x="1028.0" y="1278" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">Bag prices come from the economy's BagPriceUSD for each bag size in</text>
+<text x="1028.0" y="1308" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">DT_PackageSizes, in whole dollars, as cash changes hands.</text>
+<circle cx="998.0" cy="1346" r="16" fill="#e0457b"/>
+<text x="998.0" y="1353" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">5</text>
+<text x="1028.0" y="1354" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">Street prices: StreetPriceUSD in DT_PackageSizes, as a hint for new</text>
+<text x="1028.0" y="1384" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">players. It never shows what a regular will pay: finding that out is</text>
+<text x="1028.0" y="1414" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">the game.</text>
+<circle cx="998.0" cy="1452" r="16" fill="#e0457b"/>
+<text x="998.0" y="1459" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">6</text>
+<text x="1028.0" y="1460" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">Set price sends one request to the server (SetPricePerGram). The screen</text>
+<text x="1028.0" y="1490" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">shows the server's answer, which is clamped to the limits.</text>
+</svg>

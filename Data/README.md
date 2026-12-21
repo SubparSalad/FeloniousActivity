@@ -106,6 +106,8 @@ A new heat event, witness (`NoticedBy`) or response (`ResponseEvent`) needs code
 
 These are the targets from [docs/one-room-demo.md](../docs/one-room-demo.md) and what the simulations say about them. The first-week numbers come from the selling model's test, which plays 100 first weeks with the real plant model (`VersionOne` rules, Short Notice under the starter lamp), from planting to the morning after rent. `bash Tools/test-sim.sh` prints them again after any change to these tables.
 
+To see what a number does before changing it, `bash Tools/balance-sweep.sh` plays the same first week with each of the main numbers moved up and down, alone and in pairs, and writes the results to [docs/balance/week-one.md](../docs/balance/week-one.md) and an interactive page. `bash Tools/balance-sweep.sh --try GrowSpeed=24 --try FirstText=4` tries one mix of numbers. The numbers it moves are listed in `Tools/balance/levers.csv`; add a row there to sweep another one.
+
 | Target | What the numbers give |
 | --- | --- |
 | First sale in the first 30 to 45 minutes | Days are 15 minutes. If you sleep at 10 p.m., each day is about 9½ minutes of play. A well-kept plant ripens late on day 4, after the evening knocks, so the first sale lands on the evening of day 5 in every run: about 44 to 46 minutes in, at the top of the target. Until then the regulars' order texts can't be filled. The week-long playthrough test found that moving each regular's `FirstDay` to 4 cuts those turned-down texts from about 9 to 3 without changing the cash at the end of the week. |

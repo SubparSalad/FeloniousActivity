@@ -49,7 +49,7 @@ The game is built so the server decides everything, even in solo play (see [CLAU
 - Try the **same thing at the same moment** in both windows, such as both grabbing the can.
 - **Slow the connection down.** Your two windows talk instantly; a friend over the internet won't. In **Edit → Editor Preferences → Level Editor → Play**, under **Multiplayer Options**, turn on **Network Emulation** and pick a bad profile. Turn it off when you're done.
 
-Epic's [Play In Editor multiplayer options](https://dev.epicgames.com/documentation/en-us/unreal-engine/play-in-editor-multiplayer-options-in-unreal-engine) page covers the rest.
+Epic's [Play In Editor multiplayer options](https://dev.epicgames.com/documentation/en-us/unreal-engine/play-in-editor-multiplayer-options-in-unreal-engine) page covers the rest. The [multiplayer plan](../multiplayer.md#every-features-network-check) lists what to check for each feature, and the [mistakes that catch beginners](../multiplayer.md#beginner-mistakes-in-unreal-replication-and-how-to-avoid-them) with what each looks like on screen.
 
 ## A checklist for any feature
 
