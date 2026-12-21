@@ -25,7 +25,7 @@ Every line is in [the demo script](demo-script.md), and the tables behind it are
 | **Plumber**, the contact | 38 | All lowercase, numbered rules. Friendly until money is late. Had a student before Ash. | v3 |
 | **Mom**, on the phone | 44 | Warm, proud, funny, tired. Mostly voicemails, because Ash doesn't pick up. | v5 |
 
-Bit parts: **Sal** the real plumber, **Tobes** (Kai's too-curious plus-one), **Marjorie** (Lenny's sister), **Mitch** (a buyer with too many tells), **Deputy Coombs**, **Ms. Varga** (the county building inspector), **Wren** (Nadia's bartender friend), an unknown number, and **R.**, who lived in 4B before Ash. Everyone is an adult.
+Bit parts: **Sal** the real plumber, **Tobes** (Kai's too-curious plus-one), **Marjorie** (Lenny's sister), **Mitch** (a buyer with too many tells), **Deputy Coombs**, **Ms. Varga** (the county building inspector), **Wren** (Nadia's bartender friend), an unknown number, the **old job** (an automated phone line that still calls), and **R.**, who lived in 4B before Ash. Everyone is an adult.
 
 ## How it unfolds
 
@@ -50,7 +50,7 @@ The story is built from events, not a fixed clock, so it bends to whatever the g
 ## Threads that pay off
 
 - **Plumber's last student.** The eviction notice taped inside the closet says *TELL PLUMBER*, crossed out. R.'s note under the floorboard says *Pay him early.* Plumber mentions a student who "wasn't on time." The rival's note says *finish your little semester.* An evicted Ash leaves a note of their own, and the cycle goes on.
-- **Lenny.** Funny at the start, on credit by the middle, and by the end his sister is texting from his phone. Ash decides whether to keep selling to him on the book. The game never laughs at him.
+- **Lenny.** Funny at the start, on credit by the middle, and by the end his sister is texting from his phone. One night he forgets his own knock, because he sold his tools for a bag. Ash decides whether to sell to him that night, and whether to keep selling to him on the book. The game never laughs at him.
 - **Doreen.** Treat her kindly and she warns Ash about patrol cars. Brush her off and she counts the visitors and circles *FREQUENT SHORT VISITS* on the sheriff's flyer.
 - **Mom.** She never asks for money. She asks what the job is. Every answer Ash can give is a lie, and in the moving-up ending she's going to ask again on Sunday.
 
@@ -83,6 +83,20 @@ Version two, *Someone is watching*, adds heat: the neighbor, the landlord at the
 - **The day's summary.** Each close call gets a line, and so does heat rising or falling.
 
 Still to write for version two: a break-in when the lock is cheap (#154). Holding Plumber's package (#301) is in the demo plan's version two but needs Plumber, who arrives in version three, so its scenes are marked v4.
+
+## What version three needs
+
+Version three, *Customers who remember*, makes the regulars people who were there last time. Its test is that a regular acts differently on day 5 because of day 2, so the story's job is to make the difference easy to hear. How each piece starts is in [How remembering plays](../../Data/Story/README.md#how-remembering-plays).
+
+- **They bring it up.** Shorted, stood up, sent home, ignored, charged more, given credit, made sick: each regular has their own line for each one, at the door and by text, and it sounds different depending on whether they've gone wary or loyal. The same light bag gets *"I'm bringing the scale. I've named it Justice"* from Lenny, *"I only assume once"* from Nadia, and *"Does it happen a lot? To everyone, or just me?"* from Tobes.
+- **They're each hurt in their own way.** Lenny forgives and hopes. Kai jokes until he doesn't. Nadia keeps records. Tobes asks questions, loudly, in the hallway. Wren apologizes for something you did to her.
+- **They talk to each other.** Short Lenny and Kai hears about it at the bus stop the next morning. Short Wren and it's Nadia who texts. Treat them well and that travels too, more quietly.
+- **Two friends of friends.** Kai brings Tobes, who asks too much, pays with a fake bill and looks embarrassed in the wrong places. Nadia sends Wren, who has an index card of rules and is a little afraid of Nadia.
+- **Lenny's bad night.** On day 8 he describes an old photo to a voicemail: him with the bus crew, holding a wrench. After day 10 he turns up having sold the wrenches. Water and a phone call to his sister, a no, or a sale: all three work, the sale pays the same as any other night, and each has its own morning after.
+- **The old job calls.** The warehouse that replaced Ash and Kai with a robot leaves two automated voicemails. The second offers a job: assistant to the robot.
+- **Plumber's new rules.** Seven: bad product is worse than no product. Eight: a regular is rent that knocks. He also explains the calendar, the notebook and why a customer in the hallway is a problem.
+- **The notebook.** Ash's own words about what each regular will remember, so a player can look back and see why Nadia went cold.
+- **Goodbyes.** A regular whose trust runs out doesn't vanish. They say goodbye, once, in character.
 
 ## Decisions for the director
 
