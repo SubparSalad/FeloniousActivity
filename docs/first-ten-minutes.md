@@ -4,7 +4,7 @@ How version one of the one-room demo teaches itself: what the player sees when t
 
 Nothing here is a feature of its own. Each piece goes in with the build-order feature it belongs to ([what this adds to the build order](#what-this-adds-to-the-build-order)). Version one has no tutorial texts: Plumber's lessons by text (#217) and the short goal list (#220) arrive in version 3 and sit on top of this design, which stays the fallback underneath them.
 
-**Who owns what.** This page covers *how* things are taught. *When* things happen (grow speed, when the regulars first text, anything added to fill the opening days) belongs to the pacing work in [Fix the quiet opening days](https://claude.ai/code/project/chan_015x7V93tZq3mJE9Bd72uo1S?thread=cmsg_015x7V93tZq3mJE9Bd72uo1SNpcPJVPKRXN2jR5XBNDk83). Every beat below starts from a game event, not a clock time, so it survives that tuning. The room's measurements come from the room layout, the screens from the [screens spec](ui/README.md), and the networking from the multiplayer plan; where those differ from this page, they win.
+**Who owns what.** This page covers *how* things are taught. *When* things happen (grow speed, when the regulars first text, anything added to fill the opening days) belongs to the pacing work in [Fix the quiet opening days](https://claude.ai/code/project/chan_015x7V93tZq3mJE9Bd72uo1S?thread=cmsg_015x7V93tZq3mJE9Bd72uo1SNpcPJVPKRXN2jR5XBNDk83). Every beat below starts from a game event, not a clock time, so it survives that tuning. The room's measurements come from the room layout, the screens from the [screens spec](ui/README.md), and the networking from the [multiplayer plan](multiplayer.md); where those differ from this page, they win.
 
 ## The short version
 
@@ -198,7 +198,7 @@ Every number in this table belongs in a data table (proposed: `DT_Onboarding`, v
 
 ## A second player
 
-This section follows the multiplayer plan (`docs/multiplayer.md`, in [PR 27](https://github.com/SubparSalad/FeloniousActivity/pull/27)), which owns the networking and has the join flow, the late-join catch-up, per-player hints and the start points in detail. Where the two differ, the plan wins.
+This section follows the [multiplayer plan](multiplayer.md), which owns the networking and has the join flow, the late-join catch-up, per-player hints and the start points in detail. Where the two differ, the plan wins.
 
 **In version one,** the only second player is the editor's two-player test (Play As Listen Server). Player 2 spawns at a second start point inside the front door, tagged `Guest`. The game mode picks the start by tag, because the default puts each player at a random free start. Player 2's first frame looks down the room at player 1 and the lit closet.
 
