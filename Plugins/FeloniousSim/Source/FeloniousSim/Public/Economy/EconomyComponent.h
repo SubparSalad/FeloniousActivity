@@ -120,6 +120,15 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Economy")
 	float SetPricePerGram(float PricePerGramUSD);
 
+	/**
+	 * Version 3: brings a regular's friend (a DT_Customers row with Referred By set) in now, for a
+	 * story scene, as if their friend had just sent them. A Referred event with no line follows (the
+	 * scene has its own words); the friend's first text comes from tomorrow at the earliest. Returns
+	 * false, changing nothing, before version 3, or if they were already sent. Server only.
+	 */
+	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Economy|Regulars")
+	bool IntroduceFriend(FName Friend);
+
 	/** Accepts or declines a texted order. Returns false if no such order is waiting for an answer. Server only. */
 	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Economy")
 	bool AnswerOrder(int32 OrderId, bool bAccept);

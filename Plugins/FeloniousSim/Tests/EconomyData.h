@@ -323,6 +323,8 @@ namespace SimTest
 			Out.ReferralAtFullTrust = Float("ReferralAtFullTrust");
 			Out.ReferralTrustShare = Float("ReferralTrustShare");
 			Out.CreditFromTrust = Float("CreditFromTrust");
+			Out.WaryBelowStart = Float("WaryBelowStart");
+			Out.LoyalAboveStart = Float("LoyalAboveStart");
 		}
 		if (!bFoundTrustRules)
 		{

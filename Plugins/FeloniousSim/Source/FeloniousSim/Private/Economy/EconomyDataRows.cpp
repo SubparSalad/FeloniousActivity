@@ -14,6 +14,9 @@ static_assert(static_cast<uint8>(EEconomyEventType::SaleCompleted) == static_cas
 static_assert(static_cast<uint8>(EEconomyEventType::DayEnded) == static_cast<uint8>(EconomySim::EEventType::DayEnded), "EEconomyEventType must match EconomySim::EEventType");
 static_assert(static_cast<uint8>(EEconomyEventType::WaitingAtDoor) == static_cast<uint8>(EconomySim::EEventType::WaitingAtDoor), "EEconomyEventType must match EconomySim::EEventType");
 static_assert(static_cast<uint8>(EEconomyEventType::Remembered) == static_cast<uint8>(EconomySim::EEventType::Remembered), "EEconomyEventType must match EconomySim::EEventType");
+static_assert(static_cast<uint8>(EEconomyEventType::StoppedTexting) == static_cast<uint8>(EconomySim::EEventType::StoppedTexting), "EEconomyEventType must match EconomySim::EEventType");
+static_assert(static_cast<uint8>(EEconomyTrustLevel::Wary) == static_cast<uint8>(EconomySim::ETrustLevel::Wary), "EEconomyTrustLevel must match EconomySim::ETrustLevel");
+static_assert(static_cast<uint8>(EEconomyTrustLevel::Loyal) == static_cast<uint8>(EconomySim::ETrustLevel::Loyal), "EEconomyTrustLevel must match EconomySim::ETrustLevel");
 static_assert(static_cast<uint8>(EEconomyOfferResult::NotAtDoor) == static_cast<uint8>(EconomySim::EOfferResult::NotAtDoor), "EEconomyOfferResult must match EconomySim::EOfferResult");
 static_assert(static_cast<uint8>(EEconomyOfferResult::WalkedAway) == static_cast<uint8>(EconomySim::EOfferResult::WalkedAway), "EEconomyOfferResult must match EconomySim::EOfferResult");
 static_assert(static_cast<uint8>(EProductGrade::Shake) == static_cast<uint8>(PlantSim::EGrade::Shake), "EProductGrade must match PlantSim::EGrade");
@@ -213,6 +216,8 @@ namespace EconomyRows
 			Out.ReferralAtFullTrust = TrustRules->ReferralAtFullTrust;
 			Out.ReferralTrustShare = TrustRules->ReferralTrustShare;
 			Out.CreditFromTrust = TrustRules->CreditFromTrust;
+			Out.WaryBelowStart = TrustRules->WaryBelowStart;
+			Out.LoyalAboveStart = TrustRules->LoyalAboveStart;
 
 			for (const TPair<FName, const FTrustEventRow*>& Pair : RowsInVersion<FTrustEventRow>(TrustEvents, RowsVersion))
 			{
@@ -266,6 +271,7 @@ namespace EconomyRows
 		case ELine::CreditRefused: return TEXT("CreditRefused");
 		case ELine::Referral:      return TEXT("Referral");
 		case ELine::Tip:           return TEXT("Tip");
+		case ELine::StopsTexting:  return TEXT("StopsTexting");
 		case ELine::None:
 		default:                  return NAME_None;
 		}
