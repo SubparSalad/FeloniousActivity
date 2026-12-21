@@ -2,21 +2,25 @@
 
 Every number you tune in the one-room demo lives in this folder: prices, rent, customers, gear and heat. Each CSV file becomes one Unreal **data table** (the `DT_` files), so you change the game by changing a number here and reimporting, with no code. The CSV files are the source of truth: edit them here, not inside Unreal.
 
-The C++ row structs that Unreal needs to read these files, with a one-line meaning and unit for every column, are in [row-structs.md](row-structs.md).
+The C++ row structs that Unreal needs to read these files, with a one-line meaning and unit for every column, are in [row-structs.md](row-structs.md). The structs of tables a simulation reads (the game rules, the economy tables and the plant tables) live in the Felonious Sim plugin next to the code that reads them; row-structs.md links to them.
 
 ## What's here
 
 | File | What it holds | Rows in version one | Rows later |
 | --- | --- | --- | --- |
-| [Core/DT_GameRules.csv](Core/DT_GameRules.csv) | Whole-game numbers: day length, starting cash, the starter strain, your price limits, eviction. One row per preset. | `VersionOne` | `FullDemo` |
-| [Economy/DT_Customers.csv](Economy/DT_Customers.csv) | Who buys: name, age, job, usual order, what they pay, how far they haggle, how much a light bag bothers them, budget and payday. | Lenny, Kai, Nadia | Undercover (v2), Stranger and Referral (v3) |
+| [Core/DT_GameRules.csv](Core/DT_GameRules.csv) | Whole-game numbers: day length, starting cash, the starter strain, your price limits and starting price, when order texts and knocks come, how long a customer waits at the door, eviction. One row per preset. | `VersionOne` | `FullDemo` |
+| [Crafting/DT_Recipes.csv](Crafting/DT_Recipes.csv) | What you can make: inputs, output, the station and tool it needs, how long it takes and how much practice it gives. | Trim by hand, Bag it | Floorboard stash (v2), smell-proof bags (v4), noodles (v5) |
+| [Crafting/DT_RecipeSteps.csv](Crafting/DT_RecipeSteps.csv) | Each recipe's hands-on steps: the number you aim for, how close counts as perfect, and what happens if you overdo it. | 2 steps | 4 more (v2 to v5) |
+| [Crafting/DT_CraftItems.csv](Crafting/DT_CraftItems.csv) | Things recipes use and make that aren't gear: buds, baggies, sealed bags, trim. | 4 items | 4 more (v2 to v5) |
+| [Crafting/DT_CraftRules.csv](Crafting/DT_CraftRules.csv) | Handful, pinch and crumb sizes on the scale, and how skill grows. One row per preset, named by `DT_GameRules`. | `VersionOne` | `Demo`, `Standard` |
+| [Economy/DT_Customers.csv](Economy/DT_Customers.csv) | Who buys: name, age, job, usual order, what they pay, how far they haggle and how likely they walk if you hold your price, how much a light bag bothers them, budget and payday. | Lenny, Kai, Nadia | Undercover (v2), Stranger and Referral (v3) |
 | [Economy/DT_PackageSizes.csv](Economy/DT_PackageSizes.csv) | Bag sizes customers order, with the going street price of each. | Gram, Eighth, Quarter | Half (v2), Ounce (v4) |
 | [Economy/DT_GradePrices.csv](Economy/DT_GradePrices.csv) | How much each quality grade multiplies the price. | Good | Exotic, Loud, Mids, Shake (v4) |
 | [Economy/DT_Seeds.csv](Economy/DT_Seeds.csv) | Strains as the shop sells them: name, price, seller, smell family. | Short Notice | Quiet Neighbor, Rent Party, Bagseed (v4) |
 | [Economy/DT_Bills.csv](Economy/DT_Bills.csv) | Bills on a schedule. | Rent | Electricity (v2) |
 | [Economy/DT_TrustEvents.csv](Economy/DT_TrustEvents.csv) | How each thing you do changes a customer's trust and word of mouth. | none | 13 events (v3) |
-| [Growing/DT_Equipment.csv](Growing/DT_Equipment.csv) | Every item of gear: the starter kit, room items and upgrades, with price, power, noise, light and smell numbers. | 9 starter items | 5 in v2, 12 in v4 |
-| [Heat/DT_HeatEvents.csv](Heat/DT_HeatEvents.csv) | What raises heat, by how much, and how fast it fades. | none | 14 events (v2) |
+| [Growing/DT_Equipment.csv](Growing/DT_Equipment.csv) | Every item of gear: the starter kit, room items and upgrades, with price, power, noise, light and smell numbers. Crafting stations and tools are rows here too. | 10 starter items | 7 in v2, 12 in v4, 1 in v5 |
+| [Heat/DT_HeatEvents.csv](Heat/DT_HeatEvents.csv) | What raises heat, by how much, and how fast it fades. Crafting hazards are rows here too. | none | 15 events (v2), 1 (v5) |
 | [Heat/DT_HeatLevels.csv](Heat/DT_HeatLevels.csv) | Heat bands from Calm to Raided and what each one can set off. | none | 6 levels (v2) |
 
 Two more groups of tables join this folder from other parts of the work:
@@ -32,7 +36,7 @@ The one-room demo is built in six versions ([docs/one-room-demo.md](../docs/one-
 - The game loads the preset's row, then only the rows of other tables whose `Version` is at or below the preset's `DemoVersion`.
 - In any column, 0 means "not used in this preset". For example `VersionOne` has `FrontedDebtUSD` 0, because the shady contact arrives in version 4.
 
-Version one uses 19 rows in all: the `VersionOne` rules, three regulars, three bag sizes, the Good grade, Short Notice seeds, rent and nine starter items.
+Version one uses 29 rows in all: the `VersionOne` rules, three regulars, three bag sizes, the Good grade, Short Notice seeds, rent and ten starter items, plus nine crafting rows (the `VersionOne` crafting rules, four items, and the two recipes with one step each).
 
 ## Import a table into Unreal
 
@@ -47,6 +51,10 @@ Do this once per table, after the row structs from [row-structs.md](row-structs.
 | CSV | Row struct |
 | --- | --- |
 | `DT_GameRules` | `GameRulesRow` |
+| `DT_CraftItems` | `CraftItemRow` |
+| `DT_Recipes` | `RecipeRow` |
+| `DT_RecipeSteps` | `RecipeStepRow` |
+| `DT_CraftRules` | `CraftRulesRow` |
 | `DT_Customers` | `CustomerRow` |
 | `DT_PackageSizes` | `PackageSizeRow` |
 | `DT_GradePrices` | `GradePriceRow` |
@@ -72,7 +80,7 @@ To test a change in the editor: set `RealMinutesPerGameDay` in the `VersionOne` 
 - **Text with a comma** goes in double quotes: `"Fabric pot, 11 L"`.
 - **Any editor works.** VS Code is fine. In a spreadsheet such as LibreOffice Calc (`sudo pacman -S libreoffice-fresh`), save as CSV with UTF-8 and commas, and quote text cells.
 - **Check before you import:** `python3 Tools/check-data.py`. It catches wrong column names, empty or badly typed cells, references to missing rows, customers under 18, and other mistakes, and says how to fix each one. `bash Tools/check-repo.sh` runs it too, and so does GitHub on every push.
-- **Adding a column** means changing the CSV, the row struct in [row-structs.md](row-structs.md) (and in `Source/`), and the table's entry in `Tools/check-data.py`, all in the same commit.
+- **Adding a column** means changing the CSV, its row struct (see [row-structs.md](row-structs.md) for where it lives), and the table's entry in `Tools/check-data.py`, all in the same commit.
 
 ## How the numbers were chosen
 
@@ -84,19 +92,22 @@ Numbers start from real-world figures, then get bent so the game feels right. Th
 
 **Gear.** Prices sit a little under 2026 retail prices for similar budget gear (100 watt LED panels for about $90 to $150, a 4-inch fan and carbon filter kit for about $68 that draws 28 watts at about 30 dB), rounded, with invented brands. `LightOutput` is the share of the light a flowering plant wants: the cheap starter lamp gives about a third, so the first upgrade feels like a real jump.
 
-**Customers.** The three regulars cover the three buying habits (heavy, regular, occasional) and three kinds of judge: Lenny cares about weight, Kai about a fair deal, Nadia about smell and looks. Budgets let each one afford their usual order most weeks, except Lenny, whose money runs out before payday on purpose: in version 3 he asks for credit. Every customer is an adult, aged 26 to 58.
+**Customers.** The three regulars cover the three buying habits (heavy, regular, occasional) and three kinds of judge: Lenny cares about weight, Kai about a fair deal, Nadia about smell and looks. Budgets let each one afford their usual order most weeks, except Lenny, whose money runs out before payday on purpose: in version 3 he asks for credit. If you hold your price at a customer's haggle limit, Lenny walks 1 time in 10, Kai 1 in 4 and Nadia 2 in 5 (`WalkAwayChanceAtLimit`): the less someone depends on you, the readier they are to leave. Just above their usual price the risk is close to nothing. Every customer is an adult, aged 26 to 58.
 
-**Heat.** Tuned with a simple model of a 14-day run. An unfiltered Rent Party grow peaks around 44 near harvest (People are talking: an inspection notice). The fan and carbon filter keep it near 22. Quiet Neighbor peaks near 24 and Short Notice near 30. Two sales to the undercover buyer push heat to about 60, where patrols slow down outside. A raid needs several mistakes stacked together, so one bad call is a warning, not a game over.
+**Heat.** First tuned with a simple model of a 14-day run, then measured with the real plant and heat models (`bash Tools/test-sim.sh` plays 14-day runs with the demo's customers). An unfiltered Rent Party grow peaks at about 36 just after harvest (People are talking: an inspection notice, no patrol). The fan and carbon filter keep it near 13. Quiet Neighbor peaks near 18 and Short Notice near 22. Two sales to the undercover buyer push heat to about 60, where patrols slow down outside; one sale stops at about 48, just short of that. An unfiltered Rent Party with those two sales reaches about 81, and the police knock in about a third of such runs. A raid needs several mistakes stacked together, so one bad call is a warning, not a game over. The tests check these as bands (for example "below People are talking"), so retuning a number only fails a test when it moves a run into another band.
+
+A new heat event, witness (`NoticedBy`) or response (`ResponseEvent`) needs code before it does anything, so adding one is a job for Claude: its name goes into the heat model and into `HEAT_EVENTS`, `WITNESSES` or `RESPONSES` in `Tools/check-data.py`.
 
 ## Tuning checks
 
-These are the targets from [docs/one-room-demo.md](../docs/one-room-demo.md) and what a quick model of version one says about them. They use the plant simulation's `VersionOne` row in `DT_PlantRules` (plants grow at speed 20) and the harvests the plant simulation's own test measured with the starter lamp.
+These are the targets from [docs/one-room-demo.md](../docs/one-room-demo.md) and what the simulations say about them. The first-week numbers come from the selling model's test, which plays 100 first weeks with the real plant model (`VersionOne` rules, Short Notice under the starter lamp), from planting to the morning after rent. `bash Tools/test-sim.sh` prints them again after any change to these tables.
 
 | Target | What the numbers give |
 | --- | --- |
-| First sale in the first 30 to 45 minutes | Days are 15 minutes. If you sleep at 10 p.m., each day is about 9½ minutes of play. The plant is ready on day 4, and the first sale lands about 35 minutes in. |
+| First sale in the first 30 to 45 minutes | Days are 15 minutes. If you sleep at 10 p.m., each day is about 9½ minutes of play. The plant is ready on day 4, and the first sale lands on the evening of day 4 or 5: about 35 to 45 minutes in. |
 | Stop at the first rent day or after an hour | Rent is due on day 7, about an hour in. |
-| A first rent that is tight but payable | You start with $60 and rent is $160. In 100 model runs, a well-kept plant (19.5 g) sold at the regulars' usual prices paid the rent 83 times, with $61 left over in a typical run. A half-kept plant (about 12 g) paid it 32 times, or 77 times if you charge 15% more. A badly neglected plant (8.8 g) never paid it: the most it can sell is two eighths. If careless testers get evicted too often, raising `StartingCashUSD` to 70 lifts the half-kept plant to 77 times in 100. |
+| A first rent that is tight but payable | You start with $60 and rent is $160. A well-kept plant (23 g, cut the morning after it ripens) paid the rent in all 100 runs, with $104 left in a typical run when you meet hagglers halfway and $110 when you hold your price (one eviction in 100). A careless plant (14 g) paid it 66 times in 100, with about $2 left: properly tight. A neglected plant (10 g) never paid it. The careful player's margin is wider than the earlier estimate of $61, but rent is a poor lever for tightening it: at $170 the careless plant pays 0 times in 100 (it sells about three eighths, which only just covers $160), while the well-kept plant still keeps $94. Playtest before changing it. |
+| Lenny runs short before payday | At the starting price he buys 2.5 times a week and spends about 2 days a month wanting with no money left, the gap version 3's credit asks fill. |
 | Full demo: the good ending takes effort | `MovingUpSavingsUSD` is $300. Careful play with no upgrades ended the 14 days with about $50 to $150. A better lamp and a stronger strain ended with about $280 to $450. |
 
 ## Equipment effects
@@ -108,6 +119,7 @@ The `Effect` column of `DT_Equipment` names one extra thing an item does, and `E
 | `Airflow` | Moves air around the plant, lowering stress | 1 when on |
 | `AutoLightSchedule` | Switches the lamp on a schedule by itself | 1 when on |
 | `BlocksLightLeak` | Stops grow light showing through the window | Percent blocked |
+| `Concealment` | Hides what's stored in it from a search | Concealment, 0 to 100, with a perfect build; the build's finish scales it down |
 | `CoolingWatts` | Pulls lamp heat out of the room | Watts of heat removed |
 | `CureCapacityGrams` | Holds product for curing, smell-proof | Grams it holds |
 | `DoorSecurity` | Makes the door harder to force | Strength, 0 to 100 |
@@ -120,6 +132,16 @@ The `Effect` column of `DT_Equipment` names one extra thing an item does, and `E
 | `WaterQuality` | Improves water over tap | Quality points added |
 
 A new effect needs code to do something, so adding one is a job for Claude, and its name gets added to `EFFECTS` in `Tools/check-data.py`.
+
+## Crafting
+
+Every crafting job is one recipe in `DT_Recipes` with one to four hands-on steps in `DT_RecipeSteps`. Each step ends in one number (grams on the pan, the share of clean cuts, how hard you levered), and the step scores it: 1 within `PerfectBand` of the `Target`, 0 at `Window`, and a straight line between. The steps add up to the job's finish, from 0 to 1. The full design is in the [crafting system design](https://claude.ai/artifact/9wghPWbD3Lj5Phyxz3LZoy).
+
+- **Stations and tools are gear.** A recipe's `Station` and `Tool` are rows of `DT_Equipment`. The table (`Table`) is version one's only station.
+- **Hazards are heat events.** A step that goes more than `HazardBeyond` past its target raises the `DT_HeatEvents` row named in `Hazard`. Only overdoing sets one off, never falling short.
+- **Weighing is a measurement.** A `Weight` step aims at the grams the order asks for (`TargetSource` `Order`). Skill and the realism preset never stretch it, and it has no hazard.
+- **Version one grows no skill.** `SkillXpScale` is 0 in the `VersionOne` row of `DT_CraftRules`; skills arrive in version 4.
+- **The tests read these tables.** `bash Tools/test-sim.sh` weighs hundreds of bags with the real numbers and checks that a careful player hits an exact quarter in about 15 taps. If you change a grab size or a step's window, run it.
 
 ## Content rules
 

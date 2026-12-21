@@ -1,0 +1,159 @@
+// The row type of DT_GameRules: one preset of whole-game numbers, read by every
+// system. It lives in the Felonious Sim plugin so the plugin's components can
+// read it (a plugin can't see types in the game module).
+//
+// The CSV source is Data/Core/DT_GameRules.csv. Import it in the Content Browser
+// (Import, pick the CSV, choose Game Rules Row) into Content/FeloniousActivity/Data,
+// and use Reimport after editing the CSV. Each property has the same name as a
+// CSV column; Data/row-structs.md says what every column means.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Engine/DataTable.h"
+#include "GameRulesRow.generated.h"
+
+/** Days of the week: the start day, paydays and rent day. */
+UENUM(BlueprintType)
+enum class EWeekday : uint8
+{
+	Monday,
+	Tuesday,
+	Wednesday,
+	Thursday,
+	Friday,
+	Saturday,
+	Sunday
+};
+
+/**
+ * One row of DT_GameRules: a preset of whole-game numbers.
+ * The game picks one row (VersionOne while stage 1 is built) and loads rows of the other
+ * tables whose Version is at or below this row's DemoVersion.
+ * 0 in any column means "not used in this preset".
+ */
+USTRUCT(BlueprintType)
+struct FELONIOUSSIM_API FGameRulesRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	/** Highest demo version (1 to 6) this preset plays. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
+	int32 DemoVersion = 1;
+
+	/** Row name in DT_PlantRules (the plant sim's table): how fast plants grow in this preset. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
+	FName PlantRules;
+
+	/** Real minutes for one whole in-game day, night included. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Time")
+	float RealMinutesPerGameDay = 15.f;
+
+	/** Day of the week on day 1. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Time")
+	EWeekday StartDayOfWeek = EWeekday::Monday;
+
+	/** Hour (0 to 23) the player wakes up after sleeping. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Time")
+	int32 WakeUpHour = 7;
+
+	/** Hour night starts: visitors after this look suspicious and fan noise counts. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Time")
+	int32 NightStartHour = 22;
+
+	/** Hour night ends. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Time")
+	int32 NightEndHour = 6;
+
+	/** Days until the demo ends with a score. 0 means no end: only eviction ends the run. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Time")
+	int32 DemoLengthDays = 0;
+
+	/** Cash in the jar on day 1, in dollars. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Start")
+	float StartingCashUSD = 0.f;
+
+	/** Row name in DT_Seeds and DT_PlantStrains: the strain in the starter kit. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Start")
+	FName StarterStrain;
+
+	/** Seeds in the starter kit. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Start")
+	int32 StarterSeedCount = 0;
+
+	/** Lowest price per gram the phone lets you set, in dollars. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Selling")
+	float PlayerMinPricePerGramUSD = 0.f;
+
+	/** Highest price per gram the phone lets you set, in dollars. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Selling")
+	float PlayerMaxPricePerGramUSD = 0.f;
+
+	/** The phone's price per gram on day 1, in dollars. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Selling")
+	float StartingPricePerGramUSD = 0.f;
+
+	/** Order texts arrive from this hour (0 to 23) until VisitFirstHour. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Selling")
+	int32 OrderTextFirstHour = 10;
+
+	/** Customers knock from this hour until NightStartHour, at least an hour after their text. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Selling")
+	int32 VisitFirstHour = 18;
+
+	/** In-game minutes a customer waits at the door before giving up. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Selling")
+	int32 DoorWaitMinutes = 60;
+
+	/** Days rent can be late before eviction. 0 means evicted on rent day if the jar can't pay. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Selling")
+	int32 EvictionDaysLate = 0;
+
+	/** Grams the shady contact fronts you at the start (#266). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Contact")
+	float FrontedProductGrams = 0.f;
+
+	/** What you owe the contact for the fronted product, in dollars. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Contact")
+	float FrontedDebtUSD = 0.f;
+
+	/** Game day the debt is due. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Contact")
+	int32 FrontDueDay = 0;
+
+	/** What the contact pays per gram if you sell your harvest to him in bulk, in dollars. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Contact")
+	float ContactBuysPerGramUSD = 0.f;
+
+	/** What an ounce costs from the contact, in dollars. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Contact")
+	float ContactOuncePriceUSD = 0.f;
+
+	/** How much his prices rise each week you keep buying, in percent (#296, a supplier who squeezes). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Contact")
+	float ContactPriceRisePercent = 0.f;
+
+	/** Visitors a day before the neighbors notice the traffic (#156). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Heat")
+	int32 MaxVisitorsPerDay = 0;
+
+	/** Equipment louder than this, in decibels, at night counts as noise. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Heat")
+	float NightNoiseLimitDb = 0.f;
+
+	/** An electric bill this many percent above normal living counts as a spike (#234). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Heat")
+	float PowerSpikePercent = 0.f;
+
+	/** Watts the studio's circuit takes before the breaker trips (one 15 amp, 120 volt circuit at 80%). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Heat")
+	float CircuitLimitWatts = 0.f;
+
+	/** Cash saved by the last day that earns the good ending. 0 means no such ending. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Endings")
+	float MovingUpSavingsUSD = 0.f;
+
+	/** Designer notes. Not shown to players. */
+	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
+	FString Notes;
+};

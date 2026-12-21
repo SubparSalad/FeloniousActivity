@@ -1,0 +1,611 @@
+// The save store. See SaveStore.h.
+//
+// File layouts (all numbers least significant byte first):
+//
+// Every file starts with an 8-byte header:
+//   "FASV"           4 bytes
+//   format version   2 bytes (FileFormatVersion)
+//   kind             2 bytes (1 snapshot, 2 journal)
+//
+// Snapshot, after the header:
+//   last sequence    8 bytes: the number of the newest journal record it includes
+//   section count    4 bytes
+//   each section:    type (2), key size (2), key, version (2), payload size (4), payload
+//   checksum         4 bytes: CRC-32 of every byte before it
+//
+// Journal, after the header, one record per save action:
+//   body size        4 bytes
+//   checksum         4 bytes: CRC-32 of the body
+//   body:            sequence (8), change count (2), then each change:
+//                    op (1: put, 2: remove), type (2), key size (2), key,
+//                    and for a put: version (2), payload size (4), payload
+// A record holds every change of one action (a sale: cash in, bag out), so the
+// checksum makes the whole action reach the save or none of it.
+
+#include "Saving/SaveStore.h"
+
+#include "SaveBytes.h"
+
+#include <utility>
+
+namespace SaveSim
+{
+	namespace
+	{
+		constexpr std::uint8_t Magic[4] = { 'F', 'A', 'S', 'V' };
+		constexpr std::uint16_t KindSnapshot = 1;
+		constexpr std::uint16_t KindJournal = 2;
+		constexpr std::size_t HeaderSize = 8;
+		constexpr std::size_t RecordPrefixSize = 8; // body size and checksum
+		constexpr std::size_t MaxKeyBytes = 0xFFFF;
+		constexpr std::size_t MaxChangesPerRecord = 0xFFFF;
+		constexpr std::size_t MaxRecordBytes = 64 * 1024 * 1024;
+		constexpr std::uint8_t OpPut = 1;
+		constexpr std::uint8_t OpRemove = 2;
+
+		struct FCrcTable
+		{
+			std::uint32_t Entries[256] = {};
+
+			constexpr FCrcTable()
+			{
+				for (std::uint32_t Index = 0; Index < 256; ++Index)
+				{
+					std::uint32_t Value = Index;
+					for (int Bit = 0; Bit < 8; ++Bit)
+					{
+						Value = (Value & 1u) ? (0xEDB88320u ^ (Value >> 1)) : (Value >> 1);
+					}
+					Entries[Index] = Value;
+				}
+			}
+		};
+
+		constexpr FCrcTable CrcTable;
+
+		void PutHeader(FBytes& Out, std::uint16_t Kind)
+		{
+			Bytes::PutBytes(Out, Magic, sizeof(Magic));
+			Bytes::PutU16(Out, FileFormatVersion);
+			Bytes::PutU16(Out, Kind);
+		}
+
+		// Reads a file header. Returns Ok, Damaged (not our file, or the wrong kind) or Newer.
+		EDecode ReadHeader(Bytes::FCursor& Cursor, std::uint16_t ExpectedKind)
+		{
+			if (Cursor.Remaining() < HeaderSize)
+			{
+				return EDecode::Damaged;
+			}
+			for (std::uint8_t Expected : Magic)
+			{
+				if (Cursor.U8() != Expected)
+				{
+					return EDecode::Damaged;
+				}
+			}
+			const std::uint16_t Version = Cursor.U16();
+			const std::uint16_t Kind = Cursor.U16();
+			if (Version == 0)
+			{
+				return EDecode::Damaged;
+			}
+			if (Version > FileFormatVersion)
+			{
+				return EDecode::Newer;
+			}
+			return Kind == ExpectedKind ? EDecode::Ok : EDecode::Damaged;
+		}
+
+		void PutKey(FBytes& Out, const std::string& Key)
+		{
+			Bytes::PutU16(Out, static_cast<std::uint16_t>(Key.size()));
+			Bytes::PutBytes(Out, reinterpret_cast<const std::uint8_t*>(Key.data()), Key.size());
+		}
+
+		bool ReadKey(Bytes::FCursor& Cursor, std::string& Out)
+		{
+			const std::uint16_t Size = Cursor.U16();
+			const std::uint8_t* Start = Cursor.Here();
+			if (!Cursor.Skip(Size))
+			{
+				return false;
+			}
+			Out.assign(reinterpret_cast<const char*>(Start), Size);
+			return true;
+		}
+
+		// One journal record, read back.
+		struct FRecord
+		{
+			std::uint64_t Sequence = 0;
+			std::vector<FChange> Changes;
+		};
+
+		// Reads the next journal record. Returns false, without moving past it, if the
+		// record is cut off or damaged.
+		bool ReadRecord(Bytes::FCursor& Cursor, FRecord& Out)
+		{
+			if (Cursor.Remaining() < RecordPrefixSize)
+			{
+				return false;
+			}
+			Bytes::FCursor Peek = Cursor;
+			const std::uint32_t BodySize = Peek.U32();
+			const std::uint32_t Checksum = Peek.U32();
+			if (BodySize > MaxRecordBytes || BodySize > Peek.Remaining())
+			{
+				return false;
+			}
+			const std::uint8_t* Body = Peek.Here();
+			if (Crc32(Body, BodySize) != Checksum)
+			{
+				return false;
+			}
+
+			Bytes::FCursor BodyCursor(Body, BodySize);
+			FRecord Record;
+			Record.Sequence = BodyCursor.U64();
+			const std::uint16_t Count = BodyCursor.U16();
+			for (std::uint16_t Index = 0; Index < Count && BodyCursor.Ok(); ++Index)
+			{
+				FChange Change;
+				const std::uint8_t Op = BodyCursor.U8();
+				Change.Id.Type = BodyCursor.U16();
+				if (!ReadKey(BodyCursor, Change.Id.Key))
+				{
+					return false;
+				}
+				if (Op == OpPut)
+				{
+					Change.Section.Version = BodyCursor.U16();
+					const std::uint32_t Size = BodyCursor.U32();
+					const std::uint8_t* Start = BodyCursor.Here();
+					if (Size > MaxSectionBytes || !BodyCursor.Skip(Size))
+					{
+						return false;
+					}
+					Change.Section.Payload.assign(Start, Start + Size);
+				}
+				else if (Op == OpRemove)
+				{
+					Change.bRemove = true;
+				}
+				else
+				{
+					return false;
+				}
+				Record.Changes.push_back(std::move(Change));
+			}
+			if (!BodyCursor.AtEnd())
+			{
+				return false;
+			}
+
+			Peek.Skip(BodySize);
+			Cursor = Peek;
+			Out = std::move(Record);
+			return true;
+		}
+	}
+
+	std::uint32_t Crc32(const std::uint8_t* Data, std::size_t Size)
+	{
+		std::uint32_t Crc = 0xFFFFFFFFu;
+		for (std::size_t Index = 0; Index < Size; ++Index)
+		{
+			Crc = CrcTable.Entries[(Crc ^ Data[Index]) & 0xFFu] ^ (Crc >> 8);
+		}
+		return Crc ^ 0xFFFFFFFFu;
+	}
+
+	FBytes EncodeSnapshot(const FSections& Sections, std::uint64_t LastSequence)
+	{
+		FBytes Out;
+		PutHeader(Out, KindSnapshot);
+		Bytes::PutU64(Out, LastSequence);
+		Bytes::PutU32(Out, static_cast<std::uint32_t>(Sections.size()));
+		for (const auto& [Id, Section] : Sections)
+		{
+			Bytes::PutU16(Out, Id.Type);
+			PutKey(Out, Id.Key);
+			Bytes::PutU16(Out, Section.Version);
+			Bytes::PutU32(Out, static_cast<std::uint32_t>(Section.Payload.size()));
+			Bytes::PutBytes(Out, Section.Payload.data(), Section.Payload.size());
+		}
+		Bytes::PutU32(Out, Crc32(Out.data(), Out.size()));
+		return Out;
+	}
+
+	EDecode DecodeSnapshot(const FBytes& Data, FSections& OutSections, std::uint64_t& OutLastSequence)
+	{
+		Bytes::FCursor Cursor(Data.data(), Data.size());
+		const EDecode Header = ReadHeader(Cursor, KindSnapshot);
+		if (Header != EDecode::Ok)
+		{
+			return Header;
+		}
+		// Check the whole file before reading any of it.
+		if (Data.size() < HeaderSize + 12 + 4)
+		{
+			return EDecode::Damaged;
+		}
+		const std::size_t BodyEnd = Data.size() - 4;
+		Bytes::FCursor ChecksumCursor(Data.data() + BodyEnd, 4);
+		if (Crc32(Data.data(), BodyEnd) != ChecksumCursor.U32())
+		{
+			return EDecode::Damaged;
+		}
+
+		Bytes::FCursor Body(Data.data() + HeaderSize, BodyEnd - HeaderSize);
+		const std::uint64_t LastSequence = Body.U64();
+		const std::uint32_t Count = Body.U32();
+		FSections Sections;
+		for (std::uint32_t Index = 0; Index < Count; ++Index)
+		{
+			FSectionId Id;
+			Id.Type = Body.U16();
+			if (!ReadKey(Body, Id.Key))
+			{
+				return EDecode::Damaged;
+			}
+			FSection Section;
+			Section.Version = Body.U16();
+			const std::uint32_t Size = Body.U32();
+			const std::uint8_t* Start = Body.Here();
+			if (Size > MaxSectionBytes || !Body.Skip(Size))
+			{
+				return EDecode::Damaged;
+			}
+			Section.Payload.assign(Start, Start + Size);
+			Sections[std::move(Id)] = std::move(Section);
+		}
+		if (!Body.AtEnd())
+		{
+			return EDecode::Damaged;
+		}
+		OutSections = std::move(Sections);
+		OutLastSequence = LastSequence;
+		return EDecode::Ok;
+	}
+
+	FBytes EncodeJournalHeader()
+	{
+		FBytes Out;
+		PutHeader(Out, KindJournal);
+		return Out;
+	}
+
+	FBytes EncodeJournalRecord(std::uint64_t Sequence, const std::vector<FChange>& Changes)
+	{
+		FBytes Body;
+		Bytes::PutU64(Body, Sequence);
+		Bytes::PutU16(Body, static_cast<std::uint16_t>(Changes.size()));
+		for (const FChange& Change : Changes)
+		{
+			Bytes::PutU8(Body, Change.bRemove ? OpRemove : OpPut);
+			Bytes::PutU16(Body, Change.Id.Type);
+			PutKey(Body, Change.Id.Key);
+			if (!Change.bRemove)
+			{
+				Bytes::PutU16(Body, Change.Section.Version);
+				Bytes::PutU32(Body, static_cast<std::uint32_t>(Change.Section.Payload.size()));
+				Bytes::PutBytes(Body, Change.Section.Payload.data(), Change.Section.Payload.size());
+			}
+		}
+
+		FBytes Out;
+		Out.reserve(RecordPrefixSize + Body.size());
+		Bytes::PutU32(Out, static_cast<std::uint32_t>(Body.size()));
+		Bytes::PutU32(Out, Crc32(Body.data(), Body.size()));
+		Bytes::PutBytes(Out, Body.data(), Body.size());
+		return Out;
+	}
+
+	// ---- The store ----
+
+	FSaveStore::FSaveStore(IStorage& InStorage, std::string InSlot)
+		: Storage(InStorage), Slot(std::move(InSlot))
+	{
+	}
+
+	FLoadReport FSaveStore::Load(FSectionCheck Check)
+	{
+		FLoadReport Report;
+		Sections.clear();
+		Sequence = 0;
+		JournalSize = 0;
+		bCanWrite = false;
+		bSnapshotOnDiskIsGood = false;
+		bNeedsCompact = false;
+
+		// 1. The snapshot. A crash while compacting can leave the newest one in the
+		// .next file, so every candidate is read and the newest good one wins.
+		bool bAnySnapshotFile = false;
+		bool bFoundGood = false;
+		const std::string Candidates[] = { SnapshotName(), NextName(), BackupName() };
+		for (const std::string& Name : Candidates)
+		{
+			FBytes Data;
+			if (!Storage.Read(Name, Data))
+			{
+				continue;
+			}
+			// A damaged .next file is only a snapshot that was being written when the game
+			// stopped. It doesn't count as a save on its own.
+			bAnySnapshotFile = bAnySnapshotFile || Name != NextName();
+			FSections Read;
+			std::uint64_t ReadSequence = 0;
+			const EDecode Result = DecodeSnapshot(Data, Read, ReadSequence);
+			if (Result == EDecode::Newer)
+			{
+				Report.bFoundSave = true;
+				Report.Problem = "This save was made by a newer version of the game. Update the game to keep playing it. The save has not been changed.";
+				return Report;
+			}
+			if (Result == EDecode::Damaged)
+			{
+				if (Name != NextName())
+				{
+					Report.Notes.push_back(Name + " is damaged and was skipped.");
+				}
+				continue;
+			}
+			if (!bFoundGood || ReadSequence > Sequence)
+			{
+				bFoundGood = true;
+				Sections = std::move(Read);
+				Sequence = ReadSequence;
+				Report.SnapshotFile = Name;
+				bSnapshotOnDiskIsGood = Name == SnapshotName();
+			}
+		}
+
+		FBytes Journal;
+		const bool bHasJournal = Storage.Read(JournalName(), Journal);
+
+		if (!bFoundGood)
+		{
+			if (bAnySnapshotFile || bHasJournal)
+			{
+				Report.bFoundSave = true;
+				Report.Problem = "The save files are damaged and no good copy was found. They have been left as they are.";
+				return Report;
+			}
+			// No save yet: start an empty one.
+			Report.bLoaded = true;
+			bCanWrite = true;
+			bNeedsCompact = true;
+			Report.bCanWrite = Compact();
+			if (!Report.bCanWrite)
+			{
+				Report.Problem = "The game can't write to its save folder, so progress won't be saved.";
+			}
+			return Report;
+		}
+
+		Report.bFoundSave = true;
+		Report.SnapshotSequence = Sequence;
+		if (Report.SnapshotFile != SnapshotName())
+		{
+			Report.Notes.push_back("Loaded from " + Report.SnapshotFile + ".");
+		}
+
+		// 2. The journal: every change since the snapshot, in order.
+		if (bHasJournal)
+		{
+			Bytes::FCursor Cursor(Journal.data(), Journal.size());
+			// A journal is always written by the same version as its snapshot, which was
+			// readable, so a journal that claims to be newer is damaged too.
+			if (ReadHeader(Cursor, KindJournal) != EDecode::Ok)
+			{
+				// Left behind by a crash while the journal was being emptied, or damaged.
+				// Either way the snapshot is the best that can be done.
+				Report.JournalBytesDropped = Journal.size();
+				if (Journal.size() >= HeaderSize)
+				{
+					Report.Notes.push_back("The journal is damaged; the save was loaded from the snapshot alone.");
+				}
+			}
+			else
+			{
+				FRecord Record;
+				while (Cursor.Remaining() > 0)
+				{
+					if (!ReadRecord(Cursor, Record))
+					{
+						Report.JournalBytesDropped = Cursor.Remaining();
+						Report.Notes.push_back("The last change in the journal was cut off (" + std::to_string(Cursor.Remaining())
+							+ " bytes) and was dropped; everything before it was kept.");
+						break;
+					}
+					if (Record.Sequence <= Sequence)
+					{
+						continue; // already in the snapshot
+					}
+					if (Record.Sequence != Sequence + 1)
+					{
+						// Changes are missing between the snapshot and this record: the snapshot
+						// came from the backup. Mixing older and newer sections could, say, keep a
+						// bag that was already sold, so the backup is used as it is.
+						Report.Notes.push_back("The newest changes couldn't be used because the main save file is damaged; the save was loaded from the backup.");
+						break;
+					}
+					Sequence = Record.Sequence;
+					++Report.JournalRecordsApplied;
+					for (FChange& Change : Record.Changes)
+					{
+						if (Change.bRemove)
+						{
+							Sections.erase(Change.Id);
+						}
+						else
+						{
+							Sections[Change.Id] = std::move(Change.Section);
+						}
+					}
+				}
+			}
+		}
+
+		Report.LastSequence = Sequence;
+		if (Check != nullptr && !Check(Sections, Report.Problem))
+		{
+			Sections.clear();
+			return Report;
+		}
+		Report.bLoaded = true;
+
+		// 3. Tidy up: one fresh snapshot, an empty journal. This also clears any
+		// cut-off record, so new changes are never written after a broken one.
+		bCanWrite = true;
+		bNeedsCompact = true;
+		Report.bCanWrite = Compact();
+		if (!Report.bCanWrite)
+		{
+			Report.Problem = "The save loaded, but the game can't write to its save folder, so new progress won't be saved.";
+		}
+		return Report;
+	}
+
+	const FSection* FSaveStore::Find(std::uint16_t Type, const std::string& Key) const
+	{
+		const auto It = Sections.find(FSectionId{ Type, Key });
+		return It == Sections.end() ? nullptr : &It->second;
+	}
+
+	bool FSaveStore::Put(std::uint16_t Type, const std::string& Key, FSection Section)
+	{
+		std::vector<FChange> Changes(1);
+		Changes[0].Id = FSectionId{ Type, Key };
+		Changes[0].Section = std::move(Section);
+		return Apply(std::move(Changes));
+	}
+
+	bool FSaveStore::Remove(std::uint16_t Type, const std::string& Key)
+	{
+		std::vector<FChange> Changes(1);
+		Changes[0].Id = FSectionId{ Type, Key };
+		Changes[0].bRemove = true;
+		return Apply(std::move(Changes));
+	}
+
+	bool FSaveStore::Apply(std::vector<FChange> Changes)
+	{
+		if (!bCanWrite || Changes.size() > MaxChangesPerRecord)
+		{
+			return false;
+		}
+		for (const FChange& Change : Changes)
+		{
+			if (Change.Id.Key.size() > MaxKeyBytes || Change.Section.Payload.size() > MaxSectionBytes)
+			{
+				return false;
+			}
+		}
+
+		// Keep only the changes that change something, applying each to memory in order.
+		std::vector<FChange> Effective;
+		for (FChange& Change : Changes)
+		{
+			const auto It = Sections.find(Change.Id);
+			if (Change.bRemove)
+			{
+				if (It == Sections.end())
+				{
+					continue;
+				}
+				Sections.erase(It);
+				Effective.push_back(std::move(Change));
+			}
+			else
+			{
+				if (It != Sections.end() && It->second == Change.Section)
+				{
+					continue;
+				}
+				Sections[Change.Id] = Change.Section;
+				Effective.push_back(std::move(Change));
+			}
+		}
+		if (Effective.empty())
+		{
+			return true; // nothing changed, nothing to write
+		}
+		++Sequence;
+		return AppendRecord(EncodeJournalRecord(Sequence, Effective));
+	}
+
+	bool FSaveStore::AppendRecord(const FBytes& Record)
+	{
+		if (bNeedsCompact || JournalSize + Record.size() > CompactAtJournalBytes || Record.size() > MaxRecordBytes)
+		{
+			// The snapshot holds this change too, since memory is already up to date.
+			return Compact();
+		}
+		if (!Storage.Append(JournalName(), Record))
+		{
+			// Part of the record may have reached the disk. Nothing may be written after
+			// it, so the next change writes a whole new snapshot instead.
+			bNeedsCompact = true;
+			return false;
+		}
+		JournalSize += Record.size();
+		return true;
+	}
+
+	bool FSaveStore::Compact()
+	{
+		if (!bCanWrite)
+		{
+			return false;
+		}
+		bNeedsCompact = true;
+
+		// Write the new snapshot beside the old one, then swap it in. At every step one
+		// good snapshot exists, and the journal still holds every change it lacks.
+		if (!Storage.Write(NextName(), EncodeSnapshot(Sections, Sequence)))
+		{
+			return false;
+		}
+		if (bSnapshotOnDiskIsGood && Storage.Exists(SnapshotName()))
+		{
+			if (!Storage.Rename(SnapshotName(), BackupName()))
+			{
+				return false;
+			}
+		}
+		if (!Storage.Rename(NextName(), SnapshotName()))
+		{
+			return false;
+		}
+		bSnapshotOnDiskIsGood = true;
+
+		const FBytes Header = EncodeJournalHeader();
+		if (!Storage.Write(JournalName(), Header))
+		{
+			return false;
+		}
+		JournalSize = Header.size();
+		bNeedsCompact = false;
+		return true;
+	}
+
+	bool FSaveStore::DeleteSave()
+	{
+		bool bAllGone = true;
+		// The journal goes first and the snapshot last, so if the game stops part way
+		// through, what is left still loads (as an older save) instead of looking damaged.
+		for (const std::string& Name : { JournalName(), NextName(), BackupName(), SnapshotName() })
+		{
+			bAllGone = Storage.Remove(Name) && bAllGone;
+		}
+		Sections.clear();
+		Sequence = 0;
+		JournalSize = 0;
+		bSnapshotOnDiskIsGood = false;
+		bNeedsCompact = true;
+		bCanWrite = bAllGone;
+		return bAllGone && Compact();
+	}
+}

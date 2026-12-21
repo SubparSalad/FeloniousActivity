@@ -1,0 +1,817 @@
+// The selling and money model. See EconomyModel.h for how it is driven.
+
+#include "Economy/EconomyModel.h"
+
+#include <algorithm>
+#include <cmath>
+
+namespace EconomySim
+{
+	namespace
+	{
+		// Float rounding on the scale, not a balance number: a bag exactly at the
+		// customer's tolerance must not count as light because 3.3f - 3.5f isn't exactly -0.2f.
+		constexpr float WeighingSlackGrams = 0.001f;
+
+		// A regular's want can hold one order now and one waiting behind it, no more. A rule of
+		// the model, not a balance number: OrdersPerWeek sets how fast the want grows.
+		constexpr double MaxUrge = 2.0;
+
+		// SplitMix64: a small, fast random stream whose whole state is one number,
+		// so the save file can hold it and a reload can't re-roll an outcome.
+		std::uint64_t NextRandom(std::uint64_t& State)
+		{
+			State += 0x9E3779B97F4A7C15ull;
+			std::uint64_t Mixed = State;
+			Mixed = (Mixed ^ (Mixed >> 30)) * 0xBF58476D1CE4E5B9ull;
+			Mixed = (Mixed ^ (Mixed >> 27)) * 0x94D049BB133111EBull;
+			return Mixed ^ (Mixed >> 31);
+		}
+
+		// A random number from 0 up to (not including) 1.
+		double RandomUnit(std::uint64_t& State)
+		{
+			return static_cast<double>(NextRandom(State) >> 11) * (1.0 / 9007199254740992.0);
+		}
+
+		// A random whole number from Low up to (not including) High. Low if the range is empty.
+		std::int64_t RandomBetween(std::uint64_t& State, std::int64_t Low, std::int64_t High)
+		{
+			if (High <= Low)
+			{
+				return Low;
+			}
+			const std::uint64_t Span = static_cast<std::uint64_t>(High - Low);
+			return Low + static_cast<std::int64_t>(NextRandom(State) % Span);
+		}
+
+		FCents ToCents(double Dollars)
+		{
+			return static_cast<FCents>(std::llround(Dollars * static_cast<double>(CentsPerDollar)));
+		}
+
+		FCents RoundToDollar(FCents Cents)
+		{
+			const FCents Half = CentsPerDollar / 2;
+			const FCents Dollars = Cents >= 0 ? (Cents + Half) / CentsPerDollar : -((-Cents + Half) / CentsPerDollar);
+			return Dollars * CentsPerDollar;
+		}
+
+		bool IsValidCustomer(const FSetup& Setup, int Customer)
+		{
+			return Customer >= 0 && Customer < static_cast<int>(Setup.Customers.size());
+		}
+
+		bool IsValidPackage(const FSetup& Setup, int Package)
+		{
+			return Package >= 0 && Package < static_cast<int>(Setup.PackageSizes.size());
+		}
+
+		float GradeMultiplier(const FSetup& Setup, PlantSim::EGrade Grade)
+		{
+			const int Index = static_cast<int>(Grade);
+			if (Index < 0 || Index >= GradeCount)
+			{
+				return 1.f;
+			}
+			return std::max(0.f, Setup.GradeMultiplier[Index]);
+		}
+
+		// What a customer pays without haggling, and the most they'll pay after one round,
+		// for a bag of this size and grade, in whole dollars.
+		void CustomerPrices(const FSetup& Setup, const FCustomer& Customer, float Grams, PlantSim::EGrade Grade,
+			FCents& OutUsual, FCents& OutLimit)
+		{
+			const double Multiplier = static_cast<double>(GradeMultiplier(Setup, Grade));
+			const FCents UsualPerGram = static_cast<FCents>(std::llround(static_cast<double>(Customer.PaysPerGram) * Multiplier));
+			const FCents LimitPerGram = static_cast<FCents>(std::llround(static_cast<double>(Customer.HaggleLimitPerGram) * Multiplier));
+			OutUsual = BagPrice(UsualPerGram, Grams);
+			OutLimit = std::max(OutUsual, BagPrice(LimitPerGram, Grams));
+		}
+
+		// A bag lighter than half way down to the next smaller size looks like the wrong bag.
+		float SmallestAcceptableGrams(const FSetup& Setup, int Package)
+		{
+			const float Grams = Setup.PackageSizes[static_cast<size_t>(Package)].Grams;
+			float Smaller = 0.f;
+			for (const FPackageSize& Size : Setup.PackageSizes)
+			{
+				if (Size.Grams < Grams && Size.Grams > Smaller)
+				{
+					Smaller = Size.Grams;
+				}
+			}
+			return 0.5f * (Grams + Smaller);
+		}
+
+		FMinute PendingMinute(const FOrder& Order)
+		{
+			switch (Order.Status)
+			{
+			case EOrderStatus::Planned: return Order.TextMinute;
+			case EOrderStatus::Texted: return Order.VisitMinute; // unanswered by then, it expires
+			case EOrderStatus::Accepted: return Order.VisitMinute;
+			case EOrderStatus::AtDoor: return Order.LeaveMinute;
+			case EOrderStatus::Haggling: return Order.LeaveMinute;
+			}
+			return Order.VisitMinute;
+		}
+
+		FMinute ReminderMinute(const FSetup& Setup, const FBillState& Bill)
+		{
+			return StartOfDay(Bill.NextDueDay - 1) + Setup.Rules.WakeUpHour * MinutesPerHour;
+		}
+
+		bool HasOpenOrder(const FEconomy& Economy, int Customer)
+		{
+			for (const FOrder& Order : Economy.Orders)
+			{
+				if (Order.Customer == Customer)
+				{
+					return true;
+				}
+			}
+			return false;
+		}
+
+		FOrder* FindOpenOrder(FEconomy& Economy, int OrderId)
+		{
+			for (FOrder& Order : Economy.Orders)
+			{
+				if (Order.Id == OrderId)
+				{
+					return &Order;
+				}
+			}
+			return nullptr;
+		}
+
+		void RemoveOrder(FEconomy& Economy, int OrderId)
+		{
+			Economy.Orders.erase(std::remove_if(Economy.Orders.begin(), Economy.Orders.end(),
+				[OrderId](const FOrder& Order) { return Order.Id == OrderId; }), Economy.Orders.end());
+		}
+
+		// Turned down, unanswered or missed: they still want it and will text again,
+		// but wants don't pile up while you keep saying no.
+		void KeepOneWant(FEconomy& Economy, const FOrder& Order)
+		{
+			FCustomerState& State = Economy.Customers[static_cast<size_t>(Order.Customer)];
+			State.Urge = std::min(State.Urge, 1.0);
+		}
+
+		FEvent EventFor(const FEconomy& Economy, const FOrder& Order, EEventType Type, ELine Line)
+		{
+			FEvent Event;
+			Event.Type = Type;
+			Event.Minute = Economy.Minute;
+			Event.OrderId = Order.Id;
+			Event.Customer = Order.Customer;
+			Event.Package = Order.Package;
+			Event.VisitMinute = Order.VisitMinute;
+			Event.Line = Line;
+			return Event;
+		}
+
+		double UrgePerMinute(const FCustomer& Customer)
+		{
+			return std::max(0.0, static_cast<double>(Customer.OrdersPerWeek)) / static_cast<double>(DaysPerWeek * MinutesPerDay);
+		}
+
+		// Picks the hour a customer will knock: on the hour, at least an hour after the text,
+		// from VisitFirstHour to the last hour before night, avoiding hours already taken today.
+		FMinute PickVisitMinute(FEconomy& Economy, const FSetup& Setup, int Day, FMinute TextMinute)
+		{
+			const FRules& Rules = Setup.Rules;
+			const FMinute DayStart = StartOfDay(Day);
+			const FMinute EarliestAfterText = TextMinute + MinutesPerHour;
+			int FirstHour = static_cast<int>((EarliestAfterText - DayStart + MinutesPerHour - 1) / MinutesPerHour);
+			FirstHour = std::max(FirstHour, Rules.VisitFirstHour);
+			const int LastHour = std::max(Rules.VisitFirstHour, Rules.NightStartHour - 1);
+			FirstHour = std::min(FirstHour, LastHour);
+
+			std::vector<int> FreeHours;
+			for (int Hour = FirstHour; Hour <= LastHour; ++Hour)
+			{
+				bool bTaken = false;
+				for (const FOrder& Order : Economy.Orders)
+				{
+					bTaken = bTaken || Order.VisitMinute == DayStart + Hour * MinutesPerHour;
+				}
+				if (!bTaken)
+				{
+					FreeHours.push_back(Hour);
+				}
+			}
+			int Hour = FirstHour;
+			if (!FreeHours.empty())
+			{
+				Hour = FreeHours[static_cast<size_t>(RandomBetween(Economy.RandomState, 0, static_cast<std::int64_t>(FreeHours.size())))];
+			}
+			else
+			{
+				Hour = static_cast<int>(RandomBetween(Economy.RandomState, FirstHour, LastHour + 1));
+			}
+			return DayStart + Hour * MinutesPerHour;
+		}
+
+		// Decides which regulars will text today, and when. From is when planning happens:
+		// midnight, or the start of the run on day 1.
+		void PlanDay(FEconomy& Economy, const FSetup& Setup, int Day, FMinute From)
+		{
+			const FRules& Rules = Setup.Rules;
+			const FMinute WindowStart = std::max(From, StartOfDay(Day) + Rules.OrderTextFirstHour * MinutesPerHour);
+			const FMinute WindowEnd = StartOfDay(Day) + Rules.VisitFirstHour * MinutesPerHour;
+			for (int Index = 0; Index < static_cast<int>(Setup.Customers.size()); ++Index)
+			{
+				const FCustomer& Customer = Setup.Customers[static_cast<size_t>(Index)];
+				FCustomerState& State = Economy.Customers[static_cast<size_t>(Index)];
+				if (Day < Customer.FirstDay || !IsValidPackage(Setup, Customer.UsualOrder) || HasOpenOrder(Economy, Index))
+				{
+					continue;
+				}
+				if (!State.bHasTexted)
+				{
+					State.Urge = std::max(State.Urge, 1.0); // the first text comes on FirstDay
+				}
+				// They only text if they can afford their usual bag at their usual price.
+				const FCents Usual = BagPrice(Customer.PaysPerGram, Setup.PackageSizes[static_cast<size_t>(Customer.UsualOrder)].Grams);
+				if (State.BudgetLeft < Usual)
+				{
+					continue;
+				}
+				// When does the urge reach 1?
+				FMinute Ready = WindowStart;
+				if (State.Urge < 1.0)
+				{
+					const double Rate = UrgePerMinute(Customer);
+					if (Rate <= 0.0)
+					{
+						continue;
+					}
+					Ready = From + static_cast<FMinute>(std::ceil((1.0 - State.Urge) / Rate));
+				}
+				Ready = std::max(Ready, WindowStart);
+				if (Ready >= WindowEnd)
+				{
+					continue;
+				}
+				FOrder Order;
+				Order.Id = Economy.NextOrderId++;
+				Order.Customer = Index;
+				Order.Package = Customer.UsualOrder;
+				Order.Status = EOrderStatus::Planned;
+				Order.bFirstOrder = !State.bHasTexted;
+				Order.TextMinute = RandomBetween(Economy.RandomState, Ready, WindowEnd);
+				Order.VisitMinute = PickVisitMinute(Economy, Setup, Day, Order.TextMinute);
+				Economy.Orders.push_back(Order);
+			}
+		}
+
+		void AccumulateUrge(FEconomy& Economy, const FSetup& Setup, FMinute Minutes)
+		{
+			if (Minutes <= 0)
+			{
+				return;
+			}
+			const int Day = DayOf(Economy.Minute);
+			for (size_t Index = 0; Index < Setup.Customers.size(); ++Index)
+			{
+				const FCustomer& Customer = Setup.Customers[Index];
+				FCustomerState& State = Economy.Customers[Index];
+				if (Day >= Customer.FirstDay)
+				{
+					State.Urge = std::min(MaxUrge, State.Urge + UrgePerMinute(Customer) * static_cast<double>(Minutes));
+				}
+			}
+		}
+
+		void CompleteSale(FEconomy& Economy, const FSetup& Setup, FOrder& Order, FCents Price, ELine Line, FEvents& OutEvents)
+		{
+			const FCustomer& Customer = Setup.Customers[static_cast<size_t>(Order.Customer)];
+			FCustomerState& State = Economy.Customers[static_cast<size_t>(Order.Customer)];
+			const float OrderedGrams = Setup.PackageSizes[static_cast<size_t>(Order.Package)].Grams;
+
+			Economy.Cash += Price;
+			State.BudgetLeft = std::max<FCents>(0, State.BudgetLeft - Price);
+			State.Urge = std::max(0.0, State.Urge - 1.0);
+			Economy.Today.MoneyIn += Price;
+			Economy.Today.BagsSold += 1;
+			Economy.Today.GramsSold += Order.Bag.Grams;
+
+			FEvent Event = EventFor(Economy, Order, EEventType::SaleCompleted, Line);
+			Event.Amount = Price;
+			Event.Grams = Order.Bag.Grams;
+			const float Tolerance = std::max(0.f, Customer.LightBagToleranceGrams) + WeighingSlackGrams;
+			if (OrderedGrams - Order.Bag.Grams > Tolerance)
+			{
+				Event.BagLine = ELine::LightBag;
+			}
+			else if (Order.Bag.Grams - OrderedGrams > Tolerance)
+			{
+				Event.BagLine = ELine::HeavyBag;
+			}
+			OutEvents.push_back(Event);
+			RemoveOrder(Economy, Order.Id);
+		}
+
+		void Walk(FEconomy& Economy, FOrder& Order, ELine Line, FEvents& OutEvents)
+		{
+			FCustomerState& State = Economy.Customers[static_cast<size_t>(Order.Customer)];
+			State.Urge = std::max(0.0, State.Urge - 1.0); // they've bought elsewhere
+			Economy.Today.CustomersLost += 1;
+			FEvent Event = EventFor(Economy, Order, EEventType::WalkedAway, Line);
+			Event.Amount = Order.AskPrice;
+			OutEvents.push_back(Event);
+			RemoveOrder(Economy, Order.Id);
+		}
+
+		// Moves every order whose moment has come, until nothing more is due at this minute.
+		void ProcessDueOrders(FEconomy& Economy, const FSetup& Setup, FEvents& OutEvents)
+		{
+			bool bChanged = true;
+			while (bChanged)
+			{
+				bChanged = false;
+				for (FOrder& Order : Economy.Orders)
+				{
+					if (PendingMinute(Order) > Economy.Minute)
+					{
+						continue;
+					}
+					FCustomerState& State = Economy.Customers[static_cast<size_t>(Order.Customer)];
+					const int OrderId = Order.Id;
+					switch (Order.Status)
+					{
+					case EOrderStatus::Planned:
+					{
+						Order.Status = EOrderStatus::Texted;
+						State.bHasTexted = true;
+						Economy.Today.OrdersTexted += 1;
+						OutEvents.push_back(EventFor(Economy, Order, EEventType::OrderTexted,
+							Order.bFirstOrder ? ELine::FirstOrder : ELine::Order));
+						break;
+					}
+					case EOrderStatus::Texted:
+						KeepOneWant(Economy, Order);
+						OutEvents.push_back(EventFor(Economy, Order, EEventType::OrderExpired, ELine::None));
+						RemoveOrder(Economy, OrderId);
+						break;
+					case EOrderStatus::Accepted:
+					{
+						Order.Status = EOrderStatus::AtDoor;
+						Order.LeaveMinute = Economy.Minute + std::max(1, Setup.Rules.DoorWaitMinutes);
+						FEvent Event = EventFor(Economy, Order, EEventType::VisitorArrived, ELine::DoorHello);
+						Event.bFirstVisit = State.Visits == 0;
+						State.Visits += 1;
+						OutEvents.push_back(Event);
+						break;
+					}
+					case EOrderStatus::AtDoor:
+					case EOrderStatus::Haggling:
+						KeepOneWant(Economy, Order);
+						Economy.Today.CustomersLost += 1;
+						OutEvents.push_back(EventFor(Economy, Order, EEventType::VisitorLeft, ELine::None));
+						RemoveOrder(Economy, OrderId);
+						break;
+					}
+					bChanged = true;
+					break; // the list may have changed: look again from the start
+				}
+			}
+		}
+
+		// Midnight: bills due on the day that ended, the day's summary, then the new day.
+		void EndDay(FEconomy& Economy, const FSetup& Setup, FEvents& OutEvents)
+		{
+			const int EndedDay = DayOf(Economy.Minute) - 1;
+			bool bEvictNow = false;
+			for (int Index = 0; Index < static_cast<int>(Setup.Bills.size()); ++Index)
+			{
+				const FBill& Bill = Setup.Bills[static_cast<size_t>(Index)];
+				FBillState& State = Economy.Bills[static_cast<size_t>(Index)];
+				if (State.NextDueDay > EndedDay)
+				{
+					continue;
+				}
+				FEvent Event;
+				Event.Minute = Economy.Minute;
+				Event.Bill = Index;
+				Event.Amount = Bill.Amount;
+				if (Economy.Cash >= Bill.Amount)
+				{
+					Economy.Cash -= Bill.Amount;
+					Economy.Today.MoneyOut += Bill.Amount;
+					State.NextDueDay += std::max(1, Bill.IntervalDays);
+					State.DaysLate = 0;
+					Event.Type = EEventType::BillPaid;
+					Event.Line = ELine::RentTaken;
+				}
+				else
+				{
+					State.DaysLate += 1;
+					Event.Type = EEventType::BillMissed;
+					bEvictNow = bEvictNow || State.DaysLate > Setup.Rules.EvictionDaysLate;
+				}
+				OutEvents.push_back(Event);
+			}
+
+			Economy.Today.CashAtEnd = Economy.Cash;
+			Economy.Yesterday = Economy.Today;
+			Economy.Today = FDayLedger();
+			Economy.Today.Day = EndedDay + 1;
+			FEvent DayEvent;
+			DayEvent.Type = EEventType::DayEnded;
+			DayEvent.Minute = Economy.Minute;
+			DayEvent.Amount = Economy.Cash;
+			OutEvents.push_back(DayEvent);
+
+			if (bEvictNow)
+			{
+				Economy.bEvicted = true;
+				Economy.Orders.clear();
+				FEvent Evicted;
+				Evicted.Type = EEventType::Evicted;
+				Evicted.Minute = Economy.Minute;
+				Evicted.Line = ELine::EvictedPlain;
+				OutEvents.push_back(Evicted);
+				return;
+			}
+
+			const int NewDay = EndedDay + 1;
+			const EWeekday Weekday = WeekdayOf(Setup.Rules, NewDay);
+			for (size_t Index = 0; Index < Setup.Customers.size(); ++Index)
+			{
+				if (Setup.Customers[Index].PayDay == Weekday)
+				{
+					Economy.Customers[Index].BudgetLeft = Setup.Customers[Index].WeeklyBudget;
+				}
+			}
+			PlanDay(Economy, Setup, NewDay, Economy.Minute);
+		}
+	}
+
+	std::vector<std::string> ValidateSetup(const FSetup& Setup)
+	{
+		std::vector<std::string> Problems;
+		const FRules& Rules = Setup.Rules;
+		const auto Hour = [&Problems](const char* Column, int Value)
+		{
+			if (Value < 0 || Value > 23)
+			{
+				Problems.push_back(std::string(Column) + " must be an hour from 0 to 23, not " + std::to_string(Value));
+			}
+		};
+		Hour("WakeUpHour", Rules.WakeUpHour);
+		Hour("NightStartHour", Rules.NightStartHour);
+		Hour("OrderTextFirstHour", Rules.OrderTextFirstHour);
+		Hour("VisitFirstHour", Rules.VisitFirstHour);
+		if (Rules.OrderTextFirstHour >= Rules.VisitFirstHour)
+		{
+			Problems.push_back("OrderTextFirstHour must come before VisitFirstHour: texts arrive before the knocks start");
+		}
+		if (Rules.VisitFirstHour >= Rules.NightStartHour)
+		{
+			Problems.push_back("VisitFirstHour must come before NightStartHour: visitors come in the evening, before night");
+		}
+		if (Rules.DoorWaitMinutes <= 0)
+		{
+			Problems.push_back("DoorWaitMinutes must be above 0, or customers leave before you can open the door");
+		}
+		if (Rules.StartingCash < 0)
+		{
+			Problems.push_back("StartingCashUSD can't be negative");
+		}
+		if (Rules.PlayerMinPricePerGram <= 0 || Rules.PlayerMinPricePerGram > Rules.PlayerMaxPricePerGram)
+		{
+			Problems.push_back("PlayerMinPricePerGramUSD must be above 0 and no more than PlayerMaxPricePerGramUSD");
+		}
+		if (Rules.StartingPricePerGram < Rules.PlayerMinPricePerGram || Rules.StartingPricePerGram > Rules.PlayerMaxPricePerGram)
+		{
+			Problems.push_back("StartingPricePerGramUSD must be between PlayerMinPricePerGramUSD and PlayerMaxPricePerGramUSD");
+		}
+		if (Rules.EvictionDaysLate < 0)
+		{
+			Problems.push_back("EvictionDaysLate can't be negative");
+		}
+
+		if (Setup.PackageSizes.empty())
+		{
+			Problems.push_back("DT_PackageSizes has no rows for this version");
+		}
+		for (const FPackageSize& Size : Setup.PackageSizes)
+		{
+			if (!(Size.Grams > 0.f))
+			{
+				Problems.push_back("DT_PackageSizes row " + Size.Name + ": Grams must be above 0");
+			}
+		}
+		for (const FCustomer& Customer : Setup.Customers)
+		{
+			const std::string Where = "DT_Customers row " + Customer.Name + ": ";
+			if (!IsValidPackage(Setup, Customer.UsualOrder))
+			{
+				Problems.push_back(Where + "UsualOrder isn't a bag size loaded for this version");
+			}
+			if (Customer.FirstDay < 1)
+			{
+				Problems.push_back(Where + "FirstDay must be 1 or later");
+			}
+			if (!(Customer.OrdersPerWeek >= 0.f))
+			{
+				Problems.push_back(Where + "OrdersPerWeek can't be negative");
+			}
+			if (Customer.PaysPerGram <= 0)
+			{
+				Problems.push_back(Where + "PaysPerGramUSD must be above 0");
+			}
+			if (Customer.HaggleLimitPerGram < Customer.PaysPerGram)
+			{
+				Problems.push_back(Where + "HaggleLimitPerGramUSD must be at least PaysPerGramUSD");
+			}
+			if (!(Customer.LightBagToleranceGrams >= 0.f))
+			{
+				Problems.push_back(Where + "LightBagToleranceGrams can't be negative");
+			}
+			if (Customer.WeeklyBudget < 0)
+			{
+				Problems.push_back(Where + "WeeklyBudgetUSD can't be negative");
+			}
+			if (!(Customer.WalkAwayChanceAtLimit >= 0.f && Customer.WalkAwayChanceAtLimit <= 1.f))
+			{
+				Problems.push_back(Where + "WalkAwayChanceAtLimit must be from 0 to 1");
+			}
+		}
+		for (const FBill& Bill : Setup.Bills)
+		{
+			const std::string Where = "DT_Bills row " + Bill.Name + ": ";
+			if (Bill.Amount < 0)
+			{
+				Problems.push_back(Where + "the amount can't be negative");
+			}
+			if (Bill.IntervalDays < 1)
+			{
+				Problems.push_back(Where + "IntervalDays must be 1 or more");
+			}
+			if (Bill.FirstDueDay < 1)
+			{
+				Problems.push_back(Where + "FirstDueDay must be 1 or later");
+			}
+		}
+		for (float Multiplier : Setup.GradeMultiplier)
+		{
+			if (!(Multiplier >= 0.f))
+			{
+				Problems.push_back("DT_GradePrices: PriceMultiplier can't be negative");
+			}
+		}
+		return Problems;
+	}
+
+	FEconomy NewEconomy(const FSetup& Setup, FMinute StartMinute, std::uint64_t Seed, FEvents& OutEvents)
+	{
+		(void)OutEvents; // nothing happens at the very start yet; kept so every call reads the same
+		FEconomy Economy;
+		Economy.Minute = std::max<FMinute>(0, StartMinute);
+		Economy.Cash = std::max<FCents>(0, Setup.Rules.StartingCash);
+		Economy.RandomState = Seed;
+		Economy.Customers.resize(Setup.Customers.size());
+		for (size_t Index = 0; Index < Setup.Customers.size(); ++Index)
+		{
+			Economy.Customers[Index].BudgetLeft = Setup.Customers[Index].WeeklyBudget;
+		}
+		Economy.Bills.resize(Setup.Bills.size());
+		for (size_t Index = 0; Index < Setup.Bills.size(); ++Index)
+		{
+			Economy.Bills[Index].NextDueDay = Setup.Bills[Index].FirstDueDay;
+		}
+		SetPricePerGram(Economy, Setup, Setup.Rules.StartingPricePerGram);
+		Economy.Today.Day = DayOf(Economy.Minute);
+		PlanDay(Economy, Setup, Economy.Today.Day, Economy.Minute);
+		return Economy;
+	}
+
+	void AdvanceTo(FEconomy& Economy, const FSetup& Setup, FMinute Minute, FEvents& OutEvents)
+	{
+		for (;;)
+		{
+			if (Economy.bEvicted)
+			{
+				Economy.Minute = std::max(Economy.Minute, Minute); // the clock still moves; nothing happens
+				return;
+			}
+			ProcessDueOrders(Economy, Setup, OutEvents);
+			if (Economy.Minute >= Minute)
+			{
+				return;
+			}
+
+			// Jump to the next moment anything happens: an order's next step, a reminder, midnight or the target.
+			const FMinute Midnight = StartOfDay(DayOf(Economy.Minute) + 1);
+			FMinute Next = std::min(Minute, Midnight);
+			for (const FOrder& Order : Economy.Orders)
+			{
+				const FMinute Due = PendingMinute(Order);
+				if (Due > Economy.Minute)
+				{
+					Next = std::min(Next, Due);
+				}
+			}
+			for (const FBillState& Bill : Economy.Bills)
+			{
+				const FMinute Reminder = ReminderMinute(Setup, Bill);
+				if (Reminder > Economy.Minute)
+				{
+					Next = std::min(Next, Reminder);
+				}
+			}
+
+			AccumulateUrge(Economy, Setup, Next - Economy.Minute);
+			const FMinute Previous = Economy.Minute;
+			Economy.Minute = Next;
+
+			for (int Index = 0; Index < static_cast<int>(Economy.Bills.size()); ++Index)
+			{
+				const FMinute Reminder = ReminderMinute(Setup, Economy.Bills[static_cast<size_t>(Index)]);
+				if (Reminder > Previous && Reminder <= Economy.Minute && Economy.Bills[static_cast<size_t>(Index)].NextDueDay > 1)
+				{
+					FEvent Event;
+					Event.Type = EEventType::RentReminder;
+					Event.Minute = Economy.Minute;
+					Event.Bill = Index;
+					Event.Amount = Setup.Bills[static_cast<size_t>(Index)].Amount;
+					Event.Line = ELine::RentReminder;
+					OutEvents.push_back(Event);
+				}
+			}
+			if (Economy.Minute == Midnight)
+			{
+				EndDay(Economy, Setup, OutEvents);
+			}
+		}
+	}
+
+	FCents SetPricePerGram(FEconomy& Economy, const FSetup& Setup, FCents PricePerGram)
+	{
+		const FRules& Rules = Setup.Rules;
+		const FCents Low = std::max<FCents>(1, Rules.PlayerMinPricePerGram);
+		const FCents High = std::max(Low, Rules.PlayerMaxPricePerGram);
+		Economy.PricePerGram = std::clamp(PricePerGram, Low, High);
+		return Economy.PricePerGram;
+	}
+
+	bool AnswerOrder(FEconomy& Economy, const FSetup& Setup, int OrderId, bool bAccept, FEvents& OutEvents)
+	{
+		(void)Setup;
+		FOrder* Order = FindOpenOrder(Economy, OrderId);
+		if (Economy.bEvicted || Order == nullptr || Order->Status != EOrderStatus::Texted)
+		{
+			return false;
+		}
+		if (bAccept)
+		{
+			Order->Status = EOrderStatus::Accepted;
+			return true;
+		}
+		// They still want it: they'll try again tomorrow.
+		KeepOneWant(Economy, *Order);
+		OutEvents.push_back(EventFor(Economy, *Order, EEventType::OrderDeclined, ELine::Declined));
+		RemoveOrder(Economy, OrderId);
+		return true;
+	}
+
+	EOfferResult OfferBag(FEconomy& Economy, const FSetup& Setup, int OrderId, const FBag& Bag, FEvents& OutEvents)
+	{
+		FOrder* Order = FindOpenOrder(Economy, OrderId);
+		if (Economy.bEvicted || Order == nullptr || Order->Status != EOrderStatus::AtDoor
+			|| !IsValidCustomer(Setup, Order->Customer) || !IsValidPackage(Setup, Order->Package))
+		{
+			return EOfferResult::NotAtDoor;
+		}
+		if (!std::isfinite(Bag.Grams) || Bag.Grams < SmallestAcceptableGrams(Setup, Order->Package))
+		{
+			return EOfferResult::BagTooLight;
+		}
+		const FCustomer& Customer = Setup.Customers[static_cast<size_t>(Order->Customer)];
+		const float Grams = Setup.PackageSizes[static_cast<size_t>(Order->Package)].Grams;
+		FCents Usual = 0;
+		FCents Limit = 0;
+		CustomerPrices(Setup, Customer, Grams, Bag.Grade, Usual, Limit);
+
+		Order->Bag = Bag;
+		Order->AskPrice = BagPrice(Economy.PricePerGram, Grams);
+		if (Order->AskPrice <= Usual)
+		{
+			CompleteSale(Economy, Setup, *Order, Order->AskPrice, ELine::Thanks, OutEvents);
+			return EOfferResult::Sold;
+		}
+		if (Order->AskPrice > Limit)
+		{
+			Walk(Economy, *Order, ELine::TooExpensive, OutEvents);
+			return EOfferResult::WalkedAway;
+		}
+		Order->Status = EOrderStatus::Haggling;
+		Order->OfferPrice = Usual;
+		Order->MiddlePrice = RoundToDollar((Order->AskPrice + Usual) / 2);
+		Order->LeaveMinute = std::max(Order->LeaveMinute, Economy.Minute + std::max(1, Setup.Rules.DoorWaitMinutes));
+		FEvent Event = EventFor(Economy, *Order, EEventType::HaggleStarted, ELine::Haggle);
+		Event.Amount = Order->OfferPrice;
+		OutEvents.push_back(Event);
+		return EOfferResult::Haggling;
+	}
+
+	EOfferResult AnswerHaggle(FEconomy& Economy, const FSetup& Setup, int OrderId, EHaggleAnswer Answer, FEvents& OutEvents)
+	{
+		FOrder* Order = FindOpenOrder(Economy, OrderId);
+		if (Economy.bEvicted || Order == nullptr || Order->Status != EOrderStatus::Haggling)
+		{
+			return EOfferResult::NotAtDoor;
+		}
+		if (Answer == EHaggleAnswer::MeetInMiddle)
+		{
+			CompleteSale(Economy, Setup, *Order, Order->MiddlePrice, ELine::MetInMiddle, OutEvents);
+			return EOfferResult::Sold;
+		}
+		// Holding: almost sure just above their usual price, and up to WalkAwayChanceAtLimit
+		// at their limit, in a straight line between.
+		const FCustomer& Customer = Setup.Customers[static_cast<size_t>(Order->Customer)];
+		FCents Usual = 0;
+		FCents Limit = 0;
+		CustomerPrices(Setup, Customer, Setup.PackageSizes[static_cast<size_t>(Order->Package)].Grams, Order->Bag.Grade, Usual, Limit);
+		const double Into = Limit > Usual
+			? static_cast<double>(Order->AskPrice - Usual) / static_cast<double>(Limit - Usual)
+			: 1.0;
+		const double WalkChance = std::clamp(static_cast<double>(Customer.WalkAwayChanceAtLimit) * std::clamp(Into, 0.0, 1.0), 0.0, 1.0);
+		if (RandomUnit(Economy.RandomState) < WalkChance)
+		{
+			Walk(Economy, *Order, ELine::HeldLeaves, OutEvents);
+			return EOfferResult::WalkedAway;
+		}
+		CompleteSale(Economy, Setup, *Order, Order->AskPrice, ELine::HeldPays, OutEvents);
+		return EOfferResult::Sold;
+	}
+
+	bool SendAway(FEconomy& Economy, const FSetup& Setup, int OrderId, FEvents& OutEvents)
+	{
+		(void)Setup;
+		FOrder* Order = FindOpenOrder(Economy, OrderId);
+		if (Economy.bEvicted || Order == nullptr
+			|| (Order->Status != EOrderStatus::AtDoor && Order->Status != EOrderStatus::Haggling))
+		{
+			return false;
+		}
+		KeepOneWant(Economy, *Order);
+		Economy.Today.CustomersLost += 1;
+		OutEvents.push_back(EventFor(Economy, *Order, EEventType::VisitorLeft, ELine::None));
+		RemoveOrder(Economy, OrderId);
+		return true;
+	}
+
+	FCents BagPrice(FCents PricePerGram, float Grams)
+	{
+		const double Dollars = static_cast<double>(PricePerGram) / static_cast<double>(CentsPerDollar) * static_cast<double>(std::max(0.f, Grams));
+		return RoundToDollar(ToCents(Dollars));
+	}
+
+	const FOrder* FindOrder(const FEconomy& Economy, int OrderId)
+	{
+		for (const FOrder& Order : Economy.Orders)
+		{
+			if (Order.Id == OrderId)
+			{
+				return &Order;
+			}
+		}
+		return nullptr;
+	}
+
+	int DaysUntilDue(const FEconomy& Economy, int Bill)
+	{
+		if (Bill < 0 || Bill >= static_cast<int>(Economy.Bills.size()))
+		{
+			return -1;
+		}
+		return Economy.Bills[static_cast<size_t>(Bill)].NextDueDay - DayOf(Economy.Minute);
+	}
+
+	int DayOf(FMinute Minute)
+	{
+		return static_cast<int>(std::max<FMinute>(0, Minute) / MinutesPerDay) + 1;
+	}
+
+	int HourOf(FMinute Minute)
+	{
+		return static_cast<int>((std::max<FMinute>(0, Minute) % MinutesPerDay) / MinutesPerHour);
+	}
+
+	FMinute StartOfDay(int Day)
+	{
+		return static_cast<FMinute>(std::max(1, Day) - 1) * MinutesPerDay;
+	}
+
+	EWeekday WeekdayOf(const FRules& Rules, int Day)
+	{
+		const int Index = (static_cast<int>(Rules.StartDayOfWeek) + std::max(1, Day) - 1) % DaysPerWeek;
+		return static_cast<EWeekday>(Index);
+	}
+}

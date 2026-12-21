@@ -1,0 +1,133 @@
+// What the save holds: one section per thing in the game, and the code that
+// turns each into tagged fields and back.
+//
+// Rules every section follows:
+//   - Save state, never tuning numbers. Growth rates, prices and heat amounts come
+//     from the data tables when the game loads, so a balance patch reaches old saves.
+//   - Refer to data table rows by name ("ShortNotice"), never by position.
+//   - Money is whole cents in a 64-bit integer. Time is in-game minutes in a 64-bit
+//     integer, counted from midnight at the start of day 1 (see FClockSave).
+//   - A random stream's state is saved with its system, so loading can't re-roll an outcome.
+//   - Field numbers and section type numbers are written into save files: never change
+//     or reuse one. Add new fields with new numbers.
+//   - Raise a section's version only when the meaning of a field changes, and add a step
+//     to its Read function that upgrades the older version.
+//
+// Plain C++ with no Unreal headers, so the automated tests can run it without the engine.
+
+#pragma once
+
+#include "Growing/PlantModel.h"
+#include "Saving/SaveFields.h"
+#include "Saving/SaveStore.h"
+
+#include <cstdint>
+#include <string>
+
+namespace SaveSim
+{
+	// Section types. These numbers are written into save files: never change or reuse one.
+	namespace Section
+	{
+		inline constexpr std::uint16_t RunInfo = 1;  // which rules the run uses, and which build saved it
+		inline constexpr std::uint16_t Clock = 2;    // in-game time
+		inline constexpr std::uint16_t Plant = 10;   // a pot and its plant, keyed by the pot's save id
+		inline constexpr std::uint16_t Batch = 11;   // harvested buds in a container, keyed by its save id
+
+		// Reserved for systems being built elsewhere. Their sections are kept untouched
+		// by this code until their own Read and Write functions arrive.
+		inline constexpr std::uint16_t Product = 20; // the product name and the bags (features 9 and 10)
+		inline constexpr std::uint16_t Supplies = 21; // seeds and empty baggies left (the starter kit, then the bagging feature)
+		inline constexpr std::uint16_t Money = 30;   // cash jar, price per gram, the day's ledger (selling)
+		inline constexpr std::uint16_t Orders = 31;  // regulars, open orders, the economy's random stream (selling)
+		inline constexpr std::uint16_t Bills = 32;   // bills and rent due, eviction (selling)
+		inline constexpr std::uint16_t Heat = 40;    // heat marks, responses fired, heat's random stream; 41 to 49 kept for heat
+	}
+
+	// ---- Run info: section 1, one per save ----
+
+	inline constexpr std::uint16_t RunInfoVersion = 1;
+
+	struct FRunInfoSave
+	{
+		std::string GameRulesRow; // the DT_GameRules row this run plays by, such as "VersionOne"
+		std::string SavedByBuild; // the game build that last saved, for bug reports
+	};
+
+	FSection WriteRunInfo(const FRunInfoSave& Info);
+	bool ReadRunInfo(const FSection& Section, FRunInfoSave& Out, std::string& OutProblem);
+
+	// ---- Clock: section 2, one per save ----
+
+	inline constexpr std::uint16_t ClockVersion = 1;
+	inline constexpr std::int64_t MinutesPerDay = 24 * 60; // a unit, not a balance number
+
+	struct FClockSave
+	{
+		// In-game minutes since midnight at the start of day 1. A new run starts at
+		// WakeUpHour * 60 (from DT_GameRules). Counting from midnight means saved times
+		// keep their meaning even if WakeUpHour is retuned.
+		std::int64_t GameMinutes = 0;
+
+		std::int64_t Day() const { return 1 + GameMinutes / MinutesPerDay; }          // 1 on the first day
+		int HourOfDay() const { return static_cast<int>((GameMinutes / 60) % 24); } // 0 to 23
+		int MinuteOfHour() const { return static_cast<int>(GameMinutes % 60); }     // 0 to 59
+	};
+
+	FSection WriteClock(const FClockSave& Clock);
+	bool ReadClock(const FSection& Section, FClockSave& Out, std::string& OutProblem);
+
+	// ---- Plant: section 10, one per pot ----
+
+	inline constexpr std::uint16_t PlantVersion = 1;
+
+	struct FPlantSave
+	{
+		bool bHasPlant = false;    // false: an empty pot
+		std::string StrainRow;     // DT_PlantStrains row
+		std::string RulesRow;      // DT_PlantRules row
+		PlantSim::FPlant Plant;    // the plant model's whole state
+
+		// The lamp the plant was last told about. Until the lamp saves itself (build
+		// week 9), the pot keeps these so the plant isn't left in the dark after a load.
+		float LampLightOutput = 0.f;
+		float LampBestDistanceCm = 0.f;
+		float LampBurnDistanceCm = 0.f;
+		float LampHeightAboveSoilCm = 0.f;
+		bool bLampOn = false;
+	};
+
+	FSection WritePlant(const FPlantSave& Pot);
+	bool ReadPlant(const FSection& Section, FPlantSave& Out, std::string& OutProblem);
+
+	// ---- Harvested batch: section 11, one per container ----
+
+	inline constexpr std::uint16_t BatchVersion = 1;
+
+	struct FBatchSave
+	{
+		bool bHasBatch = false;  // false: an empty container
+		std::string RulesRow;    // DT_PlantRules row of the plant it came from
+		PlantSim::FBatch Batch;  // the batch model's whole state
+	};
+
+	FSection WriteBatch(const FBatchSave& Container);
+	bool ReadBatch(const FSection& Section, FBatchSave& Out, std::string& OutProblem);
+
+	// ---- The plant and batch models on their own, for any section that holds one ----
+
+	void WritePlantModel(FFieldWriter& Out, const PlantSim::FPlant& Plant);
+	bool ReadPlantModel(const FFieldReader& In, PlantSim::FPlant& Out, std::string& OutProblem);
+	void WriteBatchModel(FFieldWriter& Out, const PlantSim::FBatch& Batch);
+	bool ReadBatchModel(const FFieldReader& In, PlantSim::FBatch& Out, std::string& OutProblem);
+
+	// ---- Checks on a whole save ----
+
+	// The newest version of a section type this code can read, or 0 for a type it
+	// doesn't know yet (those sections are kept as they are).
+	std::uint16_t CurrentVersionOf(std::uint16_t Type);
+
+	// Fails, with a message for the player, if any section was saved by a newer
+	// version of the game. Run it right after loading, before anything reads the save.
+	bool CheckVersions(const FSections& Sections, std::string& OutProblem);
+}
