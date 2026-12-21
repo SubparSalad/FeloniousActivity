@@ -1,0 +1,24 @@
+Name,Release,Crew,Block,StartSharePercent,PostedPoints,bHome,Notes
+Pressers_Halcyon,Stage3,Pressers,Kilnside_Halcyon,10,0,False,"Your building. They want it, and it's the one place you start ahead."
+Pressers_Brickyard,Stage3,Pressers,Kilnside_Brickyard,20,0,False,
+Pressers_Laundry,Stage3,Pressers,Calder_Laundry,55,1,False,
+Pressers_Market,Stage3,Pressers,Calder_Market,65,2,True,"The dry cleaner's is here."
+Pressers_Terrace,Stage3,Pressers,Calder_Terrace,50,1,False,
+Pressers_Green,Stage3,Pressers,Calder_Green,45,0,False,
+Pressers_Towers,Stage3,Pressers,Calder_Towers,40,0,False,"The most customers and the least loyalty: the easiest block to grow on."
+Pressers_Yard,Stage3,Pressers,Calder_Yard,30,0,False,
+Twofers_Rows,Update1,Twofers,Ropewalk_Rows,60,2,False,"Where most of them live."
+Twofers_Cannery,Update1,Twofers,Ropewalk_Cannery,65,2,True,"The bar is here."
+Twofers_Sheds,Update1,Twofers,Ropewalk_Sheds,40,0,False,
+Twofers_Truckstop,Update1,Twofers,Ropewalk_Truckstop,50,1,False,
+Twofers_Docks,Update1,Twofers,Ropewalk_Docks,15,0,False,"Slip Nine lets them have the bar crowd and nothing else."
+SlipNine_Docks,Update1,SlipNine,Ropewalk_Docks,60,4,True,"The customs shed is here. Selling on this block is a different conversation."
+SlipNine_Sheds,Update1,SlipNine,Ropewalk_Sheds,20,1,False,
+Carpool_Court,Update2,Carpool,Pellmoor_Court,55,1,False,
+Carpool_Drive,Update2,Carpool,Pellmoor_Drive,60,2,True,"Where the dinners are."
+Carpool_Shops,Update2,Carpool,Pellmoor_Shops,40,0,False,
+Carpool_Hill,Update2,Carpool,Pellmoor_Hill,50,1,False,
+Bellwether_Arcade,Update4,Bellwether,Exchange_Arcade,80,4,True,"The social hall is here. For a crew that sells nothing, the share is how many of the block's sellers pay them."
+Bellwether_Heights,Update4,Bellwether,Exchange_Heights,60,2,False,
+Bellwether_Civic,Update4,Bellwether,Exchange_Civic,30,0,False,"Too many police to collect in the open."
+Bellwether_Market,Update4,Bellwether,Exchange_Market,70,3,False,

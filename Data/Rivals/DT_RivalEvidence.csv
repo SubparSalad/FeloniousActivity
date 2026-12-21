@@ -1,0 +1,5 @@
+Name,Release,DisplayName,Source,Track,Strength,MaxStrength,FadeDays,LabDays,MergeDays,bNeedsConfirming,bNeedsOpenCase,bOpensCase,bSeizes,bChainOfCustody,Notes
+RivalTip,Update1,An anonymous tip,TipLine,Street,6,12,7,0,1,True,False,False,False,False,Someone in the trade called it in. Discovery shows it as an anonymous caller who knew a lot. Works the same whoever makes the call and whoever it is about.
+RivalTalks,Update1,A rival gave police your name,Informant,Street,14,28,30,0,0,True,False,False,False,False,"An arrested rival who knows you made a deal. Shown in discovery as CI-1, CI-2 and so on. Sometimes wrong (#244)."
+SeenWithCrew,Update1,Seen meeting a crew,Police,Street,4,16,30,0,1,False,True,False,False,False,"A photo of a sit-down or an envelope. Only taken while that crew has an open case, so meeting a crew the police are watching is the risk."
+TaxLedger,Update4,A list of who paid you,Records,Street,8,30,0,0,7,False,True,False,False,False,"Collecting street tax leaves a record in somebody's notebook, and somebody always keeps one."
