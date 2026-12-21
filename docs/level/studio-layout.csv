@@ -81,6 +81,11 @@ Hallway/Lights,Hall_Tube_C,RectLight,,350,-360,255,-90,0,1,1,1,120,8,,1,Far end.
 Hallway/Spots,Spot_Visitor,TargetPoint,,-205,-330,0,0,90,1,1,1,,,,1,Where a visitor stands to knock and to trade through the chain
 Hallway/Spots,Spot_VisitorArrive,TargetPoint,,-650,-360,0,0,0,1,1,1,,,,1,Visitors appear here behind the stair door and walk to the door
 Hallway/Spots,Spot_Handover,TargetPoint,,-152,-246,110,0,0,1,1,1,,,,1,The chain gap at hand height: bag out and cash in
+Hallway/Spots,Spot_VisitorWait,TargetPoint,,-330,-400,0,0,30,1,1,1,,,,1,"Where a second visitor waits while someone else is at the door. A third stands 60 cm further back, toward the stairs"
+Hallway/Spots,Spot_NeighborDoor,TargetPoint,,0,-425,0,0,90,1,1,1,,,,2,"Doreen's doorway: she stands here with the cat, for the paper, and to walk over to your door"
+Studio/Spots,Spot_InsideDoor,TargetPoint,,-180,-190,0,0,90,1,1,1,,,,2,Where someone you let in stops first: the inspector looks at the smoke alarm from here
+Studio/Spots,Spot_InsideSink,TargetPoint,,200,-110,0,0,0,1,1,1,,,,2,Where the inspector and Sal check under the sink
+Studio/Spots,Spot_InsideCloset,TargetPoint,,170,150,0,0,0,1,1,1,,,,2,Where the inspector stands to look at the closet
 Hallway/Spots,Spot_NoteDrop,TargetPoint,,-200,-235,0,0,0,1,1,1,,,,2,Notes slid under the door land here
 Street/Optional,Street_Ground,Cube,,0,1145,-1010,0,0,60,17.5,0.2,,,,1,Optional in version one. The street 10 m below the window
 Street/Optional,Building_Across,Cube,,0,2770,-450,0,0,60,15,11,,,,1,Optional in version one. 11 m tall across the street, with its roof about level with your window sill
