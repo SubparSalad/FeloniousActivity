@@ -128,6 +128,7 @@ DEMO_VERSION = ("int", 0, 6)
 VERSION_FOLDS = {1: "Stage1", 2: "Stage2", 3: "Stage3", 4: "Stage3", 5: "Stage3", 6: "Stage4"}
 SKILL_GROUPS = ["Grow", "Make", "Street", "Business", "Law"]
 XP_KINDS = ["Event", "Recipe", "Study", "Lesson", "Teach"]
+SKILLS_GROW_FROM_VERSION = 4  # the first demo version where skills grow (docs/progression.md)
 MILESTONE_EFFECTS = [
     "RevealInfo", "EarlierWarning", "BetterEstimate", "BetterPrice", "FasterWork", "FewerFailures",
     "DialogueOption", "MoreReferrals", "UnlockRoute", "CanTeach",
@@ -1770,6 +1771,7 @@ def check_progression(rows_of):
     strains = rows_of(PLANT_STRAINS)
     folder = "Data/Progression/"
     grants = {row["Grants"] for row in unlocks.values()}
+    lessons = {row["Source"] for row in xp.values() if row["Kind"] == "Lesson"}
 
     def release(row):
         value = row.get("Release")
@@ -1854,6 +1856,11 @@ def check_progression(rows_of):
     for name, row in (rows_of("Core/DT_GameRules.csv") or {}).items():
         check_reference("Data/Core/DT_GameRules.csv", name, "SkillRules", row.get("SkillRules", ""),
                         "DT_SkillRules", skill_rules or None, allow_none=False)
+        version, scale = num(row, "DemoVersion"), num(skill_rules.get(row.get("SkillRules"), {}), "SkillXpScale")
+        if version and scale and version < SKILLS_GROW_FROM_VERSION:
+            problem(f"Data/Core/DT_GameRules.csv, row {name}, SkillRules",
+                    f"demo version {version:g} comes before skills grow (version {SKILLS_GROW_FROM_VERSION}), so it needs a "
+                    f"DT_SkillRules row with SkillXpScale 0, such as VersionOne. {row['SkillRules']} has {scale:g}.")
 
     # Practice sources.
     for name, row in xp.items():
@@ -1926,6 +1933,9 @@ def check_progression(rows_of):
             not_before("DT_Contacts", name, row, "Character", "DT_Characters", characters, row["Character"])
         if row["Teaches"] != "None":
             not_before("DT_Contacts", name, {"Release": "Later", "Version": "0"}, "Teaches", "DT_Skills", skills, row["Teaches"])
+            if xp and name not in lessons:
+                problem(spot("DT_Contacts", name), f"teaches {row['Teaches']}, but DT_SkillXp has no Lesson row with the Source {name}, "
+                                                   "so the lesson would teach nothing.")
         if row["IntroducedBy"] == name:
             problem(spot("DT_Contacts", name), "a contact can't introduce themselves.")
         not_before("DT_Contacts", name, row, "IntroducedBy", "DT_Contacts", contacts, row["IntroducedBy"])

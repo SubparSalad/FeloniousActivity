@@ -61,6 +61,20 @@ namespace EconomySim
 			return Dollars * CentsPerDollar;
 		}
 
+		// Half way from their usual price to yours, plus the seller's Charm, but never above your price.
+		FCents MiddlePriceFor(FCents AskPrice, FCents Usual, float BetterPriceShare)
+		{
+			const FCents Middle = (AskPrice + Usual) / 2;
+			if (!std::isfinite(BetterPriceShare) || BetterPriceShare <= 0.f)
+			{
+				return RoundToDollar(Middle);
+			}
+			const double Better = static_cast<double>(Middle) * (1.0 + static_cast<double>(BetterPriceShare));
+			return Better < static_cast<double>(AskPrice)
+				? std::min(AskPrice, RoundToDollar(static_cast<FCents>(Better)))
+				: AskPrice;
+		}
+
 		bool IsValidCustomer(const FSetup& Setup, int Customer)
 		{
 			return Customer >= 0 && Customer < static_cast<int>(Setup.Customers.size());
@@ -310,7 +324,8 @@ namespace EconomySim
 			}
 		}
 
-		void CompleteSale(FEconomy& Economy, const FSetup& Setup, FOrder& Order, FCents Price, ELine Line, FEvents& OutEvents)
+		void CompleteSale(FEconomy& Economy, const FSetup& Setup, FOrder& Order, FCents Price, ELine Line, const FCharm& Charm,
+			FEvents& OutEvents)
 		{
 			const FCustomer& Customer = Setup.Customers[static_cast<size_t>(Order.Customer)];
 			FCustomerState& State = Economy.Customers[static_cast<size_t>(Order.Customer)];
@@ -346,7 +361,7 @@ namespace EconomySim
 			}
 			Event.bOnCredit = Order.bOnCredit;
 			OutEvents.push_back(Event);
-			Regulars::OnSale(Economy, Setup, Order, Price, OutEvents);
+			Regulars::OnSale(Economy, Setup, Order, Price, Charm.ReferralBonus, OutEvents);
 			RemoveOrder(Economy, Order.Id);
 		}
 
@@ -744,7 +759,8 @@ namespace EconomySim
 		return true;
 	}
 
-	EOfferResult OfferBag(FEconomy& Economy, const FSetup& Setup, int OrderId, const FBag& Bag, FEvents& OutEvents)
+	EOfferResult OfferBag(FEconomy& Economy, const FSetup& Setup, int OrderId, const FBag& Bag, FEvents& OutEvents,
+		const FCharm& Charm)
 	{
 		FOrder* Order = FindOpenOrder(Economy, OrderId);
 		if (Economy.bEvicted || Order == nullptr || Order->Status != EOrderStatus::AtDoor
@@ -766,7 +782,7 @@ namespace EconomySim
 		Order->AskPrice = BagPrice(Economy.PricePerGram, Grams);
 		if (Order->AskPrice <= Usual)
 		{
-			CompleteSale(Economy, Setup, *Order, Order->AskPrice, ELine::Thanks, OutEvents);
+			CompleteSale(Economy, Setup, *Order, Order->AskPrice, ELine::Thanks, Charm, OutEvents);
 			return EOfferResult::Sold;
 		}
 		if (Order->AskPrice > Limit)
@@ -776,7 +792,7 @@ namespace EconomySim
 		}
 		Order->Status = EOrderStatus::Haggling;
 		Order->OfferPrice = Usual;
-		Order->MiddlePrice = RoundToDollar((Order->AskPrice + Usual) / 2);
+		Order->MiddlePrice = MiddlePriceFor(Order->AskPrice, Usual, Charm.BetterPriceShare);
 		Order->LeaveMinute = std::max(Order->LeaveMinute, Economy.Minute + std::max(1, Setup.Rules.DoorWaitMinutes));
 		FEvent Event = EventFor(Economy, Setup, *Order, EEventType::HaggleStarted, ELine::Haggle);
 		Event.Amount = Order->OfferPrice;
@@ -784,7 +800,8 @@ namespace EconomySim
 		return EOfferResult::Haggling;
 	}
 
-	EOfferResult AnswerHaggle(FEconomy& Economy, const FSetup& Setup, int OrderId, EHaggleAnswer Answer, FEvents& OutEvents)
+	EOfferResult AnswerHaggle(FEconomy& Economy, const FSetup& Setup, int OrderId, EHaggleAnswer Answer, FEvents& OutEvents,
+		const FCharm& Charm)
 	{
 		FOrder* Order = FindOpenOrder(Economy, OrderId);
 		if (Economy.bEvicted || Order == nullptr || Order->Status != EOrderStatus::Haggling)
@@ -793,7 +810,7 @@ namespace EconomySim
 		}
 		if (Answer == EHaggleAnswer::MeetInMiddle)
 		{
-			CompleteSale(Economy, Setup, *Order, Order->MiddlePrice, ELine::MetInMiddle, OutEvents);
+			CompleteSale(Economy, Setup, *Order, Order->MiddlePrice, ELine::MetInMiddle, Charm, OutEvents);
 			return EOfferResult::Sold;
 		}
 		// Holding: almost sure just above their usual price, and up to WalkAwayChanceAtLimit
@@ -818,7 +835,7 @@ namespace EconomySim
 			Walk(Economy, Setup, *Order, ELine::HeldLeaves, OutEvents);
 			return EOfferResult::WalkedAway;
 		}
-		CompleteSale(Economy, Setup, *Order, Order->AskPrice, ELine::HeldPays, OutEvents);
+		CompleteSale(Economy, Setup, *Order, Order->AskPrice, ELine::HeldPays, Charm, OutEvents);
 		return EOfferResult::Sold;
 	}
 

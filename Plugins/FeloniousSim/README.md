@@ -1,8 +1,8 @@
 # Felonious Sim
 
-The game's simulation code: the plant, saving and loading, the heat that builds up around the player's home, selling and money, crafting (trimming, weighing and bagging, and every later recipe), money washing for stage 3 (dirty and clean money, a front business, the Cover meter and the money signals police notice), and the case file for stage 2 (the case police build from evidence, the warrants a judge signs, and what an arrest hands on to court). It is a plugin inside the project, so it can grow on its own and be tested without opening Unreal.
+The game's simulation code: the plant, saving and loading, the heat that builds up around the player's home, selling and money, crafting (trimming, weighing and bagging, and every later recipe), money washing for stage 3 (dirty and clean money, a front business, the Cover meter and the money signals police notice), and the case file for stage 2 (the case police build from evidence, the warrants a judge signs, and what an arrest hands on to court), and the skills that grow by doing for demo version 4. It is a plugin inside the project, so it can grow on its own and be tested without opening Unreal.
 
-**Status:** the plant, save, heat, selling, regulars' memory, crafting, money-washing and case file code is written and tested (`bash Tools/test-sim.sh`, 276 tests), and a week-long playthrough plays them all together. The Unreal parts (the components, the data table rows and the save subsystem) have not been built in Unreal yet, and crafting has no Unreal parts yet: its row structs are in [Data/row-structs.md](../../Data/row-structs.md), and its component comes in build weeks 10 to 12. The plugin is switched off until build week 1, when the Unreal project first needs it, so it can't break the project before then. Heat belongs to demo version 2, so nothing in version one uses it; the economy component waits for build week 14, when the phone starts buzzing. Money washing belongs to the stage 3 slice and is switched off in every one-room demo preset; it has no Unreal parts yet. The case file belongs to stage 2 and is switched off in every one-room demo preset too; its data rows are written, its component isn't.
+**Status:** the plant, save, heat, selling, regulars' memory, crafting, money-washing, case file and skills code is written and tested (`bash Tools/test-sim.sh`, 322 tests), and a week-long playthrough plays them all together. The Unreal parts (the components, the data table rows and the save subsystem) have not been built in Unreal yet, and crafting has no Unreal parts yet: its row structs are in [Data/row-structs.md](../../Data/row-structs.md), and its component comes in build weeks 10 to 12. The plugin is switched off until build week 1, when the Unreal project first needs it, so it can't break the project before then. Heat belongs to demo version 2, so nothing in version one uses it; the economy component waits for build week 14, when the phone starts buzzing. Money washing belongs to the stage 3 slice and is switched off in every one-room demo preset; it has no Unreal parts yet. The case file belongs to stage 2 and is switched off in every one-room demo preset too; its data rows are written, its component isn't. Skills belong to demo version 4 and stage 3, are switched off before then, and have no Unreal parts yet.
 
 ## What's in it
 
@@ -26,6 +26,10 @@ The game's simulation code: the plant, saving and loading, the heat that builds 
 | Money signals | `Public/Laundering/MoneySignals.h` | The facts the money model hands the case file: a big cash day, split deposits, a big cash purchase, a front's books that don't add up and a lifestyle gap. What police make of them is the case file's job. |
 | Case file | `Public/Case/CaseModel.h` and `Private/Case/CaseModel.cpp` | The case the police build against the player, in plain C++: evidence items with a source, a strength, links and a chain of custody; how heat, sales to an undercover officer, searches and money signals add to it; the three lines (reasonable suspicion, probable cause, beyond a reasonable doubt); a detective who reviews it daily and asks a judge for warrants; what the player can do to weaken it; and the arrest report handed on to booking, bail and court. Also the glue that hands the money model's signals to it. Stage 2; switched off in the demo. |
 | Case data rows | `Public/Case/CaseDataRows.h` | The row types for `DT_CaseRules`, `DT_CaseEvidence`, `DT_CaseFeeds`, `DT_CaseWarrants` and `DT_CaseCharges`, and the step that copies them into the case file. |
+| Skill model | `Public/Progression/SkillModel.h` and `Private/Progression/SkillModel.cpp` | Eleven skills that grow by doing, in plain C++: practice from game events, recipes, study and teachers, repeats that count less, the self-taught cap, rust on Hardcore, prison routines, and what each level gives. Demo version 4 and stage 3; switched off before then. |
+| Skill hooks | `Public/Progression/SkillHooks.h` and `Private/Progression/SkillHooks.cpp` | Joins the skills to the other models: practice for growing, crafting and selling, and what a level gives back (what a good grower sees coming, a harvest guess, a steadier craft, a better haggle). |
+| What getting caught keeps | `Public/Progression/Carryover.h` and `Private/Progression/Carryover.cpp` | The percentages of `DT_CaughtCarryover`: what is left of cash, product, regulars and the rest after a warning, a raid, bail, jail, prison or a new start. Skills always stay. |
+| Skill data checks | `Public/Progression/SkillModelColumns.h` | The same kind of checks for `DT_SkillRules`. |
 | Tests | `Tests/` | Each model's own tests: grows every strain for hundreds of in-game days, crashes the save at every byte, plays 14-day heat runs and 100 first weeks of selling, and trims and bags hundreds of times. |
 | Week playthrough | `Tests/WeekPlaythroughTests.cpp` | Plays a whole first week of version one through every model at once, with five kinds of simulated player, and checks that no gram or cent goes missing between them and that saving and reloading changes nothing. It prints the week's balance numbers: when the first sale lands in real minutes, the rent, and how much of each day has nothing to do in it. |
 
@@ -35,6 +39,7 @@ The numbers live in CSV files at the top of the repository, never in the code. T
 - `Data/Growing/DT_PlantRules.csv`: the rules of biology, one row per game mode. `VersionOne` is the first playable version (plants grow 20 times faster than real, no plant food, the harvest comes off dry). `Demo` is the full one-room demo (10 times faster). `Standard` is for the full game (3.5 times faster).
 - `Data/Crafting/`: recipes, their steps, the items they use and make, and the crafting rules (grab sizes and skill), described in [Data/README.md](../../Data/README.md#crafting).
 - `Data/Money/`: the money rules (`DT_MoneyRules`), the laws (`DT_MoneyLaws`) and the kinds of front business (`DT_FrontTypes`), described in [Data/README.md](../../Data/README.md#money-stage-3-switched-off-in-the-demo).
+- `Data/Progression/`: the skills, where practice comes from, what each level gives and what getting caught keeps, described in [Data/README.md](../../Data/README.md).
 - `Data/Law/`: the case file's rules, evidence, feeds, warrants and charges, described in [Data/README.md](../../Data/README.md#the-case-file-stage-2-switched-off-in-the-demo).
 
 ## How the plant works, in short
@@ -118,9 +123,25 @@ What the tests measured on the version 3 tables: a 1 g light bag for Lenny on da
 - **Finish.** The steps add up to a finish from 0 to 1. A clean trim gives the batch a better Look; a careful stash conceals better.
 - **Hazards come from overdoing.** Lever the board too hard and it cracks loudly (heat); leave the noodles on and the smoke alarm goes off. Falling short only costs quality.
 - **Weighing is honest.** The scale rounds to its step, but the bag remembers its true weight, so a light bag is found out by the customer, not by the scale. Skill never stretches weighing.
-- **Skill from version 4.** Practice raises a skill that widens windows and speeds the work. Version one grows none.
+- **Skill from version 4.** Practice raises a skill that widens windows and speeds the work ([how skills work](#how-skills-work-in-short)). Version one grows none.
 
 With the version one numbers, a careful player weighs an exact gram in about 9 taps, an eighth in about 11 and a quarter in about 15.
+
+## How skills work, in short
+
+This is demo version 4 and stage 3 work, from [the progression design](../../docs/progression.md), built ahead and switched off. The switch is `SkillXpScale` in the row of `DT_SkillRules` that `DT_GameRules` names: 0 for version one. At 0 every skill reads level 0, nothing gives practice and every number is an unskilled player's. A test plays 720 first weeks with the skills code attached and switched off, for demo versions 1, 2 and 3, and each comes out the same as the week without it, to the minute and the cent, even for a player whose save holds a master's skills. `python3 Tools/check-data.py` refuses a demo preset before version 4 that switches them on.
+
+- **Practice comes from doing.** The game says what happened (`Grow.Plant.Watered`, a trimmed plant, a sale) and `DT_SkillXp` says which skill it trains and how much. A recipe's practice comes from the crafting model, so a botched bag still gives half.
+- **Repeats count less.** The first five times a day a thing counts in full, then each repeat is worth 80% of the one before. Forty bags in one evening teach less than a third of what five a day for eight days do.
+- **Teachers lift the cap.** Alone, practice counts in full up to level 7 and at a quarter above it. Each lesson moves that line up one level.
+- **Levels give information, not power.** Horticulture 2 warns you 12 hours before the plant goes thirsty, level 4 guesses the harvest within a quarter of its weight, and level 6 sees burn, soaked roots and mold a day ahead. The warnings run the real plant model forward, so they name the exact hour. The guess for one plant is always the same, so looking twice can't sharpen it. Post-harvest feeds the crafting model's wider windows and faster bagging. Charm ends a haggle a little higher, never above your price, and regulars send friends more often.
+- **Getting caught never takes a skill.** `ApplyOutcome` leaves them untouched for everything from a warning to a new name; a new season or run starts them again. `Keep` gives what is left of an amount, such as cash or regulars, and the case file's own words for what happened (`Warning`, `Raid`, `Bail`, `Jail`) pick the column.
+- **Prison is practice.** Each year of a sentence counts as 40 days of the routine the player chose; a skipped sentence keeps half.
+- **Plain data.** One `FSkills` per player, on the server only. Passing the days one by one or jumping them all gives the same result to the last bit, which is what a save needs.
+
+With skills switched on, a careful player's first week ends at Horticulture 3, with Post-harvest and Charm still under level 1.
+
+Not built yet: the save section, contacts, unlock routes and titles, the ledger's next steps and everything in Unreal. Events the other systems don't send yet (a wired circuit, a knock passed, a debt collected) already have their rows, and count as soon as something sends them.
 
 ## How money washing works, in short
 
@@ -179,7 +200,7 @@ The reloads go through the real save code, the way the game will use it. Each ac
 bash Tools/test-sim.sh
 ```
 
-It needs a C++ compiler, which CachyOS has once `base-devel` is installed (`sudo pacman -S --needed base-devel`). It takes under half a minute and ends with `276 of 276 tests passed.` GitHub runs it on every push too.
+It needs a C++ compiler, which CachyOS has once `base-devel` is installed (`sudo pacman -S --needed base-devel`). It takes under half a minute and ends with `322 of 322 tests passed.` GitHub runs it on every push too.
 
 ## Switch it on in Unreal (build week 1)
 

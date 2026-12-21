@@ -461,7 +461,7 @@ struct FELONIOUSACTIVITY_API FEquipmentRow : public FTableRowBase
 
 ## Progression/ProgressionRows.h
 
-Skills that improve by doing, contacts, unlock routes, the ladder, pacing, getting caught, backgrounds, perks, flaws and titles. The design is [docs/progression.md](../docs/progression.md). No model reads these yet except the skill curve: the crafting model reads `SkillXpScale`, `XpFirstLevel`, `XpGrowth` and `MaxSkillLevel` from `DT_SkillRules`, and `Tools/pacing.py` reads the ladder. These structs move into the Felonious Sim plugin when skills by doing are built (demo version 4, stage 3).
+Skills that improve by doing, contacts, unlock routes, the ladder, pacing, getting caught, backgrounds, perks, flaws and titles. The design is [docs/progression.md](../docs/progression.md). The skill model (`Public/Progression/` in the Felonious Sim plugin) reads `DT_Skills`, `DT_SkillRules`, `DT_SkillXp`, `DT_SkillMilestones` and `DT_CaughtCarryover`; the crafting model reads the curve in the first four columns of `DT_SkillRules`, and `Tools/pacing.py` reads the ladder. No code reads the other tables yet. These structs move into the plugin when skills come to Unreal (demo version 4, stage 3).
 
 ```cpp
 #pragma once
@@ -798,7 +798,7 @@ struct FELONIOUSACTIVITY_API FSkillXpRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Practice")
 	float Xp = 0.f;
 
-	/** How often a player who does this as their main job gets it in an in-game day. Only Tools/pacing.py reads it. */
+	/** How often a player who does this as their main job gets it in an in-game day, for Tools/pacing.py. For a prison routine, its hours a day, which a served sentence counts. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Tuning")
 	float TypicalPerDay = 0.f;
 
