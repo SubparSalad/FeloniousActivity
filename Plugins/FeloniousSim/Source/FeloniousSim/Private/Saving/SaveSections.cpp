@@ -7,6 +7,7 @@
 #include "Saving/SaveSections.h"
 
 #include "Saving/HeatSaveSections.h"
+#include "Saving/ProductSaveSections.h"
 
 #include <cmath>
 
@@ -475,6 +476,14 @@ namespace SaveSim
 			return PlantVersion;
 		case Section::Batch:
 			return BatchVersion;
+		case Section::Product:
+			return ProductVersion;
+		case Section::Supplies:
+			return SuppliesVersion;
+		case Section::Bags:
+			return BagsVersion;
+		case Section::Scale:
+			return ScaleVersion;
 		case Section::Heat:
 			return HeatVersion;
 		default:

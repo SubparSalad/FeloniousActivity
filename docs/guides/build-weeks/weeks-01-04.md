@@ -50,7 +50,7 @@ The **game state** is an actor the server keeps that every player can see: the r
 2. When Claude is done and you've reopened the editor, open `BP_GameMode` (your game mode Blueprint in `Core/`). Click **Class Defaults** in the toolbar and check **Game State Class** says `BP_GameState`. If it doesn't, pick it from the dropdown, **Compile** and **Save**.
 3. Open `BP_GameState`. In the Event Graph, from **Event BeginPlay** drag a wire and add **Switch Has Authority**. From **Authority** add a **Print String** that says `Game state ready on the server`; from **Remote** another that says `Game state ready on a player's PC`. Compile and save.
 4. Press Play. The top left should show `Server: Game state ready on the server`.
-5. **Two starts.** In `L_Studio`, select the **Player Start**, and in its Details set **Player Start Tag** to `Host`. Copy it (Ctrl+D), move the copy a metre or two away on the same floor, and set its tag to `Guest`.
+5. **Two starts.** In `L_Studio`, select the **Player Start**, and in its Details set **Player Start Tag** to `Host`. Copy it (Ctrl+D), move the copy a metre or two away on the same floor, and set its tag to `Guest`. The [studio layout](../../level/studio-layout.md#placement-table)'s `Studio/Starts` table has a place and a facing for each.
 6. Two players: next to Play, open **⋮**, set **Number of Players** to 2 and **Net Mode** to **Play As Listen Server**. Press Play. You should see the server line, and `Client 1: Game state ready on a player's PC`, and each player standing on their own start.
 7. **Push model.** In either window, open the console (the **`** key) and type `net.IsPushModelEnabled`. It should print 1. If it prints 0, the line in `DefaultEngine.ini` from part 1 is missing or in the wrong section.
 8. **A note on every Blueprint.** From now on, each Blueprint that holds state says in its description whether it replicates: **Class Settings → Description**, such as *Replicates: the door's open state*. The next person (or you in a month) knows at a glance what the other window sees.
@@ -169,7 +169,7 @@ This one is all yours, in Blueprints. A door is a Blueprint job in CLAUDE.md.
 
 1. In `Environment/Studio`, right-click → **Blueprint Class → Actor**, named `BP_FrontDoor`. Open it.
 2. **Class Defaults:** tick **Replicates**.
-3. **Components:** with **DefaultSceneRoot** selected, click **Add** → **Static Mesh**, name it `Door`, and set its mesh to `SM_FrontDoor`. Its pivot is the bottom of the hinge edge, so the root sits at the hinge. Add another Static Mesh, `Chain`, with `SM_DoorChain`, attached to the root (not the door), and move it to where the chain plate sits on the frame, about 150 cm up on the side away from the hinge.
+3. **Components:** with **DefaultSceneRoot** selected, click **Add** → **Static Mesh**, name it `Door`, and set its mesh to `SM_FrontDoor`. Its pivot is the bottom of the hinge edge, so the root sits at the hinge. Add another Static Mesh, `Chain`, with `SM_DoorChain`, attached to the root (not the door), and move it to where the chain plate sits on the frame, 160 cm up on the side away from the hinge: Location 108, 4, 158.5 and Rotation Z 180 relative to the root, which is the `DoorChain` row of the [studio layout](../../level/studio-layout.md#placement-table).
 4. **Class Settings → Interfaces → Add → BPI_Usable.** Compile. `Get Use Prompt` and `On Used` now appear under **Interfaces** in the My Blueprint panel.
 5. **Variables:**
 
@@ -178,9 +178,9 @@ This one is all yours, in Blueprints. A door is a Blueprint job in CLAUDE.md.
    | `bOpen` | Boolean | **Replication: RepNotify** |
    | `bChained` | Boolean | Default ticked, **Instance Editable** |
    | `OpenAngle` | Float | Default 95, **Instance Editable** |
-   | `ChainAngle` | Float | Default 12, **Instance Editable** |
+   | `ChainAngle` | Float | Default 8.4, **Instance Editable** |
 
-   Two angles typed into a door are fine: they're how the prop is drawn, not a tuning number for the game. In version one the front door's chain is always on: the whole game happens in the room, and customers deal through the gap. `bChained` is there so the closet door (part 4) can be the same Blueprint without a chain, and so a crewmate can come home through the front door in stage 3.
+   Two angles typed into a door are fine: they're how the prop is drawn, not a tuning number for the game. 8.4 is where the 20 cm chain goes tight, which leaves a 9.6 cm gap; the [studio layout](../../level/studio-layout.md#sight-lines) works it out and shows what a visitor sees through it. In version one the front door's chain is always on: the whole game happens in the room, and customers deal through the gap. `bChained` is there so the closet door (part 4) can be the same Blueprint without a chain, and so a crewmate can come home through the front door in stage 3.
 
 6. **On Used** (double-click it under Interfaces): add a **Switch on Name** on **Action**, with one pin, `Interact`. From it, **Set w/ Notify bOpen** to **NOT bOpen**.
 7. **The swing.** Setting a RepNotify variable runs its **OnRep** function on every PC, the server included. In `OnRep_bOpen`, call a custom event, `UpdateSwing`. In `UpdateSwing`:
@@ -189,14 +189,14 @@ This one is all yours, in Blueprints. A door is a Blueprint job in CLAUDE.md.
    - Add a **Timeline** (right-click → **Add Timeline**), 0.4 seconds long, one float track going from 0 to 1. Play it **From Start**. On its **Update** pin, **Lerp** from `StartYaw` to `TargetYaw` with the track as **Alpha**, put the result into a **Make Rotator** as **Z (Yaw)**, and **Set Relative Rotation** on `Door`.
 8. **Get Use Prompt:** **Make Use Prompt** with **Verb** `Open` or `Close` depending on **bOpen** (a **Select Text** node), **Action** `Interact` and **Can Use Now** ticked. Short verbs in a Blueprint are fine, like button labels; anything a character says comes from the story tables.
 9. Compile, save.
-10. **Place it.** In `L_Studio`, delete the plain door slab from [session 13](../first-month/week-3.md#session-13-door-window-closet-and-furniture) and drag `BP_FrontDoor` in at the hinge side of the doorway. Turn it until it fills the opening when closed.
+10. **Place it.** In `L_Studio`, delete the plain door slab from [session 13](../first-month/week-3.md#session-13-door-window-closet-and-furniture) and drag `BP_FrontDoor` in at the hinge side of the doorway. Turn it until it fills the opening when closed. The `FrontDoor` row of the [studio layout](../../level/studio-layout.md#placement-table) has the numbers: Location -250, -252.5, 1.5 and Rotation Z 0, with a positive yaw swinging it into the room.
 
 **What you should see:** walk up, `Open` appears in the top left, and E swings the door open and closed. It stops at the chain, a gap too small to walk through.
 
 ### Part 4: The closet's pot spot
 
 1. In `Growing/`, make `BP_PotSpot`: an Actor with an **Arrow** component pointing forward and a flat cylinder 28 cm across and 1 cm tall (the pot's footprint), with **Collision Presets: NoCollision** and **Hidden in Game** ticked. It marks where the pot goes; week 5 puts the pot on it.
-2. Place it on the closet floor, against the back wall, centered.
+2. Place it on the closet floor at the `Pot` row's place in the [studio layout](../../level/studio-layout.md#placement-table), 265, 175, 0: centered in the closet, under the lamp's hook.
 3. **Optional closet door:** right-click `BP_FrontDoor` → **Create Child Blueprint Class**, name it `BP_ClosetDoor`, open it, hide the `Chain` component and untick **bChained**. Scale `Door` to the closet's 90 cm opening. A child Blueprint reuses everything you built, which is why it's worth knowing.
 
 ### Part 5: Walk everything
