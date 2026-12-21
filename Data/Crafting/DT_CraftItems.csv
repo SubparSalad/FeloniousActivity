@@ -1,0 +1,9 @@
+Name,Version,DisplayName,Kind,Unit,BoughtAs,Notes
+Buds,1,Buds,Product,Grams,None,"Dry, trimmed buds from one batch. Each batch keeps its own report card, so buds from two batches never share a bag."
+Baggie,1,Zip baggie,Packaging,Count,Baggies_100,"One baggie from a pack of 100. The bag takes the pack's SmellReductionPercent."
+Bag,1,Sealed bag,Product,Count,None,"A sealed bag: its true weight, what the scale read, its order size, exact or light or heavy, the batch's report card and your product's name (#68, #229)."
+TrimWaste,1,Trim and fan leaves,Waste,Count,None,"What trimming leaves on the tray. From version 2 it raises GrowWasteInTrash heat if it goes in the building's bin (#287)."
+SmallBox,2,Shoebox-sized box,Material,Count,None,"There's one under the sink. It lines the floorboard stash (#116)."
+MylarBag,4,Smell-proof bag,Packaging,Count,Bags_Mylar_50,"One bag from a pack of 50 (G33)."
+Groceries,5,Groceries,Food,Count,None,"Enough for one meal, from the corner store (#168)."
+Meal,5,Hot meal,Food,Count,None,"Eases hunger and does nothing else (#168, content rule 3)."

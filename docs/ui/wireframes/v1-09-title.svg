@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1464" viewBox="0 0 1920 1464">
+<title>9. Title screen</title>
+<rect width="1920" height="1464" fill="#f7f6f2"/>
+<text x="40" y="60" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="40" font-weight="700" fill="#1d1f23">9.  Title screen</text>
+<text x="1880" y="60" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" fill="#4b5059" text-anchor="end">Version 1  ·  WBP_TitleMenu</text>
+<g transform="translate(0,96)">
+<rect width="1920" height="1080" fill="#30343b"/>
+<rect x="0" y="0" width="1920" height="1080" rx="6" fill="#464c56" stroke="#6f7784" stroke-width="2"/>
+<text x="10" y="26" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="400" fill="#a3abb7" text-anchor="start" font-style="italic">The studio at night, from the doorway (a camera in L_Studio)</text>
+<rect x="0" y="0" width="820" height="1080" rx="0" fill="#0d0e10" stroke="none" stroke-width="2" opacity="0.82"/>
+<text x="120" y="260" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="96" font-weight="800" fill="#f3f1ec" text-anchor="start">FELONIOUS</text>
+<text x="120" y="360" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="96" font-weight="800" fill="#f3f1ec" text-anchor="start">ACTIVITY</text>
+<text x="120" y="420" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="400" fill="#a7adb6" text-anchor="start" font-style="italic">Suspected of everything. Convicted of nothing.</text>
+<rect x="120" y="500" width="520" height="96" rx="10" fill="#3b4048" stroke="#f2b134" stroke-width="4"/>
+<text x="144" y="546.0" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="600" fill="#f3f1ec" text-anchor="start">Continue</text>
+<text x="144" y="574.0" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="400" fill="#a7adb6" text-anchor="start">Day 4 · $161 in the jar</text>
+<rect x="120" y="616" width="520" height="80" rx="10" fill="#2a2e35" stroke="#5c636e" stroke-width="2"/>
+<text x="144" y="665.36" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="600" fill="#f3f1ec" text-anchor="start">New run</text>
+<rect x="120" y="716" width="520" height="80" rx="10" fill="#2a2e35" stroke="#5c636e" stroke-width="2"/>
+<text x="144" y="765.36" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="600" fill="#f3f1ec" text-anchor="start">Settings</text>
+<rect x="120" y="816" width="520" height="80" rx="10" fill="#2a2e35" stroke="#5c636e" stroke-width="2"/>
+<text x="144" y="865.36" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="600" fill="#f3f1ec" text-anchor="start">Quit</text>
+<text x="1880" y="1040" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#a7adb6" text-anchor="end">0.1.0 prototype</text>
+<rect x="1040" y="300" width="760" height="360" rx="16" fill="#1b1e24" stroke="#e0457b" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="1070" y="340" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="700" fill="#e0457b" text-anchor="start">Inset: New run with a save</text>
+<text x="1080" y="400.0" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="30" font-weight="600" fill="#f3f1ec" text-anchor="start">Start over? Your run on day 4 will be</text>
+<text x="1080" y="440.5" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="30" font-weight="600" fill="#f3f1ec" text-anchor="start">deleted.</text>
+<rect x="1080" y="520" width="320" height="84" rx="10" fill="#2a2e35" stroke="#5c636e" stroke-width="2"/>
+<text x="1104" y="571.36" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="600" fill="#f3f1ec" text-anchor="start">Start over</text>
+<rect x="1430" y="520" width="320" height="84" rx="10" fill="#2a2e35" stroke="#f2b134" stroke-width="4"/>
+<text x="1454" y="571.36" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="600" fill="#f3f1ec" text-anchor="start">Keep my run</text>
+<circle cx="680" cy="548" r="22" fill="#e0457b" stroke="#fff" stroke-width="3"/>
+<text x="680" y="557" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+<circle cx="680" cy="656" r="22" fill="#e0457b" stroke="#fff" stroke-width="3"/>
+<text x="680" y="665" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+<circle cx="680" cy="756" r="22" fill="#e0457b" stroke="#fff" stroke-width="3"/>
+<text x="680" y="765" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+<circle cx="1000" cy="380" r="22" fill="#e0457b" stroke="#fff" stroke-width="3"/>
+<text x="1000" y="389" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">4</text>
+<circle cx="1660" cy="1030" r="22" fill="#e0457b" stroke="#fff" stroke-width="3"/>
+<text x="1660" y="1039" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">5</text>
+<rect width="1920" height="1080" fill="none" stroke="#1d1f23" stroke-width="4"/>
+</g>
+<text x="40" y="1232" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="700" fill="#1d1f23">Key: gray boxes are 3D objects in the room; dark panels and white text are on screen.</text>
+<circle cx="58.0" cy="1270" r="16" fill="#e0457b"/>
+<text x="58.0" y="1277" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+<text x="88.0" y="1278" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">Continue shows only when a save exists, with its day and cash read from</text>
+<text x="88.0" y="1308" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">the save. It is focused first, so Enter or A carries on.</text>
+<circle cx="58.0" cy="1346" r="16" fill="#e0457b"/>
+<text x="58.0" y="1353" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+<text x="88.0" y="1354" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">New run starts the VersionOne preset from DT_GameRules. Version one has</text>
+<text x="88.0" y="1384" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">one save and no slots.</text>
+<circle cx="58.0" cy="1422" r="16" fill="#e0457b"/>
+<text x="58.0" y="1429" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+<text x="88.0" y="1430" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">Settings opens the same settings screen as the pause menu.</text>
+<circle cx="998.0" cy="1270" r="16" fill="#e0457b"/>
+<text x="998.0" y="1277" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">4</text>
+<text x="1028.0" y="1278" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">With a save, New run asks first. The safe choice is focused, so a</text>
+<text x="1028.0" y="1308" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">double press can't delete a run.</text>
+<circle cx="998.0" cy="1346" r="16" fill="#e0457b"/>
+<text x="998.0" y="1353" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">5</text>
+<text x="1028.0" y="1354" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">The build number, from the project settings. A feedback button joins it</text>
+<text x="1028.0" y="1384" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">in version 6.</text>
+</svg>

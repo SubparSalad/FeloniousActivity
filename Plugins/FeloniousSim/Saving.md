@@ -1,0 +1,105 @@
+# Saving and loading
+
+The save keeps a run going between play sessions: the plant, the harvested buds, the clock, and soon the cash jar, the bags and the heat. It is written for the end-of-day save in build week 20 (feature 16 of the [one-room demo plan](../../docs/one-room-demo.md)): *after a day, a sleep and a quit, a fresh start shows the plant, jar, product, name and day exactly as you left them.*
+
+**Status:** the save code is written and tested without Unreal (`bash Tools/test-sim.sh`). The Unreal parts (the save subsystem and the save tick boxes on the pot and the tray) haven't been built in Unreal yet. They stay switched off until week 20.
+
+## How a save works, in plain words
+
+- **One section per thing.** The save is a set of sections: one for the clock, one per pot, one per tray of buds, and later one for the cash jar and one for heat. Each part of the game writes its own section whenever it changes: the pot every in-game hour, the jar on every sale.
+- **Changes are saved as they happen.** Each change is added to the end of a journal file straight away, so a crash or a power cut loses seconds, not a day. When the player sleeps, everything is tidied into one fresh snapshot file and the journal starts empty again.
+- **Labelled values.** Inside a section, every value has a field number, like a labelled box. Adding a new value later never breaks an old save: old saves just don't have that box, and the value starts at its default.
+- **Checksums.** Every change and every snapshot carries a checksum. If the power goes out halfway through writing, the half-written change is noticed and dropped, and everything before it is kept.
+- **All or nothing.** When one action changes two things, such as a harvest (the pot empties, the tray fills) or a sale (cash in, bag out), both changes go into the journal as one. After a crash either both are in the save or neither is, so a crash can never duplicate buds or cash.
+- **Never overwrite what can't be read.** A save made by a newer version of the game, or one that is damaged with no good backup, is refused and left exactly as it is, with a message on screen.
+- **Save state, not numbers.** Growth rates, prices and heat amounts are never saved. They come from the data tables when the game loads, so a balance change reaches old saves too.
+
+## The files
+
+The save lives in `Saved/SaveGames/Felonious/` inside the project while playing in the editor (a packaged game uses `~/.config/Epic/FeloniousActivity/Saved/SaveGames/Felonious/`). Version one has one save:
+
+| File | What it holds |
+| --- | --- |
+| `Run.fasave` | The snapshot: every section at the last tidy-up |
+| `Run.fajournal` | Every change since then, one after another |
+| `Run.fasave.backup` | The snapshot before that, in case the newest is damaged |
+| `Run.fasave.next` | Only while a new snapshot is being written |
+
+To start a fresh run while testing, close the game and delete the `Felonious` folder. The game itself calls **Delete Save** (for example on the eviction screen).
+
+## What is saved
+
+| Section | Number | Key | What | Written by |
+| --- | --- | --- | --- | --- |
+| Run info | 1 | none | The `DT_GameRules` row the run plays by, and the build that last saved | Save subsystem |
+| Clock | 2 | none | In-game minutes since the run began (see below) | The clock, build week 4 |
+| Plant | 10 | the pot's Save Id | The whole plant model, its strain and rules rows, and the lamp it was last told about | `UPlantGrowthComponent` |
+| Batch | 11 | the tray's Save Id | The harvested buds, drying or curing, and their rules row | `UProductBatchComponent` |
+| Product | 20 | | Reserved: the product's name and the bags | Features 9 and 10 |
+| Supplies | 21 | | Reserved: seeds and empty baggies left | The starter kit, then feature 9 |
+| Money | 30 | | Reserved: cash jar, price per gram, the day's ledger | Selling code |
+| Orders | 31 | | Reserved: regulars, open orders, the economy's random stream | Selling code |
+| Bills | 32 | | Reserved: bills and rent due, eviction | Selling code |
+| Heat | 40 to 49 | | Reserved: heat marks, responses fired, heat's random stream | Heat code |
+
+The code for each section is in `Source/FeloniousSim/Public/Saving/SaveSections.h`. Reserved sections are kept untouched by this code until their own read and write code is added.
+
+## Time in the save
+
+Every system saves time the same way: **in-game minutes as a 64-bit whole number, where minute 0 is midnight at the start of day 1.** A new run starts at minute `WakeUpHour × 60` (420 today, 7 a.m.). So:
+
+- day = 1 + minutes ÷ 1440
+- hour of day = (minutes ÷ 60) mod 24
+- minute of hour = minutes mod 60
+
+Counting from midnight, not from the wake-up hour, keeps old saves correct if `WakeUpHour` is retuned. `FClockSave` in `SaveSections.h` does this arithmetic.
+
+**The clock's promise to every system** (for whoever builds the clock in week 4): when time jumps, such as sleeping 8 hours, the clock runs every skipped in-game hour in order, and each system ticks once per hour. The plant already works this way (`AdvanceGameHours(8)` runs 8 separate hours), and heat expects it too.
+
+## Rules for every section
+
+1. Save state, never tuning numbers.
+2. Refer to data table rows by name ("ShortNotice"), never by their position in the table.
+3. Money is whole cents in a 64-bit integer. Time is in-game minutes as above.
+4. A random stream's state is saved with its system, so loading can't re-roll an outcome.
+5. Field numbers and section numbers are written into save files. Never change or reuse one. A field that is no longer needed keeps its number, marked as retired.
+6. Raise a section's version only when the meaning of a field changes, and add a step to its read function that upgrades the older version.
+7. When one action changes two sections, save them as one action (`FSaveStore::Apply` in plain C++, `FSaveActionScope` in Unreal).
+
+## Adding something to the save
+
+Ask Claude, for example: *"save the cash jar."* The steps it follows:
+
+1. Pick the section number from the table above (or the next free one, and add it to the table).
+2. In `SaveSections.h` and `.cpp`, add a struct for what is saved, a version constant, a write function and a read function, with one field number per value. The read function checks that every number makes sense (no "not a number" values, no positions outside an array) and refuses the section otherwise.
+3. Add the version to `CurrentVersionOf` so a newer save is refused.
+4. Add a test to `Tests/SaveTests.cpp` that saves every field with a different value and reads it back.
+5. In the Unreal component, write the section whenever the state changes and read it in `BeginPlay`, like the pot does.
+
+If a plant or batch field is added to the plant model, the build stops with a message that says exactly where to add it to the save. That keeps every field saved.
+
+## Saves must never break
+
+`Tests/Fixtures/SaveVersion1/` holds a save made by the first version of this code, written as text (hex). A test loads it on every push and checks its exact values. **Never edit or regenerate these files.** When a section's version goes up, add a new fixture folder beside them, and keep every old one loading.
+
+## Switch it on in Unreal (build week 20)
+
+These steps are written ahead of time and haven't been tried in the editor yet. Claude will help with any build errors.
+
+1. The plugin is already on from build week 5. Run `bash Tools/generate-project-files.sh` and `bash Tools/build-editor.sh` (the new files need both), then open the editor with `bash Tools/open-editor.sh`.
+2. Open `BP_Plant`, select the **Plant Growth** component, and in the Details panel under **Plant → Save** tick **Save And Load**. Leave **Save Id** empty for the one pot.
+3. Open the tray Blueprint that holds the harvested buds, select its **Product Batch** component, tick **Save And Load**, and set **Rules Table** to `DT_PlantRules`.
+4. On the mattress's sleep action, after the day summary, call **Save Now** (right-click in the Event Graph, search for *Save Now*; it is on the Save Game Subsystem).
+
+## Test it in the editor
+
+1. Press **Play**. Water the plant and let a few in-game hours pass. Note the plant's stage and how it looks.
+2. Press **Stop**, then **Play** again. The plant should be exactly as you left it, not a new seed. The Output Log shows `Save: loaded ... changes from the journal.`
+3. Harvest into the tray, stop, and play again. The pot should be empty and the tray should hold the same weight.
+4. **Crash test:** while playing, kill the editor the hard way from another terminal with `pkill -9 UnrealEditor`. Open it again and press Play: at most the last in-game hour is lost.
+5. **Two players:** set **Number of Players** to 2 and **Net Mode** to **Play As Listen Server**. Only the server window writes the save. Stop, play again with two players, and both windows show the restored plant.
+6. **A fresh run:** stop, delete `Saved/SaveGames/Felonious`, and play: the pot starts from a seed.
+
+## What hasn't been tested in Unreal yet
+
+Everything Unreal-specific: building the subsystem, the file access through Unreal's file system, the tick boxes on the two components, and loading in a two-player game. The save code underneath is fully tested: 24 tests, including a crash at every byte of a play session, damaged bytes anywhere in the journal, and a plant saved and reloaded every 5 hours that grows bit for bit like one that never was.

@@ -1,0 +1,329 @@
+// The money side of a run. See EconomyComponent.h.
+
+#include "Economy/EconomyComponent.h"
+
+#include "Engine/Engine.h"
+#include "Engine/World.h"
+#include "GameFramework/Actor.h"
+#include "Misc/DateTime.h"
+#include "Net/Core/PushModel/PushModel.h"
+#include "Net/UnrealNetwork.h"
+#include "TimerManager.h"
+
+UEconomyComponent::UEconomyComponent()
+{
+	// The economy changes when the game clock or a player says so, never per frame.
+	PrimaryComponentTick.bCanEverTick = false;
+	SetIsReplicatedByDefault(true);
+}
+
+void UEconomyComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+
+	FDoRepLifetimeParams Params;
+	Params.bIsPushBased = true;
+	DOREPLIFETIME_WITH_PARAMS_FAST(UEconomyComponent, View, Params);
+}
+
+void UEconomyComponent::BeginPlay()
+{
+	Super::BeginPlay();
+	if (!HasServerAuthority())
+	{
+		return;
+	}
+
+	if (LoadRows())
+	{
+		StartNewRun();
+	}
+
+	if (bRunOwnClock)
+	{
+		if (RealSecondsPerGameHour > 0.f)
+		{
+			GetWorld()->GetTimerManager().SetTimer(TestClockTimer, this, &UEconomyComponent::TickTestClock, RealSecondsPerGameHour, true);
+		}
+		else
+		{
+			ReportProblem(TEXT("Run Own Clock is on but Real Seconds Per Game Hour is 0, so no orders will come."));
+		}
+	}
+}
+
+void UEconomyComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	if (UWorld* World = GetWorld())
+	{
+		World->GetTimerManager().ClearTimer(TestClockTimer);
+	}
+	Super::EndPlay(EndPlayReason);
+}
+
+bool UEconomyComponent::HasServerAuthority() const
+{
+	const AActor* Owner = GetOwner();
+	return Owner != nullptr && Owner->HasAuthority();
+}
+
+void UEconomyComponent::ReportProblem(const FString& Message) const
+{
+	const FString Full = FString::Printf(TEXT("%s: %s"), *GetPathNameSafe(this), *Message);
+	UE_LOG(LogFeloniousSim, Error, TEXT("%s"), *Full);
+	if (GEngine)
+	{
+		GEngine->AddOnScreenDebugMessage(INDEX_NONE, 10.f, FColor::Red, Full);
+	}
+}
+
+bool UEconomyComponent::LoadRows()
+{
+	bRowsLoaded = false;
+	static const FString Context(TEXT("UEconomyComponent"));
+	const FGameRulesRow* RulesRow = GameRules.GetRow<FGameRulesRow>(Context);
+	if (RulesRow == nullptr)
+	{
+		ReportProblem(TEXT("pick a Game Rules row from DT_GameRules (such as VersionOne) in the Details panel."));
+		return false;
+	}
+
+	TArray<FString> Problems;
+	EconomyRows::BuildSetup(*RulesRow, Customers, PackageSizes, GradePrices, Bills, Setup, Problems);
+	for (const FString& Problem : Problems)
+	{
+		ReportProblem(Problem);
+	}
+	bRowsLoaded = Problems.IsEmpty();
+	return bRowsLoaded;
+}
+
+void UEconomyComponent::StartNewRun()
+{
+	if (!HasServerAuthority() || !bRowsLoaded)
+	{
+		return;
+	}
+	const uint64 RunSeed = Seed != 0 ? static_cast<uint64>(Seed) : static_cast<uint64>(FDateTime::UtcNow().GetTicks());
+	const EconomySim::FMinute WakeUp = static_cast<EconomySim::FMinute>(Setup.Rules.WakeUpHour) * EconomySim::MinutesPerHour;
+	EconomySim::FEvents Events;
+	Model = EconomySim::NewEconomy(Setup, WakeUp, RunSeed, Events);
+	Publish(Events);
+}
+
+void UEconomyComponent::AdvanceToMinute(int64 Minute)
+{
+	if (!HasServerAuthority() || !bRowsLoaded)
+	{
+		return;
+	}
+	EconomySim::FEvents Events;
+	EconomySim::AdvanceTo(Model, Setup, Minute, Events);
+	Publish(Events);
+}
+
+void UEconomyComponent::AdvanceGameMinutes(int32 Minutes)
+{
+	if (Minutes > 0)
+	{
+		AdvanceToMinute(Model.Minute + Minutes);
+	}
+}
+
+float UEconomyComponent::SetPricePerGram(float PricePerGramUSD)
+{
+	if (!HasServerAuthority() || !bRowsLoaded)
+	{
+		return View.PricePerGramUSD;
+	}
+	const EconomySim::FCents Set = EconomySim::SetPricePerGram(Model, Setup, EconomyRows::ToCents(PricePerGramUSD));
+	Publish({});
+	return EconomyRows::ToDollars(Set);
+}
+
+bool UEconomyComponent::AnswerOrder(int32 OrderId, bool bAccept)
+{
+	if (!HasServerAuthority() || !bRowsLoaded)
+	{
+		return false;
+	}
+	EconomySim::FEvents Events;
+	const bool bAnswered = EconomySim::AnswerOrder(Model, Setup, OrderId, bAccept, Events);
+	Publish(Events);
+	return bAnswered;
+}
+
+EEconomyOfferResult UEconomyComponent::OfferBag(int32 OrderId, float Grams, EProductGrade Grade)
+{
+	if (!HasServerAuthority() || !bRowsLoaded)
+	{
+		return EEconomyOfferResult::NotAtDoor;
+	}
+	EconomySim::FBag Bag;
+	Bag.Grams = Grams;
+	Bag.Grade = static_cast<PlantSim::EGrade>(Grade);
+	EconomySim::FEvents Events;
+	const EconomySim::EOfferResult Result = EconomySim::OfferBag(Model, Setup, OrderId, Bag, Events);
+	Publish(Events);
+	return static_cast<EEconomyOfferResult>(Result);
+}
+
+EEconomyOfferResult UEconomyComponent::AnswerHaggle(int32 OrderId, bool bHoldPrice)
+{
+	if (!HasServerAuthority() || !bRowsLoaded)
+	{
+		return EEconomyOfferResult::NotAtDoor;
+	}
+	EconomySim::FEvents Events;
+	const EconomySim::EHaggleAnswer Answer = bHoldPrice ? EconomySim::EHaggleAnswer::Hold : EconomySim::EHaggleAnswer::MeetInMiddle;
+	const EconomySim::EOfferResult Result = EconomySim::AnswerHaggle(Model, Setup, OrderId, Answer, Events);
+	Publish(Events);
+	return static_cast<EEconomyOfferResult>(Result);
+}
+
+bool UEconomyComponent::SendAway(int32 OrderId)
+{
+	if (!HasServerAuthority() || !bRowsLoaded)
+	{
+		return false;
+	}
+	EconomySim::FEvents Events;
+	const bool bSent = EconomySim::SendAway(Model, Setup, OrderId, Events);
+	Publish(Events);
+	return bSent;
+}
+
+float UEconomyComponent::BagPriceUSD(float PricePerGramUSD, float Grams)
+{
+	return EconomyRows::ToDollars(EconomySim::BagPrice(EconomyRows::ToCents(PricePerGramUSD), Grams));
+}
+
+void UEconomyComponent::DebugSetCash(float CashUSD)
+{
+	if (!HasServerAuthority() || !bRowsLoaded)
+	{
+		return;
+	}
+	Model.Cash = FMath::Max<int64>(0, EconomyRows::ToCents(CashUSD));
+	Publish({});
+}
+
+void UEconomyComponent::RestoreModel(const EconomySim::FEconomy& Saved)
+{
+	if (!HasServerAuthority() || !bRowsLoaded)
+	{
+		return;
+	}
+	Model = Saved;
+	Publish({});
+}
+
+void UEconomyComponent::TickTestClock()
+{
+	AdvanceGameMinutes(static_cast<int32>(EconomySim::MinutesPerHour));
+}
+
+FName UEconomyComponent::CustomerName(int Index) const
+{
+	return Index >= 0 && Index < static_cast<int>(Setup.Customers.size()) ? FName(UTF8_TO_TCHAR(Setup.Customers[static_cast<size_t>(Index)].Name.c_str())) : NAME_None;
+}
+
+FName UEconomyComponent::PackageName(int Index) const
+{
+	return Index >= 0 && Index < static_cast<int>(Setup.PackageSizes.size()) ? FName(UTF8_TO_TCHAR(Setup.PackageSizes[static_cast<size_t>(Index)].Name.c_str())) : NAME_None;
+}
+
+FName UEconomyComponent::BillName(int Index) const
+{
+	return Index >= 0 && Index < static_cast<int>(Setup.Bills.size()) ? FName(UTF8_TO_TCHAR(Setup.Bills[static_cast<size_t>(Index)].Name.c_str())) : NAME_None;
+}
+
+FEconomyEvent UEconomyComponent::ToBlueprintEvent(const EconomySim::FEvent& Event) const
+{
+	FEconomyEvent Out;
+	Out.Type = static_cast<EEconomyEventType>(Event.Type);
+	Out.Minute = Event.Minute;
+	Out.OrderId = Event.OrderId;
+	Out.Customer = CustomerName(Event.Customer);
+	Out.Package = PackageName(Event.Package);
+	Out.Bill = BillName(Event.Bill);
+	Out.AmountUSD = EconomyRows::ToDollars(Event.Amount);
+	Out.Grams = Event.Grams;
+	Out.VisitMinute = Event.VisitMinute;
+	Out.bFirstVisit = Event.bFirstVisit;
+	Out.Line = EconomyRows::LineName(Event.Line);
+	Out.BagLine = EconomyRows::LineName(Event.BagLine);
+	return Out;
+}
+
+void UEconomyComponent::Publish(const EconomySim::FEvents& Events)
+{
+	FEconomyView Next;
+	Next.bReady = true;
+	Next.Minute = Model.Minute;
+	Next.Day = EconomySim::DayOf(Model.Minute);
+	Next.CashCents = Model.Cash;
+	Next.CashUSD = EconomyRows::ToDollars(Model.Cash);
+	Next.PricePerGramUSD = EconomyRows::ToDollars(Model.PricePerGram);
+	if (!Setup.Bills.empty())
+	{
+		Next.DaysUntilRent = EconomySim::DaysUntilDue(Model, 0);
+		Next.RentUSD = EconomyRows::ToDollars(Setup.Bills[0].Amount);
+	}
+	Next.bEvicted = Model.bEvicted;
+	for (const EconomySim::FOrder& Order : Model.Orders)
+	{
+		if (Order.Status == EconomySim::EOrderStatus::Planned)
+		{
+			continue; // players learn of an order when the phone buzzes
+		}
+		FEconomyOrderView& OrderView = Next.Orders.AddDefaulted_GetRef();
+		OrderView.OrderId = Order.Id;
+		OrderView.Customer = CustomerName(Order.Customer);
+		OrderView.Package = PackageName(Order.Package);
+		OrderView.Status = static_cast<EEconomyOrderStatus>(Order.Status);
+		OrderView.bFirstOrder = Order.bFirstOrder;
+		OrderView.TextMinute = Order.TextMinute;
+		OrderView.VisitMinute = Order.VisitMinute;
+		OrderView.AskUSD = EconomyRows::ToDollars(Order.AskPrice);
+		OrderView.OfferUSD = EconomyRows::ToDollars(Order.OfferPrice);
+		OrderView.MiddleUSD = EconomyRows::ToDollars(Order.MiddlePrice);
+	}
+	const EconomySim::FDayLedger& Day = Model.Yesterday;
+	Next.LastDay.Day = Day.Day;
+	Next.LastDay.MoneyInUSD = EconomyRows::ToDollars(Day.MoneyIn);
+	Next.LastDay.MoneyOutUSD = EconomyRows::ToDollars(Day.MoneyOut);
+	Next.LastDay.BagsSold = Day.BagsSold;
+	Next.LastDay.GramsSold = Day.GramsSold;
+	Next.LastDay.OrdersTexted = Day.OrdersTexted;
+	Next.LastDay.CustomersLost = Day.CustomersLost;
+	Next.LastDay.CashAtEndUSD = EconomyRows::ToDollars(Day.CashAtEnd);
+
+	View = MoveTemp(Next);
+	MARK_PROPERTY_DIRTY_FROM_NAME(UEconomyComponent, View, this);
+	OnViewChanged.Broadcast(View);
+
+	if (!Events.empty())
+	{
+		TArray<FEconomyEvent> Out;
+		Out.Reserve(static_cast<int32>(Events.size()));
+		for (const EconomySim::FEvent& Event : Events)
+		{
+			Out.Add(ToBlueprintEvent(Event));
+		}
+		MulticastEvents(Out);
+	}
+}
+
+void UEconomyComponent::OnRep_View()
+{
+	OnViewChanged.Broadcast(View);
+}
+
+void UEconomyComponent::MulticastEvents_Implementation(const TArray<FEconomyEvent>& Events)
+{
+	for (const FEconomyEvent& Event : Events)
+	{
+		OnEconomyEvent.Broadcast(Event);
+	}
+}

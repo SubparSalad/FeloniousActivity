@@ -13,11 +13,14 @@ What it checks:
      every cell holds the right kind of value: a whole number, a number, True or
      False, or one of a fixed list of words.
   3. Links between tables point at rows that exist, such as a customer's
-     UsualOrder naming a row in DT_PackageSizes.
-  4. Design rules, such as every customer being an adult (content rule 5).
+     UsualOrder naming a row in DT_PackageSizes, and no row points at a row that
+     only arrives in a later demo version.
+  4. Design rules, such as every customer being an adult (content rule 5), or a
+     crafting step's perfect band sitting inside its window.
 
 Tables from other systems (for example Data/Story/ or the plant tables) get the
-general checks in step 1 only.
+general checks in step 1 only. The number columns of DT_CraftRules are checked by
+the simulation tests (bash Tools/test-sim.sh), the same way as the plant tables.
 
 Run it from anywhere:  python3 Tools/check-data.py
 Tools/check-repo.sh runs it too, so GitHub checks every push.
@@ -54,13 +57,30 @@ EFFECTS = [
     "None", "Airflow", "AutoLightSchedule", "BlocksLightLeak", "CoolingWatts",
     "CureCapacityGrams", "DoorSecurity", "HangDrying", "RevealsClimate",
     "RevealsPh", "RevealsTrichomes", "ScaleStepGrams", "SeesVisitor", "WaterQuality",
+    "Concealment",
 ]
 GRADES = ["Exotic", "Loud", "Good", "Mids", "Shake"]
+# Heat events, witnesses and responses each need code in the heat model
+# (Plugins/FeloniousSim/Source/FeloniousSim/Public/Heat/HeatModel.h). A new one is
+# a job for Claude: the name goes there and here in the same commit.
+HEAT_EVENTS = [
+    "SaleAtDoor", "VisitorAtNight", "ExtraVisitor", "NewFaceAtDoor", "SmellLeak", "LightLeakHour",
+    "NoiseHour", "PowerBillSpike", "GrowWasteInTrash", "DeliverySeesGrow", "LandlordSmellsGrow",
+    "RepairmanSeesGrow", "CustomerInTrouble", "UndercoverSale", "LoudWork", "SmokeAlarm",
+]
+WITNESSES = ["Neighbor", "Landlord", "Police", "Utility", "DeliveryDriver", "Repairman"]
+RESPONSES = ["None", "NeighborComment", "InspectionNotice", "PatrolSlowsDown", "PoliceKnock", "WarningEnding"]
+CRAFT_FAMILIES = ["Product", "Build", "Repair", "Kitchen", "Lab"]
+CRAFT_SKILLS = ["None", "PostHarvest", "Engineering", "Chemistry"]
+# Controls a crafting step can score. Weight is a measurement; the rest are performed.
+CRAFT_CONTROLS = ["Weight", "Trim", "Force", "Finish", "Time"]
+MAX_RECIPE_STEPS = 4
 
 TABLES = {
     "Core/DT_GameRules.csv": {
         "DemoVersion": VERSION,
         "PlantRules": ("name",),
+        "CraftRules": ("name",),
         "RealMinutesPerGameDay": ("num", 0.5, 240),
         "StartDayOfWeek": ("enum", WEEKDAYS),
         "WakeUpHour": ("int", 0, 23),
@@ -72,6 +92,10 @@ TABLES = {
         "StarterSeedCount": ("int", 0, 20),
         "PlayerMinPricePerGramUSD": MONEY,
         "PlayerMaxPricePerGramUSD": MONEY,
+        "StartingPricePerGramUSD": MONEY,
+        "OrderTextFirstHour": ("int", 0, 23),
+        "VisitFirstHour": ("int", 0, 23),
+        "DoorWaitMinutes": ("int", 1, 1440),
         "EvictionDaysLate": ("int", 0, 30),
         "FrontedProductGrams": ("num", 0, 1000),
         "FrontedDebtUSD": MONEY,
@@ -97,6 +121,7 @@ TABLES = {
         "FirstDay": ("int", 1, 365),
         "PaysPerGramUSD": MONEY,
         "HaggleLimitPerGramUSD": MONEY,
+        "WalkAwayChanceAtLimit": SHARE,
         "LightBagToleranceGrams": ("num", 0, 28),
         "WeeklyBudgetUSD": MONEY,
         "PayDay": ("enum", WEEKDAYS),
@@ -163,7 +188,7 @@ TABLES = {
         "Brand": ("text",),
         "Category": ("enum", ["Space", "Light", "Airflow", "Container", "GrowMedium", "Watering",
                               "Tool", "Meter", "Packaging", "Storage", "Security", "Room"]),
-        "Kind": ("enum", ["Starter", "Consumable", "Tool", "Upgrade"]),
+        "Kind": ("enum", ["Starter", "Consumable", "Tool", "Upgrade", "Built"]),
         "SoldBy": ("enum", ["None", "Online", "Plumber"]),
         "PriceUSD": MONEY,
         "AvailableFromDay": ("int", 1, 365),
@@ -185,16 +210,69 @@ TABLES = {
         "DisplayName": ("text",),
         "HeatAdded": ("num", 0, 100),
         "FadeDays": ("num", 0.1, 365),
-        "NoticedBy": ("name",),
+        "NoticedBy": ("enum", WITNESSES),
+        "Notes": ("text",),
+    },
+    "Crafting/DT_CraftItems.csv": {
+        "Version": VERSION,
+        "DisplayName": ("text",),
+        "Kind": ("enum", ["Product", "Packaging", "Material", "Waste", "Food"]),
+        "Unit": ("enum", ["Grams", "Count"]),
+        "BoughtAs": ("name",),
+        "Notes": ("text",),
+    },
+    "Crafting/DT_Recipes.csv": {
+        "Version": VERSION,
+        "DisplayName": ("text",),
+        "Family": ("enum", CRAFT_FAMILIES),
+        "Station": ("name",),
+        "Tool": ("name",),
+        "Skill": ("enum", CRAFT_SKILLS),
+        "Input1": ("name",),
+        "Input1Amount": ("num", 0, 1000),
+        "Input2": ("name",),
+        "Input2Amount": ("num", 0, 1000),
+        "Output": ("name",),
+        "OutputAmount": ("num", 0, 1000),
+        "Byproduct": ("name",),
+        "ByproductAmount": ("num", 0, 1000),
+        "WorkMinutes": ("num", 0, 1440),
+        "QualityFloor": SHARE,
+        "Xp": ("num", 0, 1000),
+        "Notes": ("text",),
+    },
+    "Crafting/DT_RecipeSteps.csv": {
+        "Version": VERSION,
+        "Recipe": ("name",),
+        "StepOrder": ("int", 1, MAX_RECIPE_STEPS),
+        "DisplayName": ("text",),
+        "Control": ("enum", CRAFT_CONTROLS),
+        "TargetSource": ("enum", ["Fixed", "Order"]),
+        "Target": ("num", 0, 1000),
+        "PerfectBand": ("num", 0, 1000),
+        "Window": ("num", 0, 1000),
+        "HazardBeyond": ("num", 0, 1000),
+        "Hazard": ("name",),
+        "bHazardRuinsOutput": ("bool",),
+        "QualityWeight": ("num", 0, 10),
         "Notes": ("text",),
     },
     "Heat/DT_HeatLevels.csv": {
         "Version": VERSION,
         "DisplayName": ("text",),
         "MinHeat": ("num", 0, 100),
-        "ResponseEvent": ("name",),
+        "ResponseEvent": ("enum", RESPONSES),
         "ChancePerDay": SHARE,
         "bOnlyOnce": ("bool",),
+        "Notes": ("text",),
+    },
+    "Heat/DT_HeatRules.csv": {
+        "InspectionDelayDays": ("int", 0, 30),
+        "InspectionHour": ("int", 0, 23),
+        "InspectionOdorLimit": ("num", 0.1, 10),
+        "InspectionGrowSeenTimes": ("num", 0, 10),
+        "KnockHideSeconds": ("num", 5, 300),
+        "KnockPassedHeatCutPercent": PERCENT,
         "Notes": ("text",),
     },
 }
@@ -202,6 +280,7 @@ TABLES = {
 # Tables owned by other threads of work. Checked for references only, when present.
 PLANT_STRAINS = "Growing/DT_PlantStrains.csv"
 PLANT_RULES = "Growing/DT_PlantRules.csv"
+CRAFT_RULES = "Crafting/DT_CraftRules.csv"
 
 problems = []
 notes = []
@@ -305,6 +384,102 @@ def check_reference(where, row_name, column, value, target, target_rows, allow_n
                     f"later than this row's version {version:g}.")
 
 
+def check_crafting(equipment, heat_events, items, recipes, steps):
+    """Links and design rules for the crafting tables in Data/Crafting."""
+    if items is None or recipes is None or steps is None:
+        return
+    equipment = equipment or {}
+    items_where = "Data/Crafting/DT_CraftItems.csv"
+    recipes_where = "Data/Crafting/DT_Recipes.csv"
+    steps_where = "Data/Crafting/DT_RecipeSteps.csv"
+
+    # Recipes name crafting items and equipment rows alike, so a name must mean one thing.
+    for name in items:
+        if name in equipment:
+            problem(items_where, f"row {name} has the same name as a row in DT_Equipment. "
+                                 "Recipes look names up in both tables, so rename one of them.")
+    things = {**equipment, **items}
+
+    for name, row in items.items():
+        check_reference(items_where, name, "BoughtAs", row.get("BoughtAs", ""), "DT_Equipment",
+                        equipment, version=num(row, "Version"))
+
+    steps_by_recipe = {}
+    for name, row in steps.items():
+        recipe = row.get("Recipe", "")
+        spot = f"{steps_where}, row {name}"
+        if recipe not in recipes:
+            problem(spot, f"Recipe '{recipe}' is not a row in DT_Recipes.")
+            continue
+        steps_by_recipe.setdefault(recipe, []).append((name, row))
+        version, recipe_version = num(row, "Version"), num(recipes[recipe], "Version")
+        if version is not None and recipe_version is not None and version != recipe_version:
+            problem(spot, f"Version is {version:g} but its recipe {recipe} is version {recipe_version:g}. "
+                          "A step arrives with its recipe.")
+        check_reference(steps_where, name, "Hazard", row.get("Hazard", ""), "DT_HeatEvents",
+                        heat_events, version=version)
+        perfect, window = num(row, "PerfectBand"), num(row, "Window")
+        hazard_beyond = num(row, "HazardBeyond")
+        if perfect is not None and window is not None and not perfect < window:
+            problem(spot, "PerfectBand must be smaller than Window: the step scores 1 inside PerfectBand "
+                          "and 0 at Window.")
+        has_hazard = row.get("Hazard", "None") != "None"
+        if has_hazard and not hazard_beyond:
+            problem(spot, "Hazard is set but HazardBeyond is 0, so it can never go off.")
+        if hazard_beyond and not has_hazard:
+            problem(spot, "HazardBeyond is set but Hazard is None. Name the heat event it sets off.")
+        if hazard_beyond and perfect is not None and hazard_beyond <= perfect:
+            problem(spot, "HazardBeyond must be bigger than PerfectBand, or a perfect step sets off the hazard.")
+        if row.get("bHazardRuinsOutput") == "True" and not has_hazard:
+            problem(spot, "bHazardRuinsOutput is True but the step has no Hazard.")
+        control, source = row.get("Control"), row.get("TargetSource")
+        if control == "Weight" and has_hazard:
+            problem(spot, "a Weight step is a measurement and can't have a hazard.")
+        if source == "Order":
+            if control != "Weight":
+                problem(spot, "only a Weight step can take its target from the order.")
+            if num(row, "Target"):
+                problem(spot, "Target must be 0 when TargetSource is Order: the order's grams are the target.")
+
+    for name, row in recipes.items():
+        spot = f"{recipes_where}, row {name}"
+        version = num(row, "Version")
+        check_reference(recipes_where, name, "Station", row.get("Station", ""), "DT_Equipment",
+                        equipment, version=version)
+        check_reference(recipes_where, name, "Tool", row.get("Tool", ""), "DT_Equipment",
+                        equipment, version=version)
+        for column in ("Input1", "Input2", "Output", "Byproduct"):
+            check_reference(recipes_where, name, column, row.get(column, ""),
+                            "DT_CraftItems or DT_Equipment", things, allow_none=column != "Output",
+                            version=version)
+        recipe_steps = sorted(steps_by_recipe.get(name, []), key=lambda step: num(step[1], "StepOrder") or 0)
+        orders = [int(num(step, "StepOrder") or 0) for _, step in recipe_steps]
+        if not recipe_steps:
+            problem(spot, "has no steps in DT_RecipeSteps. Every recipe needs at least one.")
+        elif orders != list(range(1, len(orders) + 1)):
+            problem(spot, f"its steps are numbered {', '.join(map(str, orders))}; "
+                          "StepOrder should run 1, 2, 3 with no gaps or repeats.")
+        weighs_to_order = any(step.get("TargetSource") == "Order" for _, step in recipe_steps)
+        for column in ("Input1", "Input2"):
+            item, amount = row.get(column, "None"), num(row, column + "Amount")
+            if item == "None":
+                if amount:
+                    problem(spot, f"{column}Amount is set but {column} is None.")
+            elif amount == 0:
+                unit = things.get(item, {}).get("Unit")
+                if unit != "Grams" or not weighs_to_order:
+                    problem(spot, f"{column}Amount is 0. Only a Grams item weighed out by a Weight step "
+                                  "with TargetSource Order may leave its amount at 0.")
+        output, output_amount = row.get("Output", "None"), num(row, "OutputAmount")
+        if output_amount == 0 and things.get(output, {}).get("Unit") != "Grams":
+            problem(spot, "OutputAmount is 0. Only a Grams output, whose weight comes from somewhere else "
+                          "such as the plant sim, may be 0.")
+        if row.get("Byproduct", "None") == "None" and num(row, "ByproductAmount"):
+            problem(spot, "ByproductAmount is set but Byproduct is None.")
+        if row.get("Byproduct", "None") != "None" and not num(row, "ByproductAmount"):
+            problem(spot, "Byproduct is set but ByproductAmount is 0.")
+
+
 def main():
     if not DATA.is_dir():
         print("No Data/ folder, nothing to check.")
@@ -350,6 +525,11 @@ def main():
     seeds = rows_of("Economy/DT_Seeds.csv")
     equipment = rows_of("Growing/DT_Equipment.csv")
     levels = rows_of("Heat/DT_HeatLevels.csv")
+    heat_events = rows_of("Heat/DT_HeatEvents.csv")
+    craft_items = rows_of("Crafting/DT_CraftItems.csv")
+    recipes = rows_of("Crafting/DT_Recipes.csv")
+    recipe_steps = rows_of("Crafting/DT_RecipeSteps.csv")
+    craft_rules = rows_of(CRAFT_RULES)
     plant_strains = rows_of(PLANT_STRAINS)
     plant_rules = rows_of(PLANT_RULES)
 
@@ -366,9 +546,20 @@ def main():
                             "DT_Seeds", seeds, version=version)
             check_reference(where, name, "PlantRules", row.get("PlantRules", ""),
                             "DT_PlantRules", plant_rules, allow_none=False)
+            check_reference(where, name, "CraftRules", row.get("CraftRules", ""),
+                            "DT_CraftRules", craft_rules, allow_none=False)
             low, high = num(row, "PlayerMinPricePerGramUSD"), num(row, "PlayerMaxPricePerGramUSD")
             if low is not None and high is not None and low >= high:
                 problem(f"{where}, row {name}", "PlayerMinPricePerGramUSD must be below PlayerMaxPricePerGramUSD.")
+            start = num(row, "StartingPricePerGramUSD")
+            if None not in (low, high, start) and not low <= start <= high:
+                problem(f"{where}, row {name}",
+                        "StartingPricePerGramUSD must be between PlayerMinPricePerGramUSD and PlayerMaxPricePerGramUSD.")
+            texts, visits, night = (num(row, c) for c in ("OrderTextFirstHour", "VisitFirstHour", "NightStartHour"))
+            if None not in (texts, visits, night) and not texts < visits < night:
+                problem(f"{where}, row {name}",
+                        "the hours must go OrderTextFirstHour, then VisitFirstHour, then NightStartHour: "
+                        "texts come first, knocks in the evening, and everyone is gone by night.")
 
     if customers:
         where = "Data/Economy/DT_Customers.csv"
@@ -411,6 +602,22 @@ def main():
                 problem(f"{where}, row {name}", "only Light rows should have a LightOutput.")
             if row.get("Effect") == "None" and num(row, "EffectAmount"):
                 problem(f"{where}, row {name}", "EffectAmount is set but Effect is None.")
+
+    heat_events = rows_of("Heat/DT_HeatEvents.csv")
+    if heat_events is not None:
+        where = "Data/Heat/DT_HeatEvents.csv"
+        for name in heat_events:
+            if name not in HEAT_EVENTS:
+                problem(where, f"row {name} is not a heat event the game adds, so it would never happen. "
+                               "A new heat event needs code: ask Claude to add it to the heat model.")
+        for name in HEAT_EVENTS:
+            if name not in heat_events:
+                problem(where, f"has no row {name}. The heat model adds this event, so it needs its numbers here.")
+    check_crafting(equipment, heat_events, craft_items, recipes, recipe_steps)
+
+    heat_rules = rows_of("Heat/DT_HeatRules.csv")
+    if heat_rules is not None and "Demo" not in heat_rules:
+        problem("Data/Heat/DT_HeatRules.csv", "needs a row named Demo: the heat model reads that row.")
 
     if levels:
         where = "Data/Heat/DT_HeatLevels.csv"
