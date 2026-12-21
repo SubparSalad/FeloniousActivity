@@ -207,6 +207,15 @@ TABLES = {
         "bOnlyOnce": ("bool",),
         "Notes": ("text",),
     },
+    "Heat/DT_HeatRules.csv": {
+        "InspectionDelayDays": ("int", 0, 30),
+        "InspectionHour": ("int", 0, 23),
+        "InspectionOdorLimit": ("num", 0.1, 10),
+        "InspectionGrowSeenTimes": ("num", 0, 10),
+        "KnockHideSeconds": ("num", 5, 300),
+        "KnockPassedHeatCutPercent": PERCENT,
+        "Notes": ("text",),
+    },
 }
 
 # Tables owned by other threads of work. Checked for references only, when present.
@@ -432,6 +441,10 @@ def main():
         for name in HEAT_EVENTS:
             if name not in heat_events:
                 problem(where, f"has no row {name}. The heat model adds this event, so it needs its numbers here.")
+
+    heat_rules = rows_of("Heat/DT_HeatRules.csv")
+    if heat_rules is not None and "Demo" not in heat_rules:
+        problem("Data/Heat/DT_HeatRules.csv", "needs a row named Demo: the heat model reads that row.")
 
     if levels:
         where = "Data/Heat/DT_HeatLevels.csv"
