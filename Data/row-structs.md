@@ -59,6 +59,10 @@ struct FELONIOUSACTIVITY_API FGameRulesRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
 	FName PlantRules;
 
+	/** Row name in DT_CraftRules: grab sizes on the scale, and how skill grows (none in VersionOne). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
+	FName CraftRules;
+
 	/** Real minutes for one whole in-game day, night included. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Time")
 	float RealMinutesPerGameDay = 15.f;
@@ -154,6 +158,317 @@ struct FELONIOUSACTIVITY_API FGameRulesRow : public FTableRowBase
 	/** Designer notes. Not shown to players. */
 	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
 	FString Notes;
+};
+```
+
+## Crafting/CraftingRows.h
+
+Recipes, their hands-on steps, the things they use and make, and the crafting rules. The design is in the [crafting system design](https://claude.ai/artifact/9wghPWbD3Lj5Phyxz3LZoy). The tested rules that read these rows are in `Plugins/FeloniousSim` (`Crafting/CraftModel.h`); these structs move into that plugin when the crafting component is built (build weeks 10 to 12).
+
+Stations and tools are rows of `DT_Equipment`, and hazards are rows of `DT_HeatEvents`, so crafting has no tables of its own for them.
+
+```cpp
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Engine/DataTable.h"
+#include "CraftingRows.generated.h"
+
+/** What a crafting item is. */
+UENUM(BlueprintType)
+enum class ECraftItemKind : uint8
+{
+	Product,
+	Packaging,
+	Material,
+	Waste,
+	Food
+};
+
+/** How an item is counted. */
+UENUM(BlueprintType)
+enum class ECraftUnit : uint8
+{
+	Grams,
+	Count
+};
+
+/** The five kinds of crafting. Lab arrives with Update 1, after the stage 3 slice. */
+UENUM(BlueprintType)
+enum class ERecipeFamily : uint8
+{
+	Product,
+	Build,
+	Repair,
+	Kitchen,
+	Lab
+};
+
+/** The skill a recipe practices. Skills grow from version 4; growing skills live with the plant sim. */
+UENUM(BlueprintType)
+enum class ECraftSkill : uint8
+{
+	None,
+	PostHarvest,
+	Engineering,
+	Chemistry
+};
+
+/** What a step's number measures. Weight is a measurement: skill and realism never stretch it. */
+UENUM(BlueprintType)
+enum class ECraftControl : uint8
+{
+	Weight,
+	Trim,
+	Force,
+	Finish,
+	Time
+};
+
+/** Where a step's target comes from: its own Target, or the grams the order asks for. */
+UENUM(BlueprintType)
+enum class EStepTargetSource : uint8
+{
+	Fixed,
+	Order
+};
+
+/** One row of DT_CraftItems: something recipes use or make that isn't gear. */
+USTRUCT(BlueprintType)
+struct FELONIOUSACTIVITY_API FCraftItemRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	/** Demo version that adds it. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
+	int32 Version = 1;
+
+	/** Name in your hands and in the inventory. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Item")
+	FText DisplayName;
+
+	/** Product, Packaging, Material, Waste or Food. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Item")
+	ECraftItemKind Kind = ECraftItemKind::Material;
+
+	/** Grams or Count. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Item")
+	ECraftUnit Unit = ECraftUnit::Count;
+
+	/** Row in DT_Equipment for the pack you buy it in, or None if it isn't bought. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Item")
+	FName BoughtAs;
+
+	/** Designer notes. Not shown to players. */
+	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
+	FString Notes;
+};
+
+/**
+ * One row of DT_Recipes: what goes in, what comes out, where and with what.
+ * Its hands-on steps are the rows of DT_RecipeSteps whose Recipe is this row's name.
+ */
+USTRUCT(BlueprintType)
+struct FELONIOUSACTIVITY_API FRecipeRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	/** Demo version that adds it. Its steps arrive in the same version. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
+	int32 Version = 1;
+
+	/** Name on the station's menu and in the notebook. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Recipe")
+	FText DisplayName;
+
+	/** Product, Build, Repair, Kitchen or Lab. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Recipe")
+	ERecipeFamily Family = ERecipeFamily::Product;
+
+	/** Row in DT_Equipment the player must stand at, or None for work done where the result goes. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Recipe")
+	FName Station;
+
+	/** Row in DT_Equipment the player must own, or None. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Recipe")
+	FName Tool;
+
+	/** Skill the work practices. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Recipe")
+	ECraftSkill Skill = ECraftSkill::None;
+
+	/** Row in DT_CraftItems or DT_Equipment used up, or None. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Inputs")
+	FName Input1;
+
+	/** How much of Input1. 0 for grams weighed out to the order. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Inputs")
+	float Input1Amount = 0.f;
+
+	/** A second input, or None. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Inputs")
+	FName Input2;
+
+	/** How much of Input2. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Inputs")
+	float Input2Amount = 0.f;
+
+	/** Row in DT_CraftItems or DT_Equipment it makes. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Outputs")
+	FName Output;
+
+	/** How much it makes. 0 when another system decides (the plant sim's harvest decides the grams). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Outputs")
+	float OutputAmount = 1.f;
+
+	/** Something else it leaves behind, such as trim, or None. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Outputs")
+	FName Byproduct;
+
+	/** How much Byproduct. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Outputs")
+	float ByproductAmount = 0.f;
+
+	/** In-game minutes the work takes at skill 0. Skill shortens it. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Work")
+	float WorkMinutes = 10.f;
+
+	/** Finish (0 to 1) of a complete job done as badly as possible. 0 means a botched job is worthless. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Work")
+	float QualityFloor = 0.f;
+
+	/** Practice for one craft done perfectly. A botched one gives half. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Work")
+	float Xp = 0.f;
+
+	/** Designer notes. Not shown to players. */
+	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
+	FString Notes;
+};
+
+/**
+ * One row of DT_RecipeSteps: one hands-on step of a recipe.
+ * The step's action ends in one number, scored against Target: 1 within PerfectBand, 0 at Window, a straight line between.
+ */
+USTRUCT(BlueprintType)
+struct FELONIOUSACTIVITY_API FRecipeStepRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	/** Demo version that adds it: always its recipe's version. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
+	int32 Version = 1;
+
+	/** Row in DT_Recipes this step belongs to. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Step")
+	FName Recipe;
+
+	/** Its place in the recipe, 1 to 4, with no gaps. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Step")
+	int32 StepOrder = 1;
+
+	/** What the screen calls the step. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Step")
+	FText DisplayName;
+
+	/** What the step's number measures. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Step")
+	ECraftControl Control = ECraftControl::Finish;
+
+	/** Fixed uses Target. Order aims at the grams the order asks for. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Window")
+	EStepTargetSource TargetSource = EStepTargetSource::Fixed;
+
+	/** The value aimed for, in the Control's unit. Ignored when TargetSource is Order. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Window")
+	float Target = 1.f;
+
+	/** This close to the target scores 1. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Window")
+	float PerfectBand = 0.f;
+
+	/** This far from the target scores 0. Always wider than PerfectBand. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Window")
+	float Window = 1.f;
+
+	/** This far above the target sets off Hazard. 0 means the step has none. Overdoing only, never falling short. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Hazard")
+	float HazardBeyond = 0.f;
+
+	/** Row in DT_HeatEvents the hazard raises, or None. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Hazard")
+	FName Hazard;
+
+	/** True if the hazard ruins the output (a burnt meal); false if it only makes noise (a cracked board). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Hazard")
+	bool bHazardRuinsOutput = false;
+
+	/** Weight in the recipe's finish. 0 counts only as practice. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Quality")
+	float QualityWeight = 1.f;
+
+	/** Designer notes. Not shown to players. */
+	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
+	FString Notes;
+};
+
+/** One row of DT_CraftRules: the crafting numbers for one preset. DT_GameRules names the row in CraftRules. */
+USTRUCT(BlueprintType)
+struct FELONIOUSACTIVITY_API FCraftRulesRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	/** Multiplies every performed step's PerfectBand, Window and HazardBeyond: above 1 is kinder. Never weighing. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Windows")
+	float WindowScale = 1.f;
+
+	/** Grams in an average handful onto the scale, for filling big bags fast. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Scale")
+	float HandfulGrams = 1.f;
+
+	/** Grams in an average pinch. Smaller than a handful. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Scale")
+	float PinchGrams = 0.3f;
+
+	/** Grams in an average crumb, for the last tenth of a gram. Smaller than a pinch. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Scale")
+	float CrumbGrams = 0.04f;
+
+	/** How much a grab varies either way, as a share of its size (0.5 means half as much to half as much again). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Scale")
+	float GrabVariation = 0.5f;
+
+	/** Multiplies all practice. 0 switches skill growth off (VersionOne). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Skill")
+	float SkillXpScale = 1.f;
+
+	/** Practice to reach level 1. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Skill")
+	float XpFirstLevel = 40.f;
+
+	/** Each level costs this many times the one before. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Skill")
+	float XpGrowth = 1.6f;
+
+	/** Top skill level, a whole number. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Skill")
+	float MaxSkillLevel = 10.f;
+
+	/** Share each level widens performed steps' windows. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Skill")
+	float WindowBonusPerLevel = 0.08f;
+
+	/** Share each level takes off WorkMinutes. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Skill")
+	float SpeedBonusPerLevel = 0.05f;
+
+	/** From this level, readouts mark the window's edges. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Skill")
+	float RevealEdgesLevel = 3.f;
+
+	/** From this level, readouts mark the perfect band too. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Skill")
+	float RevealPerfectLevel = 6.f;
 };
 ```
 
@@ -499,14 +814,15 @@ enum class EEquipmentCategory : uint8
 	Room
 };
 
-/** Starter: in the room or the starter kit on day 1. Consumable: used up. Tool: bought once. Upgrade: replaces something you have. */
+/** Starter: in the room or the starter kit on day 1. Consumable: used up. Tool: bought once. Upgrade: replaces something you have. Built: made with a recipe in DT_Recipes, never bought. */
 UENUM(BlueprintType)
 enum class EEquipmentKind : uint8
 {
 	Starter,
 	Consumable,
 	Tool,
-	Upgrade
+	Upgrade,
+	Built
 };
 
 /** One row of DT_Equipment. */
@@ -531,7 +847,7 @@ struct FELONIOUSACTIVITY_API FEquipmentRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Shop")
 	EEquipmentCategory Category = EEquipmentCategory::Tool;
 
-	/** Starter, Consumable, Tool or Upgrade. */
+	/** Starter, Consumable, Tool, Upgrade or Built. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Shop")
 	EEquipmentKind Kind = EEquipmentKind::Tool;
 

@@ -9,14 +9,18 @@ The C++ row structs that Unreal needs to read these files, with a one-line meani
 | File | What it holds | Rows in version one | Rows later |
 | --- | --- | --- | --- |
 | [Core/DT_GameRules.csv](Core/DT_GameRules.csv) | Whole-game numbers: day length, starting cash, the starter strain, your price limits, eviction. One row per preset. | `VersionOne` | `FullDemo` |
+| [Crafting/DT_Recipes.csv](Crafting/DT_Recipes.csv) | What you can make: inputs, output, the station and tool it needs, how long it takes and how much practice it gives. | Trim by hand, Bag it | Floorboard stash (v2), smell-proof bags (v4), noodles (v5) |
+| [Crafting/DT_RecipeSteps.csv](Crafting/DT_RecipeSteps.csv) | Each recipe's hands-on steps: the number you aim for, how close counts as perfect, and what happens if you overdo it. | 2 steps | 4 more (v2 to v5) |
+| [Crafting/DT_CraftItems.csv](Crafting/DT_CraftItems.csv) | Things recipes use and make that aren't gear: buds, baggies, sealed bags, trim. | 4 items | 4 more (v2 to v5) |
+| [Crafting/DT_CraftRules.csv](Crafting/DT_CraftRules.csv) | Handful, pinch and crumb sizes on the scale, and how skill grows. One row per preset, named by `DT_GameRules`. | `VersionOne` | `Demo`, `Standard` |
 | [Economy/DT_Customers.csv](Economy/DT_Customers.csv) | Who buys: name, age, job, usual order, what they pay, how far they haggle, how much a light bag bothers them, budget and payday. | Lenny, Kai, Nadia | Undercover (v2), Stranger and Referral (v3) |
 | [Economy/DT_PackageSizes.csv](Economy/DT_PackageSizes.csv) | Bag sizes customers order, with the going street price of each. | Gram, Eighth, Quarter | Half (v2), Ounce (v4) |
 | [Economy/DT_GradePrices.csv](Economy/DT_GradePrices.csv) | How much each quality grade multiplies the price. | Good | Exotic, Loud, Mids, Shake (v4) |
 | [Economy/DT_Seeds.csv](Economy/DT_Seeds.csv) | Strains as the shop sells them: name, price, seller, smell family. | Short Notice | Quiet Neighbor, Rent Party, Bagseed (v4) |
 | [Economy/DT_Bills.csv](Economy/DT_Bills.csv) | Bills on a schedule. | Rent | Electricity (v2) |
 | [Economy/DT_TrustEvents.csv](Economy/DT_TrustEvents.csv) | How each thing you do changes a customer's trust and word of mouth. | none | 13 events (v3) |
-| [Growing/DT_Equipment.csv](Growing/DT_Equipment.csv) | Every item of gear: the starter kit, room items and upgrades, with price, power, noise, light and smell numbers. | 9 starter items | 5 in v2, 12 in v4 |
-| [Heat/DT_HeatEvents.csv](Heat/DT_HeatEvents.csv) | What raises heat, by how much, and how fast it fades. | none | 14 events (v2) |
+| [Growing/DT_Equipment.csv](Growing/DT_Equipment.csv) | Every item of gear: the starter kit, room items and upgrades, with price, power, noise, light and smell numbers. Crafting stations and tools are rows here too. | 10 starter items | 7 in v2, 12 in v4, 1 in v5 |
+| [Heat/DT_HeatEvents.csv](Heat/DT_HeatEvents.csv) | What raises heat, by how much, and how fast it fades. Crafting hazards are rows here too. | none | 15 events (v2), 1 (v5) |
 | [Heat/DT_HeatLevels.csv](Heat/DT_HeatLevels.csv) | Heat bands from Calm to Raided and what each one can set off. | none | 6 levels (v2) |
 
 Two more groups of tables join this folder from other parts of the work:
@@ -32,7 +36,7 @@ The one-room demo is built in six versions ([docs/one-room-demo.md](../docs/one-
 - The game loads the preset's row, then only the rows of other tables whose `Version` is at or below the preset's `DemoVersion`.
 - In any column, 0 means "not used in this preset". For example `VersionOne` has `FrontedDebtUSD` 0, because the shady contact arrives in version 4.
 
-Version one uses 19 rows in all: the `VersionOne` rules, three regulars, three bag sizes, the Good grade, Short Notice seeds, rent and nine starter items.
+Version one uses 29 rows in all: the `VersionOne` rules, three regulars, three bag sizes, the Good grade, Short Notice seeds, rent and ten starter items, plus nine crafting rows (the `VersionOne` crafting rules, four items, and the two recipes with one step each).
 
 ## Import a table into Unreal
 
@@ -47,6 +51,10 @@ Do this once per table, after the row structs from [row-structs.md](row-structs.
 | CSV | Row struct |
 | --- | --- |
 | `DT_GameRules` | `GameRulesRow` |
+| `DT_CraftItems` | `CraftItemRow` |
+| `DT_Recipes` | `RecipeRow` |
+| `DT_RecipeSteps` | `RecipeStepRow` |
+| `DT_CraftRules` | `CraftRulesRow` |
 | `DT_Customers` | `CustomerRow` |
 | `DT_PackageSizes` | `PackageSizeRow` |
 | `DT_GradePrices` | `GradePriceRow` |
@@ -108,6 +116,7 @@ The `Effect` column of `DT_Equipment` names one extra thing an item does, and `E
 | `Airflow` | Moves air around the plant, lowering stress | 1 when on |
 | `AutoLightSchedule` | Switches the lamp on a schedule by itself | 1 when on |
 | `BlocksLightLeak` | Stops grow light showing through the window | Percent blocked |
+| `Concealment` | Hides what's stored in it from a search | Concealment, 0 to 100, with a perfect build; the build's finish scales it down |
 | `CoolingWatts` | Pulls lamp heat out of the room | Watts of heat removed |
 | `CureCapacityGrams` | Holds product for curing, smell-proof | Grams it holds |
 | `DoorSecurity` | Makes the door harder to force | Strength, 0 to 100 |
@@ -120,6 +129,16 @@ The `Effect` column of `DT_Equipment` names one extra thing an item does, and `E
 | `WaterQuality` | Improves water over tap | Quality points added |
 
 A new effect needs code to do something, so adding one is a job for Claude, and its name gets added to `EFFECTS` in `Tools/check-data.py`.
+
+## Crafting
+
+Every crafting job is one recipe in `DT_Recipes` with one to four hands-on steps in `DT_RecipeSteps`. Each step ends in one number (grams on the pan, the share of clean cuts, how hard you levered), and the step scores it: 1 within `PerfectBand` of the `Target`, 0 at `Window`, and a straight line between. The steps add up to the job's finish, from 0 to 1. The full design is in the [crafting system design](https://claude.ai/artifact/9wghPWbD3Lj5Phyxz3LZoy).
+
+- **Stations and tools are gear.** A recipe's `Station` and `Tool` are rows of `DT_Equipment`. The table (`Table`) is version one's only station.
+- **Hazards are heat events.** A step that goes more than `HazardBeyond` past its target raises the `DT_HeatEvents` row named in `Hazard`. Only overdoing sets one off, never falling short.
+- **Weighing is a measurement.** A `Weight` step aims at the grams the order asks for (`TargetSource` `Order`). Skill and the realism preset never stretch it, and it has no hazard.
+- **Version one grows no skill.** `SkillXpScale` is 0 in the `VersionOne` row of `DT_CraftRules`; skills arrive in version 4.
+- **The tests read these tables.** `bash Tools/test-sim.sh` weighs hundreds of bags with the real numbers and checks that a careful player hits an exact quarter in about 15 taps. If you change a grab size or a step's window, run it.
 
 ## Content rules
 

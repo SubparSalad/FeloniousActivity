@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Builds and runs the simulation's automated tests: the plant model grown for
-# hundreds of in-game days against the real data tables in Data/. No Unreal
+# hundreds of in-game days, and the crafting model trimming and bagging thousands
+# of times, against the real data tables in Data/. No Unreal
 # needed, only a C++ compiler (on CachyOS: sudo pacman -S --needed base-devel).
 # Takes a few seconds. GitHub runs it too, on every push and pull request.
 # Usage: bash Tools/test-sim.sh
@@ -34,15 +35,22 @@ TEST_FLAGS=(-std=c++20 -O2 -Wall -Wextra -Werror)
 INCLUDES=(-I "$SIM/Source/FeloniousSim/Public" -I "$SIM/Tests")
 
 echo "Building with $("$CXX" --version | head -n 1)..."
-"$CXX" "${MODEL_FLAGS[@]}" "${INCLUDES[@]}" -c "$SIM/Source/FeloniousSim/Private/Growing/PlantModel.cpp" -o "$BUILD_DIR/PlantModel.o"
+for Model in Growing/PlantModel Crafting/CraftModel; do
+  "$CXX" "${MODEL_FLAGS[@]}" "${INCLUDES[@]}" -c "$SIM/Source/FeloniousSim/Private/$Model.cpp" -o "$BUILD_DIR/$(basename "$Model").o"
+done
 # The column checks are shared with Unreal too, so they get the strict build as well.
-printf '%s\n' '#include "Growing/PlantModelColumns.h"' \
+printf '%s\n' '#include "Growing/PlantModelColumns.h"' '#include "Crafting/CraftModelColumns.h"' \
   'int main() { int N = 0; const auto Count = [&N](const char*, const char*) { ++N; };' \
-  '  PlantSim::ValidateRules(PlantSim::FRules{}, Count); PlantSim::ValidateStrain(PlantSim::FStrain{}, Count); return N > 0 ? 0 : 1; }' \
+  '  PlantSim::ValidateRules(PlantSim::FRules{}, Count); PlantSim::ValidateStrain(PlantSim::FStrain{}, Count);' \
+  '  CraftSim::ValidateRules(CraftSim::FRules{}, Count); CraftSim::ValidateRecipe(CraftSim::FRecipe{}, Count); return N > 0 ? 0 : 1; }' \
   > "$BUILD_DIR/ColumnsCheck.cpp"
 "$CXX" "${MODEL_FLAGS[@]}" "${INCLUDES[@]}" -fsyntax-only "$BUILD_DIR/ColumnsCheck.cpp"
-"$CXX" "${TEST_FLAGS[@]}" "${INCLUDES[@]}" -c "$SIM/Tests/PlantModelTests.cpp" -o "$BUILD_DIR/PlantModelTests.o"
-"$CXX" "$BUILD_DIR/PlantModel.o" "$BUILD_DIR/PlantModelTests.o" -o "$BUILD_DIR/plant-tests"
+for Tests in PlantModelTests CraftModelTests TestMain; do
+  "$CXX" "${TEST_FLAGS[@]}" "${INCLUDES[@]}" -c "$SIM/Tests/$Tests.cpp" -o "$BUILD_DIR/$Tests.o"
+done
+# Plant tests link first, so they run first.
+"$CXX" "$BUILD_DIR/PlantModel.o" "$BUILD_DIR/CraftModel.o" "$BUILD_DIR/PlantModelTests.o" \
+  "$BUILD_DIR/CraftModelTests.o" "$BUILD_DIR/TestMain.o" -o "$BUILD_DIR/sim-tests"
 
 echo
-SIM_REPO_ROOT="$REPO_ROOT" "$BUILD_DIR/plant-tests"
+SIM_REPO_ROOT="$REPO_ROOT" "$BUILD_DIR/sim-tests"
