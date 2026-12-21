@@ -4,7 +4,7 @@ How version one of the one-room demo teaches itself: what the player sees when t
 
 Nothing here is a feature of its own. Each piece goes in with the build-order feature it belongs to ([what this adds to the build order](#what-this-adds-to-the-build-order)). Version one has no tutorial texts: Plumber's lessons by text (#217) and the short goal list (#220) arrive in version 3 and sit on top of this design, which stays the fallback underneath them.
 
-**Who owns what.** This page covers *how* things are taught. *When* things happen (grow speed, when the regulars first text, anything added to fill the opening days) belongs to the pacing work in [Fix the quiet opening days](https://claude.ai/code/project/chan_015x7V93tZq3mJE9Bd72uo1S?thread=cmsg_015x7V93tZq3mJE9Bd72uo1SNpcPJVPKRXN2jR5XBNDk83). Every beat below starts from a game event, not a clock time, so it survives that tuning. The room's measurements come from the room layout, the screens from the [screens spec](ui/README.md), and the networking from the [multiplayer plan](multiplayer.md); where those differ from this page, they win.
+**Who owns what.** This page covers *how* things are taught. *When* things happen (grow speed, when the regulars first text, anything added to fill the opening days) belongs to the pacing work in [The quiet opening days](proposals/opening-days.md). Every beat below starts from a game event, not a clock time, so it survives that tuning. The room's measurements come from the [studio layout](level/studio-layout.md), the screens from the [screens spec](ui/README.md), and the networking from the [multiplayer plan](multiplayer.md); where those differ from this page, they win.
 
 ## The short version
 
@@ -12,7 +12,7 @@ Nothing here is a feature of its own. Each piece goes in with the build-order fe
 - **One new action at a time.** Open, pick up, use what you hold, pour, adjust the lamp, sleep. Each comes up once, somewhere safe, before it matters. The sprout pops up about two minutes after planting, which is the first payoff.
 - **Safe defaults.** The lamp is already on, at a height that grows a sellable plant even if nobody touches it. The phone's price starts fair. Skipping a step gives a worse result, never a dead end.
 - **One decision for the director:** lower the soil's starting water from 0.8 to 0.4, so a first watering helps instead of drowning the seed. A first-timer who pours at planting and then waters whenever the leaves droop grows 0.2 g today and 12.0 g with the change. The measurements are [below](#measured-what-first-timer-habits-do-to-the-first-harvest).
-- **The game speaks plainly once a day.** The end-of-day summary gets a second line about the plant ("The soil's gone pale and the leaves are hanging. Somebody's thirsty."). That's the safety net for a run that's going wrong. These lines are added to `Data/Story/DT_Barks.csv` in this change.
+- **The game speaks plainly once a day.** The end-of-day summary gets a second line about the plant ("The soil's gone pale and the leaves are hanging. Somebody's thirsty."). That's the safety net for a run that's going wrong. These lines are in `Data/Story/DT_Barks.csv`.
 - **Check it early.** Hand the game to one person who's never seen it at Checkpoint A and again at Checkpoint B, rather than waiting for week 24.
 
 ## What "the first ten minutes" is
@@ -23,7 +23,7 @@ Version one's day is 15 real minutes long (`RealMinutesPerGameDay` in `DT_GameRu
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Game clock, day 1 | 7:00 a.m. | 8:36 | 10:12 | 11:48 | 1:24 p.m. | 3:00 | 4:36 | 6:00 | 7:48 | 10:00 | 11:00 |
 
-The week-one playthrough (PR 15) measured about one minute of chores in days 1 to 4, so the plant's chores fill only the start of this window. The pacing work recommends two things for the rest, and the director decides: a small jar of product in the closet, so a whole sale can happen on the evening of day 1, and sleep as the way to skip a quiet stretch. Both paths are covered here: [without the jar](#beat-by-beat-without-a-starter-stash) and [with it](#if-the-starter-stash-goes-in), and the sleep hint is in [the nudges](#nudges-for-a-player-who-stalls).
+The [week playthrough](../Plugins/FeloniousSim/README.md#the-week-playthrough-in-short) measured about one minute of chores in days 1 to 4, so the plant's chores fill only the start of this window. The pacing work recommended two things for the rest, and the director chose both on 21 December 2026: a small jar of product in the closet, so a whole sale can happen on the evening of day 1, and sleep as the way to skip a quiet stretch. Both paths are covered here: [without the jar](#beat-by-beat-without-a-starter-stash) and [with it](#if-the-starter-stash-goes-in), and the sleep hint is in [the nudges](#nudges-for-a-player-who-stalls).
 
 The fun check tells testers only that rent is due and then watches without helping. The [similar-games research](research/similar-games.md) found a thin tutorial among the top complaints of a crime game with 33% positive reviews. So these ten minutes have to carry a stranger from a bare room to a planted, lit, watered seed and a first night's sleep with no help at all. If they don't, the fun check measures confusion instead of fun.
 
@@ -83,7 +83,7 @@ Twelve beats, six new actions (open, pick up, use what you hold, pour, the lamp 
 
 ## If the starter stash goes in
 
-The pacing work recommends a jar of about 8 g of product in the closet, using the `FrontedProductGrams` column of the `VersionOne` rules (0 today; `FrontedDebtUSD` stays 0, so nobody is owed for it). Its label already says Plumber's Choice. In their runs Lenny's first text lands late in the morning of day 1 and he knocks that evening, with a median first sale at 7.5 real minutes (one run: the text at 11:10 a.m., the knock at 9 p.m.). So the scale and the door get taught on the evening of day 1, inside the first ten minutes. The director decides whether it goes in. These beats slot into the afternoon and evening (beat 9). They also describe the first sale on any later day, because the same events start them whichever day it is.
+Version one has a stash jar of 8 g of product in the closet, from the `FrontedProductGrams` column of the `VersionOne` rules (`FrontedDebtUSD` stays 0, so nobody is owed for it), as [the pacing work](proposals/opening-days.md) recommended. Its label already says Plumber's Choice. In their runs Lenny's first text lands late in the morning of day 1 and he knocks that evening, with a median first sale at 7.5 real minutes (one run: the text at 11:10 a.m., the knock at 9 p.m.). So the scale and the door get taught on the evening of day 1, inside the first ten minutes. The director chose it on 21 December 2026. These beats slot into the afternoon and evening (beat 9). They also describe the first sale on any later day, because the same events start them whichever day it is.
 
 | # | When (real, game) | What happens | What it teaches | How the world teaches it | Prompt | Event |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -92,13 +92,13 @@ The pacing work recommends a jar of about 8 g of product in the closet, using th
 | S3 | straight after | Read the order: Lenny's or Kai's first text, then Accept or Decline | Orders have an amount and a time | The phone opens straight to the newest unread text, with the amount ("one bag") and a time that evening. Accept shows that time again | Phone buttons | `Order.Accepted` |
 | S4 | about 3:30 to 6:00 | Weigh and bag at the table | Bag sizes, the scale, sealing | With the stash jar carried to the table, the scale stops being greyed. Pick the bag size on the scale: the scale's own display shows the target weight for that size. Add and take pinches; the scale beeps when it's exact. Hold to seal | "LMB  Add", "RMB  Take back", "1 to 3  Bag size", "Hold F  Seal" (from the HUD spec) | |
 | S5 | the order's time, from 6 p.m. (6:52); about 7:30 typically | **The knock** | A knock is a customer | Each regular has their own knock (Lenny's knock-knock, knock). The door rattles in its frame. If nobody answers, they knock again every 20 game minutes until they give up | "E  Open" | `Visitor.Arrived.Lenny` |
-| S6 | straight after | The door opens to the chain | Sales happen through the gap | The door stops at the chain with a clank. The regular's first-visit lines play as captions (`Lenny_FirstDoor`). Holding the bag at the gap hands it over | "E  Hand over" | |
-| S7 | at the door | Price, and one haggle | Your price, holding or meeting in the middle | The phone's price starts at `StartingPricePerGramUSD` ($10 a gram, from the selling code in PR 11). That's above Lenny's usual $9, so Lenny's first visit teaches the haggle, with two buttons: hold your price, or meet in the middle. Kai and Nadia pay $10 without a fuss | Choice buttons | `Sale.Completed` |
+| S6 | straight after | The door opens to the chain | Sales happen through the gap | The door stops at the chain with a clank. The regular's first-visit lines play as captions (`Lenny_FirstDoor`). Holding the bag, looking at the gap and clicking hands it over | "LMB  Hand over" | |
+| S7 | at the door | Price, and one haggle | Your price, holding or meeting in the middle | The phone's price starts at `StartingPricePerGramUSD` ($10 a gram). That's above Lenny's usual $9, so Lenny's first visit teaches the haggle, with two buttons: hold your price, or meet in the middle. Kai and Nadia pay $10 without a fuss | Choice buttons | `Sale.Completed` |
 | S8 | straight after | Cash into the jar | Money lives in the jar | Cash comes through the gap into your hand. The jar is beside the door: putting it in makes the jar visibly fuller, with the counting sound. Cash still in hand at bedtime goes into the jar by itself | "E  Put in jar" | |
 
 **Naming waits for the player's own harvest.** The naming prompt ("Name your product...") is one of the best moments in the loop. Because the jar comes already named Plumber's Choice, the first product the player names is the one they grew.
 
-**Without the jar**, the regulars still text from their `FirstDay`, before there's anything to sell (PR 15 counted 9 texts turned down before the first harvest). Holding those texts back until there's product would cost money, the pacing work found, because a regular's wish to buy builds from their first day. So the phone teaches it instead: while there's nothing to sell, **Accept** is greyed with the reason "Nothing to sell yet", and only Decline works. The regular answers with their `Declined` line ("That's all right. I'll survive. Probably. LOL - Lenny") and texts again tomorrow. The player learns the phone and the regulars before the harvest, and S4 to S8 happen once the first bag is sealed.
+**Without the jar**, the regulars still text from their `FirstDay`, before there's anything to sell (the week playthrough counted 9 texts turned down before the first harvest). Holding those texts back until there's product would cost money, the pacing work found, because a regular's wish to buy builds from their first day. So the phone teaches it instead: while there's nothing to sell, **Accept** is greyed with the reason "Nothing to sell yet", and only Decline works. The regular answers with their `Declined` line ("That's all right. I'll survive. Probably. LOL - Lenny") and texts again tomorrow. The player learns the phone and the regulars before the harvest, and S4 to S8 happen once the first bag is sealed.
 
 ## How each control is introduced
 
@@ -116,7 +116,7 @@ The pacing work recommends a jar of about 8 g of product in the closet, using th
 | Harvest and trim (LMB) | 0:00, tray and scissors on the table | day 4 or 5 | The ripe look, and the night's plant line: "The plant looks finished. Tomorrow it's inventory." | The snip sound; the buds land in the tray | Cutting early: allowed, with less weight. The prompt says "Harvest (early)" while it's still flowering |
 | Scale and bags (LMB, RMB, 1 to 3, hold F) | 0:00, on the table, greyed | the first bag | Its own display, which shows the target once you pick a bag size | Taps, a beep at exact, the seal sound | A light bag: the regular grumbles at the door, Nadia by text |
 | Naming | | the first sealed bag of your own harvest | The naming prompt (`Narrator_NamePrompt_01`) | The name is on the bag's label | A real brand: "That name belongs to somebody else." |
-| Door and chain (E) | 0:00, one turn away | the first knock | Each regular's own knock, and the door rattling | The chain stops the door with a clank | Not answering: they knock again every 20 game minutes for 75 real seconds, then text to say they came ([new lines](#lines-added-in-this-change)) |
+| Door and chain (E) | 0:00, one turn away | the first knock | Each regular's own knock, and the door rattling | The chain stops the door with a clank | Not answering: they knock again every 20 game minutes for 75 real seconds, then text to say they came ([new lines](#lines-this-page-added)) |
 | Price and haggle | the phone's price page | the first visit | The regular's counter-offer and two buttons | They pay, or they leave | A silly price: they leave, and the summary says no sales |
 | Cash jar (E) | 0:00, $60 inside | the first sale | The jar next to the door | The jar fills in steps, with the counting sound | Cash left in your hand: it goes in at bedtime |
 | Rent | 0:00, the note on the fridge | day 7 | The note, MGMT's text the day before, the summary's days to rent | "RECEIVED." | Short on rent: the eviction screen |
@@ -235,7 +235,7 @@ Small additions to features that are already in [the build order](one-room-demo.
 | 9. The scale and the bags | The target for the picked bag size shown beside the reading; the beep at exact | Player 2 can read the weight off the scale model (already in the screens spec) |
 | 10. Name your product | The prompt on the first sealed bag of the player's own harvest only | |
 | 11. The phone | Rattle and lit screen; a buzz again each game hour, up to three times; Accept greyed with "Nothing to sell yet" while there's no product | An unread text buzzes again, and stops after three. With nothing to sell, Accept says why it's greyed |
-| 12. Three regulars at the door | Each regular's knock, the door rattling, a knock again every 20 game minutes, the chain's clank; the `NoAnswer` text when they give up. `DoorWaitMinutes` in the `VersionOne` rules goes from 60 to 120 game minutes in this change (37.5 to 75 real seconds), so a first-timer busy at the scale can get to the door. The pacing work measured that it changes nothing in the economy | A missed knock ends with that regular's text |
+| 12. Three regulars at the door | Each regular's knock, the door rattling, a knock again every 20 game minutes, the chain's clank; the `NoAnswer` text when they give up. `DoorWaitMinutes` in the `VersionOne` rules was raised from 60 to 120 game minutes for this (37.5 to 75 real seconds), so a first-timer busy at the scale can get to the door. The pacing work measured that it changes nothing in the economy | A missed knock ends with that regular's text |
 | 13. Your price | The price starts at `StartingPricePerGramUSD` | |
 | 14. The cash jar | "E  Put in jar"; cash in hand goes in at bedtime | |
 | 16. End the day | The plant line beside the money line, from the new summary situations | Each new situation shows its line when its condition is true at bedtime |
@@ -267,7 +267,7 @@ Each onboarding step's event goes on the shared event list anyway, so the server
 
 The last row is the fun check's own first test ("they check on the plant without being told to").
 
-## Lines added in this change
+## Lines this page added
 
 Version one's rows in `Data/Story/DT_Barks.csv`, all checked by `Tools/story.py`:
 
@@ -300,6 +300,9 @@ The plant lines come from the plant's state at bedtime: no plant; the plant mode
 | Question | Who decides |
 | --- | --- |
 | `StartWater` 0.4 for version one | The director (asked separately) |
-| Does the 8 g jar of Plumber's Choice go in, and is sleep the way to skip a wait? | The director, from the pacing work's proposal |
+| Does the window go dark at 8 p.m., as the demo plan has it, or at 10 p.m., as here ([issue 47](https://github.com/SubparSalad/FeloniousActivity/issues/47))? | The director |
+| Does the end-of-day summary get the plant line, or leave the plant out as the screens spec does ([issue 48](https://github.com/SubparSalad/FeloniousActivity/issues/48))? | The director |
+| Does a sale's cash go straight into the jar, as the selling code does it, or into your hand first, as here ([issue 49](https://github.com/SubparSalad/FeloniousActivity/issues/49))? | The director |
+| The text after a missed knock: the line is written, but the selling code doesn't send it yet ([issue 50](https://github.com/SubparSalad/FeloniousActivity/issues/50)) | The selling code |
 | The server-side phone log ([issue 23](https://github.com/SubparSalad/FeloniousActivity/issues/23)) | The multiplayer plan |
 | The lamp starts on in version one. When the electric bill (version 2), Plumber's lamp text (version 3) and strains that need dark hours (version 4, see [hours in the day](mechanics/08-hours-in-the-day.md)) give the switch a reason, should it start off again? Plumber's `Tut_Water` starts on `Grow.Lamp.On`, which never fires if the lamp is already on | Whoever builds version 3's tutorial texts |

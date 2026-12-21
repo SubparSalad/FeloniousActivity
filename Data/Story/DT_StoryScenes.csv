@@ -11,7 +11,7 @@ Plumber_Front_02,Plumber_Front,Text,Plumber,it's a loan. {Debt} by day {DebtDueD
 Plumber_Front_03,Plumber_Front,Text,Plumber,"then we have a different conversation, and it's not by text",Plumber_Front_04,,,,,,,,,,,4,
 Plumber_Front_04,Plumber_Front,Text,Plumber,"pleasure doing business, student",,,,,,,,,,,,4,
 Pruitt_Welcome_01,Pruitt_Welcome,Note,Pruitt,WELCOME TO THE HALCYON. RENT IS {Rent} CASH EVERY {RentDay}. NO PETS. NO GUESTS AFTER 10. NO HOT PLATES. THE HOT PLATE IS FINE. -MGMT,,,,,,,,,,,,1,A note taped to the fridge. The player reads it by picking it up.
-Tut_FrontedOunce_01,Tut_FrontedOunce,Text,Plumber,the jar on the shelf is mine. an ounce. it's called Plumber's Choice. don't rename it,Tut_FrontedOunce_02,,,,,,,,,Room.Closet.Opened,Feature.FrontedOunce,4,"Only if the economy keeps the fronted ounce, so the first sale can happen before the first harvest. Its product name is fixed: Plumber's Choice."
+Tut_FrontedOunce_01,Tut_FrontedOunce,Text,Plumber,the jar in the closet is mine. an ounce. it's called Plumber's Choice. don't rename it,Tut_FrontedOunce_02,,,,,,,,,Room.Closet.Opened,Feature.FrontedOunce,4,"Only if the economy keeps the fronted ounce, so the first sale can happen before the first harvest. Its product name is fixed: Plumber's Choice."
 Tut_FrontedOunce_02,Tut_FrontedOunce,Text,Plumber,sell it while yours grows. it's on the bill,,,,,,,,Story.Tutorial.ReadyToSell,,,,4,
 Tut_Plant_01,Tut_Plant,Text,Plumber,"soil in the pot. seed in the soil. don't overthink it, it's been doing this longer than you",Tut_Plant_02,,,,,,,,,Room.Closet.Opened,,3,
 Tut_Plant_02,Tut_Plant,Text,Plumber,"lamp goes above it. close, not touching. you're growing a plant, not a grilled cheese",,,,,,,,,,,,3,
