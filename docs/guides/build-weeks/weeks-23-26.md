@@ -78,7 +78,7 @@ Testers will want to change the look speed and the volume. The [settings screen]
 
 1. **A packaged build.** In the editor, **Platforms → Linux → Package Project**, into a folder outside the repository such as `~/Dev/Builds/FunCheck`. Run the `.sh` inside it once yourself to check it starts, plays, and saves to `~/.config/Epic/FeloniousActivity/Saved/SaveGames/Felonious/`. A packaged build is closer to what players get than the editor, and the sim readout and test keys should be gone in it: check. It runs on a Steam Deck too.
 2. **A fresh save for each tester:** before each one, delete `~/.config/Epic/FeloniousActivity/Saved/SaveGames/Felonious/`.
-3. **A notes sheet** with the four questions below and room for the time of each first (sprout, harvest, text, sale, rent), and anything they said out loud.
+3. **A notes sheet** with the four questions below and room for the time of each first (sprout, harvest, text, sale, rent), whether they had looked at the plant before the day summary's first line about it, and anything they said out loud.
 4. **The testers:** three adults who haven't seen the game or heard you describe it in detail. They don't need to play many games.
 
 ### Run it (about an hour each)
@@ -96,7 +96,7 @@ Testers will want to change the look speed and the volume. The [settings screen]
 
 | Check | Tester 1 | Tester 2 | Tester 3 |
 | --- | --- | --- | --- |
-| Checked on the plant without being told | | | |
+| Checked on the plant without being told (before the summary's first plant line) | | | |
 | Reacted to the first sale | | | |
 | Wants to start a second grow | | | |
 | Named bagging or selling among the best moments | | | |

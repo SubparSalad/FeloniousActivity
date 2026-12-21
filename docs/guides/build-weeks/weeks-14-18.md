@@ -122,7 +122,7 @@ The [screen design](../../ui/README.md#2-the-phone-home-page-and-an-order-text) 
 
 1. Paste:
 
-   > Build weeks 15 and 16 of docs/guides/build-weeks. Make BP_Visitor in Economy: a gray-box adult figure the server spawns in the hallway on Visitor Arrived, at Spot_VisitorArrive, walks to Spot_Visitor (both from docs/level/studio-layout.md) and removes when they leave, sent to every player, knowing its order id and customer. As docs/ui/README.md screen 6 says, handing over is a world action: holding a BP_Baggie and looking at the gap of the door on the chain, left mouse offers that bag to the visitor's order on the server, through the Economy component's OfferSealedBag, which reads the server's own bag. E on the door while a visitor waits closes it on them and sends them away. Destroy the bag on a sale, and play a short cash hand-over on Sale Completed. Until week 17, meet every haggle in the middle automatically, on the server. Show door lines as captions with the speaker's name in WBP_Captions from week 3, using the event's Line and Bag Line and the FirstDoor scenes on a first visit. Tell me what's left for me.
+   > Build weeks 15 and 16 of docs/guides/build-weeks. Make BP_Visitor in Economy: a gray-box adult figure the server spawns in the hallway on Visitor Arrived, at Spot_VisitorArrive, walks to Spot_Visitor (both from docs/level/studio-layout.md) and removes when they leave, sent to every player, knowing its order id and customer. As docs/ui/README.md screen 6 says, handing over is a world action: holding a BP_Baggie and looking at the gap of the door on the chain, left mouse offers that bag to the visitor's order on the server, through the Economy component's OfferSealedBag, which reads the server's own bag. E on the door while a visitor waits closes it on them and sends them away. Destroy the bag on a sale, and play a short cash hand-over on Sale Completed. When a Visitor Left event names a line (NoAnswer, because nobody opened the door), write it to the phone log as a text from that customer and buzz the phone. Until week 17, meet every haggle in the middle automatically, on the server. Show door lines as captions with the speaker's name in WBP_Captions from week 3, using the event's Line and Bag Line and the FirstDoor scenes on a first visit. Tell me what's left for me.
 
 2. Drag `SM_Cash_Fold.glb` and `SM_Cash_Bill.glb` from `SourceArt/Economy/` into `Content/FeloniousActivity/Economy`.
 
@@ -140,7 +140,7 @@ The [screen design](../../ui/README.md#2-the-phone-home-page-and-an-order-text) 
 3. At his visit time (9 p.m. in the plugin's seed 1 test), the door shakes. He's standing in the hallway.
 4. Press E on the door: it opens to the chain, and his caption says hello (`DoorHello`). Hold the bag, look at the gap and click: he takes it. He haggles first, because your $10 a gram is above his $9: he offers about $63 for a 7 g bag, and the stand-in meets him in the middle at about $67, with his `MetInMiddle` line. Cash changes hands through the gap.
 5. **A light bag:** on Kai's eighth, seal a bag at 3.0 g. Kai lets up to 0.3 g go (`LightBagToleranceGrams` in `DT_Customers`), so at half a gram short he grumbles (`LightBag`) but pays. A bag that looks like a smaller size is refused at the door and nothing changes: for an eighth, that's anything under 2.25 g, half way down to a gram.
-6. **Nobody answers:** accept an order and don't open the door. After two in-game hours (`DoorWaitMinutes` in `DT_GameRules`), they give up and leave.
+6. **Nobody answers:** accept an order and don't open the door. After two in-game hours (`DoorWaitMinutes` in `DT_GameRules`), they give up and leave, and the phone buzzes with a text about it (`NoAnswer`). Lenny's is *I knocked. Then I did the knock. Nothing.*
 7. **Send them away:** with someone at the open door, press E: the door closes on them, which calls **Send Away**, and they leave.
 8. **No order, no knock:** decline everything for a day. Nobody comes.
 9. **Two players:** the client sees the visitor, the door and the hand-over, and reads the same captions. Hand over the bag from the client window: it works the same, through the server. Then once with the **Bad** network profile.
@@ -160,6 +160,7 @@ The [screen design](../../ui/README.md#2-the-phone-home-page-and-an-order-text) 
 - [ ] An accepted order brings a knock, and a bag-for-cash swap through the chain
 - [ ] A light bag gets a grumble
 - [ ] Nobody knocks without an order
+- [ ] A knock you miss ends with that regular's text on the phone
 - [ ] Player 2 sees the door, the customer and the swap, and reads the same captions
 - [ ] The hand-over passes the [network check](README.md#every-features-network-check)
 
@@ -232,7 +233,7 @@ Kai pays $10 a gram and haggles up to $12. Seed 1 brings his first order on day 
 
 *Idea #258.*
 
-**Goal:** cash goes into a jar on the shelf that fills up as you earn. The money itself lives on the server. Then Checkpoint B.
+**Goal:** a sale's cash goes straight into a jar on the shelf, which fills up as you earn. The money itself lives on the server. Then Checkpoint B.
 
 **Before you start:** week 17 is merged. Branch `mcp/cash-jar`.
 

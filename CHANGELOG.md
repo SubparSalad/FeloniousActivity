@@ -55,6 +55,7 @@ Changes collect under **Unreleased** until a build is made. Then that heading be
 
 ### Changed
 
+- Three version one designs that pages disagreed on are settled, before anything is built on them: the window goes dark at 8 p.m. while night's rules still start at 10, the end-of-day summary adds a line about the plant only when something is wrong with it or it's ready, and a sale's cash goes straight into the jar.
 - Version one's regulars wait at the door for 2 in-game hours (75 real seconds) instead of 1 before giving up, so a first-timer busy at the scale can still get to the door.
 
 ### Fixed

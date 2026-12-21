@@ -68,7 +68,7 @@ The story tables in [Data/Story](../../Data/Story/README.md) give every line a *
 | `Door` | A caption with the speaker's name (screens 1 and 6) | 1 |
 | `Note` | The paper note view (screen 7) | 1 |
 | `Prompt` | A small dialog, such as Name your product (screen 5) | 1 |
-| `Summary` | The narrator line on the end-of-day summary (screen 8) | 1 |
+| `Summary` | The money line and the plant line on the end-of-day summary (screen 8) | 1 |
 | `Ending` | The end card, one row after another (screen 12) | 1 |
 | `Voicemail` | The phone's voicemail page, with a transcript (V3.1) | 3 |
 | `Goal` | The phone's goals page (V3.1) | 3 |
@@ -312,20 +312,21 @@ Holding E on the mattress fades to black, the night passes and the game saves. T
 | On screen | Data |
 | --- | --- |
 | Day name and number | The day that just ended. |
-| The narrator line | One `DT_Barks` line from the Narrator's summary situations, picked in this order: `PlantDied`, `RentTomorrow`, `RentPaid`, `Shorted`, `NoSales`, `GoodDay`, and `FirstDay` on day 1. |
+| The money line | One `DT_Barks` line from the Narrator's summary situations, picked in this order: `RentTomorrow`, `RentPaid`, `Shorted`, `NoSales`, `GoodDay`, and `FirstDay` on day 1. `NoSales` and `FirstDay` talk about a living plant, so they stay off when the plant line is one of its first two. If nobody went to bed, `PassedOut` comes first. |
+| The plant line | Only when something is wrong with the plant or it's ready. One line, the most urgent: `PlantDied`, `NothingPlanted`, `PlantReady`, `Burned`, `Soggy`, `Thirsty`, `Stretching`. The server picks it from the plant at bedtime ([when each shows](../first-ten-minutes.md#lines-this-page-added)). |
 | Money | `MoneyInUSD`, `MoneyOutUSD` and `CashAtEndUSD` from `LastDay` in the economy view. Rent taken that day counts as money out. |
 | Rent | `RentUSD` and `DaysUntilRent`, with seven dots for the week: a ring on today, amber on rent day. |
 | Product | `BagsSold` and `GramsSold`, bags still on the table, and grams left on the tray (the batch's `WeightGrams`). |
 | Customers | `OrdersTexted` and `CustomersLost`. |
 | Saved | Shown once the night's save is written. Until then Wake up waits. |
 
-The plant is left out on purpose. The fun check passes when testers go and look at the plant without being told to.
+The plant line is the safety net for a run that is going wrong without the player knowing why. It says what the player could have seen in the closet, never a number. On a day when the plant is fine there's no line, so it never becomes a reason to stop looking. At the fun check, note whether each tester had looked at the plant before their first plant line.
 
 **Inputs:** Wake up with Enter, Space or A; Save and quit with a click or the D-pad.
 
 **Build it in UMG:** a full-screen widget made of two **Uniform Grid Panels** for the numbers. Fill it once, from the economy's **Day Ended** event, and never update it while it's up.
 
-**Done when:** after a day with two sales, the card's money in matches the cash taken at the door, the narrator line fits the day, and Saved appears before Wake up works. After Save and quit and a restart, Continue brings back the same day. Two-player test: both players see the same card.
+**Done when:** after a day with two sales, the card's money in matches the cash taken at the door, the money line fits the day, a plant left dry gets the thirsty line, and Saved appears before Wake up works. After Save and quit and a restart, Continue brings back the same day. Two-player test: both players see the same card.
 
 ### 9. Title screen
 

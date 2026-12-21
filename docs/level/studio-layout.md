@@ -322,7 +322,7 @@ Session 14 of week 3 builds these. They are placeholders for the feel, not final
 
 | Light | What it is | Settings | When it's on |
 | --- | --- | --- | --- |
-| `Sun` | The Basic level's Directional Light | Rotation 0, -35, -90 by day: it comes in through the window and lands on the floor between the mattress and the table. For night, Rotation 0, 10, -90 points it up from below the horizon | Feature 3 moves it: day from `WakeUpHour` (7), night from `NightStartHour` (22) to `NightEndHour` (6), in `DT_GameRules` |
+| `Sun` | The Basic level's Directional Light | Rotation 0, -35, -90 by day: it comes in through the window and lands on the floor between the mattress and the table. For night, Rotation 0, 10, -90 points it up from below the horizon | Feature 3 moves it: up at 6 a.m. and down at 8 p.m., two hours that [build week 4](../guides/build-weeks/weeks-01-04.md) adds to the game rules. Night's rules, such as late visitors, start later, at 10 p.m. (`NightStartHour`) |
 | `Bulb_Light` | A bare bulb in the middle of the ceiling | Point Light, Use Temperature on, Temperature 2700, Intensity 800 lumens, Attenuation Radius 1000, Source Radius 3 | Always, in version one. The switch by the door turns it off in version 5 |
 | `Closet_GrowLight` | The starter lamp's panel | Rect Light pointing down, attached to `GrowLamp` so it moves with the chain. Source 29 × 19, Temperature 4500, 2500 lumens, Barn Door Angle 60, Barn Door Length 15 | Always: it's already on when the game starts, as the first ten minutes asks |
 | `Hall_Tube_A`, `_B`, `_C` | Ceiling tubes in the hallway | Rect Lights pointing down, Source 120 × 8, Temperature 4100, 1500 lumens | Always |
@@ -354,7 +354,7 @@ The script finds the shortest walk between the places a player uses, keeping 35 
 | 7 | Trim, weigh and bag it at the table | 1.6 m | 0.3 s | 0.5 s |
 | 8 | A knock: look out of the window first | 1.7 m | 0.3 s | 0.5 s |
 | 9 | Peephole, then sell through the chain | 4.1 m | 0.7 s | 1.2 s |
-| 10 | Cash into the jar | 1.1 m | 0.2 s | 0.3 s |
+| 10 | Count the jar | 1.1 m | 0.2 s | 0.3 s |
 | 11 | Sleep | 3.4 m | 0.6 s | 1.0 s |
 | | **The whole day** | **25.9 m** | **4 s** | **7 s** |
 <!-- END GENERATED: paths -->
