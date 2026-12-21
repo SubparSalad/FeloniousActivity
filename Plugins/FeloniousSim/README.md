@@ -1,8 +1,9 @@
 # Felonious Sim
 
-The game's simulation code, starting with the plant. It is a plugin inside the project, so it can grow on its own and be tested without opening Unreal.
+The game's simulation code: the plant, and the heat that builds up around the player's home. It is a plugin inside the project, so it can grow on its own and be tested without opening Unreal.
 
 **Status:** the plant model and the save code are written and tested (`bash Tools/test-sim.sh`, 56 tests). The Unreal parts (the two components, the data table rows and the save subsystem) have not been built in Unreal yet. The plugin is switched off until build week 5, so it can't break the project before then.
+**Status:** the plant model and the heat model are written and tested (`bash Tools/test-sim.sh`, 61 tests). The Unreal parts (the plant's two components and the data table rows) have not been built in Unreal yet. The plugin is switched off until build week 5, so it can't break the project before then. Heat belongs to demo version 2, so nothing in version one uses it.
 
 ## What's in it
 
@@ -15,6 +16,9 @@ The game's simulation code, starting with the plant. It is a plugin inside the p
 | Batch component | `Public/Growing/ProductBatchComponent.h` | Goes on whatever holds harvested buds (a drying line, a jar). Runs drying and curing, and hands out buds for bagging. |
 | Saving | `Public/Saving/` and `Private/Saving/` | Saves the game as it changes and loads it back, safely, crashes included. The plain C++ part (`SaveStore.h`, `SaveSections.h`) is tested without Unreal; `SaveGameSubsystem.h` connects it to the game. See [Saving.md](Saving.md). |
 | Tests | `Tests/` | Grows every strain for hundreds of in-game days and checks the results, and tests saving and loading (crashes, damaged files, old saves). |
+| Heat model | `Public/Heat/HeatModel.h` and `Private/Heat/HeatModel.cpp` | The rules of heat in plain C++, with no Unreal code: what raises suspicion (smell, light, noise, visitors, sales, the power bill and what people see), how it fades, and what each heat level sets off. Demo version 2. |
+| Heat data rows | `Public/Heat/HeatDataRows.h` | The row types for `DT_HeatEvents` and `DT_HeatLevels`, and the step that copies them into the heat model. |
+| Tests | `Tests/` | Grows every strain for hundreds of in-game days, plays 14-day demo runs with real plants and customers, and checks the results. |
 
 The numbers live in two CSV files at the top of the repository, never in the code:
 
@@ -32,6 +36,23 @@ The numbers live in two CSV files at the top of the repository, never in the cod
 
 Version one's first plant, Short Notice under the starter lamp, is ready on game day 3.6. Kept well it weighs about 19 g on the scale, the weight the demo's prices were set for. Neglected, about 9 g.
 
+## How heat works, in short
+
+Heat is version 2 of the one-room demo, "Someone is watching". Its goal: a player who gets caught can say what gave them away.
+
+- **Marks that fade.** Each time somebody notices something, a mark goes on a list: what it was, how much heat it added and when. A sale at the door adds 1.5 and is forgotten in 3 days; a sale to the undercover buyer adds 25 and takes 30 days, because it is in a case file. Heat is the sum of what is left of every mark, so the list itself is the "what gave you away" screen.
+- **Hourly leaks.** Every in-game hour the grow's smell in the hallway adds heat (the plant model reports the smell, and the closet door, a carbon filter or a jar each cut it). At night, a lit grow seen through the window and machines louder than the night limit add heat too. Sound adds up the way it does in real life: two 35 dB fans make 38 dB, not 70.
+- **The door.** Every handover adds a little, a late-night visit and a new face add more, and too many visitors in one day add more again.
+- **Levels and responses.** Heat sits in a level from `DT_HeatLevels`: Calm, Noticed, People are talking, Watched, Police at the door, Raided. Every morning the level can set off one thing for the day: the neighbor's comment, the inspection notice, a patrol car slowing down, a knock, the warning ending. At most one a day, and a warning can't be skipped: if heat jumps straight to the knock level, the inspection notice still comes first, and the knock can only come on a later day.
+- **The day's summary.** The model keeps each day's log: heat at wake-up, what each cause added, visitors and close calls. It also keeps a run-long total per cause for the ending.
+- **Saved and repeatable.** The heat state is plain data, its random rolls come from a stream stored inside it, so a save can't re-roll a patrol, and the same seed with the same play gives the same run.
+
+What the tuning tests measured with the real plants and the demo's customers over 14 days: an unfiltered Rent Party peaks at about 36 (an inspection notice, no patrol), the fan and carbon filter keep it near 13, Short Notice peaks near 22 and Quiet Neighbor near 18. Two sales to the undercover buyer reach about 60 (patrols); an unfiltered Rent Party plus those two sales reaches about 81, and the police knock in about a third of those runs. A raid at 100 needs more mistakes still.
+
+### Heat in Unreal (demo version 2)
+
+Only the data rows are written. The heat component comes when version 2 starts, because it hangs off things that don't exist yet: the game clock (build week 4), the shared event list and the selling code. It will hold the heat on the server, tick once per in-game hour (once for each hour skipped by sleeping, in order), take the plant's `On Smell` event and the gear in the room, hear the economy's `VisitorArrived` and `SaleCompleted` events, and turn each day's response into a Blueprint event the level can play.
+
 ## Run the tests on your PC
 
 ```fish
@@ -39,6 +60,7 @@ bash Tools/test-sim.sh
 ```
 
 It needs a C++ compiler, which CachyOS has once `base-devel` is installed (`sudo pacman -S --needed base-devel`). It takes a few seconds and ends with `56 of 56 tests passed.` GitHub runs it on every push too.
+It needs a C++ compiler, which CachyOS has once `base-devel` is installed (`sudo pacman -S --needed base-devel`). It takes a few seconds and ends with `61 of 61 tests passed.` GitHub runs it on every push too.
 
 ## Switch it on in Unreal (build week 5)
 

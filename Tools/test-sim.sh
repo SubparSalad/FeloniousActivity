@@ -3,6 +3,9 @@
 # hundreds of in-game days against the real data tables in Data/, and saving and
 # loading, crashes included. No Unreal needed, only a C++ compiler
 # (on CachyOS: sudo pacman -S --needed base-devel).
+# hundreds of in-game days, and the heat model played through whole demo runs,
+# against the real data tables in Data/. No Unreal
+# needed, only a C++ compiler (on CachyOS: sudo pacman -S --needed base-devel).
 # Takes a few seconds. GitHub runs it too, on every push and pull request.
 # Usage: bash Tools/test-sim.sh
 
@@ -43,14 +46,24 @@ for source in SaveFields SaveStore SaveSections; do
   SAVE_OBJECTS+=("$BUILD_DIR/$source.o")
 done
 # The column checks are shared with Unreal too, so they get the strict build as well.
-printf '%s\n' '#include "Growing/PlantModelColumns.h"' \
+printf '%s\n' '#include "Growing/PlantModelColumns.h"' '#include "Heat/HeatModel.h"' \
   'int main() { int N = 0; const auto Count = [&N](const char*, const char*) { ++N; };' \
-  '  PlantSim::ValidateRules(PlantSim::FRules{}, Count); PlantSim::ValidateStrain(PlantSim::FStrain{}, Count); return N > 0 ? 0 : 1; }' \
+  '  PlantSim::ValidateRules(PlantSim::FRules{}, Count); PlantSim::ValidateStrain(PlantSim::FStrain{}, Count);' \
+  '  HeatSim::ValidateData(HeatSim::FData{}, Count); return N > 0 ? 0 : 1; }' \
   > "$BUILD_DIR/ColumnsCheck.cpp"
 "$CXX" "${MODEL_FLAGS[@]}" "${INCLUDES[@]}" -fsyntax-only "$BUILD_DIR/ColumnsCheck.cpp"
 "$CXX" "${TEST_FLAGS[@]}" "${INCLUDES[@]}" -c "$SIM/Tests/PlantModelTests.cpp" -o "$BUILD_DIR/PlantModelTests.o"
 "$CXX" "${TEST_FLAGS[@]}" "${INCLUDES[@]}" -c "$SIM/Tests/SaveTests.cpp" -o "$BUILD_DIR/SaveTests.o"
 "$CXX" "$BUILD_DIR/PlantModel.o" "${SAVE_OBJECTS[@]}" "$BUILD_DIR/PlantModelTests.o" "$BUILD_DIR/SaveTests.o" -o "$BUILD_DIR/sim-tests"
+"$CXX" "${MODEL_FLAGS[@]}" "${INCLUDES[@]}" -c "$SIM/Source/FeloniousSim/Private/Heat/HeatModel.cpp" -o "$BUILD_DIR/HeatModel.o"
+# The two test files are the slow part of the build, so they compile side by side.
+"$CXX" "${TEST_FLAGS[@]}" "${INCLUDES[@]}" -c "$SIM/Tests/PlantModelTests.cpp" -o "$BUILD_DIR/PlantModelTests.o" &
+plant_tests=$!
+"$CXX" "${TEST_FLAGS[@]}" "${INCLUDES[@]}" -c "$SIM/Tests/HeatModelTests.cpp" -o "$BUILD_DIR/HeatModelTests.o" &
+heat_tests=$!
+wait "$plant_tests"
+wait "$heat_tests"
+"$CXX" "$BUILD_DIR/PlantModel.o" "$BUILD_DIR/HeatModel.o" "$BUILD_DIR/PlantModelTests.o" "$BUILD_DIR/HeatModelTests.o" -o "$BUILD_DIR/sim-tests"
 
 echo
 SIM_REPO_ROOT="$REPO_ROOT" "$BUILD_DIR/sim-tests"

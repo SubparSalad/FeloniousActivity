@@ -86,7 +86,9 @@ Numbers start from real-world figures, then get bent so the game feels right. Th
 
 **Customers.** The three regulars cover the three buying habits (heavy, regular, occasional) and three kinds of judge: Lenny cares about weight, Kai about a fair deal, Nadia about smell and looks. Budgets let each one afford their usual order most weeks, except Lenny, whose money runs out before payday on purpose: in version 3 he asks for credit. Every customer is an adult, aged 26 to 58.
 
-**Heat.** Tuned with a simple model of a 14-day run. An unfiltered Rent Party grow peaks around 44 near harvest (People are talking: an inspection notice). The fan and carbon filter keep it near 22. Quiet Neighbor peaks near 24 and Short Notice near 30. Two sales to the undercover buyer push heat to about 60, where patrols slow down outside. A raid needs several mistakes stacked together, so one bad call is a warning, not a game over.
+**Heat.** First tuned with a simple model of a 14-day run, then measured with the real plant and heat models (`bash Tools/test-sim.sh` plays 14-day runs with the demo's customers). An unfiltered Rent Party grow peaks at about 36 just after harvest (People are talking: an inspection notice, no patrol). The fan and carbon filter keep it near 13. Quiet Neighbor peaks near 18 and Short Notice near 22. Two sales to the undercover buyer push heat to about 60, where patrols slow down outside; one sale stops at about 48, just short of that. An unfiltered Rent Party with those two sales reaches about 81, and the police knock in about a third of such runs. A raid needs several mistakes stacked together, so one bad call is a warning, not a game over. The tests check these as bands (for example "below People are talking"), so retuning a number only fails a test when it moves a run into another band.
+
+A new heat event, witness (`NoticedBy`) or response (`ResponseEvent`) needs code before it does anything, so adding one is a job for Claude: its name goes into the heat model and into `HEAT_EVENTS`, `WITNESSES` or `RESPONSES` in `Tools/check-data.py`.
 
 ## Tuning checks
 

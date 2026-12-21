@@ -1,0 +1,1021 @@
+// Automated tests for the heat model. They read the real data tables in Data/,
+// so they also check that the tuned heat numbers still play the way the demo
+// plan wants: a careless grow gets noticed, care keeps it quiet, the police
+// only come after warnings, and a player who gets caught can see why.
+// Run them with: bash Tools/test-sim.sh
+//
+// The demo runs at the end grow real plants with the plant model and feed their
+// smell to the heat model, so the two models are tested together.
+
+#include "HeatData.h"
+#include "PlantData.h"
+#include "TestFramework.h"
+
+#include "Growing/PlantModel.h"
+#include "Heat/HeatModel.h"
+
+#include <chrono>
+#include <cmath>
+#include <cstdlib>
+#include <fstream>
+#include <limits>
+#include <map>
+#include <regex>
+#include <sstream>
+#include <string>
+#include <type_traits>
+#include <vector>
+
+using namespace HeatSim;
+
+// Saves copy the heat state as it is, so it must stay plain data.
+static_assert(std::is_trivially_copyable_v<FHeat>, "FHeat must stay plain data so saves can copy it");
+
+namespace
+{
+	std::string Root()
+	{
+		const char* FromEnvironment = std::getenv("SIM_REPO_ROOT");
+		return FromEnvironment ? FromEnvironment : ".";
+	}
+
+	const SimTest::FHeatDataLoad& DemoLoad()
+	{
+		static const SimTest::FHeatDataLoad Loaded = SimTest::LoadHeatData(Root() + "/Data", "FullDemo");
+		return Loaded;
+	}
+
+	const SimTest::FHeatDataLoad& VersionOneLoad()
+	{
+		static const SimTest::FHeatDataLoad Loaded = SimTest::LoadHeatData(Root() + "/Data", "VersionOne");
+		return Loaded;
+	}
+
+	const FData& Demo()
+	{
+		return DemoLoad().Data;
+	}
+
+	const SimTest::FPlantData& Plants()
+	{
+		static const SimTest::FPlantData Loaded = SimTest::LoadPlantData(Root() + "/Data/Growing");
+		return Loaded;
+	}
+
+	std::string ReadText(const std::string& Path)
+	{
+		std::ifstream File(Path);
+		std::stringstream Text;
+		Text << File.rdbuf();
+		return Text.str();
+	}
+
+	// One number from a row of a CSV under Data/, such as the PowerWatts of a lamp.
+	float DataNumber(const std::string& File, const std::string& RowName, const std::string& Column)
+	{
+		const SimTest::FCsvTable Table = SimTest::ReadCsv(Root() + "/Data/" + File);
+		for (const std::vector<std::string>& Row : Table.Rows)
+		{
+			float Value = 0.f;
+			if (!Row.empty() && Row[0] == RowName && SimTest::ParseNumber(SimTest::Cell(Table, Row, Column), Value))
+			{
+				return Value;
+			}
+		}
+		EXPECT_TRUE(false, File + " has no number " + Column + " in row " + RowName);
+		return 0.f;
+	}
+
+	float Gear(const std::string& Item, const std::string& Column)
+	{
+		return DataNumber("Growing/DT_Equipment.csv", Item, Column);
+	}
+
+	const FEventRow& EventRow(EHeatEvent Event)
+	{
+		return Demo().Events[static_cast<int>(Event)];
+	}
+
+	float Added(EHeatEvent Event)
+	{
+		return EventRow(Event).HeatAdded;
+	}
+
+	// The index of a level by its row name in DT_HeatLevels.
+	int LevelNamed(const std::string& Name)
+	{
+		const std::vector<std::string>& Names = DemoLoad().LevelNames;
+		for (size_t Index = 0; Index < Names.size(); ++Index)
+		{
+			if (Names[Index] == Name)
+			{
+				return static_cast<int>(Index);
+			}
+		}
+		EXPECT_TRUE(false, "DT_HeatLevels has no level " + Name);
+		return 0;
+	}
+
+	float MinHeatOf(const std::string& Level)
+	{
+		return Demo().Levels[LevelNamed(Level)].MinHeat;
+	}
+
+	// Runs hours with the same conditions, and collects the day's responses.
+	std::vector<EResponse> RunHours(FHeat& Heat, const FData& Data, int Hours, const FHourConditions& Conditions = {})
+	{
+		std::vector<EResponse> Responses;
+		for (int Hour = 0; Hour < Hours; ++Hour)
+		{
+			const FHourReport Report = AdvanceGameHour(Heat, Data, Conditions);
+			if (Report.Response != EResponse::None)
+			{
+				Responses.push_back(Report.Response);
+			}
+		}
+		return Responses;
+	}
+
+	// Moves the clock to an hour of the day, today or tomorrow.
+	void RunUntilHour(FHeat& Heat, const FData& Data, int Hour, const FHourConditions& Conditions = {})
+	{
+		do
+		{
+			AdvanceGameHour(Heat, Data, Conditions);
+		} while (HourOfDay(Heat.Minute) != Hour);
+	}
+
+	// Data whose UndercoverSale never fades, to hold heat at one level for a long test.
+	FData SteadyHeatData()
+	{
+		FData Data = Demo();
+		Data.Events[static_cast<int>(EHeatEvent::UndercoverSale)].FadeDays = 1.0e6f;
+		return Data;
+	}
+
+	FHeat HeatHeldAt(const FData& SteadyData, float Amount, std::uint64_t Seed)
+	{
+		FHeat Heat = NewHeat(SteadyData, Seed);
+		RecordEvent(Heat, SteadyData, EHeatEvent::UndercoverSale, Amount / SteadyData.Events[static_cast<int>(EHeatEvent::UndercoverSale)].HeatAdded);
+		return Heat;
+	}
+
+	// -----------------------------------------------------------------------
+	// A demo run: a real plant grows in the closet, its smell leaks into the
+	// hallway, and the regulars come to the door.
+
+	struct FDemoSetup
+	{
+		const char* Strain = "ShortNotice";
+		bool bCarbonFilter = false;
+		int UndercoverSales = 0; // sales to the undercover buyer: on his first day, then three days later
+		int Days = 14;           // the full demo is 14 days
+	};
+
+	struct FDemoHour
+	{
+		float Smell = 0.f;
+		struct FKnock
+		{
+			bool bFirstVisit = false;
+			bool bUndercover = false;
+		};
+		std::vector<FKnock> Visitors;
+	};
+
+	// Grows the plant once and lists what each hour of the run brings. Heat
+	// itself is played separately, so many random seeds can share one grow.
+	std::vector<FDemoHour> PlanDemo(const FDemoSetup& Setup)
+	{
+		const PlantSim::FStrain& Strain = Plants().Strain(Setup.Strain);
+		const PlantSim::FRules& Rules = Plants().RulesRow("Demo");
+		EXPECT_TRUE(Plants().Strains.count(Setup.Strain) == 1, std::string("strain row missing: ") + Setup.Strain);
+		const PlantSim::FLamp Lamp{ Gear("Lamp_SP100", "LightOutput"), Gear("Lamp_SP100", "BestDistanceCm"), Gear("Lamp_SP100", "BurnDistanceCm") };
+		const float Closet = Gear("ClosetSpot", "SmellReductionPercent");
+		const float Filter = Gear("Exhaust_FilterKit", "SmellReductionPercent");
+		const float Jar = Gear("Jars_Cure", "SmellReductionPercent");
+
+		// Each regular comes OrdersPerWeek times a week from their FirstDay, at their usual hour.
+		struct FRegular
+		{
+			const char* Name;
+			int Hour;
+		};
+		const FRegular Regulars[] = { { "Lenny", 19 }, { "Kai", 18 }, { "Nadia", 20 }, { "Stranger", 17 }, { "Referral", 23 } };
+		std::map<std::pair<int, int>, std::vector<FDemoHour::FKnock>> Visits;
+		for (const FRegular& Regular : Regulars)
+		{
+			const float PerWeek = DataNumber("Economy/DT_Customers.csv", Regular.Name, "OrdersPerWeek");
+			const float FirstDay = DataNumber("Economy/DT_Customers.csv", Regular.Name, "FirstDay");
+			bool bFirst = true;
+			for (float Day = FirstDay; PerWeek > 0.f && Day <= static_cast<float>(Setup.Days); Day += 7.f / PerWeek)
+			{
+				Visits[{ static_cast<int>(Day), Regular.Hour }].push_back({ bFirst, false });
+				bFirst = false;
+			}
+		}
+		const int UndercoverFirstDay = static_cast<int>(DataNumber("Economy/DT_Customers.csv", "Undercover", "FirstDay"));
+		for (int Sale = 0; Sale < Setup.UndercoverSales; ++Sale)
+		{
+			Visits[{ UndercoverFirstDay + 3 * Sale, 21 }].push_back({ Sale == 0, true });
+		}
+
+		std::vector<FDemoHour> Plan;
+		PlantSim::FPlant Plant = PlantSim::NewPlant(Rules);
+		PlantSim::FBatch Batch;
+		bool bGrowing = true;
+		bool bHarvested = false;
+		bool bJarred = false;
+		bool bShortDays = false;
+		for (std::int64_t Minute = 7 * MinutesPerHour; DayOf(Minute) <= Setup.Days; Minute += MinutesPerHour)
+		{
+			const int Hour = HourOfDay(Minute);
+			FDemoHour This;
+			if (bGrowing)
+			{
+				if (Plant.Water < 0.35f)
+				{
+					PlantSim::Water(Plant, Rules, 0.8f);
+				}
+				if (Plant.Stage != PlantSim::EStage::Seed && Plant.Feed < 0.35f)
+				{
+					PlantSim::Feed(Plant, 0.3f);
+				}
+				if (Strain.FloweringType == PlantSim::EFloweringType::Photoperiod && Plant.Stage == PlantSim::EStage::Vegetative
+					&& Plant.StageHours >= Strain.VegDays * PlantSim::HoursPerDay)
+				{
+					bShortDays = true;
+				}
+				// The lamp comes on at 6 and runs 18 hours, or 12 once flowering is triggered.
+				const bool bLampOn = (Hour + HoursPerDay - 6) % HoursPerDay < (bShortDays ? 12 : 18);
+				PlantSim::AdvanceGameHour(Plant, Strain, Rules, PlantSim::LightAtCanopy(Lamp, bLampOn, Lamp.BestDistanceCm));
+				const float Barriers[] = { Closet, Filter };
+				This.Smell += SmellReachingHallway(PlantSim::SmellOf(Plant, Strain, Rules), Barriers, Setup.bCarbonFilter ? 2 : 1);
+				if (Plant.Stage == PlantSim::EStage::Ripe)
+				{
+					bHarvested = PlantSim::Harvest(Plant, Strain, Rules, Rules.DefaultTrimQuality, Batch);
+					bGrowing = !bHarvested;
+				}
+			}
+			else if (bHarvested)
+			{
+				// The buds dry in the closet, then go into jars.
+				PlantSim::AdvanceBatchGameHour(Batch, Rules, 1.f);
+				if (!bJarred && Batch.DryProgress >= 1.f)
+				{
+					PlantSim::MoveToJar(Batch);
+					bJarred = true;
+				}
+				float Barriers[3] = { Closet, 0.f, 0.f };
+				int Count = 1;
+				if (Setup.bCarbonFilter)
+				{
+					Barriers[Count++] = Filter;
+				}
+				if (bJarred)
+				{
+					Barriers[Count++] = Jar;
+				}
+				This.Smell += SmellReachingHallway(PlantSim::SmellOf(Batch, Rules), Barriers, Count);
+			}
+			const auto Found = Visits.find({ DayOf(Minute), Hour });
+			if (Found != Visits.end())
+			{
+				This.Visitors = Found->second;
+			}
+			Plan.push_back(This);
+		}
+		return Plan;
+	}
+
+	struct FDemoResult
+	{
+		float Peak = 0.f;
+		FBreakdown AtPeak;
+		std::vector<std::pair<int, EResponse>> Responses; // day, response
+		int FirstKnockDay = 0;
+		int HighestLevel = -1;
+	};
+
+	FDemoResult PlayDemo(const std::vector<FDemoHour>& Plan, std::uint64_t Seed)
+	{
+		const FData& Data = Demo();
+		FDemoResult Result;
+		FHeat Heat = NewHeat(Data, Seed);
+		for (const FDemoHour& Hour : Plan)
+		{
+			for (const FDemoHour::FKnock& Knock : Hour.Visitors)
+			{
+				RecordVisitor(Heat, Data, Knock.bFirstVisit);
+				RecordSale(Heat, Data, Knock.bUndercover);
+			}
+			FHourConditions Conditions;
+			Conditions.SmellInHallway = Hour.Smell;
+			const FHourReport Report = AdvanceGameHour(Heat, Data, Conditions);
+			if (Report.Response != EResponse::None)
+			{
+				Result.Responses.push_back({ Heat.Today.Day, Report.Response });
+				if (Report.Response == EResponse::PoliceKnock && Result.FirstKnockDay == 0)
+				{
+					Result.FirstKnockDay = Heat.Today.Day;
+				}
+			}
+			if (Report.Heat > Result.Peak)
+			{
+				Result.Peak = Report.Heat;
+				Result.AtPeak = Breakdown(Heat, Data);
+			}
+		}
+		Result.HighestLevel = Heat.HighestLevel;
+		return Result;
+	}
+
+	FDemoResult PlayDemo(const FDemoSetup& Setup, std::uint64_t Seed = 1)
+	{
+		return PlayDemo(PlanDemo(Setup), Seed);
+	}
+
+	int CountOf(const FDemoResult& Result, EResponse Response)
+	{
+		int Count = 0;
+		for (const auto& [Day, What] : Result.Responses)
+		{
+			Count += What == Response ? 1 : 0;
+		}
+		return Count;
+	}
+}
+
+// ---------------------------------------------------------------------------
+// The data tables
+
+SIM_TEST("the heat data tables load, and every event, witness and response in them is one the heat model knows")
+{
+	for (const std::string& Problem : DemoLoad().Problems)
+	{
+		EXPECT_TRUE(false, "FullDemo: " + Problem);
+	}
+	for (const std::string& Problem : VersionOneLoad().Problems)
+	{
+		EXPECT_TRUE(false, "VersionOne: " + Problem);
+	}
+	EXPECT_TRUE(Demo().LevelCount >= 2, "the full demo has heat levels");
+	for (int Index = 0; Index < EventCount; ++Index)
+	{
+		EXPECT_TRUE(Demo().Events[Index].bActive, std::string("the full demo uses heat event ") + EventNames[Index]);
+	}
+}
+
+SIM_TEST("the Unreal heat row structs have every column of the heat tables, and the loader copies every number")
+{
+	const std::string Folder = Root() + "/Plugins/FeloniousSim/Source/FeloniousSim";
+	const std::string Header = ReadText(Folder + "/Public/Heat/HeatDataRows.h");
+	const std::string Source = ReadText(Folder + "/Private/Heat/HeatDataRows.cpp");
+	EXPECT_TRUE(!Header.empty() && !Source.empty(), "HeatDataRows.h and HeatDataRows.cpp can be read");
+
+	const auto StructBody = [&Header](const std::string& Name)
+	{
+		const size_t Start = Header.find("struct FELONIOUSSIM_API " + Name);
+		const size_t End = Header.find("};", Start);
+		return Start == std::string::npos ? std::string() : Header.substr(Start, End - Start);
+	};
+	const auto CheckTable = [&](const std::string& File, const std::string& StructName)
+	{
+		const std::string Body = StructBody(StructName);
+		EXPECT_TRUE(!Body.empty(), StructName + " is in HeatDataRows.h");
+		const SimTest::FCsvTable Table = SimTest::ReadCsv(Root() + "/Data/Heat/" + File);
+		for (size_t Index = 1; Index < Table.Header.size(); ++Index)
+		{
+			const std::string& Column = Table.Header[Index];
+			const bool bFound = Body.find(" " + Column + ";") != std::string::npos || Body.find(" " + Column + " =") != std::string::npos;
+			EXPECT_TRUE(bFound, StructName + " has no property for the column " + Column + " of " + File);
+		}
+	};
+	CheckTable("DT_HeatEvents.csv", "FHeatEventRow");
+	CheckTable("DT_HeatLevels.csv", "FHeatLevelRow");
+	for (const char* Copy : { "Out.HeatAdded = Row.HeatAdded;", "Out.FadeDays = Row.FadeDays;", "Out.MinHeat = Row.MinHeat;",
+		"Out.ChancePerDay = Row.ChancePerDay;", "Out.bOnlyOnce = Row.bOnlyOnce;" })
+	{
+		EXPECT_TRUE(Source.find(Copy) != std::string::npos, std::string("HeatDataRows.cpp doesn't copy a column (expected: ") + Copy + ")");
+	}
+}
+
+SIM_TEST("the data check (Tools/check-data.py) knows the same heat events, witnesses and responses as the heat model")
+{
+	const std::string Checker = ReadText(Root() + "/Tools/check-data.py");
+	const auto ListIn = [&Checker](const std::string& Name)
+	{
+		std::vector<std::string> Names;
+		const size_t Start = Checker.find("\n" + Name + " = [");
+		if (Start == std::string::npos)
+		{
+			return Names;
+		}
+		const size_t End = Checker.find(']', Start);
+		const std::string Body = Checker.substr(Start, End - Start);
+		const std::regex Quoted("\"([A-Za-z]+)\"");
+		for (auto Match = std::sregex_iterator(Body.begin(), Body.end(), Quoted); Match != std::sregex_iterator(); ++Match)
+		{
+			Names.push_back((*Match)[1]);
+		}
+		return Names;
+	};
+	const auto Same = [](const std::vector<std::string>& Listed, const char* const* Names, int Count, const std::string& What)
+	{
+		EXPECT_TRUE(static_cast<int>(Listed.size()) == Count, What + " in check-data.py: " + std::to_string(Listed.size())
+			+ " names, the heat model has " + std::to_string(Count));
+		for (int Index = 0; Index < Count && Index < static_cast<int>(Listed.size()); ++Index)
+		{
+			EXPECT_TRUE(Listed[static_cast<size_t>(Index)] == Names[Index], What + ": check-data.py has " + Listed[static_cast<size_t>(Index)]
+				+ " where the heat model has " + Names[Index]);
+		}
+	};
+	Same(ListIn("HEAT_EVENTS"), EventNames, EventCount, "HEAT_EVENTS");
+	Same(ListIn("WITNESSES"), WitnessNames, WitnessCount, "WITNESSES");
+	Same(ListIn("RESPONSES"), ResponseNames, ResponseCount, "RESPONSES");
+}
+
+// ---------------------------------------------------------------------------
+// Version one has no heat
+
+SIM_TEST("version one has no heat: sales, smell, noise, light and bills add nothing, and nothing ever happens")
+{
+	const FData& Data = VersionOneLoad().Data;
+	EXPECT_TRUE(Data.LevelCount == 0, "version one loads no heat levels");
+	FHeat Heat = NewHeat(Data, 7);
+	FHourConditions Loud;
+	Loud.SmellInHallway = 10.f;
+	Loud.LightLeak = 1.f;
+	Loud.NoiseDb = 90.f;
+	int Responses = 0;
+	for (int Day = 0; Day < 30; ++Day)
+	{
+		for (int Visitor = 0; Visitor < 8; ++Visitor)
+		{
+			RecordVisitor(Heat, Data, true);
+			RecordSale(Heat, Data, true);
+		}
+		RecordPowerBill(Heat, Data, 1000.f, 10.f);
+		for (int Event = 0; Event < EventCount; ++Event)
+		{
+			RecordEvent(Heat, Data, static_cast<EHeatEvent>(Event));
+		}
+		Responses += static_cast<int>(RunHours(Heat, Data, HoursPerDay, Loud).size());
+	}
+	EXPECT_NEAR(HeatNow(Heat, Data), 0.f, 0.f, "heat after 30 wild days in version one");
+	EXPECT_TRUE(Heat.MarkCount == 0, "version one keeps no heat marks");
+	EXPECT_TRUE(Responses == 0, "nothing happens in version one");
+}
+
+// ---------------------------------------------------------------------------
+// Heat marks and fading
+
+SIM_TEST("heat from one event fades at an even rate and is gone after its FadeDays")
+{
+	const FData& Data = Demo();
+	FHeat Heat = NewHeat(Data, 1);
+	RunUntilHour(Heat, Data, 14);
+	const float Sale = RecordSale(Heat, Data, false);
+	EXPECT_NEAR(Sale, Added(EHeatEvent::SaleAtDoor), 1e-5, "a daytime sale adds SaleAtDoor");
+	const int FadeHours = static_cast<int>(std::lround(EventRow(EHeatEvent::SaleAtDoor).FadeDays * HoursPerDay));
+	RunHours(Heat, Data, FadeHours / 4);
+	EXPECT_NEAR(HeatNow(Heat, Data), Sale * 0.75f, 0.01, "a quarter of the way through, three quarters is left");
+	RunHours(Heat, Data, FadeHours / 4);
+	EXPECT_NEAR(HeatNow(Heat, Data), Sale * 0.5f, 0.01, "halfway, half is left");
+	RunHours(Heat, Data, FadeHours - 2 * (FadeHours / 4));
+	EXPECT_NEAR(HeatNow(Heat, Data), 0.f, 1e-5, "after FadeDays it is gone");
+	EXPECT_TRUE(Heat.MarkCount == 0, "the faded mark is dropped from the list");
+
+	// A sale to an undercover buyer is in a case file now: it is still there weeks later.
+	FHeat Case = NewHeat(Data, 1);
+	RecordSale(Case, Data, true);
+	RunHours(Case, Data, 7 * HoursPerDay);
+	EXPECT_GT(Breakdown(Case, Data).ByEvent[static_cast<int>(EHeatEvent::UndercoverSale)], Added(EHeatEvent::UndercoverSale) * 0.7f,
+		"undercover heat a week later");
+}
+
+SIM_TEST("smell adds heat every hour in proportion to its strength, building to a steady level")
+{
+	const FData& Data = Demo();
+	const float FadeDays = EventRow(EHeatEvent::SmellLeak).FadeDays;
+	const auto SteadyHeat = [&Data, FadeDays](float Smell)
+	{
+		FHeat Heat = NewHeat(Data, 1);
+		FHourConditions Conditions;
+		Conditions.SmellInHallway = Smell;
+		RunHours(Heat, Data, static_cast<int>(FadeDays * HoursPerDay) * 3, Conditions);
+		return HeatNow(Heat, Data);
+	};
+	// Each hour's mark has faded by k/(FadeDays*24) after k hours; the sum is exact.
+	const float PerHour = Added(EHeatEvent::SmellLeak) * 4.f;
+	const int FadeHours = static_cast<int>(FadeDays * HoursPerDay);
+	float Expected = 0.f;
+	for (int Age = 1; Age < FadeHours; ++Age)
+	{
+		Expected += PerHour * (1.f - static_cast<float>(Age) / static_cast<float>(FadeHours));
+	}
+	EXPECT_NEAR(SteadyHeat(4.f), Expected, Expected * 0.001f, "steady heat from smell 4");
+	EXPECT_NEAR(SteadyHeat(8.f), 2.f * SteadyHeat(4.f), 0.01f, "twice the smell, twice the heat");
+	EXPECT_NEAR(SteadyHeat(0.f), 0.f, 0.f, "no smell, no heat");
+}
+
+SIM_TEST("barriers cut smell one after the other: the closet door a little, a carbon filter most of it")
+{
+	const float Closet = Gear("ClosetSpot", "SmellReductionPercent");
+	const float Filter = Gear("Exhaust_FilterKit", "SmellReductionPercent");
+	const float Both[] = { Closet, Filter };
+	const float Raw = 8.5f; // a ripe Rent Party
+	EXPECT_NEAR(SmellReachingHallway(Raw, nullptr, 0), Raw, 1e-5, "no barrier");
+	EXPECT_NEAR(SmellReachingHallway(Raw, Both, 1), Raw * (1.f - Closet / 100.f), 1e-4, "the closet door alone");
+	EXPECT_NEAR(SmellReachingHallway(Raw, Both, 2), Raw * (1.f - Closet / 100.f) * (1.f - Filter / 100.f), 1e-4, "closet and filter");
+	EXPECT_LT(SmellReachingHallway(Raw, Both, 2), Raw * 0.25f, "a filtered ripe Rent Party in the closet");
+	const float Sealed[] = { 100.f };
+	EXPECT_NEAR(SmellReachingHallway(Raw, Sealed, 1), 0.f, 0.f, "a perfect seal");
+}
+
+SIM_TEST("visitors: a sale adds heat, a late visit more, a new face more again, and too many visitors in a day the most")
+{
+	const FData& Data = Demo();
+	FHeat Heat = NewHeat(Data, 1);
+	RunUntilHour(Heat, Data, 18);
+	EXPECT_NEAR(RecordVisitor(Heat, Data, false) + RecordSale(Heat, Data, false), Added(EHeatEvent::SaleAtDoor), 1e-5,
+		"an evening sale to a regular");
+	EXPECT_NEAR(RecordVisitor(Heat, Data, true) + RecordSale(Heat, Data, false),
+		Added(EHeatEvent::SaleAtDoor) + Added(EHeatEvent::NewFaceAtDoor), 1e-5, "a sale to a new face");
+	RunUntilHour(Heat, Data, 23);
+	EXPECT_NEAR(RecordVisitor(Heat, Data, false), Added(EHeatEvent::VisitorAtNight), 1e-5, "a knock at 11 p.m.");
+	EXPECT_NEAR(RecordSale(Heat, Data, true), Added(EHeatEvent::SaleAtDoor) + Added(EHeatEvent::UndercoverSale), 1e-5,
+		"a sale to the undercover buyer");
+
+	// Visitors are counted from one wake-up to the next.
+	FHeat Busy = NewHeat(Data, 1);
+	RunUntilHour(Busy, Data, 15);
+	const int Limit = Data.Rules.MaxVisitorsPerDay;
+	EXPECT_GT(static_cast<float>(Limit), 0.f, "the full demo has a visitor limit");
+	for (int Visitor = 1; Visitor <= Limit; ++Visitor)
+	{
+		EXPECT_NEAR(RecordVisitor(Busy, Data, false), 0.f, 1e-6, "a daytime visitor within the limit adds no visitor heat");
+	}
+	EXPECT_NEAR(RecordVisitor(Busy, Data, false), Added(EHeatEvent::ExtraVisitor), 1e-5, "one visitor too many");
+	EXPECT_TRUE(Busy.Today.Visitors == Limit + 1, "the day's visitors are counted");
+	RunUntilHour(Busy, Data, 15);
+	EXPECT_TRUE(Busy.Today.Visitors == 0, "the count starts again the next morning");
+	EXPECT_NEAR(RecordVisitor(Busy, Data, false), 0.f, 1e-6, "the next day's first visitor adds no visitor heat");
+}
+
+SIM_TEST("night runs past midnight: 23:00 and 01:00 are night, 06:00 and 21:00 are not")
+{
+	const FRules& Rules = Demo().Rules;
+	EXPECT_TRUE(IsNight(23, Rules) && IsNight(1, Rules) && IsNight(Rules.NightStartHour, Rules), "late hours are night");
+	EXPECT_TRUE(!IsNight(Rules.NightEndHour, Rules) && !IsNight(21, Rules) && !IsNight(12, Rules), "day hours are not night");
+	FRules Short = Rules;
+	Short.NightStartHour = 1;
+	Short.NightEndHour = 5;
+	EXPECT_TRUE(IsNight(3, Short) && !IsNight(0, Short) && !IsNight(5, Short), "a night that doesn't cross midnight");
+	EXPECT_TRUE(DayOf(0) == 1 && HourOfDay(0) == 0 && DayOf(MinutesPerDay) == 2 && HourOfDay(7 * MinutesPerHour + 59) == 7,
+		"the clock: minute 0 is midnight at the start of day 1");
+	const FHeat Fresh = NewHeat(Demo(), 1);
+	EXPECT_TRUE(DayOf(Fresh.Minute) == 1 && HourOfDay(Fresh.Minute) == Rules.WakeUpHour, "a run starts on day 1 at the wake-up hour");
+}
+
+SIM_TEST("noise: the demo's fans together stay under the night limit, a loud machine doesn't, and daytime noise adds nothing")
+{
+	const FData& Data = Demo();
+	const float Fans[] = { Gear("Fan_Clip", "NoiseDb"), Gear("Exhaust_FilterKit", "NoiseDb") };
+	EXPECT_NEAR(CombinedNoiseDb(Fans, 1), Fans[0], 1e-4, "one fan");
+	const float Twins[] = { 35.f, 35.f };
+	EXPECT_NEAR(CombinedNoiseDb(Twins, 2), 38.01f, 0.01f, "two 35 dB fans together (decibels add on a log scale)");
+	EXPECT_LT(CombinedNoiseDb(Fans, 2), Data.Rules.NightNoiseLimitDb, "the clip fan and the filter fan together");
+	EXPECT_NEAR(CombinedNoiseDb(nullptr, 0), 0.f, 0.f, "nothing running");
+
+	FHourConditions Loud;
+	Loud.NoiseDb = Data.Rules.NightNoiseLimitDb + 5.f;
+	FHeat Day = NewHeat(Data, 1);
+	RunUntilHour(Day, Data, 14);
+	RunHours(Day, Data, 4, Loud);
+	EXPECT_NEAR(HeatNow(Day, Data), 0.f, 0.f, "noise in the afternoon");
+	FHeat Night = NewHeat(Data, 1);
+	RunUntilHour(Night, Data, 23);
+	RunHours(Night, Data, 1, Loud);
+	EXPECT_NEAR(Breakdown(Night, Data).ByEvent[static_cast<int>(EHeatEvent::NoiseHour)], Added(EHeatEvent::NoiseHour), 0.01f,
+		"an hour of loud noise at night");
+	FHourConditions Quiet;
+	Quiet.NoiseDb = CombinedNoiseDb(Fans, 2);
+	RunHours(Night, Data, 4, Quiet);
+	EXPECT_NEAR(Night.Today.Added[static_cast<int>(EHeatEvent::NoiseHour)], Added(EHeatEvent::NoiseHour), 1e-5,
+		"the demo's fans at night add nothing more");
+}
+
+SIM_TEST("a grow seen from the street adds heat only at night, and blackout curtains stop it")
+{
+	const FData& Data = Demo();
+	const float Curtains = Gear("Curtains_Blackout", "EffectAmount");
+	EXPECT_NEAR(LightLeak(true, true, 0.f), 1.f, 0.f, "lamp on, in view, nothing in the way");
+	EXPECT_NEAR(LightLeak(false, true, 0.f), 0.f, 0.f, "lamp off");
+	EXPECT_NEAR(LightLeak(true, false, 0.f), 0.f, 0.f, "grow out of sight, such as in the closet");
+	EXPECT_NEAR(LightLeak(true, true, Curtains), 0.f, 1e-6, "blackout curtains drawn");
+
+	FHourConditions Seen;
+	Seen.LightLeak = 1.f;
+	FHeat Heat = NewHeat(Data, 1);
+	RunUntilHour(Heat, Data, 12);
+	RunHours(Heat, Data, 6, Seen);
+	EXPECT_NEAR(HeatNow(Heat, Data), 0.f, 0.f, "a lit grow in daylight");
+	RunUntilHour(Heat, Data, 22);
+	RunHours(Heat, Data, 2, Seen);
+	EXPECT_NEAR(Heat.Today.Added[static_cast<int>(EHeatEvent::LightLeakHour)], 2.f * Added(EHeatEvent::LightLeakHour), 1e-5,
+		"two hours of a lit grow in the window at night");
+}
+
+SIM_TEST("the electric bill: the starter lamp with both fans stays under the spike, the two-plant tent lamp sets it off")
+{
+	const FData& Data = Demo();
+	const float Days = DataNumber("Economy/DT_Bills.csv", "Electricity", "IntervalDays");
+	const float Normal = DataNumber("Economy/DT_Bills.csv", "Electricity", "BaselineUnitsPerDay") * Days;
+	const auto KWh = [Days](float Watts, float HoursPerDayOn)
+	{
+		return Watts * HoursPerDayOn * Days / 1000.f;
+	};
+	const float Fans = KWh(Gear("Fan_Clip", "PowerWatts"), 24.f) + KWh(Gear("Exhaust_FilterKit", "PowerWatts"), 24.f);
+	const float Starter = Normal + KWh(Gear("Lamp_GC75", "PowerWatts"), 18.f) + Fans;
+	const float Tent = Normal + KWh(Gear("Lamp_SP200", "PowerWatts"), 18.f) + Fans;
+	FHeat Heat = NewHeat(Data, 1);
+	EXPECT_TRUE(!RecordPowerBill(Heat, Data, Normal, Normal), "a normal bill is no spike");
+	EXPECT_TRUE(!RecordPowerBill(Heat, Data, Starter, Normal), "the starter lamp with both fans is no spike");
+	EXPECT_NEAR(HeatNow(Heat, Data), 0.f, 0.f, "no heat from bills so far");
+	EXPECT_TRUE(RecordPowerBill(Heat, Data, Tent, Normal), "the SP-200 tent lamp makes a spike");
+	EXPECT_NEAR(HeatNow(Heat, Data), Added(EHeatEvent::PowerBillSpike), 1e-4, "a spike adds PowerBillSpike");
+	EXPECT_TRUE(EventRow(EHeatEvent::PowerBillSpike).NoticedBy == EWitness::Utility, "the utility notices");
+}
+
+// ---------------------------------------------------------------------------
+// Levels and what they set off
+
+SIM_TEST("heat levels follow the MinHeat thresholds, from Calm up to Raided")
+{
+	const FData& Data = Demo();
+	EXPECT_TRUE(LevelFor(0.f, Data) == 0, "no heat is the first level");
+	for (int Index = 1; Index < Data.LevelCount; ++Index)
+	{
+		const float Threshold = Data.Levels[Index].MinHeat;
+		EXPECT_TRUE(LevelFor(Threshold, Data) == Index, "heat at a level's MinHeat is that level");
+		EXPECT_TRUE(LevelFor(Threshold - 0.01f, Data) == Index - 1, "heat just under it is the level below");
+	}
+	EXPECT_TRUE(LevelFor(1000.f, Data) == Data.LevelCount - 1, "very high heat is the top level");
+	EXPECT_TRUE(LevelFor(5.f, FData{}) == -1, "with no levels there is no level");
+}
+
+SIM_TEST("every morning, the level decides the day's response, about as often as its ChancePerDay says")
+{
+	const FData Steady = SteadyHeatData();
+	const int Days = 3000;
+	for (const char* Name : { "Noticed", "Watched", "Knock" })
+	{
+		const int Level = LevelNamed(Name);
+		const FLevelRow& Row = Steady.Levels[Level];
+		FHeat Heat = HeatHeldAt(Steady, Row.MinHeat + 1.f, 42);
+		RunUntilHour(Heat, Steady, Steady.Rules.WakeUpHour); // the first morning brings any warning heat skipped past
+		const std::vector<EResponse> Responses = RunHours(Heat, Steady, Days * HoursPerDay);
+		int Own = 0;
+		for (EResponse Response : Responses)
+		{
+			Own += Response == Row.Response ? 1 : 0;
+			EXPECT_TRUE(Response == Row.Response, std::string("only the level's own response happens at ") + Name);
+		}
+		const float Share = static_cast<float>(Own) / static_cast<float>(Days);
+		EXPECT_NEAR(Share, Row.ChancePerDay, 0.04f, std::string("share of days with a response at ") + Name);
+		EXPECT_TRUE(LevelFor(HeatNow(Heat, Steady), Steady) == Level, std::string("heat stayed at ") + Name);
+	}
+}
+
+SIM_TEST("a once-only response happens once: the inspection notice comes the first morning people are talking, never again")
+{
+	const FData Steady = SteadyHeatData();
+	const int Talked = LevelNamed("Talked");
+	EXPECT_TRUE(Steady.Levels[Talked].bOnlyOnce && Steady.Levels[Talked].Response == EResponse::InspectionNotice,
+		"Talked sets off the inspection notice once");
+	FHeat Heat = HeatHeldAt(Steady, Steady.Levels[Talked].MinHeat + 1.f, 3);
+	const std::vector<EResponse> FirstDay = RunHours(Heat, Steady, HoursPerDay);
+	EXPECT_TRUE(FirstDay.size() == 1 && FirstDay[0] == EResponse::InspectionNotice, "the first morning brings the inspection notice");
+	EXPECT_TRUE(Heat.Today.ResponseCount == 1 && Heat.Today.Responses[0] == EResponse::InspectionNotice, "it is in the day's log");
+	EXPECT_TRUE(RunHours(Heat, Steady, 60 * HoursPerDay).empty(), "60 more days at the same level bring nothing more");
+}
+
+SIM_TEST("a jump in heat can't skip the warnings: the inspection notice always comes before a patrol or a knock")
+{
+	const FData Steady = SteadyHeatData();
+	const float High = MinHeatOf("Knock") + 5.f;
+	int KnocksSeen = 0;
+	for (std::uint64_t Seed = 1; Seed <= 300; ++Seed)
+	{
+		FHeat Heat = HeatHeldAt(Steady, High, Seed);
+		std::vector<std::pair<int, EResponse>> Days;
+		for (int Hour = 0; Hour < 10 * HoursPerDay; ++Hour)
+		{
+			const FHourReport Report = AdvanceGameHour(Heat, Steady, {});
+			if (Report.Response != EResponse::None)
+			{
+				Days.push_back({ Heat.Today.Day, Report.Response });
+			}
+		}
+		EXPECT_TRUE(!Days.empty() && Days[0].second == EResponse::InspectionNotice, "the first thing that happens is the inspection notice");
+		for (size_t Index = 1; Index < Days.size(); ++Index)
+		{
+			EXPECT_GT(Days[Index].first, Days[0].first, "nothing else happens on the day of the notice");
+			KnocksSeen += Days[Index].second == EResponse::PoliceKnock ? 1 : 0;
+		}
+	}
+	EXPECT_GT(KnocksSeen, 0, "knocks still come after the warning");
+}
+
+SIM_TEST("heat at Raided brings the warning ending, after the inspection notice")
+{
+	const FData Steady = SteadyHeatData();
+	FHeat Heat = HeatHeldAt(Steady, MinHeatOf("Raided") + 10.f, 5);
+	const std::vector<EResponse> Responses = RunHours(Heat, Steady, 3 * HoursPerDay);
+	EXPECT_TRUE(Responses.size() >= 2 && Responses[0] == EResponse::InspectionNotice && Responses[1] == EResponse::WarningEnding,
+		"notice first, then the warning ending");
+	EXPECT_TRUE(Heat.HighestLevel == Steady.LevelCount - 1, "the highest level reached is recorded");
+}
+
+SIM_TEST("the same seed gives the same patrols and knocks, and a copy of the heat state carries on exactly like the original")
+{
+	const FData Steady = SteadyHeatData();
+	const float Watched = MinHeatOf("Watched") + 3.f;
+	FHeat First = HeatHeldAt(Steady, Watched, 11);
+	FHeat Second = HeatHeldAt(Steady, Watched, 11);
+	EXPECT_TRUE(RunHours(First, Steady, 40 * HoursPerDay) == RunHours(Second, Steady, 40 * HoursPerDay), "same seed, same days");
+
+	// A save in the middle of a run: the copy must roll the same patrols as the original.
+	FHeat Original = HeatHeldAt(Steady, Watched, 12);
+	RunHours(Original, Steady, 5 * HoursPerDay + 3);
+	FHeat Saved = Original;
+	EXPECT_TRUE(RunHours(Original, Steady, 30 * HoursPerDay) == RunHours(Saved, Steady, 30 * HoursPerDay), "the copy carries on the same");
+
+	FHeat Other = HeatHeldAt(Steady, Watched, 13);
+	FHeat Again = HeatHeldAt(Steady, Watched, 12);
+	EXPECT_TRUE(RunHours(Other, Steady, 40 * HoursPerDay) != RunHours(Again, Steady, 40 * HoursPerDay), "another seed, other days");
+}
+
+// ---------------------------------------------------------------------------
+// What gave you away
+
+SIM_TEST("the breakdown adds up to the heat, split by event and by who noticed, biggest cause first")
+{
+	const FData& Data = Demo();
+	FHeat Heat = NewHeat(Data, 1);
+	RunUntilHour(Heat, Data, 19);
+	RecordVisitor(Heat, Data, true);
+	RecordSale(Heat, Data, true);
+	FHourConditions Smelly;
+	Smelly.SmellInHallway = 6.f;
+	RunHours(Heat, Data, 30, Smelly);
+	RecordEvent(Heat, Data, EHeatEvent::GrowWasteInTrash);
+
+	const FBreakdown Split = Breakdown(Heat, Data);
+	EXPECT_NEAR(Split.Total, HeatNow(Heat, Data), 1e-3, "the breakdown's total");
+	float ByEvent = 0.f;
+	float ByWitness = 0.f;
+	for (float Value : Split.ByEvent)
+	{
+		ByEvent += Value;
+	}
+	for (float Value : Split.ByWitness)
+	{
+		ByWitness += Value;
+	}
+	EXPECT_NEAR(ByEvent, Split.Total, 1e-3, "heat by event adds up");
+	EXPECT_NEAR(ByWitness, Split.Total, 1e-3, "heat by witness adds up");
+	EXPECT_GT(Split.ByWitness[static_cast<int>(EWitness::Police)], 0.f, "the police noticed the undercover sale");
+
+	EHeatEvent Top[EventCount];
+	const int Count = TopCauses(Split, Top, EventCount);
+	EXPECT_TRUE(Count == 5, "five causes have heat left: the sale, the new face, the undercover buyer, the smell and the bin (got "
+		+ std::to_string(Count) + ")");
+	EXPECT_TRUE(Top[0] == EHeatEvent::UndercoverSale, "the undercover sale is the biggest cause");
+	for (int Index = 1; Index < Count; ++Index)
+	{
+		EXPECT_LE(Split.ByEvent[static_cast<int>(Top[Index])], Split.ByEvent[static_cast<int>(Top[Index - 1])], "causes come biggest first");
+	}
+	EXPECT_TRUE(TopCauses(Split, Top, 2) == 2, "asking for two causes gives two");
+	EXPECT_TRUE(TopCauses(FBreakdown{}, Top, 3) == 0, "no heat, no causes");
+	EXPECT_NEAR(Heat.LifetimeAdded[static_cast<int>(EHeatEvent::UndercoverSale)], Added(EHeatEvent::UndercoverSale), 1e-5,
+		"the case file keeps everything ever added");
+}
+
+SIM_TEST("the day's log: heat at wake-up, what each event added, visitors and close calls, fresh every morning")
+{
+	const FData Steady = SteadyHeatData();
+	FHeat Heat = HeatHeldAt(Steady, MinHeatOf("Talked") + 1.f, 8);
+	RunUntilHour(Heat, Steady, Steady.Rules.WakeUpHour);
+	EXPECT_TRUE(Heat.Today.Day == 2, "the second morning starts day 2");
+	EXPECT_NEAR(Heat.Today.StartHeat, HeatNow(Heat, Steady), 1e-4, "the log starts with the heat at wake-up");
+	EXPECT_TRUE(Heat.Today.ResponseCount == 1 && Heat.Today.Responses[0] == EResponse::InspectionNotice, "today's close call");
+	RunUntilHour(Heat, Steady, 20);
+	RecordVisitor(Heat, Steady, false);
+	RecordSale(Heat, Steady, false);
+	EXPECT_TRUE(Heat.Today.Visitors == 1, "one visitor today");
+	EXPECT_NEAR(Heat.Today.Added[static_cast<int>(EHeatEvent::SaleAtDoor)], Steady.Events[0].HeatAdded, 1e-5, "today's sale heat");
+	RunUntilHour(Heat, Steady, Steady.Rules.WakeUpHour);
+	EXPECT_TRUE(Heat.Today.Day == 3 && Heat.Today.Visitors == 0 && Heat.Today.ResponseCount == 0
+		&& Heat.Today.Added[static_cast<int>(EHeatEvent::SaleAtDoor)] == 0.f, "the next morning starts a fresh log");
+}
+
+// ---------------------------------------------------------------------------
+// Demo runs: real plants, real customers, 14 days
+
+SIM_TEST("demo run: an unfiltered Rent Party grow gets people talking and an inspection notice, but no patrol")
+{
+	FDemoSetup Setup;
+	Setup.Strain = "RentParty";
+	const FDemoResult Result = PlayDemo(Setup);
+	std::printf("    Rent Party, no filter: peak heat %.1f\n", Result.Peak);
+	EXPECT_GE(Result.Peak, MinHeatOf("Talked"), "peak heat");
+	EXPECT_LT(Result.Peak, MinHeatOf("Watched"), "peak heat");
+	EXPECT_TRUE(CountOf(Result, EResponse::InspectionNotice) == 1, "one inspection notice");
+	EXPECT_TRUE(CountOf(Result, EResponse::PatrolSlowsDown) == 0 && CountOf(Result, EResponse::PoliceKnock) == 0, "no patrol, no knock");
+	EHeatEvent Top[1];
+	EXPECT_TRUE(TopCauses(Result.AtPeak, Top, 1) == 1 && Top[0] == EHeatEvent::SmellLeak, "the smell is what gave it away");
+}
+
+SIM_TEST("demo run: the fan and carbon filter keep the same grow below People are talking, at less than half the peak")
+{
+	FDemoSetup Setup;
+	Setup.Strain = "RentParty";
+	const float Unfiltered = PlayDemo(Setup).Peak;
+	Setup.bCarbonFilter = true;
+	const FDemoResult Filtered = PlayDemo(Setup);
+	std::printf("    Rent Party with the carbon filter: peak heat %.1f\n", Filtered.Peak);
+	EXPECT_LT(Filtered.Peak, MinHeatOf("Talked"), "peak heat with the filter");
+	EXPECT_LT(Filtered.Peak, Unfiltered * 0.5f, "the filter's peak against the unfiltered peak");
+	EXPECT_TRUE(CountOf(Filtered, EResponse::InspectionNotice) == 0, "no inspection notice");
+}
+
+SIM_TEST("demo run: the milder strains stay below People are talking even without a filter")
+{
+	for (const char* Strain : { "ShortNotice", "QuietNeighbor" })
+	{
+		FDemoSetup Setup;
+		Setup.Strain = Strain;
+		const FDemoResult Result = PlayDemo(Setup);
+		std::printf("    %s, no filter: peak heat %.1f\n", Strain, Result.Peak);
+		EXPECT_LT(Result.Peak, MinHeatOf("Talked"), std::string("peak heat of ") + Strain);
+		EXPECT_GE(Result.Peak, MinHeatOf("Noticed"), std::string("peak heat of ") + Strain + " (still noticed)");
+	}
+}
+
+SIM_TEST("demo run: two sales to the undercover buyer bring patrols but not a knock, and the case file says why")
+{
+	FDemoSetup Setup;
+	Setup.UndercoverSales = 2;
+	const FDemoResult Result = PlayDemo(Setup);
+	std::printf("    Short Notice and two undercover sales: peak heat %.1f\n", Result.Peak);
+	EXPECT_GE(Result.Peak, MinHeatOf("Watched"), "peak heat");
+	EXPECT_LT(Result.Peak, MinHeatOf("Knock"), "peak heat");
+	EHeatEvent Top[1];
+	EXPECT_TRUE(TopCauses(Result.AtPeak, Top, 1) == 1 && Top[0] == EHeatEvent::UndercoverSale, "the undercover buyer is the top cause");
+	EXPECT_GT(Result.AtPeak.ByWitness[static_cast<int>(EWitness::Police)], Result.AtPeak.Total * 0.5f, "most of the heat is with the police");
+	Setup.UndercoverSales = 1;
+	const float OneSale = PlayDemo(Setup).Peak;
+	std::printf("    Short Notice and one undercover sale: peak heat %.1f\n", OneSale);
+	EXPECT_LT(OneSale, MinHeatOf("Watched"), "one undercover sale alone");
+}
+
+SIM_TEST("demo run: stacked mistakes bring the police to the door, and the top two causes explain most of the heat")
+{
+	FDemoSetup Setup;
+	Setup.Strain = "RentParty";
+	Setup.UndercoverSales = 2;
+	const std::vector<FDemoHour> Plan = PlanDemo(Setup);
+	const FDemoResult Result = PlayDemo(Plan, 1);
+	std::printf("    Rent Party, no filter, two undercover sales: peak heat %.1f\n", Result.Peak);
+	EXPECT_GE(Result.Peak, MinHeatOf("Knock"), "peak heat");
+	EXPECT_LT(Result.Peak, MinHeatOf("Raided"), "peak heat: a raid needs even more mistakes");
+	EHeatEvent Top[2];
+	EXPECT_TRUE(TopCauses(Result.AtPeak, Top, 2) == 2, "two causes");
+	const float TopTwo = Result.AtPeak.ByEvent[static_cast<int>(Top[0])] + Result.AtPeak.ByEvent[static_cast<int>(Top[1])];
+	EXPECT_GT(TopTwo, Result.AtPeak.Total * 0.75f, "the top two causes' share of the heat");
+
+	// Over many runs, nobody gets a knock without a warning on an earlier day.
+	int Knocks = 0;
+	for (std::uint64_t Seed = 1; Seed <= 500; ++Seed)
+	{
+		const FDemoResult Run = PlayDemo(Plan, Seed);
+		if (Run.FirstKnockDay == 0)
+		{
+			continue;
+		}
+		++Knocks;
+		bool bWarned = false;
+		for (const auto& [Day, Response] : Run.Responses)
+		{
+			bWarned = bWarned || (Day < Run.FirstKnockDay && Response != EResponse::PoliceKnock);
+		}
+		EXPECT_TRUE(bWarned, "a knock came with no warning on an earlier day (seed " + std::to_string(Seed) + ")");
+	}
+	std::printf("    a knock came in %d of 500 runs\n", Knocks);
+	EXPECT_GT(Knocks, 0, "runs with a knock");
+}
+
+SIM_TEST("demo run: a careful player never sees a patrol or a knock")
+{
+	FDemoSetup Setup;
+	Setup.bCarbonFilter = true;
+	const std::vector<FDemoHour> Plan = PlanDemo(Setup);
+	for (std::uint64_t Seed = 1; Seed <= 200; ++Seed)
+	{
+		const FDemoResult Run = PlayDemo(Plan, Seed);
+		EXPECT_TRUE(CountOf(Run, EResponse::PatrolSlowsDown) == 0 && CountOf(Run, EResponse::PoliceKnock) == 0
+			&& CountOf(Run, EResponse::WarningEnding) == 0, "no police for a careful player (seed " + std::to_string(Seed) + ")");
+	}
+}
+
+// ---------------------------------------------------------------------------
+// Robustness and speed
+
+SIM_TEST("empty or broken data and nonsense inputs can't crash the model or make broken numbers")
+{
+	const float NaN = std::numeric_limits<float>::quiet_NaN();
+	const float Inf = std::numeric_limits<float>::infinity();
+	FData Broken = Demo();
+	for (FEventRow& Row : Broken.Events)
+	{
+		Row.FadeDays = NaN;
+	}
+	Broken.Levels[1].ChancePerDay = NaN;
+	Broken.Levels[2].MinHeat = NaN;
+	Broken.LevelCount = 99;
+	int Problems = 0;
+	ValidateData(Broken, [&Problems](const char*, const char*) { ++Problems; });
+	EXPECT_GT(Problems, 0, "broken data is reported");
+
+	for (const FData& Data : { FData{}, Broken, Demo() })
+	{
+		FHeat Heat = NewHeat(Data, 0);
+		FHourConditions Nonsense;
+		Nonsense.SmellInHallway = NaN;
+		Nonsense.LightLeak = -Inf;
+		Nonsense.NoiseDb = Inf;
+		for (int Day = 0; Day < 20; ++Day)
+		{
+			RecordVisitor(Heat, Data, true);
+			RecordSale(Heat, Data, true);
+			RecordPowerBill(Heat, Data, NaN, 0.f);
+			RecordPowerBill(Heat, Data, Inf, 10.f);
+			RecordEvent(Heat, Data, EHeatEvent::GrowWasteInTrash, NaN);
+			RecordEvent(Heat, Data, EHeatEvent::LandlordSmellsGrow, -5.f);
+			RecordEvent(Heat, Data, EHeatEvent::Count, 1.f);
+			RunHours(Heat, Data, HoursPerDay, Nonsense);
+			const float Now = HeatNow(Heat, Data);
+			EXPECT_TRUE(std::isfinite(Now) && Now >= 0.f, "heat is a real, non-negative number");
+		}
+		const FBreakdown Split = Breakdown(Heat, Data);
+		EXPECT_TRUE(std::isfinite(Split.Total), "the breakdown is a real number");
+		EXPECT_TRUE(Heat.MarkCount >= 0 && Heat.MarkCount <= MaxMarks, "the mark list stays in bounds");
+	}
+	const float Barriers[] = { NaN, -50.f, 500.f };
+	EXPECT_NEAR(SmellReachingHallway(NaN, Barriers, 3), 0.f, 0.f, "nonsense smell");
+	EXPECT_NEAR(SmellReachingHallway(5.f, Barriers, 2), 5.f, 1e-5, "nonsense barriers do nothing");
+	const float Noise[] = { NaN, -3.f, Inf };
+	EXPECT_NEAR(CombinedNoiseDb(Noise, 3), 0.f, 0.f, "nonsense noise levels");
+}
+
+SIM_TEST("a full mark list merges instead of losing heat: a long-lasting smell stays within 1% of the exact sum")
+{
+	FData Data = Demo();
+	Data.Events[static_cast<int>(EHeatEvent::SmellLeak)].FadeDays = 60.f; // 1,440 hourly marks: more than the list holds
+	FHeat Heat = NewHeat(Data, 1);
+	FHourConditions Smelly;
+	Smelly.SmellInHallway = 5.f;
+	const int Hours = 40 * HoursPerDay;
+	RunHours(Heat, Data, Hours, Smelly);
+	const float PerHour = Data.Events[static_cast<int>(EHeatEvent::SmellLeak)].HeatAdded * 5.f;
+	const float FadeHours = 60.f * HoursPerDay;
+	float Exact = 0.f;
+	for (int Age = 1; Age <= Hours; ++Age)
+	{
+		Exact += PerHour * (1.f - static_cast<float>(Age) / FadeHours);
+	}
+	EXPECT_TRUE(Heat.MarkCount == MaxMarks, "the list filled up");
+	EXPECT_NEAR(HeatNow(Heat, Data), Exact, Exact * 0.01f, "heat with a full list against the exact sum");
+}
+
+SIM_TEST("100 in-game days of heat, with smell, visitors and rolls every day, run in well under a second")
+{
+	const FData& Data = Demo();
+	const auto Start = std::chrono::steady_clock::now();
+	FHeat Heat = NewHeat(Data, 99);
+	FHourConditions Smelly;
+	Smelly.SmellInHallway = 3.f;
+	Smelly.NoiseDb = 45.f;
+	for (int Day = 0; Day < 100; ++Day)
+	{
+		RecordVisitor(Heat, Data, Day % 7 == 0);
+		RecordSale(Heat, Data, false);
+		RunHours(Heat, Data, HoursPerDay, Smelly);
+	}
+	const double Seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - Start).count();
+	std::printf("    100 days of heat in %.1f ms\n", Seconds * 1000.0);
+	EXPECT_LT(Seconds, 0.5, "seconds for 100 in-game days");
+	EXPECT_TRUE(std::isfinite(HeatNow(Heat, Data)), "heat after 100 days");
+}
