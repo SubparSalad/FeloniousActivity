@@ -1,0 +1,33 @@
+Token,Meaning,FilledFrom
+Amount,"How much the customer wants, as a bag count or weight.",the order
+BagWeight,What one bag should weigh.,DT_PackageSizes
+Bribe,What Sal wants to forget the closet.,DT_GameRules
+BuybackPrice,What Plumber pays for the whole harvest.,the harvest weight times ContactBuysPerGramUSD in DT_GameRules
+CaughtReasons,"The two or three things that gave Ash away, such as the smell in the hallway or a neighbor's call.",the heat system
+DaysLeft,Days until the debt is due.,the debt
+DaysSurvived,Days played before the ending.,the clock
+Debt,What Ash owes Plumber for the front.,FrontedDebtUSD in DT_GameRules
+DebtDueDay,The day the debt is due.,DT_GameRules
+DebtLate,The debt plus the late charge.,DT_GameRules
+EvictionDeadline,The day Ash has to be out.,DT_Bills
+GraceDay,The last day late rent is accepted.,DT_Bills
+InspectionDay,The day of the building inspection.,the event that announces it
+LateFee,Pruitt's late fee.,DT_Bills
+MiddlePrice,Halfway between the player's price and the customer's offer.,the haggle
+OfferPrice,The customer's counter-offer.,the customer's row in DT_Customers
+PackageFee,What Plumber pays for holding the box.,DT_GameRules
+PowerCharge,What Pruitt adds to rent for the electric bill.,DT_Bills
+PowerIncrease,"How much the electric bill went up, as a percent.",DT_Bills
+Price,The player's asking price for this order.,the price set on the phone
+PriceHigh,The top of the usual street price for a bag.,DT_Customers
+PriceLow,The bottom of the usual street price for a bag.,DT_Customers
+ProductName,The name the player gave the product being sold. Plumber's fronted ounce is always Plumber's Choice.,the naming box
+Rent,Weekly rent.,Rent in DT_Bills
+RentDay,The day of the week rent is due.,DT_Bills
+RentIncrease,How much rent goes up after Pruitt sees something new.,DT_Bills
+RentOwed,"Rent owed at eviction, with fees.",the rent system
+Time,"A time of day, such as 8 p.m.",the order or event
+VisitorsToday,How many people knocked today.,the heat system
+Weight,What the bag actually weighed.,the scale
+WindowEnd,End of the customer's meeting window.,the order (version 3)
+WindowStart,Start of the customer's meeting window.,the order (version 3)
