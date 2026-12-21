@@ -1,0 +1,21 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "0.1",
+	"FriendlyName": "Felonious Sim",
+	"Description": "Felonious Activity's simulation models in plain C++ (plant growth first), and the components that run them on the server.",
+	"Category": "Felonious Activity",
+	"CreatedBy": "Felonious Activity",
+	"CanContainContent": false,
+	"IsBetaVersion": false,
+	"IsExperimentalVersion": false,
+	"Installed": false,
+	"EnabledByDefault": false,
+	"Modules": [
+		{
+			"Name": "FeloniousSim",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	]
+}

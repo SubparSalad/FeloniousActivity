@@ -1,0 +1,86 @@
+// A very small test runner, so the plant model can be tested with nothing but a
+// C++ compiler. Run every test with: bash Tools/test-sim.sh
+
+#pragma once
+
+#include <cmath>
+#include <cstdio>
+#include <string>
+#include <vector>
+
+namespace SimTest
+{
+	struct FTestCase
+	{
+		const char* Name;
+		void (*Run)();
+	};
+
+	inline std::vector<FTestCase>& AllTests()
+	{
+		static std::vector<FTestCase> Tests;
+		return Tests;
+	}
+
+	inline int& FailuresInCurrentTest()
+	{
+		static int Failures = 0;
+		return Failures;
+	}
+
+	struct FRegister
+	{
+		FRegister(const char* Name, void (*Run)())
+		{
+			AllTests().push_back({ Name, Run });
+		}
+	};
+
+	inline void Fail(const char* File, int Line, const std::string& Message)
+	{
+		std::printf("    FAIL %s:%d: %s\n", File, Line, Message.c_str());
+		++FailuresInCurrentTest();
+	}
+
+	inline std::string Num(double Value)
+	{
+		char Buffer[64];
+		std::snprintf(Buffer, sizeof(Buffer), "%.4g", Value);
+		return Buffer;
+	}
+}
+
+#define SIM_CONCAT_INNER(A, B) A##B
+#define SIM_CONCAT(A, B) SIM_CONCAT_INNER(A, B)
+
+// Declares a test. The name is a sentence that says what must be true.
+#define SIM_TEST(Name)                                                        \
+	static void SIM_CONCAT(SimTestBody_, __LINE__)();                          \
+	static SimTest::FRegister SIM_CONCAT(SimTestRegister_, __LINE__)(Name,     \
+		&SIM_CONCAT(SimTestBody_, __LINE__));                                  \
+	static void SIM_CONCAT(SimTestBody_, __LINE__)()
+
+#define EXPECT_TRUE(Condition, Message)                                        \
+	do                                                                         \
+	{                                                                          \
+		if (!(Condition))                                                      \
+		{                                                                      \
+			SimTest::Fail(__FILE__, __LINE__, std::string(Message));           \
+		}                                                                      \
+	} while (false)
+
+#define EXPECT_LT(A, B, What)                                                  \
+	EXPECT_TRUE((A) < (B), std::string(What) + ": expected " + SimTest::Num(A) + " < " + SimTest::Num(B))
+
+#define EXPECT_LE(A, B, What)                                                  \
+	EXPECT_TRUE((A) <= (B), std::string(What) + ": expected " + SimTest::Num(A) + " <= " + SimTest::Num(B))
+
+#define EXPECT_GT(A, B, What)                                                  \
+	EXPECT_TRUE((A) > (B), std::string(What) + ": expected " + SimTest::Num(A) + " > " + SimTest::Num(B))
+
+#define EXPECT_GE(A, B, What)                                                  \
+	EXPECT_TRUE((A) >= (B), std::string(What) + ": expected " + SimTest::Num(A) + " >= " + SimTest::Num(B))
+
+#define EXPECT_NEAR(A, B, Tolerance, What)                                     \
+	EXPECT_TRUE(std::fabs(static_cast<double>(A) - static_cast<double>(B)) <= (Tolerance), \
+		std::string(What) + ": expected " + SimTest::Num(A) + " within " + SimTest::Num(Tolerance) + " of " + SimTest::Num(B))

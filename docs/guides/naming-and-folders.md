@@ -7,7 +7,7 @@ A game picks up thousands of files. These conventions keep them findable, and th
 ```text
 Content/
 ├── FeloniousActivity/        Everything made for this game
-│   ├── Core/                 Game mode, player controller, game state, save game
+│   ├── Core/                 Game mode, player controller, game state, save game, input
 │   ├── Characters/
 │   │   └── Player/
 │   ├── Growing/              Plants, pots, soil, lights, watering
@@ -46,10 +46,11 @@ Content/
 | `T_` | Texture, with a suffix for its kind: `_D` color, `_N` normal, `_ORM` packed masks | `T_Leaf_N` |
 | `NS_` | Niagara particle system | `NS_LampDust` |
 | `DA_` / `DT_` | Data asset / data table | `DA_Strain_Starter`, `DT_Prices` |
+| `IA_` / `IMC_` | Input action / input mapping context | `IA_Interact`, `IMC_Default` |
 | `E_` / `F_` | Enum / struct | `E_GrowthStage`, `F_PlantState` |
 | `MS_` / `SW_` | MetaSound / sound wave | `MS_PourWater`, `SW_Knock` |
 | `L_` | Level (map) | `L_Studio` |
 
 ## C++ code
 
-Claude follows Epic's [coding standard](https://dev.epicgames.com/documentation/en-us/unreal-engine/epic-cplusplus-coding-standard-for-unreal-engine): class prefixes `A` for actors, `U` for objects and components, `F` for structs, `E` for enums and `I` for interfaces, with tabs for indentation. `#include` paths must match the file's case exactly, since Linux treats `Plant.h` and `plant.h` as different files. Game code lives under `Source/FeloniousActivity/`, grouped by the same systems as `Content/`.
+Claude follows Epic's [coding standard](https://dev.epicgames.com/documentation/en-us/unreal-engine/epic-cplusplus-coding-standard-for-unreal-engine): class prefixes `A` for actors, `U` for objects and components, `F` for structs, `E` for enums and `I` for interfaces, with tabs for indentation. `#include` paths must match the file's case exactly, since Linux treats `Plant.h` and `plant.h` as different files. Game code lives under `Source/FeloniousActivity/`, grouped by the same systems as `Content/`. Simulation models (the plant first) live in the `FeloniousSim` plugin under `Plugins/FeloniousSim/`, in plain C++ that tests can run without Unreal; see its [README](../../Plugins/FeloniousSim/README.md). The CSV sources of the data tables live in `Data/`, grouped the same way.
