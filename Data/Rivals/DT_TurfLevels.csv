@@ -1,0 +1,6 @@
+Name,Release,DisplayName,MinSharePercent,bNeedsPostedCrew,NewCustomersFirstPercent,LookoutWarningMinutes,StreetTaxPercent,PatrolSharePercent,PlayerText,Notes
+Nobody,Stage3,Nobody here,0,False,0,0,0,0,"Nobody on this block knows your number.",
+Known,Stage3,A name people know,5,False,5,0,0,10,"A few people here would text you before anyone else.",
+Working,Stage3,Working the block,20,False,20,0,0,25,"You're one of the people who sells here. The others have noticed.","Above ToleratedSharePercent in DT_TurfRules, so the block's crew starts keeping count."
+Leading,Update2,The one to call,35,True,40,2,0,45,"New faces get your name first.","Needs someone posted on the block, so it arrives with the crew."
+Holding,Later,Your block,50,True,60,4,10,70,"This is your block. So is everything that happens on it.","The Block_Hold unlock and the Boss rung. Other sellers pay you, and most of the police attention is yours too."

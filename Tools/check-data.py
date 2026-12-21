@@ -26,6 +26,8 @@ The progression tables in Data/Progression get steps 2 to 4 here; their design r
 are in check_progression below, and docs/progression.md explains them. The custody
 tables in Data/Custody are checked the same way, in check_custody
 (docs/after-the-arrest.md); Tools/caught.py plays them and checks their promises.
+The rival crews in Data/Rivals are checked in check_rivals (docs/rivals.md);
+Tools/turf.py plays them.
 
 Run it from anywhere:  python3 Tools/check-data.py
 Tools/check-repo.sh runs it too, so GitHub checks every push.
@@ -1070,6 +1072,165 @@ LOOK_COLORS = {"SkinTone": "Skin", "HairColor": "Hair", "EyeColor": "Eyes",
 HEX_COLOR = re.compile(r"^[0-9A-Fa-f]{6}$")
 PRONOUN_FORMS = ["Subject", "Object", "PossessiveAdjective", "PossessivePronoun", "Reflexive"]
 
+# Rival crews and territory (Data/Rivals, docs/rivals.md). Their links and design rules
+# are in check_rivals() below; Tools/turf.py plays them for twelve weeks.
+WORLD_BLOCKS = "World/DT_Blocks.csv"
+WORLD_PLACES = "World/DT_Places.csv"
+RIVAL_STYLES = ["Quiet", "Loud", "Supply", "Civic", "Tax"]
+WHO_ACTS = ["Rival", "Player", "Both"]
+POINTS = ("num", -100, 100)   # grudge and respect both run from 0 to 100
+TABLES.update({
+    "Rivals/DT_RivalCrews.csv": {
+        "Release": RELEASE,
+        "DisplayName": ("text",),
+        "Style": ("enum", RIVAL_STYLES),
+        "BossName": ("text",),
+        "BossAge": ("int", 21, 100),   # content rule 5: adults only
+        "Place": ("name",),
+        "PlayerText": ("text",),
+        "SignatureMove": ("name",),
+        "MaxStep": ("name",),
+        "bSellsProduct": ("bool",),
+        "Grade": ("enum", GRADES + ["None"]),
+        "PriceFactor": ("num", 0.5, 2),
+        "Reliability": SHARE,
+        "Loudness": ("num", 0, 5),
+        "StartingCashUSD": ("num", 0, 1000000),
+        "MarginPercent": PERCENT,
+        "FixedCostPerWeekUSD": MONEY,
+        "TributePercent": PERCENT,
+        "TaxPercent": ("num", 0, 30),
+        "Members": ("int", 1, 100),
+        "GrudgeScale": ("num", 0.1, 5),
+        "Boldness": SHARE,
+        "Caution": SHARE,
+        "KeepsWord": SHARE,
+        "TalkRisk": SHARE,
+        "Notes": ("text",),
+    },
+    "Rivals/DT_RivalBlocks.csv": {
+        "Release": RELEASE,
+        "Crew": ("name",),
+        "Block": ("name",),
+        "StartSharePercent": PERCENT,
+        "PostedPoints": ("num", 0, 10),
+        "bHome": ("bool",),
+        "Notes": ("text",),
+    },
+    "Rivals/DT_RivalSteps.csv": {
+        "Order": ("int", 0, 10),
+        "Release": RELEASE,
+        "DisplayName": ("text",),
+        "MinGrudge": PERCENT,
+        "MinDaysOnStepBefore": ("int", 0, 60),
+        "LowestRiskZone": ("enum", RISK_ZONES),
+        "PlayerSees": ("text",),
+        "YouCan": ("text",),
+        "bHostile": ("bool",),
+        "Notes": ("text",),
+    },
+    "Rivals/DT_RivalMoves.csv": {
+        "Release": RELEASE,
+        "Who": ("enum", WHO_ACTS),
+        "MinStep": ("name",),
+        "DisplayName": ("text",),
+        "Target": ("enum", ["Trust", "Customer", "Home", "Price", "Police", "Supply", "Stash", "Crew", "Front", "Sales", "Block"]),
+        "CostUSD": MONEY,
+        "LastsDays": ("int", 0, 60),
+        "CooldownDays": ("int", 1, 90),
+        "PriceChangePercent": POINTS,
+        "DemandChangePercent": POINTS,
+        "ReliabilityChangePercent": POINTS,
+        "SharePointsTaken": PERCENT,
+        "VictimLosesPercent": ("num", 0, 50),   # no move ever takes everything
+        "VictimEvidence": ("name",),
+        "VictimStrength": ("num", 0, 100),
+        "OwnEvidence": ("name",),
+        "OwnStrength": ("num", 0, 100),
+        "BlockHeat": PERCENT,
+        "StandingIfTraced": ("name",),
+        "TraceChance": SHARE,
+        "bNeedsSecondKey": ("bool",),
+        "Counter": ("text",),
+        "Notes": ("text",),
+    },
+    "Rivals/DT_RivalDeals.csv": {
+        "Release": RELEASE,
+        "DisplayName": ("text",),
+        "Offer": ("text",),
+        "OfferedBy": ("enum", WHO_ACTS),
+        "FromStep": ("name",),
+        "MinRespect": PERCENT,
+        "MaxGrudge": PERCENT,
+        "bPaysCrewTax": ("bool",),
+        "ShareCapPercent": PERCENT,
+        "UpfrontUSD": MONEY,
+        "LastsDays": ("int", 1, 365),
+        "GrudgeAtSigning": POINTS,
+        "GrudgePerDay": ("num", -10, 10),
+        "RespectPerWeek": ("num", -20, 20),
+        "MeetingsPerWeek": ("num", 0, 7),
+        "BreakGrudge": POINTS,
+        "BreakRespect": POINTS,
+        "bNeedsSecondKey": ("bool",),
+        "Notes": ("text",),
+    },
+    "Rivals/DT_RivalStanding.csv": {
+        "Release": RELEASE,
+        "GrudgeChange": POINTS,
+        "RespectChange": POINTS,
+        "WhoHears": ("enum", ["Crew", "Everyone"]),
+        "Notes": ("text",),
+    },
+    # The same columns as Law/DT_CaseEvidence, so a row can move there as it is.
+    "Rivals/DT_RivalEvidence.csv": {**TABLES["Law/DT_CaseEvidence.csv"], "Release": RELEASE},
+    "Rivals/DT_TurfLevels.csv": {
+        "Release": RELEASE,
+        "DisplayName": ("text",),
+        "MinSharePercent": PERCENT,
+        "bNeedsPostedCrew": ("bool",),
+        "NewCustomersFirstPercent": PERCENT,
+        "LookoutWarningMinutes": ("num", 0, 60),
+        "StreetTaxPercent": ("num", 0, 30),
+        "PatrolSharePercent": PERCENT,
+        "PlayerText": ("text",),
+        "Notes": ("text",),
+    },
+    "Rivals/DT_TurfRules.csv": {
+        "Release": RELEASE,
+        "SalesWindowDays": ("int", 1, 60),
+        "FadeClock": ("enum", ["InGame", "Real"]),
+        "ShopAroundPercentPerDay": PERCENT,
+        "PricePower": ("num", 0, 10),
+        "ReliabilityPower": ("num", 0, 10),
+        "PresenceSharePercent": PERCENT,
+        "PostedPointsForFull": ("num", 0.5, 20),
+        "RespectSharePercent": PERCENT,
+        "ToleratedSharePercent": PERCENT,
+        "ToleranceRisePointsPerWeek": ("num", 0, 20),
+        "GrudgePerPointPerDay": ("num", 0, 10),
+        "GrudgeFadePerDay": ("num", 0, 10),
+        "RespectFadePerWeek": ("num", 0, 20),
+        "DecisionHour": ("int", 0, 23),
+        "HostileMovesPerWeek": ("int", 0, 7),
+        "PlayersPerExtraMove": ("int", 1, 50),
+        "WarningSignDays": ("int", 1, 7),       # never 0: every move has a sign first
+        "QuietMinutesAfterLoading": ("int", 1, 60),
+        "UpkeepPerBlockUSD": MONEY,
+        "UpkeepPower": ("num", 1, 3),
+        "bOneDetective": ("bool",),
+        "CasePerDayAtFullShare": ("num", 0, 100),
+        "BlockHeatPerThousandSales": ("num", 0, 100),
+        "BlockHeatFadeDays": ("num", 1, 60),
+        "CrewRaidCashLossPercent": PERCENT,
+        "CrewRaidShareLossPercent": PERCENT,
+        "DroughtDays": ("int", 0, 60),
+        "DroughtPriceRisePercent": PERCENT,
+        "FoldAfterBrokeDays": ("int", 1, 90),
+        "Notes": ("text",),
+    },
+})
+
 problems = []
 notes = []
 
@@ -2059,6 +2220,120 @@ def check_law(game_rules, evidence, feeds, warrants, charges, rules):
                 problem(f"{where}, row {name}", "SkippedStepChance and CustodyGapChance add up to more than 1.")
 
 
+def check_rivals(rows_of):
+    """Links and design rules for the rival crews in Data/Rivals (docs/rivals.md)."""
+    folder = "Rivals/DT_Rival"
+    crews, held, steps, moves, deals, standing, extra = (
+        rows_of(f"{folder}{name}.csv") or {}
+        for name in ("Crews", "Blocks", "Steps", "Moves", "Deals", "Standing", "Evidence"))
+    levels, rules = rows_of("Rivals/DT_TurfLevels.csv") or {}, rows_of("Rivals/DT_TurfRules.csv") or {}
+    evidence = rows_of("Law/DT_CaseEvidence.csv") or {}
+    blocks, places = rows_of(WORLD_BLOCKS), rows_of(WORLD_PLACES)
+    for path, rows in ((WORLD_BLOCKS, blocks), (WORLD_PLACES, places)):
+        if rows is None:
+            notes.append(f"Data/{path} is not in the repository yet, so the rival crews were not matched to it.")
+
+    def release(row):
+        value = row.get("Release")
+        return RELEASES.index(value) if value in RELEASES else -1
+
+    def link(table, name, row, column, target, rows, allow_none=False):
+        """The cell must name a row of target that is already in the game when this row arrives."""
+        if rows is None or (allow_none and row.get(column) == "None"):
+            return
+        value = row.get(column, "")
+        if value not in rows:
+            problem(f"Data/Rivals/{table}.csv, row {name}, {column}", f"'{value}' is not a row in {target}.")
+        elif release(rows[value]) > release(row):
+            problem(f"Data/Rivals/{table}.csv, row {name}, {column}",
+                    f"points at {value}, which only arrives in {rows[value]['Release']}, later than this row's {row['Release']}.")
+
+    where = "Data/Rivals/DT_RivalCrews.csv"
+    for name, row in crews.items():
+        link("DT_RivalCrews", name, row, "Place", "DT_Places", places, allow_none=True)
+        if row.get("SignatureMove") not in moves:
+            problem(f"{where}, row {name}, SignatureMove", f"'{row.get('SignatureMove')}' is not a row in DT_RivalMoves.")
+        elif release(moves[row["SignatureMove"]]) > release(row):
+            problem(f"{where}, row {name}, SignatureMove", "the crew's own move arrives after the crew does.")
+        if row.get("MaxStep") not in steps:
+            problem(f"{where}, row {name}, MaxStep", f"'{row.get('MaxStep')}' is not a row in DT_RivalSteps.")
+        if (row.get("bSellsProduct") == "True") == (row.get("Grade") == "None"):
+            problem(f"{where}, row {name}, Grade", "a crew that sells needs a Grade, and one that doesn't has None.")
+
+        mine = [b for b in held.values() if b.get("Crew") == name]
+        homes = [b for b in mine if b.get("bHome") == "True"]
+        if mine and len(homes) != 1:
+            problem(f"{where}, row {name}", f"has {len(homes)} home blocks in DT_RivalBlocks; a crew with blocks has exactly one.")
+        zones = [blocks[b["Block"]].get("RiskZone") for b in mine if blocks and b.get("Block") in blocks]
+        zones = [RISK_ZONES.index(zone) for zone in zones if zone in RISK_ZONES]
+        needs = steps.get(row.get("MaxStep"), {}).get("LowestRiskZone")
+        if zones and needs in RISK_ZONES and max(zones) < RISK_ZONES.index(needs):
+            problem(f"{where}, row {name}, MaxStep", f"{row['MaxStep']} only happens in {needs} risk districts, and this crew has no block in one.")
+
+    totals = {}
+    for name, row in held.items():
+        link("DT_RivalBlocks", name, row, "Crew", "DT_RivalCrews", crews)
+        link("DT_RivalBlocks", name, row, "Block", "DT_Blocks", blocks)
+        if crews.get(row.get("Crew"), {}).get("bSellsProduct") == "True":
+            totals[row.get("Block")] = totals.get(row.get("Block"), 0) + (num(row, "StartSharePercent") or 0)
+    for block, total in totals.items():
+        if total > 95:
+            problem("Data/Rivals/DT_RivalBlocks.csv", f"crews start with {total:g}% of {block}. Leave at least 5% for a newcomer.")
+
+    where = "Data/Rivals/DT_RivalSteps.csv"
+    ladder = sorted(steps, key=lambda name: num(steps[name], "Order") or 0)
+    if [num(steps[name], "Order") for name in ladder] != list(range(len(ladder))):
+        problem(where, "Order must count 0, 1, 2 and so on, with no gap: no step is ever skipped.")
+    for before, after in zip(ladder, ladder[1:]):
+        if (num(steps[after], "MinGrudge") or 0) <= (num(steps[before], "MinGrudge") or 0):
+            problem(f"{where}, row {after}, MinGrudge", f"must be above {before}'s.")
+        if release(steps[after]) < release(steps[before]):
+            problem(f"{where}, row {after}, Release", f"arrives before {before}, the step below it.")
+    for name in ladder[:2]:
+        if steps[name].get("bHostile") == "True":
+            problem(f"{where}, row {name}, bHostile", "the first two steps are only words: nothing hostile comes before a notice.")
+
+    where = "Data/Rivals/DT_RivalMoves.csv"
+    for name, row in moves.items():
+        spot = f"{where}, row {name}"
+        if not row.get("Counter", "").strip():
+            problem(f"{spot}, Counter", "is empty. Every move needs something the player can do about it.")
+        link("DT_RivalMoves", name, row, "MinStep", "DT_RivalSteps", steps)
+        if steps.get(row.get("MinStep"), {}).get("bHostile") == "False":
+            problem(f"{spot}, MinStep", "moves only start at a hostile step.")
+        link("DT_RivalMoves", name, row, "StandingIfTraced", "DT_RivalStanding", standing, allow_none=True)
+        for kind, strength in (("VictimEvidence", "VictimStrength"), ("OwnEvidence", "OwnStrength")):
+            link("DT_RivalMoves", name, row, kind, "DT_CaseEvidence or DT_RivalEvidence", {**evidence, **extra}, allow_none=True)
+            if (row.get(kind) == "None") != (num(row, strength) == 0):
+                problem(f"{spot}, {strength}", f"{kind} and {strength} go together: set both, or None and 0.")
+        if row.get("MinStep") in ("Robbery", "War") and row.get("OwnEvidence") == "None":
+            problem(f"{spot}, OwnEvidence", "robbery and violence always leave evidence against whoever does it.")
+
+    where = "Data/Rivals/DT_RivalDeals.csv"
+    for name, row in deals.items():
+        if row.get("FromStep") not in steps:
+            problem(f"{where}, row {name}, FromStep", f"'{row.get('FromStep')}' is not a row in DT_RivalSteps.")
+        if (num(row, "GrudgeAtSigning") or 0) >= 0:
+            problem(f"{where}, row {name}, GrudgeAtSigning", "must be below 0: agreeing to something always cools things down.")
+    if not any(row.get("Release") == "Stage3" for row in deals.values()):
+        problem(where, "needs a deal from Stage3: there is a peaceful answer from the first rival on.")
+
+    for name in extra:
+        if name in CASE_EVIDENCE or name in evidence:
+            problem(f"Data/Rivals/DT_RivalEvidence.csv, row {name}", "is in DT_CaseEvidence now, so take it out of here.")
+
+    where = "Data/Rivals/DT_TurfLevels.csv"
+    shares = [num(row, "MinSharePercent") for row in levels.values()]
+    if None not in shares and (shares != sorted(set(shares)) or (shares and shares[0] != 0)):
+        problem(where, "rows go from the lowest MinSharePercent to the highest, starting at 0.")
+    where = "Data/Rivals/DT_TurfRules.csv"
+    if rules and "Stage3" not in rules:
+        problem(where, "needs a row named Stage3: the first rival arrives with it.")
+    for name, row in rules.items():
+        if row.get("FadeClock") == "Real" and row.get("Release") != "Update4":
+            problem(f"{where}, row {name}, FadeClock", "real days are for community servers: solo and co-op turf waits while nobody plays.")
+
+
 def check_custody(rows_of):
     """Links and design rules for what happens after an arrest (Data/Custody, docs/after-the-arrest.md).
     Tools/caught.py plays the numbers; this only checks that the tables fit together."""
@@ -2423,6 +2698,8 @@ def main():
     check_money(rules, rows_of("Money/DT_MoneyRules.csv"), rows_of("Money/DT_MoneyLaws.csv"),
                 rows_of("Money/DT_FrontTypes.csv"))
     check_world(rows_of)
+
+    check_rivals(rows_of)
 
     if levels:
         where = "Data/Heat/DT_HeatLevels.csv"
