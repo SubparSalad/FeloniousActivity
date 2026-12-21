@@ -276,6 +276,19 @@ FString UEconomyComponent::DebugDescribeRegular(FName Customer) const
 	return Out;
 }
 
+bool UEconomyComponent::IntroduceFriend(FName Friend)
+{
+	const int Index = CustomerIndex(Friend);
+	if (!HasServerAuthority() || !bRowsLoaded || Index < 0)
+	{
+		return false;
+	}
+	EconomySim::FEvents Events;
+	const bool bIntroduced = EconomySim::IntroduceFriend(Model, Setup, Index, Events);
+	Publish(Events);
+	return bIntroduced;
+}
+
 void UEconomyComponent::DebugSetTrust(FName Customer, float Trust)
 {
 	const int Index = CustomerIndex(Customer);
@@ -401,6 +414,8 @@ FEconomyEvent UEconomyComponent::ToBlueprintEvent(const EconomySim::FEvent& Even
 	Out.TrustChange = static_cast<float>(Event.TrustChange);
 	Out.Friend = CustomerName(Event.Friend);
 	Out.bOnCredit = Event.bOnCredit;
+	Out.TrustLevel = static_cast<EEconomyTrustLevel>(Event.TrustLevel);
+	Out.MemoryDetail = static_cast<float>(EconomySim::MemoryDetailInPlainUnits(Event.TrustEvent, Event.MemoryDetail));
 	return Out;
 }
 

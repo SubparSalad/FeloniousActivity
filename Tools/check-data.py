@@ -328,6 +328,8 @@ TABLES = {
         "ReferralAtFullTrust": ("num", 0, 10),
         "ReferralTrustShare": SHARE,
         "CreditFromTrust": PERCENT,
+        "WaryBelowStart": PERCENT,
+        "LoyalAboveStart": PERCENT,
         "Notes": ("text",),
     },
     "Growing/DT_Equipment.csv": {
