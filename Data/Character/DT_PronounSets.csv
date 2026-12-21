@@ -1,0 +1,4 @@
+Name,Version,DisplayName,Subject,Object,PossessiveAdjective,PossessivePronoun,Reflexive,bPluralVerbs,TextGender,Notes
+They,5,they/them,they,them,their,theirs,themself,True,Neuter,"The default, because the story never gives Ash a gender. Verbs agree as plural: they are, they were, they have."
+She,5,she/her,she,her,her,hers,herself,False,Feminine,
+He,5,he/him,he,him,his,his,himself,False,Masculine,

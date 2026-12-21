@@ -1,0 +1,493 @@
+// What the save holds. See SaveSections.h.
+//
+// Each section lists its field numbers once, here. They are written into save
+// files: never change or reuse a number. A field that is no longer needed keeps
+// its number, commented as retired.
+
+#include "Saving/SaveSections.h"
+
+#include <cmath>
+
+namespace SaveSim
+{
+	// If one of these fails to compile, a field was added to the plant or batch model.
+	// Add it to WritePlantModel and ReadPlantModel (or the batch pair) below with a new
+	// field number, then update the size here. That keeps every field in the save.
+	static_assert(sizeof(PlantSim::FPlant) == 188, "PlantSim::FPlant changed: save its new field in SaveSections.cpp, then update this size.");
+	static_assert(sizeof(PlantSim::FBatch) == 60, "PlantSim::FBatch changed: save its new field in SaveSections.cpp, then update this size.");
+
+	namespace
+	{
+		namespace RunInfoField
+		{
+			constexpr std::uint16_t GameRulesRow = 1;
+			constexpr std::uint16_t SavedByBuild = 2;
+		}
+
+		namespace ClockField
+		{
+			constexpr std::uint16_t GameMinutes = 1;
+		}
+
+		namespace PlantField
+		{
+			constexpr std::uint16_t HasPlant = 1;
+			constexpr std::uint16_t StrainRow = 2;
+			constexpr std::uint16_t RulesRow = 3;
+			constexpr std::uint16_t Model = 4;
+			constexpr std::uint16_t LampLightOutput = 5;
+			constexpr std::uint16_t LampBestDistanceCm = 6;
+			constexpr std::uint16_t LampBurnDistanceCm = 7;
+			constexpr std::uint16_t LampHeightAboveSoilCm = 8;
+			constexpr std::uint16_t LampOn = 9;
+		}
+
+		// Inside the plant model object.
+		namespace PlantModelField
+		{
+			constexpr std::uint16_t Stage = 1;
+			constexpr std::uint16_t AgeHours = 2;
+			constexpr std::uint16_t StageHours = 3;
+			constexpr std::uint16_t Frame = 4;
+			constexpr std::uint16_t BudGrams = 5;
+			constexpr std::uint16_t FlowerProgress = 6;
+			constexpr std::uint16_t Water = 7;
+			constexpr std::uint16_t RootWetness = 8;
+			constexpr std::uint16_t Feed = 9;
+			constexpr std::uint16_t Health = 10;
+			constexpr std::uint16_t Stress = 11;
+			constexpr std::uint16_t TipBurn = 12;
+			constexpr std::uint16_t Legginess = 13;
+			constexpr std::uint16_t GrowthHours = 14;
+			constexpr std::uint16_t LightHistory = 15;
+			constexpr std::uint16_t LightHistoryNext = 16;
+			constexpr std::uint16_t LightHoursRecorded = 17;
+			constexpr std::uint16_t LastWaterScore = 18;
+			constexpr std::uint16_t LastFeedScore = 19;
+			constexpr std::uint16_t LastDailyLight = 20;
+			constexpr std::uint16_t FlowerStatHours = 21;
+			constexpr std::uint16_t FlowerCareSum = 22;
+			constexpr std::uint16_t FlowerStressSum = 23;
+			constexpr std::uint16_t FlowerLightSum = 24;
+		}
+
+		namespace BatchField
+		{
+			constexpr std::uint16_t HasBatch = 1;
+			constexpr std::uint16_t RulesRow = 2;
+			constexpr std::uint16_t Model = 3;
+		}
+
+		// Inside the batch model object.
+		namespace BatchModelField
+		{
+			constexpr std::uint16_t Stage = 1;
+			constexpr std::uint16_t DryGrams = 2;
+			constexpr std::uint16_t Moisture = 3;
+			constexpr std::uint16_t PotencyPercent = 4;
+			constexpr std::uint16_t Care = 5;
+			constexpr std::uint16_t AromaPotential = 6;
+			constexpr std::uint16_t Consistency = 7;
+			constexpr std::uint16_t TrimQuality = 8;
+			constexpr std::uint16_t DryingHours = 9;
+			constexpr std::uint16_t DryProgress = 10;
+			constexpr std::uint16_t DaysToDry = 11;
+			constexpr std::uint16_t DrySmoothnessScore = 12;
+			constexpr std::uint16_t AromaKeep = 13;
+			constexpr std::uint16_t MoldDays = 14;
+			constexpr std::uint16_t CureHours = 15;
+		}
+
+		// Checks the version and shape of a section before its fields are read.
+		bool OpenSection(const FSection& Section, std::uint16_t CurrentVersion, const char* What, FFieldReader& OutReader, std::string& OutProblem)
+		{
+			if (Section.Version > CurrentVersion)
+			{
+				OutProblem = std::string("The ") + What + " was saved by a newer version of the game.";
+				return false;
+			}
+			if (Section.Version == 0)
+			{
+				OutProblem = std::string("The ") + What + " in the save is damaged (version 0).";
+				return false;
+			}
+			OutReader = FFieldReader(Section.Payload);
+			if (!OutReader.IsValid())
+			{
+				OutProblem = std::string("The ") + What + " in the save is damaged.";
+				return false;
+			}
+			return true;
+		}
+
+		// Reads floats and remembers whether any of them was not a real number, which
+		// would break the simulation. Missing fields keep their default.
+		struct FFloatReader
+		{
+			const FFieldReader& In;
+			bool bAllFinite = true;
+
+			void operator()(std::uint16_t Tag, float& Value)
+			{
+				In.ReadFloat(Tag, Value);
+				bAllFinite = bAllFinite && std::isfinite(Value);
+			}
+		};
+
+		FSection Finish(std::uint16_t Version, FFieldWriter& Writer)
+		{
+			FSection Section;
+			Section.Version = Version;
+			Section.Payload = Writer.TakeBytes();
+			return Section;
+		}
+	}
+
+	// ---- Run info ----
+
+	FSection WriteRunInfo(const FRunInfoSave& Info)
+	{
+		FFieldWriter Out;
+		Out.WriteString(RunInfoField::GameRulesRow, Info.GameRulesRow);
+		Out.WriteString(RunInfoField::SavedByBuild, Info.SavedByBuild);
+		return Finish(RunInfoVersion, Out);
+	}
+
+	bool ReadRunInfo(const FSection& Section, FRunInfoSave& Out, std::string& OutProblem)
+	{
+		FFieldReader In;
+		if (!OpenSection(Section, RunInfoVersion, "run info", In, OutProblem))
+		{
+			return false;
+		}
+		FRunInfoSave Info;
+		In.ReadString(RunInfoField::GameRulesRow, Info.GameRulesRow);
+		In.ReadString(RunInfoField::SavedByBuild, Info.SavedByBuild);
+		Out = Info;
+		return true;
+	}
+
+	// ---- Clock ----
+
+	FSection WriteClock(const FClockSave& Clock)
+	{
+		FFieldWriter Out;
+		Out.WriteInt64(ClockField::GameMinutes, Clock.GameMinutes);
+		return Finish(ClockVersion, Out);
+	}
+
+	bool ReadClock(const FSection& Section, FClockSave& Out, std::string& OutProblem)
+	{
+		FFieldReader In;
+		if (!OpenSection(Section, ClockVersion, "clock", In, OutProblem))
+		{
+			return false;
+		}
+		FClockSave Clock;
+		if (!In.ReadInt64(ClockField::GameMinutes, Clock.GameMinutes) || Clock.GameMinutes < 0)
+		{
+			OutProblem = "The clock in the save is damaged.";
+			return false;
+		}
+		Out = Clock;
+		return true;
+	}
+
+	// ---- Plant model ----
+
+	void WritePlantModel(FFieldWriter& Out, const PlantSim::FPlant& Plant)
+	{
+		using namespace PlantModelField;
+		Out.WriteInt32(Stage, static_cast<std::int32_t>(Plant.Stage));
+		Out.WriteFloat(AgeHours, Plant.AgeHours);
+		Out.WriteFloat(StageHours, Plant.StageHours);
+		Out.WriteFloat(Frame, Plant.Frame);
+		Out.WriteFloat(BudGrams, Plant.BudGrams);
+		Out.WriteFloat(FlowerProgress, Plant.FlowerProgress);
+		Out.WriteFloat(Water, Plant.Water);
+		Out.WriteFloat(RootWetness, Plant.RootWetness);
+		Out.WriteFloat(Feed, Plant.Feed);
+		Out.WriteFloat(Health, Plant.Health);
+		Out.WriteFloat(Stress, Plant.Stress);
+		Out.WriteFloat(TipBurn, Plant.TipBurn);
+		Out.WriteFloat(Legginess, Plant.Legginess);
+		Out.WriteFloat(GrowthHours, Plant.GrowthHours);
+		Out.WriteFloats(LightHistory, Plant.LightHistory, PlantSim::HoursPerDay);
+		Out.WriteInt32(LightHistoryNext, Plant.LightHistoryNext);
+		Out.WriteInt32(LightHoursRecorded, Plant.LightHoursRecorded);
+		Out.WriteFloat(LastWaterScore, Plant.LastWaterScore);
+		Out.WriteFloat(LastFeedScore, Plant.LastFeedScore);
+		Out.WriteFloat(LastDailyLight, Plant.LastDailyLight);
+		Out.WriteFloat(FlowerStatHours, Plant.FlowerStatHours);
+		Out.WriteFloat(FlowerCareSum, Plant.FlowerCareSum);
+		Out.WriteFloat(FlowerStressSum, Plant.FlowerStressSum);
+		Out.WriteFloat(FlowerLightSum, Plant.FlowerLightSum);
+	}
+
+	bool ReadPlantModel(const FFieldReader& In, PlantSim::FPlant& Out, std::string& OutProblem)
+	{
+		using namespace PlantModelField;
+		if (!In.IsValid())
+		{
+			OutProblem = "The plant in the save is damaged.";
+			return false;
+		}
+
+		PlantSim::FPlant Plant;
+		std::int32_t StageValue = 0;
+		if (!In.ReadInt32(Stage, StageValue) || StageValue < 0 || StageValue > static_cast<std::int32_t>(PlantSim::EStage::Dead))
+		{
+			OutProblem = "The plant in the save has an unknown growth stage.";
+			return false;
+		}
+		Plant.Stage = static_cast<PlantSim::EStage>(StageValue);
+
+		FFloatReader Float{ In };
+		Float(AgeHours, Plant.AgeHours);
+		Float(StageHours, Plant.StageHours);
+		Float(Frame, Plant.Frame);
+		Float(BudGrams, Plant.BudGrams);
+		Float(FlowerProgress, Plant.FlowerProgress);
+		Float(Water, Plant.Water);
+		Float(RootWetness, Plant.RootWetness);
+		Float(Feed, Plant.Feed);
+		Float(Health, Plant.Health);
+		Float(Stress, Plant.Stress);
+		Float(TipBurn, Plant.TipBurn);
+		Float(Legginess, Plant.Legginess);
+		Float(GrowthHours, Plant.GrowthHours);
+		Float(LastWaterScore, Plant.LastWaterScore);
+		Float(LastFeedScore, Plant.LastFeedScore);
+		Float(LastDailyLight, Plant.LastDailyLight);
+		Float(FlowerStatHours, Plant.FlowerStatHours);
+		Float(FlowerCareSum, Plant.FlowerCareSum);
+		Float(FlowerStressSum, Plant.FlowerStressSum);
+		Float(FlowerLightSum, Plant.FlowerLightSum);
+
+		// The light history is a ring of 24 hours; its position must point inside it.
+		const std::int64_t HistoryCount = In.ReadFloats(LightHistory, Plant.LightHistory, PlantSim::HoursPerDay);
+		In.ReadInt32(LightHistoryNext, Plant.LightHistoryNext);
+		In.ReadInt32(LightHoursRecorded, Plant.LightHoursRecorded);
+		bool bHistoryOk = HistoryCount == -1 || HistoryCount == PlantSim::HoursPerDay;
+		for (float Value : Plant.LightHistory)
+		{
+			bHistoryOk = bHistoryOk && std::isfinite(Value);
+		}
+		bHistoryOk = bHistoryOk
+			&& Plant.LightHistoryNext >= 0 && Plant.LightHistoryNext < PlantSim::HoursPerDay
+			&& Plant.LightHoursRecorded >= 0 && Plant.LightHoursRecorded <= PlantSim::HoursPerDay;
+
+		if (!Float.bAllFinite || !bHistoryOk)
+		{
+			OutProblem = "The plant in the save is damaged.";
+			return false;
+		}
+		Out = Plant;
+		return true;
+	}
+
+	// ---- Plant section ----
+
+	FSection WritePlant(const FPlantSave& Pot)
+	{
+		FFieldWriter Out;
+		Out.WriteBool(PlantField::HasPlant, Pot.bHasPlant);
+		Out.WriteString(PlantField::StrainRow, Pot.StrainRow);
+		Out.WriteString(PlantField::RulesRow, Pot.RulesRow);
+		if (Pot.bHasPlant)
+		{
+			FFieldWriter Model;
+			WritePlantModel(Model, Pot.Plant);
+			Out.WriteObject(PlantField::Model, Model);
+		}
+		Out.WriteFloat(PlantField::LampLightOutput, Pot.LampLightOutput);
+		Out.WriteFloat(PlantField::LampBestDistanceCm, Pot.LampBestDistanceCm);
+		Out.WriteFloat(PlantField::LampBurnDistanceCm, Pot.LampBurnDistanceCm);
+		Out.WriteFloat(PlantField::LampHeightAboveSoilCm, Pot.LampHeightAboveSoilCm);
+		Out.WriteBool(PlantField::LampOn, Pot.bLampOn);
+		return Finish(PlantVersion, Out);
+	}
+
+	bool ReadPlant(const FSection& Section, FPlantSave& Out, std::string& OutProblem)
+	{
+		FFieldReader In;
+		if (!OpenSection(Section, PlantVersion, "plant", In, OutProblem))
+		{
+			return false;
+		}
+
+		FPlantSave Pot;
+		In.ReadBool(PlantField::HasPlant, Pot.bHasPlant);
+		In.ReadString(PlantField::StrainRow, Pot.StrainRow);
+		In.ReadString(PlantField::RulesRow, Pot.RulesRow);
+		if (Pot.bHasPlant)
+		{
+			FFieldReader Model;
+			if (Pot.StrainRow.empty() || Pot.RulesRow.empty() || !In.ReadObject(PlantField::Model, Model))
+			{
+				OutProblem = "The plant in the save is damaged.";
+				return false;
+			}
+			if (!ReadPlantModel(Model, Pot.Plant, OutProblem))
+			{
+				return false;
+			}
+		}
+
+		FFloatReader Float{ In };
+		Float(PlantField::LampLightOutput, Pot.LampLightOutput);
+		Float(PlantField::LampBestDistanceCm, Pot.LampBestDistanceCm);
+		Float(PlantField::LampBurnDistanceCm, Pot.LampBurnDistanceCm);
+		Float(PlantField::LampHeightAboveSoilCm, Pot.LampHeightAboveSoilCm);
+		In.ReadBool(PlantField::LampOn, Pot.bLampOn);
+		if (!Float.bAllFinite)
+		{
+			OutProblem = "The lamp in the save is damaged.";
+			return false;
+		}
+
+		Out = Pot;
+		return true;
+	}
+
+	// ---- Batch model ----
+
+	void WriteBatchModel(FFieldWriter& Out, const PlantSim::FBatch& Batch)
+	{
+		using namespace BatchModelField;
+		Out.WriteInt32(Stage, static_cast<std::int32_t>(Batch.Stage));
+		Out.WriteFloat(DryGrams, Batch.DryGrams);
+		Out.WriteFloat(Moisture, Batch.Moisture);
+		Out.WriteFloat(PotencyPercent, Batch.PotencyPercent);
+		Out.WriteFloat(Care, Batch.Care);
+		Out.WriteFloat(AromaPotential, Batch.AromaPotential);
+		Out.WriteFloat(Consistency, Batch.Consistency);
+		Out.WriteFloat(TrimQuality, Batch.TrimQuality);
+		Out.WriteFloat(DryingHours, Batch.DryingHours);
+		Out.WriteFloat(DryProgress, Batch.DryProgress);
+		Out.WriteFloat(DaysToDry, Batch.DaysToDry);
+		Out.WriteFloat(DrySmoothnessScore, Batch.DrySmoothnessScore);
+		Out.WriteFloat(AromaKeep, Batch.AromaKeep);
+		Out.WriteFloat(MoldDays, Batch.MoldDays);
+		Out.WriteFloat(CureHours, Batch.CureHours);
+	}
+
+	bool ReadBatchModel(const FFieldReader& In, PlantSim::FBatch& Out, std::string& OutProblem)
+	{
+		using namespace BatchModelField;
+		if (!In.IsValid())
+		{
+			OutProblem = "The harvested batch in the save is damaged.";
+			return false;
+		}
+
+		PlantSim::FBatch Batch;
+		std::int32_t StageValue = 0;
+		if (!In.ReadInt32(Stage, StageValue) || StageValue < 0 || StageValue > static_cast<std::int32_t>(PlantSim::EBatchStage::Curing))
+		{
+			OutProblem = "The harvested batch in the save has an unknown stage.";
+			return false;
+		}
+		Batch.Stage = static_cast<PlantSim::EBatchStage>(StageValue);
+
+		FFloatReader Float{ In };
+		Float(DryGrams, Batch.DryGrams);
+		Float(Moisture, Batch.Moisture);
+		Float(PotencyPercent, Batch.PotencyPercent);
+		Float(Care, Batch.Care);
+		Float(AromaPotential, Batch.AromaPotential);
+		Float(Consistency, Batch.Consistency);
+		Float(TrimQuality, Batch.TrimQuality);
+		Float(DryingHours, Batch.DryingHours);
+		Float(DryProgress, Batch.DryProgress);
+		Float(DaysToDry, Batch.DaysToDry);
+		Float(DrySmoothnessScore, Batch.DrySmoothnessScore);
+		Float(AromaKeep, Batch.AromaKeep);
+		Float(MoldDays, Batch.MoldDays);
+		Float(CureHours, Batch.CureHours);
+		if (!Float.bAllFinite)
+		{
+			OutProblem = "The harvested batch in the save is damaged.";
+			return false;
+		}
+		Out = Batch;
+		return true;
+	}
+
+	// ---- Batch section ----
+
+	FSection WriteBatch(const FBatchSave& Container)
+	{
+		FFieldWriter Out;
+		Out.WriteBool(BatchField::HasBatch, Container.bHasBatch);
+		Out.WriteString(BatchField::RulesRow, Container.RulesRow);
+		if (Container.bHasBatch)
+		{
+			FFieldWriter Model;
+			WriteBatchModel(Model, Container.Batch);
+			Out.WriteObject(BatchField::Model, Model);
+		}
+		return Finish(BatchVersion, Out);
+	}
+
+	bool ReadBatch(const FSection& Section, FBatchSave& Out, std::string& OutProblem)
+	{
+		FFieldReader In;
+		if (!OpenSection(Section, BatchVersion, "harvested batch", In, OutProblem))
+		{
+			return false;
+		}
+
+		FBatchSave Container;
+		In.ReadBool(BatchField::HasBatch, Container.bHasBatch);
+		In.ReadString(BatchField::RulesRow, Container.RulesRow);
+		if (Container.bHasBatch)
+		{
+			FFieldReader Model;
+			if (Container.RulesRow.empty() || !In.ReadObject(BatchField::Model, Model))
+			{
+				OutProblem = "The harvested batch in the save is damaged.";
+				return false;
+			}
+			if (!ReadBatchModel(Model, Container.Batch, OutProblem))
+			{
+				return false;
+			}
+		}
+		Out = Container;
+		return true;
+	}
+
+	// ---- Checks ----
+
+	std::uint16_t CurrentVersionOf(std::uint16_t Type)
+	{
+		switch (Type)
+		{
+		case Section::RunInfo:
+			return RunInfoVersion;
+		case Section::Clock:
+			return ClockVersion;
+		case Section::Plant:
+			return PlantVersion;
+		case Section::Batch:
+			return BatchVersion;
+		default:
+			return 0;
+		}
+	}
+
+	bool CheckVersions(const FSections& Sections, std::string& OutProblem)
+	{
+		for (const auto& [Id, Saved] : Sections)
+		{
+			const std::uint16_t Current = CurrentVersionOf(Id.Type);
+			if (Current != 0 && Saved.Version > Current)
+			{
+				OutProblem = "This save was made by a newer version of the game. Update the game to keep playing it. The save has not been changed.";
+				return false;
+			}
+		}
+		return true;
+	}
+}

@@ -1,0 +1,584 @@
+// The Unreal side of the economy data: the row types of DT_Customers,
+// DT_PackageSizes, DT_GradePrices, DT_Seeds, DT_Bills and DT_TrustEvents, and the
+// types Blueprints see of the selling model (orders, the day's summary, events).
+//
+// The CSV sources are in Data/Economy at the top of the repository. Import them in
+// the Content Browser (Import, pick the CSV, choose the row type below) into
+// Content/FeloniousActivity/Data, and use Reimport after editing a CSV. Each row
+// property has the same name as a CSV column; Data/row-structs.md says what every
+// column means, and Tools/test-sim.sh fails if a column the model reads is missing here.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Core/GameRulesRow.h"
+#include "Economy/EconomyModel.h"
+#include "Engine/DataTable.h"
+#include "Growing/PlantDataRows.h"
+#include "EconomyDataRows.generated.h"
+
+/** How often a customer buys. */
+UENUM(BlueprintType)
+enum class ECustomerProfile : uint8
+{
+	Occasional,
+	Regular,
+	Heavy
+};
+
+/** A strain's smell family, and what a customer likes. Any means no preference. */
+UENUM(BlueprintType)
+enum class EScentFamily : uint8
+{
+	Any,
+	PepperyCitrus,
+	EarthyPine,
+	FruityHerbal
+};
+
+/** One row of DT_Customers. The row name matches the character's row in Data/Story/DT_Characters. */
+USTRUCT(BlueprintType)
+struct FELONIOUSSIM_API FCustomerRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	/** Demo version that adds this customer. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
+	int32 Version = 1;
+
+	/** Name shown in texts and the notebook. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Who")
+	FText DisplayName;
+
+	/** Age in years. Always 18 or over (content rule 5); the data check refuses anything lower. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Who", meta = (ClampMin = 18))
+	int32 Age = 18;
+
+	/** Their job, as they would say it. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Who")
+	FText Occupation;
+
+	/** How often they buy. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Habits")
+	ECustomerProfile Profile = ECustomerProfile::Regular;
+
+	/** Row name in DT_PackageSizes: the bag they usually ask for. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Habits")
+	FName UsualOrder;
+
+	/** Average orders a week while they have money. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Habits")
+	float OrdersPerWeek = 1.f;
+
+	/** Game day of their first text. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Habits")
+	int32 FirstDay = 1;
+
+	/** What they pay per gram without haggling, in dollars, for Good product. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Money")
+	float PaysPerGramUSD = 0.f;
+
+	/** The most per gram they will pay after one round of haggling. Above this they leave. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Money")
+	float HaggleLimitPerGramUSD = 0.f;
+
+	/** Chance (0 to 1) they walk away if you hold your price at their haggle limit. Just above their usual price the risk is close to 0, rising in a straight line to this. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Money", meta = (ClampMin = 0, ClampMax = 1))
+	float WalkAwayChanceAtLimit = 0.f;
+
+	/** Grams a bag can be short (or over) before they remark on it. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Money")
+	float LightBagToleranceGrams = 0.f;
+
+	/** Dollars they can spend in a week. When it can't cover their usual bag they stop ordering, or ask for credit. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Money")
+	float WeeklyBudgetUSD = 0.f;
+
+	/** Day their budget refills. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Money")
+	EWeekday PayDay = EWeekday::Friday;
+
+	/** Smell family they like best. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Taste")
+	EScentFamily PreferredScent = EScentFamily::Any;
+
+	/** How much potency counts when they judge a bag. The three weights add up to 1. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Taste")
+	float PotencyWeight = 0.34f;
+
+	/** How much smell counts. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Taste")
+	float AromaWeight = 0.33f;
+
+	/** How much looks count. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Taste")
+	float LookWeight = 0.33f;
+
+	/** How much a higher price cuts their orders: 1 means 10% dearer gives about 10% fewer orders. 0 means price doesn't matter. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Taste")
+	float PriceElasticity = 1.f;
+
+	/** Hours they will wait around the agreed time before the meeting counts as missed (#101). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Memory")
+	float MeetingWindowHours = 2.f;
+
+	/** Trust in you on the first visit, 0 to 100. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Memory")
+	float StartingTrust = 50.f;
+
+	/** Chance each week they bring a friend, before trust changes it (#21). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Memory")
+	float ReferralChancePerWeek = 0.f;
+
+	/** Chance per order that they ask to pay later (#24). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Memory")
+	float AsksForCreditChance = 0.f;
+
+	/** Chance they give your name away if they get into trouble. 1 for an undercover buyer. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Memory")
+	float TalkRisk = 0.f;
+
+	/** Chance per sale that they pay with a fake bill (#179). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Memory")
+	float FakeBillChance = 0.f;
+
+	/** Row name in DT_Customers of whoever brings them, or None. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Memory")
+	FName ReferredBy;
+
+	/** An undercover buyer (#34). Every sale to them adds UndercoverSale heat. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Memory")
+	bool bIsUndercover = false;
+
+	/** Designer notes. Not shown to players. */
+	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
+	FString Notes;
+};
+
+/** One row of DT_PackageSizes: a bag size customers can order. */
+USTRUCT(BlueprintType)
+struct FELONIOUSSIM_API FPackageSizeRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	/** Demo version that adds this size. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
+	int32 Version = 1;
+
+	/** How it reads in an order text, such as "an eighth". */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Bag")
+	FText DisplayName;
+
+	/** Grams in the bag. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Bag")
+	float Grams = 1.f;
+
+	/** The going rate in Corvale for this bag of Good product, in dollars. The phone shows it as a hint when you set your price. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Bag")
+	float StreetPriceUSD = 0.f;
+
+	/** Designer notes. Not shown to players. */
+	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
+	FString Notes;
+};
+
+/** One row of DT_GradePrices. Row names are the plant sim's grades: Exotic, Loud, Good, Mids, Shake. */
+USTRUCT(BlueprintType)
+struct FELONIOUSSIM_API FGradePriceRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	/** Demo version that adds this grade. Version one has Good only. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
+	int32 Version = 1;
+
+	/** Every customer price is multiplied by this for product of this grade. Good is 1. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Price")
+	float PriceMultiplier = 1.f;
+
+	/** Designer notes. Not shown to players. */
+	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
+	FString Notes;
+};
+
+/** One row of DT_Seeds: a strain as the shop sells it. The row name matches its row in DT_PlantStrains. */
+USTRUCT(BlueprintType)
+struct FELONIOUSSIM_API FSeedRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	/** Demo version that adds this strain. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
+	int32 Version = 1;
+
+	/** Strain name shown in the shop and on labels. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Shop")
+	FText DisplayName;
+
+	/** Price of one seed, in dollars. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Shop")
+	float PriceUSD = 0.f;
+
+	/** Who sells it: Plumber (the contact's row in DT_Characters), Online (the phone shop) or None. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Shop")
+	FName SoldBy;
+
+	/** Chance in percent that a seed grows a female plant. Males make no product (#292). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Plant")
+	float FemaleChancePercent = 99.f;
+
+	/** Its smell family, which customers' PreferredScent compares against. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Plant")
+	EScentFamily ScentFamily = EScentFamily::EarthyPine;
+
+	/** One line of shop text. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Shop")
+	FText ShopBlurb;
+
+	/** Designer notes. Not shown to players. */
+	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
+	FString Notes;
+};
+
+/** One row of DT_Bills: a bill that comes due on a schedule. */
+USTRUCT(BlueprintType)
+struct FELONIOUSSIM_API FBillRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	/** Demo version that adds this bill. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
+	int32 Version = 1;
+
+	/** Name on the reminder text and the day summary. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Bill")
+	FText DisplayName;
+
+	/** Who it is paid to. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Bill")
+	FText PaidTo;
+
+	/** Fixed amount each time, in dollars. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Bill")
+	float FixedAmountUSD = 0.f;
+
+	/** Price per unit used, in dollars, such as per kWh. Work the bill out in double precision, then round to whole cents. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Bill")
+	float PricePerUnitUSD = 0.f;
+
+	/** The unit PricePerUnitUSD is for, such as kWh, or None. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Bill")
+	FName Unit;
+
+	/** Units of normal living a day (lights, fridge, laptop), billed on top of what the grow uses. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Bill")
+	float BaselineUnitsPerDay = 0.f;
+
+	/** Days between bills. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Schedule")
+	int32 IntervalDays = 7;
+
+	/** Game day of the first bill. Paid from the jar when that day ends. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Schedule")
+	int32 FirstDueDay = 7;
+
+	/** Days it can be late before the late fee. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Schedule")
+	int32 GraceDays = 0;
+
+	/** Added once when the grace days run out, in dollars. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Schedule")
+	float LateFeeUSD = 0.f;
+
+	/** Designer notes. Not shown to players. */
+	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
+	FString Notes;
+};
+
+/** One row of DT_TrustEvents: how one thing you do changes a customer's trust. */
+USTRUCT(BlueprintType)
+struct FELONIOUSSIM_API FTrustEventRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	/** Demo version that adds it. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
+	int32 Version = 3;
+
+	/** Points added to the customer's trust (0 to 100). Negative takes trust away. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Trust")
+	float TrustChange = 0.f;
+
+	/**
+	 * Word of mouth, from -1 to 1. Positive adds to their referral chance that week.
+	 * Negative is the chance they warn a friend off you (#21).
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Trust")
+	float WordOfMouth = 0.f;
+
+	/** Designer notes. Not shown to players. */
+	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
+	FString Notes;
+};
+
+// ---------------------------------------------------------------------------
+// What Blueprints see of the selling model
+
+UENUM(BlueprintType)
+enum class EEconomyOrderStatus : uint8
+{
+	/** The customer will text later. Never sent to players. */
+	Planned,
+	/** The phone buzzed: accept or decline. */
+	Texted,
+	/** Accepted: they'll knock at the visit time. */
+	Accepted,
+	/** Knocking. Hand over a bag, or send them away. */
+	AtDoor,
+	/** They made a counter-offer: hold your price or meet in the middle. */
+	Haggling
+};
+
+UENUM(BlueprintType)
+enum class EEconomyEventType : uint8
+{
+	/** The phone buzzes with an order. Line is FirstOrder or Order. */
+	OrderTexted,
+	/** You said no. Line is Declined. */
+	OrderDeclined,
+	/** Nobody answered the order by its visit time. */
+	OrderExpired,
+	/** A knock at the door. Line is DoorHello; First Visit is set on their first ever visit. */
+	VisitorArrived,
+	/** They gave up knocking, or you sent them away. */
+	VisitorLeft,
+	/** A counter-offer. Amount is the offer. Line is Haggle. */
+	HaggleStarted,
+	/** Cash for a bag. Line is Thanks, MetInMiddle or HeldPays; Bag Line is LightBag, HeavyBag or None. */
+	SaleCompleted,
+	/** No sale. Line is TooExpensive or HeldLeaves. */
+	WalkedAway,
+	/** The day before a bill is due. Line is RentReminder. */
+	RentReminder,
+	/** A bill came out of the jar. Line is RentTaken. */
+	BillPaid,
+	/** The jar was short the night a bill was due. */
+	BillMissed,
+	/** The run is over. Line is EvictedPlain. */
+	Evicted,
+	/** Midnight: the day's summary is ready. */
+	DayEnded
+};
+
+UENUM(BlueprintType)
+enum class EEconomyOfferResult : uint8
+{
+	/** No such order at the door right now. Nothing changed. */
+	NotAtDoor,
+	/** The bag looks like a smaller size than the one ordered. Refused; nothing changed. */
+	BagTooLight,
+	Sold,
+	/** They countered: answer with Answer Haggle. */
+	Haggling,
+	WalkedAway
+};
+
+/** An order as players see it on the phone and at the door. */
+USTRUCT(BlueprintType)
+struct FELONIOUSSIM_API FEconomyOrderView
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "Order")
+	int32 OrderId = 0;
+
+	/** Row name in DT_Customers. */
+	UPROPERTY(BlueprintReadOnly, Category = "Order")
+	FName Customer;
+
+	/** Row name in DT_PackageSizes: the bag they want. */
+	UPROPERTY(BlueprintReadOnly, Category = "Order")
+	FName Package;
+
+	UPROPERTY(BlueprintReadOnly, Category = "Order")
+	EEconomyOrderStatus Status = EEconomyOrderStatus::Texted;
+
+	/** Their first text ever: use the FirstOrder lines. */
+	UPROPERTY(BlueprintReadOnly, Category = "Order")
+	bool bFirstOrder = false;
+
+	/** In-game minute the text arrived (minute 0 is midnight starting day 1). */
+	UPROPERTY(BlueprintReadOnly, Category = "Order")
+	int64 TextMinute = 0;
+
+	/** In-game minute they knock: "around {Time}". */
+	UPROPERTY(BlueprintReadOnly, Category = "Order")
+	int64 VisitMinute = 0;
+
+	/** While haggling: your price for the bag, in dollars. */
+	UPROPERTY(BlueprintReadOnly, Category = "Order")
+	float AskUSD = 0.f;
+
+	/** While haggling: their counter-offer, in dollars ({OfferPrice}). */
+	UPROPERTY(BlueprintReadOnly, Category = "Order")
+	float OfferUSD = 0.f;
+
+	/** While haggling: half way between, in dollars ({MiddlePrice}). */
+	UPROPERTY(BlueprintReadOnly, Category = "Order")
+	float MiddleUSD = 0.f;
+};
+
+/** One day's money, for the end-of-day summary. */
+USTRUCT(BlueprintType)
+struct FELONIOUSSIM_API FEconomyDaySummary
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "Summary")
+	int32 Day = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "Summary")
+	float MoneyInUSD = 0.f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "Summary")
+	float MoneyOutUSD = 0.f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "Summary")
+	int32 BagsSold = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "Summary")
+	float GramsSold = 0.f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "Summary")
+	int32 OrdersTexted = 0;
+
+	/** Walked out at the door, or gave up knocking. */
+	UPROPERTY(BlueprintReadOnly, Category = "Summary")
+	int32 CustomersLost = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "Summary")
+	float CashAtEndUSD = 0.f;
+};
+
+/** What every player sees of the money side. Sent from the server. */
+USTRUCT(BlueprintType)
+struct FELONIOUSSIM_API FEconomyView
+{
+	GENERATED_BODY()
+
+	/** False until the data tables load without problems. */
+	UPROPERTY(BlueprintReadOnly, Category = "Economy")
+	bool bReady = false;
+
+	/** The in-game minute this view is from (minute 0 is midnight starting day 1). */
+	UPROPERTY(BlueprintReadOnly, Category = "Economy")
+	int64 Minute = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "Economy")
+	int32 Day = 1;
+
+	/** Cash in the jar, in whole cents. */
+	UPROPERTY(BlueprintReadOnly, Category = "Economy")
+	int64 CashCents = 0;
+
+	/** Cash in the jar, in dollars: for the jar's fill level and the summary. */
+	UPROPERTY(BlueprintReadOnly, Category = "Economy")
+	float CashUSD = 0.f;
+
+	/** Your price per gram on the phone, in dollars. */
+	UPROPERTY(BlueprintReadOnly, Category = "Economy")
+	float PricePerGramUSD = 0.f;
+
+	/** Days until the first bill (rent) is due: 0 on the day itself. */
+	UPROPERTY(BlueprintReadOnly, Category = "Economy")
+	int32 DaysUntilRent = 0;
+
+	/** The rent, in dollars ({Rent}). */
+	UPROPERTY(BlueprintReadOnly, Category = "Economy")
+	float RentUSD = 0.f;
+
+	/** The run is over. */
+	UPROPERTY(BlueprintReadOnly, Category = "Economy")
+	bool bEvicted = false;
+
+	/** Orders on the phone and at the door. Orders not texted yet are never sent. */
+	UPROPERTY(BlueprintReadOnly, Category = "Economy")
+	TArray<FEconomyOrderView> Orders;
+
+	/** The last finished day, for the end-of-day summary. */
+	UPROPERTY(BlueprintReadOnly, Category = "Economy")
+	FEconomyDaySummary LastDay;
+};
+
+/** Something that happened in the money side: a buzz, a knock, a sale, rent. */
+USTRUCT(BlueprintType)
+struct FELONIOUSSIM_API FEconomyEvent
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "Event")
+	EEconomyEventType Type = EEconomyEventType::DayEnded;
+
+	/** In-game minute it happened. */
+	UPROPERTY(BlueprintReadOnly, Category = "Event")
+	int64 Minute = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "Event")
+	int32 OrderId = 0;
+
+	/** Row name in DT_Customers, or None. */
+	UPROPERTY(BlueprintReadOnly, Category = "Event")
+	FName Customer;
+
+	/** Row name in DT_PackageSizes, or None ({Amount}). */
+	UPROPERTY(BlueprintReadOnly, Category = "Event")
+	FName Package;
+
+	/** Row name in DT_Bills, or None. */
+	UPROPERTY(BlueprintReadOnly, Category = "Event")
+	FName Bill;
+
+	/** Cash paid, the counter-offer, the refused price or the bill, in dollars. */
+	UPROPERTY(BlueprintReadOnly, Category = "Event")
+	float AmountUSD = 0.f;
+
+	/** The bag's true weight ({Weight}). */
+	UPROPERTY(BlueprintReadOnly, Category = "Event")
+	float Grams = 0.f;
+
+	/** When they knock ({Time}). */
+	UPROPERTY(BlueprintReadOnly, Category = "Event")
+	int64 VisitMinute = 0;
+
+	/** Their first ever knock at your door. */
+	UPROPERTY(BlueprintReadOnly, Category = "Event")
+	bool bFirstVisit = false;
+
+	/** The Situation in Data/Story/DT_Barks.csv to pick a line from, such as Haggle or Thanks. None for no line. */
+	UPROPERTY(BlueprintReadOnly, Category = "Event")
+	FName Line;
+
+	/** A second line about the bag: LightBag, HeavyBag or None. */
+	UPROPERTY(BlueprintReadOnly, Category = "Event")
+	FName BagLine;
+};
+
+namespace EconomyRows
+{
+	/**
+	 * Builds the selling model's setup from the data tables for one DT_GameRules preset:
+	 * only rows whose Version is at or below the preset's DemoVersion. Returns false, with
+	 * a plain-words problem for each mistake, if selling can't run on this data.
+	 */
+	FELONIOUSSIM_API bool BuildSetup(const FGameRulesRow& Rules, const UDataTable* Customers, const UDataTable* PackageSizes,
+		const UDataTable* GradePrices, const UDataTable* Bills, EconomySim::FSetup& OutSetup, TArray<FString>& OutProblems);
+
+	/** The Situation name in DT_Barks for a model line, or None. */
+	FELONIOUSSIM_API FName LineName(EconomySim::ELine Line);
+
+	/** Whole cents to dollars, for display. */
+	FELONIOUSSIM_API float ToDollars(int64 Cents);
+
+	/** Dollars from a data table or the phone to whole cents. */
+	FELONIOUSSIM_API int64 ToCents(double Dollars);
+}

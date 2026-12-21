@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1630" viewBox="0 0 1920 1630">
+<title>8. End of the day</title>
+<rect width="1920" height="1630" fill="#f7f6f2"/>
+<text x="40" y="60" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="40" font-weight="700" fill="#1d1f23">8.  End of the day</text>
+<text x="1880" y="60" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" fill="#4b5059" text-anchor="end">Version 1  ·  WBP_DaySummary</text>
+<g transform="translate(0,96)">
+<rect width="1920" height="1080" fill="#30343b"/>
+<rect x="0" y="0" width="1920" height="1080" rx="0" fill="#0d0e10" stroke="none" stroke-width="2"/>
+<text x="160" y="150" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="30" font-weight="600" fill="#a7adb6" text-anchor="start">Thursday · Day 4</text>
+<text x="160" y="230" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="64" font-weight="700" fill="#f3f1ec" text-anchor="start">End of the day</text>
+<text x="160" y="310.0" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="34" font-weight="400" fill="#f3f1ec" text-anchor="start" font-style="italic">Good day. The cash jar is heavier and the hallway is quieter than</text>
+<text x="160" y="355.9" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="34" font-weight="400" fill="#f3f1ec" text-anchor="start" font-style="italic">you deserve.</text>
+<rect x="160" y="400" width="760" height="400" rx="16" fill="#17191d" stroke="#2a2e35" stroke-width="2"/>
+<text x="200" y="450" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#a7adb6" text-anchor="start">Money</text>
+<text x="200" y="520" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="30" font-weight="400" fill="#f3f1ec" text-anchor="start">In</text>
+<text x="880" y="520" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="34" font-weight="700" fill="#7cc48b" text-anchor="end">+$101</text>
+<text x="200" y="590" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="30" font-weight="400" fill="#f3f1ec" text-anchor="start">Out</text>
+<text x="880" y="590" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="34" font-weight="700" fill="#f3f1ec" text-anchor="end">$0</text>
+<text x="200" y="660" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="30" font-weight="400" fill="#f3f1ec" text-anchor="start">In the jar</text>
+<text x="880" y="660" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="34" font-weight="700" fill="#f3f1ec" text-anchor="end">$161</text>
+<line x1="200" y1="680" x2="880" y2="680" stroke="#2a2e35" stroke-width="2"/>
+<text x="200" y="730" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="400" fill="#f3f1ec" text-anchor="start">Rent $160 is due in 3 days, on Sunday</text>
+<circle cx="212" cy="768" r="12" fill="#2a2e35" stroke="none" stroke-width="2"/>
+<circle cx="252" cy="768" r="12" fill="#2a2e35" stroke="none" stroke-width="2"/>
+<circle cx="292" cy="768" r="12" fill="#2a2e35" stroke="none" stroke-width="2"/>
+<circle cx="332" cy="768" r="12" fill="#2a2e35" stroke="none" stroke-width="2"/>
+<circle cx="372" cy="768" r="12" fill="#5c636e" stroke="none" stroke-width="2"/>
+<circle cx="412" cy="768" r="12" fill="#5c636e" stroke="none" stroke-width="2"/>
+<circle cx="452" cy="768" r="12" fill="#f2b134" stroke="none" stroke-width="2"/>
+<circle cx="332" cy="768" r="17" fill="none" stroke="#f3f1ec" stroke-width="2"/>
+<rect x="1000" y="400" width="760" height="400" rx="16" fill="#17191d" stroke="#2a2e35" stroke-width="2"/>
+<text x="1040" y="450" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#a7adb6" text-anchor="start">Product</text>
+<text x="1040" y="520" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="28" font-weight="400" fill="#f3f1ec" text-anchor="start">Bags sold</text>
+<text x="1720" y="520" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="30" font-weight="700" fill="#f3f1ec" text-anchor="end">2 · 10.5 g</text>
+<text x="1040" y="576" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="28" font-weight="400" fill="#f3f1ec" text-anchor="start">Bags on the table</text>
+<text x="1720" y="576" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="30" font-weight="700" fill="#f3f1ec" text-anchor="end">1</text>
+<text x="1040" y="632" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="28" font-weight="400" fill="#f3f1ec" text-anchor="start">Buds on the tray</text>
+<text x="1720" y="632" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="30" font-weight="700" fill="#f3f1ec" text-anchor="end">6.2 g</text>
+<text x="1040" y="688" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="28" font-weight="400" fill="#f3f1ec" text-anchor="start">Orders</text>
+<text x="1720" y="688" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="30" font-weight="700" fill="#f3f1ec" text-anchor="end">3</text>
+<text x="1040" y="744" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="28" font-weight="400" fill="#f3f1ec" text-anchor="start">Customers lost</text>
+<text x="1720" y="744" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="30" font-weight="700" fill="#f3f1ec" text-anchor="end">1</text>
+<rect x="160" y="860" width="1600" height="2" rx="0" fill="#2a2e35" stroke="none" stroke-width="2"/>
+<text x="160" y="940" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="600" fill="#7cc48b" text-anchor="start">✓ Saved</text>
+<rect x="1140" y="890" width="300" height="90" rx="10" fill="#3b4048" stroke="#f2b134" stroke-width="4"/>
+<text x="1164" y="944.36" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="600" fill="#f3f1ec" text-anchor="start">Wake up</text>
+<rect x="1460" y="890" width="300" height="90" rx="10" fill="#2a2e35" stroke="#5c636e" stroke-width="2"/>
+<text x="1484" y="944.36" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="600" fill="#f3f1ec" text-anchor="start">Save and quit</text>
+<circle cx="120" cy="300" r="22" fill="#e0457b" stroke="#fff" stroke-width="3"/>
+<text x="120" y="309" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+<circle cx="120" cy="520" r="22" fill="#e0457b" stroke="#fff" stroke-width="3"/>
+<text x="120" y="529" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+<circle cx="120" cy="740" r="22" fill="#e0457b" stroke="#fff" stroke-width="3"/>
+<text x="120" y="749" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+<circle cx="1800" cy="520" r="22" fill="#e0457b" stroke="#fff" stroke-width="3"/>
+<text x="1800" y="529" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">4</text>
+<circle cx="1800" cy="780" r="22" fill="#e0457b" stroke="#fff" stroke-width="3"/>
+<text x="1800" y="789" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">5</text>
+<circle cx="120" cy="930" r="22" fill="#e0457b" stroke="#fff" stroke-width="3"/>
+<text x="120" y="939" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">6</text>
+<circle cx="1800" cy="935" r="22" fill="#e0457b" stroke="#fff" stroke-width="3"/>
+<text x="1800" y="944" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">7</text>
+<rect width="1920" height="1080" fill="none" stroke="#1d1f23" stroke-width="4"/>
+</g>
+<text x="40" y="1232" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="700" fill="#1d1f23">Key: gray boxes are 3D objects in the room; dark panels and white text are on screen.</text>
+<circle cx="58.0" cy="1270" r="16" fill="#e0457b"/>
+<text x="58.0" y="1277" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+<text x="88.0" y="1278" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">One narrator line from DT_Barks by priority: PlantDied, RentTomorrow,</text>
+<text x="88.0" y="1308" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">RentPaid, Shorted, NoSales, GoodDay, and FirstDay on day 1. Version 2</text>
+<text x="88.0" y="1338" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">adds CloseCall, HighHeat and RentLate.</text>
+<circle cx="58.0" cy="1376" r="16" fill="#e0457b"/>
+<text x="58.0" y="1383" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+<text x="88.0" y="1384" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">Money: MoneyInUSD, MoneyOutUSD and CashAtEndUSD from LastDay in the</text>
+<text x="88.0" y="1414" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">economy view. The day's rent shows here as money out.</text>
+<circle cx="58.0" cy="1452" r="16" fill="#e0457b"/>
+<text x="58.0" y="1459" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+<text x="88.0" y="1460" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">Rent: RentUSD and DaysUntilRent. The seven dots are the week: the</text>
+<text x="88.0" y="1490" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">ringed one is today and the amber one is rent day.</text>
+<circle cx="58.0" cy="1528" r="16" fill="#e0457b"/>
+<text x="58.0" y="1535" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">4</text>
+<text x="88.0" y="1536" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">Product: BagsSold and GramsSold from the summary, bags left from the</text>
+<text x="88.0" y="1566" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">bag count, buds left from the tray's batch weight. Orders is</text>
+<text x="88.0" y="1596" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">OrdersTexted; lost is CustomersLost.</text>
+<circle cx="998.0" cy="1270" r="16" fill="#e0457b"/>
+<text x="998.0" y="1277" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">5</text>
+<text x="1028.0" y="1278" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">The plant is left out on purpose: the fun check wants testers to go and</text>
+<text x="1028.0" y="1308" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">look at it unprompted.</text>
+<circle cx="998.0" cy="1346" r="16" fill="#e0457b"/>
+<text x="998.0" y="1353" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">6</text>
+<text x="1028.0" y="1354" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">Saved appears once the save system finishes the night's snapshot. Until</text>
+<text x="1028.0" y="1384" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">then Wake up waits, so quitting can never lose the day.</text>
+<circle cx="998.0" cy="1422" r="16" fill="#e0457b"/>
+<text x="998.0" y="1429" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">7</text>
+<text x="1028.0" y="1430" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">Wake up (Enter, Space or A) starts the morning. Save and quit goes to</text>
+<text x="1028.0" y="1460" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">the title screen.</text>
+</svg>
