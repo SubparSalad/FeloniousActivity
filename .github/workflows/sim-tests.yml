@@ -1,7 +1,8 @@
 name: Simulation tests
 
 # Grows plants for hundreds of in-game days with the plant model and the real
-# data tables, and checks the results. No Unreal needed; runs in seconds.
+# data tables, and checks the results; then tests saving and loading, crashing
+# the save at every byte. No Unreal needed; runs in seconds.
 # The same check runs on your PC with: bash Tools/test-sim.sh
 
 on:

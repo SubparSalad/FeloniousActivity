@@ -2,7 +2,7 @@
 
 The game's simulation code, starting with the plant. It is a plugin inside the project, so it can grow on its own and be tested without opening Unreal.
 
-**Status:** the plant model is written and tested (`bash Tools/test-sim.sh`, 32 tests). The Unreal parts (the two components and the data table rows) have not been built in Unreal yet. The plugin is switched off until build week 5, so it can't break the project before then.
+**Status:** the plant model and the save code are written and tested (`bash Tools/test-sim.sh`, 56 tests). The Unreal parts (the two components, the data table rows and the save subsystem) have not been built in Unreal yet. The plugin is switched off until build week 5, so it can't break the project before then.
 
 ## What's in it
 
@@ -13,7 +13,8 @@ The game's simulation code, starting with the plant. It is a plugin inside the p
 | Data table rows | `Public/Growing/PlantDataRows.h` | The row types for the data tables `DT_PlantStrains` and `DT_PlantRules`, and the types Blueprints see. |
 | Plant component | `Public/Growing/PlantGrowthComponent.h` | Goes on the pot Blueprint (`BP_Plant`). Runs the plant on the server and sends every player what the plant looks like. |
 | Batch component | `Public/Growing/ProductBatchComponent.h` | Goes on whatever holds harvested buds (a drying line, a jar). Runs drying and curing, and hands out buds for bagging. |
-| Tests | `Tests/` | Grows every strain for hundreds of in-game days and checks the results. |
+| Saving | `Public/Saving/` and `Private/Saving/` | Saves the game as it changes and loads it back, safely, crashes included. The plain C++ part (`SaveStore.h`, `SaveSections.h`) is tested without Unreal; `SaveGameSubsystem.h` connects it to the game. See [Saving.md](Saving.md). |
+| Tests | `Tests/` | Grows every strain for hundreds of in-game days and checks the results, and tests saving and loading (crashes, damaged files, old saves). |
 
 The numbers live in two CSV files at the top of the repository, never in the code:
 
@@ -37,7 +38,7 @@ Version one's first plant, Short Notice under the starter lamp, is ready on game
 bash Tools/test-sim.sh
 ```
 
-It needs a C++ compiler, which CachyOS has once `base-devel` is installed (`sudo pacman -S --needed base-devel`). It takes a few seconds and ends with `32 of 32 tests passed.` GitHub runs it on every push too.
+It needs a C++ compiler, which CachyOS has once `base-devel` is installed (`sudo pacman -S --needed base-devel`). It takes a few seconds and ends with `56 of 56 tests passed.` GitHub runs it on every push too.
 
 ## Switch it on in Unreal (build week 5)
 
