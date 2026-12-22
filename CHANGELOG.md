@@ -86,6 +86,8 @@ Changes collect under **Unreleased** until a build is made. Then that heading be
 
 ### Fixed
 
+- The landlord's reminder comes even when rent is due on day 2. The reminder goes out at wake-up the day before, and a run that starts at that very minute skipped it.
+- A regular who stops texting for good now has a name of their own in the playtest log, "Regular.Stopped", instead of an event number.
 - A damaged save can't slip impossible numbers into the game any more. Cash, a time or a count at the very top of its range used to load as good, then overflow on the next sale or hour, and a plant with a near-endless amount of water stopped being a number as it grew, so the game wrote a save it then refused to load. Every saved number now has a limit far past anything a real run can reach.
 - A garbled day, customer or bill in a save is refused with a message and the save left as it is, instead of quietly becoming a fresh one. The same goes for a cash jar, orders, bills, pot, tray or scale whose bytes belong to something else.
 - Deleting the save for a new run can't leave a damaged one behind any more. If another program had one of the save's files open, the game deleted the others anyway, and the next start said the save was damaged and refused to save. Now it stops at the first file it can't delete, the old run still loads, and you can delete it again.

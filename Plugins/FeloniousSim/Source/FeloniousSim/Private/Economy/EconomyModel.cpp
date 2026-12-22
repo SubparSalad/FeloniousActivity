@@ -153,6 +153,17 @@ namespace EconomySim
 			return StartOfDay(Bill.NextDueDay - 1) + Setup.Rules.WakeUpHour * MinutesPerHour;
 		}
 
+		FEvent ReminderFor(const FEconomy& Economy, const FSetup& Setup, int Bill)
+		{
+			FEvent Event;
+			Event.Type = EEventType::RentReminder;
+			Event.Minute = Economy.Minute;
+			Event.Bill = Bill;
+			Event.Amount = Setup.Bills[static_cast<size_t>(Bill)].Amount;
+			Event.Line = ELine::RentReminder;
+			return Event;
+		}
+
 		bool HasOpenOrder(const FEconomy& Economy, int Customer)
 		{
 			for (const FOrder& Order : Economy.Orders)
@@ -652,7 +663,6 @@ namespace EconomySim
 
 	FEconomy NewEconomy(const FSetup& Setup, FMinute StartMinute, std::uint64_t Seed, FEvents& OutEvents)
 	{
-		(void)OutEvents; // nothing happens at the very start yet; kept so every call reads the same
 		FEconomy Economy;
 		Economy.Minute = std::max<FMinute>(0, StartMinute);
 		Economy.Cash = std::max<FCents>(0, Setup.Rules.StartingCash);
@@ -667,6 +677,12 @@ namespace EconomySim
 		for (size_t Index = 0; Index < Setup.Bills.size(); ++Index)
 		{
 			Economy.Bills[Index].NextDueDay = Setup.Bills[Index].FirstDueDay;
+			// A bill due tomorrow, in a run that starts at or after the reminder's time:
+			// the clock never passes that minute, so the reminder comes now.
+			if (Economy.Bills[Index].NextDueDay == DayOf(Economy.Minute) + 1 && ReminderMinute(Setup, Economy.Bills[Index]) <= Economy.Minute)
+			{
+				OutEvents.push_back(ReminderFor(Economy, Setup, static_cast<int>(Index)));
+			}
 		}
 		SetPricePerGram(Economy, Setup, Setup.Rules.StartingPricePerGram);
 		Economy.Today.Day = DayOf(Economy.Minute);
@@ -718,13 +734,7 @@ namespace EconomySim
 				const FMinute Reminder = ReminderMinute(Setup, Economy.Bills[static_cast<size_t>(Index)]);
 				if (Reminder > Previous && Reminder <= Economy.Minute && Economy.Bills[static_cast<size_t>(Index)].NextDueDay > 1)
 				{
-					FEvent Event;
-					Event.Type = EEventType::RentReminder;
-					Event.Minute = Economy.Minute;
-					Event.Bill = Index;
-					Event.Amount = Setup.Bills[static_cast<size_t>(Index)].Amount;
-					Event.Line = ELine::RentReminder;
-					OutEvents.push_back(Event);
+					OutEvents.push_back(ReminderFor(Economy, Setup, Index));
 				}
 			}
 			if (Economy.Minute == Midnight)
