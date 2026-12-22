@@ -47,12 +47,22 @@ trap 'rm -rf "$BUILD_DIR"' EXIT
 # which moves the last digit of a height or a weight, and then a week played in the
 # game doesn't replay the same here. Every script that builds the models uses it.
 MODEL_FLAGS=(-std=c++20 -O2 -ffp-contract=off -Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wundef -Werror -fno-exceptions -fno-rtti)
-TEST_FLAGS=(-std=c++20 -O2 -ffp-contract=off -Wall -Wextra -Werror)
+# The tests themselves are built without optimizing (-O0). Optimized, they take ten times as
+# long to build as the models do, which was most of the time this took.
+TEST_FLAGS=(-std=c++20 -O0 -ffp-contract=off -Wall -Wextra -Werror)
 INCLUDES=(-I "$SIM/Source/FeloniousSim/Public" -I "$SIM/Tests")
+CORES="$(nproc)"
+
+# build <folder> <flags>: builds every file it is given a name for, one for each processor core at a time.
+build() {
+  local Folder="$1"
+  shift
+  xargs -P "$CORES" -I{} "$CXX" "$@" "${INCLUDES[@]}" -c "$Folder/{}.cpp" -o "$BUILD_DIR/{}.o"
+}
 
 echo "Building with $("$CXX" --version | head -n 1)..."
 # The models and the save code, built exactly as Unreal builds them.
-MODEL_OBJECTS=()
+MODELS=()
 for Model in Growing/PlantModel Growing/StrainGenetics Growing/GrowRoom Growing/GrowProblems Crafting/CraftModel Crafting/CraftTrail Crafting/RecipeLearning Crafting/RecipeNotebook Storage/StashModel Nerve/NerveModel Economy/CashBricks Economy/PreRolls Economy/EconomyModel Economy/RegularsModel Heat/HeatModel \
   Laundering/LaunderingModel Crew/CrewModel Case/CaseModel Custody/CustodyModel Custody/CustodyPast Custody/CaughtKeeps Road/RoadModel Road/RoadCase Rivals/RivalModel Rivals/RivalStreet \
   Hallway/HallwayModel Hallway/HallwayEconomy \
@@ -60,9 +70,10 @@ for Model in Growing/PlantModel Growing/StrainGenetics Growing/GrowRoom Growing/
   Saving/SaveFields Saving/SaveStore Saving/SaveSections Saving/EconomySaveSections Saving/HeatSaveSections Saving/GrowRoomSaveSections \
   Saving/ProductSaveSections Saving/RegularsSave Saving/PlayerSaveSections Saving/GearSaveSections \
   Saving/BankSaveSections Saving/BrickSaveSections Saving/PreRollSaveSections Saving/CaseSaveSections Saving/CrewSaveSections Saving/CustodySaveSections Saving/RoadSaveSections Saving/RivalSaveSections Playtest/SessionLog; do
-  "$CXX" "${MODEL_FLAGS[@]}" "${INCLUDES[@]}" -c "$SIM/Source/FeloniousSim/Private/$Model.cpp" -o "$BUILD_DIR/$(basename "$Model").o"
-  MODEL_OBJECTS+=("$BUILD_DIR/$(basename "$Model").o")
+  MODELS+=("$Model")
+  mkdir -p "$BUILD_DIR/$(dirname "$Model")"
 done
+printf '%s\n' "${MODELS[@]}" | build "$SIM/Source/FeloniousSim/Private" "${MODEL_FLAGS[@]}"
 # The column checks are shared with Unreal too, so they get the strict build as well.
 printf '%s\n' '#include "Growing/PlantModelColumns.h"' '#include "Growing/StrainGeneticsColumns.h"' '#include "Growing/GrowRoomColumns.h"' '#include "Crafting/CraftModelColumns.h"' '#include "Heat/HeatModel.h"' \
   '#include "Case/CaseModel.h"' '#include "Crew/CrewModel.h"' '#include "Custody/CustodyModel.h"' '#include "Road/RoadModel.h"' '#include "Rivals/RivalModel.h"' '#include "Progression/SkillModelColumns.h"' '#include "Gear/GearModelColumns.h"' \
@@ -77,23 +88,42 @@ printf '%s\n' '#include "Growing/PlantModelColumns.h"' '#include "Growing/Strain
   '  CustodySim::ValidateData(CustodySim::FData{}, Count); RoadSim::ValidateData(RoadSim::FData{}, Count); RivalSim::ValidateData(RivalSim::FData{}, Count); return N > 0 ? 0 : 1; }' \
   > "$BUILD_DIR/ColumnsCheck.cpp"
 "$CXX" "${MODEL_FLAGS[@]}" "${INCLUDES[@]}" -fsyntax-only "$BUILD_DIR/ColumnsCheck.cpp"
-# The test files are the slow part of the build, so they compile side by side.
-# They link in this order, which is the order they run: each model's own tests
+# They link in this order, which is the order they are shown in: each model's own tests
 # first, then the playthroughs of version one's week and the full demo's 14 days.
 TEST_FILES=(PlantModelTests StrainGeneticsTests GrowRoomTests SaveTests SaveFaultTests GrowRoomSaveTests HeatModelTests HeatSaveTests ProductSaveTests PlayerSaveTests GearSaveTests BankSaveTests BrickSaveTests PreRollSaveTests CaseSaveTests CrewSaveTests CustodySaveTests RoadSaveTests RivalSaveTests SaveCoverageTests SaveRangesTests SaveFixtureTests EconomyModelTests EconomySaveTests CraftModelTests CraftTrailTests RecipeLearningTests RecipeNotebookTests StashModelTests NerveModelTests CashBricksTests PreRollTests LaunderingModelTests RegularsModelTests CaseModelTests HallwayModelTests SkillModelTests GearModelTests HomemadeGearTests ScaleDriftTests CrewModelTests CustodyModelTests CaughtKeepsTests RoadModelTests RivalModelTests SaveStressTests SessionLogTests WeekPlaythroughTests DemoPlaythroughTests WholeGameTests TestMain)
-PIDS=()
-for Tests in "${TEST_FILES[@]}"; do
-  "$CXX" "${TEST_FLAGS[@]}" "${INCLUDES[@]}" -c "$SIM/Tests/$Tests.cpp" -o "$BUILD_DIR/$Tests.o" &
-  PIDS+=($!)
+printf '%s\n' "${TEST_FILES[@]}" | build "$SIM/Tests" "${TEST_FLAGS[@]}"
+OBJECTS=()
+for Name in "${MODELS[@]}" "${TEST_FILES[@]}"; do
+  OBJECTS+=("$BUILD_DIR/$Name.o")
 done
-for Pid in "${PIDS[@]}"; do
-  wait "$Pid"
-done
-TEST_OBJECTS=()
-for Tests in "${TEST_FILES[@]}"; do
-  TEST_OBJECTS+=("$BUILD_DIR/$Tests.o")
-done
-"$CXX" "${MODEL_OBJECTS[@]}" "${TEST_OBJECTS[@]}" -o "$BUILD_DIR/sim-tests"
+"$CXX" "${OBJECTS[@]}" -o "$BUILD_DIR/sim-tests"
+
+# Each core picks up the next test, the long playthroughs at the end of the list first.
+# What they print is kept, and shown in the list's order.
+export SIM_REPO_ROOT="$REPO_ROOT"
+COUNT="$("$BUILD_DIR/sim-tests" --count)"
+echo "Running $COUNT tests..."
+mkdir "$BUILD_DIR/out"
+seq "$COUNT" -1 1 | xargs -P "$CORES" -I{} sh -c '"$1/sim-tests" "$2" > "$1/out/$2.txt" 2>&1 || true' sh "$BUILD_DIR" {}
 
 echo
-SIM_REPO_ROOT="$REPO_ROOT" "$BUILD_DIR/sim-tests"
+PASSED=0
+FAILED=()
+for ((Number = 1; Number <= COUNT; ++Number)); do
+  Printed="$(< "$BUILD_DIR/out/$Number.txt")"
+  echo "${Printed%$'\n\n'? of 1 tests passed.}"
+  if [[ "$Printed" == *$'\n1 of 1 tests passed.' ]]; then
+    PASSED=$((PASSED + 1))
+  else
+    [[ "$Printed" == *$'\n0 of 1 tests passed.' ]] || echo "  CRASHED before its end"
+    FAILED+=("${Printed%%$'\n'*}")
+  fi
+done
+
+echo
+if [[ "$PASSED" != "$COUNT" ]]; then
+  echo "These failed. What they found is above, under the same words:"
+  printf '  %s\n' "${FAILED[@]}"
+fi
+echo "$PASSED of $COUNT tests passed."
+[[ "$PASSED" == "$COUNT" ]]
