@@ -378,6 +378,16 @@ design = ["docs/mechanics/06-making-change.md"]
 coming = ["numbers", "code"]
 
 [[system]]
+name = "Cash in bricks"
+about = "Band the cash you're saving with a rubber band: it takes less room and is counted at a glance, until you open it to pay."
+stage = "3"
+version = 3
+design = ["Plugins/FeloniousSim/README.md#how-cash-bricks-work-in-short", "private:crafting"]
+numbers = ["Data/Economy/DT_CashRules.csv"]
+code = ["Economy"]
+tests = ["CashBricksTests.cpp"]
+
+[[system]]
 name = "Skills that grow by doing"
 about = "Eleven skills that tell you more instead of making you stronger."
 stage = "3"

@@ -422,6 +422,29 @@ class WhatTheGameNeeds(Workshop):
         self.replace("Crafting/DT_StashRules.csv", "\nDemo,", "\nDemos,")
         self.assert_says("Data/Crafting/DT_StashRules.csv", "needs a row named Demo", count=1)
 
+    def test_cash_bricks(self):
+        cash, recipes, stash = "Economy/DT_CashRules.csv", "Crafting/DT_Recipes.csv", "Crafting/DT_StashRules.csv"
+        for table, row, column, value, where, says in (
+                (cash, "Demo", "Version", "4", "Demo, column Version", "Band_Cash arrives in version 3. Put 3"),
+                (cash, "Demo", "BrickLitersPer1000USD", "0.12", "Demo, column BrickLitersPer1000USD", "0.12 loose (DT_StashRules)"),
+                (stash, "Demo", "LitersPer1000USD", "0.05", "Demo, column BrickLitersPer1000USD", "0.05 loose (DT_StashRules)"),
+                (cash, "Demo", "CountMinutesPerBrick", "2", "Demo, column CountMinutesPerBrick", "takes 2 minutes loose"),
+                (recipes, "Band_Cash", "Input1Amount", "10", "Demo, column CountMinutesPerBrick", "takes 0.2 minutes loose"),
+                (recipes, "Band_Cash", "Input1", "SmallBox", "Band_Cash, column Input1", "Put LooseCash")):
+            with self.subTest(table=table, column=column, value=value):
+                path = self.root / "Data" / table
+                was = path.read_text(encoding="utf-8")
+                self.set_cell(table, row, column, value)
+                self.assert_says(f"Row {where}: ", says, count=1)
+                path.write_text(was, encoding="utf-8")
+
+    def test_cash_bricks_without_their_rules_or_their_recipe(self):
+        self.replace("Economy/DT_CashRules.csv", "\nDemo,", "\nDemos,")
+        self.replace("Crafting/DT_Recipes.csv", "\nBand_Cash,", "\nBand_Money,")
+        self.replace("Crafting/DT_RecipeSteps.csv", ",3,Band_Cash,", ",3,Band_Money,")
+        self.replace("Crafting/DT_RecipeLearning.csv", ",3,Band_Cash,", ",3,Band_Money,")
+        self.assert_says("Data/Economy/DT_CashRules.csv", "needs a row named Demo", "Data/Crafting/DT_Recipes.csv", "needs a recipe named Band_Cash", count=2)
+
     def test_a_row_version_one_cant_do_without(self):
         # Nothing else in the tables points at it, and after a commit git doesn't miss it either.
         self.replace("Economy/DT_Bills.csv", "Rent,1,", "Rents,1,")

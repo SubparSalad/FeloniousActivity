@@ -1,0 +1,2 @@
+Name,Version,BrickLitersPer1000USD,CountMinutesPer1000USD,CountMinutesPerBrick,Notes
+Demo,3,0.06,20,0.2,"Cash banded into bricks (C20) and counting it by hand (#69). A banknote is about 1.1 cubic centimeters, so $1,000 in twenties, squared up and banded, is about 60 ml. What loose cash takes is LitersPer1000USD in Crafting/DT_StashRules. A brick goes from the loose number to this one with its finish."
