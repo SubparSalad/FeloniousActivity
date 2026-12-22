@@ -1,0 +1,11 @@
+Name,Release,DisplayName,Weight,VisitsPercent,HeardFrom,HeardLine,RoomLooks,Notes
+Ordinary,Stage3,An ordinary week,50,100,None,"","The usual faces at the usual hours.","About half of all weeks."
+BoilerOut,Stage3,No hot water at the Towers,5,135,Caretaker,"Boiler comes out Monday. Two hundred apartments and not a drop of hot water. You won't have a machine free.","A line at the door by nine.","Every machine is running, so there's little to hide behind. The week to order no soap."
+StomachBug,Stage3,A stomach bug,5,120,NightNurse,"It's going round the wards, so it's going round the town. Expect sheets.","Sheets. Everybody has sheets. Nobody looks well.",
+StreetFair,Stage3,The street fair,4,118,MarketCook,"Fair's next week. Everyone comes hungry and goes home wearing it.","Mustard, mostly.",
+NewTerm,Stage3,The college is back,4,125,NightStudent,"New term Monday. Six hundred grown adults about to learn what one red sock does.","Pink shirts, and a young man reading the back of a soap box.","College, not school: everyone here is an adult."
+Rain,Stage3,Rain all week,7,112,None,"The radio says rain until Friday. Then it says more rain.","Every dryer going, and the windows steamed white.",
+Heatwave,Stage3,A heatwave,6,84,None,"The radio says a hundred by Thursday.","The whole block's laundry is hanging out of its windows. Two people in the chairs, for the fan.",
+StreetWorks,Stage3,The street is dug up,6,76,BusDriver,"They're digging up Laundry corner from Monday. I go round by the river. So will everybody.","A trench, a plank and one determined woman with a cart.","Fewer people to point at, so less to hide. A shop that is usually full can hide something again."
+HolidayWeek,Stage3,A holiday,5,74,ChoirTenor,"Quiet one coming. Half the town's at its sister's.","Paper chains, and nobody under them.",
+Payday,Stage3,Payday,8,108,None,"It's the end of the month. Lorna puts out the good chairs.","People doing two loads who usually do one.",

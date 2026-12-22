@@ -102,7 +102,7 @@ The rules, all checked by `Tools/check-data.py`:
 
 - **Nothing waits on grinding alone.** A thing reachable only by practice fails the check.
 - **The player is told.** Every practice route has a milestone row whose text the player reads when they reach the level.
-- **One price for one thing.** Equipment and fronts bought outright take their price from `DT_Equipment` and `Data/Money/DT_FrontTypes`, not from here. The stage 3 front is the money design's laundromat.
+- **One price for one thing.** Equipment and fronts bought outright take their price from `DT_Equipment` and `Data/Money/DT_FrontTypes`, not from here. The stage 3 front is the [laundromat](fronts.md).
 - **Money has a color.** A cost says whether it takes dirty money, clean money or either. Spending dirty money above your Cover (economy design) feeds lifestyle heat, so the cheap route is often the loud one.
 
 ### Contacts

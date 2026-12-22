@@ -1,0 +1,30 @@
+Name,Release,Speaker,Moment,Line,Notes
+Lorna_HonestQuiet_1,Stage3,Lorna,HonestQuiet,"That's about what I counted.",
+Lorna_HonestQuiet_2,Stage3,Lorna,HonestQuiet,"Quiet one. We've had quieter. We had a flood once.",
+Lorna_HonestQuiet_3,Stage3,Lorna,HonestQuiet,"It's an honest page, that. Thin, but honest.",
+Lorna_HonestBusy_1,Stage3,Lorna,HonestBusy,"I had to ask a man to stand up so I could mop. Standing room!",
+Lorna_HonestBusy_2,Stage3,Lorna,HonestBusy,"I haven't seen a page like that since my knees worked.",
+Lorna_HonestBusy_3,Stage3,Lorna,HonestBusy,"You did that. I just want you to know that I know that.",
+Lorna_Under_1,Stage3,Lorna,Under,"Better than it felt. Good.","Up to half of what the week could hide."
+Lorna_Under_2,Stage3,Lorna,Under,"The drop-offs do add up, don't they.",
+Lorna_Under_3,Stage3,Lorna,Under,"I'd have said a bit less. But I nap.",
+Lorna_Edge_1,Stage3,Lorna,Edge,"Huh. Must have been the evenings.","The rest of the way to the line."
+Lorna_Edge_2,Stage3,Lorna,Edge,"Well. I wasn't here the whole time, was I.",
+Lorna_Edge_3,Stage3,Lorna,Edge,"That's every last thing this place could do. Isn't it.",
+Lorna_Over_1,Stage3,Lorna,Over,"I was here, hon. It wasn't that week.","Past the line. The letter is already in the mail."
+Lorna_Over_2,Stage3,Lorna,Over,"Who were they, then? I'd have liked to meet them.",
+Lorna_Over_3,Stage3,Lorna,Over,"She reads it twice and gives you back your own pen.",
+Lorna_FarOver_1,Stage3,Lorna,FarOver,"She closes the book and puts the kettle on.","More than twice what the week could hide."
+Lorna_FarOver_2,Stage3,Lorna,FarOver,"She doesn't say anything. She counts the chairs. There are twelve.",
+Lorna_NoPage_1,Stage3,Lorna,NoPage,"You weren't in, so I wrote what was in the coin boxes. Is that right?",
+Lorna_Soap_1,Stage3,Lorna,SoapPile,"I can't get to the mop for soap.","More spare boxes in the back than DT_FrontVisitRules allows."
+Lorna_BestWeek_1,Stage3,Lorna,BestWeek,"I've put it in a frame. Don't be shy about it.","A new best honest week goes on the wall. It is also the most the shop could ever explain."
+Lorna_Asked_1,Stage3,Lorna,Asks,"I'm going to ask you one thing, once. Is that soap for washing?","One scene, late in stage 3: tell her, don't, or say you'd like not to answer."
+Letter_Routine_1,Stage3,Letter,LetterRoutine,"The Office of Small Takings visits every business from time to time. This is a time. Mr. Ledbetter will call within three days. Please do not go to any trouble.",
+Letter_Audit_1,Stage3,Letter,LetterAudit,"Dear proprietor. The Office has read your recent pages with interest. Mr. Ledbetter will call within three days, and will bring his own laundry.",
+Ledbetter_Arrives_1,Stage3,Ledbetter,Arrives,"Don't get up. I'm only here to do my whites.",
+Ledbetter_Arrives_2,Stage3,Ledbetter,Arrives,"I like to see a place at work. Which one is good? They're never all good.",
+Ledbetter_Fold_1,Stage3,Ledbetter,Folds,"Would you? My arms aren't what they were.",
+Ledbetter_InOrder_1,Stage3,Ledbetter,InOrder,"In order. Do you know how rarely I get to write that?",
+Ledbetter_Noted_1,Stage3,Ledbetter,Noted,"Noted. It isn't a bad word. It's only a word that keeps.",
+Ledbetter_OffDuty_1,Stage3,Ledbetter,OffDuty,"It's Saturday. I'm nobody on a Saturday. Is that one free?","Once the shop is three quarters full and he has written In order twice, he comes on his own time."

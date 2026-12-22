@@ -1,0 +1,13 @@
+Name,Release,DisplayName,FoundIn,Regular,WordIfReturned,CashIfKeptUSD,FindText,ReturnText,Notes
+OddSock,Stage3,One sock,Drain,None,0,0,"One sock. Left. It has been in there for years.","You pin it to the board with the others.","The only find that repeats. The board fills up."
+Ring,Stage3,A wedding ring,Drain,NightNurse,4,60,"Gold, plain, and engraved inside: O and D, 2011.","She doesn't say anything. Then she says all of it.","Keeping it is $60 at a pawn shop. She keeps asking if anybody has seen it."
+CleanTwenty,Stage3,A twenty,Dryer,None,0,20,"Twenty dollars, warm and very clean.","","The first clean money you make here. You can tell people that."
+RunnyTwenty,Stage3,A twenty that ran,Pocket,None,0,0,"Another twenty. This one bled blue all over a pillowcase.","","A fake: the ink doesn't survive a wash. Tobes got three like it from a car wash."
+Teeth,Stage3,Teeth,Drain,BusDriver,2,0,"Teeth. An upper set.","He puts them in right there and tells you a joke.",
+Harmonica,Stage3,A harmonica,CoinSlot,ChoirTenor,2,5,"How. How did a harmonica get in there.","He plays you something. It bubbles.",
+HouseKey,Stage3,A house key,CoinSlot,None,2,0,"Somebody tried to pay with a house key.","A week later the board says THANK YOU in lipstick.",
+Letter,Stage3,A letter,Pocket,None,1,0,"The ink ran. It says I never, and then it's just blue.","You hang it on the board to dry. On Friday it's gone.",
+PressersTicket,Stage3,A dry cleaning ticket,Pocket,None,0,0,"Marsh & Daughter, number 114. On the back, in neat capitals: YOUR FLOOR IS IMPROVING.","","Billie Marsh has been in. Only while the Pressers know your name."
+Photo,Stage3,A photo strip,Dryer,MarketCook,1,0,"Four pictures of a man making the same face with four different hats.","He looks at it for a long time. He takes it.",
+Marble,Stage3,A marble,CoinSlot,None,0,0,"A marble, dead center, like it was aiming.","","It rolls to the lowest corner of the floor. Now you know which corner that is."
+Badge,Stage3,A name badge,Dryer,None,0,0,"HELLO MY NAME IS. The rest melted.","",
