@@ -209,9 +209,13 @@ namespace RoadSim
 				}
 				for (int Reason = 0; Reason < ReasonCount; ++Reason)
 				{
-					OutEnd.Ticket += (Stop.OnTicket & Bit(static_cast<EReason>(Reason))) != 0 ? Data.Reasons[Reason].Ticket : 0;
+					const std::uint32_t ReasonBit = Bit(static_cast<EReason>(Reason));
+					if ((Stop.OnTicket & ReasonBit) != 0 && Data.Reasons[Reason].Ticket > 0)
+					{
+						OutEnd.Ticket += Data.Reasons[Reason].Ticket;
+						OutEnd.OnTicket |= ReasonBit;
+					}
 				}
-				OutEnd.OnTicket = Stop.OnTicket;
 				if (Stop.bSuspect && Search != ESearch::None)
 				{
 					OutEnd.bClears = true;
@@ -246,11 +250,15 @@ namespace RoadSim
 
 	FRoad NewRoad(const FData& Data, std::uint64_t Seed, FMinute Minute)
 	{
+		// The game hands the run's one seed to every system. The road starts its stream from
+		// a number of its own, as heat, the case file and the regulars' memory do, or the
+		// officers would follow the selling model's dice roll for roll.
+		constexpr std::uint64_t RoadStream = 0x589965CC75374CC3ull;
 		FRoad Road;
 		if (Data.Rules.bEnabled)
 		{
 			Road.Minute = Minute;
-			Road.RandomState = Seed;
+			Road.RandomState = Seed ^ RoadStream;
 		}
 		return Road;
 	}
@@ -387,7 +395,7 @@ namespace RoadSim
 		else if (Row.Kind == EKind::Paper && bTagDue)
 		{
 			const FMinute From = Found->TagUntil > Road.Minute ? Found->TagUntil : Road.Minute;
-			Found->TagUntil = From + Days(RenewedTagDays);
+			Found->TagUntil = From + Days(Data.Rules.TagRenewDays);
 			Found->bInYourName = true;
 		}
 		else

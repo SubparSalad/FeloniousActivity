@@ -60,7 +60,7 @@ One case at the Halcyon, played alone from the other side of the door (L30): you
 
 *Months 16 to 26.*
 
-One small neighborhood with your home (#156), residents with routines, needs and memory (#8, #21, #242), the phone hub (#157), drying and packaging (#16, #17), one front business (#29), one car (#50), your ledger (#228), a home base room for following the news (#252), a start at 18 with one background (#82), character creation so each player picks their own name and look, a guided first hour (#217), and co-op for up to 4 players with saves that hold (#95, #223).
+One small neighborhood with your home (#156), residents with routines, needs and memory (#8, #21, #242), the phone hub (#157), drying and packaging (#16, #17), one front business (#29), [deliveries and one car](vehicles.md) (#50), your ledger (#228), a home base room for following the news (#252), a start at 18 with one background (#82), character creation so each player picks their own name and look, a guided first hour (#217), and co-op for up to 4 players with saves that hold (#95, #223).
 
 One rival crew sells there too (#203): the Pressers, a quiet crew who compete for your customers with good service, words and small moves. No threats for money, no robberies and no violence in this stage. It adds 3 to 4 build weeks, in three parts: customers who choose between you, the first notice and warning, then the small moves and a deal to leave each other alone. The [rivals design](rivals.md) has a test for each part. If this stage runs late, build only the first.
 

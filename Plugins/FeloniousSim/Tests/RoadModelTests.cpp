@@ -655,6 +655,9 @@ SIM_TEST("know why you were stopped: the right answer calms the officer and may 
 	const FStopEnd Quiet = Say({}, Unsure);
 	EXPECT_TRUE(!Quiet.bWarning && Quiet.Ticket == Phone, "\"no idea\" is an ordinary ticket");
 	const FStopEnd Told = Say({ "Why_NameIt", "Where_Home", "Look_No", EReason::Speeding }, Admitted);
+	FRoad Late = RoadWith(Data, "Sedan_Dealer", Car, At(1, Midnight));
+	const FStopEnd Hour = StopFor(Late, Data, Passing(Car), FLoad{});
+	EXPECT_TRUE(Hour.Reason == EReason::LateNight && Hour.Ticket == 0 && Hour.OnTicket == 0, "being out late isn't on any ticket");
 	EXPECT_TRUE(!Told.bWarning && Told.Ticket == Phone + Speed && Told.OnTicket == (Bit(EReason::PhoneAtWheel) | Bit(EReason::Speeding)),
 		"\"the speeding?\" is two tickets: they hadn't noticed that");
 	const FStopEnd Missed = Say({ "Why_NameIt", "Where_Home", "Look_No", EReason::BrokenTailLight }, Wrong);
@@ -1098,7 +1101,7 @@ SIM_TEST("the tag: your phone says so a few days before it runs out, then every 
 	FCents Cost = 0;
 	int Minutes = 0;
 	EXPECT_TRUE(Fix(Road, Data, Car, EReason::ExpiredTag, Cost, Minutes) == EResult::Done && Cost == 85 * Dollar && Minutes == 60, "the county office");
-	EXPECT_TRUE(Edit(Road, Car).bInYourName && Edit(Road, Car).TagUntil == Road.Minute + static_cast<FMinute>(RenewedTagDays) * MinutesPerDay,
+	EXPECT_TRUE(Edit(Road, Car).bInYourName && Edit(Road, Car).TagUntil == Road.Minute + static_cast<FMinute>(Data.Rules.TagRenewDays) * MinutesPerDay,
 		"a year, in your name");
 	EXPECT_TRUE(Fix(Road, Data, Car, EReason::ExpiredTag, Cost, Minutes) == EResult::NothingToFix && Cost == 0, "nobody pays twice");
 	Events.clear();
@@ -1108,7 +1111,7 @@ SIM_TEST("the tag: your phone says so a few days before it runs out, then every 
 	FRoad Early = RoadWith(Data, "Sedan_Private", Car, At(1, Noon));
 	const FMinute Bought = Edit(Early, Car).TagUntil;
 	EXPECT_TRUE(Fix(Early, Data, Car, EReason::ExpiredTag, Cost, Minutes) == EResult::Done, "you can do it the day you buy the car");
-	EXPECT_TRUE(Edit(Early, Car).TagUntil == Bought + static_cast<FMinute>(RenewedTagDays) * MinutesPerDay, "and lose none of the days it had left");
+	EXPECT_TRUE(Edit(Early, Car).TagUntil == Bought + static_cast<FMinute>(Data.Rules.TagRenewDays) * MinutesPerDay, "and lose none of the days it had left");
 	int Dealer = 0;
 	FRoad Paid = RoadWith(Data, "Sedan_Dealer", Dealer);
 	EXPECT_TRUE(Fix(Paid, Data, Dealer, EReason::ExpiredTag, Cost, Minutes) == EResult::NothingToFix, "a dealer's car needs no paperwork");
@@ -1265,6 +1268,314 @@ SIM_TEST("orders are kept apart: one number once at a time, nonsense refused, a 
 }
 
 // ---------------------------------------------------------------------------
+// Saves, clocks and nonsense
+
+SIM_TEST("one call for a month gives the same road as a call every few minutes, the same seed gives the same story, and a copy plays on exactly like the original")
+{
+	const FData& Data = Stage3();
+	// Two cars whose tags run out, and a book of orders nobody turns up for.
+	int Car = 0;
+	FRoad Jump = RoadWith(Data, "Sedan_Private", Car, At(1, 7) + 13);
+	Buy(Jump, Data, "Sedan_Private");
+	for (int Order = 1; Order <= 30; ++Order)
+	{
+		AddDelivery(Jump, Data, Order, Order % 6, 1, At(1 + Order % 20, 9 + Order % 11, Order), 1.f + static_cast<float>(Order % 4));
+	}
+	FRoad Steps = Jump;
+	FEvents JumpEvents;
+	FEvents StepEvents;
+	AdvanceTo(Jump, Data, At(31), JumpEvents);
+	while (Steps.Minute < At(31))
+	{
+		AdvanceTo(Steps, Data, std::min<FMinute>(Steps.Minute + 17, At(31)), StepEvents);
+	}
+	EXPECT_TRUE(JumpEvents.size() > 90 && Describe(JumpEvents) == Describe(StepEvents) && Describe(Jump) == Describe(Steps), "one jump and 17 minutes at a time agree");
+
+	// A month of driving badly, with every choice made by the test's own dice.
+	const auto Play = [&Data](FRoad& Road, int Vehicle, FMinute Until, std::uint64_t Choices)
+	{
+		FDice Dice{ Choices };
+		FEvents Events;
+		std::string Text;
+		while (Road.Minute < Until)
+		{
+			AdvanceTo(Road, Data, Road.Minute + 60 + Dice.Below(400), Events);
+			Drive(Road, Data, Driver, Vehicle, 4000.f, Events);
+			FSeen Seen = OnThePhone(Vehicle);
+			Seen.bSpeeding = Dice.Roll(0.5);
+			Seen.bSuspect = Dice.Roll(0.3);
+			if (MeetPatrol(Road, Data, Driver, Seen))
+			{
+				const FStopEnd End = Finish(Road, Data, Carry(Dice.Roll(0.2) ? EPlace::Loose : EPlace::Trunk, 10.f), { "Why_NameIt", "Where_Home", "Look_No", EReason::PhoneAtWheel });
+				Text += std::to_string(static_cast<int>(End.Reason)) + "/" + std::to_string(static_cast<int>(End.Search)) + "/" + std::to_string(End.Ticket) + ";";
+			}
+		}
+		return Text + Describe(Events) + Describe(Road);
+	};
+	const auto Story = [&](std::uint64_t Seed)
+	{
+		int Vehicle = 0;
+		FRoad Road = RoadWith(Data, "Sedan_Private", Vehicle, At(1, 7), Seed);
+		return Play(Road, Vehicle, At(31), 4);
+	};
+	EXPECT_TRUE(Story(77) == Story(77), "the same seed and the same choices");
+	EXPECT_TRUE(Story(77) != Story(78), "another seed tells another story");
+
+	FRoad Road = RoadWith(Data, "Sedan_Private", Car, At(1, 7), 5);
+	Play(Road, Car, At(11), 6);
+	MeetPatrol(Road, Data, Driver, OnThePhone(Car)); // perhaps saved in the middle of a stop
+	FRoad Copy;
+	std::memcpy(static_cast<void*>(&Copy), static_cast<const void*>(&Road), sizeof Road); // the way a save will
+	EXPECT_TRUE(Play(Road, Car, At(40), 8) == Play(Copy, Car, At(40), 8), "a reload can't re-roll a stop or a tail light");
+}
+
+SIM_TEST("nonsense in, nothing broken: time backwards, players and cars that aren't there, distances and loads that aren't numbers")
+{
+	const FData& Data = RoadLoad("Update1").Data;
+	const float Not = std::numeric_limits<float>::quiet_NaN();
+	const float Endless = std::numeric_limits<float>::infinity();
+	int Car = 0;
+	FRoad Road = RoadWith(Data, "Sedan_Dealer", Car, At(10));
+	const std::string Before = Describe(Road);
+	FEvents Events;
+	FStopEnd End;
+	FCents Cost = 0;
+	int Minutes = 0;
+	AdvanceTo(Road, Data, At(2), Events);
+	EXPECT_TRUE(Road.Minute == At(10) && Events.empty(), "time doesn't run backwards");
+	for (const int Player : { -1, MaxPlayers, 99 })
+	{
+		EXPECT_TRUE(!MeetPatrol(Road, Data, Player, OnThePhone(Car)) && ReasonsNow(Road, Data, Player, OnThePhone(Car)) == 0, "nobody there to stop");
+		EXPECT_TRUE(LeaveHome(Road, Data, Player) == EResult::NotNow && ComeHome(Road, Data, Player, false).Result == EResult::NotNow, "nobody to leave home");
+		EXPECT_TRUE(OfficerArrives(Road, Data, Player, FLoad{}, false, End) == EResult::NotNow
+			&& Answer(Road, Data, Player, 0, EReason::Count, 0, FLoad{}, End) == EResult::NotNow, "nobody to ask");
+	}
+	for (const int Vehicle : { 0, -3, 99 })
+	{
+		EXPECT_TRUE(Drive(Road, Data, Driver, Vehicle, 100.f, Events) == EResult::NoSuchVehicle && Fix(Road, Data, Vehicle, EReason::ExpiredTag, Cost, Minutes) == EResult::NoSuchVehicle
+			&& RemoveVehicle(Road, Data, Vehicle) == EResult::NoSuchVehicle && WrongWith(Road, Data, Vehicle) == 0, "no such car");
+	}
+	for (const float Meters : { Not, Endless, -Endless, -500.f })
+	{
+		EXPECT_TRUE(Drive(Road, Data, Driver, Car, Meters, Events) == EResult::Done, "a drive of no distance");
+	}
+	EXPECT_TRUE(Fix(Road, Data, Car, EReason::Count, Cost, Minutes) == EResult::NothingToFix && Fix(Road, Data, Car, static_cast<EReason>(200), Cost, Minutes) == EResult::NothingToFix,
+		"nothing by that name to fix");
+	EXPECT_TRUE(Describe(Road) == Before && Events.empty(), "and none of it left a mark");
+	EXPECT_TRUE(RoomGrams(Data, EPlace::Count, 0) == 0.f && RoomGrams(Data, EPlace::Trunk, 99) == 0.f && RoomGrams(Data, EPlace::Trunk, -7) == 0.f, "no room in places that aren't there");
+	EXPECT_TRUE(AddDelivery(Road, Data, 3, 0, 1, std::numeric_limits<FMinute>::max(), 2.f) == EResult::NotNow
+		&& AddDelivery(Road, Data, 3, 0, 1, std::numeric_limits<FMinute>::min(), 2.f) == EResult::NotNow && AddDelivery(Road, Data, 3, 0, 1, At(11), Endless) == EResult::NotNow,
+		"no windows at the end of time");
+
+	// Loads that aren't numbers, or below nothing, at every kind of stop.
+	for (const float Grams : { Not, Endless, -Endless, -5.f, 1.0e30f })
+	{
+		for (int Place = 0; Place < PlaceCount; ++Place)
+		{
+			FLoad Load = Carry(static_cast<EPlace>(Place), Grams, Grams);
+			Load.At[Place].Cash = -500 * Dollar;
+			EXPECT_TRUE(std::isfinite(SmellAtWindow(Data, Load, true)) && SmellAtWindow(Data, Load, true) >= 0.f, "smell stays a number");
+			for (const char* Look : { "Look_Yes", "Look_No" })
+			{
+				int Vehicle = 0;
+				FRoad Street = RoadWith(Nosy(Data), "Sedan_Dealer", Vehicle);
+				const FStopEnd Stop = StopFor(Street, Nosy(Data), OnThePhone(Vehicle), Load, { "Why_NoIdea", "Where_Home", Look });
+				EXPECT_TRUE(std::isfinite(Stop.Grams) && Stop.Grams >= 0.f && Stop.Cash >= 0 && Stop.Ticket >= 0, "and so does what police take");
+				CaseSim::FCase Case = NewFile();
+				TellCase(Case, Police(), Stop);
+				EXPECT_TRUE(std::isfinite(CaseSim::Strength(Case, Police())), "and so does the case");
+			}
+		}
+	}
+	for (const float Bad : { Not, Endless, -Endless, -4.f, 0.f })
+	{
+		EXPECT_TRUE(std::isfinite(PatrolsMet(Data, Bad, 100.f, 12.f)) && std::isfinite(PatrolsMet(Data, 4.f, Bad, 12.f)) && std::isfinite(PatrolsMet(Data, 4.f, 100.f, Bad)), "patrols stay a number");
+		const float Chance = StopChance(Data, ~0u, Bad, true);
+		EXPECT_TRUE(Chance >= 0.f && Chance <= 1.f, "and chances stay chances");
+	}
+
+	// Switched on with empty tables: a road with nothing on it.
+	FData Empty;
+	Empty.Rules.bEnabled = true;
+	FRoad Bare = NewRoad(Empty, 3, At(1));
+	EXPECT_TRUE(!MeetPatrol(Bare, Empty, Driver, OnThePhone(1)) && AddVehicle(Bare, Empty, 0, Car) == EResult::NoSuchVehicle && PatrolsMet(Empty, 4.f, 100.f, 12.f) == 0.f, "nothing happens on it");
+	AdvanceTo(Bare, Empty, At(30), Events);
+	EXPECT_TRUE(Bare.Minute == At(30) && Events.empty(), "however long you wait");
+}
+
+// ---------------------------------------------------------------------------
+// The rest of the game
+
+namespace
+{
+	// Two weeks of the one-room demo, as text: every order, sale and rent day, and all
+	// its heat, hour by hour. With the road's data, everything a player could do on the
+	// road is tried too, wired up the way stage 3 will wire it: what a stop finds goes
+	// to the same case file.
+	struct FDemoRun
+	{
+		std::string Text;
+		int Stops = 0;
+		int Handed = 0;
+		int RoadEvents = 0;
+		int CaseItems = 0;
+	};
+
+	FDemoRun PlayDemo(const EconomySim::FSetup& Selling, const HeatSim::FData& Heat, const CaseSim::FData& CaseData, const FData* RoadData)
+	{
+		namespace Econ = EconomySim;
+		FDemoRun Run;
+		Econ::FEvents Texts;
+		Econ::FEconomy Economy = Econ::NewEconomy(Selling, Selling.Rules.WakeUpHour * Econ::MinutesPerHour, 7, Texts);
+		HeatSim::FHeat Room = HeatSim::NewHeat(Heat, 7);
+		CaseSim::FCase Case = CaseSim::NewCase(CaseData, 7, You, Home, Economy.Minute);
+		FRoad Road = RoadData != nullptr ? NewRoad(*RoadData, 7, Economy.Minute) : FRoad{};
+		int Car = 0;
+		if (RoadData != nullptr)
+		{
+			AddVehicle(Road, *RoadData, RoadLoad().VehicleRow("Sedan_Private"), Car);
+			LeaveHome(Road, *RoadData, Driver);
+		}
+		const auto Note = [&Run](const std::string& Text) { Run.Text += Text + ";"; };
+		const Econ::FMinute End = Econ::StartOfDay(15) + Selling.Rules.WakeUpHour * Econ::MinutesPerHour;
+		while (Economy.Minute < End)
+		{
+			Econ::FEvents Events;
+			Econ::AdvanceTo(Economy, Selling, Economy.Minute + Econ::MinutesPerHour, Events);
+			FEvents Seen;
+			if (RoadData != nullptr)
+			{
+				AdvanceTo(Road, *RoadData, Economy.Minute, Seen);
+			}
+			// A player who takes every order and hands over the right bag.
+			for (size_t Index = 0; Index < Events.size(); ++Index)
+			{
+				const Econ::FEvent Event = Events[Index];
+				Note(std::to_string(static_cast<int>(Event.Type)) + "@" + std::to_string(Event.Minute) + "=" + std::to_string(Event.Amount));
+				Econ::FEvents More;
+				if (Event.Type == Econ::EEventType::OrderTexted)
+				{
+					Econ::AnswerOrder(Economy, Selling, Event.OrderId, true, More);
+					if (RoadData != nullptr)
+					{
+						AddDelivery(Road, *RoadData, Event.OrderId, 0, 1, Economy.Minute, 3.f);
+						Run.Handed += HandOver(Road, *RoadData, Driver, Event.OrderId) == EArrival::OnTime ? 1 : 0;
+					}
+				}
+				else if (Event.Type == Econ::EEventType::VisitorArrived)
+				{
+					HeatSim::RecordVisitor(Room, Heat, false);
+					const Econ::FOrder* Order = Econ::FindOrder(Economy, Event.OrderId);
+					if (Order != nullptr)
+					{
+						Econ::FBag Bag;
+						Bag.Grams = Selling.PackageSizes[static_cast<size_t>(Order->Package)].Grams;
+						if (Econ::OfferBag(Economy, Selling, Event.OrderId, Bag, More) == Econ::EOfferResult::Haggling)
+						{
+							Econ::AnswerHaggle(Economy, Selling, Event.OrderId, Econ::EHaggleAnswer::MeetInMiddle, More);
+						}
+						HeatSim::RecordSale(Room, Heat, false);
+					}
+				}
+				Events.insert(Events.end(), More.begin(), More.end());
+			}
+			if (RoadData != nullptr)
+			{
+				Drive(Road, *RoadData, Driver, Car, 2000.f, Seen);
+				FSeen Look = OnThePhone(Car);
+				LookUp(Case, CaseData, Road, Look);
+				const int Items = Case.ItemCount;
+				FStopEnd Stop;
+				if (MeetPatrol(Road, *RoadData, Driver, Look))
+				{
+					Stop = Finish(Road, *RoadData, Carry(EPlace::Loose, 20.f));
+				}
+				Run.Stops += Stop.bOver ? 1 : 0;
+				Run.RoadEvents += static_cast<int>(Seen.size());
+				TellCase(Case, CaseData, Stop);
+				Run.CaseItems += Case.ItemCount - Items;
+			}
+			HeatSim::FHourConditions Smelly; // a grow that leaks a little, so there is heat to compare
+			Smelly.SmellInHallway = 2.5f;
+			const HeatSim::FHourReport Hour = HeatSim::AdvanceGameHour(Room, Heat, Smelly);
+			CaseSim::SyncHeat(Case, CaseData, Room.LifetimeAdded, Home);
+			const CaseSim::FHourReport Report = CaseSim::AdvanceGameHour(Case, CaseData);
+			char Line[160];
+			std::snprintf(Line, sizeof Line, "heat %.9g level %d case %.9g items %d", static_cast<double>(Hour.Heat), Hour.Level, static_cast<double>(Report.Strength), Case.ItemCount);
+			Note(Line);
+		}
+		Note("cash " + std::to_string(Economy.Cash));
+		return Run;
+	}
+}
+
+SIM_TEST("the one-room demo plays exactly the same with the road wired in: every order, sale, rent day and point of heat, for both presets")
+{
+	const SimTest::FEconomyData Selling = SimTest::LoadEconomyData(Root() + "/Data", "VersionOne");
+	for (const char* Preset : { "VersionOne", "FullDemo" })
+	{
+		const std::string Name = Preset;
+		const SimTest::FHeatDataLoad Heat = SimTest::LoadHeatData(Root() + "/Data", Preset);
+		const SimTest::FCaseDataLoad CaseData = SimTest::LoadCaseDataForPreset(Root() + "/Data", Preset);
+		const SimTest::FRoadDataLoad Demo = SimTest::LoadRoadDataForPreset(Root() + "/Data", Preset);
+		EXPECT_TRUE(Selling.Problems.empty() && Heat.Problems.empty() && CaseData.Problems.empty() && Demo.Problems.empty(), Name + ": the demo's tables load cleanly");
+		const FDemoRun Plain = PlayDemo(Selling.Setup, Heat.Data, CaseData.Data, nullptr);
+		const FDemoRun Wired = PlayDemo(Selling.Setup, Heat.Data, CaseData.Data, &Demo.Data);
+		EXPECT_TRUE(Plain.Text.size() > 10000, Name + ": the scripted fortnight sells something and makes heat");
+		EXPECT_TRUE(Wired.Text == Plain.Text, Name + ": every order, sale, rent day and point of heat is the same");
+		EXPECT_TRUE(Wired.Stops == 0 && Wired.Handed == 0 && Wired.RoadEvents == 0 && Wired.CaseItems == 0, Name + ": there is no road");
+	}
+	// The comparison can fail: with stage 3's road the same wiring changes the case.
+	const SimTest::FHeatDataLoad Heat = SimTest::LoadHeatData(Root() + "/Data", "FullDemo");
+	const FDemoRun Without = PlayDemo(Selling.Setup, Heat.Data, Police(), nullptr);
+	const FDemoRun With = PlayDemo(Selling.Setup, Heat.Data, Police(), &Stage3());
+	EXPECT_TRUE(With.Stops > 0 && With.Handed > 0 && With.RoadEvents > 0 && With.CaseItems > 0, "in stage 3 the same wiring does something");
+	EXPECT_TRUE(With.Text != Without.Text, "and it shows in the case");
+}
+
+SIM_TEST("bringing orders to people instead of having them knock keeps your own hallway quiet")
+{
+	const SimTest::FHeatDataLoad Heat = SimTest::LoadHeatData(Root() + "/Data", "FullDemo");
+	const auto Fortnight = [&Heat](int Knocks, int Brought)
+	{
+		const FData& Data = Stage3();
+		HeatSim::FHeat Room = HeatSim::NewHeat(Heat.Data, 7);
+		FRoad Road = NewRoad(Data, 7, Room.Minute);
+		FEvents Events;
+		int Order = 1;
+		float Peak = 0.f;
+		while (HeatSim::DayOf(Room.Minute) <= 14)
+		{
+			const int Hour = HeatSim::HourOfDay(Room.Minute);
+			if (Hour == 15)
+			{
+				LeaveHome(Road, Data, Driver);
+				for (int Door = 0; Door < Brought; ++Door, ++Order)
+				{
+					AddDelivery(Road, Data, Order, Door, 1, Road.Minute, 2.f);
+					EXPECT_TRUE(HandOver(Road, Data, Driver, Order) == EArrival::OnTime, "brought to their door");
+				}
+				EXPECT_TRUE(ComeHome(Road, Data, Driver, false).Handed == Brought, "and home again");
+			}
+			if (Hour >= 15 && Hour < 15 + Knocks)
+			{
+				HeatSim::RecordVisitor(Room, Heat.Data, false);
+				HeatSim::RecordSale(Room, Heat.Data, false);
+			}
+			Peak = std::max(Peak, HeatSim::AdvanceGameHour(Room, Heat.Data, HeatSim::FHourConditions{}).Heat);
+			AdvanceTo(Road, Data, Room.Minute, Events);
+		}
+		return Peak;
+	};
+	const float Door = Fortnight(4, 0);
+	const float Both = Fortnight(2, 2);
+	const float Brought = Fortnight(0, 4);
+	std::printf("    a fortnight of four orders a day peaks at %.1f heat at your own door, %.1f half and half, %.1f all brought to them\n",
+		static_cast<double>(Door), static_cast<double>(Both), static_cast<double>(Brought));
+	EXPECT_TRUE(Door > 5.f && Both < 0.7f * Door && Brought == 0.f, "the hallway only knows about people who come to it");
+}
+
+// ---------------------------------------------------------------------------
 // Eight weeks on the real streets
 
 namespace
@@ -1325,29 +1636,40 @@ namespace
 		double Fixes;     // a day, that they notice something broken and fix it
 		EPlace Place;     // where the orders ride
 		bool bProof;      // in smell-proof bags
+		double Hides;     // with the officer walking up, they stuff it in their jacket and are seen doing it
 		double SaysYes;   // to a search
 		FWords Words;
 	};
-	const FHabits Careful{ "careful", 0.0, 0.0, 0.0, 0.0, 1.0, EPlace::Trunk, true, 0.0, { "Why_NameIt", "Where_Home" } };
-	const FHabits Ordinary{ "ordinary", 0.3, 0.1, 0.25, 0.1, 0.33, EPlace::Bag, false, 0.3, { "Why_NoIdea", "Where_Home" } };
-	const FHabits Careless{ "careless", 0.6, 0.3, 0.6, 0.25, 0.0, EPlace::Loose, false, 0.5, { "Why_Argue", "Where_Story" } };
+	const FHabits Careful{ "careful", 0.0, 0.0, 0.0, 0.0, 1.0, EPlace::Trunk, true, 0.0, 0.0, { "Why_NameIt", "Where_Home" } };
+	const FHabits NightOwl{ "careful, only at night", 1.0, 0.0, 0.0, 0.0, 1.0, EPlace::Trunk, true, 0.0, 0.0, { "Why_NameIt", "Where_Home" } };
+	const FHabits Ordinary{ "ordinary", 0.3, 0.1, 0.25, 0.1, 0.33, EPlace::Bag, false, 0.0, 0.3, { "Why_NoIdea", "Where_Home" } };
+	const FHabits Careless{ "careless", 0.6, 0.3, 0.6, 0.25, 0.0, EPlace::Loose, false, 0.5, 0.5, { "Why_Argue", "Where_Story" } };
 
 	struct FWeeks
 	{
-		double Days = 0.0;
+		double Games = 0.0;
+		double Days = 0.0; // an arrest ends a game early
 		double Runs = 0.0;
 		double Orders = 0.0;
 		double OnTime = 0.0;
 		double Late = 0.0;
 		double Looks = 0.0; // officers who had a clear look
 		double Stops = 0.0;
-		double Lost = 0.0;  // stops police left with something
-		double Grams = 0.0; // what they left with
-		double Tickets = 0.0;
-		double Arrests = 0.0;
 		double ByReason[ReasonCount] = {};
-		double Peak = 0.0;    // the case at its strongest, on average
-		double Seconds = 0.0; // real seconds on the way, at doors and at the curb
+		double Lost = 0.0;    // stops police left with something
+		double Grams = 0.0;   // what they left with
+		double Tickets = 0.0; // dollars
+		double Suspected = 0.0; // games in which police got as far as suspecting you
+		double Arrests = 0.0;   // games an arrest ended...
+		double ArrestDay = 0.0; // ...and on which day, added up
+		double Seconds = 0.0;   // real seconds on the way, at doors and at the curb
+
+		double Per(double Count, double Whole) const { return Whole > 0.0 ? Count / Whole : 0.0; }
+		double StopsInTenDays() const { return 10.0 * Per(Stops, Days); }
+		double LostShare() const { return Per(Lost, Stops); }
+		double TicketsAWeek() const { return 7.0 * Per(Tickets, Days); }
+		double MinutesARun() const { return Per(Seconds, Runs) / 60.0; }
+		double OnTimeShare() const { return Per(OnTime, Orders); }
 	};
 
 	// How long the customers of the first building will wait, in hours (MeetingWindowHours).
@@ -1416,15 +1738,18 @@ namespace
 		const EPlace Place = bCar ? Habits.Place : EPlace::Bag;
 		const double AtDoor = static_cast<double>(Data.Places[static_cast<int>(Place)].HandOverSeconds) + TalkSeconds;
 		FEvents Events;
-		double Peak = 0.0;
 		int NextOrder = 1;
+		bool bSuspected = false;
+		bool bArrested = false;
+		++Sum.Games;
 		const auto Pass = [&](double RealSeconds)
 		{
 			Sum.Seconds += RealSeconds;
 			AdvanceTo(Road, Data, Road.Minute + std::llround(RealSeconds * static_cast<double>(Data.Rules.MinutesPerRealSecond)), Events);
 		};
-		for (int Day = 1; Day <= Weeks * 7; ++Day)
+		for (int Day = 1; Day <= Weeks * 7 && !bArrested; ++Day)
 		{
+			++Sum.Days;
 			if (Dice.Roll(Habits.Fixes))
 			{
 				FCents Cost = 0;
@@ -1434,7 +1759,7 @@ namespace
 					Fix(Road, Data, Vehicle, What, Cost, Minutes);
 				}
 			}
-			for (int Run = 0; Run < 2; ++Run)
+			for (int Run = 0; Run < 2 && !bArrested; ++Run)
 			{
 				AdvanceTo(Road, Data, Dice.Roll(Habits.Night) ? At(Day, 22 + Run) : At(Day, 11 + 5 * Run), Events);
 				std::vector<FCall> Calls;
@@ -1449,7 +1774,7 @@ namespace
 				int Here = 0;
 				bool bCarrying = true;
 				FCents Cash = 0;
-				while (true)
+				while (!bArrested)
 				{
 					const auto Better = [&](const FCall& A, const FCall& B)
 					{
@@ -1476,12 +1801,13 @@ namespace
 					if (bLook && MeetPatrol(Road, Data, Driver, Seen))
 					{
 						const float Left = bCarrying ? OrderGrams * static_cast<float>(Calls.size()) : 0.f;
-						FLoad Load = Carry(Place, Habits.bProof ? 0.f : Left, Habits.bProof ? Left : 0.f);
+						const bool bHides = Dice.Roll(Habits.Hides) && Place == EPlace::Loose;
+						FLoad Load = Carry(bHides ? EPlace::OnYou : Place, Habits.bProof ? 0.f : Left, Habits.bProof ? Left : 0.f);
 						In(Load, EPlace::OnYou).Cash = Cash;
 						FWords Words = Habits.Words;
 						Words.Look = Dice.Roll(Habits.SaysYes) ? "Look_Yes" : "Look_No";
 						Words.Named = Road.Travelers[Driver].Stop.Reason;
-						const FStopEnd End = Finish(Road, Data, Load, Words);
+						const FStopEnd End = Finish(Road, Data, Load, Words, bHides);
 						++Sum.Stops;
 						++Sum.ByReason[static_cast<int>(End.Reason)];
 						Sum.Tickets += static_cast<double>(End.Ticket) / static_cast<double>(Dollar);
@@ -1489,17 +1815,13 @@ namespace
 						Sum.Grams += static_cast<double>(End.Grams);
 						bCarrying = bCarrying && End.bPassed;
 						Pass(static_cast<double>(End.Minutes) / static_cast<double>(Data.Rules.MinutesPerRealSecond));
-						if (TellCase(Case, Town.Police, End).bArrest)
-						{
-							CaseSim::Arrest(Case, Town.Police);
-							++Sum.Arrests;
-						}
+						bArrested = TellCase(Case, Town.Police, End).bArrest;
 					}
 					if (bHomeward)
 					{
 						break;
 					}
-					if (bCarrying)
+					if (bCarrying && !bArrested)
 					{
 						Pass(AtDoor);
 						const EArrival Arrival = HandOver(Road, Data, Driver, Next->Order);
@@ -1519,11 +1841,12 @@ namespace
 			while (Case.Minute + MinutesPerHour <= At(Day + 1))
 			{
 				CaseSim::AdvanceGameHour(Case, Town.Police);
-				Peak = std::max(Peak, static_cast<double>(CaseSim::Strength(Case, Town.Police)));
+				bSuspected = bSuspected || CaseSim::LineFor(CaseSim::Strength(Case, Town.Police), Town.Police) >= CaseSim::ELine::ReasonableSuspicion;
 			}
+			Sum.Arrests += bArrested ? 1 : 0;
+			Sum.ArrestDay += bArrested ? Day : 0;
 		}
-		Sum.Days += Weeks * 7;
-		Sum.Peak += Peak;
+		Sum.Suspected += bSuspected ? 1 : 0;
 	}
 
 	FWeeks PlayWeeks(const FData& Data, const FTown& Town, const FHabits& Habits, const char* Ride, int Weeks, int Games, int Doors = 4)
@@ -1533,40 +1856,130 @@ namespace
 		{
 			PlayGame(Data, Town, Habits, Ride, Weeks, Doors, Game, Sum);
 		}
-		Sum.Peak /= Games;
 		return Sum;
 	}
 }
 
-SIM_TEST("eight weeks on the real streets: careful drivers are never stopped, ordinary ones about once in ten days, careless ones far more")
+SIM_TEST("eight weeks on the real streets: careful drivers are left alone, ordinary ones are stopped about once in ten days, careless ones don't last two weeks")
 {
 	const FTown Town("Stage3");
-	for (const FHabits& Habits : { Careful, Ordinary, Careless })
+	const auto Play = [&Town](const FHabits& Habits, const char* Ride)
 	{
-		const FWeeks Out = PlayWeeks(Stage3(), Town, Habits, "Sedan_Private", 8, 200);
-		std::printf("    %-8s: %.2f looks a day, %.2f stops per 10 days, %.0f%% lose the load, %.1f g per loss, %.2f arrests in 8 weeks, $%.0f a week in tickets, case peak %.0f, %.0f%% on time, %.0f%% late\n",
-			Habits.Name, Out.Looks / Out.Days, 10.0 * Out.Stops / Out.Days, Out.Stops > 0 ? 100.0 * Out.Lost / Out.Stops : 0.0, Out.Lost > 0 ? Out.Grams / Out.Lost : 0.0,
-			Out.Arrests / (Out.Days / 56.0), Out.Tickets / (Out.Days / 7.0), Out.Peak, 100.0 * Out.OnTime / Out.Orders, 100.0 * Out.Late / Out.Orders);
-		std::string Why = "      why:";
-		for (int Reason = 0; Reason < ReasonCount; ++Reason)
-		{
-			char Part[80];
-			std::snprintf(Part, sizeof Part, " %s %.0f%%", ReasonNames[Reason], Out.Stops > 0 ? 100.0 * Out.ByReason[Reason] / Out.Stops : 0.0);
-			Why += Part;
-		}
-		std::printf("%s\n", Why.c_str());
+		const FWeeks Out = PlayWeeks(Stage3(), Town, Habits, Ride, 8, 200);
+		std::printf("    %-22s %-13s: %.1f stops in ten days, %.0f%% lose the load, $%.0f a week in tickets, %.0f%% suspected, %.0f%% arrested (day %.0f)\n",
+			Habits.Name, Ride != nullptr ? Ride : "on foot", Out.StopsInTenDays(), 100.0 * Out.LostShare(), Out.TicketsAWeek(),
+			100.0 * Out.Per(Out.Suspected, Out.Games), 100.0 * Out.Per(Out.Arrests, Out.Games), Out.Per(Out.ArrestDay, Out.Arrests));
+		return Out;
+	};
+	for (const char* Ride : { static_cast<const char*>(nullptr), "Bike", "Sedan_Private", "Sedan_Dealer" })
+	{
+		const FWeeks Out = Play(Careful, Ride);
+		EXPECT_LT(Out.StopsInTenDays(), 0.05, "lights on, phone away, inside the limit and everything working: nobody stops you");
+		EXPECT_TRUE(Out.Lost == 0 && Out.Arrests == 0 && Out.Suspected == 0, "and the one tail light that goes on the way home costs you nothing else");
 	}
-	for (const char* Release : { "Stage3", "Stage4", "Update1" })
+	const FWeeks Night = Play(NightOwl, "Sedan_Dealer");
+	EXPECT_TRUE(Night.StopsInTenDays() > 0.15 && Night.StopsInTenDays() < 0.7 && Night.TicketsAWeek() < 2.0 && Night.Suspected == 0,
+		"after dark the hour alone gets a careful driver a look now and then, and no more than that");
+	EXPECT_TRUE(Play(Ordinary, nullptr).Stops == 0, "on foot, nobody stops you until police have a name for you");
+
+	const FWeeks Usual = Play(Ordinary, "Sedan_Dealer");
+	EXPECT_TRUE(Usual.StopsInTenDays() > 0.7 && Usual.StopsInTenDays() < 1.6, "about one stop in ten days");
+	EXPECT_TRUE(Usual.LostShare() > 0.04 && Usual.LostShare() < 0.2, "one in ten of them finds something");
+	EXPECT_TRUE(Usual.TicketsAWeek() > 25.0 && Usual.TicketsAWeek() < 90.0, "tickets are an order a week");
+	EXPECT_TRUE(Usual.Per(Usual.Suspected, Usual.Games) > 0.1 && Usual.Per(Usual.Suspected, Usual.Games) < 0.5 && Usual.Per(Usual.Arrests, Usual.Games) < 0.03,
+		"some end up with a file, and next to nobody in a cell");
+
+	const FWeeks Worst = Play(Careless, "Sedan_Private");
+	EXPECT_TRUE(Worst.StopsInTenDays() > 1.8 * Usual.StopsInTenDays() && Worst.LostShare() > 0.4, "everything wrong at once, and the bags on the seat");
+	EXPECT_TRUE(Worst.Per(Worst.Arrests, Worst.Games) > 0.95 && Worst.Per(Worst.ArrestDay, Worst.Arrests) > 4.0 && Worst.Per(Worst.ArrestDay, Worst.Arrests) < 16.0,
+		"arrested in the second week or so, and they could have named every reason");
+}
+
+SIM_TEST("what wheels are worth: a fifth of the time in stage 3's five blocks, half of it once Ropewalk is over the bridge")
+{
+	const auto Run = [](const char* Release, int Doors, const char* Ride)
 	{
-		const FTown Later(Release);
-		for (const int Doors : { 4, 6 })
+		const FTown Town(Release);
+		const FWeeks Out = PlayWeeks(Stage3(), Town, Careful, Ride, 4, 60, Doors);
+		std::printf("    %-7s, %d doors, %-12s: %.1f real minutes, %.0f%% on time, %.0f%% late, %.0f%% missed\n", Release, Doors, Ride != nullptr ? Ride : "on foot",
+			Out.MinutesARun(), 100.0 * Out.OnTimeShare(), 100.0 * Out.Per(Out.Late, Out.Orders), 100.0 * Out.Per(Out.Orders - Out.OnTime - Out.Late, Out.Orders));
+		return Out;
+	};
+	const FWeeks Foot = Run("Stage3", 4, nullptr);
+	const FWeeks Bike = Run("Stage3", 4, "Bike");
+	const FWeeks Car = Run("Stage3", 4, "Sedan_Dealer");
+	EXPECT_TRUE(Foot.MinutesARun() > 4.0 && Foot.MinutesARun() < 7.0 && Foot.OnTimeShare() > 0.95, "a run on foot is five or six real minutes, and it works");
+	EXPECT_TRUE(Car.MinutesARun() < 0.9 * Foot.MinutesARun() && Car.MinutesARun() > 0.65 * Foot.MinutesARun(), "a car is a help, not a must");
+	EXPECT_TRUE(Bike.MinutesARun() < 1.1 * Car.MinutesARun(), "and in these streets a bike does as well");
+	Run("Stage3", 6, nullptr);
+	Run("Stage3", 6, "Sedan_Dealer");
+
+	const FWeeks FarFoot = Run("Update1", 4, nullptr);
+	const FWeeks FarBike = Run("Update1", 4, "Bike");
+	const FWeeks FarCar = Run("Update1", 4, "Sedan_Dealer");
+	EXPECT_TRUE(FarFoot.OnTimeShare() < 0.88 && FarCar.OnTimeShare() > 0.95, "over the bridge, walking keeps people waiting and a car doesn't");
+	EXPECT_TRUE(FarCar.MinutesARun() < 0.65 * FarFoot.MinutesARun() && FarCar.MinutesARun() < FarBike.MinutesARun(), "that is where a car earns its keep");
+}
+
+SIM_TEST("trips nobody watches: the quick sum agrees with playing the looks out, and a hired driver's flat chance lies between a careful player's and an ordinary one's")
+{
+	const FData& Data = RoadLoad("Update1").Data;
+	EXPECT_NEAR(PatrolsMet(Data, 8.f, 100.f, 12.f), 2.0 * static_cast<double>(PatrolsMet(Data, 4.f, 100.f, 12.f)), 1e-6, "twice the patrols, twice the looks");
+	EXPECT_TRUE(PatrolsMet(Data, 4.f, 100.f, 3.5f) > PatrolsMet(Data, 4.f, 100.f, 12.f) && PatrolsMet(Data, 4.f, 200.f, 12.f) > PatrolsMet(Data, 4.f, 100.f, 12.f),
+		"longer on the street is longer in sight");
+	EXPECT_TRUE(PatrolsMet(Data, 4.f, 0.f, 12.f) == 0.f && PatrolsMet(Data, 0.f, 100.f, 12.f) == 0.f, "no street or no patrols, no looks");
+	EXPECT_TRUE(StopChance(Data, 0u, 5.f, true) == 0.f && StopChance(Data, ~0u, 0.f, true) == 0.f, "no reason or no look, no stop");
+
+	int Car = 0;
+	const FRoad Start = RoadWith(Data, "Sedan_Dealer", Car);
+	for (const double Looks : { 0.3, 1.5 })
+	{
+		for (const FMinute When : { At(1, Noon), At(1, Midnight) })
 		{
-			for (const char* Ride : { static_cast<const char*>(nullptr), "Bike", "Sedan_Dealer" })
+			FSeen Seen = OnThePhone(Car);
+			Seen.bCheckpoint = true;
+			Seen.bLightsOn = false;
+			int Stopped = 0;
+			constexpr int Trips = 6000;
+			for (int Trip = 0; Trip < Trips; ++Trip)
 			{
-				const FWeeks Out = PlayWeeks(Stage3(), Later, Careful, Ride, 4, 50, Doors);
-				std::printf("    %-7s %d doors %-12s: %.1f real minutes a run, %.0f%% on time, %.0f%% late\n", Release, Doors, Ride != nullptr ? Ride : "on foot",
-					Out.Seconds / Out.Runs / 60.0, 100.0 * Out.OnTime / Out.Orders, 100.0 * Out.Late / Out.Orders);
+				FDice Dice{ SeedFor(Trip) };
+				FRoad Road = Start;
+				Road.RandomState = Dice.Next();
+				Road.Minute = When;
+				// Looks come one after another, each after a random wait.
+				for (double Left = Looks; (Left += std::log(1.0 - Dice.Share())) > 0.0;)
+				{
+					if (MeetPatrol(Road, Data, Driver, Seen))
+					{
+						++Stopped;
+						break;
+					}
+				}
 			}
+			FRoad Road = Start;
+			Road.Minute = When;
+			const double Sum = static_cast<double>(StopChance(Data, ReasonsNow(Road, Data, Driver, Seen), static_cast<float>(Looks), IsNight(Data.Rules, When)));
+			EXPECT_NEAR(static_cast<double>(Stopped) / Trips, Sum, 0.025, "stops with " + std::to_string(Looks) + " looks");
 		}
 	}
+
+	const SimTest::FCrewDataLoad Crew = SimTest::LoadCrewData(Root() + "/Data", "Update2");
+	const double Hired = static_cast<double>(Crew.Data.Roles[static_cast<int>(CrewSim::ERole::Driver)].StopChance);
+	const FTown Town("Update1");
+	const FWeeks Best = PlayWeeks(Data, Town, Careful, "Sedan_Dealer", 8, 60);
+	const FWeeks Usual = PlayWeeks(Data, Town, Ordinary, "Sedan_Dealer", 8, 60);
+	std::printf("    a run is stopped %.1f%% of the time with a careful player, %.1f%% with a hired driver, %.1f%% with an ordinary player\n",
+		100.0 * Best.Per(Best.Stops, Best.Runs), 100.0 * Hired, 100.0 * Usual.Per(Usual.Stops, Usual.Runs));
+	EXPECT_TRUE(Hired > Best.Per(Best.Stops, Best.Runs) && Hired < Usual.Per(Usual.Stops, Usual.Runs), "DT_CrewRoles' Driver is worth hiring and never better than taking care yourself");
+}
+
+SIM_TEST("fifty years of deliveries take well under a second")
+{
+	const FTown Town("Stage3");
+	const auto Began = std::chrono::steady_clock::now();
+	const FWeeks Out = PlayWeeks(Stage3(), Town, Careful, "Sedan_Dealer", 26, 100);
+	const double Seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - Began).count();
+	EXPECT_TRUE(Out.Days == 26 * 7 * 100, "every day was played");
+	EXPECT_LT(Seconds, 1.0, "fifty years, in seconds");
 }

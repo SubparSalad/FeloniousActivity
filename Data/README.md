@@ -43,6 +43,11 @@ The C++ row structs that Unreal needs to read these files, with a one-line meani
 | [Crew/DT_CrewHires.csv](Crew/DT_CrewHires.csv) | Who can be hired: people from the story by name, and kinds of person a contact introduces, with their age, skill, loyalty, nerve, reliability and honesty. | not used | 7 people, 11 kinds (Update 2) |
 | [Crew/DT_CrewLoyalty.csv](Crew/DT_CrewLoyalty.csv) | What moves a worker's loyalty, and what the rest of the crew thinks of it. | not used | 17 events (Update 2) |
 | [Crew/DT_CrewMistakes.csv](Crew/DT_CrewMistakes.csv) | What goes wrong on a shift: the line the player reads, the work it spoils and the heat it adds. | not used | 24 mistakes (Update 2) |
+| [Road/DT_RoadRules.csv](Road/DT_RoadRules.csv) | How deliveries and traffic stops work in one mode: how near a patrol car has to be to see you, how suspicious an officer is and what adds to it, what can be smelled, how long a stop takes, and how early or late you can turn up. `DT_GameRules` names the row in `RoadRules`. | not used | `Stage3`, `Update1` |
+| [Road/DT_Vehicles.csv](Road/DT_Vehicles.csv) | What the player can own and ride: what's wrong with it when you buy it, how long its tag lasts, and whether it's in your name. | not used | A bike, a private-sale car, a dealer's car (stage 3) |
+| [Road/DT_CarryPlaces.csv](Road/DT_CarryPlaces.csv) | Where product and cash ride: how much fits, how quick it is at a door, how much smell gets out, and what a pat-down or a search finds. | not used | 4 places (stage 3), the compartment (Update 1) |
+| [Road/DT_StopReasons.csv](Road/DT_StopReasons.csv) | Every reason an officer can have to stop you, in the order they name them: how often they act on it by day and by night, the ticket, what a repair costs, and the sign that gives it away. | not used | 8 reasons (stage 3), the checkpoint (Update 1) |
+| [Road/DT_StopAnswers.csv](Road/DT_StopAnswers.csv) | What the player can say to the officer's three questions, and what it does to their suspicion. | not used | 9 answers (stage 3) |
 
 **Progression** (the climb past the one-room demo; design in [docs/progression.md](../docs/progression.md)). Version one reads only `DT_SkillRules`. The skill model is built ahead and switched off until demo version 4 (see [the plugin's README](../Plugins/FeloniousSim/README.md#how-skills-work-in-short)); the rest is designed now and built from stage 3 on; every row has a `Release` (the roadmap stage or update that first uses it) and, where the demo loads it, a `Version`.
 
@@ -259,6 +264,21 @@ The crew tables belong to Update 2, "AI crew": the people who work for the playe
 - **Room for workers belongs to the place.** `CrewSlots` in `World/DT_Properties` says how many people can work at each property before it looks odd. `QuietWorkersPerPost` is only for a place without a number.
 
 New people, mistakes and wages are data only. A new job, a new thing that moves loyalty or a new crew signal needs code, so ask Claude: the name goes into `CrewModel.h` or `CrewSignals.h` in `Plugins/FeloniousSim/Source/FeloniousSim/Public/Crew/` and into `CREW_ROLES`, `CREW_LOYALTY` or `CASE_CREW_SIGNALS` in `Tools/check-data.py`.
+
+## The road (stage 3, switched off until then)
+
+The road tables belong to stage 3, "one car": deliveries, what you ride, and what happens when police pull you over. The design is [docs/vehicles.md](../docs/vehicles.md), and how the rules use the numbers is in [the plugin's README](../Plugins/FeloniousSim/README.md#how-the-road-works-in-short).
+
+- **The switch.** `DT_GameRules` has a `RoadRules` column. `None` means there are no deliveries, cars or stops; a row name of `DT_RoadRules` switches them on. `VersionOne` and `FullDemo` say `None`, and `python3 Tools/check-data.py` refuses anything else for them.
+- **One place for each number.** A vehicle's `TravelMode` names the row of `World/DT_TravelModes` with its speed, room and plates, and its `Unlock` names the row of `Progression/DT_Unlocks` with its price. How long a customer waits is `MeetingWindowHours` in `Economy/DT_Customers`.
+- **Suspicion is a percentage.** It runs from 0 to 100, and it's the chance that the officer asks to look. `SuspicionStart` is where everyone begins, and the other `Suspicion` columns and the answers add to it or take away.
+- **`Liters` 0 means "whatever you travel with".** The trunk holds what the car holds, and the backpack what the `Walk` row of `DT_TravelModes` carries.
+- **`SmellShare` and `SmellLimitGrams` go together.** An officer at the window notices once the grams times the share reach the limit. `SmellProofShare` is what a smell-proof bag still lets out.
+- **The order of `DT_StopReasons` matters.** The officer names the first reason they act on. `Sign` is how the player could have known, so every reason needs one.
+- **`ChancePerKm` is wear.** A light goes at a distance fixed when it was new, so driving further is the only thing that brings it closer.
+- **The tests read these tables.** `bash Tools/test-sim.sh` plays eight weeks of deliveries on the town map. Careful drivers are left alone, ordinary ones are stopped about once in ten days, and careless ones are arrested in the second week. If a change moves one of those, the test says which.
+
+New vehicles and answers are data only. A new place, reason, question or effect needs code, so ask Claude: the name goes into `RoadModel.h` in `Plugins/FeloniousSim/Source/FeloniousSim/Public/Road/` and into the `ROAD_` lists in `Tools/check-data.py`.
 
 ## After an arrest (stage 2, not built yet)
 

@@ -94,6 +94,7 @@ namespace SimTest
 		Rules.EarlyMinutes = Whole("EarlyMinutes");
 		Rules.LateMinutes = Whole("LateMinutes");
 		Rules.TagWarnDays = Whole("TagWarnDays");
+		Rules.TagRenewDays = Whole("TagRenewDays");
 
 		const FCsvTable Game = Read(DataFolder, "Core/DT_GameRules.csv", Problems);
 		if (const std::vector<std::string>* Row = FindRow(Game, Preset))

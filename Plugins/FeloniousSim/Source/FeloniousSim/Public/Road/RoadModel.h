@@ -167,6 +167,7 @@ namespace RoadSim
 		int EarlyMinutes = 0;            // how long before their window someone will open the door
 		int LateMinutes = 0;             // how long after it they wait before giving up
 		int TagWarnDays = 0;             // the phone reminds you this long before the tag runs out
+		int TagRenewDays = 0;            // and renewing it lasts this long
 	};
 
 	// One row of DT_CarryPlaces.
@@ -237,9 +238,6 @@ namespace RoadSim
 		float WalkSpeedMps = 0.f; // the Walk row of DT_TravelModes
 		float WalkLiters = 0.f;
 	};
-
-	// A tag that was renewed lasts this long.
-	inline constexpr int RenewedTagDays = 365;
 
 	// One thing the player owns and rides.
 	struct FVehicle
@@ -427,7 +425,7 @@ namespace RoadSim
 	{
 		bool bOver = false;         // false while it goes on
 		EReason Reason = EReason::Count;
-		std::uint32_t OnTicket = 0; // what the ticket is for, one bit per reason
+		std::uint32_t OnTicket = 0; // what the ticket is for, one bit per reason that costs something
 		FCents Ticket = 0;
 		bool bWarning = false;      // let off with a warning
 		int Vehicle = 0;
@@ -455,6 +453,8 @@ namespace RoadSim
 		bool bClean = false; // something handed over, nothing late, no stop and no scrape: CleanRunPractice
 	};
 
+	// A new game's road at Minute, with a random stream of its own worked out from
+	// Seed. Pass the run's one seed: every other system makes a different stream from it.
 	FRoad NewRoad(const FData& Data, std::uint64_t Seed, FMinute Minute);
 
 	// A car or bike the player bought. Row is its row of DT_Vehicles.
@@ -497,8 +497,9 @@ namespace RoadSim
 	void AdvanceTo(FRoad& Road, const FData& Data, FMinute Minute, FEvents& OutEvents);
 
 	// An officer in a patrol car or at the checkpoint has a clear look at the player.
-	// True if they pull them over: the stop then waits at EStep::Window for
-	// OfficerArrives. With no reason, nothing happens and no dice roll.
+	// Call it once as they pass, and in a shared car for the driver only. True if they
+	// pull them over: the stop then waits at EStep::Window for OfficerArrives. With no
+	// reason, nothing happens and no dice roll.
 	bool MeetPatrol(FRoad& Road, const FData& Data, int Player, const FSeen& Seen);
 
 	// The officer is at the window (or walks up, on foot). The player had
@@ -570,6 +571,7 @@ namespace RoadSim
 		Require(Rules.CashQuestion > 0, RulesTable, "CashQuestionUSD must be above 0");
 		Require(Rules.LitersPer100Grams > 0.f && Rules.LitersPer100Grams <= 100.f, RulesTable, "LitersPer100Grams must be above 0");
 		Require(Rules.TagWarnDays >= 0 && Rules.TagWarnDays <= 60, RulesTable, "TagWarnDays must be 0 to 60");
+		Require(Rules.TagRenewDays > Rules.TagWarnDays && Rules.TagRenewDays <= 3650, RulesTable, "TagRenewDays must be longer than TagWarnDays");
 		Require(Data.WalkLiters > 0.f && Data.WalkSpeedMps > 0.f, "DT_TravelModes", "the Walk row needs a speed and room to carry");
 
 		for (int Index = 0; Index < PlaceCount; ++Index)

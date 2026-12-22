@@ -739,6 +739,7 @@ TABLES = {
         "EarlyMinutes": ("int", 0, 1440),
         "LateMinutes": ("int", 0, 1440),
         "TagWarnDays": ("int", 0, 60),
+        "TagRenewDays": ("int", 1, 3650),
         "Notes": ("text",),
     },
     "Road/DT_Vehicles.csv": {
