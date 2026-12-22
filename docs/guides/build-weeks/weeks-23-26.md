@@ -60,7 +60,7 @@ The settings are rows in a table, so you build one row widget, not 21 rows.
    > Build the version one settings screen from docs/settings-and-accessibility.md and docs/ui/README.md screen 11. Add the row structs from Data/row-structs.md for DT_Settings and DT_SettingOptions. WBP_Settings has four tabs and adds one WBP_SettingRow for each row of DT_Settings with that Tab whose Version is no higher than DemoVersion in DT_GameRules; WBP_SettingRow shows a slider, a choice or a button depending on Kind. Every change applies at once through one Apply Setting function with a case for each row, and prints a red warning for a row it doesn't know. Values are saved where the Store column says: in SG_Settings from weeks 20 and 21, or in Get Game User Settings, never in the run's save. A window or resolution change undoes itself after 10 seconds unless I keep it. TextSize changes every WBP_Text at once, and the four volumes move their Sound Classes from week 22. For upscaling leave Unreal's own TSR on, as the doc explains; nothing NVIDIA-only. Make the parts work and leave the layout to me.
 
 2. Import `DT_Settings` (row type `SettingRow`) and `DT_SettingOptions` (`SettingOptionRow`) from `Data/UI/`.
-3. Lay out `WBP_Settings` and `WBP_SettingRow` from the picture, and add **Settings** to the pause menu and the title screen.
+3. Lay out `WBP_Settings` and `WBP_SettingRow` from the picture, [piece by piece](../demo-screens/settings.md), and add **Settings** to the pause menu and the title screen.
 4. **Test it** with [the settings doc's list](../../settings-and-accessibility.md#how-to-test-it). The ones not to skip:
    - Each setting changes something you can see or hear, and survives a restart and a **New run**.
    - Pick another resolution and touch nothing: it goes back after 10 seconds.
@@ -96,7 +96,7 @@ The settings are rows in a table, so you build one row widget, not 21 rows.
 
 ### Get ready (an evening)
 
-1. **A packaged build.** In the editor, **Platforms → Linux → Package Project**, into a folder outside the repository such as `~/Dev/Builds/FunCheck`. Run the `.sh` inside it once yourself to check it starts, plays, and saves to `~/.config/Epic/FeloniousActivity/Saved/SaveGames/Felonious/`. A packaged build is closer to what players get than the editor, and the sim readout and test keys should be gone in it: check. It runs on a Steam Deck too.
+1. **A packaged build.** Follow [Making a build, Part 4](../making-a-build.md#part-4-a-build-for-somebody-else): it's version 0.1.0, made with `bash Tools/package-game.sh --shipping`. It has to be that kind. A test build keeps its saves inside its own folder, so step 2 would clear nothing and the second tester would start on the first one's run. Play it once yourself to check it starts, plays, and saves to `~/.config/Epic/FeloniousActivity/Saved/SaveGames/Felonious/`. The sim readout, the test keys and the console should be gone in it: check. Then [measure its speed](../measuring-speed.md). It runs on a Steam Deck too.
 2. **A fresh save for each tester:** before each one, delete `~/.config/Epic/FeloniousActivity/Saved/SaveGames/Felonious/`, and `Settings.sav` beside it. The settings file also remembers which first-use hints were seen, so without this the second tester gets none. Then open Settings with them for a minute before they start: text size, sound captions and look speed are theirs to choose.
 3. **The sheets,** printed from `docs/playtest/sheets.html` (open it in a browser and press Ctrl+P): one for the time of each first and the four checks (the first asks whether they had looked at the plant before the day summary's first line about it), a page for notes, and the tester's survey. The [checklist](../../playtest/README.md#before-every-session-with-someone-else) has the rest.
 4. **The testers:** three adults who haven't seen the game or heard you describe it in detail. They don't need to play many games. Have a fourth ready, in case a session [doesn't count](../../playtest/fun-check.md#which-sessions-count).
@@ -146,14 +146,14 @@ Every plan needs slack, and this one has two weeks of it. Use them in this order
 1. **Anything that ran over** from weeks 1 to 24.
 2. **Fixes from the fun check,** then a second fun check with new testers if the first didn't pass.
 3. **Bugs** filed as GitHub issues during the build weeks.
-4. **The first build's notes.** Version one is the game's first playable build, `0.1.0` in [CHANGELOG.md](../../../CHANGELOG.md)'s numbering. Move the **Unreleased** lines under a `0.1.0` heading with the date, and ask Claude to draft the player-facing notes in [docs/patch-notes](../../patch-notes/README.md).
+4. **The first build's notes.** Version one is the game's first playable build. If the build the testers played is the one you're keeping, it's 0.1.0. If you fixed something since, make [a new build](../making-a-build.md#part-4-a-build-for-somebody-else): `python3 Tools/versions.py` says what it can be called. The same page has the changelog, the [patch notes](../../patch-notes/README.md) and [the tag on GitHub](../making-a-build.md#mark-it-on-github).
 5. **Decide what comes next.** The [roadmap](../../roadmap.md) says the later demo versions are decided at the fun check: fold each into the roadmap stage it matches (the recommendation, so stage 2 stays on time), or build them straight after version one. Ask Claude:
 
    > Version one passed the fun check. Here are the testers' notes: (paste). Read docs/roadmap.md and docs/one-room-demo.md and lay out both options for the later versions, with what each does to the dates. Recommend one.
 
 **Done when:**
 
-- [ ] Version one is tagged `0.1.0` in the changelog, with patch notes
+- [ ] Version one is in the changelog, with patch notes and a tag on GitHub
 - [ ] The last stage 1 boxes are ticked on the roadmap
 - [ ] You've decided where versions 2 to 6 go, and the roadmap says so
 

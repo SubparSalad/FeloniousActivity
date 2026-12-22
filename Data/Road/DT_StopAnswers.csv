@@ -1,0 +1,10 @@
+Name,Release,Question,Effect,Suspicion,NeedsSkill,NeedsLevel,PlayerText,Notes
+Why_NameIt,Stage3,Why,NamesReason,-10,None,0,{Reason}. I know.,The player picks a reason from the list. The right one earns a warning about half the time (WarningChance). A wrong one that is also true goes on the ticket: the officer hadn't noticed that yet.
+Why_NoIdea,Stage3,Why,None,0,None,0,No idea.,
+Why_Argue,Stage3,Why,None,15,None,0,Because you've got nothing better to do?,
+Where_Home,Stage3,Where,None,0,None,0,Home.,Short is fine.
+Where_Story,Stage3,Where,None,10,None,0,"So first I was at my friend's, then the store, then I forgot my keys...",Too much.
+Where_Rude,Stage3,Where,None,15,None,0,Is that a crime?,
+Where_Calm,Stage3,Where,None,-15,Driving,4,"Home. Long day. Yours too, by the look of it.",The calm answer from Driving level 4 (Drive_Stop in DT_SkillMilestones).
+Look_Yes,Stage3,Look,Consents,0,None,0,Go ahead.,A search with your permission. Fine with nothing in the car.
+Look_No,Stage3,Look,Refuses,0,None,0,I'd rather you didn't.,Always allowed. The ticket takes longer (RefusedMinutes).

@@ -9,6 +9,7 @@
 #include "Growing/PlantDataRows.h"
 #include "HAL/PlatformFileManager.h"
 #include "Misc/App.h"
+#include "Misc/ConfigCacheIni.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "Saving/SaveSections.h"
@@ -65,9 +66,9 @@ namespace
 			{
 				return true;
 			}
-			// On Linux a rename replaces the old file in one step. Windows refuses to rename
-			// over an existing file, so delete it first. The save store only does this when
-			// another good copy of the save exists, so it stays safe.
+			// Unreal's page for MoveFile says it won't replace an existing file, though on Linux
+			// the system's own rename does. When it refuses, delete the old file first. The save
+			// store only does this when another good copy of the save exists, so it stays safe.
 			if (Files().FileExists(*ToPath) && Files().DeleteFile(*ToPath))
 			{
 				return Files().MoveFile(*ToPath, *FromPath);
@@ -94,7 +95,7 @@ namespace
 
 		bool WriteFile(const std::string& Name, const SaveSim::FBytes& Bytes, bool bAppend)
 		{
-			TUniquePtr<IFileHandle> File(Files().OpenWrite(*PathOf(Name), bAppend));
+			TUniquePtr<IFileHandle> File(Files().OpenWrite(*PathOf(Name), bAppend, false));
 			if (!File)
 			{
 				return false;
@@ -110,6 +111,18 @@ namespace
 	std::string ToUtf8(const FString& Text)
 	{
 		return std::string(TCHAR_TO_UTF8(*Text));
+	}
+
+	// The game's version, from Project Settings > Project > Description. FApp::GetBuildVersion
+	// describes the engine's build instead, so it only fills in when the project has no version.
+	FString GameVersion()
+	{
+		FString Version;
+		if (GConfig && GConfig->GetString(TEXT("/Script/EngineSettings.GeneralProjectSettings"), TEXT("ProjectVersion"), Version, GGameIni) && !Version.IsEmpty())
+		{
+			return Version;
+		}
+		return FApp::GetBuildVersion();
 	}
 }
 
@@ -176,7 +189,7 @@ void USaveGameSubsystem::EnsureLoaded()
 	{
 		SaveSim::ReadRunInfo(*Saved, Info, Problem);
 	}
-	Info.SavedByBuild = ToUtf8(FApp::GetBuildVersion());
+	Info.SavedByBuild = ToUtf8(GameVersion());
 	Store->Put(SaveSim::Section::RunInfo, "", SaveSim::WriteRunInfo(Info));
 }
 

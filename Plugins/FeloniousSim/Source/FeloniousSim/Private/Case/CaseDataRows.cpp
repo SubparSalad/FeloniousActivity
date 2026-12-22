@@ -3,13 +3,10 @@
 
 #include "Case/CaseDataRows.h"
 
+#include "Core/ModelNames.h"
+
 namespace
 {
-	int32 FindModelName(const char* const* Names, int32 Count, const FName& Name)
-	{
-		return CaseSim::FindName(Names, Count, TCHAR_TO_UTF8(*Name.ToString()));
-	}
-
 	bool HasRowType(const UDataTable* Table, const UScriptStruct* RowType)
 	{
 		return Table != nullptr && Table->GetRowStruct() != nullptr && Table->GetRowStruct()->IsChildOf(RowType);
@@ -51,9 +48,8 @@ bool BuildCaseData(const UDataTable* RulesTable, FName RulesRowName, const UData
 	const UDataTable* FeedsTable, const UDataTable* WarrantsTable, const UDataTable* ChargesTable,
 	CaseSim::FData& OutData, TArray<FName>& OutChargeNames, TArray<FString>& OutProblems)
 {
-	using namespace CaseSim;
 	const int32 ProblemsBefore = OutProblems.Num();
-	OutData = FData{};
+	OutData = CaseSim::FData{};
 	OutChargeNames.Reset();
 	if (RulesRowName.IsNone())
 	{
@@ -68,10 +64,10 @@ bool BuildCaseData(const UDataTable* RulesTable, FName RulesRowName, const UData
 	else if (const FCaseRulesRow* Found = RulesTable->FindRow<FCaseRulesRow>(RulesRowName, TEXT("BuildCaseData"), false))
 	{
 		const FCaseRulesRow& Row = *Found;
-		FRules& Out = OutData.Rules;
+		CaseSim::FRules& Out = OutData.Rules;
 		Out.bEnabled = true;
 		Release = ReleaseColumn(Row.Release, TEXT("DT_CaseRules"), RulesRowName, OutProblems);
-		Out.Release = static_cast<ERelease>(Release < ReleaseCount ? Release : 0);
+		Out.Release = static_cast<CaseSim::ERelease>(Release < CaseSim::ReleaseCount ? Release : 0);
 		Out.OpenCaseAt = Row.OpenCaseAt;
 		Out.ColdBelow = Row.ColdBelow;
 		Out.ColdAfterDays = Row.ColdAfterDays;
@@ -105,21 +101,21 @@ bool BuildCaseData(const UDataTable* RulesTable, FName RulesRowName, const UData
 	}
 	else
 	{
-		bool bSeen[EvidenceCount] = {};
+		bool bSeen[CaseSim::EvidenceCount] = {};
 		for (const TPair<FName, uint8*>& Pair : EvidenceTable->GetRowMap())
 		{
 			const FCaseEvidenceRow& Row = *reinterpret_cast<const FCaseEvidenceRow*>(Pair.Value);
-			const int32 Kind = FindModelName(EvidenceNames, EvidenceCount, Pair.Key);
+			const int32 Kind = FindModelName(CaseSim::EvidenceNames, CaseSim::EvidenceCount, Pair.Key);
 			if (Kind < 0)
 			{
 				OutProblems.Add(FString::Printf(TEXT("DT_CaseEvidence row %s: the case file has no evidence by this name"), *Pair.Key.ToString()));
 				continue;
 			}
 			bSeen[Kind] = true;
-			FEvidenceRow& Out = OutData.Evidence[Kind];
+			CaseSim::FEvidenceRow& Out = OutData.Evidence[Kind];
 			const TCHAR* Table = TEXT("DT_CaseEvidence");
-			Out.Source = static_cast<ESource>(NameColumn(Row.Source, SourceNames, SourceCount, Table, Pair.Key, TEXT("Source"), OutProblems));
-			Out.Track = static_cast<ETrack>(NameColumn(Row.Track, TrackNames, TrackCount, Table, Pair.Key, TEXT("Track"), OutProblems));
+			Out.Source = static_cast<CaseSim::ESource>(NameColumn(Row.Source, CaseSim::SourceNames, CaseSim::SourceCount, Table, Pair.Key, TEXT("Source"), OutProblems));
+			Out.Track = static_cast<CaseSim::ETrack>(NameColumn(Row.Track, CaseSim::TrackNames, CaseSim::TrackCount, Table, Pair.Key, TEXT("Track"), OutProblems));
 			Out.Strength = Row.Strength;
 			Out.MaxStrength = Row.MaxStrength;
 			Out.FadeDays = Row.FadeDays;
@@ -132,11 +128,11 @@ bool BuildCaseData(const UDataTable* RulesTable, FName RulesRowName, const UData
 			Out.bChainOfCustody = Row.bChainOfCustody;
 			Out.bActive = ReleaseColumn(Row.Release, Table, Pair.Key, OutProblems) <= Release;
 		}
-		for (int32 Kind = 0; Kind < EvidenceCount; ++Kind)
+		for (int32 Kind = 0; Kind < CaseSim::EvidenceCount; ++Kind)
 		{
 			if (!bSeen[Kind])
 			{
-				OutProblems.Add(FString::Printf(TEXT("DT_CaseEvidence has no row %s"), UTF8_TO_TCHAR(EvidenceNames[Kind])));
+				OutProblems.Add(FString::Printf(TEXT("DT_CaseEvidence has no row %s"), UTF8_TO_TCHAR(CaseSim::EvidenceNames[Kind])));
 			}
 		}
 	}
@@ -148,16 +144,16 @@ bool BuildCaseData(const UDataTable* RulesTable, FName RulesRowName, const UData
 	else
 	{
 		bool bHeatSeen[HeatSim::EventCount] = {};
-		bool bMoneySeen[MoneySignalCount] = {};
-		bool bCrewSeen[CrewSignalCount] = {};
+		bool bMoneySeen[CaseSim::MoneySignalCount] = {};
+		bool bCrewSeen[CaseSim::CrewSignalCount] = {};
 		for (const TPair<FName, uint8*>& Pair : FeedsTable->GetRowMap())
 		{
 			const FCaseFeedRow& Row = *reinterpret_cast<const FCaseFeedRow*>(Pair.Value);
 			const TCHAR* Table = TEXT("DT_CaseFeeds");
-			FFeedRow* Out = nullptr;
+			CaseSim::FFeedRow* Out = nullptr;
 			if (Row.Feed == FName(TEXT("Heat")))
 			{
-				const int32 Event = HeatSim::FindName(HeatSim::EventNames, HeatSim::EventCount, TCHAR_TO_UTF8(*Pair.Key.ToString()));
+				const int32 Event = FindModelName(HeatSim::EventNames, HeatSim::EventCount, Pair.Key);
 				if (Event >= 0)
 				{
 					bHeatSeen[Event] = true;
@@ -166,7 +162,7 @@ bool BuildCaseData(const UDataTable* RulesTable, FName RulesRowName, const UData
 			}
 			else if (Row.Feed == FName(TEXT("Money")))
 			{
-				const int32 Signal = FindMoneySignal(TCHAR_TO_UTF8(*Pair.Key.ToString()));
+				const int32 Signal = FindModelName(CaseSim::MoneySignalNames, CaseSim::MoneySignalCount, Pair.Key);
 				if (Signal >= 0)
 				{
 					bMoneySeen[Signal] = true;
@@ -175,7 +171,7 @@ bool BuildCaseData(const UDataTable* RulesTable, FName RulesRowName, const UData
 			}
 			else if (Row.Feed == FName(TEXT("Crew")))
 			{
-				const int32 Signal = FindCrewSignal(TCHAR_TO_UTF8(*Pair.Key.ToString()));
+				const int32 Signal = FindModelName(CaseSim::CrewSignalNames, CaseSim::CrewSignalCount, Pair.Key);
 				if (Signal >= 0)
 				{
 					bCrewSeen[Signal] = true;
@@ -190,7 +186,7 @@ bool BuildCaseData(const UDataTable* RulesTable, FName RulesRowName, const UData
 			}
 			Out->Evidence = EvidenceColumn(Row.Evidence, Table, Pair.Key, TEXT("Evidence"), OutProblems);
 			Out->StrengthPerUnit = Row.StrengthPerUnit;
-			Out->bActive = ReleaseColumn(Row.Release, Table, Pair.Key, OutProblems) <= Release && Out->Evidence != NoEvidence;
+			Out->bActive = ReleaseColumn(Row.Release, Table, Pair.Key, OutProblems) <= Release && Out->Evidence != CaseSim::NoEvidence;
 		}
 		for (int32 Event = 0; Event < HeatSim::EventCount; ++Event)
 		{
@@ -199,18 +195,18 @@ bool BuildCaseData(const UDataTable* RulesTable, FName RulesRowName, const UData
 				OutProblems.Add(FString::Printf(TEXT("DT_CaseFeeds has no row for the heat event %s"), UTF8_TO_TCHAR(HeatSim::EventNames[Event])));
 			}
 		}
-		for (int32 Signal = 0; Signal < MoneySignalCount; ++Signal)
+		for (int32 Signal = 0; Signal < CaseSim::MoneySignalCount; ++Signal)
 		{
 			if (!bMoneySeen[Signal])
 			{
-				OutProblems.Add(FString::Printf(TEXT("DT_CaseFeeds has no row for the money signal %s"), UTF8_TO_TCHAR(MoneySignalNames[Signal])));
+				OutProblems.Add(FString::Printf(TEXT("DT_CaseFeeds has no row for the money signal %s"), UTF8_TO_TCHAR(CaseSim::MoneySignalNames[Signal])));
 			}
 		}
-		for (int32 Signal = 0; Signal < CrewSignalCount; ++Signal)
+		for (int32 Signal = 0; Signal < CaseSim::CrewSignalCount; ++Signal)
 		{
 			if (!bCrewSeen[Signal])
 			{
-				OutProblems.Add(FString::Printf(TEXT("DT_CaseFeeds has no row for the crew signal %s"), UTF8_TO_TCHAR(CrewSignalNames[Signal])));
+				OutProblems.Add(FString::Printf(TEXT("DT_CaseFeeds has no row for the crew signal %s"), UTF8_TO_TCHAR(CaseSim::CrewSignalNames[Signal])));
 			}
 		}
 	}
@@ -221,20 +217,20 @@ bool BuildCaseData(const UDataTable* RulesTable, FName RulesRowName, const UData
 	}
 	else
 	{
-		bool bSeen[WarrantCount] = {};
+		bool bSeen[CaseSim::WarrantCount] = {};
 		for (const TPair<FName, uint8*>& Pair : WarrantsTable->GetRowMap())
 		{
 			const FCaseWarrantRow& Row = *reinterpret_cast<const FCaseWarrantRow*>(Pair.Value);
 			const TCHAR* Table = TEXT("DT_CaseWarrants");
-			const int32 Type = FindModelName(WarrantNames, WarrantCount, Pair.Key);
+			const int32 Type = FindModelName(CaseSim::WarrantNames, CaseSim::WarrantCount, Pair.Key);
 			if (Type < 0)
 			{
 				OutProblems.Add(FString::Printf(TEXT("DT_CaseWarrants row %s: the case file has no warrant by this name"), *Pair.Key.ToString()));
 				continue;
 			}
 			bSeen[Type] = true;
-			FWarrantRow& Out = OutData.Warrants[Type];
-			Out.NeedsLine = static_cast<ELine>(NameColumn(Row.NeedsLine, LineNames, LineCount, Table, Pair.Key, TEXT("NeedsLine"), OutProblems));
+			CaseSim::FWarrantRow& Out = OutData.Warrants[Type];
+			Out.NeedsLine = static_cast<CaseSim::ELine>(NameColumn(Row.NeedsLine, CaseSim::LineNames, CaseSim::LineCount, Table, Pair.Key, TEXT("NeedsLine"), OutProblems));
 			Out.MinSources = Row.MinSources;
 			Out.FreshDays = Row.FreshDays;
 			Out.StaleShare = Row.StaleShare;
@@ -244,11 +240,11 @@ bool BuildCaseData(const UDataTable* RulesTable, FName RulesRowName, const UData
 			Out.MaxItems = Row.MaxItems;
 			Out.bActive = ReleaseColumn(Row.Release, Table, Pair.Key, OutProblems) <= Release;
 		}
-		for (int32 Type = 0; Type < WarrantCount; ++Type)
+		for (int32 Type = 0; Type < CaseSim::WarrantCount; ++Type)
 		{
 			if (!bSeen[Type])
 			{
-				OutProblems.Add(FString::Printf(TEXT("DT_CaseWarrants has no row %s"), UTF8_TO_TCHAR(WarrantNames[Type])));
+				OutProblems.Add(FString::Printf(TEXT("DT_CaseWarrants has no row %s"), UTF8_TO_TCHAR(CaseSim::WarrantNames[Type])));
 			}
 		}
 	}
@@ -264,16 +260,16 @@ bool BuildCaseData(const UDataTable* RulesTable, FName RulesRowName, const UData
 		{
 			const FCaseChargeRow& Row = *reinterpret_cast<const FCaseChargeRow*>(Pair.Value);
 			const TCHAR* Table = TEXT("DT_CaseCharges");
-			if (OutData.ChargeCount >= MaxCharges)
+			if (OutData.ChargeCount >= CaseSim::MaxCharges)
 			{
 				OutProblems.Add(FString::Printf(TEXT("DT_CaseCharges row %s: more charges than the case file allows"), *Pair.Key.ToString()));
 				continue;
 			}
-			FChargeRow& Out = OutData.Charges[OutData.ChargeCount++];
+			CaseSim::FChargeRow& Out = OutData.Charges[OutData.ChargeCount++];
 			OutChargeNames.Add(Pair.Key);
 			const int32* Group = Groups.Find(Row.Group);
 			Out.Group = Group != nullptr ? *Group : Groups.Add(Row.Group, Groups.Num());
-			Out.Track = static_cast<ETrack>(NameColumn(Row.Track, TrackNames, TrackCount, Table, Pair.Key, TEXT("Track"), OutProblems));
+			Out.Track = static_cast<CaseSim::ETrack>(NameColumn(Row.Track, CaseSim::TrackNames, CaseSim::TrackCount, Table, Pair.Key, TEXT("Track"), OutProblems));
 			Out.Needs = EvidenceColumn(Row.NeedsEvidence, Table, Pair.Key, TEXT("NeedsEvidence"), OutProblems);
 			Out.AlsoNeeds = EvidenceColumn(Row.AlsoNeeds, Table, Pair.Key, TEXT("AlsoNeeds"), OutProblems);
 			Out.MinGrams = Row.MinGrams;
@@ -284,7 +280,7 @@ bool BuildCaseData(const UDataTable* RulesTable, FName RulesRowName, const UData
 		}
 	}
 
-	ValidateData(OutData, [&OutProblems](const char* Where, const char* Problem)
+	CaseSim::ValidateData(OutData, [&OutProblems](const char* Where, const char* Problem)
 	{
 		OutProblems.Add(FString::Printf(TEXT("%s: %s"), UTF8_TO_TCHAR(Where), UTF8_TO_TCHAR(Problem)));
 	});

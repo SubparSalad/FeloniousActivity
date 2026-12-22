@@ -32,7 +32,7 @@ The Economy component already does it, from the `Rent` row of `DT_Bills`: $160, 
 
    > Build week 19 of docs/guides/build-weeks, following docs/ui/README.md screen 12. When the economy sends Evicted, or a player's view says Evicted (a reload, or a player who wasn't listening), every player should see WBP_EndCard showing the rows of an ending one after another, starting with Narrator_EvictedPlain_01, and stop being able to act, and the server should stop the clock. Start over and Quit to title ask the server, which starts a fresh run: for now, reload the level, and quit to the desktop until the title screen exists; from week 20 both also delete the save first. Make the widget's parts work and leave the layout to me.
 
-2. **Lay out `WBP_EndCard`** from the [screen design's picture](../../ui/README.md#12-the-plain-eviction-screen): black, the line in big type (*EVICTED. Rent was due and the jar came up short…*), and **Start over** and **Quit to title**. It's a plain end screen on purpose; version 6's full eviction card and version 2's caught card reuse the same widget with more rows.
+2. **Lay out `WBP_EndCard`** from the [screen design's picture](../../ui/README.md#12-the-plain-eviction-screen), [piece by piece](../demo-screens/evicted.md): black, the line in big type (*EVICTED. Rent was due and the jar came up short…*), and **Start over** and **Quit to title**. It's a plain end screen on purpose; version 6's full eviction card and version 2's caught card reuse the same widget with more rows.
 
 ### Part 3: Test both ways
 
@@ -92,7 +92,7 @@ These steps are from [Saving.md](../../../Plugins/FeloniousSim/Saving.md#switch-
 ### Part 3: The mattress and the summary
 
 1. Make `BP_Mattress` in `Environment/Studio`: the mattress gray box from [session 13](../first-month/week-3.md#session-13-door-window-closet-and-furniture) as its mesh, and **BPI_Usable**. Claude's code does the sleeping; your **Get Use Prompt** returns **Verb** `Sleep` with **Action** `HoldInteract`, so the HUD shows a ring that fills while E is held. Replace the plain mattress box in `L_Studio` with it.
-2. **Lay out `WBP_DaySummary`** from the [screen design's picture](../../ui/README.md#8-end-of-the-day), with two **Uniform Grid Panels** for the numbers. From the Economy View's **Last Day**: the day number, **Money In USD**, **Money Out USD** (rent counts as money out), **Bags Sold**, **Grams Sold**, **Orders Texted**, **Customers Lost** and **Cash At End USD**. From Claude's additions: the product left (bags on the table and grams on the tray). From the view: **Rent USD** and **Days Until Rent**, as seven dots for the week. At the top, two Narrator lines that fit the day, from the line picker (**Speaker** `Narrator`, **Channel** `Summary`). Claude's code picks the situations on the server; you lay out two text blocks and hide the second when it's empty. The **money line** is the first that fits, in this order:
+2. **Lay out `WBP_DaySummary`** from the [screen design's picture](../../ui/README.md#8-end-of-the-day), [piece by piece](../demo-screens/end-of-the-day.md), with the numbers in two cards. From the Economy View's **Last Day**: the day number, **Money In USD**, **Money Out USD** (rent counts as money out), **Bags Sold**, **Grams Sold**, **Orders Texted**, **Customers Lost** and **Cash At End USD**. From Claude's additions: the product left (bags on the table and grams on the tray). From the view: **Rent USD** and **Days Until Rent**, as seven dots for the week. At the top, two Narrator lines that fit the day, from the line picker (**Speaker** `Narrator`, **Channel** `Summary`). Claude's code picks the situations on the server; you lay out two text blocks and hide the second when it's empty. The **money line** is the first that fits, in this order:
 
    | Order | The day | Situation |
    | --- | --- | --- |
@@ -119,7 +119,8 @@ These steps are from [Saving.md](../../../Plugins/FeloniousSim/Saving.md#switch-
 
    At the bottom, **Saved** (shown once the save is written), **Wake up** (Enter or Space) and **Save and quit**. Fill it once, when it opens, and never update it while it's up.
 
-3. **Lay out `WBP_TitleMenu`** in `L_Title` from [screen 9](../../ui/README.md#9-title-screen): Continue (only with a save, with its day and cash), New run (which asks first when there's a save, with the safe answer focused), Settings and Quit. Point the eviction screen's **Quit to title** at it.
+3. **Lay out `WBP_TitleMenu`** in `L_Title` from [screen 9](../../ui/README.md#9-title-screen), [piece by piece](../demo-screens/title.md): Continue (only with a save, with its day and cash), New run (which asks first when there's a save, with the safe answer focused), Settings and Quit. Point the eviction screen's **Quit to title** at it.
+   - **A line for save trouble.** Put a text block along the bottom of `WBP_TitleMenu` and of the pause menu, and fill it when the menu opens: **Get Game Instance Subsystem** (class **Save Game Subsystem**) → **Get Problem** → **To Text** → **Set Text**. It's empty while all is well. Without it a player never sees that their save has a problem, because the red text you see in the editor most likely isn't drawn in a build for players.
 4. Version one's summary shows money, product and the plant line only. Heat and close calls join it in demo version 2.
 
 ### Part 4: Test the save

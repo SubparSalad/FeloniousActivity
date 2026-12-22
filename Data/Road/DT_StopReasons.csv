@@ -1,0 +1,10 @@
+Name,Release,DisplayName,Kind,AppliesTo,StopChanceDay,StopChanceNight,TicketUSD,FixUSD,FixMinutes,ChancePerKm,Sign,OfficerText,Notes
+KnownToPolice,Stage3,You know me,Case,Anyone,0.25,0.35,0,0,0,0,People tell you someone has been asking about you.,You're a name we keep hearing.,"Needs a case at reasonable suspicion, and in a car it needs police to know the car is yours. The one reason that also stops you on foot. A search that finds nothing ends it for KnownStopAgainDays."
+ExpiredTag,Stage3,The tag,Paper,Car,0.2,0.1,90,85,60,0,"The sticker on the plate has a date on it, and your phone reminds you.",Your tag's out of date.,FixUSD renews it for a year at the county office and puts the car in your name.
+BrokenTailLight,Stage3,The tail light,Fault,Car,0.05,0.5,40,12,15,0.008,One side of the car's tail is dark. Walk behind it with the lights on.,You've got a tail light out.,"Bulbs go with distance driven. The town is small, so they go sooner than in life."
+BrokenHeadlight,Stage3,The headlight,Fault,Car,0.03,0.45,40,18,15,0.005,The road is lit on one side only.,You're down a headlight.,
+NoLightsAtNight,Stage3,No lights on,Habit,Ride,0,0.7,50,0,0,0,It's dark and the dashboard is too.,"It's night, and your lights are off.",A car or a bike. One key turns them on.
+PhoneAtWheel,Stage3,My phone,Habit,Car,0.4,0.4,75,0,0,0,The phone is in your hand and the car is moving.,Was that a phone in your hand?,Texts buzz while you drive and can wait until you park.
+Speeding,Stage3,My speed,Habit,Car,0.5,0.5,120,0,0,0,The needle is past the number on the signs.,You know how fast you were going?,"Well over the limit, not a little: the game's line is 20% over."
+LateNight,Stage3,The hour,Hour,Car,0,0.08,0,0,0,0,It's late and yours is the only car on the street.,Not many people out at this hour.,The one reason a car with nothing wrong gets a second look. Driving by day avoids it.
+Checkpoint,Update1,The checkpoint,Place,Car,0.3,0.5,0,0,0,0,Cones and flashing lights at the foot of the bridge.,Evening. Just checking everybody tonight.,"#147, on Merrow Bridge. Stops ways to travel with bStoppedAtCheckpoints in DT_TravelModes. The other way over is the bus."

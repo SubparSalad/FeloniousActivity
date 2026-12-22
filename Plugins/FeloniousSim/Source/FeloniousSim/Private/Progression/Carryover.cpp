@@ -23,17 +23,26 @@ namespace SkillSim
 		return true;
 	}
 
+	namespace
+	{
+		// The table's percent, 0 to 100, or 100 where there is no such number.
+		double KeptPercent(const FCarryover& Carryover, EHolding Holding, EOutcome Outcome)
+		{
+			const int Row = static_cast<int>(Holding);
+			const int Column = static_cast<int>(Outcome);
+			if (Row < 0 || Row >= HoldingCount || Column < 0 || Column >= OutcomeCount)
+			{
+				return 100.0;
+			}
+			const float Percent = Carryover.KeepPercent[Row][Column];
+			// A percent that isn't a number takes nothing. ValidateCarryover refuses such a table first.
+			return std::isfinite(Percent) ? std::clamp(static_cast<double>(Percent), 0.0, 100.0) : 100.0;
+		}
+	}
+
 	float KeptShare(const FCarryover& Carryover, EHolding Holding, EOutcome Outcome)
 	{
-		const int Row = static_cast<int>(Holding);
-		const int Column = static_cast<int>(Outcome);
-		if (Row < 0 || Row >= HoldingCount || Column < 0 || Column >= OutcomeCount)
-		{
-			return 1.f;
-		}
-		const float Percent = Carryover.KeepPercent[Row][Column];
-		// A percent that isn't a number takes nothing. ValidateCarryover refuses such a table first.
-		return std::isfinite(Percent) ? std::clamp(Percent / 100.f, 0.f, 1.f) : 1.f;
+		return static_cast<float>(KeptPercent(Carryover, Holding, Outcome) / 100.0);
 	}
 
 	std::int64_t Keep(const FCarryover& Carryover, EHolding Holding, EOutcome Outcome, std::int64_t Amount)
@@ -42,12 +51,13 @@ namespace SkillSim
 		{
 			return 0;
 		}
-		const float Share = KeptShare(Carryover, Holding, Outcome);
-		if (Share >= 1.f)
+		const double Percent = KeptPercent(Carryover, Holding, Outcome);
+		if (Percent >= 100.0)
 		{
 			return Amount;
 		}
-		const std::int64_t Left = static_cast<std::int64_t>(std::llround(static_cast<double>(Amount) * static_cast<double>(Share)));
+		// From the percent and not the float share: 0.9 as a float is a hair under 90%, which lost 2 cents in a million dollars.
+		const std::int64_t Left = static_cast<std::int64_t>(std::llround(static_cast<double>(Amount) * Percent / 100.0));
 		return std::clamp<std::int64_t>(Left, 0, Amount);
 	}
 

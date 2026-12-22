@@ -41,7 +41,7 @@ Version one leaves drying and curing out on purpose: the `VersionOne` row of `DT
 
 ### Part 2: The tray and the scissors
 
-1. Drag `SM_TrimTray.glb`, `SM_TrimScissors.glb` and `SM_Bud.glb` from `SourceArt/Growing/` into `Growing/`. Add box collision to the tray and the scissors.
+1. Drag `SM_TrimTray.glb`, `SM_TrimScissors.glb` and `SM_Bud.glb` from `SourceArt/Growing/` into `Growing/`. Add box collision to the tray and the scissors. `SM_TrimPile.glb`, from the same folder, is the heap of cut leaves for the tray: scale it up as you trim.
 2. **The scissors** are a holdable item, like the can: right-click the holdable base class from week 3 → **Create Child Blueprint Class**, `BP_TrimScissors`, with `SM_TrimScissors` as its mesh.
 3. **The tray:** make `BP_TrimTray` (Actor, **Replicates**). Components: `Tray` (Static Mesh, `SM_TrimTray`, as root), `Buds` (an **Instanced Static Mesh** with `SM_Bud`, attached to `Tray`), and **Product Batch** (click **Add**, search `Product Batch`).
 4. **On the clock:** as with the plant in week 5, on BeginPlay → **Switch Has Authority → Authority** → bind the Game Clock's **On Hour Passed** to a custom event that calls Product Batch's **Advance Game Hours** `1`. Nothing changes in version one, where buds come off dry, but version 4's drying will work without touching this.
@@ -108,9 +108,9 @@ Claude builds the logic; you dress it and lay it out.
 1. **Dress `BP_Scale`.** Its mesh is `SM_Scale_Pocket`. The pan is **2.3 cm** up: put a `PanBuds` Instanced Static Mesh with `SM_Bud` there and fill it from the pan's reading, like the tray in week 10, but one bud per 0.5 g so small bags still show something.
 2. **The screen.** The model has a `Graybox_Screen` slot. Add a **Text Render** just above it, facing up, showing the reading Claude sends, such as `3.5 g`. Make it big enough to read from standing height. The reading lives on the scale in the world, not in a widget, so both players see the same number on the same scale.
 3. **The camera.** Place a **Camera Actor** above the table looking down at the tray, the scale and the bags, and set it on `BP_Scale` the way Claude says.
-4. **`WBP_ScaleStation`:** lay it out from the [screen design's picture](../../ui/README.md#4-the-scale-and-the-bags): a **Grab** panel (handful, pinch, crumb, with the chosen one marked), a **Making** panel (Gram, Eighth, Quarter), and a strip along the bottom with the keys. The scale's number stays off it. Body text 24 or bigger, so it reads on a Steam Deck.
+4. **`WBP_ScaleStation`:** lay it out from the [screen design's picture](../../ui/README.md#4-the-scale-and-the-bags), piece by piece with [the scale's page](../demo-screens/scale.md) (read its part 1 before you paste the prompt above): a **Grab** panel (handful, pinch, crumb, with the chosen one marked), a **Making** panel (Gram, Eighth, Quarter), and a strip along the bottom with the keys. The scale's number stays off it. Body text 24 or bigger, so it reads on a Steam Deck.
 5. **`BP_Baggie`:** dress it with `SM_Baggie_Filled`. Its `Graybox_Label` slot is the label. Put a **Text Render** on the label showing the bag size for now, such as `Eighth`; next week adds the name. Never the true weight, and never whether it's light: the customer finds that out at the door.
-6. Put the scale on the table next to the tray, and the starter pack of baggies beside it. Put `BP_StashJar`, with `SM_CashJar` as its mesh for now, in the closet at the `StashJar` row of the [studio layout](../../level/studio-layout.md#placement-table).
+6. Put the scale on the table next to the tray, and the starter pack of baggies beside it. `SM_BaggieBox` is that pack. Put `BP_StashJar`, with `SM_StashJar` as its mesh and `SM_StashJar_Fill` for the buds inside, in the closet at the `StashJar` row of the [studio layout](../../level/studio-layout.md#placement-table).
 7. Delete week 7's test keys **1**, **2** and **3** from `BP_Player`: the station uses those keys for bag sizes.
 
 ### Part 3: Make three bags
@@ -167,7 +167,7 @@ The naming box uses the Narrator's lines, `NamePrompt` and `NameRefused`, from `
 
 ### Part 2: Your parts
 
-1. **Lay out `WBP_NameProduct`** from the [screen design's picture](../../ui/README.md#5-name-your-product): the prompt line at the top, the name box (an **Editable Text Box** that takes keyboard focus when the screen opens), a label preview under it that follows your typing, **Suggest a name** (Tab) and **Done** (Enter), and room for the refusal line. Keep it plain: a dark panel, big type.
+1. **Lay out `WBP_NameProduct`** from the [screen design's picture](../../ui/README.md#5-name-your-product), piece by piece with [its own page](../demo-screens/name-your-product.md) (read its part 1 before you paste the prompt above): the prompt line at the top, the name box (an **Editable Text Box** that takes keyboard focus when the screen opens), a label preview under it that follows your typing, **Suggest a name** (Tab) and **Done** (Enter), and room for the refusal line. Keep it plain: a dark panel, big type.
 2. **The label:** in `BP_Baggie`, change the label's Text Render to show the product name above the size, such as `SHORT FUSE` over `Eighth`. Make it legible on the bag from a step away.
 3. **Fill the block list.** Open the block list CSV in `Data/` and add a few names you'd expect players to try, such as famous brands. Run `python3 Tools/check-data.py`, then **Reimport**. Every name on it must follow the [content rules](../../content-rules.md): the list exists so the game's world stays fictional.
 

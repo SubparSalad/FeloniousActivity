@@ -106,7 +106,7 @@ The same table as Checkpoint A applies, plus:
 ## Before every session with someone else
 
 - [ ] Commit and push, then make sure the thing you're testing starts and works. Play the first five minutes yourself
-- [ ] A fresh save. In the packaged build, delete `~/.config/Epic/FeloniousActivity/Saved/SaveGames/Felonious/`, and `Settings.sav` beside it, because it remembers which first-use hints the last tester saw
+- [ ] A fresh save. The build has to be one made [for somebody else](../guides/making-a-build.md#part-4-a-build-for-somebody-else), because a test build saves inside its own folder. Delete `~/.config/Epic/FeloniousActivity/Saved/SaveGames/Felonious/`, and `Settings.sav` beside it, because it remembers which first-use hints the last tester saw
 - [ ] The log is on, with the tester's label ([how](session-log.md#start-a-log))
 - [ ] [The sheets](sheets.html) are printed, and you have two pens and a stopwatch (your phone works)
 - [ ] Notifications are off on the PC, and sound is on, with headphones if the room is noisy

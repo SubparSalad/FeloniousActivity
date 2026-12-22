@@ -9,13 +9,16 @@
 // into the case file, so the two models are tested together.
 
 #include "CaseData.h"
+#include "EconomyData.h"
 #include "HeatData.h"
 #include "LaunderingData.h"
 #include "TestFramework.h"
 
 #include "Case/CaseModel.h"
+#include "Economy/EconomyModel.h"
 #include "Heat/HeatModel.h"
 #include "Laundering/LaunderingModel.h"
+#include "Road/RoadModel.h"
 
 #include <algorithm>
 #include <chrono>
@@ -952,6 +955,22 @@ SIM_TEST("the judge: a search warrant needs a place tied to the player and fresh
 	EXPECT_TRUE(JudgeWarrant(Elsewhere, Data, EWarrant::Search, Items, Count, Stash).Reason == EReason::TooWeak, "so no search of it");
 }
 
+SIM_TEST("a warrant built on an item of a kind that doesn't exist, as a damaged save could hold, gives that item no weight")
+{
+	const FData Data = Exact(Stage2());
+	FCase Case = Start(Data);
+	BuildHomeCase(Case, Data);
+	int Items[MaxAffidavitItems] = {};
+	const int Count = BuildAffidavit(Case, Data, EWarrant::Search, Home, Items, MaxAffidavitItems);
+	EXPECT_TRUE(Count > 0 && JudgeWarrant(Case, Data, EWarrant::Search, Items, Count, Home).Strength > 0.f, "a real item has weight");
+	for (int Index = 0; Index < Case.ItemCount; ++Index)
+	{
+		Case.Items[Index].Kind = static_cast<EEvidence>(255);
+	}
+	const FRuling Ruling = JudgeWarrant(Case, Data, EWarrant::Search, Items, Count, Home);
+	EXPECT_TRUE(Ruling.Result == ERuling::Denied && Ruling.Strength == 0.f && Ruling.Weights[0] == 0.f, "an item of no known kind has none");
+}
+
 SIM_TEST("the judge: evidence older than FreshDays counts for StaleShare, and evidence that was thrown out taints an affidavit")
 {
 	const FData Data = Exact(Stage2());
@@ -1713,6 +1732,60 @@ SIM_TEST("the same seed gives the same case, and a copy of the case carries on e
 	Play(A, HeatA, 10 * HoursPerDay, 10 * HoursPerDay, After);
 	Play(Copy, CopyHeat, 10 * HoursPerDay, 10 * HoursPerDay, CopyAfter);
 	EXPECT_TRUE(After == CopyAfter, "a copy carries on like the original");
+}
+
+SIM_TEST("one run seed gives selling, the regulars, heat, the case file and the road each their own dice")
+{
+	// The game has one seed per run and hands it to every system. All five roll from the same
+	// kind of stream, whose state moves on by one fixed step per roll. Two streams that start
+	// from the same number, or a few thousand steps apart, roll the same numbers in the same
+	// order: the run where the first regular texts early would always be the run where the
+	// patrol comes early and the detective's paperwork is sloppy.
+	constexpr std::uint64_t Step = 0x9E3779B97F4A7C15ull;
+	constexpr std::int64_t Reach = 5000; // more rolls than a month of play makes
+	static const SimTest::FEconomyData SellingLoad = SimTest::LoadEconomyData(Root() + "/Data", "FullDemo");
+	const EconomySim::FSetup& Selling = SellingLoad.Setup;
+	EXPECT_TRUE(!Selling.Customers.empty(), "the selling tables loaded");
+	const HeatSim::FData& HeatData = HeatLoad().Data;
+	const FData& Data = Stage2();
+	RoadSim::FData Roads;
+	Roads.Rules.bEnabled = true;
+
+	int Shared = 0;
+	std::string First;
+	const std::uint64_t Seeds[] = { 0, 1, 2, 7, 42, 99, 1000003, 0x8000000000000000ull, 0xFFFFFFFFFFFFFFFFull, 0x9E3779B97F4A7C15ull, 0xA0761D6478BD642Full };
+	for (const std::uint64_t Seed : Seeds)
+	{
+		EconomySim::FEvents Ignored;
+		const EconomySim::FEconomy Economy = EconomySim::NewEconomy(Selling, 7 * MinutesPerHour, Seed, Ignored);
+		const HeatSim::FHeat Heat = HeatSim::NewHeat(HeatData, Seed);
+		const FCase Case = NewCase(Data, Seed, Me, Home, Heat.Minute);
+		const std::pair<const char*, std::uint64_t> Streams[] = {
+			{ "selling", Economy.RandomState }, { "the regulars", Economy.RegularsRandomState },
+			{ "heat", Heat.RandomState }, { "the case file", Case.RandomState },
+			{ "the road", RoadSim::NewRoad(Roads, Seed, Heat.Minute).RandomState } };
+		for (std::size_t A = 0; A < std::size(Streams); ++A)
+		{
+			for (std::size_t B = A + 1; B < std::size(Streams); ++B)
+			{
+				// How many rolls apart the two are, if they are on the same track at all.
+				bool bSameTrack = false;
+				for (std::int64_t Rolls = -Reach; Rolls <= Reach && !bSameTrack; ++Rolls)
+				{
+					bSameTrack = Streams[A].second + static_cast<std::uint64_t>(Rolls) * Step == Streams[B].second;
+				}
+				if (bSameTrack)
+				{
+					++Shared;
+					if (First.empty())
+					{
+						First = std::string(Streams[A].first) + " and " + Streams[B].first + " with seed " + std::to_string(Seed);
+					}
+				}
+			}
+		}
+	}
+	EXPECT_TRUE(Shared == 0, std::to_string(Shared) + " pairs of systems roll the same numbers from one seed, first " + First);
 }
 
 SIM_TEST("broken data and nonsense inputs can't crash the case file or make broken numbers")

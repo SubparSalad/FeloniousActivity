@@ -33,6 +33,7 @@
 #include "Progression/SkillHooks.h"
 #include "Progression/SkillModel.h"
 #include "Saving/EconomySaveSections.h"
+#include "Saving/PlayerSaveSections.h"
 #include "Saving/ProductSaveSections.h"
 #include "Saving/SaveSections.h"
 #include "Saving/SaveStore.h"
@@ -207,7 +208,7 @@ namespace
 		float BiologySpeed = 0.f;           // DT_PlantRules' BiologySpeed
 		int FirstDay = 0;                   // every regular's first text comes on this day (DT_Customers' FirstDay)
 		double RealMinutesPerGameDay = 0.0; // DT_GameRules'
-		float StashGrams = 0.f;             // DT_GameRules' FrontedProductGrams: a stash jar of ready-to-sell buds in the closet on day 1
+		float StashGrams = 0.f;             // DT_GameRules' FrontedProductGrams: a stash jar of ready-to-sell buds in the closet on day 1 (below 0 for none)
 		int HeadStartGameHours = 0;         // the starter pot comes with a sprout this many in-game hours old (not a column yet)
 		bool bSleepsWhenIdle = false;       // every kind of player goes to bed once nothing is left to do today
 		double RentUSD = 0.0;               // DT_Bills' Rent
@@ -243,7 +244,7 @@ namespace
 		{
 			Out.RealSecondsPerGameMinute = Variant.RealMinutesPerGameDay * 60.0 / static_cast<double>(EconomySim::MinutesPerDay);
 		}
-		Out.StashGramsAtStart = Variant.StashGrams > 0.f ? Variant.StashGrams : Out.StashGramsAtStart;
+		Out.StashGramsAtStart = Variant.StashGrams != 0.f ? std::max(0.f, Variant.StashGrams) : Out.StashGramsAtStart;
 		Out.HeadStartGameHours = Variant.HeadStartGameHours;
 		Out.bEveryoneSleepsWhenIdle = Variant.bSleepsWhenIdle;
 		return Out;
@@ -535,6 +536,7 @@ namespace
 		HeatSim::FHeat HeatPreview;
 		FMemoryDisk Disk;
 		std::optional<SaveSim::FSaveStore> Store;
+		SkillSim::FSkills SavedSkills; // the player's skills as the save holds them: untouched until first saved
 		float HarvestedGrams = 0.f;
 		float SealedGrams = 0.f;
 		float SoldBagGrams = 0.f;
@@ -738,6 +740,14 @@ namespace
 		{
 			if (Store)
 			{
+				// Practice comes from the work saved here, so the player's skills go in the same action.
+				if (Options.Skills != nullptr && std::memcmp(&R.Skills, &SavedSkills, sizeof(SavedSkills)) != 0)
+				{
+					SaveSim::FPlayerSave Player;
+					Player.Skills = R.Skills;
+					Changes.push_back({ { SaveSim::Section::Player, SaveSim::SoloPlayerSaveKey }, false, SaveSim::WritePlayer(Player, *Options.Skills) });
+					SavedSkills = R.Skills;
+				}
 				Store->Apply(std::move(Changes));
 			}
 		}
@@ -758,17 +768,15 @@ namespace
 
 		void SaveTray(size_t Index)
 		{
-			if (Store)
-			{
-				Store->Put(SaveSim::Section::Batch, TrayKey(Index), TraySection(Index));
-			}
+			SaveAction({ { { SaveSim::Section::Batch, TrayKey(Index) }, false, TraySection(Index) } });
 		}
 
 		// Loads the save into a fresh copy of the game, as if the player had quit and started it again.
 		// Everything the game keeps comes back from the save: the clock, the pot, the trays, the cash
 		// jar, the regulars and their orders, the rent, the shelf of bags, the seeds and baggies left,
-		// the product's name and the scale. Only the simulated player's own plans are carried across
-		// by hand: which bag is for whom, and what is still to bag.
+		// the product's name, the scale and, when the run has them, the player's skills. Only the
+		// simulated player's own plans are carried across by hand: which bag is for whom, and what is
+		// still to bag.
 		void Reload(const char* When)
 		{
 			Store.emplace(Disk, "Run");
@@ -891,6 +899,22 @@ namespace
 			else
 			{
 				ProductName = Product.Name;
+			}
+
+			if (Options.Skills != nullptr)
+			{
+				// A save without the section holds a player whose skills nothing has touched.
+				SaveSim::FPlayerSave Player;
+				const SaveSim::FSection* PlayerFound = Store->Find(SaveSim::Section::Player, SaveSim::SoloPlayerSaveKey);
+				if (PlayerFound != nullptr && !SaveSim::ReadPlayer(*PlayerFound, *Options.Skills, Player, Why))
+				{
+					Problem(std::string("the player's skills didn't come back ") + When + " " + Why);
+				}
+				else
+				{
+					R.Skills = Player.Skills;
+					SavedSkills = Player.Skills;
+				}
 			}
 		}
 
@@ -2150,6 +2174,69 @@ SIM_TEST("week playthrough: with skills switched on, the same weeks grow them, a
 	std::printf("    haggling over 20 weeks: a beginner takes in %s, a master of everything %s\n", Money(NewIn).c_str(), Money(MasterIn).c_str());
 }
 
+SIM_TEST("week playthrough: saving and reloading every night changes no skill, not by a bit, with skills switched on or off")
+{
+	SkillSim::FContent StageThree;
+	StageThree.Release = SkillSim::ERelease::Stage3;
+	const SimTest::FSkillDataLoad On = SimTest::LoadSkillData(Root() + "/Data", "Standard", StageThree);
+	SkillSim::FContent VersionOneContent;
+	VersionOneContent.DemoVersion = 1;
+	const SimTest::FSkillDataLoad Off = SimTest::LoadSkillData(Root() + "/Data", Rule("SkillRules"), VersionOneContent);
+	const FWorld Growing = GrowingWorld("Standard");
+	const FStyle Haggling = Haggler();
+	const auto SamePractice = [](const SkillSim::FPractices& A, const SkillSim::FPractices& B)
+	{
+		bool bSame = A.size() == B.size();
+		for (size_t Index = 0; bSame && Index < A.size(); ++Index)
+		{
+			bSame = A[Index].Skill == B[Index].Skill && std::memcmp(&A[Index].Xp, &B[Index].Xp, sizeof(float)) == 0
+				&& A[Index].LevelBefore == B[Index].LevelBefore && A[Index].LevelAfter == B[Index].LevelAfter;
+		}
+		return bSame;
+	};
+	int Weeks = 0;
+	size_t Practiced = 0;
+	for (const FStyle* Style : { &Careful, &Casual, &Careless, &Impatient, &Pushy, &Haggling })
+	{
+		for (std::uint64_t Seed = 1; Seed <= 3; ++Seed)
+		{
+			// Skills switched on for a new player, and switched off for a player whose save holds a master's skills.
+			for (const bool bOn : { true, false })
+			{
+				FRunOptions Straight;
+				Straight.Skills = bOn ? &On.Data : &Off.Data;
+				Straight.StartingSkills = bOn ? SkillSim::FSkills() : MasterOfEverything();
+				FRunOptions Saving = Straight;
+				Saving.bSaveAndReload = true;
+				const FWorld& Where = bOn ? Growing : World();
+				const FWeekResult Plain = PlayWeek(*Style, Seed, Straight, Where);
+				const FWeekResult Reloaded = PlayWeek(*Style, Seed, Saving, Where);
+				for (const std::string& Problem : Reloaded.Problems)
+				{
+					EXPECT_TRUE(false, Problem);
+				}
+				const std::string Name = std::string(Style->Name) + " seed " + std::to_string(Seed) + (bOn ? ", skills on" : ", skills off");
+				std::string Why;
+				EXPECT_TRUE(SameWeek(Plain, Reloaded, Why), Name + ": " + Why);
+				EXPECT_TRUE(SameSkills(Plain.Skills, Reloaded.Skills), Name + ": every skill ends the week the same, bit for bit");
+				EXPECT_TRUE(SamePractice(Plain.Practice, Reloaded.Practice), Name + ": every piece of practice was worth the same");
+				EXPECT_GE(Reloaded.Reloads, 7, Name + ": the save was loaded every morning");
+				if (bOn)
+				{
+					EXPECT_TRUE(!Plain.Practice.empty(), Name + ": the week gave practice");
+					Practiced += Plain.Practice.size();
+				}
+				else
+				{
+					EXPECT_TRUE(SameSkills(Reloaded.Skills, MasterOfEverything()), Name + ": a master's skills are kept as they are");
+				}
+				++Weeks;
+			}
+		}
+	}
+	std::printf("    %d weeks reloaded every morning, %zu pieces of practice, every skill the same as never reloaded\n", Weeks, Practiced);
+}
+
 SIM_TEST("week playthrough: version one stays free of heat all week; a preview of what version 2's heat rows would make of it")
 {
 	for (const FStyle* Style : AllStyles)
@@ -2265,25 +2352,24 @@ SIM_TEST("week playthrough: what the hour of the cut does to version one's harve
 
 namespace
 {
+	// Version one now has the 8 g stash jar and StartWater 0.4 (docs/proposals/opening-days.md), so
+	// every row is the tables plus the change it names, and the "before" row puts both back.
 	// The jar sizes leave a little over a bag's weight, so a careful hand can weigh an exact
 	// bag from it: 4 g is an eighth, 8 g is a quarter, 11 g is a quarter and an eighth.
 	const FVariant OpeningDayVariants[] = {
 		{ .Name = "as the tables are" },
+		{ .Name = "before: no stash jar, StartWater 0.8", .StashGrams = -1.f, .StartWater = 0.8f },
 		{ .Name = "tune: BiologySpeed 24, FirstDay 4", .BiologySpeed = 24.f, .FirstDay = 4 },
 		{ .Name = "texts wait for the harvest (FirstDay 5)", .FirstDay = 5 },
 		{ .Name = "shorter days (12 real min a day)", .RealMinutesPerGameDay = 12.0 },
 		{ .Name = "kit pot holds a 1-day sprout", .HeadStartGameHours = 24 },
 		{ .Name = "sleep when there's nothing to do", .bSleepsWhenIdle = true },
 		{ .Name = "tune, and sleep when idle", .BiologySpeed = 24.f, .FirstDay = 4, .bSleepsWhenIdle = true },
-		{ .Name = "a stash jar of 4 g in the closet", .StashGrams = 4.f },
-		{ .Name = "a stash jar of 8 g in the closet", .StashGrams = 8.f },
-		{ .Name = "a stash jar of 11 g in the closet", .StashGrams = 11.f },
-		{ .Name = "stash jar of 8 g, rent $200", .StashGrams = 8.f, .RentUSD = 200.0 },
-		{ .Name = "stash jar of 8 g, sleep when idle", .StashGrams = 8.f, .bSleepsWhenIdle = true },
-		{ .Name = "pot starts less wet (StartWater 0.4)", .StartWater = 0.4f },
-		{ .Name = "stash jar of 4 g, StartWater 0.4", .StashGrams = 4.f, .StartWater = 0.4f },
-		{ .Name = "stash jar of 8 g, StartWater 0.4", .StashGrams = 8.f, .StartWater = 0.4f },
-		{ .Name = "stash jar of 8 g, StartWater 0.4, sleep when idle", .StashGrams = 8.f, .bSleepsWhenIdle = true, .StartWater = 0.4f },
+		{ .Name = "no stash jar", .StashGrams = -1.f },
+		{ .Name = "a stash jar of 4 g instead of 8", .StashGrams = 4.f },
+		{ .Name = "a stash jar of 11 g instead of 8", .StashGrams = 11.f },
+		{ .Name = "rent $200", .RentUSD = 200.0 },
+		{ .Name = "pot starts soggy again (StartWater 0.8)", .StartWater = 0.8f },
 	};
 
 	struct FVariantSummary

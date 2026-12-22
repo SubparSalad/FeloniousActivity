@@ -1,6 +1,6 @@
 # Source art
 
-The raw files that get imported into Unreal: sounds, models, and later textures. Unreal never reads this folder; you import from it into `Content/FeloniousActivity/`, and each subfolder here matches the Content folder it goes to. Every file is tracked by Git LFS and has a row in [`asset-log.csv`](asset-log.csv).
+The raw files that get imported into Unreal: sounds, models, and later textures. Unreal never reads this folder; you import from it into `Content/FeloniousActivity/`, and each subfolder here matches the Content folder it goes to. Every file is tracked by Git LFS and has a row in [`asset-log.csv`](asset-log.csv), except the icons' vector originals, which are small text files.
 
 How assets get made is in the [Generated art and sound plan](https://claude.ai/artifact/1BUEazXGHSdCpEDwD9VEwt). This folder holds **version one** of the [one-room demo](../docs/one-room-demo.md): what the 17 features need to reach the fun check, plus music and background sound for all six versions.
 
@@ -13,7 +13,8 @@ Everything here was made by scripts in `Tools/`, with no paid service and no AI 
 | `Tools/make-placeholder-sounds.py` | 49 sounds: 48 kHz, 16-bit mono WAV, all levelled to the same loudness | `python Tools/make-placeholder-sounds.py` |
 | `Tools/make-ambience.py` | 38 background sounds: 16 loops (the room, the building, the street, weather) and 22 one-shots (pipes, footsteps upstairs, a passing patrol car) | `python Tools/make-ambience.py` |
 | `Tools/make-music.py` | 16 pieces of music: 4C's record through the wall, the radio, the score and the endings | `python Tools/make-music.py` |
-| `Tools/make-graybox-meshes.py` | 24 gray-box models as binary glTF (`.glb`), real size, pivots placed for the game | `python Tools/make-graybox-meshes.py` |
+| `Tools/make-graybox-meshes.py` | 40 gray-box models as binary glTF (`.glb`), real size, pivots placed for the game | `python Tools/make-graybox-meshes.py` |
+| `Tools/make-icons.py` | 20 interface icons: white PNGs to import, their vector originals and a contact sheet | `python Tools/make-icons.py` |
 
 All of them need numpy once: `sudo pacman -S python-numpy`. The commands work in fish. The ambience and music scripts take part of a name to make only those files, such as `python Tools/make-music.py CalmDay`.
 
@@ -86,7 +87,29 @@ In `Audio/Ambience/`, `Audio/Spots/` and `Audio/Music/`. All of them import into
 | 12 and 14. Cash | `Economy/SM_Cash_Bill`, `Economy/SM_Cash_Fold` | 15.6 × 6.6, 7.8 × 6.6 | Center of the base | |
 | 14. The cash jar | `Economy/SM_CashJar`, `Economy/SM_CashJar_Fill` | 9.5 wide, 15.6 tall | Center of the base. Put the fill at the jar's pivot and scale it on Z from 0 (empty) to 1 (full) | `Graybox_Glass` |
 
+And the small props [the first ten minutes](../docs/first-ten-minutes.md) need. Every one has its row in the [studio layout](../docs/level/studio-layout.md#placement-table):
+
+| Feature | Model | Size (cm) | Pivot | Slots that change in play |
+| --- | --- | --- | --- | --- |
+| 1. The studio | `Environment/Studio/SM_LightSwitch`, `Environment/Studio/SM_Outlet` | 7 × 11.5 | Center of the back, against the wall | |
+| 3. Time passes | `Environment/Studio/SM_CeilingBulb` | 9 wide, 17 long | The top, against the ceiling | `Graybox_Emitter`, the bulb, for a glowing material |
+| 4. One plant | `Growing/SM_Pot_Fabric11L_Empty` | 28 wide, 22 tall | Center of the base | The pot before the soil goes in. Swap it for `SM_Pot_Fabric11L` when it's filled |
+| 4. One plant | `Growing/SM_SoilBag_50L`, `Growing/SM_SeedPacket`, `Growing/SM_StarterKitBox` | 46 × 68 × 22, 9 × 14, 40 × 30 × 30 | Center of the base | `Graybox_Label`, for the words on them |
+| 6. Watering | `Environment/Studio/SM_Tap` | 41 tall | Center of the base | Water leaves the spout 20 cm in front of the pivot and 31 cm up. The can fits under it |
+| 6. Watering | `Growing/SM_WaterStream`, `Growing/SM_Puddle` | 100 long, 40 across | The top of the stream; the middle of the puddle | Scale the stream on Z to reach what it lands on, and the puddle on X and Y as it spreads |
+| 7. The lamp | `Environment/Studio/SM_LampPlug` | 29.5 from outlet to floor | The outlet's pivot: place both at the same spot | |
+| 8. Harvest and trim | `Growing/SM_TrimPile` | 13 wide, 2.5 tall | Center of the base | Scale it up as you trim |
+| 9. The scale and bags | `Products/SM_StashJar`, `Products/SM_StashJar_Fill` | 7 wide, 8.5 tall | Center of the base. The fill works like the cash jar's | `Graybox_Label`, the tape on the lid |
+| 9. The scale and bags | `Products/SM_BaggieBox` | 12 × 9 × 5 | Center of the base | `Graybox_Label` |
+| 15. Rent | `Environment/Studio/SM_Note_Welcome` | 15 × 20 | Center of the back, against the fridge | `Graybox_Paper` with 0 to 1 UVs, for Mr. Pruitt's words |
+
+`SM_FrontDoor` changed on 22 December 2026: the door chain's track moved to the room side. If you imported the door before that, right-click it in the Content Drawer and choose **Reimport**.
+
 Every surface has UVs in meters, so a grid texture shows true scale. Props that share a slot name share one material in Unreal, which is the "one master material" idea from the plan.
+
+### Interface icons
+
+Twenty icons for version one's screens, in `UI/Icons/`: the phone's two apps, arrows, marks, dots and rings, the scale's grab sizes and the mouse buttons. What each is for and how to import them is in [The icons](../docs/ui/icons.md). The originals in `UI/Icons/Vector/` stay out of Unreal.
 
 ### Built in Unreal instead
 
@@ -112,7 +135,7 @@ To check: click a sound's play button in the Content Drawer. Each one should be 
 1. Drag the `.glb` file into the matching Content folder and keep the import dialog's defaults. The gray-box materials come in with it.
 2. Open the mesh. The viewport's **Approx Size** should match the size in the table above. If it's 100 times too small or big, tell Claude.
 3. For anything you pick up or bump into, add collision in the mesh editor: **Collision → Add Box Simplified Collision**.
-4. If a model comes in facing the wrong way, rotate it where you place it. Sizes and pivots are what matter.
+4. A model's front should face Unreal's **+Y**, the green arrow. The [studio layout](../docs/level/studio-layout.md#placement-table)'s numbers already allow for that. Nobody has checked it in Unreal yet, so [check it with the first two models](../docs/level/studio-blockout.md#session-13-door-window-closet-and-furniture) before placing the rest. Outside that table, turn a model whichever way looks right: sizes and pivots are what matter.
 
 To check: drag the model into `L_Studio` next to a placed **Player Start** and see that it sits on the floor (or hangs from its top, for the lamp and its cord) at a believable size.
 

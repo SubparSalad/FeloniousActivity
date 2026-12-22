@@ -1,0 +1,34 @@
+Name,Release,Product,DisplayName,District,Place,Channel,Profile,MinAge,Buyers,UnitsPerWeek,PriceTimes,NewMoneyPercent,BuysWhen,Why,Notes
+SecondHelping_Calder,Update1,SecondHelping,Office and shop workers,Calder,None,Delivered,Occasional,21,8,4,1,30,"Friday, before six",They can't go home smelling of anything.,None
+SecondHelping_Kilnside,Update1,SecondHelping,Tenants who gave up smoking,Kilnside,None,Delivered,Occasional,30,5,4,1,20,The first of the month,They like the evening and hate the cough.,None
+SecondHelping_Ropewalk,Update1,SecondHelping,The night shift at the Cannery flats,Ropewalk,None,Delivered,Regular,21,7,4,1,20,Seven in the morning,"Their evening starts when yours ends, and the walls are thin.",None
+SecondHelping_Pellmoor,Update2,SecondHelping,Dinner guests,Pellmoor,None,Delivered,Occasional,30,7,4,1.2,50,Saturday,"It comes on a plate, so it isn't really buying anything.",None
+ShoreLeave_Dockers,Update1,ShoreLeave,Dockworkers at the end of a run,Ropewalk,CanneryBar,Delivered,Regular,21,8,5,1,30,Payday and the night after,Twelve days of the same six faces. One of them buys for the table.,None
+ShoreLeave_LateShift,Update1,ShoreLeave,The late crowd at the bar,Calder,Bar,Delivered,Regular,21,6,5,1,40,"Friday and Saturday, after ten","The round is cheaper than it looks, and everyone's a friend of somebody.",None
+ShoreLeave_NewTenants,Update1,ShoreLeave,People new to the building,Kilnside,None,Delivered,Occasional,21,4,3,1,50,Any night they've been asked out,They moved here for work and don't know anyone yet.,None
+ShoreLeave_Truckstop,Update1,ShoreLeave,Sellers from up the coast,Ropewalk,TruckStop,Wholesale,Reseller,25,3,40,1,100,Tuesday nights,Bar towns that nobody makes it for.,"Leaves town by the box, so it takes nothing from local buyers."
+ShoreLeave_Arcade,Update4,ShoreLeave,The Arcade on a Friday,Exchange,None,Delivered,Regular,21,14,5,1,30,"Friday and Saturday, from nine","Nobody goes to the Arcade to be alone, and most of them are.",None
+WarmSpell_Towers,Update1,WarmSpell,The recently single in the Towers,Calder,None,Delivered,Heavy,28,20,0.8,1,30,Sunday evening,The flat's paid for two people.,None
+WarmSpell_Drivers,Update1,WarmSpell,Long-haul drivers between runs,Ropewalk,TruckStop,Delivered,Regular,25,14,0.8,1,40,Two in the morning,"Nine days out, one home, and the bed's the same either way.",None
+WarmSpell_Kilnside,Update1,WarmSpell,Tenants who eat alone,Kilnside,None,Delivered,Heavy,35,10,0.8,1,25,The first week of the month,It answers.,Lenny is the one you know.
+WarmSpell_Pellmoor,Update2,WarmSpell,People in big quiet houses,Pellmoor,None,Delivered,Heavy,35,8,0.8,1.2,40,Weekday afternoons,"The house was for a family, and it's very clean now.",None
+WarmSpell_Truckstop,Update2,WarmSpell,Sellers from up the coast,Ropewalk,TruckStop,Wholesale,Reseller,25,3,14,1,100,Tuesday nights,"Small, dear and quiet. They'd take every one you made.",Only once you make your own: Slip Nine sells to them already.
+WarmSpell_Heights,Update4,WarmSpell,One-room flats in the Heights,Exchange,None,Delivered,Heavy,28,40,0.8,1,25,Sunday evening,"Nine hundred doors on two streets, and nobody knows who's behind the next one.",None
+DrySpell_Towers,Update1,DrySpell,The same people in the Towers,Calder,None,Delivered,Heavy,28,20,0.8,1,0,Sunday evening,They think it's the other one.,Never counted on top of Warm Spell: every sale of these is one of those you didn't make.
+DrySpell_Drivers,Update1,DrySpell,The same drivers,Ropewalk,TruckStop,Delivered,Regular,25,14,0.8,1,0,Two in the morning,They'll be two states away when it goes.,None
+DrySpell_Kilnside,Update1,DrySpell,The same tenants,Kilnside,None,Delivered,Heavy,35,10,0.8,1,0,The first week of the month,They trust you.,None
+Housewarming_Hosts,Update2,Housewarming,Hosts on the Drive and the Court,Pellmoor,None,Party,Occasional,30,6,4,1,60,The second Thursday,"A reason to have people round, with a quarter back on every jar.","Eight jars at a party, one party every two weeks."
+Housewarming_Realtor,Update2,Housewarming,The realtor,Pellmoor,RealtorOffice,Party,Regular,30,1,6,1.1,60,Before every showing,A house that feels lived in sells in a week.,The contact from DT_Contacts. Lights one at every showing and never says what it is.
+Housewarming_Terrace,Update2,Housewarming,Hosts on the Terrace,Calder,None,Party,Occasional,30,3,3,0.9,50,Before the holidays,The street used to have parties.,None
+Housewarming_Heights,Update4,Housewarming,Supper clubs in the Heights,Exchange,None,Party,Occasional,25,7,4,1,40,Saturday,Strangers pay to eat together. This is what they're paying for.,None
+Passenger_Truckers,Update3,Passenger,Drivers at the Long Haul,Ropewalk,TruckStop,Counter,Regular,25,9,2,1,50,When they fuel up,Eleven hours a day with the radio.,None
+Passenger_Couriers,Update3,Passenger,Couriers and night drivers,Calder,None,Counter,Regular,21,8,1.5,1,40,Before a shift,The app talks to them. That's not the same.,Kai is the one you know.
+Passenger_Commuters,Update3,Passenger,Commuters,Pellmoor,None,Counter,Occasional,30,5,1.5,1,50,Monday morning,"Fifty minutes each way, and the carpool fell apart.",None
+Passenger_Cabs,Update3,Passenger,The cab rank at the courthouse,Exchange,None,Counter,Regular,25,4,2,1,50,Between fares,The passengers they do have don't talk.,None
+LastSummer_Club,Update4,LastSummer,Old members of the Bellwether Club,Exchange,SocialHall,Delivered,Occasional,60,7,0.3,1.2,50,"Thursdays, after bingo","They can afford it, and there's more behind them than ahead.",None
+LastSummer_Hill,Update4,LastSummer,Families on the Hill,Pellmoor,None,Delivered,Occasional,35,6,0.25,1.2,50,The week after a funeral,Everyone in the photograph is in the room for an hour.,None
+LastSummer_Heights,Update4,LastSummer,People who moved here for work,Exchange,None,Delivered,Occasional,28,14,0.15,1,50,The week they'd usually go home,The bus is nine hours and the shift is Saturday.,None
+LastSummer_Retired,Update4,LastSummer,Retirement dinners,Calder,Bar,Delivered,Occasional,55,4,0.25,1,50,The last Friday,They clubbed together. A watch felt cruel.,None
+SmallHours_Arcade,Later,SmallHours,People coming home from the clubs,Exchange,None,Delivered,Occasional,21,8,4,1,20,After two,Too awake to sleep and done with the noise.,None
+SmallHours_Harrow,Later,SmallHours,Farmers who are up anyway,Harrow,None,Delivered,Regular,35,3,4,0.9,60,Lambing,It's the only other light on for four miles.,None
+SmallHours_Kilnside,Later,SmallHours,Night owls,Kilnside,None,Delivered,Regular,25,4,4,1,20,Any night but Friday,The building's best hour is the one nobody sees.,None

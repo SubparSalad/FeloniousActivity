@@ -2,17 +2,18 @@
 
 Unreal needs a **row struct** for each data table: a C++ struct whose properties have the same names as the CSV's columns. This file holds the structs for tables no simulation reads yet, ready to paste in when the Unreal project's `Source/` folder exists (week 1, "the empty data tables are wired in"). It is also the column reference: every column has a one-line comment that says what it means and its unit.
 
-Tables that a simulation reads have their structs in the Felonious Sim plugin instead, next to the code that reads them: `DT_PlantStrains` and `DT_PlantRules` in `Public/Growing/PlantDataRows.h`, and the game rules and economy tables as listed [below](#coregamerulesrowh-and-economyeconomydatarowsh-in-the-felonious-sim-plugin).
+Tables that a simulation reads have their structs in the Felonious Sim plugin instead, next to the code that reads them: `DT_PlantStrains` and `DT_PlantRules` in `Public/Growing/PlantDataRows.h`, `DT_GeneticsRules` in `Public/Growing/StrainGeneticsRows.h`, and the game rules and economy tables as listed [below](#coregamerulesrowh-and-economyeconomydatarowsh-in-the-felonious-sim-plugin).
 
 How to add them:
 
-1. Create each header at the path in its heading, under `Source/FeloniousActivity/`.
+1. Create each header at the path in its heading, under `Source/FeloniousActivity/`. Two of them include another by its folder, such as `UI/SettingsRows.h`. If the build says that file isn't found, add `PrivateIncludePaths.Add(ModuleDirectory);` to `Source/FeloniousActivity/FeloniousActivity.Build.cs`.
 2. Run `bash Tools/generate-project-files.sh`, then `bash Tools/build-editor.sh` with the editor closed.
 3. Open the editor and import the CSVs as described in [README.md](README.md#import-a-table-into-unreal).
 
 Rules that keep the CSVs and the structs in step:
 
-- A property name must match its column header exactly, including case.
+- A property name must match its column header exactly, including case. [`Tools/check-structs.py`](../Tools/check-structs.py) compares every struct, here and in the plugin, with its table on every push: names, types and values.
+- A struct or enum can't share its name with one of Unreal's own. No script here can see that, so search for a new name in [Epic's API docs](https://dev.epicgames.com/documentation/en-us/unreal-engine/API) first. `ESoundGroup` was [already taken](https://dev.epicgames.com/documentation/unreal-engine/API/Runtime/Engine/ESoundGroup).
 - Adding a column means changing three places in the same commit: the CSV, its struct (in the plugin for tables a simulation reads, otherwise here and in `Source/`), and the table's entry in `TABLES` in [`Tools/check-data.py`](../Tools/check-data.py).
 - References to rows in other tables are `FName`s holding a row name, and `None` means "no row".
 - Prices are in dollars as typed in the CSV. Game code converts them to whole cents (`int64`) when it loads them, so money never drifts by fractions of a cent: `FMath::RoundToInt64(PriceUSD * 100.0)`.
@@ -24,7 +25,7 @@ These structs live in the Felonious Sim plugin, so the plugin's components can r
 
 | Tables | Row structs | File |
 | --- | --- | --- |
-| `Core/DT_GameRules` | `FGameRulesRow` (and the `EWeekday` enum) | [`Plugins/FeloniousSim/Source/FeloniousSim/Public/Core/GameRulesRow.h`](../Plugins/FeloniousSim/Source/FeloniousSim/Public/Core/GameRulesRow.h) |
+| `Core/DT_GameRules` | `FGameRulesRow` (and the `EGameWeekday` enum) | [`Plugins/FeloniousSim/Source/FeloniousSim/Public/Core/GameRulesRow.h`](../Plugins/FeloniousSim/Source/FeloniousSim/Public/Core/GameRulesRow.h) |
 | `Economy/DT_Customers`, `DT_PackageSizes`, `DT_GradePrices`, `DT_Seeds`, `DT_Bills`, `DT_TrustEvents`, `DT_TrustRules` | `FCustomerRow`, `FPackageSizeRow`, `FGradePriceRow`, `FSeedRow`, `FBillRow`, `FTrustEventRow`, `FTrustRulesRow` (and the `ECustomerProfile` and `EScentFamily` enums) | [`Plugins/FeloniousSim/Source/FeloniousSim/Public/Economy/EconomyDataRows.h`](../Plugins/FeloniousSim/Source/FeloniousSim/Public/Economy/EconomyDataRows.h) |
 
 The selling model reads these columns, and `bash Tools/test-sim.sh` fails if one is missing from its struct or isn't copied into the model:
@@ -1448,7 +1449,7 @@ struct FELONIOUSACTIVITY_API FCreatorRulesRow : public FTableRowBase
 	int32 CustomPronounMaxLength = 12;
 
 	/** Height at slider position 0, in centimeters. Never below 150 (content rule 5). */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Body", meta = (ClampMin = 150))
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Body", meta = (ClampMin = "150"))
 	float HeightMinCm = 160.f;
 
 	/** Height at slider position 1, in centimeters. */
@@ -1648,13 +1649,13 @@ struct FELONIOUSACTIVITY_API FLookPresetRow : public FTableRowBase
 	FName ShoesColor;
 
 	/** Slider positions from 0 to 1 for the Height, Frame and Build rows of DT_BodySliders. Other sliders start at their DefaultValue. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Shape", meta = (ClampMin = 0, ClampMax = 1))
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Shape", meta = (ClampMin = "0", ClampMax = "1"))
 	float Height = 0.5f;
 
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Shape", meta = (ClampMin = 0, ClampMax = 1))
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Shape", meta = (ClampMin = "0", ClampMax = "1"))
 	float Frame = 0.5f;
 
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Shape", meta = (ClampMin = 0, ClampMax = 1))
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Shape", meta = (ClampMin = "0", ClampMax = "1"))
 	float Build = 0.5f;
 
 	/** Designer notes. Not shown to players. */
@@ -1716,7 +1717,7 @@ struct FELONIOUSACTIVITY_API FBodySliderRow : public FTableRowBase
 	FText HighLabel;
 
 	/** Starting position from 0 to 1 when a look doesn't set it. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Slider", meta = (ClampMin = 0, ClampMax = 1))
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Slider", meta = (ClampMin = "0", ClampMax = "1"))
 	float DefaultValue = 0.5f;
 
 	/** Designer notes. Not shown to players. */
@@ -2648,9 +2649,9 @@ enum class ESettingStore : uint8
 	KeyBindings
 };
 
-/** The volume slider a sound listens to. Every sound belongs to exactly one. */
+/** The volume slider a sound listens to. Every sound belongs to exactly one. (Unreal has its own ESoundGroup, so this can't be called that.) */
 UENUM(BlueprintType)
-enum class ESoundGroup : uint8
+enum class EVolumeSlider : uint8
 {
 	Music,
 	Background,
@@ -2757,7 +2758,7 @@ struct FELONIOUSACTIVITY_API FSoundCaptionRow : public FTableRowBase
 
 	/** The volume slider this sound listens to. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Caption")
-	ESoundGroup SoundGroup = ESoundGroup::Cues;
+	EVolumeSlider SoundGroup = EVolumeSlider::Cues;
 
 	/** The sound's asset name, or None until it exists. For people: the game shows a caption by its row name. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Caption")
@@ -2775,7 +2776,7 @@ struct FELONIOUSACTIVITY_API FSoundCaptionRow : public FTableRowBase
 
 ## Audio/SoundscapeRow.h
 
-What music and background sound plays when. The rules behind the columns are in [the audio direction](../docs/audio/README.md). `SoundGroup` uses `ESoundGroup`, the five volume sliders, which the settings tables use too: keep one copy of that enum, in `UI/SettingsRows.h`, because two with the same name stop the project from building.
+What music and background sound plays when. The rules behind the columns are in [the audio direction](../docs/audio/README.md). `SoundGroup` uses `EVolumeSlider`, the five volume sliders, which the settings tables use too: keep one copy of that enum, in `UI/SettingsRows.h`, because two with the same name stop the project from building.
 
 ```cpp
 #pragma once
@@ -2821,7 +2822,7 @@ struct FELONIOUSACTIVITY_API FSoundscapeRow : public FTableRowBase
 
 	/** The volume slider this sound listens to. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Sound")
-	ESoundGroup SoundGroup = ESoundGroup::Background;
+	EVolumeSlider SoundGroup = EVolumeSlider::Background;
 
 	/** The sound wave, or the MetaSound that picks one of its takes. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Sound")
@@ -2908,6 +2909,14 @@ struct FELONIOUSACTIVITY_API FSoundscapeRow : public FTableRowBase
 ## Crew rows: not yet
 
 `DT_CrewRules`, `DT_CrewRoles`, `DT_CrewHires`, `DT_CrewLoyalty` and `DT_CrewMistakes` belong to Update 2, so they have no Unreal row structs yet and nothing before then imports them. Until then the column reference is the model that reads them: `FRules`, `FRoleRow`, `FHireRow`, `FLoyaltyRow` and `FMistakeRow` in [`Plugins/FeloniousSim/Source/FeloniousSim/Public/Crew/CrewModel.h`](../Plugins/FeloniousSim/Source/FeloniousSim/Public/Crew/CrewModel.h), with a comment on the fields whose names don't say it all, and the column lists in `Tools/check-data.py`. The one column version one does see is `CrewRules` in `DT_GameRules` (`None` in both demo presets), which is already in `FGameRulesRow`.
+
+## Road rows: not yet
+
+`DT_RoadRules`, `DT_Vehicles`, `DT_CarryPlaces`, `DT_StopReasons` and `DT_StopAnswers` belong to stage 3, so they have no Unreal row structs yet and nothing before then imports them. Until then the column reference is the model that reads them: `FRules`, `FVehicleRow`, `FPlaceRow`, `FReasonRow` and `FAnswerRow` in [`Plugins/FeloniousSim/Source/FeloniousSim/Public/Road/RoadModel.h`](../Plugins/FeloniousSim/Source/FeloniousSim/Public/Road/RoadModel.h), and the column lists in `Tools/check-data.py`. The one column version one does see is `RoadRules` in `DT_GameRules` (`None` in both demo presets), which is already in `FGameRulesRow`.
+
+## Product rows: not yet
+
+The tables in [`Products/`](Products/README.md) start in Update 1, so they have no Unreal row structs yet and version one doesn't import them. Until the product model is built, the column reference is [Products/README.md](Products/README.md) and the column lists in `Tools/check-data.py`.
 
 ## Rival rows: not yet
 

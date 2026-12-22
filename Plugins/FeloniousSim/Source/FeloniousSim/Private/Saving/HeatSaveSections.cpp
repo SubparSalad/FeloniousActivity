@@ -6,9 +6,8 @@
 
 #include "Saving/HeatSaveSections.h"
 
+#include "SaveLimits.h"
 #include "Saving/SaveSections.h"
-
-#include <cmath>
 
 namespace SaveSim
 {
@@ -136,7 +135,7 @@ namespace SaveSim
 
 		bool IsHeatAmount(float Value)
 		{
-			return std::isfinite(Value) && Value >= 0.f;
+			return Limits::IsAmount(Value);
 		}
 
 		// Only events with heat are written, so a quiet day takes almost no room.
@@ -198,7 +197,7 @@ namespace SaveSim
 			In.ReadInt32(DayLogField::Day, Day.Day);
 			In.ReadFloat(DayLogField::StartHeat, Day.StartHeat);
 			In.ReadInt32(DayLogField::Visitors, Day.Visitors);
-			if (!In.IsValid() || Day.Day < 0 || Day.Visitors < 0 || !IsHeatAmount(Day.StartHeat)
+			if (!In.IsValid() || !Limits::IsDay(Day.Day) || !Limits::IsCount(Day.Visitors) || !IsHeatAmount(Day.StartHeat)
 				|| !ReadEventAmounts(In, DayLogField::Added, Day.Added))
 			{
 				return false;
@@ -273,7 +272,7 @@ namespace SaveSim
 
 		// Built here and copied out only once it all checks out.
 		HeatSim::FHeat Heat;
-		if (!In.ReadInt64(Minute, Heat.Minute) || Heat.Minute < 0)
+		if (!In.ReadInt64(Minute, Heat.Minute) || !Limits::IsMinute(Heat.Minute))
 		{
 			OutProblem = DamagedHeat;
 			return false;
@@ -331,7 +330,7 @@ namespace SaveSim
 		}
 
 		In.ReadInt64(InspectionAtMinute, Heat.InspectionAtMinute);
-		if (!ReadEventAmounts(In, LifetimeAdded, Heat.LifetimeAdded) || Heat.InspectionAtMinute < 0)
+		if (!ReadEventAmounts(In, LifetimeAdded, Heat.LifetimeAdded) || !Limits::IsMinute(Heat.InspectionAtMinute))
 		{
 			OutProblem = DamagedHeat;
 			return false;

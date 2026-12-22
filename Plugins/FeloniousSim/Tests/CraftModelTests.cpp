@@ -195,6 +195,42 @@ SIM_TEST("a step scores 1 inside its perfect band, 0 at its window's edge and a 
 		"a wider window forgives the same miss more");
 }
 
+SIM_TEST("a finish is its steps' scores averaged by weight, a step nobody did scores as 0, and the result says what each step was")
+{
+	FRecipe Recipe;
+	Recipe.StepCount = 3;
+	Recipe.QualityFloor = 0.2f;
+	const float Weights[] = { 1.f, 3.f, 0.f };
+	for (int Index = 0; Index < 3; ++Index)
+	{
+		Recipe.Steps[Index] = TestStep();
+		Recipe.Steps[Index].QualityWeight = Weights[Index];
+	}
+	FRules Rules;
+	Rules.WindowScale = 1.f;
+	const float Values[] = { 0.7f, 1.f, 0.f }; // scores 0.5, 1 and 0
+	const FCraftResult Result = Craft(Recipe, Rules, FCrafter{}, Values, 3, 0.f);
+	EXPECT_NEAR(Result.ProcessScore, (0.5 + 3.0) / 4.0, 1e-5, "the second step counts three times, the practice step not at all");
+	EXPECT_NEAR(Result.Finish, 0.2 + 0.8 * 0.875, 1e-5, "on top of the floor");
+	EXPECT_TRUE(Result.StepCount == 3, "three steps");
+	EXPECT_NEAR(Result.Steps[0].Value, 0.7, 1e-6, "what the hands did");
+	EXPECT_NEAR(Result.Steps[0].Target, 1.0, 1e-6, "and what they aimed for");
+	const FCraftResult Stopped = Craft(Recipe, Rules, FCrafter{}, Values, 1, 0.f);
+	EXPECT_NEAR(Stopped.ProcessScore, 0.5 / 4.0, 1e-5, "only the values handed over count, not what comes after them");
+}
+
+SIM_TEST("a broken reading scores nothing; only one off the top of the gauge is overdoing it, and only where there is a hazard")
+{
+	const FStep Step = TestStep();
+	FStep Safe = Step;
+	Safe.HazardBeyond = 0.f;
+	const FStepResult Over = ScoreStep(Step, INFINITY, 1.f, 1.f);
+	EXPECT_TRUE(Over.bHazard && Over.Score == 0.f && !Over.bPerfect, "off the top");
+	EXPECT_TRUE(!ScoreStep(Step, -INFINITY, 1.f, 1.f).bHazard, "off the bottom");
+	EXPECT_TRUE(!ScoreStep(Step, std::nanf(""), 1.f, 1.f).bHazard, "no reading at all");
+	EXPECT_TRUE(!ScoreStep(Safe, INFINITY, 1.f, 1.f).bHazard, "a step with no hazard");
+}
+
 SIM_TEST("hazards come only from overdoing a step, never from falling short")
 {
 	const FStep Step = TestStep();
@@ -205,6 +241,22 @@ SIM_TEST("hazards come only from overdoing a step, never from falling short")
 	FStep Safe = Step;
 	Safe.HazardBeyond = 0.f;
 	EXPECT_TRUE(!ScoreStep(Safe, 50.f, 1.f, 1.f).bHazard, "a step with no hazard never sets one off");
+}
+
+SIM_TEST("a perfect step never sets off its own hazard, however shaky the hands: noodles off the heat on time never burn")
+{
+	const FRecipe& Noodles = RecipeRow("Cook_Noodles");
+	const float OnTime[] = { Noodles.Steps[0].Target };
+	const float Late[] = { Noodles.Steps[0].Target + Noodles.Steps[0].HazardBeyond + 1.f };
+	for (const float Steadiness : { 1.f, 0.5f, 0.f, -1.f, std::nanf("") })
+	{
+		FCrafter Shaky;
+		Shaky.Steadiness = Steadiness;
+		const FCraftResult Eaten = Craft(Noodles, RulesRow("Demo"), Shaky, OnTime, 1, 0.f);
+		const std::string Hands = "steadiness " + SimTest::Num(Steadiness);
+		EXPECT_TRUE(Eaten.Steps[0].bPerfect && !Eaten.bHazard && !Eaten.bRuined && Eaten.OutputAmount > 0.f, Hands + ": exactly on time is a meal");
+		EXPECT_TRUE(Craft(Noodles, RulesRow("Demo"), Shaky, Late, 1, 0.f).bRuined, Hands + ": far too late still burns it");
+	}
 }
 
 SIM_TEST("weighing is a measurement: skill, realism and shaky hands never stretch it, but they do stretch performed steps")
@@ -412,6 +464,7 @@ SIM_TEST("feature 9's check: one exact, one light and one heavy bag, each rememb
 		EXPECT_TRUE(Bag.Verdict == Case.Verdict, std::string(Case.What) + " bag gets the right verdict");
 		EXPECT_NEAR(Bag.TrueGrams, Case.Grams, 1e-4, std::string(Case.What) + " bag remembers its true weight");
 		EXPECT_NEAR(Bag.ShownGrams, ScaleReading(Case.Grams, Pocket), 1e-4, std::string(Case.What) + " bag remembers what the scale said");
+		EXPECT_TRUE(Bag.TargetGrams == Eighth && Bag.SmellReductionPercent == 20.f, std::string(Case.What) + " bag remembers its order and its packaging");
 		EXPECT_TRUE(Bag.Quality.Grade == Card.Grade, std::string(Case.What) + " bag keeps the batch's grade");
 		EXPECT_NEAR(Bag.Quality.WeightGrams, Case.Grams, 1e-4, std::string(Case.What) + " bag's report card weighs the bag");
 		EXPECT_NEAR(Pan.TrueGrams, 0.f, 1e-6, "sealing empties the pan");
@@ -461,6 +514,29 @@ SIM_TEST("the pan can't hold more than the batch has, and sealing an empty pan m
 	EXPECT_TRUE(!SealBag(Empty, Batch, Plant, Weigh, 3.5f, 0.1f, 20.f, Bag), "an empty pan seals nothing");
 	EXPECT_NEAR(PlantSim::WeightGrams(Batch), Before, 1e-6, "and takes nothing from the batch");
 	EXPECT_NEAR(TakeFromPan(Empty, Rules, EGrab::Pinch, Random), 0.f, 1e-6, "nothing comes off an empty pan");
+}
+
+SIM_TEST("taking buds off the pan makes it lighter by exactly what came off, down to an empty pan")
+{
+	const FRules& Rules = RulesRow("VersionOne");
+	FRandom Random = SeededRandom(3);
+	FPan Pan;
+	Pan.TrueGrams = 3.5f;
+	for (const EGrab Grab : { EGrab::Crumb, EGrab::Pinch, EGrab::Handful })
+	{
+		const float Before = Pan.TrueGrams;
+		const float Taken = TakeFromPan(Pan, Rules, Grab, Random);
+		EXPECT_GT(Taken, 0.f, "something comes off");
+		EXPECT_NEAR(Pan.TrueGrams, Before - Taken, 1e-5, "and the pan loses it");
+	}
+	const float Left = Pan.TrueGrams;
+	float Off = 0.f;
+	for (int Tap = 0; Tap < 20; ++Tap)
+	{
+		Off += TakeFromPan(Pan, Rules, EGrab::Handful, Random);
+	}
+	EXPECT_TRUE(Pan.TrueGrams == 0.f, "the pan ends empty");
+	EXPECT_NEAR(Off, Left, 1e-5, "and gives back no more than it held");
 }
 
 SIM_TEST("the same seed gives the same grabs, each grab stays inside its variation, and the sizes never overlap")
@@ -576,11 +652,16 @@ SIM_TEST("a craft can't start away from the station, without the tool, without e
 	Check.InputsOnHand[1] = 0.f;
 	EXPECT_TRUE(CheckCanCraft(Bag, Check) == ECraftCheck::MissingInput, "no baggies left");
 	Check = Ready;
+	Check.InputsOnHand[0] = 3.5f;
+	Check.InputsOnHand[1] = 1.f;
+	EXPECT_TRUE(CheckCanCraft(Bag, Check) == ECraftCheck::Ok, "exactly enough buds and the last baggie will do");
+	Check = Ready;
 	Check.InputsOnHand[0] = 3.f;
 	EXPECT_TRUE(CheckCanCraft(Bag, Check) == ECraftCheck::MissingInput, "too few buds for the order");
 	Check = Ready;
 	Check.OrderGrams = 0.f;
 	EXPECT_TRUE(CheckCanCraft(Bag, Check) == ECraftCheck::NoOrder, "no order to weigh to");
+	EXPECT_TRUE(CheckCanCraft(RecipeRow("Trim_Hand"), Check) == ECraftCheck::Ok, "trimming weighs nothing, so it needs no order");
 	EXPECT_TRUE(CheckCanCraft(FRecipe{}, Ready) == ECraftCheck::NoSteps, "a recipe with no steps");
 	EXPECT_NEAR(InputNeeded(Bag, 0, 7.f), 7.f, 1e-6, "the weighed input needs the order's grams");
 	EXPECT_NEAR(InputNeeded(Bag, 1, 7.f), 1.f, 1e-6, "one baggie per bag");

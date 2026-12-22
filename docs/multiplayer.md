@@ -201,7 +201,7 @@ The server cleans up straight away, so nothing is lost or duplicated:
 
 ### Optional: two packaged builds on the home network (stage 2)
 
-A packaged Linux build can host and join over the home network with no Steam at all:
+A [packaged Linux build](guides/making-a-build.md) can host and join over the home network with no Steam at all. Use a test build, because `-log` shows nothing in a Shipping one:
 
 ```fish
 ./FeloniousActivity.sh 'L_Studio?listen' -log
@@ -245,7 +245,7 @@ sudo ufw allow 7777/udp
   `480` is the test app ID every developer shares. The game's own app ID replaces it before anyone outside the project plays.
 - **Test Steam in Standalone or a packaged build**, not the editor's play windows. **The Steam client must be running**, on Linux too. While testing, Unreal writes `steam_appid.txt` next to the game; it must never be uploaded to Steam.
 - **One Steam account per machine.** Steam runs one client per computer, so testing two players through Steam needs a second machine: a second PC, a Steam Deck (the Linux build runs on it), or a friend.
-- **Host and guest must run the same build.** Unreal compares a network version when a player joins and refuses a mismatch, so both need the same commit and the same Unreal hotfix version. Raise **Project Version** (Project Settings, Description) for every build that goes to a friend, so an old build gets a clear refusal instead of strange bugs. A Linux host and a Windows guest on the same build can play together.
+- **Host and guest must run the same build.** Unreal compares a network version when a player joins and refuses a mismatch, so both need the same commit and the same Unreal hotfix version. Raise **Project Version** (Project Settings, Description) for every build that goes to a friend, so an old build gets a clear refusal instead of strange bugs. `python3 Tools/versions.py` says [what it can be called](builds-and-releases.md#versions-and-saves). A Linux host and a Windows guest on the same build can play together.
 - **Known trouble in recent versions, to check early in stage 3** (each one is from a 5.6 or 5.7 report; whether 5.9.0 has the fixes is unconfirmed):
   - Steam Sockets failed to open a listen socket on non-seamless travel from a menu to the game map (UE-239936, marked resolved on December 1, 2026). Use seamless travel from the menu, or host straight into the studio, and test the host flow in a packaged build in the first week of stage 3.
   - Some 5.6 and 5.7 users had to call `Listen` on the world themselves after creating the session.
@@ -253,7 +253,7 @@ sudo ufw allow 7777/udp
 
 ### Update 4: dedicated Linux servers
 
-- **A dedicated server needs Unreal built from source.** Epic's 5.9 page on dedicated servers says so, and the ready-made Linux engine in `$UE_ROOT` can't make one. The tech plan's line that the dedicated server is "already a Linux program" holds for running it, but building it needs a source build of Unreal 5.9 on CachyOS first. Suggest adding that step to the roadmap before Update 4.
+- **A dedicated server needs Unreal built from source.** Epic's 5.9 page on dedicated servers says so, and the ready-made Linux engine in `$UE_ROOT` can't make one. The tech plan's line that the dedicated server is "already a Linux program" holds for running it, but building it needs a source build of Unreal 5.9 on CachyOS first. That step is on the [roadmap](roadmap.md#after-launch), and [Builds and releases](builds-and-releases.md#when-unreal-has-to-be-built-from-source) says what it costs.
 - Community servers then add relevancy (players only get what's near them), dormancy for objects that change once an hour, bots for load tests, and a trial of Iris behind a switch. Iris is still off by default in 5.9.
 
 ## Beginner mistakes in Unreal replication, and how to avoid them

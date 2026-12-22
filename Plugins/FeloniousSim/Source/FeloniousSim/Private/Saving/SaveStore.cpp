@@ -379,6 +379,23 @@ namespace SaveSim
 		bOwnsSave = false;
 		bOpenedElsewhere = false;
 
+		// A file that is there but can't be read (another program has it open, or the disk
+		// gave an error) is not a missing file: it may hold the newest progress. It is never
+		// taken for "no save yet", and nothing is written over a file that may be the only
+		// copy of that progress.
+		std::string Unreadable; // the first such file that may be the newest copy of the save
+		bool bBackupUnreadable = false;
+		const auto Refuse = [this, &Report](const std::string& Name)
+		{
+			Sections.clear();
+			Sequence = 0;
+			bSnapshotOnDiskIsGood = false;
+			Report.bFoundSave = true;
+			Report.SnapshotFile.clear();
+			Report.Problem = "A save file (" + Name + ") is there but can't be read right now. Another program may have it open. "
+				"The save has not been changed. Close the game and try again.";
+		};
+
 		// 1. The snapshot. A crash while compacting can leave the newest one in the
 		// .next file, so every candidate is read and the newest good one wins.
 		bool bAnySnapshotFile = false;
@@ -389,6 +406,17 @@ namespace SaveSim
 			FBytes Data;
 			if (!Storage.Read(Name, Data))
 			{
+				if (Storage.Exists(Name))
+				{
+					if (Name == BackupName())
+					{
+						bBackupUnreadable = true;
+					}
+					else if (Unreadable.empty())
+					{
+						Unreadable = Name;
+					}
+				}
 				continue;
 			}
 			// A damaged .next file is only a snapshot that was being written when the game
@@ -399,7 +427,11 @@ namespace SaveSim
 			const EDecode Result = DecodeSnapshot(Data, Read, ReadSequence);
 			if (Result == EDecode::Newer)
 			{
+				Sections.clear(); // nothing from an older copy is handed to the game either
+				Sequence = 0;
+				bSnapshotOnDiskIsGood = false;
 				Report.bFoundSave = true;
+				Report.SnapshotFile.clear();
 				Report.Problem = "This save was made by a newer version of the game. Update the game to keep playing it. The save has not been changed.";
 				return Report;
 			}
@@ -423,6 +455,28 @@ namespace SaveSim
 
 		FBytes Journal;
 		const bool bHasJournal = Storage.Read(JournalName(), Journal);
+		if (!bHasJournal && Unreadable.empty() && Storage.Exists(JournalName()))
+		{
+			Unreadable = JournalName();
+		}
+
+		// The snapshot, the .next file and the journal can each hold the newest progress, so
+		// one of them being unreadable refuses the save. The backup is always older than a good
+		// snapshot, so it only matters when it may be the one good copy left.
+		if (!Unreadable.empty())
+		{
+			Refuse(Unreadable);
+			return Report;
+		}
+		if (bBackupUnreadable)
+		{
+			if (!bFoundGood)
+			{
+				Refuse(BackupName());
+				return Report;
+			}
+			Report.Notes.push_back(BackupName() + " is there but couldn't be read; the save was loaded without it.");
+		}
 
 		if (!bFoundGood)
 		{
@@ -665,12 +719,14 @@ namespace SaveSim
 		{
 			return false;
 		}
+		// The journal goes first and the snapshot last, and the first file that can't be
+		// deleted (another program has it open) stops it there. So whether the game stops
+		// part way through or a file is held, what is left still loads, as the old run or
+		// an older copy of it, instead of looking damaged.
 		bool bAllGone = true;
-		// The journal goes first and the snapshot last, so if the game stops part way
-		// through, what is left still loads (as an older save) instead of looking damaged.
 		for (const std::string& Name : { JournalName(), NextName(), BackupName(), SnapshotName() })
 		{
-			bAllGone = Storage.Remove(Name) && bAllGone;
+			bAllGone = bAllGone && Storage.Remove(Name);
 		}
 		Sections.clear();
 		Sequence = 0;
