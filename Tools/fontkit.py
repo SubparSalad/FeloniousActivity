@@ -12,6 +12,7 @@ Usage, after adding or changing a font (works in fish and bash):
 Only the Python standard library is used.
 """
 
+import argparse
 import hashlib
 import json
 import re
@@ -92,9 +93,12 @@ def load():
 
 
 def main():
-    if len(sys.argv) > 1:
+    parser = argparse.ArgumentParser(description="Know which letters the game's fonts can draw.")
+    parser.add_argument("letters", nargs="*", help="say which of these letters each font is missing. Without any, write letters.json again")
+    options = parser.parse_args()
+    if options.letters:
         for name, letters in load()[0].items():
-            missing = "".join(dict.fromkeys(letter for letter in "".join(sys.argv[1:]) if ord(letter) not in letters))
+            missing = "".join(dict.fromkeys(letter for letter in "".join(options.letters) if ord(letter) not in letters))
             print(f"  {name}: {'has them all' if not missing else 'is missing ' + ' '.join(missing)}")
         return 0
     fonts = sorted(FONTS.glob("*.ttf"))
