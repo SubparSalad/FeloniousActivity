@@ -60,7 +60,7 @@ Big binary files (Unreal assets, textures, audio, 3D models) are stored with [Gi
 ## Getting started
 
 1. Set up CachyOS and get the project running: [Project setup](docs/guides/project-setup.md)
-2. Learn the save-test-commit loop: [Saving your work](docs/guides/saving-your-work.md)
+2. Learn the save-test-commit loop: [Saving your work](docs/guides/saving-your-work.md), and keep a copy elsewhere: [Backups and recovery](docs/guides/backups-and-recovery.md)
 3. Keep files tidy as the game grows: [Naming and folders](docs/guides/naming-and-folders.md)
 
 New to Unreal? [Your first month](docs/guides/first-month/README.md) takes you through all three, session by session, and ends with a gray-box studio you can walk around. After it, the [build weeks](docs/guides/build-weeks/README.md) hook up the one-room demo week by week. Alongside both: [Working with Claude](docs/guides/working-with-claude.md), [Unreal on Linux](docs/guides/unreal-on-linux.md), [Testing your work](docs/guides/testing-your-work.md) and [Unreal words](docs/guides/unreal-words.md).
