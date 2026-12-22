@@ -283,9 +283,9 @@ namespace SessionReplay
 		virtual ~FWatcher() = default;
 		// A line was just played, and this is how everything stands after it. The first call is the
 		// log's first line, with everything as the sitting found it.
-		virtual void Played(const FLine& Line, const FReplay& SoFar, const std::vector<FNeed>& Needs) = 0;
+		virtual void Played(const FLine& Line, const FReplay& SoFar) = 0;
 		// Waking time went by with nothing in the room changing: BusyMs of it still busy with
-		// the last thing they did, and then Rest until EndMs.
+		// the last thing they did, and then Rest until EndMs. Needs is what was asking for them all along.
 		virtual void Passed(std::int64_t StartMs, std::int64_t EndMs, std::int64_t BusyMs, EWaking Rest, const std::vector<FNeed>& Needs) = 0;
 	};
 
@@ -326,7 +326,7 @@ namespace SessionReplay
 				}
 				if (Watcher != nullptr && !Line.Is(Kind::State))
 				{
-					Watcher->Played(Line, R, Needs());
+					Watcher->Played(Line, R);
 				}
 				R.Facts.LastMs = std::max(R.Facts.LastMs, Line.RealMs);
 			}

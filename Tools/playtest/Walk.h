@@ -2,8 +2,8 @@
 //
 // The replay (Tests/SessionReplay.h) plays the log line by line, and this keeps what each
 // line was and how everything stood after it: the plant, the trays, the scale, the bags, the
-// orders, the cash and what was asking for the player. It also keeps where the waking time
-// went, stretch by stretch, with what was needed all through it. Nothing is worked out twice:
+// orders and the cash. It also keeps where the waking time went, stretch by stretch, with
+// what was asking for the player all through it. Nothing is worked out twice:
 // the same replay makes the report's numbers.
 //
 // The steps are JSON. Of how things stand, a step holds only the parts that changed ("now"),
@@ -92,7 +92,7 @@ namespace Walk
 		std::vector<std::string> Steps; // each a JSON object
 		std::vector<FStretch> Stretches;
 
-		void Played(const SessionSim::FLine& Line, const FReplay& SoFar, const std::vector<FNeed>& Needs) override
+		void Played(const SessionSim::FLine& Line, const FReplay& SoFar) override
 		{
 			FJson Json;
 			Json.Object().Int("ms", Line.RealMs).Int("minute", Line.GameMinute).Int("by", Line.Player).Str("what", Line.Kind);
@@ -112,7 +112,7 @@ namespace Walk
 				Json.Bool("parted", true);
 			}
 			std::vector<std::pair<const char*, std::string>> Parts = { { "pots", Pots(SoFar) }, { "trays", Trays(SoFar) }, { "scales", Scales(SoFar) },
-				{ "bags", Bags(SoFar) }, { "needs", NeedList(Needs) } };
+				{ "bags", Bags(SoFar) } };
 			if (SoFar.bSelling)
 			{
 				Parts.emplace_back("orders", Orders(SoFar));
@@ -140,6 +140,8 @@ namespace Walk
 				Json.Close();
 			}
 			Steps.push_back(Json.Close().Text());
+			// A night always parts two stretches, however fast it went by.
+			bNewStretch = bNewStretch || Line.Kind == "Time.Sleep.Started" || Line.Kind == "Time.Sleep.Ended";
 		}
 
 		void Passed(std::int64_t StartMs, std::int64_t EndMs, std::int64_t BusyMs, EWaking Rest, const std::vector<FNeed>& Needs) override
@@ -152,6 +154,7 @@ namespace Walk
 		const FTables& T;
 		std::map<std::string, std::string> Last; // each part as the page last heard it
 		bool bParted = false;
+		bool bNewStretch = false;
 
 		static constexpr int LookPlaces = 3; // a thousandth is finer than any screen draws
 
@@ -161,9 +164,10 @@ namespace Walk
 			{
 				return;
 			}
-			if (Stretches.empty() || Stretches.back().What != What || Stretches.back().EndMs != StartMs)
+			if (Stretches.empty() || bNewStretch || Stretches.back().What != What || Stretches.back().EndMs != StartMs)
 			{
 				Stretches.push_back({ What, StartMs, StartMs, {}, {} });
+				bNewStretch = false;
 			}
 			FStretch& Run = Stretches.back();
 			Run.EndMs = EndMs;
@@ -292,23 +296,6 @@ namespace Walk
 			return Json.Close().Text();
 		}
 
-		static std::string NeedList(const std::vector<FNeed>& Needs)
-		{
-			FJson Json;
-			Json.Array();
-			for (const FNeed& Need : Needs)
-			{
-				WriteNeed(Json, Need).Close();
-			}
-			return Json.Close().Text();
-		}
-
-	public:
-		static FJson& WriteNeed(FJson& Json, const FNeed& Need)
-		{
-			Json.Object().Str("need", NeedName(Need.What));
-			return Need.Order > 0 ? Json.Int("order", Need.Order) : Json.Str("pot", Need.Pot);
-		}
 	};
 
 	// One of the report's firsts, next to its target.
@@ -407,7 +394,9 @@ namespace Walk
 				Json.Array("needs");
 				for (std::size_t Index = 0; Index < Stretch.Needs.size(); ++Index)
 				{
-					FRecorder::WriteNeed(Json, Stretch.Needs[Index]).Int("since", Stretch.SinceMs[Index]).Close();
+					const FNeed& Need = Stretch.Needs[Index];
+					Json.Object().Str("need", NeedName(Need.What)).Int("since", Stretch.SinceMs[Index]);
+					(Need.Order > 0 ? Json.Int("order", Need.Order) : Json.Str("pot", Need.Pot)).Close();
 				}
 				Json.Close();
 			}

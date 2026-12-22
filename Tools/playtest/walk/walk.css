@@ -99,7 +99,8 @@
 
 .walk-card { background: var(--w-panel); border: 1px solid var(--w-line); border-left: 4px solid var(--w-line); border-radius: 14px; padding: 12px 14px; margin: 6px 0 14px; min-height: 148px; }
 .walk-card.did { border-left-color: var(--w-blue); }
-.walk-card.marked { border-left-color: var(--w-red); }
+.walk-card.stuck, .walk-card.hint, .walk-card.lost { border-left-color: var(--w-red); }
+.walk-card.idle, .walk-card.late { border-left-color: var(--w-amber); }
 .walk-card h2 { margin: 6px 0; overflow-wrap: anywhere; }
 .walk-card p { margin-top: 4px; color: #d9d8d5; overflow-wrap: anywhere; }
 .walk-card p.walk-dim { color: var(--w-dim); }

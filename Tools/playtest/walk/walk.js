@@ -15,6 +15,9 @@ import { drawLamp, drawLight, drawPlant, drawPot, LIGHT_DEFS, PX_PER_CM } from '
 // to last before it is shown or marked is in Tools/playtest/marks.csv.
 const SAME_VISIT_MS = 20000; // two looks at the plant closer together than this are one, as in the report
 const SEEN_FROM = 0.15;      // a droop, a yellowing or a burn smaller than this is hard to see in the drawing
+const LANKY_FROM = 0.65;     // under the demo's lamp, a plant at the best distance all its life already gets to about 0.53
+
+const NEEDS_TOLD = 3;        // more than this many things waiting is a list nobody reads
 
 const DAY_MINUTES = 1440;
 
@@ -25,17 +28,22 @@ export function stopwatch(ms) {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 }
 
+// A damaged log can leave a number out. The page then says "?" and goes on.
+const known = (value) => value !== '' && Number.isFinite(Number(value));
+
 export function clock(minute) {
+  if (!known(minute)) return '?';
   const ofDay = ((minute % DAY_MINUTES) + DAY_MINUTES) % DAY_MINUTES;
   const hour = Math.floor(ofDay / 60);
   return `${hour % 12 || 12}:${String(ofDay % 60).padStart(2, '0')} ${hour < 12 ? 'AM' : 'PM'}`;
 }
 
-const dayOf = (minute) => Math.floor(minute / DAY_MINUTES) + 1;
-const dollars = (cents) => `$${(cents / 100).toFixed(cents % 100 === 0 ? 0 : 2)}`;
-const percent = (share) => `${Math.round(share * 100)}%`;
-const grams = (value) => `${Number(value).toFixed(1)} g`;
+const dayOf = (minute) => (known(minute) ? Math.floor(minute / DAY_MINUTES) + 1 : '?');
+const dollars = (cents) => (known(cents) ? `$${(cents / 100).toFixed(cents % 100 === 0 ? 0 : 2)}` : '$?');
+const percent = (share) => (known(share) ? `${Math.round(share * 100)}%` : '?%');
+const grams = (value, places = 1) => (known(value) ? `${Number(value).toFixed(places)} g` : '? g');
 const many = (count, one, more = `${one}s`) => `${count} ${count === 1 ? one : more}`;
+const times = (count) => (count < 2 ? '' : count === 2 ? ' twice' : ` ${count} times`);
 const upper = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 
 // "a, b and c"
@@ -55,9 +63,17 @@ const HINTS = {
   OpenCloset: ['to open the closet', true], FillPot: ['to fill the pot', true], PlantSeed: ['to plant the seed', true], FirstWatering: ['to water the plant', true],
   SkipQuiet: ['that they could sleep through the quiet', false], GoToBed: ['that it was time for bed', false],
 };
+// What the plant line of a day's summary came down to, by its situation in DT_Barks.
 const SUMMARY_LINES = {
-  Summary_Thirsty: 'the plant is thirsty', Summary_Soggy: 'the plant is drowning', Summary_Ripe: 'the plant is ripe', Summary_Dead: 'the plant died',
+  NothingPlanted: 'nothing is planted', Thirsty: 'the plant is thirsty', Soggy: 'the plant is drowning', Burned: 'the lamp is too close',
+  Stretching: 'the lamp is too far away', PlantReady: 'the plant is ready to cut', PlantDied: 'the plant died',
 };
+
+// Where the lamp hangs. A plant can grow up past its lamp.
+function lampPlace({ heightCm, lamp }) {
+  const over = heightCm > 0 ? 'the plant' : 'the soil';
+  return lamp.gapCm < 0 ? `the lamp hangs ${Math.round(-lamp.gapCm)} cm below the plant's top` : `the lamp hangs ${Math.round(lamp.gapCm)} cm above ${over}`;
+}
 
 // Each kind of mark: its words, and the sign that says the same without color.
 export const MARKS = {
@@ -75,6 +91,9 @@ const FIRST_LINES = {
   SecondSeed: 'Grow.Seed.Planted',
 };
 
+// Whether a sitting goes on from a save, instead of starting a new run on day 1.
+const goesOn = (data) => dayOf(data.steps[0]?.minute ?? 0) > 1;
+
 // ---- From steps to moments
 
 // A moment: { ms, fromMs, minute, sort, title, lines, marks, now }.
@@ -83,16 +102,22 @@ const FIRST_LINES = {
 // They are in the order they ended, so time only ever goes forward.
 export function momentsOf(data) {
   const names = { people: {}, packages: {}, strains: {}, bills: {}, ...data.names };
-  const nameOf = (group, row) => (Object.hasOwn(names[group], row) ? names[group][row] : row || 'somebody');
-  const person = (row) => nameOf('people', row);
-  const size = (row) => nameOf('packages', row);
+  const nameOf = (group, row, unknown) => (Object.hasOwn(names[group], row ?? '') ? names[group][row] : row || unknown);
+  const person = (row) => nameOf('people', row, 'somebody');
+  const size = (row) => nameOf('packages', row, 'a bag');
+  const bill = (row) => nameOf('bills', row, 'a bill');
 
   const moments = [];
   const orders = new Map(); // by number: who, what size, and when it was texted, knocked or opened to
   const heard = (id) => orders.get(String(id)) ?? {};
-  const sprout = (data.firsts ?? []).find((first) => first.step === 'SproutSeen' && first.ms >= 0);
+  // A sitting that goes on from a save has nobody's first anything in it, and no targets to be late for.
+  const firsts = goesOn(data) ? [] : data.firsts ?? [];
+  const sprout = firsts.find((first) => first.step === 'SproutSeen' && first.ms >= 0);
   const gaps = (data.stretches ?? []).filter((stretch) => data.marks?.[stretch.what] && stretch.to - stretch.from >= data.marks[stretch.what].show);
   const severalPlayers = data.steps.some((step) => step.by > 1);
+  // Lines pasted in the wrong order, or a clock that jumped back, must not send the page back in time.
+  let latest = 0;
+  const steps = data.steps.map((step) => ({ ...step, with: step.with ?? {}, ms: (latest = Math.max(latest, step.ms)), loggedMs: step.ms }));
 
   let now = {};
   let gapAt = 0;       // the first gap not told yet
@@ -104,7 +129,8 @@ export function momentsOf(data) {
 
   const potIn = (state, key) => (state.pots ?? []).find((pot) => pot.key === key) ?? {};
   const start = (step, sort, title, lines = []) => {
-    last = { ms: step.ms, fromMs: step.ms, minute: step.minute, sort, title, lines, marks: [], now, steps: [step], pot: step.with?.pot };
+    const ms = Math.max(step.ms, moments.at(-1)?.ms ?? 0);
+    last = { ms, fromMs: step.ms, minute: step.minute, sort, title, lines, marks: [], now, steps: [step], pot: step.with?.pot };
     if (severalPlayers && step.by > 0) last.who = step.by === 1 ? 'The host' : `Player ${step.by}`;
     moments.push(last);
     return last;
@@ -142,19 +168,21 @@ export function momentsOf(data) {
     moment.steps = [];
     if (gap.what === 'Needed') {
       moment.title = `Nothing done for ${stopwatch(length)}`;
-      for (const need of gap.needs ?? []) {
+      const needs = gap.needs ?? [];
+      for (const need of needs.slice(0, NEEDS_TOLD)) {
         const late = need.since - gap.from;
-        moment.lines.push(`${upper(needWords(need))}${late > 0 ? `, for the last ${stopwatch(gap.to - need.since)}` : ''}.`);
+        moment.lines.push(`${upper(needWords(need))}${late > 0 ? `, from ${stopwatch(late)} into it` : ''}.`);
       }
+      if (needs.length > NEEDS_TOLD) moment.lines.push(`And ${many(needs.length - NEEDS_TOLD, 'more thing')} waited.`);
     } else if (gap.what === 'Waiting') {
       moment.title = `Waited ${stopwatch(length)} for a knock`;
       const due = (now.orders ?? []).filter((order) => order.status === 'Accepted').sort((a, b) => a.visit - b.visit)[0];
       if (due) moment.lines.push(`${person(due.customer)} was due at ${clock(due.visit)}. Nothing else needed doing.`);
     } else {
       moment.title = `Nothing to do for ${stopwatch(length)}`;
-      moment.lines.push('No text, no order, and the plant was fine.');
+      moment.lines.push(`No text, no order, and ${(now.pots ?? []).some((pot) => pot.planted) ? 'the plant was fine' : 'no plant to look after'}.`);
     }
-    if (glances.length > 0) moment.lines.push(`They looked at the plant meanwhile${visits(glances) > 1 ? `, ${visits(glances)} times` : ''}.`);
+    if (glances.length > 0) moment.lines.push(`They looked at the plant meanwhile${times(visits(glances))}.`);
     glances = [];
     if (length >= data.marks[gap.what].mark) mark(moment, gap.what === 'Needed' ? 'stuck' : 'idle');
     last = null;
@@ -179,7 +207,7 @@ export function momentsOf(data) {
   // Kept with how things stood at the time, because more can happen before it is told.
   function look(step) {
     const gap = gaps[gapAt];
-    if (sprout && step.ms === sprout.ms) start(step, 'did', 'Saw the sprout');
+    if (sprout && step.loggedMs === sprout.ms) start(step, 'did', 'Saw the sprout');
     else if (gap && step.ms >= gap.from) glances.push(step);
     else looks.push({ ...step, now });
   }
@@ -213,7 +241,9 @@ export function momentsOf(data) {
     if (weighing.grabs.length > 1) add(weighing, step);
     const on = weighing.grabs.filter((one) => one.what === 'Craft.Scale.Added').length;
     const off = weighing.grabs.length - on;
-    weighing.lines = [`${many(on, 'grab')} on${off > 0 ? `, ${off} back off` : ''}. The scale says ${grams(now.scales?.[0]?.shows ?? 0)}.`];
+    if (on === 0) weighing.title = 'Took some buds back off the scale';
+    else weighing.title = 'Weighed out some buds';
+    weighing.lines = [`${on === 0 ? many(off, 'grab') : `${many(on, 'grab')} on${off > 0 ? `, ${off} back off` : ''}`}. The scale says ${grams(now.scales?.[0]?.shows ?? 0)}.`];
   }
 
   function seal(step) {
@@ -225,7 +255,7 @@ export function momentsOf(data) {
     moment.lines = [];
     const count = moment.grabs?.length ?? 0;
     if (count > 0) moment.lines.push(`${many(count, 'grab')}, ${stopwatch(step.ms - moment.fromMs)} from the first one to the seal.`);
-    moment.lines.push(`The scale said ${grams(said.shown)}. It really holds ${Number(said.grams).toFixed(2)} g${bag && bag.verdict !== 'exact' ? `, so it's ${bag.verdict}` : ''}.`);
+    moment.lines.push(`The scale said ${grams(said.shown)}. It really holds ${grams(said.grams, 2)}${bag && bag.verdict !== 'exact' ? `, so it's ${bag.verdict}` : ''}.`);
     weighing = null;
   }
 
@@ -254,15 +284,14 @@ export function momentsOf(data) {
     const is = potIn(now, step.with.pot).lamp;
     if (step.by === 0 || !is || (was && Math.abs(was.heightCm - is.heightCm) < 0.5 && was.on === is.on)) return; // the game sets it too, when it loads
     const moved = was && Math.abs(was.heightCm - is.heightCm) >= 0.5 ? (is.heightCm > was.heightCm ? 'Raised the lamp' : 'Lowered the lamp') : `Switched the lamp ${is.on ? 'on' : 'off'}`;
-    start(step, 'did', moved, [`It hangs ${Math.round(is.gapCm)} cm above ${potIn(now, step.with.pot).heightCm > 0 ? 'the plant' : 'the soil'}. The best distance is ${Math.round(is.bestCm)} cm`
-      + `${is.gapCm < is.burnCm ? ', and this close it burns' : ''}.`]);
+    start(step, 'did', moved, [`${upper(lampPlace(potIn(now, step.with.pot)))}. The best distance is ${Math.round(is.bestCm)} cm${is.gapCm < is.burnCm ? ', and this close it burns' : ''}.`]);
   }
 
   // How long somebody waited, from a time this sitting's log gave.
   const after = (since, step, what) => (since === undefined ? [] : [`${stopwatch(step.ms - since)} after ${what}.`]);
 
   function play(step, before) {
-    const said = step.with ?? {};
+    const said = step.with;
     const order = heard(said.order);
     const who = person(said.customer ?? order.customer);
     switch (step.what) {
@@ -283,26 +312,28 @@ export function momentsOf(data) {
       case 'Grow.Plant.Watered': water(step, before); return;
       case 'Grow.Lamp.Set': lamp(step, before); return;
       case 'Room.Closet.Opened': start(step, 'did', 'Opened the closet'); return;
-      case 'Grow.Seed.Planted': start(step, 'did', 'Planted a seed', [`${nameOf('strains', said.strain)}.`]); return;
+      case 'Grow.Seed.Planted': start(step, 'did', 'Planted a seed', [`${nameOf('strains', said.strain, 'No name')}.`]); return;
       case 'Grow.Pot.Cleared': start(step, 'did', 'Cleared the pot'); return;
       case 'Grow.Plant.Harvested':
-        start(step, 'did', 'Cut the plant', [`${grams(said.grams)}. It was ${STAGE_WORDS[potIn(before, said.pot).stage] ?? 'in the pot'}.`, `${percent(Number(said.clean))} of the trimming was clean.`]);
+        start(step, 'did', 'Cut the plant', [`${grams(said.grams)}. It was ${STAGE_WORDS[potIn(before, said.pot).stage] ?? 'in the pot'}.`, `${percent(said.clean)} of the trimming was clean.`]);
         return;
       case 'Grow.Plant.StageChanged':
         news(step, STAGE_NEWS[said.stage] ?? `The plant is now ${said.stage}`, [], said.stage === 'dead' ? ['lost'] : []);
         return;
       case 'Teach.Nudge.Played': {
-        if (Object.hasOwn(SUMMARY_LINES, said.nudge) || /^Summary_/.test(said.nudge ?? '')) {
-          news(step, `The day's summary said ${SUMMARY_LINES[said.nudge] ?? said.nudge.replace('Summary_', '')}`);
+        const summary = /^Summary_([A-Za-z]+)/.exec(said.nudge ?? '')?.[1];
+        if (summary) {
+          const words = Object.hasOwn(SUMMARY_LINES, summary) ? SUMMARY_LINES[summary] : summary.replace(/(?!^)([A-Z])/g, ' $1').toLowerCase();
+          news(step, `The day's summary said: ${words}`);
           return;
         }
-        const [words, stuck] = HINTS[said.nudge] ?? [`: ${said.nudge}`, true];
+        const [words, stuck] = Object.hasOwn(HINTS, said.nudge) ? HINTS[said.nudge] : [`something: ${said.nudge}`, true];
         news(step, `The game hinted ${words}`, [], stuck ? ['hint'] : []);
         return;
       }
       case 'Order.Requested':
         orders.set(said.order, { customer: said.customer, package: said.package, textedMs: night ? undefined : step.ms });
-        news(step, `${who} texted`, [`Wants ${size(said.package)}, around ${clock(Number(said.visit))} on day ${dayOf(Number(said.visit))}.`]);
+        news(step, `${who} texted`, [`Wants ${size(said.package)}, around ${clock(said.visit)} on day ${dayOf(said.visit)}.`]);
         return;
       case 'Order.Answered':
         start(step, 'did', said.accept === 'yes' ? `Said yes to ${who}` : `Said no to ${who}`, [`${upper(size(order.package))}.`, ...after(order.textedMs, step, 'the text')]);
@@ -319,7 +350,7 @@ export function momentsOf(data) {
         return;
       case 'Sale.Bag.Offered': {
         const bag = (before.bags ?? []).find((one) => String(one.number) === said.bag);
-        const moment = start(step, 'did', `Showed ${who} a bag`, bag ? [`It holds ${bag.grams.toFixed(2)} g.`] : []);
+        const moment = start(step, 'did', `Showed ${who} a bag`, bag ? [`It holds ${grams(bag.grams, 2)}.`] : []);
         order.opened = true;
         const still = (now.orders ?? []).find((open) => String(open.id) === said.order);
         if (still?.status === 'AtDoor') {
@@ -330,23 +361,26 @@ export function momentsOf(data) {
       }
       case 'Sale.Countered': {
         const open = (now.orders ?? []).find((one) => String(one.id) === said.order);
-        outcome(step, `${who} offered ${dollars(Number(said.cents))}`, open?.ask ? [`The price was ${dollars(open.ask)}. Halfway is ${dollars(open.middle)}.`] : []);
+        outcome(step, `${who} offered ${dollars(said.cents)}`, open?.ask ? [`The price was ${dollars(open.ask)}. Halfway is ${dollars(open.middle)}.`] : []);
         return;
       }
       case 'Sale.Haggle.Answered': start(step, 'did', said.answer === 'hold' ? 'Held the price' : `Met ${who} halfway`); return;
       case 'Sale.Completed':
-        outcome(step, `${who} paid ${dollars(Number(said.cents))}${said.credit === 'yes' ? ' on credit' : ''}`,
-          [`For ${size(said.package ?? order.package)}, ${Number(said.grams).toFixed(2)} g.`, ...(said.remark ? [`${who} noticed it was ${said.remark}.`] : [])]);
+        outcome(step, `${who} paid ${dollars(said.cents)}${said.credit === 'yes' ? ' on credit' : ''}`,
+          [`For ${size(said.package ?? order.package)}, ${grams(said.grams, 2)}.`, ...(said.remark ? [`${who} noticed it was ${said.remark}.`] : [])]);
         return;
       case 'Sale.Lost': outcome(step, `${who} walked away`, ['Over the price.'], ['lost']); return;
       case 'Visitor.SentAway': start(step, 'did', `Sent ${who} away`); return;
       case 'Visitor.Left':
         outcome(step, order.opened ? `${who} left with nothing` : `${who} gave up knocking`, order.opened ? [] : ['Nobody opened the door.'], ['lost']);
         return;
-      case 'Sale.Price.Set': start(step, 'did', `Set the price to ${dollars(Number(said.cents))} a gram`); return;
-      case 'Rent.Reminder': news(step, `${nameOf('bills', said.bill)} is due tomorrow`, said.cents ? [`${dollars(Number(said.cents))}.`] : []); return;
-      case 'Rent.Paid': news(step, `${nameOf('bills', said.bill)} was paid: ${dollars(Number(said.cents ?? 0))}`); return;
-      case 'Rent.Missed': news(step, `${nameOf('bills', said.bill)} couldn't be paid`, [`There was ${dollars(before.cash ?? 0)} in the jar.`], ['lost']); return;
+      case 'Sale.Price.Set':
+        if (before.price === now.price) return; // looked at the price and left it
+        start(step, 'did', `Set the price to ${dollars(said.cents)} a gram`);
+        return;
+      case 'Rent.Reminder': news(step, `${upper(bill(said.bill))} is due tomorrow`, said.cents ? [`${dollars(said.cents)}.`] : []); return;
+      case 'Rent.Paid': news(step, `${upper(bill(said.bill))} was paid: ${dollars(said.cents)}`); return;
+      case 'Rent.Missed': news(step, `${upper(bill(said.bill))} couldn't be paid`, [`There was ${dollars(before.cash ?? 0)} in the jar.`], ['lost']); return;
       case 'Demo.Ending.Evicted': news(step, 'Evicted: the run is over', [], ['lost']); return;
       case 'Visitor.Waiting': news(step, `${who} texted from outside the door`); return;
       case 'Time.Sleep.Started':
@@ -372,21 +406,23 @@ export function momentsOf(data) {
     }
   }
 
-  for (const step of data.steps) {
+  for (const step of steps) {
     for (; gapAt < gaps.length && gaps[gapAt].to <= step.ms; gapAt += 1) {
       tellLooks();
+      night = null; // a stretch is waking time
       tellGap({ ...gaps[gapAt], minute: step.minute });
     }
     if (step.what !== 'Grow.Plant.Checked' && !/Hours\.Passed$/.test(step.what)) tellLooks(step);
+    if (night && step.by > 0 && step.what !== 'Time.Sleep.Ended') night = null; // up and about, so the line that ended the night is missing
     const before = now;
     now = { ...now, ...step.now };
     play(step, before);
   }
   tellLooks();
 
-  for (const first of data.firsts ?? []) {
+  for (const first of firsts) {
     if (first.ms < 0) continue;
-    const moment = moments.find((one) => one.steps.some((step) => step.ms === first.ms && step.what === FIRST_LINES[first.step]));
+    const moment = moments.find((one) => one.steps.some((step) => step.loggedMs === first.ms && step.what === FIRST_LINES[first.step]));
     if (!moment) continue;
     const goal = first.target >= 0 ? stopwatch(first.target) : first.byDay > 0 ? `day ${first.byDay}` : '';
     const worry = first.late && first.worry >= 0 ? `, and past ${stopwatch(first.worry)} is a worry` : '';
@@ -394,7 +430,7 @@ export function momentsOf(data) {
     moment.first = true;
     if (first.late) mark(moment, 'late');
   }
-  const parted = data.steps.find((step) => step.parted);
+  const parted = steps.find((step) => step.parted);
   for (const moment of moments) if (parted && moment.ms >= parted.ms) moment.unsure = true;
   return moments;
 }
@@ -408,7 +444,7 @@ export function plantWords(pot) {
     if (pot.droop >= SEEN_FROM) signs.push('its leaves hang');
     if (pot.yellowing >= SEEN_FROM) signs.push('its leaves are turning yellow');
     if (pot.tipBurn >= SEEN_FROM) signs.push('its tips are burnt');
-    if (pot.legginess >= SEEN_FROM * 2) signs.push('its stem is long and thin');
+    if (pot.legginess >= LANKY_FROM) signs.push('its stem is long and thin');
   }
   const soil = pot.soaked ? 'soaked' : pot.dry ? 'pale and dry' : 'dark and damp';
   const plant = pot.stage === 'seed' ? 'Nothing to see yet but soil' : `The plant is ${STAGE_WORDS[pot.stage] ?? pot.stage}${signs.length ? `, ${listed(signs)}` : ''}`;
@@ -417,24 +453,32 @@ export function plantWords(pot) {
 
 // ---- The page
 
-const SCENE_TOP_CM = 150; // how much of the closet the picture shows, from the soil up
+// How much of the closet the pictures show, from the soil up: the highest the lamp or the plant got in this
+// sitting, and a bit of chain. One height for all of them, so growing looks like growing.
+function closetTop(moments) {
+  let highest = 60;
+  for (const { now } of moments) for (const pot of now.pots ?? []) highest = Math.max(highest, pot.heightCm ?? 0, pot.lamp?.heightCm ?? 0);
+  return highest + 12;
+}
 
-function sceneOf(pot) {
+function sceneOf(pot, topCm) {
   const look = { ...pot, stage: upper(pot?.stage ?? 'seed') };
   const plant = pot?.planted ? drawPlant(look) : { svg: '', topY: 0 };
   const lamp = pot?.lamp ? { on: pot.lamp.on, heightCm: pot.lamp.heightCm, distanceCm: pot.lamp.gapCm, bestCm: pot.lamp.bestCm, burnCm: pot.lamp.burnCm } : null;
-  const top = -SCENE_TOP_CM * PX_PER_CM - 30;
+  const top = -topCm * PX_PER_CM;
   const water = pot?.planted ? pot.water : 0.4;
   return `<svg viewBox="-150 ${top} 300 ${-top + 75}" role="img" aria-label="${pot?.planted ? 'The plant at this moment' : 'The empty pot'}"><defs>${LIGHT_DEFS}</defs>`
     + `<rect x="-150" y="${top}" width="300" height="${-top + 75}" fill="#262a30"/><rect x="-150" y="62" width="300" height="13" fill="#1d2025"/>`
     + `${lamp ? drawLight(lamp, plant.topY) : ''}${drawPot({ hasSoil: true, planted: pot?.planted, water, soaked: pot?.soaked })}${plant.svg}${lamp ? drawLamp(lamp, top) : ''}</svg>`;
 }
 
-// Words always go in as text, never as HTML: a log can hold anything.
+// Words always go in as text, never as HTML: a log can hold anything. A child that is null or empty is left out.
+const fill = (node, ...children) => node.replaceChildren(...children.filter((child) => child !== null && child !== undefined && child !== ''));
+
 function el(tag, className, ...children) {
   const node = document.createElement(tag);
   if (className) node.className = className;
-  node.append(...children.filter((child) => child !== null && child !== undefined && child !== ''));
+  fill(node, ...children);
   return node;
 }
 
@@ -470,6 +514,7 @@ export function openWalk(host, data, close) {
   const marked = moments.map((moment, at) => at).filter((at) => moments[at].marks.length > 0);
   const endMs = Math.max(1, data.steps.at(-1).ms, moments.at(-1)?.ms ?? 0);
   const names = data.names;
+  const topCm = closetTop(moments);
   let at = 0;
   let everything = false;
 
@@ -525,15 +570,15 @@ export function openWalk(host, data, close) {
     for (const { what, from, to } of data.stretches) total[what] = (total[what] ?? 0) + to - from;
     const awake = Math.max(1, Object.values(total).reduce((sum, ms) => sum + ms, 0));
     const bars = strip((index) => walkTo(index));
-    const missed = data.firsts.filter((one) => one.ms < 0).map((one) => one.name.toLowerCase());
+    const missed = (goesOn(data) ? [] : data.firsts).filter((one) => one.ms < 0).map((one) => one.name.toLowerCase());
 
     const list = el('div', 'walk-list');
     const heading = el('h2', '');
-    const toggle = button('walk-quiet', '', () => { everything = !everything; fill(); });
-    function fill() {
+    const toggle = button('walk-quiet', '', () => { everything = !everything; relist(); });
+    function relist() {
       const shown = everything ? moments.map((moment, index) => index) : marked;
       heading.textContent = everything ? `Every moment (${moments.length})` : `Stuck, idle or lost (${marked.length})`;
-      toggle.textContent = everything ? 'Only the marked ones' : 'Show every moment';
+      toggle.textContent = everything ? 'Only the marked' : 'Show all';
       const rows = [];
       let day = 0;
       for (const index of shown) {
@@ -544,9 +589,9 @@ export function openWalk(host, data, close) {
       }
       list.replaceChildren(...(rows.length ? rows : [el('p', 'walk-dim', 'Nothing was marked: no long waits, no lost sales, and every first on time.')]));
     }
-    fill();
+    relist();
 
-    root.replaceChildren(
+    fill(root,
       el('header', 'walk-head', el('h1', '', data.tester ? `${data.tester}, step by step` : 'Step by step'), close ? button('', 'Close', close) : null),
       el('div', 'walk-body',
         el('p', 'walk-dim', `Day ${dayOf(first.minute)}, ${clock(first.minute)} to day ${dayOf(final.minute)}, ${clock(final.minute)}. ${stopwatch(endMs)} of real time.`),
@@ -575,7 +620,7 @@ export function openWalk(host, data, close) {
     const same = (state) => (state.pots ?? []).find((one) => one.key === pot?.key);
     row('Water in the pot', (state) => { const one = same(state); return one?.planted ? percent(one.water) : null; }, pot?.soaked ? 'soaked' : pot?.dry ? 'too dry' : 'fine');
     row('Plant', (state) => { const one = same(state); return one?.planted ? `${upper(one.stage)}, ${one.heightCm.toFixed(0)} cm tall` : 'None'; });
-    row('Lamp', (state) => { const one = same(state); return one?.lamp ? `${Math.round(one.lamp.gapCm)} cm above ${one.heightCm > 0 ? 'it' : 'the soil'}` : null; },
+    row('Lamp', (state) => { const one = same(state); return one?.lamp ? upper(lampPlace(one).replace('the lamp hangs ', '')) : null; },
       pot?.lamp && pot.lamp.gapCm < pot.lamp.burnCm ? 'too close' : '');
     if (data.selling) {
       const change = before ? now.cash - before.now.cash : 0;
@@ -609,14 +654,14 @@ export function openWalk(host, data, close) {
     parts.when.replaceChildren(el('b', '', `Day ${dayOf(moment.minute)}, ${clock(moment.minute)}`),
       el('span', 'walk-dim', moment.fromMs < moment.ms ? `${stopwatch(moment.fromMs)} to ${stopwatch(moment.ms)}` : `${stopwatch(moment.ms)} in`, ` · ${at + 1} of ${moments.length}`));
     bars.move(moment.ms);
-    parts.card.className = `walk-card ${moment.sort}${moment.marks.length ? ' marked' : ''}`;
-    parts.card.replaceChildren(
+    parts.card.className = `walk-card ${moment.sort}${moment.marks.length ? ` ${moment.marks[0]}` : ''}`;
+    fill(parts.card,
       el('div', 'walk-row', el('span', 'walk-sort', moment.who ?? SORT_WORDS[moment.sort]), ...moment.marks.map(markTag)),
       el('h2', '', moment.title), ...moment.lines.map((line) => el('p', '', line)),
       moment.unsure ? el('p', 'walk-dim', 'After the point where the replay and the game disagree, so the numbers below may be off.') : null);
-    parts.scene.innerHTML = sceneOf(pot); // numbers and this file's own words only
+    parts.scene.innerHTML = sceneOf(pot, topCm); // numbers and this file's own words only
     parts.seen.textContent = plantWords(pot);
-    parts.facts.replaceChildren(table(moment, moments[at - 1]), orderList(moment) ?? '');
+    fill(parts.facts, table(moment, moments[at - 1]), orderList(moment));
     parts.back.disabled = at === 0;
     parts.next.disabled = at === moments.length - 1;
     parts.jump.disabled = !marked.some((one) => one > at);
