@@ -7,10 +7,10 @@
 #include "Saving/PlayerSaveSections.h"
 
 #include "RowNames.h"
+#include "SaveLimits.h"
 #include "Saving/SaveSections.h"
 
 #include <algorithm>
-#include <cmath>
 
 namespace SaveSim
 {
@@ -141,7 +141,7 @@ namespace SaveSim
 			Entry.ReadFloat(SkillField::Xp, State.Xp);
 			Entry.ReadInt32(SkillField::Lessons, Lessons);
 			Entry.ReadInt32(SkillField::LastPracticeDay, LastPracticeDay);
-			if (!Entry.IsValid() || Name.empty() || !std::isfinite(State.Xp) || State.Xp < 0.f || Lessons < 0 || LastPracticeDay < 0)
+			if (!Entry.IsValid() || Name.empty() || !Limits::IsAmount(State.Xp) || !Limits::IsCount(Lessons) || !Limits::IsDay(LastPracticeDay))
 			{
 				bOk = false;
 				break;
@@ -156,7 +156,7 @@ namespace SaveSim
 		}
 		std::int32_t Day = 0;
 		In.ReadInt32(SkillsField::Day, Day);
-		bOk = bOk && Day >= 0;
+		bOk = bOk && Limits::IsDay(Day);
 		Skills.Day = Day;
 		for (const FFieldReader& Entry : In.ReadObjects(SkillsField::Done))
 		{
@@ -168,7 +168,7 @@ namespace SaveSim
 			std::int32_t Count = 0;
 			Entry.ReadString(DoneField::Source, Source);
 			Entry.ReadInt32(DoneField::Count, Count);
-			if (!Entry.IsValid() || Source.empty() || Count < 0)
+			if (!Entry.IsValid() || Source.empty() || !Limits::IsCount(Count))
 			{
 				bOk = false;
 				break;
