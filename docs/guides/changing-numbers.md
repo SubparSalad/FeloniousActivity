@@ -7,7 +7,7 @@ What each table holds is in [Game data](../../Data/README.md).
 ## 1. Open the table
 
 1. Open **Visual Studio Code**: press the **Super** key (the one with the Windows logo), type `code`, and press **Enter**.
-2. If the game isn't open yet: click **File** at the top left, then **Open Folder...**, pick the `feloniousactivity` folder, and click **Open**.
+2. If the game isn't open yet: click **File** at the top left, then **Open Folder...**. In your home folder open **Dev**, click the **FeloniousActivity** folder once, and click **Open**.
 3. The list of files is on the left. If you don't see it, press **Ctrl+Shift+E**.
 4. Click **Data**, then **Economy**, then **DT_PackageSizes.csv**. The table opens as text.
 
@@ -37,7 +37,14 @@ Type numbers plain: `40`, never `$40`. A decimal uses a dot, `3.5`, because a co
    python3 Tools/check-data.py
    ```
 
-If the last line starts with a ✓, every cell in every table is fine. Go on to step 5.
+When everything is fine, it prints this:
+
+```
+  - Front sites on the map whose numbers still have to join Data/Money/DT_FrontTypes.csv (Update 2): Bar, CarWash, CornerStore, CustomGarage, FoodTruck, NailSalon, UsedCarLot.
+  ✓ Data tables: 113 CSV files read, and every cell fits its column, its links and the design rules.
+```
+
+The ✓ on the last line is what counts: go on to step 5. A line with a **-** is a note about work that comes later, not a mistake, and there's nothing for you to do about it.
 
 ## 4. If it finds a mistake
 
@@ -57,16 +64,19 @@ Start with the first problem when there are several. A missing quote or comma ca
 
 | It says | What happened | Do this |
 | --- | --- | --- |
-| *has one cell too many* | There's a comma where there shouldn't be one, often `160,50` for `160.50` | Use a dot in the number. Text with a comma in it needs a double quote at each end: `"Fabric pot, 11 L"` |
+| *has one cell too many* | There's a comma where there shouldn't be one, often `160,50` for `160.50` or `1,700` for `1700` | Type what it says to put. A decimal uses a dot, thousands have nothing between them, and text with a comma in it needs a double quote at each end: `"Fabric pot, 11 L"` |
 | *has one cell too few* | A comma got deleted | Put it back between the two cells the message names |
 | *a double quote opens here and never closes* | The `"` at the end of a text is gone | Put it back at the end of that text |
-| *there is no row "Eigth" in DT_PackageSizes* | This cell names a row in another table, and the name is misspelled | Use the name it suggests. Capitals count |
+| *there is no row "Eigth" in DT_PackageSizes* | This cell names a row in another table, and the name is misspelled in one of the two | Look at the row's name in the other table. If it's right there, copy it into this cell. If that's the one with the typo, fix it there. Capitals count |
+| *was called Eighth at the last commit* or *Row Eighth is gone* | You changed or deleted a row's name, the first cell of the line, and something still looks for the old one | Put the old name back, or the whole line |
+| *this line holds two rows* | The line break between two rows got deleted | Click in front of the second row's name and press **Enter** |
+| *Git left two versions of the same lines here* | The table changed in two places at once, and Git couldn't pick | Ask Claude to sort it out |
 | *only arrives in demo version 4, and this row is in version 1* | The name is right, but version one doesn't have that thing yet | Pick one of the names it lists |
 | *has to be below GradeExoticMin (90)* | Each number is fine, but the two together make no sense | Change one of the two |
 | *has to be True or False* in many rows | A spreadsheet saved `True` as `TRUE` | Press **Ctrl+H**, replace `TRUE` with `True` and `FALSE` with `False`, with the **Aa** button on so capitals count |
 | *"StreetPriceUS" is not a column of this table* | The first line got changed | Put the name it gives you. Unreal only finds a column by its exact name |
 
-**Big changes since the last commit.** The check also lists numbers that are now at least five times bigger or smaller than in your last commit, such as `was 35 and is now 350`. That's a question, not a mistake: if you meant it, carry on. If you didn't, it's an extra zero.
+**Big changes since the last commit.** The check also lists numbers that are now at least five times bigger or smaller than in your last commit, or went to or from 0, such as `was 35 and is now 350`. That's a question, not a mistake: if you meant it, carry on. If you didn't, it's an extra zero.
 
 **To undo everything you changed in a table:** click the branch icon in the bar on the far left (**Source Control**), right-click the file under **Changes**, click **Discard Changes**, then **Discard File**. The table goes back to your last commit, and what you typed since then is gone for good ([more ways to undo](saving-your-work.md#undoing-mistakes)). If you only want to look, click the file instead: the old version is on the left and yours is on the right.
 
@@ -75,7 +85,7 @@ Start with the first problem when there are several. A missing quote or comma ca
 ## 5. See it in the game
 
 1. Open the project in Unreal: `bash Tools/open-editor.sh`.
-2. In the **Content Browser**, open the folder **FeloniousActivity**, then **Data**.
+2. Press **Ctrl+Space** to open the **Content Drawer**, and open the folder **FeloniousActivity**, then **Data**.
 3. Right-click **DT_PackageSizes** and click **Reimport**.
 4. Press **▶ Play** and look for the new price.
 

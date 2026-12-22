@@ -162,7 +162,7 @@ To test a change in the editor: set `RealMinutesPerGameDay` in the `VersionOne` 
 - **Text with a comma** goes in double quotes: `"Fabric pot, 11 L"`.
 - **Any editor works.** VS Code is fine. In a spreadsheet such as LibreOffice Calc (`sudo pacman -S libreoffice-fresh`), save as CSV with UTF-8 and commas, and quote text cells.
 - **Check before you import:** `python3 Tools/check-data.py`. It reads every cell of every table and names the file, line, row and column of each mistake, with what to put instead. [Changing a number in the game](../docs/guides/changing-numbers.md) walks through a change click by click and explains its messages. `bash Tools/check-repo.sh` runs it too, and so does GitHub on every push.
-- **What a column accepts** (its smallest and biggest number, its words, or the table whose rows it names) is written once, in `TABLES` in `Tools/check-data.py`. If the check refuses a value you want, ask Claude to widen that column.
+- **What a column accepts** (its smallest and biggest number, its words, or the table whose rows it names) is written once, in `TABLES` in `Tools/check-data.py`. If the check refuses a value you want, ask Claude to widen that column. The game refuses what the check refuses, so both move together.
 - **Adding a column or a table** means changing the CSV, its row struct (see [row-structs.md](row-structs.md) for where it lives), and its entry in `TABLES`, all in the same commit. `python3 Tools/check-structs.py` fails if `TABLES` and the struct don't match. If players read the column, it's Text (`FText`) in the struct, never String: `python3 Tools/check-text.py` checks.
 
 ## How the numbers were chosen
