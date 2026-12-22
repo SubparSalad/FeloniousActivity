@@ -11,7 +11,7 @@ Neighbor4C,1,Loop,Music,/Game/FeloniousActivity/Audio/SW_Music_Neighbor4C_Loop.S
 Pipes,1,Spot,Background,/Game/FeloniousActivity/Audio/MS_Spot_Pipes.MS_Spot_Pipes,3,Sink,6,23,Any,0,3,None,None,0,90,240,0,0.22,False,Someone ran a bath.
 StepsMorning,1,Spot,Background,/Game/FeloniousActivity/Audio/MS_Spot_StepsOverhead.MS_Spot_StepsOverhead,3,Ceiling,7,9,Any,0,3,None,None,0,25,60,0,0.28,False,Upstairs getting ready for work.
 StepsEvening,1,Spot,Background,/Game/FeloniousActivity/Audio/MS_Spot_StepsOverhead.MS_Spot_StepsOverhead,3,Ceiling,17,23,Any,0,3,None,None,0,60,180,0,0.28,False,"Upstairs, home again."
-DoorDownHall,1,Spot,Background,/Game/FeloniousActivity/Audio/MS_Spot_DoorDownHall.MS_Spot_DoorDownHall,2,Hall_Tube_C,7,22,Any,0,3,None,None,0,120,300,0,0.3,False,"A door closing, never a knock, so it can't be mistaken for a customer."
+DoorDownHall,1,Spot,Background,/Game/FeloniousActivity/Audio/MS_Spot_DoorDownHall.MS_Spot_DoorDownHall,2,Hall_Wall_North_East,7,22,Any,0,3,None,None,0,120,300,0,0.3,False,"A door closing, never a knock, so it can't be mistaken for a customer."
 Creak,1,Spot,Background,/Game/FeloniousActivity/Audio/MS_Spot_Creak.MS_Spot_Creak,3,Ceiling,22,7,Any,0,3,None,None,0,50,150,0,0.2,False,An old building cooling down.
 DogFar,1,Spot,Background,/Game/FeloniousActivity/Audio/MS_Spot_DogFar.MS_Spot_DogFar,2,Window_Blocker,21,6,Any,0,3,None,None,0,80,240,0,0.22,False,"Not Lawsuit. Lawsuit doesn't bark, he invoices."
 BuildingEveningHushed,2,Loop,Background,/Game/FeloniousActivity/Audio/SW_Amb_BuildingEvening_Loop.SW_Amb_BuildingEvening_Loop,1,Wall_West,17,22,Any,2,3,None,None,0,0,0,8,0.1,False,The same evening at half the volume once the notice or the flyer is up: the building is listening.

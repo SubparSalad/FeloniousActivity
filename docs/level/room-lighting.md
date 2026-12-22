@@ -84,7 +84,7 @@ How bright a wall looks depends on its paint as much as on the lamp. These are s
 | `MI_Graybox_Wall` | 0.50 | 0.46 | 0.40 | Old cream paint | Every wall, in the room, closet and hallway |
 | `MI_Graybox_Ceiling` | 0.60 | 0.58 | 0.54 | Dull white | Ceilings |
 | `MI_Graybox_Floor` | 0.22 | 0.15 | 0.10 | Worn brown boards | Floors |
-| `MI_Graybox_Furniture` | 0.35 | 0.33 | 0.30 | Gray-brown | The table, counter and shelves |
+| `MI_Graybox_Furniture` | 0.35 | 0.33 | 0.30 | Gray-brown | The table, counter and shelves, and the hallway's rail and skirting board |
 | `MI_Graybox_Pale` | 0.60 | 0.59 | 0.55 | Off-white | The doors, fridge and mattress |
 
 ### Put them on
@@ -140,9 +140,9 @@ If a light isn't in your level yet, its position is in the [placement table](stu
 
 **When it's right:** from the bed, the closet is a dark opening with a bright, whitish band low down, around the pot. Above the lamp the closet is darker than the room, because the lamp only shines down. A soft pool of light spills through the open door.
 
-### The hallway tubes: `Hall_Tube_A`, `Hall_Tube_B`, `Hall_Tube_C`
+### The hallway tubes: `Hall_Tube_A` and `Hall_Tube_B`
 
-Click the first, hold **Ctrl** and click the other two, and type once for all three.
+Click the first, hold **Ctrl** and click the second, and type once for both. The third, `Hall_Tube_C`, comes with the peephole in version 2 and takes the same settings.
 
 | Setting | Value |
 | --- | --- |
@@ -154,6 +154,8 @@ Click the first, hold **Ctrl** and click the other two, and type once for all th
 | **Attenuation Radius** | `600` |
 | **Source Width** | `120` |
 | **Source Height** | `8` |
+
+The light comes from these two. Their fittings, `Hall_Tube_A_Case` and `Hall_Tube_B_Case`, are only models. [Room effects](room-effects.md#put-it-on) gives them a glowing material, so the tubes themselves look lit.
 
 **When it's right:** the hallway looks a little colder and duller than your room. With the front door shut at night, there's a thin pale line under it.
 
@@ -309,14 +311,14 @@ These are the numbers behind that table. Each is how bright a spot looks on the 
 <!-- BEGIN GENERATED: room -->
 | Time | Mattress | Middle of the floor | Darkest corner | Wall by the clock | West wall | Closet wall behind the pot | Closet wall above the lamp |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 7:00 a.m. | 203 | 102 | 51 | 165 | 168 | 198 | 57 |
-| 9:00 a.m. | 251 | 122 | 63 | 193 | 205 | 200 | 82 |
-| 12:00 p.m. | 232 | 135 | 72 | 204 | 214 | 201 | 91 |
-| 3:00 p.m. | 230 | 133 | 71 | 202 | 213 | 201 | 89 |
-| 6:00 p.m. | 211 | 112 | 57 | 181 | 190 | 198 | 69 |
-| 7:00 p.m. | 190 | 101 | 50 | 163 | 169 | 197 | 53 |
-| 7:45 p.m. | 151 | 91 | 44 | 227 | 143 | 196 | 47 |
-| 9:00 p.m. | 124 | 84 | 42 | 138 | 125 | 196 | 36 |
+| 7:00 a.m. | 202 | 106 | 52 | 163 | 164 | 198 | 61 |
+| 9:00 a.m. | 251 | 126 | 65 | 192 | 202 | 200 | 82 |
+| 12:00 p.m. | 231 | 139 | 74 | 204 | 213 | 201 | 92 |
+| 3:00 p.m. | 230 | 136 | 71 | 202 | 211 | 201 | 90 |
+| 6:00 p.m. | 210 | 116 | 58 | 181 | 187 | 198 | 70 |
+| 7:00 p.m. | 188 | 105 | 52 | 161 | 165 | 197 | 55 |
+| 7:45 p.m. | 146 | 95 | 45 | 227 | 137 | 196 | 47 |
+| 9:00 p.m. | 123 | 86 | 41 | 135 | 127 | 196 | 37 |
 <!-- END GENERATED: room -->
 
 The wall behind the pot hardly changes all day, because the lamp never goes off. By day the rest of the room catches up with it. At night it stands alone. Above the lamp the closet stays dark at every hour, which makes the bright band stand out more.
@@ -332,11 +334,11 @@ On its own that's a dark, dull green, and it'll look wrong in the color window. 
 <!-- BEGIN GENERATED: leaf -->
 | Lamp to top of plant | What it is | Light, lux | Red, green, blue on screen |
 | --- | --- | --- | --- |
-| 73 cm | Where the lamp starts, over a seedling | 35 | 85, 122, 29 |
-| 60 cm |  | 50 | 109, 149, 44 |
-| 40 cm | The best distance | 105 | 169, 199, 94 |
-| 25 cm | The closest that's safe | 254 | 216, 231, 168 |
-| 18 cm | Too close: the leaves burn | 417 | 232, 242, 198 |
+| 73 cm | Where the lamp starts, over a seedling | 36 | 86, 123, 29 |
+| 60 cm |  | 49 | 107, 149, 44 |
+| 40 cm | The best distance | 106 | 169, 199, 95 |
+| 25 cm | The closest that's safe | 253 | 216, 231, 167 |
+| 18 cm | Too close: the leaves burn | 420 | 232, 242, 198 |
 <!-- END GENERATED: leaf -->
 
 The distance is measured the way the game does it, from the lamp's top, where it hangs. The lit panel is 7 cm closer.
@@ -367,11 +369,11 @@ Change **one** number, look, then change the next.
 
 ## What it costs
 
-The room has six lights and a sun that all cast shadows. That should be fine on your PC, but nobody has measured it. After Part 5, stand in the [three spots](../guides/measuring-speed.md#the-three-spots), type `stat gpu` in the console, and write down **Lumen** and **Shadow Depths**. The [targets](../builds-and-releases.md#speed) give Lumen 4 milliseconds at High.
+The room has five lights and a sun that all cast shadows. That should be fine on your PC, but nobody has measured it. After Part 5, stand in the [three spots](../guides/measuring-speed.md#the-three-spots), type `stat gpu` in the console, and write down **Lumen** and **Shadow Depths**. The [targets](../builds-and-releases.md#speed) give Lumen 4 milliseconds at High.
 
 If it's over, do these in order and measure after each:
 
-1. Untick **Cast Shadows** on `Hall_Tube_B` and `Hall_Tube_C`. You rarely see them.
+1. Untick **Cast Shadows** on `Hall_Tube_B`, and on `Hall_Tube_C` once it's there. You rarely see them.
 2. Raise the sun timer's **Time** from 0.5 to `1`. Shadows are redrawn every time the sun moves.
 3. Lower `Bulb_Light`'s **Attenuation Radius** from 1000 to `600`.
 
