@@ -10,6 +10,7 @@
 
 #include "Crafting/CraftModel.h"
 #include "Crafting/CraftModelColumns.h"
+#include "Heat/HeatModel.h"
 
 #include <iterator>
 #include <map>
@@ -58,6 +59,7 @@ namespace SimTest
 		std::map<std::string, FCraftRecipeRow> Recipes;
 		std::vector<std::string> RecipeOrder;
 		FTextRows Items;
+		std::map<std::string, int> ItemHeat; // DT_CraftItems rows whose HeatIfBinned isn't None: the HeatSim::EHeatEvent
 		FTextRows Equipment;
 		FTextRows PackageSizes;
 		FTextRows Customers;
@@ -98,6 +100,13 @@ namespace SimTest
 			}
 			auto FoundCell = FoundRow->second.find(Column);
 			return FoundCell != FoundRow->second.end() && ParseNumber(FoundCell->second, Value) ? Value : 0.f;
+		}
+
+		// The heat event an item raises in the building's bin, or -1 for none.
+		int HeatIfBinned(const std::string& Item) const
+		{
+			auto Found = ItemHeat.find(Item);
+			return Found != ItemHeat.end() ? Found->second : -1;
 		}
 
 		static std::string Text(const FTextRows& Table, const std::string& Row, const std::string& Column)
@@ -148,6 +157,17 @@ namespace SimTest
 		return false;
 	}
 
+	// A cell that names a row of DT_HeatEvents: the HeatSim::EHeatEvent, or -1 for None.
+	inline int HeatEventNamed(const std::string& Text, const std::string& Where, std::vector<std::string>& Problems)
+	{
+		const int Event = HeatSim::FindName(HeatSim::EventNames, HeatSim::EventCount, Text.c_str());
+		if (Event < 0 && Text != "None")
+		{
+			Problems.push_back(Where + ": '" + Text + "' isn't a heat event the heat model knows");
+		}
+		return Event;
+	}
+
 	inline FCraftData LoadCraftData(const std::string& DataFolder)
 	{
 		FCraftData Data;
@@ -160,6 +180,17 @@ namespace SimTest
 		};
 
 		Data.Items = ReadTextRows(DataFolder + "/Crafting/DT_CraftItems.csv", Data.Problems);
+		for (const auto& [Name, Cells] : Data.Items)
+		{
+			// A session replayed with the tables of an older commit (Tools/replay-session.sh --tables)
+			// may not have this column yet. Tools/check-data.py makes sure today's table does.
+			auto Found = Cells.find("HeatIfBinned");
+			const int Event = Found != Cells.end() ? HeatEventNamed(Found->second, "DT_CraftItems.csv row " + Name + ": HeatIfBinned", Data.Problems) : -1;
+			if (Event >= 0)
+			{
+				Data.ItemHeat[Name] = Event;
+			}
+		}
 		Data.Equipment = ReadTextRows(DataFolder + "/Growing/DT_Equipment.csv", Data.Problems);
 		Data.PackageSizes = ReadTextRows(DataFolder + "/Economy/DT_PackageSizes.csv", Data.Problems);
 		Data.Customers = ReadTextRows(DataFolder + "/Economy/DT_Customers.csv", Data.Problems);
@@ -295,8 +326,9 @@ namespace SimTest
 				Data.Problems.push_back(Where + ": bHazardRuinsOutput must be True or False");
 			}
 			FCraftRecipeRow& Recipe = Found->second;
-			Recipe.Recipe.Steps[Slot] = Step;
 			Recipe.Hazards[Slot] = Cell(Steps, Row, "Hazard");
+			Step.Hazard = HeatEventNamed(Recipe.Hazards[Slot], Where + ": Hazard", Data.Problems);
+			Recipe.Recipe.Steps[Slot] = Step;
 			Recipe.Recipe.StepCount = Recipe.Recipe.StepCount > Slot + 1 ? Recipe.Recipe.StepCount : Slot + 1;
 		}
 
