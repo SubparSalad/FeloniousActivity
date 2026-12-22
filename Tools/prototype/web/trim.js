@@ -38,7 +38,10 @@ export function createTrim(game) {
   const at = (name) => root.querySelector(`[data-at="${name}"]`);
 
   let total = 8;
-  let results = [];
+  let results = [];    // kept if you stop half way: what's cut stays cut
+  let finishing = 0;
+  let opened = 0;      // when this visit began, and the shortest one the core believes
+  let shortest = 0;
   let began = 0;       // when the blades started down this stem
   let playing = false;
   let frame = 0;
@@ -129,25 +132,30 @@ export function createTrim(game) {
     }
     at('leaf').innerHTML = '';
     at('blades').innerHTML = '';
+    finish();
+  }
+
+  function finish() {
     playing = false;
     const clean = results.filter((r) => r === 'clean').length;
     at('word').textContent = `${clean} of ${total} clean`;
     at('word').setAttribute('class', 'trim-word');
-    setTimeout(() => {
+    clearTimeout(finishing);
+    finishing = setTimeout(() => {
       const reply = game.send(`trim ${clean} ${total}`);
       if (reply.ok) game.harvested();
-      else { game.refuse(reply.why); start(); }
-    }, 900);
+      else { game.refuse(reply.why); results = []; start(); }
+    }, Math.max(900, opened + shortest - performance.now()));
   }
 
   function start() {
-    results = [];
     budKey = '';
     playing = true;
     at('word').textContent = '';
     drawBud();
     drawDone();
     nextLeaf();
+    if (results.length >= total) { at('blades').innerHTML = ''; finish(); return; }
     if (!frame) frame = requestAnimationFrame(step);
   }
 
@@ -160,7 +168,9 @@ export function createTrim(game) {
   root.addEventListener('click', (event) => {
     const button = event.target.closest('[data-act]');
     if (!button) return;
-    if (button.dataset.act === 'stop') game.send('trim cancel');
+    if (button.dataset.act === 'stop') {
+      if (results.length < total) game.send('trim cancel'); // after the last cut, it's done
+    }
     else if (event.detail === 0) snip(); // a keyboard's Enter or Space
   });
 
@@ -169,14 +179,22 @@ export function createTrim(game) {
     region: 'full',
     opened(ui) {
       total = ui.rules.tuning.TrimCuts;
+      opened = performance.now();
+      shortest = total * ui.rules.tuning.TrimMinMsPerCut + 400;
       root.querySelector('.trim-help').textContent = ui.view.pot.harvest === 'early'
         ? "It isn't ripe yet, so you'll get less. Stop leaves it growing. To cut now, tap when the blades are inside the marks."
         : HELP;
+      // A bud cut before its time is a thinner one.
+      const width = 0.6 + 0.4 * Math.min(1, ui.view.pot.budFill);
+      at('bud').setAttribute('transform', `translate(${180 * (1 - width)} 0) scale(${width} 1)`);
       start();
     },
     update() {},
+    // A new plant, or this one is done: the next bud starts uncut.
+    forget() { results = []; },
     closed() {
       playing = false;
+      clearTimeout(finishing);
       cancelAnimationFrame(frame);
       frame = 0;
     },

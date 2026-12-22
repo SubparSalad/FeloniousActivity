@@ -48,7 +48,7 @@ export const ORDER_STATUS = {
   Missed: 'Missed',
   Sold: 'Sold',
   WalkedAway: 'Walked away',
-  GaveUp: 'Nobody answered',
+  GaveUp: 'Gave up waiting',
   SentAway: 'Sent away',
 };
 

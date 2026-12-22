@@ -5,6 +5,7 @@ import * as art from './art.js';
 import { painter } from './dom.js';
 import { reasonText } from './words.js';
 
+const MOST_TRAYS = 3; // trays of buds that fit behind the scale
 const MOST_BAGS = 4; // piles of bags that fit on the table's front edge
 
 // Bags that look the same share a pile. You can't tell a light one by looking.
@@ -62,9 +63,15 @@ export function createTable(game) {
       paint(root, 'can', [page.canAt, page.held === 'can'], () => (page.canAt === 'table' && page.held !== 'can'
         ? `<g transform="translate(48 412) scale(1.15)"><g class="${page.nudge === 'FirstWatering' ? 'nudge' : ''}">${art.can()}</g></g>` : ''));
       const trays = view.trays.filter((t) => t.where === 'table' && !(t.kind === 'stash' && page.held === 'stash'));
-      paint(root, 'trays', trays, () => trays.slice(0, 2).map((t, i) => (t.kind === 'stash'
-        ? `<g transform="translate(${trays.length > 1 && i ? 262 : 330} ${i ? 404 : 402})">${art.jar(t.grams)}</g>`
-        : `<g transform="translate(${i ? 262 : 298} ${i ? 396 : 412}) scale(0.85)">${art.tray(t.grams, i + 3)}</g>`)).join(''));
+      paint(root, 'trays', trays, () => {
+        const jar = trays.find((t) => t.kind === 'stash');
+        // Older trays stand further back, so the harvest you just cut is in front.
+        const cut = trays.filter((t) => t.kind !== 'stash').slice(-MOST_TRAYS);
+        return (jar ? `<g transform="translate(336 402)">${art.jar(jar.grams)}</g>` : '') + cut.map((t, i) => {
+          const back = cut.length - 1 - i;
+          return `<g transform="translate(${276 - back * 46} ${412 - back * 12}) scale(0.85)">${art.tray(t.grams, trays.indexOf(t) + 3)}</g>`;
+        }).join('');
+      });
       paint(root, 'scale', [view.scale.reading, view.scale.exact], () => art.scale(view.scale.reading, view.scale.exact));
       paint(root, 'phone', [view.phone.lit, page.buzzing, ui.timeText], () => `<g transform="translate(84 492) scale(1.35)"><g class="${page.buzzing ? 'buzzing' : ''}">${art.phone(view.phone.lit, ui.timeText)}</g></g>`);
       const held = page.heldBag;

@@ -36,6 +36,7 @@ export function createTitle(game) {
         ${canContinue ? `<button class="btn primary wide" data-act="continue">Continue${last ? `<small>Day ${last.day} · ${ui.core.moneyText(last.cents)} in the jar</small>` : ''}</button>` : ''}
         <button class="btn ${canContinue ? '' : 'primary'} wide" data-act="new">New run</button>
         <button class="btn wide" data-act="settings">Settings</button>
+        ${ui.core.logs().length ? '<button class="btn quiet wide" data-act="playtest">Playtest report</button>' : ''}
         ${pasting ? `<textarea class="paste" rows="2" aria-label="A copied save" placeholder="Paste a copied save here"></textarea><button class="btn wide" data-act="load">Load this save</button>${ui.core.hasSave() ? '<p class="dim small">This replaces the run you have now.</p>' : ''}`
     : '<button class="btn quiet wide" data-act="paste">Use a copied save</button>'}</div>`}
       ${ui.core.storageLasts === false ? `<p class="keep">This browser won't keep your game. Copy the save before you close: it's in the pause menu.</p>` : ''}
@@ -48,6 +49,7 @@ export function createTitle(game) {
     fresh: () => { asking = false; game.newRun(); },
     keep: () => { asking = false; draw(ui); },
     settings: () => game.open('settings'),
+    playtest: () => game.open('playtest'),
     paste: () => { pasting = true; draw(ui); },
     load: () => game.paste(root.querySelector('.paste').value),
   });
@@ -164,13 +166,14 @@ export function createSummary(game) {
 
 export function createEviction(game) {
   const root = make('screen eviction');
-  wire(root, { fresh: () => game.newRun(), quit: () => game.quit() });
+  wire(root, { fresh: () => game.newRun(), quit: () => game.quit(), playtest: () => game.open('playtest') });
   function draw({ view, core }) {
     if (!view.ending) return;
     const text = core.text(view.ending.line);
     // The first word is the headline, as on a notice.
     const [, head, rest] = text.match(/^(\S+)\s+([\s\S]*)$/) || [null, text, ''];
-    setHtml(root, `<div class="screen-body"><h1>${escapeHtml(head)}</h1><p class="lead">${escapeHtml(rest)}</p></div>
+    setHtml(root, `<div class="screen-body"><h1>${escapeHtml(head)}</h1><p class="lead">${escapeHtml(rest)}</p>
+      <button class="btn quiet wide" data-act="playtest">Playtest report</button></div>
       <div class="screen-foot"><button class="btn primary" data-act="fresh">Start over</button><button class="btn" data-act="quit">Quit to title</button></div>`);
   }
   return { el: root, region: 'full', pauses: true, opened: draw, update: draw };

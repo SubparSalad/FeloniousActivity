@@ -31,12 +31,14 @@ export function wireHold(button, { ms, settings, onDone, onStart }) {
   let armedUntil = 0;
   let timer = 0;
   const label = button.querySelector('[data-label]');
-  const words = label ? label.textContent : '';
+  const held = label ? label.textContent : '';
+  // Two short presses need other words than one long one.
+  const words = () => (settings.holdMode() === 'Toggle' && label.dataset.press) || held;
 
   const fill = (share) => button.style.setProperty('--fill', String(Math.max(0, Math.min(1, share))));
   const calm = () => {
     armedUntil = 0;
-    if (label) label.textContent = words;
+    if (label) label.textContent = words();
     fill(0);
   };
 
@@ -81,9 +83,11 @@ export function wireHold(button, { ms, settings, onDone, onStart }) {
       return;
     }
     armedUntil = performance.now() + ARMED_MS;
-    if (label) label.textContent = `${words}: press again`;
+    if (label) label.textContent = 'Press again';
     fill(1);
     clearTimeout(timer);
     timer = setTimeout(calm, ARMED_MS);
   });
+
+  return { relabel: calm };
 }
