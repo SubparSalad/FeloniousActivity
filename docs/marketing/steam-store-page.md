@@ -277,6 +277,8 @@ The capsule is what most people see first and often the only thing they see. It 
 
 **The idea: both sides of the door.** Inside a dim studio, the player character stands with one eye to the peephole. On the left, warm grow light leaks around a closet door that isn't quite shut. On the right, red and blue light cuts through the blinds. The name sits across the top, big and plain.
 
+**Four drafts of the logo and the capsules are drawn and wait for your pick:** the peephole, the chain, the case file and the blinds. See [Logo and store art](logo-and-capsules.md). The brief below came first. The peephole and the case file grew out of its two ideas.
+
 Why this one: it shows the room, the secret and the police in one picture, and the tension reads before the name does. It's PG-13 with nothing to hide: no plant visible, no product, no weapons.
 
 **A second idea to try later: the file.** A police case folder on a desk under a lamp, with photos of your front door, your window at night and a power bill clipped to it. It sells the case even harder, but it says less about the hands-on game. Swap it in after a month and compare visits in Steamworks' traffic stats.
@@ -291,8 +293,10 @@ Why this one: it shows the room, the secret and the police in one picture, and t
 | Library capsule | 600 x 900 | The vertical scene with the logo |
 | Library hero | 3840 x 1240 | The Halcyon's hallway with no words at all. Keep anything important inside the centered 860 x 380 area, which is never cropped. |
 | Library logo | 1280 wide or 720 tall | The name only, on a transparent background |
+| Shortcut icon | 512 x 512 or 256 x 256 | One shape that still reads at 32 pixels, no words |
+| App icon | 184 x 184, JPG | The same picture. A JPG can't be see-through |
 
-Sizes are from Steam's [standard assets](https://partner.steamgames.com/doc/store/assets/standard?language=english) and [library assets](https://partner.steamgames.com/doc/store/assets/libraryassets) pages. Gray boxes can't carry this, so it waits for the room's art pass. The marketing plan's suggestion stands: a human artist finishing the main capsule from the game's own art would help it read as cared-for.
+Sizes are from Steam's [standard assets](https://partner.steamgames.com/doc/store/assets/standard?language=english), [library assets](https://partner.steamgames.com/doc/store/assets/libraryassets) and [icons](https://partner.steamgames.com/doc/store/assets/community) pages, checked again on 22 December 2026. Gray boxes can't carry this, so it waits for the room's art pass. The marketing plan's suggestion stands: a human artist finishing the main capsule from the game's own art would help it read as cared-for.
 
 ## Screenshot brief
 

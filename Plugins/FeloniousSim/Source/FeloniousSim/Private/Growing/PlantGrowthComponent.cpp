@@ -38,6 +38,7 @@ void UPlantGrowthComponent::BeginPlay()
 	}
 
 	LoadRows();
+	bSaveRead = true;
 	if (bSaveAndLoad && RestoreFromSave())
 	{
 		// The pot is back as it was when the game was last played.
@@ -209,6 +210,7 @@ void UPlantGrowthComponent::SetLamp(const FGrowLampLight& InLamp, float InLampHe
 	Lamp = InLamp;
 	LampHeightAboveSoilCm = InLampHeightAboveSoilCm;
 	bLampOn = bInLampOn;
+	bToldAboutLamp = true;
 	WriteToSave();
 }
 
@@ -321,18 +323,21 @@ bool UPlantGrowthComponent::RestoreFromSave()
 
 	Model = Saved.Plant;
 	bHasPlant = Saved.bHasPlant;
-	Lamp.LightOutput = Saved.LampLightOutput;
-	Lamp.BestDistanceCm = Saved.LampBestDistanceCm;
-	Lamp.BurnDistanceCm = Saved.LampBurnDistanceCm;
-	LampHeightAboveSoilCm = Saved.LampHeightAboveSoilCm;
-	bLampOn = Saved.bLampOn;
+	if (!bToldAboutLamp)
+	{
+		Lamp.LightOutput = Saved.LampLightOutput;
+		Lamp.BestDistanceCm = Saved.LampBestDistanceCm;
+		Lamp.BurnDistanceCm = Saved.LampBurnDistanceCm;
+		LampHeightAboveSoilCm = Saved.LampHeightAboveSoilCm;
+		bLampOn = Saved.bLampOn;
+	}
 	PublishLook();
 	return true;
 }
 
 void UPlantGrowthComponent::WriteToSave()
 {
-	if (!bSaveAndLoad || bKeepSaveUntouched || !HasServerAuthority())
+	if (!bSaveAndLoad || !bSaveRead || bKeepSaveUntouched || !HasServerAuthority())
 	{
 		return;
 	}
