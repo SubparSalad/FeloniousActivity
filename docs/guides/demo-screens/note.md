@@ -27,7 +27,7 @@ Open `WBP_NoteView`, or [make it](widget-editor-basics.md#make-a-widget) in `UI/
 | 5 | Border | `PaperSize` | `Paper` | rounded box: color `#eee7d8`, corners 6, outline `#bdb39f` width 2<br>content **Padding** Left 72, Top 64, Right 72, Bottom 64 |
 | 6 | Scroll Box | `Paper` | `PaperScroll` ★ | Nothing |
 | 7 | WBP_Text | `PaperScroll` | `NoteText` ★ | **Line** `WELCOME TO THE HALCYON. RENT IS $160 CASH EVERY SUNDAY. NO PETS. NO GUESTS AFTER 10. NO HOT PLATES. THE HOT PLATE IS FINE. -MGMT`<br>**Role** Title<br>**Color** Ink<br>tick **Bold**<br>tick **Typewriter**<br>tick **Wrap** |
-| 8 | Border | `Stack` | `KeysPanel` | **Horizontal Alignment** Center<br>rounded box: color `#101215`, **A** 0.8, corners 10<br>content **Padding** Left 24, Top 10, Right 24, Bottom 10 |
+| 8 | Border | `Stack` | `KeysPanel` | **Horizontal Alignment** Center<br>rounded box: color `#101215`, **A** 0.88, corners 10<br>content **Padding** Left 24, Top 10, Right 24, Bottom 10 |
 | 9 | Horizontal Box | `KeysPanel` | `Keys` | Nothing |
 | 10 | WBP_KeyHint | `Keys` | `KeyBack` | **Padding** Right 36<br>**Key** `E`<br>**Pad Key** `B`<br>**Words** `Put it back` |
 | 11 | WBP_KeyHint | `Keys` | `KeyScroll` | **Key** `Wheel`<br>**Pad Key** `L stick`<br>**Words** `Scroll` |

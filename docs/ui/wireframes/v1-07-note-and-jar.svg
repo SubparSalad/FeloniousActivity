@@ -9,18 +9,18 @@
 <text x="10" y="26" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="400" fill="#a3abb7" text-anchor="start" font-style="italic">The fridge, close up</text>
 <rect x="0" y="0" width="1920" height="1080" rx="0" fill="#000" stroke="none" stroke-width="2" opacity="0.55"/>
 <rect x="560" y="90" width="800" height="760" rx="6" fill="#eee7d8" stroke="#bdb39f" stroke-width="2"/>
-<text x="640" y="190" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="40" font-weight="700" fill="#26221c" text-anchor="start">WELCOME TO THE HALCYON.</text>
-<text x="640" y="246" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="40" font-weight="700" fill="#26221c" text-anchor="start">RENT IS $160 CASH EVERY</text>
-<text x="640" y="302" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="40" font-weight="700" fill="#26221c" text-anchor="start">SUNDAY.</text>
-<text x="640" y="358" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="40" font-weight="700" fill="#26221c" text-anchor="start"></text>
-<text x="640" y="414" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="40" font-weight="700" fill="#26221c" text-anchor="start">NO PETS.</text>
-<text x="640" y="470" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="40" font-weight="700" fill="#26221c" text-anchor="start">NO GUESTS AFTER 10.</text>
-<text x="640" y="526" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="40" font-weight="700" fill="#26221c" text-anchor="start">NO HOT PLATES.</text>
-<text x="640" y="582" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="40" font-weight="700" fill="#26221c" text-anchor="start"></text>
-<text x="640" y="638" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="40" font-weight="700" fill="#26221c" text-anchor="start">THE HOT PLATE IS FINE.</text>
-<text x="640" y="694" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="40" font-weight="700" fill="#26221c" text-anchor="start"></text>
-<text x="640" y="750" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="40" font-weight="700" fill="#26221c" text-anchor="start">-MGMT</text>
-<rect x="660" y="890" width="600" height="56" rx="10" fill="#101215" stroke="none" stroke-width="2" opacity="0.8"/>
+<text x="640" y="190" font-family="'JetBrains Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="40" font-weight="700" fill="#26221c" text-anchor="start">WELCOME TO THE HALCYON.</text>
+<text x="640" y="246" font-family="'JetBrains Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="40" font-weight="700" fill="#26221c" text-anchor="start">RENT IS $160 CASH EVERY</text>
+<text x="640" y="302" font-family="'JetBrains Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="40" font-weight="700" fill="#26221c" text-anchor="start">SUNDAY.</text>
+<text x="640" y="358" font-family="'JetBrains Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="40" font-weight="700" fill="#26221c" text-anchor="start"></text>
+<text x="640" y="414" font-family="'JetBrains Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="40" font-weight="700" fill="#26221c" text-anchor="start">NO PETS.</text>
+<text x="640" y="470" font-family="'JetBrains Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="40" font-weight="700" fill="#26221c" text-anchor="start">NO GUESTS AFTER 10.</text>
+<text x="640" y="526" font-family="'JetBrains Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="40" font-weight="700" fill="#26221c" text-anchor="start">NO HOT PLATES.</text>
+<text x="640" y="582" font-family="'JetBrains Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="40" font-weight="700" fill="#26221c" text-anchor="start"></text>
+<text x="640" y="638" font-family="'JetBrains Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="40" font-weight="700" fill="#26221c" text-anchor="start">THE HOT PLATE IS FINE.</text>
+<text x="640" y="694" font-family="'JetBrains Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="40" font-weight="700" fill="#26221c" text-anchor="start"></text>
+<text x="640" y="750" font-family="'JetBrains Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="40" font-weight="700" fill="#26221c" text-anchor="start">-MGMT</text>
+<rect x="660" y="890" width="600" height="56" rx="10" fill="#101215" stroke="none" stroke-width="2" opacity="0.88"/>
 <rect x="700" y="901" width="34" height="34" rx="6" fill="#f3f1ec" stroke="none" stroke-width="2"/>
 <text x="717.0" y="925.14" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="700" fill="#26221c" text-anchor="middle">E</text>
 <text x="742" y="925" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#9299a6" text-anchor="start">/</text>
@@ -38,7 +38,7 @@
 <rect x="1580" y="660" width="160" height="180" rx="6" fill="#464c56" stroke="#6f7784" stroke-width="2"/>
 <text x="1590" y="686" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="400" fill="#a3abb7" text-anchor="start" font-style="italic">Cash jar</text>
 <rect x="1596" y="760" width="128" height="74" rx="8" fill="#7cc48b" stroke="none" stroke-width="2" opacity="0.6"/>
-<rect x="1460" y="880" width="400" height="90" rx="10" fill="#101215" stroke="none" stroke-width="2" opacity="0.85"/>
+<rect x="1460" y="880" width="400" height="90" rx="10" fill="#101215" stroke="none" stroke-width="2" opacity="0.75"/>
 <text x="1660" y="935" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="28" font-weight="400" fill="#f3f1ec" text-anchor="middle" font-style="italic">You count it: $161.</text>
 <circle cx="520" cy="140" r="22" fill="#e0457b" stroke="#fff" stroke-width="3"/>
 <text x="520" y="149" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">1</text>

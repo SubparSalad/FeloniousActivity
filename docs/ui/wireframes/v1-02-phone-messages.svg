@@ -9,20 +9,20 @@
 <text x="10" y="786" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="400" fill="#a3abb7" text-anchor="start" font-style="italic">Table (blurred behind the phone)</text>
 <rect x="0" y="0" width="1920" height="1080" rx="0" fill="#000" stroke="none" stroke-width="2" opacity="0.5"/>
 <text x="180" y="120" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="700" fill="#f3f1ec" text-anchor="start">Home page</text>
-<rect x="120" y="150" width="380" height="730" rx="56" fill="#0b0c0f" stroke="#3d424b" stroke-width="3"/>
+<rect x="120" y="150" width="380" height="730" rx="56" fill="#0d0e10" stroke="#3a3f47" stroke-width="3"/>
 <rect x="138" y="168" width="344" height="694" rx="42" fill="#1a1d23" stroke="none" stroke-width="2"/>
-<rect x="250.0" y="180" width="120" height="26" rx="13" fill="#0b0c0f" stroke="none" stroke-width="2"/>
+<rect x="250.0" y="180" width="120" height="26" rx="13" fill="#0d0e10" stroke="none" stroke-width="2"/>
 <text x="310.0" y="298" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="72" font-weight="300" fill="#f3f1ec" text-anchor="middle">7:42</text>
 <text x="310.0" y="338" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="400" fill="#a7adb6" text-anchor="middle">Thursday · Day 4</text>
 <rect x="158" y="368" width="304" height="126" rx="18" fill="#2a2e35" stroke="none" stroke-width="2"/>
 <text x="178" y="404" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="600" fill="#a7adb6" text-anchor="start">Lenny · now</text>
 <text x="178" y="436.0" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="400" fill="#f3f1ec" text-anchor="start">Good evening. A</text>
 <text x="178" y="468.4" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="400" fill="#f3f1ec" text-anchor="start">quarter of the...</text>
-<rect x="178" y="518" width="120" height="120" rx="26" fill="#2f6f4f" stroke="none" stroke-width="2"/>
+<rect x="178" y="518" width="120" height="120" rx="26" fill="#2a2e35" stroke="#5c636e" stroke-width="2"/>
 <text x="238" y="588" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="600" fill="#f3f1ec" text-anchor="middle">Texts</text>
-<circle cx="290" cy="526" r="16" fill="#e8836b" stroke="none" stroke-width="2"/>
+<circle cx="290" cy="526" r="16" fill="#f2b134" stroke="none" stroke-width="2"/>
 <text x="290" y="534" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="700" fill="#26221c" text-anchor="middle">1</text>
-<rect x="322" y="518" width="120" height="120" rx="26" fill="#6a5a2f" stroke="none" stroke-width="2"/>
+<rect x="322" y="518" width="120" height="120" rx="26" fill="#2a2e35" stroke="#5c636e" stroke-width="2"/>
 <text x="382" y="588" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="600" fill="#f3f1ec" text-anchor="middle">Price</text>
 <rect x="178" y="668" width="84" height="84" rx="20" fill="none" stroke="#8d98aa" stroke-width="2" stroke-dasharray="6 6"/>
 <text x="220" y="778" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#8d98aa" text-anchor="middle">Voicemail</text>
@@ -31,9 +31,9 @@
 <rect x="378" y="668" width="84" height="84" rx="20" fill="none" stroke="#8d98aa" stroke-width="2" stroke-dasharray="6 6"/>
 <text x="420" y="778" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#8d98aa" text-anchor="middle">Notes</text>
 <text x="310.0" y="808" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#8d98aa" text-anchor="middle" font-style="italic">version 3 apps</text>
-<rect x="980" y="40" width="540" height="1000" rx="56" fill="#0b0c0f" stroke="#3d424b" stroke-width="3"/>
+<rect x="980" y="40" width="540" height="1000" rx="56" fill="#0d0e10" stroke="#3a3f47" stroke-width="3"/>
 <rect x="998" y="58" width="504" height="964" rx="42" fill="#1a1d23" stroke="none" stroke-width="2"/>
-<rect x="1190.0" y="70" width="120" height="26" rx="13" fill="#0b0c0f" stroke="none" stroke-width="2"/>
+<rect x="1190.0" y="70" width="120" height="26" rx="13" fill="#0d0e10" stroke="none" stroke-width="2"/>
 <text x="1032" y="110" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="600" fill="#f3f1ec" text-anchor="start">7:42 PM</text>
 <text x="1468" y="110" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#a7adb6" text-anchor="end">Thu · Day 4</text>
 <text x="1032" y="168" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="30" font-weight="700" fill="#f3f1ec" text-anchor="start">‹  Lenny</text>
@@ -49,18 +49,18 @@
 <text x="1048" y="468.4" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="400" fill="#f3f1ec" text-anchor="start">Kevin please, around 8 p.m. Same</text>
 <text x="1048" y="500.8" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="400" fill="#f3f1ec" text-anchor="start">knock. I've been practicing the</text>
 <text x="1048" y="533.2" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="400" fill="#f3f1ec" text-anchor="start">knock - Lenny</text>
-<rect x="1028" y="572" width="444" height="232" rx="18" fill="#20242b" stroke="#f2b134" stroke-width="2"/>
-<text x="1052" y="612" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="700" fill="#f2b134" text-anchor="start">Order</text>
+<rect x="1028" y="572" width="444" height="232" rx="18" fill="#20242b" stroke="#5c636e" stroke-width="2"/>
+<text x="1052" y="612" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="700" fill="#a7adb6" text-anchor="start">Order</text>
 <text x="1052" y="648" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="28" font-weight="700" fill="#f3f1ec" text-anchor="start">A quarter · 7 g</text>
 <text x="1052" y="680" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="400" fill="#a7adb6" text-anchor="start">Around 8 p.m.</text>
 <text x="1052" y="712" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="400" fill="#a7adb6" text-anchor="start">$70 at your price</text>
-<rect x="1052" y="728" width="196" height="60" rx="10" fill="#3b4048" stroke="#f2b134" stroke-width="4"/>
+<rect x="1052" y="728" width="196" height="60" rx="10" fill="#2a2e35" stroke="#f2b134" stroke-width="4"/>
 <text x="1076" y="766.64" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="600" fill="#f3f1ec" text-anchor="start">Accept</text>
 <rect x="1268" y="728" width="180" height="60" rx="10" fill="#2a2e35" stroke="#5c636e" stroke-width="2"/>
 <text x="1292" y="766.64" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="600" fill="#f3f1ec" text-anchor="start">Decline</text>
 <text x="1032" y="834" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="700" fill="#9299a6" text-anchor="start">Other texts</text>
 <text x="1032" y="868" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#a7adb6" text-anchor="start">MGMT</text>
-<text x="1118" y="868" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="24" font-weight="400" fill="#a7adb6" text-anchor="start">RENT IS DUE TOMORROW...</text>
+<text x="1118" y="868" font-family="'JetBrains Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="24" font-weight="400" fill="#a7adb6" text-anchor="start">RENT IS DUE TOMORROW...</text>
 <text x="1032" y="902" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#a7adb6" text-anchor="start">Kai</text>
 <text x="1118" y="902" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="400" fill="#a7adb6" text-anchor="start">big day today. jk...</text>
 <line x1="998" y1="952" x2="1502" y2="952" stroke="#2a2e35" stroke-width="2"/>

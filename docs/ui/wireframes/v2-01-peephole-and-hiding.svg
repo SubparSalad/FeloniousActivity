@@ -10,9 +10,9 @@
 <circle cx="960.0" cy="500.0" r="300" fill="#4b525c" stroke="none" stroke-width="2"/>
 <rect x="840.0" y="260" width="240" height="500" rx="6" fill="#464c56" stroke="#6f7784" stroke-width="2"/>
 <text x="850.0" y="286" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="400" fill="#a3abb7" text-anchor="start" font-style="italic">Deputy Coombs</text>
-<rect x="480.0" y="900" width="960" height="60" rx="10" fill="#101215" stroke="none" stroke-width="2" opacity="0.8"/>
-<text x="960.0" y="938" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="400" fill="#a7adb6" text-anchor="middle">DEPUTY COOMBS  Corvale County Sheriff's Office. We had a call about an odor...</text>
-<rect x="660.0" y="975" width="600" height="56" rx="10" fill="#101215" stroke="none" stroke-width="2" opacity="0.7"/>
+<rect x="480.0" y="900" width="960" height="60" rx="10" fill="#101215" stroke="none" stroke-width="2" opacity="0.75"/>
+<text x="960.0" y="938" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="400" fill="#f3f1ec" text-anchor="middle">DEPUTY COOMBS  Corvale County Sheriff's Office. We had a call about an odor...</text>
+<rect x="660.0" y="975" width="600" height="56" rx="10" fill="#101215" stroke="none" stroke-width="2" opacity="0.88"/>
 <rect x="690.0" y="986" width="34" height="34" rx="6" fill="#f3f1ec" stroke="none" stroke-width="2"/>
 <text x="707.0" y="1010.14" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="700" fill="#26221c" text-anchor="middle">E</text>
 <text x="732.0" y="1010" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#9299a6" text-anchor="start">/</text>

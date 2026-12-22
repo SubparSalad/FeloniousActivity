@@ -34,7 +34,7 @@ The program drew these from where player 1 wakes up. **They aren't Unreal.** Eve
 Four things matter, in this order:
 
 1. **The lit closet draws your eye when you wake up,** so a new player walks to the plant ([why](../first-ten-minutes.md)).
-2. **You can read the plant by its color.** Green is healthy, yellow is hungry, brown tips are burnt.
+2. **You can read the plant by its color.** Green is healthy, yellow and hanging is sick, brown curled tips are burnt.
 3. **You can tell the time from the window** without looking at the clock.
 4. **Night is dark, but you never bump into things.**
 
@@ -325,7 +325,7 @@ The wall behind the pot hardly changes all day, because the lamp never goes off.
 
 Do this in [build week 7](../guides/build-weeks/weeks-05-09.md), when the leaves get their material. In `MI_PlantLeaf`, set **HealthyColor** to R `0.055`, G `0.15`, B `0.03`.
 
-On its own that's a dark, dull green, and it'll look wrong in the color window. Under the lamp it's right: a brighter green is already washed out at the best lamp height. For the other two, start with **SickColor** `0.24`, `0.19`, `0.04` and **BurnColor** `0.05`, `0.025`, `0.01`.
+On its own that's a dark, dull green, and it'll look wrong in the color window. Under the lamp it's right: a brighter green is already washed out at the best lamp height. For the other two, start with **SickColor** `0.36`, `0.28`, `0.06` and **BurnColor** `0.05`, `0.025`, `0.01`. The sick yellow is much paler than the leaf on purpose: a darker one looks almost the same as healthy green to somebody who can't tell red from green ([the numbers](../visual-style.md#the-plant)).
 
 ![Five squares of the leaf's color, from dark green far from the lamp to nearly white close to it](room-lighting-leaf.svg)
 
