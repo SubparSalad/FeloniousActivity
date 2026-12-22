@@ -81,6 +81,70 @@ SIM_TEST("road save: cars and customers are saved by name, and one the game no l
 		"without the bike and Ana, the car stays, and nothing gets the bike's number");
 }
 
+SIM_TEST("road save: a stop whose reason the game no longer has is over, and the rest of the run goes on")
+{
+	const FRoad Road = SimTest::SaveSample::Road();
+	const SaveSim::FSection Saved = WriteRoad(Road, Play::Names());
+	const char* Reason = ReasonNames[static_cast<int>(Road.Travelers[0].Stop.Reason)];
+	int Stopped = 0;
+	int Over = 0;
+	for (const auto& [Text, Payload] : SimTest::WithEachNameChanged(Saved.Payload))
+	{
+		FRoad Back;
+		std::string Problem;
+		SaveSim::FSection Renamed = Saved;
+		Renamed.Payload = Payload;
+		EXPECT_TRUE(Text != Reason || ReadRoad(Renamed, Play::Names(), Back, Problem), "it loads: " + Problem);
+		if (Text == Reason)
+		{
+			const FTraveler& Then = Road.Travelers[0];
+			const FTraveler& Now = Back.Travelers[0];
+			EXPECT_TRUE(Now.bOut && Now.Handed == Then.Handed && Now.Stops == Then.Stops && Now.NoStopBefore == Then.NoStopBefore, "the player is still out, with what they handed over");
+			// The name is there three times: why they were stopped, what else was true, and what is on the ticket.
+			(Now.Stop.Step == EStep::None ? Over : Stopped)++;
+			EXPECT_TRUE(Now.Stop.Step != EStep::None || (Now.Stop.Reason == EReason::Count && Now.Stop.OnTicket == 0 && Now.Stop.Vehicle == 0), "a stop that is over leaves nothing behind");
+		}
+	}
+	EXPECT_TRUE(Over == 1 && Stopped >= 1, "without the reason itself the stop is over, and otherwise it goes on: " + std::to_string(Over) + ", " + std::to_string(Stopped));
+
+	FRoad NoReason = Road;
+	NoReason.Travelers[0].Stop.Reason = EReason::Count;
+	FRoad Back;
+	std::string Problem;
+	EXPECT_TRUE(ReadRoad(WriteRoad(NoReason, Play::Names()), Play::Names(), Back, Problem) && Back.Travelers[0].Stop.Step == EStep::None && Back.Travelers[0].bOut,
+		"the same for a damaged save with no reason at all: ending that stop would read past the list of reasons");
+}
+
+SIM_TEST("road save: a fault the save has never heard of never breaks that car, instead of breaking it at once")
+{
+	const FRoad Road = SimTest::SaveSample::Road();
+	const SaveSim::FSection Saved = WriteRoad(Road, Play::Names());
+	const char* Part = ReasonNames[static_cast<int>(EReason::BrokenTailLight)];
+	int Parts = 0;
+	for (const auto& [Text, Payload] : SimTest::WithEachNameChanged(Saved.Payload))
+	{
+		FRoad Back;
+		std::string Problem;
+		SaveSim::FSection Renamed = Saved;
+		Renamed.Payload = Payload;
+		if (Text != Part || !ReadRoad(Renamed, Play::Names(), Back, Problem))
+		{
+			continue;
+		}
+		for (int Slot = 0; Slot < MaxVehicles; ++Slot)
+		{
+			const double Then = Road.Vehicles[Slot].BreaksAt[static_cast<int>(EReason::BrokenTailLight)];
+			const double Now = Back.Vehicles[Slot].BreaksAt[static_cast<int>(EReason::BrokenTailLight)];
+			if (Then != Now)
+			{
+				++Parts;
+				EXPECT_TRUE(Now < 0.0, "the part never goes, where the save said " + std::to_string(Then));
+			}
+		}
+	}
+	EXPECT_TRUE(Parts > 0, "a car had that part");
+}
+
 SIM_TEST("road save: a road with broken numbers is refused, and what was loaded stays as it was")
 {
 	const auto Refused = [](const std::string& What, auto&& Break)
@@ -97,6 +161,5 @@ SIM_TEST("road save: a road with broken numbers is refused, and what was loaded 
 	Refused("a part that breaks at no number", [](FRoad& Road) { Road.Vehicles[2].BreaksAt[0] = NotANumber; });
 	Refused("two cars with one number", [](FRoad& Road) { Road.Vehicles[2].Id = Road.Vehicles[0].Id; });
 	Refused("suspicion that isn't a number", [](FRoad& Road) { Road.Travelers[0].Stop.Suspicion = std::numeric_limits<float>::quiet_NaN(); });
-	Refused("a stop nobody was given a reason for", [](FRoad& Road) { Road.Travelers[0].Stop.Reason = EReason::Count; });
 	Refused("a clock from before the game", [](FRoad& Road) { Road.Minute = -1; });
 }

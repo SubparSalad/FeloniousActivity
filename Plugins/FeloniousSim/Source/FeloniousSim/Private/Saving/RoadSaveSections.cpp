@@ -34,7 +34,7 @@ namespace SaveSim
 			Fields.Row(2, Row, Names.Vehicles);
 			Fields.NamedBits(3, Broken, ReasonCount, &ReasonNameAt);
 			Fields.Amount(4, Meters);
-			Fields.NamedAmounts(5, BreaksAt, ReasonNames); // below 0 for a part that never goes
+			Fields.NamedAmounts(5, BreaksAt, ReasonNames, -1.0); // below 0 for a part that never goes, as one newer than the save does
 			Fields.Minute(6, TagUntil);
 			Fields.Whole(7, InNameOf, -1, MaxPlayers - 1);
 		}
@@ -65,7 +65,7 @@ namespace SaveSim
 			Fields.Bool(8, bSuspect);
 			Fields.Bool(9, bNamedIt);
 			Fields.Bool(10, bPattedDown);
-			Fields.Check(Step == EStep::None || Reason != EReason::Count); // the officer's reason is looked up when the stop ends
+			Fields.CheckNames(Step == EStep::None || Reason != EReason::Count); // there is no stop without a reason: ending it looks that up
 		}
 
 		template <typename TFields, typename TTraveler>
@@ -78,7 +78,7 @@ namespace SaveSim
 			Fields.Count(4, Late);
 			Fields.Count(5, Stops);
 			Fields.Bool(6, bDrove);
-			Fields.Object(7, [&Traveler](auto& Inner) { StopFields(Inner, Traveler.Stop); });
+			Fields.ObjectOrNone(7, Stop, [](auto& Inner, auto& One) { StopFields(Inner, One); }); // a reason the game no longer has ends the stop
 			Fields.Minute(8, NoStopBefore);
 			Fields.Minute(9, NoKnownStopBefore);
 		}

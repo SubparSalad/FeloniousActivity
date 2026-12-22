@@ -145,11 +145,11 @@ namespace SaveSim
 		}
 
 		template <typename TValue, std::size_t Size>
-		void NamedAmounts(std::uint16_t Tag, const TValue (&Values)[Size], const char* const (&Names)[Size])
+		void NamedAmounts(std::uint16_t Tag, const TValue (&Values)[Size], const char* const (&Names)[Size], TValue Unnamed = TValue{})
 		{
 			for (std::size_t Index = 0; Index < Size; ++Index)
 			{
-				if (Values[Index] != TValue{})
+				if (Values[Index] != Unnamed)
 				{
 					FFieldWriter Entry;
 					Entry.WriteString(ListField::Name, Names[Index]);
@@ -166,6 +166,12 @@ namespace SaveSim
 			FFieldsOut Fields(Inner);
 			Each(Fields);
 			Out.WriteObject(Tag, Inner);
+		}
+
+		template <typename T, typename TEach>
+		void ObjectOrNone(std::uint16_t Tag, const T& Value, TEach&& Each)
+		{
+			Object(Tag, [&](FFieldsOut& Fields) { Each(Fields, Value); });
 		}
 
 		template <typename TModel, typename TWrite, typename TRead>
@@ -366,10 +372,15 @@ namespace SaveSim
 		}
 
 		// One number per name, such as the heat each event has added. A name the game no
-		// longer knows is left out.
+		// longer knows is left out, and one the save doesn't have, which may be newer than the
+		// save, gets Unnamed.
 		template <typename TValue, std::size_t Size>
-		void NamedAmounts(std::uint16_t Tag, TValue (&Values)[Size], const char* const (&Names)[Size])
+		void NamedAmounts(std::uint16_t Tag, TValue (&Values)[Size], const char* const (&Names)[Size], TValue Unnamed = TValue{})
 		{
+			for (TValue& Value : Values)
+			{
+				Value = Unnamed;
+			}
 			for (const FFieldReader& Saved : From.ReadObjects(Tag))
 			{
 				std::string Name;
@@ -395,6 +406,24 @@ namespace SaveSim
 				Each(Fields);
 				Check(Fields.IsGood());
 				CheckNames(Fields.KnowsEveryName());
+			}
+		}
+
+		// The same for a model that can also be nothing: naming something the game no longer
+		// has, it is as good as none, and what it is in stays.
+		template <typename T, typename TEach>
+		void ObjectOrNone(std::uint16_t Tag, T& Value, TEach&& Each)
+		{
+			FFieldReader Inner;
+			if (From.ReadObject(Tag, Inner))
+			{
+				FFieldsIn Fields(Inner);
+				Each(Fields, Value);
+				Check(Fields.IsGood());
+				if (!Fields.KnowsEveryName())
+				{
+					Value = T{};
+				}
 			}
 		}
 
