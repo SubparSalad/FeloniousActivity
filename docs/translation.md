@@ -10,7 +10,7 @@ The demo ships in English. This page is about not closing the door: a few habits
 - **One plan had to change.** The phone log was going to keep finished English sentences on the server. That would fix one language into every save, and into every guest's phone in co-op. It has to keep *which line* and *which values*, and let each player's PC write the sentence. The build weeks and the multiplayer plan now say so.
 - **Row names are forever.** `Lenny_Order_01` is how Unreal will match a line to its translation. Never rename or reuse one.
 - **Two real bugs in the English turned up on the way.** Lenny's and Nadia's order texts would start with a small letter ("Good evening. a quarter of the Kevin please"), and Plumber could say "1 days". The second is fixed. The first needs one rule in the helper that fills in the words, now in week 13.
-- **Translating the whole demo would cost roughly $1,200 to $2,300 a language** at 2026 rates. Translate the store page first.
+- **Translating the whole demo would cost roughly $1,700 to $3,400 a language** at 2026 rates. Translate the store page first.
 
 ## How it works in Unreal, in plain words
 
@@ -33,15 +33,15 @@ It goes wrong in three ways, and all three look perfect in English:
 | Does any picture have words in it? | None yet. Keep signs, notes and labels as text on a model, not paint in a texture |
 | Can a widget hold text? | Yes, for button labels. Unreal collects those too. A sentence still belongs in a table |
 
-**How much there is to translate**, on 21 December 2026 and growing (`python3 Tools/check-text.py --count` prints it fresh):
+**How much there is to translate**, on 22 December 2026 and growing (`python3 Tools/check-text.py --count` prints it fresh):
 
 | What | Words |
 | --- | --- |
-| Dialogue, all six demo versions | 15,300 |
-| of which version one | 1,100 |
-| Everything a version one player can read, with menus, gear and settings | 1,600 |
-| The whole demo | 16,500 |
-| Also in the tables but not in the demo (skills, contacts, the town, rivals, the case and what follows an arrest) | 6,400 |
+| Dialogue, all six demo versions | 22,700 |
+| of which version one | 1,300 |
+| Everything a version one player can read, with menus, gear and settings | 2,200 |
+| The whole demo | 24,500 |
+| Also in the tables but not in the demo (skills, contacts, the town, rivals, the case and what follows an arrest) | 8,000 |
 
 ## The phone log keeps the line, not the sentence
 
@@ -151,7 +151,7 @@ Not before version 6. The order that wastes least:
 
 **Which languages.** Simplified Chinese and Russian are the biggest after English on Steam. German, French, Spanish and Brazilian Portuguese are the usual next four. The wishlists decide. One caution: this is a game about growing and selling drugs, and some countries' stores or laws may keep it out whatever language it speaks. Check before paying: [age ratings and store rules](research/age-ratings-and-stores.md#country-by-country) recommends no Russian or Korean at launch.
 
-**What it costs.** Average 2026 rates per word from English are about $0.07 for Russian, $0.08 for Spanish and Brazilian Portuguese, $0.10 for French and Simplified Chinese, $0.11 for German and $0.14 for Japanese ([Alconost, 3,200 projects](https://alconost.com/en/blog/localization-cost)). For the demo's 16,500 words that's about $1,150 for Russian, $1,650 for Chinese and $2,310 for Japanese, before checking it in the game. Dialogue with jokes can cost more than average.
+**What it costs.** Average 2026 rates per word from English are about $0.07 for Russian, $0.08 for Spanish and Brazilian Portuguese, $0.10 for French and Simplified Chinese, $0.11 for German and $0.14 for Japanese ([Alconost, 3,200 projects](https://alconost.com/en/blog/localization-cost)). For the demo's 24,500 words that's about $1,720 for Russian, $2,450 for Chinese and $3,430 for Japanese, before checking it in the game. Dialogue with jokes can cost more than average.
 
 **Machine translation** is tempting for lines like these, and players notice: the humor is the first thing to go. If it's ever used, Steam's AI disclosure on the store page has to say so.
 

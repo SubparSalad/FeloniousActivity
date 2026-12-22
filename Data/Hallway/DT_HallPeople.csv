@@ -12,3 +12,4 @@ Unknown,2,Stairs,150,None,0,Stairs,False,None,WalksOff,None,Nobody. The hallway 
 Stranger,3,Stairs,140,Generic,15,Behind,False,LooksAtDoors,WalksOff,Kai,"A tall man in a very clean jacket, looking at every door but yours.",Tobes. Walks in with Kai the first time and alone after that.
 Referral,3,Stairs,130,Generic,30,Stairs,False,ReadsCard,WalksOff,None,"A woman with a bar apron under her coat, reading an index card.","Wren. Follows Nadia's rules, which start with not standing next to anyone."
 Plumber,4,Stairs,110,Plumber,0,Stairs,False,StandsStill,WalksOff,None,A man in a clean work jacket with a toolbox he never opens.,"One knock. KnockAgainMinutes 0, because he told you: don't make me knock twice."
+DeliveryDriver,4,Stairs,170,Generic,3,Behind,False,ChecksWatch,WalksOff,None,"A man with a box on one shoulder, reading a phone strapped to his wrist.","Emmett. The fastest walker, because the app times him. Three quick knocks."

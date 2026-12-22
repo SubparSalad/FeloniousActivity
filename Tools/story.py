@@ -57,7 +57,35 @@ HEAT_NOTICED = "Heat.Noticed."
 # Owned by the regulars' memory. Every regular needs a line for everything they can remember,
 # at every trust level, so none of them ever goes blank or out of character.
 TRUST_EVENTS = "Economy/DT_TrustEvents.csv"
-READS = (CHARACTERS, SCENES, BARKS, TOKENS, CUSTOMERS, HEAT_EVENTS, HEAT_LEVELS, TRUST_EVENTS)
+# Version 4, "A better grower". Everything a player can grow, buy, spoil or get better at has its lines.
+SEEDS = "Economy/DT_Seeds.csv"
+GRADES = "Economy/DT_GradePrices.csv"
+EQUIPMENT = "Growing/DT_Equipment.csv"
+SKILLS = "Progression/DT_Skills.csv"
+READS = (CHARACTERS, SCENES, BARKS, TOKENS, CUSTOMERS, HEAT_EVENTS, HEAT_LEVELS, TRUST_EVENTS, SEEDS, GRADES, EQUIPMENT, SKILLS)
+# Pests, mold and feeding mistakes. Until the plant model has this table, the lines below stand in for it.
+GROW_PROBLEMS = "Growing/DT_GrowProblems.csv"
+# Said for each of them: who, the start of the situation, the channel and what it's for.
+PROBLEM_LINES = [
+    ("Player", "Trouble_", "Thought", "what Ash sees the first time"),
+    ("Plumber", "Advice_", "Text", "Plumber's advice"),
+    ("GardenClerk", "Advice_", "Text", "Denise's advice"),
+    ("Player", "Journal_", "Note", "what the grow journal writes down"),
+    ("Narrator", "Summary_Trouble_", "Summary", "the day's plant line"),
+]
+GROWER_VERSION = 4      # the demo version these lines arrive in
+# Fired by a scene that leaves something in the room: Room.Gift.<name>. It needs an Inspect_<name> line.
+GIFT = "Room.Gift."
+# A second version of an Inspect line, for once the room is the player's own (Room.Feels.Home).
+HOME = "_Home"
+# The two radio stations read the same stories, so every one has a line for both (docs/audio/README.md).
+NEWSREADERS = ("NewsCalm", "NewsAngry")
+# Version 5 is done when a tester calls the room this unprompted, so no line may say it first.
+NEVER_SAID = re.compile(r"\bmy (own )?place\b", re.IGNORECASE)
+SCREEN_TEXT = "UI/DT_ScreenText.csv"
+# What OnlyIf can ask besides an event the dialogue has sent: things another system knows
+# (Data/Story/README.md, "How scenes play").
+CONDITIONS = ("Cash.", "Customer.", "Debt.", "Feature.", "Room.Grow.", "Room.Upgrades.")
 # The endings a situation can have, for a regular whose trust is well below or well above
 # where they started. The game tries the ending first and falls back to the plain situation.
 TRUST_LEVELS = ("_Wary", "_Loyal")
@@ -87,7 +115,9 @@ SCRIPT = ROOT / "docs" / "story" / "demo-script.md"
 # How the script names each channel. The channels themselves are STORY_CHANNELS in Tools/check-data.py.
 CHANNELS = {
     "Text": "phone text",
+    "Call": "phone call",
     "Voicemail": "voicemail",
+    "Radio": "on the radio",
     "Door": "at the door",
     "Note": "paper note",
     "Inspect": "looking at something",
@@ -123,7 +153,11 @@ OWNER_BY_PREFIX = [
     ("Customer.", "The regulars' memory: an event when it happens, and a flag for as long as they remember it"),
     ("Sale.", "Sales at the door"),
     ("Visitor.", "Door: fired when someone knocks"),
+    ("Room.Gift.", "Fired by the dialogue; the thing appears in the room"),
     ("Room.", "Room and its objects"),
+    ("Gear.", "The gear shop: an order placed, or a piece of gear fitted"),
+    ("Contact.", "Contacts: when somebody can be met, and what they teach in the dialogue"),
+    ("Job.", "Fired by the dialogue; the part-time job starts or stays on offer"),
     ("Cash.", "Cash and the jar"),
     ("Power.", "Power and bills"),
     ("Building.", "Building events"),
@@ -250,6 +284,116 @@ def check(characters, scenes, barks, tokens) -> None:
     check_customers(speakers)
     check_heat(scenes, barks)
     check_memory(scenes, barks)
+    check_grower(barks)
+    check_room(scenes, barks)
+
+
+def check_grower(barks) -> None:
+    """Version 4: every strain, grade, piece of gear, skill and thing that goes wrong with a plant has its lines."""
+    lines = {(row["Speaker"], row["Situation"], row["Channel"]) for row in barks}
+    tables = check_data.tables_read
+
+    def need(speaker: str, situation: str, channel: str, where: str, why: str) -> None:
+        if (speaker, situation, channel) not in lines:
+            problem(where, f"needs a {speaker} line in DT_Barks with Situation {situation} and Channel {channel}: {why}")
+
+    def rows_since(table: str, first: int, last: int = GROWER_VERSION):
+        """Rows that arrive in versions first to last of the demo, which leaves out the 0 of later stages."""
+        return {name: row for name, row in tables[table].rows.items() if first <= int(row["Version"]) <= last}
+
+    for name, row in rows_since(SEEDS, 1).items():
+        where = f"Data/{SEEDS}, row {name}"
+        # Version one's only packet has the plain situation (docs/ui/screen-text.md).
+        need("Player", "Inspect_SeedPacket" + ("" if row["Version"] == "1" else f"_{name}"), "Inspect", where, "looking at the packet")
+        need("Player", f"Journal_Strain_{name}", "Note", where, "its page in the grow journal")
+    for name in rows_since(GRADES, 1):
+        need("Player", f"Graded_{name}", "Thought", f"Data/{GRADES}, row {name}", "the first harvest of this grade")
+    for name, row in rows_since(EQUIPMENT, GROWER_VERSION).items():
+        where = f"Data/{EQUIPMENT}, row {name}"
+        need("Player", f"Inspect_{name}", "Inspect", where, "looking at it")
+        if row["SoldBy"] == "Online":
+            need("GardenClerk", f"Sells_{name}", "Text", where, "what Denise says when it's ordered")
+    for name in rows_since(SKILLS, 1):
+        need("Player", f"SkillUp_{name}", "Thought", f"Data/{SKILLS}, row {name}", "the skill went up a level")
+    for name, row in tables[CUSTOMERS].rows.items():
+        if row["bIsUndercover"] == "True":
+            continue
+        where = f"Data/{CUSTOMERS}, row {name}"
+        for situation, why in (("HighQuality", "after a great bag"), ("LowQuality", "after a weak one"), ("NewProduct", "you sell a second product")):
+            need(name, situation, "Text", where, why)
+        if row["PreferredScent"] != "Any":
+            need(name, "RightScent", "Text", where, f"{row['PreferredScent']} is their PreferredScent, and this line is how a player finds out")
+
+    # Every problem a plant can have. If the table isn't there yet, the lines have to agree with each other.
+    # Every kind of line counts, so a problem can't slip out of the list by losing one of them,
+    # and a name that only one line uses is a typo.
+    prefix = "Trouble_"
+    said = {}  # each problem, and the rows about it, by which of the five kinds they are
+    for row in barks:
+        for kind, (speaker, start, channel, _) in enumerate(PROBLEM_LINES):
+            if start == "Journal_":
+                continue  # the grow journal has pages about other things too
+            if (row["Speaker"], row["Channel"]) == (speaker, channel) and row["Situation"].startswith(start):
+                said.setdefault(row["Situation"][len(start):], {})[kind] = row
+    written = {name for name, kinds in said.items() if len(kinds) > 1}
+    in_table = GROW_PROBLEMS in tables
+    for name in sorted(set(tables[GROW_PROBLEMS].rows) if in_table else written):
+        where = f"Data/{GROW_PROBLEMS if in_table else BARKS}, " + ("row" if in_table else "problem") + f" {name}"
+        for speaker, start, channel, why in PROBLEM_LINES:
+            need(speaker, start + name, channel, where, why)
+    if in_table:
+        for row in barks:
+            if row["Situation"].startswith(prefix) and row["Situation"][len(prefix):] not in tables[GROW_PROBLEMS].rows:
+                problem(row["_where"], f"{row['Situation']} names no row of DT_GrowProblems, so it never plays")
+    else:
+        for name, kinds in said.items():
+            if name not in written:
+                row = next(iter(kinds.values()))
+                problem(row["_where"], f"{row['Situation']} is the only line about {name}. Is the name right?")
+
+
+def check_room(scenes, barks) -> None:
+    """Version 5: what people leave in the room can be looked at, and both radio stations have every story."""
+    situations = {(row["Speaker"], row["Situation"]) for row in barks}
+    looks = {row["Situation"] for row in barks if row["Speaker"] == "Player" and row["Channel"] == "Inspect"}
+    for row in scenes:
+        if row["Event"].startswith(GIFT):
+            thing = row["Event"][len(GIFT):]
+            if f"Inspect_{thing}" not in looks:
+                problem(row["_where"], f"leaves {thing} in the room, so DT_Barks needs a Player line with Situation Inspect_{thing} and Channel Inspect")
+    for row in barks:
+        situation = row["Situation"]
+        if situation.startswith("Inspect_") and situation.endswith(HOME) and (row["Speaker"], situation[:-len(HOME)]) not in situations:
+            problem(row["_where"], f"needs a plain {situation[:-len(HOME)]} line too, for before the room is the player's own")
+        if row["Speaker"] in NEWSREADERS:
+            other = next(name for name in NEWSREADERS if name != row["Speaker"])
+            if (other, situation) not in situations:
+                problem(row["_where"], f"needs the same story from {other}: both stations read the same news")
+    for row in [*scenes, *barks]:
+        if NEVER_SAID.search(row["Line"]) or any(NEVER_SAID.search(row.get(label, "")) for label, _ in CHOICES):
+            problem(row["_where"], "says \"my place\". Version five's test is whether a player says that unprompted, so the game never does")
+    for name, row in check_data.tables_read[SCREEN_TEXT].rows.items():
+        if NEVER_SAID.search(row["Text"]):
+            problem(f"Data/{SCREEN_TEXT}, row {name}", "says \"my place\", which the game never does before the player")
+
+    # A flag that nothing sets, or that a later version sets, is a scene that never plays.
+    first_sent = {}  # each event the dialogue sends, and the first demo version that sends it
+    for row in scenes:
+        if row["Event"]:
+            first_sent[row["Event"]] = min(int(row["Version"]), first_sent.get(row["Event"], int(row["Version"])))
+    for row in scenes:
+        for field in ("StartsOn", "OnlyIf"):
+            tag = row[field]
+            if not tag:
+                continue
+            where = f"{row['_where']}, {field}"
+            if tag in first_sent:
+                if first_sent[tag] > int(row["Version"]):
+                    problem(where, f"{tag} is first sent in version {first_sent[tag]}, and this line is for version {row['Version']}")
+            elif tag.startswith("Story."):
+                problem(where, f"no line of dialogue sends {tag}, so this never plays")
+            elif field == "OnlyIf" and not tag.startswith(CONDITIONS):
+                problem(where, f"nothing sets {tag}, so this never plays. It has to be an event the dialogue sends, or start with one of {', '.join(CONDITIONS)}")
 
 
 def check_heat(scenes, barks) -> None:
