@@ -494,6 +494,53 @@ class RulesBetweenCells(Workshop):
         self.assert_says("Data/Growing/DT_Equipment.csv:3:", "Row Lamp_GC75, column LightOutput", count=1)
 
 
+class GearThatWears(Workshop):
+    """A home repair is cheaper than new and fails sooner, and nothing quits without a sign."""
+
+    WEAR = "Growing/DT_GearWear.csv"
+
+    def test_wear_that_starts_before_the_gear_is_sold(self):
+        self.set_cell(self.WEAR, "Timer_Outlet", "Version", "3")
+        self.assert_says("Row Timer_Outlet, column Version", "only arrives in version 4", count=1)
+
+    def test_wear_on_something_that_isnt_gear(self):
+        self.replace(self.WEAR, "Fan_Clip,", "Fan_Clp,")
+        self.assert_says("Row Fan_Clp", "isn't a row of DT_Equipment", "Fan_Clip")
+
+    def test_a_repair_that_could_outlast_new_gear(self):
+        self.set_cell(self.WEAR, "Fan_Clip", "RepairsTo", "0.7")
+        self.assert_says("Row Fan_Clip, column RepairsTo", "below 0.667", count=1)
+
+    def test_gear_that_quits_without_a_sign(self):
+        self.set_cell(self.WEAR, "Fan_Clip", "SignsFrom", "0")
+        self.assert_says("Row Fan_Clip, column SignsFrom", count=1)
+
+    def test_gear_that_quits_and_says_nothing(self):
+        self.set_cell(self.WEAR, "Fan_Clip", "FailedLine", "")
+        self.assert_says("Row Fan_Clip, column FailedLine", count=1)
+
+    def test_wear_that_changes_nothing(self):
+        self.set_cell(self.WEAR, "Timer_Outlet", "Fails", "None")
+        self.set_cell(self.WEAR, "Timer_Outlet", "FailedLine", "")
+        self.assert_says("Row Timer_Outlet, column WornShare", count=1)
+
+    def test_a_repair_dearer_than_new_counting_whole_boxes(self):
+        self.set_cell("Crafting/DT_Recipes.csv", "Repair_Timer", "Input2Amount", "5")
+        self.assert_says("Row Repair_Timer, column Input2Amount", "2 of Parts_Box", "$12", "$9", count=1)
+
+    def test_a_repair_that_makes_gear_out_of_nothing(self):
+        self.set_cell("Crafting/DT_Recipes.csv", "Repair_Timer", "Input1", "Fan_Clip")
+        self.assert_says("Row Repair_Timer, column Input1", "Put Timer_Outlet", count=1)
+
+    def test_a_repair_of_gear_that_never_wears(self):
+        self.replace(self.WEAR, "Timer_Outlet,", "Lamp_SP100,")
+        self.assert_says("Row Repair_Timer, column Output", "never wears out", count=1)
+
+    def test_practice_that_would_count_twice(self):
+        self.set_cell("Crafting/DT_Recipes.csv", "Repair_Timer", "Xp", "8")
+        self.assert_says("Row Repair_Timer, column Xp", "Gear.Repaired", count=1)
+
+
 class BigChanges(Workshop):
     """An extra zero is still a good number, so the check asks about it instead of failing."""
 
