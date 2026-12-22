@@ -10,7 +10,8 @@
 #   8. The docs match the repository: links, file names and test counts (Tools/check-docs.py).
 #   9. The rival crews still keep their design rules (Tools/turf.py --check).
 #   10. Everything a player reads can be translated later (Tools/check-text.py).
-# Checks 1 to 4 look at the last commit (HEAD); checks 5 to 10 read the files in the folder.
+#   11. The invented products still keep their design rules (Tools/products.py --check).
+# Checks 1 to 4 look at the last commit (HEAD); checks 5 to 11 read the files in the folder.
 # Run it before pushing: bash Tools/check-repo.sh
 # GitHub runs it on every push and pull request.
 
@@ -98,6 +99,10 @@ if [[ -d Data ]]; then
     if [[ -f Data/Rivals/DT_RivalCrews.csv ]] && ! python3 Tools/turf.py --check; then
       problems=$((problems + 1))
     fi
+    # 11. Every invented product on one ruler, and the fake beside the real one (docs/products.md).
+    if [[ -f Data/Products/DT_Products.csv ]] && ! python3 Tools/products.py --check; then
+      problems=$((problems + 1))
+    fi
     # 10. Everything a player reads can be translated later (docs/translation.md).
     if ! python3 Tools/check-text.py; then
       problems=$((problems + 1))
@@ -118,4 +123,4 @@ if [[ $problems -gt 0 ]]; then
   exit 1
 fi
 
-echo "  ✓ All clean: big files are in Git LFS, no generated folders or secrets are committed, and the data tables, pacing, arrests, rivals and docs check out."
+echo "  ✓ All clean: big files are in Git LFS, no generated folders or secrets are committed, and the data tables, pacing, arrests, rivals, products and docs check out."

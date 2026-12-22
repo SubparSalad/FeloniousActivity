@@ -1,6 +1,6 @@
 Name,Release,Product,When,Stat,ChangePercent,LastsHours,PlayerSees,Notes
 SecondHelping_Mood,Update1,SecondHelping,Evening,Mood,20,10,Slow texts with a lot of commas in them.,None
-SecondHelping_More,Update1,SecondHelping,Evening,OrderSize,25,48,They order for four and there are two of them.,None
+SecondHelping_Table,Update1,SecondHelping,Evening,Referrals,15,48,Somebody at the table asks who makes these.,None
 SecondHelping_Sunday,Update1,SecondHelping,NextDay,MeetingWindow,-25,14,Can we do later. Much later.,None
 ShoreLeave_Mood,Update1,ShoreLeave,Evening,Mood,40,8,Everyone at the bar is standing closer together.,None
 ShoreLeave_Friends,Update1,ShoreLeave,Evening,Referrals,60,24,"A text from a number you don't know. They were with someone you do know, last night.",None
@@ -9,7 +9,8 @@ ShoreLeave_Rent,Update1,ShoreLeave,Regulars,Budget,-20,0,"Rent first, they say n
 ShoreLeave_Talk,Update1,ShoreLeave,Regulars,TalkRisk,15,0,Your color comes up in a conversation you weren't part of.,None
 WarmSpell_Mood,Update1,WarmSpell,Evening,Mood,45,12,They text you good night. They've never done that.,None
 WarmSpell_Quiet,Update1,WarmSpell,Evening,TalkRisk,-20,24,Nothing at all. That's why people like selling these.,None
-WarmSpell_Pull,Update1,WarmSpell,Regulars,OrdersPerWeek,40,0,Every ten days becomes every seven.,Good for you and bad for them. The day summary shows both.
+WarmSpell_Pull,Update1,WarmSpell,Regulars,OrdersPerWeek,40,0,Every ten days becomes every seven.,"WarmSpell_Rent always takes back more than this gives. A regular who's slipping is never worth more than a steady one, and the data check refuses it."
+WarmSpell_Rent,Update1,WarmSpell,Regulars,Budget,-35,0,"Smaller bills, folded smaller.",None
 WarmSpell_Alone,Update1,WarmSpell,Regulars,Referrals,-60,0,They used to mention people.,None
 WarmSpell_Door,Update1,WarmSpell,Regulars,MeetingWindow,-30,0,"Three messages, no answer. The light's on.",None
 DrySpell_Mood,Update1,DrySpell,Evening,Mood,20,1,"A thumbs up, and then nothing.",None
@@ -29,3 +30,4 @@ LastSummer_Things,Update4,LastSummer,Regulars,Budget,-35,0,There's a clean squar
 SmallHours_Mood,Later,SmallHours,Evening,Mood,35,6,"A photo of a tray, very dark, with no message.",None
 SmallHours_Bus,Later,SmallHours,NextDay,MeetingWindow,-35,16,They fell asleep on the bus and went past you.,None
 SmallHours_Dark,Later,SmallHours,Regulars,OrdersPerWeek,20,0,They've stopped turning the lights on.,None
+SmallHours_Shift,Later,SmallHours,Regulars,Budget,-25,0,"They're down a shift, and they say it's temporary.",None

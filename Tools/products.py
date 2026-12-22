@@ -13,6 +13,7 @@ town spends (Data/World/DT_Blocks), the money of each rung (DT_Rungs), the polic
   4. Batch sizes, and a careful maker against one in a hurry.
   5. The fakes: twelve weeks of selling Dry Spell beside twelve weeks of selling Warm Spell.
   6. Last Summer's best age, and Passenger's weeks on both sides of the law.
+  7. How many weeks of the earlier recipes it takes to learn each new one.
 
 The police part is a simple stand-in for the real case file (CaseModel), as in Tools/turf.py: good
 for comparing products with each other, not for reading exact strengths.
@@ -21,7 +22,8 @@ Run it from anywhere:   python3 Tools/products.py
 Check the design rules: python3 Tools/products.py --check
   (listed in check() below. Tools/check-repo.sh runs this, so GitHub does too.)
 Update the page:        python3 Tools/products.py --write
-  (rewrites the tables between the products: markers in docs/products.md. --check fails if they're old.)
+  (rewrites the tables between the products: markers in docs/products.md: the numbers above, and plain
+   copies of the data tables so the page can't drift from them. --check fails if they're old.)
 Only the Python standard library is used, and the dice are seeded, so the same tables
 always give the same numbers.
 """
@@ -83,6 +85,10 @@ class Tables:
         self.grades = {name: num(row, "PriceMultiplier") for name, row in read("Economy/DT_GradePrices.csv").items()}
         self.power = num(read("Economy/DT_Bills.csv")["Electricity"], "PricePerUnitUSD")
         self.widen = num(read("Crafting/DT_CraftRules.csv")["Standard"], "WindowBonusPerLevel")
+        self.skill = read("Progression/DT_SkillRules.csv")["Standard"]
+        self.crews, self.contacts = read("Rivals/DT_RivalCrews.csv"), read("Progression/DT_Contacts.csv")
+        self.districts, self.gear = read("World/DT_Districts.csv"), read("Growing/DT_Equipment.csv")
+        self.craft_items = read("Crafting/DT_CraftItems.csv")
         self.steps = {}
         for row in sorted(self.LabSteps.values(), key=lambda row: num(row, "StepOrder")):
             self.steps.setdefault(row["Recipe"], []).append(row)
@@ -312,16 +318,23 @@ def town(tables, release):
     return town_spend(tables, release), sales, new, mine
 
 
+def runs_a_week(tables, product, release):
+    """Full batches of a product it takes to serve everyone you can reach by a release."""
+    recipe = tables.recipe_for(product)
+    if not recipe or RELEASES.index(recipe["Release"]) > RELEASES.index(release):
+        return 0.0
+    units = num(tables.rules, "MaxMarketSharePercent") / 100 * sum(num(b, "Buyers") * num(b, "UnitsPerWeek") for b in tables.buyers(product, release))
+    units += sum(num(b, "Buyers") * num(b, "UnitsPerWeek") for b in tables.buyers(product, release, "Wholesale"))
+    return units / num(recipe, "OutputAmount")
+
+
 def silt(tables, release):
     """Buckets a week: (what the whole line needs at full reach, what's free, what the docks sell)."""
     need = 0.0
     for product in in_town(tables, release):
         recipe = tables.recipe_for(product)
-        if not recipe or recipe["Input1"] != "SettledSilt" or RELEASES.index(recipe["Release"]) > RELEASES.index(release):
-            continue
-        units = num(tables.rules, "MaxMarketSharePercent") / 100 * sum(num(b, "Buyers") * num(b, "UnitsPerWeek") for b in tables.buyers(product, release))
-        units += sum(num(b, "Buyers") * num(b, "UnitsPerWeek") for b in tables.buyers(product, release, "Wholesale"))
-        need += units / num(recipe, "OutputAmount") * num(recipe, "Input1Amount") / num(tables.LabRecipes["Settle"], "OutputAmount")
+        if recipe and recipe["Input1"] == "SettledSilt":
+            need += runs_a_week(tables, product, release) * num(recipe, "Input1Amount") / num(tables.LabRecipes["Settle"], "OutputAmount")
     supply = {True: 0.0, False: 0.0}
     for row in tables.LabSources.values():
         if RELEASES.index(row["Release"]) <= RELEASES.index(release):
@@ -435,6 +448,24 @@ def hoard(tables):
     return cards, sum((phase[2] - notice[2]) * phase[3] * phase[1] / 7 for phase in after)
 
 
+# 7. Learning it -------------------------------------------------------------------------------------------------------
+
+def weeks_to_learn(tables, recipe):
+    """Weeks of making everything that came before, for the skill level a recipe asks for (Data/Progression/DT_SkillRules)."""
+    before = RELEASES[RELEASES.index(recipe["Release"]) - 1]
+    a_week = 0.0
+    for product in in_town(tables, before):
+        earlier = tables.recipe_for(product)
+        if earlier and earlier["Skill"] == recipe["Skill"]:
+            runs = runs_a_week(tables, product, before)
+            settled = num(earlier, "Input1Amount") / num(tables.LabRecipes["Settle"], "OutputAmount") if earlier["Input1"] == "SettledSilt" else 0
+            a_week += runs * (num(earlier, "Xp") + settled * num(tables.LabRecipes["Settle"], "Xp"))
+    first, growth = num(tables.skill, "XpFirstLevel"), num(tables.skill, "XpGrowth")
+    level = num(recipe, "MinSkillLevel")
+    needs = first * (growth ** level - 1) / (growth - 1)
+    return 0.0 if not needs else needs / (a_week * num(tables.skill, "SkillXpScale")) if a_week else float("inf")
+
+
 # The page's tables ----------------------------------------------------------------------------------------------------
 
 def usd(amount):
@@ -506,6 +537,71 @@ def page_tables(tables):
     return out
 
 
+STATS = {"Mood": "mood", "OrderSize": "order size", "MeetingWindow": "time they give you to meet", "Referrals": "word of mouth", "Budget": "money",
+         "TalkRisk": "risk they talk", "OrdersPerWeek": "how often they order", "Trust": "trust"}
+RELEASE_WORDS = {name: re.sub(r"(\D)(\d)", r"\1 \2", name) for name in RELEASES}
+
+
+def reference_tables(tables):
+    """Plain copies of the data tables, so the page never says something the data doesn't."""
+    show = {name: row["DisplayName"] for name, row in tables.Products.items()}
+    out = {}
+    body = []
+    for product in list(tables.Products)[1:]:
+        cells = []
+        for when in ("Evening", "NextDay", "Regulars"):
+            rows = [row for row in tables.ProductEffects.values() if row["Product"] == product and row["When"] == when]
+            cells.append(", ".join(f"{STATS[row['Stat']]} {num(row, 'ChangePercent'):+g}%" + (f" for {num(row, 'LastsHours'):g} h" if when != "Regulars" else "")
+                                   for row in rows) or "nothing that lasts")
+        body.append([show[product]] + cells)
+    out["effects"] = ("What it does to the person who bought it", ["Product", "That evening", "The next day", "If they keep buying"], body)
+    body = []
+    for name, row in tables.districts.items():
+        buyers = [b for b in tables.ProductBuyers.values() if b["District"] == name and tables.Products[b["Product"]]["Problem"] != "Fake"]
+        for buyer in sorted(buyers, key=lambda b: RELEASES.index(b["Release"])):
+            body.append([row["DisplayName"], show[buyer["Product"]], buyer["DisplayName"], buyer["BuysWhen"], f"*{buyer['Why']}*", RELEASE_WORDS[buyer["Release"]]])
+    out["buyers"] = ("Who buys what, by district", ["District", "Product", "Who", "When", "Why", "From"], body)
+    things = {**tables.gear, **tables.craft_items, **tables.LabItems, **tables.Products}
+    places = {**tables.gear, **tables.LabStations}
+
+    def amount(row, column):
+        name = row[column]
+        return "" if name == "None" else things[name]["DisplayName"] if not num(row, column + "Amount") else f"{num(row, column + 'Amount'):g} × {things[name]['DisplayName']}"
+
+    body = []
+    for row in tables.LabRecipes.values():
+        teacher = "nobody, it's kitchen work" if row["TaughtBy"] == "None" else tables.contacts[row["TaughtBy"]]["DisplayName"]
+        price = f", ${num(row, 'SheetUSD'):,.0f}" if num(row, "SheetUSD") else f", for a favor: *{row['Favor'][0].lower() + row['Favor'][1:]}*" if row["Favor"] != "None" else ""
+        rest = num(row, "RestHours")
+        body.append([row["DisplayName"], places[row["Station"]]["DisplayName"], " and ".join(filter(None, (amount(row, "Input1"), amount(row, "Input2")))),
+                     amount(row, "Output"), f"{num(row, 'WorkMinutes'):g} min", f"{rest / 168:g} weeks" if rest >= 168 else f"{rest:g} h", teacher + price, RELEASE_WORDS[row["Release"]]])
+    out["making"] = ("The recipes", ["Recipe", "Where", "Goes in", "Comes out", "Your work", "Then it waits", "Taught by", "From"], body)
+    body = []
+    for name, row in tables.LabRecipes.items():
+        for step in tables.steps[name]:
+            hazard = step["Hazard"]
+            body.append([row["DisplayName"] if step["StepOrder"] == "1" else "", step["DisplayName"], step["Control"], f"*{step['Cue']}*",
+                         tables.LabHazards[hazard]["DisplayName"] if hazard != "None" else "a worse grade"])
+    out["steps"] = ("Every step, and how you know it's right", ["Recipe", "Step", "Control", "What tells you", "If you go too far"], body)
+    out["sources"] = ("Where silt comes from", ["Source", "Quality", "Buckets a week", "Price", "Your time", "Who might notice", "From"],
+                      [[row["DisplayName"], f"{num(row, 'Grade'):g}", f"{num(row, 'BucketsPerWeek'):g}", "free" if not num(row, "PriceUSD") else usd(num(row, "PriceUSD")),
+                        f"{num(row, 'WorkMinutes'):g} min", f"{num(row, 'WatchedChance'):.0%}: {tables.evidence[row['WatchedEvidence']]['DisplayName'][0].lower() + tables.evidence[row['WatchedEvidence']]['DisplayName'][1:]}",
+                        RELEASE_WORDS[row["Release"]]] for row in tables.LabSources.values()])
+    out["rivals"] = ("What the rival crews do with it", ["Crew", "Product", "What you see", "What you can do", "From"],
+                     [[tables.crews[row["Crew"]]["DisplayName"], show[row["Product"]], row["PlayerSees"], row["YouCan"], RELEASE_WORDS[row["Release"]]] for row in tables.ProductRivals.values()])
+    out["evidence"] = ("New kinds of evidence", ["Evidence", "Strength", "At most", "Fades in", "From"],
+                       [[row["DisplayName"], row["Strength"], row["MaxStrength"], f"{row['FadeDays']} days" if num(row, "FadeDays") else "never", RELEASE_WORDS[row["Release"]]]
+                        for row in tables.ProductEvidence.values()])
+    body = []
+    for row in tables.LabRecipes.values():
+        if num(row, "MinSkillLevel"):
+            weeks = weeks_to_learn(tables, row) if row["Skill"] == "Chemistry" else 0
+            body.append([row["DisplayName"], f"{'Chemistry' if row['Skill'] == 'Chemistry' else 'Post-harvest'} {row['MinSkillLevel']}",
+                         f"{weeks:.0f} weeks" if weeks else "you have it by then", RELEASE_WORDS[row["Release"]]])
+    out["practice"] = ("How long the skill takes", ["Recipe", "Asks for", "Making what came before, that takes", "From"], body)
+    return out
+
+
 # The design rules -----------------------------------------------------------------------------------------------------
 
 def check(tables):
@@ -554,6 +650,10 @@ def check(tables):
     rule(batches(tables, "ShoreLeave", "BrickyardPit", "An expert")["high"] != "Exotic", "free silt should never make Exotic, however good the hands.")
     first = batches(tables, "ShoreLeave", "HarborDredge", "A beginner")["hazards"].get("Seep", 0)
     rule(0.08 <= first <= 0.4, f"a beginner lets the feeling out in {first:.0%} of batches. It should happen in the first few, and not in most.")
+    for row in tables.LabRecipes.values():
+        if row["Skill"] == "Chemistry" and num(row, "MinSkillLevel"):
+            weeks = weeks_to_learn(tables, row)
+            rule(weeks <= 8, f"{row['DisplayName']} asks for Chemistry {row['MinSkillLevel']}, which takes {weeks:.0f} weeks of making what came before. Keep it to 8, or it's a wall.")
     # Batch sizes.
     for product in ("ShoreLeave", "WarmSpell"):
         rule(size_pays(tables, product, "Double", "A beginner") < size_pays(tables, product, "Full", "A beginner"),
@@ -618,6 +718,7 @@ def main():
     try:
         tables = Tables()
         shown = page_tables(tables)
+        copies = reference_tables(tables)
         broken = check(tables)
     except (OSError, KeyError, StopIteration) as error:
         print(f"  ✗ Products: a table or row could not be read ({error!r}).")
@@ -625,7 +726,7 @@ def main():
 
     page = PAGE.read_text(encoding="utf-8") if PAGE.exists() else ""
     new = page
-    for name, (_, header, body) in shown.items():
+    for name, (_, header, body) in {**shown, **copies}.items():
         result = written(new, name, table(header, body, True))
         if result is None:
             if args.check or args.write:

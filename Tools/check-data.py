@@ -3177,6 +3177,13 @@ def check_products(rows_of):
         if not costs:
             problem(where, "costs the people who buy it nothing in DT_ProductEffects. Every product has a price somebody else pays: "
                            "add a NextDay or Regulars row that hurts.")
+        worth = 1.0
+        for effect in mine:
+            if effect.get("When") == "Regulars" and effect.get("Stat") in ("OrdersPerWeek", "OrderSize", "Budget"):
+                worth *= 1 + (num(effect, "ChangePercent") or 0) / 100
+        if worth > 1:
+            problem(where, f"makes a regular who's slipping worth {worth:.0%} of a steady one. Somebody's trouble is never a sales bonus: "
+                           "add a Regulars row that takes their Budget down by more.")
         if not any(b.get("Product") == name and b.get("Release") == starts for b in buyers.values()):
             problem(where, "has nobody to buy it in DT_ProductBuyers when it arrives.")
 

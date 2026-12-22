@@ -78,7 +78,7 @@ On Game pace every cell would be 3.2 times shorter (the same in-game days on a f
 
 - Your main skill reaches level 2 in the first session or two, level 5 after about 20 hours (two weeks at 12 hours a week) and level 7 after about 55 (a month). Mastering it with a teacher takes about 220 hours, about as long as the whole climb (240). Over one run a player masters one skill, two at most, and leans on crew and contacts for the rest, which is what pushes them from doing to managing.
 - Legal knowledge barely grows outside. It is the prison skill: a year in the library gives level 5.
-- Chemistry has no practice rows yet because its practice is the Update 1 lab recipes, which the crafting design adds when that update is built.
+- Chemistry has no practice rows yet because its practice is the Update 1 lab recipes. They're designed in [the invented product line](products.md#skills-and-teachers), with how many weeks each level takes, and join `DT_Recipes` when that update is built.
 
 ## Unlocks: people or practice
 
