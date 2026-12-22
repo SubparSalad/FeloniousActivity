@@ -21,6 +21,7 @@ red alone. The colors are the ones in docs/visual-style.csv, and
 Tools/make-style-sheet.py --check stops the two from drifting apart.
 """
 
+import argparse
 import csv
 from pathlib import Path
 from xml.sax.saxutils import escape
@@ -1009,6 +1010,7 @@ SCREENS = [room_hud, phone_messages, phone_price, scale_station, name_product, d
 
 
 def main():
+    argparse.ArgumentParser(description="Draw the wireframes in docs/ui/wireframes/.").parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     wanted = set()
     for make in SCREENS:

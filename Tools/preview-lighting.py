@@ -23,6 +23,7 @@ there is no bloom. Trust it for "which is brighter, and by how much", not for th
 
 from __future__ import annotations
 
+import argparse
 import csv
 import importlib.util
 import math
@@ -375,6 +376,9 @@ def leaf_picture(colors):
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description="Work out how bright the one-room demo gets, hour by hour.")
+    parser.add_argument("--pictures", action="store_true", help="also draw the room at four times of day, which takes a minute or two")
+    options = parser.parse_args()
     items, s, tracer = layout(), settings(), Tracer()
     ev = s["Exposure_EV100"]
     problems = []
@@ -430,7 +434,7 @@ def main() -> int:
     check(f"{round(noon, -1):.0f}" in re.findall(r"\d+", notes["Window_Light"]), "the layout's row Window_Light has noon's number")
     check(f"both {ev:.0f}" in notes["Exposure"], "the layout's row Exposure has the same number")
 
-    if "--pictures" in sys.argv[1:]:
+    if options.pictures:
         for name, hour in PICTURES:
             print(f"Drawing {name}...", flush=True)
             pixels = tracer.picture(write_scene(items, s, hour), (-120, 130, 165), 5, -8, 640, 360, 48)

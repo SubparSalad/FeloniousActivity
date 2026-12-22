@@ -139,6 +139,13 @@ class StatusTest(unittest.TestCase):
         (self.root / named("@/heat.md")).rename(self.root / named("@/warmth.md"))
         self.assertIn(named('"Heat": @/heat.md doesn\'t exist'), self.run_script(code=1))
 
+    def test_a_typo_in_the_settings_is_named_with_its_line(self):
+        self.write("Tools/status/systems.toml", SYSTEMS.replace('about = "It grows."', 'about = "It grows.'))
+        done = subprocess.run([sys.executable, "Tools/status.py", "--check"], cwd=self.root, capture_output=True, text=True)
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("Tools/status/systems.toml can't be read", done.stderr)
+        self.assertIn("line 4", done.stderr)
+
     def test_something_that_arrived_cant_still_be_coming(self):
         self.write("Tools/status/systems.toml", SYSTEMS.replace('numbers = ["Data/Growing"]', 'numbers = ["Data/Growing"]\ncoming = ["numbers"]'))
         self.assertIn("take it out of `coming`", self.run_script(code=1))

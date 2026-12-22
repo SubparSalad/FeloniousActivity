@@ -117,6 +117,8 @@ SAVE_FIELDS(EconomySim::FBag, Grams, Grade, Safety)
 SAVE_FIELDS(EconomySim::FBillState, NextDueDay, DaysLate)
 SAVE_FIELDS(EconomySim::FDayLedger, Day, MoneyIn, MoneyOut, BagsSold, GramsSold, OrdersTexted, CustomersLost, CashAtEnd, Tips, CreditGiven, CreditRepaid,
 	CustomersSick)
+SAVE_FIELDS(SaveSim::FRegularsSave, RandomState, Regulars) // CaptureRegulars fills it from FEconomy
+SAVE_FIELDS(SaveSim::FRegularSave, CustomerRow, Regular)
 SAVE_FIELDS(EconomySim::FRegular, Trust, Memories, bHasBought, LastPaidPerGram, LastGrade, Owed, bAskedCreditThisWeek, bIntroduced, IntroducedDay,
 	SickMinute, WellDay)
 SAVE_FIELDS(EconomySim::FMemory, Event, Minute, Strength, Detail, LastSaidInTextDay, LastSaidAtDoorDay)
@@ -326,8 +328,6 @@ NOT_SAVED(SessionSim::FLog, "it is the session log read back, which is a file of
 
 // The save code
 NOT_SAVED(SaveSim::FEconomySave, SaveParts)
-NOT_SAVED(SaveSim::FRegularsSave, SaveParts) // CaptureRegulars fills it from FEconomy, which is on the saved list
-NOT_SAVED(SaveSim::FRegularSave, SaveParts)
 NOT_SAVED(SaveSim::FRoadNames, FromTables)
 NOT_SAVED(SaveSim::FFieldWriter, SaveParts)
 NOT_SAVED(SaveSim::FFieldReader, SaveParts)
