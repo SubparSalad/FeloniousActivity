@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Builds and runs the simulation's automated tests against the real data tables
-# in Data/: the plant model grown for hundreds of in-game days, saving and
+# in Data/: the plant model grown for hundreds of in-game days, thousands of
+# seeds, clones and crosses bred, saving and
 # loading with crashes included, the heat model played through whole demo runs,
 # weeks of selling, trimming and bagging thousands of times, months of money
 # washing, the police case file fed by heat and money signals, the people outside
@@ -43,7 +44,7 @@ INCLUDES=(-I "$SIM/Source/FeloniousSim/Public" -I "$SIM/Tests")
 echo "Building with $("$CXX" --version | head -n 1)..."
 # The models and the save code, built exactly as Unreal builds them.
 MODEL_OBJECTS=()
-for Model in Growing/PlantModel Crafting/CraftModel Economy/EconomyModel Economy/RegularsModel Heat/HeatModel \
+for Model in Growing/PlantModel Growing/StrainGenetics Crafting/CraftModel Economy/EconomyModel Economy/RegularsModel Heat/HeatModel \
   Laundering/LaunderingModel Crew/CrewModel Case/CaseModel Hallway/HallwayModel Hallway/HallwayEconomy \
   Progression/SkillModel Progression/SkillHooks Progression/Carryover \
   Saving/SaveFields Saving/SaveStore Saving/SaveSections Saving/EconomySaveSections Saving/HeatSaveSections \
@@ -52,10 +53,11 @@ for Model in Growing/PlantModel Crafting/CraftModel Economy/EconomyModel Economy
   MODEL_OBJECTS+=("$BUILD_DIR/$(basename "$Model").o")
 done
 # The column checks are shared with Unreal too, so they get the strict build as well.
-printf '%s\n' '#include "Growing/PlantModelColumns.h"' '#include "Crafting/CraftModelColumns.h"' '#include "Heat/HeatModel.h"' \
+printf '%s\n' '#include "Growing/PlantModelColumns.h"' '#include "Growing/StrainGeneticsColumns.h"' '#include "Crafting/CraftModelColumns.h"' '#include "Heat/HeatModel.h"' \
   '#include "Case/CaseModel.h"' '#include "Crew/CrewModel.h"' '#include "Progression/SkillModelColumns.h"' \
   'int main() { int N = 0; const auto Count = [&N](const char*, const char*) { ++N; };' \
   '  PlantSim::ValidateRules(PlantSim::FRules{}, Count); PlantSim::ValidateStrain(PlantSim::FStrain{}, Count);' \
+  '  PlantSim::ValidateGeneticsRules(PlantSim::FGeneticsRules{}, Count);' \
   '  CraftSim::ValidateRules(CraftSim::FRules{}, Count); CraftSim::ValidateRecipe(CraftSim::FRecipe{}, Count);' \
   '  SkillSim::ValidateRules(SkillSim::FRules{}, Count);' \
   '  HeatSim::ValidateData(HeatSim::FData{}, Count); CaseSim::ValidateData(CaseSim::FData{}, Count); CrewSim::ValidateData(CrewSim::FData{}, Count); return N > 0 ? 0 : 1; }' \
@@ -64,7 +66,7 @@ printf '%s\n' '#include "Growing/PlantModelColumns.h"' '#include "Crafting/Craft
 # The test files are the slow part of the build, so they compile side by side.
 # They link in this order, which is the order they run: each model's own tests
 # first, then the week-long playthrough that plays them all together.
-TEST_FILES=(PlantModelTests SaveTests HeatModelTests HeatSaveTests ProductSaveTests PlayerSaveTests EconomyModelTests EconomySaveTests CraftModelTests LaunderingModelTests RegularsModelTests CaseModelTests HallwayModelTests SkillModelTests CrewModelTests SessionLogTests WeekPlaythroughTests TestMain)
+TEST_FILES=(PlantModelTests StrainGeneticsTests SaveTests HeatModelTests HeatSaveTests ProductSaveTests PlayerSaveTests EconomyModelTests EconomySaveTests CraftModelTests LaunderingModelTests RegularsModelTests CaseModelTests HallwayModelTests SkillModelTests CrewModelTests SessionLogTests WeekPlaythroughTests TestMain)
 PIDS=()
 for Tests in "${TEST_FILES[@]}"; do
   "$CXX" "${TEST_FLAGS[@]}" "${INCLUDES[@]}" -c "$SIM/Tests/$Tests.cpp" -o "$BUILD_DIR/$Tests.o" &
