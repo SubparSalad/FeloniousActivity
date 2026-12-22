@@ -672,8 +672,10 @@ namespace CaseSim
 	inline int DayOf(std::int64_t Minute) { return HeatSim::DayOf(Minute); }
 	inline int HourOfDay(std::int64_t Minute) { return HeatSim::HourOfDay(Minute); }
 
-	// A new case file on one suspect, at Minute, with a random stream started from
-	// Seed. Suspect and Home are tied from the start: the lease is in their name.
+	// A new case file on one suspect, at Minute, with a random stream of its own
+	// worked out from Seed. Pass the run's one seed: selling, the regulars and heat
+	// each make a different stream from it. Suspect and Home are tied from the
+	// start: the lease is in their name.
 	FCase NewCase(const FData& Data, std::uint64_t Seed, FLink Suspect, FLink Home, std::int64_t Minute);
 
 	// Runs one in-game hour: lab results, the detective's daily review at

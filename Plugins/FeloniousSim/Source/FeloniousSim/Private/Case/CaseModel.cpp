@@ -846,9 +846,13 @@ namespace CaseSim
 	FCase NewCase(const FData& Data, std::uint64_t Seed, FLink Suspect, FLink Home, std::int64_t Minute)
 	{
 		(void)Data;
+		// The game hands the run's one seed to every system. The case file starts its stream
+		// from a number of its own, as heat and the regulars' memory do, or the detective's
+		// paperwork would follow the selling model's dice roll for roll.
+		constexpr std::uint64_t CaseStream = 0x8EBC6AF09C88C6E3ull;
 		FCase Case;
 		Case.Minute = Minute;
-		Case.RandomState = Seed;
+		Case.RandomState = Seed ^ CaseStream;
 		Case.Suspect = Suspect;
 		TieLink(Case, Suspect);
 		TieLink(Case, Home);
