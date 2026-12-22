@@ -16,6 +16,7 @@ Peephole,2,Door viewer,Corvale Hardware,Security,Tool,Online,12,1,0,0,0,0,0,0,0,
 Lock_Deadbolt,2,Deadbolt,Corvale Hardware,Security,Upgrade,Online,35,1,0,0,0,0,0,0,0,0,0,DoorSecurity,60,"A cheap lock invites a break-in (#154)."
 PryBar,2,Pry bar,Corvale Hardware,Tool,Tool,Online,12,1,0,0,0,0,0,0,0,0,0,None,0,"Lifts the loose floorboard for the stash (#116)."
 Stash_Floorboard,2,Floorboard stash,,Storage,Built,None,0,1,0,0,0,0,0,30,0,4,0,Concealment,70,"Made with the Build_FloorStash recipe, not bought (#116). SizeLiters is what it holds. EffectAmount is its concealment with a perfect finish; the build's finish scales it down."
+RubberBands_100,3,"Rubber bands, 100",Packrat,Packaging,Consumable,Online,2,1,0,0,0,0,0,0,0,0,100,None,0,"For banding cash into bricks (C20). Uses is how many are in the bag."
 Lamp_SP100,4,SP-100 LED,Sunpeddler,Light,Upgrade,Online,110,1,100,0,0.65,45,30,0,0,0,0,None,0,"The first upgrade (#259): nearly doubles the harvest of the starter lamp."
 GrowTent_2x4,4,2 x 4 ft grow tent,Glowcrate,Space,Upgrade,Online,80,6,0,0,0,0,0,10,2,0,0,None,0,"The second plant slot (#276). Stands in the room, so its light can show through the window."
 Lamp_SP200,4,SP-200 LED,Sunpeddler,Light,Upgrade,Online,190,6,200,0,0.80,50,35,0,0,0,0,None,0,"Lights both plants in the tent. LightOutput is per plant."

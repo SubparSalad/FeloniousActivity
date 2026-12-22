@@ -49,7 +49,7 @@ Then someone pays with a hundred. It's hard to break, it empties your small bill
 
 **Fake bills.** `FakeBillChance` is the chance that one of a customer's bills is fake, and it's higher for big bills. Checking a bill takes a few seconds at the door. An unchecked fake turns up later in the jar or the rent envelope, and `Cash.Fake.Found` already exists as a story event.
 
-**Small bills pile up.** Street money comes in twenties, so the jar gets bulky (M4: cash takes space). From stage 3, breaking twenties into larger bills costs a fee at the corner store, and a stack of small bills at the bank looks exactly like what it is, which is where the economy design's money signals start.
+**Small bills pile up.** Street money comes in twenties, so the jar gets bulky (M4: cash takes space). Banding what you're keeping into [bricks](../../Plugins/FeloniousSim/README.md#how-cash-bricks-work-in-short) helps with that, and a banded twenty can't make change until you open the brick. From stage 3, breaking twenties into larger bills costs a fee at the corner store, and a stack of small bills at the bank looks exactly like what it is, which is where the economy design's money signals start.
 
 ## How it connects
 

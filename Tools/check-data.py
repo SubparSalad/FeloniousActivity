@@ -414,6 +414,13 @@ TABLES = {
         "LoyalAboveStart": PERCENT,
         "Notes": MAY_BE_BLANK,
     },
+    "Economy/DT_CashRules.csv": {
+        "Version": VERSION,
+        "BrickLitersPer1000USD": ("num", 0.01, 10),
+        "CountMinutesPer1000USD": ("num", 0.1, 1000),
+        "CountMinutesPerBrick": ("num", 0, 60),
+        "Notes": MAY_BE_BLANK,
+    },
     "Growing/DT_Equipment.csv": {
         "Version": VERSION,
         "DisplayName": ("text",),
@@ -516,8 +523,8 @@ TABLES = {
     "Crafting/DT_CraftItems.csv": {
         "Version": VERSION,
         "DisplayName": ("text",),
-        "Kind": ("enum", ["Product", "Packaging", "Material", "Waste", "Food"]),
-        "Unit": ("enum", ["Grams", "Count"]),
+        "Kind": ("enum", ["Product", "Packaging", "Material", "Waste", "Food", "Cash"]),
+        "Unit": ("enum", ["Grams", "Count", "Dollars"]),
         "BoughtAs": row_of("DT_Equipment"),
         "Notes": MAY_BE_BLANK,
     },
@@ -3353,6 +3360,35 @@ def check_stash(rows_of):
                                                    f"Put {theirs}, or change them together: a bag takes the same room under the floor as in a car.")
 
 
+def check_cash(rows_of):
+    """Design rules for cash banded into bricks: a brick has to take less room and less counting than the same cash loose."""
+    rules, recipes = rows_of("Economy/DT_CashRules.csv"), rows_of("Crafting/DT_Recipes.csv")
+    if rules is None or recipes is None:
+        return
+    if "Demo" not in rules:
+        problem("Data/Economy/DT_CashRules.csv", "needs a row named Demo: the cash bricks read that row.")
+    banding = recipes.get("Band_Cash")
+    if banding is None:
+        problem("Data/Crafting/DT_Recipes.csv", "needs a recipe named Band_Cash: its Input1Amount is how much cash goes in a brick.")
+        return
+    if banding["Input1"] != "LooseCash":
+        problem("Data/Crafting/DT_Recipes.csv, row Band_Cash, Input1", f"is {banding['Input1']}, but a brick is made of cash. Put LooseCash.")
+    dollars, arrives = num(banding, "Input1Amount"), num(banding, "Version")
+    stash = (rows_of(STASH_RULES) or {}).get("Demo", {})
+    for name, row in rules.items():
+        where = f"Data/Economy/DT_CashRules.csv, row {name}"
+        if num(row, "Version") > arrives:
+            problem(f"{where}, Version", f"is {row['Version']}, but Band_Cash arrives in version {arrives:g}. Put {arrives:g}, or banding does nothing until then.")
+        loose_liters = num(stash, "LitersPer1000USD")
+        if loose_liters is not None and num(row, "BrickLitersPer1000USD") >= loose_liters:
+            problem(f"{where}, BrickLitersPer1000USD", f"is {row['BrickLitersPer1000USD']}, but the same cash takes {loose_liters:g} loose (DT_StashRules), "
+                                                       "so banding it saves no room. Put less.")
+        loose_minutes = num(row, "CountMinutesPer1000USD") * dollars / 1000
+        if dollars and num(row, "CountMinutesPerBrick") >= loose_minutes:
+            problem(f"{where}, CountMinutesPerBrick", f"is {row['CountMinutesPerBrick']}, but the ${dollars:g} in a brick takes {loose_minutes:g} minutes loose, "
+                                                      "so banding it saves no counting. Put less.")
+
+
 def check_gear(equipment, wear, items, recipes):
     """Gear that wears out, and the home repairs for it: cheaper than new, and sooner to fail."""
     if not equipment or wear is None:
@@ -5033,6 +5069,7 @@ def check_rules(tables):
                 problem(where, f"has no row {name}. The heat model adds this event, so it needs its numbers here.")
     check_crafting(equipment, craft_items, recipes, recipe_steps)
     check_stash(rows_of)
+    check_cash(rows_of)
     check_gear(equipment, rows_of("Growing/DT_GearWear.csv"), craft_items, recipes)
     check_built(equipment, recipes)
     soundscape = rows_of(SOUNDSCAPE)
