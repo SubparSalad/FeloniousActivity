@@ -124,6 +124,8 @@ Do this once per table, after the row structs from [row-structs.md](row-structs.
 | `DT_Bills` | `BillRow` |
 | `DT_TrustEvents` | `TrustEventRow` |
 | `DT_TrustRules` | `TrustRulesRow` |
+| `DT_PlantStrains` | `PlantStrainRow` |
+| `DT_PlantRules` | `PlantRulesRow` |
 | `DT_Equipment` | `EquipmentRow` |
 | `DT_HallPeople` | `HallPersonRow` |
 | `DT_HallRoutines` | `HallRoutineRow` |
@@ -152,7 +154,7 @@ To test a change in the editor: set `RealMinutesPerGameDay` in the `VersionOne` 
 - **Text with a comma** goes in double quotes: `"Fabric pot, 11 L"`.
 - **Any editor works.** VS Code is fine. In a spreadsheet such as LibreOffice Calc (`sudo pacman -S libreoffice-fresh`), save as CSV with UTF-8 and commas, and quote text cells.
 - **Check before you import:** `python3 Tools/check-data.py`. It catches wrong column names, empty or badly typed cells, references to missing rows, customers under 18, and other mistakes, and says how to fix each one. `bash Tools/check-repo.sh` runs it too, and so does GitHub on every push.
-- **Adding a column** means changing the CSV, its row struct (see [row-structs.md](row-structs.md) for where it lives), and the table's entry in `Tools/check-data.py`, all in the same commit. If players read the column, it's Text (`FText`) in the struct, never String: `python3 Tools/check-text.py` checks.
+- **Adding a column** means changing the CSV, its row struct (see [row-structs.md](row-structs.md) for where it lives), and the table's entry in `Tools/check-data.py`, all in the same commit. `python3 Tools/check-structs.py` fails if the CSV and the struct don't match. If players read the column, it's Text (`FText`) in the struct, never String: `python3 Tools/check-text.py` checks.
 
 ## How the numbers were chosen
 

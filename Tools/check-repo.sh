@@ -10,8 +10,9 @@
 #   8. The docs match the repository: links, file names and test counts (Tools/check-docs.py).
 #   9. The rival crews still keep their design rules (Tools/turf.py --check).
 #   10. Everything a player reads can be translated later (Tools/check-text.py).
-#   11. The game's version and its save format agree (Tools/versions.py --check).
-# Checks 1 to 4 look at the last commit (HEAD); checks 5 to 11 read the files in the folder.
+#   11. The data tables fit the C++ structs Unreal reads them with (Tools/check-structs.py).
+#   12. The game's version and its save format agree (Tools/versions.py --check).
+# Checks 1 to 4 look at the last commit (HEAD); checks 5 to 12 read the files in the folder.
 # Run it before pushing: bash Tools/check-repo.sh
 # GitHub runs it on every push and pull request.
 
@@ -103,6 +104,10 @@ if [[ -d Data ]]; then
     if ! python3 Tools/check-text.py; then
       problems=$((problems + 1))
     fi
+    # 11. Every table's columns and values match its row struct (Data/row-structs.md).
+    if ! python3 Tools/check-structs.py; then
+      problems=$((problems + 1))
+    fi
   else
     echo "  - Python 3 is not installed, so the data tables were not checked. Install it with: sudo pacman -S python"
   fi
@@ -113,7 +118,7 @@ if command -v python3 >/dev/null 2>&1 && ! python3 Tools/check-docs.py; then
   problems=$((problems + 1))
 fi
 
-# 11. The game's version and its save format (docs/builds-and-releases.md#versions-and-saves).
+# 12. The game's version and its save format (docs/builds-and-releases.md#versions-and-saves).
 if command -v python3 >/dev/null 2>&1 && ! python3 Tools/versions.py --check; then
   problems=$((problems + 1))
 fi

@@ -1,0 +1,198 @@
+#!/usr/bin/env python3
+"""Checks that every data table fits the C++ row struct Unreal reads it with.
+
+Unreal matches a CSV's columns to the properties of its row struct by name. If the
+two drift apart, nobody notices until the table is imported, which can be weeks
+after the change. Tools/check-data.py checks a table against its own list of
+columns. This check reads the C++ instead: the plugin's headers, and the structs in
+Data/row-structs.md that are waiting to be pasted in.
+
+What it checks:
+  1. Every row struct says which table it reads ("One row of DT_Customers"), and
+     that table exists.
+  2. The table's columns and the struct's properties have the same names, capitals
+     included, with none missing on either side.
+  3. Every cell fits its property: a whole number for int32, a number for float,
+     True or False for bool, one of the enum's words, an asset path, and inside
+     ClampMin and ClampMax.
+  4. Every number, switch and enum property has a starting value. Unreal's editor
+     logs an error on startup for one that doesn't.
+  5. No two structs or enums share a name, which stops the build. This can't see
+     Unreal's own names: before adding a type, search for its name in Epic's API docs.
+  6. The import tables in Data/README.md and build week 1 name the right row struct.
+  7. A table without a struct says so, in Data/row-structs.md or its folder's README.
+
+Run it from anywhere:  python3 Tools/check-structs.py
+Tools/check-repo.sh runs it too, so GitHub checks every push.
+Only the Python standard library is used.
+"""
+
+import csv
+import difflib
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+DATA = ROOT / "Data"
+STRUCT_PAGE = DATA / "row-structs.md"
+WEEK_1 = ROOT / "docs/guides/build-weeks/weeks-01-04.md"
+HEADERS = [*sorted(ROOT.glob("Plugins/*/Source/**/Public/**/*.h")), *sorted(ROOT.glob("Source/**/*.h"))]
+
+# Enums that Unreal defines, for the structs that use them.
+UNREAL_ENUMS = {"ETextGender": ["Masculine", "Feminine", "Neuter"]}
+
+STRUCT = re.compile(r"(?P<comment>/\*\*(?:(?!\*/).)*\*/)?\s*USTRUCT\([^)]*\)\s*struct\s+(?:\w+_API\s+)?(?P<name>F\w+)"
+                    r"\s*:\s*public\s+FTableRowBase\s*\{(?P<body>.*?)\n\};", re.S)
+ENUM = re.compile(r"UENUM\([^)]*\)\s*enum\s+class\s+(?P<name>E\w+)[^{]*\{(?P<body>.*?)\n\};", re.S)
+PROPERTY = re.compile(r"UPROPERTY\((?P<specifiers>(?:[^()]|\([^()]*\))*)\)\s*(?P<type>[\w:]+(?:<[^;=]*>)?)\s+(?P<name>\w+)"
+                      r"\s*(?P<start>=[^;]+|\{[^;]*\})?;")
+TABLE_NAME = re.compile(r"\brow of (DT_\w+)")
+CLAMP = re.compile(r'(ClampM(?:in|ax))\s*=\s*"?(-?[\d.]+)"?')
+WHOLE = re.compile(r"^-?\d+$")
+NUMBER = re.compile(r"^-?\d+(\.\d+)?$")
+ASSET_PATH = re.compile(r"^/Game/(?:\w+/)+\w+\.\w+$")
+
+problems = []
+
+
+def without_comments(code):
+    return re.sub(r"//[^\n]*", "", re.sub(r"/\*.*?\*/", "", code, flags=re.S))
+
+
+def read_code():
+    """Every row struct and enum: {name: (file, table, properties)} and {name: (file, words)}."""
+    structs, enums = {}, {name: ("Unreal", words) for name, words in UNREAL_ENUMS.items()}
+    for path in [*HEADERS, STRUCT_PAGE]:
+        text, where = path.read_text(encoding="utf-8"), path.relative_to(ROOT).as_posix()
+        for match in ENUM.finditer(text):
+            body = re.sub(r"UMETA\(.*?\)", "", without_comments(match["body"]), flags=re.S)
+            words = [word.split("=")[0].strip() for word in body.split(",") if word.strip()]
+            add(enums, match["name"], where, words)
+        for match in STRUCT.finditer(text):
+            body = without_comments(match["body"])
+            properties = {m["name"]: m for m in PROPERTY.finditer(body)}
+            if len(properties) != body.count("UPROPERTY("):
+                problems.append(f"{where}, {match['name']}: this check read {len(properties)} of its "
+                                f"{body.count('UPROPERTY(')} properties. One is written twice or in a way it doesn't know.")
+            table = TABLE_NAME.search(match["comment"] or "")
+            add(structs, match["name"], where, table and table.group(1), properties)
+    return structs, enums
+
+
+def add(found, name, where, *rest):
+    if name in found:
+        problems.append(f"{where}: {name} is already defined in {found[name][0]}. Two types with one name stop the build.")
+    found[name] = (where, *rest)
+
+
+def misfit(value, kind, limits, enums):
+    """What's wrong with a cell for a property of this type, or None."""
+    if kind in ("int32", "float"):
+        if not (WHOLE if kind == "int32" else NUMBER).match(value):
+            return "should be a whole number, because the property is an int32" if kind == "int32" else "should be a number"
+        if not limits.get("ClampMin", float("-inf")) <= float(value) <= limits.get("ClampMax", float("inf")):
+            return f"is outside the property's limits ({', '.join(f'{k} {v:g}' for k, v in limits.items())})"
+    elif kind == "bool":
+        if value not in ("True", "False"):
+            return "should be True or False"
+    elif kind.startswith("E"):
+        if value not in enums[kind][1]:
+            return f"isn't one of {kind}'s words: {', '.join(enums[kind][1])}"
+    elif kind == "FName":
+        if not value or value != value.strip():
+            return "should be a name, or None"
+    elif kind.startswith("TSoftObjectPtr<"):
+        if value != "None" and not ASSET_PATH.match(value):
+            return "should be an asset path such as /Game/FeloniousActivity/Audio/SW_Name.SW_Name, or None"
+    return None
+
+
+def check_table(name, struct, path, enums):
+    """Compares one table with its struct. Returns how many cells it read."""
+    where, _, properties = struct
+    with path.open(encoding="utf-8-sig", newline="") as f:
+        header, *rows = csv.reader(f)
+    table, columns = path.relative_to(ROOT).as_posix(), header[1:]
+    for column in columns:
+        if column not in properties:
+            near = difflib.get_close_matches(column, properties, 1)
+            problems.append(f"{table}: the column {column} isn't in {name} ({where})."
+                            + (f" Did you mean {near[0]}?" if near else " Add it to the struct."))
+    cells = 0
+    for prop, match in properties.items():
+        kind = match["type"]
+        if kind.startswith("E") and kind not in enums:
+            problems.append(f"{where}, {name}.{prop}: the enum {kind} isn't defined in the plugin or in Data/row-structs.md.")
+            continue
+        if kind not in ("int32", "float", "bool", "FName", "FText", "FString") and not kind.startswith(("E", "TSoftObjectPtr<")):
+            problems.append(f"{where}, {name}.{prop}: this check doesn't know the type {kind} yet. Add it to misfit().")
+            continue
+        if not match["start"] and (kind in ("int32", "float", "bool") or kind.startswith("E")):
+            problems.append(f"{where}, {name}.{prop}: needs a starting value, such as = 0.")
+        if prop not in columns:
+            problems.append(f"{table}: has no column {prop}, which {name} expects ({where}).")
+            continue
+        limits = {key: float(value) for key, value in CLAMP.findall(match["specifiers"])}
+        index = header.index(prop)
+        for row in rows:
+            cells += 1
+            value = row[index] if index < len(row) else ""
+            wrong = misfit(value, kind, limits, enums)
+            if wrong:
+                problems.append(f"{table}, row {row[0]}, {prop}: '{value}' {wrong}.")
+    return cells
+
+
+def check_guides(by_table, tables):
+    """The import tables people follow by hand, and the note for each table that can't be imported yet."""
+    readme, week_1, page = (p.read_text(encoding="utf-8") for p in (DATA / "README.md", WEEK_1, STRUCT_PAGE))
+    listed = [("Data/README.md", *pair) for pair in re.findall(r"^\| `(DT_\w+)` \| `(\w+)` \|", readme, re.M)]
+    listed += [("docs/guides/build-weeks/weeks-01-04.md", Path(file).stem, row_type.replace(" ", ""))
+               for file, row_type in re.findall(r"^\s*\| `([\w/]+\.csv)` \| ([\w ]+?) \|", week_1, re.M)]
+    if len(listed) < 20:
+        problems.append(f"Only {len(listed)} import table rows were found in the guides, so this check isn't seeing them.")
+    for guide, table, row_type in listed:
+        right = by_table.get(table)
+        if right != f"F{row_type}":
+            problems.append(f"{guide}: says to import {table} as {row_type}, but its struct is "
+                            f"{right[1:] if right else 'not written yet'}.")
+    for table, path in tables.items():
+        if table.startswith("DT_") and table not in by_table:
+            notes = path.parent / "README.md"
+            if table not in page and not (notes.exists() and table in notes.read_text(encoding="utf-8")):
+                problems.append(f"{path.relative_to(ROOT).as_posix()}: no row struct reads this table. "
+                                "Write one, or say in Data/row-structs.md that it's not needed yet.")
+
+
+def main():
+    structs, enums = read_code()
+    tables = {path.stem: path for path in sorted(DATA.rglob("*.csv"))}
+    if len(structs) < 10:
+        problems.append(f"Only {len(structs)} row structs were found, so this check isn't seeing the C++ files.")
+    by_table, cells = {}, 0
+    for name, struct in structs.items():
+        where, table, _ = struct
+        if not table:
+            problems.append(f"{where}, {name}: its comment should name its table, such as \"One row of DT_Customers\".")
+        elif table not in tables:
+            problems.append(f"{where}, {name}: reads {table}, but there is no {table}.csv under Data/.")
+        elif table in by_table:
+            problems.append(f"{where}, {name}: {by_table[table]} already reads {table}.")
+        else:
+            by_table[table] = name
+            cells += check_table(name, struct, tables[table], enums)
+    check_guides(by_table, tables)
+
+    if problems:
+        for line in problems:
+            print(f"  ✗ {line}")
+        print(f"\nFound {len(problems)} place(s) where a data table and its C++ row struct don't fit.")
+        return 1
+    print(f"  ✓ Row structs: {len(by_table)} tables and {cells:,} cells fit the C++ that reads them. "
+          f"{len(tables) - len(by_table)} tables have no row struct yet.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
