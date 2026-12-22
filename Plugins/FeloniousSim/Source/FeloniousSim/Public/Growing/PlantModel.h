@@ -328,7 +328,8 @@ namespace PlantSim
 	// Moves a drying batch into a sealed jar. Jarring it too wet invites mold unless the jar is burped.
 	void MoveToJar(FBatch& Batch);
 
-	// Opens a jar for a moment to let damp air out.
+	// Opens a jar for a moment to let damp air out. Opening it over and over never dries the buds
+	// faster than hanging them would have, so a jar can save a damp batch but can't skip the drying.
 	void Burp(FBatch& Batch, const FRules& Rules);
 
 	// How damp the air in the jar is, 0 to 1.
