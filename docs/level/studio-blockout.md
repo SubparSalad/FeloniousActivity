@@ -146,7 +146,7 @@ You build this once and then only ever look at it from inside. So it has the wal
 
 **8. Look out through the chain.** This is what the hallway is for, so check it from where a player stands. The picture below is at night, so make it night first.
 
-1. Click `Sun` in the Outliner and type `10` in Rotation's second box, its Pitch. Write down what was there before. If `Window_Light` is on, set its **Intensity** to `0`.
+1. Click `Sun` in the Outliner. Write down the number in Rotation's second box, its Pitch, then type `10` there. If `Window_Light` is on, write down its **Intensity** and set it to `0`.
 2. Click `FrontDoor` in the Outliner and type `8.4` in Rotation's third box. That's as far as the chain lets it open. If you've done build week 2, the door is `BP_FrontDoor`: add 8.4 to its third box instead. Its chain turns with it here, which is fine for this check.
 3. Put in a stand-in visitor: **Quick Add → Shapes → Cylinder**, Location `-205`, `-330`, `88`, Scale `0.44`, `0.44`, `1.76`.
 4. In **Place Actors**, type `camera` and drag a **Camera Actor** into the level. Give it Location `-114`, `-188`, `165` and Rotation `0`, `-8`, `-123`.
