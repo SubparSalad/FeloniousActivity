@@ -1,5 +1,5 @@
 // Gear that wears out, quits and gets fixed at home with parts from the pawn shop. Demo
-// version 5. Run with: bash Tools/test-sim.sh
+// version 5, and the trim scissors from version 4. Run with: bash Tools/test-sim.sh
 //
 // Most checks read their numbers from the data tables, so retuning a number only fails a
 // test when it breaks a promise of the design: a repair is cheaper than new, and it
@@ -61,7 +61,8 @@ namespace
 		return SimTest::FCraftData::Number(Crafts().Equipment, Row, Column);
 	}
 
-	constexpr int FirstVersion = 5; // the demo version gear starts to wear in
+	constexpr int FirstVersion = 5;    // the demo version gear starts to wear in
+	constexpr int ScissorsVersion = 4; // the trim scissors get sticky one version sooner
 
 	// A fan with round numbers: ten days, no luck, half its air at the end, signs in its last fifth.
 	FWear TestFan()
@@ -377,6 +378,129 @@ SIM_TEST("gear: a repair is Engineering practice once, through the Gear.Repaired
 }
 
 // ---------------------------------------------------------------------------
+// Sticky scissors (C9, demo version 4)
+
+namespace
+{
+	constexpr const char* Scissors = "TrimKit";
+
+	CraftSim::FRules DemoRules()
+	{
+		return Crafts().RulesFor("Demo", "Demo");
+	}
+
+	// One plant trimmed the way the game does it: the craft feels the scissors, then the plant leaves its resin.
+	// Hands is the share of clean cuts.
+	CraftSim::FCraftResult TrimPlant(FGear& Kit, const FWear& Wear, float Hands)
+	{
+		const CraftSim::FCraftResult Result =
+			CraftSim::Craft(Crafts().Recipe("Trim_Hand"), DemoRules(), CraftSim::FCrafter{}, &Hands, 1, 0.f, EffectShare(Kit, Wear));
+		Use(Kit, Wear);
+		return Result;
+	}
+
+	// Cleaning is a craft of its own. Wiped is how much of the resin comes off.
+	CraftSim::FCraftResult Clean(float Wiped)
+	{
+		return CraftSim::Craft(Crafts().Recipe("Clean_TrimKit"), DemoRules(), CraftSim::FCrafter{}, &Wiped, 1, 0.f);
+	}
+
+	// The report card of the same buds, trimmed to a finish.
+	PlantSim::FQuality CardFor(float TrimFinish)
+	{
+		PlantSim::FBatch Batch;
+		Batch.DryGrams = 20.f;
+		Batch.PotencyPercent = 18.f;
+		Batch.Care = 0.8f;
+		Batch.TrimQuality = TrimFinish;
+		return PlantSim::GradeBatch(Batch, Plants().RulesRow("Demo"));
+	}
+}
+
+SIM_TEST("scissors: ten plants without a clean make the same hands trim worse and worse, and a good clean brings it all back")
+{
+	const FWear Wear = Gears().In(Scissors, ScissorsVersion);
+	constexpr float Hands = 0.8f;
+	FGear Kit;
+	const float First = TrimPlant(Kit, Wear, Hands).Finish;
+	EXPECT_TRUE(ShowsSigns(Kit, Wear), "one plant is enough to see it, because the demo only has a few");
+	float Last = First;
+	for (int Plant = 2; Plant <= 10; ++Plant)
+	{
+		const float Finish = TrimPlant(Kit, Wear, Hands).Finish;
+		EXPECT_LE(Finish, Last, "plant " + std::to_string(Plant) + " comes out no better than the one before");
+		Last = Finish;
+	}
+	EXPECT_LT(Last, First - 0.2f, "the tenth trim is clearly worse than the first");
+	EXPECT_LT(CardFor(Last).Look, CardFor(First).Look - 5.f, "and the buds show it");
+	EXPECT_TRUE(CardFor(Last).WeightGrams == CardFor(First).WeightGrams && CardFor(Last).Potency == CardFor(First).Potency,
+		"sticky scissors cost looks, never weight or strength");
+
+	EXPECT_TRUE(Repair(Kit, Wear, Clean(1.f)), "the clean takes");
+	EXPECT_TRUE(!ShowsSigns(Kit, Wear) && !CanRepair(Kit, Wear), "nothing is left to wipe off");
+	EXPECT_TRUE(TrimPlant(Kit, Wear, Hands).Finish == First, "the next trim is as good as the very first");
+}
+
+SIM_TEST("scissors: hands still matter more than the tool: careful cuts on the worst scissors beat casual ones on clean scissors")
+{
+	const FWear Wear = Gears().In(Scissors, ScissorsVersion);
+	FGear Sticky, Fresh;
+	Use(Sticky, Wear, 1000);
+	EXPECT_TRUE(!HasFailed(Sticky, Wear), "scissors never quit");
+	EXPECT_GT(TrimPlant(Sticky, Wear, 0.95f).Finish, TrimPlant(Fresh, Wear, 0.75f).Finish, "careful against casual");
+}
+
+SIM_TEST("scissors: cleaning is one quick wipe that needs only the scissors, and a lazy one helps less but never hurts")
+{
+	const FWear Wear = Gears().In(Scissors, ScissorsVersion);
+	const SimTest::FCraftRecipeRow& Row = Crafts().Recipes.at("Clean_TrimKit");
+	EXPECT_TRUE(Row.Inputs[0] == Scissors && Row.Output == Scissors, "the same pair comes back");
+	EXPECT_TRUE(Row.Recipe.StepCount == 1 && Row.Recipe.Steps[0].HazardBeyond == 0.f, "one step, and nothing can go wrong");
+	EXPECT_LT(Row.Recipe.WorkMinutes, 0.5f * Crafts().Recipe("Trim_Hand").WorkMinutes, "far quicker than a trim");
+	CraftSim::FCraftContext AtTheTable;
+	AtTheTable.bKnowsRecipe = CraftSim::Knows({}, SimTest::LoadLearningData(DataFolder()).In(ScissorsVersion), "Clean_TrimKit");
+	AtTheTable.bAtStation = AtTheTable.bHasTool = true;
+	AtTheTable.InputsOnHand[0] = 1.f;
+	EXPECT_TRUE(CraftSim::CheckCanCraft(Row.Recipe, AtTheTable) == CraftSim::ECraftCheck::Ok, "nothing to buy");
+
+	float Last = 0.f;
+	for (const float Wiped : { 0.f, 0.6f, 1.f })
+	{
+		FGear Kit;
+		Use(Kit, Wear, 1000);
+		EXPECT_TRUE(Repair(Kit, Wear, Clean(Wiped)), "even a lazy wipe takes something off");
+		EXPECT_GT(Kit.Condition, Last, "wiping off " + SimTest::Num(Wiped));
+		Last = Kit.Condition;
+	}
+	FGear Used;
+	Used.Condition = 0.9f;
+	EXPECT_TRUE(!Repair(Used, Wear, Clean(0.f)) && Used.Condition == 0.9f, "a lazy wipe of nearly clean scissors changes nothing");
+	FGear Fresh;
+	EXPECT_TRUE(!Repair(Fresh, Wear, Clean(1.f)), "and clean ones can't be wiped for practice");
+}
+
+SIM_TEST("scissors: before demo version 4 they never get sticky, there is no cleaning, and every trim is the same to the last bit")
+{
+	EXPECT_TRUE(Gears().Wear.at(Scissors).Version == ScissorsVersion && Crafts().Recipes.at("Clean_TrimKit").Version == ScissorsVersion,
+		"the wear and the clean arrive together");
+	const CraftSim::FRecipe& Trim = Crafts().Recipe("Trim_Hand");
+	for (int Version = 1; Version < ScissorsVersion; ++Version)
+	{
+		const FWear Wear = Gears().In(Scissors, Version);
+		FGear Kit;
+		for (int Plant = 0; Plant <= 40; ++Plant)
+		{
+			const float Hands = static_cast<float>(Plant) / 40.f;
+			const CraftSim::FCraftResult With = TrimPlant(Kit, Wear, Hands);
+			const CraftSim::FCraftResult Without = CraftSim::Craft(Trim, DemoRules(), CraftSim::FCrafter{}, &Hands, 1, 0.f);
+			EXPECT_TRUE(With.Finish == Without.Finish && With.XpGained == Without.XpGained && With.WorkMinutes == Without.WorkMinutes,
+				"version " + std::to_string(Version) + ", hands " + SimTest::Num(Hands));
+		}
+		EXPECT_TRUE(Same(Kit, FGear{}), "forty plants leave no mark in version " + std::to_string(Version));
+	}
+}
+
+// ---------------------------------------------------------------------------
 // What broken gear does to the grow
 
 namespace
@@ -470,7 +594,7 @@ SIM_TEST("gear: a worn filter lets the smell back into the hallway bit by bit, a
 	EXPECT_GT(Hallway(Kit), New, "but not like new");
 }
 
-SIM_TEST("gear: before demo version 5 nothing wears out, and two weeks of growing and heat play exactly the same as without it")
+SIM_TEST("gear: nothing wears out before its row's version, and before demo version 5 two weeks of growing and heat play exactly the same as without it")
 {
 	const FGrowRun Before = PlayGrow(0);
 	for (int Version = 1; Version < FirstVersion; ++Version)
@@ -479,6 +603,10 @@ SIM_TEST("gear: before demo version 5 nothing wears out, and two weeks of growin
 		EXPECT_TRUE(SameRun(PlayGrow(Version), Before), Where + "the same plant, lamp and heat, to the last bit");
 		for (const auto& [Name, Row] : Gears().Wear)
 		{
+			if (Version >= Row.Version)
+			{
+				continue; // the scissors, in version 4
+			}
 			const FWear Wear = WearInVersion(Row, Version);
 			CraftSim::FRandom Random = CraftSim::SeededRandom(5);
 			const std::uint32_t Untouched = Random.State;

@@ -163,14 +163,14 @@ namespace CraftSim
 		return Reveal;
 	}
 
-	float WindowMultiplier(const FRules& Rules, EControl Control, int Level, float Steadiness)
+	float WindowMultiplier(const FRules& Rules, EControl Control, int Level, float Steadiness, float ToolShare)
 	{
 		if (IsMeasured(Control))
 		{
 			return 1.f;
 		}
 		const float Skill = 1.f + Positive(Rules.WindowBonusPerLevel) * static_cast<float>(Level > 0 ? Level : 0);
-		return Positive(Rules.WindowScale) * Skill * Clamp01(Steadiness);
+		return Positive(Rules.WindowScale) * Skill * Clamp01(Steadiness) * Clamp01(ToolShare);
 	}
 
 	float WorkMinutesAt(const FRecipe& Recipe, const FRules& Rules, int Level)
@@ -225,7 +225,7 @@ namespace CraftSim
 	}
 
 	FCraftResult Craft(const FRecipe& Recipe, const FRules& Rules, const FCrafter& Crafter,
-		const float* Values, int ValueCount, float OrderGrams)
+		const float* Values, int ValueCount, float OrderGrams, float ToolShare)
 	{
 		FCraftResult Result;
 		const int Level = SkillLevelOf(Crafter, Rules, Recipe.Skill);
@@ -239,7 +239,7 @@ namespace CraftSim
 		{
 			const FStep& Step = Recipe.Steps[Index];
 			const float Value = (Values != nullptr && Index < ValueCount) ? Values[Index] : 0.f;
-			const float Stretch = WindowMultiplier(Rules, Step.Control, Level, Crafter.Steadiness);
+			const float Stretch = WindowMultiplier(Rules, Step.Control, Level, Crafter.Steadiness, ToolShare);
 			const FStepResult StepResult = ScoreStep(Step, Value, TargetFor(Step, OrderGrams), Stretch);
 			Result.Steps[Index] = StepResult;
 			if (StepResult.bHazard)

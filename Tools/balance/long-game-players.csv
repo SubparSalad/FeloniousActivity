@@ -1,0 +1,7 @@
+Player,Name,Description,WorkHours,WaterBelow,GearTo,DoorPerDay,Undercover,QuietAtHeat,Filters,Drives,CoverTimes,TillTimes,RivalAnswer,WagePercent,MaxCustomers,PriceTimes,OffMap,Lawyer,GramsShort,FrontVisits,LightLeak,TrashShare
+careful,Careful,"Keeps it quiet: filters on every tent, few callers, a clean car, honest books and no quarrel with anyone.",10,0.35,12,3,0,15,1,Careful,1,1,Small,100,40,1,0,1,0,1,0,0
+steady,Steady,"An ordinary player who grows the business at a sensible pace and backs off when people start to talk.",10,0.3,48,5,0.5,30,1,Ordinary,1,1,Tax,100,120,1,1,1,0,1,0.2,0.2
+hustler,Hustler,"Chases every dollar: every customer, every address, every hire, and no to every rival.",14,0.3,240,8,1,50,1,Ordinary,1.5,1.2,No,100,400,1,1,1,0,1,0.3,0.3
+grower,Grower,"Would rather be with the plants. Few customers, most of the crop sold by weight.",12,0.4,240,3,0,20,1,Careful,1,1,Small,100,30,1,1,1,0,0,0,0
+careless,Careless,"Never reads the room: no filters, short bags, bags on the car seat, and money straight to the bank.",10,0.12,48,12,1,1000,0,Careless,4,3,No,100,120,1.2,1,0,0.3,0,0.5,1
+casual,Casual,"Plays for the evening: a few hours of work a day, the regulars, and nothing bigger than the house.",5,0.25,6,4,0.5,25,1,Ordinary,1,1,Small,100,25,1,0,0,0,0,0.2,0.3

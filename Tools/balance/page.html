@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Version one balance</title>
-<meta name="claude:search" content="An interactive balance dashboard for a game's first week. Pick one of the game's numbers, such as rent, starting cash, price per gram, plant yield or grow speed, and a grid shows what each value does for five kinds of simulated player: money left after rent, the first sale's timing, the harvest and idle time. A second number can be changed at the same time. Like a tuning sheet or a what-if table.">
+<meta name="claude:search" content="An interactive balance dashboard for a game's first week. Pick one of the game's numbers, such as rent, starting cash, price per gram, plant yield or grow speed, and a grid shows what each value does for five kinds of simulated player: money left after rent, the first sale's timing, the harvest and idle time. A second number can be changed at the same time. Below it, a line chart, a table and a what-if picker follow six players through eleven months of the whole game. Like a tuning sheet or a what-if table.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
@@ -81,6 +81,26 @@ dt{color:var(--muted)}
 dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
 .was{color:var(--muted);font-size:13px}
 .up{color:var(--good)}.down{color:var(--neg)}
+.long{border-top:1px solid var(--line);
+  --s0:light-dark(#257de0,#338ced);--s1:light-dark(#f47230,#e76624);--s2:light-dark(#00b894,#00a888);
+  --s3:light-dark(#f2a600,#d28e05);--s4:light-dark(#ee7fac,#e24d8b);--s5:light-dark(#008a17,#0aac23)}
+.long .chips{margin-top:14px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;list-style:none;margin:8px 0;padding:0;font-size:14px}
+.legend i,.tip i{display:inline-block;width:16px;height:3px;border-radius:2px;vertical-align:4px;margin-right:6px}
+.chart{position:relative;touch-action:pan-y;border-radius:8px}
+.chart:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.chart svg{display:block;width:100%;overflow:visible}
+.chart text{fill:var(--muted);font-size:13px;font-family:Barlow,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.tip{position:absolute;top:0;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:14px;box-shadow:0 4px 14px rgb(0 0 0/.16);white-space:nowrap}
+.tip p{margin:0 0 2px;color:var(--muted)}
+.tip div b{display:inline-block;min-width:60px;font-variant-numeric:tabular-nums}
+details.table{margin-top:10px}
+details.table summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:600;font-size:15px}
+.plain{border-spacing:0;min-width:100%;font-size:15px}
+.plain th,.plain td{padding:7px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+.plain thead th{color:var(--muted);font-size:14px;vertical-align:bottom}
+.plain th:first-child{text-align:left;position:sticky;left:0;background:var(--card)}
+.plain small{display:block;color:var(--muted);font-size:13px}
 .foot{background:var(--card);border-top:1px solid var(--line);font-size:15px}
 .foot li{margin:4px 0}
 code{font-size:14px;overflow-wrap:anywhere}
@@ -133,6 +153,33 @@ pre{overflow-x:auto;background:var(--bg);padding:10px;border-radius:8px;font-siz
     </div>
   </section>
 
+  <section class="band long" id="long" hidden>
+    <div class="wrap">
+      <h2>The long game</h2>
+      <p>Six other simulated players each play eleven months of the whole game: selling, crew, rivals, police and money washing. Later systems are partly design numbers and guesses, so trust the shape and not the last digit.</p>
+      <div class="chips scroll" id="long-shows" role="group" aria-label="What the chart shows"></div>
+      <div class="panel">
+        <h3 id="long-title"></h3>
+        <p class="about" id="long-sub"></p>
+        <ul class="legend" id="long-legend"></ul>
+        <div class="chart" id="long-chart" tabindex="0" role="img" aria-describedby="long-sub"></div>
+        <details class="table"><summary>The same numbers in a table</summary><div class="scroll"><table class="plain" id="long-table"></table></div></details>
+      </div>
+      <div class="panel">
+        <h3>When each player reaches a rung</h3>
+        <p class="about">In-game day, and real hours of play, when at least half of the playthroughs got there.</p>
+        <div class="scroll"><table class="plain" id="long-rungs"></table></div>
+      </div>
+      <div class="panel">
+        <h3>What if…</h3>
+        <div class="row"><label for="long-try">Change</label><select id="long-try"></select></div>
+        <p class="about" id="long-means"></p>
+        <div class="scroll"><table class="plain" id="long-tries"></table></div>
+        <p class="key">Over eleven months, each compared with the same playthroughs as the tables stand. Kept is sales minus everything spent on the business, before any clean money from a front.</p>
+      </div>
+    </div>
+  </section>
+
   <footer class="band foot" id="how">
     <div class="wrap">
       <h2>How these numbers are made</h2>
@@ -140,7 +187,7 @@ pre{overflow-x:auto;background:var(--bg);padding:10px;border-radius:8px;font-siz
       <p>Tuning is the designer's call. This page only shows what a number does. To try numbers yourself on the PC, from the repository folder:</p>
       <pre>bash Tools/balance-sweep.sh
 bash Tools/balance-sweep.sh --try GrowSpeed=24 --try FirstText=4</pre>
-      <p>The first plays everything again and writes <code>docs/balance/week-one.md</code> and this page. The second tries one mix of numbers and prints the difference. Neither changes a table. Once a number looks right, change it in its table, run <code>bash Tools/test-sim.sh</code>, and play it in the editor.</p>
+      <p>The first plays everything again and writes <code>docs/balance/week-one.md</code> and this page. The second tries one mix of numbers and prints the difference. Neither changes a table. The long game is made by <code>bash Tools/long-game.sh</code>, and <code>docs/balance/long-game.md</code> explains what it found. Once a number looks right, change it in its table, run <code>bash Tools/test-sim.sh</code>, and play it in the editor.</p>
       <h3>The players</h3>
       <ul id="who"></ul>
     </div>
@@ -149,6 +196,7 @@ bash Tools/balance-sweep.sh --try GrowSpeed=24 --try FirstText=4</pre>
 
 <script>
 const SWEEP = /*SWEEP_DATA*/null;
+const LONG = /*LONG_GAME*/null;
 </script>
 <script>
 {
@@ -455,6 +503,144 @@ const SWEEP = /*SWEEP_DATA*/null;
 
   const hot = window.claude?.hot;
   if (hot?.ready) hot.ready(d => boot(d && Object.keys(d).length ? d : null)); else boot(hot?.data ?? null);
+}
+</script>
+<script>
+// The long game (docs/balance/long-game.json, made by Tools/long-game.sh).
+if (LONG) {
+  const $ = id => document.getElementById(id);
+  const make = (tag, text, parent) => { const e = document.createElement(tag); if (text != null) e.textContent = text; parent?.append(e); return e; };
+  const svg = (tag, set, parent) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const k in set) e.setAttribute(k, set[k]); parent?.append(e); return e; };
+  const money = v => (v < 0 ? "−$" : "$") + Math.abs(Math.round(v)).toLocaleString("en-US");
+  const plain = v => Math.round(v).toLocaleString("en-US");
+  const field = name => LONG.week_fields.indexOf(name);
+  const SHOWS = [
+    { name: "Weekly sales", of: w => w[field("street")] + w[field("off_map")], as: money, about: "Typical money from sales in each week, in town and by weight." },
+    { name: "Cash in hand", of: w => w[field("cash")], as: money, about: "Typical street cash at the end of each week. Clean money in the bank isn't in it." },
+    { name: "Customers", of: w => w[field("customers")], as: plain, about: "Typical number of people who buy from them." },
+    { name: "Plants", of: w => w[field("plants")], as: plain, about: "Typical number of plants they have room and lamps for." },
+    { name: "Case file", of: w => w[field("case")], as: plain, about: "Typical points in the case the police are building. An arrest warrant can come at 50, and a search needs 50 at one address." },
+  ];
+  const RUNGS = { Corner: "The door", Delivery: "On the road", Supplier: "Supplier", Operator: "Operator", Boss: "Boss", WayOut: "The way out" };
+  const players = LONG.players, now = LONG.results.now, same = LONG.results.same_games;
+  let show = 0, at = -1;
+
+  const head = (table, first, cells) => {
+    table.textContent = "";
+    const row = make("tr", null, make("thead", null, table));
+    make("th", first, row).scope = "col";
+    cells.forEach(c => { make("th", c, row).scope = "col"; });
+    return make("tbody", null, table);
+  };
+  const line = (body, first, cells) => {
+    const row = make("tr", null, body);
+    make("th", first, row).scope = "row";
+    cells.forEach(([value, under]) => { const cell = make("td", value, row); if (under) make("small", under, cell); });
+  };
+  const when = day => day == null ? ["never"] : ["day " + Math.round(day), Math.round(day * LONG.hours_per_day) + " h"];
+
+  function niceTop(v) {
+    const step = 10 ** Math.floor(Math.log10(Math.max(1, v)));
+    return [1, 2, 4, 5, 10].map(x => x * step).find(x => x >= v);
+  }
+
+  let geo = null;
+  function draw() {
+    const S = SHOWS[show], box = $("long-chart"), width = Math.max(260, box.clientWidth), height = 280;
+    const left = 52, right = 10, top = 10, bottom = 28;
+    const series = players.map(p => now[p.id].weeks.map(S.of)), weeks = series[0].length;
+    const most = niceTop(Math.max(...series.flat()));
+    const x = i => left + (width - left - right) * i / (weeks - 1), y = v => height - bottom - (height - top - bottom) * Math.max(0, v) / most;
+    geo = { S, series, weeks, x, y, width };
+    [...$("long-shows").children].forEach((b, i) => b.setAttribute("aria-pressed", i === show));
+    $("long-title").textContent = S.name;
+    $("long-sub").textContent = S.about;
+    box.setAttribute("aria-label", S.name + " over " + weeks + " weeks for six players. The table below has the numbers.");
+    box.textContent = "";
+    const art = svg("svg", { viewBox: `0 0 ${width} ${height}`, height, "aria-hidden": "true" }, box);
+    for (let i = 0; i <= 4; i++) {
+      const v = most * i / 4;
+      svg("line", { x1: left, x2: width - right, y1: y(v), y2: y(v), style: "stroke:var(--line)" }, art);
+      svg("text", { x: left - 8, y: y(v) + 4, "text-anchor": "end" }, art).textContent = (S.as === money ? "$" : "") + (v && most >= 4000 ? v / 1000 + "k" : +v.toFixed(1));
+    }
+    for (let m = 1; m * 4 <= weeks; m += width < 520 ? 2 : 1) {
+      svg("text", { x: x(m * 4 - 1), y: height - 8, "text-anchor": m * 4 > weeks - 2 ? "end" : "middle" }, art).textContent = m === 1 ? "month 1" : m;
+    }
+    series.forEach((values, p) => svg("polyline", { points: values.map((v, i) => x(i).toFixed(1) + "," + y(v).toFixed(1)).join(" "), fill: "none", "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round", style: `stroke:var(--s${p})` }, art));
+    geo.cross = svg("line", { y1: top, y2: height - bottom, style: "stroke:var(--muted);display:none" }, art);
+    geo.dots = series.map((_, p) => svg("circle", { r: 4, style: `fill:var(--s${p});stroke:var(--card);stroke-width:2;display:none` }, art));
+    geo.tip = make("div", null, box);
+    geo.tip.className = "tip";
+    geo.tip.hidden = true;
+    if (at >= 0) point(at);
+
+    const months = [];
+    for (let w = 3; w < weeks; w += 4) months.push(w);
+    const body = head($("long-table"), "Player", months.map((_, i) => "Month " + (i + 1)));
+    players.forEach((p, k) => line(body, p.name, months.map(w => [S.as(series[k][w])])));
+  }
+
+  function point(week) {
+    at = week;
+    const off = week < 0 ? "none" : "";
+    geo.cross.style.display = off;
+    geo.dots.forEach(d => { d.style.display = off; });
+    geo.tip.hidden = week < 0;
+    if (week < 0) return;
+    const px = geo.x(week);
+    geo.cross.setAttribute("x1", px);
+    geo.cross.setAttribute("x2", px);
+    geo.dots.forEach((d, p) => { d.setAttribute("cx", px); d.setAttribute("cy", geo.y(geo.series[p][week])); });
+    geo.tip.textContent = "";
+    make("p", "Week " + (week + 1) + ", " + Math.round((week + 1) * 7 * LONG.hours_per_day) + " real hours in", geo.tip);
+    players.map((p, k) => k).sort((a, b) => geo.series[b][week] - geo.series[a][week]).forEach(k => {
+      const row = make("div", null, geo.tip);
+      make("i", null, row).style.background = `var(--s${k})`;
+      make("b", geo.S.as(geo.series[k][week]), row);
+      row.append(" " + players[k].name);
+    });
+    const wide = geo.tip.offsetWidth;
+    geo.tip.style.left = Math.max(0, px + 14 + wide > geo.width ? px - 14 - wide : px + 14) + "px";
+  }
+
+  function tries() {
+    const id = $("long-try").value, one = LONG.tries.find(t => t.id === id), got = LONG.results[id];
+    $("long-means").textContent = one.means;
+    const body = head($("long-tries"), "Player", ["Sales", "Kept", "Has a car", "First front", "Ever searched"]);
+    players.forEach(p => {
+      const a = same[p.id], b = got[p.id];
+      const cell = (value, was) => [value[0] + (value[1] ? ", " + value[1] : ""), "now " + was[0]];
+      line(body, p.name, [cell([money(b.sales)], [money(a.sales)]), cell([money(b.profit)], [money(a.profit)]),
+        cell(when(b.rungs.Delivery.day), when(a.rungs.Delivery.day)), cell(when(b.front), when(a.front)),
+        cell([b.searched_pct + "%"], [a.searched_pct + "%"])]);
+    });
+  }
+
+  $("long").hidden = false;
+  SHOWS.forEach((s, i) => { const b = make("button", s.name, $("long-shows")); b.className = "chip"; b.type = "button"; b.addEventListener("click", () => { show = i; draw(); }); });
+  players.forEach((p, k) => { const li = make("li", null, $("long-legend")); make("i", null, li).style.background = `var(--s${k})`; li.append(p.name); li.title = p.about; });
+  const rungs = head($("long-rungs"), "Rung", ["Plan", ...players.map(p => p.name)]);
+  LONG.rung_names.forEach((r, i) => { if (RUNGS[r]) line(rungs, RUNGS[r], [when(LONG.rung_targets[i]), ...players.map(p => when(now[p.id].rungs[r].day))]); });
+  [["Off", "Switch off"], ["Lever", "Move a number"], ["What-if", "Ask a question"]].forEach(([kind, title]) => {
+    const group = make("optgroup", null, $("long-try"));
+    group.label = title;
+    LONG.tries.filter(t => t.kind === kind).forEach(t => { make("option", (kind === "Off" ? "No " + t.name.charAt(0).toLowerCase() + t.name.slice(1) : t.name), group).value = t.id; });
+  });
+  $("long-try").value = LONG.tries.some(t => t.id === "CheapOunce") ? "CheapOunce" : LONG.tries[0].id;
+  $("long-try").addEventListener("change", tries);
+  const chart = $("long-chart");
+  const nearest = e => Math.max(0, Math.min(geo.weeks - 1, Math.round((e.clientX - chart.getBoundingClientRect().left - geo.x(0)) / (geo.x(1) - geo.x(0)))));
+  chart.addEventListener("pointermove", e => point(nearest(e)));
+  chart.addEventListener("pointerdown", e => point(nearest(e)));
+  chart.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") point(-1); });
+  chart.addEventListener("keydown", e => {
+    const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    if (step) { e.preventDefault(); point(Math.max(0, Math.min(geo.weeks - 1, (at < 0 ? 0 : at + step)))); }
+    if (e.key === "Escape") point(-1);
+  });
+  new ResizeObserver(() => { if (geo?.width !== Math.max(260, chart.clientWidth)) draw(); }).observe(chart);
+  draw();
+  tries();
 }
 </script>
 </body>

@@ -1,0 +1,30 @@
+Try,Kind,Name,Changes,Means
+NoSkills,Off,Skills,UseSkills=0,Nobody gets better at anything.
+NoReferrals,Off,Referrals,UseReferrals=0,Regulars never introduce a friend.
+NoShopAround,Off,Strangers shopping around,UseShopAround=0,Only referrals bring customers and nobody drifts away. This is how the selling code works today.
+NoRivals,Off,Rival crews,UseRivals=0,No warnings and no moves and no block upkeep.
+NoPolice,Off,The case file,UsePolice=0,No case and no warrants. A stop on the road can still find something.
+NoHeat,Off,Heat,UseHeat=0,No neighbors and no smell and no power bill record.
+NoFronts,Off,Fronts,UseFronts=0,Nothing to wash money through.
+NoCrew,Off,Crew,UseCrew=0,You do everything yourself.
+NoOffMap,Off,Off-map buyers,UseOffMap=0,The town is the only market.
+NoGrades,Off,Grades,UseGrades=0,Every bag sells at the Good price.
+NoDayWork,Off,Honest day work,UseDayWork=0,No honest work to fall back on when the rent is short.
+FrontOnTerms,Lever,The first front for $1500 down,FrontDown=1500,The front business design's terms: half of each week after tax goes to the seller until she is paid.
+MoreCover,Lever,Cover of $3000 a month,table:Money/DT_MoneyRules|Standard|BaseCoverPerMonthUSD=3000,More cash can be banked before anyone asks.
+TermsAndCover,Lever,Both of those together,FrontDown=1500;table:Money/DT_MoneyRules|Standard|BaseCoverPerMonthUSD=3000,$1500 down and $3000 of Cover a month.
+FasterWord,Lever,Word travels twice as fast,table:Rivals/DT_TurfRules|Update2|ShopAroundPercentPerDay=12,Twice as many people try somebody new each day.
+CheapHouse,Lever,The house for $1000,table:Progression/DT_Unlocks|Home_House|CostUSD=1000,Half the price of the move from the apartment.
+StrongerRecords,Lever,Power bills and smell say more,table:Law/DT_CaseFeeds|PowerBillSpike|StrengthPerUnit=4;table:Law/DT_CaseEvidence|UtilityRecords|MaxStrength=30;table:Law/DT_CaseFeeds|SmellLeak|StrengthPerUnit=1;table:Law/DT_CaseEvidence|SmellComplaint|MaxStrength=30,A big grow could reach a search warrant without anybody selling to the officer.
+CheapOunce,Lever,The Plumber's ounce for $120,table:Core/DT_GameRules|FullDemo|ContactOuncePriceUSD=120,Bought product leaves enough to live on in the first month.
+CheapCar,Lever,The car for $800,table:Progression/DT_Unlocks|Car_Private|CostUSD=800,Deliveries start sooner.
+QuickerStart,Lever,Ounce $120 and car $800 and faster word,table:Core/DT_GameRules|FullDemo|ContactOuncePriceUSD=120;table:Progression/DT_Unlocks|Car_Private|CostUSD=800;table:Rivals/DT_TurfRules|Update2|ShopAroundPercentPerDay=12,Three nudges at once to the first two months.
+StartAndFront,Lever,That start with the front on terms and $3000 of Cover,FrontDown=1500;table:Core/DT_GameRules|FullDemo|ContactOuncePriceUSD=120;table:Progression/DT_Unlocks|Car_Private|CostUSD=800;table:Rivals/DT_TurfRules|Update2|ShopAroundPercentPerDay=12;table:Money/DT_MoneyRules|Standard|BaseCoverPerMonthUSD=3000,The first five levers worth trying at once.
+RunnersOnly,Lever,Runners but no growers or trimmers,HireGrowers=0;HireTrimmers=0,Which hired hands pay for themselves.
+DollarWage,What-if,Crew on $1 a shift,player:WagePercent=1,What issue 95 allows today.
+HigherPrice,What-if,Prices 40% up,player:PriceTimes=1.4,Asks $14 a gram for Good bud instead of $10.
+SmallOffMap,What-if,Off-map ceiling $5000,OffMapCeiling=5000,The truck stop's appetite is a guess. This is a small one.
+BigOffMap,What-if,Off-map ceiling $80000,OffMapCeiling=80000,And this is a big one.
+LowerPrice,What-if,Prices 10% down,player:PriceTimes=0.9,Asks $9 a gram for Good bud instead of $10.
+SlightlyHigherPrice,What-if,Prices 15% up,player:PriceTimes=1.15,Asks $11.50 a gram for Good bud instead of $10.
+SlowPlants,What-if,Plants take three times as long,PlantMinutes=9,How long a plant takes to look after is a guess. This shows how much the answer leans on it.

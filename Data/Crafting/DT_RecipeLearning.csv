@@ -3,6 +3,7 @@ Trim_Hand_Start,1,Trim_Hand,Start,None,None,"One of the two recipes you start th
 Bag_Zip_Start,1,Bag_Zip,Start,None,None,"The other one."
 FloorStash_Board,2,Build_FloorStash,Room,Room.Floorboard.Opened,None,"The board by the bed creaks. Lift it once and you know what the gap is good for (#116)."
 Mylar_Plumber,4,Bag_Mylar,Person,Contact.Plumber.SmellProofBags,Plumber,"The Plumber shows you by text, once you've picked up the bags (#266). Same way in as Mylar_Plumber in DT_Unlocks."
+CleanScissors_Start,4,Clean_TrimKit,Start,None,None,"Anyone can wipe a pair of scissors. Noticing they need it is the hard part (C9)."
 Noodles_HotPlate,5,Cook_Noodles,Start,None,None,"The hot plate is in the studio from version 5 and brings its meals with it (#168)."
 Timer_Start,5,Repair_Timer,Start,None,None,"Anyone can open it up and have a go. How well it goes is the hard part."
 ClipFan_Start,5,Repair_ClipFan,Start,None,None,"As Timer_Start."

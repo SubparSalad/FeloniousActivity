@@ -1,4 +1,5 @@
-// How gear wears out, quits and gets fixed at home, in plain C++. Demo version 5.
+// How gear wears out, quits and gets fixed at home, in plain C++. Demo version 5,
+// and the trim scissors from version 4.
 //
 // One number for every piece of gear the player owns: its Condition, from 1 (as new)
 // to 0 (worn out). Running it or using it wears it down. On the way it shows signs,
