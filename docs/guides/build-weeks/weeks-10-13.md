@@ -42,7 +42,7 @@ Version one leaves drying and curing out on purpose: the `VersionOne` row of `DT
 ### Part 2: The tray and the scissors
 
 1. Drag `SM_TrimTray.glb`, `SM_TrimScissors.glb` and `SM_Bud.glb` from `SourceArt/Growing/` into `Growing/`. Add box collision to the tray and the scissors. `SM_TrimPile.glb`, from the same folder, is the heap of cut leaves for the tray: scale it up as you trim.
-2. **The scissors** are a holdable item, like the can: right-click the holdable base class from week 3 → **Create Child Blueprint Class**, `BP_TrimScissors`, with `SM_TrimScissors` as its mesh.
+2. **The scissors** are a holdable item, like the can: right-click the holdable base class from week 3 → **Create Child Blueprint Class**, `BP_TrimScissors`, with `SM_TrimScissors` as its mesh. To make them open and shut on every cut, use the two halves and `Curve_Scissors_Snip` instead ([how](../../animation/README.md#the-other-motions)).
 3. **The tray:** make `BP_TrimTray` (Actor, **Replicates**). Components: `Tray` (Static Mesh, `SM_TrimTray`, as root), `Buds` (an **Instanced Static Mesh** with `SM_Bud`, attached to `Tray`), and **Product Batch** (click **Add**, search `Product Batch`).
 4. **On the clock:** as with the plant in week 5, on BeginPlay → **Switch Has Authority → Authority** → bind the Game Clock's **On Hour Passed** to a custom event that calls Product Batch's **Advance Game Hours** `1`. Nothing changes in version one, where buds come off dry, but version 4's drying will work without touching this.
 5. **Draw the buds** in a function `DrawBuds` with a **Product Batch View** input, called from **Event BeginPlay** with Product Batch's **Get View** and from Product Batch's **On View Changed** (every PC), for the same reason as the plant's `DrawPlant`. Inside: **Break Product Batch View** → **Weight Grams**. **Clear Instances** on `Buds`, then add one instance per 2 g, scattered on the tray: a **For Loop** from 1 to (Weight Grams ÷ 2, rounded), each **Add Instance** at a random spot within the tray (**Random Float in Range** for X between -15 and 15 and Y between -10 and 10, Z 2). The 2 g per bud is how it's drawn, nothing more.
@@ -112,6 +112,7 @@ Claude builds the logic; you dress it and lay it out.
 5. **`BP_Baggie`:** dress it with `SM_Baggie_Filled`. Its `Graybox_Label` slot is the label. Put a **Text Render** on the label showing the bag size for now, such as `Eighth`; next week adds the name. Never the true weight, and never whether it's light: the customer finds that out at the door.
 6. Put the scale on the table next to the tray, and the starter pack of baggies beside it. `SM_BaggieBox` is that pack. Put `BP_StashJar`, with `SM_StashJar` as its mesh and `SM_StashJar_Fill` for the buds inside, in the closet at the `StashJar` row of the [studio layout](../../level/studio-layout.md#placement-table).
 7. Delete week 7's test keys **1**, **2** and **3** from `BP_Player`: the station uses those keys for bag sizes.
+8. **Optional, for feel:** buds that [drop onto the pan](../../animation/README.md#the-lamp-trimming-and-weighing-weeks-9-to-12) with `Curve_Bud_Drop`, and a number that hunts before it settles with `Curve_Scale_Settle`. Only the number on the screen hunts. What the bag gets is the server's reading.
 
 ### Part 3: Make three bags
 

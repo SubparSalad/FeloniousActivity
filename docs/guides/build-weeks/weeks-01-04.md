@@ -199,6 +199,8 @@ This one is all yours, in Blueprints. A door is a Blueprint job in CLAUDE.md.
 2. Place it on the closet floor at the `Pot` row's place in the [studio layout](../../level/studio-layout.md#placement-table), 265, 175, 0: centered in the closet, under the lamp's hook.
 3. **The closet door:** right-click `BP_FrontDoor` → **Create Child Blueprint Class**, name it `BP_ClosetDoor`, open it, hide the `Chain` component and untick **bChained**. Scale `Door` to the closet's 90 cm opening, and place it with the `Closet_Door` row of the [studio layout](../../level/studio-layout.md#placement-table). A child Blueprint reuses everything you built, which is why it's worth knowing. The run should start with this door ajar, so the lamp's light is the first thing the player sees ([the first frame](../../first-ten-minutes.md#the-first-frame)): ask Claude how to start it part open without changing how E works.
 
+**Optional, for feel:** once both doors work, commit, then [put a motion on them](../../animation/README.md#put-a-motion-on-a-door-step-by-step). The front door bounces back off its chain, the chain turns with it, and the closet swings slower. The page has every click, and it's a good first lesson in curves.
+
 ### Part 5: Walk everything
 
 1. Play, and walk into every wall, corner and piece of furniture. Jump onto the mattress and the table. Walk in and out of the closet.
@@ -258,6 +260,8 @@ The first month made `IA_Interact` on E. Using what you hold and adjusting get t
    > Build week 3, on a branch called `mcp/pick-up-and-use`. Extend the Interact ability, following docs/ui/README.md screen 1 and the request checks in docs/multiplayer.md. E with something in hand puts it down where I'm looking, on the table, shelf or floor, upright, never inside anything; E on a BPI_Usable target still sends "Interact", with the held item. IA_UseHeld (left mouse) while holding something and looking at a BPI_Usable target sends "UseHeld"; keeping it held sends "HoldUse" every quarter of a second with the seconds since the last call, timed by the server itself (never a number from my PC, and never more than a quarter of a second at a time), so pouring can use it in week 8. Holding E on a target whose prompt asks for a hold sends "HoldInteract" once the hold time is up, for the jar and the mattress later. IA_Adjust sends "AdjustUp" or "AdjustDown", never a number. Make the watering can a child of a holdable item base class in Interaction, so the seed packet, scissors and bags can reuse it. Reach, put-down distance and the hold time stay in data. Explain what my PC sends and what the server checks.
 
 2. Read Claude's answer about what your PC sends. You should be able to say it back in one sentence, such as *"my PC says 'use what I'm holding on that pot'; the server checks I'm close and can see it, then does it"*. Notice that your PC never says *how long* you held the button, or how far to move something: the server times and steps it itself. If a player's PC could say "I poured for 1000 seconds", or send a broken number, one cheat could ruin a pot for good.
+
+**Optional, for feel:** what you pick up can travel to your hand in a fifth of a second instead of jumping there, with [`Curve_Item_ToHand`](../../animation/README.md#the-other-motions).
 
 ### Part 4: The room's HUD
 
