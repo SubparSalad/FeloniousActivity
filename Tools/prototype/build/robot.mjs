@@ -8,6 +8,7 @@
 //       JavaScript build, and writes its answers (.js).
 //   node robot.mjs report <built folder> <out folder>     has the playtest report's build play the
 //       simulated players' weeks (.log), and report on those and on the robot's (.log.report).
+//       It also takes each apart into the steps the page walks through (.log.steps).
 //
 // Tools/test-prototype.sh runs it. The robot sees what a player sees, except where its style
 // says otherwise, and rolls its own dice, so the same week always sends the same lines.
@@ -343,8 +344,10 @@ if (started !== realpathSync(fileURLToPath(import.meta.url))) {
     writeFileSync(join(out, `${player}.log`), (await replay(['--example', player, 'week.log'], [])).read('week.log'));
   }
   for (const file of readdirSync(out).filter((name) => name.endsWith('.log'))) {
-    const log = readFileSync(join(out, file), 'utf8');
-    writeFileSync(join(out, `${file}.report`), (await replay([file], [[file, log]], numbersOf(join(out, file.replace(/\.log$/, ''))))).text);
+    const files = [[file, readFileSync(join(out, file), 'utf8')]];
+    const changes = numbersOf(join(out, file.replace(/\.log$/, '')));
+    writeFileSync(join(out, `${file}.report`), (await replay([file], files, changes)).text);
+    writeFileSync(join(out, `${file}.steps`), (await replay(['--steps', file], files, changes)).text);
   }
 } else {
   console.error('Usage: node robot.mjs play|answer|report <built folder> <out folder>');

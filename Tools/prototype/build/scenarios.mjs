@@ -809,20 +809,22 @@ scenarios['The numbers behind a copied save stay inside their sliders, and junk 
   }
 };
 
+// Four days with a sale on the first, by the game's numbers or others. Gives the sitting's id.
+function playFourDays(numbers) {
+  const order = firstOrder(7, numbers);
+  plant();
+  send(`accept ${order.id}`);
+  weigh(order.package);
+  send('seal');
+  until(() => view.door.knocking, 'the knock');
+  for (const command of ['door open', `offer ${newestBag()}`, 'sleep']) send(command);
+  for (let day = 2; day <= 4; day += 1) { send('wake'); pour(1); tendLampUntil(20); send('sleep'); }
+  return core.logs().at(-1).id;
+}
+
 scenarios['The report plays every run by its own numbers, and says which they were'] = async () => {
-  const play = (numbers) => {
-    const order = firstOrder(7, numbers);
-    plant();
-    send(`accept ${order.id}`);
-    weigh(order.package);
-    send('seal');
-    until(() => view.door.knocking, 'the knock');
-    for (const command of ['door open', `offer ${newestBag()}`, 'sleep']) send(command);
-    for (let day = 2; day <= 4; day += 1) { send('wake'); pour(1); tendLampUntil(20); send('sleep'); }
-    return core.logs().at(-1).id;
-  };
-  const own = play({});
-  const other = play({ Rent: 200, AskingPrice: 9, GrowSpeed: 28 });
+  const own = playFourDays({});
+  const other = playFourDays({ Rent: 200, AskingPrice: 9, GrowSpeed: 28 });
   const agrees = (text) => (text.match(/the same plant, bags and cash as in the game/g) || []).length;
   const alone = await core.report([own]);
   same([agrees(alone), /Played by/.test(alone)], [1, false], 'the report on a run by the game\'s own numbers');
@@ -831,6 +833,22 @@ scenarios['The report plays every run by its own numbers, and says which they we
   for (const line of ['Played by the game\'s own numbers', 'Played by other numbers', ...core.numbersText({ Rent: 200, AskingPrice: 9, GrowSpeed: 28 }).split('\n')]) {
     check(both.includes(`${line}\n`), `the report says "${line}"`);
   }
+};
+
+scenarios['Every run can be stepped through and copied out, with the numbers it was played by'] = async () => {
+  const changes = { Rent: 200, AskingPrice: 9, GrowSpeed: 28 };
+  const own = playFourDays({});
+  const other = playFourDays(changes);
+  const words = core.numbersText(changes).split('\n');
+  for (const [id, told] of [[own, []], [other, words]]) {
+    const steps = await core.steps(id);
+    same([steps.played, steps.differences, steps.numbers], [true, 0, told], 'the steps of a run');
+    check(steps.steps.length > 50, `the run has ${steps.steps.length} steps`);
+  }
+  const log = (id) => core.logs().find((entry) => entry.id === id).text;
+  same(core.exportLog(own), log(own), 'the log of a run by the game\'s own numbers');
+  same(core.exportLog(other), ['# numbers Rent=200 AskingPrice=9 GrowSpeed=28', ...words.map((line) => `# ${line}`), log(other)].join('\n'), 'the log of a run by other numbers');
+  same([core.exportLog('none'), await core.steps('none')], ['', null], 'a run that isn\'t there');
 };
 
 // ---- Play them all

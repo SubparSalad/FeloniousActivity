@@ -14,6 +14,8 @@
 #      through a sale.
 #   4. The simulated players of Tools/test-sim.sh play a week in the page's playtest report and
 #      in the PC's. The logs and the reports have to match, byte for byte, on the robot's logs too.
+#   5. The page that walks through a playtest says what the log says, in the right order and with
+#      the right marks, on every one of those logs.
 #
 # Two things can make the last digit of a number differ between builds:
 #   - The compiler may join "multiply, then add" into one step, if it is set up for newer
@@ -133,9 +135,16 @@ for Player in careful casual careless impatient pushy; do
   same "the $Player simulated player's week" "$BUILD_DIR/$Player.log" "$Player.log"
 done
 for Log in *.log; do
-  SIM_REPO_ROOT="$(tables_for "${Log%.log}")" "$PC/replay" "$Log" >"$BUILD_DIR/$Log.report" 2>&1
+  Tables="$(tables_for "${Log%.log}")"
+  SIM_REPO_ROOT="$Tables" "$PC/replay" "$Log" >"$BUILD_DIR/$Log.report" 2>&1
   same "the report on $Log" "$BUILD_DIR/$Log.report" "$Log.report"
+  SIM_REPO_ROOT="$Tables" "$PC/replay" --steps "$Log" >"$BUILD_DIR/$Log.steps" 2>&1
+  same "the same log, step by step" "$BUILD_DIR/$Log.steps" "$Log.steps"
 done
+
+echo
+echo "The page that walks through a playtest:"
+"$NODE" "$REPO_ROOT/Tools/playtest/walk/walk.test.mjs" "$WEB" *.log.steps || FAILED=$((FAILED + 1))
 
 echo
 if [[ $FAILED -gt 0 ]]; then

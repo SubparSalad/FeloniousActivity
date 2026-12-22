@@ -67,6 +67,8 @@ else
   echo "The touch screens aren't in this branch yet, so this is the game without a page."
 fi
 cp "$CORE"/*.js "$MADE"/*.mjs "$OUT/"
+# The page that walks through a playtest, which the PC's report uses too.
+cp "$REPO_ROOT/Tools/playtest/walk/walk.js" "$REPO_ROOT/Tools/playtest/walk/walk.css" "$OUT/"
 echo
 echo "Built $OUT:"
 (cd "$OUT" && du -h --apparent-size -- *.mjs core.js numbers.js | sed 's/^/  /')

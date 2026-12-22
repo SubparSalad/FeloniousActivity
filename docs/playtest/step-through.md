@@ -6,7 +6,31 @@ Use the report to see **that** day 2 was slow, and this to see **why**.
 
 > **What has been tried.** On 22 December 2026 the page was opened in Chromium at phone and desktop size with the network switched off, on 14 whole logs and 68 damaged or odd ones, and every moment was clicked through. The logs came from robots and simulated players, never from a person yet. The clicks in Dolphin and Kate haven't been tried on CachyOS. If you see something different, tell Claude and fix this page together.
 
-## See one now
+## On your phone, from the browser version
+
+The [browser prototype](../../Tools/prototype/README.md) keeps a log of every run you play in it, on that phone. You can step through one right there.
+
+1. While you play, tap the pause button in the top right corner. Or stay on the title screen, where **New run** is.
+2. Tap **Playtest report**.
+3. Under **Step through a run**, tap the box below **Which one** and choose a run. The newest is already chosen, and **sliders** after the time means you played it with [other numbers](../../Tools/prototype/README.md#try-a-different-number). The phone keeps your last 20.
+4. Tap **Step through it**. It takes a second or two.
+
+**You should see:** a colored strip, and a list that starts with **Stuck, idle or lost**. [Read the page](#read-the-page) says what it all means. **Close** goes back to the report, and **Done** goes back to where you were.
+
+### Get a log out of the phone
+
+You only need this to look at a run on the PC, or to show it to Claude.
+
+1. On the same screen, choose the run and tap **Copy the log**. The button says **Copied**. If it says **Selected. Copy it by hand**, hold your finger on the marked text and tap **Copy**.
+2. Paste it somewhere you can open on both the phone and the PC, such as a note or an email to yourself: hold your finger in the empty note and tap **Paste**. It's a few hundred lines of code-like text. That's right.
+3. On the PC, open that note. Click in it, then press **Ctrl+A** and **Ctrl+C** to copy everything.
+4. Open **Kate**, the text editor: press the **Meta** key (the Windows key), type `Kate`, press **Enter**. Press **Ctrl+V**.
+5. Check the top. The first line has to begin with `0` and have `Session.Started` in it, or begin with `# numbers` if you had moved the sliders. Delete anything above it. The lines that begin with `#` belong to the log: they say which numbers you played by, and the PC then plays it by those too.
+6. Press **Ctrl+S**. Go to the folder `Dev`, then `Playtests` (make it with **New Folder** if it isn't there), type the name `P1.log` and press **Enter**.
+
+Then go on with [Step through a real run](#step-through-a-real-run). To show it to Claude instead, paste the log into a chat and say *"step through this run with me"*.
+
+## On your PC: see one now
 
 You don't need a log of your own, or Unreal. A simulated player can make one.
 
@@ -31,7 +55,7 @@ If no browser opens, the last line in the terminal says where the page is. Hold 
 
 ## Step through a real run
 
-You need the run's log, a file such as `F1.log`. [Start a log](session-log.md#start-a-log) says where the game puts it. Keep logs in `~/Dev/Playtests/`, never in the project folder.
+You need the run's log, a file such as `F1.log`. [Start a log](session-log.md#start-a-log) says where the game puts it, and [above](#get-a-log-out-of-the-phone) is how to get one from the browser version. Keep logs in `~/Dev/Playtests/`, never in the project folder.
 
 1. Open the terminal and go to the project, as in steps 1 and 2 above.
 2. Type this, with a space at the end, but don't press Enter yet:
@@ -91,11 +115,12 @@ If the marks come too soon or too late for you, change the times in `Tools/playt
 
 | The page says | What to do |
 | --- | --- |
-| *This log can't be played again* | The page says why. Usually the first lines are missing: copy the whole file again. A log needs its first line, which begins with `0` and has `Session.Started` in it |
+| *This log can't be played again* | The page says why. Usually the first lines are missing: copy the whole log again. A log needs its first line, which begins with `0` and has `Session.Started` in it. If you sent it to yourself by email, the mail program may have broken its long lines in two: try a note instead |
 | *The replay and the game disagree from one point on* | A table in `Data/` changed after they played, or the game forgot to log something. Everything before that point is right, and so are their actions and the times after it. To play it with the tables of the build they played, see [when the replay disagrees](session-log.md#when-the-replay-disagrees), and add `--walk` to that command |
+| *Played by other numbers* | Nothing is wrong. The run was played with the sliders of the browser version moved, and the page says which. Everything on it goes by those numbers |
 | *The log stops in the middle of a line* | The game closed suddenly, or the end of the file wasn't copied. Everything up to there is on the page |
 | *Left out* | Lines it couldn't read. The rest still counts |
 
 ## Privacy
 
-The page is made on your PC from the log, and holds what the log holds: a label such as `F1`, never a name, and nothing anybody typed. It loads nothing and sends nothing, and it tells the browser to refuse if anything in it ever tried. It's still a record of a person, so treat `F1.walk.html` like `F1.log`: keep it in `~/Dev/Playtests/`, and delete both if they ask ([privacy](session-log.md#privacy)).
+The page is made on your own phone or PC from the log, and holds what the log holds: a label such as `F1`, never a name, and nothing anybody typed. It loads nothing and sends nothing, and it tells the browser to refuse if anything in it ever tried. It's still a record of a person, so treat `F1.walk.html` like `F1.log`: keep it in `~/Dev/Playtests/`, and delete both if they ask ([privacy](session-log.md#privacy)).

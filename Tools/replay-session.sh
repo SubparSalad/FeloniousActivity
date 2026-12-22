@@ -109,18 +109,23 @@ for Pid in "${PIDS[@]}"; do
 done
 "$CXX" "${OBJECTS[@]}" "$BUILD_DIR/ReplaySession.o" -o "$BUILD_DIR/replay-session"
 
+# page_parts <a scratch folder of tables>: what --walk needs there besides the tables.
+page_parts() {
+  mkdir -p "$1/Tools/playtest" "$1/Tools/prototype/web"
+  cp -r "$REPO_ROOT/Tools/playtest/." "$1/Tools/playtest/"
+  cp "$REPO_ROOT/Tools/prototype/web/plant.js" "$1/Tools/prototype/web/" # the drawing of the plant
+}
+
 # The tables of an older commit, in a scratch copy, so the real ones never change.
 DATA_ROOT="$REPO_ROOT"
 if [[ -n "$TABLES" ]]; then
   DATA_ROOT="$BUILD_DIR/older"
-  mkdir -p "$DATA_ROOT/Tools"
+  mkdir -p "$DATA_ROOT"
   if ! git -C "$REPO_ROOT" archive "$TABLES" Data | tar -x -C "$DATA_ROOT"; then
     echo "Can't read the data tables of commit $TABLES" >&2
     exit 2
   fi
-  cp -r "$REPO_ROOT/Tools/playtest" "$DATA_ROOT/Tools/playtest"
-  mkdir -p "$DATA_ROOT/Tools/prototype/web" # where --walk finds the drawing of the plant
-  cp "$REPO_ROOT/Tools/prototype/web/plant.js" "$DATA_ROOT/Tools/prototype/web/"
+  page_parts "$DATA_ROOT"
 fi
 
 export SIM_REPO_ROOT="$DATA_ROOT"
@@ -130,15 +135,65 @@ if [[ -n "$EXAMPLE" ]]; then
 fi
 echo >&2
 
+# A run from the browser prototype can be played by other numbers than the game's. The first line
+# of its log then says which, such as "# numbers Rent=200", and here it's played by those too.
+NUMBERS=()       # what each log says, or "own" for the game's own numbers
+SETS=()          # the different ones, in the order the logs bring them
+declare -A ROOTS # and the folder with the tables of each
+for Log in "${LOGS[@]}"; do
+  Numbers="$(sed -n '1{s/\r$//;s/^# numbers //p;q}' "$Log")"
+  Numbers="${Numbers:-own}"
+  if [[ "$Numbers" != own && ! "$Numbers" =~ ^[A-Za-z]+=[0-9.]+(\ [A-Za-z]+=[0-9.]+)*$ ]]; then
+    echo "Can't read the numbers in the first line of $Log. It has to look like this: # numbers Rent=200 DayLength=20" >&2
+    exit 2
+  fi
+  NUMBERS+=("$Numbers")
+  if [[ -n "${ROOTS[$Numbers]:-}" ]]; then
+    continue
+  fi
+  SETS+=("$Numbers")
+  ROOTS[$Numbers]="$DATA_ROOT"
+  if [[ "$Numbers" != own ]]; then
+    ROOTS[$Numbers]="$BUILD_DIR/numbers-${#SETS[@]}"
+    read -r -a Changes <<<"$Numbers"
+    python3 "$REPO_ROOT/Tools/prototype/build/changed-tables.py" "${ROOTS[$Numbers]}" "${Changes[@]}" || exit 2
+    page_parts "${ROOTS[$Numbers]}"
+  fi
+done
+
+# The report. Runs that changed numbers are reported apart, under what they changed.
 if [[ $WALK -eq 0 ]]; then
-  "$BUILD_DIR/replay-session" "${LOGS[@]}"
-  exit
+  EXIT=0
+  for Set in "${SETS[@]}"; do
+    Alike=()
+    for Index in "${!LOGS[@]}"; do
+      if [[ "${NUMBERS[$Index]}" == "$Set" ]]; then
+        Alike+=("${LOGS[$Index]}")
+      fi
+    done
+    if [[ "$Set" != own ]]; then
+      echo "Played by other numbers"
+      sed -n '1d;/^# /!q;s/\r$//;s/^# //p' "${Alike[0]}"
+      echo
+    elif [[ ${#SETS[@]} -gt 1 ]]; then
+      echo "Played by the game's own numbers"
+      echo
+    fi
+    Status=0
+    SIM_REPO_ROOT="${ROOTS[$Set]}" "$BUILD_DIR/replay-session" "${Alike[@]}" || Status=$?
+    EXIT=$((Status > EXIT ? Status : EXIT))
+    if [[ "$Set" != "${SETS[-1]}" ]]; then
+      echo
+    fi
+  done
+  exit "$EXIT"
 fi
 
 # A page for each log.
 EXIT=0
 PAGES=()
-for Log in "${LOGS[@]}"; do
+for Index in "${!LOGS[@]}"; do
+  Log="${LOGS[$Index]}"
   Folder="$(realpath -s "$(dirname "$Log")")"
   Name="$(basename "$Log")"
   Page="$Folder/${Name%.*}.walk.html"
@@ -150,7 +205,7 @@ for Log in "${LOGS[@]}"; do
     Page="$REPO_ROOT/Saved/Playtest/example-$EXAMPLE.walk.html"
   fi
   Status=0
-  "$BUILD_DIR/replay-session" --walk "$Page" "$Log" || Status=$?
+  SIM_REPO_ROOT="${ROOTS[${NUMBERS[$Index]}]}" "$BUILD_DIR/replay-session" --walk "$Page" "$Log" || Status=$?
   if [[ $Status -gt 1 ]]; then
     exit "$Status"
   elif [[ $Status -eq 1 ]]; then
