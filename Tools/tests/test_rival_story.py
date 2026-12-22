@@ -4,6 +4,7 @@ Run them from anywhere:  python3 -m unittest discover -s Tools/tests
 """
 
 import re
+import shutil
 import unittest
 from collections import defaultdict
 
@@ -80,6 +81,9 @@ class RivalCrews(StoryWorkshop):
         self.assertIn('"Rival.Crew.Folded"', rules)
         (self.root / "Plugins").unlink()        # that's a link to the real folder, so the changed file goes in a folder of its own
         (self.root / rival.RULES).parent.mkdir(parents=True)
+        case_file = story.caught_story.CASE_CODE.relative_to(REPO)      # the arrest story reads its signs from here, and has to be fine first
+        (self.root / case_file).parent.mkdir(parents=True)
+        shutil.copy(REPO / case_file, self.root / case_file)
         (self.root / rival.RULES).write_text(rules.replace('"Rival.Crew.Folded"', '"Rival.Crew.Finished"'), encoding="utf-8")
         self.assert_says("Rival.Crew.Folded comes from Rival.Crew.Folded, and the rules send no such event")
 
