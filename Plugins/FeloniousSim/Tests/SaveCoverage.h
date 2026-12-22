@@ -15,6 +15,7 @@
 
 #include "Saving/SaveStore.h"
 
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
@@ -626,9 +627,44 @@ namespace SimTest
 
 	// ---- Damage ----
 
+	// The bytes of a section without one of its values: the first field with this number, inside
+	// the first with the number before it, and so on. The same bytes if there is none.
+	inline SaveSim::FBytes WithoutField(const SaveSim::FBytes& Payload, std::vector<std::uint16_t> Path)
+	{
+		// Each field is a number in two bytes, a type in one and a length in four, then its value.
+		SaveSim::FBytes Out;
+		bool bFound = false;
+		for (std::size_t At = 0; At + 7 <= Payload.size();)
+		{
+			const auto Byte = [&Payload, At](std::size_t Index) { return static_cast<std::uint32_t>(Payload[At + Index]); };
+			const std::uint32_t Length = Byte(3) | (Byte(4) << 8) | (Byte(5) << 16) | (Byte(6) << 24);
+			const std::size_t End = std::min(Payload.size(), At + 7 + Length);
+			const auto Begin = Payload.begin();
+			const SaveSim::FBytes Field(Begin + static_cast<std::ptrdiff_t>(At), Begin + static_cast<std::ptrdiff_t>(End));
+			const bool bThis = !bFound && (Byte(0) | (Byte(1) << 8)) == Path[0];
+			bFound = bFound || bThis;
+			if (!bThis)
+			{
+				Out.insert(Out.end(), Field.begin(), Field.end());
+			}
+			else if (Path.size() > 1)
+			{
+				const SaveSim::FBytes Inner = WithoutField(SaveSim::FBytes(Field.begin() + 7, Field.end()), std::vector<std::uint16_t>(Path.begin() + 1, Path.end()));
+				Out.insert(Out.end(), Field.begin(), Field.begin() + 3);
+				for (int Shift = 0; Shift < 32; Shift += 8)
+				{
+					Out.push_back(static_cast<std::uint8_t>(Inner.size() >> Shift));
+				}
+				Out.insert(Out.end(), Inner.begin(), Inner.end());
+			}
+			At = End;
+		}
+		return Out;
+	}
+
 	// Cuts a section short at every length and flips bytes in it Rounds times, and hands each
 	// to Try, which reads it and gives back what is wrong with what it read, or nothing.
-	// Returns the first thing found, or nothing. OutLoaded counts the copies that still loaded.
+	// Returns the first thing found, or nothing.
 	template <typename TTry>
 	std::string TryDamagedCopies(const SaveSim::FSection& Saved, int Rounds, TTry&& Try)
 	{

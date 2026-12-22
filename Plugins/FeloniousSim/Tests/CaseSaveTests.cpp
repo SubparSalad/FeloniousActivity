@@ -76,6 +76,7 @@ SIM_TEST("case save: a case with broken numbers is refused, and what was loaded 
 	Refused("evidence that isn't worth a number", [](FCase& Case) { Case.Items[0].Strength = NotANumber; });
 	Refused("endless evidence", [](FCase& Case) { Case.Items[1].Strength = std::numeric_limits<float>::infinity(); });
 	Refused("two items with one number", [](FCase& Case) { Case.Items[1].Id = Case.Items[0].Id; });
+	Refused("evidence that led to itself", [](FCase& Case) { Case.Items[4].LedBy = Case.Items[4].Id; });
 	Refused("cash too big to add up", [](FCase& Case) { Case.Items[1].Cents = TooMuch; });
 	Refused("grams that aren't a number", [](FCase& Case) { Case.Items[4].Grams = NotANumber; });
 	Refused("a clock from before the game", [](FCase& Case) { Case.Minute = -1; });

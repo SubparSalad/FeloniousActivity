@@ -99,6 +99,7 @@ SIM_TEST("crew save: a crew with broken numbers is refused, and what was loaded 
 	Refused("loyalty that isn't a number", [](FCrew& Crew) { Crew.Workers[0].Loyalty = NotANumber; });
 	Refused("endless practice", [](FCrew& Crew) { Crew.Workers[0].Xp = std::numeric_limits<float>::infinity(); });
 	Refused("wages below nothing", [](FCrew& Crew) { Crew.Workers[0].Wage = -1; });
+	Refused("a wage too big to pay for a week", [](FCrew& Crew) { Crew.Workers[0].Wage = 1'000'000'000'000'000; });
 	Refused("wages too big to add up", [](FCrew& Crew) { Crew.Workers[0].Due = TooMuch; });
 	Refused("a shift that starts at hour 30", [](FCrew& Crew) { Crew.Workers[0].ShiftStartHour = 30; });
 	Refused("police pressure that isn't a number", [](FCrew& Crew) { Crew.PolicePressure = NotANumber; });

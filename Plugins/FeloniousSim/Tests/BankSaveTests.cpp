@@ -111,5 +111,11 @@ SIM_TEST("bank save: money with broken numbers is refused, and what was loaded s
 	Refused("a front with a negative number of machines", [](FMoney& Money) { Money.Fronts[1].Machines = -3; });
 	Refused("a debt too big to add up", [](FMoney& Money) { Money.Fronts[0].Debt = TooMuch; });
 	Refused("a deposit of less than nothing", [](FMoney& Money) { Money.Deposits[0].Amount = -100; });
+	Refused("two deposits that are too much together", [](FMoney& Money)
+	{
+		Money.Deposits[0].Amount = 60'000'000'000'000'000;
+		Money.Deposits[1].Amount = 60'000'000'000'000'000;
+	});
+	Refused("books that should have closed already", [](FMoney& Money) { Money.NextBooksMinute = Money.Minute; });
 	Refused("a payment too big to add up", [](FMoney& Money) { Money.Payments[1].Amount = TooMuch; });
 }
