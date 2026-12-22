@@ -51,7 +51,7 @@ The **Done when** test in each [build week](../guides/build-weeks/README.md) say
 | 2 | The studio | Does the room say where to go first? | A glance | A screenshot from the mattress. *"What would you look at first in here?"* You want to hear "the closet" or "the light" |
 | 3 | Pick up and use | Is picking up the can pleasant the tenth time? | You, then your co-op friend | Pick it up and put it down ten times, cold. Then your friend does it as the client, with the **Bad** network profile |
 | 4 | Time | Can you feel the day going by? | You, a glance | Sit through one whole 15-minute day and write down when you first got bored. Then show a screenshot at noon and one at 8 p.m.: *"What time of day is it?"* |
-| 5 and 6 | The plant grows | Do the stages look different? | A glance | Five pictures of the stages, shuffled. *"Put these in order."* Two people out of two should get it right |
+| 5 and 6 | The plant grows | Do the stages look different? | A glance | Four pictures, shuffled: seedling, growing, flowering, ripe. *"Put these in order."* Two people out of two should get it right |
 | 7 | Plant health | Can someone see how it's doing? | A glance | Healthy, tired and sick side by side. *"Which one is doing well? What would you do about the others?"* |
 | 8 | Watering | Do they stop pouring in time? | Your co-op friend | Hand them the can: *"Water it."* Nothing else. Watch for the moment they stop, and ask why they stopped |
 | 9 | The lamp | **[Checkpoint A](#checkpoint-a-week-9)** | First-timer `A1` | 15 minutes, with the [session script](running-a-session.md). The first session with a [log](session-log.md) |

@@ -12,6 +12,7 @@ Verb_PickUpStashJar,1,Verb,Pick up stash jar,The small jar in the closet with re
 Verb_PickUpBag,1,Verb,Pick up bag,One sealed bag of product.
 Verb_FillPot,1,Verb,Fill pot,Holding the soil and looking at the pot.
 Verb_PlantSeed,1,Verb,Plant a seed,Holding the seed packet and looking at the pot.
+Verb_ClearPot,1,Verb,Clear it out,A pot with a dead plant in it. The soil stays for the next seed.
 Verb_FillCan,1,Verb,Fill can,Holding the watering can and looking at the tap.
 Verb_Pour,1,Verb,Pour,Holding the watering can and looking at the pot.
 Verb_LampHeight,1,Verb,Raise or lower,The lamp on its chain.
@@ -31,7 +32,7 @@ Reason_AlreadyPlanted,1,Reason,Already planted,Seeds at a pot with a plant in it
 Reason_NoSeeds,1,Reason,No seeds left,An empty seed packet at an empty pot.
 Reason_CanEmpty,1,Reason,The can is empty,Only if the can runs dry. Build week 8 leaves that out so far.
 Reason_CanFull,1,Reason,The can is full,At the tap. Only if the can runs dry.
-Reason_NothingPlanted,1,Reason,Nothing planted yet,Scissors at a pot with no plant.
+Reason_NothingPlanted,1,Reason,Nothing planted yet,Scissors or water at a pot with no plant.
 Reason_NotReadyToCut,1,Reason,Not ready to cut,Scissors at a plant with no buds yet.
 Reason_NeedsScissors,1,Reason,Needs the scissors,A ripe plant with no scissors in hand.
 Reason_TrayFull,1,Reason,The tray is still full,Scissors at a ripe plant while the last harvest is still on the tray.

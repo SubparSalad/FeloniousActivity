@@ -14,7 +14,7 @@ bash Tools/test-unreal.sh
 
 | What | Checks | How you run it | How long |
 | --- | --- | --- | --- |
-| **The simulation's tests** | The rules: how the plant grows, what a customer pays, what the save file holds. No Unreal needed | `bash Tools/test-sim.sh` | Under half a minute |
+| **The simulation's tests** | The rules: how the plant grows, what a customer pays, what the save file holds. No Unreal needed | `bash Tools/test-sim.sh` | A minute or two |
 | **Tests inside Unreal** (this page) | The joints between those rules and Unreal: the components, the imported tables, your Blueprints' settings and wires, a save that is written and loaded | `bash Tools/test-unreal.sh`, or **Tools → Test Automation** | A few minutes, mostly Unreal starting up |
 | **You, playing** | Whether it feels good, looks right and makes sense. Two players side by side | [Testing your work](testing-your-work.md) | As long as it takes |
 

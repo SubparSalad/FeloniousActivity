@@ -41,7 +41,9 @@ Every week has the same parts:
 
 Two plans sit behind every week, and the weeks follow them: the [screen design](../../ui/README.md) for every widget, key and caption, and the [multiplayer plan](../../multiplayer.md) for what the server keeps and what each player gets. For the screens, [Demo screens](../demo-screens/README.md) lists every piece to place, with each click spelled out. When a week and those plans disagree, the plans win: tell Claude, and fix the week in the same pull request.
 
-Two more pages add detail the weeks don't spell out in full. The [studio layout](../../level/studio-layout.md) has the measured place of every prop, and the [first ten minutes](../../first-ten-minutes.md#what-this-adds-to-the-build-order) lists what each feature needs so a new player can teach themselves the game, such as the soil that goes in before the seed, refilling the can at the sink, and the knock that repeats. Read your feature's row there before you start its week.
+Two more pages add detail the weeks don't spell out in full. The [studio layout](../../level/studio-layout.md) has the measured place of every prop, and the [first ten minutes](../../first-ten-minutes.md#what-this-adds-to-the-build-order) lists what each feature needs so a new player can teach themselves the game, such as the soil that goes in before the seed, the drip when the pot is full, and the knock that repeats. Read your feature's row there before you start its week.
+
+**When a Blueprint takes the place of a model.** In the first month you placed plain models in the room by hand: the door, the pot, the lamp, the scale and so on. The build weeks replace them one by one with Blueprints that do something. Each time you put a Blueprint in the room, use the place in the studio layout, and delete the hand-placed model of the same thing. Two of one thing in the same spot flicker, and the leftover one does nothing when you press E.
 
 ## Every feature's network check
 

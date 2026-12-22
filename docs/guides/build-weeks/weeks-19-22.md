@@ -71,13 +71,13 @@ The Economy component already does it, from the `Rent` row of `DT_Bills`: $160, 
 
 [Saving.md](../../../Plugins/FeloniousSim/Saving.md) explains it in plain words. The short version: every part of the game writes its own section as it changes (the pot every in-game hour, the jar on every sale) into a journal, so a crash loses seconds. Sleeping tidies everything into one file. A save that can't be read is never overwritten. And tuning numbers are never saved: they come from the data tables, so a balance change reaches old saves.
 
-The pot, the tray and the economy can already save themselves: each component has a **Save And Load** tick box. The clock, the product's name, the bags, the scale and the starter kit's seeds and baggies have their save sections written and tested, and this week connects them to the real props. The phone's texts and the lamp's notch still need sections of their own.
+The pot, the tray and the economy can already save themselves: each component has a **Save And Load** tick box. The clock, the product's name, the bags, the scale and the starter kit's seeds and baggies have their save sections written and tested, and this week connects them to the real props. The phone's texts, the lamp's notch and the soil in the pot still need sections of their own.
 
 ### Part 1: Ask Claude for the rest of the save
 
 1. Paste:
 
-   > Build weeks 20 and 21 of docs/guides/build-weeks. Follow Plugins/FeloniousSim/Saving.md and its rules. Connect the save sections that are already written to the real game: the clock (2), the product's name (20), the seed packet and the baggie pack (21), the sealed bags with their true weights and report cards (22) and the scale (23). Then add new sections for the phone log and the lamp's notch, each with its read and write functions, version, tests, and a new fixture folder. A sale must save cash in and bag out as one action. Then build sleeping as docs/multiplayer.md and docs/ui/README.md screen 8 describe it: holding E on BP_Mattress lies down; the night passes only when every player is lying down, and the screen says how many are; the server runs every skipped hour in order through midnight to wake-up, so the economy's day ends; the save is written; and every player sees WBP_DaySummary, filled once from the Day Ended event, with the two narrator lines the server picked (the money line, and the plant line from the pot's state at bedtime, in the orders screen 8 gives), and Saved shown once the save is written and Wake up waiting until then. Also the title screen from screen 9 (L_Title and WBP_TitleMenu, with Continue only when a save exists, read without loading the run) and the settings save from docs/settings-and-accessibility.md (SG_Settings in the slot Settings, kept apart from the run's save: a Map called Values from a setting's row name to its value as text, a Map called HintsSeen that counts first-use hints, and a Get Setting function on the game instance that falls back to DefaultValue in Data/UI/DT_Settings.csv). Make the widgets' parts work and leave their layout to me. Explain what's left for me.
+   > Build weeks 20 and 21 of docs/guides/build-weeks. Follow Plugins/FeloniousSim/Saving.md and its rules. Connect the save sections that are already written to the real game: the clock (2), the product's name (20), the seed packet and the baggie pack (21), the sealed bags with their true weights and report cards (22) and the scale (23). Then add new sections for the phone log, the lamp's notch and whether the pot has soil (bHasSoil on BP_Plant), each with its read and write functions, version, tests, and a new fixture folder. A sale must save cash in and bag out as one action. Then build sleeping as docs/multiplayer.md and docs/ui/README.md screen 8 describe it: holding E on BP_Mattress lies down; the night passes only when every player is lying down, and the screen says how many are; the server runs every skipped hour in order through midnight to wake-up, so the economy's day ends; the save is written; the host wakes at the Host start, facing the closet; and every player sees WBP_DaySummary, filled once from the Day Ended event, with the two narrator lines the server picked (the money line, and the plant line from the pot's state at bedtime, in the orders screen 8 gives), and Saved shown once the save is written and Wake up waiting until then. Anyone still up at 2 a.m. falls asleep where they stand, and the night runs the same way: add that hour to DT_GameRules as PassOutHour, with the struct and check-data.py in the same commit. Also the title screen from screen 9 (L_Title and WBP_TitleMenu, with Continue only when a save exists, read without loading the run) and the settings save from docs/settings-and-accessibility.md (SG_Settings in the slot Settings, kept apart from the run's save: a Map called Values from a setting's row name to its value as text, a Map called HintsSeen that counts first-use hints, and a Get Setting function on the game instance that falls back to DefaultValue in Data/UI/DT_Settings.csv). Make the widgets' parts work and leave their layout to me. Explain what's left for me.
 
 2. Expect this to take most of the first week. Read Claude's plan carefully: ask what happens if the power goes out during a sale, and during a night's sleep. Both answers should be "nothing is lost or doubled".
 
@@ -92,7 +92,7 @@ These steps are from [Saving.md](../../../Plugins/FeloniousSim/Saving.md#switch-
 
 ### Part 3: The mattress and the summary
 
-1. Make `BP_Mattress` in `Environment/Studio`: the mattress gray box from [session 13](../first-month/week-3.md#session-13-door-window-closet-and-furniture) as its mesh, and **BPI_Usable**. Claude's code does the sleeping; your **Get Use Prompt** returns **Verb** `Sleep` with **Action** `HoldInteract`, so the HUD shows a ring that fills while E is held. Replace the plain mattress box in `L_Studio` with it.
+1. Make `BP_Mattress` in `Environment/Studio`: the mattress gray box from [session 13](../first-month/week-3.md#session-13-door-window-closet-and-furniture) as its mesh, and **BPI_Usable**. Claude's code does the sleeping; your **Get Use Prompt** returns **Action** `HoldInteract`, so the HUD shows a ring that fills while E is held, and **Verb** `Sleep` from 10 p.m. (`NightStartHour` in `DT_GameRules`) until you wake (`WakeUpHour`), and `Sleep until morning` the rest of the day. So at 1 a.m. it still says `Sleep`. The two words teach that sleeping skips a quiet afternoon. Replace the plain mattress box in `L_Studio` with it.
 2. **Lay out `WBP_DaySummary`** from the [screen design's picture](../../ui/README.md#8-end-of-the-day), [piece by piece](../demo-screens/end-of-the-day.md), with the numbers in two cards. From the Economy View's **Last Day**: the day number, **Money In USD**, **Money Out USD** (rent counts as money out), **Bags Sold**, **Grams Sold**, **Orders Texted**, **Customers Lost** and **Cash At End USD**. From Claude's additions: the product left (bags on the table and grams on the tray). From the view: **Rent USD** and **Days Until Rent**, as seven dots for the week. At the top, two Narrator lines that fit the day, from the line picker (**Speaker** `Narrator`, **Channel** `Summary`). Claude's code picks the situations on the server; you lay out two text blocks and hide the second when it's empty. The **money line** is the first that fits, in this order:
 
    | Order | The day | Situation |
@@ -121,8 +121,9 @@ These steps are from [Saving.md](../../../Plugins/FeloniousSim/Saving.md#switch-
 
    At the bottom, **Saved** (shown once the save is written), **Wake up** (Enter or Space) and **Save and quit**. Fill it once, when it opens, and never update it while it's up.
 
-3. **Lay out `WBP_TitleMenu`** in `L_Title` from [screen 9](../../ui/README.md#9-title-screen), [piece by piece](../demo-screens/title.md): Continue (only with a save, with its day and cash), New run (which asks first when there's a save, with the safe answer focused), Settings and Quit. Point the eviction screen's **Quit to title** at it.
-   - **A line for save trouble.** Put a text block along the bottom of `WBP_TitleMenu` and of the pause menu, and fill it when the menu opens: **Get Game Instance Subsystem** (class **Save Game Subsystem**) → **Get Problem** → **To Text** → **Set Text**. It's empty while all is well. Without it a player never sees that their save has a problem, because the red text you see in the editor most likely isn't drawn in a build for players.
+3. **Lay out `WBP_TitleMenu`** in `L_Title` from [screen 9](../../ui/README.md#9-title-screen), [piece by piece](../demo-screens/title.md): Continue (only with a save, with its day and cash), New run (which asks first when there's a save, with the safe answer focused), Settings and Quit. Settings stays hidden until week 23. Point the eviction screen's **Quit to title** at it.
+   - **A line for save trouble.** `SaveTrouble` is already a piece of [the title screen](../demo-screens/title.md) and of [the pause menu](../demo-screens/pause.md). Ask Claude to fill both when the menu opens, from the Save Game Subsystem's **Get Problem** and **To Text**, and to show them only when there's a problem. Without it a player never sees that their save is in trouble, because the red text you see in the editor most likely isn't drawn in a build for players.
+   - **The pause menu.** Open `WBP_PauseMenu`. Click `SavedLine` and set **Visibility** to **Visible**. Click `QuitToTitle` and change its **Label** to `Quit to title`.
 4. **The first-time hints.** Do [part 2 of the small words](../../ui/screen-text.md#part-2-hints-and-item-lines-weeks-20-and-21): a second line on the prompt until you've used a key once, and a caption the first time you pick something up. Its part 3, a line while the studio loads, is optional.
 5. Version one's summary shows money, product and the plant line only. Heat and close calls join it in demo version 2.
 
@@ -133,6 +134,7 @@ From [Saving.md's test steps](../../../Plugins/FeloniousSim/Saving.md#test-it-in
 1. **Start fresh:** with the editor closed, delete the folder `Saved/SaveGames/Felonious` in the repository. Open the editor and Play: the pot is empty, the jar has $60, it's 7 a.m. on day 1.
 2. **Play a day:** plant, water, name a harvest if you have one, sell a bag. Before you sleep, write down: the day, the time, the plant's stage and height, the jar's cash, the tray's weight, each bag's true weight (all from the sim readout, in the server window), and the product's name.
 3. **Sleep:** hold E on the mattress. The screen fades, the summary shows the day, and **Saved** appears before **Wake up** works. Press **Wake up**: it's 7 a.m. the next day. The Output Log shows the save being written. On a day you let the pot dry out, the second line is the thirsty one; on a day the plant is fine, there's no second line.
+   Then stay up past 2 a.m. on another day: you fall asleep on the floor, and the summary says so first.
 4. **Quit and come back:** press **Stop**, then **Play**. Everything you wrote down should be exactly as you left it, a night's growth later. The Output Log shows `Save: loaded`.
 5. **Quit without sleeping:** play an hour, Stop, Play. Everything up to about the last in-game hour is still there.
 6. **The crash test:** while playing, in another terminal, `pkill -9 UnrealEditor`. Open the editor again and Play: at most the last in-game hour is lost, and the jar and the bags agree (no sale is half there).
@@ -159,6 +161,7 @@ From [Saving.md's test steps](../../../Plugins/FeloniousSim/Saving.md#test-it-in
 - [ ] After a day, a sleep and a quit, a fresh start of the editor shows the plant, jar, product, name and day exactly as you left them
 - [ ] The summary shows money in and out, bags sold, product left and days to rent, its money line fits the day, a dry plant gets the thirsty line, and **Saved** shows before **Wake up** works
 - [ ] With two players, the night passes only when both lie down, and both see the same summary
+- [ ] Staying up past 2 a.m. ends the day with the passed-out line
 - [ ] After **Save and quit** and a restart, **Continue** on the title screen brings back the same day
 - [ ] A hard crash loses at most the last in-game hour, and never doubles cash or product
 - [ ] Every save test in `bash Tools/test-sim.sh` passes
@@ -172,15 +175,15 @@ From [Saving.md's test steps](../../../Plugins/FeloniousSim/Saving.md#test-it-in
 
 *Idea #277.*
 
-**Goal:** placeholder sounds for the phone buzz, pouring, snipping, the scale, the bag seal, the knock and counting cash. Played with the sound off, the loop should feel flatter than with it on.
+**Goal:** placeholder sounds for the phone buzz, pouring, snipping, the scale, the bag seal, the knock and counting cash. Played with the sound off, the loop should feel flatter than with it on. At the end of the week, the room also nudges a new player who gets stuck.
 
 **Before you start:** weeks 20 and 21 are merged. Branch `mcp/sounds`.
 
 ### Part 1: Bring in the sounds
 
-The 30 placeholder sounds were made by `Tools/make-placeholder-sounds.py` and are listed in [SourceArt/README.md](../../../SourceArt/README.md#version-ones-asset-list), each with the feature it's for.
+The 49 placeholder sounds were made by `Tools/make-placeholder-sounds.py` and are listed in [SourceArt/README.md](../../../SourceArt/README.md#version-ones-asset-list): 30 for the main actions, each with the feature it's for, and 19 for [the first ten minutes](../../../SourceArt/README.md#sounds-for-the-first-ten-minutes).
 
-1. Drag each WAV from `SourceArt/` into the matching Content folder: `UI/` for the phone, `Growing/` for pouring and snipping, `Products/` for the scale and bags, `Environment/Studio/` for the knocks, `Economy/` for cash.
+1. Drag each WAV from `SourceArt/` into the matching Content folder: `UI/` for the phone, `Growing/` for the pot, the lamp's chain and snipping, `Products/` for the scale and bags, `Environment/Studio/` for the knocks and the doors, `Economy/` for cash, and `Characters/Player/` for the yawns.
 2. Click each one's play button in the Content Drawer. Each should start and end cleanly, and all should be about equally loud.
 3. Open `SW_PourWater_Loop` and tick **Looping**.
 4. **MetaSounds for sounds with takes,** so repeats don't grate (from [SourceArt/README.md](../../../SourceArt/README.md#importing-into-unreal)): right-click → **Audio → MetaSound Source**. Inside, add a **Random Get (WaveAsset:Array)** node holding the takes, feed it into a **Wave Player (Mono)**, and connect that to the output. Make one each:
@@ -194,6 +197,10 @@ The 30 placeholder sounds were made by `Tools/make-placeholder-sounds.py` and ar
    | `MS_Knock_Lenny`, `MS_Knock_Kai`, `MS_Knock_Nadia`, `MS_Knock_Generic` | each one's `_01` and `_02` |
    | `MS_CashTake` | `SW_CashTake_01`, `_02` |
    | `MS_CashCount` | `SW_CashCount_01` to `_03` |
+   | `MS_SeedPat` | `SW_SeedPat_01`, `_02` |
+   | `MS_LampChain` | `SW_LampChain_Notch_01`, `_02` |
+   | `MS_DoorRattle` | `SW_FrontDoor_Rattle_01`, `_02` |
+   | `MS_Yawn` | `SW_Yawn_01`, `_02` |
 
 5. **Sound from where it happens:** right-click → **Audio → Sound Attenuation**, `ATT_Room`, with a falloff of about 800 cm, so a knock sounds like it's at the door. Set it on each MetaSound.
 6. **Give each sound a group,** so the volume sliders in week 23 have something to turn. Right-click → **Audio → Classes → Sound Class**, and make `SC_Master`, then `SC_Music`, `SC_Background`, `SC_Effects`, `SC_Cues` and `SC_Voices`. Open `SC_Master` and add the other five as its **Child Classes**. Then set **Sound Class** on every MetaSound and sound wave:
@@ -201,8 +208,8 @@ The 30 placeholder sounds were made by `Tools/make-placeholder-sounds.py` and ar
    | Sound Class | What goes in it |
    | --- | --- |
    | `SC_Cues` | Only the sounds that want an answer: `MS_PhoneBuzz` and the four `MS_Knock_…` |
-   | `SC_Effects` | Everything you do with your hands: pouring, snipping, the scale, sealing, cash, doors |
-   | `SC_Background`, `SC_Music` | The lamp's hum, the building, the street and 4C's record, when you do Part 5 |
+   | `SC_Effects` | Everything you do with your hands: soil, seeds, pouring, the lamp's chain, snipping, the scale, sealing, cash, doors. The sprout and the nudges too |
+   | `SC_Background`, `SC_Music` | The lamp's hum, the building, the street and 4C's record, when you do Part 6 |
    | `SC_Voices` | Empty until version 3 |
 
    Keep `SC_Cues` that short. A player may turn everything else down and leave only it on.
@@ -211,7 +218,7 @@ The 30 placeholder sounds were made by `Tools/make-placeholder-sounds.py` and ar
 
 1. Paste:
 
-   > Build week 22 of docs/guides/build-weeks. I'm adding sounds in Blueprints. Give every PC an event when a player starts and stops pouring, each trim cut, each grab on the scale and when the reading settles, and each bag sealed. Pick each regular's knock sound from the Knock column of DT_HallPeople, with Generic for anyone without their own, and play it for every knock, the second and third ones too. Play the cash-count sound with the jar's counting caption from week 18. Add sound captions from Data/UI/DT_SoundCaptions.csv, with its row struct from Data/row-structs.md: a Show Sound Caption node that takes a row name, looks up the words and shows them through WBP_Captions, off by default behind the SoundCaptions row of DT_Settings, which the settings screen shows in week 23. Tell me where each event is.
+   > Build week 22 of docs/guides/build-weeks. I'm adding sounds in Blueprints. Give every PC an event when a player starts and stops pouring, each trim cut, each grab on the scale and when the reading settles, and each bag sealed. BP_Plant also needs one each time a pour runs past full, soil goes in, a seed is planted and a plant sprouts; if the water looks from docs/level/room-effects.md already gave it the first of those, use that one. All of these fire as it happens, and never when a save loads or a friend joins. Pick each regular's knock sound from the Knock column of DT_HallPeople, with Generic for anyone without their own, and play it for every knock, the second and third ones too. Play the cash-count sound with the jar's counting caption from week 18. Add sound captions from Data/UI/DT_SoundCaptions.csv, with its row struct from Data/row-structs.md: a Show Sound Caption node that takes a row name, looks up the words and shows them through WBP_Captions, off by default behind the SoundCaptions row of DT_Settings, which the settings screen shows in week 23. Tell me where each event is.
 
 ### Part 3: Wire the sounds
 
@@ -227,10 +234,47 @@ Every sound plays on every PC, from an event every PC gets. No Switch Has Author
 | `MS_Knock_…` | `BP_FrontDoor` | Each knock from `BP_Visitor`, the second and third ones too. `Knock` in `DT_HallPeople` picks the sound |
 | `MS_CashTake` | `BP_FrontDoor` | Sale Completed |
 | `MS_CashCount` | `BP_CashJar` | When you hold E to count it, with the caption |
+| `SW_FrontDoor_Open`, `SW_DoorChain_Clank`, `SW_FrontDoor_Close` | `BP_FrontDoor` | In `UpdateSwing`, where **bChained** is true: when it starts to open, when the chain stops it, and when it shuts |
+| `SW_ClosetCreak_Long` | `BP_FrontDoor` too | In `UpdateSwing`, where **bChained** is false: when it starts to open |
+| `MS_DoorRattle` | `BP_FrontDoor` | With the last, hardest hit of a knock |
+| `SW_SoilPour` | `BP_Plant` | Claude's event: soil goes into the pot |
+| `MS_SeedPat` | `BP_Plant` | Claude's event: a seed is planted |
+| `SW_OverflowDrip` | `BP_Plant` | Claude's event: a pour runs past full, and the extra drips out |
+| `SW_SproutCrack` | `BP_Plant` | Claude's event: the plant sprouts. Not **On Stage Changed**, which only the server gets |
+| `MS_LampChain` | `BP_GrowLamp` | Each notch |
+
+The closet's door is a child of the front door, so both share one `UpdateSwing`, and there's nothing to wire in `BP_ClosetDoor`. Start with a **Branch** on **bChained**: **True** is the front door, **False** is the closet.
 
 Beside each **Play Sound**, call Claude's **Show Sound Caption** with the matching row of `DT_SoundCaptions` (import it first; its row type is `SoundCaptionRow`). The table's `SeenAs` column says what the room shows at the same moment. If a sound carries news and nothing in the room shows it, a deaf player misses it: fix that before moving on.
 
-### Part 4: The sound-off test
+### Part 4: Nudges for a player who stalls
+
+Version one has no tutorial. When a new player gets stuck, the room makes a small sound and a small movement at the thing that comes next: the closet door creaks, the soil bag slumps, the seed packet rattles. [The first ten minutes](../../first-ten-minutes.md#nudges-for-a-player-who-stalls) has the whole list. The sounds and [the motions](../../animation/README.md) are ready; this part switches them on.
+
+1. Ask Claude:
+
+   > Build week 22, part 4: the nudges from docs/first-ten-minutes.md, "Nudges for a player who stalls". Put them in a new data table, DT_Onboarding, with the columns that page proposes, its row struct in Data/row-structs.md and its checks in check-data.py. Start from the numbers in Tools/prototype/tuning.csv, whose rows start with Nudge. The server times each step and sends one event to every PC when a nudge plays, with the step's name. Nudges play once a day and never after the step is done, so save which steps are done with the run, the way weeks 20 and 21 did it: a loaded run must not nudge again. Skip a nudge while the thing it would move is in somebody's hand. The quiet-stretch one follows that page's rules for when nothing is pending. Write Teach.Nudge.Played to the session log. Leave out the two the phone and the door already do by themselves. Tell me which event to use in which Blueprint.
+
+2. **Wire each one** in the Blueprint it happens at, from Claude's event:
+
+   | Nudge | Where | Sound | Motion |
+   | --- | --- | --- | --- |
+   | The closet stays shut | `BP_ClosetDoor` | `SW_ClosetCreak_Short` | `Curve_ClosetDoor_Creak`: `Door`'s **Z (Yaw)** is `AjarAngle` − 3 × the value, so it ends at -73. Only while **bOpen** is false |
+   | The pot stays empty | `BP_SoilBag` | `SW_SoilBagSlump` | `Curve_SoilBag_Slump` |
+   | No seed yet | `BP_SeedPacket` | `SW_SeedPacketRattle` | `Curve_SeedPacket_Rattle` |
+   | Never watered | The watering can | `SW_CanDrip` | `Curve_Drip_Fall` |
+   | A quiet stretch, and bedtime | `BP_Mattress` | `MS_Yawn` | None. The light from step 3 |
+
+   [A nudge that stays moved](../../animation/README.md#the-other-motions) says how to play the first three. Two sounds start a moment after their motion: the slump and the drip ([when to start each sound](../../animation/README.md#when-to-start-each-sound)).
+3. **The light on the mattress.** Somebody who can't hear the yawn sees this instead. In `BP_Mattress`:
+   1. Select `DefaultSceneRoot`, click **Add → Spot Light** and name it `NudgeLight`. Give it Location 0, 0, 200 and Rotation Y -90, so it points straight down.
+   2. In its Details: tick **Use Temperature** and type `4500`, the color of the closet's lamp. Set **Intensity Units** to **Lumens** and **Intensity** to `0`. Untick **Cast Shadows**.
+   3. Add a variable `NudgeLumens`, Float, default `40`.
+   4. In the Event Graph, from Claude's event, add a **Timeline** 10 seconds long. Give it a float track with four keys: 0 at 0 seconds, 1 at 2, 1 at 8, and 0 at 10. On **Update**, **Set Intensity** on `NudgeLight` to the track × `NudgeLumens`.
+   5. Play and wait for the yawn, or ask Claude for a console command that plays a nudge. You should see it from the table, by day and at night. If you don't, raise `NudgeLumens`. The 40 is a guess taken from the closet's lamp.
+4. **Try it:** start a new run at normal speed and stand still. After a minute the closet creaks. Open it, and wait again: the soil bag slumps, and so on down the table. Then play the same steps quickly: nothing nudges you. Stop and continue that run from its save: still nothing.
+
+### Part 5: The sound-off test
 
 1. Play a full loop from planting to a sale with sound on.
 2. Play the same loop with sound off: mute the editor in your desktop's volume mixer.
@@ -238,7 +282,7 @@ Beside each **Play Sound**, call Claude's **Show Sound Caption** with the matchi
 4. **Two players:** the client window hears the knock at the door and the server's pouring, from where they happen.
 5. **Sound captions:** switch them on (Claude says how until the settings screen exists), mute your PC, and play a whole day. You should never miss a text, a knock or a pot that's full.
 
-### Part 5, optional: the building around you
+### Part 6, optional: the building around you
 
 The lamp's hum, the neighbors through the walls, the street, and 4C's record every evening. The files and the table are ready, and it's about an evening's work: [build version one's part](../../audio/README.md#build-version-ones-part-in-unreal). At least bring in the lamp's hum, which leads a new player to the closet.
 
@@ -257,11 +301,12 @@ You can hear a whole day of it now, without Unreal: `python Tools/preview-sounds
 
 - [ ] Every core action makes its sound: the phone, pouring, snipping, the scale, sealing, the knock, taking cash and counting it
 - [ ] Each regular knocks their own way
+- [ ] A player who stands still gets nudged to the next step, and one who keeps going never does
 - [ ] Played with sound off, the loop feels flatter than with it on
 - [ ] Muted, with sound captions on, you can still play a whole day without missing anything
 - [ ] Every sound belongs to one Sound Class
 
-**Commits:** `art: import version one's placeholder sounds`, `art: MetaSounds so repeated sounds vary`, `feature: every core action makes a sound`. Then tick **Weeks 19 to 22** on the [roadmap](../../roadmap.md).
+**Commits:** `art: import version one's placeholder sounds`, `art: MetaSounds so repeated sounds vary`, `feature: every core action makes a sound`, `feature: the room nudges a new player who gets stuck`. Then tick **Weeks 19 to 22** on the [roadmap](../../roadmap.md).
 
 ---
 

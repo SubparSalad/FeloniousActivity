@@ -2,7 +2,7 @@
 
 **By the end of week 26** version one has been played at normal speed and tuned by changing only numbers, three people who'd never seen it have played it while you watched, and you know whether selling the first harvest is fun. That's stage 1's finish line on the [roadmap](../../roadmap.md).
 
-Nothing new gets built in these weeks. That's the point: the fun check tests what's there.
+Apart from the settings screen, nothing new gets built in these weeks. That's the point: the fun check tests what's there.
 
 [← Weeks 19 to 22](weeks-19-22.md) · [Build weeks](README.md)
 
@@ -57,10 +57,10 @@ The settings are rows in a table, so you build one row widget, not 21 rows.
 
 1. Ask Claude:
 
-   > Build the version one settings screen from docs/settings-and-accessibility.md and docs/ui/README.md screen 11. Add the row structs from Data/row-structs.md for DT_Settings and DT_SettingOptions. WBP_Settings has four tabs and adds one WBP_SettingRow for each row of DT_Settings with that Tab whose Version is no higher than DemoVersion in DT_GameRules; WBP_SettingRow shows a slider, a choice or a button depending on Kind. Every change applies at once through one Apply Setting function with a case for each row, and prints a red warning for a row it doesn't know. Values are saved where the Store column says: in SG_Settings from weeks 20 and 21, or in Get Game User Settings, never in the run's save. A window or resolution change undoes itself after 10 seconds unless I keep it. TextSize changes every WBP_Text at once, and the four volumes move their Sound Classes from week 22. For upscaling leave Unreal's own TSR on, as the doc explains; nothing NVIDIA-only. Make the parts work and leave the layout to me.
+   > Build the version one settings screen from docs/settings-and-accessibility.md and docs/ui/README.md screen 11. Add the row structs from Data/row-structs.md for DT_Settings and DT_SettingOptions. WBP_Settings has four tabs and adds one WBP_SettingRow for each row of DT_Settings with that Tab whose Version is no higher than DemoVersion in DT_GameRules; WBP_SettingRow shows a slider, a choice or a button depending on Kind. Every change applies at once through one Apply Setting function with a case for each row, and prints a red warning for a row it doesn't know. Values are saved where the Store column says: in SG_Settings from weeks 20 and 21, or in Get Game User Settings, never in the run's save. A window or resolution change undoes itself after 10 seconds unless I keep it. TextSize changes every WBP_Text at once, and the five volumes move their Sound Classes from week 22. For upscaling leave Unreal's own TSR on, as the doc explains; nothing NVIDIA-only. Make the parts work and leave the layout to me.
 
 2. Import `DT_Settings` (row type `SettingRow`) and `DT_SettingOptions` (`SettingOptionRow`) from `Data/UI/`.
-3. Lay out `WBP_Settings` and `WBP_SettingRow` from the picture, [piece by piece](../demo-screens/settings.md), and add **Settings** to the pause menu and the title screen.
+3. Lay out `WBP_Settings` and `WBP_SettingRow` from the picture, [piece by piece](../demo-screens/settings.md), and show **Settings** on the pause menu and the title screen: it's already on both, so click it and set **Visibility** to **Visible**.
 4. **Test it** with [the settings doc's list](../../settings-and-accessibility.md#how-to-test-it). The ones not to skip:
    - Each setting changes something you can see or hear, and survives a restart and a **New run**.
    - Pick another resolution and touch nothing: it goes back after 10 seconds.
@@ -74,7 +74,7 @@ The settings are rows in a table, so you build one row widget, not 21 rows.
 | You see | Try |
 | --- | --- |
 | A red warning naming a setting | `Apply Setting` has no case for that row. Give Claude the name |
-| The music, or room and street, slider does nothing | No sound uses that group yet: they come with [week 22's optional Part 5](weeks-19-22.md#week-22-satisfying-sounds). Until then, set that row's `Version` to 2 in `Data/UI/DT_Settings.csv` and reimport, and the slider goes away |
+| The music, or room and street, slider does nothing | No sound uses that group yet: they come with [week 22's optional Part 6](weeks-19-22.md#week-22-satisfying-sounds). Until then, set that row's `Version` to 2 in `Data/UI/DT_Settings.csv` and reimport, and the slider goes away |
 | Brightness does nothing | Expected: it's the one setting nobody has been able to confirm in 5.9. The doc has [a second way to try](../../settings-and-accessibility.md#what-hasnt-been-tested) |
 | Fullscreen flickers or goes black | Delete the `WindowMode_Fullscreen` row from `Data/UI/DT_SettingOptions.csv` and reimport. Borderless is enough |
 | One piece of text ignores Text size | It's a plain Text block. Swap it for `WBP_Text` |
