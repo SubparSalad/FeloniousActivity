@@ -15,3 +15,5 @@ SoldBadBatch,3,-20,-0.20,14,OrderAfterBadBatch,DoorAfterBadBatch,"Moldy or conta
 SlowReply,3,-1,0.00,2,None,None,"You answered their order text more than ReplyWithinMinutes after it came (DT_TrustRules)."
 NoReply,3,-4,0.00,4,OrderAfterNoReply,None,"You never answered their order text."
 SentAway,3,-6,-0.05,5,OrderAfterSentAway,DoorAfterSentAway,"You closed the door on them without selling, or left them standing there until they went home."
+LikedSample,3,3,0.20,4,OrderAfterSample,None,"They tried a free sample at home and it was at least as good as the last bag they bought (C21). Word of mouth is what a sample is for: while they remember it, they're more likely to send a friend. They take no other sample until they've forgotten this one."
+DislikedSample,3,-1,0.00,4,None,None,"A free sample worse than what they pay for. It costs a little trust, brings nobody, and they take no other until they've forgotten it."

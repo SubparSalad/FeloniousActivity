@@ -36,6 +36,8 @@ namespace SaveSim
 			constexpr std::uint16_t IntroducedDay = 10;
 			constexpr std::uint16_t SickMinute = 11;
 			constexpr std::uint16_t WellDay = 12;
+			constexpr std::uint16_t SampleMinute = 13;
+			constexpr std::uint16_t SampleGrade = 14;
 		}
 
 		// Inside each memory.
@@ -82,6 +84,8 @@ namespace SaveSim
 			One.WriteInt32(RegularField::IntroducedDay, Regular.IntroducedDay);
 			One.WriteInt64(RegularField::SickMinute, Regular.SickMinute);
 			One.WriteInt32(RegularField::WellDay, Regular.WellDay);
+			One.WriteInt64(RegularField::SampleMinute, Regular.SampleMinute);
+			One.WriteInt32(RegularField::SampleGrade, static_cast<std::int32_t>(Regular.SampleGrade));
 			Out.WriteObject(RegularsField::Regular, One);
 		}
 		FSection Section;
@@ -131,15 +135,20 @@ namespace SaveSim
 			One.ReadInt32(RegularField::IntroducedDay, Regular.IntroducedDay);
 			One.ReadInt64(RegularField::SickMinute, Regular.SickMinute);
 			One.ReadInt32(RegularField::WellDay, Regular.WellDay);
+			One.ReadInt64(RegularField::SampleMinute, Regular.SampleMinute);
+			std::int32_t SampleGrade = static_cast<std::int32_t>(Regular.SampleGrade);
+			One.ReadInt32(RegularField::SampleGrade, SampleGrade);
 			if (!std::isfinite(Regular.Trust) || Regular.Trust < 0.0 || Regular.Trust > 100.0
 				|| !Limits::IsCentsNumber(Regular.LastPaidPerGram)
 				|| Grade < 0 || Grade > HighestGrade || !Limits::IsCents(Regular.Owed) || !Limits::IsDay(Regular.IntroducedDay)
-				|| !Limits::IsMinute(Regular.SickMinute) || !Limits::IsDay(Regular.WellDay))
+				|| !Limits::IsMinute(Regular.SickMinute) || !Limits::IsDay(Regular.WellDay)
+				|| !Limits::IsMinute(Regular.SampleMinute) || SampleGrade < 0 || SampleGrade > HighestGrade)
 			{
 				OutProblem = Damaged;
 				return false;
 			}
 			Regular.LastGrade = static_cast<PlantSim::EGrade>(Grade);
+			Regular.SampleGrade = static_cast<PlantSim::EGrade>(SampleGrade);
 
 			for (const FFieldReader& Item : One.ReadObjects(RegularField::Memory))
 			{

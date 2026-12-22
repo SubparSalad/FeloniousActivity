@@ -127,7 +127,7 @@ SAVE_FIELDS(EconomySim::FDayLedger, Day, MoneyIn, MoneyOut, BagsSold, GramsSold,
 SAVE_FIELDS(SaveSim::FRegularsSave, RandomState, Regulars) // CaptureRegulars fills it from FEconomy
 SAVE_FIELDS(SaveSim::FRegularSave, CustomerRow, Regular)
 SAVE_FIELDS(EconomySim::FRegular, Trust, Memories, bHasBought, LastPaidPerGram, LastGrade, Owed, bAskedCreditThisWeek, bIntroduced, IntroducedDay,
-	SickMinute, WellDay)
+	SickMinute, WellDay, SampleMinute, SampleGrade)
 SAVE_FIELDS(EconomySim::FMemory, Event, Minute, Strength, Detail, LastSaidInTextDay, LastSaidAtDoorDay)
 
 // Money washing: section 34

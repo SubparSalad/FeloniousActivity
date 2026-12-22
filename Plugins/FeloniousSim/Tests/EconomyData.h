@@ -337,6 +337,8 @@ namespace SimTest
 			Out.SickBelowSafety = Float("SickBelowSafety");
 			Out.SickAfterHours = TrustRules.Whole(Row, "SickAfterHours");
 			Out.SickDays = TrustRules.Whole(Row, "SickDays");
+			Out.SampleMinGrams = Float("SampleMinGrams");
+			Out.SampleAfterHours = TrustRules.Whole(Row, "SampleAfterHours");
 		}
 		if (!bFoundTrustRules)
 		{

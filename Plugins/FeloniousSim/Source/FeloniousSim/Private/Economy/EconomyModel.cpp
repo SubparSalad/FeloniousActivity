@@ -727,14 +727,15 @@ namespace EconomySim
 			}
 			ProcessDueOrders(Economy, Setup, OutEvents);
 			Regulars::GetSick(Economy, Setup, OutEvents); // version 3: a bad bag catches up with somebody
+			Regulars::TrySamples(Economy, Setup, OutEvents); // version 3: somebody makes up their mind about a free sample
 			if (Economy.Minute >= Minute)
 			{
 				return;
 			}
 
-			// Jump to the next moment anything happens: an order's next step, somebody getting sick, a reminder, midnight or the target.
+			// Jump to the next moment anything happens: an order's next step, somebody getting sick or trying a sample, a reminder, midnight or the target.
 			const FMinute Midnight = StartOfDay(DayOf(Economy.Minute) + 1);
-			FMinute Next = Regulars::NextSickMinute(Economy, std::min(Minute, Midnight));
+			FMinute Next = Regulars::NextHomeMinute(Economy, std::min(Minute, Midnight));
 			for (const FOrder& Order : Economy.Orders)
 			{
 				const FMinute Due = PendingMinute(Setup, Order);
@@ -890,6 +891,26 @@ namespace EconomySim
 		}
 		CompleteSale(Economy, Setup, *Order, Order->AskPrice, ELine::HeldPays, Charm, OutEvents);
 		return EOfferResult::Sold;
+	}
+
+	ESampleResult GiveSample(FEconomy& Economy, const FSetup& Setup, int OrderId, const FBag& Sample, FEvents& OutEvents)
+	{
+		if (!Setup.Trust.bEnabled)
+		{
+			return ESampleResult::Off;
+		}
+		FOrder* Order = FindOpenOrder(Economy, OrderId);
+		if (Economy.bEvicted || Order == nullptr || !IsValidCustomer(Setup, Order->Customer)
+			|| (Order->Status != EOrderStatus::AtDoor && Order->Status != EOrderStatus::Haggling))
+		{
+			return ESampleResult::NotAtDoor;
+		}
+		OpenTo(Economy, Setup, *Order, OutEvents);
+		if (!std::isfinite(Sample.Grams) || Sample.Grams <= 0.f || Sample.Grams > MaxBagGrams || Sample.Grams < Setup.Trust.Rules.SampleMinGrams)
+		{
+			return ESampleResult::TooSmall;
+		}
+		return Regulars::TakeSample(Economy, Setup, Order->Customer, Sample) ? ESampleResult::Taken : ESampleResult::TooSoon;
 	}
 
 	bool SendAway(FEconomy& Economy, const FSetup& Setup, int OrderId, FEvents& OutEvents)
