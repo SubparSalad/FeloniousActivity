@@ -17,17 +17,18 @@
 
 #include "Case/CaseModel.h"
 #include "Crew/CrewModel.h"
+#include "Custody/CustodyModel.h"
 #include "Economy/CashBricks.h"
 #include "Economy/PreRolls.h"
 #include "Gear/GearModel.h"
 #include "Growing/StrainGenetics.h"
 #include "Laundering/LaunderingModel.h"
-#include "Property/PropertyModel.h"
 #include "Road/RoadModel.h"
 #include "Saving/BankSaveSections.h"
 #include "Saving/BrickSaveSections.h"
 #include "Saving/CaseSaveSections.h"
 #include "Saving/CrewSaveSections.h"
+#include "Saving/CustodySaveSections.h"
 #include "Saving/GearSaveSections.h"
 #include "Saving/PreRollSaveSections.h"
 #include "Saving/PropertySaveSections.h"
@@ -951,6 +952,175 @@ namespace SimTest::PlayRoad
 	}
 }
 
+namespace SimTest::PlayCustody
+{
+	using namespace CustodySim;
+	using SaveSim::ReadCustody;
+	using SaveSim::WriteCustody;
+
+	// An arrest and the case file it came from. A ruling changes both, so they're saved together.
+	struct FArrest
+	{
+		CaseSim::FCase Case;
+		FCustody Custody;
+		FCents Cash = 0; // the player's, whatever holds it
+	};
+
+	inline const FData& Tables()
+	{
+		return SimTest::SaveTables().Custody.Data;
+	}
+
+	inline const SaveSim::FCustodyNames& Names()
+	{
+		return SimTest::SaveTables().CustodyNames;
+	}
+
+	inline bool Reload(const FArrest& In, FArrest& Out)
+	{
+		std::string Problem;
+		Out.Cash = In.Cash;
+		return ReadCustody(WriteCustody(In.Custody, Names()), Names(), Out.Custody, Problem) && PlayCase::Reload(In.Case, Out.Case);
+	}
+
+	inline FArrest With(const FCustody& Custody)
+	{
+		FArrest Arrest;
+		Arrest.Case = CaseSim::NewCase(PlayCase::Tables(), 2024, { CaseSim::ELinkKind::Person, 1 }, { CaseSim::ELinkKind::Place, 41 }, Custody.Minute);
+		Arrest.Custody = Custody;
+		Arrest.Cash = 500000;
+		return Arrest;
+	}
+
+	inline FArrest Start()
+	{
+		return With(NewCustody(2024, 7 * 60));
+	}
+
+	// Some hours pass, and then the player does the next thing: sells to the wrong person, gets
+	// booked, answers questions, picks a way out, works on the case, breaks a rule, goes to court.
+	inline void Step(FArrest& Arrest, int Number, std::string& Log)
+	{
+		FScriptDice Dice(Number);
+		const CaseSim::FLink Home = { CaseSim::ELinkKind::Place, 41 };
+		FCustody& Custody = Arrest.Custody;
+		const FFile File{ Arrest.Case, PlayCase::Tables() };
+		// A new player every 400 steps: one who does as they're told, one who forgets the day, and
+		// one who doesn't care.
+		if (Number % 400 == 0)
+		{
+			const FMinute Now = Custody.Minute;
+			Arrest = With(NewCustody(static_cast<std::uint64_t>(Number), Now));
+		}
+		const int Kind = Number / 400 % 3;
+		const bool bCareful = Kind != 2;
+		const auto KeepTheRules = [&]
+		{
+			for (int Duty = 0; Duty < RuleCount; ++Duty)
+			{
+				Put(Log, "duty", static_cast<int>(KeepDuty(Custody, Tables(), static_cast<ERule>(Duty))));
+			}
+			Put(Log, "answered", static_cast<int>(AnswerBondCall(Custody)));
+		};
+		FEvents Events;
+		for (int Hour = Dice.Below(7); Hour > 0; --Hour)
+		{
+			const CaseSim::FHourReport Report = CaseSim::AdvanceGameHour(Arrest.Case, PlayCase::Tables());
+			Put(Log, "hour", Report.Strength, Report.bServeWarrant);
+			AdvanceTo(Custody, File, Tables(), Arrest.Case.Minute, Arrest.Cash, Events);
+			if (bCareful)
+			{
+				KeepTheRules();
+				if (Kind == 0 && Custody.Phase == EPhase::OnBail && Dice.OneIn(3))
+				{
+					Put(Log, "came", static_cast<int>(ArriveAtCourt(Custody, File, Tables(), Arrest.Cash, Events)));
+				}
+			}
+		}
+		const FHelpers Helpers = { Dice.OneIn(2), Dice.OneIn(4), Dice.OneIn(2) };
+		int Choice = 0;
+		int Result = 0;
+		switch (Custody.Phase)
+		{
+		case EPhase::Booked:
+			Choice = 10 + Dice.Below(9);
+			switch (Choice)
+			{
+			case 10: Result = static_cast<int>(TakePhoto(Custody, static_cast<EFace>(1 + Dice.Below(static_cast<int>(EFace::Count) - 1)))); break;
+			case 11: Result = static_cast<int>(AnswerQuestion(Custody, static_cast<EAnswer>(Dice.Below(static_cast<int>(EAnswer::Count))))); break;
+			case 12: Result = static_cast<int>(MakeCall(Custody, Tables(), Dice.Below(Tables().CallCount), Helpers, Dice.OneIn(2), Arrest.Cash)); break;
+			case 13: Result = static_cast<int>(GuessWhy(Custody, static_cast<EEvidence>(Dice.Below(EvidenceCount)))); break;
+			case 14: Result = static_cast<int>(AskAbout(Custody, File, Tables(), static_cast<EEvidence>(Dice.Below(EvidenceCount)))); break;
+			case 15: Result = static_cast<int>(HireLawyer(Custody, Tables(), Dice.Below(Tables().LawyerCount))); break;
+			default: Result = static_cast<int>(ChooseRoute(Custody, File, Tables(), Dice.Below(Tables().RouteCount), Helpers, Arrest.Cash, Events)); break;
+			}
+			break;
+		case EPhase::InCourt:
+			Choice = 30 + Dice.Below(3);
+			Result = static_cast<int>(Choice == 30 ? TakeDeal(Custody, File, Tables(), static_cast<EDeal>(Dice.Below(DealCount)), Arrest.Cash, Events)
+				: Choice == 31 ? PleadGuilty(Custody, File, Tables(), Arrest.Cash, Events) : ProveIt(Custody, File, Tables(), Arrest.Cash, Events));
+			break;
+		default:
+			Choice = Kind == 0 && Custody.Phase == EPhase::OnBail && !Dice.OneIn(8) ? 23 + Dice.Below(3) : 20 + Dice.Below(10);
+			switch (Choice)
+			{
+			case 20:
+				if (Kind != 0) // the careful player grows and never sells to a stranger, so a fine is in reach
+				{
+					CaseSim::RecordUndercoverBuy(Arrest.Case, PlayCase::Tables(), 3.5f, 4200, Home);
+				}
+				break;
+			case 21:
+				CaseSim::RecordEvidence(Arrest.Case, PlayCase::Tables(),
+					Kind == 0 ? Dice.OneIn(2) ? EEvidence::GrowSeized : EEvidence::PlainView : static_cast<EEvidence>(Dice.Below(EvidenceCount)), 0.5f + Dice.Unit(),
+					Home, CaseSim::EBasis::Report, 0);
+				break;
+			case 22:
+				if (Dice.OneIn(Custody.Phase == EPhase::Free ? 1 : 25))
+				{
+					FPast Past;
+					for (int Help = 1; Help < HelpCount; ++Help)
+					{
+						Past.bHelps[Help] = Dice.OneIn(2);
+					}
+					Past.Ties = Dice.Below(4);
+					Past.Speakers = Dice.Below(3);
+					Result = static_cast<int>(Book(Custody, File, Tables(), CaseSim::Arrest(Arrest.Case, PlayCase::Tables()), Past, Events));
+				}
+				break;
+			case 23:
+				// The first spot that takes any work, from somewhere in the list.
+				for (int First = Dice.Below(EvidenceCount), Next = 0; Next < EvidenceCount; ++Next)
+				{
+					Result = static_cast<int>(WorkSpot(Custody, File, Tables(), static_cast<EEvidence>((First + Next) % EvidenceCount), Arrest.Cash));
+					if (Result == static_cast<int>(EResult::Done))
+					{
+						break;
+					}
+				}
+				break;
+			case 24: Result = static_cast<int>(DoWork(Custody, Tables(), Dice.Below(Tables().WorkCount), Arrest.Cash)); break;
+			case 25: KeepTheRules(); break;
+			case 26: Result = Dice.OneIn(3) ? static_cast<int>(BreakRule(Custody, Tables(), static_cast<ERule>(Dice.Below(RuleCount)), Events)) : -1; break;
+			case 27: Result = static_cast<int>(Dice.OneIn(2) ? PayBond(Custody, Arrest.Cash) : PayFine(Custody, 100 * Dice.Below(200), Arrest.Cash, Events)); break;
+			case 28:
+				RentWasPaid(Custody);
+				Arrest.Cash += 20000; // the plants are doing fine
+				break;
+			default: Result = Kind != 1 ? static_cast<int>(ArriveAtCourt(Custody, File, Tables(), Arrest.Cash, Events)) : -1; break;
+			}
+			break;
+		}
+		Put(Log, "step", Choice, Result, static_cast<int>(Custody.Phase), Custody.Minute, Arrest.Cash, Custody.Terms.Strikes, JudgesView(Custody, Tables()).Points,
+			GuiltyChance(Custody, File, Tables()), BailSheet(Custody, Tables()).Total, AppointmentsLeft(Custody, Tables()), QuestionsLeft(Custody, Tables()));
+		for (const FEvent& Event : Events)
+		{
+			Put(Log, "event", static_cast<int>(Event.Type), Event.Minute, Event.Index, Event.Number, static_cast<int>(Event.Rule), static_cast<int>(Event.Kind),
+				Event.Amount, Event.Before, Event.After, Event.bHelped, Event.bGuilty, static_cast<int>(Event.From), static_cast<int>(Event.To));
+		}
+	}
+}
+
 namespace SimTest::PlayProperty
 {
 	using namespace PropertySim;
@@ -1019,6 +1189,10 @@ namespace SimTest::PlayProperty
 			if (Dice.OneIn(8))
 			{
 				LockedUp(Property, Tables(), DayOf(Property.Minute) + Dice.Below(60), Dice.OneIn(3), Events);
+			}
+			else if (Dice.OneIn(3))
+			{
+				CameHome(Property, Tables());
 			}
 			break;
 		case 10:

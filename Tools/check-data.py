@@ -292,6 +292,7 @@ SKILL_LEVEL = ("int", 0, 10)
 
 # After an arrest (Data/Custody, docs/after-the-arrest.md). Each phone effect, place and
 # kind below is a word the custody code will know, so a new one is a job for Claude.
+CUSTODY_CALENDAR = ["TheOffer", "RulingsCall", "CourtDay"]  # events the custody code acts on by itself
 CUSTODY_PHASES = ["Custody", "Court", "Prison"]
 CUSTODY_PLACES = ["Home", "Van", "BookingHall", "HoldingCell", "InterviewRoom", "Courtroom", "PrisonIntake",
                   "PrisonUnit", "Street"]
@@ -1149,6 +1150,8 @@ TABLES = {
         "BailWeekDays": ("int", 1, 31),
         "AppointmentsPerDay": ("int", 1, 6),
         "FirstDayAppointments": ("int", 0, 6),
+        "GuessAppointments": ("int", 0, 6),
+        "SmallEventsPerWeek": ("int", 0, 6),
         "OddJobPayUSD": MONEY,
         "BailPerPriorPercent": ("num", 0, 1000),
         "BailMissedCourtPercent": ("num", 0, 1000),
@@ -1164,7 +1167,15 @@ TABLES = {
         "StrikesToRevoke": ("int", 1, 10),
         "FirstArrestMaxRung": ("int", 0, 10),
         "GraceDaysAfterRelease": ("int", 0, 30),
-        "RentWeeksOwedAfterStay": ("num", 0, 10),
+        "RentWeeksOwedAfterStay": ("int", 0, 1),  # the rent book holds one week at a time
+        "FineParts": ("int", 1, 20),
+        "DaysPerFinePart": ("int", 1, 31),
+        "CourtCostsUSD": MONEY,
+        "FineLateFeePercent": PERCENT,
+        "BrokeBelowUSD": MONEY,
+        "DayWorkPerWeek": ("int", 0, 14),
+        "RegularBackDays": ("int", 0, 100),  # 0 means a regular an arrest scared off never comes back
+        "RegularBackTrustPercent": PERCENT,
         "PrisonMinutesPerYear": REAL_MINUTES,
         "PrisonMaxMinutes": REAL_MINUTES,
         "ParoleHearingAtPercent": PERCENT,
@@ -1202,6 +1213,7 @@ TABLES = {
         "Needs": ("enum", ROUTE_NEEDS),
         "PayNowPercent": PERCENT,
         "PayLaterPercent": PERCENT,
+        "PayLaterByDay": DAY_OF_WEEK_ON_BAIL,
         "ReturnedPercent": PERCENT,
         "MaxSeverity": ("int", 1, 5),
         "MaxPriors": ("int", 0, ANY_PRIORS),
@@ -1219,6 +1231,7 @@ TABLES = {
         "FromHour": HOUR,
         "ToHour": HOUR,
         "NoticedPercent": PERCENT,
+        "MissesPerStrike": ("int", 1, 14),
         "StrikesIfBroken": ("int", 0, 10),
         "YouRead": ("text",),
         "HowItPlays": ("text",),
@@ -1303,6 +1316,7 @@ TABLES = {
         "Day": DAY_OF_WEEK_ON_BAIL,
         "Hour": HOUR,
         "Weight": ("num", 0, 100),
+        "OnlyWith": ("name",),
         "PaysUSD": MONEY,
         "DisplayName": ("text",),
         "WhatHappens": ("text",),
@@ -6322,6 +6336,11 @@ def check_custody(rows_of):
         now, later, back = (num(row, c) for c in ("PayNowPercent", "PayLaterPercent", "ReturnedPercent"))
         if None not in (now, later, back) and (now + later > 100 or back > now + later):
             problem(spot("DT_ReleaseRoutes", name), "can't ask for more than the whole bail, or give back more than was paid.")
+        by = num(row, "PayLaterByDay") or 0
+        if bool(later) != bool(by):
+            problem(spot("DT_ReleaseRoutes", name, "PayLaterByDay"), "and PayLaterPercent go together: a second payment needs its last day.")
+        elif by and not by < last_day:
+            problem(spot("DT_ReleaseRoutes", name, "PayLaterByDay"), f"must be before court, which is on day {last_day:g}.")
         if row.get("bGetsYouOut") == "True" and num(row, "MinutesInside"):
             problem(spot("DT_ReleaseRoutes", name, "MinutesInside"), "is for waiting inside; use 0 when bGetsYouOut is True.")
 
@@ -6427,6 +6446,28 @@ def check_custody(rows_of):
             problem(spot("DT_CustodyEvents", name), "an event has either a fixed Day (Weight 0) or a Weight to be picked by (Day 0).")
         if row.get("Where") == "BailWeek" and day is not None and day > last_day:
             problem(spot("DT_CustodyEvents", name, "Day"), f"is after court, which is on day {last_day:g}.")
+        only = row.get("OnlyWith", "None")
+        if only != "None" and only not in conditions and only not in CASE_EVIDENCE:
+            problem(spot("DT_CustodyEvents", name, "OnlyWith"), f"'{only}' is not a rule in DT_Conditions or a kind of evidence, so it would never happen.")
+        elif only != "None" and day:
+            problem(spot("DT_CustodyEvents", name, "OnlyWith"), "is for the small events picked at random; one with a fixed Day always happens.")
+    # The custody code acts on these three itself, so they need their day.
+    for name in CUSTODY_CALENDAR:
+        if name not in events:
+            problem(f"{folder}DT_CustodyEvents.csv", f"has no row {name}. The custody code reads its day and hour.")
+        elif events[name].get("Where") != "BailWeek" or not num(events[name], "Day"):
+            problem(spot("DT_CustodyEvents", name), "must be in the BailWeek with a fixed Day: the custody code acts on it.")
+    offer, rulings, court = (num(events.get(name, {}), "Day") or 0 for name in CUSTODY_CALENDAR)
+    if offer and rulings and court and not offer < rulings < court:
+        problem(f"{folder}DT_CustodyEvents.csv", "the week must go TheOffer, RulingsCall, CourtDay, in that order.")
+    midweek = deals.get("Midweek", {})
+    if offer and num(midweek, "OfferDay") not in (None, offer):
+        problem(spot("DT_Deals", "Midweek", "OfferDay"), f"must be {offer:g}, the Day of TheOffer in DT_CustodyEvents, when the phone rings.")
+    if rulings and (num(midweek, "ExpiresDay") or 0) >= rulings:
+        problem(spot("DT_Deals", "Midweek", "ExpiresDay"), "must be before the rulings (RulingsCall in DT_CustodyEvents), so taking it is a bet on your own work.")
+    for name, row in rules.items():
+        if court and num(row, "BailWeekDays") not in (None, court - 1):
+            problem(spot("DT_CustodyRules", name, "BailWeekDays"), f"must be {court - 1:g}: court (CourtDay in DT_CustodyEvents) is the morning after.")
 
     inside = {row.get("Source") for row in (rows_of("Progression/DT_SkillXp.csv") or {}).values() if row.get("bInside") == "True"}
     for name, row in routines.items():

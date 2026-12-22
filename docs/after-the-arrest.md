@@ -1,6 +1,6 @@
 # After the arrest
 
-What you do once you're caught: booking, the night in the cell, bail, the week out on bail, court, county jail and, later, prison. This is a design with data tables and a checking tool. None of it is in the game yet, and nothing here changes version one. It builds on the [law side design](https://claude.ai/artifact/UHZ27bHP4M1QTcimAgqbcV) (L numbers), [the case file](../Plugins/FeloniousSim/README.md) that stage 2 already has code for, [long-term progression](progression.md) and your ideas (# numbers). "List 312" means number 312 in the 500-idea list; those are still waiting for your pick, so the ones used here are suggestions until you say otherwise.
+What you do once you're caught: booking, the night in the cell, bail, the week out on bail, court, county jail and, later, prison. This is a design with data tables and a checking tool, and from stage 2's rules the code is written and tested ([how it works](../Plugins/FeloniousSim/README.md#how-it-goes-after-an-arrest-in-short)). It is switched off until stage 2, has nothing in Unreal yet, and changes nothing in version one. It builds on the [law side design](https://claude.ai/artifact/UHZ27bHP4M1QTcimAgqbcV) (L numbers), [the case file](../Plugins/FeloniousSim/README.md) that stage 2 already has code for, [long-term progression](progression.md) and your ideas (# numbers). "List 312" means number 312 in the 500-idea list; those are still waiting for your pick, so the ones used here are suggestions until you say otherwise.
 
 What everybody says along the way is [the arrest and court story](story/caught-story.md).
 
@@ -19,6 +19,7 @@ Each promise has a way to check it. The ones marked *checked* fail the repositor
 | **Nobody waits.** From handcuffs to the street is 12 real minutes or less the first time, and 6 or less after that, with a choice every minute or so. | *Checked.* Now 11¾ and 5 minutes. The week on bail and any sentence served at home stay under 6 real hours of normal play on the full game's clock, also checked. |
 | **You always learn why.** You see what gave you away before you decide anything. | The discovery scene comes before the bail hearing. The stage 2 test: 8 of 10 arrested testers can name what gave them away, and fewer than 2 in 10 call it random (law design). |
 | **Being broke is never a dead end.** There's always a free way out, and honest work covers the rent and a new start. | *Checked,* for every kind of charge and any record. |
+| **Getting caught always costs something.** Somebody who sells does worse than if they'd never been arrested, whatever they choose, even when the case is dropped. | *Tested* with simulated players who each play twelve weeks twice, once caught and once not ([the numbers](#what-an-arrest-costs)). |
 | **Money buys fewer rules, not a better result.** | Paying in full, a bond and supervised release all lead to the same courtroom. |
 | **Nothing is secret.** Every step in bail, the odds and the sentence is on screen as it's added. | The only roll that decides a sentence is the verdict, and you see the odds before you choose it. |
 | **A first arrest never ends in prison,** unless the charge is as serious as trafficking. | *Checked* (`FirstArrestMaxRung`). |
@@ -60,17 +61,17 @@ Stage 2. Fourteen short scenes on one small set, Corvale County Jail: a booking 
 | The public defender | They come before breakfast, with time for one more question. The only call that isn't recorded. |
 | Night Heron, "we never sleep" | The bond is ready the minute the judge says a number, and the first payment is a third smaller. |
 | Kai | Waters what's left, takes in the mail, tells your regulars you're sick. |
-| Mom | Sends $100 she doesn't have. You can say no. She remembers either way. |
+| Mom (from stage 3) | Sends $100 she doesn't have. You can say no. She remembers either way. |
 | Nadia, who's a paralegal | Tells you two things to ask about, then stops buying for a week, because you called her from *there*. |
 | Mr. Pruitt | THIS NUMBER IS FOR EMERGENCIES. Four extra days on the rent. |
 | Lenny | Stays on the line until the time runs out. It doesn't fix anything. |
-| Plumber | "wrong number" |
+| Plumber (from stage 3) | "wrong number" |
 
 Writing one number on your hand in the days before is allowed, and it's the kind of thing players will tell each other. Settings has **Remember numbers for me**, for anyone who needs it or just wants it. The numbers and lines are in [DT_PhoneCalls](../Data/Custody/DT_PhoneCalls.csv).
 
 **The cell, in three beats (2½ minutes).** *Evening:* someone else is already here. Talk, listen or lie down. Some cellmates give good advice; one is fishing for a story to trade, and listening first is how you tell (list 313). Your tally marks from earlier arrests are still on the wall. *The small hours:* on your back, moments from your last weeks come back one at a time, a knock, the lamp in the window, a smell on the stairs, a buyer who never haggled. **You get one guess at what gave you away.** *Morning:* breakfast through a slot, and somebody who'd like your orange.
 
-**Discovery (90 seconds).** Your lawyer opens the file on the table. First your guess is checked against what the case file says gave you away most. Guess right and you've saved yourself some digging: one extra appointment on your first day out. Then the file itself, **one line for each kind of evidence, three to five lines in a usual stage 2 case,** each with who, when and how much it weighs. A public defender has time to explain three lines, your own lawyer six. The whole file goes home with you either way, so nothing is ever lost by asking the wrong question.
+**Discovery (90 seconds).** Your lawyer opens the file on the table. First your guess is checked against the strongest thing in the file that you can do something about. When it's only sales to the undercover buyer, that's the answer. Guess right and you've saved yourself some digging: one extra appointment on your first day out. Then the file itself, **one line for each kind of evidence, three to five lines in a usual stage 2 case,** each with who, when and how much it weighs. A public defender has time to explain three lines, your own lawyer six. The whole file goes home with you either way, so nothing is ever lost by asking the wrong question.
 
 > **A patrol.** *An officer saw a purple light, four floors up, from a moving car.*
 > Weak spot: yes. "How long did he look? Could he see a plant, or a color?"
@@ -105,7 +106,7 @@ What a slot buys ([DT_DefenseWork](../Data/Custody/DT_DefenseWork.csv), [DT_Weak
 
 - **Work a weak spot** in the file, below.
 - **Look better to the judge:** ask someone to speak for you, take a class, help paint the stairwell (some of the graffiti is about you), buy one decent jacket, write what you'll say.
-- **Day work:** $70 for moving a couch or handing out flyers dressed as a tooth.
+- **Day work:** $70 for moving a couch or handing out flyers dressed as a tooth, four times at most in the week. That's $280, enough for the rent and a new start.
 - **What your rules demand:** supervised release takes two for check-ins.
 
 ### Weak spots
@@ -157,7 +158,7 @@ A few things always happen, so the week has a shape ([DT_CustodyEvents](../Data/
 
 | Day | What happens |
 | --- | --- |
-| 1 | Home. Drawers out, one boot print on the mail, and under the radiator **one seed. Every raid misses something.** By noon the news has got around. |
+| 1 | Home, the moment you walk in. Drawers out, one boot print on the mail, and under the radiator **one seed. Every raid misses something.** By noon the news has got around. |
 | 2 | Doreen's at the door. She isn't judging. She has notes. |
 | 4 | The prosecutor's office calls from a car. The offer is good until tomorrow night. |
 | 5 | Plumber: "need a box kept warm one night. 300. you're the last place they'd look." The offer ends at midnight. |
@@ -201,6 +202,8 @@ Stage 2 plays court on the interview room set with the flag moved. The courthous
 
 Until Update 3 the ladder stops at rung 6, and anything higher becomes a month in county.
 
+**The bill.** Every case ends with $300 in court costs, for the prints, the photo and the bus, even one that's dropped. It's paid like a fine, in five weekly parts. Miss a part and it's a phone call and 10% more. A week later somebody comes and takes it, from the bank first and the jar last, and never the last $260, so it doesn't cost you the rent. Whatever was left to pay on a bond is collected the same way. None of it is ever a new arrest.
+
 **Your own lawyer** ($3,300, the route in [DT_Unlocks](../Data/Progression/DT_Unlocks.csv)) argues four weak spots instead of two and takes 12 points off the chance of losing. The public defender is good at the job. What she hasn't got is time.
 
 **Stage 3 adds** the walk home from the bus, the courthouse, house arrest, weak spots for the money evidence, and a hearing to win back what was seized. **Update 3 adds** the trial you play, five to ten minutes: pick from the jury pool, question two witnesses, choose when to object, and watch the odds move with each good question (list 576, 577). It also adds the hardest offer, giving someone up, which works on any case and follows you everywhere.
@@ -217,7 +220,34 @@ Stage 2, and short on purpose. Your stay is three to ten minutes: a handful of m
 
 In between, something happens: a man who lends soup, two for one by Friday. Four people, one deck, fifty-one cards. A face from your block with news that may be true. Soup is money in here, and the first lesson is what a debt feels like when you can't leave.
 
-**Coming home.** Mr. Pruitt puts a tenant in 4B while you're gone. A TENANT WAS PLACED IN YOUR UNIT. HE IS GONE NOW. MOSTLY. You owe one week's rent however long you were away, with three days before it's late. Three days of day work is $420, against $160 of rent and $98 of new gear, so the way back is always open.
+**Coming home.** Mr. Pruitt puts a tenant in 4B while you're gone. A TENANT WAS PLACED IN YOUR UNIT. HE IS GONE NOW. MOSTLY. You owe one week's rent however long you were away, with three days before it's late. Day work is there for anybody with less than $260, three shifts a week, **whether they were ever arrested or not.** That's $210: the $160 rent before it's late, and $98 of new gear the week after. If only an arrest brought it, somebody broke would do better by getting caught.
+
+**Your regulars.** The ones who trust you least stop texting: three in ten after an arrest, half after a stay, one in five after a raid alone. They come back one a week, the ones who trusted you most first, and with half the trust they had.
+
+### What an arrest costs
+
+Simulated players answered their regulars' texts for twelve weeks with free product, so whatever the raid took from the grow comes on top. Each played the same twelve weeks twice, once caught and once not. What they spent counts as theirs, and what they still owe the court counts against them. There were 2,880 arrests for each kind of player: every way out, by warrant and in the street, on five days of the rent week, with a clean record, two convictions and a dropped case.
+
+| Player | Usual cost of an arrest | Came out ahead |
+| --- | --- | --- |
+| Five regulars, keeps their money | $1,524 | Nobody |
+| Five regulars, spends nearly all of it every evening | $1,538 | Nobody |
+| Three regulars, keeps or spends | $1,679 or $1,863 | 2 in 2,880, by $128 at most: luck with who texts |
+| Two regulars, keeps or spends | $959 or $1,202 | About 1 in 40, all because their uncaught twin happened to lose the room |
+| Sells nothing, lives on day work | $350 or $514 | 80 in 2,880, by $20 at most: they worked one more shift |
+
+By way out, for somebody with five regulars who keeps their money:
+
+| Way out | Least it ever cost | Usual cost with a sentence | Usual cost if the case is dropped |
+| --- | --- | --- | --- |
+| Pay all of it | $76 | $3,678 | $664 |
+| A bondsman | $802 | $5,170 | $1,845 |
+| Supervised release | $426 | $1,102 | $825 |
+| Wait inside | $784 | $1,623 | |
+
+The first two look worst because those players had $30,000 in the bank, and a stay in county takes a tenth of it for lawyers. Nobody who kept their money lost the room because of an arrest, and neither did anybody with five regulars. The ones who did had two or three regulars, spent down to $189 every night and had $30,000 in the bank. That's too rich for day work, and nothing pays the rent from the bank yet.
+
+The court only collects from somebody who holds more than $260. A player who sells nothing and never holds that much can be up to $230 ahead in hand after one arrest, with the court still owed. It doesn't build up: caught every three weeks for half a year, they always end behind.
 
 ## 5. Prison (Update 3)
 
@@ -372,13 +402,19 @@ What the table says in words: with no work, take the deal today. After a raid, t
 3. Two testers get the same raid. One is friendly with Doreen and has curtains, one isn't and doesn't. They end on different rungs and can both say why.
 4. Ask testers afterwards whether they'd rather have reloaded. If more than 3 in 10 say yes, the week isn't good enough yet.
 
-## 11. What the code will need
+## 11. What the code has, and what it still needs
 
-Not built here. The case file already gives the arrest report, the charges, the bail, what gave you away and discovery. Stage 2 adds:
+**Written, tested and switched off** (`Plugins/FeloniousSim`, the `Custody` and `Case` folders):
 
-- **Case file:** make a whole kind of evidence count for less (`KeepsShare`), then test the search warrant again with what's left, using `ComeBackShare`. A new kind of evidence, a statement, for what you say in the questions, on the recorded phone or to the wrong cellmate.
-- **A custody model** in plain C++ next to it, tested without graphics like the others: the scenes in order, the week, strikes, the judge's view, the offers, the odds and the ladder. `Tools/caught.py` is the reference for its sums.
+- **The case file** can make a whole kind of evidence count for less (`KeepsShare`), then weighs the search warrant again with what's left, using `ComeBackShare`.
+- **The rules after an arrest:** booking, bail, the ways out, the week, strikes, the judge's view, the rulings, the offers, the odds and the ladder. The tests compare its results with `Tools/caught.py`.
+- **What an arrest takes and what the past gives:** the jar, the bags, the stash, the bank, the regulars, the crew and the rent, and who'd speak for you.
 - **Saves:** where you are in all this, the photo, convictions, your rules and strikes.
+
+**Still to build:**
+
+- **Stage 2:** the Unreal side (rows, component, scenes, the order they play in), the moments and routines inside county, and a new kind of evidence, a statement, for what you say in the questions, on the recorded phone or to the wrong cellmate. Until then a lie only counts with the judge.
+- **Stage 3:** the hearing to win back what was seized.
 - **Update 3:** the case file's `Prison` outcome.
 
 Everything runs on the server like the rest. A client asks to work a weak spot or take an offer; it never says how strong the case is.
@@ -394,3 +430,6 @@ None of these block anything, and each is a row or a cell to change.
 - **A first arrest can't reach prison.** Harder difficulty presets in stage 4 could lift that.
 - **You can sell while on bail.** It's risky rather than forbidden, because a week without the core game would be a punishment.
 - **Rent after a stay is one week,** however long the stay was.
+- **The $300 in court costs, the late fee and the limits on day work** keep an arrest from paying. Without them, a broke player who was arrested earned more from day work than from selling. They were added here: `CourtCostsUSD`, `FineLateFeePercent` and `BrokeBelowUSD` in `DT_CustodyRules`, and `MaxTimes` for `OddJob`.
+- **Day work for every broke player,** from stage 2 on, is `DayWorkPerWeek`. Three shifts a week cover the rent. With two, somebody who's arrested and doesn't sell can lose the room. The [long-game report](balance/long-game.md#what-id-change-next) asked for the same thing, because the rent and the first debt fall due before the first crop.
+- **Regulars come back,** one a week with half their trust. `RegularBackDays` 0 makes them leave for good.

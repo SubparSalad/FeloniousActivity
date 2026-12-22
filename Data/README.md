@@ -78,11 +78,11 @@ The C++ row structs that Unreal needs to read these files, with a one-line meani
 | [Progression/DT_TrackedStats.csv](Progression/DT_TrackedStats.csv) | The numbers the game keeps about how you play, where each one comes from in the simulation, and what's still missing ([achievements](../docs/achievements.md)). |
 | [Progression/DT_Achievements.csv](Progression/DT_Achievements.csv) | Achievements: what earns each one, over one run or all of them, and which way of playing it rewards. |
 
-**After an arrest** (stage 2 and later; design in [docs/after-the-arrest.md](../docs/after-the-arrest.md)). Nothing in the game reads these yet. Every row has a `Release`, and `python3 Tools/caught.py` plays the numbers and prints how a week on bail ends.
+**After an arrest** (stage 2 and later; design in [docs/after-the-arrest.md](../docs/after-the-arrest.md)). The rules in `Plugins/FeloniousSim` read all but the scenes, the routines and the trade, and nothing in the game runs them before stage 2. Every row has a `Release`, and `python3 Tools/caught.py` plays the numbers and prints how a week on bail ends.
 
 | File | What it holds |
 | --- | --- |
-| [Custody/DT_CustodyRules.csv](Custody/DT_CustodyRules.csv) | The main numbers: days on bail, appointments a day, day-work pay, how bail adds up, the odds in court, strikes and prison time. One row for each row of `DT_CaseRules`, with the same name. |
+| [Custody/DT_CustodyRules.csv](Custody/DT_CustodyRules.csv) | The main numbers: days on bail, appointments a day, day-work pay, how bail adds up, the odds in court, strikes, court costs and late fees, when regulars come back, and prison time. One row for each row of `DT_CaseRules`, with the same name. |
 | [Custody/DT_CustodyScenes.csv](Custody/DT_CustodyScenes.csv) | Every scene from the handcuffs on, in order, with its set and its minutes the first time and later. |
 | [Custody/DT_PhoneCalls.csv](Custody/DT_PhoneCalls.csv) | Who the one phone call can reach, their number and what they do. |
 | [Custody/DT_ReleaseRoutes.csv](Custody/DT_ReleaseRoutes.csv) | The ways out after the bail hearing and what each costs. |
@@ -413,7 +413,7 @@ The house on Calder, and later a lock-up, a grow house, a stash house, a bungalo
 - **The rent sets the deposit.** `DepositPercent` of the money to move in comes back when you leave. The rest is rent paid ahead, so a new place always starts with a few weeks before its first bill.
 - **The tests read these tables.** If a change lets somebody earn or wash money by trading houses, `bash Tools/test-sim.sh` says so.
 
-## After an arrest (stage 2, not built yet)
+## After an arrest (stage 2, switched off until then)
 
 - **Try a change.** Edit a number in `Custody/`, then run `python3 Tools/caught.py`. It prints the time from handcuffs to the street, what each way out costs, how a week ends for four usual cases, and the sentence ladder. `--check` fails if a promise in the design breaks, such as a first arrest over 12 minutes, a broke player with no way out, or a choice that's never worth taking.
 - **Weak spots follow the evidence.** `DT_WeakSpots` needs one row for each kind in `DT_CaseEvidence`. `KeepsShare` is how much of that evidence is left after the work, and `KeepsShareHelped` is how much when `HelpedByEvent` (a `Tag` in `Story/DT_StoryTags`) happened or `HelpedByItem` (a row of `DT_Equipment`) was in the room before the arrest. Evidence with no weak spot has 0 appointments and keeps all of its strength.

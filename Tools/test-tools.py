@@ -1,77 +1,74 @@
 #!/usr/bin/env python3
-"""Runs every test of the scripts in Tools/, several at a time.
+"""Runs every test in Tools/tests, several at once: one for each processor core.
 
-One after another they take over four minutes, because most of them break a copy of the data
-tables and run a whole check on it. Side by side, on all of the computer's cores, they take about
-a minute. Every test runs, and the last line says how many there were.
+    python3 Tools/test-tools.py                  every test
+    python3 Tools/test-tools.py test_check_data  only the tests whose name has these words in it
 
-Run it from anywhere:
-  python3 Tools/test-tools.py                    every test
-  python3 Tools/test-tools.py test_check_data    one file of Tools/tests/, or several
-
-GitHub runs it on every push. Only the Python standard library is used.
+They are the same tests as `python3 -m unittest discover -s Tools/tests`, which runs them one after another
+and takes over four minutes, because most of them read all the data tables again.
 """
 
+import argparse
+import concurrent.futures
 import os
-import re
-import subprocess
 import sys
+import time
 import unittest
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 TESTS = Path(__file__).resolve().parent / "tests"
-AT_ONCE = 6     # tests of one class handed to one Python. Fewer spread better, more start faster.
 
 
-def all_tests(suite):
-    for item in suite:
+def every_test():
+    """The tests in the order unittest finds them, which is the same in every process."""
+    found, waiting = [], [unittest.TestLoader().discover(str(TESTS))]
+    while waiting:
+        item = waiting.pop()
         if isinstance(item, unittest.TestSuite):
-            yield from all_tests(item)
+            waiting.extend(reversed(list(item)))
         else:
-            yield item
+            found.append(item)
+    return found
 
 
-def run(names):
-    """Runs some tests in a Python of their own. Returns how many ran, whether all is well, and what it printed."""
-    result = subprocess.run([sys.executable, "-m", "unittest", *names], cwd=TESTS, capture_output=True, text=True)
-    said = re.search(r"^Ran (\d+) tests? in", result.stderr, re.MULTILINE)
-    ran = int(said[1]) if said else 0
-    return ran, result.returncode == 0 and ran == len(names), result.stdout + result.stderr
+def get_ready():
+    global mine
+    mine = every_test()
+
+
+def run_one(place, name):
+    """Runs one test. Gives back how many ran (a test that can't start counts as none) and what went wrong."""
+    test = mine[place]
+    if test.id() != name:
+        return 0, [f"{name}: this process found {test.id()} in its place."]
+    result = unittest.TestResult()
+    unittest.TestSuite([test]).run(result)
+    wrong = [f"{case.id()}\n{trace}" for case, trace in result.errors + result.failures]
+    wrong += [f"{case.id()}\nIt was expected to fail, and passed." for case in result.unexpectedSuccesses]
+    return result.testsRun, wrong
 
 
 def main():
-    files = [name.removesuffix(".py") for name in sys.argv[1:]] or sorted(path.stem for path in TESTS.glob("test_*.py"))
-    for name in files:
-        if not (TESTS / f"{name}.py").is_file():
-            print(f"There is no test file Tools/tests/{name}.py.")
-            return 2
-    sys.path.insert(0, str(TESTS))
-    loader = unittest.TestLoader()
-    suite = loader.loadTestsFromNames(files)
-    if loader.errors:
-        print("\n".join(loader.errors))
+    parser = argparse.ArgumentParser(description="Runs every test in Tools/tests, several at once.")
+    parser.add_argument("words", nargs="*", help="run only the tests whose name has one of these words in it")
+    words = parser.parse_args().words
+    names = [test.id() for test in every_test()]
+    chosen = [(place, name) for place, name in enumerate(names) if not words or any(word in name for word in words)]
+    if not chosen:
+        print(f"  ✗ No test in Tools/tests has {' or '.join(words) or 'a name'} in its name.")
         return 1
-
-    classes = {}
-    for test in all_tests(suite):
-        classes.setdefault(test.id().rsplit(".", 1)[0], []).append(test.id())
-    total = sum(len(names) for names in classes.values())
-    if not total:
-        print("Found no tests to run.")
-        return 1
-    batches = [names[start:start + AT_ONCE] for names in classes.values() for start in range(0, len(names), AT_ONCE)]
-    ran, broken = 0, 0
-    with ThreadPoolExecutor(max_workers=os.cpu_count() or 1) as pool:
-        for names, (count, fine, output) in zip(batches, pool.map(run, batches)):
+    start, ran, wrong = time.monotonic(), 0, []
+    with concurrent.futures.ProcessPoolExecutor(os.cpu_count(), initializer=get_ready) as pool:
+        for count, problems in pool.map(run_one, *zip(*chosen)):
             ran += count
-            if not fine:
-                broken += 1
-                print(f"In {', '.join(names)}:\n{output}")
-    if broken or ran != total:
-        print(f"✗ Something failed. {ran} of {total} tests ran, and the output of each group with a problem is above.")
+            wrong += problems
+    for problem in wrong:
+        print(f"  ✗ {problem}")
+    seconds = round(time.monotonic() - start)
+    if wrong or ran != len(chosen):
+        print(f"  ✗ {len(wrong)} problem{'' if len(wrong) == 1 else 's'}. {ran} of {len(chosen)} tests ran, in {seconds} seconds.")
         return 1
-    print(f"✓ All {total} tests of the scripts passed.")
+    print(f"  ✓ All {ran} tests of the scripts in Tools passed in {seconds} seconds.")
     return 0
 
 
