@@ -610,6 +610,42 @@ class GearThatWears(Workshop):
         self.set_cell("Crafting/DT_Recipes.csv", "Clean_TrimKit", "Xp", "3")
         self.assert_says("Row Clean_TrimKit, column Xp", "Gear.Repaired", count=1)
 
+    def test_a_fan_that_drifts_like_a_scale(self):
+        self.set_cell(self.WEAR, "Fan_Clip", "DriftGrams", "0.2")
+        self.assert_says("Row Fan_Clip, column DriftGrams", "isn't a scale", "Put 0", count=1)
+
+    def test_a_scale_that_drifts_while_nobody_uses_it(self):
+        self.set_cell(self.WEAR, "Scale_Pocket", "WearsBy", "Days")
+        self.assert_says("Row Scale_Pocket, column WearsBy", "Put DaysUsed", count=1)
+
+    def test_a_scale_that_wears_and_never_drifts(self):
+        self.set_cell(self.WEAR, "Scale_Pocket", "DriftGrams", "0")
+        self.assert_says("Row Scale_Pocket, column WornShare", "DriftGrams", count=1)
+
+    def test_a_scale_that_drifts_before_anything_can_set_it_right(self):
+        self.set_cell("Crafting/DT_Recipes.csv", "Calibrate_Scale", "Version", "5")
+        self.set_cell("Crafting/DT_RecipeSteps.csv", "Calibrate_Scale_1", "Version", "5")
+        self.set_cell("Crafting/DT_RecipeLearning.csv", "CalibrateScale_Start", "Version", "5")
+        self.assert_says("Row Scale_Pocket, column DriftGrams", "no Repair recipe", "version 4", count=1)
+
+
+class TrashThatTalks(Workshop):
+    """The heat an item raises in the building's bin."""
+
+    ITEMS = "Crafting/DT_CraftItems.csv"
+
+    def test_a_heat_event_that_isnt_one(self):
+        self.set_cell(self.ITEMS, "TrimWaste", "HeatIfBinned", "GrowWasteInTrsh")
+        self.assert_says("Row TrimWaste, column HeatIfBinned", "GrowWasteInTrash", count=1)
+
+    def test_a_weighed_item(self):
+        self.set_cell(self.ITEMS, "Buds", "HeatIfBinned", "GrowWasteInTrash")
+        self.assert_says("Row Buds, column HeatIfBinned", "every gram", "Put None", count=1)
+
+    def test_a_pile_of_cash(self):
+        self.set_cell(self.ITEMS, "LooseCash", "HeatIfBinned", "GrowWasteInTrash")
+        self.assert_says("Row LooseCash, column HeatIfBinned", "every dollar", "Put None", count=1)
+
 
 class ThingsYouBuild(Workshop):
     """Something the player builds needs a recipe that makes it, and no shop sells it."""

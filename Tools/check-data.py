@@ -126,7 +126,7 @@ CASE_CREW_SIGNALS = ["SeenWithYou", "CrewArrested", "CrewTalked", "CrewTipped"]
 # DT_CaughtCarryover, so the carryover code can pick its column by name.
 CASE_CAUGHT = ["Warning", "Raid", "Bail", "Jail", "Prison"]
 # How gear wears out and quits (Plugins/FeloniousSim/Source/FeloniousSim/Public/Gear/GearModel.h).
-GEAR_WEARS_BY = ["Days", "Uses"]
+GEAR_WEARS_BY = ["Days", "Uses", "DaysUsed"]
 GEAR_FAILS = ["None", "Stops", "Sticks"]
 # What can go wrong with a plant, and the shape each one shows
 # (Plugins/FeloniousSim/Source/FeloniousSim/Public/Growing/GrowProblems.h). Both need code, so a new one is a
@@ -487,6 +487,7 @@ TABLES = {
         "Life": ("num", 0.1, 10000),
         "LifeVariation": ("num", 0, 0.9),
         "WornShare": SHARE,
+        "DriftGrams": ("num", 0, 1),
         "SignsFrom": SHARE,
         "RepairsTo": SHARE,
         "SignsLine": ("text",),
@@ -562,6 +563,7 @@ TABLES = {
         "Kind": ("enum", ["Product", "Packaging", "Material", "Waste", "Food", "Cash"]),
         "Unit": ("enum", ["Grams", "Count", "Dollars"]),
         "BoughtAs": row_of("DT_Equipment"),
+        "HeatIfBinned": row_of("DT_HeatEvents", any_time=True),   # trim is in version 1, and its heat starts in 2
         "Notes": MAY_BE_BLANK,
     },
     "Crafting/DT_Recipes.csv": {
@@ -3406,6 +3408,11 @@ def check_crafting(equipment, items, recipes, steps):
         if name in equipment:
             problem(f"{items_where}, row {name}", "has the same name as a row in DT_Equipment. "
                                                      "Recipes look names up in both tables, so rename one of them.")
+    for name, row in items.items():
+        each = {"Grams": "gram", "Dollars": "dollar"}.get(row.get("Unit"))
+        if row.get("HeatIfBinned", "None") != "None" and each:
+            problem(f"{items_where}, row {name}, HeatIfBinned", f"is {row['HeatIfBinned']}, but {name} is measured in {each}s, and every {each} in the bin "
+                                                                "would raise that heat again. Put None, or Count in Unit.")
     things = {**equipment, **items}
 
     steps_by_recipe = {}
@@ -3609,9 +3616,13 @@ def check_samples(rows_of):
 
 
 def check_gear(equipment, wear, items, recipes):
-    """Gear that wears out, and the home repairs for it: cheaper than new, and sooner to fail."""
+    """Gear that wears out, and the home repairs for it: cheaper than new, and sooner to fail. And scales, which drift."""
     if not equipment or wear is None:
         return
+    repair_versions = {}        # gear: the demo versions its repairs arrive in
+    for row in (recipes or {}).values():
+        if row.get("Family") == "Repair":
+            repair_versions.setdefault(row["Output"], []).append(num(row, "Version"))
     for name, row in wear.items():
         spot = f"Data/Growing/DT_GearWear.csv, row {name}"
         if name not in equipment:
@@ -3620,9 +3631,18 @@ def check_gear(equipment, wear, items, recipes):
         sold = num(equipment[name], "Version")
         if num(row, "Version") < sold:
             problem(f"{spot}, Version", f"is {row['Version']}, but {name} only arrives in version {sold:g}. Put that, or a later one.")
+        if num(row, "DriftGrams"):
+            if equipment[name]["Effect"] != "ScaleStepGrams":
+                problem(f"{spot}, DriftGrams", f"is {row['DriftGrams']}, but {name} isn't a scale (its Effect in DT_Equipment is {equipment[name]['Effect']}). Put 0.")
+            elif row["WearsBy"] != "DaysUsed":
+                problem(f"{spot}, WearsBy", f"is {row['WearsBy']}, but a scale drifts with the days it is used on. Put DaysUsed.")
+            elif not any(version <= num(row, "Version") for version in repair_versions.get(name, [])):
+                problem(f"{spot}, DriftGrams", f"makes it drift from version {row['Version']}, and no Repair recipe in DT_Recipes sets it right by then. "
+                                               "Add one that calibrates it, or let it drift from a later version.")
         if row["Fails"] == "None":
-            if num(row, "WornShare") == 1:
-                problem(f"{spot}, WornShare", "is 1 on gear that never quits, so wearing out would change nothing. Put a number below 1.")
+            if num(row, "WornShare") == 1 and not num(row, "DriftGrams"):
+                problem(f"{spot}, WornShare", "is 1 on gear that never quits, so wearing out would change nothing. "
+                                              "Put a number below 1 (a scale can drift instead: put the grams in DriftGrams).")
             continue
         variation = num(row, "LifeVariation")
         most = (1 - variation) / (1 + variation)

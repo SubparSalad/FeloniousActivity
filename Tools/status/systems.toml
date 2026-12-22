@@ -80,7 +80,7 @@ version = 1
 design = ["Plugins/FeloniousSim/README.md#how-crafting-works-in-short", "private:crafting"]
 numbers = ["Data/Crafting"]
 code = ["Crafting"]
-tests = ["CraftModelTests.cpp"]
+tests = ["CraftModelTests.cpp", "CraftTrailTests.cpp"]
 art = ["SourceArt/Products"]
 unreal = ["BP_TrimTray", "BP_Scale", "BP_Baggie"]
 weeks = "Build weeks 10 to 12"
@@ -448,13 +448,13 @@ content = ["Data/Story/DT_StoryScenes.csv"]
 
 [[system]]
 name = "Gear that breaks and home repairs"
-about = "Scissors get sticky, fans quit and timers stick. Clean it, buy new, fix it with pawn-shop parts, or build your own and hope it holds."
+about = "Scissors get sticky, scales drift, fans quit and timers stick. Clean it, calibrate it, buy new, fix it with pawn-shop parts, or build your own and hope it holds."
 stage = "3"
 version = 5
 design = ["Plugins/FeloniousSim/README.md#how-gear-wears-out-in-short", "private:crafting"]
 numbers = ["Data/Growing/DT_GearWear.csv"]
 code = ["Gear"]
-tests = ["GearModelTests.cpp", "HomemadeGearTests.cpp"]
+tests = ["GearModelTests.cpp", "HomemadeGearTests.cpp", "ScaleDriftTests.cpp"]
 
 [[system]]
 name = "Hours, nerve and cover stories"

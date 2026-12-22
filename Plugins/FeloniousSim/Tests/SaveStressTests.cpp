@@ -13,6 +13,7 @@
 
 #include "CraftData.h"
 #include "EconomyData.h"
+#include "GearData.h"
 #include "GrowRoomData.h"
 #include "HeatData.h"
 #include "PlantData.h"
@@ -22,6 +23,7 @@
 
 #include "Crafting/CraftModel.h"
 #include "Economy/EconomyModel.h"
+#include "Gear/GearModel.h"
 #include "Growing/GrowProblems.h"
 #include "Growing/PlantModel.h"
 #include "Heat/HeatModel.h"
@@ -459,6 +461,8 @@ namespace
 		SimTest::FCraftData Crafts = SimTest::LoadCraftData(DataFolder());
 		SimTest::FHeatDataLoad Heat = SimTest::LoadHeatData(DataFolder(), "FullDemo");
 		SimTest::FSkillDataLoad Skills = SimTest::LoadSkillData(DataFolder(), "Hardcore", { 0, SkillSim::ERelease::Later }); // the row whose skills rust
+		SimTest::FGearData Gear = SimTest::LoadGearData(DataFolder());
+		GearSim::FWear ScaleWear = Gear.In("Scale_Pocket", 6); // in a version where scales drift
 	};
 
 	const FAllTables& AllTables()
@@ -608,13 +612,19 @@ namespace
 				const CraftSim::EGrab Grab = static_cast<CraftSim::EGrab>(Random.Below(3));
 				if (Random.OneIn(4)) { CraftSim::TakeFromPan(Scale.Pan, CraftRules, Grab, Scale.Random); }
 				else { CraftSim::AddToPan(Scale.Pan, Tray.Batch, CraftRules, Grab, Scale.Random); }
+				GearSim::UseOn(Scale.Gear, T.ScaleWear, EconomySim::DayOf(Economy.Minute));
+			}
+			if (Random.OneIn(60))
+			{
+				const float OnThePan = Amount(50.f);
+				GearSim::Repair(Scale.Gear, T.ScaleWear, CraftSim::Craft(T.Crafts.Recipe("Calibrate_Scale"), CraftRules, CraftSim::FCrafter{}, &OnThePan, 1, 0.f));
 			}
 			if (Random.OneIn(8))
 			{
 				FBagSave Sealed;
 				Sealed.ProductKey = FirstProductSaveKey;
 				Sealed.PackagingRow = "Baggies_100";
-				if (CraftSim::SealBag(Scale.Pan, Tray.Batch, Rules, WeighStep, Amount(3.5f), 0.1f, 60.f, Sealed.Bag))
+				if (CraftSim::SealBag(Scale.Pan, Tray.Batch, Rules, WeighStep, Amount(3.5f), 0.1f, 60.f, Sealed.Bag, GearSim::ScaleDrift(Scale.Gear, T.ScaleWear)))
 				{
 					Shelf.Bags.push_back(Sealed);
 					Supplies.Items["Baggies_100"] -= 1;
@@ -763,7 +773,7 @@ namespace
 SIM_TEST("runs played at random, sloppily and unwisely, can be closed and opened at any hour and are exactly where they were")
 {
 	for (const auto* List : { &AllTables().Plants.Problems, &AllTables().Selling.Problems, &AllTables().Remembering.Problems, &AllTables().Rooms.Problems, &AllTables().Crafts.Problems,
-			&AllTables().Heat.Problems, &AllTables().Skills.Problems })
+			&AllTables().Heat.Problems, &AllTables().Skills.Problems, &AllTables().Gear.Problems })
 	{
 		EXPECT_TRUE(List->empty(), "the data tables have a problem: " + (List->empty() ? "" : List->front()));
 	}

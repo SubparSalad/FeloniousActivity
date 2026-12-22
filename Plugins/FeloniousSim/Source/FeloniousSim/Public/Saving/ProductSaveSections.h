@@ -10,7 +10,8 @@
 //     save id, each with its true weight, what the scale showed, the order it was
 //     made for and its report card (feature 9).
 //   - Scale, section 23: the buds on the scale's pan and the scale's random stream,
-//     so a reload can't re-roll the next pinch. Keyed by the scale's save id.
+//     so a reload can't re-roll the next pinch, and how far the scale has drifted, once
+//     it has (C19, demo version 4). Keyed by the scale's save id.
 //
 // The rules every section follows are at the top of SaveSections.h.
 // Plain C++ with no Unreal headers, so the automated tests can run it without the engine.
@@ -18,6 +19,7 @@
 #pragma once
 
 #include "Crafting/CraftModel.h"
+#include "Gear/GearModel.h"
 #include "Growing/PlantModel.h"
 #include "Saving/SaveFields.h"
 #include "Saving/SaveStore.h"
@@ -84,15 +86,19 @@ namespace SaveSim
 	{
 		CraftSim::FPan Pan;       // buds on the pan, still part of their batch until a bag is sealed
 		CraftSim::FRandom Random; // the scale's random stream: the size of the next grab
+		GearSim::FGear Gear{};    // how far it has drifted (C19). Left out of the save while it is as good as new,
+		                          // so before demo version 4 a scale saves the same bytes as ever.
 	};
 
 	FSection WriteScale(const FScaleSave& Scale);
 	bool ReadScale(const FSection& Section, FScaleSave& Out, std::string& OutProblem);
 
-	// ---- The bag model and a report card on their own, for any section that holds one ----
+	// ---- The bag model, a report card and a piece of gear on their own, for any section that holds one ----
 
 	void WriteBagModel(FFieldWriter& Out, const CraftSim::FBag& Bag);
 	bool ReadBagModel(const FFieldReader& In, CraftSim::FBag& Out, std::string& OutProblem);
 	void WriteQuality(FFieldWriter& Out, const PlantSim::FQuality& Quality);
 	bool ReadQuality(const FFieldReader& In, PlantSim::FQuality& Out, std::string& OutProblem);
+	void WriteGear(FFieldWriter& Out, const GearSim::FGear& Gear);
+	bool ReadGear(const FFieldReader& In, GearSim::FGear& Out, std::string& OutProblem);
 }
