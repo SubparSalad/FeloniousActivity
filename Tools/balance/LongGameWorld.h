@@ -11,6 +11,7 @@
 #include "HeatData.h"
 #include "LaunderingData.h"
 #include "PlantData.h"
+#include "PropertyData.h"
 #include "RoadData.h"
 #include "SkillData.h"
 
@@ -23,6 +24,7 @@
 #include "Progression/Carryover.h"
 #include "Progression/SkillHooks.h"
 #include "Progression/SkillModel.h"
+#include "Property/PropertyMoney.h"
 #include "Road/RoadCase.h"
 #include "Road/RoadModel.h"
 
@@ -164,8 +166,8 @@ namespace LongGame
 	struct FPlaceRow
 	{
 		std::string Name;
-		FCents RentPerWeek = 0;
-		FCents Upfront = 0;
+		int Row = -1;            // in the property model's places
+		FCents RentPerWeek = 0;  // the first home's, which the selling code takes. The property model has the others'
 		double PowerLimit = 0.0;
 		int StashLevel = 0;
 		double SmellShare = 1.0; // share of its smell that reaches other people
@@ -193,6 +195,7 @@ namespace LongGame
 		SimTest::FCrewDataLoad Crew;
 		SimTest::FRoadDataLoad Road;
 		SimTest::FSkillDataLoad Skills;
+		SimTest::FPropertyDataLoad Property;
 		SkillSim::FCarryover Carryover;
 
 		std::vector<int> CustomerBlock;       // by customer, the block they live on
@@ -247,9 +250,6 @@ namespace LongGame
 		int GraceAfterRelease = 0;
 
 		FCents CarPrice = 0;
-		FCents HouseUpfront = 0;
-		int HouseCustomers = 0;
-		FCents GrowRoomPrice = 0;
 		int CrewCustomers = 0;
 		int MentorCustomers = 0;
 		int PlumberCustomers = 0;
@@ -482,9 +482,6 @@ namespace LongGame
 		const auto Cost = [&Unlocks](const char* Row) { return Usd(Unlocks.Number(Row, "CostUSD")); };
 		const auto Needs = [&Unlocks](const char* Row) { return static_cast<int>(Unlocks.Number(Row, "ReqAmount")); };
 		World.CarPrice = Cost("Car_Private");
-		World.HouseUpfront = Cost("Home_House");
-		World.HouseCustomers = Needs("Home_House");
-		World.GrowRoomPrice = Cost("GrowRoom_Electrician");
 		World.CrewCustomers = Needs("Runner_Hire");
 		World.SecondFrontPrice = Cost("SecondFront_Accountant");
 		const FTable Terms = Open(World, Data + "/Fronts/DT_FrontRules.csv");
@@ -512,21 +509,19 @@ namespace LongGame
 				static_cast<int>(Rungs.Number(Row, "TargetStartDay")) });
 		}
 
+		World.Property = SimTest::LoadPropertyDataForPreset(Data, "FullGame");
+		AddProblems(World, "Property", World.Property.Problems);
 		const FTable Properties = Open(World, Data + "/World/DT_Properties.csv");
 		for (const char* Name : { "Halcyon_4B", "Calder_House", "Ropewalk_GrowHouse", "Ropewalk_Warehouse" })
 		{
 			FPlaceRow Place;
 			Place.Name = Name;
-			Place.RentPerWeek = Usd(Properties.Number(Name, "RentPerWeekUSD"));
-			Place.Upfront = Usd(Properties.Number(Name, "UpfrontUSD"));
+			Place.Row = World.Property.Row(Name);
+			Place.RentPerWeek = Usd(Bills.Number("Rent", "FixedAmountUSD"));
 			Place.PowerLimit = Properties.Number(Name, "PowerLimitWatts");
 			Place.StashLevel = static_cast<int>(Properties.Number(Name, "StashLevel"));
 			const double Walls = Properties.Number(Name, "SharedWalls");
 			Place.SmellShare = std::clamp(Walls * World.Get("WallSmellShare"), World.Get("OpenAirSmellShare"), 1.0);
-			if (Place.RentPerWeek == 0) // DT_Properties sends the first home's rent to DT_Bills
-			{
-				Place.RentPerWeek = Usd(Bills.Number("Rent", "FixedAmountUSD"));
-			}
 			World.Places.push_back(Place);
 		}
 

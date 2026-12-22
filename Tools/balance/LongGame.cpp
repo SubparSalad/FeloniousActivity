@@ -66,7 +66,6 @@ namespace LongGame
 		HeatSim::FHeat Heat;
 		float HeatSeen[HeatSim::EventCount] = {};
 		double WeekKWh = 0.0;
-		int RentDay = 0;
 	};
 
 	struct FRival
@@ -126,6 +125,9 @@ namespace LongGame
 		int DemoRaids = 0;          // times heat reached the demo's own raid ending
 		int LateRentDays = 0;
 		int EvictedDay = -1;
+		int PlacesLost = 0;         // past the first home
+		int MortgageDay = -1;       // a bank would lend on the house, and the down payment is there
+		int StashHouseDay = -1;     // the stash house could be bought, clean or for cash
 		int DaysHeld[RungCount] = {};
 		double Flow[FlowCount] = {};
 		double Washed = 0.0;        // clean money that reached the bank from fronts
@@ -161,13 +163,14 @@ namespace LongGame
 			Money = LaunderingSim::NewMoney(World.Money.Setup, Start);
 			Crew = CrewSim::NewCrew(World.Crew.Data, Dice.Next(), Start);
 			Road = RoadSim::NewRoad(World.Road.Data, Dice.Next(), Start);
+			Property = PropertySim::NewProperty(World.Property.Data, Start);
 			Case = CaseSim::NewCase(World.Police.Data, Dice.Next(), Suspect, PlaceLink(Home), Start);
 			for (FSite& Site : Sites)
 			{
 				Site.Heat = HeatSim::NewHeat(World.Heat.Data, Dice.Next());
 			}
 			Sites[Home].bOpen = true;
-			Sites[Home].Room = static_cast<int>(World.Get("HomeSlots"));
+			Sites[Home].Room = RoomAt(Home);
 			Sites[Home].Slots = 1;
 			Rivals.resize(World.Rivals.size());
 			FLot First; // the seed on the table on day one
@@ -218,6 +221,7 @@ namespace LongGame
 		CrewSim::FCrew Crew;
 		RoadSim::FRoad Road;
 		CaseSim::FCase Case;
+		PropertySim::FProperty Property;
 		SkillSim::FSkills Skills;
 		SkillSim::FPractices Practices;
 		FSite Sites[PlaceCount];
@@ -307,7 +311,7 @@ namespace LongGame
 			FCents Due = DaysToRent() < 4 ? World.Places[Home].RentPerWeek + Debt + Usd(40.0) : Usd(60.0);
 			for (int Place = House; Place < PlaceCount; ++Place)
 			{
-				Due += Sites[Place].bOpen ? World.Places[static_cast<size_t>(Place)].RentPerWeek : 0;
+				Due += BillAt(Place);
 			}
 			return Due + CrewSim::WeeklyWages(Crew);
 		}
@@ -365,6 +369,7 @@ namespace LongGame
 			{
 				if (Event.Type == LaunderingSim::EEventType::BooksClosed)
 				{
+					PropertySim::RecordPay(Property, World.Property.Data, Event.Amount);
 					Result.Washed += static_cast<double>(Event.Amount) / 100.0;
 					WeekWashed += static_cast<double>(Event.Amount) / 100.0;
 				}
@@ -456,25 +461,26 @@ namespace LongGame
 
 		void PayRents()
 		{
+			PropertySim::FEvents Events;
+			PropertySim::AdvanceTo(Property, World.Property.Data, At(Day, 0), Events);
+			// The first home's rent stays in the jar: losing that one ends the game.
+			const FCents Aside = std::clamp<FCents>(World.Places[Home].RentPerWeek, 0, std::max<FCents>(0, Economy.Cash));
+			Economy.Cash -= Aside;
 			for (int Place = House; Place < PlaceCount; ++Place)
 			{
-				FSite& Site = Sites[Place];
-				const FCents Rent = World.Places[static_cast<size_t>(Place)].RentPerWeek;
-				if (Site.bOpen && Day >= Site.RentDay)
+				if (BillAt(Place) > 0)
 				{
-					if (Spend(OutRent, Rent))
-					{
-						Site.RentDay += 7;
-					}
-					else if (Day >= Site.RentDay + 7)
-					{
-						Site.bOpen = false; // a week late: the place is gone, and everything in it
-						Site.Lots.clear();
-						Site.Slots = 0;
-						Site.Filters = 0;
-					}
+					const int Row = World.Places[static_cast<size_t>(Place)].Row;
+					const bool bBank = PropertySim::BillMoney(Property, Row) == PropertySim::EMoney::Clean;
+					FCents Taken = 0;
+					LaunderingSim::FSignals Signals;
+					PropertySim::PayBill(Property, World.Property.Data, Row, bBank ? PropertySim::EFrom::Bank : PropertySim::EFrom::Jar, Purse(Signals), Taken);
+					Count(OutRent, bBank ? 0 : Taken);
+					TellMoney(Signals);
 				}
 			}
+			Economy.Cash += Aside;
+			HandlePlaces(Events);
 			if (Day % 7 != 0)
 			{
 				return;
@@ -850,6 +856,7 @@ namespace LongGame
 			{
 				RunCrew();
 			}
+			LookAtBuying();
 			SellOffMap();
 			if (World.On("UseFronts"))
 			{
@@ -911,12 +918,112 @@ namespace LongGame
 			}
 		}
 
-		void OpenPlace(int Place, int Room)
+		// ----- places around town, by the game's own rules (Property/PropertyModel.h)
+
+		PropertySim::FPurse Purse(LaunderingSim::FSignals& Signals) { return { Economy.Cash, Money, World.Money.Setup, Signals }; }
+
+		int RoomAt(int Place) const { return PropertySim::Gives(Property, World.Property.Data, World.Places[static_cast<size_t>(Place)].Row).PlantSpots; }
+		FCents BillAt(int Place) const { return PropertySim::BillPerWeek(Property, World.Property.Data, World.Places[static_cast<size_t>(Place)].Row); }
+
+		// Everybody in this playthrough knows the electrician and the realtor by the time they need them.
+		PropertySim::FStanding Standing() const
 		{
+			PropertySim::FStanding Out;
+			Out.Customers = Customers();
+			Out.Contacts = 0xff;
+			return Out;
+		}
+
+		// Moves into a place if there is Keep left after paying for it. A dollar over ten thousand
+		// in cash and the landlord has to report it.
+		bool Rent(int Place, FCents Keep)
+		{
+			const int Row = World.Places[static_cast<size_t>(Place)].Row;
+			PropertySim::FQuote Bill;
+			LaunderingSim::FSignals Signals;
+			if (PropertySim::Quote(Property, World.Property.Data, Standing(), Row, PropertySim::EDeal::Rent, Bill) != PropertySim::EResult::Done
+				|| Economy.Cash < Bill.Now + Keep
+				|| PropertySim::TakeAndPay(Property, World.Property.Data, Standing(), Row, PropertySim::EDeal::Rent, PropertySim::EFrom::Jar, Purse(Signals), Bill) != PropertySim::EResult::Done)
+			{
+				return false;
+			}
+			Count(OutPlaces, Bill.Now);
+			TellMoney(Signals);
 			Sites[Place].bOpen = true;
-			Sites[Place].Room = Room;
-			Sites[Place].RentDay = Day + 7;
+			Sites[Place].Room = RoomAt(Place);
 			CaseSim::TieLink(Case, PlaceLink(Place));
+			CrewSim::SetQuietWorkers(Crew, World.Crew.Data, static_cast<std::uint32_t>(10 + Place), PropertySim::Gives(Property, World.Property.Data, Row).CrewSlots);
+			return true;
+		}
+
+		bool WireHouse()
+		{
+			const int Row = World.Places[House].Row;
+			PropertySim::FQuote Bill;
+			LaunderingSim::FSignals Signals;
+			if (PropertySim::QuoteRoom(Property, World.Property.Data, Standing(), Row, PropertySim::ERoom::GrowRoom, false, Bill) != PropertySim::EResult::Done
+				|| Economy.Cash < Bill.Now + Reserve()
+				|| PropertySim::FitAndPay(Property, World.Property.Data, Standing(), Row, PropertySim::ERoom::GrowRoom, false, PropertySim::EFrom::Jar, Purse(Signals), Bill) != PropertySim::EResult::Done)
+			{
+				return false;
+			}
+			Count(OutPlaces, Bill.Now);
+			TellMoney(Signals);
+			Sites[House].Room = RoomAt(House);
+			return true;
+		}
+
+		// What a landlord, a bank or police did to the places.
+		void HandlePlaces(const PropertySim::FEvents& Events)
+		{
+			for (const PropertySim::FEvent& Event : Events)
+			{
+				for (int Place = House; Place < PlaceCount; ++Place)
+				{
+					if (World.Places[static_cast<size_t>(Place)].Row != Event.Row || !Sites[Place].bOpen)
+					{
+						continue;
+					}
+					FSite& Site = Sites[Place];
+					Site.Room = RoomAt(Place);
+					if (Event.Type == PropertySim::EEvent::PlaceLost)
+					{
+						Site.bOpen = false; // and everything in it
+						Site.Lots.clear();
+						Site.Slots = 0;
+						Site.Filters = 0;
+						++Result.PlacesLost;
+						LaunderingSim::FSignals Signals;
+						const FCents Before = Economy.Cash;
+						PropertySim::TakeBack(Event.Cents, Event.Money, Purse(Signals));
+						Count(InDayWork, Economy.Cash - Before);
+					}
+				}
+			}
+		}
+
+		// When a place could first be bought. With BuyHouse on, the house is, on a mortgage.
+		void LookAtBuying()
+		{
+			const int Row = World.Places[House].Row;
+			const int Stash = World.Property.Row("Kilnside_StashHouse");
+			PropertySim::FQuote Bill;
+			if (Result.StashHouseDay < 0
+				&& ((PropertySim::Quote(Property, World.Property.Data, Standing(), Stash, PropertySim::EDeal::Buy, Bill) == PropertySim::EResult::Done && Money.Bank >= Bill.Now)
+					|| (PropertySim::Quote(Property, World.Property.Data, Standing(), Stash, PropertySim::EDeal::BuyCash, Bill) == PropertySim::EResult::Done && Economy.Cash >= Bill.Now + Reserve())))
+			{
+				Result.StashHouseDay = Day;
+			}
+			if (Result.MortgageDay < 0 && PropertySim::Quote(Property, World.Property.Data, Standing(), Row, PropertySim::EDeal::Mortgage, Bill) == PropertySim::EResult::Done
+				&& Money.Bank >= Bill.Now + 4 * Bill.PerWeek)
+			{
+				Result.MortgageDay = Day;
+				LaunderingSim::FSignals Signals;
+				if (World.On("BuyHouse"))
+				{
+					PropertySim::TakeAndPay(Property, World.Property.Data, Standing(), Row, PropertySim::EDeal::Mortgage, PropertySim::EFrom::Bank, Purse(Signals), Bill);
+				}
+			}
 		}
 
 		void Grow()
@@ -944,13 +1051,12 @@ namespace LongGame
 				Result.CarDay = Day;
 				ShowOff(World.CarPrice);
 			}
-			const auto Expand = [&](int Place, FCents Upfront, int Room)
+			const auto Expand = [&](int Place)
 			{
 				FSite& Site = Sites[Place];
-				if (!Site.bOpen && Have < Want && Economy.Cash >= Upfront + 2 * World.SlotPrice + Reserve())
+				if (!Site.bOpen && Have < Want)
 				{
-					Spend(OutPlaces, Upfront);
-					OpenPlace(Place, Room);
+					Rent(Place, 2 * World.SlotPrice + Reserve());
 				}
 				if (Site.bOpen)
 				{
@@ -959,25 +1065,17 @@ namespace LongGame
 				Have += Site.Slots;
 				return Site.bOpen && Site.Slots >= std::min(Site.Room, Want - Have + Site.Slots);
 			};
-			if (First.Slots < First.Room || Customers() < World.HouseCustomers || Want <= First.Room)
+			if (First.Slots < First.Room || Want <= First.Room)
 			{
 				return;
 			}
-			bool bFull = Expand(House, World.HouseUpfront, static_cast<int>(World.Get("HouseSlots")));
-			FSite& Second = Sites[House];
-			if (bFull && Second.Room < static_cast<int>(World.Get("GrowRoomSlots")) && Have < Want && Spend(OutPlaces, World.GrowRoomPrice, Reserve()))
-			{
-				Second.Room = static_cast<int>(World.Get("GrowRoomSlots"));
-			}
-			bFull = bFull && Second.Room >= static_cast<int>(World.Get("GrowRoomSlots"));
+			bool bFull = Expand(House);
+			const bool bWired = PropertySim::HasRoom(Property, World.Places[House].Row, PropertySim::ERoom::GrowRoom);
+			bFull = bFull && (bWired || (Have < Want && WireHouse()));
 			// The bigger rooms are only worth it with somebody to sell weight to, or more orders than product.
-			if (!bFull || !(bConnect || NoStock > 5.0))
+			if (bFull && (bConnect || NoStock > 5.0) && Expand(GrowHouse))
 			{
-				return;
-			}
-			if (Expand(GrowHouse, World.Places[GrowHouse].Upfront, static_cast<int>(World.Get("GrowHouseSlots"))))
-			{
-				Expand(Warehouse, World.Places[Warehouse].Upfront, static_cast<int>(World.Get("WarehouseSlots")));
+				Expand(Warehouse);
 			}
 		}
 
@@ -2044,6 +2142,10 @@ namespace LongGame
 			Site.Slots = std::max(Place == Home ? 1 : 0, static_cast<int>(Site.Slots * Gear));
 			Site.Filters = static_cast<int>(Site.Filters * Gear);
 			bHomeLamp = bHomeLamp && Place != Home;
+			PropertySim::FEvents Lost;
+			PropertySim::Searched(Property, World.Property.Data, World.Places[static_cast<size_t>(Place)].Row, Found.bGrowFound, Lost);
+			HandlePlaces(Lost);
+			Site.Slots = std::min(Site.Slots, std::max(Site.Room, Place == Home ? 1 : 0));
 			CrewSim::FEvents Events;
 			CrewSim::FSignals Signals;
 			CrewSim::RaidPost(Crew, World.Crew.Data, static_cast<std::uint32_t>(10 + Place), Events, Signals);
@@ -2126,6 +2228,9 @@ namespace LongGame
 			LoseShare(static_cast<double>(SkillSim::KeptShare(World.Carryover, SkillSim::EHolding::Regulars, Outcome)));
 			Money.Bank = SkillSim::Keep(World.Carryover, SkillSim::EHolding::CleanMoney, Outcome, Money.Bank);
 			SkillSim::ApplyOutcome(Skills, World.Carryover, Outcome);
+			PropertySim::FEvents Lost;
+			PropertySim::LockedUp(Property, World.Property.Data, InsideUntil, Outcome == SkillSim::EOutcome::Prison, Lost);
+			HandlePlaces(Lost);
 			CrewSim::FEvents Events;
 			CrewSim::BossCaught(Crew, World.Crew.Data, 100.f * SkillSim::KeptShare(World.Carryover, SkillSim::EHolding::Crew, Outcome), Events);
 		}
@@ -2206,7 +2311,7 @@ namespace LongGame
 			{ "arrests", Result.Arrests }, { "road_arrests", Result.RoadArrests }, { "days_inside", Result.DaysInside },
 			{ "convictions", Result.Convictions }, { "workers_arrested", Result.WorkersArrested }, { "workers_left", Result.WorkersLeft },
 			{ "rival_moves", Result.RivalMoves }, { "stops", Result.Stops }, { "inspections", Result.Inspections }, { "knocks", Result.Knocks }, { "whispers", Result.Whispers }, { "false_whispers", Result.FalseWhispers },
-			{ "demo_raids", Result.DemoRaids }, { "late_rent_days", Result.LateRentDays }, { "evicted", Result.EvictedDay }, { "washed", Result.Washed }, { "used_minutes", Result.UsedMinutes }, { "work_minutes", Result.WorkMinutes },
+			{ "demo_raids", Result.DemoRaids }, { "late_rent_days", Result.LateRentDays }, { "evicted", Result.EvictedDay }, { "places_lost", Result.PlacesLost }, { "mortgage", Result.MortgageDay }, { "stash_house", Result.StashHouseDay }, { "washed", Result.Washed }, { "used_minutes", Result.UsedMinutes }, { "work_minutes", Result.WorkMinutes },
 			{ "deposited", Result.Deposited }, { "grams_grown", Result.GramsGrown }, { "grams_wasted", Result.GramsWasted },
 			{ "orders", Result.Orders }, { "declined", Result.Declined }, { "declined_no_stock", Result.DeclinedStock }, { "declined_no_hands", Result.DeclinedHands }, { "missed", Result.Missed }, { "books_gap", static_cast<double>(Result.BooksGap) },
 		};
