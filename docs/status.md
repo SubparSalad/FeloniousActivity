@@ -65,9 +65,10 @@ Months 9 to 15, with demo version 2.
 | [The neighbor, the landlord and police at the door](people-at-the-door.md#what-each-demo-version-needs) | ✅ | ✅ | ✅ | ✅ | ✅ | Prepared, waiting for its stage |
 | [Smell, hiding and the search](mechanics/02-smell-as-air.md) | ✅ | ⬜ | ⬜ |  | ✅ | Claude can prepare its numbers and its code |
 | [The stash under the floor](../Plugins/FeloniousSim/README.md#how-the-stash-works-in-short) | ✅ | ✅ | ✅ |  | ✅ | Prepared, waiting for its stage |
+| [Shaky hands after a close call](../Plugins/FeloniousSim/README.md#how-nerve-works-in-short) | ✅ | ✅ | ✅ |  |  | Prepared, waiting for its stage |
 | [Neighbors who talk, and buyers you can't trust](mechanics/03-the-grapevine.md) | ✅ | ⬜ | ⬜ |  |  | Claude can prepare its numbers and its code |
 | [The case police build](../Plugins/FeloniousSim/README.md#how-the-case-file-works-in-short) | ✅ | ✅ | ✅ |  |  | Prepared, waiting for its stage |
-| [After the arrest](after-the-arrest.md) | ✅ | ✅ | ⬜ |  |  | Claude can prepare its code |
+| [After the arrest](after-the-arrest.md) | ✅ | ✅ | ✅ |  |  | Prepared, waiting for its stage |
 | [Learning recipes from the room and from people](../Plugins/FeloniousSim/README.md#how-recipes-are-learned-in-short) | ✅ | ✅ | ✅ | ✅ |  | Prepared, waiting for its stage |
 
 ### The deputy test
@@ -114,6 +115,7 @@ Months 26 to 38, with demo version 6.
 | [The Steam page](marketing/steam-store-page.md) | ✅ |  |  | ✅ | ✅ | Pick a logo. Screenshots and a trailer need the finished room |
 | [Devlogs, the trailer and press](marketing/README.md) | ✅ |  |  | ✅ |  | The first devlog can go out once you've read it |
 | [Age ratings and store rules](research/age-ratings-and-stores.md) | ✅ |  |  |  |  | Prepared, waiting for its stage |
+| [Money and the business steps](business/budget-and-timeline.md) | ✅ |  |  |  |  | Part 1 of the checklist is free and can be done now |
 | [Other languages](translation.md) | ✅ |  |  | ⬜ |  | Translating waits until the lines stop changing |
 
 ### After launch

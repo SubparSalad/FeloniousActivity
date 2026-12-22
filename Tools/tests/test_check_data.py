@@ -946,6 +946,75 @@ class LearningARecipe(Workshop):
         self.assert_says("Row Mylar_Plumber, column Teacher", "DT_Unlocks", "Data/Progression/DT_Unlocks.csv", "DT_RecipeLearning", count=2)
 
 
+class ShakyHands(Workshop):
+    """The player's Nerve (C13 and M9): what rattles them, and what never calms them."""
+    EVENTS, BANDS, RULES = "Nerve/DT_NerveEvents.csv", "Nerve/DT_NerveBands.csv", "Nerve/DT_NerveRules.csv"
+
+    def calmed_by(self, name, tag):
+        path = self.root / "Data" / self.EVENTS
+        path.write_text(path.read_text(encoding="utf-8").rstrip("\n") + f"\n{name},5,{tag},-8,0,A test row.\n", encoding="utf-8")
+
+    def tagged(self, tag):
+        path = self.root / "Data/Story/DT_StoryTags.csv"
+        path.write_text(path.read_text(encoding="utf-8").rstrip("\n") + f"\nTag999,{tag},A test tag.\n", encoding="utf-8")
+
+    def test_no_product_ever_calms_anyone(self):
+        # Content rule 3, by the tag it listens to or by the row's own name.
+        path = self.root / "Data" / self.EVENTS
+        was = path.read_text(encoding="utf-8")
+        for name, tag in (("LightUp", "Use.Buds"), ("Relax", "Smoke.Evening"), ("Relax", "Product.Named"), ("QuietNeighborEvening", "Room.Gift.NameTag"),
+                          ("Relax", "Room.Buds.Tried"), ("SecondHelping", "Room.Gift.NameTag")):
+            with self.subTest(name=name, tag=tag):
+                self.calmed_by(name, tag)
+                self.assert_says(f"Row {name}, column NerveChange", "content rule 3", count=1)
+                path.write_text(was, encoding="utf-8")
+
+    def test_a_product_may_still_rattle_someone(self):
+        self.set_cell(self.EVENTS, "PatrolSlows", "Event", "Product.Named")
+        self.assertEqual(self.run_check().returncode, 0, "only calming is refused")
+
+    def test_ordinary_life_may_calm(self):
+        self.tagged("Room.Bagpipes.Played")     # not a Bag
+        self.calmed_by("Bagpipes", "Room.Bagpipes.Played")
+        result = self.run_check()
+        self.assertEqual(result.returncode, 0, result.stdout)
+
+    def test_what_a_row_does(self):
+        self.set_cell(self.EVENTS, "PoliceKnock", "NerveChange", "-8")
+        self.assert_says("Row PoliceKnock, column Jolt: ", "calming", "Put 0", count=1)
+        self.set_cell(self.EVENTS, "PoliceKnock", "NerveChange", "0")
+        self.set_cell(self.EVENTS, "PoliceKnock", "Jolt", "0")
+        self.assert_says("Row PoliceKnock, column NerveChange", "does nothing", count=1)
+
+    def test_an_event_nothing_sends_or_listed_twice(self):
+        self.set_cell(self.EVENTS, "PatrolSlows", "Event", "Heat.Patrol.Slowd")
+        self.assert_says("Row PatrolSlows, column Event", "DT_StoryTags", "Heat.Patrol.Slowed", count=1)
+        self.set_cell(self.EVENTS, "PatrolSlows", "Event", "Heat.Knock.Police")
+        self.assert_says("Row PoliceKnock, column Event", "PatrolSlows", count=1)
+
+    def test_bands(self):
+        path = self.root / "Data" / self.BANDS
+        was = path.read_text(encoding="utf-8")
+        for row, column, value, says in (
+                ("Steady", "MinNerve", "5", "has to start at 0"),
+                ("Steady", "Steadiness", "0.9", "calm hands are steady"),
+                ("Rattled", "MinNerve", "30", "has to be above OnEdge"),
+                ("Shaking", "Steadiness", "0.7", "can't be above Rattled"),
+                ("Shaking", "SleepRestore", "0", "too low")):
+            with self.subTest(row=row, column=column):
+                self.set_cell(self.BANDS, row, column, value)
+                self.assert_says(f"Row {row}, column {column}: ", says, count=1)
+                path.write_text(was, encoding="utf-8")
+
+    def test_no_rules_row(self):
+        self.replace(self.RULES, "\nDemo,", "\nDemos,")
+        self.assert_says("Data/Nerve/DT_NerveRules.csv", "needs a row named Demo", count=1)
+
+    def test_bands_and_events_that_come_after_nerve_does(self):
+        self.set_cell(self.BANDS, "Steady", "Version", "3")
+        self.assert_says("Row Steady, column Version", "Nerve arrives in version 2. Put 2", count=1)
+
+
 class NamesAndSigns(Workshop):
     """The invented brands and the words on the walls (docs/world/town-guide.md)."""
 
