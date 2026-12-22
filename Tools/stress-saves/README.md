@@ -37,7 +37,7 @@ All of these are fixed, and each has a test of its own now.
 
 ## What held up
 
-- **Damaged saves:** over 200,000, read and played on from. No crash, no memory error, and no save that loads and is refused the next time.
+- **Damaged saves:** over 200,000, read and played on from. No crash, no memory error, and no save that loads and is refused the next time. The systems after version one are in it too, played on by the same scripts their save tests use.
 - **The save files on disk:** 640,000 random rounds of saving, crashing, full disks, held files and damage. No finished change was lost, and nothing loaded that had never been saved.
 - **Random whole runs:** over 100,000 restarts in the middle of play, each exactly where it was.
 - **Compilers:** the same numbers in ten builds of GCC and Clang, slow and fast. The two slow builds with fused multiply-add were stopped before they finished.
