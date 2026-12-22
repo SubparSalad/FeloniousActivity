@@ -432,6 +432,18 @@ SIM_TEST("skills and today's counts follow their row names when the tables are r
 	EXPECT_TRUE(bCountsFollow, "each of today's counts is found by its row name");
 	EXPECT_TRUE(std::memcmp(Back.Skills.Skills, Odd.Skills, sizeof(Odd.Skills)) == 0 && Back.Skills.Day == Odd.Day, "and the skills are untouched");
 
+	// Unreal's names ignore capitals, and a packaged game may give them back in others.
+	SkillSim::FData Shouted = Data;
+	for (auto& Source : Shouted.Sources)
+	{
+		for (char& Letter : Source.Name)
+		{
+			Letter = Letter >= 'a' && Letter <= 'z' ? static_cast<char>(Letter - 'a' + 'A') : Letter;
+		}
+	}
+	EXPECT_TRUE(ReadPlayer(Saved, Shouted, Back, Problem), "the save loads with other capitals in the names: " + Problem);
+	EXPECT_TRUE(SameSkills(Odd, Back.Skills), "and every count is still found");
+
 	// A row taken out of DT_SkillXp: its count is dropped, every other one kept.
 	SkillSim::FData Shorter = Data;
 	const std::string Gone = Shorter.Sources[1].Name;

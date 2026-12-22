@@ -339,6 +339,9 @@ In [build week 1](build-weeks/weeks-01-04.md#part-1-switch-the-simulation-plugin
 - Whether the data tables import through Unreal's window.
 - Whether two players see the same thing.
 - Whether the save files land on the disk as they should.
+- Whether a few calls we couldn't find on Epic's pages are spelled right. Most are in the code that sends changes to other players.
+
+A script already looks for the common mistakes on every change, without Unreal, so many errors should be gone before you start. What it can't see is [listed here](../../Tools/unreal-stubs/README.md#what-it-cant-see). Claude can run it with `python3 Tools/check-unreal.py`.
 
 **Before you start:**
 
@@ -356,7 +359,7 @@ In [build week 1](build-weeks/weeks-01-04.md#part-1-switch-the-simulation-plugin
 
 **If it's still failing after three fixes,** stop and paste:
 
-> Stop fixing for a moment. List every build error you've met so far, what you changed for each, and what's left. Is it one cause or several? Check the names against Epic's 5.9 documentation before the next try.
+> Stop fixing for a moment. List every build error you've met so far, what you changed for each, and what's left. Is it one cause or several? Check the names against Epic's 5.9 documentation and the list in Tools/unreal-stubs/README.md before the next try.
 
 **If you've had enough for today,** nothing is lost. Paste:
 

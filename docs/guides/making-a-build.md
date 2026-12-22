@@ -2,7 +2,7 @@
 
 A *build* is the game as a folder of its own, which runs without Unreal. This guide makes one, checks it, and gives it to somebody. The why behind it is in [Builds and releases](../builds-and-releases.md).
 
-**Before you start:** the project opens in the editor, and pressing **Play** works. If the project doesn't compile yet, sort that out first. Building isn't the place to find out.
+**Before you start:** the project opens in the editor, and pressing **Play** works. If the project doesn't compile yet, start with [Your first build](first-build.md).
 
 **Written ahead.** Nobody has followed these steps on a real project yet. When something looks different, tell Claude what you see, and the guide gets fixed.
 
