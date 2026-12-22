@@ -60,7 +60,7 @@ The plugin's README has a stand-in test that plays a whole week of orders, knock
 
 1. Paste:
 
-   > Build week 14 of docs/guides/build-weeks. Add server-checked requests for every economy choice a player makes (answer an order, set the price, and later offer a bag, answer a haggle and send someone away) as nodes my widgets and props can call, such as Request Answer Order, going through the ability system to the Economy component on BP_GameState. Build the phone log from issue 23 in docs/multiplayer.md: the last few dozen texts on the server, replicated and saved, written by selling and later by the story. As docs/translation.md says, each entry keeps the table and row name of its line, whose thread it's in, the minute, and the raw values its {Tokens} need (cents, minutes, a package row, a name), never a finished sentence; each player's own PC writes the sentence when it draws the bubble. The server picks the row, so everyone sees the same line. Finish week 13's fill-in helper so it covers every token in Data/Story/Tokens.csv that version one uses. Make BP_Phone in UI, a holdable item with SM_Phone, following docs/ui/README.md screen 2: E picks it up and raises WBP_Phone on the player's own screen, with Set Input Mode Game and UI and focus on the first button, and putting it down puts it back on the table; one player holds it at a time. Make WBP_Phone with its Widget Switcher and empty WBP_PhoneHome, WBP_PhoneThread and WBP_PhoneBubble for me to lay out. Tell me what's left for me.
+   > Build week 14 of docs/guides/build-weeks. Add server-checked requests for every economy choice a player makes (answer an order, set the price, and later offer a bag, answer a haggle and send someone away) as nodes my widgets and props can call, such as Request Answer Order, going through the ability system to the Economy component on BP_GameState. Build the phone log from issue 23 in docs/multiplayer.md: the last few dozen texts on the server, replicated and saved, written by selling and later by the story. As docs/translation.md says, each entry keeps the table and row name of its line, whose thread it's in, the minute, and the raw values its {Tokens} need (cents, minutes, a package row, a name), never a finished sentence; each player's own PC writes the sentence when it draws the bubble. The server picks the row, so everyone sees the same line. Finish week 13's fill-in helper so it covers every token in Data/Story/Tokens.csv that version one uses. Make BP_Phone in UI, a holdable item with SM_Phone, following docs/ui/README.md screen 2: E picks it up and raises WBP_Phone on the player's own screen, with Set Input Mode Game and UI and focus on the first button, and putting it down puts it back on the table; one player holds it at a time. While a text is unread, the phone buzzes again once each game hour, up to three times. While there's nothing to sell (no sealed bag, and not enough loose buds for the smallest order), Accept is switched off with Nothing to sell yet under it, and only Decline works. Those two numbers go in a data table; Tools/prototype/tuning.csv has the ones the browser prototype uses. Make WBP_Phone with its Widget Switcher and empty WBP_PhoneHome, WBP_PhoneThread and WBP_PhoneBubble for me to lay out. Tell me what's left for me.
 
 2. Drag `SourceArt/UI/SM_Phone.glb` into `Content/FeloniousActivity/UI` and add box collision.
 
@@ -74,13 +74,13 @@ The plugin's README has a stand-in test that plays a whole week of orders, knock
 4. **The order card.** For an order in the view's **Orders** with **Status** Texted, show the bag size, the visit time and the price at your current price (Economy's **Bag Price USD**), with **Accept** and **Decline**. Claude wired the buttons to **Request Answer Order**; check they pass the order's **Order Id**, and that both buttons disable when pressed and come back only when the next view arrives, so a double click can't answer twice.
 5. **The lines.** Each bubble gets its line and values from the phone log, and Claude's fill-in helper turns them into words. A widget never holds a sentence a player reads, only button labels. Never build a sentence with **Append**: it can't be translated ([why](../../translation.md)).
 6. **Room to grow.** Give text boxes no fixed height, and tick **Auto Wrap Text** (or a **Wrap Text At** width) on `WBP_Text`. The largest text size and other languages both need more room.
-7. Put the phone on the table in `L_Studio`.
+7. Put the phone on the table in `L_Studio`, at the `Phone` row of the [studio layout](../../level/studio-layout.md#placement-table), in place of the model if you put one there by hand.
 
 ### Part 5: Test it
 
-1. Play with the 2-minute day and seed 1. Lenny texts on day 1. The phone wiggles and lights up. Press E on it: his first text, with the bag size, your product's name and a time that evening.
+1. Play with the 2-minute day and seed 1. Lenny texts on day 1. The phone wiggles and lights up. If you leave it, it buzzes again an hour later, and stops after three times. Press E on it: his first text, with the bag size, the product's name and a time that evening. The name is Plumber's Choice until you've named a harvest of your own.
 2. **Decline** it: his `Declined` line, and he tries again tomorrow.
-3. Next day, **Accept**. Nothing else happens yet: next week makes him knock.
+3. Next day, **Accept**. Nothing else happens yet: next week makes him knock. To see the other case, set `FrontedProductGrams` to `0` in the `VersionOne` row of `Data/Core/DT_GameRules.csv`, check, reimport and play: Accept is grey and says `Nothing to sell yet`. Put it back to `8`.
 4. **Leave one unanswered** until its visit time: it expires (an **Order Expired** event).
 5. Press Esc, or right-click: the phone goes back on the table.
 6. **New lines without code:** in `Data/Story/DT_Barks.csv`, copy one of Lenny's `Order` rows, give it a new row name (such as `Lenny_Order_05`) and a new line. Run `python3 Tools/story.py build`, then **Reimport** `DT_Barks`. Play until Lenny has texted a few times: your line turns up.
@@ -98,14 +98,15 @@ The plugin's README has a stand-in test that plays a whole week of orders, knock
 | Accept does nothing | Accept must go through **Request Answer Order** to the server. A widget that calls **Answer Order** directly does nothing on a player's PC, by design |
 | Player 2's phone shows no history | The thread must come from the phone log, not from events. Check the page is built from the log when it opens |
 | The phone's screen opens for both players | The widget is made on the wrong PC. Only the player holding it makes `WBP_Phone`, after **Is Local Controller** |
-| The text shows `{ProductName}` | The product has no name yet. Bag a harvest first (week 13), or ask Claude what the line picker should say before there's a name |
+| The text shows `{ProductName}` | The fill-in helper found no name. Before your own harvest has one, it should say Plumber's Choice, the stash jar's name. Tell Claude |
 | A bubble still shows an old line after you changed the CSV | The phone log is keeping finished sentences. Tell Claude it should keep the row name and the values |
 
 **Done when:**
 
 - [ ] An order arrives at its set time and the phone buzzes
 - [ ] Accept and decline both work, from either window, and Esc puts the phone down
-- [ ] The text shows the amount, your product's name and a time
+- [ ] The text shows the amount, the product's name and a time
+- [ ] A text you leave alone buzzes again, and stops after three times. With nothing to sell, Accept says why it's grey
 - [ ] A line added to `DT_Barks.csv` turns up in game with no code changed
 - [ ] With the `keys` test language on, every bubble, prompt and button turns into key names
 - [ ] Player 2 sees the phone in player 1's hand, and later sees the same texts and answers on it
@@ -136,7 +137,7 @@ The plugin's README has a stand-in test that plays a whole week of orders, knock
 1. **Dress `BP_Visitor`.** A capsule about 175 cm tall with a box for a head is enough. Give each regular a different color, from a **Map** variable of customer name to color: it's how they're drawn, nothing more. No name tag over their head: the [screen design](../../ui/README.md#6-at-the-door-through-the-chain) has the captions say who's talking, as people do through a door.
 2. **The hallway.** They stand outside the front door, in [the hallway](../../level/studio-layout.md#the-hallway). If you built it in the layout's [bonus session](../../level/studio-blockout.md#bonus-session-the-hallway), check that `Spot_Visitor` and `Spot_VisitorArrive` are in the level. If not, build it now from that session: gray boxes, 180 cm wide, with only the rows marked 1 in the table.
 3. **The knock.** Until sounds arrive in week 22, on **Visitor Arrived** (every PC) shake the front door a little with a Timeline, three times. That's the knock. Better: each regular's own knock is [ready-made](../../animation/README.md#the-other-motions), so you can tell who it is by eye before there's any sound. The same page has the hand reaching through the gap, the walk, the nod and the head shake.
-4. **Captions.** Check `WBP_Captions` from week 3 shows the speaker's name before the line, in capitals (a color as well is fine, never a color alone), on a dark box, and keeps up to three lines. Use `WBP_Text` with **Role** `Caption`. A line wraps at about 40 characters; ask Claude to split anything over three lines into two captions at the end of a sentence, and to work out how long each stays from its length: about a second, plus one for every 15 characters, both as variables you can tune. Claude's code calls its `ShowLine`. [More on captions](../../settings-and-accessibility.md#captions).
+4. **Captions.** Check `WBP_Captions` from week 3 shows the speaker's name before the line, in capitals (a color as well is fine, never a color alone), on a dark box. No more than two captions show at once, each of up to three lines. Use `WBP_Text` with **Role** `Caption`. A line wraps at about 40 characters; ask Claude to split anything over three lines into two captions at the end of a sentence, and to work out how long each stays from its length: about a second, plus one for every 15 characters, both as variables you can tune. Claude's code calls its `ShowLine`. [More on captions](../../settings-and-accessibility.md#captions).
 
 ### Part 3: Play a full evening
 
@@ -256,7 +257,7 @@ This one is all Blueprint.
 3. Variable `FullAtUSD`, Float, default 500, **Instance Editable**: how much cash makes the jar look full. It's how the jar is drawn, not what anything costs.
 4. Make a function `DrawJar` with an **Economy View** input. On BeginPlay (every PC), call it once with the game state's Economy **Get View**, then bind Economy's **On View Changed** to call it too, as with the plant. In it: Fill's Z scale = **Cash USD** ÷ `FullAtUSD`, clamped between 0 and 1, with **Set Relative Scale 3D** (X and Y stay 1). Hide `Fill` when it's 0.
 5. Give the jar's `Graybox_Glass` slot a see-through material: **Blend Mode: Translucent**, **Opacity** 0.3.
-6. Put it on the shelf.
+6. Put it on the shelf by the front door, at the `CashJar` row of the [studio layout](../../level/studio-layout.md#placement-table). Delete the jar, the bill and the folded cash if you placed them there by hand.
 
 There's no Switch Has Authority anywhere here: the jar only draws what the server sent. That's why a player's PC can't fake the cash.
 
