@@ -103,7 +103,7 @@ class StatusTest(unittest.TestCase):
         self.write("@/README.md", "# Docs\n")
         self.write("@/plant.md", PLANT)
         self.write("@/heat.md", "# Heat\n")
-        self.write("Data/Growing/Plant.csv", "Name\n")
+        self.write("Data/" + "Growing/Plant.csv", "Name\n")
         self.write(".gitignore", "Saved/\n")
         subprocess.run(["git", "init", "-q"], cwd=self.root, check=True)
         self.run_script()
