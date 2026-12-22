@@ -2,8 +2,8 @@
 // same files Unreal imports, for one row of DT_CaseRules. Rows from a later
 // release than that row's Release are left out, as the game does.
 //
-// Every evidence kind, source, track, line, warrant, heat event and money
-// signal is matched to a name in CaseModel.h or HeatModel.h, so a typo in a
+// Every evidence kind, source, track, line, warrant, heat event, money signal
+// and crew signal is matched to a name in CaseModel.h or HeatModel.h, so a typo in a
 // table fails the tests instead of quietly doing nothing in the game.
 
 #pragma once
@@ -177,6 +177,7 @@ namespace SimTest
 		const FCsvTable Feeds = ReadCaseTable(DataFolder, "DT_CaseFeeds", Problems);
 		bool bHeatSeen[HeatSim::EventCount] = {};
 		bool bMoneySeen[MoneySignalCount] = {};
+		bool bCrewSeen[CrewSignalCount] = {};
 		for (const std::vector<std::string>& Row : Feeds.Rows)
 		{
 			const std::string Where = "DT_CaseFeeds.csv row " + Row[0];
@@ -212,9 +213,24 @@ namespace SimTest
 				bMoneySeen[Signal] = true;
 				Out = &Data.MoneyFeeds[Signal];
 			}
+			else if (Feed == "Crew")
+			{
+				const int Signal = FindCrewSignal(Row[0].c_str());
+				if (Signal < 0)
+				{
+					Problems.push_back(Where + ": the crew model sends no crew signal by this name");
+					continue;
+				}
+				if (bCrewSeen[Signal])
+				{
+					Problems.push_back(Where + ": the row name is used twice");
+				}
+				bCrewSeen[Signal] = true;
+				Out = &Data.CrewFeeds[Signal];
+			}
 			else
 			{
-				Problems.push_back(Where + ": Feed must be Heat or Money, not '" + Feed + "'");
+				Problems.push_back(Where + ": Feed must be Heat, Money or Crew, not '" + Feed + "'");
 				continue;
 			}
 			const int RowRelease = CaseReleaseCell(Feeds, Row, Where, Problems);
@@ -234,6 +250,13 @@ namespace SimTest
 			if (!bMoneySeen[Signal])
 			{
 				Problems.push_back(std::string("DT_CaseFeeds.csv has no row for the money signal ") + MoneySignalNames[Signal]);
+			}
+		}
+		for (int Signal = 0; Signal < CrewSignalCount; ++Signal)
+		{
+			if (!bCrewSeen[Signal])
+			{
+				Problems.push_back(std::string("DT_CaseFeeds.csv has no row for the crew signal ") + CrewSignalNames[Signal]);
 			}
 		}
 

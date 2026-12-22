@@ -53,7 +53,7 @@ Week 1 starts when the learning months end: the Unreal project is committed, a c
 - Done when: you carry the watering can from the table to the closet and player 2 sees it move. Grabbing something across the room does nothing.
 
 **3. Time passes** (#263, #286). An in-game clock, a wall clock you read, and daylight through the window that turns to night.
-- Done when: you set the day length to 2 minutes in its data table, press Play, and the window goes dark as the wall clock passes 8 p.m. You set it back without touching code.
+- Done when: you set the day length to 2 minutes in its data table, press Play, and the window goes dark as the wall clock passes 8 p.m. (Night's rules start later, at 10 p.m.) You set it back without touching code.
 
 **4. One plant that changes every day** (#2 kept simple, #253, #267). You start with the starter kit: a pot, soil, a cheap lamp and seeds of one strain. A planted seed moves through seedling, growing, flowering and ready, and looks different each in-game day. The plant simulation is plain C++ that ticks every in-game hour on the server.
 - Done when: the automated test grows a plant for 100 in-game days in a few seconds and passes, and in game a well-kept plant reaches ready with every stage looking different.
@@ -66,7 +66,7 @@ Week 1 starts when the learning months end: the Unreal project is committed, a c
 
 **7. The lamp and its height** (#269). Raise or lower the lamp on its chain. Too high and the plant stretches and grows slowly; too low and the top leaves burn.
 - Done when: the lamp at its lowest notch shows burn within an in-game day, and raising it stops the burn spreading.
-- **Checkpoint A:** grow one plant to ready with good care and let another die of neglect. Both should be obvious just by looking. Then hand the game to one person who hasn't seen it, tell them only that rent is due, and watch 15 minutes without helping. Note where they stall ([the first ten minutes](first-ten-minutes.md#measuring-it-at-the-fun-check)).
+- **Checkpoint A:** grow one plant to ready with good care and let another die of neglect. Both should be obvious just by looking. Then hand the game to one person who hasn't seen it, tell them only that rent is due, and watch 15 minutes without helping. Note where they stall ([what to look for](playtest/README.md#checkpoint-a-week-9)).
 
 **8. Harvest and trim by hand** (#195). Cut the ripe plant and trim the buds over a tray with a short hold-and-click action. The buds go into a container that knows its weight.
 - Done when: a harvested, trimmed plant fills the container with the weight the test readout says it grew. A plant cut early gives less.
@@ -86,14 +86,14 @@ Week 1 starts when the learning months end: the Unreal project is committed, a c
 **13. Your price and one line of haggling** (#270, #256). Set your price per gram on the phone. Each regular pays, haggles once, or leaves. Haggling is one choice: hold your price or meet in the middle.
 - Done when: a high price gets a haggle, a fair price gets paid, and a silly price sends them away. Their limits come from the data table.
 
-**14. The cash jar** (#258). Cash goes into a jar on the shelf that fills up as you earn. The money itself lives on the server.
+**14. The cash jar** (#258). A sale's cash goes straight into a jar on the shelf, which fills up as you earn. The money itself lives on the server.
 - Done when: three sales fill the jar in steps and player 2 sees the same level. A test that adds cash from the player's side is refused.
-- **Checkpoint B:** seed to cash in one sitting, sped up through the day-length table if needed. Repeat the first-timer test from Checkpoint A with someone new.
+- **Checkpoint B:** seed to cash in one sitting, sped up through the day-length table if needed. Repeat the first-timer test from Checkpoint A with someone new ([what to look for](playtest/README.md#checkpoint-b-week-18)).
 
 **15. Weekly rent** (#275). Rent is due every 7 in-game days. The phone reminds you the day before, and you pay from the jar.
 - Done when: on day 7 the rent comes out of the jar, and with too little cash a plain eviction screen ends the run. The amount comes from a data table.
 
-**16. End the day: summary, sleep and save** (#230, #265). Lie on the mattress to end the day, at any hour: sleep is how you skip a wait, and when nothing needs doing the mattress shows it ([how](first-ten-minutes.md#nudges-for-a-player-who-stalls), [why](proposals/opening-days.md)). A summary shows money in and out, bags sold, product left and days to rent. The game saves and the next morning starts. Saves record changes as they happen, and get two weeks because they must never break (#95).
+**16. End the day: summary, sleep and save** (#230, #265). Lie on the mattress to end the day, at any hour: sleep is how you skip a wait, and when nothing needs doing the mattress shows it ([how](first-ten-minutes.md#nudges-for-a-player-who-stalls), [why](proposals/opening-days.md)). A summary shows money in and out, bags sold, product left and days to rent, plus a line about the plant when something is wrong with it or it's ready. The game saves and the next morning starts. Saves record changes as they happen, and get two weeks because they must never break (#95).
 - Done when: after a day, a sleep and a quit, a fresh start shows the plant, jar, product, name and day exactly as you left them.
 
 **17. Satisfying sounds** (#277). Placeholder sounds for the phone buzz, pouring, snipping, the scale, the knock and counting cash.
@@ -105,9 +105,11 @@ Week 1 starts when the learning months end: the Unreal project is committed, a c
 
 Three people who have not seen the game play one at a time from a fresh save. Tell them only that rent is due, watch without helping, and stop at the first rent day or after an hour. Then ask: What was the best moment? Where were you bored? Could you tell what the plant needed? Did you want to grow the next one?
 
-It passes when they check on the plant without being told to, the first sale gets a reaction, and at least two of three want to start a second grow and name bagging or selling among the best moments.
+It passes when they check on the plant without being told to (before the summary's first plant line), the first sale gets a reaction, and at least two of three want to start a second grow and name bagging or selling among the best moments.
 
 If it fails, fix the selling before anything else: the price, the haggle, the feel of bagging and the sounds. If testers ask for something to spend money on, #259 (one early upgrade) and #276 (a second plant slot) are the first ideas to pull forward.
+
+The [playtest kit](playtest/README.md) has everything for it: [how to judge each part and what a near miss means](playtest/fun-check.md), the [words to say](playtest/running-a-session.md), sheets to print, and [which number each problem points to](playtest/findings.md#from-a-finding-to-a-number).
 
 ### What version one leaves simple on purpose
 

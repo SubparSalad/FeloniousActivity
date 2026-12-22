@@ -2,18 +2,20 @@
 
 The raw files that get imported into Unreal: sounds, models, and later textures. Unreal never reads this folder; you import from it into `Content/FeloniousActivity/`, and each subfolder here matches the Content folder it goes to. Every file is tracked by Git LFS and has a row in [`asset-log.csv`](asset-log.csv).
 
-How assets get made is in the [Generated art and sound plan](https://claude.ai/artifact/1BUEazXGHSdCpEDwD9VEwt). This folder holds **version one** of the [one-room demo](../docs/one-room-demo.md): what the 17 features need to reach the fun check.
+How assets get made is in the [Generated art and sound plan](https://claude.ai/artifact/1BUEazXGHSdCpEDwD9VEwt). This folder holds **version one** of the [one-room demo](../docs/one-room-demo.md): what the 17 features need to reach the fun check, plus music and background sound for all six versions.
 
 ## What's here, and what it cost
 
-Everything here was made by two scripts in `Tools/`, with no paid service and no AI generator: **$0**. The scripts build each sound from small physical models (a motor rattling a phone on a table, water bubbles, metal and wood that ring when struck, paper that snaps) and each model from simple shapes at its real size. Run a script again and you get the same files.
+Everything here was made by scripts in `Tools/`, with no paid service and no AI generator: **$0**. The scripts build each sound from small physical models (a motor rattling a phone on a table, water bubbles, metal and wood that ring when struck, paper that snaps) and each model from simple shapes at its real size. Run a script again and you get the same files.
 
 | Script | Makes | Run it with |
 | --- | --- | --- |
-| `Tools/make-placeholder-sounds.py` | 30 sounds: 48 kHz, 16-bit mono WAV, all levelled to the same loudness | `python Tools/make-placeholder-sounds.py` |
+| `Tools/make-placeholder-sounds.py` | 49 sounds: 48 kHz, 16-bit mono WAV, all levelled to the same loudness | `python Tools/make-placeholder-sounds.py` |
+| `Tools/make-ambience.py` | 38 background sounds: 16 loops (the room, the building, the street, weather) and 22 one-shots (pipes, footsteps upstairs, a passing patrol car) | `python Tools/make-ambience.py` |
+| `Tools/make-music.py` | 16 pieces of music: 4C's record through the wall, the radio, the score and the endings | `python Tools/make-music.py` |
 | `Tools/make-graybox-meshes.py` | 24 gray-box models as binary glTF (`.glb`), real size, pivots placed for the game | `python Tools/make-graybox-meshes.py` |
 
-Both need numpy once: `sudo pacman -S python-numpy`. Both commands work in fish.
+All of them need numpy once: `sudo pacman -S python-numpy`. The commands work in fish. The ambience and music scripts take part of a name to make only those files, such as `python Tools/make-music.py CalmDay`.
 
 These are **placeholders and gray boxes**, the stand-ins the scope guard asks for until the fun check. Better sounds can come from ElevenLabs with the prompts in [`prompts/version-one-sounds.md`](prompts/version-one-sounds.md), and final models come in versions 5 and 6.
 
@@ -36,6 +38,33 @@ These are **placeholders and gray boxes**, the stand-ins the scope guard asks fo
 | 14. The cash jar | `Economy/SW_CashCount_01` to `_03` | Counting 7 to 10 bills, then squaring the stack |
 
 The knocks are one table in the sound script (`KNOCKS`), so a new visitor's knock is one line.
+
+### Sounds for the first ten minutes
+
+[How version one teaches itself](../docs/first-ten-minutes.md) asks for a sound on every first-time action and on every nudge for a player who stalls (its feature 17 row). These are those sounds. The lamp's hum is a loop, so it's with the background sounds below: `Audio/Ambience/SW_Amb_LampHum_Loop`.
+
+| When it plays | Files | Notes |
+| --- | --- | --- |
+| Beat 3: open the closet | `Environment/Studio/SW_ClosetCreak_Long` | A dry hinge through a full swing, then the door bumping its stop |
+| Nudge: the closet stays shut | `Environment/Studio/SW_ClosetCreak_Short` | The door creaking a few centimetres wider on its own |
+| Beat 4: fill the pot | `Growing/SW_SoilPour` | Potting mix sliding out of the bag: a rush, clumps landing, the last trickle |
+| Nudge: the pot stays empty | `Growing/SW_SoilBagSlump` | The bag sagging on the shelf with a soft thump |
+| Beat 5: plant a seed | `Growing/SW_SeedPat_01`, `_02` | A fingertip pressing in the seed, then a lighter second pat |
+| Nudge: no seed yet | `Growing/SW_SeedPacketRattle` | The packet sliding on the shelf, the seeds inside shaking |
+| Beat 6: water until it drips | `Growing/SW_OverflowDrip` | Water running out of the pot's base, then drops into the puddle, slowing |
+| Nudge: never watered | `Growing/SW_CanDrip` | One drop off the can's spout: plink |
+| Beat 7: the lamp's height | `Growing/SW_LampChain_Notch_01`, `_02` | Links sliding over the hook and one click per notch. Play one each time the wheel moves the lamp a notch |
+| Beat 8: the sprout | `Growing/SW_SproutCrack` | A few tiny cracks and a crumble as two leaves push up |
+| S5: the knock | `Environment/Studio/SW_FrontDoor_Rattle_01`, `_02` | The latch chattering in its frame. Play it with the last, hardest hit of a knock |
+| S6: the door to the chain | `Environment/Studio/SW_FrontDoor_Open`, `Environment/Studio/SW_DoorChain_Clank` | Open plays on the handle; the clank plays when the chain stops the door |
+| Closing the door | `Environment/Studio/SW_FrontDoor_Close` | The slab meeting the frame and the latch catching |
+| Nudges: bedtime and quiet stretches | `Characters/Player/SW_Yawn_01`, `_02` | Ash breathing in, then a sigh that falls from "aah" to "mm". The pitch sits in the middle of adult voices, since Ash has no set gender. This is the roughest placeholder here: a voice is the hardest thing to fake from code |
+
+They are levelled like the rest. The quiet, sharp ones (drips, cracks, clicks) are held under the peak ceiling, so they come out a few LUFS softer, which suits them.
+
+### Music and background sound
+
+In `Audio/Ambience/`, `Audio/Spots/` and `Audio/Music/`. All of them import into `Content/FeloniousActivity/Audio/`. What plays when, how to hear a whole day of it without Unreal, and how to build version one's part are in [the audio direction](../docs/audio/README.md). Better takes can come later from the [music and ambience prompts](prompts/music-and-ambience.md).
 
 ### Gray-box models
 

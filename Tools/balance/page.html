@@ -218,8 +218,9 @@ const SWEEP = /*SWEEP_DATA*/null;
     return C.neutral;
   }
   const isTarget = r => {
-    const t = D.targets.FirstSaleRealMinutes;
-    return r.first_sale_min != null && r.first_sale_min >= t.low && r.first_sale_min <= t.high;
+    const d = D.targets.FirstSaleDay, t = D.targets.OwnSaleRealMinutes;
+    return r.first_sale_day != null && r.first_sale_day >= d.low && r.first_sale_day <= d.high &&
+      r.own_sale_min != null && r.own_sale_min >= t.low && r.own_sale_min <= t.high;
   };
   function cellText(show, r) {
     if (!r) return "<b>–</b><small>won't load</small>";
@@ -230,8 +231,8 @@ const SWEEP = /*SWEEP_DATA*/null;
     }
     if (show === "sale") {
       if (r.first_sale_min == null) return "<b>none</b><small>no sale</small>";
-      const sub = r.no_sale_pct > 0 ? r.no_sale_pct + "% none" : "day " + r.first_sale_day;
-      return "<b>" + esc(Math.round(r.first_sale_min)) + "m</b><small>" + esc(sub) + "</small>";
+      if (r.own_sale_min == null) return "<b>none</b><small>own · first day " + esc(r.first_sale_day) + "</small>";
+      return "<b>" + esc(Math.round(r.own_sale_min)) + "m</b><small>own · first day " + esc(r.first_sale_day) + "</small>";
     }
     if (show === "harvest") return "<b>" + esc(r.harvest_g) + "g</b><small>" + esc(r.sales) + " sales</small>";
     if (show === "idle") return "<b>" + esc(r.idle_pct) + "%</b><small>" + esc(r.longest_idle_min) + "m max</small>";
@@ -239,7 +240,7 @@ const SWEEP = /*SWEEP_DATA*/null;
   }
   const KEYS = {
     money: "Typical money in the jar after rent day. <i style=\"background:var(--pos)\"></i>left over, <i style=\"background:var(--neg)\"></i>short of the rent. \"paid\" means the rent got paid in nearly every week, \"short\" in almost none.",
-    sale: "Typical real minutes of play before the first sale, and its day. <i style=\"background:var(--good)\"></i>inside the TARGET target. Sleeping skips time, so a player who goes to bed early gets there in fewer minutes.",
+    sale: "Typical real minutes of play before the first sale from your own harvest, and the day of the first sale of all (the stash jar sells first). <i style=\"background:var(--good)\"></i>TARGET. Sleeping skips time, so a player who goes to bed early gets there in fewer minutes.",
     harvest: "Typical weight of the first harvest, and bags sold on average.",
     idle: "Typical share of waking time with nothing to do, and the longest such stretch in real minutes.",
   };
@@ -301,8 +302,10 @@ const SWEEP = /*SWEEP_DATA*/null;
       if (wrap.scrollLeft > left) wrap.scrollLeft = Math.max(0, left);
       else if (wrap.scrollLeft < right) wrap.scrollLeft = right;
     }
-    const t = D.targets.FirstSaleRealMinutes;
-    $("key").innerHTML = KEYS[state.show].replace("TARGET", esc(t.low + " to " + t.high + " minute"));
+    const d = D.targets.FirstSaleDay, t = D.targets.OwnSaleRealMinutes;
+    const within = t.low <= 0 ? "within " + t.high + " minutes" : t.low + " to " + t.high + " minutes";
+    const on = d.low === d.high ? "day " + d.low : "days " + d.low + " to " + d.high;
+    $("key").innerHTML = KEYS[state.show].replace("TARGET", esc("Both targets met: the first sale on " + on + ", and your own harvest's first sale " + within));
 
     const notes = extra().length ? [] : L.findings;
     $("notes").innerHTML = notes.map(n => "<li>" + esc(n) + "</li>").join("") +
@@ -340,7 +343,8 @@ const SWEEP = /*SWEEP_DATA*/null;
         ["…in a bad week / a good week", money(r.margin_bad) + " / " + money(r.margin_good), ""],
         ["Money from sales", money(r.money_in), delta(r.money_in, b.money_in, "money", "more")],
         ["First sale", r.first_sale_min == null ? "none" : r.first_sale_min + " min, day " + r.first_sale_day, delta(r.first_sale_min, b.first_sale_min, "min", null)],
-        ["First sale inside the target", r.first_sale_target_pct + "% of weeks", delta(r.first_sale_target_pct, b.first_sale_target_pct, "pct", "more")],
+        ["First sale from your own harvest", r.own_sale_min == null ? "none" : r.own_sale_min + " min, day " + r.own_sale_day, delta(r.own_sale_min, b.own_sale_min, "min", null)],
+        ["Both first-sale targets met", r.first_sale_target_pct + "% of weeks", delta(r.first_sale_target_pct, b.first_sale_target_pct, "pct", "more")],
         ["Plant ripe", clock(r.ripe_minute), r.ripe_minute !== b.ripe_minute ? ' <span class="was">(now ' + esc(clock(b.ripe_minute)) + ")</span>" : ""],
         ["First harvest", r.harvest_g + " g", delta(r.harvest_g, b.harvest_g, "g", "more")],
         ["Plants cut", num(r.harvests), delta(r.harvests, b.harvests, "", null)],
@@ -410,7 +414,7 @@ const SWEEP = /*SWEEP_DATA*/null;
         const r = row(keyFor([[li, v]]), p);
         if (!r) return;
         rows.push({ Number: l.name, Value: l.labels[v], Player: pl.id, "Rent paid": r.rent_paid_pct + "%", "Money after rent": money(r.margin),
-          "First sale (real min)": num(r.first_sale_min), Harvest: r.harvest_g + " g", Idle: r.idle_pct + "%" });
+          "First sale (real min)": num(r.first_sale_min), "Own harvest's first sale (real min)": num(r.own_sale_min), Harvest: r.harvest_g + " g", Idle: r.idle_pct + "%" });
       })));
       e.detail?.setRows?.("#grid", rows);
     });

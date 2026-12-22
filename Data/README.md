@@ -20,21 +20,31 @@ The C++ row structs that Unreal needs to read these files, with a one-line meani
 | [Economy/DT_Seeds.csv](Economy/DT_Seeds.csv) | Strains as the shop sells them: name, price, seller, smell family. | Short Notice | Quiet Neighbor, Rent Party, Bagseed (v4) |
 | [Economy/DT_Bills.csv](Economy/DT_Bills.csv) | Bills on a schedule. | Rent | Electricity (v2) |
 | [Economy/DT_TrustEvents.csv](Economy/DT_TrustEvents.csv) | What regulars remember: how each thing you do changes their trust and word of mouth, how fast the memory fades, and which lines it colors while it's vivid. Row names are the memory's name in the code. | none | 16 memories (v3) |
-| [Economy/DT_TrustRules.csv](Economy/DT_TrustRules.csv) | How regulars remember, and what trust changes: how many memories they keep, when a memory colors a line, what counts as on time, and how trust moves orders, prices, walk-outs, tips, referrals and credit. One row, `Demo`. Memory is off until its version. | not used | `Demo` (v3) |
+| [Economy/DT_TrustRules.csv](Economy/DT_TrustRules.csv) | How regulars remember, and what trust changes: how many memories they keep, when a memory colors a line, what counts as on time, how trust moves orders, prices, walk-outs, tips, referrals and credit, and how far from a regular's starting trust their lines turn wary or loyal. One row, `Demo`. Memory is off until its version. | not used | `Demo` (v3) |
 | [Growing/DT_Equipment.csv](Growing/DT_Equipment.csv) | Every item of gear: the starter kit, room items and upgrades, with price, power, noise, light and smell numbers. Crafting stations and tools are rows here too. | 10 starter items | 7 in v2, 12 in v4, 1 in v5 |
+| [Audio/DT_Soundscape.csv](Audio/DT_Soundscape.csv) | What music and background sound plays when: its hours, weather, heat, the place it comes from, how loud and how often. Explained in [the audio direction](../docs/audio/README.md). | 15 rows (optional, except the lamp hum) | 11 in v2, 14 in v5, 3 in v6 |
+| [Hallway/DT_HallPeople.csv](Hallway/DT_HallPeople.csv) | How each person who comes to the door moves: walking speed, their own knock, how long until they knock again, where they wait when someone else is there, and what the peephole shows. How it plays is in [the people outside the door](../docs/people-at-the-door.md). | Lenny, Kai, Nadia | 7 in v2, 2 in v3, 1 in v4 |
+| [Hallway/DT_HallRoutines.csv](Hallway/DT_HallRoutines.csv) | The neighbor's day, the landlord's rounds and the evening's patrol cars: who is where, on which days, between which hours, and from which heat level. | none | 12 (v2) |
+| [Hallway/DT_HallVisits.csv](Hallway/DT_HallVisits.csv) | Every knock and note that isn't an order: what sets it off, when it comes, how long they wait, and what they do if nobody opens. | none | 17 in v2, 1 in v4 |
+| [Hallway/DT_HallReactions.csv](Hallway/DT_HallReactions.csv) | The signs people give when they notice something (smell, noise, a grow in sight, a long wait, a deputy). A sign shows heat that's already there and never adds any. | none | 25 in v2, 4 in v3 |
 | [Heat/DT_HeatEvents.csv](Heat/DT_HeatEvents.csv) | What raises heat, by how much, and how fast it fades. Crafting hazards are rows here too. | none | 15 events (v2), 1 (v5) |
 | [Heat/DT_HeatLevels.csv](Heat/DT_HeatLevels.csv) | Heat bands from Calm to Raided and what each one can set off. | none | 6 levels (v2) |
 | [Heat/DT_HeatRules.csv](Heat/DT_HeatRules.csv) | How the inspection and a police knock play out: when the inspector comes, how much smell fails it, the time to hide and what a clean door does to heat. One row, `Demo`. | not used | `Demo` (v2) |
 | [Money/DT_MoneyRules.csv](Money/DT_MoneyRules.csv) | Money washing's rules for one mode: the laws' jurisdiction, starting bank balance, base Cover per month, when the meter turns red and when each week's books close. `DT_GameRules` names the row in `MoneyRules`. | not used | `Standard` (stage 3) |
 | [Money/DT_MoneyLaws.csv](Money/DT_MoneyLaws.csv) | The money laws, one row per law and jurisdiction: the cash deposit report, the structuring rule, the cash purchase report and income tax, each with its limit, window or rate and an on/off switch. | not used | 4 laws (stage 3) |
 | [Money/DT_FrontTypes.csv](Money/DT_FrontTypes.csv) | Kinds of front business: price, typical weekly sales, standard hours and machines, supplies, uncounted trade and fixed costs. | not used | `Laundromat` (stage 3) |
-| [Law/DT_CaseRules.csv](Law/DT_CaseRules.csv) | How the police department works: the three lines, when a detective opens a case or lets it go cold, how much each extra source adds, confirming tips, the lab, warrants and searches, paperwork mistakes and street whispers. `DT_GameRules` names the row in `CaseRules`. | not used | `Stage2`, `Stage3` |
-| [Law/DT_CaseEvidence.csv](Law/DT_CaseEvidence.csv) | Every kind of evidence: where it comes from, how strong it is and its cap, how fast it fades, lab days, and whether it needs a detective to confirm it, an open case, or a chain of custody. | not used | 15 kinds (stage 2), 5 money kinds (stage 3) |
-| [Law/DT_CaseFeeds.csv](Law/DT_CaseFeeds.csv) | How each heat event and money signal becomes evidence, and how much each point adds. | not used | 16 heat events (stage 2), 5 money signals (stage 3) |
+| [Law/DT_CaseRules.csv](Law/DT_CaseRules.csv) | How the police department works: the three lines, when a detective opens a case or lets it go cold, how much each extra source adds, confirming tips, the lab, warrants and searches, paperwork mistakes and street whispers. `DT_GameRules` names the row in `CaseRules`. | not used | `Stage2`, `Stage3`, `Update2` |
+| [Law/DT_CaseEvidence.csv](Law/DT_CaseEvidence.csv) | Every kind of evidence: where it comes from, how strong it is and its cap, how fast it fades, lab days, and whether it needs a detective to confirm it, an open case, or a chain of custody. | not used | 15 kinds (stage 2), 5 money kinds (stage 3), 4 crew kinds (Update 2) |
+| [Law/DT_CaseFeeds.csv](Law/DT_CaseFeeds.csv) | How each heat event, money signal and crew signal becomes evidence, and how much each point adds. | not used | 16 heat events (stage 2), 5 money signals (stage 3), 4 crew signals (Update 2) |
 | [Law/DT_CaseWarrants.csv](Law/DT_CaseWarrants.csv) | What a judge needs to sign a search or arrest warrant, and how long one lasts. | not used | `Search`, `Arrest` (stage 2) |
-| [Law/DT_CaseCharges.csv](Law/DT_CaseCharges.csv) | The charges an arrest can bring: the evidence and weight each needs, how serious it is and its bail. | not used | 5 street charges (stage 2), 3 money charges (stage 3) |
+| [Law/DT_CaseCharges.csv](Law/DT_CaseCharges.csv) | The charges an arrest can bring: the evidence and weight each needs, how serious it is and its bail. | not used | 5 street charges (stage 2), 3 money charges (stage 3), Conspiracy (Update 2) |
+| [Crew/DT_CrewRules.csv](Crew/DT_CrewRules.csv) | How a crew works in one mode: payday and its grace, crew size, raises, theft, quitting, what makes people talk, being held, rivals' offers, and work while the boss is away. `DT_GameRules` names the row in `CrewRules`. | not used | `Update2` |
+| [Crew/DT_CrewRoles.csv](Crew/DT_CrewRoles.csv) | The twelve jobs: the skill each uses, the work and hours in a shift, the wage, honest loss and theft, the chance of a mistake or a police stop, how much of the operation the job learns, and bail. | not used | 12 jobs (Update 2) |
+| [Crew/DT_CrewHires.csv](Crew/DT_CrewHires.csv) | Who can be hired: people from the story by name, and kinds of person a contact introduces, with their age, skill, loyalty, nerve, reliability and honesty. | not used | 7 people, 11 kinds (Update 2) |
+| [Crew/DT_CrewLoyalty.csv](Crew/DT_CrewLoyalty.csv) | What moves a worker's loyalty, and what the rest of the crew thinks of it. | not used | 17 events (Update 2) |
+| [Crew/DT_CrewMistakes.csv](Crew/DT_CrewMistakes.csv) | What goes wrong on a shift: the line the player reads, the work it spoils and the heat it adds. | not used | 24 mistakes (Update 2) |
 
-**Progression** (the climb past the one-room demo; design in [docs/progression.md](../docs/progression.md)). Version one reads only `DT_SkillRules`. The rest is designed now and built from demo version 4 and stage 3 on; every row has a `Release` (the roadmap stage or update that first uses it) and, where the demo loads it, a `Version`.
+**Progression** (the climb past the one-room demo; design in [docs/progression.md](../docs/progression.md)). Version one reads only `DT_SkillRules`. The skill model is built ahead and switched off until demo version 4 (see [the plugin's README](../Plugins/FeloniousSim/README.md#how-skills-work-in-short)); the rest is designed now and built from stage 3 on; every row has a `Release` (the roadmap stage or update that first uses it) and, where the demo loads it, a `Version`.
 
 | File | What it holds |
 | --- | --- |
@@ -50,12 +60,34 @@ The C++ row structs that Unreal needs to read these files, with a one-line meani
 | [Progression/DT_Traits.csv](Progression/DT_Traits.csv) | Perks and flaws (#207). |
 | [Progression/DT_Titles.csv](Progression/DT_Titles.csv) | Titles others see, earned from how you work (#251). |
 
+**After an arrest** (stage 2 and later; design in [docs/after-the-arrest.md](../docs/after-the-arrest.md)). Nothing in the game reads these yet. Every row has a `Release`, and `python3 Tools/caught.py` plays the numbers and prints how a week on bail ends.
+
+| File | What it holds |
+| --- | --- |
+| [Custody/DT_CustodyRules.csv](Custody/DT_CustodyRules.csv) | The main numbers: days on bail, appointments a day, day-work pay, how bail adds up, the odds in court, strikes and prison time. One row for each row of `DT_CaseRules`, with the same name. |
+| [Custody/DT_CustodyScenes.csv](Custody/DT_CustodyScenes.csv) | Every scene from the handcuffs on, in order, with its set and its minutes the first time and later. |
+| [Custody/DT_PhoneCalls.csv](Custody/DT_PhoneCalls.csv) | Who the one phone call can reach, their number and what they do. |
+| [Custody/DT_ReleaseRoutes.csv](Custody/DT_ReleaseRoutes.csv) | The ways out after the bail hearing and what each costs. |
+| [Custody/DT_Conditions.csv](Custody/DT_Conditions.csv) | The rules, and which of bail, probation, house arrest and parole use each. |
+| [Custody/DT_WeakSpots.csv](Custody/DT_WeakSpots.csv) | What a week's work can do to each kind of evidence in `DT_CaseEvidence`, and what from before the arrest helps. |
+| [Custody/DT_DefenseWork.csv](Custody/DT_DefenseWork.csv) | Everything else an appointment buys, and what the judge notices by itself. |
+| [Custody/DT_Lawyers.csv](Custody/DT_Lawyers.csv) | How much each lawyer has time for. |
+| [Custody/DT_Deals.csv](Custody/DT_Deals.csv) | The prosecutor's offers: when they come, when they end and what they take off. |
+| [Custody/DT_SentenceLadder.csv](Custody/DT_SentenceLadder.csv) | Every sentence as a rung, from dropped to fifteen years. |
+| [Custody/DT_SentenceFactors.csv](Custody/DT_SentenceFactors.csv) | The rung a charge starts on, and every step up or down. |
+| [Custody/DT_CustodyEvents.csv](Custody/DT_CustodyEvents.csv) | What happens during the week on bail, in county, in prison and on parole. |
+| [Custody/DT_InsideRoutines.csv](Custody/DT_InsideRoutines.csv) | What to do with a block of time inside, what it pays and what it teaches. |
+| [Custody/DT_InsideTrade.csv](Custody/DT_InsideTrade.csv) | What soup buys inside. |
+
 More groups of tables join this folder from other parts of the work:
 
 - **Plants:** `Growing/DT_PlantStrains.csv` (how each strain grows) and `Growing/DT_PlantRules.csv` (grow speed and the rules for watering, light and smell) come with the plant simulation. A row in `DT_Seeds` has the same name as its strain's row in `DT_PlantStrains`.
 - **Genetics:** `Growing/DT_GeneticsRules.csv` holds the rules of genes (how far each strain number spreads from seed to seed, males and seeded buds, clones, crossing), one row per `DT_PlantRules` row with the same name. Its row type is `PlantGeneticsRulesRow`. `VersionOne` has `bStrainGenetics` False; `Demo` and `Standard` switch it on from `Version` 4, the demo version of three strains, male plants and clones. Genetics also read `ScentFamily` and `FemaleChancePercent` from `DT_Seeds`. A spread of 0.25 means plants of a strain with Stability 0 differ by about 25% (one standard deviation); a strain's own Stability narrows that. See [Plugins/FeloniousSim/README.md](../Plugins/FeloniousSim/README.md#how-strains-and-genetics-work-in-short). The plant simulation reads the lamp columns of `DT_Equipment` (`LightOutput`, `BestDistanceCm`, `BurnDistanceCm`).
 - **Story:** `Story/` holds the characters, scenes and text lines, with its own notes in `Story/README.md`. A customer's row name here (`Lenny`, `Kai`, `Nadia`, `Stranger`, `Referral`, `Undercover`) is the same as their row in `Story/DT_Characters`, and their `DisplayName`, `Age` and `Version` must match it there.
+- **Settings and captions:** `UI/` holds the settings screen as data: `DT_Settings` (one row per setting: its tab, limits, default, help line and where it's saved), `DT_SettingOptions` (the choices of each setting that has choices) and `DT_SoundCaptions` (the words shown for each sound that carries news, and what the room shows at the same moment). The design is in [Settings and accessibility](../docs/settings-and-accessibility.md). A new setting is a new row here plus one case in `Apply Setting`.
+- **World:** `World/` holds the town past the one-room demo (districts, blocks, places, property and ways to travel, first used from stage 2), with every column explained in `World/README.md`. The design and its maps are in [docs/world](../docs/world/README.md).
 - **Characters:** `Character/` holds the character creator's tables (looks, parts, colors, pronouns, voices and sliders, first used in demo versions 5 and 6), with its own notes in `Character/README.md`. Its `DT_CreatorRules` has one row per preset in `DT_GameRules`, with the same row names.
+- **Rivals:** `Rivals/` holds the rival crews, their moves and deals, and the rules for who holds a block (stage 3 and later), with every column explained in [Rivals/README.md](Rivals/README.md) and the design in [docs/rivals.md](../docs/rivals.md). Only the tools read them so far.
 
 ## Demo versions
 
@@ -65,7 +97,7 @@ The one-room demo is built in six versions ([docs/one-room-demo.md](../docs/one-
 - The game loads the preset's row, then only the rows of other tables whose `Version` is at or below the preset's `DemoVersion`.
 - In any column, 0 means "not used in this preset". For example `VersionOne` has `FrontedDebtUSD` 0, because the shady contact arrives in version 4.
 
-Version one uses 30 rows in all: the `VersionOne` rules, three regulars, three bag sizes, the Good grade, Short Notice seeds, rent and ten starter items, plus nine crafting rows (the `VersionOne` crafting rules, four items, and the two recipes with one step each) and the `VersionOne` skill rules, which switch skill growth off.
+Version one uses 33 rows in all: the `VersionOne` rules, three regulars and how each of them knocks, three bag sizes, the Good grade, Short Notice seeds, rent and ten starter items, plus nine crafting rows (the `VersionOne` crafting rules, four items, and the two recipes with one step each) and the `VersionOne` skill rules, which switch skill growth off. The 15 version-one rows of `DT_Soundscape` come on top and only play sound.
 
 ## Import a table into Unreal
 
@@ -93,9 +125,17 @@ Do this once per table, after the row structs from [row-structs.md](row-structs.
 | `DT_TrustEvents` | `TrustEventRow` |
 | `DT_TrustRules` | `TrustRulesRow` |
 | `DT_Equipment` | `EquipmentRow` |
+| `DT_HallPeople` | `HallPersonRow` |
+| `DT_HallRoutines` | `HallRoutineRow` |
+| `DT_HallVisits` | `HallVisitRow` |
+| `DT_HallReactions` | `HallReactionRow` |
 | `DT_HeatEvents` | `HeatEventRow` |
 | `DT_HeatLevels` | `HeatLevelRow` |
 | `DT_HeatRules` | `HeatRulesRow` |
+| `DT_Settings` | `SettingRow` |
+| `DT_SettingOptions` | `SettingOptionRow` |
+| `DT_SoundCaptions` | `SoundCaptionRow` |
+| `DT_Soundscape` | `SoundscapeRow` |
 
 **After you change a CSV:** run the check below, then right-click the table in the Content Browser and choose **Reimport**. If Unreal can't find the file (for example after cloning the repository to another folder), it asks you to pick it again.
 
@@ -108,11 +148,11 @@ To test a change in the editor: set `RealMinutesPerGameDay` in the `VersionOne` 
 - **Numbers** are plain, with a dot for decimals: `11.50`, never `$11.50`, `11,50` or `15%`. Dollars and percents are in the column names instead.
 - **Every number and word cell needs a value.** Use 0 when a number isn't used and `None` when a reference points nowhere. An empty number cell would load as a silent zero.
 - **True and False** for yes/no columns. Those columns start with a lowercase `b`, like `bIsUndercover`, which is how Unreal names them.
-- **Row names** (first column) are one word of letters, digits and `_`, and are unique in their table. Other tables find rows by these names, so renaming one means updating every reference.
+- **Row names** (first column) are one word of letters, digits and `_`, and are unique in their table. Other tables find rows by these names, so renaming one means updating every reference. Translations will find lines by them too, so once a line has shipped its row keeps its name ([why](../docs/translation.md#rules-for-writing-lines)).
 - **Text with a comma** goes in double quotes: `"Fabric pot, 11 L"`.
 - **Any editor works.** VS Code is fine. In a spreadsheet such as LibreOffice Calc (`sudo pacman -S libreoffice-fresh`), save as CSV with UTF-8 and commas, and quote text cells.
 - **Check before you import:** `python3 Tools/check-data.py`. It catches wrong column names, empty or badly typed cells, references to missing rows, customers under 18, and other mistakes, and says how to fix each one. `bash Tools/check-repo.sh` runs it too, and so does GitHub on every push.
-- **Adding a column** means changing the CSV, its row struct (see [row-structs.md](row-structs.md) for where it lives), and the table's entry in `Tools/check-data.py`, all in the same commit.
+- **Adding a column** means changing the CSV, its row struct (see [row-structs.md](row-structs.md) for where it lives), and the table's entry in `Tools/check-data.py`, all in the same commit. If players read the column, it's Text (`FText`) in the struct, never String: `python3 Tools/check-text.py` checks.
 
 ## How the numbers were chosen
 
@@ -178,7 +218,7 @@ Every crafting job is one recipe in `DT_Recipes` with one to four hands-on steps
 - **Stations and tools are gear.** A recipe's `Station` and `Tool` are rows of `DT_Equipment`. The table (`Table`) is version one's only station.
 - **Hazards are heat events.** A step that goes more than `HazardBeyond` past its target raises the `DT_HeatEvents` row named in `Hazard`. Only overdoing sets one off, never falling short.
 - **Weighing is a measurement.** A `Weight` step aims at the grams the order asks for (`TargetSource` `Order`). Skill and the realism preset never stretch it, and it has no hazard.
-- **Version one grows no skill.** `SkillXpScale` is 0 in the `VersionOne` row of `Progression/DT_SkillRules`; skills arrive in version 4. The crafting model reads the curve from there (the row `DT_GameRules` names in `SkillRules`) and what a level does for crafting from `DT_CraftRules`.
+- **Version one grows no skill.** `SkillXpScale` is 0 in the `VersionOne` row of `Progression/DT_SkillRules`; skills arrive in version 4, and the data check refuses a preset that switches them on earlier. The crafting model reads the curve from there (the row `DT_GameRules` names in `SkillRules`) and what a level does for crafting from `DT_CraftRules`.
 - **The tests read these tables.** `bash Tools/test-sim.sh` weighs hundreds of bags with the real numbers and checks that a careful player hits an exact quarter in about 15 taps. If you change a grab size or a step's window, run it.
 
 ## Money (stage 3, switched off in the demo)
@@ -197,20 +237,45 @@ A new law needs code before it does anything, so adding one is a job for Claude:
 The law tables belong to stage 2, "Heat and AI cops": the case police build from evidence, from the law side design's "How police see heat" and "Evidence and building a case". They sit here, tested, and stay switched off in the one-room demo. How the case plays is in [the plugin's README](../Plugins/FeloniousSim/README.md#how-the-case-file-works-in-short).
 
 - **The switch.** `DT_GameRules` has a `CaseRules` column. `None` switches the case file off; a row name of `DT_CaseRules` switches it on. `VersionOne` and `FullDemo` say `None`, and `python3 Tools/check-data.py` refuses anything else for them. Stage 2 will get a preset of its own that names `Stage2`.
-- **Releases.** Every row has a `Release`. A row from a later release than the rules row's does nothing yet, so `Stage2` plays the street case and `Stage3` adds the money case (the money evidence, feeds and charges are `Stage3` rows).
+- **Releases.** Every row has a `Release`. A row from a later release than the rules row's does nothing yet, so `Stage2` plays the street case, `Stage3` adds the money case (the money evidence, feeds and charges are `Stage3` rows) and `Update2` adds what the crew shows and tells police.
 - **Strength is a score, not a percentage.** The lines are in `DT_CaseRules`: a case opens at 10, reasonable suspicion is 20, probable cause 50, beyond a reasonable doubt 85. A kind's `Strength` is what one item of it adds when police record it directly (an undercover buy adds 20, plain view 35); evidence made from heat or money gets its strength from `StrengthPerUnit` in `DT_CaseFeeds` instead, so its own `Strength` is 0. `MaxStrength` caps what all items of a kind can add together.
 - **Sources are what make a case.** Every source past the first that adds at least `SourceCountsFrom` makes the whole case count for `CorroborationPercent` more, up to `MaxCorroboratingSources`. With the starting numbers, smell complaints and tips alone top out at about 34, below probable cause; a test checks that this stays true.
 - **Fading.** `FadeDays` is how long an item takes to fade to nothing, evenly, from its last report; 0 never fades (what police bought, saw or seized). Reports of one kind about one place within `MergeDays` merge into one item.
 - **Charges are data only.** A new charge needs no code: name the evidence it needs, a weight (`MinGrams`, product seized and bought together) or a `MinTrackStrength`, its `Severity` from 1 to 5 and its `BailUSD`. Charges in one `Group` are one offense at different tiers, and only the most severe one the evidence carries is filed. There is no `Jurisdiction` column yet: the case file plays one fictional state until laws differ by place.
 - **The tests read these tables.** `bash Tools/test-sim.sh` plays the heat model with the full demo's heat numbers for 30 to 40 days and feeds it into the `Stage2` case: a careful player never has a case opened, a smelly grow that goes quiet goes cold, a careless grow that sells to the undercover buyer is raided within 20 days, and a player who keeps the stash away from home is charged with the sales only. If a change moves one of those, the test says which.
 
-A new kind of evidence, heat event or money signal needs code before it does anything, so adding one is a job for Claude: its name goes into `CaseModel.h` in `Plugins/FeloniousSim/Source/FeloniousSim/Public/Case/` and into `CASE_EVIDENCE` (or `HEAT_EVENTS`, `CASE_MONEY_SIGNALS`) in `Tools/check-data.py`.
+A new kind of evidence, heat event, money signal or crew signal needs code before it does anything, so adding one is a job for Claude: its name goes into `CaseModel.h` in `Plugins/FeloniousSim/Source/FeloniousSim/Public/Case/` and into `CASE_EVIDENCE` (or `HEAT_EVENTS`, `CASE_MONEY_SIGNALS`, `CASE_CREW_SIGNALS`) in `Tools/check-data.py`.
+
+## The crew (Update 2, switched off until then)
+
+The crew tables belong to Update 2, "AI crew": the people who work for the player. The design is [docs/crew.md](../docs/crew.md), and how the rules use the numbers is in [the plugin's README](../Plugins/FeloniousSim/README.md#how-the-crew-works-in-short).
+
+- **The switch.** `DT_GameRules` has a `CrewRules` column. `None` means there is no crew; a row name of `DT_CrewRules` switches it on. `VersionOne` and `FullDemo` say `None`, and `python3 Tools/check-data.py` refuses anything else for them.
+- **0 to 100, and hidden.** `Loyalty`, `Nerve`, `Reliability` and `Honesty` in `DT_CrewHires` run from 0 to 100 and are never shown to the player. `Spread` is how far each new person may land from the row's numbers, so it is 0 for people from the story.
+- **People and kinds of people.** A row with `bRepeats` False is one person and can be hired once. `Character` names their row in `Story/DT_Characters`, and the check wants the same name and age there. `Through` names the contact in `DT_Contacts` who introduces them.
+- **Honest loss hides theft.** Each shift loses between nothing and twice `NormalLossPercent`, whoever does it. Someone who steals takes up to `SkimMaxPercent` more. The closer the two numbers are, the harder it is for a count to tell a thief from an honest worker.
+- **Knowing is the risk.** `KnowsPerShift` is what a worker learns each shift, up to `KnowsMax`, from 0 to 1. It becomes the size of what they can tell police.
+- **Chances are per day or per shift,** from 0 to 1, as each name says. `FlipChancePerDay` is for someone with no loyalty and no nerve; nobody in the table is that person.
+- **The tests read these tables.** `bash Tools/test-sim.sh` plays years of payroll with them. A crew that is paid stays, a crew that isn't leaves, and one person talking is never probable cause. If a change moves one of those, the test says which.
+- **Room for workers belongs to the place.** `CrewSlots` in `World/DT_Properties` says how many people can work at each property before it looks odd. `QuietWorkersPerPost` is only for a place without a number.
+
+New people, mistakes and wages are data only. A new job, a new thing that moves loyalty or a new crew signal needs code, so ask Claude: the name goes into `CrewModel.h` or `CrewSignals.h` in `Plugins/FeloniousSim/Source/FeloniousSim/Public/Crew/` and into `CREW_ROLES`, `CREW_LOYALTY` or `CASE_CREW_SIGNALS` in `Tools/check-data.py`.
+
+## After an arrest (stage 2, not built yet)
+
+- **Try a change.** Edit a number in `Custody/`, then run `python3 Tools/caught.py`. It prints the time from handcuffs to the street, what each way out costs, how a week ends for four usual cases, and the sentence ladder. `--check` fails if a promise in the design breaks, such as a first arrest over 12 minutes, a broke player with no way out, or a choice that's never worth taking.
+- **Weak spots follow the evidence.** `DT_WeakSpots` needs one row for each kind in `DT_CaseEvidence`. `KeepsShare` is how much of that evidence is left after the work, and `KeepsShareHelped` is how much when `HelpedByEvent` (a `Tag` in `Story/DT_StoryTags`) happened or `HelpedByItem` (a row of `DT_Equipment`) was in the room before the arrest. Evidence with no weak spot has 0 appointments and keeps all of its strength.
+- **One step is one rung.** Sentences are rungs 0 to 10 with none missing. When two rows share a rung, the game uses the newest one the stage has that the player qualifies for: house arrest replaces the long weekend in stage 3, and time served stands in for the first-offender program when there's a record.
+- **Words in braces** are filled in by the game: `{Day}` is the last day an offer is good for, `{Pays}` is the row's `PaysUSD`.
+- **Phone numbers** come from 555-0100 to 555-0199, the block kept for fiction.
+
+A new phone effect, sentence factor, place or kind of row needs code before it does anything, so adding one is a job for Claude: its name goes into the lists at the top of `Tools/check-data.py`.
 
 ## Content rules
 
 These tables follow [docs/content-rules.md](../docs/content-rules.md):
 
 - Strain names, brands, the city of Corvale and its power company are invented. A web search in December 2026 found no real strain or grow-gear brand with these names.
-- Every customer is 18 or over, and the check refuses a row that isn't.
+- Every customer and every worker is 18 or over, and the check refuses a row that isn't.
 - The gear numbers are tuned for the game, not taken from a grow guide, and no table gives a drug-use benefit.
 - The money tables are game rules at the level the design uses: limits, rates and a front's believable takings. Nothing in them is a real-world method.

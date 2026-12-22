@@ -438,6 +438,14 @@ struct FELONIOUSSIM_API FTrustRulesRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Credit")
 	float CreditFromTrust = 40.f;
 
+	/** More than this many trust points below a regular's StartingTrust, their lines turn wary (DT_Barks "<Situation>_Wary"). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Lines", meta = (ClampMin = 0, ClampMax = 100))
+	float WaryBelowStart = 8.f;
+
+	/** More than this many trust points above a regular's StartingTrust, their lines turn loyal (DT_Barks "<Situation>_Loyal"). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Lines", meta = (ClampMin = 0, ClampMax = 100))
+	float LoyalAboveStart = 8.f;
+
 	/** Designer notes. Not shown to players. */
 	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
 	FString Notes;
@@ -472,7 +480,7 @@ enum class EEconomyEventType : uint8
 	OrderExpired,
 	/** A knock at the door. Line is DoorHello; First Visit is set on their first ever visit. */
 	VisitorArrived,
-	/** They gave up knocking, or you sent them away. */
+	/** They gave up knocking, or you sent them away. If nobody opened the door, Line is NoAnswer (GaveUp in version 3): send it as a text. */
 	VisitorLeft,
 	/** A counter-offer. Amount is the offer. Line is Haggle. */
 	HaggleStarted,
@@ -500,7 +508,21 @@ enum class EEconomyEventType : uint8
 	/** They're sending a friend, who can text from tomorrow. Friend is who. Line is Referral. */
 	Referred,
 	/** A regular will remember this: Trust Event and Trust Change say what and how much. For a "they'll remember that" hint, the notebook and debugging. */
-	Remembered
+	Remembered,
+	/** Their trust just fell too low: a last text before they stop texting you. Line is StopsTexting. */
+	StoppedTexting
+};
+
+/** Version 3: how a regular feels about you as they say a line. */
+UENUM(BlueprintType)
+enum class EEconomyTrustLevel : uint8
+{
+	/** Their usual lines. */
+	None,
+	/** Well below the trust they started with: look for DT_Barks "<Situation>_Wary" first. */
+	Wary,
+	/** Well above it: look for DT_Barks "<Situation>_Loyal" first. */
+	Loyal
 };
 
 UENUM(BlueprintType)
@@ -753,6 +775,23 @@ struct FELONIOUSSIM_API FEconomyEvent
 	/** The order or sale is on credit: they asked to pay later, or the bag went on the book. */
 	UPROPERTY(BlueprintReadOnly, Category = "Event")
 	bool bOnCredit = false;
+
+	/**
+	 * Version 3, on a line (Line or Memory Line): how they feel about you as they say it. For
+	 * Wary or Loyal, look for the DT_Barks Situation with "_Wary" or "_Loyal" added (such as
+	 * Order_Wary), and fall back to the plain Situation if they have none.
+	 */
+	UPROPERTY(BlueprintReadOnly, Category = "Event")
+	EEconomyTrustLevel TrustLevel = EEconomyTrustLevel::None;
+
+	/**
+	 * Version 3, beside Memory Line: the memory's number, for a line that says it. Grams of the
+	 * bag (FairWeight, LightBag, HeavyBag), minutes waited (OnTime, Late, MissedMeeting) or to
+	 * reply (SlowReply), dollars per gram (PriceBelowUsual, PriceAboveUsual), dollars owed
+	 * (GaveCredit), or the grade's number (BetterThanUsual, WorseThanUsual). 0 otherwise.
+	 */
+	UPROPERTY(BlueprintReadOnly, Category = "Event")
+	float MemoryDetail = 0.f;
 };
 
 namespace EconomyRows

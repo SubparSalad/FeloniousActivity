@@ -1,0 +1,147 @@
+<!doctype html>
+<!-- The playtest kit's sheets, for printing: open this file in a browser and press Ctrl+P.
+     How to use them: docs/playtest/running-a-session.md. The target times are the ones in
+     Tools/playtest/targets.csv; Tools/check-docs.py checks that they agree. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Playtest sheets</title>
+<style>
+  @page { size: auto; margin: 11mm; }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: #111; background: #ddd; font: 9.6pt/1.35 "Noto Sans", "Liberation Sans", Arial, sans-serif; }
+  .page { width: 186mm; height: 255mm; margin: 8mm auto; padding: 0; background: #fff; display: flex; flex-direction: column; outline: 11mm solid #fff; break-after: page; overflow: hidden; }
+  .page:last-child { break-after: auto; }
+  @media print { body { background: none; } .page { margin: 0 auto; outline: 0; } .tip { display: none; } }
+  .tip { max-width: 186mm; margin: 16mm auto 14mm; font-size: 11pt; }
+  .page + .page { margin-top: 30mm; }
+  @media print { .page + .page { margin-top: 0; } }
+  h1 { font-size: 15pt; line-height: 1.2; margin: 0; }
+  h2 { font-size: 10.5pt; margin: 3.2mm 0 1.2mm; }
+  p { margin: 0 0 1.5mm; }
+  header { display: flex; justify-content: space-between; align-items: flex-end; gap: 6mm; margin-bottom: 2.5mm; }
+  .fill { display: flex; gap: 5mm; white-space: nowrap; }
+  .fill span::after { content: ""; display: inline-block; width: 21mm; border-bottom: .3mm solid #111; margin-left: 1.5mm; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { border: .25mm solid #777; padding: .9mm 1.6mm; text-align: left; vertical-align: top; }
+  th { font-size: 8.4pt; background: #eee; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .firsts td { height: 7.4mm; vertical-align: middle; }
+  .num { text-align: center; white-space: nowrap; }
+  .checks td { height: 20mm; }
+  .small { font-size: 8.4pt; color: #333; }
+  .notes { flex: 1; }
+  .notes td { height: 8.1mm; }
+  .codes { display: flex; flex-wrap: wrap; gap: 0 4.5mm; border: .25mm solid #777; padding: 1.4mm 2mm; margin-bottom: 2.5mm; }
+  .survey { font-size: 11pt; line-height: 1.4; }
+  .survey h2 { font-size: 11.5pt; margin: 4.5mm 0 0; }
+  .line { border-bottom: .25mm solid #777; height: 8.6mm; }
+  .scale td { border: 0; border-bottom: .25mm solid #bbb; padding: 2.1mm 1mm; vertical-align: middle; }
+  .scale td.low { text-align: right; width: 28mm; }
+  .scale td.high { width: 30mm; }
+  .scale .dots { width: 47mm; white-space: nowrap; text-align: center; }
+  .dot { display: inline-block; width: 6.4mm; height: 6.4mm; line-height: 5.9mm; margin: 0 .9mm; border: .3mm solid #111; border-radius: 50%; text-align: center; font-size: 9.5pt; }
+  .box { display: inline-block; width: 3.6mm; height: 3.6mm; border: .3mm solid #111; vertical-align: -0.6mm; margin-right: 1mm; }
+</style>
+</head>
+<body>
+<p class="tip"><strong>Press Ctrl+P to print.</strong> For each tester: page 1 once, page 2 two or three times, and pages 3 and 4 once, on two sides or two sheets. They fill in page 3 before they see page 4, because page 4 mentions things you want them to bring up first. A4 and US Letter both fit. How to use them is in <code>docs/playtest/running-a-session.md</code>.</p>
+
+<section class="page">
+  <header>
+    <h1>1. What happened</h1>
+    <div class="fill"><span>Label</span><span>Date</span><span>Build</span></div>
+  </header>
+  <p class="small">Start the stopwatch when they press Play. Write the time as it happens. The log has most of these too, so miss one rather than miss a face.</p>
+  <table class="firsts">
+    <thead><tr><th style="width:55mm">First time they…</th><th style="width:17mm">Time</th><th style="width:16mm">Target</th><th style="width:17mm">Worry after</th><th>What they did or said</th></tr></thead>
+    <tbody>
+      <tr><td>Closet opened</td><td></td><td class="num">0:45</td><td class="num">2:00</td><td></td></tr>
+      <tr><td>Seed planted</td><td></td><td class="num">1:30</td><td class="num">3:30</td><td></td></tr>
+      <tr><td>First watering</td><td></td><td class="num">2:30</td><td class="num">5:00</td><td></td></tr>
+      <tr><td>Saw the sprout</td><td></td><td class="num">3:15</td><td></td><td></td></tr>
+      <tr><td>First text read</td><td></td><td class="num">day 1</td><td></td><td></td></tr>
+      <tr><td>First bag sealed</td><td></td><td class="num">day 1</td><td></td><td></td></tr>
+      <tr><td>First sale (stash jar)</td><td></td><td class="num">day 1</td><td></td><td></td></tr>
+      <tr><td>First sleep</td><td></td><td class="num">9:30</td><td class="num">11:00</td><td></td></tr>
+      <tr><td>Lamp adjusted</td><td></td><td class="num">day 2</td><td></td><td></td></tr>
+      <tr><td>Looked at the plant before the game mentioned it</td><td></td><td class="num">day 2 or 3</td><td></td><td></td></tr>
+      <tr><td>First harvest cut</td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>First sale of their own harvest</td><td></td><td class="num">45:00</td><td></td><td></td></tr>
+      <tr><td>Second seed planted</td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>Rent paid, or evicted</td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>Stopped (rent, an hour, or their choice)</td><td></td><td></td><td></td><td></td></tr>
+    </tbody>
+  </table>
+  <h2>The four checks, straight after they leave</h2>
+  <p class="small">What counts is in <code>docs/playtest/fun-check.md</code>. If you're arguing with yourself, it's a no.</p>
+  <table class="checks">
+    <thead><tr><th style="width:62mm">Check</th><th style="width:22mm">Yes or no</th><th>What you saw, or their exact words</th></tr></thead>
+    <tbody>
+      <tr><td>1. Checked on the plant on day 2 or 3, with nobody and nothing sending them</td><td></td><td></td></tr>
+      <tr><td>2. Reacted to the first sale<br><span class="small">Which one? stash jar / own harvest</span></td><td></td><td></td></tr>
+      <tr><td>3. Wants a second grow: did it, or said it to “what would you do with another hour?”</td><td></td><td></td></tr>
+      <tr><td>4. Named bagging or selling as a best moment before you did</td><td></td><td></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="page">
+  <header>
+    <h1>2. Notes</h1>
+    <div class="fill"><span>Label</span><span>Page</span></div>
+  </header>
+  <div class="codes small">
+    <span><b>?</b> confused</span><span><b>!</b> reacted</span><span><b>Z</b> bored</span><span><b>P</b> went to look at the plant</span><span><b>S</b> stuck, from and to</span><span><b>H</b> you helped</span><span><b>BUG</b></span><span><b>“ ”</b> their exact words</span>
+    <span>Asked something? Count to ten, then: <em>“What would you do if I weren't here?”</em></span>
+  </div>
+  <table class="notes">
+    <thead><tr><th style="width:17mm">Time</th><th style="width:14mm">Code</th><th>What they did or said. Save what it means for later</th></tr></thead>
+    <tbody id="lines"></tbody>
+  </table>
+</section>
+
+<section class="page survey">
+  <header>
+    <h1>What did you think?</h1>
+    <div class="fill small"><span>Label</span></div>
+  </header>
+  <p>Two minutes, on your own. Write the first thing that comes to mind. There are no right answers, and the honest one helps most.</p>
+  <h2>What was the best moment?</h2>
+  <div class="line"></div><div class="line"></div><div class="line"></div>
+  <h2>Where were you bored, if anywhere?</h2>
+  <div class="line"></div><div class="line"></div><div class="line"></div>
+  <h2>Was there anything you wanted to do and couldn't?</h2>
+  <div class="line"></div><div class="line"></div><div class="line"></div>
+  <h2>How would you describe this game to a friend, in one sentence?</h2>
+  <div class="line"></div><div class="line"></div><div class="line"></div>
+  <p style="margin-top:7mm"><strong>Done? Turn over.</strong> Please don't come back and change anything here.</p>
+</section>
+
+<section class="page survey">
+  <header>
+    <h1>And a few numbers</h1>
+    <div class="fill small"><span>Label</span></div>
+  </header>
+  <h2>Circle a number, or tick the box if you didn't get to it</h2>
+  <table class="scale"><tbody>
+    <tr><td>How the plant was doing</td><td class="low small">never clear</td><td class="dots"></td><td class="high small">always clear</td><td class="small"><span class="box"></span>didn't get to it</td></tr>
+    <tr><td>Weighing and bagging</td><td class="low small">dull</td><td class="dots"></td><td class="high small">fun</td><td class="small"><span class="box"></span>didn't get to it</td></tr>
+    <tr><td>Selling at the door</td><td class="low small">dull</td><td class="dots"></td><td class="high small">fun</td><td class="small"><span class="box"></span>didn't get to it</td></tr>
+    <tr><td>Paying the rent</td><td class="low small">no worry at all</td><td class="dots"></td><td class="high small">impossible</td><td class="small"><span class="box"></span>didn't get to it</td></tr>
+    <tr><td>The length of a day</td><td class="low small">far too short</td><td class="dots"></td><td class="high small">far too long</td><td class="small"><span class="box"></span>didn't get to it</td></tr>
+  </tbody></table>
+  <h2>For any 1 or 5 you circled, what made it that?</h2>
+  <div class="line"></div><div class="line"></div><div class="line"></div>
+  <h2>Anything else?</h2>
+  <div class="line"></div><div class="line"></div><div class="line"></div>
+</section>
+
+<script>
+  document.getElementById("lines").innerHTML = "<tr><td></td><td></td><td></td></tr>".repeat(27);
+  for (const cell of document.querySelectorAll(".dots")) {
+    cell.innerHTML = [1, 2, 3, 4, 5].map(n => `<span class="dot">${n}</span>`).join("");
+  }
+</script>
+</body>
+</html>

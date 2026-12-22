@@ -60,7 +60,7 @@ The plugin's README has a stand-in test that plays a whole week of orders, knock
 
 1. Paste:
 
-   > Build week 14 of docs/guides/build-weeks. Add server-checked requests for every economy choice a player makes (answer an order, set the price, and later offer a bag, answer a haggle and send someone away) as nodes my widgets and props can call, such as Request Answer Order, going through the ability system to the Economy component on BP_GameState. Build the phone log from issue 23 in docs/multiplayer.md: the last few dozen texts on the server, replicated and saved, written by selling and later by the story. Add the shared helper that fills {Tokens} in a line, from Data/Story/Tokens.csv. Make BP_Phone in UI, a holdable item with SM_Phone, following docs/ui/README.md screen 2: E picks it up and raises WBP_Phone on the player's own screen, with Set Input Mode Game and UI and focus on the first button, and putting it down puts it back on the table; one player holds it at a time. Make WBP_Phone with its Widget Switcher and empty WBP_PhoneHome, WBP_PhoneThread and WBP_PhoneBubble for me to lay out. Tell me what's left for me.
+   > Build week 14 of docs/guides/build-weeks. Add server-checked requests for every economy choice a player makes (answer an order, set the price, and later offer a bag, answer a haggle and send someone away) as nodes my widgets and props can call, such as Request Answer Order, going through the ability system to the Economy component on BP_GameState. Build the phone log from issue 23 in docs/multiplayer.md: the last few dozen texts on the server, replicated and saved, written by selling and later by the story. As docs/translation.md says, each entry keeps the table and row name of its line, whose thread it's in, the minute, and the raw values its {Tokens} need (cents, minutes, a package row, a name), never a finished sentence; each player's own PC writes the sentence when it draws the bubble. The server picks the row, so everyone sees the same line. Finish week 13's fill-in helper so it covers every token in Data/Story/Tokens.csv that version one uses. Make BP_Phone in UI, a holdable item with SM_Phone, following docs/ui/README.md screen 2: E picks it up and raises WBP_Phone on the player's own screen, with Set Input Mode Game and UI and focus on the first button, and putting it down puts it back on the table; one player holds it at a time. Make WBP_Phone with its Widget Switcher and empty WBP_PhoneHome, WBP_PhoneThread and WBP_PhoneBubble for me to lay out. Tell me what's left for me.
 
 2. Drag `SourceArt/UI/SM_Phone.glb` into `Content/FeloniousActivity/UI` and add box collision.
 
@@ -72,8 +72,9 @@ The [screen design](../../ui/README.md#2-the-phone-home-page-and-an-order-text) 
 2. **The pages.** Lay out `WBP_PhoneHome` (the time and day at the top, from the Game Clock, the newest text, and the Texts app with an unread badge), `WBP_PhoneThread` (a **Scroll Box** of `WBP_PhoneBubble`s, one per text) and the order card at the bottom of a thread. Price comes in week 17.
 3. **Fill it from the server.** When the phone opens, build the open page from the phone log (the past texts) and Economy's **Get View** (the open orders). Bind Economy's **On View Changed** once, while it's open, and rebuild the page from the new view. Never build the history from **On Economy Event**: an event reaches only the players who were listening at that moment.
 4. **The order card.** For an order in the view's **Orders** with **Status** Texted, show the bag size, the visit time and the price at your current price (Economy's **Bag Price USD**), with **Accept** and **Decline**. Claude wired the buttons to **Request Answer Order**; check they pass the order's **Order Id**, and that both buttons disable when pressed and come back only when the next view arrives, so a double click can't answer twice.
-5. **The lines.** Each bubble's words come from the phone log, already filled in by the token helper. A widget never holds a sentence a player reads, only button labels.
-6. Put the phone on the table in `L_Studio`.
+5. **The lines.** Each bubble gets its line and values from the phone log, and Claude's fill-in helper turns them into words. A widget never holds a sentence a player reads, only button labels. Never build a sentence with **Append**: it can't be translated ([why](../../translation.md)).
+6. **Room to grow.** Give text boxes no fixed height, and tick **Auto Wrap Text** (or a **Wrap Text At** width) on `WBP_Text`. The largest text size and other languages both need more room.
+7. Put the phone on the table in `L_Studio`.
 
 ### Part 5: Test it
 
@@ -83,8 +84,10 @@ The [screen design](../../ui/README.md#2-the-phone-home-page-and-an-order-text) 
 4. **Leave one unanswered** until its visit time: it expires (an **Order Expired** event).
 5. Press Esc, or right-click: the phone goes back on the table.
 6. **New lines without code:** in `Data/Story/DT_Barks.csv`, copy one of Lenny's `Order` rows, give it a new row name (such as `Lenny_Order_05`) and a new line. Run `python3 Tools/story.py build`, then **Reimport** `DT_Barks`. Play until Lenny has texted a few times: your line turns up.
-7. **Two players:** both windows' phones wiggle together. Player 1 picks up the phone: player 2 sees it in player 1's hand, not on the table. Accept from the client: the server's view shows it accepted. Put it down, and let player 2 pick it up: the thread shows the same texts and the same answer.
-8. **Stop and play again**, then do the same with the **Bad** network profile on.
+7. **Old texts follow the table:** with a text on the phone and the game still running (**Shift+F1** frees the mouse), change a word of that line in the CSV and **Reimport** `DT_Barks`. Put the phone down and pick it up again: the old bubble shows the new word. If it still shows the old one, the log is keeping sentences.
+8. **Two players:** both windows' phones wiggle together. Player 1 picks up the phone: player 2 sees it in player 1's hand, not on the table. Accept from the client: the server's view shows it accepted. Put it down, and let player 2 pick it up: the thread shows the same texts and the same answer.
+9. **Stop and play again**, then do the same with the **Bad** network profile on.
+10. **Ten minutes on translation.** Follow [the check with the `keys` test language](../../translation.md#week-14-a-ten-minute-check-that-everything-has-a-key). Anything that stays in plain English can never be translated, and it's quickest to fix now, while there are only a few screens.
 
 **If it doesn't work:**
 
@@ -96,6 +99,7 @@ The [screen design](../../ui/README.md#2-the-phone-home-page-and-an-order-text) 
 | Player 2's phone shows no history | The thread must come from the phone log, not from events. Check the page is built from the log when it opens |
 | The phone's screen opens for both players | The widget is made on the wrong PC. Only the player holding it makes `WBP_Phone`, after **Is Local Controller** |
 | The text shows `{ProductName}` | The product has no name yet. Bag a harvest first (week 13), or ask Claude what the line picker should say before there's a name |
+| A bubble still shows an old line after you changed the CSV | The phone log is keeping finished sentences. Tell Claude it should keep the row name and the values |
 
 **Done when:**
 
@@ -103,6 +107,7 @@ The [screen design](../../ui/README.md#2-the-phone-home-page-and-an-order-text) 
 - [ ] Accept and decline both work, from either window, and Esc puts the phone down
 - [ ] The text shows the amount, your product's name and a time
 - [ ] A line added to `DT_Barks.csv` turns up in game with no code changed
+- [ ] With the `keys` test language on, every bubble, prompt and button turns into key names
 - [ ] Player 2 sees the phone in player 1's hand, and later sees the same texts and answers on it
 - [ ] The phone passes the [network check](README.md#every-features-network-check)
 
@@ -122,7 +127,7 @@ The [screen design](../../ui/README.md#2-the-phone-home-page-and-an-order-text) 
 
 1. Paste:
 
-   > Build weeks 15 and 16 of docs/guides/build-weeks. Make BP_Visitor in Economy: a gray-box adult figure the server spawns in the hallway on Visitor Arrived, at Spot_VisitorArrive, walks to Spot_Visitor (both from docs/level/studio-layout.md) and removes when they leave, sent to every player, knowing its order id and customer. As docs/ui/README.md screen 6 says, handing over is a world action: holding a BP_Baggie and looking at the gap of the door on the chain, left mouse offers that bag to the visitor's order on the server, through the Economy component's OfferSealedBag, which reads the server's own bag. E on the door while a visitor waits closes it on them and sends them away. Destroy the bag on a sale, and play a short cash hand-over on Sale Completed. Until week 17, meet every haggle in the middle automatically, on the server. Show door lines as captions with the speaker's name in WBP_Captions from week 3, using the event's Line and Bag Line and the FirstDoor scenes on a first visit. Tell me what's left for me.
+   > Build weeks 15 and 16 of docs/guides/build-weeks. Make BP_Visitor in Economy: a gray-box adult figure the server spawns in the hallway on Visitor Arrived, at Spot_VisitorArrive, walks to Spot_Visitor (both from docs/level/studio-layout.md) and removes when they leave, sent to every player, knowing its order id and customer. As docs/ui/README.md screen 6 says, handing over is a world action: holding a BP_Baggie and looking at the gap of the door on the chain, left mouse offers that bag to the visitor's order on the server, through the Economy component's OfferSealedBag, which reads the server's own bag. E on the door while a visitor waits closes it on them and sends them away. Destroy the bag on a sale, and play a short cash hand-over on Sale Completed. When a Visitor Left event names a line (NoAnswer, because nobody opened the door), write it to the phone log as a text from that customer and buzz the phone. Until week 17, meet every haggle in the middle automatically, on the server. Show door lines as captions with the speaker's name in WBP_Captions from week 3, using the event's Line and Bag Line and the FirstDoor scenes on a first visit. Tell me what's left for me.
 
 2. Drag `SM_Cash_Fold.glb` and `SM_Cash_Bill.glb` from `SourceArt/Economy/` into `Content/FeloniousActivity/Economy`.
 
@@ -131,7 +136,7 @@ The [screen design](../../ui/README.md#2-the-phone-home-page-and-an-order-text) 
 1. **Dress `BP_Visitor`.** A capsule about 175 cm tall with a box for a head is enough. Give each regular a different color, from a **Map** variable of customer name to color: it's how they're drawn, nothing more. No name tag over their head: the [screen design](../../ui/README.md#6-at-the-door-through-the-chain) has the captions say who's talking, as people do through a door.
 2. **The hallway.** They stand outside the front door, in [the hallway](../../level/studio-layout.md#the-hallway). If you built it in the layout's [bonus session](../../level/studio-blockout.md#bonus-session-the-hallway), check that `Spot_Visitor` and `Spot_VisitorArrive` are in the level. If not, build it now from that session: gray boxes, 180 cm wide, with every number in the table.
 3. **The knock.** Until sounds arrive in week 22, on **Visitor Arrived** (every PC) shake the front door a little with a Timeline, three times. That's the knock.
-4. **Captions.** Check `WBP_Captions` from week 3 shows the speaker's name before the line, in a colour, and keeps up to three lines. Caption text 28 or bigger. Claude's code calls its `ShowLine`.
+4. **Captions.** Check `WBP_Captions` from week 3 shows the speaker's name before the line, in capitals (a color as well is fine, never a color alone), on a dark box, and keeps up to three lines. Use `WBP_Text` with **Role** `Caption`. A line wraps at about 40 characters; ask Claude to split anything over three lines into two captions at the end of a sentence, and to work out how long each stays from its length: about a second, plus one for every 15 characters, both as variables you can tune. Claude's code calls its `ShowLine`. [More on captions](../../settings-and-accessibility.md#captions).
 
 ### Part 3: Play a full evening
 
@@ -140,10 +145,14 @@ The [screen design](../../ui/README.md#2-the-phone-home-page-and-an-order-text) 
 3. At his visit time (9 p.m. in the plugin's seed 1 test), the door shakes. He's standing in the hallway.
 4. Press E on the door: it opens to the chain, and his caption says hello (`DoorHello`). Hold the bag, look at the gap and click: he takes it. He haggles first, because your $10 a gram is above his $9: he offers about $63 for a 7 g bag, and the stand-in meets him in the middle at about $67, with his `MetInMiddle` line. Cash changes hands through the gap.
 5. **A light bag:** on Kai's eighth, seal a bag at 3.0 g. Kai lets up to 0.3 g go (`LightBagToleranceGrams` in `DT_Customers`), so at half a gram short he grumbles (`LightBag`) but pays. A bag that looks like a smaller size is refused at the door and nothing changes: for an eighth, that's anything under 2.25 g, half way down to a gram.
-6. **Nobody answers:** accept an order and don't open the door. After two in-game hours (`DoorWaitMinutes` in `DT_GameRules`), they give up and leave.
+6. **Nobody answers:** accept an order and don't open the door. After two in-game hours (`DoorWaitMinutes` in `DT_GameRules`), they give up and leave, and the phone buzzes with a text about it (`NoAnswer`). Lenny's is *I knocked. Then I did the knock. Nothing.*
 7. **Send them away:** with someone at the open door, press E: the door closes on them, which calls **Send Away**, and they leave.
 8. **No order, no knock:** decline everything for a day. Nobody comes.
 9. **Two players:** the client sees the visitor, the door and the hand-over, and reads the same captions. Hand over the bag from the client window: it works the same, through the server. Then once with the **Bad** network profile.
+
+### Part 4: Give the regulars their manners
+
+Follow [version one of the people outside the door](../../people-at-the-door.md#version-one-inside-build-weeks-15-16-and-22): import `DT_HallPeople`, place `Spot_VisitorWait`, and paste its prompt. After it, each regular walks at their own pace, knocks again in their own time if you don't answer, and waits their turn if someone else is at the door. Its own **Done when** list says how to check.
 
 **If it doesn't work:**
 
@@ -153,13 +162,15 @@ The [screen design](../../ui/README.md#2-the-phone-home-page-and-an-order-text) 
 | The visitor appears in the server window only | `BP_Visitor` must replicate, and only the server spawns it |
 | Clicking with the bag does nothing | The door must be open to the chain, and you must be looking at the gap. The trace may hit the door instead of the visitor; tell Claude which you looked at |
 | They walk away at a fair price | Check **Price Per Gram USD** in the view: it should be 10 unless you changed it. Next week sets it on the phone |
-| Two visitors at once | Possible with two accepted orders on the same hour. Tell Claude if it confuses the door |
+| Two visitors at once | Possible: a customer waits two in-game hours, so the next can turn up while the first is still there. Part 4 gives them a line to stand in |
 
 **Done when:**
 
 - [ ] An accepted order brings a knock, and a bag-for-cash swap through the chain
 - [ ] A light bag gets a grumble
 - [ ] Nobody knocks without an order
+- [ ] A knock you miss ends with that regular's text on the phone
+- [ ] With two regulars there at once, the second waits until the first has gone
 - [ ] Player 2 sees the door, the customer and the swap, and reads the same captions
 - [ ] The hand-over passes the [network check](README.md#every-features-network-check)
 
@@ -232,7 +243,7 @@ Kai pays $10 a gram and haggles up to $12. Seed 1 brings his first order on day 
 
 *Idea #258.*
 
-**Goal:** cash goes into a jar on the shelf that fills up as you earn. The money itself lives on the server. Then Checkpoint B.
+**Goal:** a sale's cash goes straight into a jar on the shelf, which fills up as you earn. The money itself lives on the server. Then Checkpoint B.
 
 **Before you start:** week 17 is merged. Branch `mcp/cash-jar`.
 
@@ -281,6 +292,7 @@ Seed to cash in one sitting, sped up through the day-length table if needed.
    > I just played Checkpoint B of docs/guides/build-weeks. Here are my notes: (paste them). What should I look at first, and which numbers in Data/ are the knobs for it? Don't change anything yet.
 
 5. Set the day length back to 15.
+6. Then one new first-timer for 15 minutes, at normal speed. [Checkpoint B in the playtest kit](../../playtest/README.md#checkpoint-b-week-18) says what to look for.
 
 **Done when:**
 
@@ -288,6 +300,7 @@ Seed to cash in one sitting, sped up through the day-length table if needed.
 - [ ] Adding cash from the player's side is refused
 - [ ] Holding E on the jar shows the exact cash, and the welcome note shows the real rent and day
 - [ ] **Checkpoint B:** seed to cash in one sitting, with notes on what to fix
+- [ ] One new first-timer has played day 1 for 15 minutes while you watched
 
 **Commits:** `art: add the cash jar`, `feature: a cash jar on the shelf that fills as you earn`, `feature: hold E on the jar to count the cash`, `feature: the landlord's welcome note on the fridge`. Then tick **Weeks 14 to 18** on the [roadmap](../../roadmap.md).
 

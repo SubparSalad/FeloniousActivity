@@ -1,0 +1,35 @@
+Name,Version,Tab,Kind,DisplayName,Help,MinValue,MaxValue,Step,DefaultValue,Unit,Store,Notes
+LookSpeed,1,Controls,Slider,Look speed,How fast the view turns when you move the mouse.,0.1,3,0.1,1,Times,SettingsSave,Multiplies the mouse input before Add Controller Yaw and Pitch Input.
+InvertLook,1,Controls,Switch,Invert look up and down,Push the mouse forward to look down.,0,0,0,False,None,SettingsSave,
+FieldOfView,1,Controls,Slider,Field of view,How wide you see. A wider view can ease motion sickness.,70,110,5,90,Degrees,SettingsSave,Set Field of View on the player's camera. The scale's close-up camera keeps its own.
+CameraMovement,1,Controls,Choice,Camera movement,Reduced cuts to close-ups instead of gliding and turns off sway and shake.,0,0,0,Full,None,SettingsSave,Reduced: Set View Target with a blend time of 0 and no camera shake. Any later sway or shake (shaky hands in the nerve design) must read this too.
+HoldToUse,1,Controls,Choice,Hold to use,"Hold the button to pour and seal, or press once to start and again to stop.",0,0,0,Hold,None,SettingsSave,"Toggle: long holds start and stop on a press; sleep, count and seal ask for a second press."
+InteractionHints,1,Controls,Choice,Interaction hints,The key and the word shown on things you can use.,0,0,0,Always,None,SettingsSave,
+MasterVolume,1,Sound,Slider,Everything,Turns all sound up or down together.,0,100,5,100,Percent,SettingsSave,
+CuesVolume,1,Sound,Slider,Phone and knocks,The sounds that want an answer: the phone and a knock at the door.,0,100,5,100,Percent,SettingsSave,Sound group Cues.
+EffectsVolume,1,Sound,Slider,Things you do,"Pouring, snipping, the scale, sealing bags, counting cash.",0,100,5,100,Percent,SettingsSave,Sound group Effects.
+BackgroundVolume,1,Sound,Slider,Room and street,"The lamp's hum, the building and the weather.",0,100,5,100,Percent,SettingsSave,Sound group Background. Change Version if the first background sound arrives later.
+MusicVolume,1,Sound,Slider,Music,"The radio, the neighbor's song and the score.",0,100,5,100,Percent,SettingsSave,Sound group Music. Change Version if the first music arrives later.
+WindowMode,1,Display,Choice,Window,Borderless fills the screen and lets you switch to other windows.,0,0,0,Borderless,None,GameUserSettings,"Set Fullscreen Mode, then Apply Settings. Asks to keep or undo."
+Resolution,1,Display,ChoiceFromPC,Resolution,Borderless always uses your screen's own resolution.,0,0,0,Native,None,GameUserSettings,Filled from Get Supported Fullscreen Resolutions. Greyed out in Borderless. Asks to keep or undo.
+FrameLimit,1,Display,Choice,Frame rate limit,"A lower limit runs cooler, quieter and longer on a battery.",0,0,0,60,None,GameUserSettings,Set Frame Rate Limit. Unlimited is 0.
+VSync,1,Display,Switch,Match the screen's refresh,Stops the picture tearing when you turn. Off can feel quicker.,0,0,0,True,None,GameUserSettings,Set VSync Enabled.
+Brightness,1,Display,Slider,Brightness,Makes the dark parts of the picture easier to see.,50,150,5,100,Percent,SettingsSave,Not part of Game User Settings. Test how on 5.9: docs/settings-and-accessibility.md says what to try.
+RenderScale,1,Display,Slider,Render scale,Below 100% the game draws fewer pixels and fills in the rest. Lower is faster.,50,100,5,100,Percent,GameUserSettings,Set Resolution Scale Value. Unreal's own upscaler (TSR) fills in the rest on Linux.
+SoundCaptions,1,Captions,Switch,Sound captions,"Shows sounds that matter as words, such as [Phone buzzes]. Speech always shows.",0,0,0,False,None,SettingsSave,The captions are in DT_SoundCaptions.
+TextSize,1,Captions,Choice,Text size,"The size of everything you read: captions, prompts, the phone and menus.",0,0,0,100,None,SettingsSave,Read by the shared text widget (WBP_Text). 160% makes 24 px body text 38 px at 1080p.
+CaptionBackground,1,Captions,Slider,Caption background,How dark the box behind captions is.,0,100,25,75,Percent,SettingsSave,
+CaptionTime,1,Captions,Choice,Caption time,How long captions stay on screen.,0,0,0,100,None,SettingsSave,Multiplies the reading time worked out from the line's length.
+HideCountdown,2,Controls,Switch,Countdown while hiding,Shows a ring that runs down while the police wait at the door.,0,0,0,False,None,SettingsSave,Off by default: the knocks and the shaking door carry it (#273).
+VoicesVolume,3,Sound,Slider,Voices,Voicemails and anyone who speaks out loud.,0,100,5,100,Percent,SettingsSave,Sound group Voices.
+KeyBindings,6,Controls,Page,Change keys,Pick your own key or button for every action.,0,0,0,None,None,KeyBindings,Opens WBP_KeyBindings. Saved by Enhanced Input's own user settings.
+StickLookSpeed,6,Controls,Slider,Stick look speed,How fast the view turns with the right stick.,0.1,3,0.1,1,Times,SettingsSave,
+StickDeadZone,6,Controls,Slider,Stick dead zone,How far a stick must move before the game listens. Raise it if the view drifts.,5,50,5,20,Percent,SettingsSave,
+Vibration,6,Controls,Slider,Controller vibration,How strongly the controller shakes. 0% turns it off.,0,100,25,100,Percent,SettingsSave,
+MonoSound,6,Sound,Switch,Mono sound,"Plays the same sound in both ears, for hearing in one ear or one earbud.",0,0,0,False,None,SettingsSave,
+MuteInBackground,6,Sound,Switch,Mute in other windows,Silences the game while you use another window.,0,0,0,True,None,SettingsSave,
+QualityPreset,6,Display,Choice,Quality,Sets the look and the speed together. The game picks one for your PC the first time.,0,0,0,High,None,GameUserSettings,"Set Overall Scalability Level 0 to 3. First launch: Run Hardware Benchmark, then Apply Hardware Benchmark Results. A Steam Deck starts on Medium."
+CaptionSize,6,Captions,Choice,Caption size,The size of captions on their own.,0,0,0,100,None,SettingsSave,Until version 6 captions follow TextSize.
+DotSize,6,Captions,Choice,Aiming dot,The dot in the middle of the screen.,0,0,0,Normal,None,SettingsSave,A steady dot also eases motion sickness.
+ObjectOutline,6,Captions,Switch,Outline what you look at,Draws a bright edge around the thing you can use.,0,0,0,False,None,SettingsSave,
+Language,6,Captions,ChoiceFromPC,Language,The language of all text in the game.,0,0,0,System,None,GameUserSettings,Set Current Language and Locale with Save to Config. The list is Get Localized Cultures. Show it only once a second language ships.

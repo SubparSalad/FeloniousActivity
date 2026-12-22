@@ -1,0 +1,4 @@
+Name,Release,DisplayName,UnlockRow,QuestionsAtVisit,SpotsArgued,GuiltyCutPercent,YouRead,Notes
+PublicDefender,Stage2,The public defender,Lawyer_PublicDefender,3,2,0,"Smart, tired, and carrying your file under six others. She's read it. She'll read it again on the bus.","Argues two weak spots. Free, always there, and good at the job. What she hasn't got is time."
+Retained,Stage2,Your own lawyer,Lawyer_Retainer,6,4,12,"A clean desk. A glass of water with your name on a card. The meter is running and it's a beautiful meter.","Argues four weak spots and is better in front of a judge. The price is the unlock's."
+Yourself,Update3,You,Lawyer_Self,99,3,0,"You, a borrowed tie and a library book with somebody's lunch on page forty.","At Legal knowledge level 6. You read the whole file yourself."

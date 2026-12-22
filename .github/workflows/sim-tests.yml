@@ -3,8 +3,10 @@ name: Simulation tests
 # Runs every simulation model with the real data tables: plants grown for
 # hundreds of in-game days, saving and loading, heat over whole demo runs, weeks
 # of selling, trimming and bagging, and a whole first week of version one played
-# end to end. No Unreal needed; runs in seconds.
-# The same check runs on your PC with: bash Tools/test-sim.sh
+# end to end. Then the playtest report, on a session log one of the simulated
+# players writes. No Unreal needed; runs in seconds.
+# The same checks run on your PC with: bash Tools/test-sim.sh
+# and: bash Tools/replay-session.sh --example careful
 
 on:
   push:
@@ -32,3 +34,7 @@ jobs:
         env:
           CXX: ${{ matrix.compiler }}
         run: bash Tools/test-sim.sh
+      - name: Report on a simulated player's session log
+        env:
+          CXX: ${{ matrix.compiler }}
+        run: bash Tools/replay-session.sh --example careful

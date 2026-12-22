@@ -2,7 +2,7 @@
 
 How the player grows across the whole game, from a broke start in one room to the way out: skills that improve by doing, what unlocks when, how getting caught feeds back into the climb, and how many real hours it all takes. Numbers like #206 are idea numbers in the [design doc](https://claude.ai/artifact/Ptj1GLUosdvbepAJHhhn6y); E, G and L numbers are decisions in the economy, growing and law designs.
 
-**Status: design.** Stage 1 builds none of this. Version one only switches skill growth off (`SkillXpScale` 0 in `DT_SkillRules`), so the fun check measures the game and not a number going up. Skills by doing arrive with demo version 4 and stage 3; the rest arrives with the release named on each row. Every number lives in the tables in [`Data/Progression/`](../Data/Progression/), and `Tools/pacing.py` checks the climb on every push.
+**Status: design, with the skills code built ahead and switched off.** Stage 1 uses none of this. Version one only switches skill growth off (`SkillXpScale` 0 in `DT_SkillRules`), so the fun check measures the game and not a number going up, and a test plays whole weeks to prove it changes nothing. Skills by doing arrive with demo version 4 and stage 3 ([how the code works](../Plugins/FeloniousSim/README.md#how-skills-work-in-short)); the rest arrives with the release named on each row. Every number lives in the tables in [`Data/Progression/`](../Data/Progression/), and `Tools/pacing.py` checks the climb on every push.
 
 ## The short version
 
@@ -120,7 +120,7 @@ The Plumber is the demo's character. The others are new; the story thread gives 
 | Stage 3 | Skills by doing, the house, the car and delivery, the first front, the Plumber's, garden clerk's and old head's lessons, titles, and the Broke and City block starts. |
 | Stage 4 | The other backgrounds, perks and flaws. |
 | Update 1 | Grow rooms, compartments, wholesale through the Connect, breeding, the lab. |
-| Update 2 | Crew, stash houses, the second front, the launderer, intimidation. |
+| Update 2 | [Crew](crew.md), stash houses, the second front, the launderer, intimidation. |
 | Update 3 | The prison routines and the teachers inside, courts, parole, clearing your record. |
 | Update 4 | Community servers, on the same Real pace as solo and co-op. |
 | Later | Blocks and factions, and the licensed way out (#158). |
@@ -172,7 +172,7 @@ Every mode runs on Real pace. Game pace stays beside it as the comparison, and i
 
 ## Getting caught feeds the climb
 
-Getting caught opens play instead of ending it (#215). Nothing is safe forever and nothing is lost instantly (#214). [DT_CaughtCarryover](../Data/Progression/DT_CaughtCarryover.csv) says what percent of each holding you keep after each outcome; outcomes stack, so a raid followed by an arrest applies Raid and then Bail.
+Getting caught opens play instead of ending it (#215). Nothing is safe forever and nothing is lost instantly (#214). [DT_CaughtCarryover](../Data/Progression/DT_CaughtCarryover.csv) says what percent of each holding you keep after each outcome; outcomes stack, so a raid followed by an arrest applies Raid and then Bail. What the player does in between, from booking to the end of a sentence, is in [After the arrest](after-the-arrest.md).
 
 | Holding | Warning | Raid | Bail | Jail | Prison | New name | New season | New run |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -229,7 +229,7 @@ Every session should end near something (#220). The ledger shows three next step
 | --- | --- | --- |
 | Stage 1 (now) | Nothing but the switch: `SkillXpScale` 0 in the `VersionOne` row | The existing sim test passes: fifty perfect trims leave you at level 0 |
 | Stage 2 | Warning, raid, bail and jail carryover; the lawyer routes | A raid in the playthrough test removes dirty cash and product, and every skill is unchanged |
-| Demo version 4 and stage 3 | A plain C++ skill model with repeats, the cap and lessons, and its save section (section 50, player state: one entry per player's save id, each skill saved by its `DT_Skills` row name, never by position); the Post-harvest, Engineering and Horticulture milestones; the street skills; contacts and routes for stage 3; titles; the ledger's next steps | A 100-day automated run with scripted play reaches each rung within 25% of its target day and each main skill within 25% of the hours above, in seconds, without graphics; a save and reload in the middle of it changes no skill |
+| Demo version 4 and stage 3 | Built ahead, switched off: a plain C++ skill model with repeats, the cap, lessons, rust, prison routines and what getting caught keeps, joined to growing, crafting and selling. Still to come: its save section (section 50, player state: one entry per player's save id, each skill saved by its `DT_Skills` row name, never by position); the Post-harvest, Engineering and Horticulture milestones; the street skills; contacts and routes for stage 3; titles; the ledger's next steps | A 100-day automated run with scripted play reaches each rung within 25% of its target day and each main skill within 25% of the hours above, in seconds, without graphics; a save and reload in the middle of it changes no skill |
 | Stage 4 | Backgrounds, perks and flaws in character creation | A new player picks a start and reaches the first $1,000 inside Real pace's band (15 to 21 hours) |
 | Update 1 to 3 | Each row's `Release` | Each update's routes open by person and by practice, and the check passes |
 | Update 4 | Servers on the same Real pace, season carryover | A season reset keeps exactly the legacy share of clean money and nothing else |
@@ -257,7 +257,7 @@ Rows carry a `Release` (the roadmap stage or update that first uses them) and, i
 
 **Tools.** `python3 Tools/check-data.py` checks columns, links and the design rules above. `python3 Tools/pacing.py` prints the climb and the skill hours; `--markdown` prints the tables in this doc; `--check` is what the repo check runs.
 
-**New events** this design needs from the shared event list, for the systems that fire them: `Grow.Plant.Watered`, `Grow.Plant.Checked`, `Grow.Plant.Recovered`, `Grow.Strain.Crossed`, `Grow.Mother.Kept`, `Cure.Jar.Opened`, `Gear.Installed`, `Gear.Repaired`, `Power.Circuit.Wired`, `Customer.Met`, `Customer.Referred`, `Customer.Undercover.Refused`, `Sale.Haggled`, `Neighbor.Talked`, `Stop.Passed`, `Drive.Run.Clean`, `Drive.Stop.Passed`, `Ledger.Day.Closed`, `Front.Week.Clean`, `Front.Audit.Passed`, `Debt.Collected`, `Talk.Standoff.Won`, `Law.Questioning.Ended`, `Court.Day.Attended`, `Parole.Meeting.Kept` and `Crew.Lesson.Given`. It reuses `Grow.Plant.StageChanged`, `Grow.Plant.Harvested`, `Heat.Knock.Passed` and `Sale.Completed` as they are.
+**New events** this design needs from the shared event list, for the systems that fire them: `Grow.Plant.Watered`, `Grow.Plant.Checked`, `Grow.Plant.Recovered`, `Grow.Strain.Crossed`, `Grow.Mother.Kept`, `Cure.Jar.Opened`, `Gear.Installed`, `Gear.Repaired`, `Power.Circuit.Wired`, `Customer.Met`, `Customer.Referred`, `Customer.Undercover.Refused`, `Sale.Haggled`, `Neighbor.Talked`, `Stop.Passed`, `Drive.Run.Clean`, `Drive.Stop.Passed`, `Ledger.Day.Closed`, `Front.Week.Clean`, `Front.Audit.Passed`, `Debt.Collected`, `Talk.Standoff.Won`, `Law.Questioning.Ended`, `Court.Day.Attended`, `Parole.Meeting.Kept` and `Crew.Lesson.Given`. The crew's own events are in [the crew design](crew.md#building-it-in-order). It reuses `Grow.Plant.StageChanged`, `Grow.Plant.Harvested`, `Heat.Knock.Passed` and `Sale.Completed` as they are.
 
 ## Content rules
 
