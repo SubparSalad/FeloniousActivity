@@ -427,7 +427,10 @@ SIM_TEST("an arrest books you, and everything on you and in the jar goes with wh
 	EXPECT_TRUE(Run.Arrest(Raid, RaidWarrant) == EResult::Done && Run.Custody.Phase == EPhase::Booked, "booked");
 	const FEvent* Takes = Run.Last(EEventType::Takes);
 	EXPECT_TRUE(Takes && Takes->From == ECaught::None && Takes->To == ECaught::Bail, "the Bail column applies");
-	EXPECT_TRUE(Run.Custody.Docket.WorstCharge == 3 && Run.Custody.Docket.GaveAway == EEvidence::UndercoverBuy, "intent to sell, and it was the sales");
+	EXPECT_TRUE(Run.Custody.Docket.WorstCharge == 3 && Run.Custody.Docket.GaveAway == EEvidence::SmellComplaint, "intent to sell. The buyer counts most, and the smell is what somebody can do something about");
+	FRun Only;
+	Only.Arrest({ { EEvidence::UndercoverBuy, 60.f } });
+	EXPECT_TRUE(Only.Custody.Docket.GaveAway == EEvidence::UndercoverBuy, "with nothing else in the file, it was the buyer");
 	const CaseSim::FArrestReport Again = CaseSim::CourtReview(Run.Case, Run.CaseData, 1);
 	EXPECT_TRUE(Book(Run.Custody, Run.File(), Run.Data(), Again, FPast{}, Run.Events) == EResult::NotNow, "nobody is booked twice at once");
 }
@@ -440,16 +443,19 @@ SIM_TEST("the photo is this run's picture, three questions end early with a lawy
 	EXPECT_TRUE(TakePhoto(Run.Custody, EFace::None) == EResult::NoSuchThing && TakePhoto(Run.Custody, EFace::Smiling) == EResult::Done, "hold a face");
 	EXPECT_TRUE(AnswerQuestion(Run.Custody, EAnswer::Dodge) == EResult::Done && AnswerQuestion(Run.Custody, EAnswer::Lawyer) == EResult::Done, "a dodge, then a lawyer");
 	EXPECT_TRUE(AnswerQuestion(Run.Custody, EAnswer::Lie) == EResult::AlreadyDone && !Run.Custody.Docket.bLied, "and the questions are over");
-	EXPECT_TRUE(GuessWhy(Run.Custody, EEvidence::Count) == EResult::NoSuchThing && GuessWhy(Run.Custody, EEvidence::SmellComplaint) == EResult::Done, "a guess");
-	EXPECT_TRUE(!Run.Custody.Docket.bGuessedRight && GuessWhy(Run.Custody, EEvidence::UndercoverBuy) == EResult::AlreadyDone, "a wrong one, and there's only one");
+	EXPECT_TRUE(GuessWhy(Run.Custody, EEvidence::Count) == EResult::NoSuchThing && GuessWhy(Run.Custody, EEvidence::NeighborTip) == EResult::Done, "a guess");
+	EXPECT_TRUE(!Run.Custody.Docket.bGuessedRight && GuessWhy(Run.Custody, EEvidence::SmellComplaint) == EResult::AlreadyDone, "a wrong one, and there's only one");
 	const auto Call = [&Run](const char* Who, bool bTake = false) { return MakeCall(Run.Custody, Run.Data(), Run.Rows.Call(Who), Run.Helpers, bTake, Run.Cash); };
 	EXPECT_TRUE(Call("Nobody") == EResult::NoSuchThing && Call("Friend") == EResult::NoSuchThing, "a friend's phone rings from stage 3");
-	EXPECT_TRUE(Call("Mom", true) == EResult::Done && Run.Cash == Dollars(100), "Mom sends $100 she doesn't have");
+	EXPECT_TRUE(Call("Mom") == EResult::NoSuchThing && Call("Kai") == EResult::Done, "and so does Mom's. Kai's rings now");
 	EXPECT_TRUE(Call("Lenny") == EResult::AlreadyDone, "one call");
 	Run.Choose("Supervised");
 	EXPECT_TRUE(Run.Custody.Photo == EFace::Smiling && TakePhoto(Run.Custody, EFace::Sorry) == EResult::NotNow, "that's the picture now");
 
-	FRun Proud;
+	FRun Broke("Stage3");
+	Broke.Arrest(TwoSales);
+	EXPECT_TRUE(MakeCall(Broke.Custody, Broke.Data(), Broke.Rows.Call("Mom"), Broke.Helpers, true, Broke.Cash) == EResult::Done && Broke.Cash == Dollars(100), "Mom sends $100 she doesn't have");
+	FRun Proud("Stage3");
 	Proud.Arrest(TwoSales);
 	EXPECT_TRUE(MakeCall(Proud.Custody, Proud.Data(), Proud.Rows.Call("Mom"), Proud.Helpers, false, Proud.Cash) == EResult::Done && Proud.Cash == 0, "you can say no to Mom");
 	FRun Later("Update2");
@@ -558,7 +564,7 @@ SIM_TEST("a week has 13 appointments, a right guess adds one, and an unused one 
 	{
 		FRun Run;
 		Run.Arrest(TwoSales);
-		GuessWhy(Run.Custody, bRight ? EEvidence::UndercoverBuy : EEvidence::NeighborTip);
+		GuessWhy(Run.Custody, bRight ? EEvidence::SmellComplaint : EEvidence::NeighborTip);
 		Run.Choose("Supervised");
 		int Total = 0;
 		for (int Day = 1; Day <= 8; ++Day)
@@ -811,7 +817,7 @@ SIM_TEST("things happen on their days, and the small ones only where they fit")
 				}
 			}
 			EXPECT_TRUE(Picked == 2 && Days.size() == 2, "two small ones, on two days");
-			for (const char* Name : { "NewsTravels", "DoreenKnows", "TheOffer", "OneBox", "RulingsCall", "LastNight", "CourtDay" })
+			for (const char* Name : { "HomeAgain", "NewsTravels", "DoreenKnows", "TheOffer", "OneBox", "RulingsCall", "LastNight", "CourtDay" })
 			{
 				EXPECT_TRUE(Seen(Run, Name) == 1, std::string(Name) + " happens once");
 			}
@@ -823,7 +829,28 @@ SIM_TEST("things happen on their days, and the small ones only where they fit")
 	Inside.Arrest(TwoSales);
 	Inside.Choose("WaitInside");
 	Inside.GoTo(7, 23);
-	EXPECT_TRUE(Seen(Inside, "TheOffer") == 1 && Seen(Inside, "RulingsCall") == 1 && Seen(Inside, "DoreenKnows") == 0, "in a cell only the lawyers call");
+	EXPECT_TRUE(Seen(Inside, "TheOffer") == 1 && Seen(Inside, "RulingsCall") == 1 && Seen(Inside, "DoreenKnows") == 0 && Seen(Inside, "HomeAgain") == 0, "in a cell only the lawyers call");
+
+	// Whatever the hour, and whichever way you got there, there's one first time through your own door.
+	for (int Hour = 0; Hour < HoursPerDay; ++Hour)
+	{
+		FRun Out;
+		Out.Arrest(TwoSales);
+		Out.Go(At(11, Hour) + 30);
+		Out.Choose("Supervised");
+		EXPECT_TRUE(Seen(Out, "HomeAgain") == 1 && Seen(Out, "NewsTravels") == (Hour >= 12 ? 1 : 0), "home at " + std::to_string(Hour) + ":30, and what the day held is waiting");
+		Out.GoTo(2, 0);
+		EXPECT_TRUE(Seen(Out, "HomeAgain") == 1 && Seen(Out, "NewsTravels") == 1, "the rest comes at its hour, once");
+	}
+	Inside.GoTo(8, 9);
+	EXPECT_TRUE(PleadGuilty(Inside.Custody, Inside.File(), Inside.Data(), Inside.Cash, Inside.Events) == EResult::Done, "court");
+	Inside.Go(Inside.Custody.Minute + 40 * MinutesPerDay);
+	EXPECT_TRUE(Seen(Inside, "HomeAgain") == 1 && Inside.Count(EEventType::CameHome) >= 1, "a week or a month later, after waiting inside");
+	FRun Today;
+	Today.Arrest(TwoSales);
+	EXPECT_TRUE(Today.Deal(EDeal::Today) == EResult::Done, "today's deal");
+	Today.Go(Today.Custody.Minute + 40 * MinutesPerDay);
+	EXPECT_TRUE(Seen(Today, "HomeAgain") == 1, "and after today's deal");
 }
 
 // ----- The rulings
@@ -914,6 +941,9 @@ SIM_TEST("the lawyer finds broken paperwork for free, even while you wait inside
 	EXPECT_TRUE(Run.Count(EEventType::PaperworkGap) == 1 && Run.Last(EEventType::PaperworkGap)->Kind == EEvidence::UndercoverBuy, "nobody signed for the tape");
 	EXPECT_TRUE(Run.Count(EEventType::CaseDropped) == 1 && Run.Custody.Phase == EPhase::Free && Run.Count(EEventType::CameHome) == 1, "so the case is dropped, and you go home");
 	EXPECT_TRUE(Run.Custody.Convictions == 0 && Run.Case.ItemCount == 0 && Run.Last(EEventType::CaseDropped)->Before > 60.f, "with a clean record");
+	EXPECT_TRUE(Run.Count(EEventType::Sentenced) == 0 && Run.Last(EEventType::CourtCosts)->Amount == Run.Data().Rules.CourtCosts && Run.Custody.FineOwed == Run.Data().Rules.CourtCosts, "and the court's bill for its trouble");
+	Run.Cash = Run.Custody.FineOwed;
+	EXPECT_TRUE(PayFine(Run.Custody, Run.Custody.FineOwed, Run.Cash, Run.Events) == EResult::Done, "which is paid");
 	const size_t Events = Run.Events.size();
 	Run.Go(Run.Custody.Minute + 10 * MinutesPerDay);
 	EXPECT_TRUE(Run.Events.size() == Events, "and nothing more comes of it");
@@ -1060,7 +1090,7 @@ SIM_TEST("every step of a sentence is named and they add up, and a first arrest 
 
 // ----- The sentence
 
-SIM_TEST("a fine is paid in parts, a late part is a phone call, and none of it is ever an arrest")
+SIM_TEST("a fine is paid in parts, a late part is a phone call and then a hand at the door, and none of it is ever an arrest")
 {
 	const auto Fined = []
 	{
@@ -1081,16 +1111,30 @@ SIM_TEST("a fine is paid in parts, a late part is a phone call, and none of it i
 		return Run;
 	};
 	FRun Run = Fined();
-	EXPECT_TRUE(Run.Given() == "Fine" && Run.Custody.FineOwed == Dollars(250) && Run.Custody.FinePart == Dollars(50) && Run.Custody.Phase == EPhase::Free, "$250, in five parts, and you go home");
+	EXPECT_TRUE(Run.Given() == "Fine" && Run.Last(EEventType::Sentenced)->Amount == Dollars(250) && Run.Last(EEventType::CourtCosts)->Amount == Dollars(300)
+		&& Run.Custody.FineOwed == Dollars(550) && Run.Custody.FinePart == Dollars(110) && Run.Custody.Phase == EPhase::Free, "$250 and $300 in costs, in five parts, and you go home");
+	// Somebody who has it and doesn't pay.
+	FRun Stubborn = Run;
+	const FCents Had = Stubborn.Cash;
+	Stubborn.Go(Stubborn.Custody.Minute + 8 * MinutesPerDay);
+	EXPECT_TRUE(Stubborn.Count(EEventType::FineCall) == 1 && Stubborn.Last(EEventType::FineCall)->Amount == Dollars(121) && Stubborn.Cash == Had, "the first week it's a call, and a tenth more");
+	Stubborn.Go(Stubborn.Custody.Minute + 7 * MinutesPerDay);
+	EXPECT_TRUE(Stubborn.Count(EEventType::FineCollected) == 1 && Stubborn.Last(EEventType::FineCollected)->Amount == Dollars(121) && Stubborn.Cash == Had - Dollars(121), "the second, somebody comes for it");
+	Stubborn.Go(Stubborn.Custody.Minute + 60 * MinutesPerDay);
+	EXPECT_TRUE(Stubborn.Cash == Had - Dollars(605) && Stubborn.Custody.FineOwed == 0 && Stubborn.Custody.FineLate == 0 && Stubborn.Count(EEventType::FinePaid) == 1, "so it's paid in the end, and it costs more");
+	EXPECT_TRUE(Stubborn.Custody.Phase == EPhase::Free && Stubborn.Count(EEventType::Strike) == 0 && Stubborn.Count(EEventType::Booked) == 1, "and nothing worse");
+
+	// Somebody who hasn't got it. Nobody takes the last of what they have.
+	Run.Cash = Run.Data().Rules.BrokeBelow + Dollars(20);
 	Run.Go(Run.Custody.Minute + 60 * MinutesPerDay);
-	EXPECT_TRUE(Run.Count(EEventType::FineCall) == 8 && Run.Last(EEventType::FineCall)->Amount == Dollars(50), "a call a week, for two months");
-	EXPECT_TRUE(Run.Custody.Phase == EPhase::Free && Run.Count(EEventType::Strike) == 0 && Run.Custody.FineOwed == Dollars(250), "and nothing worse");
-	Run.Cash = Dollars(300);
-	EXPECT_TRUE(PayFine(Run.Custody, Dollars(9999), Run.Cash, Run.Events) == EResult::Done && Run.Cash == Dollars(50) && Run.Count(EEventType::FinePaid) == 1, "you never pay more than you owe");
+	EXPECT_TRUE(Run.Count(EEventType::FineCall) == 8 && Run.Last(EEventType::FineCall)->Amount == Dollars(585) && Run.Cash == Run.Data().Rules.BrokeBelow, "a call a week for two months, and $20 is all anybody could take");
+	EXPECT_TRUE(Run.Custody.Phase == EPhase::Free && Run.Custody.FineOwed == Dollars(585), "five late parts with five fees, and it stops growing");
+	Run.Cash = Dollars(630);
+	EXPECT_TRUE(PayFine(Run.Custody, Dollars(9999), Run.Cash, Run.Events) == EResult::Done && Run.Cash == Dollars(45) && Run.Count(EEventType::FinePaid) == 1 && Run.Custody.FineLate == 0, "you never pay more than you owe");
 	EXPECT_TRUE(PayFine(Run.Custody, Dollars(1), Run.Cash, Run.Events) == EResult::NotNow, "and then it's done");
 	FRun Good = Fined();
 	Good.Cash = Dollars(250);
-	EXPECT_TRUE(PayFine(Good.Custody, Dollars(100), Good.Cash, Good.Events) == EResult::Done, "two parts at once");
+	EXPECT_TRUE(PayFine(Good.Custody, Dollars(220), Good.Cash, Good.Events) == EResult::Done, "two parts at once");
 	Good.Go(Good.Custody.Minute + 15 * MinutesPerDay);
 	EXPECT_TRUE(Good.Count(EEventType::FineCall) == 0, "keeps the phone quiet for two weeks");
 	Good.Go(Good.Custody.Minute + 7 * MinutesPerDay);
@@ -1170,16 +1214,25 @@ SIM_TEST("county runs its days in solo and ends with your scenes in co-op, with 
 			Run.Go(Run.Custody.InsideUntil);
 		}
 		EXPECT_TRUE(Run.Custody.Phase == EPhase::Free && Run.Count(EEventType::CameHome) == 1, "home");
-		int Earned = 0;
-		for (int Day = 0; Day < 6; ++Day)
+		const auto WorkFor = [&Run](int Days)
 		{
-			while (Run.Work("OddJob") == EResult::Done)
+			int Shifts = 0;
+			for (int Day = 0; Day < Days; ++Day)
 			{
-				++Earned;
+				while (Run.Work("OddJob") == EResult::Done)
+				{
+					++Shifts;
+				}
+				Run.Go(Run.Custody.Minute + MinutesPerDay);
 			}
-			Run.Go(Run.Custody.Minute + MinutesPerDay);
-		}
-		EXPECT_TRUE(Earned == 6 && Run.Cash == Dollars(420), "three days of it: enough for a week's rent and a new start before the rent is late");
+			return Shifts;
+		};
+		EXPECT_TRUE(WorkFor(3) == 4 && Run.Cash == Dollars(280), "enough for a week's rent and a new start before the rent is late, and then there's nothing for somebody with that much");
+		Run.Cash -= Dollars(160);
+		EXPECT_TRUE(WorkFor(3) == 2 && Run.Cash == Dollars(260), "after the rent there is again");
+		Run.Go(Run.Custody.Minute + 28 * MinutesPerDay);
+		Run.Cash = 0;
+		EXPECT_TRUE(WorkFor(3) == 0, "four weeks of that, and you're on your own feet");
 		EXPECT_TRUE(EndStay(Run.Custody, Run.File(), Run.Data(), Run.Cash, Run.Events) == EResult::NotNow, "nothing left to end");
 	}
 	FRun Waiting;

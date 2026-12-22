@@ -58,8 +58,9 @@ namespace CustodySim
 			}
 		}
 
-		// The regulars who trust you least stop texting. Their last text is the model's own.
-		int LoseRegulars(const FHoldings& Has, double Share, FHeard& OutHeard)
+		// The regulars who trust you least stop texting. Their last text is the model's own. Whoever
+		// trusted you most comes back first, one every RegularBackDays, a little warier than you met them.
+		int LoseRegulars(const FHoldings& Has, const FData& Data, double Share, FHeard& OutHeard)
 		{
 			EconomySim::FEconomy& Economy = *Has.Economy;
 			const EconomySim::FSetup& Setup = *Has.Setup;
@@ -68,13 +69,22 @@ namespace CustodySim
 				return 0; // nobody remembers anything before demo version 3
 			}
 			const double Stops = static_cast<double>(Setup.Trust.Rules.StopsOrderingBelowTrust);
+			const int Today = CaseSim::DayOf(Economy.Minute);
 			std::vector<size_t> Texting;
+			int Waiting = 0; // scared off before this, and not back yet
 			for (size_t Index = 0; Index < std::min(Setup.Customers.size(), Economy.Regulars.size()); ++Index)
 			{
 				const EconomySim::FRegular& Regular = Economy.Regulars[Index];
 				if (Regular.bIntroduced && !Setup.Customers[Index].bUndercover && Regular.Trust >= Stops)
 				{
-					Texting.push_back(Index);
+					if (Regular.WellDay > Today)
+					{
+						++Waiting;
+					}
+					else
+					{
+						Texting.push_back(Index);
+					}
 				}
 			}
 			std::stable_sort(Texting.begin(), Texting.end(), [&Economy](size_t A, size_t B) { return Economy.Regulars[A].Trust > Economy.Regulars[B].Trust; });
@@ -82,7 +92,17 @@ namespace CustodySim
 			for (size_t Index = Left; Index < Texting.size(); ++Index)
 			{
 				const int Customer = static_cast<int>(Texting[Index]);
-				Economy.Regulars[Texting[Index]].Trust = 0.0;
+				EconomySim::FRegular& Regular = Economy.Regulars[Texting[Index]];
+				if (Data.Rules.RegularBackDays > 0)
+				{
+					const double Back = static_cast<double>(Setup.Customers[Texting[Index]].StartingTrust) * static_cast<double>(Data.Rules.RegularBackTrustPercent) / 100.0;
+					Regular.Trust = std::min(Regular.Trust, std::max(Back, Stops));
+					Regular.WellDay = Today + Data.Rules.RegularBackDays * ++Waiting;
+				}
+				else
+				{
+					Regular.Trust = 0.0;
+				}
 				Economy.Orders.erase(std::remove_if(Economy.Orders.begin(), Economy.Orders.end(),
 					[Customer](const EconomySim::FOrder& Order) { return Order.Customer == Customer; }), Economy.Orders.end());
 				EconomySim::FEvent Goodbye;
@@ -97,9 +117,9 @@ namespace CustodySim
 		}
 
 		// Everybody who works for you or buys from you, and the bank: what a column takes that isn't in the room.
-		void TakeTheRest(const FHoldings& Has, const SkillSim::FCarryover& Carryover, ECaught From, ECaught To, FLost& Lost, FHeard& OutHeard)
+		void TakeTheRest(const FHoldings& Has, const FData& Data, const SkillSim::FCarryover& Carryover, ECaught From, ECaught To, FLost& Lost, FHeard& OutHeard)
 		{
-			Lost.Regulars += LoseRegulars(Has, ShareLeft(Carryover, EHolding::Regulars, From, To), OutHeard);
+			Lost.Regulars += LoseRegulars(Has, Data, ShareLeft(Carryover, EHolding::Regulars, From, To), OutHeard);
 			const double Crew = ShareLeft(Carryover, EHolding::Crew, From, To);
 			if (Has.Crew != nullptr && Has.CrewData != nullptr && Crew < 1.0)
 			{
@@ -130,7 +150,7 @@ namespace CustodySim
 		return Before > After && Before > 0.0 ? After / Before : 1.0;
 	}
 
-	FLost SearchHome(const FHoldings& Has, const SkillSim::FCarryover& Carryover, CaseSim::FSearch& Search, FMinute Minute, CraftSim::FRandom& Random, FHeard& OutHeard)
+	FLost SearchHome(const FHoldings& Has, const FData& Data, const SkillSim::FCarryover& Carryover, CaseSim::FSearch& Search, FMinute Minute, CraftSim::FRandom& Random, FHeard& OutHeard)
 	{
 		FLost Lost;
 		Lost.JarCash = TakeJar(Has, ShareLeft(Carryover, EHolding::DirtyCash, ECaught::None, ECaught::Raid));
@@ -145,16 +165,16 @@ namespace CustodySim
 		}
 		Search.ProductGrams = Lost.Grams;
 		Search.CashCents = Lost.JarCash + Lost.StashCash;
-		TakeTheRest(Has, Carryover, ECaught::None, ECaught::Raid, Lost, OutHeard);
+		TakeTheRest(Has, Data, Carryover, ECaught::None, ECaught::Raid, Lost, OutHeard);
 		return Lost;
 	}
 
-	FLost TakeFor(const FHoldings& Has, const SkillSim::FCarryover& Carryover, CaseSim::ECaught From, CaseSim::ECaught To, FHeard& OutHeard)
+	FLost TakeFor(const FHoldings& Has, const FData& Data, const SkillSim::FCarryover& Carryover, CaseSim::ECaught From, CaseSim::ECaught To, FHeard& OutHeard)
 	{
 		FLost Lost;
 		Lost.JarCash = TakeJar(Has, ShareLeft(Carryover, EHolding::DirtyCash, From, To));
 		TakeBags(Has, ShareLeft(Carryover, EHolding::Product, From, To), Lost);
-		TakeTheRest(Has, Carryover, From, To, Lost, OutHeard);
+		TakeTheRest(Has, Data, Carryover, From, To, Lost, OutHeard);
 		return Lost;
 	}
 
@@ -173,28 +193,79 @@ namespace CustodySim
 		return Days;
 	}
 
-	void WhileAway(const FHoldings& Has, const FData& Data, int HomeDay)
+	void BillsWait(const FHoldings& Has, const FCustody& Custody, const FData& Data, int HomeDay, int RentBill)
 	{
 		if (!Data.Rules.bEnabled)
 		{
 			return;
 		}
 		EconomySim::FEconomy& Economy = *Has.Economy;
-		Economy.Orders.clear();
-		for (EconomySim::FRegular& Regular : Economy.Regulars)
-		{
-			Regular.WellDay = std::max(Regular.WellDay, HomeDay);
-		}
 		for (size_t Index = 0; Index < std::min(Economy.Bills.size(), Has.Setup->Bills.size()); ++Index)
 		{
 			EconomySim::FBillState& Bill = Economy.Bills[Index];
-			const int Due = Data.Rules.RentWeeksOwedAfterStay > 0 ? LastDayOfGrace(Data, HomeDay) : HomeDay + std::max(Has.Setup->Bills[Index].IntervalDays, 1);
+			const int Called = static_cast<int>(Index) == RentBill ? Custody.RentWaitDays : 0;
+			const int Due = (Data.Rules.RentWeeksOwedAfterStay > 0 ? LastDayOfGrace(Data, HomeDay) : HomeDay + std::max(Has.Setup->Bills[Index].IntervalDays, 1)) + Called;
 			if (Bill.NextDueDay < Due)
 			{
 				Bill.NextDueDay = Due;
 				Bill.DaysLate = 0;
 			}
 		}
+	}
+
+	void WhileAway(const FHoldings& Has, const FCustody& Custody, const FData& Data, int HomeDay, int RentBill)
+	{
+		if (!Data.Rules.bEnabled)
+		{
+			return;
+		}
+		EconomySim::FEconomy& Economy = *Has.Economy;
+		const int Today = CaseSim::DayOf(Economy.Minute);
+		Economy.Orders.clear();
+		for (EconomySim::FRegular& Regular : Economy.Regulars)
+		{
+			// Whoever was going to stay away a while still does, counted from the day you're back.
+			Regular.WellDay = HomeDay > Today ? HomeDay + std::max(Regular.WellDay - Today, 0) : Regular.WellDay;
+		}
+		BillsWait(Has, Custody, Data, HomeDay, RentBill);
+	}
+
+	void HomeEarly(const FHoldings& Has, int Expected)
+	{
+		const int Today = CaseSim::DayOf(Has.Economy->Minute);
+		for (EconomySim::FRegular& Regular : Has.Economy->Regulars)
+		{
+			Regular.WellDay -= Expected > Today && Regular.WellDay >= Expected ? Expected - Today : 0;
+		}
+	}
+
+	FLost Follow(const FHoldings& Has, const FCustody& Custody, const FData& Data, const SkillSim::FCarryover& Carryover, const FEvent& Event,
+		int RentBill, FHeard& OutHeard)
+	{
+		switch (Event.Type)
+		{
+		case EEventType::Takes:
+			return TakeFor(Has, Data, Carryover, Event.From, Event.To, OutHeard);
+		case EEventType::Booked:
+			BillsWait(Has, Custody, Data, CaseSim::DayOf(Event.Minute), RentBill);
+			break;
+		case EEventType::WentInside:
+			WhileAway(Has, Custody, Data, Event.Index, RentBill);
+			break;
+		case EEventType::CameHome:
+			HomeEarly(Has, Event.Index);
+			break;
+		case EEventType::Sentenced:
+			// Nobody can earn the rent from inside an ankle monitor either.
+			if (Event.Index >= 0 && Event.Index < std::min(Data.LadderCount, MaxLadder) && Data.Ladder[Event.Index].Kind == ESentence::HouseArrest)
+			{
+				BillsWait(Has, Custody, Data, CaseSim::DayOf(Event.Minute) + Data.Ladder[Event.Index].Days, RentBill);
+			}
+			break;
+		default:
+			break;
+		}
+		return FLost{};
 	}
 
 	FCents PurseOf(const FHoldings& Has)
@@ -245,8 +316,13 @@ namespace CustodySim
 		Has.Economy->Cash += std::max<FCents>(Amount, 0); // loose, in an envelope with a window
 	}
 
-	void Settle(const FHoldings& Has, FCents Purse, LaunderingSim::FSignals& OutSignals)
+	void Settle(const FHoldings& Has, FCustody& Custody, FCents Purse, LaunderingSim::FSignals& OutSignals)
 	{
+		if (HasBank(Has))
+		{
+			Has.Money->Bank += Custody.ToBank;
+		}
+		Custody.ToBank = 0; // with no bank it's cash like the rest
 		const FCents Now = PurseOf(Has);
 		if (Purse > Now)
 		{
@@ -256,5 +332,19 @@ namespace CustodySim
 		{
 			PayFrom(Has, Now - std::max<FCents>(Purse, 0), OutSignals);
 		}
+	}
+
+	EResult PayWayOut(const FHoldings& Has, FCustody& Custody, const FFile& File, const FData& Data, int Route, const FHelpers& Helpers,
+		FEvents& OutEvents, LaunderingSim::FSignals& OutSignals)
+	{
+		const FCents Bank = HasBank(Has) ? Has.Money->Bank : 0;
+		FCents Purse = PurseOf(Has);
+		const EResult Result = ChooseRoute(Custody, File, Data, Route, Helpers, Purse, OutEvents);
+		Settle(Has, Custody, Purse, OutSignals);
+		if (Result == EResult::Done)
+		{
+			Custody.Docket.FromBank = HasBank(Has) ? Bank - Has.Money->Bank : 0;
+		}
+		return Result;
 	}
 }

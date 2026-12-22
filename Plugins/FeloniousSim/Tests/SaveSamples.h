@@ -510,6 +510,7 @@ namespace SimTest
 			Docket.Bail = 1200000;
 			Docket.Paid = 60000;
 			Docket.StillToPay = 60000;
+			Docket.FromBank = 15000;
 			Docket.FirstDay = 9;
 			Docket.CourtDay = 16;
 			Docket.SpotSessions[static_cast<int>(EEvidence::SmellComplaint)] = 2;
@@ -538,9 +539,13 @@ namespace SimTest
 			Custody.SlotsOnDay = 12;
 			Custody.SlotsUsed = 1;
 			Custody.DayWorkUntil = 4;
+			Custody.RentWaitDays = 4;
+			Custody.bBeenHome = true;
+			Custody.ToBank = 12000;
 			Custody.Sentence = 2;
 			Custody.InsideUntil = Now + 9000;
 			Custody.FineOwed = 45000;
+			Custody.FineLate = 5500;
 			Custody.FinePart = 15000;
 			Custody.FinePaid = 5000;
 			Custody.FineDueAt = Now + 4000;

@@ -16,6 +16,8 @@
 //   2. The hearing: BailSheet is the bail, line by line. RouteOffer says what each way
 //      out costs and why one is closed. ChooseRoute takes one, or TakeDeal takes
 //      today's deal. Waiting inside is free and never closed, so nobody is ever stuck.
+//      A player with a bank pays through PayWayOut (CaughtKeeps.h), so clean bail money
+//      comes back clean.
 //   3. The week on bail: days 1 to BailWeekDays, day 1 being the day you get out. The
 //      game clock calls AdvanceTo. Appointments go on weak spots (WorkSpot), the
 //      judge's view (DoWork) and what the rules ask for (KeepDuty). A broken rule is a
@@ -30,6 +32,15 @@
 //      is served at home under rules. County is days inside: in solo the game runs
 //      every clock forward to InsideUntil, and in co-op, where the world never
 //      jumps, it calls EndStay when the scenes are over.
+//
+// The police don't stop because somebody is locked up. A warrant served then goes through Book
+// like any other: before the sentence it joins the case in court, and in county it waits, so the
+// player is booked again at the gate.
+//
+// Getting caught always costs something, and never everything. Every case ends with the
+// court's costs, or day work would make a broke player's arrest pay. What's owed to the court or
+// the bondsman is collected in parts, and a part nobody pays is taken from what they have. Under
+// BrokeBelow in all, nobody takes any more, and there's day work until they're back on their feet.
 //
 // What an arrest and a stay inside take from the player is Custody/CaughtKeeps.h: each
 // Takes event here says which columns of DT_CaughtCarryover apply. What helps from
@@ -256,10 +267,11 @@ namespace CustodySim
 		TheOffer,
 		RulingsCall,
 		CourtDay,
+		HomeAgain, // whenever you get there: the first time home since the arrest
 		Count
 	};
 	inline constexpr int CalendarCount = static_cast<int>(ECalendar::Count);
-	inline constexpr const char* CalendarNames[CalendarCount] = { "TheOffer", "RulingsCall", "CourtDay" };
+	inline constexpr const char* CalendarNames[CalendarCount] = { "TheOffer", "RulingsCall", "CourtDay", "HomeAgain" };
 
 	// ----- The numbers
 
@@ -289,6 +301,12 @@ namespace CustodySim
 		int RentWeeksOwedAfterStay = 0; // 0 or 1: the rent book holds one week at a time
 		int FineParts = 1;
 		int DaysPerFinePart = 1;
+		FCents CourtCosts = 0;          // for any case that reached a judge, dropped or not: the prints, the photo, the bus
+		float FineLateFeePercent = 0.f; // added to a part nobody paid
+		FCents BrokeBelow = 0;          // less than this in all is broke: day work after a case, and no collector
+		int DayWorkDaysAfter = 0;       // how long that day work is there
+		int RegularBackDays = 0;        // a regular an arrest scared off comes back, one every so many days. 0: never
+		float RegularBackTrustPercent = 0.f; // and trusts you this much of what they did when you met
 	};
 
 	inline constexpr int MaxCalls = 16;
@@ -476,7 +494,7 @@ namespace CustodySim
 		int CaseNumber = 0;      // in the case file. A second arrest on bail joins the first one's number
 		int PriorArrests = 0;    // before this one
 		FMinute ArrestedAt = 0;
-		EEvidence GaveAway = CaseSim::NoEvidence; // what counted most: the right answer to the guess
+		EEvidence GaveAway = CaseSim::NoEvidence; // what counted most of what the week can do something about: the right answer to the guess
 		FCents ChargesBail = 0;  // the charges' bail, before the judge looks at you
 		int WorstCharge = 0;     // its severity, 1 to 5
 		FPast Past;
@@ -493,6 +511,7 @@ namespace CustodySim
 		FCents Bail = 0;
 		FCents Paid = 0;
 		FCents StillToPay = 0;
+		FCents FromBank = 0;     // the part of Paid that was clean money (PayWayOut in CaughtKeeps.h)
 		int FirstDay = 0;        // the in-game day of day 1
 		int CourtDay = 0;        // the in-game day of court
 		bool bWentInside = false; // waited inside, or was sent back
@@ -527,11 +546,16 @@ namespace CustodySim
 		// Appointments used, and the days of day work that follow a stay inside.
 		int SlotsOnDay = 0;
 		int SlotsUsed = 0;
-		int DayWorkUntil = 0;    // the last in-game day the odd jobs are offered to somebody just out
+		int DayWorkUntil = 0;    // the last in-game day the odd jobs are offered to somebody whose case is over
+		int RentWaitDays = 0;    // the landlord was the one call: more days for the rent, each time you come home
+		bool bBeenHome = false;  // since the arrest: HomeAgain has been
+		FCents ToBank = 0;       // clean bail money that just came back: Settle puts it in the bank
 		// The sentence.
 		int Sentence = -1;       // the DT_SentenceLadder row being served, or -1
 		FMinute InsideUntil = 0; // solo: when county ends
+		// What the court collects in parts: its costs, a fine, and what was left of a bond.
 		FCents FineOwed = 0;
+		FCents FineLate = 0;     // of that, the parts nobody paid, with their fees
 		FCents FinePart = 0;
 		FCents FinePaid = 0;     // since the last part was due
 		FMinute FineDueAt = 0;
@@ -552,32 +576,36 @@ namespace CustodySim
 		LetGo,          // there was nothing to charge you with
 		Takes,          // the player loses what DT_CaughtCarryover says: From and To (CaughtKeeps.h)
 		OnBail,         // Index: the route
-		WentInside,     // Number: days until the game runs the clock on. 0 while waiting for court
-		CameHome,       // from a stay inside
-		Calendar,       // Index: a row of DT_CustodyEvents
+		ChargesAdded,   // a warrant was served while you were locked up. Number: charges now. In county, a new case for the gate
+		WentInside,     // Number: days until the game runs the clock on. 0 while waiting for court. Index: the in-game day you're expected home
+		CameHome,       // from a stay inside. Index: the in-game day you were expected
+		Calendar,       // Index: a row of DT_CustodyEvents. HomeAgain comes when you do, and so does whatever that day already held
 		BondCall,       // the phone rings: AnswerBondCall within the hour
 		DeputyVisit,
 		RuleBroken,     // Rule: missed, or noticed. Number: how often so far
 		Strike,         // Rule. Number: strikes now
-		Revoked,        // too many strikes: back inside until court
+		Revoked,        // too many strikes: back inside until court. Rule: the last one, NoNewArrests or ShowUp when that alone did it
 		PaymentMissed,  // the bondsman's second payment
 		PaperworkGap,   // Kind: thrown out for a break in its chain of custody
 		Argued,         // Kind: the judge's answer, from Before to After. bHelped: the past did
 		SearchFell,     // and everything it found
 		CaseDropped,    // too little left. Before and After: the case's strength
-		LieFound,
+		LieFound,       // on the rulings day, unless the case was dropped
 		CourtOpens,
 		LateForCourt,
 		MissedCourt,
 		BroughtToCourt, // the morning after a missed court day
 		Verdict,        // bGuilty. Before: the odds it was rolled at, in percent
 		Sentenced,      // Index: a row of DT_SentenceLadder
-		BailReturned,   // Amount
-		BailLost,       // Amount
-		FineCall,       // a part of the fine is late. A phone call, never an arrest
+		BailReturned,   // Amount, to whoever paid. Index: the route. Cash only grew if that was you
+		BailLost,       // Amount. Index: the route
+		CourtCosts,     // Amount: owed when any case ends, even a dropped one, and paid like a fine
+		BondOwed,       // Amount: what the bondsman never got. The court collects it, like a fine
+		FineCall,       // a part of the fine is late. Amount: all that's late, with the fee. A phone call, never an arrest
+		FineCollected,  // a week later: Amount was taken at the door
 		FinePaid,       // the last of it
 		SentenceServed,
-		SentenceBroken,
+		SentenceBroken, // Rule: the last strike's, or NoNewArrests: then the booking comes next
 		Count
 	};
 
@@ -627,6 +655,8 @@ namespace CustodySim
 
 	// Opens a docket for an arrest. Report comes straight from CaseSim::Arrest. While you're on
 	// bail, the new case joins the old one, bail ends and you wait inside for the same court day.
+	// Already locked up, it joins the case in court; in county it waits for you at the gate. Either
+	// way the answer is Done with a ChargesAdded event, and call it every time: nothing is let off.
 	// Off, or a report with bHeld false, books nobody.
 	EResult Book(FCustody& Custody, const FFile& File, const FData& Data, const CaseSim::FArrestReport& Report,
 		const FPast& Past, FEvents& OutEvents);
@@ -671,18 +701,20 @@ namespace CustodySim
 	};
 	FRouteOffer RouteOffer(const FCustody& Custody, const FData& Data, int Route, const FHelpers& Helpers, FCents Cash);
 
-	// Takes a way out and pays for it. Cash is whoever's money it is.
+	// Takes a way out and pays for it. Cash is whoever's money it is: a friend's, for FriendsPay.
+	// What comes back later goes to them too, so the game follows the BailReturned event.
 	EResult ChooseRoute(FCustody& Custody, const FFile& File, const FData& Data, int Route, const FHelpers& Helpers, FCents& Cash, FEvents& OutEvents);
 
 	// ----- The clock
 
-	// Runs the clock forward to Minute, hour by hour. Cash only ever gets bail money back here.
+	// Runs the clock forward to Minute, hour by hour. Cash gets bail money back here, and pays the
+	// parts of a fine that were late for a week, down to BrokeBelow.
 	void AdvanceTo(FCustody& Custody, const FFile& File, const FData& Data, FMinute Minute, FCents& Cash, FEvents& OutEvents);
 
 	// The day of the week on bail or of the sentence at home, from 1. 0 for neither.
 	int DayOfTerms(const FCustody& Custody);
 
-	// Home from a stay inside on this day, the last one before the rent is late: there's day work until then.
+	// Home from a stay inside on this day, the last one before the rent is late.
 	int LastDayOfGrace(const FData& Data, int HomeDay);
 
 	// The scenes inside are over: out of county, or on to court. In solo the clock does this by itself.
@@ -698,8 +730,9 @@ namespace CustodySim
 	// Something from before the arrest helps this spot.
 	bool SpotHelped(const FCustody& Custody, const FData& Data, EEvidence Kind);
 
-	// Day work, a class, a letter: an Appointment row of DT_DefenseWork. Day work is also there
-	// while you serve at home and for a few days after a stay inside.
+	// Day work, a class, a letter: an Appointment row of DT_DefenseWork. For DayWorkDaysAfter days
+	// after a case there's still day work, for somebody with less than BrokeBelow in all. It keeps
+	// the room; it never pays better than the old trade. Not while you may not leave the house.
 	EResult DoWork(FCustody& Custody, const FData& Data, int Work, FCents& Cash);
 
 	bool RuleApplies(const FCustody& Custody, const FData& Data, ERule Rule);
@@ -714,7 +747,7 @@ namespace CustodySim
 	// answer is Done either way, and only a RuleBroken event says it was noticed.
 	EResult BreakRule(FCustody& Custody, const FData& Data, ERule Rule, FEvents& OutEvents);
 
-	// The bondsman's second payment, all of it.
+	// The bondsman's second payment, all of it. What he never gets, the court collects afterwards.
 	EResult PayBond(FCustody& Custody, FCents& Cash);
 
 	// The landlord got the rent (EconomySim's BillPaid).
@@ -780,7 +813,7 @@ namespace CustodySim
 	EResult PleadGuilty(FCustody& Custody, const FFile& File, const FData& Data, FCents& Cash, FEvents& OutEvents);
 	EResult ProveIt(FCustody& Custody, const FFile& File, const FData& Data, FCents& Cash, FEvents& OutEvents);
 
-	// Pays some of a fine, whenever you like. Never more than is owed.
+	// Pays some of a fine, whenever you like: what's late first. Never more than is owed.
 	EResult PayFine(FCustody& Custody, FCents Amount, FCents& Cash, FEvents& OutEvents);
 
 	// ----- Checks
@@ -826,6 +859,10 @@ namespace CustodySim
 		Require(Range(Rules.GraceDaysAfterRelease, 0, 30) && Range(Rules.RentWeeksOwedAfterStay, 0, 1), Table,
 			"GraceDaysAfterRelease must be 0 to 30, and RentWeeksOwedAfterStay 0 or 1");
 		Require(Range(Rules.FineParts, 1, 20) && Range(Rules.DaysPerFinePart, 1, 31), Table, "FineParts must be 1 to 20, and DaysPerFinePart 1 to 31");
+		Require(Rules.CourtCosts >= 0 && Percent(Rules.FineLateFeePercent) && Rules.BrokeBelow >= 0 && Range(Rules.DayWorkDaysAfter, 0, 100), Table,
+			"CourtCostsUSD and BrokeBelowUSD must be 0 or more, FineLateFeePercent 0 to 100, and DayWorkDaysAfter 0 to 100");
+		Require(Range(Rules.RegularBackDays, 0, 100) && Percent(Rules.RegularBackTrustPercent), Table,
+			"RegularBackDays must be 0 to 100, and RegularBackTrustPercent 0 to 100");
 
 		for (int Index = 0; Index < Counted(Data.CallCount, MaxCalls); ++Index)
 		{

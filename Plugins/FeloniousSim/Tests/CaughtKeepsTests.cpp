@@ -161,7 +161,8 @@ namespace
 		int Texting() const
 		{
 			const double Stops = static_cast<double>(Trade().Setup.Trust.Rules.StopsOrderingBelowTrust);
-			return static_cast<int>(std::count_if(Economy.Regulars.begin(), Economy.Regulars.end(), [Stops](const EconomySim::FRegular& Regular) { return Regular.Trust >= Stops; }));
+			const int Today = CaseSim::DayOf(Economy.Minute);
+			return static_cast<int>(std::count_if(Economy.Regulars.begin(), Economy.Regulars.end(), [Stops, Today](const EconomySim::FRegular& Regular) { return Regular.Trust >= Stops && Regular.WellDay <= Today; }));
 		}
 	};
 
@@ -214,12 +215,12 @@ SIM_TEST("A search takes what it finds, and every gram and dollar of it is in th
 		const float Grams = Player.AllGrams();
 		const int Crew = Player.OnTheCrew();
 		CaseSim::FSearch Search = Knock();
-		const FLost Lost = SearchHome(Player.Has(), Carryover(), Search, At(17, 9), Player.Random, Player.Heard);
+		const FLost Lost = SearchHome(Player.Has(), Custody2().Data, Carryover(), Search, At(17, 9), Player.Random, Player.Heard);
 		FoundIt += Lost.bFoundStash ? 1 : 0;
 		// The same search with the same luck, the hour the boards went down.
 		FPlayer Hurried(10, static_cast<std::uint64_t>(Seed));
 		CaseSim::FSearch TooSoon = Knock();
-		FoundNew += SearchHome(Hurried.Has(), Carryover(), TooSoon, At(10, 10), Hurried.Random, Hurried.Heard).bFoundStash ? 1 : 0;
+		FoundNew += SearchHome(Hurried.Has(), Custody2().Data, Carryover(), TooSoon, At(10, 10), Hurried.Random, Hurried.Heard).bFoundStash ? 1 : 0;
 		if (Player.Economy.Cash != 0 || !Player.Bags.empty() || Player.Money.Bank != Dollars(1000)
 			|| Player.AllMoney() + Search.CashCents != Before || std::abs(Player.AllGrams() + Search.ProductGrams - Grams) > 0.001f
 			|| (Lost.bFoundStash ? Lost.StashCash != Dollars(2000) || Lost.Bags != 8 : Lost.StashCash != 0 || Lost.Bags != 6 || Player.Stash.Cash != Dollars(2000)))
@@ -251,7 +252,8 @@ SIM_TEST("The regulars who leave are the ones who trust you least, and Mitch is 
 	}
 	Player.Economy.Regulars[static_cast<size_t>(Lenny)].Trust = 95.0;
 	const int Before = Player.Texting();
-	const FLost Lost = TakeFor(Player.Has(), Carryover(), ECaught::None, ECaught::Jail, Player.Heard);
+	const int Today = CaseSim::DayOf(Player.Economy.Minute);
+	const FLost Lost = TakeFor(Player.Has(), Custody2().Data, Carryover(), ECaught::None, ECaught::Jail, Player.Heard);
 	EXPECT_TRUE(Lost.Regulars == Before - Player.Texting() && Lost.Regulars == (Before - 1) - static_cast<int>(std::llround((Before - 1) * 0.5)), "half of them");
 	EXPECT_TRUE(Player.Economy.Regulars[static_cast<size_t>(Undercover)].Trust > 0.0, "a detective doesn't get scared off");
 	EXPECT_TRUE(Player.Economy.Regulars[static_cast<size_t>(Lenny)].Trust > 90.0, "Lenny stays");
@@ -261,7 +263,7 @@ SIM_TEST("The regulars who leave are the ones who trust you least, and Mitch is 
 		// They were put in order of trust: once somebody goes, so does everybody after them.
 		if (static_cast<int>(Index) != Undercover && static_cast<int>(Index) != Lenny)
 		{
-			const bool bStays = Player.Economy.Regulars[Index].Trust > 0.0;
+			const bool bStays = Player.Economy.Regulars[Index].WellDay <= Today;
 			EXPECT_TRUE(bStayed || !bStays, "whoever trusts you more stays longer");
 			bStayed = bStays;
 		}
@@ -271,32 +273,44 @@ SIM_TEST("The regulars who leave are the ones who trust you least, and Mitch is 
 		EXPECT_TRUE(Event.Type == EconomySim::EEventType::StoppedTexting && Event.Line == EconomySim::ELine::StopsTexting && Event.Customer != Undercover && Event.Customer != Lenny, "each says so");
 	}
 
-	// Nobody who's gone texts again.
+	// Then they come back, one a week, the ones who trusted you most first.
+	Player.Economy.Cash = Dollars(5000); // for the rent in the meantime
 	EconomySim::FEvents Events;
-	EconomySim::AdvanceTo(Player.Economy, Trade().Setup, At(24, 9), Events);
-	for (const EconomySim::FEvent& Gone : Player.Heard.Economy)
+	EconomySim::AdvanceTo(Player.Economy, Trade().Setup, At(Today + 7 * (Lost.Regulars + 8), 9), Events);
+	for (size_t Which = 0; Which < Player.Heard.Economy.size(); ++Which)
 	{
-		const bool bTexted = std::any_of(Events.begin(), Events.end(), [&Gone](const EconomySim::FEvent& Event) { return Event.Type == EconomySim::EEventType::OrderTexted && Event.Customer == Gone.Customer; });
-		EXPECT_TRUE(!bTexted, "they stopped texting");
+		const int Gone = Player.Heard.Economy[Which].Customer;
+		const auto Text = std::find_if(Events.begin(), Events.end(), [Gone](const EconomySim::FEvent& Event) { return Event.Type == EconomySim::EEventType::OrderTexted && Event.Customer == Gone; });
+		const int Back = Today + 7 * (static_cast<int>(Which) + 1);
+		EXPECT_TRUE(Player.Economy.Regulars[static_cast<size_t>(Gone)].WellDay == Back && Text != Events.end() && CaseSim::DayOf(Text->Minute) >= Back, "gone for as many weeks as there were people ahead of them");
 	}
+
+	// A table with 0 means never.
+	FPlayer Lonely;
+	FData Never = Custody2().Data;
+	Never.Rules.RegularBackDays = 0;
+	const int Had = Lonely.Texting();
+	const int Left = Had - TakeFor(Lonely.Has(), Never, Carryover(), ECaught::None, ECaught::Jail, Lonely.Heard).Regulars;
+	EconomySim::AdvanceTo(Lonely.Economy, Trade().Setup, At(200, 9), Events);
+	EXPECT_TRUE(Left < Had && Lonely.Texting() == Left, "nobody comes back");
 }
 
 SIM_TEST("An arrest and then a stay take what the table says, and never the same thing twice")
 {
 	FPlayer Player;
 	const FCents Before = Player.AllMoney();
-	const FLost Arrest = TakeFor(Player.Has(), Carryover(), ECaught::None, ECaught::Bail, Player.Heard);
+	const FLost Arrest = TakeFor(Player.Has(), Custody2().Data, Carryover(), ECaught::None, ECaught::Bail, Player.Heard);
 	EXPECT_TRUE(Arrest.JarCash == Dollars(900) && Arrest.Bags == 6 && Player.Economy.Cash == 0 && Player.Bags.empty(), "the jar and what was on you");
 	EXPECT_NEAR(Arrest.Grams, 21.0, 1e-4, "21 g of it");
 	EXPECT_TRUE(Arrest.CleanMoney == 0 && Arrest.StashCash == 0 && Player.Stash.Bags.size() == 2, "the bank and the stash are untouched");
 	Player.Economy.Cash = Dollars(210); // three shifts at the car wash
-	const FLost Stay = TakeFor(Player.Has(), Carryover(), ECaught::Bail, ECaught::Jail, Player.Heard);
+	const FLost Stay = TakeFor(Player.Has(), Custody2().Data, Carryover(), ECaught::Bail, ECaught::Jail, Player.Heard);
 	EXPECT_TRUE(Stay.JarCash == 0 && Player.Economy.Cash == Dollars(210), "day work isn't dirty cash");
 	EXPECT_TRUE(Stay.CleanMoney == Dollars(100) && Player.Money.Bank == Dollars(900), "a tenth of the clean money goes on lawyers");
 	EXPECT_TRUE(Player.AllMoney() + Arrest.JarCash + Stay.CleanMoney == Before + Dollars(210), "to the cent");
-	const FLost Again = TakeFor(Player.Has(), Carryover(), ECaught::Jail, ECaught::Jail, Player.Heard);
+	const FLost Again = TakeFor(Player.Has(), Custody2().Data, Carryover(), ECaught::Jail, ECaught::Jail, Player.Heard);
 	EXPECT_TRUE(Again.CleanMoney == 0 && Again.Regulars == 0 && Again.Crew == 0 && Again.JarCash == 0, "a longer stay of the same kind takes nothing more");
-	const FLost Warned = TakeFor(Player.Has(), Carryover(), ECaught::None, ECaught::Warning, Player.Heard);
+	const FLost Warned = TakeFor(Player.Has(), Custody2().Data, Carryover(), ECaught::None, ECaught::Warning, Player.Heard);
 	EXPECT_TRUE(Warned.JarCash == 0 && Warned.Regulars == 0 && Player.Economy.Cash == Dollars(210), "let go with a warning: you keep everything");
 }
 
@@ -304,7 +318,7 @@ SIM_TEST("The demo's player has no bank, no stash and no crew, and it works the 
 {
 	FPlayer Player;
 	CaseSim::FSearch Search = Knock();
-	const FLost Lost = SearchHome(Player.HasLittle(), Carryover(), Search, At(17, 9), Player.Random, Player.Heard);
+	const FLost Lost = SearchHome(Player.HasLittle(), Custody2().Data, Carryover(), Search, At(17, 9), Player.Random, Player.Heard);
 	EXPECT_TRUE(Lost.JarCash == Dollars(900) && Search.CashCents == Dollars(900) && Lost.Bags == 6 && !Lost.bFoundStash && Lost.Crew == 0, "the jar and the bags");
 	EXPECT_TRUE(Player.Stash.Cash == Dollars(2000) && Player.Money.Bank == Dollars(1000), "nothing else is touched");
 	Player.Economy.Cash = Dollars(50);
@@ -319,7 +333,7 @@ SIM_TEST("The demo's player has no bank, no stash and no crew, and it works the 
 	FHoldings Bare;
 	Bare.Economy = &Economy;
 	Bare.Setup = &First.Setup;
-	EXPECT_TRUE(TakeFor(Bare, Carryover(), ECaught::None, ECaught::Jail, Player.Heard).Regulars == 0, "nobody leaves");
+	EXPECT_TRUE(TakeFor(Bare, Custody2().Data, Carryover(), ECaught::None, ECaught::Jail, Player.Heard).Regulars == 0, "nobody leaves");
 	EXPECT_TRUE(PastOf(FKnown{}, Economy, First.Setup, nullptr).Speakers == 1, "and Lenny would still write you a letter");
 }
 
@@ -358,7 +372,11 @@ SIM_TEST("What was true before the arrest helps after it")
 	Past = PastOf(Known, Economy, Setup, &Player.Money);
 	EXPECT_TRUE(Past.Ties == 3, "a loyal regular and a job on the books as well");
 	EXPECT_TRUE(Past.Speakers == 2, "Lenny and Kai. Not the detective");
-	EXPECT_TRUE(Past.bHelps[static_cast<int>(EHelp::CustomerOwes)], "Nadia owes you, and it shows");
+	const auto Owes = [&](const char* Talked) { Known.Talked = Trade().CustomerIndex(Talked); return PastOf(Known, Economy, Setup, nullptr).bHelps[static_cast<int>(EHelp::CustomerOwes)]; };
+	EXPECT_TRUE(!Past.bHelps[static_cast<int>(EHelp::CustomerOwes)] && Owes("Nadia") && !Owes("Kai"), "Nadia owes you, which only helps if it was Nadia who talked");
+	Known.bHelps[static_cast<int>(EHelp::CustomerOwes)] = true;
+	EXPECT_TRUE(Owes("Lenny") && !Owes("Kai"), "and what the story fronted Lenny only if it was Lenny");
+	Known.Talked = -1;
 
 	Trust("Lenny", 100.f);
 	EXPECT_TRUE(PastOf(Known, Economy, Setup, &Player.Money).Speakers == 2, "a loyal Lenny isn't two people");
@@ -380,7 +398,7 @@ SIM_TEST("Coming home after a stay: one week's rent, three days to earn it, and 
 		EconomySim::FEvents Events;
 		Economy.Cash = 0;
 		const int HomeDay = 10 + Days;
-		WhileAway(Player.Has(), Rules, HomeDay);
+		WhileAway(Player.Has(), FCustody{}, Rules, HomeDay, 0);
 		EconomySim::AdvanceTo(Economy, Trade().Setup, At(HomeDay, 9), Events);
 		const std::string Stay = std::to_string(Days) + " days: ";
 		EXPECT_TRUE(!Economy.bEvicted && Economy.Bills[0].DaysLate == 0, Stay + "the rent isn't late");
@@ -405,18 +423,41 @@ SIM_TEST("Coming home after a stay: one week's rent, three days to earn it, and 
 	Rent.NextDueDay = 11;
 	FCustody Custody;
 	EXPECT_TRUE(RentWaits(Called.Has(), Custody, Rules, 0) == 0 && Rent.NextDueDay == 11, "nobody was called");
-	Custody.Docket.Call = Custody2().Call("Mom");
-	EXPECT_TRUE(RentWaits(Called.Has(), Custody, Rules, 0) == 0 && Rent.NextDueDay == 11, "Mom can't do anything about the rent");
+	Custody.Docket.Call = Custody2().Call("Kai");
+	EXPECT_TRUE(RentWaits(Called.Has(), Custody, Rules, 0) == 0 && Rent.NextDueDay == 11, "Kai can't do anything about the rent");
 	Custody.Docket.Call = Custody2().Call("Pruitt");
 	EXPECT_TRUE(RentWaits(Called.Has(), Custody, Rules, 0) == 4 && Rent.NextDueDay == 15, "Mr. Pruitt can: four days");
 	Rent.NextDueDay = 8;
 	Rent.DaysLate = 2;
 	EXPECT_TRUE(RentWaits(Called.Has(), Custody, Rules, 0) == 4 && Rent.NextDueDay == 14 && Rent.DaysLate == 0, "from today, when it's already late");
 	EXPECT_TRUE(RentWaits(Called.Has(), Custody, Rules, 9) == 0, "and there's no bill number 9");
+	for (const int Due : { 10, 13, 16 })
+	{
+		// He said once you're back, so a week inside doesn't use them up.
+		FPlayer Plain, Lucky;
+		Plain.Economy.Bills[0].NextDueDay = Lucky.Economy.Bills[0].NextDueDay = Due;
+		Custody.RentWaitDays = 4;
+		RentWaits(Lucky.Has(), Custody, Rules, 0);
+		WhileAway(Plain.Has(), FCustody{}, Rules, 17, 0);
+		WhileAway(Lucky.Has(), Custody, Rules, 17, 0);
+		EXPECT_TRUE(Plain.Economy.Bills[0].NextDueDay == 19 && Lucky.Economy.Bills[0].NextDueDay == 23, "rent due on day " + std::to_string(Due) + ": four days more than without the call");
+	}
+
+	// The case is dropped at the rulings, two days before anybody expected you.
+	FPlayer Early;
+	const int Lenny = Trade().CustomerIndex("Lenny");
+	const int Nadia = Trade().CustomerIndex("Nadia");
+	Early.Economy.Regulars[static_cast<size_t>(Nadia)].WellDay = 24; // scared off for two weeks
+	WhileAway(Early.Has(), FCustody{}, Rules, 17, 0);
+	EXPECT_TRUE(Early.Economy.Regulars[static_cast<size_t>(Lenny)].WellDay == 17 && Early.Economy.Regulars[static_cast<size_t>(Nadia)].WellDay == 31, "a week inside doesn't count toward her two");
+	EconomySim::FEvents Quiet;
+	EconomySim::AdvanceTo(Early.Economy, Trade().Setup, At(15, 9), Quiet);
+	HomeEarly(Early.Has(), 17);
+	EXPECT_TRUE(Early.Economy.Regulars[static_cast<size_t>(Lenny)].WellDay == 15 && Early.Economy.Regulars[static_cast<size_t>(Nadia)].WellDay == 29, "they hear you're home the same day");
 
 	FPlayer Off;
 	const int Due = Off.Economy.Bills[0].NextDueDay;
-	WhileAway(Off.Has(), FData{}, 40);
+	WhileAway(Off.Has(), FCustody{}, FData{}, 40, 0);
 	EXPECT_TRUE(Off.Economy.Bills[0].NextDueDay == Due, "a stage without the custody code changes nothing");
 }
 
@@ -454,6 +495,7 @@ namespace
 		LaunderingSim::FEvents BankEvents;
 		LaunderingSim::FSignals BankSignals;
 		size_t Read = 0;
+		size_t Heard = 0;                   // how much of Trade SellToRegulars has answered
 		FCents Ledger = 0;                  // what the player should have, counted separately
 		bool bWrong = false;
 
@@ -476,7 +518,9 @@ namespace
 			All.Setup = &FullTrade();
 			return All;
 		}
-		FFile File() { return FFile{ Case, CaseRules() }; }
+		// Set, the judge reads the file by these rules instead: a strict one drops every case.
+		const CaseSim::FData* Judge = nullptr;
+		FFile File() { return FFile{ Case, Judge && Custody.Phase == EPhase::OnBail ? *Judge : CaseRules() }; }
 
 		// One call into the custody code: the purse goes in, what's left is settled, and what it
 		// takes is taken.
@@ -486,23 +530,18 @@ namespace
 			const FCents Before = PurseOf(Has());
 			FCents Purse = Before;
 			const auto Result = Call(Purse);
-			Settle(Has(), Purse, Signals);
+			Settle(Has(), Custody, Purse, Signals);
 			bWrong = bWrong || Purse < 0 || PurseOf(Has()) != Purse;
 			Ledger += Purse - Before;
+			Hear();
+			return Result;
+		}
+		void Hear()
+		{
 			for (; Read < Events.size(); ++Read)
 			{
-				const FEvent Event = Events[Read];
-				if (Event.Type == EEventType::Takes)
-				{
-					Count(TakeFor(Has(), Carryover(), Event.From, Event.To, Player.Heard));
-				}
-				else if (Event.Type == EEventType::WentInside)
-				{
-					const int HomeDay = Custody.Phase == EPhase::InsideCounty ? CaseSim::DayOf(Custody.InsideUntil) : Custody.Docket.CourtDay;
-					WhileAway(Has(), Rules, HomeDay);
-				}
+				Count(Follow(Has(), Custody, Rules, Carryover(), Events[Read], 0, Player.Heard));
 			}
-			return Result;
 		}
 		void Count(const FLost& Lost) { Ledger -= Lost.JarCash + Lost.StashCash + Lost.CleanMoney; }
 
@@ -533,7 +572,7 @@ namespace
 		void Raid()
 		{
 			CaseSim::FSearch Search = Knock();
-			Count(SearchHome(Has(), Carryover(), Search, Custody.Minute, Player.Random, Player.Heard));
+			Count(SearchHome(Has(), Rules, Carryover(), Search, Custody.Minute, Player.Random, Player.Heard));
 			CaseSim::ResolveSearch(Case, CaseRules(), Search);
 			Arrest();
 		}
@@ -567,7 +606,76 @@ namespace
 		}
 		EResult Choose(const char* Route)
 		{
-			return Do([&](FCents& Purse) { return ChooseRoute(Custody, File(), Rules, Custody2().Route(Route), Helpers, Purse, Events); });
+			return Choose(Custody2().Route(Route));
+		}
+		EResult Choose(int Route)
+		{
+			const FCents Before = PurseOf(Has());
+			const EResult Result = PayWayOut(Has(), Custody, File(), Rules, Route, Helpers, Events, Signals);
+			Ledger += PurseOf(Has()) - Before;
+			Hear();
+			return Result;
+		}
+		// Answers every text and every knock with a good bag at the going price, when at home. The
+		// product is free here, so an arrest costs less than it would in the game.
+		void SellToRegulars()
+		{
+			const bool bHome = Custody.Phase == EPhase::Free || Custody.Phase == EPhase::OnBail || Custody.Phase == EPhase::ServingAtHome;
+			const EconomySim::FSetup& Setup = FullTrade();
+			EconomySim::FEconomy& Economy = Player.Economy;
+			for (size_t Index = Heard; bHome && Index < Trade.size(); ++Index)
+			{
+				const EconomySim::FEvent Event = Trade[Index];
+				if (Event.Customer < 0 || Setup.Customers[static_cast<size_t>(Event.Customer)].bUndercover)
+				{
+					continue;
+				}
+				const FCents Before = Economy.Cash;
+				if (Event.Type == EconomySim::EEventType::OrderTexted)
+				{
+					EconomySim::AnswerOrder(Economy, Setup, Event.OrderId, true, Trade);
+				}
+				else if (Event.Type == EconomySim::EEventType::VisitorArrived && EconomySim::AnswerDoor(Economy, Setup, Event.OrderId, Trade))
+				{
+					EconomySim::FBag Bag;
+					Bag.Grams = Setup.PackageSizes[static_cast<size_t>(EconomySim::FindOrder(Economy, Event.OrderId)->Package)].Grams;
+					if (EconomySim::OfferBag(Economy, Setup, Event.OrderId, Bag, Trade) == EconomySim::EOfferResult::Haggling)
+					{
+						EconomySim::AnswerHaggle(Economy, Setup, Event.OrderId, EconomySim::EHaggleAnswer::MeetInMiddle, Trade);
+					}
+				}
+				Ledger += Economy.Cash - Before;
+			}
+			Heard = Trade.size();
+		}
+		// One hour of somebody who keeps every rule, turns up in court and takes what's offered.
+		// Returns the shifts they worked.
+		int KeepGoing(bool bSells, bool bWorks)
+		{
+			int Shifts = 0;
+			AnswerBondCall(Custody);
+			for (int Duty = 0; Duty < RuleCount; ++Duty)
+			{
+				KeepDuty(Custody, Rules, static_cast<ERule>(Duty));
+			}
+			while (bWorks && CaseSim::HourOfDay(Custody.Minute) == 18 && Work("OddJob") == EResult::Done)
+			{
+				++Shifts;
+			}
+			if (Custody.Phase == EPhase::OnBail)
+			{
+				Do([&](FCents& Purse) { return ArriveAtCourt(Custody, File(), Rules, Purse, Events); });
+			}
+			if (Custody.Phase == EPhase::InCourt && Do([&](FCents& Purse) { return TakeDeal(Custody, File(), Rules, EDeal::CourthouseSteps, Purse, Events); }) != EResult::Done)
+			{
+				Do([&](FCents& Purse) { return PleadGuilty(Custody, File(), Rules, Purse, Events); });
+			}
+			if (bSells)
+			{
+				SellToRegulars();
+			}
+			Hour();
+			return Shifts;
 		}
 		EResult Work(const char* Row)
 		{
@@ -689,7 +797,7 @@ SIM_TEST("2,000 players get caught with every system running: the money adds up 
 			switch (Story.Custody.Phase)
 			{
 			case EPhase::Booked:
-				Story.Do([&](FCents& Purse) { return ChooseRoute(Story.Custody, Story.File(), Story.Rules, Pick(Story.Rules.RouteCount), Story.Helpers, Purse, Story.Events); });
+				Story.Choose(Pick(Story.Rules.RouteCount));
 				break;
 			case EPhase::OnBail:
 				if (Pick(6) == 0)
@@ -746,7 +854,8 @@ SIM_TEST("2,000 players get caught with every system running: the money adds up 
 		Inside += bWentInside ? 1 : 0;
 		Bonds += bBond ? 1 : 0;
 		Fined += bFined ? 1 : 0;
-		if (Story.Count(EEventType::Sentenced) > 0 && Story.Custody.Phase == EPhase::Free && Story.Custody.DayWorkUntil >= CaseSim::DayOf(Story.Custody.Minute))
+		const auto Home = std::find_if(Story.Events.rbegin(), Story.Events.rend(), [](const FEvent& Event) { return Event.Type == EEventType::CameHome; });
+		if (Home != Story.Events.rend() && LastDayOfGrace(Story.Rules, CaseSim::DayOf(Home->Minute)) >= CaseSim::DayOf(Story.Custody.Minute))
 		{
 			LateAfterStay += Story.Player.Economy.Bills[0].DaysLate > 0 && !Story.Player.Economy.bEvicted ? 1 : 0;
 		}
@@ -762,6 +871,347 @@ SIM_TEST("2,000 players get caught with every system running: the money adds up 
 	EXPECT_TRUE(LateAfterStay == 0, "nobody comes home to late rent: " + std::to_string(LateAfterStay));
 }
 
+SIM_TEST("A warrant that comes while you're locked up is one more folder in the case, or a hearing at the gate")
+{
+	int Waited = 0, AtTheGate = 0;
+	for (std::uint64_t Seed = 1; Seed <= 60; ++Seed)
+	{
+		// Four more sales, and nobody at home when the police come.
+		FStory Story(Seed, Custody2().Data);
+		Story.SellToTheDetective();
+		const bool bInside = Seed % 2 == 0;
+		if (Story.Arrest() != EResult::Done || Story.Choose(bInside ? "WaitInside" : "Supervised") != EResult::Done)
+		{
+			continue;
+		}
+		const int Case = Story.Custody.Docket.CaseNumber;
+		const auto WithCourt = [&Story](int Number)
+		{
+			int Items = 0;
+			for (int Index = 0; Index < Story.Case.ItemCount; ++Index)
+			{
+				Items += Story.Case.Items[Index].bWithCourt && (Number == 0 || Story.Case.Items[Index].CaseNumber == Number) ? 1 : 0;
+			}
+			return Items;
+		};
+		const std::string Who = "seed " + std::to_string(Seed) + ": ";
+		if (bInside)
+		{
+			const int Before = WithCourt(Case);
+			Story.SellToTheDetective();
+			if (Story.Arrest() != EResult::Done)
+			{
+				continue;
+			}
+			++Waited;
+			EXPECT_TRUE(Story.Custody.Phase == EPhase::WaitingInside && Story.Count(EEventType::ChargesAdded) == 1 && Story.Count(EEventType::Booked) == 1, Who + "still waiting, for more");
+			EXPECT_TRUE(WithCourt(Case) > Before && WithCourt(Case) == WithCourt(0) && !Story.Custody.Docket.bArrestedOnBail, Who + "all of it in one case, and none of it was on bail");
+			continue;
+		}
+		while (Story.Custody.Phase == EPhase::OnBail && CaseSim::DayOf(Story.Custody.Minute) < Story.Custody.Docket.CourtDay)
+		{
+			Story.KeepGoing(false, true);
+		}
+		if (Story.Custody.Phase != EPhase::OnBail)
+		{
+			continue;
+		}
+		Story.Do([&](FCents& Purse) { AdvanceTo(Story.Custody, Story.File(), Story.Rules, At(Story.Custody.Docket.CourtDay, 9), Purse, Story.Events); return true; });
+		Story.Do([&](FCents& Purse) { return ArriveAtCourt(Story.Custody, Story.File(), Story.Rules, Purse, Story.Events); });
+		if (Story.Custody.Phase != EPhase::InCourt)
+		{
+			continue;
+		}
+		Story.Custody.Convictions = 2; // a record, so it's county
+		Story.Do([&](FCents& Purse) { return PleadGuilty(Story.Custody, Story.File(), Story.Rules, Purse, Story.Events); });
+		if (Story.Custody.Phase != EPhase::InsideCounty)
+		{
+			continue;
+		}
+		EXPECT_TRUE(WithCourt(0) == 0, Who + "the first case is closed");
+		Story.SellToTheDetective();
+		if (Story.Arrest() != EResult::Done)
+		{
+			continue;
+		}
+		++AtTheGate;
+		EXPECT_TRUE(Story.Custody.Phase == EPhase::InsideCounty && Story.Count(EEventType::ChargesAdded) == 1, Who + "nobody moves you");
+		Story.SellToTheDetective();
+		Story.Arrest(); // and once more
+		for (int Hours = 0; Hours < 40 * HoursPerDay && Story.Custody.Phase == EPhase::InsideCounty; ++Hours)
+		{
+			Story.Hour();
+		}
+		EXPECT_TRUE(Story.Custody.Phase == EPhase::Booked && Story.Count(EEventType::CameHome) == 0 && Story.Count(EEventType::Booked) == 2, Who + "booked again at the gate");
+		EXPECT_TRUE(WithCourt(Story.Custody.Docket.CaseNumber) == WithCourt(0) && WithCourt(0) > 0, Who + "for everything that came in the meantime");
+		EXPECT_TRUE(BailSheet(Story.Custody, Story.Rules).Total > 0 && Story.Choose("WaitInside") == EResult::Done, Who + "with a hearing like any other");
+		for (int Hours = 0; Hours < 80 * HoursPerDay && Story.Custody.Phase != EPhase::Free; ++Hours)
+		{
+			Story.KeepGoing(false, false);
+		}
+		EXPECT_TRUE(Story.Custody.Phase == EPhase::Free && WithCourt(0) == 0 && Story.AddsUp() && !Story.Player.Economy.bEvicted, Who + "and it ends");
+	}
+	EXPECT_TRUE(Waited > 20 && AtTheGate > 15, std::to_string(Waited) + " waited and " + std::to_string(AtTheGate) + " were met at the gate");
+
+	// In the cell, before the hearing, it's simply a higher bail.
+	FStory Cell(5, Custody2().Data);
+	Cell.SellToTheDetective();
+	EXPECT_TRUE(Cell.Arrest() == EResult::Done, "booked");
+	const FCents Bail = BailSheet(Cell.Custody, Cell.Rules).Total;
+	Cell.SellToTheDetective();
+	CaseSim::RecordEvidence(Cell.Case, CaseRules(), CaseSim::EEvidence::PlainView, 1.f, Home, CaseSim::EBasis::PlainView, 0);
+	for (int Hours = 0; Hours < 40 * HoursPerDay && Cell.Count(EEventType::ChargesAdded) == 0; ++Hours)
+	{
+		Cell.Hour();
+	}
+	EXPECT_TRUE(Cell.Count(EEventType::ChargesAdded) >= 1 && Cell.Custody.Phase == EPhase::Booked && BailSheet(Cell.Custody, Cell.Rules).Total > Bail, "they searched the room while you were in the cell");
+}
+
+SIM_TEST("Bail that was paid from the bank goes back to the bank, and a friend's bail to the friend")
+{
+	for (const int Jar : { 0, 1500, 9000 })
+	{
+		FStory Story(6, Custody2().Data);
+		Story.Player.Stash.Cash = 0;
+		Story.Player.Money.Bank = Dollars(20000);
+		Story.SellToTheDetective();
+		EXPECT_TRUE(Story.Arrest() == EResult::Done, "booked");
+		Story.Player.Economy.Cash = Dollars(Jar); // earned since
+		Story.Player.Economy.Bills[0].NextDueDay = 60;
+		Story.Ledger = Story.Player.AllMoney();
+		EXPECT_TRUE(Story.Choose("PayInFull") == EResult::Done, "all of it");
+		const FCents Bail = Story.Custody.Docket.Bail;
+		EXPECT_TRUE(Story.Custody.Docket.FromBank == std::max<FCents>(Bail - Dollars(Jar), 0), "the jar first, then the bank");
+		while (Story.Custody.Phase == EPhase::OnBail)
+		{
+			Story.KeepGoing(false, false);
+		}
+		EXPECT_TRUE(Story.Count(EEventType::BailReturned) == 1 && Story.AddsUp() && Story.Custody.ToBank == 0, "you showed up, so it came back");
+		if (Story.Count(EEventType::Takes) == 1) // no lawyers, no county
+		{
+			EXPECT_TRUE(Story.Player.Money.Bank == Dollars(20000) && Story.Player.Economy.Cash == Dollars(Jar), "each dollar where it was: " + std::to_string(Jar) + " in the jar");
+		}
+	}
+
+	const SimTest::FCustodyDataLoad Later = SimTest::LoadCustodyData(Data(), "Stage3");
+	FStory Story(6, Later.Data);
+	Story.Helpers.bFriend = true;
+	Story.SellToTheDetective();
+	EXPECT_TRUE(Story.Arrest() == EResult::Done, "booked");
+	FCents Friend = Dollars(30000);
+	const int Route = Later.Route("FriendsPay");
+	EXPECT_TRUE(ChooseRoute(Story.Custody, Story.File(), Story.Rules, Route, Story.Helpers, Friend, Story.Events) == EResult::Done && Friend < Dollars(30000), "somebody came up with it");
+	Story.Player.Economy.Bills[0].NextDueDay = 60;
+	Story.Hear();
+	const FCents Mine = Story.Player.AllMoney();
+	while (Story.Custody.Phase == EPhase::OnBail)
+	{
+		Story.KeepGoing(false, false);
+	}
+	const auto Back = std::find_if(Story.Events.begin(), Story.Events.end(), [](const FEvent& Event) { return Event.Type == EEventType::BailReturned; });
+	EXPECT_TRUE(Back != Story.Events.end() && Back->Index == Route && Friend + Back->Amount == Dollars(30000), "and gets all of it back");
+	EXPECT_TRUE(Story.Player.AllMoney() <= Mine && Story.AddsUp(), "none of it was ever yours");
+}
+
+SIM_TEST("Rent that was late before the arrest is one week's rent after it, whatever way out you take")
+{
+	for (const char* Route : { "Supervised", "WaitInside" })
+	{
+		for (int Late = 0; Late <= FullTrade().Rules.EvictionDaysLate; ++Late)
+		{
+			FStory Story(static_cast<std::uint64_t>(Late) + 21, Custody2().Data);
+			Story.Player.Economy.Cash = 0;
+			Story.Player.Stash.Cash = 0;
+			Story.Player.Money.Bank = 0;
+			Story.Ledger = 0;
+			Story.Player.Economy.Bills[0].NextDueDay = 10 - Late;
+			Story.Player.Economy.Bills[0].DaysLate = Late;
+			Story.SellToTheDetective();
+			const std::string When = std::string(Route) + ", " + std::to_string(Late) + " nights late: ";
+			EXPECT_TRUE(Story.Arrest() == EResult::Done, When + "booked");
+			for (int Hours = 0; Hours < 14; ++Hours)
+			{
+				Story.Hour(); // a night in the cell
+			}
+			EXPECT_TRUE(Story.Choose(Route) == EResult::Done, When + "a free way out");
+			for (int Hours = 0; Hours < 28 * HoursPerDay; ++Hours)
+			{
+				Story.KeepGoing(false, true);
+			}
+			EXPECT_TRUE(!Story.Player.Economy.bEvicted && Story.Player.Economy.Bills[0].DaysLate == 0 && Story.AddsUp(), When + "still has a room four weeks later");
+		}
+	}
+}
+
+SIM_TEST("House arrest is spent at home: no day work, and the rent waits for the last day of it")
+{
+	const SimTest::FCustodyDataLoad Later = SimTest::LoadCustodyData(Data(), "Stage3");
+	FStory Story(8, Later.Data);
+	Story.Player.Stash.Cash = 0;
+	Story.Player.Money.Bank = 0;
+	Story.Player.Economy.Cash = 0;
+	Story.Ledger = 0;
+	Story.SellToTheDetective();
+	EXPECT_TRUE(Story.Arrest() == EResult::Done, "booked");
+	FEvent Sentenced;
+	Sentenced.Type = EEventType::Sentenced;
+	Sentenced.Minute = Story.Custody.Minute;
+	Sentenced.Index = Later.Rung("HouseArrest");
+	Follow(Story.Has(), Story.Custody, Story.Rules, Carryover(), Sentenced, 0, Story.Player.Heard);
+	EXPECT_TRUE(Story.Player.Economy.Bills[0].NextDueDay == LastDayOfGrace(Story.Rules, CaseSim::DayOf(Story.Custody.Minute) + 5), "five days and the usual grace");
+	Story.Custody.Phase = EPhase::ServingAtHome;
+	Story.Custody.Terms.Sets = 1u << static_cast<unsigned>(ERuleSet::HouseArrest);
+	Story.Custody.Terms.Days = 5;
+	Story.Custody.DayWorkUntil = 99;
+	EXPECT_TRUE(Story.Work("OddJob") == EResult::NotNow, "no couches with that on your ankle");
+	Story.Custody.Terms.Sets = 1u << static_cast<unsigned>(ERuleSet::Probation);
+	EXPECT_TRUE(Story.Work("OddJob") == EResult::Done, "on probation there are");
+}
+
+SIM_TEST("A bond has to be paid: what the bondsman never got, the court collects")
+{
+	double Cost[2] = {};
+	int Players = 0;
+	for (std::uint64_t Seed = 1; Seed <= 100; ++Seed)
+	{
+		FCents Left[2] = {};
+		int Strikes[2] = {};
+		bool bBoth = true;
+		for (const int Skips : { 0, 1 })
+		{
+			FStory Story(Seed, Custody2().Data);
+			Story.Player.Economy.Cash = 0;
+			Story.Player.Stash.Cash = 0;
+			Story.Player.Money.Bank = Dollars(5000);
+			Story.Ledger = Dollars(5000);
+			Story.SellToTheDetective();
+			bBoth = bBoth && Story.Arrest() == EResult::Done && Story.Choose("Bondsman") == EResult::Done;
+			if (!bBoth)
+			{
+				break;
+			}
+			Story.Player.Economy.Bills[0].NextDueDay = 500;
+			if (Skips == 0)
+			{
+				Story.Do([&](FCents& Purse) { return PayBond(Story.Custody, Purse); });
+			}
+			for (int Hours = 0; Hours < 80 * HoursPerDay; ++Hours)
+			{
+				Strikes[Skips] = std::max(Strikes[Skips], Story.Custody.Phase == EPhase::OnBail ? Story.Custody.Terms.Strikes : 0);
+				Story.KeepGoing(false, false);
+			}
+			EXPECT_TRUE(Story.Custody.FineOwed == 0 && Story.AddsUp() && Story.Count(EEventType::BondOwed) == Skips, "seed " + std::to_string(Seed) + ": nothing is owed in the end");
+			Left[Skips] = Story.Player.AllMoney();
+			Cost[Skips] += static_cast<double>(Dollars(5000) - Left[Skips]) / 100.0;
+		}
+		if (bBoth)
+		{
+			++Players;
+			EXPECT_TRUE(Left[1] < Left[0] && Strikes[1] > Strikes[0], "seed " + std::to_string(Seed) + ": not paying costs more, and a strike");
+		}
+	}
+	EXPECT_TRUE(Players > 80, "most of them had a bond: $" + std::to_string(Cost[0] / Players) + " paid, $" + std::to_string(Cost[1] / Players) + " not paid");
+}
+
+SIM_TEST("Getting caught costs something every time, and leaves a way forward every time")
+{
+	// The same player twice, with the same regulars and the same luck: once caught, once never. Both
+	// answer every text for twelve weeks and pay nothing for the product, so whatever the raid took
+	// from the grow would come on top of this.
+	struct FLife
+	{
+		double Money = 0.0;     // what they have more than they started with, in dollars
+		int Shifts = 0;
+		bool bEvicted = false;
+		bool bDropped = false;
+	};
+	struct FArrest
+	{
+		int Day = 0;            // 0: never
+		bool bSearched = false; // by warrant, a while after this day. Otherwise in the street, on it
+		int Convictions = 0;
+		const char* Route = "";
+		bool bDropped = false;
+	};
+	static const CaseSim::FData Strict = []
+	{
+		CaseSim::FData Out = CaseRules();
+		Out.Rules.ProbableCauseAt = Out.Rules.BeyondDoubtAt = 9999.f;
+		return Out;
+	}();
+	constexpr int Weeks = 12;
+	const auto Live = [](std::uint64_t Seed, int Jar, bool bSells, const FArrest& Arrest)
+	{
+		FStory Story(Seed, Custody2().Data);
+		Story.Player.Stash.Cash = 0;
+		Story.Player.Money.Bank = std::string(Arrest.Route) == "PayInFull" || std::string(Arrest.Route) == "Bondsman" ? Dollars(30000) : 0;
+		Story.Judge = Arrest.bDropped ? &Strict : nullptr;
+		Story.Player.Economy.Cash = Dollars(Jar);
+		Story.Ledger = Story.Player.AllMoney();
+		Story.Custody.Convictions = Arrest.Convictions;
+		const FCents Start = Story.Ledger;
+		FLife Life;
+		bool bCaught = Arrest.Day == 0;
+		while (Story.Custody.Minute < At(10 + Weeks * DaysPerWeek, 9))
+		{
+			if (!bCaught && Story.Custody.Minute >= At(Arrest.Day, 13))
+			{
+				bCaught = true;
+				Story.SellToTheDetective();
+				if (Arrest.bSearched)
+				{
+					CaseSim::RecordEvidence(Story.Case, CaseRules(), CaseSim::EEvidence::PlainView, 1.f, Home, CaseSim::EBasis::PlainView, 0);
+				}
+				else
+				{
+					Story.Arrest();
+				}
+			}
+			if (Story.Custody.Phase == EPhase::Booked)
+			{
+				EXPECT_TRUE(Story.Choose(Arrest.Route) == EResult::Done, std::string(Arrest.Route) + " is open");
+			}
+			Life.Shifts += Story.KeepGoing(bSells, true);
+		}
+		EXPECT_TRUE(Story.AddsUp() && Story.Custody.Phase == EPhase::Free, "seed " + std::to_string(Seed) + ": it's over, and it adds up");
+		Life.Money = static_cast<double>(Story.Player.AllMoney() - Start) / 100.0;
+		Life.bEvicted = Story.Player.Economy.bEvicted;
+		Life.bDropped = Story.Count(EEventType::CaseDropped) > 0;
+		return Life;
+	};
+	// Every way out, by warrant and in the street, on different days of the rent week, with a clean
+	// record, a long one, and a judge who drops the case.
+	for (std::uint64_t Seed = 1; Seed <= 5; ++Seed)
+	{
+		for (const int Jar : { 0, 300 })
+		{
+			const std::string Who = "seed " + std::to_string(Seed) + ", $" + std::to_string(Jar) + " in the jar";
+			const FLife Free = Live(Seed, Jar, true, FArrest{});
+			EXPECT_TRUE(!Free.bEvicted && Free.Money > 1000.0 && Free.Shifts == 0, Who + ": somebody who sells and is never caught does well");
+			for (const char* Route : { "PayInFull", "Bondsman", "Supervised", "WaitInside" })
+			{
+				for (const int Day : { 10, 15, 24 })
+				{
+					for (const bool bSearched : { false, true })
+					{
+						for (const int Ends : { 0, 2, -1 }) // convictions so far, or a dropped case
+						{
+							const FLife Caught = Live(Seed, Jar, true, FArrest{ Day, bSearched, std::max(Ends, 0), Route, Ends < 0 });
+							const std::string What = Who + ", " + Route + ", day " + std::to_string(Day) + (bSearched ? ", searched" : ", in the street") + (Ends < 0 ? ", dropped" : ", " + std::to_string(Ends) + " convictions");
+							EXPECT_TRUE(Caught.Money < Free.Money, What + ": it cost $" + std::to_string(static_cast<int>(Free.Money - Caught.Money)));
+							EXPECT_TRUE(!Caught.bEvicted, What + ": they keep the room");
+							EXPECT_TRUE(Ends >= 0 || std::string(Route) == "WaitInside" || Caught.bDropped, What + ": the judge dropped it");
+						}
+					}
+				}
+			}
+		}
+		// Day work instead of selling pays for a new start and no more.
+		const FLife Idle = Live(Seed, 0, false, FArrest{ 10, false, 0, "Supervised" });
+		EXPECT_TRUE(Idle.Money < 300.0, "seed " + std::to_string(Seed) + ": an arrest isn't a job, and it left $" + std::to_string(static_cast<int>(Idle.Money)));
+	}
+}
+
 SIM_TEST("Before its stage, all of it together changes nothing")
 {
 	const FData Off = SimTest::LoadCustodyData(Data(), "None").Data;
@@ -775,7 +1225,7 @@ SIM_TEST("Before its stage, all of it together changes nothing")
 	}();
 	EXPECT_TRUE(Report.bHeld, "an arrest");
 	EXPECT_TRUE(Book(Story.Custody, Story.File(), Story.Rules, Report, FPast{}, Story.Events) == EResult::Off && Story.Events.empty(), "nobody books it");
-	WhileAway(Story.Has(), Story.Rules, 30);
+	WhileAway(Story.Has(), Story.Custody, Story.Rules, 30, 0);
 	EXPECT_TRUE(Story.Player.AllMoney() == Plain.Player.AllMoney() && Story.Player.Bags.size() == Plain.Player.Bags.size()
 		&& Story.Player.Economy.Bills[0].NextDueDay == Plain.Player.Economy.Bills[0].NextDueDay, "nothing moves");
 }

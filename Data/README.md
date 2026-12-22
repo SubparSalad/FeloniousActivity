@@ -81,7 +81,7 @@ The C++ row structs that Unreal needs to read these files, with a one-line meani
 
 | File | What it holds |
 | --- | --- |
-| [Custody/DT_CustodyRules.csv](Custody/DT_CustodyRules.csv) | The main numbers: days on bail, appointments a day, day-work pay, how bail adds up, the odds in court, strikes and prison time. One row for each row of `DT_CaseRules`, with the same name. |
+| [Custody/DT_CustodyRules.csv](Custody/DT_CustodyRules.csv) | The main numbers: days on bail, appointments a day, day-work pay, how bail adds up, the odds in court, strikes, court costs and late fees, when regulars come back, and prison time. One row for each row of `DT_CaseRules`, with the same name. |
 | [Custody/DT_CustodyScenes.csv](Custody/DT_CustodyScenes.csv) | Every scene from the handcuffs on, in order, with its set and its minutes the first time and later. |
 | [Custody/DT_PhoneCalls.csv](Custody/DT_PhoneCalls.csv) | Who the one phone call can reach, their number and what they do. |
 | [Custody/DT_ReleaseRoutes.csv](Custody/DT_ReleaseRoutes.csv) | The ways out after the bail hearing and what each costs. |

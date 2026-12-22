@@ -316,16 +316,49 @@ namespace CustodySim
 
 		// ----- Endings
 
-		void ComeHome(FCustody& Custody, const FData& Data, FEvents& OutEvents)
+		// For somebody with nothing left, whose case is over.
+		void OfferDayWork(FCustody& Custody, const FData& Data)
 		{
-			Custody.DayWorkUntil = LastDayOfGrace(Data, DayOf(Custody.Minute));
-			Add(Custody, OutEvents, EEventType::CameHome);
+			Custody.DayWorkUntil = DayOf(Custody.Minute) + ClampInt(Data.Rules.DayWorkDaysAfter, 0, 1000);
 		}
 
-		void GoInside(FCustody& Custody, int Days, FEvents& OutEvents)
+		// Through your own door, the first time since the arrest: the room as the search left it.
+		void SeeTheRoom(FCustody& Custody, const FData& Data, FEvents& OutEvents)
+		{
+			if (!Custody.bBeenHome && CalendarRow(Data, ECalendar::HomeAgain))
+			{
+				Add(Custody, OutEvents, EEventType::Calendar).Index = Data.Calendar[static_cast<int>(ECalendar::HomeAgain)];
+			}
+			Custody.bBeenHome = true;
+		}
+
+		void ComeHome(FCustody& Custody, const FData& Data, int Expected, FEvents& OutEvents)
+		{
+			OfferDayWork(Custody, Data);
+			Add(Custody, OutEvents, EEventType::CameHome).Index = Expected;
+			SeeTheRoom(Custody, Data, OutEvents);
+		}
+
+		void GoInside(FCustody& Custody, int Days, int HomeDay, FEvents& OutEvents)
 		{
 			Take(Custody, CaseSim::ECaught::Jail, OutEvents);
-			Add(Custody, OutEvents, EEventType::WentInside).Number = Days;
+			FEvent& Event = Add(Custody, OutEvents, EEventType::WentInside);
+			Event.Number = Days;
+			Event.Index = HomeDay;
+		}
+
+		// Never more than is owed, whatever a damaged save says.
+		FCents LateOf(const FCustody& Custody) { return Custody.FineLate < Custody.FineOwed ? Custody.FineLate : Custody.FineOwed; }
+
+		// One more sum the court collects in parts, the first a while from now.
+		void Owe(FCustody& Custody, const FData& Data, FCents Amount)
+		{
+			const int Parts = ClampInt(Data.Rules.FineParts, 1, 1000);
+			Custody.FineLate = LateOf(Custody);
+			Custody.FineOwed += Amount;
+			Custody.FinePart = (Custody.FineOwed - Custody.FineLate + Parts - 1) / Parts;
+			Custody.FinePaid = 0;
+			Custody.FineDueAt = StartOf(DayOf(Custody.Minute) + ClampInt(Data.Rules.DaysPerFinePart, 1, 1000) + 1);
 		}
 
 		void WaitInside(FCustody& Custody, FEvents& OutEvents)
@@ -336,7 +369,7 @@ namespace CustodySim
 			Custody.Terms.bCallRinging = false;
 			Custody.Terms.CallAt = 0;
 			Custody.Terms.VisitAt = 0;
-			GoInside(Custody, 0, OutEvents);
+			GoInside(Custody, 0, Custody.Docket.CourtDay, OutEvents);
 		}
 
 		// Serves a row of the ladder. The conviction is already counted.
@@ -345,11 +378,7 @@ namespace CustodySim
 			const FLadderRow& Sentence = Data.Ladder[Row];
 			if (Sentence.Fine > 0)
 			{
-				Custody.FineOwed += Sentence.Fine;
-				const int Parts = ClampInt(Data.Rules.FineParts, 1, 1000);
-				Custody.FinePart = (Custody.FineOwed + Parts - 1) / Parts;
-				Custody.FinePaid = 0;
-				Custody.FineDueAt = StartOf(DayOf(Custody.Minute) + ClampInt(Data.Rules.DaysPerFinePart, 1, 1000) + 1);
+				Owe(Custody, Data, Sentence.Fine);
 			}
 			ERuleSet Set = ERuleSet::Count;
 			switch (Sentence.Kind)
@@ -361,7 +390,7 @@ namespace CustodySim
 				Custody.Phase = EPhase::InsideCounty;
 				Custody.Sentence = Row;
 				Custody.InsideUntil = Custody.Minute + static_cast<FMinute>(Sentence.Days) * MinutesPerDay;
-				GoInside(Custody, Sentence.Days, OutEvents);
+				GoInside(Custody, Sentence.Days, DayOf(Custody.InsideUntil), OutEvents);
 				return;
 			case ESentence::Free:
 			case ESentence::Fine:
@@ -387,14 +416,31 @@ namespace CustodySim
 				const FCents Back = PercentOf(Docket.Bail, Route->ReturnedPercent);
 				if (Back > 0)
 				{
-					Cash += Back;
-					Add(Custody, OutEvents, EEventType::BailReturned).Amount = Back;
+					if (Route->Needs == ENeeds::Nothing)
+					{
+						Cash += Back; // a friend's, a family's or a crew's bail is theirs, not yours
+						Custody.ToBank += Docket.FromBank < Back ? Docket.FromBank : Back;
+					}
+					FEvent& Event = Add(Custody, OutEvents, EEventType::BailReturned);
+					Event.Amount = Back;
+					Event.Index = Docket.Route;
 				}
 			}
 			CaseSim::CloseCourtCase(File.Case, Docket.CaseNumber);
 			Custody.Docket = FDocket{};
 			Custody.Terms = FTerms{};
 			Custody.Phase = EPhase::Free;
+			OfferDayWork(Custody, Data);
+			if (Docket.StillToPay > 0)
+			{
+				Add(Custody, OutEvents, EEventType::BondOwed).Amount = Docket.StillToPay;
+				Owe(Custody, Data, Docket.StillToPay);
+			}
+			if (Data.Rules.CourtCosts > 0) // even for a case that was dropped
+			{
+				Add(Custody, OutEvents, EEventType::CourtCosts).Amount = Data.Rules.CourtCosts;
+				Owe(Custody, Data, Data.Rules.CourtCosts);
+			}
 
 			const FLadderRow* Row = FindRow(Data.Ladder, Data.LadderCount, Sentence.Row);
 			if (Row)
@@ -407,7 +453,11 @@ namespace CustodySim
 			}
 			if (Docket.bWentInside && !(Row && Row->Kind == ESentence::County))
 			{
-				ComeHome(Custody, Data, OutEvents);
+				ComeHome(Custody, Data, Docket.CourtDay, OutEvents);
+			}
+			else if (!(Row && Row->Kind == ESentence::County))
+			{
+				SeeTheRoom(Custody, Data, OutEvents); // today's deal, straight from the cell
 			}
 			if (Row)
 			{
@@ -416,11 +466,13 @@ namespace CustodySim
 		}
 
 		// A sentence at home ends early: a broken rule too many, or a new arrest.
-		void BreakSentence(FCustody& Custody, const FData& Data, FEvents& OutEvents)
+		void BreakSentence(FCustody& Custody, const FData& Data, ERule Rule, FEvents& OutEvents)
 		{
 			const FLadderRow* Row = FindRow(Data.Ladder, Data.LadderCount, Custody.Sentence);
 			Custody.Convictions += Row && !Row->bConviction ? 1 : 0; // the program that would have kept the record clean
-			Add(Custody, OutEvents, EEventType::SentenceBroken).Index = Custody.Sentence;
+			FEvent& Event = Add(Custody, OutEvents, EEventType::SentenceBroken);
+			Event.Index = Custody.Sentence;
+			Event.Rule = Rule;
 			Custody.Terms = FTerms{};
 			Custody.Sentence = -1;
 			Custody.Phase = EPhase::Free;
@@ -433,6 +485,31 @@ namespace CustodySim
 			Custody.Sentence = -1;
 			Custody.InsideUntil = 0;
 			Custody.Phase = EPhase::Free;
+		}
+
+		// The docket is new: the cell, the call and the hearing are still to come.
+		void StartBooking(FCustody& Custody, FEvents& OutEvents)
+		{
+			Custody.Docket.ArrestedAt = Custody.Minute;
+			Custody.Terms = FTerms{};
+			Custody.Phase = EPhase::Booked;
+			Custody.bBeenHome = false;
+			Custody.DayWorkUntil = 0;
+			Custody.RentWaitDays = 0;
+			Add(Custody, OutEvents, EEventType::Booked).Number = Custody.Docket.PriorArrests;
+		}
+
+		// County is over. If a warrant came in the meantime, you get as far as the gate.
+		void LeaveCounty(FCustody& Custody, const FData& Data, FEvents& OutEvents)
+		{
+			const int Expected = DayOf(Custody.InsideUntil);
+			SentenceServed(Custody, OutEvents);
+			if (Custody.Docket.CaseNumber > 0)
+			{
+				StartBooking(Custody, OutEvents); // Took stays: there's been no day to earn anything since
+				return;
+			}
+			ComeHome(Custody, Data, Expected, OutEvents);
 		}
 
 		// ----- Broken rules
@@ -453,12 +530,12 @@ namespace CustodySim
 			}
 			if (Custody.Phase == EPhase::OnBail)
 			{
-				Add(Custody, OutEvents, EEventType::Revoked);
+				Add(Custody, OutEvents, EEventType::Revoked).Rule = Rule;
 				WaitInside(Custody, OutEvents);
 			}
 			else if (Custody.Phase == EPhase::ServingAtHome)
 			{
-				BreakSentence(Custody, Data, OutEvents);
+				BreakSentence(Custody, Data, Rule, OutEvents);
 				// The shortest stay the ladder has.
 				int Shortest = -1;
 				for (int Index = 0; Index < ClampInt(Data.LadderCount, 0, MaxLadder); ++Index)
@@ -600,11 +677,6 @@ namespace CustodySim
 			FDocket& Docket = Custody.Docket;
 			const float AtFirst = CaseSim::CourtFile(File.Case, File.Data, Docket.CaseNumber).Split.Total;
 			ThrowOutGaps(Custody, File, OutEvents);
-			if (Docket.bLied && !Docket.bLieFound)
-			{
-				Docket.bLieFound = true;
-				Add(Custody, OutEvents, EEventType::LieFound);
-			}
 			if (!Docket.bRuled)
 			{
 				Docket.bRuled = true;
@@ -652,7 +724,16 @@ namespace CustodySim
 					}
 				}
 			}
-			return DropIfWeak(Custody, File, Data, AtFirst, Cash, OutEvents);
+			if (DropIfWeak(Custody, File, Data, AtFirst, Cash, OutEvents))
+			{
+				return true;
+			}
+			if (Docket.bLied && !Docket.bLieFound) // with no case left, nobody reads that far
+			{
+				Docket.bLieFound = true;
+				Add(Custody, OutEvents, EEventType::LieFound);
+			}
+			return false;
 		}
 
 		// ----- Court
@@ -665,7 +746,6 @@ namespace CustodySim
 				return;
 			}
 			Custody.Phase = EPhase::InCourt;
-			Custody.Docket.StillToPay = 0; // the bondsman has had what he's getting
 			Custody.Terms.bCallRinging = false;
 			Custody.Terms.CallAt = 0;
 			Custody.Terms.VisitAt = 0;
@@ -717,7 +797,9 @@ namespace CustodySim
 					Custody.bEverMissedCourt = true;
 					if (Custody.Docket.Paid > 0 && Route && Route->ReturnedPercent > 0.f)
 					{
-						Add(Custody, OutEvents, EEventType::BailLost).Amount = PercentOf(Custody.Docket.Bail, Route->ReturnedPercent);
+						FEvent& Event = Add(Custody, OutEvents, EEventType::BailLost);
+						Event.Amount = PercentOf(Custody.Docket.Bail, Route->ReturnedPercent);
+						Event.Index = Custody.Docket.Route;
 					}
 					Custody.Docket.CourtDay = Day + 1;
 					AddStrikes(Custody, Data, ERule::ShowUp, RowOf(Data, ERule::ShowUp).StrikesIfBroken, OutEvents);
@@ -751,7 +833,7 @@ namespace CustodySim
 			for (int Index = 0; Index < ClampInt(Data.EventCount, 0, MaxEvents); ++Index)
 			{
 				const FEventRow& Row = Data.Events[Index];
-				if (!Row.bActive || Row.Day != Day || Row.Hour != Hour)
+				if (!Row.bActive || Row.Day != Day || Row.Hour != Hour || Index == Data.Calendar[static_cast<int>(ECalendar::HomeAgain)])
 				{
 					continue;
 				}
@@ -800,18 +882,51 @@ namespace CustodySim
 			Custody.Docket.SeenAgain = Seen > Custody.Docket.SeenAgain ? Seen : Custody.Docket.SeenAgain;
 		}
 
-		void FineIsDue(FCustody& Custody, const FData& Data, FEvents& OutEvents)
+		// The last of what the court collects.
+		void CloseIfPaid(FCustody& Custody, FEvents& OutEvents)
 		{
-			if (Custody.Phase != EPhase::InsideCounty && Custody.Phase != EPhase::WaitingInside) // nobody calls a cell about a bill
+			if (Custody.FineOwed == 0)
 			{
-				const FCents Part = Custody.FinePart < Custody.FineOwed + Custody.FinePaid ? Custody.FinePart : Custody.FineOwed + Custody.FinePaid;
-				if (Custody.FinePaid < Part)
-				{
-					Add(Custody, OutEvents, EEventType::FineCall).Amount = Part - Custody.FinePaid;
-				}
-				Custody.FinePaid = Custody.FinePaid > Custody.FinePart ? Custody.FinePaid - Custody.FinePart : 0; // paid ahead
+				Custody.FinePart = 0;
+				Custody.FinePaid = 0;
+				Custody.FineDueAt = 0;
+				Add(Custody, OutEvents, EEventType::FinePaid);
 			}
+		}
+
+		// A part is due. Last time's, if nobody paid it, is taken at the door from whatever the player
+		// has past BrokeBelow. This time's, if nobody paid it, gets a fee and a phone call.
+		void FineIsDue(FCustody& Custody, const FData& Data, FCents& Cash, FEvents& OutEvents)
+		{
 			Custody.FineDueAt += static_cast<FMinute>(ClampInt(Data.Rules.DaysPerFinePart, 1, 1000)) * MinutesPerDay;
+			if (Custody.Phase == EPhase::InsideCounty || Custody.Phase == EPhase::WaitingInside)
+			{
+				return; // nobody calls a cell about a bill
+			}
+			Custody.FineLate = LateOf(Custody);
+			const FCents Spare = Cash > Data.Rules.BrokeBelow ? Cash - Data.Rules.BrokeBelow : 0;
+			const FCents Taken = Spare < Custody.FineLate ? Spare : Custody.FineLate;
+			if (Taken > 0)
+			{
+				Cash -= Taken;
+				Custody.FineOwed -= Taken;
+				Custody.FineLate -= Taken;
+				Add(Custody, OutEvents, EEventType::FineCollected).Amount = Taken;
+			}
+			const FCents ToCome = Custody.FineOwed - Custody.FineLate + Custody.FinePaid; // the parts not late yet
+			const FCents Part = Custody.FinePart < ToCome ? Custody.FinePart : ToCome;
+			if (Custody.FinePaid < Part)
+			{
+				const FCents Fee = PercentOf(Part - Custody.FinePaid, static_cast<double>(Data.Rules.FineLateFeePercent));
+				Custody.FineOwed += Fee;
+				Custody.FineLate += Part - Custody.FinePaid + Fee;
+			}
+			Custody.FinePaid = Custody.FinePaid > Custody.FinePart ? Custody.FinePaid - Custody.FinePart : 0; // paid ahead
+			if (Custody.FineLate > 0)
+			{
+				Add(Custody, OutEvents, EEventType::FineCall).Amount = Custody.FineLate;
+			}
+			CloseIfPaid(Custody, OutEvents);
 		}
 
 		void RunHour(FCustody& Custody, const FFile& File, const FData& Data, FCents& Cash, FEvents& OutEvents)
@@ -832,7 +947,7 @@ namespace CustodySim
 			}
 			if (Custody.FineOwed > 0 && Custody.Minute >= Custody.FineDueAt)
 			{
-				FineIsDue(Custody, Data, OutEvents);
+				FineIsDue(Custody, Data, Cash, OutEvents);
 			}
 			if (Custody.Terms.CallAt > 0 && Custody.Minute >= Custody.Terms.CallAt)
 			{
@@ -859,8 +974,7 @@ namespace CustodySim
 			}
 			if (Custody.Phase == EPhase::InsideCounty && Custody.Minute >= Custody.InsideUntil)
 			{
-				SentenceServed(Custody, OutEvents);
-				ComeHome(Custody, Data, OutEvents);
+				LeaveCounty(Custody, Data, OutEvents);
 			}
 		}
 
@@ -885,6 +999,38 @@ namespace CustodySim
 			Cash += Pays - Cost;
 			return EResult::Done;
 		}
+
+		// The right answer to the one guess. The undercover buyer nearly always counts most, and knowing
+		// that helps nobody, so it's the strongest lead the week can do something about: guessing right
+		// saves some digging. What a search found doesn't count, because by then they were in the room.
+		EEvidence WhatGaveYouAway(const FFile& File, const FData& Data, const CaseSim::FArrestReport& Report)
+		{
+			const CaseSim::FCourtFile Court = CaseSim::CourtFile(File.Case, File.Data, Report.CaseNumber);
+			EEvidence Best = Report.TopCount > 0 ? Report.TopKinds[0] : CaseSim::NoEvidence;
+			float Most = 0.f;
+			for (int Kind = 0; Kind < EvidenceCount; ++Kind)
+			{
+				const bool bFound = Kind >= static_cast<int>(EEvidence::ProductSeized) && Kind <= static_cast<int>(EEvidence::PhoneSeized);
+				const bool bWorkable = Data.Spots[Kind].bActive && Data.Spots[Kind].Appointments > 0;
+				if (!bFound && bWorkable && Court.Split.ByKind[Kind] > Most)
+				{
+					Most = Court.Split.ByKind[Kind];
+					Best = static_cast<EEvidence>(Kind);
+				}
+			}
+			return Best;
+		}
+
+		// A new case goes into the one on the docket.
+		void JoinDocket(FCustody& Custody, const FFile& File, const CaseSim::FArrestReport& Report)
+		{
+			FDocket& Docket = Custody.Docket;
+			CaseSim::JoinCourtCases(File.Case, Report.CaseNumber, Docket.CaseNumber);
+			const int Worst = WorstOf(Report);
+			Docket.WorstCharge = Worst > Docket.WorstCharge ? Worst : Docket.WorstCharge;
+			// Before the hearing the judge adds it all up. Later the bail is set.
+			Docket.ChargesBail = Docket.Route < 0 ? Standing(Custody, File).BailCents : Docket.ChargesBail;
+		}
 	}
 
 	// ----- Booking
@@ -906,7 +1052,7 @@ namespace CustodySim
 			return EResult::Off;
 		}
 		const bool bAtLiberty = Custody.Phase == EPhase::Free || Custody.Phase == EPhase::OnBail || Custody.Phase == EPhase::ServingAtHome;
-		if (!bAtLiberty || Report.CaseNumber <= 0)
+		if (Report.CaseNumber <= 0 || Report.CaseNumber == Custody.Docket.CaseNumber) // nobody is booked twice for one case
 		{
 			return EResult::NotNow;
 		}
@@ -917,45 +1063,60 @@ namespace CustodySim
 			{
 				CaseSim::CloseCourtCase(File.Case, Report.CaseNumber);
 			}
-			Add(Custody, OutEvents, EEventType::LetGo);
+			if (bAtLiberty)
+			{
+				Add(Custody, OutEvents, EEventType::LetGo);
+			}
 			return EResult::NothingToCharge;
 		}
 		if (Custody.Phase == EPhase::OnBail)
 		{
-			FDocket& Docket = Custody.Docket;
-			CaseSim::JoinCourtCases(File.Case, Report.CaseNumber, Docket.CaseNumber);
-			Docket.bArrestedOnBail = true;
-			const int Worst = WorstOf(Report);
-			Docket.WorstCharge = Worst > Docket.WorstCharge ? Worst : Docket.WorstCharge;
+			JoinDocket(Custody, File, Report);
+			Custody.Docket.bArrestedOnBail = true;
 			Custody.Took = CaseSim::ECaught::None; // a new arrest takes what it finds
 			Add(Custody, OutEvents, EEventType::Booked).Number = Report.PriorArrests;
 			AddStrikes(Custody, Data, ERule::NoNewArrests, RowOf(Data, ERule::NoNewArrests).StrikesIfBroken, OutEvents);
 			if (Custody.Phase == EPhase::OnBail)
 			{
 				// Whatever the table says about strikes, nobody walks out of this one.
-				Add(Custody, OutEvents, EEventType::Revoked);
+				Add(Custody, OutEvents, EEventType::Revoked).Rule = ERule::NoNewArrests;
 				WaitInside(Custody, OutEvents);
 			}
 			return EResult::Done;
 		}
+		if (!bAtLiberty && Custody.Docket.CaseNumber > 0)
+		{
+			// The cell, the wait, the courtroom, or a second warrant in county: one more folder in the same case.
+			JoinDocket(Custody, File, Report);
+			const FRouteRow* Route = RouteOf(Custody, Data);
+			Custody.Docket.bArrestedOnBail = Custody.Docket.bArrestedOnBail || (Route && Route->bGetsYouOut);
+			if (Custody.Phase == EPhase::InCourt)
+			{
+				ThrowOutGaps(Custody, File, OutEvents); // everything else is ruled on once
+			}
+			Add(Custody, OutEvents, EEventType::ChargesAdded).Number = Standing(Custody, File).ChargeCount;
+			return EResult::Done;
+		}
 		if (Custody.Phase == EPhase::ServingAtHome)
 		{
-			BreakSentence(Custody, Data, OutEvents);
+			BreakSentence(Custody, Data, ERule::NoNewArrests, OutEvents);
 		}
 		FDocket Docket;
 		Docket.CaseNumber = Report.CaseNumber;
 		Docket.PriorArrests = Report.PriorArrests;
-		Docket.ArrestedAt = Custody.Minute;
-		Docket.GaveAway = Report.TopCount > 0 ? Report.TopKinds[0] : CaseSim::NoEvidence;
+		Docket.GaveAway = WhatGaveYouAway(File, Data, Report);
 		Docket.ChargesBail = Report.BailCents;
 		Docket.WorstCharge = WorstOf(Report);
 		Docket.Past = Past;
 		Custody.Docket = Docket;
-		Custody.Terms = FTerms{};
-		Custody.Phase = EPhase::Booked;
+		if (Custody.Phase == EPhase::InsideCounty)
+		{
+			Custody.Docket.ArrestedAt = Custody.Minute;
+			Add(Custody, OutEvents, EEventType::ChargesAdded).Number = Report.ChargeCount;
+			return EResult::Done; // the hearing is at the gate (LeaveCounty)
+		}
+		StartBooking(Custody, OutEvents);
 		Custody.Took = CaseSim::ECaught::None;
-		Custody.DayWorkUntil = 0;
-		Add(Custody, OutEvents, EEventType::Booked).Number = Report.PriorArrests;
 		Take(Custody, CaseSim::ECaught::Bail, OutEvents);
 		return EResult::Done;
 	}
@@ -1022,6 +1183,10 @@ namespace CustodySim
 		if (Row->Effect == ECallEffect::MoneyOffer && bTakeMoney)
 		{
 			Cash += PercentOf(100, static_cast<double>(Row->EffectAmount) * 100.0); // dollars to cents
+		}
+		if (Row->Effect == ECallEffect::RentWaits)
+		{
+			Custody.RentWaitDays = static_cast<int>(Row->EffectAmount);
 		}
 		return EResult::Done;
 	}
@@ -1196,6 +1361,16 @@ namespace CustodySim
 			StartTerms(Custody, Data, Bit(Row.Rules), Data.Rules.BailWeekDays);
 			PlanSmallEvents(Custody, File, Data);
 			Add(Custody, OutEvents, EEventType::OnBail).Index = Route;
+			SeeTheRoom(Custody, Data, OutEvents);
+			// The day didn't wait: what it held before you got out reaches you at the door.
+			for (int Index = 0; Index < ClampInt(Data.EventCount, 0, MaxEvents); ++Index)
+			{
+				const FEventRow& Event = Data.Events[Index];
+				if (Event.bActive && Event.Day == 1 && Event.Hour <= HourOf(Custody.Minute) && Index != Data.Calendar[static_cast<int>(ECalendar::HomeAgain)])
+				{
+					Add(Custody, OutEvents, EEventType::Calendar).Index = Index;
+				}
+			}
 		}
 		else
 		{
@@ -1259,8 +1434,7 @@ namespace CustodySim
 		}
 		if (Custody.Phase == EPhase::InsideCounty)
 		{
-			SentenceServed(Custody, OutEvents);
-			ComeHome(Custody, Data, OutEvents);
+			LeaveCounty(Custody, Data, OutEvents);
 			return EResult::Done;
 		}
 		return EResult::NotNow;
@@ -1353,8 +1527,9 @@ namespace CustodySim
 		}
 		if (Custody.Phase != EPhase::OnBail)
 		{
-			// No judge is looking any more, so all that's left is a day's pay.
-			const bool bOffered = Custody.Phase == EPhase::ServingAtHome || (Custody.Phase == EPhase::Free && DayOf(Custody.Minute) <= Custody.DayWorkUntil);
+			// No judge is looking any more, so all that's left is a day's pay for somebody who needs it.
+			const bool bOffered = (Custody.Phase == EPhase::ServingAtHome || Custody.Phase == EPhase::Free) && DayOf(Custody.Minute) <= Custody.DayWorkUntil
+				&& !RuleApplies(Custody, Data, ERule::StayHome) && Cash < Data.Rules.BrokeBelow;
 			return bOffered && Row->Pays > 0 ? Spend(Custody, Data, Row->Appointments, Row->Cost, Row->Pays, Cash) : EResult::NotNow;
 		}
 		int* Done = Custody.Docket.WorkDone;
@@ -1728,15 +1903,12 @@ namespace CustodySim
 			return EResult::NotEnoughMoney;
 		}
 		Cash -= Pays;
+		Custody.FineLate = LateOf(Custody);
+		const FCents Late = Pays < Custody.FineLate ? Pays : Custody.FineLate;
 		Custody.FineOwed -= Pays;
-		Custody.FinePaid += Pays;
-		if (Custody.FineOwed == 0)
-		{
-			Custody.FinePart = 0;
-			Custody.FinePaid = 0;
-			Custody.FineDueAt = 0;
-			Add(Custody, OutEvents, EEventType::FinePaid);
-		}
+		Custody.FineLate -= Late;
+		Custody.FinePaid += Pays - Late;
+		CloseIfPaid(Custody, OutEvents);
 		return EResult::Done;
 	}
 }

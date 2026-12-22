@@ -5,7 +5,7 @@ It reads the custody tables in Data/Custody plus the law, bill and gear tables, 
 answers four questions from docs/after-the-arrest.md:
 
   1. How long is it from the handcuffs to the street, the first time and later on?
-  2. Can a player with no money always get out, pay the rent and start again?
+  2. Can a player with no money always get out, pay the rent and start again, without the arrest paying them?
   3. How does each way of playing the week on bail end, for a few typical cases?
   4. How long is each sentence, in in-game days and real time on the full game's clock?
 
@@ -331,6 +331,9 @@ def main():
                     problems.append(f"{stage.stage}: severity {severity} with {priors} prior(s) has no free way out.")
     gear, rent = restart_cost(tables)
     pay = number(tables.rules, "OddJobPayUSD")
+    most = number(tables.work["OddJob"], "MaxTimes")
+    broke = number(tables.rules, "BrokeBelowUSD")
+    costs = number(tables.rules, "CourtCostsUSD")
     rows = []
     raid = CASES["First raid"]
     raid_bail = bail(tables, filed(tables, raid["file"]), 0)
@@ -338,25 +341,34 @@ def main():
         total, free = appointments(tables, route)
         row = tables.routes[route]
         now, then = (raid_bail * number(row, column) / 100 for column in ("PayNowPercent", "PayLaterPercent"))
-        rows.append([row["DisplayName"], f"${now:,.0f}", f"${then:,.0f}", f"{free} of {total}", f"${free * pay:,.0f}"])
+        rows.append([row["DisplayName"], f"${now:,.0f}", f"${then:,.0f}", f"{free} of {total}", f"${min(free, most) * pay:,.0f}"])
     out.append(f"A first raid's bail is ${raid_bail:,.0f}. A week's rent is ${rent:g} and one plant's gear, bought new, is ${gear:g}.")
     out.append("")
-    table(["Way out", "Pay now", "Pay before court", "Free appointments", "If all of them were day work"], rows)
+    table(["Way out", "Pay now", "Pay before court", "Free appointments", "The most day work pays"], rows)
     free = appointments(tables, "Supervised")[1]
     shifts = -(-(rent + gear) // pay)
     spots = int(number(tables.lawyers["PublicDefender"], "SpotsArgued"))
     if tables.routes["Supervised"]["MaxPriors"] == "0" or number(tables.routes["Supervised"], "MaxSeverity") < 3:
         problems.append("supervised release must take a first-timer with a serious charge (MaxSeverity 3, MaxPriors 1).")
+    if shifts > most:
+        problems.append(f"rent and new gear take {shifts:g} shifts, but OddJob's MaxTimes only allows {most:g}.")
+    if broke < rent + gear:
+        problems.append(f"BrokeBelowUSD is ${broke:g}, but rent and new gear cost ${rent + gear:g}, so day work or a collected "
+                        f"fine would stop a broke player short of a new start.")
+    if costs <= most * pay:
+        problems.append(f"CourtCostsUSD is ${costs:g} and day work on bail pays up to ${most * pay:g}, so an arrest could pay "
+                        f"a broke player more than it costs.")
     if shifts + spots > free:
         problems.append(f"a broke player on supervised release needs {shifts:g} shifts for rent and new gear and {spots} "
                         f"appointments for their lawyer, but only has {free}.")
-    after_stay = number(tables.rules, "GraceDaysAfterRelease") * number(tables.rules, "AppointmentsPerDay") * pay
+    # Day work after a case stops once a player has BrokeBelowUSD.
+    after_stay = min(number(tables.rules, "GraceDaysAfterRelease") * number(tables.rules, "AppointmentsPerDay"), -(-broke // pay)) * pay
     owed = number(tables.rules, "RentWeeksOwedAfterStay") * rent
     if owed + gear > after_stay:
         problems.append(f"after a stay in county a player owes ${owed:g} rent and needs ${gear:g} of gear, but can only earn "
                         f"${after_stay:g} before the landlord's grace runs out.")
     out.append(f"With nothing: {shifts:g} shifts cover the rent and new gear in the week on bail. After a stay in county, "
-               f"${after_stay:g} can be earned before the ${owed:g} rent is late.")
+               f"${after_stay:g} can be earned before the ${owed:g} rent is late. The court's ${costs:g} comes in parts and never takes the last ${broke:g}.")
     out.append("")
     if number(tables.work["OddJob"], "PaysUSD") != pay:
         problems.append("OddJob in DT_DefenseWork must pay OddJobPayUSD from DT_CustodyRules.")

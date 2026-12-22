@@ -70,7 +70,7 @@ namespace SaveSim
 		void DocketFields(TFields& Fields, TDocket& Docket, const FCustodyNames& Names)
 		{
 			auto& [CaseNumber, PriorArrests, ArrestedAt, GaveAway, ChargesBail, WorstCharge, Past, bGuessed, bGuessedRight, Answered,
-				bAskedForLawyer, bLied, Call, Explained, Route, Bail, Paid, StillToPay, FirstDay, CourtDay, bWentInside, bArrestedOnBail,
+				bAskedForLawyer, bLied, Call, Explained, Route, Bail, Paid, StillToPay, FromBank, FirstDay, CourtDay, bWentInside, bArrestedOnBail,
 				bMissedCourt, SpotSessions, WorkDone, bRentPaid, SeenAgain, bLieFound, bRuled, SmallEvent, SmallEventDay] = Docket;
 			Fields.Count(1, CaseNumber);
 			Fields.Count(2, PriorArrests);
@@ -121,6 +121,7 @@ namespace SaveSim
 			{
 				Small[Slot] = { SmallEvent[Slot], SmallEventDay[Slot] };
 			}
+			Fields.Cents(31, FromBank);
 			Fields.Slots(30, Small, [](const FSmallEventLine& Line) { return Line.Day > 0; }, [&Names](auto& Inner, auto& Line)
 			{
 				Inner.Row(1, Line.Event, Names.Events);
@@ -166,7 +167,7 @@ namespace SaveSim
 		void CustodyFields(TFields& Fields, TCustody& Custody, const FCustodyNames& Names)
 		{
 			auto& [Minute, RandomState, Phase, Convictions, bEverMissedCourt, Photo, Lawyer, Docket, Terms, Took, SlotsOnDay, SlotsUsed, DayWorkUntil,
-				Sentence, InsideUntil, FineOwed, FinePart, FinePaid, FineDueAt] = Custody;
+				RentWaitDays, bBeenHome, ToBank, Sentence, InsideUntil, FineOwed, FineLate, FinePart, FinePaid, FineDueAt] = Custody;
 			Fields.Must(1);
 			Fields.Minute(1, Minute);
 			Fields.Bits(2, RandomState);
@@ -187,6 +188,10 @@ namespace SaveSim
 			Fields.Cents(17, FinePart);
 			Fields.Cents(18, FinePaid);
 			Fields.Minute(19, FineDueAt);
+			Fields.Count(20, RentWaitDays);
+			Fields.Cents(21, ToBank);
+			Fields.Cents(22, FineLate);
+			Fields.Bool(23, bBeenHome);
 			if constexpr (TFields::bReading)
 			{
 				Lawyer = Lawyer < 0 ? 0 : Lawyer; // there's always the one everybody gets

@@ -1160,6 +1160,12 @@ TABLES = {
         "RentWeeksOwedAfterStay": ("int", 0, 1),  # the rent book holds one week at a time
         "FineParts": ("int", 1, 20),
         "DaysPerFinePart": ("int", 1, 31),
+        "CourtCostsUSD": MONEY,
+        "FineLateFeePercent": PERCENT,
+        "BrokeBelowUSD": MONEY,
+        "DayWorkDaysAfter": ("int", 0, 100),
+        "RegularBackDays": ("int", 0, 100),  # 0 means a regular an arrest scared off never comes back
+        "RegularBackTrustPercent": PERCENT,
         "PrisonMinutesPerYear": REAL_MINUTES,
         "PrisonMaxMinutes": REAL_MINUTES,
         "ParoleHearingAtPercent": PERCENT,

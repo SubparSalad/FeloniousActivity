@@ -18,6 +18,11 @@ namespace CustodySim
 		FPast Past;
 		std::copy(std::begin(Known.bHelps), std::end(Known.bHelps), std::begin(Past.bHelps));
 		Past.bHelps[static_cast<int>(EHelp::None)] = false;
+		// Somebody who owes you has a reason to want you gone. Somebody else's debt says nothing about them.
+		bool& bOwes = Past.bHelps[static_cast<int>(EHelp::CustomerOwes)]; // the story's flag is about Lenny
+		const bool bTalked = Known.Talked >= 0 && static_cast<size_t>(Known.Talked) < Setup.Customers.size();
+		bOwes = bTalked && ((bOwes && Setup.Customers[static_cast<size_t>(Known.Talked)].Name == AlwaysOffers)
+			|| (Setup.Trust.bEnabled && static_cast<size_t>(Known.Talked) < Economy.Regulars.size() && Economy.Regulars[static_cast<size_t>(Known.Talked)].Owed > 0));
 
 		bool bLoyal = false;
 		const size_t Customers = std::min(Setup.Customers.size(), Economy.Regulars.size());
@@ -37,8 +42,6 @@ namespace CustodySim
 			bLoyal = bLoyal || Level == EconomySim::ETrustLevel::Loyal;
 			const bool bOffers = Customer.Name == AlwaysOffers && Level != EconomySim::ETrustLevel::Wary;
 			Past.Speakers += Level == EconomySim::ETrustLevel::Loyal || bOffers ? 1 : 0;
-			// Somebody who owes you has a reason to want you gone.
-			Past.bHelps[static_cast<int>(EHelp::CustomerOwes)] = Past.bHelps[static_cast<int>(EHelp::CustomerOwes)] || (bRemembers && Economy.Regulars[Index].Owed > 0);
 		}
 
 		const bool bRentOnTime = !Economy.bEvicted && !Economy.Bills.empty()

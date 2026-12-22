@@ -10,6 +10,11 @@
 //      Bail and then Jail only takes what Jail takes beyond Bail.
 //   3. A stay inside (WhileAway): the regulars hold off, and rent doesn't run up. It's one
 //      week's rent however long you were gone, and there are days to earn it in.
+// Follow does 2 and 3, and the rest of what an event of the custody code means for the other
+// systems. Hand it every event.
+//
+// The regulars an arrest scares off come back one at a time (RegularBackDays), so a second
+// arrest costs as much as the first and still leaves somebody to sell to.
 //
 // Skills and the secure stash are never in it: ValidateCarryover refuses a table that takes
 // them. Rooms, cars, contacts, standing and turf have no model here yet, so the game reads
@@ -78,20 +83,33 @@ namespace CustodySim
 	// reason, whether there's a grow, a scale and a phone to find) and goes out with the
 	// product and the cash that were really found. Minute is now, because a stash that was just
 	// built is easier to find. Random is the search's own stream.
-	FLost SearchHome(const FHoldings& Has, const SkillSim::FCarryover& Carryover, CaseSim::FSearch& Search, FMinute Minute, CraftSim::FRandom& Random, FHeard& OutHeard);
+	FLost SearchHome(const FHoldings& Has, const FData& Data, const SkillSim::FCarryover& Carryover, CaseSim::FSearch& Search, FMinute Minute, CraftSim::FRandom& Random, FHeard& OutHeard);
 
 	// What an arrest or a stay inside takes: From and To of a Takes event.
-	FLost TakeFor(const FHoldings& Has, const SkillSim::FCarryover& Carryover, CaseSim::ECaught From, CaseSim::ECaught To, FHeard& OutHeard);
+	FLost TakeFor(const FHoldings& Has, const FData& Data, const SkillSim::FCarryover& Carryover, CaseSim::ECaught From, CaseSim::ECaught To, FHeard& OutHeard);
 
 	// The landlord was the one call: this bill (the rent's place in the setup) waits a few more days,
 	// and a late one is forgiven. Once, after MakeCall. Returns how many days, 0 if somebody else was called.
+	// If the player goes inside after all, WhileAway counts the days from the one they come home.
 	int RentWaits(const FHoldings& Has, const FCustody& Custody, const FData& Data, int Bill);
 
 	// The player won't be home before HomeDay. Call it when they go inside, with the day the
 	// events said, and again if a sentence makes it longer. In co-op, where the world never
 	// jumps, that is today. Everybody has heard, so nobody knocks at an empty room: open orders
-	// are off and nobody texts before that day.
-	void WhileAway(const FHoldings& Has, const FData& Data, int HomeDay);
+	// are off and nobody texts before that day. Once for each time they go in.
+	void WhileAway(const FHoldings& Has, const FCustody& Custody, const FData& Data, int HomeDay, int RentBill);
+
+	// The bills only: home on HomeDay, with the days of grace after it, and what was late is one
+	// week's rent. An arrest does this too, or rent that was late already would end the run in a cell.
+	void BillsWait(const FHoldings& Has, const FCustody& Custody, const FData& Data, int HomeDay, int RentBill);
+
+	// Home before the day WhileAway was given: the regulars hear about it.
+	void HomeEarly(const FHoldings& Has, int Expected);
+
+	// One event of the custody code, done to everything the player has. RentBill is the rent's place
+	// in the setup. Returns what it took, if anything.
+	FLost Follow(const FHoldings& Has, const FCustody& Custody, const FData& Data, const SkillSim::FCarryover& Carryover, const FEvent& Event,
+		int RentBill, FHeard& OutHeard);
 
 	// All the money the player can put down today, and a payment out of it (or money coming
 	// back, which goes in the jar). A lawyer, a court and a bail agent report big cash
@@ -102,8 +120,13 @@ namespace CustodySim
 
 	// The custody code works on one sum. Hand it the purse, then settle up with what it left:
 	//   FCents Purse = PurseOf(Has);
-	//   ChooseRoute(Custody, File, Data, Route, Helpers, Purse, Events);
-	//   Settle(Has, Purse, Signals);
-	// Settle before TakeFor, when one call did both.
-	void Settle(const FHoldings& Has, FCents Purse, LaunderingSim::FSignals& OutSignals);
+	//   PayFine(Custody, Amount, Purse, Events);
+	//   Settle(Has, Custody, Purse, Signals);
+	// Settle before Follow, when one call did both. Bail that was paid from the bank goes back there.
+	void Settle(const FHoldings& Has, FCustody& Custody, FCents Purse, LaunderingSim::FSignals& OutSignals);
+
+	// ChooseRoute with the player's own purse, settled, and a note of how much of it was clean.
+	// A friend's or the crew's money goes through ChooseRoute itself.
+	EResult PayWayOut(const FHoldings& Has, FCustody& Custody, const FFile& File, const FData& Data, int Route, const FHelpers& Helpers,
+		FEvents& OutEvents, LaunderingSim::FSignals& OutSignals);
 }

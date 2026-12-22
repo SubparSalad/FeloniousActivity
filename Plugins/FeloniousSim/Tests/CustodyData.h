@@ -153,6 +153,12 @@ namespace SimTest
 			Out.RentWeeksOwedAfterStay = Whole("RentWeeksOwedAfterStay");
 			Out.FineParts = Whole("FineParts");
 			Out.DaysPerFinePart = Whole("DaysPerFinePart");
+			Out.CourtCosts = Cents(Rules, Row, "CourtCostsUSD", Where);
+			Number("FineLateFeePercent", Out.FineLateFeePercent);
+			Out.BrokeBelow = Cents(Rules, Row, "BrokeBelowUSD", Where);
+			Out.DayWorkDaysAfter = Whole("DayWorkDaysAfter");
+			Out.RegularBackDays = Whole("RegularBackDays");
+			Number("RegularBackTrustPercent", Out.RegularBackTrustPercent);
 		}
 		if (!bFound)
 		{

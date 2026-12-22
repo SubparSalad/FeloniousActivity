@@ -182,6 +182,8 @@ Nothing is held up by these: the designs already follow the suggested answers. T
   - A first arrest can't reach prison
   - You can sell while on bail
   - Rent after a stay is one week
+  - The $300 in court costs, the late fee and the limits on day work
+  - Regulars come back
 - [The one-room demo's story](story/demo-story.md#decisions-for-the-director)
   - The fronted ounce
   - Is the ending too long?

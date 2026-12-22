@@ -2387,6 +2387,30 @@ struct FELONIOUSACTIVITY_API FCustodyRulesRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Custody")
 	int32 DaysPerFinePart = 7;
 
+	/** Dollars owed when any case ends, a dropped one too, on top of a fine and paid the same way. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Custody")
+	float CourtCostsUSD = 300.f;
+
+	/** Percent added to a part nobody paid. A week later it is taken at the door, down to BrokeBelowUSD. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Custody")
+	float FineLateFeePercent = 10.f;
+
+	/** With less than this in all, the player is broke: no collector takes any more, and there is day work after a case. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Custody")
+	float BrokeBelowUSD = 260.f;
+
+	/** In-game days after a case, or after coming home, that a broke player is offered day work. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Custody")
+	int32 DayWorkDaysAfter = 28;
+
+	/** In-game days between the regulars who come back after an arrest scared them off. 0: they never do. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Custody")
+	int32 RegularBackDays = 7;
+
+	/** How much they trust you when they come back, in percent of their StartingTrust. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Custody")
+	float RegularBackTrustPercent = 50.f;
+
 	/** Real minutes of play for each sentenced year. 0 while prison isn't built. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Custody")
 	float PrisonMinutesPerYear = 0.f;
