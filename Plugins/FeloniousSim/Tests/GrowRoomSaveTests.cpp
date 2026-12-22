@@ -185,6 +185,10 @@ namespace
 			std::advance(Remedy, (Hour / 60) % static_cast<int>(Rooms().Remedies.size()));
 			UseRemedy(Remedy->second, Closet.Room, &Closet.Plant[0], &Closet.Troubles[0], Air(), Problems());
 		}
+		if (Hour % 110 == 70)
+		{
+			BringIn(Closet.Room, EProblem::SpiderMites, 0.15f); // a gifted cutting that wasn't clean
+		}
 		const bool bLamp = Hour % HoursPerDay < 18;
 		FRoomGear Gear;
 		Gear.LampWatts = Hour % 200 < 100 ? 200.f : 75.f; // hot spells for mites, damp ones for mold

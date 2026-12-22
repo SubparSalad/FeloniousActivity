@@ -258,8 +258,10 @@ namespace RoadSim
 		Waiting,
 		Done,
 		Missed,  // they gave up
-		CalledOff
+		CalledOff,
+		Count
 	};
+	inline constexpr const char* DeliveryNames[static_cast<int>(EDelivery::Count)] = { "None", "Waiting", "Done", "Missed", "CalledOff" };
 
 	// An order someone wants brought to them. The order itself (who, how much, at what
 	// price) belongs to the selling model; this is when and whether you turned up.
@@ -281,8 +283,10 @@ namespace RoadSim
 		Window, // pulled over: the officer is walking up (OfficerArrives)
 		Why,    // each of these waits for Answer
 		Where,
-		Look
+		Look,
+		Count
 	};
+	inline constexpr const char* StepNames[static_cast<int>(EStep::Count)] = { "None", "Window", "Why", "Where", "Look" };
 
 	struct FStop
 	{
