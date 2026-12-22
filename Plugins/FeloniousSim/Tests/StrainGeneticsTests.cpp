@@ -813,6 +813,30 @@ SIM_TEST("genetics: a male left in the room seeds a flowering female: lighter bu
 	EXPECT_GT(LateSeeds, 0.f, "seeded late still gives a few");
 }
 
+SIM_TEST("genetics: the hour the pollen arrives, the buds look the same as the hour before, and they never outgrow a clean plant's")
+{
+	const FGeneticsRules& Rules = GeneticsRow("Demo");
+	const FRules& Plant = PlantRules("Demo");
+	const FPlantGenes MaleGenes = FirstSeed(MalesOf("QuietNeighbor"), Rules, 42, true);
+	FPlant Shedding = NewPlant(Plant);
+	Shedding.Stage = EStage::Flowering;
+	Shedding.FlowerProgress = 0.5f;
+
+	FPot Pot = ::Plant(FirstSeed(Line("RentParty"), Rules, 41, false), Plant);
+	GrowUntil(Pot, Rules, Plant, [](const FPot& Now) { return Now.Plant.Stage == EStage::Flowering && Now.Plant.FlowerProgress >= 0.7f; });
+	FPot Clean = Pot;
+	const FLook Before = LookOf(Pot.Plant, Express(Pot.Genes, Rules), Plant);
+	EXPECT_GT(Before.BudFill, 0.2f, "there are buds to look at");
+	EXPECT_TRUE(Pollinate(Pot.Genes, Pot.Plant, MaleGenes, Shedding, Rules), "pollen reaches a flowering female");
+	EXPECT_NEAR(LookOf(Pot.Plant, Express(Pot.Genes, Rules), Plant).BudFill, Before.BudFill, 0.001, "pollen doesn't swell the buds on the spot");
+
+	GrowUntil(Pot, Rules, Plant, IsRipe);
+	GrowUntil(Clean, Rules, Plant, IsRipe);
+	const FLook Seeded = LookOf(Pot.Plant, Express(Pot.Genes, Rules), Plant);
+	EXPECT_GT(Seeded.BudFill, Before.BudFill, "they do keep growing");
+	EXPECT_LT(Seeded.BudFill, LookOf(Clean.Plant, Express(Clean.Genes, Rules), Plant).BudFill, "but stay smaller than on a plant with no seeds");
+}
+
 SIM_TEST("genetics: pollen only works on a flowering female that isn't ripe, from a plant that is shedding")
 {
 	const FGeneticsRules& Rules = GeneticsRow("Demo");
