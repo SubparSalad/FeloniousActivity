@@ -615,6 +615,24 @@ class GearThatWears(Workshop):
         self.assert_says("Row Clean_TrimKit, column Xp", "Gear.Repaired", count=1)
 
 
+class TrashThatTalks(Workshop):
+    """The heat an item raises in the building's bin."""
+
+    ITEMS = "Crafting/DT_CraftItems.csv"
+
+    def test_a_heat_event_that_isnt_one(self):
+        self.set_cell(self.ITEMS, "TrimWaste", "HeatIfBinned", "GrowWasteInTrsh")
+        self.assert_says("Row TrimWaste, column HeatIfBinned", "GrowWasteInTrash", count=1)
+
+    def test_a_weighed_item(self):
+        self.set_cell(self.ITEMS, "Buds", "HeatIfBinned", "GrowWasteInTrash")
+        self.assert_says("Row Buds, column HeatIfBinned", "every gram", "Put None", count=1)
+
+    def test_a_pile_of_cash(self):
+        self.set_cell(self.ITEMS, "LooseCash", "HeatIfBinned", "GrowWasteInTrash")
+        self.assert_says("Row LooseCash, column HeatIfBinned", "every dollar", "Put None", count=1)
+
+
 class ThingsYouBuild(Workshop):
     """Something the player builds needs a recipe that makes it, and no shop sells it."""
 
