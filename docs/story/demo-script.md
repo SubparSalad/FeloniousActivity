@@ -10,7 +10,7 @@ Every line of dialogue in the one-room demo. **v1** to **v6** say which version 
 | v2 | 84 | 80 |
 | v3 | 190 | 493 |
 | v4 | 34 | 11 |
-| v5 | 20 | 25 |
+| v5 | 21 | 31 |
 | v6 | 46 | 0 |
 
 ## Cast
@@ -1158,6 +1158,15 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 **Mr. Pruitt:** TO WHOEVER PUT PLANT CLIPPINGS IN THE BIN: THIS BUILDING DOES NOT HAVE A GARDEN. -MGMT
 
 **Ash:** Trash is the one thing anybody in the building is allowed to look through.
+
+
+### Notice_Foil
+
+*v5 · a thought, shown as a subtitle · on `Heat.Noticed.FoilWindowHour`*
+
+> *The first daylight hour the window has foil over it. Taking it down stops it; so do blackout curtains, which look like curtains.*
+
+**Ash:** The foil shines in the daylight. Every other window on this street has a curtain in it.
 
 
 ### Pruitt_NiceThings
@@ -3782,6 +3791,10 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 - Evening. We had a call about a smoke alarm up here. Everything all right?
 
+**CallAbout_FoilWindowHour** · at the door · v5
+
+- Evening. Somebody called about a window with foil on it, all day long. You work nights, or does something in there?
+
 **KnockAgain** · at the door · v2  
 *Second and later knocks, through the door. The hide timer starts on the knock, and the door's own buttons stay quiet or open on the chain.*
 
@@ -3867,6 +3880,10 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 - Hello, dear. I heard your smoke alarm. I'm not here about the smoke. I'm here because I've never once seen you eat.
 
+**Comment_FoilWindowHour** · at the door · v5
+
+- Hello, dear. I saw your window from the bus stop. Foil is for leftovers. Curtains are for windows. People will think you've got one or the other mixed up.
+
 **Comment_SaleAtDoor** · paper note · v2
 
 - 4B. Your visitors never stay long. In and out, like the mail. I would know. I was the mail. - D.
@@ -3890,6 +3907,10 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **Comment_SmokeAlarm** · paper note · v5
 
 - 4B. Your smoke alarm went off at {Time}. I banged on the wall. You may have heard. The whole floor did. - D.
+
+**Comment_FoilWindowHour** · paper note · v5
+
+- 4B. The sun came off your window and hit me at the bus stop. I carried mail past a lot of foil windows. None of them were kitchens. - D.
 
 **Comment_ExtraVisitor** · paper note · v2
 
@@ -4053,6 +4074,14 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **Inspect_Ledger** · looking at something · v5
 
 - Who owes what. Useful. Also exactly the kind of notebook that ends up in a courtroom.
+
+**Inspect_Window_Foil** · looking at something · v5
+
+- No light gets out. No light gets in. From the street it must look like a baked potato.
+
+**Inspect_Exhaust_FanBox** · looking at something · v5
+
+- Homemade. It sounds homemade.
 
 **PatrolOutside** · a thought, shown as a subtitle · v2
 
@@ -4284,6 +4313,10 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **GaveAway_SmokeAlarm** · end card · v5
 
 - The smoke alarm. A burnt dinner brings the whole floor into the hallway, and everyone looks at your door.
+
+**GaveAway_FoilWindowHour** · end card · v5
+
+- The foil. It kept the light in and told the whole street there was light to keep in.
 
 **Summary_FirstDay** · end-of-day summary · v1
 
