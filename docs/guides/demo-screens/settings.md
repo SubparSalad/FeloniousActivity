@@ -10,7 +10,7 @@ Four tabs and one kind of row. The 21 settings come from a table, so you build o
 
 Paste this with the week's prompt:
 
-> WBP_Settings's parent is a C++ child of FAScreen. Find its pieces, and WBP_SettingRow's, by the ★ names in docs/guides/demo-screens/settings.md with BindWidget. In a row, a Slider shows Bar and hides Less and More; a Choice or a Switch does the opposite; Value shows for all. The row that has the focus gets an amber outline 4 wide on RowFrame, and its Help line shows. Left and right change the row. The open tab has Chosen on. KeepSettings is the 10-second question, with undo on No and its words from the Settings_ rows of DT_ScreenText. Read Text size from the settings save in FAText now, and update every open WBP_Text when it changes. At Largest, keep only one caption box on screen.
+> WBP_Settings's parent is a C++ child of FAScreen. Find its pieces, and WBP_SettingRow's, by the ★ names in docs/guides/demo-screens/settings.md with BindWidget. In a row, a Slider shows Bar and hides Less and More; a Choice or a Switch does the opposite; Value shows for all. The row that has the focus gets an amber outline 4 wide on RowFrame, and its Help line shows. Left and right change the row. The open tab has Chosen on. Value's words are the option's DisplayName for a Choice, the rows Settings_On and Settings_Off for a Switch, and for a Slider Settings_Times, Settings_Degrees or As Percent, by its Unit. A screen size is plain digits, with no comma in 3440. KeepSettings is the 10-second question, with undo on No and its words from the Settings_ rows of DT_ScreenText. Read Text size from the settings save in FAText now, and update every open WBP_Text when it changes. At Largest, keep only one caption box on screen.
 
 When Claude is done, close the editor, run `bash Tools/build-editor.sh`, and open it again with `bash Tools/open-editor.sh`. Its new parents show up only then.
 
@@ -47,7 +47,7 @@ Give `Bar` the colors of [the price slider](price.md#the-slider).
 | 9 | WBP_Button | `Tabs` | `TabSound` ★ | **Padding** Bottom 14<br>**Label** `Sound` |
 | 10 | WBP_Button | `Tabs` | `TabDisplay` ★ | **Padding** Bottom 14<br>**Label** `Display` |
 | 11 | WBP_Button | `Tabs` | `TabCaptions` ★ | **Padding** Bottom 24<br>**Label** `Captions` |
-| 12 | WBP_KeyHint | `Tabs` | `KeyTabs` | **Key** `Q E`<br>**Pad Key** `LB RB`<br>**Words** `Switch tab` |
+| 12 | WBP_KeyHint | `Tabs` | `KeyTabs` | **Key** `Q E`<br>**Pad Key** `LB RB`<br>**Words** `Switch tab`<br>**Wrap At** 150 |
 | 13 | Vertical Box | `Columns` | `Right` | **Size** Fill |
 | 14 | Scroll Box | `Right` | `SettingRows` ★ | **Size** Fill<br>**Scroll When Focus Changes** Instant Scroll<br>Leave it empty. Claude's code adds a `WBP_SettingRow` for each setting |
 | 15 | WBP_Text | `Right` | `Help` ★ | **Padding** Top 16, Bottom 20<br>**Line** `How fast the view turns when you move the mouse.`<br>**Color** Quiet<br>tick **Wrap** |

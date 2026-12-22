@@ -10,7 +10,7 @@ What you see after sleeping: a line about the day, the money, the product, and t
 
 Paste this with the week's prompt:
 
-> WBP_DaySummary's parent is a C++ child of FAScreen with Can Close off and First Focus WakeUp. Find its pieces, and WBP_DayDot's, by the ★ names in docs/guides/demo-screens/end-of-the-day.md with BindWidget. The number rows are WBP_InfoRows. Fill WeekDots with seven WBP_DayDots, 8 apart: a ring on today, the amber dot with a $ on rent day. WakeUp can't be pressed until Saved shows, and gets the focus again at that moment, so Enter and Space work: a button that was switched off when the screen opened may not have taken it.
+> WBP_DaySummary's parent is a C++ child of FAScreen with Can Close off and First Focus WakeUp. Find its pieces, and WBP_DayDot's, by the ★ names in docs/guides/demo-screens/end-of-the-day.md with BindWidget. The number rows are WBP_InfoRows, filled from the Summary_ and Weight_Grams rows of DT_ScreenText. Fill WeekDots with seven WBP_DayDots, 8 apart: a ring on today, the amber dot with a $ on rent day. WakeUp can't be pressed until the night's save has been tried. If it worked, Saved shows as it is. If it didn't, Saved shows the row of DT_ScreenText that the server's Get Problem Row names, in Bad instead of Good, on both players' screens. Either way WakeUp works from that moment, because a full disk must never lock a player in, and it gets the focus again, so Enter and Space work: a button that was switched off when the screen opened may not have taken it.
 
 Each line of numbers is one [WBP_InfoRow](shared-pieces.md#part-7-wbp_inforow).
 
@@ -61,7 +61,7 @@ A circle is a rounded box with **Rounding Type** on **Half Height Radius**. That
 | 24 | WBP_InfoRow | `ProductRows` | `Orders` ★ | **Padding** Bottom 14<br>**Label** `Orders`<br>**Value** `3` |
 | 25 | WBP_InfoRow | `ProductRows` | `CustomersLost` ★ | **Padding** Bottom 14<br>**Label** `Customers lost`<br>**Value** `1` |
 | 26 | Horizontal Box | `Rows` | `Bottom` | **Padding** Top 24 |
-| 27 | WBP_Text | `Bottom` | `Saved` ★ | **Size** Fill<br>**Vertical Alignment** Center<br>**Line** `✓ Saved`<br>**Color** Good<br>tick **Bold**<br>**Visibility** Hidden |
+| 27 | WBP_Text | `Bottom` | `Saved` ★ | **Size** Fill<br>**Vertical Alignment** Center<br>**Line** `✓ Saved`<br>**Color** Good<br>tick **Bold**<br>tick **Wrap**<br>**Visibility** Hidden<br>Claude's code writes what's wrong here, in red, when the night couldn't be saved |
 | 28 | WBP_Button | `Bottom` | `WakeUp` ★ | **Padding** Right 20<br>**Label** `Wake up` |
 | 29 | WBP_Button | `Bottom` | `SaveAndQuit` ★ | **Label** `Save and quit` |
 
@@ -87,7 +87,8 @@ With [the icons](../../ui/icons.md#import-them) imported: an **Image** with `T_I
 | Numbers stick to the labels | **Size** Fill on `LabelText`, inside `WBP_InfoRow` |
 | The buttons are in the middle of the screen | `Card` needs **Size** Fill |
 | The dots are squares | **Rounding Type** in `WBP_DayDot` |
-| Wake up is grey for good | It waits for the save. Look for `Save:` in the Output Log |
+| Wake up is grey for good | It waits for the save to be tried, and has to work after a failed one too. Look for `Save:` in the Output Log and tell Claude what it says |
+| Red words where *Saved* should be | The night wasn't saved, and the words say why. Wake up still works. Make room on the disk, or close whatever has the save open, and the next change is saved again |
 | Enter does nothing, but a click on **Wake up** works | The button was switched off when the screen gave it the focus. Tell Claude to give it the focus again when *Saved* shows |
 
 **Done when** [the week's list](../build-weeks/weeks-19-22.md#weeks-20-and-21-end-the-day-summary-sleep-and-save) passes.

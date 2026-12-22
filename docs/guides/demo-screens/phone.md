@@ -10,7 +10,7 @@ The phone you pick up from the table: its clock, its texts and an order to accep
 
 Paste this with the week's prompt:
 
-> WBP_Phone's parent is a C++ child of FAScreen with Right Click Closes on and IMC_Phone as its mapping context. The phone is five widgets: WBP_Phone, WBP_PhoneHome, WBP_PhoneThread, WBP_PhoneBubble and WBP_OrderCard. Find their pieces by the ★ names in docs/guides/demo-screens/phone.md with BindWidget, and leave their layout to me. Fill Bubbles with WBP_PhoneBubble and OtherThreads with WBP_Button. Esc, B, right click and the Back button go from a thread to the home page, and from the home page they put the phone down. When a thread opens with a waiting order, scroll to the order card and focus Accept. Handle the right mouse button in On Mouse Button Down.
+> WBP_Phone's parent is a C++ child of FAScreen with Right Click Closes on and IMC_Phone as its mapping context. The phone is five widgets: WBP_Phone, WBP_PhoneHome, WBP_PhoneThread, WBP_PhoneBubble and WBP_OrderCard. Find their pieces by the ★ names in docs/guides/demo-screens/phone.md with BindWidget, and leave their layout to me. Fill Bubbles with WBP_PhoneBubble and OtherThreads with WBP_Button. Esc, B, right click and the Back button go from a thread to the home page, and from the home page they put the phone down. When a thread opens with a waiting order, scroll to the order card and focus Accept. Handle the right mouse button in On Mouse Button Down. Fill every line from the Phone_, Order_ and Clock_ rows of DT_ScreenText, with the money, time and weight helper from docs/translation.md.
 
 Build the small ones first: the big one is made of them. Open each if Claude already made it, or [make it](widget-editor-basics.md#make-a-widget) in `UI/` with the parent Claude named.
 
@@ -23,10 +23,10 @@ One text message.
 | # | Drag this | Onto | Name it | Then set |
 | --- | --- | --- | --- | --- |
 | 1 | Vertical Box | the empty **Hierarchy** | `Stack` | Nothing |
-| 2 | WBP_Text | `Stack` | `When` ★ | **Padding** Bottom 8<br>**Horizontal Alignment** Center<br>**Line** `Today 7:41 PM`<br>**Role** Small<br>**Color** Faint |
+| 2 | WBP_Text | `Stack` | `When` ★ | **Padding** Bottom 8<br>**Line** `Today 7:41 PM`<br>**Role** Small<br>**Color** Faint<br>tick **Wrap**<br>**Align** Center |
 | 3 | Border | `Stack` | `Bubble` | rounded box: color `#2a2e35`, corners 22<br>content **Padding** Left 20, Top 14, Right 20, Bottom 14 |
 | 4 | WBP_Text | `Bubble` | `Words` ★ | **Line** `Good evening. A quarter of the Kevin please, around 8 p.m. Same knock. I've been practicing the knock - Lenny`<br>tick **Wrap** |
-| 5 | WBP_Text | `Stack` | `Ending` ★ | **Padding** Top 6<br>**Horizontal Alignment** Right<br>**Line** `Declined`<br>**Role** Small<br>**Color** Faint<br>**Visibility** Collapsed |
+| 5 | WBP_Text | `Stack` | `Ending` ★ | **Padding** Top 6<br>**Line** `Declined`<br>**Role** Small<br>**Color** Faint<br>tick **Wrap**<br>**Align** Right<br>**Visibility** Collapsed |
 
 `Words` wraps at the edge of the phone by itself, and the bubble grows downwards. It has no height anywhere in the table, and that's on purpose.
 
@@ -54,8 +54,8 @@ Mr. Pruitt writes in capitals, on what looks like a typewriter. In week 19, ask 
 | # | Drag this | Onto | Name it | Then set |
 | --- | --- | --- | --- | --- |
 | 1 | Scroll Box | the empty **Hierarchy** | `Page` | **Scroll When Focus Changes** Instant Scroll |
-| 2 | WBP_Text | `Page` | `BigTime` ★ | **Padding** Top 24<br>**Horizontal Alignment** Center<br>**Line** `7:42`<br>**Big** 72 |
-| 3 | WBP_Text | `Page` | `LongDay` ★ | **Padding** Bottom 24<br>**Horizontal Alignment** Center<br>**Line** `Thursday · Day 4`<br>**Color** Quiet |
+| 2 | WBP_Text | `Page` | `BigTime` ★ | **Padding** Top 24<br>**Horizontal Alignment** Center<br>**Line** `7:42 PM`<br>**Big** 72 |
+| 3 | WBP_Text | `Page` | `LongDay` ★ | **Padding** Bottom 24<br>**Line** `Thursday · Day 4`<br>**Color** Quiet<br>tick **Wrap**<br>**Align** Center |
 | 4 | WBP_Button | `Page` | `Newest` ★ | **Padding** Bottom 24<br>**Label** `Lenny · now`<br>**Sub Label** `Good evening. A quarter of the...` |
 | 5 | Overlay | `Page` | `TextsSpot` | **Padding** Bottom 12 |
 | 6 | WBP_Button | `TextsSpot` | `TextsApp` ★ | **Horizontal Alignment** Fill<br>**Label** `Texts` |
@@ -94,13 +94,13 @@ Mr. Pruitt writes in capitals, on what looks like a typewriter. In week 19, ask 
 | 5 | Border | `Case` | `Glass` | rounded box: color `#1a1d23`, corners 42<br>content **Padding** Left 30, Top 26, Right 30, Bottom 22 |
 | 6 | Vertical Box | `Glass` | `Rows` | Nothing |
 | 7 | Horizontal Box | `Rows` | `StatusBar` | **Padding** Bottom 16 |
-| 8 | WBP_Text | `StatusBar` | `Time` ★ | **Size** Fill<br>**Line** `7:42 PM`<br>**Role** Small<br>tick **Bold** |
-| 9 | WBP_Text | `StatusBar` | `ShortDay` ★ | **Line** `Thu · Day 4`<br>**Role** Small<br>**Color** Quiet |
+| 8 | WBP_Text | `StatusBar` | `Time` ★ | **Line** `7:42 PM`<br>**Role** Small<br>tick **Bold** |
+| 9 | WBP_Text | `StatusBar` | `ShortDay` ★ | **Padding** Left 16<br>**Size** Fill<br>**Line** `Thu · Day 4`<br>**Role** Small<br>**Color** Quiet<br>tick **Wrap**<br>**Align** Right |
 | 10 | Widget Switcher | `Rows` | `Pages` ★ | **Size** Fill<br>Its three pages are the next step |
 | 11 | Image | `Rows` | `FootLine` | **Padding** Top 14, Bottom 12<br>flat color `#2a2e35`<br>**Image Size** X 32, Y 2 |
 | 12 | Wrap Box | `Rows` | `Keys` | **Inner Slot Padding** X 28, Y 8 |
 | 13 | WBP_KeyHint | `Keys` | `KeyBack` | **Key** `Esc`<br>**Pad Key** `B`<br>**Words** `Back` |
-| 14 | WBP_KeyHint | `Keys` | `KeyChoose` | **Key** `Click`<br>**Pad Key** `A`<br>**Words** `Choose` |
+| 14 | WBP_KeyHint | `Keys` | `KeyChoose` | **Key** `LMB`<br>**Pad Key** `A`<br>**Words** `Choose` |
 
 Two boxes make the phone's body: `Case` is the black edge, `Glass` the screen inside it.
 

@@ -116,13 +116,30 @@ namespace SaveSim
 		virtual bool Remove(const std::string& Name) = 0;
 	};
 
-	// What happened during a load, for the log and for the game to show.
+	// What is wrong with the save right now, for the title screen and the pause menu to say.
+	// The words are rows of Data/UI/DT_ScreenText.csv, so they can be translated and changed
+	// without touching the code. ProblemRow gives the row's name.
+	enum class ESaveProblem : std::uint8_t
+	{
+		None,
+		NewerVersion,  // a newer version of the game made the save
+		CantRead,      // a save file is there but can't be read, or deleted for a new run, right now
+		Damaged,       // the files are damaged, with no good copy among them
+		CantWrite,     // the last change isn't on the disk: it's full, or the folder can't be written
+		OpenElsewhere, // another copy of the game has opened the save since
+		Count
+	};
+
+	// The row of DT_ScreenText that says it, such as "Save_Damaged". Empty for None.
+	const char* ProblemRow(ESaveProblem Problem);
+
+	// What happened during a load, for the log.
 	struct FLoadReport
 	{
 		bool bFoundSave = false;    // there was a save to load
 		bool bLoaded = false;       // the game can use what was loaded (or start fresh, if there was none)
 		bool bCanWrite = false;     // later changes will be saved
-		std::string Problem;        // why the save couldn't be loaded or written, in plain words
+		std::string Problem;        // why the save couldn't be loaded or written, in English for the log. Players read ProblemRow's words
 		std::vector<std::string> Notes; // anything repaired along the way, such as a cut-off last record
 		std::string SnapshotFile;   // which snapshot file the save came from
 		std::uint64_t SnapshotSequence = 0;
@@ -139,7 +156,8 @@ namespace SaveSim
 		FSaveStore(IStorage& InStorage, std::string InSlot);
 
 		// Checks the loaded sections before anything is written, such as
-		// SaveSim::CheckVersions. Returns false with a message to refuse the save.
+		// SaveSim::CheckVersions. Returns false with a message to refuse the save, which it
+		// does for one reason only: a newer version of the game made it.
 		using FSectionCheck = bool (*)(const FSections& Sections, std::string& OutProblem);
 
 		// Reads the save from disk, repairs what it safely can, and tidies the files.
@@ -153,6 +171,11 @@ namespace SaveSim
 		// True once another copy of the game has opened this save since this one did. This
 		// copy then stops saving, so it can't write its older state over the other copy's.
 		bool OpenedElsewhere() const { return bOpenedElsewhere; }
+
+		// What the player should be told now. CantWrite clears by itself: a change that couldn't be
+		// written is tried again with the next one, and once that works nothing is wrong. The others
+		// stay until DeleteSave works or the game starts again.
+		ESaveProblem Problem() const;
 
 		// A section, or nullptr if the save has none.
 		const FSection* Find(std::uint16_t Type, const std::string& Key) const;
@@ -213,6 +236,7 @@ namespace SaveSim
 		std::uint64_t OwnerNumber = 0;      // this store's own number in the owner file
 		bool bOwnsSave = false;             // this store has written its number to the owner file
 		bool bOpenedElsewhere = false;
+		ESaveProblem WhyNoWriting = ESaveProblem::None; // why the save is closed to changes, while bCanWrite is false
 	};
 
 	// ---- The file layout, open for the tests and for tools ----
