@@ -4,7 +4,7 @@
 
 **Status:** none of this is in the game yet. How the phone decides what to send is in [the phone](phone.md). The texts that belong to the story are in [the demo script](demo-script.md).
 
-114 messages, 78 of them in the demo. **Bold** is something the player can answer. Not answering is always fine.
+119 messages, 76 of them in the demo. **Bold** is something the player can answer. Not answering is always fine.
 
 ## People you know
 
@@ -42,13 +42,12 @@ Long, polite and careful. Describes exactly what happened, in order. Every text 
 
 - (voicemail) Hello, this is Lenny. I'm calling to ask if I left my hat at your door. It's brown. It's a hat.
 - (voicemail) ...I've found it. It's on me. I'll stay on the line a minute, in case you were worried.
-- (voicemail) Okay. That was the hat. Goodbye.
 
 **Chili** · only if `Customer.Lenny.Loyal`
 
 - I made a chili for one and it came out for nine. I've eaten it for four days. I'm telling you because you'd understand a job that got too big - Lenny
 
-**Smell** · useful · the same day as `SmellLeak`: smell in the hallway
+**Smell** · useful · the same day as `SmellLeak`: smell in the hallway · only if they came by that day · not once you own `Exhaust_FilterKit`
 
 *The smell has reached the stairs. A fan with a filter fixes it (Exhaust_FilterKit).*
 
@@ -68,7 +67,7 @@ Fast, short, several in a row. One thought in each bubble. yo, W, say less. Neve
   - **Did they tip?**
     - he gave me the receipt
 
-**Seat** · from day 8
+**Seat**
 
 - somebody stole my bike seat. just the seat
 - so i guess i stand now
@@ -76,11 +75,6 @@ Fast, short, several in a row. One thought in each bubble. yo, W, say less. Neve
     - it's ok. i can see further
   - **Good for your legs**
     - i'm gonna be so tall
-
-**SeatFound** · some days after Seat
-
-- update. found my seat. it was on another bike
-- i took it back and i left him a note. it says "how was it"
 
 **RobotWaved**
 
@@ -108,10 +102,10 @@ Fast, short, several in a row. One thought in each bubble. yo, W, say less. Neve
 
 *Kai likes a fruity, herbal smell (PreferredScent in DT_Customers), so he'll be happiest with that kind of bag.*
 
-- stood in the candy aisle at sunup for like ten minutes. just breathing
+- stood in the candy aisle at the corner store for like ten minutes. just breathing
 - fruit, and then something like tea. if anybody grew that i'd never shut up about it
 
-**Window** · useful · the same day as `LightLeakHour`: grow light seen from the street
+**Window** · useful · the same day as `LightLeakHour`: grow light seen from the street · not once you own `Curtains_Blackout`
 
 *The lamp shows from the street at night. A blackout curtain hides it (Curtains_Blackout).*
 
@@ -119,7 +113,7 @@ Fast, short, several in a row. One thought in each bubble. yo, W, say less. Neve
 - i can see it from the bus stop. it looks like a nightclub for one person
 - they make curtains. just saying. they make so many curtains
 
-**Line** · useful · the same day as `ExtraVisitor`: too many visitors
+**Line** · useful · the same day as `ExtraVisitor`: too many visitors · only if they came by that day
 
 *Too many people came to the door today. Tell somebody tomorrow instead.*
 
@@ -149,8 +143,8 @@ Full sentences and exact numbers. Compliments sound like findings. Never: uses a
 
 **Disregard**
 
-- Please disregard my last message.
-- There wasn't one. I wanted to know if you read these.
+- Please disregard my next message.
+- This is it. I wanted to know if you read these.
   - **I read them**
     - Good. Most people skim.
   - **You could have just asked**
@@ -168,10 +162,10 @@ Full sentences and exact numbers. Compliments sound like findings. Never: uses a
 
 *Nadia likes an earthy, pine smell (PreferredScent in DT_Customers), so she'll be happiest with that kind of bag.*
 
-- I was out of the city this weekend, in the pines. Wet earth, no telephones. It smelled like nothing was anybody's fault.
+- I was out of the city for a day, in the pines. Wet earth, no telephones. It smelled like nothing was anybody's fault.
 - I'd like more things to smell like that. This isn't an order.
 
-**Stairs** · useful · the same day as `VisitorAtNight`: a visitor late at night
+**Stairs** · useful · the same day as `VisitorAtNight`: a visitor late at night · not if it was somebody they sent
 
 *People coming late at night get noticed. Give them an earlier time.*
 
@@ -196,7 +190,7 @@ Starts with Hi. Apologizes for texting, then says something lovely by accident. 
 
 **Shoe** · at night · from day 10
 
-- Hi. Somebody left one shoe at the bar last week, and nobody's come back for it. I've put it up with the good glasses.
+- Hi. Somebody left one shoe at the bar the other night, and nobody's come back for it. I've put it up with the good glasses.
 - People ask about it now. I've started saying it was here when we opened.
 
 **Twenties** · useful · the day after `Story.Stranger.Coming`
@@ -239,7 +233,7 @@ Short and flat. States a thing, then takes half of it back. Numbered rules. Neve
 - that number of yours had somebody before you. people are going to ask for him
 - be nice and be boring. you never know who's just checking if anybody's in
 
-**Leaves** · useful · the same day as `GrowWasteInTrash`: grow waste in the trash
+**Leaves** · useful · the day after `GrowWasteInTrash`: grow waste in the trash
 
 *Trimmings in the building's bin get noticed. Keep them out of it.*
 
@@ -295,7 +289,7 @@ Dry, warm, whole sentences. Whatever it is, it's a tomato. Never: asks what a la
 **Toolbox** · from day 7
 
 - A man with a toolbox bought one bag of soil today and asked how you're doing. I said I don't discuss tomatoes.
-- He said good. Then he said it again, quieter. I thought you'd like to know somebody asked.
+- He said good. Then he asked after the fern, too. I thought you'd like to know somebody asked.
 
 **Show**
 
@@ -305,7 +299,7 @@ Dry, warm, whole sentences. Whatever it is, it's a tomato. Never: asks what a la
 
 Hey hey! Every text has a question in it, and the second question is the real one. Never: lets a silence sit, or says what he does for a living.
 
-**HowMany**
+**HowMany** · only if `Story.Stranger.Coming`
 
 - Hey hey! Quick one. How many people live in your building, would you say? No reason!
   - **Why, Tobes?**
@@ -313,7 +307,7 @@ Hey hey! Every text has a question in it, and the second question is the real on
   - **Four hundred**
     - Four HUNDRED? In there? Wow. Which floor's the quietest?
 
-**Podcast**
+**Podcast** · only if `Story.Stranger.Coming`
 
 - Hey hey! I'm starting a podcast about regular people with regular jobs. What's your regular job?
   - **I'm between podcasts**
@@ -364,19 +358,15 @@ Capitals, no question marks, signed. Bad news first. He never wastes a word on b
 
 - TO ALL UNITS: SOMEBODY TOOK THE BULB ON THREE. I KNOW WHO. I'M GIVING THEM TIME TO THINK, IN THE DARK. -MGMT
 
-**LawsuitOut** · a notice
+**Lawsuit** · a notice
 
-- TO ALL UNITS: LAWSUIT GOT OUT. HE'S THE SIZE OF A LOAF OF BREAD AND ANSWERS TO NOTHING. -MGMT
-
-**LawsuitFound** · a notice · some days after LawsuitOut
-
-- LAWSUIT IS FOUND. HE WAS IN 2A. HE HAD BEEN FED. NOBODY FEEDS HIM BUT ME. -MGMT
+- LAWSUIT GOT OUT LAST NIGHT. HE WAS IN 2A. HE HAD BEEN FED. NOBODY FEEDS HIM BUT ME. -MGMT
 
 **Meeting** · a notice
 
 - TO ALL UNITS: THERE WAS A TENANTS' MEETING LAST NIGHT. NOBODY CAME. I'M TAKING THAT AS A YES. -MGMT
 
-**Hum** · useful · the same day as `NoiseHour`: fans running at night · in the morning
+**Hum** · useful · the day after `NoiseHour`: fans running at night · in the morning
 
 *The neighbors can hear a fan at night. Turn it off then, or get a quieter one.*
 
@@ -404,13 +394,11 @@ Reassuring in a way that isn't. Never: blames itself.
 
 **NotUs** · a notice · the same day as `Power.Outage`
 
-*It's the whole street, so there's nothing in the room to fix.*
-
 - Corvale Power and Light: We've had no reports of an outage near you. If your lights are off, please report it, and then we will have.
 
 **Thanks** · a notice
 
-- Corvale Power and Light: Thank you for using electricity. It was a big part of our month.
+- Corvale Power and Light: Thank you, all of you, for using electricity. It was a big part of our month.
 
 ### Corvale Transit
 
@@ -438,7 +426,7 @@ Sorry about something that was much better wrong. Never: prints it right the fir
 
 **Melts** · a notice · in the morning
 
-- The Corvale Correction: Yesterday's headline said "Council Melts." It should have said "Council Meets." We regret the interest.
+- The Corvale Correction: Last week's headline said "Council Melts." It should have said "Council Meets." We regret the interest.
 
 ### Barely Mobile
 
@@ -480,7 +468,7 @@ Quick, bossy and fond of him. Captain of a bowling team. Never: loses an argumen
 
 Mild and unhurried, about something that ought to hurry. Never: makes a fuss.
 
-**Ladder** · a wrong number
+**Ladder** · a wrong number · from day 6
 
 - Desmond, it's Arlo, next door. There's no rush on the ladder. It's only that I'm on the roof.
   - **Wrong number. Are you okay?**
@@ -600,11 +588,35 @@ Friendly, in the way of somebody standing slightly too close. Never: says what F
 
 **Approved** · an ad
 
-- Till Friday: You've been approved for a loan! We haven't checked. We don't check. We'll find you either way.
+- Till Friday: You've been approved for a loan! We don't check, so somebody else has already picked it up.
 
 ## Stage 3
 
 Not in the one-room demo.
+
+### Kai
+
+Fast, short, several in a row. One thought in each bubble. yo, W, say less. Never: uses an emoji, a full sentence where half will do, or bro for anybody but Tobes.
+
+**SeatFound** · some days after Seat
+
+- update. found my seat. it was on another bike
+- i took it back and i left him a note. it says "how was it"
+
+**SomebodyAsked** · useful · the same day as `Watching`: they know your name
+
+*Another crew has noticed you. Nothing needs doing yet.*
+
+- new guy at the bus stop. twice now. really clean jacket
+- he asked how long you've lived there. i said lived where. i was so smooth
+- then he said thank you. nobody says thank you at that bus stop
+
+**Offer** · useful · the same day as `LeanOnRegular`: court a regular · only if it was them · only if `Story.Kai.Friend`
+
+*Another crew is courting Kai, and he's the one they try first. He's telling you because he trusts you.*
+
+- so somebody offered me a job. same as what i do for you but with a jacket
+- i said i'd think about it. i thought about it for like four seconds. no. but it's a really good jacket
 
 ### N.
 
@@ -626,7 +638,7 @@ Full sentences and exact numbers. Compliments sound like findings. Never: uses a
 
 - I've been told your product is old. I asked who said so. Two people gave me the same sentence, word for word. That isn't an opinion. That's a flyer.
 
-**Offer** · useful · the same day as `LeanOnRegular`: court a regular · only if `Customer.Nadia.Loyal`
+**Offer** · useful · the same day as `LeanOnRegular`: court a regular · only if it was them · only if `Customer.Nadia.Loyal`
 
 *Another crew is courting Nadia. She's telling you because she trusts you.*
 
@@ -646,7 +658,7 @@ Practical. Knows you'll be back. Never: judges.
 
 Kind to a stranger, and then gone. Never: asks what happened.
 
-**HopeYoureHome** · a wrong number · the day after `WrongNumber`: somebody else
+**HopeYoureHome** · a wrong number · the day after getting home, if the one call was `WrongNumber`: somebody else
 
 - Hello. You called me by mistake, from somewhere that echoed. I hope you're home now. You don't need to write back.
   - **I'm home. Thank you**
@@ -659,25 +671,6 @@ Politely late. Never: says when.
 **RainOnTheNine** · a notice · on a day of rain · can come again after 14 days
 
 - Corvale Transit: Because of the rain, the number nine is wet. This doesn't affect when it isn't coming.
-
-### Kai
-
-Fast, short, several in a row. One thought in each bubble. yo, W, say less. Never: uses an emoji, a full sentence where half will do, or bro for anybody but Tobes.
-
-**SomebodyAsked** · useful · the same day as `Watching`: they know your name
-
-*Another crew has noticed you. Nothing needs doing yet.*
-
-- new guy at the bus stop. twice now. really clean jacket
-- he asked how long you've lived there. i said lived where. i was so smooth
-- then he said thank you. nobody says thank you at that bus stop
-
-**Offer** · useful · the same day as `LeanOnRegular`: court a regular · only if `Story.Kai.Friend`
-
-*Another crew is courting Kai, and he's the one they try first. He's telling you because he trusts you.*
-
-- so somebody offered me a job. same as what i do for you but with a jacket
-- i said i'd think about it. i thought about it for like four seconds. no. but it's a really good jacket
 
 ### Unknown number
 
@@ -711,7 +704,7 @@ Long, polite and careful. Describes exactly what happened, in order. Every text 
 - There's a fellow at the bus stop saying your bags are light. I got my scale out and showed him mine. He said it was a nice scale - Lenny
 - Keep them heavy and I'll keep showing people the scale - Lenny
 
-**Offer** · useful · the same day as `LeanOnRegular`: court a regular · only if `Customer.Lenny.Loyal`
+**Offer** · useful · the same day as `LeanOnRegular`: court a regular · only if it was them · only if `Customer.Lenny.Loyal`
 
 *Another crew is courting Lenny. He's telling you because he trusts you.*
 
@@ -731,7 +724,7 @@ Long, polite and careful. Describes exactly what happened, in order. Every text 
 
 Starts with Hi. Apologizes for texting, then says something lovely by accident. Never: says Nadia is wrong, or asks for anything directly.
 
-**Offer** · useful · the same day as `LeanOnRegular`: court a regular · only if `Customer.Referral.Loyal`
+**Offer** · useful · the same day as `LeanOnRegular`: court a regular · only if it was them · only if `Customer.Referral.Loyal`
 
 *Another crew is courting Wren. She's telling you because she trusts you.*
 
@@ -741,7 +734,7 @@ Starts with Hi. Apologizes for texting, then says something lovely by accident. 
 
 Hey hey! Every text has a question in it, and the second question is the real one. Never: lets a silence sit, or says what he does for a living.
 
-**Offer** · useful · the same day as `LeanOnRegular`: court a regular
+**Offer** · useful · the same day as `LeanOnRegular`: court a regular · only if it was them
 
 *Another crew is courting Tobes. It may be the only thing he ever tells you for nothing.*
 
@@ -761,9 +754,9 @@ Official, helpful, and a day behind. Never: admits to anything.
 
 Calm, tired and direct. Says it once. Never: threatens anybody, or says she's fine.
 
-**OwnPhone** · only if `Story.Lenny.Helped`
+**OwnPhone** · from day 15 · only if `Story.Lenny.Fronted`
 
-- This is Marjorie. This one's my own phone. Lenny has his back, and he's teaching it about buses.
+- This is Marjorie. This one's my own phone. Lenny's got his again, and he's teaching it about buses.
 - He's eating. I thought you'd want to know. He'd never tell you himself, so I am.
 
 ### Old Job
@@ -793,9 +786,57 @@ Quick, bossy and fond of him. Captain of a bowling team. Never: loses an argumen
 
 Mild and unhurried, about something that ought to hurry. Never: makes a fuss.
 
-**LadderBack** · a wrong number · some days after Down
+**LadderBack** · a wrong number · some days after Himself
 
 - It's Arlo. The ladder's back. He'd hung a coat on it. We had a cup of tea, and he told me about you. Nothing bad. There isn't much.
+
+### 555-0121: ShopHours
+
+Wants a shop, and believes this is it. Never: says which shop.
+
+**Open** · a wrong number · can come again after 35 days
+
+- hi are you open tonight
+  - **This isn't a shop**
+    - ok. but are you open
+  - **We're closed**
+    - ok. when do you open
+
+### 555-0152: Vera
+
+Polite, about her knee. Never: minds that it's the wrong number.
+
+**Knee** · a wrong number · can come again after 40 days
+
+- Hello. Is that the pharmacy? It's about my knee.
+  - **Wrong number, sorry**
+    - Oh, that's all right. It's only a knee.
+  - **How's the knee?**
+    - It's the left one. Thank you for asking. The pharmacy never does.
+
+### 555-0189: LockedOut
+
+Locked out again, and calm about it. Never: learns the right number.
+
+**Again** · a wrong number · can come again after 30 days
+
+- hey are you home. i'm locked out again
+  - **Wrong number**
+    - oh no. ok. are you nearby though
+  - **Try the window**
+    - it's the sixth floor. you know it's the sixth floor
+
+### 555-0163: CardNight
+
+Looking after everybody's snacks. Never: asks if Danny is home.
+
+**Chips** · a wrong number · can come again after 32 days
+
+- danny it's your turn to bring the chips
+  - **Wrong number**
+    - so no chips
+  - **What kind?**
+    - any kind. not the ones with a vegetable on the bag
 
 ### MGMT
 
@@ -875,7 +916,7 @@ Not in the one-room demo.
 
 ### 555-0193: QuietNumber
 
-Too casual. Asks one thing, and it's whether anybody's home. Never: says who he's after twice the same way.
+Too casual. Asks one thing, and it's whether anybody's home. Never: explains, or writes a second time.
 
 **AnybodyHome** · a wrong number · 1 day before `StashRobbery`: rob a stash · can come again after 28 days
 
@@ -886,6 +927,34 @@ Too casual. Asks one thing, and it's whether anybody's home. Never: says who he'
     - my bad. so nobody's home
   - **Who's asking?**
     - nobody. have a good night out
+
+### 555-0138: QuietDelivery
+
+Polite, for a delivery. Asks one thing, and it's whether anybody's home. Never: says what's in the package.
+
+**SignForIt** · a wrong number · 1 day before `StashRobbery`: rob a stash · can come again after 28 days
+
+*The day before a robbery. Move the stash, be home, or have somebody keep a lookout.*
+
+- got a package here somebody has to sign for. anybody in tonight
+  - **I'm in**
+    - ok. we'll try another day then
+  - **Leave it outside**
+    - ok. no rush getting back
+
+### 555-0111: QuietMike
+
+Friendly, from nobody. Asks one thing, and it's whether anybody's home. Never: says Mike who.
+
+**Around** · a wrong number · 1 day before `StashRobbery`: rob a stash · can come again after 28 days
+
+*The day before a robbery. Move the stash, be home, or have somebody keep a lookout.*
+
+- hey it's mike. you around tonight or what
+  - **Wrong number**
+    - oh. ok. but are you around
+  - **Mike who?**
+    - just mike. forget it
 
 ## Update 2
 

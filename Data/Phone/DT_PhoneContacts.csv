@@ -23,7 +23,7 @@ Dentist,5,Stage3,None,None,555-0141,Stranger,40,5,Sentence,None,150,2,0,A remind
 Bettina,5,Stage3,None,None,555-0167,Stranger,52,5,Small,None,130,3,3,"Quick, bossy and fond of him. Captain of a bowling team.",Loses an argument.,Desmond's bowling captain.
 Arlo,5,Stage3,None,None,555-0174,Stranger,66,6,Sentence,None,160,3,5,"Mild and unhurried, about something that ought to hurry.",Makes a fuss.,Desmond's neighbor.
 Maureen,5,Stage3,None,None,555-0116,Stranger,64,8,Sentence,None,160,3,0,"Loud, kind, with a room full of people behind her.",Says she's worried.,Desmond's sister. Only ever a voicemail.
-Library,5,Stage3,None,None,Corvale Library,Stranger,45,9,Sentence,None,150,2,0,Gentle and disappointed.,Mentions the fine.,"A machine, and the age is the recorded voice's. It has Desmond's old number on file."
+Library,5,Stage3,None,None,Corvale Library,Stranger,45,5,Sentence,None,150,2,0,Gentle and disappointed.,Mentions the fine.,"A machine, and the age is the recorded voice's. It has Desmond's old number on file."
 Desmond,5,Stage3,None,None,555-0158,Stranger,67,11,Sentence,None,150,4,9,"Gruff, short, then a bit too honest.",Says he's lonely.,This phone's number used to be his. He changed it for some peace and quiet.
 Prizes,5,Stage3,None,None,Prizes,Ad,,4,Sentence,None,150,2,0,A machine that has started to care.,Says what the prize is.,
 MattressQuestion,6,Stage4,None,MattressQuestion,The Mattress Question,Ad,,4,Sentence,None,150,1,0,Always closing. Never closed.,Says a price.,
@@ -35,7 +35,13 @@ NightHeron,0,Stage3,None,NightHeron,Night Heron Bail Bonds,Ad,,0,Sentence,None,1
 CouchSam,0,Stage4,None,None,555-0182,Stranger,31,0,Sentence,None,130,2,2,Wants a couch.,Reads the answer.,
 CouchPriya,0,Stage4,None,None,555-0145,Stranger,28,0,Small,None,130,2,2,"Wants a couch, and has measured the stairs.",Gives up.,
 CouchLeon,0,Stage4,None,None,555-0126,Stranger,59,0,Sentence,None,130,2,4,"Wants a couch, and company.",Wants the couch most.,
-QuietNumber,0,Update1,None,None,555-0193,Stranger,27,0,Small,None,90,2,0,"Too casual. Asks one thing, and it's whether anybody's home.",Says who he's after twice the same way.,Whoever is planning it. It has to pass for any other wrong number.
+ShopHours,0,Stage3,None,None,555-0121,Stranger,37,0,Small,None,130,2,1,"Wants a shop, and believes this is it.",Says which shop.,"Harmless, and it can come again. It asks nearly the same thing as the number before a robbery."
+Vera,0,Stage3,None,None,555-0152,Stranger,73,0,Sentence,None,130,2,6,"Polite, about her knee.",Minds that it's the wrong number.,"Harmless, and it can come again."
+LockedOut,0,Stage3,None,None,555-0189,Stranger,24,0,Small,None,130,2,1,"Locked out again, and calm about it.",Learns the right number.,"Harmless, and it can come again. It asks if anybody's home, too."
+CardNight,0,Stage3,None,None,555-0163,Stranger,41,0,Small,None,130,2,2,Looking after everybody's snacks.,Asks if Danny is home.,"Harmless, and it can come again. It's why Danny is an ordinary name by Update 1."
+QuietNumber,0,Update1,None,None,555-0193,Stranger,27,0,Small,None,90,2,0,"Too casual. Asks one thing, and it's whether anybody's home.","Explains, or writes a second time.",Whoever is planning it. It has to pass for any other wrong number.
+QuietDelivery,0,Update1,None,None,555-0138,Stranger,34,0,Small,None,90,2,0,"Polite, for a delivery. Asks one thing, and it's whether anybody's home.",Says what's in the package.,"Whoever is planning it, on another phone."
+QuietMike,0,Update1,None,None,555-0111,Stranger,30,0,Small,None,90,2,0,"Friendly, from nobody. Asks one thing, and it's whether anybody's home.",Says Mike who.,"Whoever is planning it, on another phone."
 WishYouWere,0,Update2,None,WishYouWere,Wish You Were Travel,Ad,,0,Sentence,None,150,1,0,Sunny about a trip that doesn't exist.,Mentions an airplane.,"The launderer's shop, so nobody is meant to buy anything."
 MaybeMonday,0,Update2,None,MaybeMonday,Maybe Monday,Ad,,0,Sentence,None,150,1,0,"Encouraging, without much hope.",Names a day with any confidence.,
 GoodBehavior,0,Update3,None,GoodBehavior,Good Behavior Suits,Ad,,0,Sentence,None,150,1,0,"Discreet, and measuring you as it speaks.",Asks if you did it.,

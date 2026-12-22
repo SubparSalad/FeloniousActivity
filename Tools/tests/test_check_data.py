@@ -1255,6 +1255,7 @@ class ThePhone(Workshop):
     def test_everybody_writes_the_way_they_write(self):
         for row, line, piece in (("Lenny_Cushion_01", "The cushion is back.", 'has to end in " - Lenny"'),
                                  ("Pruitt_Pigeons_01", "PIGEONS. Many. -MGMT", "has small letters in it"),
+                                 ("Nadia_Pines_02", "I'd like more of that!", "has an exclamation mark in it"),
                                  ("Kai_Grape_01", "Yo. i just delivered a grape", "starts a sentence with Yo"),
                                  ("Kai_Grape_01", "yo" + " yo" * 50, "the most for them (MostLetters)")):
             with self.subTest(piece=piece):
@@ -1279,8 +1280,24 @@ class ThePhone(Workshop):
         self.assert_says("Row Arlo, column ShownAs: ", "could be somebody's number", "Row Bettina, column ShownAs: ", "that's Mom's number", count=2)
 
     def test_no_web_address(self):
-        self.set_cell(self.LINES, "Prizes_3_01", "Line", "Claim it at prizes.com before Friday.")
-        self.assert_says("Row Prizes_3_01, column Line: ", "has a web or mail address", count=1)
+        for line in ("Claim it at prizes.com before Friday.", "Claim it at bit.ly/xyz.", "Claim it at likely.insurance today."):
+            with self.subTest(line=line):
+                self.set_cell(self.LINES, "Prizes_3_01", "Line", line)
+                self.assert_says("Row Prizes_3_01, column Line: ", "has a web or mail address", count=1)
+
+    def test_no_number_that_somebody_could_answer(self):
+        for number in ("212-555-0133", "(212) 736 5000", "212.736.5000", "2127365000", "1-800-FLOWERS", "62951"):
+            with self.subTest(number=number):
+                self.set_cell(self.LINES, "Prizes_3_01", "Line", f"Call {number} today.")
+                self.assert_says("Row Prizes_3_01, column Line: ", "has the number ", count=1)
+        self.set_cell(self.LINES, "Prizes_3_01", "Line", "Call 555-0170 before 9. Ask for 2A.")
+        self.assertEqual(self.run_check().returncode, 0)
+        self.set_cell(self.LINES, "Kai_Grape_02", "Choice1", "Call me on 736-5000")
+        self.assert_says("Row Kai_Grape_02, column Choice1: ", "has the number 736-5000", count=1)
+
+    def test_an_ad_is_from_a_company_that_was_looked_up(self):
+        self.set_cell(self.CONTACTS, "TillFriday", "Brand", "None")
+        self.assert_says("Row TillFriday, column Brand: ", "somebody has looked its name up", count=1)
 
     def test_a_stranger_is_an_adult(self):
         self.set_cell(self.CONTACTS, "Arlo", "Age", "")
@@ -1289,16 +1306,43 @@ class ThePhone(Workshop):
         self.assert_says("Row Arlo, column Age: ", "Put a whole number from 18", count=1)
 
     def test_a_stranger_has_never_heard_of_you(self):
-        for line, name in (("Hello. Is that Lenny?", "Lenny"), ("Hello. Is that 4B?", "4B"), ("Hello, {PlayerName}.", "{PlayerName}")):
+        for line, name in (("Hello. Is that Lenny?", "Lenny"), ("Hello. Is that 4B?", "4B"), ("Hello, {PlayerName}.", "{PlayerName}"),
+                           ("hey is kai there", "kai"), ("hey you in 4b", "4b"), ("is this the halcyon", "halcyon")):
             with self.subTest(name=name):
                 self.set_cell(self.LINES, "Dentist_Reminder_01", "Line", line)
                 self.assert_says("Row Dentist_Reminder_01, column Line: ", f"says {name}, and 555-0141 has never heard of the player", count=1)
 
     def test_a_tip_is_only_sent_when_its_true(self):
-        for column, value in (("ReactsTo", "None"), ("Trigger", "None"), ("FreshDays", "0")):
+        for column, value in (("ReactsTo", "None"), ("Trigger", "None")):
             self.set_cell(self.ITEMS, "Kai_Window", column, value)
-        self.set_cell(self.ITEMS, "Lenny_Smell", "Helps", "")
-        self.assert_says("Row Kai_Window, column ReactsTo: ", "only sent when it's true", "Row Lenny_Smell, column Helps: ", count=2)
+        self.set_cell(self.ITEMS, "Pruitt_Hum", "Helps", "")
+        self.assert_says("Row Kai_Window, column ReactsTo: ", "is about something that happened", "Row Pruitt_Hum, column Helps: ", count=2)
+
+    def test_nobody_is_told_to_buy_what_they_have(self):
+        self.set_cell(self.ITEMS, "Lenny_Smell", "Unless", "None")
+        self.assert_says("Row Lenny_Smell, column Unless: ", "Put Exhaust_FilterKit", count=1)
+
+    def test_only_somebody_who_could_know_writes(self):
+        for row, who, piece in (("Kai_Offer", "Anyone", "has to be Them"), ("Pruitt_Hum", "Them", "this doesn't happen to one regular"),
+                                ("Kai_Grape", "CameByToday", "saw something at the door"), ("Lenny_Smell", "NotTheirFriend", "is for a visit")):
+            with self.subTest(row=row):
+                before = (self.root / "Data" / self.ITEMS).read_bytes()
+                self.set_cell(self.ITEMS, row, "Who", who)
+                self.assert_says(f"Row {row}, column Who: ", piece, count=1)
+                (self.root / "Data" / self.ITEMS).write_bytes(before)
+
+    def test_a_message_that_could_never_come(self):
+        self.set_cell(self.ITEMS, "Kai_Window", "TimeOfDay", "Morning")
+        self.set_cell(self.ITEMS, "Kai_Grape", "FromDay", "40")
+        self.set_cell(self.CONTACTS, "Vera", "Version", "5")
+        self.set_cell(self.CONTACTS, "Vera", "FromDay", "20")
+        self.assert_says("Row Kai_Window, column TimeOfDay: ", "sent as soon as it happens", "Row Kai_Grape, column FromDay: ",
+                         "the demo is over after day 14", "Row Vera, column FromDay: ", count=3)
+
+    def test_the_number_before_a_robbery_is_never_the_only_one(self):
+        self.set_cell(self.ITEMS, "Vera_Knee", "AgainDays", "0")
+        self.set_cell(self.ITEMS, "CardNight_Chips", "AgainDays", "0")
+        self.assert_says("has 2 everyday wrong numbers that can come again, and it needs 3", count=1)
 
     def test_a_hint_about_a_smell_is_the_right_one(self):
         self.set_cell("Economy/DT_Customers.csv", "Nadia", "PreferredScent", "FruityHerbal")
@@ -1309,7 +1353,7 @@ class ThePhone(Workshop):
         self.assert_says("Row Kai_RainingOnMe, column Trigger: ", "Storm is never on the phone", count=1)
 
     def test_what_other_tables_promise_is_there(self):
-        self.without("QuietNumber_", "Kai_Offer")
+        self.without("QuietNumber_", "QuietDelivery_", "QuietMike_", "Kai_Offer")
         self.assert_says("has nothing about StashRobbery", "one of its signs", "has nothing from Kai about another crew courting them", count=2)
 
     def test_nobody_knows_before_it_happens(self):
@@ -1386,8 +1430,12 @@ class APhone(unittest.TestCase):
         cls.rules = cls.phone.rows_of(check_data.PHONE_RULES)
         cls.games = [cls.phone.play(seed) for seed in range(300)]
 
+    def on_day(self, day, reacts, trigger, who="", **player):
+        """A game where one thing happened, to somebody who has said yes to Kai's friend."""
+        return self.phone.Player(happened={(reacts, trigger): self.phone.Happened(day, who)}, **player)
+
     def test_a_day_never_fills_up(self):
-        most, scenes = int(self.rules["AnyExtra"]["MostPerDay"]), self.phone.story_days()
+        most, scenes = int(self.rules["AnyExtra"]["MostPerDay"]), self.phone.story_days(("Text", "Voicemail", "Door"))
         for game in self.games:
             last = {}
             for day, names in game.items():
@@ -1398,9 +1446,8 @@ class APhone(unittest.TestCase):
                     self.assertLessEqual(kinds.count(kind), int(self.rules[kind]["MostPerDay"]))
                     self.assertGreaterEqual(day, int(self.rules[kind]["FromDay"]))
                     self.assertGreater(day - last.get(kind, -99), int(self.rules[kind]["DaysBetween"]))
-                    if kind != "Tip" or self.items[name]["ReactsTo"] == "Likes":
-                        self.assertGreater(day - last.get(contact, -99), int(self.rules["SameContact"]["DaysBetween"]))
-                        self.assertNotIn(contact, scenes.get(day, {}))
+                    self.assertGreater(day - last.get(contact, -99), int(self.rules["SameContact"]["DaysBetween"]))
+                    self.assertNotIn(contact, scenes.get(day, {}))
                     last[contact] = last[kind] = day
 
     def test_the_first_day_belongs_to_the_story(self):
@@ -1420,24 +1467,69 @@ class APhone(unittest.TestCase):
                 if first != "None":
                     self.assertIn(first, order[:place])
 
-    def test_desmond_nearly_always_writes(self):
-        found = sum("Desmond_Himself" in names for game in self.games for names in game.values())
-        self.assertGreater(found, 0.9 * len(self.games))
+    def test_what_somebody_promised_always_comes(self):
+        """Plumber says both regulars will tell you what they like. Desmond is the end of the wrong numbers, and he mentions the ladder."""
+        for name in ("Kai_Fruity", "Nadia_Pines", "Arlo_Ladder", "Maureen_Birthday", "Desmond_Himself"):
+            with self.subTest(name=name):
+                self.assertGreater(sum(name in names for game in self.games for names in game.values()), 0.95 * len(self.games))
 
-    def test_somebody_who_can_help_writes_that_day(self):
-        for trigger, name in (("SmellLeak", "Lenny_Smell"), ("LightLeakHour", "Kai_Window"), ("NoiseHour", "Pruitt_Hum")):
+    def test_lenny_says_nothing_while_his_sister_has_his_phone(self):
+        for game in self.games:
+            self.assertEqual([name for name in game[13] if name.startswith("Lenny")], [])
+
+    def test_a_tip_comes_the_day_it_happens(self):
+        for reacts, trigger, name, day in (("HeatEvent", "SmellLeak", "Lenny_Smell", 6), ("HeatEvent", "LightLeakHour", "Kai_Window", 6),
+                                           ("HeatEvent", "ExtraVisitor", "Kai_Line", 6), ("HeatEvent", "VisitorAtNight", "Nadia_Stairs", 6),
+                                           ("StoryEvent", "Power.Outage", "PowerAndLight_NotUs", 6), ("HeatEvent", "NoiseHour", "Pruitt_Hum", 7)):
             with self.subTest(trigger=trigger):
-                late = [game for game in (self.phone.play(seed, {("HeatEvent", trigger): 6}) for seed in range(50)) if name not in game[6] + game[7]]
-                self.assertEqual(late, [])
+                self.assertEqual([seed for seed in range(40) if name not in self.phone.play(seed, self.on_day(6, reacts, trigger))[day]], [])
+
+    def test_a_tip_is_true_for_whoever_gets_it(self):
+        def told(name, player):
+            return any(name in names for names in self.phone.play(3, player).values())
+        self.assertFalse(told("Lenny_Smell", self.on_day(6, "HeatEvent", "SmellLeak", owns={"Exhaust_FilterKit"})))
+        self.assertFalse(told("Kai_Window", self.on_day(6, "HeatEvent", "LightLeakHour", owns={"Curtains_Blackout"})))
+        self.assertFalse(told("Lenny_Smell", self.on_day(6, "HeatEvent", "SmellLeak", stayed_away={"Lenny"})))
+        self.assertFalse(told("Nadia_Stairs", self.on_day(9, "HeatEvent", "VisitorAtNight", who="Referral")))
+        self.assertTrue(told("Nadia_Stairs", self.on_day(9, "HeatEvent", "VisitorAtNight", who="Stranger")))
+
+    def everything(self):
+        """The rows of every later stage, as if all of it was in the game."""
+        rows = [*self.items.values(), *self.phone.rows_of(check_data.PHONE_CONTACTS).values()]
+        for row in rows:
+            if row["Version"] == "0":
+                self.addCleanup(row.update, Version="0")
+                row["Version"] = "6"
 
     def test_a_warning_gets_through_a_full_day(self):
-        self.items["Unknown_Notice"]["Version"] = "6"
-        try:
-            day = self.phone.play(1, {("RivalStep", "Notice"): 8})[8]
-        finally:
-            self.items["Unknown_Notice"]["Version"] = "0"
-        self.assertEqual(day[0], "Unknown_Notice")
-        self.assertEqual(len(day), 1 + int(self.rules["AnyExtra"]["MostPerDay"]))
+        self.everything()
+        names = self.phone.play(1, self.on_day(8, "RivalStep", "Notice"))[8]
+        self.assertIn("Unknown_Notice", names)
+        self.assertEqual(len(names), 1 + int(self.rules["AnyExtra"]["MostPerDay"]))
+
+    def test_only_the_regular_it_happened_to_says_so(self):
+        self.everything()
+        true = {"Customer.Lenny.Loyal", "Customer.Nadia.Loyal", "Customer.Referral.Loyal", "Story.Kai.Friend"}
+        for who in ("Lenny", "Kai", "Nadia", "Referral", "Stranger"):
+            with self.subTest(who=who):
+                game = self.phone.play(1, self.on_day(9, "RivalMove", "LeanOnRegular", who=who, true=true))
+                self.assertEqual([name for names in game.values() for name in names if name.endswith("_Offer")], [f"{who}_Offer"])
+
+    def test_the_sign_before_a_robbery(self):
+        """It comes the day before, every time, and harmless wrong numbers never run out around it."""
+        self.everything()
+        robberies = (45, 75, 105)
+        for seed in range(20):
+            dice, player, signs, harmless = random.Random(seed), self.phone.Player(), [], 0
+            for day in range(1, 121):
+                if day + 3 in robberies:
+                    player.happened["RivalMove", "StashRobbery"] = self.phone.Happened(day + 3)
+                for name in self.phone.pick_day(day, player, set(), dice):
+                    if self.items[name]["Trigger"] == "StashRobbery":
+                        signs.append(day)
+                    harmless += day > 50 and self.items[name]["Kind"] == "WrongNumber" and self.items[name]["ReactsTo"] == "None"
+            self.assertEqual(signs, [day - 1 for day in robberies])
+            self.assertGreaterEqual(harmless, 2 * len(robberies))
 
     def ask(self, *words):
         return subprocess.run([sys.executable, str(TOOLS / "phone.py"), *words], capture_output=True, text=True)

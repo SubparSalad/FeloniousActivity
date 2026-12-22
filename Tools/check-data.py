@@ -2634,7 +2634,17 @@ PHONE_FIRST_VERSION = 3     # the demo version with the voicemail page, and the 
 PHONE_FIRST_RELEASE = "Stage3"
 PHONE_VOICE_LETTERS = 195   # one part of a voicemail
 PHONE_CHOICE_LETTERS = 40
-PHONE_HOME = re.compile(r"\b(Halcyon|4B|[Ff]our B)\b|\{PlayerName\}")
+PHONE_HOME = re.compile(r"\b(Halcyon|4B|four B)\b|\{PlayerName\}", re.I)
+PHONE_EVERYDAY = ["None", "Likes", "Weather"]   # what the phone can plan in the morning. Anything else happens during the day.
+# Whoever the event is about is the only one who can write about it.
+PHONE_ABOUT_ONE = [("RivalMove", "LeanOnRegular")]
+PHONE_VISITS = [("HeatEvent", "VisitorAtNight"), ("HeatEvent", "ExtraVisitor")]     # the ones somebody at the door causes
+PHONE_NEVER = {"Nadia": ("!", "an exclamation mark"), "Pruitt": ("?", "a question mark")}   # the parts of Never a program can see
+PHONE_NO_COMPANY = ["Prizes"]   # the ad that never says who it's from. Every other one is a row in DT_Brands, where its name was looked up.
+PHONE_COME_AGAIN = 3    # wrong numbers that can come more than once, so the one before a robbery is never the only one
+# Two digits in a row are a unit or a time. More could be somebody's number, with or without the spaces, dots and brackets.
+LONG_NUMBER = re.compile(r"\(?\d(?:[ .()/-]{0,2}\d){2,}")
+ANY_ADDRESS = re.compile(r"\w\.[A-Za-z]")     # a letter, a dot and a letter, with no space
 WEB_ADDRESS = re.compile(r"\bwww\.|https?:|\b[\w-]+\.(?:com|net|org|co|io|gov|info|biz|app|shop)\b|\S@\S", re.I)
 NOT_HOME_YET = re.compile(r"\bmy (own )?place\b", re.I)    # story.py's NEVER_SAID: the room isn't called that until the player does
 SENTENCE_START = re.compile(r"(?:^|[.!?]\s+)([A-Z][a-z]+)")
@@ -2670,6 +2680,8 @@ TABLES.update({
         "TimeOfDay": ("enum", ["Any", "Morning", "Evening", "Night"]),
         "Follows": row_of("DT_PhoneItems"),
         "OnlyIf": ("event",),
+        "Unless": row_of("DT_Equipment"),
+        "Who": ("enum", ["Anyone", "CameByToday", "Them", "NotTheirFriend"]),
         "AgainDays": ("int", 0, 365),
         "Helps": MAY_BE_BLANK,
         "Notes": MAY_BE_BLANK,
@@ -5024,6 +5036,9 @@ def phone_style_problem(contact, line, channel, names):
     most = int(contact["MostLetters"]) if channel == "Text" else PHONE_VOICE_LETTERS
     if len(line) > most:
         return f"is {len(line)} letters long, and {most} is the most for " + ("them (MostLetters)" if channel == "Text" else "one part of a voicemail") + ". Split it, or cut it."
+    never, called = PHONE_NEVER.get(contact["Character"], (None, None))
+    if never and never in line:
+        return f"has {called} in it, and they never use one."
     if channel != "Text":
         return None
     if contact["Ending"] != "None" and not line.endswith(f" {contact['Ending']}"):
@@ -5049,6 +5064,8 @@ def check_phone(rows_of):
     tokens = rows_of("Story/Tokens.csv") or {}
     tags = {row["Tag"] for row in (rows_of("Story/DT_StoryTags.csv") or {}).values()}
     first_used = tags_first_used(rows_of)
+    demo_days = max((num(row, "DemoLengthDays") for row in (rows_of("Core/DT_GameRules.csv") or {}).values()), default=0) or 1000
+    equipment = rows_of("Growing/DT_Equipment.csv") or {}
     # A name keeps its capital even for somebody who never uses one.
     names = {word for row in [*characters.values(), *(rows_of("World/DT_Districts.csv") or {}).values()] for word in row["DisplayName"].split()}
 
@@ -5070,6 +5087,12 @@ def check_phone(rows_of):
         if version and contact["Release"] != VERSION_FOLDS[version]:
             problem(f"{where}, Release", f"has to be {VERSION_FOLDS[version]}, the stage demo version {version:g} belongs to.")
         brand = brands.get(contact["Brand"])
+        if kind == "Ad" and not brand and name not in PHONE_NO_COMPANY:
+            problem(f"{where}, Brand", "is None. An ad is from a company in DT_Brands, where somebody has looked its name up. Add the company there first.")
+        if version and num(contact, "FromDay") > demo_days:
+            problem(f"{where}, FromDay", f"is {contact['FromDay']}, and the demo is over after day {demo_days:g}. Put an earlier day, or Version 0.")
+        if ANY_ADDRESS.search(shown):
+            problem(f"{where}, ShownAs", "looks like a web address, and it could be somebody's. Leave it out.")
         if brand and brand["DisplayName"] != shown:
             problem(f"{where}, ShownAs", f"is {shown}, and the brand is called {brand['DisplayName']} (DT_Brands). Make them the same.")
         if re.search(r"\d", shown):
@@ -5111,10 +5134,26 @@ def check_phone(rows_of):
             problem(f"{where}, Release", f"has to be {VERSION_FOLDS[version]}, the stage demo version {version:g} belongs to.")
         elif not version and RELEASES.index(item["Release"]) < RELEASES.index(PHONE_FIRST_RELEASE):
             problem(f"{where}, Release", f"is {item['Release']}, and these messages start in {PHONE_FIRST_RELEASE}. Put that, or a later one.")
-        if kind in ("Tip", "Warning") and (reacts == "None" or not item["Helps"]):
-            problem(f"{where}, {'ReactsTo' if reacts == 'None' else 'Helps'}",
-                    f"is {'None' if reacts == 'None' else 'empty'}. A {kind} is only sent when it's true, so say what "
-                    f"{'makes it true' if reacts == 'None' else 'it tells the player'}.")
+        wait, fresh = num(item, "WaitDays"), num(item, "FreshDays")
+        if kind in ("Tip", "Warning") and (reacts in PHONE_EVERYDAY or not item["Helps"]):
+            problem(f"{where}, {'ReactsTo' if reacts in PHONE_EVERYDAY else 'Helps'}",
+                    f"is {reacts if reacts in PHONE_EVERYDAY else 'empty'}. A {kind} is about something that happened, so say what "
+                    f"{'makes it true, or make it Chat' if reacts in PHONE_EVERYDAY else 'it tells the player'}.")
+        if version and num(item, "FromDay") > demo_days:
+            problem(f"{where}, FromDay", f"is {item['FromDay']}, and the demo is over after day {demo_days:g}. Put an earlier day, or Version 0.")
+        if reacts not in PHONE_EVERYDAY and wait == 0 and item["TimeOfDay"] == "Morning":
+            problem(f"{where}, TimeOfDay", "is Morning, and this is sent as soon as it happens. Put Any, or WaitDays 1 for the next morning.")
+        fix = next((word for word in re.findall(r"\((\w+)\)", item["Helps"]) if word in equipment), None)
+        if fix and item["Unless"] != fix:
+            problem(f"{where}, Unless", f"is {item['Unless']}, and the text says to get {fix}. Put {fix}, so nobody who has one is told to get it.")
+        who, about = item["Who"], (reacts, trigger)
+        if (who == "Them") != (about in PHONE_ABOUT_ONE):
+            problem(f"{where}, Who", f"has to be Them: {trigger} happens to one regular, and only that one can say so." if about in PHONE_ABOUT_ONE
+                    else "is Them, and this doesn't happen to one regular. Put Anyone.")
+        elif who == "CameByToday" and (item["Contact"] not in customers or reacts in PHONE_EVERYDAY or wait):
+            problem(f"{where}, Who", "is CameByToday, which is for a regular who saw something at the door that day. Put Anyone.")
+        elif who == "NotTheirFriend" and (about not in PHONE_VISITS or not any(row["ReferredBy"] == item["Contact"] for row in customers.values())):
+            problem(f"{where}, Who", "is NotTheirFriend, which is for a visit, and for somebody who sent the player a friend (ReferredBy in DT_Customers). Put Anyone.")
         seen, first = {name}, item["Follows"]
         while first in items and first not in seen:
             seen.add(first)
@@ -5129,7 +5168,6 @@ def check_phone(rows_of):
                 problem(f"{where}, OnlyIf", f"there is no {item['OnlyIf']} in DT_StoryTags. {pick(item['OnlyIf'], tags, ', or None')}")
             elif version and first_used.get(item["OnlyIf"], 0) > version and not item["OnlyIf"].startswith("Customer."):   # the regulars' memory has those
                 problem(f"{where}, OnlyIf", f"{item['OnlyIf']} first happens in demo version {first_used[item['OnlyIf']]:g}, and this row is in {version:g}.")
-        wait, fresh = num(item, "WaitDays"), num(item, "FreshDays")
         if wait < 0 and (reacts, trigger) not in PHONE_AHEAD:
             problem(f"{where}, WaitDays", f"is {wait:g}, and nobody can write about {trigger} before it happens. Put 0 or more.")
         if reacts in ("None", "Likes") and (wait or fresh):
@@ -5167,10 +5205,15 @@ def check_phone(rows_of):
     for name, customer in customers.items():
         if customer["PreferredScent"] != "Any" and (name, "Likes", customer["PreferredScent"]) not in teller:
             problem(where, f"has no hint about the smell {name} likes, {customer['PreferredScent']} (DT_Customers). Plumber says they'll tell the player which: "
-                           f"add a Tip from {name} with ReactsTo Likes.")
+                           f"add a Chat from {name} with ReactsTo Likes.")
         if customer["bIsUndercover"] != "True" and name in contacts and (name, "RivalMove", "LeanOnRegular") not in teller:
             problem(where, f"has nothing from {name} about another crew courting them. Only that regular can tell the player: add a Tip from {name} with "
                            "ReactsTo RivalMove and Trigger LeanOnRegular.")
+
+    again = [name for name, item in items.items() if item["Kind"] == "WrongNumber" and item["ReactsTo"] == "None" and num(item, "AgainDays")]
+    if ("RivalMove", "StashRobbery") in answered and len(again) < PHONE_COME_AGAIN:
+        problem(where, f"has {len(again)} everyday wrong numbers that can come again, and it needs {PHONE_COME_AGAIN}. With fewer, the one before a robbery "
+                       "ends up being the only one, and everybody knows what it means. Give more of them AgainDays.")
 
     where = f"Data/{PHONE_RULES}"
     for name in [*PHONE_LIMITS, *PHONE_KINDS]:
@@ -5189,7 +5232,8 @@ def check_phone(rows_of):
 
     # The words.
     strangers = {word for row in characters.values() for word in re.findall(r"\b[A-Z][a-z]{2,}\b", row["DisplayName"])} - {"The", "Unknown", "Nowish", "Old"}
-    known = re.compile(rf"\b({'|'.join(sorted(map(re.escape, strangers)))})\b") if strangers else None
+    words_too = {"Mom", "Plumber", "Deputy"}    # in small letters, these are only words
+    known = re.compile(rf"\b((?i:{'|'.join(sorted(map(re.escape, strangers - words_too)))})|{'|'.join(sorted(words_too))})\b") if strangers - words_too else None
     by_item = {}
     for name, line in lines.items():
         by_item.setdefault(line["Item"], {})[name] = line
@@ -5228,13 +5272,14 @@ def check_phone(rows_of):
                     problem(f"{where}, {column}", f"{{{missing}}} is not in Tokens.csv. {pick(missing, tokens)}")
                 if NOT_HOME_YET.search(words):
                     problem(f"{where}, {column}", "calls the room somebody's place. No line says it before the player does.")
-                if WEB_ADDRESS.search(words):
+                if WEB_ADDRESS.search(words) or ANY_ADDRESS.search(words):
                     problem(f"{where}, {column}", "has a web or mail address in it, and it could be somebody's. Leave it out.")
-            for number in PHONE.findall(text):
                 owner = next((row for row in calls.values() if row["DisplayName"] == contact["ShownAs"]), None)
-                if not MADE_UP_PHONE.fullmatch(number) or (owner and owner["Number"] != number):
-                    problem(f"{where}, Line", f"has the number {number}, " + (f"and {contact['ShownAs']} answers {owner['Number']} (DT_PhoneCalls)." if owner
-                                                                             else "which could be somebody's. Use one from 555-0100 to 555-0199."))
+                for number in LONG_NUMBER.findall(words):
+                    if MADE_UP_PHONE.fullmatch(number) and (not owner or owner["Number"] == number):
+                        continue
+                    problem(f"{where}, {column}", f"has the number {number}, " + (f"and {contact['ShownAs']} answers {owner['Number']} (DT_PhoneCalls)." if owner
+                                                                                         else "which could be somebody's. Use one from 555-0100 to 555-0199."))
             wrong = phone_style_problem(contact, text, channel, names)
             if wrong:
                 problem(f"{where}, Line", f"{wrong} Their style is in DT_PhoneContacts, row {item['Contact']}.")

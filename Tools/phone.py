@@ -20,7 +20,9 @@ from __future__ import annotations
 import importlib
 import random
 import sys
+from dataclasses import dataclass, field
 from pathlib import Path
+from typing import NamedTuple
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 check_data = importlib.import_module("check-data")
@@ -28,11 +30,12 @@ check_data = importlib.import_module("check-data")
 SCENES = "Story/DT_StoryScenes.csv"
 CHARACTERS = "Story/DT_Characters.csv"
 GAME_RULES = "Core/DT_GameRules.csv"
-READS = (check_data.PHONE_CONTACTS, check_data.PHONE_ITEMS, check_data.PHONE_LINES, check_data.PHONE_RULES, SCENES, CHARACTERS, GAME_RULES,
+CUSTOMERS = "Economy/DT_Customers.csv"
+READS = (check_data.PHONE_CONTACTS, check_data.PHONE_ITEMS, check_data.PHONE_LINES, check_data.PHONE_RULES, SCENES, CHARACTERS, GAME_RULES, CUSTOMERS,
          check_data.BRANDS, *(table for table in check_data.PHONE_REACTS.values() if table))
 OTHER_LIST = ("Stranger", "Ad")     # whose threads are on the phone's Other list
-FIRST = ("Warning", "Tip")          # what goes ahead of everything else, in this order
 KIND_WORDS = {"Warning": "a warning", "Tip": "useful", "Notice": "a notice", "Chat": "", "WrongNumber": "a wrong number", "Spam": "an ad"}
+WHO_WORDS = {"Anyone": "", "CameByToday": "only if they came by that day", "Them": "only if it was them", "NotTheirFriend": "not if it was somebody they sent"}
 
 
 def rows_of(table: str) -> dict[str, dict[str, str]]:
@@ -47,22 +50,50 @@ def demo_days() -> int:
     return int(rows_of(GAME_RULES)["FullDemo"]["DemoLengthDays"])
 
 
-def story_days() -> dict[int, dict[str, list[str]]]:
-    """The scenes with a day of their own that arrive on the phone: day, then who writes, then the scenes."""
+def story_days(channels: tuple[str, ...] = ("Text", "Voicemail")) -> dict[int, dict[str, list[str]]]:
+    """The scenes with a day of their own: day, then who's in it, then the scenes."""
     days: dict[int, dict[str, list[str]]] = {}
     for row in rows_of(SCENES).values():
-        if row["Day"] and row["Channel"] in ("Text", "Voicemail"):
+        if row["Day"] and row["Channel"] in channels:
             days.setdefault(int(row["Day"]), {}).setdefault(row["Speaker"], []).append(row["Scene"])
     return days
 
 
-def pick_day(day: int, sent: dict[str, int], busy: set[str], happened: dict[tuple[str, str], int], true: set[str], dice: random.Random,
-             version: int = 6) -> list[str]:
+class Happened(NamedTuple):
+    """Something that somebody could write about: the day it happened, and which regular it was about, if it was about one."""
+    day: int
+    who: str = ""
+
+
+@dataclass
+class Player:
+    """What the server knows about one game when it picks."""
+    happened: dict[tuple[str, str], Happened] = field(default_factory=dict)    # such as ("HeatEvent", "SmellLeak")
+    true: set[str] = field(default_factory=lambda: {"Story.Stranger.Coming"})   # the story flags that are set. This player said yes to Kai's friend.
+    owns: set[str] = field(default_factory=set)         # rows of DT_Equipment
+    stayed_away: set[str] = field(default_factory=set)  # the regulars who didn't come to the door on the day it happened
+    sent: dict[str, int] = field(default_factory=dict)  # each message that has been sent, and the last day it was
+
+
+def everyday(item: dict[str, str]) -> bool:
+    """True for a message that waits its turn. The others answer something that happened, and nothing everyday can take their place."""
+    return item["ReactsTo"] in check_data.PHONE_EVERYDAY
+
+
+def pick_day(day: int, player: Player, busy: set[str], dice: random.Random, version: int = 6) -> list[str]:
     """What arrives on one day besides orders and scenes: the rules of docs/story/phone.md, in the order the server follows them.
 
-    sent: each item that has been sent, and the last day it was. busy: who has a scene on the phone today.
-    happened: each thing that has happened, such as ("HeatEvent", "SmellLeak"), and its day. true: the story flags that are set."""
-    items, contacts, rules = rows_of(check_data.PHONE_ITEMS), rows_of(check_data.PHONE_CONTACTS), rows_of(check_data.PHONE_RULES)
+    busy: the names on the screen (ShownAs) of everybody who has a scene today, on the phone or at the door."""
+    items, contacts, rules, sent = rows_of(check_data.PHONE_ITEMS), rows_of(check_data.PHONE_CONTACTS), rows_of(check_data.PHONE_RULES), player.sent
+
+    def true_for(item: dict[str, str], what: Happened) -> bool:
+        if item["Who"] == "Them":
+            return what.who == item["Contact"]
+        if item["Who"] == "CameByToday":
+            return item["Contact"] not in player.stayed_away
+        if item["Who"] == "NotTheirFriend" and what.who:
+            return rows_of(CUSTOMERS)[what.who]["ReferredBy"] != item["Contact"]
+        return True
 
     def ready(name: str) -> bool:
         item, contact = items[name], contacts[items[name]["Contact"]]
@@ -72,29 +103,28 @@ def pick_day(day: int, sent: dict[str, int], busy: set[str], happened: dict[tupl
             return False
         if item["Follows"] != "None" and sent.get(item["Follows"], day) >= day:
             return False
-        if item["OnlyIf"] != "None" and item["OnlyIf"] not in true:
+        if item["OnlyIf"] != "None" and item["OnlyIf"] not in player.true or item["Unless"] in player.owns:
             return False
         if item["ReactsTo"] in ("None", "Likes"):
             return True
-        since = happened.get((item["ReactsTo"], item["Trigger"]))
-        return since is not None and 0 <= day - since - int(item["WaitDays"]) <= int(item["FreshDays"])
+        what = player.happened.get((item["ReactsTo"], item["Trigger"]))
+        return what is not None and 0 <= day - what.day - int(item["WaitDays"]) <= int(item["FreshDays"]) and true_for(item, what)
 
-    def order(name: str) -> tuple[int, int, float]:
+    def order(name: str) -> tuple[int, float]:
         item = items[name]
-        place = FIRST.index(item["Kind"]) if item["Kind"] in FIRST else len(FIRST)
-        planned = 0 if item["ReactsTo"] not in ("None", "Likes") else 1 if item["Follows"] != "None" else 2 if item["FromDay"] != "0" else 3
-        return place, planned, dice.random()
+        turn = (0 if not everyday(item) else 1 if item["ReactsTo"] != "None" else 2 if item["Kind"] == "WrongNumber" and item["FromDay"] != "0"
+                else 3 if item["Follows"] != "None" else 4)
+        return turn, dice.random()
 
     def room_for(name: str) -> bool:
         kind, contact = items[name]["Kind"], items[name]["Contact"]
-        if kind == "Warning":
-            return True
-        limits = {kind: lambda other: items[other]["Kind"] == kind, "AnyExtra": lambda other: items[other]["Kind"] != "Warning"}
-        if kind != "Tip" or items[name]["ReactsTo"] == "Likes":  # Whoever sees your lamp from the street tells you, even if they wrote yesterday.
-            if contact in busy:
-                return False
-            limits["SameContact"] = lambda other: items[other]["Contact"] == contact
-        for limit, same in limits.items():
+        if not everyday(items[name]):
+            same_day = [other for other in sent if sent[other] == day and items[other]["Kind"] == kind and not everyday(items[other])]
+            return len(same_day) < int(rules[kind]["MostPerDay"])
+        if contacts[contact]["ShownAs"] in busy:
+            return False
+        for limit, same in ((kind, lambda other: items[other]["Kind"] == kind), ("AnyExtra", lambda other: rules[items[other]["Kind"]]["bCounts"] == "True"),
+                            ("SameContact", lambda other: items[other]["Contact"] == contact)):
             rule = rules[limit]
             days = [sent[other] for other in sent if same(other)]
             if days.count(day) >= int(rule["MostPerDay"]) or day < int(rule["FromDay"]):
@@ -103,18 +133,26 @@ def pick_day(day: int, sent: dict[str, int], busy: set[str], happened: dict[tupl
                 return False
         return True
 
+    def as_it_happens(name: str) -> bool:
+        what = player.happened.get((items[name]["ReactsTo"], items[name]["Trigger"]))
+        return not everyday(items[name]) and items[name]["WaitDays"] == "0" and what.day == day
+
     today = []
-    for name in sorted(filter(ready, items), key=order):
+    waiting = sorted(filter(ready, items), key=order)
+    # The morning's pick first. What happens later that day comes on top of it.
+    for name in sorted(waiting, key=as_it_happens):
         if room_for(name):
             sent[name] = day
             today.append(name)
     return today
 
 
-def play(seed: int, happened: dict[tuple[str, str], int] | None = None, true: set[str] | None = None) -> dict[int, list[str]]:
-    """Fourteen days of the demo: each day, and the items that arrive."""
-    dice, sent, scenes = random.Random(seed), {}, story_days()
-    return {day: pick_day(day, sent, set(scenes.get(day, {})), happened or {}, true or set(), dice) for day in range(1, demo_days() + 1)}
+def play(seed: int, player: Player | None = None) -> dict[int, list[str]]:
+    """Fourteen days of the demo: each day, and the messages that arrive."""
+    dice, player, contacts = random.Random(seed), player or Player(), rows_of(check_data.PHONE_CONTACTS)
+    scenes = story_days(("Text", "Voicemail", "Door"))
+    return {day: pick_day(day, player, {contacts[who]["ShownAs"] for who in scenes.get(day, {}) if who in contacts}, dice)
+            for day in range(1, demo_days() + 1)}
 
 
 def when_sent(item: dict[str, str]) -> str:
@@ -126,11 +164,12 @@ def when_sent(item: dict[str, str]) -> str:
         return "once you can choose what to grow"
     if reacts == "Weather":
         return f"on a day of {trigger.lower()}" if trigger != "Dry" else "on a dry day"
+    after = f" `{trigger}`" if reacts != "PhoneCall" else f" getting home, if the one call was `{trigger}`"
     start = f"{-wait} day{'s' if wait < -1 else ''} before" if wait < 0 else "the same day as" if not wait else "the day after" if wait == 1 else f"{wait} days after"
     if reacts == "StoryEvent":
-        return f"{start} `{trigger}`"
+        return start + after
     named = rows_of(check_data.PHONE_REACTS[reacts])[trigger].get("DisplayName", "")
-    return f"{start} `{trigger}`" + (f": {named[0].lower()}{named[1:]}" if named else "")
+    return start + after + (f": {named[0].lower()}{named[1:]}" if named else "")
 
 
 def written(item: str) -> list[str]:
@@ -153,7 +192,9 @@ def written(item: str) -> list[str]:
 
 
 def facts_of(item: dict[str, str]) -> list[str]:
-    facts = [KIND_WORDS[item["Kind"]], when_sent(item)]
+    facts = [KIND_WORDS[item["Kind"]] or ("useful" if item["ReactsTo"] == "Likes" else ""), when_sent(item), WHO_WORDS[item["Who"]]]
+    if item["Unless"] != "None":
+        facts.append(f"not once you own `{item['Unless']}`")
     if item["TimeOfDay"] != "Any":
         facts.append(f"in the {item['TimeOfDay'].lower()}" if item["TimeOfDay"] != "Night" else "at night")
     if item["FromDay"] != "0":
@@ -256,7 +297,7 @@ def main() -> int:
         return 0
     if word.isdecimal():
         scenes, characters = story_days(), rows_of(CHARACTERS)
-        print("\nThe finished demo, for somebody whose room nobody notices. Lines with > are the story's, and always come.")
+        print("\nThe finished demo, for somebody who said yes to Kai's friend and whose room nobody notices.\nLines with > are the story's. Which of those come depends on what the player does.")
         for day, names in play(int(word)).items():
             print(f"\nDay {day}")
             for who, titles in scenes.get(day, {}).items():
