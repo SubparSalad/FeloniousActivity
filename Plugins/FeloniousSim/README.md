@@ -211,6 +211,7 @@ The tests play it beside the selling model for sixty days each of version one an
 - **A craft leaves a trail (demo version 2).** `LeaveTrail` turns a finished craft into events: one for each hazard it set off, then the waste it left. A cracked board adds 2 heat and is forgotten in 3 days. Trim on the table is nobody's business. In the building's bin, one plant's trim adds 6 and takes a week to forget, and taken anywhere else it adds nothing.
 - **The switch is in the tables.** `Hazard` in `DT_RecipeSteps` and `HeatIfBinned` in `DT_CraftItems` name the heat event, and until the demo reaches that event's `Version` it adds nothing. A test plays two weeks around one home with the whole trail wired in: before version 2, and for burnt noodles before version 5, every mark, dice roll and point of heat comes out the same as without it.
 - **Weighing is honest.** The scale rounds to its step, but the bag remembers its true weight, so a light bag is found out by the customer, not by the scale. Skill never stretches weighing.
+- **Dry before you bag (version 4).** `SealBag` refuses buds wetter than `SellableMaxMoisture`. Fresh off the plant they weigh four times what they do dry, and nobody pays for the water. Until version 4 the harvest comes off the plant dry.
 - **You make what you know.** Each player has their own set of known recipes on the server. `CheckCanCraft` refuses the rest (`NotLearned`).
 - **Skill from version 4.** Practice raises a skill that widens windows and speeds the work ([how skills work](#how-skills-work-in-short)). Version one grows none.
 

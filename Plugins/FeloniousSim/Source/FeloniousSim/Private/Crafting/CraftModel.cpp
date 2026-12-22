@@ -373,6 +373,10 @@ namespace CraftSim
 		}
 		// The report card is read before the grams leave the batch: the bag carries the batch's quality.
 		const PlantSim::FQuality Quality = PlantSim::GradeBatch(Batch, PlantRules);
+		if (!Quality.bReadyToSell)
+		{
+			return false; // still wet: buyers pay by the gram, and most of these grams are water
+		}
 		const float Taken = PlantSim::TakeGrams(Batch, Pan.TrueGrams);
 		if (!(Taken > 0.f))
 		{

@@ -119,6 +119,7 @@ Changes collect under **Unreleased** until a build is made. Then that heading be
 
 ### Fixed
 
+- Buds still wet from the harvest can't be bagged any more, for demo version 4, not in the game yet. Fresh off the plant they weigh four times what they do dry, so skipping the drying line was the best deal in the game: one Rent Party harvest sold wet made $560 with half of it still left over, against $286 dried. Versions one to three play exactly as before.
 - The browser prototype's end-of-day page shows all of itself on a small phone or with large text. Its buttons used to cover part of it.
 - Scrolling with a thumb that lands on a slider no longer moves the slider (the browser prototype).
 - The build weeks can be followed from week 1 to week 26 without two pages telling you different things: when to water the first test plant, soil before the seed, where every prop goes, which bag gets a name, and which sounds to import. The nudges for a player who gets stuck now have a week of their own (week 22), and a dead plant can be cleared out of the pot. None of it tried in Unreal yet.
