@@ -9,6 +9,7 @@ Everything you need to watch somebody play and learn from it: what to test in ea
 | [The fun check](fun-check.md) | Before week 24. What counts as a pass, decided before anyone plays, and what to do with a near miss |
 | [Findings](findings.md) | Afterwards. How to write a finding down, name it, rank it, and find the number that fixes it |
 | [The session log](session-log.md) | From week 9. The game writes down what happened, and `Tools/replay-session.sh` plays it again and gives you a page of facts |
+| [Step through a run](step-through.md) | After any run with a log, yours included. A page in your browser that walks through it moment by moment and marks where they were stuck or idle |
 
 ## The short version
 

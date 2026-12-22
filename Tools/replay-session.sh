@@ -3,13 +3,19 @@
 # step took, how the plant was looked after, how the bags and the haggling went,
 # and how much of the time had nothing in it to do. It plays each session again
 # through the real simulation, so it also says if the log and the game disagree.
-# How the log works: docs/playtest/session-log.md. Changes no files.
+# With --walk it makes a web page for each log instead, which goes through that session
+# one moment at a time. The page is one file, works offline and sends nothing.
+# How the log works: docs/playtest/session-log.md. Never changes a log or a data table.
 # Needs a C++ compiler (on CachyOS: sudo pacman -S --needed base-devel).
 #
 # Usage:
 #   bash Tools/replay-session.sh F1.log F2.log F3.log   report on these sessions, side by side
+#   bash Tools/replay-session.sh --walk F1.log          step through this session in the browser. The page is saved
+#                                                       beside the log, as F1.walk.html
 #   bash Tools/replay-session.sh --example casual       see what a report looks like, from a simulated player's log
 #                                                       (careful, casual, careless, impatient or pushy)
+#   bash Tools/replay-session.sh --walk --example casual
+#                                                       see what the page looks like. It goes in Saved/Playtest
 #   bash Tools/replay-session.sh --tables a1b2c3d F1.log
 #                                                       play it with the data tables of an older commit
 
@@ -19,17 +25,21 @@ REPO_ROOT="$(git -C "$(dirname "${BASH_SOURCE[0]}")" rev-parse --show-toplevel)"
 SIM="$REPO_ROOT/Plugins/FeloniousSim"
 
 usage() {
-  sed -n '9,17s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"
+  sed -n '/^# Usage:/,/^$/s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"
 }
 
 EXAMPLE=""
 TABLES=""
+WALK=0
 LOGS=()
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --example)
       EXAMPLE="${2:-casual}"
       shift
+      ;;
+    --walk)
+      WALK=1
       ;;
     --tables)
       TABLES="${2:-}"
@@ -109,11 +119,50 @@ if [[ -n "$TABLES" ]]; then
     exit 2
   fi
   cp -r "$REPO_ROOT/Tools/playtest" "$DATA_ROOT/Tools/playtest"
+  mkdir -p "$DATA_ROOT/Tools/prototype/web" # where --walk finds the drawing of the plant
+  cp "$REPO_ROOT/Tools/prototype/web/plant.js" "$DATA_ROOT/Tools/prototype/web/"
 fi
 
+export SIM_REPO_ROOT="$DATA_ROOT"
 if [[ -n "$EXAMPLE" ]]; then
-  SIM_REPO_ROOT="$DATA_ROOT" "$BUILD_DIR/replay-session" --example "$EXAMPLE" "$BUILD_DIR/example.log"
+  "$BUILD_DIR/replay-session" --example "$EXAMPLE" "$BUILD_DIR/example.log"
   LOGS=("$BUILD_DIR/example.log" "${LOGS[@]}")
 fi
 echo >&2
-SIM_REPO_ROOT="$DATA_ROOT" "$BUILD_DIR/replay-session" "${LOGS[@]}"
+
+if [[ $WALK -eq 0 ]]; then
+  "$BUILD_DIR/replay-session" "${LOGS[@]}"
+  exit
+fi
+
+# A page for each log.
+EXIT=0
+PAGES=()
+for Log in "${LOGS[@]}"; do
+  Folder="$(realpath -s "$(dirname "$Log")")"
+  Name="$(basename "$Log")"
+  Page="$Folder/${Name%.*}.walk.html"
+  if [[ -z "${Name%.*}" || " ${PAGES[*]} " == *" $Page "* ]]; then
+    Page="$Folder/$Name.walk.html" # F1.log and F1.txt each keep a page of their own
+  fi
+  if [[ "$Log" == "$BUILD_DIR/example.log" ]]; then
+    mkdir -p "$REPO_ROOT/Saved/Playtest" # Git ignores Saved
+    Page="$REPO_ROOT/Saved/Playtest/example-$EXAMPLE.walk.html"
+  fi
+  Status=0
+  "$BUILD_DIR/replay-session" --walk "$Page" "$Log" || Status=$?
+  if [[ $Status -gt 1 ]]; then
+    exit "$Status"
+  elif [[ $Status -eq 1 ]]; then
+    echo "$Log can't be played again. The page says why: $Page"
+    EXIT=1
+  else
+    echo "Step through it here: $Page"
+  fi
+  PAGES+=("$Page")
+done
+# On a desktop, open the first one. The others are a double-click away.
+if [[ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]] && command -v xdg-open >/dev/null 2>&1; then
+  xdg-open "${PAGES[0]}" >/dev/null 2>&1 || true
+fi
+exit "$EXIT"

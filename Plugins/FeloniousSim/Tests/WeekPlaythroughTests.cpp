@@ -47,6 +47,7 @@
 #include <map>
 #include <memory>
 #include <optional>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -2982,6 +2983,113 @@ SIM_TEST("session replay: the facts for the report agree with what the week itse
 			EXPECT_NEAR(RealMinutesOf(Found->second.WaitingMs), RealMinutes(Log.Waiting), 1.0, Who + ": waiting on day " + std::to_string(Day));
 		}
 	}
+}
+
+namespace
+{
+	// Keeps what a watcher is told, for the test below.
+	class FWitness final : public SessionReplay::FWatcher
+	{
+	public:
+		std::map<int, SessionReplay::FDayFacts> Days; // added up from what went by
+		std::vector<std::string> Problems;
+		std::set<SessionReplay::ENeed> Seen;
+		int Lines = 0;
+
+		void Played(const SessionSim::FLine& Line, const SessionReplay::FReplay& SoFar) override
+		{
+			++Lines;
+			Minute = Line.GameMinute;
+			Room = &SoFar;
+		}
+
+		void Passed(std::int64_t StartMs, std::int64_t EndMs, std::int64_t BusyMs, SessionReplay::EWaking Rest, const std::vector<SessionReplay::FNeed>& Needs) override
+		{
+			const std::int64_t Quiet = EndMs - StartMs - BusyMs;
+			if (StartMs < LastMs || BusyMs < 0 || Quiet < 0)
+			{
+				Problems.push_back("time went backwards at " + std::to_string(StartMs));
+			}
+			LastMs = EndMs;
+			if ((Rest == SessionReplay::EWaking::Needed) == Needs.empty())
+			{
+				Problems.push_back("time counts as needed exactly when something is, but not at " + std::to_string(StartMs));
+			}
+			Check(Needs, "from " + std::to_string(StartMs) + " on");
+			SessionReplay::FDayFacts& Day = Days[EconomySim::DayOf(Minute)];
+			Day.AwakeMs += EndMs - StartMs;
+			Day.HandsOnMs += BusyMs;
+			(Rest == SessionReplay::EWaking::Needed ? Day.NeededMs : Rest == SessionReplay::EWaking::Waiting ? Day.WaitingMs : Day.QuietMs) += Quiet;
+		}
+
+	private:
+		EconomySim::FMinute Minute = 0;
+		std::int64_t LastMs = 0;
+		const SessionReplay::FReplay* Room = nullptr;
+
+		// Each need has to be true of the room it was said about.
+		void Check(const std::vector<SessionReplay::FNeed>& Needs, const std::string& When)
+		{
+			const PlantSim::FRules& Rules = ReplayTables().Plants.Rules.at("VersionOne");
+			for (const SessionReplay::FNeed& Need : Needs)
+			{
+				Seen.insert(Need.What);
+				const auto Found = Room->Pots.find(Need.Pot);
+				const bool bPlant = Found != Room->Pots.end() && Found->second.bHasPlant;
+				const PlantSim::FPlant Plant = bPlant ? Found->second.Plant : PlantSim::FPlant();
+				const EconomySim::FOrder* Order = nullptr;
+				for (const EconomySim::FOrder& Open : Room->Economy.Orders)
+				{
+					Order = Open.Id == Need.Order ? &Open : Order;
+				}
+				bool bTrue = false;
+				switch (Need.What)
+				{
+				case SessionReplay::ENeed::EmptyPot: bTrue = Found != Room->Pots.end() && !bPlant; break;
+				case SessionReplay::ENeed::DeadPlant: bTrue = bPlant && Plant.Stage == PlantSim::EStage::Dead; break;
+				case SessionReplay::ENeed::RipePlant: bTrue = bPlant && (Plant.Stage == PlantSim::EStage::Ripe || Plant.Stage == PlantSim::EStage::Overripe); break;
+				case SessionReplay::ENeed::DryPot: bTrue = bPlant && Plant.Water < Rules.WaterComfortMin; break;
+				case SessionReplay::ENeed::LampTooClose: bTrue = bPlant; break;
+				case SessionReplay::ENeed::Door:
+					bTrue = Order != nullptr && (Order->Status == EconomySim::EOrderStatus::AtDoor || Order->Status == EconomySim::EOrderStatus::Haggling);
+					break;
+				case SessionReplay::ENeed::Text: bTrue = Order != nullptr && Order->Status == EconomySim::EOrderStatus::Texted; break;
+				case SessionReplay::ENeed::Bag: bTrue = Order != nullptr && Order->Status == EconomySim::EOrderStatus::Accepted; break;
+				}
+				if (!bTrue)
+				{
+					Problems.push_back("need " + std::to_string(static_cast<int>(Need.What)) + " isn't so " + When);
+				}
+			}
+		}
+	};
+}
+
+SIM_TEST("session replay: somebody watching it is told where every waking second went and what was needed, and changes nothing")
+{
+	std::set<SessionReplay::ENeed> Seen;
+	for (const FStyle* Style : AllStyles)
+	{
+		FRunOptions Logging;
+		Logging.LogFromDay = 1;
+		const SessionSim::FLog Log = SessionSim::ParseLog(PlayWeek(*Style, 2, Logging).SessionLog);
+		const std::string Who = Style->Name;
+		FWitness Witness;
+		const SessionReplay::FReplay Watched = SessionReplay::Play(Log, ReplayTables(), &Witness);
+		const SessionReplay::FReplay Alone = SessionReplay::Play(Log, ReplayTables());
+		EXPECT_TRUE(Watched.Differences.empty() && Watched.LinesPlayed == Alone.LinesPlayed, Who + ": the same replay with somebody watching");
+		EXPECT_TRUE(Watched.Economy.Cash == Alone.Economy.Cash && Watched.Bags.size() == Alone.Bags.size(), Who + ": the same cash and bags");
+		EXPECT_TRUE(Witness.Problems.empty(), Who + ": " + JoinFirst(Witness.Problems, 3));
+		EXPECT_TRUE(Witness.Lines > 100 && Witness.Days.size() >= 7, Who + ": hears the lines of all seven days");
+		for (const auto& [Number, Told] : Witness.Days)
+		{
+			const SessionReplay::FDayFacts& Day = Watched.Facts.Days.at(Number);
+			EXPECT_TRUE(Told.AwakeMs == Day.AwakeMs && Told.HandsOnMs == Day.HandsOnMs && Told.NeededMs == Day.NeededMs
+				&& Told.WaitingMs == Day.WaitingMs && Told.QuietMs == Day.QuietMs, Who + ": the report's own times on day " + std::to_string(Number));
+		}
+		Seen.insert(Witness.Seen.begin(), Witness.Seen.end());
+	}
+	EXPECT_TRUE(Seen.size() >= 4, "between them they leave at least four kinds of thing waiting, and here it is " + std::to_string(Seen.size()));
 }
 
 SIM_TEST("session replay: a plant line in the day summary counts as a nudge for the next morning, and only that one")

@@ -245,6 +245,50 @@ namespace SessionReplay
 		SaveSim::FSuppliesSave Supplies;
 	};
 
+	// ---- Watching it happen ----
+
+	// What in the room is asking for the player.
+	enum class ENeed
+	{
+		EmptyPot,     // and a seed left to plant in it
+		DeadPlant,    // to clear away
+		RipePlant,    // to cut
+		DryPot,
+		LampTooClose,
+		Door,         // somebody is standing at it
+		Text,         // an order nobody has said yes or no to
+		Bag           // an order they said yes to, and no sealed bag for it yet
+	};
+
+	struct FNeed
+	{
+		ENeed What = ENeed::EmptyPot;
+		std::string Pot;        // for the first five
+		std::int64_t Order = 0; // for the last three
+	};
+
+	// Where waking time went, the way FDayFacts adds it up.
+	enum class EWaking
+	{
+		HandsOn,
+		Needed,
+		Waiting,
+		Quiet
+	};
+
+	// Sees a sitting go by while Play plays it, for a report that walks through it (Tools/playtest/Walk.h).
+	class FWatcher
+	{
+	public:
+		virtual ~FWatcher() = default;
+		// A line was just played, and this is how everything stands after it. The first call is the
+		// log's first line, with everything as the sitting found it.
+		virtual void Played(const FLine& Line, const FReplay& SoFar) = 0;
+		// Waking time went by with nothing in the room changing: BusyMs of it still busy with
+		// the last thing they did, and then Rest until EndMs. Needs is what was asking for them all along.
+		virtual void Passed(std::int64_t StartMs, std::int64_t EndMs, std::int64_t BusyMs, EWaking Rest, const std::vector<FNeed>& Needs) = 0;
+	};
+
 	inline std::string ClockText(FMinute Minute)
 	{
 		char Buffer[48];
@@ -256,7 +300,7 @@ namespace SessionReplay
 	class FPlayer
 	{
 	public:
-		FPlayer(const SessionSim::FLog& InLog, const FTables& InTables) : Log(InLog), T(InTables) {}
+		FPlayer(const SessionSim::FLog& InLog, const FTables& InTables, FWatcher* InWatcher = nullptr) : Log(InLog), T(InTables), Watcher(InWatcher) {}
 
 		FReplay Play()
 		{
@@ -280,6 +324,10 @@ namespace SessionReplay
 				{
 					PlayLine(Line);
 				}
+				if (Watcher != nullptr && !Line.Is(Kind::State))
+				{
+					Watcher->Played(Line, R);
+				}
 				R.Facts.LastMs = std::max(R.Facts.LastMs, Line.RealMs);
 			}
 			R.Facts.LastMinute = Last;
@@ -292,6 +340,7 @@ namespace SessionReplay
 	private:
 		const SessionSim::FLog& Log;
 		const FTables& T;
+		FWatcher* Watcher = nullptr;
 		FReplay R;
 		std::size_t At = 0;
 
@@ -1096,41 +1145,51 @@ namespace SessionReplay
 
 		// ---- Where the waking time went
 
-		// Something in the room is asking for the player.
-		bool SomethingNeedsDoing() const
+		// Everything in the room that is asking for the player.
+		std::vector<FNeed> Needs() const
 		{
+			std::vector<FNeed> Out;
 			for (const auto& [Key, Pot] : R.Pots)
 			{
 				const PlantSim::FRules* Rules = PlantRules(Pot.RulesRow);
 				if (!Pot.bHasPlant)
 				{
-					for (const auto& [Row, Left] : R.Supplies.Seeds)
+					const auto HasSome = [](const auto& Seed) { return Seed.second > 0; };
+					if (std::any_of(R.Supplies.Seeds.begin(), R.Supplies.Seeds.end(), HasSome))
 					{
-						if (Left > 0)
-						{
-							return true;
-						}
+						Out.push_back({ ENeed::EmptyPot, Key, 0 });
 					}
 				}
-				else if (Rules != nullptr && (Pot.Plant.Stage >= PlantSim::EStage::Ripe || Pot.Plant.Water < Rules->WaterComfortMin || LightOn(Pot).Burn > 0.f))
+				else if (Rules != nullptr && Pot.Plant.Stage >= PlantSim::EStage::Ripe)
 				{
-					return true;
+					Out.push_back({ Pot.Plant.Stage == PlantSim::EStage::Dead ? ENeed::DeadPlant : ENeed::RipePlant, Key, 0 });
+				}
+				if (Pot.bHasPlant && Rules != nullptr && Pot.Plant.Stage != PlantSim::EStage::Dead)
+				{
+					if (Pot.Plant.Water < Rules->WaterComfortMin)
+					{
+						Out.push_back({ ENeed::DryPot, Key, 0 });
+					}
+					if (LightOn(Pot).Burn > 0.f)
+					{
+						Out.push_back({ ENeed::LampTooClose, Key, 0 });
+					}
 				}
 			}
-			int ToBag = 0;
+			// Any sealed bag counts for the oldest order that still needs one.
+			auto BagsLeft = std::count_if(R.Bags.begin(), R.Bags.end(), [](const FSealedBag& Bag) { return !Bag.bSold; });
 			for (const auto& [Id, Order] : Orders)
 			{
 				if (Order.bAtDoor || !Order.bAccepted)
 				{
-					return true;
+					Out.push_back({ Order.bAtDoor ? ENeed::Door : ENeed::Text, "", Id });
 				}
-				ToBag += 1;
+				else if (BagsLeft-- <= 0)
+				{
+					Out.push_back({ ENeed::Bag, "", Id });
+				}
 			}
-			for (const FSealedBag& Bag : R.Bags)
-			{
-				ToBag -= Bag.bSold ? 0 : 1;
-			}
-			return ToBag > 0;
+			return Out;
 		}
 
 		bool KnockComing(int Day) const
@@ -1159,12 +1218,18 @@ namespace SessionReplay
 			const std::int64_t Rest = Length - HandsOn;
 			Day.AwakeMs += Length;
 			Day.HandsOnMs += HandsOn;
-			if (SomethingNeedsDoing())
+			const std::vector<FNeed> Asking = Needs();
+			const EWaking Kind = !Asking.empty() ? EWaking::Needed : KnockComing(DayNumber) ? EWaking::Waiting : EWaking::Quiet;
+			if (Watcher != nullptr)
+			{
+				Watcher->Passed(From.RealMs, To.RealMs, HandsOn, Kind, Asking);
+			}
+			if (Kind == EWaking::Needed)
 			{
 				Day.NeededMs += Rest;
 				QuietRun = 0;
 			}
-			else if (KnockComing(DayNumber))
+			else if (Kind == EWaking::Waiting)
 			{
 				Day.WaitingMs += Rest;
 				QuietRun = 0;
@@ -1178,9 +1243,9 @@ namespace SessionReplay
 		}
 	};
 
-	inline FReplay Play(const SessionSim::FLog& Log, const FTables& Tables)
+	inline FReplay Play(const SessionSim::FLog& Log, const FTables& Tables, FWatcher* Watcher = nullptr)
 	{
-		return FPlayer(Log, Tables).Play();
+		return FPlayer(Log, Tables, Watcher).Play();
 	}
 
 	// ---- Next to the simulated players ----
