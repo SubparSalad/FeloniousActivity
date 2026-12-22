@@ -63,7 +63,7 @@ From `python3 Tools/pacing.py --markdown`, for a player who does that work as th
 | Skill | XP per in-game day | Level 2 | Level 5 | Level 7 | Level 10 | A year inside |
 | --- | --- | --- | --- | --- | --- | --- |
 | Post-harvest | 25.6 | 3 | 20 | 54 | 746 / 227 | 480 XP, level 4 |
-| Engineering | 12.3 | 7 | 41 | 112 | 1553 / 472 | 720 XP, level 5 |
+| Engineering | 12.7 | 7 | 40 | 109 | 1505 / 458 | 720 XP, level 5 |
 | Horticulture | 26.8 | 3 | 19 | 52 | 714 / 217 | 720 XP, level 5 |
 | Breeding | 6.8 | 12 | 75 | 204 | 2831 / 861 | nothing |
 | Chemistry | 0 | | | | | no practice rows yet (its recipes come with its release) |
