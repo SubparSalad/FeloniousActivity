@@ -72,5 +72,5 @@ Every feature, asset and line of text must pass [docs/content-rules.md](docs/con
 - Commit messages start with a type: `feature:`, `fix:`, `balance:`, `art:`, `performance:`, `docs:` or `tools:`. One line, plain words, describing what changed for the player where possible.
 - Add player-visible changes to the **Unreleased** section of `CHANGELOG.md` in the same commit.
 - Run `Tools/check-repo.sh` before pushing. GitHub runs it too.
-- `docs/status.md` is made by a script. When you add a design page, data tables, simulation code or tests, add them to a part in `Tools/status/systems.toml`, run `python3 Tools/status.py` and commit both. To refresh the developer's phone page, run it with `--page` and publish `Saved/Status/index.html` over the existing one.
+- `docs/status.md` is made by a script. When you add a design page, data tables, simulation code or tests, add them to a part in `Tools/status/systems.toml`, run `python3 Tools/status.py` and commit both. To refresh the developer's [phone page](https://claude.ai/artifact/RwUFzH6RLm7nzSyBCpgCix) (private), run it with `--page` and `--play` plus the browser prototype's private link, and publish `Saved/Status/index.html` as that page's next version.
 - Work done through the Unreal MCP plugin (experimental) goes on its own branch, such as `mcp/plant-stages`, and is reviewed before it merges into `main`.
