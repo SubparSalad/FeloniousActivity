@@ -307,14 +307,21 @@ git merge --abort
 
 Everything is as you left it. If it says *There is no merge to abort*, see [after a stash](#if-it-happened-after-pop-latest-stash) instead. Now you can ask Claude, or open your version in Unreal and write down what you changed.
 
-**Ready to choose?** Pull again so the conflict is back. In VS Code the file is under **Merge Changes**: right-click it and choose **Reveal in Explorer View**, then right-click it there and choose **Copy Relative Path**. Then type *one* of these two, with your file's path:
+**Ready to choose?** Pull again so the conflict is back. In VS Code the file is under **Merge Changes**: right-click it and choose **Reveal in Explorer View**, then right-click it there and choose **Copy Relative Path**. Then type *one* of these, with your file's path.
+
+To keep the version from your PC:
 
 ```fish
 git checkout --ours -- Content/FeloniousActivity/Maps/L_Studio.umap
+```
+
+Or to take the one from GitHub:
+
+```fish
 git checkout --theirs -- Content/FeloniousActivity/Maps/L_Studio.umap
 ```
 
-`--ours` keeps the version from your PC. `--theirs` takes the one from GitHub. Then finish:
+Then finish:
 
 ```fish
 git add Content/FeloniousActivity/Maps/L_Studio.umap
