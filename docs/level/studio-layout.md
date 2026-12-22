@@ -96,11 +96,12 @@ Made by the script from [studio-layout.csv](studio-layout.csv). Every Outliner f
 | `Closet_Wall_Front_B` | Quick Add → Shapes → Cube | 225, 240, 130 | 0, 0, 0 | 0.1, 0.2, 2.6 | 1 | The closet door's hinge side |
 | `Closet_Header` | Quick Add → Shapes → Cube | 225, 185, 230 | 0, 0, 0 | 0.1, 0.9, 0.6 | 1 | Over the 90 cm opening. The opening is 200 tall |
 | `Closet_Door` | `SM_FrontDoor` | 218, 230, 2 | 0, 0, -160 | 0.9, 0.8, 0.91 | 1 | The front door's model at closet size: the pivot is the hinge. Yaw -90 is shut and -180 is wide open. -160 is ajar for the first view. Leaves a 2 cm gap underneath for the lamp's glow |
-| `StarterKit_Box` | Quick Add → Shapes → Cube | 265, 225, 15 | 0, 0, 0 | 0.4, 0.3, 0.3 | 1 | The box Plumber left. Under the closet shelf and in view from Player 1's start |
+| `StarterKit_Box` | `SM_StarterKitBox` | 265, 225, 0 | 0, 0, 90 | 1, 1, 1 | 1 | The box Plumber left. Under the closet shelf and in view from Player 1's start |
 | `Closet_Shelf` | Quick Add → Shapes → Cube | 265, 225, 78.5 | 0, 0, 0 | 0.7, 0.5, 0.03 | 1 | Beside the pot. Holds the soil and the seeds |
-| `SoilBag` | Quick Add → Shapes → Cube | 265, 225, 87.5 | 0, 0, 0 | 0.6, 0.4, 0.15 | 1 | The 50 L bag of potting mix on the shelf |
-| `SeedPacket` | Quick Add → Shapes → Cube | 250, 215, 95.5 | 0, 0, 0 | 0.09, 0.14, 0.01 | 1 | On top of the soil bag |
-| `StashJar` | `SM_CashJar` | 265, 225, 30 | 0, 0, 0 | 1, 1, 1 | 1 | The stash jar of Plumber's Choice, on top of StarterKit_Box. The cash jar's model without its fill, until it gets its own |
+| `SoilBag` | `SM_SoilBag_50L` | 265, 225, 80 | 0, 0, 90 | 1, 1, 1 | 1 | The 50 L bag of potting mix on the shelf |
+| `SeedPacket` | `SM_SeedPacket` | 250, 218, 102 | 0, 0, 90 | 1, 1, 1 | 1 | On top of the soil bag |
+| `StashJar` | `SM_StashJar` | 265, 225, 30 | 0, 0, 90 | 1, 1, 1 | 1 | The stash jar of Plumber's Choice, on top of StarterKit_Box |
+| `StashJar_Fill` | `SM_StashJar_Fill` | 265, 225, 30 | 0, 0, 0 | 1, 1, 0.9 | 1 | The 8 g inside it. Same place as the jar. Scale Z 0 is empty and 1 is full |
 
 **Studio/Props**
 
@@ -110,25 +111,29 @@ Made by the script from [studio-layout.csv](studio-layout.csv). Every Outliner f
 | `Table` | Quick Add → Shapes → Cube | 40, 40, 37.5 | 0, 0, 0 | 1.2, 0.7, 0.75 | 1 | Work from its window side and you face the front door |
 | `Counter` | Quick Add → Shapes → Cube | 270, -160, 45 | 0, 0, 0 | 0.6, 1.8, 0.9 | 1 | Kitchenette. Top at 90 cm |
 | `HotPlate` | Quick Add → Shapes → Cube | 270, -205, 94 | 0, 0, 0 | 0.3, 0.5, 0.08 | 1 | On the counter. THE HOT PLATE IS FINE |
-| `Sink` | Quick Add → Shapes → Cube | 270, -110, 89 | 0, 0, 0 | 0.4, 0.45, 0.04 | 1 | The tap where the watering can is filled. The leaking pipe (#299) is under it in version 2 |
+| `Sink` | Quick Add → Shapes → Cube | 270, -110, 89 | 0, 0, 0 | 0.4, 0.45, 0.04 | 1 | Where the watering can is filled. The leaking pipe (#299) is under it in version 2 |
+| `Tap` | `SM_Tap` | 294, -110, 90 | 0, 0, 90 | 1, 1, 1 | 1 | Behind the sink. The watering can fits under the spout |
+| `WaterStream` | `SM_WaterStream` | 274, -110, 121 | 0, 0, 90 | 1, 1, 0.3 | 1 | A sample. The tap or the can shows it while water runs. Scale Z is its length in meters |
 | `CerealBox` | Quick Add → Shapes → Cube | 282, -160, 105 | 0, 0, 0 | 0.07, 0.2, 0.3 | 2 | A hiding spot for small things in the thirty-second hide (mechanics page 4). Leave it out until version 2 |
 | `Fridge` | Quick Add → Shapes → Cube | 267.5, -40, 85 | 0, 0, 0 | 0.65, 0.6, 1.7 | 1 | Gray box only. It opens in version 5 (#168) |
-| `Note_Welcome` | Quick Add → Shapes → Cube | 234.5, -40, 140 | 0, 0, 0 | 0.01, 0.15, 0.2 | 1 | Pruitt's welcome note taped to the fridge |
+| `Note_Welcome` | `SM_Note_Welcome` | 235, -40, 140 | 0, 0, 90 | 1, 1, 1 | 1 | Pruitt's welcome note taped to the fridge, in Player 1's first view |
 | `Shelf` | Quick Add → Shapes → Cube | -75, -237.5, 148.5 | 0, 0, 0 | 0.9, 0.25, 0.03 | 1 | The cash jar's shelf. Seen from the door by you and not by the visitor |
 | `Radio` | Quick Add → Shapes → Cube | -42, -238, 157.5 | 0, 0, 0 | 0.22, 0.1, 0.15 | 5 | Marker only until #170 |
-| `LightSwitch` | Quick Add → Shapes → Cube | -137, -249, 120 | 0, 0, 0 | 0.08, 0.02, 0.12 | 1 | Marker. Works by hand in version 5 (#262) |
-| `Outlet` | Quick Add → Shapes → Cube | -20, 249, 30 | 0, 0, 0 | 0.08, 0.02, 0.12 | 1 | The lamp is plugged in here |
+| `LightSwitch` | `SM_LightSwitch` | -137, -250, 120 | 0, 0, 0 | 1, 1, 1 | 1 | Works by hand in version 5 (#262) |
+| `Outlet` | `SM_Outlet` | -20, 250, 30 | 0, 0, 180 | 1, 1, 1 | 1 | The lamp is plugged in here |
+| `LampPlug` | `SM_LampPlug` | -20, 250, 30 | 0, 0, 180 | 1, 1, 1 | 1 | Same place as the outlet. Its cord drops to where Cord_Wall starts |
 | `Cord_Wall` | Quick Add → Shapes → Cube | 95, 247, 0.5 | 0, 0, 0 | 2.3, 0.01, 0.01 | 1 | The lamp's cord along the window wall. Leads the eye to the closet |
 | `Cord_Turn` | Quick Add → Shapes → Cube | 210, 222, 0.5 | 0, 0, 0 | 0.01, 0.5, 0.01 | 1 |  |
 | `Cord_Closet` | Quick Add → Shapes → Cube | 240, 197, 0.5 | 0, 0, 0 | 0.6, 0.01, 0.01 | 1 | Runs under the closet door |
 | `Floorboard` | Quick Add → Shapes → Cube | -230, 25, 1 | 0, 0, 0 | 0.6, 0.2, 0.02 | 2 | Marker. The loose floorboard (#116) |
-| `Bulb` | Quick Add → Shapes → Sphere | 0, 0, 246 | 0, 0, 0 | 0.06, 0.06, 0.06 | 1 | Untick Cast Shadow in its Details |
+| `Bulb` | `SM_CeilingBulb` | 0, 0, 260 | 0, 0, 0 | 1, 1, 1 | 1 | Hangs from the ceiling. Untick Cast Shadow in its Details |
 | `FrontDoor` | `SM_FrontDoor` | -250, -252.5, 1.5 | 0, 0, 0 | 1, 1, 0.99 | 1 | Hinge on the west jamb. Yaw 0 is shut; positive Yaw swings it into the room. Lifted 1.5 cm for light and notes under the door |
 | `DoorChain` | `SM_DoorChain` | -142, -250, 160 | 0, 0, 180 | 1, 1, 1 | 1 | The plate on the frame. Lies along the wall toward the door while the door is shut |
 | `WallClock` | `SM_WallClock` | 220, 115, 190 | 0, 0, 90 | 1, 1, 1 | 1 | Faces the mattress. If it's buried in the wall use Yaw -90 for all three clock rows and tell Claude |
 | `WallClock_HourHand` | `SM_WallClock_HourHand` | 220, 115, 190 | 0, 0, 90 | 1, 1, 1 | 1 | Same place and turn as the clock |
 | `WallClock_MinuteHand` | `SM_WallClock_MinuteHand` | 220, 115, 190 | 0, 0, 90 | 1, 1, 1 | 1 | Same place and turn as the clock |
-| `Pot` | `SM_Pot_Fabric11L` | 265, 175, 0 | 0, 0, 0 | 1, 1, 1 | 1 | The closet's one plant spot |
+| `Pot` | `SM_Pot_Fabric11L` | 265, 175, 0 | 0, 0, 0 | 1, 1, 1 | 1 | The closet's one plant spot. It starts as SM_Pot_Fabric11L_Empty and swaps to this mesh when the soil goes in |
+| `Puddle` | `SM_Puddle` | 265, 175, 0 | 0, 0, 0 | 1, 1, 1 | 1 | A sample. It shows when water drains out of the pot |
 | `Plant` | `SM_Plant_Seedling` | 265, 175, 19 | 0, 0, 0 | 1, 1, 1 | 1 | On the soil. Swap in _Vegetative _Flowering and _Ripe at the same spot |
 | `LampHanger` | `SM_LampHanger` | 265, 175, 260 | 0, 0, 0 | 1, 1, 1.61 | 1 | From the closet ceiling. Scale Z sets the lamp height: see the lamp table |
 | `GrowLamp` | `SM_GrowLamp_GC75` | 265, 175, 99 | 0, 0, 0 | 1, 1, 1 | 1 | Hangs from the cord's end: Z = 260 - 100 x the cord's Scale Z |
@@ -136,9 +141,11 @@ Made by the script from [studio-layout.csv](studio-layout.csv). Every Outliner f
 | `TrimTray` | `SM_TrimTray` | 10, 45, 75 | 0, 0, 0 | 1, 1, 1 | 1 |  |
 | `TrimScissors` | `SM_TrimScissors` | 10, 68, 75 | 0, 0, 0 | 1, 1, 1 | 1 |  |
 | `Bud` | `SM_Bud` | 5, 45, 75.4 | 0, 0, 0 | 1, 1, 1 | 1 | In the tray. A sample for checking size |
+| `TrimPile` | `SM_TrimPile` | 19, 45, 75.4 | 0, 0, 0 | 1, 1, 1 | 1 | In the tray. A sample: it grows as you trim |
 | `Scale` | `SM_Scale_Pocket` | 50, 55, 75 | 0, 0, 0 | 1, 1, 1 | 1 |  |
 | `Baggie_Empty` | `SM_Baggie_Empty` | 70, 62, 75 | 0, 0, 0 | 1, 1, 1 | 1 |  |
 | `Baggie_Filled` | `SM_Baggie_Filled` | 70, 47, 75 | 0, 0, 0 | 1, 1, 1 | 1 |  |
+| `BaggieBox` | `SM_BaggieBox` | 88, 64, 75 | 0, 0, 0 | 1, 1, 1 | 1 | The starter pack of 100 baggies |
 | `Phone` | `SM_Phone` | 45, 22, 75 | 0, 0, 0 | 1, 1, 1 | 1 | In view from Player 1's start |
 | `Cash_Bill` | `SM_Cash_Bill` | -95, -238, 150 | 0, 0, 0 | 1, 1, 1 | 1 | A sample for checking size |
 | `Cash_Fold` | `SM_Cash_Fold` | -80, -238, 150 | 0, 0, 0 | 1, 1, 1 | 1 | A sample. In play it comes through the chain gap |
@@ -214,7 +221,7 @@ Made by the script from [studio-layout.csv](studio-layout.csv). Every Outliner f
 | Name | Make it with | Location (X, Y, Z) | Rotation (X, Y, Z) | Scale (X, Y, Z) | v | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
 | `Street_Ground` | Quick Add → Shapes → Cube | 0, 1145, -1010 | 0, 0, 0 | 60, 17.5, 0.2 | 1 | Optional in version one. The street 10 m below the window |
-| `Building_Across` | Quick Add → Shapes → Cube | 0, 2770, -450 | 0, 0, 0 | 60, 15, 11 | 1 | Optional in version one. 11 m tall across the street |
+| `Building_Across` | Quick Add → Shapes → Cube | 0, 2770, -450 | 0, 0, 0 | 60, 15, 11 | 1 | Optional in version one. 11 m tall across the street, with its roof about level with your window sill |
 <!-- END GENERATED: placement -->
 
 ## The lamp's height
@@ -269,7 +276,7 @@ The [mechanics page on the thirty-second hide](../mechanics/04-thirty-seconds-an
 
 <!-- BEGIN GENERATED: facts -->
 - The chain stops the front door at **Yaw 8.4**, leaving a **9.6 cm** gap at the latch side.
-- The visitor's view through that gap fans out across the room toward the closet; 1780 of the room's 3000 10 cm squares are visible at table height.
+- The visitor's view through that gap fans out across the room toward the closet; 1781 of the room's 3000 10 cm squares are visible at table height.
 - With the door wide open, 2274 squares are visible. The rest is the blind pocket behind the open door, the strip along the door's own wall and the inside of a shut closet.
 - The peephole sees 1288 of the hallway's 10 cm squares, including Doreen's door and the stair door.
 - At Pitch -35 the sun lands on the floor at X -160 to -40, Y -30 to 121, between the mattress and the table.
