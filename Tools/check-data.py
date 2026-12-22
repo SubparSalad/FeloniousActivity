@@ -26,7 +26,8 @@ The progression tables in Data/Progression get steps 2 to 4 here; their design r
 are in check_progression below, and docs/progression.md explains them. The custody
 tables in Data/Custody are checked the same way, in check_custody
 (docs/after-the-arrest.md); Tools/caught.py plays them and checks their promises.
-So are the crew tables in Data/Crew, in check_crew (docs/crew.md).
+So are the crew tables in Data/Crew, in check_crew (docs/crew.md), and the road
+tables in Data/Road, in check_road (docs/vehicles.md).
 The rival crews in Data/Rivals are checked in check_rivals (docs/rivals.md);
 Tools/turf.py plays them.
 
@@ -132,7 +133,21 @@ CREW_LOYALTY = [
 ]
 MAX_HIRES = 48
 MAX_MISTAKES = 64
-# Presets of the one-room demo. Money washing, the case file and the crew stay switched off in them.
+# The road (Data/Road, docs/vehicles.md). Every name here needs code in Plugins/FeloniousSim/Source/
+# FeloniousSim/Public/Road/RoadModel.h, in the same order. A new one is a job for Claude: the name
+# goes there and here in the same commit. Vehicles and answers are data only.
+ROAD_PLACES = ["OnYou", "Bag", "Loose", "Trunk", "Compartment"]
+ROAD_REASONS = [
+    "KnownToPolice", "ExpiredTag", "BrokenTailLight", "BrokenHeadlight", "NoLightsAtNight", "PhoneAtWheel", "Speeding",
+    "LateNight", "Checkpoint",
+]
+ROAD_KINDS = ["Case", "Paper", "Fault", "Habit", "Hour", "Place"]
+ROAD_APPLIES = ["Anyone", "Ride", "Car"]
+ROAD_QUESTIONS = ["Why", "Where", "Look"]
+ROAD_EFFECTS = ["None", "NamesReason", "Consents", "Refuses"]
+MAX_STOP_ANSWERS = 32
+MAX_VEHICLE_ROWS = 16
+# Presets of the one-room demo. Money washing, the case file, the crew and the road stay switched off in them.
 DEMO_PRESETS = ["VersionOne", "FullDemo"]
 
 # Progression (Data/Progression, docs/progression.md).
@@ -247,6 +262,7 @@ TABLES = {
         "MoneyRules": ("name",),
         "CaseRules": ("name",),
         "CrewRules": ("name",),
+        "RoadRules": ("name",),
         "RealMinutesPerGameDay": ("num", 0.5, 240),
         "StartDayOfWeek": ("enum", WEEKDAYS),
         "WakeUpHour": ("int", 0, 23),
@@ -694,6 +710,87 @@ TABLES = {
         "HeatEvent": ("enum", HEAT_EVENTS + ["None"]),
         "HeatTimes": ("num", 0, 100),
         "Text": ("text",),
+        "Notes": ("text",),
+    },
+    "Road/DT_RoadRules.csv": {
+        "Release": ("enum", CASE_RELEASES),
+        "SightMeters": ("num", 0, 1000),
+        "PatrolSpeedMps": ("num", 0.1, 50),
+        "StopAgainHours": ("int", 1, 168),
+        "KnownStopAgainDays": ("int", 0, 60),
+        "WindowSeconds": ("int", 0, 120),
+        "StopMinutes": ("int", 0, 1440),
+        "SearchMinutes": ("int", 0, 1440),
+        "RefusedMinutes": ("int", 0, 1440),
+        "DogMinutes": ("int", 0, 1440),
+        "SuspicionStart": PERCENT,
+        "NightSuspicion": PERCENT,
+        "KnownSuspicion": PERCENT,
+        "FumbleSuspicion": PERCENT,
+        "WrongNameSuspicion": PERCENT,
+        "WarningChance": SHARE,
+        "OverstepChance": SHARE,
+        "SmellLimitGrams": ("num", 0.1, 100000),
+        "SmellProofShare": SHARE,
+        "DogLimitGrams": ("num", 0, 100000),
+        "DogChance": SHARE,
+        "CashQuestionUSD": ("num", 1, 1000000),
+        "LitersPer100Grams": ("num", 0.01, 100),
+        "EarlyMinutes": ("int", 0, 1440),
+        "LateMinutes": ("int", 0, 1440),
+        "TagWarnDays": ("int", 0, 60),
+        "Notes": ("text",),
+    },
+    "Road/DT_Vehicles.csv": {
+        "Release": ("enum", CASE_RELEASES),
+        "DisplayName": ("text",),
+        "TravelMode": ("name",),
+        "Unlock": ("name",),
+        "StartsWith": ("enum", ROAD_REASONS + ["None"]),
+        "TagDays": ("int", 0, 3650),
+        "bInYourName": ("bool",),
+        "WearTimes": ("num", 0, 100),
+        "Blurb": ("text",),
+        "Notes": ("text",),
+    },
+    "Road/DT_CarryPlaces.csv": {
+        "Release": ("enum", CASE_RELEASES),
+        "DisplayName": ("text",),
+        "Liters": ("num", 0, 100000),
+        "bNeedsCar": ("bool",),
+        "HandOverSeconds": ("num", 0, 600),
+        "SmellShare": SHARE,
+        "bInSight": ("bool",),
+        "bPatDown": ("bool",),
+        "bPatDownInCar": ("bool",),
+        "FindChance": SHARE,
+        "bCostsCar": ("bool",),
+        "Blurb": ("text",),
+        "Notes": ("text",),
+    },
+    "Road/DT_StopReasons.csv": {
+        "Release": ("enum", CASE_RELEASES),
+        "DisplayName": ("text",),
+        "Kind": ("enum", ROAD_KINDS),
+        "AppliesTo": ("enum", ROAD_APPLIES),
+        "StopChanceDay": SHARE,
+        "StopChanceNight": SHARE,
+        "TicketUSD": MONEY,
+        "FixUSD": MONEY,
+        "FixMinutes": ("int", 0, 1440),
+        "ChancePerKm": SHARE,
+        "Sign": ("text",),
+        "OfficerText": ("text",),
+        "Notes": ("text",),
+    },
+    "Road/DT_StopAnswers.csv": {
+        "Release": ("enum", CASE_RELEASES),
+        "Question": ("enum", ROAD_QUESTIONS),
+        "Effect": ("enum", ROAD_EFFECTS),
+        "Suspicion": ("num", -100, 100),
+        "NeedsSkill": ("name",),
+        "NeedsLevel": SKILL_LEVEL,
+        "PlayerText": ("text",),
         "Notes": ("text",),
     },
     "Heat/DT_HeatRules.csv": {
@@ -2668,6 +2765,138 @@ def check_crew(rows_of):
         problem(f"{folder}DT_CrewRules.csv", "needs a row named Update2: the crew switches on with it in Update 2.")
 
 
+def check_road(rows_of):
+    """Links and design rules for the road's tables in Data/Road (stage 3; docs/vehicles.md)."""
+    folder = "Data/Road/"
+    rules, vehicles, places, reasons, answers = (
+        rows_of(f"Road/DT_{name}.csv") for name in ("RoadRules", "Vehicles", "CarryPlaces", "StopReasons", "StopAnswers"))
+    modes = rows_of("World/DT_TravelModes.csv") or {}
+    unlocks = rows_of("Progression/DT_Unlocks.csv") or {}
+    skills = rows_of("Progression/DT_Skills.csv") or {}
+    milestones = rows_of("Progression/DT_SkillMilestones.csv") or {}
+    order = {name: index for index, name in enumerate(RELEASES)}
+
+    def later(row, other):
+        mine, theirs = order.get(row.get("Release")), order.get(other.get("Release"))
+        return mine is not None and theirs is not None and theirs > mine
+
+    game_rules = rows_of("Core/DT_GameRules.csv")
+    if game_rules:
+        where = "Data/Core/DT_GameRules.csv"
+        for name, row in game_rules.items():
+            value = row.get("RoadRules", "")
+            check_reference(where, name, "RoadRules", value, "DT_RoadRules", rules)
+            if name in DEMO_PRESETS and value != "None":
+                problem(f"{where}, row {name}, RoadRules",
+                        "must be None: everyone comes to your door in the one-room demo. Deliveries and the car arrive "
+                        "in stage 3, in a preset of their own.")
+    if rules is not None and "Stage3" not in rules:
+        problem(f"{folder}DT_RoadRules.csv", "needs a row named Stage3: deliveries and the car switch on with it in stage 3.")
+    for name, row in (rules or {}).items():
+        dog = [num(row, column) for column in ("DogLimitGrams", "DogChance", "DogMinutes")]
+        if None not in dog and any(dog) and not all(dog):
+            problem(f"{folder}DT_RoadRules.csv, row {name}",
+                    "DogLimitGrams, DogChance and DogMinutes go together: all 0 without dogs, all above 0 with them.")
+
+    for table, names, rows, what in (("DT_CarryPlaces", ROAD_PLACES, places, "place to carry things"),
+                                     ("DT_StopReasons", ROAD_REASONS, reasons, "reason to be stopped")):
+        where = f"{folder}{table}.csv"
+        if rows is None:
+            continue
+        for name in rows:
+            if name not in names:
+                problem(where, f"row {name} is not a {what} the road model knows. A new one needs code: ask Claude.")
+        for name in names:
+            if name not in rows:
+                problem(where, f"has no row {name}. The road model uses this {what}, so it needs its numbers here.")
+    if reasons is not None and [name for name in reasons if name in ROAD_REASONS] != [name for name in ROAD_REASONS if name in reasons]:
+        problem(f"{folder}DT_StopReasons.csv", "the rows are out of order. Officers act on the first reason that catches "
+                                               "their eye, so the order is part of the design: " + ", ".join(ROAD_REASONS) + ".")
+
+    for name, row in (places or {}).items():
+        where = f"{folder}DT_CarryPlaces.csv, row {name}"
+        if row.get("bNeedsCar") == "True" and row.get("bPatDown") == "True":
+            problem(where, "a pat-down reaches what someone is wearing, never into a car.")
+        if num(row, "FindChance") == 0:
+            problem(where, "FindChance is 0: nowhere is safe forever.")
+
+    for name, row in (reasons or {}).items():
+        where = f"{folder}DT_StopReasons.csv, row {name}"
+        # Fairness (docs/vehicles.md): a stop the player couldn't have seen coming would feel like bad luck.
+        for column in ("Sign", "OfficerText"):
+            if not row.get(column, "").strip():
+                problem(where, f"{column} is empty. Every reason needs a sign the player could have noticed and the words the officer uses.")
+        kind, fix, wear = row.get("Kind"), num(row, "FixUSD"), num(row, "ChancePerKm")
+        if None not in (fix, wear):
+            if (kind in ("Fault", "Paper")) != bool(fix):
+                problem(where, "a Fault or Paper reason has a FixUSD to put it right, and no other kind does.")
+            if (kind == "Fault") != bool(wear):
+                problem(where, "a Fault has a ChancePerKm, how often it goes, and no other kind does.")
+        if row.get("AppliesTo") != "Car" and kind in ("Fault", "Paper", "Place"):
+            problem(where, f"a {kind} reason is about a car, so AppliesTo is Car.")
+
+    where = f"{folder}DT_StopAnswers.csv"
+    if answers is not None:
+        if len(answers) > MAX_STOP_ANSWERS:
+            problem(where, f"has {len(answers)} rows; the road model holds {MAX_STOP_ANSWERS}. Ask Claude to raise MaxAnswers.")
+        anyone = {(row.get("Question"), row.get("Effect")) for row in answers.values() if row.get("NeedsSkill") == "None"}
+        for question in ROAD_QUESTIONS:
+            if question not in {asked for asked, _ in anyone}:
+                problem(where, f"has no answer to {question} that anyone can give, so the player would be stuck.")
+        if ("Look", "Refuses") not in anyone:
+            problem(where, "has no way for anyone to refuse a search. \"No\" is always allowed.")
+        for name, row in answers.items():
+            spot = f"{where}, row {name}"
+            if (row.get("Question") == "Look") != (row.get("Effect") in ("Consents", "Refuses")):
+                problem(spot, "an answer to Look says yes or no (Consents or Refuses), and no other answer does.")
+            if row.get("Effect") == "NamesReason" and row.get("Question") != "Why":
+                problem(spot, "only an answer to Why names a reason.")
+            if not row.get("PlayerText", "").strip():
+                problem(spot, "PlayerText is empty: it's the line the player picks.")
+            skill, level = row.get("NeedsSkill", "None"), num(row, "NeedsLevel")
+            if (skill == "None") != (not level):
+                problem(spot, "NeedsSkill and NeedsLevel go together: None and 0, or a skill and a level.")
+            elif skill != "None":
+                if skills and skill not in skills:
+                    problem(f"{spot}, NeedsSkill", f"'{skill}' is not a row in DT_Skills.")
+                elif not any(mark.get("Skill") == skill and num(mark, "Level") == level and mark.get("Effect") == "DialogueOption"
+                             for mark in milestones.values()):
+                    problem(spot, f"no row of DT_SkillMilestones tells the player that {skill} {row.get('NeedsLevel')} opens an "
+                                  "answer (Effect DialogueOption).")
+
+    where = f"{folder}DT_Vehicles.csv"
+    if vehicles is not None:
+        if len(vehicles) > MAX_VEHICLE_ROWS:
+            problem(where, f"has {len(vehicles)} rows; the road model holds {MAX_VEHICLE_ROWS}. Ask Claude to raise MaxVehicleRows.")
+        for name, row in vehicles.items():
+            spot = f"{where}, row {name}"
+            mode = row.get("TravelMode", "")
+            if modes and mode not in modes:
+                problem(f"{spot}, TravelMode", f"'{mode}' is not a row in DT_TravelModes.")
+            elif mode in modes:
+                if later(row, modes[mode]):
+                    problem(spot, f"{mode} only arrives in a later release.")
+                if modes[mode].get("bHasPlates") != "True" and (
+                        row.get("StartsWith") != "None" or num(row, "TagDays") or num(row, "WearTimes") or row.get("bInYourName") == "True"):
+                    problem(spot, "has no plates (DT_TravelModes), so it has no tag, no lights to go out and no name on it: "
+                                  "StartsWith None, TagDays 0, bInYourName False, WearTimes 0.")
+            unlock = row.get("Unlock", "")
+            if unlocks and unlock not in unlocks:
+                problem(f"{spot}, Unlock", f"'{unlock}' is not a row in DT_Unlocks, so nobody could buy it. Its price lives there.")
+            elif unlock in unlocks:
+                if unlocks[unlock].get("GrantKind") != "Vehicle" or unlocks[unlock].get("Grants") != mode:
+                    problem(f"{spot}, Unlock", f"{unlock} doesn't grant a {mode} (GrantKind Vehicle).")
+                if later(row, unlocks[unlock]):
+                    problem(spot, f"{unlock} only arrives in a later release.")
+            starts = row.get("StartsWith", "None")
+            if starts != "None" and reasons is not None and reasons.get(starts, {}).get("Kind") != "Fault":
+                problem(f"{spot}, StartsWith", f"{starts} is not a Fault in DT_StopReasons.")
+        sold = {row.get("Unlock") for row in vehicles.values()}
+        for name, row in unlocks.items():
+            if row.get("GrantKind") == "Vehicle" and row.get("Grants") in modes and name not in sold:
+                problem(f"Data/Progression/DT_Unlocks.csv, row {name}", "sells a vehicle that has no row in DT_Vehicles.")
+
+
 def check_hallway(rows_of):
     """Links between the hallway tables and the story, heat, bills and customers (docs/people-at-the-door.md).
     Hours that clash with a routine are caught by the simulation tests (bash Tools/test-sim.sh)."""
@@ -3231,7 +3460,7 @@ def main():
     check_world(rows_of)
 
     check_crew(rows_of)
-
+    check_road(rows_of)
 
     check_rivals(rows_of)
 
