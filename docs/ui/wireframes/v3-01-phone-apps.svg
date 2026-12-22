@@ -6,9 +6,9 @@
 <g transform="translate(0,96)">
 <rect width="1920" height="1080" fill="#30343b"/>
 <rect x="0" y="0" width="1920" height="1080" rx="0" fill="#000" stroke="none" stroke-width="2" opacity="0.4"/>
-<rect x="120" y="60" width="480" height="940" rx="56" fill="#0b0c0f" stroke="#3d424b" stroke-width="3"/>
+<rect x="120" y="60" width="480" height="940" rx="56" fill="#0d0e10" stroke="#3a3f47" stroke-width="3"/>
 <rect x="138" y="78" width="444" height="904" rx="42" fill="#1a1d23" stroke="none" stroke-width="2"/>
-<rect x="300.0" y="90" width="120" height="26" rx="13" fill="#0b0c0f" stroke="none" stroke-width="2"/>
+<rect x="300.0" y="90" width="120" height="26" rx="13" fill="#0d0e10" stroke="none" stroke-width="2"/>
 <text x="172" y="130" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="600" fill="#f3f1ec" text-anchor="start">8:15 PM</text>
 <text x="548" y="130" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#a7adb6" text-anchor="end">Sat · Day 6</text>
 <text x="172" y="188" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="30" font-weight="700" fill="#f3f1ec" text-anchor="start">‹  Voicemail</text>
@@ -32,9 +32,9 @@
 <text x="182" y="723.05" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="21" font-weight="400" fill="#f3f1ec" text-anchor="start">number on it I had to sit down</text>
 <text x="182" y="751.4" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="21" font-weight="400" fill="#f3f1ec" text-anchor="start">for.</text>
 <text x="182" y="878" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#9299a6" text-anchor="start" font-style="italic">Transcript, as it plays</text>
-<rect x="720" y="60" width="480" height="940" rx="56" fill="#0b0c0f" stroke="#3d424b" stroke-width="3"/>
+<rect x="720" y="60" width="480" height="940" rx="56" fill="#0d0e10" stroke="#3a3f47" stroke-width="3"/>
 <rect x="738" y="78" width="444" height="904" rx="42" fill="#1a1d23" stroke="none" stroke-width="2"/>
-<rect x="900.0" y="90" width="120" height="26" rx="13" fill="#0b0c0f" stroke="none" stroke-width="2"/>
+<rect x="900.0" y="90" width="120" height="26" rx="13" fill="#0d0e10" stroke="none" stroke-width="2"/>
 <text x="772" y="130" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="600" fill="#f3f1ec" text-anchor="start">8:15 PM</text>
 <text x="1148" y="130" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#a7adb6" text-anchor="end">Sat · Day 6</text>
 <text x="772" y="188" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="30" font-weight="700" fill="#f3f1ec" text-anchor="start">‹  Calendar</text>
@@ -65,9 +65,9 @@
 <text x="778" y="518" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="400" fill="#f3f1ec" text-anchor="start">Wed  Kai gets paid</text>
 <text x="778" y="578" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="400" fill="#f3f1ec" text-anchor="start">Today 8-10 PM  Kai's window</text>
 <text x="778" y="638" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="400" fill="#f3f1ec" text-anchor="start">Mon  Inspection</text>
-<rect x="1320" y="60" width="480" height="940" rx="56" fill="#0b0c0f" stroke="#3d424b" stroke-width="3"/>
+<rect x="1320" y="60" width="480" height="940" rx="56" fill="#0d0e10" stroke="#3a3f47" stroke-width="3"/>
 <rect x="1338" y="78" width="444" height="904" rx="42" fill="#1a1d23" stroke="none" stroke-width="2"/>
-<rect x="1500.0" y="90" width="120" height="26" rx="13" fill="#0b0c0f" stroke="none" stroke-width="2"/>
+<rect x="1500.0" y="90" width="120" height="26" rx="13" fill="#0d0e10" stroke="none" stroke-width="2"/>
 <text x="1372" y="130" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="600" fill="#f3f1ec" text-anchor="start">8:15 PM</text>
 <text x="1748" y="130" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#a7adb6" text-anchor="end">Sat · Day 6</text>
 <text x="1372" y="188" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="30" font-weight="700" fill="#f3f1ec" text-anchor="start">‹  Goals</text>

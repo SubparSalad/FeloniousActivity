@@ -53,6 +53,7 @@ CEILING = (0.60, 0.58, 0.54)
 FLOOR = (0.22, 0.15, 0.10)
 FURNITURE = (0.35, 0.33, 0.30)
 LEAF = (0.055, 0.15, 0.03)       # HealthyColor in MI_PlantLeaf, build week 7
+STEM = (0.075, 0.14, 0.04)       # Graybox_Stem
 SOIL = (0.17, 0.11, 0.07)       # Graybox_Soil, dry
 PAINTS = [                      # first match wins: part of the name, color
     ("Ceiling", CEILING), ("Hall_Ceiling", CEILING), ("Floor", FLOOR), ("Hall_Floor", FLOOR),
@@ -220,7 +221,7 @@ def write_scene(items, s, hour, lamp=80.0, stage="Seedling", closet_open=True, b
     box((px, py, 9.5), (12, 12, 9.5), 0, SOIL)
     if plant:
         tall, wide = PLANTS[stage]
-        box((px, py, SOIL_TOP + tall / 2), (0.5, 0.5, tall / 2), 0, (0.42, 0.55, 0.27))
+        box((px, py, SOIL_TOP + tall / 2), (0.5, 0.5, tall / 2), 0, STEM)
         layers = 1 if tall < 10 else 5
         for n in range(layers):
             z = SOIL_TOP + tall * (n + 1) / layers - 0.2
