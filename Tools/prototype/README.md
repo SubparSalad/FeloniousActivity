@@ -6,7 +6,7 @@ Version one of the one-room demo, playable in a phone browser before any of it e
 
 ## Play it
 
-- **On your phone:** open the page's private link from the project. It needs no install, and your run is kept in that browser.
+- **On your phone:** open the page's private link from the project. It needs no install, and your run is kept in that browser. Safari and every browser on an iPhone forget it when they close: the title page there says how to keep a copy.
 - **On your PC:** build it, serve the folder, and open `http://localhost:8000`. These lines work in fish, from the project's folder:
 
   ```

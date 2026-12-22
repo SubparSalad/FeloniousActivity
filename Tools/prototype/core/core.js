@@ -34,6 +34,13 @@ async function loadBuild(name, options, engine) {
 
 // ---- This device's storage, or the page's own memory where there is none
 
+// Safari, and every browser on an iPhone, forgets what a page inside another site's page has stored
+// as soon as it quits: https://webkit.org/tracking-prevention, "Partitioned Third-Party Storage".
+function forgetsWhenItQuits() {
+  const { navigator, location } = globalThis;
+  return /^Apple/.test(navigator?.vendor) && Array.from(location?.ancestorOrigins ?? []).some((origin) => origin !== location.origin);
+}
+
 function openStorage() {
   const memory = new Map();
   let real = null;
@@ -45,7 +52,7 @@ function openStorage() {
     real = null;
   }
   return {
-    lasts: real !== null,
+    lasts: real !== null && !forgetsWhenItQuits(),
     get(name) {
       return real && !memory.has(name) ? real.getItem(KEY + name) : (memory.get(name) ?? null);
     },
