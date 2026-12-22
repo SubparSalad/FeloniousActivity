@@ -281,13 +281,16 @@ None of these matter before stage 2.
 | Played by the game's own code and tables | By rules from a design page | Guesses |
 | --- | --- | --- |
 | Growing, strains, trimming and bagging | New customers shopping around, rivals and blocks ([rivals](../rivals.md)) | Minutes a plant, a visit or an address takes |
-| Orders, prices, regulars and their memory | Court, jail and what an arrest keeps ([after the arrest](../after-the-arrest.md)) | Plants each address has room for |
+| Orders, prices, regulars and their memory | Court, jail and what an arrest keeps ([after the arrest](../after-the-arrest.md)) | How much people save before they wash, and that they keep half of a sale when they reckon what a runner is worth |
 | Heat, neighbors, knocks | Rungs and unlocks ([progression](../progression.md)) | What off-map buyers pay and how much they take |
-| The case file, warrants, traffic stops | Rent and rooms in [the town](../world/README.md) | How much cash each stash hides |
-| Crew, skills, money washing | How busy a laundromat gets, and its terms ([running a front](../fronts.md)) | How much people save before they wash, and that they keep half of a sale when they reckon what a runner is worth |
+| The case file, warrants, traffic stops | How busy a laundromat gets, and its terms ([running a front](../fronts.md)) | How much cash each stash hides |
+| Crew, skills, money washing | | |
+| Renting, moving in, late bills and rooms for plants ([the town](../world/README.md#getting-a-place-and-keeping-it)) | | |
+
+**The numbers on this page are from just before places had rules of their own.** Until then rent and rooms were stand-ins. A check of 80 playthroughs each, with the real rules, and with the stand-ins on the same day's code, left the steady player's car on day 48, moved the first hire from day 143 to 146 and Boss from day 211 to 207, and left the hustler's laundromat on day 58. No milestone of any of the six players moved by more than five days. The next full run fills these tables in again.
 
 Most guesses are rows in `Tools/balance/long-game.csv` marked *Stand-in*, and can be changed there. A few rules about how these players behave are in `Tools/balance/LongGame.cpp` itself: a day of honest work leaves 40% of the day, nobody buys a car before 8 customers and a full first tent, somebody is hired when they look likely to bring in a quarter more than their wage, a runner who brings in less than four fifths of it after three weeks is let go, nobody walks a delivery while they hear police are asking about them, people with more texts than evenings turn down the small bags, and a trip to the truck stop needs 112 g to spare.
 
-**Left out:** the bike, cooked products, breeding your own strains, renting out property, friends playing together, and anything a player does for fun. The electricity bill is worked out by this tool, because the selling code can't charge by the unit yet.
+**Left out:** the bike, cooked products, breeding your own strains, buying a house instead of the way out (`BuyHouse` switches it on), renting out property, friends playing together, and anything a player does for fun. The electricity bill is worked out by this tool, because the selling code can't charge by the unit yet.
 
 **Checked:** every playthrough's money adds up to the cent, and the same seed gives the same answer twice. `bash Tools/long-game.sh --quick` checks both, and GitHub runs it.

@@ -743,6 +743,48 @@ class RulesBetweenCells(Workshop):
         self.assert_says("Data/Growing/DT_Equipment.csv:3:", "Row Lamp_GC75, column LightOutput", count=1)
 
 
+class PlacesToRentAndBuy(Workshop):
+    """DT_PropertyRules, and what DT_Properties says about each place."""
+
+    PLACES, RULES = "World/DT_Properties.csv", "World/DT_PropertyRules.csv"
+
+    def test_the_demo_has_one_room(self):
+        self.set_cell("Core/DT_GameRules.csv", "FullDemo", "PropertyRules", "Stage3")
+        self.assert_says("Row FullDemo, column PropertyRules", "the one-room demo has one room", count=1)
+
+    def test_plants_where_nothing_grows(self):
+        self.set_cell(self.PLACES, "Ropewalk_LockUp", "PlantSpotsWired", "4")
+        self.assert_says("Row Ropewalk_LockUp, column PlantSpots:", "tier 0 is nowhere to grow", "Row Ropewalk_LockUp, column PlantSpotsWired:")
+
+    def test_a_grow_space_with_no_plants(self):
+        for column in ("PlantSpots", "PlantSpotsWired"):
+            self.set_cell(self.PLACES, "Ropewalk_GrowHouse", column, "0")
+        self.assert_says("Row Ropewalk_GrowHouse, column PlantSpots", "every other tier has room for some", count=1)
+
+    def test_fewer_plants_once_its_wired(self):
+        self.set_cell(self.PLACES, "Calder_House", "PlantSpotsWired", "5")
+        self.assert_says("Row Calder_House, column PlantSpotsWired", count=1)
+
+    def test_money_to_move_in_that_is_all_deposit(self):
+        self.set_cell(self.PLACES, "Ropewalk_LockUp", "UpfrontUSD", "170")
+        self.assert_says("Row Ropewalk_LockUp, column UpfrontUSD", "less than a week's rent after the deposit", "Ask for $180 or more", count=1)
+        for row in ("Stage3", "Update1", "Update2"):
+            self.set_cell(self.RULES, row, "DepositPercent", "100")
+        self.assert_says("Row Ropewalk_LockUp, column UpfrontUSD", "is all deposit")
+
+    def test_a_letter_before_the_fee(self):
+        self.set_cell(self.RULES, "Stage3", "LateFeeAfterDays", "8")
+        self.assert_says("Row Stage3", "LateFeeAfterDays", "A landlord adds the fee before the letter", count=1)
+
+    def test_a_first_search_that_takes_the_place(self):
+        self.set_cell(self.RULES, "Stage3", "SearchesToLose", "1")
+        self.assert_says("Row Stage3, column SearchesToLose", count=1)
+
+    def test_a_bank_nobody_can_take_you_to_yet(self):
+        self.set_cell(self.RULES, "Stage3", "LoanContact", "Realtor")
+        self.assert_says("Row Stage3, column LoanContact", "only arrives in Update2", count=1)
+
+
 class TheLadder(Workshop):
     def test_a_block_asks_for_the_savings_the_ladder_planned(self):
         self.set_cell("Progression/DT_Unlocks.csv", "Block_Hold", "ReqAmount", "20000")
@@ -1649,12 +1691,13 @@ class WhatTheGameRefuses(Workshop):
 
     def test_rules_that_code_plays_by(self):
         for table, row in (("Law/DT_CaseRules.csv", "Stage3"), ("Progression/DT_SkillRules.csv", "Hardcore"),
-                           ("Road/DT_RoadRules.csv", "Update1"), ("World/DT_TravelModes.csv", "Walk")):
+                           ("Road/DT_RoadRules.csv", "Update1"), ("World/DT_TravelModes.csv", "Walk"),
+                           ("World/DT_PropertyRules.csv", "Stage3")):
             self.delete_row(table, row)
         self.replace("Money/DT_MoneyRules.csv", "\nStandard,", "\nNormal,")
         self.set_cell("Core/DT_GameRules.csv", "FullGame", "MoneyRules", "Normal")
         self.assert_says("needs a row named Stage3", "needs a row named Standard", "needs a row named Hardcore", "needs a row named Update1",
-                         "needs a row named Walk", count=5)
+                         "needs a row named Walk", "DT_PropertyRules: needs a row named Stage3", count=6)
 
     def test_a_deposit_report_with_no_amount(self):
         self.set_cell("Money/DT_MoneyLaws.csv", "CashDepositReport", "AmountUSD", "0")

@@ -32,6 +32,7 @@
 #include "Economy/EconomyModel.h"
 #include "Laundering/LaunderingModel.h"
 #include "Progression/Carryover.h"
+#include "Property/PropertyModel.h"
 #include "Storage/StashModel.h"
 
 #include <cstdint>
@@ -53,6 +54,8 @@ namespace CustodySim
 		const LaunderingSim::FSetup* MoneySetup = nullptr;
 		CrewSim::FCrew* Crew = nullptr;
 		const CrewSim::FData* CrewData = nullptr;
+		PropertySim::FProperty* Property = nullptr;  // places rented and owned past the studio
+		const PropertySim::FData* PropertyData = nullptr;
 	};
 
 	// What went, for the property sheet and the end-of-day screen.
@@ -73,6 +76,7 @@ namespace CustodySim
 	{
 		EconomySim::FEvents Economy; // StoppedTexting, for each regular who's gone
 		CrewSim::FEvents Crew;
+		PropertySim::FEvents Property; // PlaceLost, for each lease a prison sentence ends
 	};
 
 	// The share of a holding still left once To applies, from 0 to 1, when From already has:
@@ -107,7 +111,8 @@ namespace CustodySim
 	void HomeEarly(const FHoldings& Has, int Expected);
 
 	// One event of the custody code, done to everything the player has. RentBill is the rent's place
-	// in the setup. Returns what it took, if anything.
+	// in the setup. Returns what it took, if anything. Landlords and the bank wait like the rent does:
+	// a date on a letter never runs out in a cell. Before CameHome, bring the places up to today first.
 	FLost Follow(const FHoldings& Has, const FCustody& Custody, const FData& Data, const SkillSim::FCarryover& Carryover, const FEvent& Event,
 		int RentBill, FHeard& OutHeard);
 

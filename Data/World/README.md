@@ -1,6 +1,6 @@
 # World data
 
-The town past the one-room demo, as seven tables. Nothing here is in the game yet: every row has a `Release`, the roadmap stage or update that first uses it, and version one imports none of it. The design, with the maps and the build weeks, is [docs/world](../../docs/world/README.md), and what each block is like to stand on is in [the town guide](../../docs/world/town-guide.md).
+The town past the one-room demo, as eight tables. Nothing here is in the game yet: every row has a `Release`, the roadmap stage or update that first uses it, and version one imports none of it. The design, with the maps and the build weeks, is [docs/world](../../docs/world/README.md), and what each block is like to stand on is in [the town guide](../../docs/world/town-guide.md).
 
 | File | What it holds | Rows |
 | --- | --- | --- |
@@ -8,6 +8,7 @@ The town past the one-room demo, as seven tables. Nothing here is in the game ye
 | [DT_Blocks.csv](DT_Blocks.csv) | Every city block: who lives there, what they spend, how often police pass, its size and its building kit | 24 |
 | [DT_Places.csv](DT_Places.csv) | Everywhere you can go or see: shops, bus stops, the police, the court, the jail and the places where contacts are found | 43 |
 | [DT_Properties.csv](DT_Properties.csv) | Everything you can rent, buy or be given, with what it costs and what fits in it | 19 |
+| [DT_PropertyRules.csv](DT_PropertyRules.csv) | How renting and buying work in one release: the deposit, how long a landlord or a bank waits, what a mortgage asks for, and what a search costs you. `DT_GameRules` names the row in `PropertyRules` | 3 |
 | [DT_TravelModes.csv](DT_TravelModes.csv) | Ways to get around: speed, fare, what you can carry and whether your plates can be read | 4 |
 | [DT_Brands.csv](DT_Brands.csv) | Every invented shop, brand and service, with its slogan and the day somebody checked that no real company has the name | 60 |
 | [DT_Signs.csv](DT_Signs.csv) | The words on the walls: shop signs, windows, notices, posters and old paint, block by block | 102 |
@@ -64,6 +65,25 @@ After changing a number, run both. They work in fish.
 | `Agency` | The agency whose place it is |
 | `bProtected` | Protected ground (#249): selling here costs more |
 
+### DT_PropertyRules
+
+The row decides which places are open: `Stage3` has the house, `Update1` adds the lock-up and the grow house, and `Update2` adds buying. The numbers are the same in all three today, except that only `Update2` names who takes you to the bank.
+
+| Column | Meaning |
+| --- | --- |
+| `BillHour` | The hour the day's bills and letters come |
+| `DepositPercent` | How much of the money to move in is a deposit. The rest is rent paid ahead, in whole weeks |
+| `LateFeeAfterDays`, `LateFeeUSD` | A bill later than this gets the fee, once until everything is paid |
+| `RentNoticeAfterDays`, `RentOutAfterDays` | How late rent is before a letter comes, and how many days the letter gives you |
+| `LoanNoticeAfterDays`, `LoanOutAfterDays` | The same for a place you own: the bank, or the county for its taxes |
+| `RefusedWeeks` | After you lose a place, how long nobody lets you have it again |
+| `SearchesToLose` | Searches of one place that find a grow before the place is gone. Never the first one |
+| `DownPaymentPercent`, `LoanYears`, `LoanInterestPercent` | The mortgage. Interest is by the year |
+| `LoanPaymentPercent`, `ProvenWeeks` | The most of your proven pay that owning places may cost, and how many weeks of pay the bank looks at |
+| `LoanContact` | The row of `DT_Contacts` who takes you to the bank, or `None` |
+| `SellAfterWeeks`, `SellFeePercent` | How long you have to keep a place, and what selling it costs |
+| `ForeclosurePercent` | What part of its price a place sells for when it's taken over debts |
+
 ### DT_Properties
 
 | Column | Meaning |
@@ -76,6 +96,7 @@ After changing a number, run both. They work in fish.
 | `PriceUSD`, `UpkeepPerWeekUSD`, `bMortgage` | The price to buy it, what owning it costs a week, and whether a bank lends on it. A bank wants income you can prove |
 | `FloorAreaM2` | Floor area in square meters |
 | `GrowTier` | The growing design's grow space tier, 0 to 5. 0 means nowhere to grow |
+| `PlantSpots`, `PlantSpotsWired` | How many plants there is room and power for, and how many once a grow room is wired. The same number where none fits, or where the place comes wired |
 | `PowerLimitWatts` | What the wiring can carry for grow gear. 0 means it isn't for that |
 | `bFitsGrowRoom`, `bFitsLab`, `bFitsWorkshop`, `bFitsNewsRoom` | Which rooms you can build there |
 | `StashLevel` | How safe it is to keep things, from 0 (searched as a rule) to 4 (a garage that shuts) (#177) |
