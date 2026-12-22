@@ -3123,7 +3123,7 @@ def check_products(rows_of):
         return RELEASES.index(value) if value in RELEASES else -1   # demo tables have a Version instead: always earlier
 
     def spot(table, name, column=None):
-        return f"Data/Products/DT_{table}.csv, row {name}" + (f", {column}" if column else "")
+        return f"Data/Products/{'DT_' + table}.csv, row {name}" + (f", {column}" if column else "")
 
     def link(table, name, row, column, target, rows, allow_none=False):
         """The cell must name a row of target that is already in the game when this row arrives."""
