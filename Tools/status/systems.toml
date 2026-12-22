@@ -147,7 +147,7 @@ stage = "1"
 version = 1
 design = ["Plugins/FeloniousSim/Saving.md", "docs/guides/demo-screens/end-of-the-day.md"]
 code = ["Saving"]
-tests = ["SaveTests.cpp", "SaveFaultTests.cpp", "SaveStressTests.cpp", "EconomySaveTests.cpp", "HeatSaveTests.cpp", "ProductSaveTests.cpp", "PlayerSaveTests.cpp"]
+tests = ["SaveTests.cpp", "SaveFaultTests.cpp", "SaveStressTests.cpp", "EconomySaveTests.cpp", "HeatSaveTests.cpp", "ProductSaveTests.cpp", "PlayerSaveTests.cpp", "GearSaveTests.cpp", "BankSaveTests.cpp", "BrickSaveTests.cpp", "CaseSaveTests.cpp", "CrewSaveTests.cpp", "RoadSaveTests.cpp", "SaveCoverageTests.cpp", "SaveRangesTests.cpp", "SaveFixtureTests.cpp"]
 unreal = ["BP_Mattress", "WBP_DaySummary", "WBP_TitleMenu"]
 weeks = "Build weeks 20 and 21"
 guide = "docs/guides/build-weeks/weeks-19-22.md#weeks-20-and-21-end-the-day-summary-sleep-and-save"
@@ -453,6 +453,16 @@ tests = ["GearModelTests.cpp", "HomemadeGearTests.cpp", "ScaleDriftTests.cpp", "
 art = ["SourceArt/Growing/SW_Repair_PryOpen.wav"]
 
 [[system]]
+name = "The radio"
+about = "Two news stations that talk about what your block noticed, without ever knowing it was you."
+stage = "3"
+version = 5
+design = ["docs/audio/radio.md"]
+numbers = ["Data/Radio", "Tools/radio.py"]
+content = ["docs/story/radio-script.md"]
+coming = ["code", "art"]
+
+[[system]]
 name = "Hours, nerve and cover stories"
 about = "Time runs short, close calls rattle your hands, and every lie is something you have to look after."
 stage = "3"
@@ -479,9 +489,9 @@ coming = ["code"]
 
 [[system]]
 name = "The town past the Halcyon"
-about = "Corvale: six districts that open a slice at a time, with places to rent, buy and avoid."
+about = "Corvale: six districts that open a slice at a time, with places to rent, buy and avoid, and something to read on every wall."
 stage = "3"
-design = ["docs/world/README.md"]
+design = ["docs/world/README.md", "docs/world/town-guide.md"]
 numbers = ["Data/World"]
 content = ["docs/world/corvale-map.svg"]
 coming = ["art"]

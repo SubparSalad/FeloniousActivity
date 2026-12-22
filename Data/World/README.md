@@ -1,6 +1,6 @@
 # World data
 
-The town past the one-room demo, as five tables. Nothing here is in the game yet: every row has a `Release`, the roadmap stage or update that first uses it, and version one imports none of it. The design, with the maps and the build weeks, is [docs/world](../../docs/world/README.md).
+The town past the one-room demo, as seven tables. Nothing here is in the game yet: every row has a `Release`, the roadmap stage or update that first uses it, and version one imports none of it. The design, with the maps and the build weeks, is [docs/world](../../docs/world/README.md), and what each block is like to stand on is in [the town guide](../../docs/world/town-guide.md).
 
 | File | What it holds | Rows |
 | --- | --- | --- |
@@ -9,6 +9,8 @@ The town past the one-room demo, as five tables. Nothing here is in the game yet
 | [DT_Places.csv](DT_Places.csv) | Everywhere you can go or see: shops, bus stops, the police, the court, the jail and the places where contacts are found | 43 |
 | [DT_Properties.csv](DT_Properties.csv) | Everything you can rent, buy or be given, with what it costs and what fits in it | 19 |
 | [DT_TravelModes.csv](DT_TravelModes.csv) | Ways to get around: speed, fare, what you can carry and whether your plates can be read | 4 |
+| [DT_Brands.csv](DT_Brands.csv) | Every invented shop, brand and service, with its slogan and the day somebody checked that no real company has the name | 59 |
+| [DT_Signs.csv](DT_Signs.csv) | The words on the walls: shop signs, windows, notices, posters and old paint, block by block | 102 |
 
 Two planning tables live with the design, because the game never reads them: the streets in [roads.csv](../../docs/world/roads.csv) and the build weeks in [build-plan.csv](../../docs/world/build-plan.csv).
 
@@ -16,7 +18,7 @@ Two planning tables live with the design, because the game never reads them: the
 
 After changing a number, run both. They work in fish.
 
-- `python3 Tools/check-data.py` checks the links between tables: every contact has a place to be found, no price is written twice, and a front is open the hours its takings count on.
+- `python3 Tools/check-data.py` checks the links between tables: every contact has a place to be found, no price is written twice, a front is open the hours its takings count on, every name has been looked up, and every place you can see has a sign that fits.
 - `python3 Tools/make-world-map.py` checks the ground: nothing overlaps, the right police patrol each side of the city line, trips aren't too long, and the people who live there can buy what the ladder sells. Then it redraws the maps and refills the tables in the design page.
 
 ## Rules that hold in every table
@@ -90,5 +92,26 @@ After changing a number, run both. They work in fish.
 | `WaitGameMinutes`, `FareUSD` | Wait before it leaves, in in-game minutes, and the ticket |
 | `CarryLiters` | How much you can carry |
 | `bHasPlates`, `bStoppedAtCheckpoints` | Whether it can be traced to you, and whether a checkpoint stops it |
+
+### DT_Brands
+
+| Column | Meaning |
+| --- | --- |
+| `Release` | When its name first turns up anywhere, even on a poster |
+| `Kind` | `Product`, `Service`, `Shop`, `Bank` or `News` |
+| `Sells`, `Slogan` | What it sells, and the line under its name |
+| `Place` | Its shop in `DT_Places`, if it's on the map. The two have the same `DisplayName` |
+| `CheckedOn` | The day somebody searched the web and found no real company with the name. [How to check one](../../docs/world/town-guide.md#checking-a-name) |
+
+### DT_Signs
+
+| Column | Meaning |
+| --- | --- |
+| `Release`, `ComesDown` | When it goes up, and when it's taken down or replaced. `Never` stays up |
+| `Block`, `Place` | The block it's on, and the place it belongs to. `None` for a bridge, or for a shop that isn't a place yet |
+| `Brand` | Its row in `DT_Brands`, if it's one |
+| `Kind` | `ShopSign`, `Window`, `Notice`, `Poster` or `Painted`. It sets how many letters fit |
+| `Text`, `SmallText` | The words, and the small print under them |
+| `Where` | Where it hangs, for whoever builds the wall |
 
 In every table, `DisplayName` is what the player reads, `WhatFor` (or `Unlocks`) is the reason the row exists, and `Notes` are for us.
