@@ -68,9 +68,13 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Save")
 	bool CanSave();
 
-	/** Why the save couldn't be loaded or written, in words for the player. Empty when all is well. */
+	/**
+	 * What to tell the player when the save is in trouble: the name of a row of DT_ScreenText,
+	 * such as Save_Damaged. None when all is well, and on a client. It clears once saving works
+	 * again, so ask each time a menu opens.
+	 */
 	UFUNCTION(BlueprintPure, Category = "Save")
-	FString GetProblem();
+	FName GetProblemRow();
 
 	// For C++ parts of the game (see SaveSections.h for the section types).
 

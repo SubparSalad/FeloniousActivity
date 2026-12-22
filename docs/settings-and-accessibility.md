@@ -175,7 +175,7 @@ Valve says the smallest character on screen must never drop below 9 px at 1280 Ã
 
 **Largest (160%)** turns 24 px text into 38 px, which is what Steam asks for before a game can claim **Adjustable Text Size** (text that scales to 38 px at 1080p). The data check keeps it that way. At Large and Largest, the smallest text uses the same size as body text, so nothing is left behind at 32. Steam doesn't say whether it measures the font size or the letters themselves; check before claiming the tag.
 
-**What has to give at 160%:** the phone keeps its size and its pages scroll. Buttons grow downward and wrap to two lines. No text box has a fixed height. Test each screen at Largest when it's built; it finds the same problems a German translation would ([translation](translation.md)).
+**What has to give at 160%:** the phone keeps its size and its pages scroll. Buttons grow downward and wrap to two lines. No text box has a fixed height. Test each screen at Largest when it's built; it finds some of the problems another language would. [Text that's made longer on purpose](translation.md#the-stretched-text-test) finds the rest: with that, 50 things didn't fit that did in English.
 
 ## Captions
 

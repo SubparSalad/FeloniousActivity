@@ -16,16 +16,19 @@ In `UI/`, [make a widget](widget-editor-basics.md#make-a-widget) with the parent
 | --- | --- | --- | --- | --- |
 | 1 | Vertical Box | the empty **Hierarchy** | `Stack` | Nothing |
 | 2 | Border | `Stack` | `PromptPanel` | **Padding** Bottom 6<br>**Horizontal Alignment** Left<br>rounded box: color `#101215`, **A** 0.88, corners 10<br>content **Padding** Left 12, Top 8, Right 16, Bottom 8 |
-| 3 | Horizontal Box | `PromptPanel` | `PromptRow` | Nothing |
-| 4 | Image | `PromptRow` | `HoldRing` ★ | **Padding** Right 10<br>**Vertical Alignment** Center<br>**Image Size** X 40, Y 40<br>leave the picture empty until [the ring](#part-5-the-ring-that-fills)<br>**Visibility** Collapsed |
-| 5 | WBP_KeyHint | `PromptRow` | `Hint` ★ | **Vertical Alignment** Center<br>**Key** `E`<br>**Pad Key** `X`<br>**Words** `Pick up phone` |
-| 6 | WBP_Text | `PromptRow` | `ReasonText` ★ | **Padding** Left 16<br>**Vertical Alignment** Center<br>**Line** `Needs soil first`<br>**Color** Faint<br>**Visibility** Collapsed |
-| 7 | Border | `Stack` | `FirstUsePanel` ★ | **Horizontal Alignment** Left<br>rounded box: color `#101215`, **A** 0.88, corners 10<br>content **Padding** Left 16, Top 8, Right 16, Bottom 8<br>**Visibility** Collapsed |
-| 8 | WBP_Text | `FirstUsePanel` | `FirstUse` ★ | **Line** `Esc or right click puts it back`<br>**Role** Small<br>**Color** Quiet |
+| 3 | Vertical Box | `PromptPanel` | `PromptLines` | Nothing |
+| 4 | Horizontal Box | `PromptLines` | `PromptRow` | Nothing |
+| 5 | Image | `PromptRow` | `HoldRing` ★ | **Padding** Right 10<br>**Vertical Alignment** Center<br>**Image Size** X 40, Y 40<br>leave the picture empty until [the ring](#part-5-the-ring-that-fills)<br>**Visibility** Collapsed |
+| 6 | WBP_KeyHint | `PromptRow` | `Hint` ★ | **Vertical Alignment** Center<br>**Key** `E`<br>**Pad Key** `X`<br>**Words** `Pick up phone`<br>**Wrap At** 290 |
+| 7 | WBP_Text | `PromptLines` | `ReasonText` ★ | **Padding** Top 6<br>**Line** `Needs soil first`<br>**Color** Faint<br>**Wrap At** 460<br>**Visibility** Collapsed |
+| 8 | Border | `Stack` | `FirstUsePanel` ★ | **Horizontal Alignment** Left<br>rounded box: color `#101215`, **A** 0.88, corners 10<br>content **Padding** Left 16, Top 8, Right 16, Bottom 8<br>**Visibility** Collapsed |
+| 9 | WBP_Text | `FirstUsePanel` | `FirstUse` ★ | **Line** `Esc or right click puts it back`<br>**Role** Small<br>**Color** Quiet<br>**Wrap At** 460 |
 
 The names here matter to *you*: the wiring below uses them. **Compile**, **Save**.
 
-**`Hint` with every click:** drag **WBP_KeyHint** from **User Created** in the Palette onto `PromptRow`. **F2**, `Hint`, **Enter**. In Details under **Slot**, click the middle button beside **Vertical Alignment**. Lower down, type `E` in **Key**, `X` in **Pad Key** and `Pick up phone` in **Words**.
+**`Hint` with every click:** drag **WBP_KeyHint** from **User Created** in the Palette onto `PromptRow`. **F2**, `Hint`, **Enter**. In Details under **Slot**, click the middle button beside **Vertical Alignment**. Lower down, type `E` in **Key**, `X` in **Pad Key**, `Pick up phone` in **Words** and `290` in **Wrap At**.
+
+**Why the reason has a line of its own:** beside the verb, the two ran off the right edge of the screen in a longer language with the largest text. All three lines wrap for the same reason ([the test](../../translation.md#the-stretched-text-test)).
 
 ### Wire it: show and hide
 
@@ -92,7 +95,7 @@ In `UI/`, make `WBP_HUD` (parent **User Widget**):
 | 1 | Canvas Panel | the empty **Hierarchy** | `Root` | Nothing |
 | 2 | Image | `Root` | `Dot` ★ | **Anchors** center<br>**Alignment** X 0.5, Y 0.5<br>**Position** X 0, Y 0<br>**Size** X 10, Y 10<br>rounded box: color `#f3f1ec`, **A** 0.8, corners 5 |
 | 3 | Image | `Root` | `DotRing` ★ | **Anchors** center<br>**Alignment** X 0.5, Y 0.5<br>**Position** X 0, Y 0<br>**Size** X 22, Y 22<br>rounded box: color `#f3f1ec`, **A** 0, corners half, outline `#f3f1ec` width 3<br>**Visibility** Collapsed |
-| 4 | WBP_InteractPrompt | `Root` | `Prompt` ★ | **Anchors** center<br>**Position** X 28, Y 24<br>tick **Size To Content**<br>**Visibility** Collapsed |
+| 4 | WBP_InteractPrompt | `Root` | `Prompt` ★ | **Anchors** center<br>**Position** X 28, Y 0<br>tick **Size To Content**<br>**Visibility** Collapsed |
 | 5 | WBP_Captions | `Root` | `Captions` ★ | **Anchors** bottom center<br>**Alignment** X 0.5, Y 1<br>**Position** X 0, Y -48<br>tick **Size To Content** |
 
 Then click `Root` in the Hierarchy and set **Visibility** to **Not Hit-Testable (Self & All Children)**, so the HUD never catches a click meant for the phone or a menu.
@@ -177,6 +180,7 @@ With [the icons](../../ui/icons.md#import-them) imported: `T_Key_LMB` and `T_Key
 | No dot | Its **A** is 0, or it's off the anchor: **Position** 0, 0 and **Alignment** 0.5, 0.5 |
 | The prompt sits in the top left corner | Set **Anchors** first, then **Position** again |
 | The caption is one very long line | **Wrap At** 620 is missing on `Line` |
+| A long verb or reason runs off the right edge | **Wrap At** is missing: 290 on `Hint`, 460 on `ReasonText` and `FirstUse` |
 | Captions never leave | **Remove from Parent** must be on *self* in `WBP_CaptionLine`, after the Delay |
 | The prompt flickers | The *only when it changed* check is missing (part 4, step 11) |
 | The prompt shows once and never again for the same thing | **Set LastTarget** to nothing is missing where it hides (part 4, step 9) |

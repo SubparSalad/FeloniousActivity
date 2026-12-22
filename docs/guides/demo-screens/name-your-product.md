@@ -10,7 +10,7 @@ One question, one box to type in. It opens on the first seal of a harvest, and t
 
 Paste this with the week's prompt:
 
-> WBP_NameProduct's parent is a C++ child of FAScreen with Can Close off, so Esc does nothing. WBP_BagLabel is the label preview; its name may break inside a word (Wrapping Policy: Allow Per Character Wrapping), so one long word stays on the label. Find the pieces by the ★ names in docs/guides/demo-screens/name-your-product.md with BindWidget. NameBox gets the focus when it opens. Catch Tab in On Preview Key Down, before the text box takes it, for Suggest. Enter in the box presses Done.
+> WBP_NameProduct's parent is a C++ child of FAScreen with Can Close off, so Esc does nothing. Count is the row Name_Count of DT_ScreenText. WBP_BagLabel is the label preview; its name may break inside a word (Wrapping Policy: Allow Per Character Wrapping), so one long word stays on the label. Find the pieces by the ★ names in docs/guides/demo-screens/name-your-product.md with BindWidget. NameBox gets the focus when it opens. Catch Tab in On Preview Key Down, before the text box takes it, for Suggest. Enter in the box presses Done.
 
 When Claude is done, close the editor, run `bash Tools/build-editor.sh`, and open it again with `bash Tools/open-editor.sh`. Its new parents show up only then.
 
@@ -40,7 +40,7 @@ Most names fit on one line. At the largest text size a long one takes two, and t
 | 7 | Editable Text Box | `Rows` | `NameBox` ★ | **Text** empty<br>the look: [below](#the-name-box) |
 | 8 | Horizontal Box | `Rows` | `UnderBox` | **Padding** Top 10, Bottom 28 |
 | 9 | WBP_Text | `UnderBox` | `Rules` | **Size** Fill<br>**Line** `Letters, numbers, spaces and - ' only`<br>**Role** Small<br>**Color** Faint<br>tick **Wrap** |
-| 10 | WBP_Text | `UnderBox` | `Count` ★ | **Line** `5 / 24`<br>**Role** Small<br>**Color** Faint |
+| 10 | WBP_Text | `UnderBox` | `Count` ★ | **Padding** Left 24<br>**Line** `5 / 24`<br>**Role** Small<br>**Color** Faint |
 | 11 | Horizontal Box | `Rows` | `Middle` | **Padding** Bottom 28 |
 | 12 | WBP_BagLabel | `Middle` | `LabelPreview` ★ | **Padding** Right 32<br>**Vertical Alignment** Center |
 | 13 | WBP_Text | `Middle` | `Refusal` ★ | **Size** Fill<br>**Vertical Alignment** Center<br>**Line** `That name belongs to somebody else. Pick one that's yours.`<br>**Color** Bad<br>tick **Wrap**<br>**Visibility** Hidden |

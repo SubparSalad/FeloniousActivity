@@ -16,7 +16,7 @@ Week 3 asks Claude for the four text sizes. This prompt covers that and the part
 >
 > **FAButton**: Label, Sub Label, Key, Picture, Chosen, an event On Press, and Set Label, Set Sub Label, Set Chosen, Set Can Press and Take Focus. Sub Label, Key and Picture show only when they're filled in. The ring shows while the button is in the focus path, and the mouse moving over a button gives it the focus, so there's never more than one highlighted. When it can't be pressed, its words turn Faint. The ring and the bar never catch clicks. Take Focus gives the focus to the inner button, not the widget around it.
 >
-> **FAKeyHint**: Key, Pad Key, Words, Picture, Key Width, with Set Hint and Set Faint. It shows Pad Key when the last input came from a gamepad. A Picture shows instead of the light cap, and only for keyboard and mouse. Key Width grows with Text size.
+> **FAKeyHint**: Key, Pad Key, Words, Picture, Key Width, Wrap At, with Set Hint and Set Faint. It shows Pad Key when the last input came from a gamepad. A Picture shows instead of the light cap, and only for keyboard and mouse. Key Width grows with Text size. Wrap At goes to its words' own Wrap At.
 >
 > **FAInfoRow**: Label, Value, Extra and Value Color (Normal to start with), with Set Values. Extra shows only when it's filled in.
 >
@@ -76,9 +76,9 @@ The **player controller** is the part of the game that belongs to one player: th
 | **Role** | How big: Small, Body, Caption or Title. It starts as Body |
 | **Color** | Normal (near white), Quiet, Faint, Amber, Good (blue), Bad (red), Ink (dark, for paper) |
 | **Bold**, **Slanted**, **Typewriter**, **Handwritten** | The style. Typewriter is for the landlord and Handwritten for what Ash writes. Both look like normal text until you [add the fonts](#optional-the-games-own-fonts) |
-| **Wrap** | Starts a new line at the edge of the box around it |
+| **Wrap** | Starts a new line at the edge of the box around it. Only where that box has a set width |
 | **Align** | Left, Center or Right, for words on more than one line |
-| **Wrap At** | Starts a new line after this many pixels |
+| **Wrap At** | Starts a new line after this many pixels, more when Text size is bigger. For a box that grows with its words (**Size To Content**) |
 | **Big** | An exact size, for a few huge headings that are already easy to read |
 
 ## Part 5: `WBP_KeyHint`
@@ -99,6 +99,8 @@ A key on a light cap, and what it does: **E** Pick up phone.
 | 7 | WBP_Text | `Row` | `WordsText` ★ | **Padding** Left 12<br>**Vertical Alignment** Center<br>**Line** `Pick up phone` |
 
 3. **Compile**, **Save**. In the Designer you see a light cap with an E, and the words beside it.
+
+**On a screen,** a WBP_KeyHint has **Key**, **Pad Key**, **Words**, **Picture**, **Key Width** (so keys under each other line up) and **Wrap At** (where its words start a new line; 0 is never).
 
 ## Part 6: `WBP_Button`
 
@@ -205,3 +207,4 @@ Every screen works with words and plain shapes. Twenty icons are drawn and ready
 | No ring | `FocusRing` is Collapsed or missing. It should be **Hidden**, and last in the list. Still nothing? Give its color **A** 0.01 instead of 0: Unreal may skip drawing a fully invisible box, outline and all |
 | Everything is a third too big | **Font Resolution** isn't 72 |
 | The words don't wrap | **Wrap** needs a box with a set width around it. On its own in the Designer there's nothing to wrap at |
+| Words wrap too early after they change | **Wrap** is ticked in a box that grows with its words, so it keeps the width of the old ones (from memory, not tried). Untick it and use **Wrap At** |

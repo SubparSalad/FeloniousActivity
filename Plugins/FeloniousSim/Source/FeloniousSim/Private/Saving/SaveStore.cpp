@@ -414,6 +414,7 @@ namespace SaveSim
 		bNeedsCompact = false;
 		bOwnsSave = false;
 		bOpenedElsewhere = false;
+		WhyNoWriting = ESaveProblem::None;
 
 		// A file that is there but can't be read (another program has it open, or the disk
 		// gave an error) is not a missing file: it may hold the newest progress. It is never
@@ -428,6 +429,7 @@ namespace SaveSim
 			bSnapshotOnDiskIsGood = false;
 			Report.bFoundSave = true;
 			Report.SnapshotFile.clear();
+			WhyNoWriting = ESaveProblem::CantRead;
 			Report.Problem = "A save file (" + Name + ") is there but can't be read right now. Another program may have it open. "
 				"The save has not been changed. Close the game and try again.";
 		};
@@ -439,6 +441,7 @@ namespace SaveSim
 			bSnapshotOnDiskIsGood = false;
 			Report.bFoundSave = true;
 			Report.SnapshotFile.clear();
+			WhyNoWriting = ESaveProblem::NewerVersion;
 			Report.Problem = "This save was made by a newer version of the game. Update the game to keep playing it. The save has not been changed.";
 		};
 
@@ -528,6 +531,7 @@ namespace SaveSim
 			if (bAnySnapshotFile || bHasJournal)
 			{
 				Report.bFoundSave = true;
+				WhyNoWriting = ESaveProblem::Damaged;
 				Report.Problem = "The save files are damaged and no good copy was found. They have been left as they are.";
 				return Report;
 			}
@@ -651,6 +655,7 @@ namespace SaveSim
 		if (Check != nullptr && !Check(Sections, Report.Problem))
 		{
 			Sections.clear();
+			WhyNoWriting = ESaveProblem::NewerVersion;
 			return Report;
 		}
 		Report.bLoaded = true;
@@ -679,6 +684,39 @@ namespace SaveSim
 			}
 		}
 		return Report;
+	}
+
+	ESaveProblem FSaveStore::Problem() const
+	{
+		if (bOpenedElsewhere)
+		{
+			return ESaveProblem::OpenElsewhere;
+		}
+		if (!bCanWrite)
+		{
+			return WhyNoWriting;
+		}
+		// While a whole new snapshot is still owed, the last change didn't reach the disk in full.
+		return bNeedsCompact ? ESaveProblem::CantWrite : ESaveProblem::None;
+	}
+
+	const char* ProblemRow(ESaveProblem Problem)
+	{
+		switch (Problem)
+		{
+		case ESaveProblem::NewerVersion:
+			return "Save_NewerVersion";
+		case ESaveProblem::CantRead:
+			return "Save_CantRead";
+		case ESaveProblem::Damaged:
+			return "Save_Damaged";
+		case ESaveProblem::CantWrite:
+			return "Save_CantWrite";
+		case ESaveProblem::OpenElsewhere:
+			return "Save_OpenElsewhere";
+		default:
+			return "";
+		}
 	}
 
 	const FSection* FSaveStore::Find(std::uint16_t Type, const std::string& Key) const
@@ -853,6 +891,8 @@ namespace SaveSim
 		bNextIsNewest = false;
 		bNeedsCompact = true;
 		bCanWrite = bAllGone;
+		// A full disk never stops a delete. Another program holding a file does.
+		WhyNoWriting = bAllGone ? ESaveProblem::None : ESaveProblem::CantRead;
 		if (bCanWrite)
 		{
 			TakeOwnership(); // the fresh save belongs to this copy
