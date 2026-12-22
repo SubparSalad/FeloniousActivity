@@ -53,7 +53,7 @@ class ScratchCopy(unittest.TestCase):
 
 
 class MistypedOptions(ScratchCopy):
-    TABLES = ("Tools/speed",)
+    TABLES = ("Data", "Tools/speed")
 
     def test_every_script_refuses_an_option_it_does_not_know(self):
         before = self.files()
