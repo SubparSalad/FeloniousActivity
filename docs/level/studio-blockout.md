@@ -51,14 +51,14 @@ If your numbers match the table, well done. If they don't, find the step where t
 
 **6. The models.** The 24 gray-box models are in `SourceArt/`. The [SourceArt guide](../../SourceArt/README.md#importing-into-unreal) says to import each one with the feature that uses it, not all at once. For a first walk-through, import the door and the props you want to see; for the rest, a cube at the model's size is fine until its feature comes.
 
-**Check the first model's orientation.** The table assumes how the models come in, and nobody has checked that in Unreal yet. So check it with the first model before placing the rest:
+**Check the first model's orientation.** The table assumes how the models come in, and nobody has checked that in Unreal yet. So check it with these two before placing the rest:
 
 1. Import `SM_FrontDoor` and place it with its row's numbers: Location (-250, -252.5, 1.5), Rotation (0, 0, 0).
 2. It should fill the doorway exactly, flush with the room side of the wall.
 3. Type Yaw 30. The door's free edge should swing into the room. Then put Yaw back to 0.
 4. If the door only fills the doorway at a different Yaw, such as 90, 180 or -90, every model came in turned by that much. Add that number to the Yaw of every model row as you place it, and tell Claude, so the table can be fixed for everyone.
-5. If at Yaw 30 it swings out into the hallway, or it fills the doorway but its parts are on the wrong side, the import has mirrored it. Stop and tell Claude before placing more models.
-6. Do the same quick look with the `WallClock`: its face should look toward the mattress.
+5. Import `SM_WallClock` and place it with its row's numbers: Location (220, 115, 190), Rotation (0, 0, 90). Its face should look out from the closet's front wall, toward the mattress. If step 4 gave you a number to add, add it here too.
+6. If the clock is buried in the wall instead, type Yaw -90. If that brings its face out, the models have come in mirrored. Stop and tell Claude before placing more.
 
 **7. Walkways.** Fly through at standing height. The script already checked every walkway is at least 100 cm wide, so if somewhere feels tight, a row is probably typed wrong.
 

@@ -39,10 +39,10 @@ Studio/Props,Cord_Closet,Cube,,240,197,0.5,0,0,0.6,0.01,0.01,,,,1,Runs under the
 Studio/Props,Floorboard,Cube,,-230,25,1,0,0,0.6,0.2,0.02,,,,2,Marker. The loose floorboard (#116)
 Studio/Props,Bulb,Sphere,,0,0,246,0,0,0.06,0.06,0.06,,,,1,Untick Cast Shadow in its Details
 Studio/Props,FrontDoor,Model,SM_FrontDoor,-250,-252.5,1.5,0,0,1,1,0.99,,,,1,Hinge on the west jamb. Yaw 0 is shut; positive Yaw swings it into the room. Lifted 1.5 cm for light and notes under the door
-Studio/Props,DoorChain,Model,SM_DoorChain,-142,-248.5,160,0,180,1,1,1,,,,1,The plate on the frame. Lies along the wall toward the door while the door is shut
-Studio/Props,WallClock,Model,SM_WallClock,220,115,190,0,-90,1,1,1,,,,1,Faces the mattress
-Studio/Props,WallClock_HourHand,Model,SM_WallClock_HourHand,220,115,190,0,-90,1,1,1,,,,1,Same place and turn as the clock
-Studio/Props,WallClock_MinuteHand,Model,SM_WallClock_MinuteHand,220,115,190,0,-90,1,1,1,,,,1,Same place and turn as the clock
+Studio/Props,DoorChain,Model,SM_DoorChain,-142,-250,160,0,180,1,1,1,,,,1,The plate on the frame. Lies along the wall toward the door while the door is shut
+Studio/Props,WallClock,Model,SM_WallClock,220,115,190,0,90,1,1,1,,,,1,Faces the mattress. If it's buried in the wall use Yaw -90 for all three clock rows and tell Claude
+Studio/Props,WallClock_HourHand,Model,SM_WallClock_HourHand,220,115,190,0,90,1,1,1,,,,1,Same place and turn as the clock
+Studio/Props,WallClock_MinuteHand,Model,SM_WallClock_MinuteHand,220,115,190,0,90,1,1,1,,,,1,Same place and turn as the clock
 Studio/Props,Pot,Model,SM_Pot_Fabric11L,265,175,0,0,0,1,1,1,,,,1,The closet's one plant spot
 Studio/Props,Plant,Model,SM_Plant_Seedling,265,175,19,0,0,1,1,1,,,,1,On the soil. Swap in _Vegetative _Flowering and _Ripe at the same spot
 Studio/Props,LampHanger,Model,SM_LampHanger,265,175,260,0,0,1,1,1.61,,,,1,From the closet ceiling. Scale Z sets the lamp height: see the lamp table

@@ -1,0 +1,362 @@
+// The prototype's game: a one-player server around the real simulation.
+//
+// The rules are all in the plugin's models (PlantSim, CraftSim, EconomySim, HallwaySim).
+// This class only does what the server does around them: it keeps the clock, turns a
+// player's line of text into the right model calls in the right order, turns what the
+// models say happened into texts, knocks and spoken lines, saves, and writes the same
+// session log the game will write. Tools/prototype/README.md is the contract it keeps.
+//
+//   Game.cpp      the player's commands, the clock, the phone, the door and the night
+//   GameView.cpp  what the screens are told
+//   GameSave.cpp  saving, loading and the start of a session log
+
+#pragma once
+
+#include "Json.h"
+#include "World.h"
+
+#include "Hallway/HallwayEconomy.h"
+#include "Playtest/SessionLog.h"
+#include "Saving/SaveSections.h"
+
+#include <cstdint>
+#include <map>
+#include <string>
+#include <utility>
+#include <vector>
+
+namespace Proto
+{
+	inline constexpr const char* BuildName = "prototype"; // in the rules, the save and the session log
+
+	// The save ids of the few things version one has, as the session log and the save name them.
+	inline constexpr const char* PotKey = "Pot1";
+	inline constexpr const char* ShelfKey = "Shelf";
+	inline constexpr const char* ScaleKey = "Scale";
+	inline constexpr const char* BaggieRow = "Baggies_100";
+	inline constexpr const char* LandlordRow = "Pruitt"; // MGMT on the phone
+
+	enum class EPhase : std::uint8_t
+	{
+		Title,   // nothing started
+		Awake,
+		Summary, // asleep: the morning waits for 'wake'
+		Evicted  // the run is over
+	};
+
+	// A raw value for one {Token} in a line. The page turns it into words.
+	struct FValue
+	{
+		enum class EKind : std::uint8_t
+		{
+			Cents,
+			Minute,
+			Weekday,
+			Package, // Text holds the DT_PackageSizes row
+			Grams,
+			Text
+		};
+		EKind Kind = EKind::Text;
+		std::int64_t Whole = 0;
+		float Grams = 0.f;
+		std::string Text;
+	};
+
+	// A line somebody says: the story table's row, and what its tokens need.
+	struct FSpoken
+	{
+		std::string Row;
+		std::vector<std::pair<std::string, FValue>> Values;
+	};
+
+	// What a line may mention. Only the tokens the line really has are filled from it.
+	struct FMention
+	{
+		int Package = -1;
+		FMinute Visit = 0;
+		FCents Offer = 0;
+		FCents Middle = 0;
+		FCents Price = 0;
+		float Grams = 0.f;
+		std::string Product;
+	};
+
+	// One text on the phone.
+	struct FMessage
+	{
+		std::string Contact;  // whose thread: a DT_Characters row
+		FMinute Minute = 0;   // when it arrives
+		FSpoken Said;
+		int Order = 0;        // the order card under it, or 0
+		bool bRead = false;
+	};
+
+	// An order as the phone remembers it, also after the selling model has let it go.
+	struct FOrderCard
+	{
+		int Id = 0;
+		int Customer = -1;    // index into Setup().Customers
+		int Package = -1;     // index into Setup().PackageSizes
+		FMinute VisitMinute = 0;
+		bool bFirstVisit = false;
+		FCents Price = 0;     // what you asked for the bag, then what they paid
+		std::string Ended;    // how it ended; empty while it's open
+	};
+
+	// A tray of loose buds.
+	struct FTray
+	{
+		std::string Key;
+		bool bStash = false;   // the jar that was in the closet on day 1
+		bool bOnTable = false; // false: still on the closet shelf
+		PlantSim::FBatch Batch;
+	};
+
+	// A sealed bag on the table.
+	struct FShelfBag
+	{
+		int Number = 0;        // as this sitting's session log counts them
+		bool bStash = false;
+		CraftSim::FBag Bag;
+	};
+
+	// What the summary and the nudges need to know since the last summary.
+	struct FToday
+	{
+		int WokeDay = 1;
+		float TipBurnBefore = 0.f;
+		float LegginessBefore = 0.f;
+		bool bPlantDied = false;
+		bool bShorted = false; // a customer said a bag was light
+		bool bRentPaid = false;
+		bool bNudgedCloset = false;
+		bool bNudgedSoil = false;
+		bool bNudgedSeed = false;
+		bool bNudgedWater = false;
+		bool bNudgedBed = false;
+
+		// The nudges that play once a day, by the names the session log uses.
+		std::vector<std::pair<const char*, bool*>> Nudges()
+		{
+			return { { "OpenCloset", &bNudgedCloset }, { "FillPot", &bNudgedSoil }, { "PlantSeed", &bNudgedSeed }, { "FirstWatering", &bNudgedWater },
+				{ "GoToBed", &bNudgedBed } };
+		}
+	};
+
+	// The night's two lines. A line with no row isn't said.
+	struct FSummary
+	{
+		bool bPassedOut = false;
+		bool bNoPlant = false; // the plant line is about a dead plant or an empty pot
+		FSpoken Money;
+		FSpoken Plant;
+	};
+
+	// Everything that belongs to one run and one sitting.
+	struct FRun
+	{
+		EPhase Phase = EPhase::Title;
+		std::uint64_t Seed = 0;
+		int Saves = 0;
+
+		EconomySim::FEconomy Economy; // its Minute is the game's clock
+
+		// The closet
+		bool bClosetOpened = false;
+		bool bSoil = false;
+		bool bPlanted = false;
+		bool bWatered = false; // this plant has had the can at least once
+		int Seeds = 0;
+		PlantSim::FPlant Plant;
+		float LampCm = 0.f;
+
+		// The table
+		std::vector<FTray> Trays;
+		std::string Tray; // the one being weighed from, or empty
+		int Size = 0;     // index into Setup().PackageSizes
+		int Baggies = 0;
+		CraftSim::FPan Pan;
+		CraftSim::FRandom Hands;
+		std::vector<FShelfBag> Bags;
+		std::string ProductName;
+		bool bNaming = false;
+		bool bNameRefused = false;
+		bool bTrimming = false;
+		std::int64_t TrimStartedMs = 0;
+
+		// The phone
+		std::vector<FMessage> Texts;    // oldest first
+		std::vector<FMessage> OnTheWay; // texts that arrive a little later
+		std::vector<FOrderCard> Cards;
+		bool bPhoneLit = false;
+		int BuzzesLeft = 0;
+		FMinute NextBuzz = 0;
+		std::string LastContact;
+		CraftSim::FRandom Story;                   // which of a character's lines comes next
+		std::map<std::string, std::string> LastRow; // by speaker and situation, so a line doesn't repeat at once
+
+		// The door
+		bool bDoorOpen = false;
+		int Caller = 0;                     // the order at the front of the hallway, or 0
+		int Greeted = 0;                    // the order whose customer has said hello through the gap
+		int OfferedBag = 0;                 // the bag on offer while they haggle
+		std::vector<HallwaySim::FCue> Knocks;
+		std::size_t NextKnock = 0;
+
+		FToday Today;
+		FSummary Summary;
+
+		// This sitting
+		std::string Tester;
+		std::string Log;
+		std::int64_t SittingMs = 0;
+		std::int64_t CarryMs = 0; // real time not yet a whole game minute
+		bool bAsleep = false;
+		int BagsNumbered = 0;
+
+		// Hands still on something: one watering or one lamp move is logged when they let go.
+		bool bPouring = false;
+		float PouredShare = 0.f;
+		std::int64_t SincePourMs = 0;
+		bool bLampHeld = false;
+
+		// The nudges' timers, in real time awake
+		int TeachingStep = -1;
+		std::int64_t StepMs = 0;
+		std::int64_t QuietMs = 0;
+		bool bQuietNudged = false;
+	};
+
+	class FGame
+	{
+	public:
+		explicit FGame(const FWorld& InWorld);
+
+		// One line of text in, one line of JSON out.
+		std::string Call(const std::string& Line);
+
+	private:
+		const FWorld& W;
+		FRun R;
+
+		// The answer being put together
+		std::string Why;
+		std::vector<std::string> Cues;
+		std::map<std::string, std::string> Shown; // each part of the view as the page last got it
+
+		const EconomySim::FSetup& Setup() const { return W.Setup(); }
+		FMinute Now() const { return R.Economy.Minute; }
+
+		// ---- Game.cpp: what the player does
+		void Play(const std::string& Verb, const std::vector<std::string>& Words, const std::string& Rest);
+		void PlayAwake(const std::string& Verb, const std::vector<std::string>& Words, const std::string& Rest);
+		bool PlayCloset(const std::string& Verb, const std::vector<std::string>& Words);
+		bool PlayTable(const std::string& Verb, const std::vector<std::string>& Words, const std::string& Rest);
+		bool PlayPhone(const std::string& Verb, const std::vector<std::string>& Words);
+		bool PlayDoor(const std::string& Verb, const std::vector<std::string>& Words);
+		void Refuse(const std::string& Reason);
+
+		void NewRun(std::uint64_t Seed, const std::string& Tester);
+		void Pour(const std::vector<std::string>& Words);
+		void MoveLamp(const std::vector<std::string>& Words);
+		void StopPouring();    // the pour becomes one watering
+		void LetGoOfLamp();    // and the drag one lamp move
+		void LetGo()
+		{
+			StopPouring();
+			LetGoOfLamp();
+		}
+		void Trim(const std::vector<std::string>& Words);
+		void Seal();
+		void Name(const std::string& Text);
+		void Offer(std::int64_t Number);
+		void Answer(bool bHold);
+		void SettleBag(EconomySim::EOfferResult Result); // sold bags leave the table
+		void OpenDoor();
+		void CloseDoor();
+
+		// ---- Game.cpp: the clock
+		void Tick(std::int64_t Ms);
+		void StepMinute();
+		void Advance(FMinute Minute);
+		void HourPassed();
+		void Sleep(bool bPassedOut);
+		void Wake();
+		void EndRun();
+
+		// ---- Game.cpp: what the models say happened
+		void Handle(const EconomySim::FEvents& Events);
+		void HandleOne(const EconomySim::FEvent& Event);
+		void UpdateDoor();
+		void Greet(int OrderId);
+		void Deliver(FMessage Message, bool bQuietly);
+		void Buzz();      // a text nobody has picked the phone up for, now or after a night or a load
+		void BuzzAgain(); // the same text, an hour later
+		void Nudge(std::int64_t Ms);
+		void PlayNudge(const char* Step);
+		void WritePlantLine();                 // at bedtime
+		void WriteMoneyLine(bool bPassedOut); // in the morning
+
+		// ---- Lines
+		const FBarkRow* PickBark(const std::string& Speaker, const std::string& Situation);
+		FSpoken Fill(const std::string& Row, const std::string& Text, const FMention& Mention) const;
+		// Says a character's next line for a situation, wherever its row says it is said.
+		void Say(const std::string& Speaker, const std::string& Situation, const FMention& Mention, int OrderId = 0);
+		const std::string& Product(bool bStash) const { return bStash ? W.StashName : R.ProductName; }
+		const std::string& ProductOnSale() const { return R.ProductName.empty() ? W.StashName : R.ProductName; }
+
+		// ---- What is true right now
+		float PlantHeight() const;
+		PlantSim::FLight LightNow() const;
+		float WaterWithPour() const; // the pot's water with the pour in progress; above 1 it runs out of the bottom
+		const FTray* TrayInUse() const;
+		FTray* FindTray(const std::string& Key);
+		float LooseGrams(const FTray& Tray) const; // without what is on the pan
+		FShelfBag* FindBag(int Number);
+		FOrderCard* FindCard(int OrderId);
+		const FOrderCard* FindCard(int OrderId) const;
+		std::string StatusOf(const FOrderCard& Card) const;
+		std::string KnockOf(int OrderId) const; // a DT_SoundCaptions row
+		FCents PriceOf(int Package) const;
+		int Unread() const;
+		bool NothingPending() const;
+		bool IsNight() const;
+		const EconomySim::FOrder* NextVisitor() const;
+		bool MattressLit() const;
+		// Why each action wouldn't work right now, or nothing if it would.
+		std::string WhyNotSoil() const;
+		std::string WhyNotSeed() const;
+		std::string WhyNotPour() const;
+		std::string WhyNotCut() const;
+		std::string WhyNotClear() const;
+		std::string WhyNotStash() const;
+		std::string WhyNotWeigh() const;
+		std::string WhyNotSeal() const;
+		std::string WhyNotAccept() const;
+
+		// ---- The session log
+		void Log(SessionSim::FLine Line, FMinute Minute, int Player);
+		void Log(const SessionSim::FLine& Line) { Log(Line, Now(), 1); }
+
+		// ---- Cues for the page
+		void Cue(const std::string& Json) { Cues.push_back(Json); }
+		void SayCue(const FSpoken& Said, const char* Where);
+
+		// ---- GameView.cpp
+		std::string Reply();
+		std::vector<std::pair<std::string, std::string>> ViewParts() const;
+		std::string WholeView() const;
+		std::string RulesJson() const;
+		std::string TruthJson() const;
+		std::string SpokenJson(const FSpoken& Said) const;
+		static const char* StageRow(PlantSim::EStage Stage);
+
+		// ---- GameSave.cpp
+		void Saved() { ++R.Saves; }
+		SaveSim::FSections Sections() const; // what the game's own save would hold
+		std::string SaveText() const;
+		std::string StateJson() const;
+		bool Resume(const std::string& Text, std::string& OutWhy);
+		void StartLog();
+	};
+}

@@ -39,6 +39,7 @@ The design docs are private for now, so these links open only for the project's 
 | [Multiplayer plan](multiplayer.md) | How co-op is networked: what lives on the server, how the plant, selling, cash, saves, bagging and heat reach every player, joining and leaving, crew saves, hosting on Linux and Steam, and the replication mistakes to avoid. |
 | [Rivals and territory](rivals.md) | Who else sells in town from stage 3 on: five rival crews, how customers choose between you, how a block is gained and lost, how trouble climbs one step at a time, why being the second loudest is safest, and how it all works in co-op. |
 | [Similar games](research/similar-games.md) | What competing crime games and hands-on sims charge, sell and get praised or criticized for, and the gaps Felonious Activity can fill. Researched December 2026. |
+| [Age ratings and store rules](research/age-ratings-and-stores.md) | Where a game about growing and selling drugs can be sold and how it gets rated: the ratings to expect, what got other games refused, what each design choice does, the AI disclosure text, video and ad rules, and a checklist for each release. Research, not legal advice. |
 | [Steam store page draft](marketing/steam-store-page.md) | The store page text, tags and mature content text, briefs for the capsule, screenshots and trailer, and which stage delivers each claim. Not submitted to Steam. |
 | [Project setup](guides/project-setup.md) | Install the tools and get the project running on your PC. |
 | [Saving your work](guides/saving-your-work.md) | The daily loop: test, commit, push. |
@@ -48,6 +49,7 @@ The design docs are private for now, so these links open only for the project's 
 | [Working with Claude](guides/working-with-claude.md) | Claude Code on your PC and Claude in the project: describing features, reporting problems, Unreal MCP and Remote Control. |
 | [Unreal on Linux](guides/unreal-on-linux.md) | Where CachyOS differs from Windows tutorials, and what to do when the editor misbehaves. |
 | [Testing your work](guides/testing-your-work.md) | Ways to play in the editor, two-player tests, console commands and bug reports. |
+| [Browser prototype](../Tools/prototype/README.md) | Version one playable in a phone browser on the real simulation, before it exists in Unreal: how its three parts fit together, every command the page can send, everything the core sends back, and what is checked. A design tool for judging fun and pacing, not the game. |
 | [Playtest kit](playtest/README.md) | Watching somebody else play: what to test each build week and with whom, [the words to say](playtest/running-a-session.md), sheets to print, [what counts as a pass at the fun check](playtest/fun-check.md), [how a finding becomes a change](playtest/findings.md), and [the session log](playtest/session-log.md) that plays a session again and reports on it. |
 | [Unreal words](guides/unreal-words.md) | Every term the guides use, in plain words. |
 | [The demo story](story/demo-story.md) | The one-room demo's cast, how the story unfolds and its endings. |
