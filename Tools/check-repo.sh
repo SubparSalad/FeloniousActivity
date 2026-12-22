@@ -12,7 +12,7 @@
 #   7. Getting caught stays fair: no arrest is a dead end (Tools/caught.py --check).
 #   8. The docs match the repository: links, file names and test counts (Tools/check-docs.py).
 #   9. The rival crews still keep their design rules (Tools/turf.py --check).
-#   10. Everything a player reads can be translated later (Tools/check-text.py).
+#   10. Everything a player reads can be translated later, and the fonts have its letters (Tools/check-text.py).
 #   11. The columns in Tools/check-data.py match the C++ structs Unreal reads the tables with
 #       (Tools/check-structs.py).
 #   12. The invented products still keep their design rules (Tools/products.py --check).
