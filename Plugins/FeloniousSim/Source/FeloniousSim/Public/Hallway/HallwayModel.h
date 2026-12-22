@@ -55,7 +55,7 @@ namespace HallwaySim
 	enum class EWait : std::uint8_t
 	{
 		Behind, // in the hallway, behind whoever is at the door
-		Stairs, // out of sight, past the stair door
+		Stairs, // out of sight by the stair door, at Spot_VisitorArrive
 		Home,   // back in their own flat
 		Count
 	};
