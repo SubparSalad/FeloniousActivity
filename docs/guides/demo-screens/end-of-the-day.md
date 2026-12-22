@@ -10,7 +10,7 @@ What you see after sleeping: a line about the day, the money, the product, and t
 
 Paste this with the week's prompt:
 
-> WBP_DaySummary's parent is a C++ child of FAScreen with Can Close off and First Focus WakeUp. Find its pieces, and WBP_DayDot's, by the ★ names in docs/guides/demo-screens/end-of-the-day.md with BindWidget. The number rows are WBP_InfoRows. Fill WeekDots with seven WBP_DayDots, 8 apart: a ring on today, the amber dot with a $ on rent day. WakeUp can't be pressed until Saved shows.
+> WBP_DaySummary's parent is a C++ child of FAScreen with Can Close off and First Focus WakeUp. Find its pieces, and WBP_DayDot's, by the ★ names in docs/guides/demo-screens/end-of-the-day.md with BindWidget. The number rows are WBP_InfoRows. Fill WeekDots with seven WBP_DayDots, 8 apart: a ring on today, the amber dot with a $ on rent day. WakeUp can't be pressed until Saved shows, and gets the focus again at that moment, so Enter and Space work: a button that was switched off when the screen opened may not have taken it.
 
 Each line of numbers is one [WBP_InfoRow](shared-pieces.md#part-7-wbp_inforow).
 
@@ -88,5 +88,6 @@ With [the icons](../../ui/icons.md#import-them) imported: an **Image** with `T_I
 | The buttons are in the middle of the screen | `Card` needs **Size** Fill |
 | The dots are squares | **Rounding Type** in `WBP_DayDot` |
 | Wake up is grey for good | It waits for the save. Look for `Save:` in the Output Log |
+| Enter does nothing, but a click on **Wake up** works | The button was switched off when the screen gave it the focus. Tell Claude to give it the focus again when *Saved* shows |
 
 **Done when** [the week's list](../build-weeks/weeks-19-22.md#weeks-20-and-21-end-the-day-summary-sleep-and-save) passes.

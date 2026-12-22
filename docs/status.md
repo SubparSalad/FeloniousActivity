@@ -244,13 +244,17 @@ Nothing is held up by these: the designs already follow the suggested answers. T
 ### No date yet
 
 - [Running a front business](fronts.md#decisions-for-the-director)
-  - N1 Lorna sells on terms: $1,500 down, then half of each week?
+  - N1 Lorna sells on terms: $500 down, then half of each week?
   - N2 Soap as real boxes that pile up?
   - N3 No line on the page until Bookkeeping 4, only Lorna's face?
   - N4 Does Lorna ever find out?
   - N5 The visit as text first, and a scene only if there's time?
   - N6 Late opening costs a wage for each extra hour, from Update 2 (#96)?
   - N7 New machines at $750 instead of $1,500?
+- [Where players gather, and how to run that place](marketing/community.md#decisions-for-you)
+  - C1 A Discord at all?
+  - C2 Adults only, with Discord's own switch?
+  - C3 Who helps you look after it?
 
 ### Ideas to keep or cut, any time
 
