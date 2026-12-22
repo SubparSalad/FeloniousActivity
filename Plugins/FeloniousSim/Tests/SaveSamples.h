@@ -551,6 +551,7 @@ namespace SimTest
 			Custody.RentWaitDays = 4;
 			Custody.bBeenHome = true;
 			Custody.ToBank = 12000;
+			Custody.Collected = 6600;
 			Custody.Sentence = 2;
 			Custody.InsideUntil = Now + 9000;
 			Custody.FineOwed = 45000;

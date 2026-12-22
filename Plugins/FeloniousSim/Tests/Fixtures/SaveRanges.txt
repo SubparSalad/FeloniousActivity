@@ -509,3 +509,4 @@ arrest: DayWorkWeek = 0 to 2000000000
 arrest: DayWorkShifts = 0 to 2000000000
 regulars: Regulars[0].Regular.SampleMinute = 0 to 2880000000
 regulars: Regulars[0].Regular.SampleGrade = 0 to 4
+arrest: Collected = 0 to 100000000000000000

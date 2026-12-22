@@ -551,6 +551,7 @@ namespace CustodySim
 		int RentWaitDays = 0;    // the landlord was the one call: more days for the rent, each time you come home
 		bool bBeenHome = false;  // since the arrest: HomeAgain has been
 		FCents ToBank = 0;       // clean bail money that just came back: Settle puts it in the bank
+		FCents Collected = 0;    // taken for a late part just now: Settle leaves the jar for last, because the rent is in it
 		// The sentence.
 		int Sentence = -1;       // the DT_SentenceLadder row being served, or -1
 		FMinute InsideUntil = 0; // solo: when county ends

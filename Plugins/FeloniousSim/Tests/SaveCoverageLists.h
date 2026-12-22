@@ -187,7 +187,7 @@ SAVE_FIELDS(RoadSim::FStop, Step, Reason, Reasons, OnTicket, Vehicle, Minutes, S
 
 // An arrest: section 63
 SAVE_FIELDS(CustodySim::FCustody, Minute, RandomState, Phase, Convictions, bEverMissedCourt, Photo, Lawyer, Docket, Terms, Took, SlotsOnDay, SlotsUsed,
-	DayWorkWeek, DayWorkShifts, RentWaitDays, bBeenHome, ToBank, Sentence, InsideUntil, FineOwed, FineLate, FinePart, FinePaid, FineDueAt)
+	DayWorkWeek, DayWorkShifts, RentWaitDays, bBeenHome, ToBank, Collected, Sentence, InsideUntil, FineOwed, FineLate, FinePart, FinePaid, FineDueAt)
 SAVE_FIELDS(CustodySim::FDocket, CaseNumber, PriorArrests, ArrestedAt, GaveAway, ChargesBail, WorstCharge, Past, bGuessed, bGuessedRight, Answered,
 	bAskedForLawyer, bLied, Call, Explained, Route, Bail, Paid, StillToPay, FromBank, FirstDay, CourtDay, bWentInside, bArrestedOnBail, bMissedCourt, SpotSessions,
 	WorkDone, bRentPaid, SeenAgain, bLieFound, bRuled, SmallEvent, SmallEventDay)

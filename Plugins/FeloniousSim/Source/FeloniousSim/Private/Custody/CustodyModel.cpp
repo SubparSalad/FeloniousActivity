@@ -904,6 +904,7 @@ namespace CustodySim
 			if (Taken > 0)
 			{
 				Cash -= Taken;
+				Custody.Collected += Taken;
 				Custody.FineOwed -= Taken;
 				Custody.FineLate -= Taken;
 				Add(Custody, OutEvents, EEventType::FineCollected).Amount = Taken;

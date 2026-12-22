@@ -122,7 +122,8 @@ namespace CustodySim
 	//   FCents Purse = PurseOf(Has);
 	//   PayFine(Custody, Amount, Purse, Events);
 	//   Settle(Has, Custody, Purse, Signals);
-	// Settle before Follow, when one call did both. Bail that was paid from the bank goes back there.
+	// Settle before Follow, when one call did both. Bail that was paid from the bank goes back there,
+	// and a late part that was collected comes from the bank first and the jar last.
 	void Settle(const FHoldings& Has, FCustody& Custody, FCents Purse, LaunderingSim::FSignals& OutSignals);
 
 	// ChooseRoute with the player's own purse, settled, and a note of how much of it was clean.

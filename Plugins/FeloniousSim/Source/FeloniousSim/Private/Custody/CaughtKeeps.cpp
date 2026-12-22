@@ -276,6 +276,37 @@ namespace CustodySim
 		return Purse;
 	}
 
+	namespace
+	{
+		// Each amount has to be there.
+		void Hand(const FHoldings& Has, FCents FromJar, FCents FromStash, FCents FromBank, LaunderingSim::FSignals& OutSignals)
+		{
+			if (FromJar > 0)
+			{
+				SetJar(Has, Has.Economy->Cash - FromJar);
+			}
+			if (FromStash > 0)
+			{
+				Has.Stash->Cash -= FromStash;
+				CashSim::OpenToPay(Has.Stash->Bricks, Has.Stash->Cash);
+			}
+			if (HasBank(Has) && FromJar + FromStash > 0)
+			{
+				LaunderingSim::FCashPurchase Purchase;
+				Purchase.Amount = FromJar + FromStash;
+				Purchase.bSellerReports = true;
+				LaunderingSim::PayCash(*Has.Money, *Has.MoneySetup, Purchase, OutSignals);
+			}
+			if (FromBank > 0)
+			{
+				LaunderingSim::PayFromBank(*Has.Money, *Has.MoneySetup, FromBank);
+			}
+		}
+
+		FCents InStash(const FHoldings& Has) { return Has.Stash != nullptr ? std::max<FCents>(Has.Stash->Cash, 0) : 0; }
+		FCents InBank(const FHoldings& Has) { return HasBank(Has) ? std::max<FCents>(Has.Money->Bank, 0) : 0; }
+	}
+
 	bool PayFrom(const FHoldings& Has, FCents Amount, LaunderingSim::FSignals& OutSignals)
 	{
 		if (Amount < 0 || Amount > PurseOf(Has))
@@ -283,31 +314,8 @@ namespace CustodySim
 			return false;
 		}
 		const FCents FromJar = std::clamp<FCents>(Has.Economy->Cash, 0, Amount);
-		if (FromJar > 0)
-		{
-			SetJar(Has, Has.Economy->Cash - FromJar);
-		}
-		const FCents FromStash = Has.Stash != nullptr ? std::clamp<FCents>(Has.Stash->Cash, 0, Amount - FromJar) : 0;
-		if (FromStash > 0)
-		{
-			Has.Stash->Cash -= FromStash;
-			CashSim::OpenToPay(Has.Stash->Bricks, Has.Stash->Cash);
-		}
-		const FCents InCash = FromJar + FromStash;
-		if (HasBank(Has))
-		{
-			if (InCash > 0)
-			{
-				LaunderingSim::FCashPurchase Purchase;
-				Purchase.Amount = InCash;
-				Purchase.bSellerReports = true;
-				LaunderingSim::PayCash(*Has.Money, *Has.MoneySetup, Purchase, OutSignals);
-			}
-			if (Amount > InCash)
-			{
-				LaunderingSim::PayFromBank(*Has.Money, *Has.MoneySetup, Amount - InCash);
-			}
-		}
+		const FCents FromStash = std::min(InStash(Has), Amount - FromJar);
+		Hand(Has, FromJar, FromStash, Amount - FromJar - FromStash, OutSignals);
 		return true;
 	}
 
@@ -330,8 +338,15 @@ namespace CustodySim
 		}
 		else if (Purse < Now)
 		{
-			PayFrom(Has, Now - std::max<FCents>(Purse, 0), OutSignals);
+			// The collector goes to the bank first and the jar last. Anything else was paid by hand.
+			const FCents Amount = Now - std::max<FCents>(Purse, 0);
+			const FCents Collected = std::min(Custody.Collected, Amount);
+			const FCents FromBank = std::min(InBank(Has), Collected);
+			const FCents FromStash = std::min(InStash(Has), Collected - FromBank);
+			Hand(Has, Collected - FromBank - FromStash, FromStash, FromBank, OutSignals);
+			PayFrom(Has, Amount - Collected, OutSignals);
 		}
+		Custody.Collected = 0;
 	}
 
 	EResult PayWayOut(const FHoldings& Has, FCustody& Custody, const FFile& File, const FData& Data, int Route, const FHelpers& Helpers,

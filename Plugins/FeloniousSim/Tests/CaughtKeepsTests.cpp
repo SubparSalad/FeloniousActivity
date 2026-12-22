@@ -1208,7 +1208,7 @@ SIM_TEST("Getting caught costs something every time, and leaves a way forward ev
 							const FLife Caught = Live(Seed, Jar, true, bSpends, FArrest{ Day, bSearched, std::max(Ends, 0), Route, Ends < 0 });
 							const std::string What = Who + ", " + Route + ", day " + std::to_string(Day) + (bSearched ? ", searched" : ", in the street") + (Ends < 0 ? ", dropped" : ", " + std::to_string(Ends) + " convictions");
 							EXPECT_TRUE(Caught.Money < Free.Money, What + ": it cost $" + std::to_string(static_cast<int>(Free.Money - Caught.Money)));
-							EXPECT_TRUE(bSpends || !Caught.bEvicted, What + ": they keep the room");
+							EXPECT_TRUE(!Caught.bEvicted, What + ": they keep the room");
 							EXPECT_TRUE(Ends >= 0 || std::string(Route) == "WaitInside" || Caught.bDropped, What + ": the judge dropped it");
 						}
 					}
@@ -1223,6 +1223,30 @@ SIM_TEST("Getting caught costs something every time, and leaves a way forward ev
 			const FLife Idle = Live(Seed, 0, false, bSpends, FArrest{ 10, false, 0, "Supervised" });
 			EXPECT_TRUE(!Idle.bEvicted && Idle.Money < Free.Money + 70.0, "seed " + std::to_string(Seed) + ": an arrest isn't a job, and it left $" + std::to_string(static_cast<int>(Idle.Money)) + " against $" + std::to_string(static_cast<int>(Free.Money)));
 		}
+	}
+}
+
+SIM_TEST("The collector goes to the bank first and leaves the rent in the jar")
+{
+	struct FHad { int Jar, Stash, Bank; };
+	for (const FHad& Had : { FHad{ 234, 0, 30000 }, FHad{ 234, 2000, 0 }, FHad{ 234, 40, 50 }, FHad{ 900, 0, 0 } })
+	{
+		FStory Story(4, Custody2().Data);
+		Story.Player.Economy.Cash = Dollars(Had.Jar);
+		Story.Player.Stash.Cash = Dollars(Had.Stash);
+		Story.Player.Money.Bank = Dollars(Had.Bank);
+		Story.Player.Economy.Bills[0].NextDueDay = 99;
+		Story.Ledger = Story.Player.AllMoney();
+		Story.Custody.FineOwed = Story.Custody.FinePart = Story.Custody.FineLate = Dollars(100);
+		Story.Custody.FineDueAt = Story.Custody.Minute;
+		Story.Hour();
+		const std::string What = "$" + std::to_string(Had.Jar) + " in the jar, $" + std::to_string(Had.Stash) + " in the stash, $" + std::to_string(Had.Bank) + " in the bank: ";
+		const int Taken = std::min(100, Had.Jar + Had.Stash + Had.Bank - 260);
+		const int FromBank = std::min(Taken, Had.Bank);
+		const int FromStash = std::min(Taken - FromBank, Had.Stash);
+		EXPECT_TRUE(Story.Count(EEventType::FineCollected) == 1 && Story.AddsUp() && Story.Custody.Collected == 0, What + "collected, to the cent");
+		EXPECT_TRUE(Story.Player.Money.Bank == Dollars(Had.Bank - FromBank) && Story.Player.Stash.Cash == Dollars(Had.Stash - FromStash)
+			&& Story.Player.Economy.Cash == Dollars(Had.Jar - (Taken - FromBank - FromStash)), What + "the jar last");
 	}
 }
 

@@ -200,7 +200,7 @@ Stage 2 plays court on the interview room set with the flag moved. The courthous
 
 Until Update 3 the ladder stops at rung 6, and anything higher becomes a month in county.
 
-**The bill.** Every case ends with $300 in court costs, for the prints, the photo and the bus, even one that's dropped. It's paid like a fine, in five weekly parts. Miss a part and it's a phone call and 10% more. A week later somebody comes and takes it from the jar, but never the last $260, so it can't cost anyone the room. Whatever was left to pay on a bond is collected the same way. None of it is ever a new arrest.
+**The bill.** Every case ends with $300 in court costs, for the prints, the photo and the bus, even one that's dropped. It's paid like a fine, in five weekly parts. Miss a part and it's a phone call and 10% more. A week later somebody comes and takes it, from the bank first and the jar last, and never the last $260, so it doesn't cost you the rent. Whatever was left to pay on a bond is collected the same way. None of it is ever a new arrest.
 
 **Your own lawyer** ($3,300, the route in [DT_Unlocks](../Data/Progression/DT_Unlocks.csv)) argues four weak spots instead of two and takes 12 points off the chance of losing. The public defender is good at the job. What she hasn't got is time.
 
@@ -229,9 +229,9 @@ Simulated players answered their regulars' texts for twelve weeks with free prod
 | Player | Usual cost of an arrest | Came out ahead |
 | --- | --- | --- |
 | Five regulars, keeps their money | $1,524 | Nobody |
-| Five regulars, spends nearly all of it every evening | $1,565 | Nobody |
-| Three regulars, keeps or spends | $1,684 or $1,929 | 2 in 2,880, by $128 at most: luck with who texts |
-| Two regulars, keeps or spends | $966 or $1,232 | About 1 in 40, all because their uncaught twin happened to lose the room |
+| Five regulars, spends nearly all of it every evening | $1,538 | Nobody |
+| Three regulars, keeps or spends | $1,679 or $1,863 | 2 in 2,880, by $128 at most: luck with who texts |
+| Two regulars, keeps or spends | $959 or $1,202 | About 1 in 40, all because their uncaught twin happened to lose the room |
 | Sells nothing, lives on day work | $350 or $514 | 80 in 2,880, by $20 at most: they worked one more shift |
 
 By way out, for somebody with five regulars who keeps their money:
@@ -243,7 +243,9 @@ By way out, for somebody with five regulars who keeps their money:
 | Supervised release | $426 | $1,102 | $825 |
 | Wait inside | $784 | $1,623 | |
 
-The first two look worst because those players had $30,000 in the bank, and a stay in county takes a tenth of it for lawyers. Nobody with five regulars who keeps their money lost the room. Somebody who spends down to $189 every night sometimes does, in 1 arrest in 100 with five regulars and 1 in 10 with two or three, so rent day still means something.
+The first two look worst because those players had $30,000 in the bank, and a stay in county takes a tenth of it for lawyers. Nobody who kept their money lost the room because of an arrest, and neither did anybody with five regulars. The ones who did had two or three regulars, spent down to $189 every night and had $30,000 in the bank. That's too rich for day work, and nothing pays the rent from the bank yet.
+
+The court only collects from somebody who holds more than $260. A player who sells nothing and never holds that much can be up to $230 ahead in hand after one arrest, with the court still owed. It doesn't build up: caught every three weeks for half a year, they always end behind.
 
 ## 5. Prison (Update 3)
 
