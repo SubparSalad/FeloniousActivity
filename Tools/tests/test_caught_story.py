@@ -38,7 +38,7 @@ class AfterAnArrest(StoryWorkshop):
 
     def test_a_doreen_who_is_neither_friend_nor_cold_says_something_too(self):
         self.drop(self.SCENES, "Scene", "Doreen_NotesNew")
-        self.assert_says("has nothing for Custody.Week.DoreenKnows", "with Arrest.First and Doreen.Stranger")
+        self.assert_says("has nothing for Custody.Week.DoreenKnows", "with Doreen.Stranger")
 
     def test_the_smallest_build_stands_alone(self):
         self.edit(self.SCENES, lambda rows: [{**row, "Build": "Full"} if row["Scene"] == "Hearing_Speak" else row for row in rows])

@@ -6,8 +6,8 @@ Everything said in stage 2 between an arrest and the last day of its sentence. T
 
 | Build | Scene lines | Single lines |
 | --- | --- | --- |
-| Stage 2, smallest | 129 | 78 |
-| Stage 2, full | 271 | 61 |
+| Stage 2, smallest | 135 | 78 |
+| Stage 2, full | 273 | 61 |
 | Stage 3, full | 20 | 4 |
 
 ## New people
@@ -111,6 +111,15 @@ Scenes that start on the same event play one after the other, in this order. **�
 **Deputy Coombs:** It's Coombs, 4B. No thirty seconds this time. I've got a piece of paper with a name on it.
 
 **Deputy Coombs:** {PlayerName}. I had to read it twice. You've always been 4B to me.
+
+
+### Arrest_Gate
+
+*smallest · face to face · on `Custody.Scene.Arrest` · only if `Arrest.Gate`*
+
+> *Outside county, on the morning the player leaves. Something they sold before court has caught up with them.*
+
+**Deputy Coombs:** Morning, 4B. I've got another piece of paper. I'd sooner have brought it any other day than this one.
 
 
 ### Arrest_Card
@@ -1836,6 +1845,22 @@ Scenes that start on the same event play one after the other, in this order. **�
 **Deputy Coombs:** You had a week. I'd have looked at the kettle for as long as you needed me to.
 
 
+### Rule_NothingNew
+
+*smallest · face to face · on `Custody.Rule.NoNewArrests` · only if `Custody.Lawyer.Defender`*
+
+> *The only warning there is, so it comes with the rules, before the player can sell to anybody.*
+
+**Ms. Abara:** One rule's bigger than the others: nothing new. If you sell this week, it doesn't end at your door. It can find you in court. It can find you after.
+
+
+### Rule_NothingNewHired
+
+*full · face to face · on `Custody.Rule.NoNewArrests` · only if `Custody.Lawyer.Hired`*
+
+**Mr. Vail:** Of all these rules, mind the first: nothing new. A sale this week may take its time, but it does arrive. It could arrive in court, or on the day you walk out.
+
+
 ### Rule_Curfew
 
 *full · a thought, shown as a subtitle · on `Custody.Rule.Curfew` · **once***
@@ -1920,6 +1945,20 @@ Scenes that start on the same event play one after the other, in this order. **�
 *smallest · face to face · on `Custody.ArrestedAgain`*
 
 **Bev:** Oh, no. ...No, don't explain it. Feet on the feet.
+
+
+### Charges_Added
+
+*smallest · face to face · on `Custody.ChargesAdded` · only if `Custody.Lawyer.Defender`*
+
+**Ms. Abara:** They've added a page. It's a sale, and it's only just caught up with you. It's the same case, with a longer list.
+
+
+### Charges_AddedHired
+
+*full · face to face · on `Custody.ChargesAdded` · only if `Custody.Lawyer.Hired`*
+
+**Mr. Vail:** The file has grown, I'm sorry to say. A sale has caught up with it. I'd hoped to be the only one adding pages.
 
 
 ### Inside_Week
@@ -2296,6 +2335,29 @@ Scenes that start on the same event play one after the other, in this order. **�
 *smallest · phone call · on `Custody.Fine.Call`*
 
 **County fines office:** This is the county fines office, about a part of a fine. Nobody's in trouble. We only ever call.
+
+
+### Fine_Taken
+
+*smallest · phone text · on `Custody.FineCollected`*
+
+**County fines office:** County fines office. The late part of your fine has been collected. You don't need to do anything. It has already happened.
+
+
+### Court_Costs
+
+*smallest · phone call · on `Custody.CourtCosts`*
+
+> *Every case ends with this one, a dropped one too.*
+
+**County fines office:** This is the county fines office, about court costs. It's {CourtCosts}. It's the same for everybody, whichever way it went.
+
+
+### Bond_Owed
+
+*smallest · phone call · on `Custody.BondOwed`*
+
+**Lorna:** So it's over, sweetheart, and there's still {BondLater} between us. I'm not worried. I know your number by heart.
 
 
 ### Fine_Paid
@@ -3048,6 +3110,7 @@ The rest are these.
 | `Custody.Revoked` | the third strike, when it came from a broken rule: the rest of the week is spent inside. Not after an arrest on bail or a missed court, which have their own scenes |
 | `Custody.PaymentMissed` | the rest of the bond money is late |
 | `Custody.ArrestedAgain` | an arrest while already out on bail |
+| `Custody.ChargesAdded` | a sale from the week catches up while the player is waiting inside, in court or in county: the same case, with more in it |
 | `Custody.Inside.Waiting` | the week starts in county, because the player waited inside. The moments in county can play in this week too |
 | `Custody.Court.Late` | the player gets to court after nine |
 | `Custody.Court.Missed` | court is over for the day and the player never came |
@@ -3064,6 +3127,9 @@ The rest are these.
 | `Custody.Served.County` | the last morning of a county stay |
 | `Custody.Broken` | too many rules broken on a program or probation, so county after all. Not when a new arrest ended it |
 | `Custody.Fine.Call` | part of a fine is late |
+| `Custody.FineCollected` | a late part of a fine is taken out of the jar |
+| `Custody.CourtCosts` | a case has ended, a dropped one too, and the court costs are owed |
+| `Custody.BondOwed` | a case has ended with some of the bondsman's fee still to pay |
 | `Custody.Fine.Paid` | the last part of a fine is in |
 | `Custody.County.Arrived` | a county sentence starts |
 | `Custody.Soup.Due` | Friday, with a soup still owed |
@@ -3076,6 +3142,7 @@ And a scene can ask about these. Besides them there are `Case.Has.` with a kind 
 | `Arrest.Raid` | it was a raid |
 | `Arrest.Door` | a deputy saw too much at the door |
 | `Arrest.Warrant` | nobody searched the room: the arrest comes from the sales alone |
+| `Arrest.Gate` | it came on the morning the player left county, for a sale from before court |
 | `Arrest.First` | it is the player's first arrest |
 | `Arrest.Again` | the player has been arrested before |
 | `Custody.Lawyer.Defender` | the public defender has the case |
@@ -3130,6 +3197,7 @@ And a scene can ask about these. Besides them there are `Case.Has.` with a kind 
 - **{BoxPay}** What keeping the box for a night pays. *From: PaysUSD of OneBox in DT_CustodyEvents (stage 2).*
 - **{CallMoney}** What Mom offers to send. *From: EffectAmount of Mom in DT_PhoneCalls (stage 2).*
 - **{CashCarried}** The cash the player had on them at the arrest. *From: the arrest (stage 2).*
+- **{CourtCosts}** What the court charges when a case ends. *From: the event that says it's owed (stage 2).*
 - **{CourtDay}** The day of the week court is. *From: the bail week's calendar (stage 2).*
 - **{FineAmount}** The whole fine. *From: FineUSD in DT_SentenceLadder (stage 2).*
 - **{GraceDay}** The last day late rent is accepted. *From: DT_Bills.*

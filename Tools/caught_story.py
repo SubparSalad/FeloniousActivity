@@ -44,7 +44,6 @@ ROWS = {
 ELSEWHERE = {
     "Custody.Scene.Rulings": "Custody.Week.RulingsCall",
     "Custody.Week.HomeAgain": "Custody.Home.Arrived",     # not on the clock: the hearing can run past seven
-    "Custody.Rule.NoNewArrests": "Custody.ArrestedAgain",
     "Custody.Rule.ShowUp": "Custody.Court.Late",
     "Custody.Sentence.Dropped": "Custody.Dropped",      # and Custody.Verdict.Won
 }
@@ -77,6 +76,7 @@ MOMENTS = {
     "Custody.Revoked": "the third strike, when it came from a broken rule: the rest of the week is spent inside. Not after an arrest on bail or a missed court, which have their own scenes",
     "Custody.PaymentMissed": "the rest of the bond money is late",
     "Custody.ArrestedAgain": "an arrest while already out on bail",
+    "Custody.ChargesAdded": "a sale from the week catches up while the player is waiting inside, in court or in county: the same case, with more in it",
     "Custody.Inside.Waiting": "the week starts in county, because the player waited inside. The moments in county can play in this week too",
     "Custody.Court.Late": "the player gets to court after nine",
     "Custody.Court.Missed": "court is over for the day and the player never came",
@@ -93,6 +93,9 @@ MOMENTS = {
     "Custody.Served.County": "the last morning of a county stay",
     "Custody.Broken": "too many rules broken on a program or probation, so county after all. Not when a new arrest ended it",
     "Custody.Fine.Call": "part of a fine is late",
+    "Custody.FineCollected": "a late part of a fine is taken out of the jar",
+    "Custody.CourtCosts": "a case has ended, a dropped one too, and the court costs are owed",
+    "Custody.BondOwed": "a case has ended with some of the bondsman's fee still to pay",
     "Custody.Fine.Paid": "the last part of a fine is in",
     "Custody.County.Arrived": "a county sentence starts",
     "Custody.Soup.Due": "Friday, with a soup still owed",
@@ -119,7 +122,7 @@ ANSWERS = {
 }
 # What OnlyIf can ask about the arrest and the case. A pair or a trio in one list is always one of them and never two.
 ONE_OF = [
-    ("Arrest.Raid", "Arrest.Door", "Arrest.Warrant"),
+    ("Arrest.Raid", "Arrest.Door", "Arrest.Warrant", "Arrest.Gate"),
     ("Arrest.First", "Arrest.Again"),
     ("Custody.Lawyer.Defender", "Custody.Lawyer.Hired"),
     ("Case.Guess.Right", "Case.Guess.Wrong", "Case.Guess.Buyer"),
@@ -133,6 +136,7 @@ ASKS = {
     "Arrest.Raid": "it was a raid",
     "Arrest.Door": "a deputy saw too much at the door",
     "Arrest.Warrant": "nobody searched the room: the arrest comes from the sales alone",
+    "Arrest.Gate": "it came on the morning the player left county, for a sale from before court",
     "Arrest.First": "it is the player's first arrest",
     "Arrest.Again": "the player has been arrested before",
     "Custody.Lawyer.Defender": "the public defender has the case",
@@ -172,6 +176,7 @@ ALWAYS = [
     "Custody.Verdict.Lost", "Custody.Scene.Sentencing", "Custody.Court.Over", "Custody.Court.Home", "Custody.Inside.Waiting",
     "Custody.Strike.First", "Custody.Strike.Second", "Custody.Revoked", "Custody.Broken", "Custody.County.Arrived", "Custody.Served.County",
     "Custody.Served.FirstOffender", "Custody.Served.Probation", "Custody.Fine.Call", "Custody.Fine.Paid", "Custody.Home.FromInside",
+    "Custody.Rule.NoNewArrests", "Custody.ChargesAdded", "Custody.FineCollected", "Custody.CourtCosts", "Custody.BondOwed",
     "Custody.Rule.CheckIn", "Custody.CheckIn.Later", "Custody.ArrestedAgain", "Custody.Rule.Classes",
 ]
 # The same, in the parts that only the full stage 2 has.

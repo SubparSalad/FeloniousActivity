@@ -11,6 +11,7 @@ Bribe,What Sal wants to forget the closet.,DT_GameRules
 BuybackPrice,What Plumber pays for the whole harvest.,the harvest weight times ContactBuysPerGramUSD in DT_GameRules
 CallMoney,What Mom offers to send.,EffectAmount of Mom in DT_PhoneCalls (stage 2)
 CashCarried,The cash the player had on them at the arrest.,the arrest (stage 2)
+CourtCosts,What the court charges when a case ends.,the event that says it's owed (stage 2)
 CourtDay,The day of the week court is.,the bail week's calendar (stage 2)
 Customer,The name of the regular a note or a calendar line is about.,DisplayName in DT_Customers (version 3)
 DaysSurvived,Days played before the ending.,the clock

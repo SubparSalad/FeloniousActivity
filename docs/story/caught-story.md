@@ -68,6 +68,7 @@ And bit parts: the night desk, the wrong number, Murray who lends soup, somebody
 | Lenny, Kai or Nadia trust you | They speak for you, each in their own way. Nadia's is one page and she weighed every word |
 | One of them talked to the police | They tell you so themselves, and answering is against the rules |
 | You sold to Mitch | He's at court with a badge on, as friendly as ever. *"Which warehouse?"* finally gets an answer |
+| You sold something in the week on bail | It takes its time and still arrives: in court, or at the gate on the morning you leave. The lawyer says so when the rules are read out |
 | You told Pell the boat was fine | It keeps coming up |
 
 ## What it leans on
