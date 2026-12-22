@@ -111,11 +111,11 @@ It's a **sublevel**: a second level, `L_Jail`, that's open at the same time as `
 
    > Build week 49 of docs/guides/build-weeks, part 1, following "In Unreal (stage 2)" under after an arrest in the plugin README. The custody component on BP_GameState, server only: one FCustody per player next to their FCase, filled from the 14 tables in Data/Custody. An arrest goes to Book with PastOf. AdvanceTo with the game clock. Every event goes to Follow, and the plants, loose buds and pre-rolls it can't see are taken by you: tell me what the player loses, in one list. Save section 63 with 60.
    >
-   > Then the story: import DT_CaughtCast, DT_CaughtScenes and DT_CaughtLines, and let week 29's story player read them too. Start scenes on the events in "What the game tells the story" in docs/story/caught-script.md. Play only rows whose Build is Smallest, unless a console variable, fa.ArrestFull, is 1.
+   > Then the story. The story player has read the arrest story's three tables since week 44. Start scenes on the events in "What the game tells the story" in docs/story/caught-script.md. Play only rows whose Build is Smallest, unless a console variable, fa.ArrestFull, is 1.
    >
    > Demo.Ending.Caught, on the StageTwo preset, no longer shows the end card: it starts the arrest. VersionTwo keeps its card. For testing: fa.Arrest with raid, door or warrant fills a believable case and arrests me; fa.Custody prints the docket, the phase, the rules and the strikes. Then tell me what's left.
 
-2. Import the tables from the repository's `Data/Custody` into `Content/FeloniousActivity/Data`, and the three from `Data/Story` with them. Claude's list says which row type goes with which.
+2. Import the tables from the repository's `Data/Custody` into `Content/FeloniousActivity/Data`. Claude's list says which row type goes with which. The three story tables, `DT_CaughtCast`, `DT_CaughtScenes` and `DT_CaughtLines`, are in since week 44: right-click each → **Reimport**, so you have the newest lines.
 3. **Read the list of what you lose.** The skills in your hands stay. The secure stash stays. The jar, the bags and the plants don't.
 
 ### Part 2: The photo
