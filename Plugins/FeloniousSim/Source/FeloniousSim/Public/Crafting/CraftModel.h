@@ -67,6 +67,7 @@ namespace CraftSim
 		float PerfectBand = 0.f;      // this close to the target scores 1
 		float Window = 0.f;           // this far from the target scores 0
 		float HazardBeyond = 0.f;     // this far ABOVE the target sets off the hazard; 0 means none
+		int Hazard = -1;              // what it raises: a HeatSim::EHeatEvent, or -1 for none (CraftTrail.h)
 		bool bHazardRuinsOutput = false;
 		float QualityWeight = 0.f;    // weight in the recipe's process score; 0 counts only as practice
 	};

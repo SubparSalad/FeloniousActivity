@@ -135,6 +135,10 @@ struct FELONIOUSACTIVITY_API FCraftItemRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Item")
 	FName BoughtAs;
 
+	/** Row in DT_HeatEvents that one of these raises when it goes in the building's bin, or None. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Item")
+	FName HeatIfBinned;
+
 	/** Designer notes. Not shown to players. */
 	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
 	FString Notes;
