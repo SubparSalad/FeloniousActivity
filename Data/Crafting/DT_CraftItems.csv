@@ -7,3 +7,4 @@ SmallBox,2,Shoebox-sized box,Material,Count,None,"There's one under the sink. It
 MylarBag,4,Smell-proof bag,Packaging,Count,Bags_Mylar_50,"One bag from a pack of 50 (G33)."
 Groceries,5,Groceries,Food,Count,None,"Enough for one meal, from the corner store (#168)."
 Meal,5,Hot meal,Food,Count,None,"Eases hunger and does nothing else (#168, content rule 3)."
+SparePart,5,Spare part,Material,Count,Parts_Box,"One useful piece from a box of odds and ends. It fits whatever you need it to fit (#196)."
