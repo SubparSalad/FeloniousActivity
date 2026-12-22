@@ -33,6 +33,7 @@ All of these are fixed, and each has a test of its own now.
 - A save that could only be half deleted was called damaged.
 - After a damaged main file, a change that had been left out could come back into the save the backup started.
 - A regular could pay more for a gram than the save let them remember, and a shop's week could close on books too big to load, so a damaged save loaded once and then never again.
+- A front's week could load at exactly the most a save may hold, and the next purchase went past it, so the save after that was refused. A week that full takes no more now.
 - A traffic stop could load with no reason for it, and the game looked past the end of the list of reasons when the stop ended. Such a stop is over now, and the drive goes on.
 - A session log line with a wild clock would have been played for a thousand years, and a log whose supplies couldn't be read was played without them.
 
@@ -43,6 +44,6 @@ All of these are fixed, and each has a test of its own now.
 - **Random whole runs:** over 100,000 restarts in the middle of play, each exactly where it was.
 - **Compilers:** the same numbers in ten builds of GCC and Clang, slow and fast. The two slow builds with fused multiply-add were stopped before they finished.
 
-## Left as a choice
+## Known, and left alone
 
-Three questions about saves that are already damaged wait in [issue 99](https://github.com/SubparSalad/FeloniousActivity/issues/99). None of them loses progress in a healthy save.
+A damaged save can hold some other number, such as a customer's visits or the next bag's number, at exactly the most it may be. It loads, one more visit goes past that, and the next save is refused. It takes damage that gets past the checksum and lands right on a limit, and the limits in [SaveLimits.h](../../Plugins/FeloniousSim/Source/FeloniousSim/Private/Saving/SaveLimits.h) are far past anything a run can reach. In 210,000 saves of undamaged games with a hundred million dollars moving at a time, nothing at the bank came closer than 1/7,000 of its limit.
