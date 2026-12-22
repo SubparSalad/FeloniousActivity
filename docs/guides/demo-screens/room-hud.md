@@ -66,6 +66,7 @@ One caption, then the stack that holds them.
 
 2. In its **Graph**, right-click → type `Add Custom Event` → **Enter**. Name it `Start`. In Details add three **Inputs**: `SpeakerName` (Text), `Words` (Text), `Seconds` (Float).
 3. From `Speaker`: **Set Line** with **SpeakerName**. From `Line`: **Set Line** with **Words**. Join both with the white wire.
+   Then `Speaker` → **Set Visibility**, with a **Select** on **SpeakerName** → **Is Empty (Text)**: True **Collapsed**, False **Not Hit-Testable (Self Only)**. The jar's count and sounds such as *[Phone buzzes]* have no speaker, and this way they leave no gap.
 4. Then **Delay**, with **Seconds** joined to **Duration**. From **Completed**: **Remove from Parent**, on *self*. **Compile**, **Save**.
 5. In `UI/`, make `WBP_Captions` (parent **User Widget**). It's one empty box that the captions drop into:
 
@@ -75,7 +76,7 @@ One caption, then the stack that holds them.
 
 6. In its Graph, add a **Custom Event** named `ShowLine` with the same three inputs: `SpeakerName`, `Words`, `Seconds`. It has to be an event, not a function: a function can't wait.
 7. Join on: **Create Widget** (**Class** `WBP_CaptionLine`, **Owning Player** from **Get Owning Player**). Then drag `Lines` in with **Get**, and from it **Add Child to Vertical Box**, with Create Widget's **Return Value** as **Content**.
-8. From **Add Child**'s blue **Return Value**: **Set Horizontal Alignment**, **Center**. Again from it: **Set Padding**, **Bottom** 8.
+8. From **Add Child**'s blue **Return Value**: **Set Horizontal Alignment**, **Center**. Again from it: **Set Padding**. Right-click its **In Padding** pin → **Split Struct Pin**, and type 8 in **Bottom**.
 9. From Create Widget's **Return Value**: `Start`, with the three inputs joined.
 10. **No more than two at once.** Before Create Widget, put a **Branch**. Its **Condition**: `Lines` → **Get Children Count** → **>=** `2`. On **True**: `Lines` → **Remove Child At**, **Index** 0, then on to Create Widget. On **False**: straight to Create Widget.
 11. **Compile**, **Save**.
@@ -90,8 +91,9 @@ In `UI/`, make `WBP_HUD` (parent **User Widget**):
 | --- | --- | --- | --- | --- |
 | 1 | Canvas Panel | the empty **Hierarchy** | `Root` | Nothing |
 | 2 | Image | `Root` | `Dot` ★ | **Anchors** center<br>**Alignment** X 0.5, Y 0.5<br>**Position** X 0, Y 0<br>**Size** X 10, Y 10<br>rounded box: color `#f3f1ec`, **A** 0.8, corners 5 |
-| 3 | WBP_InteractPrompt | `Root` | `Prompt` ★ | **Anchors** center<br>**Position** X 28, Y 24<br>tick **Size To Content**<br>**Visibility** Collapsed |
-| 4 | WBP_Captions | `Root` | `Captions` ★ | **Anchors** bottom center<br>**Alignment** X 0.5, Y 1<br>**Position** X 0, Y -48<br>tick **Size To Content** |
+| 3 | Image | `Root` | `DotRing` ★ | **Anchors** center<br>**Alignment** X 0.5, Y 0.5<br>**Position** X 0, Y 0<br>**Size** X 22, Y 22<br>rounded box: color `#f3f1ec`, **A** 0, corners half, outline `#f3f1ec` width 3<br>**Visibility** Collapsed |
+| 4 | WBP_InteractPrompt | `Root` | `Prompt` ★ | **Anchors** center<br>**Position** X 28, Y 24<br>tick **Size To Content**<br>**Visibility** Collapsed |
+| 5 | WBP_Captions | `Root` | `Captions` ★ | **Anchors** bottom center<br>**Alignment** X 0.5, Y 1<br>**Position** X 0, Y -48<br>tick **Size To Content** |
 
 Then click `Root` in the Hierarchy and set **Visibility** to **Not Hit-Testable (Self & All Children)**, so the HUD never catches a click meant for the phone or a menu.
 
@@ -99,26 +101,42 @@ Then click `Root` in the Hierarchy and set **Visibility** to **Not Hit-Testable 
 
 ## Part 4: Put it on the screen
 
-This is steps 4 and 5 of the week. In your player controller Blueprint (in `Core/`):
+This is steps 4 and 5 of the week, in `BP_PlayerController` (from [the shared pieces](shared-pieces.md#part-2-your-player-controller)). Open it and go to its **Event Graph**.
 
-1. **Event BeginPlay** → **Branch**, with **Is Local Player Controller** as the **Condition**. (That's the name on the node; the week calls it Is Local Controller, which works too.)
-2. **True** → **Create Widget**, **Class** `WBP_HUD`, **Owning Player**: right-click → **Get a reference to self**.
+**Make the HUD**
+
+1. **Event BeginPlay** → **Branch**, with **Is Local Player Controller** as the **Condition**. (The week calls it Is Local Controller, which works too.)
+2. **True** → **Create Widget**, **Class** `WBP_HUD`, **Owning Player**: right-click an empty spot → **Get a reference to self**, and join it.
 3. Right-click its **Return Value** → **Promote to Variable**, named `HUD`. Then **Add to Viewport**, from the new node's blue output pin.
 4. Then **Set Timer by Event**: **Time** 0.1, **Looping** ticked. Drag from its red **Event** pin → **Add Custom Event**, named `LookForPrompt`.
-5. From `LookForPrompt`, follow [the week's step 5](../build-weeks/weeks-01-04.md#week-3-pick-up-and-use) up to where you have the **Use Prompt** struct. Right-click its pin → **Split Struct Pin** to get **Verb**, **Action**, **Can Use Now** and **Reason**.
-6. **Which key?** From **Action**, a **Switch on Name** with these pins, each going to its own `ShowPrompt` (drag `HUD` in → get **Prompt** → `ShowPrompt`):
 
-   | Action | Key | PadKey |
-   | --- | --- | --- |
-   | `UseHeld`, `HoldUse` | `Left mouse` | `RT` |
-   | `Adjust` | `Wheel` | `D-pad` |
-   | Default (everything else) | `E` | `X` |
+**Ask what you're looking at**
 
-   Join **Verb**, **Reason** and **Can Use Now** to each.
-7. When nothing usable is in reach, or **Verb** is empty (**Is Empty (Text)**): `HidePrompt`.
-8. **Only when it changes.** Before step 6, compare the hit actor, **Action**, **Can Use Now** and **Verb** (**Equal, Case Sensitive (Text)**) with variables that hold the last ones (`LastTarget`, `LastAction`, `LastCanUse`, `LastVerb`). All the same: stop there. Otherwise set all four and carry on.
+5. `FindThingInReach` and `HeldThing` live in your character, `BP_Player`, not here. So from `LookForPrompt`: **Get Controlled Pawn** → **Cast To BP_Player**. If the cast fails, stop there.
+6. From **As BP Player**: `FindThingInReach`, and **Get HeldThing**. Can't find `HeldThing`? Claude may have renamed it when picking up moved to the server: ask *"What's the variable for what I'm holding?"*
+7. From **Out Hit**: **Break Hit Result** → **Hit Actor**. Then **Does Implement Interface**, **Interface** `BPI_Usable`, and a **Branch** on the answer.
+8. **True:** from **Hit Actor**, **Get Use Prompt** (the one marked *Message*), with **As BP Player** as **User** and the held thing as **Held Item**. Right-click its result pin → **Split Struct Pin**, for **Verb**, **Action**, **Can Use Now** and **Reason**.
 
-**Too many wires?** Steps 5 to 8 are a fair thing to hand over: *"Wire the look-at prompt in my player controller as docs/guides/demo-screens/room-hud.md part 4 describes, and explain it to me."*
+**Nothing there? Hide it**
+
+9. When nothing is in reach, the Branch says **False**, or **Verb** is empty (**Is Empty (Text)**): drag `HUD` in → get **Prompt** → `HidePrompt`. From `HUD` again, get **DotRing** → **Set Visibility**, **Collapsed**. Then **Set LastTarget** with nothing plugged in. Without that last node, looking away and back at the same thing shows nothing.
+
+**Something there? Show it, but only when it changed**
+
+10. Make five variables: `LastTarget` (Actor, Object Reference), `LastAction` (Name), `LastCanUse` (Boolean), `LastVerb` and `LastReason` (Text).
+11. Compare each with its new value: **Equal** for the first three, **Equal Exactly (Text)** for the two texts. Join all five to one **AND Boolean** (its **Add pin** makes room) and a **Branch**. **True:** stop, nothing changed. **False:** set all five to the new values and go on.
+12. From **Action**, a **Switch on Name** with the pins below, each going to its own `ShowPrompt` (from `HUD`, get **Prompt**):
+
+    | Action | Key | PadKey |
+    | --- | --- | --- |
+    | `UseHeld`, `HoldUse` | `LMB` | `RT` |
+    | `Adjust` | `Wheel` | `D-pad` |
+    | Default (everything else) | `E` | `X` |
+
+    Join **Verb**, **Reason** and **Can Use Now** to each.
+13. After each `ShowPrompt`: `HUD` → **DotRing** → **Set Visibility**, **Not Hit-Testable (Self Only)**. The dot now wears a small ring whenever something is in reach.
+
+**Too many wires?** Steps 5 to 13 are a fair thing to hand over: *"Wire the look-at prompt in my player controller as docs/guides/demo-screens/room-hud.md part 4 describes, and explain it to me."*
 
 ## Part 5: The ring that fills
 
@@ -149,17 +167,19 @@ Set [`L_ScreenTest`](widget-editor-basics.md#seeing-it-in-the-game-a-test-level)
 
 ## Pictures, if you like
 
-With [the icons](../../ui/icons.md#import-them) imported: `T_Key_LMB` and `T_Key_Wheel` fit the prompt's **Picture**; ask Claude to choose it from the key. `T_Icon_HoldRing`, 16 by 16, can take the dot's place when something is in reach, and at 40 by 40 it lines up with the filling ring: the material uses the same thickness.
+With [the icons](../../ui/icons.md#import-them) imported: `T_Key_LMB` and `T_Key_Wheel` fit the prompt's **Picture**; ask Claude to choose it from the key. `T_Icon_HoldRing`, 16 by 16, can replace the shape of `DotRing`, and at 40 by 40 it lines up with the filling ring: the material uses the same thickness.
 
 ## If it doesn't work
 
 | You see | Try |
 | --- | --- |
+| `FindThingInReach` isn't in the list | Drag from **As BP Player**, not from an empty spot (part 4, step 6) |
 | No dot | Its **A** is 0, or it's off the anchor: **Position** 0, 0 and **Alignment** 0.5, 0.5 |
 | The prompt sits in the top left corner | Set **Anchors** first, then **Position** again |
 | The caption is one very long line | **Wrap At** 620 is missing on `Line` |
 | Captions never leave | **Remove from Parent** must be on *self* in `WBP_CaptionLine`, after the Delay |
-| The prompt flickers | The *only when it changes* check is missing (part 4, step 8) |
+| The prompt flickers | The *only when it changed* check is missing (part 4, step 11) |
+| The prompt shows once and never again for the same thing | **Set LastTarget** to nothing is missing where it hides (part 4, step 9) |
 | The ring is a square | **Material Domain** isn't User Interface, or the Custom node goes to **Final Color** instead of **Opacity** |
 
 More in [week 3's own table](../build-weeks/weeks-01-04.md#week-3-pick-up-and-use). **Done when** it passes that week's list: it covers this screen.

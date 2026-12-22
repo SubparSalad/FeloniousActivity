@@ -38,7 +38,7 @@ Build each screen in its week, not before. Nothing here needs finished art; [the
 
 ## What nobody has tested
 
-- **Every click in the 5.9 editor.** Menu paths come from Epic's pages where they cover it. These come from memory, and each page says what to try if they look different: the screen-size menu in the Designer, the layout of the **Anchors** pictures, where **Reparent Blueprint** sits in the File menu, and an invisible button made by setting its **Background Color**'s alpha to 0.
+- **Every click in the 5.9 editor.** Menu paths come from Epic's pages where they cover it. These come from memory, and each page says what to try if they look different: the screen-size menu in the Designer, the layout of the **Anchors** pictures, and where **Reparent Blueprint** sits in the File menu.
 - **Claude's C++ classes.** The prompts describe them; the code gets written, built and tested on your PC.
 - **A Steam Deck and a gamepad.** The tables include gamepad buttons so they're ready, but version one is played with keyboard and mouse.
 

@@ -12,6 +12,8 @@ Paste this with the week's prompt:
 
 > WBP_Settings's parent is a C++ child of FAScreen. Find its pieces, and WBP_SettingRow's, by the ★ names in docs/guides/demo-screens/settings.md with BindWidget. In a row, a Slider shows Bar and hides Less and More; a Choice or a Switch does the opposite; Value shows for all. The row that has the focus gets an amber outline 4 wide on RowFrame, and its Help line shows. Left and right change the row. The open tab has Chosen on. KeepSettings is the 10-second question, with undo on No. Read Text size from the settings save in FAText now, and update every open WBP_Text when it changes. At Largest, keep only one caption box on screen.
 
+When Claude is done, close the editor, run `bash Tools/build-editor.sh`, and open it again with `bash Tools/open-editor.sh`. Its new parents show up only then.
+
 ## Part 2: `WBP_SettingRow`
 
 In `UI/Common`, open the one Claude made, or [make it](widget-editor-basics.md#make-a-widget) with the parent Claude named.

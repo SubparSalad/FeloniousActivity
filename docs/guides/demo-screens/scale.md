@@ -12,6 +12,8 @@ Paste this with the week's prompt:
 
 > WBP_ScaleStation's parent is a C++ child of FAScreen, with Shows Cursor off and IMC_Station as its mapping context. Find its pieces by the ★ names in docs/guides/demo-screens/scale.md with BindWidget. The size and grab buttons only show what's chosen (Set Chosen): the keys do the choosing. Fill the three sizes from DT_PackageSizes.
 
+When Claude is done, close the editor, run `bash Tools/build-editor.sh`, and open it again with `bash Tools/open-editor.sh`. Its new parents show up only then.
+
 ## Part 2: Build it
 
 If Claude already made `WBP_ScaleStation`, open it. If not, [make it](widget-editor-basics.md#make-a-widget) in `UI/`, with the parent Claude named.
@@ -38,8 +40,8 @@ If Claude already made `WBP_ScaleStation`, open it. If not, [make it](widget-edi
 | 18 | WBP_Button | `Grabs` | `Crumb` ★ | **Padding** Right 12<br>**Label** `Crumb` |
 | 19 | Border | `Root` | `KeysPanel` | **Anchors** along the bottom<br>**Offset** Left 40, Right 40<br>**Alignment** X 0, Y 1<br>**Position** Y -32<br>tick **Size To Content**<br>rounded box: color `#101215`, **A** 0.85, corners 14<br>content **Padding** Left 24, Top 14, Right 24, Bottom 14 |
 | 20 | Wrap Box | `KeysPanel` | `Keys` | **Inner Slot Padding** X 36, Y 12<br>**Horizontal Alignment** (the one under **Content Layout**) Center |
-| 21 | WBP_KeyHint | `Keys` | `KeyAdd` | **Key** `Left mouse`<br>**Pad Key** `RT`<br>**Words** `Add` |
-| 22 | WBP_KeyHint | `Keys` | `KeyBack` | **Key** `Right mouse`<br>**Pad Key** `LT`<br>**Words** `Take back` |
+| 21 | WBP_KeyHint | `Keys` | `KeyAdd` | **Key** `LMB`<br>**Pad Key** `RT`<br>**Words** `Add` |
+| 22 | WBP_KeyHint | `Keys` | `KeyBack` | **Key** `RMB`<br>**Pad Key** `LT`<br>**Words** `Take back` |
 | 23 | WBP_KeyHint | `Keys` | `KeyGrab` | **Key** `Wheel`<br>**Pad Key** `LB RB`<br>**Words** `Grab size` |
 | 24 | WBP_KeyHint | `Keys` | `KeySeal` | **Key** `Hold F`<br>**Pad Key** `Hold A`<br>**Words** `Seal bag` |
 | 25 | WBP_KeyHint | `Keys` | `KeyLeave` | **Key** `Esc`<br>**Pad Key** `B`<br>**Words** `Step away` |
@@ -66,7 +68,7 @@ With [the icons](../../ui/icons.md#import-them) imported: `T_Icon_Handful`, `T_I
 
 | You see | Try |
 | --- | --- |
-| A mouse cursor appears, and clicking adds nothing | **Shows Cursor** must be off for this screen, in **Class Defaults** |
+| A mouse cursor appears, and clicking adds nothing | **Shows Cursor** must be off for this screen, under **Graph → Class Defaults** |
 | The keys strip is a tall block at the left | Its anchor is a single spot. Use the wide mark at the bottom, then set the offsets again |
 | The strip is off the bottom of the screen | **Alignment** Y must be 1 |
 | The bar never moves | The names `Size1` to `Size3`, `Handful`, `Pinch` and `Crumb` must match exactly |

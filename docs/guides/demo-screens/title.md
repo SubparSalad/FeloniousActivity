@@ -10,7 +10,9 @@ The studio at night behind a dark panel, the name of the game, and four buttons.
 
 Paste this with the week's prompt:
 
-> WBP_TitleMenu's parent is a C++ child of FAScreen with Can Close off. WBP_Confirm is a question box: Ask (question, yes label, no label), an event On Answer, focus on No when it opens, and Esc or B answers no. Find the pieces of both by the ★ names in docs/guides/demo-screens/title.md with BindWidget. Focus Continue when there's a save, and NewRun when there isn't. The settings screen will reuse WBP_Confirm.
+> WBP_TitleMenu's parent is a C++ child of FAScreen with Can Close off. WBP_Confirm is a question box: Ask (question, yes label, no label), an event On Answer, focus on No when it opens, and Esc or B answers no. Find the pieces of both by the ★ names in docs/guides/demo-screens/title.md with BindWidget. Focus Continue when there's a save, and NewRun when there isn't. SaveTrouble shows the save's Get Problem text and stays hidden when it's empty, here and on WBP_PauseMenu. The settings screen will reuse WBP_Confirm.
+
+When Claude is done, close the editor, run `bash Tools/build-editor.sh`, and open it again with `bash Tools/open-editor.sh`. Its new parents show up only then.
 
 ## Part 2: `WBP_Confirm`
 
@@ -36,7 +38,7 @@ The safe answer is on the right and has the amber ring when the box opens, so pr
 | --- | --- | --- | --- | --- |
 | 1 | Canvas Panel | the empty **Hierarchy** | `Root` | Nothing |
 | 2 | Image | `Root` | `Shade` | **Anchors** down the left side<br>**Position** X 0<br>**Offset** Top 0, Bottom 0<br>**Size** X 820<br>flat color `#0d0e10`, **A** 0.82 |
-| 3 | Size Box | `Root` | `MenuWidth` | **Anchors** center left<br>**Alignment** X 0, Y 0.5<br>**Position** X 120, Y 0<br>tick **Size To Content**<br>tick **Width Override**, 600 |
+| 3 | Size Box | `Root` | `MenuWidth` | **Anchors** center left<br>**Alignment** X 0, Y 0.5<br>**Position** X 120, Y -40<br>tick **Size To Content**<br>tick **Width Override**, 600 |
 | 4 | Vertical Box | `MenuWidth` | `Menu` | Nothing |
 | 5 | WBP_Text | `Menu` | `Name1` | **Line** `FELONIOUS`<br>**Big** 96<br>tick **Bold** |
 | 6 | WBP_Text | `Menu` | `Name2` | **Line** `ACTIVITY`<br>**Big** 96<br>tick **Bold** |
@@ -46,11 +48,12 @@ The safe answer is on the right and has the amber ring when the box opens, so pr
 | 10 | WBP_Button | `Menu` | `Settings` ★<br>*works from week 23* | **Padding** Bottom 16<br>**Label** `Settings`<br>**Visibility** Collapsed |
 | 11 | WBP_Button | `Menu` | `Quit` ★ | **Label** `Quit` |
 | 12 | WBP_Text | `Root` | `BuildNumber` ★ | **Anchors** bottom right<br>**Alignment** X 1, Y 1<br>**Position** X -40, Y -32<br>tick **Size To Content**<br>**Line** `0.1.0 prototype`<br>**Role** Small<br>**Color** Quiet |
-| 13 | WBP_Confirm | `Root` | `Confirm` ★ | **Anchors** fill the screen<br>**Offset** Left, Top, Right and Bottom 0<br>**ZOrder** 10<br>**Visibility** Collapsed |
+| 13 | WBP_Text | `Root` | `SaveTrouble` ★ | **Anchors** bottom left<br>**Alignment** X 0, Y 1<br>**Position** X 120, Y -32<br>tick **Size To Content**<br>**Line** `The save has a problem.`<br>**Color** Bad<br>**Wrap At** 430<br>**Visibility** Collapsed |
+| 14 | WBP_Confirm | `Root` | `Confirm` ★ | **Anchors** fill the screen<br>**Offset** Left, Top, Right and Bottom 0<br>**ZOrder** 10<br>**Visibility** Collapsed |
 
 `Shade` holds on to the whole left side: click **Anchors**, then the tall mark at the left. `Confirm` is last and has **ZOrder** 10, so it covers everything when it shows. To see it in the Designer, set its **Visibility** to **Visible**, then back to **Collapsed**.
 
-`Settings` stays Collapsed until [week 23](settings.md).
+`Settings` stays Collapsed until [week 23](settings.md). `SaveTrouble` stays Collapsed: Claude's code fills and shows it when [the save reports a problem](../build-weeks/weeks-19-22.md#weeks-20-and-21-end-the-day-summary-sleep-and-save).
 
 **Compile**, **Save**.
 
@@ -60,7 +63,7 @@ The safe answer is on the right and has the amber ring when the box opens, so pr
 
 1. **File → Open Level**, `L_Title`. If it's empty, ask Claude to load `L_Studio`'s room into it.
 2. Click **Window → Place Actors**, search `Camera`, and drag a **Camera Actor** into the level.
-3. Fly to the doorway, looking in. Right-click the camera in the **Outliner** → **Snap Object to View**.
+3. Fly to the doorway, looking in. With the camera still selected, open the viewport toolbar's **Camera Options** menu (the camera picture above the 3D view) and, under **Movement**, choose **Move Object to Camera**. The camera jumps to where you are.
 4. In the camera's Details, under **Auto Player Activation**, set **Auto Activate for Player** to **Player 0**.
 5. Keep the interesting things on the right: the dark panel covers the left 820 pixels.
 6. **Ctrl+S**.

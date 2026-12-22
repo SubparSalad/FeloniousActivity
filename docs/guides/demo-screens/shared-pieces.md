@@ -20,16 +20,44 @@ Week 3 asks Claude for the four text sizes. This prompt covers that and the part
 >
 > **FAInfoRow**: Label, Value, Extra, with Set Values. Extra shows only when it's filled in.
 >
+> **FAPlayerController**: a C++ parent for my player controller Blueprint, with class defaults for the room's mapping context, IMC_Menu, IA_Back and IA_Pause, which I fill in.
+>
 > **FAScreen**: the parent of every full screen. Class defaults: First Focus (the name of a button), Shows Cursor (on), Can Close (on), Right Click Closes (off), Pauses Solo (off). The player controller keeps one list of open screens, with Open Screen and Close Top Screen. Opening gives focus to First Focus, sets Game and UI input and the cursor, and swaps IMC_Room for the screen's own mapping context (IMC_Menu unless it names another); closing undoes it, and the screen underneath gets its focus back. Esc and gamepad B close the top screen, once per press, and a key a screen doesn't use never reaches the room. Mouse buttons are handled in On Mouse Button Down, not On Key Down. Only solo play really pauses.
 >
 > Pictures grow with Text size too. Never make a widget on the server. Build it, then tell me each class's name as I'll see it in the editor.
 
 Unreal hides the first letter of C++ names, so `UFAText` in Claude's answer is **FAText** in the editor.
 
-## Part 2: `WBP_Text`
+**Then build it.** The new parents don't exist in the editor until you do:
+
+1. **File → Save All**, then close the editor.
+2. In the terminal, in the project's folder: `bash Tools/build-editor.sh`. If it stops with red lines, Claude reads them.
+3. `bash Tools/open-editor.sh`.
+
+Every later page that gives Claude a prompt needs these three steps again before you open the widget.
+
+## Part 2: Your player controller
+
+The **player controller** is the part of the game that belongs to one player: their keys, their cursor, their screens. It's a Blueprint in `Core/`, and the game mode says which one to use. Your project may not have one of its own yet.
+
+1. In the Content Drawer, open `Content/FeloniousActivity/Core` and double-click `BP_GameMode`.
+2. Click **Class Defaults** in the toolbar. In Details, under **Classes**, look at **Player Controller Class**.
+   - **It says PlayerController:** you don't have one. In `Core/`, right-click → **Blueprint Class**, search `FAPlayerController` under **All Classes**, **Select**, and name it `BP_PlayerController`. Go back to `BP_GameMode` and choose it there. **Compile**, **Save**.
+   - **It names a Blueprint:** open that one. **File → Reparent Blueprint → FAPlayerController**. **Compile**, **Save**. Wherever these guides say `BP_PlayerController`, use its name.
+3. Press **Play**. You should still walk and look around. If not, the old controller switched the room's keys on: tell Claude.
+
+## Part 3: The keys that close a screen
+
+1. In the folder where `IA_Interact` lives, right-click → **Input → Input Action**, named `IA_Back`. Open it. **Value Type** is **Digital (bool)**. Tick **Trigger When Paused**. Save. Tick it on `IA_Pause` too, once week 3's part 7 has made it.
+2. Right-click again → **Input → Input Mapping Context**, named `IMC_Menu`. Open it.
+3. Beside **Mappings**, click **+**. Choose `IA_Back`. Click the small keyboard button beside the key box and press **Esc**. If that closes something instead, pick **Escape** from the list.
+4. Click the **+** on the `IA_Back` line for a second key, and choose **Gamepad Face Button Right** (B). Save.
+5. Open `BP_PlayerController`, **Class Defaults**. Fill in the room's mapping context (`IMC_Room`, or your template's own name: the one that lists `IA_Interact`), `IMC_Menu`, `IA_Back` and, when it exists, `IA_Pause`. **Compile**, **Save**.
+
+## Part 4: `WBP_Text`
 
 1. Open the Content Drawer at `Content/FeloniousActivity/UI`. Right-click → **New Folder**, named `Common`. Open it.
-2. Make a widget as in [Make a widget](widget-editor-basics.md#make-a-widget), with the parent **FAText**, named `WBP_Text`. (Already made one in week 3? Open it, **File → Reparent Blueprint → FAText**, and delete what's in its Pre Construct.)
+2. Make a widget as in [Make a widget](widget-editor-basics.md#make-a-widget), with the parent **FAText**, named `WBP_Text`. (Already made one? Open it, **File → Reparent Blueprint → FAText**, and delete what's in its Pre Construct.)
 3. Build this. It's one row:
 
 | # | Drag this | Onto | Name it | Then set |
@@ -38,7 +66,7 @@ Unreal hides the first letter of C++ names, so `UFAText` in Claude's answer is *
 
 4. **Compile**, **Save**.
 5. Change the Designer's **Fill Screen** menu to **Desired**.
-6. **Try the largest text.** Click **Class Defaults** in the toolbar, find **Test Text Size**, type `160`. The word in the Designer grows. Put it back to `100`.
+6. **Try the largest text.** Click **Graph** (top right), then **Class Defaults** in the toolbar. In Details find **Test Text Size**, type `160`, **Compile**. Back in **Designer**, the word has grown. Put it back to `100` the same way.
 
 **The settings you'll use on every screen:** drag a WBP_Text into any widget and these show in Details.
 
@@ -49,10 +77,11 @@ Unreal hides the first letter of C++ names, so `UFAText` in Claude's answer is *
 | **Color** | Normal (near white), Quiet, Faint, Amber, Good (blue), Bad (red), Ink (dark, for paper) |
 | **Bold**, **Slanted**, **Typewriter** | The style. Typewriter looks like normal text until you [add the fonts](#optional-the-games-own-fonts) |
 | **Wrap** | Starts a new line at the edge of the box around it |
+| **Align** | Left, Center or Right, for words on more than one line |
 | **Wrap At** | Starts a new line after this many pixels |
 | **Big** | An exact size, for a few huge headings that are already easy to read |
 
-## Part 3: `WBP_KeyHint`
+## Part 5: `WBP_KeyHint`
 
 A key on a light cap, and what it does: **E** Pick up phone.
 
@@ -71,7 +100,7 @@ A key on a light cap, and what it does: **E** Pick up phone.
 
 3. **Compile**, **Save**. In the Designer you see a light cap with an E, and the words beside it.
 
-## Part 4: `WBP_Button`
+## Part 6: `WBP_Button`
 
 1. In `UI/Common`, make a widget with the parent **FAButton**, named `WBP_Button`.
 2. Build this. Rows 3 to 13 all sit in the same spot, one on top of the other, which is what an **Overlay** does: the frame, then an invisible button that catches the clicks, then the words, the bar and the ring.
@@ -81,7 +110,7 @@ A key on a light cap, and what it does: **E** Pick up phone.
 | 1 | Size Box | the empty **Hierarchy** | `MinSize` | tick **Min Desired Height**, 64 |
 | 2 | Overlay | `MinSize` | `Stack` | Nothing |
 | 3 | Border | `Stack` | `Frame` | **Horizontal Alignment** Fill<br>**Vertical Alignment** Fill<br>rounded box: color `#2a2e35`, corners 10, outline `#5c636e` width 2<br>content **Padding** 0<br>**Visibility** Not Hit-Testable (Self Only) |
-| 4 | Button | `Stack` | `Press` ★ | **Horizontal Alignment** Fill<br>**Vertical Alignment** Fill<br>**Background Color**: **A** 0, so you see the frame behind it |
+| 4 | Button | `Stack` | `Press` ★ | **Horizontal Alignment** Fill<br>**Vertical Alignment** Fill<br>make it invisible: [below](#the-invisible-button) |
 | 5 | Horizontal Box | `Stack` | `Row` | **Padding** Left 20, Top 14, Right 20, Bottom 14<br>**Horizontal Alignment** Fill<br>**Vertical Alignment** Center<br>**Visibility** Not Hit-Testable (Self & All Children) |
 | 6 | Border | `Row` | `KeyCap` ★ | **Padding** Right 14<br>**Vertical Alignment** Center<br>rounded box: color `#f3f1ec`, corners 6<br>content **Padding** Left 9, Top 4, Right 9, Bottom 4<br>**Visibility** Collapsed |
 | 7 | WBP_Text | `KeyCap` | `KeyText` ★ | **Line** `1`<br>**Role** Small<br>**Color** Ink<br>tick **Bold** |
@@ -92,6 +121,12 @@ A key on a light cap, and what it does: **E** Pick up phone.
 | 12 | Image | `Stack` | `ChosenBar` ★ | **Padding** Left 14, Right 14, Bottom 8<br>**Horizontal Alignment** Fill<br>**Vertical Alignment** Bottom<br>flat color `#f2b134`<br>**Image Size** X 32, Y 5<br>**Visibility** Collapsed |
 | 13 | Image | `Stack` | `FocusRing` ★ | **Horizontal Alignment** Fill<br>**Vertical Alignment** Fill<br>rounded box: color `#2a2e35`, **A** 0, corners 10, outline `#f2b134` width 4<br>**Visibility** Hidden |
 
+### The invisible button
+
+`Press` catches the clicks, and the frame behind it does the looks. Click `Press`, open **Style** in Details, and set **Draw As** to **None** in each of these four: **Normal**, **Hovered**, **Pressed** and **Disabled**. Making its color see-through isn't enough: Unreal can leave an outline.
+
+### Finish it
+
 3. **Turn off Unreal's own dotted focus line,** since the ring does that job: **Edit → Project Settings → Engine → User Interface**, **Render Focus Rule: Never**.
 4. **Compile**, **Save**.
 5. **Try it:** in [`L_ScreenTest`](widget-editor-basics.md#seeing-it-in-the-game-a-test-level), set **Class** to `WBP_Button` and press **Play**. It fills the screen, which is fine here. Move the mouse over it: the amber ring appears.
@@ -100,7 +135,7 @@ A key on a light cap, and what it does: **E** Pick up phone.
 
 **To make one do something yourself** (most screens leave that to Claude): click the button in the Hierarchy, scroll Details to the bottom, and under **Events** click the green **+** beside **On Press**. The Graph opens with a red event node. Whatever you join to its white pin happens on a press.
 
-## Part 5: `WBP_InfoRow`
+## Part 7: `WBP_InfoRow`
 
 A label on the left and a number on the right. The price page and the day's summary use it.
 
@@ -131,9 +166,10 @@ Every screen works with words and plain shapes. Twenty icons are drawn and ready
 
 ## Done when
 
-- [ ] Changing **Test Text Size** in `WBP_Text`'s Class Defaults to 160 makes the words in all the other pieces bigger, with nothing cut off (then back to 100)
+- [ ] Changing **Test Text Size** in `WBP_Text` (**Graph → Class Defaults**) to 160 makes the words in all the other pieces bigger, with nothing cut off (then back to 100)
 - [ ] Hovering over a button shows one amber ring, and moving away to another moves it
 - [ ] All four compile without errors
+- [ ] `BP_GameMode` uses `BP_PlayerController`, and you can still walk around
 
 **Commit:** `feature: shared text, buttons and key hints for every screen`.
 
@@ -142,8 +178,9 @@ Every screen works with words and plain shapes. Twenty icons are drawn and ready
 | You see | Try |
 | --- | --- |
 | The parent isn't in the list | The C++ isn't built: close the editor, `bash Tools/build-editor.sh`, open it again |
-| The settings (**Line**, **Role**) aren't in Details | You're looking at `WBP_Text` itself. They show when you click a WBP_Text *inside another widget*. In `WBP_Text`, they're under **Class Defaults** |
-| The button shows a grey box over the frame | `Press`'s **Background Color** still has **A** 1 |
+| The settings (**Line**, **Role**) aren't in Details | You're looking at `WBP_Text` itself. They show when you click a WBP_Text *inside another widget*. In `WBP_Text`, they're under **Graph → Class Defaults** |
+| Test Text Size changes `WBP_Text` but not the words in other widgets | Change it under **Graph → Class Defaults**, never by clicking the top line of the Hierarchy: Epic has [a bug](https://issues.unrealengine.com/issue/UE-185003) there. Then compile the other widget too |
+| The button shows a grey box or a thin outline over the frame | One of `Press`'s four **Style** pictures still isn't **Draw As: None** |
 | The button doesn't react to the mouse | A piece on top is catching the click. `Row` must be **Not Hit-Testable (Self & All Children)** |
 | No ring | `FocusRing` is Collapsed or missing. It should be **Hidden**, and last in the list. Still nothing? Give its color **A** 0.01 instead of 0: Unreal may skip drawing a fully invisible box, outline and all |
 | Everything is a third too big | **Font Resolution** isn't 72 |

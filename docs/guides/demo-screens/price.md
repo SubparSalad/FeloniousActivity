@@ -10,9 +10,11 @@ A page on the phone: a big number, a slider, and what each bag would cost.
 
 Paste this with the week's prompt:
 
-> Find WBP_PhonePrice's pieces by the ★ names in docs/guides/demo-screens/price.md with BindWidget, and wire them: the slider, Minus, Plus, the wheel and Shift with the wheel change only the page's own number and the rows in BagRows (a WBP_InfoRow per bag size: name and grams, your price, street price). SetPrice sends one Request Set Price. NowPrice shows what the server's view says. The limits and the step come from DT_GameRules. PriceApp on WBP_PhoneHome opens the page.
+> Find WBP_PhonePrice's pieces by the ★ names in docs/guides/demo-screens/price.md with BindWidget, and wire them: the slider, Minus, Plus, the wheel and Shift with the wheel change only the page's own number (the wheel changes the price wherever the mouse is on this page and never scrolls it; the right stick and moving the focus scroll) and the rows in BagRows (a WBP_InfoRow per bag size: name and grams, your price, street price). SetPrice sends one Request Set Price. NowPrice shows what the server's view says. The limits and the step come from DT_GameRules. PriceApp on WBP_PhoneHome opens the page.
 
 The week has you wire this page by hand. Do that instead if you like the practice: every ★ piece is there under its name.
+
+When Claude is done, close the editor, run `bash Tools/build-editor.sh`, and open it again with `bash Tools/open-editor.sh`. Its new parents show up only then.
 
 ## Part 2: Build it
 
@@ -28,7 +30,7 @@ Open `WBP_PhonePrice`, or [make it](widget-editor-basics.md#make-a-widget) in `U
 | 6 | WBP_Text | `Middle` | `BigLabel` | **Horizontal Alignment** Center<br>**Line** `Your price per gram`<br>**Role** Small<br>**Color** Quiet |
 | 7 | WBP_Text | `Middle` | `BigPrice` ★ | **Horizontal Alignment** Center<br>**Line** `$10.00`<br>**Big** 88<br>tick **Bold** |
 | 8 | WBP_Text | `Middle` | `NowPrice` ★ | **Padding** Bottom 12<br>**Horizontal Alignment** Center<br>**Line** `Now: $9.00`<br>**Color** Faint |
-| 9 | Slider | `Middle` | `PriceSlider` ★ | **Padding** <br>the settings: [below](#the-slider) |
+| 9 | Slider | `Middle` | `PriceSlider` ★ | the settings: [below](#the-slider) |
 | 10 | Horizontal Box | `Middle` | `Ends` | **Padding** Bottom 10 |
 | 11 | WBP_Text | `Ends` | `Lowest` ★ | **Size** Fill<br>**Line** `$4`<br>**Role** Small<br>**Color** Faint |
 | 12 | WBP_Text | `Ends` | `Highest` ★ | **Line** `$30`<br>**Role** Small<br>**Color** Faint |

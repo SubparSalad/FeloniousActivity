@@ -12,6 +12,8 @@ Paste this with the week's prompt:
 
 > WBP_EndCard's parent is a C++ child of FAScreen with Can Close off. Find the pieces by the ★ names in docs/guides/demo-screens/evicted.md with BindWidget. Fill Rows with one WBP_Text per row of the ending: Role Title, Bold, Wrap, Align Center.
 
+When Claude is done, close the editor, run `bash Tools/build-editor.sh`, and open it again with `bash Tools/open-editor.sh`. Its new parents show up only then.
+
 ## Part 2: Build it
 
 Open `WBP_EndCard`, or [make it](widget-editor-basics.md#make-a-widget) in `UI/` with the parent Claude named.
@@ -43,6 +45,6 @@ The picture sets *EVICTED.* in giant letters on its own. The line comes from the
 | --- | --- |
 | The room shows at the edges | `Black` must fill the screen, with all four offsets 0 |
 | The words start left of the buttons | **Align** Center on the rows. Tell Claude |
-| Esc gets you out | **Can Close** must be off, in **Class Defaults** |
+| Esc gets you out | **Can Close** must be off, under **Graph → Class Defaults** |
 
 **Done when** [the week's list](../build-weeks/weeks-19-22.md#week-19-weekly-rent) passes.

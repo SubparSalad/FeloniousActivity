@@ -12,7 +12,9 @@ Paste this with the week's prompt:
 
 > WBP_DaySummary's parent is a C++ child of FAScreen with Can Close off and First Focus WakeUp. Find its pieces, and WBP_DayDot's, by the ★ names in docs/guides/demo-screens/end-of-the-day.md with BindWidget. The number rows are WBP_InfoRows. Fill WeekDots with seven WBP_DayDots, 8 apart: a ring on today, the amber dot with a $ on rent day. WakeUp can't be pressed until Saved shows.
 
-Each line of numbers is one [WBP_InfoRow](shared-pieces.md#part-5-wbp_inforow).
+Each line of numbers is one [WBP_InfoRow](shared-pieces.md#part-7-wbp_inforow).
+
+When Claude is done, close the editor, run `bash Tools/build-editor.sh`, and open it again with `bash Tools/open-editor.sh`. Its new parents show up only then.
 
 ## Part 2: `WBP_DayDot`
 

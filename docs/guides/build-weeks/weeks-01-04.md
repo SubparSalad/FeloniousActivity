@@ -263,7 +263,7 @@ The first month made `IA_Interact` on E. Using what you hold and adjusting get t
 
 The game has almost no HUD: a dot to aim with, the look-at prompt, and captions. The [screen design](../../ui/README.md#1-the-rooms-hud) has a picture and the steps; this part follows them.
 
-**Never used the widget editor?** Start with [the widget editor from zero](../demo-screens/widget-editor-basics.md) and [the shared pieces](../demo-screens/shared-pieces.md). Then [the room's HUD](../demo-screens/room-hud.md) spells out every piece and wire of this part. Where its prompt and step 2 or 4 here differ, follow that page.
+**Never used the widget editor?** Start with [the widget editor from zero](../demo-screens/widget-editor-basics.md) and [the shared pieces](../demo-screens/shared-pieces.md). Then [the room's HUD](../demo-screens/room-hud.md) spells out every piece and wire of this part. Where this part and those pages differ, follow the pages.
 
 Steps 1 and 2 come first because every later screen builds on them. Changing them in week 20 would mean redoing a dozen screens.
 

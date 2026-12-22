@@ -14,6 +14,8 @@ Paste this with the week's prompt:
 
 Build the small ones first: the big one is made of them. Open each if Claude already made it, or [make it](widget-editor-basics.md#make-a-widget) in `UI/` with the parent Claude named.
 
+When Claude is done, close the editor, run `bash Tools/build-editor.sh`, and open it again with `bash Tools/open-editor.sh`. Its new parents show up only then.
+
 ## Part 2: `WBP_PhoneBubble`
 
 One text message.

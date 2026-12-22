@@ -12,6 +12,8 @@ Paste this with the week's prompt:
 
 > WBP_NameProduct's parent is a C++ child of FAScreen with Can Close off, so Esc does nothing. WBP_BagLabel is the label preview. Find the pieces by the ★ names in docs/guides/demo-screens/name-your-product.md with BindWidget. NameBox gets the focus when it opens. Catch Tab in On Preview Key Down, before the text box takes it, for Suggest. Enter in the box presses Done.
 
+When Claude is done, close the editor, run `bash Tools/build-editor.sh`, and open it again with `bash Tools/open-editor.sh`. Its new parents show up only then.
+
 ## Part 2: `WBP_BagLabel`
 
 A small paper label. In `UI/`, open the one Claude made, or [make it](widget-editor-basics.md#make-a-widget) with the parent Claude named.

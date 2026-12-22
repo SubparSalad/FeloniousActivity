@@ -12,6 +12,8 @@ Paste this with the week's prompt:
 
 > WBP_NoteView's parent is a C++ child of FAScreen with Shows Cursor off. E closes it as well as Esc and B. Find the pieces by the ★ names in docs/guides/demo-screens/note.md with BindWidget. The mouse wheel, the arrow keys and the left stick scroll PaperScroll.
 
+When Claude is done, close the editor, run `bash Tools/build-editor.sh`, and open it again with `bash Tools/open-editor.sh`. Its new parents show up only then.
+
 ## Part 2: Build it
 
 Open `WBP_NoteView`, or [make it](widget-editor-basics.md#make-a-widget) in `UI/` with the parent Claude named.

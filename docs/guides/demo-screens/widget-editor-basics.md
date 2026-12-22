@@ -14,7 +14,7 @@ Unreal builds screens in the **widget editor**. A **widget** is anything flat on
 4. The new file waits for a name. Type `WBP_Practice` and press **Enter**.
 5. Double-click it. The widget editor opens.
 
-**If you can't find the parent a page asks for,** pick **User Widget** and change it afterwards: open the widget, then **File → Reparent Blueprint**, type the name, click it. If it isn't in that list either, Claude's C++ hasn't been built yet: close the editor, run `bash Tools/build-editor.sh`, and open the editor again.
+**If you can't find the parent a page asks for,** pick **User Widget** and change it afterwards: open the widget, then **File → Reparent Blueprint**, type the name, click it. No such entry in the menu? Delete the widget and make it again with the right parent. If the name isn't in either list, Claude's C++ hasn't been built yet: close the editor, run `bash Tools/build-editor.sh`, and open the editor again.
 
 ## The parts of the window
 
@@ -66,6 +66,7 @@ Details shows two kinds of setting. The group at the very top is called **Slot**
 | content **Padding** | On a **Border** only. It's further down, under **Content**, not in Slot. The space between its edge and what's inside. It starts at 4 and 2, so type 0 when the table says 0 |
 | **Horizontal Alignment** and **Vertical Alignment** | In **Slot**: a row of small buttons (left, center, right, fill). Hover over one to see its name. **Content Horizontal Alignment** is the same thing further down, under **Content** |
 | **Size** Fill | In **Slot**, inside a Horizontal or Vertical Box: click **Fill** instead of **Auto**. The piece takes all the room left over |
+| **Image Size** X and Y | On an **Image**. Under **Appearance**, open **Brush** with its small arrow |
 | **Visibility** Collapsed, Hidden | Under **Behavior**. *Collapsed*: not there, and leaves no gap. *Hidden*: not there, but keeps its place |
 | tick **Min Desired Width**, 64 | Tick the box beside the setting's name first, then type |
 | flat color, rounded box | [Colors and boxes](#colors-and-boxes) below |
@@ -116,15 +117,16 @@ Unreal calls the way a box is painted its **brush**.
 
 You don't need to play the whole game to look at one screen. Make this once.
 
-1. **File → New Level → Empty Level → Create.** Then **File → Save Current Level As**, open the folder `Content/FeloniousActivity/Maps`, name it `L_ScreenTest`, **Save**.
-2. In the toolbar at the top of the main window, click the Blueprints button (its picture is a few joined boxes) and choose **Open Level Blueprint**.
-3. Right-click an empty spot, type `BeginPlay`, choose **Event BeginPlay**. (It may already be there, faded.)
-4. Drag from its white pin into empty space, let go, type `Create Widget`, press **Enter**.
-5. On that node, click the **Class** box and choose the screen you want to see.
-6. Right-click an empty spot, type `Get Player Controller`, press **Enter**. Drag from its blue pin to **Owning Player** on Create Widget.
-7. Drag from Create Widget's blue **Return Value**, let go, type `Add to Viewport`, press **Enter**. The white wire joins up by itself.
-8. Drag from Get Player Controller's blue pin again, type `Set Show Mouse Cursor`, press **Enter**. Tick its box, and join its white pin after Add to Viewport.
-9. **Compile**, **Save**. Press **Play**.
+1. **File → New Level → Basic → Create.** (An empty level is black, and dark panels don't show on it.) Then **File → Save Current Level As**, open the folder `Content/FeloniousActivity/Maps`, name it `L_ScreenTest`, **Save**.
+2. **Window → World Settings.** Set **GameMode Override** to **GameModeBase**, so the game's own HUD stays out of the picture.
+3. In the toolbar at the top of the main window, click the Blueprints button (its picture is a few joined boxes) and choose **Open Level Blueprint**.
+4. Right-click an empty spot, type `BeginPlay`, choose **Event BeginPlay**. (It may already be there, faded.)
+5. Drag from its white pin into empty space, let go, type `Create Widget`, press **Enter**.
+6. On that node, click the **Class** box and choose the screen you want to see.
+7. Right-click an empty spot, type `Get Player Controller`, press **Enter**. Drag from its blue pin to **Owning Player** on Create Widget.
+8. Drag from Create Widget's blue **Return Value**, let go, type `Add to Viewport`, press **Enter**. The white wire joins up by itself.
+9. Drag from Get Player Controller's blue pin again, type `Set Show Mouse Cursor`, press **Enter**. Tick its box, and join its white pin after Add to Viewport.
+10. **Compile**, **Save**. Press **Play**.
 
 To see another screen, change the **Class** box. A screen looks right here but does nothing: there's no money, plant or phone in an empty level. Press **Shift+Esc** to stop (or **Esc**, before week 3 moves it). Don't commit changes to this level that only switch the class.
 
@@ -169,6 +171,7 @@ Delete it when you're done: in the Content Drawer, right-click `WBP_Practice` �
 | The outline is as see-through as the box | Untick **Use Brush Transparency** in **Outline Settings** |
 | *A required widget binding "X" was not found* when you compile | Claude's code looks for a piece called X, and there isn't one yet. Until you finish the table that's normal: the errors are your list of what's left. At the end, check the spelling, capitals included |
 | The same error, but the piece is there | It's the wrong kind of piece (a plain Text where the table says WBP_Text), or its name has a space at the end |
+| The settings a page finds in **Class Defaults** | Click **Graph** (top right) first, then **Class Defaults** in the toolbar |
 | Two pieces can't have the same name | Names are unique inside one widget. Look for a leftover piece in the Hierarchy |
 | Clicking in the Designer selects the wrong thing | Click its name in the Hierarchy instead |
 | Clicks don't land, or menus open somewhere else | The editor must be started with `bash Tools/open-editor.sh`. See [Unreal on Linux](../unreal-on-linux.md#when-things-go-wrong) |

@@ -98,6 +98,7 @@ The weeks build on each other, so they use the same names throughout. Where the 
 | The game state | `BP_GameState` in `Core/`. It holds the clock and, from week 14, the economy | Week 1 |
 | The shared event list | **Post Game Event** and **On Game Event**, on the game event subsystem | Week 1 |
 | Things you can use | The Blueprint Interface `BPI_Usable` in `Interaction/`: **Get Use Prompt**, which every PC can ask, and **On Used**, which only the server runs. Its actions are `Interact`, `HoldInteract`, `UseHeld`, `HoldUse`, `AdjustUp` and `AdjustDown` | Weeks 2 and 3 |
+| The player controller | `BP_PlayerController` in `Core/`: one player's keys, cursor and screens. Use your project's own name if it has one already | [Shared pieces](../demo-screens/shared-pieces.md#part-2-your-player-controller), week 3 |
 | The HUD | `WBP_HUD`, with `WBP_InteractPrompt` and `WBP_Captions`, in `UI/` | Week 3 |
 | The clock | The **Game Clock** component on `BP_GameState` | Week 4 |
 | The pot and plant | `BP_Plant` in `Growing/`, with the plugin's **Plant Growth** component | Weeks 5 and 6 |

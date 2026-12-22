@@ -12,6 +12,8 @@ Paste this with the week's prompt:
 
 > WBP_DoorChoices's parent is a C++ child of FAScreen with Can Close off, so Esc doesn't answer by accident, and with looking around turned off while it's up. Find the pieces by the ★ names in docs/guides/demo-screens/door.md with BindWidget. The keys 1 and 2 press Hold and Meet. Fill OfferLine and the two Sub Labels with Format Text from translatable patterns, and wire both buttons to Request Answer Haggle.
 
+When Claude is done, close the editor, run `bash Tools/build-editor.sh`, and open it again with `bash Tools/open-editor.sh`. Its new parents show up only then.
+
 ## Part 2: Build it
 
 Open `WBP_DoorChoices`, or [make it](widget-editor-basics.md#make-a-widget) in `UI/` with the parent Claude named.
