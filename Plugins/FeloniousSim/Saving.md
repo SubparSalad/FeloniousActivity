@@ -17,7 +17,7 @@ The save keeps a run going between play sessions: the plant, the harvested buds,
 
 ## The files
 
-The save lives in `Saved/SaveGames/Felonious/` inside the project while playing in the editor (a packaged game uses `~/.config/Epic/FeloniousActivity/Saved/SaveGames/Felonious/`). Version one has one save:
+The save lives in `Saved/SaveGames/Felonious/` inside the project while playing in the editor (a build for players uses `~/.config/Epic/FeloniousActivity/Saved/SaveGames/Felonious/`, and a test build for yourself keeps it [inside its own folder](../../docs/builds-and-releases.md#two-kinds-of-build)). Version one has one save:
 
 | File | What it holds |
 | --- | --- |
