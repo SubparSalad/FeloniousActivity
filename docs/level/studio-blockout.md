@@ -76,8 +76,8 @@ Type the **Studio/Lights** table, using the [lighting plan](studio-layout.md#lig
 
 - **Sun:** the Basic level's own Directional Light. Only its rotation matters: (0, -35, -90) for day. Check that a patch of sunlight lands on the floor between the mattress and the table.
 - **Bulb:** set **Intensity Units** to **Lumens** before typing 800.
-- **Window light:** a soft Rect Light just inside the window, with its arrow pointing into the room. Set its Intensity to 0 for the night check.
-- **Closet lamp:** 50 lumens is right, however small it looks. After typing its numbers, drag `Closet_GrowLight` onto `GrowLamp` in the Outliner. That attaches it, so it follows the lamp when you change the cord's length.
+- **Window light:** a soft Rect Light just inside the window, with its arrow pointing into the room. Set its Intensity to 0 when you've seen it work, and leave it there until [day and night](room-lighting.md#part-5-make-the-day-move) drives it.
+- **Closet lamp:** 40 lumens is right, however small it looks. After typing its numbers, drag `Closet_GrowLight` onto `GrowLamp` in the Outliner. That attaches it, so it follows the lamp when you change the cord's length.
 - **Night:** set the sun's Pitch to 10. The room should be dark but walkable, with the closet the brightest thing in it.
 - **Exposure:** the Post Process Volume from session 4, with Exposure Compensation 0 and Min and Max EV100 both 3.
 

@@ -378,7 +378,7 @@ This runs on every PC, which is right: hands are only looks. The time itself com
 
 ### Part 3: Day and night through the window
 
-1. **Get the lights ready.** In `L_Studio`, select the **Directional Light** (the sun) and set **Mobility** to **Movable**. Select the **Sky Light**, set **Mobility** to **Movable** and tick **Real Time Capture**, so the sky's light changes as the sun moves. With the sun selected, check **Atmosphere Sun Light** is ticked, so the sky itself darkens at night.
+1. **Get the lights ready.** In `L_Studio`, select the **Directional Light** (the sun) and set **Mobility** to **Movable**. Select the **Sky Light**, set **Mobility** to **Movable** and tick **Real Time Capture**, so the sky's light changes as the sun moves. With the sun selected, check **Atmosphere Sun Light** is ticked, so the sky itself darkens at night. If you added `Window_Light` from [Lighting the studio](../../level/room-lighting.md#part-4-the-sun-and-the-window), check its **Intensity** is `0`, or the room never gets dark.
 2. Make `BP_DayNight` in `Environment/Studio` (Actor). Add a variable `Sun`, type **Directional Light** (Object Reference), **Instance Editable**, and a float `SunYaw`.
 3. **Event BeginPlay:** get `Sun`'s **Actor Rotation**, **Break Rotator**, and store its **Yaw** (Z) in `SunYaw`. You keep the direction you chose in [session 14](../first-month/week-3.md#session-14-light-the-studio), so the light still comes through your window.
 4. Add a looping timer every 0.5 seconds, as with the wall clock, calling `UpdateSun`:

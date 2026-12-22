@@ -158,8 +158,8 @@ Made by the script from [studio-layout.csv](studio-layout.csv). Every Outliner f
 | --- | --- | --- | --- | --- | --- | --- |
 | `Sun` | The level's own Directional Light | 0, 0, 500 | 0, -35, -90 | — | 1 | The Basic level's own sun. Only its rotation matters. For night set Pitch (Y) to 10 |
 | `Bulb_Light` | Quick Add → Lights → Point Light | 0, 0, 239 | 0, 0, 0 | — | 1 | Use Temperature 2700. Intensity Units Lumens and Intensity 800. Attenuation Radius 1000. Source Radius 3 |
-| `Window_Light` | Quick Add → Lights → Rect Light | -100, 246, 150 | 0, 0, -90 | Source 110 × 110 | 1 | The daylight the gray box is missing. Movable. Lumens 1500 at noon. Attenuation Radius 900. Barn Door Length 0. Day and night drive it |
-| `Closet_GrowLight` | Quick Add → Lights → Rect Light | 265, 175, 92 | 0, -90, 0 | Source 29 × 19 | 1 | Attach it to GrowLamp. Use Temperature 4500. Lumens 50. Attenuation Radius 400. Barn Door Angle 60 and Length 15 |
+| `Window_Light` | Quick Add → Lights → Rect Light | -100, 246, 150 | 0, 0, -90 | Source 110 × 110 | 1 | The daylight the gray box is missing. Movable. Use Temperature 7390. Lumens 1460 at noon. Attenuation Radius 900. Barn Door Length 0. Day and night drive it |
+| `Closet_GrowLight` | Quick Add → Lights → Rect Light | 265, 175, 92 | 0, -90, 0 | Source 29 × 19 | 1 | Attach it to GrowLamp. Use Temperature 4500. Lumens 40. Attenuation Radius 400. Barn Door Angle 60 and Length 15 |
 | `Exposure` | Quick Add → Visual Effects → Post Process Volume | 0, 0, 130 | 0, 0, 0 | — | 1 | Infinite Extent ticked. Min and Max EV100 both 3 |
 
 **Studio/Starts**
@@ -343,7 +343,7 @@ Session 14 of week 3 builds these. They are placeholders for the feel, not final
 | `Sun` | The Basic level's Directional Light | Rotation 0, -35, -90 by day: it comes in through the window and lands on the floor between the mattress and the table. For night, Rotation 0, 10, -90 points it up from below the horizon | Feature 3 moves it: up at 6 a.m. and down at 8 p.m., two hours that [build week 4](../guides/build-weeks/weeks-01-04.md) adds to the game rules. Night's rules, such as late visitors, start later, at 10 p.m. (`NightStartHour`) |
 | `Bulb_Light` | A bare bulb in the middle of the ceiling | Point Light, Use Temperature on, Temperature 2700, Intensity 800 lumens, Attenuation Radius 1000, Source Radius 3 | Always, in version one. The switch by the door turns it off in version 5 |
 | `Window_Light` | Soft daylight, for all the light that bounces in from the sky and street | Rect Light just inside the window, facing into the room, Source 110 × 110, Temperature 7390, 1460 lumens at noon, Attenuation Radius 900, Barn Door Length 0 | By day. It fades out by sunset, and [day and night](room-lighting.md#part-5-make-the-day-move) drives it |
-| `Closet_GrowLight` | The starter lamp's panel | Rect Light pointing down, attached to `GrowLamp` so it moves with the chain. Source 29 × 19, Temperature 4500, 50 lumens ([why so few](room-lighting.md#the-closet-lamp-closet_growlight)), Attenuation Radius 400, Barn Door Angle 60, Barn Door Length 15 | Always: it's already on when the game starts, as the first ten minutes asks |
+| `Closet_GrowLight` | The starter lamp's panel | Rect Light pointing down, attached to `GrowLamp` so it moves with the chain. Source 29 × 19, Temperature 4500, 40 lumens ([why so few](room-lighting.md#the-closet-lamp-closet_growlight)), Attenuation Radius 400, Barn Door Angle 60, Barn Door Length 15 | Always: it's already on when the game starts, as the first ten minutes asks |
 | `Hall_Tube_A`, `_B`, `_C` | Ceiling tubes in the hallway | Rect Lights pointing down, Source 120 × 8, Temperature 4100, 400 lumens, Attenuation Radius 600 | Always |
 | `Exposure` | A Post Process Volume, Infinite Extent (Unbound) ticked | Fixed exposure, as in [session 4](../guides/first-month/week-1.md#session-4-light-a-dark-room): Exposure Compensation 0, Min EV100 and Max EV100 both 3 | Always |
 

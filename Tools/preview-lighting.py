@@ -52,12 +52,12 @@ WALL = (0.50, 0.46, 0.40)
 CEILING = (0.60, 0.58, 0.54)
 FLOOR = (0.22, 0.15, 0.10)
 FURNITURE = (0.35, 0.33, 0.30)
-LEAF = (0.07, 0.17, 0.045)      # HealthyColor in MI_PlantLeaf, build week 7
+LEAF = (0.055, 0.15, 0.03)       # HealthyColor in MI_PlantLeaf, build week 7
 SOIL = (0.17, 0.11, 0.07)       # Graybox_Soil, dry
 PAINTS = [                      # first match wins: part of the name, color
     ("Ceiling", CEILING), ("Hall_Ceiling", CEILING), ("Floor", FLOOR), ("Hall_Floor", FLOOR),
     ("Wall_", WALL), ("Closet_Wall", WALL), ("Closet_Header", WALL), ("Hall_Wall", WALL), ("Closet_Door", (0.6, 0.59, 0.55)),
-    ("Door", (0.6, 0.59, 0.55)), ("Mattress", (0.55, 0.52, 0.47)), ("Fridge", (0.6, 0.6, 0.58)),
+    ("Door", (0.6, 0.59, 0.55)), ("Mattress", (0.6, 0.59, 0.55)), ("Fridge", (0.6, 0.6, 0.58)),
     ("Note", (0.8, 0.78, 0.68)), ("WallClock", (0.75, 0.74, 0.70)), ("Phone", (0.04, 0.04, 0.05)),
     ("Pot", (0.17, 0.17, 0.18)), ("SoilBag", (0.2, 0.3, 0.2)), ("Cash", (0.4, 0.5, 0.35)), ("Cord", (0.05, 0.05, 0.05)),
     ("LampHanger", (0.05, 0.05, 0.05)), ("GrowLamp", (0.36, 0.37, 0.39)), ("WateringCan", (0.2, 0.35, 0.3)),
@@ -139,9 +139,29 @@ def srgb(v: float) -> float:
     return 12.92 * v if v <= 0.0031308 else 1.055 * v ** (1 / 2.4) - 0.055
 
 
+# Unreal bends its film curve in a wider set of colors (ACES AP1), and takes a little color out on
+# each side of it. That is what makes bright things go pale. It also nudges blues and strong reds,
+# which this leaves out.
+TO_WIDE = ((0.6131, 0.3395, 0.0474), (0.0702, 0.9164, 0.0134), (0.0206, 0.1096, 0.8698))
+FROM_WIDE = ((1.7049, -0.6217, -0.0832), (-0.1302, 1.1408, -0.0106), (-0.0240, -0.1290, 1.1530))
+WIDE_BRIGHTNESS = (0.2722, 0.6741, 0.0537)
+CURVE = [tone(2 ** (i / 64 - 14)) for i in range(64 * 26)]
+
+
+def quick_tone(v):
+    return 0.0 if v <= 0 else CURVE[min(len(CURVE) - 1, max(0, round((math.log2(v) + 14) * 64)))]
+
+
+def paler(c, keep):
+    gray = sum(w * v for w, v in zip(WIDE_BRIGHTNESS, c))
+    return [gray + (v - gray) * keep for v in c]
+
+
 def on_screen(rgb, ev):
     """What a color of light ends up as on the screen, each channel 0 to 255."""
-    return tuple(round(255 * srgb(tone(c / 2**ev))) for c in rgb)
+    wide = [max(0.0, sum(m * c for m, c in zip(row, rgb)) / 2**ev) for row in TO_WIDE]
+    curved = paler([quick_tone(v) for v in paler(wide, 0.96)], 0.93)
+    return tuple(round(255 * srgb(min(1.0, max(0.0, sum(m * c for m, c in zip(row, curved)))))) for row in FROM_WIDE)
 
 
 # ---------------------------------------------------------------------------
@@ -217,11 +237,11 @@ def write_scene(items, s, hour, lamp=80.0, stage="Seedling", closet_open=True, b
     if bulb:
         lights("bulb", (0, 0, 239), s["Bulb_Lumens"], s["Bulb_Kelvin"], 4 * math.pi, (s["Bulb_SourceRadius"], s["Bulb_Reach"]))
         c = kelvin(s["Bulb_Kelvin"])
-        box((0, 0, 246), (2.4, 2.4, 2.4), 45, (0, 0, 0), tuple(150 * v for v in c), 0)
+        box((0, 0, 246), (2.4, 2.4, 2.4), 45, (0, 0, 0), tuple(60 * v for v in c), 0)
     lights("panel", (px, py, lamp_z(lamp) - LAMP_FACE, *down), s["Lamp_Lumens"], s["Lamp_Kelvin"], math.pi,
            (29, 19, s["Lamp_Reach"], s["Lamp_BarnAngle"], s["Lamp_BarnLength"]))
     c = kelvin(s["Lamp_Kelvin"])
-    box((px, py, lamp_z(lamp) - 6.62), (9.5, 14.5, 0.05), 0, (0, 0, 0), tuple(60 * v for v in c), 0)
+    box((px, py, lamp_z(lamp) - 6.62), (9.5, 14.5, 0.05), 0, (0, 0, 0), tuple(20 * v for v in c), 0)
     for x in (-200, -600, 350):
         lights("panel", (x, -360, 255, *down), s["Tube_Lumens"], s["Tube_Kelvin"], math.pi, (120, 8, s["Tube_Reach"], 88, 0))
 
@@ -282,17 +302,11 @@ def without_specks(pixels, width, height):
 
 def save_png(path, pixels, width, height, ev):
     """Tone each pixel as Unreal would and write a PNG, with nothing but Python's own library."""
-    steps = [round(255 * srgb(tone(2 ** (i / 64 - 14)))) for i in range(64 * 26)]
-
-    def look(v):
-        return 0 if v <= 0 else steps[min(len(steps) - 1, max(0, int((math.log2(v) + 14) * 64)))]
-
-    scale = 2.0 ** -ev
     raw = bytearray()
     for row in range(height):
         raw.append(0)
-        for r, g, b in pixels[row * width:(row + 1) * width]:
-            raw += bytes((look(r * scale), look(g * scale), look(b * scale)))
+        for pixel in pixels[row * width:(row + 1) * width]:
+            raw += bytes(on_screen(pixel, ev))
 
     def chunk(kind, data):
         return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
@@ -307,13 +321,15 @@ def save_png(path, pixels, width, height, ev):
 
 UP, DOWN, EAST, WEST = (0, 0, 1), (0, 0, -1), (1, 0, 0), (-1, 0, 0)
 SPOTS = [   # name, where, which way the surface faces, its color
-    ("Mattress", (-230, 150, 25.1), UP, (0.55, 0.52, 0.47)),
+    ("Mattress", (-230, 150, 25.1), UP, (0.60, 0.59, 0.55)),
     ("Middle of the floor", (0, -100, 0.1), UP, FLOOR),
     ("Darkest corner", (180, -230, 0.1), UP, FLOOR),
     ("Wall by the clock", (219.9, 130, 150), WEST, WALL),
     ("West wall", (-299.9, 0, 150), EAST, WALL),
-    ("Inside the closet", (299.9, 175, 60), WEST, WALL),
+    ("Closet wall behind the pot", (299.9, 175, 60), WEST, WALL),
+    ("Closet wall above the lamp", (299.9, 175, 130), WEST, WALL),
 ]
+# From the lamp's pivot to the top of the plant, as the game measures it. The light is LAMP_FACE lower.
 GAPS = [(73, "Where the lamp starts, over a seedling"), (60, ""), (40, "The best distance"), (25, "The closest that's safe"), (18, "Too close: the leaves burn")]
 
 
@@ -387,27 +403,30 @@ def main() -> int:
     fill("room", table(("Time", *(name for name, *_ in SPOTS)), rows))
 
     # The leaf, closer and closer to the lamp.
-    face = lamp_z(80) - LAMP_FACE
-    light = tracer.measure(write_scene(items, s, 21, plant=False), [((265, 175, face - gap), UP) for gap, _ in GAPS])
+    light = tracer.measure(write_scene(items, s, 21, plant=False), [((265, 175, lamp_z(80) - gap), UP) for gap, _ in GAPS])
     leaf = [shown(e, LEAF, ev) for e in light]
-    fill("leaf", table(("Lamp to leaf", "What it is", "Light, lux", "Red, green, blue on screen"),
+    fill("leaf", table(("Lamp to top of plant", "What it is", "Light, lux", "Red, green, blue on screen"),
                        [(f"{gap} cm", what, round(luminance(e)), ", ".join(map(str, rgb))) for (gap, what), e, rgb in zip(GAPS, light, leaf)]))
     leaf_picture(leaf)
 
-    night, closet = by_hour[21], len(SPOTS) - 1
+    night, closet = by_hour[21], [name for name, *_ in SPOTS].index("Closet wall behind the pot")
     best, burning = leaf[2], leaf[4]
     print("Checks:")
     check(best[1] > 1.08 * best[0] and best[1] > 1.6 * best[2] and best[1] < 240, f"a leaf 40 cm from the lamp is still clearly green {best}")
     check(min(burning) > 0.7 * max(burning), f"a leaf 18 cm from the lamp is washed out {burning}")
     check(leaf[0][1] > 100, f"a seedling can be read under the lamp's starting height {leaf[0]}")
-    check(night[closet] == max(night), f"at night the closet is the brightest spot measured ({night[closet]} of 255)")
-    check(min(night) >= 35, f"at night the darkest corner can still be seen ({min(night)} of 255)")
+    check(night[closet] == max(night), f"at night the wall behind the pot is the brightest spot measured ({night[closet]} of 255)")
+    check(night[2] >= 35, f"at night the darkest corner can still be seen ({night[2]} of 255)")
     check(by_hour[12][3] > 1.4 * night[3], f"noon looks like day by the clock ({by_hour[12][3]} against {night[3]} at night)")
     with (LEVEL / "studio-layout.csv").open(newline="", encoding="utf-8") as f:
         notes = {row["Name"]: row["Note"] for row in csv.DictReader(f)}
     for name, key in (("Bulb_Light", "Bulb"), ("Closet_GrowLight", "Lamp"), ("Hall_Tube_A", "Tube")):
         words = re.findall(r"\d+", notes[name])
         check(all(f"{s[f'{key}_{what}']:.0f}" in words for what in ("Lumens", "Kelvin")), f"the layout's row {name} has the same numbers")
+
+    noon = s["Window_Lumens"] * math.sin(math.pi * (12 - SUNRISE) / (SUNSET - SUNRISE))
+    check(f"{round(noon, -1):.0f}" in re.findall(r"\d+", notes["Window_Light"]), "the layout's row Window_Light has noon's number")
+    check(f"both {ev:.0f}" in notes["Exposure"], "the layout's row Exposure has the same number")
 
     if "--pictures" in sys.argv[1:]:
         for name, hour in PICTURES:

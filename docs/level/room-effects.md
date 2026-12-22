@@ -10,7 +10,7 @@ Small things that move or glow: the lamp's lit panel, dust in its light, water r
 
 | Effect | Version | Build it | Why it's there |
 | --- | --- | --- | --- |
-| [Lamp glow](#lamp-glow) | **1** | With session 14 or build week 9 | The lamp looks switched on, not like a gray slab with light under it |
+| [Lamp glow](#lamp-glow) | **1** | Build week 9, with the hanging lamp | The lamp looks switched on, not like a gray slab with light under it |
 | [Dust in the lamp's light](#dust-in-the-lamps-light) | **1** | Any time after the glow | The closet feels warm and still, and the light looks like it fills space |
 | [Water: stream, drip and puddle](#water-stream-drip-and-puddle) | **1** | After build week 8 | The drip and puddle say *stop pouring*. This is the only one that carries news, so do it if you do nothing else |
 | [Hallway tube flicker](#version-2-the-hallway) | 2 | Not yet | Somebody else's cheap building |
@@ -28,30 +28,32 @@ Small things that move or glow: the lamp's lit panel, dust in its light, water r
 
 ## Lamp glow
 
-A surface can give off light itself. Unreal calls that **emissive**. With the camera fixed at EV100 3, white on the screen is about 8, so a number like 5 looks like gray paint. A lamp needs far more.
+A surface can give off light itself. Unreal calls that **emissive**. With the camera fixed at EV100 3, a brightness of about 8 looks like bright paint, so a lamp needs more than that.
 
 ### Make the material
 
-1. **Ctrl+Space** → `FeloniousActivity/Growing`. Right-click → **Material**, named `M_LampGlow`. Double-click it.
+1. **Ctrl+Space** → `FeloniousActivity/Growing`. Right-click → **Material**, named `M_LampGlow`. Double-click it. (No `Growing` folder yet? Right-click in `FeloniousActivity` → **New Folder**.)
 2. Click an empty spot in the graph. In **Details**, set **Shading Model** to **Unlit**. It's a light, so other lights don't matter to it.
 3. Hold **V** and click: a **Vector Parameter**. Name it `Color`.
-4. Hold **S** and click: a **Scalar Parameter**. Name it `Brightness`, with **Default Value** `60`.
+4. Hold **S** and click: a **Scalar Parameter**. Name it `Brightness`, with **Default Value** `20`.
 5. Hold **M** and click: a **Multiply**. Wire `Color` into **A**, `Brightness` into **B**, and the result into **Emissive Color**.
 6. **Apply**, **Save**.
 7. Right-click `M_LampGlow` → **Create Material Instance**, twice:
 
    | Name | Color R, G, B | Brightness | Goes on |
    | --- | --- | --- | --- |
-   | `MI_LampGlow` | 1.0, 0.85, 0.68 | `60` | The grow lamp's panel |
-   | `MI_BulbGlow` | 1.0, 0.62, 0.28 | `150` | The bare bulb |
+   | `MI_LampGlow` | 1.0, 0.85, 0.68 | `20` | The grow lamp's panel |
+   | `MI_BulbGlow` | 1.0, 0.62, 0.28 | `60` | The bare bulb |
 
    In each, tick the setting's box before you change it.
 
 ### Put it on
 
-1. Double-click `SM_GrowLamp_GC75` in the Content Drawer. In **Details** → **Material Slots**, set `Graybox_Emitter` to `MI_LampGlow`. Save.
-2. Do the same for `SM_CeilingBulb`, with `MI_BulbGlow`. Then click `Bulb` in the Outliner and untick **Cast Shadow**, or it'll block the light sitting inside it.
-3. Leave **Emissive Light Source** unticked. The Rect Light already does the lighting. This material only makes the panel look lit.
+1. Both models should be in your project by week 9. If one is missing, drag its `.glb` in from the repository: `SM_GrowLamp_GC75` from `SourceArt/Growing/`, `SM_CeilingBulb` from `SourceArt/Environment/Studio/`.
+2. Double-click `SM_GrowLamp_GC75` in the Content Drawer. In **Details** → **Material Slots**, set `Graybox_Emitter` to `MI_LampGlow`. Save.
+3. Do the same for `SM_CeilingBulb`, with `MI_BulbGlow`. Then click `Bulb` in the Outliner and untick **Cast Shadow**, or it'll put a shadow on the ceiling: the light hangs just below it.
+4. Leave **Emissive Light Source** unticked. The Rect Light does the lighting; this material is only there to look lit.
+5. **Check it stays that way.** Lumen, Unreal's bounced light, can pick up a small glowing thing while it's on the screen and lose it when it isn't. Look at the panel, then look away until it's just off the screen. The closet's wall shouldn't change. If it does, lower **Brightness** to `12`.
 
 ### A little haze around it
 
@@ -60,13 +62,13 @@ Unreal blurs very bright things outward. It's called **bloom**, and it's on alre
 1. Click `Exposure` in the Outliner. In **Details**, search `bloom`.
 2. Tick **Intensity** and set `0.4`.
 
-**When it's right:** crouch and look up at the lamp. The panel is plain white with a soft haze about a hand wide. The leaves under it are still green.
+**When it's right:** crouch and look up at the lamp. The panel is nearly plain white with a soft haze about a hand wide. The leaves under it are still green.
 
 | You see | Try |
 | --- | --- |
 | The panel is gray or cream | **Brightness** is too low, or the slot still has the old material |
 | The whole closet is foggy | Bloom **Intensity** down to `0.2` |
-| The closet got brighter | **Emissive Light Source** is ticked, or Brightness is far above 60 |
+| The closet got brighter, or changes as you look around | **Emissive Light Source** is ticked, or **Brightness** is above 20 |
 
 **Commit:** `art: the grow lamp and bulb look lit`
 
@@ -78,7 +80,7 @@ Particles in Unreal are made with **Niagara**. A Niagara *system* is the thing y
 
 ### The speck's material
 
-1. In `Growing/`, right-click → **Material**, named `M_DustSpeck`. Open it.
+1. In `FeloniousActivity/Growing`, right-click → **Material**, named `M_DustSpeck`. Open it.
 2. In **Details**, set **Blend Mode** to **Translucent** and **Shading Model** to **Unlit**.
 3. Right-click in the graph, type `particle color`, and add **Particle Color**. Its color comes from Niagara.
 4. Right-click, type `radialgradient`, and add **RadialGradientExponential**. It's a soft round dot.
@@ -104,7 +106,7 @@ Particles in Unreal are made with **Niagara**. A Niagara *system* is the thing y
    | **Drag** | Drag | `1` | Stops them speeding up |
    | **Scale Color** | Scale Alpha | A curve: 0, up to 1, back to 0 | They fade in and out instead of popping |
 
-   **A module isn't there?** Click the **+** beside **Particle Spawn** (for Shape Location) or **Particle Update** (for the last three), and type its name.
+   **A module isn't there?** Click the **+** beside **Particle Spawn** (for Shape Location) or **Particle Update** (for the last three), and type its name. A force you add this way, such as Drag or Curl Noise Force, may show an *unmet dependencies* error, because it landed below **Solve Forces and Velocity**. Click **Fix Issue** and it moves to the right place.
    **There's one that isn't in the table,** such as Gravity Force? Untick it.
 4. Click **Sprite Renderer** and set **Material** to `M_DustSpeck`.
 5. Click the emitter's **Properties**. Set **Sim Target** to **CPUSim**, which is plenty for sixty specks. Set **Calculate Bounds Mode** to **Fixed**, with **Min** `-60, -60, -60` and **Max** `60, 60, 60`.
@@ -127,7 +129,12 @@ Particles in Unreal are made with **Niagara**. A Niagara *system* is the thing y
 | They vanish at some angles | The fixed bounds are too small |
 | They vanish everywhere, after changing settings in `Exposure` | Somebody reported this in 5.9 with ray traced translucency on. Leave that off |
 
-**Want it in the window's sunbeam too?** Drag in a second one at X `-100`, Y `160`, Z `110`, and add a reference to it in `BP_DayNight`. Use **Set Actor Hidden In Game**: off on the day side, on at night. These specks glow by themselves, so without that they'd float in the dark.
+**Want it in the window's sunbeam too?** These specks glow by themselves, so this one has to hide at night.
+
+1. Drag in a second `NS_LampDust` at X `-100`, Y `160`, Z `110`. Name it `Window_Dust`.
+2. In `BP_DayNight`, add a variable `WindowDust`: type **Niagara Actor → Object Reference**, **Instance Editable** ticked.
+3. In `UpdateSun`, at the end of the True side, add **Set Actor Hidden In Game** on `WindowDust` with **New Hidden** unticked. At the end of the False side, add another with it ticked.
+4. **Compile**, **Save**. In the level, click `BP_DayNight` and set **Window Dust** to `Window_Dust`.
 
 **Commit:** `art: dust drifts under the grow lamp`
 

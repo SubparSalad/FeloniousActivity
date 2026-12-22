@@ -25,15 +25,15 @@ The glow on the lamp, dust and water are on their own page: [Effects for the stu
 
 | 7 a.m., waking up | 1 p.m. |
 | --- | --- |
-| ![The room at 7 in the morning, seen from the bed: warm walls and a bright closet](room-lighting-morning.png) | ![The room at 1 in the afternoon: pale walls and an even light](room-lighting-midday.png) |
+| ![The room at 7 in the morning, seen from the bed: warm walls and a bright band low in the closet](room-lighting-morning.png) | ![The room at 1 in the afternoon: pale walls and an even light](room-lighting-midday.png) |
 | **6:30 p.m.** | **9 p.m.** |
-| ![The room at half past six: a yellow patch of sun on the floor beside the table](room-lighting-evening.png) | ![The room at 9 in the evening: dark orange walls and a white closet](room-lighting-night.png) |
+| ![The room at half past six: a yellow patch of sun on the floor beside the table](room-lighting-evening.png) | ![The room at 9 in the evening: dark orange walls and a white band low in the dark closet](room-lighting-night.png) |
 
 The program drew these from where player 1 wakes up. **They aren't Unreal.** Everything is a plain box (the green one on the table is the watering can), nothing shines, and the speckles are the program's own. Use them to compare one hour with another, not as pictures to match.
 
 Four things matter, in this order:
 
-1. **The closet is the brightest thing when you wake up,** so a new player walks to the plant ([why](../first-ten-minutes.md)).
+1. **The lit closet draws your eye when you wake up,** so a new player walks to the plant ([why](../first-ten-minutes.md)).
 2. **You can read the plant by its color.** Green is healthy, yellow is hungry, brown tips are burnt.
 3. **You can tell the time from the window** without looking at the clock.
 4. **Night is dark, but you never bump into things.**
@@ -54,7 +54,7 @@ Unreal's camera adjusts itself like your eyes do, so a lamp you make brighter ca
    | **Min EV100** | `3` | EV100 is a photographer's scale for brightness. **One more makes the picture half as bright** |
    | **Max EV100** | `3` | The same as Min, so the camera stops adjusting |
 
-5. At the top left of the viewport, open the menu that says **Lit**. If it has **Game Settings** under Exposure, make sure that's ticked, so the editor shows what the game shows.
+5. **Make the editor use the same camera as the game.** Look for **Exposure → Game Settings** and tick it. Epic's pages for 5.9 disagree about where it is, so check both places at the top of the viewport: the view mode menu, which usually says **Lit**, and the **Camera Options** menu, with a camera on it. Don't skip this: without it, every light can look wrong in the editor. Can't find it in either? Judge brightness only while playing, and tell Claude.
 6. Press **Ctrl+S**.
 
 **When it's right:** fly from the closet to a dark corner and back. The picture doesn't brighten or darken by itself.
@@ -89,7 +89,7 @@ How bright a wall looks depends on its paint as much as on the lamp. These are s
 
 ### Put them on
 
-1. Type `wall_` in the Outliner's search box. Click the first wall, hold **Shift** and click the last, so all of them are selected.
+1. Type `wall_` in the Outliner's search box. Click the first wall, hold **Shift** and click the last, so all of them are selected. `Closet_Header`, the piece over the closet's opening, needs the same paint and has to be found by its own name.
 2. In **Details**, find **Materials**. Drag `MI_Graybox_Wall` from the Content Drawer onto **Element 0**.
 3. Do the same with `ceiling`, `floor` and the furniture. Clear the search box when you're done.
 
@@ -124,21 +124,21 @@ If a light isn't in your level yet, its position is in the [placement table](stu
 | --- | --- | --- |
 | **Mobility** | Movable | It hangs on a chain you raise and lower |
 | **Intensity Units** | Lumens | |
-| **Intensity** | `50` | See below: this looks like a mistake and isn't |
+| **Intensity** | `40` | See below: this looks like a mistake and isn't |
 | **Use Temperature** | ticked | |
 | **Temperature** | `4500` | A plain white, clearly cooler than the bulb |
 | **Attenuation Radius** | `400` | |
 | **Source Width** | `29` | The lamp's lit panel |
 | **Source Height** | `19` | |
-| **Barn Door Angle** | `60` | Four flaps around the panel that keep light off the closet's ceiling |
-| **Barn Door Length** | `15` | |
+| **Barn Door Angle** | `60` | Four flaps around the panel that trim light going nearly sideways, so the pool below has an edge |
+| **Barn Door Length** | `15` | How far the flaps stick out |
 | **Cast Shadows** | ticked | Leaf shadows on the soil |
 
-**Why only 50 lumens?** This page's first version said 2500, close to a real lamp's. The light calculator put a number on it: about 1,500 lux on the soil, when the floor in the rest of the room gets about 20. A leaf under that is pure white, and a player can't read a white plant. Your eyes would adjust to it in a real closet, but this camera is fixed. At 50 the closet is still the brightest place in the room at night, and the leaves stay green.
+**Why only 40 lumens?** This page's first version said 2500, close to a real lamp's. The light calculator put a number on it: about 1,500 lux on the soil, when the floor in the rest of the room gets about 20. A leaf under that is pure white, and a player can't read a white plant. Your eyes would adjust to it in a real closet, but this camera is fixed. At 40 the wall behind the pot is still the brightest wall in the room at night, and the leaves stay green.
 
 **This only changes the picture.** How much light the plant grows on comes from `Lamp_GC75` in `DT_Equipment`, and no number here touches it.
 
-**When it's right:** the back wall of the closet is nearly white low down and fades to gray above the lamp. A soft pool of light spills through the open door.
+**When it's right:** from the bed, the closet is a dark opening with a bright, whitish band low down, around the pot. Above the lamp the closet is darker than the room, because the lamp only shines down. A soft pool of light spills through the open door.
 
 ### The hallway tubes: `Hall_Tube_A`, `Hall_Tube_B`, `Hall_Tube_C`
 
@@ -206,7 +206,7 @@ A real noon sun is around 100,000 lux. Next to a household bulb, on a camera tha
 
 ### See each hour by hand
 
-You can check the whole day now, before anything moves by itself. Type a row into `Sun` (pitch is Rotation's **Y**, yaw is its **Z**) and into `Window_Light`. The program made this table from the formula in Part 5:
+You can check the whole day now, before anything moves by itself. Type a row into `Sun` (pitch is Rotation's **Y**, yaw is its **Z**) and into `Window_Light`, and compare with [Part 6](#part-6-walk-through-a-day)'s table. The program made this table from the formula in Part 5:
 
 <!-- BEGIN GENERATED: sun -->
 | Time | Sun pitch | Sun yaw | Sun temperature | Window light, lumens | Window light, temperature |
@@ -220,6 +220,12 @@ You can check the whole day now, before anything moves by itself. Type a row int
 | 7:45 p.m. | -3 | -22 | 2250 | 84 | 3250 |
 | 9:00 p.m. | 30 | -90 | any | 0 | any |
 <!-- END GENERATED: sun -->
+
+### Finish with the window light off
+
+1. Set `Window_Light`'s **Intensity** to `0`. Nothing turns it off at night until Part 5 does, and with it on, the room never gets dark.
+2. Set `Sun`'s Rotation to X `0`, Y `-35`, Z `-90`. Week 4's sun and Part 5's both start from that `-90`.
+3. Press **Ctrl+S**.
 
 **Commit:** `art: light the studio for every hour of the day`
 
@@ -266,10 +272,17 @@ Keep the start as it is: **Get Sun Progress**, then the **Branch** that asks whe
 1. **Set Actor Rotation** on `Sun` with Pitch `30` and Yaw `SunYaw`, as week 4 had it.
 2. `WindowLight` → **Get Light Component** → **Set Intensity** `0`.
 
+### Set the light before the first frame
+
+The timer first calls `UpdateSun` half a second after the game starts, so without this the sun visibly jumps.
+
+1. In **Event BeginPlay**, go to the end of the white wire, after `SunYaw` is stored and the timer is set.
+2. Right-click, type `UpdateSun`, add the call, and join it to the end.
+
 ### Point it at your lights
 
 1. **Compile** and **Save**. Go back to `L_Studio`.
-2. Click `Sun` and set its Rotation to X `0`, Y `-35`, Z `-90`. **The -90 matters:** the Blueprint reads this yaw when the game starts and swings the sun to each side of it. Then set `Window_Light`'s Intensity to `0`; the Blueprint takes over from the first moment.
+2. Click `Sun` and check its Rotation is X `0`, Y `-35`, Z `-90`. **The -90 matters:** the Blueprint reads this yaw when the game starts and swings the sun to each side of it. `Window_Light`'s Intensity stays `0` in the level; the Blueprint raises it while you play.
 3. Click `BP_DayNight`. In **Details**, set **Sun** to `Sun` and **Window Light** to `Window_Light`.
 
 **Commit:** `art: the sun crosses the window and the evening turns orange`
@@ -281,54 +294,56 @@ Keep the start as it is: **Get Sun Progress**, then the **Branch** that asks whe
 
 | Time | Type | The window | The room |
 | --- | --- | --- | --- |
-| 7 a.m., waking up | `fa.Time 7 0` | Low, warm light | Mostly the bulb's orange. The closet is the brightest thing you see |
+| 7 a.m., waking up | `fa.Time 7 0` | Low, warm light | Mostly the bulb's orange. The closet's white band stands out; only the tabletop under the bulb comes close |
 | 9 a.m. | `fa.Time 9 0` | Bright | **A beam of sun lies on the mattress** and the foot of the wall behind it |
 | Noon | `fa.Time 12 0` | White | The palest hour. Walls look cream, not orange. A small patch of sun just inside the window |
 | 3 p.m. | `fa.Time 15 0` | White | As pale as noon, and the patch has moved toward the table |
 | 6 p.m. | `fa.Time 18 0` | Yellow-orange | Warmer again. A long patch crosses the floor and the table, toward the kitchen |
 | 7:45 p.m. | `fa.Time 19 45` | Deep orange | **A last orange patch on the closet's front wall, just under the clock.** Everything else dims |
-| 9 p.m. | `fa.Time 21 0` | Dark | The bulb's orange and the closet's white. Corners are dark, but you can see every wall |
+| 9 p.m. | `fa.Time 21 0` | Dark | The bulb's orange, and one white band in the closet. Corners are dark, but you can see every wall |
 
 3. **With two players:** set **Number of Players** to 2 and **Net Mode** to **Play As Listen Server**. Put both windows side by side at 7:45 p.m. The orange patch should be in the same place in both.
 
 These are the numbers behind that table. Each is how bright a spot looks on the screen, from 0 (black) to 255 (white):
 
 <!-- BEGIN GENERATED: room -->
-| Time | Mattress | Middle of the floor | Darkest corner | Wall by the clock | West wall | Inside the closet |
-| --- | --- | --- | --- | --- | --- | --- |
-| 7:00 a.m. | 192 | 99 | 51 | 159 | 164 | 207 |
-| 9:00 a.m. | 250 | 119 | 64 | 190 | 203 | 208 |
-| 12:00 p.m. | 228 | 131 | 72 | 203 | 214 | 209 |
-| 3:00 p.m. | 226 | 129 | 70 | 201 | 211 | 208 |
-| 6:00 p.m. | 204 | 109 | 58 | 178 | 186 | 207 |
-| 7:00 p.m. | 178 | 98 | 51 | 157 | 164 | 206 |
-| 7:45 p.m. | 138 | 89 | 45 | 207 | 136 | 205 |
-| 9:00 p.m. | 113 | 83 | 44 | 134 | 121 | 205 |
+| Time | Mattress | Middle of the floor | Darkest corner | Wall by the clock | West wall | Closet wall behind the pot | Closet wall above the lamp |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 7:00 a.m. | 203 | 102 | 51 | 165 | 168 | 198 | 57 |
+| 9:00 a.m. | 251 | 122 | 63 | 193 | 205 | 200 | 82 |
+| 12:00 p.m. | 232 | 135 | 72 | 204 | 214 | 201 | 91 |
+| 3:00 p.m. | 230 | 133 | 71 | 202 | 213 | 201 | 89 |
+| 6:00 p.m. | 211 | 112 | 57 | 181 | 190 | 198 | 69 |
+| 7:00 p.m. | 190 | 101 | 50 | 163 | 169 | 197 | 53 |
+| 7:45 p.m. | 151 | 91 | 44 | 227 | 143 | 196 | 47 |
+| 9:00 p.m. | 124 | 84 | 42 | 138 | 125 | 196 | 36 |
 <!-- END GENERATED: room -->
 
-The closet hardly changes all day, because its lamp never goes off. By day the rest of the room catches up with it. At night it stands alone.
+The wall behind the pot hardly changes all day, because the lamp never goes off. By day the rest of the room catches up with it. At night it stands alone. Above the lamp the closet stays dark at every hour, which makes the bright band stand out more.
 
 ## The plant under the lamp
 
-Do this in [build week 7](../guides/build-weeks/weeks-05-09.md), when the leaves get their material. In `MI_PlantLeaf`, set **HealthyColor** to R `0.07`, G `0.17`, B `0.045`.
+Do this in [build week 7](../guides/build-weeks/weeks-05-09.md), when the leaves get their material. In `MI_PlantLeaf`, set **HealthyColor** to R `0.055`, G `0.15`, B `0.03`.
 
 On its own that's a dark, dull green, and it'll look wrong in the color window. Under the lamp it's right: a brighter green is already washed out at the best lamp height. For the other two, start with **SickColor** `0.24`, `0.19`, `0.04` and **BurnColor** `0.05`, `0.025`, `0.01`.
 
 ![Five squares of the leaf's color, from dark green far from the lamp to nearly white close to it](room-lighting-leaf.svg)
 
 <!-- BEGIN GENERATED: leaf -->
-| Lamp to leaf | What it is | Light, lux | Red, green, blue on screen |
+| Lamp to top of plant | What it is | Light, lux | Red, green, blue on screen |
 | --- | --- | --- | --- |
-| 73 cm | Where the lamp starts, over a seedling | 36 | 100, 135, 34 |
-| 60 cm |  | 49 | 121, 159, 46 |
-| 40 cm | The best distance | 96 | 170, 201, 82 |
-| 25 cm | The closest that's safe | 200 | 209, 228, 136 |
-| 18 cm | Too close: the leaves burn | 313 | 225, 239, 170 |
+| 73 cm | Where the lamp starts, over a seedling | 35 | 85, 122, 29 |
+| 60 cm |  | 50 | 109, 149, 44 |
+| 40 cm | The best distance | 105 | 169, 199, 94 |
+| 25 cm | The closest that's safe | 254 | 216, 231, 168 |
+| 18 cm | Too close: the leaves burn | 417 | 232, 242, 198 |
 <!-- END GENERATED: leaf -->
 
-So the light itself warns the player: a leaf that's nearly white is about to burn. When you build the hanging lamp in week 9, give its `Light` the numbers from [Part 3](#part-3-the-lamps).
+The distance is measured the way the game does it, from the lamp's top, where it hangs. The lit panel is 7 cm closer.
 
-**Check it in week 9:** lower the lamp one notch at a time. The leaf should go from deep green to yellow-green to almost white, and only the last step should look harsh.
+So the light itself warns the player: pale means *any closer and it burns*, and nearly white means it's burning. When you build the hanging lamp in week 9, give its `Light` the numbers from [Part 3](#part-3-the-lamps).
+
+**Check it in week 9:** lower the lamp one notch at a time. The leaf should go from deep green to yellow-green to pale to almost white, and only the last should look harsh.
 
 ## When it looks wrong
 
@@ -338,7 +353,7 @@ Change **one** number, look, then change the next.
 | --- | --- |
 | Everything is too dark or too bright, by the same amount | `Exposure`'s Min and Max EV100, always both the same. `2` is twice as bright as `3`, `4` is half |
 | The picture still drifts brighter and darker | Min and Max aren't equal, their small tick boxes are off, or **Infinite Extent** isn't ticked |
-| It looks right in the editor and different in Play | The viewport's own exposure is on. Lit menu → Exposure → **Game Settings** |
+| It looks right in the editor and different in Play | The viewport's own exposure is on. Tick **Exposure → Game Settings**, in the view mode menu (**Lit**) or the **Camera Options** menu |
 | Rooms are flat, and shadows are pure black | Lumen isn't running. Check [SM6](../guides/unreal-on-linux.md#lighting-needs-sm6), and that quality is High: **Settings** (top right) → **Engine Scalability Settings** |
 | The closet lamp is a white hole | Its units aren't Lumens, or the old 2500 is still there |
 | The closet is darker than the room | The light points the wrong way. `Closet_GrowLight` needs Rotation Y `-90` |
@@ -382,7 +397,7 @@ You can test a change without opening Unreal. The settings are in `docs/level/ro
 ## What hasn't been tested
 
 - **Any of it in Unreal.** Button names come from Epic's pages, but menus move between versions.
-- **The exact look.** The program treats every surface as matt and every model as a box, and it guesses the sky. Trust it for which of two things is brighter, and by roughly how much.
+- **The exact look.** The program copies Unreal's film curve and most of how it pales bright colors, but not its last nudges to blues and strong reds. It treats every surface as matt and every model as a box, and it guesses the sky. Trust it for which of two things is brighter, and by roughly how much.
 - **The sky's own share.** Unreal's sky may put more or less light through the window than the guess. If noon is too bright or too dull, change `WindowNoonLumens` first.
 - **Speed on the RX 6700 XT.** Epic's page on virtual shadow maps doesn't mention AMD cards on Linux at all.
 - **Which way the sun sweeps.** It's worked out from the floor plan. The mirrored row in the table above is the fix if it's backwards.

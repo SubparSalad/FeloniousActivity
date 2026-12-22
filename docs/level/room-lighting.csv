@@ -4,7 +4,7 @@ Bulb_Lumens,800,lm,
 Bulb_Kelvin,2700,K,
 Bulb_Reach,1000,cm,Attenuation Radius
 Bulb_SourceRadius,3,cm,
-Lamp_Lumens,50,lm,Much less than a real grow lamp on purpose: the plant is read by its color
+Lamp_Lumens,40,lm,Much less than a real grow lamp on purpose: the plant is read by its color
 Lamp_Kelvin,4500,K,
 Lamp_Reach,400,cm,Attenuation Radius
 Lamp_BarnAngle,60,degrees,
