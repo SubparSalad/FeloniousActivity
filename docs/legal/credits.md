@@ -16,7 +16,9 @@ Everything in the game that somebody else made, and what they ask for in return.
 
 Every sound, piece of music, model, motion and icon was made by this project's own scripts, so nobody is owed anything for them ([source art](../../SourceArt/README.md), and the [list of every file](../../SourceArt/asset-log.csv)).
 
-**The two lines about you and Claude** aren't asked for by anyone. They're there because the project's [own rule](../marketing/README.md#house-rules-for-anything-you-publish) is to say who does what. Change them if you'd like another name on it. Steam's question about AI is separate, and its answer is in the [store page draft](../marketing/steam-store-page.md#ai-disclosure).
+**Compare Epic's two sentences by eye once,** before a build leaves your PC: open the license, press **Ctrl+F**, type `in the credits`, and hold them against `credits.txt`. Claude could read that page only in pieces.
+
+**The lines about you and Claude** aren't asked for by anyone. They're there because the project's [own rule](../marketing/README.md#house-rules-for-anything-you-publish) is to say who does what. Change them if you'd like another name on it. Steam's question about AI is separate, and its answer is in the [store page draft](../marketing/steam-store-page.md#ai-disclosure).
 
 **Tools that made something but aren't in the game** need no credit: Python, NumPy, fontTools, Git, VS Code.
 

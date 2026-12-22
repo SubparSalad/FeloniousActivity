@@ -137,4 +137,5 @@ Tomorrow you'll remember half of it, and the half that suits you.
 1. Go through your sheet and finish every half-written note.
 2. Score the [four checks](fun-check.md#the-four-checks) if it's the fun check. Write what you saw next to each score.
 3. Copy the log out of the game's folder, and run the report ([how](session-log.md#read-the-report)).
-4. Turn your notes into [findings](findings.md). Then stop. **Don't fix anything until everybody in the round has played,** unless it was a bug that stops the game. If the game changes between testers, you can't compare them.
+4. Delete their run from your PC, unless they're coming back to it: in Dolphin press **Ctrl+H**, go to **Home**, `.config`, `Epic`, `FeloniousActivity`, `Saved`, and delete `SaveGames`, and `Crashes` if it's there. If something broke, copy both into the round's folder first. The [tester notice](../legal/privacy-notice.md#part-1-for-testers) promises this, because the save has the name they typed in it.
+5. Turn your notes into [findings](findings.md). Then stop. **Don't fix anything until everybody in the round has played,** unless it was a bug that stops the game. If the game changes between testers, you can't compare them.

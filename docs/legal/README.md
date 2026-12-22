@@ -16,10 +16,10 @@ The [LICENSE](../../LICENSE) file at the top of the repository is a different th
 
 | When | What you do |
 | --- | --- |
-| **Before the first tester** (about build week 9) | Fill in the four blanks in the [tester notice](privacy-notice.md#part-1-for-testers), then print it or send it. Settle L1 to L3 below |
+| **Before the first tester** (about build week 9) | Fill in the three blanks in the [tester notice](privacy-notice.md#part-1-for-testers), then print it or send it. Settle L1 to L3 below |
 | **Before a build leaves your PC** | Send the [test build terms](player-license.md#for-a-test-build) with it. Epic's license asks for this, even when the build is free |
 | **With the first packaged build** | Do the [ten-minute check](privacy-notice.md#check-it-on-the-first-build) that the game sends nothing |
-| **Before the browser version gets a public link** | Add a delete button and the credits to the page ([why](privacy-notice.md#before-the-browser-version-goes-public)) |
+| **Before the browser version gets a public link** | Add a delete button and the credits to the page, and check what claude.ai does with a run ([why](privacy-notice.md#before-the-browser-version-goes-public)) |
 | **Before the Steam page** (stage 4) | Take the [questions below](#what-to-ask-a-lawyer) to the lawyer hour that's already planned for the company and contracts |
 
 Blanks look like `[CONTACT EMAIL]`. **Fill them in on the copy you give people, never in this repository.** It's public, and your name, email and address don't belong in it.
@@ -31,8 +31,8 @@ Nothing is held up by these. The drafts follow the recommendations until you say
 | | Question | Recommendation | Why |
 | --- | --- | --- | --- |
 | L1 | Which email address do testers and players write to? | A new one, only for the game, before the first tester you don't know well. | It goes on every notice, and it keeps your own address private. The [marketing calendar](../marketing/calendar.md) asks for one too. |
-| L2 | May Anthropic train its AI on what you show Claude? | Turn it off before the first tester: on claude.ai, **Settings → Privacy**, the switch about helping improve the models. | You ask Claude to read testers' notes and crash files. With the switch off Anthropic keeps those sessions for 30 days, and with it on for 5 years ([Claude Code docs](https://code.claude.com/docs/en/data-usage)). |
-| L3 | How long do you keep a tester's things? | Names and crash files: three months after the round. Notes and logs without names: until version one is finished. | A notice has to say, and old crash files are no use once the bug is fixed. |
+| L2 | May Anthropic train its AI on what you show Claude? | Turn it off before the first tester: on claude.ai, **Settings → Privacy**, the switch about helping improve the models. | You ask Claude to read testers' notes and crash files. With the switch on, Anthropic may keep them for up to 5 years to train on ([its page](https://privacy.claude.com/en/articles/10023548-how-long-do-you-store-my-data)). Off or on, a chat stays until you delete it, so delete the ones that read a tester's things. |
+| L3 | How long do you keep a tester's things? | Names, crash files and the Claude chats that read them: three months after the round. Notes and logs without names: until version one is finished. | A notice has to say, and old crash files are no use once the bug is fixed. |
 | L4 | May people earn money from videos of the game? | Yes, without asking. | Videos are how a small game gets found. |
 | L5 | May players change the game, with mods? | Leave it out of the license for now, and decide before the Steam page. | Saying yes later is easy. Taking it back isn't. |
 
@@ -60,7 +60,7 @@ Whoever builds one of these updates the page in the same pull request.
 | The first packaged build | 1 | Check part 3 against the real game | | Add Unreal's own list of other people's code |
 | A session is recorded on video or sound | Any | Ask for a separate yes, and say so in part 1 | | |
 | Bought or free assets, or voices from a service such as ElevenLabs | Any | | | A line for each, and its license |
-| Co-op over Steam: a player's name and Steam ID go into the host's save ([plan](../multiplayer.md)) | 3 | Yes. The host has other people's data on their PC | Rules for playing together | Steam's software |
+| Co-op over Steam: a player's name and Steam ID go into the host's save ([plan](../multiplayer.md)) | 3 | Yes. The host has other people's data on their PC, and friends see the names players type | Rules for playing together, and for typed names. The block list in the plan has to work first | Steam's software |
 | Characters with a name and pronouns the player picks | 3 | Yes, both are in the save and other players see them | | |
 | Saves kept in Steam's cloud | 4 | Yes, copies sit with Valve | | |
 | Crash reports sent by a service, such as Sentry | 4 | Yes, and the game asks first. Unreal's own crash sender [starts out set to send on Linux](https://dev.epicgames.com/documentation/unreal-engine/crash-reporting-in-unreal-engine) once it's included, so turn that off | | The service's code |
@@ -76,6 +76,7 @@ Read on 22 December 2026. A few came as stored copies up to a few weeks old, so 
 - **Epic:** the [Unreal Engine license](https://www.unrealengine.com/eula/unrealengine), updated 10 December 2026, sections 2, 4 and 9, and [crash reporting](https://dev.epicgames.com/documentation/unreal-engine/crash-reporting-in-unreal-engine).
 - **Valve:** the [Steam Subscriber Agreement](https://store.steampowered.com/subscriber_agreement/), updated 10 September 2026, and [privacy policy](https://store.steampowered.com/privacy_agreement/). I found no public Steamworks page on what a game's own license or privacy notice must hold, so check in Steamworks when you sign up.
 - **What a privacy notice has to say:** the UK regulator's [list](https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/individual-rights/the-right-to-be-informed/what-privacy-information-should-we-provide), and a summary of [California's law](https://termly.io/resources/articles/caloppa/), which has no minimum size.
+- **What Anthropic keeps:** its pages on [how long](https://privacy.claude.com/en/articles/10023548-how-long-do-you-store-my-data) and on [Claude Code](https://code.claude.com/docs/en/data-usage). They describe it differently: 30 days in all on one, and until you delete it plus 30 days on the other. The notice uses the longer one.
 - **Whether a hobby counts:** the EU's exception for private households [doesn't cover](https://dataprotection.ie/en/faqs/general/what-household-exemption) "a professional or commercial activity". Testing a game you mean to sell probably is one.
 - **Keeping things in a visitor's browser:** the [2012 opinion](https://www.hunton.com/privacy-and-cybersecurity-law-blog/2012/06/articles/article-29-working-party-issues-opinion-cookie-consent-exemption/) EU regulators work from. New EU rules are [still being negotiated](https://cookiecrumbs.eu/blog/digital-omnibus-cookies.html), for 2027 at the earliest.
 - **What a license can't take away:** the UK's [Consumer Rights Act, section 47](https://www.legislation.gov.uk/ukpga/2015/15/part/1/chapter/3/crossheading/can-a-trader-contract-out-of-statutory-rights-and-remedies-under-a-digital-content-contract).

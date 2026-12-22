@@ -4,8 +4,8 @@ Credits and notices
 Copyright (c) 2026 SubparSalad. All rights reserved.
 
 Designed, directed and tested by SubparSalad.
-Code, and the first drafts of the story and dialogue, by Claude, an AI made by
-Anthropic.
+Code, the first drafts of the story and dialogue, and the small programs that
+made the sounds, music and simple models, by Claude, an AI made by Anthropic.
 
 
 UNREAL ENGINE
