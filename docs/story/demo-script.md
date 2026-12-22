@@ -5261,7 +5261,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **Sells_Fixer_Ph** · phone text · v4
 
-- A little in the pot, then wait a day. If the leaves were twisted, watch the new ones and not the old ones.
+- A few drops in the watering can, then wait a day. If the leaves were twisted, watch the new ones and not the old ones.
 
 **Sells_Cleaner_Closet** · phone text · v4
 
