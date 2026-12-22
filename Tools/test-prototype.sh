@@ -7,7 +7,10 @@
 #      to a program built for this PC. Every answer has to match, byte for byte.
 #   2. Each sitting's session log is played again from its text alone. The replay may not
 #      differ anywhere, and has to end with the same plant, trays, bags, money and rent.
-#   3. The simulated players of Tools/test-sim.sh play a week in the page's playtest report and
+#   3. The moments a normal week skips go as the design says: staying up too late, losing the
+#      flat, a dead plant, a light bag, a customer nobody answered, a save opened halfway
+#      through a sale.
+#   4. The simulated players of Tools/test-sim.sh play a week in the page's playtest report and
 #      in the PC's. The logs and the reports have to match, byte for byte, on the robot's logs too.
 #
 # What can differ between builds is the math library: the last digit of a log2, log10 or pow
@@ -93,6 +96,10 @@ echo
 echo "The session logs, played again:"
 SITTINGS=("$PLAYED"/*.state)
 "$PC/log-check" "${SITTINGS[@]%.state}" || FAILED=$((FAILED + 1))
+
+echo
+echo "The moments a week skips:"
+"$NODE" "$BUILD/scenarios.mjs" "$WEB" || FAILED=$((FAILED + 1))
 
 echo
 echo "The playtest report:"

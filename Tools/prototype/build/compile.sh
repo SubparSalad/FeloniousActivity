@@ -14,7 +14,7 @@ INCLUDES=(-I "$SIM/Source/FeloniousSim/Public" -I "$SIM/Tests" -I "$CORE")
 
 # Every model, which is every source file that isn't Unreal's side of the plugin.
 mapfile -t MODELS < <(find "$SIM/Source/FeloniousSim/Private" -name '*.cpp' \
-  ! -name '*DataRows.cpp' ! -name '*Component.cpp' ! -name '*Subsystem.cpp' ! -name '*Module.cpp' | sort)
+  ! -name '*Rows.cpp' ! -name '*Component.cpp' ! -name '*Subsystem.cpp' ! -name '*Module.cpp' | sort)
 mapfile -t CORE_FILES < <(find "$CORE" -name '*.cpp' ! -name NativeMain.cpp | sort)
 
 # compile_all <compiler> <folder> [more test-style source files]
