@@ -422,6 +422,28 @@ class WhatTheGameNeeds(Workshop):
         self.replace("Crafting/DT_StashRules.csv", "\nDemo,", "\nDemos,")
         self.assert_says("Data/Crafting/DT_StashRules.csv", "needs a row named Demo", count=1)
 
+    def test_new_work_that_looks_new(self):
+        stash, recipes = "Crafting/DT_StashRules.csv", "Crafting/DT_Recipes.csv"
+        for table, row, column, value, where, says in (
+                (stash, "Demo", "FreshConcealmentPercent", "100", "Demo, column FreshConcealmentPercent", "as hard to find as old work"),
+                (recipes, "Age_FloorStash", "Input1", "PryBar", "Stash_Floorboard: ", "no Build recipe takes it in and gives it back")):
+            with self.subTest(column=column, value=value):
+                path = self.root / "Data" / table
+                was = path.read_text(encoding="utf-8")
+                self.set_cell(table, row, column, value)
+                self.assert_says(f"Row {where}", says, count=1)
+                path.write_text(was, encoding="utf-8")
+
+    def test_new_work_that_never_looks_new_needs_no_aging(self):
+        self.set_cell("Crafting/DT_StashRules.csv", "Demo", "FreshDays", "0")
+        self.set_cell("Crafting/DT_StashRules.csv", "Demo", "FreshConcealmentPercent", "100")
+        result = self.run_check()
+        self.assertEqual((result.returncode, result.stderr), (0, ""), result.stdout)
+
+    def test_aging_a_stash_doesnt_count_as_building_it(self):
+        self.set_cell("Crafting/DT_Recipes.csv", "Build_FloorStash", "Output", "SmallBox")
+        self.assert_says("Row Stash_Floorboard, column Kind", "nobody could make it", count=1)
+
     def test_a_row_version_one_cant_do_without(self):
         # Nothing else in the tables points at it, and after a commit git doesn't miss it either.
         self.replace("Economy/DT_Bills.csv", "Rent,1,", "Rents,1,")

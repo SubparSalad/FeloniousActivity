@@ -14,6 +14,7 @@ Hort_Book,4,Stage3,Horticulture,Study,Book_GrowGuide,4,0.5,False,"Reading the gr
 Hort_Lesson,4,Stage3,Horticulture,Lesson,GardenClerk,40,0.1,False,
 Hort_Garden,0,Update3,Horticulture,Study,PrisonGarden,6,3,True,"The prison garden (#553)."
 Eng_Build,2,Stage2,Engineering,Recipe,Build_FloorStash,0,0.02,False,"One stash, built once."
+Eng_AgeStash,2,Stage2,Engineering,Recipe,Age_FloorStash,0,0.02,False,"Once, in the days after it's built (C17). Then it looks old and there's nothing left to do."
 Eng_WindowFoil,5,Stage3,Engineering,Recipe,Build_WindowFoil,0,0.02,False,"Put up once, and again if it comes down."
 Eng_FanBox,5,Stage3,Engineering,Recipe,Build_FanBox,0,0.02,False,"One box, built once. Its new pads are Gear.Repaired."
 Eng_Install,4,Stage3,Engineering,Event,Gear.Installed,10,0.6,False,"Fitting a lamp, fan or timer. A new event."

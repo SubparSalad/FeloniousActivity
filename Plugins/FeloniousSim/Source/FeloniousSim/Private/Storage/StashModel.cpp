@@ -12,6 +12,8 @@ namespace StashSim
 	{
 		inline constexpr double CentsPer1000USD = 100000.0;
 
+		inline constexpr double MinutesPerDay = 24.0 * 60.0;
+
 		// A thousandth of a milliliter: rounding never turns away the last bag that fits.
 		inline constexpr double RoundingLiters = 1e-6;
 
@@ -56,7 +58,7 @@ namespace StashSim
 		// Something that takes no room comes from a broken table, so it doesn't fit either.
 		bool Fits(const FStash& Stash, const FData& Data, double Liters)
 		{
-			return Liters > 0.0 && Used(Stash, Data.Rules) + Liters <= static_cast<double>(SpotOf(Stash, Data).SizeLiters) + RoundingLiters;
+			return Liters > 0.0 && Used(Stash, Data.Rules) + Liters <= static_cast<double>(Sane(Data.Spot.SizeLiters)) + RoundingLiters;
 		}
 	}
 
@@ -77,6 +79,36 @@ namespace StashSim
 		Stash.bBuilt = true;
 		Stash.Finish = Work.Finish;
 		Stash.BuiltAtMinute = Minute;
+		return EResult::Done;
+	}
+
+	float FreshLook(const FStash& Stash, const FData& Data, FMinute Minute)
+	{
+		const double FreshMinutes = static_cast<double>(Sane(Data.Rules.FreshDays)) * MinutesPerDay;
+		if (HasStash(Stash, Data) != EResult::Done || !(FreshMinutes > 0.0))
+		{
+			return 0.f;
+		}
+		const double Since = static_cast<double>(Minute) - static_cast<double>(Stash.BuiltAtMinute);
+		const double Left = std::clamp(1.0 - Since / FreshMinutes, 0.0, 1.0);
+		return static_cast<float>(Left) * (1.f - SaneUpTo(Stash.Aged, 1.f));
+	}
+
+	EResult Age(FStash& Stash, const FData& Data, const CraftSim::FCraftResult& Work, FMinute Minute)
+	{
+		if (const EResult Ready = HasStash(Stash, Data); Ready != EResult::Done)
+		{
+			return Ready;
+		}
+		if (!(Work.OutputAmount > 0.f))
+		{
+			return EResult::BuildFailed;
+		}
+		if (!(FreshLook(Stash, Data, Minute) > 0.f))
+		{
+			return EResult::LooksOld;
+		}
+		Stash.Aged = std::max(SaneUpTo(Stash.Aged, 1.f), SaneUpTo(Work.Finish, 1.f));
 		return EResult::Done;
 	}
 
@@ -163,26 +195,28 @@ namespace StashSim
 		return HasStash(Stash, Data) == EResult::Done ? static_cast<float>(Used(Stash, Data.Rules)) : 0.f;
 	}
 
-	FSpot SpotOf(const FStash& Stash, const FData& Data)
+	FSpot SpotOf(const FStash& Stash, const FData& Data, FMinute Minute)
 	{
 		FSpot Spot;
 		if (HasStash(Stash, Data) == EResult::Done)
 		{
 			Spot.SizeLiters = Sane(Data.Spot.SizeLiters);
 			Spot.SmellReductionPercent = SaneUpTo(Data.Spot.SmellReductionPercent, 100.f);
-			Spot.Concealment = SaneUpTo(Data.Spot.BestConcealment, 100.f) * SaneUpTo(Stash.Finish, 1.f);
+			// New work gives away the share of its concealment that FreshConcealmentPercent doesn't leave it.
+			const float GivenAway = FreshLook(Stash, Data, Minute) * (1.f - SaneUpTo(Data.Rules.FreshConcealmentPercent, 100.f) / 100.f);
+			Spot.Concealment = SaneUpTo(Data.Spot.BestConcealment, 100.f) * SaneUpTo(Stash.Finish, 1.f) * (1.f - GivenAway);
 		}
 		return Spot;
 	}
 
-	FFound Search(FStash& Stash, const FData& Data, CraftSim::FRandom& Random)
+	FFound Search(FStash& Stash, const FData& Data, FMinute Minute, CraftSim::FRandom& Random)
 	{
 		FFound Found;
 		if (HasStash(Stash, Data) != EResult::Done)
 		{
 			return Found;
 		}
-		Found.bFound = CraftSim::NextUnit(Random) * 100.f >= SpotOf(Stash, Data).Concealment;
+		Found.bFound = CraftSim::NextUnit(Random) * 100.f >= SpotOf(Stash, Data, Minute).Concealment;
 		if (Found.bFound)
 		{
 			Found.Bags.swap(Stash.Bags);

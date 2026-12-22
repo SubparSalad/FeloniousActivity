@@ -5,11 +5,14 @@
 // Like the other models, this file and StashModel.cpp include no Unreal headers, so the
 // automated tests in Plugins/FeloniousSim/Tests run them without the engine. Nothing
 // here is a tuning value. A spot's size, smell cut and best concealment are its row in
-// DT_Equipment, and the room that product and cash take up is in DT_StashRules.
+// DT_Equipment, and the room that product and cash take up and how long
+// new work looks new are in DT_StashRules.
 // Building one is a crafting recipe (Build_FloorStash; see Crafting/CraftModel.h).
 //
 // How a stash works, on the server:
 //   1. Build turns a finished craft into a stash. The better the finish, the better it hides.
+//      New work looks new, and that gives it away: for a few in-game days it hides worse
+//      (C17). Waiting fixes that, and so does Age, the Age_FloorStash recipe.
 //   2. PutBag, TakeBag, PutCash and TakeCash move things in and out, all or nothing. A
 //      stash that is full refuses, and nothing changes hands.
 //   3. SpotOf gives the three numbers the rest of the game reads: its size, its smell cut
@@ -35,11 +38,13 @@ namespace StashSim
 	using FCents = std::int64_t;  // whole cents, the way the cash jar counts
 	using FMinute = std::int64_t; // in-game minutes since midnight at the start of day 1
 
-	// How much room things take up: a row of DT_StashRules.
+	// How much room things take up, and how long new work looks new: a row of DT_StashRules.
 	struct FRules
 	{
 		float LitersPer100Grams = 0.f; // sealed bags, by the grams that are really in them
 		float LitersPer1000USD = 0.f;  // loose cash, in the twenties people pay with
+		float FreshDays = 0.f;         // in-game days until new work looks old by itself; 0 means it never looks new
+		float FreshConcealmentPercent = 0.f; // how much of its concealment a spot has the minute it's built
 	};
 
 	// One kind of hiding spot: three columns of its row in DT_Equipment.
@@ -72,7 +77,8 @@ namespace StashSim
 	{
 		bool bBuilt = false;
 		float Finish = 0.f;           // how well it was built, 0 to 1: CraftSim::FCraftResult::Finish
-		FMinute BuiltAtMinute = 0;
+		FMinute BuiltAtMinute = 0;    // the new look wears off from here
+		float Aged = 0.f;             // how much of the new look the player has taken off, 0 to 1
 		std::vector<FStoredBag> Bags; // in the order they went in
 		int NextBagId = 1;
 		FCents Cash = 0;
@@ -85,6 +91,7 @@ namespace StashSim
 		NotBuilt,
 		AlreadyBuilt, // one stash, built once
 		BuildFailed,  // the craft made nothing
+		LooksOld,     // there's no new look left to take off
 		Nothing,      // an empty bag, or no money
 		NotEnough,    // the jar or the stash doesn't hold that much cash
 		NoSuchBag,    // it isn't in there, or somebody else took it first
@@ -111,6 +118,14 @@ namespace StashSim
 	// The player finished building it. Work is the craft of its recipe.
 	EResult Build(FStash& Stash, const FData& Data, const CraftSim::FCraftResult& Work, FMinute Minute);
 
+	// How new the work looks: 1 the minute it's built, 0 once nothing gives it away. The game
+	// shows it (sawdust, bright screws), and offers the Age recipe while it's above 0.
+	float FreshLook(const FStash& Stash, const FData& Data, FMinute Minute);
+
+	// The player took the new look off. Work is the craft of the Age recipe, and its finish is
+	// how much came off. Doing it again only helps if it goes better than the last time.
+	EResult Age(FStash& Stash, const FData& Data, const CraftSim::FCraftResult& Work, FMinute Minute);
+
 	// Puts one sealed bag in. OutId is the bag's id in here, or 0 if it didn't go in.
 	EResult PutBag(FStash& Stash, const FData& Data, const CraftSim::FBag& Bag, int& OutId);
 
@@ -125,9 +140,10 @@ namespace StashSim
 	// How much of the stash is taken up, in liters.
 	float UsedLiters(const FStash& Stash, const FData& Data);
 
-	FSpot SpotOf(const FStash& Stash, const FData& Data);
+	// Minute is now: new work is easier to find until it looks old.
+	FSpot SpotOf(const FStash& Stash, const FData& Data, FMinute Minute);
 
-	// A searcher checks this spot. Random is the search's own stream, saved with it, so a
+	// A searcher checks this spot, at this minute. Random is the search's own stream, saved with it, so a
 	// reload can't re-roll the search. What they find is gone from the stash.
-	FFound Search(FStash& Stash, const FData& Data, CraftSim::FRandom& Random);
+	FFound Search(FStash& Stash, const FData& Data, FMinute Minute, CraftSim::FRandom& Random);
 }
