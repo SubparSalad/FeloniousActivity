@@ -429,7 +429,7 @@ namespace EconomySim
 					{
 						if (!Regulars::WillText(Economy, Setup, Order.Customer, DayOf(Economy.Minute)))
 						{
-							RemoveOrder(Economy, OrderId); // version 3: they said goodbye after this text was planned
+							RemoveOrder(Economy, OrderId); // version 3: they said goodbye, or got sick, after this text was planned
 							break;
 						}
 						Order.Status = EOrderStatus::Texted;
@@ -726,14 +726,15 @@ namespace EconomySim
 				return;
 			}
 			ProcessDueOrders(Economy, Setup, OutEvents);
+			Regulars::GetSick(Economy, Setup, OutEvents); // version 3: a bad bag catches up with somebody
 			if (Economy.Minute >= Minute)
 			{
 				return;
 			}
 
-			// Jump to the next moment anything happens: an order's next step, a reminder, midnight or the target.
+			// Jump to the next moment anything happens: an order's next step, somebody getting sick, a reminder, midnight or the target.
 			const FMinute Midnight = StartOfDay(DayOf(Economy.Minute) + 1);
-			FMinute Next = std::min(Minute, Midnight);
+			FMinute Next = Regulars::NextSickMinute(Economy, std::min(Minute, Midnight));
 			for (const FOrder& Order : Economy.Orders)
 			{
 				const FMinute Due = PendingMinute(Setup, Order);
@@ -912,6 +913,7 @@ namespace EconomySim
 		FBag Bag;
 		Bag.Grams = Sealed.TrueGrams;
 		Bag.Grade = Sealed.Quality.Grade;
+		Bag.Safety = Sealed.Quality.Safety;
 		return Bag;
 	}
 

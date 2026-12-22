@@ -5,7 +5,8 @@
 // other capitals, if Unreal met the same word spelled that way first. Comparing the
 // letters exactly would then lose a regular from a save made in the other one.
 //
-// Plain C++ with no Unreal headers, so the automated tests can run it. Private to the saving code.
+// Plain C++ with no Unreal headers, so the automated tests can run it. Used by the saving code, and by
+// Crafting/RecipeLearning.cpp for what a player knows, which a save brings back.
 
 #pragma once
 

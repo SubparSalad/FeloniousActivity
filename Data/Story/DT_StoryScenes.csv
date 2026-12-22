@@ -59,6 +59,13 @@ Plumber_Tent_01,Plumber_Tent,Text,Plumber,"two plants. look at you. that's not a
 Plumber_Tent_02,Plumber_Tent,Text,Plumber,"the tent leaks light, though. you've got a window. so does everybody across the street. buy a curtain",,,,,,,,,,,,4,
 Plumber_Test_01,Plumber_Test,Text,Plumber,she's got you testing the water now? i've got a faucet and a dream,Plumber_Test_02,,,,,,,,,Gear.Installed.Kit_pH,,4,The pH kit (idea #290). He knows it works. He'd rather not say so.
 Plumber_Test_02,Plumber_Test,Text,Plumber,...what color was it,,,,,,,,,,,,4,
+Plumber_SmellProof_01,Plumber_SmellProof,Text,Plumber,Denise sold you the shiny bags. for the tomatoes,Plumber_SmellProof_02,,,,,,,,,Gear.Installed.Bags_Mylar_50,,4,"Teaches the smell-proof bags (DT_RecipeLearning, row Mylar_Plumber). The first pack picked up. Both answers get the lesson."
+Plumber_SmellProof_02,Plumber_SmellProof,Text,Plumber,they only work closed right. you're about to close them wrong,,How do you close a bag wrong?,Plumber_SmellProof_03,Show me,Plumber_SmellProof_04,,,,,,,4,
+Plumber_SmellProof_03,Plumber_SmellProof,Text,Plumber,like a sandwich. everybody does the sandwich,Plumber_SmellProof_04,,,,,,,,,,,4,
+Plumber_SmellProof_04,Plumber_SmellProof,Text,Plumber,close one. now smell it,,I smell it,Plumber_SmellProof_05,Nothing,Plumber_SmellProof_06,,,,,,,4,
+Plumber_SmellProof_05,Plumber_SmellProof,Text,Plumber,then it's a sandwich. again. slower,Plumber_SmellProof_06,,,,,,,,,,,4,
+Plumber_SmellProof_06,Plumber_SmellProof,Text,Plumber,there. now it's a bag,Plumber_SmellProof_07,,,,,,,Contact.Plumber.SmellProofBags,,,,4,The recipe is learned here.
+Plumber_SmellProof_07,Plumber_SmellProof,Text,Plumber,"so that's one more thing i know about you, student. i keep a list",,,,,,,,,,,,4,"What somebody teaches you, they know about you."
 Denise_Offer_01,Denise_Offer,Text,GardenClerk,That's enough boxes that I know your apartment number by heart. Regulars can ask me things.,Denise_Offer_02,,,,,,,,,Contact.GardenClerk.Met,,4,The third gear order. In the demo an order counts as one of the visits DT_Contacts asks for.
 Denise_Offer_02,Denise_Offer,Text,GardenClerk,"I give a lesson over the phone, for {LessonPrice}. You hold it up to the leaf. I tell you what the leaf is saying.",,(Pay {LessonPrice}),Denise_Offer_03,Not right now,Denise_Offer_04,,,,,,,4,
 Denise_Offer_03,Denise_Offer,Text,GardenClerk,Good. First thing. Stop looking at the leaves and look at the soil. The leaves are old news.,Denise_Offer_05,,,,,,,Contact.GardenClerk.Lesson,,,,4,The economy checks the cash and the skill gets the lesson (Hort_Lesson in DT_SkillXp).

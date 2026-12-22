@@ -28,6 +28,7 @@ int main(int, char** Args)
 			Pot.LampBurnDistanceCm = 25.f;
 			Pot.LampHeightAboveSoilCm = 90.f;
 			Pot.bLampOn = true;
+			SaveSim::FGrowRoomSave Closet{ "Demo", PlantSim::NewGrowRoom(T.RoomRules, T.GrowProblems) };
 			SaveSim::FBatchSave Tray;
 			SaveSim::FHeatSave Home;
 			Home.RulesRow = "Demo";
@@ -49,6 +50,7 @@ int main(int, char** Args)
 					if (Pick(Rng, 3) != 0)
 					{
 						EconomySim::FBag Bag;
+						Bag.Safety = Pick(Rng, 3) == 0 ? 30.f : 100.f;
 						Bag.Grams = Setup.PackageSizes[static_cast<std::size_t>(Order.Package)].Grams + 0.1f * static_cast<float>(Pick(Rng, 5));
 						if (EconomySim::OfferBag(Economy, Setup, Order.Id, Bag, Events) == EconomySim::EOfferResult::Sold)
 						{
@@ -67,13 +69,30 @@ int main(int, char** Args)
 					const PlantSim::FRules& Rules = T.Plants.RulesRow(Pot.RulesRow);
 					const PlantSim::FStrain& Strain = T.Plants.Strain(Pot.StrainRow);
 					if (Pot.Plant.Water < 0.35f) { PlantSim::Water(Pot.Plant, Rules, 0.8f); }
-					PlantSim::AdvanceGameHour(Pot.Plant, Strain, Rules, PlantSim::LightAtCanopy({ 1.f, 60.f, 25.f }, true, 60.f));
+					if (bRemembering) // the later runs grow in a closet with air, mold and pests
+					{
+						PlantSim::FRoomGear Gear;
+						Gear.LampWatts = 75.f;
+						Gear.bLampOn = true;
+						PlantSim::FRoomPot InRoom;
+						InRoom.Plant = &Pot.Plant;
+						InRoom.Troubles = &Pot.Troubles;
+						InRoom.Strain = &Strain;
+						InRoom.Light = PlantSim::LightAtCanopy({ 1.f, 60.f, 25.f }, true, 60.f);
+						PlantSim::AdvanceGrowRoom(Closet.Room, &InRoom, 1, Gear, Rules, T.RoomRules, T.GrowProblems);
+						if (Hour == 100) { PlantSim::UseRemedy(T.Rooms.Remedy("StickyTraps"), Closet.Room, &Pot.Plant, &Pot.Troubles, T.RoomRules, T.GrowProblems); }
+					}
+					else
+					{
+						PlantSim::AdvanceGameHour(Pot.Plant, Strain, Rules, PlantSim::LightAtCanopy({ 1.f, 60.f, 25.f }, true, 60.f));
+					}
 					if (Pot.Plant.Stage == PlantSim::EStage::Ripe)
 					{
 						Tray.RulesRow = Pot.RulesRow;
 						Tray.bHasBatch = PlantSim::Harvest(Pot.Plant, Strain, Rules, 0.9f, Tray.Batch);
 						Pot.bHasPlant = false;
 						Pot.Plant = PlantSim::FPlant();
+						Pot.Troubles = PlantSim::FPlantTroubles();
 					}
 				}
 				else if (Tray.bHasBatch)
@@ -96,6 +115,7 @@ int main(int, char** Args)
 					All[{ SaveSim::Section::Clock, "" }] = SaveSim::WriteClock({ Economy.Minute });
 					All[{ SaveSim::Section::Plant, "Pot1" }] = SaveSim::WritePlant(Pot);
 					All[{ SaveSim::Section::Batch, "Tray1" }] = SaveSim::WriteBatch(Tray);
+					if (bRemembering) { All[{ SaveSim::Section::GrowRoom, SaveSim::DemoGrowRoomSaveKey }] = SaveSim::WriteGrowRoom(Closet); }
 					All[{ SaveSim::Section::Product, "Product1" }] = SaveSim::WriteProduct({ "Hallway Haze", "ShortNotice" });
 					All[{ SaveSim::Section::Supplies, "" }] = SaveSim::WriteSupplies(Supplies);
 					All[{ SaveSim::Section::Bags, "Shelf" }] = SaveSim::WriteBags(Shelf);

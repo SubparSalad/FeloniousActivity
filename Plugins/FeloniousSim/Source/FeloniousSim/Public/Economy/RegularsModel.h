@@ -45,7 +45,7 @@ namespace EconomySim
 		PriceAboveUsual, // they paid more per gram than last time
 		GaveCredit,      // you let them pay later
 		RefusedCredit,   // you said no to credit
-		SoldBadBatch,    // product that made them sick (version 4: nothing raises it yet)
+		SoldBadBatch,    // product that made them sick (SickBelowSafety)
 		SlowReply,       // you answered their text long after it came
 		NoReply,         // you never answered their text
 		SentAway,        // you closed the door on them without selling, or left them standing there until they went
@@ -101,6 +101,9 @@ namespace EconomySim
 		float CreditFromTrust = 100.f;    // they only ask for credit at this trust or above
 		float WaryBelowStart = 100.f;     // their lines turn wary this far below their StartingTrust...
 		float LoyalAboveStart = 100.f;    // ...and loyal this far above it (100: never)
+		float SickBelowSafety = 0.f;      // a bag with a Safety score below this makes whoever buys it sick (0: never)...
+		int SickAfterHours = 0;           // ...this many hours after the sale. They text about it...
+		int SickDays = 0;                 // ...and order nothing until this many days later
 	};
 
 	// How a regular feels about you, for their lines: Wary well below the trust they
@@ -157,6 +160,8 @@ namespace EconomySim
 		bool bAskedCreditThisWeek = false; // they ask for credit at most once between paydays
 		bool bIntroduced = true;         // false for a friend nobody has sent yet
 		int IntroducedDay = 0;           // a sent friend's first text comes on this day or later
+		FMinute SickMinute = 0;          // when a bag you sold them is going to make them sick (0: none will)
+		int WellDay = 0;                 // they got sick: no orders before this day
 	};
 
 	// How vivid a memory is now: Strength halving every HalfLifeDays.
