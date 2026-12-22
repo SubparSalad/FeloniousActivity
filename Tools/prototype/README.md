@@ -12,7 +12,7 @@ This page is for whoever builds it. It fixes how the three parts fit, so they ca
 | The screens | `web/` | The touch page: plain HTML, CSS and JavaScript modules, no bundler, no image files. It draws what the core says and sends what the player does. It never changes a number itself. |
 | The build and its test | `build/` | The scripts that compile the core for the browser and check that the browser build and the native build give the same answers. |
 
-Numbers that the game's own tables don't hold yet (how fast the can pours, how far the lamp's chain travels) are in [tuning.csv](tuning.csv), never in code. Each row says where the number came from.
+Numbers that the game's own tables don't hold yet (how fast the can pours, how far the lamp's chain travels) are in [tuning.csv](tuning.csv), never in code. Each row says where the number came from. [names.csv](names.csv) holds the stash jar's name and the names **Suggest** can offer. The core reads both, beside `Data/`, when it starts.
 
 ## One entry point
 
@@ -34,10 +34,10 @@ One line of text goes in, one line of JSON comes out. The answer stays valid unt
 | `new <seed> <tester>` | Starts day 1 and a new sitting's log. `seed` is a whole number; the same seed plays the same week. `tester` is a label such as `P1`, letters and digits only, never a name. Answers with a [reply](#the-reply). |
 | `resume <save>` | Continues from a save made by `save`, and starts a new sitting's log. A reply. |
 | `tick <ms>` | Real milliseconds since the last tick. A reply. |
-| `view` | The [view](#the-view) alone, changing nothing. |
-| `save` | `{"save":"..."}`: the newest save as text, or `""` before the first one. |
+| `view` | The whole [view](#the-view), changing nothing. |
+| `save` | `{"save":"..."}`: the game as it is right now, as one word of plain text, or `""` before `new`. |
 | `log` | `{"log":"..."}`: this sitting's [session log](../../docs/playtest/session-log.md). |
-| `state` | `{"state":["..."]}`: the save sections as hexadecimal, for the test that replays the log. |
+| `state` | `{"state":{"Plant:Pot1":"...","Batch:Tray1":"...","Money":"...","Bags:Shelf":"..."}}`: the save sections the session log starts from, as hexadecimal, for the test that replays the log. Compare them right after a `wake`, where the log's last line is the game's last minute. `Orders` holds a running sum that a replay adds up in bigger steps, so its last digit may differ. |
 | `truth` | The numbers the player isn't shown (true bag weights, the plant's water and health), for a designer's readout and for the test. |
 
 ### Time
@@ -54,7 +54,7 @@ Game minutes only pass while the [phase](#the-view) is `awake`. `sleep` runs the
 
 - `ok` is false when the core refused the command. Then nothing changed, and `why` holds a [reason](#reasons).
 - `cues` are things that happened just now and won't be said again: a buzz, a knock, a line somebody says. Oldest first.
-- `view` is everything the screens draw from, after the command.
+- `view` is what the screens draw from, after the command. On this line it holds only the parts that changed since the last reply, because the phone's texts alone can be longer than everything else together. `core.js` puts the parts back into one whole view, so the screens never see the difference.
 
 The page never keeps its own copy of the game. After every reply it draws the view it was given.
 
@@ -76,12 +76,12 @@ Every action is one line. Words are separated by single spaces.
 | `trim <clean> <of>` | The mini-game ended with this many clean cuts out of `TrimCuts`. The buds land in a new tray on the table. | `NotTrimming`, `BadNumber`, `TooFast` |
 | `trim cancel` | Put the scissors down. The plant stays. | `NotTrimming` |
 | `clear` | Pull a dead plant out of the pot. | `NotDead` |
-| `stash` | Carry the stash jar from the closet shelf to the table. | `NoStash` |
+| `stash` | Carry the stash jar from the closet shelf to the table. What the player thinks of it comes back as a `Say` cue. | `NoStash` |
 | `phone` | Pick the phone up. It stops buzzing. | |
 | `read <contact>` | Open that thread. Its texts count as read. `contact` is the character's row name, such as `Lenny`. | `NoSuchThread` |
 | `accept <order>` | Say yes to an order text. | `NoSuchOrder`, `NothingToSell` |
 | `decline <order>` | Say no. | `NoSuchOrder` |
-| `price <cents>` | Set your price per gram. The answer holds the price the rules allowed. | `BadNumber` |
+| `price <cents>` | Set your price per gram. It lands on the nearest `PriceStepCents` inside the rules' limits. | `BadNumber` |
 | `tray <key>` | Weigh from this tray. | `NoSuchTray`, `TrayInCloset`, `PanNotEmpty` |
 | `size <package>` | Make this bag size, such as `Eighth`. | `NoSuchSize` |
 | `add <grab>` | Drop a `handful`, `pinch` or `crumb` from the tray onto the pan. | `NothingToWeigh`, `TrayEmpty`, `NoSuchGrab` |
@@ -91,14 +91,14 @@ Every action is one line. Words are separated by single spaces.
 | `suggest` | Ask for an invented name to put in the box. It comes back as a cue. | `NotNaming` |
 | `door open` | Open the door as far as the chain. | |
 | `door close` | Close it. Somebody still waiting for a bag is sent away. | |
-| `offer <bag>` | Hand this bag through the gap. `bag` is the number on its label. | `DoorShut`, `NobodyThere`, `NoSuchBag`, `BagTooLight` |
+| `offer <bag>` | Hand this bag through the gap. `bag` is the number on its label. | `DoorShut`, `NobodyThere`, `AnswerFirst`, `NoSuchBag`, `BagTooLight` |
 | `hold` | In a haggle: hold your price. | `NotHaggling` |
 | `middle` | In a haggle: meet in the middle. | `NotHaggling` |
 | `count` | Count the jar. The total comes back as a cue. | |
 | `sleep` | Lie down. The night passes, the game saves, and the phase becomes `summary`. | |
 | `wake` | Leave the summary. The next morning starts. | `NotAsleep` |
 
-While the naming box or the trimming is open, every other action is refused with `NameFirst` or `TrimFirst`. Before `new` or `resume` everything is refused with `NotStarted`, and outside the `awake` phase with `NotAwake`.
+While the naming box or the trimming is open, every other action is refused with `NameFirst` or `TrimFirst`, and the clock keeps running, so the page keeps calling `tick`. Before `new` or `resume` everything is refused with `NotStarted`, and outside the `awake` phase with `NotAwake`.
 
 **Who times a hold.** The page times the gesture, the core owns the amount. For pouring the page reports time as it passes and the core turns it into water. Sealing, sleeping and counting are safety holds: the page runs the hold (`HoldSealMs`, `HoldSleepMs`, `HoldCountMs`) and then sends the one line.
 
@@ -152,11 +152,11 @@ While the naming box or the trimming is open, every other action is refused with
 | `scale` | `reading` is what the display shows: the true weight on the pan, rounded to the scale's step by the core. `exact` is true while the reading equals the target. |
 | `bags` | Sealed bags on the table. A label has the product and the size, never the weight and never whether it came out light. |
 | `orders` | Open orders, oldest first. `status` is `Texted`, `Accepted`, `AtDoor` or `Haggling`. |
-| `phone` | `lit` means an unread text that nobody has picked the phone up for. An entry's `order` card keeps its last `status` after the order ends: `Accepted`, `Declined`, `Missed`, `Sold`, `WalkedAway`, `GaveUp` or `SentAway`. Threads are newest first; entries are oldest first. |
-| `door` | Through a shut door there is only the knock. `caller` is filled in while the door is open and somebody is there: `{ "customer", "order", "package", "status", "firstVisit", "askCents", "offerCents", "middleCents" }`, the three prices only while haggling. `behind` counts who waits in the hallway behind them. |
+| `phone` | `lit` means an unread text that nobody has picked the phone up for. An entry's `order` card keeps its last `status` after the order ends: `Declined`, `Missed`, `Sold`, `WalkedAway`, `GaveUp` or `SentAway`. Its `bagPriceCents` is what that bag costs at your price now while the order is open, and what was paid once it is sold. Threads are newest first; entries are oldest first. |
+| `door` | Through a shut door there is only the knock. `caller` is filled in while the door is open and somebody is there: `{ "customer", "order", "package", "status", "firstVisit", "bagPriceCents", "askCents", "offerCents", "middleCents" }`, the last three only while haggling. `behind` counts who waits in the hallway behind them. |
 | `mattress` | `prompt` is `SleepUntilMorning` before night and `Sleep` after. `lit` is the beam of light that says nothing is left to do. `coming` is the next accepted order still to arrive, `{ "customer", "visitMinute" }`. |
 | `can` | For each action, an empty text when it would work now, or the reason it wouldn't, for greyed prompts. |
-| `summary` | Filled in the `summary` phase: `{ "day", "weekday", "passedOut", "moneyLine", "plantLine", "moneyInCents", "moneyOutCents", "cashCents", "bagsSold", "gramsSold", "bagsOnTable", "gramsOnTrays", "ordersTexted", "customersLost", "rentCents", "daysUntilRent", "rentWeekday", "saved" }`. The two lines are [lines](#lines); `plantLine` is null on a day the plant is fine. |
+| `summary` | Filled in the `summary` phase: `{ "day", "weekday", "passedOut", "moneyLine", "plantLine", "moneyInCents", "moneyOutCents", "cashCents", "bagsSold", "gramsSold", "bagsOnTable", "gramsOnTrays", "ordersTexted", "customersLost", "rentCents", "daysUntilRent", "rentWeekday", "saved" }`. The two lines are [lines](#lines). `plantLine` is null on a day the plant is fine, and `moneyLine` is null when the plant line has already said it all. |
 | `ending` | Filled in the `evicted` phase: `{ "line", "day" }`. |
 | `saves` | Counts the save actions written so far. When it changes, there is a newer `save`. |
 
@@ -175,11 +175,13 @@ A value is one of `{ "cents" }`, `{ "minute" }`, `{ "weekday" }`, `{ "package" }
 
 ### Cues
 
+A cue is an object: its type under `cue`, and what it carries beside it, such as `{ "cue": "PhoneBuzz", "contact": "Lenny", "again": false }`.
+
 | Cue | Carries | When |
 | --- | --- | --- |
-| `PhoneBuzz` | `contact`, `again` | A text arrived, or an unread one buzzes again. |
+| `PhoneBuzz` | `contact`, `again` | A text arrived, or an unread one buzzes again. The answer to a `decline` comes already read, without a buzz: the player is looking at that thread. |
 | `Knock` | `knock`, `again` | Somebody knocks on the shut door. `knock` is a `DT_SoundCaptions` row, such as `Knock_Lenny`. |
-| `Say` | `line`, `where` | Somebody says a line now. `where` is `door`, `thought` or `prompt`. |
+| `Say` | `line`, `where` | Somebody says a line now. `where` is `door`, or `thought` for the player's own. |
 | `Chain` | | The door opened to the chain. |
 | `CallerLeft` | `customer`, `how` | The person at the door went: `Sold`, `WalkedAway`, `GaveUp` or `SentAway`. |
 | `Cash` | `cents` | Cash came through the gap into the jar. |
@@ -191,13 +193,13 @@ A value is one of `{ "cents" }`, `{ "minute" }`, `{ "weekday" }`, `{ "package" }
 | `BagSealed` | `number` | A bag was sealed. |
 | `NameSuggested` | `text` | An invented name for the box. |
 | `Nudge` | `step` | The room asks for attention: `OpenCloset`, `FillPot`, `PlantSeed`, `FirstWatering`, `SkipQuiet` or `GoToBed`. The last two are a yawn. |
-| `Saved` | | A save was written. |
+| `Saved` | | The night's save. Every smaller one only moves the view's `saves`. |
 
 Sounds for the player's own actions (the soil pouring, the snip) need no cue: the page sent the command and saw `ok`.
 
 ### Reasons
 
-`NotStarted`, `NotAwake`, `NotAsleep`, `Unknown`, `BadNumber`, `NameFirst`, `TrimFirst`, `HasSoil`, `NeedsSoil`, `AlreadyPlanted`, `NoSeeds`, `NothingPlanted`, `NothingToCut`, `NotTrimming`, `TooFast`, `NotDead`, `NoStash`, `NoSuchThread`, `NoSuchOrder`, `NothingToSell`, `NoSuchTray`, `TrayInCloset`, `PanNotEmpty`, `NoSuchSize`, `NoSuchGrab`, `NothingToWeigh`, `TrayEmpty`, `PanEmpty`, `NoBaggies`, `NotNaming`, `NameEmpty`, `NameTooLong`, `NameRefused`, `DoorShut`, `NobodyThere`, `NoSuchBag`, `BagTooLight`, `NotHaggling`.
+`NotStarted`, `NotAwake`, `NotAsleep`, `Unknown`, `BadNumber`, `NameFirst`, `TrimFirst`, `HasSoil`, `NeedsSoil`, `AlreadyPlanted`, `NoSeeds`, `NothingPlanted`, `NothingToCut`, `NotTrimming`, `TooFast`, `NotDead`, `NoStash`, `NoSuchThread`, `NoSuchOrder`, `NothingToSell`, `NoSuchTray`, `TrayInCloset`, `PanNotEmpty`, `NoSuchSize`, `NoSuchGrab`, `NothingToWeigh`, `TrayEmpty`, `PanEmpty`, `NoBaggies`, `NotNaming`, `NameEmpty`, `NameTooLong`, `NameRefused`, `DoorShut`, `NobodyThere`, `AnswerFirst`, `NoSuchBag`, `BagTooLight`, `NotHaggling`, and for a save that can't be read `BadSave` or `NewerSave`.
 
 ## Rules
 
@@ -209,6 +211,7 @@ Sounds for the player's own actions (the soil pouring, the snip) need no cue: th
   "msPerGameMinute": 625, "wakeUpHour": 7, "nightStartHour": 22, "startWeekday": 0,
   "tuning": { "PourSliceMaxMs": 250, "LampMinCm": 25, "LampMaxCm": 140, ... },
   "lamp": { "bestGapCm": 40, "burnGapCm": 25 },
+  "water": { "comfortMin": 0.3, "comfortMax": 0.75 },
   "scale": { "stepGrams": 0.1 },
   "price": { "minCents": 400, "maxCents": 3000, "startCents": 1000 },
   "packages": [ { "row": "Gram", "displayName": "a gram", "grams": 1, "streetCents": 1200,
@@ -217,6 +220,7 @@ Sounds for the player's own actions (the soil pouring, the snip) need no cue: th
                 { "row": "Pruitt", "contactName": "MGMT", "displayName": "Mr. Pruitt", "knock": "" }, ... ],
   "captions": { "PhoneBuzz": "[Phone buzzes]", "Knock_Lenny": "[Knock knock. Knock.]", ... },
   "note": { "row": "Pruitt_Welcome_01", ... },
+  "stashNote": { "row": "Player_Inspect_StashJar_01", ... },
   "namePrompt": { "row": "Narrator_NamePrompt_01", ... },
   "nameRefused": { "row": "Narrator_NameRefused_01", ... }
 }
@@ -232,7 +236,8 @@ The page imports one file and never touches the compiled module:
 import { loadCore } from './core.js';
 
 const core = await loadCore();   // WebAssembly, or the JavaScript build where that is refused
-core.engine                      // "wasm" or "js"
+core.engine                      // "wasm" or "js"; loadCore({ engine: 'js' }) asks for one of them
+core.storageLasts                // false where the browser keeps nothing once the page closes
 core.rules                       // the Rules object above
 core.hasSave()                   // is there a game to continue on this device?
 core.newGame({ seed, tester })   // a reply
@@ -246,8 +251,8 @@ core.dayText(minute)             // "Thursday · Day 4"
 core.moneyText(cents)            // "$160.00"
 core.truth()                     // the hidden numbers, for a designer's readout
 core.log()                       // this sitting's session log
-core.logs()                      // every sitting kept on this device
-core.report(ids)                 // a promise of the replay report's text
+core.logs()                      // every sitting kept on this device: { id, tester, started, day, realMinutes, text }
+core.report(ids)                 // a promise of the replay report's text, for these ids or for all of them
 core.exportSave()                // the save as text, to move a game by hand
 core.importSave(text)            // a reply
 core.forget()                    // removes the save and the logs from this device
