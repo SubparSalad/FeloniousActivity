@@ -1,0 +1,601 @@
+// Plays the moments a normal week skips, through core.js as the page does, and checks
+// what the player would see: staying up too late, losing the flat, a dead plant, a bag
+// that came out light, a customer nobody answered, a save opened halfway through a sale.
+//
+// Tools/test-prototype.sh runs it. By hand, on a folder made by Tools/build-prototype.sh:
+//   node Tools/prototype/build/scenarios.mjs Saved/Prototype/web [wasm or js] [part of a name]
+
+import { pathToFileURL } from 'node:url';
+import { resolve } from 'node:path';
+
+const folder = resolve(process.argv[2] || 'Saved/Prototype/web');
+const { loadCore } = await import(pathToFileURL(`${folder}/core.js`));
+const core = await loadCore({ engine: process.argv[3] });
+
+// ---- A pair of hands
+
+let view = {};
+let heard = []; // every cue since the last forget()
+
+const check = (true_, what) => { if (!true_) throw new Error(what); };
+const same = (got, wanted, what) => check(JSON.stringify(got) === JSON.stringify(wanted), `${what}: ${JSON.stringify(got)}, not ${JSON.stringify(wanted)}`);
+const take = (reply) => { view = reply.view; heard.push(...reply.cues); return reply; };
+const forget = () => { heard = []; };
+const cues = (name) => heard.filter((cue) => cue.cue === name);
+const said = (situation) => cues('Say').some((cue) => cue.line.row.includes(`_${situation}_`));
+const texted = (contact, situation) => view.phone.threads.some((t) => t.contact === contact && t.entries.some((e) => e.line.row.includes(`_${situation}_`)));
+
+function start(seed = 7) {
+  forget();
+  take(core.newGame({ seed, tester: 'P1' }));
+}
+function send(command) {
+  const reply = take(core.send(command));
+  check(reply.ok, `"${command}" was refused: ${reply.why}`);
+  return reply;
+}
+function refused(command, why) {
+  const before = core.exportSave();
+  const reply = take(core.send(command));
+  same(reply.why, why, `"${command}" should be refused`);
+  if (why !== 'BagTooLight') same(core.exportSave() === before, true, `"${command}" was refused, so nothing should have changed`);
+}
+const wait = (ms) => { for (let left = ms; left > 0; left -= 100) take(core.tick(Math.min(100, left))); };
+function until(done, what, mostSeconds = 2400) {
+  for (let i = 0; i < mostSeconds; i += 1) {
+    if (done()) return;
+    take(core.tick(1000));
+  }
+  throw new Error(`waited ${mostSeconds} seconds for ${what}`);
+}
+const hour = () => view.clock.hour + view.clock.minuteOfHour / 60;
+const untilHour = (wanted) => until(() => hour() >= wanted, `${wanted}:00`);
+function nextDay() { send('sleep'); if (view.phase === 'summary') send('wake'); }
+
+const pour = (seconds) => { for (let i = 0; i < seconds * 4; i += 1) { send('pour 250'); take(core.tick(250)); } send('pour end'); };
+function plant() { for (const command of ['closet', 'soil', 'seed']) send(command); pour(1.2); send(`lamp ${core.rules.lamp.bestGapCm}`); send('lamp end'); }
+// Fills the pan until the display reads the wanted weight, as a careful player does.
+function weigh(size, grams = 0) {
+  send(`size ${size}`);
+  const wanted = grams || view.scale.targetGrams;
+  for (let i = 0; i < 400; i += 1) {
+    const short = wanted - view.scale.reading;
+    if (Math.abs(short) < core.rules.scale.stepGrams / 2) return;
+    const grab = Math.abs(short) > 2 ? 'handful' : Math.abs(short) > 0.45 ? 'pinch' : 'crumb';
+    send(`${short > 0 ? 'add' : 'take'} ${grab}`);
+  }
+  throw new Error(`the scale never read ${wanted} g`);
+}
+const newestBag = () => view.bags[view.bags.length - 1].number;
+// A day-one player with a stash, a first order and whatever bag was asked for.
+function firstOrder(seed = 7) {
+  start(seed);
+  send('closet');
+  send('stash');
+  until(() => view.orders.length > 0, 'the first order');
+  return view.orders[0];
+}
+function meetFirst(seed = 7) {
+  const order = firstOrder(seed);
+  send(`accept ${order.id}`);
+  weigh(order.package);
+  send('seal');
+  until(() => view.door.knocking, 'the knock');
+  send('door open');
+  same(view.door.caller.customer, order.customer, 'who is at the door');
+  return order;
+}
+// Sells the first customer a bag that weighs this share of what it says, at the lowest price.
+function sellOddBag(share) {
+  const order = firstOrder();
+  send(`accept ${order.id}`);
+  send(`price ${core.rules.price.minCents}`);
+  weigh(order.package, core.rules.packages.find((p) => p.row === order.package).grams * share);
+  send('seal');
+  until(() => view.door.knocking, 'the knock');
+  send('door open');
+  forget();
+  send(`offer ${newestBag()}`);
+  same(cues('Cash').length, 1, 'money changed hands');
+  return order.customer;
+}
+
+// ---- What can happen
+
+const scenarios = {
+  'Nobody opens the closet: the door creaks, and the night says so'() {
+    start();
+    wait(core.rules.tuning.NudgeClosetSeconds * 1000 - 1000);
+    same(cues('Nudge').length, 0, 'nudges before their time');
+    wait(1500);
+    same(cues('Nudge').map((cue) => cue.step), ['OpenCloset'], 'the nudge');
+    send('sleep');
+    same(view.summary.plantLine.row, 'Narrator_Summary_NothingPlanted_01', 'the plant line');
+    same(view.summary.moneyLine, null, 'the money line');
+  },
+
+  'Staying up until 2 in the morning ends the day on the floor'() {
+    start();
+    plant();
+    until(() => view.phase !== 'awake', 'the end of the night');
+    same([view.phase, view.summary.passedOut, view.summary.day], ['summary', true, 1], 'the summary');
+    check(view.summary.moneyLine.row.includes('Summary_PassedOut'), 'the money line is about passing out');
+    send('wake');
+    same([view.clock.day, view.clock.hour, view.clock.minuteOfHour], [2, core.rules.wakeUpHour, 0], 'the morning after');
+  },
+
+  'With product to sell, the yawn waits until nobody else will text today'() {
+    // Three first days of turning everybody down: a text can come right up to the first knocks.
+    for (let seed = 1; seed <= 3; seed += 1) {
+      start(seed);
+      plant();
+      const yawns = () => cues('Nudge').filter((cue) => cue.step === 'SkipQuiet').length;
+      let texts = 0;
+      while (hour() < core.rules.visitFirstHour) {
+        take(core.tick(1000));
+        for (const order of view.orders.filter((o) => o.status === 'Texted')) { send(`decline ${order.id}`); texts += 1; }
+        if (view.phone.unread > 0) send('phone');
+        for (const thread of view.phone.threads) if (thread.unread > 0) send(`read ${thread.contact}`);
+        if (hour() < core.rules.visitFirstHour) same([yawns(), view.mattress.lit], [0, false], `sent to bed at ${view.clock.hour}:00 with ${texts} texts so far`);
+      }
+      check(texts > 0, 'somebody texted before the evening');
+      wait((core.rules.tuning.NudgeQuietSeconds + 1) * 1000);
+      same([yawns(), view.mattress.lit], [1, true], 'the yawn and the light once the evening is quiet');
+    }
+  },
+
+  'With nothing left to sell, the yawn comes after a quiet stretch'() {
+    // The stash jar holds 8 g, so a first quarter leaves less than anybody orders.
+    let seed = 1;
+    while (firstOrder(seed).package !== 'Quarter') { seed += 1; check(seed < 40, 'nobody wanted a quarter'); }
+    plant();
+    send(`accept ${view.orders[0].id}`);
+    send(`price ${core.rules.price.minCents}`);
+    weigh('Quarter');
+    send('seal');
+    until(() => view.door.knocking, 'the knock');
+    send('door open');
+    send(`offer ${newestBag()}`);
+    same([view.bags.length, cues('Cash').length], [0, 1], 'the quarter is sold');
+    forget();
+    send('sleep');
+    send('wake');
+    for (const thread of view.phone.threads) if (thread.unread > 0) send(`read ${thread.contact}`);
+    // Standing in front of the plant, which the page reports as a look every so often, is still a quiet stretch.
+    const looks = core.rules.tuning.LookAgainSeconds;
+    for (let second = 1; second < core.rules.tuning.NudgeQuietSeconds; second += 1) {
+      wait(1000);
+      if (second % looks === 0) send('look');
+      if (second === 5) for (const command of ['phone', 'count']) send(command);
+    }
+    same(cues('Nudge').length, 0, 'nudges before their time');
+    wait(1000);
+    same([cues('Nudge').map((cue) => cue.step), view.mattress.lit], [['SkipQuiet'], true], 'the yawn and the light');
+    forget();
+    wait(30000);
+    same([cues('Nudge').length, view.mattress.lit], [0, true], 'one yawn, and the light stays');
+    // The gram left in the jar sells to nobody, so a text can only be turned down.
+    for (let day = 2; day < 5 && !view.orders.length; day += 1) { untilHour(core.rules.visitFirstHour); if (!view.orders.length) nextDay(); }
+    until(() => view.orders.length > 0, 'the next text');
+    same(view.mattress.lit, false, 'the light while a text waits for an answer');
+    refused(`accept ${view.orders[0].id}`, 'NothingToSell');
+    send(`decline ${view.orders[0].id}`);
+  },
+
+  'Rent day without the rent ends the run, and Continue is gone'() {
+    start();
+    let days = 0;
+    while (view.phase !== 'evicted') { nextDay(); days += 1; check(days < 10, 'nobody was evicted in ten days'); }
+    check(view.ending.line && view.summary, 'the ending says something and the last day is counted');
+    same(core.hasSave(), false, 'a run that ended can be continued');
+    same(core.send('door open').why, 'NotAwake', 'opening the door after the end');
+    start();
+    same([view.phase, view.clock.day], ['awake', 1], 'a new run after an eviction');
+  },
+
+  'Nobody opens the door: the customer texts, and the card says so'() {
+    const order = firstOrder();
+    send(`accept ${order.id}`);
+    until(() => view.door.knocking, 'the knock');
+    forget();
+    until(() => !view.door.knocking, 'the customer to give up');
+    check(texted(order.customer, 'NoAnswer'), 'a text about nobody answering');
+    same(cues('CallerLeft').length, 0, 'nobody saw them leave');
+    const card = view.phone.threads.find((t) => t.contact === order.customer).entries[0].order;
+    same(card.status, 'GaveUp', 'the order card');
+    send('sleep');
+    same(view.summary.customersLost, 1, 'customers lost');
+  },
+
+  'Sleeping through a visit you said yes to loses the customer'() {
+    const order = firstOrder();
+    send(`accept ${order.id}`);
+    same(view.mattress.coming.customer, order.customer, 'who the bed warns about');
+    send('sleep');
+    same(view.summary.customersLost, 1, 'customers lost');
+    forget();
+    send('wake');
+    check(view.phone.unread > 0 && cues('PhoneBuzz').length === 1, 'the phone buzzes with their text in the morning');
+  },
+
+  'Shutting the door on a customer sends them away'() {
+    const order = meetFirst();
+    forget();
+    send('door close');
+    same(cues('CallerLeft').map((cue) => cue.how), ['SentAway'], 'how they left');
+    check(!texted(order.customer, 'NoAnswer'), 'they were seen, so no text about nobody answering');
+    same([view.door.caller, view.bags.length], [null, 1], 'the door and the bag');
+  },
+
+  'A bag that is far too small is handed back'() {
+    const order = firstOrder();
+    send(`accept ${order.id}`);
+    weigh('Gram');
+    send('seal');
+    until(() => view.door.knocking, 'the knock');
+    refused(`offer ${newestBag()}`, 'DoorShut');
+    send('door open');
+    refused('offer 99', 'NoSuchBag');
+    refused(`offer ${newestBag()}`, 'BagTooLight');
+    same([view.door.caller.customer, view.bags.length], [order.customer, 1], 'the customer waits and the bag is still yours');
+  },
+
+  'Lenny grumbles about a light bag at the door, and the night remembers it'() {
+    sellOddBag(0.93);
+    check(said('LightBag'), 'a grumble at the door');
+    send('sleep');
+    check(view.summary.moneyLine.row.includes('Shorted'), 'the money line is about shorting somebody');
+  },
+
+  'Lenny texts about a generous bag once he has weighed it at home'() {
+    const contact = sellOddBag(1.12);
+    check(!texted(contact, 'HeavyBag'), 'nothing yet: he is on the stairs');
+    wait((core.rules.tuning.BagTextDelayGameMinutes + 1) * core.rules.msPerGameMinute);
+    check(texted(contact, 'HeavyBag'), 'a text about the heavy bag');
+    send('sleep');
+    check(!view.summary.moneyLine.row.includes('Shorted'), 'nobody was shorted');
+  },
+
+  'A price nobody would pay ends in a haggle or a walk away, never a sale at that price'() {
+    let haggles = 0;
+    let walks = 0;
+    for (let seed = 1; seed <= 12; seed += 1) {
+      const order = firstOrder(seed);
+      send(`accept ${order.id}`);
+      send(`price ${core.rules.price.maxCents}`);
+      weigh(order.package);
+      send('seal');
+      until(() => view.door.knocking, 'the knock');
+      send('door open');
+      const before = view.jar.cents;
+      send(`offer ${newestBag()}`);
+      if (view.door.caller && view.door.caller.status === 'Haggling') {
+        haggles += 1;
+        refused(`offer ${newestBag()}`, 'AnswerFirst');
+      } else {
+        walks += 1;
+        same([view.jar.cents, view.bags.length], [before, 1], 'the jar and the bag after a walk away');
+      }
+    }
+    check(haggles + walks === 12, 'every customer minded');
+  },
+
+  'Holding your price sometimes pays and sometimes loses them, and the middle always sells'() {
+    const ends = { Sold: 0, WalkedAway: 0 };
+    for (let seed = 1; seed <= 30; seed += 1) {
+      meetFirst(seed);
+      const number = newestBag();
+      send(`offer ${number}`);
+      if (!view.door.caller || view.door.caller.status !== 'Haggling') continue;
+      const { askCents, middleCents } = view.door.caller;
+      const before = view.jar.cents;
+      forget();
+      if (seed % 3 === 0) {
+        send('middle');
+        same([view.jar.cents - before, view.bags.length], [middleCents, 0], 'the money for meeting in the middle');
+      } else {
+        send('hold');
+        const { how } = cues('CallerLeft')[0];
+        ends[how] += 1;
+        same([view.jar.cents - before, view.bags.length], how === 'Sold' ? [askCents, 0] : [0, 1], `the money after holding (${how})`);
+      }
+      refused('middle', 'NotHaggling');
+    }
+    check(ends.Sold > 0 && ends.WalkedAway > 0, `holding always went one way: ${JSON.stringify(ends)}`);
+  },
+
+  'Two customers at once: the second waits behind the first, then takes their place'() {
+    // Says yes to everybody and lets them knock, until an evening when two have come.
+    for (let seed = 1; seed <= 40; seed += 1) {
+      start(seed);
+      send('closet');
+      send('stash');
+      while (view.phase === 'awake' && view.clock.day < 6) {
+        const open = view.orders.find((order) => order.status === 'Texted');
+        if (open) send(`accept ${open.id}`);
+        if (view.orders.filter((order) => order.status === 'AtDoor').length === 2) break;
+        take(core.tick(1000));
+        if (view.phase === 'summary') send('wake');
+      }
+      const waiting = view.orders.filter((order) => order.status === 'AtDoor');
+      if (waiting.length < 2) continue;
+      forget();
+      send('door open');
+      const first = view.door.caller.customer;
+      same([view.door.behind, cues('Say').length > 0], [1, true], 'one in the gap, one behind');
+      const size = waiting.find((order) => order.customer === first).package;
+      send('door close');
+      same([view.door.knocking, view.door.behind], [true, 0], 'the next one knocks, and a shut door shows nobody');
+      send('door open');
+      const second = view.door.caller.customer;
+      check(second !== first && size, `${first} was sent away, so ${second} should be somebody else`);
+      return;
+    }
+    throw new Error('two customers never came at once');
+  },
+
+  'Your price keeps to the rules and to whole steps'() {
+    start();
+    const { minCents, maxCents } = core.rules.price;
+    for (const [typed, wanted] of [[0, minCents], [99999999, maxCents], [1012, 1000], [1013, 1025]]) {
+      send(`price ${typed}`);
+      same(view.phone.priceCents, wanted, `the price after asking for ${typed}`);
+    }
+    for (const junk of ['price', 'price ten', 'price -5', 'price 10.5', 'price 1e3']) refused(junk, 'BadNumber');
+  },
+
+  'Too much water runs out of the bottom, once, and soaks the roots'() {
+    start();
+    refused('pour 100', 'NothingPlanted');
+    for (const command of ['closet', 'soil', 'seed']) send(command);
+    forget();
+    for (let i = 0; i < 24; i += 1) { send('pour 250'); take(core.tick(250)); }
+    same([cues('PotDrips').length, view.pot.dripping, view.pot.soilWater], [1, true, 1], 'the pot while it overflows');
+    send('pour end');
+    same([view.pot.dripping, view.pot.soilWater, view.pot.soilLook], [false, 1, 'soaked'], 'the pot afterwards');
+    for (let day = 0; day < 3; day += 1) { pour(4); nextDay(); }
+    check(view.pot.rootsSoaked && view.pot.droop > 0, 'three days of drowning show on the plant');
+  },
+
+  'A can nobody put down stops pouring by itself'() {
+    start();
+    for (const command of ['closet', 'soil', 'seed']) send(command);
+    send('pour 250');
+    const water = view.pot.soilWater;
+    wait(3000);
+    same([view.pot.dripping, view.pot.soilWater], [false, water], 'the pot a little later');
+    check(/\bWater/.test(core.log()), 'the watering is in the log');
+  },
+
+  'The lamp stays on its chain and burns a plant it touches'() {
+    start();
+    plant();
+    const { LampMinCm, LampMaxCm } = core.rules.tuning;
+    send('lamp -40'); same(view.lamp.heightCm, LampMinCm, 'the lowest notch');
+    send('lamp 900'); same(view.lamp.heightCm, LampMaxCm, 'the highest notch');
+    refused('lamp up', 'BadNumber');
+    send(`lamp ${LampMinCm}`);
+    send('lamp end');
+    for (let day = 0; day < 3; day += 1) { if (view.pot.soilWater < 0.5) pour(1.5); nextDay(); }
+    check(view.lamp.harsh && view.pot.tipBurn > 0, 'burned tips under a lamp at its lowest');
+  },
+
+  'A plant nobody waters dies, is cleared out, and the next seed can go in'() {
+    start();
+    for (const command of ['closet', 'soil', 'seed']) send(command);
+    const { seeds } = view.pot;
+    let line = '';
+    for (let day = 0; day < 6 && view.pot.stage !== 'Dead'; day += 1) {
+      refused('clear', 'NotDead');
+      send('sleep');
+      check(view.phase === 'summary', 'evicted before the plant died');
+      line = view.summary.plantLine ? view.summary.plantLine.row : '';
+      send('wake');
+    }
+    same(view.pot.stage, 'Dead', 'the plant');
+    check(line, 'the night before had something to say about it');
+    refused('cut', 'NothingToCut');
+    refused('seed', 'AlreadyPlanted');
+    send('clear');
+    same([view.pot.planted, view.pot.stage], [false, ''], 'the pot after clearing it');
+    if (seeds > 0) { send('seed'); same([view.pot.stage, view.pot.seeds], ['Seed', seeds - 1], 'the new seed'); }
+  },
+
+  'The scale: the pan has to be empty before another tray, and nothing comes from nothing'() {
+    start();
+    refused('add pinch', 'NothingToWeigh');
+    send('closet');
+    refused('tray Tray1', 'TrayInCloset');
+    refused('add pinch', 'TrayInCloset');
+    send('stash');
+    refused('stash', 'NoStash');
+    refused('tray Tray9', 'NoSuchTray');
+    refused('size Truckload', 'NoSuchSize');
+    refused('add shovel', 'NoSuchGrab');
+    refused('take pinch', 'PanEmpty');
+    refused('seal', 'PanEmpty');
+    const full = view.trays[0].grams;
+    weigh('Eighth');
+    check(cues('ScaleBeep').length > 0, 'the scale beeps at the target');
+    check(Math.abs(full - view.trays[0].grams - view.scale.reading) < 0.11, 'what left the tray is on the pan');
+    for (let i = 0; i < 40 && view.scale.reading > 0; i += 1) send('take handful');
+    check(Math.abs(full - view.trays[0].grams) < 0.11, 'and it all goes back');
+    for (let i = 0; i < 60 && !view.can.weigh; i += 1) send('add handful');
+    refused('add handful', 'TrayEmpty');
+  },
+
+  'The first harvest is trimmed by hand and named, and the name goes on the bag'() {
+    start(3);
+    plant();
+    send(`price ${core.rules.price.startCents}`);
+    // Enough money to live on while the plant grows: this one is about the harvest.
+    let grown = false;
+    for (let day = 0; day < 6; day += 1) {
+      if (view.pot.soilWater < 0.5) pour(1.6);
+      send(`lamp ${(view.pot.heightCm + core.rules.lamp.bestGapCm + 4).toFixed(1)}`);
+      send('lamp end');
+      if (!view.can.cut && view.pot.harvest === 'ready') { grown = true; break; }
+      nextDay();
+      check(view.phase === 'awake', 'evicted before the harvest');
+    }
+    check(grown || view.pot.harvest !== 'no', `nothing to cut on day ${view.clock.day}, stage ${view.pot.stage}`);
+    send('cut');
+    same(view.trim.open, true, 'the trimming');
+    refused('door open', 'TrimFirst');
+    refused('trim 8 8', 'TooFast');
+    send('trim cancel');
+    same([view.trim.open, view.pot.planted], [false, true], 'stopping before a cut');
+    refused('trim 8 8', 'NotTrimming');
+    send('cut');
+    wait(8000);
+    refused('trim 9 8', 'BadNumber');
+    refused('trim 4 4', 'BadNumber');
+    send('trim 6 8');
+    same(view.pot.planted, false, 'the pot after the harvest');
+    same(view.trays.map((t) => t.kind), ['stash', 'harvest'], 'the trays');
+    same(view.scale.tray, 'Tray2', 'the tray the scale takes from');
+    weigh('Gram');
+    send('seal');
+    same([view.naming.open, view.bags.length], [true, 0], 'the first bag waits for a name');
+    refused('door open', 'NameFirst');
+    refused('name    ', 'NameEmpty');
+    refused(`name ${'x'.repeat(core.rules.tuning.NameMaxLength + 1)}`, 'NameTooLong');
+    same(core.send("name PLUMBER\u2019S choice").why, 'NameRefused', 'the name on the jar');
+    forget();
+    send('suggest');
+    check(cues('NameSuggested')[0].text.length > 0, 'a suggestion');
+    send('name  Señor \u0007Leaf  ');
+    same(view.bags.map((bag) => bag.product), ['Señor Leaf'], 'the bag');
+    check(!core.log().includes('Leaf'), 'what somebody typed never goes into the log');
+    weigh('Gram');
+    send('seal');
+    same([view.naming.open, view.bags.length], [false, 2], 'the second bag needs no name');
+  },
+
+  'Junk is refused and changes nothing'() {
+    start();
+    for (const junk of ['dance', 'accept 0', 'accept -1', 'accept 99999999999999999999', 'decline x', 'hold', 'middle', 'read Nobody', 'name Hello', 'suggest', 'wake']) {
+      const before = core.exportSave();
+      const reply = core.send(junk);
+      check(!reply.ok && reply.why, `"${junk}" was accepted`);
+      same(core.exportSave() === before, true, `"${junk}" changed the game`);
+    }
+    const kept = core.exportSave();
+    for (const junk of ['', 'hello', '!!!!', kept.slice(0, 200), `${kept.slice(0, 400)}${kept[400] === 'A' ? 'B' : 'A'}${kept.slice(401)}`, `${kept}AAAA`]) {
+      const reply = core.importSave(junk);
+      check(!reply.ok, `a broken save was opened: ${junk.slice(0, 20)}`);
+      same(core.exportSave(), kept, 'the game after a broken save');
+    }
+  },
+};
+
+// ---- Saving halfway: the same hands after a save have to meet the same future.
+
+// Commands are functions, because bags are numbered from 1 again after a load.
+const halfway = {
+  'with buds on the pan': [() => { firstOrder(); send(`accept ${view.orders[0].id}`); send('add handful'); },
+    () => { weigh(view.orders[0].package); send('seal'); until(() => view.door.knocking, 'the knock'); send('door open'); send(`offer ${newestBag()}`); }],
+  'in the middle of a haggle': [() => { for (let seed = 1; seed < 40; seed += 1) { meetFirst(seed); send(`offer ${newestBag()}`); if (view.door.caller && view.door.caller.status === 'Haggling') return; } throw new Error('nobody haggled'); },
+    () => { send('hold'); wait(5000); send('sleep'); send('wake'); }],
+  'with somebody knocking': [() => { const order = firstOrder(); send(`accept ${order.id}`); until(() => view.door.knocking, 'the knock'); wait(3000); },
+    () => { until(() => !view.door.knocking, 'them to give up'); send('sleep'); send('wake'); }],
+  'with a text on its way': [() => { sellOddBag(1.12); wait(2000); }, () => { wait(60000); send('phone'); send('sleep'); send('wake'); wait(30000); }],
+};
+for (const [when, [before, after]] of Object.entries(halfway)) {
+  scenarios[`A save opened ${when} leads to the same future`] = () => {
+    before();
+    const save = core.exportSave();
+    const shown = JSON.stringify({ ...view, bags: view.bags.map((bag) => [bag.product, bag.size]) });
+    after();
+    const played = core.exportSave();
+    const end = JSON.stringify({ ...view, bags: 0 });
+    const reply = core.importSave(save);
+    check(reply.ok, `the save was refused: ${reply.why}`);
+    take(reply);
+    same(JSON.stringify({ ...view, bags: view.bags.map((bag) => [bag.product, bag.size]) }), shown, 'the room after opening the save');
+    after();
+    same(JSON.stringify({ ...view, bags: 0 }), end, 'what the player sees at the end');
+    same(core.exportSave() === played, true, 'the two saves at the end');
+  };
+}
+
+scenarios['A save opened from the summary is that morning, awake'] = () => {
+  firstOrder();
+  plant();
+  send('sleep');
+  const save = core.exportSave();
+  const { clock, pot, jar, phone } = view;
+  send('wake');
+  const awake = JSON.stringify(view);
+  check(take(core.importSave(save)).ok, 'the save opens');
+  same([view.phase, view.clock, view.pot, view.jar, view.phone], ['awake', clock, pot, jar, phone], 'the morning');
+  same(JSON.stringify({ ...view, saves: 0 }), JSON.stringify({ ...JSON.parse(awake), saves: 0 }), 'and it is the one waking up leads to');
+};
+
+scenarios['The playtest report plays the sitting again from its log alone'] = async () => {
+  sellOddBag(0.93);
+  plant();
+  send('sleep');
+  const text = await core.report([core.logs()[0].id]);
+  check(text.includes('the same plant, bags and cash as in the game'), `the report says: ${text.slice(0, 300)}`);
+};
+
+scenarios['A sitting that starts in the middle of a haggle replays too'] = async () => {
+  for (const answer of ['hold', 'middle']) {
+    let seed = 1;
+    do { meetFirst(seed); send(`offer ${newestBag()}`); seed += 1; check(seed < 40, 'nobody haggled'); } while (!view.door.caller || view.door.caller.status !== 'Haggling');
+    take(core.importSave(core.exportSave()));
+    send(answer);
+    send('sleep');
+    const text = await core.report([core.logs().at(-1).id]);
+    check(text.includes('the same plant, bags and cash as in the game'), `after "${answer}" the report says: ${text.slice(0, 700)}`);
+  }
+};
+
+scenarios['Closing the page loses nothing, wherever you were'] = async () => {
+  // A browser's storage and its goodbye, as far as core.js uses them.
+  const kept = new Map();
+  const goodbye = [];
+  const browser = {
+    localStorage: { getItem: (key) => kept.get(key) ?? null, setItem: (key, value) => kept.set(key, value), removeItem: (key) => kept.delete(key) },
+    document: { hidden: false, addEventListener: () => {} },
+    addEventListener: (event, listener) => { if (event === 'pagehide') goodbye.push(listener); },
+  };
+  for (const [name, value] of Object.entries(browser)) Object.defineProperty(globalThis, name, { value, configurable: true });
+  try {
+    const page = await loadCore({ engine: process.argv[3] });
+    page.newGame({ seed: 7, tester: 'P1' });
+    for (const command of ['closet', 'soil', 'seed']) page.send(command);
+    for (let second = 0; second < 40; second += 1) page.tick(1000);
+    for (const listener of goodbye) listener();
+    for (let second = 0; second < 5; second += 1) page.tick(1000); // nothing worth a save of its own
+    const clock = page.view().clock;
+    for (const listener of goodbye) listener();
+    const next = await loadCore({ engine: process.argv[3] });
+    check(next.hasSave(), 'there is a save to continue');
+    same(next.resume().view.clock, clock, 'the clock after opening the page again');
+    // And quitting to the title goes on from the same minute as well.
+    for (let second = 0; second < 40; second += 1) next.tick(1000);
+    const later = next.view().clock;
+    same(next.resume().view.clock, later, 'the clock after quitting and continuing');
+  } finally {
+    for (const name of Object.keys(browser)) delete globalThis[name];
+  }
+};
+
+// ---- Play them all
+
+let failed = 0;
+const only = process.argv[4];
+for (const [name, play] of Object.entries(scenarios)) {
+  if (only && !name.includes(only)) continue;
+  try {
+    await play();
+    console.log(`  ✓ ${name}`);
+  } catch (error) {
+    failed += 1;
+    console.log(`  ✗ ${name}\n      ${error.message}${process.env.TRACE ? `\n${error.stack}` : ''}`);
+  }
+}
+console.log(failed ? `\n${failed} of ${Object.keys(scenarios).length} scenarios went wrong.` : `\nAll ${Object.keys(scenarios).length} scenarios went as they should.`);
+process.exit(failed ? 1 : 0);
