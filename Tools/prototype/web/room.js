@@ -177,7 +177,8 @@ export function createRoom({ host, strip, scenes, settings, onSpot, onUse }) {
       if (!chip) {
         // No words, but a quiet dot says "this is a thing" while hints are on.
         if (settings.hintMode() !== 'Off' && (usable || thing.reason)) {
-          el('circle', { class: 'dot', cx, cy: cy + 4, r: usable ? 2.6 : 2, 'fill-opacity': usable ? 0.85 : 0.4 }, part.chips);
+          const [dotX, dotY] = thing.dotAt || [cx, cy + 4];
+          el('circle', { class: 'dot', cx: dotX, cy: dotY, r: usable ? 2.6 : 2, 'fill-opacity': usable ? 0.85 : 0.4 }, part.chips);
         }
         return;
       }

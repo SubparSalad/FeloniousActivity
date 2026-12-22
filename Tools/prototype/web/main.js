@@ -205,7 +205,13 @@ const game = {
   },
 
   fillPot() { if (this.done(send('soil'), 'Soil')) page.held = ''; draw(); },
-  plantSeed() { if (this.done(send('seed'), 'Pat')) page.held = ''; draw(); },
+  plantSeed() {
+    if (this.done(send('seed'), 'Pat')) {
+      page.held = '';
+      screens.trim.forget();
+    }
+    draw();
+  },
   clearPot() { this.done(send('clear'), 'Soil'); },
   done(reply, noise) {
     if (reply.ok) { sound.play(noise); vibrate(settings, 'Small'); } else refuse(reply.why);
@@ -232,7 +238,7 @@ const game = {
   lampEnd() { send(`lamp ${lampWanted.toFixed(1)}`); send('lamp end'); },
 
   cut() { const reply = send('cut'); if (!reply.ok) refuse(reply.why); },
-  harvested() { sound.play('Buds'); calling = 'table'; setTimeout(() => { if (calling === 'table') { calling = ''; draw(); } }, 7000); draw(); },
+  harvested() { screens.trim.forget(); sound.play('Buds'); calling = 'table'; setTimeout(() => { if (calling === 'table') { calling = ''; draw(); } }, 7000); draw(); },
 
   openDoor() { sound.play('Creak'); send('door open'); },
   closeDoor() { sound.play('DoorClose'); send('door close'); },
@@ -274,6 +280,7 @@ function start(begin, then) {
     page.held = '';
     page.canAt = 'table';
     calling = '';
+    screens.trim.forget();
     const reply = begin();
     if (!reply.ok) {
       refuse(reply.why); // a save that can't be read: stay on the title
@@ -364,7 +371,7 @@ function draw() {
       drawHand(now);
       const calls = [];
       if (view.phone.lit) calls.push('table');
-      if (view.door.knocking) calls.push('door');
+      if (view.door.knocking || view.door.caller) calls.push('door');
       if (calling) calls.push(calling);
       room.setCalling(calls);
       if (screens[open]) screens[open].update(now);
@@ -420,7 +427,7 @@ function drawHand(now) {
       ${page.held === 'stash' ? '<button class="btn small" data-act="table">To the table</button>' : page.pouring ? '' : '<button class="btn small" data-act="down">Put down</button>'}</div>`;
   } else if (room.spot === 'door' && caller) {
     const who = rules.contacts.find((c) => c.row === caller.customer);
-    html = `<div class="held"><span><strong>${escapeHtml(who.displayName)} wants ${escapeHtml(size(caller.package).displayName)}</strong><em>Your bags are on the table</em></span><button class="btn small" data-act="table">Get a bag</button></div>`;
+    html = `<div class="held"><span><strong>${escapeHtml(who.displayName)} wants ${escapeHtml(size(caller.package).displayName)}</strong><em>${view.bags.length ? 'Your bags are on the table' : 'Nothing is bagged yet'}</em></span><button class="btn small" data-act="table">${view.bags.length ? 'Get a bag' : 'To the table'}</button></div>`;
   }
   setHtml(bar, html);
   bar.hidden = !html;
