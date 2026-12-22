@@ -37,7 +37,7 @@ The safe answer is on the right and has the amber ring when the box opens, so pr
 | # | Drag this | Onto | Name it | Then set |
 | --- | --- | --- | --- | --- |
 | 1 | Canvas Panel | the empty **Hierarchy** | `Root` | Nothing |
-| 2 | Image | `Root` | `Shade` | **Anchors** down the left side<br>**Position** X 0<br>**Offset** Top 0, Bottom 0<br>**Size** X 820<br>flat color `#0d0e10`, **A** 0.82 |
+| 2 | Image | `Root` | `Shade` | **Anchors** down the left side<br>**Position** X 0<br>**Offset** Top 0, Bottom 0<br>**Size** X 820<br>flat color `#0d0e10`, **A** 0.88 |
 | 3 | Size Box | `Root` | `MenuWidth` | **Anchors** center left<br>**Alignment** X 0, Y 0.5<br>**Position** X 120, Y -40<br>tick **Size To Content**<br>tick **Width Override**, 600 |
 | 4 | Vertical Box | `MenuWidth` | `Menu` | Nothing |
 | 5 | WBP_Text | `Menu` | `Name1` | **Line** `FELONIOUS`<br>**Big** 96<br>tick **Bold** |
@@ -47,9 +47,10 @@ The safe answer is on the right and has the amber ring when the box opens, so pr
 | 9 | WBP_Button | `Menu` | `NewRun` ★ | **Padding** Bottom 16<br>**Label** `New run` |
 | 10 | WBP_Button | `Menu` | `Settings` ★<br>*works from week 23* | **Padding** Bottom 16<br>**Label** `Settings`<br>**Visibility** Collapsed |
 | 11 | WBP_Button | `Menu` | `Quit` ★ | **Label** `Quit` |
-| 12 | WBP_Text | `Root` | `BuildNumber` ★ | **Anchors** bottom right<br>**Alignment** X 1, Y 1<br>**Position** X -40, Y -32<br>tick **Size To Content**<br>**Line** `0.1.0 prototype`<br>**Role** Small<br>**Color** Quiet |
-| 13 | WBP_Text | `Root` | `SaveTrouble` ★ | **Anchors** bottom left<br>**Alignment** X 0, Y 1<br>**Position** X 120, Y -32<br>tick **Size To Content**<br>**Line** `The save has a problem.`<br>**Color** Bad<br>**Wrap At** 430<br>**Visibility** Collapsed |
-| 14 | WBP_Confirm | `Root` | `Confirm` ★ | **Anchors** fill the screen<br>**Offset** Left, Top, Right and Bottom 0<br>**ZOrder** 10<br>**Visibility** Collapsed |
+| 12 | Border | `Root` | `BuildPanel` | **Anchors** bottom right<br>**Alignment** X 1, Y 1<br>**Position** X -40, Y -32<br>tick **Size To Content**<br>rounded box: color `#101215`, **A** 0.88, corners 10<br>content **Padding** Left 14, Top 6, Right 14, Bottom 6 |
+| 13 | WBP_Text | `BuildPanel` | `BuildNumber` ★ | **Line** `0.1.0 prototype`<br>**Role** Small<br>**Color** Quiet |
+| 14 | WBP_Text | `Root` | `SaveTrouble` ★ | **Anchors** bottom left<br>**Alignment** X 0, Y 1<br>**Position** X 120, Y -32<br>tick **Size To Content**<br>**Line** `The save has a problem.`<br>**Color** Bad<br>**Wrap At** 430<br>**Visibility** Collapsed |
+| 15 | WBP_Confirm | `Root` | `Confirm` ★ | **Anchors** fill the screen<br>**Offset** Left, Top, Right and Bottom 0<br>**ZOrder** 10<br>**Visibility** Collapsed |
 
 `Shade` holds on to the whole left side: click **Anchors**, then the tall mark at the left. `Confirm` is last and has **ZOrder** 10, so it covers everything when it shows. To see it in the Designer, set its **Visibility** to **Visible**, then back to **Collapsed**.
 

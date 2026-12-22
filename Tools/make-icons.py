@@ -416,7 +416,7 @@ def check() -> list[str]:
 
 FONT = "Inter, 'Segoe UI', Roboto, 'Noto Sans', sans-serif"
 INK, PANEL, BUTTON, LINE = "#0d0e10", "#17191d", "#2a2e35", "#5c636e"
-TEXT, DIM, FOCUS, GOOD, BAD = "#f3f1ec", "#a7adb6", "#f2b134", "#6fb7e9", "#e8836b"
+TEXT, DIM, FAINT, FOCUS, GOOD, BAD = "#f3f1ec", "#a7adb6", "#9299a6", "#f2b134", "#6fb7e9", "#e8836b"
 
 
 def words(x, y, s, size=20, fill=TEXT, weight=400, anchor="start"):
@@ -434,18 +434,18 @@ def in_use(x: float, y: float) -> str:
     # The look-at prompt, and what holding a key does.
     out += [f'<rect x="{x}" y="{y}" width="150" height="50" rx="10" fill="{INK}"/>',
             place("T_Key_LMB", x + 12, y + 8, 34), words(x + 56, y + 33, "Pour", 24)]
-    out += [place("T_Icon_Dot", x + 197, y + 22, 6), place("T_Icon_HoldRing", x + 232, y + 17, 16),
+    out += [place("T_Icon_Dot", x + 195, y + 20, 10), place("T_Icon_HoldRing", x + 229, y + 14, 22),
             place("T_Icon_HoldRing", x + 270, y + 5, 40, FOCUS)]
     # A greyed reason, an order's end and the save.
-    out += [place("T_Icon_Alert", x, y + 74, 24, DIM), words(x + 34, y + 94, "Needs soil first", 22, DIM)]
+    out += [place("T_Icon_Alert", x, y + 74, 24, FAINT), words(x + 34, y + 94, "Needs soil first", 22, FAINT)]
     out += [place("T_Icon_Check", x, y + 114, 24, GOOD), words(x + 34, y + 134, "Sold", 22),
             place("T_Icon_Cross", x + 120, y + 114, 24, BAD), words(x + 154, y + 134, "Missed", 22)]
     # The phone's two apps, with an unread badge.
-    for i, (name, tile, label) in enumerate((("T_Icon_Texts", "#2f6f4f", "Texts"), ("T_Icon_Price", "#6a5a2f", "Price"))):
+    for i, (name, label) in enumerate((("T_Icon_Texts", "Texts"), ("T_Icon_Price", "Price"))):
         ax = x + 350 + i * 144
-        out += [f'<rect x="{ax}" y="{y}" width="120" height="120" rx="26" fill="{tile}"/>',
+        out += [f'<rect x="{ax}" y="{y}" width="120" height="120" rx="26" fill="{BUTTON}" stroke="{LINE}" stroke-width="2"/>',
                 place(name, ax + 28, y + 14, 64), words(ax + 60, y + 106, label, 20, TEXT, 600, "middle")]
-    out += [place("T_Icon_Dot", x + 446, y - 8, 32, BAD), words(x + 462, y + 15, "1", 20, INK, 700, "middle")]
+    out += [place("T_Icon_Dot", x + 446, y - 8, 32, FOCUS), words(x + 462, y + 15, "1", 20, INK, 700, "middle")]
     # The scale's grab sizes.
     for i, (name, label) in enumerate((("T_Icon_Handful", "Handful"), ("T_Icon_Pinch", "Pinch"), ("T_Icon_Crumb", "Crumb"))):
         gx, on = x + 660 + i * 152, i == 1

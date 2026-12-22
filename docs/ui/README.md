@@ -2,6 +2,8 @@
 
 Every screen the one-room demo's version one needs, with sketches for versions 2 and 3 and a look at what comes after. For each screen: a wireframe, what it shows and where that data comes from, the keys for keyboard and mouse and for a gamepad, how to build it in Unreal's UMG, and a test that says it's done.
 
+**How they look:** [the visual style guide](../visual-style.md) has every color, size and font, and the reasons.
+
 **Building them:** [Demo screens](../guides/demo-screens/README.md) goes through every version one screen piece by piece, with each name, size and color to type.
 
 **Status:** designed, not built. Each screen is built with the feature it belongs to in the [one-room demo build order](../one-room-demo.md), never before. The wireframes are gray boxes on purpose: final art waits for the fun check.
@@ -95,7 +97,7 @@ Numbers on the screens are examples from the version one tables: rent $160 due S
 
 | On screen | Data |
 | --- | --- |
-| The dot | Always on, 10 px across, 80% white. Grows into a small ring when something usable is in reach. |
+| The dot | Always on, 10 px across, 80% white. Wears a small ring, 22 px across, when something usable is in reach. |
 | The look-at prompt | Shown within the pick-up reach (about 2 m). The looked-at thing's verb ("Pick up", "Open", "Pour") and whether it can be used now, or why not ("Needs soil first"). The thing answers for itself through one Blueprint interface (`BPI_Usable`), so the HUD never needs to know what a pot is. |
 | First-use hint | A second line, shown until the player has done that action once. Counted per player and kept in the settings save, not the run's save. |
 | Captions | Door lines and phone lines always. Sound captions such as *[Phone buzzes]* and *[Knock knock. Knock.]* only when switched on in Settings. |
@@ -118,7 +120,7 @@ E only ever picks up, opens and puts down, as in the first-month guide's week 2.
 **Build it in UMG**
 
 1. Create `WBP_HUD` in `Content/FeloniousActivity/UI/` with a **Canvas Panel** as its root. Add an **Image** for the dot, anchored to the centre.
-2. Create `WBP_InteractPrompt`: a **Horizontal Box** with an Image for the key glyph and a **Text** for the verb, inside a **Border** with a dark, 80% opaque background, and a second Text for the hint underneath. Place it in `WBP_HUD`, anchored to the centre, offset down and to the right.
+2. Create `WBP_InteractPrompt`: a **Horizontal Box** with an Image for the key glyph and a **Text** for the verb, inside a **Border** with a dark background, 88% solid like every [panel over the room](../visual-style.md#panels-over-the-room), and a second Text for the hint underneath. Place it in `WBP_HUD`, anchored to the centre, offset down and to the right.
 3. Create `WBP_Captions`: a **Vertical Box** anchored bottom centre, holding up to three lines. Give it one function, `ShowLine(Speaker, Line, Seconds)`.
 4. In the player controller Blueprint, on **Begin Play**, check **Is Local Controller**, then **Create Widget** (`WBP_HUD`) and **Add to Viewport**. Only the local player's machine makes widgets. The server never does.
 5. Feed the prompt from the look-at trace you built in week 2 (`FindThingInReach`). Call it every tenth of a second with a timer, not every frame, and only update the prompt when the thing looked at changes.
@@ -242,7 +244,7 @@ The bag's true weight and whether it's light are kept by the server (the craftin
 | --- | --- |
 | The prompt | `Narrator_NamePrompt_01` in `DT_Barks` (Channel `Prompt`). |
 | The name box | Up to 24 characters (a suggested limit for a new `DT_GameRules` column), letters, numbers, spaces, hyphens and apostrophes. |
-| Label preview | The same label widget the bags in the world use, updating as you type. |
+| Label preview | What the bag in the world will say, in the same handwriting, updating as you type. |
 | A refusal | `Narrator_NameRefused_01`, shown only when the server's block-list check refuses the name. |
 | Suggest a name | Fills the box from a small table of invented words, made with feature 10, so a controller player can name without typing. |
 
@@ -434,10 +436,10 @@ These rules keep the screens simple to build, cheap to run and safe with the ser
 5. **Give focus when a screen opens.** Call **Set Keyboard Focus** on the first button (or **Set User Focus** for the player's controller), so a gamepad works without a mouse. The confirm dialogs focus the safe choice.
 6. **Text comes from data tables.** Lines live in `Data/Story`, prompts and words that code picks or fills in live in [`DT_ScreenText`](screen-text.md), and names and sizes in the other tables. A widget never holds a sentence a player reads, except button labels, so changing a line never means opening a widget. Never glue a sentence together from pieces ([why](../translation.md)).
 7. **Readable on a Steam Deck.** Set **Font Resolution** to 72 once, before the first widget, so sizes here match sizes in Unreal. Make all text with one shared widget, `WBP_Text`, in one of four sizes: Small 20, Body 24, Caption 28, Title 40. Nothing is smaller than 20, not even a timestamp, and no text box has a fixed height, because the player can make text 60% bigger ([text size](../settings-and-accessibility.md#text-size)). A few huge pieces (the game's name, a screen's heading, the price) set an exact size above 40 instead and stay as they are. Unreal scales the whole UI down for a smaller screen (the DPI scaling curve in Project Settings → Engine → User Interface), so small text gets smaller.
-8. **Never by colour alone, never by sound alone.** A refused name or heat rising also says so in words or a shape. The plant's yellowing comes with droop and spots, not only a colour change. Good news is blue (`#6fb7e9`) and bad news red (`#e8836b`), because green and red look alike to many people. Every sound that carries news also shows in the room, and has a row in [`DT_SoundCaptions`](../../Data/UI/DT_SoundCaptions.csv) saying how.
+8. **Never by colour alone, never by sound alone.** A refused name or heat rising also says so in words or a shape. The plant's yellowing comes with droop, not only a colour change. Good news is blue (`#6fb7e9`) and bad news red (`#e8836b`), because green and red look alike to many people. Every sound that carries news also shows in the room, and has a row in [`DT_SoundCaptions`](../../Data/UI/DT_SoundCaptions.csv) saying how.
 9. **Plain UMG for version one.** Epic's Common UI plugin handles controller glyphs and back buttons for you, but it takes a lot of setup before the first button works. With about a dozen screens, moving to it in stage 4 with controller support is a few days' work. Revisit it then.
 10. **Folders and names.** Widgets go in `Content/FeloniousActivity/UI/` with the `WBP_` prefix ([naming and folders](../guides/naming-and-folders.md)). A widget used inside others (a button, a bubble, a key glyph) is still a `WBP_`, kept in `UI/Common/`.
-11. **Fonts.** Inter for the interface and JetBrains Mono for MGMT's texts and the notes are both under the SIL Open Font License, so they're free to ship. Import the `.ttf` files: `.ttf` already goes through Git LFS, and `.otf` would need adding to `.gitattributes` in the same commit.
+11. **Fonts.** Three, all free to sell inside a game: Inter for the interface, JetBrains Mono for MGMT's texts, the notes and the scale's number, and Caveat Brush for what Ash writes by hand. The files and their licenses are in `SourceArt/UI/Fonts/`, and [the style guide](../visual-style.md#fonts) says which goes where. Any new font has to come with a license that allows it, and as `.ttf`: `.otf` would need adding to `.gitattributes` in the same commit.
 
 ## Versions 2 and 3, sketched
 

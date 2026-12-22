@@ -47,7 +47,7 @@ A circle is a rounded box with **Rounding Type** on **Half Height Radius**. That
 | 10 | Border | `Cards` | `MoneyCard` | **Padding** Right 32<br>**Size** Fill<br>rounded box: color `#17191d`, corners 16, outline `#2a2e35` width 2<br>content **Padding** Left 36, Top 28, Right 36, Bottom 24 |
 | 11 | Vertical Box | `MoneyCard` | `MoneyRows` | Nothing |
 | 12 | WBP_Text | `MoneyRows` | `MoneyHeading` | **Padding** Bottom 18<br>**Line** `Money`<br>**Color** Quiet<br>tick **Bold** |
-| 13 | WBP_InfoRow | `MoneyRows` | `MoneyIn` ★ | **Padding** Bottom 14<br>**Label** `In`<br>**Value** `+$101` |
+| 13 | WBP_InfoRow | `MoneyRows` | `MoneyIn` ★ | **Padding** Bottom 14<br>**Label** `In`<br>**Value** `+$101`<br>**Value Color** Good<br>Claude's code makes it Normal on a day with no sales |
 | 14 | WBP_InfoRow | `MoneyRows` | `MoneyOut` ★ | **Padding** Bottom 14<br>**Label** `Out`<br>**Value** `−$0` |
 | 15 | WBP_InfoRow | `MoneyRows` | `InTheJar` ★ | **Padding** Bottom 14<br>**Label** `In the jar`<br>**Value** `$161` |
 | 16 | WBP_Text | `MoneyRows` | `RentLine` ★ | **Padding** Top 14, Bottom 14<br>**Line** `Rent $160 is due in 3 days, on Sunday`<br>tick **Wrap** |
@@ -61,7 +61,7 @@ A circle is a rounded box with **Rounding Type** on **Half Height Radius**. That
 | 24 | WBP_InfoRow | `ProductRows` | `Orders` ★ | **Padding** Bottom 14<br>**Label** `Orders`<br>**Value** `3` |
 | 25 | WBP_InfoRow | `ProductRows` | `CustomersLost` ★ | **Padding** Bottom 14<br>**Label** `Customers lost`<br>**Value** `1` |
 | 26 | Horizontal Box | `Rows` | `Bottom` | **Padding** Top 24 |
-| 27 | WBP_Text | `Bottom` | `Saved` ★ | **Size** Fill<br>**Vertical Alignment** Center<br>**Line** `Saved`<br>**Color** Good<br>tick **Bold**<br>**Visibility** Hidden |
+| 27 | WBP_Text | `Bottom` | `Saved` ★ | **Size** Fill<br>**Vertical Alignment** Center<br>**Line** `✓ Saved`<br>**Color** Good<br>tick **Bold**<br>**Visibility** Hidden |
 | 28 | WBP_Button | `Bottom` | `WakeUp` ★ | **Padding** Right 20<br>**Label** `Wake up` |
 | 29 | WBP_Button | `Bottom` | `SaveAndQuit` ★ | **Label** `Save and quit` |
 
@@ -77,7 +77,7 @@ A circle is a rounded box with **Rounding Type** on **Half Height Radius**. That
 
 ## Pictures, if you like
 
-With [the icons](../../ui/icons.md#import-them) imported: an **Image** with `T_Icon_Check`, 24 by 24, fits in front of `Saved`. `T_Icon_Dot`, `T_Icon_Ring` and `T_Icon_RentDay` can replace the three shapes in `WBP_DayDot`: then remove `Dollar`, since the picture has its own.
+With [the icons](../../ui/icons.md#import-them) imported: an **Image** with `T_Icon_Check`, 24 by 24, fits in front of `Saved` instead of the ✓. Use it if the ✓ shows as an empty box. `T_Icon_Dot`, `T_Icon_Ring` and `T_Icon_RentDay` can replace the three shapes in `WBP_DayDot`: then remove `Dollar`, since the picture has its own.
 
 ## If it doesn't work
 
