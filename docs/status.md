@@ -65,6 +65,7 @@ Months 9 to 15, with demo version 2.
 | [The neighbor, the landlord and police at the door](people-at-the-door.md#what-each-demo-version-needs) | ✅ | ✅ | ✅ | ✅ |  | Prepared, waiting for its stage |
 | [Smell, hiding and the search](mechanics/02-smell-as-air.md) | ✅ | ⬜ | ⬜ |  |  | Claude can prepare its numbers and its code |
 | [The stash under the floor](../Plugins/FeloniousSim/README.md#how-the-stash-works-in-short) | ✅ | ✅ | ✅ |  |  | Prepared, waiting for its stage |
+| [Shaky hands after a close call](../Plugins/FeloniousSim/README.md#how-nerve-works-in-short) | ✅ | ✅ | ✅ |  |  | Prepared, waiting for its stage |
 | [Neighbors who talk, and buyers you can't trust](mechanics/03-the-grapevine.md) | ✅ | ⬜ | ⬜ |  |  | Claude can prepare its numbers and its code |
 | [The case police build](../Plugins/FeloniousSim/README.md#how-the-case-file-works-in-short) | ✅ | ✅ | ✅ |  |  | Prepared, waiting for its stage |
 | [After the arrest](after-the-arrest.md) | ✅ | ✅ | ⬜ |  |  | Claude can prepare its code |

@@ -1,0 +1,3 @@
+Name,Version,Event,NerveChange,Jolt,Notes
+PatrolSlows,2,Heat.Patrol.Slowed,15,40,"A patrol car slows down outside and moves on (#217). Peaks at 55: shaky for about 38 in-game minutes, steady again within the hour."
+PoliceKnock,2,Heat.Knock.Police,25,55,"Police at the door (#273). Peaks at 80: very shaky for about 22 in-game minutes, then a little shaky until minute 55."

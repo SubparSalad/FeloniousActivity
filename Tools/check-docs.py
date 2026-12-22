@@ -49,7 +49,7 @@ PROPOSED = {
     "DT_Onboarding",
     # docs/mechanics/
     "DT_BuyerClues", "DT_Chores", "DT_CoverStories", "DT_HidingSpots", "DT_Items",
-    "DT_NerveBands", "DT_NerveEvents", "DT_Noses", "DT_SearchProfiles", "DT_SmellLinks",
+    "DT_Noses", "DT_SearchProfiles", "DT_SmellLinks",
     "DT_SmellRooms", "DT_SmellSources", "DT_Wallets", "DT_WarmthEvents", "DT_Witnesses",
 }
 

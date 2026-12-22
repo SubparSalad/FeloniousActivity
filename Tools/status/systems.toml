@@ -325,6 +325,16 @@ code = ["Storage"]
 tests = ["StashModelTests.cpp"]
 
 [[system]]
+name = "Shaky hands after a close call"
+about = "A patrol car or a knock rattles you, and trimming gets harder until it settles. Weighing never shakes."
+stage = "2"
+version = 2
+design = ["Plugins/FeloniousSim/README.md#how-nerve-works-in-short", "docs/mechanics/09-nerve.md", "private:crafting"]
+numbers = ["Data/Nerve"]
+code = ["Nerve"]
+tests = ["NerveModelTests.cpp"]
+
+[[system]]
 name = "Neighbors who talk, and buyers you can't trust"
 about = "Neighbors who notice, remember and warn you or report you, and new buyers who are each a bet."
 stage = "2"
@@ -438,7 +448,7 @@ tests = ["GearModelTests.cpp", "HomemadeGearTests.cpp"]
 
 [[system]]
 name = "Hours, nerve and cover stories"
-about = "Time runs short, close calls rattle your hands, and every lie is something you have to look after."
+about = "Time runs short, more things rattle you or calm you down, and every lie is something you have to look after."
 stage = "3"
 version = 5
 design = ["docs/mechanics/08-hours-in-the-day.md", "docs/mechanics/09-nerve.md", "docs/mechanics/10-lies-are-inventory.md"]
