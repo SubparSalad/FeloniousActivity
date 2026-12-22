@@ -1,0 +1,262 @@
+# Where everything stands
+
+What exists for each part of the game, what comes next and which choices are open. `python3 Tools/status.py` makes this page from what is really in the repository, so don't edit it by hand: change [the list of parts](../Tools/status/systems.toml) or [the plan](../Tools/status/plan.toml) and run it again.
+
+<!-- The part up to the next marker follows the Unreal project. -->
+
+## In Unreal so far
+
+Nothing yet, and that's the part that needs you at your PC. The Unreal project arrives in [session 5](guides/first-month/week-1.md#session-5-make-the-real-project), so this page can't see your first four sessions: carry on from the one you're on.
+
+| Where | What you end it with | |
+| --- | --- | --- |
+| [First month, week 1](guides/first-month/week-1.md) | The tools, and the real project | **You are here** |
+| [First month, week 2](guides/first-month/week-2.md) | Blueprints, in a sandbox you can break |  |
+| [First month, week 3](guides/first-month/week-3.md) | The studio in gray boxes |  |
+| [First month, week 4](guides/first-month/week-4.md) | Pick up a watering can |  |
+| [Build weeks 1 to 4](guides/build-weeks/weeks-01-04.md) | Doors, using things, and time that passes |  |
+| [Build weeks 5 to 9](guides/build-weeks/weeks-05-09.md) | A plant you can keep alive or kill |  |
+| [Build weeks 10 to 13](guides/build-weeks/weeks-10-13.md) | Trim, weigh, bag and name it |  |
+| [Build weeks 14 to 18](guides/build-weeks/weeks-14-18.md) | Texts, knocks, haggling and cash |  |
+| [Build weeks 19 to 22](guides/build-weeks/weeks-19-22.md) | Rent, sleep, saving and sounds |  |
+| [Build weeks 23 to 26](guides/build-weeks/weeks-23-26.md) | Tuning, then the fun check |  |
+
+<!-- End of the part that follows the Unreal project. -->
+
+## What exists for each part
+
+✅ means it's in the repository, ⬜ means it's still to come, and an empty cell means the part doesn't need it.
+
+### Version one, being built now
+
+Months 0 to 9.
+
+| Part | Design | Numbers | Tested code | Words and drawings | Art and sound | Next |
+| --- | :---: | :---: | :---: | :---: | :---: | --- |
+| [The studio and the hallway](level/studio-layout.md) | ✅ | ✅ |  | ✅ | ✅ | [First month, week 3, then build week 2](guides/first-month/week-3.md) |
+| [Picking things up and using them](one-room-demo.md#the-features) | ✅ |  |  |  |  | [First month, week 4, then build week 3](guides/first-month/week-4.md) |
+| [The clock, day and night](one-room-demo.md#the-features) | ✅ | ✅ |  |  |  | [Build week 4](guides/build-weeks/weeks-01-04.md#week-4-time-passes) |
+| [The plant, its water and its lamp](../Plugins/FeloniousSim/README.md#how-the-plant-works-in-short) | ✅ | ✅ | ✅ |  | ✅ | [Build weeks 5 to 9](guides/build-weeks/weeks-05-09.md) |
+| [Trimming, weighing and bagging](../Plugins/FeloniousSim/README.md#how-crafting-works-in-short) | ✅ | ✅ | ✅ |  | ✅ | [Build weeks 10 to 12](guides/build-weeks/weeks-10-13.md) |
+| [Naming your product](guides/demo-screens/name-your-product.md) | ✅ | ⬜ |  |  |  | [Build week 13](guides/build-weeks/weeks-10-13.md#week-13-name-your-product) |
+| [The phone and its orders](guides/demo-screens/phone.md) | ✅ | ✅ | ✅ | ✅ | ✅ | [Build week 14](guides/build-weeks/weeks-14-18.md#week-14-the-phone-buzzes-with-orders) |
+| [Regulars at the door](people-at-the-door.md) | ✅ | ✅ | ✅ | ✅ |  | [Build weeks 15 and 16](guides/build-weeks/weeks-14-18.md#weeks-15-and-16-three-regulars-at-the-door) |
+| [Prices, haggling, the cash jar and rent](../Plugins/FeloniousSim/README.md#how-selling-works-in-short) | ✅ | ✅ | ✅ |  | ✅ | [Build weeks 17 to 19](guides/build-weeks/weeks-14-18.md#week-17-your-price-and-one-line-of-haggling) |
+| [Sleep, the day's summary and saving](../Plugins/FeloniousSim/Saving.md) | ✅ |  | ✅ |  |  | [Build weeks 20 and 21](guides/build-weeks/weeks-19-22.md#weeks-20-and-21-end-the-day-summary-sleep-and-save) |
+| [Sounds and music](audio/README.md) | ✅ | ✅ |  |  | ✅ | [Build week 22](guides/build-weeks/weeks-19-22.md#week-22-satisfying-sounds) |
+| [Screens, icons and controls](ui/README.md) | ✅ |  |  | ✅ | ✅ | [From build week 3, a screen with each feature](guides/demo-screens/README.md) |
+| [Settings and accessibility](settings-and-accessibility.md) | ✅ | ✅ |  |  |  | [Build week 23](guides/build-weeks/weeks-23-26.md#settings-before-the-testers-come) |
+| [The first ten minutes](first-ten-minutes.md) | ✅ | ⬜ |  |  |  | [A little with each feature](first-ten-minutes.md#what-this-adds-to-the-build-order) |
+| [Story and dialogue](story/demo-story.md) | ✅ | ✅ |  | ✅ |  | [Build week 13, when the lines are imported](guides/build-weeks/weeks-10-13.md#week-13-name-your-product) |
+| [Tuning the first week](balance/week-one.md) | ✅ | ✅ |  |  |  | [Build week 23](guides/build-weeks/weeks-23-26.md#week-23-tuning) |
+| [Playtests and the fun check](playtest/README.md) | ✅ | ✅ | ✅ | ✅ |  | [Build weeks 9, 18 and 24](playtest/README.md) |
+| [Builds you can hand to somebody](builds-and-releases.md) | ✅ | ✅ |  |  |  | [When a tester gets the first build](guides/making-a-build.md) |
+
+### Stage 2: someone is watching
+
+Months 9 to 15, with demo version 2.
+
+| Part | Design | Numbers | Tested code | Words and drawings | Art and sound | Next |
+| --- | :---: | :---: | :---: | :---: | :---: | --- |
+| [Heat: what gives you away](../Plugins/FeloniousSim/README.md#how-heat-works-in-short) | ✅ | ✅ | ✅ | ✅ |  | Prepared, waiting for its stage |
+| [The neighbor, the landlord and police at the door](people-at-the-door.md#what-each-demo-version-needs) | ✅ | ✅ | ✅ | ✅ |  | Prepared, waiting for its stage |
+| [Smell, hiding and the search](mechanics/02-smell-as-air.md) | ✅ | ⬜ | ⬜ |  |  | Claude can prepare its numbers and its code |
+| [Neighbors who talk, and buyers you can't trust](mechanics/03-the-grapevine.md) | ✅ | ⬜ | ⬜ |  |  | Claude can prepare its numbers and its code |
+| [The case police build](../Plugins/FeloniousSim/README.md#how-the-case-file-works-in-short) | ✅ | ✅ | ✅ |  |  | Prepared, waiting for its stage |
+| [After the arrest](after-the-arrest.md) | ✅ | ✅ | ⬜ |  |  | Claude can prepare its code |
+
+### The deputy test
+
+Around month 15.
+
+| Part | Design | Numbers | Tested code | Words and drawings | Art and sound | Next |
+| --- | :---: | :---: | :---: | :---: | :---: | --- |
+| [The deputy test](proposals/solo-cop-career.md) | ✅ | ⬜ | ⬜ | ⬜ |  | Claude can prepare its numbers, its code and its words and drawings |
+
+### Stage 3: a neighborhood
+
+Months 16 to 26, with demo versions 3 to 5.
+
+| Part | Design | Numbers | Tested code | Words and drawings | Art and sound | Next |
+| --- | :---: | :---: | :---: | :---: | :---: | --- |
+| [Regulars who remember](../Plugins/FeloniousSim/README.md#how-regulars-remember-in-short-demo-version-3) | ✅ | ✅ | ✅ | ✅ |  | Prepared, waiting for its stage |
+| [Making change by hand](mechanics/06-making-change.md) | ✅ | ⬜ | ⬜ |  |  | Claude can prepare its numbers and its code |
+| [Skills that grow by doing](../Plugins/FeloniousSim/README.md#how-skills-work-in-short) | ✅ | ✅ | ✅ |  |  | Prepared, waiting for its stage |
+| [Strains and breeding](../Plugins/FeloniousSim/README.md#how-strains-and-genetics-work-in-short) | ✅ | ✅ | ✅ |  |  | Prepared, waiting for its stage |
+| [Pests, mold and exact buds](mechanics/01-bud-by-bud.md) | ✅ | ⬜ | ⬜ |  |  | Claude can prepare its numbers and its code |
+| [Hours, nerve and cover stories](mechanics/08-hours-in-the-day.md) | ✅ | ⬜ | ⬜ |  |  | Claude can prepare its numbers and its code |
+| [The long climb](progression.md) | ✅ | ✅ | ⬜ |  |  | Claude can prepare its code |
+| [The town past the Halcyon](world/README.md) | ✅ | ✅ |  | ✅ | ⬜ | Claude can prepare its art |
+| [Rival crews](rivals.md) | ✅ | ✅ | ⬜ |  |  | Claude can prepare its code |
+| [Money washing and the first front](../Plugins/FeloniousSim/README.md#how-money-washing-works-in-short) | ✅ | ✅ | ✅ |  |  | Prepared, waiting for its stage |
+| [Vehicles and deliveries](vehicles.md) | ✅ | ✅ | ✅ |  | ⬜ | Claude can prepare its art |
+| [Making your character](../Data/Character/README.md) | ✅ | ✅ |  |  | ⬜ | Claude can prepare its art |
+| [Co-op for up to four](multiplayer.md) | ✅ |  |  |  |  | Prepared, waiting for its stage |
+
+### Stage 4: demo and Early Access
+
+Months 26 to 38, with demo version 6.
+
+| Part | Design | Numbers | Tested code | Words and drawings | Art and sound | Next |
+| --- | :---: | :---: | :---: | :---: | :---: | --- |
+| [Endings, save slots and difficulty](one-room-demo.md#later-versions) | ✅ | ⬜ |  | ✅ |  | Claude can prepare its numbers |
+| [The Steam page](marketing/steam-store-page.md) | ✅ |  |  | ✅ | ⬜ | Screenshots and a trailer need the finished room |
+| [Age ratings and store rules](research/age-ratings-and-stores.md) | ✅ |  |  |  |  | Prepared, waiting for its stage |
+| [Other languages](translation.md) | ✅ |  |  | ⬜ |  | Translating waits until the lines stop changing |
+
+### After launch
+
+Updates 1 to 5.
+
+| Part | Design | Numbers | Tested code | Words and drawings | Art and sound | Next |
+| --- | :---: | :---: | :---: | :---: | :---: | --- |
+| [Cooked products](products.md) | ✅ | ✅ | ⬜ |  |  | Claude can prepare its code |
+| [The crew](crew.md) | ✅ | ✅ | ✅ |  |  | Prepared, waiting for its stage |
+| [Prison and courts](after-the-arrest.md) | ✅ | ⬜ | ⬜ |  |  | Claude can prepare its numbers and its code |
+| [Community servers](multiplayer.md) | ✅ |  | ⬜ |  |  | Needs Unreal built from source first |
+| [Player cops](https://claude.ai/artifact/UHZ27bHP4M1QTcimAgqbcV) | ✅ | ⬜ | ⬜ |  |  | Claude can prepare its numbers and its code |
+
+## Choices that are yours
+
+Nothing is held up by these: the designs already follow the suggested answers. They're listed by when changing your mind starts to cost something. More of them, mostly about code, are [questions on GitHub](https://github.com/SubparSalad/FeloniousActivity/issues?q=is%3Aissue+is%3Aopen+label%3Aquestion).
+
+### While version one is being built
+
+- [The first ten minutes](first-ten-minutes.md#settled-for-now). Cheap to change until their build weeks: 4, 20 and 15.
+  - The window goes dark at 8 p.m. Night's rules, such as bedtime and late visitors, still start at 10 p.m. (NightStartHour)
+  - The end-of-day summary has a plant line, only when something is wrong with the plant or it's ready
+  - A sale's cash goes straight into the jar
+- [The studio and the hallway: measured floor plan](level/studio-layout.md#decisions-for-the-director). The first one comes up in session 15.
+  - Walking speed indoors
+  - The chain's gap
+  - Which side the front door hinges
+  - The street below in version one
+- [Screens and HUD](ui/README.md#decisions-for-the-director)
+  - Street prices on the price screen
+  - Sound captions off by default
+  - Interaction hints: Always by default
+  - Plain UMG now, Common UI at stage 4
+- [Audio direction: music and background sound](audio/README.md#choices-to-check-with-your-ears). Before build week 22. They need ears, not a computer.
+  - There's a floor above 4B, for the footsteps
+  - 4C plays the same record every evening
+  - Both radio stations play records after ten
+
+### At the fun check
+
+- [Where demo versions 2 to 6 go](roadmap.md#later-one-room-demo-versions)
+- [When the Steam page goes up](marketing/steam-store-page.md#the-early-version-for-a-page-with-only-the-one-room-demo)
+- [Corvale: the town past the one-room demo](world/README.md#questions-for-you)
+  - W1 Should demo version 5 move from stage 3 to stage 4?
+  - W2 Should stage 2 start with the smallest version of the arrest?
+
+### Before stage 2
+
+- [The people outside the door](people-at-the-door.md#choices-for-the-director)
+  - Should a police knock wake you?
+  - When is rent taken in version two?
+  - Does Doreen being out make the hallway safer?
+  - Is Mitch's nod too easy?
+- [After the arrest](after-the-arrest.md#12-choices-you-may-want-to-change)
+  - A short court morning comes in stage 2
+  - Dialing the one call from memory
+  - The week on bail is seven days on any clock
+  - Your guess in the cell
+  - A first arrest can't reach prison
+  - You can sell while on bail
+  - Rent after a stay is one week
+- [The one-room demo's story](story/demo-story.md#decisions-for-the-director)
+  - The fronted ounce
+  - Tobes
+
+### Before stage 3
+
+- [Rivals and territory](rivals.md#decisions-for-the-director)
+  - T2 One detective for the whole town in solo and co-op, so being second protects you?
+  - T3 No gunfights before Later?
+  - T4 The five crews and their names
+  - T5 Is Billie Marsh the hand behind the demo's index card and a former student of Plumber's? Is Tobes her scout?
+  - T6 Turf fades on in-game days in solo and co-op, real days only on servers? The economy design says real days.
+  - T7 The story research has a rival recruiting local kids in Act 2
+- [Long-term progression](progression.md#open-questions)
+  - P3 Should skill travel between runs?
+  - P5 Nerve's effect on dialogue checks
+  - P6 M8's proposed DT_Chores has a SkillName column
+- [Vehicles and deliveries](vehicles.md#questions-worth-playing-before-deciding)
+  - Is a minute and a half at the curb tense, or just long?
+  - Is an arrest for one bag on the seat fair the first time?
+  - Do you want the car in Early Access even if it costs something else?
+
+### Before the Steam page and Early Access
+
+- [What Early Access costs](research/similar-games.md#what-this-means-for-the-plan)
+- [Corvale: the town past the one-room demo](world/README.md#questions-for-you)
+  - W3 Character creation lets you come from the farm county, the suburb or the port in stage 4, but those districts open in Updates 1 and 2 and later. What then?
+  - W4 Does the name Corvale stay?
+- [Long-term progression](progression.md#open-questions)
+  - P4 Add the other eleven backgrounds and the perks and flaws to stage 4 on the roadmap?
+- [Settings and accessibility](settings-and-accessibility.md#decisions-for-the-director)
+  - Safe colors instead of a colorblind mode?
+  - Changing keys in version 6, not later?
+- [Age ratings and store rules: where this game can be sold](research/age-ratings-and-stores.md#decisions-for-you)
+  - How far does the teen prologue go?
+  - Who rates the game for Australia?
+  - Do we say that AI helped write the game?
+  - Does co-op get its own voice or text chat?
+  - Russian and Korean translations?
+  - Gambling minigames?
+
+### After launch
+
+- [Corvale: the town past the one-room demo](world/README.md#questions-for-you)
+  - W5 Is one more district per update the right rhythm?
+- [The invented product line](products.md#decisions-for-the-director)
+  - K1 Are lab products invented, instead of stand-ins for real drugs (G23)?
+  - K2 The names
+  - K3 Update 1 makes two products and buys one
+  - K4 The Dry Spell offer never goes away
+  - K5 Your own cracked batch: smash it or sell it
+  - K6 Passenger starts out legal
+  - K7 Small Hours is an invented species that nobody eats
+- [The crew](crew.md#questions-worth-playing-before-deciding)
+  - Is a crew of twelve (MaxCrew) fun, or a spreadsheet?
+  - Should the game ever confirm that someone talked, or only show CI-1 at discovery?
+  - Is one late week the right line?
+
+### Ideas to keep or cut, any time
+
+New ideas, by number. One gets built after you keep it.
+
+- [Ten mechanics worked out in depth](mechanics/README.md#the-ten): M1 to M10
+- [Crafting ideas](https://claude.ai/artifact/9wghPWbD3Lj5Phyxz3LZoy): C1 to C25 (private)
+- [Growing ideas](https://claude.ai/artifact/QvJEPxNW21wyGBC63g6keb): G1 to G33 (private)
+- [Law side ideas](https://claude.ai/artifact/UHZ27bHP4M1QTcimAgqbcV): L1 to L31 (private)
+- [Economy ideas](https://claude.ai/artifact/VjzDHJ2m5LbtksPMfazeHk): E1 to E9 (private)
+- [500 more ideas](https://claude.ai/artifact/KoKkDEQtUAFFWdfYBT4E3S): 241 to 740 (private)
+
+## A reading order for somebody new
+
+**What the game is**
+
+1. [Felonious Activity](../README.md): The pitch, the stages and where everything is.
+2. [One-room demo: version one and build order](one-room-demo.md): What version one holds, feature by feature, and the test for each.
+3. [The first ten minutes](first-ten-minutes.md): What playing it is like, beat by beat.
+
+**What it looks and sounds like**
+
+4. [Screens and HUD](ui/README.md): Every screen, drawn.
+5. [The studio and the hallway: measured floor plan](level/studio-layout.md): The room, measured.
+6. [The one-room demo's story](story/demo-story.md): Who everybody is and how it can end.
+
+**How it gets made**
+
+7. [Your first month](guides/first-month/README.md): Twenty sessions from never having opened Unreal to a watering can you can pick up.
+8. [Build weeks: hooking the game up in Unreal](guides/build-weeks/README.md): The 26 weeks after that.
+9. [Unreal words](guides/unreal-words.md): Look a word up when a page uses one you don't know.
+10. [Content rules](content-rules.md): The ten rules everything has to pass.
+
+**Where it goes later**
+
+11. [Roadmap](roadmap.md): The whole order, stage by stage.
+12. [After the arrest](after-the-arrest.md): What happens when you get caught.
+13. [Corvale: the town past the one-room demo](world/README.md): The town past the front door, with maps.
+14. [The invented product line](products.md): The invented products, the strangest page here.

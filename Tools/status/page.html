@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project status</title>
+<meta name="claude:search" content="Where a crime sim game in development stands: every part of the game by what exists for it (design, numbers, tested code, words and drawings, art and sound, in Unreal), the next step at the PC, the path to the fun check, the choices still open with their suggested answers, a reading order for a newcomer, and the newest merged pull requests.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<!-- Tools/status.py fills in the words between double braces and saves the page as Saved/Status/index.html. -->
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#f4f1ea,#13110e);--card:light-dark(#ffffff,#1d1a16);--ink:light-dark(#1d1b18,#eeeae2);
+  --muted:light-dark(#615b52,#a69e92);--line:light-dark(#e1dbd0,#35302a);--accent:light-dark(#b0164f,#ff6f9f);
+  --good:light-dark(#0c7a24,#53c556);--edge:light-dark(#8d8577,#7d7568);--top:light-dark(#1d1b18,#2a251f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3.5vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:880px;margin-inline:auto}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,system-ui,sans-serif;font-weight:700;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,7vw,52px)}
+h2{font-size:clamp(27px,4.4vw,34px)}
+h3{font-size:22px}
+h4{font-size:16px;margin:20px 0 0}
+p{margin:.4em 0;max-width:66ch}
+a{color:var(--accent);text-underline-offset:3px;overflow-wrap:anywhere}
+a:focus-visible,summary:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+code{font-size:.9em;overflow-wrap:anywhere}
+.top{background:var(--top);color:#f4f1ea}
+.top .lede{font-size:18px;margin-top:12px}
+.top .meta{font-size:14px;color:#cfc8bb}
+.when{font-size:14px;color:var(--muted)}
+nav{border-bottom:1px solid var(--line);background:var(--card)}
+.scroll{display:flex;gap:8px;overflow-x:auto;padding-block:10px;-webkit-overflow-scrolling:touch}
+.scroll a{flex:none;display:flex;align-items:center;min-height:44px;padding:0 14px;border:1.5px solid var(--line);border-radius:22px;color:var(--ink);font-weight:600;font-size:15px;text-decoration:none;white-space:nowrap}
+.band+.band{padding-top:0}
+main>.band:first-child{padding-top:clamp(20px,3.5vw,40px)}
+.cards{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));margin-top:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column}
+.card p:last-child{margin-top:auto;padding-top:10px;margin-bottom:0}
+.go{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 18px;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:600;text-decoration:none}
+.go.quiet{background:none;color:var(--ink);border:1.5px solid var(--edge)}
+/* The picture: a column of small squares for each part, a row for each kind of thing it can have. */
+.picture{margin-top:14px;display:grid;gap:12px}
+.strips{display:flex;gap:10px}
+.half{flex-basis:0;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.strip{display:flex;gap:2px;margin-top:3px}
+.strip i{flex:1 1 0;height:20px;border-radius:2px}
+i.there{background:var(--good)}
+i.coming{box-shadow:inset 0 0 0 1.5px var(--edge)}
+i.none{background:linear-gradient(var(--line),var(--line)) center/100% 2px no-repeat}
+.legend{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:12px;font-size:14px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend i,dt i,.marks i{width:12px;height:12px;border-radius:2px;flex:none}
+/* Lists that open. */
+.part,.when-group{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-top:8px}
+summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:9px 14px;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+.part-text{display:block;flex:1}
+.part-name{font-weight:600;display:block}
+summary .when{display:block}
+.marks{display:flex;gap:3px;flex:none}
+.inside{padding:0 14px 14px;border-top:1px solid var(--line)}
+.inside p{margin-top:12px}
+dl{margin:12px 0 0;display:grid;gap:8px}
+.has{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr);gap:2px 12px}
+dt{display:flex;align-items:baseline;gap:8px;font-weight:600}
+dd{margin:0;overflow-wrap:anywhere}
+#parts h3,#reading h3{margin-top:26px}
+#parts h3+.when{margin-top:2px}
+.path{list-style:none;margin:14px 0 0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.path li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-inline:14px;border-top:1px solid var(--line)}
+.path li:first-child{border-top:0}
+.path a{flex:1;color:var(--ink);text-decoration:none;padding-block:9px}
+.path .when{display:block}
+.tag{flex:none;font-size:14px;font-weight:600;padding:3px 10px;border-radius:12px;border:1.5px solid var(--edge)}
+.here .tag{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.done .part-name{color:var(--muted)}
+.choices{list-style:none;margin:8px 0 0;padding:0}
+.choices li+li{border-top:1px solid var(--line)}
+.choices label{display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px;padding-block:11px;cursor:pointer}
+.choices input{width:22px;height:22px;margin:1px 0 0;accent-color:var(--accent)}
+.plain{list-style:none;margin:10px 0 0;padding:0}
+.plain li{padding-block:10px;border-top:1px solid var(--line)}
+.plain li:first-child{border-top:0}
+.reading{margin:8px 0 0;padding-left:1.4em}
+.reading li{padding-block:6px}
+.reading .part-name{display:inline}
+.reading .when{margin-left:8px;white-space:nowrap}
+.reading p{margin:0}
+.tell{position:sticky;bottom:0;margin-top:14px;padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px));background:var(--top);color:#f4f1ea;border-radius:14px 14px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.tell[hidden]{display:none}
+.tell p{flex:1 1 160px;margin:0}
+.tell button{font:inherit;font-weight:600;min-height:44px;padding:8px 18px;border:0;border-radius:10px;background:#f4f1ea;color:#1d1b18;cursor:pointer}
+.tell textarea{width:100%;font:inherit;border-radius:8px;border:0;padding:10px}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+@media (max-width:430px){.has{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<h1>Where the game stands</h1>
+<p class="lede">{{lede}}</p>
+<p class="meta">Everything that landed by <time datetime="{{when}}">{{when}}</time></p>
+</div></header>
+<nav aria-label="On this page"><div class="band" style="padding-block:0"><div class="wrap scroll">
+<a href="#next">Next for you</a><a href="#path">The path</a><a href="#parts">Every part</a><a href="#choices">Your choices</a><a href="#reading">Reading order</a><a href="#landed">Landed lately</a>
+</div></div></nav>
+<main>
+<section class="band" id="next"><div class="wrap">
+<h2>Next for you</h2>
+<div class="cards">{{next}}</div>
+</div></section>
+<section class="band" id="picture"><div class="wrap">
+<h2>{{heading}}</h2>
+<p>One square for each part of the game.</p>
+{{picture}}
+<div class="legend"><span><i class="there"></i>There</span><span><i class="coming"></i>Still to come</span><span><i class="none"></i>Not needed</span></div>
+</div></section>
+<section class="band" id="path"><div class="wrap">
+<h2>The path to the fun check</h2>
+<p>The fun check is the test at the end of version one: is selling the first harvest fun?</p>
+{{path}}
+</div></section>
+<section class="band" id="parts"><div class="wrap">
+<h2>Every part of the game</h2>
+<p>Tap one to see what exists for it and where. The squares stand for the six rows of the picture above.</p>
+{{parts}}
+</div></section>
+<section class="band" id="choices"><div class="wrap">
+<h2>Choices that are yours</h2>
+<p>Nothing is held up by these: the designs already follow the suggested answers. They're sorted by when changing your mind starts to cost something. Mark any you'd like to change, then copy the message into the project chat.</p>
+{{choices}}
+<div class="tell" id="tell" hidden><p id="tell-count" role="status"></p><button type="button" id="copy">Copy the message</button></div>
+</div></section>
+<section class="band" id="reading"><div class="wrap">
+<h2>If you're new here</h2>
+<p>Read from the top and stop whenever you like. The first three pages are enough to follow a conversation about the game.</p>
+{{reading}}
+</div></section>
+<section class="band" id="landed"><div class="wrap">
+<h2>Landed lately</h2>
+{{landed}}
+<p><a href="{{pulls}}">Everything that ever landed</a></p>
+</div></section>
+</main>
+<footer class="band"><div class="wrap">
+<p>This page is a snapshot. The <a href="{{summary}}">summary in the repository</a> has the same facts and always matches it. For a fresh copy of this page, ask Claude to refresh the project status.</p>
+<p>Questions about code that wait for an answer are <a href="{{questions}}">on GitHub</a>.</p>
+</div></footer>
+<script>
+{
+  const time = document.querySelector("time");
+  const then = new Date(time.dateTime);
+  if (!isNaN(then)) {
+    const hours = Math.round((Date.now() - then) / 36e5);
+    const ago = hours < 1 ? "less than an hour ago" : hours === 1 ? "an hour ago" : hours < 48 ? `${hours} hours ago` : `${Math.round(hours / 24)} days ago`;
+    time.textContent = then.toLocaleString([], {weekday: "long", month: "long", day: "numeric", hour: "numeric", minute: "2-digit"}) + ", " + ago;
+  }
+  const boxes = [...document.querySelectorAll("#choices input")];
+  const bar = document.getElementById("tell"), count = document.getElementById("tell-count"), copy = document.getElementById("copy");
+  const marked = () => boxes.filter(box => box.checked);
+  const say = () => "From the status page, I'd like to change:\n" + marked().map(box => "- " + box.dataset.say).join("\n") + "\nWhat I'd like instead: ";
+  const update = () => {
+    const number = marked().length;
+    bar.hidden = !number;
+    bar.querySelector("textarea")?.remove();
+    count.textContent = number === 1 ? "1 choice marked" : `${number} choices marked`;
+    copy.textContent = "Copy the message";
+  };
+  boxes.forEach(box => box.addEventListener("change", update));
+  copy.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(say());
+      copy.textContent = "Copied";
+      count.textContent = "Paste it into the project chat and say what you'd like instead.";
+    } catch {
+      let text = bar.querySelector("textarea");
+      if (!text) { text = document.createElement("textarea"); text.rows = 5; text.setAttribute("aria-label", "The message"); bar.append(text); }
+      text.value = say();
+      text.focus();
+      text.select();
+      count.textContent = "Copying is blocked here. Copy the text below by hand.";
+    }
+  });
+  update();
+}
+</script>
+</body>
+</html>

@@ -34,7 +34,7 @@ It is built in Unreal Engine 5.9 by a solo developer working with Claude, native
 | 4. Demo, then Early Access | Steam page, free demo, playtests, then launch with a public roadmap. | Planned |
 | Updates 1 to 5 | Cooking, fronts and crews, prison and courts, community servers, player cops. | Planned |
 
-The full order, and what "done" means for each stage, is in [the roadmap](docs/roadmap.md).
+The full order, and what "done" means for each stage, is in [the roadmap](docs/roadmap.md). What exists for each part of the game, what comes next and which choices are open is in [the project status](docs/status.md).
 
 ## What's in this repository
 
@@ -76,6 +76,7 @@ Day to day, from the repository folder:
 | `bash Tools/check-repo.sh` | Run before every push. Checks big files are in Git LFS and nothing generated is committed, then checks the data tables, the long climb's pacing and the docs |
 | `python3 Tools/check-data.py` | Checks the data tables in `Data/` before you import them |
 | `python3 Tools/check-docs.py` | Checks the docs: every link, file name and test count |
+| `python3 Tools/status.py` | Brings [the project status](docs/status.md) up to date after you add a page, a table or code. `--page` also builds it as a page for a phone |
 | `python3 Tools/story.py build` | Checks the dialogue tables and rebuilds the readable script after you edit a line |
 | `python3 Tools/make-studio-plan.py` | Checks the studio's floor plan and redraws it after you move something |
 | `python3 Tools/make-world-map.py` | Checks the town past the one-room demo and redraws its maps after you change a table |
@@ -84,7 +85,7 @@ Day to day, from the repository folder:
 | `bash Tools/package-game.sh` | Packages a build you can play without the editor. Add `--shipping` for a build you give to somebody |
 | `python3 Tools/measure-speed.py` | Plays a packaged build, records how fast it runs and says if that's fast enough |
 | `python3 Tools/versions.py` | Says what the next build can be called, and checks that the version and the save format agree |
-| `python3 -m unittest discover -s Tools/tests` | Tests the three scripts above, without Unreal |
+| `python3 -m unittest discover -s Tools/tests` | Tests the scripts that package, time and version a build and the one that writes the project status, without Unreal |
 | `bash Tools/draft-changelog.sh` | Drafts changelog lines from commit messages |
 
 ## Docs
@@ -92,6 +93,7 @@ Day to day, from the repository folder:
 | Doc | What it covers |
 | --- | --- |
 | [Design docs](docs/README.md) | The index of every doc: the full design doc, tech plan, screens, floor plan, story and research |
+| [Project status](docs/status.md) | What exists for each part of the game, what's next, the choices still open and a reading order |
 | [Roadmap](docs/roadmap.md) | Release order, stage by stage |
 | [One-room demo plan](docs/one-room-demo.md) | What the first playable version holds, and the order it gets built in |
 | [Game data](Data/README.md) | Every tunable number as a data table: what each file is, how to import it and how the numbers were chosen |

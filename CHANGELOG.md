@@ -14,6 +14,7 @@ Changes collect under **Unreleased** until a build is made. Then that heading be
 
 ### Added
 
+- One place to see the whole project (`docs/status.md`): what exists for each part of the game, the path to the fun check, every choice still open and a reading order for somebody new. `python3 Tools/status.py` makes it from the repository, and the repo check says when it's out of date. It can also be built as a page for a phone.
 - Guides for building version one's 12 screens (`docs/guides/demo-screens/`): Unreal's widget editor from zero, the text and buttons every screen shares, then each screen piece by piece with names, sizes and colors, planned so nothing is cut off at the largest text size or on a Steam Deck. Not tried in Unreal yet.
 - Gray-box models for the small things in the first ten minutes: the starter kit box, soil bag, seed packet and empty pot, a tap with running water and a puddle, the welcome note, the light switch, the outlet with the lamp's plug, the ceiling bulb, the pile of trimmed leaves, the box of baggies, and the stash jar with buds that fill it. Each has its place in the studio layout. The front door's chain track is now on the room side, so if you already imported `SM_FrontDoor`, reimport it.
 - Twenty icons for version one's screens, not in the game yet: the phone's Texts and Price apps, the mouse buttons on prompts, the scale's three grab sizes, rent day in the week's dots, and the arrows and marks around them. Each can be told apart by its shape alone, without color and at Steam Deck size (`docs/ui/icons.md`).
