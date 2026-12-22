@@ -261,7 +261,9 @@ namespace LongGame
 		bool bLawyer = false;
 		int LastTroubleDay = -999;
 		int StoryUntil = 0;                        // a rival's story about you is going round
-		int QuietUntil = 0;
+		int QuietUntil = 0;                        // neighbors are talking: fewer callers
+		int LowUntil = 0;                          // police are asking about you: nothing on foot either
+		std::vector<double> Texted;                // by bag size, texts in the last week or so
 		bool bConnect = false;
 
 		// ----- money
@@ -414,6 +416,10 @@ namespace LongGame
 				BlockSales[Block] *= 1.0 - 1.0 / World.SalesWindowDays;
 			}
 			RecentStreet *= 1.0 - 1.0 / 7.0;
+			for (double& Texts : Texted)
+			{
+				Texts *= 1.0 - 1.0 / 7.0;
+			}
 			PayRents();
 			if (World.On("UseShopAround"))
 			{
@@ -800,7 +806,7 @@ namespace LongGame
 				}
 			}
 			Result.DemoRaids += Report.Response == HeatSim::EResponse::WarningEnding ? 1 : 0;
-			if (Report.bNewDay && static_cast<double>(Report.Heat) >= Style.Get("QuietAtHeat"))
+			if (Report.bNewDay && Place == Home && static_cast<double>(Report.Heat) >= Style.Get("QuietAtHeat"))
 			{
 				QuietUntil = std::max(QuietUntil, Day + 3);
 			}
@@ -1305,11 +1311,12 @@ namespace LongGame
 
 		// ----- selling
 
-		bool Quiet() const { return Day <= QuietUntil; } // fewer callers, and nobody new, until talk dies down
+		bool LyingLow() const { return Day <= LowUntil; }
+		bool Quiet() const { return Day <= QuietUntil || LyingLow(); } // fewer callers, and nobody new, until talk dies down
 		double DoorRoom() const { return Quiet() ? std::max(2.0, std::floor(Style.Get("DoorPerDay") / 2.0)) : Style.Get("DoorPerDay"); }
 		// Doors on the evening's run: by car, or on foot before there is one. Someone who hears police are
 		// asking about them doesn't walk around with it in their backpack.
-		double RunRoom() const { return std::min(Car != 0 ? 12.0 : (Quiet() ? 0.0 : World.Get("FootDoors")), Style.Get("WorkHours")); }
+		double RunRoom() const { return std::min(Car != 0 ? 12.0 : (LyingLow() ? 0.0 : World.Get("FootDoors")), Style.Get("WorkHours")); }
 		double CrewRoom() const { return 0.7 * 10.0 * Working(CrewSim::ERole::Runner); } // five days in seven
 
 		void HandleEconomy(const EconomySim::FEvents& First)
@@ -1329,6 +1336,19 @@ namespace LongGame
 			}
 		}
 
+		// With more texts than evenings, the small bags are the ones to turn down.
+		bool WorthATrip(size_t Package)
+		{
+			Texted.resize(Setup.PackageSizes.size(), 0.0);
+			Texted[Package] += 1.0;
+			double Bigger = 0.0;
+			for (size_t Other = 0; Other < Texted.size(); ++Other)
+			{
+				Bigger += Setup.PackageSizes[Other].Grams > Setup.PackageSizes[Package].Grams ? Texted[Other] / 7.0 : 0.0;
+			}
+			return Bigger < DoorRoom() + RunRoom() + CrewRoom();
+		}
+
 		void HandleEvent(const EconomySim::FEvent& Event, EconomySim::FEvents& Next)
 		{
 			using EconomySim::EEventType;
@@ -1342,14 +1362,15 @@ namespace LongGame
 				}
 				const double Grams = static_cast<double>(Setup.PackageSizes[static_cast<size_t>(Event.Package)].Grams);
 				const double Taken = static_cast<double>(DoorOrders.size());
-				bool bTake = Taken < DoorRoom() + RunRoom() + CrewRoom() && Stock() - Promised >= Grams;
+				const bool bWorth = WorthATrip(static_cast<size_t>(Event.Package));
+				bool bTake = Taken < DoorRoom() + RunRoom() + CrewRoom() && bWorth && Stock() - Promised >= Grams;
 				if (Event.Customer == World.Undercover)
 				{
 					bTake = bTake && !Quiet() && !bLearned && Dice.Roll(Style.Get("Undercover"));
 				}
 				Result.Orders += 1.0;
 				Result.Declined += bTake ? 0.0 : 1.0;
-				const bool bHands = Taken < DoorRoom() + RunRoom() + CrewRoom();
+				const bool bHands = Taken < DoorRoom() + RunRoom() + CrewRoom() && bWorth;
 				if (!bTake)
 				{
 					(bHands ? NoStock : NoHands) += 1.0;
@@ -1901,7 +1922,7 @@ namespace LongGame
 			// Players who listen go quiet when they hear someone is asking around.
 			if (Report.Whisper != CaseSim::EWhisper::None && Style.Get("QuietAtHeat") < 100.0)
 			{
-				QuietUntil = std::max(QuietUntil, Day + 2);
+				LowUntil = std::max(LowUntil, Day + 2);
 			}
 			Result.Whispers += Report.Whisper != CaseSim::EWhisper::None ? 1 : 0;
 			Result.FalseWhispers += Report.Whisper != CaseSim::EWhisper::None && !Report.bWhisperTrue ? 1 : 0;
@@ -2008,12 +2029,12 @@ namespace LongGame
 			const bool bBond = Severity <= World.BondMaxSeverity && Spend(OutLaw, Now);
 			BondOwed += bBond ? static_cast<FCents>(static_cast<double>(Report.BailCents) * World.BondLater) : 0;
 			CourtDay = Day + World.BailWeekDays;
-			QuietUntil = bBond ? QuietUntil : CourtDay;
+			LowUntil = bBond ? LowUntil : CourtDay;
 			if (Style.Get("Lawyer") > 0.0 && !bLawyer && Spend(OutLaw, World.LawyerPrice, Usd(300.0)))
 			{
 				bLawyer = true;
 			}
-			QuietUntil = std::max(QuietUntil, CourtDay + 7);
+			LowUntil = std::max(LowUntil, CourtDay + 7);
 		}
 
 		void GoToCourt()
