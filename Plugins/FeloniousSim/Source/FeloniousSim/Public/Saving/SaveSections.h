@@ -54,6 +54,7 @@ namespace SaveSim
 		inline constexpr std::uint16_t Case = 60;     // the case file against one player, keyed by the player's save id (CaseSaveSections.h)
 		inline constexpr std::uint16_t Crew = 61;     // everyone who works for the player, one per save (CrewSaveSections.h)
 		inline constexpr std::uint16_t Road = 62;     // cars, deliveries and traffic stops, one per save (RoadSaveSections.h)
+		inline constexpr std::uint16_t Custody = 63;  // one player's arrest: bail, court and the sentence, keyed by the player's save id (CustodySaveSections.h)
 		inline constexpr std::uint16_t Rivals = 64;   // the first rival crew and whose customers are whose, one per save (RivalSaveSections.h)
 	}
 

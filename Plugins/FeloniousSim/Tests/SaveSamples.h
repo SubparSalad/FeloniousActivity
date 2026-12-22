@@ -9,6 +9,7 @@
 
 #include "CaseData.h"
 #include "CrewData.h"
+#include "CustodyData.h"
 #include "EconomyData.h"
 #include "HeatData.h"
 #include "LaunderingData.h"
@@ -18,6 +19,7 @@
 
 #include "Case/CaseModel.h"
 #include "Crew/CrewModel.h"
+#include "Custody/CustodyModel.h"
 #include "Economy/CashBricks.h"
 #include "Economy/EconomyModel.h"
 #include "Economy/PreRolls.h"
@@ -25,6 +27,7 @@
 #include "Laundering/LaunderingModel.h"
 #include "Rivals/RivalModel.h"
 #include "Road/RoadModel.h"
+#include "Saving/CustodySaveSections.h"
 #include "Saving/GearSaveSections.h"
 #include "Saving/GrowRoomSaveSections.h"
 #include "Saving/HeatSaveSections.h"
@@ -53,6 +56,8 @@ namespace SimTest
 		FCrewDataLoad Crew;
 		FRoadDataLoad Road;
 		SaveSim::FRoadNames RoadNames;
+		FCustodyDataLoad Custody;
+		SaveSim::FCustodyNames CustodyNames;
 		FRivalDataLoad Rivals;
 		SaveSim::FRivalNames RivalNames;
 		std::vector<std::string> Problems;
@@ -73,10 +78,13 @@ namespace SimTest
 		{
 			Tables.RoadNames.Customers.push_back(Customer.Name);
 		}
+		Tables.Custody = LoadCustodyData(DataFolder, "Update2");
+		Tables.CustodyNames = { Tables.Custody.CallNames, Tables.Custody.RouteNames, Tables.Custody.WorkNames, Tables.Custody.LawyerNames,
+			Tables.Custody.LadderNames, Tables.Custody.EventNames };
 		Tables.Rivals = LoadRivalData(DataFolder, "Stage3");
 		Tables.RivalNames = { Tables.Rivals.BlockNames, Tables.RoadNames.Customers };
 		for (const std::vector<std::string>* List : { &Tables.Economy.Problems, &Tables.Heat.Problems, &Tables.Skills.Problems, &Tables.Money.Problems,
-			&Tables.Case.Problems, &Tables.Crew.Problems, &Tables.Road.Problems, &Tables.Rivals.Problems })
+			&Tables.Case.Problems, &Tables.Crew.Problems, &Tables.Road.Problems, &Tables.Custody.Problems, &Tables.Rivals.Problems })
 		{
 			Tables.Problems.insert(Tables.Problems.end(), List->begin(), List->end());
 		}
@@ -420,8 +428,23 @@ namespace SimTest
 			{
 				Case.LastApproved.Items[Index] = 3 + Index;
 				Case.LastApproved.Weights[Index] = 5.f - 0.5f * static_cast<float>(Index);
+				Case.LastApproved.Kinds[Index] = static_cast<EEvidence>(Index + 1);
 			}
 			Case.LastApproved.ItemCount = MaxAffidavitItems;
+			Case.Searches[0].Item = 8;
+			FRuling& Search = Case.Searches[0].Ruling;
+			Search.Result = ERuling::Approved;
+			Search.Strength = 28.5f;
+			Search.Needed = 25.f;
+			Search.Place = { ELinkKind::Place, 41 };
+			for (int Index = 0; Index < MaxAffidavitItems; ++Index)
+			{
+				Search.Items[Index] = 1 + Index; // the first two have faded from the file since
+				Search.Kinds[Index] = EEvidence::NeighborTip;
+				Search.Weights[Index] = 4.25f;
+			}
+			Search.ItemCount = MaxAffidavitItems;
+			Case.SearchCount = 1;
 			Case.bSearchedSinceOpen = true;
 			Case.Arrests = 1;
 			Case.HeatSeen[0] = 12.5f;
@@ -469,6 +492,82 @@ namespace SimTest
 			Crew.Places[1] = { 41, 3 };
 			Crew.PolicePressure = 0.375f;
 			return Crew;
+		}
+
+		// Day 4 of a second arrest's week on bail with a bondsman: a photo, a lie, a lawyer of your
+		// own, work done on the file, a strike, and an old fine still being paid off.
+		inline CustodySim::FCustody Custody()
+		{
+			using namespace CustodySim;
+			FCustody Custody;
+			Custody.Minute = Now;
+			Custody.RandomState = 909090;
+			Custody.Phase = EPhase::OnBail;
+			Custody.Convictions = 1;
+			Custody.bEverMissedCourt = true;
+			Custody.Photo = EFace::Smiling;
+			Custody.Lawyer = 1;
+			FDocket& Docket = Custody.Docket;
+			Docket.CaseNumber = 2;
+			Docket.PriorArrests = 1;
+			Docket.ArrestedAt = Now - 3 * MinutesPerDay;
+			Docket.GaveAway = EEvidence::SmellComplaint;
+			Docket.ChargesBail = 1500000;
+			Docket.WorstCharge = 3;
+			Docket.Past.bHelps[static_cast<int>(EHelp::DoreenFriendly)] = true;
+			Docket.Past.Ties = 2;
+			Docket.Past.Speakers = 1;
+			Docket.bGuessed = true;
+			Docket.Answered = 2;
+			Docket.bLied = true;
+			Docket.Call = 1;
+			Docket.Explained = 0b101;
+			Docket.Route = 1;
+			Docket.Bail = 1200000;
+			Docket.Paid = 60000;
+			Docket.StillToPay = 60000;
+			Docket.FromBank = 15000;
+			Docket.FirstDay = 9;
+			Docket.CourtDay = 16;
+			Docket.SpotSessions[static_cast<int>(EEvidence::SmellComplaint)] = 2;
+			Docket.WorkDone[0] = 3;
+			Docket.WorkDone[2] = 1;
+			Docket.SeenAgain = 1;
+			const int Small[MaxSmallEvents][2] = { { 2, 5 }, { 5, 2 }, { 6, 3 }, { 4, 6 }, { 7, 4 }, { 1, 7 } };
+			for (int Slot = 0; Slot < MaxSmallEvents; ++Slot)
+			{
+				Docket.SmallEvent[Slot] = Small[Slot][0];
+				Docket.SmallEventDay[Slot] = Small[Slot][1];
+			}
+			FTerms& Terms = Custody.Terms;
+			Terms.Sets = 0b10;
+			Terms.FirstDay = 9;
+			Terms.Days = 7;
+			Terms.Strikes = 1;
+			Terms.LastKept[static_cast<int>(ERule::CheckIn)] = 1;
+			Terms.Breaks[static_cast<int>(ERule::BondCalls)] = 2;
+			Terms.NoticedOnDay[static_cast<int>(ERule::Curfew)] = 11;
+			Terms.bCallRinging = true;
+			Terms.CallAt = Now + 300;
+			Terms.VisitAt = Now + 1500;
+			Terms.VisitsPlanned = 1;
+			Custody.Took = CaseSim::ECaught::Bail;
+			Custody.SlotsOnDay = 12;
+			Custody.SlotsUsed = 1;
+			Custody.DayWorkWeek = 4;
+			Custody.DayWorkShifts = 1;
+			Custody.RentWaitDays = 4;
+			Custody.bBeenHome = true;
+			Custody.ToBank = 12000;
+			Custody.Collected = 6600;
+			Custody.Sentence = 2;
+			Custody.InsideUntil = Now + 9000;
+			Custody.FineOwed = 45000;
+			Custody.FineLate = 5500;
+			Custody.FinePart = 15000;
+			Custody.FinePaid = 5000;
+			Custody.FineDueAt = Now + 4000;
+			return Custody;
 		}
 
 		// A bike and a car with a light out, one order waiting, and a player at the roadside.

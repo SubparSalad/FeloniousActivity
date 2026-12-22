@@ -183,7 +183,7 @@ Getting caught opens play instead of ending it (#215). Nothing is safe forever a
 | Skills | 100 | 100 | 100 | 100 | 100 | 100 | 0 | 0 |
 | The secure stash | 100 | 100 | 100 | 100 | 100 | 100 | 0 | 0 |
 | Contacts | 100 | 100 | 100 | 90 | 50 | 25 | 0 | 0 |
-| Regulars | 100 | 80 | 70 | 50 | 10 | 0 | 0 | 0 |
+| Regulars, who drift back one a week | 100 | 80 | 70 | 50 | 10 | 0 | 0 | 0 |
 | Dirty cash | 100 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Clean money | 100 | 100 | 100 | 90 | 75 | 75 | 10 | 0 |
 | Rooms and gear | 100 | 25 | 100 | 100 | 25 | 0 | 0 | 0 |

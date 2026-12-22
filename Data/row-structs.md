@@ -2220,7 +2220,7 @@ struct FELONIOUSACTIVITY_API FBodySliderRow : public FTableRowBase
 
 ## Custody/CustodyRows.h
 
-What happens after an arrest: booking, the one phone call, bail, the week out, court, sentences and time inside. The design is [docs/after-the-arrest.md](../docs/after-the-arrest.md). Nothing reads these yet except `Tools/caught.py`, which plays the numbers. They arrive with stage 2, so version one and the one-room demo don't import them, and they move into the Felonious Sim plugin when the custody code is built next to the case file.
+What happens after an arrest: booking, the one phone call, bail, the week out, court, sentences and time inside. The design is [docs/after-the-arrest.md](../docs/after-the-arrest.md). The custody code (`Custody/CustodyModel.h` in the Felonious Sim plugin) plays by them, and the automated tests read the same files; `Tools/caught.py` plays the numbers. They arrive with stage 2, so version one and the one-room demo don't import them. The rows stay on this page until Unreal needs them, like the crew's and the road's.
 
 ```cpp
 #pragma once
@@ -2350,6 +2350,14 @@ struct FELONIOUSACTIVITY_API FCustodyRulesRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Custody")
 	int32 FirstDayAppointments = 1;
 
+	/** More on that first day, for guessing right in the cell what gave you away. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Custody")
+	int32 GuessAppointments = 1;
+
+	/** Small events picked at random for a week on bail (the rows of DT_CustodyEvents with a Weight). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Custody")
+	int32 SmallEventsPerWeek = 2;
+
 	/** Dollars a day-work appointment pays. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Custody")
 	float OddJobPayUSD = 70.f;
@@ -2410,9 +2418,41 @@ struct FELONIOUSACTIVITY_API FCustodyRulesRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Custody")
 	int32 GraceDaysAfterRelease = 3;
 
-	/** Weeks of rent owed after a stay inside, however long it was. */
+	/** Weeks of rent owed after a stay inside, however long it was: 0 or 1. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Custody")
-	float RentWeeksOwedAfterStay = 1.f;
+	int32 RentWeeksOwedAfterStay = 1;
+
+	/** Parts a fine can be paid in. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Custody")
+	int32 FineParts = 5;
+
+	/** In-game days between the parts of a fine. A missed part is a phone call, never an arrest. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Custody")
+	int32 DaysPerFinePart = 7;
+
+	/** Dollars owed when any case ends, a dropped one too, on top of a fine and paid the same way. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Custody")
+	float CourtCostsUSD = 300.f;
+
+	/** Percent added to a part nobody paid. A week later it is taken at the door, down to BrokeBelowUSD. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Custody")
+	float FineLateFeePercent = 10.f;
+
+	/** With less than this in all, the player is broke: no collector takes any more, and there is day work. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Custody")
+	float BrokeBelowUSD = 260.f;
+
+	/** Shifts of day work a week for any broke player, arrested or not. On bail MaxTimes in DT_DefenseWork counts instead. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Custody")
+	int32 DayWorkPerWeek = 3;
+
+	/** In-game days between the regulars who come back after an arrest scared them off. 0: they never do. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Custody")
+	int32 RegularBackDays = 7;
+
+	/** How much they trust you when they come back, in percent of their StartingTrust. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Custody")
+	float RegularBackTrustPercent = 50.f;
 
 	/** Real minutes of play for each sentenced year. 0 while prison isn't built. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Custody")
@@ -2555,9 +2595,13 @@ struct FELONIOUSACTIVITY_API FReleaseRouteRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Route")
 	float PayNowPercent = 0.f;
 
-	/** Percent of the bail paid by the night before court. */
+	/** Percent of the bail paid later, before court. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Route")
 	float PayLaterPercent = 0.f;
+
+	/** Last day of the week on bail to pay the later part. 0 when there is none. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Route")
+	int32 PayLaterByDay = 0;
 
 	/** Percent of the bail that comes back when you show up. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Route")
@@ -2649,6 +2693,10 @@ struct FELONIOUSACTIVITY_API FConditionRow : public FTableRowBase
 	/** Chance a broken rule is noticed at all. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rule")
 	float NoticedPercent = 100.f;
+
+	/** Missed or noticed times that make one break: 2 for the bondsman's calls. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rule")
+	int32 MissesPerStrike = 1;
 
 	/** Strikes for breaking it. As many as StrikesToRevoke sends you straight back in. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rule")
@@ -2978,6 +3026,10 @@ struct FELONIOUSACTIVITY_API FCustodyEventRow : public FTableRowBase
 	/** How often it is picked, against the others in the same place. 0 for a fixed day. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Event")
 	float Weight = 0.f;
+
+	/** A picked event only happens under this rule (a DT_Conditions row) or with this kind of evidence in the file (a DT_CaseEvidence row). None for any week. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Event")
+	FName OnlyWith = NAME_None;
 
 	/** Dollars on offer, shown as {Pays} in the text. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Event")
