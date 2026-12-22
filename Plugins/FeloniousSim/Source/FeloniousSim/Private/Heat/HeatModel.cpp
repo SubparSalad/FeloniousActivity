@@ -410,6 +410,17 @@ namespace HeatSim
 		return Heat.InspectionAtMinute != 0 ? DayOf(Heat.InspectionAtMinute) : 0;
 	}
 
+	bool OrderInspection(FHeat& Heat, const FData& Data)
+	{
+		// With no DT_HeatRules row there is no inspector to send.
+		if (!(Data.Responses.InspectionOdorLimit > 0.f) || Heat.InspectionAtMinute != 0)
+		{
+			return false;
+		}
+		AnnounceInspection(Heat, Data, DayOf(Heat.Minute));
+		return true;
+	}
+
 	bool InspectionDue(const FHeat& Heat)
 	{
 		return Heat.InspectionAtMinute != 0 && Heat.Minute >= Heat.InspectionAtMinute;

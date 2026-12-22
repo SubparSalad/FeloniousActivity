@@ -1685,6 +1685,26 @@ class WhatTheGameRefuses(Workshop):
         self.set_cell("Road/DT_CarryPlaces.csv", "OnYou", "Release", "Update1")
         self.assert_says("Row OnYou, column Release", "Put Stage3", count=1)
 
+    def test_a_rival_in_the_one_room_demo(self):
+        self.set_cell("Core/DT_GameRules.csv", "FullDemo", "RivalRules", "Stage3")
+        self.assert_says("Row FullDemo, column RivalRules", "The first rival crew arrives in stage 3", count=1)
+
+    def test_a_move_that_comes_back_within_the_week(self):
+        self.set_cell("Rivals/DT_RivalMoves.csv", "LeanOnRegular", "CooldownDays", "3")
+        self.assert_says("Row LeanOnRegular, column CooldownDays", "at least 7", count=1)
+
+    def test_a_deal_with_nothing_to_give_up(self):
+        self.set_cell("Rivals/DT_TurfRules.csv", "Stage3", "ToleratedSharePercent", "30")
+        self.assert_says("Row Stage3, column ToleratedSharePercent", "allows 30", count=1)
+
+    def test_a_second_chance_before_the_first(self):
+        self.set_cell("Rivals/DT_TurfRules.csv", "Stage3", "SecondChanceDays", "7")
+        self.assert_says("Row Stage3, column SecondChanceDays", "less than AwayDays (14)", count=1)
+
+    def test_respect_for_nothing_every_day(self):
+        self.set_cell("Rivals/DT_RivalStanding.csv", "KeptADeal", "EveryDays", "0")
+        self.assert_says("Row KeptADeal, column EveryDays", "above 0", count=1)
+
     def test_a_dog_with_a_worse_nose_than_an_officer(self):
         self.set_cell("Road/DT_RoadRules.csv", "Update1", "DogLimitGrams", "50")
         self.assert_says("Row Update1, column DogLimitGrams", "SmellLimitGrams (28)", count=1)

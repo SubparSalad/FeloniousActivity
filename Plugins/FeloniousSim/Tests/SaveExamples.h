@@ -87,6 +87,10 @@ namespace SimTest
 		const FRoadNames& Names = SimTest::SaveTables().RoadNames;
 		Each("road", Section::Road, Road(), [&Names](const RoadSim::FRoad& In) { return WriteRoad(In, Names); },
 			[&Names](const FSection& Saved, RoadSim::FRoad& Out, std::string& Problem) { return ReadRoad(Saved, Names, Out, Problem); });
+
+		const FRivalNames& Streets = SimTest::SaveTables().RivalNames;
+		Each("rivals", Section::Rivals, Rivals(), [&Streets](const RivalSim::FRivals& In) { return WriteRivals(In, Streets); },
+			[&Streets](const FSection& Saved, RivalSim::FRivals& Out, std::string& Problem) { return ReadRivals(Saved, Streets, Out, Problem); });
 	}
 
 	// The same, and selling's four sections as the one model they are:

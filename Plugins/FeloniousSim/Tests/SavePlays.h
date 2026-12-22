@@ -23,6 +23,7 @@
 #include "Gear/GearModel.h"
 #include "Growing/StrainGenetics.h"
 #include "Laundering/LaunderingModel.h"
+#include "Rivals/RivalModel.h"
 #include "Road/RoadModel.h"
 #include "Saving/BankSaveSections.h"
 #include "Saving/BrickSaveSections.h"
@@ -31,6 +32,7 @@
 #include "Saving/CustodySaveSections.h"
 #include "Saving/GearSaveSections.h"
 #include "Saving/PreRollSaveSections.h"
+#include "Saving/RivalSaveSections.h"
 #include "Saving/RoadSaveSections.h"
 #include "Saving/SaveSections.h"
 #include "Storage/StashModel.h"
@@ -947,6 +949,111 @@ namespace SimTest::PlayRoad
 		for (const FEvent& Event : Events)
 		{
 			Put(Log, "event", static_cast<int>(Event.Type), Event.Minute, Event.Order, Event.Customer, Event.Vehicle, static_cast<int>(Event.Reason));
+		}
+	}
+}
+
+namespace SimTest::PlayRivals
+{
+	using namespace RivalSim;
+	using SaveSim::ReadRivals;
+	using SaveSim::WriteRivals;
+
+	inline const FData& Tables()
+	{
+		return SimTest::SaveTables().Rivals.Data;
+	}
+
+	inline const SaveSim::FRivalNames& Names()
+	{
+		return SimTest::SaveTables().RivalNames;
+	}
+
+	inline bool Reload(const FRivals& In, FRivals& Out)
+	{
+		std::string Problem;
+		return ReadRivals(WriteRivals(In, Names()), Names(), Out, Problem);
+	}
+
+	// Some hours pass on the street, and then the next thing happens: sales, a visit that goes
+	// well or badly, the deal, a move of your own, a question to the notebook. Sales come and
+	// go in waves of a few hundred steps, so grudges rise and settle, and deals are kept and broken.
+	inline void Step(FRivals& Rivals, int Number, std::string& Log)
+	{
+		FScriptDice Dice(Number);
+		FEvents Events;
+		FAround Around;
+		Around.PlayersOnline = 1 + Dice.Below(4);
+		for (int Customer = 0; Customer < 3; ++Customer)
+		{
+			const FTie* const Tie = FindTie(Rivals, Customer);
+			if (Tie == nullptr || !Tie->bAway)
+			{
+				// The last of them is on your side whatever happens.
+				const float Trust = Customer == 2 ? 80.f : static_cast<float>(Dice.Below(101));
+				Around.Regulars.push_back({ Customer, Customer % Tables().BlockCount, Trust, 0.125f * static_cast<float>(Customer) });
+			}
+		}
+		AdvanceTo(Rivals, Tables(), Around, Rivals.Minute + Dice.Below(700), Events);
+		const bool bBusy = (Number / 300) % 3 != 2;
+		const int Block = Dice.Below(Tables().BlockCount);
+		const int Choice = Dice.Below(16);
+		int Result = 0;
+		FCents Cost = 0;
+		switch (Choice)
+		{
+		case 0:
+			Result = static_cast<int>(TakeNewCustomers(Rivals, Tables(), !Dice.OneIn(3)));
+			break;
+		case 1:
+			Result = static_cast<int>(SignDeal(Rivals, Tables(), Around.PlayersOnline, 1 + Dice.Below(2), Cost, Events));
+			break;
+		case 2:
+			Result = Dice.OneIn(20) ? static_cast<int>(BreakDeal(Rivals, Tables(), Events)) : static_cast<int>(RenewDeal(Rivals, Tables(), Dice.OneIn(3)));
+			break;
+		case 3:
+			Result = Dice.OneIn(8) ? static_cast<int>(AskForSitDown(Rivals, Tables())) : -1;
+			break;
+		case 4:
+			Result = Dice.OneIn(2) ? static_cast<int>(MakeMove(Rivals, Tables(), static_cast<EMove>(Dice.Below(MoveCount)), Block, Cost, Events)) : -1;
+			break;
+		case 5:
+			Result = NewcomerPicksYou(Rivals, Tables(), Block) ? 1 : 0;
+			break;
+		case 6:
+			if (Dice.OneIn(6))
+			{
+				AfterLoading(Rivals, Tables());
+			}
+			break;
+		case 7:
+		case 8:
+		case 9:
+		{
+			FVisit Visit;
+			Visit.How = Dice.OneIn(5) ? static_cast<EVisit>(Dice.Below(static_cast<int>(EVisit::Count))) : EVisit::Good;
+			Visit.Customer = Dice.Below(4) - 1;
+			Visit.Block = Block;
+			Visit.Trust = static_cast<float>(Dice.Below(101));
+			Result = static_cast<int>(RecordVisit(Rivals, Tables(), Visit, Events));
+			break;
+		}
+		default:
+			if (bBusy)
+			{
+				// A run that brings in a few days of what the block spends.
+				const FCents Usual = Tables().Blocks[Block].DemandPerWeek * (1 + Dice.Below(5)) / DaysPerWeek;
+				Result = static_cast<int>(RecordSale(Rivals, Tables(), Block, Usual * (80 + Dice.Below(50)) / 100, Usual));
+			}
+			break;
+		}
+		const FBlockPage Page = BlockPage(Rivals, Tables(), Block);
+		Put(Log, "step", Choice, Result, Cost, Rivals.Minute, static_cast<int>(Rivals.Step), Rivals.Grudge, Rivals.Respect, SalesShareOfAll(Rivals, Tables()),
+			Turf(Rivals, Tables(), Block), CustomersOn(Rivals, Tables(), Block), static_cast<int>(Page.Whose), static_cast<int>(Page.Yours), static_cast<int>(Page.Theirs));
+		for (const FEvent& Event : Events)
+		{
+			Put(Log, "event", static_cast<int>(Event.Type), Event.Minute, static_cast<int>(Event.Step), static_cast<int>(Event.Level), static_cast<int>(Event.Move),
+				Event.Block, Event.Customer, Event.At, Event.Days, Event.bByThem);
 		}
 	}
 }

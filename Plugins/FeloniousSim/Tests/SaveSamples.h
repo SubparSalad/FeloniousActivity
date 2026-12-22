@@ -13,6 +13,7 @@
 #include "EconomyData.h"
 #include "HeatData.h"
 #include "LaunderingData.h"
+#include "RivalData.h"
 #include "RoadData.h"
 #include "SkillData.h"
 
@@ -24,6 +25,7 @@
 #include "Economy/PreRolls.h"
 #include "Growing/StrainGenetics.h"
 #include "Laundering/LaunderingModel.h"
+#include "Rivals/RivalModel.h"
 #include "Road/RoadModel.h"
 #include "Saving/CustodySaveSections.h"
 #include "Saving/GearSaveSections.h"
@@ -31,6 +33,7 @@
 #include "Saving/HeatSaveSections.h"
 #include "Saving/PlayerSaveSections.h"
 #include "Saving/ProductSaveSections.h"
+#include "Saving/RivalSaveSections.h"
 #include "Saving/RoadSaveSections.h"
 #include "Saving/SaveSections.h"
 
@@ -55,6 +58,8 @@ namespace SimTest
 		SaveSim::FRoadNames RoadNames;
 		FCustodyDataLoad Custody;
 		SaveSim::FCustodyNames CustodyNames;
+		FRivalDataLoad Rivals;
+		SaveSim::FRivalNames RivalNames;
 		std::vector<std::string> Problems;
 	};
 
@@ -76,8 +81,10 @@ namespace SimTest
 		Tables.Custody = LoadCustodyData(DataFolder, "Update2");
 		Tables.CustodyNames = { Tables.Custody.CallNames, Tables.Custody.RouteNames, Tables.Custody.WorkNames, Tables.Custody.LawyerNames,
 			Tables.Custody.LadderNames, Tables.Custody.EventNames };
+		Tables.Rivals = LoadRivalData(DataFolder, "Stage3");
+		Tables.RivalNames = { Tables.Rivals.BlockNames, Tables.RoadNames.Customers };
 		for (const std::vector<std::string>* List : { &Tables.Economy.Problems, &Tables.Heat.Problems, &Tables.Skills.Problems, &Tables.Money.Problems,
-			&Tables.Case.Problems, &Tables.Crew.Problems, &Tables.Road.Problems, &Tables.Custody.Problems })
+			&Tables.Case.Problems, &Tables.Crew.Problems, &Tables.Road.Problems, &Tables.Custody.Problems, &Tables.Rivals.Problems })
 		{
 			Tables.Problems.insert(Tables.Problems.end(), List->begin(), List->end());
 		}
@@ -601,6 +608,43 @@ namespace SimTest
 			Traveler.NoKnownStopBefore = Now + 600;
 			Road.Travelers[3].NoStopBefore = Now + 5;
 			return Road;
+		}
+
+		// A warning, an offer on its way to one of your regulars, another who has left, a story
+		// about you, one about them, and a deal that is close to its line.
+		inline RivalSim::FRivals Rivals()
+		{
+			using namespace RivalSim;
+			FRivals Rivals;
+			Rivals.Minute = Now;
+			Rivals.RandomState = 27182818;
+			Rivals.DecidedDay = 12;
+			Rivals.Blocks = { { 1, 0.3125f, 0.25f, 12000, { 0, 31500, 28000 }, ELevel::Working }, { 0, 0.0625f, 0.5f, 0, { 4000 }, ELevel::Known } };
+			Rivals.Ties = { { 1, 1, Now - 3000, true, true, false, 0 }, { 2, 0, Now - 9000, false, false, true, 6 } };
+			Rivals.bTakingNew = true;
+			Rivals.DaysSelling = 9;
+			Rivals.DaysIdle = 1;
+			Rivals.Reliability = 0.8125f;
+			Rivals.Price = 1.125f;
+			Rivals.PriceOver = 34500;
+			Rivals.StoryDays = 3;
+			Rivals.Cash = 512500;
+			Rivals.BrokeDays = 2;
+			Rivals.TheirStoryDays = 5;
+			Rivals.bKnowYou = true;
+			Rivals.Step = EStep::Warning;
+			Rivals.DaysOnStep = 4;
+			Rivals.Grudge = 41.5f;
+			Rivals.Respect = 12.25f;
+			Rivals.Tolerated = 15.5f;
+			Rivals.LastDone[static_cast<int>(EMove::LeanOnRegular)] = 12;
+			Rivals.LastDone[static_cast<int>(EMove::SpreadWord)] = 4;
+			Rivals.Pending = { EMove::LeanOnRegular, 1, 1, Now + 24 * 60, true };
+			Rivals.Deal = { true, 10, 18, 2, false };
+			Rivals.YouLastDid[static_cast<int>(EMove::SpreadWord)] = 9;
+			Rivals.LastSitDown = 7;
+			Rivals.bOffered = true;
+			return Rivals;
 		}
 	}
 }

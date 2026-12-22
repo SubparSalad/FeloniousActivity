@@ -487,7 +487,7 @@ namespace EconomySim
 				return true;
 			}
 			const FRegular& Regular = RegularOf(Economy, Customer);
-			if (!Regular.bIntroduced || Day < Regular.IntroducedDay || Day < Regular.WellDay)
+			if (!Regular.bIntroduced || Regular.bElsewhere || Day < Regular.IntroducedDay || Day < Regular.WellDay)
 			{
 				return false;
 			}
@@ -999,6 +999,17 @@ namespace EconomySim
 			return false;
 		}
 		Introduce(Economy, Setup, Referrer, Friend, 0, ELine::None, OutEvents);
+		return true;
+	}
+
+	bool SetElsewhere(FEconomy& Economy, const FSetup& Setup, int Customer, bool bElsewhere)
+	{
+		if (!Setup.Trust.bEnabled || !IsCustomer(Setup, Customer) || Customer >= static_cast<int>(Economy.Regulars.size())
+			|| RegularOf(Economy, Customer).bElsewhere == bElsewhere)
+		{
+			return false;
+		}
+		RegularOf(Economy, Customer).bElsewhere = bElsewhere;
 		return true;
 	}
 }

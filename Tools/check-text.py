@@ -105,7 +105,7 @@ NO_STRUCT_YET = {
     "Radio/DT_RadioLines.csv": {"Line"},
     "Rivals/DT_RivalCrews.csv": {"BossName"},
     "Rivals/DT_RivalDeals.csv": {"Offer"},
-    "Rivals/DT_RivalMoves.csv": {"Counter"},
+    "Rivals/DT_RivalMoves.csv": {"Counter", "PlayerSees", "Sign"},
     "Rivals/DT_RivalSteps.csv": {"PlayerSees", "YouCan"},
     "Road/DT_StopReasons.csv": {"Sign", "OfficerText"},
     "World/DT_Brands.csv": {"Sells", "Slogan"},
