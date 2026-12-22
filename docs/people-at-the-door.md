@@ -395,7 +395,7 @@ You don't need behavior trees, Smart Objects or AI Perception for any of this. T
 - **Chain the causes.** When `Patrol_Slows` happens, fire `Heat.Patrol.Slowed` and call `PlanVisits(PatrolSlowed)`. When the deputy leaves a clean door, call `PlanVisits(KnockPassed)`.
 - **Check the scene before you plan the visit.** If `Plays` names a scene whose OnlyIf isn't met, or that has already played, leave the visit out. The scene then starts from the visit, never from its own StartsOn.
 - **After `Tomorrow`**, plan the same visit again from the next midnight.
-- **On loading a save**, call the same functions with the same seed. A visit already played is the story's flag to remember, not this model's.
+- **When a new run starts**, make one seed that isn't 0 and save it in Run info (`FRunInfoSave::Seed`). **On loading a save**, call the same functions with the seed from there; if it is 0, the save is from before the hallway, so make one then. A visit already played is the story's flag to remember, not this model's.
 - **`Plays`** in `DT_HallVisits` is a story tag to fire, a scene to start, or the first part of a bark situation (`Comment_` plus the heat event). The data check makes sure it exists.
 - **Only the economy's knocks count as visitors for heat.** Doreen, Mr. Pruitt and the rest never do.
 
