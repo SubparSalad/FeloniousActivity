@@ -524,6 +524,45 @@ SIM_TEST("first come, first served: the second caller waits, and steps up when t
 	EXPECT_TRUE(AtTheDoor(Callers, 1060) == 1, "on the same minute, the lower id goes first");
 }
 
+SIM_TEST("in line at the door: whoever wanted to knock first goes first, whatever number their order has")
+{
+	const std::vector<FCaller> Callers = { { 5, 0, 1060, 1120 }, { 3, 0, 1100, 1160 } };
+	EXPECT_TRUE(AtTheDoor(Callers, 1110) == 0, "order 5 knocked at 1060, so order 3 waits");
+}
+
+SIM_TEST("who is in the hallway for an order: anyone due soon, knocking or haggling, each until the selling code says they give up")
+{
+	const SimTest::FEconomyData Selling = SimTest::LoadEconomyData(RepoRoot() + "/Data", "VersionOne");
+	const FSetup& Hall = VersionOneLoad().Setup;
+	EconomySim::FEconomy Economy;
+	Economy.Minute = 1080;
+	const auto Add = [&Economy](int Id, EconomySim::EOrderStatus Status, FMinute Visit, FMinute Leave)
+	{
+		EconomySim::FOrder Order;
+		Order.Id = Id;
+		Order.Customer = 0;
+		Order.Status = Status;
+		Order.VisitMinute = Visit;
+		Order.LeaveMinute = Leave;
+		Economy.Orders.push_back(Order);
+	};
+	Add(1, EconomySim::EOrderStatus::Haggling, 1020, 1234); // haggling started late, so they stay past their first wait
+	Add(2, EconomySim::EOrderStatus::AtDoor, 1080, 1199);
+	Add(3, EconomySim::EOrderStatus::Accepted, 1110, 0);    // half an hour away: walking up
+	Add(4, EconomySim::EOrderStatus::Accepted, 1111, 0);    // not yet
+	Add(5, EconomySim::EOrderStatus::Texted, 1090, 0);      // nobody said yes
+	Add(6, EconomySim::EOrderStatus::Planned, 1090, 0);     // hasn't even texted
+	const std::vector<FCaller> Callers = CallersFromOrders(Hall, Economy, Selling.Setup, 30);
+	const std::vector<std::pair<int, FMinute>> Expected = { { 1, 1234 }, { 2, 1199 }, { 3, 1110 + Selling.Setup.Rules.DoorWaitMinutes } };
+	EXPECT_TRUE(Callers.size() == Expected.size(), "three of the six: got " + std::to_string(Callers.size()));
+	for (size_t Index = 0; Index < Callers.size() && Index < Expected.size(); ++Index)
+	{
+		EXPECT_TRUE(Callers[Index].Id == Expected[Index].first && Callers[Index].LeaveMinute == Expected[Index].second,
+			"order " + std::to_string(Expected[Index].first) + " waits until " + std::to_string(Expected[Index].second)
+				+ ", got " + std::to_string(Callers[Index].LeaveMinute));
+	}
+}
+
 SIM_TEST("police and customers never meet at your door")
 {
 	const FSetup Setup = SmallFloor();
