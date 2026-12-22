@@ -830,7 +830,7 @@ scenarios['Sound starts when a finger lifts, and again after you left the page']
   }, { window: { AudioContext } });
 };
 
-// ---- Other numbers: the sliders on the page
+// ---- The Sandbox: runs by other numbers than the game's own
 
 const sliderFor = (name) => core.sliders.find((slider) => slider.name === name);
 const cellsOf = (line) => line.match(/(?:"(?:[^"]|"")*"|[^",]*)(?:,|$)/g).map((cell) => cell.replace(/,$/, ''));
@@ -946,10 +946,10 @@ scenarios['The report plays every run by its own numbers, and says which they we
   const other = playFourDays({ Rent: 200, AskingPrice: 9, GrowSpeed: 28 });
   const agrees = (text) => (text.match(/the same plant, bags and cash as in the game/g) || []).length;
   const alone = await core.report([own]);
-  same([agrees(alone), /Played by/.test(alone)], [1, false], 'the report on a run by the game\'s own numbers');
+  same([agrees(alone), /^Played (by|in) /m.test(alone)], [1, false], 'the report on a run by the game\'s own numbers');
   const both = await core.report([own, other]);
   same(agrees(both), 2, `runs the report agrees with:\n${both.slice(0, 1500)}`);
-  for (const line of ['Played by the game\'s own numbers', 'Played by other numbers', ...core.numbersText({ Rent: 200, AskingPrice: 9, GrowSpeed: 28 }).split('\n')]) {
+  for (const line of ['Played by the game\'s own numbers', 'Played in the Sandbox', ...core.numbersText({ Rent: 200, AskingPrice: 9, GrowSpeed: 28 }).split('\n')]) {
     check(both.includes(`${line}\n`), `the report says "${line}"`);
   }
 };

@@ -20,7 +20,7 @@ From waking up to bedtime takes a little over nine minutes, and sleep skips the 
 
 ## Try a different number
 
-**On the page, right away.** **Try other numbers** on the title screen has a slider each for the rent, the price your phone starts on, how late a first text can come, how fast plants grow and how long a day lasts. The small mark on a slider is the game's own number. A run you start there plays by yours for as long as it lasts, and the pause screen and the playtest report say what was changed. Nothing in the project changes.
+**On the page, right away.** **Sandbox** on the title screen has a slider each for the rent, the price your phone starts on, how late a first text can come, how fast plants grow and how long a day lasts. The small mark on a slider is the game's own number. A run you start there plays by yours for as long as it lasts, and the pause screen and the playtest report say what was changed. Nothing in the project changes.
 
 **To keep one,** press **Copy my numbers** and paste it to Claude, or change it yourself:
 

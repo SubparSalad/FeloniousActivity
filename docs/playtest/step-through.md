@@ -12,7 +12,7 @@ The [browser prototype](../../Tools/prototype/README.md) keeps a log of every ru
 
 1. While you play, tap the pause button in the top right corner. Or stay on the title screen, where **New run** is.
 2. Tap **Playtest report**.
-3. Under **Step through a run**, tap the box below **Which one** and choose a run. The newest is already chosen, and **sliders** after the time means you played it with [other numbers](../../Tools/prototype/README.md#try-a-different-number). The phone keeps your last 20.
+3. Under **Step through a run**, tap the box below **Which one** and choose a run. The newest is already chosen, and **Sandbox** after the time means you played it with [numbers of your own](../../Tools/prototype/README.md#try-a-different-number). The phone keeps your last 20.
 4. Tap **Step through it**. It takes a second or two.
 
 **You should see:** a colored strip, and a list that starts with **Stuck, idle or lost**. [Read the page](#read-the-page) says what it all means. **Close** goes back to the report, and **Done** goes back to where you were.
@@ -25,7 +25,7 @@ You only need this to look at a run on the PC, or to show it to Claude.
 2. Paste it somewhere you can open on both the phone and the PC, such as a note or an email to yourself: hold your finger in the empty note and tap **Paste**. It's a few hundred lines of code-like text. That's right.
 3. On the PC, open that note. Click in it, then press **Ctrl+A** and **Ctrl+C** to copy everything.
 4. Open **Kate**, the text editor: press the **Meta** key (the Windows key), type `Kate`, press **Enter**. Press **Ctrl+V**.
-5. Check the top. The first line has to begin with `0` and have `Session.Started` in it, or begin with `# numbers` if you had moved the sliders. Delete anything above it. The lines that begin with `#` belong to the log: they say which numbers you played by, and the PC then plays it by those too.
+5. Check the top. The first line has to begin with `0` and have `Session.Started` in it, or begin with `# numbers` if it was a Sandbox run. Delete anything above it. The lines that begin with `#` belong to the log: they say which numbers you played by, and the PC then plays it by those too.
 6. Press **Ctrl+S**. Go to the folder `Dev`, then `Playtests` (make it with **New Folder** if it isn't there), type the name `P1.log` and press **Enter**.
 
 Then go on with [Step through a real run](#step-through-a-real-run). To show it to Claude instead, paste the log into a chat and say *"step through this run with me"*.
@@ -117,7 +117,7 @@ If the marks come too soon or too late for you, change the times in `Tools/playt
 | --- | --- |
 | *This log can't be played again* | The page says why. Usually the first lines are missing: copy the whole log again. A log needs its first line, which begins with `0` and has `Session.Started` in it. If you sent it to yourself by email, the mail program may have broken its long lines in two: try a note instead |
 | *The replay and the game disagree from one point on* | A table in `Data/` changed after they played, or the game forgot to log something. Everything before that point is right, and so are their actions and the times after it. To play it with the tables of the build they played, see [when the replay disagrees](session-log.md#when-the-replay-disagrees), and add `--walk` to that command |
-| *Played by other numbers* | Nothing is wrong. The run was played with the sliders of the browser version moved, and the page says which. Everything on it goes by those numbers |
+| *Played in the Sandbox* | Nothing is wrong. The run was started in the browser version's Sandbox, and the page says which numbers were changed there. Everything on it goes by those |
 | *The log stops in the middle of a line* | The game closed suddenly, or the end of the file wasn't copied. Everything up to there is on the page |
 | *Left out* | Lines it couldn't read. The rest still counts |
 
