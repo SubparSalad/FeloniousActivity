@@ -617,6 +617,9 @@ namespace Stress
 			case SaveSim::Section::Stash:
 				ExerciseLater<SaveSim::FStashSave>("stash", Section, Rng, C, bReadersOnly, 60, &SaveSim::ReadStash, &SaveSim::WriteStash, &SimTest::PlayStash::Step);
 				break;
+			case SaveSim::Section::PreRolls:
+				ExerciseLater<PreRollSim::FPile>("pre-rolls", Section, Rng, C, bReadersOnly, 60, &SaveSim::ReadPreRolls, &SaveSim::WritePreRolls, &SimTest::PlayPreRolls::Step);
+				break;
 			case SaveSim::Section::Bank:
 			{
 				const LaunderingSim::FSetup& Setup = SimTest::PlayBank::Tables();

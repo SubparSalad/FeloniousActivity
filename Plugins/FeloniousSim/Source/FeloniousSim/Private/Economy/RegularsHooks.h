@@ -1,6 +1,6 @@
 // Where the selling model (EconomyModel.cpp) asks the regulars' memory
-// (RegularsModel.cpp) what to do. Private to the plugin: only those two files
-// include it.
+// (RegularsModel.cpp) what to do. Private to the plugin: only those two files and
+// PreRolls.cpp include it.
 //
 // Every function here gives version one's answer while memory is off
 // (FSetup::Trust.bEnabled false): a scale of 1, "yes, they text", no line, no
@@ -66,6 +66,10 @@ namespace EconomySim::Regulars
 	// isn't safe also sets the hour it makes them sick; nobody can tell yet. ReferralBonus
 	// is the seller's Charm: friends come this much more often, 0 for no such skill.
 	void OnSale(FEconomy& Economy, const FSetup& Setup, const FOrder& Order, FCents Price, float ReferralBonus, FEvents& OutEvents);
+
+	// They bought something with this Safety score, a bag or pre-rolls. If it isn't safe and they're going
+	// to use it, it sets the hour it makes them sick. A second one doesn't start the wait again.
+	void OnProductSold(FEconomy& Economy, const FSetup& Setup, int Customer, float Safety);
 
 	// The next minute after now that a bag makes somebody sick, or Otherwise if that comes first or nobody will be.
 	FMinute NextSickMinute(const FEconomy& Economy, FMinute Otherwise);

@@ -65,6 +65,7 @@ MODELS = {
     "NerveModelColumns.h": {"RulesNumberColumns": "DT_NerveRules", "EventNumberColumns": "DT_NerveEvents",
                             "BandNumberColumns": "DT_NerveBands"},
     "CashBricksColumns.h": {"RulesNumberColumns": "DT_CashRules"},
+    "PreRollsColumns.h": {"RulesNumberColumns": "DT_PreRollRules"},
     "GearModelColumns.h": {"WearNumberColumns": "DT_GearWear"},
     "GrowRoomColumns.h": {"RoomNumberColumns": "DT_GrowRoomRules", "ProblemNumberColumns": "DT_GrowProblems",
                           "RemedyNumberColumns": "DT_GrowRemedies"},
