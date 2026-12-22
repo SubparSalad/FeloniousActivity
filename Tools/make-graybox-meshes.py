@@ -5,7 +5,8 @@ The one-room demo stays in gray boxes until the fun check. Plain boxes for the
 room and big furniture are quick to place in Unreal (week 3 of the learning
 guide does exactly that). This script makes the gray boxes that are fiddly to
 build from cubes: the plant at each growth stage, the props you pick up and
-use, the wall clock's hands and the front door. Each one has:
+use, the wall clock's hands, the front door and the small things the first ten
+minutes need, such as the tap and the soil bag. Each one has:
 
 - its real size, so the room reads true from the first day;
 - its pivot where the game needs it: the base for things that sit, the hinge
@@ -706,17 +707,17 @@ def first_ten_minutes() -> list[Model]:
 
     # Potting mix, 50 L (DT_Equipment: Soil_50L), lying flat on the closet shelf.
     m = add("SM_SoilBag_50L", "Growing", "4. One plant that changes every day (#267)",
-            "Bag of potting mix, 50 L, lying flat: 46 x 68 x 20 cm. The label is its own slot",
+            "Bag of potting mix, 50 L, lying flat: 46 x 68 x 22 cm. The label is its own slot",
             "Center of the base")
-    m.add("Graybox_Plastic", pillow((46, 64, 20), (0, 0, 10), (5.0, 2.6)),
-          box((40, 3.5, 0.6), (0, 32.25, 10)), box((40, 3.5, 0.6), (0, -32.25, 10)))
-    m.add("Graybox_Label", quad(26, 32, (0, 0, 20.03)))
+    m.add("Graybox_Plastic", pillow((46, 64, 22), (0, 0, 11), (6.0, 3.6)),
+          box((40, 3.5, 0.6), (0, 32.25, 11)), box((40, 3.5, 0.6), (0, -32.25, 11)))
+    m.add("Graybox_Label", quad(26, 30, (0, 9, 22.03)))
 
     m = add("SM_SeedPacket", "Growing", "4. One plant that changes every day (#267)",
             "Paper seed packet, 9 x 14 cm, lying face up. Its front has 0 to 1 UVs for the strain's name",
             "Center of the base")
     m.add("Graybox_Paper", span(-4.5, 4.5, -7, 6, 0, 0.4), span(-4.5, 4.5, 6, 7, 0.1, 0.55))
-    m.add("Graybox_Label", quad(8.0, 11.5, (0, -0.8, 0.42)))
+    m.add("Graybox_Label", quad(7.0, 9.0, (0, -1.4, 0.42)))
 
     m = add("SM_StarterKitBox", "Growing", "4. One plant that changes every day (#267)",
             "The carton Plumber left, 40 x 30 x 30 cm, taped shut, with a shipping label on the front",

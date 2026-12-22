@@ -110,7 +110,7 @@ Claude builds the logic; you dress it and lay it out.
 3. **The camera.** Place a **Camera Actor** above the table looking down at the tray, the scale and the bags, and set it on `BP_Scale` the way Claude says.
 4. **`WBP_ScaleStation`:** lay it out from the [screen design's picture](../../ui/README.md#4-the-scale-and-the-bags): a **Grab** panel (handful, pinch, crumb, with the chosen one marked), a **Making** panel (Gram, Eighth, Quarter), and a strip along the bottom with the keys. The scale's number stays off it. Body text 24 or bigger, so it reads on a Steam Deck.
 5. **`BP_Baggie`:** dress it with `SM_Baggie_Filled`. Its `Graybox_Label` slot is the label. Put a **Text Render** on the label showing the bag size for now, such as `Eighth`; next week adds the name. Never the true weight, and never whether it's light: the customer finds that out at the door.
-6. Put the scale on the table next to the tray, and the starter pack of baggies beside it. Put `BP_StashJar`, with `SM_CashJar` as its mesh for now, in the closet at the `StashJar` row of the [studio layout](../../level/studio-layout.md#placement-table).
+6. Put the scale on the table next to the tray, and the starter pack of baggies beside it. `SM_BaggieBox` is that pack. Put `BP_StashJar`, with `SM_StashJar` as its mesh and `SM_StashJar_Fill` for the buds inside, in the closet at the `StashJar` row of the [studio layout](../../level/studio-layout.md#placement-table).
 7. Delete week 7's test keys **1**, **2** and **3** from `BP_Player`: the station uses those keys for bag sizes.
 
 ### Part 3: Make three bags
