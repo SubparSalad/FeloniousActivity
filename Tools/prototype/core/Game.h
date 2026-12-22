@@ -126,6 +126,8 @@ namespace Proto
 		int WokeDay = 1;
 		float TipBurnBefore = 0.f;
 		float LegginessBefore = 0.f;
+		bool bWokeSoaked = false; // the roots were too wet in the morning already
+		bool bWatered = false;
 		bool bPlantDied = false;
 		bool bShorted = false; // a customer said a bag was light
 		bool bRentPaid = false;
@@ -198,7 +200,6 @@ namespace Proto
 		// The door
 		bool bDoorOpen = false;
 		int Caller = 0;                     // the order at the front of the hallway, or 0
-		int Greeted = 0;                    // the order whose customer has said hello through the gap
 		int OfferedBag = 0;                 // the bag on offer while they haggle
 		std::vector<HallwaySim::FCue> Knocks;
 		std::size_t NextKnock = 0;
@@ -307,6 +308,7 @@ namespace Proto
 
 		// ---- What is true right now
 		float PlantHeight() const;
+		bool RootsSoaked() const; // wetter than the plant likes, for longer than one pour lasts
 		PlantSim::FLight LightNow() const;
 		float WaterWithPour() const; // the pot's water with the pour in progress; above 1 it runs out of the bottom
 		const FTray* TrayInUse() const;

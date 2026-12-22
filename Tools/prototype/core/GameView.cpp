@@ -117,7 +117,7 @@ namespace Proto
 			Json.Fixed("tipBurn", Look.TipBurn, LookPlaces).Fixed("legginess", Look.Legginess, LookPlaces);
 			Json.Fixed("soilWater", R.bSoil ? Shown : 0.f, LookPlaces);
 			Json.Str("soilLook", !R.bSoil ? "" : Shown < W.PlantRules->WaterComfortMin ? "pale" : Shown > W.PlantRules->WaterComfortMax ? "soaked" : "dark");
-			Json.Bool("rootsSoaked", R.bPlanted && R.Plant.RootWetness > W.PlantRules->WaterComfortMax);
+			Json.Bool("rootsSoaked", RootsSoaked());
 			Json.Bool("dripping", R.bPouring && Water > 1.f);
 			Json.Str("harvest", !bCanCut ? "no" : R.Plant.Stage == PlantSim::EStage::Ripe ? "ready" : R.Plant.Stage == PlantSim::EStage::Overripe ? "late" : "early");
 			Part("pot", Json.Close().Text());

@@ -250,10 +250,11 @@ namespace
 		{
 			return std::to_string(Sitting.Replay.Facts.HeldPrice) + ", " + std::to_string(Sitting.Replay.Facts.MetInMiddle);
 		});
-		PrintRow("Lost: price, no answer, too light", Sittings, [](const FSitting& Sitting)
+		PrintRow("Lost: price, no answer, sent away, too light", Sittings, [](const FSitting& Sitting)
 		{
 			const FFacts& Facts = Sitting.Replay.Facts;
-			return std::to_string(Facts.Lost) + ", " + std::to_string(Facts.GaveUp + Facts.TextsExpired) + ", " + std::to_string(Facts.Refused);
+			return std::to_string(Facts.Lost) + ", " + std::to_string(Facts.GaveUp + Facts.TextsExpired) + ", " + std::to_string(Facts.SentAway) + ", "
+				+ std::to_string(Facts.Refused);
 		});
 		PrintRow("Rent", Sittings, [](const FSitting& Sitting)
 		{

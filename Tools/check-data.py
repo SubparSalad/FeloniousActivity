@@ -289,6 +289,7 @@ TABLES = {
         "PlayerMaxPricePerGramUSD": MONEY,
         "StartingPricePerGramUSD": MONEY,
         "OrderTextFirstHour": ("int", 0, 23),
+        "FirstTextBeforeHour": ("int", 0, 23),
         "VisitFirstHour": ("int", 0, 23),
         "DoorWaitMinutes": ("int", 1, 1440),
         "EvictionDaysLate": ("int", 0, 30),
@@ -4495,6 +4496,13 @@ def check_rules(tables):
     recipe_steps = rows_of("Crafting/DT_RecipeSteps.csv")
     plant_strains = rows_of(PLANT_STRAINS)
     plant_rules = rows_of(PLANT_RULES)
+
+    for name, row in (rules or {}).items():
+        texts, first_text, visits = (num(row, column) for column in ("OrderTextFirstHour", "FirstTextBeforeHour", "VisitFirstHour"))
+        if first_text and not texts < first_text <= visits:
+            problem(f"Data/Core/DT_GameRules.csv, row {name}, FirstTextBeforeHour",
+                    f"{row['FirstTextBeforeHour']} has to be later than OrderTextFirstHour ({row['OrderTextFirstHour']}) and no later than "
+                    f"VisitFirstHour ({row['VisitFirstHour']}): a regular's very first text comes between the two. Put 0 for not used.")
 
     if customers:
         where = "Data/Economy/DT_Customers.csv"
