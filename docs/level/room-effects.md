@@ -200,7 +200,7 @@ Ideas for later versions wait until version one is playable. These notes are her
 
 ## What it costs
 
-Glow is nearly free. Dust is sixty tiny dots, which a PC like yours shouldn't notice. The puddle and stream are two small see-through shapes. To check, stand in the closet doorway, type `stat gpu`, and read **Translucency** with the dust there and again after deleting it (Ctrl+Z brings it back). If the difference is more than 0.3 milliseconds, halve the **Spawn Rate**.
+Glow is nearly free. Dust is sixty tiny dots, which a PC like yours shouldn't notice. The puddle and stream are two small see-through shapes. To check, stand in the closet doorway, type `stat gpu`, and read **Translucency** with the dust there and again after deleting it (Ctrl+Z brings it back). If the difference is more than 0.3 milliseconds, halve the **Spawn Rate**. If `stat gpu` shows only zeros, there's [another way to measure it](../guides/when-the-game-is-slow.md#step-3-switch-things-off-one-at-a-time).
 
 ## What hasn't been tested
 

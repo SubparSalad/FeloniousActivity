@@ -15,6 +15,8 @@ Every term the guides use, in plain words, grouped by where you'll meet it. Exam
 | **Project Settings** | Settings saved with the game and committed, such as the default map |
 | **Editor Preferences** | Your personal editor settings, never committed |
 | **Play In Editor (PIE)** | Playing the game inside the editor with ▶ Play |
+| **Milliseconds (ms)** | How long one frame takes to draw. 16.7 ms is 60 frames a second, 12.5 ms is 80. Lower is faster |
+| **Unreal Insights** | A program that records everything the game did, frame by frame, to [find what's slow](when-the-game-is-slow.md#record-it-with-unreal-insights) |
 | **Shader** | A small program that tells the graphics card how to draw something. Unreal compiles thousands of them the first time a project opens, which is why that's slow |
 | **Redirector** | A pointer Unreal leaves behind when you move or rename an asset, so nothing breaks. Clean them up with **Fix Up Redirectors** |
 | **Gray box** / **blockout** | A level built from plain shapes, to test size and feel before any art |

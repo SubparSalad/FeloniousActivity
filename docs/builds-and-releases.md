@@ -19,6 +19,7 @@ The step-by-step guides:
 | --- | --- |
 | [Making a build](guides/making-a-build.md) | From session 20 of the first month |
 | [Measuring speed](guides/measuring-speed.md) | From build week 5, once there's a plant in the closet |
+| [When the game is slow](guides/when-the-game-is-slow.md) | When a line in the speed check has a ✗ |
 | [Windows builds](guides/windows-builds.md) | Before the first Windows build goes to a friend, months 3 to 9 |
 | [Steam builds](guides/steam-builds.md) | Stage 4. The parts on a Steam Deck work earlier |
 
