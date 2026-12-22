@@ -560,7 +560,7 @@ def check(results):
     rule(clean[feel] > clean[honest], "going by Lorna's face should beat writing only real sales.")
     # The office.
     rule(max(results.points.values()) < num(tables.case, "ProbableCauseAt"), "the front alone can reach probable cause. A bad page should never be an arrest by itself.")
-    rule(results.points[greedy] >= num(tables.case, "ReasonableSuspicionAt"), "writing three times too much, week after week, never gets anyone looking at you.")
+    rule(results.points[greedy] >= num(tables.case, "ReasonableSuspicionAt"), "writing in all the soap on the truck, week after week, never gets anyone looking at you.")
     rule(2 <= results.stops / 60 <= 4, f"the investigator's visit takes {results.stops / 60:.1f} real minutes. Keep it between 2 and 4: one wash.")
     three = int(visits["QuestionsToYou"]) + int(visits["QuestionsToAttendant"])
     rule(counts_for(tables, good=three) >= 0.25, "three good answers make a bad page go away. They should only make it smaller.")
