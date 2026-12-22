@@ -637,6 +637,70 @@ SIM_TEST("a damaged snapshot falls back to the backup without mixing in newer ch
 	EXPECT_TRUE(Broken.Files == FilesBefore, "the damaged files are left exactly as they were");
 }
 
+SIM_TEST("changes left out because the main save file was damaged never come back into the save the backup started")
+{
+	// Another program holds the main save file, so no new one can be swapped into its place
+	// and the old journal stays on disk.
+	class FHeldSnapshot : public FMemoryStorage
+	{
+	public:
+		bool bHeld = false;
+		bool Rename(const std::string& From, const std::string& To) override
+		{
+			return !(bHeld && (From == "Run.fasave" || To == "Run.fasave")) && FMemoryStorage::Rename(From, To);
+		}
+	};
+	// With every record in the old journal whole, and with one in the middle damaged so nothing after it can be read.
+	for (const bool bJournalDamagedToo : { false, true })
+	{
+		// The player makes this many changes before starting the game again. The old journal
+		// holds changes 3 to 6, so one of these counts ends right before each of them.
+		for (int Changes = 0; Changes <= 7; ++Changes)
+		{
+			FHeldSnapshot Disk;
+			{
+				FSaveStore Store(Disk, "Run");
+				Store.Load();
+				Store.Put(30, "", MakeSection(1, "cash 60"));
+				Store.Compact(); // change 1, and the backup later on
+				Store.Put(30, "", MakeSection(1, "cash 95"));
+				Store.Compact(); // change 2: the main save file
+				for (const char* Bag : { "Bag1", "Bag2", "Bag3", "Bag4" })
+				{
+					Store.Put(20, Bag, MakeSection(1, "sealed")); // changes 3 to 6: the journal
+				}
+			}
+			Disk.Files["Run.fasave"][20] ^= 0x10;
+			if (bJournalDamagedToo)
+			{
+				FBytes& Journal = Disk.Files["Run.fajournal"];
+				Journal[8 + (Journal.size() - 8) * 3 / 8] ^= 0x10; // the middle of the second of the four
+			}
+			Disk.bHeld = true;
+			FSections Played;
+			std::uint64_t LastSequence = 0;
+			{
+				FSaveStore Store(Disk, "Run");
+				const FLoadReport Report = Store.Load(&CheckVersions);
+				EXPECT_TRUE(Report.bLoaded && Report.SnapshotFile == "Run.fasave.backup" && Store.All().size() == 1, "the backup is loaded, without the bags");
+				EXPECT_TRUE(Report.LastSequence == Store.LastSequence(), "the report says where the save's numbering goes on from");
+				for (int Change = 1; Change <= Changes; ++Change)
+				{
+					Store.Put(30, "", MakeSection(1, "cash " + std::to_string(60 + Change)));
+				}
+				Played = Store.All();
+				LastSequence = Store.LastSequence();
+			}
+			Disk.bHeld = false;
+			FLoadReport Report;
+			const FSections Loaded = Reopen(Disk, &Report);
+			EXPECT_TRUE(Report.bLoaded && Loaded == Played, std::to_string(Changes) + " changes later" + (bJournalDamagedToo ? ", with a damaged journal," : "")
+				+ " the save holds " + Describe(Loaded) + "instead of " + Describe(Played));
+			EXPECT_TRUE(Report.LastSequence >= LastSequence, "the numbering never goes back");
+		}
+	}
+}
+
 SIM_TEST("a save from a newer version of the game is refused and left untouched")
 {
 	// The file layout is newer.

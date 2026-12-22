@@ -169,9 +169,10 @@ name = "Screens, icons and controls"
 about = "Every screen of version one, what each shows, and the keys that work it."
 stage = "1"
 version = 1
-design = ["docs/ui/README.md", "docs/ui/icons.md", "docs/ui/screen-text.md"]
-content = ["docs/ui/wireframes"]
-art = ["SourceArt/UI/Icons"]
+design = ["docs/ui/README.md", "docs/visual-style.md", "docs/ui/icons.md", "docs/ui/screen-text.md"]
+numbers = ["docs/visual-style.csv"]
+content = ["docs/ui/wireframes", "docs/visual-style.svg"]
+art = ["SourceArt/UI/Icons", "SourceArt/UI/Fonts"]
 unreal = ["WBP_HUD", "WBP_InteractPrompt", "WBP_PauseMenu"]
 weeks = "From build week 3, a screen with each feature"
 guide = "docs/guides/demo-screens/README.md"
@@ -186,6 +187,18 @@ numbers = ["Data/UI"]
 unreal = ["WBP_Settings"]
 weeks = "Build week 23"
 guide = "docs/guides/build-weeks/weeks-23-26.md#settings-before-the-testers-come"
+
+[[system]]
+name = "Movement and animation"
+about = "Doors that bounce on their chain, a phone that rattles, and a knock you can recognize by eye."
+stage = "1"
+version = 1
+design = ["docs/animation/README.md"]
+content = ["docs/animation/motions.svg"]
+art = ["SourceArt/Environment/Studio/Curve_FrontDoor_ToChain.csv"]
+unreal = ["Curve_FrontDoor_ToChain", "Curve_WateringCan_Tilt", "Curve_Phone_Buzz", "Curve_HandOver_Reach"]
+weeks = "Build weeks 2 to 16, each with the thing it moves"
+guide = "docs/animation/README.md#put-a-motion-on-a-door-step-by-step"
 
 [[system]]
 name = "The first ten minutes"

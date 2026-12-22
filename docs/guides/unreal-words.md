@@ -136,6 +136,7 @@ The words the [build weeks](build-weeks/README.md) add.
 | **Reimport** | Reading a changed CSV into its data table again: right-click the table → **Reimport** |
 | **Timer** | A Blueprint node that calls an event after a time, once or on a loop. The build weeks use timers instead of Tick, so things update every quarter second, not every frame |
 | **Timeline** | A small animation inside a Blueprint that runs a value from one number to another over time, such as a door swinging |
+| **Curve** | A graph saved as its own asset: a time, and a number for that moment. A Timeline can play one instead of a line you draw yourself. The project's [motions](../animation/README.md) are curves |
 | **Instanced Static Mesh** | One component that draws many copies of the same mesh cheaply, like the buds on the tray |
 | **Text Render** | Text drawn in the world, not on the screen, like the scale's display |
 | **Material instance** | A copy of a material with its own settings, made without code. Names start with `MI_` |

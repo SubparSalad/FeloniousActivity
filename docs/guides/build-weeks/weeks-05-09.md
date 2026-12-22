@@ -97,6 +97,8 @@ The starter kit has seeds, as many as `StarterSeedCount` in `DT_GameRules` (3 in
 3. **Get Use Prompt:** holding the packet at an empty pot, **Verb** `Plant a seed`, **Action** `UseHeld`, **Can Use Now** ticked. Holding it at a pot that already has a plant, the same verb with **Can Use Now** off and **Reason** `Already planted`, so the press says why it does nothing. Otherwise, an empty verb.
 4. Put the seed packet on the closet shelf, on top of the soil bag, where the [studio layout](../../level/studio-layout.md#placement-table) has it. Play: the pot starts empty, and planting starts the growth.
 
+**Optional, for feel:** the soil bag tipping, the seed pressed in, the sprout cracking up, and the two nudges on the shelf are [ready-made motions](../../animation/README.md#picking-up-planting-and-watering-weeks-3-to-8).
+
 ### Part 7: The automated test, and two players
 
 1. `bash Tools/test-sim.sh` grows every strain for 100 in-game days and more, in seconds. It should pass.
@@ -220,7 +222,7 @@ How fast the can pours is a tuning number, so it lives in data.
 
 **On Used** only runs on the server, so there's no Switch Has Authority here. The plant handles the rest: if the pot is full, the extra drains out and washes out a little of the soil's food.
 
-**Optional, for looks:** drag `SM_WaterStream.glb` and `SM_Puddle.glb` from `SourceArt/Growing/` into `Growing/`. The stream is 100 cm long with its pivot at the top, so scaling it on Z makes it reach whatever it lands on. The puddle is for under the pot when the extra drains out.
+**Optional, for looks:** drag `SM_WaterStream.glb` and `SM_Puddle.glb` from `SourceArt/Growing/` into `Growing/`. The stream is 100 cm long with its pivot at the top, so scaling it on Z makes it reach whatever it lands on. The puddle is for under the pot when the extra drains out. The can tips with [`Curve_WateringCan_Tilt`](../../animation/README.md#the-other-motions), forward to pour and in reverse to stop.
 
 ### Part 3: Soil that darkens
 
@@ -287,7 +289,7 @@ The plant model needs one number from the lamp: **the height from the soil to th
    - `Light`: a **Rect Light** attached to `Lamp`, pointing straight down. Move your closet Rect Light's settings from [session 14](../first-month/week-3.md#session-14-light-the-studio) onto it, then delete the old one from the level. Its Intensity is 40 lumens ([why so few](../../level/room-lighting.md#the-closet-lamp-closet_growlight)).
 3. **Variables:** `Notch` (Integer, **RepNotify**), and `Plant` (type `BP_Plant`, Object Reference, **Instance Editable**).
 4. **OnRep_Notch** (every PC): read the notch spacing and count from the data table, work out the chain length so the lamp hangs at that notch, **Set Relative Scale 3D** on `Chain` with Z = length ÷ 100, and **Set Relative Location** on `Lamp` at Z = -length. Then, only on the server (**Switch Has Authority → Authority**), tell the plant:
-   - Lamp height above soil = `Lamp`'s **World Location Z** − (`Plant`'s **Actor Location Z** + 19). The 19 is the top of the soil in the pot model.
+   - Lamp height above soil = `Hook`'s **World Location Z** − the chain length you just worked out − (`Plant`'s **Actor Location Z** + 19). The 19 is the top of the soil in the pot model. Don't read it from `Lamp`: if you make the lamp glide to its notch later, it's still at the old height when this runs.
    - Light: **Get Data Table Row** `DT_Equipment`, `Lamp_GC75` → **Break Equipment Row** → **Make Grow Lamp Light**, as in week 5.
    - `Plant` → **Plant Growth** → **Set Lamp** with the light, the height and **Lamp On** ticked. Version one's lamp stays on day and night; a timer comes with version 4.
 5. **Add BPI_Usable.** **On Used:** `AdjustUp` (the mouse wheel rolled forward, from week 3) raises one notch and `AdjustDown` lowers one, kept between 0 and the top notch with a **Clamp (Integer)**. The server steps it one notch per call, so a player's PC never says what height to use. **Get Use Prompt:** **Verb** `Raise or lower`, **Action** `Adjust`; at the top or bottom notch, add the reason (`As high as it goes`).
@@ -295,6 +297,8 @@ The plant model needs one number from the lamp: **the height from the soil to th
 7. **The lamp's glow:** give the lamp's `Graybox_Emitter` slot a glowing material, as in [Lamp glow](../../level/room-effects.md#lamp-glow).
 8. In `BP_Plant`, delete the BeginPlay **Set Lamp** from week 5. The lamp tells the plant now.
 9. **Place it:** drag `BP_GrowLamp` into the closet with `Hook` on the ceiling above the pot. In its Details, set **Plant** to the `BP_Plant` in the level.
+
+**Optional, for feel:** let the lamp settle on its chain with [`Curve_Lamp_Notch`, and swing with `Curve_Lamp_Sway`](../../animation/README.md#the-lamp-trimming-and-weighing-weeks-9-to-12).
 
 ### Part 3: Too high, too low, just right
 
@@ -311,7 +315,7 @@ Use the 2-minute day.
 | --- | --- |
 | No prompt when looking at the lamp or chain | The look-at trace needs something to hit: add box collision to `SM_GrowLamp_GC75` and `SM_LampHanger`, as in week 2 |
 | The lamp moves but the plant doesn't care | Is **Plant** set on the lamp in the level? Is Set Lamp after the Authority pin? Print the height you send: it should be between about 25 and 140 |
-| No burn at the lowest notch | The height sent is too big: check the 19 cm and that you use the lamp's world Z, not the hook's |
+| No burn at the lowest notch | The height sent is too big: check the 19 cm, and that you took the new chain length off the hook's Z |
 | The chain stretches the wrong way | The hanger's pivot is its top: check `Chain` sits at the hook, and that `Lamp` moves down (negative Z) |
 
 ### Part 4: The session log
