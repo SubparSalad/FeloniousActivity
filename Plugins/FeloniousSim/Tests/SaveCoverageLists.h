@@ -345,9 +345,9 @@ NOT_SAVED(CustodySim::FSentence, WorkedOut, Steps, StepCount, AddsUpTo, Rung, Ro
 NOT_SAVED(CustodySim::FSentenceAsk, WorkedOut, WorstCharge, Charges, Convictions, ViewPoints, DealRungs, bArrestedOnBail, bLostInCourt)
 NOT_SAVED(CustodySim::FDealOffer, WorkedOut, Why, RungsDown, Sentence)
 NOT_SAVED(CustodySim::FKnown, "the story keeps these with its own state, and what counted is copied into FPast at the booking", bHelps, Talked)
-NOT_SAVED(CustodySim::FHoldings, HandedOver, Economy, Setup, JarBricks, Bags, Stash, StashData, Money, MoneySetup, Crew, CrewData)
+NOT_SAVED(CustodySim::FHoldings, HandedOver, Economy, Setup, JarBricks, Bags, Stash, StashData, Money, MoneySetup, Crew, CrewData, Property, PropertyData)
 NOT_SAVED(CustodySim::FLost, HandedOver, JarCash, StashCash, CleanMoney, Bags, Grams, Regulars, Crew, bFoundStash)
-NOT_SAVED(CustodySim::FHeard, HandedOver, Economy, Crew)
+NOT_SAVED(CustodySim::FHeard, HandedOver, Economy, Crew, Property)
 
 // The crew
 NOT_SAVED(CrewSim::FRules, FromTables)
@@ -384,7 +384,7 @@ NOT_SAVED(PropertySim::FPlaceRow, FromTables)
 NOT_SAVED(PropertySim::FRoomRow, FromTables)
 NOT_SAVED(PropertySim::FData, FromTables)
 NOT_SAVED(PropertySim::FStanding, WorkedOut, Customers, Contacts, Engineering) // from the customers, the contacts and the skills, which save themselves
-NOT_SAVED(PropertySim::FQuote, WorkedOut, Now, Money, PerWeek, PaidAheadWeeks, Deposit, Loan, PayNeeded)
+NOT_SAVED(PropertySim::FQuote, WorkedOut, Now, Money, PerWeek, PaidAheadWeeks, Deposit, Back, Loan, PayNeeded)
 NOT_SAVED(PropertySim::FGives, WorkedOut, PlantSpots, CrewSlots, StashLevel, PowerLimitWatts, ParkingSpaces, Rooms, RoomsToFit)
 NOT_SAVED(PropertySim::FEvent, HandedOver, Type, Minute, Row, Cents, Day, Why, Money)
 NOT_SAVED(PropertySim::FPurse, "it only points at the jar and the bank, which save themselves", Cash, Money, Setup, Signals)
