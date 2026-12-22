@@ -81,7 +81,7 @@ namespace CustodySim
 					{
 						++Waiting;
 					}
-					else
+					else if (!Regular.bElsewhere) // whoever buys from a rival crew has already gone
 					{
 						Texting.push_back(Index);
 					}
