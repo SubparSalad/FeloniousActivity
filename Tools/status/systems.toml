@@ -1,0 +1,384 @@
+# DRAFT, not used by anything yet. Work on the status page paused on 22 December 2026,
+# after the survey and before the script. This file is the survey: what the project is
+# made of, where each part's evidence lives in the repository, and when it gets built.
+#
+# THE PLAN
+# Tools/status.py (standard library only) reads this file and looks in the repository for
+# what really exists. It writes docs/status.md, which stays in the repository, and a phone
+# page in Saved/Status/, which gets published. `--check` runs in Tools/check-repo.sh.
+#
+# For each system the script works out:
+#   - six marks: design, numbers (data), tested code, content, art and sound, in Unreal.
+#     There (evidence found), still to come (listed in `coming`), or not needed (neither).
+#     "In Unreal" means the named assets are found under Content/.
+#   - the next step. In the stage being built: the build weeks, at the PC. In a later
+#     stage: the first missing piece, which Claude can prepare. Nothing missing: it waits.
+#     The stage being built is the roadmap heading with the hammer on it.
+# A design page, data folder, code folder or test that no system claims is listed as
+# "not sorted yet", so one command always fixes the check: python3 Tools/status.py
+#
+# Rules for docs/status.md, so that many branches can change it without conflicts: one
+# fact per line, and no totals, dates or commit numbers. Those go on the phone page only.
+#
+# Decisions are read from the docs, not copied: every heading in docs/ with "decisions",
+# "choices", "questions" or "settled" in it (tables, numbered lists or bullets), leaving
+# out rows that say "Decided". They are grouped by when they start to matter: while
+# building version one, at the fun check, stage 2, stage 3, stage 4, after launch.
+# Also: M1 to M10 in docs/mechanics/README.md, where versions 2 to 6 go
+# (docs/roadmap.md), and the keep-or-cut lists in the design docs that docs/README.md links.
+#
+# The phone page, top to bottom: the finding (ready ahead, nothing in Unreal yet) with one
+# picture of systems by what exists; the next thing to do at the PC; the decisions, saying
+# that every one already has a default; every system by stage; a reading order for a
+# newcomer; what landed lately. Same look as Tools/balance/page.html.
+#
+# The person's path: first month sessions 1 to 20, then build weeks 1 to 26. The
+# repository can only see it from session 5 on (FeloniousActivity.uproject appears).
+
+# ---------------------------------------------------------------- Version one, stage 1
+
+[[system]]
+name = "The studio and the hallway"
+stage = "1"
+design = ["docs/level/studio-layout.md", "docs/level/studio-blockout.md"]
+data = ["docs/level/studio-layout.csv"]
+content = ["docs/level/studio-plan.svg"]
+art = ["SourceArt/Environment/Studio"]
+unreal = ["L_Studio", "BP_FrontDoor", "BP_ClosetDoor"]
+build = "First month, sessions 11 to 15, then build week 2"
+guide = "docs/guides/first-month/week-3.md"
+
+[[system]]
+name = "Picking things up and using them"
+stage = "1"
+design = ["docs/multiplayer.md#how-players-ask-abilities"]
+art = ["SourceArt/Growing/SM_WateringCan_4L.glb"]
+unreal = ["GA_Interact", "BPI_Usable"]
+build = "First month, sessions 17 to 19, then build week 3"
+guide = "docs/guides/first-month/week-4.md"
+
+[[system]]
+name = "The clock, day and night"
+stage = "1"
+design = ["docs/progression.md#two-pacings"]
+data = ["Data/Core"]
+art = ["SourceArt/Environment/Studio/SM_WallClock.glb"]
+unreal = ["BP_WallClock", "BP_DayNight"]
+build = "Build week 4"
+guide = "docs/guides/build-weeks/weeks-01-04.md#week-4-time-passes"
+
+[[system]]
+name = "The plant: growth, health, water and the lamp"
+stage = "1"
+design = ["Plugins/FeloniousSim/README.md#how-the-plant-works-in-short"]
+data = ["Data/Growing"]
+code = ["Growing"]
+tests = ["PlantModelTests.cpp"]
+art = ["SourceArt/Growing"]
+unreal = ["BP_Plant", "BP_GrowLamp"]
+build = "Build weeks 5 to 9"
+guide = "docs/guides/build-weeks/weeks-05-09.md"
+
+[[system]]
+name = "Trimming, weighing and bagging"
+stage = "1"
+design = ["Plugins/FeloniousSim/README.md#how-crafting-works-in-short"]
+data = ["Data/Crafting"]
+code = ["Crafting"]
+tests = ["CraftModelTests.cpp"]
+art = ["SourceArt/Products"]
+unreal = ["BP_TrimTray", "BP_Scale", "BP_Baggie"]
+build = "Build weeks 10 to 12"
+guide = "docs/guides/build-weeks/weeks-10-13.md"
+
+[[system]]
+name = "Naming your product"
+stage = "1"
+design = ["docs/ui/README.md#5-name-your-product"]
+unreal = ["WBP_NameProduct"]
+coming = ["data"] # the block list table, made in the build week
+build = "Build week 13"
+guide = "docs/guides/build-weeks/weeks-10-13.md#week-13-name-your-product"
+
+[[system]]
+name = "The phone and its orders"
+stage = "1"
+design = ["docs/ui/README.md#2-the-phone-home-page-and-an-order-text"]
+data = ["Data/Economy"]
+code = ["Economy"]
+tests = ["EconomyModelTests.cpp"]
+content = ["Data/Story/DT_Barks.csv"]
+art = ["SourceArt/UI"]
+unreal = ["BP_Phone", "WBP_Phone"]
+build = "Build week 14"
+guide = "docs/guides/build-weeks/weeks-14-18.md#week-14-the-phone-buzzes-with-orders"
+
+[[system]]
+name = "Regulars at the door"
+stage = "1"
+design = ["docs/people-at-the-door.md"]
+data = ["Data/Hallway"]
+code = ["Hallway"]
+tests = ["HallwayModelTests.cpp"]
+content = ["Data/Story/DT_Barks.csv"]
+unreal = ["BP_Visitor", "WBP_DoorChoices"]
+build = "Build weeks 15 and 16"
+guide = "docs/guides/build-weeks/weeks-14-18.md#weeks-15-and-16-three-regulars-at-the-door"
+
+[[system]]
+name = "Prices, haggling, the cash jar and rent"
+stage = "1"
+design = ["Plugins/FeloniousSim/README.md#how-selling-works-in-short"]
+data = ["Data/Economy"]
+code = ["Economy"]
+tests = ["EconomyModelTests.cpp"]
+art = ["SourceArt/Economy"]
+unreal = ["WBP_PhonePrice", "BP_CashJar", "WBP_EndCard"]
+build = "Build weeks 17 to 19"
+guide = "docs/guides/build-weeks/weeks-14-18.md#week-17-your-price-and-one-line-of-haggling"
+
+[[system]]
+name = "Sleep, the day's summary and saving"
+stage = "1"
+design = ["Plugins/FeloniousSim/Saving.md"]
+code = ["Saving"]
+tests = ["SaveTests.cpp", "EconomySaveTests.cpp", "HeatSaveTests.cpp", "ProductSaveTests.cpp"]
+unreal = ["BP_Mattress", "WBP_DaySummary", "WBP_TitleMenu"]
+build = "Build weeks 20 and 21"
+guide = "docs/guides/build-weeks/weeks-19-22.md#weeks-20-and-21-end-the-day-summary-sleep-and-save"
+
+[[system]]
+name = "Sounds and music"
+stage = "1"
+design = ["docs/audio/README.md"]
+data = ["Data/Audio"]
+art = ["SourceArt/Audio"]
+unreal = ["MS_PhoneBuzz", "MS_Snip"]
+build = "Build week 22"
+guide = "docs/guides/build-weeks/weeks-19-22.md#week-22-satisfying-sounds"
+
+[[system]]
+name = "Screens and controls"
+stage = "1"
+design = ["docs/ui/README.md"]
+content = ["docs/ui/wireframes"]
+unreal = ["WBP_HUD", "WBP_InteractPrompt", "WBP_PauseMenu"]
+build = "Build week 3, then a screen with each feature"
+guide = "docs/guides/build-weeks/weeks-01-04.md#week-3-pick-up-and-use"
+
+[[system]]
+name = "Settings and accessibility"
+stage = "1"
+design = ["docs/settings-and-accessibility.md"]
+data = ["Data/UI"]
+unreal = ["WBP_Settings"]
+build = "Build week 23"
+guide = "docs/settings-and-accessibility.md#building-it-week-by-week"
+
+[[system]]
+name = "The first ten minutes"
+stage = "1"
+design = ["docs/first-ten-minutes.md"]
+coming = ["data"] # DT_Onboarding is proposed there
+build = "A little with each feature"
+guide = "docs/first-ten-minutes.md#what-this-adds-to-the-build-order"
+
+[[system]]
+name = "Story and dialogue"
+stage = "1"
+design = ["docs/story/demo-story.md"]
+data = ["Data/Story"]
+content = ["docs/story/demo-script.md"]
+build = "Build week 13, when the story tables are imported"
+guide = "docs/guides/build-weeks/weeks-10-13.md#week-13-name-your-product"
+
+[[system]]
+name = "Tuning the first week"
+stage = "1"
+design = ["docs/balance/week-one.md", "docs/proposals/opening-days.md"]
+data = ["Tools/balance"]
+tests = ["WeekPlaythroughTests.cpp"]
+build = "Build week 23"
+guide = "docs/guides/build-weeks/weeks-23-26.md#week-23-tuning"
+
+[[system]]
+name = "Playtests and the fun check"
+stage = "1"
+design = ["docs/playtest/README.md", "docs/playtest/running-a-session.md", "docs/playtest/fun-check.md", "docs/playtest/findings.md", "docs/playtest/session-log.md"]
+code = ["Playtest"]
+tests = ["SessionLogTests.cpp"]
+content = ["docs/playtest/sheets.html"]
+build = "Build weeks 9, 18 and 24"
+guide = "docs/playtest/README.md#what-to-test-each-week"
+
+# ---------------------------------------------------------------- Version 2, stage 2
+
+[[system]]
+name = "Heat: what gives you away"
+stage = "2"
+design = ["Plugins/FeloniousSim/README.md#how-heat-works-in-short"]
+data = ["Data/Heat"]
+code = ["Heat"]
+tests = ["HeatModelTests.cpp"]
+coming = ["unreal"]
+
+[[system]]
+name = "The neighbor, the landlord and police at the door"
+stage = "2"
+design = ["docs/people-at-the-door.md#what-each-demo-version-needs"]
+data = ["Data/Hallway"]
+code = ["Hallway"]
+tests = ["HallwayModelTests.cpp"]
+content = ["Data/Story/DT_StoryScenes.csv"]
+coming = ["unreal"]
+
+[[system]]
+name = "Smell, hiding and searches"
+stage = "2"
+design = ["docs/mechanics/02-smell-as-air.md", "docs/mechanics/04-thirty-seconds-and-a-search.md"]
+coming = ["data", "code", "unreal"]
+
+[[system]]
+name = "Neighbors who talk, and buyers you can't trust"
+stage = "2"
+design = ["docs/mechanics/03-the-grapevine.md", "docs/mechanics/05-who-sent-you.md"]
+coming = ["data", "code", "unreal"]
+
+[[system]]
+name = "The case police build"
+stage = "2"
+design = ["Plugins/FeloniousSim/README.md#how-the-case-file-works-in-short"]
+data = ["Data/Law"]
+code = ["Case"]
+tests = ["CaseModelTests.cpp"]
+coming = ["unreal"]
+
+[[system]]
+name = "After the arrest"
+stage = "2"
+design = ["docs/after-the-arrest.md"]
+data = ["Data/Custody"]
+coming = ["code", "unreal"]
+
+[[system]]
+name = "The deputy test"
+stage = "test"
+design = ["docs/proposals/solo-cop-career.md"]
+coming = ["data", "code", "unreal"]
+
+# ---------------------------------------------------------------- Versions 3 to 5, stage 3
+
+[[system]]
+name = "Regulars who remember"
+stage = "3"
+version = "3"
+design = ["Plugins/FeloniousSim/README.md#how-regulars-remember-in-short-demo-version-3", "docs/mechanics/07-regulars-keep-a-diary.md"]
+data = ["Data/Economy/DT_TrustRules.csv", "Data/Economy/DT_TrustEvents.csv"]
+code = ["Economy"]
+tests = ["RegularsModelTests.cpp"]
+content = ["Data/Story/DT_Barks.csv"]
+coming = ["unreal"]
+
+[[system]]
+name = "Making change by hand"
+stage = "3"
+version = "3"
+design = ["docs/mechanics/06-making-change.md"]
+coming = ["data", "code", "unreal"]
+
+[[system]]
+name = "Skills that grow by doing"
+stage = "3"
+version = "4"
+design = ["docs/progression.md#skills-that-improve-by-doing"]
+data = ["Data/Progression/DT_Skills.csv", "Data/Progression/DT_SkillRules.csv"]
+code = ["Progression"]
+tests = ["SkillModelTests.cpp"]
+coming = ["unreal"]
+
+[[system]]
+name = "Strains, and a more careful grow"
+stage = "3"
+version = "4"
+design = ["docs/mechanics/01-bud-by-bud.md"] # plus the strains work in pull request 35
+coming = ["data", "code", "unreal"]
+
+[[system]]
+name = "Hours, nerve and cover stories"
+stage = "3"
+version = "5"
+design = ["docs/mechanics/08-hours-in-the-day.md", "docs/mechanics/09-nerve.md", "docs/mechanics/10-lies-are-inventory.md"]
+coming = ["data", "code", "unreal"]
+
+[[system]]
+name = "The long climb"
+stage = "3"
+design = ["docs/progression.md"]
+data = ["Data/Progression"]
+coming = ["code", "unreal"]
+
+[[system]]
+name = "The town past the Halcyon"
+stage = "3"
+design = ["docs/world/README.md"]
+data = ["Data/World"]
+content = ["docs/world/corvale-map.svg"]
+coming = ["art", "unreal"]
+
+[[system]]
+name = "Rival crews"
+stage = "3"
+design = ["docs/rivals.md"]
+data = ["Data/Rivals"]
+coming = ["code", "unreal"]
+
+[[system]]
+name = "Money washing and the first front business"
+stage = "3"
+design = ["Plugins/FeloniousSim/README.md#how-money-washing-works-in-short"]
+data = ["Data/Money"]
+code = ["Laundering"]
+tests = ["LaunderingModelTests.cpp"]
+coming = ["unreal"]
+
+[[system]]
+name = "Making your character"
+stage = "3"
+design = ["Data/Character/README.md"]
+data = ["Data/Character"]
+coming = ["art", "unreal"]
+
+[[system]]
+name = "Co-op for up to four"
+stage = "3"
+design = ["docs/multiplayer.md"]
+coming = ["unreal"]
+
+# ---------------------------------------------------------------- Version 6, stage 4
+
+[[system]]
+name = "The Steam page"
+stage = "4"
+design = ["docs/marketing/steam-store-page.md"]
+content = ["docs/marketing/steam-store-page.md"]
+coming = ["art"]
+
+[[system]]
+name = "Other languages"
+stage = "4"
+design = ["docs/translation.md"]
+coming = ["content"]
+
+# ---------------------------------------------------------------- After launch
+# Still to add, with their designs in the private docs that docs/README.md links:
+# cooked products (Update 1), prison and courts (Update 3), community servers (Update 4),
+# player cops (Update 5), and version 6's endings, save slots and difficulty (stage 4).
+
+[[system]]
+name = "The crew"
+stage = "update-2"
+design = ["docs/crew.md"]
+data = ["Data/Crew"]
+code = ["Crew"]
+tests = ["CrewModelTests.cpp"]
+coming = ["unreal"]
