@@ -385,7 +385,7 @@ version = 4
 design = ["Plugins/FeloniousSim/README.md#how-strains-and-genetics-work-in-short", "private:growing"]
 numbers = ["Data/Growing/DT_GeneticsRules.csv", "Data/Growing/DT_PlantStrains.csv"]
 code = ["Growing"]
-tests = ["StrainGeneticsTests.cpp"]
+tests = ["StrainGeneticsTests.cpp", "DemoPlaythroughTests.cpp"]
 
 [[system]]
 name = "Pests, mold and a bad batch"

@@ -8,8 +8,8 @@
 # the door planned against the selling code's own knocks, years of practice in every
 # skill, years of a crew working, stealing and talking, weeks of deliveries and
 # traffic stops on the real town map, a whole first week of demo version one played
-# by simulated players of different skill, and those weeks played again from their
-# session logs.
+# by simulated players of different skill, those weeks played again from their
+# session logs, and the full demo's 14 days with two grows.
 # No Unreal needed, only a C++ compiler (on CachyOS: sudo pacman -S --needed base-devel).
 # Takes a minute or two. GitHub runs it too, on every push and pull request.
 # Usage: bash Tools/test-sim.sh
@@ -74,8 +74,8 @@ printf '%s\n' '#include "Growing/PlantModelColumns.h"' '#include "Growing/Strain
 "$CXX" "${MODEL_FLAGS[@]}" "${INCLUDES[@]}" -fsyntax-only "$BUILD_DIR/ColumnsCheck.cpp"
 # The test files are the slow part of the build, so they compile side by side.
 # They link in this order, which is the order they run: each model's own tests
-# first, then the week-long playthrough that plays them all together.
-TEST_FILES=(PlantModelTests StrainGeneticsTests GrowRoomTests SaveTests SaveFaultTests GrowRoomSaveTests HeatModelTests HeatSaveTests ProductSaveTests PlayerSaveTests EconomyModelTests EconomySaveTests CraftModelTests LaunderingModelTests RegularsModelTests CaseModelTests HallwayModelTests SkillModelTests GearModelTests HomemadeGearTests CrewModelTests RoadModelTests SaveStressTests SessionLogTests WeekPlaythroughTests TestMain)
+# first, then the playthroughs of version one's week and the full demo's 14 days.
+TEST_FILES=(PlantModelTests StrainGeneticsTests GrowRoomTests SaveTests SaveFaultTests GrowRoomSaveTests HeatModelTests HeatSaveTests ProductSaveTests PlayerSaveTests EconomyModelTests EconomySaveTests CraftModelTests LaunderingModelTests RegularsModelTests CaseModelTests HallwayModelTests SkillModelTests GearModelTests HomemadeGearTests CrewModelTests RoadModelTests SaveStressTests SessionLogTests WeekPlaythroughTests DemoPlaythroughTests TestMain)
 PIDS=()
 for Tests in "${TEST_FILES[@]}"; do
   "$CXX" "${TEST_FLAGS[@]}" "${INCLUDES[@]}" -c "$SIM/Tests/$Tests.cpp" -o "$BUILD_DIR/$Tests.o" &
