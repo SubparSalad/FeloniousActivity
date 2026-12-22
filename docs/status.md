@@ -52,6 +52,7 @@ Months 0 to 9.
 | [Tuning the first week](balance/week-one.md) | ✅ | ✅ |  |  |  | [Build week 23](guides/build-weeks/weeks-23-26.md#week-23-tuning) |
 | [Playtests and the fun check](playtest/README.md) | ✅ | ✅ | ✅ | ✅ |  | [Build weeks 9, 18 and 24](playtest/README.md) |
 | [Builds you can hand to somebody](builds-and-releases.md) | ✅ | ✅ |  |  |  | [When a tester gets the first build](guides/making-a-build.md) |
+| [Privacy, the player license and credits](legal/README.md) | ✅ |  |  | ✅ |  | [Before the first tester, about build week 9](legal/README.md) |
 | [Tests inside Unreal](guides/tests-in-unreal.md) | ✅ | ✅ |  |  |  | [Switched on in build week 1](guides/tests-in-unreal.md) |
 
 ### Stage 2: someone is watching
@@ -143,6 +144,10 @@ Nothing is held up by these: the designs already follow the suggested answers. T
   - There's a floor above 4B, for the footsteps
   - 4C plays the same record every evening
   - Both radio stations play records after ten
+- [Legal drafts](legal/README.md#decisions-for-you). The first three come up before the first tester, about build week 9.
+  - L1 Which email address do testers and players write to?
+  - L2 May Anthropic train its AI on what you show Claude?
+  - L3 How long do you keep a tester's things?
 
 ### At the fun check
 
@@ -192,6 +197,9 @@ Nothing is held up by these: the designs already follow the suggested answers. T
 ### Before the Steam page and Early Access
 
 - [What Early Access costs](research/similar-games.md#what-this-means-for-the-plan)
+- [Legal drafts](legal/README.md#decisions-for-you)
+  - L4 May people earn money from videos of the game?
+  - L5 May players change the game, with mods?
 - [Corvale: the town past the one-room demo](world/README.md#questions-for-you)
   - W3 Character creation lets you come from the farm county, the suburb or the port in stage 4, but those districts open in Updates 1 and 2 and later. What then?
   - W4 Does the name Corvale stay?

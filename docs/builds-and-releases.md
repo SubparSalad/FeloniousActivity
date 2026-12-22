@@ -175,7 +175,7 @@ It's on the [roadmap](roadmap.md#after-launch) as the first step of Update 4.
 
 ## What Epic asks
 
-Before the first build that earns money: send Epic's [release form](https://www.unrealengine.com/release), and put its notice in the credits ("Unreal® Engine, Copyright 1998 – (year), Epic Games, Inc. All rights reserved."). Royalties are 5%, after the first $1,000,000 the game earns. That's a short reading of the [licence](https://www.unrealengine.com/eula/unrealengine), not legal advice. Both are yours to do.
+Before the first build that earns money: send Epic's [release form](https://www.unrealengine.com/release), and put its notice in the credits ("Unreal® Engine, Copyright 1998 – (year), Epic Games, Inc. All rights reserved."). The notice is already in [the credits](legal/credits.md) that go into every build. Royalties are 5%, after the first $1,000,000 the game earns. That's a short reading of the [licence](https://www.unrealengine.com/eula/unrealengine), not legal advice. Both are yours to do.
 
 ## Known trouble in recent Unreal versions
 

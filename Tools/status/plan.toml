@@ -196,6 +196,12 @@ time = "now"
 note = "Before build week 22. They need ears, not a computer."
 
 [[list]]
+heading = "docs/legal/README.md#decisions-for-you"
+time = "now"
+later = { L4 = "4", L5 = "4" }
+note = "The first three come up before the first tester, about build week 9."
+
+[[list]]
 heading = "docs/world/README.md#questions-for-you"
 time = "fun"
 later = { W3 = "4", W4 = "4", W5 = "after" }

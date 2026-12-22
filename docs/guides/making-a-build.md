@@ -171,6 +171,8 @@ It takes about as long as a first test build. The new folder is `Dev/Builds/0.1.
    > 5. Double-click `FeloniousActivity.sh`. If it asks, choose **Execute**.
    > 6. If anything goes wrong, tell me what you were doing, and send me the file `build-info.txt` from that folder.
 
+3. In the same message, paste the [terms for a test build](../legal/player-license.md#for-a-test-build). Epic's license asks for them, even when the build is free. Add the [tester notice](../legal/privacy-notice.md#part-1-for-testers) if they haven't had it.
+
 **On a Deck's own screen and buttons:** before the controller works in demo version 6 the Deck needs a mouse and keyboard. To start the game from the normal Deck screen: in Desktop Mode, open **Steam**, click **Games → Add a Non-Steam Game to My Library…**, click **Browse…**, choose `FeloniousActivity.sh`, and click **Add Selected Programs**.
 
 **On Windows:** that needs [a Windows build](windows-builds.md).
@@ -197,6 +199,8 @@ Ask them for four things:
 2. `build-info.txt`, from the folder with the game. It says exactly which build it is.
 3. The `Saved` folder: in the file manager press **Ctrl+H**, go to **Home**, `.config`, `Epic`, `FeloniousActivity`, right-click `Saved`, and choose **Compress**. It holds their save, their settings, and any crash files.
 4. The last lines in the terminal, if they can start it from one.
+
+**Tell them when you ask:** these files can hold their computer's name and the name they log in with, and Claude will read them. Delete the files once the crash is fixed, or three months later at most.
 
 Put what they send in `~/Dev/Playtests/`, never in the repository, and ask Claude:
 

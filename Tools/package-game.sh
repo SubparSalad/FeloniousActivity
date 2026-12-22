@@ -132,6 +132,12 @@ if [[ -f "${LICENSES[0]}" ]]; then
   mkdir -p "$GAME/Licenses"
   cp "${LICENSES[@]}" "$GAME/Licenses/"
 fi
+# Epic asks for its notice, with this year in it (docs/legal/credits.md).
+CREDITS="$REPO_ROOT/docs/legal/credits.txt"
+if [[ -f "$CREDITS" ]]; then
+  mkdir -p "$GAME/Licenses"
+  sed "s/{YEAR}/$(date '+%Y')/g" "$CREDITS" >"$GAME/Licenses/Credits.txt"
+fi
 
 if [[ "$KIND" == "Shipping" ]]; then
   mkdir "$UNFINISHED/Symbols"

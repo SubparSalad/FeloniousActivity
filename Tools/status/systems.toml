@@ -261,6 +261,17 @@ weeks = "When a tester gets the first build"
 guide = "docs/guides/making-a-build.md"
 
 [[system]]
+name = "Privacy, the player license and credits"
+about = "What is kept about testers and players, what they may do with the game, and whose work is in it."
+stage = "1"
+version = 1
+design = ["docs/legal/README.md", "docs/legal/privacy-notice.md", "docs/legal/player-license.md", "docs/legal/credits.md"]
+content = ["docs/legal/credits.txt"]
+unreal = []
+weeks = "Before the first tester, about build week 9"
+guide = "docs/legal/README.md"
+
+[[system]]
 name = "Tests inside Unreal"
 about = "One command that checks the imported tables, the pot and the save inside Unreal, and says what broke."
 stage = "1"
