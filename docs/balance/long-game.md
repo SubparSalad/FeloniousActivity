@@ -132,7 +132,7 @@ The issue's other three points don't move money much, and I agree with its own s
 
 ## The laundromat comes too late
 
-`DT_FrontTypes` asks $9,000 of clean money. A new player's clean money is the cash they can bank without questions, $1,200 a month of Cover (`DT_MoneyRules`). Rent and everything else is paid in street cash, so none of them gets there in eleven months. Meanwhile the Careful player's jar holds $40,000 they can't explain.
+`DT_FrontTypes` asks $9,000 of clean money. A new player's clean money is the cash they can bank without questions, $1,200 a month of Cover (`DT_MoneyRules`). Rent and everything else is paid in street cash, which alone would take seven and a half months. They don't even bank that much, because there's little spare cash in the first five: the Careful player has only about $1,250 banked by day 154. So none of them gets there in eleven months. Meanwhile the Careful player's jar holds $40,000 they can't explain.
 
 | First front on day (real hours) | Careful | Steady | Hustler | Grower | Casual |
 | --- | --- | --- | --- | --- | --- |
@@ -141,9 +141,9 @@ The issue's other three points don't move money much, and I agree with its own s
 | Those terms and $3,000 of Cover a month | 107 (86 h) | 114 (91 h) | 118 (94 h) | 104 (83 h) | 114 (91 h) |
 | And the quicker start above | 83 (66 h) | 100 (80 h) | 104 (83 h) | 79 (63 h) | 86 (69 h) |
 
-The front design hopes for 40 to 55 real hours. Even all of it together lands at 63 to 83. These days lean on a guess: that a player still saving for a car or a bigger room banks at most a quarter of the week's sales. Somebody who puts every spare dollar in the bank gets the front about three weeks sooner and pays for it with a much smaller business.
+The economy design hopes for 40 to 55 real hours. Even all of it together lands at 63 to 83. These days lean on a guess: that a player still saving for a car or a bigger room banks at most a quarter of the week's sales. With $3,000 of Cover, somebody who puts every spare dollar in the bank gets the front two to four weeks sooner, and the Careful and Steady players pay for it with less than half the sales. On the terms alone it saves the Careful, Grower and Casual players about a week, the Steady player five and the Hustler ten. The $9,000 price stays out of reach either way.
 
-**Once it's open it fits.** A laundromat leaves about $880 a week clean with three visits. That's a quarter of the Careful player's $3,300 week, inside the 20 to 30% the front design aims at. It's a tenth of the Steady player's week, so later rungs need bigger fronts.
+**Once it's open it fits.** A laundromat leaves about $880 a week clean with three visits, though on terms half of it goes to Lorna for about the first 15 weeks. That's a quarter of the Careful player's $3,300 week, inside the 20 to 30% the economy design aims at. It's a tenth of the Steady player's week, so later rungs need bigger fronts.
 
 **Lever:** the terms first, then `BaseCoverPerMonthUSD` from $1,200 to $3,000.
 
@@ -243,7 +243,7 @@ None of these matter before stage 2. The first two are for the full demo, and ve
 | The case file, warrants, traffic stops | Rent and rooms in [the town](../world/README.md) | How much cash each stash hides |
 | Crew, skills, money washing | How busy a laundromat gets, and its terms ([running a front](../fronts.md)) | How much people save before they wash |
 
-Every guess is a row in `Tools/balance/long-game.csv` marked *Stand-in*, and can be changed there.
+Most guesses are rows in `Tools/balance/long-game.csv` marked *Stand-in*, and can be changed there. A few rules about how these players behave are in `Tools/balance/LongGame.cpp` itself: a day of honest work leaves 40% of the day, nobody buys a car before 8 customers, and a trip to the truck stop needs 112 g to spare.
 
 **Left out:** cooked products, breeding your own strains, renting out property, friends playing together, and anything a player does for fun. The electricity bill is worked out by this tool, because the selling code can't charge by the unit yet.
 
