@@ -13,6 +13,10 @@
 // in co-op a guest's own solo run is safe. The save store also stops writing if
 // another copy of the game opens the same save (see SaveStore.h).
 //
+// While Unreal runs an automated test, the save is in a folder of its own,
+// Saved/SaveGames/FeloniousTests/, so a test can start a run, break it and delete it
+// without touching the one you're playing.
+//
 // The file format and its safety rules live in plain C++ (SaveStore.h and
 // SaveSections.h), where the automated tests check them without the engine.
 
@@ -36,6 +40,9 @@ public:
 	static USaveGameSubsystem* Get(const UObject* WorldContextObject);
 
 	virtual void Deinitialize() override;
+
+	/** The folder the save files are in: the player's own, or the tests' own while Unreal runs an automated test. */
+	static FString GetSaveFolder();
 
 	/**
 	 * Tidies the save into one fresh file and empties the journal. Call when the player

@@ -21,6 +21,9 @@ public:
 	template <class T>
 	T* FindComponentByClass() const;
 
+	bool HasActorBegunPlay() const;
+	void DispatchBeginPlay(bool bFromLevelStreaming = false);
+
 protected:
 	virtual void BeginPlay();
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason);

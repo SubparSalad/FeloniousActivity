@@ -2,6 +2,7 @@
 
 #include "Saving/SaveGameSubsystem.h"
 
+#include "CoreGlobals.h"
 #include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
@@ -133,6 +134,13 @@ USaveGameSubsystem* USaveGameSubsystem::Get(const UObject* WorldContextObject)
 	return GameInstance ? GameInstance->GetSubsystem<USaveGameSubsystem>() : nullptr;
 }
 
+FString USaveGameSubsystem::GetSaveFolder()
+{
+	// Unreal sets this while it runs an automated test, a test level's Play included.
+	const FString Name = GIsAutomationTesting ? TEXT("FeloniousTests") : TEXT("Felonious");
+	return FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("SaveGames"), Name);
+}
+
 void USaveGameSubsystem::Deinitialize()
 {
 	// Everything is already on disk; a last tidy-up makes the next start quicker. Only a copy
@@ -165,7 +173,7 @@ void USaveGameSubsystem::EnsureLoaded()
 	}
 	bLoadAttempted = true;
 
-	const FString Folder = FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("SaveGames"), TEXT("Felonious"));
+	const FString Folder = GetSaveFolder();
 	Storage = MakeUnique<FUnrealSaveStorage>(Folder);
 	Store = MakeUnique<SaveSim::FSaveStore>(*Storage, "Run");
 	LoadReport = Store->Load(&SaveSim::CheckVersions);

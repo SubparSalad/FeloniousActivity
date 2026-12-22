@@ -34,4 +34,5 @@ public:
 	virtual bool DeleteDirectory(const TCHAR* Directory) = 0;
 	virtual bool CopyFile(const TCHAR* To, const TCHAR* From);
 	virtual bool CreateDirectoryTree(const TCHAR* Directory);
+	virtual void FindFilesRecursively(TArray<FString>& FoundFiles, const TCHAR* Directory, const TCHAR* FileExtension);
 };
