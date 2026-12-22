@@ -65,7 +65,7 @@ The people on those last three blocks exist as data from stage 3. They text you 
 | The Yard | Stage 3 | Stage 4 | medium | 60 | $720 | 3 | Nights: the bar, the hardware store and the lot where cars change hands. |
 | **Ropewalk** (city police) | | | | | | | |
 | The Rows | Update 1 | Update 1 | high | 220 | $2,138 | 3 | Dockworkers' row houses, packed tight. The first grow house. |
-| The Cannery | Update 1 | Update 1 | high | 170 | $1,809 | 3 | Flats in an old cannery over a bar that never shuts. |
+| Sardine Flats | Update 1 | Update 1 | high | 170 | $1,809 | 3 | Flats in an old cannery over a bar that never shuts. |
 | The Docks | Update 1 | Update 1 | high | 0 | $0 | 6 | Where product comes in. Nobody lives here. |
 | The Sheds | Update 1 | Update 1 | high | 20 | $168 | 2 | Lock-ups, boat sheds and the mechanic: room to work on a car. |
 | The Truck stop | Update 1 | Update 1 | high | 50 | $638 | 3 | The Connect's table, and the road out of town. |
@@ -282,7 +282,7 @@ These are estimates, and nobody has built a block yet. The first real measuremen
 | Stage 2 | The Halcyon's roof | The brick row's far end | The lobby and the front steps: that's where you get caught |
 | Stage 3 | The first textures (a gray block can still be fun) | The garden store's inside, since you can order online | The house and the laundromat |
 | Stage 4 | The Towers, as a backdrop you can't walk to | Shopfronts that change | The speed pass |
-| Update 1 | The Cannery block | The dock's insides | The bridge |
+| Update 1 | The Sardine Flats block | The dock's insides | The bridge |
 
 ### Stages 2 and 3 are too full
 
@@ -406,7 +406,7 @@ Even then both stages are tight. The honest answer comes at the fun check, when 
 | 2 | Harrow Valley's hills, fields and County Road 9 |
 | 1 | Barn, greenhouse, fence, silo |
 | 1.5 | The Crossroads and the farms |
-| 1.5 | The Marquee, Slip Nine and the airstrip |
+| 1.5 | The Long Matinee, Slip Nine and the airstrip |
 <!-- END GENERATED: items -->
 
 ## Changing the town

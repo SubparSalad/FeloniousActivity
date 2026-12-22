@@ -201,7 +201,7 @@ Everyone here is 21 or older (most of these groups are older than that), and the
 | Calder | Housewarming | Hosts on the Terrace | Before the holidays | *The street used to have parties.* | Update 2 |
 | Calder | Passenger | Couriers and night drivers | Before a shift | *The app talks to them. That's not the same.* | Update 3 |
 | Calder | Last Summer | Retirement dinners | The last Friday | *They clubbed together. A watch felt cruel.* | Update 4 |
-| Ropewalk | Second Helping | The night shift at the Cannery flats | Seven in the morning | *Their evening starts when yours ends, and the walls are thin.* | Update 1 |
+| Ropewalk | Second Helping | The night shift at Sardine Flats | Seven in the morning | *Their evening starts when yours ends, and the walls are thin.* | Update 1 |
 | Ropewalk | Shore Leave | Dockworkers at the end of a run | Payday and the night after | *Twelve days of the same six faces. One of them buys for the table.* | Update 1 |
 | Ropewalk | Shore Leave | Sellers from up the coast | Tuesday nights | *Bar towns that nobody makes it for.* | Update 1 |
 | Ropewalk | Warm Spell | Long-haul drivers between runs | Two in the morning | *Nine days out, one home, and the bed's the same either way.* | Update 1 |
@@ -437,7 +437,7 @@ You get two weeks' warning of the vote and one more before it counts. Putting 80
 | Slip Nine | Warm Spell | A crate of fifty with straw in it, and a price that depends on how you've behaved. | Stay on good terms, or save for a kiln. | Update 1 |
 | Slip Nine | Dry Spell | The same crate, a fifth of the money, and nobody meets your eye. | Say no. Or say yes and count the weeks. | Update 1 |
 | The Twofers | Shore Leave | Your color, on somebody you've never met. The knot's wrong. | Change the thread. Regulars get told, and a copy of last month's color is just string. | Update 1 |
-| The Twofers | Dry Spell | Two for one on beads at the Cannery, and an ambulance outside on Monday. | Tap one on the bar in front of people. | Update 1 |
+| The Twofers | Dry Spell | Two for one on beads at the Second Sardine, and an ambulance outside on Monday. | Tap one on the bar in front of people. | Update 1 |
 | The Pressers | Warm Spell | A bead back from the dry cleaner's in a paper envelope, with a price on it. | Tell your regulars to check their pockets. | Update 2 |
 | Slip Nine | Warm Spell | No crate this week. They've heard your kiln. | Have a month's silt put by before you light it. | Update 2 |
 | The Carpool | Housewarming | The same candle with a nicer label, on a table with name tags. | Sell to the streets that weren't invited. | Update 2 |
