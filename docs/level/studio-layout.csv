@@ -61,8 +61,9 @@ Studio/Props,CashJar,Model,SM_CashJar,-60,-238,150,0,0,1,1,1,,,,1,
 Studio/Props,CashJar_Fill,Model,SM_CashJar_Fill,-60,-238,150,0,0,1,1,0.5,,,,1,Scale Z 0 is empty and 1 is full. 0.5 to check it
 Studio/Lights,Sun,DirectionalLight,,0,0,500,-35,-90,1,1,1,,,,1,The Basic level's own sun. Only its rotation matters. For night set Pitch (Y) to 10
 Studio/Lights,Bulb_Light,PointLight,,0,0,239,0,0,1,1,1,,,,1,Use Temperature 2700. Intensity Units Lumens and Intensity 800. Attenuation Radius 1000. Source Radius 3
-Studio/Lights,Closet_GrowLight,RectLight,,265,175,92,-90,0,1,1,1,29,19,,1,Attach it to GrowLamp. Use Temperature 4500. Lumens 2500. Barn Door Angle 60 and Length 15
-Studio/Lights,Exposure,PostProcessVolume,,0,0,130,0,0,1,1,1,,,,1,Infinite Extent ticked. Min and Max EV100 both 1 to start
+Studio/Lights,Window_Light,RectLight,,-100,246,150,0,-90,1,1,1,110,110,,1,The daylight the gray box is missing. Movable. Lumens 1500 at noon. Attenuation Radius 900. Barn Door Length 0. Day and night drive it
+Studio/Lights,Closet_GrowLight,RectLight,,265,175,92,-90,0,1,1,1,29,19,,1,Attach it to GrowLamp. Use Temperature 4500. Lumens 50. Attenuation Radius 400. Barn Door Angle 60 and Length 15
+Studio/Lights,Exposure,PostProcessVolume,,0,0,130,0,0,1,1,1,,,,1,Infinite Extent ticked. Min and Max EV100 both 3
 Studio/Starts,PlayerStart_P1,PlayerStart,,-120,130,100,0,5,1,1,1,,,,1,Player Start Tag: Host. Press End to drop it to the floor. Faces the closet
 Studio/Starts,PlayerStart_P2,PlayerStart,,-80,-150,100,0,70,1,1,1,,,,1,Player Start Tag: Guest. Inside the front door; sees Player 1 and the closet
 Hallway/Shell,Hall_Floor,Cube,,-90,-370,-10,0,0,12.6,2.0,0.2,,,,1,The hallway is 180 wide inside and 12.2 m long
@@ -76,7 +77,7 @@ Hallway/Doors,Door_4A,Model,SM_FrontDoor,0,-447.5,0,0,180,1,1,1,,,,1,Doreen's do
 Hallway/Doors,Door_4C,Model,SM_FrontDoor,400,-272.5,0,0,0,1,1,1,,,,1,Doesn't open
 Hallway/Doors,Door_4D,Model,SM_FrontDoor,400,-447.5,0,0,180,1,1,1,,,,1,Doesn't open
 Hallway/Doors,Door_Stairs,Model,SM_FrontDoor,-697.5,-410,0,0,90,1,1,1,,,,1,Visitors come and go through here. Locked for the player in version one
-Hallway/Lights,Hall_Tube_A,RectLight,,-200,-360,255,-90,0,1,1,1,120,8,,1,Outside your door. Use Temperature 4100. Lumens 1500. Flickers from version 2
+Hallway/Lights,Hall_Tube_A,RectLight,,-200,-360,255,-90,0,1,1,1,120,8,,1,Outside your door. Use Temperature 4100. Lumens 400. Attenuation Radius 600. Flickers from version 2
 Hallway/Lights,Hall_Tube_B,RectLight,,-600,-360,255,-90,0,1,1,1,120,8,,1,By the stairs. Same settings
 Hallway/Lights,Hall_Tube_C,RectLight,,350,-360,255,-90,0,1,1,1,120,8,,1,Far end. Same settings
 Hallway/Spots,Spot_Visitor,TargetPoint,,-205,-330,0,0,90,1,1,1,,,,1,Where a visitor stands to knock and to trade through the chain

@@ -1,0 +1,22 @@
+Name,Value,Unit,Note
+Exposure_EV100,3,EV100,Min and Max EV100 on the Exposure volume. One more makes the picture half as bright
+Bulb_Lumens,800,lm,
+Bulb_Kelvin,2700,K,
+Bulb_Reach,1000,cm,Attenuation Radius
+Bulb_SourceRadius,3,cm,
+Lamp_Lumens,50,lm,Much less than a real grow lamp on purpose: the plant is read by its color
+Lamp_Kelvin,4500,K,
+Lamp_Reach,400,cm,Attenuation Radius
+Lamp_BarnAngle,60,degrees,
+Lamp_BarnLength,15,cm,
+Tube_Lumens,400,lm,
+Tube_Kelvin,4100,K,
+Tube_Reach,600,cm,Attenuation Radius
+Window_Lumens,1500,lm,At noon. It follows the sun down to nothing at sunset
+Window_KelvinAdded,1000,K,How much bluer than the sun the window light is
+Window_Reach,900,cm,Attenuation Radius
+Sun_Lux,400,lux,
+Sun_NoonHeight,60,degrees,How high the sun climbs
+Sun_Sweep,70,degrees,How far it swings to each side of SunYaw
+Sun_LowKelvin,2000,K,Color at sunrise and sunset
+Sun_HighKelvin,6500,K,Color at noon
