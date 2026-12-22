@@ -45,7 +45,7 @@ Everybody starts out small. A player who grows gets the first notice about three
 | | Stays small | Signs the deal | Says no |
 | --- | --- | --- | --- |
 | **It starts with** | A card with a clean bill: *TIDY. SMALL. NO TROUBLE. NO CHARGE.* | Mr. Osei at the door with half a ticket, torn very straight | A card that finds a fault: *HAS GOTTEN TOO BIG* |
-| **Pearl** | Had to ask what you looked like | Has seen your half in the good drawer | Says Billie ironed the same shirt twice. *"From her, that's shouting."* |
+| **Pearl** | Had to ask what you looked like | Says the other half of your ticket is in the good drawer | Says Billie ironed the same shirt twice. *"From her, that's shouting."* |
 | **Rory** | Was told he could say, if you asked | Is allowed to say hello now, and practiced it in the van | Isn't meant to talk to you, so he talks near you |
 | **Billie** | Asks you to come and say hello | Doesn't know how you take your tea, and means to find out | Comes to the bus stop, alone, and asks if somebody's sitting there |
 | **Rule fifteen** | *"You've already got it."* | *"You've agreed with me once. I'll try for twice."* | *"I don't think you know your size yet. I'd like to see it."* |
@@ -101,6 +101,7 @@ Their seven moments are the first meeting, why they do it, a yes, a no, the day 
 - **One conversation a day.** Each of them waits for the player to come by, so somebody who hasn't been out in a week doesn't walk into three at once. Billie goes first, because the player asked for it or was asked.
 - **A jacket that hangs by the door.** Something to wear can come later. In co-op there's one for each player.
 - **The half ticket stays in the notebook,** and the player can say there that this one is the last. Her card asks only the first time.
+- **A home without a landlord.** From update 2 the house on Calder can be bought. Then there's nobody to have a word with, so that move and Mr. Osei's visit about the shirts have to stop.
 - **A sign in the shop window** for after they fold, and three open days a week.
 
 ## To check with a real tester

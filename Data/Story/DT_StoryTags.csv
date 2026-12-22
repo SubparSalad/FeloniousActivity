@@ -284,11 +284,11 @@ Tag282,Rival.Deal.Line,"The rival crews: Tools/rival_story.py says when. Starts 
 Tag283,Rival.Deal.NeedsTwo,The rival crews: Tools/rival_story.py says when. Starts or gates Sign_BothOfYou.
 Tag284,Rival.Deal.Offered,"The rival crews: Tools/rival_story.py says when. Starts or gates Offer_Again, Offer_First."
 Tag285,Rival.Deal.Signed,"The rival crews: Tools/rival_story.py says when. Starts or gates Signed_Again, Signed_First."
-Tag286,Rival.Home.Elsewhere,"The rival crews: Tools/rival_story.py says when. Starts or gates Ask_ByMail, Face_Van, Osei_WrongDoor."
-Tag287,Rival.Home.Halcyon,"The rival crews: Tools/rival_story.py says when. Starts or gates Ask_Who, Face_Window, Osei_Shirts."
+Tag286,Rival.Home.Elsewhere,"The rival crews: Tools/rival_story.py says when. Starts or gates Ask_ByMail, Billie_AtTheCorner, Face_Van, Osei_WrongDoor."
+Tag287,Rival.Home.Halcyon,"The rival crews: Tools/rival_story.py says when. Starts or gates Ask_Who, Billie_Trouble, Face_Window, Osei_Shirts."
 Tag288,Rival.InAll.Deal,"The rival crews: Tools/rival_story.py says when. Starts or gates Billie_Deal, Deal_Invite, Pearl_Deal, Rory_Deal."
 Tag289,Rival.InAll.Quiet,"The rival crews: Tools/rival_story.py says when. Starts or gates Billie_Quiet, Faye_Hello, Pearl_Quiet, Quiet_Invite, Rory_Quiet."
-Tag290,Rival.InAll.Trouble,"The rival crews: Tools/rival_story.py says when. Starts or gates Billie_Trouble, Pearl_Trouble, Rory_Trouble."
+Tag290,Rival.InAll.Trouble,"The rival crews: Tools/rival_story.py says when. Starts or gates Billie_AtTheCorner, Billie_Trouble, Pearl_Trouble, Rory_Trouble."
 Tag291,Rival.Move.SpreadWord,"The rival crews: Tools/rival_story.py says when. Starts or gates Rory_Card, Rory_CardAgain."
 Tag292,Rival.Now.Deal,"The rival crews: Tools/rival_story.py says when. Starts or gates Deal_AskedForYou, Deal_ThreeDays."
 Tag293,Rival.Now.Quiet,The rival crews: Tools/rival_story.py says when. Starts or gates Quiet_Ticket.
@@ -332,9 +332,9 @@ Tag330,Story.Ask.DoreenByMail,"Set by the dialogue: a story flag other scenes ca
 Tag331,Story.Ask.Plumber,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Ask_ByMail, Ask_Who. Starts or gates Plumber_Billie."
 Tag332,Story.Billie.Asked,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Billie_Ticket. Starts or gates Billie_Semester, Billie_YouAndMe."
 Tag333,Story.Billie.Chair,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Billie_Deal, Billie_Quiet, SitDown_First. Starts or gates Plumber_BusStop, Plumber_Doorstep."
-Tag334,Story.Billie.Met,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Billie_YouAndMe. Starts or gates Billie_CloseDeal, Billie_CloseQuiet, Billie_CloseTrouble, Billie_Deal, Billie_Quiet, Billie_Trouble, Deal_Invite, Jacket_Deal, Jacket_Quiet, Jacket_Ready, Jacket_Trouble, Plumber_BusStop, Plumber_Doorstep, Quiet_Invite, SitDown_Deal, SitDown_First, SitDown_Trouble."
-Tag335,Story.Billie.Named,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Billie_Ticket, Billie_Trouble, Doreen_Billie, Doreen_BillieCold, Doreen_ByMail, Doreen_ByMailCold, Plumber_Billie, Rory_Rest. Starts or gates Ask_ByMail, Ask_Same, Ask_Who, SitDown_NobodyToAsk, SitDown_NothingToSay."
-Tag336,Story.Billie.Sits,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Billie_Deal, Billie_Quiet, Billie_Trouble, SitDown_First. Starts or gates Billie_Ticket."
+Tag334,Story.Billie.Met,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Billie_YouAndMe. Starts or gates Billie_AtTheCorner, Billie_CloseDeal, Billie_CloseQuiet, Billie_CloseTrouble, Billie_Deal, Billie_Quiet, Billie_Trouble, Deal_Invite, Jacket_Deal, Jacket_Quiet, Jacket_Ready, Jacket_Trouble, Plumber_BusStop, Plumber_Doorstep, Quiet_Invite, SitDown_Deal, SitDown_First, SitDown_Trouble."
+Tag335,Story.Billie.Named,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Billie_AtTheCorner, Billie_Ticket, Billie_Trouble, Doreen_Billie, Doreen_BillieCold, Doreen_ByMail, Doreen_ByMailCold, Plumber_Billie, Rory_Rest. Starts or gates Ask_ByMail, Ask_Same, Ask_Who, SitDown_NobodyToAsk, SitDown_NothingToSay."
+Tag336,Story.Billie.Sits,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Billie_AtTheCorner, Billie_Deal, Billie_Quiet, Billie_Trouble, SitDown_First. Starts or gates Billie_Ticket."
 Tag337,Story.Boat.No,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Boat_File. Starts or gates Rule_CheckInNoBoat.
 Tag338,Story.Boat.Yes,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Boat_File. Starts or gates Probation_DoneBoat, Rule_CheckInBoat."
 Tag339,Story.Buyback.Taken,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Plumber_Buyback.
@@ -343,7 +343,7 @@ Tag341,Story.Card.Read,"Set by the dialogue: a story flag other scenes can check
 Tag342,Story.Deal.BrokeIt,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Broken_ByYou. Starts or gates Broken_ByYou, Broken_ByYouAgain, Broken_Halves."
 Tag343,Story.Deal.EndedOnce,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Deal_Ended. Starts or gates Deal_Ended, Deal_EndedAgain."
 Tag344,Story.Deal.Refused,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Offer_First.
-Tag345,Story.Deal.Signed,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Signed_First. Starts or gates Signed_Again, Signed_First."
+Tag345,Story.Deal.Signed,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Signed_First. Starts or gates Broken_Halves, Signed_Again, Signed_First."
 Tag346,Story.Debt.Started,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Plumber_Front.
 Tag347,Story.Denise.Met,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Denise_Hello. Starts or gates Denise_Cuttings, Denise_Job, Denise_Tomato, End_MoveUp_Denise."
 Tag348,Story.Denise.Taught,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Denise_Offer. Starts or gates Plumber_Jealous.

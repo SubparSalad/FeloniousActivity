@@ -56,7 +56,7 @@ Pearl_Quiet_02,Pearl_Quiet,Thought,Player,"She's on a kitchen chair outside the 
 Pearl_Quiet_03,Pearl_Quiet,Talk,Pearl,"That's been bothering me since the crossing. You're one-fourteen, aren't you? My daughter says you're no trouble. I had to ask what you looked like.",,,,,,,,Story.Pearl.Stops,,0,DryCleaner,Quiet,,,Stage3,True,
 Pearl_Deal_01,Pearl_Deal,Talk,Pearl,You. Stop there. You're the one who signed.,Pearl_Deal_02,,,,,,,,Rival.InAll.Deal,5,DryCleaner,Deal,,Story.Pearl.Met,Stage3,True,
 Pearl_Deal_02,Pearl_Deal,Thought,Player,She's on a kitchen chair outside the dry cleaner's. She takes a thread off my sleeve and looks at it as if it might be evidence.,Pearl_Deal_03,,,,,,,,,0,DryCleaner,Deal,,,Stage3,True,
-Pearl_Deal_03,Pearl_Deal,Talk,Pearl,"Nobody signs. They nod, and then they go and do it anyway. She's put your half in the good drawer.",,,,,,,,Story.Pearl.Stops,,0,DryCleaner,Deal,,,Stage3,True,
+Pearl_Deal_03,Pearl_Deal,Talk,Pearl,"Nobody signs. They nod, and then they go and do it anyway. She's put the other half in the good drawer.",,,,,,,,Story.Pearl.Stops,,0,DryCleaner,Deal,,,Stage3,True,
 Pearl_Trouble_01,Pearl_Trouble,Talk,Pearl,You. Stop there. You're the one my daughter's cross with. You've got a thread.,Pearl_Trouble_02,,,,,,,,Rival.InAll.Trouble,14,DryCleaner,Trouble,,Story.Pearl.Met,Stage3,True,
 Pearl_Trouble_02,Pearl_Trouble,Thought,Player,"She's on a kitchen chair outside the dry cleaner's, with a needle in her collar and nothing to sew.",,How cross is she?,Pearl_Trouble_03,I'm not sorry,Pearl_Trouble_04,,,,,0,DryCleaner,Trouble,,,Stage3,True,
 Pearl_Trouble_03,Pearl_Trouble,Talk,Pearl,"She ironed the same shirt twice on Tuesday. From her, that's shouting.",,,,,,,,Story.Pearl.Stops,,0,DryCleaner,Trouble,,,Stage3,True,
@@ -111,11 +111,16 @@ Billie_Quiet_03,Billie_Quiet,Talk,Billie,It's only a chair. Sit down before I ch
 Deal_Invite_01,Deal_Invite,Text,Billie,"i don't know how you take your tea. come around the back of the dry cleaner's after seven, and i'll find out",,,,,,,,,Rival.InAll.Deal,14,None,Deal,,Story.Billie.Met,Stage3,True,
 Billie_Deal_01,Billie_Deal,Talk,Billie,Sit down. That's the good chair. It's the only chair.,Billie_Deal_02,,,,,,,Story.Billie.Chair,Rival.InAll.Deal,14,DryCleaner,Deal,,Story.Billie.Met,Stage3,True,
 Billie_Deal_02,Billie_Deal,Talk,Billie,I don't have people back here much. I mostly have their coats.,,,,,,,,Story.Billie.Sits,,0,DryCleaner,Deal,,,Stage3,True,
-Billie_Trouble_01,Billie_Trouble,Talk,Billie,Is somebody sitting here?,Billie_Trouble_02,,,,,,,,Rival.InAll.Trouble,28,BusStop_Tallow,Trouble,,Story.Billie.Met,Stage3,True,"At the stop on Tallow Street. She has come alone, on foot, from Calder."
+Billie_Trouble_01,Billie_Trouble,Talk,Billie,Is somebody sitting here?,Billie_Trouble_02,,,,,,,,Rival.InAll.Trouble,28,BusStop_Tallow,Trouble,Rival.Home.Halcyon,Story.Billie.Met,Stage3,True,"At the stop on Tallow Street. She has come alone, on foot, from Calder."
 Billie_Trouble_02,Billie_Trouble,Thought,Player,"She waits for an answer. If I said yes, she really would go and stand somewhere else.",Billie_Trouble_03,,,,,,,,,0,BusStop_Tallow,Trouble,,,Stage3,True,
 Billie_Trouble_03,Billie_Trouble,Talk,Billie,I'm Billie Marsh. I write to you.,,You've got nice handwriting,Billie_Trouble_04,You've got a nerve,Billie_Trouble_05,,,Story.Billie.Named,,0,BusStop_Tallow,Trouble,,,Stage3,True,
 Billie_Trouble_04,Billie_Trouble,Talk,Billie,Thank you. It's the only thing I ever got a prize for.,,,,,,,,Story.Billie.Sits,,0,BusStop_Tallow,Trouble,,,Stage3,True,
 Billie_Trouble_05,Billie_Trouble,Talk,Billie,I've got a shop. It's similar.,,,,,,,,Story.Billie.Sits,,0,BusStop_Tallow,Trouble,,,Stage3,True,
+Billie_AtTheCorner_01,Billie_AtTheCorner,Talk,Billie,Is somebody sitting here?,Billie_AtTheCorner_02,,,,,,,,Rival.InAll.Trouble,28,BusStop_Calder,Trouble,Rival.Home.Elsewhere,Story.Billie.Met,Stage3,True,"The same talk for a player who has moved: the bench on Calder Street, around the corner from them and from her shop."
+Billie_AtTheCorner_02,Billie_AtTheCorner,Thought,Player,"She waits for an answer. If I said yes, she really would go and stand somewhere else.",Billie_AtTheCorner_03,,,,,,,,,0,BusStop_Calder,Trouble,,,Stage3,True,
+Billie_AtTheCorner_03,Billie_AtTheCorner,Talk,Billie,I'm Billie Marsh. I write to you.,,You've got nice handwriting,Billie_AtTheCorner_04,You've got a nerve,Billie_AtTheCorner_05,,,Story.Billie.Named,,0,BusStop_Calder,Trouble,,,Stage3,True,
+Billie_AtTheCorner_04,Billie_AtTheCorner,Talk,Billie,Thank you. It's the only thing I ever got a prize for.,,,,,,,,Story.Billie.Sits,,0,BusStop_Calder,Trouble,,,Stage3,True,
+Billie_AtTheCorner_05,Billie_AtTheCorner,Talk,Billie,I've got a shop. It's similar.,,,,,,,,Story.Billie.Sits,,0,BusStop_Calder,Trouble,,,Stage3,True,
 SitDown_First_01,SitDown_First,Talk,Billie,You asked. Nobody asks. They send somebody's cousin.,SitDown_First_02,,,,,,,Story.Billie.Chair,Rival.SitDown.Done,0,DryCleaner,Open,,Story.Billie.Met,Stage3,True,"The step behind the shop, after closing. The player asked to sit down, from the notebook."
 SitDown_First_02,SitDown_First,Thought,Player,"One step, one chair, and a pipe breathing steam into the yard. She gives me the chair and takes the step.",,,,,,,,Story.Billie.Sits,,0,DryCleaner,Open,,,Stage3,True,
 Billie_Ticket_01,Billie_Ticket,Talk,Billie,"Every ticket has three things on it. A name, what it came in with, and what it's going out as.",Billie_Ticket_02,,,,,,,,Story.Billie.Sits,0,None,Any,,,Stage3,True,
@@ -225,7 +230,7 @@ Line_First_02,Line_First,Text,Billie,it happens. it's happened to me. i went and
 Line_Again_01,Line_Again,Text,Billie,"over again. {LineDays} {LineDays}|plural(one=day,other=days) this time. it's the agains i count",,,,,,,,,Rival.Deal.Line,0,None,Deal,Story.Line.Crossed,,Stage3,False,
 Broken_ByYou_01,Broken_ByYou,Text,Billie,so that's that,Broken_ByYou_02,,,,,,,,Rival.Deal.BrokenByYou,0,None,Any,,Story.Deal.BrokeIt,Stage3,True,
 Broken_ByYou_02,Broken_ByYou,Text,Billie,you could have waited for the end of the ticket. i'd have minded less,,,,,,,,Story.Deal.BrokeIt,,0,None,Any,,,Stage3,True,
-Broken_Halves_01,Broken_Halves,Thought,Player,"Both halves of the ticket are under my door, stapled back together. She's pressed them flat.",,,,,,,,,Story.Deal.BrokeIt,1,None,Open,,,Stage3,True,
+Broken_Halves_01,Broken_Halves,Thought,Player,"Both halves of the ticket are under my door, stapled back together. She's pressed them flat.",,,,,,,,,Story.Deal.BrokeIt,1,None,Open,Story.Deal.Signed,,Stage3,True,
 Broken_ByYouAgain_01,Broken_ByYouAgain,Text,Billie,i kept the staple out this time. i had a feeling,,,,,,,,,Rival.Deal.BrokenByYou,0,None,Any,Story.Deal.BrokeIt,,Stage3,False,
 Broken_ByThem_01,Broken_ByThem,Text,Billie,i have to tell you something before you hear it somewhere else,Broken_ByThem_02,,,,,,,,Rival.Deal.BrokenByThem,0,None,Any,,,Stage3,False,"Rare: KeepsWord is 0.95. She breaks it the way she does everything, in writing."
 Broken_ByThem_02,Broken_ByThem,Text,Billie,one of mine sold past the line. it was a good sale. that isn't the point,Broken_ByThem_03,,,,,,,,,0,None,Any,,,Stage3,False,
@@ -281,12 +286,12 @@ SitDown_Deal_02,SitDown_Deal,Talk,Billie,But sit. My mother wants to know who do
 SitDown_DealAgain_01,SitDown_DealAgain,Talk,Billie,I've started keeping a second cup. Don't tell the first one.,,,,,,,,,Rival.SitDown.Done,0,DryCleaner,Deal,Story.SitDown.Deal,,Stage3,False,
 SitDown_Trouble_01,SitDown_Trouble,Talk,Billie,"That's your chair. Say it, then. You didn't come for the steam.",,Is the ticket still there?,SitDown_Trouble_02,Leave my regulars alone,SitDown_Trouble_05,I came for the tea,SitDown_Trouble_06,Story.SitDown.Trouble,Rival.SitDown.Done,0,DryCleaner,Trouble,Story.Billie.Met,,Stage3,True,
 SitDown_Trouble_02,SitDown_Trouble,Talk,Billie,"It's always there. {DealShare}, same line.",,Deal,SitDown_Trouble_03,Not today,SitDown_Trouble_04,,,,,0,DryCleaner,Trouble,,,Stage3,True,
-SitDown_Trouble_03,SitDown_Trouble,Talk,Billie,"Good. Mind the ink, it's been ready a while.",,,,,,,,Rival.Answer.Sign,,0,DryCleaner,Trouble,,,Stage3,True,
+SitDown_Trouble_03,SitDown_Trouble,Talk,Billie,Good. Mr. Osei will bring your half. It's been ready a while.,,,,,,,,Rival.Answer.Sign,,0,DryCleaner,Trouble,,,Stage3,True,
 SitDown_Trouble_04,SitDown_Trouble,Talk,Billie,"No. But you came and asked. I've written that down, and I don't write everything down.",,,,,,,,,,0,DryCleaner,Trouble,,,Stage3,True,"True: asking counts, once a month."
 SitDown_Trouble_05,SitDown_Trouble,Talk,Billie,They aren't yours. They aren't mine either. That's what makes it so tiring.,,,,,,,,,,0,DryCleaner,Trouble,,,Stage3,True,
 SitDown_Trouble_06,SitDown_Trouble,Talk,Billie,Nobody comes for the tea. My mother makes it.,,,,,,,,,,0,DryCleaner,Trouble,,,Stage3,True,
 SitDown_TroubleAgain_01,SitDown_TroubleAgain,Talk,Billie,Same chair. Same line. {DealShare}.,,Deal,SitDown_TroubleAgain_02,Same answer,SitDown_TroubleAgain_03,,,,Rival.SitDown.Done,0,DryCleaner,Trouble,Story.SitDown.Trouble,,Stage3,False,
-SitDown_TroubleAgain_02,SitDown_TroubleAgain,Talk,Billie,I'll get the ticket. Don't get up. You might think about it.,,,,,,,,Rival.Answer.Sign,,0,DryCleaner,Trouble,,,Stage3,False,
+SitDown_TroubleAgain_02,SitDown_TroubleAgain,Talk,Billie,I'll send it over tomorrow. Don't get up. You might think about it.,,,,,,,,Rival.Answer.Sign,,0,DryCleaner,Trouble,,,Stage3,False,
 SitDown_TroubleAgain_03,SitDown_TroubleAgain,Talk,Billie,"I'd have been disappointed. Drink that, it's hot.",,,,,,,,,,0,DryCleaner,Trouble,,,Stage3,False,
 SitDown_TooSoon_01,SitDown_TooSoon,Text,Billie,not this month. i've only got the one chair,,,,,,,,,Rival.SitDown.TooSoon,0,None,Open,,,Stage3,False,
 SitDown_NobodyToAsk_01,SitDown_NobodyToAsk,Thought,Player,Sit down with who? I don't know whose chair it would be.,,,,,,,,,Rival.SitDown.NotNow,0,None,Quiet,,Story.Billie.Named,Stage3,False,

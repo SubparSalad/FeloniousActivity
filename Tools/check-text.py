@@ -63,6 +63,7 @@ NOT_SHOWN = {
     "Number",       # a phone number: the same digits in every language
     "HelpedByEvent",# an event's name, for the code
     "Peephole",     # what the peephole shows, for whoever makes the model and pose
+    "Wants", "Because", "Look",  # who somebody in a rival crew is, for whoever writes or draws them (Data/Story/README.md)
     "Doing",        # what a routine looks and sounds like, for the builder
     "Plays",        # the event, scene or bark a visit starts, for the code
     "RecordedBy",   # where in the code or the story a stat comes from

@@ -559,7 +559,7 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 **Ash:** She's on a kitchen chair outside the dry cleaner's. She takes a thread off my sleeve and looks at it as if it might be evidence.
 
-**Pearl Marsh:** Nobody signs. They nod, and then they go and do it anyway. She's put your half in the good drawer.  
+**Pearl Marsh:** Nobody signs. They nod, and then they go and do it anyway. She's put the other half in the good drawer.  
 <sub>event `Story.Pearl.Stops`</sub>
 
 
@@ -821,9 +821,32 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 ### Billie_Trouble
 
-*face to face · from day 28 of `Rival.InAll.Trouble` · at Tallow Street bus stop · not if `Story.Billie.Met`*
+*face to face · from day 28 of `Rival.InAll.Trouble` · at Tallow Street bus stop · only if `Rival.Home.Halcyon` · not if `Story.Billie.Met`*
 
 > *At the stop on Tallow Street. She has come alone, on foot, from Calder.*
+
+**Billie Marsh:** Is somebody sitting here?
+
+**Ash:** She waits for an answer. If I said yes, she really would go and stand somewhere else.
+
+**Billie Marsh:** I'm Billie Marsh. I write to you.  
+<sub>event `Story.Billie.Named`</sub>
+
+- ▸ *You've got nice handwriting* → `04`
+- ▸ *You've got a nerve* → `05`
+
+`04` **Billie Marsh:** Thank you. It's the only thing I ever got a prize for.  
+<sub>event `Story.Billie.Sits`</sub>
+
+`05` **Billie Marsh:** I've got a shop. It's similar.  
+<sub>event `Story.Billie.Sits`</sub>
+
+
+### Billie_AtTheCorner
+
+*face to face · from day 28 of `Rival.InAll.Trouble` · at Calder Street bus stop · only if `Rival.Home.Elsewhere` · not if `Story.Billie.Met`*
+
+> *The same talk for a player who has moved: the bench on Calder Street, around the corner from them and from her shop.*
 
 **Billie Marsh:** Is somebody sitting here?
 
@@ -1344,7 +1367,7 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 ### Broken_Halves
 
-*a thought, shown as a subtitle · 1 day after `Story.Deal.BrokeIt` · while it's Open*
+*a thought, shown as a subtitle · 1 day after `Story.Deal.BrokeIt` · while it's Open · only if `Story.Deal.Signed`*
 
 **Ash:** Both halves of the ticket are under my door, stapled back together. She's pressed them flat.
 
@@ -1655,7 +1678,7 @@ Scenes that start on the same event play one after the other, in this order. **�
 - ▸ *Deal* → `03`
 - ▸ *Not today* → `04`
 
-`03` **Billie Marsh:** Good. Mind the ink, it's been ready a while.  
+`03` **Billie Marsh:** Good. Mr. Osei will bring your half. It's been ready a while.  
 <sub>event `Rival.Answer.Sign`</sub>
 
 > *True: asking counts, once a month.*
@@ -1676,7 +1699,7 @@ Scenes that start on the same event play one after the other, in this order. **�
 - ▸ *Deal* → `02`
 - ▸ *Same answer* → `03`
 
-`02` **Billie Marsh:** I'll get the ticket. Don't get up. You might think about it.  
+`02` **Billie Marsh:** I'll send it over tomorrow. Don't get up. You might think about it.  
 <sub>event `Rival.Answer.Sign`</sub>
 
 `03` **Billie Marsh:** I'd have been disappointed. Drink that, it's hot.
@@ -1868,10 +1891,13 @@ Lines the game picks when it needs one. When a situation has several, it never p
 
 ### Faye
 
+**Passing** · face to face · while it's Trouble
+
+- Still with them? All of them? Okay. Okay.
+
 **Passing** · face to face · while it's Open  
 *On Calder Street, once she and the player have met.*
 
-- Still with them? All of them? Okay. Okay.
 - I told the boss you said hi. You didn't. But you would have.
 
 **Passing** · face to face · while it's Deal

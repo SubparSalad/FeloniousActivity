@@ -21,6 +21,7 @@ class RivalCrews(StoryWorkshop):
 
     def test_saying_no_gets_the_whole_story_too(self):
         self.drop(self.SCENES, "Scene", "Billie_Trouble")
+        self.drop(self.SCENES, "Scene", "Billie_AtTheCorner")
         self.assert_says("never tells a player who says no Billie, in person")
 
     def test_staying_small_gets_it_as_well(self):
@@ -36,14 +37,14 @@ class RivalCrews(StoryWorkshop):
         self.assert_says("never tells a player who found everything there was to find in the demo", "who R. was")
 
     def test_somebody_who_cannot_make_up_their_mind_still_meets_her(self):
-        for way in ("Quiet", "Deal", "Trouble"):        # counted in a row, the days start over with every change of mind
-            self.set_cell(self.SCENES, f"Billie_{way}_01", "StartsOn", f"Rival.Now.{way}")
+        for scene, way in (("Billie_Quiet", "Quiet"), ("Billie_Deal", "Deal"), ("Billie_Trouble", "Trouble"), ("Billie_AtTheCorner", "Trouble")):
+            self.set_cell(self.SCENES, f"{scene}_01", "StartsOn", f"Rival.Now.{way}")       # counted in a row, so every change of mind starts over
         self.assert_says("never tells a player who changes their mind every", "Billie, in person")
 
     def test_a_player_who_has_moved_gets_the_sign_too(self):
         self.drop(self.SCENES, "Scene", "Osei_WrongDoor")
         self.assert_says("Row Osei_Shirts_01, column OnlyIf", "nothing on Rival.Sign.LandlordWord has Rival.Home.Elsewhere",
-                         "for whom the player has moved out of 4B", "gets nothing at that moment")
+                         "nothing happens at that moment if the player has moved out of 4B")
 
     def test_a_player_who_has_moved_finds_out_who_writes(self):
         self.set_cell(self.SCENES, "Ask_ByMail_01", "OnlyIf", "Rival.Home.Halcyon")

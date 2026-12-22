@@ -262,7 +262,7 @@ def check_moments(by_scene) -> bool:
         for tag in ASKS:
             if tag not in found:
                 first = next(iter(found.values()))
-                problem(f"{first['_where']}, OnlyIf", f"is {first['OnlyIf']}, and nothing on {starts} has {tag}, so a player for whom {ASKS[tag]} gets nothing at that moment")
+                problem(f"{first['_where']}, OnlyIf", f"is {first['OnlyIf']}, and nothing on {starts} has {tag}, so nothing happens at that moment if {ASKS[tag]}")
     for tag in ANSWERS:
         if tag not in sends:
             problem(f"Data/{SCENES}", f"sends no {tag}, and the game listens for it")
