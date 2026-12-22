@@ -188,6 +188,18 @@ weeks = "Build week 23"
 guide = "docs/guides/build-weeks/weeks-23-26.md#settings-before-the-testers-come"
 
 [[system]]
+name = "Movement and animation"
+about = "Doors that bounce on their chain, a phone that rattles, and a knock you can recognize by eye."
+stage = "1"
+version = 1
+design = ["docs/animation/README.md"]
+content = ["docs/animation/motions.svg"]
+art = ["SourceArt/Environment/Studio/Curve_FrontDoor_ToChain.csv"]
+unreal = ["Curve_FrontDoor_ToChain", "Curve_WateringCan_Tilt", "Curve_Phone_Buzz", "Curve_HandOver_Reach"]
+weeks = "Build weeks 2 to 16, each with the thing it moves"
+guide = "docs/animation/README.md#put-a-motion-on-a-door-step-by-step"
+
+[[system]]
 name = "The first ten minutes"
 about = "How the room teaches the game without a tutorial, and what happens to somebody who ignores it."
 stage = "1"
