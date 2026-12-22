@@ -223,8 +223,10 @@ namespace CraftSim
 	FRandom SeededRandom(std::uint32_t Seed);
 	float NextUnit(FRandom& Random); // 0 to just under 1
 
-	// What a scale shows for a true weight: the nearest whole step. Never below 0.
-	float ScaleReading(float TrueGrams, float StepGrams);
+	// What a scale shows for a true weight: the nearest whole step, never below 0. One that has
+	// drifted (GearSim::ScaleDrift) adds its drift first, but sets itself to zero on an empty pan,
+	// so only something of a known weight gives it away.
+	float ScaleReading(float TrueGrams, float StepGrams, float DriftGrams = 0.f);
 
 	// How much the player grabs at once: a handful to fill a big bag, a pinch to get
 	// close, a crumb for the last tenth of a gram.
@@ -276,8 +278,9 @@ namespace CraftSim
 	EBagVerdict VerdictFor(float TrueGrams, float TargetGrams, float ExactBand);
 
 	// Seals what is on the pan into a bag: takes exactly those grams out of the batch,
-	// and empties the pan. Uses the weigh step's PerfectBand as the exact band.
+	// and empties the pan. Uses the weigh step's PerfectBand as the exact band. The verdict
+	// goes by what is really in the bag, so a scale that has drifted can't make a light bag exact.
 	// Returns false, and changes nothing, if the pan is empty.
 	bool SealBag(FPan& Pan, PlantSim::FBatch& Batch, const PlantSim::FRules& PlantRules, const FStep& WeighStep,
-		float TargetGrams, float ScaleStepGrams, float SmellReductionPercent, FBag& OutBag);
+		float TargetGrams, float ScaleStepGrams, float SmellReductionPercent, FBag& OutBag, float ScaleDriftGrams = 0.f);
 }
