@@ -5,13 +5,13 @@ Backlot,Stage1,Backlot,Product,"Tents, foil and pots",For the garden you haven't
 Hushvent,Stage1,Hushvent,Product,Fans and filters,You won't hear a thing. Nor will they.,None,2026-12-22,A gear brand in DT_Equipment.
 Tarewell,Stage1,Tarewell,Product,Scales,"Every gram, whether you like it or not.",None,2026-12-22,A gear brand in DT_Equipment.
 Gaugely,Stage1,Gaugely,Product,Meters and test kits,It's probably the water.,None,2026-12-22,A gear brand in DT_Equipment.
-Packrat,Stage1,Packrat,Product,Bags and jars,Keep it. You never know.,None,2026-12-22,A gear brand in DT_Equipment. Pack rat is an everyday word and a real moving company uses it too: rename it before a store page shows it large.
+Packrat,Stage1,Keepmost,Product,Bags and jars,Keep it. You never know.,None,2026-12-22,A gear brand in DT_Equipment. It was Packrat until 2026-12-22 (see the changed names in docs/world/town-guide.md).
 Brothwick,Stage3,Brothwick,Product,Cup noodles,It counts.,None,2026-12-22,"Cup Noodles, three minutes. What Ash cooks on the hot plate from demo version 5."
 ClinkerCoffee,Stage3,Clinker Coffee,Product,Instant coffee,"Hard, black and local.",None,2026-12-22,A clinker is a brick burnt in the kiln. The brickworks sold it in the canteen first.
 Fizzwright,Stage3,Fizzwright,Product,Soda,Sweetened by experts.,None,2026-12-22,
 SaltRegardless,Stage3,Salt Regardless,Product,Potato chips,You've been told.,None,2026-12-22,
 Unslept,Stage3,Unslept,Product,Energy drink,Tomorrow's problem.,None,2026-12-22,
-Kilnwater,Stage4,Kilnwater,Product,Lager,Brewed near water.,None,2026-12-22,On tap at the Late Shift and the Cannery. Adults only.
+Kilnwater,Stage4,Kilnwater,Product,Lager,Brewed near water.,None,2026-12-22,On tap at the Late Shift and the Second Sardine. Adults only.
 NeverHappened,Stage3,Never Happened,Product,Stain remover,What stain?,None,2026-12-22,On the soap shelf at Bright Side Laundry.
 FreshAlibi,Stage3,Fresh Alibi,Product,Air fresheners,Smells like nobody was here.,None,2026-12-22,A joke on a shelf. It doesn't lower the smell in the room: only gear in DT_Equipment does.
 Hushfoot,Stage4,Hushfoot,Product,Carpet and underlay,Sorry about upstairs.,None,2026-12-22,
@@ -37,7 +37,7 @@ LateShift,Stage4,The Late Shift,Shop,Beer until two,Come as you clocked out.,Bar
 CorvaleHardware,Stage1,Corvale Hardware,Shop,"Wood, wire and locks",Everything but the reason.,HardwareStore,2026-12-22,Also a gear brand in DT_Equipment. You can go inside from Update 1.
 Halfshaft,Update1,Halfshaft Motors,Shop,Repairs,It'll get you home.,MechanicGarage,2026-12-22,
 LongHaul,Update1,The Long Haul,Shop,Breakfast at any hour,You're not lost. This is it.,TruckStop,2026-12-22,
-Cannery,Update1,The Cannery,Shop,"Two for one, every night",Two for one. Don't ask about the one.,CanneryBar,2026-12-22,"Real bars in several cities have this name. Change it here, in DT_Places and in docs/rivals.md before Update 1."
+Cannery,Update1,The Second Sardine,Shop,"Two for one, every night",Two for one. Don't ask about the first.,CanneryBar,2026-12-22,"The Twofers' bar, in the old cannery. It was The Cannery until 2026-12-22. Adults only."
 PellmoorHomes,Update2,Pellmoor Homes,Shop,Houses and mortgages,A garage that shuts.,RealtorOffice,2026-12-22,
 WishYouWere,Update2,Wish You Were Travel,Shop,Trips nobody has ever taken,Somewhere warm.,TravelAgency,2026-12-22,The launderer's paper business.
 Bellwether,Update4,The Bellwether Social Club,Shop,Bingo on Thursdays,Members know who they are.,SocialHall,2026-12-22,
@@ -57,4 +57,5 @@ Adjournment,Update3,The Adjournment,Shop,Coffee and long faces,Back in fifteen m
 GoodBehavior,Update3,Good Behavior Suits,Shop,"Suits, to buy or for the day",Look like you didn't.,None,2026-12-22,
 ClubPerhaps,Update4,Club Perhaps,Shop,Dancing,You might.,None,2026-12-22,Adults only.
 PickleAndRegret,Update4,Pickle & Regret,Shop,A stall of jars,One of them is free.,None,2026-12-22,
+Casino,Later,The Long Matinee,Shop,"Cards, chips and carpet",It's always just started.,Casino,2026-12-22,The casino in the old theater. Game money only (content rule 4). It was The Marquee until 2026-12-22.
 HarrowFeed,Later,Harrow Feed & Nearly Everything,Shop,"Feed, fuel and gossip","If we don't have it, we've heard of it.",None,2026-12-22,
