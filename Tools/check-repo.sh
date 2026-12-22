@@ -25,7 +25,8 @@
 #       (Tools/make-style-sheet.py --check).
 #   18. Running a front business still keeps its design rules (Tools/fronts.py --check).
 #       It plays the game's own money code, so it's skipped where there is no C++ compiler.
-# Checks 1 to 4 look at the last commit (HEAD); checks 5 to 18 read the files in the folder.
+#   19. Nothing the simulation remembers is missing from the save (Tools/check-saves.py).
+# Checks 1 to 4 look at the last commit (HEAD); checks 5 to 19 read the files in the folder.
 # Run it before pushing: bash Tools/check-repo.sh
 # GitHub runs it on every push and pull request.
 
@@ -194,6 +195,11 @@ if ! python3 Tools/versions.py --check; then
   problems=$((problems + 1))
 fi
 
+# 19. Every struct in the simulation is saved, or says why not (Plugins/FeloniousSim/Saving.md).
+if command -v python3 >/dev/null 2>&1 && ! python3 Tools/check-saves.py; then
+  problems=$((problems + 1))
+fi
+
 # 15. The status page: what exists for each part of the game (docs/status.md).
 if ! python3 Tools/status.py --check; then
   problems=$((problems + 1))
@@ -210,4 +216,4 @@ if [[ $problems -gt 0 ]]; then
   exit 1
 fi
 
-echo "  ✓ All clean: big files are in Git LFS, no generated folders or secrets are committed, and the data tables, dialogue, pacing, arrests, rivals, products, fronts, Unreal code, docs, versions, status and colors check out."
+echo "  ✓ All clean: big files are in Git LFS, no generated folders or secrets are committed, and the data tables, dialogue, pacing, arrests, rivals, products, fronts, Unreal code, docs, versions, saves, status and colors check out."

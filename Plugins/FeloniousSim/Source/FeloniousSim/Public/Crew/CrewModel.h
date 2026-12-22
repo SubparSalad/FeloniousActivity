@@ -107,8 +107,10 @@ namespace CrewSim
 		None,    // an empty slot
 		Working,
 		Held,    // in police custody
-		Gone     // left, and may still talk while angry
+		Gone,    // left, and may still talk while angry
+		Count
 	};
+	inline constexpr const char* StatusNames[static_cast<int>(EStatus::Count)] = { "None", "Working", "Held", "Gone" };
 
 	// Why someone left.
 	enum class ELeft : std::uint8_t

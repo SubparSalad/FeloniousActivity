@@ -2,11 +2,16 @@
 // player's save id. In co-op each player has their own section inside the host's
 // run, so skills never travel between runs (docs/progression.md, docs/multiplayer.md).
 //
-// For now it holds the player's skills (SkillModel.h), whole:
+// It holds the player's skills (SkillModel.h), whole:
 //   - each skill by its DT_Skills row name, never by position: its practice (the
 //     exact bits), the lessons taken and the last day it was practiced;
 //   - the in-game day today's repeat counts belong to;
 //   - today's repeat counts, only the ones above 0, each by its DT_SkillXp row name.
+//
+// And the recipes they learned while playing (RecipeLearning.h), in the order they learned
+// them, by DT_Recipes row name, with the lesson and the minute. Recipes everybody knows from
+// the start come from the table and aren't in the save. With none learned nothing is added,
+// so a save from before there were any reads and writes the same bytes as ever.
 //
 // The curve, the self-taught cap, what each source is worth and what each level
 // gives are tuning numbers: they come from the data tables when the game loads,
@@ -22,6 +27,7 @@
 
 #pragma once
 
+#include "Crafting/RecipeLearning.h"
 #include "Progression/SkillModel.h"
 #include "Saving/SaveFields.h"
 #include "Saving/SaveStore.h"
@@ -39,7 +45,8 @@ namespace SaveSim
 
 	struct FPlayerSave
 	{
-		SkillSim::FSkills Skills; // the skill model's whole state
+		SkillSim::FSkills Skills;        // the skill model's whole state
+		CraftSim::FKnownRecipes Recipes; // what they learned from the room and from people
 	};
 
 	// Skills: the data the skill model plays by. Only its DT_SkillXp row names are
@@ -53,7 +60,8 @@ namespace SaveSim
 	//   - a skill whose name the game no longer knows is left out;
 	//   - a repeat count whose DT_SkillXp row is gone is left out, so that source
 	//     counts from full again today. Every count is cleared the next day anyway.
-	// A skill or count the section doesn't hold reads as untouched.
+	// A skill or count the section doesn't hold reads as untouched. A learned recipe is
+	// kept even when its row is gone, so a later version that brings it back finds it known.
 	bool ReadPlayer(const FSection& Section, const SkillSim::FData& Skills, FPlayerSave& Out, std::string& OutProblem);
 
 	// The skill model on its own, for any section that holds one.

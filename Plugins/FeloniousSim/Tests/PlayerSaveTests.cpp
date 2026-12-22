@@ -1,5 +1,5 @@
-// Automated tests for saving and loading a player's own state: their skills
-// (section 50, docs/progression.md). Run them with: bash Tools/test-sim.sh
+// Automated tests for saving and loading a player's own state: their skills and the
+// recipes they learned (section 50, docs/progression.md). Run them with: bash Tools/test-sim.sh
 //
 // What they check:
 //   - every skill and every one of today's repeat counts comes back exactly as it
@@ -7,13 +7,17 @@
 //   - a hundred days of practice saved and reloaded every few hours grows every
 //     skill bit for bit like practice that never was, rust and lessons included;
 //   - skills and counts are saved by row name, so changed tables keep them right;
+//   - learned recipes stay learned, through every reload and past a table that lost their row;
 //   - damaged sections never load broken numbers, and newer ones are refused;
 //   - the save in Tests/Fixtures/PlayerVersion1 still loads (saves must never break).
 
+#include "RecipeLearningData.h"
+#include "SaveCoverageLists.h"
 #include "SaveTestStorage.h"
 #include "SkillData.h"
 #include "TestFramework.h"
 
+#include "Crafting/RecipeLearning.h"
 #include "Progression/SkillModel.h"
 #include "Saving/PlayerSaveSections.h"
 #include "Saving/SaveFields.h"
@@ -504,6 +508,79 @@ SIM_TEST("skills with broken numbers are refused, and what was loaded stays as i
 	Refused(HandWritten({ SkillEntry(Name, 5.f, 0, Highest) }, 1, {}), "a last practice at the end of time");
 	Refused(HandWritten({}, Highest, {}), "a day at the end of time");
 	Refused(HandWritten({}, 1, { CountEntry(Data.Sources[0].Name, Highest) }), "a repeat count at the top of its range");
+}
+
+SIM_TEST("learned recipes: closing the game after every event, or never, leaves the player knowing the same things")
+{
+	const SkillSim::FData& Data = Standard();
+	const char* FromEnvironment = std::getenv("SIM_REPO_ROOT");
+	const SimTest::FLearningData Table = SimTest::LoadLearningData(std::string(FromEnvironment ? FromEnvironment : ".") + "/Data");
+	for (const std::string& Problem : Table.Problems)
+	{
+		EXPECT_TRUE(false, Problem);
+	}
+	std::vector<std::string> Happenings = { "Room.Window.Opened" }; // one that teaches nothing
+	for (const CraftSim::FLesson& Lesson : Table.Rows)
+	{
+		if (!Lesson.Event.empty())
+		{
+			Happenings.push_back(Lesson.Event);
+		}
+	}
+	EXPECT_TRUE(Happenings.size() >= 3, "the room and at least one person teach something");
+	const auto Step = [&](FPlayerSave& Player, int Number, std::string& Log)
+	{
+		const std::string& Event = Happenings[static_cast<std::size_t>(Number * 7) % Happenings.size()];
+		for (const CraftSim::FLesson* Lesson : CraftSim::LearnFromEvent(Player.Recipes, Table.Rows, Event.c_str(), Number * 95))
+		{
+			Log += "learned " + Lesson->Recipe + "; ";
+		}
+		for (const CraftSim::FLesson& Lesson : Table.Rows)
+		{
+			Log += CraftSim::Knows(Player.Recipes, Table.Rows, Lesson.Recipe.c_str()) ? "1" : "0";
+		}
+		for (const std::string& Recipe : CraftSim::TaughtBy(Player.Recipes, Table.Rows, "Plumber"))
+		{
+			Log += " the Plumber knows about " + Recipe;
+		}
+	};
+	const auto Reload = [&Data](const FPlayerSave& In, FPlayerSave& Out)
+	{
+		std::string Problem;
+		return ReadPlayer(WritePlayer(In, Data), Data, Out, Problem);
+	};
+	const std::string Different = SimTest::DiffersAfterReloads(FPlayerSave{}, 40, 1, Step, Reload);
+	EXPECT_TRUE(Different.empty(), Different);
+
+	// The rows can go or change their names: what was learned is still in the save, whole.
+	FPlayerSave Player;
+	Player.Recipes = { { "A_Recipe_From_The_Future", "Its_Lesson", 4321 } };
+	FPlayerSave Back;
+	EXPECT_TRUE(Reload(Player, Back) && SimTest::Difference(Player, Back).empty(), "a recipe this version doesn't have is kept for the one that does");
+}
+
+SIM_TEST("learned recipes: a player who learned none is saved in the same bytes as before there were any, and a broken recipe is refused")
+{
+	const SkillSim::FData& Data = Standard();
+	FFieldWriter OnlySkills;
+	FFieldWriter Model;
+	WriteSkillsModel(Model, SkillSim::FSkills{}, Data);
+	OnlySkills.WriteObject(1, Model);
+	EXPECT_TRUE(WritePlayer(FPlayerSave{}, Data).Payload == OnlySkills.TakeBytes(), "nothing is added for no recipes");
+
+	const auto Refused = [&Data](const CraftSim::FKnownRecipe& Broken, const std::string& What)
+	{
+		FPlayerSave Player;
+		Player.Recipes = { { "Build_FloorStash", "FloorStash_Board", 100 }, Broken };
+		FPlayerSave Out;
+		Out.Skills.Day = 77;
+		std::string Problem;
+		EXPECT_TRUE(!ReadPlayer(WritePlayer(Player, Data), Data, Out, Problem) && !Problem.empty(), What + " is refused");
+		EXPECT_TRUE(Out.Skills.Day == 77 && Out.Recipes.empty(), What + ": nothing was changed");
+	};
+	Refused({ "", "FloorStash_Board", 100 }, "a recipe with no name");
+	Refused({ "Bag_Mylar", "Mylar_Plumber", -1 }, "a recipe learned before the game began");
+	Refused({ "Bag_Mylar", "Mylar_Plumber", std::numeric_limits<std::int64_t>::max() }, "a recipe learned at the end of time");
 }
 
 SIM_TEST("damaged player bytes never crash the game or load broken numbers")
