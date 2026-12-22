@@ -13,8 +13,8 @@
 //   Run.fasave.backup   The snapshot before the current one, in case it is damaged.
 //   Run.fasave.next     A new snapshot while it is being written.
 //   Run.faowner         Which copy of the game has the save open (see below).
-//   Run.fajournal.damaged  Only after a journal was found damaged partway: a copy of it, for a
-//                       bug report. The game never reads it.
+//   Run.fajournal.damaged  Only after more than the last change was lost to damage: a copy of
+//                       the journal, for a bug report. The game never reads it.
 //
 // Every record and snapshot carries a checksum, so a half-written record (the
 // power went out mid-write) is noticed and dropped on loading, and everything
@@ -23,7 +23,7 @@
 // "compacts": it writes a fresh snapshot and empties the journal.
 //
 // The store never overwrites a save it could not read, such as one made by a
-// newer version of the game. A file that is there but can't be read (another
+// newer version of the game (damaged or not: its journal says so too). A file that is there but can't be read (another
 // program has it open, or the disk gave an error) counts as a save too, not as a
 // missing file: the load is refused and every file is left as it is. Only an
 // unreadable backup beside a good snapshot is passed over, since the snapshot is
@@ -128,7 +128,7 @@ namespace SaveSim
 		std::uint64_t SnapshotSequence = 0;
 		std::uint64_t LastSequence = 0;
 		int JournalRecordsApplied = 0;
-		int JournalRecordsDropped = 0; // changes in the journal that couldn't be used, counting one that was cut off
+		int ChangesLost = 0;        // changes newer than what was loaded that couldn't be used, going by the journal's numbers
 		std::size_t JournalBytesDropped = 0;
 	};
 

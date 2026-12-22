@@ -345,8 +345,8 @@ SIM_TEST("a journal damaged partway says how many changes were lost, and a copy 
 			const FSections Loaded = SimTest::Reopen(Disk, &Report);
 			const std::string Where = "byte " + std::to_string(At) + ", in change " + std::to_string(Before + 1) + ": ";
 			EXPECT_TRUE(Report.bLoaded && Report.JournalRecordsApplied == Before && Loaded.size() == 2u + static_cast<unsigned>(Before), Where + "every change before it is kept");
-			EXPECT_TRUE(Report.JournalRecordsDropped == Bags - Before && Report.JournalBytesDropped == Damaged.size() - Starts[static_cast<std::size_t>(Before)],
-				Where + "it counts what was lost: " + std::to_string(Report.JournalRecordsDropped));
+			EXPECT_TRUE(Report.ChangesLost == Bags - Before && Report.JournalBytesDropped == Damaged.size() - Starts[static_cast<std::size_t>(Before)],
+				Where + "it counts what was lost: " + std::to_string(Report.ChangesLost));
 			EXPECT_TRUE(Report.Notes.size() == 1 && AnyNote(Report, "the last " + std::to_string(Bags - Before) + " changes") && !AnyNote(Report, "cut off"),
 				Where + "and says so: " + (Report.Notes.empty() ? "nothing" : Report.Notes[0]));
 			EXPECT_TRUE(Disk.Files.count(Journal + ".damaged") == 1 && Disk.Files.at(Journal + ".damaged") == Damaged, Where + "the damaged journal is kept beside the save");
@@ -361,7 +361,7 @@ SIM_TEST("a journal damaged partway says how many changes were lost, and a copy 
 		Disk.Files.at(Journal).resize(Size);
 		FLoadReport Report;
 		SimTest::Reopen(Disk, &Report);
-		EXPECT_TRUE(Report.JournalRecordsApplied == Bags - 1 && Report.JournalRecordsDropped == 1 && Report.Notes.size() == 1 && AnyNote(Report, "The last change in the journal was cut off"),
+		EXPECT_TRUE(Report.JournalRecordsApplied == Bags - 1 && Report.ChangesLost == 1 && Report.Notes.size() == 1 && AnyNote(Report, "The last change in the journal was cut off"),
 			"cut off after " + std::to_string(Size) + " bytes: " + (Report.Notes.empty() ? "nothing" : Report.Notes[0]));
 		EXPECT_TRUE(Disk.Files.count(Journal + ".damaged") == 0, "and no copy is kept");
 	}
@@ -375,14 +375,14 @@ SIM_TEST("a journal damaged partway says how many changes were lost, and a copy 
 	const auto Before = Disk.Files;
 	FLoadReport Report;
 	SimTest::Reopen(Disk, &Report);
-	EXPECT_TRUE(Report.JournalRecordsApplied == 2 && Report.JournalRecordsDropped == 7, "both are counted: " + std::to_string(Report.JournalRecordsDropped));
+	EXPECT_TRUE(Report.JournalRecordsApplied == 2 && Report.ChangesLost == 7, "both are counted: " + std::to_string(Report.ChangesLost));
 
 	// A copy that can't be written never gets in the way of the save, and isn't promised.
 	Disk.Files = Before;
 	Disk.Failing = { "write " + Journal + ".damaged" };
 	FSaveStore Store(Disk, "Run");
 	Report = Store.Load();
-	EXPECT_TRUE(Report.bLoaded && Report.bCanWrite && Report.JournalRecordsDropped == 7 && !AnyNote(Report, ".damaged"), "the save goes on without the copy");
+	EXPECT_TRUE(Report.bLoaded && Report.bCanWrite && Report.ChangesLost == 7 && !AnyNote(Report, ".damaged"), "the save goes on without the copy");
 
 	// The copy goes with the save it came from.
 	Disk.Failing.clear();
@@ -468,4 +468,146 @@ SIM_TEST("power lost while tidying up a save that never got into place loses not
 		EXPECT_TRUE(Holds(Loaded, "Cash", "$300") && Holds(Loaded, "Bag", "sealed"), "power lost after " + std::to_string(Steps) + " bytes: loaded from " + Report.SnapshotFile);
 	}
 	EXPECT_TRUE(bFinished && Steps > 50, "every step was tried: " + std::to_string(Steps));
+}
+
+SIM_TEST("an older game never takes over a newer game's save, even when that save is damaged")
+{
+	// What a newer game leaves after it has opened a save from this one: its own main file and
+	// journal, and this game's last save as the backup.
+	const auto MakeNewer = [](FBytes& File, bool bSnapshot)
+	{
+		File[4] = static_cast<std::uint8_t>(FileFormatVersion + 1);
+		const std::uint32_t Checksum = Crc32(File.data(), File.size() - 4);
+		for (std::size_t Index = 0; bSnapshot && Index < 4; ++Index)
+		{
+			File[File.size() - 4 + Index] = static_cast<std::uint8_t>(Checksum >> (8 * Index));
+		}
+	};
+	FMemoryStorage Newer;
+	SaveManyBags(Newer, 3);
+	const std::string Journal = JournalName(Newer);
+	MakeNewer(Newer.Files.at(Snapshot), true);
+	MakeNewer(Newer.Files.at(Journal), false);
+
+	for (const std::string& Name : { Snapshot, Journal })
+	{
+		for (std::size_t At = 0; At < Newer.Files.at(Name).size(); ++At)
+		{
+			for (const std::uint8_t Flip : { std::uint8_t(0x01), std::uint8_t(0x03), std::uint8_t(0x80), std::uint8_t(0xFF) })
+			{
+				FMemoryStorage Disk;
+				Disk.Files = Newer.Files;
+				Disk.Files.at(Name)[At] ^= Flip;
+				const auto Before = Disk.Files;
+				FSaveStore Store(Disk, "Run");
+				const FLoadReport Report = Store.Load();
+				EXPECT_TRUE(!Report.bLoaded && Report.Problem.find("newer version") != std::string::npos && Store.All().empty() && !Store.CanWrite(),
+					"byte " + std::to_string(At) + " of " + Name + " damaged: refused as newer: " + Report.Problem);
+				EXPECT_TRUE(Disk.Files == Before, "and every file is left alone");
+			}
+		}
+	}
+}
+
+SIM_TEST("keeping a copy of a damaged journal never takes the room the save itself needs")
+{
+	// A disk with only so much room.
+	class FSmallDisk : public FMemoryStorage
+	{
+	public:
+		std::size_t Room = 0;
+
+		bool Write(const std::string& Name, const FBytes& Bytes) override
+		{
+			Files[Name].clear();
+			return Append(Name, Bytes);
+		}
+
+		bool Append(const std::string& Name, const FBytes& Bytes) override
+		{
+			std::size_t Used = 0;
+			for (const auto& [Other, Held] : Files)
+			{
+				Used += Held.size();
+			}
+			const std::size_t Fits = std::min(Bytes.size(), Room > Used ? Room - Used : 0);
+			FMemoryStorage::Append(Name, FBytes(Bytes.begin(), Bytes.begin() + static_cast<std::ptrdiff_t>(Fits)));
+			return Fits == Bytes.size();
+		}
+	};
+	FMemoryStorage Whole;
+	SaveManyBags(Whole, 40);
+	const std::string Journal = JournalName(Whole);
+	Whole.Files.at(Journal)[8 + 12] ^= 0x10; // the first of the forty
+	std::size_t Used = 0;
+	for (const auto& [Name, Bytes] : Whole.Files)
+	{
+		Used += Bytes.size();
+	}
+
+	int Copies = 0;
+	int Saves = 0;
+	for (std::size_t Free = 0; Free < 2 * Whole.Files.at(Journal).size(); Free += 7)
+	{
+		FSmallDisk Disk;
+		Disk.Files = Whole.Files;
+		Disk.Room = Used + Free;
+		FSaveStore Store(Disk, "Run");
+		const FLoadReport Report = Store.Load();
+		const std::string Where = std::to_string(Free) + " bytes free: ";
+		EXPECT_TRUE(Report.bLoaded && Report.ChangesLost == 40, Where + "it loads");
+		// The new main file is no bigger than the old one here, so it fits as soon as there is room for one more.
+		const bool bRoomForOne = Free >= Whole.Files.at(Snapshot).size();
+		EXPECT_TRUE(Report.bCanWrite || !bRoomForOne, Where + "the save itself is written");
+		const bool bCopy = Disk.Files.count(Journal + ".damaged") == 1;
+		EXPECT_TRUE(!bCopy || Disk.Files.at(Journal + ".damaged") == Whole.Files.at(Journal), Where + "the copy is whole or not there");
+		EXPECT_TRUE(bCopy == AnyNote(Report, ".damaged"), Where + "and only promised when it is there");
+		if (Report.bCanWrite)
+		{
+			EXPECT_TRUE(Store.Put(200, "Lamp", Text("on")), Where + "and the next change still fits");
+			++Saves;
+		}
+		Copies += bCopy ? 1 : 0;
+	}
+	EXPECT_TRUE(Saves > 0 && Copies > 0, "it was tried with room for both");
+}
+
+SIM_TEST("with the main save file and the journal both damaged, it says the newest changes are lost, and keeps the journal")
+{
+	constexpr int Bags = 120;
+	FMemoryStorage Whole;
+	SaveManyBags(Whole, Bags); // changes 4 to 123 are in the journal, and the backup holds the first two
+	const std::string Journal = JournalName(Whole);
+	Whole.Files.at(Snapshot)[20] ^= 0x10;
+	const std::vector<std::size_t> Starts = RecordStarts(Whole.Files.at(Journal));
+	std::uint64_t Kept = 0;
+	{
+		FSections Sections;
+		EXPECT_TRUE(DecodeSnapshot(Whole.Files.at(Backup), Sections, Kept) == EDecode::Ok, "the backup is whole");
+	}
+	const int Newer = Bags + 3 - static_cast<int>(Kept);
+
+	const auto Try = [&](const std::string& Where, std::size_t At, std::size_t Size, int Lost)
+	{
+		FMemoryStorage Disk;
+		Disk.Files = Whole.Files;
+		if (At > 0)
+		{
+			Disk.Files.at(Journal)[At] ^= 0x10;
+		}
+		Disk.Files.at(Journal).resize(Size);
+		const FBytes Before = Disk.Files.at(Journal);
+		FLoadReport Report;
+		const FSections Loaded = SimTest::Reopen(Disk, &Report);
+		EXPECT_TRUE(Report.bLoaded && Report.SnapshotFile == Backup && Holds(Loaded, "Cash", "$200") && Report.JournalRecordsApplied == 0, Where + ": the backup is used as it is");
+		EXPECT_TRUE(Report.ChangesLost == Lost, Where + ": changes counted as lost: " + std::to_string(Report.ChangesLost) + ", not " + std::to_string(Lost));
+		EXPECT_TRUE(!AnyNote(Report, "was kept;") && !AnyNote(Report, "everything before") && AnyNote(Report, "newest changes, at least " + std::to_string(Lost)), Where + ": it says so");
+		EXPECT_TRUE(Disk.Files.count(Journal + ".damaged") == 1 && Disk.Files.at(Journal + ".damaged") == Before, Where + ": the journal is kept");
+	};
+	Try("the journal whole", 0, Starts.back(), Newer);
+	Try("its first change damaged", Starts[0] + 12, Starts.back(), Newer);
+	Try("its header damaged", 1, Starts.back(), Newer);
+	Try("a change in the middle damaged", Starts[60] + 12, Starts.back(), Newer);
+	Try("its last change cut off", 0, Starts.back() - 3, Newer);
+	Try("only one change in it, and that one cut off", 0, Starts[1] - 3, 1);
 }
