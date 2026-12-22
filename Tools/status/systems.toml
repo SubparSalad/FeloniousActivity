@@ -148,7 +148,7 @@ stage = "1"
 version = 1
 design = ["Plugins/FeloniousSim/Saving.md", "docs/guides/demo-screens/end-of-the-day.md"]
 code = ["Saving"]
-tests = ["SaveTests.cpp", "SaveFaultTests.cpp", "SaveStressTests.cpp", "EconomySaveTests.cpp", "HeatSaveTests.cpp", "ProductSaveTests.cpp", "PlayerSaveTests.cpp", "GearSaveTests.cpp", "BankSaveTests.cpp", "BrickSaveTests.cpp", "CaseSaveTests.cpp", "CrewSaveTests.cpp", "RoadSaveTests.cpp", "SaveCoverageTests.cpp", "SaveRangesTests.cpp", "SaveFixtureTests.cpp"]
+tests = ["SaveTests.cpp", "SaveFaultTests.cpp", "SaveStressTests.cpp", "EconomySaveTests.cpp", "HeatSaveTests.cpp", "ProductSaveTests.cpp", "PlayerSaveTests.cpp", "GearSaveTests.cpp", "BankSaveTests.cpp", "BrickSaveTests.cpp", "PreRollSaveTests.cpp", "CaseSaveTests.cpp", "CrewSaveTests.cpp", "RoadSaveTests.cpp", "SaveCoverageTests.cpp", "SaveRangesTests.cpp", "SaveFixtureTests.cpp"]
 unreal = ["BP_Mattress", "WBP_DaySummary", "WBP_TitleMenu"]
 weeks = "Build weeks 20 and 21"
 guide = "docs/guides/build-weeks/weeks-19-22.md#weeks-20-and-21-end-the-day-summary-sleep-and-save"
@@ -411,6 +411,16 @@ numbers = ["Data/Economy/DT_CashRules.csv"]
 code = ["Economy"]
 tests = ["CashBricksTests.cpp", "WholeGameTests.cpp"]
 art = ["SourceArt/Economy/SW_CashBrick_Band_01.wav", "SourceArt/Economy/SM_CashBrick.glb", "SourceArt/Economy/SM_CashBrick_Rushed.glb", "SourceArt/Economy/SM_RubberBand.glb", "SourceArt/Economy/SM_RubberBands_Bag.glb"]
+
+[[system]]
+name = "Pre-rolls from Shake"
+about = "Roll your worst buds at the table and sell them at the door for a small fixed price, so a harvest that went wrong is still worth something."
+stage = "3"
+version = 4
+design = ["Plugins/FeloniousSim/README.md#how-pre-rolls-work-in-short", "private:crafting"]
+numbers = ["Data/Economy/DT_PreRollRules.csv"]
+code = ["Economy"]
+tests = ["PreRollTests.cpp", "PreRollSaveTests.cpp"]
 
 [[system]]
 name = "Skills that grow by doing"

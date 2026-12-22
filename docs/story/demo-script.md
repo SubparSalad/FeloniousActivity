@@ -9,7 +9,7 @@ Every line of dialogue in the one-room demo. **v1** to **v6** say which version 
 | v1 | 9 | 94 |
 | v2 | 84 | 80 |
 | v3 | 190 | 495 |
-| v4 | 108 | 187 |
+| v4 | 108 | 189 |
 | v5 | 142 | 232 |
 | v6 | 131 | 79 |
 
@@ -5664,6 +5664,10 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 - Those keep tomatoes fresh on the way to a friend's. I'm glad you have so many friends.
 
+**Sells_RollingPapers_50** · phone text · v4
+
+- Little paper sleeves. For your seed labels, I expect. I've stopped asking what people label.
+
 **Sells_Food_Plant** · phone text · v4
 
 - Half of what the label says, dear. The label wants to sell you another bottle, and so do I.
@@ -6925,6 +6929,10 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **Inspect_Bags_Mylar_50** · looking at something · v4
 
 - Thick, shiny bags. Nothing gets out of these, not even a rumor.
+
+**Inspect_RollingPapers_50** · looking at something · v4
+
+- Fifty papers. Each one is thinner than my lease, and easier to read.
 
 **Inspect_Food_Plant** · looking at something · v4
 
