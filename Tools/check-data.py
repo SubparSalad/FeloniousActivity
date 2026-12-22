@@ -1825,6 +1825,12 @@ TABLES.update({
         "SeenAs": ("text",),
         "Notes": MAY_BE_BLANK,
     },
+    "UI/DT_ScreenText.csv": {
+        "Version": VERSION,
+        "Kind": ("enum", ["Verb", "Reason", "Hint", "Screen", "Tip"]),
+        "Text": ("text",),
+        "Notes": MAY_BE_BLANK,
+    },
 })
 
 problems = []
@@ -2889,6 +2895,30 @@ def check_character(rules, creator, pronouns, colors, parts, looks, voices, slid
             low, base, high = num(row, "HeightMinCm"), num(row, "BaseHeightCm"), num(row, "HeightMaxCm")
             if None not in (low, base, high) and not low <= base <= high:
                 problem(f"{where}, row {name}", "BaseHeightCm should sit between HeightMinCm and HeightMaxCm.")
+
+
+# The longest text that still fits its box at the largest text size. Screen rows wrap, so they have no limit.
+SCREEN_TEXT_FITS = {"Verb": 24, "Reason": 24, "Hint": 40, "Tip": 110}
+
+
+def check_screen_text(rows):
+    """The words on the screens: each fits its box, and the code finds each by its name."""
+    where = "Data/UI/DT_ScreenText.csv"
+    for name, row in rows.items():
+        kind, text, most = row["Kind"], row["Text"], SCREEN_TEXT_FITS.get(row["Kind"])
+        if kind != "Screen" and not name.startswith(f"{kind}_"):
+            problem(f"{where}, row {name}", f"is a {kind}, so its name has to start with {kind}_, such as {kind}_{name.rpartition('_')[2]}.")
+        if most and len(text) > most:
+            problem(f"{where}, row {name}, Text", f"is {len(text)} characters, and a {kind} only has room for {most}. Shorten it.")
+        if most and "{" in text:
+            problem(f"{where}, row {name}, Text", f"has a {{Token}}, and nothing fills those in for a {kind}. Write the words out.")
+        plain = name.removesuffix("_Pad").removesuffix("_Press")
+        if kind == "Hint" and plain != name and plain not in rows:
+            problem(f"{where}, row {name}", f"needs a row {plain} too, for a mouse and keyboard.")
+    for day in WEEKDAYS:
+        for name in (f"Day_{day}", f"DayShort_{day}"):
+            if name not in rows:
+                problem(where, f"has no row {name}. The screens show every weekday, so each needs both names.")
 
 
 def check_settings(settings, options, captions):
@@ -4620,6 +4650,7 @@ def check_rules(tables):
                     rows_of("Character/DT_BodySliders.csv"))
 
     check_settings(rows_of("UI/DT_Settings.csv"), rows_of("UI/DT_SettingOptions.csv"), rows_of("UI/DT_SoundCaptions.csv"))
+    check_screen_text(rows_of("UI/DT_ScreenText.csv"))
 
 
 if __name__ == "__main__":

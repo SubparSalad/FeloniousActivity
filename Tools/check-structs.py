@@ -22,6 +22,8 @@ What it checks:
      Unreal's own names: before adding a type, search for its name in Epic's API docs.
   6. The import tables in Data/README.md and build week 1 name the right row struct.
   7. A table without a struct says so, in Data/row-structs.md or its folder's README.
+  8. The limits the plugin's models put on a number (the lists in its ...Columns.h
+     files) are the ones in TABLES. A table outside them doesn't load.
 
 Run it from anywhere:  python3 Tools/check-structs.py
 Tools/check-repo.sh runs it too, so GitHub checks every push.
@@ -50,6 +52,17 @@ PROPERTY = re.compile(r"UPROPERTY\((?P<specifiers>(?:[^()]|\([^()]*\))*)\)\s*(?P
                       r"\s*(?P<start>=[^;]+|\{[^;]*\})?;")
 TABLE_NAME = re.compile(r"\brow of (DT_\w+)")
 CLAMP = re.compile(r'(ClampM(?:in|ax))\s*=\s*"?(-?[\d.]+)"?')
+
+# The lists of number columns in the plugin's ...Columns.h files, and the table each one reads.
+MODELS = {
+    "PlantModelColumns.h": {"StrainNumberColumns": "DT_PlantStrains", "RulesNumberColumns": "DT_PlantRules"},
+    "StrainGeneticsColumns.h": {"GeneticsNumberColumns": "DT_GeneticsRules"},
+    "CraftModelColumns.h": {"RecipeNumberColumns": "DT_Recipes", "StepNumberColumns": "DT_RecipeSteps",
+                            "RulesNumberColumns": "DT_CraftRules", "SkillCurveColumns": "DT_SkillRules"},
+    "SkillModelColumns.h": {"RulesNumberColumns": "DT_SkillRules"},
+}
+NUMBER_LIST = re.compile(r"TNumberColumn<\w+>\s+(\w+)\[\]\s*=\s*\{(.*?)\n\s*\};", re.S)
+NUMBER_LIMITS = re.compile(r'\{\s*"(\w+)",\s*&\w+::\w+,\s*(-?[\d.]+)f?,\s*(-?[\d.]+)f?\s*\}')
 
 # The C++ types a column of each kind can go into (TABLES in Tools/check-data.py explains the kinds).
 FITS = {"int": ("int32", "float"), "num": ("float",), "bool": ("bool",), "enum": ("E", "FName"), "row": ("FName",), "name": ("FName",),
@@ -141,6 +154,31 @@ def check_table(name, struct, schema, enums):
     return compared
 
 
+def model_headers():
+    """The plugin's headers with lists of number columns, by file name."""
+    return {path.name: path for path in HEADERS if path.name.endswith("Columns.h")}
+
+
+def check_limits(file, code, lists, schema):
+    """Compares the limits in a ...Columns.h file with the ones in TABLES. Returns how many it compared."""
+    compared = 0
+    for name, body in NUMBER_LIST.findall(code):
+        if name not in lists:
+            problems.append(f"{file}: {name} isn't in MODELS in Tools/check-structs.py, so nothing compares its limits. Say which table it reads.")
+            continue
+        path, columns = schema[lists[name]]
+        limits = NUMBER_LIMITS.findall(body)
+        if len(limits) != body.count("{"):
+            problems.append(f"{file}: this check read {len(limits)} of the {body.count('{')} columns in {name}. One is written in a way it doesn't know.")
+        for column, lowest, highest in limits:
+            compared += 1
+            _, low, high = columns.get(column, ("", None, None))
+            if (low, high) != (float(lowest), float(highest)):
+                problems.append(f"Data/{path}, column {column}: TABLES (Tools/check-data.py) takes a number from {low} to {high}, and {file} "
+                                f"takes one from {float(lowest):g} to {float(highest):g}. Make the two the same.")
+    return compared
+
+
 def check_guides(by_table, tables):
     """The import tables people follow by hand, and the note for each table that can't be imported yet."""
     readme, week_1, page = (p.read_text(encoding="utf-8") for p in (DATA / "README.md", WEEK_1, STRUCT_PAGE))
@@ -180,13 +218,16 @@ def main():
             by_table[table] = name
             compared += check_table(name, struct, SCHEMA[table], enums)
     check_guides(by_table, tables)
+    limits = sum(check_limits(name, path.read_text(encoding="utf-8"), MODELS.get(name, {}), SCHEMA) for name, path in model_headers().items())
+    if limits < 100:
+        problems.append(f"Only {limits} limits were found in the plugin's ...Columns.h files, so this check isn't seeing them.")
 
     if problems:
         for line in problems:
             print(f"  ✗ {line}")
         print(f"\nFound {len(problems)} place(s) where a data table and its C++ row struct don't fit.")
         return 1
-    print(f"  ✓ Row structs: {len(by_table)} tables and their {compared:,} columns fit the C++ that reads them. "
+    print(f"  ✓ Row structs: {len(by_table)} tables and their {compared:,} columns fit the C++ that reads them, limits included. "
           f"{len(tables) - len(by_table)} tables have no row struct yet.")
     return 0
 

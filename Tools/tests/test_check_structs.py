@@ -97,5 +97,42 @@ class OneStruct(unittest.TestCase):
         self.assert_one(self.problems_with(STRUCT.replace("Chance = 0.f", "Chance")), "Chance", "starting value")
 
 
+class TheModelsLimits(unittest.TestCase):
+    """The plugin refuses a table with a number outside its own limits, so a ✓ from check-data.py has to mean the same ones."""
+
+    CODE = '''
+	inline constexpr TNumberColumn<FThing> ThingNumberColumns[] = {
+		{ "Chance", &FThing::Chance, 0.f, 0.5f },
+	};
+'''
+
+    def problems_with(self, code, **schema):
+        check_structs.problems.clear()
+        self.addCleanup(check_structs.problems.clear)
+        compared = check_structs.check_limits("ThingColumns.h", code, {"ThingNumberColumns": "DT_Things"},
+                                              {"DT_Things": ("Things/DT_Things.csv", {**SCHEMA, **schema})})
+        return compared, list(check_structs.problems)
+
+    def test_are_the_schemas(self):
+        check_structs.problems.clear()
+        self.addCleanup(check_structs.problems.clear)
+        compared = sum(check_structs.check_limits(name, path.read_text(encoding="utf-8"), check_structs.MODELS.get(name, {}), check_structs.SCHEMA)
+                       for name, path in check_structs.model_headers().items())
+        self.assertEqual(check_structs.problems, [])
+        self.assertGreater(compared, 130)
+
+    def test_the_same_limits(self):
+        self.assertEqual(self.problems_with(self.CODE, Chance=("num", 0, 0.5)), (1, []))
+
+    def test_a_wider_schema_names_both_sides(self):
+        _, (problem,) = self.problems_with(self.CODE)
+        for piece in ("DT_Things.csv, column Chance", "from 0 to 1", "from 0 to 0.5", "ThingColumns.h"):
+            self.assertIn(piece, problem)
+
+    def test_a_list_nobody_told_this_check_about(self):
+        _, (problem,) = self.problems_with(self.CODE.replace("ThingNumber", "OtherNumber"))
+        self.assertIn("OtherNumberColumns", problem)
+
+
 if __name__ == "__main__":
     unittest.main()

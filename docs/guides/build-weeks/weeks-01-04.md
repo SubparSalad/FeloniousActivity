@@ -199,6 +199,8 @@ This one is all yours, in Blueprints. A door is a Blueprint job in CLAUDE.md.
 2. Place it on the closet floor at the `Pot` row's place in the [studio layout](../../level/studio-layout.md#placement-table), 265, 175, 0: centered in the closet, under the lamp's hook.
 3. **The closet door:** right-click `BP_FrontDoor` → **Create Child Blueprint Class**, name it `BP_ClosetDoor`, open it, hide the `Chain` component and untick **bChained**. Scale `Door` to the closet's 90 cm opening, and place it with the `Closet_Door` row of the [studio layout](../../level/studio-layout.md#placement-table). A child Blueprint reuses everything you built, which is why it's worth knowing. The run should start with this door ajar, so the lamp's light is the first thing the player sees ([the first frame](../../first-ten-minutes.md#the-first-frame)): ask Claude how to start it part open without changing how E works.
 
+**Optional, for feel:** once both doors work, commit, then [put a motion on them](../../animation/README.md#put-a-motion-on-a-door-step-by-step). The front door bounces back off its chain, the chain turns with it, and the closet swings slower. The page has every click, and it's a good first lesson in curves.
+
 ### Part 5: Walk everything
 
 1. Play, and walk into every wall, corner and piece of furniture. Jump onto the mattress and the table. Walk in and out of the closet.
@@ -259,6 +261,8 @@ The first month made `IA_Interact` on E. Using what you hold and adjusting get t
 
 2. Read Claude's answer about what your PC sends. You should be able to say it back in one sentence, such as *"my PC says 'use what I'm holding on that pot'; the server checks I'm close and can see it, then does it"*. Notice that your PC never says *how long* you held the button, or how far to move something: the server times and steps it itself. If a player's PC could say "I poured for 1000 seconds", or send a broken number, one cheat could ruin a pot for good.
 
+**Optional, for feel:** what you pick up can travel to your hand in a fifth of a second instead of jumping there, with [`Curve_Item_ToHand`](../../animation/README.md#the-other-motions).
+
 ### Part 4: The room's HUD
 
 The game has almost no HUD: a dot to aim with, the look-at prompt, and captions. The [screen design](../../ui/README.md#1-the-rooms-hud) has a picture and the steps; this part follows them.
@@ -274,7 +278,7 @@ Steps 1 and 2 come first because every later screen builds on them. Changing the
 5. Feed the prompt from the look-at trace: a looping **Set Timer by Event** every 0.1 seconds that calls `FindThingInReach` (from the first month's week 2). If the hit actor **Does Implement Interface** `BPI_Usable`, call its **Get Use Prompt** with the player and the held item, and show it: the key (`LMB` when **Action** is `UseHeld` or `HoldUse`, `Wheel` when it's `Adjust`, otherwise `E`, with a ring that fills while the key is held for the two `Hold` actions), the **Verb**, and when **Can Use Now** is off, the **Reason** in grey (`#9299A6`; a darker grey is hard to read on the dark panel). Only set the widget's text when the thing looked at, or its answer, changed. Hide the prompt when nothing usable is in reach.
 6. Ask Claude to remove the week 2 stand-in text in the top left, now that the HUD shows the prompt.
 
-The first-use hint line and sound captions come later: the hint is counted in the settings save (weeks 20 and 21), and sound captions are a setting.
+The first-use hint line and sound captions come later: [the hint](../../ui/screen-text.md) is counted in the settings save (weeks 20 and 21), and sound captions are a setting.
 
 ### Part 5: A test block to use things on
 

@@ -318,7 +318,7 @@ Do this at the end of weeks [15 and 16](guides/build-weeks/weeks-14-18.md#weeks-
 
    > BP_Visitor from weeks 15 and 16 works. Now make it behave as docs/people-at-the-door.md says, version one only. On the server, keep a HallwaySim setup built from DT_HallPeople. While any order is accepted or at the door, each game minute: get the callers with CallersFromOrders, spawn a BP_Visitor at Spot_VisitorArrive early enough for WalkMinutes, let AtTheDoor choose who may knock, send everyone else to Spot_VisitorWait, and play PlanKnocks' cues. A visitor who steps up knocks as soon as they reach the door. The economy still decides when they knock and give up. Make the states an enum on BP_Visitor, sent to every player: WalkingIn, Waiting, Knocking, AtTheDoor, WalkingOff. No StateTree and no AI. Tell me what's left for me.
 
-4. **Move them simply.** On the server, a Timeline or **VInterp To Constant** between two spots at `WalkCmPerSec` is enough. A capsule doesn't need to find a path down an empty hallway.
+4. **Move them simply.** On the server, a Timeline or **VInterp To Constant** between two spots at `WalkCmPerSec` is enough. A capsule doesn't need to find a path down an empty hallway. The bob of each step, the looks from side to side, a nod and a head shake are [ready-made motions](animation/README.md#the-phone-and-the-door-weeks-14-to-17).
 5. **In week 22**, each person's `Knock` picks their sound: `Lenny` plays `MS_Knock_Lenny`, and `Generic` is for anyone without their own.
 
 **Done when:**

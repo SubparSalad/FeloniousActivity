@@ -453,6 +453,12 @@ class RulesBetweenCells(Workshop):
         self.set_cell("Economy/DT_Customers.csv", "Lenny", "LookWeight", "0.4")
         self.assert_says("Row Lenny", "add up to 1.2", count=1)
 
+    def test_screen_text_that_doesnt_fit_its_box(self):
+        rows = check_data.read_table(REPO / "Data/UI/DT_ScreenText.csv").rows
+        verb = next(name for name, row in rows.items() if row["Kind"] == "Verb")
+        self.set_cell("UI/DT_ScreenText.csv", verb, "Text", "Pick this up and put it down again")
+        self.assert_says(f"Row {verb}, column Text: is 34 characters", "room for 24", count=1)
+
     def test_every_rule_points_at_a_place_in_a_file(self):
         # Every message of a rule starts with a file, and with a row where there is one.
         self.set_cell("Growing/DT_Equipment.csv", "Lamp_GC75", "LightOutput", "0")

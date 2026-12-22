@@ -578,6 +578,13 @@ Player_Inspect_Mattress_01,Player,Inspect_Mattress,Inspect,It came with the apar
 Player_Inspect_CashJar_01,Player,Inspect_CashJar,Inspect,A pickle jar full of money. Less dignified than a bank. Asks fewer questions.,5,
 Player_Inspect_CashJarEmpty_01,Player,Inspect_CashJarEmpty,Inspect,It's empty. It's just a jar.,5,
 Player_Inspect_StashJar_01,Player,Inspect_StashJar,Inspect,"A little jar with masking tape on the lid. In marker: PLUMBER'S CHOICE. Whoever Plumber is, they left you a head start.",1,"Looking at the stash jar in the closet. It holds FrontedProductGrams of ready buds (8 g in version one, free), and its name fills {ProductName} until the player names their own harvest. Nobody says who Plumber is until version 3."
+Player_Inspect_SeedPacket_01,Player,Inspect_SeedPacket,Inspect,"Short Notice, says the packet. That's also how my last job ended.",1,"Shows once for each player, the first time they pick up the seed packet. Short Notice is the strain's name, so another strain needs its own situation. Ash was laid off."
+Player_Inspect_Soil_01,Player,Inspect_Soil,Inspect,Somebody paid money for this dirt. There's a whole planet of it outside for free.,1,"Shows once for each player, the first time they pick up the potting mix."
+Player_Inspect_Pot_01,Player,Inspect_Pot,Inspect,A pot made of cloth. It's sturdier than it sounds. Most things here aren't.,1,"Shows once for each player, the first time they fill the pot."
+Player_Inspect_Lamp_01,Player,Inspect_Lamp,Inspect,"One lamp, pointed at one pot. That's the whole company.",1,"Shows once for each player, the first time they raise or lower the lamp. The company is the player's business."
+Player_Inspect_WateringCan_01,Player,Inspect_WateringCan,Inspect,A watering can. The most legal thing in the apartment.,1,"Shows once for each player, the first time they pick up the watering can."
+Player_Inspect_Scissors_01,Player,Inspect_Scissors,Inspect,Little scissors. Good for a long evening of very small decisions.,1,"Shows once for each player, the first time they pick up the trim scissors."
+Player_Inspect_SealedBag_01,Player,Inspect_SealedBag,Inspect,"It weighs less than my keys, and it's worth more than my coat.",1,"Shows once for each player, the first time they pick up a sealed bag of product."
 Player_Inspect_Closet_01,Player,Inspect_Closet,Inspect,The last tenant left an eviction notice taped inside the door. Nice touch.,5,
 Player_Inspect_EvictionNotice_01,Player,Inspect_EvictionNotice,Inspect,"NOTICE TO PAY OR QUIT. Unit 4B. Someone wrote ""TELL PLUMBER"" across the bottom in pen, then crossed it out.",5,
 Player_Inspect_Clock_01,Player,Inspect_Clock,Inspect,It runs four minutes fast. Rent day still shows up on time.,5,
@@ -589,6 +596,7 @@ Player_Inspect_PlantSick_01,Player,Inspect_PlantSick,Inspect,It looks how you fe
 Player_Inspect_Peephole_01,Player,Inspect_Peephole,Inspect,A fish-eye view of a hallway that has seen things.,5,
 Player_Inspect_Floorboard_01,Player,Inspect_Floorboard,Inspect,This board creaks differently from the others.,5,
 Player_Inspect_Scale_01,Player,Inspect_Scale,Inspect,Accurate to a tenth of a gram. Nadia's is probably accurate to a hundredth.,5,
+Player_Inspect_Scale_02,Player,Inspect_Scale,Inspect,It says POCKET SCALE on the side. Nobody has ever pocketed one for a good reason.,1,"Shows once for each player, the first time they step away from the scale."
 Player_Inspect_Ledger_01,Player,Inspect_Ledger,Inspect,Who owes what. Useful. Also exactly the kind of notebook that ends up in a courtroom.,5,
 Player_PatrolOutside_01,Player,PatrolOutside,Thought,That car is going very slowly.,2,
 Player_PatrolOutside_02,Player,PatrolOutside,Thought,Don't look at the car. Looking is suspicious. Is not looking suspicious?,2,
