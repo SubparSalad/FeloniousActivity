@@ -198,7 +198,7 @@ This is everything that should be running by itself:
 | Orders and customers | Once a second | `BP_GameState` |
 | The plant | Once an in-game hour, which is 37.5 seconds | `BP_Plant` |
 
-**Anything that runs every frame is a suspect.** Find them:
+**Anything that runs every frame is a suspect,** and [our Blueprints shouldn't do it](blueprint-or-cpp.md#the-rules-our-blueprints-follow). Find them:
 
 1. In the editor, click **Tools** at the top, then **Find in Blueprints**.
 2. Type `Event Tick` and press **Enter**.
