@@ -72,10 +72,12 @@ Changes collect under **Unreleased** until a build is made. Then that heading be
 - Three version one designs that pages disagreed on are settled, before anything is built on them: the window goes dark at 8 p.m. while night's rules still start at 10, the end-of-day summary adds a line about the plant only when something is wrong with it or it's ready, and a sale's cash goes straight into the jar.
 - The guides and build weeks now use Unreal's own upscaler, TSR, because AMD's FSR plugin doesn't run on Linux. FSR gets another look when Windows builds start.
 - The screen designs' smallest text is bigger, so it can be read on a Steam Deck. Good news is blue instead of green, because green and red look alike to many people, and rent day has a $ beside its color.
+- Version one's pot starts half wet instead of nearly soaked, so watering right after planting is the right move, and a first-timer who waters whenever the leaves droop no longer drowns the plant.
 - Version one's regulars wait at the door for 2 in-game hours (75 real seconds) instead of 1 before giving up, so a first-timer busy at the scale can still get to the door.
 
 ### Fixed
 
+- A save file that is there but can't be opened for a moment (a virus scan or a cloud-sync program has it, or the disk gave an error) is no longer taken for "no save yet". Before, the game started an empty run and wrote it over the real one, or quietly fell back to the older backup and dropped the newest changes. Now it shows a message, changes nothing, and the run is there on the next start.
 - When a regular texts no longer depends on how often the game's clock ticks: the same week now plays out the same to the minute, however smoothly the game runs.
 - A regular who knocks and gets no answer now sends a text about it, so a missed knock is never silent. The words were written, but the selling code never asked for them. Someone you send away, or who leaves in the middle of a haggle, still says nothing.
 - Plumber can no longer text "tuition. 1 days": his reminder names the day instead.
