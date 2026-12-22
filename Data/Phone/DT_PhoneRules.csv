@@ -1,8 +1,8 @@
 Name,MostPerDay,DaysBetween,FromDay,Buzz,bCounts,KeepDays,Notes
 AnyExtra,2,0,2,None,True,0,"All of these together. A day never has more than this, whatever else is waiting."
-SameContact,1,2,1,None,True,0,"One person or machine. After a text like these, they leave two quiet days. Not on a day they have a scene. A warning or a tip doesn't wait for this."
+SameContact,1,2,1,None,True,0,"One person or machine. After a text like these, they leave two quiet days. Not on a day they have a scene. A warning doesn't wait for this, and neither does a tip about something that just happened."
 Warning,1,0,1,Full,False,0,"From the people who want your block. It rings like an order, and nothing can hold it back or crowd it out."
-Tip,1,0,2,Soft,True,0,"Somebody you know tells you something true and useful. It goes ahead of everything below, and doesn't wait for SameContact."
+Tip,1,0,2,Soft,True,0,"Somebody you know tells you something true and useful. It goes ahead of everything below."
 Notice,1,1,2,None,True,7,Your landlord and the town. No buzz: a dot on the list is enough.
 Chat,1,0,3,Soft,True,0,"Somebody you know, about nothing. One short buzz, and never again for the same text."
 WrongNumber,1,1,5,None,True,0,"For somebody else. No buzz, on the Other list, and kept, because it's one long story."

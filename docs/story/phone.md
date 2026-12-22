@@ -6,7 +6,7 @@ Every message is in [the phone script](phone-script.md).
 
 ## The short version
 
-- **114 messages, 78 of them in the demo.** A 14-day game gets about 24, at most two a day, so a second game reads differently.
+- **114 messages, 78 of them in the demo.** A 14-day game gets about 25, at most two a day, so a second game reads differently.
 - **Everybody sounds like themselves.** How each person writes is a row in a table, and the data check holds their story texts and their small talk to the same rules.
 - **Nothing here can be missed in a way that hurts.** No message on this page changes money, trust, heat or the story.
 - **Some of it is worth reading.** Kai can see your window from the bus stop. Nadia misses the smell of pines.
@@ -35,7 +35,7 @@ How long, how many in a row, and how fast they answer are in [DT_PhoneContacts](
 1. **What needs an answer stays on top.** An order or a scene that's waiting for you is pinned above every other thread until you've answered it or it has run out.
 2. **There are two lists.** People you know and the town are on the main one. Wrong numbers and ads go on **Other**, one tap away, and never add to the number on the phone's icon.
 3. **A full buzz always means somebody needs you.** Only orders, scenes and a rival's warning ring like that, and only an order buzzes again. A friend's small talk gives one short buzz. Everything else is silent.
-4. **Two a day, all together.** Nobody writes again until two quiet days have passed, or on a day they have a scene. Only a tip doesn't wait for that: whoever sees your lamp from the street tells you.
+4. **Two a day, all together.** Nobody writes again until two quiet days have passed, or on a day they have a scene. Only a tip about something that just happened doesn't wait: whoever sees your lamp from the street tells you.
 5. **They wait their turn.** While an order or a scene is waiting for an answer, while somebody is due within the hour or at the door, and for an hour after a knock from Mr. Pruitt, the inspector or the police, nothing on this page arrives. If the day runs out first, an everyday message goes back in the pile.
 6. **Nobody starts with small talk.** They've written to you before, for an order or a scene. A regular who has gone wary, or stopped texting, doesn't chat at all, and the silence says it.
 

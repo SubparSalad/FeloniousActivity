@@ -90,7 +90,7 @@ def pick_day(day: int, sent: dict[str, int], busy: set[str], happened: dict[tupl
         if kind == "Warning":
             return True
         limits = {kind: lambda other: items[other]["Kind"] == kind, "AnyExtra": lambda other: items[other]["Kind"] != "Warning"}
-        if kind != "Tip":  # Whoever sees your lamp from the street tells you, even if they wrote yesterday.
+        if kind != "Tip" or items[name]["ReactsTo"] == "Likes":  # Whoever sees your lamp from the street tells you, even if they wrote yesterday.
             if contact in busy:
                 return False
             limits["SameContact"] = lambda other: items[other]["Contact"] == contact

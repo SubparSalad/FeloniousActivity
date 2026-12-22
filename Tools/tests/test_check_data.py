@@ -1398,7 +1398,7 @@ class APhone(unittest.TestCase):
                     self.assertLessEqual(kinds.count(kind), int(self.rules[kind]["MostPerDay"]))
                     self.assertGreaterEqual(day, int(self.rules[kind]["FromDay"]))
                     self.assertGreater(day - last.get(kind, -99), int(self.rules[kind]["DaysBetween"]))
-                    if kind != "Tip":
+                    if kind != "Tip" or self.items[name]["ReactsTo"] == "Likes":
                         self.assertGreater(day - last.get(contact, -99), int(self.rules["SameContact"]["DaysBetween"]))
                         self.assertNotIn(contact, scenes.get(day, {}))
                     last[contact] = last[kind] = day
