@@ -1,0 +1,106 @@
+// "Try other numbers": a few of the game's numbers as sliders, for the next run.
+//
+// Which numbers, how far each goes and what the game has now all come from the core, which
+// reads them from Tools/balance/levers.csv and the game's own tables. The page only keeps
+// which stop each slider is on.
+
+import { copyText, moveSlider, setHtml, showQuestion, slider } from './dom.js';
+import { store } from './settings.js';
+import { escapeHtml, startOverText } from './words.js';
+
+const KEY = 'fa.numbers'; // what the sliders were left on
+
+// The numbers with their places in the tables, for whoever puts them there, and the line that
+// measures what they do to a week.
+function forCopying(core, picks) {
+  const lines = core.sliders.filter(({ name }) => name in picks)
+    .map((s) => `- ${core.numbersText({ [s.name]: picks[s.name] })}. In ${s.table}: row ${s.row}, column ${s.column}.`);
+  const tries = Object.entries(picks).map(([name, value]) => `--try ${name}=${value}`).join(' ');
+  return ['Numbers I tried in the browser prototype:', '', ...lines, '', 'To play 100 simulated first weeks per kind of player with them, on your PC:', `bash Tools/balance-sweep.sh ${tries}`].join('\n');
+}
+
+export function createSliders(game) {
+  const root = document.createElement('div');
+  root.className = 'screen sliders';
+  root.innerHTML = `<div class="screen-head"><h2>Try other numbers</h2><button class="btn quiet" data-act="back">Back</button></div>
+    <div class="screen-body"><p class="dim">They count for the run you start here. The game's own numbers stay as they are.</p>
+      <div data-at="rows"></div>
+      <div class="pair" data-at="moved"></div>
+      <pre class="report small" data-at="spare" hidden></pre></div>
+    <div class="screen-foot" data-at="foot"></div>`;
+  const at = (name) => root.querySelector(`[data-at="${name}"]`);
+  let core = null;
+  let picks = {}; // only what differs from the game's, such as { Rent: 200 }
+  let asking = false;
+
+  const find = (name) => core.sliders.find((s) => s.name === name);
+  const valueOf = ({ name, game: own }) => picks[name] ?? own;
+
+  function rows() {
+    return core.sliders.map((s) => {
+      const value = valueOf(s);
+      return `<div class="set-row ${s.name in picks ? 'moved' : ''}" data-row="${s.name}"><p class="number"><strong>${escapeHtml(s.title)}</strong><output>${s.text(value)}</output></p>
+        <div class="slide-row"><i style="--share:${s.stops.indexOf(s.game) / (s.stops.length - 1)}"></i>${slider({ key: s.name, label: escapeHtml(s.title), min: 0, max: s.stops.length - 1, step: 1, value: s.stops.indexOf(value), words: s.text(value) })}</div>
+        <p class="dim small">${escapeHtml(s.means)} The game: ${s.text(s.game)}</p></div>`;
+    }).join('');
+  }
+
+  function buttons() {
+    const off = Object.keys(picks).length ? '' : 'disabled';
+    setHtml(at('moved'), `<button class="btn quiet" data-act="reset" ${off}>Put everything back</button><button class="btn quiet" data-act="copy" ${off}>Copy my numbers</button>`);
+    setHtml(at('foot'), asking ? `<div class="card ask"><p>${startOverText(game.lastRun())}</p>
+        <div class="pair"><button class="btn" data-act="fresh">Start over</button><button class="btn primary" data-act="keep">Keep my run</button></div></div>`
+      : '<button class="btn primary wide" data-act="start">Start a run with these</button>');
+  }
+
+  function draw() {
+    at('rows').innerHTML = rows(); // always: a thumb has moved what was drawn before
+    at('spare').hidden = true;
+    buttons();
+  }
+
+  // The slider under the thumb stays, and everything that says its number moves along.
+  root.addEventListener('input', (event) => {
+    const s = find(event.target.dataset.key);
+    const value = s.stops[Number(event.target.value)];
+    if (value === s.game) delete picks[s.name];
+    else picks[s.name] = value;
+    store.write(KEY, picks);
+    const row = event.target.closest('.set-row');
+    row.classList.toggle('moved', value !== s.game);
+    row.querySelector('output').textContent = s.text(value);
+    moveSlider(event.target, s.text(value));
+    game.sound('ChainTick');
+    at('spare').hidden = true;
+    buttons();
+  });
+
+  const actions = {
+    back: () => game.back(),
+    reset: () => { picks = {}; store.write(KEY, picks); draw(); },
+    copy: (button) => copyText(forCopying(core, picks), button, at('spare')),
+    start: () => { if (core.hasSave()) { asking = true; buttons(); showQuestion(root); } else game.newRun(picks); },
+    fresh: () => game.newRun(picks),
+    keep: () => { asking = false; buttons(); },
+  };
+  root.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-act]');
+    if (button && !button.disabled) actions[button.dataset.act](button);
+  });
+
+  return {
+    el: root,
+    region: 'full',
+    pauses: true,
+    opened(ui) {
+      core = ui.core;
+      asking = false;
+      // Left on a stop that is gone since: the game's own number again.
+      const left = store.read(KEY) || {};
+      picks = Object.fromEntries(core.sliders.filter((s) => s.stops.includes(left[s.name]) && left[s.name] !== s.game).map((s) => [s.name, left[s.name]]));
+      draw();
+      root.querySelector('.screen-body').scrollTop = 0;
+    },
+    update() {},
+  };
+}

@@ -2,7 +2,7 @@
 
 What each of version one's main numbers does to the first week, for each kind of simulated player. Made by `bash Tools/balance-sweep.sh`, which changes one number at a time on a scratch copy of the tables and plays 100 first weeks per player with the week playthrough test's own code. The real tables are never changed. Tuning is the designer's call: this only shows what a number does.
 
-Tables as of commit `aaec398`. The interactive page, with every pair of numbers changed together, is at `Saved/Balance/week-one.html` after a run.
+Tables as of commit `93a0c1b`. The interactive page, with every pair of numbers changed together, is at `Saved/Balance/week-one.html` after a run.
 
 **How to read it.** "Rent" cells say in how many of the 100 weeks the rent got paid, and the money left in a typical week (or how short the jar was). "First sale" is the real minutes of play before the first sale in a typical week, and before the first sale from the player's own harvest when that comes later (the stash jar sells first); sleeping skips time, so a player who goes to bed early gets there in fewer minutes. The targets come from [the demo build order](../one-room-demo.md): the first sale comes on day 1, the first sale from your own harvest lands within 45 real minutes of play, and a first rent that is tight but payable.
 
@@ -64,7 +64,7 @@ What the landlord takes from the jar at the end of rent day. `Data/Economy/DT_Bi
 
 ### Your price per gram
 
-The price the phone starts on. Every player but the pushy one keeps it all week. `Data/Core/DT_GameRules.csv`, `VersionOne`, `StartingPricePerGramUSD` (set to the value). Now: **$10**.
+The price the phone starts on, until you change it there. `Data/Core/DT_GameRules.csv`, `VersionOne`, `StartingPricePerGramUSD` (set to the value). Now: **$10**.
 
 - Changes nothing for the pushy player.
 - The careful, casual and impatient players pay the rent every time at $7 to $11 and never at $12 and $13.
@@ -178,6 +178,23 @@ First sale:
 | day 4 | 35.6 min (day 4); own harvest 45 min (day 5) | 35.6 min (day 4); own harvest 45 min (day 5) | 35.6 min (day 4); own harvest 45 min (day 5) | 28.1 min (day 4); own harvest 36.4 min (day 5) | 35.6 min (day 4); own harvest 45 min (day 5) |
 | day 5 | 44.4 min (day 5); own harvest 45 min (day 5) | 44.4 min (day 5); own harvest 45 min (day 5) | 44.4 min (day 5); own harvest 45 min (day 5) | 34.4 min (day 5); own harvest 35 min (day 5) | 44.4 min (day 5); own harvest 45 min (day 5) |
 
+### Latest hour for a first text
+
+A regular's very first text comes before this hour. The later it is, the longer the phone can stay quiet on day 1. `Data/Core/DT_GameRules.csv`, `VersionOne`, `FirstTextBeforeHour` (set to the value). Now: **12 p.m.**
+
+- The careful, casual, careless, impatient and pushy players pay the rent every time at every value.
+
+| Value | careful | casual | careless | impatient | pushy |
+| --- | --- | --- | --- | --- | --- |
+| 11 a.m. | 100% · $171 left | 100% · $171 left | 100% · $69 left | 100% · $171 left | 99% · $209 left |
+| **12 p.m. (now)** | 100% · $171 left | 100% · $171 left | 100% · $69 left | 100% · $171 left | 99% · $209 left |
+| 1 p.m. | 100% · $171 left | 100% · $171 left | 100% · $69 left | 100% · $171 left | 99% · $209 left |
+| 2 p.m. | 100% · $171 left | 100% · $171 left | 100% · $69 left | 100% · $171 left | 99% · $209 left |
+| 3 p.m. | 100% · $171 left | 100% · $171 left | 100% · $69 left | 100% · $171 left | 99% · $209 left |
+| 4 p.m. | 100% · $171 left | 100% · $171 left | 100% · $69 left | 100% · $171 left | 99% · $209 left |
+| 5 p.m. | 100% · $171 left | 100% · $171 left | 100% · $69 left | 100% · $171 left | 99% · $209 left |
+| 6 p.m. | 100% · $171 left | 100% · $171 left | 100% · $69 left | 100% · $171 left | 99% · $209 left |
+
 ### Most a plant can yield
 
 The dry weight of a perfect Short Notice plant. The starter lamp gives about four fifths of it. `Data/Growing/DT_PlantStrains.csv`, `ShortNotice`, `MaxDryYieldGrams` (set to the value). Now: **28 g**.
@@ -254,6 +271,6 @@ First sale:
 
 ## Checks
 
-- 1205 settings played, 602,500 weeks in all.
+- 1569 settings played, 784,500 weeks in all.
 - Disagreements between the systems: 0.
 - Every value in `Tools/balance/levers.csv` loads cleanly.

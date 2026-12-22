@@ -39,7 +39,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 CONFIG = REPO / "Tools" / "balance"
 CHANGES = ("set", "times", "atleast")
-FORMATS = ("money", "share", "day", "grams", "number", "minutes")
+FORMATS = ("money", "share", "day", "hour", "grams", "number", "minutes")
 
 
 class SweepError(Exception):
@@ -76,6 +76,7 @@ def load_levers():
             "change": row["Change"].strip(),
             "values": [float(cell) for cell in row["Values"].split(";") if cell.strip()],
             "format": row["Format"].strip(),
+            "slider": row["Slider"].strip() == "yes",  # a slider in the browser prototype (Tools/prototype/core/numbers.js)
         }
         if lever["change"] not in CHANGES:
             raise SweepError(f"levers.csv, {lever['id']}: Change must be one of {', '.join(CHANGES)}")
@@ -342,6 +343,8 @@ def format_value(lever, value):
         return f"{round(value * 100)}%"
     if kind == "day":
         return f"day {number_text(value)}"
+    if kind == "hour":
+        return hour_text(int(value))
     if kind == "grams":
         return f"{number_text(value)} g"
     if kind == "minutes":
@@ -356,15 +359,15 @@ def describe_setting(levers_by_id, setting):
                      for lever_id, value in setting.items())
 
 
+def hour_text(hour):
+    return f"{hour % 12 or 12} {'a.m.' if hour < 12 else 'p.m.'}"
+
+
 def clock(minute):
     if minute is None:
         return "never"
     minute = int(minute)
-    day = minute // 1440 + 1
-    hour = (minute % 1440) // 60
-    suffix = "a.m." if hour < 12 else "p.m."
-    shown = hour % 12 or 12
-    return f"day {day}, {shown} {suffix}"
+    return f"day {minute // 1440 + 1}, {hour_text((minute % 1440) // 60)}"
 
 
 def money(dollars):
@@ -612,7 +615,8 @@ def write_report(path, levers, values, results, data_problems, players, descript
         how = {"set": "set to the value", "times": "multiplied by the value", "atleast": "raised to at least the value"}[lever["change"]]
         write(f"### {lever['name']}")
         write("")
-        write(f"{lever['means']} `{lever['table']}`, {rows}, {cells} ({how}). Now: **{format_value(lever, lever['baseline'])}**.")
+        now = format_value(lever, lever["baseline"])
+        write(f"{lever['means']} `{lever['table']}`, {rows}, {cells} ({how}). Now: **{now}**{'' if now.endswith('.') else '.'}")
         write("")
         for line in lever_findings(lever, lever_values, results, players, targets):
             write(f"- {line}")

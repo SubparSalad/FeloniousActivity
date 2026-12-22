@@ -3,6 +3,7 @@
 //   node robot.mjs play <built folder> <out folder>       plays every week in WEEKS on the
 //       WebAssembly build. For each it writes the lines it sent (.lines), the answers (.wasm),
 //       and for each sitting the session log and the save sections it ended with (.log, .state).
+//       A week that plays by other numbers has them beside all of these (.numbers).
 //   node robot.mjs answer <built folder> <out folder>     sends the same lines to the plain
 //       JavaScript build, and writes its answers (.js).
 //   node robot.mjs report <built folder> <out folder>     has the playtest report's build play the
@@ -36,6 +37,9 @@ const WEEKS = [
   { style: 'Greedy', seed: 3, days: 10, reopen: [2] },
   { style: 'Idle', seed: 4, days: 8, reopen: [] },
   { style: 'Clumsy', seed: 5, days: 9, reopen: [4] },
+  // Every slider of the page at its one end, then at its other.
+  { style: 'Careful', seed: 6, days: 9, reopen: [3], slidersAt: 0 },
+  { style: 'Casual', seed: 7, days: 9, reopen: [4], slidersAt: -1 },
 ];
 const NONSENSE = ['', ' ', 'tick -5', 'tick 99999999999999999999', 'tick x', 'pour -1', 'pour 250.5', 'lamp nan', 'lamp 1e9', 'price -100',
   'price 99999999', 'trim 9 8', 'trim 1 1', 'accept 0', 'decline 999', 'offer -1', 'offer', 'tray', 'tray Tray99', 'size Ton', 'add fistful', 'take all',
@@ -55,10 +59,26 @@ function dice(seed) {
   };
 }
 
-export async function open(folder, file) {
-  const { default: create } = await import(pathToFileURL(join(resolve(folder), file)));
+const load = async (folder, file) => import(pathToFileURL(join(resolve(folder), file)));
+
+// Changes numbers in a build's own copy of the tables, the way core.js does.
+async function changeTables(folder, { FS }, changes) {
+  const { createNumbers } = await load(folder, 'numbers.js');
+  const numbers = createNumbers((path) => FS.readFile(`/${path}`, { encoding: 'utf8' }));
+  for (const [path, text] of numbers.tables(changes)) FS.writeFile(`/${path}`, text);
+}
+
+// A fresh copy of the game, as a page that was just opened. changes is null, or a run's own numbers.
+export async function open(folder, file, changes = null) {
+  const { default: create } = await load(folder, file);
   const module = await create();
-  return (line) => module.ccall('proto_call', 'string', ['string'], [line]);
+  const call = (line) => module.ccall('proto_call', 'string', ['string'], [line]);
+  if (changes) {
+    call('rules'); // it has read the game's own numbers by the time a run changes some
+    await changeTables(folder, module, changes);
+    call('tables');
+  }
+  return call;
 }
 
 export class Robot {
@@ -267,41 +287,54 @@ export class Robot {
   }
 }
 
+// The numbers a week or a sitting was played by, from the file beside it.
+const words = (changes) => Object.entries(changes).map(([name, value]) => `${name}=${value}`).join(' ');
+function numbersOf(name) {
+  if (!existsSync(`${name}.numbers`)) return null;
+  const pairs = readFileSync(`${name}.numbers`, 'utf8').trim().split(' ').map((pair) => pair.split('='));
+  return Object.fromEntries(pairs.map(([slider, value]) => [slider, Number(value)]));
+}
+
 const [mode, built, out] = process.argv.slice(2);
 const started = existsSync(process.argv[1] ?? '') ? realpathSync(process.argv[1]) : ''; // the folder may be a link
 if (started !== realpathSync(fileURLToPath(import.meta.url))) {
   // Another script wants the robot for a scene of its own.
 } else if (mode === 'play') {
   const summary = [];
+  const { createNumbers } = await load(built, 'numbers.js');
+  const { sliders } = createNumbers((path) => readFileSync(new URL(`../../../${path}`, import.meta.url), 'utf8'));
   for (const week of WEEKS) {
-    // A fresh copy of the game each time, as a page that was just opened.
-    const robot = new Robot(await open(built, 'sim.mjs'), week);
+    const changes = 'slidersAt' in week ? Object.fromEntries(sliders.map(({ name, stops }) => [name, stops.at(week.slidersAt)])) : null;
+    const robot = new Robot(await open(built, 'sim.mjs', changes), week);
     robot.play();
     const name = join(out, `${week.style}-${week.seed}`);
     writeFileSync(`${name}.lines`, `${robot.lines.join('\n')}\n`);
     writeFileSync(`${name}.wasm`, `${robot.answers.join('\n')}\n`);
+    if (changes) writeFileSync(`${name}.numbers`, `${words(changes)}\n`);
     robot.sittings.forEach(({ state, log }, index) => {
       writeFileSync(`${name}-sitting${index + 1}.log`, log);
       writeFileSync(`${name}-sitting${index + 1}.state`, Object.entries(state).map(([part, hex]) => `${part} ${hex}\n`).join(''));
+      if (changes) writeFileSync(`${name}-sitting${index + 1}.numbers`, `${words(changes)}\n`);
     });
     const { count, view } = robot;
     summary.push(`  ${week.style}: ${robot.lines.length} lines, to day ${view.clock.day}${view.phase === 'evicted' ? ' (evicted)' : ''}, `
-      + `${count.harvests} harvests, ${count.sales} sales, $${(view.jar.cents / 100).toFixed(2)} left, ${count.refused} lines refused`);
+      + `${count.harvests} harvests, ${count.sales} sales, $${(view.jar.cents / 100).toFixed(2)} left, ${count.refused} lines refused${changes ? `, with ${words(changes)}` : ''}`);
   }
   console.log(summary.join('\n'));
 } else if (mode === 'answer') {
   for (const file of readdirSync(out).filter((name) => name.endsWith('.lines'))) {
-    const call = await open(built, 'sim-js.mjs');
+    const call = await open(built, 'sim-js.mjs', numbersOf(join(out, file.replace(/\.lines$/, ''))));
     const answers = readFileSync(join(out, file), 'utf8').split('\n').slice(0, -1).map(call);
     writeFileSync(join(out, file.replace(/\.lines$/, '.js')), `${answers.join('\n')}\n`);
   }
 } else if (mode === 'report') {
   // Each run gets a fresh copy, as core.js gives it.
-  const replay = async (args, files) => {
+  const replay = async (args, files, changes = null) => {
     const lines = [];
     const print = (text) => lines.push(text);
-    const { default: create } = await import(pathToFileURL(join(resolve(built), 'report.mjs')));
+    const { default: create } = await load(built, 'report.mjs');
     const module = await create({ noInitialRun: true, print, printErr: print });
+    if (changes) await changeTables(built, module, changes);
     for (const [name, text] of files) module.FS.writeFile(name, text);
     module.callMain(args);
     return { text: `${lines.join('\n')}\n`, read: (name) => module.FS.readFile(name, { encoding: 'utf8' }) };
@@ -310,7 +343,8 @@ if (started !== realpathSync(fileURLToPath(import.meta.url))) {
     writeFileSync(join(out, `${player}.log`), (await replay(['--example', player, 'week.log'], [])).read('week.log'));
   }
   for (const file of readdirSync(out).filter((name) => name.endsWith('.log'))) {
-    writeFileSync(join(out, `${file}.report`), (await replay([file], [[file, readFileSync(join(out, file), 'utf8')]])).text);
+    const log = readFileSync(join(out, file), 'utf8');
+    writeFileSync(join(out, `${file}.report`), (await replay([file], [[file, log]], numbersOf(join(out, file.replace(/\.log$/, ''))))).text);
   }
 } else {
   console.error('Usage: node robot.mjs play|answer|report <built folder> <out folder>');
