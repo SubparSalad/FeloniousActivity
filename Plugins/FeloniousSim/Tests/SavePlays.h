@@ -9,6 +9,8 @@
 
 #include "GearData.h"
 #include "GeneticsData.h"
+#include "PlantData.h"
+#include "PreRollData.h"
 #include "SaveCoverage.h"
 #include "SaveSamples.h"
 #include "StashData.h"
@@ -16,6 +18,7 @@
 #include "Case/CaseModel.h"
 #include "Crew/CrewModel.h"
 #include "Economy/CashBricks.h"
+#include "Economy/PreRolls.h"
 #include "Gear/GearModel.h"
 #include "Growing/StrainGenetics.h"
 #include "Laundering/LaunderingModel.h"
@@ -25,6 +28,7 @@
 #include "Saving/CaseSaveSections.h"
 #include "Saving/CrewSaveSections.h"
 #include "Saving/GearSaveSections.h"
+#include "Saving/PreRollSaveSections.h"
 #include "Saving/RoadSaveSections.h"
 #include "Saving/SaveSections.h"
 #include "Storage/StashModel.h"
@@ -234,6 +238,56 @@ namespace SimTest::PlayJar
 			break;
 		}
 		Log += std::to_string(CashSim::LooseCash(Jar.Cash, Jar.Bricks)) + " loose, " + SimTest::Num(CashSim::CountMinutes(Jar.Cash, Jar.Bricks, Tables())) + " minutes to count";
+	}
+}
+
+namespace SimTest::PlayPreRolls
+{
+	using namespace SaveSim;
+
+	inline const PreRollSim::FData& Tables()
+	{
+		static const SimTest::FPreRollDataLoad Loaded = SimTest::LoadPreRollData(DataFolder(), "FullDemo");
+		return Loaded.Data;
+	}
+
+	inline const PlantSim::FRules& Biology()
+	{
+		static const SimTest::FPlantData Loaded = SimTest::LoadPlantData(DataFolder() + "/Growing");
+		return Loaded.RulesRow("Demo");
+	}
+
+	inline bool Reload(const PreRollSim::FPile& In, PreRollSim::FPile& Out)
+	{
+		std::string Problem;
+		return ReadPreRolls(WritePreRolls(In), Out, Problem);
+	}
+
+	// Six more rolled from the worst buds there are, now and then moldy, or a few sold.
+	inline void Step(PreRollSim::FPile& Pile, int Number, std::string& Log)
+	{
+		FScriptDice Dice(Number);
+		if (Dice.OneIn(3))
+		{
+			PlantSim::FBatch Buds; // dry, and from a plant nobody looked after
+			Buds.Stage = PlantSim::EBatchStage::Curing;
+			Buds.Moisture = 0.1f;
+			Buds.DryGrams = 30.f;
+			Buds.DryProgress = 1.f;
+			Buds.DaysToDry = 1.f;
+			Buds.DrySmoothnessScore = 0.f;
+			Buds.MoldDays = Dice.OneIn(4) ? 2.f * Dice.Unit() : 0.f;
+			CraftSim::FCraftResult Work;
+			Work.Finish = Dice.Unit();
+			Work.OutputAmount = 6.f;
+			Log += "rolled " + std::to_string(static_cast<int>(PreRollSim::Roll(Pile, Tables(), Buds, Biology(), Work))) + "; ";
+		}
+		else if (Pile.Count > 0)
+		{
+			Pile.Count -= std::min(Pile.Count, 1 + Dice.Below(3));
+			Log += Pile.Count > 0 ? "sold; " : "sold out; ";
+		}
+		Put(Log, "pile", Pile.Count, Pile.Safety);
 	}
 }
 

@@ -17,6 +17,7 @@
 #include "Saving/GrowRoomSaveSections.h"
 #include "Saving/HeatSaveSections.h"
 #include "Saving/PlayerSaveSections.h"
+#include "Saving/PreRollSaveSections.h"
 #include "Saving/ProductSaveSections.h"
 #include "Saving/RegularsSave.h"
 #include "Saving/RoadSaveSections.h"
@@ -619,6 +620,8 @@ namespace SaveSim
 			return GearVersion;
 		case Section::Stash:
 			return StashVersion;
+		case Section::PreRolls:
+			return PreRollsVersion;
 		case Section::Money:
 			return MoneyVersion;
 		case Section::Orders:
