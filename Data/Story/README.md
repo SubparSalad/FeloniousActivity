@@ -104,13 +104,13 @@ The other lines version three needs for each regular: `OrderWindow` (an order wi
 | The player spots a fake bill while the buyer is still at the door | `Cash.Fake.Spotted` | `Stranger_FakeBill` (only Tobes pays with fakes), then `Kai_FakeBill` the next morning if the player says something |
 | The player finds a fake later, or takes it anyway | `Cash.Fake.Found` | `Plumber_FakeBill` |
 | Lenny's knock on day 10 or later | `Visitor.Arrived.Lenny` | `Lenny_Trouble` (#204), once. Helping him or sending him home ends the visit with no sale and isn't a `SentAway`. Selling to him goes on as usual and reports the `CustomerInTrouble` row of `DT_HeatEvents`. Each choice has its own next morning |
-| A harvest turns out bad | `Product.Batch.Bad` | `Batch_Bad` (#133): throw it out, or bag it and every buyer remembers `SoldBadBatch` |
+| A harvest turns out bad | `Product.Batch.Bad` | `Batch_Bad` (#133): throw it out, or bag it. A buyer whose bag makes them sick remembers `SoldBadBatch` |
 
-**Not built yet:** the plant model has no mold until version 4, so nothing sends `Product.Batch.Bad`. The lines and scenes are ready for it. If version 3 should have bad batches before then, the simplest cause is a pot that was soggy at harvest.
+**What makes a batch bad.** In version 3 there is one cause: a plant cut while its pot is still soaked. Mold on the plant, a jar closed too damp and leaf spray that hadn't worn off come in version 4 ([what goes wrong with a grow](../../docs/proposals/grow-problems.md)). A bag under `SickBelowSafety` in `DT_TrustRules` makes the buyer sick about half a day later: that is when their `BadBatch` text comes and when they remember it, not at the door. The simulation says all of this today. The events themselves are sent once the plant and the tray are joined to the dialogue in Unreal.
 
 **The notebook and the calendar.** The notebook of who owes what (#228) is in Ash's handwriting. It writes the Player's `Notebook_` line for each thing a regular will remember (`Notebook_LightBag`, `Notebook_GaveCredit`), `Notebook_PaidBack`, `Notebook_StoppedTexting`, and on its first page a `NotebookAbout_` line for each person who has bought here. It tells the player what each regular knows without showing a trust number. The calendar (#303) uses the Narrator's `Calendar_` lines.
 
-**Mitch remembers nothing.** The undercover buyer (`bIsUndercover`) has no memory lines on purpose. Short his bag or leave him in the hallway and he never mentions it. Everyone else in the building would, so his silence is one of his tells.
+**Mitch remembers nothing.** The undercover buyer (`bIsUndercover`) has no memory lines on purpose. Short his bag, sell him a moldy one or leave him in the hallway and he never mentions it. Everyone else in the building would, so his silence is one of his tells.
 
 `python3 Tools/story.py check` makes sure nobody goes blank. It fails if a regular has no line for something they can remember, at any of the three trust levels; if an order text has no `{Amount}` or `{Time}`; if a line quotes a number its memory doesn't have; if a row of `DT_TrustEvents` has no `Notebook_` line; or if a `Customer.` event names a person or a memory that doesn't exist. A new regular needs the same set of lines, and the check lists the ones that are missing.
 

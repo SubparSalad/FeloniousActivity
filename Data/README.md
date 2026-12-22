@@ -23,14 +23,17 @@ The C++ row structs that Unreal needs to read these files, with a one-line meani
 | [Economy/DT_Bills.csv](Economy/DT_Bills.csv) | Bills on a schedule. | Rent | Electricity (v2) |
 | [Economy/DT_TrustEvents.csv](Economy/DT_TrustEvents.csv) | What regulars remember: how each thing you do changes their trust and word of mouth, how fast the memory fades, and which lines it colors while it's vivid. Row names are the memory's name in the code. | none | 16 memories (v3) |
 | [Economy/DT_TrustRules.csv](Economy/DT_TrustRules.csv) | How regulars remember, and what trust changes: how many memories they keep, when a memory colors a line, what counts as on time, how trust moves orders, prices, walk-outs, tips, referrals and credit, and how far from a regular's starting trust their lines turn wary or loyal. One row, `Demo`. Memory is off until its version. | not used | `Demo` (v3) |
-| [Growing/DT_Equipment.csv](Growing/DT_Equipment.csv) | Every item of gear: the starter kit, room items and upgrades, with price, power, noise, light and smell numbers. Crafting stations and tools are rows here too. | 10 starter items | 7 in v2, 12 in v4, 6 in v5 |
+| [Growing/DT_Equipment.csv](Growing/DT_Equipment.csv) | Every item of gear: the starter kit, room items and upgrades, with price, power, noise, light and smell numbers. Crafting stations and tools are rows here too. | 10 starter items | 7 in v2, 18 in v4, 6 in v5 |
+| [Growing/DT_GrowRoomRules.csv](Growing/DT_GrowRoomRules.csv) | The air in the closet (heat, damp, how still it is), the soil's pH, and when a batch counts as bad. One row per `DT_PlantRules` row, with the same name. | `VersionOne` (no air, no problems) | `Demo`, `Standard` (v4) |
+| [Growing/DT_GrowProblems.csv](Growing/DT_GrowProblems.csv) | The nine things that go wrong with a plant: the shape you see, what brings it on, how fast it grows and fades, and what it costs. | none | 9 problems (v4) |
+| [Growing/DT_GrowRemedies.csv](Growing/DT_GrowRemedies.csv) | What the player can do about them, and the item each uses up. | none | 7 remedies (v4) |
 | [Growing/DT_GearWear.csv](Growing/DT_GearWear.csv) | How long gear lasts, how it quits, what you notice first and how good a home repair can be. One row per piece of gear that wears. | None: nothing wears out | The trim scissors (v4). The clip fan, the filter fan, the outlet timer and the homemade fan box (v5) |
 | [Audio/DT_Soundscape.csv](Audio/DT_Soundscape.csv) | What music and background sound plays when: its hours, weather, heat, the place it comes from, how loud and how often. Explained in [the audio direction](../docs/audio/README.md). | 15 rows (optional, except the lamp hum) | 11 in v2, 14 in v5, 3 in v6 |
 | [Hallway/DT_HallPeople.csv](Hallway/DT_HallPeople.csv) | How each person who comes to the door moves: walking speed, their own knock, how long until they knock again, where they wait when someone else is there, and what the peephole shows. How it plays is in [the people outside the door](../docs/people-at-the-door.md). | Lenny, Kai, Nadia | 7 in v2, 2 in v3, 1 in v4 |
 | [Hallway/DT_HallRoutines.csv](Hallway/DT_HallRoutines.csv) | The neighbor's day, the landlord's rounds and the evening's patrol cars: who is where, on which days, between which hours, and from which heat level. | none | 12 (v2) |
 | [Hallway/DT_HallVisits.csv](Hallway/DT_HallVisits.csv) | Every knock and note that isn't an order: what sets it off, when it comes, how long they wait, and what they do if nobody opens. | none | 17 in v2, 1 in v4 |
 | [Hallway/DT_HallReactions.csv](Hallway/DT_HallReactions.csv) | The signs people give when they notice something (smell, noise, a grow in sight, a long wait, a deputy). A sign shows heat that's already there and never adds any. | none | 25 in v2, 4 in v3 |
-| [Heat/DT_HeatEvents.csv](Heat/DT_HeatEvents.csv) | What raises heat, by how much, and how fast it fades. Crafting hazards are rows here too. | none | 15 events (v2), 2 (v5) |
+| [Heat/DT_HeatEvents.csv](Heat/DT_HeatEvents.csv) | What raises heat, by how much, and how fast it fades. Crafting hazards are rows here too. | none | 15 events (v2), 1 (v3), 2 (v5) |
 | [Heat/DT_HeatLevels.csv](Heat/DT_HeatLevels.csv) | Heat bands from Calm to Raided and what each one can set off. | none | 6 levels (v2) |
 | [Heat/DT_HeatRules.csv](Heat/DT_HeatRules.csv) | How the inspection and a police knock play out: when the inspector comes, how much smell fails it, the time to hide and what a clean door does to heat. One row, `Demo`. | not used | `Demo` (v2) |
 | [Money/DT_MoneyRules.csv](Money/DT_MoneyRules.csv) | Money washing's rules for one mode: the laws' jurisdiction, starting bank balance, base Cover per month, when the meter turns red and when each week's books close. `DT_GameRules` names the row in `MoneyRules`. | not used | `Standard` (stage 3) |
@@ -38,7 +41,7 @@ The C++ row structs that Unreal needs to read these files, with a one-line meani
 | [Money/DT_FrontTypes.csv](Money/DT_FrontTypes.csv) | Kinds of front business: price, typical weekly sales, standard hours and machines, supplies, uncounted trade and fixed costs. | not used | `Laundromat` (stage 3) |
 | [Law/DT_CaseRules.csv](Law/DT_CaseRules.csv) | How the police department works: the three lines, when a detective opens a case or lets it go cold, how much each extra source adds, confirming tips, the lab, warrants and searches, paperwork mistakes and street whispers. `DT_GameRules` names the row in `CaseRules`. | not used | `Stage2`, `Stage3`, `Update2` |
 | [Law/DT_CaseEvidence.csv](Law/DT_CaseEvidence.csv) | Every kind of evidence: where it comes from, how strong it is and its cap, how fast it fades, lab days, and whether it needs a detective to confirm it, an open case, or a chain of custody. | not used | 15 kinds (stage 2), 5 money kinds (stage 3), 4 crew kinds (Update 2) |
-| [Law/DT_CaseFeeds.csv](Law/DT_CaseFeeds.csv) | How each heat event, money signal and crew signal becomes evidence, and how much each point adds. | not used | 17 heat events (stage 2), 5 money signals (stage 3), 4 crew signals (Update 2) |
+| [Law/DT_CaseFeeds.csv](Law/DT_CaseFeeds.csv) | How each heat event, money signal and crew signal becomes evidence, and how much each point adds. | not used | 18 heat events (stage 2), 5 money signals (stage 3), 4 crew signals (Update 2) |
 | [Law/DT_CaseWarrants.csv](Law/DT_CaseWarrants.csv) | What a judge needs to sign a search or arrest warrant, and how long one lasts. | not used | `Search`, `Arrest` (stage 2) |
 | [Law/DT_CaseCharges.csv](Law/DT_CaseCharges.csv) | The charges an arrest can bring: the evidence and weight each needs, how serious it is and its bail. | not used | 5 street charges (stage 2), 3 money charges (stage 3), Conspiracy (Update 2) |
 | [Crew/DT_CrewRules.csv](Crew/DT_CrewRules.csv) | How a crew works in one mode: payday and its grace, crew size, raises, theft, quitting, what makes people talk, being held, rivals' offers, and work while the boss is away. `DT_GameRules` names the row in `CrewRules`. | not used | `Update2` |
@@ -141,6 +144,9 @@ Do this once per table, after the row structs from [row-structs.md](row-structs.
 | `DT_PlantRules` | `PlantRulesRow` |
 | `DT_Equipment` | `EquipmentRow` |
 | `DT_GearWear` | `GearWearRow` |
+| `DT_GrowRoomRules` | `GrowRoomRulesRow` |
+| `DT_GrowProblems` | `GrowProblemRow` |
+| `DT_GrowRemedies` | `GrowRemedyRow` |
 | `DT_HallPeople` | `HallPersonRow` |
 | `DT_HallRoutines` | `HallRoutineRow` |
 | `DT_HallVisits` | `HallVisitRow` |
@@ -221,6 +227,7 @@ The `Effect` column of `DT_Equipment` names one extra thing an item does, and `E
 | `CureCapacityGrams` | Holds product for curing, smell-proof | Grams it holds |
 | `DoorSecurity` | Makes the door harder to force | Strength, 0 to 100 |
 | `HangDrying` | Lets you hang branches to dry slowly | 1 when on |
+| `PlantFood` | Feeds a pot | How much one use adds to the soil, as a share of all it can hold |
 | `RevealsClimate` | Shows temperature and humidity | 1 when on |
 | `RevealsPh` | Shows the water's pH | 1 when on |
 | `RevealsTrichomes` | Shows ripeness up close | 1 when on |
@@ -288,6 +295,22 @@ Two things the player can make instead of buy, each a `Build` recipe that gives 
 - **The pad wears out and the fan doesn't.** The box's `DT_GearWear` row has `Fails` `None`: it never quits, it just stops less and less smell, down to a fifth of it after about five days. `Repair_FanBox` fits a new pad.
 - **Built things are never sold.** `python3 Tools/check-data.py` wants a recipe for every `Built` row, by the version the row arrives in, and no price or shop.
 - **The steps stay vague on purpose.** They say "put it together" and "close the gaps", never how a real one is made ([content rules](../docs/content-rules.md)).
+
+## What goes wrong with a grow (demo version 4)
+
+Three tables hold the closet's air, the nine problems and the seven remedies. What each problem looks like and what fixes it is in [what goes wrong with a grow](../docs/proposals/grow-problems.md); how the code works is in [the plugin's README](../Plugins/FeloniousSim/README.md#what-goes-wrong-with-a-grow-in-short-demo-version-4).
+
+- **The switch.** `bGrowProblems` in `DT_GrowRoomRules`, together with the row's `Version`. With it off there is no air, no pest and no mold on the plant.
+- **"From" and "Full".** `TempFromC` is where a problem starts to like it, and `TempFullC` where it likes it best. "From" can be the higher number, for something that likes it dry. Both 0 means it doesn't care.
+- **Pests keep pace with plants.** The days in `DT_GrowProblems` and `DT_GrowRemedies` are for plants that grow 10 times faster than real. `ProblemSpeed` turns them into in-game days: 1.8 in `Demo` (`BiologySpeed` 18) and 0.4 in `Standard` (3.5). If you change `BiologySpeed`, move `ProblemSpeed`, `PhPerPot` and `ResidueFadePerDay` with it, and `FeedUseMultiplier` in `DT_PlantRules`. Too low and nothing ever shows before the harvest; too high and there's no time to act. A test plays the usual mistakes with two strains: the first sign has to come a day before harvest, and acting half a day after it has to save most of the plant.
+- **To make it all gentler or harsher,** turn `ProblemPressure`, how well everything grows on the player's plants.
+- **A damp jar gives you the night.** `JarMoldPace` slows mold in a closed jar, so a jar that smells damp goes bad after about 12 in-game hours, not 4.
+- **A shape for every problem.** `ShapeSign` is one of nine shapes, and `None` isn't one of them. `ColorHelp` says what the color adds, for the artist.
+- **A new remedy is a new row**, and `Item` is the gear it uses up, or `None` for work done by hand. A new problem or sign needs code.
+- **A bad batch.** Below `BadBatchSafety` anyone can see that a batch is moldy. It can't be lower than `SickBelowSafety` in `DT_TrustRules`, or a batch could make people sick and look fine. A plant cut while its pot is soaked starts with `SoakedHarvestMoldDays` of mold, already from `SoakedHarvestVersion` 3.
+- **Sick customers** (version 3) are in `DT_TrustRules`: how unsafe a bag has to be (`SickBelowSafety`), how long until it hits (`SickAfterHours`) and how long they stay in bed and don't order (`SickDays`).
+
+`python3 Tools/check-data.py` refuses a problem that can't start or can't be cured, a remedy that does nothing and a closet the lamp would heat up without end.
 
 ## Money (stage 3, switched off in the demo)
 

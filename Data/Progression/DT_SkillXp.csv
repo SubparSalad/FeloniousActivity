@@ -9,7 +9,7 @@ Hort_Water,4,Stage3,Horticulture,Event,Grow.Plant.Watered,2,4,False,"Two plants,
 Hort_Check,4,Stage3,Horticulture,Event,Grow.Plant.Checked,2,4,False,"Looking a plant over. A new event."
 Hort_Stage,4,Stage3,Horticulture,Event,Grow.Plant.StageChanged,8,0.4,False,
 Hort_Harvest,4,Stage3,Horticulture,Event,Grow.Plant.Harvested,25,0.15,False,
-Hort_Recovered,4,Stage3,Horticulture,Event,Grow.Plant.Recovered,6,0.3,False,"Bringing a thirsty, soggy or burned plant back. A new event."
+Hort_Recovered,4,Stage3,Horticulture,Event,Grow.Plant.Recovered,6,0.3,False,"Bringing a thirsty, soggy, burned, sick or infested plant back. A new event."
 Hort_Book,4,Stage3,Horticulture,Study,Book_GrowGuide,4,0.5,False,"Reading the grow guide, per in-game hour."
 Hort_Lesson,4,Stage3,Horticulture,Lesson,GardenClerk,40,0.1,False,
 Hort_Garden,0,Update3,Horticulture,Study,PrisonGarden,6,3,True,"The prison garden (#553)."

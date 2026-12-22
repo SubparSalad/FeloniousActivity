@@ -16,3 +16,4 @@ UndercoverSale,2,Sold to an undercover buyer,25,30,Police,"Each sale to a custom
 LoudWork,2,Loud work in the apartment,2,3,Neighbor,"A crafting step pushed too hard, such as the floorboard cracking as you lift it (#116)."
 SmokeAlarm,5,The smoke alarm went off,2,2,Neighbor,"A meal burnt on the hot plate (#168). The neighbor bangs on the wall."
 FoilWindowHour,5,Foil over the window,0.03,3,Neighbor,"Per game hour of daylight with foil over the window (C24). About one sale at the door every three days."
+CustomerSick,3,A bad batch made a customer sick,6,7,Police,"Each customer a bad batch made sick. A sick person sees a doctor, and doctors ask questions (growing and production design, bad batches)."

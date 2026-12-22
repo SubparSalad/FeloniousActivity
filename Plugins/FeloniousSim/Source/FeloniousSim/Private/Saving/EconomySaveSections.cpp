@@ -22,9 +22,9 @@ namespace SaveSim
 	// the size here. That keeps every field in the save. (FEconomy itself holds lists,
 	// whose size differs between compilers; the round-trip test covers its fields.)
 	static_assert(sizeof(EconomySim::FCustomerState) == 24, "EconomySim::FCustomerState changed: save its new field in EconomySaveSections.cpp, then update this size.");
-	static_assert(sizeof(EconomySim::FOrder) == 88, "EconomySim::FOrder changed: save its new field in EconomySaveSections.cpp, then update this size.");
+	static_assert(sizeof(EconomySim::FOrder) == 96, "EconomySim::FOrder changed: save its new field in EconomySaveSections.cpp, then update this size.");
 	static_assert(sizeof(EconomySim::FBillState) == 8, "EconomySim::FBillState changed: save its new field in EconomySaveSections.cpp, then update this size.");
-	static_assert(sizeof(EconomySim::FDayLedger) == 72, "EconomySim::FDayLedger changed: save its new field in EconomySaveSections.cpp, then update this size.");
+	static_assert(sizeof(EconomySim::FDayLedger) == 80, "EconomySim::FDayLedger changed: save its new field in EconomySaveSections.cpp, then update this size.");
 
 	namespace
 	{
@@ -51,6 +51,7 @@ namespace SaveSim
 			constexpr std::uint16_t Tips = 9;          // version 3 from here
 			constexpr std::uint16_t CreditGiven = 10;
 			constexpr std::uint16_t CreditRepaid = 11;
+			constexpr std::uint16_t CustomersSick = 12;
 		}
 
 		namespace OrdersField
@@ -91,6 +92,7 @@ namespace SaveSim
 			constexpr std::uint16_t KnockMinute = 15;
 			constexpr std::uint16_t WaitingSent = 16;
 			constexpr std::uint16_t DoorAnswered = 17;
+			constexpr std::uint16_t BagSafety = 18;    // a save from before it reads as 100, a clean bag
 		}
 
 		namespace BillsField
@@ -152,6 +154,7 @@ namespace SaveSim
 			Object.WriteInt64(LedgerField::Tips, Ledger.Tips);
 			Object.WriteInt64(LedgerField::CreditGiven, Ledger.CreditGiven);
 			Object.WriteInt64(LedgerField::CreditRepaid, Ledger.CreditRepaid);
+			Object.WriteInt32(LedgerField::CustomersSick, Ledger.CustomersSick);
 			Out.WriteObject(Tag, Object);
 		}
 
@@ -178,10 +181,12 @@ namespace SaveSim
 			Object.ReadInt64(LedgerField::Tips, Ledger.Tips);
 			Object.ReadInt64(LedgerField::CreditGiven, Ledger.CreditGiven);
 			Object.ReadInt64(LedgerField::CreditRepaid, Ledger.CreditRepaid);
+			Object.ReadInt32(LedgerField::CustomersSick, Ledger.CustomersSick);
 			const bool bSensible = Limits::IsDay(Ledger.Day) && Limits::IsCents(Ledger.MoneyIn) && Limits::IsCents(Ledger.MoneyOut)
 				&& Limits::IsCount(Ledger.BagsSold) && Limits::IsAmount(Ledger.GramsSold) && Limits::IsCount(Ledger.OrdersTexted)
 				&& Limits::IsCount(Ledger.CustomersLost) && Limits::IsCents(Ledger.CashAtEnd)
-				&& Limits::IsCents(Ledger.Tips) && Limits::IsCents(Ledger.CreditGiven) && Limits::IsCents(Ledger.CreditRepaid);
+				&& Limits::IsCents(Ledger.Tips) && Limits::IsCents(Ledger.CreditGiven) && Limits::IsCents(Ledger.CreditRepaid)
+				&& Limits::IsCount(Ledger.CustomersSick);
 			if (!bSensible)
 			{
 				return false;
@@ -235,6 +240,7 @@ namespace SaveSim
 			Object.WriteInt64(OrderField::KnockMinute, Order.KnockMinute);
 			Object.WriteBool(OrderField::WaitingSent, Order.bWaitingSent);
 			Object.WriteBool(OrderField::DoorAnswered, Order.bDoorAnswered);
+			Object.WriteFloat(OrderField::BagSafety, Order.Bag.Safety);
 			Orders.WriteObject(OrdersField::Order, Object);
 		}
 		Orders.WriteInt32(OrdersField::NextOrderId, Economy.NextOrderId);
@@ -385,11 +391,12 @@ namespace SaveSim
 			Object.ReadInt64(OrderField::KnockMinute, Order.KnockMinute);
 			Object.ReadBool(OrderField::WaitingSent, Order.bWaitingSent);
 			Object.ReadBool(OrderField::DoorAnswered, Order.bDoorAnswered);
+			Object.ReadFloat(OrderField::BagSafety, Order.Bag.Safety);
 			const bool bSensible = Object.IsValid() && Order.Id > 0 && Order.Id < Limits::HighestCount && Ids.count(Order.Id) == 0
 				&& Status >= static_cast<std::int32_t>(EconomySim::EOrderStatus::Planned)
 				&& Status <= static_cast<std::int32_t>(EconomySim::EOrderStatus::Haggling)
 				&& Grade >= 0 && Grade < EconomySim::GradeCount
-				&& Limits::IsAmount(Order.Bag.Grams)
+				&& Limits::IsAmount(Order.Bag.Grams) && Limits::IsAmount(Order.Bag.Safety)
 				&& Limits::IsMinute(Order.TextMinute) && Limits::IsMinute(Order.VisitMinute)
 				&& Limits::IsMinute(Order.LeaveMinute) && Limits::IsMinute(Order.KnockMinute)
 				&& Limits::IsCents(Order.AskPrice) && Limits::IsCents(Order.OfferPrice) && Limits::IsCents(Order.MiddlePrice);
