@@ -114,7 +114,7 @@ The folders in `Tests/Fixtures/` hold saves made by the first version of each pa
 | `PlayerVersion1` | A player's skills |
 | `GrowRoomVersion1` | A sick plant in a dirty closet |
 | `WeekVersion1` | A real save from the middle of a played week of version one, with every section version one writes |
-| `LaterVersion1` | Every system that came after: a plant with genes, gear, the stash, the bank, the case file, the crew and the road |
+| `LaterVersion1` | Every system that came after: a plant with genes, a scale that drifted, learned recipes, gear, the stash, cash bricks, the bank, the case file, the crew and the road |
 
 All but the played week are checked value by value. Version one's saves are also read and written again, and have to come out **byte for byte the same**: a later system may add a section, or a field that is left out while it holds nothing, but it can't change what version one saves.
 

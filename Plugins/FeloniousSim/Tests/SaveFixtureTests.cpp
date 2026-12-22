@@ -186,6 +186,9 @@ SIM_TEST("save fixtures: the save in LaterVersion1 loads with every value it was
 	Fronts.FrontTypes[0].Name = "Laundromat";
 	const std::vector<std::string> Hires = { "Nobody", "Hire1", "Hire2", "Hire3" };
 	const FRoadNames Road = { { "Bike", "UsedCar" }, { "Customer1", "Customer2" } };
+	SkillSim::FData Skills;
+	Skills.Sources.resize(1);
+	Skills.Sources[0].Name = "Hort_Water";
 
 	std::map<std::string, std::vector<std::string>> Got;
 	const auto Take = [&](const char* Name, std::uint16_t Kind, const char* Key, auto Value, auto&& Read)
@@ -197,6 +200,9 @@ SIM_TEST("save fixtures: the save in LaterVersion1 loads with every value it was
 		Got[Name] = bRead ? SimTest::InWords(Value) : std::vector<std::string>();
 	};
 	Take("Pot", Section::Plant, "Pot1", FPlantSave(), &ReadPlant);
+	Take("Scale", Section::Scale, "Scale1", FScaleSave(), &ReadScale);
+	Take("Bricks", Section::Bricks, "", CashSim::FBricks(), &ReadBricks);
+	Take("Player", Section::Player, "Player1", FPlayerSave(), [&Skills](const FSection& In, FPlayerSave& Out, std::string& Problem) { return ReadPlayer(In, Skills, Out, Problem); });
 	Take("Gear", Section::Gear, DemoHomeSaveKey, FHomeGearSave(), &ReadHomeGear);
 	Take("Stash", Section::Stash, FloorStashSaveKey, FStashSave(), &ReadStash);
 	Take("Bank", Section::Bank, "Player1", LaunderingSim::FMoney(), [&Fronts](const FSection& In, LaunderingSim::FMoney& Out, std::string& Problem)
