@@ -17,6 +17,7 @@
 #include "GeneticsData.h"
 #include "GrowRoomData.h"
 #include "HeatData.h"
+#include "NerveData.h"
 #include "RecipeLearningData.h"
 #include "SaveTestStorage.h"
 #include "SkillData.h"
@@ -96,6 +97,9 @@ namespace
 			const SimTest::FCashDataLoad CashLoad = SimTest::LoadCashData(Data, Preset, Version);
 			Keep(CashLoad.Problems);
 			Cash = CashLoad.Data;
+			const SimTest::FNerveDataLoad NerveLoad = SimTest::LoadNerveData(Data, Preset, Version);
+			Keep(NerveLoad.Problems);
+			Nerve = NerveLoad.Data;
 			const SimTest::FLearningData Learning = SimTest::LoadLearningData(Data);
 			Keep(Learning.Problems);
 			Lessons = Learning.In(Version);
@@ -129,6 +133,7 @@ namespace
 		std::vector<std::string> HeatLevels; // the names of their rows
 		StashSim::FData Stash;
 		CashSim::FData Cash;
+		NerveSim::FData Nerve;
 		CraftSim::FLessons Lessons;
 		SkillSim::FData Skills;
 		CraftSim::FRules CraftRules;
@@ -339,7 +344,9 @@ namespace
 				const CraftSim::FStep& Wanted = Row.Recipe.Steps[Step];
 				Values[Step] = Wanted.Target + (Dice.Share() - 0.5f) * 2.6f * Wanted.Window;
 			}
-			Out = CraftSim::Craft(Row.Recipe, Tables.CraftRules, SkillSim::CrafterFor(Skills, Tables.Skills, 1.f), Values, Row.Recipe.StepCount,
+			const float Steadiness = NerveSim::SteadinessAt(Nerve, Tables.Nerve, Economy.Minute);
+			Did["crafted with shaking hands"] += Steadiness < 1.f ? 1 : 0;
+			Out = CraftSim::Craft(Row.Recipe, Tables.CraftRules, SkillSim::CrafterFor(Skills, Tables.Skills, Steadiness), Values, Row.Recipe.StepCount,
 				OrderGrams, Row.Tool == "TrimKit" ? ShareOf("TrimKit") : 1.f);
 			Expect(Out.Finish >= 0.f && Out.Finish <= 1.f && Out.OutputAmount >= 0.f, Name + ": a finish from 0 to 1, and never less than nothing made");
 			for (int Input = 0; Input < CraftSim::MaxInputs; ++Input)
@@ -412,11 +419,21 @@ namespace
 			{
 				HeatSim::ResolveInspection(Heat, Tables.Heat, Dice.OneIn(5), Smell);
 			}
+			if (Report.Response == HeatSim::EResponse::PatrolSlowsDown)
+			{
+				NerveSim::Feel(Nerve, Tables.Nerve, "Heat.Patrol.Slowed", Economy.Minute);
+			}
 			if (Report.Response == HeatSim::EResponse::PoliceKnock)
 			{
+				NerveSim::Feel(Nerve, Tables.Nerve, "Heat.Knock.Police", Economy.Minute);
 				HeatSim::ResolveKnock(Heat, Tables.Heat, Dice.OneIn(2), false);
 			}
 			Remember(Report.Heat);
+			if (Hour == 2)
+			{
+				NerveSim::Sleep(Nerve, Tables.Nerve, Economy.Minute, Economy.Minute + 5 * EconomySim::MinutesPerHour); // a short night, every night
+			}
+			Remember(NerveSim::NerveAt(Nerve, Tables.Nerve, Economy.Minute));
 		}
 
 		// The closet's hour. Returns how much the plants smell.
@@ -745,6 +762,7 @@ namespace
 			{
 				// Police, or anyone else who goes through the room.
 				const auto Found = StashSim::Search(Stash, Tables.Stash, Economy.Minute, HandDice);
+				NerveSim::Feel(Nerve, Tables.Nerve, "Heat.Knock.Police", Economy.Minute);
 				if (Found.bFound)
 				{
 					CashOut += Found.Cash;
@@ -895,6 +913,9 @@ namespace
 			{
 				Expect(StashSim::UsedLiters(Stash, Tables.Stash) <= StashSim::SpotOf(Stash, Tables.Stash, Economy.Minute).SizeLiters + 0.001f, "the stash holds what it can hold" + When);
 			}
+			const float Rattled = NerveSim::NerveAt(Nerve, Tables.Nerve, Economy.Minute);
+			const float Steadiness = NerveSim::SteadinessAt(Nerve, Tables.Nerve, Economy.Minute);
+			Expect(Rattled >= 0.f && Rattled <= NerveSim::MaxNerve && Steadiness > 0.f && Steadiness <= 1.f, "Nerve is 0 to 100, and hands never stop working or get better than steady" + When);
 			for (const auto& [Item, Count] : Items)
 			{
 				Expect(Count >= 0.0, "never fewer than no " + Item + When);
@@ -914,7 +935,7 @@ namespace
 			Put(Section::Bricks, "", WriteBricks(JarBricks));
 			Put(Section::Heat, "Home", WriteHeat({ "Demo", Heat }, Tables.HeatLevels));
 			Put(Section::Stash, FloorStashSaveKey, WriteStash({ Stash, {} }));
-			Put(Section::Player, "Player1", WritePlayer({ Skills, Known }, Tables.Skills));
+			Put(Section::Player, "Player1", WritePlayer({ Skills, Known, Nerve }, Tables.Skills));
 			Put(Section::GrowRoom, DemoHomeSaveKey, WriteGrowRoom({ "Demo", Room }));
 			FHomeGearSave Home;
 			Home.Random = GearDice;
@@ -961,6 +982,7 @@ namespace
 			Skills = SkillSim::FSkills{};
 			Practices = SkillSim::FPractices{};
 			Known = CraftSim::FKnownRecipes{};
+			Nerve = NerveSim::FNerve{};
 			Room = PlantSim::FGrowRoom{};
 			Gear.clear();
 			GearDice = CraftSim::FRandom{};
@@ -1025,6 +1047,7 @@ namespace
 				const bool bRead = ReadPlayer(In, Tables.Skills, Player, Problem);
 				Skills = Player.Skills;
 				Known = Player.Recipes;
+				Nerve = Player.Nerve;
 				return bRead;
 			});
 			Read(Section::GrowRoom, DemoHomeSaveKey, [&](const FSection& In)
@@ -1107,6 +1130,7 @@ namespace
 		SkillSim::FSkills Skills;
 		SkillSim::FPractices Practices;
 		CraftSim::FKnownRecipes Known;
+		NerveSim::FNerve Nerve;
 		std::map<std::string, GearSim::FGear> Gear;
 		std::map<std::string, double> Items;
 		PlantSim::FGrowRoom Room;
@@ -1176,6 +1200,7 @@ SIM_TEST("every system of demo versions 2 to 5 at once, played badly and at rand
 		Happened(2, "moved cash");
 		Happened(2, "lost the stash");
 		Happened(2, "took the new look off the stash");
+		Happened(2, "crafted with shaking hands");
 		Happened(3, "banded a brick");
 		Happened(3, "moved a brick");
 		Happened(4, "seeded a plant");

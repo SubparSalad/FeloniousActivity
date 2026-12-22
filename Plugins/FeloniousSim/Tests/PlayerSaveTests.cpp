@@ -1,5 +1,5 @@
-// Automated tests for saving and loading a player's own state: their skills and the
-// recipes they learned (section 50, docs/progression.md). Run them with: bash Tools/test-sim.sh
+// Automated tests for saving and loading a player's own state: their skills, the
+// recipes they learned and their Nerve (section 50, docs/progression.md). Run them with: bash Tools/test-sim.sh
 //
 // What they check:
 //   - every skill and every one of today's repeat counts comes back exactly as it
@@ -8,9 +8,11 @@
 //     skill bit for bit like practice that never was, rust and lessons included;
 //   - skills and counts are saved by row name, so changed tables keep them right;
 //   - learned recipes stay learned, through every reload and past a table that lost their row;
+//   - a rattled player is just as rattled after a reload, and settles just the same;
 //   - damaged sections never load broken numbers, and newer ones are refused;
 //   - the save in Tests/Fixtures/PlayerVersion1 still loads (saves must never break).
 
+#include "NerveData.h"
 #include "RecipeLearningData.h"
 #include "SaveCoverageLists.h"
 #include "SaveTestStorage.h"
@@ -18,6 +20,7 @@
 #include "TestFramework.h"
 
 #include "Crafting/RecipeLearning.h"
+#include "Nerve/NerveModel.h"
 #include "Progression/SkillModel.h"
 #include "Saving/PlayerSaveSections.h"
 #include "Saving/SaveFields.h"
@@ -581,6 +584,70 @@ SIM_TEST("learned recipes: a player who learned none is saved in the same bytes 
 	Refused({ "", "FloorStash_Board", 100 }, "a recipe with no name");
 	Refused({ "Bag_Mylar", "Mylar_Plumber", -1 }, "a recipe learned before the game began");
 	Refused({ "Bag_Mylar", "Mylar_Plumber", std::numeric_limits<std::int64_t>::max() }, "a recipe learned at the end of time");
+}
+
+SIM_TEST("Nerve: closing the game after every close call, or never, leaves the player's hands just as shaky")
+{
+	const SkillSim::FData& Data = Standard();
+	const SimTest::FNerveDataLoad Nerve = SimTest::LoadNerveData(RepoRoot() + "/Data", "FullDemo", 2);
+	EXPECT_TRUE(Nerve.Problems.empty() && Nerve.Data.bEnabled, "demo version 2 has Nerve");
+	const auto Step = [&Nerve](FPlayerSave& Player, int Number, std::string& Log)
+	{
+		const NerveSim::FMinute Minute = Number * 25;
+		if (Number % 9 == 0)
+		{
+			NerveSim::Feel(Player.Nerve, Nerve.Data, Number % 2 == 0 ? "Heat.Patrol.Slowed" : "Heat.Knock.Police", Minute, 1.25f);
+		}
+		if (Number % 13 == 12)
+		{
+			NerveSim::Sleep(Player.Nerve, Nerve.Data, Minute, Minute + 95);
+		}
+		Log += SimTest::Num(NerveSim::NerveAt(Player.Nerve, Nerve.Data, Minute)) + " " + SimTest::Num(NerveSim::SteadinessAt(Player.Nerve, Nerve.Data, Minute));
+	};
+	const auto Reload = [&Data](const FPlayerSave& In, FPlayerSave& Out)
+	{
+		std::string Problem;
+		return ReadPlayer(WritePlayer(In, Data), Data, Out, Problem);
+	};
+	const std::string Different = SimTest::DiffersAfterReloads(FPlayerSave{}, 60, 1, Step, Reload);
+	EXPECT_TRUE(Different.empty(), Different);
+}
+
+SIM_TEST("Nerve: a calm player is saved in the same bytes as before there was any, and broken numbers are refused")
+{
+	const SkillSim::FData& Data = Standard();
+	FPlayerSave Calm;
+	Calm.Recipes = { { "Build_FloorStash", "FloorStash_Board", 100 } };
+	FPlayerSave Rattled = Calm;
+	Rattled.Nerve = { 15.f, 40.f, 960 };
+	const FSection Before = WritePlayer(Calm, Data);
+	const FSection After = WritePlayer(Rattled, Data);
+	EXPECT_GT(After.Payload.size(), Before.Payload.size(), "only a rattled player adds to the save");
+	FFieldWriter OnlySkills;
+	FFieldWriter Model;
+	WriteSkillsModel(Model, SkillSim::FSkills{}, Data);
+	OnlySkills.WriteObject(1, Model);
+	EXPECT_TRUE(WritePlayer(FPlayerSave{}, Data).Payload == OnlySkills.TakeBytes(), "nothing is added for a calm one");
+	FPlayerSave Back = Rattled;
+	std::string Problem;
+	EXPECT_TRUE(ReadPlayer(Before, Data, Back, Problem) && Back.Nerve == NerveSim::FNerve{}, "a save without it is a calm player");
+
+	const auto Refused = [&Data](const NerveSim::FNerve& Broken, const std::string& What)
+	{
+		FPlayerSave Player;
+		Player.Nerve = Broken;
+		FPlayerSave Out;
+		Out.Nerve = { 1.f, 2.f, 3 };
+		std::string Why;
+		EXPECT_TRUE(!ReadPlayer(WritePlayer(Player, Data), Data, Out, Why) && !Why.empty(), What + " is refused");
+		EXPECT_TRUE(Out.Nerve == (NerveSim::FNerve{ 1.f, 2.f, 3 }), What + ": nothing was changed");
+	};
+	Refused({ std::numeric_limits<float>::quiet_NaN(), 0.f, 0 }, "Nerve that isn't a number");
+	Refused({ 0.f, -5.f, 0 }, "a jolt below nothing");
+	Refused({ 100.5f, 0.f, 0 }, "Nerve past the most there is");
+	Refused({ 0.f, 100.5f, 0 }, "a jolt past the most there is");
+	Refused({ 0.f, 5.f, -1 }, "a jolt from before the game began");
+	Refused({ 0.f, 5.f, std::numeric_limits<std::int64_t>::max() }, "a jolt at the end of time");
 }
 
 SIM_TEST("damaged player bytes never crash the game or load broken numbers")

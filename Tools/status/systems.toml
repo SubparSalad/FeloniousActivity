@@ -329,6 +329,16 @@ tests = ["StashModelTests.cpp", "WholeGameTests.cpp"]
 art = ["SourceArt/Environment/Studio/SW_Floorboard_Pry_01.wav", "SourceArt/Environment/Studio/SM_Floorboard.glb", "SourceArt/Environment/Studio/SM_FloorHole.glb", "SourceArt/Environment/Studio/SM_PryBar.glb"]
 
 [[system]]
+name = "Shaky hands after a close call"
+about = "A patrol car or a knock rattles you, and trimming gets harder until it settles. Weighing never shakes."
+stage = "2"
+version = 2
+design = ["Plugins/FeloniousSim/README.md#how-nerve-works-in-short", "docs/mechanics/09-nerve.md", "private:crafting"]
+numbers = ["Data/Nerve"]
+code = ["Nerve"]
+tests = ["NerveModelTests.cpp"]
+
+[[system]]
 name = "Neighbors who talk, and buyers you can't trust"
 about = "Neighbors who notice, remember and warn you or report you, and new buyers who are each a bet."
 stage = "2"
@@ -466,7 +476,7 @@ coming = ["code", "art"]
 
 [[system]]
 name = "Hours, nerve and cover stories"
-about = "Time runs short, close calls rattle your hands, and every lie is something you have to look after."
+about = "Time runs short, more things rattle you or calm you down, and every lie is something you have to look after."
 stage = "3"
 version = 5
 design = ["docs/mechanics/08-hours-in-the-day.md", "docs/mechanics/09-nerve.md", "docs/mechanics/10-lies-are-inventory.md"]
@@ -597,8 +607,9 @@ next = "Part 1 of the checklist is free and can be done now"
 name = "Other languages"
 about = "Every line is stored so it can be translated later."
 stage = "4"
-design = ["docs/translation.md", "docs/translation"]
-tests = ["Tools/tests/test_stretch_text.py", "Tools/tests/test_draw_screens.py", "Tools/tests/test_check_text.py"]
+design = ["docs/translation.md"]
+numbers = ["Tools/check-text.py", "Tools/draw-screens.py"]
+content = ["docs/translation/german-machine-draft.csv"]
 coming = ["content"]
 next = "Play the game with stretched text in week 23. Translating waits until the lines stop changing"
 
