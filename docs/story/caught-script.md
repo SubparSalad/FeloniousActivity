@@ -3127,7 +3127,7 @@ The rest are these.
 | `Custody.Served.County` | the last morning of a county stay |
 | `Custody.Broken` | too many rules broken on a program or probation, so county after all. Not when a new arrest ended it |
 | `Custody.Fine.Call` | part of a fine is late |
-| `Custody.FineCollected` | a late part of a fine is taken out of the jar |
+| `Custody.FineCollected` | a late part of a fine is taken from the bank or the jar |
 | `Custody.CourtCosts` | a case has ended, a dropped one too, and the court costs are owed |
 | `Custody.BondOwed` | a case has ended with some of the bondsman's fee still to pay |
 | `Custody.Fine.Paid` | the last part of a fine is in |

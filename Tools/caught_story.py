@@ -24,6 +24,7 @@ CAST, SCENES, LINES = check_data.CAUGHT_CAST, check_data.CAUGHT_SCENES, check_da
 SPOTS, WORK, PEOPLE, STORY = "Custody/DT_WeakSpots.csv", "Custody/DT_DefenseWork.csv", "Story/DT_Characters.csv", "Story/DT_StoryScenes.csv"
 CALLS, WEEK, LADDER = "Custody/DT_PhoneCalls.csv", "Custody/DT_CustodyEvents.csv", "Custody/DT_SentenceLadder.csv"
 STAGE = "Stage2"            # the stage this is all built in: its rows need their lines, and later stages' can wait
+WRITTEN_TO = "Stage3"       # and the last stage anything is written for: Mom and Plumber
 SAME = ("Release", "Build", "bOnce")     # what every row of one scene has in common
 
 # Events named after a row of a table: the start of the event, and the table. Each stage 2 row needs a scene.
@@ -93,7 +94,7 @@ MOMENTS = {
     "Custody.Served.County": "the last morning of a county stay",
     "Custody.Broken": "too many rules broken on a program or probation, so county after all. Not when a new arrest ended it",
     "Custody.Fine.Call": "part of a fine is late",
-    "Custody.FineCollected": "a late part of a fine is taken out of the jar",
+    "Custody.FineCollected": "a late part of a fine is taken from the bank or the jar",
     "Custody.CourtCosts": "a case has ended, a dropped one too, and the court costs are owed",
     "Custody.BondOwed": "a case has ended with some of the bondsman's fee still to pay",
     "Custody.Fine.Paid": "the last part of a fine is in",
@@ -253,7 +254,7 @@ def lines_needed() -> list[tuple[str, str, str, str, str]]:
                 needed.append((who, f"Found_{kind}{ending}", "Text" if who == "Investigator" else "Thought", "Smallest", "what the work on it turned up"))
                 needed.append(("Defender", f"Ruling_{kind}{ending}", "Call", "Smallest", "how the judge ruled on it"))
     for who, row in rows_of(CALLS).items():
-        if there(row):
+        if row["WhatTheySay"] and order(row["Release"]) <= order(WRITTEN_TO):
             speaker = "Defender" if who == "PublicDefender" else who
             needed.append((speaker, "MailFrom", "Note", "Full", "the letter in county, from whoever the one call was to"))
     return needed
