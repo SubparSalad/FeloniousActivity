@@ -162,12 +162,12 @@ namespace
 	}
 
 	// -----------------------------------------------------------------------
-	// A demo run: a real plant grows in the closet, its smell leaks into the
-	// hallway, and the regulars come to the door.
+	// A demo run: real plants grow in the closet one after another, their smell
+	// leaks into the hallway, and the regulars come to the door.
 
 	struct FDemoSetup
 	{
-		const char* Strain = "ShortNotice";
+		const char* Strain = "ShortNotice"; // every grow after the starter seed, which is always Short Notice
 		bool bCarbonFilter = false;
 		int UndercoverSales = 0; // sales to the undercover buyer: on his first day, then three days later
 		int Days = 14;           // the full demo is 14 days
@@ -184,13 +184,15 @@ namespace
 		std::vector<FKnock> Visitors;
 	};
 
-	// Grows the plant once and lists what each hour of the run brings. Heat
-	// itself is played separately, so many random seeds can share one grow.
+	// Plays the growing once and lists what each hour of the run brings. Heat
+	// itself is played separately, so many random seeds can share one plan.
 	std::vector<FDemoHour> PlanDemo(const FDemoSetup& Setup)
 	{
-		const PlantSim::FStrain& Strain = Plants().Strain(Setup.Strain);
 		const PlantSim::FRules& Rules = Plants().RulesRow("Demo");
-		EXPECT_TRUE(Plants().Strains.count(Setup.Strain) == 1, std::string("strain row missing: ") + Setup.Strain);
+		for (const char* Row : { "ShortNotice", Setup.Strain })
+		{
+			EXPECT_TRUE(Plants().Strains.count(Row) == 1, std::string("strain row missing: ") + Row);
+		}
 		const PlantSim::FLamp Lamp{ Gear("Lamp_SP100", "LightOutput"), Gear("Lamp_SP100", "BestDistanceCm"), Gear("Lamp_SP100", "BurnDistanceCm") };
 		const float Closet = Gear("ClosetSpot", "SmellReductionPercent");
 		const float Filter = Gear("Exhaust_FilterKit", "SmellReductionPercent");
@@ -222,9 +224,10 @@ namespace
 		}
 
 		std::vector<FDemoHour> Plan;
+		const PlantSim::FStrain* Strain = &Plants().Strain("ShortNotice");
 		PlantSim::FPlant Plant = PlantSim::NewPlant(Rules);
-		PlantSim::FBatch Batch;
-		bool bGrowing = true;
+		PlantSim::FBatch Batch; // the last harvest; the one before it is sold by the time the next is cut
+		int ReplantDay = 0;     // the pot is empty until this morning, or 0 while a plant is in it
 		bool bHarvested = false;
 		bool bJarred = false;
 		bool bShortDays = false;
@@ -232,33 +235,14 @@ namespace
 		{
 			const int Hour = HourOfDay(Minute);
 			FDemoHour This;
-			if (bGrowing)
+			if (ReplantDay != 0 && DayOf(Minute) >= ReplantDay && Hour >= 7)
 			{
-				if (Plant.Water < 0.35f)
-				{
-					PlantSim::Water(Plant, Rules, 0.8f);
-				}
-				if (Plant.Stage != PlantSim::EStage::Seed && Plant.Feed < 0.35f)
-				{
-					PlantSim::Feed(Plant, 0.3f);
-				}
-				if (Strain.FloweringType == PlantSim::EFloweringType::Photoperiod && Plant.Stage == PlantSim::EStage::Vegetative
-					&& Plant.StageHours >= Strain.VegDays * PlantSim::HoursPerDay)
-				{
-					bShortDays = true;
-				}
-				// The lamp comes on at 6 and runs 18 hours, or 12 once flowering is triggered.
-				const bool bLampOn = (Hour + HoursPerDay - 6) % HoursPerDay < (bShortDays ? 12 : 18);
-				PlantSim::AdvanceGameHour(Plant, Strain, Rules, PlantSim::LightAtCanopy(Lamp, bLampOn, Lamp.BestDistanceCm));
-				const float Barriers[] = { Closet, Filter };
-				This.Smell += SmellReachingHallway(PlantSim::SmellOf(Plant, Strain, Rules), Barriers, Setup.bCarbonFilter ? 2 : 1);
-				if (Plant.Stage == PlantSim::EStage::Ripe)
-				{
-					bHarvested = PlantSim::Harvest(Plant, Strain, Rules, Rules.DefaultTrimQuality, Batch);
-					bGrowing = !bHarvested;
-				}
+				Strain = &Plants().Strain(Setup.Strain);
+				Plant = PlantSim::NewPlant(Rules);
+				ReplantDay = 0;
+				bShortDays = false;
 			}
-			else if (bHarvested)
+			if (bHarvested)
 			{
 				// The buds dry in the closet, then go into jars.
 				PlantSim::AdvanceBatchGameHour(Batch, Rules, 1.f);
@@ -278,6 +262,34 @@ namespace
 					Barriers[Count++] = Jar;
 				}
 				This.Smell += SmellReachingHallway(PlantSim::SmellOf(Batch, Rules), Barriers, Count);
+			}
+			if (ReplantDay == 0)
+			{
+				if (Plant.Water < 0.35f)
+				{
+					PlantSim::Water(Plant, Rules, 0.8f);
+				}
+				if (Plant.Stage != PlantSim::EStage::Seed && Plant.Feed < 0.35f)
+				{
+					PlantSim::Feed(Plant, 0.3f);
+				}
+				if (Strain->FloweringType == PlantSim::EFloweringType::Photoperiod && Plant.Stage == PlantSim::EStage::Vegetative
+					&& Plant.StageHours >= Strain->VegDays * PlantSim::HoursPerDay)
+				{
+					bShortDays = true;
+				}
+				// The lamp comes on at 6 and runs 18 hours, or 12 once flowering is triggered.
+				const bool bLampOn = (Hour + HoursPerDay - 6) % HoursPerDay < (bShortDays ? 12 : 18);
+				PlantSim::AdvanceGameHour(Plant, *Strain, Rules, PlantSim::LightAtCanopy(Lamp, bLampOn, Lamp.BestDistanceCm));
+				const float Barriers[] = { Closet, Filter };
+				This.Smell += SmellReachingHallway(PlantSim::SmellOf(Plant, *Strain, Rules), Barriers, Setup.bCarbonFilter ? 2 : 1);
+				if (Plant.Stage == PlantSim::EStage::Ripe && PlantSim::Harvest(Plant, *Strain, Rules, Rules.DefaultTrimQuality, Batch))
+				{
+					// Plumber offers the next seed the morning after, so the pot is replanted then.
+					bHarvested = true;
+					bJarred = false;
+					ReplantDay = DayOf(Minute) + 1;
+				}
 			}
 			const auto Found = Visits.find({ DayOf(Minute), Hour });
 			if (Found != Visits.end())
@@ -874,9 +886,11 @@ SIM_TEST("the day's log: heat at wake-up, what each event added, visitors and cl
 }
 
 // ---------------------------------------------------------------------------
-// Demo runs: real plants, real customers, 14 days
+// Demo runs: real plants, real customers, 14 days. The starter seed grows first, then
+// whatever strain the run picks, as in the game: Plumber only sells the other strains
+// the morning after the first harvest.
 
-SIM_TEST("demo run: an unfiltered Rent Party grow gets people talking and an inspection notice, but no patrol")
+SIM_TEST("demo run: an unfiltered Rent Party second grow gets people talking, but no patrol")
 {
 	FDemoSetup Setup;
 	Setup.Strain = "RentParty";
@@ -884,7 +898,6 @@ SIM_TEST("demo run: an unfiltered Rent Party grow gets people talking and an ins
 	std::printf("    Rent Party, no filter: peak heat %.1f\n", Result.Peak);
 	EXPECT_GE(Result.Peak, MinHeatOf("Talked"), "peak heat");
 	EXPECT_LT(Result.Peak, MinHeatOf("Watched"), "peak heat");
-	EXPECT_TRUE(CountOf(Result, EResponse::InspectionNotice) == 1, "one inspection notice");
 	EXPECT_TRUE(CountOf(Result, EResponse::PatrolSlowsDown) == 0 && CountOf(Result, EResponse::PoliceKnock) == 0, "no patrol, no knock");
 	EHeatEvent Top[1];
 	EXPECT_TRUE(TopCauses(Result.AtPeak, Top, 1) == 1 && Top[0] == EHeatEvent::SmellLeak, "the smell is what gave it away");
@@ -1086,23 +1099,29 @@ SIM_TEST("demo run: the inspection measures the grow: an unfiltered Rent Party i
 	EXPECT_LT(WithFilter, Limit * 0.67f, "with the fan and carbon filter it passes with room to spare");
 }
 
-SIM_TEST("demo run: an unfiltered Rent Party gets inspected two days after the notice; a shut closet passes, an open one brings patrols")
+SIM_TEST("demo run: one undercover sale brings the inspector while the second grow flowers: the filter passes, an unfiltered Rent Party fails, an open closet is worse")
 {
 	FDemoSetup Setup;
 	Setup.Strain = "RentParty";
+	Setup.UndercoverSales = 1;
 	const std::vector<FDemoHour> Plan = PlanDemo(Setup);
 	const FDemoResult Hidden = PlayDemo(Plan, 1);
 	FDemoPlay Careless;
 	Careless.bGrowInSightAtInspection = true;
 	const FDemoResult Seen = PlayDemo(Plan, 1, Careless);
-	std::printf("    inspection on day %d, smell %.2f: closet shut, heat %.1f after; closet open, heat %.1f after\n",
-		Hidden.InspectionDay, Hidden.InspectionSmell, Hidden.HeatAfterInspection, Seen.HeatAfterInspection);
-	EXPECT_TRUE(Hidden.bInspected && Seen.bInspected, "the inspection comes within the 14-day demo");
-	EXPECT_TRUE(Hidden.Inspection == EInspectionResult::Passed, "the buds are drying by then, so a shut closet passes");
-	EXPECT_TRUE(Hidden.HighestLevelAfterInspection < LevelNamed("Watched"), "and patrols never start");
+	Setup.bCarbonFilter = true;
+	const FDemoResult Filtered = PlayDemo(Setup);
+	std::printf("    inspection on day %d: with the filter, smell %.2f and heat %.1f after; without, smell %.2f and heat %.1f; closet open, heat %.1f\n",
+		Hidden.InspectionDay, Filtered.InspectionSmell, Filtered.HeatAfterInspection, Hidden.InspectionSmell, Hidden.HeatAfterInspection,
+		Seen.HeatAfterInspection);
+	EXPECT_TRUE(Hidden.bInspected && Seen.bInspected && Filtered.bInspected, "the inspection comes within the 14-day demo");
+	EXPECT_TRUE(Filtered.Inspection == EInspectionResult::Passed, "the filter passes");
+	EXPECT_TRUE(Filtered.HighestLevelAfterInspection < LevelNamed("Watched"), "and patrols never start");
+	EXPECT_TRUE(Hidden.Inspection == EInspectionResult::Failed, "without it the inspector smells the grow through a shut closet");
+	EXPECT_TRUE(Hidden.HighestLevelAfterInspection == LevelNamed("Watched"), "which brings patrols, but not the police at the door");
 	EXPECT_TRUE(Seen.Inspection == EInspectionResult::GrowSeen, "an open closet is found");
-	EXPECT_TRUE(Seen.HighestLevelAfterInspection >= LevelNamed("Watched"), "and the inspector's report brings patrols");
-	EXPECT_TRUE(Seen.HighestLevelAfterInspection < LevelNamed("Knock"), "but not the police at the door: it's one warning");
+	EXPECT_TRUE(Seen.HighestLevelAfterInspection >= LevelNamed("Knock"), "a sale to a stranger, a smell and an open closet together bring the police");
+	EXPECT_TRUE(Seen.HighestLevelAfterInspection < LevelNamed("Raided"), "but not a raid");
 }
 
 SIM_TEST("a police knock: staying quiet changes nothing, a clean door cuts heat evenly, anything in sight ends the run")
@@ -1142,7 +1161,7 @@ SIM_TEST("a police knock: staying quiet changes nothing, a clean door cuts heat 
 		"from the middle of Police at the door, a clean door brings heat below the knock level");
 }
 
-SIM_TEST("demo run: stacked mistakes: the police knock once at most, a clean door takes the heat down a level, and an open closet ends the run")
+SIM_TEST("demo run: stacked mistakes: a clean door ends the knocks, staying quiet can bring them back, and an open closet ends the run")
 {
 	FDemoSetup Setup;
 	Setup.Strain = "RentParty";
@@ -1153,7 +1172,9 @@ SIM_TEST("demo run: stacked mistakes: the police knock once at most, a clean doo
 	FDemoPlay Sloppy;
 	Sloppy.bAnythingInSightAtKnock = true;
 	int RunsKnocked = 0;
-	int MostKnocks = 0;
+	int MostKnocksClean = 0;
+	int MostKnocksQuiet = 0;
+	int QuietRunsKnockedAgain = 0;
 	int CaughtAtFirstKnock = 0;
 	int CleanHoursAtKnock = 0;
 	int QuietHoursAtKnock = 0;
@@ -1164,7 +1185,9 @@ SIM_TEST("demo run: stacked mistakes: the police knock once at most, a clean doo
 		const FDemoResult Caught = PlayDemo(Plan, Seed, Sloppy);
 		EXPECT_TRUE(Clean.FirstKnockDay == Ignored.FirstKnockDay && Clean.FirstKnockDay == Caught.FirstKnockDay,
 			"the first knock comes on the same day whatever is done about it");
-		MostKnocks = std::max({ MostKnocks, Clean.Knocks, Ignored.Knocks });
+		MostKnocksClean = std::max(MostKnocksClean, Clean.Knocks);
+		MostKnocksQuiet = std::max(MostKnocksQuiet, Ignored.Knocks);
+		QuietRunsKnockedAgain += Ignored.Knocks > 1 ? 1 : 0;
 		CleanHoursAtKnock += Clean.HoursAtKnockLevelAfterKnock;
 		QuietHoursAtKnock += Ignored.HoursAtKnockLevelAfterKnock;
 		if (Clean.Knocks > 0)
@@ -1174,10 +1197,12 @@ SIM_TEST("demo run: stacked mistakes: the police knock once at most, a clean doo
 			EXPECT_TRUE(Clean.HoursAtKnockLevelAfterKnock == 0, "after a clean door, heat is below the knock level for the rest of the run");
 		}
 	}
-	std::printf("    %d of 500 runs get a knock, at most %d per run; hours still at the knock level afterwards: %d after a clean door, %d after staying quiet\n",
-		RunsKnocked, MostKnocks, CleanHoursAtKnock, QuietHoursAtKnock);
+	std::printf("    %d of 500 runs get a knock; hours still at the knock level afterwards: %d after a clean door, %d after staying quiet, which brings a second knock in %d runs\n",
+		RunsKnocked, CleanHoursAtKnock, QuietHoursAtKnock, QuietRunsKnockedAgain);
 	EXPECT_TRUE(RunsKnocked > 0, "the police come in some runs");
-	EXPECT_TRUE(MostKnocks == 1, "heat isn't at the knock level long enough in 14 days for a second knock");
+	EXPECT_TRUE(MostKnocksClean == 1, "a clean door is the end of it");
+	EXPECT_TRUE(MostKnocksQuiet <= 2, "14 days are too short for a third knock, even for someone who never opens");
+	EXPECT_TRUE(QuietRunsKnockedAgain < RunsKnocked, "staying quiet is a gamble, not a sure second knock");
 	EXPECT_TRUE(CaughtAtFirstKnock == RunsKnocked, "an open closet at the knock ends every one of those runs that day");
 	EXPECT_GT(static_cast<float>(QuietHoursAtKnock), 0.f, "staying quiet leaves heat at the knock level for a while");
 }

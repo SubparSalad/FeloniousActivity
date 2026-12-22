@@ -64,6 +64,7 @@ Months 9 to 15, with demo version 2.
 | [Heat: what gives you away](../Plugins/FeloniousSim/README.md#how-heat-works-in-short) | ✅ | ✅ | ✅ | ✅ |  | Prepared, waiting for its stage |
 | [The neighbor, the landlord and police at the door](people-at-the-door.md#what-each-demo-version-needs) | ✅ | ✅ | ✅ | ✅ |  | Prepared, waiting for its stage |
 | [Smell, hiding and the search](mechanics/02-smell-as-air.md) | ✅ | ⬜ | ⬜ |  |  | Claude can prepare its numbers and its code |
+| [The stash under the floor](../Plugins/FeloniousSim/README.md#how-the-stash-works-in-short) | ✅ | ✅ | ✅ |  |  | Prepared, waiting for its stage |
 | [Neighbors who talk, and buyers you can't trust](mechanics/03-the-grapevine.md) | ✅ | ⬜ | ⬜ |  |  | Claude can prepare its numbers and its code |
 | [The case police build](../Plugins/FeloniousSim/README.md#how-the-case-file-works-in-short) | ✅ | ✅ | ✅ |  |  | Prepared, waiting for its stage |
 | [After the arrest](after-the-arrest.md) | ✅ | ✅ | ⬜ |  |  | Claude can prepare its code |
@@ -176,6 +177,7 @@ Nothing is held up by these: the designs already follow the suggested answers. T
   - Rent after a stay is one week
 - [The one-room demo's story](story/demo-story.md#decisions-for-the-director)
   - The fronted ounce
+  - Is the ending too long?
   - Tobes
 
 ### Before stage 3
