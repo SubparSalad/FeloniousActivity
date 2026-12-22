@@ -6,7 +6,7 @@
 #   4. No secret files (.env, *.pem, *.key).
 #   5. Every cell of the data tables under Data/ fits its column, its links and the design
 #      rules (Tools/check-data.py). If one doesn't, the checks that play with those numbers
-#      wait (6, 7, 9, 10, 12 and 16): they would trip over the same mistake.
+#      wait (6, 7, 9, 10, 12, 16 and 18): they would trip over the same mistake.
 #   6. The progression climb still meets its pacing targets (Tools/pacing.py --check).
 #   7. Getting caught stays fair: no arrest is a dead end (Tools/caught.py --check).
 #   8. The docs match the repository: links, file names and test counts (Tools/check-docs.py).
@@ -22,7 +22,9 @@
 #   16. The dialogue holds together, and the script made from it is up to date (Tools/story.py check).
 #   17. Every page uses the same colors, words can be read on them, and each font has its license
 #       (Tools/make-style-sheet.py --check).
-# Checks 1 to 4 look at the last commit (HEAD); checks 5 to 17 read the files in the folder.
+#   18. Running a front business still keeps its design rules (Tools/fronts.py --check).
+#       It plays the game's own money code, so it's skipped where there is no C++ compiler.
+# Checks 1 to 4 look at the last commit (HEAD); checks 5 to 18 read the files in the folder.
 # Run it before pushing: bash Tools/check-repo.sh
 # GitHub runs it on every push and pull request.
 
@@ -115,6 +117,10 @@ if [[ -d Data ]]; then
       if ! python3 Tools/products.py --check; then
         problems=$((problems + 1))
       fi
+      # 18. Twelve weeks of owning the laundromat (docs/fronts.md).
+      if ! python3 Tools/fronts.py --check; then
+        problems=$((problems + 1))
+      fi
       # 10. Everything a player reads can be translated later (docs/translation.md).
       if ! python3 Tools/check-text.py; then
         problems=$((problems + 1))
@@ -164,4 +170,4 @@ if [[ $problems -gt 0 ]]; then
   exit 1
 fi
 
-echo "  ✓ All clean: big files are in Git LFS, no generated folders or secrets are committed, and the data tables, dialogue, pacing, arrests, rivals, products, Unreal code, docs, versions, status and colors check out."
+echo "  ✓ All clean: big files are in Git LFS, no generated folders or secrets are committed, and the data tables, dialogue, pacing, arrests, rivals, products, fronts, Unreal code, docs, versions, status and colors check out."

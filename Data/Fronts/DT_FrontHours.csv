@@ -1,0 +1,25 @@
+Name,Release,FrontType,Hour,MondayPercent,TuesdayPercent,WednesdayPercent,ThursdayPercent,FridayPercent,SaturdayPercent,SundayPercent,Notes
+Laundromat_00,Stage3,Laundromat,0,0.03,0.03,0.03,0.03,0.03,0.03,0.03,
+Laundromat_01,Stage3,Laundromat,1,0.02,0.02,0.02,0.02,0.02,0.02,0.02,
+Laundromat_02,Stage3,Laundromat,2,0.02,0.02,0.02,0.02,0.02,0.02,0.02,
+Laundromat_03,Stage3,Laundromat,3,0.02,0.02,0.02,0.02,0.02,0.02,0.02,
+Laundromat_04,Stage3,Laundromat,4,0.03,0.03,0.03,0.03,0.03,0.03,0.03,
+Laundromat_05,Stage3,Laundromat,5,0.05,0.05,0.05,0.05,0.05,0.03,0.03,
+Laundromat_06,Stage3,Laundromat,6,0.15,0.15,0.15,0.15,0.15,0.1,0.1,"The early birds."
+Laundromat_07,Stage3,Laundromat,7,0.48,0.44,0.44,0.48,0.56,0.57,0.63,"Doors open. Night shifts coming home."
+Laundromat_08,Stage3,Laundromat,8,0.6,0.55,0.55,0.6,0.7,1.14,1.26,
+Laundromat_09,Stage3,Laundromat,9,0.6,0.55,0.55,0.6,0.7,1.71,1.89,
+Laundromat_10,Stage3,Laundromat,10,0.6,0.55,0.55,0.6,0.7,2.09,2.31,"The busiest hour of a weekend, with 11."
+Laundromat_11,Stage3,Laundromat,11,0.6,0.55,0.55,0.6,0.7,2.09,2.31,
+Laundromat_12,Stage3,Laundromat,12,0.72,0.66,0.66,0.72,0.84,1.9,2.1,
+Laundromat_13,Stage3,Laundromat,13,0.72,0.66,0.66,0.72,0.84,1.9,2.1,
+Laundromat_14,Stage3,Laundromat,14,0.6,0.55,0.55,0.6,0.7,1.71,1.89,
+Laundromat_15,Stage3,Laundromat,15,0.72,0.66,0.66,0.72,0.84,1.52,1.68,
+Laundromat_16,Stage3,Laundromat,16,0.96,0.88,0.88,0.96,1.12,1.33,1.47,
+Laundromat_17,Stage3,Laundromat,17,1.32,1.21,1.21,1.32,1.54,1.14,1.26,"Work lets out."
+Laundromat_18,Stage3,Laundromat,18,1.56,1.43,1.43,1.56,1.82,0.95,1.05,"The busiest hour of a weekday."
+Laundromat_19,Stage3,Laundromat,19,1.44,1.32,1.32,1.44,1.68,0.57,0.63,
+Laundromat_20,Stage3,Laundromat,20,1.08,0.99,0.99,1.08,1.26,0.38,0.42,
+Laundromat_21,Stage3,Laundromat,21,0.15,0.15,0.15,0.15,0.3,0.3,0.2,"The door is shut from here to 7. These rows are what late opening would add."
+Laundromat_22,Stage3,Laundromat,22,0.1,0.1,0.1,0.1,0.25,0.25,0.1,
+Laundromat_23,Stage3,Laundromat,23,0.05,0.05,0.05,0.05,0.2,0.2,0.05,
