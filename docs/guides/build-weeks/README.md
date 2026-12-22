@@ -39,7 +39,7 @@ Every week has the same parts:
 6. **Done when.** The test from the [demo plan](../../one-room-demo.md), as a checklist, with the two-player test and the network check below wherever anything is networked.
 7. **Commits**, in the project's format.
 
-Two plans sit behind every week, and the weeks follow them: the [screen design](../../ui/README.md) for every widget, key and caption, and the [multiplayer plan](../../multiplayer.md) for what the server keeps and what each player gets. When a week and those plans disagree, the plans win: tell Claude, and fix the week in the same pull request.
+Two plans sit behind every week, and the weeks follow them: the [screen design](../../ui/README.md) for every widget, key and caption, and the [multiplayer plan](../../multiplayer.md) for what the server keeps and what each player gets. For the screens, [Demo screens](../demo-screens/README.md) lists every piece to place, with each click spelled out. When a week and those plans disagree, the plans win: tell Claude, and fix the week in the same pull request.
 
 Two more pages add detail the weeks don't spell out in full. The [studio layout](../../level/studio-layout.md) has the measured place of every prop, and the [first ten minutes](../../first-ten-minutes.md#what-this-adds-to-the-build-order) lists what each feature needs so a new player can teach themselves the game, such as the soil that goes in before the seed, refilling the can at the sink, and the knock that repeats. Read your feature's row there before you start its week.
 
@@ -98,6 +98,7 @@ The weeks build on each other, so they use the same names throughout. Where the 
 | The game state | `BP_GameState` in `Core/`. It holds the clock and, from week 14, the economy | Week 1 |
 | The shared event list | **Post Game Event** and **On Game Event**, on the game event subsystem | Week 1 |
 | Things you can use | The Blueprint Interface `BPI_Usable` in `Interaction/`: **Get Use Prompt**, which every PC can ask, and **On Used**, which only the server runs. Its actions are `Interact`, `HoldInteract`, `UseHeld`, `HoldUse`, `AdjustUp` and `AdjustDown` | Weeks 2 and 3 |
+| The player controller | `BP_PlayerController` in `Core/`: one player's keys, cursor and screens. Use your project's own name if it has one already | [Shared pieces](../demo-screens/shared-pieces.md#part-2-your-player-controller), week 3 |
 | The HUD | `WBP_HUD`, with `WBP_InteractPrompt` and `WBP_Captions`, in `UI/` | Week 3 |
 | The clock | The **Game Clock** component on `BP_GameState` | Week 4 |
 | The pot and plant | `BP_Plant` in `Growing/`, with the plugin's **Plant Growth** component | Weeks 5 and 6 |

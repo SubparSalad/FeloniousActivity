@@ -14,6 +14,7 @@ Changes collect under **Unreleased** until a build is made. Then that heading be
 
 ### Added
 
+- Guides for building version one's 12 screens (`docs/guides/demo-screens/`): Unreal's widget editor from zero, the text and buttons every screen shares, then each screen piece by piece with names, sizes and colors, planned so nothing is cut off at the largest text size or on a Steam Deck. Not tried in Unreal yet.
 - Gray-box models for the small things in the first ten minutes: the starter kit box, soil bag, seed packet and empty pot, a tap with running water and a puddle, the welcome note, the light switch, the outlet with the lamp's plug, the ceiling bulb, the pile of trimmed leaves, the box of baggies, and the stash jar with buds that fill it. Each has its place in the studio layout. The front door's chain track is now on the room side, so if you already imported `SM_FrontDoor`, reimport it.
 - Twenty icons for version one's screens, not in the game yet: the phone's Texts and Price apps, the mouse buttons on prompts, the scale's three grab sizes, rent day in the week's dots, and the arrows and marks around them. Each can be told apart by its shape alone, without color and at Steam Deck size (`docs/ui/icons.md`).
 - The save keeps each player's skills too, ready for demo version 4: every skill's practice, lessons and last day of use, and how many times each chore already counted today, so quitting and reloading can't make the same chore count from full again. In co-op, each player's skills are saved separately inside the host's run (not in the game yet).
