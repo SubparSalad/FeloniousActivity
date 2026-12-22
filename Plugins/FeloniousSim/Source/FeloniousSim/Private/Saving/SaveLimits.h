@@ -36,4 +36,7 @@ namespace SaveSim::Limits
 
 	// The same, and not below zero.
 	inline bool IsAmount(double Value) { return IsNumber(Value) && Value >= 0.0; }
+
+	// Cents kept as a number with a fraction, such as a price per gram: as many as cash may be.
+	inline bool IsCentsNumber(double Value) { return std::isfinite(Value) && Value >= 0.0 && Value <= static_cast<double>(HighestCents); }
 }

@@ -132,7 +132,7 @@ namespace SaveSim
 			One.ReadInt64(RegularField::SickMinute, Regular.SickMinute);
 			One.ReadInt32(RegularField::WellDay, Regular.WellDay);
 			if (!std::isfinite(Regular.Trust) || Regular.Trust < 0.0 || Regular.Trust > 100.0
-				|| !Limits::IsAmount(Regular.LastPaidPerGram)
+				|| !Limits::IsCentsNumber(Regular.LastPaidPerGram)
 				|| Grade < 0 || Grade > HighestGrade || !Limits::IsCents(Regular.Owed) || !Limits::IsDay(Regular.IntroducedDay)
 				|| !Limits::IsMinute(Regular.SickMinute) || !Limits::IsDay(Regular.WellDay))
 			{
@@ -155,7 +155,9 @@ namespace SaveSim
 				Item.ReadFloat(MemoryField::Detail, Memory.Detail);
 				Item.ReadInt32(MemoryField::LastSaidInTextDay, Memory.LastSaidInTextDay);
 				Item.ReadInt32(MemoryField::LastSaidAtDoorDay, Memory.LastSaidAtDoorDay);
-				if (!Limits::IsAmount(Memory.Strength) || !Limits::IsNumber(Memory.Detail) || !Limits::IsMinute(Memory.Minute)
+				// What a memory is about can be a price or a debt, in cents.
+				const bool bDetail = Limits::IsNumber(Memory.Detail) || Limits::IsCentsNumber(Memory.Detail);
+				if (!Limits::IsAmount(Memory.Strength) || !bDetail || !Limits::IsMinute(Memory.Minute)
 					|| !Limits::IsDay(Memory.LastSaidInTextDay) || !Limits::IsDay(Memory.LastSaidAtDoorDay))
 				{
 					OutProblem = Damaged;
