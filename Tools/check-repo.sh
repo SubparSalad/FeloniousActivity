@@ -10,7 +10,11 @@
 #   8. The docs match the repository: links, file names and test counts (Tools/check-docs.py).
 #   9. The rival crews still keep their design rules (Tools/turf.py --check).
 #   10. Everything a player reads can be translated later (Tools/check-text.py).
-# Checks 1 to 4 look at the last commit (HEAD); checks 5 to 10 read the files in the folder.
+#   11. The data tables fit the C++ structs Unreal reads them with (Tools/check-structs.py).
+#   12. The invented products still keep their design rules (Tools/products.py --check).
+#   13. The C++ that talks to Unreal follows Unreal's header rules (Tools/check-unreal.py --rules).
+#       The full check, which also compiles it, runs on GitHub.
+# Checks 1 to 4 look at the last commit (HEAD); checks 5 to 13 read the files in the folder.
 # Run it before pushing: bash Tools/check-repo.sh
 # GitHub runs it on every push and pull request.
 
@@ -98,13 +102,26 @@ if [[ -d Data ]]; then
     if [[ -f Data/Rivals/DT_RivalCrews.csv ]] && ! python3 Tools/turf.py --check; then
       problems=$((problems + 1))
     fi
+    # 12. Every invented product on one ruler, and the fake beside the real one (docs/products.md).
+    if [[ -f Data/Products/DT_Products.csv ]] && ! python3 Tools/products.py --check; then
+      problems=$((problems + 1))
+    fi
     # 10. Everything a player reads can be translated later (docs/translation.md).
     if ! python3 Tools/check-text.py; then
+      problems=$((problems + 1))
+    fi
+    # 11. Every table's columns and values match its row struct (Data/row-structs.md).
+    if ! python3 Tools/check-structs.py; then
       problems=$((problems + 1))
     fi
   else
     echo "  - Python 3 is not installed, so the data tables were not checked. Install it with: sudo pacman -S python"
   fi
+fi
+
+# 13. Unreal's own rules for its C++ types, which stop a build before it starts.
+if command -v python3 >/dev/null 2>&1 && ! python3 Tools/check-unreal.py --rules; then
+  problems=$((problems + 1))
 fi
 
 # 8. The docs: links, file names, table names and test counts.
@@ -118,4 +135,4 @@ if [[ $problems -gt 0 ]]; then
   exit 1
 fi
 
-echo "  ✓ All clean: big files are in Git LFS, no generated folders or secrets are committed, and the data tables, pacing, arrests, rivals and docs check out."
+echo "  ✓ All clean: big files are in Git LFS, no generated folders or secrets are committed, and the data tables, pacing, arrests, rivals, products, Unreal code and docs check out."

@@ -78,7 +78,7 @@ On Game pace every cell would be 3.2 times shorter (the same in-game days on a f
 
 - Your main skill reaches level 2 in the first session or two, level 5 after about 20 hours (two weeks at 12 hours a week) and level 7 after about 55 (a month). Mastering it with a teacher takes about 220 hours, about as long as the whole climb (240). Over one run a player masters one skill, two at most, and leans on crew and contacts for the rest, which is what pushes them from doing to managing.
 - Legal knowledge barely grows outside. It is the prison skill: a year in the library gives level 5.
-- Chemistry has no practice rows yet because its practice is the Update 1 lab recipes, which the crafting design adds when that update is built.
+- Chemistry has no practice rows yet because its practice is the Update 1 lab recipes. They're designed in [the invented product line](products.md#skills-and-teachers), with how many weeks each level takes, and join `DT_Recipes` when that update is built.
 
 ## Unlocks: people or practice
 
@@ -229,7 +229,7 @@ Every session should end near something (#220). The ledger shows three next step
 | --- | --- | --- |
 | Stage 1 (now) | Nothing but the switch: `SkillXpScale` 0 in the `VersionOne` row | The existing sim test passes: fifty perfect trims leave you at level 0 |
 | Stage 2 | Warning, raid, bail and jail carryover; the lawyer routes | A raid in the playthrough test removes dirty cash and product, and every skill is unchanged |
-| Demo version 4 and stage 3 | Built ahead, switched off: a plain C++ skill model with repeats, the cap, lessons, rust, prison routines and what getting caught keeps, joined to growing, crafting and selling. Still to come: its save section (section 50, player state: one entry per player's save id, each skill saved by its `DT_Skills` row name, never by position); the Post-harvest, Engineering and Horticulture milestones; the street skills; contacts and routes for stage 3; titles; the ledger's next steps | A 100-day automated run with scripted play reaches each rung within 25% of its target day and each main skill within 25% of the hours above, in seconds, without graphics; a save and reload in the middle of it changes no skill |
+| Demo version 4 and stage 3 | Built ahead, switched off: a plain C++ skill model with repeats, the cap, lessons, rust, prison routines and what getting caught keeps, joined to growing, crafting and selling, and its save section (section 50, player state: one entry per player's save id, each skill saved by its `DT_Skills` row name, never by position; see [Saving.md](../Plugins/FeloniousSim/Saving.md)). Still to come: the Post-harvest, Engineering and Horticulture milestones; the street skills; contacts and routes for stage 3; titles; the ledger's next steps | A 100-day automated run with scripted play reaches each rung within 25% of its target day and each main skill within 25% of the hours above, in seconds, without graphics; a save and reload in the middle of it changes no skill |
 | Stage 4 | Backgrounds, perks and flaws in character creation | A new player picks a start and reaches the first $1,000 inside Real pace's band (15 to 21 hours) |
 | Update 1 to 3 | Each row's `Release` | Each update's routes open by person and by practice, and the check passes |
 | Update 4 | Servers on the same Real pace, season carryover | A season reset keeps exactly the legacy share of clean money and nothing else |

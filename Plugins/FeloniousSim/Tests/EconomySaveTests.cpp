@@ -8,6 +8,7 @@
 
 #include "Economy/EconomyModel.h"
 #include "Saving/EconomySaveSections.h"
+#include "Saving/RegularsSave.h"
 #include "Saving/SaveSections.h"
 #include "Saving/SaveStore.h"
 
@@ -303,6 +304,49 @@ SIM_TEST("rows are matched by name: a regular dropped from the tables is left ou
 	FEvents After;
 	AdvanceTo(Loaded, Patched, Loaded.Minute + 10 * MinutesPerDay, After);
 	EXPECT_TRUE(Loaded.Cash >= 0, "the jar never goes negative after the patch");
+}
+
+SIM_TEST("a save fits even when Unreal spells the row names with other capitals")
+{
+	// Unreal's names ignore capitals. The editor gives a row's name back as the table
+	// spells it, but a packaged game may give back another spelling it met first. A run
+	// saved in one has to load in the other.
+	const FSetup& S = Setup();
+	const FEconomy Saved = EveryFieldSet();
+	FSetup Respelled = S;
+	const auto SwapCapitals = [](std::string& Name)
+	{
+		for (char& Letter : Name)
+		{
+			const bool bSmall = Letter >= 'a' && Letter <= 'z';
+			const bool bCapital = Letter >= 'A' && Letter <= 'Z';
+			Letter = static_cast<char>(bSmall ? Letter - 'a' + 'A' : bCapital ? Letter - 'A' + 'a' : Letter);
+		}
+	};
+	for (FCustomer& Customer : Respelled.Customers)
+	{
+		SwapCapitals(Customer.Name);
+	}
+	for (FPackageSize& Package : Respelled.PackageSizes)
+	{
+		SwapCapitals(Package.Name);
+	}
+	for (FBill& Bill : Respelled.Bills)
+	{
+		SwapCapitals(Bill.Name);
+	}
+	EXPECT_TRUE(Respelled.Customers[0].Name != S.Customers[0].Name, "the test really changed the spelling");
+
+	const SaveSim::FEconomySave Written = SaveSim::WriteEconomy(Saved, S);
+	FEconomy Loaded = Fresh(Respelled, 999);
+	std::vector<std::string> Notes;
+	std::string Problem;
+	EXPECT_TRUE(SaveSim::ReadEconomy(&Written.Money, &Written.Orders, &Written.Bills, Respelled, Loaded, Notes, Problem), "it loads: " + Problem);
+	EXPECT_TRUE(Notes.empty(), "nobody and nothing is left out" + (Notes.empty() ? std::string() : ", but: " + Notes[0]));
+	EXPECT_TRUE(SameEconomy(Saved, Loaded), "every regular, order and bill comes back");
+
+	SaveSim::FRegularsSave Regulars = SaveSim::CaptureRegulars(Saved, S);
+	EXPECT_TRUE(SaveSim::RestoreRegulars(Regulars, Respelled, Loaded) == 0, "every regular's memory finds its owner too");
 }
 
 SIM_TEST("a damaged or newer money save is refused, and the fresh economy is left as it was")
