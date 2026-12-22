@@ -9,7 +9,7 @@ Every line of dialogue in the one-room demo. **v1** to **v6** say which version 
 | v1 | 9 | 94 |
 | v2 | 84 | 80 |
 | v3 | 190 | 495 |
-| v4 | 108 | 185 |
+| v4 | 108 | 187 |
 | v5 | 142 | 218 |
 | v6 | 61 | 36 |
 
@@ -5267,6 +5267,10 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 - For weighing tomatoes to the hundredth of a gram. I've heard of stranger recipes.
 
+**Sells_Weight_Calibration** · phone text · v4
+
+- Fifty grams, today and every day. It keeps your scale from fibbing about the tomatoes.
+
 **Sells_DryingLine** · phone text · v4
 
 - Dried tomatoes, how lovely. Leave room between them, so the air gets around.
@@ -6428,6 +6432,10 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **Inspect_Scale_Jeweler** · looking at something · v4
 
 - It reads to a hundredth of a gram. I could weigh a regret.
+
+**Inspect_Weight_Calibration** · looking at something · v4
+
+- Fifty grams, no matter who's asking. The most honest thing in this room.
 
 **Inspect_DryingLine** · looking at something · v4
 

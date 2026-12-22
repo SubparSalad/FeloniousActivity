@@ -41,7 +41,7 @@ To keep a copy of a run, or go back to one, follow [Backups and recovery](../../
 | Product | 20 | the product's save id (`Product1` in version one) | The product's name, empty until the player names it, and the strain it is made from | Feature 10 |
 | Supplies | 21 | none | Seeds left by `DT_Seeds` row, and supplies left by `DT_Equipment` row, such as empty baggies | The starter kit, then feature 9 |
 | Bags | 22 | the container's save id | Every sealed bag in it, in order: its product, its packaging row, its true weight, what the scale showed, the order it was made for, light, heavy or exact, and its report card | Feature 9 |
-| Scale | 23 | the scale's save id | The buds on the pan and the scale's random stream, so a reload can't re-roll the next pinch | Feature 9 |
+| Scale | 23 | the scale's save id | The buds on the pan and the scale's random stream, so a reload can't re-roll the next pinch. From demo version 4 also how far it has drifted, so a reload can't undo that; a scale that reads true adds nothing | Feature 9 |
 | Money | 30 | none | The cash jar, your price per gram, and today's and yesterday's money for the summary (from version 3 with the day's tips, credit given and paid back, and customers who got sick) | `UEconomyComponent` |
 | Orders | 31 | none | Each regular by name (how much they want to buy, budget left, visits), the open orders, and the economy's random stream. From version 3 each open order also saves whether it is on credit, when its customer knocked, how safe the bag handed over was, and whether the waiting text went and the door was answered | `UEconomyComponent` |
 | Bills | 32 | none | Each bill by name (when it is next due, how late it is), and whether the run ended in eviction | `UEconomyComponent` |
@@ -81,7 +81,7 @@ Ask Claude, for example: *"save the phone's texts."* The steps it follows:
 2. In `SaveSections.h` and `.cpp` (or files of its own for a big system, like `HeatSaveSections.h`), add a struct for what is saved, a version constant, a write function and a read function, with one field number per value. The read function checks that every number makes sense (no "not a number" values, no positions outside an array) and refuses the section otherwise. It also uses the limits in `Private/Saving/SaveLimits.h`, so no time, amount or count is so big that the next hour or sale overflows it, and refuses a section without the values every save has, so bytes that belong to something else never load as a fresh start.
 3. Add the version to `CurrentVersionOf` so a newer save is refused.
 4. Add a test that saves every field with a different value and reads it back, in `Tests/SaveTests.cpp` or a test file of its own. `Tests/SaveTestStorage.h` has files in memory that can lose power mid-write, a bit-for-bit compare and the fixture reader. Then add the section to the [save stress test](../../Tools/stress-saves/README.md) and run it, so damaged copies of it are tried too.
-5. In the Unreal component, write the section whenever the state changes and read it in `BeginPlay`, like the pot does.
+5. In the Unreal component, write the section whenever the state changes and read it in `BeginPlay`, like the pot does. **Write nothing before you've read:** things in a level start in no fixed order, so another one can call yours before its `BeginPlay` has run, and an early write would put an empty section over the saved one. The pot does this with `bSaveRead`.
 
 If a plant or batch field is added to the plant model, the build stops with a message that says exactly where to add it to the save. That keeps every field saved.
 
@@ -116,6 +116,7 @@ How the bagging code will use it (written ahead for build weeks 10 to 12; nothin
 4. A sale hands a bag over and puts cash in the jar: the bag leaves the shelf's **Bags** section in the same save action as the economy's change.
 5. When the player names the product (feature 10), write the **Product** section. Order texts read the name from there after a reload.
 6. On load, read each bag's smell cut again from its packaging row in `DT_Equipment`, so a balance change to the packaging reaches bags already sealed.
+7. From demo version 4 the first bag of a day wears the scale, and calibrating sets it right ([scales that drift](../../Data/README.md#scales-that-drift-demo-version-4)). Both change `FScaleSave::Gear`, so write the **Scale** section after each. Any other piece of gear can be saved the same way, with `WriteGear` and `ReadGear` inside its own section.
 
 ## Skills in the save (demo version 4)
 

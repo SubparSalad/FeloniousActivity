@@ -110,7 +110,7 @@ Months 26 to 38, with demo version 6.
 | Part | Design | Numbers | Tested code | Words and drawings | Art and sound | Next |
 | --- | :---: | :---: | :---: | :---: | :---: | --- |
 | [Endings, save slots and difficulty](one-room-demo.md#later-versions) | ✅ | ⬜ |  | ✅ |  | Claude can prepare its numbers |
-| [The Steam page](marketing/steam-store-page.md) | ✅ |  |  | ✅ | ⬜ | Screenshots and a trailer need the finished room |
+| [The Steam page](marketing/steam-store-page.md) | ✅ |  |  | ✅ | ✅ | Pick a logo. Screenshots and a trailer need the finished room |
 | [Devlogs, the trailer and press](marketing/README.md) | ✅ |  |  | ✅ |  | The first devlog can go out once you've read it |
 | [Age ratings and store rules](research/age-ratings-and-stores.md) | ✅ |  |  |  |  | Prepared, waiting for its stage |
 | [Other languages](translation.md) | ✅ |  |  | ⬜ |  | Translating waits until the lines stop changing |

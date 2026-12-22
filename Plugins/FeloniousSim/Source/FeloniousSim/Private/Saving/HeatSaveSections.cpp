@@ -6,6 +6,7 @@
 
 #include "Saving/HeatSaveSections.h"
 
+#include "RowNames.h"
 #include "SaveLimits.h"
 #include "Saving/SaveSections.h"
 
@@ -125,7 +126,7 @@ namespace SaveSim
 			const int Count = UsableLevels(LevelNames);
 			for (int Index = 0; Index < Count; ++Index)
 			{
-				if (LevelNames[static_cast<std::size_t>(Index)] == Name)
+				if (SameRowName(LevelNames[static_cast<std::size_t>(Index)], Name))
 				{
 					return Index;
 				}
