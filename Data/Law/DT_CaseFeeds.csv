@@ -16,6 +16,7 @@ UndercoverSale,Heat,Stage2,None,0,"Feeds nothing here: the sale itself is record
 LoudWork,Heat,Stage2,NeighborTip,0.25,"The floorboard cracking and other loud work."
 SmokeAlarm,Heat,Stage2,None,0,"A burnt meal is nobody's evidence."
 FoilWindowHour,Heat,Stage2,NeighborTip,0.5,"Foil in a window, day after day, where the whole street can see it."
+CustomerSick,Heat,Stage2,CustomerTalks,1,"Somebody your bag made sick tells a doctor where it came from."
 LargeCashReport,Money,Stage3,LargeCashReport,3,"Per signal."
 StructuringFlag,Money,Stage3,StructuringFlag,15,"Per signal."
 BigCashPurchase,Money,Stage3,BigCashPurchase,6,"Per signal; the money goes on the seizure list."

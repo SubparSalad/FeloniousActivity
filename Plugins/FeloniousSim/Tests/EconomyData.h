@@ -229,6 +229,7 @@ namespace SimTest
 			Customer.StartingTrust = static_cast<float>(Customers.Number(Row, "StartingTrust"));
 			Customer.ReferralChancePerWeek = static_cast<float>(Customers.Number(Row, "ReferralChancePerWeek"));
 			Customer.AsksForCreditChance = static_cast<float>(Customers.Number(Row, "AsksForCreditChance"));
+			Customer.bUndercover = Customers.Text(Row, "bIsUndercover") == "True";
 			Data.Setup.Customers.push_back(Customer);
 		}
 		// Who sends whom, once every customer of this version is known.
@@ -333,6 +334,9 @@ namespace SimTest
 			Out.CreditFromTrust = Float("CreditFromTrust");
 			Out.WaryBelowStart = Float("WaryBelowStart");
 			Out.LoyalAboveStart = Float("LoyalAboveStart");
+			Out.SickBelowSafety = Float("SickBelowSafety");
+			Out.SickAfterHours = TrustRules.Whole(Row, "SickAfterHours");
+			Out.SickDays = TrustRules.Whole(Row, "SickDays");
 		}
 		if (!bFoundTrustRules)
 		{

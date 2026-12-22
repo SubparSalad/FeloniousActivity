@@ -172,6 +172,7 @@ namespace SessionSim
 			case EType::Referred: return "Regular.Referred";
 			case EType::Remembered: return "Regular.Remembered";
 			case EType::StoppedTexting: return "Regular.Stopped";
+			case EType::GotSick: return "Regular.Sick";
 			default: return nullptr;
 			}
 		}

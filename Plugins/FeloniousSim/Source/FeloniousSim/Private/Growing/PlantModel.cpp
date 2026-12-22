@@ -318,15 +318,19 @@ namespace PlantSim
 		return Plant;
 	}
 
-	std::uint32_t AdvanceGameHour(FPlant& Plant, const FStrain& Strain, const FRules& Rules, const FLight& InLight)
+	std::uint32_t AdvanceGameHour(FPlant& Plant, const FStrain& Strain, const FRules& Rules, const FLight& InLight,
+		const FSurroundings& Surroundings)
 	{
 		const float Day = static_cast<float>(HoursPerDay);
 		std::uint32_t Events = Event::None;
 
+		// Surroundings that aren't real numbers count as none at all.
+		const float WaterUse = IsReal(Surroundings.WaterUse) ? AtLeast(Surroundings.WaterUse, 0.f) : 1.f;
+
 		// The soil keeps drying even around a dead plant.
 		if (Plant.Stage == EStage::Dead)
 		{
-			Plant.Water = Clamp01(Plant.Water - Rules.SoilDryingPerGameDay / Day);
+			Plant.Water = Clamp01(Plant.Water - Rules.SoilDryingPerGameDay * WaterUse / Day);
 			return Events;
 		}
 
@@ -343,7 +347,7 @@ namespace PlantSim
 		Plant.LastDailyLight = Daily;
 
 		// Water, food, stress and health run on in-game time, whatever the biology speed.
-		Plant.Water = Clamp01(Plant.Water - (Rules.SoilDryingPerGameDay + Strain.WaterUsePerGameDay * Plant.Frame) / Day);
+		Plant.Water = Clamp01(Plant.Water - (Rules.SoilDryingPerGameDay + Strain.WaterUsePerGameDay * Plant.Frame) * WaterUse / Day);
 		if (Rules.SoggyAverageGameHours > 0.f)
 		{
 			Plant.RootWetness += (Plant.Water - Plant.RootWetness) * Clamp01(1.f / Rules.SoggyAverageGameHours);
@@ -353,17 +357,19 @@ namespace PlantSim
 		const float FoodOk = bIsSeed ? 1.f : FeedScore(Plant, Rules);
 		const float Starving = bIsSeed ? 1.f : LightStarvationScore(Daily, Rules);
 		const float LampBurn = bIsSeed ? 0.f : Clamp01(Light.Burn);
+		const float Condition = bIsSeed || !IsReal(Surroundings.Condition) ? 1.f : Clamp01(Surroundings.Condition);
 		Plant.LastWaterScore = WaterOk;
 		Plant.LastFeedScore = FoodOk;
 
 		// Care for the frame doesn't need bright light, only enough to live on.
 		// Buds grow with the light they get.
-		const float FrameCare = Smaller(Smaller(WaterOk, FoodOk), Starving) * Plant.Health;
-		const float BudCare = Daily * Smaller(WaterOk, FoodOk) * Plant.Health;
+		// Whatever is most wrong sets the pace, heat, pests and mold included.
+		const float FrameCare = Smaller(Smaller(Smaller(WaterOk, FoodOk), Starving), Condition) * Plant.Health;
+		const float BudCare = Daily * Smaller(Smaller(WaterOk, FoodOk), Condition) * Plant.Health;
 
 		Plant.Feed = AtLeast(Plant.Feed - Strain.FeedUsePerGameDay * Rules.FeedUseMultiplier * Plant.Frame * BudCare / Day, 0.f);
 
-		const float Worst = Smaller(Smaller(WaterOk, FoodOk), Smaller(Starving, 1.f - LampBurn));
+		const float Worst = Smaller(Smaller(Smaller(WaterOk, FoodOk), Smaller(Starving, 1.f - LampBurn)), Condition);
 		const float Shrug = 1.f - Clamp01(Strain.Hardiness / 100.f);
 		if (Worst < Rules.StressThreshold && Rules.StressThreshold > 0.f)
 		{
@@ -620,8 +626,10 @@ namespace PlantSim
 			const float CureDays = Batch.CureHours / Day;
 			Smoothness += Rules.CureSmoothnessMax * (1.f - std::exp2(-CureDays / Rules.CureHalfDays));
 		}
-		Quality.Smoothness = 100.f * Clamp01(Smoothness / 100.f);
-		Quality.Safety = 100.f * Clamp01((100.f - Rules.MoldSafetyLossPerDay * Batch.MoldDays) / 100.f);
+		// What was sprayed on it can be tasted, and isn't good for anyone.
+		const float Taint = AtLeast(Batch.Taint, 0.f);
+		Quality.Smoothness = 100.f * Clamp01((Smoothness - Taint) / 100.f);
+		Quality.Safety = 100.f * Clamp01((100.f - Rules.MoldSafetyLossPerDay * Batch.MoldDays - Taint) / 100.f);
 		Quality.Consistency = 100.f * Clamp01(Batch.Consistency / 100.f);
 
 		const float WeightSum = Rules.WeightPotency + Rules.WeightAroma + Rules.WeightLook

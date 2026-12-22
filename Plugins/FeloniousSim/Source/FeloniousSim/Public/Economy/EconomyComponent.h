@@ -141,12 +141,13 @@ public:
 	EEconomyOfferResult OfferSealedBag(int32 OrderId, const CraftSim::FBag& Bag);
 
 	/**
-	 * Test key: hands over a made-up bag of these grams and grade. Gameplay never calls this,
+	 * Test key: hands over a made-up bag of these grams and grade. In version 3, a Safety below
+	 * SickBelowSafety in DT_TrustRules makes whoever buys it sick the next day. Gameplay never calls this,
 	 * because a weight passed in from a Blueprint could be anything the player's game says;
 	 * the handover uses Offer Sealed Bag. Server only.
 	 */
 	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Economy|Debug")
-	EEconomyOfferResult DebugOfferBag(int32 OrderId, float Grams, EProductGrade Grade = EProductGrade::Good);
+	EEconomyOfferResult DebugOfferBag(int32 OrderId, float Grams, EProductGrade Grade = EProductGrade::Good, float Safety = 100.f);
 
 	/** Answers a counter-offer: hold your price (they may walk) or meet in the middle (they pay). Server only. */
 	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Economy")
