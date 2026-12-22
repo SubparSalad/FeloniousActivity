@@ -4102,6 +4102,11 @@ def check_progression(rows_of):
             before = order[index - 1]
             if num(row, "TargetStartDay") <= num(before, "TargetStartDay"):
                 problem(where, "TargetStartDay must be later than the rung before.")
+            for route in unlocks.values():
+                if (route["Grants"] == row["EntryGrant"] and route["ReqKind"] == "Cash"
+                        and num(route, "ReqAmount") != num(before, "MoveUpUSD")):
+                    problem(where, f"DT_Unlocks asks for ${num(route, 'ReqAmount'):,.0f} saved to get "
+                            f"{row['EntryGrant']}, but the rung before moves up at ${num(before, 'MoveUpUSD'):,.0f}.")
             if release(row) is not None and release(before) is not None and release(row) < release(before):
                 problem(where, "Release can't be earlier than the rung before.")
         if num(row, "SalesFullPerWeekUSD") < num(row, "SalesStartPerWeekUSD"):

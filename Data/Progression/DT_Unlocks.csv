@@ -42,5 +42,5 @@ Record_Lawyer,0,Update3,RecordCleared,Path,None,People,Lawyer,0,DaysClean,None,6
 Record_SelfFiled,0,Update3,RecordCleared,Path,None,Practice,Legal,10,DaysClean,None,60,500,Clean,"File it yourself."
 EarlyParole_Lawyer,0,Update3,EarlyParole,Path,None,People,JailhouseLawyer,0,DaysInside,None,14,0,None,"The jailhouse lawyer files for early parole."
 EarlyParole_Self,0,Update3,EarlyParole,Path,None,Practice,Legal,7,DaysInside,None,14,0,None,"File for early parole yourself."
-Block_Hold,0,Later,Block,Territory,None,Milestone,None,0,Customers,None,40,0,None,"Hold a block (factions, #151). Control fades by half after 7 real days untended (economy design)."
+Block_Hold,0,Later,Block,Territory,None,Milestone,None,0,Cash,None,45000,0,None,"Hold a block (factions, #151) with $45,000 saved, cash and bank together: the same money DT_Rungs asks an Operator to save before moving up. What holding takes is the Holding row of DT_TurfLevels. Control fades by half after 7 real days untended (economy design)."
 License_Apply,0,Later,License,Path,None,Purchase,None,0,Record,None,0,50000,Clean,"The way out (#158): a legal grow license needs no convictions and $50,000 of clean money."

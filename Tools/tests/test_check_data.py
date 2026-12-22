@@ -677,6 +677,12 @@ class RulesBetweenCells(Workshop):
         self.assert_says("Data/Growing/DT_Equipment.csv:3:", "Row Lamp_GC75, column LightOutput", count=1)
 
 
+class TheLadder(Workshop):
+    def test_a_block_asks_for_the_savings_the_ladder_planned(self):
+        self.set_cell("Progression/DT_Unlocks.csv", "Block_Hold", "ReqAmount", "20000")
+        self.assert_says("Row Boss: DT_Unlocks asks for $20,000 saved to get Block, but the rung before moves up at $45,000.", count=1)
+
+
 class GearThatWears(Workshop):
     """A home repair is cheaper than new and fails sooner, and nothing quits without a sign."""
 
