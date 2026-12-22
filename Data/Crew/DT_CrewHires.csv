@@ -1,0 +1,19 @@
+Name,Release,Character,DisplayName,Age,Role,Through,MinTrust,SkillLevel,MaxSkill,Loyalty,Nerve,Reliability,Honesty,Spread,WagePercent,bIsUndercover,bRepeats,Blurb,Notes
+Kai,Update2,Kai,Kai,26,Runner,None,70,0,9,70,45,75,80,0,90,False,False,"Your old coworker. Knows everybody, tells everybody.","Can rise to Manager with Ash, or turn if he stalls (#201, #123)."
+Lenny,Update2,Lenny,Lenny,58,Handyman,None,60,4,5,65,60,45,60,0,80,False,False,"Forty years of bus engines. Good hands, bad back, bad weeks.","Work steadies him or it doesn't: his story decides. His using never makes him better at anything (content rule 3)."
+Doreen,Update2,Doreen,Doreen,67,Lookout,None,60,5,6,60,85,95,95,0,60,False,False,"Has watched this street for thirty years. Would like to be asked.","The lookout or the snitch (her character row). Hired as a lookout, she stops being a witness."
+Wren,Update2,Referral,Wren,33,Runner,None,60,3,7,50,25,90,95,0,110,False,False,"Works bars, knows the late crowd, follows the rules to the letter.","Careful and honest, and the first to crack if she's held."
+Tobes,Update2,Stranger,Tobes,29,Runner,None,40,2,8,50,50,90,70,0,80,False,False,"Eager, friendly and full of questions.","Left ambiguous on purpose: not an officer in this table, and nothing in the game ever tells the player so."
+Sal,Update2,Repairman,Sal,51,Handyman,None,0,7,8,35,75,85,55,0,140,False,False,"The best plumber in the county. Charges for the work and for forgetting it.","Loyal to the money."
+Mitch,Update2,Undercover,Mitch,38,Runner,None,0,3,6,60,100,100,100,0,70,True,False,"Cheap, never late, never short. Wants to meet everyone.","An undercover officer from his first day. The tell is that nothing ever goes wrong."
+StreetHand,Update2,None,Street hand,22,Runner,Mentor,0,1,7,45,50,70,55,15,100,False,True,"Vouched for by the old head.","The numbers are the middle of a range: each new person varies by up to Spread."
+TrimHand,Update2,None,Trimmer,24,Trimmer,Plumber,0,1,7,45,45,75,60,15,100,False,True,"Has done a harvest or two for the Plumber.",
+GardenHand,Update2,None,Garden hand,31,Grower,GardenClerk,0,2,8,50,45,80,65,15,100,False,True,"Talks to plants. Doesn't ask whose they are.",
+NightOwl,Update2,None,Night owl,45,Lookout,Mentor,0,2,7,45,55,75,70,15,100,False,True,"Doesn't sleep anyway.",
+CounterClerk,Update2,None,Counter clerk,28,Attendant,Accountant,0,1,6,50,30,80,75,15,100,False,True,"Answered the card in the window. Thinks it's a laundromat.",
+Bookkeeper,Update2,None,Bookkeeper,47,Accountant,Accountant,0,4,9,45,40,90,65,15,100,False,True,"Trained by the accountant. Never writes down a question.",
+OddJobs,Update2,None,Odd jobs,40,Handyman,Electrician,0,3,8,45,50,70,60,15,100,False,True,"Owns the tools and most of a van.",
+CityDriver,Update2,None,Driver,35,Driver,Mechanic,0,3,8,45,60,80,60,15,100,False,True,"Knows every shortcut in Corvale County.",
+LabHand,Update2,None,Lab hand,39,Cook,OldCook,0,2,8,40,45,75,55,15,100,False,True,"Learned from the retired cook, minus the retiring.",
+CuttingHand,Update2,None,Cutting hand,29,Breeder,Breeder,0,2,8,50,45,80,70,15,100,False,True,"Labels everything, including lunch.",
+DoorHand,Update2,None,Door hand,36,Enforcer,Mentor,0,3,8,45,75,80,60,15,100,False,True,"Large, polite, and rarely asked twice.",

@@ -20,7 +20,7 @@
 #include "Case/CaseModel.h"
 #include "CaseDataRows.generated.h"
 
-/** One row of DT_CaseRules: how the police department works, one row per preset (Stage2, Stage3). */
+/** One row of DT_CaseRules: how the police department works, one row per preset (Stage2, Stage3, Update2). */
 USTRUCT(BlueprintType)
 struct FELONIOUSSIM_API FCaseRulesRow : public FTableRowBase
 {
@@ -186,13 +186,13 @@ struct FELONIOUSSIM_API FCaseEvidenceRow : public FTableRowBase
 	FString Notes;
 };
 
-/** One row of DT_CaseFeeds: how a heat event or a money signal (the row name) becomes evidence. */
+/** One row of DT_CaseFeeds: how a heat event, a money signal or a crew signal (the row name) becomes evidence. */
 USTRUCT(BlueprintType)
 struct FELONIOUSSIM_API FCaseFeedRow : public FTableRowBase
 {
 	GENERATED_BODY()
 
-	/** Heat (the row name is a DT_HeatEvents row) or Money (a money signal). */
+	/** Heat (the row name is a DT_HeatEvents row), Money (a money signal) or Crew (a crew signal). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Feed")
 	FName Feed;
 
@@ -204,7 +204,7 @@ struct FELONIOUSSIM_API FCaseFeedRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Feed")
 	FName Evidence;
 
-	/** Strength per point of heat, or per Size of a money signal. */
+	/** Strength per point of heat, or per Size of a money or crew signal. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Feed")
 	float StrengthPerUnit = 0.f;
 
