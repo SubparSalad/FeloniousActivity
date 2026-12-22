@@ -49,7 +49,7 @@ The step-by-step guides:
 
 The difference in where it saves matters most. If a tester plays a Development build, clearing the folder in `~/.config` does nothing, and the next tester starts on the last one's run. Epic's own pages don't mention it; it comes from forum answers about [Linux saves](https://forums.unrealengine.com/t/where-are-the-saves-in-linux-packaged-builds/473170) and [Development against Shipping](https://forums.unrealengine.com/t/is-it-different-setting-development-shipping/1925987). So the guide has you [look for yourself](guides/making-a-build.md#part-3-see-where-it-saves) with the first build.
 
-**One thing to build because of this:** the save code shows its warnings ("Another copy of the game opened this save") as debug text, which a Shipping build most likely doesn't draw (from memory, not checked). So the title screen and the pause menu need a line that shows **Get Problem** from the save subsystem. It belongs with build week 20.
+**One thing to build because of this:** the save code shows its warnings ("Another copy of the game opened this save") as debug text, which a Shipping build most likely doesn't draw (from memory, not checked). So the title screen and the pause menu need a line that shows **Get Problem** from the save subsystem. It's now a step in [build week 20](guides/build-weeks/weeks-19-22.md#part-3-the-mattress-and-the-summary).
 
 ## Linux and Windows
 
