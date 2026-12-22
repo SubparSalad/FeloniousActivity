@@ -1836,6 +1836,183 @@ TABLES.update({
     },
 })
 
+# Running a front business (Data/Fronts, docs/fronts.md). Links and design rules are in check_fronts() below;
+# Tools/fronts.py plays the numbers through the money code.
+FRONT_FIND_PLACES = ["Drain", "Dryer", "CoinSlot", "Pocket"]
+# What the investigator can see, which is what decides whether an answer holds up (Data/Fronts/README.md, "Conditions").
+FRONT_CONDITIONS = ["Always", "Never", "LateCard", "AllMachinesWork", "NoOldFaults", "NoSparePile", "TableHasSoap", "ChairsBusy", "BagsOnShelf",
+                    "WeekWasBusy", "WeekHadNews"]
+# When each line is said, and by whom.
+FRONT_MOMENTS = {
+    "HonestQuiet": "Lorna", "HonestBusy": "Lorna", "Under": "Lorna", "Edge": "Lorna", "Over": "Lorna", "FarOver": "Lorna", "NoPage": "Lorna",
+    "SoapPile": "Lorna", "BestWeek": "Lorna", "Asks": "Lorna", "LetterRoutine": "Letter", "LetterAudit": "Letter",
+    "Arrives": "Ledbetter", "Folds": "Ledbetter", "InOrder": "Ledbetter", "Noted": "Ledbetter", "OffDuty": "Ledbetter",
+}
+CHORE_SECONDS = ("int", 1, 300)
+TABLES.update({
+    "Fronts/DT_FrontRules.csv": {
+        "Release": RELEASE,
+        "SpendPerVisitUSD": PRICE,
+        "MachinesPerVisit": ("int", 1, 10),
+        "HoursPerVisit": ("int", 1, 12),
+        "StartWordPercent": PERCENT,
+        "WordMoveShare": SHARE,
+        "WordUntendedPercent": PERCENT,
+        "WordPerCare": ("num", 0, 5),
+        "WordLostPerWalkout": ("num", 0, 5),
+        "WordPerTableBox": ("num", 0, 5),
+        "AttendantCare": PERCENT,
+        "CareFadePerDay": PERCENT,
+        "BrokenAtStart": ("int", 0, 1000),
+        "NewFaultsPerWeek": ("num", 0, 7),
+        "AttendantFixDays": ("int", 1, 28),
+        "BoxPriceUSD": PRICE,
+        "MostBoxesAnOrder": ("int", 1, 100),
+        "TableBoxes": ("int", 0, 100),
+        "TableTakenPerDay": ("int", 0, 100),
+        "EdgeFromShare": SHARE,
+        "FarOverFromShare": ("num", 1, 10),
+        "DownPaymentUSD": MONEY,
+        "SellerSharePercent": PERCENT,
+        "OffPerOldMachineUSD": MONEY,
+        "ExtraHourCostUSD": MONEY,
+        "WalkThereSeconds": ("int", 0, 600),
+        "Notes": MAY_BE_BLANK,
+    },
+    "Fronts/DT_FrontHours.csv": {
+        "Release": RELEASE,
+        "FrontType": row_of("DT_FrontRules", none=False),
+        "Hour": HOUR,
+        **{f"{day}Percent": PERCENT for day in WEEKDAYS},
+        "Notes": MAY_BE_BLANK,
+    },
+    "Fronts/DT_FrontChores.csv": {
+        "Release": RELEASE,
+        "DisplayName": ("text",),
+        "Seconds": CHORE_SECONDS,
+        "TimesAWeek": ("int", 1, 7),
+        "CarePoints": PERCENT,
+        "FixesMachines": ("int", 0, 1),
+        "PartsUSD": MONEY,
+        "BoxesGivenAway": ("int", 0, 100),
+        "bCalms": ("bool",),
+        "Does": ("text",),
+        "PlayerText": ("text",),
+        "WhoElseDoesIt": ("text",),   # never blank: no chore is one only you can do for ever
+        "StopsWhen": ("text",),
+        "Notes": MAY_BE_BLANK,
+    },
+    "Fronts/DT_FrontFaults.csv": {
+        "Release": RELEASE,
+        "DisplayName": ("text",),
+        "Weight": ("num", 0.1, 100),
+        "Seconds": CHORE_SECONDS,
+        "PartUSD": MONEY,
+        "RepairmanUSD": PRICE,
+        "RepairmanDays": ("int", 1, 28),
+        "bHoldsFind": ("bool",),
+        "WhatYouSee": ("text",),
+        "WhatYouDo": ("text",),
+        "Notes": MAY_BE_BLANK,
+    },
+    "Fronts/DT_FrontFinds.csv": {
+        "Release": RELEASE,
+        "DisplayName": ("text",),
+        "FoundIn": ("enum", FRONT_FIND_PLACES),
+        "Regular": row_of("DT_FrontRegulars"),
+        "WordIfReturned": ("num", 0, 20),
+        "CashIfKeptUSD": MONEY,
+        "FindText": ("text",),
+        "ReturnText": MAY_BE_BLANK,
+        "Notes": MAY_BE_BLANK,
+    },
+    "Fronts/DT_FrontRegulars.csv": {
+        "Release": RELEASE,
+        "DisplayName": ("text",),
+        "Age": ("int", 21, 100),   # content rule 5: adults only
+        "DayOfWeek": ("enum", WEEKDAYS),
+        "Hour": HOUR,
+        "Basket": ("text",),
+        "HearsAbout": row_of("DT_FrontWeeks", none=False),
+        "FoldOne": ("text",),
+        "FoldTwo": ("text",),
+        "FoldThree": ("text",),
+        "Notes": MAY_BE_BLANK,
+    },
+    "Fronts/DT_FrontWeeks.csv": {
+        "Release": RELEASE,
+        "DisplayName": ("text",),
+        "Weight": ("num", 0.1, 100),
+        "VisitsPercent": ("num", 0, 300),
+        "HeardFrom": row_of("DT_FrontRegulars"),
+        "HeardLine": MAY_BE_BLANK,
+        "RoomLooks": ("text",),
+        "Notes": MAY_BE_BLANK,
+    },
+    "Fronts/DT_FrontLines.csv": {
+        "Release": RELEASE,
+        "Speaker": ("enum", sorted(set(FRONT_MOMENTS.values()))),
+        "Moment": ("enum", list(FRONT_MOMENTS)),
+        "Line": ("text",),
+        "Notes": MAY_BE_BLANK,
+    },
+    "Fronts/DT_FrontVisitRules.csv": {
+        "Release": RELEASE,
+        "OfficeName": ("text",),
+        "VisitorName": ("text",),
+        "FirstVisitWeek": ("int", 1, 52),
+        "RoutineEveryWeeks": ("int", 1, 52),
+        "LetterAfterDays": ("int", 0, 28),
+        "VisitAfterLetterDays": ("int", 1, 28),   # never 0: a visit is always announced
+        "LeastWeeksBetween": ("int", 1, 52),
+        "QuestionsToYou": ("int", 0, 10),
+        "QuestionsToAttendant": ("int", 0, 10),
+        "GoodAnswerShare": SHARE,
+        "CaughtLieShare": SHARE,
+        "SparePileBoxes": ("int", 0, 1000),
+        "ChairsBusyFrom": ("int", 1, 100),
+        "BusyWeekPercent": PERCENT,
+        "Notes": MAY_BE_BLANK,
+    },
+    "Fronts/DT_FrontVisit.csv": {
+        "Release": RELEASE,
+        "Order": ("int", 1, 100),
+        "DisplayName": ("text",),
+        "Seconds": CHORE_SECONDS,
+        "Reads": ("enum", ["Nothing", "Hours", "Machines", "Supplies", "Customers", "Books", "Sheet"]),
+        "WhatHeDoes": ("text",),
+        "WhatYouCanDo": ("text",),   # never blank: there's always something to do about it
+        "Notes": MAY_BE_BLANK,
+    },
+    "Fronts/DT_FrontQuestions.csv": {
+        "Release": RELEASE,
+        "AsksAbout": ("enum", ["Hours", "Machines", "Supplies", "Customers", "Books"]),
+        "AskedOf": ("enum", ["You", "Attendant"]),
+        "Question": ("text",),
+        "TrueAnswer": ("text",),
+        "TrueHelpsWhen": ("enum", FRONT_CONDITIONS),
+        "Story": MAY_BE_BLANK,
+        "StoryHoldsWhen": ("enum", FRONT_CONDITIONS),
+        "GivenAwayLine": MAY_BE_BLANK,
+        "Notes": MAY_BE_BLANK,
+    },
+    "Fronts/DT_FrontUpgrades.csv": {
+        "Release": RELEASE,
+        "DisplayName": ("text",),
+        "PriceUSD": PRICE,
+        "VisitsPercentAdded": ("num", 0, 50),
+        "UncountedPointsAdded": ("num", -100, 100),
+        "WeeklyCostUSD": MONEY,
+        "Saves": ("text",),       # the three questions of docs/mechanics/08-hours-in-the-day.md: what it saves,
+        "AlsoCosts": ("text",),   # what it costs besides money,
+        "FailsAs": ("text",),     # and how it fails
+        "PlayerText": ("text",),
+        "Notes": MAY_BE_BLANK,
+    },
+    # Fronts from later releases, waiting in DT_FrontTypes' own columns: a row moves there when its release is built.
+    "Fronts/DT_FrontPlans.csv": {"Release": RELEASE, **TABLES["Money/DT_FrontTypes.csv"]},
+})
+
 # The settings screen and sound captions (Data/UI, docs/settings-and-accessibility.md).
 # A new Kind or Store needs code in the settings screen, so it's a job for Claude.
 SETTING_TABS = ["Controls", "Sound", "Display", "Captions"]
@@ -3733,6 +3910,7 @@ def check_world(rows_of):
     contacts = rows_of("Progression/DT_Contacts.csv") or {}
     unlocks = rows_of("Progression/DT_Unlocks.csv") or {}
     fronts = rows_of("Money/DT_FrontTypes.csv") or {}
+    planned = rows_of("Fronts/DT_FrontPlans.csv") or {}   # fronts from later releases, until their stage is built
     game_rules = rows_of("Core/DT_GameRules.csv") or {}
     folder = "Data/World/"
 
@@ -3808,7 +3986,7 @@ def check_world(rows_of):
         if source == "FrontType" and front_type not in fronts:
             if front_type == "None" or when(row.get("Release")) <= when("Stage3"):
                 problem(f"{where}, FrontType", f"'{front_type}' is not a row in DT_FrontTypes, which holds this front's price.")
-            else:
+            elif front_type not in planned:
                 waiting.add(front_type)
         if source != "Here" and (upfront or (price and tenure == "Buy") or (rent and source != "Unlock")):
             problem(where, f"PriceFrom is {source}, so the price lives there: use 0 here, or the two could disagree.")
@@ -3822,18 +4000,19 @@ def check_world(rows_of):
             problem(f"{where}, bMortgage", "a bank lends against a price: set PriceUSD.")
 
         # The front you buy is the shop on the map, open the hours its believable takings count on.
-        front, place = fronts.get(front_type), places.get(row.get("Place"))
+        front, place = fronts.get(front_type) or planned.get(front_type), places.get(row.get("Place"))
         if front and place:
-            hours = 7 * ((num(place, "CloseHour") or 0) - (num(place, "OpenHour") or 0))
+            hours = 7 * (((num(place, "CloseHour") or 0) - (num(place, "OpenHour") or 0)) % 24 or 24)   # a bar shuts after midnight
             standard = num(front, "StandardOpenHoursPerWeek")
             if standard is not None and hours != standard:
-                problem(f"{where}, Place", f"{row.get('Place')} is open {hours:g} hours a week, but DT_FrontTypes counts on {standard:g}.")
+                table = "DT_FrontTypes" if front_type in fronts else "DT_FrontPlans"
+                problem(f"{where}, Place", f"{row.get('Place')} is open {hours:g} hours a week, but {table} counts on {standard:g}.")
 
     room = properties.get("Halcyon_4B")
     if room and game_rules and num(room, "PowerLimitWatts") not in {num(row, "CircuitLimitWatts") for row in game_rules.values()}:
         problem(f"{folder}DT_Properties.csv, row Halcyon_4B, PowerLimitWatts", "must match CircuitLimitWatts in DT_GameRules.")
     if waiting:
-        notes.append("Front sites on the map whose numbers still have to join Data/Money/DT_FrontTypes.csv (Update 2): "
+        notes.append("Front sites on the map with no numbers yet, in Data/Fronts/DT_FrontPlans.csv or Data/Money/DT_FrontTypes.csv: "
                      + ", ".join(sorted(waiting)) + ".")
 
 
@@ -4349,6 +4528,114 @@ def check_rivals(rows_of):
     for name, row in rules.items():
         if row.get("FadeClock") == "Real" and row.get("Release") != "Update4":
             problem(f"{where}, row {name}, FadeClock", "real days are for community servers: solo and co-op turf waits while nobody plays.")
+
+
+def check_fronts(rows_of):
+    """Links and design rules for running a front business in Data/Fronts (docs/fronts.md)."""
+    rules, hours, chores, faults, finds, regulars, weeks, lines, visits, stops, questions, plans = (
+        rows_of(f"Fronts/DT_Front{name}.csv") or {}
+        for name in ("Rules", "Hours", "Chores", "Faults", "Finds", "Regulars", "Weeks", "Lines", "VisitRules", "Visit", "Questions", "Plans"))
+    fronts, places = rows_of("Money/DT_FrontTypes.csv") or {}, rows_of("World/DT_Places.csv") or {}
+
+    def spot(table, name, column=None):
+        return f"Data/Fronts/{'DT_Front' + table}.csv, row {name}" + (f", {column}" if column else "")
+
+    for name, row in rules.items():
+        front = fronts.get(name) or plans.get(name)
+        if front is None:
+            problem(spot("Rules", name), "is not a row in DT_FrontTypes or DT_FrontPlans, so there is no such front to run.")
+            continue
+        if num(row, "BrokenAtStart") >= num(front, "StandardMachines"):
+            problem(spot("Rules", name, "BrokenAtStart"), f"has to leave some of its {front['StandardMachines']} machines working.")
+        if num(row, "DownPaymentUSD") > num(front, "PriceUSD"):
+            problem(spot("Rules", name, "DownPaymentUSD"), f"is more than the whole price, ${num(front, 'PriceUSD'):,.0f}.")
+        elif num(row, "OffPerOldMachineUSD") * num(row, "BrokenAtStart") >= num(front, "PriceUSD") - num(row, "DownPaymentUSD"):
+            problem(spot("Rules", name, "OffPerOldMachineUSD"), "fixing the old machines would pay off everything that's owed. Make it smaller.")
+        if len(finds) < num(row, "BrokenAtStart"):
+            problem("Data/Fronts/DT_FrontFinds.csv", f"has {len(finds)} things to find for {name}'s {row['BrokenAtStart']} old machines, so they'd repeat before they're all fixed.")
+
+        # Customers by the hour: a full week while the door is open, and what the night would add.
+        mine = {num(line, "Hour"): line for line in hours.values() if line.get("FrontType") == name}
+        if sorted(mine) != list(range(24)):
+            problem("Data/Fronts/DT_FrontHours.csv", f"{name} needs one row for each hour from 0 to 23, and has {len(mine)}.")
+            continue
+        place = places.get(name)
+        if place:
+            opens, closes = num(place, "OpenHour"), num(place, "CloseHour")
+            total = sum(num(line, f"{day}Percent") for hour, line in mine.items() if opens <= hour < closes for day in WEEKDAYS)
+            if abs(total - 100) > 0.05:
+                problem("Data/Fronts/DT_FrontHours.csv", f"{name} is open {opens:g} to {closes:g}, and those hours add up to {total:g}% of a full week's customers. They should add up to 100.")
+            for regular, line in regulars.items():
+                if not opens <= num(line, "Hour") < closes:
+                    problem(spot("Regulars", regular, "Hour"), f"comes at {line['Hour']}, when {name} is shut.")
+
+    # News: every week is heard about from somebody who really is in there, and the quiet ones and busy ones even out.
+    for name, row in regulars.items():
+        if weeks.get(row.get("HearsAbout"), {}).get("HeardFrom") != name:
+            problem(spot("Regulars", name, "HearsAbout"), f"{row.get('HearsAbout')} isn't heard from {name} in DT_FrontWeeks. The two have to name each other.")
+    seen = {}
+    for name, row in regulars.items():
+        when = (row.get("DayOfWeek"), row.get("Hour"))
+        if when in seen:
+            problem(spot("Regulars", name, "Hour"), f"comes at the same hour as {seen[when]}. Give each their own, so there's somebody in on more days.")
+        seen[when] = name
+    if weeks and "Ordinary" not in weeks:
+        problem("Data/Fronts/DT_FrontWeeks.csv", "needs a row named Ordinary: the first weeks are always ordinary ones.")
+    for name, row in weeks.items():
+        if (name == "Ordinary") == bool(row.get("HeardLine")):
+            problem(spot("Weeks", name, "HeardLine"), "is what somebody says about it: every week but Ordinary needs one.")
+    weight = sum(num(row, "Weight") for row in weeks.values())
+    if weight:
+        usual = sum(num(row, "Weight") * num(row, "VisitsPercent") for row in weeks.values()) / weight
+        if not 95 <= usual <= 105:
+            problem("Data/Fronts/DT_FrontWeeks.csv", f"the average week brings {usual:.0f}% of the usual customers. Keep it between 95 and 105, or news quietly changes the balance.")
+
+    # Doing it yourself always beats paying, and something is always inside.
+    for name, row in faults.items():
+        if num(row, "RepairmanUSD") <= num(row, "PartUSD"):
+            problem(spot("Faults", name, "RepairmanUSD"), "should cost more than the part: paying is for when you'd rather not come.")
+    if faults and not any(row.get("bHoldsFind") == "True" for row in faults.values()):
+        problem("Data/Fronts/DT_FrontFaults.csv", "needs a fault with bHoldsFind: what you pull out is the reason to fix the next one.")
+    for name, row in finds.items():
+        if not row.get("ReturnText") and (row.get("Regular") != "None" or num(row, "WordIfReturned")):
+            problem(spot("Finds", name, "ReturnText"), "is what happens when you give it back, and this one belongs to somebody.")
+    for need, why in (("SundayPage", "the week's page is the one decision that matters"), ("Repair", "machines that work are what a visitor counts"), ("Mop", "the shop has to be able to get cleaner")):
+        if chores and need not in chores:
+            problem("Data/Fronts/DT_FrontChores.csv", f"needs a row named {need}: {why}.")
+
+    # Lines: every moment has something to say, said by the right person.
+    for moment, speaker in FRONT_MOMENTS.items():
+        said = [name for name, row in lines.items() if row.get("Moment") == moment]
+        if lines and not said:
+            problem("Data/Fronts/DT_FrontLines.csv", f"has no line for {moment}, so {speaker} would say nothing.")
+        for name in said:
+            if lines[name].get("Speaker") != speaker:
+                problem(spot("Lines", name, "Speaker"), f"{moment} is {speaker}'s moment.")
+
+    # The visit: a fixed order, about as long as one wash, and questions a true answer can never make worse.
+    order = sorted(num(row, "Order") for row in stops.values())
+    if order != list(range(1, len(order) + 1)):
+        problem("Data/Fronts/DT_FrontVisit.csv", "Order must count 1, 2, 3 and so on, with no gap: the visit goes the same way every time, so it can be learned.")
+    for name, row in visits.items():
+        asked = [line for line in questions.values() if line.get("AskedOf") == "You"]
+        subjects = {line.get("AsksAbout") for line in asked}
+        if len(subjects) < num(row, "QuestionsToYou"):
+            problem(spot("VisitRules", name, "QuestionsToYou"), f"asks about {row['QuestionsToYou']} different things, and DT_FrontQuestions only has {len(subjects)}.")
+        total = num(row, "QuestionsToYou") + num(row, "QuestionsToAttendant")
+        if total * num(row, "GoodAnswerShare") >= 1:
+            problem(spot("VisitRules", name, "GoodAnswerShare"), f"{total:g} good answers would make a bad page disappear. They should only make it smaller.")
+    for name, row in questions.items():
+        yours = row.get("AskedOf") == "You"
+        if yours != bool(row.get("Story")) or yours != bool(row.get("GivenAwayLine")):
+            problem(spot("Questions", name, "Story"), "a question to you needs a Story and what gives it away. The attendant never lies, so theirs has neither.")
+        if not yours and row.get("StoryHoldsWhen") != "Never":
+            problem(spot("Questions", name, "StoryHoldsWhen"), "is Never for the attendant, who has no story.")
+
+    for name, row in plans.items():
+        if name in fronts:
+            problem(spot("Plans", name), "is in Data/Money/DT_FrontTypes.csv now, so take it out of here: one price for one thing.")
+        if num(row, "MaxMachines") < num(row, "StandardMachines"):
+            problem(spot("Plans", name, "MaxMachines"), "must be at least StandardMachines.")
 
 
 def check_products(rows_of):
@@ -4899,6 +5186,7 @@ def check_rules(tables):
     check_road(rows_of)
 
     check_rivals(rows_of)
+    check_fronts(rows_of)
     check_products(rows_of)
 
     if levels:

@@ -244,7 +244,7 @@ A worker needs a body, a walk and a place to stand, which are the character and 
 ## Later, not now
 
 - Workers' own story scenes (#153), written with the story, not here.
-- A front's schedules, sick days and bills in depth (#174), with the front businesses.
+- A front's schedules, sick days and bills in depth (#174), with [the front businesses](fronts.md#update-2-other-people-run-it).
 - Prison friends who join the crew, with the prison game in Update 3.
 - Player cops running informants of their own, in Update 5.
 
