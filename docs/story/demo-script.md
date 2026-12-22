@@ -9,7 +9,7 @@ Every line of dialogue in the one-room demo. **v1** to **v6** say which version 
 | v1 | 9 | 94 |
 | v2 | 84 | 80 |
 | v3 | 190 | 495 |
-| v4 | 101 | 185 |
+| v4 | 108 | 185 |
 | v5 | 142 | 150 |
 | v6 | 61 | 0 |
 
@@ -378,6 +378,38 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 **Plumber:** she's got you testing the water now? i've got a faucet and a dream
 
 **Plumber:** ...what color was it
+
+
+### Plumber_SmellProof
+
+*v4 · phone text · on `Gear.Installed.Bags_Mylar_50`*
+
+> *Teaches the smell-proof bags (DT\_RecipeLearning, row Mylar\_Plumber). The first pack picked up. Both answers get the lesson.*
+
+**Plumber:** Denise sold you the shiny bags. for the tomatoes
+
+**Plumber:** they only work closed right. you're about to close them wrong
+
+- ▸ *How do you close a bag wrong?* → `03`
+- ▸ *Show me* → `04`
+
+`03` **Plumber:** like a sandwich. everybody does the sandwich
+
+`04` **Plumber:** close one. now smell it
+
+- ▸ *I smell it* → `05`
+- ▸ *Nothing* → `06`
+
+`05` **Plumber:** then it's a sandwich. again. slower
+
+> *The recipe is learned here.*
+
+`06` **Plumber:** there. now it's a bag  
+<sub>event `Contact.Plumber.SmellProofBags`</sub>
+
+> *What somebody teaches you, they know about you.*
+
+**Plumber:** so that's one more thing i know about you, student. i keep a list
 
 
 ### Denise_Offer
