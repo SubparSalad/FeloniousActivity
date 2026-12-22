@@ -68,7 +68,7 @@ Start with the first problem when there are several. A missing quote or comma ca
 
 **Big changes since the last commit.** The check also lists numbers that are now at least five times bigger or smaller than in your last commit, such as `was 35 and is now 350`. That's a question, not a mistake: if you meant it, carry on. If you didn't, it's an extra zero.
 
-**To undo everything you changed in a table:** click the branch icon in the bar on the far left (**Source Control**), right-click the file under **Changes**, click **Discard Changes**, and confirm. The table goes back to your last commit. If you only want to look, click the file instead: the old version is on the left and yours is on the right.
+**To undo everything you changed in a table:** click the branch icon in the bar on the far left (**Source Control**), right-click the file under **Changes**, click **Discard Changes**, then **Discard File**. The table goes back to your last commit, and what you typed since then is gone for good ([more ways to undo](saving-your-work.md#undoing-mistakes)). If you only want to look, click the file instead: the old version is on the left and yours is on the right.
 
 **If you're stuck,** ask Claude: "check-data.py finds a problem I don't understand, please look at it." It can run the check itself.
 

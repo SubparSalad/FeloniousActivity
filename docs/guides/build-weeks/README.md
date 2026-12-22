@@ -60,7 +60,7 @@ A week is about 20 hours, as in the demo plan: weekday evenings of about 2 hours
 
 ## Start every sitting the same way
 
-1. `cd ~/Dev/FeloniousActivity` and `git pull`
+1. With Unreal closed: `cd ~/Dev/FeloniousActivity` and `git pull`
 2. `claude`, then tell it where you are:
 
    > I'm on build week 8 of docs/guides/build-weeks. Read that week and coach me through it. I'll do the editor steps myself.

@@ -12,7 +12,7 @@ Most problems get much smaller once you can answer these:
 
 1. **Which window?** Does it go wrong in the server window, the client window, or both? Something that works for the server but not the client is almost always a networking mistake (see [two players](#two-players)).
 2. **What does the Output Log say?** **Window → Output Log**, then search for `Error`, `Warning`, `Accessed None`, `owning`, `Save:` or `GameEvent`. Red text in the top left of the game window is the plugin saying what it couldn't load.
-3. **What changed since it last worked?** In VS Code's **Source Control** panel, or `git status` and `git diff` in a terminal. If you can't find it, `git stash` puts your changes aside so you can check the last commit still works, and `git stash pop` brings them back.
+3. **What changed since it last worked?** In VS Code's **Source Control** panel, or `git status` and `git diff` in a terminal. If you can't find it, close Unreal and type `git stash -u`: it puts your changes aside, new files included, so you can check the last commit still works. `git stash pop` brings them back. More ways back are in [Undoing mistakes](../saving-your-work.md#undoing-mistakes).
 
 ## The build and the plugin
 

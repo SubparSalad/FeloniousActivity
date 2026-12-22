@@ -49,7 +49,7 @@ It's written for this project's setup: CachyOS, Unreal Engine 5.9 for Linux, VS 
 ## Start every session the same way
 
 1. Open a terminal and go to the project: `cd ~/Dev/FeloniousActivity`
-2. Get the latest version: `git pull`
+2. With Unreal closed, get the latest version: `git pull`
 3. Start Claude Code: `claude`
 4. Tell it where you are:
 

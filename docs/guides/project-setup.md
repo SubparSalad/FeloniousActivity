@@ -68,6 +68,13 @@ git config --global user.name "SubparSalad"
 git config --global user.email "YOUR-ID+SubparSalad@users.noreply.github.com"
 ```
 
+Two more settings save you trouble later ([what they do](saving-your-work.md#set-up-once)):
+
+```fish
+git config --global pull.rebase false
+git config --global core.editor "code --wait"
+```
+
 Keep the project on your local SSD, not in a synced or network folder, and keep the path free of spaces.
 
 ## 5. Create the Unreal project inside the repository
@@ -107,7 +114,7 @@ Unreal creates a new project in a new folder, so make it in a temporary place an
    bash Tools/install-desktop-launcher.sh
    ```
 
-Folders like `Binaries`, `Intermediate`, `Saved` and `DerivedDataCache` are rebuilt automatically and are never saved to GitHub.
+Folders like `Binaries`, `Intermediate`, `Saved` and `DerivedDataCache` are never saved to GitHub. Unreal makes them again by itself, with one exception: once the game can save, `Saved` holds [your game's save](backups-and-recovery.md#your-games-save), so don't delete that one.
 
 ## 6. Make the first commit
 
@@ -115,7 +122,7 @@ Folders like `Binaries`, `Intermediate`, `Saved` and `DerivedDataCache` are rebu
 2. Open **Source Control** (the branch icon on the left, or Ctrl+Shift+G). The list should show `FeloniousActivity.uproject` and files under `Config/`, `Content/` and `Source/`, and nothing under `Saved/`, `Intermediate/` or `Binaries/`. If those appear, stop and ask Claude to check `.gitignore`.
 3. In the message box, type `tools: add Unreal project`, click **Commit** (choose **Yes** if it asks to stage all changes), then click **Sync Changes**.
 
-The project is now saved on GitHub. From here on, follow [Saving your work](saving-your-work.md).
+The project is now saved on GitHub. From here on, follow [Saving your work](saving-your-work.md), and once a week [make a backup](backups-and-recovery.md#the-weekly-backup).
 
 ## 7. Connect Claude to Unreal
 
@@ -132,7 +139,7 @@ Leave Unreal's own **Revision Control** setting off. VS Code and Claude Code do 
 
 ## Habits that keep Linux stable
 
-- **Snapshot before every system update.** A Mesa, kernel or driver update can break the editor's viewport on AMD cards. With a snapshot you roll back in minutes. On btrfs, use Snapper (Btrfs Assistant gives it buttons); on other file systems, use Timeshift. Update the system on a day off, not the evening before a build is due.
+- **Snapshot before every system update.** A Mesa, kernel or driver update can break the editor's viewport on AMD cards. With a snapshot you roll back in minutes. It covers the system, not your project ([backups](backups-and-recovery.md) do that). On btrfs, use Snapper (Btrfs Assistant gives it buttons); on other file systems, use Timeshift. Update the system on a day off, not the evening before a build is due.
 - **Week one: stress-test the editor.** Before building the game, create a throwaway project from the **Third Person** template (Lumen is on by default), turn on Nanite for a few meshes, and play for ten minutes. If the viewport goes black, flickers or freezes, sort that out first.
 - **The Fab plugin is a separate download.** Epic's [Linux page](https://www.unrealengine.com/en-US/linux) offers it next to the engine, uncompiled. It's only needed once you start using Fab assets; ask Claude to build and install it then.
 
@@ -140,13 +147,10 @@ Leave Unreal's own **Revision Control** setting off. VS Code and Claude Code do 
 
 This repository is public, so anyone can read the code and docs. That's fine for everything made for the game. **Bought assets are different:** Fab's license lets you share purchased assets with collaborators through a *private* repository, but not publish them for anyone to download ([Fab license summary](https://www.fab.com/cla)).
 
-**Before committing the first bought asset, switch the repository to private:** on GitHub, open **Settings → General → Danger Zone → Change visibility → Make private**. You can make it public again later, after the bought assets are out of it or the game's code is all you want to show.
+**Before committing the first bought asset, switch the repository to private:** on GitHub, open **Settings → General → Danger Zone → Change visibility → Make private**. Once a bought asset has been committed, don't make it public again: Git's history keeps every version of every file, deleted ones included, so the asset would go public with it. To show the code later, start a second repository without the history.
 
 ## Storage on GitHub
 
-Unreal assets, textures, audio and models are stored with Git LFS. A free GitHub account includes **10 GiB of LFS storage and 10 GiB of downloads a month** ([GitHub's billing docs](https://docs.github.com/en/billing/concepts/product-billing/git-lfs)). That's plenty for the one-room prototype. Bought asset packs are what fill it, since a single pack can be several gigabytes.
+Unreal assets, textures, audio and models are stored with Git LFS. A free GitHub account includes **10 GiB of LFS storage and 10 GiB of downloads a month**. That's plenty for the one-room prototype. Bought asset packs are what fill it, since a single pack can be several gigabytes.
 
-- Check usage at **github.com → Settings → Billing and licensing**.
-- While the repository is public, anyone who clones it with its LFS files uses up your monthly download allowance too.
-- With no payment method on file, GitHub blocks new LFS uploads once the storage is full. Nothing is lost, but you can't push new assets until there's room.
-- When bought assets start to add up, the options are paying GitHub for more LFS storage, or moving `Content/` to Perforce, which the tech plan recommends for large art. Decide that before importing big packs, not after.
+[Big files and GitHub's free space](saving-your-work.md#big-files-and-githubs-free-space) says how much is used, when it runs out, how to look, and how to make sure it never costs money.
