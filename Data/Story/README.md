@@ -232,7 +232,7 @@ So an ending normally comes the morning after the last day, once that day's visi
 
 - **At the door** (`End_MoveUp_Cousin`, `End_MoveUp_Pruitt`, `End_Stayed_Pruitt`, `End_Evicted_Door`), Mr. Pruitt keeps knocking. After the third time he says his lines through the closed door, and the choices still show. When he takes the keys, he takes them from under the door.
 - **On the phone** (`End_MoveUp_Plumber`), it buzzes again every so often until it's read and answered.
-- **Everything after that** plays whether or not anybody looks at the phone.
+- **Everything after that** plays whether or not anybody looks at the phone. A text that offers an answer doesn't wait for one.
 - These four door scenes start from the ending's events, not from `DT_HallVisits`.
 
 **What it takes is said once, in time.** The first `Rent.Paid` plays `MoveUp_HintPlumber` and puts `GoalMoveUp` on the goal list. The summary helps on the last two nights: `Summary_SavingsOnTrack` or `Summary_SavingsShort` the night before the last day, and `Summary_LastDay` on it.

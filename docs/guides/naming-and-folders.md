@@ -9,7 +9,8 @@ Content/
 ├── FeloniousActivity/        Everything made for this game
 │   ├── Core/                 Game mode, player controller, game state, save game, input
 │   ├── Characters/
-│   │   └── Player/
+│   │   ├── Player/
+│   │   └── Visitors/         Whoever comes to the door, their pets and what they carry
 │   ├── Growing/              Plants, pots, soil, lights, watering
 │   ├── Products/             Scale, bags, labels, packaging
 │   ├── Economy/              Money, prices, orders, the daily summary
@@ -17,7 +18,10 @@ Content/
 │   ├── Interaction/          Picking up, pulling open, inspecting
 │   ├── Environment/
 │   │   ├── Studio/           The first apartment: walls, props, lighting
-│   │   └── Hallway/          What you can see of the hallway from inside
+│   │   ├── Hallway/          What you can see of the hallway from inside
+│   │   ├── Street/           What you can see from the window
+│   │   ├── Papers/           Letters, notes, cards and envelopes
+│   │   └── Gifts/            What people bring you
 │   ├── Data/                 Data assets and data tables: strains, prices, rules
 │   ├── UI/                   Phone, menus, HUD
 │   ├── Audio/

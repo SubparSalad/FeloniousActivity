@@ -2,7 +2,7 @@
 
 The raw files that get imported into Unreal: sounds, models, and later textures. Unreal never reads this folder; you import from it into `Content/FeloniousActivity/`, and each subfolder here matches the Content folder it goes to. Every file is tracked by Git LFS and has a row in [`asset-log.csv`](asset-log.csv), except the icons' vector originals and the fonts' licenses, which are small text files.
 
-How assets get made is in the [Generated art and sound plan](https://claude.ai/artifact/1BUEazXGHSdCpEDwD9VEwt). This folder holds **version one** of the [one-room demo](../docs/one-room-demo.md): what the 17 features need to reach the fun check, plus music and background sound for all six versions and [placeholder sounds for versions two to five](#sounds-for-demo-versions-two-to-five).
+How assets get made is in the [Generated art and sound plan](https://claude.ai/artifact/1BUEazXGHSdCpEDwD9VEwt). This folder holds **version one** of the [one-room demo](../docs/one-room-demo.md): what the 17 features need to reach the fun check, plus music and background sound for all six versions and [placeholder sounds](#sounds-for-demo-versions-two-to-five) and [models](later-models.md) for versions two to five.
 
 ## What's here, and what it cost
 
@@ -15,10 +15,12 @@ Everything here except the [fonts](#fonts) was made by scripts in `Tools/`, with
 | `Tools/make-ambience.py` | 38 background sounds: 16 loops (the room, the building, the street, weather) and 22 one-shots (pipes, footsteps upstairs, a passing patrol car) | `python Tools/make-ambience.py` |
 | `Tools/make-music.py` | 16 pieces of music: 4C's record through the wall, the radio, the score and the endings | `python Tools/make-music.py` |
 | `Tools/make-graybox-meshes.py` | 46 gray-box models as binary glTF (`.glb`), real size, pivots placed for the game | `python Tools/make-graybox-meshes.py` |
+| `Tools/make-later-models.py` | 163 gray-box props for [demo versions two to five](later-models.md), made the same way | `python Tools/make-later-models.py` |
+| `Tools/make-visitor-models.py` | 32 gray-box models of [the people at your door](later-models.md#the-people-at-the-door), Doreen's cat and Mr. Pruitt's dog | `python Tools/make-visitor-models.py` |
 | `Tools/make-motions.py` | 27 motions as keyframes in CSV files: doors, the phone, the can, the scissors, knocks and visitors, timed to the sounds | `python Tools/make-motions.py` |
 | `Tools/make-icons.py` | 20 interface icons: white PNGs to import, their vector originals and a contact sheet | `python Tools/make-icons.py` |
 
-All but the motions need numpy once: `sudo pacman -S python-numpy`. The commands work in fish. The later-sounds, ambience and music scripts take part of a name to make only those files, such as `python Tools/make-music.py CalmDay`.
+All but the motions need numpy once: `sudo pacman -S python-numpy`. The commands work in fish. The later-sounds, ambience, music, later-models and visitor scripts take part of a name to make only those files, such as `python Tools/make-music.py CalmDay`.
 
 These are **placeholders and gray boxes**, the stand-ins the scope guard asks for until the fun check. Better sounds can come from ElevenLabs with the prompts in [`prompts/version-one-sounds.md`](prompts/version-one-sounds.md), and final models come in versions 5 and 6.
 
@@ -138,6 +140,8 @@ The sounds that tell the player something, such as the knocks, the paper and the
 In `Audio/Ambience/`, `Audio/Spots/` and `Audio/Music/`. All of them import into `Content/FeloniousActivity/Audio/`. What plays when, how to hear a whole day of it without Unreal, and how to build version one's part are in [the audio direction](../docs/audio/README.md). Better takes can come later from the [music and ambience prompts](prompts/music-and-ambience.md).
 
 ### Gray-box models
+
+Version one's. The props for versions two to five and the people at the door have [their own page](later-models.md).
 
 | Feature | Model | Size (cm) | Pivot | Slots that change in play |
 | --- | --- | --- | --- | --- |
