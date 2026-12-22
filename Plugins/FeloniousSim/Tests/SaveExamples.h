@@ -97,5 +97,12 @@ namespace SimTest
 				std::string Problem;
 				return ReadEconomy(&Saved.Money, &Saved.Orders, &Saved.Bills, &Saved.Regulars, Setup, Out, Notes, Problem) && Notes.empty();
 			});
+		// The regulars once more as they are written, so a value only their section has is tried too.
+		Each("regulars", std::vector<std::uint16_t>{ Section::Regulars }, CaptureRegulars(SimTest::SaveSample::Selling(SimTest::SaveTables()), Setup), FRegularsSave{},
+			[](const FRegularsSave& In, FRegularsSave& Out)
+			{
+				std::string Problem;
+				return ReadRegulars(WriteRegulars(In), Out, Problem);
+			});
 	}
 }
