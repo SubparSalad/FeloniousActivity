@@ -1,0 +1,4 @@
+Name,Version,WearsBy,Fails,Life,LifeVariation,WornShare,SignsFrom,RepairsTo,SignsLine,FailedLine,Notes
+Fan_Clip,5,Days,Stops,9,0.2,0.6,0.25,0.5,"It rattles on every turn. It didn't use to.","It's stopped. The switch clicks and nothing turns.","Runs all day and night, so one bought on day 1 quits around day 10. Still air is what mold likes."
+Exhaust_FilterKit,5,Days,Stops,10,0.2,0.5,0.25,0.5,"The fan is laboring and the filter is letting some of it through.","The fan is dead. Everything the plant smells of stays in here until it finds the door.","The filter clogs first, so smell comes back slowly, then the fan quits and all of it does (docs/mechanics/08-hours-in-the-day.md)."
+Timer_Outlet,5,Days,Sticks,8,0.2,1,0.25,0.5,"The dial catches for a second before each click.","The dial has stopped. The lamp has no idea what time it is.","Works until it sticks, and then leaves the lamp on or off, whichever it was (G14)."

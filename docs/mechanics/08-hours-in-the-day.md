@@ -63,7 +63,8 @@ An upgrade that fails the rule is either busywork or a free win, and both are bo
 | Table | Columns | Meaning |
 | --- | --- | --- |
 | `DT_Chores` (new) | `GameMinutes`, `SkillName`, `FixedTimeOfDay`, `AutomatedBy` | Every hand chore and what can take it over |
-| `DT_Equipment` | `MinutesSavedPerDay`, `FailureChancePerWeek`, `FailureEffect` | What each upgrade gives and how it breaks |
+| `DT_Equipment` | `MinutesSavedPerDay` | What each upgrade gives |
+| `DT_GearWear` (built) | `Life`, `Fails`, `SignsFrom`, `RepairsTo` and [the rest](../../Data/README.md#repairs-demo-version-5) | How it wears out, what you notice first and how well it can be fixed at home. Its rows are version 5; the timer's `Version` can go to 4 when this mechanic is built |
 | `DT_GameRules` | `TiredAfterHour`, `TiredChoreMultiplier` | When staying up costs you |
 
 ## Build it small

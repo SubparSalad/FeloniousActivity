@@ -88,6 +88,7 @@ Months 16 to 26, with demo versions 3 to 5.
 | [Skills that grow by doing](../Plugins/FeloniousSim/README.md#how-skills-work-in-short) | ✅ | ✅ | ✅ |  |  | Prepared, waiting for its stage |
 | [Strains and breeding](../Plugins/FeloniousSim/README.md#how-strains-and-genetics-work-in-short) | ✅ | ✅ | ✅ |  |  | Prepared, waiting for its stage |
 | [Pests, mold and exact buds](mechanics/01-bud-by-bud.md) | ✅ | ⬜ | ⬜ |  |  | Claude can prepare its numbers and its code |
+| [Gear that breaks and home repairs](../Plugins/FeloniousSim/README.md#how-gear-wears-out-in-short) | ✅ | ✅ | ✅ |  |  | Prepared, waiting for its stage |
 | [Hours, nerve and cover stories](mechanics/08-hours-in-the-day.md) | ✅ | ⬜ | ⬜ |  |  | Claude can prepare its numbers and its code |
 | [The long climb](progression.md) | ✅ | ✅ | ⬜ |  |  | Claude can prepare its code |
 | [The town past the Halcyon](world/README.md) | ✅ | ✅ |  | ✅ | ⬜ | Claude can prepare its art |

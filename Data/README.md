@@ -9,9 +9,9 @@ The C++ row structs that Unreal needs to read these files, with a one-line meani
 | File | What it holds | Rows in version one | Rows later |
 | --- | --- | --- | --- |
 | [Core/DT_GameRules.csv](Core/DT_GameRules.csv) | Whole-game numbers: day length, starting cash, the starter strain, your price limits and starting price, when order texts and knocks come, how long a customer waits at the door, eviction. One row per preset. | `VersionOne` | `FullDemo` |
-| [Crafting/DT_Recipes.csv](Crafting/DT_Recipes.csv) | What you can make: inputs, output, the station and tool it needs, how long it takes and how much practice it gives. | Trim by hand, Bag it | Floorboard stash (v2), smell-proof bags (v4), noodles (v5) |
-| [Crafting/DT_RecipeSteps.csv](Crafting/DT_RecipeSteps.csv) | Each recipe's hands-on steps: the number you aim for, how close counts as perfect, and what happens if you overdo it. | 2 steps | 4 more (v2 to v5) |
-| [Crafting/DT_CraftItems.csv](Crafting/DT_CraftItems.csv) | Things recipes use and make that aren't gear: buds, baggies, sealed bags, trim. | 4 items | 4 more (v2 to v5) |
+| [Crafting/DT_Recipes.csv](Crafting/DT_Recipes.csv) | What you can make: inputs, output, the station and tool it needs, how long it takes and how much practice it gives. | Trim by hand, Bag it | Floorboard stash (v2), smell-proof bags (v4), noodles and three repairs (v5) |
+| [Crafting/DT_RecipeSteps.csv](Crafting/DT_RecipeSteps.csv) | Each recipe's hands-on steps: the number you aim for, how close counts as perfect, and what happens if you overdo it. | 2 steps | 10 more (v2 to v5) |
+| [Crafting/DT_CraftItems.csv](Crafting/DT_CraftItems.csv) | Things recipes use and make that aren't gear: buds, baggies, sealed bags, trim. | 4 items | 5 more (v2 to v5) |
 | [Crafting/DT_CraftRules.csv](Crafting/DT_CraftRules.csv) | Handful, pinch and crumb sizes on the scale, and what each skill level does for crafting. One row per preset, named by `DT_GameRules`. | `VersionOne` | `Demo`, `Standard` |
 | [Crafting/DT_StashRules.csv](Crafting/DT_StashRules.csv) | How much room product and cash take up in a hiding spot you built. The spot itself, with its size, its smell cut and how well it hides, is its row in `DT_Equipment`. One row, `Demo`. | not used | `Demo` (v2) |
 | [Progression/DT_SkillRules.csv](Progression/DT_SkillRules.csv) | How every skill grows: the XP curve, repeats that count less, the self-taught cap, lessons, rust and practice inside. One row per preset, named by `DT_GameRules`. | `VersionOne` (no growth) | `Demo`, `Standard`, `Arcade`, `Hardcore` |
@@ -22,7 +22,8 @@ The C++ row structs that Unreal needs to read these files, with a one-line meani
 | [Economy/DT_Bills.csv](Economy/DT_Bills.csv) | Bills on a schedule. | Rent | Electricity (v2) |
 | [Economy/DT_TrustEvents.csv](Economy/DT_TrustEvents.csv) | What regulars remember: how each thing you do changes their trust and word of mouth, how fast the memory fades, and which lines it colors while it's vivid. Row names are the memory's name in the code. | none | 16 memories (v3) |
 | [Economy/DT_TrustRules.csv](Economy/DT_TrustRules.csv) | How regulars remember, and what trust changes: how many memories they keep, when a memory colors a line, what counts as on time, how trust moves orders, prices, walk-outs, tips, referrals and credit, and how far from a regular's starting trust their lines turn wary or loyal. One row, `Demo`. Memory is off until its version. | not used | `Demo` (v3) |
-| [Growing/DT_Equipment.csv](Growing/DT_Equipment.csv) | Every item of gear: the starter kit, room items and upgrades, with price, power, noise, light and smell numbers. Crafting stations and tools are rows here too. | 10 starter items | 7 in v2, 12 in v4, 1 in v5 |
+| [Growing/DT_Equipment.csv](Growing/DT_Equipment.csv) | Every item of gear: the starter kit, room items and upgrades, with price, power, noise, light and smell numbers. Crafting stations and tools are rows here too. | 10 starter items | 7 in v2, 12 in v4, 2 in v5 |
+| [Growing/DT_GearWear.csv](Growing/DT_GearWear.csv) | How long gear lasts, how it quits, what you notice first and how good a home repair can be. One row per piece of gear that wears. | None: nothing wears out | The clip fan, the filter fan and the outlet timer (v5) |
 | [Audio/DT_Soundscape.csv](Audio/DT_Soundscape.csv) | What music and background sound plays when: its hours, weather, heat, the place it comes from, how loud and how often. Explained in [the audio direction](../docs/audio/README.md). | 15 rows (optional, except the lamp hum) | 11 in v2, 14 in v5, 3 in v6 |
 | [Hallway/DT_HallPeople.csv](Hallway/DT_HallPeople.csv) | How each person who comes to the door moves: walking speed, their own knock, how long until they knock again, where they wait when someone else is there, and what the peephole shows. How it plays is in [the people outside the door](../docs/people-at-the-door.md). | Lenny, Kai, Nadia | 7 in v2, 2 in v3, 1 in v4 |
 | [Hallway/DT_HallRoutines.csv](Hallway/DT_HallRoutines.csv) | The neighbor's day, the landlord's rounds and the evening's patrol cars: who is where, on which days, between which hours, and from which heat level. | none | 12 (v2) |
@@ -136,6 +137,7 @@ Do this once per table, after the row structs from [row-structs.md](row-structs.
 | `DT_PlantStrains` | `PlantStrainRow` |
 | `DT_PlantRules` | `PlantRulesRow` |
 | `DT_Equipment` | `EquipmentRow` |
+| `DT_GearWear` | `GearWearRow` |
 | `DT_HallPeople` | `HallPersonRow` |
 | `DT_HallRoutines` | `HallRoutineRow` |
 | `DT_HallVisits` | `HallVisitRow` |
@@ -234,6 +236,17 @@ Every crafting job is one recipe in `DT_Recipes` with one to four hands-on steps
 - **Version one grows no skill.** `SkillXpScale` is 0 in the `VersionOne` row of `Progression/DT_SkillRules`; skills arrive in version 4, and the data check refuses a preset that switches them on earlier. The crafting model reads the curve from there (the row `DT_GameRules` names in `SkillRules`) and what a level does for crafting from `DT_CraftRules`.
 - **Hiding spots are gear you build (version 2).** A row of `DT_Equipment` whose `Effect` is `Concealment` holds `SizeLiters`, keeps `SmellReductionPercent` of the smell in, and, built perfectly, makes a searcher miss what's inside `EffectAmount` times in 100. A rushed build is found more often. `DT_StashRules` says how much room a bag and $1,000 take up in it: the floorboard stash holds 400 g (about 14 ounces) or about $66,000 in twenties. [How the stash works](../Plugins/FeloniousSim/README.md#how-the-stash-works-in-short) has the rest.
 - **The tests read these tables.** `bash Tools/test-sim.sh` weighs hundreds of bags with the real numbers and checks that a careful player hits an exact quarter in about 15 taps. If you change a grab size or a step's window, run it.
+
+### Repairs (demo version 5)
+
+From version 5 the clip fan, the filter fan and the outlet timer wear out. `Growing/DT_GearWear.csv` has a row for each, named after its `DT_Equipment` row. Gear without a row lasts forever, and so does all gear in earlier versions.
+
+- **One condition.** Every piece runs from 1 (as new) down to 0 (worn out). `Life` is how many days of running, or uses, an average one gets, and `LifeVariation` how much one piece may differ from the next. `WornShare` is how much of its job it still does just before the end.
+- **You can see it coming.** From `SignsFrom` down, looking at it gives `SignsLine`. At 0 it fails: `Stops` is a dead fan, `Sticks` is a timer that leaves the lamp on or off, whichever it was.
+- **Repairs are recipes.** A `Repair` recipe takes the broken piece and some `SparePart`, and gives **the same piece** back. The game must not hand out a new one: `GearSim::Repair` sets its condition to `RepairsTo` times the finish.
+- **Cheaper than new, and sooner to fail.** `python3 Tools/check-data.py` counts whole boxes of parts against the price of new gear, and refuses a `RepairsTo` so high that a lucky repair could outlast an unlucky new one.
+- **Parts come from the pawn shop.** `Parts_Box` is the first row with `SoldBy` `PawnShop`. The shop isn't a place on the town map yet.
+- **The lives fit a 14-day demo.** The full game will want longer ones.
 
 ## Money (stage 3, switched off in the demo)
 

@@ -406,6 +406,16 @@ design = ["docs/mechanics/01-bud-by-bud.md", "private:growing"]
 coming = ["numbers", "code"]
 
 [[system]]
+name = "Gear that breaks and home repairs"
+about = "Fans quit and timers stick. Buy new, or fix it with pawn-shop parts and hope it holds."
+stage = "3"
+version = 5
+design = ["Plugins/FeloniousSim/README.md#how-gear-wears-out-in-short", "private:crafting"]
+numbers = ["Data/Growing/DT_GearWear.csv"]
+code = ["Gear"]
+tests = ["GearModelTests.cpp"]
+
+[[system]]
 name = "Hours, nerve and cover stories"
 about = "Time runs short, close calls rattle your hands, and every lie is something you have to look after."
 stage = "3"
