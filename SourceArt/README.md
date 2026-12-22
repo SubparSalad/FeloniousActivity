@@ -1,6 +1,6 @@
 # Source art
 
-The raw files that get imported into Unreal: sounds, models, and later textures. Unreal never reads this folder; you import from it into `Content/FeloniousActivity/`, and each subfolder here matches the Content folder it goes to. Every file is tracked by Git LFS and has a row in [`asset-log.csv`](asset-log.csv).
+The raw files that get imported into Unreal: sounds, models, and later textures. Unreal never reads this folder; you import from it into `Content/FeloniousActivity/`, and each subfolder here matches the Content folder it goes to. Every file is tracked by Git LFS and has a row in [`asset-log.csv`](asset-log.csv), except the icons' vector originals, which are small text files.
 
 How assets get made is in the [Generated art and sound plan](https://claude.ai/artifact/1BUEazXGHSdCpEDwD9VEwt). This folder holds **version one** of the [one-room demo](../docs/one-room-demo.md): what the 17 features need to reach the fun check, plus music and background sound for all six versions.
 
@@ -14,6 +14,7 @@ Everything here was made by scripts in `Tools/`, with no paid service and no AI 
 | `Tools/make-ambience.py` | 38 background sounds: 16 loops (the room, the building, the street, weather) and 22 one-shots (pipes, footsteps upstairs, a passing patrol car) | `python Tools/make-ambience.py` |
 | `Tools/make-music.py` | 16 pieces of music: 4C's record through the wall, the radio, the score and the endings | `python Tools/make-music.py` |
 | `Tools/make-graybox-meshes.py` | 24 gray-box models as binary glTF (`.glb`), real size, pivots placed for the game | `python Tools/make-graybox-meshes.py` |
+| `Tools/make-icons.py` | 20 interface icons: white PNGs to import, their vector originals and a contact sheet | `python Tools/make-icons.py` |
 
 All of them need numpy once: `sudo pacman -S python-numpy`. The commands work in fish. The ambience and music scripts take part of a name to make only those files, such as `python Tools/make-music.py CalmDay`.
 
@@ -87,6 +88,10 @@ In `Audio/Ambience/`, `Audio/Spots/` and `Audio/Music/`. All of them import into
 | 14. The cash jar | `Economy/SM_CashJar`, `Economy/SM_CashJar_Fill` | 9.5 wide, 15.6 tall | Center of the base. Put the fill at the jar's pivot and scale it on Z from 0 (empty) to 1 (full) | `Graybox_Glass` |
 
 Every surface has UVs in meters, so a grid texture shows true scale. Props that share a slot name share one material in Unreal, which is the "one master material" idea from the plan.
+
+### Interface icons
+
+Twenty icons for version one's screens, in `UI/Icons/`: the phone's two apps, arrows, marks, dots and rings, the scale's grab sizes and the mouse buttons. What each is for and how to import them is in [The icons](../docs/ui/icons.md). The originals in `UI/Icons/Vector/` stay out of Unreal.
 
 ### Built in Unreal instead
 
