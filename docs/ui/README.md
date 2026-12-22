@@ -484,7 +484,7 @@ These are sketches, not specs: enough to check that version one's widgets have r
 ![How the menus grow](wireframes/later-01-menus-grow.svg)
 
 - **Version 4:** if [hours in the day](../mechanics/08-hours-in-the-day.md) (M8) is kept, the summary gains a time card: hours spent growing, selling, working and sleeping.
-- **Version 6:** three save slots (#95), difficulty presets (#218) as a choice of `DT_GameRules` row, changing keys and the controller settings (#104, #219), quality presets, end-of-demo stats on the end cards (#230), the closing scene before the card (#278), a feedback button (#305) and a wishlist prompt once the Steam page exists (#306).
+- **Version 6:** three save slots (#95), difficulty presets (#218) as a choice of `DT_GameRules` row, changing keys and the controller settings (#104, #219), quality presets, end-of-demo stats on the end cards (#230, the `EndCard_` rows of `DT_ScreenText`), the closing scene before the card (#278), a feedback button (#305) and a wishlist prompt once the Steam page exists (#306). [The words are written](screen-text.md#version-six), and so is [the order an ending plays in](../../Data/Story/README.md#how-the-endings-play).
 - **Stage 3:** Host and Join for co-op, which the co-op plan will shape.
 - **Stage 4:** the Steam Deck pass, more languages if the wishlists ask for them, and content toggles (#226). There's no colorblind mode on the list: the colors are safe for everyone from the start ([why](../settings-and-accessibility.md#color)).
 
