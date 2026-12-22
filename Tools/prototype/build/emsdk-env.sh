@@ -17,6 +17,7 @@ if [[ ! -f "$EMSDK_ROOT/emsdk_env.sh" ]]; then
 fi
 # shellcheck disable=SC1091
 source "$EMSDK_ROOT/emsdk_env.sh" >/dev/null 2>&1
+export EMSDK_ROOT="$EMSDK" # its own script clears it, and one script here runs another
 
 FOUND_VERSION="$(em++ -dumpversion 2>/dev/null || echo none)"
 if [[ "$FOUND_VERSION" != "$EMSDK_VERSION" ]]; then
