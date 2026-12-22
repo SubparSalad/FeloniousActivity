@@ -48,6 +48,7 @@ namespace SimTest
 		Each("scale", Section::Scale, Scale(), &WriteScale, &ReadScale);
 		Each("gear", Section::Gear, Gear(), &WriteHomeGear, &ReadHomeGear);
 		Each("stash", Section::Stash, Stash(), &WriteStash, &ReadStash);
+		Each("pre-rolls", Section::PreRolls, PreRolls(), &WritePreRolls, &ReadPreRolls);
 
 		const std::vector<std::string>& Levels = SimTest::SaveTables().Heat.LevelNames;
 		Each("heat", Section::Heat, Heat(), [&Levels](const FHeatSave& In) { return WriteHeat(In, Levels); },
