@@ -1,0 +1,309 @@
+// Everything the prototype reads from the game's data tables, loaded once.
+//
+// The tables are read by the simulation plugin's own test loaders
+// (Plugins/FeloniousSim/Tests), the same code the automated tests and the session
+// replay use, so the prototype plays by the same rows they do. The lines people say
+// come from Data/Story, and the few numbers the game's tables don't hold yet come from
+// tuning.csv beside this folder.
+
+#pragma once
+
+#include "CraftData.h"
+#include "EconomyData.h"
+#include "HallwayData.h"
+#include "PlantData.h"
+
+#include "Crafting/CraftModel.h"
+#include "Economy/EconomyModel.h"
+#include "Growing/PlantModel.h"
+#include "Hallway/HallwayModel.h"
+
+#include <cmath>
+#include <cstdint>
+#include <cstdlib>
+#include <string>
+#include <utility>
+#include <vector>
+
+namespace Proto
+{
+	using EconomySim::FCents;
+	using EconomySim::FMinute;
+
+	inline constexpr const char* GameRulesRow = "VersionOne";
+
+	// One row of DT_Barks: a line somebody says when something comes up.
+	struct FBarkRow
+	{
+		std::string Name;
+		std::string Speaker;
+		std::string Situation;
+		std::string Channel;
+		std::string Line;
+	};
+
+	// One row of DT_StoryScenes: a line of a scene that plays in order.
+	struct FSceneRow
+	{
+		std::string Name;
+		std::string Scene;
+		std::string Channel;
+		std::string Speaker;
+		std::string Line;
+		std::string Next;
+	};
+
+	// One row of DT_Characters.
+	struct FCharacterRow
+	{
+		std::string Name;
+		std::string DisplayName;
+		std::string ContactName;
+	};
+
+	struct FTuningRow
+	{
+		std::string Name;
+		double Value = 0.0;
+	};
+
+	struct FWorld
+	{
+		std::vector<std::string> Problems;
+
+		SimTest::FPlantData Plants;
+		SimTest::FEconomyData Selling;
+		SimTest::FCraftData Crafts;
+		SimTest::FHallwayData Hall;
+		int DemoVersion = 1;
+
+		std::string StrainRow;
+		std::string StrainDisplayName;
+		std::string PlantRulesRow;
+		const PlantSim::FStrain* Strain = nullptr;
+		const PlantSim::FRules* PlantRules = nullptr;
+		CraftSim::FRules CraftRules;
+		const CraftSim::FRecipe* Trim = nullptr;
+		const CraftSim::FRecipe* Bag = nullptr;
+		PlantSim::FLamp Lamp;
+		float ScaleStepGrams = 0.f;
+		float BaggieSmellCut = 0.f;
+		int Seeds = 0;
+		int Baggies = 0;
+		float StashGrams = 0.f;
+		double RealMinutesPerGameDay = 0.0;
+		std::int64_t MsPerGameMinute = 0;
+
+		std::vector<FBarkRow> Barks;
+		std::vector<FSceneRow> Scenes;
+		std::vector<FCharacterRow> Characters;
+		std::vector<std::pair<std::string, std::string>> Captions; // DT_SoundCaptions: row, caption
+		std::vector<std::string> PackageDisplayNames;              // beside Setup().PackageSizes
+
+		std::vector<FTuningRow> Tuning;
+		std::string StashName;
+		std::vector<std::string> NameSuggestions;
+
+		const EconomySim::FSetup& Setup() const { return Selling.Setup; }
+
+		double Tune(const char* Name) const
+		{
+			for (const FTuningRow& Row : Tuning)
+			{
+				if (Row.Name == Name)
+				{
+					return Row.Value;
+				}
+			}
+			return 0.0;
+		}
+
+		const FBarkRow* Bark(const std::string& Name) const
+		{
+			for (const FBarkRow& Row : Barks)
+			{
+				if (Row.Name == Name)
+				{
+					return &Row;
+				}
+			}
+			return nullptr;
+		}
+
+		const FSceneRow* SceneRow(const std::string& Name) const
+		{
+			for (const FSceneRow& Row : Scenes)
+			{
+				if (Row.Name == Name)
+				{
+					return &Row;
+				}
+			}
+			return nullptr;
+		}
+
+		const FCharacterRow* Character(const std::string& Name) const
+		{
+			for (const FCharacterRow& Row : Characters)
+			{
+				if (Row.Name == Name)
+				{
+					return &Row;
+				}
+			}
+			return nullptr;
+		}
+
+		int PackageByGrams(float Grams) const
+		{
+			for (size_t Index = 0; Index < Setup().PackageSizes.size(); ++Index)
+			{
+				if (std::fabs(Setup().PackageSizes[Index].Grams - Grams) < 0.001f)
+				{
+					return static_cast<int>(Index);
+				}
+			}
+			return -1;
+		}
+	};
+
+	namespace WorldDetail
+	{
+		inline int Column(const SimTest::FCsvTable& Table, const char* Name)
+		{
+			for (size_t Index = 0; Index < Table.Header.size(); ++Index)
+			{
+				if (Table.Header[Index] == Name)
+				{
+					return static_cast<int>(Index);
+				}
+			}
+			return -1;
+		}
+
+		inline std::string Cell(const std::vector<std::string>& Row, int Index)
+		{
+			return Index >= 0 && Index < static_cast<int>(Row.size()) ? Row[static_cast<size_t>(Index)] : std::string();
+		}
+
+		inline SimTest::FCsvTable Read(const std::string& Path, std::vector<std::string>& Problems)
+		{
+			SimTest::FCsvTable Table = SimTest::ReadCsv(Path);
+			Problems.insert(Problems.end(), Table.Problems.begin(), Table.Problems.end());
+			return Table;
+		}
+	}
+
+	// Root is the folder that holds Data/ and Tools/.
+	inline FWorld LoadWorld(const std::string& Root)
+	{
+		using namespace WorldDetail;
+		FWorld W;
+		const std::string Data = Root + "/Data";
+		W.Plants = SimTest::LoadPlantData(Data + "/Growing");
+		W.Selling = SimTest::LoadEconomyData(Data, GameRulesRow);
+		W.Crafts = SimTest::LoadCraftData(Data);
+		W.Hall = SimTest::LoadHallwayData(Data, GameRulesRow);
+		for (const std::vector<std::string>* List : { &W.Plants.Problems, &W.Selling.Problems, &W.Crafts.Problems, &W.Hall.Problems })
+		{
+			W.Problems.insert(W.Problems.end(), List->begin(), List->end());
+		}
+		if (!W.Problems.empty())
+		{
+			return W;
+		}
+		W.DemoVersion = W.Selling.DemoVersion;
+
+		const auto Rule = [&W](const char* Name) { return SimTest::FCraftData::Text(W.Crafts.GameRules, GameRulesRow, Name); };
+		const auto Gear = [&W](const char* Row, const char* Name) { return SimTest::FCraftData::Number(W.Crafts.Equipment, Row, Name); };
+		W.StrainRow = Rule("StarterStrain");
+		W.PlantRulesRow = Rule("PlantRules");
+		W.Strain = &W.Plants.Strain(W.StrainRow);
+		W.PlantRules = &W.Plants.RulesRow(W.PlantRulesRow);
+		const auto FoundStrain = W.Plants.Strains.find(W.StrainRow);
+		W.StrainDisplayName = FoundStrain != W.Plants.Strains.end() ? FoundStrain->second.DisplayName : W.StrainRow;
+		W.CraftRules = W.Crafts.RulesFor(Rule("CraftRules"), Rule("SkillRules"));
+		W.Trim = &W.Crafts.Recipe("Trim_Hand");
+		W.Bag = &W.Crafts.Recipe("Bag_Zip");
+		W.Lamp = { Gear("Lamp_GC75", "LightOutput"), Gear("Lamp_GC75", "BestDistanceCm"), Gear("Lamp_GC75", "BurnDistanceCm") };
+		W.ScaleStepGrams = Gear("Scale_Pocket", "EffectAmount");
+		W.BaggieSmellCut = Gear("Baggies_100", "SmellReductionPercent");
+		W.Seeds = std::atoi(Rule("StarterSeedCount").c_str());
+		W.Baggies = static_cast<int>(Gear("Baggies_100", "Uses"));
+		W.StashGrams = static_cast<float>(std::atof(Rule("FrontedProductGrams").c_str()));
+		W.RealMinutesPerGameDay = std::atof(Rule("RealMinutesPerGameDay").c_str());
+		W.MsPerGameMinute = std::llround(W.RealMinutesPerGameDay * 60000.0 / static_cast<double>(EconomySim::MinutesPerDay));
+		if (W.MsPerGameMinute <= 0 || W.Trim->StepCount < 1 || W.Bag->StepCount < 1 || W.ScaleStepGrams <= 0.f)
+		{
+			W.Problems.push_back("the VersionOne rules, the trim and bag recipes or the pocket scale are missing from the tables");
+			return W;
+		}
+		for (const EconomySim::FPackageSize& Size : W.Setup().PackageSizes)
+		{
+			const std::string Shown = SimTest::FCraftData::Text(W.Crafts.PackageSizes, Size.Name, "DisplayName");
+			W.PackageDisplayNames.push_back(Shown.empty() ? Size.Name : Shown);
+		}
+
+		const auto InVersion = [&W](const std::string& Version) { return !Version.empty() && std::atoi(Version.c_str()) <= W.DemoVersion; };
+
+		const SimTest::FCsvTable Barks = Read(Data + "/Story/DT_Barks.csv", W.Problems);
+		for (const std::vector<std::string>& Row : Barks.Rows)
+		{
+			if (InVersion(Cell(Row, Column(Barks, "Version"))))
+			{
+				W.Barks.push_back({ Cell(Row, Column(Barks, "Name")), Cell(Row, Column(Barks, "Speaker")), Cell(Row, Column(Barks, "Situation")),
+					Cell(Row, Column(Barks, "Channel")), Cell(Row, Column(Barks, "Line")) });
+			}
+		}
+		const SimTest::FCsvTable Scenes = Read(Data + "/Story/DT_StoryScenes.csv", W.Problems);
+		for (const std::vector<std::string>& Row : Scenes.Rows)
+		{
+			if (InVersion(Cell(Row, Column(Scenes, "Version"))))
+			{
+				W.Scenes.push_back({ Cell(Row, Column(Scenes, "Name")), Cell(Row, Column(Scenes, "Scene")), Cell(Row, Column(Scenes, "Channel")),
+					Cell(Row, Column(Scenes, "Speaker")), Cell(Row, Column(Scenes, "Line")), Cell(Row, Column(Scenes, "Next")) });
+			}
+		}
+		const SimTest::FCsvTable Characters = Read(Data + "/Story/DT_Characters.csv", W.Problems);
+		for (const std::vector<std::string>& Row : Characters.Rows)
+		{
+			if (InVersion(Cell(Row, Column(Characters, "Version"))))
+			{
+				W.Characters.push_back({ Cell(Row, Column(Characters, "Name")), Cell(Row, Column(Characters, "DisplayName")),
+					Cell(Row, Column(Characters, "ContactName")) });
+			}
+		}
+		const SimTest::FCsvTable Captions = Read(Data + "/UI/DT_SoundCaptions.csv", W.Problems);
+		for (const std::vector<std::string>& Row : Captions.Rows)
+		{
+			if (InVersion(Cell(Row, Column(Captions, "Version"))))
+			{
+				W.Captions.push_back({ Cell(Row, Column(Captions, "Name")), Cell(Row, Column(Captions, "Caption")) });
+			}
+		}
+
+		const SimTest::FCsvTable Tuning = Read(Root + "/Tools/prototype/tuning.csv", W.Problems);
+		for (const std::vector<std::string>& Row : Tuning.Rows)
+		{
+			W.Tuning.push_back({ Cell(Row, Column(Tuning, "Name")), std::atof(Cell(Row, Column(Tuning, "Value")).c_str()) });
+		}
+		const SimTest::FCsvTable Names = Read(Root + "/Tools/prototype/names.csv", W.Problems);
+		for (const std::vector<std::string>& Row : Names.Rows)
+		{
+			const std::string Use = Cell(Row, Column(Names, "Use"));
+			if (Use == "Stash")
+			{
+				W.StashName = Cell(Row, Column(Names, "Name"));
+			}
+			else if (Use == "Suggestion")
+			{
+				W.NameSuggestions.push_back(Cell(Row, Column(Names, "Name")));
+			}
+		}
+		if (W.Tune("PourPotSharePerSecond") <= 0.0 || W.Tune("TickMaxMs") <= 0.0 || W.StashName.empty())
+		{
+			W.Problems.push_back("Tools/prototype/tuning.csv or names.csv is missing rows the prototype needs");
+		}
+		return W;
+	}
+}

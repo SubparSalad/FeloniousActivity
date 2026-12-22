@@ -23,10 +23,13 @@ The design docs are private for now, so these links open only for the project's 
 
 | Doc | What it's for |
 | --- | --- |
+| [Project status](status.md) | Where everything stands: what exists for each part of the game, the path to the fun check, the choices still open, and a reading order for somebody new. Made by `python3 Tools/status.py`. |
 | [Roadmap](roadmap.md) | The release order and what "done" means at each stage. |
 | [One-room demo build order](one-room-demo.md) | Stage 1 feature by feature, in build order, with the test that says each one is done. |
 | [The first ten minutes](first-ten-minutes.md) | How version one teaches itself: the first frame, beat by beat, how each control is introduced, what a player who ignores everything sees, and how a second player is brought in. |
 | [Studio layout](level/studio-layout.md) | The one-room demo's level: a measured floor plan of the studio and the hallway, every gray box with the numbers to type into the editor, the window view, sight lines from the door, hiding spots for later versions, the lighting plan and the day's walking routes. Checked and drawn by `python Tools/make-studio-plan.py`, with a [step-by-step blockout guide](level/studio-blockout.md) for week 3. |
+| [Lighting the studio](level/room-lighting.md) | Every light in the one-room demo with the settings to type in, from paint colors to a sun that crosses the window, what each hour of the day should look like, and what to change when it looks wrong. |
+| [Effects for the studio](level/room-effects.md) | The lamp's glow, dust in its light, and the drip and puddle that say the pot is full, step by step, plus notes for later versions' flicker, steam, smoke and rain. |
 | [Screens and HUD](ui/README.md) | Every screen of the one-room demo: wireframes, the data each shows, keyboard and gamepad keys, and how to build it in Unreal's UMG. |
 | [Settings and accessibility](settings-and-accessibility.md) | Every setting the demo needs, its default, which version it arrives in, where it's saved and how to build the screen; a check of every cue in the room for players who can't hear or can't tell colors apart; Linux and Steam Deck graphics. |
 | [Keeping the text translatable](translation.md) | Why the dialogue tables are ready for other languages, the habits that keep them so, what each build week has to get right, and what translating would cost. |
@@ -55,6 +58,7 @@ The design docs are private for now, so these links open only for the project's 
 | [Working with Claude](guides/working-with-claude.md) | Claude Code on your PC and Claude in the project: describing features, reporting problems, Unreal MCP and Remote Control. |
 | [Unreal on Linux](guides/unreal-on-linux.md) | Where CachyOS differs from Windows tutorials, and what to do when the editor misbehaves. |
 | [Testing your work](guides/testing-your-work.md) | Ways to play in the editor, two-player tests, console commands and bug reports. |
+| [Browser prototype](../Tools/prototype/README.md) | Version one playable in a phone browser on the real simulation, before it exists in Unreal: how to play it, try a different number and read a playtest from it, how it differs from the planned 3D game, and what is checked. A design tool for judging fun and pacing, not the game. |
 | [Playtest kit](playtest/README.md) | Watching somebody else play: what to test each build week and with whom, [the words to say](playtest/running-a-session.md), sheets to print, [what counts as a pass at the fun check](playtest/fun-check.md), [how a finding becomes a change](playtest/findings.md), and [the session log](playtest/session-log.md) that plays a session again and reports on it. |
 | [Making a build](guides/making-a-build.md) | The game as a folder that runs without Unreal: for yourself, for a tester, and what to do when it crashes for them. |
 | [Measuring speed](guides/measuring-speed.md) | Three spots in the studio, one minute each, and a script that says whether it's fast enough. |
