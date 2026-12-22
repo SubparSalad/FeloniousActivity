@@ -9,6 +9,8 @@ hundreds of lines. docs/translation.md explains the rest of the plan.
 What it checks:
   1. Every text column of every row struct (the plugin's headers and the C++ in
      Data/row-structs.md) is an FText, unless it is on the NOT_SHOWN list below.
+     A table with no struct yet has its columns listed in NO_STRUCT_YET instead, and
+     a column with words in it that is on no list at all is a mistake.
   2. No text a player reads holds a character that breaks Unreal's fill-in step
      (FText::Format): a backtick, or a | straight after a {Token} that isn't one
      of Unreal's own forms such as {DaysSurvived}|plural(one=day,other=days).
@@ -52,9 +54,46 @@ NOT_SHOWN = {
     "Plays",        # the event, scene or bark a visit starts, for the code
     "RecordedBy",   # where in the code or the story a stat comes from
     "Missing",      # what the simulation still has to record for a stat
+    "WhatFor", "Unlocks",  # why a place, block or home exists, for the designer (Data/World/README.md)
+    "Where",        # where a sign hangs, for the builder
+    "Does", "WhoElseDoesIt", "StopsWhen",  # a chore in the design's words (Data/Fronts/README.md). PlayerText is the player's
+    "Note", "Role", "Voice", "DevComment", "Meaning", "FilledFrom",  # the story tables' own notes
 }
 # The dialogue tables have no structs yet (Data/Story/README.md lists their types).
 STORY_TEXT = {"Line", "Choice1", "Choice2", "Choice3", "DisplayName", "ContactName"}
+# Columns a player reads in tables of later stages, whose row structs aren't written yet. Make each
+# an FText when its struct is written, and take it off this list. When it isn't clear whether a player
+# will read a column, it belongs here: words translated for nothing cost a few dollars, and words that
+# can't be translated cost a rebuild.
+NO_STRUCT_YET = {
+    "Crew/DT_CrewRoles.csv": {"WorkUnit"},
+    "Fronts/DT_FrontFaults.csv": {"WhatYouSee", "WhatYouDo"},
+    "Fronts/DT_FrontFinds.csv": {"FindText", "ReturnText"},
+    "Fronts/DT_FrontLines.csv": {"Line"},
+    "Fronts/DT_FrontQuestions.csv": {"Question", "TrueAnswer", "Story", "GivenAwayLine"},
+    "Fronts/DT_FrontRegulars.csv": {"Basket", "FoldOne", "FoldTwo", "FoldThree"},
+    "Fronts/DT_FrontUpgrades.csv": {"Saves", "AlsoCosts", "FailsAs"},
+    "Fronts/DT_FrontVisit.csv": {"WhatHeDoes", "WhatYouCanDo"},
+    "Fronts/DT_FrontVisitRules.csv": {"OfficeName", "VisitorName"},
+    "Fronts/DT_FrontWeeks.csv": {"HeardLine", "RoomLooks"},
+    "Products/DT_LabHazards.csv": {"PlayerSees"},
+    "Products/DT_LabRecipes.csv": {"Favor"},
+    "Products/DT_LabSteps.csv": {"Cue"},
+    "Products/DT_ProductAging.csv": {"BuyersSay"},
+    "Products/DT_ProductBuyers.csv": {"BuysWhen", "Why"},
+    "Products/DT_ProductEffects.csv": {"PlayerSees"},
+    "Products/DT_ProductListing.csv": {"PlayerSees"},
+    "Products/DT_ProductRivals.csv": {"PlayerSees", "YouCan"},
+    "Products/DT_Products.csv": {"Feeling", "Tell", "CostToRegulars"},
+    "Radio/DT_RadioLines.csv": {"Line"},
+    "Rivals/DT_RivalCrews.csv": {"BossName"},
+    "Rivals/DT_RivalDeals.csv": {"Offer"},
+    "Rivals/DT_RivalMoves.csv": {"Counter"},
+    "Rivals/DT_RivalSteps.csv": {"PlayerSees", "YouCan"},
+    "Road/DT_StopReasons.csv": {"Sign", "OfficerText"},
+    "World/DT_Brands.csv": {"Sells", "Slogan"},
+    "World/DT_Signs.csv": {"SmallText"},
+}
 
 STRUCT = re.compile(r"struct\s+(?:\w+_API\s+)?(F\w+)\s*:\s*public\s+FTableRowBase\s*\{(.*?)\n\};", re.S)
 FIELD = re.compile(r"^\s*(FText|FString)\s+(\w+)\s*(?:=[^;]*)?;", re.M)
@@ -80,19 +119,43 @@ def takes_capital(line):
     return not SMALL_START.search(line) and any(letter.isupper() for letter in own_words)
 
 
+def shown_columns():
+    """Every column name that is an FText in some row struct."""
+    return {field for _, _, fields in row_structs() for kind, field in fields if kind == "FText"}
+
+
+def player_columns(table, header, shown):
+    """The columns of one table, such as UI/DT_ScreenText.csv, that a player reads."""
+    return ((STORY_TEXT if table.startswith("Story/") else shown) | NO_STRUCT_YET.get(table, set())) & set(header)
+
+
+def check_columns(table, header, rows, shown):
+    """Every column that holds words is on one list or the other."""
+    for column in sorted(NO_STRUCT_YET.get(table, set()) - set(header)):
+        problems.append(f"Data/{table} has no column {column}. Take it off NO_STRUCT_YET in Tools/check-text.py.")
+    known = player_columns(table, header, shown) | NOT_SHOWN
+    for column in header:
+        words = next((row[column] for row in rows if " " in (row[column] or "").strip()), None)
+        if column not in known and words:
+            problems.append(f"Data/{table}, {column}: holds words (\"{words[:40]}\"), and nothing says who reads them. If players do, make it "
+                            "an FText in the table's row struct, or add it to NO_STRUCT_YET in Tools/check-text.py until there is one. "
+                            "If they don't, add it to NOT_SHOWN there.")
+
+
 def main():
     parser = argparse.ArgumentParser(description="Check that everything a player reads can be translated later.")
     parser.add_argument("--count", action="store_true", help="also list how many words there are to translate")
     options = parser.parse_args()
-    shown, structs = set(), 0
+    shown, structs = shown_columns(), 0
     for name, path, fields in row_structs():
         structs += 1
         for kind, field in fields:
-            if kind == "FText":
-                shown.add(field)
-            elif field not in NOT_SHOWN:
+            if kind == "FString" and field not in NOT_SHOWN:
                 problems.append(f"{path}, {name}.{field}: is an FString, so Unreal can't translate it. Make it an FText. "
                                 "If players never see it, or it's the same in every language, add it to NOT_SHOWN in Tools/check-text.py.")
+    for table in NO_STRUCT_YET:
+        if not (DATA / table).is_file():
+            problems.append(f"There is no table Data/{table}. Take it off NO_STRUCT_YET in Tools/check-text.py.")
     if structs < 10:
         problems.append(f"Only {structs} row structs were found, so this check isn't seeing the C++ files.")
 
@@ -101,11 +164,13 @@ def main():
     styles = defaultdict(lambda: {True: [], False: []})
     for path in sorted(DATA.rglob("*.csv")):
         table = path.relative_to(DATA).as_posix()
-        columns = STORY_TEXT if table.startswith("Story/") else shown
         with path.open(encoding="utf-8-sig", newline="") as f:
-            for row in csv.DictReader(f):
+            reader = csv.DictReader(f)
+            rows, header = list(reader), reader.fieldnames or []
+            check_columns(table, header, rows, shown)
+            for row in rows:
                 key = next(iter(row.values()), "")
-                for column in columns & set(row):
+                for column in player_columns(table, header, shown):
                     text = (row[column] or "").strip()
                     if not text or text == "None":
                         continue

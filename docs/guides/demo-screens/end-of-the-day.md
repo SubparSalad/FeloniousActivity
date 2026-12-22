@@ -10,7 +10,7 @@ What you see after sleeping: a line about the day, the money, the product, and t
 
 Paste this with the week's prompt:
 
-> WBP_DaySummary's parent is a C++ child of FAScreen with Can Close off and First Focus WakeUp. Find its pieces, and WBP_DayDot's, by the ★ names in docs/guides/demo-screens/end-of-the-day.md with BindWidget. The number rows are WBP_InfoRows. Fill WeekDots with seven WBP_DayDots, 8 apart: a ring on today, the amber dot with a $ on rent day. WakeUp can't be pressed until Saved shows, and gets the focus again at that moment, so Enter and Space work: a button that was switched off when the screen opened may not have taken it.
+> WBP_DaySummary's parent is a C++ child of FAScreen with Can Close off and First Focus WakeUp. Find its pieces, and WBP_DayDot's, by the ★ names in docs/guides/demo-screens/end-of-the-day.md with BindWidget. The number rows are WBP_InfoRows, filled from the Summary_ and Weight_Grams rows of DT_ScreenText. Fill WeekDots with seven WBP_DayDots, 8 apart: a ring on today, the amber dot with a $ on rent day. WakeUp can't be pressed until Saved shows, and gets the focus again at that moment, so Enter and Space work: a button that was switched off when the screen opened may not have taken it.
 
 Each line of numbers is one [WBP_InfoRow](shared-pieces.md#part-7-wbp_inforow).
 

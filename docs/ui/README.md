@@ -301,7 +301,7 @@ Handing over is a world action, not a button: hold a bag, look at the gap, press
 | On screen | Data |
 | --- | --- |
 | The note | A `DT_StoryScenes` line with Channel `Note`: in version one, Pruitt's welcome note on the fridge, with `{Rent}` and `{RentDay}` filled in. |
-| The jar's count | A caption, "You count it: $161.", from `CashUSD` in the economy view, for a few seconds. |
+| The jar's count | A caption, "You count it: $161.": the row `Jar_Count` of `DT_ScreenText` with `CashUSD` from the economy view, for a few seconds. |
 
 The jar's fill level in the world follows the same `CashUSD`. One jar mesh with a fill height that rises with cash is enough in version one.
 

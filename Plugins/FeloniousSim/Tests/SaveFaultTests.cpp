@@ -5,6 +5,7 @@
 //
 // SaveTests.cpp has the store's other tests, and SaveStressTests.cpp plays all of this at random.
 
+#include "PlantData.h"
 #include "SaveTestStorage.h"
 #include "TestFramework.h"
 
@@ -15,6 +16,7 @@
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
+#include <cstdlib>
 #include <set>
 #include <string>
 #include <vector>
@@ -185,6 +187,69 @@ SIM_TEST("a save folder that can't be written is reported, for a new save and fo
 	EXPECT_TRUE(Report.Problem.find("new progress won't be saved") != std::string::npos, "in words for the player: " + Report.Problem);
 	EXPECT_TRUE(Holds(Store.All(), "Cash", "$200") && Holds(Store.All(), "Bag", "sealed"), "with everything in it");
 	EXPECT_TRUE(!Store.Put(200, "Lamp", Text("on")) && Disk.Files == Before, "a change isn't called saved, and the files are as they were");
+}
+
+SIM_TEST("the player is told what is wrong with the save, and no longer once it saves again")
+{
+	const auto Says = [](const FSaveStore& Store) { return std::string(ProblemRow(Store.Problem())); };
+
+	FFaultyStorage Disk;
+	SaveThreeSteps(Disk);
+	const auto Good = Disk.Files;
+	{
+		FSaveStore Store(Disk, "Run");
+		EXPECT_TRUE(Says(Store).empty(), "nothing is wrong before the save is asked for");
+		Store.Load();
+		EXPECT_TRUE(Says(Store).empty(), "nothing is wrong after a good load");
+
+		// The disk fills up while playing. The game goes on, and the screens have to say so.
+		Disk.bReadOnlyFolder = true;
+		Store.Put(200, "Cash", Text("$300"));
+		EXPECT_TRUE(Says(Store) == "Save_CantWrite", "a change that can't be written is a problem: " + Says(Store));
+		Store.Put(200, "Cash", Text("$300"));
+		EXPECT_TRUE(Says(Store) == "Save_CantWrite", "writing the same thing again, which costs nothing, doesn't hide it: " + Says(Store));
+		Disk.bReadOnlyFolder = false;
+		Store.Put(200, "Cash", Text("$310"));
+		EXPECT_TRUE(Says(Store).empty(), "once a change is written, nothing is wrong: " + Says(Store));
+
+		FSaveStore Second(Disk, "Run");
+		Second.Load();
+		Store.Put(200, "Cash", Text("$320"));
+		EXPECT_TRUE(Says(Store) == "Save_OpenElsewhere" && Says(Second).empty(), "the copy that stopped saving says so: " + Says(Store));
+	}
+
+	const auto LoadedWith = [&Good, &Says](auto&& Change) {
+		FFaultyStorage Broken;
+		Broken.Files = Good;
+		Change(Broken);
+		FSaveStore Store(Broken, "Run");
+		Store.Load();
+		return Says(Store);
+	};
+	EXPECT_TRUE(LoadedWith([](FFaultyStorage& Broken) { Broken.bReadOnlyFolder = true; }) == "Save_CantWrite", "a folder that can't be written");
+	EXPECT_TRUE(LoadedWith([](FFaultyStorage& Broken) {
+		Broken.Files.at(Snapshot).back() ^= 0xFF;
+		Broken.Files.at(Backup).back() ^= 0xFF;
+	}) == "Save_Damaged", "no good copy left");
+
+	FFaultyStorage Held;
+	Held.Files = Good;
+	FSaveStore Store(Held, "Run");
+	Store.Load();
+	Held.Failing = { "delete " + Snapshot };
+	EXPECT_TRUE(!Store.DeleteSave() && Says(Store) == "Save_CantWrite", "a save that couldn't be deleted saves nothing more, and says so: " + Says(Store));
+	Held.Failing.clear();
+	EXPECT_TRUE(Store.DeleteSave() && Says(Store).empty(), "until it can: " + Says(Store));
+
+	// The words themselves are in the table, where they can be translated.
+	const char* Root = std::getenv("SIM_REPO_ROOT");
+	const SimTest::FCsvTable Words = SimTest::ReadCsv(std::string(Root ? Root : ".") + "/Data/UI/DT_ScreenText.csv");
+	for (int Index = 1; Index < static_cast<int>(ESaveProblem::Count); ++Index)
+	{
+		const std::string Row = ProblemRow(static_cast<ESaveProblem>(Index));
+		const bool bThere = std::any_of(Words.Rows.begin(), Words.Rows.end(), [&Row](const auto& Cells) { return Cells[0] == Row; });
+		EXPECT_TRUE(!Row.empty() && bThere, "DT_ScreenText has the row '" + Row + "' for problem " + std::to_string(Index));
+	}
 }
 
 SIM_TEST("a finished save that couldn't be moved into place yet is newer than the old main file, and is the one that loads")
