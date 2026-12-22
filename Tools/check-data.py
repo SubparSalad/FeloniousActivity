@@ -2469,6 +2469,7 @@ TABLES.update({
         "Trigger": ("text",),
         "WaitDays": ("int", 0, 14),
         "FreshDays": ("int", 0, 30),
+        "Follows": row_of("DT_RadioItems"),
         "bSerious": ("bool",),
         "Brand": row_of("DT_Brands"),
         "Notes": MAY_BE_BLANK,
@@ -4426,6 +4427,9 @@ def check_radio(rows_of):
             problem(f"{where}, Station", "is a story, and both stations read the same news. Put Both.")
         if kind == "Ad" and item["Brand"] == "None" and reacts == "None":
             problem(f"{where}, Brand", "is empty. An ad is for a brand in DT_Brands.")
+        first = items.get(item["Follows"])
+        if first and (name == item["Follows"] or kind != "Story" or first["Kind"] != "Story"):
+            problem(f"{where}, Follows", "is the story this one picks up from, so both have to be stories, and not the same one. Put None if there isn't one.")
         if item["bSerious"] == "True" and kind != "Story":
             problem(f"{where}, bSerious", "only a story can be serious. Put False.")
         if (kind == "Weather") != (reacts == "Weather"):

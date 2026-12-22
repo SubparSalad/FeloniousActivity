@@ -193,7 +193,7 @@ Each one waits for something to happen. It never says who did it.
 - **Odile:** Unemployment in Kilnside has fallen by one. The county is taking the credit.
 - **Buck:** ONE person got a job, and the county threw a party! They let the ROBOT cut the cake!
 
-**Tomato** · the day after `Room.Gift.Tomato`
+**Tomato** · the day after `Room.Gift.Tomato` · after GardenShow has been read
 
 - **Odile:** First prize at the Kilnside garden show went to a tomato. The runner-up was also a tomato.
 - **Buck:** The tomato won! Of COURSE the tomato won! There were eleven entries, and they were ALL tomatoes!
@@ -262,7 +262,7 @@ These fill the bulletin the rest of the time.
 - **Odile:** The number nine bus arrived on time this morning. Nobody was there.
 - **Buck:** The number nine was on TIME! Everybody missed it! Nobody told us it could DO that!
 
-**GooseMoved**
+**GooseMoved** · after Goose has been read
 
 - **Odile:** The goose has left its lane of the viaduct. It's now in the other lane.
 - **Buck:** Good news! The goose MOVED! It moved to the other LANE!
@@ -277,7 +277,7 @@ These fill the bulletin the rest of the time.
 - **Odile:** A library book has come back thirty-one years late. The reader said the ending wasn't worth it.
 - **Buck:** A library book came back thirty-one years late! The fine's bigger than my CAR! He didn't even LIKE it!
 
-**RobotFridays**
+**RobotFridays** · after Robot has been read
 
 - **Odile:** The warehouse robot has asked for Fridays off. The company is considering it. The staff asked first.
 - **Buck:** The ROBOT wants Fridays off! And they'll GIVE it to him! I asked in March!

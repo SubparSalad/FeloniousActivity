@@ -32,6 +32,7 @@ After changing anything, run these. They work in fish.
 | `Trigger` | Which one: a row of that table, or an event's tag |
 | `WaitDays` | How many days to wait after it happens. 0 means the next bulletin |
 | `FreshDays` | How many days it stays news after that |
+| `Follows` | The story this one picks up from, or `None`. It waits until that one has been read, and then that one is off the air for good: once the goose has moved, nobody says it's still there |
 | `bSerious` | True if nobody shouts it, it's read last, and no ad follows it |
 | `Brand` | For an ad or an ident: its row in [DT_Brands](../World/DT_Brands.csv) |
 

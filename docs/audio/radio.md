@@ -40,7 +40,8 @@ The server picks, once, when a new bulletin starts. Everybody in the room hears 
 2. **Take one.** A serious one first, then the newest. Only ever one of these in a bulletin, or the town starts to sound like it's about you.
 3. **Fill the rest with everyday stories,** starting with the one that hasn't been read for longest.
 4. **A serious story goes last,** and no ad follows it.
-5. **Don't repeat it.** Once a story has answered something, it's off the air for a week, however often the thing happens again.
+5. **Keep the order.** The goose can't move before it has arrived. A story with a `Follows` waits until the first one has been read, and then the first one never comes back.
+6. **Don't repeat it.** Once a story has answered something, it's off the air for a week, however often the thing happens again.
 
 Then the weather, which is always true. `News_Storm` is the only warning before a storm takes the power out.
 

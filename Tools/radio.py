@@ -113,6 +113,8 @@ def script_md() -> str:
             facts.append(f"only on {STATIONS[row['Station']].split(',')[0]}")
         if row["Brand"] != "None" and row["Kind"] == "Ad":
             facts.append(brands[row["Brand"]]["DisplayName"])
+        if row["Follows"] != "None":
+            facts.append(f"after {row['Follows'].split('_', 1)[1]} has been read")
         if row["bSerious"] == "True":
             facts.append("read straight, and no ad after it")
         facts = [fact for fact in facts if fact]

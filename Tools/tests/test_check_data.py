@@ -898,6 +898,10 @@ class TheRadio(Workshop):
         self.set_cell(self.ITEMS, "News_Vote", "Trigger", "Announced")
         self.assert_says("no story for Voted", "The player is always told the date", count=1)
 
+    def test_a_story_cant_follow_itself(self):
+        self.set_cell(self.ITEMS, "News_GooseMoved", "Follows", "News_GooseMoved")
+        self.assert_says("Row News_GooseMoved, column Follows: ", "not the same one", count=1)
+
     def test_an_ad_is_for_a_brand(self):
         self.set_cell(self.ITEMS, "Ad_Nowish", "Brand", "None")
         self.assert_says("Row Ad_Nowish, column Brand: ", "An ad is for a brand", count=1)
