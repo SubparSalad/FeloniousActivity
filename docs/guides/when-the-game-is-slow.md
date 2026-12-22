@@ -82,7 +82,7 @@ This is the heart of the page. It works even if Unreal's own lists don't.
 | `ShowFlag.DynamicShadows 0` | Every shadow | [Shadows](#shadows-the-lamps-the-sun-and-the-plant) |
 | `ShowFlag.DirectionalLights 0` | The sun and its shadow | [Shadows](#shadows-the-lamps-the-sun-and-the-plant) |
 | `ShowFlag.PointLights 0` | The bulb and its shadow | [Shadows](#shadows-the-lamps-the-sun-and-the-plant) |
-| `ShowFlag.RectLights 0` | The closet lamp, the window light and the three hallway tubes, all at once | [Shadows](#shadows-the-lamps-the-sun-and-the-plant) |
+| `ShowFlag.RectLights 0` | The closet lamp, the window light and the hallway tubes, all at once | [Shadows](#shadows-the-lamps-the-sun-and-the-plant) |
 | `ShowFlag.Translucency 0` | Everything see-through: dust, water, the puddle, bags and jars | [Dust and water](#dust-and-water) |
 | `ShowFlag.Bloom 0` | The haze around the lamp | Turn its **Intensity** down in `Exposure`, but it's rarely this |
 
@@ -121,7 +121,7 @@ A quick try in the editor's **Play** tells you whether a fix helps at all. The b
 
 Unreal stores each lamp's shadows and only redraws the parts where something moved. So a still room is cheap, and three things in this room can spoil that.
 
-**The lamps.** Six lights cast shadows. Which ones to turn off first is in [Lighting the studio](../level/room-lighting.md#what-it-costs): start with the hallway tubes. Never turn off the closet lamp's: the leaf shadows on the soil are part of the picture.
+**The lamps.** Five lights cast shadows, besides the sun. Which ones to turn off first is in [Lighting the studio](../level/room-lighting.md#what-it-costs): start with the hallway tubes. Never turn off the closet lamp's: the leaf shadows on the soil are part of the picture.
 
 **The sun.** Whenever a light turns, all its stored shadows are thrown away. `BP_DayNight` turns the sun twice a second.
 
@@ -143,7 +143,7 @@ Unreal stores each lamp's shadows and only redraws the parts where something mov
 6. **Then check the shadow.** Let the plant dry out until it hangs. With Rigid, the shadow is redrawn when the plant grows, but it can be late when the leaves only droop. If you notice it, put **Auto** back.
 7. **No difference?** Put **Auto** back too. Since 5.7 Unreal treats the sun's shadows differently, and some people saw no change from this setting.
 
-**The plant's shape isn't the problem.** The ripe plant has 5,312 triangles, and all 42 gray-box models together have about 21,000. Your card draws millions. Don't make the leaves simpler to save time.
+**The plant's shape isn't the problem.** The ripe plant has 5,312 triangles, and all 46 gray-box models together have about 21,000. Your card draws millions. Don't make the leaves simpler to save time.
 
 **Still slow?** Ask Claude about switching on **Nanite** for the models. Epic recommends it with these shadows, even for simple shapes. The plant needs care, because its leaves move.
 
@@ -289,7 +289,7 @@ The quickest way. In Claude Code on your PC, with your own folder's name:
 A fix nobody can check gets undone by accident. For each one, note the spot and both numbers, and put them in the commit:
 
 ```text
-performance: closet spot from 14.1 to 11.8 ms, hallway tubes B and C no longer cast shadows
+performance: closet spot from 14.1 to 11.8 ms, hallway tube B no longer casts shadows
 ```
 
 If you didn't fix it, open an issue on GitHub with the spot, the numbers from step 3 and what you tried.
