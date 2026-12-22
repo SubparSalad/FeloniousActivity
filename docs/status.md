@@ -86,6 +86,7 @@ Months 16 to 26, with demo versions 3 to 5.
 | Part | Design | Numbers | Tested code | Words and drawings | Art and sound | Next |
 | --- | :---: | :---: | :---: | :---: | :---: | --- |
 | [Regulars who remember](../Plugins/FeloniousSim/README.md#how-regulars-remember-in-short-demo-version-3) | ✅ | ✅ | ✅ | ✅ |  | Prepared, waiting for its stage |
+| [The phone between the scenes](story/phone.md) | ✅ | ✅ | ⬜ | ✅ | ⬜ | Claude can prepare its code and its art |
 | [Making change by hand](mechanics/06-making-change.md) | ✅ | ⬜ | ⬜ |  |  | Claude can prepare its numbers and its code |
 | [Free samples](../Plugins/FeloniousSim/README.md#how-regulars-remember-in-short-demo-version-3) | ✅ | ✅ | ✅ |  |  | Prepared, waiting for its stage |
 | [Cash in bricks](../Plugins/FeloniousSim/README.md#how-cash-bricks-work-in-short) | ✅ | ✅ | ✅ |  | ✅ | Prepared, waiting for its stage |
@@ -262,6 +263,8 @@ Nothing is held up by these: the designs already follow the suggested answers. T
   - C1 A Discord at all?
   - C2 Adults only, with Discord's own switch?
   - C3 Who helps you look after it?
+- [Felonious Activity: the phone script](story/phone-script.md#the-mattress-question)
+  - The Mattress Question: Our closing sale ends today
 
 ### Ideas to keep or cut, any time
 

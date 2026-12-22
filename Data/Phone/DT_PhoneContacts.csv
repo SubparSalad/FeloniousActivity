@@ -1,0 +1,48 @@
+Name,Version,Release,Character,Brand,ShownAs,Kind,Age,FromDay,Case,Ending,MostLetters,MostInARow,ReplyMinutes,Style,Never,Notes
+Plumber,3,Stage3,Plumber,None,Plumber,Known,,2,Small,None,145,4,3,"Short and flat. States a thing, then takes half of it back. Numbered rules.","Explains a joke, says his real name, or puts anything illegal in plain words.","Names keep their capitals: Denise, Lenny."
+Lenny,1,Stage1,Lenny,None,Lenny,Known,,3,Sentence,- Lenny,165,3,12,"Long, polite and careful. Describes exactly what happened, in order. Every text is signed.","Complains about money without a joke, or is the joke himself.","LOL means lots of love. He types with one finger, so he's the slowest to answer."
+Kai,1,Stage1,Kai,None,Kai,Known,,3,Small,None,135,4,1,"Fast, short, several in a row. One thought in each bubble. yo, W, say less.","Uses an emoji, a full sentence where half will do, or bro for anybody but Tobes.","u and ur in his order texts, you and your when he's really talking. Both are Kai."
+Nadia,1,Stage1,Nadia,None,N.,Known,,6,Sentence,None,180,2,2,Full sentences and exact numbers. Compliments sound like findings.,"Uses an exclamation mark, or writes anything down that she wouldn't want read out.",A question from her is a real question.
+Referral,3,Stage3,Referral,None,Wren,Known,,7,Sentence,None,160,3,4,"Starts with Hi. Apologizes for texting, then says something lovely by accident.","Says Nadia is wrong, or asks for anything directly.","After her shift, so late."
+Stranger,3,Stage3,Stranger,None,Tobes,Known,,6,Sentence,None,150,3,0,"Hey hey! Every text has a question in it, and the second question is the real one.","Lets a silence sit, or says what he does for a living.",No contact name in DT_Characters: the phone shows the name he gives.
+Undercover,2,Stage2,Undercover,None,Mitch,Known,,9,Small,None,120,2,0,Two exclamation marks. Calls you buddy. Always comes back to how much.,"Complains, haggles, or answers a question about the warehouse.","He answers at any hour, at once. So would a desk."
+Pruitt,1,Stage1,Pruitt,None,MGMT,Known,,2,Capitals,-MGMT,150,2,40,"Capitals, no question marks, signed. Bad news first. He never wastes a word on being liked.","Says please, or thank you.","Unit numbers, never names."
+Mom,5,Stage3,Mom,None,Mom,Known,,8,Sentence,None,160,3,15,"Warm, tired and funny. A small thing that happened, and then the thing she means.","Asks for money, or asks twice in one day.",She texts from the bus and calls from the kitchen.
+GardenClerk,4,Stage3,GardenClerk,None,Potter's Row,Known,,5,Sentence,None,170,3,8,"Dry, warm, whole sentences. Whatever it is, it's a tomato.",Asks what a lamp is for.,
+DeliveryApp,4,Stage3,DeliveryApp,Nowish,Nowish,Known,,5,Sentence,None,130,1,0,"Cheerful, with a word dropped in by a machine, in capitals.",Has bad news.,A machine.
+OldJob,3,Stage3,OldJob,None,Old Job,Known,,12,Sentence,None,130,3,0,"A cheerful recording with the wrong words dropped in, after three dots.",Leaves a text. It only ever calls.,A machine. The company is never named.
+LennysSister,3,Stage3,LennysSister,None,Lenny,Known,,0,Sentence,None,150,3,10,"Calm, tired and direct. Says it once, from her brother's phone.",Threatens anybody.,Only in the story's scenes. She has no everyday texts until she writes from her own phone.
+Marjorie,0,Stage3,LennysSister,None,Marjorie,Known,,0,Sentence,None,150,3,10,"Calm, tired and direct. Says it once.","Threatens anybody, or says she's fine.",Her own phone. In the demo she writes from Lenny's.
+Unknown,2,Stage2,Unknown,None,Unknown number,Known,,0,Small,None,90,3,0,"Neat and small, with nothing extra. It knows one thing too many.","Gives a name, repeats itself, or says what happens next.",The Pressers. The cards they leave are in neat capitals.
+County,5,Stage3,None,None,Corvale County,Town,,6,Sentence,None,160,2,0,"Official, helpful, and a day behind.",Admits to anything.,
+Transit,5,Stage3,None,Transit,Corvale Transit,Town,,4,Sentence,None,150,2,0,Politely late.,Says when.,
+PowerAndLight,5,Stage3,None,PowerAndLight,Corvale Power and Light,Town,,4,Sentence,None,160,2,0,Reassuring in a way that isn't.,Blames itself.,
+Correction,5,Stage3,None,CorvaleCorrection,The Corvale Correction,Town,,5,Sentence,None,170,1,0,Sorry about something that was much better wrong.,Prints it right the first time.,
+BarelyMobile,6,Stage4,None,BarelyMobile,Barely Mobile,Town,,4,Sentence,None,150,2,0,Proud of very little.,Promises a second bar.,The network this phone is on.
+Dentist,5,Stage3,None,None,555-0141,Stranger,40,5,Sentence,None,150,2,0,A reminder machine that only has one name on file.,Takes no for an answer.,"A machine, and the age is the recorded voice's. Desmond's dentist."
+Bettina,5,Stage3,None,None,555-0167,Stranger,52,5,Small,None,130,3,3,"Quick, bossy and fond of him. Captain of a bowling team.",Loses an argument.,Desmond's bowling captain.
+Arlo,5,Stage3,None,None,555-0174,Stranger,66,6,Sentence,None,160,3,5,"Mild and unhurried, about something that ought to hurry.",Makes a fuss.,Desmond's neighbor.
+Maureen,5,Stage3,None,None,555-0116,Stranger,64,8,Sentence,None,160,3,0,"Loud, kind, with a room full of people behind her.",Says she's worried.,Desmond's sister. Only ever a voicemail.
+Library,5,Stage3,None,None,Corvale Library,Stranger,45,5,Sentence,None,150,2,0,Gentle and disappointed.,Mentions the fine.,"A machine, and the age is the recorded voice's. It has Desmond's old number on file."
+Desmond,5,Stage3,None,None,555-0158,Stranger,67,11,Sentence,None,150,4,9,"Gruff, short, then a bit too honest.",Says he's lonely.,This phone's number used to be his. He changed it for some peace and quiet.
+Prizes,5,Stage3,None,None,Prizes,Ad,,4,Sentence,None,150,2,0,A machine that has started to care.,Says what the prize is.,
+MattressQuestion,6,Stage4,None,MattressQuestion,The Mattress Question,Ad,,4,Sentence,None,150,1,0,Always closing. Never closed.,Says a price.,
+PizzaEventually,6,Stage4,None,PizzaEventually,Pizza Eventually,Ad,,4,Sentence,None,150,1,0,Calm about a pizza that nobody ordered.,Gives a time.,
+LikelyInsurance,5,Stage3,None,LikelyInsurance,Likely Insurance,Ad,,5,Sentence,None,150,2,0,Comforting until you read it again.,Says definitely.,
+TillFriday,5,Stage3,None,TillFriday,Till Friday,Ad,,5,Sentence,None,150,1,0,"Friendly, in the way of somebody standing slightly too close.",Says what Friday costs.,
+SomebodyElse,0,Stage3,None,None,555-0100,Stranger,49,0,Sentence,None,150,2,6,"Kind to a stranger, and then gone.",Asks what happened.,Whoever picks up if you dial wrong from the cells (DT_PhoneCalls WrongNumber).
+NightHeron,0,Stage3,None,NightHeron,Night Heron Bail Bonds,Ad,,0,Sentence,None,150,1,0,Practical. Knows you'll be back.,Judges.,The number is the one in DT_PhoneCalls.
+CouchSam,0,Stage4,None,None,555-0182,Stranger,31,0,Sentence,None,130,2,2,Wants a couch.,Reads the answer.,
+CouchPriya,0,Stage4,None,None,555-0145,Stranger,28,0,Small,None,130,2,2,"Wants a couch, and has measured the stairs.",Gives up.,
+CouchLeon,0,Stage4,None,None,555-0126,Stranger,59,0,Sentence,None,130,2,4,"Wants a couch, and company.",Wants the couch most.,
+ShopHours,0,Stage3,None,None,555-0121,Stranger,37,0,Small,None,130,2,1,"Wants a shop, and believes this is it.",Says which shop.,"Harmless, and it can come again. It asks nearly the same thing as the number before a robbery."
+Vera,0,Stage3,None,None,555-0152,Stranger,73,0,Sentence,None,130,2,6,"Polite, about her knee.",Minds that it's the wrong number.,"Harmless, and it can come again."
+LockedOut,0,Stage3,None,None,555-0189,Stranger,24,0,Small,None,130,2,1,"Locked out again, and calm about it.",Learns the right number.,"Harmless, and it can come again. It asks if anybody's home, too."
+CardNight,0,Stage3,None,None,555-0163,Stranger,41,0,Small,None,130,2,2,Looking after everybody's snacks.,Asks if Danny is home.,"Harmless, and it can come again. It's why Danny is an ordinary name by Update 1."
+QuietNumber,0,Update1,None,None,555-0193,Stranger,27,0,Small,None,90,2,0,"Too casual. Asks one thing, and it's whether anybody's home.","Explains, or writes a second time.",Whoever is planning it. It has to pass for any other wrong number.
+QuietDelivery,0,Update1,None,None,555-0138,Stranger,34,0,Small,None,90,2,0,"Polite, for a delivery. Asks one thing, and it's whether anybody's home.",Says what's in the package.,"Whoever is planning it, on another phone."
+QuietMike,0,Update1,None,None,555-0111,Stranger,30,0,Small,None,90,2,0,"Friendly, from nobody. Asks one thing, and it's whether anybody's home.",Says Mike who.,"Whoever is planning it, on another phone."
+WishYouWere,0,Update2,None,WishYouWere,Wish You Were Travel,Ad,,0,Sentence,None,150,1,0,Sunny about a trip that doesn't exist.,Mentions an airplane.,"The launderer's shop, so nobody is meant to buy anything."
+MaybeMonday,0,Update2,None,MaybeMonday,Maybe Monday,Ad,,0,Sentence,None,150,1,0,"Encouraging, without much hope.",Names a day with any confidence.,
+GoodBehavior,0,Update3,None,GoodBehavior,Good Behavior Suits,Ad,,0,Sentence,None,150,1,0,"Discreet, and measuring you as it speaks.",Asks if you did it.,
+ClubPerhaps,0,Update4,None,ClubPerhaps,Club Perhaps,Ad,,0,Sentence,None,150,1,0,"Exclusive, and unsure of what.",Says yes.,

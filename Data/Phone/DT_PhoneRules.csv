@@ -1,0 +1,9 @@
+Name,MostPerDay,DaysBetween,FromDay,Buzz,bCounts,KeepDays,Notes
+AnyExtra,2,0,2,None,True,0,"The everyday ones, all together. What answers something that happened isn't held by this, but it uses up the room."
+SameContact,1,2,1,None,True,0,"One person or machine, for the everyday ones. After any text here, they leave two quiet days. Never on a day they have a scene, on the phone or at the door."
+Warning,1,0,1,Full,False,0,"From the people who want your block. It rings like an order, and nothing holds it back but being under arrest."
+Tip,2,0,2,Soft,True,0,"Somebody you know tells you about something that happened, and it's useful. It's sent as it happens, even if the day is full."
+Notice,1,1,2,None,True,7,Your landlord and the town. No buzz: a dot on the list is enough.
+Chat,1,0,3,Soft,True,0,"Somebody you know, about nothing. One short buzz, and never again for the same text."
+WrongNumber,1,1,5,None,True,0,"For somebody else. No buzz, on the Other list, and kept, because it's one long story."
+Spam,1,2,4,None,True,5,"Machines that want something. No buzz, on the Other list, and gone after a few days."
