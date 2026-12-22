@@ -124,10 +124,10 @@ Made by the script from [studio-layout.csv](studio-layout.csv). Every Outliner f
 | `Floorboard` | Quick Add → Shapes → Cube | -230, 25, 1 | 0, 0, 0 | 0.6, 0.2, 0.02 | 2 | Marker. The loose floorboard (#116) |
 | `Bulb` | Quick Add → Shapes → Sphere | 0, 0, 246 | 0, 0, 0 | 0.06, 0.06, 0.06 | 1 | Untick Cast Shadow in its Details |
 | `FrontDoor` | `SM_FrontDoor` | -250, -252.5, 1.5 | 0, 0, 0 | 1, 1, 0.99 | 1 | Hinge on the west jamb. Yaw 0 is shut; positive Yaw swings it into the room. Lifted 1.5 cm for light and notes under the door |
-| `DoorChain` | `SM_DoorChain` | -142, -248.5, 160 | 0, 0, 180 | 1, 1, 1 | 1 | The plate on the frame. Lies along the wall toward the door while the door is shut |
-| `WallClock` | `SM_WallClock` | 220, 115, 190 | 0, 0, -90 | 1, 1, 1 | 1 | Faces the mattress |
-| `WallClock_HourHand` | `SM_WallClock_HourHand` | 220, 115, 190 | 0, 0, -90 | 1, 1, 1 | 1 | Same place and turn as the clock |
-| `WallClock_MinuteHand` | `SM_WallClock_MinuteHand` | 220, 115, 190 | 0, 0, -90 | 1, 1, 1 | 1 | Same place and turn as the clock |
+| `DoorChain` | `SM_DoorChain` | -142, -250, 160 | 0, 0, 180 | 1, 1, 1 | 1 | The plate on the frame. Lies along the wall toward the door while the door is shut |
+| `WallClock` | `SM_WallClock` | 220, 115, 190 | 0, 0, 90 | 1, 1, 1 | 1 | Faces the mattress. If it's buried in the wall use Yaw -90 for all three clock rows and tell Claude |
+| `WallClock_HourHand` | `SM_WallClock_HourHand` | 220, 115, 190 | 0, 0, 90 | 1, 1, 1 | 1 | Same place and turn as the clock |
+| `WallClock_MinuteHand` | `SM_WallClock_MinuteHand` | 220, 115, 190 | 0, 0, 90 | 1, 1, 1 | 1 | Same place and turn as the clock |
 | `Pot` | `SM_Pot_Fabric11L` | 265, 175, 0 | 0, 0, 0 | 1, 1, 1 | 1 | The closet's one plant spot |
 | `Plant` | `SM_Plant_Seedling` | 265, 175, 19 | 0, 0, 0 | 1, 1, 1 | 1 | On the soil. Swap in _Vegetative _Flowering and _Ripe at the same spot |
 | `LampHanger` | `SM_LampHanger` | 265, 175, 260 | 0, 0, 0 | 1, 1, 1.61 | 1 | From the closet ceiling. Scale Z sets the lamp height: see the lamp table |

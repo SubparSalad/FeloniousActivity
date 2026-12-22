@@ -40,6 +40,7 @@ The design docs are private for now, so these links open only for the project's 
 | [The invented product line](products.md) | Working notes, unfinished: the invented products beyond the first plant, who buys them, what they cost people, how they're made in the lab, and which update each one arrives in. |
 | [Rivals and territory](rivals.md) | Who else sells in town from stage 3 on: five rival crews, how customers choose between you, how a block is gained and lost, how trouble climbs one step at a time, why being the second loudest is safest, and how it all works in co-op. |
 | [Similar games](research/similar-games.md) | What competing crime games and hands-on sims charge, sell and get praised or criticized for, and the gaps Felonious Activity can fill. Researched December 2026. |
+| [Age ratings and store rules](research/age-ratings-and-stores.md) | Where a game about growing and selling drugs can be sold and how it gets rated: the ratings to expect, what got other games refused, what each design choice does, the AI disclosure text, video and ad rules, and a checklist for each release. Research, not legal advice. |
 | [Steam store page draft](marketing/steam-store-page.md) | The store page text, tags and mature content text, briefs for the capsule, screenshots and trailer, and which stage delivers each claim. Not submitted to Steam. |
 | [Project setup](guides/project-setup.md) | Install the tools and get the project running on your PC. |
 | [Saving your work](guides/saving-your-work.md) | The daily loop: test, commit, push. |

@@ -112,7 +112,7 @@ To check: click a sound's play button in the Content Drawer. Each one should be 
 1. Drag the `.glb` file into the matching Content folder and keep the import dialog's defaults. The gray-box materials come in with it.
 2. Open the mesh. The viewport's **Approx Size** should match the size in the table above. If it's 100 times too small or big, tell Claude.
 3. For anything you pick up or bump into, add collision in the mesh editor: **Collision → Add Box Simplified Collision**.
-4. If a model comes in facing the wrong way, rotate it where you place it. Sizes and pivots are what matter.
+4. A model's front should face Unreal's **+Y**, the green arrow. The [studio layout](../docs/level/studio-layout.md#placement-table)'s numbers already allow for that. Nobody has checked it in Unreal yet, so [check it with the first two models](../docs/level/studio-blockout.md#session-13-door-window-closet-and-furniture) before placing the rest. Outside that table, turn a model whichever way looks right: sizes and pivots are what matter.
 
 To check: drag the model into `L_Studio` next to a placed **Player Start** and see that it sits on the floor (or hangs from its top, for the lamp and its cord) at a believable size.
 
