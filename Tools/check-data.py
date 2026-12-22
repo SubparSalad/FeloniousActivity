@@ -89,6 +89,7 @@ HEAT_EVENTS = [
     "SaleAtDoor", "VisitorAtNight", "ExtraVisitor", "NewFaceAtDoor", "SmellLeak", "LightLeakHour",
     "NoiseHour", "PowerBillSpike", "GrowWasteInTrash", "DeliverySeesGrow", "LandlordSmellsGrow",
     "RepairmanSeesGrow", "CustomerInTrouble", "UndercoverSale", "LoudWork", "SmokeAlarm",
+    "CustomerSick",
 ]
 WITNESSES = ["Neighbor", "Landlord", "Police", "Utility", "DeliveryDriver", "Repairman"]
 RESPONSES = ["None", "NeighborComment", "InspectionNotice", "PatrolSlowsDown", "PoliceKnock", "WarningEnding"]
@@ -406,6 +407,9 @@ TABLES = {
         "CreditFromTrust": PERCENT,
         "WaryBelowStart": PERCENT,
         "LoyalAboveStart": PERCENT,
+        "SickBelowSafety": PERCENT,
+        "SickAfterHours": ("int", 0, 168),
+        "SickDays": ("int", 0, 30),
         "Notes": MAY_BE_BLANK,
     },
     "Growing/DT_Equipment.csv": {

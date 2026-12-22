@@ -58,6 +58,7 @@ namespace HeatSim
 		UndercoverSale,     // a sale to an undercover buyer
 		LoudWork,           // a crafting step pushed too hard, such as the floorboard cracking (crafting reports it)
 		SmokeAlarm,         // a meal burnt on the hot plate (crafting reports it; demo version 5)
+		CustomerSick,       // a bad batch made a customer sick (the economy's GotSick; demo version 3)
 		Count
 	};
 	inline constexpr int EventCount = static_cast<int>(EHeatEvent::Count);
@@ -67,7 +68,7 @@ namespace HeatSim
 	inline constexpr const char* EventNames[EventCount] = {
 		"SaleAtDoor", "VisitorAtNight", "ExtraVisitor", "NewFaceAtDoor", "SmellLeak", "LightLeakHour",
 		"NoiseHour", "PowerBillSpike", "GrowWasteInTrash", "DeliverySeesGrow", "LandlordSmellsGrow",
-		"RepairmanSeesGrow", "CustomerInTrouble", "UndercoverSale", "LoudWork", "SmokeAlarm",
+		"RepairmanSeesGrow", "CustomerInTrouble", "UndercoverSale", "LoudWork", "SmokeAlarm", "CustomerSick",
 	};
 
 	// Who notices: the NoticedBy column of DT_HeatEvents.

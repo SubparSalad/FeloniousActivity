@@ -525,6 +525,7 @@ Deputy_CallAbout_CustomerInTrouble_01,Deputy,CallAbout_CustomerInTrouble,Door,Ev
 Deputy_CallAbout_UndercoverSale_01,Deputy,CallAbout_UndercoverSale,Door,Evening. We've had some reports about this unit. Let's leave it at that.,2,
 Deputy_CallAbout_LoudWork_01,Deputy,CallAbout_LoudWork,Door,Evening. Your neighbors heard a lot of banging and cracking from this unit.,2,
 Deputy_CallAbout_SmokeAlarm_01,Deputy,CallAbout_SmokeAlarm,Door,Evening. We had a call about a smoke alarm up here. Everything all right?,5,
+Deputy_CallAbout_CustomerSick_01,Deputy,CallAbout_CustomerSick,Door,"Evening. Somebody got sick this week, and this address came up when they were asked about it.",3,
 Deputy_KnockAgain_01,Deputy,KnockAgain,Door,"Sheriff's office again, 4B. Same building, same door. Can you open up, please?",2,"Second and later knocks, through the door. The hide timer starts on the knock, and the door's own buttons stay quiet or open on the chain."
 Deputy_KnockAgain_02,Deputy,KnockAgain,Door,"Corvale County Sheriff's Office. Me again. Door, please.",2,
 Deputy_IgnoredAgain_01,Deputy,IgnoredAgain,Door,"Another card, then. I've got a whole box of them, 4B.",2,A later knock that nobody answers. Another card goes under the door.
@@ -663,6 +664,7 @@ Narrator_GaveAway_CustomerInTrouble_01,Narrator,GaveAway_CustomerInTrouble,Endin
 Narrator_GaveAway_UndercoverSale_01,Narrator,GaveAway_UndercoverSale,Ending,"Mitch. He never haggled, never checked a bag, and wanted to come in. He didn't manage a warehouse.",2,
 Narrator_GaveAway_LoudWork_01,Narrator,GaveAway_LoudWork,Ending,"The racket. A cracking floorboard and a lot of banging, through walls that carry everything.",2,
 Narrator_GaveAway_SmokeAlarm_01,Narrator,GaveAway_SmokeAlarm,Ending,"The smoke alarm. A burnt dinner brings the whole floor into the hallway, and everyone looks at your door.",5,
+Narrator_GaveAway_CustomerSick_01,Narrator,GaveAway_CustomerSick,Ending,"A bad batch. Somebody took it home, got sick, and had to tell a stranger with a clipboard where it came from.",3,
 Narrator_Summary_FirstDay_01,Narrator,Summary_FirstDay,Summary,"Day one. You own a plant, a lamp and a small amount of hope.",1,
 Narrator_Summary_GoodDay_01,Narrator,Summary_GoodDay,Summary,Good day. The cash jar is heavier and the hallway is quieter than you deserve.,1,
 Narrator_Summary_GoodDay_02,Narrator,Summary_GoodDay,Summary,Money in. Nothing went wrong. Enjoy it while it lasts.,1,

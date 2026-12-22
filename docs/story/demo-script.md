@@ -8,7 +8,7 @@ Every line of dialogue in the one-room demo. **v1** to **v6** say which version 
 | --- | --- | --- |
 | v1 | 9 | 94 |
 | v2 | 84 | 80 |
-| v3 | 190 | 493 |
+| v3 | 190 | 495 |
 | v4 | 34 | 11 |
 | v5 | 20 | 25 |
 | v6 | 46 | 0 |
@@ -3782,6 +3782,10 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 - Evening. We had a call about a smoke alarm up here. Everything all right?
 
+**CallAbout_CustomerSick** · at the door · v3
+
+- Evening. Somebody got sick this week, and this address came up when they were asked about it.
+
 **KnockAgain** · at the door · v2  
 *Second and later knocks, through the door. The hide timer starts on the knock, and the door's own buttons stay quiet or open on the chain.*
 
@@ -4284,6 +4288,10 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **GaveAway_SmokeAlarm** · end card · v5
 
 - The smoke alarm. A burnt dinner brings the whole floor into the hallway, and everyone looks at your door.
+
+**GaveAway_CustomerSick** · end card · v3
+
+- A bad batch. Somebody took it home, got sick, and had to tell a stranger with a clipboard where it came from.
 
 **Summary_FirstDay** · end-of-day summary · v1
 

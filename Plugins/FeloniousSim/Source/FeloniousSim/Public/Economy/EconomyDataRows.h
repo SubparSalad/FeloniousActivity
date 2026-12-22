@@ -446,6 +446,18 @@ struct FELONIOUSSIM_API FTrustRulesRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Lines", meta = (ClampMin = "0", ClampMax = "100"))
 	float LoyalAboveStart = 8.f;
 
+	/** A bag with a Safety score below this makes whoever buys it sick. 0: nobody ever gets sick. Keep it at or below BadBatchSafety in DT_GrowRoomRules, so the player is always warned first. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Bad batches", meta = (ClampMin = "0", ClampMax = "100"))
+	float SickBelowSafety = 50.f;
+
+	/** Game hours after buying such a bag that they text that they're sick. At least 1. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Bad batches", meta = (ClampMin = "0"))
+	int32 SickAfterHours = 14;
+
+	/** Days they stay in bed and order nothing. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Bad batches", meta = (ClampMin = "0"))
+	int32 SickDays = 2;
+
 	/** Designer notes. Not shown to players. */
 	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
 	FString Notes;
@@ -510,7 +522,9 @@ enum class EEconomyEventType : uint8
 	/** A regular will remember this: Trust Event and Trust Change say what and how much. For a "they'll remember that" hint, the notebook and debugging. */
 	Remembered,
 	/** Their trust just fell too low: a last text before they stop texting you. Line is StopsTexting. */
-	StoppedTexting
+	StoppedTexting,
+	/** A bad bag made them sick, and they text about it. Line is BadBatch. Order Id is tonight's order, now off, or 0. */
+	GotSick
 };
 
 /** Version 3: how a regular feels about you as they say a line. */
@@ -629,6 +643,10 @@ struct FELONIOUSSIM_API FEconomyDaySummary
 	/** Old debts paid back, in dollars (version 3). Already counted in Money In. */
 	UPROPERTY(BlueprintReadOnly, Category = "Summary")
 	float CreditRepaidUSD = 0.f;
+
+	/** Customers a bad bag made sick (version 3). */
+	UPROPERTY(BlueprintReadOnly, Category = "Summary")
+	int32 CustomersSick = 0;
 };
 
 /** What every player sees of one regular (version 3): for the notebook. Trust itself stays on the server. */
