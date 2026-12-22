@@ -184,7 +184,7 @@ These are build weeks of about 20 hours, and they assume stages 2 and 3 work. Th
 | *Part three* | *8* | *12.5* | *21* | |
 | **The whole career** | **34** | **53.5** | **90** | |
 
-- **As a check:** stage 3, a whole neighborhood with residents, a car, a phone, a front and co-op, is planned at nine months, or about 39 weeks. This is a year. It's a second game's worth of content on the first game's systems.
+- **As a check:** stage 3, a whole neighborhood with residents, a car, a phone, a front, a rival crew and co-op, is planned at ten months, or about 43 weeks. This is a year. It's a second game's worth of content on the first game's systems.
 - **About 29 of the 54 likely weeks are work Update 5 needs too.** Update 5 still has to make it all work between players, so the saving is real but not one for one.
 - **Not counted:** voice acting, final art, a second player as your partner, and new districts. Chapters 2 and 3 use whichever districts the crime game has by then.
 

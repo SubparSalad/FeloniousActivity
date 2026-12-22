@@ -121,6 +121,7 @@ Every kind of evidence says honestly whether it has one. Working it makes the ju
 | A witness at the door | Time it with a stopwatch. "About a minute" was nine seconds. | |
 | Your phone | Read the warrant for the word "phone" | |
 | Seen through the door | Put the chain on, stand in the hallway, and look | |
+| Someone who works for you talked (Update 2) | Ask what they were promised, and get it in writing | |
 | Sales to the undercover buyer | **No weak spot, and the screen says so.** He's proud of the tape. | |
 | What the search found | **No weak spot. Fight the search instead.** | |
 
@@ -267,7 +268,7 @@ A storefront office on Calder Street, an officer with ninety cases, and a form w
 ## 6. Friends, crews and servers
 
 - **Co-op (stage 3).** Your ten minutes inside are ten real minutes for your friends too, and the clock never jumps for you, so nobody waits for anybody. They can raise your bail, keep the plants alive or go through your drawers. Your one call can ring a friend's phone for sixty seconds of real talk. Until you're out, they see a chair with your jacket on it.
-- **The crew (Update 2).** The Manager role takes over while you're inside. A crew member's own arrest uses these same bail and deal tables, and whether they talk is up to how you treated them.
+- **[The crew](crew.md) (Update 2).** The Manager role takes over while you're inside. A crew member's own arrest uses these same bail and deal tables, and whether they talk is up to how you treated them.
 - **Community servers (Update 4).** Logging off in custody counts as an arrest (L26), skipping court puts a bounty on you (L16), and there's a fresh start after release (L27).
 - **Player cops (Update 5)** get the other side of the same table: the questions, the offer and the witness stand.
 

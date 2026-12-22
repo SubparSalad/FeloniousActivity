@@ -308,6 +308,12 @@ Use the 2-minute day.
 | No burn at the lowest notch | The height sent is too big: check the 19 cm and that you use the lamp's world Z, not the hook's |
 | The chain stretches the wrong way | The hanger's pivot is its top: check `Chain` sits at the hook, and that `Lamp` moves down (negative Z) |
 
+### Part 4: The session log
+
+Checkpoint A is the first time somebody new plays, so the game starts keeping notes for you: a plain text file of what happened and when, which `bash Tools/replay-session.sh` turns into a page of facts. [The session log](../../playtest/session-log.md#hook-it-up-in-week-9) has the message for Claude, how to start a log and how to read the report.
+
+**You should see:** a new file in `Saved/Playtest/` while you play, and a report that says *the same plant as in the game*.
+
 ### Checkpoint A
 
 Grow one plant to ready with good care, and let another die of neglect. Both should be obvious just by looking.
@@ -317,14 +323,17 @@ Grow one plant to ready with good care, and let another die of neglect. Both sho
 3. Run the game with the 2-minute day until the closet plant is ready, about seven minutes.
 4. Ask someone else to look at both without telling them which is which: *"Which of these is doing well?"*
 5. If they can't tell at a glance, the plant's looks need more contrast: change the colors and the `MaxDroopCm` in `MI_PlantLeaf` until they can. That's tuning in the material instance, not code.
+6. Then the first-timer: 15 minutes with one person who hasn't seen the game. [Checkpoint A in the playtest kit](../../playtest/README.md#checkpoint-a-week-9) says what to look for and when to worry, and the [session script](../../playtest/running-a-session.md) has the words.
 
 **Done when:**
 
 - [ ] The lamp at its lowest notch shows burn within an in-game day, and raising it stops the burn spreading
 - [ ] The lamp moves the same in both windows, and the plant reacts in both
+- [ ] A log of your own day replays as *the same plant as in the game*
 - [ ] **Checkpoint A:** one plant grown to ready with good care and one dead of neglect, and someone else can tell which is which by looking
+- [ ] One first-timer has played for 15 minutes while you watched, and you've written down where they stalled
 
-**Commits:** `balance: the lamp chain's notches in data`, `feature: raise and lower the grow lamp on its chain`, `art: the grow lamp glows`. Then tick **Weeks 5 to 9** on the [roadmap](../../roadmap.md).
+**Commits:** `balance: the lamp chain's notches in data`, `feature: raise and lower the grow lamp on its chain`, `art: the grow lamp glows`, `tools: the game keeps a session log for playtests`. Then tick **Weeks 5 to 9** on the [roadmap](../../roadmap.md).
 
 ---
 

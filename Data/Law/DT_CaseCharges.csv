@@ -7,3 +7,4 @@ SaleToUndercover,Stage2,Sale to an undercover officer,Sale,Street,UndercoverBuy,
 Structuring,Stage3,Structuring deposits,Structuring,Money,StructuringFlag,None,0,0,2,5000,"A crime even with clean money."
 MoneyLaundering,Stage3,Money laundering,Laundering,Money,FrontAudit,None,0,30,3,10000,"The audit, and enough money evidence on its own to carry it."
 TaxEvasion,Stage3,Tax evasion,Tax,Money,NetWorthGap,None,0,25,2,5000,"The Capone route (L31): spending the player can't explain wins a case when the drug evidence is thin."
+Conspiracy,Update2,Conspiracy,Conspiracy,Street,CrewStatement,KnownAssociates,0,50,4,20000,"Running it together: a crew member's word, the company you were seen keeping, and a street case strong enough to stand behind them."

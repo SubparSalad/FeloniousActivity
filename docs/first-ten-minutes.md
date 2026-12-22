@@ -253,7 +253,7 @@ Small additions to features that are already in [the build order](one-room-demo.
 
 ## Measuring it at the fun check
 
-Each onboarding step's event goes on the shared event list anyway, so the server can write one log line when it happens, for example `LogOnboarding: Step=PlantSeed Real=1:22 Game=Day1 09:12 Player=1 Nudged=No`. After a test, the log in `Saved/Logs/FeloniousActivity.log` says how long each step took and which nudges fired. Here's the observer's sheet:
+From build week 9 the game can keep [a session log](playtest/session-log.md), and `bash Tools/replay-session.sh` turns it into a page that says how long each step took, against the targets below, and which nudges played. The [playtest kit](playtest/README.md) has the sheet to print, what to say, and what the checkpoints look for. The targets:
 
 | Step | Target (real time from the start) | Worry if later than |
 | --- | --- | --- |

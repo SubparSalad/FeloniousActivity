@@ -17,6 +17,8 @@ What it checks, in every Markdown page (and paths in scripts too):
   4. Lost pages: every page can be reached by following links from docs/README.md.
   5. The front page: README.md's folder tree lists every top-level folder.
   6. The test count in the simulation plugin's README is the real number of tests.
+  7. The playtest targets: the printed sheet and the first ten minutes' page give
+     the same times as Tools/playtest/targets.csv.
 
 It can't tell whether two pages describe a design differently. That still takes
 a reader.
@@ -38,6 +40,7 @@ ROOT = Path(__file__).resolve().parent.parent
 INDEX = "docs/README.md"
 FRONT_PAGE = "README.md"
 PLUGIN = "Plugins/FeloniousSim"
+TARGETS = "Tools/playtest/targets.csv"
 
 # Tables that a design proposes and nobody has made yet. Add a name here when a doc
 # proposes a new table, and take it out when the table arrives in Data/.
@@ -204,6 +207,25 @@ def check_test_count(pages, files):
                 problem(f"{readme}:{number}", f"it says \"{claim.group(0)}\", but there are {tests} tests now.")
 
 
+def check_playtest_targets():
+    """How soon a new player should get to each first step is written in one file, and two pages repeat it."""
+    with open(ROOT / TARGETS, encoding="utf-8", newline="") as file:
+        steps = [step for step in csv.DictReader(file) if step["TargetReal"]]
+    for page, needs_all in (("docs/playtest/sheets.html", True), ("docs/first-ten-minutes.md", False)):
+        lines = (ROOT / page).read_text(encoding="utf-8").split("\n")
+        for step in steps:
+            row = re.compile(rf"\s*(?:\| |<tr><td>){re.escape(step['Name'])}(?: \||</td>)")
+            found = [(number, line) for number, line in enumerate(lines, 1) if row.match(line)]
+            if not found and needs_all:
+                problem(page, f"it has no row called \"{step['Name']}\", which {TARGETS} has a target for.")
+            for number, line in found:
+                times = re.findall(r"\b\d+:\d\d\b", line)
+                expected = [time for time in (step["TargetReal"], step["WorryReal"]) if time]
+                if (times or needs_all) and times != expected:
+                    problem(f"{page}:{number}", f"\"{step['Name']}\" says {' and '.join(times) or 'nothing'}, "
+                            f"but {TARGETS} says {' and '.join(expected)}.")
+
+
 def main():
     files = repository_files()
     known = set(files)
@@ -218,13 +240,14 @@ def main():
     check_lost_pages(pages, links)
     check_front_page(files)
     check_test_count(pages, files)
+    check_playtest_targets()
 
     if problems:
         for line in problems:
             print(f"  ✗ {line}")
         print(f"\nFound {len(problems)} problem(s) in the docs.")
         return 1
-    print(f"  ✓ Docs: {len(pages)} pages read, links, names and the test count are right.")
+    print(f"  ✓ Docs: {len(pages)} pages read, links, names, the test count and the playtest targets are right.")
     return 0
 
 

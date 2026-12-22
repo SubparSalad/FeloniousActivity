@@ -56,7 +56,7 @@ RELEASE_NAMES = {"Stage1": "Stage 1", "Stage2": "Stage 2", "Stage3": "Stage 3", 
 RELEASE_COLORS = {"Stage1": "#a83f33", "Stage2": "#d9705f", "Stage3": "#eda35c", "Stage4": "#f0cf73", "Update1": "#74b3b5",
                   "Update2": "#9cc28c", "Update3": "#9aa3dc", "Update4": "#c5a3d6", "Update5": "#b9b2a6", "Later": "#cfcac0"}
 # How many months each stage lasts in docs/roadmap.md. Updates have no dates yet.
-STAGE_MONTHS = {"Stage2": 6, "Stage3": 9, "Stage4": 12}
+STAGE_MONTHS = {"Stage2": 6, "Stage3": 10, "Stage4": 12}
 WEEKS_PER_MONTH = 52 / 12
 WORLD_SHARE_MAX = 0.30      # the town may take this much of a stage, so the game gets the rest
 

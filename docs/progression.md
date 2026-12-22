@@ -120,7 +120,7 @@ The Plumber is the demo's character. The others are new; the story thread gives 
 | Stage 3 | Skills by doing, the house, the car and delivery, the first front, the Plumber's, garden clerk's and old head's lessons, titles, and the Broke and City block starts. |
 | Stage 4 | The other backgrounds, perks and flaws. |
 | Update 1 | Grow rooms, compartments, wholesale through the Connect, breeding, the lab. |
-| Update 2 | Crew, stash houses, the second front, the launderer, intimidation. |
+| Update 2 | [Crew](crew.md), stash houses, the second front, the launderer, intimidation. |
 | Update 3 | The prison routines and the teachers inside, courts, parole, clearing your record. |
 | Update 4 | Community servers, on the same Real pace as solo and co-op. |
 | Later | Blocks and factions, and the licensed way out (#158). |
@@ -257,7 +257,7 @@ Rows carry a `Release` (the roadmap stage or update that first uses them) and, i
 
 **Tools.** `python3 Tools/check-data.py` checks columns, links and the design rules above. `python3 Tools/pacing.py` prints the climb and the skill hours; `--markdown` prints the tables in this doc; `--check` is what the repo check runs.
 
-**New events** this design needs from the shared event list, for the systems that fire them: `Grow.Plant.Watered`, `Grow.Plant.Checked`, `Grow.Plant.Recovered`, `Grow.Strain.Crossed`, `Grow.Mother.Kept`, `Cure.Jar.Opened`, `Gear.Installed`, `Gear.Repaired`, `Power.Circuit.Wired`, `Customer.Met`, `Customer.Referred`, `Customer.Undercover.Refused`, `Sale.Haggled`, `Neighbor.Talked`, `Stop.Passed`, `Drive.Run.Clean`, `Drive.Stop.Passed`, `Ledger.Day.Closed`, `Front.Week.Clean`, `Front.Audit.Passed`, `Debt.Collected`, `Talk.Standoff.Won`, `Law.Questioning.Ended`, `Court.Day.Attended`, `Parole.Meeting.Kept` and `Crew.Lesson.Given`. It reuses `Grow.Plant.StageChanged`, `Grow.Plant.Harvested`, `Heat.Knock.Passed` and `Sale.Completed` as they are.
+**New events** this design needs from the shared event list, for the systems that fire them: `Grow.Plant.Watered`, `Grow.Plant.Checked`, `Grow.Plant.Recovered`, `Grow.Strain.Crossed`, `Grow.Mother.Kept`, `Cure.Jar.Opened`, `Gear.Installed`, `Gear.Repaired`, `Power.Circuit.Wired`, `Customer.Met`, `Customer.Referred`, `Customer.Undercover.Refused`, `Sale.Haggled`, `Neighbor.Talked`, `Stop.Passed`, `Drive.Run.Clean`, `Drive.Stop.Passed`, `Ledger.Day.Closed`, `Front.Week.Clean`, `Front.Audit.Passed`, `Debt.Collected`, `Talk.Standoff.Won`, `Law.Questioning.Ended`, `Court.Day.Attended`, `Parole.Meeting.Kept` and `Crew.Lesson.Given`. The crew's own events are in [the crew design](crew.md#building-it-in-order). It reuses `Grow.Plant.StageChanged`, `Grow.Plant.Harvested`, `Heat.Knock.Passed` and `Sale.Completed` as they are.
 
 ## Content rules
 

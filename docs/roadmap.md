@@ -58,15 +58,17 @@ One case at the Halcyon, played alone from the other side of the door (L30): you
 
 ### Stage 3: Playable slice
 
-*Months 16 to 25.*
+*Months 16 to 26.*
 
 One small neighborhood with your home (#156), residents with routines, needs and memory (#8, #21, #242), the phone hub (#157), drying and packaging (#16, #17), one front business (#29), one car (#50), your ledger (#228), a home base room for following the news (#252), a start at 18 with one background (#82), character creation so each player picks their own name and look, a guided first hour (#217), and co-op for up to 4 players with saves that hold (#95, #223).
+
+One rival crew sells there too (#203): the Pressers, a quiet crew who compete for your customers with good service, words and small moves. No threats for money, no robberies and no violence in this stage. It adds 3 to 4 build weeks, in three parts: customers who choose between you, the first notice and warning, then the small moves and a deal to leave each other alone. The [rivals design](rivals.md) has a test for each part. If this stage runs late, build only the first.
 
 **Done when:** new players finish the first hour without help, at 60 frames per second on a mid-range PC.
 
 ### Stage 4: Demo, then Early Access
 
-*Months 25 to 37.*
+*Months 26 to 38.*
 
 A Steam page and a free demo, playtests, then launch with a public roadmap and player votes (#221, #109), controller and Steam Deck (#104), accessibility (#219), difficulty presets (#218), content toggles (#226) and the story's prologue and first act (#192).
 
@@ -76,8 +78,8 @@ A Steam page and a free demo, playtests, then launch with a public roadmap and p
 
 | Update | What it adds | Done when |
 | --- | --- | --- |
-| **Update 1** | Cooked products with invented chemistry (#3, #19), a second neighborhood, smuggling cars and the compartment workshop (#141, #142, #147), and breeding, pests and grow setups (#13, #15, #233, #234). | Cooked products pass content rule 2: no real reagents, steps or quantities. |
-| **Update 2** | Front businesses, staff and laundering in depth (#7, #27, #128, #137, #174), AI crew (#120, #159) and stash houses (#177). | A front can only wash what it could earn (#27). |
+| **Update 1** | Cooked products with invented chemistry (#3, #19), a second neighborhood, smuggling cars and the compartment workshop (#141, #142, #147), breeding, pests and grow setups (#13, #15, #233, #234), and two more [rival crews](rivals.md) with stash robberies and price wars (#178, #124). | Cooked products pass content rule 2: no real reagents, steps or quantities. |
+| **Update 2** | Front businesses, staff and laundering in depth (#7, #27, #128, #137, #174), [AI crew](crew.md) (#120, #159), stash houses (#177), and holding blocks with your own crew (#211) against a [fourth rival crew](rivals.md). | A front can only wash what it could earn (#27). |
 | **Update 3** | The prison game (#5, #42 to #45, #77 to #79) and courts (#41). | An arrest becomes a new chapter, not a game over (#215). |
 | **Update 4** | Community servers (#12, #106, #54, #55, #52, #224, #188, #189, #241). | Servers hold up under load, and moderation tools work (#224). |
 | **Update 5** | Player cops (#4, #31 to #40, #74 to #76, #118, #119). | AI officers fill gaps when few players are cops (#52). |

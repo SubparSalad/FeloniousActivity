@@ -126,7 +126,7 @@ Each property differs in things you can feel, and all of them are columns in the
 - **Shared walls** carry noise and smell. 4B has two, the bungalow has none.
 - **The power supply** caps how much you can grow: 1,440 W in 4B, 19,200 W in the house, 38,400 W in the grow house.
 - **Exits** decide how a raid goes. 4B has one door.
-- **Crew slots** say how many people can work there in a day before it looks odd.
+- **Crew slots** say how many people can work there in a day before it looks odd ([the crew](../crew.md)).
 - **Stash level** runs from 0, a halfway house where rooms get searched, to 4, a garage that shuts (#177).
 
 **Three kinds of money open three kinds of place.** Dirty cash rents a room or a lock-up. Clean cash buys a front. Only income you can prove gets a mortgage on the bungalow, and that's the clearest reason to wash money at all.
@@ -261,7 +261,7 @@ A kit is a set of 10 to 20 wall, window, door and roof pieces that snap together
 | Slice | New blocks | New kits | Places to go inside | Build weeks | Share of the stage |
 | --- | --- | --- | --- | --- | --- |
 | Stage 2 | 2 | 2 | 2 | **6** | 23% of about 26 weeks |
-| Stage 3 | 3 | 2 | 5 | **11** | 28% of about 39 weeks |
+| Stage 3 | 3 | 2 | 5 | **11** | 25% of about 43 weeks |
 | Stage 4 | 3 | 3 | none | **9.5** | 18% of about 52 weeks |
 | Update 1 | 5 | 1 | 6 | **9.5** | no dates yet |
 | Update 2 | 4 | 2 | 12 | **9** | no dates yet |
@@ -290,11 +290,12 @@ Sizing the town meant adding up everything else that lands in the same months. E
 
 | | Stage 2 | Stage 3 |
 | --- | --- | --- |
-| Weeks there are | about 26 | about 39 |
+| Weeks there are | about 26 | about 43 |
 | The town | 6 | 11 |
 | Demo versions folded in by the [roadmap](../roadmap.md) | 12, for version 2 | 21 to 26, for versions 3 and 5 and part of 4 |
 | Getting arrested, booked and bailed | about 8, besides the jail set above | not counted here |
-| **Left for the rest** | **none** | **2 to 7** |
+| The [first rival crew](../rivals.md) | none | 3 to 4, and the month stage 3 gained for it |
+| **Left for the rest** | **none** | **2 to 8** |
 | What the rest is | The patrolling officer, witnesses, the warrant and the raid | The car, the front, residents with routines, co-op for four, saves that hold and character creation |
 
 **What I'd do in stage 2: build the smallest version of the arrest first.** Its design sizes that at about 4 weeks. Version 2 already brings heat and a first knock, so the 4 weeks this frees can go to the patrol and the raid.

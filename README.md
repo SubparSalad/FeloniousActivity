@@ -80,6 +80,7 @@ Day to day, from the repository folder:
 | `python3 Tools/make-studio-plan.py` | Checks the studio's floor plan and redraws it after you move something |
 | `python3 Tools/make-world-map.py` | Checks the town past the one-room demo and redraws its maps after you change a table |
 | `bash Tools/balance-sweep.sh` | Plays the first week with each main number changed and reports what it does to rent and sales |
+| `bash Tools/replay-session.sh` | Turns the logs of a playtest into a page of facts, beside the simulated players |
 | `bash Tools/draft-changelog.sh` | Drafts changelog lines from commit messages |
 
 ## Docs

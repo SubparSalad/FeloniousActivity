@@ -42,7 +42,7 @@ An upgrade that fails the rule is either busywork or a free win, and both are bo
 | Smell | Open the window, cook dinner | `Exhaust_FilterKit` ($70, version 2) | 28 W, 30 dB all night, a filter to replace | The filter wears out and smell comes back slowly |
 | Trimming | Scissors over the tray | A hired trimmer (G26, Update 2) | A person who knows | They skim or talk (#174) |
 | Bagging | By hand, bud by bud (M1) | Bags made the night before | Bags in the room at a knock (M4) | Pre-made bags sit there to be found |
-| Selling | The door, in windows | A runner (stage 3) | A person who knows, and their phone habits | They're late, they get stopped |
+| Selling | The door, in windows | A runner (Update 2, see [the crew](../crew.md)) | A person who knows, and their phone habits | They're late, they get stopped |
 | Counting cash | Note by note (#69) | A money counter (529 in the 500-idea list) | It looks terrible in a search | None, but the search rule above is the cost |
 | Change | From the jar (M6) | A float pouch | Small bills sit in one place | Runs empty mid-week |
 

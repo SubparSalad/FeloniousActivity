@@ -115,7 +115,7 @@ These steps are from [Saving.md](../../../Plugins/FeloniousSim/Saving.md#switch-
    | 6 | It's thirsty | `Summary_Thirsty` |
    | 7 | It's stretching for a lamp that's too far away | `Summary_Stretching` |
 
-   The no-sales and first-day lines talk about a living plant, so they stay off when the plant line is 1 or 2. If nobody went to bed, `Summary_PassedOut` shows first, above both.
+   The no-sales and first-day lines talk about a living plant, so they stay off when the plant line is 1 or 2. If nobody went to bed, `Summary_PassedOut` shows first, above both. When a plant line shows, Claude's code also writes it in the [session log](../../playtest/session-log.md#who-writes-which-line), so a playtest's report can tell who looked at the plant without being told.
 
    At the bottom, **Saved** (shown once the save is written), **Wake up** (Enter or Space) and **Save and quit**. Fill it once, when it opens, and never update it while it's up.
 
