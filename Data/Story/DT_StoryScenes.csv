@@ -312,6 +312,13 @@ Pruitt_FirstRent_05,Pruitt_FirstRent,Door,Pruitt,Something smells funny on this 
 Pruitt_FirstShort_01,Pruitt_FirstShort,Door,Pruitt,4B. Rent.,Pruitt_FirstShort_02,,,,,,,,,Visitor.Arrived.Pruitt,Cash.Short.Rent,2,Two flat knocks. The dog sneezes.
 Pruitt_FirstShort_02,Pruitt_FirstShort,Door,Pruitt,That's not {Rent}. That's a hope.,Pruitt_FirstShort_03,,,,,,,,,,,2,
 Pruitt_FirstShort_03,Pruitt_FirstShort,Door,Pruitt,"Late fee is {LateFee}. You've got till {GraceDay}. After that, I don't knock. I tape.",,,,,,,,Rent.Late,,,,2,
+MoveUp_HintPlumber_01,MoveUp_HintPlumber,Text,Plumber,first rent's behind you. question. you planning to get old in that room,MoveUp_HintPlumber_02,,,,,,,,,Rent.Paid,,6,"The first time a rent goes through. It's the only place anybody says what the moving-up ending takes, and it comes with a week left to do it. GoalMoveUp joins the goal list at the same moment."
+MoveUp_HintPlumber_02,MoveUp_HintPlumber,Text,Plumber,everybody starts there. some of them finish there,,What else is there?,MoveUp_HintPlumber_03,I just got here,MoveUp_HintPlumber_04,,,,,,,6,
+MoveUp_HintPlumber_03,MoveUp_HintPlumber,Text,Plumber,rooms with doors on them. people ask me who's good for one,MoveUp_HintPlumber_05,,,,,,,,,,,6,
+MoveUp_HintPlumber_04,MoveUp_HintPlumber,Text,Plumber,so did the guy on two. eleven years ago,MoveUp_HintPlumber_05,,,,,,,,,,,6,
+MoveUp_HintPlumber_05,MoveUp_HintPlumber,Text,Plumber,pay every rent. owe nobody. have {MovingUpSavings} left in the jar when day {LastDay} is over. then you and me talk,,,,,,,,,,,,6,
+MoveUp_HintPruitt_01,MoveUp_HintPruitt,Text,Pruitt,4B. MY COUSIN HAS TWO ROOMS TO RENT. HE ASKED ME WHO PAYS. IT WAS A SHORT CONVERSATION. -MGMT,MoveUp_HintPruitt_02,,,,,,,,,Rent.Paid,Feature.ShortEnding,6,Does the job of MoveUp_HintPlumber in a demo that's built before the Plumber is (Feature.ShortEnding).
+MoveUp_HintPruitt_02,MoveUp_HintPruitt,Text,Pruitt,HE WANTS {MovingUpSavings} LEFT IN YOUR JAR AFTER DAY {LastDay}. I'M NOT RECOMMENDING YOU. I'M WATCHING YOU. -MGMT,,,,,,,,,,,,6,
 Lenny_Late_01,Lenny_Late,Text,Lenny,The 1st came. Then the gas bill came. Then my truck made a noise like a goose. I can pay you half - Lenny,,Half is fine. Rest next week,Lenny_Late_02,"I need all of it, Lenny",Lenny_Late_03,,,,10,Time.Morning,Story.Lenny.Fronted,3,
 Lenny_Late_02,Lenny_Late,Text,Lenny,Thank you. I mean it. I'll get you the rest. Could I also get one more on the book? That's a joke. Mostly - Lenny,,,,,,,,Story.Lenny.HalfPaid,,,,3,
 Lenny_Late_03,Lenny_Late,Text,Lenny,I know. I know. I'll figure it out. I always figure it out. That's not true but it's nice to say - Lenny,,,,,,,,Story.Lenny.Pressed,,,,3,
@@ -512,9 +519,12 @@ Plumber_Rival_02,Plumber_Rival,Text,Plumber,because i know who has neat handwrit
 Plumber_Rival_03,Plumber_Rival,Text,Plumber,nothing. you pay your rent and you keep your door shut. notes are cheap,Plumber_Rival_04,,,,,,,,,,,3,
 Plumber_Rival_04,Plumber_Rival,Text,Plumber,worry when they stop writing,,,,,,,,,,,,3,
 Floorboard_Found_01,Floorboard_Found,Thought,Player,"A loose board, and a dry gap under it. Room for a jar. Or a bag. Or a bad idea.",,,,,,,,,,Room.Floorboard.Opened,,2,The floorboard hiding spot (#116): whatever is under it is out of sight when the door opens. R.'s note under it (Secret_Floorboard) comes in version 6.
-Secret_Floorboard_01,Secret_Floorboard,Note,PreviousTenant,"If you found this, you found the only good spot in this apartment.",Secret_Floorboard_02,,,,,,,,,Room.Floorboard.Opened,,6,"The hidden secret (idea #307). A folded note under the loose floorboard, left by the last tenant of 4B."
+Secret_Floorboard_01,Secret_Floorboard,Note,PreviousTenant,"If you found this, you found the only good spot in this apartment.",Secret_Floorboard_02,,,,,,,,,Room.Floorboard.Opened,Feature.Front,6,"The hidden secret (idea #307). A folded note under the loose floorboard, left by the last tenant of 4B."
 Secret_Floorboard_02,Secret_Floorboard,Note,PreviousTenant,The starter kit isn't a gift. Pay him early. Don't let him get comfortable. And don't let anyone in. I let one person in.,Secret_Floorboard_03,,,,,,,,,,,6,
 Secret_Floorboard_03,Secret_Floorboard,Note,PreviousTenant,"- R., 4B, before you",,,,,,,,Story.Secret.Found,,,,6,
+Secret_FloorboardShort_01,Secret_FloorboardShort,Note,PreviousTenant,"If you found this, you found the only good spot in this apartment.",Secret_FloorboardShort_02,,,,,,,,,Room.Floorboard.Opened,Feature.ShortEnding,6,"The same note for a demo with no Plumber in it: nobody has to be paid early yet, so R. warns about the stash jar instead."
+Secret_FloorboardShort_02,Secret_FloorboardShort,Note,PreviousTenant,The jar in the closet isn't a gift. Nobody leaves those for free. And don't let anyone in. I let one person in.,Secret_FloorboardShort_03,,,,,,,,,,,6,
+Secret_FloorboardShort_03,Secret_FloorboardShort,Note,PreviousTenant,"- R., 4B, before you",,,,,,,,Story.Secret.Found,,,,6,
 Deputy_Knock_01,Deputy_Knock,Door,Deputy,"Corvale County Sheriff's Office. Can you open the door, please?",,(Stay quiet),Deputy_Knock_02,Just a second!,Deputy_Knock_03,,,,,Heat.Knock.Police,,2,"Three hard knocks. A radio crackles in the hallway. The thirty-second hide timer starts on the first knock (idea #273), and the Player's Hiding thoughts show while it runs. When the door opens on the chain, Coombs first says his CallAbout line for the biggest cause of heat, then Deputy_Clean or Deputy_Caught plays. Second and later knocks use his KnockAgain, IgnoredAgain and CleanAgain lines."
 Deputy_Knock_02,Deputy_Knock,Door,Deputy,"I can hear you in there, 4B. ...All right. I'm leaving a card.",,,,,,,,Heat.Knock.Ignored,,,,2,
 Deputy_Knock_03,Deputy_Knock,Door,Deputy,Take your time.,,,,,,,,Heat.Knock.Answered,,,,2,"The hide timer keeps running. When it ends, the door opens on the chain and Deputy_Clean or Deputy_Caught plays."
@@ -537,12 +547,15 @@ End_MoveUp_Plumber_04,End_MoveUp_Plumber,Text,Plumber,graduation isn't free. but
 End_MoveUp_Plumber_05,End_MoveUp_Plumber,Text,Plumber,end of the week. pack light. leave the floorboard for whoever's next,,,,,,,,Story.MoveUp.Accepted,,,,6,
 End_MoveUp_Plumber_06,End_MoveUp_Plumber,Text,Plumber,he wasn't on time,End_MoveUp_Plumber_07,,,,,,,,,,,6,
 End_MoveUp_Plumber_07,End_MoveUp_Plumber,Text,Plumber,end of the week. pack light,,,,,,,,Story.MoveUp.Accepted,,,,6,
+End_MoveUp_Cousin_01,End_MoveUp_Cousin,Door,Pruitt,4B. It's not rent day. I don't like it either.,End_MoveUp_Cousin_02,,,,,,,,,Demo.Ending.MoveUp,Feature.ShortEnding,6,"The offer when there's no Plumber to make it (Feature.ShortEnding). Two flat knocks, no envelope book, and Lawsuit under one arm."
+End_MoveUp_Cousin_02,End_MoveUp_Cousin,Door,Pruitt,"My cousin has two rooms on Calder Street, with a basement. He asked who pays. I said you do.",End_MoveUp_Cousin_03,,,,,,,,,,,6,
+End_MoveUp_Cousin_03,End_MoveUp_Cousin,Door,Pruitt,He won't ask you any questions. It runs in the family.,,When can I move?,End_MoveUp_Cousin_05,Are you kicking me out?,End_MoveUp_Cousin_04,,,,,,,6,
+End_MoveUp_Cousin_04,End_MoveUp_Cousin,Door,Pruitt,I'm recommending you. It feels the same. I had to sit down.,End_MoveUp_Cousin_05,,,,,,,,,,,6,
+End_MoveUp_Cousin_05,End_MoveUp_Cousin,Door,Pruitt,"End of the week. Leave the keys, the fridge and the stain.",,,,,,,,Story.MoveUp.Accepted,,,,6,
+End_MoveUp_Boxes_01,End_MoveUp_Boxes,Thought,Player,Moving day. Everything I own fits in three boxes.,End_MoveUp_Boxes_02,,,,,,,,,Story.MoveUp.Accepted,,6,"Cut to the end of the week, late afternoon. The room is the player's to walk around in until the keys go back. The goodbyes below arrive one at a time while they do, and looking at things plays the Inspect lines that end in _Leaving."
+End_MoveUp_Boxes_02,End_MoveUp_Boxes,Thought,Player,The closet gets its own.,,,,,,,,,,,,6,
 End_MoveUp_DoreenWarm_01,End_MoveUp_DoreenWarm,Note,Doreen,"4B. I saw the boxes. Sergeant will miss your door. I'll miss knowing where you are. Be careful out there, dear. The man in 3C says goodbye. I don't trust it. - D.",,,,,,,,,,Story.MoveUp.Accepted,Story.Doreen.Friendly,6,
 End_MoveUp_DoreenCold_01,End_MoveUp_DoreenCold,Note,Doreen,4B. Moving out? Good. I've written down your forwarding address. I write down everything. - D.,,,,,,,,,,Story.MoveUp.Accepted,Story.Doreen.Cold,6,
-End_MoveUp_Pruitt_01,End_MoveUp_Pruitt,Door,Pruitt,4B. Keys.,End_MoveUp_Pruitt_02,,,,,,,,,Story.MoveUp.Accepted,,6,Last visit. Pruitt holds out his hand for the keys. Lawsuit sits on his foot.
-End_MoveUp_Pruitt_02,End_MoveUp_Pruitt,Door,Pruitt,You paid every week. In cash. You never once asked me to fix anything.,End_MoveUp_Pruitt_03,,,,,,,,,,,6,
-End_MoveUp_Pruitt_03,End_MoveUp_Pruitt,Door,Pruitt,You were the worst kind of tenant. The kind I'll actually miss.,End_MoveUp_Pruitt_04,,,,,,,,,,,6,
-End_MoveUp_Pruitt_04,End_MoveUp_Pruitt,Door,Pruitt,Lawsuit says goodbye. He doesn't. He's a dog. But he would.,,,,,,,,,,,,6,
 End_MoveUp_Mom_01,End_MoveUp_Mom,Voicemail,Mom,"Baby, there was an envelope in the mail. With cash in it. A lot of cash. And a sticky note that says ""for the shoulder.""",End_MoveUp_Mom_02,,,,,,,,,Story.MoveUp.Accepted,,6,Ash mails Mom an envelope as part of the ending. There's no send-money system in the demo.
 End_MoveUp_Mom_02,End_MoveUp_Mom,Voicemail,Mom,I'm going to say thank you. And I'm going to say I love you.,End_MoveUp_Mom_03,,,,,,,,,,,6,
 End_MoveUp_Mom_03,End_MoveUp_Mom,Voicemail,Mom,"And on Sunday, I'm going to ask you where it came from. So think about what you'll say.",,,,,,,,,,,,6,
@@ -554,19 +567,60 @@ End_MoveUp_MomKnows_01,End_MoveUp_MomKnows,Text,Mom,"P.S. You already tried to t
 End_MoveUp_Lenny_01,End_MoveUp_Lenny,Text,Lenny,"You are moving up in the world. Take the wrench with you. I'll come and ask how it is, so I have a reason to ask how you are - Lenny",,,,,,,,,,Story.MoveUp.Accepted,Story.Lenny.WrenchKept,6,"The regulars' goodbyes, each only if their own story got that far. They play one after another as the last boxes go out."
 End_MoveUp_LennyPhoto_01,End_MoveUp_LennyPhoto,Text,LennysSister,This is Marjorie. Lenny's staying with me for a while. He wants to know if you still have the picture. Say yes.,,Yes. It's on the wall,End_MoveUp_LennyPhoto_02,Yes,End_MoveUp_LennyPhoto_02,,,,,Story.MoveUp.Accepted,Story.Lenny.PhotoKept,6,
 End_MoveUp_LennyPhoto_02,End_MoveUp_LennyPhoto,Text,LennysSister,Good. Then somebody knows which one he is.,,,,,,,,,,,,6,
+End_MoveUp_LennyShort_01,End_MoveUp_LennyShort,Text,Lenny,I hear you are going to Calder Street. That's the number nine bus. I used to fix the number nine. Sit on the left - Lenny,,,,,,,,,,Story.MoveUp.Accepted,Feature.ShortEnding,6,"The regulars' goodbyes in the short ending. Nobody's trust or story is kept there, so each of the three gets one that's always true."
 End_MoveUp_Kai_01,End_MoveUp_Kai,Text,Kai,calder street??? that's four minutes by bike. i already timed it,End_MoveUp_Kai_02,,,,,,,,,Story.MoveUp.Accepted,Story.Kai.Friend,6,
 End_MoveUp_Kai_02,End_MoveUp_Kai,Text,Kai,see you tomorrow,,,,,,,,,,,,6,
+End_MoveUp_KaiShort_01,End_MoveUp_KaiShort,Text,Kai,you're MOVING and i had to hear it from lenny at the bus stop. send me the address. i deliver,,,,,,,,,,Story.MoveUp.Accepted,Feature.ShortEnding,6,
 End_MoveUp_Nadia_01,End_MoveUp_Nadia,Text,Nadia,"I'll need the new address. Don't text it to me. Write it down, hand it to me, and watch me put it in an empty folder.",,,,,,,,,,Story.MoveUp.Accepted,Customer.Nadia.Loyal,6,
+End_MoveUp_NadiaShort_01,End_MoveUp_NadiaShort,Text,Nadia,I'll need the new address and the same hours. Congratulations. I put those in order of importance.,,,,,,,,,,Story.MoveUp.Accepted,Feature.ShortEnding,6,
 End_MoveUp_Wren_01,End_MoveUp_Wren,Text,Referral,"It's Wren. Nadia made me a new card, for Calder Street. There's only one rule on it. It says go.",,,,,,,,,,Story.MoveUp.Accepted,Customer.Referral.Loyal,6,
 End_MoveUp_Tobes_01,End_MoveUp_Tobes,Text,Stranger,Heard you're moving! Where to? Just the street is fine. Or the building. Or the door.,,,,,,,,,,Story.MoveUp.Accepted,Story.Stranger.Coming,6,
 End_MoveUp_Denise_01,End_MoveUp_Denise,Text,GardenClerk,"A bigger window, I hear. Tomatoes don't like being moved. Go slowly, water after, and don't be surprised if they sulk. People too.",,,,,,,,,,Story.MoveUp.Accepted,Story.Denise.Met,6,
-End_MoveUp_Tease_01,End_MoveUp_Tease,Text,Unknown,heard 4B is moving to Calder Street,End_MoveUp_Tease_02,,,,,,,,,Story.MoveUp.Accepted,,6,The closing scene (idea #278). Ash at the window with the last box. Sirens far off; the neighborhood lights up block by block. Then one last text from a number with no name.
+End_MoveUp_OldJob_01,End_MoveUp_OldJob,Voicemail,OldJob,"Hello, VALUED FORMER TEAM MEMBER. The robot has... RESIGNED. Your old position is now... OPEN.",End_MoveUp_OldJob_02,,,,,,,,,Story.MoveUp.Accepted,,6,"The third voicemail from the old job, on the day it stops mattering. It ends on a very long hold tone, until the player puts the phone away."
+End_MoveUp_OldJob_02,End_MoveUp_OldJob,Voicemail,OldJob,It pays the same as... BEFORE. You start... YESTERDAY.,End_MoveUp_OldJob_03,,,,,,,,,,,6,
+End_MoveUp_OldJob_03,End_MoveUp_OldJob,Voicemail,OldJob,"If you are happy where you are, please... HANG UP. If you are not, please... HOLD.",,,,,,,,,,,,6,
+End_MoveUp_Floorboard_01,End_MoveUp_Floorboard,Note,Player,R. - You were right about the spot. It's empty again. Whoever's next: read both of these. - 4B,,,,,,,,,,Story.MoveUp.Accepted,Story.Secret.Found,6,"Only if R.'s note was found. The answer goes under it, and the board goes back down."
+End_MoveUp_Pruitt_01,End_MoveUp_Pruitt,Door,Pruitt,4B. Keys.,End_MoveUp_Pruitt_02,,,,,,,,,Story.MoveUp.Accepted,,6,"Last visit, once the goodbyes are in. Pruitt holds out his hand for the keys. Lawsuit sits on his foot. Then he goes down to read the meter, and the room is the player's for one more minute."
+End_MoveUp_Pruitt_02,End_MoveUp_Pruitt,Door,Pruitt,You paid every week. In cash. You never once asked me to fix anything.,End_MoveUp_Pruitt_03,,,,,,,,,,,6,
+End_MoveUp_Pruitt_03,End_MoveUp_Pruitt,Door,Pruitt,You were the worst kind of tenant. The kind I'll actually miss.,End_MoveUp_Pruitt_04,,,,,,,,,,,6,
+End_MoveUp_Pruitt_04,End_MoveUp_Pruitt,Door,Pruitt,Lawsuit says goodbye. He doesn't. He's a dog. But he would.,,,,,,,,,,,,6,
+End_MoveUp_Window_01,End_MoveUp_Window,Thought,Player,It echoes in here now.,End_MoveUp_Window_02,,,,,,,Story.MoveUp.Window,,Story.MoveUp.Accepted,,6,"The closing scene (#278), 39 seconds, as long as its music, which starts with the first line. The player is at the window with the last box in their arms and can look around, but not walk. It's evening. About eight seconds a line, the siren far off under the third, and the phone buzzes on the last one."
+End_MoveUp_Window_02,End_MoveUp_Window,Thought,Player,The lights come on a block at a time. Tallow Street. The viaduct. Then Calder.,End_MoveUp_Window_03,,,,,,,,,,,6,
+End_MoveUp_Window_03,End_MoveUp_Window,Thought,Player,There's a siren out there. It isn't for me. I checked.,End_MoveUp_Window_04,,,,,,,,,,,6,
+End_MoveUp_Window_04,End_MoveUp_Window,Thought,Player,Okay. Last box.,,,,,,,,,,,,6,
+End_MoveUp_Tease_01,End_MoveUp_Tease,Text,Unknown,heard 4B is moving to Calder Street,End_MoveUp_Tease_02,,,,,,,,,Story.MoveUp.Accepted,,6,"The end of the closing scene: one last text, from a number with no name. The music stops on a question here."
 End_MoveUp_Tease_02,End_MoveUp_Tease,Text,Unknown,Calder is ours. see you soon,,,,,,,,,,,,6,
-End_MoveUp_Card_01,End_MoveUp_Card,Ending,Narrator,MOVED UP,End_MoveUp_Card_02,,,,,,,,,Story.MoveUp.Accepted,,6,"End card, shown after the tease. The last line is the wishlist prompt (idea #306)."
-End_MoveUp_Card_02,End_MoveUp_Card,Ending,Narrator,"You paid every rent, cleared your debt and kept the door on the chain.",End_MoveUp_Card_03,,,,,,,,,,,6,
+End_MoveUp_Card_01,End_MoveUp_Card,Ending,Narrator,MOVED UP,End_MoveUp_Card_02,,,,,,,,,Story.MoveUp.Accepted,,6,"The end card, after the tease. The player's numbers follow its last line (EndCard_ in DT_ScreenText), then the wishlist line if there's a page to send them to."
+End_MoveUp_Card_02,End_MoveUp_Card,Ending,Narrator,"You paid every rent, owed nobody and left by the front door.",End_MoveUp_Card_03,,,,,,,,,,,6,
 End_MoveUp_Card_03,End_MoveUp_Card,Ending,Narrator,"Calder Street has two rooms, a basement and someone who already knows your name.",End_MoveUp_Card_04,,,,,,,,,,,6,
-End_MoveUp_Card_04,End_MoveUp_Card,Ending,Narrator,Suspected of everything. Convicted of nothing.,End_MoveUp_Card_05,,,,,,,,,,,6,
-End_MoveUp_Card_05,End_MoveUp_Card,Ending,Narrator,Wishlist Felonious Activity on Steam to see what's on Calder Street.,,,,,,,,,,,,6,
+End_MoveUp_Card_04,End_MoveUp_Card,Ending,Narrator,Suspected of everything. Convicted of nothing.,,,,,,,,,,,,6,
+End_MoveUp_Wishlist_01,End_MoveUp_Wishlist,Ending,Narrator,Wishlist Felonious Activity on Steam to see what's on Calder Street.,,,,,,,,,,Story.MoveUp.Accepted,Feature.SteamPage,6,"The wishlist prompt (#306), under the player's numbers, with one button. Feature.SteamPage is on once the page is up, so the demo never asks for something nobody can do."
+End_Stayed_Pruitt_01,End_Stayed_Pruitt,Door,Pruitt,4B. You're still here. I came up to check.,End_Stayed_Pruitt_02,,,,,,,,,Demo.Ending.Stayed,,6,"The morning after the last day, when every rent is paid but moving up is out of reach. Most first runs end here, so it's a small win and not a failure. Two flat knocks, no envelope book. The label maker is in his cardigan pocket."
+End_Stayed_Pruitt_02,End_Stayed_Pruitt,Door,Pruitt,Most people in this unit are gone by now. It's my tape or a better offer. You got neither.,End_Stayed_Pruitt_03,,,,,,,,,,,6,
+End_Stayed_Pruitt_03,End_Stayed_Pruitt,Door,Pruitt,So I'm putting your name on the mailbox.,,Is that good?,End_Stayed_Pruitt_04,Do I get a lease?,End_Stayed_Pruitt_05,,,,,,,6,
+End_Stayed_Pruitt_04,End_Stayed_Pruitt,Door,Pruitt,It's a label. I own a machine. Don't make it a moment.,End_Stayed_Pruitt_06,,,,,,,,,,,6,
+End_Stayed_Pruitt_05,End_Stayed_Pruitt,Door,Pruitt,You get a label. Nobody in this building has a lease. It keeps things friendly.,End_Stayed_Pruitt_06,,,,,,,,,,,6,
+End_Stayed_Pruitt_06,End_Stayed_Pruitt,Door,Pruitt,Rent's {Rent}. Every {RentDay}. You know the knock.,,,,,,,,Story.Stayed.Settled,,,,6,
+End_Stayed_PlumberOwed_01,End_Stayed_PlumberOwed,Text,Plumber,you kept the apartment. good,End_Stayed_PlumberOwed_02,,,,,,,,,Story.Stayed.Settled,Debt.Unpaid,6,
+End_Stayed_PlumberOwed_02,End_Stayed_PlumberOwed,Text,Plumber,you still owe me {Debt}. so really we both kept it,,,,,,,,,,,,6,
+End_Stayed_PlumberPaid_01,End_Stayed_PlumberPaid,Text,Plumber,rent paid. tuition paid. jar's a little light,End_Stayed_PlumberPaid_02,,,,,,,,,Story.Stayed.Settled,Debt.Paid,6,
+End_Stayed_PlumberPaid_02,End_Stayed_PlumberPaid,Text,Plumber,i had two rooms and a basement for you. somebody else got them,End_Stayed_PlumberPaid_03,,,,,,,,,,,6,
+End_Stayed_PlumberPaid_03,End_Stayed_PlumberPaid,Text,Plumber,there's always a next time. that's how i stay employed,,,,,,,,,,,,6,
+End_Stayed_PruittCousin_01,End_Stayed_PruittCousin,Text,Pruitt,MY COUSIN GAVE THE ROOMS TO SOMEBODY ELSE. THEY HAD {MovingUpSavings}. THEY ALSO HAVE A DRUM KIT. HE'LL BE BACK. -MGMT,,,,,,,,,,Story.Stayed.Settled,Feature.ShortEnding,6,"The Plumber's part in the short ending: there was a better offer, and this is what it took."
+End_Stayed_DoreenWarm_01,End_Stayed_DoreenWarm,Note,Doreen,"4B. Your name's on the mailbox. He spelled it right. I checked it twice, out of habit. I'm glad it's you, dear. - D.",,,,,,,,,,Story.Stayed.Settled,Story.Doreen.Friendly,6,
+End_Stayed_DoreenCold_01,End_Stayed_DoreenCold,Note,Doreen,4B. I see you have a name on the mailbox now. I'll have to start a new page. - D.,,,,,,,,,,Story.Stayed.Settled,Story.Doreen.Cold,6,
+End_Stayed_Mom_01,End_Stayed_Mom,Voicemail,Mom,Hi baby. I mailed you a card and it didn't come back. So you really live there.,End_Stayed_Mom_02,,,,,,,,,Story.Stayed.Settled,,6,
+End_Stayed_Mom_02,End_Stayed_Mom,Voicemail,Mom,Your brother wants to know if the ghost gets a mailbox too. I said it's the same mailbox.,End_Stayed_Mom_03,,,,,,,,,,,6,
+End_Stayed_Mom_03,End_Stayed_Mom,Voicemail,Mom,"Come on Sunday. There's soup. You can tell me about the job, or you can just have the soup.",,,,,,,,,,,,6,
+End_Stayed_Kai_01,End_Stayed_Kai,Text,Kai,still in 4B? W. i just got good at the stairs,,,,,,,,,,Story.Stayed.Settled,Story.Kai.Visited,6,
+End_Stayed_Rival_01,End_Stayed_Rival,Text,Unknown,still in 4B,End_Stayed_Rival_02,,,,,,,,,Story.Stayed.Settled,Story.Rival.NoteRead,6,"The same number that sends the tease on Calder Street, and the last thing before the card."
+End_Stayed_Rival_02,End_Stayed_Rival,Text,Unknown,noted,,,,,,,,,,,,6,
+End_Stayed_Card_01,End_Stayed_Card,Ending,Narrator,STILL HERE,End_Stayed_Card_02,,,,,,,,,Story.Stayed.Settled,,6,The third line is the one that starts a second run: it says how close this one came. The player's numbers follow the last line.
+End_Stayed_Card_02,End_Stayed_Card,Ending,Narrator,"Every rent got paid, and there's a label on the mailbox to prove it.",End_Stayed_Card_03,,,,,,,,,,,6,
+End_Stayed_Card_03,End_Stayed_Card,Ending,Narrator,Moving up takes {MovingUpSavings} left in the jar and nobody left to pay. You had {Cash}.,End_Stayed_Card_04,,,,,,,,,,,6,
+End_Stayed_Card_04,End_Stayed_Card,Ending,Narrator,Suspected of everything. Convicted of nothing. Paid up until {RentDay}.,End_Stayed_Card_05,,,,,,,,,,,6,
+End_Stayed_Card_05,End_Stayed_Card,Ending,Narrator,Try again?,,,,,,,,,,,,6,
+End_Stayed_Wishlist_01,End_Stayed_Wishlist,Ending,Narrator,There's a lot more city past this door. Wishlist Felonious Activity on Steam to see it.,,,,,,,,,,Story.Stayed.Settled,Feature.SteamPage,6,As End_MoveUp_Wishlist. Losing the place or getting caught never asks: nobody wants to be sold something right then.
 End_Evicted_Notice_01,End_Evicted_Notice,Note,Pruitt,NOTICE TO PAY OR QUIT. UNIT 4B. RENT OWED: {RentOwed}. PAY IN FULL OR VACATE BY {EvictionDeadline}. I DON'T LIKE THIS PART EITHER. -MGMT,,,,,,,,,,Demo.Ending.Evicted,,6,Plays when rent is still unpaid after the grace day. A sheet is taped to the outside of the door. Pruitt doesn't knock anymore.
 End_Evicted_Door_01,End_Evicted_Door,Door,Pruitt,4B. I'm not here for rent. I'm here for keys.,End_Evicted_Door_02,,,,,,,,,Demo.Ending.Evicted,,6,"Deadline day. Two flat knocks, the last ones."
 End_Evicted_Door_02,End_Evicted_Door,Door,Pruitt,"Take what you can carry. What you can't carry, I call abandoned. I don't look at abandoned things. I throw them out.",End_Evicted_Door_03,,,,,,,,,,,6,
@@ -581,13 +635,27 @@ End_Evicted_PlumberPaid_02,End_Evicted_PlumberPaid,Text,Plumber,"you paid me, th
 End_Evicted_Mom_01,End_Evicted_Mom,Voicemail,Mom,Hi baby. Mr. Pruitt called the number on your rental application. I'm still on your rental application.,End_Evicted_Mom_02,,,,,,,,,Story.Evicted.KeysReturned,,6,
 End_Evicted_Mom_02,End_Evicted_Mom,Voicemail,Mom,"I'm not mad. I'm a lot of things right now, but I'm not mad.",End_Evicted_Mom_03,,,,,,,,,,,6,
 End_Evicted_Mom_03,End_Evicted_Mom,Voicemail,Mom,"The couch pulls out. It doesn't pull out well, but it pulls out. Come home.",,,,,,,,,,,,6,
-End_Evicted_Kai_01,End_Evicted_Kai,Text,Kai,my couch is yours. it's not a good couch. there's a bike on it. i'll move the bike,,,,,,,,,,Story.Evicted.KeysReturned,Story.Kai.Met,6,
+End_Evicted_Kai_01,End_Evicted_Kai,Text,Kai,my couch is yours. it's not a good couch. there's a bike on it. i'll move the bike,,,,,,,,,,Story.Evicted.KeysReturned,Story.Kai.Visited,6,
+End_Evicted_Lenny_01,End_Evicted_Lenny,Text,Lenny,This is Lenny. I lived in a bus for most of a March once. The heater is under seat fourteen. I thought you should have that - Lenny,,,,,,,,,,Story.Evicted.KeysReturned,Customer.Lenny.Loyal,6,"He means it kindly, and it's the most useful thing he knows."
+End_Evicted_Nadia_01,End_Evicted_Nadia,Text,Nadia,"I heard. If you need a reference, I'll write one. It will say you answered the door. That's rarer than you'd think.",,,,,,,,,,Story.Evicted.KeysReturned,Customer.Nadia.Loyal,6,
+End_Evicted_DoreenWarm_01,End_Evicted_DoreenWarm,Note,Doreen,4B. There's a sandwich in the side pocket of your bag. Don't argue. Sergeant sat in your doorway all afternoon. He doesn't do that for people. - D.,,,,,,,,,,Story.Evicted.KeysReturned,Story.Doreen.Friendly,6,
+End_Evicted_DoreenCold_01,End_Evicted_DoreenCold,Note,Doreen,4B. I always wrote down who came to your door. Today I wrote down who left. I didn't enjoy it. - D.,,,,,,,,,,Story.Evicted.KeysReturned,Story.Doreen.Cold,6,
 End_Evicted_Floorboard_01,End_Evicted_Floorboard,Note,Player,Rent comes first. Every week. - 4B,,,,,,,,,,Story.Evicted.KeysReturned,,6,"Before leaving, Ash kneels by the loose floorboard. If R.'s note was found, it's still there, and Ash adds a line under it. If not, Ash leaves this on its own for whoever's next."
+End_Evicted_Rival_01,End_Evicted_Rival,Text,Unknown,"semester's over, 4B",,,,,,,,,,Story.Evicted.KeysReturned,Story.Rival.NoteRead,6,Answers the card under the door on day 12: FINISH YOUR LITTLE SEMESTER.
 End_Evicted_Card_01,End_Evicted_Card,Ending,Narrator,EVICTED,End_Evicted_Card_02,,,,,,,,,Story.Evicted.KeysReturned,,6,
 End_Evicted_Card_02,End_Evicted_Card,Ending,Narrator,You lasted {DaysSurvived} days at the Halcyon.,End_Evicted_Card_03,,,,,,,,,,,6,
 End_Evicted_Card_03,End_Evicted_Card,Ending,Narrator,Rent was due every {RentDay}. It didn't care what kind of week you had.,End_Evicted_Card_04,,,,,,,,,,,6,
 End_Evicted_Card_04,End_Evicted_Card,Ending,Narrator,"Suspected of everything. Convicted of nothing. Evicted, though.",End_Evicted_Card_05,,,,,,,,,,,6,
 End_Evicted_Card_05,End_Evicted_Card,Ending,Narrator,Try again?,,,,,,,,,,,,6,
+End_Caught_Phone_01,End_Caught_Phone,Thought,Player,My phone's in a clear bag on a table. It keeps lighting up.,,,,,,,,,,Demo.Ending.Caught,,6,"Version 2 goes straight to the card. From here on the phone keeps ringing first. A plain desk and nothing else to look at. The texts light up inside the bag, and nobody can answer them."
+End_Caught_Kai_01,End_Caught_Kai,Text,Kai,yo there's a cruiser outside your building,End_Caught_Kai_02,,,,,,,,,Demo.Ending.Caught,Story.Kai.Visited,6,
+End_Caught_Kai_02,End_Caught_Kai,Text,Kai,it's not you right,End_Caught_Kai_03,,,,,,,,,,,6,
+End_Caught_Kai_03,End_Caught_Kai,Text,Kai,say it's not you,,,,,,,,,,,,6,
+End_Caught_Plumber_01,End_Caught_Plumber,Text,Plumber,sorry. wrong number,,,,,,,,,,Demo.Ending.Caught,,6,The first and last time he apologizes. It's the only text he sends.
+End_Caught_DoreenWarm_01,End_Caught_DoreenWarm,Note,Doreen,"4B. I told the deputy you were polite. It's true, so I said it twice. I'll take in your mail. I know how. - D.",,,,,,,,,,Demo.Ending.Caught,Story.Doreen.Friendly,6,Taped to the outside of an empty apartment.
+End_Caught_DoreenCold_01,End_Caught_DoreenCold,Note,Doreen,"4B. For my records: one tenant, one closet, one box with leaves sticking out. I thought I'd feel better about it. - D.",,,,,,,,,,Demo.Ending.Caught,Story.Doreen.Cold,6,Taped to the outside of an empty apartment.
+End_Caught_Mom_01,End_Caught_Mom,Voicemail,Mom,"Hi baby, it's just me. I had a funny feeling, so I'm calling. It's probably the soup.",End_Caught_Mom_02,,,,,,,,,Demo.Ending.Caught,,6,She doesn't know yet. Nothing plays after it but the card.
+End_Caught_Mom_02,End_Caught_Mom,Voicemail,Mom,Call me when you get this. It doesn't matter how late.,,,,,,,,,,,,6,
 End_Caught_Card_01,End_Caught_Card,Ending,Narrator,CAUGHT,End_Caught_Card_02,,,,,,,,,Demo.Ending.Caught,,2,
 End_Caught_Card_02,End_Caught_Card,Ending,Narrator,"A first offense and a small amount. A court date, a fine, and a record that follows you to every job application.",End_Caught_Card_03,,,,,,,,,,,2,
 End_Caught_Card_03,End_Caught_Card,Ending,Narrator,"What gave you away, biggest first:",End_Caught_Card_04,,,,,,,,,,,2,"Then, for each of the top three causes in the heat breakdown (TopCauses), its GaveAway line from DT_Barks and the share of the heat it made. This is version 2's goal: a player who gets caught can say what gave them away."

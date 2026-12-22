@@ -44,9 +44,10 @@ The story is built from events, not a fixed clock, so it bends to whatever the g
 
 | Ending | When | What happens | Version |
 | --- | --- | --- | --- |
-| **Moved up** | Every rent paid, the debt cleared and enough saved (the numbers are in the data tables) | Plumber offers two rooms and a basement on Calder Street. Doreen and Pruitt say goodbye in their own ways, Mom finds an envelope of cash marked "for the shoulder" and says she'll ask where it came from on Sunday, and an unknown number texts: *Calder is ours. see you soon.* | v6 |
+| **Moved up** | Every rent paid, the debt cleared and enough saved by the last day (the numbers are in the data tables) | Plumber offers two rooms and a basement on Calder Street. Everybody says goodbye while the boxes go out, Mom finds an envelope of cash marked "for the shoulder" and says she'll ask where it came from on Sunday, Pruitt takes the keys, and at the window an unknown number texts: *Calder is ours. see you soon.* | v6 |
+| **Still here** | Every rent paid by the last day, but money still owed or not enough saved | Pruitt comes up on a day that isn't rent day and puts Ash's name on the mailbox. *It's a label. I own a machine. Don't make it a moment.* Somebody else got the two rooms, and the card says how close this run came. | v6 |
 | **Evicted** | Rent still unpaid after the grace day | A notice to pay or quit on the door, then Pruitt at the door for the keys. Plumber texts about the debt, Mom says the couch pulls out, and Ash leaves a note under the floorboard for whoever's next: *Rent comes first. Every week.* | v6, with a plain one-line eviction screen in v1 |
-| **Caught** (the warning ending) | A deputy knocks and the grow is still visible when the door opens, or heat climbs all the way to Raided and the deputies come with a warrant | A first offense: a court date, a fine and a record that follows Ash to every job application, plus what gave Ash away: the three biggest causes of heat, one line each, biggest first. The full game makes an arrest a new chapter; the demo restarts. | v2 |
+| **Caught** (the warning ending) | A deputy knocks and the grow is still visible when the door opens, or heat climbs all the way to Raided and the deputies come with a warrant | A first offense: a court date, a fine and a record that follows Ash to every job application, plus what gave Ash away: the three biggest causes of heat, one line each, biggest first. The full game makes an arrest a new chapter; the demo restarts. | v2, and in v6 the phone keeps ringing first |
 
 ## Threads that pay off
 
@@ -122,6 +123,18 @@ Version five, *A room that feels lived in*, is done when a tester calls the room
 - **A real job.** Denise needs a pair of hands. It pays less than the closet and takes tax out, *but you could tell your mother about it.*
 - **The building at night.** Two radio stations with the same news, one of them angry. Rain, sirens that are never about you, feet on the stairs. And one evening the power goes, 4C's record stops halfway through the song, and somebody hums the rest of it through the wall.
 
+## What version six needs
+
+Version six, *Ready to share*, is done when a stranger plays to an ending and sends a note. So the story's job is to make sure every stranger gets one. How each piece starts is in [How the endings play](../../Data/Story/README.md#how-the-endings-play).
+
+- **An ending for the player who did fine.** Moving up is meant to take effort: in the simulated runs, at most one plain run in ten gets there. Everybody else paid the rent for two weeks and then nothing happened. Now they get their name on the mailbox, which is the nicest thing Mr. Pruitt has ever done, and a line that says how close they came.
+- **Knowing what it takes, in time.** After the first rent, Plumber asks whether Ash is planning to get old in that room, and says what moving up needs. That leaves a week to do something about it.
+- **Moving day.** Three boxes, and the closet gets its own. Looking at anything says goodbye to it, and each thing somebody left in the room goes into a box, except Tobes's clock. *It's seen enough.* The old job calls to say the robot has resigned.
+- **The window.** The closing scene is one minute alone in an empty room, as long as its music. *There's a siren out there. It isn't for me. I checked.* Then the text.
+- **Losing isn't lonelier than winning.** Evicted, Ash gets a sandwich, a reference and the best seat in a bus. Caught, the phone lights up inside a clear bag, and nobody can answer it. Plumber writes *sorry. wrong number.*
+- **It works without Plumber and Mom.** If version six is built straight after version two ([the roadmap question](../proposals/roadmap-order.md)), Mr. Pruitt's cousin has the two rooms, the three regulars say goodbye, and no line mentions anybody who isn't there yet.
+- **The numbers.** Every end card shows [the same eight](../achievements.md), in words that fit any player.
+
 ## The regulars' longer stories
 
 Each regular's story runs through every version, and what the player did decides which way it goes. The goodbyes are in the moving-up ending, version six.
@@ -139,5 +152,6 @@ Each regular's story runs through every version, and what the player did decides
 
 - **Ash's name.** Decided: Ash is the default, and character creation lets each player pick their own name and look: a card in demo version 5, the full creator in version 6. The dialogue already fits any character: nobody uses pronouns or gendered words for Ash or describes Ash's looks, and the name only appears as `{PlayerName}`.
 - **The fronted ounce.** Version one has a small, free stash jar of *Plumber's Choice* in the closet (8 g), so the first sale can happen on day 1, before the first harvest ([why](../proposals/opening-days.md)). Nobody says who Plumber is until version 3. The full demo keeps the fronted ounce, on credit.
-- **Is the ending too long?** The moving-up ending can now play up to eight extra texts, one for each story that got far enough. Recommended: keep them all and let them arrive while the last boxes go out, so nobody has to sit through them.
+- **Is the ending too long?** The moving-up ending can play up to eight extra texts, one for each story that got far enough. Recommended: keep them all and let them arrive while the last boxes go out, so nobody has to sit through them.
+- **The third ending.** *Still here* wasn't in the plan, which had two endings. It's there because most first runs would otherwise reach the last day and get none. Recommended: keep it, and let it end the demo like the others. The other way is to let that player carry on, week after week, until they move up or lose the place, but then many of them never see an ending at all.
 - **Tobes.** Left ambiguous on purpose. His clock is too. Stage 2 can make him nobody, a rival's eyes or a future informant.

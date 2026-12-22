@@ -1,6 +1,6 @@
 # The small words
 
-What a key does, why it does nothing right now, the line that explains a key the first time, the words a screen fills in, one line for each thing you pick up, and the tips on the loading screen. Version one only.
+What a key does, why it does nothing right now, the line that explains a key the first time, the words a screen fills in, one line for each thing you pick up, and the tips on the loading screen. Version one, and [version six's screens](#version-six).
 
 **Status:** written and measured, not in Unreal yet. The words are rows of two tables, so changing one never means opening a Blueprint:
 
@@ -47,6 +47,17 @@ A caption with no speaker's name, once for each player, on that player's screen 
 If a caption is already up, a screen is open or a customer is at the door, the line waits for the next time. It never pushes away something a customer says.
 
 **Things with no line:** the phone, the welcome note and the cash jar already say something when you use them. The baggies, the tray, the table, the closet and the door chain are never picked up, so there's no moment for one.
+
+## Version six
+
+The rows marked 6 wait for version six's screens. By the start of their names:
+
+| Rows | Screen |
+| --- | --- |
+| `EndCard_` | The player's numbers on every end card, each named after a row of `DT_TrackedStats` (#230). Leave out the grade until something is harvested |
+| `Slot_` | The three save slots (#95) |
+| `Difficulty_`, `Pace_` | New run: [difficulty and pacing](../settings-and-accessibility.md#difficulty-and-pacing-rules-of-the-run-not-settings) (#218). The lines give no numbers, because those live in `DT_GameRules` and will move |
+| `Feedback_` | **Send a note**, on the pause menu and the end cards (#305). It never opens by itself and never asks for a name or an address. Where a note goes isn't decided yet |
 
 ## What the words may not say
 

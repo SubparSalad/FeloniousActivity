@@ -74,7 +74,8 @@ class Dialogue(Workshop):
 
     def test_something_left_in_the_room_has_a_line_for_looking_at_it(self):
         self.set_cell(self.BARKS, "Player_Inspect_Wrench_01", "Situation", "Inspect_Spanner")
-        self.assert_says("Row Lenny_Wrench_04", "leaves Wrench in the room", "Situation Inspect_Wrench", count=1)
+        self.assert_says("Row Lenny_Wrench_04", "leaves Wrench in the room", "Situation Inspect_Wrench",
+                         "Row Player_Inspect_Wrench_Leaving_01", count=2)
 
     def test_both_radio_stations_have_every_story(self):
         self.set_cell(self.BARKS, "NewsAngry_News_Goose_01", "Situation", "News_Bus")
@@ -119,6 +120,51 @@ class Dialogue(Workshop):
     def test_a_flag_from_a_later_version(self):
         self.set_cell(self.SCENES, "Plumber_Jealous_01", "OnlyIf", "Story.Mom.Knows")
         self.assert_says("Row Plumber_Jealous_01, column OnlyIf: ", "first sent in version 5", "for version 4", count=1)
+
+    def test_every_gift_has_a_line_for_packing_it(self):
+        self.set_cell(self.BARKS, "Player_Inspect_Wrench_Leaving_01", "Situation", "Inspect_Lamp_Leaving")
+        self.assert_says("Row Lenny_Wrench_04", "Situation Inspect_Wrench_Leaving and Channel Inspect", count=1)
+
+    def test_a_line_for_leaving_needs_a_plain_one(self):
+        self.set_cell(self.BARKS, "Player_Inspect_Lamp_Leaving_01", "Situation", "Inspect_Lampp_Leaving")
+        self.assert_says("Row Player_Inspect_Lamp_Leaving_01", "needs a plain Inspect_Lampp line too, for before the player moves out", count=1)
+
+    def test_an_ending_only_some_players_finish(self):
+        self.set_cell(self.SCENES, "End_Stayed_Card_01", "OnlyIf", "Story.Kai.Visited")
+        self.assert_says("In the full demo, Demo.Ending.Stayed doesn't always reach an end card",
+                         "In a demo with only versions 1, 2 and 6, Demo.Ending.Stayed doesn't always reach an end card", count=2)
+
+    def test_one_answer_that_leads_nowhere(self):
+        self.set_cell(self.SCENES, "End_MoveUp_Plumber_07", "Event", "")
+        self.assert_says("In the full demo, Demo.Ending.MoveUp doesn't always reach an end card", count=1)
+
+    def test_the_wishlist_line_is_no_ending(self):
+        # The Steam page may not be up, so a card nobody reaches without it doesn't count.
+        self.set_cell(self.SCENES, "End_Stayed_Card_01", "OnlyIf", "Feature.SteamPage")
+        self.assert_says("Demo.Ending.Stayed doesn't always reach an end card", count=2)
+
+    def test_two_people_offering_the_same_rooms(self):
+        self.set_cell(self.SCENES, "End_MoveUp_Cousin_01", "OnlyIf", "")
+        self.assert_says("Row End_MoveUp_Cousin_01", "sends Story.MoveUp.Accepted, and so does End_MoveUp_Plumber", "In the full demo both play", count=1)
+
+    def test_the_early_demo_needs_its_own_offer(self):
+        self.set_cell(self.SCENES, "End_MoveUp_Cousin_01", "OnlyIf", "Debt.Paid")
+        self.assert_says("In a demo with only versions 1, 2 and 6, Demo.Ending.MoveUp doesn't always reach an end card", count=1)
+
+    def test_the_early_demo_doesnt_mention_people_it_hasnt_got(self):
+        self.set_cell(self.SCENES, "End_MoveUp_Card_02", "Line", "You paid every rent and cleared your debt.")
+        self.assert_says("Row End_MoveUp_Card_02", 'says "debt"', "OnlyIf Feature.ShortEnding", count=1)
+
+    def test_the_end_card_has_its_eight_numbers(self):
+        self.replace("UI/DT_ScreenText.csv", "EndCard_BagsSold", "EndCard_SoldToUndercover")
+        self.assert_says("has no row EndCard_BagsSold", "Row EndCard_SoldToUndercover", "they'd say who he is", count=2)
+
+    def test_the_early_demo_can_be_listed(self):
+        self.ARGUMENTS = ("early",)
+        listed = self.run_check().stdout.split()
+        self.assertIn("End_MoveUp_Cousin", listed)
+        self.assertNotIn("End_MoveUp_Plumber", listed)
+        self.assertNotIn("End_MoveUp_Mom", listed)
 
     def test_the_script_has_a_name_for_every_channel(self):
         self.assertEqual(list(story.CHANNELS), check_data.STORY_CHANNELS)
