@@ -1,7 +1,8 @@
 """Shared building blocks for the scripts that make sound from code.
 
-make-placeholder-sounds.py (sound effects), make-ambience.py (background loops)
-and make-music.py (songs and score cues) all build on this file: filters, noise,
+make-placeholder-sounds.py (version one's sound effects), make-later-sounds.py
+(those of demo versions two to five), make-ambience.py (background loops) and
+make-music.py (songs and score cues) all build on this file: filters, noise,
 struck objects, rooms, the loudness measure, and writing WAV files and their
 rows in SourceArt/asset-log.csv. It makes nothing by itself.
 
@@ -175,6 +176,149 @@ def in_room(x: np.ndarray, rng: np.random.Generator, wet: float, rt60: float = 0
         return x + wet * convolve_circular(x, ir)
     dry = np.pad(x, (0, len(ir) - 1))
     return dry + wet * convolve(x, ir)
+
+
+# ---------------------------------------------------------------------------
+# Small things that more than one script needs: water, paper, soil, hinges, latches, a door
+# ---------------------------------------------------------------------------
+
+def bubble(rng: np.random.Generator, radius_mm: float, rise: float, amp: float) -> np.ndarray:
+    """One small air bubble in water: a tone that rises in pitch and dies away fast."""
+    f0 = 3.26 / (radius_mm / 1000)                    # the Minnaert resonance of a bubble
+    damping = 0.043 * f0 + 0.0014 * f0 ** 1.5
+    seconds = min(5 / damping, 0.09)
+    t = time_axis(seconds)
+    freq = f0 * (1 + rise * damping * t)
+    shape = np.exp(-damping * t) * (1 - np.exp(-t / 0.0004))
+    return amp * shape * np.sin(2 * np.pi * np.cumsum(freq) / SR)
+
+
+def bubbles(rng, track: np.ndarray, rate: float, start_s: float, end_s: float,
+            radius=(1.3, 5.0), rise=(0.1, 0.6), gain=1.0, wrap=False) -> None:
+    count = rng.poisson(rate * (end_s - start_s))
+    for when in rng.uniform(start_s, end_s, count):
+        r = float(np.exp(rng.uniform(np.log(radius[0]), np.log(radius[1]))))
+        b = bubble(rng, r, rng.uniform(*rise), (r / 3.0) ** 0.7 * rng.uniform(0.35, 1.0))
+        place(track, b, when, gain, wrap=wrap)
+
+
+def bill_flick(rng: np.random.Generator, strength: float) -> np.ndarray:
+    """One banknote counted off a stack: a thumb slide, a crisp snap and a short flutter."""
+    slide_len = rng.uniform(0.025, 0.04)
+    seconds = slide_len + 0.08
+    track = np.zeros(samples(seconds))
+    slide = noise(rng, slide_len, 2000, 7000) * np.linspace(0, 1, samples(slide_len)) ** 2
+    place(track, slide, 0.0, 0.18)
+    snap_len = 0.04
+    decay = rng.uniform(0.005, 0.01)
+    snap = noise(rng, snap_len, 1200, 9000) * np.exp(-time_axis(snap_len) / decay)
+    body = noise(rng, snap_len, 300, 1500) * np.exp(-time_axis(snap_len) / 0.014)
+    place(track, snap, slide_len, 1.0)
+    place(track, body, slide_len, 0.3)
+    flutter_len = 0.05
+    flap = 0.5 + 0.5 * np.sin(2 * np.pi * rng.uniform(22, 32) * time_axis(flutter_len))
+    flutter = noise(rng, flutter_len, 600, 4000) * flap * np.linspace(1, 0, samples(flutter_len))
+    place(track, flutter, slide_len + 0.01, 0.12)
+    return strength * track
+
+
+def rung(freqs, decays, amps, rng: np.random.Generator) -> np.ndarray:
+    """ringing() left to die away fully (7 decay times), so no tone is cut off mid-ring."""
+    return ringing(freqs, decays, amps, 7 * max(decays), rng)
+
+
+def smooth_curve(rng: np.random.Generator, seconds: float, wiggles_hz: float) -> np.ndarray:
+    """A slow random wander between about -1 and 1, for things that drift (a hand, a hinge)."""
+    x = filtered(rng.standard_normal(samples(seconds)), band(None, wiggles_hz, 2))
+    return x / (np.max(np.abs(x)) + 1e-12)
+
+
+def creak(rng: np.random.Generator, seconds: float, rate_hz: tuple[float, float]) -> np.ndarray:
+    """A dry hinge creaking as a door swings: stick-slip friction ringing the wood.
+
+    The hinge sticks and slips over and over, faster as the door speeds up. Each slip
+    is a tiny knock that rings the door panel, so the slips blend into a creak.
+    """
+    t = time_axis(seconds)
+    low, high = rate_hz
+    swing = np.sin(np.pi * np.clip(t / seconds, 0, 1)) ** 0.8          # the door speeds up, then slows
+    rate = low + (high - low) * swing * (1 + 0.25 * smooth_curve(rng, seconds, 6))
+    phase = np.cumsum(rate) / SR
+    slips = np.nonzero(np.diff(np.floor(phase)) > 0)[0]
+    taps = np.zeros_like(t)
+    taps[slips] = (0.4 + 0.6 * swing[slips]) * rng.uniform(0.5, 1.0, len(slips))
+    panel = rung([212, 347, 528, 815, 1180, 1730, 2490, 3350],
+                 [0.012, 0.011, 0.01, 0.008, 0.006, 0.005, 0.004, 0.003],
+                 [0.5, 0.8, 1.0, 0.9, 0.75, 0.6, 0.4, 0.25], rng)
+    out = convolve(taps, panel)[: len(t)]
+    out += 0.05 * noise(rng, seconds, 600, 3000) * swing
+    return unit(out)
+
+
+def grains(rng: np.random.Generator, seconds: float, rate: float, shape: np.ndarray,
+           low: float = 300, high: float = 5000) -> np.ndarray:
+    """Lots of tiny hits, like soil or seeds landing: random clicks shaped by an envelope."""
+    t = time_axis(seconds)
+    track = np.zeros_like(t)
+    count = rng.poisson(rate * seconds)
+    where = rng.integers(0, len(t), count)
+    np.add.at(track, where, rng.uniform(0.2, 1.0, count) * shape[where])
+    grain = np.exp(-time_axis(0.004) / 0.0007)
+    return filtered(convolve(track, grain)[: len(t)], band(low, high, 1))
+
+
+def metal_tick(rng: np.random.Generator, scale: float = 1.0) -> np.ndarray:
+    """One small chain link knocking against another."""
+    return unit(rung(np.array([2300, 3700, 5200, 7600]) * scale * rng.uniform(0.92, 1.08),
+                     [0.01, 0.008, 0.006, 0.004], [0.6, 1.0, 0.8, 0.5], rng))
+
+
+def latch_click(rng: np.random.Generator) -> np.ndarray:
+    """A door latch: the handle's spring and the bolt clicking."""
+    track = np.zeros(samples(0.12))
+    bolt = rung([1650, 2900, 4300, 6100], [0.02, 0.015, 0.01, 0.006], [0.8, 1.0, 0.7, 0.4], rng)
+    place(track, unit(convolve(soft_pulse(0.0008), bolt)), 0.0, 1.0)
+    place(track, unit(convolve(soft_pulse(0.0008), bolt)), rng.uniform(0.012, 0.025), 0.5)
+    return track
+
+
+def formant_filter(x: np.ndarray, freqs: np.ndarray, widths: np.ndarray) -> np.ndarray:
+    """A resonance that can move over time (freqs and widths have one value per sample)."""
+    r = np.exp(-np.pi * widths / SR)
+    a1 = -2 * r * np.cos(2 * np.pi * freqs / SR)
+    a2 = r * r
+    gain = 1 - r
+    y = np.zeros_like(x)
+    y1 = y2 = 0.0
+    for i in range(len(x)):                                           # a plain loop: slow-ish, but simple
+        v = gain[i] * x[i] - a1[i] * y1 - a2[i] * y2
+        y[i] = v
+        y2, y1 = y1, v
+    return y
+
+
+def door_knock(rng: np.random.Generator, hits, jitter: float, contact: float) -> np.ndarray:
+    """Knuckles on a hollow apartment door, heard from inside.
+
+    hits is a list of (seconds, strength 0 to 1), jitter how far off the beat a hand lands,
+    and contact how long the knuckles touch: shorter sounds harder.
+    """
+    seconds = hits[-1][0] + 0.6
+    track = np.zeros(samples(seconds))
+    for when, strength in hits:
+        when = max(0.0, when + rng.uniform(-jitter, jitter))
+        strength *= rng.uniform(0.92, 1.06)
+        touch = contact * rng.uniform(0.9, 1.1) * (1.15 - 0.3 * strength)
+        door = ringing([78, 131, 187, 246, 334, 455, 612, 826, 1110],
+                       [0.085, 0.07, 0.06, 0.05, 0.04, 0.03, 0.021, 0.015, 0.01],
+                       np.array([1.0, 0.9, 0.8, 0.7, 0.55, 0.45, 0.35, 0.25, 0.15]) * rng.uniform(0.8, 1.2, 9),
+                       0.5, rng)
+        # A shorter contact (a harder knock) puts more energy into the door's higher tones.
+        thud = convolve(soft_pulse(touch), door) / (touch * SR)
+        knuckle = noise(rng, 0.0016, 1500, 6000) * np.hanning(samples(0.0016))
+        place(track, thud, when, strength)
+        place(track, knuckle, when, 0.25 * strength ** 2)
+    return fade(trim_silence(in_room(track, rng, wet=0.22, rt60=0.4)), 0.0005, 0.04)
 
 
 # ---------------------------------------------------------------------------
@@ -383,6 +527,15 @@ def update_asset_log(rows: list[dict], tool_name: str) -> None:
             writer.writerow({k: row.get(k, "") for k in LOG_FIELDS})
 
 
+def keep_other_rows(rows: dict[str, dict], tool_name: str) -> None:
+    """When only some of a script's files are made again, carry over its log rows for the rest."""
+    if LOG.exists():
+        with LOG.open(newline="", encoding="utf-8") as f:
+            for old in csv.DictReader(f):
+                if old.get("Tool") == tool_name:
+                    rows.setdefault(old["File"], old)
+
+
 def make_background(item: dict) -> tuple[str, dict]:
     """Make one file of a background or music catalog, and return its report line and asset log row."""
     rng = np.random.default_rng(item["seed"])
@@ -424,10 +577,48 @@ def make_backgrounds(items: list[dict], tool_name: str, only: str | None) -> Non
         line, row = make_background(item)
         print(line, flush=True)
         rows[row["File"]] = row
-    if only and LOG.exists():
-        with LOG.open(newline="", encoding="utf-8") as f:
-            for old in csv.DictReader(f):
-                if old.get("Tool") == tool_name:
-                    rows.setdefault(old["File"], old)
+    if only:
+        keep_other_rows(rows, tool_name)
     update_asset_log(list(rows.values()), tool_name)
     print(f"\nWrote {len(chosen)} files under SourceArt/ and updated SourceArt/asset-log.csv.")
+
+
+def make_effect(item: dict) -> tuple[str, dict]:
+    """Make one file of a sound effects catalog, and return its report line and asset log row."""
+    rng = np.random.default_rng(item["seed"])
+    x = filtered(item["maker"](rng), band(25, None), circular=item["loop"])   # remove rumble below hearing
+    if not item["loop"]:
+        x = fade(x, 0.0005, 0.01)                # so every one-shot starts and ends at exactly zero
+    y, lufs, peak, limited = level(x, loop=item["loop"])
+    if item["loop"] and seam_jump(y) > 1:
+        raise SystemExit(f"{item['path']} would click where it repeats. That's a bug in its recipe.")
+    write_wav(OUT / item["path"], y)
+    note = " (held under the peak ceiling)" if limited else ""
+    return f"{item['path']:52} {len(y) / SR:6.2f}s {lufs:6.1f} LUFS {peak:5.1f} dB{note}", {
+        "File": f"SourceArt/{item['path']}",
+        "Kind": "Sound (loop)" if item["loop"] else "Sound",
+        "Model": "Procedural synthesis, no AI service",
+        "Prompt": item["what"],
+        "Settings": f"48 kHz 16-bit mono, loudest 400 ms at {TARGET_LUFS:g} LUFS, peaks under {PEAK_CEILING_DB:g} dB",
+        "Plan": "Free",
+        "Status": "Placeholder",
+        "Notes": item["feature"],
+    }
+
+
+def make_effects(items: list[dict], tool_name: str, recipe: str, date: str, only: str | None = None) -> None:
+    """Make a whole catalog of sound effects and update the asset log. only="Knock" makes just
+    the files with Knock in their name."""
+    chosen = [i for i in items if not only or only.lower() in i["path"].lower()]
+    if not chosen:
+        sys.exit(f"Nothing in this script's list has '{only}' in its name.")
+    print(f"{'File':52} {'Length':>7} {'Loudest':>11} {'Peak':>8}")
+    rows = {}
+    for item in chosen:
+        line, row = make_effect(item)
+        print(line, flush=True)
+        rows[row["File"]] = {**row, "Tool": tool_name, "Date": date, "GenerationId": f"recipe {recipe}, seed {item['seed']}"}
+    if only:
+        keep_other_rows(rows, tool_name)
+    update_asset_log(list(rows.values()), tool_name)
+    print(f"\nWrote {len(chosen)} sounds under SourceArt/ and updated SourceArt/asset-log.csv.")
