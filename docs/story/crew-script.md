@@ -753,7 +753,7 @@ The grower Denise sends. Gentle, a little odd, and wonderful with plants. Lives 
 | `GoodShift_Cold` | The plants are watered. |
 | `NoShow` | I didn't come in. I was ill. Could you go and say hello to them? Don't say I was ill. They worry. |
 | `AsksRaise` | I'd like to ask for {Raise} a shift. I said it to them first, for practice. They all thought it was reasonable. |
-| `AsksRaise_Cold` | {Raise} a shift, please. I haven't told them I'm asking. |
+| `AsksRaise_Cold` | {Raise} a shift, please. It's only me asking. |
 | `RaiseGiven` | Thank you. I told them. One of them dropped a leaf, but I think that was about something else. |
 | `PayCut` | I saw it. I haven't told them. They'd only ask what they did. |
 | `PayLate` | It's {WagesOwed}, from Friday. I told them you'd be along. They said that's what people say about rain. |
@@ -829,7 +829,7 @@ The lookout who doesn't sleep. Worked nights until the job ended, and the nights
 | `BailedOut` | Out. Sky. I'd forgotten how much of it there is. Thank you. |
 | `LawyerSent` | Home. Good lawyer. Talked, so I didn't have to. I never do, but it's nice to have help. |
 | `LeftInside` | Out. The light never goes off in there. I know what time it was, every time it wasn't you. |
-| `OutEarly` | Out. Early. No reason given. I don't like things at night with no reason given. |
+| `OutEarly` | Out. Early. No reason given. I'll be up all night with that one. |
 | `TurnedDownOffer` | Man. Nice coat. Wanted me to watch a different street. Said no. I don't know that street's fox. |
 | `Quit` | Last one. No more after this. That's all. |
 | `Scared` | Police. Police. Police. I ran out of page. I'm going in. I'm sorry. |
@@ -1098,7 +1098,7 @@ The driver the mechanic knows. Says little, knows every street in the county, an
 | `Promoted` | Off the road? ...You'd want me to sit still. In a building. I can try it. |
 | `GoodShift_Manager` | Everybody got where they were going, and I did it from a chair. I steered a bit, out of habit. I still say take the viaduct. |
 | `Mistake_Driver_Lost` | I took a wrong turn. Me. There's a street off Ropewalk that I'd swear wasn't there last year, and it goes nowhere for an hour. |
-| `Mistake_Driver_LateArrival` | I got there after everybody was asleep. I took Quarry Road, and so did everybody else. The van and I came in like a brass band. |
+| `Mistake_Driver_LateArrival` | I got there after everybody was asleep. I took Quarry Road, and so did everybody else. The car and I came in like a brass band. |
 | `Mistake_Manager_DoubleBooked` | Two people on one job, and nobody on the other. That's a pileup on one street and an empty road on the next. I was the lights. |
 | `Mistake_Any_CameBack` | Midnight, back for my charger. Eleven minutes by Quarry Road. It should've been nine. I was annoyed both ways. |
 
@@ -1265,7 +1265,7 @@ The one at the door. Large, polite and rarely asked twice. Knits. Never lays a h
 | --- | --- |
 | `FirstShift` | Good evening. A quiet first shift. I held the door for fourteen people, and eleven thanked me. I remember the three. |
 | `GoodShift` | Good evening. A gentleman wished to come in, and I wished him not to. We agreed in the end. He thanked me. |
-| `GoodShift` | Good evening. Somebody called me "sir" and then dropped his keys. I picked them up for him. He thanked me twice. |
+| `GoodShift` | Good evening. Somebody called me "sir" and then dropped his keys. I picked them up for him, and he called me "sir" again. |
 | `GoodShift` | Good evening. Nothing to report. I finished a scarf. |
 | `GoodShift_Warm` | Good evening. People see the size and stop there. You said "of course" when I asked to sit down. I haven't forgotten it. |
 | `GoodShift_Cold` | The door was fine. |

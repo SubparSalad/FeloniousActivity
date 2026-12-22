@@ -21,7 +21,7 @@ Three things keep it from being a punishment screen:
 | When | What happens | What the player finds out or decides |
 | --- | --- | --- |
 | **The arrest** | It picks up from the raid. Coombs has only ever known a door number, and now he has a name. Doreen is in the hallway, or her peephole goes dark | Whether to say anything |
-| **The station** | Bev names every object out loud. The photo. Pike's three questions, with "I want a lawyer" on screen the whole time | Reading the property sheet can turn up a mistake. Three easy lies come back on day 6 |
+| **The station** | Dot names every object out loud. The photo. Pike's three questions, with "I want a lawyer" on screen the whole time | Reading the property sheet can turn up a mistake. Three easy lies come back on day 6 |
 | **One call** | A number from memory. Seven people can answer, and one of them is a stranger making soup. Mom and Plumber make it nine in stage 3 | Who keeps the room going, and what it costs them |
 | **The cell** | A friendly one and a quiet one. Then three in the morning, and memories one at a time | One guess: what gave you away? |
 | **The file** | Ms. Abara turns it round on the table | Whether the guess was right, and which lines have a weak spot |
@@ -42,16 +42,16 @@ Between the fixed days are the appointments, a few surprises that turn up in any
 | Who | Age | Voice |
 | --- | --- | --- |
 | **Ruth Abara**, public defender | 36 | Quick, exact, kind. The hard part first. Thinks best on the bus. What she hasn't got is time |
-| **Conrad Vail**, the lawyer you pay for | 58 | Long courteous sentences. Every joke is about the bill |
+| **Conrad Loring**, the lawyer you pay for | 58 | Long courteous sentences. Every joke is about the bill |
 | **Hollis**, the lawyers' investigator | 66 | Thirty years on the census. Good at doors |
 | **Detective Pike** | 49 | Means the kindness, and writes down the answer. Never drinks the coffee |
-| **Judge Ostrander** | 61 | Does the arithmetic out loud |
+| **Judge Whitlow** | 61 | Does the arithmetic out loud |
 | **Grant Sewell**, prosecutor | 44 | Eleven other folders. Honest about what he won't tell you |
-| **Bev**, the booking clerk | 55 | Flat, funny, kinder than she sounds |
-| **Walt**, the quiet one in the cell | 63 | Eleven parking tickets and the best advice in the building |
+| **Dot**, the booking clerk | 55 | Flat, funny, kinder than she sounds |
+| **Norris**, the quiet one in the cell | 63 | Eleven parking tickets and the best advice in the building |
 | **Denny**, the friendly one | 28 | Sounds like Mitch on purpose. He's collecting stories he can trade |
-| **Lorna**, Night Heron Bail Bonds | 59 | Calls every day. Calls everybody sweetheart |
-| **Officer Pell**, check-ins | 52 | Ninety cases, and usually the wrong folder. Very interested in a boat |
+| **Maxine**, Night Heron Bail Bonds | 59 | Calls every day. Calls everybody sweetheart |
+| **Officer Lusk**, check-ins | 52 | Ninety cases, and usually the wrong folder. Very interested in a boat |
 | **Gene**, the evening class | 57 | Claps |
 
 And bit parts: the night desk, the wrong number, Murray who lends soup, somebody from 2C, and the fines office. Everyone is an adult. Nobody here is a villain. Pike and the player are reading the same pages from two sides of the table.
@@ -63,13 +63,13 @@ And bit parts: the night desk, the wrong number, Murray who lends soup, somebody
 | Doreen is a friend | She sees to the lock, brings her notes, and tells the investigator about people instead of dates. She may say that one of the calls was hers. She brings a cushion to court |
 | Doreen isn't | The notes stay in the notebook. But give her the key on the last night and she starts a nicer page, and on another arrest she's a friend |
 | You never got to know her | She introduces herself. She already knows a great deal |
-| You sat with Walt, and gave him the orange | His advice comes back when the file opens. He's on the bench at court with half an orange, even if nobody else came |
+| You sat with Norris, and gave him the orange | His advice comes back when the file opens. He's on the bench at court with half an orange, even if nobody else came |
 | You lied to Pike | He looks for your cousin. He gets a bit fond of them |
 | Lenny, Kai or Nadia trust you | They speak for you, each in their own way. Nadia's is one page and she weighed every word |
 | One of them talked to the police | They tell you so themselves, and answering is against the rules |
 | You sold to Mitch | He's at court with a badge on, as friendly as ever. *"Which warehouse?"* finally gets an answer |
 | You sold something in the week on bail | It takes its time and still arrives: in court, or at the gate on the morning you leave. The lawyer says so when the rules are read out |
-| You told Pell the boat was fine | It keeps coming up |
+| You told Lusk the boat was fine | It keeps coming up |
 
 ## What it leans on
 

@@ -22,7 +22,7 @@ problem = check_data.problem
 
 CAST, SCENES, LINES, NAMES = check_data.CREW_CAST, check_data.CREW_SCENES, check_data.CREW_LINES, check_data.CREW_NAMES
 HIRES, ROLES, MISTAKES, RULES = (f"Crew/DT_Crew{part}.csv" for part in ("Hires", "Roles", "Mistakes", "Rules"))
-PEOPLE, ARRESTED = "Story/DT_Characters.csv", check_data.CAUGHT_CAST
+PEOPLE = "Story/DT_Characters.csv"
 READS = (CAST, SCENES, LINES, NAMES, HIRES, ROLES, MISTAKES, RULES)
 SAME = ("Release", "bOnce")     # what every row of one scene has in common
 
@@ -71,6 +71,7 @@ BY_PHONE = {"GardenHand"}       # their favor is a call
 # Never said by an undercover officer: the rules don't let any of it happen to one.
 OFFICER_NEVER = {"GoodShift_Warm", "GoodShift_Cold", "AsksRaise_Cold", "NoShow", "Guilty", "Quit", "Scared", "Poached", "CaughtLeft"}
 SPARE_NEVER = {"GoodShift_Warm", "AsksRaise_Cold"}
+ONE_FOR_BOTH = "OutEarly"       # an informant and somebody who was only lucky come home with the same words
 GOOD_SHIFTS = 3                 # lines for an ordinary good shift, so nobody repeats themselves in a month
 SPARE_GOOD_SHIFTS = 2
 FAVORS = ("Kai", "Lenny", "Doreen", "Wren", "StreetHand", "TrimHand", "GardenHand")
@@ -85,7 +86,7 @@ MOMENT_TOKENS = {
 SHIFT_TOKEN = "CameBack"        # what a trimmer's shift handed back, in grams: no other job has it
 
 # A habit in how somebody writes, and the moment it goes is how the player finds out. Plain lines have to have it, and the
-# GoodShift_Cold line must not. `what` says it in words for whoever broke it.
+# cold ones must not. `what` says it in words for whoever broke it.
 HABITS = {
     "Kai": (r"[^.]$", "no full stop at the end"),
     "Lenny": (r" - Lenny$", 'signed "- Lenny"'),
@@ -108,6 +109,7 @@ HABITS = {
 }
 # Good and bad days alike: the habit holds in these, so its absence means something.
 HABIT_HOLDS = ("FirstShift", "GoodShift", "GoodShift_Warm")
+HABIT_GONE = ("GoodShift_Cold", "AsksRaise_Cold")
 SMALL_LETTERS = {"Kai": ("Text", "Talk", "Call"), "Mitch": ("Text",)}    # except for a word shouted in capitals
 CAPITAL_START = re.compile(r"(?:^|[.!?] )[A-Z][a-z]")
 CONTRACTION = re.compile(r"\w['’](?:t|s|re|ve|ll|d|m)\b", re.IGNORECASE)
@@ -139,7 +141,7 @@ def needed_by(voice: str) -> dict[str, int]:
     needed["GoodShift"] = GOOD_SHIFTS
     if float(rows_of(ROLES)[hire["Role"]]["SkimMaxPercent"]) == 0:
         needed.pop("Guilty", None)      # nothing goes through their hands
-    if float(hire["Reliability"]) + float(hire["Spread"]) >= 100 and float(hire["Spread"]) == 0:
+    if float(hire["Reliability"]) - float(hire["Spread"]) >= 100:
         needed.pop("NoShow", None)
     if not officer:
         for name, row in rows_of(MISTAKES).items():
@@ -165,7 +167,6 @@ def check(by_scene: dict[str, list[dict[str, str]]], lines: list[dict[str, str]]
 def check_cast() -> None:
     cast, hires = rows_of(CAST), rows_of(HIRES)
     voices = {row["Hire"]: name for name, row in cast.items() if row["Hire"] != "None"}
-    taken = {row["DisplayName"]: table for table in (PEOPLE, ARRESTED) for row in rows_of(table).values() if row["DisplayName"]}
     for name, hire in hires.items():
         if name not in voices:
             problem(f"Data/{HIRES}, row {name}", "has no voice. Give them a row in DT_CrewCast")
@@ -180,14 +181,16 @@ def check_cast() -> None:
             problem(f"{where}, Hire", "should be the same as the row's own name")
         if row["Age"] != hire["Age"]:
             problem(f"{where}, Age", f"is {row['Age'] or 'empty'}, and DT_CrewHires says {hire['Age']}")
-        if hire["Character"] != "None":
-            if row["DisplayName"] != hire["DisplayName"]:
-                problem(f"{where}, DisplayName", f"is {row['DisplayName']}, and DT_CrewHires calls them {hire['DisplayName']}")
-        elif row["DisplayName"] in taken:
-            problem(f"{where}, DisplayName", f"{row['DisplayName']} is somebody else in {Path(taken[row['DisplayName']]).stem}")
+        if hire["Character"] != "None" and row["DisplayName"] != hire["DisplayName"]:
+            problem(f"{where}, DisplayName", f"is {row['DisplayName']}, and DT_CrewHires calls them {hire['DisplayName']}")
         never = float(row["SlipsAfter"]) == 0
         if never != (hire["bIsUndercover"] == "True"):
             problem(f"{where}, SlipsAfter", "is 0 for somebody who never changes, which is an undercover officer and nobody else")
+    quits = max(float(row["QuitBelowLoyalty"]) for row in rows_of(RULES).values())
+    for name, hire in hires.items():
+        if float(hire["Loyalty"]) - float(hire["Spread"]) <= quits:
+            problem(f"Data/{HIRES}, row {name}, Loyalty", f"less Spread starts at {quits:g} or under (QuitBelowLoyalty), so they could leave "
+                                                         "before a text has a chance to sound cold")
     spare = [name for name in cast if is_spare(name)]
     if any(hire["bRepeats"] == "True" for hire in hires.values()) and len(spare) < 2:
         problem(f"Data/{CAST}", "needs at least two spare voices (Hire None): two people of one kind can work side by side")
@@ -195,10 +198,6 @@ def check_cast() -> None:
     most = max(int(row["MaxCrew"]) for row in rows_of(RULES).values())
     if len(names) < most:
         problem(f"Data/{NAMES}", f"has {len(names)} names, and a crew can be {most}")
-    cast_names = {row["DisplayName"] for row in cast.values()} | set(taken)
-    for name, row in names.items():
-        if row["DisplayName"] in cast_names:
-            problem(f"Data/{NAMES}, row {name}", f"{row['DisplayName']} is somebody in the story already")
 
 
 def check_lines(lines) -> None:
@@ -221,6 +220,9 @@ def check_lines(lines) -> None:
                     problem(f"{row['_where']}, Situation", f"the rules never let {situation} happen to {voice}, so this never plays")
                 elif row["Channel"] != channel_of(voice, situation):
                     problem(f"{row['_where']}, Channel", f"is {row['Channel']}, and {situation} is said by {channel_of(voice, situation)}")
+        for row in said.get((voice, ONE_FOR_BOTH), [])[1:]:
+            problem(row["_where"], f"{voice} already has a line for {ONE_FOR_BOTH}. There can only be one, so nobody can tell an informant from "
+                                   "somebody who was lucky")
         if voice in HABITS:
             check_habit(voice, said)
     seen: dict[str, dict[str, str]] = {}
@@ -236,9 +238,10 @@ def check_habit(voice: str, said) -> None:
         for row in said.get((voice, situation), []):
             if not re.search(pattern, row["Line"]):
                 problem(f"{row['_where']}, Line", f"breaks {first_name(voice)}'s habit: {what}. When the habit goes, the player should be right to worry")
-    for row in said.get((voice, "GoodShift_Cold"), []):
-        if re.search(pattern, row["Line"]):
-            problem(f"{row['_where']}, Line", f"still has {first_name(voice)}'s habit: {what}. This is the line where it's gone")
+    for situation in HABIT_GONE:
+        for row in said.get((voice, situation), []):
+            if re.search(pattern, row["Line"]):
+                problem(f"{row['_where']}, Line", f"still has {first_name(voice)}'s habit: {what}. This is a line where it's gone")
 
 
 def check_line(row) -> None:

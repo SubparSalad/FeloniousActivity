@@ -8,6 +8,7 @@ Every line of dialogue in the one-room demo, as CSV files that Unreal imports as
 | `DT_StoryScenes.csv` | Scripted conversations that play once: texts, voicemails, door talks, notes, endings | Data table |
 | `DT_Barks.csv` | Single lines the game picks from when something comes up: an order text, a light bag, a haggle | Data table |
 | `DT_CaughtCast.csv`, `DT_CaughtScenes.csv`, `DT_CaughtLines.csv` | The same three for what happens after an arrest, in stage 2: [the story after an arrest](#the-story-after-an-arrest) | Data tables, from stage 2 |
+| `DT_CrewCast.csv`, `DT_CrewScenes.csv`, `DT_CrewLines.csv`, `DT_CrewNames.csv` | The people you hire and everything they say, from Update 2: [what the crew says](#what-the-crew-says) | Data tables, from Update 2 |
 | `DT_StoryTags.csv` | Every event name the dialogue uses, made by the build script | Data table of Gameplay Tags |
 | `Tokens.csv` | The words in braces, such as `{Rent}`, and where the game gets each value | Not imported: a reference |
 
@@ -278,6 +279,27 @@ Stage 2 is where being caught stops ending the run. [The arrest and court story]
 In the full game, `Demo.Ending.Caught` starts the arrest instead of the end card. The rules in `Plugins/FeloniousSim` decide what happens, and events tell the story about it. The end of the script lists every event, when it comes, and what the dialogue sends back.
 
 `python3 Tools/story.py check` reads these tables with the demo's, and then checks what only they have (`Tools/caught_story.py`): every row of the custody tables that stage 2 can reach has its scene or its lines, every event is one the game sends, a phone call opens with the words in `DT_PhoneCalls`, a ruling that says a line is out agrees with `DT_WeakSpots`, and every player gets something at every step, in both builds, on a first arrest and on a later one.
+
+## What the crew says
+
+From Update 2 people work for the player. [The crew's story](../../docs/story/crew-story.md) says who they are, how to tell that one of them is about to leave, and what the game has to do, and every line is in [the crew script](../../docs/story/crew-script.md). Four tables:
+
+- **`DT_CrewCast`** has a voice for each row of `DT_CrewHires`, with the same name (`Hire`), and three spare voices with `Hire` None for the second person of a kind.
+
+  | Column | What it means |
+  | --- | --- |
+  | `DisplayName`, `ContactName` | What they're called, and their name in the phone. A spare voice's `DisplayName` is only a label for the script |
+  | `Age` | The same as in `DT_CrewHires`. Empty for a spare voice |
+  | `SlipsAfter` | How far their loyalty has to fall under where it started before they sound cold. Halfway from there to `QuitBelowLoyalty` counts too, if that comes first. 0 is never, which only an undercover officer has |
+  | `WarmsAfter` | How far over it before they sound warm. 0 is never |
+  | `Role`, `Voice` | Who they are and how they talk, for whoever writes the next line |
+  | `Slips` | What changes in how they write once they've gone cold |
+
+- **`DT_CrewScenes`** has two kinds of scene: meeting somebody you could hire (`Crew.Meet.` and the voice), and a favor that isn't work (`Crew.Favor.` and the voice). `bOnce` is False only for the spare voices, who speak for several people.
+- **`DT_CrewLines`** has everything else. `Situation` says when. The end of the script lists them all.
+- **`DT_CrewNames`** has first names for the people who get a spare voice.
+
+To change a line, do the same as for [the demo's](#changing-a-line). `python3 Tools/story.py check` then checks what only the crew has (`Tools/crew_story.py`): everybody has a line for everything the rules in `Data/Crew` can do to them and none for what they can't, the first choice at a meeting is paying the week up front, and each person's habit is in every ordinary text and missing from the cold one. The habits are in `HABITS`, near the top of that file.
 
 ## Versions
 

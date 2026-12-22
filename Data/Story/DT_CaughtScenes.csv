@@ -70,7 +70,7 @@ Call_PublicDefender_04,Call_PublicDefender,Call,NightDesk,"If you've got nobody 
 Call_Bondsman_01,Call_Bondsman,Call,Bondsman,"Night Heron, we never sleep. How much are they asking, sweetheart, and who's your mother?",,They haven't said yet,Call_Bondsman_02,Why my mother?,Call_Bondsman_03,,,,Custody.Call.Bondsman,,Stage2,Full,False,
 Call_Bondsman_02,Call_Bondsman,Call,Bondsman,Then they haven't met you yet. I'll have the paper warm for the minute they do.,Call_Bondsman_04,,,,,,,,,,Stage2,Full,False,
 Call_Bondsman_03,Call_Bondsman,Call,Bondsman,Because people skip out on a judge. Nobody skips out on their mother.,Call_Bondsman_04,,,,,,,,,,Stage2,Full,False,
-Call_Bondsman_04,Call_Bondsman,Call,Bondsman,"I'm Lorna. I'll be calling you every day, so you may as well like me.",,,,,,,,,,,Stage2,Full,False,
+Call_Bondsman_04,Call_Bondsman,Call,Bondsman,"I'm Maxine. I'll be calling you every day, so you may as well like me.",,,,,,,,,,,Stage2,Full,False,
 Call_Kai_01,Call_Kai,Call,Kai,ok. OK. ok. where's the key,,With Mr. Pruitt. Water the tomato,Call_Kai_02,With Mr. Pruitt. Water the plant,Call_Kai_03,Don't go in. Just get the mail,Call_Kai_04,,Custody.Call.Kai,,Stage2,Full,False,
 Call_Kai_02,Call_Kai,Call,Kai,"the tomato. right. the, yeah. i love that tomato",Call_Kai_05,,,,,,,,,,Stage2,Full,False,
 Call_Kai_03,Call_Kai,Call,Kai,"the, uh. the PLANT. your one normal plant. ok so i just heard the beep that means they're recording this",Call_Kai_05,,,,,,,Custody.Statement.Phone,,,Stage2,Full,False,
@@ -115,8 +115,8 @@ Cell_Evening_05,Cell_Evening,Thought,Player,Everybody in here knows what they're
 Cell_Evening_07,Cell_Evening,Talk,CellFriendly,"Right, right. Like what, though? Ballpark. Just between us.",Cell_Evening_08,,,,,,,Custody.Statement.Cell,,,Stage2,Full,False,
 Cell_Evening_08,Cell_Evening,Talk,CellQuiet,Hey. New one. He's not in for anything. He's in here most weeks.,Cell_Evening_09,,,,,,,,,,Stage2,Full,False,
 Cell_Evening_09,Cell_Evening,Talk,CellQuiet,"Good seat, this. You can't see the clock from it.",Cell_Evening_10,,,,,,,,,,Stage2,Full,False,
-Cell_Evening_10,Cell_Evening,Talk,CellQuiet,"Walt. Parking tickets, eleven of them. I park like I'm late, because I'm late.",,Any advice?,Cell_Evening_11,(Lie down),Cell_Evening_12,,,,,,Stage2,Full,False,
-Cell_Evening_11,Cell_Evening,Talk,CellQuiet,"When they show you the file, don't read what it says about you. Read who's saying it.",,,,,,,,Story.Walt.Advice,,,Stage2,Full,False,"The best advice in the jail, and it's how the whole week works."
+Cell_Evening_10,Cell_Evening,Talk,CellQuiet,"Norris. Parking tickets, eleven of them. I park like I'm late, because I'm late.",,Any advice?,Cell_Evening_11,(Lie down),Cell_Evening_12,,,,,,Stage2,Full,False,
+Cell_Evening_11,Cell_Evening,Talk,CellQuiet,"When they show you the file, don't read what it says about you. Read who's saying it.",,,,,,,,Story.Norris.Advice,,,Stage2,Full,False,"The best advice in the jail, and it's how the whole week works."
 Cell_Evening_12,Cell_Evening,Talk,CellQuiet,Bunk's yours. I don't sleep. I just wait with my eyes shut.,,,,,,,,,,,Stage2,Full,False,
 Cell_EveningAgain_01,Cell_EveningAgain,Talk,CellQuiet,"Look at that. Same light, same bench. I've got more tickets.",Cell_EveningAgain_02,,,,,,,,Custody.Scene.CellEvening,Arrest.Again,Stage2,Full,False,
 Cell_EveningAgain_02,Cell_EveningAgain,Thought,Player,"There are marks on the wall by the bunk. I find mine, and put another one next to it.",,,,,,,,,,,Stage2,Full,False,
@@ -126,17 +126,17 @@ SmallHours_Guess_01,SmallHours_Guess,Prompt,Narrator,What gave you away? You get
 SmallHours_Guessed_01,SmallHours_Guessed,Thought,Player,"That's the one. I'd put money on it, but it's in a tray.",,,,,,,,,Custody.Guess.Made,,Stage2,Smallest,False,
 Cell_Dawn_01,Cell_Dawn,Thought,Player,Breakfast comes through a slot. It's an orange and something that used to be toast.,Cell_Dawn_02,,,,,,,,Custody.Scene.CellDawn,Arrest.First,Stage2,Full,False,
 Cell_Dawn_02,Cell_Dawn,Talk,CellQuiet,Are you going to eat that?,,It's yours,Cell_Dawn_03,Halves,Cell_Dawn_04,(Eat the orange),Cell_Dawn_05,,,,Stage2,Full,False,
-Cell_Dawn_03,Cell_Dawn,Talk,CellQuiet,"...Huh. People mostly say no, and then they don't eat it. Thank you.",,,,,,,,Story.Walt.Orange,,,Stage2,Full,False,
-Cell_Dawn_04,Cell_Dawn,Talk,CellQuiet,Halves. All right. I've got a thumbnail for that.,,,,,,,,Story.Walt.Orange,,,Stage2,Full,False,
+Cell_Dawn_03,Cell_Dawn,Talk,CellQuiet,"...Huh. People mostly say no, and then they don't eat it. Thank you.",,,,,,,,Story.Norris.Orange,,,Stage2,Full,False,
+Cell_Dawn_04,Cell_Dawn,Talk,CellQuiet,Halves. All right. I've got a thumbnail for that.,,,,,,,,Story.Norris.Orange,,,Stage2,Full,False,
 Cell_Dawn_05,Cell_Dawn,Talk,CellQuiet,Good. Eat. It's a long day on toast.,,,,,,,,,,,Stage2,Full,False,
-Cell_DawnAgain_01,Cell_DawnAgain,Thought,Player,Breakfast is an orange again. Walt's already looking at it. I've got half of it across the bench before he can ask.,Cell_DawnAgain_02,,,,,,,Story.Walt.Orange,Custody.Scene.CellDawn,Arrest.Again,Stage2,Full,False,
+Cell_DawnAgain_01,Cell_DawnAgain,Thought,Player,Breakfast is an orange again. Norris's already looking at it. I've got half of it across the bench before he can ask.,Cell_DawnAgain_02,,,,,,,Story.Norris.Orange,Custody.Scene.CellDawn,Arrest.Again,Stage2,Full,False,
 Cell_DawnAgain_02,Cell_DawnAgain,Talk,CellQuiet,"You're all right, you know.",,,,,,,,,,,Stage2,Full,False,
 File_Meet_01,File_Meet,Talk,Defender,"Ruth Abara, public defender. I've read your file twice, once at my desk and once on the bus. It's better on the bus.",File_Meet_02,,,,,,,,Custody.Scene.LawyerVisit,Custody.Lawyer.Defender,Stage2,Smallest,False,She puts it on the table and turns it round to face the player.
 File_Meet_02,File_Meet,Talk,Defender,This is everything they have. You're allowed to see it. Some people laugh at this part and some cry. Both are normal.,,,,,,,,,,,Stage2,Smallest,False,
-File_MeetHired_01,File_MeetHired,Talk,HiredLawyer,"Conrad Vail. Don't get up. We have all the time you've paid for, which is a very comfortable amount.",File_MeetHired_02,,,,,,,,Custody.Scene.LawyerVisit,Custody.Lawyer.Hired,Stage2,Full,False,
+File_MeetHired_01,File_MeetHired,Talk,HiredLawyer,"Conrad Loring. Don't get up. We have all the time you've paid for, which is a very comfortable amount.",File_MeetHired_02,,,,,,,,Custody.Scene.LawyerVisit,Custody.Lawyer.Hired,Stage2,Full,False,
 File_MeetHired_02,File_MeetHired,Talk,HiredLawyer,This is the case against you. I'd like you to look at it the way you'd look at a used car.,,,,,,,,,,,Stage2,Full,False,
 File_Open_01,File_Open,Thought,Player,"It's so thin. I thought it'd be thicker. There's a whole month of me in there, held together with a paper clip.",,,,,,,,,Custody.Scene.LawyerVisit,,Stage2,Smallest,False,
-File_Walt_01,File_Walt,Thought,Player,"Read who's saying it, Walt said. So I do. It isn't one person who knows all about me. It's a few people, and each of them only saw a bit.",,,,,,,,,Custody.Scene.LawyerVisit,Story.Walt.Advice,Stage2,Full,False,"This is how the week works: every line is somebody, and somebody can be asked a second question."
+File_Norris_01,File_Norris,Thought,Player,"Read who's saying it, Norris said. So I do. It isn't one person who knows all about me. It's a few people, and each of them only saw a bit.",,,,,,,,,Custody.Scene.LawyerVisit,Story.Norris.Advice,Stage2,Full,False,"This is how the week works: every line is somebody, and somebody can be asked a second question."
 File_GuessRight_01,File_GuessRight,Thought,Player,"There it is, in print. I knew. I get to be pleased about it for about a second.",File_GuessRight_02,,,,,,,,Custody.Guess.Checked,Case.Guess.Right,Stage2,Smallest,False,
 File_GuessRight_02,File_GuessRight,Prompt,Narrator,"You guessed right. You know where to start, so you have an extra appointment on your first day out.",,,,,,,,,,,Stage2,Smallest,False,The GaveAway line for the biggest cause can sit under this.
 File_GuessWrong_01,File_GuessWrong,Thought,Player,That's hardly in here. I was angry at the wrong thing.,File_GuessWrong_02,,,,,,,,Custody.Guess.Checked,Case.Guess.Wrong,Stage2,Smallest,False,
@@ -357,8 +357,8 @@ Court_Nadia_01,Court_Nadia,Talk,Nadia,"I'm not here. I'm walking to the file roo
 Court_DoreenWarm_01,Court_DoreenWarm,Talk,Doreen,"I've brought a cushion, dear. These benches are a disgrace. I've written to them about it.",,,,,,,,,Custody.Scene.CourtMorning,Doreen.Friend,Stage2,Full,False,
 Court_DoreenTold_01,Court_DoreenTold,Talk,Doreen,"I've been on both sides of this one now, dear. I prefer yours. The company's better.",,,,,,,,,Custody.Scene.CourtMorning,Story.Doreen.Told,Stage2,Full,True,
 Court_DoreenThawed_01,Court_DoreenThawed,Talk,Doreen,"Don't get ideas, 4B. I'm only here to see how it comes out. ...I brought two sandwiches by mistake.",,,,,,,,,Custody.Scene.CourtMorning,Story.Doreen.Thawed,Stage2,Full,True,
-Court_Walt_01,Court_Walt,Talk,CellQuiet,"Is this seat taken? Courtroom two, tickets. I'm early. Don't tell anybody.",Court_Walt_02,,,,,,,,Custody.Scene.CourtMorning,Story.Walt.Orange,Stage2,Full,True,
-Court_Walt_02,Court_Walt,Talk,CellQuiet,Here. I owe you half.,,,,,,,,,,,Stage2,Full,True,"He takes an orange out of his coat. For a player nobody else came for, he's the one who sits down."
+Court_Norris_01,Court_Norris,Talk,CellQuiet,"Is this seat taken? Courtroom two, tickets. I'm early. Don't tell anybody.",Court_Norris_02,,,,,,,,Custody.Scene.CourtMorning,Story.Norris.Orange,Stage2,Full,True,
+Court_Norris_02,Court_Norris,Talk,CellQuiet,Here. I owe you half.,,,,,,,,,,,Stage2,Full,True,"He takes an orange out of his coat. For a player nobody else came for, he's the one who sits down."
 Court_Mitch_01,Court_Mitch,Talk,Undercover,Hey!! Oh. Right. Hi.,,Which warehouse?,Court_Mitch_02,(Look at the clock),Court_Mitch_03,,,,Custody.Scene.CourtMorning,Case.Has.UndercoverBuy,Stage2,Full,True,"Mitch, in a suit, with a badge on his belt. He's as friendly as ever. He can't help it."
 Court_Mitch_02,Court_Mitch,Talk,Undercover,"County storage, unit nine. It's... honestly, it's pretty big.",,,,,,,,,,,Stage2,Full,True,
 Court_Mitch_03,Court_Mitch,Talk,Undercover,"I liked your door, for what it's worth. That was a nice door.",,,,,,,,,,,Stage2,Full,True,

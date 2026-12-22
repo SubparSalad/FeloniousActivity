@@ -3449,6 +3449,10 @@ struct FELONIOUSACTIVITY_API FSoundscapeRow : public FTableRowBase
 
 `DT_CaughtCast`, `DT_CaughtScenes` and `DT_CaughtLines` start with stage 2, so they have no Unreal row structs yet and version one doesn't import them. They are `DT_Characters`, `DT_StoryScenes` and `DT_Barks` with a `Release` in place of the `Version`, and until then their columns are explained in [`Story/README.md`](Story/README.md#the-story-after-an-arrest).
 
+## Crew story rows: not yet
+
+`DT_CrewCast`, `DT_CrewScenes`, `DT_CrewLines` and `DT_CrewNames` start with Update 2, so they have no Unreal row structs yet and version one doesn't import them. Until then their columns are explained in [`Story/README.md`](Story/README.md#what-the-crew-says).
+
 ## Radio rows: not yet
 
 `DT_RadioItems` and `DT_RadioLines` belong to demo version 5's radio, so they have no Unreal row structs yet and version one doesn't import them. Until then every column is explained in [`Radio/README.md`](Radio/README.md), and `Tools/check-data.py` holds their types and limits. The demo's radio lines are in `DT_Barks`, which already has its struct.

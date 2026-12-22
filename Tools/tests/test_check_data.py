@@ -1125,6 +1125,33 @@ class NamesAndSigns(Workshop):
         self.assert_says("Data/World/DT_Places.csv", "Row BankMachine: ", "has no sign in DT_Signs", count=1)
 
 
+class TwoPeopleOneName(Workshop):
+    """Nobody in town shares a name with somebody else by accident."""
+    CAUGHT = "Story/DT_CaughtCast.csv"
+
+    def test_the_first_name_of_a_regular(self):
+        self.set_cell(self.CAUGHT, "CellQuiet", "DisplayName", "Walt")
+        self.assert_says("Row CellQuiet, column DisplayName", "Walt shares a name with Walt Amory", "Give one of them another name", count=1)
+
+    def test_the_surname_of_a_rival(self):
+        self.set_cell(self.CAUGHT, "HiredLawyer", "DisplayName", "Mr. Vail")
+        self.assert_says("Row HiredLawyer, column DisplayName", "Mr. Vail shares a name with Gretchen Vail", count=1)
+
+    def test_somebody_who_is_only_in_the_town_guide(self):
+        (self.root / "docs/world").mkdir()
+        shutil.copy(REPO / "docs/world/town-guide.md", self.root / "docs/world")
+        self.set_cell(self.CAUGHT, "Judge", "DisplayName", "Judge Ostrander")
+        self.assert_says("Row Judge, column DisplayName", "Gil Ostrander (docs/world/town-guide.md)", count=1)
+
+    def test_a_first_name_for_a_later_hire(self):
+        self.set_cell(check_data.CREW_NAMES, "Rosa", "DisplayName", "Kai")
+        self.assert_says("Row Rosa, column DisplayName", "Kai shares a name with Kai", count=1)
+
+    def test_the_same_name_at_another_age_is_somebody_else(self):
+        self.set_cell(self.CAUGHT, "BookingClerk", "DisplayName", "Doreen")
+        self.assert_says("Row BookingClerk, column DisplayName", "Doreen shares a name with Doreen", count=1)
+
+
 class TheRadio(Workshop):
     """What may be on the news, when, and in whose words (docs/audio/radio.md)."""
 
