@@ -28,6 +28,7 @@
 #include "TestFramework.h"
 
 #include "Crafting/CraftModel.h"
+#include "Crafting/RecipeNotebook.h"
 #include "Economy/EconomyModel.h"
 #include "Gear/GearModel.h"
 #include "Growing/PlantModel.h"
@@ -410,6 +411,10 @@ namespace
 		// each harvest, their hands into the crafting, and sleep. Null plays the week without that code.
 		const NerveSim::FData* Nerve = nullptr;
 		NerveSim::FNerve StartingNerve;
+		// Keeps the recipe notebook as this demo version plays it, and works from it as soon as a
+		// recipe is mastered. 0 plays the week without that code.
+		int NotebookVersion = 0;
+		CraftSim::FNotebook StartingNotebook;
 
 		// The pocket scale's DT_GearWear row, as this demo version plays it: the scale drifts with
 		// the days it is used, and nobody calibrates it. Null plays the week without that code.
@@ -462,6 +467,8 @@ namespace
 		int LightRemarks = 0;
 		int HeavyRemarks = 0;
 		int Refused = 0;
+		int Grabs = 0;         // handfuls, pinches and crumbs on and off the scale
+		int BagsFromNotes = 0; // sealed from the notebook, with no weighing by hand
 		int ShortTrays = 0; // accepted orders the tray couldn't fill because an earlier bag from it came out heavy
 		bool bPaidRent = false;
 		FCents CashAfterRent = 0;
@@ -471,6 +478,8 @@ namespace
 		// Time
 		FDayLog Days[9];
 		FMinute AwakeTotal = 0;
+
+		CraftSim::FNotebook Notebook; // as the week leaves it
 
 		// Checks
 		std::vector<std::string> Problems; // anything two systems disagree on
@@ -673,6 +682,28 @@ namespace
 			{
 				CraftSim::AddPractice(Crafter, Recipe, W.CraftRules, Result);
 			}
+		}
+
+		// ---- The recipe notebook, beside the crafting
+
+		CraftSim::FRules NotebookRules() const
+		{
+			return CraftSim::NotebookInVersion(W.CraftRules, Options.NotebookVersion);
+		}
+
+		void Noted(const char* RecipeRow, const CraftSim::FCraftResult& AsTheySawIt)
+		{
+			if (Options.NotebookVersion > 0)
+			{
+				CraftSim::WriteDown(R.Notebook, NotebookRules(), RecipeRow, AsTheySawIt);
+			}
+		}
+
+		// Whether the player makes this one from their notes. They do as soon as they can.
+		bool WorksFromNotes(const char* RecipeRow, const CraftSim::FRecipe& Recipe, const CraftSim::FCraftContext& Context) const
+		{
+			return Options.NotebookVersion > 0
+				&& CraftSim::CheckCanRepeat(R.Notebook, NotebookRules(), RecipeRow, Recipe, Context) == CraftSim::ECraftCheck::Ok;
 		}
 
 		float PlantHeight() const
@@ -1070,8 +1101,16 @@ namespace
 				NerveSim::Feel(R.Nerve, *Options.Nerve, "Heat.Knock.Police", Now - 10);
 				R.ShakiestHands = std::min(R.ShakiestHands, CrafterNow().Steadiness);
 			}
-			const CraftSim::FCraftResult Trim = CraftSim::Craft(*W.Trim, W.CraftRules, CrafterNow(), &Clean, 1, 0.f);
+			CraftSim::FCraftContext Context;
+			Context.bKnowsRecipe = CraftSim::Knows({}, VersionOneLessons(), "Trim_Hand");
+			Context.bAtStation = true; // the table
+			Context.bHasTool = true;   // the scissors
+			Context.InputsOnHand[0] = 1.f; // the plant they're cutting
+			const CraftSim::FCraftResult Trim = WorksFromNotes("Trim_Hand", *W.Trim, Context)
+				? CraftSim::CraftFromNotes(R.Notebook, NotebookRules(), "Trim_Hand", *W.Trim, CrafterNow(), Context)
+				: CraftSim::Craft(*W.Trim, W.CraftRules, CrafterNow(), &Clean, 1, 0.f);
 			Crafted("Trim_Hand", *W.Trim, Trim, Now);
+			Noted("Trim_Hand", Trim);
 			FTray Tray;
 			if (!PlantSim::Harvest(Plant, *W.Strain, *W.PlantRules, Trim.Finish, Tray.Batch))
 			{
@@ -1193,8 +1232,8 @@ namespace
 		{
 			const PlantSim::FBatch& Batch = Trays[static_cast<size_t>(Tray)].Batch;
 			const CraftSim::FRules& Rules = W.CraftRules;
-			const auto Add = [&](CraftSim::EGrab Grab) { LogGrab(Grab, true, CraftSim::AddToPan(Pan, Batch, Rules, Grab, Hands), Tray); };
-			const auto Take = [&](CraftSim::EGrab Grab) { LogGrab(Grab, false, CraftSim::TakeFromPan(Pan, Rules, Grab, Hands), Tray); };
+			const auto Add = [&](CraftSim::EGrab Grab) { ++R.Grabs; LogGrab(Grab, true, CraftSim::AddToPan(Pan, Batch, Rules, Grab, Hands), Tray); };
+			const auto Take = [&](CraftSim::EGrab Grab) { ++R.Grabs; LogGrab(Grab, false, CraftSim::TakeFromPan(Pan, Rules, Grab, Hands), Tray); };
 			const float Step = W.ScaleStepGrams;
 			for (int Taps = 1; Taps <= 200; ++Taps)
 			{
@@ -1269,7 +1308,15 @@ namespace
 				GearSim::UseOn(PocketScale, *Options.ScaleWear, EconomySim::DayOf(Now));
 			}
 			CraftSim::FPan Pan;
-			if (WeighOut(Pan, Job.Tray, Job.Grams) < 0)
+			const bool bFromNotes = WorksFromNotes("Bag_Zip", *W.Bag, Context);
+			CraftSim::FCraftResult Practice;
+			if (bFromNotes)
+			{
+				Practice = CraftSim::CraftFromNotes(R.Notebook, NotebookRules(), "Bag_Zip", *W.Bag, CrafterNow(), Context, 1.f, ScaleDrift());
+				Pan.TrueGrams = Practice.Steps[0].Value;
+				R.BagsFromNotes += 1;
+			}
+			else if (WeighOut(Pan, Job.Tray, Job.Grams) < 0)
 			{
 				Problem("the scale could never be brought to " + SimTest::Num(Job.Grams) + " g");
 			}
@@ -1280,8 +1327,12 @@ namespace
 				Problem("sealing a bag failed");
 				return 0;
 			}
-			const CraftSim::FCraftResult Practice = CraftSim::Craft(*W.Bag, W.CraftRules, CrafterNow(), &OnPan, 1, Job.Grams);
+			if (!bFromNotes)
+			{
+				Practice = CraftSim::Craft(*W.Bag, W.CraftRules, CrafterNow(), &OnPan, 1, Job.Grams);
+			}
 			Crafted("Bag_Zip", *W.Bag, Practice, Now);
+			Noted("Bag_Zip", bFromNotes ? Practice : CraftSim::Craft(*W.Bag, W.CraftRules, CrafterNow(), &Held.Bag.ShownGrams, 1, Job.Grams));
 			BaggiesLeft -= 1;
 			Tray.Promised = std::max(0.f, Tray.Promised - Job.Grams);
 			Held.OrderId = Job.OrderId;
@@ -1710,6 +1761,7 @@ namespace
 		BaggiesLeft = W.Baggies;
 		R.Skills = Options.StartingSkills;
 		R.Nerve = Options.StartingNerve;
+		R.Notebook = Options.StartingNotebook;
 		Hands = CraftSim::SeededRandom(static_cast<std::uint32_t>(Seed * 2654435761u));
 		TrimHands = CraftSim::SeededRandom(static_cast<std::uint32_t>(Seed * 40503u + 17u));
 		EconomySim::FEvents Start;
@@ -1898,6 +1950,27 @@ namespace
 	bool SameSkills(const SkillSim::FSkills& A, const SkillSim::FSkills& B)
 	{
 		return std::memcmp(&A, &B, sizeof(A)) == 0;
+	}
+
+	// A notebook in which everything is mastered and usually comes out rough, so using it would show.
+	CraftSim::FNotebook FullNotebook()
+	{
+		CraftSim::FNotebook Book;
+		for (const char* Recipe : { "Trim_Hand", "Bag_Zip" })
+		{
+			CraftSim::FNote Note;
+			Note.Recipe = Recipe;
+			Note.ByHand = Note.Good = 1000;
+			Note.Best = 1.f;
+			Note.Usual = 0.6f;
+			Book.push_back(Note);
+		}
+		return Book;
+	}
+
+	bool SameNotebook(const CraftSim::FNotebook& A, const CraftSim::FNotebook& B)
+	{
+		return A == B;
 	}
 
 	// The same players, but asking a dollar over and meeting in the middle: every price goes through a haggle.
@@ -2402,6 +2475,109 @@ SIM_TEST("week playthrough: from demo version 4 a careful player's first week ha
 	EXPECT_TRUE(LightWhenTrue == 0, "on a true scale a careful player never seals a light bag");
 	EXPECT_GT(Light, 0, "on a drifting one some are, though every one read exact");
 	std::printf("    in a careful player's first week %d of %d bags are light, and nobody has said so yet\n", Light, Bags);
+}
+
+SIM_TEST("week playthrough: with the notebook attached, demo versions 1, 2 and 3 play the very same week as a game without it")
+{
+	for (int Version = 1; Version <= 3; ++Version)
+	{
+		for (const FStyle* Style : AllStyles)
+		{
+			for (std::uint64_t Seed = 1; Seed <= 20; ++Seed)
+			{
+				FRunOptions Without;
+				Without.bDiary = true;
+				const FWeekResult Plain = PlayWeek(*Style, Seed, Without);
+				// A new player, and one whose save somehow holds a book with everything mastered.
+				for (const CraftSim::FNotebook& Start : { CraftSim::FNotebook(), FullNotebook() })
+				{
+					FRunOptions With = Without;
+					With.NotebookVersion = Version;
+					With.StartingNotebook = Start;
+					const FWeekResult Week = PlayWeek(*Style, Seed, With);
+					const std::string Who = "demo version " + std::to_string(Version) + ", " + Style->Name + " seed " + std::to_string(Seed);
+					std::string Why;
+					EXPECT_TRUE(SameWeek(Plain, Week, Why), Who + ": " + Why);
+					EXPECT_TRUE(SameNotebook(Week.Notebook, Start), Who + ": a whole week writes nothing down");
+				}
+			}
+		}
+	}
+}
+
+SIM_TEST("week playthrough: in demo version 4 the second week is mostly bagged from the first week's notes: less weighing, a crumb more a bag, and no customer minds")
+{
+	int Bags = 0;
+	int FromNotes = 0;
+	int GrabsByHand = 0;
+	int GrabsWithNotes = 0;
+	double GramsByHand = 0.0;
+	double GramsWithNotes = 0.0;
+	int Weeks = 0;
+	for (std::uint64_t Seed = 1; Seed <= 20; ++Seed)
+	{
+		const std::string Who = "careful seed " + std::to_string(Seed);
+		FRunOptions Options;
+		Options.bDiary = true;
+		const FWeekResult ByHand = PlayWeek(Careful, Seed, Options);
+		Options.NotebookVersion = 4;
+		const FWeekResult First = PlayWeek(Careful, Seed, Options);
+		std::string Why;
+		EXPECT_TRUE(First.BagsFromNotes > 0 || SameWeek(ByHand, First, Why), Who + ": until something is mastered, taking notes changes nothing: " + Why);
+
+		Options.StartingNotebook = First.Notebook;
+		const FWeekResult Second = PlayWeek(Careful, Seed, Options);
+		for (const std::string& Problem : Second.Problems)
+		{
+			EXPECT_TRUE(false, Problem);
+		}
+		const CraftSim::FNote* Page = CraftSim::FindNote(Second.Notebook, "Bag_Zip");
+		const int Sealed = Second.ExactBags + Second.LightBags + Second.HeavyBags;
+		EXPECT_TRUE(Page != nullptr && Page->FromNotes == First.BagsFromNotes + Second.BagsFromNotes, Who + ": every one of them is on the page");
+		EXPECT_GE(Second.BagsFromNotes, Sealed - 2, Who + ": at most two more by hand");
+		EXPECT_TRUE(Second.LightRemarks == 0 && Second.HeavyRemarks == 0 && Second.Refused == 0, Who + ": nobody says a word");
+		EXPECT_TRUE(Second.Sales == ByHand.Sales, Who + ": and nobody goes without");
+		Bags += Sealed;
+		FromNotes += Second.BagsFromNotes;
+		GrabsByHand += ByHand.Grabs;
+		GrabsWithNotes += Second.Grabs;
+		GramsByHand += static_cast<double>(ByHand.GramsSold) / ByHand.Sales;
+		GramsWithNotes += static_cast<double>(Second.GramsSold) / Second.Sales;
+		++Weeks;
+	}
+	EXPECT_LT(GrabsWithNotes, GrabsByHand / 2, "less than half the weighing");
+	EXPECT_GT(GramsWithNotes, GramsByHand, "for a crumb more in each bag");
+	std::printf("    %d of %d bags from the notes; %d grabs at the scale instead of %d; %.2f g a sale instead of %.2f\n",
+		FromNotes, Bags, GrabsWithNotes, GrabsByHand, GramsWithNotes / Weeks, GramsByHand / Weeks);
+}
+
+SIM_TEST("week playthrough: in demo version 4 a scale that drifts fools the notebook too: every bag read exact, so that's what the page says")
+{
+	const SimTest::FGearData Gear = SimTest::LoadGearData(Root() + "/Data");
+	const GearSim::FWear Wear = Gear.In("Scale_Pocket", 4);
+	int Light = 0;
+	int FromNotes = 0;
+	for (std::uint64_t Seed = 1; Seed <= 10; ++Seed)
+	{
+		const std::string Who = "careful seed " + std::to_string(Seed);
+		FRunOptions Options;
+		Options.NotebookVersion = 4;
+		Options.ScaleWear = &Wear;
+		const FWeekResult First = PlayWeek(Careful, Seed, Options);
+		const CraftSim::FNote* Page = CraftSim::FindNote(First.Notebook, "Bag_Zip");
+		EXPECT_TRUE(Page != nullptr && Page->Good == Page->ByHand && Page->Usual == 1.f, Who + ": every bag by hand looked perfect, so each one counts toward mastery");
+		Light += First.LightBags;
+
+		Options.StartingNotebook = First.Notebook;
+		const FWeekResult Second = PlayWeek(Careful, Seed, Options);
+		for (const std::string& Problem : Second.Problems)
+		{
+			EXPECT_TRUE(false, Problem);
+		}
+		FromNotes += Second.BagsFromNotes;
+	}
+	EXPECT_GT(Light, 0, "though some of them were light");
+	EXPECT_GT(FromNotes, 0, "and the second week is bagged from those notes");
 }
 
 SIM_TEST("week playthrough: version one stays free of heat all week; a preview of what version 2's heat rows would make of it")
