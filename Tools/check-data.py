@@ -37,15 +37,16 @@ import math
 import re
 import subprocess
 import sys
+import unicodedata
 from pathlib import Path
 from typing import NamedTuple
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "Data"
 
-ROW_NAME = re.compile(r"^[A-Za-z][A-Za-z0-9_]*$")
-NUMBER = re.compile(r"^-?\d+(\.\d+)?$")
-WHOLE = re.compile(r"^-?\d+$")
+ROW_NAME = re.compile(r"^[A-Za-z][A-Za-z0-9_]*\Z")
+NUMBER = re.compile(r"^-?\d+(\.\d+)?$", re.ASCII)     # Unreal reads 0 to 9 and no other alphabet's digits
+WHOLE = re.compile(r"^-?\d+$", re.ASCII)
 
 # The kinds a column in TABLES can be. cell_problem() checks a cell against its kind and says what to put instead.
 #   ("int", lo, hi)         whole number in [lo, hi]
@@ -230,6 +231,12 @@ TRAIT_EFFECTS = [
     "None", "NerveGain", "WitnessMemory", "WakeHourShift", "StartingDebtUSD", "TalkRisk",
     "LifestyleHeat", "StartingArrests",
 ]
+# The milestones the skills look up by name (MilestoneRow in SkillModel.h).
+MILESTONES_READ = ["Hort_Thirst", "Hort_Yield", "Hort_Trouble", "Hort_RipeByEye", "Hort_Master", "Eng_Load",
+                   "Charm_Haggle", "Charm_Referral", "Charm_Master"]
+# Everything an arrest can take (EHolding in Carryover.h).
+HOLDINGS = ["Skills", "Unlocks", "Contacts", "Regulars", "Standing", "DirtyCash", "SecureStash", "CleanMoney",
+            "Product", "RoomsAndGear", "Vehicles", "Crew", "Fronts", "Turf", "Record", "OpenCases"]
 OUTCOMES = ["Warning", "Raid", "Bail", "Jail", "Prison", "NewName", "Season", "NextRun"]
 # The people outside the door (Data/Hallway, docs/people-at-the-door.md). The words the
 # hallway model acts on, in the same order as Plugins/FeloniousSim/Source/FeloniousSim/
@@ -1273,6 +1280,7 @@ PLANT_STRAINS = "Growing/DT_PlantStrains.csv"
 PLANT_RULES = "Growing/DT_PlantRules.csv"
 CRAFT_RULES = "Crafting/DT_CraftRules.csv"
 STASH_RULES = "Crafting/DT_StashRules.csv"
+STASH_SPOT = "Stash_Floorboard"     # the row of DT_Equipment the stash model reads
 QUALITY_WEIGHTS = ["WeightPotency", "WeightAroma", "WeightLook", "WeightSmoothness", "WeightSafety", "WeightConsistency"]
 
 # The character creator's tables (Data/Character/README.md). Their colors, asset
@@ -2411,6 +2419,17 @@ NEEDED = {
     "Growing/DT_Equipment.csv": dict.fromkeys(["ClosetSpot", "Lamp_GC75", "Pot_11L", "Soil_50L", "WateringCan", "ChainLock"], STARTER_GEAR),
 }
 
+# Rows the code looks up by name, for versions after the first, and what plays by them. Like the ones above, nothing in the
+# tables points at them.
+LOOKED_UP = {
+    "Law/DT_CaseRules.csv": {"Stage3": "the case file plays by it in stage 3", "Update2": "the case file plays by it once there is a crew"},
+    "Money/DT_MoneyRules.csv": {"Standard": "money washing plays by it"},
+    "Progression/DT_SkillRules.csv": {"Arcade": "it's the preset with faster practice", "Hardcore": "it's the preset with rust"},
+    "Progression/DT_SkillMilestones.csv": dict.fromkeys(MILESTONES_READ, "the skills look it up to know what you can do"),
+    "Road/DT_RoadRules.csv": {"Update1": "the dog and the checkpoint arrive with it in Update 1"},
+    "World/DT_TravelModes.csv": {"Walk": "you can always go on foot"},
+}
+
 # Columns that go up in order on every row, and why. The last step can be a number.
 CLIMBS = {
     "Core/DT_GameRules.csv": [
@@ -2450,6 +2469,10 @@ CLIMBS = {
     "Law/DT_CaseRules.csv": [
         ("SourceCountsFrom <= OpenCaseAt", "One source alone can open a case, so it has to count by then."),
     ],
+    "Road/DT_RoadRules.csv": [
+        ("DogLimitGrams <= SmellLimitGrams", "A dog's nose is better than an officer's."),
+        ("TagWarnDays < TagRenewDays", "The warning comes before the tag runs out."),
+    ],
     "Hallway/DT_HallRoutines.csv": [
         ("FromHour < ToHour", "A routine starts and ends on the same day."),
     ],
@@ -2469,6 +2492,7 @@ LETTER_FOR_DIGIT = re.compile(r"\d[OolI](?![A-Za-z])|(?<![A-Za-z])[OolI]\d")
 TYPED_NUMBER = re.compile(r"^\s*(?:[$€£]\s*)?([-+]?)\s*(?:[$€£]\s*)?((?=[.,]?\d)[\d.,' ]*?)\s*(%|[A-Za-z$€£/ ]{0,20})\s*$")
 ASSET_PATH = re.compile(r"^/Game/FeloniousActivity/(?:[A-Za-z0-9_]+/)+([A-Za-z0-9_]+)\.([A-Za-z0-9_]+)$")
 COUNTS = {1: "one", 2: "two", 3: "three"}
+WRONG_LETTERS = re.compile("[\u00c2\u00c3][\u0080-\u00bf\u0152-\u0192\u02c6-\u02dc\u2013-\u203a\u20ac\u2122]|\u00e2\u20ac|\ufffd")   # é read as Ã©
 GIT_CONFLICT = re.compile(r"^<{7} ", re.M)
 CLOCK = re.compile(r"^\s*(\d{1,2}):([0-5]\d)\s*$")
 POWER_OF_TEN = re.compile(r"^\s*[-+]?\d+(\.\d+)?[eE][-+]?\d{1,2}\s*$")
@@ -2673,7 +2697,27 @@ def read_table(path, relative=None):
                 wrong(cell, stray, f"Row {name}, column {column}")
         table.rows[name] = dict(zip(header, (cell.text for cell in line.cells)))
         table.places[name] = {**dict(zip(header, line.cells)), "": start}
+    if not lines[1:]:
+        table.unread = True     # everything that points at it would seem wrong too
+        wrong(top, f"has its column names and no rows, so the game would find nothing in it. Bring the rows back. {SEE_CHANGES}")
     return table
+
+
+def strange_letters(value):
+    """Characters that nobody can see or that lost their meaning: the game reads or shows them all the same. None if there are none."""
+    if WRONG_LETTERS.search(value):
+        try:
+            meant = f"Put {value.encode('cp1252').decode('utf-8')}."
+        except UnicodeError:
+            meant = "Type the strange letters again."
+        return f'"{value}" was saved in the wrong character set once, and some letters turned into others. {meant}'
+    hidden = [letter for letter in value if letter != "\n" and unicodedata.category(letter) in ("Cc", "Cf", "Co", "Cn")]
+    if not hidden:
+        return None
+    clean = "".join(" " if letter == "\t" else "" if letter in hidden else letter for letter in value).strip()
+    before = value[:value.index(hidden[0])].split()
+    return (f"has a character nobody can see{f' after {before[-1]}' if before else ' at the start'} (U+{ord(hidden[0]):04X}), and the game would "
+            f"read it. {f'Put {clean}.' if clean and len(clean) <= 40 else 'Type that part again.'}")
 
 
 def stray_quote(cell):
@@ -2956,6 +3000,9 @@ def cell_problem(kind, value, row=None, tables=None):
     """What's wrong with a cell and what to put instead, or None. Links need the row and every table; without them only
     the way the name is written is checked."""
     tag = kind[0]
+    strange = strange_letters(value)
+    if strange:
+        return strange
     if tag == "maybe":
         if value.strip() == "None":
             return "is None. Leave the cell empty when there isn't one."
@@ -3530,7 +3577,11 @@ def check_learning(rows_of):
 
 def check_stash(rows_of):
     """Design rules for hiding spots: their rows in DT_Equipment, and what fits in them in DT_StashRules."""
-    spots = {name: row for name, row in (rows_of("Growing/DT_Equipment.csv") or {}).items() if row["Effect"] == "Concealment"}
+    equipment = rows_of("Growing/DT_Equipment.csv") or {}
+    if equipment.get(STASH_SPOT, {}).get("Effect", "Concealment") != "Concealment":
+        problem(f"Data/Growing/DT_Equipment.csv, row {STASH_SPOT}, Effect",
+                f"is {equipment[STASH_SPOT]['Effect']}, and the stash model reads how well this spot hides things from it. Put Concealment.")
+    spots = {name: row for name, row in equipment.items() if row["Effect"] == "Concealment"}
     for name, row in spots.items():
         where = f"Data/Growing/DT_Equipment.csv, row {name}"
         best = num(row, "EffectAmount")
@@ -4016,11 +4067,15 @@ def check_progression(rows_of):
             problem(spot("DT_Pacing", name), "FirstThousandMinHours must be below FirstThousandMaxHours.")
 
     # Getting caught takes holdings, never skills (#215); the secure stash survives arrest (#116).
+    for name in HOLDINGS:
+        if carryover and name not in carryover:
+            problem(f"{folder}DT_CaughtCarryover.csv", f"needs a row named {name}: an arrest has to know what becomes of it.")
+    for name in carryover:
+        if name not in HOLDINGS:
+            problem(spot("DT_CaughtCarryover", name), "is not something an arrest knows how to take. A new one needs code: ask Claude.")
     for name, outcomes in (("Skills", OUTCOMES[:6]), ("SecureStash", OUTCOMES[:6])):
         row = carryover.get(name)
-        if carryover and row is None:
-            problem(f"{folder}DT_CaughtCarryover.csv", f"needs a row named {name}.")
-        elif row is not None:
+        if row is not None:
             for outcome in outcomes:
                 if num(row, outcome) != 100:
                     problem(spot("DT_CaughtCarryover", name), f"{outcome} must keep 100: "
@@ -4089,6 +4144,10 @@ def check_money(game_rules, money_rules, laws, fronts):
         if (place, "Structuring") in in_force and (place, "CashDepositReport") not in in_force:
             problem(f"{rules_where}, row {name}",
                     f"Structuring is in force in {place} but CashDepositReport isn't, so there is no limit to split deposits under.")
+    for (place, rule), name in in_force.items():
+        if rule == "CashDepositReport" and (place, "Structuring") in in_force and not num(laws[name], "AmountUSD"):
+            problem(f"{laws_where}, row {name}, AmountUSD", f"is 0, and Structuring is in force in {place}: it catches deposits split to stay "
+                                                            "under this amount. Put a number above 0.")
     if fronts:
         where = "Data/Money/DT_FrontTypes.csv"
         for name, row in fronts.items():
@@ -4416,6 +4475,13 @@ def check_crew(rows_of):
 
     if rules is not None and "Update2" not in rules:
         problem(f"{folder}DT_CrewRules.csv", "needs a row named Update2: the crew switches on with it in Update 2.")
+    top = num((rows_of("Progression/DT_SkillRules.csv") or {}).get("Standard", {}), "MaxSkillLevel")
+    for name, row in (rules or {}).items():
+        care = num(row, "CarePerLevelPercent")
+        if top and care and care * top > 100:
+            problem(f"{folder}DT_CrewRules.csv, row {name}, CarePerLevelPercent",
+                    f"{care:g} a level makes {care * top:g} at the top skill level ({top:g}, MaxSkillLevel in DT_SkillRules), and nobody can be "
+                    "more than 100 percent careful. Lower one of the two.")
 
 
 def check_road(rows_of):
@@ -4448,6 +4514,16 @@ def check_road(rows_of):
         if None not in dog and any(dog) and not all(dog):
             problem(f"{folder}DT_RoadRules.csv, row {name}",
                     "DogLimitGrams, DogChance and DogMinutes go together: all 0 without dogs, all above 0 with them.")
+
+    # What has to be there from the first day on the road: the first of the rules rows.
+    first = min((row["Release"] for row in (rules or {}).values() if row.get("Release") in order), key=order.get, default=None)
+
+    def from_the_start(row):
+        return first is None or order.get(row.get("Release"), 0) <= order[first]
+
+    if places and not from_the_start(places.get("OnYou", {})):
+        problem(f"{folder}DT_CarryPlaces.csv, row OnYou, Release",
+                f"is {places['OnYou']['Release']}, and the road starts in {first}: you have pockets from the first day. Put {first}.")
 
     for table, names, rows, what in (("DT_CarryPlaces", ROAD_PLACES, places, "place to carry things"),
                                      ("DT_StopReasons", ROAD_REASONS, reasons, "reason to be stopped")):
@@ -4486,12 +4562,13 @@ def check_road(rows_of):
     if answers is not None:
         if len(answers) > MAX_STOP_ANSWERS:
             problem(where, f"has {len(answers)} rows; the road model holds {MAX_STOP_ANSWERS}. Ask Claude to raise MaxAnswers.")
-        anyone = {(row.get("Question"), row.get("Effect")) for row in answers.values() if row.get("NeedsSkill") == "None"}
+        anyone = {(row.get("Question"), row.get("Effect")) for row in answers.values()
+                  if row.get("NeedsSkill") == "None" and from_the_start(row)}
         for question in ROAD_QUESTIONS:
             if question not in {asked for asked, _ in anyone}:
-                problem(where, f"has no answer to {question} that anyone can give, so the player would be stuck.")
+                problem(where, f"has no answer to {question} that anyone can give from {first} on, so the player would be stuck.")
         if ("Look", "Refuses") not in anyone:
-            problem(where, "has no way for anyone to refuse a search. \"No\" is always allowed.")
+            problem(where, f"has no way for anyone to refuse a search from {first} on. \"No\" is always allowed.")
         for name, row in answers.items():
             spot = f"{where}, row {name}"
             if (row.get("Question") == "Look") != (row.get("Effect") in ("Consents", "Refuses")):
@@ -4505,6 +4582,12 @@ def check_road(rows_of):
                                              and mark.get("Effect") == "DialogueOption" for mark in milestones.values()):
                 problem(spot, f"no row of DT_SkillMilestones tells the player that {skill} {row.get('NeedsLevel')} opens an "
                               "answer (Effect DialogueOption).")
+
+    used = {"Walk", *(row.get("TravelMode") for row in (vehicles or {}).values())}
+    for name, mode in modes.items():
+        if name in used and not num(mode, "CarryLiters"):
+            problem(f"Data/World/DT_TravelModes.csv, row {name}, CarryLiters",
+                    "is 0, and you carry things yourself this way, so it needs room. Put how many liters fit.")
 
     where = f"{folder}DT_Vehicles.csv"
     if vehicles is not None:
@@ -5195,8 +5278,8 @@ def check_custody(rows_of):
 
 def main():
     if not DATA.is_dir():
-        print("No Data/ folder, nothing to check.")
-        return 0
+        print(f"  ✗ The Data folder is missing, with every table in it. {BRING_BACK}")
+        return 1
     tables = read_tables()
     before = last_commit(tables)
     said = check_names(tables, before)
@@ -5231,6 +5314,11 @@ def check_rules(tables):
 
     def rows_of(relative):
         return tables[relative].rows if relative in tables else None
+
+    for relative, needed in LOOKED_UP.items():
+        for name, why in needed.items():
+            if relative in tables and name not in tables[relative].rows:
+                problem(f"Data/{relative}", f"needs a row named {name}: {why}.")
 
     rules = rows_of("Core/DT_GameRules.csv")
     customers = rows_of("Economy/DT_Customers.csv")
