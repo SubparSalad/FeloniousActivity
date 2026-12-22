@@ -225,7 +225,7 @@ namespace LongGame
 		double Fresh[EconomySim::GradeCount] = {}; // grams ready to sell, by grade
 		double Promised = 0.0;                     // grams for orders taken today
 		std::vector<int> DoorOrders;
-		std::vector<int> CarOrders;
+		std::vector<int> RunOrders;
 		std::vector<int> CrewOrders;
 		std::vector<double> BlockSales;            // a fading two weeks of sales, by block
 		std::vector<int> BlockKnownSince;
@@ -368,7 +368,7 @@ namespace LongGame
 			AdvanceCrew(Now);
 			if (Hour == 18 && !Inside())
 			{
-				DeliverByCar();
+				Deliver();
 			}
 			if (Inside() && !Economy.Bills.empty())
 			{
@@ -405,7 +405,7 @@ namespace LongGame
 				Result.DaysFree += 1.0;
 			}
 			DoorOrders.clear();
-			CarOrders.clear();
+			RunOrders.clear();
 			CrewOrders.clear();
 			Promised = 0.0;
 			SkillSim::AdvanceTo(Skills, World.Skills.Data, At(Day, 0));
@@ -921,7 +921,7 @@ namespace LongGame
 				AddSlots(First, std::min(First.Room, Want));
 				Have = First.Slots;
 			}
-			if (Car == 0 && Customers() >= 8 && (NoHands >= NoStock || Sites[House].bOpen) && Economy.Cash >= World.CarPrice + Reserve())
+			if (Car == 0 && Customers() >= 8 && First.Slots >= std::min(First.Room, Want) && Economy.Cash >= World.CarPrice + Reserve())
 			{
 				Spend(OutCar, World.CarPrice);
 				RoadSim::AddVehicle(Road, World.Road.Data, Player, World.Road.VehicleRow("Sedan_Private"), Car);
@@ -1307,7 +1307,9 @@ namespace LongGame
 
 		bool Quiet() const { return Day <= QuietUntil; } // fewer callers, and nobody new, until talk dies down
 		double DoorRoom() const { return Quiet() ? std::max(2.0, std::floor(Style.Get("DoorPerDay") / 2.0)) : Style.Get("DoorPerDay"); }
-		double CarRoom() const { return Car == 0 ? 0.0 : std::min(12.0, Style.Get("WorkHours")); }
+		// Doors on the evening's run: by car, or on foot before there is one. Someone who hears police are
+		// asking about them doesn't walk around with it in their backpack.
+		double RunRoom() const { return std::min(Car != 0 ? 12.0 : (Quiet() ? 0.0 : World.Get("FootDoors")), Style.Get("WorkHours")); }
 		double CrewRoom() const { return 0.7 * 10.0 * Working(CrewSim::ERole::Runner); } // five days in seven
 
 		void HandleEconomy(const EconomySim::FEvents& First)
@@ -1340,14 +1342,14 @@ namespace LongGame
 				}
 				const double Grams = static_cast<double>(Setup.PackageSizes[static_cast<size_t>(Event.Package)].Grams);
 				const double Taken = static_cast<double>(DoorOrders.size());
-				bool bTake = Taken < DoorRoom() + CarRoom() + CrewRoom() && Stock() - Promised >= Grams;
+				bool bTake = Taken < DoorRoom() + RunRoom() + CrewRoom() && Stock() - Promised >= Grams;
 				if (Event.Customer == World.Undercover)
 				{
 					bTake = bTake && !Quiet() && !bLearned && Dice.Roll(Style.Get("Undercover"));
 				}
 				Result.Orders += 1.0;
 				Result.Declined += bTake ? 0.0 : 1.0;
-				const bool bHands = Taken < DoorRoom() + CarRoom() + CrewRoom();
+				const bool bHands = Taken < DoorRoom() + RunRoom() + CrewRoom();
 				if (!bTake)
 				{
 					(bHands ? NoStock : NoHands) += 1.0;
@@ -1408,18 +1410,29 @@ namespace LongGame
 			}
 		}
 
-		// At 6 the evening's orders are shared out: the car first, then your door, then runners.
+		// At 6 the evening's orders are shared out: your run first, then your door, then runners.
 		void SplitOrders()
 		{
-			const std::vector<int> Taken = DoorOrders;
+			std::vector<int> Taken = DoorOrders;
+			if (Car == 0)
+			{
+				// On foot you bring the ones who live near, and the rest come to you.
+				const auto Far = [this](int Id)
+				{
+					const EconomySim::FOrder* Order = EconomySim::FindOrder(Economy, Id);
+					const size_t Block = Order == nullptr ? 0 : static_cast<size_t>(World.CustomerBlock[static_cast<size_t>(Order->Customer)]);
+					return Meters(0, Block);
+				};
+				std::stable_sort(Taken.begin(), Taken.end(), [&Far](int A, int B) { return Far(A) < Far(B); });
+			}
 			DoorOrders.clear();
-			const size_t ByCar = Inside() ? 0 : static_cast<size_t>(CarRoom());
+			const size_t ByRun = Inside() ? 0 : static_cast<size_t>(RunRoom());
 			const size_t ByDoor = Inside() ? 0 : static_cast<size_t>(DoorRoom());
 			for (const int Order : Taken)
 			{
-				if (CarOrders.size() < ByCar)
+				if (RunOrders.size() < ByRun)
 				{
-					CarOrders.push_back(Order);
+					RunOrders.push_back(Order);
 				}
 				else if (DoorOrders.size() < ByDoor)
 				{
@@ -1454,7 +1467,7 @@ namespace LongGame
 
 		void HandOver(const EconomySim::FEvent& Event, EconomySim::FEvents& Next)
 		{
-			const bool bCar = Drops(CarOrders, Event.OrderId);
+			const bool bCar = Drops(RunOrders, Event.OrderId);
 			const bool bDoor = !bCar && Drops(DoorOrders, Event.OrderId);
 			bool bRunner = false;
 			if (!bCar && !bDoor && RunnersCan >= 0.5)
@@ -1513,11 +1526,17 @@ namespace LongGame
 			}
 		}
 
-		// ----- the car: the road test's run, with this evening's orders
+		// ----- the run: the road test's, with this evening's orders, on foot until there is a car
 
-		void DeliverByCar()
+		// Along the streets from one block to another.
+		double Meters(size_t From, size_t To) const
 		{
-			if (Car == 0 || CarOrders.empty())
+			return std::fabs(World.Blocks[From].X - World.Blocks[To].X) + std::fabs(World.Blocks[From].Y - World.Blocks[To].Y) + 40.0;
+		}
+
+		void Deliver()
+		{
+			if (RunOrders.empty())
 			{
 				return;
 			}
@@ -1527,7 +1546,7 @@ namespace LongGame
 			RoadSim::AdvanceTo(Road, Data, At(Day, Hour), Events);
 			const bool bCareful = Style.Drives == "Careful" || bLearned;
 			const bool bCareless = Style.Drives == "Careless";
-			if (bCareful || (!bCareless && Dice.Roll(0.33)))
+			if (Car != 0 && (bCareful || (!bCareless && Dice.Roll(0.33))))
 			{
 				for (const EReason What : { EReason::ExpiredTag, EReason::BrokenTailLight, EReason::BrokenHeadlight })
 				{
@@ -1548,7 +1567,7 @@ namespace LongGame
 			};
 			std::vector<FCall> Calls;
 			double Carrying = 0.0;
-			for (const int Id : CarOrders)
+			for (const int Id : RunOrders)
 			{
 				if (const EconomySim::FOrder* Order = EconomySim::FindOrder(Economy, Id))
 				{
@@ -1562,9 +1581,9 @@ namespace LongGame
 			{
 				return;
 			}
-			const FVehicle* Driven = FindVehicle(Road, Car);
-			const float Speed = Data.Vehicles[Driven->Row].SpeedMps;
-			const EPlace Place = bCareful ? EPlace::Trunk : (bCareless ? EPlace::Loose : EPlace::Bag);
+			const FVehicle* Driven = FindVehicle(Road, Car); // none on foot
+			const float Speed = Driven != nullptr ? Data.Vehicles[Driven->Row].SpeedMps : Data.WalkSpeedMps;
+			const EPlace Place = Driven == nullptr ? EPlace::Bag : bCareful ? EPlace::Trunk : (bCareless ? EPlace::Loose : EPlace::Bag);
 			const FMinute Left = Road.Minute;
 			size_t Here = 0;
 			const double Each = Carrying / static_cast<double>(Calls.size());
@@ -1572,19 +1591,18 @@ namespace LongGame
 			std::vector<int> Kept;
 			while (!bArrested)
 			{
-				const auto Far = [&](size_t From, size_t To)
-				{
-					return std::fabs(World.Blocks[From].X - World.Blocks[To].X) + std::fabs(World.Blocks[From].Y - World.Blocks[To].Y) + 40.0;
-				};
-				const auto Next = std::min_element(Calls.begin(), Calls.end(), [&](const FCall& A, const FCall& B) { return Far(Here, A.Block) < Far(Here, B.Block); });
+				const auto Next = std::min_element(Calls.begin(), Calls.end(), [&](const FCall& A, const FCall& B) { return Meters(Here, A.Block) < Meters(Here, B.Block); });
 				const bool bHomeward = Next == Calls.end();
 				const size_t From = Here;
 				Here = bHomeward ? 0 : Next->Block;
-				const double Meters = Far(From, Here);
-				Drive(Road, Data, Player, Car, static_cast<float>(Meters), Events);
-				const double Seconds = Meters / static_cast<double>(Speed) + 12.0;
+				const double Leg = Meters(From, Here);
+				if (Driven != nullptr)
+				{
+					Drive(Road, Data, Player, Car, static_cast<float>(Leg), Events);
+				}
+				const double Seconds = Leg / static_cast<double>(Speed) + 12.0;
 				RoadSim::AdvanceTo(Road, Data, Road.Minute + std::llround(Seconds * static_cast<double>(Data.Rules.MinutesPerRealSecond)), Events);
-				const float Looks = PatrolsMet(Data, (World.Blocks[From].Patrols + World.Blocks[Here].Patrols) / 2.f, static_cast<float>(Meters), Speed);
+				const float Looks = PatrolsMet(Data, (World.Blocks[From].Patrols + World.Blocks[Here].Patrols) / 2.f, static_cast<float>(Leg), Speed);
 				FSeen Seen;
 				Seen.Vehicle = Car;
 				Seen.bLightsOn = bCareful || !Dice.Roll(bCareless ? 0.25 : 0.1);
@@ -1616,7 +1634,7 @@ namespace LongGame
 			}
 			const FRunEnd Run = ComeHome(Road, Data, Player, false);
 			Minutes -= static_cast<double>(Road.Minute - Left);
-			if (Run.bClean)
+			if (Run.bClean && Run.bDrove)
 			{
 				SkillSim::PracticeEvent(Skills, World.Skills.Data, CleanRunPractice, Economy.Minute, Practices);
 			}
@@ -1625,7 +1643,7 @@ namespace LongGame
 				EArrival Missed = EArrival::Count;
 				CallOff(Road, Data, Call.Order, Missed);
 			}
-			CarOrders = Kept; // the selling code settles each one at the hour the customer named
+			RunOrders = Kept; // the selling code settles each one at the hour the customer named
 			if (bArrested)
 			{
 				++Result.RoadArrests;
