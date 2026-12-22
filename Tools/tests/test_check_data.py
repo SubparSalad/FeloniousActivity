@@ -540,6 +540,14 @@ class GearThatWears(Workshop):
         self.set_cell("Crafting/DT_Recipes.csv", "Repair_Timer", "Xp", "8")
         self.assert_says("Row Repair_Timer, column Xp", "Gear.Repaired", count=1)
 
+    def test_a_cleaning_that_gives_something_else_back(self):
+        self.set_cell("Crafting/DT_Recipes.csv", "Clean_TrimKit", "Input1", "Scale_Pocket")
+        self.assert_says("Row Clean_TrimKit, column Input1", "Put TrimKit", count=1)
+
+    def test_cleaning_practice_that_would_count_twice(self):
+        self.set_cell("Crafting/DT_Recipes.csv", "Clean_TrimKit", "Xp", "3")
+        self.assert_says("Row Clean_TrimKit, column Xp", "Gear.Repaired", count=1)
+
 
 class ThingsYouBuild(Workshop):
     """Something the player builds needs a recipe that makes it, and no shop sells it."""

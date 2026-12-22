@@ -3348,12 +3348,12 @@ def check_gear(equipment, wear, items, recipes):
             continue
         if num(wear[gear], "Version") > num(row, "Version"):
             problem(f"{spot}, Version", f"is {row['Version']}, and {gear} only wears out from version {wear[gear]['Version']}.")
-        if wear[gear]["Fails"] == "None":
-            continue        # cleaning a tool, which needs no parts and isn't the same as fixing one
         if row["Input1"] != gear or num(row, "Input1Amount") != 1:
-            problem(f"{spot}, Input1", f"a repair starts from the broken gear and gives the same piece back. Put {gear}, and 1 in Input1Amount.")
+            problem(f"{spot}, Input1", f"a repair or a clean starts from the worn gear and gives the same piece back. Put {gear}, and 1 in Input1Amount.")
         if num(row, "Xp"):
             problem(f"{spot}, Xp", "a repair's practice comes from the Gear.Repaired event (DT_SkillXp), so it would count twice. Put 0.")
+        if wear[gear]["Fails"] == "None":
+            continue        # cleaning it or fitting a new pad isn't meant to compete with buying new
         box = (items or {}).get(row["Input2"], {}).get("BoughtAs")
         uses = num(equipment.get(box, {}), "Uses")
         if uses:
