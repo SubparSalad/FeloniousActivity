@@ -1150,6 +1150,7 @@ TABLES = {
         "Release": RELEASE,
         "BailWeekDays": ("int", 1, 31),
         "AppointmentsPerDay": ("int", 1, 6),
+        "AppointmentHours": ("int", 1, 12),
         "FirstDayAppointments": ("int", 0, 6),
         "GuessAppointments": ("int", 0, 6),
         "SmallEventsPerWeek": ("int", 0, 6),

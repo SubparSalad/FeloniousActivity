@@ -2346,6 +2346,10 @@ struct FELONIOUSACTIVITY_API FCustodyRulesRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Custody")
 	int32 AppointmentsPerDay = 2;
 
+	/** In-game hours each one takes, there and back. The clock runs on, an hour at a time. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Custody")
+	int32 AppointmentHours = 2;
+
 	/** Appointments left on the day you get out. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Custody")
 	int32 FirstDayAppointments = 1;

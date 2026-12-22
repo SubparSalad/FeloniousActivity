@@ -90,6 +90,7 @@ class Tables:
         self.packages = read("Economy/DT_PackageSizes.csv")
         self.pacing = read("Progression/DT_Pacing.csv")
         self.equipment = read("Growing/DT_Equipment.csv")
+        self.game = read("Core/DT_GameRules.csv")["FullGame"]
 
     def here(self, row):
         """Is this row's release already in the game at this stage?"""
@@ -320,6 +321,22 @@ def main():
     out.append("")
     if play_hours(tables, week) > MAX_HOURS_AT_HOME:
         problems.append(f"the week on bail takes {play_hours(tables, week):.1f} real hours on the default clock; the promise is {MAX_HOURS_AT_HOME}.")
+
+    # An appointment takes hours off the day, but never the evening, and it never breaks a curfew by itself.
+    hours = number(tables.rules, "AppointmentHours")
+    away = hours * number(tables.rules, "AppointmentsPerDay")
+    daytime = number(tables.game, "VisitFirstHour") - number(tables.game, "WakeUpHour")
+    clock = next(row for row in tables.pacing.values() if row["bDefaultSolo"] == "True")
+    out.append(f"An appointment takes {hours:g} in-game hours, {hours * number(clock, 'RealMinutesPerGameDay') / 24:g} real minutes on the default clock. "
+               f"A full day of them takes {away:g} of the {daytime:g} hours between waking up and the first knock.")
+    out.append("")
+    if away * 2 > daytime:
+        problems.append(f"a full day of appointments takes {away:g} hours, more than half of the {daytime:g} between waking up and the first knock.")
+    curfew = number(later.conditions["Curfew"], "FromHour")
+    for name, row in later.conditions.items():
+        if number(row, "Appointments") and later.here(row) and number(row, "ToHour") + number(row, "Appointments") * hours > curfew:
+            problems.append(f"{name}: somebody who goes at the last minute is home at {number(row, 'ToHour') + number(row, 'Appointments') * hours:g}, "
+                            f"after the {curfew:g} o'clock curfew.")
 
     # 2. Money and time for a player with nothing.
     for stage in (tables, later):
