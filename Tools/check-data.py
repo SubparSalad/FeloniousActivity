@@ -3,45 +3,42 @@
 
 Unreal matches each CSV column to a property of the table's row struct by name,
 so a typo in a header, an empty number or a stray "$" makes an import fail or
-quietly load a zero. This script catches those mistakes, and a few design rules,
-while they are still easy to fix.
-
-What it checks:
-  1. Every CSV under Data/ reads as UTF-8, has a header, the same number of cells
-     on every row, and unique, non-empty row names (the first column).
-  2. The tables listed in TABLES below have exactly the expected columns, and
-     every cell holds the right kind of value: a whole number, a number, True or
-     False, or one of a fixed list of words.
-  3. Links between tables point at rows that exist, such as a customer's
-     UsualOrder naming a row in DT_PackageSizes, and no row points at a row that
-     only arrives in a later demo version.
-  4. Design rules, such as every customer being an adult (content rule 5), a
-     crafting step's perfect band sitting inside its window, or the character
-     creator's rules (Data/Character/README.md).
-
-Tables from other systems (for example Data/Story/ or the plant tables) get the
-general checks in step 1 only. The number columns of DT_CraftRules are checked by
-the simulation tests (bash Tools/test-sim.sh), the same way as the plant tables.
-The progression tables in Data/Progression get steps 2 to 4 here; their design rules
-are in check_progression below, and docs/progression.md explains them. The custody
-tables in Data/Custody are checked the same way, in check_custody
-(docs/after-the-arrest.md); Tools/caught.py plays them and checks their promises.
-So are the crew tables in Data/Crew, in check_crew (docs/crew.md), and the road
-tables in Data/Road, in check_road (docs/vehicles.md).
-The rival crews in Data/Rivals are checked in check_rivals (docs/rivals.md);
-Tools/turf.py plays them. The invented products in Data/Products are checked in
-check_products (docs/products.md); Tools/products.py plays them.
+quietly load a zero. This script finds those mistakes, says which file, row and
+column each one is in, and what to put instead.
 
 Run it from anywhere:  python3 Tools/check-data.py
 Tools/check-repo.sh runs it too, so GitHub checks every push.
+Data/README.md explains how to read what it prints.
+
+How it works, in this order:
+  1. Every file: is it there, saved as UTF-8 with commas, with the right column
+     names, the same number of cells on every line, and no row name used twice?
+  2. Every cell, against its column in TABLES: a number between two limits, True
+     or False, a word from a list, text, or the name of a row in another table
+     that is in the game by the time this row is. And the rows in NEEDED, which
+     version one can't do without.
+  3. The design rules, which compare cells with each other: the columns in CLIMBS
+     that go up in order, then the check_... functions, one for each folder. They
+     wait until steps 1 and 2 find nothing, because they need numbers to compare.
+  4. Cells that changed a lot since the last commit, or to or from 0. An extra zero
+     still fits its column, so this only asks about them and never fails.
+
+TABLES is the one list of every table and column. Tools/check-structs.py compares it
+with the C++ row structs and Tools/story.py reads the story tables through it, so a
+new table or column is added there and in its struct, and nowhere else.
+The simulation tests (bash Tools/test-sim.sh) read the word lists of the heat, case,
+crew, road, hallway and regulars models from this file and compare them with the C++.
 Only the Python standard library is used.
 """
 
 import csv
-import io
+import difflib
+import math
 import re
+import subprocess
 import sys
 from pathlib import Path
+from typing import NamedTuple
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "Data"
@@ -50,15 +47,30 @@ ROW_NAME = re.compile(r"^[A-Za-z][A-Za-z0-9_]*$")
 NUMBER = re.compile(r"^-?\d+(\.\d+)?$")
 WHOLE = re.compile(r"^-?\d+$")
 
-# Column kinds:
-#   ("int", lo, hi)    whole number in [lo, hi]
-#   ("num", lo, hi)    number in [lo, hi]
-#   ("bool",)          True or False
-#   ("enum", [...])    one of the listed words
-#   ("name",)          a row name style word, or None
-#   ("text",)          any text, may be empty
+# The kinds a column in TABLES can be. cell_problem() checks a cell against its kind and says what to put instead.
+#   ("int", lo, hi)         whole number in [lo, hi]
+#   ("num", lo, hi)         number in [lo, hi]
+#   ("bool",)               True or False
+#   ("enum", [...])         one of the listed words
+#   row_of("DT_Table")      the name of a row in that table: see below
+#   ("name",)               a row name style word, or None, that a rule further down checks
+#   ("event",)              an event name such as Heat.Knock.Police, or None
+#   ("asset", "SW", ...)    an asset path whose name starts with one of the prefixes, or None
+#   ("text",)               text that has to be filled in
+#   MAY_BE_BLANK            text that can be left empty
+#   ("maybe", kind)         an empty cell, or that kind
+MAY_BE_BLANK = ("text", "may be blank")
+
+
+def row_of(*tables, none=True, any_time=False, also=()):
+    """A link: the cell names a row in one of these tables. `none` lets it be None, and `also` adds words that aren't rows.
+    The row has to be in the game by the time this one is (Version and Release), unless `any_time`."""
+    return ("row", tables, none, any_time, also)
+
+
 VERSION = ("int", 1, 6)
 MONEY = ("num", 0, 100000)
+PRICE = ("num", 0.01, 100000)    # money the game won't take a 0 for
 PERCENT = ("num", 0, 100)
 SHARE = ("num", 0, 1)
 WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
@@ -226,7 +238,7 @@ PRICE_SOURCES = ["None", "Here", "Unlock", "FrontType", "Bills"]
 RELEASE_OR_NEVER = ("enum", RELEASES + ["Never"])
 MAP_METERS = ("num", -10000, 10000)
 
-EVENT_TAG = re.compile(r"^[A-Z][A-Za-z]*(\.[A-Z][A-Za-z]*)+$")
+EVENT_TAG = re.compile(r"^[A-Z][A-Za-z0-9]*(\.[A-Z][A-Za-z0-9]*)+$")
 # Content rule 3: using product never pays, so no practice comes from it.
 NO_PRACTICE_FROM = ("Use.", "Consume.", "Smoke.", "Dose.", "High.", "Product.Used")
 SKILL_LEVEL = ("int", 0, 10)
@@ -257,13 +269,13 @@ ANY_PRIORS = 99   # MaxPriors that lets everyone in
 TABLES = {
     "Core/DT_GameRules.csv": {
         "DemoVersion": VERSION,
-        "PlantRules": ("name",),
-        "CraftRules": ("name",),
-        "SkillRules": ("name",),
-        "MoneyRules": ("name",),
-        "CaseRules": ("name",),
-        "CrewRules": ("name",),
-        "RoadRules": ("name",),
+        "PlantRules": row_of("DT_PlantRules", none=False),
+        "CraftRules": row_of("DT_CraftRules", none=False),
+        "SkillRules": row_of("DT_SkillRules", none=False),
+        "MoneyRules": row_of("DT_MoneyRules"),
+        "CaseRules": row_of("DT_CaseRules"),
+        "CrewRules": row_of("DT_CrewRules"),
+        "RoadRules": row_of("DT_RoadRules"),
         "RealMinutesPerGameDay": ("num", 0.5, 240),
         "StartDayOfWeek": ("enum", WEEKDAYS),
         "WakeUpHour": ("int", 0, 23),
@@ -271,9 +283,9 @@ TABLES = {
         "NightEndHour": ("int", 0, 23),
         "DemoLengthDays": ("int", 0, 365),
         "StartingCashUSD": MONEY,
-        "StarterStrain": ("name",),
+        "StarterStrain": row_of("DT_Seeds"),
         "StarterSeedCount": ("int", 0, 20),
-        "PlayerMinPricePerGramUSD": MONEY,
+        "PlayerMinPricePerGramUSD": PRICE,
         "PlayerMaxPricePerGramUSD": MONEY,
         "StartingPricePerGramUSD": MONEY,
         "OrderTextFirstHour": ("int", 0, 23),
@@ -291,7 +303,7 @@ TABLES = {
         "PowerSpikePercent": ("num", 0, 1000),
         "CircuitLimitWatts": ("num", 0, 100000),
         "MovingUpSavingsUSD": MONEY,
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "Economy/DT_Customers.csv": {
         "Version": VERSION,
@@ -299,10 +311,10 @@ TABLES = {
         "Age": ("int", 18, 99),
         "Occupation": ("text",),
         "Profile": ("enum", ["Occasional", "Regular", "Heavy"]),
-        "UsualOrder": ("name",),
+        "UsualOrder": row_of("DT_PackageSizes", none=False),
         "OrdersPerWeek": ("num", 0, 14),
         "FirstDay": ("int", 1, 365),
-        "PaysPerGramUSD": MONEY,
+        "PaysPerGramUSD": PRICE,
         "HaggleLimitPerGramUSD": MONEY,
         "WalkAwayChanceAtLimit": SHARE,
         "LightBagToleranceGrams": ("num", 0, 28),
@@ -319,21 +331,21 @@ TABLES = {
         "AsksForCreditChance": SHARE,
         "TalkRisk": SHARE,
         "FakeBillChance": SHARE,
-        "ReferredBy": ("name",),
+        "ReferredBy": row_of("DT_Customers"),
         "bIsUndercover": ("bool",),
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "Economy/DT_PackageSizes.csv": {
         "Version": VERSION,
         "DisplayName": ("text",),
         "Grams": ("num", 0.1, 1000),
         "StreetPriceUSD": MONEY,
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "Economy/DT_GradePrices.csv": {
         "Version": VERSION,
         "PriceMultiplier": ("num", 0, 10),
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "Economy/DT_Seeds.csv": {
         "Version": VERSION,
@@ -343,7 +355,7 @@ TABLES = {
         "FemaleChancePercent": PERCENT,
         "ScentFamily": ("enum", SCENTS[1:]),
         "ShopBlurb": ("text",),
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "Economy/DT_Bills.csv": {
         "Version": VERSION,
@@ -357,7 +369,7 @@ TABLES = {
         "FirstDueDay": ("int", 1, 365),
         "GraceDays": ("int", 0, 30),
         "LateFeeUSD": MONEY,
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "Economy/DT_TrustEvents.csv": {
         "Version": VERSION,
@@ -366,7 +378,7 @@ TABLES = {
         "HalfLifeDays": ("num", 0.1, 365),
         "OrderLine": ("name",),
         "DoorLine": ("name",),
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "Economy/DT_TrustRules.csv": {
         "Version": VERSION,
@@ -393,12 +405,12 @@ TABLES = {
         "CreditFromTrust": PERCENT,
         "WaryBelowStart": PERCENT,
         "LoyalAboveStart": PERCENT,
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "Growing/DT_Equipment.csv": {
         "Version": VERSION,
         "DisplayName": ("text",),
-        "Brand": ("text",),
+        "Brand": MAY_BE_BLANK,
         "Category": ("enum", ["Space", "Light", "Airflow", "Container", "GrowMedium", "Watering",
                               "Tool", "Meter", "Packaging", "Storage", "Security", "Room"]),
         "Kind": ("enum", ["Starter", "Consumable", "Tool", "Upgrade", "Built"]),
@@ -416,7 +428,7 @@ TABLES = {
         "Uses": ("int", 0, 10000),
         "Effect": ("enum", EFFECTS),
         "EffectAmount": ("num", 0, 10000),
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "Heat/DT_HeatEvents.csv": {
         "Version": VERSION,
@@ -424,7 +436,7 @@ TABLES = {
         "HeatAdded": ("num", 0, 100),
         "FadeDays": ("num", 0.1, 365),
         "NoticedBy": ("enum", WITNESSES),
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "Hallway/DT_HallPeople.csv": {
         "Version": VERSION,
@@ -436,26 +448,26 @@ TABLES = {
         "bPolice": ("bool",),
         "Waits": ("enum", HALL_GESTURES),
         "Leaves": ("enum", HALL_GESTURES),
-        "FirstVisitWith": ("name",),
+        "FirstVisitWith": row_of("DT_HallPeople"),
         "Peephole": ("text",),
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "Hallway/DT_HallRoutines.csv": {
         "Version": VERSION,
-        "Person": ("name",),
+        "Person": row_of("DT_HallPeople", none=False),
         "Days": ("enum", HALL_DAYS),
         "FromHour": ("num", 0, 24),
         "ToHour": ("num", 0, 24),
         "VaryMinutes": ("int", 0, 60),
         "Place": ("enum", HALL_PLACES),
-        "FromHeat": ("name",),
+        "FromHeat": row_of("DT_HeatLevels"),
         "Doing": ("text",),
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "Hallway/DT_HallVisits.csv": {
         "Version": VERSION,
-        "Person": ("name",),
-        "With": ("name",),
+        "Person": row_of("DT_HallPeople", none=False),
+        "With": row_of("DT_HallPeople"),
         "Cause": ("enum", HALL_CAUSES),
         "Day": ("int", 0, 60),
         "Mood": ("enum", HALL_MOODS),
@@ -467,63 +479,63 @@ TABLES = {
         "WaitMinutes": ("int", 0, 240),
         "IfNoAnswer": ("enum", HALL_NO_ANSWER),
         "Plays": ("text",),
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "Hallway/DT_HallReactions.csv": {
         "Version": VERSION,
-        "Person": ("name",),
+        "Person": row_of("DT_HallPeople", none=False),
         "Trigger": ("enum", HALL_TRIGGERS),
-        "AtLeast": ("num", 0, 1000),
+        "AtLeast": ("num", 0.01, 1000),
         "Where": ("enum", ["Any"] + HALL_PLACES),
         "Priority": ("int", 1, 9),
         "Action": ("enum", HALL_GESTURES),
         "Says": ("name",),
-        "Caption": ("text",),
-        "Notes": ("text",),
+        "Caption": MAY_BE_BLANK,
+        "Notes": MAY_BE_BLANK,
     },
     "Crafting/DT_CraftItems.csv": {
         "Version": VERSION,
         "DisplayName": ("text",),
         "Kind": ("enum", ["Product", "Packaging", "Material", "Waste", "Food"]),
         "Unit": ("enum", ["Grams", "Count"]),
-        "BoughtAs": ("name",),
-        "Notes": ("text",),
+        "BoughtAs": row_of("DT_Equipment"),
+        "Notes": MAY_BE_BLANK,
     },
     "Crafting/DT_Recipes.csv": {
         "Version": VERSION,
         "DisplayName": ("text",),
         "Family": ("enum", CRAFT_FAMILIES),
-        "Station": ("name",),
-        "Tool": ("name",),
+        "Station": row_of("DT_Equipment"),
+        "Tool": row_of("DT_Equipment"),
         "Skill": ("enum", CRAFT_SKILLS),
-        "Input1": ("name",),
+        "Input1": row_of("DT_CraftItems", "DT_Equipment"),
         "Input1Amount": ("num", 0, 1000),
-        "Input2": ("name",),
+        "Input2": row_of("DT_CraftItems", "DT_Equipment"),
         "Input2Amount": ("num", 0, 1000),
-        "Output": ("name",),
+        "Output": row_of("DT_CraftItems", "DT_Equipment", none=False),
         "OutputAmount": ("num", 0, 1000),
-        "Byproduct": ("name",),
+        "Byproduct": row_of("DT_CraftItems", "DT_Equipment"),
         "ByproductAmount": ("num", 0, 1000),
         "WorkMinutes": ("num", 0, 1440),
         "QualityFloor": SHARE,
         "Xp": ("num", 0, 1000),
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "Crafting/DT_RecipeSteps.csv": {
         "Version": VERSION,
-        "Recipe": ("name",),
+        "Recipe": row_of("DT_Recipes", none=False),
         "StepOrder": ("int", 1, MAX_RECIPE_STEPS),
         "DisplayName": ("text",),
         "Control": ("enum", CRAFT_CONTROLS),
         "TargetSource": ("enum", ["Fixed", "Order"]),
         "Target": ("num", 0, 1000),
         "PerfectBand": ("num", 0, 1000),
-        "Window": ("num", 0, 1000),
+        "Window": ("num", 0.0001, 1000),
         "HazardBeyond": ("num", 0, 1000),
-        "Hazard": ("name",),
+        "Hazard": row_of("DT_HeatEvents"),
         "bHazardRuinsOutput": ("bool",),
         "QualityWeight": ("num", 0, 10),
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "Heat/DT_HeatLevels.csv": {
         "Version": VERSION,
@@ -532,7 +544,7 @@ TABLES = {
         "ResponseEvent": ("enum", RESPONSES),
         "ChancePerDay": SHARE,
         "bOnlyOnce": ("bool",),
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "Law/DT_CaseRules.csv": {
         "Release": ("enum", CASE_RELEASES),
@@ -557,7 +569,7 @@ TABLES = {
         "CustodyGapChance": SHARE,
         "WhisperChancePerDay": SHARE,
         "FalseWhisperChancePerDay": SHARE,
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "Law/DT_CaseEvidence.csv": {
         "Release": ("enum", CASE_RELEASES),
@@ -574,14 +586,14 @@ TABLES = {
         "bOpensCase": ("bool",),
         "bSeizes": ("bool",),
         "bChainOfCustody": ("bool",),
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "Law/DT_CaseFeeds.csv": {
         "Feed": ("enum", ["Heat", "Money", "Crew"]),
         "Release": ("enum", CASE_RELEASES),
         "Evidence": ("enum", CASE_EVIDENCE + ["None"]),
         "StrengthPerUnit": ("num", 0, 100),
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "Law/DT_CaseWarrants.csv": {
         "Release": ("enum", CASE_RELEASES),
@@ -594,7 +606,7 @@ TABLES = {
         "ValidDays": ("int", 1, 60),
         "bNamesPlace": ("bool",),
         "MaxItems": ("int", 1, 8),
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "Law/DT_CaseCharges.csv": {
         "Release": ("enum", CASE_RELEASES),
@@ -607,7 +619,7 @@ TABLES = {
         "MinTrackStrength": ("num", 0, 10000),
         "Severity": ("int", 1, 5),
         "BailUSD": ("num", 0, 10000000),
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "Crew/DT_CrewRules.csv": {
         "Release": ("enum", CASE_RELEASES),
@@ -650,12 +662,12 @@ TABLES = {
         "CaughtHonestyGain": PERCENT,
         "PoachBaseLoyalty": PERCENT,
         "PoachLoyaltyPerDouble": PERCENT,
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "Crew/DT_CrewRoles.csv": {
         "Release": ("enum", CASE_RELEASES),
         "DisplayName": ("text",),
-        "Skill": ("name",),
+        "Skill": row_of("DT_Skills", none=False),
         "WorkUnit": ("text",),
         "WorkPerShift": ("num", 0.1, 100000),
         "ShiftHours": ("int", 1, 16),
@@ -674,15 +686,15 @@ TABLES = {
         "bInside": ("bool",),
         "bPromotionOnly": ("bool",),
         "Blurb": ("text",),
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "Crew/DT_CrewHires.csv": {
         "Release": ("enum", CASE_RELEASES),
-        "Character": ("name",),
+        "Character": row_of("DT_Characters"),
         "DisplayName": ("text",),
         "Age": ("int", 18, 99),
         "Role": ("enum", CREW_ROLES),
-        "Through": ("name",),
+        "Through": row_of("DT_Contacts"),
         "MinTrust": PERCENT,
         "SkillLevel": SKILL_LEVEL,
         "MaxSkill": SKILL_LEVEL,
@@ -695,13 +707,13 @@ TABLES = {
         "bIsUndercover": ("bool",),
         "bRepeats": ("bool",),
         "Blurb": ("text",),
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "Crew/DT_CrewLoyalty.csv": {
         "Release": ("enum", CASE_RELEASES),
         "Change": ("num", -100, 100),
         "SeenByCrew": ("num", -100, 100),
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "Crew/DT_CrewMistakes.csv": {
         "Release": ("enum", CASE_RELEASES),
@@ -711,7 +723,7 @@ TABLES = {
         "HeatEvent": ("enum", HEAT_EVENTS + ["None"]),
         "HeatTimes": ("num", 0, 100),
         "Text": ("text",),
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "Road/DT_RoadRules.csv": {
         "Release": ("enum", CASE_RELEASES),
@@ -741,19 +753,19 @@ TABLES = {
         "LateMinutes": ("int", 0, 1440),
         "TagWarnDays": ("int", 0, 60),
         "TagRenewDays": ("int", 1, 3650),
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "Road/DT_Vehicles.csv": {
         "Release": ("enum", CASE_RELEASES),
         "DisplayName": ("text",),
-        "TravelMode": ("name",),
-        "Unlock": ("name",),
+        "TravelMode": row_of("DT_TravelModes", none=False),
+        "Unlock": row_of("DT_Unlocks", none=False),
         "StartsWith": ("enum", ROAD_REASONS + ["None"]),
         "TagDays": ("int", 0, 3650),
         "bInYourName": ("bool",),
         "WearTimes": ("num", 0, 100),
         "Blurb": ("text",),
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "Road/DT_CarryPlaces.csv": {
         "Release": ("enum", CASE_RELEASES),
@@ -768,7 +780,7 @@ TABLES = {
         "FindChance": SHARE,
         "bCostsCar": ("bool",),
         "Blurb": ("text",),
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "Road/DT_StopReasons.csv": {
         "Release": ("enum", CASE_RELEASES),
@@ -781,19 +793,19 @@ TABLES = {
         "FixUSD": MONEY,
         "FixMinutes": ("int", 0, 1440),
         "ChancePerKm": SHARE,
-        "Sign": ("text",),
+        "Sign": ("text",),      # never blank: a stop the player couldn't have seen coming would feel like bad luck
         "OfficerText": ("text",),
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "Road/DT_StopAnswers.csv": {
         "Release": ("enum", CASE_RELEASES),
         "Question": ("enum", ROAD_QUESTIONS),
         "Effect": ("enum", ROAD_EFFECTS),
         "Suspicion": ("num", -100, 100),
-        "NeedsSkill": ("name",),
+        "NeedsSkill": row_of("DT_Skills"),
         "NeedsLevel": SKILL_LEVEL,
         "PlayerText": ("text",),
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "Heat/DT_HeatRules.csv": {
         "InspectionDelayDays": ("int", 0, 30),
@@ -802,7 +814,7 @@ TABLES = {
         "InspectionGrowSeenTimes": ("num", 0, 10),
         "KnockHideSeconds": ("num", 5, 300),
         "KnockPassedHeatCutPercent": PERCENT,
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "Progression/DT_Skills.csv": {
         "Version": DEMO_VERSION,
@@ -811,9 +823,9 @@ TABLES = {
         "DisplayName": ("text",),
         "GrowsBy": ("text",),
         "Gives": ("text",),
-        "CrewRole": ("name",),
-        "Teacher": ("name",),
-        "Notes": ("text",),
+        "CrewRole": row_of("DT_CrewRoles", any_time=True),
+        "Teacher": row_of("DT_Contacts", any_time=True),
+        "Notes": MAY_BE_BLANK,
     },
     "Progression/DT_SkillRules.csv": {
         "SkillXpScale": ("num", 0, 10),
@@ -829,45 +841,45 @@ TABLES = {
         "RustPercentPerDay": PERCENT,
         "InsideDaysPerYear": ("int", 0, 365),
         "SkippedSentenceShare": SHARE,
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "Progression/DT_SkillXp.csv": {
         "Version": DEMO_VERSION,
         "Release": RELEASE,
-        "Skill": ("name",),
+        "Skill": row_of("DT_Skills", none=False, also=("Any",)),
         "Kind": ("enum", XP_KINDS),
-        "Source": ("text",),
+        "Source": ("text",),     # a recipe, a teacher or an event, by Kind: check_progression knows which
         "Xp": ("num", 0, 1000),
         "TypicalPerDay": ("num", 0, 100),
         "bInside": ("bool",),
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "Progression/DT_SkillMilestones.csv": {
         "Version": DEMO_VERSION,
         "Release": RELEASE,
-        "Skill": ("name",),
+        "Skill": row_of("DT_Skills", none=False),
         "Level": ("int", 1, 100),
         "Effect": ("enum", MILESTONE_EFFECTS),
         "Amount": ("num", 0, 1000),
         "Target": ("name",),
         "PlayerText": ("text",),
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "Progression/DT_Contacts.csv": {
         "Version": DEMO_VERSION,
         "Release": RELEASE,
-        "Character": ("name",),
+        "Character": row_of("DT_Characters"),
         "DisplayName": ("text",),
         "Blurb": ("text",),
-        "Teaches": ("name",),
-        "IntroducedBy": ("name",),
+        "Teaches": row_of("DT_Skills", any_time=True),
+        "IntroducedBy": row_of("DT_Contacts"),
         "MeetReqKind": ("enum", REQ_KINDS),
         "MeetReqTarget": ("name",),
         "MeetReqAmount": MONEY,
         "LessonCostUSD": MONEY,
         "LessonFavor": ("text",),
         "TalkRisk": SHARE,
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "Progression/DT_Unlocks.csv": {
         "Version": DEMO_VERSION,
@@ -883,7 +895,7 @@ TABLES = {
         "ReqAmount": MONEY,
         "CostUSD": MONEY,
         "MoneyKind": ("enum", MONEY_KINDS),
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "Progression/DT_Rungs.csv": {
         "Order": ("int", 1, 20),
@@ -901,24 +913,24 @@ TABLES = {
         "MoveUpUSD": ("num", 0, 1000000),
         "MinWeeks": ("num", 0, 52),
         "TargetStartDay": ("int", 0, 2000),
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "Progression/DT_Pacing.csv": {
         "RealMinutesPerGameDay": ("num", 0.5, 240),
         "AwakeShare": SHARE,
         "BiologySpeed": ("num", 0.1, 100),
-        "SkillRules": ("name",),
-        "StarterStrain": ("name",),
-        "Background": ("name",),
+        "SkillRules": row_of("DT_SkillRules", none=False),
+        "StarterStrain": row_of("DT_PlantStrains", none=False),
+        "Background": row_of("DT_Backgrounds", none=False),
         "bDefaultSolo": ("bool",),
         "bDefaultServer": ("bool",),
         "FirstThousandMinHours": ("num", 0, 1000),
         "FirstThousandMaxHours": ("num", 0, 1000),
         "PlayHoursPerWeek": ("num", 1, 100),
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "Progression/DT_CaughtCarryover.csv": dict(
-        [("DisplayName", ("text",))] + [(outcome, PERCENT) for outcome in OUTCOMES] + [("Notes", ("text",))]),
+        [("DisplayName", ("text",))] + [(outcome, PERCENT) for outcome in OUTCOMES] + [("Notes", MAY_BE_BLANK)]),
     "Progression/DT_Backgrounds.csv": {
         "Release": RELEASE,
         "Axis": ("enum", BACKGROUND_AXES),
@@ -933,26 +945,26 @@ TABLES = {
         "RentMultiplier": ("num", 0.1, 5),
         "WholesaleMultiplier": ("num", 0.1, 5),
         "LifestyleHeatMultiplier": ("num", 0.1, 5),
-        "StartingContact": ("name",),
+        "StartingContact": row_of("DT_Contacts"),
         "StartingRegulars": ("int", 0, 20),
         "StartingGrant": ("name",),
-        "Skill1": ("name",),
+        "Skill1": row_of("DT_Skills"),
         "Skill1Level": ("int", 0, 3),
-        "Skill2": ("name",),
+        "Skill2": row_of("DT_Skills"),
         "Skill2Level": ("int", 0, 3),
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "Progression/DT_Traits.csv": {
         "Release": RELEASE,
         "Kind": ("enum", ["Perk", "Flaw"]),
         "DisplayName": ("text",),
         "Blurb": ("text",),
-        "Skill": ("name",),
+        "Skill": row_of("DT_Skills"),
         "PracticeMultiplier": ("num", 0.5, 2),
         "StartLevelBonus": ("int", 0, 2),
         "Effect": ("enum", TRAIT_EFFECTS),
         "EffectAmount": ("num", -24, 100000),
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "Progression/DT_Titles.csv": {
         "Release": RELEASE,
@@ -964,7 +976,7 @@ TABLES = {
         "MinCount": ("int", 0, 1000),
         "ShownTo": ("enum", ["Customers", "Crew", "Everyone"]),
         "Changes": ("text",),
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "Money/DT_MoneyRules.csv": {
         "Jurisdiction": ("name",),
@@ -973,7 +985,7 @@ TABLES = {
         "CoverAmberPercent": ("num", 0, 1000),
         "BooksDay": ("enum", WEEKDAYS),
         "BooksHour": ("int", 0, 23),
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "Money/DT_MoneyLaws.csv": {
         "Rule": ("enum", MONEY_LAWS),
@@ -982,7 +994,7 @@ TABLES = {
         "AmountUSD": ("num", 0, 100000000),
         "WindowHours": ("int", 0, 8784),
         "Percent": PERCENT,
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "Money/DT_FrontTypes.csv": {
         "DisplayName": ("text",),
@@ -995,7 +1007,7 @@ TABLES = {
         "SupplyCostPercent": ("num", 0.1, 100),
         "UncountedTradePercent": PERCENT,
         "WeeklyFixedCostsUSD": ("num", 0, 100000000),
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "Custody/DT_CustodyRules.csv": {
         "Release": RELEASE,
@@ -1021,7 +1033,7 @@ TABLES = {
         "PrisonMinutesPerYear": REAL_MINUTES,
         "PrisonMaxMinutes": REAL_MINUTES,
         "ParoleHearingAtPercent": PERCENT,
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "Custody/DT_CustodyScenes.csv": {
         "Release": RELEASE,
@@ -1034,20 +1046,20 @@ TABLES = {
         "YouDo": ("text",),
         "YouChoose": ("text",),
         "ItChanges": ("text",),
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "Custody/DT_PhoneCalls.csv": {
         "Release": RELEASE,
         "DisplayName": ("text",),
-        "Character": ("name",),
-        "Number": ("text",),
+        "Character": row_of("DT_Characters"),
+        "Number": MAY_BE_BLANK,
         "bOnTheWall": ("bool",),
         "bRecorded": ("bool",),
         "Effect": ("enum", PHONE_EFFECTS),
         "EffectAmount": ("num", 0, 100000),
-        "WhatTheySay": ("text",),
+        "WhatTheySay": MAY_BE_BLANK,
         "WhatItDoes": ("text",),
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "Custody/DT_ReleaseRoutes.csv": {
         "Release": RELEASE,
@@ -1061,7 +1073,7 @@ TABLES = {
         "bGetsYouOut": ("bool",),
         "MinutesInside": REAL_MINUTES,
         "YouRead": ("text",),
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "Custody/DT_Conditions.csv": {
         "Release": RELEASE,
@@ -1075,7 +1087,7 @@ TABLES = {
         "StrikesIfBroken": ("int", 0, 10),
         "YouRead": ("text",),
         "HowItPlays": ("text",),
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "Custody/DT_WeakSpots.csv": {
         "Release": RELEASE,
@@ -1084,11 +1096,11 @@ TABLES = {
         "KeepsShare": SHARE,
         "KeepsShareHelped": SHARE,
         "HelpedByEvent": ("text",),
-        "HelpedByItem": ("name",),
+        "HelpedByItem": row_of("DT_Equipment"),
         "FileNote": ("text",),
         "YouDo": ("text",),
-        "HelpedLine": ("text",),
-        "Notes": ("text",),
+        "HelpedLine": MAY_BE_BLANK,
+        "Notes": MAY_BE_BLANK,
     },
     "Custody/DT_DefenseWork.csv": {
         "Release": RELEASE,
@@ -1099,21 +1111,21 @@ TABLES = {
         "PaysUSD": MONEY,
         "ViewPoints": ("int", -10, 10),
         "MaxTimes": ("int", 1, 100),
-        "AfterWork": ("name",),
+        "AfterWork": row_of("DT_DefenseWork", any_time=True),
         "AfterTimes": ("int", 0, 100),
-        "YouDo": ("text",),
-        "JudgeLine": ("text",),
-        "Notes": ("text",),
+        "YouDo": MAY_BE_BLANK,
+        "JudgeLine": MAY_BE_BLANK,
+        "Notes": MAY_BE_BLANK,
     },
     "Custody/DT_Lawyers.csv": {
         "Release": RELEASE,
         "DisplayName": ("text",),
-        "UnlockRow": ("name",),
+        "UnlockRow": row_of("DT_Unlocks", none=False),
         "QuestionsAtVisit": ("int", 0, 99),
         "SpotsArgued": ("int", 0, 20),
         "GuiltyCutPercent": PERCENT,
         "YouRead": ("text",),
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "Custody/DT_Deals.csv": {
         "Release": RELEASE,
@@ -1125,7 +1137,7 @@ TABLES = {
         "MaxSeverity": ("int", 1, 5),
         "bCooperate": ("bool",),
         "YouRead": ("text",),
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "Custody/DT_SentenceLadder.csv": {
         "Release": RELEASE,
@@ -1139,7 +1151,7 @@ TABLES = {
         "Years": ("num", 0, 99),
         "RealMinutes": REAL_MINUTES,
         "YouRead": ("text",),
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "Custody/DT_SentenceFactors.csv": {
         "Release": RELEASE,
@@ -1148,7 +1160,7 @@ TABLES = {
         "MaxTimes": ("int", 1, 10),
         "DisplayName": ("text",),
         "YouRead": ("text",),
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "Custody/DT_CustodyEvents.csv": {
         "Release": RELEASE,
@@ -1161,7 +1173,7 @@ TABLES = {
         "WhatHappens": ("text",),
         "YouChoose": ("text",),
         "ItChanges": ("text",),
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "Custody/DT_InsideRoutines.csv": {
         "Release": RELEASE,
@@ -1172,7 +1184,7 @@ TABLES = {
         "GoodDaysPerBlock": ("num", 0, 100),
         "OpensDoor": ("text",),
         "YouDo": ("text",),
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "Custody/DT_InsideTrade.csv": {
         "Release": RELEASE,
@@ -1182,14 +1194,14 @@ TABLES = {
         "MaxHeld": ("int", 1, 100),
         "FoundPercent": PERCENT,
         "YouRead": ("text",),
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
 }
 
-# Tables owned by other threads of work. Checked for references only, when present.
 PLANT_STRAINS = "Growing/DT_PlantStrains.csv"
 PLANT_RULES = "Growing/DT_PlantRules.csv"
 CRAFT_RULES = "Crafting/DT_CraftRules.csv"
+QUALITY_WEIGHTS = ["WeightPotency", "WeightAroma", "WeightLook", "WeightSmoothness", "WeightSafety", "WeightConsistency"]
 
 # The character creator's tables (Data/Character/README.md). Their colors, asset
 # paths and cross-links are checked in check_character() below.
@@ -1202,9 +1214,9 @@ NAME_LENGTH = ("int", 1, 24)
 TABLES.update({
     "Character/DT_CreatorRules.csv": {
         "bShowCreator": ("bool",),
-        "DefaultLook": ("name",),
-        "DefaultPronouns": ("name",),
-        "DefaultVoice": ("name",),
+        "DefaultLook": row_of("DT_LookPresets"),
+        "DefaultPronouns": row_of("DT_PronounSets"),
+        "DefaultVoice": row_of("DT_VoiceSets"),
         "NameMinLength": NAME_LENGTH,
         "NameMaxLength": NAME_LENGTH,
         "bAllowCustomPronouns": ("bool",),
@@ -1213,7 +1225,7 @@ TABLES.update({
         "HeightMaxCm": HEIGHT_CM,
         "BaseHeightCm": HEIGHT_CM,
         "VoicePitchMaxSemitones": ("num", 0, 4),
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "Character/DT_PronounSets.csv": {
         "Version": VERSION,
@@ -1225,47 +1237,47 @@ TABLES.update({
         "Reflexive": ("text",),
         "bPluralVerbs": ("bool",),
         "TextGender": ("enum", ["Masculine", "Feminine", "Neuter"]),
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "Character/DT_AppearanceColors.csv": {
         "Version": VERSION,
         "Palette": ("enum", PALETTES),
         "DisplayName": ("text",),
         "ColorHex": ("text",),
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "Character/DT_AppearanceParts.csv": {
         "Version": VERSION,
         "Slot": ("enum", SLOTS),
         "DisplayName": ("text",),
-        "Mesh": ("text",),
+        "Mesh": ("asset", "SK"),
         "ColorPalette": ("enum", ["None"] + PALETTES),
-        "DefaultColor": ("name",),
+        "DefaultColor": row_of("DT_AppearanceColors"),
         "Sleeves": ("enum", SLEEVES),
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "Character/DT_LookPresets.csv": {
         "Version": VERSION,
         "DisplayName": ("text",),
-        "CombinedMesh": ("text",),
-        **{slot: ("name",) for slot in SLOTS},
-        "SkinTone": ("name",),
-        "HairColor": ("name",),
-        "EyeColor": ("name",),
-        "TopColor": ("name",),
-        "BottomColor": ("name",),
-        "ShoesColor": ("name",),
+        "CombinedMesh": ("asset", "SK"),
+        **{slot: row_of("DT_AppearanceParts", none=slot not in REQUIRED_SLOTS) for slot in SLOTS},
+        "SkinTone": row_of("DT_AppearanceColors"),
+        "HairColor": row_of("DT_AppearanceColors"),
+        "EyeColor": row_of("DT_AppearanceColors"),
+        "TopColor": row_of("DT_AppearanceColors"),
+        "BottomColor": row_of("DT_AppearanceColors"),
+        "ShoesColor": row_of("DT_AppearanceColors"),
         "Height": SHARE,
         "Frame": SHARE,
         "Build": SHARE,
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "Character/DT_VoiceSets.csv": {
         "Version": VERSION,
         "DisplayName": ("text",),
         "VoiceCard": ("text",),
-        "VoiceAsset": ("text",),
-        "Notes": ("text",),
+        "VoiceAsset": ("asset", "DA"),
+        "Notes": MAY_BE_BLANK,
     },
     "Character/DT_BodySliders.csv": {
         "Version": VERSION,
@@ -1274,7 +1286,7 @@ TABLES.update({
         "LowLabel": ("text",),
         "HighLabel": ("text",),
         "DefaultValue": SHARE,
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
 })
 # The world past the one-room demo, explained in Data/World/README.md. Map columns are in
@@ -1283,15 +1295,15 @@ TABLES.update({
     "World/DT_Districts.csv": {
         "Release": RELEASE,
         "DisplayName": ("text",),
-        "Place": ("name",),
+        "Place": row_of("DT_Backgrounds", none=False, any_time=True),
         "PatrolAgency": ("enum", CASE_AGENCIES[1:]),
         "WhatFor": ("text",),
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "World/DT_Blocks.csv": {
         "Release": RELEASE,
         "WalkRelease": RELEASE,
-        "District": ("name",),
+        "District": row_of("DT_Districts", none=False),
         "DisplayName": ("text",),
         "RiskZone": ("enum", RISK_ZONES),
         "Kit": ("enum", WORLD_KITS),
@@ -1304,27 +1316,27 @@ TABLES.update({
         "WidthM": ("num", 10, 1000),
         "DepthM": ("num", 10, 1000),
         "WhatFor": ("text",),
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "World/DT_Places.csv": {
         "Release": RELEASE,
         "EnterRelease": RELEASE_OR_NEVER,
-        "Block": ("name",),
+        "Block": row_of("DT_Blocks", any_time=True),   # a set such as the county jail may open before the block around it
         "DisplayName": ("text",),
         "Kind": ("enum", PLACE_KINDS),
         "OpenHour": ("int", 0, 23),
         "CloseHour": ("int", 0, 24),
-        "Contact": ("name",),
+        "Contact": row_of("DT_Contacts", any_time=True),
         "Agency": ("enum", CASE_AGENCIES),
         "bProtected": ("bool",),
         "XM": MAP_METERS,
         "YM": MAP_METERS,
         "WhatFor": ("text",),
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "World/DT_Properties.csv": {
         "Release": RELEASE,
-        "Block": ("name",),
+        "Block": row_of("DT_Blocks", none=False, any_time=True),   # check_world says when: the demo's room comes before its block
         "DisplayName": ("text",),
         "Kind": ("enum", PROPERTY_KINDS),
         "Tenure": ("enum", TENURES),
@@ -1332,7 +1344,7 @@ TABLES.update({
         "PriceFrom": ("enum", PRICE_SOURCES),
         "Grant": ("name",),
         "FrontType": ("name",),
-        "Place": ("name",),
+        "Place": row_of("DT_Places"),
         "RentPerWeekUSD": ("num", 0, 100000),
         "UpfrontUSD": ("num", 0, 1000000),
         "PriceUSD": ("num", 0, 10000000),
@@ -1353,7 +1365,7 @@ TABLES.update({
         "XM": MAP_METERS,
         "YM": MAP_METERS,
         "Unlocks": ("text",),
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "World/DT_TravelModes.csv": {
         "Release": RELEASE,
@@ -1365,7 +1377,7 @@ TABLES.update({
         "bHasPlates": ("bool",),
         "bStoppedAtCheckpoints": ("bool",),
         "WhatFor": ("text",),
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
 })
 # Look columns that name a color, and the palette each must come from.
@@ -1388,10 +1400,10 @@ TABLES.update({
         "Style": ("enum", RIVAL_STYLES),
         "BossName": ("text",),
         "BossAge": ("int", 21, 100),   # content rule 5: adults only
-        "Place": ("name",),
+        "Place": row_of("DT_Places"),
         "PlayerText": ("text",),
-        "SignatureMove": ("name",),
-        "MaxStep": ("name",),
+        "SignatureMove": row_of("DT_RivalMoves", none=False),
+        "MaxStep": row_of("DT_RivalSteps", none=False, any_time=True),
         "bSellsProduct": ("bool",),
         "Grade": ("enum", GRADES + ["None"]),
         "PriceFactor": ("num", 0.5, 2),
@@ -1408,16 +1420,16 @@ TABLES.update({
         "Caution": SHARE,
         "KeepsWord": SHARE,
         "TalkRisk": SHARE,
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "Rivals/DT_RivalBlocks.csv": {
         "Release": RELEASE,
-        "Crew": ("name",),
-        "Block": ("name",),
+        "Crew": row_of("DT_RivalCrews", none=False),
+        "Block": row_of("DT_Blocks", none=False),
         "StartSharePercent": PERCENT,
         "PostedPoints": ("num", 0, 10),
         "bHome": ("bool",),
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "Rivals/DT_RivalSteps.csv": {
         "Order": ("int", 0, 10),
@@ -1429,12 +1441,12 @@ TABLES.update({
         "PlayerSees": ("text",),
         "YouCan": ("text",),
         "bHostile": ("bool",),
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "Rivals/DT_RivalMoves.csv": {
         "Release": RELEASE,
         "Who": ("enum", WHO_ACTS),
-        "MinStep": ("name",),
+        "MinStep": row_of("DT_RivalSteps", none=False),
         "DisplayName": ("text",),
         "Target": ("enum", ["Trust", "Customer", "Home", "Price", "Police", "Supply", "Stash", "Crew", "Front", "Sales", "Block"]),
         "CostUSD": MONEY,
@@ -1445,23 +1457,23 @@ TABLES.update({
         "ReliabilityChangePercent": POINTS,
         "SharePointsTaken": PERCENT,
         "VictimLosesPercent": ("num", 0, 50),   # no move ever takes everything
-        "VictimEvidence": ("name",),
+        "VictimEvidence": row_of("DT_CaseEvidence", "DT_RivalEvidence"),
         "VictimStrength": ("num", 0, 100),
-        "OwnEvidence": ("name",),
+        "OwnEvidence": row_of("DT_CaseEvidence", "DT_RivalEvidence"),
         "OwnStrength": ("num", 0, 100),
         "BlockHeat": PERCENT,
-        "StandingIfTraced": ("name",),
+        "StandingIfTraced": row_of("DT_RivalStanding"),
         "TraceChance": SHARE,
         "bNeedsSecondKey": ("bool",),
-        "Counter": ("text",),
-        "Notes": ("text",),
+        "Counter": ("text",),   # never blank: every move needs something the player can do about it
+        "Notes": MAY_BE_BLANK,
     },
     "Rivals/DT_RivalDeals.csv": {
         "Release": RELEASE,
         "DisplayName": ("text",),
         "Offer": ("text",),
         "OfferedBy": ("enum", WHO_ACTS),
-        "FromStep": ("name",),
+        "FromStep": row_of("DT_RivalSteps", none=False, any_time=True),
         "MinRespect": PERCENT,
         "MaxGrudge": PERCENT,
         "bPaysCrewTax": ("bool",),
@@ -1475,14 +1487,14 @@ TABLES.update({
         "BreakGrudge": POINTS,
         "BreakRespect": POINTS,
         "bNeedsSecondKey": ("bool",),
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "Rivals/DT_RivalStanding.csv": {
         "Release": RELEASE,
         "GrudgeChange": POINTS,
         "RespectChange": POINTS,
         "WhoHears": ("enum", ["Crew", "Everyone"]),
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     # The same columns as Law/DT_CaseEvidence, so a row can move there as it is.
     "Rivals/DT_RivalEvidence.csv": {**TABLES["Law/DT_CaseEvidence.csv"], "Release": RELEASE},
@@ -1496,7 +1508,7 @@ TABLES.update({
         "StreetTaxPercent": ("num", 0, 30),
         "PatrolSharePercent": PERCENT,
         "PlayerText": ("text",),
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "Rivals/DT_TurfRules.csv": {
         "Release": RELEASE,
@@ -1529,7 +1541,7 @@ TABLES.update({
         "DroughtDays": ("int", 0, 60),
         "DroughtPriceRisePercent": PERCENT,
         "FoldAfterBrokeDays": ("int", 1, 90),
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
 })
 
@@ -1549,6 +1561,8 @@ WORSE_WHEN_HIGHER = ["TalkRisk", "OrdersPerWeek"]
 LAB_CONTROLS = CRAFT_CONTROLS + ["Heat", "Pour", "Color"]
 MARK = ("num", 0, 100)       # the bench's own scale: no lab step ever shows a real unit
 TIMES = ("num", 0, 10)
+LAB_THING = row_of("DT_LabItems", "DT_Products", "DT_CraftItems", "DT_Equipment")
+LAB_OUTPUT = row_of("DT_LabItems", "DT_Products", "DT_CraftItems", "DT_Equipment", none=False)
 # Words that would turn a made-up product into a real one: what a drug looks like, how it's taken, and a
 # chemist's words and units. It never lists a real drug or chemical, because the list would be the mistake.
 NOT_IN_PRODUCTS = re.compile(
@@ -1582,24 +1596,24 @@ TABLES.update({
         "RegularSlipPercent": PERCENT,
         "KeepsDays": ("int", 1, 365),
         "WeighsMost": ("enum", ["Purity", "Consistency", "Look", "Safety"]),
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "Products/DT_ProductEffects.csv": {
         "Release": RELEASE,
-        "Product": ("name",),
+        "Product": row_of("DT_Products", none=False),
         "When": ("enum", EFFECT_WHEN),
         "Stat": ("enum", CUSTOMER_STATS),
         "ChangePercent": ("num", -100, 100),
         "LastsHours": ("num", 0, 168),
         "PlayerSees": ("text",),
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "Products/DT_ProductBuyers.csv": {
         "Release": RELEASE,
-        "Product": ("name",),
+        "Product": row_of("DT_Products", none=False),
         "DisplayName": ("text",),
-        "District": ("name",),
-        "Place": ("name",),
+        "District": row_of("DT_Districts", none=False),
+        "Place": row_of("DT_Places"),
         "Channel": ("enum", ["Delivered", "Wholesale", "Party", "Counter"]),
         "Profile": ("enum", ["Occasional", "Regular", "Heavy", "Reseller"]),
         "MinAge": ("int", 21, 100),   # content rule 5: adults only
@@ -1609,25 +1623,25 @@ TABLES.update({
         "NewMoneyPercent": PERCENT,
         "BuysWhen": ("text",),
         "Why": ("text",),
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "Products/DT_ProductRivals.csv": {
         "Release": RELEASE,
-        "Crew": ("name",),
-        "Product": ("name",),
+        "Crew": row_of("DT_RivalCrews", none=False),
+        "Product": row_of("DT_Products", none=False),
         "Does": ("enum", ["Supplies", "Sells", "Copies", "Taxes"]),
         "PriceTimes": ("num", 0, 2),
         "SharePercent": PERCENT,
-        "Move": ("name",),
+        "Move": row_of("DT_RivalMoves"),
         "PlayerSees": ("text",),
         "YouCan": ("text",),
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     # The same columns as Law/DT_CaseEvidence, so a row can move there as it is.
     "Products/DT_ProductEvidence.csv": {**TABLES["Law/DT_CaseEvidence.csv"], "Release": RELEASE},
     "Products/DT_ProductListing.csv": {
         "Release": RELEASE,
-        "Product": ("name",),
+        "Product": row_of("DT_Products", none=False),
         "StepOrder": ("int", 1, 20),
         "DisplayName": ("text",),
         "StartsDay": ("int", 0, 1000),
@@ -1636,67 +1650,67 @@ TABLES.update({
         "DemandTimes": TIMES,
         "LoudnessTimes": TIMES,
         "PlayerSees": ("text",),
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "Products/DT_ProductAging.csv": {
         "Release": RELEASE,
-        "Product": ("name",),
+        "Product": row_of("DT_Products", none=False),
         "Week": ("int", 0, 520),
         "PriceTimes": TIMES,
         "BuyersSay": ("text",),
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "Products/DT_LabItems.csv": {
         "Release": RELEASE,
         "DisplayName": ("text",),
         "Kind": ("enum", ["Silt", "Starter", "Waste", "Carrier"]),
         "UnitName": ("text",),
-        "SoldBy": ("name",),
+        "SoldBy": row_of("DT_Places"),
         "PriceUSD": MONEY,
         "KeepsDays": ("int", 1, 365),
         "SizeLiters": ("num", 0.1, 500),
         "PlayerText": ("text",),
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "Products/DT_LabStations.csv": {
         "Release": RELEASE,
         "DisplayName": ("text",),
-        "SoldBy": ("name",),
+        "SoldBy": row_of("DT_Places", none=False),
         "PriceUSD": MONEY,
         "bWithLabUnlock": ("bool",),
         "PowerWatts": ("num", 0, 100000),
         "NoiseDb": ("num", 0, 120),
         "PlayerText": ("text",),
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "Products/DT_LabRecipes.csv": {
         "Release": RELEASE,
-        "Product": ("name",),
+        "Product": row_of("DT_Products"),
         "DisplayName": ("text",),
-        "Station": ("name",),
+        "Station": row_of("DT_LabStations", "DT_Equipment", none=False),
         "Skill": ("enum", CRAFT_SKILLS),
-        "Input1": ("name",),
+        "Input1": LAB_THING,
         "Input1Amount": ("num", 0, 1000),
-        "Input2": ("name",),
+        "Input2": LAB_THING,
         "Input2Amount": ("num", 0, 1000),
-        "Output": ("name",),
+        "Output": LAB_OUTPUT,
         "OutputAmount": ("num", 1, 1000),
-        "Byproduct": ("name",),
+        "Byproduct": LAB_THING,
         "ByproductAmount": ("num", 0, 1000),
         "WorkMinutes": ("num", 1, 600),
         "RestHours": ("num", 0, 2000),
         "PowerHours": ("num", 0, 200),
         "QualityFloor": SHARE,
         "Xp": ("num", 0, 100),
-        "TaughtBy": ("name",),
+        "TaughtBy": row_of("DT_Contacts"),
         "MinSkillLevel": ("int", 0, 10),
         "SheetUSD": MONEY,
         "Favor": ("text",),
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "Products/DT_LabSteps.csv": {
         "Release": RELEASE,
-        "Recipe": ("name",),
+        "Recipe": row_of("DT_LabRecipes", none=False),
         "StepOrder": ("int", 1, MAX_RECIPE_STEPS),
         "DisplayName": ("text",),
         "Control": ("enum", LAB_CONTROLS),
@@ -1704,14 +1718,14 @@ TABLES.update({
         "PerfectBand": MARK,
         "Window": MARK,
         "HazardBeyond": MARK,
-        "Hazard": ("name",),
+        "Hazard": row_of("DT_LabHazards"),
         "QualityWeight": SHARE,
         "WorldShift": ("num", 0, 20),
         "bBlankOnSheet": ("bool",),
         "bCanRework": ("bool",),
         "ReworkYieldCostPercent": PERCENT,
         "Cue": ("text",),
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "Products/DT_LabHazards.csv": {
         "Release": RELEASE,
@@ -1719,26 +1733,26 @@ TABLES.update({
         "BatchLostPercent": PERCENT,
         "HoursLost": ("num", 0, 24),
         "DamageUSD": MONEY,
-        "HeatEvent": ("name",),
-        "Evidence": ("name",),
-        "BecomesProduct": ("name",),
+        "HeatEvent": row_of("DT_HeatEvents"),
+        "Evidence": row_of("DT_CaseEvidence", "DT_ProductEvidence"),
+        "BecomesProduct": row_of("DT_Products"),
         "PlayerSees": ("text",),
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "Products/DT_LabSources.csv": {
         "Release": RELEASE,
         "DisplayName": ("text",),
-        "Block": ("name",),
-        "Crew": ("name",),
+        "Block": row_of("DT_Blocks", none=False),
+        "Crew": row_of("DT_RivalCrews"),
         "BucketsPerWeek": ("num", 0.5, 100),
         "PriceUSD": MONEY,
         "Grade": SHARE,
         "WorkMinutes": ("num", 0, 600),
         "WatchedChance": SHARE,
-        "WatchedEvidence": ("name",),
-        "HeatEvent": ("name",),
+        "WatchedEvidence": row_of("DT_CaseEvidence", "DT_ProductEvidence"),
+        "HeatEvent": row_of("DT_HeatEvents"),
         "PlayerText": ("text",),
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "Products/DT_LabBatches.csv": {
         "Release": RELEASE,
@@ -1749,7 +1763,7 @@ TABLES.update({
         "WorkTimes": ("num", 0.1, 10),
         "TrailTimes": ("num", 0.1, 10),
         "PlayerText": ("text",),
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "Products/DT_LabRules.csv": {
         "Release": RELEASE,
@@ -1769,7 +1783,7 @@ TABLES.update({
         "NewColorQuietDays": ("int", 0, 365),
         "TapTestSeconds": ("num", 0, 60),
         "SmashMinutes": ("num", 0, 600),
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
 })
 
@@ -1794,14 +1808,14 @@ TABLES.update({
         "DefaultValue": ("text",),       # a number, True or False, or an option's Value: check_settings
         "Unit": ("enum", SETTING_UNITS),
         "Store": ("enum", SETTING_STORES),
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "UI/DT_SettingOptions.csv": {
         "Version": VERSION,
-        "Setting": ("name",),
+        "Setting": row_of("DT_Settings", none=False, any_time=True),
         "Value": ("text",),              # one word or number: check_settings
         "DisplayName": ("text",),
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
     "UI/DT_SoundCaptions.csv": {
         "Version": VERSION,
@@ -1809,12 +1823,19 @@ TABLES.update({
         "SoundGroup": ("enum", SOUND_GROUPS),
         "Sound": ("name",),
         "SeenAs": ("text",),
-        "Notes": ("text",),
+        "Notes": MAY_BE_BLANK,
+    },
+    "UI/DT_ScreenText.csv": {
+        "Version": VERSION,
+        "Kind": ("enum", ["Verb", "Reason", "Hint", "Screen", "Tip"]),
+        "Text": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
 })
 
 problems = []
 notes = []
+tables_read = {}      # what read_tables() found: "Economy/DT_Bills.csv" -> its Table
 
 
 # The soundscape: what plays when (docs/audio/README.md). Every sound belongs to one of
@@ -1824,12 +1845,11 @@ SOUND_WEATHER = ["Any", "Dry", "Rain", "Storm"]
 SOUNDSCAPE = "Audio/DT_Soundscape.csv"
 STUDIO_LAYOUT = ROOT / "docs" / "level" / "studio-layout.csv"
 SOUND_SOURCES = ROOT / "SourceArt" / "Audio"
-EVENT_TAG = re.compile(r"^[A-Z][A-Za-z0-9]*(\.[A-Z][A-Za-z0-9]*)+$")
 TABLES[SOUNDSCAPE] = {
     "Version": VERSION,
     "Kind": ("enum", SOUND_KINDS),
     "SoundGroup": ("enum", SOUND_GROUPS),
-    "Sound": ("text",),
+    "Sound": ("asset", "SW", "MS"),
     "Takes": ("int", 1, 9),
     "Place": ("name",),
     "FromHour": ("num", 0, 24),
@@ -1837,90 +1857,945 @@ TABLES[SOUNDSCAPE] = {
     "Weather": ("enum", SOUND_WEATHER),
     "MinTension": ("int", 0, 3),
     "MaxTension": ("int", 0, 3),
-    "StartsOn": ("text",),
-    "HushedBy": ("text",),
+    "StartsOn": ("event",),
+    "HushedBy": ("event",),
     "HushSeconds": ("num", 0, 600),
     "MinGapSeconds": ("num", 0, 3600),
     "MaxGapSeconds": ("num", 0, 3600),
     "FadeSeconds": ("num", 0, 60),
     "Volume": SHARE,
     "bNeedsPower": ("bool",),
-    "Notes": ("text",),
+    "Notes": MAY_BE_BLANK,
 }
+
+# The plant and crafting numbers (Data/Growing, Data/Crafting). The structs in the plugin say what each one does.
+RATE = ("num", 0, 50)        # a change per day at its worst or best
+MOISTURE = ("num", 0, 0.95)  # the share of a bud that is water
+HOURS = ("num", 0, 24)
+SPREAD = SHARE               # how far a trait varies between two seeds: 0.25 is about a quarter
+TABLES.update({
+    "Growing/DT_PlantStrains.csv": {
+        "DisplayName": ("text",),
+        "FloweringType": ("enum", ["Photoperiod", "Autoflower"]),
+        "GerminationDays": ("num", 0.1, 30),
+        "SeedlingDays": ("num", 0.5, 60),
+        "VegDays": ("num", 0.5, 180),
+        "FloweringDays": ("num", 5, 200),
+        "RipeWindowDays": ("num", 0.5, 60),
+        "FrameGrowthPerDay": ("num", 0.01, 3),
+        "HeightAtFullFrameCm": ("num", 5, 500),
+        "MaxDryYieldGrams": ("num", 1, 5000),
+        "PotencyPercent": ("num", 0, 40),
+        "AromaPotential": PERCENT,
+        "Stability": PERCENT,
+        "Hardiness": PERCENT,
+        "WaterUsePerGameDay": ("num", 0, 5),
+        "FeedUsePerGameDay": ("num", 0, 5),
+    },
+    "Growing/DT_PlantRules.csv": {
+        "BiologySpeed": ("num", 0.1, 100),
+        "StartWater": SHARE,
+        "StartFeed": ("num", 0, 5),
+        "SeedlingStartFrame": ("num", 0.001, 0.5),
+        "WaterWiltPoint": SHARE,
+        "WaterComfortMin": SHARE,
+        "WaterComfortMax": SHARE,
+        "WaterSoggyScore": SHARE,
+        "SoggyAverageGameHours": ("num", 1, 240),
+        "SoilDryingPerGameDay": ("num", 0, 5),
+        "FlushFeedLoss": SHARE,
+        "FeedStarvedScore": SHARE,
+        "FeedComfortMin": ("num", 0.001, 5),
+        "FeedComfortMax": ("num", 0.001, 5),
+        "FeedBurnMax": ("num", 0.001, 10),
+        "FeedUseMultiplier": ("num", 0, 10),
+        "VegLightHours": ("num", 1, 24),
+        "FlowerLightHours": ("num", 1, 24),
+        "FlowerTriggerLightHours": HOURS,
+        "LightStarvationBelow": SHARE,
+        "LowLightStretch": ("num", 0, 3),
+        "StressThreshold": ("num", 0.01, 1),
+        "DamageThreshold": SHARE,
+        "StressGainPerGameDay": RATE,
+        "StressRecoveryPerGameDay": RATE,
+        "HealthLossPerGameDay": RATE,
+        "HealthRecoveryPerGameDay": RATE,
+        "PotencyScorePerPercent": ("num", 0, 20),
+        "EarlyHarvestPotency": SHARE,
+        "OverripePotencyLossPerDay": SHARE,
+        "PotencyStressPenalty": SHARE,
+        "PotencyLowLightPenalty": SHARE,
+        "AromaCareWeight": SHARE,
+        "LookTrimWeight": SHARE,
+        "DefaultTrimQuality": SHARE,
+        "WetMoisture": MOISTURE,
+        "DryMoisture": MOISTURE,
+        "MinMoisture": MOISTURE,
+        "IdealDryDays": ("num", 0.1, 60),
+        "HarshDryDays": ("num", 0, 60),
+        "MoldDryDays": ("num", 0.1, 120),
+        "FastDryAromaKeep": SHARE,
+        "OverDryAromaLossPerDay": SHARE,
+        "DrySmoothness": PERCENT,
+        "SellableMaxMoisture": MOISTURE,
+        "JarActivityAtDry": SHARE,
+        "JarActivityPerMoisture": ("num", 0, 20),
+        "JarMoldActivity": SHARE,
+        "JarDryActivity": SHARE,
+        "RoomMoisture": MOISTURE,
+        "BurpExchange": SHARE,
+        "CureSmoothnessMax": PERCENT,
+        "CureHalfDays": ("num", 0.1, 120),
+        "DryJarAromaLossPerDay": SHARE,
+        "MoldSafetyLossPerDay": PERCENT,
+        "SmellAtRipe": ("num", 0, 10),
+        "SmellVegFactor": SHARE,
+        "WeightPotency": ("num", 0, 100),
+        "WeightAroma": ("num", 0, 100),
+        "WeightLook": ("num", 0, 100),
+        "WeightSmoothness": ("num", 0, 100),
+        "WeightSafety": ("num", 0, 100),
+        "WeightConsistency": ("num", 0, 100),
+        "GradeExoticMin": PERCENT,
+        "GradeLoudMin": PERCENT,
+        "GradeGoodMin": PERCENT,
+        "GradeMidsMin": PERCENT,
+    },
+    "Growing/DT_GeneticsRules.csv": {
+        "Version": VERSION,
+        "bStrainGenetics": ("bool",),
+        "bPlayerBreeding": ("bool",),
+        "GerminationDaysSpread": SPREAD,
+        "SeedlingDaysSpread": SPREAD,
+        "VegDaysSpread": SPREAD,
+        "FloweringDaysSpread": SPREAD,
+        "RipeWindowDaysSpread": SPREAD,
+        "FrameGrowthPerDaySpread": SPREAD,
+        "HeightAtFullFrameCmSpread": SPREAD,
+        "MaxDryYieldGramsSpread": SPREAD,
+        "PotencyPercentSpread": SPREAD,
+        "AromaPotentialSpread": SPREAD,
+        "HardinessSpread": SPREAD,
+        "WaterUsePerGameDaySpread": SPREAD,
+        "FeedUsePerGameDaySpread": SPREAD,
+        "PhenotypeNoise": ("num", 0, 0.5),
+        "InbreedingVigorLoss": SHARE,
+        "RegularFemaleChancePercent": PERCENT,
+        "FeminizedFemaleChancePercent": PERCENT,
+        "DominancePepperyCitrus": ("num", 0, 10),
+        "DominanceEarthyPine": ("num", 0, 10),
+        "DominanceFruityHerbal": ("num", 0, 10),
+        "PollenFromFlowerProgress": SHARE,
+        "SeededYieldLoss": SHARE,
+        "SeededPotencyLoss": SHARE,
+        "SeedsPerSeededGram": ("num", 0, 50),
+        "CloneRootDays": ("num", 0, 60),
+        "CloneSeedlingShare": SHARE,
+        "CloneFatiguePerCut": SHARE,
+        "MotherRecoveryPerDay": ("num", 0, 10),
+        "TiredMotherVigorLoss": SHARE,
+    },
+    CRAFT_RULES: {
+        "WindowScale": ("num", 0.1, 5),
+        "HandfulGrams": ("num", 0.1, 50),
+        "PinchGrams": ("num", 0.01, 5),
+        "CrumbGrams": ("num", 0.001, 1),
+        "GrabVariation": ("num", 0, 0.95),
+        "WindowBonusPerLevel": SHARE,
+        "SpeedBonusPerLevel": SHARE,
+        "RevealEdgesLevel": ("int", 0, 100),
+        "RevealPerfectLevel": ("int", 0, 100),
+    },
+})
+
+# The dialogue (Data/Story/README.md). Tools/story.py checks how the lines fit together, and what each channel is.
+STORY_CHANNELS = ["Text", "Voicemail", "Door", "Note", "Inspect", "Thought", "Goal", "Prompt", "Summary", "Ending"]
+STORY_LINE = ("maybe", row_of("DT_StoryScenes", none=False, any_time=True))
+SPEAKER = row_of("DT_Characters", none=False, any_time=True)
+STORY_EVENT = ("maybe", ("event",))
+TABLES.update({
+    "Story/DT_Characters.csv": {
+        "DisplayName": MAY_BE_BLANK,        # the narrator has none
+        "ContactName": MAY_BE_BLANK,
+        "Role": ("text",),
+        "Age": ("maybe", ("int", 18, 120)),     # content rule 5: adults only. Blank for the narrator
+        "Version": VERSION,
+        "Voice": ("text",),
+    },
+    "Story/DT_StoryScenes.csv": {
+        "Scene": ("name",),
+        "Channel": ("enum", STORY_CHANNELS),
+        "Speaker": SPEAKER,
+        "Line": ("text",),
+        "Next": STORY_LINE,
+        "Choice1": MAY_BE_BLANK,
+        "Choice1Next": STORY_LINE,
+        "Choice2": MAY_BE_BLANK,
+        "Choice2Next": STORY_LINE,
+        "Choice3": MAY_BE_BLANK,
+        "Choice3Next": STORY_LINE,
+        "Event": STORY_EVENT,
+        "Day": ("maybe", ("int", 0, 60)),
+        "StartsOn": STORY_EVENT,
+        "OnlyIf": STORY_EVENT,
+        "Version": VERSION,
+        "Note": MAY_BE_BLANK,
+    },
+    BARKS: {
+        "Speaker": SPEAKER,
+        "Situation": ("name",),
+        "Channel": ("enum", STORY_CHANNELS),
+        "Line": ("text",),
+        "Version": VERSION,
+        "Note": MAY_BE_BLANK,
+    },
+    "Story/DT_StoryTags.csv": {
+        "Tag": ("event",),
+        "DevComment": ("text",),
+    },
+    "Story/Tokens.csv": {
+        "Meaning": ("text",),
+        "FilledFrom": ("text",),
+    },
+})
+
+TABLE_PATHS = {Path(relative).stem: relative for relative in TABLES}
+
+# Rows version one can't do without, and what each one is. Nothing else in the tables points at them, so without this
+# list a deleted one would go unnoticed until the game is played.
+STARTER_GEAR = "part of the gear the player starts with"
+NEEDED = {
+    "Economy/DT_Bills.csv": {"Rent": "the bill that can end the run"},
+    "Economy/DT_Customers.csv": {"Lenny": "the first customer to text"},
+    "Growing/DT_Equipment.csv": dict.fromkeys(["ClosetSpot", "Lamp_GC75", "Pot_11L", "Soil_50L", "WateringCan", "ChainLock"], STARTER_GEAR),
+}
+
+# Columns that go up in order on every row, and why. The last step can be a number.
+CLIMBS = {
+    "Core/DT_GameRules.csv": [
+        ("PlayerMinPricePerGramUSD <= PlayerMaxPricePerGramUSD", "The two are the ends of the price slider on the phone."),
+        ("PlayerMinPricePerGramUSD <= StartingPricePerGramUSD <= PlayerMaxPricePerGramUSD", "The price starts somewhere on its slider."),
+        ("OrderTextFirstHour < VisitFirstHour < NightStartHour",
+         "Texts come first, knocks in the evening, and everyone is gone by night."),
+    ],
+    "Economy/DT_Customers.csv": [
+        ("PaysPerGramUSD <= HaggleLimitPerGramUSD", "The limit is the most they'll go up to from what they usually pay."),
+    ],
+    PLANT_RULES: [
+        ("WaterWiltPoint < WaterComfortMin < WaterComfortMax < 1", "A pot goes from wilting to comfortable to too wet, and 1 is full."),
+        ("FeedComfortMin < FeedComfortMax < FeedBurnMax", "A pot goes from hungry to comfortable to burnt."),
+        ("DamageThreshold <= StressThreshold", "A plant is stressed before it's hurt."),
+        ("MinMoisture < DryMoisture <= WetMoisture", "Buds go from wet to dry to bone dry."),
+        ("DryMoisture <= SellableMaxMoisture", "Buds that are dry enough for the jar are dry enough to sell."),
+        ("HarshDryDays < IdealDryDays < MoldDryDays", "Too fast turns harsh and too slow turns moldy."),
+        ("JarDryActivity < JarMoldActivity", "A jar goes from too dry to right to moldy."),
+        ("GradeMidsMin < GradeGoodMin < GradeLoudMin < GradeExoticMin", "Each grade needs a higher score than the one below it."),
+    ],
+    CRAFT_RULES: [
+        ("CrumbGrams < PinchGrams < HandfulGrams", "The three grabs onto the scale go from small to big."),
+        ("RevealEdgesLevel <= RevealPerfectLevel", "The window's edges show before its perfect middle."),
+    ],
+    "Crafting/DT_RecipeSteps.csv": [
+        ("PerfectBand < Window", "The step scores 1 inside PerfectBand and 0 at Window."),
+    ],
+    "Law/DT_CaseRules.csv": [
+        ("SourceCountsFrom <= OpenCaseAt", "One source alone can open a case, so it has to count by then."),
+    ],
+    "Hallway/DT_HallRoutines.csv": [
+        ("FromHour < ToHour", "A routine starts and ends on the same day."),
+    ],
+    "Hallway/DT_HallVisits.csv": [
+        ("FromHour <= ToHour < 24", "A visit starts and ends on the same day."),
+    ],
+    "Progression/DT_SkillRules.csv": [
+        ("SelfTaughtCap <= MaxSkillLevel", "Nobody teaches themselves past the top level."),
+    ],
+}
+
+# How a message is put together: see problem() and print_problems().
+WHERE = re.compile(r"^(Data/[\w/]+\.csv)(?:, row ([^,]+))?(?:, (\w+))?$")
+UNREAL_TEXT = re.compile(r"^(NSLOCTEXT|LOCTEXT|INVTEXT|LOCTABLE)\s*\(")
+CELL_END = re.compile(r"[,\r\n]")
+LETTER_FOR_DIGIT = re.compile(r"\d[OolI](?![A-Za-z])|(?<![A-Za-z])[OolI]\d")
+TYPED_NUMBER = re.compile(r"^\s*(?:[$€£]\s*)?([-+]?)\s*(?:[$€£]\s*)?((?=[.,]?\d)[\d.,' ]*?)\s*(%|[A-Za-z$€£/ ]{0,20})\s*$")
+ASSET_PATH = re.compile(r"^/Game/FeloniousActivity/(?:[A-Za-z0-9_]+/)+([A-Za-z0-9_]+)\.([A-Za-z0-9_]+)$")
+COUNTS = {1: "one", 2: "two", 3: "three"}
+GIT_CONFLICT = re.compile(r"^<{7} ", re.M)
+CLOCK = re.compile(r"^\s*(\d{1,2}):([0-5]\d)\s*$")
+POWER_OF_TEN = re.compile(r"^\s*[-+]?\d+(\.\d+)?[eE][-+]?\d{1,2}\s*$")
+BETWEEN_CELLS = re.compile(r"[.;:/ ]")      # what gets typed where a comma goes
+CURLY = "“”„"
+MOST_CHOICES = 14       # a longer list of words is cut to the closest few
+MOST_PER_COLUMN = 3     # the same column wrong in more rows than this is summed up in one line
+MOST_CHANGES = 10
+MOST_GUESSES = 3
+BIG_CHANGE = 5          # times as much, or a fifth: worth asking about
+NEVER_CLOSES = ('a double quote opens here and never closes. Text in quotes needs one at each end: put the missing " at the end '
+                "of this cell.")
+SAVE_AS_CSV = ("In LibreOffice, use File → Save As, tick Edit filter settings, and pick Character set Unicode (UTF-8) and "
+               "Field delimiter , (a comma).")
+BRING_BACK = "Bring it back: in VS Code's Source Control panel, right-click it and pick Discard Changes."
+SEE_CHANGES = "In VS Code's Source Control panel, click the file to see what changed since the last commit."
+
+
+class Cell(NamedTuple):
+    text: str
+    line: int       # where the cell starts in the file, as VS Code counts: both from 1
+    column: int
+    quoted: bool = False
+
+
+class Line(NamedTuple):
+    number: int
+    cells: list
+
+
+class Table:
+    """One CSV file: its rows, and where every cell is, so a message can point at it."""
+
+    def __init__(self, relative):
+        self.relative = relative
+        self.where = f"Data/{relative}"
+        self.name = Path(relative).stem
+        self.header = []            # the header's cells
+        self.rows = {}              # row name -> {column: text}
+        self.places = {}            # row name -> {column: Cell}, with the row name's own cell under ""
+        self.unread = False         # whether some of its lines couldn't be read, so a row that seems missing may be there
+
+
+class CsvMistake(Exception):
+    def __init__(self, line, column, message):
+        super().__init__(message)
+        self.line, self.column = line, column
+
+
+class Problem(NamedTuple):
+    file: str
+    line: int
+    column: int
+    about: str                      # "Row Eighth, column StreetPriceUSD", or "" for the whole file
+    message: str
 
 
 def problem(where, message):
-    problems.append(f"{where}: {message}")
+    """Adds a problem. `where` is "Data/<folder>/<table>.csv", then ", row Name" and ", Column" where there is one."""
+    match = WHERE.match(where)
+    if not match:
+        problems.append(Problem(where, 0, 0, "", message))
+        return
+    file, row, column = match.groups()
+    table = tables_read.get(file.removeprefix("Data/"))
+    places = table.places.get(row, {}) if table else {}
+    cell = places.get(column) or places.get("") or Cell("", 0, 0)
+    about = f"Row {row}, column {column}" if column else f"Row {row}" if row else ""
+    problems.append(Problem(file, cell.line, cell.column, about, message))
 
 
-def read_table(path):
-    """Returns (header, rows) where rows maps row name -> {column: text}, or None."""
-    where = path.relative_to(ROOT).as_posix()
+def parse_csv(text):
+    """The lines of a CSV file that aren't blank, each cell with where it starts. Raises CsvMistake when a quote is wrong."""
+    lines, cells = [], []
+    line = column = 1
+    at, end = 0, len(text)
+    while at < end:
+        start_line, start_column, quoted = line, column, text[at] == '"'
+        if quoted:
+            pieces, at, column = [], at + 1, column + 1
+            while True:
+                close = text.find('"', at)
+                if close < 0:
+                    raise CsvMistake(start_line, start_column, NEVER_CLOSES)
+                inside = text[at:close]
+                breaks = inside.count("\n")
+                line += breaks
+                column = len(inside) - inside.rfind("\n") if breaks else column + len(inside)
+                pieces.append(inside)
+                at, column = close + 1, column + 1
+                if text[at:at + 1] != '"':
+                    break
+                pieces.append('"')
+                at, column = at + 1, column + 1
+            if at < end and text[at] not in ",\r\n":
+                if line != start_line or inside.endswith(","):      # it ran on, and met the quote that opens another cell
+                    raise CsvMistake(start_line, start_column, NEVER_CLOSES)
+                after = text[at:].split("\n", 1)[0].split(",")
+                name = after[0].strip()
+                if len(after) > 1 and ROW_NAME.match(name):
+                    raise CsvMistake(line, column - 1, f"a double quote ends the cell here, and {name} follows it. If {name} starts "
+                                                       f"the next row, a line break is missing: click in front of {name} and press Enter.")
+                raise CsvMistake(line, column - 1, "a double quote ends the cell here, but more text follows. "
+                                                   'Type a quote inside text twice, like ""this"", or use \' instead.')
+            value = "".join(pieces)
+        else:
+            stop = CELL_END.search(text, at)
+            stop = stop.start() if stop else end
+            value = text[at:stop]
+            if value.lstrip()[:1] == '"':
+                raise CsvMistake(start_line, start_column, "there is a space before the opening quote here, so the quote doesn't count. "
+                                                           "Delete the space.")
+            at, column = stop, column + len(value)
+        cells.append(Cell(value, start_line, start_column, quoted))
+        if at < end and text[at] == ",":
+            at, column = at + 1, column + 1
+            if at < end and text[at] not in "\r\n":
+                continue
+            cells.append(Cell("", line, column))
+        if len(cells) > 1 or cells[0].text or text[at - 1:at] == '"':
+            lines.append(Line(cells[0].line, cells))
+        cells = []
+        if text[at:at + 2] == "\r\n":
+            at += 1
+        at, line, column = at + 1, line + 1, 1
+    return lines
+
+
+def read_table(path, relative=None):
+    """Reads one file into a Table and says what's wrong with its shape. None if nothing in it can be used."""
+    table = Table(relative or path.relative_to(DATA).as_posix())
+    where = table.where
+
+    def wrong(cell, message, about=""):
+        problems.append(Problem(where, cell.line, cell.column, about, message))
+
+    top = Cell("", 1, 1)
     try:
         text = path.read_text(encoding="utf-8-sig")
     except UnicodeDecodeError:
-        problem(where, "is not saved as UTF-8. Save it again as CSV with UTF-8 encoding.")
+        wrong(top, "is not saved as UTF-8, so letters such as é would break. " + SAVE_AS_CSV)
+        return None
+    conflict = GIT_CONFLICT.search(text)
+    if conflict:
+        wrong(Cell("", text.count("\n", 0, conflict.start()) + 1, 1), "Git left two versions of the same lines here, from <<<<<<< to >>>>>>>, "
+              "because they changed in two places. Ask Claude to sort it out.")
         return None
     try:
-        lines = list(csv.reader(io.StringIO(text, newline=""), strict=True))
-    except csv.Error as error:
-        problem(where, f"cannot be read as CSV ({error}). A double quote is probably not closed.")
+        lines = parse_csv(text)
+    except CsvMistake as mistake:
+        name = text.split("\n")[mistake.line - 1].split(",")[0]
+        wrong(mistake, str(mistake), f"Row {name}" if mistake.line > 1 and ROW_NAME.match(name) else "")
         return None
-    lines = [line for line in lines if any(cell.strip() for cell in line)]
     if not lines:
-        problem(where, "is empty. It needs a header row.")
+        wrong(top, f"is empty. It needs a first line with its column names. {SEE_CHANGES}")
         return None
-    header, body = lines[0], lines[1:]
-    rows = {}
-    for number, line in enumerate(body, start=2):
-        if len(line) != len(header):
-            problem(where, f"line {number} has {len(line)} cells but the header has {len(header)}. "
-                           "A comma inside text needs the whole cell in double quotes.")
+
+    kinds = TABLES.get(relative or table.relative)
+    table.header = lines[0].cells
+    header = [cell.text for cell in table.header]
+    if len(header) == 1:
+        for sign, name in ((";", "semicolons"), ("\t", "tabs")):
+            if sign in header[0]:
+                wrong(top, f"has {name} between its cells, and Unreal needs commas. " + SAVE_AS_CSV)
+                return None
+    if not check_header(table, kinds, wrong):
+        table.unread = True     # every line would seem wrong next to a first line with cells missing
+        return table
+
+    first_line, lower = {}, {}
+    for line in lines[1:]:
+        start = line.cells[0]
+        name = start.text
+        if len(line.cells) == 1 and (not name.strip() or name.lstrip().startswith(("#", "//"))):
+            wrong(start, "this line has only spaces. Delete it." if not name.strip() else
+                  "a table has no comments: Unreal reads every line as a row. Delete this one, or put the words in a row's Notes.")
             continue
-        name = line[0].strip()
-        if not name:
-            problem(where, f"line {number} has no row name in the first column.")
+        if len(line.cells) != len(header):
+            table.unread = True
+            wrong(start, wrong_count(header, kinds, line.cells), f"Row {name.strip() or '(no name)'}")
             continue
-        if name in rows:
-            problem(where, f"row name {name} is used twice. Row names must be unique.")
+        if not name.strip():
+            table.unread = True
+            wrong(start, "this line has no row name in its first cell. Put a name, or delete the line if nothing is on it.")
             continue
-        rows[name] = dict(zip(header, line))
-    return header, rows
+        if not ROW_NAME.match(name) or name == "None":
+            fixed = re.sub(r"\W+", "_", re.sub(r"\s+", "", name), flags=re.ASCII).strip("_")
+            wrong(start, f'the row name "{name}" has to be one word of letters, digits and _, starting with a letter.'
+                  + (f" Put {fixed}." if ROW_NAME.match(fixed) and fixed != "None" else ""), f"Row {name.strip()}")
+            table.unread = True
+            continue
+        if name.lower() in lower:
+            other = lower[name.lower()]
+            wrong(start, f"line {first_line[other]} is called {other} too"
+                  + (", and Unreal's row names ignore capitals" if other != name else "")
+                  + ". Every row needs its own name, so rename one of them.", f"Row {name}")
+            continue
+        lower[name.lower()], first_line[name] = name, start.line
+        for column, cell in zip(header, line.cells):
+            stray = stray_quote(cell)
+            if stray:
+                wrong(cell, stray, f"Row {name}, column {column}")
+        table.rows[name] = dict(zip(header, (cell.text for cell in line.cells)))
+        table.places[name] = {**dict(zip(header, line.cells)), "": start}
+    return table
 
 
-def check_cell(where, row, column, value, kind):
-    tag = kind[0]
-    spot = f"{where}, row {row}, {column}"
-    if tag == "text":
-        return
-    if value != value.strip():
-        problem(spot, f"'{value}' has spaces at the start or end.")
-        return
+def stray_quote(cell):
+    """A quote that only one end of a cell has, or a curly one: the game would show it to the player. None if there is none."""
+    if cell.quoted:
+        return None
+    if cell.text[:1] in CURLY and cell.text[-1:] in CURLY and cell.text:
+        return f'has curly quotes around it, and they would show in the game. Put "{cell.text.strip(CURLY)}" with plain ones.'
+    if cell.text.endswith('"') and cell.text.count('"') == 1:
+        return f'the opening quote is missing. Put "{cell.text}'
+    if '"' in cell.text:
+        return "has a double quote in the middle, which breaks a table. Use ' instead."
+    return None
+
+
+def check_header(table, kinds, wrong):
+    """The first line: the right column names, spelled the way the C++ spells them. False if the lines under it can't be
+    read by it."""
+    if kinds is None:
+        return True
+    key = "Token" if table.name == "Tokens" else "Name"
+    first, *rest = table.header
+    if not any(cell.text in kinds for cell in rest):
+        every = [key, *kinds]
+        wrong(first, "the first line has to hold the column names, and it doesn't. Put this line above the rows: "
+              f"{','.join(every)}" if len(every) <= MOST_CHOICES else f"the first line has to hold the column names, and it doesn't. {BRING_BACK}")
+        return False
+    if first.text != key:
+        wrong(first, f'the first column is "{first.text}", and it holds the row names. Put {key}.')
+    names = [cell.text for cell in rest]
+    missing = [column for column in kinds if column not in names]
+    for index, cell in enumerate(rest):
+        if cell.text in names[:index]:
+            wrong(cell, f"the column {cell.text} is here twice. Delete one of them, with its cells.")
+        elif not cell.text.strip():
+            wrong(cell, "there is a comma too many between the column names. Delete the comma in front of this.")
+        elif cell.text not in kinds:
+            meant, _ = closest(cell.text, missing)
+            if meant is None and len(missing) == 1:
+                meant = missing[0]
+            if meant:
+                missing.remove(meant)
+                wrong(cell, f'"{cell.text}" is not a column of this table. Put {meant}.')
+            else:
+                wrong(cell, f'"{cell.text}" is not a column of this table, so Unreal would ignore it. Take it out, or ask Claude '
+                            "to add it to the C++ and to TABLES in Tools/check-data.py.")
+    if missing:
+        wrong(first, f"the column{'s' if len(missing) > 1 else ''} {in_words(missing, 'and')} {'are' if len(missing) > 1 else 'is'} "
+                     f"missing. {SEE_CHANGES}")
+    return len(rest) == len(kinds)
+
+
+def wrong_count(header, kinds, cells):
+    """What to say about a line with too many or too few cells. One slip is usually the reason, so this looks for the one
+    that makes every other cell fit its column."""
+    extra = len(cells) - len(header)
+    count = COUNTS.get(abs(extra), str(abs(extra)))
+    much = f"has {count} cell{'' if abs(extra) == 1 else 's'} too {'many' if extra > 0 else 'few'}"
+    usual = 'Text with a comma in it needs double quotes around it, and decimals use a dot.' if extra > 0 else "A comma is missing."
+    texts = [cell.text for cell in cells]
+
+    def fits(row):
+        return kinds is not None and all(column in kinds and not cell_problem(kinds[column], text) for column, text in zip(header[1:], row[1:]))
+
+    if extra > 0:
+        text, column, why = quotes_that_dont_count(header, cells, extra)
+        if text:
+            return f'{much}, because {why}. Put "{text}" in {column}.'
+        if len(header) > 3 and extra == len(header) - 1 and ROW_NAME.match(texts[extra]):
+            return f"this line holds two rows, because a line break is missing. Click in front of {texts[extra]} and press Enter."
+    if extra == 1:
+        found = {}
+        for index in range(1, len(header)):
+            for fix in without_comma((kinds or {}).get(header[index], ("",)), *texts[index:index + 2]):
+                if fits(texts[:index] + [fix] + texts[index + 2:]):
+                    found.setdefault(header[index], []).append(f'"{fix}"' if "," in fix else fix)
+        if len(found) == 1:
+            (column, fixes), = found.items()
+            return f"{much}, because {column} has a comma in it. Put {in_words(fixes)} in {column}."
+        if 1 < len(found) <= MOST_GUESSES:
+            return f"{much}. {usual} Put {in_words(f'{in_words(fixes)} in {column}' for column, fixes in found.items())}."
+        if found:
+            return f"{much}. {usual} Look between {list(found)[0]} and {list(found)[-1]}."
+        doubled = [index for index in range(1, len(cells) - 1) if not texts[index] and fits(texts[:index] + texts[index + 1:])]
+        if doubled:
+            return f"{much}. Delete one of the two commas after {(header + [''])[doubled[0] - 1]}."
+        if not texts[-1] and fits(texts[:-1]):
+            return f"{much}. Delete the comma at the end of the line."
+    if extra == -1:
+        for index in range(1, len(cells)):
+            if kinds is None or header[index] not in kinds or not cell_problem(kinds[header[index]], texts[index]):
+                continue        # the cell is fine as it is, so the slip is somewhere else
+            pairs = [(texts[index][:slip.start()], texts[index][slip.end():]) for slip in BETWEEN_CELLS.finditer(texts[index])]
+            pairs = [pair for pair in pairs if fits([*texts[:index], *pair, *texts[index + 1:]])]
+            if pairs:
+                return (f'{much}. "{texts[index]}" holds both {header[index]} and {header[index + 1]}, and a comma goes between them. '
+                        f"Put {in_words(','.join(pair) for pair in pairs)}.")
+        found = [header[index] for index in range(1, len(header)) if fits(texts[:index] + [filler(kinds, header[index])] + texts[index:])]
+        if found:
+            return f"{much}. {usual} " + (f"Look between {found[0]} and {found[-1]}." if len(found) > 1 else f"Look at {found[0]}.")
+    return f"{much}: it has {len(cells)}, and the first line has {len(header)}. {usual}"
+
+
+def quotes_that_dont_count(header, cells, extra):
+    """Text with commas whose quotes are curly, or which lost its opening quote: what it should say, its column, and why."""
+    for index, cell in enumerate(cells[1:len(header)], 1):
+        text = ",".join(part.text for part in cells[index:index + extra + 1])
+        if any(part.quoted for part in cells[index:index + extra + 1]):
+            continue
+        if text[0:1] in CURLY and text[-1:] in CURLY and text:
+            return text.strip(CURLY), header[index], "only plain quotes count, and the text has curly quotes"
+        if text.endswith('"') and text.count('"') == 1:
+            return text[:-1], header[index], "the opening quote is missing"
+    return None, None, None
+
+
+def without_comma(kind, left, right):
+    """What a cell of this kind may have said before a comma split it in two."""
+    kind = kind[1] if kind[0] == "maybe" else kind
+    if kind[0] in ("int", "num"):
+        if not left or "." in left or not re.match(r"\d+$|\d{3}\.\d", right):      # two numbers with a dot are two cells
+            return []
+        return [text for text, _ in read_number(f"{left},{right}", kind[0] == "int")]
+    return [f"{left},{right}"] if kind[0] == "text" and right[:1] == " " else []      # in a sentence, a space follows a comma
+
+
+def filler(kinds, column):
+    """Any value that fits a column, to try in place of a missing cell."""
+    kind = (kinds or {}).get(column, ("text",))
+    return {"int": lambda: str(kind[1]), "num": lambda: str(kind[1]), "bool": lambda: "True", "enum": lambda: kind[1][0],
+            "text": lambda: "text"}.get(kind[0], lambda: "None")()
+
+
+def in_words(items, last="or"):
+    items = list(items)
+    return items[0] if len(items) == 1 else f"{', '.join(items[:-1])} {last} {items[-1]}"
+
+
+def closest(value, options):
+    """The option somebody most likely meant, and whether only capitals, spaces or signs differ. (None, False) if none is close."""
+    def plain(text):
+        return re.sub(r"[^a-z0-9]", "", text.lower())
+    by_plain = {}
+    for option in options:
+        by_plain.setdefault(plain(option), option)
+    wanted = plain(value)
+    if wanted in by_plain:
+        return by_plain[wanted], True
+    near = difflib.get_close_matches(wanted, by_plain, 1, 0.6)
+    return (by_plain[near[0]], False) if near else (None, False)
+
+
+def choices(options, value=""):
+    """A list to pick from: all of them if it's short, otherwise the closest few."""
+    options = list(options)
+    if len(options) <= MOST_CHOICES:
+        return in_words(options)
+    near = difflib.get_close_matches(value, options, 5, 0.3) or options[:5]
+    return f"{in_words(near)} (there are {len(options)})"
+
+
+def pick(value, options, blank=""):
+    """The end of a message about a word that isn't there: what to put instead."""
+    if not options:
+        return "Put None." if blank else "That table has no rows to pick from yet."
+    meant, sure = closest(value, options)
+    if sure:
+        return f"Put {meant}."
+    return (f"Did you mean {meant}? It can be " if meant else "Put ") + f"{choices(options, value)}{blank}."
+
+
+def read_number(value, whole=False):
+    """The numbers somebody may have meant by a cell that isn't a plain one, such as $35, 12,50, 40% or 7:00, each with its %
+    or : if it had one."""
+    value = value.replace("−", "-").replace("–", "-")
+    clock = CLOCK.match(value)
+    if clock:
+        return [(f"{int(clock[1]) + int(clock[2]) / 60:g}", ":")]
+    if POWER_OF_TEN.match(value):
+        return [(f"{float(value):f}".rstrip("0").rstrip("."), "")]
+    match = TYPED_NUMBER.match(value)
+    if not match:
+        return []
+    sign, digits, unit = match.groups()
+    digits = digits.replace(" ", "").replace("'", "")
+    thousands = re.match(r"^[1-9]\d{0,2}(,\d{3})+$", digits)
+    if "," in digits and "." in digits:
+        point = max(digits.rfind(","), digits.rfind("."))
+        found = [re.sub(r"[.,]", "", digits[:point]) + "." + digits[point + 1:]]
+    elif "," in digits:
+        found = [digits.replace(",", ".")] if digits.count(",") == 1 and not (whole and thousands) else []
+        if thousands:
+            found.append(digits.replace(",", ""))
+    else:
+        found = [digits]
+    numbers = []
+    for text in found:
+        text = ("0" if text.startswith(".") else "") + text.rstrip(".")
+        if NUMBER.match(text):
+            text = ("-" if sign == "-" else "") + text
+            numbers.append((text, unit if unit == "%" else ""))
+    return numbers
+
+
+def number_problem(kind, value):
+    tag, lo, hi = kind
+    whole = tag == "int"
+    pattern = WHOLE if whole else NUMBER
+    span = f"Put a {'whole ' if whole else ''}number from {lo} to {hi}."
+    share = lo == 0 and 0.5 <= hi <= 1 and not whole
     if value == "":
-        problem(spot, "is empty. Every number and word column needs a value (use 0 or None).")
-        return
+        return f"is empty. {span}" + (" 0 means it's not used." if lo <= 0 <= hi else "")
+    if not pattern.match(value):
+        if LETTER_FOR_DIGIT.search(value):
+            return f'"{value}" has a letter where a digit should be: O and l look like 0 and 1. {span}'
+        meant = []
+        for text, sign in read_number(value, whole):
+            if sign == ":" and hi not in (23, 24):      # only an hour of the day can be a time
+                continue
+            if sign == "%" and hi <= 10:                # 1 is all of it there, and 100 in a column that counts in percent
+                text = f"{float(text) / 100:g}"
+            if whole and "." in text and not float(text) % 1:
+                text = text.split(".")[0]
+            if lo <= float(text) <= hi:
+                meant.append(text)
+        if whole and len(meant) == 1 and "." in meant[0]:
+            below = math.floor(float(meant[0]))
+            return f'"{value}" has to be a whole number. Put {below} or {below + 1}.'
+        meant = [text for text in meant if pattern.match(text)]
+        if not meant:
+            return f'"{value}" is not a plain number. {span}'
+        why = "has to be a plain number" + (", and decimals use a dot" if "," in value else ", with no $, %, units or spaces")
+        return f'"{value}" {why}. Put {in_words(meant)}.'
+    number = float(value)
+    if lo <= number <= hi:
+        return None
+    much = "high" if number > hi else "low"
+    if share and 2 <= number <= 100:
+        return f"{value} is too high. Put a number from {lo} to {hi}: it's a share, so {value}% is {number / 100:g}."
+    return f"{value} is too {much}. {span}"
+
+
+def arrives_too_late(row, other):
+    """When a row this one points at only comes later, in the demo or in the full game: how to say so. Otherwise None."""
+    mine, theirs = num(row, "DemoVersion" if "DemoVersion" in row else "Version"), num(other, "Version")
+    if mine and theirs is not None and (theirs == 0 or theirs > mine):
+        return ("never comes in the demo" if theirs == 0 else f"only arrives in demo version {theirs:g}"), f"is in version {mine:g}"
+    mine, theirs = row.get("Release"), other.get("Release")
+    if mine in RELEASES and theirs in RELEASES and RELEASES.index(theirs) > RELEASES.index(mine):
+        return f"only arrives in {theirs}", f"is in {mine}"
+    return None
+
+
+def link_problem(kind, value, row, tables):
+    _, targets, none, any_time, also = kind
+    if value in also or (value == "None" and none):
+        return None
+    if value == "":
+        return f"is empty. Put the name of a row in {in_words(targets)}" + (", or None." if none else ".")
+    if tables is None:
+        return None if ROW_NAME.match(value.strip()) else f'"{value}" has to be the name of a row in {in_words(targets)}.'
+    found = [tables.get(TABLE_PATHS[target]) for target in targets]
+    if None in found:
+        return None         # the message about that file comes first
+    rows = {name: other for table in found for name, other in table.rows.items()}
+    if value not in rows and any(table.unread for table in found):
+        return None         # it may be on the line that can't be read
+    ready = [name for name, other in rows.items() if any_time or not arrives_too_late(row, other)]
+    if value not in rows:
+        return f'there is no row "{value}" in {in_words(targets)}. {pick(value, [*ready, *also], ", or None" if none else "")}'
+    if value in ready:
+        return None
+    late, here = arrives_too_late(row, rows[value])
+    if not ready:
+        return (f"{value} {late}, and this row {here}. No row is there by then, so give {value} an earlier one in {in_words(targets)}.")
+    return f"{value} {late}, and this row {here}. Put one that's there by then: {choices(ready, value)}{', or None' if none else ''}."
+
+
+def cell_problem(kind, value, row=None, tables=None):
+    """What's wrong with a cell and what to put instead, or None. Links need the row and every table; without them only
+    the way the name is written is checked."""
+    tag = kind[0]
+    if tag == "maybe":
+        if value.strip() == "None":
+            return "is None. Leave the cell empty when there isn't one."
+        return cell_problem(kind[1], value, row, tables) if value else None
+    if "\n" in value:
+        return "has a line break inside. Keep every row on one line: put a space there instead."
+    if tag == "text":
+        if value != value.strip():
+            return f"has a space at the {'start' if value[0] == ' ' else 'end'} of the text. Delete it."
+        if UNREAL_TEXT.match(value):
+            return "is written the way Unreal exports text. Put just the words, without NSLOCTEXT, the codes and the brackets."
+        return "is empty. Write its text." if not value and kind != MAY_BE_BLANK else None
+    if value != value.strip() and not cell_problem(kind, value.strip(), row, tables):
+        return f'"{value}" has a space at the {"start" if value[0] == " " else "end"}. Put {value.strip()}.'
     if tag in ("int", "num"):
-        if value.startswith("$") or "%" in value:
-            problem(spot, f"'{value}' should be a plain number, without $ or %.")
-            return
-        pattern = WHOLE if tag == "int" else NUMBER
-        if not pattern.match(value):
-            kind_name = "a whole number" if tag == "int" else "a number with a dot for decimals"
-            problem(spot, f"'{value}' should be {kind_name}.")
-            return
-        number = float(value)
-        lo, hi = kind[1], kind[2]
-        if not lo <= number <= hi:
-            problem(spot, f"{value} is outside the allowed range {lo} to {hi}.")
-    elif tag == "bool":
-        if value not in ("True", "False"):
-            problem(spot, f"'{value}' should be True or False.")
-    elif tag == "enum":
-        if value not in kind[1]:
-            problem(spot, f"'{value}' is not one of: {', '.join(kind[1])}.")
-    elif tag == "name":
-        if value != "None" and not ROW_NAME.match(value):
-            problem(spot, f"'{value}' should be a single word of letters, digits and _ (or None).")
+        return number_problem(kind, value)
+    if tag == "bool":
+        if value in ("True", "False"):
+            return None
+        meant = {**dict.fromkeys(("true", "yes", "y", "1", "on"), "True"), **dict.fromkeys(("false", "no", "n", "0", "off"), "False")}
+        said = f'"{value}" has to be True or False' if value else "is empty"
+        return f"{said}. Put {meant.get(value.strip().lower(), 'True or False')}."
+    if tag == "enum":
+        if value in kind[1]:
+            return None
+        return (f'"{value}" is not one of the words this column knows. ' if value else "is empty. ") + pick(value, kind[1])
+    if tag == "row":
+        return link_problem(kind, value, row or {}, tables)
+    if value == "":
+        return "is empty. Put a name, or None."
+    if tag == "name":
+        return None if ROW_NAME.match(value) else f'"{value}" has to be one word of letters, digits and _. Put None if there isn\'t one.'
+    if tag == "event":
+        return None if value == "None" or EVENT_TAG.match(value) else f'"{value}" is not an event name. Put one such as Heat.Knock.Police, or None.'
+    if tag == "asset":
+        match = ASSET_PATH.match(value)
+        if value == "None" or (match and match[1] == match[2] and match[1].startswith(tuple(f"{prefix}_" for prefix in kind[1:]))):
+            return None
+        name = f"{kind[1]}_Name"
+        return (f'"{value}" is not an asset path. Put None, or a path like /Game/FeloniousActivity/Folder/{name}.{name}: '
+                f"the name twice, starting with {in_words(f'{prefix}_' for prefix in kind[1:])}.")
+    raise ValueError(f"unknown kind of column: {kind}")
+
+
+def read_tables():
+    """Reads every CSV under Data/, and says which are missing or unknown."""
+    on_disk = {path.relative_to(DATA).as_posix(): path for path in sorted(DATA.rglob("*.csv"))}
+    for relative in [*TABLES, *(name for name in on_disk if name not in TABLES)]:
+        where = f"Data/{relative}"
+        if relative not in on_disk:
+            problem(where, f"is missing. {BRING_BACK}")
+        elif relative not in TABLES:
+            problem(where, "is not a table the game knows, so nothing would read or check it. If it's a copy, move it out of Data/. "
+                           "If it's a new table, ask Claude to add it to TABLES in Tools/check-data.py.")
+        else:
+            table = read_table(on_disk[relative], relative)
+            if table is not None:
+                tables_read[relative] = table
+    return tables_read
+
+
+def check_names(tables, before):
+    """Rows that aren't there any more under the name somebody looks them up by: version one (NEEDED), or a row that points
+    at them. Says it once, at the row that lost its name, because the rows that use it are right. Returns the names it said."""
+    lost = {}       # (table, row name) -> who looks for it
+    for relative, rows in NEEDED.items():
+        table = tables.get(relative)
+        for name, what in rows.items() if table and not table.unread else ():
+            if name not in table.rows:
+                lost[relative, name] = [f"version one needs it: it's {what}"]
+            elif (num(table.rows[name], "Version") or 1) > 1:
+                problem(f"{table.where}, row {name}, Version", f"is {table.rows[name]['Version']}, and version one needs this row: it's {what}. Put 1.")
+    for table in tables.values():
+        for name, row in table.rows.items():
+            for column, kind in TABLES[table.relative].items():
+                targets = [TABLE_PATHS[target] for target in kind[1]] if kind[0] == "row" else []
+                value = row.get(column)
+                if any(target not in tables or tables[target].unread or value in tables[target].rows for target in targets):
+                    continue
+                for target in targets:
+                    if value in before.get(target, {}):
+                        lost.setdefault((target, value), []).append(f"{name} in {table.name} points at it")
+
+    for (relative, name), users in lost.items():
+        table, old = tables[relative], list(before.get(relative, {}))
+        now = None
+        if name in old:
+            new = [row for row in table.rows if row not in old]
+            same_place = [row for row in new if list(table.rows).index(row) == old.index(name)]
+            now = closest(name, new)[0] or (same_place[0] if same_place else None)
+        who = users[0] + (f", and so {'does' if len(users) == 2 else 'do'} {len(users) - 1} more" if len(users) > 1 else "")
+        if now:
+            problem(f"{table.where}, row {now}", f"was called {name} at the last commit, and {who}. Put {name} back.")
+        elif name in old:
+            problem(table.where, f"Row {name} is gone since the last commit, and {who}. Bring the row back. {SEE_CHANGES}")
+        else:
+            problem(table.where, f"has no row {name}, and {who}. If that row has another name now, put {name} back. {SEE_CHANGES}")
+    return set(lost)
+
+
+def check_cells(tables, folder="", said=()):
+    """Every cell of every table against its column in TABLES, links to other tables included. `said` holds the rows that
+    check_names already missed."""
+    for relative, table in tables.items():
+        if not relative.startswith(folder):
+            continue
+        for name, row in table.rows.items():
+            for column, kind in TABLES[relative].items():
+                wrong = cell_problem(kind, row[column], row, tables) if column in row else None
+                if wrong and not (kind[0] == "row" and any((TABLE_PATHS[target], row[column]) in said for target in kind[1])):
+                    problem(f"{table.where}, row {name}, {column}", wrong)
+
+
+def check_climbs(tables):
+    """The columns that have to go up in order, from CLIMBS."""
+    for relative, rules in CLIMBS.items():
+        table = tables[relative]
+        for rule, why in rules:
+            *steps, last = re.findall(r"(\w+)(?: (<=?))?", rule)
+            for (low, sign), (high, _) in zip(steps, [*steps[1:], last]):
+                for name, row in table.rows.items():
+                    below, above = num(row, low), float(high) if high.isdigit() else num(row, high)
+                    if not (below < above or (sign == "<=" and below == above)):
+                        problem(f"{table.where}, row {name}, {low}", f"{row[low]} has to be below {high}"
+                                f"{'' if high.isdigit() else f' ({row[high]})'}{'' if sign == '<' else ', or the same'}. {why}")
+
+
+def last_commit(tables):
+    """What the tables that changed since the last commit held then: {table: {row name: {column: text}}}."""
+    def git(*arguments):
+        try:
+            return subprocess.run(["git", *arguments], cwd=ROOT, capture_output=True, encoding="utf-8", errors="replace").stdout
+        except OSError:
+            return ""
+
+    before = {}
+    for path in git("diff", "--name-only", "HEAD", "--", "Data").splitlines():
+        relative = path.removeprefix("Data/")
+        if relative not in tables:
+            continue
+        try:
+            header, *lines = [[cell.text for cell in line.cells] for line in parse_csv(git("show", f"HEAD:{path}"))]
+        except (CsvMistake, ValueError):
+            continue
+        before[relative] = {line[0]: dict(zip(header, line)) for line in lines}
+    return before
+
+
+def big_changes(tables, before, said=()):
+    """Cells that changed a lot since the last commit, and rows that are gone. An extra zero is still a good number, so no
+    rule can catch one: this asks about it instead. `said` holds the rows that check_names already missed."""
+    found = []
+    for relative, rows in before.items():
+        table = tables[relative]
+        for name, old in rows.items():
+            if name not in table.rows:
+                if not table.unread and (relative, name) not in said:
+                    found.append((table.where, 0, 0, f"Row {name} is gone. The game or another table may look it up by that name."))
+                continue
+            for column, kind in TABLES[relative].items():
+                was, now = num(old, column), num(table.rows[name], column)
+                if kind[0] not in ("int", "num") or column in ("Version", "Release") or None in (was, now) or was == now:
+                    continue
+                times = max(now / was, was / now) if was and now else 0
+                if times <= 0 or times >= BIG_CHANGE:       # to or from 0, from plus to minus, or an extra zero
+                    cell = table.places[name][column]
+                    found.append((table.where, cell.line, cell.column, f"Row {name}, column {column}: was {old[column]} and is now {cell.text}."))
+    return found
+
+
+def print_problems(found):
+    """Each problem with a place VS Code's terminal opens on Ctrl+click. The same column going wrong in many rows, which is
+    what a spreadsheet does, is only spelled out for the first few."""
+    shown, held_back = {}, {}
+    for item in found:
+        column = (item.file, item.about.partition(", column ")[2] or item.about or item.message)
+        shown[column] = shown.get(column, 0) + 1
+        if shown[column] > MOST_PER_COLUMN and ", column " in item.about:
+            held_back.setdefault(column, []).append(item.about.removeprefix("Row ").partition(",")[0])
+            continue
+        print(f"  ✗ {place(item.file, item.line, item.column)}")
+        print(f"      {item.about or Path(item.file).stem}: {item.message}")
+    for (file, column), rows in held_back.items():
+        print(f"  … {file}: 1 more row has a problem in column {column}: {rows[0]}." if len(rows) == 1 else
+              f"  … {file}: {len(rows)} more rows have a problem in column {column}, such as {in_words(rows[:3], 'and')}.")
+
+
+def place(file, line, column):
+    return f"{file}:{line}:{column}" if line else file
 
 
 def num(row, column):
@@ -1930,41 +2805,11 @@ def num(row, column):
         return None
 
 
-def check_reference(where, row_name, column, value, target, target_rows, allow_none=True,
-                    version=None):
-    if value == "None" and allow_none:
-        return
-    if target_rows is None:
-        return
-    if value not in target_rows:
-        problem(f"{where}, row {row_name}, {column}", f"'{value}' is not a row in {target}.")
-        return
-    if version is not None:
-        other = num(target_rows[value], "Version")
-        if other is not None and other > version:
-            problem(f"{where}, row {row_name}, {column}",
-                    f"points at {value}, which only arrives in version {other:g}, "
-                    f"later than this row's version {version:g}.")
-
-
-def check_asset_path(where, row_name, column, value, prefix):
-    """An asset path is None, or /Game/FeloniousActivity/.../<prefix>_Name.<prefix>_Name."""
-    if value == "None":
-        return
-    match = re.match(r"^/Game/FeloniousActivity/(?:[A-Za-z0-9_]+/)+([A-Za-z0-9_]+)\.([A-Za-z0-9_]+)$", value)
-    if not match or match.group(1) != match.group(2) or not match.group(1).startswith(prefix + "_"):
-        problem(f"{where}, row {row_name}, {column}",
-                f"'{value}' should be None or an asset path like "
-                f"/Game/FeloniousActivity/<Folder>/{prefix}_Name.{prefix}_Name (the name twice, "
-                f"starting with {prefix}_).")
-
-
 def check_character(rules, creator, pronouns, colors, parts, looks, voices, sliders):
     """Cross-checks for the character creator's tables, explained in Data/Character/README.md."""
     folder = "Data/Character"
 
-    def color_of(where, row_name, column, value, palette, version):
-        check_reference(where, row_name, column, value, "DT_AppearanceColors", colors, version=version)
+    def color_of(where, row_name, column, value, palette):
         if colors and value in colors and colors[value].get("Palette") != palette:
             problem(f"{where}, row {row_name}, {column}",
                     f"'{value}' is a {colors[value].get('Palette')} color; this column needs a {palette} color.")
@@ -1979,13 +2824,11 @@ def check_character(rules, creator, pronouns, colors, parts, looks, voices, slid
     if parts:
         where = f"{folder}/DT_AppearanceParts.csv"
         for name, row in parts.items():
-            version = num(row, "Version")
-            check_asset_path(where, name, "Mesh", row.get("Mesh", ""), "SK")
             palette, default = row.get("ColorPalette"), row.get("DefaultColor", "")
             if palette == "None" and default != "None":
                 problem(f"{where}, row {name}", "has a DefaultColor but ColorPalette is None.")
             elif palette in PALETTES and default != "None":
-                color_of(where, name, "DefaultColor", default, palette, version)
+                color_of(where, name, "DefaultColor", default, palette)
             is_top = row.get("Slot") == "Top"
             if is_top and row.get("Sleeves") == "None":
                 problem(f"{where}, row {name}",
@@ -1996,20 +2839,13 @@ def check_character(rules, creator, pronouns, colors, parts, looks, voices, slid
     if looks:
         where = f"{folder}/DT_LookPresets.csv"
         for name, row in looks.items():
-            version = num(row, "Version")
-            check_asset_path(where, name, "CombinedMesh", row.get("CombinedMesh", ""), "SK")
             for slot in SLOTS:
                 value = row.get(slot, "")
-                if value == "None":
-                    if slot in REQUIRED_SLOTS:
-                        problem(f"{where}, row {name}, {slot}", f"every look needs a part in {slot}; only Hair, FacialHair and Glasses can be None.")
-                    continue
-                check_reference(where, name, slot, value, "DT_AppearanceParts", parts, version=version)
                 if parts and value in parts and parts[value].get("Slot") != slot:
                     problem(f"{where}, row {name}, {slot}",
                             f"'{value}' is a {parts[value].get('Slot')} part, not a {slot} part.")
             for column, palette in LOOK_COLORS.items():
-                color_of(where, name, column, row.get(column, ""), palette, version)
+                color_of(where, name, column, row.get(column, ""), palette)
 
     if pronouns:
         where = f"{folder}/DT_PronounSets.csv"
@@ -2023,7 +2859,6 @@ def check_character(rules, creator, pronouns, colors, parts, looks, voices, slid
     if voices:
         where = f"{folder}/DT_VoiceSets.csv"
         for name, row in voices.items():
-            check_asset_path(where, name, "VoiceAsset", row.get("VoiceAsset", ""), "DA")
             if "adult" not in row.get("VoiceCard", "").lower():
                 problem(f"{where}, row {name}, VoiceCard",
                         "a voice card is a prompt for a generated voice, so it must say the voice is an adult (content rule 5).")
@@ -2041,7 +2876,7 @@ def check_character(rules, creator, pronouns, colors, parts, looks, voices, slid
                 problem(where, f"needs a row named {name}, to match the preset in DT_GameRules.")
         for name, row in creator.items():
             if name not in rules:
-                problem(where, f"row {name} has no preset of the same name in DT_GameRules.")
+                problem(f"{where}, row {name}", "has no preset of the same name in DT_GameRules.")
                 continue
             version = num(rules[name], "DemoVersion")
             shown = row.get("bShowCreator") == "True"
@@ -2051,13 +2886,39 @@ def check_character(rules, creator, pronouns, colors, parts, looks, voices, slid
                 value = row.get(column, "")
                 if shown and value == "None":
                     problem(f"{where}, row {name}, {column}", "the creator is shown, so it needs a default.")
-                check_reference(where, name, column, value, target, table, version=version)
+                late = arrives_too_late({"Version": version}, (table or {}).get(value, {}))
+                if late:
+                    problem(f"{where}, row {name}, {column}", f"{value} {late[0]}, and the {name} preset {late[1]}. Put an earlier row of {target}.")
             low, high = num(row, "NameMinLength"), num(row, "NameMaxLength")
             if low is not None and high is not None and low > high:
                 problem(f"{where}, row {name}", "NameMinLength is longer than NameMaxLength.")
             low, base, high = num(row, "HeightMinCm"), num(row, "BaseHeightCm"), num(row, "HeightMaxCm")
             if None not in (low, base, high) and not low <= base <= high:
                 problem(f"{where}, row {name}", "BaseHeightCm should sit between HeightMinCm and HeightMaxCm.")
+
+
+# The longest text that still fits its box at the largest text size. Screen rows wrap, so they have no limit.
+SCREEN_TEXT_FITS = {"Verb": 24, "Reason": 24, "Hint": 40, "Tip": 110}
+
+
+def check_screen_text(rows):
+    """The words on the screens: each fits its box, and the code finds each by its name."""
+    where = "Data/UI/DT_ScreenText.csv"
+    for name, row in rows.items():
+        kind, text, most = row["Kind"], row["Text"], SCREEN_TEXT_FITS.get(row["Kind"])
+        if kind != "Screen" and not name.startswith(f"{kind}_"):
+            problem(f"{where}, row {name}", f"is a {kind}, so its name has to start with {kind}_, such as {kind}_{name.rpartition('_')[2]}.")
+        if most and len(text) > most:
+            problem(f"{where}, row {name}, Text", f"is {len(text)} characters, and a {kind} only has room for {most}. Shorten it.")
+        if most and "{" in text:
+            problem(f"{where}, row {name}, Text", f"has a {{Token}}, and nothing fills those in for a {kind}. Write the words out.")
+        plain = name.removesuffix("_Pad").removesuffix("_Press")
+        if kind == "Hint" and plain != name and plain not in rows:
+            problem(f"{where}, row {name}", f"needs a row {plain} too, for a mouse and keyboard.")
+    for day in WEEKDAYS:
+        for name in (f"Day_{day}", f"DayShort_{day}"):
+            if name not in rows:
+                problem(where, f"has no row {name}. The screens show every weekday, so each needs both names.")
 
 
 def check_settings(settings, options, captions):
@@ -2070,15 +2931,10 @@ def check_settings(settings, options, captions):
         for name, row in settings.items():
             spot = f"{where}, row {name}"
             kind, default = row.get("Kind"), row.get("DefaultValue", "")
-            for column in ("DisplayName", "Help"):
-                if not row.get(column, "").strip():
-                    problem(spot, f"{column} is empty. The settings screen shows it.")
             low, high, step = (num(row, c) for c in ("MinValue", "MaxValue", "Step"))
             if kind == "Slider":
                 if not NUMBER.match(default):
                     problem(spot, f"DefaultValue '{default}' should be a number for a Slider.")
-                elif None in (low, high, step):
-                    pass    # check_cell already said which number is wrong
                 elif not (low < high and step > 0):
                     problem(spot, "a Slider needs MinValue below MaxValue and a Step above 0.")
                 else:
@@ -2110,11 +2966,8 @@ def check_settings(settings, options, captions):
         for name, row in options.items():
             spot = f"{where}, row {name}"
             setting, value = row.get("Setting", ""), row.get("Value", "")
-            check_reference(where, name, "Setting", setting, "DT_Settings", settings, allow_none=False)
             if not SETTING_WORD.match(value):
                 problem(spot, f"Value '{value}' should be one word or a whole number. It's what gets saved; DisplayName is what players read.")
-            if not row.get("DisplayName", "").strip():
-                problem(spot, "DisplayName is empty. The settings screen shows it.")
             if (setting, value) in seen:
                 problem(spot, f"{setting} already has an option with the Value {value}.")
             seen.add((setting, value))
@@ -2128,8 +2981,6 @@ def check_settings(settings, options, captions):
                 problem(spot, "Caption should be in square brackets, like [Phone buzzes], so nobody mistakes it for speech.")
             if len(caption) > 40:
                 problem(spot, f"Caption is {len(caption)} characters; keep it to one line of 40.")
-            if not row.get("SeenAs", "").strip():
-                problem(spot, "SeenAs is empty. Say what a player sees when this sound plays, or give the sound something to see.")
 
 
 def check_soundscape(rows):
@@ -2149,8 +3000,9 @@ def check_soundscape(rows):
         if sound == "None":
             problem(f"{spot}, Sound", "every row needs a sound.")
             continue
-        check_asset_path(where, name, "Sound", sound, "MS" if takes > 1 else "SW")
-        asset = sound.rpartition(".")[2]
+        asset, prefix = sound.rpartition(".")[2], "MS_" if takes > 1 else "SW_"
+        if not asset.startswith(prefix):
+            problem(f"{spot}, Sound", f"with Takes {row['Takes']}, its name has to start with {prefix}.")
         wanted = [f"SW_{asset.partition('_')[2]}_{take:02d}" for take in range(1, int(takes) + 1)] if takes > 1 else [asset]
         used.update(wanted)
         for missing in sorted(set(wanted) - files):
@@ -2161,40 +3013,37 @@ def check_soundscape(rows):
         place = row.get("Place", "")
         if place != "Room" and places:
             if place not in places:
-                problem(f"{spot}, Place", f"'{place}' is not Room or a Name in docs/level/studio-layout.csv.")
+                problem(f"{spot}, Place", f'"{place}" is not a Name in docs/level/studio-layout.csv. {pick(place, ["Room", *places])}')
             elif version is not None and int(places[place]["Version"]) > version:
                 problem(f"{spot}, Place", f"{place} only arrives in version {places[place]['Version']}.")
 
         start, end = num(row, "FromHour"), num(row, "ToHour")
         if None not in (start, end) and start == end:
-            problem(spot, "FromHour and ToHour are the same, so it would never play. Use 0 and 24 for all day.")
+            problem(f"{spot}, ToHour", "is the same as FromHour, so it would never play. Put 24, with 0 in FromHour, for all day.")
         low, high = num(row, "MinTension"), num(row, "MaxTension")
         if None not in (low, high) and low > high:
-            problem(spot, "MinTension is above MaxTension, so it would never play.")
+            problem(f"{spot}, MinTension", f"{row['MinTension']} is above MaxTension ({row['MaxTension']}), so it would never play. Put a lower number.")
         if version == 1 and low:
-            problem(spot, "version one has no heat, so tension stays at 0 and this would never play. Set MinTension to 0.")
+            problem(f"{spot}, MinTension", "version one has no heat, so tension stays at 0 and this would never play. Put 0.")
 
         hush, hush_seconds = row.get("HushedBy", ""), num(row, "HushSeconds")
-        for column, value in (("StartsOn", event), ("HushedBy", hush)):
-            if value != "None" and not EVENT_TAG.match(value):
-                problem(f"{spot}, {column}", f"'{value}' should be None or an event name like Heat.Knock.Police.")
         if hush_seconds is not None and (hush != "None") != (hush_seconds > 0):
-            problem(spot, "HushedBy and HushSeconds go together: an event and how long the sound stays off, or None and 0.")
+            problem(f"{spot}, HushSeconds", "goes together with HushedBy: put an event and how long the sound stays off, or None and 0.")
         if kind == "Cue" and event == "None":
             problem(f"{spot}, StartsOn", "a Cue plays once when something happens, so it needs an event.")
         shortest, longest = num(row, "MinGapSeconds"), num(row, "MaxGapSeconds")
         if None not in (shortest, longest):
             if kind == "Spot" and not 0 < shortest <= longest:
-                problem(spot, "a Spot needs a MinGapSeconds above 0 and a MaxGapSeconds at least as long.")
+                problem(f"{spot}, MinGapSeconds", "a Spot needs a MinGapSeconds above 0 and a MaxGapSeconds at least as long.")
             if kind != "Spot" and (shortest or longest):
-                problem(spot, "only a Spot has gaps. Leave MinGapSeconds and MaxGapSeconds at 0.")
+                problem(f"{spot}, MinGapSeconds", "only a Spot has gaps. Put 0 in MinGapSeconds and MaxGapSeconds.")
         if num(row, "Volume") == 0:
             problem(f"{spot}, Volume", "is 0, so nobody would hear it.")
     for unused in sorted(files - used):
         problem(where, f"SourceArt/Audio has {unused}.wav, but no row plays it.")
 
 
-def check_crafting(equipment, heat_events, items, recipes, steps):
+def check_crafting(equipment, items, recipes, steps):
     """Links and design rules for the crafting tables in Data/Crafting."""
     if items is None or recipes is None or steps is None:
         return
@@ -2206,62 +3055,40 @@ def check_crafting(equipment, heat_events, items, recipes, steps):
     # Recipes name crafting items and equipment rows alike, so a name must mean one thing.
     for name in items:
         if name in equipment:
-            problem(items_where, f"row {name} has the same name as a row in DT_Equipment. "
-                                 "Recipes look names up in both tables, so rename one of them.")
+            problem(f"{items_where}, row {name}", "has the same name as a row in DT_Equipment. "
+                                                     "Recipes look names up in both tables, so rename one of them.")
     things = {**equipment, **items}
-
-    for name, row in items.items():
-        check_reference(items_where, name, "BoughtAs", row.get("BoughtAs", ""), "DT_Equipment",
-                        equipment, version=num(row, "Version"))
 
     steps_by_recipe = {}
     for name, row in steps.items():
         recipe = row.get("Recipe", "")
         spot = f"{steps_where}, row {name}"
-        if recipe not in recipes:
-            problem(spot, f"Recipe '{recipe}' is not a row in DT_Recipes.")
-            continue
         steps_by_recipe.setdefault(recipe, []).append((name, row))
         version, recipe_version = num(row, "Version"), num(recipes[recipe], "Version")
         if version is not None and recipe_version is not None and version != recipe_version:
-            problem(spot, f"Version is {version:g} but its recipe {recipe} is version {recipe_version:g}. "
+            problem(f"{spot}, Version", f"is {version:g}, but its recipe {recipe} is version {recipe_version:g}. "
                           "A step arrives with its recipe.")
-        check_reference(steps_where, name, "Hazard", row.get("Hazard", ""), "DT_HeatEvents",
-                        heat_events, version=version)
-        perfect, window = num(row, "PerfectBand"), num(row, "Window")
-        hazard_beyond = num(row, "HazardBeyond")
-        if perfect is not None and window is not None and not perfect < window:
-            problem(spot, "PerfectBand must be smaller than Window: the step scores 1 inside PerfectBand "
-                          "and 0 at Window.")
+        perfect, hazard_beyond = num(row, "PerfectBand"), num(row, "HazardBeyond")
         has_hazard = row.get("Hazard", "None") != "None"
         if has_hazard and not hazard_beyond:
-            problem(spot, "Hazard is set but HazardBeyond is 0, so it can never go off.")
+            problem(f"{spot}, HazardBeyond", "is 0, so the Hazard can never go off. Put how far off target sets it off.")
         if hazard_beyond and not has_hazard:
-            problem(spot, "HazardBeyond is set but Hazard is None. Name the heat event it sets off.")
+            problem(f"{spot}, Hazard", "is None, but HazardBeyond is set. Put the heat event it sets off, or 0 in HazardBeyond.")
         if hazard_beyond and perfect is not None and hazard_beyond <= perfect:
-            problem(spot, "HazardBeyond must be bigger than PerfectBand, or a perfect step sets off the hazard.")
+            problem(f"{spot}, HazardBeyond", "has to be bigger than PerfectBand, or a perfect step sets off the hazard.")
         if row.get("bHazardRuinsOutput") == "True" and not has_hazard:
-            problem(spot, "bHazardRuinsOutput is True but the step has no Hazard.")
+            problem(f"{spot}, bHazardRuinsOutput", "is True, but the step has no Hazard. Put False.")
         control, source = row.get("Control"), row.get("TargetSource")
         if control == "Weight" and has_hazard:
-            problem(spot, "a Weight step is a measurement and can't have a hazard.")
+            problem(f"{spot}, Hazard", "a Weight step is a measurement and can't have a hazard. Put None, and 0 in HazardBeyond.")
         if source == "Order":
             if control != "Weight":
-                problem(spot, "only a Weight step can take its target from the order.")
+                problem(f"{spot}, TargetSource", "only a Weight step can take its target from the order. Put Fixed.")
             if num(row, "Target"):
-                problem(spot, "Target must be 0 when TargetSource is Order: the order's grams are the target.")
+                problem(f"{spot}, Target", "has to be 0 when TargetSource is Order: the order's grams are the target. Put 0.")
 
     for name, row in recipes.items():
         spot = f"{recipes_where}, row {name}"
-        version = num(row, "Version")
-        check_reference(recipes_where, name, "Station", row.get("Station", ""), "DT_Equipment",
-                        equipment, version=version)
-        check_reference(recipes_where, name, "Tool", row.get("Tool", ""), "DT_Equipment",
-                        equipment, version=version)
-        for column in ("Input1", "Input2", "Output", "Byproduct"):
-            check_reference(recipes_where, name, column, row.get(column, ""),
-                            "DT_CraftItems or DT_Equipment", things, allow_none=column != "Output",
-                            version=version)
         recipe_steps = sorted(steps_by_recipe.get(name, []), key=lambda step: num(step[1], "StepOrder") or 0)
         orders = [int(num(step, "StepOrder") or 0) for _, step in recipe_steps]
         if not recipe_steps:
@@ -2274,20 +3101,20 @@ def check_crafting(equipment, heat_events, items, recipes, steps):
             item, amount = row.get(column, "None"), num(row, column + "Amount")
             if item == "None":
                 if amount:
-                    problem(spot, f"{column}Amount is set but {column} is None.")
+                    problem(f"{spot}, {column}Amount", f"is set, but {column} is None. Put 0, or name the {column}.")
             elif amount == 0:
                 unit = things.get(item, {}).get("Unit")
                 if unit != "Grams" or not weighs_to_order:
-                    problem(spot, f"{column}Amount is 0. Only a Grams item weighed out by a Weight step "
+                    problem(f"{spot}, {column}Amount", f"is 0, but the recipe uses {item}. Put how many. Only a Grams item weighed out by a Weight step "
                                   "with TargetSource Order may leave its amount at 0.")
         output, output_amount = row.get("Output", "None"), num(row, "OutputAmount")
         if output_amount == 0 and things.get(output, {}).get("Unit") != "Grams":
-            problem(spot, "OutputAmount is 0. Only a Grams output, whose weight comes from somewhere else "
+            problem(f"{spot}, OutputAmount", "is 0, so the recipe makes nothing. Put how many. Only a Grams output, whose weight comes from somewhere else "
                           "such as the plant sim, may be 0.")
         if row.get("Byproduct", "None") == "None" and num(row, "ByproductAmount"):
-            problem(spot, "ByproductAmount is set but Byproduct is None.")
+            problem(f"{spot}, ByproductAmount", "is set, but Byproduct is None. Put 0, or name the Byproduct.")
         if row.get("Byproduct", "None") != "None" and not num(row, "ByproductAmount"):
-            problem(spot, "Byproduct is set but ByproductAmount is 0.")
+            problem(f"{spot}, ByproductAmount", "is 0, but Byproduct is set. Put how many, or None in Byproduct.")
 
 
 def check_progression(rows_of):
@@ -2307,9 +3134,7 @@ def check_progression(rows_of):
     traits = rows_of("Progression/DT_Traits.csv") or {}
     recipes = rows_of("Crafting/DT_Recipes.csv") or {}
     equipment = rows_of("Growing/DT_Equipment.csv") or {}
-    characters = rows_of("Story/DT_Characters.csv")
     craft_rules = rows_of(CRAFT_RULES) or {}
-    strains = rows_of(PLANT_STRAINS)
     folder = "Data/Progression/"
     grants = {row["Grants"] for row in unlocks.values()}
     lessons = {row["Source"] for row in xp.values() if row["Kind"] == "Lesson"}
@@ -2319,7 +3144,7 @@ def check_progression(rows_of):
         return RELEASES.index(value) if value in RELEASES else None
 
     def spot(table, name):
-        return f"{folder}{table}, row {name}"
+        return f"{folder}{table}.csv, row {name}"
 
     def not_before(table, name, row, column, target_table, target_rows, value):
         """value names a row of target_rows; it must not arrive later than this row."""
@@ -2374,12 +3199,12 @@ def check_progression(rows_of):
     # Skills: every crafting skill exists, and each skill's teacher teaches it.
     for skill in CRAFT_SKILLS:
         if skill != "None" and skill not in skills:
-            problem(f"{folder}DT_Skills", f"has no row {skill}, which DT_Recipes' Skill column uses.")
+            problem(f"{folder}DT_Skills.csv", f"has no row {skill}, which DT_Recipes' Skill column uses.")
     for name, recipe in recipes.items():
-        not_before("DT_Recipes (via Skill)", name, {"Release": "Later", "Version": recipe.get("Version", "0")},
-                   "Skill", "DT_Skills", skills, recipe.get("Skill", "None"))
+        late = arrives_too_late(recipe, skills.get(recipe["Skill"], {}))
+        if late:
+            problem(f"Data/Crafting/DT_Recipes.csv, row {name}, Skill", f"{recipe['Skill']} {late[0]}, and this recipe {late[1]}.")
     for name, row in skills.items():
-        not_before("DT_Skills", name, {"Release": "Later", "Version": "0"}, "Teacher", "DT_Contacts", contacts, row["Teacher"])
         teacher = contacts.get(row["Teacher"])
         if teacher is not None and teacher["Teaches"] != name:
             problem(spot("DT_Skills", name), f"Teacher {row['Teacher']} teaches {teacher['Teaches']} in DT_Contacts, not {name}.")
@@ -2389,14 +3214,9 @@ def check_progression(rows_of):
         if skill_rules and needed not in skill_rules:
             problem(f"{folder}DT_SkillRules.csv", f"needs a row named {needed}.")
     for name, row in skill_rules.items():
-        cap, top = num(row, "SelfTaughtCap"), num(row, "MaxSkillLevel")
-        if None not in (cap, top) and cap > top:
-            problem(spot("DT_SkillRules", name), "SelfTaughtCap can't be above MaxSkillLevel.")
         if num(row, "RepeatFalloff") == 0 and num(row, "RepeatsBeforeFalloff") == 0:
             problem(spot("DT_SkillRules", name), "with no repeats and a falloff of 0, nothing would ever give practice.")
     for name, row in (rows_of("Core/DT_GameRules.csv") or {}).items():
-        check_reference("Data/Core/DT_GameRules.csv", name, "SkillRules", row.get("SkillRules", ""),
-                        "DT_SkillRules", skill_rules or None, allow_none=False)
         version, scale = num(row, "DemoVersion"), num(skill_rules.get(row.get("SkillRules"), {}), "SkillXpScale")
         if version and scale and version < SKILLS_GROW_FROM_VERSION:
             problem(f"Data/Core/DT_GameRules.csv, row {name}, SkillRules",
@@ -2406,13 +3226,10 @@ def check_progression(rows_of):
     # Practice sources.
     for name, row in xp.items():
         where, kind, source, skill = spot("DT_SkillXp", name), row["Kind"], row["Source"], row["Skill"]
-        if skill == "Any":
-            if kind != "Teach":
-                problem(where, "Skill Any is only for Teach rows: teaching gives practice in whatever you teach.")
-        else:
-            not_before("DT_SkillXp", name, row, "Skill", "DT_Skills", skills, skill)
-            if kind == "Teach":
-                problem(where, "a Teach row gives practice in whatever is taught, so its Skill is Any.")
+        if skill == "Any" and kind != "Teach":
+            problem(where, "Skill Any is only for Teach rows: teaching gives practice in whatever you teach.")
+        if skill != "Any" and kind == "Teach":
+            problem(where, "a Teach row gives practice in whatever is taught, so its Skill is Any.")
         if source.startswith(NO_PRACTICE_FROM):
             problem(where, f"'{source}' is product use. Content rule 3: using product never gives practice.")
         if kind == "Recipe":
@@ -2439,11 +3256,16 @@ def check_progression(rows_of):
 
     # Milestones: real skills and levels, honest targets, and one for every practice route.
     top = num(skill_rules.get("Standard", {}), "MaxSkillLevel") or 10
+    highest = max(milestones, key=lambda name: num(milestones[name], "Level") or 0, default=None)
+    reach = num(milestones[highest], "Level") if highest else 0
+    for name, row in skill_rules.items():
+        if name != "Standard" and num(row, "MaxSkillLevel") < reach <= top:
+            problem(f"{spot('DT_SkillRules', name)}, MaxSkillLevel", f"{row['MaxSkillLevel']} is below {reach:g}, the Level of {highest} in "
+                                                                  f"DT_SkillMilestones, so nobody could reach it. Put {reach:g} or more.")
     told = set()
     for name, row in milestones.items():
         where, skill, effect, target = spot("DT_SkillMilestones", name), row["Skill"], row["Effect"], row["Target"]
         level, amount = num(row, "Level"), num(row, "Amount")
-        not_before("DT_SkillMilestones", name, row, "Skill", "DT_Skills", skills, skill)
         if level is not None and level > top:
             problem(where, f"Level {level:g} is above the Standard MaxSkillLevel {top:g}.")
         if effect in FLAG_EFFECTS and amount:
@@ -2470,16 +3292,11 @@ def check_progression(rows_of):
 
     # Contacts.
     for name, row in contacts.items():
-        if characters is not None:
-            not_before("DT_Contacts", name, row, "Character", "DT_Characters", characters, row["Character"])
-        if row["Teaches"] != "None":
-            not_before("DT_Contacts", name, {"Release": "Later", "Version": "0"}, "Teaches", "DT_Skills", skills, row["Teaches"])
-            if xp and name not in lessons:
-                problem(spot("DT_Contacts", name), f"teaches {row['Teaches']}, but DT_SkillXp has no Lesson row with the Source {name}, "
-                                                   "so the lesson would teach nothing.")
+        if row["Teaches"] != "None" and xp and name not in lessons:
+            problem(spot("DT_Contacts", name), f"teaches {row['Teaches']}, but DT_SkillXp has no Lesson row with the Source {name}, "
+                                               "so the lesson would teach nothing.")
         if row["IntroducedBy"] == name:
             problem(spot("DT_Contacts", name), "a contact can't introduce themselves.")
-        not_before("DT_Contacts", name, row, "IntroducedBy", "DT_Contacts", contacts, row["IntroducedBy"])
         requirement("DT_Contacts", name, row, "MeetReqKind", "MeetReqTarget", "MeetReqAmount")
 
     # Unlock routes: people or practice, never practice alone.
@@ -2556,10 +3373,6 @@ def check_progression(rows_of):
             if len(chosen) != 1:
                 problem(f"{folder}DT_Pacing.csv", f"exactly one row needs {column} True, not {len(chosen)}.")
     for name, row in pacing.items():
-        where = f"{folder}DT_Pacing.csv"
-        check_reference(where, name, "SkillRules", row["SkillRules"], "DT_SkillRules", skill_rules, allow_none=False)
-        check_reference(where, name, "StarterStrain", row["StarterStrain"], "DT_PlantStrains", strains, allow_none=False)
-        check_reference(where, name, "Background", row["Background"], "DT_Backgrounds", backgrounds, allow_none=False)
         if num(row, "FirstThousandMinHours") >= num(row, "FirstThousandMaxHours"):
             problem(spot("DT_Pacing", name), "FirstThousandMinHours must be below FirstThousandMaxHours.")
 
@@ -2582,12 +3395,8 @@ def check_progression(rows_of):
             if row[column] == "None":
                 if num(row, level):
                     problem(where, f"{level} is set but {column} is None.")
-            else:
-                not_before("DT_Backgrounds", name, row, column, "DT_Skills", skills, row[column])
-                if not num(row, level):
-                    problem(where, f"{column} is set but {level} is 0.")
-        if row["StartingContact"] != "None":
-            not_before("DT_Backgrounds", name, row, "StartingContact", "DT_Contacts", contacts, row["StartingContact"])
+            elif not num(row, level):
+                problem(where, f"{column} is set but {level} is 0.")
         if row["StartingGrant"] != "None" and row["StartingGrant"] not in grants:
             problem(where, f"StartingGrant '{row['StartingGrant']}' isn't something DT_Unlocks grants.")
         if row["Axis"] != "Place" and any(num(row, c) != 1 for c in
@@ -2598,11 +3407,8 @@ def check_progression(rows_of):
             problem(where, "only Money backgrounds set money; keep it at 0.")
     for name, row in traits.items():
         where = spot("DT_Traits", name)
-        if row["Skill"] == "None":
-            if num(row, "PracticeMultiplier") != 1 or num(row, "StartLevelBonus"):
-                problem(where, "with no Skill, PracticeMultiplier is 1 and StartLevelBonus is 0.")
-        else:
-            not_before("DT_Traits", name, row, "Skill", "DT_Skills", skills, row["Skill"])
+        if row["Skill"] == "None" and (num(row, "PracticeMultiplier") != 1 or num(row, "StartLevelBonus")):
+            problem(where, "with no Skill, PracticeMultiplier is 1 and StartLevelBonus is 0.")
         if row["Effect"] == "None" and num(row, "EffectAmount"):
             problem(where, "EffectAmount is set but Effect is None.")
         if row["Effect"] != "None" and not num(row, "EffectAmount"):
@@ -2619,7 +3425,6 @@ def check_money(game_rules, money_rules, laws, fronts):
         where = "Data/Core/DT_GameRules.csv"
         for name, row in game_rules.items():
             value = row.get("MoneyRules", "")
-            check_reference(where, name, "MoneyRules", value, "DT_MoneyRules", money_rules)
             if name in DEMO_PRESETS and value != "None":
                 problem(f"{where}, row {name}, MoneyRules",
                         "must be None: money washing stays switched off in the one-room demo. "
@@ -2670,17 +3475,6 @@ def check_world(rows_of):
     def when(value):
         return RELEASES.index(value) if value in RELEASES else len(RELEASES)
 
-    def link(where, row, column, target, rows, allow_none=True):
-        """The cell names a row of rows, and that row doesn't arrive later than this one."""
-        value = row.get(column, "")
-        if value == "None" and allow_none:
-            return
-        if value not in rows:
-            problem(f"{where}, {column}", f"'{value}' is not a row in {target}.")
-        elif when(rows[value].get("Release")) > when(row.get("Release")):
-            problem(f"{where}, {column}", f"points at {value}, which only arrives in {rows[value].get('Release')}, "
-                                          f"after this row's {row.get('Release')}.")
-
     for name, row in districts.items():
         where = f"{folder}DT_Districts.csv, row {name}"
         place = row.get("Place", "")
@@ -2695,7 +3489,6 @@ def check_world(rows_of):
 
     for name, row in blocks.items():
         where = f"{folder}DT_Blocks.csv, row {name}"
-        link(where, row, "District", "DT_Districts", districts, allow_none=False)
         if when(row.get("WalkRelease")) < when(row.get("Release")):
             problem(f"{where}, WalkRelease", "a block's people exist (Release) before or when you can walk there.")
         people, share, spend = (num(row, c) for c in ("Residents", "CustomerShare", "SpendPerCustomerUSD"))
@@ -2704,13 +3497,8 @@ def check_world(rows_of):
 
     for name, row in places.items():
         where = f"{folder}DT_Places.csv, row {name}"
-        # A set, such as the county jail in stage 2, may open before the block around it does.
-        if row.get("Block") != "None" and row.get("Block") not in blocks:
-            problem(f"{where}, Block", f"'{row.get('Block')}' is not a row in DT_Blocks.")
         if when(row.get("EnterRelease")) < when(row.get("Release")):
             problem(f"{where}, EnterRelease", "you can't go inside before the place exists (Release).")
-        if row.get("Contact") != "None" and row.get("Contact") not in contacts:
-            problem(f"{where}, Contact", f"'{row.get('Contact')}' is not a row in DT_Contacts.")
         if row.get("Kind") == "School" and row.get("EnterRelease") != "Never":
             problem(f"{where}, EnterRelease", "a school stays shut to the player: use Never (content rule 5).")
 
@@ -2730,12 +3518,9 @@ def check_world(rows_of):
     waiting = set()
     for name, row in properties.items():
         where = f"{folder}DT_Properties.csv, row {name}"
-        if row.get("Release") == "Stage1":  # the demo's room exists before the block around it does
-            check_reference(f"{folder}DT_Properties.csv", name, "Block", row.get("Block", ""), "DT_Blocks", blocks,
-                            allow_none=False)
-        else:
-            link(where, row, "Block", "DT_Blocks", blocks, allow_none=False)
-        link(where, row, "Place", "DT_Places", places)
+        late = arrives_too_late(row, blocks.get(row.get("Block"), {}))
+        if late and row.get("Release") != "Stage1":     # the demo's room exists before the block around it does
+            problem(f"{where}, Block", f"{row['Block']} {late[0]}, and this row {late[1]}.")
         tenure, source, grant = row.get("Tenure"), row.get("PriceFrom"), row.get("Grant", "")
         front_type = row.get("FrontType", "")
         rent, upfront, price = (num(row, c) or 0 for c in ("RentPerWeekUSD", "UpfrontUSD", "PriceUSD"))
@@ -2799,7 +3584,6 @@ def check_law(game_rules, evidence, feeds, warrants, charges, rules):
         where = "Data/Core/DT_GameRules.csv"
         for name, row in game_rules.items():
             value = row.get("CaseRules", "")
-            check_reference(where, name, "CaseRules", value, "DT_CaseRules", rules)
             if name in DEMO_PRESETS and value != "None":
                 problem(f"{where}, row {name}, CaseRules",
                         "must be None: the case file stays switched off in the one-room demo. "
@@ -2815,7 +3599,7 @@ def check_law(game_rules, evidence, feeds, warrants, charges, rules):
     if evidence is not None:
         for name in evidence:
             if name not in CASE_EVIDENCE:
-                problem(evidence_where, f"row {name} is not evidence the case file adds, so nothing would ever add it. "
+                problem(f"{evidence_where}, row {name}", "is not evidence the case file adds, so nothing would ever add it. "
                                         "A new kind of evidence needs code: ask Claude to add it to the case file.")
         for name in CASE_EVIDENCE:
             if name not in evidence:
@@ -2833,13 +3617,13 @@ def check_law(game_rules, evidence, feeds, warrants, charges, rules):
         crew = [name for name, row in feeds.items() if row.get("Feed") == "Crew"]
         for name in heat:
             if name not in HEAT_EVENTS:
-                problem(feeds_where, f"row {name} is a Heat feed, but not a heat event the heat model has.")
+                problem(f"{feeds_where}, row {name}", "is a Heat feed, but not a heat event the heat model has.")
         for name in money:
             if name not in CASE_MONEY_SIGNALS:
-                problem(feeds_where, f"row {name} is a Money feed, but not a signal the money model sends.")
+                problem(f"{feeds_where}, row {name}", "is a Money feed, but not a signal the money model sends.")
         for name in crew:
             if name not in CASE_CREW_SIGNALS:
-                problem(feeds_where, f"row {name} is a Crew feed, but not a signal the crew model sends.")
+                problem(f"{feeds_where}, row {name}", "is a Crew feed, but not a signal the crew model sends.")
         for name in HEAT_EVENTS:
             if name not in heat:
                 problem(feeds_where, f"has no Heat row {name}. Give every heat event a row (Evidence None if police never hear of it).")
@@ -2862,7 +3646,7 @@ def check_law(game_rules, evidence, feeds, warrants, charges, rules):
                 problem("Data/Law/DT_CaseWarrants.csv", f"has no row {name}. The detective asks for this warrant.")
         for name in warrants:
             if name not in CASE_WARRANTS:
-                problem("Data/Law/DT_CaseWarrants.csv", f"row {name} is not a warrant the case file knows.")
+                problem(f"Data/Law/DT_CaseWarrants.csv, row {name}", "is not a warrant the case file knows.")
 
     if charges is not None:
         where = "Data/Law/DT_CaseCharges.csv"
@@ -2897,7 +3681,6 @@ def check_crew(rows_of):
     rules, roles, hires = (rows_of(f"Crew/DT_Crew{name}.csv") for name in ("Rules", "Roles", "Hires"))
     loyalty, mistakes = (rows_of(f"Crew/DT_Crew{name}.csv") for name in ("Loyalty", "Mistakes"))
     skills = rows_of("Progression/DT_Skills.csv") or {}
-    contacts = rows_of("Progression/DT_Contacts.csv") or {}
     unlocks = rows_of("Progression/DT_Unlocks.csv") or {}
     characters = rows_of("Story/DT_Characters.csv") or {}
     order = {name: index for index, name in enumerate(RELEASES)}
@@ -2911,7 +3694,6 @@ def check_crew(rows_of):
         where = "Data/Core/DT_GameRules.csv"
         for name, row in game_rules.items():
             value = row.get("CrewRules", "")
-            check_reference(where, name, "CrewRules", value, "DT_CrewRules", rules)
             if name in DEMO_PRESETS and value != "None":
                 problem(f"{where}, row {name}, CrewRules",
                         "must be None: there is no crew in the one-room demo. It arrives in Update 2, in a preset of its own.")
@@ -2923,7 +3705,7 @@ def check_crew(rows_of):
             continue
         for name in rows:
             if name not in names:
-                problem(where, f"row {name} is not a {what} the crew model knows. A new one needs code: ask Claude.")
+                problem(f"{where}, row {name}", f"is not a {what} the crew model knows. A new one needs code: ask Claude.")
         for name in names:
             if name not in rows:
                 problem(where, f"has no row {name}. The crew model uses this {what}, so it needs its numbers here.")
@@ -2934,15 +3716,13 @@ def check_crew(rows_of):
         opened = {row.get("Grants") for row in unlocks.values() if row.get("GrantKind") == "Crew"}
         for name, row in roles.items():
             where = f"{folder}DT_CrewRoles.csv, row {name}"
-            skill = row.get("Skill", "")
-            if skills and skill not in skills:
-                problem(where, f"Skill '{skill}' is not a row in DT_Skills.")
-            elif skill in skills and later(row, skills[skill]):
-                problem(where, f"uses {skill}, a skill that only arrives in a later release.")
             loss, skim = num(row, "NormalLossPercent"), num(row, "SkimMaxPercent")
             if None not in (loss, skim) and skim and not loss:
                 problem(where, "SkimMaxPercent is set but NormalLossPercent is 0: with no honest loss to hide in, "
                                "the first short count would prove who took it.")
+            if None not in (loss, skim) and 2 * loss + skim > 50:
+                problem(f"{where}, NormalLossPercent", f"twice this ({loss:g}) plus SkimMaxPercent ({skim:g}) is more than 50, so over half "
+                                                       "of a shift's work could go missing. Lower one of the two.")
             if row.get("bPromotionOnly") == "True":
                 if name in hired:
                     problem(where, "is a promotion only, but a DT_CrewHires row is hired straight into it.")
@@ -2955,9 +3735,7 @@ def check_crew(rows_of):
                 problem(where, "has no row in DT_CrewMistakes: give every job a way to go wrong that players will recognize.")
         for name, row in skills.items():
             role = row.get("CrewRole", "None")
-            if role != "None" and role not in roles:
-                problem(f"Data/Progression/DT_Skills.csv, row {name}, CrewRole", f"'{role}' is not a row in DT_CrewRoles.")
-            elif role in roles and roles[role].get("Skill") != name:
+            if role in roles and roles[role].get("Skill") != name:
                 problem(f"Data/Progression/DT_Skills.csv, row {name}, CrewRole",
                         f"{role} uses {roles[role].get('Skill')} in DT_CrewRoles, so the two tables disagree.")
 
@@ -2969,21 +3747,13 @@ def check_crew(rows_of):
             spot = f"{where}, row {name}"
             person = row.get("Character", "None")
             if person != "None":
-                if characters and person not in characters:
-                    problem(f"{spot}, Character", f"'{person}' is not a row in DT_Characters.")
-                elif person in characters:
+                if person in characters:
                     for column in ("Age", "DisplayName"):
                         if row.get(column) != characters[person].get(column):
                             problem(f"{spot}, {column}", f"must match DT_Characters ({characters[person].get(column)}).")
                 if row.get("bRepeats") == "True" or num(row, "Spread"):
                     problem(spot, "a person from the cast is hired once and is always themselves: bRepeats False and Spread 0.")
-            through = row.get("Through", "None")
-            if through != "None":
-                if contacts and through not in contacts:
-                    problem(f"{spot}, Through", f"'{through}' is not a row in DT_Contacts.")
-                elif through in contacts and later(row, contacts[through]):
-                    problem(f"{spot}, Through", f"{through} only arrives in a later release.")
-            elif person == "None":
+            if row.get("Through") == "None" and person == "None":
                 problem(f"{spot}, Through", "somebody has to vouch for a stranger: name the contact who sends them.")
             level, top = num(row, "SkillLevel"), num(row, "MaxSkill")
             if None not in (level, top) and level > top:
@@ -3014,7 +3784,6 @@ def check_road(rows_of):
         rows_of(f"Road/DT_{name}.csv") for name in ("RoadRules", "Vehicles", "CarryPlaces", "StopReasons", "StopAnswers"))
     modes = rows_of("World/DT_TravelModes.csv") or {}
     unlocks = rows_of("Progression/DT_Unlocks.csv") or {}
-    skills = rows_of("Progression/DT_Skills.csv") or {}
     milestones = rows_of("Progression/DT_SkillMilestones.csv") or {}
     order = {name: index for index, name in enumerate(RELEASES)}
 
@@ -3027,7 +3796,6 @@ def check_road(rows_of):
         where = "Data/Core/DT_GameRules.csv"
         for name, row in game_rules.items():
             value = row.get("RoadRules", "")
-            check_reference(where, name, "RoadRules", value, "DT_RoadRules", rules)
             if name in DEMO_PRESETS and value != "None":
                 problem(f"{where}, row {name}, RoadRules",
                         "must be None: everyone comes to your door in the one-room demo. Deliveries and the car arrive "
@@ -3047,7 +3815,7 @@ def check_road(rows_of):
             continue
         for name in rows:
             if name not in names:
-                problem(where, f"row {name} is not a {what} the road model knows. A new one needs code: ask Claude.")
+                problem(f"{where}, row {name}", f"is not a {what} the road model knows. A new one needs code: ask Claude.")
         for name in names:
             if name not in rows:
                 problem(where, f"has no row {name}. The road model uses this {what}, so it needs its numbers here.")
@@ -3064,10 +3832,6 @@ def check_road(rows_of):
 
     for name, row in (reasons or {}).items():
         where = f"{folder}DT_StopReasons.csv, row {name}"
-        # Fairness (docs/vehicles.md): a stop the player couldn't have seen coming would feel like bad luck.
-        for column in ("Sign", "OfficerText"):
-            if not row.get(column, "").strip():
-                problem(where, f"{column} is empty. Every reason needs a sign the player could have noticed and the words the officer uses.")
         kind, fix, wear = row.get("Kind"), num(row, "FixUSD"), num(row, "ChancePerKm")
         if None not in (fix, wear):
             if (kind in ("Fault", "Paper")) != bool(fix):
@@ -3093,18 +3857,13 @@ def check_road(rows_of):
                 problem(spot, "an answer to Look says yes or no (Consents or Refuses), and no other answer does.")
             if row.get("Effect") == "NamesReason" and row.get("Question") != "Why":
                 problem(spot, "only an answer to Why names a reason.")
-            if not row.get("PlayerText", "").strip():
-                problem(spot, "PlayerText is empty: it's the line the player picks.")
             skill, level = row.get("NeedsSkill", "None"), num(row, "NeedsLevel")
             if (skill == "None") != (not level):
                 problem(spot, "NeedsSkill and NeedsLevel go together: None and 0, or a skill and a level.")
-            elif skill != "None":
-                if skills and skill not in skills:
-                    problem(f"{spot}, NeedsSkill", f"'{skill}' is not a row in DT_Skills.")
-                elif not any(mark.get("Skill") == skill and num(mark, "Level") == level and mark.get("Effect") == "DialogueOption"
-                             for mark in milestones.values()):
-                    problem(spot, f"no row of DT_SkillMilestones tells the player that {skill} {row.get('NeedsLevel')} opens an "
-                                  "answer (Effect DialogueOption).")
+            elif skill != "None" and not any(mark.get("Skill") == skill and num(mark, "Level") == level
+                                             and mark.get("Effect") == "DialogueOption" for mark in milestones.values()):
+                problem(spot, f"no row of DT_SkillMilestones tells the player that {skill} {row.get('NeedsLevel')} opens an "
+                              "answer (Effect DialogueOption).")
 
     where = f"{folder}DT_Vehicles.csv"
     if vehicles is not None:
@@ -3113,23 +3872,14 @@ def check_road(rows_of):
         for name, row in vehicles.items():
             spot = f"{where}, row {name}"
             mode = row.get("TravelMode", "")
-            if modes and mode not in modes:
-                problem(f"{spot}, TravelMode", f"'{mode}' is not a row in DT_TravelModes.")
-            elif mode in modes:
-                if later(row, modes[mode]):
-                    problem(spot, f"{mode} only arrives in a later release.")
+            if mode in modes:
                 if modes[mode].get("bHasPlates") != "True" and (
                         row.get("StartsWith") != "None" or num(row, "TagDays") or num(row, "WearTimes") or row.get("bInYourName") == "True"):
                     problem(spot, "has no plates (DT_TravelModes), so it has no tag, no lights to go out and no name on it: "
                                   "StartsWith None, TagDays 0, bInYourName False, WearTimes 0.")
             unlock = row.get("Unlock", "")
-            if unlocks and unlock not in unlocks:
-                problem(f"{spot}, Unlock", f"'{unlock}' is not a row in DT_Unlocks, so nobody could buy it. Its price lives there.")
-            elif unlock in unlocks:
-                if unlocks[unlock].get("GrantKind") != "Vehicle" or unlocks[unlock].get("Grants") != mode:
-                    problem(f"{spot}, Unlock", f"{unlock} doesn't grant a {mode} (GrantKind Vehicle).")
-                if later(row, unlocks[unlock]):
-                    problem(spot, f"{unlock} only arrives in a later release.")
+            if unlock in unlocks and (unlocks[unlock].get("GrantKind") != "Vehicle" or unlocks[unlock].get("Grants") != mode):
+                problem(f"{spot}, Unlock", f"{unlock} doesn't grant a {mode} (GrantKind Vehicle).")
             starts = row.get("StartsWith", "None")
             if starts != "None" and reasons is not None and reasons.get(starts, {}).get("Kind") != "Fault":
                 problem(f"{spot}, StartsWith", f"{starts} is not a Fault in DT_StopReasons.")
@@ -3140,10 +3890,9 @@ def check_road(rows_of):
 
 
 def check_hallway(rows_of):
-    """Links between the hallway tables and the story, heat, bills and customers (docs/people-at-the-door.md).
-    Hours that clash with a routine are caught by the simulation tests (bash Tools/test-sim.sh)."""
+    """Links between the hallway tables and the story, heat, bills and customers (docs/people-at-the-door.md), and nobody
+    in two places at once."""
     people = rows_of("Hallway/DT_HallPeople.csv")
-    routines = rows_of("Hallway/DT_HallRoutines.csv") or {}
     visits = rows_of("Hallway/DT_HallVisits.csv") or {}
     reactions = rows_of("Hallway/DT_HallReactions.csv") or {}
     if people is None:
@@ -3152,16 +3901,61 @@ def check_hallway(rows_of):
     characters = rows_of("Story/DT_Characters.csv")
     customers = rows_of("Economy/DT_Customers.csv") or {}
     for name, row in people.items():
-        version = num(row, "Version")
-        check_reference(where, name, "the row name", name, "DT_Characters", characters, allow_none=False, version=version)
-        check_reference(where, name, "FirstVisitWith", row.get("FirstVisitWith", ""), "DT_HallPeople", people, version=version)
+        if characters is not None and name not in characters:
+            problem(f"{where}, row {name}", f"there is nobody called {name} in DT_Characters. {pick(name, characters)}")
+        elif characters and arrives_too_late(row, characters[name]):
+            problem(f"{where}, row {name}, Version", f"is {row['Version']}, but in DT_Characters {name} "
+                                                     f"{arrives_too_late(row, characters[name])[0]}.")
+        if (row["IfBusy"] == "Home") != (row["ComesFrom"] == "Unit4A"):
+            problem(f"{where}, row {name}, IfBusy", f"is {row['IfBusy']}, but ComesFrom is {row['ComesFrom']}: only somebody who lives in 4A "
+                    f"can wait at Home, and they never wait anywhere else. Put {'Home' if row['ComesFrom'] == 'Unit4A' else 'Behind or Stairs'}.")
         if row.get("Knock") == "None" and num(row, "KnockAgainMinutes"):
-            problem(f"{where}, row {name}", "KnockAgainMinutes is set but Knock is None: they never knock.")
+            problem(f"{where}, row {name}, KnockAgainMinutes", "is set, but Knock is None: they never knock. Put 0.")
     for name, row in customers.items():
         if name not in people:
             problem(where, f"has no row {name}. Every customer in DT_Customers walks to your door, so each needs one.")
         elif num(people[name], "Version") != num(row, "Version"):
-            problem(f"{where}, row {name}", "Version must match the customer's in DT_Customers.")
+            problem(f"{where}, row {name}, Version", f"has to be {row['Version']}, the same as this customer's in DT_Customers.")
+
+    # Nobody in two places at once. A routine can start and end VaryMinutes earlier or later.
+    def days(row):
+        return {"Daily": set(WEEKDAYS), "Weekdays": set(WEEKDAYS[:5]), "Weekend": set(WEEKDAYS[5:])}.get(row["Days"], {row["Days"]})
+
+    def minutes(row, slack=0):
+        return round(num(row, "FromHour") * 60) - slack, round(num(row, "ToHour") * 60) + slack
+
+    where = "Data/Hallway/DT_HallRoutines.csv"
+    routines = rows_of("Hallway/DT_HallRoutines.csv") or {}
+    for index, (name, row) in enumerate(routines.items()):
+        vary = num(row, "VaryMinutes")
+        start, end = minutes(row, vary)
+        if start < 0 or end > 24 * 60:
+            problem(f"{where}, row {name}, VaryMinutes", f"{row['VaryMinutes']} minutes earlier or later goes past midnight. Put a smaller number, "
+                                                         "or move the hours.")
+        for other in list(routines)[:index]:
+            others = routines[other]
+            begins, ends = minutes(others, num(others, "VaryMinutes"))
+            if others["Person"] == row["Person"] and days(others) & days(row) and start < ends and begins < end:
+                problem(f"{where}, row {name}, FromHour", f"this overlaps {other}, which would put {row['Person']} in two places. VaryMinutes "
+                                                          "counts too: leave room for both.")
+    where = "Data/Hallway/DT_HallVisits.csv"
+    for name, row in visits.items():
+        if row["Place"] == "Door" and not num(row, "WaitMinutes"):
+            problem(f"{where}, row {name}, WaitMinutes", "is 0, so there's no time to answer the door. Put how many game minutes they wait.")
+        if row["Cause"] != "StoryDay" and num(row, "Day"):
+            problem(f"{where}, row {name}, Day", f"is set, but Cause is {row['Cause']}, and only a StoryDay has a day. Put 0.")
+        if row["Cause"] == "StoryDay" and not num(row, "Day"):
+            problem(f"{where}, row {name}, Day", "is 0, and Cause is StoryDay. Put the day it happens.")
+        start, end = minutes(row)
+        for other, others in routines.items():
+            begins, ends = minutes(others, num(others, "VaryMinutes"))
+            if (others["Person"] in (row["Person"], row["With"]) and others["Place"] in ("Out", "Asleep")
+                    and begins < end + num(row, "WaitMinutes") and start < ends):
+                problem(f"{where}, row {name}, FromHour", f"{others['Person']} can be away then, in the routine {other}. Move the visit.")
+    for name, row in reactions.items():
+        if row["Where"] in ("Out", "Asleep"):
+            problem(f"Data/Hallway/DT_HallReactions.csv, row {name}, Where", f"is {row['Where']}, and nobody notices anything there. "
+                                                                             "Pick another place.")
 
     # What plays when a visit happens: a story tag, a scene, or the start of a bark situation.
     scenes = rows_of("Story/DT_StoryScenes.csv")
@@ -3175,20 +3969,10 @@ def check_hallway(rows_of):
                 days.add(row["Day"])
     tag_names = {row["Tag"] for row in tags.values()} if tags else set()
 
-    where = "Data/Hallway/DT_HallRoutines.csv"
-    levels = rows_of("Heat/DT_HeatLevels.csv")
-    for name, row in routines.items():
-        version = num(row, "Version")
-        check_reference(where, name, "Person", row.get("Person", ""), "DT_HallPeople", people, allow_none=False, version=version)
-        check_reference(where, name, "FromHeat", row.get("FromHeat", ""), "DT_HeatLevels", levels, version=version)
-
     where = "Data/Hallway/DT_HallVisits.csv"
     heat_rules = (rows_of("Heat/DT_HeatRules.csv") or {}).get("Demo", {})
     full = max((rows_of("Core/DT_GameRules.csv") or {}).values(), key=lambda row: num(row, "DemoVersion") or 0, default={})
     for name, row in visits.items():
-        version = num(row, "Version")
-        check_reference(where, name, "Person", row.get("Person", ""), "DT_HallPeople", people, allow_none=False, version=version)
-        check_reference(where, name, "With", row.get("With", ""), "DT_HallPeople", people, version=version)
         plays = row.get("Plays", "")
         speaker = row.get("Person")
         bark = barks is not None and any(line["Speaker"] == speaker and line["Situation"].startswith(plays) for line in barks.values())
@@ -3208,7 +3992,6 @@ def check_hallway(rows_of):
     where = "Data/Hallway/DT_HallReactions.csv"
     for name, row in reactions.items():
         version = num(row, "Version")
-        check_reference(where, name, "Person", row.get("Person", ""), "DT_HallPeople", people, allow_none=False, version=version)
         says = row.get("Says", "None")
         if says != "None" and barks is not None and not any(
                 line["Speaker"] == row.get("Person") and line["Situation"] == says and (num(line, "Version") or 0) <= version
@@ -3224,40 +4007,18 @@ def check_hallway(rows_of):
 def check_rivals(rows_of):
     """Links and design rules for the rival crews in Data/Rivals (docs/rivals.md)."""
     folder = "Rivals/DT_Rival"
-    crews, held, steps, moves, deals, standing, extra = (
-        rows_of(f"{folder}{name}.csv") or {}
-        for name in ("Crews", "Blocks", "Steps", "Moves", "Deals", "Standing", "Evidence"))
+    crews, held, steps, moves, deals, extra = (
+        rows_of(f"{folder}{name}.csv") or {} for name in ("Crews", "Blocks", "Steps", "Moves", "Deals", "Evidence"))
     levels, rules = rows_of("Rivals/DT_TurfLevels.csv") or {}, rows_of("Rivals/DT_TurfRules.csv") or {}
     evidence = rows_of("Law/DT_CaseEvidence.csv") or {}
-    blocks, places = rows_of(WORLD_BLOCKS), rows_of(WORLD_PLACES)
-    for path, rows in ((WORLD_BLOCKS, blocks), (WORLD_PLACES, places)):
-        if rows is None:
-            notes.append(f"Data/{path} is not in the repository yet, so the rival crews were not matched to it.")
+    blocks = rows_of(WORLD_BLOCKS)
 
     def release(row):
         value = row.get("Release")
         return RELEASES.index(value) if value in RELEASES else -1
 
-    def link(table, name, row, column, target, rows, allow_none=False):
-        """The cell must name a row of target that is already in the game when this row arrives."""
-        if rows is None or (allow_none and row.get(column) == "None"):
-            return
-        value = row.get(column, "")
-        if value not in rows:
-            problem(f"Data/Rivals/{table}.csv, row {name}, {column}", f"'{value}' is not a row in {target}.")
-        elif release(rows[value]) > release(row):
-            problem(f"Data/Rivals/{table}.csv, row {name}, {column}",
-                    f"points at {value}, which only arrives in {rows[value]['Release']}, later than this row's {row['Release']}.")
-
     where = "Data/Rivals/DT_RivalCrews.csv"
     for name, row in crews.items():
-        link("DT_RivalCrews", name, row, "Place", "DT_Places", places, allow_none=True)
-        if row.get("SignatureMove") not in moves:
-            problem(f"{where}, row {name}, SignatureMove", f"'{row.get('SignatureMove')}' is not a row in DT_RivalMoves.")
-        elif release(moves[row["SignatureMove"]]) > release(row):
-            problem(f"{where}, row {name}, SignatureMove", "the crew's own move arrives after the crew does.")
-        if row.get("MaxStep") not in steps:
-            problem(f"{where}, row {name}, MaxStep", f"'{row.get('MaxStep')}' is not a row in DT_RivalSteps.")
         if (row.get("bSellsProduct") == "True") == (row.get("Grade") == "None"):
             problem(f"{where}, row {name}, Grade", "a crew that sells needs a Grade, and one that doesn't has None.")
 
@@ -3273,8 +4034,6 @@ def check_rivals(rows_of):
 
     totals = {}
     for name, row in held.items():
-        link("DT_RivalBlocks", name, row, "Crew", "DT_RivalCrews", crews)
-        link("DT_RivalBlocks", name, row, "Block", "DT_Blocks", blocks)
         if crews.get(row.get("Crew"), {}).get("bSellsProduct") == "True":
             totals[row.get("Block")] = totals.get(row.get("Block"), 0) + (num(row, "StartSharePercent") or 0)
     for block, total in totals.items():
@@ -3297,14 +4056,9 @@ def check_rivals(rows_of):
     where = "Data/Rivals/DT_RivalMoves.csv"
     for name, row in moves.items():
         spot = f"{where}, row {name}"
-        if not row.get("Counter", "").strip():
-            problem(f"{spot}, Counter", "is empty. Every move needs something the player can do about it.")
-        link("DT_RivalMoves", name, row, "MinStep", "DT_RivalSteps", steps)
         if steps.get(row.get("MinStep"), {}).get("bHostile") == "False":
             problem(f"{spot}, MinStep", "moves only start at a hostile step.")
-        link("DT_RivalMoves", name, row, "StandingIfTraced", "DT_RivalStanding", standing, allow_none=True)
         for kind, strength in (("VictimEvidence", "VictimStrength"), ("OwnEvidence", "OwnStrength")):
-            link("DT_RivalMoves", name, row, kind, "DT_CaseEvidence or DT_RivalEvidence", {**evidence, **extra}, allow_none=True)
             if (row.get(kind) == "None") != (num(row, strength) == 0):
                 problem(f"{spot}, {strength}", f"{kind} and {strength} go together: set both, or None and 0.")
         if row.get("MinStep") in ("Robbery", "War") and row.get("OwnEvidence") == "None":
@@ -3312,8 +4066,6 @@ def check_rivals(rows_of):
 
     where = "Data/Rivals/DT_RivalDeals.csv"
     for name, row in deals.items():
-        if row.get("FromStep") not in steps:
-            problem(f"{where}, row {name}, FromStep", f"'{row.get('FromStep')}' is not a row in DT_RivalSteps.")
         if (num(row, "GrudgeAtSigning") or 0) >= 0:
             problem(f"{where}, row {name}, GrudgeAtSigning", "must be below 0: agreeing to something always cools things down.")
     if not any(row.get("Release") == "Stage3" for row in deals.values()):
@@ -3343,9 +4095,8 @@ def check_products(rows_of):
     all_rows = {name: rows_of(f"Products/DT_{name}.csv") or {} for name in names}
     (products, effects, buyers, rivals, extra, listing, aging,
      items, stations, recipes, steps, hazards, sources, batches, rules) = all_rows.values()
-    evidence, heat_events = rows_of("Law/DT_CaseEvidence.csv") or {}, rows_of("Heat/DT_HeatEvents.csv") or {}
+    evidence = rows_of("Law/DT_CaseEvidence.csv") or {}
     blocks, places = rows_of(WORLD_BLOCKS) or {}, rows_of(WORLD_PLACES) or {}
-    crews, moves = rows_of("Rivals/DT_RivalCrews.csv") or {}, rows_of("Rivals/DT_RivalMoves.csv") or {}
     gear, craft_items = rows_of("Growing/DT_Equipment.csv") or {}, rows_of("Crafting/DT_CraftItems.csv") or {}
 
     def release(row):
@@ -3355,25 +4106,12 @@ def check_products(rows_of):
     def spot(table, name, column=None):
         return f"Data/Products/{'DT_' + table}.csv, row {name}" + (f", {column}" if column else "")
 
-    def link(table, name, row, column, target, rows, allow_none=False):
-        """The cell must name a row of target that is already in the game when this row arrives."""
-        value = row.get(column, "")
-        if allow_none and value == "None":
-            return
-        if value not in rows:
-            problem(spot(table, name, column), f"'{value}' is not a row in {target}.")
-        elif release(rows[value]) > release(row):
-            problem(spot(table, name, column),
-                    f"points at {value}, which only arrives in {rows[value]['Release']}, later than this row's {row['Release']}.")
-
     # Every line of text: filled in, and free of the words that would make a product real.
     for table, rows in all_rows.items():
         written = [column for column, kind in TABLES[f"Products/DT_{table}.csv"].items() if kind[0] == "text"]
         for name, row in rows.items():
             for column in written:
                 text = row.get(column, "")
-                if not text.strip():
-                    problem(spot(table, name, column), "is empty. Write the line, or None in Notes.")
                 word = NOT_IN_PRODUCTS.search(text) if column != "Notes" else None
                 if word:
                     problem(spot(table, name, column), f"says '{word.group(0)}'. Invented products never look like, get taken like or get made "
@@ -3418,17 +4156,12 @@ def check_products(rows_of):
             problem(where, "has nobody to buy it in DT_ProductBuyers when it arrives.")
 
     for name, row in effects.items():
-        link("ProductEffects", name, row, "Product", "DT_Products", products)
         if (row.get("When") == "Regulars") != (num(row, "LastsHours") == 0):
             problem(spot("ProductEffects", name, "LastsHours"), "is 0 for a Regulars row, which lasts as long as they keep buying, and above 0 for the rest.")
         if num(row, "ChangePercent") == 0:
             problem(spot("ProductEffects", name, "ChangePercent"), "is 0, so this row does nothing.")
 
-    districts = rows_of("World/DT_Districts.csv") or {}
     for name, row in buyers.items():
-        link("ProductBuyers", name, row, "Product", "DT_Products", products)
-        link("ProductBuyers", name, row, "District", "DT_Districts", districts)
-        link("ProductBuyers", name, row, "Place", "DT_Places", places, allow_none=True)
         home = blocks.get(places.get(row.get("Place"), {}).get("Block"), {}).get("District")
         if home and home != row.get("District"):
             problem(spot("ProductBuyers", name, "Place"), f"{row['Place']} is in {home}, not {row.get('District')}.")
@@ -3439,9 +4172,6 @@ def check_products(rows_of):
 
     held = {}
     for name, row in rivals.items():
-        link("ProductRivals", name, row, "Crew", "DT_RivalCrews", crews)
-        link("ProductRivals", name, row, "Product", "DT_Products", products)
-        link("ProductRivals", name, row, "Move", "DT_RivalMoves", moves, allow_none=True)
         sells = row.get("Does") in ("Sells", "Copies")
         if sells != bool(num(row, "SharePercent")):
             problem(spot("ProductRivals", name, "SharePercent"), "a crew that Sells or Copies needs a share of the buyers, and the others have 0.")
@@ -3452,29 +4182,21 @@ def check_products(rows_of):
                 problem("Data/Products/DT_ProductRivals.csv", f"rivals hold {share:g}% of {product}'s buyers, which leaves less than the "
                                                               f"{num(row, 'MaxMarketSharePercent'):g}% you can reach (DT_LabRules).")
 
-    everything = {**gear, **craft_items, **items, **products}
     for name in items:
         if name in gear or name in craft_items or name in products:
             problem(spot("LabItems", name), "has the same name as a row in DT_CraftItems, DT_Equipment or DT_Products. Recipes look names up in all of them.")
     for name, row in items.items():
-        link("LabItems", name, row, "SoldBy", "DT_Places", places, allow_none=True)
         if (row.get("SoldBy") == "None") != (num(row, "PriceUSD") == 0):
             problem(spot("LabItems", name, "PriceUSD"), "a price and a shop go together: set both, or 0 and None.")
 
     rooms = [row for row in (rows_of("World/DT_Properties.csv") or {}).values() if row.get("bFitsLab") == "True"]
     for name, row in stations.items():
-        link("LabStations", name, row, "SoldBy", "DT_Places", places)
         if rooms and not any(release(room) <= release(row) and (num(room, "PowerLimitWatts") or 0) >= (num(row, "PowerWatts") or 0) for room in rooms):
             problem(spot("LabStations", name, "PowerWatts"), "no property that fits a lab by then has the power to run it (DT_Properties).")
 
-    contacts = rows_of("Progression/DT_Contacts.csv") or {}
     for name, row in recipes.items():
         where = spot("LabRecipes", name)
-        link("LabRecipes", name, row, "Product", "DT_Products", products, allow_none=True)
-        link("LabRecipes", name, row, "Station", "DT_LabStations or DT_Equipment", {**gear, **stations})
-        link("LabRecipes", name, row, "TaughtBy", "DT_Contacts", contacts, allow_none=True)
         for column in ("Input1", "Input2", "Output", "Byproduct"):
-            link("LabRecipes", name, row, column, "DT_LabItems, DT_Products, DT_CraftItems or DT_Equipment", everything, allow_none=column != "Output")
             item, amount = row.get(column), num(row, column + "Amount")
             starter = items.get(item, {}).get("Kind") == "Starter"      # needed, and never used up
             if (item == "None" or starter) != (amount == 0):
@@ -3489,8 +4211,6 @@ def check_products(rows_of):
             problem(where, f"its steps' QualityWeight add up to {sum(weights):g}. They should add up to 1.")
     for name, row in steps.items():
         where = spot("LabSteps", name)
-        link("LabSteps", name, row, "Recipe", "DT_LabRecipes", recipes)
-        link("LabSteps", name, row, "Hazard", "DT_LabHazards", hazards, allow_none=True)
         perfect, window, beyond = (num(row, column) for column in ("PerfectBand", "Window", "HazardBeyond"))
         if None in (perfect, window, beyond):
             continue
@@ -3505,17 +4225,6 @@ def check_products(rows_of):
         if row.get("bCanRework") == "False" and num(row, "ReworkYieldCostPercent"):
             problem(where, "ReworkYieldCostPercent is set but the step can't be done again.")
 
-    known = {**evidence, **extra}
-    for name, row in hazards.items():
-        link("LabHazards", name, row, "HeatEvent", "DT_HeatEvents", heat_events, allow_none=True)
-        link("LabHazards", name, row, "Evidence", "DT_CaseEvidence or DT_ProductEvidence", known, allow_none=True)
-        link("LabHazards", name, row, "BecomesProduct", "DT_Products", products, allow_none=True)
-    for name, row in sources.items():
-        link("LabSources", name, row, "Block", "DT_Blocks", blocks)
-        link("LabSources", name, row, "Crew", "DT_RivalCrews", crews, allow_none=True)
-        link("LabSources", name, row, "WatchedEvidence", "DT_CaseEvidence or DT_ProductEvidence", known, allow_none=True)
-        link("LabSources", name, row, "HeatEvent", "DT_HeatEvents", heat_events, allow_none=True)
-
     lines = [num(row, "ProbableCauseAt") for row in (rows_of("Law/DT_CaseRules.csv") or {}).values()]
     lowest = min((line for line in lines if line), default=None)
     for name, row in extra.items():
@@ -3529,14 +4238,11 @@ def check_products(rows_of):
 
     phases = sorted(listing.values(), key=lambda row: num(row, "StepOrder") or 0)
     for name, row in listing.items():
-        link("ProductListing", name, row, "Product", "DT_Products", products)
         if row["bLegal"] == "True" and num(row, "LoudnessTimes"):
             problem(spot("ProductListing", name, "LoudnessTimes"), "a sale that's legal can't add to the case. Set it to 0.")
     days = [num(row, "StartsDay") for row in phases]
     if phases and ([num(row, "StepOrder") for row in phases] != list(range(1, len(phases) + 1)) or days != sorted(set(days)) or days[0] != 0):
         problem("Data/Products/DT_ProductListing.csv", "steps run 1, 2, 3 with no gap, and their days climb from 0.")
-    for name, row in aging.items():
-        link("ProductAging", name, row, "Product", "DT_Products", products)
     weeks = [num(row, "Week") for row in aging.values()]
     if weeks != sorted(set(weeks)):
         problem("Data/Products/DT_ProductAging.csv", "rows go from the youngest week to the oldest.")
@@ -3587,12 +4293,13 @@ def check_custody(rows_of):
             problem(f"{folder}DT_CustodyRules.csv", f"has no row {name}. DT_CaseRules has one, so an arrest under it would have no rules.")
         elif rules[name].get("Release") != row.get("Release"):
             problem(spot("DT_CustodyRules", name, "Release"), f"must be {row.get('Release')}, the same as in DT_CaseRules.")
-    rent = (rows_of("Economy/DT_Bills.csv") or {}).get("Rent")
+    # The week on bail comes after version one, so it can't stop anybody trying another rent there.
+    every = num((rows_of("Economy/DT_Bills.csv") or {}).get("Rent", {}), "IntervalDays") or 0
+    short = [name for name, row in rules.items() if num(row, "BailWeekDays") < every]
+    if short:
+        notes.append(f"Rent in Data/Economy/DT_Bills.csv is due every {every:g} days, longer than the week on bail (BailWeekDays in "
+                     "Data/Custody/DT_CustodyRules.csv), so that week can pass without a rent day. It's fine for version one.")
     for name, row in rules.items():
-        week, every = num(row, "BailWeekDays"), num(rent, "IntervalDays") if rent else None
-        if None not in (week, every) and week < every:
-            problem(spot("DT_CustodyRules", name, "BailWeekDays"),
-                    f"must be at least the {every:g} days between rents: a rent day always falls in the week on bail.")
         odds = [num(row, c) for c in ("GuiltyMinPercent", "GuiltyAtProbableCausePercent", "GuiltyAtBeyondDoubtPercent", "GuiltyMaxPercent")]
         if None not in odds and not odds[0] <= odds[1] < odds[2] <= odds[3]:
             problem(spot("DT_CustodyRules", name), "the odds must go GuiltyMinPercent, GuiltyAtProbableCausePercent, "
@@ -3609,9 +4316,8 @@ def check_custody(rows_of):
             problem(spot("DT_CustodyScenes", name, "Order"), f"{row.get('Order')} is already used by {orders[row.get('Order')]}.")
         orders.setdefault(row.get("Order"), name)
 
-    characters, numbers = rows_of("Story/DT_Characters.csv"), {}
+    numbers = {}
     for name, row in calls.items():
-        check_reference(f"{folder}DT_PhoneCalls.csv", name, "Character", row.get("Character", ""), "DT_Characters", characters)
         dialed = row.get("Number", "")
         if dialed and not PHONE_NUMBER.match(dialed):
             problem(spot("DT_PhoneCalls", name, "Number"), f"'{dialed}' should be from 555-0100 to 555-0199, the numbers kept for fiction.")
@@ -3638,19 +4344,17 @@ def check_custody(rows_of):
     # Weak spots: one row for each kind of evidence, so the discovery screen never has a blank.
     evidence = rows_of("Law/DT_CaseEvidence.csv") or {}
     tags = {row.get("Tag") for row in (rows_of("Story/DT_StoryTags.csv") or {}).values()}
-    equipment = rows_of("Growing/DT_Equipment.csv")
     for kind in CASE_EVIDENCE:
         if kind not in spots:
             problem(f"{folder}DT_WeakSpots.csv", f"has no row {kind}. Every kind of evidence needs one, even if it says there's no weak spot.")
     for name, row in spots.items():
         if name not in CASE_EVIDENCE:
-            problem(f"{folder}DT_WeakSpots.csv", f"row {name} is not a kind of evidence the case file adds.")
+            problem(f"{folder}DT_WeakSpots.csv, row {name}", "is not a kind of evidence the case file adds.")
         elif name in evidence and row.get("Release") != evidence[name].get("Release"):
             problem(spot("DT_WeakSpots", name, "Release"), f"must be {evidence[name].get('Release')}, the same as in DT_CaseEvidence.")
         event, item = row.get("HelpedByEvent", ""), row.get("HelpedByItem", "")
         if event != "None" and tags and event not in tags:
             problem(spot("DT_WeakSpots", name, "HelpedByEvent"), f"'{event}' is not a Tag in DT_StoryTags, so it could never help.")
-        check_reference(f"{folder}DT_WeakSpots.csv", name, "HelpedByItem", item, "DT_Equipment", equipment)
         keeps, helped, slots = (num(row, c) for c in ("KeepsShare", "KeepsShareHelped", "Appointments"))
         if None in (keeps, helped, slots):
             continue
@@ -3669,18 +4373,14 @@ def check_custody(rows_of):
             problem(spot("DT_DefenseWork", name), "the judge notices this by itself, so Appointments, CostUSD and PaysUSD must be 0.")
         if not noticed and not num(row, "Appointments"):
             problem(spot("DT_DefenseWork", name, "Appointments"), "an appointment takes at least 1.")
-        check_reference(f"{folder}DT_DefenseWork.csv", name, "AfterWork", row.get("AfterWork", ""), "DT_DefenseWork", work)
         if (row.get("AfterWork") != "None") != bool(num(row, "AfterTimes")):
             problem(spot("DT_DefenseWork", name), "AfterWork and AfterTimes go together.")
 
     unlocks = rows_of("Progression/DT_Unlocks.csv") or {}
     for name, row in lawyers.items():
         unlock = row.get("UnlockRow", "")
-        check_reference(f"{folder}DT_Lawyers.csv", name, "UnlockRow", unlock, "DT_Unlocks", unlocks, allow_none=False)
-        if unlock in unlocks:
-            not_later("DT_Lawyers", name, row, "UnlockRow", unlocks[unlock], unlock)
-            if unlocks[unlock].get("Grants") != "Lawyer":
-                problem(spot("DT_Lawyers", name, "UnlockRow"), f"{unlock} doesn't grant a Lawyer in DT_Unlocks.")
+        if unlocks[unlock].get("Grants") != "Lawyer":
+            problem(spot("DT_Lawyers", name, "UnlockRow"), f"{unlock} doesn't grant a Lawyer in DT_Unlocks.")
 
     for name, row in deals.items():
         offer, ends = num(row, "OfferDay"), num(row, "ExpiresDay")
@@ -3726,7 +4426,7 @@ def check_custody(rows_of):
             problem(where, f"has no row {name}. The sentence adds it up, so it needs its rungs here.")
     for name, row in factors.items():
         if name not in CUSTODY_FACTORS and not re.match(r"^Severity[1-5]$", name):
-            problem(where, f"row {name} is not something the sentence adds up. A new one needs code: ask Claude.")
+            problem(f"{where}, row {name}", "is not something the sentence adds up. A new one needs code: ask Claude.")
         if (row.get("Kind") == "Start") != name.startswith("Severity"):
             problem(spot("DT_SentenceFactors", name, "Kind"), "is Start for the Severity rows and Add for the rest.")
 
@@ -3748,43 +4448,43 @@ def main():
     if not DATA.is_dir():
         print("No Data/ folder, nothing to check.")
         return 0
+    tables = read_tables()
+    before = last_commit(tables)
+    said = check_names(tables, before)
+    check_cells(tables, said=said)
+    waiting = bool(problems)
+    if not waiting:     # the rules that compare cells need every cell to be readable
+        check_rules(tables)
 
-    tables = {}
-    for path in sorted(DATA.rglob("*.csv")):
-        relative = path.relative_to(DATA).as_posix()
-        result = read_table(path)
-        if result is not None:
-            tables[relative] = result
+    changes = big_changes(tables, before, said)
+    if changes:
+        print("  ? Big changes since the last commit. If you meant them, carry on:")
+        for file, line, column, message in changes[:MOST_CHANGES]:
+            print(f"      {place(file, line, column)}  {message}")
+        if len(changes) > MOST_CHANGES:
+            print(f"      and {len(changes) - MOST_CHANGES} more.")
+    if not problems:
+        for line in notes:
+            print(f"  - {line}")
+        print(f"  ✓ Data tables: {len(tables)} CSV files read, and every cell fits its column, its links and the design rules.")
+        return 0
+    print_problems(problems)
+    print(f"\nFound {len(problems)} problem{'s' if len(problems) > 1 else ''} in the data tables. In VS Code's terminal, "
+          "Ctrl+click a file name to jump to the cell. Fix it, save, and run this again.")
+    if waiting:
+        print("Links to a table with a broken line, and the rules that compare one cell with another, are checked once that's fixed.")
+    return 1
 
-    # Known tables: exact columns and cell values.
-    for relative, columns in TABLES.items():
-        where = f"Data/{relative}"
-        if relative not in tables:
-            problem(where, "is missing.")
-            continue
-        header, rows = tables[relative]
-        expected = list(columns)
-        actual = header[1:]
-        missing = [c for c in expected if c not in actual]
-        extra = [c for c in actual if c not in expected]
-        if missing:
-            problem(where, f"is missing column(s): {', '.join(missing)}.")
-        if extra:
-            problem(where, f"has column(s) the row struct does not have: {', '.join(extra)}. "
-                           "Check the spelling, or add the property to the struct and to this script.")
-        for name, row in rows.items():
-            if not ROW_NAME.match(name):
-                problem(where, f"row name '{name}' should be a single word of letters, digits and _.")
-            for column, kind in columns.items():
-                if column in row:
-                    check_cell(where, name, column, row[column], kind)
+
+def check_rules(tables):
+    """The design rules: what has to be true between cells, rows and tables. Every cell fits its column by now."""
+    check_climbs(tables)
 
     def rows_of(relative):
-        return tables[relative][1] if relative in tables else None
+        return tables[relative].rows if relative in tables else None
 
     rules = rows_of("Core/DT_GameRules.csv")
     customers = rows_of("Economy/DT_Customers.csv")
-    sizes = rows_of("Economy/DT_PackageSizes.csv")
     grades = rows_of("Economy/DT_GradePrices.csv")
     seeds = rows_of("Economy/DT_Seeds.csv")
     equipment = rows_of("Growing/DT_Equipment.csv")
@@ -3793,64 +4493,65 @@ def main():
     craft_items = rows_of("Crafting/DT_CraftItems.csv")
     recipes = rows_of("Crafting/DT_Recipes.csv")
     recipe_steps = rows_of("Crafting/DT_RecipeSteps.csv")
-    craft_rules = rows_of(CRAFT_RULES)
     plant_strains = rows_of(PLANT_STRAINS)
     plant_rules = rows_of(PLANT_RULES)
-
-    if plant_strains is None:
-        notes.append(f"Data/{PLANT_STRAINS} is not in the repository yet, so seed rows were not matched to strains.")
-    if plant_rules is None:
-        notes.append(f"Data/{PLANT_RULES} is not in the repository yet, so PlantRules was not matched.")
-
-    if rules:
-        for name, row in rules.items():
-            where = "Data/Core/DT_GameRules.csv"
-            version = num(row, "DemoVersion")
-            check_reference(where, name, "StarterStrain", row.get("StarterStrain", ""),
-                            "DT_Seeds", seeds, version=version)
-            check_reference(where, name, "PlantRules", row.get("PlantRules", ""),
-                            "DT_PlantRules", plant_rules, allow_none=False)
-            check_reference(where, name, "CraftRules", row.get("CraftRules", ""),
-                            "DT_CraftRules", craft_rules, allow_none=False)
-            low, high = num(row, "PlayerMinPricePerGramUSD"), num(row, "PlayerMaxPricePerGramUSD")
-            if low is not None and high is not None and low >= high:
-                problem(f"{where}, row {name}", "PlayerMinPricePerGramUSD must be below PlayerMaxPricePerGramUSD.")
-            start = num(row, "StartingPricePerGramUSD")
-            if None not in (low, high, start) and not low <= start <= high:
-                problem(f"{where}, row {name}",
-                        "StartingPricePerGramUSD must be between PlayerMinPricePerGramUSD and PlayerMaxPricePerGramUSD.")
-            texts, visits, night = (num(row, c) for c in ("OrderTextFirstHour", "VisitFirstHour", "NightStartHour"))
-            if None not in (texts, visits, night) and not texts < visits < night:
-                problem(f"{where}, row {name}",
-                        "the hours must go OrderTextFirstHour, then VisitFirstHour, then NightStartHour: "
-                        "texts come first, knocks in the evening, and everyone is gone by night.")
 
     if customers:
         where = "Data/Economy/DT_Customers.csv"
         for name, row in customers.items():
-            version = num(row, "Version")
-            check_reference(where, name, "UsualOrder", row.get("UsualOrder", ""),
-                            "DT_PackageSizes", sizes, allow_none=False, version=version)
-            check_reference(where, name, "ReferredBy", row.get("ReferredBy", ""),
-                            "DT_Customers", customers, version=version)
-            weights = [num(row, c) for c in ("PotencyWeight", "AromaWeight", "LookWeight")]
-            if None not in weights and abs(sum(weights) - 1) > 0.011:
-                problem(f"{where}, row {name}",
-                        f"PotencyWeight, AromaWeight and LookWeight add up to {sum(weights):.2f}; they should add up to 1.")
-            pays, limit = num(row, "PaysPerGramUSD"), num(row, "HaggleLimitPerGramUSD")
-            if pays is not None and limit is not None and limit < pays:
-                problem(f"{where}, row {name}", "HaggleLimitPerGramUSD is below PaysPerGramUSD.")
+            total = sum(num(row, c) for c in ("PotencyWeight", "AromaWeight", "LookWeight"))
+            if abs(total - 1) > 0.011:
+                problem(f"{where}, row {name}, PotencyWeight",
+                        f"PotencyWeight, AromaWeight and LookWeight add up to {total:.3g}, and they have to add up to 1. "
+                        f"{'Take' if total > 1 else 'Add'} {abs(total - 1):.2g} {'off' if total > 1 else 'to'} one of them.")
             if row.get("ReferredBy") == name:
-                problem(f"{where}, row {name}", "a customer cannot refer themselves.")
+                problem(f"{where}, row {name}, ReferredBy", "a customer can't refer themselves. Put another customer, or None.")
 
-    if grades is not None and sorted(grades) != sorted(GRADES):
-        problem("Data/Economy/DT_GradePrices.csv",
-                f"needs exactly one row for each grade the plant sim gives: {', '.join(GRADES)}.")
+    for name, row in (rows_of("Economy/DT_Bills.csv") or {}).items():
+        if num(row, "Version") == 1 and num(row, "PricePerUnitUSD"):
+            problem(f"Data/Economy/DT_Bills.csv, row {name}, PricePerUnitUSD",
+                    "bills by the unit only come in version 2, so the game refuses this one. Put 0, and the price in FixedAmountUSD.")
+
+    for name in grades or {}:
+        if name not in GRADES:
+            problem(f"Data/Economy/DT_GradePrices.csv, row {name}", f"the plant sim gives no grade called {name}. {pick(name, GRADES)}")
+    for name in GRADES:
+        if grades is not None and name not in grades:
+            problem("Data/Economy/DT_GradePrices.csv", f"has no row {name}. The plant sim gives that grade, so it needs a price here.")
 
     if seeds and plant_strains is not None:
         for name in seeds:
             if name not in plant_strains:
-                problem("Data/Economy/DT_Seeds.csv", f"row {name} has no matching strain in Data/{PLANT_STRAINS}.")
+                problem(f"Data/Economy/DT_Seeds.csv, row {name}",
+                        f"there is no strain called {name} in DT_PlantStrains, and a seed has its strain's name. {pick(name, plant_strains)}")
+    genetics = rows_of("Growing/DT_GeneticsRules.csv")
+    for name in plant_rules or {}:
+        if genetics is not None and name not in genetics:
+            problem("Data/Growing/DT_GeneticsRules.csv", f"has no row {name}. DT_PlantRules has one, and the two go together.")
+
+    for name, row in (plant_rules or {}).items():
+        spot = f"Data/{PLANT_RULES}, row {name}"
+        room, dry = num(row, "RoomMoisture"), num(row, "DryMoisture")
+        if room >= dry and dry != num(row, "WetMoisture"):      # the two are the same where buds don't have to dry
+            problem(f"{spot}, RoomMoisture", f"{row['RoomMoisture']} has to be below DryMoisture ({row['DryMoisture']}), or opening a jar "
+                                             "could never dry the buds in it.")
+        if not sum(num(row, column) for column in QUALITY_WEIGHTS):
+            problem(f"{spot}, {QUALITY_WEIGHTS[0]}", f"is 0, and so are the other weights, so nothing would count toward quality. Put a number "
+                                                     f"above 0 in one of {in_words(QUALITY_WEIGHTS)}.")
+    for name, row in (genetics or {}).items():
+        spot = f"Data/Growing/DT_GeneticsRules.csv, row {name}"
+        if row["bStrainGenetics"] != "True":
+            if row["bPlayerBreeding"] == "True":
+                problem(f"{spot}, bPlayerBreeding", "is True, and breeding needs bStrainGenetics, which is False. Make both the same.")
+            continue
+        for column, why in (("CloneRootDays", "a cutting takes time to root"), ("CloneSeedlingShare", "a clone starts as a small plant"),
+                            ("RegularFemaleChancePercent", "crosses would only ever give males")):
+            if not num(row, column):
+                problem(f"{spot}, {column}", f"is 0, and {why}. Put a number above 0.")
+        if num(row, "RegularFemaleChancePercent") == 100:
+            problem(f"{spot}, RegularFemaleChancePercent", "is 100, and crosses would only ever give females. Put a number below 100.")
+        if num(row, "PollenFromFlowerProgress") == 1:
+            problem(f"{spot}, PollenFromFlowerProgress", "is 1, and males would never shed pollen. Put a number below 1.")
 
     if equipment:
         where = "Data/Growing/DT_Equipment.csv"
@@ -3859,13 +4560,14 @@ def main():
             best, burn = num(row, "BestDistanceCm"), num(row, "BurnDistanceCm")
             if row.get("Category") == "Light":
                 if not light:
-                    problem(f"{where}, row {name}", "a Light needs a LightOutput above 0.")
-                if best is not None and burn is not None and not burn < best:
-                    problem(f"{where}, row {name}", "BurnDistanceCm must be shorter than BestDistanceCm.")
+                    problem(f"{where}, row {name}, LightOutput", "is 0, and a lamp has to give light. Put a share above 0, up to 1.")
+                if not burn < best:
+                    problem(f"{where}, row {name}, BurnDistanceCm",
+                            f"{burn:g} has to be below BestDistanceCm ({best:g}): a lamp burns the plant closer than its best distance.")
             elif light:
-                problem(f"{where}, row {name}", "only Light rows should have a LightOutput.")
+                problem(f"{where}, row {name}, LightOutput", f"only a Light gives light, and this is a {row['Category']}. Put 0.")
             if row.get("Effect") == "None" and num(row, "EffectAmount"):
-                problem(f"{where}, row {name}", "EffectAmount is set but Effect is None.")
+                problem(f"{where}, row {name}, EffectAmount", "is set, but Effect is None. Put 0, or name the Effect.")
 
     trust_events = rows_of("Economy/DT_TrustEvents.csv")
     if trust_events is not None:
@@ -3874,13 +4576,14 @@ def main():
         situations = {row.get("Situation") for row in barks.values()} if barks else set()
         for name, row in trust_events.items():
             if name not in TRUST_EVENTS:
-                problem(where, f"row {name} is not something the regulars' memory knows, so nothing would ever raise it. "
+                problem(f"{where}, row {name}", "is not something the regulars' memory knows, so nothing would ever raise it. "
                                "A new one needs code: ask Claude to add it to the regulars' memory.")
             for column in ("OrderLine", "DoorLine"):
                 line = row.get(column, "None")
                 if line != "None" and barks is not None and line not in situations:
-                    problem(f"{where}, row {name}",
-                            f"{column} {line} is not a Situation in Data/{BARKS}, so the usual line would always play.")
+                    problem(f"{where}, row {name}, {column}",
+                            f'there is no Situation "{line}" in DT_Barks, so the usual line would always play. '
+                            f"{pick(line, situations, ', or None')}")
         for name in TRUST_EVENTS:
             if name not in trust_events:
                 problem(where, f"has no row {name}. The regulars' memory raises this event, so it needs its numbers here.")
@@ -3893,12 +4596,12 @@ def main():
         where = "Data/Heat/DT_HeatEvents.csv"
         for name in heat_events:
             if name not in HEAT_EVENTS:
-                problem(where, f"row {name} is not a heat event the game adds, so it would never happen. "
+                problem(f"{where}, row {name}", "is not a heat event the game adds, so it would never happen. "
                                "A new heat event needs code: ask Claude to add it to the heat model.")
         for name in HEAT_EVENTS:
             if name not in heat_events:
                 problem(where, f"has no row {name}. The heat model adds this event, so it needs its numbers here.")
-    check_crafting(equipment, heat_events, craft_items, recipes, recipe_steps)
+    check_crafting(equipment, craft_items, recipes, recipe_steps)
     soundscape = rows_of(SOUNDSCAPE)
     if soundscape:
         check_soundscape(soundscape)
@@ -3926,12 +4629,16 @@ def main():
 
     if levels:
         where = "Data/Heat/DT_HeatLevels.csv"
-        thresholds = [num(row, "MinHeat") for row in levels.values()]
-        if None not in thresholds:
-            if thresholds != sorted(thresholds):
-                problem(where, "rows should go from the lowest MinHeat to the highest.")
-            if thresholds and thresholds[0] != 0:
-                problem(where, "the first level should start at MinHeat 0.")
+        lowest, *_ = levels
+        if num(levels[lowest], "MinHeat"):
+            problem(f"{where}, row {lowest}, MinHeat", "is the first level, so it starts at no heat at all. Put 0.")
+        for (below, under), (name, row) in zip(levels.items(), [*levels.items()][1:]):
+            if num(row, "MinHeat") <= num(under, "MinHeat"):
+                problem(f"{where}, row {name}, MinHeat", f"{row['MinHeat']} has to be above {below}'s ({under['MinHeat']}): the rows go from "
+                                                         "the lowest heat to the highest.")
+            if num(row, "Version") < num(levels[lowest], "Version"):
+                problem(f"{where}, row {name}, Version", f"is {row['Version']}, and heat starts at {lowest}, which only arrives in version "
+                                                         f"{levels[lowest]['Version']}. Put that, or a later one.")
 
     check_character(rules,
                     rows_of("Character/DT_CreatorRules.csv"),
@@ -3943,17 +4650,7 @@ def main():
                     rows_of("Character/DT_BodySliders.csv"))
 
     check_settings(rows_of("UI/DT_Settings.csv"), rows_of("UI/DT_SettingOptions.csv"), rows_of("UI/DT_SoundCaptions.csv"))
-
-    checked = len(tables)
-    for line in notes:
-        print(f"  - {line}")
-    if problems:
-        for line in problems:
-            print(f"  ✗ {line}")
-        print(f"\nFound {len(problems)} problem(s) in the data tables.")
-        return 1
-    print(f"  ✓ Data tables: {checked} CSV file(s) read, columns and values look right.")
-    return 0
+    check_screen_text(rows_of("UI/DT_ScreenText.csv"))
 
 
 if __name__ == "__main__":

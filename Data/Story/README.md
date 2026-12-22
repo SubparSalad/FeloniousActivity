@@ -17,7 +17,7 @@ Every line of dialogue in the one-room demo, as CSV files that Unreal imports as
 3. Run `python3 Tools/story.py build`. It checks every table and rewrites the script and the tag table. If something is wrong, it says which row and why.
 4. In Unreal, right-click the data table and choose **Reimport**.
 
-GitHub runs `python3 Tools/story.py check` on every push, so a broken link or a missing token can't slip in.
+GitHub runs `python3 Tools/story.py check` on every push, so a broken link or a missing token can't slip in. It checks every cell the way [every other table](../README.md#editing-rules) is checked, then the rules only dialogue has.
 
 Customers also have a row in `Data/Economy/DT_Customers.csv` (prices, budgets, how often they order). The row names are the same in both tables, and the check fails if a customer's DisplayName, Age or Version differs between them, so the two tables can't drift apart.
 
