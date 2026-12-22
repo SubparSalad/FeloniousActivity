@@ -14,7 +14,7 @@ Unreal can't package this game for Windows on Linux ([why](../builds-and-release
 
 On CachyOS.
 
-1. **Save your work.** Commit and sync everything in VS Code. Copy anything that isn't in the repository, such as `~/Dev/Builds` and `~/Dev/Playtests`, to another disk.
+1. **Save your work.** Commit and sync everything in VS Code, and [make a backup](backups-and-recovery.md#the-weekly-backup) on another drive. Copy the builds you gave to people from `~/Dev/Builds` there too.
 2. **Take a snapshot,** with Btrfs Assistant or Timeshift, as in [Project setup](project-setup.md#habits-that-keep-linux-stable).
 3. **Download Windows.** In your browser, open [Microsoft's Windows 11 page](https://www.microsoft.com/software-download/windows11). Scroll to **Download Windows 11 Disk Image (ISO) for x64 devices**. Choose **Windows 11** in the list and click **Confirm**. Choose your language, click **Confirm**, and then **64-bit Download**. It's several gigabytes.
 4. **Download Ventoy,** which makes a stick start from such a file. Open [its releases page](https://github.com/ventoy/Ventoy/releases), and under the newest one click the file that ends in `-linux.tar.gz`.
