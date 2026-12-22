@@ -2,7 +2,7 @@
 
 The one-room demo has customers who knock, a neighbor, a landlord, an inspector, a plumber and a deputy. The [story](story/demo-story.md) says what they say, and the heat and selling code says when it matters. This page says how they **behave**: when they come, where they stand, what they notice, what they do about it and how they leave.
 
-**Status:** designed, with its data and its planner written and tested (`bash Tools/test-sim.sh`). Nothing here has been built in the Unreal editor yet. Version one needs only a small part of it.
+**Status:** designed, with its data and its planner written and tested (`bash Tools/test-sim.sh`). Nothing here has been built in the Unreal editor yet. Version one needs only a small part of it. How to build version two's part, click by click, is in [build weeks 30 to 38](guides/build-weeks/README.md#stage-2-heat-police-and-what-comes-after).
 
 - [The idea in one minute](#the-idea-in-one-minute)
 - [What each demo version needs](#what-each-demo-version-needs)

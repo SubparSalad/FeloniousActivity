@@ -44,6 +44,15 @@ The other 85 kept demo ideas wait for versions 2 to 6, about 44 build weeks in a
 
 Heat and evidence (#6) with smell and noise meters (#231), witnesses (#47, #111), a patrolling cop, a warrant and a raid (#31), then arrest, a short jail scene and bail (#160). What the player does from the handcuffs to the end of the case is worked out in [After the arrest](after-the-arrest.md). Stage 2 starts with its 4-week smallest version; all of it is about 9 build weeks.
 
+The [build weeks](guides/build-weeks/README.md#stage-2-heat-police-and-what-comes-after) say how, click by click:
+
+- [ ] Weeks 27 to 29: smell, light, noise and the power bill give you away, and things for the room help
+- [ ] Weeks 30 to 33: the peephole and the window; a neighbor and a landlord with days of their own
+- [ ] Weeks 34 to 38: the inspection, patrol cars, thirty seconds to hide; demo version 2 is done
+- [ ] Weeks 39 to 43: the Halcyon's stairs and the first piece of Tallow Street
+- [ ] Weeks 44 to 47: the case file, a deputy on the street, the warrant and the raid
+- [ ] Weeks 48 to 52: the jail set, the arrest, the week on bail and court
+
 **Done when:** getting caught feels fair and opens new play (#215).
 
 ### The deputy test: one hour as a cop
