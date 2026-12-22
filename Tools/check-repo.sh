@@ -4,21 +4,25 @@
 #   2. No other file is bigger than 10 MB (its type belongs in .gitattributes).
 #   3. No generated Unreal folders (Saved, Intermediate, Binaries, DerivedDataCache).
 #   4. No secret files (.env, *.pem, *.key).
-#   5. The data tables under Data/ read cleanly (Tools/check-data.py).
+#   5. Every cell of the data tables under Data/ fits its column, its links and the design
+#      rules (Tools/check-data.py). If one doesn't, the checks that play with those numbers
+#      wait (6, 7, 9, 10, 12 and 16): they would trip over the same mistake.
 #   6. The progression climb still meets its pacing targets (Tools/pacing.py --check).
 #   7. Getting caught stays fair: no arrest is a dead end (Tools/caught.py --check).
 #   8. The docs match the repository: links, file names and test counts (Tools/check-docs.py).
 #   9. The rival crews still keep their design rules (Tools/turf.py --check).
 #   10. Everything a player reads can be translated later (Tools/check-text.py).
-#   11. The data tables fit the C++ structs Unreal reads them with (Tools/check-structs.py).
+#   11. The columns in Tools/check-data.py match the C++ structs Unreal reads the tables with
+#       (Tools/check-structs.py).
 #   12. The invented products still keep their design rules (Tools/products.py --check).
 #   13. The C++ that talks to Unreal follows Unreal's header rules (Tools/check-unreal.py --rules).
 #       The full check, which also compiles it, runs on GitHub.
 #   14. The game's version and its save format agree (Tools/versions.py --check).
 #   15. The project's status page matches the repository (Tools/status.py --check).
-#   16. Every page uses the same colors, words can be read on them, and each font has its license
+#   16. The dialogue holds together, and the script made from it is up to date (Tools/story.py check).
+#   17. Every page uses the same colors, words can be read on them, and each font has its license
 #       (Tools/make-style-sheet.py --check).
-# Checks 1 to 4 look at the last commit (HEAD); checks 5 to 16 read the files in the folder.
+# Checks 1 to 4 look at the last commit (HEAD); checks 5 to 17 read the files in the folder.
 # Run it before pushing: bash Tools/check-repo.sh
 # GitHub runs it on every push and pull request.
 
@@ -93,28 +97,34 @@ if [[ -d Data ]]; then
   if command -v python3 >/dev/null 2>&1; then
     if ! python3 Tools/check-data.py; then
       problems=$((problems + 1))
+      echo "  - The checks that play with these numbers, or read these texts, wait until the tables are fixed."
+    else
+      # 6. The climb from a broke start to the way out (docs/progression.md).
+      if ! python3 Tools/pacing.py --check; then
+        problems=$((problems + 1))
+      fi
+      # 7. What an arrest leads to (docs/after-the-arrest.md).
+      if ! python3 Tools/caught.py --check; then
+        problems=$((problems + 1))
+      fi
+      # 9. Twelve weeks beside each rival crew (docs/rivals.md).
+      if ! python3 Tools/turf.py --check; then
+        problems=$((problems + 1))
+      fi
+      # 12. Every invented product on one ruler, and the fake beside the real one (docs/products.md).
+      if ! python3 Tools/products.py --check; then
+        problems=$((problems + 1))
+      fi
+      # 10. Everything a player reads can be translated later (docs/translation.md).
+      if ! python3 Tools/check-text.py; then
+        problems=$((problems + 1))
+      fi
+      # 16. The dialogue, and the script and tag table made from it (Data/Story/README.md).
+      if ! python3 Tools/story.py check; then
+        problems=$((problems + 1))
+      fi
     fi
-    # 6. The climb from a broke start to the way out (docs/progression.md).
-    if [[ -f Data/Progression/DT_Pacing.csv ]] && ! python3 Tools/pacing.py --check; then
-      problems=$((problems + 1))
-    fi
-    # 7. What an arrest leads to (docs/after-the-arrest.md).
-    if [[ -f Data/Custody/DT_CustodyRules.csv ]] && ! python3 Tools/caught.py --check; then
-      problems=$((problems + 1))
-    fi
-    # 9. Twelve weeks beside each rival crew (docs/rivals.md).
-    if [[ -f Data/Rivals/DT_RivalCrews.csv ]] && ! python3 Tools/turf.py --check; then
-      problems=$((problems + 1))
-    fi
-    # 12. Every invented product on one ruler, and the fake beside the real one (docs/products.md).
-    if [[ -f Data/Products/DT_Products.csv ]] && ! python3 Tools/products.py --check; then
-      problems=$((problems + 1))
-    fi
-    # 10. Everything a player reads can be translated later (docs/translation.md).
-    if ! python3 Tools/check-text.py; then
-      problems=$((problems + 1))
-    fi
-    # 11. Every table's columns and values match its row struct (Data/row-structs.md).
+    # 11. Every column fits its property in the C++ row struct (Data/row-structs.md).
     if ! python3 Tools/check-structs.py; then
       problems=$((problems + 1))
     fi
@@ -143,7 +153,7 @@ if command -v python3 >/dev/null 2>&1 && ! python3 Tools/status.py --check; then
   problems=$((problems + 1))
 fi
 
-# 16. The colors and fonts, the same on every page (docs/visual-style.md).
+# 17. The colors and fonts, the same on every page (docs/visual-style.md).
 if command -v python3 >/dev/null 2>&1 && ! python3 Tools/make-style-sheet.py --check; then
   problems=$((problems + 1))
 fi
@@ -154,4 +164,4 @@ if [[ $problems -gt 0 ]]; then
   exit 1
 fi
 
-echo "  ✓ All clean: big files are in Git LFS, no generated folders or secrets are committed, and the data tables, pacing, arrests, rivals, products, Unreal code, docs, versions, status and colors check out."
+echo "  ✓ All clean: big files are in Git LFS, no generated folders or secrets are committed, and the data tables, dialogue, pacing, arrests, rivals, products, Unreal code, docs, versions, status and colors check out."

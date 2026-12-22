@@ -26,11 +26,9 @@ jobs:
           fetch-depth: 0
       - name: Check the repository
         run: bash Tools/check-repo.sh
-      - name: Check the dialogue tables
-        run: python3 Tools/story.py check
       - name: Check the studio's floor plan
         run: python3 Tools/make-studio-plan.py --check
       - name: Check the town map
         run: python3 Tools/make-world-map.py --check
-      - name: Test the scripts that package, version and time a build and write the project status
+      - name: Test the scripts that check the data tables, package, version and time a build and write the project status
         run: python3 -m unittest discover -s Tools/tests
