@@ -95,6 +95,7 @@ Changes collect under **Unreleased** until a build is made. Then that heading be
 
 ### Changed
 
+- Plants in the full demo grow almost twice as fast (18 times real life instead of 10; version one stays at 20), so there's time for a second grow (not in the game yet). The first plant is ready on day 5 instead of day 8, and a second one is dried and selling by day 11 to 13 of the 14, whichever strain you pick. Before, no second grow ever ripened. Buds now dry overnight, and a male plant still gives you a full day to spot him before he sheds pollen.
 - Three version one designs that pages disagreed on are settled, before anything is built on them: the window goes dark at 8 p.m. while night's rules still start at 10, the end-of-day summary adds a line about the plant only when something is wrong with it or it's ready, and a sale's cash goes straight into the jar.
 - The guides and build weeks now use Unreal's own upscaler, TSR, because AMD's FSR plugin doesn't run on Linux. FSR gets another look when Windows builds start.
 - The screen designs' smallest text is bigger, so it can be read on a Steam Deck. Good news is blue instead of green, because green and red look alike to many people, and rent day has a $ beside its color.
