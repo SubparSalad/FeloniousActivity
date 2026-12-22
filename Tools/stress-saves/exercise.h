@@ -43,16 +43,24 @@ namespace Stress
 		for (int Step = 0; Step < 24; ++Step)
 		{
 			const CraftSim::EGrab Grab = static_cast<CraftSim::EGrab>(Pick(Rng, 3));
-			switch (Pick(Rng, 4))
+			switch (Pick(Rng, 6))
 			{
 			case 0: case 1: CraftSim::AddToPan(Scale.Pan, Batch, T.CraftRules, Grab, Scale.Random); break;
 			case 2: CraftSim::TakeFromPan(Scale.Pan, T.CraftRules, Grab, Scale.Random); break;
+			case 3: GearSim::UseOn(Scale.Gear, T.ScaleWear, 1 + static_cast<int>(Pick(Rng, 30))); break;
+			case 4:
+			{
+				CraftSim::FCraftResult Calibration;
+				Calibration.Finish = 0.25f * static_cast<float>(Pick(Rng, 5));
+				GearSim::Repair(Scale.Gear, T.ScaleWear, Calibration);
+				break;
+			}
 			default:
 			{
 				SaveSim::FBagSave Sealed;
 				Sealed.ProductKey = "Product1";
 				Sealed.PackagingRow = "Baggies_100";
-				if (CraftSim::SealBag(Scale.Pan, Batch, Rules, T.WeighStep, 3.5f, T.ScaleStep, T.SmellCut, Sealed.Bag))
+				if (CraftSim::SealBag(Scale.Pan, Batch, Rules, T.WeighStep, 3.5f, T.ScaleStep, T.SmellCut, Sealed.Bag, GearSim::ScaleDrift(Scale.Gear, T.ScaleWear)))
 				{
 					SaveSim::FBagsSave Shelf, Again;
 					Shelf.Bags.push_back(Sealed);
@@ -68,7 +76,7 @@ namespace Stress
 			SaveSim::FScaleSave Again;
 			if (!SaveSim::ReadScale(SaveSim::WriteScale(Scale), Again, Why))
 			{
-				C.Find("scale-wont-reload-after-use", Why + " pan " + Num(Scale.Pan.TrueGrams));
+				C.Find("scale-wont-reload-after-use", Why + " pan " + Num(Scale.Pan.TrueGrams) + " condition " + Num(Scale.Gear.Condition));
 				return;
 			}
 		}
