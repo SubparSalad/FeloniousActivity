@@ -2,6 +2,7 @@ Name,Version,Release,Skill,Kind,Source,Xp,TypicalPerDay,bInside,Notes
 PH_Trim,1,Stage1,PostHarvest,Recipe,Trim_Hand,0,0.3,False,"XP lives in DT_Recipes. About one harvest every three days at the door, with two plants."
 PH_Bag,1,Stage1,PostHarvest,Recipe,Bag_Zip,0,5,False,"About five orders a day with 20 to 25 regulars."
 PH_Mylar,4,Stage3,PostHarvest,Recipe,Bag_Mylar,0,1,False,"Once the Plumber shows you."
+PH_PreRolls,4,Stage3,PostHarvest,Recipe,Roll_PreRolls,0,0.3,False,"Only after a harvest that went wrong."
 PH_Burp,0,Stage3,PostHarvest,Event,Cure.Jar.Opened,2,2,False,"Opening curing jars on time (#16, #17). A new event."
 PH_Lesson,0,Stage3,PostHarvest,Lesson,Plumber,40,0.1,False,"Lifts the self-taught cap, as every teacher does. Not in the demo: his favor is across town."
 PH_Kitchen,0,Update3,PostHarvest,Study,PrisonKitchen,4,3,True,"Prison kitchen work: careful hands."

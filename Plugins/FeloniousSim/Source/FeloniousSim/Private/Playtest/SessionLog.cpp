@@ -173,6 +173,7 @@ namespace SessionSim
 			case EType::Remembered: return "Regular.Remembered";
 			case EType::StoppedTexting: return "Regular.Stopped";
 			case EType::GotSick: return "Regular.Sick";
+			case EType::PreRollsSold: return "Sale.PreRolls";
 			default: return nullptr;
 			}
 		}

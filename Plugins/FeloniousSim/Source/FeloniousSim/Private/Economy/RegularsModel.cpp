@@ -650,6 +650,20 @@ namespace EconomySim
 			}
 		}
 
+		void OnProductSold(FEconomy& Economy, const FSetup& Setup, int Customer, float Safety)
+		{
+			if (!Setup.Trust.bEnabled || !IsCustomer(Setup, Customer))
+			{
+				return;
+			}
+			const FTrustRules& Rules = Setup.Trust.Rules;
+			FRegular& Regular = RegularOf(Economy, Customer);
+			if (Safety < Rules.SickBelowSafety && !Setup.Customers[static_cast<size_t>(Customer)].bUndercover && Regular.SickMinute <= 0)
+			{
+				Regular.SickMinute = Economy.Minute + std::max(1, Rules.SickAfterHours) * MinutesPerHour;
+			}
+		}
+
 		void OnSale(FEconomy& Economy, const FSetup& Setup, const FOrder& Order, FCents Price, float ReferralBonus, FEvents& OutEvents)
 		{
 			if (!Setup.Trust.bEnabled || !IsCustomer(Setup, Order.Customer))
@@ -701,11 +715,7 @@ namespace EconomySim
 			Regular.LastGrade = Order.Bag.Grade;
 			Regular.LastPaidPerGram = PaidPerGram;
 
-			// A bag that isn't safe, if they're going to use it. A second one doesn't start the wait again.
-			if (Order.Bag.Safety < Rules.SickBelowSafety && !Row.bUndercover && Regular.SickMinute <= 0)
-			{
-				Regular.SickMinute = Economy.Minute + std::max(1, Rules.SickAfterHours) * MinutesPerHour;
-			}
+			OnProductSold(Economy, Setup, Customer, Order.Bag.Safety);
 
 			if (Order.bOnCredit)
 			{
