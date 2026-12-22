@@ -232,7 +232,7 @@ Made by the script from [studio-layout.csv](studio-layout.csv). Every Outliner f
 | `Spot_VisitorArrive` | Place Actors panel, search Target Point | -650, -315, 0 | 0, 0, 0 | — | 1 | Visitors appear and disappear here at the stairs end. Neither the chain gap nor the peephole can see this corner |
 | `Spot_Handover` | Place Actors panel, search Target Point | -152, -246, 110 | 0, 0, 0 | — | 1 | The chain gap at hand height: bag out and cash in |
 | `Spot_VisitorWait` | Place Actors panel, search Target Point | -330, -400, 0 | 0, 0, 30 | — | 1 | Where a second visitor waits while someone else is at the door. A third stands 60 cm further back, toward the stairs |
-| `Spot_NeighborDoor` | Place Actors panel, search Target Point | 0, -425, 0 | 0, 0, 90 | — | 2 | Doreen's doorway: she stands here with the cat, for the paper, and to walk over to your door |
+| `Spot_NeighborDoor` | Place Actors panel, search Target Point | -50, -425, 0 | 0, 0, 90 | — | 2 | Doreen's doorway: she stands here with the cat, for the paper, and to walk over to your door |
 | `Spot_NoteDrop` | Place Actors panel, search Target Point | -200, -235, 0 | 0, 0, 0 | — | 2 | Notes slid under the door land here |
 
 **Studio/Spots**
@@ -383,6 +383,8 @@ Version 2's thirty-second hide (#273) and the stage 2 search need places in the 
 | The cereal box on the counter | 282, -160, 90 | 1 L | The counter is partly in view through the chain; the box doesn't stand out | 2 |
 | The loose floorboard (#116) | -230, 25, 0 | 4 L | No | 2 |
 | The corner behind the open door | -300 to -250, -250 to -150 | Not a container | No: an open door hides it | 2 |
+
+The mattress, the cereal box, the floorboard and everything else that arrives after version one have models and exact places in [Later props in the studio](later-props.md).
 
 The closet itself is the one spot that can't be emptied in thirty seconds: the plant stays, and a shut closet only hides it from a look through the door, never from a search.
 
