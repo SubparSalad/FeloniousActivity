@@ -1,0 +1,33 @@
+name: Unreal code check
+
+# Checks the C++ that talks to Unreal, without Unreal: the header tool's rules,
+# and a compile against small stand-in headers with the compiler version Unreal
+# 5.9 uses on Linux. Then it plants known mistakes in copies of the code and makes
+# sure each one is caught. What it can't see is in Tools/unreal-stubs/README.md.
+# The same check runs on your PC with: python3 Tools/check-unreal.py
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Unreal-facing code
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          lfs: false
+      - name: Install Clang 20 and its standard library
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends clang-20 libc++-20-dev libc++abi-20-dev
+      - name: Check the code
+        run: python3 Tools/check-unreal.py
+      - name: Make sure planted mistakes are caught
+        run: python3 Tools/check-unreal.py --self-test

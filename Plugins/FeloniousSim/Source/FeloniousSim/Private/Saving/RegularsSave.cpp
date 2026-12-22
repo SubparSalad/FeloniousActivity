@@ -5,6 +5,8 @@
 
 #include "Saving/RegularsSave.h"
 
+#include "RowNames.h"
+
 #include <algorithm>
 #include <cmath>
 
@@ -182,7 +184,7 @@ namespace SaveSim
 			bool bFound = false;
 			for (size_t Index = 0; Index < Setup.Customers.size() && Index < Economy.Regulars.size(); ++Index)
 			{
-				if (Setup.Customers[Index].Name == One.CustomerRow)
+				if (SameRowName(Setup.Customers[Index].Name, One.CustomerRow))
 				{
 					Economy.Regulars[Index] = One.Regular;
 					bFound = true;
