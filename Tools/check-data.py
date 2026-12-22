@@ -1221,6 +1221,7 @@ TABLES = {
 PLANT_STRAINS = "Growing/DT_PlantStrains.csv"
 PLANT_RULES = "Growing/DT_PlantRules.csv"
 CRAFT_RULES = "Crafting/DT_CraftRules.csv"
+STASH_RULES = "Crafting/DT_StashRules.csv"
 QUALITY_WEIGHTS = ["WeightPotency", "WeightAroma", "WeightLook", "WeightSmoothness", "WeightSafety", "WeightConsistency"]
 
 # The character creator's tables (Data/Character/README.md). Their colors, asset
@@ -2202,6 +2203,12 @@ TABLES.update({
         "SpeedBonusPerLevel": SHARE,
         "RevealEdgesLevel": ("int", 0, 100),
         "RevealPerfectLevel": ("int", 0, 100),
+    },
+    STASH_RULES: {
+        "Version": VERSION,
+        "LitersPer100Grams": ("num", 0.1, 10),
+        "LitersPer1000USD": ("num", 0.01, 10),
+        "Notes": MAY_BE_BLANK,
     },
 })
 
@@ -3312,6 +3319,38 @@ def check_crafting(equipment, items, recipes, steps):
             problem(f"{spot}, ByproductAmount", "is set, but Byproduct is None. Put 0, or name the Byproduct.")
         if row.get("Byproduct", "None") != "None" and not num(row, "ByproductAmount"):
             problem(f"{spot}, ByproductAmount", "is 0, but Byproduct is set. Put how many, or None in Byproduct.")
+
+
+def check_stash(rows_of):
+    """Design rules for hiding spots: their rows in DT_Equipment, and what fits in them in DT_StashRules."""
+    spots = {name: row for name, row in (rows_of("Growing/DT_Equipment.csv") or {}).items() if row["Effect"] == "Concealment"}
+    for name, row in spots.items():
+        where = f"Data/Growing/DT_Equipment.csv, row {name}"
+        best = num(row, "EffectAmount")
+        if not num(row, "SizeLiters"):
+            problem(f"{where}, SizeLiters", "is 0, so this hiding spot holds nothing. Put how many liters it holds.")
+        if not best:
+            problem(f"{where}, EffectAmount", "is 0, so this hiding spot hides nothing. Put its concealment with a perfect build, below 100.")
+        elif best >= 100:
+            problem(f"{where}, EffectAmount", f"{row['EffectAmount']} has to be below 100, or no search could ever find this hiding spot.")
+
+    rules = rows_of(STASH_RULES)
+    if rules is None:
+        return
+    if "Demo" not in rules:
+        problem(f"Data/{STASH_RULES}", "needs a row named Demo: the stash model reads that row.")
+    first = min(spots, key=lambda name: num(spots[name], "Version"), default=None)
+    road = rows_of("Road/DT_RoadRules.csv") or {}
+    for name, row in rules.items():
+        where = f"Data/{STASH_RULES}, row {name}"
+        if first and num(row, "Version") > num(spots[first], "Version"):
+            arrives = spots[first]["Version"]
+            problem(f"{where}, Version", f"is {row['Version']}, but {first} arrives in version {arrives}. Put {arrives}, or nothing fits in it until then.")
+        differ = [other for other in road if num(road[other], "LitersPer100Grams") != num(row, "LitersPer100Grams")]
+        if differ:
+            theirs = road[differ[0]]["LitersPer100Grams"]
+            problem(f"{where}, LitersPer100Grams", f"is {row['LitersPer100Grams']}, but DT_RoadRules ({in_words(differ, 'and')}) says {theirs}. "
+                                                   f"Put {theirs}, or change them together: a bag takes the same room under the floor as in a car.")
 
 
 def check_gear(equipment, wear, items, recipes):
@@ -4993,6 +5032,7 @@ def check_rules(tables):
             if name not in heat_events:
                 problem(where, f"has no row {name}. The heat model adds this event, so it needs its numbers here.")
     check_crafting(equipment, craft_items, recipes, recipe_steps)
+    check_stash(rows_of)
     check_gear(equipment, rows_of("Growing/DT_GearWear.csv"), craft_items, recipes)
     check_built(equipment, recipes)
     soundscape = rows_of(SOUNDSCAPE)

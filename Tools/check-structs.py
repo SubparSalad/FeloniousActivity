@@ -60,6 +60,7 @@ MODELS = {
     "CraftModelColumns.h": {"RecipeNumberColumns": "DT_Recipes", "StepNumberColumns": "DT_RecipeSteps",
                             "RulesNumberColumns": "DT_CraftRules", "SkillCurveColumns": "DT_SkillRules"},
     "SkillModelColumns.h": {"RulesNumberColumns": "DT_SkillRules"},
+    "StashModelColumns.h": {"RulesNumberColumns": "DT_StashRules", "SpotNumberColumns": "DT_Equipment"},
     "GearModelColumns.h": {"WearNumberColumns": "DT_GearWear"},
 }
 NUMBER_LIST = re.compile(r"TNumberColumn<\w+>\s+(\w+)\[\]\s*=\s*\{(.*?)\n\s*\};", re.S)
