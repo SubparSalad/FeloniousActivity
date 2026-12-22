@@ -1,0 +1,4 @@
+Name,Release,DisplayName,TravelMode,Unlock,StartsWith,TagDays,bInYourName,WearTimes,Blurb,Notes
+Bike,Stage3,A used bike,Bike,Bike_Used,None,0,False,0,"Two wheels, one gear that works, and no plates.",#166. The first thing to cut if stage 3 runs late: it needs a riding animation.
+Sedan_Private,Stage3,"An old sedan, private sale",Car,Car_Private,BrokenTailLight,14,False,1.5,"Runs great, he says. Walk around it before you believe him.",#50. The plate still comes back to the last owner and the tag runs out in two weeks. Renewing it puts the car in your name.
+Sedan_Dealer,Stage3,"An old sedan, from a dealer",Car,Car_Dealer,None,365,True,1,"Checked, tagged for a year, and in your name.","#50. The same car as the private sale, bought with clean money. Everything works, and its plate leads straight to you."
