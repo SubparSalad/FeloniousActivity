@@ -2092,7 +2092,8 @@ SOUND_KINDS = ["Loop", "Spot", "Cue"]
 SOUND_WEATHER = ["Any", "Dry", "Rain", "Storm"]
 SOUNDSCAPE = "Audio/DT_Soundscape.csv"
 STUDIO_LAYOUT = ROOT / "docs" / "level" / "studio-layout.csv"
-SOUND_SOURCES = ROOT / "SourceArt" / "Audio"
+ART = ROOT / "SourceArt"
+SOUND_SOURCES = ART / "Audio"
 TABLES[SOUNDSCAPE] = {
     "Version": VERSION,
     "Kind": ("enum", SOUND_KINDS),
@@ -3322,6 +3323,7 @@ def check_settings(settings, options, captions):
 
     if captions is not None:
         where = "Data/UI/DT_SoundCaptions.csv"
+        made = {path.stem for path in ART.rglob("SW_*.wav")}
         for name, row in captions.items():
             spot = f"{where}, row {name}"
             caption = row.get("Caption", "")
@@ -3329,6 +3331,10 @@ def check_settings(settings, options, captions):
                 problem(spot, "Caption should be in square brackets, like [Phone buzzes], so nobody mistakes it for speech.")
             if len(caption) > 40:
                 problem(spot, f"Caption is {len(caption)} characters; keep it to one line of 40.")
+            sound = row.get("Sound", "")
+            wanted = f"SW_{sound.partition('_')[2]}_01" if sound.startswith("MS_") else sound
+            if sound != "None" and ART.is_dir() and wanted not in made:
+                problem(f"{spot}, Sound", f"there is no {wanted}.wav under SourceArt. An MS_ sound needs its takes, from _01 up.")
 
 
 def check_soundscape(rows):
@@ -4527,6 +4533,7 @@ def check_hallway(rows_of):
     where = "Data/Hallway/DT_HallPeople.csv"
     characters = rows_of("Story/DT_Characters.csv")
     customers = rows_of("Economy/DT_Customers.csv") or {}
+    captions = rows_of("UI/DT_SoundCaptions.csv")
     for name, row in people.items():
         if characters is not None and name not in characters:
             problem(f"{where}, row {name}", f"there is nobody called {name} in DT_Characters. {pick(name, characters)}")
@@ -4538,6 +4545,13 @@ def check_hallway(rows_of):
                     f"can wait at Home, and they never wait anywhere else. Put {'Home' if row['ComesFrom'] == 'Unit4A' else 'Behind or Stairs'}.")
         if row.get("Knock") == "None" and num(row, "KnockAgainMinutes"):
             problem(f"{where}, row {name}, KnockAgainMinutes", "is set, but Knock is None: they never knock. Put 0.")
+        caption = f"Knock_{row.get('Knock')}"
+        if captions is not None and caption != "Knock_None":
+            if caption not in captions:
+                problem(f"{where}, row {name}, Knock", f"needs a row {caption} in DT_SoundCaptions, for players who can't hear it. "
+                                                       f"{pick(caption, [n for n in captions if n.startswith('Knock_')])}")
+            elif arrives_too_late(row, captions[caption]):
+                problem(f"{where}, row {name}, Knock", f"in DT_SoundCaptions {caption} {arrives_too_late(row, captions[caption])[0]}.")
     for name, row in customers.items():
         if name not in people:
             problem(where, f"has no row {name}. Every customer in DT_Customers walks to your door, so each needs one.")
