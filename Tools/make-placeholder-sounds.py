@@ -14,6 +14,7 @@ later, with the prompts in SourceArt/prompts/version-one-sounds.md.
 Run it from the repository root (it works in fish too):
 
     python Tools/make-placeholder-sounds.py
+    python Tools/make-placeholder-sounds.py Knock     (only the files with Knock in their name)
 
 It needs numpy: sudo pacman -S python-numpy
 
@@ -23,6 +24,8 @@ table of what it made, and updates its rows in SourceArt/asset-log.csv.
 """
 
 from __future__ import annotations
+
+import sys
 
 import numpy as np
 
@@ -568,7 +571,7 @@ def catalog():
 
 
 def main() -> None:
-    make_effects(catalog(), TOOL_NAME, RECIPE_VERSION, RECIPE_DATE)
+    make_effects(catalog(), TOOL_NAME, RECIPE_VERSION, RECIPE_DATE, sys.argv[1] if len(sys.argv) > 1 else None)
 
 
 if __name__ == "__main__":

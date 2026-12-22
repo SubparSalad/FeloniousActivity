@@ -97,6 +97,21 @@ class OneStruct(unittest.TestCase):
         self.assert_one(self.problems_with(STRUCT.replace("Chance = 0.f", "Chance")), "Chance", "starting value")
 
 
+class TheGuides(unittest.TestCase):
+    def test_a_struct_the_page_says_is_in_the_plugin_and_is_not(self):
+        check_structs.problems.clear()
+        self.addCleanup(check_structs.problems.clear)
+        structs, _ = check_structs.read_code()
+        by_table = {table: name for name, (_, table, _) in structs.items()}
+        check_structs.check_guides(by_table, {})
+        self.assertEqual(check_structs.problems, [])
+        del by_table["DT_CaseCharges"]
+        check_structs.check_guides(by_table, {})
+        (problem,) = check_structs.problems
+        self.assertIn("Data/row-structs.md", problem)
+        self.assertIn("DT_CaseCharges as CaseChargeRow", problem)
+
+
 class TheModelsLimits(unittest.TestCase):
     """The plugin refuses a table with a number outside its own limits, so a ✓ from check-data.py has to mean the same ones."""
 
@@ -128,6 +143,16 @@ class TheModelsLimits(unittest.TestCase):
         _, (problem,) = self.problems_with(self.CODE)
         for piece in ("DT_Things.csv, column Chance", "from 0 to 1", "from 0 to 0.5", "ThingColumns.h"):
             self.assertIn(piece, problem)
+
+    def test_a_list_that_is_gone(self):
+        self.addCleanup(check_structs.problems.clear)
+        lists = {"ThingColumns.h": {"ThingNumberColumns": "DT_Things"}}
+        for code, problems in ({"ThingColumns.h": self.CODE}, 0), ({"ThingColumns.h": ""}, 1), ({}, 1):
+            check_structs.problems.clear()
+            check_structs.check_lost_lists(code, lists)
+            self.assertEqual(len(check_structs.problems), problems, code)
+        self.assertIn("ThingNumberColumns", check_structs.problems[0])
+        self.assertIn("ThingColumns.h", check_structs.problems[0])
 
     def test_a_list_nobody_told_this_check_about(self):
         _, (problem,) = self.problems_with(self.CODE.replace("ThingNumber", "OtherNumber"))
