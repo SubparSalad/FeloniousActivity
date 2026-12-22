@@ -38,7 +38,7 @@ Who else sells in Corvale, how you compete with them for customers and blocks, w
 | **A splinter crew** | Whoever is loudest this week | What a fallen boss left behind | **Desperate.** Broke, bold and careless. Two of them share the old crew's blocks and rarely last long (#125). | Update 3 |
 | **The Bellwether Club** | Fred Askew, 71 | The Bellwether Social Club, downtown | **Tax.** They haven't sold a thing in twenty years. Everybody who does pays them. | Update 4 |
 
-**The first one is already in the story.** The demo's index card is neat block capitals, tells you to *finish your little semester*, and makes Plumber go quiet, because he knows who has neat handwriting. This design says that's Billie Marsh, a former student of Plumber's who runs her mother's dry cleaning shop and writes a threat the way she writes a ticket. Tobes, the man in the very clean jacket, can turn out to be her scout. The story team left him open on purpose, so that stays a decision (T5).
+**The first one is already in the story.** The demo's index card is neat block capitals, tells you to *finish your little semester*, and makes Plumber go quiet, because he knows who has neat handwriting. That's Billie Marsh, a former student of Plumber's who runs her mother's dry cleaning shop and writes a threat the way she writes a ticket. Who she is, why she does it and how it goes is in [the rival crews' story](story/rival-story.md), with a face and a voice for each of the other bosses.
 
 **Each crew keeps real books.** A crew has cash, a margin, fixed costs and people. A move costs money, so a broke crew can't make one, and a crew that stays broke for two weeks folds. The economy design asks for this (NPC gangs run real books), and it means you can beat a rival by outlasting them.
 
@@ -309,7 +309,7 @@ T1 is decided. The others have a recommendation, and the tables already follow i
 | T2 | One detective for the whole town in solo and co-op, so being second protects you? | Yes. It's what makes a rival worth keeping. |
 | T3 | No gunfights before Later? | Yes. Robbery is as far as Update 1 goes. |
 | T4 | The five crews and their names | Keep them |
-| T5 | Is Billie Marsh the hand behind the demo's index card and a former student of Plumber's? Is Tobes her scout? | Yes to Billie. Leave Tobes open until stage 3's story is written. |
+| T5 | Is Billie Marsh the hand behind the demo's index card and a former student of Plumber's? Is Tobes her scout? | Yes to Billie, and no to Tobes. Stage 3's story is written, and in it he's nobody's scout: the shop cleans his jacket, and he pays in things he's seen. |
 | T6 | Turf fades on in-game days in solo and co-op, real days only on servers? The economy design says real days. | Yes |
 | T7 | The story research has a rival recruiting local kids in Act 2 | Cut it, for content rule 5. Have them recruit your regulars. |
 

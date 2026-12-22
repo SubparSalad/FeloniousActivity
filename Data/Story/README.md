@@ -8,6 +8,7 @@ Every line of dialogue in the one-room demo, as CSV files that Unreal imports as
 | `DT_StoryScenes.csv` | Scripted conversations that play once: texts, voicemails, door talks, notes, endings | Data table |
 | `DT_Barks.csv` | Single lines the game picks from when something comes up: an order text, a light bag, a haggle | Data table |
 | `DT_CaughtCast.csv`, `DT_CaughtScenes.csv`, `DT_CaughtLines.csv` | The same three for what happens after an arrest, in stage 2: [the story after an arrest](#the-story-after-an-arrest) | Data tables, from stage 2 |
+| `DT_RivalCast.csv`, `DT_RivalScenes.csv`, `DT_RivalLines.csv` | The same three for the rival crews, from stage 3: [the rival crews' story](#the-rival-crews-story) | Data tables, from stage 3 |
 | `DT_StoryTags.csv` | Every event name the dialogue uses, made by the build script | Data table of Gameplay Tags |
 | `Tokens.csv` | The words in braces, such as `{Rent}`, and where the game gets each value | Not imported: a reference |
 
@@ -278,6 +279,25 @@ Stage 2 is where being caught stops ending the run. [The arrest and court story]
 In the full game, `Demo.Ending.Caught` starts the arrest instead of the end card. The rules in `Plugins/FeloniousSim` decide what happens, and events tell the story about it. The end of the script lists every event, when it comes, and what the dialogue sends back.
 
 `python3 Tools/story.py check` reads these tables with the demo's, and then checks what only they have (`Tools/caught_story.py`): every row of the custody tables that stage 2 can reach has its scene or its lines, every event is one the game sends, a phone call opens with the words in `DT_PhoneCalls`, a ruling that says a line is out agrees with `DT_WeakSpots`, and every player gets something at every step, in both builds, on a first arrest and on a later one.
+
+## The rival crews' story
+
+Stage 3 brings the first rival crew. [The rival crews' story](../../docs/story/rival-story.md) says who they are and why, and every line is in [the rival crews' script](../../docs/story/rival-script.md). It has three tables of its own, like the arrest story, and they work like the demo's three with these differences:
+
+- **Release** says which stage or update a row arrives in. The Pressers have whole scenes. The later crews only have single lines so far.
+- **Standing** says how things have to stand between the crew and the player for a row to play. `Quiet`, `Deal`, `Trouble` and `Gone` are the four ways, and it's always exactly one of them. `Open` is any of the first three, and `Any` is all four. The end of the script says when each is true.
+- **StartsOn and DaysLater:** the scene is due that many days after the event, or right away if DaysLater is 0. An event that starts with `Rival.Now.` counts the days that things have stood that way. If they change, the count is thrown away, and it starts from nothing when they come back.
+- **OnlyIf, Unless and Standing** are looked at once, on the day the scene is due and before any other scene that's due that day plays. If they don't fit, that scene is gone until its event comes again. **Unless** names a flag that must not be set.
+- **Place** is where a `Talk` happens. It waits there until the player comes by, for as long as its Standing and Unless still fit. Play one such conversation a day, the one that has waited longest. If Standing stops fitting before the player came, look again at every scene with the same StartsOn and DaysLater, except those that start on `Rival.Now.`. That's how the jacket finds the player after a change of mind. A `Talk` with no Place goes straight on from the one before it.
+- **Hours:** Billie's own talks at the dry cleaner's are on the step at the back, once it has closed. Everybody else is out front while it's open.
+- **bOnce** is `True` for a scene that plays once in a run. The others play every time.
+- **The number with no name:** Billie's texts come from `Unknown` on the phone until `Story.Billie.Named` is set. From then on the same thread is called what `ShownAs` says in her row of [`DT_PhoneContacts`](../Phone/README.md).
+- **Single lines** have a Standing too. `Passing` is for walking by somebody the player has already met.
+- **Speaker** is a row of `DT_RivalCast` or `DT_Characters`. Nobody is in both, and nobody is in `DT_CaughtCast` as well.
+
+The rules in `Plugins/FeloniousSim` decide what the crew does, and events tell the story about it. The end of the script lists every one of them, and the three answers the dialogue sends back.
+
+`python3 Tools/story.py check` reads these tables too, and then checks what only they have (`Tools/rival_story.py`): every moment is one the rules send and can come while things stand the way the scene needs, every crew has its boss, every regular has something to say about leaving, and the number a line says in words is the number in its table. Then it plays the story day by day for each of the three ways, for every change between them on every day, for a player who stays in for weeks, and for a crew that folds. It fails if anybody misses one of the six things there are to find out.
 
 ## Versions
 

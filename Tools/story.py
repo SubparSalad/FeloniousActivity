@@ -7,6 +7,7 @@ tables. This script reads them through the one schema for every table
 
   docs/story/demo-script.md   the whole script, readable on a phone
   docs/story/caught-script.md  the story after an arrest, stage 2 (Tools/caught_story.py)
+  docs/story/rival-script.md  the rival crews, stage 3 and later (Tools/rival_story.py)
   docs/story/radio-script.md  the radio, both stations side by side (Tools/radio.py writes the words)
   docs/story/phone-script.md  the texts and voicemails between the scenes (Tools/phone.py writes the words)
   Data/Story/DT_StoryTags.csv  every event name the dialogue uses, as Gameplay Tags
@@ -34,6 +35,7 @@ check_data = importlib.import_module("check-data")
 import caught_story  # noqa: E402  (these need the path above)
 import phone  # noqa: E402
 import radio  # noqa: E402
+import rival_story  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 CHARACTERS = "Story/DT_Characters.csv"
@@ -71,7 +73,7 @@ EQUIPMENT = "Growing/DT_Equipment.csv"
 SKILLS = "Progression/DT_Skills.csv"
 GROW_PROBLEMS = "Growing/DT_GrowProblems.csv"  # pests, mold and feeding mistakes
 READS = (CHARACTERS, SCENES, BARKS, TOKENS, caught_story.CAST, caught_story.SCENES, caught_story.LINES,
-         *caught_story.ROWS.values(), CUSTOMERS, HEAT_EVENTS, HEAT_LEVELS, TRUST_EVENTS, SEEDS, GRADES, EQUIPMENT, SKILLS, GROW_PROBLEMS,
+         *caught_story.ROWS.values(), *rival_story.READS, CUSTOMERS, HEAT_EVENTS, HEAT_LEVELS, TRUST_EVENTS, SEEDS, GRADES, EQUIPMENT, SKILLS, GROW_PROBLEMS,
          *(table for table in (*radio.READS, *phone.READS) if table != "Story/DT_StoryTags.csv"))  # this script writes that one
 # Said for each problem a plant can have: who, the start of the situation, the channel and what it's for.
 PROBLEM_LINES = [
@@ -144,6 +146,7 @@ CREDIT_EVENTS = {"GaveCredit", "RefusedCredit"}  # only for regulars who ask for
 TAGS = ROOT / "Data" / "Story" / "DT_StoryTags.csv"
 SCRIPT = ROOT / "docs" / "story" / "demo-script.md"
 CAUGHT_SCRIPT = ROOT / "docs" / "story" / "caught-script.md"
+RIVAL_SCRIPT = ROOT / "docs" / "story" / "rival-script.md"
 RADIO_SCRIPT = ROOT / "docs" / "story" / "radio-script.md"
 PHONE_SCRIPT = ROOT / "docs" / "story" / "phone-script.md"
 
@@ -205,6 +208,8 @@ OWNER_BY_PREFIX = [
     ("Case.", "The case file: something that is true of it"),
     ("Doreen.", "After an arrest: what she and the player are to each other that night"),
     ("Kai.", "After an arrest: whether he can be asked for a favor"),
+    ("Rival.Answer.", "Fired by the dialogue; the rival rules act on it (Tools/rival_story.py)"),
+    ("Rival.", "The rival crews: Tools/rival_story.py says when"),
     ("Feature.", "Switch: on when this feature is built"),
 ]
 
@@ -338,7 +343,10 @@ def check(characters, scenes, barks, tokens) -> None:
     caught, caught_lines = read_rows(caught_story.SCENES), read_rows(caught_story.LINES)
     caught_by_scene = check_scene_shape(caught, tokens, used_tokens, same=caught_story.SAME)
 
-    for row in [*barks, *caught_lines]:
+    rivals, rival_lines = read_rows(rival_story.SCENES), read_rows(rival_story.LINES)
+    rivals_by_scene = check_scene_shape(rivals, tokens, used_tokens, same=rival_story.SAME)
+
+    for row in [*barks, *caught_lines, *rival_lines]:
         if len(row["Line"]) > MAX_LINE:
             warn(row["_where"], f"line is {len(row['Line'])} characters; over {MAX_LINE} is hard to read")
         check_text(row, "Line", tokens, used_tokens)
@@ -354,7 +362,9 @@ def check(characters, scenes, barks, tokens) -> None:
     check_room(scenes, barks)
     check_endings(speakers, by_scene, barks)
     caught_story.check(caught_by_scene, caught_lines, always_sent)
-    check_never_said([*caught, *caught_lines])
+    if not problems:
+        rival_story.check(rivals_by_scene, rival_lines, always_sent)
+    check_never_said([*caught, *caught_lines, *rivals, *rival_lines])
 
 
 def check_grower(barks) -> None:
@@ -703,8 +713,8 @@ def tags_csv(scenes) -> str:
     for row in scenes:
         if row["Event"]:
             fired[row["Event"]].add(row["Scene"])
-        for field in ("StartsOn", "OnlyIf"):
-            if row[field]:
+        for field in ("StartsOn", "OnlyIf", "Unless"):
+            if row.get(field):
                 heard[row[field]].add(row["Scene"])
 
     def owner(tag: str) -> str:
@@ -857,10 +867,11 @@ def script_md(characters, scenes, barks, tokens) -> str:
 
     w("## Words the game fills in")
     w("")
-    after_an_arrest = tokens_in([*read_rows(caught_story.SCENES), *read_rows(caught_story.LINES)]) - tokens_in([*scenes, *barks])
+    later = tokens_in([row for table in (caught_story.SCENES, caught_story.LINES, rival_story.SCENES, rival_story.LINES) for row in read_rows(table)])
+    later -= tokens_in([*scenes, *barks])
     for name, row in sorted(tokens.items()):
-        if name in after_an_arrest:
-            continue    # that's in the arrest script
+        if name in later:
+            continue    # that's in the later story's own script
         w(f"- **{{{name}}}** {row['Meaning']} *From: {row['FilledFrom']}.*")
     w("")
     return "\n".join(out)
@@ -891,12 +902,14 @@ def main() -> int:
         return 0
 
     if not problems:
-        caught = read_rows(caught_story.SCENES)
-        caught_by_scene = defaultdict(list)
-        for row in caught:
-            caught_by_scene[row["Scene"]].append(row)
-        built = {TAGS: tags_csv([*scenes, *caught]), SCRIPT: script_md(characters, scenes, barks, tokens),
+        caught, rivals = read_rows(caught_story.SCENES), read_rows(rival_story.SCENES)
+        caught_by_scene, rivals_by_scene = defaultdict(list), defaultdict(list)
+        for rows, by_scene in ((caught, caught_by_scene), (rivals, rivals_by_scene)):
+            for row in rows:
+                by_scene[row["Scene"]].append(row)
+        built = {TAGS: tags_csv([*scenes, *caught, *rivals]), SCRIPT: script_md(characters, scenes, barks, tokens),
                  CAUGHT_SCRIPT: caught_story.script_md(caught_by_scene, read_rows(caught_story.LINES), tokens, sys.modules[__name__]),
+                 RIVAL_SCRIPT: rival_story.script_md(rivals_by_scene, read_rows(rival_story.LINES), tokens, sys.modules[__name__], always_sent),
                  RADIO_SCRIPT: radio.script_md(), PHONE_SCRIPT: phone.script_md()}
         for path, text in built.items():
             if mode == "build":
@@ -914,7 +927,9 @@ def main() -> int:
     lines = len(scenes) + len(barks)
     print(f"  ✓ Dialogue OK: {len({r['Scene'] for r in scenes})} scenes, {lines} lines, {len(characters)} characters.")
     print(f"  ✓ After an arrest: {len(caught_by_scene)} scenes, {len(caught) + len(read_rows(caught_story.LINES))} lines, "
-          f"{len(read_rows(caught_story.CAST))} more characters."
+          f"{len(read_rows(caught_story.CAST))} more characters.")
+    print(f"  ✓ The rival crews: {len(rivals_by_scene)} scenes, {len(rivals) + len(read_rows(rival_story.LINES))} lines, "
+          f"{len(read_rows(rival_story.CAST))} more characters."
           + (" Rebuilt the scripts and the tag table." if mode == "build" else ""))
     return 0
 
