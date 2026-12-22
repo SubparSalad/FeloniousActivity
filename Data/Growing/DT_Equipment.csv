@@ -29,3 +29,4 @@ DryingLine,4,Drying line and clips,Corvale Hardware,Tool,Tool,Online,10,1,0,0,0,
 Jars_Cure,4,"Glass jars, 6 x 1 L",Corvale Hardware,Storage,Tool,Online,18,1,0,0,0,0,0,90,0,6,0,CureCapacityGrams,170,"Curing and smell-proof storage (#17). About an ounce per jar."
 Bags_Mylar_50,4,"Smell-proof bags, 50",Packrat,Packaging,Consumable,Online,12,1,0,0,0,0,0,70,0,0,50,None,0,"Pricier bags that hold smell in."
 HotPlate,5,Hot plate,Corvale Hardware,Room,Starter,None,0,1,1000,0,0,0,0,0,0,0,0,None,0,"In the studio from version 5 (#168). The biggest load on the studio's circuit (#234)."
+Parts_Box,5,Box of odds and ends,,Tool,Consumable,PawnShop,6,1,0,0,0,0,0,0,0,0,4,None,0,"Motors, screws, knobs and a screwdriver, out of things nobody came back for (#196). For home repairs (C23). Uses is how many SparePart are in it."

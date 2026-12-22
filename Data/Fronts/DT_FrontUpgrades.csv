@@ -1,0 +1,6 @@
+Name,Release,DisplayName,PriceUSD,VisitsPercentAdded,UncountedPointsAdded,WeeklyCostUSD,Saves,AlsoCosts,FailsAs,PlayerText,Notes
+Polisher,Stage3,Floor polisher,250,0,0,0,"15 seconds of every mop","Loud enough that nobody hears the door","The belt snaps mid-floor, and there's a line where it stopped","Ten seconds and the floor looks wet.",
+Sign,Stage3,A new sign,400,8,0,5,"Nothing: it brings people in","Light on the street all night, on your door too","A letter goes out. BRIGHT SI E.","They can see you from the bridge.",
+ChangeMachine,Stage3,Change machine,700,10,0,0,"Half the coin run","A box full of cash by the door","Jams on a folded bill, and a small crowd forms","Nobody has to ask you for quarters again.",
+DropOffShelf,Stage3,A longer drop-off shelf,300,8,10,30,"Nothing: it makes work, and room","Somebody has to fold it, so Lorna's paid for more hours","The wrong bag goes home with the wrong person","Leave it, go to work, collect it folded.","More trade an onlooker never sees sitting down."
+CardReader,Update2,Card reader,600,10,-12,15,"The whole coin run","Every sale on it is counted by somebody else","The line goes down on a Sunday","Tap. No quarters.","Better business and worse cover: the choice between the two games, in one box on the wall."

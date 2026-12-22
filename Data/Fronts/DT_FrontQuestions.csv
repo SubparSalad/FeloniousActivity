@@ -1,0 +1,12 @@
+Name,Release,AsksAbout,AskedOf,Question,TrueAnswer,TrueHelpsWhen,Story,StoryHoldsWhen,GivenAwayLine,Notes
+Hours_Late,Update2,Hours,You,"Late nights, here?","Seven to nine. It's on the door.",LateCard,"We stay on past midnight when it's busy.",LateCard,"He looks at the card on the door. So do you.","Both questions about hours wait for Update 2, when you can change them."
+Hours_Early,Update2,Hours,You,"Who's in at seven in the morning?","The night shift, coming home. Scrubs, mostly.",Always,"Oh, it's packed by seven.",Never,"A man asleep by the window says nobody's in at seven.",
+Machines_All,Stage3,Machines,You,"Do they all run?","Every one. I fixed most of them.",AllMachinesWork,"They broke this morning.",NoOldFaults,"He blows the dust off an OUT OF ORDER sign.",
+Machines_Turns,Stage3,Machines,You,"How often does one of these go round in a day?","Four times, on a good one.",WeekWasBusy,"They never stop.",ChairsBusy,"He puts his hand on a drum. It's cold.",
+Soap_Pile,Stage3,Supplies,You,"You get through a lot of soap.","We give it away. Take one.",TableHasSoap,"We used every box of last week's.",NoSparePile,"He looks past you into the back. It goes up to the ceiling.",
+Soap_Smell,Stage3,Supplies,You,"What do you do with what's left over?","The church kitchen has it.",NoSparePile,"There's never any left over.",NoSparePile,"A box slides off the pile behind you, all by itself.",
+Chairs_Quiet,Stage3,Customers,You,"Quiet today. Where does everybody sit?","Half of it never sits. That's the shelf.",BagsOnShelf,"You just missed them. Sunday you couldn't get a chair.",WeekWasBusy,"The night nurse lowers her magazine. This Sunday?",
+Chairs_Why,Stage3,Customers,You,"What brought them all in, last week?","Something in the news did.",WeekHadNews,"The boiler went, at the Towers.",WeekHadNews,"I live at the Towers, he says.","The true answer names last week's row of DT_FrontWeeks."
+Lorna_Good,Stage3,Customers,Attendant,"Was it a good week, would you say?","Best in a while. My feet know.",WeekWasBusy,"",Never,"",
+Lorna_Count,Stage3,Books,Attendant,"Do you do the page?","I count the coins. The adding up isn't me.",Never,"",Never,"","True, and no help at all."
+Lorna_Fixed,Stage3,Machines,Attendant,"Somebody's been busy with a wrench.","That's not me either. Nine of them were dead when I sold it.",NoOldFaults,"",Never,"",

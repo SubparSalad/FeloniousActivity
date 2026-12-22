@@ -4,3 +4,6 @@ Bag_Zip,1,Bag it,Product,Table,Scale_Pocket,PostHarvest,Buds,0,Baggie,1,Bag,1,No
 Build_FloorStash,2,Floorboard stash,Build,None,PryBar,Engineering,SmallBox,1,None,0,Stash_Floorboard,1,None,0,90,0.2,15,"The hiding spot under the loose board (#116, C8). Built where it goes, so no station. Finish sets its concealment."
 Bag_Mylar,4,Bag it smell-proof,Product,Table,Scale_Pocket,PostHarvest,Buds,0,MylarBag,1,Bag,1,None,0,12,0,3,"Plumber shows you how (#266). Bag_Zip with a smell-proof bag (G33)."
 Cook_Noodles,5,Noodles on the hot plate,Kitchen,HotPlate,None,None,Groceries,1,None,0,Meal,1,None,0,15,0,0,"A cheap meal (#168). Burn it and the smoke alarm goes off."
+Repair_Timer,5,Fix the timer,Repair,Table,None,Engineering,Timer_Outlet,1,SparePart,2,Timer_Outlet,1,None,0,20,0.4,0,"The same timer comes back, not a new one: finish sets its condition (DT_GearWear). Xp is 0 because the practice comes from the Gear.Repaired event."
+Repair_ClipFan,5,Fix the clip fan,Repair,Table,None,Engineering,Fan_Clip,1,SparePart,3,Fan_Clip,1,None,0,30,0.4,0,"As Repair_Timer."
+Repair_Exhaust,5,Fix the fan and filter,Repair,Table,None,Engineering,Exhaust_FilterKit,1,SparePart,8,Exhaust_FilterKit,1,None,0,60,0.4,0,"As Repair_Timer. Two boxes of parts, and still a fraction of a new one."

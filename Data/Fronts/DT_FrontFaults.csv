@@ -1,0 +1,6 @@
+Name,Release,DisplayName,Weight,Seconds,PartUSD,RepairmanUSD,RepairmanDays,bHoldsFind,WhatYouSee,WhatYouDo,Notes
+Drain,Stage3,Won't drain,4,35,0,90,2,True,"Gray water halfway up the door, and a sock going round very slowly.","Bucket under, open the trap, let it run, pull out whatever is in there.","The one to build first."
+CoinSlot,Stage3,Eats quarters,3,30,10,80,2,True,"A strip of tape over the slot: DON'T.","Slide the coin box out, tip it, and work the jam loose with a coat hanger.",
+Belt,Stage3,Drum won't turn,2,40,35,140,3,False,"It hums and sits there.","Back panel off, old belt off, new belt round both wheels.",
+Latch,Stage3,Door won't lock,2,30,20,100,2,False,"It stops the second it starts.","Two screws, a new latch, close it until it clicks.",
+Hose,Stage3,Leaks,1,35,25,110,2,False,"A towel on the floor, and a second towel on that towel.","Water off, old hose off, new hose hand tight, water on, look.",
