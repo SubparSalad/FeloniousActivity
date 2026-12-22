@@ -18,7 +18,10 @@ minutes need, such as the tap and the soil bag. Each one has:
 
 The plant's leaves also carry a droop weight in the vertex color's alpha
 (0 where a leaf joins the stem, rising toward its tip), so one material
-parameter can make the whole plant droop when it's stressed (feature 5).
+parameter can make the whole plant droop when it's stressed (feature 5). It
+grows with the distance, so small leaves sag less. The red says where along its
+own leaf a point is, from 0 to 1 at the tip whatever the leaf's size, which is
+what burnt tips need.
 
 Run it from the repository root (it works in fish too):
 
@@ -85,16 +88,17 @@ MATERIALS = {
 # ---------------------------------------------------------------------------
 
 class Part:
-    def __init__(self, pos, nrm, uv, idx, alpha=None):
+    def __init__(self, pos, nrm, uv, idx, alpha=None, along=None):
         self.pos = np.asarray(pos, float).reshape(-1, 3)
         self.nrm = np.asarray(nrm, float).reshape(-1, 3)
         self.uv = np.asarray(uv, float).reshape(-1, 2)
         self.idx = np.asarray(idx, np.int64).reshape(-1)
         self.alpha = np.zeros(len(self.pos)) if alpha is None else np.asarray(alpha, float)
+        self.along = np.zeros(len(self.pos)) if along is None else np.asarray(along, float)
 
     def moved(self, rot=None, move=(0, 0, 0)) -> "Part":
         r = np.eye(3) if rot is None else rot
-        return Part(self.pos @ r.T + np.asarray(move, float), self.nrm @ r.T, self.uv, self.idx, self.alpha)
+        return Part(self.pos @ r.T + np.asarray(move, float), self.nrm @ r.T, self.uv, self.idx, self.alpha, self.along)
 
 
 def rot_x(deg):
@@ -263,13 +267,14 @@ def torus(radius, thickness, arc_deg=360.0, nu=16, nv=8) -> Part:
 
 
 def merge(parts) -> Part:
-    pos, nrm, uv, idx, alpha = [], [], [], [], []
+    pos, nrm, uv, idx, alpha, along = [], [], [], [], [], []
     offset = 0
     for p in parts:
-        pos.append(p.pos), nrm.append(p.nrm), uv.append(p.uv), alpha.append(p.alpha)
+        pos.append(p.pos), nrm.append(p.nrm), uv.append(p.uv), alpha.append(p.alpha), along.append(p.along)
         idx.append(p.idx + offset)
         offset += len(p.pos)
-    return Part(np.concatenate(pos), np.concatenate(nrm), np.concatenate(uv), np.concatenate(idx), np.concatenate(alpha))
+    return Part(np.concatenate(pos), np.concatenate(nrm), np.concatenate(uv), np.concatenate(idx), np.concatenate(alpha),
+                np.concatenate(along))
 
 
 def span(x0, x1, y0, y1, z0, z1) -> Part:
@@ -400,7 +405,7 @@ def tidy(part) -> Part:
     used = np.unique(tri)
     new = np.full(len(part.pos), -1, np.int64)
     new[used] = np.arange(len(used))
-    return Part(part.pos[used], part.nrm[used], part.uv[used], new[tri], part.alpha[used])
+    return Part(part.pos[used], part.nrm[used], part.uv[used], new[tri], part.alpha[used], part.along[used])
 
 
 class Model:
@@ -425,8 +430,8 @@ DROOP_LENGTH_CM = 20.0   # the droop weight reaches 1 this far along a leaf
 
 
 def leaflet(length, width, arch=0.12, segments=6, start_distance=0.0) -> Part:
-    """One leaflet: a pointed blade along +X, gently arched, with its droop weight."""
-    pos, nrm, uv, idx, alpha = [], [], [], [], []
+    """One leaflet: a pointed blade along +X, gently arched, with its droop weight and how far along each point is."""
+    pos, nrm, uv, idx, alpha, along = [], [], [], [], [], []
     for i in range(segments + 1):
         s = i / segments
         half = width / 2 * (math.sin(math.pi * min(1.0, s ** 0.75)) if i < segments else 0.0)
@@ -439,10 +444,11 @@ def leaflet(length, width, arch=0.12, segments=6, start_distance=0.0) -> Part:
             nrm.append(n)
             uv.append((x / 100, -y / 100))
             alpha.append(min(1.0, (start_distance + x) / DROOP_LENGTH_CM))
+            along.append(s)
     for i in range(segments):
         a, b, c, d = 2 * i, 2 * i + 1, 2 * i + 2, 2 * i + 3
         idx += [a, c, d, a, d, b]
-    return Part(pos, nrm, uv, idx, alpha)
+    return Part(pos, nrm, uv, idx, alpha, along)
 
 
 def leaf(fingers, length, stalk, lift_deg) -> list[Part]:
@@ -907,6 +913,8 @@ def write_glb(model: Model, path: Path) -> dict:
         if model.droop:
             color = np.ones((len(pos), 4), "<f4")
             color[:, 3] = part.alpha
+            if mat_name == "Graybox_Leaf":
+                color[:, 0] = part.along
             attributes["COLOR_0"] = add_accessor(color, "VEC4", 5126, 34962)
         indices = add_accessor(part.idx.astype(index_type[0]), "SCALAR", index_type[1], 34963)
         triangles += len(part.idx) // 3

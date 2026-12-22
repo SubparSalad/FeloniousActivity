@@ -115,7 +115,7 @@ The design's best idea, information in the room and not in meters, is also its b
 | The plant is thirsty | Leaves droop, soil goes pale | Droop, and pale soil is much lighter than wet soil for everyone | The night's plant line | Passes |
 | The pot is full | Water drips and puddles | The puddle | *[Water drips from the pot]* | Passes |
 | The plant is drowning | Dark, shiny soil, and droop | Darkness and shine | The night's plant line | Passes |
-| **The tips are burnt** | Brown tips, a harsh pool of light | **Brown against green nearly disappears** for the two common kinds of color blindness | The night's plant line | **Fixed in the plan: burnt tips curl up and go dark brown.** Not built yet |
+| **The tips are burnt** | Brown tips, a harsh pool of light | **Brown against green nearly disappears** for the two common kinds of color blindness | The night's plant line | **Fixed in the plan: burnt tips curl up and go dark brown,** and dark against pale still shows on a small or hanging leaf that hardly curls. Not built yet |
 | The plant is stretching | Long, thin stems | Shape | The night's plant line | Passes |
 | The plant is ready | The ripe look | Bud shape and size | "Harvest" instead of "Harvest (early)" | Passes |
 | A text came in | The phone rattles, its screen lights up | Movement and light | *[Phone buzzes]* | Passes. From inside the closet a deaf player only gets the caption |
@@ -154,7 +154,7 @@ These are the ones that carry meaning. [The visual style guide](visual-style.md)
 | --- | --- | --- | --- |
 | Text | `#f3f1ec` | What you read | |
 | Quiet text | `#a7adb6`, `#9299a6` | Timestamps, reasons, second lines | |
-| Focus | `#f2b134` amber | The selected button, rent day, a new text | A thicker border, a $, the number of texts |
+| Focus | `#f2b134` amber | The selected button, what you chose, rent day, a new text | A thicker border, a bar, a $, the number of texts |
 | Good | `#6fb7e9` blue | Money in, Saved, done | A + or a ✓ |
 | Bad | `#e8836b` red | A refusal, a close call | The words |
 

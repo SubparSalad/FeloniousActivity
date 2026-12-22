@@ -25,13 +25,13 @@ Five do nearly all the work. The full list, with every gray in between, is [visu
 | --- | --- | --- | --- |
 | Night | `#0d0e10` | The back of a screen. Panels are a touch lighter, `#101215` | |
 | Paper white | `#f3f1ec` | Words. Second lines are `#a7adb6`, labels and greyed reasons `#9299a6` | |
-| **Amber** | `#f2b134` | **Look here:** the chosen button, who's talking, a new text, rent day | A thick ring, a name in capitals, a number, a $ |
+| **Amber** | `#f2b134` | **Look here:** the chosen button, what you chose, who's talking, a new text, rent day | A thick ring, a bar, a name in capitals, a number, a $ |
 | **Blue** | `#6fb7e9` | **Good news:** money in, saved, sold | A + or a check mark |
 | **Red** | `#e8836b` | **Bad news:** a refused name, a missed order | The words that say what's wrong |
 
-- **Keep amber rare.** The day's summary has two amber things, the chosen button and rent day, and that's the most a screen should have.
+- **Keep amber rare.** One ring, for the button Enter will press, and at most two other amber things. The scale has the most: a bar under the bag size and one under the grab size you chose.
 - **Paper is the exception.** Notes and labels are `#eee7d8` with dark ink, `#26221c`.
-- **Every color of text passes 4.5 to 1** on every background it can land on, which is the usual line for easy reading. The closest is 4.7.
+- **Words always have a panel, a card or a full dark screen behind them.** On those, every color of text passes 4.5 to 1, the usual line for easy reading. The closest is 4.7.
 
 ### Panels over the room
 
@@ -39,7 +39,7 @@ A panel with the room behind it is **88% solid**. The window at noon is nearly w
 
 Captions start at 75%, because the player can change that one in the settings. So captions only use paper white and amber, which can still be read there. They get to 4.5 in front of a white window.
 
-A screen that covers the room darkens it by half or more first.
+A menu over the room darkens it by half or more first. **That isn't enough for words:** at 65% dark, small gray words in front of the window only get to 3.1. So they still go on a card.
 
 ### Shapes
 
@@ -73,12 +73,13 @@ The same wall is pale at noon and deep orange at 9 p.m. That's the room's clock,
 | --- | --- | --- |
 | Healthy leaf | 0.055, 0.15, 0.03 | |
 | Sick leaf | 0.36, 0.28, 0.06 | The leaves sag |
-| Burnt tip | 0.05, 0.025, 0.01 | The tips curl up |
+| Burnt tip | 0.05, 0.025, 0.01 | The tips curl up, unless the leaf already hangs |
 | Stem | 0.075, 0.14, 0.04 | |
 | Bud | 0.13, 0.25, 0.10 | |
 
 - **Dark on purpose.** The lamp is so strong that a normal leaf green turns nearly white under it. The gray-box plant had that problem and has been repainted. Nothing on the plant should be much brighter than the bud.
 - **Sick is pale, not just yellow.** Somebody who can't tell red from green sees a dark yellow leaf and a green one as almost the same. A paler yellow is about twice as easy to tell apart.
+- **The lamp sets the limit.** These colors are for the best lamp height, 40 cm. At 25 cm everything gets brighter, and healthy and sick leaves come closer together. The sag matters most there.
 - **In version one, yellow means low health,** whatever caused it. Hunger is switched off until later.
 
 ### The soil
@@ -204,15 +205,15 @@ How far apart two colors look. About 2 is the least anybody notices, and this pr
 | Healthy and sick leaf | 30 | 19 | 23 |
 | Healthy leaf and burnt tip | 63 | 33 | 43 |
 
-A sick leaf is the closest pair, which is why it also sags. The screen drawings, the icons and the browser version of the game use the same colors.
+A sick leaf is the closest pair, which is why it also sags. With the lamp at 25 cm it drops from 19 to 13. The screen drawings, the icons and the browser version of the game use the same colors.
 
 ## Changing a color
 
 1. Tell Claude which color and what's wrong with it, such as *"the red is too pink"*. A screenshot helps.
-2. Claude changes it once, in [visual-style.csv](visual-style.csv), and runs `python3 Tools/make-style-sheet.py`. That measures the new color and names every page, drawing and script that still has the old one.
+2. Claude changes it once, in [visual-style.csv](visual-style.csv), and runs `python3 Tools/make-style-sheet.py`. That measures the new color and names the pages, drawings and scripts that still have the old one.
 3. Look at the sheet again.
 
-`bash Tools/check-repo.sh` runs the same check before every push, so a page can't quietly drift to its own shade.
+`bash Tools/check-repo.sh` runs the same check before every push. It reads the screen guides, the plant and lighting pages, the icons, the screen drawings and the browser version. It also looks for thin panels, words with no panel, and fonts without the right license. A color on any other page is for whoever writes it to check.
 
 **Adding something new?** Use a color, a size and a corner that's already here. If nothing fits, that's worth a question first.
 
@@ -223,11 +224,13 @@ Pages had grown their own answers. These were the differences, and what every pa
 | It was | Now |
 | --- | --- |
 | Panels from 60% to 85% solid, depending on the page | 88%, measured against a white window |
+| The pause menu's words and the title screen's version number lay straight on the room | Each has a card or a panel |
 | A new text's number was red on some screens and amber on others | Amber. A text isn't bad news |
 | One button on a screen was brighter than the others | All alike. The amber ring does that job |
 | A sick plant had "spots" on one page and none anywhere else | No spots. Its leaves sag |
 | Sick leaves were dark yellow | Pale yellow, so they stand out for everybody |
-| Burnt tips only changed color | They curl up too |
+| Burnt tips only changed color, and barely showed on small leaves | They go fully dark on every leaf, and curl up too |
+| A bag's size was written four ways | `an eighth`, the table's own words |
 | The bag's name had no handwriting font | Caveat Brush |
 
 ## What hasn't been tested

@@ -342,8 +342,8 @@ def phone_messages():
     s.para(px + 50, y + 48, "Good evening. A quarter of the Kevin please, around 8 p.m. Same knock. I've been practicing the knock - Lenny", 24, 420)
     # Order card.
     cy = y + 184
-    s.rect(px + 30, cy, pw - 60, 232, "#20242b", FOCUS, 18, 2)
-    s.text(px + 54, cy + 40, "Order", 20, FOCUS, 700)
+    s.rect(px + 30, cy, pw - 60, 232, "#20242b", "#5c636e", 18, 2)
+    s.text(px + 54, cy + 40, "Order", 20, DIM, 700)
     s.text(px + 54, cy + 76, "A quarter · 7 g", 28, TEXT, 700)
     s.text(px + 54, cy + 108, "Around 8 p.m.", 24, DIM)
     s.text(px + 54, cy + 140, "$70 at your price", 24, DIM)
@@ -396,7 +396,7 @@ def phone_price():
     sy = py + 380
     s.rect(px + 50, sy, pw - 100, 10, "#3a3f47", "none", 5)
     knob = px + 50 + (10 - 4) / (30 - 4) * (pw - 100)
-    s.rect(px + 50, sy, knob - px - 50, 10, FOCUS, "none", 5)
+    s.rect(px + 50, sy, knob - px - 50, 10, DIM, "none", 5)
     s.circle(knob, sy + 5, 20, TEXT, FOCUS, 4)
     s.text(px + 50, sy + 50, "$4", 20, FAINT)
     s.text(px + pw - 50, sy + 50, "$30", 20, FAINT, anchor="end")
@@ -448,11 +448,11 @@ def scale_station():
     s.circle(950, 710, 30, "#6c8a5a")
     s.circle(1000, 735, 22, "#6c8a5a")
     s.world(1300, 470, 460, 300, "Sealed bags")
-    for i, lbl in enumerate(["Kevin · 3.5 g", "Kevin · 7 g"]):
+    for i, lbl in enumerate(["Kevin · an eighth", "Kevin · a quarter"]):
         s.rect(1330 + i * 210, 540, 190, 190, "#d8dde4", "#8f98a5", 10)
-        s.rect(1350 + i * 210, 640, 150, 60, PAPER, "none", 6)
-        s.text(1425 + i * 210, 667, lbl.split(" · ")[0], 32, INK, 400, "middle", HAND)
-        s.text(1425 + i * 210, 690, lbl.split(" · ")[1], 24, INK, anchor="middle", family=HAND)
+        s.rect(1350 + i * 210, 632, 150, 78, PAPER, "none", 6)
+        s.text(1425 + i * 210, 664, lbl.split(" · ")[0], 32, INK, 400, "middle", HAND)
+        s.text(1425 + i * 210, 696, lbl.split(" · ")[1], 28, INK, anchor="middle", family=HAND)
     # On-screen: bag size and the orders to fill.
     s.rect(40, 40, 620, 300, PANEL, "none", 14, opacity=OVER_ROOM)
     s.text(70, 86, "Making", 20, DIM, 700)
@@ -665,7 +665,8 @@ def title_menu():
     s.button(120, 616, 520, 80, "New run")
     s.button(120, 716, 520, 80, "Settings")
     s.button(120, 816, 520, 80, "Quit")
-    s.text(W - 40, H - 40, "0.1.0 prototype", 20, DIM, anchor="end")
+    s.rect(W - 220, H - 78, 180, 46, PANEL, "none", 10, opacity=OVER_ROOM)
+    s.text(W - 54, H - 48, "0.1.0 prototype", 20, DIM, anchor="end")
     # Overwrite confirm.
     s.rect(1040, 300, 760, 360, "#1b1e24", NOTE, 16, 2, dash="8 6")
     s.text(1070, 340, "Inset: New run with a save", 20, NOTE, 700)
@@ -689,6 +690,7 @@ def pause_menu():
     s = Screen("v1-10-pause", "10.", "Pause", "Version 1", "WBP_PauseMenu")
     s.world(0, 0, W, H, "The room, frozen")
     s.dim(0.65)
+    s.rect(120, 100, 560, 620, "#17191d", "#2a2e35", 16)
     s.text(160, 200, "Paused", 64, TEXT, 700)
     s.text(160, 250, "Thursday · Day 4 · 7:42 PM", 26, DIM)
     s.button(160, 310, 480, 84, "Resume", focused=True)
@@ -754,7 +756,7 @@ def settings():
             low, high, now = (float(row[c]) for c in ("MinValue", "MaxValue", "DefaultValue"))
             at = 1200 + 440 * (now - low) / (high - low)
             s.rect(1200, y + 38, 440, 8, "#3a3f47", "none", 4)
-            s.rect(1200, y + 38, at - 1200, 8, FOCUS, "none", 4)
+            s.rect(1200, y + 38, at - 1200, 8, DIM, "none", 4)
             s.circle(at, y + 42, 16, TEXT)
             s.text(1760, y + 52, units[row["Unit"]].format(now), 26, TEXT, 600, "end")
         else:

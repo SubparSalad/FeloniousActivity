@@ -75,20 +75,69 @@ class CheckTest(unittest.TestCase):
         self.palette["Sick leaf"]["R"] = "0.24"
         self.assertIn("docs/level/room-lighting.md doesn't have Sick leaf", self.problems())
 
-    def test_a_screen_page_with_its_own_shade_or_a_thin_panel(self):
-        (self.folder / "new-screen.md").write_text(
-            "| 1 | Border | rounded box: color `#101215`, **A** 0.6 |\n| 2 | Image | flat color `#123456` |\n", encoding="utf-8")
-        found = self.problems(SCREENS=self.folder)
-        self.assertIn("new-screen.md:1 has a panel at A 0.6", found)
-        self.assertIn("new-screen.md:2 uses #123456", found)
+    def test_a_guide_or_a_drawing_with_an_old_color(self):
+        self.palette["Bad"]["Hex"] = "#e8836c"
+        found = self.problems()
+        self.assertIn("docs/visual-style.md doesn't have Bad", found)
+        self.assertRegex(found, r"docs/ui/README\.md:\d+ uses #e8836b")
 
-    def test_a_font_without_its_license(self):
-        (self.folder / "New-Regular.ttf").touch()
+    def test_a_drawing_with_a_color_its_script_does_not_have(self):
+        (self.folder / "icons.svg").write_text('<svg><path fill="#ff0000"/><path fill="#F3F1EC"/><path fill="#abcdef"/></svg>', encoding="utf-8")
+        (self.folder / "make.py").write_text('HAIR = "#ABCDEF"', encoding="utf-8")
+        found = self.problems(ROOT=self.folder, SCREENS=self.folder, ART=self.folder, ONLY_OURS=(), SAME_SCREEN_COLORS={}, SAME_ROOM_COLORS={},
+                              DRAWN_BY={"*.svg": "make.py"})
+        self.assertIn("icons.svg uses #ff0000, and make.py doesn't", found)
+        self.assertEqual(found.count("icons.svg uses"), 1)
+
+    def screen(self, *rows):
+        table = [f"| {number} | {' | '.join(row)} |" for number, row in enumerate(rows, 1)]
+        (self.folder / "new-screen.md").write_text("\n".join(table) + "\n", encoding="utf-8")
+        return self.problems(SCREENS=self.folder)
+
+    ROOT_ROW = ("Canvas Panel", "the empty **Hierarchy**", "`Root`", "Nothing")
+
+    def test_a_screen_page_with_its_own_shade(self):
+        found = self.screen(self.ROOT_ROW, ("Image", "`Root`", "`Line`", "flat color `#123456`"), ("Image", "`Root`", "`Other`", "paste `101299`"))
+        self.assertIn("new-screen.md:2 uses #123456", found)
+        self.assertIn("new-screen.md:3 uses #101299", found)
+
+    def test_a_thin_panel_however_it_is_written(self):
+        for look in ("color `#101215`, **A** 0.6, corners 10", "color `#17191d`, **A** 0.6", "color `#101215`, corners 10<br>**A** 0.6"):
+            self.assertIn("new-screen.md:2 has a panel at A 0.6", self.screen(self.ROOT_ROW, ("Border", "`Root`", "`Panel`", look)), look)
+        self.assertEqual(self.screen(self.ROOT_ROW, ("Border", "`Root`", "`Panel`", "color `#101215`, **A** 0.88")), "")
+
+    def test_words_need_something_behind_them(self):
+        words = ("WBP_Text", "`Rows`", "`Hello`", "**Color** Quiet")
+        rows = ("Vertical Box", "`Root`", "`Rows`", "Nothing")
+        dim = ("Image", "`Root`", "`Dim`", "**Anchors** fill the screen<br>flat color `#000000`, **A** 0.65")
+        full = ("Image", "`Root`", "`Background`", "**Anchors** fill the screen<br>flat color `#0d0e10`")
+        self.assertIn("new-screen.md:4 puts Hello straight on the room", self.screen(self.ROOT_ROW, dim, rows, words))
+        self.assertEqual(self.screen(self.ROOT_ROW, full, rows, words), "")
+        self.assertEqual(self.screen(self.ROOT_ROW, dim, ("Border", "`Root`", "`Card`", "color `#17191d`"),
+                                     ("Vertical Box", "`Card`", "`Rows`", "Nothing"), words), "")
+
+    def test_a_font_without_a_license_that_allows_a_sold_game(self):
         # Only the fonts are looked at here, so the pages with colors don't have to exist.
-        places = dict(ROOT=self.folder, FONTS=self.folder, SCREENS=self.folder, SAME_SCREEN_COLORS={}, SAME_ROOM_COLORS={})
-        self.assertIn("New-Regular.ttf has no license beside it", self.problems(**places))
-        (self.folder / "New-License.txt").touch()
-        self.assertNotIn("no license", self.problems(**places))
+        places = dict(ROOT=self.folder, ART=self.folder, SCREENS=self.folder, ONLY_OURS=(), DRAWN_BY={}, SAME_SCREEN_COLORS={}, SAME_ROOM_COLORS={})
+        for font in ("New-Regular.ttf", "New-Regular.otf", "New-Regular.TTF", "deeper/New-Regular.woff2"):
+            path = self.folder / font
+            path.parent.mkdir(exist_ok=True)
+            path.touch()
+            paper = path.with_name("New-License.txt")
+            self.assertIn(f"{font} has no license beside it", self.problems(**places))
+            for words in ("", "All rights reserved, personal use only."):
+                paper.write_text(words, encoding="utf-8")
+                self.assertIn("New-License.txt isn't the SIL Open Font License", self.problems(**places), words)
+            paper.write_text("This Font Software is licensed under the SIL Open\nFont License, Version 1.1.", encoding="utf-8")
+            self.assertNotIn("icense", self.problems(**places))
+            path.unlink(), paper.unlink()
+
+    def test_a_row_missing_from_the_list(self):
+        short = self.folder / "short.csv"
+        short.write_text("\n".join(line for line in style.PALETTE.read_text(encoding="utf-8").splitlines() if ",Stem," not in line), encoding="utf-8")
+        with self.assertRaises(SystemExit) as stopped:
+            style.read_palette(short)
+        self.assertIn("no row for Stem", str(stopped.exception))
 
     def test_an_old_drawing(self):
         sheet = self.folder / "sheet.svg"

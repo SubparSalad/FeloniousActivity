@@ -142,11 +142,12 @@ The plant models share one material slot for leaves, `Graybox_Leaf`. You'll make
 
 1. In `Growing/`, right-click → **Material**, named `M_PlantLeaf`. Open it.
 2. **Color.** Add two **Vector Parameters**, `HealthyColor` (a dark green: R 0.055, G 0.15, B 0.03, which looks [right under the lamp](../../level/room-lighting.md#the-plant-under-the-lamp)) and `SickColor` (a pale straw yellow: R 0.36, G 0.28, B 0.06), and a **Scalar Parameter** `Yellowing`. A **Lerp** from HealthyColor to SickColor with Yellowing as **Alpha**.
-3. **Burnt tips.** The models store, in their **Vertex Color**'s alpha (**A**), how far along a leaf each point is: 0 at the stem, 1 at the tip. Add a **Vertex Color** node. Multiply its **A** by itself (sharper tips), then by a Scalar Parameter `TipBurn`. Use that as the Alpha of a second **Lerp**, from the first Lerp's result to a Vector Parameter `BurnColor` (dark brown: R 0.05, G 0.025, B 0.01). Plug it into **Base Color**.
-4. **Droop.** This is the step from [SourceArt/README.md](../../../SourceArt/README.md#importing-into-unreal). Add Scalar Parameters `Droop`, `MaxDroopCm` (default 15) and `SickDroop` (default 0.5). The droop to show is the larger of **Droop** and **Yellowing × SickDroop**, so a sick plant sags even when its water is right: a **Max** node. Multiply it by `MaxDroopCm`, then by **A × A** from the Vertex Color, then by -1. Put that into the **B** (blue, Z) of an **Append Vector**, or a **Make Float 3** with 0 for X and Y, and plug it into **World Position Offset**.
-5. **Curled tips.** Brown on green is hard to see for somebody who can't tell red from green, so burnt tips also bend up. Add a Scalar Parameter `MaxCurlCm` (default 6). Take step 4's **A × A**, multiply it by itself, then by `TipBurn`, then by `MaxCurlCm`. **Add** that to step 4's number, just before it goes into the **B** of the Append Vector.
-6. **Apply** and save. Right-click `M_PlantLeaf` → **Create Material Instance**, named `MI_PlantLeaf`. Its parameters can be tuned there without touching the material. To see the burn, tick `TipBurn` there and type `1`: the tips turn dark brown and curl up. Untick it again.
+3. **Burnt tips.** The models store two things in their **Vertex Color**. The red (**R**) says where along its leaf a point is: 0 where the leaf starts, 1 at the tip. The alpha (**A**) says how much a point may sag, and small leaves get less of it. Burnt tips use the red. Add a **Vertex Color** node. Multiply its **R** by itself, so only the tips count. Call this **Tip**. Multiply Tip by a Scalar Parameter `TipBurn`, and use that as the Alpha of a second **Lerp**, from the first Lerp's result to a Vector Parameter `BurnColor` (dark brown: R 0.05, G 0.025, B 0.01). Plug it into **Base Color**.
+4. **Droop.** This is the step from [SourceArt/README.md](../../../SourceArt/README.md#importing-into-unreal). Add Scalar Parameters `Droop`, `MaxDroopCm` (default 15) and `SickDroop` (default 0.7). The droop to show is the larger of **Droop** and **Yellowing × SickDroop**, so a sick plant sags even when its water is right: a **Max** node. Call its result **Sag**. Multiply Sag by `MaxDroopCm`, then by **A × A** from the Vertex Color, then by -1. Put that into the **B** (blue, Z) of an **Append Vector**, or a **Make Float 3** with 0 for X and Y, and plug it into **World Position Offset**.
+5. **Curled tips.** Brown on green is hard to see for somebody who can't tell red from green, so burnt tips also bend up. Add a Scalar Parameter `MaxCurlCm` (default 4). Multiply **Tip** from step 3 by itself, then by the Vertex Color's **A** (so small leaves curl less), by `TipBurn`, and by `MaxCurlCm`. Last, multiply by a **One Minus** node fed with **Sag** from step 4: a hanging leaf doesn't curl up, so the two never cancel out. **Add** the result to step 4's number, just before it goes into the **B** of the Append Vector.
+6. **Apply** and save. Right-click `M_PlantLeaf` → **Create Material Instance**, named `MI_PlantLeaf`. Its parameters can be tuned there without touching the material.
 7. Open each of the four plant models and set their `Graybox_Leaf` slot to `MI_PlantLeaf`.
+8. **See the burn.** Keep `SM_Plant_Ripe` open beside `MI_PlantLeaf`. In the instance, tick `TipBurn` and type `1`: the tips turn dark brown and bend up. Then tick `Yellowing` and type `0.8` as well: the leaves go pale and hang, and the tips stay dark. Look at `SM_Plant_Seedling` too: its leaves are so small that you see the color but hardly any bending. Untick both.
 
 The three looks of a leaf (color, burn, droop) are visual choices, so they belong in the material instance. What sets them, the plant's health, comes from the simulation.
 
@@ -179,7 +180,7 @@ The plant goes back to its real health within an in-game hour or so, because the
 
 | You see | Try |
 | --- | --- |
-| The color changes but the leaves don't move | The models lost their vertex colors on import. Right-click each plant model → **Reimport** with **Vertex Color Import Option** set to **Replace** |
+| The color changes but the leaves don't move, or the whole leaf turns brown when `TipBurn` is 1 | The models lost their vertex colors on import, or you imported them before 22 December 2026. Right-click each plant model → **Reimport** with **Vertex Color Import Option** set to **Replace** |
 | The whole plant moves down, not the leaf tips | The Vertex Color **A** isn't in the multiply; check step 4 of part 1 |
 | It goes back to green when the stage changes | **Set Material by Name** must come after every Set Static Mesh (part 2, step 2) |
 | Keys do nothing | Press them in the **server** window. Click into the game window first so it has the keyboard |
@@ -187,7 +188,7 @@ The plant goes back to its real health within an in-game hour or so, because the
 **Done when:**
 
 - [ ] Keys 1, 2 and 3 make the plant look healthy, tired and sick, and you can tell them apart from across the room
-- [ ] In a black and white screenshot you can still tell which of the three it is
+- [ ] In a black and white screenshot you can still tell healthy (1) from sick (3). Tired sits between them, so it's fine if that one is hard to tell without color
 - [ ] Player 2 sees the same plant, the same color and the same droop
 
 **Commits:** `art: a leaf material that shows the plant's health`, `feature: the plant's leaves show how it's doing`, `tools: test keys for the plant's health`.

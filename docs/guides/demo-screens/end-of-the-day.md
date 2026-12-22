@@ -61,7 +61,7 @@ A circle is a rounded box with **Rounding Type** on **Half Height Radius**. That
 | 24 | WBP_InfoRow | `ProductRows` | `Orders` ★ | **Padding** Bottom 14<br>**Label** `Orders`<br>**Value** `3` |
 | 25 | WBP_InfoRow | `ProductRows` | `CustomersLost` ★ | **Padding** Bottom 14<br>**Label** `Customers lost`<br>**Value** `1` |
 | 26 | Horizontal Box | `Rows` | `Bottom` | **Padding** Top 24 |
-| 27 | WBP_Text | `Bottom` | `Saved` ★ | **Size** Fill<br>**Vertical Alignment** Center<br>**Line** `Saved`<br>**Color** Good<br>tick **Bold**<br>**Visibility** Hidden |
+| 27 | WBP_Text | `Bottom` | `Saved` ★ | **Size** Fill<br>**Vertical Alignment** Center<br>**Line** `✓ Saved`<br>**Color** Good<br>tick **Bold**<br>**Visibility** Hidden |
 | 28 | WBP_Button | `Bottom` | `WakeUp` ★ | **Padding** Right 20<br>**Label** `Wake up` |
 | 29 | WBP_Button | `Bottom` | `SaveAndQuit` ★ | **Label** `Save and quit` |
 
@@ -77,7 +77,7 @@ A circle is a rounded box with **Rounding Type** on **Half Height Radius**. That
 
 ## Pictures, if you like
 
-With [the icons](../../ui/icons.md#import-them) imported: an **Image** with `T_Icon_Check`, 24 by 24, fits in front of `Saved`. `T_Icon_Dot`, `T_Icon_Ring` and `T_Icon_RentDay` can replace the three shapes in `WBP_DayDot`: then remove `Dollar`, since the picture has its own.
+With [the icons](../../ui/icons.md#import-them) imported: an **Image** with `T_Icon_Check`, 24 by 24, fits in front of `Saved` instead of the ✓. Use it if the ✓ shows as an empty box. `T_Icon_Dot`, `T_Icon_Ring` and `T_Icon_RentDay` can replace the three shapes in `WBP_DayDot`: then remove `Dollar`, since the picture has its own.
 
 ## If it doesn't work
 

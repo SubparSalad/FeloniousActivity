@@ -107,7 +107,7 @@ And the small props [the first ten minutes](../docs/first-ten-minutes.md) need. 
 Some models changed on 22 December 2026. If you imported one before that, right-click it in the Content Drawer and choose **Reimport**:
 
 - `SM_FrontDoor`: the door chain's track moved to the room side.
-- `SM_Plant_Seedling`, `SM_Plant_Vegetative`, `SM_Plant_Flowering`, `SM_Plant_Ripe`, `SM_Bud`, `SM_TrimPile` and `SM_StashJar_Fill`: their greens are darker, because the old ones [turned white under the grow lamp](../docs/visual-style.md#the-plant).
+- `SM_Plant_Seedling`, `SM_Plant_Vegetative`, `SM_Plant_Flowering`, `SM_Plant_Ripe`, `SM_Bud`, `SM_TrimPile` and `SM_StashJar_Fill`: their greens are darker, because the old ones [turned white under the grow lamp](../docs/visual-style.md#the-plant). The four plants also know where each leaf's tip is now, so that burnt tips can show.
 
 Every surface has UVs in meters, so a grid texture shows true scale. Props that share a slot name share one material in Unreal, which is the "one master material" idea from the plan.
 
@@ -160,7 +160,7 @@ To check: drag the model into `L_Studio` next to a placed **Player Start** and s
 
 To check: double-click it. The graph should have the same shape as in [the picture](../docs/animation/motions.svg). What to do with it is in [Movement and animation](../docs/animation/README.md#put-a-motion-on-a-door-step-by-step).
 
-**The plant's droop (for feature 5).** The plant models store a droop weight in their vertex color's alpha: 0 where a leaf meets the stem, rising toward the tip. In the plant's leaf material, multiply **Vertex Color**'s A pin by itself, multiply that by a Scalar Parameter `DroopCm`, and plug it into the Z of **World Position Offset** as a negative number. Then `DroopCm` from 0 to 15 takes the leaves from perky to wilted, and the simulation's stress can drive it. If the leaves don't move, reimport the plant with **Vertex Color Import Option** set to **Replace**.
+**The plant's droop (for feature 5).** The plant models store a droop weight in their vertex color's alpha: 0 where a leaf meets the stem, rising toward the tip, and less on small leaves. In the plant's leaf material, multiply **Vertex Color**'s A pin by itself, multiply that by a Scalar Parameter `DroopCm`, and plug it into the Z of **World Position Offset** as a negative number. Then `DroopCm` from 0 to 15 takes the leaves from perky to wilted, and the simulation's stress can drive it. If the leaves don't move, reimport the plant with **Vertex Color Import Option** set to **Replace**. The vertex color's red goes from 0 to 1 along every leaf, whatever its size, for burnt tips. [Week 7](../docs/guides/build-weeks/weeks-05-09.md#week-7-plant-health-you-can-see) puts both to use.
 
 ## The asset log and Steam
 

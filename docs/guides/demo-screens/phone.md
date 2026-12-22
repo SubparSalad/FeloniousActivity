@@ -36,9 +36,9 @@ Mr. Pruitt writes in capitals, on what looks like a typewriter. In week 19, ask 
 
 | # | Drag this | Onto | Name it | Then set |
 | --- | --- | --- | --- | --- |
-| 1 | Border | the empty **Hierarchy** | `Card` | rounded box: color `#20242b`, corners 18, outline `#f2b134` width 2<br>content **Padding** Left 24, Top 18, Right 24, Bottom 20 |
+| 1 | Border | the empty **Hierarchy** | `Card` | rounded box: color `#20242b`, corners 18, outline `#5c636e` width 2<br>content **Padding** Left 24, Top 18, Right 24, Bottom 20 |
 | 2 | Vertical Box | `Card` | `CardRows` | Nothing |
-| 3 | WBP_Text | `CardRows` | `CardHeading` | **Line** `Order`<br>**Role** Small<br>**Color** Amber<br>tick **Bold** |
+| 3 | WBP_Text | `CardRows` | `CardHeading` | **Line** `Order`<br>**Role** Small<br>**Color** Quiet<br>tick **Bold** |
 | 4 | WBP_Text | `CardRows` | `BagSize` ★ | **Padding** Top 6<br>**Line** `A quarter · 7 g`<br>**Role** Caption<br>tick **Bold**<br>tick **Wrap** |
 | 5 | WBP_Text | `CardRows` | `VisitTime` ★ | **Padding** Top 4<br>**Line** `Around 8 p.m.`<br>**Color** Quiet<br>tick **Wrap** |
 | 6 | WBP_Text | `CardRows` | `BagPrice` ★ | **Padding** Top 4<br>**Line** `$70 at your price`<br>**Color** Quiet<br>tick **Wrap** |

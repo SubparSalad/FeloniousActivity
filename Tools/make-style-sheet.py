@@ -4,8 +4,9 @@
 docs/visual-style.csv holds every color of version one, once. This script reads it and:
 
 - measures that each text color can be read on each background, that good, bad and "look here"
-  stay apart for people who can't tell red from green, and that the guides, the drawings and
-  the browser prototype still use the same numbers;
+  stay apart for people who can't tell red from green, that no words sit on the bare room, that
+  the pages, drawings and browser prototype in the lists below still use the same numbers, and
+  that every font has a license that allows a sold game;
 - draws docs/visual-style.svg, the sheet at the top of docs/visual-style.md. Things in the room
   are drawn in the color the camera should show them in, from the light in
   Tools/preview-lighting.py. Words are drawn with the real fonts in SourceArt/UI/Fonts.
@@ -38,6 +39,7 @@ PALETTE = ROOT / "docs" / "visual-style.csv"
 SHEET = ROOT / "docs" / "visual-style.svg"
 FONTS = ROOT / "SourceArt" / "UI" / "Fonts"
 SCREENS = ROOT / "docs" / "guides" / "demo-screens"
+ART = ROOT / "SourceArt"
 
 OVER_ROOM = 0.88        # how solid a panel is when the room shows behind it
 CAPTION_BOX = 0.75      # captions start here, and the player can change it
@@ -55,15 +57,26 @@ SAME_SCREEN_COLORS = {
     "Tools/prototype/web/style.css": (*READ, "Ink", "Paper", "Panel"),
     "docs/settings-and-accessibility.md": READ,
     "docs/ui/icons.md": ("Normal", "Faint", "Amber", "Good", "Bad"),
+    "docs/visual-style.md": (*READ, "Ink", "Night", "Panel", "Paper", "Scale's digits"),
     "docs/guides/build-weeks/weeks-10-13.md": ("Scale's digits",),
 }
 SAME_ROOM_COLORS = {
+    "docs/visual-style.md": ("Old cream", "Dull white", "Worn brown", "Gray-brown", "Off-white", "Healthy leaf", "Sick leaf", "Burnt tip", "Stem", "Bud",
+                             "Dry soil", "Wet soil", "Scale's display"),
     "docs/level/room-lighting.md": ("Old cream", "Dull white", "Worn brown", "Gray-brown", "Off-white", "Healthy leaf", "Sick leaf", "Burnt tip"),
     "Tools/preview-lighting.py": ("Old cream", "Dull white", "Worn brown", "Gray-brown", "Healthy leaf", "Stem"),
     "Tools/make-graybox-meshes.py": ("Healthy leaf", "Stem", "Bud"),
     "docs/guides/build-weeks/weeks-05-09.md": ("Healthy leaf", "Sick leaf", "Burnt tip", "Dry soil", "Wet soil"),
     "docs/guides/build-weeks/weeks-10-13.md": ("Scale's display",),
 }
+# Pages where every color has to be one from the list, besides all of docs/guides/demo-screens.
+ONLY_OURS = ("docs/visual-style.md", "docs/ui/README.md", "docs/ui/icons.md", "docs/settings-and-accessibility.md")
+# Drawings, which may also use what the script that makes them uses for the room and the notes.
+DRAWN_BY = {"docs/ui/icons.svg": "Tools/make-icons.py", "docs/ui/wireframes/*.svg": "Tools/make-ui-wireframes.py"}
+# Words that lie on the title screen's dark side, which is a picture and not a panel around them.
+ON_THE_SHADE = ("Name1", "Name2", "Tagline", "SaveTrouble")
+FONT_FILES = (".ttf", ".otf", ".ttc", ".woff", ".woff2")
+SELLABLE = "sil open font license"      # what a font's license has to say; add another only after reading it
 
 
 # ---------------------------------------------------------------------------
@@ -72,7 +85,11 @@ SAME_ROOM_COLORS = {
 
 def read_palette(path: Path = PALETTE) -> dict[str, dict]:
     with path.open(newline="", encoding="utf-8") as f:
-        return {row["Name"]: row for row in csv.DictReader(f)}
+        palette = {row["Name"]: row for row in csv.DictReader(f)}
+    needed = {*DARK, *READ, "Ink", "Paper", *(name for names in (*SAME_SCREEN_COLORS.values(), *SAME_ROOM_COLORS.values()) for name in names)}
+    if gone := sorted(needed - set(palette)):
+        sys.exit(f"docs/visual-style.csv has no row for {', '.join(gone)}. Other files use {'it' if len(gone) == 1 else 'them'}, so put the row back or rename it there too.")
+    return palette
 
 
 def hexed(rgb) -> str:
@@ -155,6 +172,42 @@ def same_numbers(row: dict, text: str) -> bool:
     return re.search(r"[^\d\n]{1,12}".join(parts), text) is not None
 
 
+def named(path: Path) -> str:
+    return str(path.relative_to(ROOT)) if path.is_relative_to(ROOT) else path.name
+
+
+def written_colors(text: str) -> set[str]:
+    """Every color in the text: #rrggbb, or six letters and numbers alone in backticks, as the color picker wants them."""
+    return {f"#{color.lower()}" for pair in re.findall(r"#([0-9a-fA-F]{6})(?![0-9a-zA-Z_-])|`([0-9a-fA-F]{6})`", text) for color in pair if color}
+
+
+def bare_words(page: Path, text: str) -> list[str]:
+    """Panels that are too thin on a screen's page, and words with nothing behind them but the room."""
+    problems, pieces, covered = [], {}, False
+    for number, line in enumerate(text.splitlines(), 1):
+        cells = [cell.strip() for cell in line.strip().strip("|").split(" | ")]
+        if len(cells) != 5 or not cells[0].isdigit():
+            continue
+        kind, (parent, name), look = cells[1], (re.findall(r"`([^`]+)`", cell)[:1] for cell in cells[2:4]), cells[4]
+        parent, name = "".join(parent), "".join(name)
+        if cells[0] == "1":
+            pieces, covered = {}, False
+        solid = re.search(r"\*\*A\*\* ([\d.]+)", look)
+        solid = float(solid[1]) if solid else 1.0
+        colored = "color `#" in look
+        pieces[name] = (kind, parent, colored and solid > 0)
+        covered |= kind == "Image" and parent == "Root" and "fill the screen" in look and colored and solid == 1
+        if kind == "Border" and colored and 0 < solid < 1 and solid not in ((OVER_ROOM, CAPTION_BOX) if name == "Box" else (OVER_ROOM,)):
+            problems.append(f"{named(page)}:{number} has a panel at A {solid:g}. Panels over the room are {OVER_ROOM}, so light behind them can't hide the words.")
+        if kind in ("WBP_Text", "WBP_KeyHint", "WBP_InfoRow") and not covered and name not in ON_THE_SHADE:
+            above, behind = parent, False
+            while above in pieces and not behind:
+                behind, above = pieces[above][0] == "Border" and pieces[above][2], pieces[above][1] if above != "Root" else ""
+            if "Root" in pieces and not behind:
+                problems.append(f"{named(page)}:{number} puts {name} straight on the room, where a bright wall or window can hide it. Put a panel behind it.")
+    return problems
+
+
 def fingerprint() -> str:
     """Changes when the colors or the fonts do, so an old drawing can be told from a new one."""
     pieces = [PALETTE.read_text(encoding="utf-8")] + [p.name for p in sorted(FONTS.glob("*.ttf"))]
@@ -197,21 +250,27 @@ def check(palette: dict[str, dict]) -> list[str]:
                 problems.append(f"{name} doesn't have {color} as {r}, {g}, {b}. Change it there to match docs/visual-style.csv.")
 
     known = set(hexes.values())
-    for page in sorted(SCREENS.glob("*.md")):
-        for number, line in enumerate(page.read_text(encoding="utf-8").splitlines(), 1):
-            where = f"docs/guides/demo-screens/{page.name}:{number}"
-            for color in re.findall(r"`(#[0-9a-fA-F]{6})`", line):
-                if color.lower() not in known:
-                    problems.append(f"{where} uses {color}, which isn't in docs/visual-style.csv. Use the nearest color there, or add it.")
-            for ground, solid in re.findall(r"`(#[0-9a-fA-F]{6})`, \*\*A\*\* ([\d.]+)", line):
-                wanted = {OVER_ROOM, CAPTION_BOX} if "`Box`" in line else {OVER_ROOM}
-                if ground.lower() in (hexes["Panel"], hexes["Night"]) and float(solid) not in wanted:
-                    problems.append(f"{where} has a panel at A {solid}. Panels over the room are {OVER_ROOM}, so light behind them can't hide the words.")
+    for page in [*sorted(SCREENS.glob("*.md")), *(ROOT / name for name in ONLY_OURS)]:
+        text = page.read_text(encoding="utf-8")
+        for number, line in enumerate(text.splitlines(), 1):
+            for color in written_colors(line):
+                if color not in known:
+                    problems.append(f"{named(page)}:{number} uses {color}, which isn't in docs/visual-style.csv. Use the nearest color there, or add it.")
+        if page.parent == SCREENS:
+            problems += bare_words(page, text)
+    for drawings, script in DRAWN_BY.items():
+        allowed = known | written_colors((ROOT / script).read_text(encoding="utf-8"))
+        for drawing in sorted(ROOT.glob(drawings)):
+            for color in sorted(written_colors(drawing.read_text(encoding="utf-8")) - allowed):
+                problems.append(f"{named(drawing)} uses {color}, and {script} doesn't. Run the script again.")
 
     # A font nobody may ship is worse than no font.
-    for font in sorted(FONTS.glob("*.ttf")):
-        if not (FONTS / f"{font.stem.split('-')[0]}-License.txt").is_file():
-            problems.append(f"{font.relative_to(ROOT)} has no license beside it. Add {font.stem.split('-')[0]}-License.txt.")
+    for font in sorted(p for p in ART.rglob("*") if p.suffix.lower() in FONT_FILES):
+        paper = font.with_name(font.stem.split("-")[0] + "-License.txt")
+        if not paper.is_file():
+            problems.append(f"{named(font)} has no license beside it. Add {paper.name}.")
+        elif SELLABLE not in " ".join(paper.read_text(encoding="utf-8", errors="replace").lower().split()):
+            problems.append(f"{named(paper)} isn't the SIL Open Font License. Read whether it allows a sold game, and only then add it to SELLABLE in Tools/make-style-sheet.py.")
 
     if not SHEET.is_file() or f"colors {fingerprint()}" not in SHEET.read_text(encoding="utf-8"):
         problems.append("docs/visual-style.svg was drawn before the colors or fonts changed. Run: python3 Tools/make-style-sheet.py")
@@ -532,7 +591,7 @@ def draw_sheet(palette: dict[str, dict]) -> list[str]:
 
     # On a screen.
     y = 1506
-    heading(page, y, "On a screen", "only when you ask for it, and readable in front of anything")
+    heading(page, y, "On a screen", "only what the room can't say, and readable in front of anything")
     ground, tall = y + 24, 330
     page.add(f'<clipPath id="light"><rect x="{LEFT}" y="{ground}" width="728" height="{tall}" rx="12"/></clipPath><g clip-path="url(#light)">')
     page.box(LEFT, ground, 364, tall, "#ffffff")

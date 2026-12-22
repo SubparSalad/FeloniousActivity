@@ -19,7 +19,7 @@
 <text x="960.0" y="358" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="96" font-weight="700" fill="#f3f1ec" text-anchor="middle">$10.00</text>
 <text x="960.0" y="398" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="400" fill="#9299a6" text-anchor="middle">Now: $9.00</text>
 <rect x="758" y="438" width="404" height="10" rx="5" fill="#3a3f47" stroke="none" stroke-width="2"/>
-<rect x="758" y="438" width="93.23076923076928" height="10" rx="5" fill="#f2b134" stroke="none" stroke-width="2"/>
+<rect x="758" y="438" width="93.23076923076928" height="10" rx="5" fill="#a7adb6" stroke="none" stroke-width="2"/>
 <circle cx="851.2307692307693" cy="443" r="20" fill="#f3f1ec" stroke="#f2b134" stroke-width="4"/>
 <text x="758" y="488" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#9299a6" text-anchor="start">$4</text>
 <text x="1162" y="488" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#9299a6" text-anchor="end">$30</text>

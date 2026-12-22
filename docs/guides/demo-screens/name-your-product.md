@@ -10,7 +10,7 @@ One question, one box to type in. It opens on the first seal of a harvest, and t
 
 Paste this with the week's prompt:
 
-> WBP_NameProduct's parent is a C++ child of FAScreen with Can Close off, so Esc does nothing. WBP_BagLabel is the label preview. Find the pieces by the ★ names in docs/guides/demo-screens/name-your-product.md with BindWidget. NameBox gets the focus when it opens. Catch Tab in On Preview Key Down, before the text box takes it, for Suggest. Enter in the box presses Done.
+> WBP_NameProduct's parent is a C++ child of FAScreen with Can Close off, so Esc does nothing. WBP_BagLabel is the label preview; its name may break inside a word (Wrapping Policy: Allow Per Character Wrapping), so one long word stays on the label. Find the pieces by the ★ names in docs/guides/demo-screens/name-your-product.md with BindWidget. NameBox gets the focus when it opens. Catch Tab in On Preview Key Down, before the text box takes it, for Suggest. Enter in the box presses Done.
 
 When Claude is done, close the editor, run `bash Tools/build-editor.sh`, and open it again with `bash Tools/open-editor.sh`. Its new parents show up only then.
 
@@ -22,8 +22,10 @@ A small paper label. In `UI/`, open the one Claude made, or [make it](widget-edi
 | --- | --- | --- | --- | --- |
 | 1 | Border | the empty **Hierarchy** | `Paper` | rounded box: color `#eee7d8`, corners 8<br>content **Padding** Left 28, Top 16, Right 28, Bottom 16 |
 | 2 | Vertical Box | `Paper` | `PaperRows` | Nothing |
-| 3 | WBP_Text | `PaperRows` | `BagName` ★ | **Horizontal Alignment** Center<br>**Line** `Kevin`<br>**Big** 40<br>**Color** Ink<br>tick **Handwritten** |
+| 3 | WBP_Text | `PaperRows` | `BagName` ★ | **Horizontal Alignment** Center<br>**Line** `Kevin`<br>**Role** Title<br>**Color** Ink<br>tick **Handwritten**<br>**Align** Center<br>**Wrap At** 480 |
 | 4 | WBP_Text | `PaperRows` | `BagSize` ★ | **Horizontal Alignment** Center<br>**Line** `a quarter`<br>**Role** Caption<br>**Color** Ink<br>tick **Handwritten** |
+
+Most names fit on one line. At the largest text size a long one takes two, and the label grows downward. The size is `DT_PackageSizes`' **DisplayName**, the same words as on the bag in the room.
 
 ## Part 3: `WBP_NameProduct`
 
