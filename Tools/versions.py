@@ -172,7 +172,7 @@ def explain(current, saves, releases, allowed):
             print(f"  {playable}  a new playable build")
         else:
             print("The save hasn't changed since, so runs move between the two builds in either direction.")
-    print(f"The game's version is in {WHERE_TO_SET_IT}. The save's versions: {list_saves(saves)}.")
+    print(f"To change the game's version: {WHERE_TO_SET_IT}. The save's versions: {list_saves(saves)}.")
 
 
 def list_saves(saves):
