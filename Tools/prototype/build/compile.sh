@@ -8,8 +8,8 @@ CORE="$REPO_ROOT/Tools/prototype/core"
 
 # The models as Unreal builds them. The core and the programs around it are built like
 # the simulation's tests, whose table loaders they use (Tools/test-sim.sh).
-MODEL_FLAGS=(-std=c++20 -O2 -Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wundef -Werror -fno-exceptions -fno-rtti)
-TEST_FLAGS=(-std=c++20 -O2 -Wall -Wextra -Werror)
+MODEL_FLAGS=(-std=c++20 -O2 -ffp-contract=off -Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wundef -Werror -fno-exceptions -fno-rtti)
+TEST_FLAGS=(-std=c++20 -O2 -ffp-contract=off -Wall -Wextra -Werror)
 INCLUDES=(-I "$SIM/Source/FeloniousSim/Public" -I "$SIM/Tests" -I "$CORE")
 
 # Every model, which is every source file that isn't Unreal's side of the plugin.

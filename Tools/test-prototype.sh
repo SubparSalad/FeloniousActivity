@@ -13,10 +13,13 @@
 #   4. The simulated players of Tools/test-sim.sh play a week in the page's playtest report and
 #      in the PC's. The logs and the reports have to match, byte for byte, on the robot's logs too.
 #
-# What can differ between builds is the math library: the last digit of a log2, log10 or pow
-# depends on the library, and even on the PC's processor (about 1 log10 in 130). The models
-# keep those results as 4 byte numbers, which rounds the difference away. A model that
-# keeps one as a double, or compares it exactly, is the first thing to suspect here.
+# Two things can make the last digit of a number differ between builds:
+#   - The compiler may join "multiply, then add" into one step, if it is set up for newer
+#     processors. The flag -ffp-contract=off stops it, and Tools/test-sim.sh says why.
+#   - The math library: the last digit of a log2, log10 or pow depends on the library, and
+#     even on the PC's processor (about 1 log10 in 130). The models keep those results as
+#     4 byte numbers, which rounds the difference away. A model that keeps one as a double,
+#     or compares it exactly, is the first thing to suspect here.
 #
 # Needs a C++ compiler (on CachyOS: sudo pacman -S --needed base-devel) and Emscripten:
 # Tools/prototype/build/emsdk-env.sh says how to install it. Takes about a minute.
