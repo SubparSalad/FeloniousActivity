@@ -71,6 +71,24 @@ namespace RoadSim
 			return nullptr;
 		}
 
+		bool BeingStopped(const FTraveler& Traveler)
+		{
+			return Traveler.Stop.Step != EStep::None;
+		}
+
+		// True while an officer has this car pulled over, whoever is driving it.
+		bool HeldAtStop(const FRoad& Road, int Vehicle)
+		{
+			for (const FTraveler& Traveler : Road.Travelers)
+			{
+				if (BeingStopped(Traveler) && Traveler.Stop.Vehicle == Vehicle)
+				{
+					return true;
+				}
+			}
+			return false;
+		}
+
 		// The row for something the player rides. On foot it's an empty one: no plates, no room.
 		const FVehicleRow& RowAt(const FData& Data, int Row)
 		{
@@ -216,7 +234,9 @@ namespace RoadSim
 						OutEnd.OnTicket |= ReasonBit;
 					}
 				}
-				if (Stop.bSuspect && Search != ESearch::None)
+				// On foot and on a bike a pat-down goes through everything they have. In a car it
+				// leaves the car, and a dog that smells nothing hasn't looked anywhere.
+				if (Stop.bSuspect && (Search != ESearch::None || (Stop.bPattedDown && !bInCar)))
 				{
 					OutEnd.bClears = true;
 					Traveler.NoKnownStopBefore = Road.Minute + Days(Data.Rules.KnownStopAgainDays);
@@ -278,7 +298,7 @@ namespace RoadSim
 		return nullptr;
 	}
 
-	EResult AddVehicle(FRoad& Road, const FData& Data, int Row, int& OutVehicle)
+	EResult AddVehicle(FRoad& Road, const FData& Data, int Player, int Row, int& OutVehicle)
 	{
 		OutVehicle = 0;
 		if (!Data.Rules.bEnabled)
@@ -290,6 +310,10 @@ namespace RoadSim
 		{
 			return EResult::NoSuchVehicle;
 		}
+		if (TravelerAt(Road, Player) == nullptr)
+		{
+			return EResult::NotNow;
+		}
 		for (FVehicle& Vehicle : Road.Vehicles)
 		{
 			if (Vehicle.Id != 0)
@@ -300,7 +324,7 @@ namespace RoadSim
 			Vehicle.Id = Road.NextVehicle++;
 			Vehicle.Row = Row;
 			Vehicle.TagUntil = Road.Minute + Days(Kind.TagDays);
-			Vehicle.bInYourName = Kind.bInYourName;
+			Vehicle.InNameOf = Kind.bInYourName ? Player : -1;
 			for (int Reason = 0; Reason < ReasonCount; ++Reason)
 			{
 				const bool bBroken = Reason == Kind.StartsWith;
@@ -324,6 +348,10 @@ namespace RoadSim
 		{
 			return EResult::NoSuchVehicle;
 		}
+		if (HeldAtStop(Road, Vehicle))
+		{
+			return EResult::NotNow;
+		}
 		*Found = FVehicle{};
 		return EResult::Done;
 	}
@@ -339,8 +367,13 @@ namespace RoadSim
 		{
 			return EResult::NoSuchVehicle;
 		}
+		FTraveler* Traveler = TravelerAt(Road, Player);
+		if (HeldAtStop(Road, Vehicle) || (Traveler != nullptr && BeingStopped(*Traveler)))
+		{
+			return EResult::NotNow;
+		}
 		const float Distance = Clamp(Meters, 0.f, MaxMeters);
-		if (FTraveler* Traveler = TravelerAt(Road, Player))
+		if (Traveler != nullptr)
 		{
 			Traveler->bDrove = Traveler->bDrove || (Traveler->bOut && Distance > 0.f);
 		}
@@ -364,7 +397,7 @@ namespace RoadSim
 		return EResult::Done;
 	}
 
-	EResult Fix(FRoad& Road, const FData& Data, int Vehicle, EReason What, FCents& OutCost, int& OutMinutes)
+	EResult Fix(FRoad& Road, const FData& Data, int Player, int Vehicle, EReason What, FCents& OutCost, int& OutMinutes)
 	{
 		OutCost = 0;
 		OutMinutes = 0;
@@ -377,16 +410,20 @@ namespace RoadSim
 		{
 			return EResult::NoSuchVehicle;
 		}
+		if (TravelerAt(Road, Player) == nullptr)
+		{
+			return EResult::NotNow;
+		}
 		const int Reason = static_cast<int>(What);
 		if (Reason >= ReasonCount || !Data.Reasons[Reason].bActive)
 		{
 			return EResult::NothingToFix;
 		}
 		const FReasonRow& Row = Data.Reasons[Reason];
-		// A tag can be renewed once it's close to running out. A car that isn't in the
-		// player's name yet can be put there any day.
+		// A tag can be renewed once it's close to running out. One that still comes
+		// back to a last owner can be put in the player's name any day.
 		const bool bTagDue = RowAt(Data, Found->Row).bHasPlates
-			&& (!Found->bInYourName || Found->TagUntil <= Road.Minute + Days(Data.Rules.TagWarnDays));
+			&& (Found->InNameOf < 0 || Found->TagUntil <= Road.Minute + Days(Data.Rules.TagWarnDays));
 		if (Row.Kind == EKind::Fault && (Found->Broken & Bit(What)) != 0)
 		{
 			Found->Broken &= ~Bit(What);
@@ -396,7 +433,7 @@ namespace RoadSim
 		{
 			const FMinute From = Found->TagUntil > Road.Minute ? Found->TagUntil : Road.Minute;
 			Found->TagUntil = From + Days(Data.Rules.TagRenewDays);
-			Found->bInYourName = true;
+			Found->InNameOf = Player;
 		}
 		else
 		{
@@ -494,7 +531,7 @@ namespace RoadSim
 			return EResult::NoSuchOrder;
 		}
 		const FMinute Window = std::llround(Clamp(WindowHours, 0.f, MaxWindowHours) * static_cast<float>(MinutesPerHour));
-		if (Window <= 0 || From < -MaxMinute || From > MaxMinute || From + Window < Road.Minute || FindWaiting(Road, Order) != nullptr)
+		if (Window <= 0 || From < -MaxMinute || From > MaxMinute || From + Window <= Road.Minute || FindWaiting(Road, Order) != nullptr)
 		{
 			return EResult::NotNow;
 		}
@@ -515,12 +552,17 @@ namespace RoadSim
 		return EResult::Full;
 	}
 
-	EArrival HandOver(FRoad& Road, const FData& Data, int Player, int Order)
+	EArrival HandOver(FRoad& Road, const FData& Data, int Player, int Order, int BroughtBy)
 	{
 		FDelivery* Delivery = Data.Rules.bEnabled ? FindWaiting(Road, Order) : nullptr;
 		if (Delivery == nullptr)
 		{
 			return EArrival::NotExpected;
+		}
+		FTraveler* const Seller = TravelerAt(Road, Player);
+		if (Seller != nullptr && BeingStopped(*Seller))
+		{
+			return EArrival::NotNow;
 		}
 		if (Road.Minute < Delivery->From - Data.Rules.EarlyMinutes)
 		{
@@ -528,10 +570,14 @@ namespace RoadSim
 		}
 		const bool bLate = Road.Minute > Delivery->Until;
 		Delivery->State = EDelivery::Done;
-		if (FTraveler* Traveler = TravelerAt(Road, Player); Traveler != nullptr && Traveler->bOut)
+		FTraveler* const AtTheWheel = BroughtBy != Player ? TravelerAt(Road, BroughtBy) : nullptr;
+		for (FTraveler* Traveler : { Seller, AtTheWheel })
 		{
-			++Traveler->Handed;
-			Traveler->Late += bLate ? 1 : 0;
+			if (Traveler != nullptr && Traveler->bOut)
+			{
+				++Traveler->Handed;
+				Traveler->Late += bLate ? 1 : 0;
+			}
 		}
 		return bLate ? EArrival::Late : EArrival::OnTime;
 	}
@@ -560,7 +606,7 @@ namespace RoadSim
 			return EResult::Off;
 		}
 		FTraveler* Traveler = TravelerAt(Road, Player);
-		if (Traveler == nullptr || Traveler->bOut)
+		if (Traveler == nullptr || Traveler->bOut || BeingStopped(*Traveler))
 		{
 			return EResult::NotNow;
 		}
@@ -577,7 +623,7 @@ namespace RoadSim
 	{
 		FRunEnd End;
 		FTraveler* Traveler = TravelerAt(Road, Player);
-		if (!Data.Rules.bEnabled || Traveler == nullptr || !Traveler->bOut || Traveler->Stop.Step != EStep::None)
+		if (!Data.Rules.bEnabled || Traveler == nullptr || !Traveler->bOut || BeingStopped(*Traveler))
 		{
 			End.Result = Data.Rules.bEnabled ? EResult::NotNow : EResult::Off;
 			return End;
@@ -719,7 +765,7 @@ namespace RoadSim
 	bool MeetPatrol(FRoad& Road, const FData& Data, int Player, const FSeen& Seen)
 	{
 		FTraveler* Traveler = TravelerAt(Road, Player);
-		if (!Data.Rules.bEnabled || Traveler == nullptr || Traveler->Stop.Step != EStep::None || Road.Minute < Traveler->NoStopBefore)
+		if (!Data.Rules.bEnabled || Traveler == nullptr || BeingStopped(*Traveler) || Road.Minute < Traveler->NoStopBefore)
 		{
 			return false;
 		}

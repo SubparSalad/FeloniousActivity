@@ -97,7 +97,7 @@ Smell-proof bags let out a tenth, so the same places hold ten times as much befo
 
 | The reason | How you'd know | How it ends | Ticket |
 | --- | --- | --- | --- |
-| They know your name | People say someone has been asking about you | Go quiet. Or be searched with nothing on you, which buys three days | none |
+| They know your name | People say someone has been asking about you | Go quiet. Or be searched with nothing on you, which buys three days: on foot or on a bike the pat-down is enough, in a car they have to look through the car | none |
 | The tag | A date on the plate, and your phone three days before | $85 and an hour at the county office | $90 |
 | A tail light | Walk behind the car with the lights on | $12 and 15 minutes | $40 |
 | A headlight | The road is lit on one side | $18 and 15 minutes | $40 |
@@ -150,7 +150,7 @@ The road never decides what evidence is worth. It tells the [case file](../Plugi
 
 - **Every stop in a car writes down whose it is.** From then on the plate is your name.
 - **Something in sight** is evidence before anyone picks it up, and then they weigh it. Together that's enough to arrest you by itself.
-- **Something found with your permission** is a number in your file. It's an arrest only if police already had enough to suspect you.
+- **Something found with your permission** is a number in your file. It's an arrest only if police already suspected you before they looked, however much they find. If they'd never heard of you, you drive home without it and with a file.
 - **Nothing found is never an arrest,** however strong the case is. The detective works through a judge. An officer at a window works with what they can see.
 - **A stop isn't a raid.** Nothing at home is touched. An arrest hands over to [After the arrest](after-the-arrest.md).
 
@@ -163,13 +163,15 @@ The road never decides what evidence is worth. It tells the [case file](../Plugi
 | Whose name is on it | The last owner's, until a stop or a new tag | Yours, from the first day |
 | Parts | Go half again as fast | Go at the normal rate |
 
-Lights go with distance, about once in six weeks of deliveries in stage 3 and once in three after Update 1. The game never tells you. Fuel and insurance are part of the rung's weekly costs, so there's no gauge to watch.
+Lights go with distance: one about every seven weeks of stage 3 deliveries in a dealer's car, every four or five in a private one, and about twice as often after Update 1. The game never tells you. Fuel and insurance are part of the rung's weekly costs, so there's no gauge to watch.
 
 ## Co-op
 
 - **What's on you is yours. What's in the car belongs to whoever is driving.** The officer talks to the driver, and passengers aren't searched in the first version.
+- **Whoever drives a friend to the door gets the practice too.** The run counts for both of you, late or on time.
+- **Nobody helps a friend out of a stop.** Until it ends the car can't be driven or sold, and nobody can move what's in it.
 - **The cars and the orders belong to the host's run,** like the jar and the rent. Any player can take an order out, so two of you can split the neighborhood.
-- **Everyone has their own stop and their own file.** The same car can be known as one player's and not another's.
+- **Everyone has their own stop and their own file.** A car is in the name of whoever bought it from the dealer or last renewed its tag, so police can know it as one player's and not another's.
 - **The server decides.** A client asks to answer, hand over or hide something. It never says what was found, and it's never told how suspicious the officer is.
 - **Driving is the real risk.** Epic's own developer calls networked vehicle physics [experimental, and a large and complex commitment](https://forums.unrealengine.com/t/ai-controlled-vehicles-stop-working-when-physics-prediction-is-enabled/2835577) (August 2026). So one day goes on a test before anything is built on it: step 2 below. If a guest can't drive well, the host drives and friends ride, and nothing else here changes.
 

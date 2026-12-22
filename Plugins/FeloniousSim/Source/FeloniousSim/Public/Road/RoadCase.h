@@ -8,7 +8,8 @@
 //   The detective works through a judge; an officer at a window works with what
 //   they can see.
 // - What a stop finds goes on file. Whether it is enough to arrest them there and
-//   then depends on everything police already had.
+//   then depends on everything police already had. Something found because the
+//   player said "go ahead" never is, unless police suspected them before it.
 // - Every stop in a car writes down whose car it is.
 
 #pragma once
@@ -21,9 +22,9 @@ namespace RoadSim
 	// The case file's link for a vehicle, by its id in the road model.
 	CaseSim::FLink CarLink(int Vehicle);
 
-	// Fills in what police know about the player: bSuspect, and bCarKnown for the
-	// vehicle in Seen. Call it before ReasonsNow or MeetPatrol.
-	void LookUp(const CaseSim::FCase& Case, const CaseSim::FData& CaseData, const FRoad& Road, FSeen& Seen);
+	// Fills in what police know about this player, whose case Case is: bSuspect, and
+	// bCarKnown for the vehicle in Seen. Call it before ReasonsNow or MeetPatrol.
+	void LookUp(const CaseSim::FCase& Case, const CaseSim::FData& CaseData, const FRoad& Road, int Player, FSeen& Seen);
 
 	// What the stop did to the player's case.
 	struct FStopCase

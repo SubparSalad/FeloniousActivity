@@ -9,12 +9,12 @@ namespace RoadSim
 		return { CaseSim::ELinkKind::Car, static_cast<std::uint32_t>(Vehicle) };
 	}
 
-	void LookUp(const CaseSim::FCase& Case, const CaseSim::FData& CaseData, const FRoad& Road, FSeen& Seen)
+	void LookUp(const CaseSim::FCase& Case, const CaseSim::FData& CaseData, const FRoad& Road, int Player, FSeen& Seen)
 	{
 		const FVehicle* Vehicle = FindVehicle(Road, Seen.Vehicle);
 		Seen.bSuspect = CaseData.Rules.bEnabled
 			&& CaseSim::LineFor(CaseSim::Strength(Case, CaseData), CaseData) >= CaseSim::ELine::ReasonableSuspicion;
-		Seen.bCarKnown = Vehicle != nullptr && (Vehicle->bInYourName || CaseSim::IsTied(Case, CarLink(Vehicle->Id)));
+		Seen.bCarKnown = Vehicle != nullptr && (Vehicle->InNameOf == Player || CaseSim::IsTied(Case, CarLink(Vehicle->Id)));
 	}
 
 	FStopCase TellCase(CaseSim::FCase& Case, const CaseSim::FData& CaseData, const FStopEnd& End)
@@ -24,6 +24,8 @@ namespace RoadSim
 		{
 			return Told;
 		}
+		// What police had before they found anything: permission to look isn't suspicion.
+		const bool bSuspect = CaseSim::LineFor(CaseSim::Strength(Case, CaseData), CaseData) >= CaseSim::ELine::ReasonableSuspicion;
 		const CaseSim::FLink Where = End.bPlateRun ? CarLink(End.Vehicle) : Case.Suspect;
 		if (End.bPlateRun)
 		{
@@ -54,7 +56,7 @@ namespace RoadSim
 		const CaseSim::FSearchResult Result = CaseSim::ResolveSearch(Case, CaseData, Search);
 		Told.Record = Result.SearchItem;
 		Told.bThrownOut = Result.bThrownOut;
-		Told.bArrest = Result.bCanArrest && !Result.bThrownOut;
+		Told.bArrest = Result.bCanArrest && !Result.bThrownOut && (bSuspect || End.Search != ESearch::Consent);
 		return Told;
 	}
 }

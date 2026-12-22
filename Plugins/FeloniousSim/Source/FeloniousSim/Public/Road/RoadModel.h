@@ -248,7 +248,7 @@ namespace RoadSim
 		double Meters = 0.0;         // driven since you got it
 		double BreaksAt[ReasonCount] = {}; // Fault reasons: the distance each part goes at, or below 0 for never
 		FMinute TagUntil = 0;
-		bool bInYourName = false;
+		int InNameOf = -1;           // the player its plate comes back to, or -1 for a last owner
 	};
 	inline constexpr int MaxVehicles = 8;
 
@@ -330,7 +330,7 @@ namespace RoadSim
 		NoSuchVehicle,
 		NoSuchOrder,
 		NoSuchAnswer,  // not an answer to this question, from a later release, or beyond their skill
-		NotNow,        // not in the state this needs, such as answering with no officer there
+		NotNow,        // not in the state this needs, such as answering with no officer there, or no such player
 		NothingToFix,
 		Full           // no room for another car or order
 	};
@@ -365,6 +365,7 @@ namespace RoadSim
 		OnTime,
 		Late,
 		Missed,      // nobody came
+		NotNow,      // an officer has pulled this player over
 		Count
 	};
 	// The row of DT_TrustEvents for it, such as "OnTime", or "None".
@@ -457,18 +458,20 @@ namespace RoadSim
 	// Seed. Pass the run's one seed: every other system makes a different stream from it.
 	FRoad NewRoad(const FData& Data, std::uint64_t Seed, FMinute Minute);
 
-	// A car or bike the player bought. Row is its row of DT_Vehicles.
-	EResult AddVehicle(FRoad& Road, const FData& Data, int Row, int& OutVehicle);
-	EResult RemoveVehicle(FRoad& Road, const FData& Data, int Vehicle); // sold, or taken by police
+	// A car or bike this player bought. Row is its row of DT_Vehicles. Everyone can use
+	// it; if its row says so, its plate comes back to the player who bought it.
+	EResult AddVehicle(FRoad& Road, const FData& Data, int Player, int Row, int& OutVehicle);
+	EResult RemoveVehicle(FRoad& Road, const FData& Data, int Vehicle); // sold, or taken by police. NotNow while an officer has it pulled over
 	const FVehicle* FindVehicle(const FRoad& Road, int Vehicle);
 
 	// This player rode it this far. Parts go at a distance fixed when they were new,
-	// so a long drive and many short ones wear it the same.
+	// so a long drive and many short ones wear it the same. NotNow while an officer has
+	// the player or the car: nobody drives away from a stop.
 	EResult Drive(FRoad& Road, const FData& Data, int Player, int Vehicle, float Meters, FEvents& OutEvents);
 
 	// Puts one thing right: a Fault, or the Paper reason to renew the tag, which also
-	// puts the car in the player's name. The game takes the money and the time.
-	EResult Fix(FRoad& Road, const FData& Data, int Vehicle, EReason What, FCents& OutCost, int& OutMinutes);
+	// puts the car in this player's name. The game takes the money and the time.
+	EResult Fix(FRoad& Road, const FData& Data, int Player, int Vehicle, EReason What, FCents& OutCost, int& OutMinutes);
 
 	// Everything wrong with it right now that anyone could see, one bit per reason.
 	std::uint32_t WrongWith(const FRoad& Road, const FData& Data, int Vehicle);
@@ -477,10 +480,12 @@ namespace RoadSim
 	std::uint32_t ReasonsNow(const FRoad& Road, const FData& Data, int Player, const FSeen& Seen);
 
 	// Someone wants an order brought to them between From and From plus WindowHours
-	// (MeetingWindowHours in DT_Customers).
+	// (MeetingWindowHours in DT_Customers). AdvanceTo says when a window opens, unless
+	// it opens this minute: then they're waiting already, and the caller says so.
 	EResult AddDelivery(FRoad& Road, const FData& Data, int Order, int Customer, std::uint32_t Place, FMinute From, float WindowHours);
-	// The player is at their door with it, now.
-	EArrival HandOver(FRoad& Road, const FData& Data, int Player, int Order);
+	// The player is at their door with it, now. In co-op, BroughtBy is whoever drove
+	// them there, if someone did: it counts for that player's run as well.
+	EArrival HandOver(FRoad& Road, const FData& Data, int Player, int Order, int BroughtBy = -1);
 	// The player says they aren't coming. OutArrival is Missed if the window had
 	// opened, so someone was waiting; before that it costs only the sale.
 	EResult CallOff(FRoad& Road, const FData& Data, int Order, EArrival& OutArrival);
@@ -504,7 +509,9 @@ namespace RoadSim
 
 	// The officer is at the window (or walks up, on foot). The player had
 	// WindowSeconds to put things away. Load is where everything is now, and bFumbled
-	// says the officer saw them do it. Anything in sight, or a smell, ends the stop
+	// says the officer saw them do it. From this call until the stop ends, the server
+	// must not let anyone move what the player or the car carries: pass the same Load
+	// to every Answer. Anything in sight, or a smell, ends the stop
 	// here with a search. Otherwise the first question waits.
 	EResult OfficerArrives(FRoad& Road, const FData& Data, int Player, const FLoad& Load, bool bFumbled, FStopEnd& OutEnd);
 
