@@ -49,6 +49,8 @@ NOT_SHOWN = {
     "Peephole",     # what the peephole shows, for whoever makes the model and pose
     "Doing",        # what a routine looks and sounds like, for the builder
     "Plays",        # the event, scene or bark a visit starts, for the code
+    "RecordedBy",   # where in the code or the story a stat comes from
+    "Missing",      # what the simulation still has to record for a stat
 }
 # The dialogue tables have no structs yet (Data/Story/README.md lists their types).
 STORY_TEXT = {"Line", "Choice1", "Choice2", "Choice3", "DisplayName", "ContactName"}

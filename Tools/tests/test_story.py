@@ -23,8 +23,10 @@ class Dialogue(Workshop):
 
     def setUp(self):
         super().setUp()
+        shutil.copy(REPO / "Tools/radio.py", self.root / "Tools")
         (self.root / "docs/story").mkdir()
-        shutil.copy(REPO / "docs/story/demo-script.md", self.root / "docs/story")
+        for script in ("demo-script.md", "radio-script.md"):
+            shutil.copy(REPO / "docs/story" / script, self.root / "docs/story")
 
     def first_row(self, table):
         return next(iter(check_data.read_table(REPO / "Data" / table).rows))
@@ -76,7 +78,7 @@ class Dialogue(Workshop):
 
     def test_both_radio_stations_have_every_story(self):
         self.set_cell(self.BARKS, "NewsAngry_News_Goose_01", "Situation", "News_Bus")
-        self.assert_says("Row NewsCalm_News_Goose_01", "needs the same story from NewsAngry", count=1)
+        self.assert_says("DT_RadioItems.csv", "Row News_Goose: ", "has no line for NewsAngry", count=1)
 
     def test_no_line_calls_the_room_my_place_first(self):
         self.set_cell(self.BARKS, "Player_Inspect_Rug_01", "Line", "A rug. It really makes My Place.")

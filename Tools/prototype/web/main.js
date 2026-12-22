@@ -178,7 +178,7 @@ function nudge(step) {
 // ---- What the hands do ----
 
 let lampSent = 0;
-let lampWanted = 0;
+let lampWanted = null; // where the hand has the lamp, while it moves
 
 const game = {
   settings,
@@ -236,7 +236,12 @@ const game = {
     lampSent = time;
     send(`lamp ${lampWanted.toFixed(1)}`);
   },
-  lampEnd() { send(`lamp ${lampWanted.toFixed(1)}`); send('lamp end'); },
+  lampEnd() {
+    if (lampWanted === null) return; // only touched, not moved
+    send(`lamp ${lampWanted.toFixed(1)}`);
+    lampWanted = null;
+    send('lamp end');
+  },
 
   cut() { const reply = send('cut'); if (!reply.ok) refuse(reply.why); },
   harvested() { screens.trim.forget(); sound.play('Buds'); calling = 'table'; setTimeout(() => { if (calling === 'table') { calling = ''; draw(); } }, 7000); draw(); },
@@ -495,8 +500,8 @@ document.addEventListener('keydown', (event) => {
   lastInput = 'keyboard';
   sound.unlock();
   if (event.key !== 'Escape') return;
-  if (open === 'settings' || open === 'playtest' || open === 'sliders') game.back();
-  else if (open === 'pause' || (screens[open] && screens[open].region === 'room')) game.close();
+  if (['pause', 'settings', 'playtest', 'sliders'].includes(open)) game.back();
+  else if (screens[open] && screens[open].region === 'room') game.close();
   else if (!open) game.open('pause');
 }, true);
 document.addEventListener('contextmenu', (event) => { if (!event.target.closest('input, pre')) event.preventDefault(); });

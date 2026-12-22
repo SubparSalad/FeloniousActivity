@@ -617,7 +617,7 @@ namespace Proto
 				Refuse("NoSuchGrab");
 				return true;
 			}
-			Why = bAdd ? WhyNotWeigh() : R.Pan.TrueGrams > 0.f ? "" : "PanEmpty";
+			Why = bAdd ? WhyNotAdd() : R.Pan.TrueGrams > 0.f ? "" : "PanEmpty";
 			const FTray* Tray = TrayInUse();
 			if (!Why.empty() || Tray == nullptr)
 			{
@@ -1841,6 +1841,14 @@ namespace Proto
 	}
 
 	std::string FGame::WhyNotWeigh() const
+	{
+		// Buds on the pan or on another tray are reason enough to walk up to the scale.
+		const bool bBuds = R.Pan.TrueGrams > 0.f
+			|| std::any_of(R.Trays.begin(), R.Trays.end(), [this](const FTray& Tray) { return Tray.bOnTable && LooseGrams(Tray) > 0.f; });
+		return bBuds ? "" : WhyNotAdd();
+	}
+
+	std::string FGame::WhyNotAdd() const
 	{
 		const FTray* Tray = TrayInUse();
 		if (Tray == nullptr)
