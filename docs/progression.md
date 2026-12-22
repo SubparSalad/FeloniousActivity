@@ -117,7 +117,7 @@ The Plumber is the demo's character. The others are new; the story thread gives 
 | --- | --- |
 | Stage 1 | Nothing new. The closet, the scale and the door. |
 | Stage 2 | The lawyer and the public defender, the floorboard stash (Engineering is named), and getting caught: warnings, raids, bail and jail. |
-| Stage 3 | Skills by doing, the house, the car and delivery, the first front, the Plumber's, garden clerk's and old head's lessons, titles, and the Broke and City block starts. |
+| Stage 3 | Skills by doing, the house, [the car and delivery](vehicles.md), the first front, the Plumber's, garden clerk's and old head's lessons, titles, and the Broke and City block starts. |
 | Stage 4 | The other backgrounds, perks and flaws. |
 | Update 1 | Grow rooms, compartments, wholesale through the Connect, breeding, the lab. |
 | Update 2 | [Crew](crew.md), stash houses, the second front, the launderer, intimidation. |

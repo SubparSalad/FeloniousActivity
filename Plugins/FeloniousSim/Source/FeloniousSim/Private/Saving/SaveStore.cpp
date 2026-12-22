@@ -719,12 +719,14 @@ namespace SaveSim
 		{
 			return false;
 		}
+		// The journal goes first and the snapshot last, and the first file that can't be
+		// deleted (another program has it open) stops it there. So whether the game stops
+		// part way through or a file is held, what is left still loads, as the old run or
+		// an older copy of it, instead of looking damaged.
 		bool bAllGone = true;
-		// The journal goes first and the snapshot last, so if the game stops part way
-		// through, what is left still loads (as an older save) instead of looking damaged.
 		for (const std::string& Name : { JournalName(), NextName(), BackupName(), SnapshotName() })
 		{
-			bAllGone = Storage.Remove(Name) && bAllGone;
+			bAllGone = bAllGone && Storage.Remove(Name);
 		}
 		Sections.clear();
 		Sequence = 0;
