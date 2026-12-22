@@ -98,7 +98,7 @@ namespace CraftSim
 	}
 
 	FCraftResult CraftFromNotes(const FNotebook& Book, const FRules& Rules, const char* Name, const FRecipe& Recipe,
-		const FCrafter& Crafter, const FCraftContext& Context, float ToolShare)
+		const FCrafter& Crafter, const FCraftContext& Context, float ToolShare, float ScaleDriftGrams)
 	{
 		const FNote* Found = FindNote(Book, Name);
 		const FNote Note = Found != nullptr ? *Found : FNote{};
@@ -118,10 +118,15 @@ namespace CraftSim
 			const float Target = TargetFor(Step, Context.OrderGrams);
 			if (IsMeasured(Step.Control))
 			{
-				const float Heavy = Target + Miss;
-				const bool bFromStock = Step.TargetSource == ETargetSource::Order && Recipe.WeighedInput >= 0 && Recipe.WeighedInput < MaxInputs;
-				const float OnHand = bFromStock ? Context.InputsOnHand[Recipe.WeighedInput] : Heavy;
-				Values[Index] = Heavy < OnHand ? Heavy : OnHand;
+				Values[Index] = Target + Miss;
+				if (Step.TargetSource == ETargetSource::Order)
+				{
+					// What the scale reads. A drifted one reads too much, so that is missing from the pan.
+					Values[Index] -= std::isfinite(ScaleDriftGrams) ? ScaleDriftGrams : 0.f;
+					const bool bFromStock = Recipe.WeighedInput >= 0 && Recipe.WeighedInput < MaxInputs;
+					const float OnHand = bFromStock ? Context.InputsOnHand[Recipe.WeighedInput] : Values[Index];
+					Values[Index] = Values[Index] < OnHand ? Values[Index] : OnHand;
+				}
 			}
 			else
 			{

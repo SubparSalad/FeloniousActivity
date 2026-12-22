@@ -17,6 +17,7 @@
 #include "Gear/GearModel.h"
 
 #include <cstdlib>
+#include <map>
 #include <string>
 #include <vector>
 
@@ -411,13 +412,13 @@ namespace
 		FNotebook Book;
 		FCrafter Crafter;
 		FKnownRecipes Known;
-		GearSim::FGear Scissors;
+		std::map<std::string, GearSim::FGear> Gear; // what they own, by its DT_Equipment row
 
-		FPage Open(const char* Recipe) const
+		FPage Open(const char* Recipe)
 		{
-			const bool bTrims = Crafts().Recipes.at(Recipe).Tool == "TrimKit";
+			const std::string& Tool = Crafts().Recipes.at(Recipe).Tool;
 			return PageOf(Book, RulesIn(Version), Recipe, Crafts().Recipe(Recipe), Crafter, Known, Learning().In(Version),
-				bTrims ? Scissors : GearSim::FGear{}, bTrims ? Gears().In("TrimKit", Version) : GearSim::FWear{});
+				Gear[Tool], Gears().In(Tool, Version));
 		}
 	};
 }
@@ -449,11 +450,11 @@ SIM_TEST("notebook: how you learned it, your skill and your scissors are asked f
 	const FPage Fresh = Player.Open("Trim_Hand");
 	EXPECT_TRUE(!Fresh.bToolShowsSigns && Fresh.Learned == nullptr, "clean scissors, and nobody had to teach you to trim");
 
-	GearSim::Use(Player.Scissors, Gears().In("TrimKit", NotebookVersion), 3);
+	GearSim::Use(Player.Gear["TrimKit"], Gears().In("TrimKit", NotebookVersion), 3);
 	const FPage Sticky = Player.Open("Trim_Hand");
 	EXPECT_TRUE(Sticky.bToolShowsSigns, "the page knows the scissors are sticky");
 	EXPECT_LT(Sticky.FromNotes, Fresh.FromNotes, "and that a repeat would show it");
-	Player.Scissors = GearSim::FGear{};
+	Player.Gear["TrimKit"] = GearSim::FGear{};
 	EXPECT_TRUE(Player.Open("Trim_Hand").FromNotes == Fresh.FromNotes, "a clean pair and it's as before");
 
 	Player.Crafter.SkillXp[static_cast<int>(ESkill::PostHarvest)] = 1000.f;
@@ -464,6 +465,34 @@ SIM_TEST("notebook: how you learned it, your skill and your scissors are asked f
 	EXPECT_TRUE(Mylar.bKnown && Mylar.Learned != nullptr && Mylar.Learned->Lesson == "Mylar_Plumber" && Mylar.Learned->Minute == 6000,
 		"the Plumber's lesson is on its page, with the day");
 	EXPECT_TRUE(Player.Book.size() == 1, "and reading has written nothing");
+}
+
+SIM_TEST("notebook: a scale that has drifted makes a repeat light, as it does by hand, and your notes are fooled along with you")
+{
+	const FRules Rules = RulesIn(NotebookVersion);
+	const FRecipe& Bag = Crafts().Recipe("Bag_Zip");
+	FPlayer Player;
+	Player.Book = Mastered("Bag_Zip", 1.f);
+	const FPage OnANewScale = Player.Open("Bag_Zip");
+	const GearSim::FWear Wear = Gears().In("Scale_Pocket", NotebookVersion);
+	for (int Day = 1; Day <= 7; ++Day)
+	{
+		GearSim::UseOn(Player.Gear["Scale_Pocket"], Wear, Day);
+	}
+	const float Drift = GearSim::ScaleDrift(Player.Gear["Scale_Pocket"], Wear);
+	EXPECT_GT(Drift, 0.2f, "a week of weighing on the cheap scale");
+
+	const auto Weighed = [&](const char* Recipe, float ScaleDrift)
+	{
+		return CraftFromNotes(Mastered(Recipe, 1.f), Rules, Recipe, Crafts().Recipe(Recipe), FCrafter{}, Bench(Bag), 1.f, ScaleDrift).Steps[0].Value;
+	};
+	EXPECT_NEAR(Weighed("Bag_Zip", Drift), Weighed("Bag_Zip", 0.f) - Drift, 1e-5, "the scale reads the same, so the difference is missing from the bag");
+	EXPECT_LT(Weighed("Bag_Zip", Drift), Bench(Bag).OrderGrams, "and the bag is light");
+	EXPECT_TRUE(Weighed("Calibrate_Scale", Drift) == Weighed("Calibrate_Scale", 0.f), "a calibration weight is 50 grams whatever the scale says");
+
+	const FPage OnAnOldOne = Player.Open("Bag_Zip");
+	EXPECT_TRUE(OnAnOldOne.FromNotes == OnANewScale.FromNotes, "the page doesn't know: nobody weighs a bag twice");
+	EXPECT_TRUE(OnAnOldOne.bToolShowsSigns && !OnANewScale.bToolShowsSigns, "but it does say to take a look at the scale");
 }
 
 // ---------------------------------------------------------------------------

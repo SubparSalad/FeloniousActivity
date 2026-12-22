@@ -18,6 +18,7 @@
 
 #include "CraftData.h"
 #include "EconomyData.h"
+#include "GearData.h"
 #include "HeatData.h"
 #include "PlantData.h"
 #include "RecipeLearningData.h"
@@ -28,6 +29,7 @@
 #include "Crafting/CraftModel.h"
 #include "Crafting/RecipeNotebook.h"
 #include "Economy/EconomyModel.h"
+#include "Gear/GearModel.h"
 #include "Growing/PlantModel.h"
 #include "Heat/HeatModel.h"
 #include "Playtest/SessionLog.h"
@@ -407,6 +409,10 @@ namespace
 		// recipe is mastered. 0 plays the week without that code.
 		int NotebookVersion = 0;
 		CraftSim::FNotebook StartingNotebook;
+
+		// The pocket scale's DT_GearWear row, as this demo version plays it: the scale drifts with
+		// the days it is used, and nobody calibrates it. Null plays the week without that code.
+		const GearSim::FWear* ScaleWear = nullptr;
 	};
 
 	struct FDayLog
@@ -543,6 +549,7 @@ namespace
 		CraftSim::FCrafter Crafter;
 		CraftSim::FRandom Hands;
 		CraftSim::FRandom TrimHands;
+		GearSim::FGear PocketScale;
 		FMinute HourClock = 0;
 		FMinute BusyUntil = 0;
 		FMinute NextCheck = 0;
@@ -660,10 +667,6 @@ namespace
 			{
 				CraftSim::AddPractice(Crafter, Recipe, W.CraftRules, Result);
 			}
-			if (Options.NotebookVersion > 0)
-			{
-				CraftSim::WriteDown(R.Notebook, NotebookRules(), RecipeRow, Result);
-			}
 		}
 
 		// ---- The recipe notebook, beside the crafting
@@ -671,6 +674,14 @@ namespace
 		CraftSim::FRules NotebookRules() const
 		{
 			return CraftSim::NotebookInVersion(W.CraftRules, Options.NotebookVersion);
+		}
+
+		void Noted(const char* RecipeRow, const CraftSim::FCraftResult& AsTheySawIt)
+		{
+			if (Options.NotebookVersion > 0)
+			{
+				CraftSim::WriteDown(R.Notebook, NotebookRules(), RecipeRow, AsTheySawIt);
+			}
 		}
 
 		// Whether the player makes this one from their notes. They do as soon as they can.
@@ -753,6 +764,7 @@ namespace
 		{
 			SaveSim::FScaleSave Scale;
 			Scale.Random = Hands; // the pan is empty between bags
+			Scale.Gear = PocketScale;
 			return SaveSim::WriteScale(Scale);
 		}
 
@@ -925,6 +937,7 @@ namespace
 			else
 			{
 				Hands = Scale.Random;
+				PocketScale = Scale.Gear;
 			}
 
 			SaveSim::FProductSave Product;
@@ -1077,6 +1090,7 @@ namespace
 				? CraftSim::CraftFromNotes(R.Notebook, NotebookRules(), "Trim_Hand", *W.Trim, CrafterNow(), Context)
 				: CraftSim::Craft(*W.Trim, W.CraftRules, CrafterNow(), &Clean, 1, 0.f);
 			Crafted("Trim_Hand", *W.Trim, Trim, Now);
+			Noted("Trim_Hand", Trim);
 			FTray Tray;
 			if (!PlantSim::Harvest(Plant, *W.Strain, *W.PlantRules, Trim.Finish, Tray.Batch))
 			{
@@ -1189,6 +1203,11 @@ namespace
 
 		// ---- Weighing and bagging
 
+		float ScaleDrift() const
+		{
+			return Options.ScaleWear != nullptr ? GearSim::ScaleDrift(PocketScale, *Options.ScaleWear) : 0.f;
+		}
+
 		int WeighOut(CraftSim::FPan& Pan, int Tray, float Target)
 		{
 			const PlantSim::FBatch& Batch = Trays[static_cast<size_t>(Tray)].Batch;
@@ -1198,7 +1217,7 @@ namespace
 			const float Step = W.ScaleStepGrams;
 			for (int Taps = 1; Taps <= 200; ++Taps)
 			{
-				const float Reading = CraftSim::ScaleReading(Pan.TrueGrams, Step);
+				const float Reading = CraftSim::ScaleReading(Pan.TrueGrams, Step, ScaleDrift());
 				if (Style.Weigh == EWeighHabit::Exact && std::fabs(Reading - Target) < 0.5f * Step)
 				{
 					return Taps - 1;
@@ -1264,12 +1283,16 @@ namespace
 				Problem("the crafting model won't bag an accepted order the tray has the grams for");
 				return 0;
 			}
+			if (Options.ScaleWear != nullptr)
+			{
+				GearSim::UseOn(PocketScale, *Options.ScaleWear, EconomySim::DayOf(Now));
+			}
 			CraftSim::FPan Pan;
 			const bool bFromNotes = WorksFromNotes("Bag_Zip", *W.Bag, Context);
 			CraftSim::FCraftResult Practice;
 			if (bFromNotes)
 			{
-				Practice = CraftSim::CraftFromNotes(R.Notebook, NotebookRules(), "Bag_Zip", *W.Bag, CrafterNow(), Context);
+				Practice = CraftSim::CraftFromNotes(R.Notebook, NotebookRules(), "Bag_Zip", *W.Bag, CrafterNow(), Context, 1.f, ScaleDrift());
 				Pan.TrueGrams = Practice.Steps[0].Value;
 				R.BagsFromNotes += 1;
 			}
@@ -1279,7 +1302,7 @@ namespace
 			}
 			const float OnPan = Pan.TrueGrams;
 			FHeldBag Held;
-			if (!CraftSim::SealBag(Pan, Tray.Batch, *W.PlantRules, W.Bag->Steps[0], Job.Grams, W.ScaleStepGrams, W.BaggieSmellCut, Held.Bag))
+			if (!CraftSim::SealBag(Pan, Tray.Batch, *W.PlantRules, W.Bag->Steps[0], Job.Grams, W.ScaleStepGrams, W.BaggieSmellCut, Held.Bag, ScaleDrift()))
 			{
 				Problem("sealing a bag failed");
 				return 0;
@@ -1289,6 +1312,7 @@ namespace
 				Practice = CraftSim::Craft(*W.Bag, W.CraftRules, CrafterNow(), &OnPan, 1, Job.Grams);
 			}
 			Crafted("Bag_Zip", *W.Bag, Practice, Now);
+			Noted("Bag_Zip", bFromNotes ? Practice : CraftSim::Craft(*W.Bag, W.CraftRules, CrafterNow(), &Held.Bag.ShownGrams, 1, Job.Grams));
 			BaggiesLeft -= 1;
 			Tray.Promised = std::max(0.f, Tray.Promised - Job.Grams);
 			Held.OrderId = Job.OrderId;
@@ -1303,7 +1327,8 @@ namespace
 				+ SimTest::Num(Held.Bag.ShownGrams) + ")");
 			Bags.push_back(Held);
 			// Sealing changes four things at once: the tray loses the grams, the shelf gains a bag,
-			// a baggie is used and the scale's random stream moves on. The first bag also names the product.
+			// a baggie is used and the scale's random stream moves on (and, once scales drift, the scale
+			// with it). The first bag also names the product.
 			std::vector<SaveSim::FChange> Seal = { { { SaveSim::Section::Batch, TrayKey(static_cast<size_t>(Job.Tray)) }, false, TraySection(static_cast<size_t>(Job.Tray)) },
 				{ { SaveSim::Section::Bags, ShelfKey }, false, ShelfSection() },
 				{ { SaveSim::Section::Supplies, "" }, false, SuppliesSection() },
@@ -2321,6 +2346,68 @@ SIM_TEST("week playthrough: saving and reloading every night changes no skill, n
 	std::printf("    %d weeks reloaded every morning, %zu pieces of practice, every skill the same as never reloaded\n", Weeks, Practiced);
 }
 
+SIM_TEST("week playthrough: with the scale's drift attached, demo versions 1, 2 and 3 play the very same week as a game without it")
+{
+	const SimTest::FGearData Gear = SimTest::LoadGearData(Root() + "/Data");
+	EXPECT_TRUE(Gear.Problems.empty(), "the gear table loads");
+	for (int Version = 1; Version <= 3; ++Version)
+	{
+		const GearSim::FWear Wear = Gear.In("Scale_Pocket", Version);
+		for (const FStyle* Style : AllStyles)
+		{
+			for (std::uint64_t Seed = 1; Seed <= 20; ++Seed)
+			{
+				FRunOptions Options;
+				Options.bDiary = true;
+				const FWeekResult Plain = PlayWeek(*Style, Seed, Options);
+				Options.ScaleWear = &Wear;
+				std::string Why;
+				EXPECT_TRUE(SameWeek(Plain, PlayWeek(*Style, Seed, Options), Why), "demo version " + std::to_string(Version) + ", " + Style->Name + " seed "
+					+ std::to_string(Seed) + ": " + Why);
+			}
+		}
+	}
+}
+
+SIM_TEST("week playthrough: from demo version 4 a careful player's first week has light bags that read exact, no regular minds yet, and a reload changes nothing")
+{
+	const SimTest::FGearData Gear = SimTest::LoadGearData(Root() + "/Data");
+	const GearSim::FWear Wear = Gear.In("Scale_Pocket", 4);
+	FRunOptions Drifting;
+	Drifting.ScaleWear = &Wear;
+	FRunOptions Reloading = Drifting;
+	Reloading.bSaveAndReload = true;
+	int Bags = 0, Light = 0, LightWhenTrue = 0;
+	for (const FStyle* Style : AllStyles)
+	{
+		for (std::uint64_t Seed = 1; Seed <= 10; ++Seed)
+		{
+			const std::string Who = std::string(Style->Name) + " seed " + std::to_string(Seed);
+			const FWeekResult Week = PlayWeek(*Style, Seed, Drifting);
+			const FWeekResult Reloaded = PlayWeek(*Style, Seed, Reloading);
+			for (const FWeekResult* Each : { &Week, &Reloaded })
+			{
+				for (const std::string& Problem : Each->Problems)
+				{
+					EXPECT_TRUE(false, Problem);
+				}
+			}
+			std::string Why;
+			EXPECT_TRUE(SameWeek(Week, Reloaded, Why), Who + ": a reload every night neither undoes the drift nor adds to it: " + Why);
+			if (Style == &Careful)
+			{
+				Bags += Week.ExactBags + Week.LightBags + Week.HeavyBags;
+				Light += Week.LightBags;
+				LightWhenTrue += PlayWeek(*Style, Seed).LightBags;
+				EXPECT_TRUE(Week.LightRemarks == 0, Who + ": in the first week nobody says a word about it");
+			}
+		}
+	}
+	EXPECT_TRUE(LightWhenTrue == 0, "on a true scale a careful player never seals a light bag");
+	EXPECT_GT(Light, 0, "on a drifting one some are, though every one read exact");
+	std::printf("    in a careful player's first week %d of %d bags are light, and nobody has said so yet\n", Light, Bags);
+}
+
 SIM_TEST("week playthrough: with the notebook attached, demo versions 1, 2 and 3 play the very same week as a game without it")
 {
 	for (int Version = 1; Version <= 3; ++Version)
@@ -2393,6 +2480,35 @@ SIM_TEST("week playthrough: in demo version 4 the second week is mostly bagged f
 	EXPECT_GT(GramsWithNotes, GramsByHand, "for a crumb more in each bag");
 	std::printf("    %d of %d bags from the notes; %d grabs at the scale instead of %d; %.2f g a sale instead of %.2f\n",
 		FromNotes, Bags, GrabsWithNotes, GrabsByHand, GramsWithNotes / Weeks, GramsByHand / Weeks);
+}
+
+SIM_TEST("week playthrough: in demo version 4 a scale that drifts fools the notebook too: every bag read exact, so that's what the page says")
+{
+	const SimTest::FGearData Gear = SimTest::LoadGearData(Root() + "/Data");
+	const GearSim::FWear Wear = Gear.In("Scale_Pocket", 4);
+	int Light = 0;
+	int FromNotes = 0;
+	for (std::uint64_t Seed = 1; Seed <= 10; ++Seed)
+	{
+		const std::string Who = "careful seed " + std::to_string(Seed);
+		FRunOptions Options;
+		Options.NotebookVersion = 4;
+		Options.ScaleWear = &Wear;
+		const FWeekResult First = PlayWeek(Careful, Seed, Options);
+		const CraftSim::FNote* Page = CraftSim::FindNote(First.Notebook, "Bag_Zip");
+		EXPECT_TRUE(Page != nullptr && Page->Good == Page->ByHand && Page->Usual == 1.f, Who + ": every bag by hand looked perfect, so each one counts toward mastery");
+		Light += First.LightBags;
+
+		Options.StartingNotebook = First.Notebook;
+		const FWeekResult Second = PlayWeek(Careful, Seed, Options);
+		for (const std::string& Problem : Second.Problems)
+		{
+			EXPECT_TRUE(false, Problem);
+		}
+		FromNotes += Second.BagsFromNotes;
+	}
+	EXPECT_GT(Light, 0, "though some of them were light");
+	EXPECT_GT(FromNotes, 0, "and the second week is bagged from those notes");
 }
 
 SIM_TEST("week playthrough: version one stays free of heat all week; a preview of what version 2's heat rows would make of it")

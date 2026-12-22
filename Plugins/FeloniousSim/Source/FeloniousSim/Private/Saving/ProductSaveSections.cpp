@@ -41,10 +41,19 @@ namespace SaveSim
 			float SmellReductionPercent;
 			PlantSim::FQuality Quality;
 		};
+		struct FGearFields
+		{
+			float Condition;
+			float LifeScale;
+			bool bStuckOn;
+			float Finish;
+			int LastUsedDay;
+		};
 	}
 
 	static_assert(sizeof(PlantSim::FQuality) == sizeof(FQualityFields), "PlantSim::FQuality changed: save its new field in ProductSaveSections.cpp.");
 	static_assert(sizeof(CraftSim::FBag) == sizeof(FBagFields), "CraftSim::FBag changed: save its new field in ProductSaveSections.cpp.");
+	static_assert(sizeof(GearSim::FGear) == sizeof(FGearFields), "GearSim::FGear changed: save its new field in ProductSaveSections.cpp.");
 	static_assert(sizeof(CraftSim::FPan) == sizeof(float), "CraftSim::FPan changed: save its new field in ProductSaveSections.cpp.");
 	static_assert(sizeof(CraftSim::FRandom) == sizeof(std::uint32_t), "CraftSim::FRandom changed: save its new field in ProductSaveSections.cpp.");
 
@@ -109,10 +118,21 @@ namespace SaveSim
 			constexpr std::uint16_t WeightGrams = 11;
 		}
 
+		// Inside a piece of gear.
+		namespace GearField
+		{
+			constexpr std::uint16_t Condition = 1;
+			constexpr std::uint16_t LifeScale = 2;
+			constexpr std::uint16_t StuckOn = 3;
+			constexpr std::uint16_t Finish = 4;
+			constexpr std::uint16_t LastUsedDay = 5;
+		}
+
 		namespace ScaleField
 		{
 			constexpr std::uint16_t PanTrueGrams = 1;
 			constexpr std::uint16_t RandomState = 2;
+			constexpr std::uint16_t Gear = 3; // only once it isn't as good as new
 		}
 
 		bool IsGrams(float Value)
@@ -243,6 +263,38 @@ namespace SaveSim
 		return true;
 	}
 
+	// ---- A piece of gear ----
+
+	void WriteGear(FFieldWriter& Out, const GearSim::FGear& Gear)
+	{
+		using namespace GearField;
+		Out.WriteFloat(Condition, Gear.Condition);
+		Out.WriteFloat(LifeScale, Gear.LifeScale);
+		Out.WriteBool(StuckOn, Gear.bStuckOn);
+		Out.WriteFloat(Finish, Gear.Finish);
+		Out.WriteInt32(LastUsedDay, Gear.LastUsedDay);
+	}
+
+	bool ReadGear(const FFieldReader& In, GearSim::FGear& Out, std::string& OutProblem)
+	{
+		using namespace GearField;
+		GearSim::FGear Gear;
+		In.ReadFloat(Condition, Gear.Condition);
+		In.ReadFloat(LifeScale, Gear.LifeScale);
+		In.ReadBool(StuckOn, Gear.bStuckOn);
+		In.ReadFloat(Finish, Gear.Finish);
+		In.ReadInt32(LastUsedDay, Gear.LastUsedDay);
+		const bool bOk = In.IsValid() && Gear.Condition >= 0.f && Gear.Condition <= 1.f && Gear.LifeScale > 0.f && Gear.LifeScale <= Limits::HighestShare
+			&& Gear.Finish >= 0.f && Gear.Finish <= 1.f && Limits::IsDay(Gear.LastUsedDay);
+		if (!bOk)
+		{
+			OutProblem = "A piece of gear in the save is damaged.";
+			return false;
+		}
+		Out = Gear;
+		return true;
+	}
+
 	// ---- Product ----
 
 	FSection WriteProduct(const FProductSave& Product)
@@ -348,6 +400,12 @@ namespace SaveSim
 		FFieldWriter Out;
 		Out.WriteFloat(ScaleField::PanTrueGrams, Scale.Pan.TrueGrams);
 		Out.WriteUInt64(ScaleField::RandomState, Scale.Random.State);
+		if (Scale.Gear != GearSim::FGear{})
+		{
+			FFieldWriter Gear;
+			WriteGear(Gear, Scale.Gear);
+			Out.WriteObject(ScaleField::Gear, Gear);
+		}
 		return FinishSection(ScaleVersion, Out);
 	}
 
@@ -360,7 +418,7 @@ namespace SaveSim
 		}
 		FScaleSave Scale;
 		std::uint64_t State = Scale.Random.State;
-		// Every save has both.
+		// Every save has both of these.
 		if (!In.ReadFloat(ScaleField::PanTrueGrams, Scale.Pan.TrueGrams) || !In.ReadUInt64(ScaleField::RandomState, State)
 			|| !IsGrams(Scale.Pan.TrueGrams) || State > 0xFFFFFFFFull)
 		{
@@ -368,6 +426,11 @@ namespace SaveSim
 			return false;
 		}
 		Scale.Random.State = static_cast<std::uint32_t>(State);
+		FFieldReader Gear;
+		if (In.ReadObject(ScaleField::Gear, Gear) && !ReadGear(Gear, Scale.Gear, OutProblem))
+		{
+			return false;
+		}
 		Out = Scale;
 		return true;
 	}

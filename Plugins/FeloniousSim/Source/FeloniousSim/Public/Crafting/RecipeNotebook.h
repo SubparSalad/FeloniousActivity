@@ -57,7 +57,9 @@ namespace CraftSim
 	const FNote* FindNote(const FNotebook& Book, const char* Recipe);
 
 	// A craft is over: writes it down, a ruined one too. One by hand moves the best and the usual,
-	// and may count toward mastering the recipe. One from the notes is only counted.
+	// and may count toward mastering the recipe. One from the notes is only counted. The player writes
+	// what they saw, so for a bag pass how it would have gone at FBag::ShownGrams: a scale that has
+	// drifted (GearSim::ScaleDrift) fools the notes too.
 	void WriteDown(FNotebook& Book, const FRules& Rules, const char* Recipe, const FCraftResult& Result);
 
 	// How many more good ones by hand until this recipe is mastered. 0 once it is, for as long as they
@@ -73,9 +75,10 @@ namespace CraftSim
 	// usual, and lower still when the hands are shakier or the tool is worse than they usually are.
 	// The inputs, the minutes and the waste are the same as by hand, nothing is ever overdone, and it
 	// is no practice. For a recipe that weighs to an order, the value of its Weight step is the grams
-	// to seal in the bag: a touch heavy, and never more than there is. Call CheckCanRepeat first.
+	// to seal in the bag: a touch heavy, less what the scale has drifted, and never more than there is.
+	// Call CheckCanRepeat first.
 	FCraftResult CraftFromNotes(const FNotebook& Book, const FRules& Rules, const char* Name, const FRecipe& Recipe,
-		const FCrafter& Crafter, const FCraftContext& Context, float ToolShare = 1.f);
+		const FCrafter& Crafter, const FCraftContext& Context, float ToolShare = 1.f, float ScaleDriftGrams = 0.f);
 
 	// One recipe's page, as it reads right now.
 	struct FPage
