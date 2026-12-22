@@ -260,6 +260,17 @@ unreal = []
 weeks = "When a tester gets the first build"
 guide = "docs/guides/making-a-build.md"
 
+[[system]]
+name = "Tests inside Unreal"
+about = "One command that checks the imported tables, the pot and the save inside Unreal, and says what broke."
+stage = "1"
+version = 1
+design = ["docs/guides/tests-in-unreal.md"]
+numbers = ["Tools/test-unreal.sh"]
+unreal = []
+weeks = "Switched on in build week 1"
+guide = "docs/guides/tests-in-unreal.md"
+
 # ------------------------------------------------------- Version 2, stage 2
 
 [[system]]

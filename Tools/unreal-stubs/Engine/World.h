@@ -20,5 +20,6 @@ public:
 	T* GetGameInstance() const;
 	virtual UWorld* GetWorld() const override;
 	bool IsGameWorld() const;
+	const FString GetMapName() const;
 	double GetTimeSeconds() const;
 };

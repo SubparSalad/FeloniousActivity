@@ -15,7 +15,8 @@ PC with the engine on it. This catches the common mistakes before that:
      the plugin uses (Tools/unreal-stubs/), with the compiler version, the standard
      library and the strictness of Unreal 5.9 on Linux. Unreal's macros are in place
      for the plain model files too, because Unreal builds those the same way. It also
-     finds functions that are declared and used but never written.
+     finds functions that are declared and used but never written, and ones a module
+     calls that another module keeps to itself.
 
 The row structs in Data/row-structs.md, which are pasted into the game later, get the
 same checks.
@@ -634,6 +635,7 @@ class Checker:
                 name = module.get("Name", "")
                 if self.modules.get(name, Path()) != descriptor.parent / "Source" / name:
                     self.problem(shown, 0, f"lists the module {name}, but Source/{name}/{name}.Build.cs isn't there.")
+        shared = {source.include: source.module for source in [*self.headers, *self.others]}     # header -> which of our modules has it
         for name, folder in self.modules.items():
             build = folder / f"{name}.Build.cs"
             shown = build.relative_to(self.root).as_posix()
@@ -645,11 +647,14 @@ class Checker:
             if code and len(starts) != 1:
                 self.problem(shown, 0, f"exactly one .cpp must say IMPLEMENT_MODULE(..., {name}); {len(starts)} do.")
             listed = set(re.findall(r'"(\w+)"', rules))
+            own = {source.include for source in [*self.headers, *self.others] if source.module == name}
             missing = defaultdict(list)
             for source in [*self.headers, *self.others]:
                 if source.module != name:
                     continue
                 for include, line in source.includes:
+                    if include not in own and shared.get(include, name) not in listed | {name}:
+                        missing[shared[include]].append(f"{source.shown}:{line} includes {include}")
                     stub = self.stubs() / include
                     if stub.exists():
                         home = re.search(r"^// Module: (\w+)", stub.read_text(encoding="utf-8"), re.M)
@@ -806,7 +811,9 @@ class Compiler:
         with ThreadPoolExecutor(max_workers=os.cpu_count() or 2) as pool:
             objects = list(pool.map(self.compile, jobs))
         if only is None and all(objects):
-            self.check_written([each for job, each in zip(jobs, objects) if job[0] in checker.modules])
+            built = [(job[0], each) for job, each in zip(jobs, objects) if job[0] in checker.modules]
+            self.check_written([each for _, each in built])
+            self.check_shared(built)
         return len(jobs)
 
     def compile(self, job):
@@ -852,12 +859,41 @@ class Compiler:
             if owner_of(name) in ours:
                 self.checker.problems.append(f"{name} is used (by {', '.join(sorted(wanted[name]))}) but no .cpp contains it. Unreal's linker would say \"undefined symbol\".")
 
+    def check_shared(self, built):
+        """Finds functions one module calls in another that the other keeps to itself. In the editor
+        every module is a library of its own, and only what is marked with ..._API can be reached."""
+        readelf = shutil.which("readelf") or shutil.which("llvm-readelf-20") or shutil.which("llvm-readelf")
+        if not readelf:
+            print("  - Skipped: whether one module calls what another keeps to itself. It needs readelf (sudo pacman -S binutils).")
+            return
+        wanted, kept = defaultdict(set), defaultdict(set)     # name -> the (module, file) pairs that call it; the modules that keep it
+        there = defaultdict(set)                              # module -> every name it holds itself
+        for module, each in built:
+            listing = subprocess.run([readelf, "-sW", str(each)], capture_output=True, text=True).stdout
+            for seen, place, name in re.findall(r"^\s*\d+: \S+\s+\S+\s+\S+\s+(?:GLOBAL|WEAK)\s+(\w+)\s+(\w+)\s+(\S+)$", listing, re.M):
+                if place == "UND":
+                    wanted[name].add((module, each.name.rsplit("-", 1)[0]))
+                else:
+                    there[module].add(name)
+                    if seen == "HIDDEN":
+                        kept[name].add(module)
+        for name in sorted(set(wanted) & set(kept)):
+            files = sorted(file for module, file in wanted[name] if name not in there[module])
+            if files:
+                filt = shutil.which("c++filt") or shutil.which("llvm-cxxfilt")
+                shown = subprocess.run([filt, name], capture_output=True, text=True).stdout.strip() if filt else name
+                owner = sorted(kept[name])[0]
+                self.checker.problems.append(f"{shown} is used by {', '.join(files)}, but {owner} keeps it to itself. Unreal's linker would say \"undefined symbol\". "
+                                             f"Put {owner.upper()}_API in front of it, or use something that already has it.")
+
 
 # ---- Planted mistakes ----
 
 SIM = "Plugins/FeloniousSim/Source/FeloniousSim"
+TESTS = "Plugins/FeloniousSim/Source/FeloniousSimTests"
 NEVER_WRITTEN = "no .cpp contains it"
-# (what the mistake is, the file, the text to change, what to change it to, words the report must contain)
+KEPT_PRIVATE = "keeps it to itself"
+# (what the mistake is, the file (in SIM unless it says otherwise), the text to change, what to change it to, words the report must contain)
 PLANTED = [
     ("the generated.h include left out", "Public/Heat/HeatDataRows.h", '#include "HeatDataRows.generated.h"\n', "", "must include \"HeatDataRows.generated.h\""),
     ("an include below the generated.h", "Public/Growing/ProductBatchComponent.h", '#include "ProductBatchComponent.generated.h"\n', '#include "ProductBatchComponent.generated.h"\n#include "Engine/World.h"\n', "must be the last #include"),
@@ -880,7 +916,8 @@ PLANTED = [
     ("a struct value with no starting value", "Public/Heat/HeatDataRows.h", "float HeatAdded = 0.f;", "float HeatAdded;", "give it a starting value"),
     ("using namespace beside Unreal", "Private/Heat/HeatDataRows.cpp", "\tconst int32 ProblemsBefore", "\tusing namespace HeatSim;\n\tconst int32 ProblemsBefore", "reference is ambiguous"),
     ("a module missing from the Build.cs", "FeloniousSim.Build.cs", '"NetCore",', "", 'add "NetCore"'),
-    ("the wrong header first", "Private/Saving/SaveGameSubsystem.cpp", '#include "Saving/SaveGameSubsystem.h"\n\n#include "Engine/Engine.h"\n', '#include "Engine/Engine.h"\n#include "Saving/SaveGameSubsystem.h"\n', "must be the file's own header"),
+    ("one of our own modules missing from the Build.cs", f"{TESTS}/FeloniousSimTests.Build.cs", '\t\t\t"FeloniousSim",\n', "", 'add "FeloniousSim"'),
+    ("the wrong header first", "Private/Saving/SaveGameSubsystem.cpp", '#include "Saving/SaveGameSubsystem.h"\n\n#include "CoreGlobals.h"\n', '#include "CoreGlobals.h"\n#include "Saving/SaveGameSubsystem.h"\n', "must be the file's own header"),
     # From here on only the compiler can tell.
     ("an FString printed without its star", "Private/Growing/PlantGrowthComponent.cpp", 'TEXT("%s: %s"), *GetPathNameSafe(this), *Message)', 'TEXT("%s: %s"), *GetPathNameSafe(this), Message)', "put_a_star_before_an_FString"),
     ("a 64-bit number printed with %d", "Private/Economy/EconomyComponent.cpp", "EconomySim::DayOf(Memory.Minute), UTF8", "Memory.Minute, UTF8", "use_lld_for_int64"),
@@ -890,8 +927,9 @@ PLANTED = [
     ("two number types in FMath::Max", "Private/Economy/EconomyComponent.cpp", "FMath::Max<int64>(0, Cash)", "FMath::Max(0, Cash)", "call to 'Max' is ambiguous"),
     ("a forgotten include", "Private/Growing/PlantGrowthComponent.cpp", '#include "TimerManager.h"\n', "", "FTimerManager"),
     ("a model name that is one of Unreal's macros", "Private/Heat/HeatModel.cpp", "\tint DayOf(std::int64_t Minute)", "\tint check(int Value, int Other) { return Value + Other; }\n\tint DayOf(std::int64_t Minute)", "check"),
-    # The last one needs every file, because the function could be in any of them.
+    # The last two need every file, because the function could be in any of them.
     ("a function that was never written", "Private/Heat/HeatModel.cpp", "\tint DayOf(std::int64_t Minute)", "\tint DayOfRun(std::int64_t Minute)", NEVER_WRITTEN),
+    ("a function another module keeps to itself", f"{TESTS}/Private/Tests/TestRoom.cpp", "\t\tPlant.SetLamp(Lamp, 80.f, true);", "\t\tif (PlantSim::IsUsableLamp(PlantSim::FLamp(), 80.f)) { Plant.SetLamp(Lamp, 80.f, true); }", KEPT_PRIVATE),
 ]
 
 
@@ -904,12 +942,13 @@ def self_test():
             for part in ["Plugins/FeloniousSim/Source", "Tools/unreal-stubs"]:
                 shutil.copytree(ROOT / part, copy / part)
             shutil.copy(ROOT / "Plugins/FeloniousSim/FeloniousSim.uplugin", copy / "Plugins/FeloniousSim/FeloniousSim.uplugin")
-            path = copy / SIM / name
+            name = name if name.startswith("Plugins/") else f"{SIM}/{name}"
+            path = copy / name
             text = path.read_text(encoding="utf-8")
             if old not in text:
                 return f"Planting \"{what}\" needs this text in {name}, which has changed: {old.strip()[:70]}"
             path.write_text(text.replace(old, new, 1), encoding="utf-8")
-            only = None if expected == NEVER_WRITTEN else {f"{SIM}/{name}"}
+            only = None if expected in (NEVER_WRITTEN, KEPT_PRIVATE) else {name}
             problems = check(copy, Path(folder) / f"work{number}", only)
             if any(expected in problem for problem in problems):
                 return None
