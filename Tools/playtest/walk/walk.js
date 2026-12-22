@@ -318,7 +318,7 @@ export function momentsOf(data) {
         start(step, 'did', 'Cut the plant', [`${grams(said.grams)}. It was ${STAGE_WORDS[potIn(before, said.pot).stage] ?? 'in the pot'}.`, `${percent(said.clean)} of the trimming was clean.`]);
         return;
       case 'Grow.Plant.StageChanged':
-        news(step, STAGE_NEWS[said.stage] ?? `The plant is now ${said.stage}`, [], said.stage === 'dead' ? ['lost'] : []);
+        news(step, STAGE_NEWS[said.stage] ?? 'The plant changed', [], said.stage === 'dead' ? ['lost'] : []);
         return;
       case 'Teach.Nudge.Played': {
         const summary = /^Summary_([A-Za-z]+)/.exec(said.nudge ?? '')?.[1];
@@ -327,7 +327,7 @@ export function momentsOf(data) {
           news(step, `The day's summary said: ${words}`);
           return;
         }
-        const [words, stuck] = Object.hasOwn(HINTS, said.nudge) ? HINTS[said.nudge] : [`something: ${said.nudge}`, true];
+        const [words, stuck] = Object.hasOwn(HINTS, said.nudge ?? '') ? HINTS[said.nudge] : [`something${said.nudge ? `: ${said.nudge}` : ''}`, true];
         news(step, `The game hinted ${words}`, [], stuck ? ['hint'] : []);
         return;
       }
