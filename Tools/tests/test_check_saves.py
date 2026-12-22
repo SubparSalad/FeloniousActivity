@@ -41,6 +41,9 @@ namespace BrickSim
 
 		bool IsFull() const { return Cash > 0; }
 		FCents Half() const;
+		bool operator<(const FBrick& Other) const { return Cash < Other.Cash; }
+		bool operator==(const FBrick&) const = default;
+		int Stamp = 0;
 	};
 
 	struct FPile : FBrick
@@ -59,7 +62,7 @@ namespace BrickSim
 '''
 LISTS = '''
 SAVE_FIELDS(BrickSim::FBrick, Cash, Finish, Weight,
-	Steps, Labels)
+	Steps, Labels, Stamp)
 SAVE_FIELDS(BrickSim::FPile, Bricks)
 NOT_SAVED(BrickSim::Deep::FInner, FromTables) // a table row
 '''
@@ -91,7 +94,7 @@ class TheRealGame(unittest.TestCase):
 class ReadingAHeader(unittest.TestCase):
     def test_finds_each_struct_with_its_values_in_order(self):
         self.assertEqual(check_saves.structs_in(HEADER), {
-            "BrickSim::FBrick": ["Cash", "Finish", "Weight", "Steps", "Labels"],
+            "BrickSim::FBrick": ["Cash", "Finish", "Weight", "Steps", "Labels", "Stamp"],
             "BrickSim::FPile": ["Bricks"],
             "BrickSim::Deep::FInner": ["Number"],
         })

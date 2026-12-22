@@ -48,6 +48,8 @@ def names_in(declaration):
     declaration = declaration.strip()
     if not declaration or re.match(r"(using|static|friend|template|struct|enum|class|union|typedef|static_assert)\b", declaration):
         return []
+    if re.search(r"\boperator\b", declaration):  # a comparison, whose own = isn't a value's
+        return []
     parts, depth = [""], 0
     for letter in declaration:
         depth += (letter in "<([{") - (letter in ">)]}")
@@ -88,7 +90,7 @@ def structs_in(code):
             before = held.pop()
             if closed:
                 statement = "struct" if closed[0] == "struct" else ""
-            elif "(" in before.partition("=")[0]:
+            elif "(" in before.partition("=")[0] or re.search(r"\boperator\b", before):
                 statement = ""  # the end of a function
             else:
                 statement = before + "{}"
