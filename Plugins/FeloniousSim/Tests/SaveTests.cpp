@@ -685,6 +685,131 @@ SIM_TEST("a save from a newer version of the game is refused and left untouched"
 	FSection Future = WritePlant(FPlantSave{});
 	Future.Version = PlantVersion + 1;
 	EXPECT_TRUE(!ReadPlant(Future, Pot, Problem) && !Problem.empty(), "the plant reader refuses a newer plant too");
+
+	// Only the .next file is newer (a newer build stopped while tidying up). The save is
+	// still refused, and the older snapshot beside it is not handed to the game in its place.
+	FMemoryStorage Disk3;
+	{
+		FSaveStore Store(Disk3, "Run");
+		Store.Load();
+		Store.Put(2, "", MakeSection(1, "minute 420"));
+		Store.Compact();
+	}
+	Disk3.Files["Run.fasave.next"] = Snapshot;
+	FilesBefore = Disk3.Files;
+	{
+		FSaveStore Store(Disk3, "Run");
+		const FLoadReport Report = Store.Load(&CheckVersions);
+		EXPECT_TRUE(!Report.bLoaded && Report.Problem.find("newer version") != std::string::npos, "a newer .next file is refused: " + Report.Problem);
+		EXPECT_TRUE(Store.All().empty() && !Store.CanWrite(), "and the older snapshot is not handed to the game instead: " + Describe(Store.All()));
+	}
+	EXPECT_TRUE(Disk3.Files == FilesBefore, "the files are untouched");
+}
+
+SIM_TEST("a save that is there but can't be read right now is never taken for a new game or written over")
+{
+	// A virus scan or a cloud-sync program can hold a file for a moment, and a disk can fail
+	// to read one. The file is still the save. Only a file that isn't there means "no save yet".
+	FMemoryStorage Disk;
+	FSections Expected;
+	std::uint64_t LastSequence = 0;
+	{
+		FSaveStore Store(Disk, "Run");
+		Store.Load();
+		Store.Put(10, "Pot1", MakeSection(1, "seedling"));
+		Store.Put(30, "", MakeSection(1, "cash 60"));
+		Store.Compact(); // backup: empty; snapshot: seedling, 60
+		Store.Put(10, "Pot1", MakeSection(1, "flowering"));
+		Store.Compact(); // backup: seedling, 60; snapshot: flowering, 60
+		Store.Put(30, "", MakeSection(1, "cash 95")); // journal
+		Expected = Store.All();
+		LastSequence = Store.LastSequence();
+	}
+	// A crash while tidying up leaves the newest snapshot in the .next file.
+	Disk.Files["Run.fasave.next"] = EncodeSnapshot(Expected, LastSequence);
+	const auto FilesBefore = Disk.Files;
+
+	const std::vector<std::set<std::string>> Cases = {
+		{ "Run.fasave", "Run.fajournal", "Run.fasave.backup", "Run.fasave.next" }, // the whole folder
+		{ "Run.fasave" },      // the backup is older: falling back to it would lose days
+		{ "Run.fajournal" },   // the journal holds everything since the last tidy-up
+		{ "Run.fasave.next" }, // may be the newest snapshot there is
+	};
+	for (const std::set<std::string>& Locked : Cases)
+	{
+		const std::string Which = Locked.size() > 1 ? std::string("every file") : *Locked.begin();
+		Disk.Locked = Locked;
+		FSaveStore Store(Disk, "Run");
+		const FLoadReport Report = Store.Load(&CheckVersions);
+		EXPECT_TRUE(Report.bFoundSave && !Report.bLoaded && !Report.Problem.empty(),
+			"with " + Which + " unreadable the save is refused, not started again from nothing: " + Report.Problem);
+		EXPECT_TRUE(!Store.CanWrite() && !Store.Put(30, "", MakeSection(1, "cash 0")) && !Store.Compact(),
+			"with " + Which + " unreadable nothing can be written");
+		EXPECT_TRUE(Store.All().empty(), "with " + Which + " unreadable no half-loaded save is handed to the game: " + Describe(Store.All()));
+		EXPECT_TRUE(Disk.Files == FilesBefore, "with " + Which + " unreadable every file is left exactly as it was");
+	}
+
+	// Once the files can be read again, the whole save is there.
+	Disk.Locked.clear();
+	FLoadReport Report;
+	const FSections Loaded = Reopen(Disk, &Report);
+	EXPECT_TRUE(Report.bLoaded && Report.Problem.empty() && Loaded == Expected,
+		"the save loads whole once it can be read: " + Describe(Loaded) + " should be " + Describe(Expected));
+}
+
+SIM_TEST("an unreadable backup doesn't stop a good save from loading, but is never taken for no backup at all")
+{
+	FMemoryStorage Disk;
+	FSections Expected;
+	{
+		FSaveStore Store(Disk, "Run");
+		Store.Load();
+		Store.Put(30, "", MakeSection(1, "cash 60"));
+		Store.Compact();
+		Store.Put(30, "", MakeSection(1, "cash 95"));
+		Store.Compact(); // backup: 60; snapshot: 95
+		Store.Put(10, "Pot1", MakeSection(1, "seedling")); // journal
+		Expected = Store.All();
+	}
+
+	// The snapshot and the journal are good and newer than any backup, so the save loads.
+	{
+		FMemoryStorage Restarted;
+		Restarted.Files = Disk.Files;
+		Restarted.Locked = { "Run.fasave.backup" };
+		FSaveStore Store(Restarted, "Run");
+		const FLoadReport Report = Store.Load(&CheckVersions);
+		EXPECT_TRUE(Report.bLoaded && Report.Problem.empty() && Store.All() == Expected, "the save loads from its good snapshot and journal: " + Report.Problem);
+		bool bSaid = false;
+		for (const std::string& Note : Report.Notes)
+		{
+			bSaid = bSaid || Note.find("Run.fasave.backup") != std::string::npos;
+		}
+		EXPECT_TRUE(bSaid, "and the log says the backup couldn't be read");
+	}
+
+	// The snapshot is damaged and the backup can't be read: the backup may be the only good
+	// copy, so the save is refused and nothing is touched.
+	Disk.Files["Run.fasave"][12] ^= 0x01;
+	const auto DamagedBefore = Disk.Files;
+	Disk.Locked = { "Run.fasave.backup" };
+	{
+		FSaveStore Store(Disk, "Run");
+		const FLoadReport Report = Store.Load(&CheckVersions);
+		EXPECT_TRUE(Report.bFoundSave && !Report.bLoaded && !Report.Problem.empty() && !Store.CanWrite(), "a damaged snapshot with an unreadable backup is refused: " + Report.Problem);
+		EXPECT_TRUE(Disk.Files == DamagedBefore, "and every file is left exactly as it was");
+	}
+
+	// No snapshot at all beside an unreadable backup is not a first start either.
+	Disk.Files.erase("Run.fasave");
+	Disk.Files.erase("Run.fajournal");
+	const auto AloneBefore = Disk.Files;
+	{
+		FSaveStore Store(Disk, "Run");
+		const FLoadReport Report = Store.Load(&CheckVersions);
+		EXPECT_TRUE(Report.bFoundSave && !Report.bLoaded && !Report.Problem.empty() && !Store.CanWrite(), "an unreadable backup alone is refused, not started again from nothing: " + Report.Problem);
+		EXPECT_TRUE(Disk.Files == AloneBefore, "and it is left exactly as it was");
+	}
 }
 
 SIM_TEST("sections this version doesn't know are kept through loads and compactions")
