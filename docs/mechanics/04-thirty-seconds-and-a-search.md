@@ -36,7 +36,7 @@ Afterwards the day summary shows his path: closet, mattress, shelf. Next time yo
 
 **Thirty seconds.** Every move costs time: picking up a small item and putting it in a spot takes 2 to 3 seconds, opening and closing the floorboard 7, and moving the potted plant 8 or more, so it almost never moves. Practice makes you faster (the panic drill, 271 in the 500-idea list), up to a limit.
 
-**Cash takes space.** A banknote is about 1.1 cm³, so $1,000 in twenties is about 60 ml and fits anywhere, while $20,000 in twenties is over a liter. That is the economy design's rule from the player's side: the jar is fine in week one, and the floorboard fills up once there are pounds to hide. It has room for about 14 ounces, or $66,000 in twenties.
+**Cash takes space.** A banknote is about 1.1 cm³, so $1,000 in twenties is about 60 ml of paper. Loose, it takes about twice that: $1,000 still fits anywhere, while $20,000 is over two liters. That is the economy design's rule from the player's side: the jar is fine in week one, and the floorboard fills up once there are pounds to hide. It has room for about 14 ounces, or $33,000 in loose twenties. From version 3 you can band cash into [bricks](../../Plugins/FeloniousSim/README.md#how-cash-bricks-work-in-short), and neat ones take half the room.
 
 **Three kinds of visit:**
 

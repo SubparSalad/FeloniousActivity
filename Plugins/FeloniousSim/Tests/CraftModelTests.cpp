@@ -531,6 +531,35 @@ SIM_TEST("the pan can't hold more than the batch has, and sealing an empty pan m
 	EXPECT_NEAR(TakeFromPan(Empty, Rules, EGrab::Pinch, Random), 0.f, 1e-6, "nothing comes off an empty pan");
 }
 
+SIM_TEST("buds still wet from the harvest can't be bagged: they weigh four times as much, and the water isn't for sale")
+{
+	const PlantSim::FRules& Plant = Plants().RulesRow("Demo");
+	const FStep& Weigh = RecipeRow("Bag_Zip").Steps[0];
+	const float Eighth = OrderGrams("Eighth");
+	PlantSim::FBatch Batch = GrowAndCut("ShortNotice", "Demo", 0.8f);
+	const float Fresh = PlantSim::WeightGrams(Batch);
+
+	int Hours = 0;
+	for (; Hours < 60 * PlantSim::HoursPerDay && !PlantSim::GradeBatch(Batch, Plant).bReadyToSell; ++Hours)
+	{
+		const float Before = PlantSim::WeightGrams(Batch);
+		FPan Pan;
+		Pan.TrueGrams = Eighth;
+		FBag Bag;
+		EXPECT_TRUE(!SealBag(Pan, Batch, Plant, Weigh, Eighth, 0.1f, 20.f, Bag), "too wet to bag after " + std::to_string(Hours) + " hours");
+		EXPECT_TRUE(PlantSim::WeightGrams(Batch) == Before && Pan.TrueGrams == Eighth && Bag.TrueGrams == 0.f, "and nothing moved");
+		PlantSim::AdvanceBatchGameHour(Batch, Plant, 1.f);
+	}
+	EXPECT_GT(Hours, 0, "the full demo's buds come off the plant wet");
+	EXPECT_LT(PlantSim::WeightGrams(Batch), 0.35f * Fresh, "most of what was cut was water");
+
+	FPan Pan;
+	Pan.TrueGrams = Eighth;
+	FBag Bag;
+	EXPECT_TRUE(SealBag(Pan, Batch, Plant, Weigh, Eighth, 0.1f, 20.f, Bag), "dry enough to sell is dry enough to bag");
+	EXPECT_NEAR(Bag.TrueGrams, Eighth, 1e-3, "a full bag");
+}
+
 SIM_TEST("taking buds off the pan makes it lighter by exactly what came off, down to an empty pan")
 {
 	const FRules& Rules = RulesRow("VersionOne");

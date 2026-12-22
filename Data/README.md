@@ -8,13 +8,13 @@ The C++ row structs that Unreal needs to read these files, with a one-line meani
 
 | File | What it holds | Rows in version one | Rows later |
 | --- | --- | --- | --- |
-| [Core/DT_GameRules.csv](Core/DT_GameRules.csv) | Whole-game numbers: day length, starting cash, the starter strain, your price limits and starting price, when order texts and knocks come, how long a customer waits at the door, eviction. One row per preset. | `VersionOne` | `FullDemo` |
-| [Crafting/DT_Recipes.csv](Crafting/DT_Recipes.csv) | What you can make: inputs, output, the station and tool it needs, how long it takes and how much practice it gives. | Trim by hand, Bag it | Floorboard stash and aging it (v2), smell-proof bags and cleaning the scissors (v4), noodles, window foil, a fan box and four repairs (v5) |
-| [Crafting/DT_RecipeSteps.csv](Crafting/DT_RecipeSteps.csv) | Each recipe's hands-on steps: the number you aim for, how close counts as perfect, and what happens if you overdo it. | 2 steps | 17 more (v2 to v5) |
-| [Crafting/DT_RecipeLearning.csv](Crafting/DT_RecipeLearning.csv) | How each recipe is learned: known from the start, found in the room, or taught by somebody. | The two recipes, known from the start | The floorboard stash and how to age it, both from the creaky board (v2), smell-proof bags from the Plumber (v4), the rest known when they arrive (v4, v5) |
-| [Crafting/DT_CraftItems.csv](Crafting/DT_CraftItems.csv) | Things recipes use and make that aren't gear: buds, baggies, sealed bags, trim. | 4 items | 7 more (v2 to v5) |
+| [Core/DT_GameRules.csv](Core/DT_GameRules.csv) | Whole-game numbers: day length, starting cash, the starter strain, your price limits and starting price, when order texts and knocks come, how long a customer waits at the door, eviction. One row per preset. | `VersionOne` | `FullDemo`, `FullGame` |
+| [Crafting/DT_Recipes.csv](Crafting/DT_Recipes.csv) | What you can make: inputs, output, the station and tool it needs, how long it takes and how much practice it gives. | Trim by hand, Bag it | Floorboard stash and aging it (v2), cash bricks (v3), smell-proof bags, cleaning the scissors and calibrating two scales (v4), noodles, window foil, a fan box and four repairs (v5) |
+| [Crafting/DT_RecipeSteps.csv](Crafting/DT_RecipeSteps.csv) | Each recipe's hands-on steps: the number you aim for, how close counts as perfect, and what happens if you overdo it. | 2 steps | 20 more (v2 to v5) |
+| [Crafting/DT_RecipeLearning.csv](Crafting/DT_RecipeLearning.csv) | How each recipe is learned: known from the start, found in the room, or taught by somebody. | The two recipes, known from the start | The floorboard stash and how to age it, both from the creaky board (v2), smell-proof bags from the Plumber (v4), the rest known when they arrive (v3 to v5) |
+| [Crafting/DT_CraftItems.csv](Crafting/DT_CraftItems.csv) | Things recipes use and make that aren't gear: buds, baggies, sealed bags, trim. | 4 items | 10 more (v2 to v5) |
 | [Crafting/DT_CraftRules.csv](Crafting/DT_CraftRules.csv) | Handful, pinch and crumb sizes on the scale, and what each skill level does for crafting. One row per preset, named by `DT_GameRules`. | `VersionOne` | `Demo`, `Standard` |
-| [Crafting/DT_StashRules.csv](Crafting/DT_StashRules.csv) | How much room product and cash take up in a hiding spot you built, and how long it looks new. The spot itself, with its size, its smell cut and how well it hides, is its row in `DT_Equipment`. One row, `Demo`. | not used | `Demo` (v2) |
+| [Crafting/DT_StashRules.csv](Crafting/DT_StashRules.csv) | How much room product and loose cash take up in a hiding spot you built, and how long it looks new. The spot itself, with its size, its smell cut and how well it hides, is its row in `DT_Equipment`. One row, `Demo`. | not used | `Demo` (v2) |
 | [Progression/DT_SkillRules.csv](Progression/DT_SkillRules.csv) | How every skill grows: the XP curve, repeats that count less, the self-taught cap, lessons, rust and practice inside. One row per preset, named by `DT_GameRules`. | `VersionOne` (no growth) | `Demo`, `Standard`, `Arcade`, `Hardcore` |
 | [Economy/DT_Customers.csv](Economy/DT_Customers.csv) | Who buys: name, age, job, usual order, what they pay, how far they haggle and how likely they walk if you hold your price, how much a light bag bothers them, budget and payday. | Lenny, Kai, Nadia | Undercover (v2), Stranger and Referral (v3) |
 | [Economy/DT_PackageSizes.csv](Economy/DT_PackageSizes.csv) | Bag sizes customers order, with the going street price of each. | Gram, Eighth, Quarter | Half (v2), Ounce (v4) |
@@ -23,11 +23,12 @@ The C++ row structs that Unreal needs to read these files, with a one-line meani
 | [Economy/DT_Bills.csv](Economy/DT_Bills.csv) | Bills on a schedule. | Rent | Electricity (v2) |
 | [Economy/DT_TrustEvents.csv](Economy/DT_TrustEvents.csv) | What regulars remember: how each thing you do changes their trust and word of mouth, how fast the memory fades, and which lines it colors while it's vivid. Row names are the memory's name in the code. | none | 16 memories (v3) |
 | [Economy/DT_TrustRules.csv](Economy/DT_TrustRules.csv) | How regulars remember, and what trust changes: how many memories they keep, when a memory colors a line, what counts as on time, how trust moves orders, prices, walk-outs, tips, referrals and credit, and how far from a regular's starting trust their lines turn wary or loyal. One row, `Demo`. Memory is off until its version. | not used | `Demo` (v3) |
-| [Growing/DT_Equipment.csv](Growing/DT_Equipment.csv) | Every item of gear: the starter kit, room items and upgrades, with price, power, noise, light and smell numbers. Crafting stations and tools are rows here too. | 10 starter items | 7 in v2, 18 in v4, 6 in v5 |
+| [Economy/DT_CashRules.csv](Economy/DT_CashRules.csv) | Cash banded into bricks: how much room a brick takes, and how long it takes to count cash by hand, loose and in bricks. How much goes into a brick is the `Band_Cash` recipe. One row, `Demo`. | not used | `Demo` (v3) |
+| [Growing/DT_Equipment.csv](Growing/DT_Equipment.csv) | Every item of gear: the starter kit, room items and upgrades, with price, power, noise, light and smell numbers. Crafting stations and tools are rows here too. | 10 starter items | 7 in v2, 1 in v3, 19 in v4, 6 in v5 |
 | [Growing/DT_GrowRoomRules.csv](Growing/DT_GrowRoomRules.csv) | The air in the closet (heat, damp, how still it is), the soil's pH, and when a batch counts as bad. One row per `DT_PlantRules` row, with the same name. | `VersionOne` (no air, no problems) | `Demo`, `Standard` (v4) |
 | [Growing/DT_GrowProblems.csv](Growing/DT_GrowProblems.csv) | The nine things that go wrong with a plant: the shape you see, what brings it on, how fast it grows and fades, and what it costs. | none | 9 problems (v4) |
 | [Growing/DT_GrowRemedies.csv](Growing/DT_GrowRemedies.csv) | What the player can do about them, and the item each uses up. | none | 7 remedies (v4) |
-| [Growing/DT_GearWear.csv](Growing/DT_GearWear.csv) | How long gear lasts, how it quits, what you notice first and how good a home repair can be. One row per piece of gear that wears. | None: nothing wears out | The trim scissors (v4). The clip fan, the filter fan, the outlet timer and the homemade fan box (v5) |
+| [Growing/DT_GearWear.csv](Growing/DT_GearWear.csv) | How long gear lasts, how it quits, what you notice first and how good a home repair can be. One row per piece of gear that wears. | None: nothing wears out | The trim scissors and both scales (v4). The clip fan, the filter fan, the outlet timer and the homemade fan box (v5) |
 | [Audio/DT_Soundscape.csv](Audio/DT_Soundscape.csv) | What music and background sound plays when: its hours, weather, heat, the place it comes from, how loud and how often. Explained in [the audio direction](../docs/audio/README.md). | 15 rows (optional, except the lamp hum) | 11 in v2, 14 in v5, 3 in v6 |
 | [Hallway/DT_HallPeople.csv](Hallway/DT_HallPeople.csv) | How each person who comes to the door moves: walking speed, their own knock, how long until they knock again, where they wait when someone else is there, and what the peephole shows. How it plays is in [the people outside the door](../docs/people-at-the-door.md). | Lenny, Kai, Nadia | 7 in v2, 2 in v3, 1 in v4 |
 | [Hallway/DT_HallRoutines.csv](Hallway/DT_HallRoutines.csv) | The neighbor's day, the landlord's rounds and the evening's patrol cars: who is where, on which days, between which hours, and from which heat level. | none | 12 (v2) |
@@ -70,6 +71,8 @@ The C++ row structs that Unreal needs to read these files, with a one-line meani
 | [Progression/DT_Backgrounds.csv](Progression/DT_Backgrounds.csv) | Character creation's starting place, family money and ties (#82 to #94). |
 | [Progression/DT_Traits.csv](Progression/DT_Traits.csv) | Perks and flaws (#207). |
 | [Progression/DT_Titles.csv](Progression/DT_Titles.csv) | Titles others see, earned from how you work (#251). |
+| [Progression/DT_TrackedStats.csv](Progression/DT_TrackedStats.csv) | The numbers the game keeps about how you play, where each one comes from in the simulation, and what's still missing ([achievements](../docs/achievements.md)). |
+| [Progression/DT_Achievements.csv](Progression/DT_Achievements.csv) | Achievements: what earns each one, over one run or all of them, and which way of playing it rewards. |
 
 **After an arrest** (stage 2 and later; design in [docs/after-the-arrest.md](../docs/after-the-arrest.md)). Nothing in the game reads these yet. Every row has a `Release`, and `python3 Tools/caught.py` plays the numbers and prints how a week on bail ends.
 
@@ -97,7 +100,8 @@ More groups of tables join this folder from other parts of the work:
 - **Story:** `Story/` holds the characters, scenes and text lines, with its own notes in `Story/README.md`. A customer's row name here (`Lenny`, `Kai`, `Nadia`, `Stranger`, `Referral`, `Undercover`) is the same as their row in `Story/DT_Characters`, and their `DisplayName`, `Age` and `Version` must match it there.
 - **Settings and captions:** `UI/` holds the settings screen as data: `DT_Settings` (one row per setting: its tab, limits, default, help line and where it's saved), `DT_SettingOptions` (the choices of each setting that has choices) and `DT_SoundCaptions` (the words shown for each sound that carries news, and what the room shows at the same moment). The design is in [Settings and accessibility](../docs/settings-and-accessibility.md). A new setting is a new row here plus one case in `Apply Setting`.
 - **Screen text:** `UI/DT_ScreenText.csv` holds the small words nobody says out loud: what a key does, why it can't right now, first-use hints, words a screen fills in ("Around 8 p.m.") and the loading tips. Each row's `Kind` says where it shows. The rules, and how long each kind may be, are in [the small words](../docs/ui/screen-text.md).
-- **World:** `World/` holds the town past the one-room demo (districts, blocks, places, property and ways to travel, first used from stage 2), with every column explained in `World/README.md`. The design and its maps are in [docs/world](../docs/world/README.md).
+- **World:** `World/` holds the town past the one-room demo (districts, blocks, places, property, ways to travel, invented brands and the words on signs, first used from stage 2), with every column explained in `World/README.md`. The design and its maps are in [docs/world](../docs/world/README.md).
+- **Radio:** `Radio/` holds what the two news stations can say and what makes them say it (demo version 5 and later), with every column explained in [Radio/README.md](Radio/README.md) and the design in [docs/audio/radio.md](../docs/audio/radio.md). The demo's radio lines are in `Story/DT_Barks`.
 - **Characters:** `Character/` holds the character creator's tables (looks, parts, colors, pronouns, voices and sliders, first used in demo versions 5 and 6), with its own notes in `Character/README.md`. Its `DT_CreatorRules` has one row per preset in `DT_GameRules`, with the same row names.
 - **Rivals:** `Rivals/` holds the rival crews, their moves and deals, and the rules for who holds a block (stage 3 and later), with every column explained in [Rivals/README.md](Rivals/README.md) and the design in [docs/rivals.md](../docs/rivals.md). Only the tools read them so far.
 - **Products:** `Products/` holds the invented product line (Update 1 and later): what each product is, who buys it and what it does to them, and how the lab makes it, with every column explained in [Products/README.md](Products/README.md) and the design in [docs/products.md](../docs/products.md). Only the tools read them so far.
@@ -107,7 +111,7 @@ More groups of tables join this folder from other parts of the work:
 
 The one-room demo is built in six versions ([docs/one-room-demo.md](../docs/one-room-demo.md)). Every row has a `Version` column saying which version first uses it, so the later rows can sit in the tables without getting in the way.
 
-- `DT_GameRules` holds one row per preset. `VersionOne` is the stage 1 build and the fun check. `FullDemo` is the 14-day demo once versions 2 to 6 are built.
+- `DT_GameRules` holds one row per preset. `VersionOne` is the stage 1 build and the fun check. `FullDemo` is the 14-day demo once versions 2 to 6 are built. `FullGame` is the whole game after the demo, with every later system switched on. No build uses it yet: it holds the numbers [the long game](../docs/balance/long-game.md) plays with, so tuning them never touches the demo.
 - The game loads the preset's row, then only the rows of other tables whose `Version` is at or below the preset's `DemoVersion`.
 - In any column, 0 means "not used in this preset". For example `VersionOne` has `FrontedDebtUSD` 0, because the shady contact arrives in version 4.
 
@@ -140,6 +144,7 @@ Do this once per table, after the row structs from [row-structs.md](row-structs.
 | `DT_Bills` | `BillRow` |
 | `DT_TrustEvents` | `TrustEventRow` |
 | `DT_TrustRules` | `TrustRulesRow` |
+| `DT_CashRules` | `CashRulesRow` |
 | `DT_PlantStrains` | `PlantStrainRow` |
 | `DT_PlantRules` | `PlantRulesRow` |
 | `DT_Equipment` | `EquipmentRow` |
@@ -243,10 +248,12 @@ Every crafting job is one recipe in `DT_Recipes` with one to four hands-on steps
 
 - **Stations and tools are gear.** A recipe's `Station` and `Tool` are rows of `DT_Equipment`. The table (`Table`) is version one's only station.
 - **Hazards are heat events.** A step that goes more than `HazardBeyond` past its target raises the `DT_HeatEvents` row named in `Hazard`. Only overdoing sets one off, never falling short.
-- **Weighing is a measurement.** A `Weight` step aims at the grams the order asks for (`TargetSource` `Order`). Skill and the realism preset never stretch it, and it has no hazard.
+- **Waste gives you away only in the building's bin (version 2).** `HeatIfBinned` in `DT_CraftItems` names the `DT_HeatEvents` row that one of an item raises there, or None. `TrimWaste` raises `GrowWasteInTrash`; left on the table or taken anywhere else, it raises nothing. Every one in the bin counts, so the data check refuses it on anything measured in grams or dollars.
+- **Weighing is a measurement.** A `Weight` step aims at the grams the order asks for (`TargetSource` `Order`), or at the calibration weight (`Fixed`). Skill and the realism preset never stretch it, and it has no hazard.
 - **Version one grows no skill.** `SkillXpScale` is 0 in the `VersionOne` row of `Progression/DT_SkillRules`; skills arrive in version 4, and the data check refuses a preset that switches them on earlier. The crafting model reads the curve from there (the row `DT_GameRules` names in `SkillRules`) and what a level does for crafting from `DT_CraftRules`.
-- **Hiding spots are gear you build (version 2).** A row of `DT_Equipment` whose `Effect` is `Concealment` holds `SizeLiters`, keeps `SmellReductionPercent` of the smell in, and, built perfectly, makes a searcher miss what's inside `EffectAmount` times in 100. A rushed build is found more often. `DT_StashRules` says how much room a bag and $1,000 take up in it: the floorboard stash holds 400 g (about 14 ounces) or about $66,000 in twenties. [How the stash works](../Plugins/FeloniousSim/README.md#how-the-stash-works-in-short) has the rest.
+- **Hiding spots are gear you build (version 2).** A row of `DT_Equipment` whose `Effect` is `Concealment` holds `SizeLiters`, keeps `SmellReductionPercent` of the smell in, and, built perfectly, makes a searcher miss what's inside `EffectAmount` times in 100. A rushed build is found more often. `DT_StashRules` says how much room a bag and $1,000 of loose cash take up in it: the floorboard stash holds 400 g (about 14 ounces) or about $33,000 in loose twenties. [How the stash works](../Plugins/FeloniousSim/README.md#how-the-stash-works-in-short) has the rest.
 - **New work looks new (version 2).** The minute it's built, a hiding spot has only `FreshConcealmentPercent` of its concealment, and it gets the rest back evenly over `FreshDays` in-game days. Both are in `DT_StashRules`. `Age_FloorStash` takes the new look off sooner: it gives **the same stash** back, and its finish is how much came off. Put 0 in `FreshDays` to switch it off.
+- **Cash goes into bricks (version 3).** `Band_Cash` takes $100 of loose cash and one rubber band. The cash stays in the pile, so the game must not take it out of the jar: only the band is used up. `Economy/DT_CashRules` says how much less room a neat brick takes and how much quicker it is to count, and a rushed one lies in between. The data check refuses a brick that takes as much room, or as long to count, as the same cash loose. [How cash bricks work](../Plugins/FeloniousSim/README.md#how-cash-bricks-work-in-short) has the rest.
 - **The tests read these tables.** `bash Tools/test-sim.sh` weighs hundreds of bags with the real numbers and checks that a careful player hits an exact quarter in about 15 taps. If you change a grab size or a step's window, run it.
 
 ### Learning a recipe
@@ -271,6 +278,22 @@ Every plant you trim leaves resin on the scissors (`TrimKit` in `Growing/DT_Gear
 - **It only costs looks.** Weight and potency stay the same, and careful hands on the worst scissors still beat casual ones on clean scissors.
 - **Cleaning uses nothing up.** The same pair comes back, and `RepairsTo` 1 means a good wipe makes them as new. A lazy one helps less and never hurts.
 - **Versions one to three have none of it.** Trimming there is the same as ever.
+
+### Scales that drift (demo version 4)
+
+A scale reads a little more with every day you use it. A bag that reads exact is then a little light, and sooner or later a regular says so. The $7 calibration weight (`Weight_Calibration`) on a clear pan sets it right: `Calibrate_Scale` for the pocket scale, `Calibrate_Jeweler` for the jeweler's.
+
+| | Each day of use adds | At its worst | Looking at it gives it away | The first regular notices |
+| --- | --- | --- | --- | --- |
+| **Pocket scale** (`Scale_Pocket`) | 0.05 g | 0.4 g | 3rd day of use | 5th day of use (Lenny) |
+| **Jeweler's scale** (`Scale_Jeweler`) | 0.002 g | 0.1 g | 19th day of use | Never, though bags stop being exact after about 25 days |
+
+- **Two columns set it.** `DriftGrams` in `Growing/DT_GearWear.csv` is how far off it can get, and `Life` is how many days of use that takes. `WearsBy` `DaysUsed` counts a day once, however many bags you weigh on it, and days in the drawer don't count. The first day is free, when it's new and again after calibrating.
+- **The readout never gives it away.** The scale sets itself to zero when it's empty. Looking at it does (`SignsLine`), and so does the weight: it should read 50.
+- **The customer finds out, not the scale.** The bag keeps its true weight, so a light bag is a light bag. Even at its worst a bag that read right is never turned away as the wrong size.
+- **Calibrating uses nothing up.** It is one step: the weight on the pan, aiming at 50 g. Buds left beside it count too, so a messy pan gives a poorer result, though never a worse scale than before.
+- **Pay in care or in money.** The weight costs less than the jeweler's scale, which never needs it in a 14-day demo.
+- **Versions one to three have none of it.** Scales there read true, always.
 
 ### Repairs (demo version 5)
 

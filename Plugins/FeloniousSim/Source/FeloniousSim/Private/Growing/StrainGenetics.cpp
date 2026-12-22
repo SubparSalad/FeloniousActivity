@@ -336,6 +336,15 @@ namespace PlantSim
 		return Slots > 0 ? static_cast<float>(Matching) / static_cast<float>(Slots) : Clamp01(Genes.Genome.FounderStability);
 	}
 
+	void RestoreLine(FPlantGenes& Genes, const FStrainLine& Line)
+	{
+		Genes.Line = Line.Strain;
+		if (!Genes.bHasGenome)
+		{
+			Genes.Scent = Line.Scent;
+		}
+	}
+
 	FStrain Express(const FPlantGenes& Genes, const FGeneticsRules& Rules)
 	{
 		if (!Genes.bHasGenome)
@@ -397,8 +406,9 @@ namespace PlantSim
 		else if (Genes.bSeeded)
 		{
 			// After pollination part of the growth goes into seeds, and the earlier the
-			// pollen came, the more potency is lost.
-			Out.MaxDryYieldGrams *= 1.f - Clamp01(Rules.SeededYieldLoss);
+			// pollen came, the more potency is lost. The plant's best yield stays what it was,
+			// because how full its buds look is measured against it.
+			Out.BudGrowthShare = 1.f - Clamp01(Rules.SeededYieldLoss);
 			Out.PotencyPercent *= 1.f - Clamp01(Rules.SeededPotencyLoss) * (1.f - Clamp01(Genes.PollinatedAtProgress));
 		}
 		return Out;

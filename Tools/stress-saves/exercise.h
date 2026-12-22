@@ -43,16 +43,24 @@ namespace Stress
 		for (int Step = 0; Step < 24; ++Step)
 		{
 			const CraftSim::EGrab Grab = static_cast<CraftSim::EGrab>(Pick(Rng, 3));
-			switch (Pick(Rng, 4))
+			switch (Pick(Rng, 6))
 			{
 			case 0: case 1: CraftSim::AddToPan(Scale.Pan, Batch, T.CraftRules, Grab, Scale.Random); break;
 			case 2: CraftSim::TakeFromPan(Scale.Pan, T.CraftRules, Grab, Scale.Random); break;
+			case 3: GearSim::UseOn(Scale.Gear, T.ScaleWear, 1 + static_cast<int>(Pick(Rng, 30))); break;
+			case 4:
+			{
+				CraftSim::FCraftResult Calibration;
+				Calibration.Finish = 0.25f * static_cast<float>(Pick(Rng, 5));
+				GearSim::Repair(Scale.Gear, T.ScaleWear, Calibration);
+				break;
+			}
 			default:
 			{
 				SaveSim::FBagSave Sealed;
 				Sealed.ProductKey = "Product1";
 				Sealed.PackagingRow = "Baggies_100";
-				if (CraftSim::SealBag(Scale.Pan, Batch, Rules, T.WeighStep, 3.5f, T.ScaleStep, T.SmellCut, Sealed.Bag))
+				if (CraftSim::SealBag(Scale.Pan, Batch, Rules, T.WeighStep, 3.5f, T.ScaleStep, T.SmellCut, Sealed.Bag, GearSim::ScaleDrift(Scale.Gear, T.ScaleWear)))
 				{
 					SaveSim::FBagsSave Shelf, Again;
 					Shelf.Bags.push_back(Sealed);
@@ -68,7 +76,7 @@ namespace Stress
 			SaveSim::FScaleSave Again;
 			if (!SaveSim::ReadScale(SaveSim::WriteScale(Scale), Again, Why))
 			{
-				C.Find("scale-wont-reload-after-use", Why + " pan " + Num(Scale.Pan.TrueGrams));
+				C.Find("scale-wont-reload-after-use", Why + " pan " + Num(Scale.Pan.TrueGrams) + " condition " + Num(Scale.Gear.Condition));
 				return;
 			}
 		}
@@ -406,6 +414,44 @@ namespace Stress
 		}
 	}
 
+	// ---- the systems after version one ----
+
+	// Reads a section with this Read, and if that is a save the game would take, checks that it
+	// can be saved again, and plays on from it with the script the save tests play.
+	template <typename TModel, typename TRead, typename TWrite, typename TStep>
+	void ExerciseLater(const char* Name, const FSection& Section, FRng& Rng, const FContext& C, bool bReadersOnly, int Steps, TRead&& Read, TWrite&& Write, TStep&& Step)
+	{
+		std::string Why;
+		TModel Model;
+		if (!Read(Section, Model, Why))
+		{
+			return;
+		}
+		const auto Reloads = [&](const TModel& Now)
+		{
+			TModel Again;
+			const FSection Saved = Write(Now);
+			return Read(Saved, Again, Why) && Write(Again) == Saved;
+		};
+		if (!Reloads(Model))
+		{
+			C.Find(std::string(Name) + "-wont-reload-at-once", Why);
+			return;
+		}
+		std::string Log;
+		for (int Done = 1; !bReadersOnly && Done <= Steps; ++Done)
+		{
+			const int Number = 1 + static_cast<int>(Pick(Rng, 1000000));
+			Log.clear();
+			Step(Model, Number, Log);
+			if (Done % 10 == 0 && !Reloads(Model))
+			{
+				C.Find(std::string(Name) + "-wont-reload-after-play", Why + " after step " + std::to_string(Done));
+				return;
+			}
+		}
+	}
+
 	// ---- everything a save holds ----
 
 	inline void ExerciseSave(const FSections& Sections, std::uint64_t Seed, const FContext& C, bool bReadersOnly = false)
@@ -468,6 +514,13 @@ namespace Stress
 						ExerciseRoom(Closet, Pot, Rng, C);
 					}
 				}
+				// The same pot in the releases where strains differ: it grows by its own genes.
+				ExerciseLater<SaveSim::FPlantSave>("genes", Section, Rng, C, bReadersOnly, 48, [](const FSection& In, SaveSim::FPlantSave& Out, std::string& Problem)
+				{
+					const bool bRead = SaveSim::ReadPlant(In, Out, Problem);
+					PlantSim::RestoreLine(Out.Genes, SimTest::PlayPot::Genetics().Genes.Line(Out.StrainRow));
+					return bRead;
+				}, &SaveSim::WritePlant, &SimTest::PlayPot::Step);
 				break;
 			}
 			case SaveSim::Section::Batch:
@@ -534,6 +587,49 @@ namespace Stress
 					if (!PlayerReloads(Player, Why)) { C.Find("player-wont-reload-at-once", Why); }
 					if (!bReadersOnly) { ExercisePlayer(Player, Rng, C); }
 				}
+				break;
+			}
+			case SaveSim::Section::Gear:
+				ExerciseLater<SaveSim::FHomeGearSave>("gear", Section, Rng, C, bReadersOnly, 60, &SaveSim::ReadHomeGear, &SaveSim::WriteHomeGear, &SimTest::PlayGear::Step);
+				break;
+			case SaveSim::Section::Stash:
+				ExerciseLater<SaveSim::FStashSave>("stash", Section, Rng, C, bReadersOnly, 60, &SaveSim::ReadStash, &SaveSim::WriteStash, &SimTest::PlayStash::Step);
+				break;
+			case SaveSim::Section::Bank:
+			{
+				const LaunderingSim::FSetup& Setup = SimTest::PlayBank::Tables();
+				ExerciseLater<LaunderingSim::FMoney>("bank", Section, Rng, C, bReadersOnly, 40,
+					[&Setup](const FSection& In, LaunderingSim::FMoney& Out, std::string& Problem) { return SaveSim::ReadBank(In, Setup, Out, Problem); },
+					[&Setup](const LaunderingSim::FMoney& In) { return SaveSim::WriteBank(In, Setup); }, &SimTest::PlayBank::Step);
+				break;
+			}
+			case SaveSim::Section::Bricks:
+				ExerciseLater<SimTest::PlayJar::FJar>("bricks", Section, Rng, C, bReadersOnly, 60,
+					[](const FSection& In, SimTest::PlayJar::FJar& Out, std::string& Problem)
+					{
+						const bool bLoaded = SaveSim::ReadBricks(In, Out.Bricks, Problem);
+						Out.Cash = CashSim::BandedCash(Out.Bricks) + 4200; // the cash itself is in the money section
+						return bLoaded;
+					},
+					[](const SimTest::PlayJar::FJar& In) { return SaveSim::WriteBricks(In.Bricks); }, &SimTest::PlayJar::Step);
+				break;
+			case SaveSim::Section::Case:
+				ExerciseLater<CaseSim::FCase>("case", Section, Rng, C, bReadersOnly, 60, &SaveSim::ReadCase, &SaveSim::WriteCase, &SimTest::PlayCase::Step);
+				break;
+			case SaveSim::Section::Crew:
+			{
+				const std::vector<std::string>& Names = SimTest::PlayCrew::Names();
+				ExerciseLater<CrewSim::FCrew>("crew", Section, Rng, C, bReadersOnly, 60,
+					[&Names](const FSection& In, CrewSim::FCrew& Out, std::string& Problem) { return SaveSim::ReadCrew(In, Names, Out, Problem); },
+					[&Names](const CrewSim::FCrew& In) { return SaveSim::WriteCrew(In, Names); }, &SimTest::PlayCrew::Step);
+				break;
+			}
+			case SaveSim::Section::Road:
+			{
+				const SaveSim::FRoadNames& Names = SimTest::PlayRoad::Names();
+				ExerciseLater<RoadSim::FRoad>("road", Section, Rng, C, bReadersOnly, 60,
+					[&Names](const FSection& In, RoadSim::FRoad& Out, std::string& Problem) { return SaveSim::ReadRoad(In, Names, Out, Problem); },
+					[&Names](const RoadSim::FRoad& In) { return SaveSim::WriteRoad(In, Names); }, &SimTest::PlayRoad::Step);
 				break;
 			}
 			case SaveSim::Section::Money: Money = &Section; break;

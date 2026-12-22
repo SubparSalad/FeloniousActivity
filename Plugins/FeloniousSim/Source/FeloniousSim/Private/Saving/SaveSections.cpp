@@ -6,13 +6,20 @@
 
 #include "Saving/SaveSections.h"
 
+#include "FieldList.h"
 #include "SaveLimits.h"
+#include "Saving/BankSaveSections.h"
+#include "Saving/BrickSaveSections.h"
+#include "Saving/CaseSaveSections.h"
+#include "Saving/CrewSaveSections.h"
 #include "Saving/EconomySaveSections.h"
+#include "Saving/GearSaveSections.h"
 #include "Saving/GrowRoomSaveSections.h"
 #include "Saving/HeatSaveSections.h"
 #include "Saving/PlayerSaveSections.h"
 #include "Saving/ProductSaveSections.h"
 #include "Saving/RegularsSave.h"
+#include "Saving/RoadSaveSections.h"
 
 #include <cmath>
 
@@ -30,6 +37,7 @@ namespace SaveSim
 		{
 			constexpr std::uint16_t GameRulesRow = 1;
 			constexpr std::uint16_t SavedByBuild = 2;
+			constexpr std::uint16_t Seed = 3;
 		}
 
 		namespace ClockField
@@ -49,6 +57,7 @@ namespace SaveSim
 			constexpr std::uint16_t LampHeightAboveSoilCm = 8;
 			constexpr std::uint16_t LampOn = 9;
 			constexpr std::uint16_t Troubles = 10; // from demo version 4; left out while nothing can be wrong with a plant
+			constexpr std::uint16_t Genes = 11; // only for a plant with genes of its own.
 		}
 
 		// Inside the plant model object.
@@ -105,7 +114,7 @@ namespace SaveSim
 			constexpr std::uint16_t AromaKeep = 13;
 			constexpr std::uint16_t MoldDays = 14;
 			constexpr std::uint16_t CureHours = 15;
-			constexpr std::uint16_t Taint = 16; // from demo version 4; a save without it reads as 0
+			constexpr std::uint16_t Taint = 16; // from demo version 4; left out of a clean batch, and reads as 0
 		}
 
 		// Reads floats and remembers whether any of them was not a real number of a
@@ -161,6 +170,10 @@ namespace SaveSim
 		FFieldWriter Out;
 		Out.WriteString(RunInfoField::GameRulesRow, Info.GameRulesRow);
 		Out.WriteString(RunInfoField::SavedByBuild, Info.SavedByBuild);
+		if (Info.Seed != 0)
+		{
+			Out.WriteUInt64(RunInfoField::Seed, Info.Seed);
+		}
 		return FinishSection(RunInfoVersion, Out);
 	}
 
@@ -174,6 +187,7 @@ namespace SaveSim
 		FRunInfoSave Info;
 		In.ReadString(RunInfoField::GameRulesRow, Info.GameRulesRow);
 		In.ReadString(RunInfoField::SavedByBuild, Info.SavedByBuild);
+		In.ReadUInt64(RunInfoField::Seed, Info.Seed);
 		Out = Info;
 		return true;
 	}
@@ -300,6 +314,75 @@ namespace SaveSim
 		return true;
 	}
 
+	// ---- A plant's own genes ----
+
+	namespace
+	{
+		// If a line with brackets fails to compile, a value was added to that struct: name it
+		// there, then save it with a new number.
+
+		static_assert(PlantSim::GeneSlots == 8 && PlantSim::TraitCount == 13,
+			"saves hold 13 traits with 8 gene slots each: a change here needs a step that gives plants from older saves the missing copies");
+		inline constexpr std::size_t CopiesPerTrait = static_cast<std::size_t>(PlantSim::GeneSlots) * 2;
+
+		template <typename TFields, typename TGenome>
+		void GenomeFields(TFields& Fields, TGenome& Genome)
+		{
+			auto& [Copies, AutoflowerCopies, ScentCopies, bMale, FounderStability] = Genome;
+			for (int Trait = 0; Trait < PlantSim::TraitCount; ++Trait)
+			{
+				Fields.NamedNumbers(1, PlantSim::TraitNames[Trait], &Copies[Trait][0][0], CopiesPerTrait);
+			}
+			Fields.Bool(2, AutoflowerCopies[0]);
+			Fields.Bool(3, AutoflowerCopies[1]);
+			Fields.Named(4, ScentCopies[0], PlantSim::ScentNames);
+			Fields.Named(5, ScentCopies[1], PlantSim::ScentNames);
+			Fields.Bool(6, bMale);
+			Fields.Share(7, FounderStability);
+		}
+
+		template <typename TFields, typename TGenes>
+		void GenesFields(TFields& Fields, TGenes& Genes)
+		{
+			auto& [bHasGenome, Line, Genome, Luck, Scent, bClone, CloneVigor, MotherFatigue, bSexReversed, bSeeded, PollinatedAtProgress, Father,
+				bFatherSexReversed] = Genes;
+			// Line isn't saved: it is the strain row's numbers, and PlantSim::RestoreLine puts them back.
+			Fields.Must(1);
+			Fields.Bool(1, bHasGenome);
+			Fields.Object(2, [&Genes](auto& Inner) { GenomeFields(Inner, Genes.Genome); });
+			Fields.NamedAmounts(3, Luck, PlantSim::TraitNames);
+			Fields.Named(4, Scent, PlantSim::ScentNames);
+			Fields.Bool(5, bClone);
+			Fields.Share(6, CloneVigor);
+			Fields.Share(7, MotherFatigue);
+			Fields.Bool(8, bSexReversed);
+			Fields.Bool(9, bSeeded);
+			Fields.Share(10, PollinatedAtProgress);
+			Fields.Object(11, [&Genes](auto& Inner) { GenomeFields(Inner, Genes.Father); });
+			Fields.Bool(12, bFatherSexReversed);
+		}
+	}
+
+	void WriteGenesModel(FFieldWriter& Out, const PlantSim::FPlantGenes& Genes)
+	{
+		FFieldsOut Fields(Out);
+		GenesFields(Fields, Genes);
+	}
+
+	bool ReadGenesModel(const FFieldReader& In, PlantSim::FPlantGenes& Out, std::string& OutProblem)
+	{
+		PlantSim::FPlantGenes Genes;
+		FFieldsIn Fields(In);
+		GenesFields(Fields, Genes);
+		if (!Fields.IsGood())
+		{
+			OutProblem = "The plant's genes in the save are damaged.";
+			return false;
+		}
+		Out = Genes;
+		return true;
+	}
+
 	// ---- Plant section ----
 
 	FSection WritePlant(const FPlantSave& Pot)
@@ -325,6 +408,12 @@ namespace SaveSim
 		Out.WriteFloat(PlantField::LampBurnDistanceCm, Pot.LampBurnDistanceCm);
 		Out.WriteFloat(PlantField::LampHeightAboveSoilCm, Pot.LampHeightAboveSoilCm);
 		Out.WriteBool(PlantField::LampOn, Pot.bLampOn);
+		if (Pot.bHasPlant && Pot.Genes.bHasGenome)
+		{
+			FFieldWriter Genes;
+			WriteGenesModel(Genes, Pot.Genes);
+			Out.WriteObject(PlantField::Genes, Genes);
+		}
 		return FinishSection(PlantVersion, Out);
 	}
 
@@ -375,6 +464,12 @@ namespace SaveSim
 			return false;
 		}
 
+		FFieldReader Genes;
+		if (Pot.bHasPlant && In.ReadObject(PlantField::Genes, Genes) && !ReadGenesModel(Genes, Pot.Genes, OutProblem))
+		{
+			return false;
+		}
+
 		Out = Pot;
 		return true;
 	}
@@ -399,7 +494,10 @@ namespace SaveSim
 		Out.WriteFloat(AromaKeep, Batch.AromaKeep);
 		Out.WriteFloat(MoldDays, Batch.MoldDays);
 		Out.WriteFloat(CureHours, Batch.CureHours);
-		Out.WriteFloat(Taint, Batch.Taint);
+		if (Batch.Taint != 0.f) // left out of a clean batch, so version one's save stays as it was
+		{
+			Out.WriteFloat(Taint, Batch.Taint);
+		}
 	}
 
 	bool ReadBatchModel(const FFieldReader& In, PlantSim::FBatch& Out, std::string& OutProblem)
@@ -517,6 +615,10 @@ namespace SaveSim
 			return BagsVersion;
 		case Section::Scale:
 			return ScaleVersion;
+		case Section::Gear:
+			return GearVersion;
+		case Section::Stash:
+			return StashVersion;
 		case Section::Money:
 			return MoneyVersion;
 		case Section::Orders:
@@ -525,10 +627,20 @@ namespace SaveSim
 			return BillsVersion;
 		case Section::Regulars:
 			return RegularsVersion;
+		case Section::Bank:
+			return BankVersion;
+		case Section::Bricks:
+			return BricksVersion;
 		case Section::Heat:
 			return HeatVersion;
 		case Section::Player:
 			return PlayerVersion;
+		case Section::Case:
+			return CaseVersion;
+		case Section::Crew:
+			return CrewVersion;
+		case Section::Road:
+			return RoadVersion;
 		default:
 			return 0;
 		}

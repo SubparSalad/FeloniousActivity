@@ -146,6 +146,10 @@ namespace CraftSim
 			"can be Order only on a Weight step");
 		Require(!Step.bHazardRuinsOutput || Step.HazardBeyond > 0.f, "bHazardRuinsOutput",
 			"is True on a step that has no hazard");
+		Require(Step.HazardBeyond == 0.f || Step.Hazard >= 0, "Hazard",
+			"must name a row of DT_HeatEvents when HazardBeyond is set, or nobody hears it");
+		Require(Step.Hazard < 0 || Step.HazardBeyond > 0.f, "HazardBeyond",
+			"must be above 0 on a step with a Hazard, or it never goes off");
 		return Problems;
 	}
 

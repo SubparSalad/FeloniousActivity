@@ -10,8 +10,6 @@ namespace StashSim
 {
 	namespace
 	{
-		inline constexpr double CentsPer1000USD = 100000.0;
-
 		inline constexpr double MinutesPerDay = 24.0 * 60.0;
 
 		// A thousandth of a milliliter: rounding never turns away the last bag that fits.
@@ -36,7 +34,7 @@ namespace StashSim
 
 		double CashToLiters(FCents Cents, const FRules& Rules)
 		{
-			return static_cast<double>(Cents) / CentsPer1000USD * static_cast<double>(Sane(Rules.LitersPer1000USD));
+			return static_cast<double>(Cents) / CashSim::CentsPer1000USD * static_cast<double>(Sane(Rules.LitersPer1000USD));
 		}
 
 		// Whether there is a stash to put things in, take them out of or search.
@@ -45,20 +43,45 @@ namespace StashSim
 			return !Data.bEnabled ? EResult::Off : (Stash.bBuilt ? EResult::Done : EResult::NotBuilt);
 		}
 
-		double Used(const FStash& Stash, const FRules& Rules)
+		// The same for bricks, which come with a later version than the stash.
+		EResult HasBricks(const FStash& Stash, const FData& Data)
 		{
-			double Liters = CashToLiters(Stash.Cash, Rules);
+			return !Data.Bricks.bEnabled ? EResult::Off : HasStash(Stash, Data);
+		}
+
+		double BrickToLiters(const CashSim::FBrick& Brick, const FData& Data)
+		{
+			return CashSim::BrickLiters(Brick, Data.Bricks, Data.Rules.LitersPer1000USD);
+		}
+
+		double Used(const FStash& Stash, const FData& Data)
+		{
+			double Liters = CashToLiters(CashSim::LooseCash(Stash.Cash, Stash.Bricks), Data.Rules);
+			for (const CashSim::FBrick& Brick : Stash.Bricks)
+			{
+				Liters += BrickToLiters(Brick, Data);
+			}
 			for (const FStoredBag& Stored : Stash.Bags)
 			{
-				Liters += GramsToLiters(Stored.Bag.TrueGrams, Rules);
+				Liters += GramsToLiters(Stored.Bag.TrueGrams, Data.Rules);
 			}
 			return Liters;
+		}
+
+		// The top brick of one pile goes on top of another, and the cash in it goes along.
+		void MoveBrick(CashSim::FBricks& From, FCents& FromPile, CashSim::FBricks& To, FCents& ToPile)
+		{
+			const CashSim::FBrick Brick = From.back();
+			From.pop_back();
+			FromPile -= Brick.Cash;
+			ToPile += Brick.Cash;
+			To.push_back(Brick);
 		}
 
 		// Something that takes no room comes from a broken table, so it doesn't fit either.
 		bool Fits(const FStash& Stash, const FData& Data, double Liters)
 		{
-			return Liters > 0.0 && Used(Stash, Data.Rules) + Liters <= static_cast<double>(Sane(Data.Spot.SizeLiters)) + RoundingLiters;
+			return Liters > 0.0 && Used(Stash, Data) + Liters <= static_cast<double>(Sane(Data.Spot.SizeLiters)) + RoundingLiters;
 		}
 	}
 
@@ -181,7 +204,7 @@ namespace StashSim
 		{
 			return EResult::Nothing;
 		}
-		if (Amount > Stash.Cash)
+		if (Amount > CashSim::LooseCash(Stash.Cash, Stash.Bricks))
 		{
 			return EResult::NotEnough;
 		}
@@ -190,9 +213,43 @@ namespace StashSim
 		return EResult::Done;
 	}
 
+	EResult PutBrick(FStash& Stash, const FData& Data, FCents& Jar, CashSim::FBricks& JarBricks)
+	{
+		if (const EResult Ready = HasBricks(Stash, Data); Ready != EResult::Done)
+		{
+			return Ready;
+		}
+		CashSim::OpenToPay(JarBricks, Jar); // a brick that has been spent isn't there to move
+		if (JarBricks.empty())
+		{
+			return EResult::NoBrick;
+		}
+		if (!Fits(Stash, Data, BrickToLiters(JarBricks.back(), Data)))
+		{
+			return EResult::Full;
+		}
+		MoveBrick(JarBricks, Jar, Stash.Bricks, Stash.Cash);
+		return EResult::Done;
+	}
+
+	EResult TakeBrick(FStash& Stash, const FData& Data, FCents& Jar, CashSim::FBricks& JarBricks)
+	{
+		if (const EResult Ready = HasBricks(Stash, Data); Ready != EResult::Done)
+		{
+			return Ready;
+		}
+		if (Stash.Bricks.empty())
+		{
+			return EResult::NoBrick;
+		}
+		CashSim::OpenToPay(JarBricks, Jar);
+		MoveBrick(Stash.Bricks, Stash.Cash, JarBricks, Jar);
+		return EResult::Done;
+	}
+
 	float UsedLiters(const FStash& Stash, const FData& Data)
 	{
-		return HasStash(Stash, Data) == EResult::Done ? static_cast<float>(Used(Stash, Data.Rules)) : 0.f;
+		return HasStash(Stash, Data) == EResult::Done ? static_cast<float>(Used(Stash, Data)) : 0.f;
 	}
 
 	FSpot SpotOf(const FStash& Stash, const FData& Data, FMinute Minute)
@@ -226,6 +283,7 @@ namespace StashSim
 			}
 			Found.Cash = Stash.Cash;
 			Stash.Cash = 0;
+			Stash.Bricks.clear();
 		}
 		return Found;
 	}

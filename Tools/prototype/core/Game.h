@@ -334,6 +334,7 @@ namespace Proto
 		std::string WhyNotClear() const;
 		std::string WhyNotStash() const;
 		std::string WhyNotWeigh() const;
+		std::string WhyNotAdd() const;
 		std::string WhyNotSeal() const;
 		std::string WhyNotAccept() const;
 

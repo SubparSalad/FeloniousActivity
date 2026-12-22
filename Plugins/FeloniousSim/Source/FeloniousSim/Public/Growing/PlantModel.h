@@ -72,6 +72,9 @@ namespace PlantSim
 		float Hardiness = 0.f;           // 0 to 100: share of stress and damage it shrugs off
 		float WaterUsePerGameDay = 0.f;  // share of a full pot a full-size plant drinks per in-game day
 		float FeedUsePerGameDay = 0.f;   // soil food a full-size, thriving plant eats per in-game day
+
+		// Not a column: Express() (StrainGenetics.h) lowers it once a plant is pollinated.
+		float BudGrowthShare = 1.f;      // share of the bud growth that ends up as buds; the rest goes into seeds
 	};
 
 	// The rules of biology for one realism preset: a row of DT_PlantRules.
@@ -328,7 +331,8 @@ namespace PlantSim
 	// Moves a drying batch into a sealed jar. Jarring it too wet invites mold unless the jar is burped.
 	void MoveToJar(FBatch& Batch);
 
-	// Opens a jar for a moment to let damp air out.
+	// Opens a jar for a moment to let damp air out. Opening it over and over never dries the buds
+	// faster than hanging them would have, so a jar can save a damp batch but can't skip the drying.
 	void Burp(FBatch& Batch, const FRules& Rules);
 
 	// How damp the air in the jar is, 0 to 1.

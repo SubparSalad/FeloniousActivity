@@ -255,10 +255,15 @@ namespace LongGame
 		int PlumberCustomers = 0;
 		FCents WholesaleWeeklySales = 0;
 		FCents SecondFrontPrice = 0;
+		FCents FrontDown = 0;           // the first front on the seller's terms (DT_FrontRules): what you pay first
+		FCents FrontOffPerMachine = 0;  // what each machine you bring back takes off the rest
+		double FrontSellerShare = 0.0;  // the seller's part of what each week leaves
+		int FrontBroken = 0;            // machines that don't work the day you buy it
 		FCents LicensePrice = 0;
 		FCents RecordPrice = 0;
 		int RecordDays = 0;
-		int BlockCustomersNeeded = 0;
+		FCents BossSavings = 0;     // cash and bank together, before a held block makes you a Boss (Block_Hold)
+		double HoldingShare = 0.0;  // the share of a block's sales that makes it yours (DT_TurfLevels)
 		FCents LawyerPrice = 0;
 
 		double BondNow = 0.0;
@@ -395,12 +400,12 @@ namespace LongGame
 		World.Plants = SimTest::LoadPlantData(Data + "/Growing");
 		AddProblems(World, "growing", World.Plants.Problems);
 		World.PlantRules = &World.Plants.RulesRow("Standard");
-		World.Selling = SimTest::LoadEconomyData(Data, "FullDemo");
+		World.Selling = SimTest::LoadEconomyData(Data, "FullGame");
 		// The selling code can't charge by the unit yet, so the playthrough pays the electric bill itself.
 		std::erase_if(World.Selling.Problems, [](const std::string& Problem) { return Problem.find("DT_Bills.csv row Electricity: bills by the unit") != std::string::npos; });
 		std::erase_if(World.Selling.Setup.Bills, [](const EconomySim::FBill& Bill) { return Bill.Name == "Electricity"; });
 		AddProblems(World, "selling", World.Selling.Problems);
-		World.Heat = SimTest::LoadHeatData(Data, "FullDemo");
+		World.Heat = SimTest::LoadHeatData(Data, "FullGame");
 		AddProblems(World, "heat", World.Heat.Problems);
 		World.Police = SimTest::LoadCaseData(Data, "Update2");
 		AddProblems(World, "police", World.Police.Problems);
@@ -439,11 +444,11 @@ namespace LongGame
 		}
 
 		const FTable Game = Open(World, Data + "/Core/DT_GameRules.csv");
-		World.FrontedGrams = Game.Number("FullDemo", "FrontedProductGrams");
-		World.FrontedDebt = Usd(Game.Number("FullDemo", "FrontedDebtUSD"));
-		World.FrontedDue = static_cast<int>(Game.Number("FullDemo", "FrontDueDay"));
-		World.OuncePrice = Usd(Game.Number("FullDemo", "ContactOuncePriceUSD"));
-		World.OunceRise = Game.Number("FullDemo", "ContactPriceRisePercent") / 100.0;
+		World.FrontedGrams = Game.Number("FullGame", "FrontedProductGrams");
+		World.FrontedDebt = Usd(Game.Number("FullGame", "FrontedDebtUSD"));
+		World.FrontedDue = static_cast<int>(Game.Number("FullGame", "FrontDueDay"));
+		World.OuncePrice = Usd(Game.Number("FullGame", "ContactOuncePriceUSD"));
+		World.OunceRise = Game.Number("FullGame", "ContactPriceRisePercent") / 100.0;
 		World.DayWorkPays = Usd(Open(World, Data + "/Custody/DT_DefenseWork.csv").Number("OddJob", "PaysUSD"));
 
 		World.GraceAfterRelease = static_cast<int>(Open(World, Data + "/Custody/DT_CustodyRules.csv").Number("Update2", "GraceDaysAfterRelease"));
@@ -482,10 +487,19 @@ namespace LongGame
 		World.GrowRoomPrice = Cost("GrowRoom_Electrician");
 		World.CrewCustomers = Needs("Runner_Hire");
 		World.SecondFrontPrice = Cost("SecondFront_Accountant");
+		const FTable Terms = Open(World, Data + "/Fronts/DT_FrontRules.csv");
+		World.FrontDown = Usd(Terms.Number("Laundromat", "DownPaymentUSD"));
+		World.FrontOffPerMachine = Usd(Terms.Number("Laundromat", "OffPerOldMachineUSD"));
+		World.FrontSellerShare = Terms.Number("Laundromat", "SellerSharePercent") / 100.0;
+		World.FrontBroken = static_cast<int>(Terms.Number("Laundromat", "BrokenAtStart"));
 		World.LicensePrice = Cost("License_Apply");
 		World.RecordPrice = Cost("Record_Lawyer");
 		World.RecordDays = Needs("Record_Lawyer");
-		World.BlockCustomersNeeded = Needs("Block_Hold");
+		if (Unlocks.Text(Unlocks.Row("Block_Hold"), "ReqKind") != "Cash")
+		{
+			World.Problems.push_back("DT_Unlocks Block_Hold: this playthrough only knows a Cash requirement there.");
+		}
+		World.BossSavings = Usd(Unlocks.Number("Block_Hold", "ReqAmount"));
 		World.LawyerPrice = Cost("Lawyer_Retainer");
 		const FTable Contacts = Open(World, Data + "/Progression/DT_Contacts.csv");
 		World.PlumberCustomers = static_cast<int>(Contacts.Number("Plumber", "MeetReqAmount"));
@@ -606,6 +620,7 @@ namespace LongGame
 		World.UpkeepPerBlock = Turf.Number("Update2", "UpkeepPerBlockUSD");
 		World.UpkeepPower = Turf.Number("Update2", "UpkeepPower");
 		World.SalesWindowDays = Turf.Number("Update2", "SalesWindowDays");
+		World.HoldingShare = Open(World, Data + "/Rivals/DT_TurfLevels.csv").Number("Holding", "MinSharePercent") / 100.0;
 		World.DealShareCap = Open(World, Data + "/Rivals/DT_RivalDeals.csv").Number("KeepYourSide", "ShareCapPercent");
 
 		const FTable Release = Open(World, Data + "/Custody/DT_ReleaseRoutes.csv");

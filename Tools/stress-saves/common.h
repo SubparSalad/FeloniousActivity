@@ -3,15 +3,20 @@
 
 #include "CraftData.h"
 #include "EconomyData.h"
+#include "GearData.h"
 #include "GrowRoomData.h"
 #include "HeatData.h"
 #include "PlantData.h"
+#include "SaveCoverageLists.h"
+#include "SavePlays.h"
+#include "SaveSamples.h"
 #include "SaveTestStorage.h"
 #include "SkillData.h"
 
 #include "Crafting/CraftModel.h"
 #include "Economy/EconomyModel.h"
 #include "Economy/RegularsModel.h"
+#include "Gear/GearModel.h"
 #include "Growing/GrowProblems.h"
 #include "Growing/PlantModel.h"
 #include "Heat/HeatModel.h"
@@ -70,10 +75,12 @@ namespace Stress
 		CraftSim::FStep WeighStep = Craft.Recipe("Bag_Zip").Steps[0];
 		float ScaleStep = SimTest::FCraftData::Number(Craft.Equipment, "Scale_Pocket", "EffectAmount");
 		float SmellCut = SimTest::FCraftData::Number(Craft.Equipment, "Baggies_100", "SmellReductionPercent");
+		SimTest::FGearData Gear = SimTest::LoadGearData(Root() + "/Data");
+		GearSim::FWear ScaleWear = Gear.In("Scale_Pocket", 6); // in a version where scales drift
 
 		FTables()
 		{
-			for (const auto* List : { &Plants.Problems, &Rooms.Problems, &VersionOne.Problems, &Remembering.Problems, &Craft.Problems, &Heat.Problems, &Skills.Problems })
+			for (const auto* List : { &Plants.Problems, &Rooms.Problems, &VersionOne.Problems, &Remembering.Problems, &Craft.Problems, &Heat.Problems, &Skills.Problems, &Gear.Problems })
 			{
 				for (const std::string& Problem : *List)
 				{
@@ -83,6 +90,11 @@ namespace Stress
 				{
 					std::abort();
 				}
+			}
+			for (const std::string& Problem : SimTest::SaveTables().Problems)
+			{
+				std::fprintf(stderr, "TABLES: %s\n", Problem.c_str());
+				std::abort();
 			}
 			if (!Remembering.Setup.Trust.bEnabled)
 			{
@@ -228,6 +240,18 @@ namespace Stress
 			for (int Index = 0; Index < PlantSim::ProblemCount; ++Index) { Out.push_back(PlantSim::ProblemName(static_cast<PlantSim::EProblem>(Index))); }
 			for (const char* Name : SkillSim::SkillNames) { Out.push_back(Name); }
 			for (const SkillSim::FSource& Source : Tables().Skills.Data.Sources) { Out.push_back(Source.Name); }
+			// The names the later systems are saved by.
+			const SimTest::FSaveTables& Later = SimTest::SaveTables();
+			for (const std::string& Name : Later.Crew.HireNames) { Out.push_back(Name); }
+			for (const std::string& Name : Later.RoadNames.Vehicles) { Out.push_back(Name); }
+			for (const LaunderingSim::FFrontType& Front : Later.Money.Setup.FrontTypes) { Out.push_back(Front.Name); }
+			for (const auto& [Row, Wear] : SimTest::PlayGear::WearRows().Wear) { Out.push_back(Row); }
+			for (const char* Name : CaseSim::EvidenceNames) { Out.push_back(Name); }
+			for (const char* Name : CrewSim::RoleNames) { Out.push_back(Name); }
+			for (const char* Name : CrewSim::StatusNames) { Out.push_back(Name); }
+			for (const char* Name : RoadSim::ReasonNames) { Out.push_back(Name); }
+			for (const char* Name : RoadSim::DeliveryNames) { Out.push_back(Name); }
+			for (const char* Name : RoadSim::StepNames) { Out.push_back(Name); }
 			for (int Event = 0; Event < EconomySim::TrustEventCount; ++Event) { Out.push_back(EconomySim::TrustEventName(static_cast<EconomySim::ETrustEvent>(Event))); }
 			return Out;
 		}();
@@ -313,7 +337,7 @@ namespace Stress
 			break;
 		}
 		case 9: Node.Type = static_cast<std::uint8_t>(Pick(Rng, 12)); break;
-		case 10: Node.Tag = static_cast<std::uint16_t>(Pick(Rng, 26)); break;
+		case 10: Node.Tag = static_cast<std::uint16_t>(Pick(Rng, 36)); break;
 		case 11:
 		{
 			const std::size_t Other = Pick(Rng, static_cast<std::uint32_t>(List.size()));
@@ -338,7 +362,7 @@ namespace Stress
 		default:
 		{
 			FNode New;
-			New.Tag = static_cast<std::uint16_t>(Pick(Rng, 26));
+			New.Tag = static_cast<std::uint16_t>(Pick(Rng, 36));
 			New.Type = static_cast<std::uint8_t>(1 + Pick(Rng, 9));
 			SetAwkward(New, Rng);
 			List.insert(List.begin() + static_cast<std::ptrdiff_t>(Place.Index), New);

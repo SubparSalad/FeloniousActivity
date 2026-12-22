@@ -99,12 +99,13 @@ int main(int, char** Args)
 				{
 					PlantSim::AdvanceBatchGameHour(Tray.Batch, T.Plants.RulesRow(Tray.RulesRow), 1.f);
 					CraftSim::AddToPan(Scale.Pan, Tray.Batch, T.CraftRules, CraftSim::EGrab::Pinch, Scale.Random);
+					GearSim::UseOn(Scale.Gear, T.ScaleWear, EconomySim::DayOf(Economy.Minute));
 					if (Hour % 5 == 0)
 					{
 						SaveSim::FBagSave Sealed;
 						Sealed.ProductKey = "Product1";
 						Sealed.PackagingRow = "Baggies_100";
-						if (CraftSim::SealBag(Scale.Pan, Tray.Batch, T.Plants.RulesRow(Tray.RulesRow), T.WeighStep, 3.5f, T.ScaleStep, T.SmellCut, Sealed.Bag)) { Shelf.Bags.push_back(Sealed); }
+						if (CraftSim::SealBag(Scale.Pan, Tray.Batch, T.Plants.RulesRow(Tray.RulesRow), T.WeighStep, 3.5f, T.ScaleStep, T.SmellCut, Sealed.Bag, GearSim::ScaleDrift(Scale.Gear, T.ScaleWear))) { Shelf.Bags.push_back(Sealed); }
 					}
 				}
 				if (Pick(Rng, 3) == 0) { PracticeSomething(Player.Skills, T.Skills.Data, Economy.Minute, Rng); }
@@ -135,6 +136,44 @@ int main(int, char** Args)
 				}
 			}
 		}
+	}
+	// The systems after version one, along a run of the scripts the save tests play, and one
+	// example of everything they can hold.
+	{
+		using namespace SaveSim;
+		const auto One = [&](std::uint16_t Type, const char* Key, const FSection& Section) { Keep({ { { Type, Key }, Section } }); };
+		const auto Along = [&](std::uint16_t Type, const char* Key, auto Model, int Steps, auto&& Step, auto&& Write)
+		{
+			std::string Log;
+			for (int Number = 1; Number <= Steps; ++Number)
+			{
+				Log.clear();
+				Step(Model, Number, Log);
+				if (Number % (Steps / 12) == 0) { One(Type, Key, Write(Model)); }
+			}
+		};
+		const auto Bank = [](const LaunderingSim::FMoney& In) { return WriteBank(In, SimTest::PlayBank::Tables()); };
+		const auto Crew = [](const CrewSim::FCrew& In) { return WriteCrew(In, SimTest::PlayCrew::Names()); };
+		const auto Road = [](const RoadSim::FRoad& In) { return WriteRoad(In, SimTest::PlayRoad::Names()); };
+		Along(Section::Plant, "Pot1", SimTest::PlayPot::NewPot("ShortNotice"), 1800, &SimTest::PlayPot::Step, &WritePlant);
+		Along(Section::Gear, DemoHomeSaveKey, FHomeGearSave(), 240, &SimTest::PlayGear::Step, &WriteHomeGear);
+		Along(Section::Stash, FloorStashSaveKey, FStashSave(), 240, &SimTest::PlayStash::Step, &WriteStash);
+		Along(Section::Bricks, "", SimTest::PlayJar::FJar(), 600, &SimTest::PlayJar::Step, [](const SimTest::PlayJar::FJar& In) { return WriteBricks(In.Bricks); });
+		Along(Section::Bank, SoloPlayerSaveKey, SimTest::PlayBank::Start(), 600, &SimTest::PlayBank::Step, Bank);
+		Along(Section::Case, SoloPlayerSaveKey, SimTest::PlayCase::Start(), 1200, &SimTest::PlayCase::Step, &WriteCase);
+		Along(Section::Crew, "", CrewSim::NewCrew(SimTest::PlayCrew::Tables(), 77, 420), 600, &SimTest::PlayCrew::Step, Crew);
+		Along(Section::Road, "", RoadSim::NewRoad(SimTest::PlayRoad::Tables(), 11, 420), 1200, &SimTest::PlayRoad::Step, Road);
+		namespace Sample = SimTest::SaveSample;
+		One(Section::Plant, "Pot1", WritePlant(Sample::Pot()));
+		One(Section::GrowRoom, DemoGrowRoomSaveKey, WriteGrowRoom(Sample::Closet()));
+		One(Section::Player, SoloPlayerSaveKey, WritePlayer(Sample::Player(), Tables().Skills.Data));
+		One(Section::Gear, DemoHomeSaveKey, WriteHomeGear(Sample::Gear()));
+		One(Section::Stash, FloorStashSaveKey, WriteStash(Sample::Stash()));
+		One(Section::Bricks, "", WriteBricks(Sample::Bricks()));
+		One(Section::Bank, SoloPlayerSaveKey, Bank(Sample::Bank()));
+		One(Section::Case, SoloPlayerSaveKey, WriteCase(Sample::Case()));
+		One(Section::Crew, "", Crew(Sample::Crew()));
+		One(Section::Road, "", Road(Sample::Road()));
 	}
 	std::printf("%d seeds\n", Count);
 	return 0;

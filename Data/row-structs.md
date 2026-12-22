@@ -39,7 +39,7 @@ The other columns are imported and wait for the version that uses them.
 
 ## Crafting/CraftingRows.h
 
-Recipes, their hands-on steps, the things they use and make, the crafting rules, and the room things take up in a hiding spot you built and how long it looks new. The design is in the [crafting system design](https://claude.ai/artifact/9wghPWbD3Lj5Phyxz3LZoy). The tested rules that read these rows are in `Plugins/FeloniousSim` (`Crafting/CraftModel.h`, `Crafting/RecipeLearning.h` for who knows what); these structs move into that plugin when the crafting component is built (build weeks 10 to 12).
+Recipes, their hands-on steps, the things they use and make, the crafting rules, the room things take up in a hiding spot you built and how long it looks new, and what banding cash into bricks changes. The design is in the [crafting system design](https://claude.ai/artifact/9wghPWbD3Lj5Phyxz3LZoy). The tested rules that read these rows are in `Plugins/FeloniousSim` (`Crafting/CraftModel.h`, `Crafting/RecipeLearning.h` for who knows what); these structs move into that plugin when the crafting component is built (build weeks 10 to 12).
 
 Stations and tools are rows of `DT_Equipment`, and hazards are rows of `DT_HeatEvents`, so crafting has no tables of its own for them.
 
@@ -58,7 +58,8 @@ enum class ECraftItemKind : uint8
 	Packaging,
 	Material,
 	Waste,
-	Food
+	Food,
+	Cash
 };
 
 /** How an item is counted. */
@@ -66,7 +67,8 @@ UENUM(BlueprintType)
 enum class ECraftUnit : uint8
 {
 	Grams,
-	Count
+	Count,
+	Dollars
 };
 
 /** The five kinds of crafting. Lab arrives with Update 1, after the stage 3 slice. */
@@ -132,17 +134,21 @@ struct FELONIOUSACTIVITY_API FCraftItemRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Item")
 	FText DisplayName;
 
-	/** Product, Packaging, Material, Waste or Food. */
+	/** Product, Packaging, Material, Waste, Food or Cash. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Item")
 	ECraftItemKind Kind = ECraftItemKind::Material;
 
-	/** Grams or Count. */
+	/** Grams, Count or Dollars. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Item")
 	ECraftUnit Unit = ECraftUnit::Count;
 
 	/** Row in DT_Equipment for the pack you buy it in, or None if it isn't bought. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Item")
 	FName BoughtAs;
+
+	/** Row in DT_HeatEvents that one of these raises when it goes in the building's bin, or None. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Item")
+	FName HeatIfBinned;
 
 	/** Designer notes. Not shown to players. */
 	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
@@ -385,9 +391,9 @@ struct FELONIOUSACTIVITY_API FStashRulesRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Room")
 	float LitersPer100Grams = 1.f;
 
-	/** Liters that $1,000 of loose cash takes up. */
+	/** Liters that $1,000 of loose cash takes up. Neat bricks take BrickLitersPer1000USD in DT_CashRules. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Room")
-	float LitersPer1000USD = 0.06f;
+	float LitersPer1000USD = 0.12f;
 
 	/** In-game days until new work looks old by itself. It gets a little harder to find all the time. 0 means it never looks new. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "New work")
@@ -396,6 +402,33 @@ struct FELONIOUSACTIVITY_API FStashRulesRow : public FTableRowBase
 	/** How much of its concealment a spot has the minute it's built, from 0 to 100. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "New work")
 	float FreshConcealmentPercent = 60.f;
+
+	/** Designer notes. Not shown to players. */
+	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
+	FString Notes;
+};
+
+/** One row of DT_CashRules: the room a brick of cash takes and how long counting takes. What goes into a brick is the Band_Cash recipe. The tested rules that read both are in Economy/CashBricks.h. */
+USTRUCT(BlueprintType)
+struct FELONIOUSACTIVITY_API FCashRulesRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	/** Demo version that adds it, with counting cash. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
+	int32 Version = 1;
+
+	/** Liters that $1,000 takes up in neat bricks. Less than LitersPer1000USD in DT_StashRules, which is loose cash. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Room")
+	float BrickLitersPer1000USD = 0.06f;
+
+	/** In-game minutes to count $1,000 of loose cash by hand. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Counting")
+	float CountMinutesPer1000USD = 20.f;
+
+	/** In-game minutes to count one neat brick. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Counting")
+	float CountMinutesPerBrick = 0.2f;
 
 	/** Designer notes. Not shown to players. */
 	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
@@ -533,7 +566,7 @@ struct FELONIOUSACTIVITY_API FEquipmentRow : public FTableRowBase
 
 ## Growing/GearWearRow.h
 
-How gear wears out, quits and gets fixed at home (demo version 5). A row is named after its `DT_Equipment` row. The model that reads it is `Gear/GearModel.h` in the simulation plugin.
+How gear wears out, drifts, quits and gets fixed at home (demo version 5, and the scissors and scales from version 4). A row is named after its `DT_Equipment` row. The model that reads it is `Gear/GearModel.h` in the simulation plugin.
 
 ```cpp
 #pragma once
@@ -547,7 +580,8 @@ UENUM(BlueprintType)
 enum class EGearWearsBy : uint8
 {
 	Days,
-	Uses
+	Uses,
+	DaysUsed
 };
 
 /** What a worn-out piece does. None: only does its job worse. Stops: a dead fan. Sticks: a timer that no longer switches. */
@@ -569,7 +603,7 @@ struct FGearWearRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
 	int32 Version = 1;
 
-	/** Days of running, or uses. */
+	/** Days of running, uses, or days it is used on (a scale). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Wear")
 	EGearWearsBy WearsBy = EGearWearsBy::Days;
 
@@ -577,7 +611,7 @@ struct FGearWearRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Wear")
 	EGearFails Fails = EGearFails::None;
 
-	/** Running days, or uses, until an average one is worn out. */
+	/** Running days, uses, or days of use, until an average one is worn out. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Wear")
 	float Life = 1.f;
 
@@ -588,6 +622,10 @@ struct FGearWearRow : public FTableRowBase
 	/** How much of its job it still does just before it's worn out, from 0 to 1. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Wear")
 	float WornShare = 1.f;
+
+	/** Scales only: how many grams too much it reads once it is worn out. 0 for all other gear. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Wear")
+	float DriftGrams = 0.f;
 
 	/** From this condition down you can see or hear it going. 1 is as new, 0 is worn out. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Wear")
@@ -613,7 +651,7 @@ struct FGearWearRow : public FTableRowBase
 
 ## Progression/ProgressionRows.h
 
-Skills that improve by doing, contacts, unlock routes, the ladder, pacing, getting caught, backgrounds, perks, flaws and titles. The design is [docs/progression.md](../docs/progression.md). The skill model (`Public/Progression/` in the Felonious Sim plugin) reads `DT_Skills`, `DT_SkillRules`, `DT_SkillXp`, `DT_SkillMilestones` and `DT_CaughtCarryover`; the crafting model reads the curve in the first four columns of `DT_SkillRules`, and `Tools/pacing.py` reads the ladder. No code reads the other tables yet. These structs move into the plugin when skills come to Unreal (demo version 4, stage 3).
+Skills that improve by doing, contacts, unlock routes, the ladder, pacing, getting caught, backgrounds, perks, flaws, titles, tracked stats and achievements. The design is [docs/progression.md](../docs/progression.md), and [docs/achievements.md](../docs/achievements.md) for the last two. The skill model (`Public/Progression/` in the Felonious Sim plugin) reads `DT_Skills`, `DT_SkillRules`, `DT_SkillXp`, `DT_SkillMilestones` and `DT_CaughtCarryover`; the crafting model reads the curve in the first four columns of `DT_SkillRules`, and `Tools/pacing.py` reads the ladder. No code reads the other tables yet. These structs move into the plugin when skills come to Unreal (demo version 4, stage 3).
 
 ```cpp
 #pragma once
@@ -812,6 +850,75 @@ enum class ETitleAudience : uint8
 	Customers,
 	Crew,
 	Everyone,
+};
+
+/** How a tracked stat grows. Average goes up and down, so only titles use it. */
+UENUM(BlueprintType)
+enum class EStatKind : uint8
+{
+	Count,
+	Sum,
+	Highest,
+	Lowest,
+	Streak,
+	Flag,
+	Average,
+};
+
+/** What a tracked stat counts, so a screen knows how to write it. */
+UENUM(BlueprintType)
+enum class EStatUnit : uint8
+{
+	Bags,
+	Days,
+	Grade,
+	Heat,
+	HeatLevel,
+	People,
+	Plants,
+	Share,
+	Strains,
+	Times,
+	USD,
+	Weeks,
+};
+
+/** The way of playing an achievement rewards. */
+UENUM(BlueprintType)
+enum class EAchievementPath : uint8
+{
+	Grower,
+	FairDealing,
+	People,
+	Quiet,
+	StayingSmall,
+	GettingBy,
+	Money,
+	TheRoom,
+};
+
+/** Which tally an achievement looks at: this run's, or the player's over every run. */
+UENUM(BlueprintType)
+enum class ECountedOver : uint8
+{
+	Run,
+	AllRuns,
+};
+
+/** When an achievement is checked and shown. Never in the moment: that would give away what the room hides. */
+UENUM(BlueprintType)
+enum class EJudgedAt : uint8
+{
+	DayEnd,
+	MoveUp,
+};
+
+/** Who gets it in co-op: everyone who was there, or only the player whose hands did it. */
+UENUM(BlueprintType)
+enum class ECreditTo : uint8
+{
+	Everyone,
+	Doer,
 };
 
 /** One row of DT_Skills: a skill that improves by doing (#206). The row name is the skill. */
@@ -1457,7 +1564,7 @@ struct FELONIOUSACTIVITY_API FTitleRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Title")
 	FText DisplayName;
 
-	/** The stat the ledger keeps, such as FullBagShare or AverageHeat. */
+	/** Row in DT_TrackedStats, such as FullBagShare or AverageHeat. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Title")
 	FName Stat;
 
@@ -1490,6 +1597,108 @@ struct FELONIOUSACTIVITY_API FTitleRow : public FTableRowBase
 	FString Notes;
 };
 
+
+/** One row of DT_TrackedStats: a number the game keeps about how you play. Titles, achievements and the end card read it. */
+USTRUCT(BlueprintType)
+struct FELONIOUSACTIVITY_API FTrackedStatRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	/** When the full game first uses this row. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
+	EReleaseStage Release = EReleaseStage::Stage1;
+
+	/** Demo version that first has something to count, 1 to 6. 0 is after the demo. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
+	int32 Version = 0;
+
+	/** Name shown to players on the end card. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Stat")
+	FText DisplayName;
+
+	/** How it grows. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Stat")
+	EStatKind Kind = EStatKind::Count;
+
+	/** What it counts. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Stat")
+	EStatUnit Unit = EStatUnit::Times;
+
+	/** Whether the end card lists it (#230). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Stat")
+	bool bOnEndCard = false;
+
+	/** For us: where the simulation or the story already says so, as Folder/Header.h:Name or Story:Event.Name. The check reads the headers. */
+	UPROPERTY(EditAnywhere, Category = "Notes")
+	FString RecordedBy;
+
+	/** For us: what still has to be recorded before this can be counted, besides adding it up. */
+	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
+	FString Missing;
+
+	/** Designer notes. Not shown to players. */
+	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
+	FString Notes;
+};
+
+/** One row of DT_Achievements. The row name is Steam's API name, so it never changes after release. */
+USTRUCT(BlueprintType)
+struct FELONIOUSACTIVITY_API FAchievementRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	/** When the full game first uses this row. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
+	EReleaseStage Release = EReleaseStage::Stage1;
+
+	/** Demo version it can first be earned in, 1 to 6. 0 is after the demo. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
+	int32 Version = 0;
+
+	/** Its name. Steam asks for one that suits all ages. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Achievement")
+	FText DisplayName;
+
+	/** One line: what to do. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Achievement")
+	FText Description;
+
+	/** The way of playing it rewards. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Achievement")
+	EAchievementPath Path = EAchievementPath::Grower;
+
+	/** Row in DT_TrackedStats. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Achievement")
+	FName Stat;
+
+	/** AtLeast or AtMost the threshold. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Achievement")
+	ETitleComparison Comparison = ETitleComparison::AtLeast;
+
+	/** The stat's threshold, in the stat's own unit. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Achievement")
+	float Threshold = 1.f;
+
+	/** This run's tally, or the player's over every run. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Achievement")
+	ECountedOver CountedOver = ECountedOver::Run;
+
+	/** DayEnd: with the day's summary. MoveUp: only on the card of a run that ends by moving up. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Achievement")
+	EJudgedAt JudgedAt = EJudgedAt::DayEnd;
+
+	/** Who gets it in co-op. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Achievement")
+	ECreditTo CreditTo = ECreditTo::Everyone;
+
+	/** Hidden on Steam until it's earned, because its name or its line gives something away. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Achievement")
+	bool bSpoiler = false;
+
+	/** Designer notes. Not shown to players. */
+	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
+	FString Notes;
+};
 ```
 
 ## Hallway rows: in the FeloniousSim plugin
@@ -3102,7 +3311,11 @@ struct FELONIOUSACTIVITY_API FSoundscapeRow : public FTableRowBase
 
 ## World rows: not yet
 
-`DT_Districts`, `DT_Blocks`, `DT_Places`, `DT_Properties` and `DT_TravelModes` start with stage 2, so they have no Unreal row structs yet and version one doesn't import them. Until then every column is explained in [`World/README.md`](World/README.md), and `Tools/check-data.py` holds their types and limits. The structs get written when stage 2's first block is built.
+`DT_Districts`, `DT_Blocks`, `DT_Places`, `DT_Properties`, `DT_TravelModes`, `DT_Brands` and `DT_Signs` start with stage 2, so they have no Unreal row structs yet and version one doesn't import them. Until then every column is explained in [`World/README.md`](World/README.md), and `Tools/check-data.py` holds their types and limits. The structs get written when stage 2's first block is built.
+
+## Radio rows: not yet
+
+`DT_RadioItems` and `DT_RadioLines` belong to demo version 5's radio, so they have no Unreal row structs yet and version one doesn't import them. Until then every column is explained in [`Radio/README.md`](Radio/README.md), and `Tools/check-data.py` holds their types and limits. The demo's radio lines are in `DT_Barks`, which already has its struct.
 
 ## Money rows: not yet
 

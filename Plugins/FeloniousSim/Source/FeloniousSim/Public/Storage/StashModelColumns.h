@@ -58,6 +58,8 @@ namespace StashSim
 			"must be above 0 and below 100: a hiding spot hides something, and nothing is hidden for certain");
 		Require(!(Data.Rules.FreshDays > 0.f && Data.Rules.FreshConcealmentPercent >= 100.f), "FreshConcealmentPercent",
 			"must be below 100 while FreshDays is above 0, or new work is as hard to find as old");
+		Require(Data.Bricks.Rules.BrickLitersPer1000USD < Data.Rules.LitersPer1000USD, "BrickLitersPer1000USD",
+			"must be below LitersPer1000USD, or banding cash saves no room");
 		return Problems;
 	}
 }
