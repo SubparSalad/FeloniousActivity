@@ -2574,6 +2574,57 @@ TABLES.update({
     },
 })
 
+# What the crew says, from Update 2 (docs/story/crew-story.md). Tools/crew_story.py has the rules only it has.
+CREW_CAST, CREW_SCENES, CREW_LINES, CREW_NAMES = (f"Story/DT_Crew{part}.csv" for part in ("Cast", "Scenes", "Lines", "Names"))
+CREW_VOICE = row_of("DT_CrewCast", none=False, any_time=True)
+CREW_LINE = ("maybe", row_of("DT_CrewScenes", none=False, any_time=True))
+TABLES.update({
+    CREW_CAST: {
+        "Hire": row_of("DT_CrewHires"),             # None for a spare voice
+        "DisplayName": ("text",),
+        "ContactName": MAY_BE_BLANK,
+        "Age": ("maybe", ("int", 18, 120)),         # content rule 5: adults only. Blank for a spare voice
+        "Release": RELEASE,
+        "SlipsAfter": PERCENT,                      # points of loyalty under their own start. 0 is never
+        "WarmsAfter": PERCENT,                      # points over it. 0 is never
+        "Role": ("text",),
+        "Voice": ("text",),
+        "Slips": ("text",),
+    },
+    CREW_SCENES: {
+        "Scene": ("name",),
+        "Channel": ("enum", CAUGHT_CHANNELS),
+        "Speaker": row_of("DT_CrewCast", "DT_Characters", none=False, any_time=True),
+        "Line": ("text",),
+        "Next": CREW_LINE,
+        "Choice1": MAY_BE_BLANK,
+        "Choice1Next": CREW_LINE,
+        "Choice2": MAY_BE_BLANK,
+        "Choice2Next": CREW_LINE,
+        "Choice3": MAY_BE_BLANK,
+        "Choice3Next": CREW_LINE,
+        "Event": STORY_EVENT,
+        "StartsOn": STORY_EVENT,
+        "OnlyIf": STORY_EVENT,
+        "Release": RELEASE,
+        "bOnce": ("bool",),
+        "Note": MAY_BE_BLANK,
+    },
+    CREW_LINES: {
+        "Speaker": CREW_VOICE,
+        "Situation": ("name",),
+        "Channel": ("enum", CAUGHT_CHANNELS),
+        "Line": ("text",),
+        "Release": RELEASE,
+        "Note": MAY_BE_BLANK,
+    },
+    CREW_NAMES: {
+        "Release": RELEASE,
+        "DisplayName": ("text",),
+        "Notes": MAY_BE_BLANK,
+    },
+})
+
 # The radio (docs/audio/radio.md). The demo's lines are in DT_Barks with the rest of its dialogue; later stages' lines are in
 # DT_RadioLines, because DT_Barks only knows the demo's versions. check_radio() has the rules.
 RADIO_ITEMS = "Radio/DT_RadioItems.csv"
