@@ -13,7 +13,7 @@ The shapes on it stand in for the models. The colors are worked out from the pla
 The words come from the art plan. They and the colors below are what every page now uses, and they stay open until the director has looked at the sheet and says yes or changes them.
 
 - **The closet is the brightest thing in the room at night.** Your eye goes to the plant first.
-- **The plant is the only strong green.** Screens never use green, so green always means something living.
+- **The plant is the only strong green.** Screens never use green, so a strong green always means the plant.
 - **The room is warm and the screens are near-black.** You always know which one you're looking at.
 - **Gray boxes stay until the fun check.** This page gives them the right colors and light. It doesn't ask for finished art.
 
@@ -29,7 +29,7 @@ Five do nearly all the work. The full list, with every gray in between, is [visu
 | **Blue** | `#6fb7e9` | **Good news:** money in, saved, sold | A + or a check mark |
 | **Red** | `#e8836b` | **Bad news:** a refused name, a missed order | The words that say what's wrong |
 
-- **Amber is for one thing at a time.** If two things on a screen are amber, one of them is wrong.
+- **Keep amber rare.** The day's summary has two amber things, the chosen button and rent day, and that's the most a screen should have.
 - **Paper is the exception.** Notes and labels are `#eee7d8` with dark ink, `#26221c`.
 - **Every color of text passes 4.5 to 1** on every background it can land on, which is the usual line for easy reading. The closest is 4.7.
 
@@ -87,7 +87,7 @@ Dry is pale brown, `0.27, 0.195, 0.13`. Wet is nearly black, `0.035, 0.02, 0.012
 
 ### Things that light up
 
-The scale's display is pale green-gray, `0.56, 1.0, 0.51` at Brightness 4.6, with dark digits, `#1d2a1b`. It's lit so you can read it at night with the bulb off. This is the one green that isn't alive, and it belongs to the scale, not to the screens.
+The scale's display is pale green-gray, `0.56, 1.0, 0.51` at Brightness 4.6, with dark digits, `#1d2a1b`. It's lit so you can read it at night with the bulb off. It belongs to the scale, so don't use it on the game's own screens.
 
 ## How the room shows information
 
