@@ -165,6 +165,11 @@ The words the [build weeks](build-weeks/README.md) add.
 | **Branch** | A separate line of work, so `main` stays safe while you try something |
 | **Pull request** | Asking to merge a branch into `main`, with a page that shows every change |
 | **Merge** | Bringing a branch's changes into `main` |
+| **Conflict** | Two versions of the same file that Git can't join. You choose one |
+| **Revert** | A new commit that cancels an older one |
+| **Stash** | Putting uncommitted changes aside, to bring back later |
+| **Clone** | A fresh copy of the repository from GitHub |
 | **Issue** | A to-do or bug report on GitHub |
 | **Git LFS** | How big files like Unreal assets are stored, so the repository stays fast |
 | **`.gitignore`** | The list of files Git never saves, such as `Saved/` and `Intermediate/` |
+| **Snapshot** | A copy of the *system* to go back to after a bad update (Snapper, Timeshift). Not a backup of your project |

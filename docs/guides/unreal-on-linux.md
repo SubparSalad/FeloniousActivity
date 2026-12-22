@@ -80,6 +80,6 @@ Not needed yet: stage 1 is gray boxes. When it is:
 | The first open takes ages | Shaders are compiling; there's a counter in the bottom right. Let it finish. It's much faster afterwards |
 | The room is flat and dark, with no light bouncing | Turn on SM6 (above). Make walls at least 20 cm thick. Check exposure, as in [session 4](first-month/week-1.md#session-4-light-a-dark-room) |
 | The editor crashed | Close the crash reporter. Then ask Claude: *"The editor crashed. Read the newest files in Saved/Logs and Saved/Crashes and tell me why."* Each start renames the previous log with `backup` and the date in its name, so the crash's log is still there after you reopen |
-| The disk is filling up | With the editor closed, the project's `Intermediate/` folder can be deleted; Unreal rebuilds it (the next start is slower). Keep plenty of free space on a fast SSD: the tech plan suggests 1 TB |
+| The disk is filling up | With the editor closed, the project's `Intermediate/` folder can be deleted; Unreal rebuilds it (the next start is slower). Don't delete `Saved/`: [your game's save](backups-and-recovery.md#your-games-save) is in it. Keep plenty of free space on a fast SSD: the tech plan suggests 1 TB |
 | Editor text is too small or too big | **Edit → Editor Preferences → General → Appearance**, and change the application scale |
 | Something else | Copy the error text exactly and ask Claude. Exact words beat a description |

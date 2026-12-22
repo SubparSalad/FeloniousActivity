@@ -50,7 +50,8 @@ The design docs are private for now, so these links open only for the project's 
 | [Steam store page draft](marketing/steam-store-page.md) | The store page text, tags and mature content text, briefs for the capsule, screenshots and trailer, and which stage delivers each claim. Not submitted to Steam. |
 | [Project setup](guides/project-setup.md) | Install the tools and get the project running on your PC. |
 | [Your first build](guides/first-build.md) | What to do when the first build stops: the new project, the simulation plugin, or an editor that won't open. Every click spelled out, for Linux. |
-| [Saving your work](guides/saving-your-work.md) | The daily loop: test, commit, push. |
+| [Saving your work](guides/saving-your-work.md) | The daily loop with Git, every click: pull, test, commit, push. How to undo each kind of mistake, what to do when Git stops with a message, and when GitHub's free space for big files runs out. |
+| [Backups and recovery](guides/backups-and-recovery.md) | One backup a week on another drive, copying your game's save and putting it back, and getting everything back after a dead drive, a deleted folder or a lost GitHub account. |
 | [Naming and folders](guides/naming-and-folders.md) | Where files go and what to call them. |
 | [Your first month](guides/first-month/README.md) | A learning path in 20 sessions, from never having opened Unreal to walking around the gray-box studio and picking up a watering can. |
 | [Build weeks](guides/build-weeks/README.md) | What comes after the first month: the 26 build weeks of the one-room demo's version one, click by click, from switching on the simulation plugin to the fun check, with a [troubleshooting page](guides/build-weeks/when-it-doesnt-work.md). Written ahead of the editor. |
