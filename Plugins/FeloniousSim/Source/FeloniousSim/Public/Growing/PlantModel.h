@@ -72,6 +72,9 @@ namespace PlantSim
 		float Hardiness = 0.f;           // 0 to 100: share of stress and damage it shrugs off
 		float WaterUsePerGameDay = 0.f;  // share of a full pot a full-size plant drinks per in-game day
 		float FeedUsePerGameDay = 0.f;   // soil food a full-size, thriving plant eats per in-game day
+
+		// Not a column: Express() (StrainGenetics.h) lowers it once a plant is pollinated.
+		float BudGrowthShare = 1.f;      // share of the bud growth that ends up as buds; the rest goes into seeds
 	};
 
 	// The rules of biology for one realism preset: a row of DT_PlantRules.

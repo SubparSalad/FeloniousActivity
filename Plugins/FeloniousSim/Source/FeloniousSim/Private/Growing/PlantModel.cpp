@@ -191,7 +191,7 @@ namespace PlantSim
 				const float FloweringHours = Strain.FloweringDays * Day;
 				if (FloweringHours > 0.f)
 				{
-					Plant.BudGrams += Strain.MaxDryYieldGrams * Plant.Frame * BudCare * Hours / FloweringHours;
+					Plant.BudGrams += Strain.MaxDryYieldGrams * Strain.BudGrowthShare * Plant.Frame * BudCare * Hours / FloweringHours;
 				}
 				Plant.FlowerStatHours += Hours;
 				Plant.FlowerCareSum += BudCare * Hours;
