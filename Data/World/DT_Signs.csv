@@ -54,7 +54,7 @@ Yard_Pizza,Stage4,Never,Calder_Yard,None,PizzaEventually,ShopSign,PIZZA EVENTUAL
 Rows_Rope,Update1,Never,Ropewalk_Rows,None,None,Painted,MERROW ROPE WORKS,A mile without a knot,The long wall on Hemp Street,
 Rows_Fish,Update1,Never,Ropewalk_Rows,None,HonestHaddock,ShopSign,THE HONEST HADDOCK,It was swimming this week,The corner of Hemp Street,
 Rows_Door,Update1,Never,Ropewalk_Rows,None,None,Notice,NO COLD CALLERS. NO WARM ONES EITHER.,,A front door in the middle of the row,
-Cannery_Bar,Update1,Never,Ropewalk_Cannery,CanneryBar,Cannery,ShopSign,THE CANNERY,"2 FOR 1. EVERY NIGHT. YES, TONIGHT.",Six feet high and lit from below,The Twofers' bar. Adults only.
+Cannery_Bar,Update1,Never,Ropewalk_Cannery,CanneryBar,Cannery,ShopSign,THE SECOND SARDINE,"2 FOR 1. EVERY NIGHT. YES, TONIGHT.",Six feet high and lit from below,The Twofers' bar. Adults only.
 Cannery_Old,Update1,Never,Ropewalk_Cannery,None,None,Painted,MERROW SARDINES,Packed like you'd expect,"Under the windows, where the flats are now",
 Docks_Slip,Update1,Never,Ropewalk_Docks,CustomsShed,None,Painted,SLIP 9,CUSTOMS is painted out underneath,The shed's end wall,
 Docks_Gate,Update1,Never,Ropewalk_Docks,None,None,Notice,PORT OF CORVALE. NO ENTRY WITHOUT A REASON.,"CCTV in operation. Theirs, not ours.",The dock gate,
@@ -90,7 +90,7 @@ Arcade_Perhaps,Update4,Never,Exchange_Arcade,None,ClubPerhaps,ShopSign,CLUB PERH
 Arcade_Rule,Update4,Never,Exchange_Arcade,None,None,Notice,NO RUNNING. NO SHOUTING. NO CREDIT.,"The Arcade, 1911",In the tiles over the entrance,
 MarketHall_Name,Update4,Never,Exchange_Market,None,None,Painted,MARKET HALL,Weights and measures checked on Fridays,Iron letters under the clock,
 MarketHall_Pickle,Update4,Never,Exchange_Market,None,PickleAndRegret,ShopSign,PICKLE & REGRET,One of them is free,Over a stall of jars,
-MarketHall_Casino,Later,Never,Exchange_Market,Casino,None,ShopSign,THE MARQUEE,Doors at noon,"The old theater's front, with every bulb lit",Game money only (content rule 4).
+MarketHall_Casino,Later,Never,Exchange_Market,Casino,Casino,ShopSign,THE LONG MATINEE,Doors at noon. No clocks inside.,"The old theater's front, with every bulb lit",Game money only (content rule 4).
 Heights_One,Update4,Never,Exchange_Heights,None,None,ShopSign,THE HEIGHTS,Tower One. Lift Two.,Over the lobby,
 Heights_Lift,Update4,Never,Exchange_Heights,None,None,Notice,LIFT TWO IS LIFT ONE TODAY,"N. Castellan, front desk",Between the lifts,
 Civic_Hall,Update4,Never,Exchange_Civic,CityHall,None,Painted,CORVALE CITY HALL,Please take a number. Please keep it.,Over the doors,

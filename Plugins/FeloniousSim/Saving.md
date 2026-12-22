@@ -33,23 +33,30 @@ To keep a copy of a run, or go back to one, follow [Backups and recovery](../../
 
 | Section | Number | Key | What | Written by |
 | --- | --- | --- | --- | --- |
-| Run info | 1 | none | The `DT_GameRules` row the run plays by, and the build that last saved | Save subsystem |
+| Run info | 1 | none | The `DT_GameRules` row the run plays by, the build that last saved, and the run's seed: the one number the hallway plans everybody's days from, so a reload keeps every plan. It is left out until something sets it | Save subsystem |
 | Clock | 2 | none | In-game minutes since the run began (see below) | The clock, build week 4 |
-| Plant | 10 | the pot's Save Id | The whole plant model, its strain and rules rows, and the lamp it was last told about. From version 4 also what is wrong with it, by `DT_GrowProblems` row name, the soil's pH and the leaf spray still on it | `UPlantGrowthComponent` |
+| Plant | 10 | the pot's Save Id | The whole plant model, its strain and rules rows, and the lamp it was last told about. From the release where strains differ (demo version 2), also the plant's own genes: every gene, the luck of its seed, how tired a mother is, and the pollen it caught; and from version 4 what is wrong with it, by `DT_GrowProblems` row name, the soil's pH and the leaf spray still on it | `UPlantGrowthComponent` |
 | Batch | 11 | the tray's Save Id | The harvested buds, drying or curing, and their rules row | `UProductBatchComponent` |
 | Grow room | 12 | the room's save id (`Closet` in the demo) | The closet's air, how much of each pest and mold is around, and the traps and helpful bugs still at work, by `DT_GrowProblems` row name | The grow room, demo version 4 only: not written before it |
 | Product | 20 | the product's save id (`Product1` in version one) | The product's name, empty until the player names it, and the strain it is made from | Feature 10 |
 | Supplies | 21 | none | Seeds left by `DT_Seeds` row, and supplies left by `DT_Equipment` row, such as empty baggies | The starter kit, then feature 9 |
 | Bags | 22 | the container's save id | Every sealed bag in it, in order: its product, its packaging row, its true weight, what the scale showed, the order it was made for, light, heavy or exact, and its report card | Feature 9 |
 | Scale | 23 | the scale's save id | The buds on the pan and the scale's random stream, so a reload can't re-roll the next pinch. From demo version 4 also how far it has drifted, so a reload can't undo that; a scale that reads true adds nothing | Feature 9 |
+| Gear | 24 | the home's save id (`Home` in the demo) | Every piece of gear that wears out or that the player built, by `DT_Equipment` row: how worn it is, its luck, a timer that stuck with the lamp on, how well it was built; and the random stream a new piece's luck comes from, so a reload can't roll a better fan | The gear code, demo versions 3 and 5 |
+| Stash | 25 | the spot's save id (`FloorStash`) | One hiding spot the player built: how well, when, the bags in it with their product and packaging, and the cash. From version 3 also which part of that cash is in bricks | The stash code, demo version 2 |
 | Money | 30 | none | The cash jar, your price per gram, and today's and yesterday's money for the summary (from version 3 with the day's tips, credit given and paid back, and customers who got sick) | `UEconomyComponent` |
 | Orders | 31 | none | Each regular by name (how much they want to buy, budget left, visits), the open orders, and the economy's random stream. From version 3 each open order also saves whether it is on credit, when its customer knocked, how safe the bag handed over was, and whether the waiting text went and the door was answered | `UEconomyComponent` |
 | Bills | 32 | none | Each bill by name (when it is next due, how late it is), and whether the run ended in eviction | `UEconomyComponent` |
 | Regulars | 33 | none | What the regulars remember (version 3): each regular by `DT_Customers` row name, with their trust, their memories (by `DT_TrustEvents` row name, with when, how vivid and when last mentioned), what they last paid and got, what they owe, when a bad bag will make them sick and when they are well again, and whether a friend has sent them; and the regulars' own random stream. A memory the game no longer knows is dropped on load, not refused | `UEconomyComponent`, demo version 3 only: saved in the same action as 30 to 32, and not written before version 3 |
+| Bank | 34 | the player's save id | The clean side of the money: the bank, each front by `DT_FrontTypes` row name with this week's and last week's books, the deposits, payments and spending police could look at, and when the books close next | The laundering code, stage 3 |
+| Cash bricks | 35 | none | Which part of the jar's cash has a rubber band around it: each brick's cash and how neat it is. The cash itself is in Money, so both are written in one action. Left out with no bricks | The crafting component, demo version 3 |
 | Heat | 40 (41 to 49 kept for heat) | the home's save id (`Home` in the demo) | The whole heat model: every mark with its event, heat and time, heat's random stream, the warnings already given and the highest level (by `DT_HeatLevels` row name), today's log, the case file, and when the announced inspection comes | The heat component, demo version 2 |
-| Player | 50 | the player's save id (`Player1` in a solo run) | The player's skills (demo version 4): each skill by `DT_Skills` row name with its practice, the lessons taken and the last day it was practiced, and today's repeat counts by `DT_SkillXp` row name. May be left out while skills are switched off | The skills code, demo version 4 |
+| Player | 50 | the player's save id (`Player1` in a solo run) | The player's skills (demo version 4): each skill by `DT_Skills` row name with its practice, the lessons taken and the last day it was practiced, and today's repeat counts by `DT_SkillXp` row name. May be left out while skills are switched off. From version 2 also the recipes they learned from the room and from people, by `DT_Recipes` and `DT_RecipeLearning` row name, with when; somebody who learned none adds nothing | The skills code, demo version 4, and the crafting component, version 2 |
+| Case file | 60 | the player's save id | The whole case against one player: every piece of evidence with its links, how police got it and its chain of custody; the warrant and the last ruling; what police know is theirs; and the case's random stream | The case code, stage 2 |
+| Crew | 61 | none | Everyone on the crew by `DT_CrewHires` row name: shifts, wages, what they're owed, loyalty, what they know and who they've met, and each one's own random stream; and how many can work at each place unnoticed | The crew code, update 2 |
+| Road | 62 | none | The cars and bikes by `DT_Vehicles` row name, with the distance each part will break at; who is waiting at their door; each player's run and traffic stop; and the road's random stream | The road code, stage 3 |
 
-The code for each section is in `Source/FeloniousSim/Public/Saving/SaveSections.h`, except heat (`HeatSaveSections.h`), the product, supplies, bags and scale (`ProductSaveSections.h`), the money side (`EconomySaveSections.h`), the regulars (`RegularsSave.h`), the grow room and what is wrong with a plant (`GrowRoomSaveSections.h`) and the player's skills (`PlayerSaveSections.h`), which have files of their own. Reserved sections are kept untouched by this code until their own read and write code is added.
+The code for each section is in `Source/FeloniousSim/Public/Saving/SaveSections.h`, except these, which have files of their own: heat (`HeatSaveSections.h`), the product, supplies, bags and scale (`ProductSaveSections.h`), the gear and the stash (`GearSaveSections.h`), the money side (`EconomySaveSections.h`), the regulars (`RegularsSave.h`), the grow room and what is wrong with a plant (`GrowRoomSaveSections.h`), the bank (`BankSaveSections.h`), the cash bricks (`BrickSaveSections.h`), the player's skills (`PlayerSaveSections.h`), the case file (`CaseSaveSections.h`), the crew (`CrewSaveSections.h`) and the road (`RoadSaveSections.h`). Reserved sections are kept untouched by this code until their own read and write code is added.
 
 ## Time in the save
 
@@ -78,16 +85,43 @@ Counting from midnight, not from the wake-up hour, keeps old saves correct if `W
 Ask Claude, for example: *"save the phone's texts."* The steps it follows:
 
 1. Pick the section number from the table above (or the next free one, and add it to the table).
-2. In `SaveSections.h` and `.cpp` (or files of its own for a big system, like `HeatSaveSections.h`), add a struct for what is saved, a version constant, a write function and a read function, with one field number per value. The read function checks that every number makes sense (no "not a number" values, no positions outside an array) and refuses the section otherwise. It also uses the limits in `Private/Saving/SaveLimits.h`, so no time, amount or count is so big that the next hour or sale overflows it, and refuses a section without the values every save has, so bytes that belong to something else never load as a fresh start.
+2. In `SaveSections.h` and `.cpp` (or files of its own for a big system, like `GearSaveSections.h`), add a struct for what is saved, a version constant, a write function and a read function, with one field number per value. New sections use `Private/Saving/FieldList.h`: one list of fields per struct, which both writes it and reads and checks it, so the two can't disagree. `BankSaveSections.cpp` is a good one to copy. Every number is checked to make sense (no "not a number" values, no positions outside an array, nothing so big that the next hour or sale overflows it), and a section without the values every save has is refused, so bytes that belong to something else never load as a fresh start.
 3. Add the version to `CurrentVersionOf` so a newer save is refused.
-4. Add a test that saves every field with a different value and reads it back, in `Tests/SaveTests.cpp` or a test file of its own. `Tests/SaveTestStorage.h` has files in memory that can lose power mid-write, a bit-for-bit compare and the fixture reader. Then add the section to the [save stress test](../../Tools/stress-saves/README.md) and run it, so damaged copies of it are tried too.
-5. In the Unreal component, write the section whenever the state changes and read it in `BeginPlay`, like the pot does. **Write nothing before you've read:** things in a level start in no fixed order, so another one can call yours before its `BeginPlay` has run, and an early write would put an empty section over the saved one. The pot does this with `bSaveRead`.
+4. List the system's structs in `Tests/SaveCoverageLists.h`, and add an example of it to `Tests/SaveSamples.h` and `Tests/SaveExamples.h`. From then on the tests change every single value and check that it comes back. Then run `SAVE_RANGES=add bash Tools/test-sim.sh` once, which works out the lowest and highest each new number may be and adds them to `Tests/Fixtures/SaveRanges.txt`. Read the new lines: is that really the most it can be?
+5. Add a test that plays the system twice, once with the game closed and opened again all along, and checks that both end the same (`DiffersAfterReloads` in `Tests/SaveCoverage.h`; `Tests/CrewSaveTests.cpp` shows how). Then add the section to the [save stress test](../../Tools/stress-saves/README.md) and run it, so damaged copies of it are tried too.
+6. In the Unreal component, write the section whenever the state changes and read it in `BeginPlay`, like the pot does. **Write nothing before you've read:** things in a level start in no fixed order, so another one can call yours before its `BeginPlay` has run, and an early write would put an empty section over the saved one. The pot does this with `bSaveRead`.
 
-If a plant or batch field is added to the plant model, the build stops with a message that says exactly where to add it to the save. That keeps every field saved.
+A new value in a section version one already writes is left out for as long as it is what a save without it reads as: a clean bag, a day nobody got sick. So version one's save stays the same to the byte, and `Tests/SaveFixtureTests.cpp` checks it by writing a real version one week again.
+
+## Nothing may be missing from the save
+
+Three checks make sure a new system can't be built and its saving forgotten:
+
+- **`Tools/check-saves.py`** (part of `Tools/check-repo.sh`, so it runs on every push) reads the simulation's code and finds every group of values in it. Each has to be on one of two lists in `Tests/SaveCoverageLists.h`: *saved*, with every value it holds, or *not saved*, with the reason that loses nothing (it comes from the tables, or it is worked out again, or it is handed over at once). A new one on neither list stops the check, and so does a new value in one that isn't saved, since that may be the first thing in it worth remembering. The message says what to do. What the Unreal components hold is listed there too, at the end: the values they put in the save, and the ones they can forget.
+- **The save coverage test** (`Tests/SaveCoverageTests.cpp`) takes an example of everything on the saved list, changes one value at a time, saves, loads, and checks that the change is still there. A value the save forgets is named in the message.
+- **The save ranges test** (`Tests/SaveRangesTests.cpp`) saves every number at the lowest and the highest it may be, from the list in `Tests/Fixtures/SaveRanges.txt`, and checks that it comes back exactly. So a jar with more cash than a small number type can hold is found, and so is a load that refuses a loyal worker. A range on the list may grow and never shrink, because somebody's save may be at the end of it. The same test then renames everything in the save that has a name, one at a time, and checks that the rest still loads.
+
+What they can't see: a value kept in a Blueprint, and whether a component really calls the save when it changes. The tests in [Test it in the editor](#test-it-in-the-editor) are for those.
+
+If something really shouldn't be saved, say why with `LEFT_OUT` in the lists. There is one today: a growing plant's strain numbers, which come from `DT_PlantStrains` when the game loads.
 
 ## Saves must never break
 
-`Tests/Fixtures/SaveVersion1/` holds a save made by the first version of this code, `Tests/Fixtures/HeatVersion1/` one made by the first version of the heat section, `Tests/Fixtures/ProductVersion1/` one with the product, supplies, bags and scale, `Tests/Fixtures/PlayerVersion1/` one with a player's skills, and `Tests/Fixtures/GrowRoomVersion1/` one with a sick plant in a dirty closet, written as text (hex). A test loads it on every push and checks its exact values. **Never edit or regenerate these files.** When a section's version goes up, add a new fixture folder beside them, and keep every old one loading.
+The folders in `Tests/Fixtures/` hold saves made by the first version of each part, written as text (hex), and tests load them on every push:
+
+| Folder | What it holds |
+| --- | --- |
+| `SaveVersion1` | A pot and a tray, with a journal |
+| `HeatVersion1` | The heat section |
+| `ProductVersion1` | The product, supplies, bags and scale |
+| `PlayerVersion1` | A player's skills |
+| `GrowRoomVersion1` | A sick plant in a dirty closet |
+| `WeekVersion1` | A real save from the middle of a played week of version one, with every section version one writes |
+| `LaterVersion1` | Every system that came after: a plant with genes, a scale that drifted, learned recipes, gear, the stash, cash bricks, the bank, the case file, the crew and the road |
+
+All but the played week are checked value by value. Version one's saves are also read and written again, and have to come out **byte for byte the same**: a later system may add a section, or a field that is left out while it holds nothing, but it can't change what version one saves.
+
+**Never edit or regenerate these files.** When a section's version goes up, add a new fixture folder beside them, and keep every old one loading.
 
 ## Heat in the save (demo version 2)
 
@@ -148,6 +182,29 @@ How the grow room will use it (written ahead; nothing calls it yet):
 1. On the server only: `FindSection(SaveSim::Section::GrowRoom, TEXT("Closet"))`. If there is one, `SaveSim::ReadGrowRoom` it; if not, or it is refused, start with `PlantSim::NewGrowRoom`.
 2. After every `AdvanceGrowRoom` and every remedy, write the room and its plants in one `FSaveActionScope`, so mites can't be on the plant and gone from the room after a crash.
 3. A remedy that uses up an item changes **Supplies** too: put it in the same save action.
+
+## Later systems in the save
+
+Written ahead, like the systems themselves; nothing in Unreal calls them yet. Each is saved whole, so closing the game never re-rolls a judge, a broken tail light or somebody's loyalty. Until its release, the game leaves a system's section out, and a missing section means nothing has happened there yet.
+
+**When a system is built in Unreal,** write its section after every call that changes it, in the same `FSaveActionScope` as anything else that call changed. Some of them always change something else too:
+
+- **Repairing or building gear** uses parts, so **Gear** is saved with **Supplies**.
+- **Putting a bag in the stash or taking one out** moves it to or from the shelf, and cash to or from the jar: **Stash** with **Bags** or **Money**. A crash can then never leave a bag in both places.
+- **Banding cash, opening bricks to pay, or moving a brick** changes which part of the jar is banded: **Cash bricks** with **Money**, and with **Stash** or **Supplies** (the rubber band). After loading, call `CashSim::OpenToPay` once with the jar's cash.
+- **A deposit** takes cash out of the jar: **Bank** with **Money**. What the bank or a seller reports goes straight into the **Case file**, in the same action.
+- **Paying the crew** is **Crew** with **Money** or **Bank**, and what they're seen doing goes into **Heat** and the **Case file**.
+- **Handing over an order at a door** is **Road** with **Orders**, **Money** and **Bags**.
+
+**When the data tables change after a save was made:**
+
+- Prices, chances, laws and wear all come from today's tables, so a balance change reaches old saves. When a front's books close (`BooksDay`, `BooksHour`) is the one exception: a run keeps the day and hour it started with.
+- **A strain's new numbers** reach every plant without genes of its own, and every new seed. A plant that is already growing from its own seed keeps its genes, as a real one would. After loading a pot, call `PlantSim::RestoreLine` with its strain, which puts back what isn't in its genes.
+- **A row that is taken out of a table:** a crew member, a car or an order from a customer is left out, and everyone else keeps their number. A front keeps its place in the list, closed for good, because the case file knows fronts by their place.
+
+**In co-op,** the crew, the road, the gear and the stash belong to the host's run, and everyone shares them. The bank and the case file are one per player, by save id. The road and the crew know players by their place at the table (0 to 3), so give each player the same place back when the run loads.
+
+**Not in the save, because nothing holds it yet:** seeds from the player's own plants (the bag of seeds in **Supplies** counts shop seeds by row), trim and other waste left lying in the room (demo version 2: a craft says how much it left, by `DT_CraftItems` row, and nothing keeps it yet), and the dice of a police search of the stash, which belong to that visit. Whoever builds one of these gives it a place in the save in the same change, and `Tools/check-saves.py` stops them if they forget.
 
 ## Switch it on in Unreal (build week 20)
 

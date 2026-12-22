@@ -15,9 +15,10 @@
 // - It never adds heat or changes money. A reaction is a sign of something the
 //   heat model already counts. What a visit costs is decided where it always
 //   was: HeatSim::ResolveInspection, HeatSim::ResolveKnock and the story.
-// - It has nothing to save. Every time comes from the run's seed, the day and the
-//   row's own name, so the same day always plans the same way, a reload can't
-//   re-roll it, and adding a row to a table never moves another row's time.
+// - It has nothing of its own to save. Every time comes from the run's seed, the
+//   day and the row's own name, so the same day always plans the same way, a
+//   reload can't re-roll it, and adding a row to a table never moves another
+//   row's time. The seed itself is in the save: SaveSim::FRunInfoSave::Seed.
 //
 // The model lives on the server only, like the rest of the simulation. Players
 // see bodies, hear knocks and read notes, never the plan.
