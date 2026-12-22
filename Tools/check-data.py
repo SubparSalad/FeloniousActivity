@@ -115,6 +115,7 @@ CASE_EVIDENCE = [
     "CustomerTalks", "UndercoverBuy", "PlainView", "SearchRecord", "ProductSeized", "GrowSeized",
     "PackagingSeized", "CashSeized", "PhoneSeized", "LargeCashReport", "StructuringFlag", "BigCashPurchase",
     "FrontAudit", "NetWorthGap", "KnownAssociates", "CrewArrest", "CrewStatement", "CrewTip",
+    "NotebookSeized",
 ]
 CASE_LINES = ["None", "ReasonableSuspicion", "ProbableCause", "BeyondReasonableDoubt"]
 CASE_WARRANTS = ["Search", "Arrest"]
@@ -2339,6 +2340,11 @@ TABLES.update({
         "SpeedBonusPerLevel": SHARE,
         "RevealEdgesLevel": ("int", 0, 100),
         "RevealPerfectLevel": ("int", 0, 100),
+        "NotebookVersion": VERSION,
+        "NotebookUsualOver": ("int", 1, 100),
+        "NotebookGoodFinish": SHARE,
+        "NotebookMasterMinutes": ("num", 1, 10000),
+        "NotebookLoss": ("num", 0, 0.5),
     },
     STASH_RULES: {
         "Version": VERSION,

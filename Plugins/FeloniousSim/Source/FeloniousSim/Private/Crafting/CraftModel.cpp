@@ -262,6 +262,7 @@ namespace CraftSim
 		Result.OutputAmount = Result.bRuined ? 0.f : Positive(Recipe.OutputAmount);
 		Result.ByproductAmount = Positive(Recipe.ByproductAmount);
 		Result.WorkMinutes = WorkMinutesAt(Recipe, Rules, Level);
+		Result.Grip = Clamp01(Crafter.Steadiness) * Clamp01(ToolShare);
 
 		// Doing counts, doing it well counts more: half the practice for any finished attempt.
 		if (Recipe.Skill != ESkill::None)

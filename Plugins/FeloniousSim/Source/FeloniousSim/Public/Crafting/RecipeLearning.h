@@ -68,6 +68,10 @@ namespace CraftSim
 	// Whether this player knows a recipe, by its DT_Recipes row name.
 	bool Knows(const FKnownRecipes& Known, const FLessons& Lessons, const char* Recipe);
 
+	// How and when this player learned a recipe while playing. Null for one they have known from the
+	// start, and for one they don't know.
+	const FKnownRecipe* HowLearned(const FKnownRecipes& Known, const char* Recipe);
+
 	// A shared game event happened to this player. Teaches every recipe it has a lesson for that
 	// they don't know yet, and returns those lessons. They point into Lessons.
 	std::vector<const FLesson*> LearnFromEvent(FKnownRecipes& Known, const FLessons& Lessons, const char* Event, std::int64_t Minute);

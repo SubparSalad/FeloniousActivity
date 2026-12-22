@@ -162,6 +162,18 @@ SIM_TEST("learning: the Plumber shows you smell-proof bags, and then he knows yo
 	EXPECT_TRUE(TaughtBy(Known, Lessons, "GardenClerk").empty() && TaughtBy(Known, Lessons, "").empty(), "nobody else does");
 }
 
+SIM_TEST("learning: how and when you learned a recipe can be looked up, for the notebook")
+{
+	const FLessons Lessons = Learning().In(4);
+	FKnownRecipes Known;
+	LearnFromEvent(Known, Lessons, BoardLifted, 100);
+	LearnFromEvent(Known, Lessons, PlumberShows, 6000);
+	const FKnownRecipe* Mylar = HowLearned(Known, "BAG_MYLAR");
+	EXPECT_TRUE(Mylar != nullptr && Mylar->Lesson == "Mylar_Plumber" && Mylar->Minute == 6000, "from the Plumber, whatever the capitals");
+	EXPECT_TRUE(HowLearned(Known, "Trim_Hand") == nullptr, "known from the start, so there is no such day");
+	EXPECT_TRUE(HowLearned(Known, "") == nullptr && HowLearned(Known, nullptr) == nullptr && HowLearned({}, "Bag_Mylar") == nullptr, "nor for a recipe they don't know");
+}
+
 SIM_TEST("learning: each player knows only what they learned themselves")
 {
 	const FLessons Lessons = Learning().In(2);

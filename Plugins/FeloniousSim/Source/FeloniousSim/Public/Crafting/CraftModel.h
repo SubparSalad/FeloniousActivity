@@ -109,6 +109,13 @@ namespace CraftSim
 		float SpeedBonusPerLevel = 0.f;   // share each level takes off WorkMinutes
 		float RevealEdgesLevel = 0.f;     // from this level, readouts mark the window's edges
 		float RevealPerfectLevel = 0.f;   // from this level, readouts mark the perfect band too
+		// From DT_CraftRules: the player's notebook (RecipeNotebook.h).
+		float NotebookVersion = 0.f;      // the demo version it arrives in
+		float NotebookUsualOver = 0.f;    // your usual is the average of about this many of your latest
+		float NotebookGoodFinish = 0.f;   // a craft by hand that comes out this well or better is a good one
+		float NotebookMasterMinutes = 0.f; // after a first good one, this many minutes of good ones master a recipe, at its own WorkMinutes
+		float NotebookLoss = 0.f;         // how far below your usual a repeat from your notes comes out
+		bool bNotebook = false;           // whether this build has it: NotebookInVersion switches it on
 	};
 
 	// Who is doing the work. Lives on the server.
@@ -142,6 +149,8 @@ namespace CraftSim
 		float ByproductAmount = 0.f;
 		float WorkMinutes = 0.f;    // after the crafter's skill
 		float XpGained = 0.f;
+		float Grip = 1.f;           // how much of each performed step's width the hands and the tool left: steadiness times ToolShare
+		bool bFromNotes = false;    // repeated from the notebook, without the hands-on steps (RecipeNotebook.h)
 	};
 
 	// Whether a craft can start.
@@ -153,7 +162,8 @@ namespace CraftSim
 		NotAtStation,
 		NoTool,
 		MissingInput, // not enough of an input to hand
-		NoOrder       // a recipe that weighs to an order, with no order size
+		NoOrder,      // a recipe that weighs to an order, with no order size
+		NotMastered   // from the notebook only: not made well by hand often enough yet (RecipeNotebook.h)
 	};
 
 	// What the game found around the player when they started.

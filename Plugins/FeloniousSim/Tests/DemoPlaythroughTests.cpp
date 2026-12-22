@@ -18,6 +18,8 @@
 #include "PlantData.h"
 #include "TestFramework.h"
 
+#include "Crafting/CraftModel.h"
+#include "Crafting/RecipeNotebook.h"
 #include "Economy/EconomyModel.h"
 #include "Growing/PlantModel.h"
 
@@ -166,6 +168,7 @@ namespace
 		FCents Cash = 0;
 		bool bEvicted = false;
 		bool bPaidPlumber = false;
+		std::vector<FMinute> Sales; // when each bag was handed over
 	};
 
 	class FDemo
@@ -498,6 +501,7 @@ namespace
 			}
 			if (Offer == EconomySim::EOfferResult::Sold)
 			{
+				Result.Sales.push_back(Now);
 				PlantSim::TakeGrams(Jar.Buds, Found->Grams);
 				if (Jar.Grow >= 0)
 				{
@@ -627,4 +631,38 @@ SIM_TEST("full demo: the good ending takes effort: a plain second grow falls sho
 	const int EffortReached = Play(Effort, "careful play, the SP-100, Rent Party, leftovers to Plumber");
 	EXPECT_TRUE(PlainReached <= 5 * RunsPerCase / 10, "at most one plain run in ten reaches the good ending");
 	EXPECT_TRUE(EffortReached >= 5 * RunsPerCase * 9 / 10, "at least nine careful runs in ten with the upgrades do");
+}
+
+SIM_TEST("full demo: a player who weighs well knows bagging by heart about halfway, and still has bags to do from their notes")
+{
+	// The notebook (C11) is a version 4 feature, so the demo has to be long enough to use it, and the
+	// first days still have to be weighed by hand: that's what the demo is about.
+	const CraftSim::FRules Rules = CraftSim::NotebookInVersion(Tables().RulesFor("Demo", "Demo"), 4);
+	const size_t ByHand = static_cast<size_t>(CraftSim::GoodOnesToGo({}, Rules, "Bag_Zip", Tables().Recipe("Bag_Zip")));
+	double Mastered = 0.0;
+	double FromNotes = 0.0;
+	int Runs = 0;
+	for (const char* Strain : SecondStrains)
+	{
+		for (std::uint64_t Seed = 1; Seed <= RunsPerCase; ++Seed)
+		{
+			FPlan Plan;
+			Plan.SecondStrain = Strain;
+			Plan.Seed = Seed;
+			const std::vector<FMinute> Sales = FDemo(Plan).Play().Sales;
+			const std::string Who = std::string(Strain) + ", run " + std::to_string(Seed);
+			EXPECT_GE(Sales.size(), ByHand + 3, Who + ": at least three bags from the notes");
+			if (Sales.size() < ByHand)
+			{
+				continue;
+			}
+			const double Day = DayAndHour(Sales[ByHand - 1]);
+			EXPECT_TRUE(Day >= 5.0 && Day <= 9.0, Who + ": bagging is mastered on day " + std::to_string(Day));
+			Mastered += Day;
+			FromNotes += static_cast<double>(Sales.size() - ByHand);
+			++Runs;
+		}
+	}
+	std::printf("    the first %d bags by hand, mastered on day %.1f, then %.1f more from the notes\n",
+		static_cast<int>(ByHand), Mastered / std::max(Runs, 1), FromNotes / std::max(Runs, 1));
 }
