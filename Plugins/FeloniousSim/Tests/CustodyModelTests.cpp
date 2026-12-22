@@ -661,6 +661,45 @@ SIM_TEST("the bondsman calls once a day at any hour, and two calls you don't pic
 	EXPECT_TRUE(Deaf.Last(EEventType::Revoked)->Minute < At(Deaf.Custody.Terms.FirstDay + 6, 0), "on day 6");
 }
 
+SIM_TEST("an appointment takes two hours: a late class is home by curfew, and the bondsman's call comes along")
+{
+	FRun Run;
+	EXPECT_TRUE(BackAt(Run.Custody, Run.Data()) == Run.Custody.Minute + 2 * MinutesPerHour && BackAt(Run.Custody, Run.Data(), 0) == Run.Custody.Minute, "two hours, and none for a rule kept at home");
+	EXPECT_TRUE(BackAt(Run.Custody, FData{}) == Run.Custody.Minute, "none before its stage");
+	const int Curfew = Run.Data().RuleRows[static_cast<int>(ERule::Curfew)].FromHour;
+	for (const ERule Rule : { ERule::CheckIn, ERule::Classes })
+	{
+		Run.Custody.Minute = At(20, Run.Data().RuleRows[static_cast<int>(Rule)].ToHour) - 1;
+		EXPECT_TRUE(BackAt(Run.Custody, Run.Data()) <= At(20, Curfew), "out the door at the last minute, and home before curfew");
+	}
+
+	// Out twice a day, picking up wherever the call finds you.
+	FRun Bond;
+	Bond.Cash = Dollars(1500);
+	Bond.Arrest(Raid, RaidWarrant);
+	Bond.Choose("Bondsman");
+	PayBond(Bond.Custody, Bond.Cash);
+	int Away = 0;
+	const auto Hourly = [&Bond, &Away](FMinute Until, bool bOut)
+	{
+		while (Bond.Custody.Minute < Until)
+		{
+			Bond.Go(std::min(Until, Bond.Custody.Minute + MinutesPerHour));
+			Away += AnswerBondCall(Bond.Custody) == EResult::Done && bOut ? 1 : 0;
+		}
+	};
+	for (int Day = 2; Day <= 7; ++Day)
+	{
+		for (const int Hour : { 9, 13 })
+		{
+			Hourly(At(Bond.Custody.Terms.FirstDay + Day - 1, Hour), false);
+			EXPECT_TRUE(Bond.Work(Day <= 3 ? "OddJob" : Day <= 4 ? "HelpOut" : Day <= 5 ? "AskForALetter" : "WriteAStatement") != EResult::NoAppointments, "one in the morning, one in the afternoon");
+			Hourly(BackAt(Bond.Custody, Bond.Data()), true);
+		}
+	}
+	EXPECT_TRUE(Away > 0 && Bond.Custody.Terms.Strikes == 0 && Bond.Count(EEventType::RuleBroken) == 0, "nobody misses a call by being out: " + std::to_string(Away) + " came while they were");
+}
+
 SIM_TEST("missing the bond's second payment is a strike with supervised release's rules on top, and paying late lifts only the debt")
 {
 	FRun Run;

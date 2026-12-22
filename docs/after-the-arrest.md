@@ -102,6 +102,8 @@ Stage 2. This is the heart of it, and it's played in the room you already have. 
 
 Each day holds two, one in the morning and one in the afternoon, and one on the day you get out: **13 in all, and always more you want to do than fit.** In stage 2 you pick one at your front door, the screen fades, and you play one short scene or read one line. From stage 3 they're places you go. Evenings are yours, which is when the customers come.
 
+**Each takes two in-game hours,** there and back (`AppointmentHours`), four real minutes on Real pace. The plants grow, and texts wait on your phone until six, when the first knock can come. If the bondsman calls while you're out, the phone rings in your pocket, so going out never costs you a call. Two hours is the most that works: with three, a class you leave for just before eight would end after the ten o'clock curfew, and two appointments would eat more than half of the day before customers come.
+
 What a slot buys ([DT_DefenseWork](../Data/Custody/DT_DefenseWork.csv), [DT_WeakSpots](../Data/Custody/DT_WeakSpots.csv)):
 
 - **Work a weak spot** in the file, below.
@@ -429,6 +431,7 @@ None of these block anything, and each is a row or a cell to change.
 - **A short court morning comes in stage 2,** while the roadmap keeps courts (#41) for Update 3. Without an ending to the week on bail, stage 2 would stop halfway. It's one screen for the offer, the odds and the ladder; the trial you play stays in Update 3.
 - **Dialing the one call from memory** (list 312) is in, with a setting that turns it off.
 - **The week on bail is seven days on any clock.** On Real pace that's about 5½ hours, in a climb that takes about 240. If playtests find it thin, raise `AppointmentsPerDay` or shorten `BailWeekDays` in the stage's row of `DT_CustodyRules`.
+- **An appointment takes two hours,** `AppointmentHours`. The day already holds only two, so a longer one wouldn't make the choice harder. It would only leave less of the day to play.
 - **Your guess in the cell** earns an extra appointment. It isn't from your lists: it was added here.
 - **A first arrest can't reach prison.** Harder difficulty presets in stage 4 could lift that.
 - **You can sell while on bail.** It's risky rather than forbidden, because a week without the core game would be a punishment.
