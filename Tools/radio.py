@@ -159,7 +159,7 @@ def script_md() -> str:
     section("## Ads", "Every shop and brand is invented. They're in [DT_Brands](../../Data/World/DT_Brands.csv).", of("Ad"))
     for release in check_data.RELEASES:
         names = [name for name, row in items.items() if row["Version"] == "0" and row["Release"] == release]
-        section(f"## {'One day' if release == 'Later' else release[:-1] + ' ' + release[-1]}", "After the demo.", names)
+        section(f"## {'One day' if release == 'Later' else release[:-1] + ' ' + release[-1]}", "Not in the one-room demo.", names)
     return "\n".join(out).rstrip("\n") + "\n"
 
 

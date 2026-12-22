@@ -378,7 +378,7 @@ Every shop and brand is invented. They're in [DT_Brands](../../Data/World/DT_Bra
 
 ## Stage 2
 
-After the demo.
+Not in the one-room demo.
 
 **Sweeping**
 
@@ -387,7 +387,7 @@ After the demo.
 
 ## Stage 3
 
-After the demo.
+Not in the one-room demo.
 
 **WetWeek** · right after `Rain`: rain all week
 
@@ -461,7 +461,7 @@ After the demo.
 
 ## Stage 4
 
-After the demo.
+Not in the one-room demo.
 
 **ParkSign**
 
@@ -470,7 +470,7 @@ After the demo.
 
 ## Update 1
 
-After the demo.
+Not in the one-room demo.
 
 **Bridge** · right after `Checkpoint`: the checkpoint
 
@@ -514,7 +514,7 @@ After the demo.
 
 ## Update 2
 
-After the demo.
+Not in the one-room demo.
 
 **Complaints** · the day after `FileComplaints`: file a complaint
 
@@ -543,7 +543,7 @@ After the demo.
 
 ## Update 3
 
-After the demo.
+Not in the one-room demo.
 
 **Hearing** · right after `Announced`: in the paper · read straight, and no ad after it
 
@@ -567,7 +567,7 @@ After the demo.
 
 ## Update 4
 
-After the demo.
+Not in the one-room demo.
 
 **Raffle** · the day after `TaxTheBlock`: collect street tax
 
@@ -586,7 +586,7 @@ After the demo.
 
 ## Update 5
 
-After the demo.
+Not in the one-room demo.
 
 **Hiring**
 
@@ -595,7 +595,7 @@ After the demo.
 
 ## One day
 
-After the demo.
+Not in the one-room demo.
 
 **Shots** · the day after `Shooting`: shots fired · read straight, and no ad after it
 
