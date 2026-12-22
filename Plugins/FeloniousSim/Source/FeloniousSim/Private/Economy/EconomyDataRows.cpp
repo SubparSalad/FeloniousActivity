@@ -239,6 +239,8 @@ namespace EconomyRows
 			Out.SickBelowSafety = TrustRules->SickBelowSafety;
 			Out.SickAfterHours = TrustRules->SickAfterHours;
 			Out.SickDays = TrustRules->SickDays;
+			Out.SampleMinGrams = TrustRules->SampleMinGrams;
+			Out.SampleAfterHours = TrustRules->SampleAfterHours;
 
 			for (const TPair<FName, const FTrustEventRow*>& Pair : RowsInVersion<FTrustEventRow>(TrustEvents, RowsVersion))
 			{

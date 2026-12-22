@@ -447,6 +447,41 @@ SIM_TEST("version one: a careful player weighs an exact gram, eighth and quarter
 	}
 }
 
+SIM_TEST("a free sample costs half a gram of the jar and one baggie, weighs out right by hand, and is too small to sell")
+{
+	const FRules& Rules = RulesRow("Demo");
+	const PlantSim::FRules& Plant = Plants().RulesRow("VersionOne");
+	const float Pocket = Gear("Scale_Pocket", "EffectAmount");
+	const FRecipe& Recipe = RecipeRow("Bag_Sample");
+	EXPECT_TRUE(Data().Recipes.at("Bag_Sample").Version == 3, "samples arrive in version 3");
+	const float Target = TargetFor(Recipe.Steps[0], 0.f);
+	EXPECT_NEAR(InputNeeded(Recipe, 0, 0.f), Target, 1e-6, "it needs the grams it weighs out, with no order to go by");
+	EXPECT_NEAR(InputNeeded(Recipe, 1, 0.f), 1.f, 1e-6, "and one baggie");
+	EXPECT_TRUE(Recipe.Xp == 0.f, "and teaches nothing, so nobody bags the same half gram all night for practice");
+	EXPECT_LE(2.f * Target, OrderGrams("Gram"), "a sample is at most half of the smallest bag anybody orders");
+
+	FCraftContext Context;
+	Context.bKnowsRecipe = Context.bAtStation = Context.bHasTool = true;
+	Context.InputsOnHand[0] = Target;
+	Context.InputsOnHand[1] = 1.f;
+	EXPECT_TRUE(CheckCanCraft(Recipe, Context) == ECraftCheck::Ok, "half a gram and a baggie are enough");
+	Context.InputsOnHand[0] = Target - 0.1f;
+	EXPECT_TRUE(CheckCanCraft(Recipe, Context) == ECraftCheck::MissingInput, "less than that isn't");
+
+	const PlantSim::FBatch Harvest = GrowAndCut("ShortNotice", "VersionOne", 0.8f);
+	for (int Seed = 1; Seed <= 200; ++Seed)
+	{
+		PlantSim::FBatch Batch = Harvest;
+		FRandom Random = SeededRandom(static_cast<std::uint32_t>(Seed));
+		FPan Pan;
+		EXPECT_TRUE(WeighOut(Pan, Batch, Rules, Target, Pocket, Random) >= 0, "the scale can be brought to half a gram");
+		FBag Bag;
+		EXPECT_TRUE(SealBag(Pan, Batch, Plant, Recipe.Steps[0], Target, Pocket, 20.f, Bag) && Bag.Verdict == EBagVerdict::Exact, "the sample seals, exact");
+		EXPECT_NEAR(PlantSim::WeightGrams(Harvest) - PlantSim::WeightGrams(Batch), Bag.TrueGrams, 1e-3, "what's in it came out of the jar");
+		EXPECT_TRUE(Bag.Quality.Grade == PlantSim::GradeBatch(Harvest, Plant).Grade, "and it's as good as the rest of the batch");
+	}
+}
+
 SIM_TEST("feature 9's check: one exact, one light and one heavy bag, each remembering its true weight")
 {
 	const FRules& Rules = RulesRow("VersionOne");
