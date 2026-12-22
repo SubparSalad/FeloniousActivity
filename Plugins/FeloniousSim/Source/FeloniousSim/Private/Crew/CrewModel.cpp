@@ -618,6 +618,10 @@ namespace CrewSim
 				{
 					Payday(Crew, Data, Worker, OutEvents, OutSignals);
 				}
+				else if (bPayday && Worker.Status == EStatus::Held)
+				{
+					Worker.ShiftsThisWeek = 0; // their wages wait until they're out, but the week is over for them too
+				}
 			}
 			for (FWorker& Worker : Crew.Workers)
 			{
@@ -824,10 +828,15 @@ namespace CrewSim
 		{
 			return EResult::BadAmount;
 		}
+		// A shift under way goes on if the new schedule has it too. Anything else in a
+		// new schedule starts with the next shift, so nobody gets today's twice.
+		const bool bSameShift = ShiftStartHour == Found->ShiftStartHour && OnShift(Crew, Data, *Found);
 		Found->ShiftStartHour = ShiftStartHour;
 		Found->WorkDays = WorkDays;
-		// A new schedule starts with the next shift, so nobody gets today's twice.
-		Found->AvailableFrom = Crew.Minute;
+		if (!bSameShift || !OnShift(Crew, Data, *Found))
+		{
+			Found->AvailableFrom = Crew.Minute;
+		}
 		return EResult::Done;
 	}
 

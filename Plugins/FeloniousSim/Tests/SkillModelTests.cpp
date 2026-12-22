@@ -599,6 +599,54 @@ SIM_TEST("skills: on Hardcore, the skill you practice inside doesn't rust while 
 	EXPECT_LT(ProgressOf(Skills, Data, ESkill::Charm).Into, 1.f, "nobody haggled inside, so Charm rusted");
 }
 
+SIM_TEST("skills: on Hardcore, using a skill keeps it from rusting: the idle days count from the last time you did it")
+{
+	const FData& Data = Hardcore();
+	const int Grace = static_cast<int>(Data.Rules.RustAfterDays);
+	FSkills Skills = AtLevel(Data, ESkill::Charm, 3);
+	State(Skills, ESkill::Charm).Xp += 50.f;
+	FPractices Out;
+	PracticeEvent(Skills, Data, GameEvent::SaleCompleted, At(Grace), Out);
+	const float Used = Xp(Skills, ESkill::Charm);
+	AdvanceTo(Skills, Data, At(2 * Grace));
+	EXPECT_TRUE(Xp(Skills, ESkill::Charm) == Used, "a sale on day " + std::to_string(Grace) + " starts the idle days again");
+	AdvanceTo(Skills, Data, At(2 * Grace + 1));
+	EXPECT_LT(Xp(Skills, ESkill::Charm), Used, "and they run out from there");
+}
+
+SIM_TEST("skills: faster or slower practice changes study, lessons and teaching too, and teaching all day fades like other work")
+{
+	FContent Content;
+	Content.Release = ERelease::Later;
+	const FData Arcade = SimTest::LoadSkillData(DataFolder(), "Arcade", Content).Data;
+	for (const FData* Data : { &Arcade, &Hardcore() })
+	{
+		const float Scale = Data->Rules.SkillXpScale;
+		EXPECT_TRUE(Scale != 1.f, "this preset's pace isn't the usual one");
+		FSkills Skills;
+		FPractices Out;
+		Study(Skills, *Data, "Book_GrowGuide", 2.f, false, At(1), Out);
+		EXPECT_NEAR(Out.back().Xp, 2.f * Source(*Data, "Hort_Book").Xp * Scale, 1e-3, "two hours of study");
+		TakeLesson(Skills, *Data, "GardenClerk", At(1), Out);
+		EXPECT_NEAR(Out.back().Xp, Source(*Data, "Hort_Lesson").Xp * Scale, 1e-3, "a lesson");
+
+		// Taught twice, so level 8 is still below the cap and counts in full.
+		const int Needs = Milestone(*Data, "PH_Teach").Level;
+		FSkills Teacher = AtLevel(*Data, ESkill::PostHarvest, Needs);
+		State(Teacher, ESkill::PostHarvest).Lessons = 2;
+		const int FullTimes = static_cast<int>(Data->Rules.RepeatsBeforeFalloff);
+		Out.clear();
+		for (int Time = 0; Time <= FullTimes; ++Time)
+		{
+			Teach(Teacher, *Data, "Crew.Lesson.Given", ESkill::PostHarvest, At(1), Out);
+		}
+		const float Full = Source(*Data, "Teach_Crew").Xp * Scale;
+		EXPECT_NEAR(Out.front().Xp, Full, 1e-2, "teaching the crew");
+		EXPECT_NEAR(Out.back().Xp, Full * Data->Rules.RepeatFalloff, 1e-2, "once more than the day's full count is worth less");
+		EXPECT_TRUE(Out.front().LevelBefore == Needs && Out.front().LevelAfter == Needs, "and it says which level the teacher is");
+	}
+}
+
 // ---------------------------------------------------------------------------
 // The pace
 
@@ -752,6 +800,24 @@ SIM_TEST("skills: a level's milestones are told once, in order, with the line th
 	Jump.LevelBefore = 0;
 	Jump.LevelAfter = 10;
 	EXPECT_TRUE(MilestonesReached(DemoFour(), Jump).size() == 2, "a demo only promises what it has");
+}
+
+SIM_TEST("skills: the order of the rows in the milestone table changes nothing the player gets or reads")
+{
+	FData Shuffled = Standard();
+	std::reverse(Shuffled.Milestones.begin(), Shuffled.Milestones.end());
+	const auto At = [&Shuffled](ESkill Skill, int Level) { return PerksOf(AtLevel(Shuffled, Skill, Level), Shuffled); };
+	EXPECT_TRUE(At(ESkill::Horticulture, 10).HarvestGuessError == Milestone(Standard(), "Hort_Master").Amount, "a master's guess stays the close one");
+	EXPECT_TRUE(At(ESkill::Charm, 10).BetterPriceShare == Milestone(Standard(), "Charm_Master").Amount, "and so does a master's price");
+	FPractice Jump;
+	Jump.Skill = ESkill::Horticulture;
+	Jump.LevelAfter = 10;
+	const std::vector<const FMilestone*> Reached = MilestonesReached(Shuffled, Jump);
+	EXPECT_TRUE(Reached.size() >= 4, "Horticulture has a milestone at several levels");
+	for (size_t Index = 1; Index < Reached.size(); ++Index)
+	{
+		EXPECT_TRUE(Reached[Index - 1]->Level <= Reached[Index]->Level, "lowest level first, whatever the table's order");
+	}
 }
 
 SIM_TEST("skills: milestones, routes and teaching open at their level and not before")
@@ -1354,6 +1420,10 @@ SIM_TEST("getting caught: a season that keeps skills still starts its own clock,
 		EXPECT_NEAR(Out.empty() ? 0.f : Out[0].Xp, Source(Hardcore(), "Charm_Sale").Xp * Hardcore().Rules.SkillXpScale, 1e-4,
 			"the first sale of the new season counts in full");
 		EXPECT_TRUE(Skills.Day == 1, "on the new season's day 1");
+		State(Skills, ESkill::Charm).Xp = XpForLevel(Hardcore().Rules, 3) + 50.f;
+		const int Grace = static_cast<int>(Hardcore().Rules.RustAfterDays);
+		AdvanceTo(Skills, Hardcore(), At(2 + Grace));
+		EXPECT_LT(ProgressOf(Skills, Hardcore(), ESkill::Charm).Into, 50.f, "and idle days count from then, not from last season's day 300");
 	}
 }
 
@@ -1364,6 +1434,21 @@ SIM_TEST("getting caught: a raid takes the cash and the product it finds and lea
 	EXPECT_TRUE(Keep(Caught(), EHolding::SecureStash, EOutcome::Raid, 38750) == 38750, "the secure stash is not");
 	EXPECT_TRUE(Keep(Caught(), EHolding::CleanMoney, EOutcome::Raid, 38750) == 38750, "nor is money in the bank");
 	EXPECT_TRUE(Keep(Caught(), EHolding::DirtyCash, EOutcome::Warning, 38750) == 38750, "a warning takes nothing");
+}
+
+SIM_TEST("getting caught: what's kept is the table's percent to the cent, however much there was")
+{
+	const std::int64_t Million = 100000000; // a million dollars in cents: the easiest sum to check by eye
+	for (int Holding = 0; Holding < HoldingCount; ++Holding)
+	{
+		for (int Outcome = 0; Outcome < OutcomeCount; ++Outcome)
+		{
+			const std::int64_t Percent = std::lround(Caught().KeepPercent[Holding][Outcome]);
+			const std::int64_t Left = Keep(Caught(), static_cast<EHolding>(Holding), static_cast<EOutcome>(Outcome), Million);
+			EXPECT_TRUE(Left == Million / 100 * Percent, std::string(HoldingNames[Holding]) + ", " + OutcomeNames[Outcome] + ": "
+				+ std::to_string(Percent) + "% of 100000000 cents came to " + std::to_string(Left));
+		}
+	}
 }
 
 SIM_TEST("getting caught: outcomes stack, amounts stay whole, and nothing ever grows")
@@ -1395,6 +1480,9 @@ SIM_TEST("getting caught: outcomes stack, amounts stay whole, and nothing ever g
 	Broken = Caught();
 	Broken.KeepPercent[static_cast<int>(EHolding::SecureStash)][static_cast<int>(EOutcome::Jail)] = 0.f;
 	EXPECT_TRUE(!ValidateCarryover(Broken).empty(), "so is one where jail takes the secure stash");
+	Broken = Caught();
+	Broken.KeepPercent[static_cast<int>(EHolding::Skills)][static_cast<int>(EOutcome::NewName)] = 90.f;
+	EXPECT_TRUE(!ValidateCarryover(Broken).empty(), "and one where a new name costs a skill");
 	Broken = Caught();
 	Broken.KeepPercent[static_cast<int>(EHolding::Crew)][static_cast<int>(EOutcome::Jail)] = std::numeric_limits<float>::quiet_NaN();
 	EXPECT_TRUE(!ValidateCarryover(Broken).empty(), "so is a percent that isn't a number");
