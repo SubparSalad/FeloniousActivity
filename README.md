@@ -81,6 +81,8 @@ Day to day, from the repository folder:
 | `python3 Tools/make-world-map.py` | Checks the town past the one-room demo and redraws its maps after you change a table |
 | `bash Tools/balance-sweep.sh` | Plays the first week with each main number changed and reports what it does to rent and sales |
 | `bash Tools/replay-session.sh` | Turns the logs of a playtest into a page of facts, beside the simulated players |
+| `bash Tools/build-prototype.sh` | Builds version one as a page you can play in a phone browser, on the real simulation ([how](Tools/prototype/README.md)) |
+| `bash Tools/test-prototype.sh` | Checks that page plays the same game in a browser as on a PC |
 | `bash Tools/package-game.sh` | Packages a build you can play without the editor. Add `--shipping` for a build you give to somebody |
 | `python3 Tools/measure-speed.py` | Plays a packaged build, records how fast it runs and says if that's fast enough |
 | `python3 Tools/versions.py` | Says what the next build can be called, and checks that the version and the save format agree |
