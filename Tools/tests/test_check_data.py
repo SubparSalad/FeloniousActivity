@@ -403,6 +403,27 @@ class WhatTheGameNeeds(Workshop):
                 self.assert_says(f"Row {row}, column ", says.replace("her routine", "the routine"))
                 path.write_text(was, encoding="utf-8")
 
+    def test_a_knock_needs_its_caption(self):
+        people, captions = "Hallway/DT_HallPeople.csv", "UI/DT_SoundCaptions.csv"
+        for table, row, column, value, says in (
+                (people, "Lenny", "Knock", "Leny", "needs a row Knock_Leny in DT_SoundCaptions, for players who can't hear it. Did you mean Knock_Lenny?"),
+                (people, "Lenny", "Knock", "Police", "Knock_Police only arrives in demo version 2"),
+                (captions, "Knock_Lenny", "Version", "3", "Knock_Lenny only arrives in demo version 3")):
+            with self.subTest(row=row, column=column, value=value):
+                path = self.root / "Data" / table
+                was = path.read_text(encoding="utf-8")
+                self.set_cell(table, row, column, value)
+                self.assert_says("Row Lenny, column Knock: ", says, count=1)
+                path.write_text(was, encoding="utf-8")
+
+    def test_a_caption_needs_its_sound(self):
+        for row, sound, wanted in (("PhoneBuzz", "MS_PhoneBuz", "SW_PhoneBuz_01.wav"), ("ScaleBeep", "SW_ScaleBeep", "SW_ScaleBeep.wav"),
+                                   ("ScaleBeep", "MS_Scale_Beep", "SW_Scale_Beep_01.wav")):
+            with self.subTest(sound=sound):
+                self.set_cell("UI/DT_SoundCaptions.csv", row, "Sound", sound)
+                self.assert_says(f"Row {row}, column Sound: there is no {wanted} under SourceArt", count=1)
+                shutil.copy(REPO / "Data/UI/DT_SoundCaptions.csv", self.root / "Data/UI")
+
     def test_a_hiding_spot(self):
         gear, rules = "Growing/DT_Equipment.csv", "Crafting/DT_StashRules.csv"
         for table, row, column, value, says in (
