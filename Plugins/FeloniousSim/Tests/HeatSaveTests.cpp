@@ -522,6 +522,22 @@ SIM_TEST("heat with broken numbers is refused, and the heat already loaded stays
 	Broken.InspectionAtMinute = -5;
 	Refused(Broken, "an inspection before the run started");
 
+	Broken = Good;
+	Broken.Minute = std::numeric_limits<std::int64_t>::max();
+	Refused(Broken, "a time that would overflow on the next hour");
+	Broken = Good;
+	Broken.InspectionAtMinute = std::numeric_limits<std::int64_t>::max();
+	Refused(Broken, "an inspection at the end of time");
+	Broken = Good;
+	Broken.Today.Visitors = std::numeric_limits<int>::max();
+	Refused(Broken, "a visitor count that would overflow on the next knock");
+	Broken = Good;
+	Broken.Today.Day = std::numeric_limits<int>::max();
+	Refused(Broken, "a day at the end of time");
+	Broken = Good;
+	Broken.Marks[0].Heat = 3.4e38f;
+	Refused(Broken, "a mark whose heat would add up to endless");
+
 	FSection Empty;
 	Empty.Version = HeatVersion;
 	FHeatSave Out;

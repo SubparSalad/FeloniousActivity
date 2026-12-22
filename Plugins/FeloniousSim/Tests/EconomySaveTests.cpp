@@ -15,8 +15,10 @@
 #include <cmath>
 #include <cstdint>
 #include <cstdlib>
+#include <functional>
 #include <limits>
 #include <string>
+#include <utility>
 #include <vector>
 
 using namespace EconomySim;
@@ -146,6 +148,38 @@ namespace
 				AnswerHaggle(Economy, ForSetup, Event.OrderId, Event.OrderId % 2 == 0 ? EHaggleAnswer::Hold : EHaggleAnswer::MeetInMiddle, Events);
 			}
 		}
+	}
+
+	// Demo version 3, where the regulars remember, so every part of the money side is saved.
+	const FSetup& VersionThree()
+	{
+		static const SimTest::FEconomyData Loaded = SimTest::LoadEconomyData(RepoRoot() + "/Data", "VersionOne", 3);
+		return Loaded.Setup;
+	}
+
+	// A version 3 run some days in, played on until at least one order is open.
+	FEconomy PlayedDays(int Days)
+	{
+		const FSetup& S = VersionThree();
+		FEconomy Economy = Fresh(S, 7);
+		FEvents Events;
+		size_t Seen = 0;
+		for (FMinute Minute = RunStart(S); Economy.Orders.empty() || Minute < Days * MinutesPerDay; Minute += MinutesPerHour)
+		{
+			AdvanceTo(Economy, S, Minute, Events);
+			React(Economy, S, Events, Seen);
+		}
+		return Economy;
+	}
+
+	bool LoadsWithRegulars(const SaveSim::FEconomySave& Save)
+	{
+		FEconomy Loaded = Fresh(VersionThree());
+		std::vector<std::string> Notes;
+		std::string Problem;
+		const bool bLoaded = SaveSim::ReadEconomy(&Save.Money, &Save.Orders, &Save.Bills, &Save.Regulars, VersionThree(), Loaded, Notes, Problem);
+		EXPECT_TRUE(bLoaded == Problem.empty(), "a refusal says why, and only a refusal does: " + Problem);
+		return bLoaded;
 	}
 
 	// An economy with a different value in every saved field.
@@ -419,6 +453,148 @@ SIM_TEST("a damaged or newer money save is refused, and the fresh economy is lef
 	Sections[SaveSim::FSectionId{ SaveSim::Section::Money, "" }] = Newer;
 	std::string Problem;
 	EXPECT_TRUE(!SaveSim::CheckVersions(Sections, Problem), "the version check knows the money sections and refuses a newer one");
+}
+
+SIM_TEST("money side: a number at the very top of its range is refused, before it can overflow on the next sale or hour")
+{
+	constexpr std::int64_t Highest64 = std::numeric_limits<std::int64_t>::max();
+	constexpr std::int32_t Highest32 = std::numeric_limits<std::int32_t>::max();
+	const FSetup& S = VersionThree();
+	EXPECT_TRUE(LoadsWithRegulars(SaveSim::WriteEconomy(PlayedDays(6), S)), "the run it starts from loads");
+	const std::vector<std::pair<const char*, std::function<void(FEconomy&)>>> Cases = {
+		{ "the minute", [](FEconomy& E) { E.Minute = Highest64; } },
+		{ "the cash", [](FEconomy& E) { E.Cash = Highest64; } },
+		{ "the price per gram", [](FEconomy& E) { E.PricePerGram = Highest64; } },
+		{ "the day", [](FEconomy& E) { E.Today.Day = Highest32; } },
+		{ "the day's bags sold", [](FEconomy& E) { E.Today.BagsSold = Highest32; } },
+		{ "the day's grams sold", [](FEconomy& E) { E.Today.GramsSold = 3.4e38f; } },
+		{ "the day's order texts", [](FEconomy& E) { E.Today.OrdersTexted = Highest32; } },
+		{ "the day's lost customers", [](FEconomy& E) { E.Today.CustomersLost = Highest32; } },
+		{ "the day's money in", [](FEconomy& E) { E.Today.MoneyIn = Highest64; } },
+		{ "the day's money out", [](FEconomy& E) { E.Today.MoneyOut = Highest64; } },
+		{ "the day's last cash", [](FEconomy& E) { E.Today.CashAtEnd = Highest64; } },
+		{ "the day's tips", [](FEconomy& E) { E.Today.Tips = Highest64; } },
+		{ "the day's credit given", [](FEconomy& E) { E.Today.CreditGiven = Highest64; } },
+		{ "the day's credit paid back", [](FEconomy& E) { E.Today.CreditRepaid = Highest64; } },
+		{ "yesterday's money in", [](FEconomy& E) { E.Yesterday.MoneyIn = Highest64; } },
+		{ "how much a customer wants", [](FEconomy& E) { E.Customers[0].Urge = 1e300; } },
+		{ "a customer's budget", [](FEconomy& E) { E.Customers[0].BudgetLeft = Highest64; } },
+		{ "a customer's visits", [](FEconomy& E) { E.Customers[0].Visits = Highest32; } },
+		{ "the next order's number", [](FEconomy& E) { E.NextOrderId = Highest32; } },
+		{ "an order's number", [](FEconomy& E) { E.Orders[0].Id = Highest32; } },
+		{ "an order's text", [](FEconomy& E) { E.Orders[0].TextMinute = Highest64; } },
+		{ "an order's visit", [](FEconomy& E) { E.Orders[0].VisitMinute = Highest64; } },
+		{ "an order's end", [](FEconomy& E) { E.Orders[0].LeaveMinute = Highest64; } },
+		{ "an order's knock", [](FEconomy& E) { E.Orders[0].KnockMinute = Highest64; } },
+		{ "an order's bag", [](FEconomy& E) { E.Orders[0].Bag.Grams = 3.4e38f; } },
+		{ "an asking price", [](FEconomy& E) { E.Orders[0].AskPrice = Highest64; } },
+		{ "an offer", [](FEconomy& E) { E.Orders[0].OfferPrice = Highest64; } },
+		{ "a middle price", [](FEconomy& E) { E.Orders[0].MiddlePrice = Highest64; } },
+		{ "a bill's next day", [](FEconomy& E) { E.Bills[0].NextDueDay = Highest32; } },
+		{ "a bill's days late", [](FEconomy& E) { E.Bills[0].DaysLate = Highest32; } },
+		{ "a regular's debt", [](FEconomy& E) { E.Regulars[0].Owed = Highest64; } },
+		{ "a regular's last price", [](FEconomy& E) { E.Regulars[0].LastPaidPerGram = 1e300; } },
+		{ "a regular's first day", [](FEconomy& E) { E.Regulars[0].IntroducedDay = Highest32; } },
+		{ "a memory's minute", [](FEconomy& E) { E.Regulars[0].Memories.assign(1, FMemory{}); E.Regulars[0].Memories[0].Minute = Highest64; } },
+		{ "a memory's strength", [](FEconomy& E) { E.Regulars[0].Memories.assign(1, FMemory{}); E.Regulars[0].Memories[0].Strength = 1e300; } },
+	};
+	for (const auto& [What, Break] : Cases)
+	{
+		FEconomy Economy = PlayedDays(6);
+		Break(Economy);
+		EXPECT_TRUE(!LoadsWithRegulars(SaveSim::WriteEconomy(Economy, S)), std::string(What) + " at the top of its range should be refused");
+	}
+}
+
+SIM_TEST("money side: a run a thousand times longer and richer than any player's still loads, plays on and loads again")
+{
+	const FSetup& S = VersionThree();
+	FEconomy Economy = PlayedDays(6);
+	Economy.Orders.clear();
+	Economy.Minute = StartOfDay(500'000); // about 1,370 in-game years
+	Economy.Cash = 5'000'000'000'000'000; // fifty trillion dollars
+	Economy.NextOrderId = 500'000'000;
+	Economy.Customers[0].Visits = 500'000'000;
+	Economy.Bills[0] = FBillState{ 500'002, 0 };
+	Economy.Today = FDayLedger();
+	Economy.Today.Day = 500'000;
+	EXPECT_TRUE(LoadsWithRegulars(SaveSim::WriteEconomy(Economy, S)), "it loads");
+	FEvents Events;
+	size_t Seen = 0;
+	for (int Hour = 0; Hour < 30 * 24; ++Hour)
+	{
+		AdvanceTo(Economy, S, Economy.Minute + MinutesPerHour, Events);
+		React(Economy, S, Events, Seen);
+	}
+	EXPECT_TRUE(Economy.NextOrderId > 500'000'000 && !Economy.bEvicted, "a month later the regulars still order and the rent is paid");
+	EXPECT_TRUE(LoadsWithRegulars(SaveSim::WriteEconomy(Economy, S)), "and it still loads");
+}
+
+SIM_TEST("money side: a garbled day, customer, order, bill or regular is refused, not quietly swapped for a fresh one")
+{
+	const SaveSim::FEconomySave Good = SaveSim::WriteEconomy(PlayedDays(6), VersionThree());
+	// The same section with one more copy of a field that should hold a set of fields,
+	// and holds bytes that aren't one, or a plain number, or a set with nothing in it.
+	const auto With = [&Good](SaveSim::FSection SaveSim::FEconomySave::*Part, std::uint16_t Tag, int Kind)
+	{
+		SaveSim::FFieldWriter Writer;
+		if (Kind == 0)
+		{
+			Writer.WriteString(Tag, "abc");
+		}
+		else if (Kind == 1)
+		{
+			Writer.WriteObject(Tag, SaveSim::FFieldWriter());
+		}
+		else
+		{
+			Writer.WriteInt32(Tag, 5);
+		}
+		SaveSim::FBytes Extra = Writer.TakeBytes();
+		if (Kind == 0)
+		{
+			Extra[2] = static_cast<std::uint8_t>(SaveSim::EFieldType::Object);
+		}
+		SaveSim::FEconomySave Save = Good;
+		SaveSim::FBytes& Payload = (Save.*Part).Payload;
+		Payload.insert(Payload.end(), Extra.begin(), Extra.end());
+		return Save;
+	};
+	using FSave = SaveSim::FEconomySave;
+	EXPECT_TRUE(!LoadsWithRegulars(With(&FSave::Money, 4, 0)), "a garbled day's money is refused");
+	EXPECT_TRUE(!LoadsWithRegulars(With(&FSave::Money, 4, 2)), "a day's money that is a plain number is refused");
+	EXPECT_TRUE(!LoadsWithRegulars(With(&FSave::Money, 5, 0)), "a garbled yesterday is refused");
+	EXPECT_TRUE(!LoadsWithRegulars(With(&FSave::Orders, 1, 0)), "a garbled customer is refused");
+	EXPECT_TRUE(!LoadsWithRegulars(With(&FSave::Orders, 1, 1)), "a customer with no name is refused");
+	EXPECT_TRUE(!LoadsWithRegulars(With(&FSave::Orders, 2, 0)), "a garbled order is refused");
+	EXPECT_TRUE(!LoadsWithRegulars(With(&FSave::Bills, 1, 0)), "a garbled bill is refused");
+	EXPECT_TRUE(!LoadsWithRegulars(With(&FSave::Bills, 1, 1)), "a bill with no name is refused");
+	EXPECT_TRUE(!LoadsWithRegulars(With(&FSave::Regulars, 2, 0)), "a garbled regular is refused");
+}
+
+SIM_TEST("money side: bytes that belong to another section, or to nothing, are refused, not loaded as a fresh cash jar")
+{
+	const SaveSim::FEconomySave Good = SaveSim::WriteEconomy(PlayedDays(6), VersionThree());
+	SaveSim::FSection Empty;
+	Empty.Version = 1;
+	const std::pair<const char*, SaveSim::FSection> Bytes[] = {
+		{ "nothing", Empty }, { "the clock", SaveSim::WriteClock({ 600 }) }, { "the cash jar", Good.Money },
+		{ "the orders", Good.Orders }, { "the bills", Good.Bills }, { "the regulars", Good.Regulars },
+	};
+	const std::pair<const char*, SaveSim::FSection SaveSim::FEconomySave::*> Parts[] = {
+		{ "the cash jar", &SaveSim::FEconomySave::Money }, { "the orders", &SaveSim::FEconomySave::Orders },
+		{ "the bills", &SaveSim::FEconomySave::Bills }, { "the regulars", &SaveSim::FEconomySave::Regulars },
+	};
+	for (const auto& [Place, Part] : Parts)
+	{
+		for (const auto& [Name, Section] : Bytes)
+		{
+			SaveSim::FEconomySave Save = Good;
+			Save.*Part = SaveSim::FSection{ (Good.*Part).Version, Section.Payload };
+			const bool bOwn = std::string(Place) == Name;
+			EXPECT_TRUE(LoadsWithRegulars(Save) == bOwn, std::string(Name) + "'s bytes as " + Place + (bOwn ? " load" : " are refused"));
+		}
+	}
 }
 
 SIM_TEST("the money side goes into the save store as one action and comes back after the game restarts")

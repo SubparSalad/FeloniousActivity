@@ -6,13 +6,12 @@
 
 #include "Saving/SaveSections.h"
 
+#include "SaveLimits.h"
 #include "Saving/EconomySaveSections.h"
 #include "Saving/HeatSaveSections.h"
 #include "Saving/PlayerSaveSections.h"
 #include "Saving/ProductSaveSections.h"
 #include "Saving/RegularsSave.h"
-
-#include <cmath>
 
 namespace SaveSim
 {
@@ -104,17 +103,17 @@ namespace SaveSim
 			constexpr std::uint16_t CureHours = 15;
 		}
 
-		// Reads floats and remembers whether any of them was not a real number, which
-		// would break the simulation. Missing fields keep their default.
+		// Reads floats and remembers whether any of them was not a real number of a
+		// sensible size, which would break the simulation. Missing fields keep their default.
 		struct FFloatReader
 		{
 			const FFieldReader& In;
-			bool bAllFinite = true;
+			bool bAllGood = true;
 
 			void operator()(std::uint16_t Tag, float& Value)
 			{
 				In.ReadFloat(Tag, Value);
-				bAllFinite = bAllFinite && std::isfinite(Value);
+				bAllGood = bAllGood && Limits::IsNumber(Value);
 			}
 		};
 	}
@@ -191,7 +190,7 @@ namespace SaveSim
 			return false;
 		}
 		FClockSave Clock;
-		if (!In.ReadInt64(ClockField::GameMinutes, Clock.GameMinutes) || Clock.GameMinutes < 0)
+		if (!In.ReadInt64(ClockField::GameMinutes, Clock.GameMinutes) || !Limits::IsMinute(Clock.GameMinutes))
 		{
 			OutProblem = "The clock in the save is damaged.";
 			return false;
@@ -278,13 +277,15 @@ namespace SaveSim
 		bool bHistoryOk = HistoryCount == -1 || HistoryCount == PlantSim::HoursPerDay;
 		for (float Value : Plant.LightHistory)
 		{
-			bHistoryOk = bHistoryOk && std::isfinite(Value);
+			bHistoryOk = bHistoryOk && Limits::IsNumber(Value);
 		}
 		bHistoryOk = bHistoryOk
 			&& Plant.LightHistoryNext >= 0 && Plant.LightHistoryNext < PlantSim::HoursPerDay
 			&& Plant.LightHoursRecorded >= 0 && Plant.LightHoursRecorded <= PlantSim::HoursPerDay;
 
-		if (!Float.bAllFinite || !bHistoryOk)
+		// Health is a share of 1, and an hour's growth is multiplied by it.
+		const bool bHealthOk = Plant.Health >= -Limits::HighestShare && Plant.Health <= Limits::HighestShare;
+		if (!Float.bAllGood || !bHistoryOk || !bHealthOk)
 		{
 			OutProblem = "The plant in the save is damaged.";
 			return false;
@@ -324,7 +325,11 @@ namespace SaveSim
 		}
 
 		FPlantSave Pot;
-		In.ReadBool(PlantField::HasPlant, Pot.bHasPlant);
+		if (!In.ReadBool(PlantField::HasPlant, Pot.bHasPlant)) // every save says it: without it, a plant would load as an empty pot
+		{
+			OutProblem = "The plant in the save is damaged.";
+			return false;
+		}
 		In.ReadString(PlantField::StrainRow, Pot.StrainRow);
 		In.ReadString(PlantField::RulesRow, Pot.RulesRow);
 		if (Pot.bHasPlant)
@@ -347,7 +352,7 @@ namespace SaveSim
 		Float(PlantField::LampBurnDistanceCm, Pot.LampBurnDistanceCm);
 		Float(PlantField::LampHeightAboveSoilCm, Pot.LampHeightAboveSoilCm);
 		In.ReadBool(PlantField::LampOn, Pot.bLampOn);
-		if (!Float.bAllFinite)
+		if (!Float.bAllGood)
 		{
 			OutProblem = "The lamp in the save is damaged.";
 			return false;
@@ -412,7 +417,7 @@ namespace SaveSim
 		Float(AromaKeep, Batch.AromaKeep);
 		Float(MoldDays, Batch.MoldDays);
 		Float(CureHours, Batch.CureHours);
-		if (!Float.bAllFinite)
+		if (!Float.bAllGood)
 		{
 			OutProblem = "The harvested batch in the save is damaged.";
 			return false;
@@ -446,7 +451,11 @@ namespace SaveSim
 		}
 
 		FBatchSave Container;
-		In.ReadBool(BatchField::HasBatch, Container.bHasBatch);
+		if (!In.ReadBool(BatchField::HasBatch, Container.bHasBatch)) // every save says it: without it, the buds would load as an empty tray
+		{
+			OutProblem = "The harvested batch in the save is damaged.";
+			return false;
+		}
 		In.ReadString(BatchField::RulesRow, Container.RulesRow);
 		if (Container.bHasBatch)
 		{

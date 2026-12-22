@@ -498,6 +498,12 @@ SIM_TEST("skills with broken numbers are refused, and what was loaded stays as i
 	Refused(HandWritten({}, -1, {}), "a day before the game began");
 	Refused(HandWritten({}, 1, { CountEntry(Data.Sources[0].Name, -2) }), "a negative repeat count");
 	Refused(HandWritten({}, 1, { CountEntry("", 2) }), "a repeat count with no row name");
+	constexpr std::int32_t Highest = std::numeric_limits<std::int32_t>::max();
+	Refused(HandWritten({ SkillEntry(Name, 3.4e38f, 0, 0) }, 1, {}), "practice that would add up to endless");
+	Refused(HandWritten({ SkillEntry(Name, 5.f, Highest, 0) }, 1, {}), "a lesson count at the top of its range");
+	Refused(HandWritten({ SkillEntry(Name, 5.f, 0, Highest) }, 1, {}), "a last practice at the end of time");
+	Refused(HandWritten({}, Highest, {}), "a day at the end of time");
+	Refused(HandWritten({}, 1, { CountEntry(Data.Sources[0].Name, Highest) }), "a repeat count at the top of its range");
 }
 
 SIM_TEST("damaged player bytes never crash the game or load broken numbers")

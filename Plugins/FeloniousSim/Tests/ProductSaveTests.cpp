@@ -285,7 +285,7 @@ SIM_TEST("the product's name, every bag, the supplies and the scale come back ex
 	Supplies.Seeds["ShortNotice"] = 1;
 	Supplies.Seeds["RentParty"] = 0;
 	Supplies.Items["Baggies_100"] = 97;
-	Supplies.Items["MylarBags_25"] = std::numeric_limits<std::int32_t>::max();
+	Supplies.Items["MylarBags_25"] = 1'000'000'000; // the most a save may hold
 	FSuppliesSave SuppliesBack;
 	EXPECT_TRUE(ReadSupplies(WriteSupplies(Supplies), SuppliesBack, Problem) && SuppliesBack.Seeds == Supplies.Seeds && SuppliesBack.Items == Supplies.Items,
 		"seeds and baggies left: " + Problem);
@@ -435,6 +435,12 @@ SIM_TEST("bags, supplies and a scale with broken numbers are refused, and what w
 	Bag = OddBag(2);
 	Bag.Quality.Aroma = std::numeric_limits<float>::infinity();
 	RefusedBag(Bag, "an endless aroma");
+	Bag = OddBag(2);
+	Bag.TrueGrams = 3.4e38f;
+	RefusedBag(Bag, "a bag heavier than the world");
+	Bag = OddBag(2);
+	Bag.Quality.WeightGrams = 3.4e38f;
+	RefusedBag(Bag, "a report card heavier than the world");
 
 	FSuppliesSave Supplies;
 	Supplies.Seeds["ShortNotice"] = -1;
@@ -444,6 +450,9 @@ SIM_TEST("bags, supplies and a scale with broken numbers are refused, and what w
 	Supplies = FSuppliesSave{};
 	Supplies.Items[""] = 3;
 	EXPECT_TRUE(!ReadSupplies(WriteSupplies(Supplies), SuppliesOut, Problem), "a supply with no row name is refused");
+	Supplies = FSuppliesSave{};
+	Supplies.Items["Baggies_100"] = std::numeric_limits<std::int32_t>::max();
+	EXPECT_TRUE(!ReadSupplies(WriteSupplies(Supplies), SuppliesOut, Problem), "a count that would overflow on the next purchase is refused");
 
 	FScaleSave Scale;
 	Scale.Pan.TrueGrams = -1.f;
@@ -451,11 +460,15 @@ SIM_TEST("bags, supplies and a scale with broken numbers are refused, and what w
 	ScaleOut.Pan.TrueGrams = 9.f;
 	EXPECT_TRUE(!ReadScale(WriteScale(Scale), ScaleOut, Problem) && ScaleOut.Pan.TrueGrams == 9.f, "a pan with negative buds is refused");
 	FFieldWriter TooBig;
+	TooBig.WriteFloat(1, 0.f); // the buds on the pan
 	TooBig.WriteUInt64(2, 0x100000000ull); // the scale's RandomState field, one past 32 bits
 	FSection BadRandom;
 	BadRandom.Version = ScaleVersion;
 	BadRandom.Payload = TooBig.TakeBytes();
 	EXPECT_TRUE(!ReadScale(BadRandom, ScaleOut, Problem), "a random stream too big for the scale is refused");
+	Scale.Pan.TrueGrams = 3.4e38f;
+	EXPECT_TRUE(!ReadScale(WriteScale(Scale), ScaleOut, Problem), "a pan heavier than the world is refused");
+	EXPECT_TRUE(!ReadScale(WriteClock({ 600 }), ScaleOut, Problem) && ScaleOut.Pan.TrueGrams == 9.f, "the clock's bytes are refused, not loaded as an empty pan with fresh dice");
 }
 
 SIM_TEST("damaged bag bytes never crash the game or load broken numbers")

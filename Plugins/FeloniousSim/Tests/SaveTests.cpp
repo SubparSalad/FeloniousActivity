@@ -24,8 +24,10 @@
 #include <filesystem>
 #include <fstream>
 #include <functional>
+#include <iterator>
 #include <limits>
 #include <map>
+#include <random>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -1014,7 +1016,8 @@ SIM_TEST("a full disk loses no change: the next write saves everything in a fres
 
 SIM_TEST("the store works the same on real files on disk")
 {
-	const std::filesystem::path Folder = std::filesystem::temp_directory_path() / ("felonious-save-test-" + std::to_string(std::rand()));
+	// A folder of its own for each run, so two runs of the tests at once can't share it.
+	const std::filesystem::path Folder = std::filesystem::temp_directory_path() / ("felonious-save-test-" + std::to_string(std::random_device()()));
 	std::filesystem::remove_all(Folder);
 	{
 		FDiskStorage Disk(Folder);
@@ -1174,6 +1177,114 @@ SIM_TEST("a damaged plant is refused rather than loaded with broken numbers")
 	FClockSave Backwards;
 	Backwards.GameMinutes = -5;
 	EXPECT_TRUE(!ReadClock(WriteClock(Backwards), ClockBack, Problem), "a clock before the run began");
+}
+
+SIM_TEST("a number far beyond anything that grows is refused, before an hour turns it into no number at all")
+{
+	const PlantSim::FRules& Rules = Data().RulesRow("VersionOne");
+	const PlantSim::FStrain& Strain = Data().Strain("ShortNotice");
+	std::string Problem;
+	const auto Loads = [&Problem](const PlantSim::FPlant& Plant)
+	{
+		FPlantSave Pot;
+		Pot.bHasPlant = true;
+		Pot.StrainRow = "ShortNotice";
+		Pot.RulesRow = "VersionOne";
+		Pot.Plant = Plant;
+		FPlantSave Back;
+		return ReadPlant(WritePlant(Pot), Back, Problem);
+	};
+	const auto BatchLoads = [&Problem](const PlantSim::FBatch& Batch)
+	{
+		FBatchSave Tray;
+		Tray.bHasBatch = true;
+		Tray.RulesRow = "VersionOne";
+		Tray.Batch = Batch;
+		FBatchSave Back;
+		return ReadBatch(WriteBatch(Tray), Back, Problem);
+	};
+
+	// A plant in flower, so every number it has is in use.
+	FPot Grown;
+	Grown.Plant = PlantSim::NewPlant(Rules);
+	for (int Hour = 0; Hour < 24 * 60 && Grown.Plant.Stage != PlantSim::EStage::Flowering; ++Hour)
+	{
+		TendOneHour(Grown, Strain, Rules, Hour);
+	}
+	EXPECT_TRUE(Grown.Plant.Stage == PlantSim::EStage::Flowering && Loads(Grown.Plant), "the plant it starts from is in flower and loads");
+
+	int Accepted = 0;
+	for (std::size_t Field = 0; Field < std::size(PlantFloats); ++Field)
+	{
+		for (float Sign : { 1.f, -1.f })
+		{
+			PlantSim::FPlant Broken = Grown.Plant;
+			Broken.*PlantFloats[Field] = Sign * 3.4e38f;
+			EXPECT_TRUE(!Loads(Broken), "plant number " + std::to_string(Field) + " at 3.4e38 is refused");
+
+			// The biggest number that is let in must not break the plant later on. Growth is
+			// multiplied by health, so health has a lower limit than the rest.
+			const float Biggest = PlantFloats[Field] == &PlantSim::FPlant::Health ? 1000.f : 1e9f;
+			FPot Odd = Grown;
+			Odd.Plant.*PlantFloats[Field] = Sign * Biggest;
+			Accepted += Loads(Odd.Plant) ? 1 : 0;
+			for (int Hour = 0; Hour < 24 * 30; ++Hour)
+			{
+				TendOneHour(Odd, Strain, Rules, Hour);
+			}
+			EXPECT_TRUE(Loads(Odd.Plant), "a plant loaded with number " + std::to_string(Field) + " at the most that is let in grows for a month and still loads: " + Problem);
+		}
+	}
+	EXPECT_TRUE(Accepted == 2 * static_cast<int>(std::size(PlantFloats)), "numbers far past any real plant are let in: only the impossible is refused");
+	PlantSim::FPlant Bright = Grown.Plant;
+	Bright.LightHistory[5] = 3.4e38f;
+	EXPECT_TRUE(!Loads(Bright), "a light reading of 3.4e38 is refused");
+
+	PlantSim::FBatch Buds;
+	Buds.DryGrams = 20.f;
+	EXPECT_TRUE(BatchLoads(Buds), "the buds it starts from load");
+	for (std::size_t Field = 0; Field < std::size(BatchFloats); ++Field)
+	{
+		for (float Sign : { 1.f, -1.f })
+		{
+			PlantSim::FBatch Broken = Buds;
+			Broken.*BatchFloats[Field] = Sign * 3.4e38f;
+			EXPECT_TRUE(!BatchLoads(Broken), "bud number " + std::to_string(Field) + " at 3.4e38 is refused");
+
+			PlantSim::FBatch Odd = Buds;
+			Odd.*BatchFloats[Field] = Sign * 1e9f;
+			EXPECT_TRUE(BatchLoads(Odd), "bud number " + std::to_string(Field) + " at a billion is let in");
+			for (int Hour = 0; Hour < 24 * 30; ++Hour)
+			{
+				PlantSim::AdvanceBatchGameHour(Odd, Rules, 1.f);
+			}
+			EXPECT_TRUE(BatchLoads(Odd), "buds loaded with number " + std::to_string(Field) + " at a billion dry for a month and still load: " + Problem);
+		}
+	}
+
+	FClockSave Clock;
+	EXPECT_TRUE(!ReadClock(WriteClock({ std::numeric_limits<std::int64_t>::max() }), Clock, Problem), "a clock at the end of time is refused");
+	EXPECT_TRUE(ReadClock(WriteClock({ 1'000'000 * MinutesPerDay }), Clock, Problem), "a clock a million days in still loads");
+}
+
+SIM_TEST("bytes that belong to another section, or to nothing, never load as an empty pot or an empty tray")
+{
+	FFieldWriter Nothing;
+	const FSection Others[] = { FinishSection(1, Nothing), WriteClock({ 600 }), WriteRunInfo({ "VersionOne", "test" }), MakeSection(1, "cash 60") };
+	for (const FSection& Other : Others)
+	{
+		FPlantSave Pot;
+		FBatchSave Tray;
+		std::string Problem;
+		EXPECT_TRUE(!ReadPlant(Other, Pot, Problem) && !Problem.empty(), "refused as a pot");
+		Problem.clear();
+		EXPECT_TRUE(!ReadBatch(Other, Tray, Problem) && !Problem.empty(), "refused as a tray");
+	}
+	FPlantSave Pot;
+	FBatchSave Tray;
+	std::string Problem;
+	EXPECT_TRUE(ReadPlant(WritePlant(FPlantSave{}), Pot, Problem) && !Pot.bHasPlant, "a pot saved empty still loads empty");
+	EXPECT_TRUE(ReadBatch(WriteBatch(FBatchSave{}), Tray, Problem) && !Tray.bHasBatch, "and so does a tray");
 }
 
 SIM_TEST("a plant saved and loaded every few hours grows exactly like one that never was")
