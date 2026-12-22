@@ -1,6 +1,6 @@
 # The quiet opening days: options and a recommendation
 
-**Status: decided on 21 December 2026.** You chose the recommendation: an 8 g stash jar of Plumber's Choice in the closet, sleep as the way to skip a wait, and the new tuning target. Its table and text changes are in the data now (see [What was applied](#what-was-applied)). Every number on this page was measured before that, with no stash jar in the tables.
+**Status: decided on 21 December 2026.** You chose the recommendation: an 8 g stash jar of Plumber's Choice in the closet, sleep as the way to skip a wait, and the new tuning target. You also chose `StartWater` 0.4, from the first-ten-minutes design. Its table and text changes are in the data now (see [What was applied](#what-was-applied)). Every number on this page was measured before that, with no stash jar in the tables.
 
 Every number here comes from the week playthrough, which plays version one through the real plant, crafting, selling, save and heat code. Run `bash Tools/test-sim.sh` and look for the test called *ways to fill the quiet opening days*. It plays each option 100 times for a careful, a casual and a careless player, in about three seconds, without touching the tables.
 
@@ -146,7 +146,7 @@ A second plant slot (#276), one early upgrade (#259), drying and curing (#17) an
 
 ### Also measured
 
-- **`StartWater` 0.4** (proposed by the first-ten-minutes design, because the soggy start teaches first-timers to overwater): the careless player pays rent 66 times in 100 with $2 left, and the careful player doesn't change. With the 8 g stash jar as well, the careless player ends with $69. That design has asked you about it already, so it isn't one of the decisions here.
+- **`StartWater` 0.4** (proposed by the first-ten-minutes design, because the soggy start teaches first-timers to overwater): the careless player pays rent 66 times in 100 with $2 left, and the careful player doesn't change. With the 8 g stash jar as well, the careless player ends with $69. You chose it on 21 December 2026, so version one's pot now starts at 0.4.
 - **Regulars waiting 2 hours at the door** instead of 1: the first-ten-minutes design has since set `DoorWaitMinutes` to 120 in the `VersionOne` row, and every number on this page was measured again with it. Nothing changed, because simulated players always answer at once. How long a first-timer at the scale needs is a playtest question.
 
 ## Recommendation
@@ -159,7 +159,7 @@ The 30 to 45 minute target in the demo plan then needs new words. I'd suggest: *
 
 **Why 8 g and not 4.** At 4 g the first sale waits until Kai on day 2, and Lenny's first door scene, the funniest in version one, is no longer the first sale. At 11 g everyone has a lot of free money and fewer texts to turn down, so the wait loses its stakes.
 
-**If you also take `StartWater` 0.4,** careless players end the week with $69 instead of $37. I'd take both and judge rent at the fun check rather than retune now. If rent turns out too loose there, the stash jar is the knob: 4 g with `StartWater` 0.4 puts the careless player back at $37, at the price of the first sale moving to day 2.
+**With `StartWater` 0.4 as well,** which you also chose, careless players end the week with $69 instead of $37. Judge rent at the fun check rather than retune now. If it turns out too loose there, the stash jar is the knob: 4 g puts the careless player back at $37, at the price of the first sale moving to day 2.
 
 **What to watch at the fun check:**
 
@@ -182,15 +182,16 @@ The sleep hint isn't in the commit, because the first-ten-minutes design already
 
 **The balance sweep, since.** The [balance sweep](../balance/week-one.md) used to judge the first sale against the old 30 to 45 minute target. It now judges the new one: the first sale on day 1, and the first sale from your own harvest within 45 real minutes (`Tools/balance/targets.csv`). Its report was rerun with the stash jar in, and finds no disagreements between the systems.
 
-**To check it:** run `bash Tools/test-sim.sh`. The week test's *as the tables are* row now shows the first sale on day 1, and every other row is the tables with the stash jar plus the change it names. There's nothing to try in the editor yet, because the stash jar, the scale and the mattress are features 8, 9 and 16, which aren't built.
+**To check it:** run `bash Tools/test-sim.sh`. The week test's *as the tables are* row now shows the first sale on day 1. Every other row is the tables, with the stash jar and `StartWater` 0.4, plus the change it names. The *before* row puts both back and matches the first row of the printout below. There's nothing to try in the editor yet, because the stash jar, the scale and the mattress are features 8, 9 and 16, which aren't built.
 
 ## Decisions
 
-All three decided on 21 December 2026, as recommended:
+All decided on 21 December 2026, as recommended:
 
 1. **A stash jar of Plumber's Choice in the closet in version one:** 8 g, free, with no debt.
 2. **Sleep is the way to skip a wait,** taught by the mattress prompt and its nudge in the [first-ten-minutes design](../first-ten-minutes.md#nudges-for-a-player-who-stalls).
 3. **The tuning target** is "the first sale on day 1, and the first sale from your own harvest within 45 minutes".
+4. **`StartWater` 0.4** in the `VersionOne` row of `DT_PlantRules`, from the first-ten-minutes design. With the stash jar, careless players pay the first rent every time with about $69 left.
 
 ## Content rules
 
@@ -198,7 +199,7 @@ Plumber's Choice is the design's own invented name. A web search in December 202
 
 ## The full printout
 
-From `bash Tools/test-sim.sh`, 21 December 2026, before the stash jar went into the tables. Run it now and every row includes the 8 g stash jar. Rent columns show weeks of 100 that paid it and the cash left in a typical one. "no'd" is texts turned down before the harvest; "stash sales" is bags sold from the stash jar; "quiet d1-4" and "longest quiet" are real minutes with nothing to do in days 1 to 4; "awake week" is real minutes awake from day 1 to rent day.
+From `bash Tools/test-sim.sh`, 21 December 2026, before the stash jar and `StartWater` 0.4 went into the tables. Run it now and every row starts from both, and the *before* row gives this printout's first row again. Rent columns show weeks of 100 that paid it and the cash left in a typical one. "no'd" is texts turned down before the harvest; "stash sales" is bags sold from the stash jar; "quiet d1-4" and "longest quiet" are real minutes with nothing to do in days 1 to 4; "awake week" is real minutes awake from day 1 to rent day.
 
 ```
                                                        first sale    own first   careful      casual       careless     texts  stash quiet  longest awake
