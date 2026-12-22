@@ -624,6 +624,21 @@ namespace Stress
 					[&Names](const CrewSim::FCrew& In) { return SaveSim::WriteCrew(In, Names); }, &SimTest::PlayCrew::Step);
 				break;
 			}
+			case SaveSim::Section::Custody:
+			{
+				using SimTest::PlayCustody::FArrest;
+				const SaveSim::FCustodyNames& Names = SimTest::PlayCustody::Names();
+				ExerciseLater<FArrest>("custody", Section, Rng, C, bReadersOnly, 60,
+					[&Names](const FSection& In, FArrest& Out, std::string& Problem)
+					{
+						CustodySim::FCustody Custody;
+						const bool bLoaded = SaveSim::ReadCustody(In, Names, Custody, Problem);
+						Out = SimTest::PlayCustody::With(Custody); // the case file has its own section
+						return bLoaded;
+					},
+					[&Names](const FArrest& In) { return SaveSim::WriteCustody(In.Custody, Names); }, &SimTest::PlayCustody::Step);
+				break;
+			}
 			case SaveSim::Section::Road:
 			{
 				const SaveSim::FRoadNames& Names = SimTest::PlayRoad::Names();

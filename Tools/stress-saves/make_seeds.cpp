@@ -163,6 +163,8 @@ int main(int, char** Args)
 		Along(Section::Case, SoloPlayerSaveKey, SimTest::PlayCase::Start(), 1200, &SimTest::PlayCase::Step, &WriteCase);
 		Along(Section::Crew, "", CrewSim::NewCrew(SimTest::PlayCrew::Tables(), 77, 420), 600, &SimTest::PlayCrew::Step, Crew);
 		Along(Section::Road, "", RoadSim::NewRoad(SimTest::PlayRoad::Tables(), 11, 420), 1200, &SimTest::PlayRoad::Step, Road);
+		const auto Arrest = [](const SimTest::PlayCustody::FArrest& In) { return WriteCustody(In.Custody, SimTest::PlayCustody::Names()); };
+		Along(Section::Custody, SoloPlayerSaveKey, SimTest::PlayCustody::Start(), 1200, &SimTest::PlayCustody::Step, Arrest);
 		namespace Sample = SimTest::SaveSample;
 		One(Section::Plant, "Pot1", WritePlant(Sample::Pot()));
 		One(Section::GrowRoom, DemoGrowRoomSaveKey, WriteGrowRoom(Sample::Closet()));
@@ -173,6 +175,7 @@ int main(int, char** Args)
 		One(Section::Bank, SoloPlayerSaveKey, Bank(Sample::Bank()));
 		One(Section::Case, SoloPlayerSaveKey, WriteCase(Sample::Case()));
 		One(Section::Crew, "", Crew(Sample::Crew()));
+		One(Section::Custody, SoloPlayerSaveKey, WriteCustody(Sample::Custody(), SimTest::PlayCustody::Names()));
 		One(Section::Road, "", Road(Sample::Road()));
 	}
 	std::printf("%d seeds\n", Count);

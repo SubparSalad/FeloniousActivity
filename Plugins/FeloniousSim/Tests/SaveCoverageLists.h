@@ -25,6 +25,9 @@
 #include "Crafting/RecipeLearning.h"
 #include "Crew/CrewModel.h"
 #include "Crew/CrewSignals.h"
+#include "Custody/CaughtKeeps.h"
+#include "Custody/CustodyModel.h"
+#include "Custody/CustodyPast.h"
 #include "Economy/CashBricks.h"
 #include "Economy/EconomyModel.h"
 #include "Economy/RegularsModel.h"
@@ -49,6 +52,7 @@
 #include "Saving/BrickSaveSections.h"
 #include "Saving/CaseSaveSections.h"
 #include "Saving/CrewSaveSections.h"
+#include "Saving/CustodySaveSections.h"
 #include "Saving/EconomySaveSections.h"
 #include "Saving/GearSaveSections.h"
 #include "Saving/GrowRoomSaveSections.h"
@@ -149,12 +153,14 @@ SAVE_FIELDS(CraftSim::FKnownRecipe, Recipe, Lesson, Minute)
 
 // The case file: section 60
 SAVE_FIELDS(CaseSim::FCase, Minute, RandomState, State, CaseNumber, OpenedAtMinute, ColdReviews, Items, ItemCount, NextItemId, FadedAway, Suspect,
-	Tied, TiedCount, Warrant, NextWarrantAtMinute, bHasApproved, LastApproved, bSearchedSinceOpen, Arrests, HeatSeen)
+	Tied, TiedCount, Warrant, NextWarrantAtMinute, bHasApproved, LastApproved, bSearchedSinceOpen, Arrests, HeatSeen, Searches,
+	SearchCount)
 SAVE_FIELDS(CaseSim::FItem, Id, CaseNumber, Kind, From, FeedIndex, Strength, Grams, Cents, AddedAtMinute, LastAtMinute, Reports, Links, LinkCount,
 	Basis, Custody, Excluded, LedBy, bConfirmed, bWithCourt)
 SAVE_FIELDS(CaseSim::FLink, Kind, Id)
 SAVE_FIELDS(CaseSim::FWarrant, bActive, Type, Place, ApprovedAtMinute, ServeAtMinute, ExpiresAtMinute, bServed)
-SAVE_FIELDS(CaseSim::FRuling, Type, Result, Reason, Strength, Needed, Sources, MinSources, Place, Items, Weights, ItemCount)
+SAVE_FIELDS(CaseSim::FRuling, Type, Result, Reason, Strength, Needed, Sources, MinSources, Place, Items, Kinds, Weights, ItemCount)
+SAVE_FIELDS(CaseSim::FSearchMade, Item, Ruling)
 
 // The crew: section 61
 SAVE_FIELDS(CrewSim::FCrew, Minute, Seed, Workers, NextId, HiredOnce, Places, bBossAway, PolicePressure)
@@ -169,6 +175,15 @@ SAVE_FIELDS(RoadSim::FVehicle, Id, Row, Broken, Meters, BreaksAt, TagUntil, InNa
 SAVE_FIELDS(RoadSim::FDelivery, Order, Customer, Place, From, Until, State)
 SAVE_FIELDS(RoadSim::FTraveler, bOut, LeftAt, Handed, Late, Stops, bDrove, Stop, NoStopBefore, NoKnownStopBefore)
 SAVE_FIELDS(RoadSim::FStop, Step, Reason, Reasons, OnTicket, Vehicle, Minutes, Suspicion, bSuspect, bNamedIt, bPattedDown)
+
+// An arrest: section 63
+SAVE_FIELDS(CustodySim::FCustody, Minute, RandomState, Phase, Convictions, bEverMissedCourt, Photo, Lawyer, Docket, Terms, Took, SlotsOnDay, SlotsUsed,
+	DayWorkUntil, Sentence, InsideUntil, FineOwed, FinePart, FinePaid, FineDueAt)
+SAVE_FIELDS(CustodySim::FDocket, CaseNumber, PriorArrests, ArrestedAt, GaveAway, ChargesBail, WorstCharge, Past, bGuessed, bGuessedRight, Answered,
+	bAskedForLawyer, bLied, Call, Explained, Route, Bail, Paid, StillToPay, FirstDay, CourtDay, bWentInside, bArrestedOnBail, bMissedCourt, SpotSessions,
+	WorkDone, bRentPaid, SeenAgain, bLieFound, bRuled, SmallEvent, SmallEventDay)
+SAVE_FIELDS(CustodySim::FPast, bHelps, Ties, Speakers)
+SAVE_FIELDS(CustodySim::FTerms, Sets, FirstDay, Days, Strikes, LastKept, Breaks, NoticedOnDay, bCallRinging, CallAt, VisitAt, VisitsPlanned)
 
 // ---------------------------------------------------------------------------
 // Not saved
@@ -275,10 +290,40 @@ NOT_SAVED(CaseSim::FSearchResult, HandedOver, SearchItem, Found, FoundCount, bUs
 NOT_SAVED(CaseSim::FFiledCharge, HandedOver, Charge, Severity, BailCents, Evidence, bAwaitingLab)
 NOT_SAVED(CaseSim::FArrestReport, HandedOver, CaseNumber, Minute, bHeld, Strength, Line, TrackStrength, Charges, ChargeCount, BailCents,
 	CashSeizedCents, AssetsMarkedCents, GramsSeized, GramsBought, TopKinds, TopCount, bByWarrant, Warrant, Challengeable, ChallengeableCount,
-	ItemsToCourt, FadedAway, PriorArrests, Caught) // booking and court are a later release: what they keep of it, they save
+	ItemsToCourt, FadedAway, PriorArrests, Caught) // CustodySim::Book keeps what it needs of it, and saves that
 NOT_SAVED(CaseSim::FDiscoveryLine, WorkedOut, Item, Kind, Source, From, FeedIndex, Day, Reports, StrengthNow, Grams, Cents, Basis, Custody, Excluded,
 	LedBy, Informant, bConfirmed, bAwaitingLab)
 NOT_SAVED(CaseSim::FBreakdown, WorkedOut, Total, ByKind, BySource, Sources, CorroborationTimes)
+NOT_SAVED(CaseSim::FCourtFile, WorkedOut, Split, bInFile)
+NOT_SAVED(CaseSim::FCourtRuling, HandedOver, Before, After, Fell, FellCount)
+
+// An arrest
+NOT_SAVED(CustodySim::FRules, FromTables)
+NOT_SAVED(CustodySim::FCallRow, FromTables)
+NOT_SAVED(CustodySim::FRouteRow, FromTables)
+NOT_SAVED(CustodySim::FRuleRow, FromTables)
+NOT_SAVED(CustodySim::FSpotRow, FromTables)
+NOT_SAVED(CustodySim::FWorkRow, FromTables)
+NOT_SAVED(CustodySim::FLawyerRow, FromTables)
+NOT_SAVED(CustodySim::FDealRow, FromTables)
+NOT_SAVED(CustodySim::FLadderRow, FromTables)
+NOT_SAVED(CustodySim::FFactorRow, FromTables)
+NOT_SAVED(CustodySim::FEventRow, FromTables)
+NOT_SAVED(CustodySim::FData, FromTables)
+NOT_SAVED(CustodySim::FHelpers, WorkedOut, bFriend, bSafetyNet, bCrew) // who is playing, and who works for them
+NOT_SAVED(CustodySim::FFile, HandedOver, Case, Data)
+NOT_SAVED(CustodySim::FEvent, HandedOver, Type, Minute, Index, Number, Rule, Kind, Amount, Before, After, bHelped, bGuilty, From, To)
+NOT_SAVED(CustodySim::FBailSheet, WorkedOut, Charges, ForPriors, ForMissedCourt, OffForTies, Total)
+NOT_SAVED(CustodySim::FRouteOffer, WorkedOut, Why, Now, Later, Back)
+NOT_SAVED(CustodySim::FView, WorkedOut, Times, Points)
+NOT_SAVED(CustodySim::FStep, WorkedOut, Factor, Rungs)
+NOT_SAVED(CustodySim::FSentence, WorkedOut, Steps, StepCount, AddsUpTo, Rung, Row)
+NOT_SAVED(CustodySim::FSentenceAsk, WorkedOut, WorstCharge, Charges, Convictions, ViewPoints, DealRungs, bArrestedOnBail, bLostInCourt)
+NOT_SAVED(CustodySim::FDealOffer, WorkedOut, Why, RungsDown, Sentence)
+NOT_SAVED(CustodySim::FKnown, "the story keeps these with its own state, and what counted is copied into FPast at the booking", bHelps)
+NOT_SAVED(CustodySim::FHoldings, HandedOver, Economy, Setup, JarBricks, Bags, Stash, StashData, Money, MoneySetup, Crew, CrewData)
+NOT_SAVED(CustodySim::FLost, HandedOver, JarCash, StashCash, CleanMoney, Bags, Grams, Regulars, Crew, bFoundStash)
+NOT_SAVED(CustodySim::FHeard, HandedOver, Economy, Crew)
 
 // The crew
 NOT_SAVED(CrewSim::FRules, FromTables)
@@ -329,6 +374,7 @@ NOT_SAVED(SessionSim::FLog, "it is the session log read back, which is a file of
 // The save code
 NOT_SAVED(SaveSim::FEconomySave, SaveParts)
 NOT_SAVED(SaveSim::FRoadNames, FromTables)
+NOT_SAVED(SaveSim::FCustodyNames, FromTables)
 NOT_SAVED(SaveSim::FFieldWriter, SaveParts)
 NOT_SAVED(SaveSim::FFieldReader, SaveParts)
 NOT_SAVED(SaveSim::IStorage, SaveParts)

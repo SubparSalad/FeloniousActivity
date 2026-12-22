@@ -12,6 +12,7 @@
 #include "Saving/BrickSaveSections.h"
 #include "Saving/CaseSaveSections.h"
 #include "Saving/CrewSaveSections.h"
+#include "Saving/CustodySaveSections.h"
 #include "Saving/EconomySaveSections.h"
 #include "Saving/GearSaveSections.h"
 #include "Saving/GrowRoomSaveSections.h"
@@ -641,6 +642,8 @@ namespace SaveSim
 			return CrewVersion;
 		case Section::Road:
 			return RoadVersion;
+		case Section::Custody:
+			return CustodyVersion;
 		default:
 			return 0;
 		}

@@ -31,6 +31,17 @@ namespace SimTest
 		return Data;
 	}
 
+	// The same for work on a case, which is saved by its DT_DefenseWork row.
+	inline FCustodyNames FullArrest()
+	{
+		FCustodyNames Names = SimTest::SaveTables().CustodyNames;
+		while (Names.Work.size() < static_cast<std::size_t>(CustodySim::MaxWork))
+		{
+			Names.Work.push_back("MadeUp_" + std::to_string(Names.Work.size()));
+		}
+		return Names;
+	}
+
 	// Every kind of section that is read by itself, with its example and its own two functions:
 	// Each(Name, Section, Example, Write, Read). Selling's four are read together, in the test below.
 	template <typename TEach>
@@ -67,6 +78,10 @@ namespace SimTest
 		const std::vector<std::string>& Hires = SimTest::SaveTables().Crew.HireNames;
 		Each("crew", Section::Crew, Crew(), [&Hires](const CrewSim::FCrew& In) { return WriteCrew(In, Hires); },
 			[&Hires](const FSection& Saved, CrewSim::FCrew& Out, std::string& Problem) { return ReadCrew(Saved, Hires, Out, Problem); });
+
+		const FCustodyNames Rows = FullArrest();
+		Each("arrest", Section::Custody, SimTest::SaveSample::Custody(), [&Rows](const CustodySim::FCustody& In) { return WriteCustody(In, Rows); },
+			[&Rows](const FSection& Saved, CustodySim::FCustody& Out, std::string& Problem) { return ReadCustody(Saved, Rows, Out, Problem); });
 
 		const FRoadNames& Names = SimTest::SaveTables().RoadNames;
 		Each("road", Section::Road, Road(), [&Names](const RoadSim::FRoad& In) { return WriteRoad(In, Names); },

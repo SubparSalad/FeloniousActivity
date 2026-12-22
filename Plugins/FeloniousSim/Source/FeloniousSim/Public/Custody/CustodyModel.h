@@ -72,6 +72,7 @@ namespace CustodySim
 		Sorry,
 		Count
 	};
+	inline constexpr const char* FaceNames[static_cast<int>(EFace::Count)] = { "None", "Blank", "Tired", "Smiling", "Sorry" };
 
 	// An answer to the detective. Asking for a lawyer ends the questions.
 	enum class EAnswer : std::uint8_t
@@ -438,6 +439,9 @@ namespace CustodySim
 		ServingAtHome, // a program, probation or house arrest
 		InsideCounty,
 		Count
+	};
+	inline constexpr const char* PhaseNames[static_cast<int>(EPhase::Count)] = {
+		"Free", "Booked", "OnBail", "WaitingInside", "InCourt", "ServingAtHome", "InsideCounty",
 	};
 
 	// What helps from before the arrest. Taken once, at Book: curtains hung afterwards don't count.

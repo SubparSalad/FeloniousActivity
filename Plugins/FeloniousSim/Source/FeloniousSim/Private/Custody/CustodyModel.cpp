@@ -47,7 +47,10 @@ namespace CustodySim
 		// A percentage of some money, to the nearest cent.
 		FCents PercentOf(FCents Amount, double Percent)
 		{
-			return static_cast<FCents>(std::llround(static_cast<double>(Amount) * Percent / 100.0));
+			// Far past any bail, and small enough that a few of them still add up.
+			constexpr double Most = 1e17;
+			const double Part = static_cast<double>(Amount) * Percent / 100.0;
+			return static_cast<FCents>(std::llround(Part < Most ? (Part > -Most ? Part : -Most) : Most));
 		}
 
 		int DayOf(FMinute Minute) { return CaseSim::DayOf(Minute); }
