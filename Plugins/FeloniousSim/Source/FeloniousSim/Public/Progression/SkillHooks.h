@@ -39,6 +39,7 @@ namespace SkillSim
 		inline constexpr const char* CustomerReferred = "Customer.Referred";
 		inline constexpr const char* CustomerMet = "Customer.Met"; // sent when the player opens the door to a new face
 		inline constexpr const char* KnockPassed = "Heat.Knock.Passed";
+		inline constexpr const char* GearRepaired = "Gear.Repaired"; // sent when GearSim::Repair says it worked
 	}
 
 	// ---- Growing
