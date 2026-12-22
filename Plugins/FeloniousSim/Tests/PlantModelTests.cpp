@@ -1066,3 +1066,580 @@ SIM_TEST("light or a drying speed that isn't a real number counts as none, so th
 			"two days at a drying speed" + What + " leave the batch exactly like two days that don't dry it");
 	}
 }
+
+// ---------------------------------------------------------------------------
+// The sums, worked out by hand. These use a made-up strain and made-up rules with
+// round numbers, so each answer can be checked with a calculator and retuning the
+// data tables never changes them. Each test catches a rule that is dropped or
+// changed by mistake but still leaves a plant that looks about right.
+
+namespace
+{
+	constexpr double Close = 1e-5;
+
+	FStrain RoundStrain()
+	{
+		FStrain Strain;
+		Strain.FloweringType = EFloweringType::Autoflower;
+		Strain.GerminationDays = 1.f;
+		Strain.SeedlingDays = 2.f;
+		Strain.VegDays = 3.f;
+		Strain.FloweringDays = 64.f / 24.f;  // 64 hours of flowering...
+		Strain.RipeWindowDays = 32.f / 24.f; // ...then 32 at its best
+		Strain.FrameGrowthPerDay = 0.24f;
+		Strain.HeightAtFullFrameCm = 100.f;
+		Strain.MaxDryYieldGrams = 64.f;
+		Strain.PotencyPercent = 20.f;
+		Strain.AromaPotential = 50.f;
+		Strain.Stability = 80.f;
+		Strain.Hardiness = 40.f; // so it feels 0.6 of every problem
+		Strain.WaterUsePerGameDay = 0.48f;
+		Strain.FeedUsePerGameDay = 0.24f;
+		return Strain;
+	}
+
+	FRules RoundRules()
+	{
+		FRules Rules;
+		Rules.BiologySpeed = 1.f;
+		Rules.StartWater = 0.6f;
+		Rules.StartFeed = 0.5f;
+		Rules.SeedlingStartFrame = 0.1f;
+		Rules.WaterWiltPoint = 0.1f;
+		Rules.WaterComfortMin = 0.3f;
+		Rules.WaterComfortMax = 0.7f;
+		Rules.WaterSoggyScore = 0.5f;
+		Rules.SoggyAverageGameHours = 10.f;
+		Rules.SoilDryingPerGameDay = 0.24f; // 0.01 an hour
+		Rules.FlushFeedLoss = 0.5f;
+		Rules.FeedStarvedScore = 0.2f;
+		Rules.FeedComfortMin = 0.4f;
+		Rules.FeedComfortMax = 0.8f;
+		Rules.FeedBurnMax = 1.2f;
+		Rules.FeedUseMultiplier = 0.f;
+		Rules.VegLightHours = 18.f;
+		Rules.FlowerLightHours = 12.f;
+		Rules.FlowerTriggerLightHours = 12.f;
+		Rules.LightStarvationBelow = 0.25f;
+		Rules.LowLightStretch = 0.5f;
+		Rules.StressThreshold = 0.8f;
+		Rules.DamageThreshold = 0.4f;
+		Rules.StressGainPerGameDay = 1.2f;
+		Rules.StressRecoveryPerGameDay = 0.24f;
+		Rules.HealthLossPerGameDay = 2.4f;
+		Rules.HealthRecoveryPerGameDay = 0.48f;
+		Rules.PotencyScorePerPercent = 4.f;
+		Rules.EarlyHarvestPotency = 0.6f;
+		Rules.OverripePotencyLossPerDay = 0.05f;
+		Rules.PotencyStressPenalty = 0.4f;
+		Rules.PotencyLowLightPenalty = 0.2f;
+		Rules.AromaCareWeight = 0.25f;
+		Rules.LookTrimWeight = 0.4f;
+		Rules.WetMoisture = 0.12f; // off the plant dry, as in version one
+		Rules.DryMoisture = 0.12f;
+		Rules.MinMoisture = 0.06f;
+		Rules.DrySmoothness = 60.f;
+		Rules.SellableMaxMoisture = 0.15f;
+		Rules.MoldSafetyLossPerDay = 15.f;
+		Rules.WeightPotency = 3.f;
+		Rules.WeightAroma = 2.f;
+		Rules.WeightLook = 4.f;
+		Rules.WeightSmoothness = 7.f;
+		Rules.WeightSafety = 5.f;
+		Rules.WeightConsistency = 6.f;
+		Rules.GradeExoticMin = 90.f;
+		Rules.GradeLoudMin = 75.f;
+		Rules.GradeGoodMin = 55.f;
+		Rules.GradeMidsMin = 35.f;
+		return Rules;
+	}
+
+	// A plant with nothing wrong with it, half grown, that has had this much light every hour for a day.
+	FPlant ContentPlant(EStage Stage, float Light = 1.f)
+	{
+		FPlant Plant;
+		Plant.Stage = Stage;
+		Plant.Water = 0.5f;
+		Plant.RootWetness = 0.5f;
+		Plant.Feed = 0.5f;
+		Plant.Frame = 0.5f;
+		for (float& Hour : Plant.LightHistory)
+		{
+			Hour = Light;
+		}
+		Plant.LightHoursRecorded = HoursPerDay;
+		return Plant;
+	}
+}
+
+SIM_TEST("a new pot starts with the rules' water and food, and its roots feel that water from the first hour")
+{
+	const FPlant Plant = NewPlant(RoundRules());
+	EXPECT_NEAR(Plant.Water, 0.6, Close, "water");
+	EXPECT_NEAR(Plant.RootWetness, 0.6, Close, "what the roots feel");
+	EXPECT_NEAR(Plant.Feed, 0.5, Close, "food");
+}
+
+SIM_TEST("each stage lasts exactly its days, and every stage change is announced in the hour it happens and in no other")
+{
+	const FStrain Strain = RoundStrain();
+	const FRules Rules = RoundRules();
+	const std::vector<std::pair<int, EStage>> Expected = {
+		{ 24, EStage::Seedling }, { 72, EStage::Vegetative }, { 144, EStage::Flowering }, { 208, EStage::Ripe }, { 240, EStage::Overripe } };
+	std::vector<std::pair<int, EStage>> Seen;
+	FPlant Plant = NewPlant(Rules);
+	for (int Hour = 1; Hour <= 300; ++Hour)
+	{
+		Plant.Water = 0.5f;
+		const std::uint32_t Events = AdvanceGameHour(Plant, Strain, Rules, FLight{ 1.f, 0.f });
+		EXPECT_TRUE(Events == Event::None || Events == Event::StageChanged, "only stage changes happen to a well-kept plant");
+		if (Events == Event::StageChanged)
+		{
+			Seen.push_back({ Hour, Plant.Stage });
+		}
+		const int StageBegan = Seen.empty() ? 0 : Seen.back().first;
+		EXPECT_NEAR(Plant.StageHours, Hour - StageBegan, Close, "hours in this stage, at hour " + std::to_string(Hour));
+		EXPECT_NEAR(Plant.AgeHours, Hour, Close, "hours since planting");
+	}
+	EXPECT_TRUE(Seen.size() == Expected.size(), "five stage changes, got " + std::to_string(Seen.size()));
+	for (size_t Index = 0; Index < Seen.size() && Index < Expected.size(); ++Index)
+	{
+		EXPECT_TRUE(Seen[Index] == Expected[Index], "stage change " + std::to_string(Index + 1) + " came at hour " + std::to_string(Seen[Index].first)
+			+ ", expected " + std::to_string(Expected[Index].first));
+	}
+}
+
+SIM_TEST("sped-up biology grows a plant an hour at a time: one game hour at speed 20 is twenty hours at speed 1")
+{
+	const FStrain Strain = RoundStrain();
+	const FRules Slow = RoundRules();
+	FRules Fast = Slow;
+	Fast.BiologySpeed = 20.f;
+	FPlant Hare = ContentPlant(EStage::Vegetative);
+	Hare.StageHours = 60.f; // 72 hours of this stage: both start to flower on the way
+	FPlant Tortoise = Hare;
+	AdvanceGameHour(Hare, Strain, Fast, FLight{ 1.f, 0.f });
+	for (int Hour = 0; Hour < 20; ++Hour)
+	{
+		Tortoise.Water = 0.5f;
+		AdvanceGameHour(Tortoise, Strain, Slow, FLight{ 1.f, 0.f });
+	}
+	EXPECT_TRUE(Hare.Stage == EStage::Flowering && Tortoise.Stage == EStage::Flowering, "both flower");
+	EXPECT_NEAR(Hare.StageHours, 8.0, Close, "after 12 hours, with 8 left over");
+	EXPECT_NEAR(Hare.Frame, Tortoise.Frame, Close, "and stand exactly as big");
+	EXPECT_NEAR(Hare.BudGrams, Tortoise.BudGrams, 1e-4, "with the same buds");
+}
+
+SIM_TEST("in the game's own version one, every stage change and a death are announced once, and nothing else is called a stage change")
+{
+	const FStrain& Strain = StrainRow("ShortNotice");
+	const FRules& Rules = RulesRow("VersionOne");
+	for (const bool bWaters : { true, false })
+	{
+		FGrower Grower;
+		Grower.Lamp = StarterLamp;
+		Grower.bWaters = bWaters;
+		FPlant Plant = NewPlant(Rules);
+		int Changes = 0;
+		int Deaths = 0;
+		for (int Hour = 0; Hour < Days(12.f); ++Hour)
+		{
+			const EStage Before = Plant.Stage;
+			const std::uint32_t Events = TendOneHour(Plant, Strain, Rules, Grower, Hour);
+			EXPECT_TRUE(((Events & Event::StageChanged) != 0) == (Plant.Stage != Before), "announced exactly when it changed, at hour " + std::to_string(Hour));
+			EXPECT_TRUE(((Events & Event::Died) != 0) == (Plant.Stage == EStage::Dead && Before != EStage::Dead), "a death is announced once");
+			EXPECT_TRUE(Before != EStage::Dead || Events == Event::None, "nothing more happens to a dead plant");
+			Changes += (Events & Event::StageChanged) != 0 ? 1 : 0;
+			Deaths += (Events & Event::Died) != 0 ? 1 : 0;
+		}
+		EXPECT_TRUE(Deaths == (bWaters ? 0 : 1), "only the plant nobody waters dies");
+		EXPECT_TRUE(!bWaters || Changes == 5, "a watered plant goes through all five stage changes");
+	}
+}
+
+SIM_TEST("the pot loses the soil's drying plus what the plant drinks for its size, and keeps drying around a dead plant")
+{
+	const FStrain Strain = RoundStrain();
+	const FRules Rules = RoundRules();
+	const auto LostInAnHour = [&](EStage Stage, float Frame)
+	{
+		FPlant Plant = ContentPlant(Stage);
+		Plant.Frame = Frame;
+		AdvanceGameHour(Plant, Strain, Rules, FLight{ 1.f, 0.f });
+		return 0.5 - static_cast<double>(Plant.Water);
+	};
+	EXPECT_NEAR(LostInAnHour(EStage::Seed, 0.f), 0.01, Close, "a seed drinks nothing: only the soil dries");
+	EXPECT_NEAR(LostInAnHour(EStage::Vegetative, 0.5f), 0.02, Close, "a half-size plant drinks half of 0.02 more");
+	EXPECT_NEAR(LostInAnHour(EStage::Vegetative, 1.f), 0.03, Close, "a full-size one drinks all of it");
+	EXPECT_NEAR(LostInAnHour(EStage::Dead, 1.f), 0.01, Close, "a dead one drinks nothing");
+	for (const EStage Stage : { EStage::Vegetative, EStage::Dead })
+	{
+		FPlant Dry = ContentPlant(Stage);
+		Dry.Water = 0.005f;
+		AdvanceGameHour(Dry, Strain, Rules, FLight{ 1.f, 0.f });
+		EXPECT_TRUE(Dry.Water == 0.f, "and the pot stops at empty");
+	}
+}
+
+SIM_TEST("thirst is announced once each time the pot dries past the comfort band")
+{
+	const FStrain Strain = RoundStrain();
+	const FRules Rules = RoundRules();
+	FPlant Plant = ContentPlant(EStage::Vegetative);
+	Plant.Frame = 0.f;
+	for (int Drying = 1; Drying <= 2; ++Drying)
+	{
+		Plant.Water = 0.325f; // 0.315, 0.305, then 0.295: under 0.3 in the third hour
+		for (int Hour = 1; Hour <= 6; ++Hour)
+		{
+			const std::uint32_t Events = AdvanceGameHour(Plant, Strain, Rules, FLight{ 1.f, 0.f });
+			EXPECT_TRUE(Events == (Hour == 3 ? Event::BecameThirsty : Event::None),
+				"drying " + std::to_string(Drying) + ", hour " + std::to_string(Hour) + ": got events " + std::to_string(Events));
+		}
+	}
+}
+
+SIM_TEST("water past a full pot drains out and takes its share of the food with it")
+{
+	const FRules Rules = RoundRules();
+	FPlant Plant = ContentPlant(EStage::Vegetative);
+	Water(Plant, Rules, 0.25f);
+	EXPECT_NEAR(Plant.Water, 0.75, Close, "a small pour stays in the pot");
+	EXPECT_NEAR(Plant.Feed, 0.5, Close, "and washes out nothing");
+	Water(Plant, Rules, 0.65f);
+	EXPECT_NEAR(Plant.Water, 1.0, Close, "a big one fills it to the brim and no more");
+	EXPECT_NEAR(Plant.Feed, 0.4, Close, "0.4 of a pot drained out, and half that share of the food went with it");
+}
+
+SIM_TEST("a day's light is the last 24 hours against the stage's full day, and a first day counts as if it went on the same way")
+{
+	const FStrain Strain = RoundStrain();
+	const FRules Rules = RoundRules();
+	FPlant New = ContentPlant(EStage::Vegetative, 0.f);
+	New.LightHoursRecorded = 0;
+	AdvanceGameHour(New, Strain, Rules, FLight{ 0.6f, 0.f });
+	EXPECT_NEAR(New.LastDailyLight, 0.8, Close, "one hour at 0.6 is a day of 14.4 out of 18");
+	AdvanceGameHour(New, Strain, Rules, FLight{ 0.f, 0.f });
+	EXPECT_NEAR(New.LastDailyLight, 0.4, Close, "a dark second hour halves it");
+
+	FPlant Old = ContentPlant(EStage::Vegetative, 0.6f);
+	AdvanceGameHour(Old, Strain, Rules, FLight{ 0.f, 0.f });
+	EXPECT_NEAR(Old.LastDailyLight, 23.0 * 0.6 / 18.0, Close, "after a day, a dark hour takes the place of one lit hour");
+	for (int Hour = 0; Hour < HoursPerDay - 1; ++Hour)
+	{
+		EXPECT_GT(Old.LastDailyLight, 0.f, "some of the last day was lit");
+		AdvanceGameHour(Old, Strain, Rules, FLight{ 0.f, 0.f });
+	}
+	EXPECT_TRUE(Old.LastDailyLight == 0.f, "a whole dark day leaves nothing");
+
+	FPlant Flowering = ContentPlant(EStage::Flowering, 0.3f);
+	AdvanceGameHour(Flowering, Strain, Rules, FLight{ 0.3f, 0.f });
+	EXPECT_NEAR(Flowering.LastDailyLight, 0.6, Close, "in flower, 12 hours are a full day");
+}
+
+SIM_TEST("the worst problem sets the stress: a mild one only stresses the plant, a bad one injures it too, and each fades at its own rate")
+{
+	const FStrain Strain = RoundStrain();
+	FRules Rules = RoundRules();
+	Rules.SoilDryingPerGameDay = 0.f; // hold the water still, so each score is a round number
+	struct FCase
+	{
+		const char* What;
+		EStage Stage;
+		float Water, Feed, Light, Burn;
+		double Stress, Health, TipBurn; // the change in an hour
+	};
+	const double Rest = -0.01;             // stress and tip burn fade 0.24 a day
+	const double Heal = 0.02 * (1 - 0.24); // health comes back 0.48 a day, slowed by the 0.24 stress left
+	const FCase Cases[] = {
+		{ "nothing wrong", EStage::Vegetative, 0.5f, 0.5f, 1.f, 0.f, Rest, Heal, Rest },
+		{ "a little dry (score 0.5)", EStage::Vegetative, 0.2f, 0.5f, 1.f, 0.f, 0.01125, 0.0, Rest },
+		{ "very dry (0.2)", EStage::Vegetative, 0.14f, 0.5f, 1.f, 0.f, 0.0225, -0.03, Rest },
+		{ "soggy roots (0.75)", EStage::Vegetative, 0.85f, 0.5f, 1.f, 0.f, 0.001875, 0.0, Rest },
+		{ "hungry (0.3)", EStage::Vegetative, 0.5f, 0.05f, 1.f, 0.f, 0.01875, -0.015, Rest },
+		{ "overfed (0.5)", EStage::Vegetative, 0.5f, 1.f, 1.f, 0.f, 0.01125, 0.0, 0.015 },
+		{ "nearly dark (0.2)", EStage::Vegetative, 0.5f, 0.5f, 0.0375f, 0.f, 0.0225, -0.03, Rest },
+		{ "lamp too close (0.3)", EStage::Vegetative, 0.5f, 0.5f, 1.f, 0.7f, 0.01875, -0.015, 0.021 },
+		{ "a little dry under a lamp too close (0.3)", EStage::Vegetative, 0.2f, 0.5f, 1.f, 0.7f, 0.01875, -0.015, 0.021 },
+		{ "very dry under a lamp too close (0.2)", EStage::Vegetative, 0.14f, 0.5f, 1.f, 0.7f, 0.0225, -0.03, 0.021 },
+		{ "hungry and a little dry (0.3)", EStage::Vegetative, 0.2f, 0.05f, 1.f, 0.f, 0.01875, -0.015, Rest },
+		{ "a seed in the dark, unfed, under a lamp too close", EStage::Seed, 0.5f, 0.f, 0.f, 0.7f, Rest, Heal, Rest },
+	};
+	for (const FCase& Case : Cases)
+	{
+		FPlant Plant = ContentPlant(Case.Stage, Case.Light);
+		Plant.Frame = 0.f;
+		Plant.Water = Case.Water;
+		Plant.RootWetness = Case.Water;
+		Plant.Feed = Case.Feed;
+		Plant.Health = 0.5f;
+		Plant.Stress = 0.25f;
+		Plant.TipBurn = 0.25f;
+		AdvanceGameHour(Plant, Strain, Rules, FLight{ Case.Light, Case.Burn });
+		EXPECT_NEAR(Plant.Stress, 0.25 + Case.Stress, Close, std::string("stress, ") + Case.What);
+		EXPECT_NEAR(Plant.Health, 0.5 + Case.Health, Close, std::string("health, ") + Case.What);
+		EXPECT_NEAR(Plant.TipBurn, 0.25 + Case.TipBurn, Close, std::string("burnt tips, ") + Case.What);
+	}
+}
+
+SIM_TEST("the frame grows by the worst of water, food and light to live on, times health; buds by light, times the worst of water and food, times health")
+{
+	const FStrain Strain = RoundStrain();
+	FRules Rules = RoundRules();
+	Rules.SoilDryingPerGameDay = 0.f;
+	FStrain Sipping = Strain;
+	Sipping.WaterUsePerGameDay = 0.f;
+	struct FCase
+	{
+		const char* What;
+		float Water, Feed, Light, Health;
+		double FrameCare, BudCare;
+	};
+	// Light is per hour; in flower, 12 hours of 1 are a full day, so 0.4 every hour is a day of 0.8.
+	const FCase Cases[] = {
+		{ "perfect care", 0.5f, 0.5f, 1.f, 1.f, 1.0, 1.0 },
+		{ "half health", 0.5f, 0.5f, 1.f, 0.5f, 0.5, 0.5 },
+		{ "a little dry", 0.2f, 0.5f, 1.f, 1.f, 0.5, 0.5 },
+		{ "hungry", 0.5f, 0.05f, 1.f, 1.f, 0.3, 0.3 },
+		{ "hungry and a little dry", 0.2f, 0.05f, 1.f, 1.f, 0.3, 0.3 },
+		{ "a weaker lamp slows the buds but not the frame", 0.5f, 0.5f, 0.4f, 1.f, 1.0, 0.8 },
+		{ "too little light to live on", 0.5f, 0.5f, 0.05f, 1.f, 0.4, 0.1 },
+		{ "a little dry, weaker lamp, half health", 0.2f, 0.5f, 0.4f, 0.5f, 0.25, 0.2 },
+	};
+	for (const FCase& Case : Cases)
+	{
+		FPlant Plant = ContentPlant(EStage::Flowering, Case.Light);
+		Plant.Water = Case.Water;
+		Plant.RootWetness = Case.Water;
+		Plant.Feed = Case.Feed;
+		Plant.Health = Case.Health;
+		Plant.Frame = 0.4f;
+		Plant.BudGrams = 3.f;
+		Plant.Stress = 0.5f;
+		Plant.FlowerStatHours = 10.f;
+		Plant.FlowerCareSum = 7.f;
+		Plant.FlowerStressSum = 2.f;
+		Plant.FlowerLightSum = 6.f;
+		AdvanceGameHour(Plant, Sipping, Rules, FLight{ Case.Light, 0.f });
+		const double Frame = 0.4 + 0.01 * Case.FrameCare * 0.4 * 0.6; // 0.24 a day, slowing as it fills out
+		EXPECT_NEAR(Plant.Frame, Frame, Close, std::string("frame, ") + Case.What);
+		EXPECT_NEAR(Plant.BudGrams, 3.0 + Frame * Case.BudCare, Close, std::string("buds, 1 g an hour on a full frame, ") + Case.What);
+		EXPECT_NEAR(Plant.FlowerStatHours, 11.0, Close, std::string("hours in flower, ") + Case.What);
+		EXPECT_NEAR(Plant.FlowerCareSum, 7.0 + Case.BudCare, Close, std::string("care remembered for the harvest, ") + Case.What);
+		EXPECT_NEAR(Plant.FlowerStressSum, 2.0 + static_cast<double>(Plant.Stress), Close, std::string("stress remembered, ") + Case.What);
+		EXPECT_NEAR(Plant.FlowerLightSum, 6.0 + static_cast<double>(Plant.LastDailyLight), Close, std::string("light remembered, ") + Case.What);
+	}
+}
+
+SIM_TEST("a plant eats for its size and how well it is doing, and with feeding switched off it eats nothing")
+{
+	const FStrain Strain = RoundStrain();
+	FRules Rules = RoundRules();
+	FPlant Plant = ContentPlant(EStage::Vegetative);
+	AdvanceGameHour(Plant, Strain, Rules, FLight{ 1.f, 0.f });
+	EXPECT_TRUE(Plant.Feed == 0.5f, "version one switches feeding off with a multiplier of 0");
+	Rules.FeedUseMultiplier = 2.f;
+	Plant = ContentPlant(EStage::Vegetative);
+	Plant.Health = 0.5f;
+	AdvanceGameHour(Plant, Strain, Rules, FLight{ 1.f, 0.f });
+	EXPECT_NEAR(Plant.Feed, 0.5 - 0.01 * 2.0 * 0.5 * 0.5, Close, "0.24 a day, doubled, for half a frame at half health");
+}
+
+SIM_TEST("long, thin stems come from the average shortage of light over all the hours it grew")
+{
+	const FStrain Strain = RoundStrain();
+	const FRules Rules = RoundRules();
+	FPlant Plant = ContentPlant(EStage::Vegetative, 0.375f); // 24 hours of 0.375 are half of 18
+	Plant.Legginess = 0.2f;
+	Plant.GrowthHours = 29.f;
+	AdvanceGameHour(Plant, Strain, Rules, FLight{ 0.375f, 0.f });
+	EXPECT_NEAR(Plant.Legginess, (0.2 * 29.0 + 0.5) / 30.0, Close, "one hour at half light among thirty");
+	EXPECT_NEAR(Plant.GrowthHours, 30.0, Close, "hours it has grown");
+	EXPECT_NEAR(HeightCm(Plant, Strain, Rules), 100.0 * static_cast<double>(Plant.Frame) * (1.0 + 0.5 * 0.21), 1e-3, "and it stands taller for it");
+}
+
+SIM_TEST("buds keep gaining through the ripe window and stop when it ends; the frame stops at ripe")
+{
+	const FStrain Strain = RoundStrain();
+	const FRules Rules = RoundRules();
+	FPlant Ripe = ContentPlant(EStage::Ripe);
+	Ripe.FlowerProgress = 1.1f;
+	Ripe.BudGrams = 10.f;
+	FPlant Overripe = Ripe;
+	Overripe.Stage = EStage::Overripe;
+	Overripe.FlowerProgress = 1.6f;
+	AdvanceGameHour(Ripe, Strain, Rules, FLight{ 1.f, 0.f });
+	AdvanceGameHour(Overripe, Strain, Rules, FLight{ 1.f, 0.f });
+	EXPECT_NEAR(Ripe.BudGrams, 10.5, Close, "half a frame puts on half a gram an hour while ripe");
+	EXPECT_TRUE(Overripe.BudGrams == 10.f, "and nothing once overripe");
+	EXPECT_TRUE(Ripe.Frame == 0.5f && Overripe.Frame == 0.5f, "neither grows taller");
+	EXPECT_NEAR(Ripe.FlowerProgress, 1.1 + 1.0 / 64.0, Close, "ripeness moves on");
+	EXPECT_NEAR(Overripe.FlowerProgress, 1.6 + 1.0 / 64.0, Close, "and goes on after the window");
+}
+
+SIM_TEST("there is something to cut only once a flowering plant has buds, however few")
+{
+	FPlant Plant = ContentPlant(EStage::Flowering);
+	EXPECT_TRUE(!CanHarvest(Plant), "no buds yet");
+	Plant.BudGrams = 0.2f;
+	EXPECT_TRUE(CanHarvest(Plant), "a fifth of a gram is enough");
+	Plant.Stage = EStage::Vegetative;
+	EXPECT_TRUE(!CanHarvest(Plant), "but not before it flowers");
+}
+
+SIM_TEST("potency by when it's cut: from the early share up to full at ripe, full through the window, then a share lost each day after it")
+{
+	const FStrain Strain = RoundStrain();
+	const FRules Rules = RoundRules();
+	const auto PotencyAt = [&](EStage Stage, float Progress)
+	{
+		FPlant Plant = ContentPlant(Stage);
+		Plant.FlowerProgress = Progress;
+		Plant.BudGrams = 10.f;
+		Plant.FlowerStatHours = 10.f; // ten perfect hours: nothing but ripeness decides
+		Plant.FlowerCareSum = 10.f;
+		Plant.FlowerLightSum = 10.f;
+		return HarvestOrFail(Plant, Strain, Rules).PotencyPercent;
+	};
+	EXPECT_NEAR(PotencyAt(EStage::Flowering, 0.f), 12.0, 1e-4, "0.6 of 20% on the first day of flowering");
+	EXPECT_NEAR(PotencyAt(EStage::Flowering, 0.5f), 16.0, 1e-4, "half way there");
+	EXPECT_NEAR(PotencyAt(EStage::Ripe, 1.f), 20.0, 1e-4, "full at ripe");
+	EXPECT_NEAR(PotencyAt(EStage::Ripe, 1.49f), 20.0, 1e-4, "and to the end of the window");
+	const float OneDay = 24.f / 64.f;
+	EXPECT_NEAR(PotencyAt(EStage::Overripe, 1.5f + OneDay), 19.0, 1e-4, "a twentieth lost a day later");
+	EXPECT_NEAR(PotencyAt(EStage::Overripe, 1.5f + 3.f * OneDay), 17.0, 1e-4, "three days later");
+	EXPECT_TRUE(PotencyAt(EStage::Overripe, 1.5f + 30.f * OneDay) == 0.f, "and never below nothing");
+}
+
+SIM_TEST("the harvest remembers the whole of flowering: its average care, stress and light, not the last hour's")
+{
+	const FStrain Strain = RoundStrain();
+	const FRules Rules = RoundRules();
+	FPlant Plant = ContentPlant(EStage::Ripe);
+	Plant.FlowerProgress = 1.f;
+	Plant.BudGrams = 12.f;
+	Plant.Stress = 1.f;         // a terrible last hour...
+	Plant.LastDailyLight = 0.f;
+	Plant.FlowerStatHours = 10.f; // ...after ten good ones
+	Plant.FlowerCareSum = 9.f;
+	Plant.FlowerStressSum = 5.f;
+	Plant.FlowerLightSum = 8.f;
+	FBatch Batch;
+	EXPECT_TRUE(Harvest(Plant, Strain, Rules, 0.7f, Batch), "ripe enough to cut");
+	EXPECT_NEAR(Batch.PotencyPercent, 20.0 * (1.0 - 0.4 * 0.5 - 0.2 * 0.2), 1e-4, "half stressed and a fifth short of light");
+	EXPECT_NEAR(Batch.Care, 0.9, Close, "care");
+	EXPECT_NEAR(Batch.DryGrams, 12.0, Close, "every gram it grew");
+	EXPECT_NEAR(Batch.TrimQuality, 0.7, Close, "the trim");
+	EXPECT_NEAR(Batch.AromaPotential, 50.0, Close, "the strain's aroma");
+	EXPECT_NEAR(Batch.Consistency, 80.0, Close, "and how alike its plants are");
+
+	Plant.FlowerStressSum = 0.f;
+	Plant.FlowerLightSum = 10.f;
+	EXPECT_NEAR(HarvestOrFail(Plant, Strain, Rules).PotencyPercent, 20.0, 1e-4, "no stress and full light keep it all");
+}
+
+SIM_TEST("the report card: each score, and the overall as their weighted average")
+{
+	const FRules Rules = RoundRules();
+	FBatch Batch;
+	Batch.DryGrams = 8.8f;
+	Batch.Moisture = 0.12f;
+	Batch.PotencyPercent = 15.f;
+	Batch.Care = 0.6f;
+	Batch.AromaPotential = 50.f;
+	Batch.AromaKeep = 0.8f;
+	Batch.TrimQuality = 0.9f;
+	Batch.Consistency = 80.f;
+	Batch.MoldDays = 2.f;
+	const FQuality Quality = GradeBatch(Batch, Rules);
+	EXPECT_NEAR(Quality.PotencyPercent, 15.0, 1e-3, "% THC");
+	EXPECT_NEAR(Quality.Potency, 60.0, 1e-3, "potency, 4 points a percent");
+	EXPECT_NEAR(Quality.Aroma, 36.0, 1e-3, "aroma: half, times 0.9 for its care, times what it kept");
+	EXPECT_NEAR(Quality.Look, 72.0, 1e-3, "look: 0.6 of it care, 0.4 the trim");
+	EXPECT_NEAR(Quality.Smoothness, 60.0, 1e-3, "smoothness: a good dry");
+	EXPECT_NEAR(Quality.Safety, 70.0, 1e-3, "safety: two days of mold");
+	EXPECT_NEAR(Quality.Consistency, 80.0, 1e-3, "consistency");
+	EXPECT_NEAR(Quality.Overall, (60.0 * 3 + 36.0 * 2 + 72.0 * 4 + 60.0 * 7 + 70.0 * 5 + 80.0 * 6) / 27.0, 1e-3, "the overall score");
+	EXPECT_TRUE(Quality.Grade == EGrade::Good, "which grades Good");
+	EXPECT_NEAR(Quality.WeightGrams, 10.0, 1e-3, "10 g on the scale, 1.2 g of it water");
+	EXPECT_TRUE(Quality.bReadyToSell, "dry enough to sell");
+
+	Batch.PotencyPercent = 0.5f;
+	Batch.DryGrams = 0.44f;
+	const FQuality Weak = GradeBatch(Batch, Rules);
+	EXPECT_NEAR(Weak.PotencyPercent, 0.5, 1e-4, "half a percent is half a percent");
+	EXPECT_NEAR(Weak.Potency, 2.0, 1e-4, "and scores 2");
+	EXPECT_TRUE(Weak.bReadyToSell, "half a gram can be sold");
+	Batch.PotencyPercent = 40.f;
+	EXPECT_NEAR(GradeBatch(Batch, Rules).Potency, 100.0, 1e-3, "no score passes 100");
+	EXPECT_NEAR(TakeGrams(Batch, 0.2f), 0.2, Close, "a pinch of 0.2 g comes out");
+	EXPECT_NEAR(WeightGrams(Batch), 0.3, Close, "and leaves the rest");
+}
+
+SIM_TEST("what players see is the plant itself: size, height, buds, burnt tips, thin stems and how heavy the pot feels")
+{
+	const FStrain Strain = RoundStrain();
+	const FRules Rules = RoundRules();
+	FPlant Plant = ContentPlant(EStage::Flowering);
+	Plant.Frame = 0.4f;
+	Plant.BudGrams = 16.f;
+	Plant.TipBurn = 0.3f;
+	Plant.Legginess = 0.2f;
+	Plant.Water = 0.55f;
+	Plant.LastWaterScore = 0.7f;
+	const FLook Look = LookOf(Plant, Strain, Rules);
+	EXPECT_TRUE(Look.Stage == EStage::Flowering, "stage");
+	EXPECT_NEAR(Look.Size, 0.4, Close, "size");
+	EXPECT_NEAR(Look.HeightCm, 100.0 * 0.4 * 1.1, 1e-3, "height");
+	EXPECT_NEAR(Look.BudFill, 0.25, Close, "16 g of the strain's 64");
+	EXPECT_NEAR(Look.TipBurn, 0.3, Close, "burnt tips");
+	EXPECT_NEAR(Look.Legginess, 0.2, Close, "thin stems");
+	EXPECT_NEAR(Look.WaterLevel, 0.55, Close, "the pot's weight");
+	EXPECT_NEAR(Look.Droop, 0.3, Close, "droop is the water score it is missing");
+}
+
+SIM_TEST("leaves yellow from poor health or hunger, whichever is worse; a dead plant is all yellow and hanging")
+{
+	const FStrain Strain = RoundStrain();
+	const FRules Rules = RoundRules();
+	const auto YellowOf = [&](EStage Stage, float Health, float Feed)
+	{
+		FPlant Plant = ContentPlant(Stage);
+		Plant.Health = Health;
+		Plant.Feed = Feed;
+		return LookOf(Plant, Strain, Rules).Yellowing;
+	};
+	EXPECT_NEAR(YellowOf(EStage::Vegetative, 1.f, 0.5f), 0.0, Close, "healthy and fed");
+	EXPECT_NEAR(YellowOf(EStage::Vegetative, 0.7f, 0.5f), 0.3, Close, "poor health");
+	EXPECT_NEAR(YellowOf(EStage::Vegetative, 1.f, 0.1f), 0.75, Close, "a quarter of the food it needs");
+	EXPECT_NEAR(YellowOf(EStage::Vegetative, 1.f, 0.f), 1.0, Close, "no food at all");
+	EXPECT_NEAR(YellowOf(EStage::Seedling, 0.7f, 0.1f), 0.75, Close, "both: hunger is worse");
+	EXPECT_NEAR(YellowOf(EStage::Vegetative, 0.2f, 0.3f), 0.8, Close, "both: health is worse");
+	EXPECT_NEAR(YellowOf(EStage::Seed, 1.f, 0.f), 0.0, Close, "a seed doesn't hunger");
+	const FLook Dead = LookOf(ContentPlant(EStage::Dead), Strain, Rules);
+	EXPECT_TRUE(Dead.Droop == 1.f && Dead.Yellowing == 1.f, "dead, whatever the pot still holds");
+}
+
+SIM_TEST("under the loupe: clear turns cloudy up to ripe, then amber, half amber when the window ends")
+{
+	const FStrain Strain = RoundStrain();
+	const FRules Rules = RoundRules();
+	const auto Check = [&](EStage Stage, float Progress, double Clear, double Cloudy, double Amber, const std::string& What)
+	{
+		FPlant Plant = ContentPlant(Stage);
+		Plant.FlowerProgress = Progress;
+		const FLook Look = LookOf(Plant, Strain, Rules);
+		EXPECT_NEAR(Look.ClearShare, Clear, Close, What + ": clear");
+		EXPECT_NEAR(Look.CloudyShare, Cloudy, Close, What + ": cloudy");
+		EXPECT_NEAR(Look.AmberShare, Amber, Close, What + ": amber");
+	};
+	Check(EStage::Vegetative, 0.f, 1.0, 0.0, 0.0, "before flowering");
+	Check(EStage::Flowering, 0.25f, 0.75, 0.25, 0.0, "a quarter through flowering");
+	Check(EStage::Ripe, 1.f, 0.0, 1.0, 0.0, "just ripe");
+	Check(EStage::Ripe, 1.25f, 0.0, 0.75, 0.25, "half way through the window");
+	Check(EStage::Overripe, 1.5f, 0.0, 0.5, 0.5, "as the window ends");
+	Check(EStage::Overripe, 1.75f, 0.0, 0.25, 0.75, "past it");
+	Check(EStage::Overripe, 3.f, 0.0, 0.0, 1.0, "long past it");
+	Check(EStage::Dead, 0.25f, 0.75, 0.25, 0.0, "a plant that died in flower keeps its buds as they were");
+	Check(EStage::Dead, 0.f, 1.0, 0.0, 0.0, "one that died before flowering has none");
+}
