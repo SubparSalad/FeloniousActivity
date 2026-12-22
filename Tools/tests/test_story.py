@@ -16,18 +16,23 @@ from test_check_data import REPO, Workshop, check_data  # noqa: E402
 story = importlib.import_module("story")
 
 
-class Dialogue(Workshop):
+class StoryWorkshop(Workshop):
+    """A copy of the repository with everything Tools/story.py needs."""
     SCRIPT = "story.py"
     ARGUMENTS = ("check",)
-    SCENES = "Story/DT_StoryScenes.csv"
-    BARKS = "Story/DT_Barks.csv"
 
     def setUp(self):
         super().setUp()
-        shutil.copy(REPO / "Tools/radio.py", self.root / "Tools")
+        for module in ("radio.py", "caught_story.py"):
+            shutil.copy(REPO / "Tools" / module, self.root / "Tools")
         (self.root / "docs/story").mkdir()
-        for script in ("demo-script.md", "radio-script.md"):
+        for script in ("demo-script.md", "radio-script.md", "caught-script.md"):
             shutil.copy(REPO / "docs/story" / script, self.root / "docs/story")
+
+
+class Dialogue(StoryWorkshop):
+    SCENES = "Story/DT_StoryScenes.csv"
+    BARKS = "Story/DT_Barks.csv"
 
     def first_row(self, table):
         return next(iter(check_data.read_table(REPO / "Data" / table).rows))
@@ -239,7 +244,7 @@ class Dialogue(Workshop):
         self.assert_says("Row End_MoveUp_Boxes_02", 'says "Plumber"', count=1)
 
     def test_the_script_has_a_name_for_every_channel(self):
-        self.assertEqual(list(story.CHANNELS), check_data.STORY_CHANNELS)
+        self.assertEqual(list(story.CHANNELS), check_data.CAUGHT_CHANNELS)
 
 
 if __name__ == "__main__":

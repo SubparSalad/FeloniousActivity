@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
-"""Checks the demo's dialogue tables and rebuilds the files made from them.
+"""Checks the dialogue tables and rebuilds the files made from them.
 
 The dialogue lives in Data/Story/ as CSV files that Unreal imports as data
 tables. This script reads them through the one schema for every table
 (TABLES in Tools/check-data.py), checks the rules only dialogue has, and writes:
 
   docs/story/demo-script.md   the whole script, readable on a phone
+  docs/story/caught-script.md  the story after an arrest, stage 2 (Tools/caught_story.py)
   docs/story/radio-script.md  the radio, both stations side by side (Tools/radio.py writes the words)
   Data/Story/DT_StoryTags.csv  every event name the dialogue uses, as Gameplay Tags
 
 Usage (works in fish and bash):
-  python3 Tools/story.py build   check, then rewrite the three files above
+  python3 Tools/story.py build   check, then rewrite the files above
   python3 Tools/story.py check   check only; also fails if one of them is out of date
   python3 Tools/story.py early   list what a demo with only versions 1, 2 and 6 takes from version 6
 
@@ -29,7 +30,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 check_data = importlib.import_module("check-data")
-import radio  # noqa: E402  (it needs the path above)
+import caught_story  # noqa: E402  (these need the path above)
+import radio  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 CHARACTERS = "Story/DT_Characters.csv"
@@ -66,7 +68,8 @@ GRADES = "Economy/DT_GradePrices.csv"
 EQUIPMENT = "Growing/DT_Equipment.csv"
 SKILLS = "Progression/DT_Skills.csv"
 GROW_PROBLEMS = "Growing/DT_GrowProblems.csv"  # pests, mold and feeding mistakes
-READS = (CHARACTERS, SCENES, BARKS, TOKENS, CUSTOMERS, HEAT_EVENTS, HEAT_LEVELS, TRUST_EVENTS, SEEDS, GRADES, EQUIPMENT, SKILLS, GROW_PROBLEMS,
+READS = (CHARACTERS, SCENES, BARKS, TOKENS, caught_story.CAST, caught_story.SCENES, caught_story.LINES,
+         *caught_story.ROWS.values(), CUSTOMERS, HEAT_EVENTS, HEAT_LEVELS, TRUST_EVENTS, SEEDS, GRADES, EQUIPMENT, SKILLS, GROW_PROBLEMS,
          *(table for table in radio.READS if table != "Story/DT_StoryTags.csv"))  # this script writes that one
 # Said for each problem a plant can have: who, the start of the situation, the channel and what it's for.
 PROBLEM_LINES = [
@@ -138,9 +141,10 @@ MEMORY_TOKENS = {
 CREDIT_EVENTS = {"GaveCredit", "RefusedCredit"}  # only for regulars who ask for credit
 TAGS = ROOT / "Data" / "Story" / "DT_StoryTags.csv"
 SCRIPT = ROOT / "docs" / "story" / "demo-script.md"
+CAUGHT_SCRIPT = ROOT / "docs" / "story" / "caught-script.md"
 RADIO_SCRIPT = ROOT / "docs" / "story" / "radio-script.md"
 
-# How the script names each channel. The channels themselves are STORY_CHANNELS in Tools/check-data.py.
+# How the script names each channel. The channels themselves are CAUGHT_CHANNELS in Tools/check-data.py.
 CHANNELS = {
     "Text": "phone text",
     "Call": "phone call",
@@ -154,7 +158,9 @@ CHANNELS = {
     "Prompt": "on-screen prompt",
     "Summary": "end-of-day summary",
     "Ending": "end card",
+    "Talk": "face to face",
 }
+STARTS = ("Day", "StartsOn", "OnlyIf")   # on a scene's first row only
 CHOICES = (("Choice1", "Choice1Next"), ("Choice2", "Choice2Next"), ("Choice3", "Choice3Next"))
 PLAYER_NAME = ""  # the player character's default name; lines must use {PlayerName} instead
 TOKEN = re.compile(r"\{([^{}]*)\}")
@@ -191,6 +197,9 @@ OWNER_BY_PREFIX = [
     ("Power.", "Power and bills"),
     ("Building.", "Building events"),
     ("Package.", "Package favor"),
+    ("Custody.", "After an arrest: Tools/caught_story.py says when"),
+    ("Arrest.", "After an arrest: what kind it was"),
+    ("Case.", "The case file: something that is true of it"),
     ("Feature.", "Switch: on when this feature is built"),
 ]
 
@@ -232,17 +241,9 @@ def load() -> tuple[list, list, list, dict]:
     return read_rows(CHARACTERS), read_rows(SCENES), read_rows(BARKS), {row["Token"]: row for row in read_rows(TOKENS)}
 
 
-def check(characters, scenes, barks, tokens) -> None:
-    global PLAYER_NAME
-    PLAYER_NAME = next((row["DisplayName"] for row in characters if row["Name"] == "Player"), "")
-    speakers = {row["Name"]: row for row in characters}
-    for row in characters:
-        if row["Name"] != "Narrator" and not row["Age"]:
-            problem(f"{row['_where']}, Age", "is empty. Put their age, 18 or more: every character is an adult (content rule 5).")
-
-    used_tokens: Counter = Counter()
-
-    # Scenes: rows of one scene sit together, the first row says how it starts.
+def check_scene_shape(scenes, tokens, used_tokens: Counter, same=("Version",)) -> dict[str, list[dict[str, str]]]:
+    """The rules every table of scenes has: how rows link up, start and end. Gives back the rows of each scene, in order."""
+    # Rows of one scene sit together, and the first row says how it starts.
     by_scene: dict[str, list[dict[str, str]]] = defaultdict(list)
     order: list[str] = []
     for row in scenes:
@@ -259,12 +260,14 @@ def check(characters, scenes, barks, tokens) -> None:
         if not first["StartsOn"] and first["Channel"] not in ("Note",):
             warn(first["_where"], "scene has no StartsOn, so a prop or another system has to start it by name")
         for row in rows[1:]:
-            for field in ("Day", "StartsOn", "OnlyIf"):
+            for field in STARTS:
+                if field not in row:
+                    continue
                 if row[field]:
                     problem(f"{row['_where']}, {field}", "belongs on the scene's first row only. Leave it empty here.")
-        versions = {row["Version"] for row in rows}
-        if len(versions) > 1:
-            problem(f"{first['_where']}, Version", "every row of a scene needs the same Version.")
+        for field in same:
+            if len({row[field] for row in rows}) > 1:
+                problem(f"{first['_where']}, {field}", f"every row of a scene needs the same {field}.")
 
         for row in rows:
             if len(row["Line"]) > MAX_LINE:
@@ -313,8 +316,24 @@ def check(characters, scenes, barks, tokens) -> None:
         for row in rows:
             if row["Name"] not in ends:
                 problem(row["_where"], "goes round in a circle, so its scene never ends")
+    return by_scene
 
-    for row in barks:
+
+def check(characters, scenes, barks, tokens) -> None:
+    global PLAYER_NAME
+    PLAYER_NAME = next((row["DisplayName"] for row in characters if row["Name"] == "Player"), "")
+    speakers = {row["Name"]: row for row in characters}
+    for row in characters:
+        if row["Name"] != "Narrator" and not row["Age"]:
+            problem(f"{row['_where']}, Age", "is empty. Put their age, 18 or more: every character is an adult (content rule 5).")
+
+    used_tokens: Counter = Counter()
+
+    by_scene = check_scene_shape(scenes, tokens, used_tokens)
+    caught, caught_lines = read_rows(caught_story.SCENES), read_rows(caught_story.LINES)
+    caught_by_scene = check_scene_shape(caught, tokens, used_tokens, same=caught_story.SAME)
+
+    for row in [*barks, *caught_lines]:
         if len(row["Line"]) > MAX_LINE:
             warn(row["_where"], f"line is {len(row['Line'])} characters; over {MAX_LINE} is hard to read")
         check_text(row, "Line", tokens, used_tokens)
@@ -329,6 +348,8 @@ def check(characters, scenes, barks, tokens) -> None:
     check_grower(barks)
     check_room(scenes, barks)
     check_endings(speakers, by_scene, barks)
+    caught_story.check(caught_by_scene, caught_lines, always_sent)
+    check_never_said([*caught, *caught_lines])
 
 
 def check_grower(barks) -> None:
@@ -395,9 +416,7 @@ def check_room(scenes, barks) -> None:
         for ending, before in ((HOME, "the room is the player's own"), (LEAVING, "the player moves out")):
             if situation.startswith("Inspect_") and situation.endswith(ending) and (row["Speaker"], situation[:-len(ending)]) not in situations:
                 problem(row["_where"], f"needs a plain {situation[:-len(ending)]} line too, for before {before}")
-    for row in [*scenes, *barks]:
-        if NEVER_SAID.search(row["Line"]) or any(NEVER_SAID.search(row.get(label, "")) for label, _ in CHOICES):
-            problem(row["_where"], "says \"my place\". Version five's test is whether a player says that unprompted, so the game never does")
+    check_never_said([*scenes, *barks])
     for name, row in check_data.tables_read[SCREEN_TEXT].rows.items():
         if NEVER_SAID.search(row["Text"]):
             problem(f"Data/{SCREEN_TEXT}, row {name}", "says \"my place\", which the game never does before the player")
@@ -420,6 +439,12 @@ def check_room(scenes, barks) -> None:
                 problem(where, f"no line of dialogue sends {tag}, so this never plays")
             elif field == "OnlyIf" and not tag.startswith(CONDITIONS):
                 problem(where, f"nothing sets {tag}, so this never plays. It has to be an event the dialogue sends, or start with one of {', '.join(CONDITIONS)}")
+
+
+def check_never_said(rows) -> None:
+    for row in rows:
+        if NEVER_SAID.search(row["Line"]) or any(NEVER_SAID.search(row.get(label, "")) for label, _ in CHOICES):
+            problem(row["_where"], "says \"my place\". Version five's test is whether a player says that unprompted, so the game never does")
 
 
 def scenes_of(cast: str, by_scene, speakers) -> dict[str, list[dict[str, str]]]:
@@ -700,6 +725,46 @@ def md_escape(text: str) -> str:
     return text.replace("*", "\\*").replace("_", "\\_").replace("<", "&lt;")
 
 
+def scene_md(rows, display: dict[str, str]) -> list[str]:
+    """One scene's lines, choices and jumps, for a script."""
+    out = []
+    w = out.append
+
+    def short(name: str) -> str:
+        return name.rsplit("_", 1)[-1]
+
+    targets = set()
+    for i, row in enumerate(rows):
+        following = rows[i + 1]["Name"] if i + 1 < len(rows) else ""
+        for t in [row["Next"]] + [row[c] for _, c in CHOICES]:
+            if t and (t != following or any(row[c] for c, _ in CHOICES)):
+                targets.add(t)
+    for i, row in enumerate(rows):
+        if row["Note"]:
+            w(f"> *{md_escape(row['Note'])}*")
+            w("")
+        label = f"`{short(row['Name'])}` " if row["Name"] in targets else ""
+        who = display.get(row["Speaker"], row["Speaker"])
+        w(f"{label}**{who}:** {md_escape(row['Line'])}"
+          + (f"  \n<sub>event `{row['Event']}`</sub>" if row["Event"] else ""))
+        w("")
+        for c, t in CHOICES:
+            if row[c]:
+                goes = f"→ `{short(row[t])}`" if row[t] else "→ ends"
+                w(f"- ▸ *{md_escape(row[c])}* {goes}")
+        if any(row[c] for c, _ in CHOICES):
+            w("")
+        following = rows[i + 1]["Name"] if i + 1 < len(rows) else ""
+        if row["Next"] and row["Next"] != following:
+            w(f"→ `{short(row['Next'])}`")
+            w("")
+    return out
+
+
+def tokens_in(rows) -> set[str]:
+    return {name for row in rows for field in ("Line", *(label for label, _ in CHOICES)) for name in TOKEN.findall(row.get(field, ""))}
+
+
 def script_md(characters, scenes, barks, tokens) -> str:
     out = []
     w = out.append
@@ -744,9 +809,6 @@ def script_md(characters, scenes, barks, tokens) -> str:
             order.append(row["Scene"])
         by_scene[row["Scene"]].append(row)
 
-    def short(name: str) -> str:
-        return name.rsplit("_", 1)[-1]
-
     for scene in order:
         rows = by_scene[scene]
         first = rows[0]
@@ -762,31 +824,7 @@ def script_md(characters, scenes, barks, tokens) -> str:
         w(f"*v{first['Version']} · {CHANNELS.get(first['Channel'], first['Channel'])}"
           + (" · " + " · ".join(when) if when else "") + "*")
         w("")
-        targets = set()
-        for i, row in enumerate(rows):
-            following = rows[i + 1]["Name"] if i + 1 < len(rows) else ""
-            for t in [row["Next"]] + [row[c] for _, c in CHOICES]:
-                if t and (t != following or any(row[c] for c, _ in CHOICES)):
-                    targets.add(t)
-        for i, row in enumerate(rows):
-            if row["Note"]:
-                w(f"> *{md_escape(row['Note'])}*")
-                w("")
-            label = f"`{short(row['Name'])}` " if row["Name"] in targets else ""
-            who = display.get(row["Speaker"], row["Speaker"])
-            w(f"{label}**{who}:** {md_escape(row['Line'])}"
-              + (f"  \n<sub>event `{row['Event']}`</sub>" if row["Event"] else ""))
-            w("")
-            for c, t in CHOICES:
-                if row[c]:
-                    goes = f"→ `{short(row[t])}`" if row[t] else "→ ends"
-                    w(f"- ▸ *{md_escape(row[c])}* {goes}")
-            if any(row[c] for c, _ in CHOICES):
-                w("")
-            following = rows[i + 1]["Name"] if i + 1 < len(rows) else ""
-            if row["Next"] and row["Next"] != following:
-                w(f"→ `{short(row['Next'])}`")
-                w("")
+        out.extend(scene_md(rows, display))
         w("")
 
     w("## Single lines")
@@ -814,7 +852,10 @@ def script_md(characters, scenes, barks, tokens) -> str:
 
     w("## Words the game fills in")
     w("")
+    after_an_arrest = tokens_in([*read_rows(caught_story.SCENES), *read_rows(caught_story.LINES)]) - tokens_in([*scenes, *barks])
     for name, row in sorted(tokens.items()):
+        if name in after_an_arrest:
+            continue    # that's in the arrest script
         w(f"- **{{{name}}}** {row['Meaning']} *From: {row['FilledFrom']}.*")
     w("")
     return "\n".join(out)
@@ -845,7 +886,12 @@ def main() -> int:
         return 0
 
     if not problems:
-        built = {TAGS: tags_csv(scenes), SCRIPT: script_md(characters, scenes, barks, tokens),
+        caught = read_rows(caught_story.SCENES)
+        caught_by_scene = defaultdict(list)
+        for row in caught:
+            caught_by_scene[row["Scene"]].append(row)
+        built = {TAGS: tags_csv([*scenes, *caught]), SCRIPT: script_md(characters, scenes, barks, tokens),
+                 CAUGHT_SCRIPT: caught_story.script_md(caught_by_scene, read_rows(caught_story.LINES), tokens, sys.modules[__name__]),
                  RADIO_SCRIPT: radio.script_md()}
         for path, text in built.items():
             if mode == "build":
@@ -861,8 +907,10 @@ def main() -> int:
         print(f"\nFound {len(problems)} problem{'s' if len(problems) > 1 else ''} in the dialogue tables.")
         return 1
     lines = len(scenes) + len(barks)
-    print(f"  ✓ Dialogue OK: {len({r['Scene'] for r in scenes})} scenes, {lines} lines, {len(characters)} characters."
-          + (" Rebuilt both scripts and the tag table." if mode == "build" else ""))
+    print(f"  ✓ Dialogue OK: {len({r['Scene'] for r in scenes})} scenes, {lines} lines, {len(characters)} characters.")
+    print(f"  ✓ After an arrest: {len(caught_by_scene)} scenes, {len(caught) + len(read_rows(caught_story.LINES))} lines, "
+          f"{len(read_rows(caught_story.CAST))} more characters."
+          + (" Rebuilt the scripts and the tag table." if mode == "build" else ""))
     return 0
 
 
