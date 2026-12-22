@@ -143,11 +143,10 @@ export async function loadCore({ engine: wanted = '' } = {}) {
 
   const logIndex = () => JSON.parse(storage.get('logs') ?? '[]');
 
-  function keep(now) {
-    if (!sitting || view.saves === writtenSaves) return;
-    const time = Date.now();
-    if (!now && time - lastWrite < WRITE_EVERY_MS) return;
-    lastWrite = time;
+  // Writes the game exactly as it stands.
+  function write() {
+    if (!sitting) return;
+    lastWrite = Date.now();
     writtenSaves = view.saves;
     if (view.phase === 'evicted') storage.remove('save'); // that run is over
     else storage.set('save', ask('save').save);
@@ -158,23 +157,27 @@ export async function loadCore({ engine: wanted = '' } = {}) {
     storage.set('logs', JSON.stringify(entries));
   }
 
-  // A phone can close a page without warning, so the last second is written on the way out.
+  // While playing, only when the game has something new worth keeping, and not too often.
+  function keep(now) {
+    if (view.saves !== writtenSaves && (now || Date.now() - lastWrite >= WRITE_EVERY_MS)) write();
+  }
+
+  // A phone can close a page without warning, so the game is written on the way out.
   if (globalThis.addEventListener && globalThis.document) {
-    globalThis.addEventListener('pagehide', () => keep(true));
-    globalThis.document.addEventListener('visibilitychange', () => { if (globalThis.document.hidden) keep(true); });
+    globalThis.addEventListener('pagehide', write);
+    globalThis.document.addEventListener('visibilitychange', () => { if (globalThis.document.hidden) write(); });
   }
 
   // Every sitting has a log of its own, so an older one is never written over.
   function sit(line, tester) {
-    keep(true);
+    write();
     const reply = play(line);
     if (reply.ok) {
       const taken = new Set(logIndex().map((entry) => entry.id));
       let id = Date.now().toString(36);
       while (taken.has(id)) id += 'b';
       sitting = { id, tester: tester ?? ask('truth').tester, started: new Date().toISOString() };
-      writtenSaves = -1;
-      keep(true);
+      write();
     }
     return reply;
   }
@@ -189,7 +192,10 @@ export async function loadCore({ engine: wanted = '' } = {}) {
       const number = Number.isSafeInteger(seed) && seed >= 0 && seed < 1e15 ? seed : Date.now() % 1000000;
       return sit(`new ${number} ${label}`, label);
     },
-    resume: () => sit(`resume ${storage.get('save') ?? ''}`),
+    resume() {
+      write(); // Continue after quitting to the title goes on from there
+      return sit(`resume ${storage.get('save') ?? ''}`);
+    },
     tick: (ms) => send(`tick ${Math.max(0, Math.round(ms))}`),
     send,
     view: () => view,
@@ -203,7 +209,7 @@ export async function loadCore({ engine: wanted = '' } = {}) {
     truth: () => ask('truth'),
     log: () => ask('log').log,
     logs() {
-      keep(true);
+      write();
       return logIndex().map((entry) => ({ ...entry, text: storage.get(`log.${entry.id}`) ?? '' }));
     },
     // The same report Tools/replay-session.sh prints on a PC, made by the same program.

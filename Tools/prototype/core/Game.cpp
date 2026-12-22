@@ -281,7 +281,6 @@ namespace Proto
 		{
 			LetGoOfLamp();
 		}
-		R.QuietMs = 0;
 
 		if (Verb == "sleep")
 		{
@@ -1765,7 +1764,8 @@ namespace Proto
 		return (bPlantIsFine || (!R.bPlanted && R.bSoil && R.Seeds == 0)) && bNoOrders && bTextsAreOver && Unread() == 0 && !R.bNaming && !R.bTrimming;
 	}
 
-	// A sealed bag, or loose buds enough for the smallest bag a regular asks for.
+	// A sealed bag, or loose buds enough for the smallest bag a regular asks for, in whichever tray.
+	// A gram left in the jar sells to nobody.
 	bool FGame::HasEnoughForAnOrder() const
 	{
 		float Smallest = std::numeric_limits<float>::max();
@@ -1844,17 +1844,9 @@ namespace Proto
 		return !(CraftSim::ScaleReading(R.Pan.TrueGrams, W.ScaleStepGrams) > 0.f) ? "PanEmpty" : R.Baggies < 1 ? "NoBaggies" : "";
 	}
 
-	// Saying yes needs something that could become a bag: one that is sealed, or enough loose buds
-	// for the smallest size, wherever they are.
 	std::string FGame::WhyNotAccept() const
 	{
-		float Smallest = 0.f;
-		for (const EconomySim::FPackageSize& Size : Setup().PackageSizes)
-		{
-			Smallest = Smallest > 0.f ? std::min(Smallest, Size.Grams) : Size.Grams;
-		}
-		const bool bLoose = std::any_of(R.Trays.begin(), R.Trays.end(), [Smallest](const FTray& Tray) { return PlantSim::WeightGrams(Tray.Batch) >= Smallest; });
-		return bLoose || !R.Bags.empty() ? "" : "NothingToSell";
+		return HasEnoughForAnOrder() ? "" : "NothingToSell";
 	}
 
 	// ---- The session log

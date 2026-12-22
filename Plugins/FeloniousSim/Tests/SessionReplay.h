@@ -494,6 +494,19 @@ namespace SessionReplay
 					Orders[Order.Id] = { Order.VisitMinute, Order.Status != EconomySim::EOrderStatus::Texted,
 						Order.Status == EconomySim::EOrderStatus::AtDoor || Order.Status == EconomySim::EOrderStatus::Haggling };
 				}
+				// Saved in the middle of a haggle: the bag they were shown is still on the shelf, and only its order knows it.
+				if (Order.Status == EconomySim::EOrderStatus::Haggling)
+				{
+					const auto Shown = std::find_if(R.Bags.begin(), R.Bags.end(), [&Order](const FSealedBag& Sealed)
+					{
+						const EconomySim::FBag Bag = EconomySim::BagForSale(Sealed.Bag);
+						return Bag.Grams == Order.Bag.Grams && Bag.Grade == Order.Bag.Grade;
+					});
+					if (Shown != R.Bags.end())
+					{
+						OfferedBag[Order.Id] = static_cast<std::size_t>(Shown - R.Bags.begin());
+					}
+				}
 			}
 			R.Facts.StartPrice = Setup().Rules.StartingPricePerGram;
 			R.Facts.HighestPrice = R.Economy.PricePerGram;

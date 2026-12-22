@@ -156,16 +156,30 @@ const scenarios = {
     until(() => view.door.knocking, 'the knock');
     send('door open');
     send(`offer ${newestBag()}`);
-    same([view.bags.length, view.orders.filter((o) => o.status === 'Sold').length >= 0], [0, true], 'the quarter is sold');
+    same([view.bags.length, cues('Cash').length], [0, 1], 'the quarter is sold');
+    forget();
     send('sleep');
     send('wake');
-    if (view.pot.soilWater < 0.5) pour(1.6);
     for (const thread of view.phone.threads) if (thread.unread > 0) send(`read ${thread.contact}`);
-    forget();
-    wait((core.rules.tuning.NudgeQuietSeconds - 2) * 1000);
+    // Standing in front of the plant, which the page reports as a look every so often, is still a quiet stretch.
+    const looks = core.rules.tuning.LookAgainSeconds;
+    for (let second = 1; second < core.rules.tuning.NudgeQuietSeconds; second += 1) {
+      wait(1000);
+      if (second % looks === 0) send('look');
+      if (second === 5) for (const command of ['phone', 'count']) send(command);
+    }
     same(cues('Nudge').length, 0, 'nudges before their time');
-    wait(3000);
+    wait(1000);
     same([cues('Nudge').map((cue) => cue.step), view.mattress.lit], [['SkipQuiet'], true], 'the yawn and the light');
+    forget();
+    wait(30000);
+    same([cues('Nudge').length, view.mattress.lit], [0, true], 'one yawn, and the light stays');
+    // The gram left in the jar sells to nobody, so a text can only be turned down.
+    for (let day = 2; day < 5 && !view.orders.length; day += 1) { untilHour(core.rules.visitFirstHour); if (!view.orders.length) nextDay(); }
+    until(() => view.orders.length > 0, 'the next text');
+    same(view.mattress.lit, false, 'the light while a text waits for an answer');
+    refused(`accept ${view.orders[0].id}`, 'NothingToSell');
+    send(`decline ${view.orders[0].id}`);
   },
 
   'Rent day without the rent ends the run, and Continue is gone'() {
@@ -524,6 +538,49 @@ scenarios['The playtest report plays the sitting again from its log alone'] = as
   send('sleep');
   const text = await core.report([core.logs()[0].id]);
   check(text.includes('the same plant, bags and cash as in the game'), `the report says: ${text.slice(0, 300)}`);
+};
+
+scenarios['A sitting that starts in the middle of a haggle replays too'] = async () => {
+  for (const answer of ['hold', 'middle']) {
+    let seed = 1;
+    do { meetFirst(seed); send(`offer ${newestBag()}`); seed += 1; check(seed < 40, 'nobody haggled'); } while (!view.door.caller || view.door.caller.status !== 'Haggling');
+    take(core.importSave(core.exportSave()));
+    send(answer);
+    send('sleep');
+    const text = await core.report([core.logs().at(-1).id]);
+    check(text.includes('the same plant, bags and cash as in the game'), `after "${answer}" the report says: ${text.slice(0, 700)}`);
+  }
+};
+
+scenarios['Closing the page loses nothing, wherever you were'] = async () => {
+  // A browser's storage and its goodbye, as far as core.js uses them.
+  const kept = new Map();
+  const goodbye = [];
+  const browser = {
+    localStorage: { getItem: (key) => kept.get(key) ?? null, setItem: (key, value) => kept.set(key, value), removeItem: (key) => kept.delete(key) },
+    document: { hidden: false, addEventListener: () => {} },
+    addEventListener: (event, listener) => { if (event === 'pagehide') goodbye.push(listener); },
+  };
+  for (const [name, value] of Object.entries(browser)) Object.defineProperty(globalThis, name, { value, configurable: true });
+  try {
+    const page = await loadCore({ engine: process.argv[3] });
+    page.newGame({ seed: 7, tester: 'P1' });
+    for (const command of ['closet', 'soil', 'seed']) page.send(command);
+    for (let second = 0; second < 40; second += 1) page.tick(1000);
+    for (const listener of goodbye) listener();
+    for (let second = 0; second < 5; second += 1) page.tick(1000); // nothing worth a save of its own
+    const clock = page.view().clock;
+    for (const listener of goodbye) listener();
+    const next = await loadCore({ engine: process.argv[3] });
+    check(next.hasSave(), 'there is a save to continue');
+    same(next.resume().view.clock, clock, 'the clock after opening the page again');
+    // And quitting to the title goes on from the same minute as well.
+    for (let second = 0; second < 40; second += 1) next.tick(1000);
+    const later = next.view().clock;
+    same(next.resume().view.clock, later, 'the clock after quitting and continuing');
+  } finally {
+    for (const name of Object.keys(browser)) delete globalThis[name];
+  }
 };
 
 // ---- Play them all
