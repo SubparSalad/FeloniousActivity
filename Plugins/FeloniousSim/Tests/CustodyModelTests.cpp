@@ -1307,14 +1307,12 @@ SIM_TEST("5,000 random players all come out the other end: never stuck, never ch
 		const FEvent* Given = Run.Last(EEventType::Sentenced);
 		Endings[Given ? Run.Rows.LadderNames[static_cast<size_t>(Given->Index)] : "None"] += 1;
 		int Convictions = 0;
-		int Strikes = 0;
 		FMinute Last = 0;
 		for (const FEvent& Event : Run.Events)
 		{
 			EXPECT_GE(Event.Minute, Last, "events come in the order they happened");
 			Last = Event.Minute;
 			Convictions += Event.Type == EEventType::Sentenced && Run.Data().Ladder[Event.Index].bConviction ? 1 : 0;
-			Strikes += Event.Type == EEventType::Strike ? 1 : 0;
 		}
 		EXPECT_TRUE(Run.Custody.Convictions <= 3 + Arrests && Convictions <= Arrests, "one conviction for each case at most");
 		if (Run.Custody.Phase == EPhase::Free)
