@@ -55,6 +55,10 @@ namespace EconomySim
 	// The most dollars any amount can be: a safety limit far above anything in the game,
 	// not a balance number. It keeps every amount well inside 64-bit cents.
 	inline constexpr double MaxDollars = 1e12;
+
+	// A bag heavier than this (a ton) is not a bag but a broken number, and would break
+	// the day's totals and the save after it. A check, not a balance number.
+	inline constexpr float MaxBagGrams = 1e6f;
 	inline constexpr FMinute MinutesPerHour = 60;
 	inline constexpr FMinute MinutesPerDay = 24 * MinutesPerHour;
 	inline constexpr int DaysPerWeek = 7;
@@ -313,7 +317,7 @@ namespace EconomySim
 	enum class EOfferResult : std::uint8_t
 	{
 		NotAtDoor,   // no such order at the door right now: nothing changes
-		BagTooLight, // the bag is closer to a smaller size than the one ordered: refused, nothing changes
+		BagTooLight, // the bag is closer to a smaller size than the one ordered, or its weight is a broken number: refused, nothing changes
 		Sold,
 		Haggling,    // they countered; answer with AnswerHaggle
 		WalkedAway
