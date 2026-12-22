@@ -220,8 +220,7 @@ void USaveGameSubsystem::ReportIfOpenedElsewhere()
 		return;
 	}
 	bReportedOpenedElsewhere = true;
-	LoadReport.Problem = "Another copy of the game opened this save, so this copy stopped saving to keep from writing over it. Keep playing in the other copy.";
-	ShowProblem(UTF8_TO_TCHAR(LoadReport.Problem.c_str()));
+	ShowProblem(TEXT("Another copy of the game opened this save, so this copy stopped saving to keep from writing over it. Keep playing in the other copy."));
 }
 
 void USaveGameSubsystem::ShowProblem(const FString& Message) const
@@ -289,10 +288,10 @@ bool USaveGameSubsystem::CanSave()
 	return MayUseSave() && Store && Store->CanWrite();
 }
 
-FString USaveGameSubsystem::GetProblem()
+FName USaveGameSubsystem::GetProblemRow()
 {
 	EnsureLoaded();
-	return MayUseSave() ? FString(UTF8_TO_TCHAR(LoadReport.Problem.c_str())) : FString();
+	return MayUseSave() && Store ? FName(UTF8_TO_TCHAR(SaveSim::ProblemRow(Store->Problem()))) : NAME_None;
 }
 
 const SaveSim::FSection* USaveGameSubsystem::FindSection(uint16 Type, const FString& Key)

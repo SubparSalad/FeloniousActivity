@@ -27,7 +27,7 @@
 <text x="782" y="562.24" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="34" font-weight="600" fill="#f3f1ec" text-anchor="start">−</text>
 <rect x="1072" y="518" width="90" height="64" rx="10" fill="#2a2e35" stroke="#5c636e" stroke-width="2"/>
 <text x="1096" y="562.24" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="34" font-weight="600" fill="#f3f1ec" text-anchor="start">+</text>
-<text x="960.0" y="560" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#9299a6" text-anchor="middle">25¢ a step</text>
+<text x="960.0" y="560" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#9299a6" text-anchor="middle">$0.25 a step</text>
 <text x="748" y="618" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="700" fill="#a7adb6" text-anchor="start">A bag at this price</text>
 <text x="1172" y="618" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="700" fill="#9299a6" text-anchor="end">On the street</text>
 <text x="748" y="668" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="400" fill="#f3f1ec" text-anchor="start">A gram · 1 g</text>
