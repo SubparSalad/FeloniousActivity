@@ -50,7 +50,8 @@ The log is off unless you ask for it, so nobody's game ever writes one by surpri
 The label is `F1`, never a name ([how labels work](findings.md#names-for-testers-and-findings)). Each sitting gets a file of its own, named with the label, the date and the time:
 
 - in the editor: `Saved/Playtest/` in the repository folder, which Git ignores,
-- in a packaged build: `~/.config/Epic/FeloniousActivity/Saved/Playtest/`.
+- in a build made for testers (Shipping): `~/.config/Epic/FeloniousActivity/Saved/Playtest/`,
+- in a test build for yourself (Development): `Linux/FeloniousActivity/Saved/Playtest/` inside the build's folder.
 
 If somebody quits and carries on later, the second file starts from the save as it was, and both can go in the report.
 

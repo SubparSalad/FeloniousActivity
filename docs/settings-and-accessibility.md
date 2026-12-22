@@ -243,7 +243,7 @@ That's from Epic's [Lumen performance guide](https://dev.epicgames.com/documenta
 
 ### Steam Deck, when the demo gets there (stage 4)
 
-Start with: 1280 × 800, Medium, 30 frames a second, render scale 67%. These are starting points to measure, not promises. Then the **Deck Verified** list ([Valve](https://partner.steamgames.com/doc/steamhardware/compat?l=english)):
+Start with: 1280 × 800, Medium, 30 frames a second, render scale 67%. These are starting points to [measure](guides/measuring-speed.md#on-a-steam-deck), not promises. Then the **Deck Verified** list ([Valve](https://partner.steamgames.com/doc/steamhardware/compat?l=english)):
 
 | Valve asks for | Where we stand |
 | --- | --- |

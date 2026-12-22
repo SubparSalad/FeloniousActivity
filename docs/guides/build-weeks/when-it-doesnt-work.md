@@ -16,6 +16,8 @@ Most problems get much smaller once you can answer these:
 
 ## The build and the plugin
 
+Building for the first time, or the build stops with words you don't know? [Your first build](../first-build.md) goes step by step.
+
 | You see | Try |
 | --- | --- |
 | *The following modules are missing or built with a different engine version* | Click **Yes** to rebuild. If that fails, close the editor and ask Claude to run `bash Tools/build-editor.sh` and read the errors |
