@@ -32,7 +32,7 @@ These steps were written ahead, without an editor to test them in. See [the note
 
 ### A set, not a place
 
-It's a **sublevel**: a second level, `L_Jail`, that's open at the same time as `L_Studio`, a hundred meters off to the side where nobody can walk. A Level Instance like the hallway isn't meant for people and things with rules. A sublevel is, and it keeps the jail out of your way while you work on the room. It's always loaded. So nobody waits for a loading screen, and in a two-player game one player can be in the cell while the other waters the plants.
+It's a **sublevel**: a second level, `L_Jail`, that's open at the same time as `L_Studio`, a hundred meters away and under the ground, where nobody can walk or see it. A Level Instance like the hallway isn't meant for people and things with rules. A sublevel is, and it keeps the jail out of your way while you work on the room. It's always loaded. So nobody waits for a loading screen, and in a two-player game one player can be in the cell while the other waters the plants.
 
 ### Part 1: Ask Claude for the plan
 
@@ -49,7 +49,7 @@ It's a **sublevel**: a second level, `L_Jail`, that's open at the same time as `
 3. Right-click `L_Jail` in that window → **Make Current**: its name turns blue. Everything you place now goes in there. **When you're done for the evening, make the Persistent Level current again,** or tomorrow's lamp ends up in jail.
 
    *Epic keeps this window for older and smaller projects: big worlds use World Partition instead. `L_Studio` doesn't use that, so it works here. If your version has moved it, build the jail straight in `L_Studio`, in an Outliner folder named `Jail`. Nothing else on this page changes.*
-4. Build the plan's boxes with **Cube Grid** or cubes. All of it starts at **X** `10000`: that's 100 m away.
+4. Build the plan's boxes with **Cube Grid** or cubes. All of it starts at **X** `10000`, **Z** `-3000`: that's 100 m away and 20 m below the street. At the height of your room it would be a gray box in the sky for anybody on Tallow Street.
 5. **Thick walls.** The sun and the sky don't know this is an inside. A thin wall leaks light at the edges, and 20 cm doesn't. Close the ceiling too.
 6. **Three moods, three lights:**
 
@@ -72,7 +72,7 @@ It's a **sublevel**: a second level, `L_Jail`, that's open at the same time as `
    > Add a server-only Send To Spot on FAPlayerController: it fades that player's screen to black over a second with Start Camera Fade and Should Fade Audio, moves the character to the actor with that tag, turns the camera the right way, sits them down if the spot is a chair, and fades in. Movement off, looking around still on, until the scene lets go. For testing: fa.Jail with a spot's name, and fa.Home.
 
 3. `fa.Jail Jail_Bunk`. Lie there for a minute with headphones. The hum is most of this room. If you haven't got one, ask Claude to make it, like the other sounds in `SourceArt/`: *a light that has a sound*.
-4. `fa.Home`. The fridge, the radio and Doreen's TV. It should feel good.
+4. `fa.Home`. The lamp, the dripping pipe, Doreen's TV through the wall. It should feel good.
 
 **If it doesn't work:**
 

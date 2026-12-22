@@ -110,7 +110,7 @@ Branch `mcp/booking`.
 
 ### Part 2: Your parts
 
-1. **The ride** is a gray box with one small window, two benches and a radio. Outside, a long plane with your own street painted on it as boxes slides by. The song is one you like, from your own stations.
+1. **The ride** is a gray box with one small window, two benches and a radio. Outside, a long plane with your own street painted on it as boxes slides by. The song is one you like, very quiet. The game's own stations get their sound in stage 3, so any loop you have will do.
 2. **The tray:** gray plastic, deep enough that things land with a sound. Use the sounds the props already have.
 3. **The glass** for the prints lights up under the finger. A good one is a soft tick. After ten of them the clerk says something kind, or something tired.
 4. **The other person in the cell.** Two characters from the cast, one friendly, one quiet, sitting at the far end of the bench. They're adults, they're dressed, and they're people.
