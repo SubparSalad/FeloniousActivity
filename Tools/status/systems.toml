@@ -669,8 +669,9 @@ coming = ["code"]
 name = "The crew"
 about = "Update 2. People who work for you: shifts, wages, loyalty, mistakes, and what they could tell police."
 stage = "after"
-design = ["docs/crew.md"]
+design = ["docs/crew.md", "docs/story/crew-story.md"]
 numbers = ["Data/Crew"]
+content = ["docs/story/crew-script.md"]
 code = ["Crew"]
 tests = ["CrewModelTests.cpp"]
 

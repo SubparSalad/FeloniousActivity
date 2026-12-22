@@ -21,7 +21,7 @@ Then police come through the door of the grow house one afternoon while you're o
 
 She comes back the next morning. That's early. Sometimes nothing sticks and people come back early. Sometimes that isn't why.
 
-You never see a loyalty bar. You see what people do.
+You never see a loyalty bar. You see what people do, and [how they write to you](story/crew-story.md).
 
 ## Who can be hired
 
@@ -249,7 +249,7 @@ A worker needs a body, a walk and a place to stand, which are the character and 
 ## Later, not now
 
 - Three smaller fixes from [issue 95](https://github.com/SubparSalad/FeloniousActivity/issues/95), before Update 2: nobody practices or makes mistakes on a shift with no work, a new name that nobody follows doesn't leave the undercover officer standing there alone, and a new shift hour starts tomorrow instead of cancelling today's.
-- Workers' own story scenes (#153), written with the story, not here.
+- Workers' own story arcs (#153). Seven people have one small favor to ask so far, in [the crew's story](story/crew-story.md).
 - A front's schedules, sick days and bills in depth (#174), with [the front businesses](fronts.md#update-2-other-people-run-it).
 - Prison friends who join the crew, with the prison game in Update 3.
 - Player cops running informants of their own, in Update 5.

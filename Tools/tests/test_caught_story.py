@@ -3,7 +3,6 @@
 Run them from anywhere:  python3 -m unittest discover -s Tools/tests
 """
 
-import csv
 import unittest
 
 from test_story import StoryWorkshop, story
@@ -13,20 +12,6 @@ caught = story.caught_story
 
 class AfterAnArrest(StoryWorkshop):
     SCENES, LINES, CAST = caught.SCENES, caught.LINES, caught.CAST
-
-    def edit(self, table, change):
-        """Rewrites a table with the rows `change` gives back."""
-        path = self.root / "Data" / table
-        with path.open(encoding="utf-8", newline="") as f:
-            rows = list(csv.DictReader(f))
-        head = list(rows[0])
-        with path.open("w", encoding="utf-8", newline="") as f:
-            writer = csv.DictWriter(f, head, lineterminator="\n")
-            writer.writeheader()
-            writer.writerows(change(rows))
-
-    def drop(self, table, column, value):
-        self.edit(table, lambda rows: [row for row in rows if row[column] != value])
 
     def test_every_player_has_to_get_something(self):
         self.drop(self.SCENES, "Scene", "File_GuessWrong")

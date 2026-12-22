@@ -152,6 +152,8 @@ Before a name goes into `DT_Brands`, search the web for it, with the kind of bus
 
 A web search shows what's similar. It can't prove a name is free, so before the Steam page goes up, somebody should check the ones on screen most against the trademark registers too.
 
+**People's names have a check of their own.** Two people in Corvale never share a first name or a surname, because a player would take one for the other. `python3 Tools/check-data.py` compares everybody in the tables with everybody on this page, and says who has the name already. It finds the people here by how they're written: the name in bold, a comma, and their age. A family can share a surname on purpose (`FAMILIES` in that script).
+
 ### Names that changed
 
 | Old name | New name | What it is | Why it changed | Where the new name is written |
