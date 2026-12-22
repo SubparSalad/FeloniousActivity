@@ -160,6 +160,34 @@ The words the [build weeks](build-weeks/README.md) add.
 | **Automation test** | A test the editor runs from **Tools → Test Automation**, such as the clock ringing 8 skipped hours ([Tests inside Unreal](tests-in-unreal.md)) |
 | **Functional test** | An automation test you build yourself in a level, with Blueprint nodes that check what happened |
 
+## Build weeks 27 to 52
+
+The words [stage 2's weeks](build-weeks/README.md#stage-2-heat-police-and-what-comes-after) add.
+
+| Word | Means |
+| --- | --- |
+| **StateTree** | A drawing of what a character is doing now and what makes them do something else: *watching TV* until *a knock*, then *going to the door*. Names start with `ST_` |
+| **State** | One box in a StateTree. A character is in one at a time (and in the boxes around it) |
+| **Task** | What a state does while it's active, such as walking somewhere. Ours start with `STT_` |
+| **Transition** | An arrow out of a state: when this happens, go there |
+| **Enter condition** | A test at a state's door. If it's false, the tree doesn't go in |
+| **Schema** | What kind of thing a StateTree is for. Ours use the one for AI |
+| **AI Controller** | What drives a character nobody's playing. It holds the StateTree. Only the server has it |
+| **Nav mesh** | The green floor you see when you press **P**: everywhere characters know they can walk |
+| **Nav Modifier Volume** | A box that changes the nav mesh inside it: *don't walk here*, or *only if you must* |
+| **Target Point** | A marker with a name and nothing else, such as `Spot_Visitor`. People walk to them |
+| **Line trace** | An invisible straight line that says what it hits first. It's how the officer finds out if he can see you |
+| **Post process material** | A material laid over the whole picture, like the peephole's round edge |
+| **Scene Capture** | A second camera whose picture goes into a texture instead of on the screen, like the booking photo |
+| **Render target** | The texture that picture lands in |
+| **Kit** | A few pieces that snap together on a grid to make many buildings |
+| **Level Instance** | A small level placed inside another, like a stamp. Change it once and every copy changes |
+| **Packed Level Actor** | A Level Instance melted into one cheap object, for plain models only |
+| **Sublevel** | A second level that's open together with yours. The jail is one |
+| **Max Draw Distance** | How far away a light or a model still gets drawn. Farther than that, it costs nothing |
+| **Camera fade** | The picture going black and coming back, on one player's screen |
+| **Preset** | One row in each rules table that go together, such as `VersionTwo`. A run keeps the preset it started with |
+
 ## Saving your work
 
 | Word | Means |

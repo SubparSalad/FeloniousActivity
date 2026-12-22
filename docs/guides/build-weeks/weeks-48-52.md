@@ -1,0 +1,351 @@
+# Build weeks 48 to 52: after the arrest
+
+**By the end of week 52** getting caught is no longer the end of the game. You have your photo taken. You lie awake and guess what gave you away. You read what they wrote, get out, and spend a week taking the case apart from the same room you grew it in. Then court, and life goes on.
+
+These steps were written ahead, without an editor to test them in. See [the note on the index page](README.md).
+
+[← Weeks 44 to 47](weeks-44-47.md) · [Build weeks](README.md) · [Spare weeks →](weeks-53-and-later.md)
+
+---
+
+## Before week 48
+
+- [ ] Weeks 44 to 47 are merged, and a warrant ends in an arrest
+- [ ] You've read [After the arrest](../../after-the-arrest.md), sections 1 to 3. It's the design for everything here
+- [ ] You've read [what must never be shown](../../after-the-arrest.md#7-what-it-never-shows). Read it again before week 49
+
+**This is the smallest version, on purpose.** The design has fourteen scenes and about nine weeks of work. [Its own advice](../../after-the-arrest.md#10-what-to-build-and-when) is to start with the parts you'd never cut: the photo, the guess, the file, a hearing, the week, and one screen for the end. The rest is in [the spare weeks](weeks-53-and-later.md), in order of value. In `DT_CaughtScenes` these are the rows marked `Smallest`.
+
+**There are no wireframes for these screens.** Part 1 of [week 50](#week-50-the-file-and-the-ways-out) starts by asking for them. Everything the screens say is written already.
+
+**About the money.** What day work pays and how often you can do it may still change, so these pages never say how much. It's `OddJobPayUSD`, `DayWorkPerWeek` and `BrokeBelowUSD` in [DT_CustodyRules](../../../Data/Custody/DT_CustodyRules.csv), and the `OddJob` row of [DT_DefenseWork](../../../Data/Custody/DT_DefenseWork.csv).
+
+---
+
+## Week 48: The jail set
+
+*Idea #35.*
+
+**Goal:** three gray rooms: a booking hall, a holding cell and an interview room. They have no outside. You never see a building, only a fade.
+
+**Before you start:** the list above. Branch `mcp/jail-set`.
+
+### A set, not a place
+
+It's a **sublevel**: a second level, `L_Jail`, that's open at the same time as `L_Studio`, a hundred meters away and under the ground, where nobody can walk or see it. A Level Instance like the hallway isn't meant for people and things with rules. A sublevel is, and it keeps the jail out of your way while you work on the room. It's always loaded. So nobody waits for a loading screen, and in a two-player game one player can be in the cell while the other waters the plants.
+
+### Part 1: Ask Claude for the plan
+
+1. Paste:
+
+   > Build week 48 of docs/guides/build-weeks. Plan the county jail set: a booking hall, a holding cell and an interview room, from the scenes in Data/Custody/DT_CustodyScenes.csv and section 1 of docs/after-the-arrest.md. Give me a new page in docs/level with a floor plan to the 10 cm grid and a table of every box: name, size and location, as docs/level/studio-layout.md does. Rooms next to each other with doors that lead nowhere, walls 20 cm thick, ceilings 2.6 m. Mark where each scene's camera or chair is. Everybody who's held there is an adult, and nothing on the plan is a real jail's layout. Tell me before you build anything.
+
+2. Walk the plan with your finger, scene by scene: *photo, cell, table, screen, tray, out.* If a scene has no place to stand, say so now.
+
+### Part 2: Build the gray boxes
+
+1. **File → New Level → Empty Level → Create.** Then **File → Save Current Level As…**, `L_Jail` in `Content/FeloniousActivity/Maps/`.
+2. Open `L_Studio`. **Window → Levels**, then **Levels → Add Existing…** in that window, and pick `L_Jail`. Right-click it → **Change Streaming Method → Always Loaded**.
+3. Right-click `L_Jail` in that window → **Make Current**: its name turns blue. Everything you place now goes in there. **When you're done for the evening, make the Persistent Level current again,** or tomorrow's lamp ends up in jail.
+
+   *Epic keeps this window for older and smaller projects: big worlds use World Partition instead. `L_Studio` doesn't use that, so it works here. If your version has moved it, build the jail straight in `L_Studio`, in an Outliner folder named `Jail`. Nothing else on this page changes.*
+4. Build the plan's boxes with **Cube Grid** or cubes. All of it starts at **X** `10000`, **Z** `-3000`: that's 100 m away and 20 m below the street. At the height of your room it would be a gray box in the sky for anybody on Tallow Street.
+5. **Thick walls.** The sun and the sky don't know this is an inside. A thin wall leaks light at the edges, and 20 cm doesn't. Close the ceiling too.
+6. **Three moods, three lights:**
+
+   | Room | Light | Color |
+   | --- | --- | --- |
+   | Booking hall | Two rows of tubes. Bright, flat, no shadows to hide in | A cold white with a little green |
+   | Holding cell | One tube behind a grille. It never goes off, and it hums | The same, dimmer |
+   | Interview room | One lamp over the table | Warm. The only warm light in the building |
+
+   Every light **Movable**, with a **Max Draw Distance** of `2500`, so they cost nothing while you're at home.
+
+7. **The few things that matter:** two painted feet on the floor, a wall with height lines, a camera on a post, a counter, a bench, a bunk, a table with two chairs, a screen on a trolley, a flag in a stand. Boxes are fine for all of them.
+8. **Empty, not cruel.** Count what you'd be embarrassed to explain to a tester's mother. Take it out.
+
+### Part 3: Getting there and back
+
+1. Place a **Target Point** at each scene's spot, named `Jail_Photo`, `Jail_Bunk`, `Jail_Table`, `Jail_Screen`, `Jail_Counter`, with a **Tag** of the same name, and one `Spot_BusStop` on Tallow Street.
+2. Ask Claude:
+
+   > Add a server-only Send To Spot on FAPlayerController: it fades that player's screen to black over a second with Start Camera Fade and Should Fade Audio, moves the character to the actor with that tag, turns the camera the right way, sits them down if the spot is a chair, and fades in. Movement off, looking around still on, until the scene lets go. For testing: fa.Jail with a spot's name, and fa.Home.
+
+3. `fa.Jail Jail_Bunk`. Lie there for a minute with headphones. The hum is most of this room. If you haven't got one, ask Claude to make it, like the other sounds in `SourceArt/`: *a light that has a sound*.
+4. `fa.Home`. The lamp, the dripping pipe, Doreen's TV through the wall. It should feel good.
+
+**If it doesn't work:**
+
+| You see | Try |
+| --- | --- |
+| Lines of daylight along the floor | A gap or a thin wall. Overlap the boxes at the corners, and give the ceiling 20 cm too |
+| You fall for a second, and then you're there | Start Camera Fade ended before the move. The move belongs in the black |
+| The other player's screen fades as well | The fade must run on the arrested player's own PC only |
+| At home it's slower than last week | `stat unit` with the jail hidden (the eye in **Levels**) and shown. A light without a draw distance is the usual reason |
+
+**Done when:**
+
+- [ ] From your bed to the cell and back without a loading screen
+- [ ] You can tell the three rooms apart by their light, with your eyes half shut
+- [ ] No daylight anywhere
+- [ ] Two players: one's inside, one's at home, and neither notices the other's fade
+- [ ] It passes [every feature's network check](README.md#every-features-network-check)
+
+**Commits:** `art: the county jail as gray boxes`.
+
+---
+
+## Week 49: The photo and the guess
+
+*Ideas #35, #311 and #313.*
+
+**Goal:** the first half of a bad night. A short ride in the dark, a photo you'll see again, and three in the morning on a hard bunk, going back over your last few weeks.
+
+**Before you start:** week 48 is merged. Branch `mcp/arrest`.
+
+### Part 1: Ask Claude for the docket
+
+1. Paste:
+
+   > Build week 49 of docs/guides/build-weeks, part 1, following "In Unreal (stage 2)" under after an arrest in the plugin README. The custody component on BP_GameState, server only: one FCustody per player next to their FCase, filled from the 14 tables in Data/Custody. An arrest goes to Book with PastOf. AdvanceTo with the game clock. Every event goes to Follow, and the plants, loose buds and pre-rolls it can't see are taken by you: tell me what the player loses, in one list. Save section 63 with 60.
+   >
+   > Then the story: import DT_CaughtCast, DT_CaughtScenes and DT_CaughtLines, and let week 29's story player read them too. Start scenes on the events in "What the game tells the story" in docs/story/caught-script.md. Play only rows whose Build is Smallest, unless a console variable, fa.ArrestFull, is 1.
+   >
+   > Demo.Ending.Caught, on the StageTwo preset, no longer shows the end card: it starts the arrest. VersionTwo keeps its card. For testing: fa.Arrest with raid, door or warrant fills a believable case and arrests me; fa.Custody prints the docket, the phase, the rules and the strikes. Then tell me what's left.
+
+2. Import the tables from `Data/Custody` into `Data/`, and the three from `Data/Story`. Claude's list says which row type goes with which.
+3. **Read the list of what you lose.** The skills in your hands stay. The secure stash stays. The jar, the bags and the plants don't.
+
+### Part 2: The photo
+
+1. **The camera.** In `Jail/`, right-click → **Blueprint Class → Actor**, named `BP_MugshotCamera`. **Add → Scene Capture Component 2D.** Untick **Capture Every Frame** and **Capture on Movement**: it takes one picture, when it's asked.
+2. **The film.** In `Jail/`: right-click → **Textures → Render Target**, named `RT_Mugshot`. Double-click it: **Size X** `512`, **Size Y** `640`. Back in the camera, set the capture's **Texture Target** to it.
+3. **The print.** Right-click → **Material**, named `M_Mugshot`. In its **Details**: **Material Domain** `User Interface`. Drag `RT_Mugshot` into the graph and connect **RGB** to **Final Color**. Now any **Image** in a widget can show your face: that's the material to pick.
+4. **Let the player see it coming.** On the photo spot, a small monitor by the camera shows the same picture: a plane with a second material, this one the normal kind (**Surface**, **Unlit**, into **Emissive Color**). While the player stands on the feet, ask Claude to capture ten times a second. It's a mirror.
+5. **Four faces.** `Blank`, `Tired`, `Smiling`, `Sorry`: `WBP_DoorChoices` shows them. Your character has a gray box for a head, so ask Claude for *"four simple faces on the player's own head, a decal or a flat texture each, neutral and drawn, not a real person"*. The player holds one while the clerk counts to three. A click, a light, `TakePhoto`.
+6. **The save holds the face, not the picture:** which of the four, and what you wore. The game takes the photo again when it loads. A picture file in a save is one more thing to break.
+7. **Where it turns up.** On the title screen behind **Continue**, small. On the court papers in week 52. It's this run's face from now on.
+
+### Part 3: Three in the morning
+
+1. Fade. You're on `Jail_Bunk`, on your back, looking at the light. Two lines. Then the memories.
+2. **A memory is one line and one sound,** four seconds each, with the picture going almost black: a door closing gently, a car slowing down, somebody breathing in on the stairs. The lines are the `Player_Memory_…` rows. Use sounds you have.
+3. Ask Claude:
+
+   > For SmallHours: one memory for each kind of evidence in this player's file, plus one or two that aren't in it, in an order that doesn't give it away. The client gets the list of memories and never which are real. Then a list of the same memories, one guess, GuessWhy. Holding E skips the whole scene, guess included, and a skipped guess is no guess.
+
+4. **The list** is `WBP_Guess`: the prompt, then one `WBP_Button` for each memory, in a **Scroll Box**. No timer. No right or wrong yet: you find out in the morning.
+
+### Part 4: Test it
+
+1. `fa.Arrest raid`. From your door to the bunk, with the coffee you made beside you. Time it: under four minutes the first time.
+2. All four faces, four runs. Look at **Continue** on the title screen after each.
+3. `fa.Arrest warrant` at the door, with nothing found: one line that doesn't fit a raid? Tell Claude which. The scenes know the difference (`Arrest.Raid`, `Arrest.Door`, `Arrest.Warrant`).
+4. **Save on the bunk,** quit, load. You're on the bunk, and the list has the same memories in the same order.
+5. **Two players:** one's arrested, the other isn't. The clock doesn't jump for either. At home, a jacket hangs over the chair.
+
+**If it doesn't work:**
+
+| You see | Try |
+| --- | --- |
+| The photo is black | The capture has no light, or **Capture Source** is one without color. Try **Final Color (LDR) in RGB** |
+| The photo is of the wall | The camera looks along its red arrow. Turn the actor, and make sure the capture isn't turned as well |
+| The game's slower while you stand there | **Capture Every Frame** is on. A capture draws the room a second time |
+| After loading, the photo's of an empty room | It was taken before the player stood there. The game takes it again after the load, once the character's in place |
+| Every memory is something from the file | The one or two false ones are missing. Without them it isn't a guess |
+
+**Done when:**
+
+- [ ] The photo is yours, and it's there after a load
+- [ ] The guess makes you think back over the last few days
+- [ ] Nothing you saw would upset a careful reader of [section 7](../../after-the-arrest.md#7-what-it-never-shows)
+- [ ] It passes [every feature's network check](README.md#every-features-network-check)
+
+**Commits:** `feature: getting caught starts a new part of the story`, `feature: your photo stays with you`, `feature: one guess at what gave you away`.
+
+---
+
+## Week 50: The file and the ways out
+
+*Ideas #35 and #38.*
+
+**Goal:** Ms. Abara turns the folder round on the table. For the first time you see what the police saw, one line for each kind of evidence. A judge adds up your bail out loud. Then every door out, side by side, with its price.
+
+**Before you start:** week 49 is merged. Branch `mcp/the-file`.
+
+### Part 1: Three screens, on paper first
+
+1. Paste:
+
+   > Before week 50 of docs/guides/build-weeks: draw wireframes for four screens in docs/ui/wireframes, in the same style and colors as the version two ones, and add their sections to docs/ui/README.md. The case file (who, when, how much it weighs in words, whether it has a weak spot, and the photo clipped to the corner). The bail sum, one line at a time. The ways out, side by side. And for week 52, the offer with the odds and the ladder. Text at the sizes the page asks for, readable on a TV from the sofa, and nothing told by color alone. Show me before you build.
+
+2. Look at them on your phone. If you can't read one there, it's too full.
+
+### Part 2: Ask Claude for the wiring
+
+> Build week 50 of docs/guides/build-weeks. WBP_CaseFile, WBP_BailSheet and WBP_WaysOut from the wireframes. The server sends each player a view of their own file: per kind, the DisplayName, the FileNote, day and hour, a word for the weight, and whether it has a weak spot. Never the raw strength, and never another player's. Requests, all checked on the server: AskAbout, ChooseRoute, PayBond. The scenes in order: LawyerVisit, BailHearing, WaysOut, then Send To Spot with Spot_BusStop. The bail lines come from BailSheet and each has its Bail_ line. WaysOut shows Bondsman, Supervised and WaitInside, each with what RouteOffer says; a closed one stays on screen with its reason. In solo the night cuts to morning; with two players the clock never jumps.
+
+### Part 3: Your parts
+
+1. **The room does half the work.** The warm lamp. Two chairs. She sits across from you, and the file is on the table between you, not on the screen: `WBP_CaseFile` on a **Widget** component lying flat on the folder, with **Draw Size** `1000 × 1400`, and the camera leans over it. If the text is hard to read, show it as a normal screen instead. Readable beats clever.
+2. **Your guess, checked first.** Right: her pen's already on the line. Wrong: she lets you finish, and then puts it on another one.
+3. **Which lines to ask about.** She has time for a few. Each question is one short answer, her own. Then *"Take it home. Take all of it home."*
+4. **The hearing** is the same table with the trolley screen rolled in. The judge's half a second late: her mouth moves before the voice. Give the line's sound a delay of `0.5` seconds, and skip the mouth: she's a gray box in a robe with a very good chair.
+5. **The sum.** Each line of the bail lands with a small sound, and the total changes after it. Two of the lines go down. Those are the ones that tell a player that rent paid on time meant something.
+6. **The ways out.** Three cards of the same width. On each: the price now, the price later, the rules in one line each. No recommended one, no color for good and bad. **Wait inside** is always open.
+7. **The bus stop.** Early light, the lamps still on. Your phone buzzes, eight times in a row. The doorstep, the lobby, four flights, your own door.
+
+### Part 4: Test it
+
+1. `fa.Arrest raid`, and play from the photo to your own door. Then, without looking: **what gave you away?** That's the first of stage 2's four tests. It should take about 12 minutes.
+2. `fa.Cash 0`, arrested, and out again. There has to be a way.
+3. Each of the three ways out, with `fa.Custody` after each: do the rules match the card?
+4. **Wait inside.** The week goes by in a few lines and you're in week 52's court. Until that's built, stop here.
+5. **An arrest with nothing in the file worth a charge** (`fa.Arrest warrant` with an empty case). They let you go, with a small scene of its own.
+6. **The room at home,** in the state they left it. Find the seed.
+
+**If it doesn't work:**
+
+| You see | Try |
+| --- | --- |
+| The file has one line when you know there are four | One line is one *kind*. Four smell complaints are one line. Is that clear on the page? If not, show how many |
+| The words on the table are blurred | Raise the widget's **Draw Size**, and scale the component down to match |
+| A way out is closed and doesn't say why | `RouteOffer`'s reason isn't shown. A gray button without a reason is a bug here |
+| You come home and the door's locked or somebody's in the way | The visitors' schedule didn't stop during the arrest. Ask Claude to send everybody home when it starts |
+
+**Done when:**
+
+- [ ] A tester reads their file and says *"oh, the bin"*
+- [ ] Broke players get out
+- [ ] Every number on a card is the number that's charged
+- [ ] It passes [every feature's network check](README.md#every-features-network-check)
+
+**Commits:** `feature: read the file the police made about you`, `feature: bail, and three ways out`.
+
+---
+
+## Week 51: The week on bail
+
+*Ideas #35, #315 and #550.*
+
+**Goal:** seven days in the room you know, with a file on the table, a list of rules on the fridge, and two appointments a day. There's always more to do than fits.
+
+**Before you start:** week 50 is merged. Branch `mcp/bail-week`. This is the heart of it. If it takes two weeks, let it.
+
+### Part 1: Ask Claude for the week
+
+1. Paste:
+
+   > Build week 51 of docs/guides/build-weeks. The week on bail, server first: appointments (AppointmentsLeft, WorkSpot, DoWork, KeepDuty), the rules that apply (RuleApplies), the calendar's fixed days as scenes, and strikes. Skip the picked-at-random events for now.
+   >
+   > BP_CaseFile on the table: E opens WBP_CaseFile with a Work on it button on each line that has a weak spot, with its YouDo text and cost, and a mark on the lines that are done. BP_RuleList on the fridge, a BP_Note with a Look, filled from the rules that apply to this player. WBP_Appointments at the front door: when I'm on bail or broke, E on the inside of the front door also offers Go out, with what's left today, what each costs and pays, from the tables, and what my rules want this week, with its last day. Choosing one fades out, plays its scene or its one line, and it's later in the day. The cards read OddJob's pay and the shifts left from the data and never have a number of their own.
+   >
+   > The three rules: BondCalls rings the phone, four rings, Answer or not. CheckIn is an appointment. DeputyVisits is the thirty-second knock with no way to keep them out. A visitor after curfew is BreakRule. For testing: fa.BailDay with a number, fa.BondCall, fa.DeputyVisit, fa.Strike.
+
+2. **How long is an appointment?** The design has two a day, a morning one and an afternoon one, and says nothing about the clock. My pick: three in-game hours each, and the plants grow while you're out. Ask for it as a number in a table, not in code.
+
+### Part 2: Your parts
+
+1. **The file on the table.** Use the folder from week 50 and lay it by the scale, where bags go. It's in the way. That's right. A worked line gets a pencil tick, so the folder tells you how the week's going without opening it.
+2. **The list on the fridge.** One sheet, four or five lines, a magnet. It's `BP_Note` with a `Look` of its own.
+3. **The door's card.** Lay out `WBP_Appointments` like the price page: big rows, one button each. At the top, *"2 left today"* or *"Nothing more today"*. The rows that your rules need come first, with their last day.
+4. **Weak-spot scenes** are one line and a black screen. That's enough for now. For two of them you have the place: **the smell complaint** is a walk down your own hallway past each door, and **the patrol's light** is standing on Tallow Street at night looking up at your window. For those, let the player really go, and press E where the drain is, or where the car was.
+5. **The phone.** Night Heron calls at any hour in the day. Four rings, about twelve seconds. Play it during a sale: it's meant to be a bad moment. Answer: one line, and it's over.
+6. **The visit.** Everything from [week 37](weeks-34-38.md), without the choice. Deputy Coombs says so himself. Whatever's in sight counts more now, because there's a strike in it.
+
+### Part 3: Test it
+
+1. **The whole week on supervised release,** at the demo's clock. Write down every evening whether you'd rather have had one more appointment. You should want one, every day.
+2. **The second of the four tests:** `fa.Cash 0`, the jar empty, arrested. By the end of the week you're out, the rent's paid and there's a seedling. No selling. Day work and one bag of soil. If it can't be done, that's a number: tell Claude, with your day-by-day notes, and don't fix it in the steps.
+3. **Miss things on purpose.** Let the phone ring. Skip a check-in. Leave a bag on the table for the visit. Three strikes and you're back inside until court. Each strike says what it was for.
+4. **Broke and never arrested:** the door offers day work to that player as well.
+5. **Work the same spot twice.** The second time it doesn't offer. Work one that costs money with an empty jar: it says why not.
+6. **Reload in the middle of the week, right before a call and a visit.** They still come.
+7. **Two players:** you're on bail, your friend isn't. They can water, sell and open the door. A visit is still for you.
+
+**If it doesn't work:**
+
+| You see | Try |
+| --- | --- |
+| Every appointment is gone by nine in the morning | The clock doesn't move when you go out. The scene has to cost its hours |
+| The phone rings when nobody's asked you to pick up | You paid some other way. Only the bond has that rule: `RuleApplies` |
+| A strike for something nobody could have seen | Only a `RuleBroken` event is a strike. `BreakRule` by itself is a chance |
+| The rent man comes while you're in the cell | The rent is held while you're inside. `Follow` does it: is it being called? |
+
+**Done when:**
+
+- [ ] There's always one more thing you wanted to do
+- [ ] You can say which rule costs you what, without opening a menu
+- [ ] A broke player comes through the week with a room and a seedling
+- [ ] Selling during the week feels like a risk, not like a rule against it
+- [ ] It passes [every feature's network check](README.md#every-features-network-check)
+
+**Commits:** `feature: a week on bail, with a file to take apart`, `feature: rules, and people who check`, `feature: day work for anybody who's broke`.
+
+---
+
+## Week 52: Court, and is stage 2 done?
+
+*Ideas #41, #38 and #215.*
+
+**Goal:** a phone call with an offer, the rulings, a bus that's late, and one screen that shows your odds and your sentence before you choose. Then home. After that, stage 2's own test.
+
+**Before you start:** week 51 is merged. Branch `mcp/court`.
+
+### Part 1: Ask Claude for the last three days
+
+1. Paste:
+
+   > Build week 52 of docs/guides/build-weeks, part 1. TheOffer on its day by phone, with DealOffer and what I'd get, and an answer that stays open until its last evening: from the Phone, any time. RulingsCall: the Argued events one at a time, each with its line in the file changing while I watch; SearchFell and CaseDropped have their own scenes. Court morning: a reminder, then the front door offers Court. Late and missed as the model says.
+   >
+   > WBP_Court from the wireframe, in the interview room with the flag moved: the last offer, GuiltyChance in words and percent, and what each choice would give, from SentenceIf and DealOffer, before I choose. Take the deal, Plead guilty, Make them prove it. Then the ladder: a marker that moves one rung for each of FSentence's steps with the step's own line, and stops. County is one line, a fade, and the days gone by; the room follows DT_CaughtCarryover. Fines and court costs in parts, with PayFine on the phone. For testing: fa.Court, fa.Sentence with a rung.
+
+2. The flag, the lamp and the chairs: ask for `Jail_Table` to have two dressings, `Interview` and `Court`, and a node that swaps them in the black.
+
+### Part 2: Your parts
+
+1. **The rulings are the payoff.** Slow it down. The file's open on the table, the phone's at your ear, and each line you worked gets a pencil stroke through some of it, or all of it. If the search falls, everything that hangs off it goes in one breath, and there's a silence before she speaks.
+2. **The ladder** is a picture, not a table: seven rungs, a marker, and a line of text by each step. One second a step. The player should be able to add it up.
+3. **The odds.** A number *and* a word: `About one in four`. Never only a bar.
+4. **Three buttons, the same size.** Under each: what you'd get if you press it. Under *Make them prove it*, both.
+5. **County.** For now: the bunk, one line, black, and *"Ten days later"*. The bus stop again.
+6. **Home.** The plant, if somebody watered it. The rent. The regulars who stayed. It has to be possible to start again tonight, so check that there's a seed and a cup in reach.
+
+### Part 3: Play one whole
+
+From `New run` on the `StageTwo` preset, without a single `fa.` command, until you've been caught, been to court and sold a bag again afterwards. It's three or four evenings. Keep a page of notes, and mark each moment you'd have skipped.
+
+### Part 4: Stage 2's test
+
+These are [the four from the design](../../after-the-arrest.md#10-what-to-build-and-when), and [the roadmap's](../../roadmap.md) *"getting caught feels fair and opens new play"*:
+
+- [ ] **Twelve minutes** from the cuffs to the street, and you can say what gave you away
+- [ ] **From nothing:** broke, arrested, and by the end of the week out, paid up and growing, without a sale
+- [ ] **Two testers, the same raid,** one who's on good terms with Doreen and has curtains, one who isn't and hasn't. They end on different rungs, and both can say why
+- [ ] **Ask them all: would you rather have reloaded?** If more than three in ten say yes, the week isn't good enough yet. Go back to it before anything else
+
+**If it doesn't work:**
+
+| You see | Try |
+| --- | --- |
+| The ladder ends on a rung it never named | A step without a line. Every row of `DT_SentenceFactors` has a `YouRead` |
+| The offer's gone before you saw it | It ends the evening before the rulings. The call, the phone's badge and the file should all say until when |
+| "Make them prove it" shows a different chance after you press it | It's worked out twice. The server sends one number, and rolls on that one |
+| After county, the room's empty | It's meant to be, mostly. But the skills, the secure stash and the gear you own by then follow the carryover table. Compare line by line |
+| Testers would rather reload | Ask what they'd have reloaded *to*. If it's "before the raid", the case was unfair. If it's "before the week", the week is dull. Those are different weeks of work |
+
+**Done when:**
+
+- [ ] The four boxes above
+- [ ] Every choice shows its result before it's made
+- [ ] A run goes on after court, and people want it to
+- [ ] It passes [every feature's network check](README.md#every-features-network-check)
+- [ ] `docs/status.md` is up to date and everything's merged
+
+**Commits:** `feature: the offer, the rulings and a day in court`, `feature: a sentence you can add up yourself`. Then tick **Weeks 48 to 52** on the [roadmap](../../roadmap.md).
+
+**That's stage 2.** Take a week off before you read stage 3. If you have weeks left over instead, the next page has the scenes that didn't fit.
+
+---
+
+[← Weeks 44 to 47](weeks-44-47.md) · [Build weeks](README.md) · [Spare weeks: the rest of the arrest →](weeks-53-and-later.md)

@@ -4,7 +4,7 @@
 
 Apart from the settings screen, nothing new gets built in these weeks. That's the point: the fun check tests what's there.
 
-[← Weeks 19 to 22](weeks-19-22.md) · [Build weeks](README.md)
+[← Weeks 19 to 22](weeks-19-22.md) · [Build weeks](README.md) · [Weeks 27 to 29 →](weeks-27-29.md)
 
 ---
 
@@ -161,4 +161,4 @@ When the fun check passes, stage 1 is done: *selling the first harvest is fun.*
 
 ---
 
-[← Weeks 19 to 22](weeks-19-22.md) · [Build weeks](README.md)
+[← Weeks 19 to 22](weeks-19-22.md) · [Build weeks](README.md) · [Weeks 27 to 29 →](weeks-27-29.md)
