@@ -23,10 +23,13 @@ The design docs are private for now, so these links open only for the project's 
 
 | Doc | What it's for |
 | --- | --- |
+| [Project status](status.md) | Where everything stands: what exists for each part of the game, the path to the fun check, the choices still open, and a reading order for somebody new. Made by `python3 Tools/status.py`. |
 | [Roadmap](roadmap.md) | The release order and what "done" means at each stage. |
 | [One-room demo build order](one-room-demo.md) | Stage 1 feature by feature, in build order, with the test that says each one is done. |
 | [The first ten minutes](first-ten-minutes.md) | How version one teaches itself: the first frame, beat by beat, how each control is introduced, what a player who ignores everything sees, and how a second player is brought in. |
 | [Studio layout](level/studio-layout.md) | The one-room demo's level: a measured floor plan of the studio and the hallway, every gray box with the numbers to type into the editor, the window view, sight lines from the door, hiding spots for later versions, the lighting plan and the day's walking routes. Checked and drawn by `python Tools/make-studio-plan.py`, with a [step-by-step blockout guide](level/studio-blockout.md) for week 3. |
+| [Lighting the studio](level/room-lighting.md) | Every light in the one-room demo with the settings to type in, from paint colors to a sun that crosses the window, what each hour of the day should look like, and what to change when it looks wrong. |
+| [Effects for the studio](level/room-effects.md) | The lamp's glow, dust in its light, and the drip and puddle that say the pot is full, step by step, plus notes for later versions' flicker, steam, smoke and rain. |
 | [Screens and HUD](ui/README.md) | Every screen of the one-room demo: wireframes, the data each shows, keyboard and gamepad keys, and how to build it in Unreal's UMG. |
 | [Settings and accessibility](settings-and-accessibility.md) | Every setting the demo needs, its default, which version it arrives in, where it's saved and how to build the screen; a check of every cue in the room for players who can't hear or can't tell colors apart; Linux and Steam Deck graphics. |
 | [Keeping the text translatable](translation.md) | Why the dialogue tables are ready for other languages, the habits that keep them so, what each build week has to get right, and what translating would cost. |
@@ -43,6 +46,7 @@ The design docs are private for now, so these links open only for the project's 
 | [Similar games](research/similar-games.md) | What competing crime games and hands-on sims charge, sell and get praised or criticized for, and the gaps Felonious Activity can fill. Researched December 2026. |
 | [Age ratings and store rules](research/age-ratings-and-stores.md) | Where a game about growing and selling drugs can be sold and how it gets rated: the ratings to expect, what got other games refused, what each design choice does, the AI disclosure text, video and ad rules, and a checklist for each release. Research, not legal advice. |
 | [Builds and releases](builds-and-releases.md) | How the project becomes something people can run: which kind of build when, Linux and Windows, the Steam Deck, the speed to reach, versions and saves, crash reports, Steam, and what GitHub can and can't do. |
+| [Marketing drafts](marketing/README.md) | Everything for telling people about the game, written ahead and not posted: [the trailer, shot by shot](marketing/trailer.md) with a storyboard drawn from the measured room, [six devlogs](marketing/devlogs/README.md), [a pitch for press and creators](marketing/press-pitch.md), and [a calendar](marketing/calendar.md) from now to the public demo. |
 | [Steam store page draft](marketing/steam-store-page.md) | The store page text, tags and mature content text, briefs for the capsule, screenshots and trailer, and which stage delivers each claim. Not submitted to Steam. |
 | [Project setup](guides/project-setup.md) | Install the tools and get the project running on your PC. |
 | [Your first build](guides/first-build.md) | What to do when the first build stops: the new project, the simulation plugin, or an editor that won't open. Every click spelled out, for Linux. |

@@ -378,7 +378,7 @@ This runs on every PC, which is right: hands are only looks. The time itself com
 
 ### Part 3: Day and night through the window
 
-1. **Get the lights ready.** In `L_Studio`, select the **Directional Light** (the sun) and set **Mobility** to **Movable**. Select the **Sky Light**, set **Mobility** to **Movable** and tick **Real Time Capture**, so the sky's light changes as the sun moves. With the sun selected, check **Atmosphere Sun Light** is ticked, so the sky itself darkens at night.
+1. **Get the lights ready.** In `L_Studio`, select the **Directional Light** (the sun) and set **Mobility** to **Movable**. Select the **Sky Light**, set **Mobility** to **Movable** and tick **Real Time Capture**, so the sky's light changes as the sun moves. With the sun selected, check **Atmosphere Sun Light** is ticked, so the sky itself darkens at night. If you added `Window_Light` from [Lighting the studio](../../level/room-lighting.md#part-4-the-sun-and-the-window), check its **Intensity** is `0`, or the room never gets dark.
 2. Make `BP_DayNight` in `Environment/Studio` (Actor). Add a variable `Sun`, type **Directional Light** (Object Reference), **Instance Editable**, and a float `SunYaw`.
 3. **Event BeginPlay:** get `Sun`'s **Actor Rotation**, **Break Rotator**, and store its **Yaw** (Z) in `SunYaw`. You keep the direction you chose in [session 14](../first-month/week-3.md#session-14-light-the-studio), so the light still comes through your window.
 4. Add a looping timer every 0.5 seconds, as with the wall clock, calling `UpdateSun`:
@@ -389,6 +389,8 @@ This runs on every PC, which is right: hands are only looks. The time itself com
 5. Drag `BP_DayNight` into the level. In its Details, set **Sun** to the level's Directional Light with the dropdown or the eyedropper.
 
 **Why no tuning numbers here:** sunrise and sunset come from `DT_GameRules` through the clock. The -180 and the 30 only describe how a sun moves across a sky, which never needs tuning.
+
+**Next, once the window goes dark at 8 p.m.:** this simple sun goes straight over the roof, so it stops shining in soon after noon. For a beam on the mattress in the morning and an orange window in the evening, do [Part 5 of Lighting the studio](../../level/room-lighting.md#part-5-make-the-day-move).
 
 ### Part 4: Test it with a two-minute day
 
@@ -407,7 +409,7 @@ This runs on every PC, which is right: hands are only looks. The time itself com
 | The clock isn't on the wall, or only a flickering disk is | It's facing into the wall, so its face and hands are inside it. Change its Rotation Z from 90 to -90, or from -90 to 90 |
 | The hands don't move | Check the Cast To BP_GameState succeeds: put a **Print String** on its **Cast Failed** pin. If it fails, the game mode isn't using `BP_GameState` (week 1, part 2) |
 | The day is still 15 minutes long | The reimport didn't happen, or the CSV wasn't saved. Open `DT_GameRules` in Unreal and check the number. Is **Game Rules** on the clock set to `VersionOne`? |
-| The window never goes dark | The sun's **Mobility** isn't Movable, or the Sky Light's **Real Time Capture** is off. Check `BP_DayNight`'s **Sun** is set. A fixed exposure from session 14 can hide the change: set **Min EV100** and **Max EV100** lower, or remove the volume to compare |
+| The window never goes dark | The sun's **Mobility** isn't Movable, or the Sky Light's **Real Time Capture** is off. Check `BP_DayNight`'s **Sun** is set. A wrong exposure can hide the change: click `Exposure` in the Outliner, type `exposure` in the **Details** search box, and check **Exposure Compensation** is 0 and **Min EV100** and **Max EV100** are both 3. A lower number makes the picture brighter, so night looks less dark. If you added `Window_Light`, set its **Intensity** to 0 until [Part 5](../../level/room-lighting.md#part-5-make-the-day-move) drives it |
 | Light comes from the wrong side | Change the sun's yaw in the level, then play again: `BP_DayNight` keeps whatever yaw it starts with |
 | The client's clock is a few seconds behind | Up to a second is normal. More than that, tell Claude, with Network Emulation off |
 
