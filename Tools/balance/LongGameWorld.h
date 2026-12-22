@@ -262,7 +262,8 @@ namespace LongGame
 		FCents LicensePrice = 0;
 		FCents RecordPrice = 0;
 		int RecordDays = 0;
-		int BlockCustomersNeeded = 0;
+		FCents BossSavings = 0;     // cash and bank together, before a held block makes you a Boss (Block_Hold)
+		double HoldingShare = 0.0;  // the share of a block's sales that makes it yours (DT_TurfLevels)
 		FCents LawyerPrice = 0;
 
 		double BondNow = 0.0;
@@ -494,7 +495,11 @@ namespace LongGame
 		World.LicensePrice = Cost("License_Apply");
 		World.RecordPrice = Cost("Record_Lawyer");
 		World.RecordDays = Needs("Record_Lawyer");
-		World.BlockCustomersNeeded = Needs("Block_Hold");
+		if (Unlocks.Text(Unlocks.Row("Block_Hold"), "ReqKind") != "Cash")
+		{
+			World.Problems.push_back("DT_Unlocks Block_Hold: this playthrough only knows a Cash requirement there.");
+		}
+		World.BossSavings = Usd(Unlocks.Number("Block_Hold", "ReqAmount"));
 		World.LawyerPrice = Cost("Lawyer_Retainer");
 		const FTable Contacts = Open(World, Data + "/Progression/DT_Contacts.csv");
 		World.PlumberCustomers = static_cast<int>(Contacts.Number("Plumber", "MeetReqAmount"));
@@ -615,6 +620,7 @@ namespace LongGame
 		World.UpkeepPerBlock = Turf.Number("Update2", "UpkeepPerBlockUSD");
 		World.UpkeepPower = Turf.Number("Update2", "UpkeepPower");
 		World.SalesWindowDays = Turf.Number("Update2", "SalesWindowDays");
+		World.HoldingShare = Open(World, Data + "/Rivals/DT_TurfLevels.csv").Number("Holding", "MinSharePercent") / 100.0;
 		World.DealShareCap = Open(World, Data + "/Rivals/DT_RivalDeals.csv").Number("KeepYourSide", "ShareCapPercent");
 
 		const FTable Release = Open(World, Data + "/Custody/DT_ReleaseRoutes.csv");

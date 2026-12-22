@@ -97,6 +97,7 @@ Every room, car, front, crew member, service and path in [DT_Unlocks](../Data/Pr
 | A stash house | The realtor, $20,000 clean | | $26,000 dirty, and the case file notes it |
 | A second front | The accountant | Bookkeeping 6 | |
 | A cleared record | The lawyer, $8,000 after 60 clean days | Legal 10 | |
+| A block of your own | | | Half its sales, somebody posted there, and $45,000 saved. You keep the money |
 
 The rules, all checked by `Tools/check-data.py`:
 
@@ -104,6 +105,9 @@ The rules, all checked by `Tools/check-data.py`:
 - **The player is told.** Every practice route has a milestone row whose text the player reads when they reach the level.
 - **One price for one thing.** Equipment and fronts bought outright take their price from `DT_Equipment` and `Data/Money/DT_FrontTypes`, not from here. The stage 3 front is the [laundromat](fronts.md).
 - **Money has a color.** A cost says whether it takes dirty money, clean money or either. Spending dirty money above your Cover (economy design) feeds lifestyle heat, so the cheap route is often the loud one.
+- **A rung asks for the savings the ladder planned.** The $45,000 for a block is the Operator's `MoveUpUSD` in `DT_Rungs`, and the check fails if the two differ.
+
+A `Cash` requirement counts cash and bank together, so washing your money never sets you back. `Clean` counts the bank alone.
 
 ### Contacts
 
@@ -136,7 +140,7 @@ The Plumber is the demo's character. The others are new; the story thread gives 
 | On the road | A car and a phone full of orders across the neighborhood | You own a car | City narcotics | Stage 3 |
 | Supplier | Pounds instead of ounces: you sell to sellers | The Connect deals with you | City narcotics | Update 1 |
 | Operator | Crew, fronts and stash houses; you manage more than you do | Your first runner | State Bureau | Update 2 |
-| Boss | Blocks, rivals and a name people say quietly | You hold a block | Federal task force | Later |
+| Boss | Blocks, rivals and a name people say quietly | You hold a block and have $45,000 saved | Federal task force | Later |
 | The way out | Go legit, hand it over or walk away (#158) | A license, or the story's endings | none | Later |
 
 Each rung has weekly sales that ramp from a start to a full figure, a margin (the share of sales kept after product), weekly upkeep, and a move-up cost that the step to the next rung spends. Supplier at full sales keeps about $2,300 a week before laundering, which matches the economy design's mid-level week.

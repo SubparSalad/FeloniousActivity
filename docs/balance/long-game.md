@@ -2,7 +2,7 @@
 
 Six kinds of simulated player each play 330 in-game days, 40 times over, to find where the whole game's economy breaks. Made by `bash Tools/long-game.sh`. The tables in this page are filled in by that script, and the words around them are written by hand, from the tables as of 22 December 2026.
 
-**The first report found a stall, and five numbers were changed to fix it.** The last of them, when crew can join, was the director's choice. They're all in the whole game's own rows. The one-room demo, version one and the 14-day demo, plays exactly as it did, and version one has [its own sweep](week-one.md). The other findings end with a **lever**: which number to move, and what moving it did here. Those are still the director's call.
+**The first report found a stall, and five numbers were changed to fix it.** The last of them, when crew can join, was the director's choice. A sixth change brought the Boss rung to its planned day. They're all in the whole game's own rows. The one-room demo, version one and the 14-day demo, plays exactly as it did, and version one has [its own sweep](week-one.md). The other findings end with a **lever**: which number to move, and what moving it did here. Those are still the director's call.
 
 **What it can and can't tell you.** It counts dollars, days and arrests. It can't tell you what's fun, and a clever person will find things these players don't. Trust the size and direction of a result, not its last digits. [What was real and what was a stand-in](#what-was-real-and-what-was-a-stand-in) is at the bottom.
 
@@ -13,7 +13,7 @@ Six kinds of simulated player each play 330 in-game days, 40 times over, to find
 3. **A runner is worth hiring,** and the first one comes around day 123 to 144, near the plan's day 130. Before, a crew cost the Steady player $30,000 over the eleven months. Now it brings $20,000. Players who stay small never have a crew. Growers and trimmers still aren't needed.
 4. **Growing pays.** The Steady player, with 48 plants, keeps more than the Careful one with 12.
 5. **Big grows are safe from searches.** Even 240 plants hardly ever bring a warrant. What gets people caught is selling to the undercover officer and traffic stops.
-6. **Boss comes far too early.** It needs 40 customers, so it arrives around day 55 instead of day 220, and long before the first crew.
+6. **Boss comes on time now,** around day 212 to 228 against the plan's 220. It takes a block that's yours and $45,000 saved. It took only 40 customers before, and came around day 55.
 7. **Without honest day work, everybody is evicted around day 18.** The first month needs it, or a softer debt.
 8. **No runaway money.** Weekly sales level off for everybody, or fall.
 
@@ -39,12 +39,14 @@ Each row adds one change to the row above it. Days are for the middle one of fiv
 | Orders a runner brings in a shift | 10 | 20 | `Runner` in `DT_CrewRoles` |
 | What Lorna wants first for the laundromat | $1,500 | $500 | `DownPaymentUSD` in `DT_FrontRules` |
 | Customers before anybody joins your crew | 25 | 100 | `Runner_Hire` in `DT_Unlocks`, and the trimmer and lookout rows |
+| What makes you a Boss | 40 customers | $45,000 saved, and a block that's yours | `Block_Hold` in `DT_Unlocks` |
 
 - **The ounce** did the most. At $170, with each one in the same week 10% dearer, there was hardly anything left in the fifth. It can't go below $112: the Plumber buys back at $4 a gram, so a cheaper ounce could be sold straight back at a profit.
 - **The car** at $600 is a rough one from a private seller. At $800 the middle player has it on day 46.
 - **The runner's** wage stays at $120 a shift.
 - **The laundromat** keeps its $9,000 price, its income, and half of each week to Lorna until she's paid. Only the first payment is smaller, so she's paid about two weeks later, after 17 weeks instead of 15. The [front design](../fronts.md) agrees. $750 down brings it about three weeks later than $500 does, and $1,000 about four.
 - **Crew from 100 customers** is the director's choice. At 25 a player could hire around day 40, about 50 days before a runner earned their wage. The Steady player reaches 100 around day 134 and the Hustler around day 104. The Careful, Grower and Casual players never do, so they work alone.
+- **Boss** isn't in the table of steps, because it changes no money: every other number in this report came out the same to the dollar. [More on it below](#how-long-the-climb-takes).
 - **The demo is untouched.** Its rows in `DT_GameRules` haven't changed, and the whole game has a row of its own, `FullGame`. No build uses that row yet.
 
 **These numbers don't match the first report's "before".** The simulated players used to hire by a simple rule and keep people who cost more than they brought in. Now they hire when somebody looks likely to earn their wage and more, and let go of a runner who doesn't. The rows above all play the new way, so they compare fairly. They also all buy the laundromat on Lorna's terms, which the money code doesn't have yet.
@@ -69,7 +71,7 @@ Real pace: an in-game day is 48 real minutes, so hours are real hours of play. A
 | On the road | day 35 (28 h) | 42 (34 h) | 51 (41 h) | 43 (34 h) | 42 (34 h) | 138 (110 h) | 49 (39 h) |
 | Supplier | day 70 (56 h) | 57 (46 h) | 71 (57 h) | 71 (57 h) | 113 (90 h) | no | 169 (135 h) |
 | Operator | day 130 (104 h) | no | 134 (107 h) | 104 (83 h) | no | no | no |
-| Boss | day 220 (176 h) | 53 (42 h) | 59 (47 h) | 53 (42 h) | no | no | no |
+| Boss | day 220 (176 h) | no | 212 (170 h) | 228 (182 h) | no | no | no |
 | The way out | day 300 (240 h) | 261 (209 h) | 299 (239 h) | no | no | no | no |
 | First $1,000 earned | day 19 to 26 (15 to 21 h) | 26 (21 h) | 25 (20 h) | 22 (18 h) | 26 (21 h) | 43 (34 h) | 25 (20 h) |
 <!-- end: rungs -->
@@ -78,9 +80,14 @@ Real pace: an in-game day is 48 real minutes, so hours are real hours of play. A
 
 **Operator is on time for the players who grow,** and out of reach for those who stay small. It needs 100 customers for a runner.
 
-**Boss comes far too early.** It needs 40 customers for a block, and customers come faster than money, so the game says "Boss" about seven weeks before "Operator".
+**Boss is on time too.** It takes two things:
 
-**Lever:** give `Block_Hold` in `DT_Unlocks` a money gate as well, such as weekly sales. A higher count alone won't do it, because the Steady player never has more than about 120 customers.
+- **A block that's yours.** You make half its sales and somebody from your crew is posted there, as `Holding` in `DT_TurfLevels` says. The first report skipped this and counted anybody with 40 customers. By itself it would still come too soon, around day 148 for the Steady player and day 132 for the Hustler.
+- **$45,000 saved,** cash and bank together. That's what `DT_Rungs` already planned for an Operator to save before moving up. You need to have it, not spend it.
+
+Steady gets there in nearly every playthrough and the Hustler in about seven of eight. The others never have a crew, so they never hold a block. The amount isn't touchy: anything from $35,000 to $60,000 keeps both players between about day 184 and day 232.
+
+**The Steady Boss is a small one.** `DT_Rungs` plans $30,000 of sales a week for a new Boss. The Steady player sells about $8,900 by then, and the Hustler touches $30,000 only in their best weeks. That's a question for when blocks and factions are built.
 
 ## The first two months
 
@@ -261,7 +268,6 @@ In this order, one at a time, each with a new run:
 1. Day work available from day 1.
 2. Power and smell evidence that grows with the grow.
 3. The three pay rules and the first week up front.
-4. A money gate on Boss.
 
 None of these matter before stage 2.
 
