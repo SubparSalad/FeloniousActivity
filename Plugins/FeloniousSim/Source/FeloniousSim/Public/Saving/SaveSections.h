@@ -17,6 +17,7 @@
 
 #pragma once
 
+#include "Growing/GrowProblems.h"
 #include "Growing/PlantModel.h"
 #include "Growing/StrainGenetics.h"
 #include "Saving/SaveFields.h"
@@ -34,6 +35,7 @@ namespace SaveSim
 		inline constexpr std::uint16_t Clock = 2;    // in-game time
 		inline constexpr std::uint16_t Plant = 10;   // a pot and its plant, keyed by the pot's save id
 		inline constexpr std::uint16_t Batch = 11;   // harvested buds in a container, keyed by its save id
+		inline constexpr std::uint16_t GrowRoom = 12; // a closet or tent: its air and what lives in it, keyed by its save id (version 4; GrowRoomSaveSections.h)
 		inline constexpr std::uint16_t Product = 20;  // a product's name, keyed by the product's save id (ProductSaveSections.h)
 		inline constexpr std::uint16_t Supplies = 21; // seeds and supplies left, such as empty baggies (ProductSaveSections.h)
 		inline constexpr std::uint16_t Bags = 22;     // sealed bags in a container, keyed by its save id (ProductSaveSections.h)
@@ -95,6 +97,7 @@ namespace SaveSim
 		std::string StrainRow;     // DT_PlantStrains row
 		std::string RulesRow;      // DT_PlantRules row
 		PlantSim::FPlant Plant;    // the plant model's whole state
+		PlantSim::FPlantTroubles Troubles; // what is wrong with it (demo version 4). Nothing before that, and then nothing is written
 
 		// The plant's own genes, once strains differ from plant to plant (demo version 4).
 		// Before that bHasGenome is false, nothing is saved and the section stays as it was.

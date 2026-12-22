@@ -59,6 +59,7 @@ namespace HeatSim
 		LoudWork,           // a crafting step pushed too hard, such as the floorboard cracking (crafting reports it)
 		SmokeAlarm,         // a meal burnt on the hot plate (crafting reports it; demo version 5)
 		FoilWindowHour,     // per game hour of daylight with foil over the window (demo version 5)
+		CustomerSick,       // a bad batch made a customer sick (the economy's GotSick; demo version 3)
 		Count
 	};
 	inline constexpr int EventCount = static_cast<int>(EHeatEvent::Count);
@@ -69,7 +70,7 @@ namespace HeatSim
 		"SaleAtDoor", "VisitorAtNight", "ExtraVisitor", "NewFaceAtDoor", "SmellLeak", "LightLeakHour",
 		"NoiseHour", "PowerBillSpike", "GrowWasteInTrash", "DeliverySeesGrow", "LandlordSmellsGrow",
 		"RepairmanSeesGrow", "CustomerInTrouble", "UndercoverSale", "LoudWork", "SmokeAlarm",
-		"FoilWindowHour",
+		"FoilWindowHour", "CustomerSick",
 	};
 
 	// Who notices: the NoticedBy column of DT_HeatEvents.

@@ -106,6 +106,60 @@ namespace Stress
 		ExerciseScale(Scale, Tray.Batch, Rules, Rng, C);
 	}
 
+	// ---- grow room ----
+
+	inline bool RoomReloads(const SaveSim::FGrowRoomSave& Closet, std::string& Why)
+	{
+		SaveSim::FGrowRoomSave Again;
+		const FSection Saved = SaveSim::WriteGrowRoom(Closet);
+		return SaveSim::ReadGrowRoom(Saved, Again, Why) && SaveSim::WriteGrowRoom(Again) == Saved;
+	}
+
+	// Two days in a version 4 closet: the room, the plant in it and everything that can be done to them.
+	inline void ExerciseRoom(SaveSim::FGrowRoomSave Closet, SaveSim::FPlantSave Pot, FRng& Rng, const FContext& C)
+	{
+		const FTables& T = Tables();
+		const PlantSim::FRules& Rules = T.Plants.RulesRow("Demo");
+		const PlantSim::FStrain& Strain = T.Plants.Strains.count(Pot.StrainRow) ? T.Plants.Strain(Pot.StrainRow) : T.Plants.Strain("ShortNotice");
+		std::string Why;
+		for (int Hour = 0; Hour < 48; ++Hour)
+		{
+			if (Pick(Rng, 6) == 0) { PlantSim::WaterPot(Pot.Plant, Pot.Troubles, Rules, T.RoomRules, 0.5f, 50.f); }
+			if (Pick(Rng, 6) == 0) { PlantSim::FeedPot(Pot.Plant, Pot.Troubles, T.RoomRules, 0.5f); }
+			if (Pick(Rng, 6) == 0)
+			{
+				const auto Remedy = std::next(T.Rooms.Remedies.begin(), Pick(Rng, static_cast<std::uint32_t>(T.Rooms.Remedies.size())));
+				PlantSim::UseRemedy(Remedy->second, Closet.Room, &Pot.Plant, &Pot.Troubles, T.RoomRules, T.GrowProblems);
+			}
+			PlantSim::FRoomGear Gear;
+			Gear.LampWatts = 200.f;
+			Gear.bLampOn = Pick(Rng, 3) != 0;
+			Gear.CoolingWatts = Pick(Rng, 2) == 0 ? 150.f : 0.f;
+			Gear.bDoorOpen = Pick(Rng, 4) == 0;
+			PlantSim::FRoomPot InRoom;
+			InRoom.Plant = &Pot.Plant;
+			InRoom.Troubles = &Pot.Troubles;
+			InRoom.Strain = &Strain;
+			InRoom.Light = PlantSim::FLight{ Gear.bLampOn ? 0.5f : 0.f, 0.f };
+			PlantSim::AdvanceGrowRoom(Closet.Room, &InRoom, 1, Gear, Rules, T.RoomRules, T.GrowProblems);
+			PlantSim::SignsOf(Pot.Troubles, T.GrowProblems);
+			if (Hour % 8 == 7 && !(RoomReloads(Closet, Why) && PlantReloads(Pot, Why)))
+			{
+				C.Find("grow-room-wont-reload-after-hours", Why + " after hour " + std::to_string(Hour));
+				return;
+			}
+		}
+		SaveSim::FBatchSave Tray;
+		Tray.RulesRow = "Demo";
+		Tray.bHasBatch = PlantSim::HarvestFromRoom(Pot.Plant, Pot.Troubles, Strain, Rules, T.RoomRules, T.GrowProblems, 0.8f, Tray.Batch);
+		for (int Hour = 0; Tray.bHasBatch && Hour < 24; ++Hour)
+		{
+			PlantSim::AdvanceBatchInRoom(Tray.Batch, Closet.Room.Air, Rules, T.RoomRules, 1.f);
+			if (Pick(Rng, 8) == 0) { PlantSim::PickOver(Tray.Batch, T.RoomRules); }
+		}
+		if (Tray.bHasBatch && !BatchReloads(Tray, Why)) { C.Find("harvest-from-room-wont-reload", Why); }
+	}
+
 	inline void ExercisePlant(SaveSim::FPlantSave Pot, FRng& Rng, const FContext& C)
 	{
 		if (!Pot.bHasPlant)
@@ -428,7 +482,29 @@ namespace Stress
 				if (SaveSim::ReadPlant(Section, Pot, Why))
 				{
 					if (!PlantReloads(Pot, Why)) { C.Find("plant-wont-reload-at-once", Why); }
-					if (!bReadersOnly) { ExercisePlant(Pot, Rng, C); }
+					if (!bReadersOnly)
+					{
+						ExercisePlant(Pot, Rng, C);
+						if (Pot.bHasPlant) { ExerciseRoom({ "Demo", PlantSim::NewGrowRoom(T.RoomRules, T.GrowProblems) }, Pot, Rng, C); }
+					}
+				}
+				break;
+			}
+			case SaveSim::Section::GrowRoom:
+			{
+				SaveSim::FGrowRoomSave Closet;
+				if (SaveSim::ReadGrowRoom(Section, Closet, Why))
+				{
+					if (!RoomReloads(Closet, Why)) { C.Find("grow-room-wont-reload-at-once", Why); }
+					if (!bReadersOnly)
+					{
+						SaveSim::FPlantSave Pot;
+						Pot.bHasPlant = true;
+						Pot.StrainRow = "ShortNotice";
+						Pot.RulesRow = "Demo";
+						Pot.Plant = PlantSim::NewPlant(T.Plants.RulesRow("Demo"));
+						ExerciseRoom(Closet, Pot, Rng, C);
+					}
 				}
 				// The same pot in the releases where strains differ: it grows by its own genes.
 				ExerciseLater<SaveSim::FPlantSave>("genes", Section, Rng, C, bReadersOnly, 48, [](const FSection& In, SaveSim::FPlantSave& Out, std::string& Problem)

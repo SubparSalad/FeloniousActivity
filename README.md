@@ -84,6 +84,7 @@ Day to day, from the repository folder:
 | `python3 Tools/make-style-sheet.py` | Measures the game's colors, finds pages that use an old one, and redraws [the sheet](docs/visual-style.svg) after you change one |
 | `python3 Tools/make-world-map.py` | Checks the town past the one-room demo and redraws its maps after you change a table |
 | `bash Tools/balance-sweep.sh` | Plays the first week with each main number changed and reports what it does to rent and sales |
+| `bash Tools/long-game.sh` | Plays eleven months as six kinds of player and reports where the whole economy breaks |
 | `bash Tools/replay-session.sh` | Turns the logs of a playtest into a page of facts, beside the simulated players |
 | `bash Tools/build-prototype.sh` | Builds version one as a page you can play in a phone browser, on the real simulation ([how](Tools/prototype/README.md)) |
 | `bash Tools/test-prototype.sh` | Checks that page plays the same game in a browser as on a PC |

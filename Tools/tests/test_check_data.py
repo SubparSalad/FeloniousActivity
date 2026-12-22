@@ -25,7 +25,7 @@ VERSION_ONE = [
     "Core/DT_GameRules.csv", "Economy/DT_Customers.csv", "Economy/DT_PackageSizes.csv", "Economy/DT_GradePrices.csv",
     "Economy/DT_Seeds.csv", "Economy/DT_Bills.csv", "Growing/DT_Equipment.csv", "Growing/DT_PlantStrains.csv",
     "Growing/DT_PlantRules.csv", "Growing/DT_GeneticsRules.csv", "Crafting/DT_CraftItems.csv", "Crafting/DT_CraftRules.csv",
-    "Crafting/DT_Recipes.csv", "Crafting/DT_RecipeSteps.csv", "Progression/DT_SkillRules.csv", "Hallway/DT_HallPeople.csv",
+    "Crafting/DT_Recipes.csv", "Crafting/DT_RecipeSteps.csv", "Crafting/DT_RecipeLearning.csv", "Progression/DT_SkillRules.csv", "Hallway/DT_HallPeople.csv",
     "Audio/DT_Soundscape.csv", "Story/DT_Barks.csv",
 ]
 GIT = ["git", "-c", "user.name=Test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false",
@@ -559,6 +559,14 @@ class GearThatWears(Workshop):
         self.set_cell("Crafting/DT_Recipes.csv", "Repair_Timer", "Xp", "8")
         self.assert_says("Row Repair_Timer, column Xp", "Gear.Repaired", count=1)
 
+    def test_a_cleaning_that_gives_something_else_back(self):
+        self.set_cell("Crafting/DT_Recipes.csv", "Clean_TrimKit", "Input1", "Scale_Pocket")
+        self.assert_says("Row Clean_TrimKit, column Input1", "Put TrimKit", count=1)
+
+    def test_cleaning_practice_that_would_count_twice(self):
+        self.set_cell("Crafting/DT_Recipes.csv", "Clean_TrimKit", "Xp", "3")
+        self.assert_says("Row Clean_TrimKit, column Xp", "Gear.Repaired", count=1)
+
 
 class ThingsYouBuild(Workshop):
     """Something the player builds needs a recipe that makes it, and no shop sells it."""
@@ -579,6 +587,135 @@ class ThingsYouBuild(Workshop):
         self.set_cell(self.GEAR, "Exhaust_FanBox", "SoldBy", "None")
         self.set_cell(self.GEAR, "Exhaust_FanBox", "PriceUSD", "20")
         self.assert_says("Row Exhaust_FanBox, column PriceUSD", "Put 0", count=1)
+
+
+class WhatGoesWrongWithAGrow(Workshop):
+    """Every problem can be seen in shape, can start, can be cured, and stays out of the versions before it."""
+
+    ROOM = "Growing/DT_GrowRoomRules.csv"
+    PROBLEMS = "Growing/DT_GrowProblems.csv"
+    REMEDIES = "Growing/DT_GrowRemedies.csv"
+
+    def test_a_problem_you_could_only_see_in_color(self):
+        self.set_cell(self.PROBLEMS, "PowderyMildew", "ShapeSign", "None")
+        self.assert_says("Row PowderyMildew, column ShapeSign", "PowderPatches", count=1)
+
+    def test_a_problem_the_code_doesnt_know(self):
+        self.replace(self.PROBLEMS, "SpiderMites,4,", "SpiderMite,4,")
+        self.assert_says("Row SpiderMite: is not a problem", "has no row SpiderMites", count=2)
+
+    def test_a_problem_that_is_cured_the_moment_it_shows(self):
+        self.set_cell(self.PROBLEMS, "BudRot", "GoneBelow", "0.12")
+        self.assert_says("Row BudRot, column GoneBelow", "has to be below SeenFrom", count=1)
+
+    def test_a_loupe_that_sees_less_than_the_eye(self):
+        self.set_cell(self.PROBLEMS, "SpiderMites", "LoupeFrom", "0.3")
+        self.assert_says("Row SpiderMites, column LoupeFrom", "SeenFrom", count=1)
+
+    def test_a_hungry_plant_and_nothing_to_feed_it(self):
+        self.set_cell("Growing/DT_Equipment.csv", "Food_Plant", "Version", "5")
+        self.assert_says("DT_GrowProblems.csv", "Row Hungry", "no plant food", "version 4", count=1)
+
+    def test_a_pest_that_can_never_start(self):
+        self.set_cell(self.PROBLEMS, "FungusGnats", "AlwaysAround", "0")
+        self.assert_says("Row FungusGnats, column AlwaysAround", "never start", count=1)
+
+    def test_a_pest_that_can_never_be_cured(self):
+        self.set_cell(self.PROBLEMS, "FungusGnats", "AlwaysAround", "0.06")
+        self.assert_says("Row FungusGnats, column AlwaysAround", "never be cured", count=1)
+
+    def test_problems_before_the_version_that_adds_them(self):
+        self.set_cell(self.ROOM, "VersionOne", "bGrowProblems", "True")
+        self.assert_says("Row VersionOne, column bGrowProblems", "version 4", count=1)
+
+    def test_a_closet_that_would_heat_up_without_end(self):
+        self.set_cell(self.ROOM, "Demo", "HeatLossShut", "0")
+        self.assert_says("Row Demo, column HeatLossShut", count=1)
+
+    def test_a_shut_door_that_airs_better_than_an_open_one(self):
+        self.set_cell(self.ROOM, "Demo", "AirSwapsShut", "30")
+        self.assert_says("Row Demo, column AirSwapsShut", "AirSwapsOpen (25)", count=1)
+
+    def test_fresh_soil_a_plant_cant_feed_from(self):
+        self.set_cell(self.ROOM, "Demo", "StartPh", "7.4")
+        self.assert_says("Row Demo, column StartPh", "between PhLow (6) and PhHigh (7)", count=1)
+
+    def test_a_plant_preset_without_a_room(self):
+        self.replace(self.ROOM, "Standard,4,", "Standrd,4,")
+        self.assert_says("has no row Standard", "Row Standrd", count=2)
+
+    def test_a_bag_that_sickens_people_and_looks_fine(self):
+        self.set_cell(self.ROOM, "Demo", "BadBatchSafety", "40")
+        self.assert_says("Row Demo, column BadBatchSafety", "SickBelowSafety (50)", count=1)
+
+    def test_a_remedy_nobody_sells(self):
+        self.set_cell(self.REMEDIES, "LeafSpray", "Item", "Spray_Leef")
+        self.assert_says("Row LeafSpray, column Item", "Spray_Leaf", count=1)
+
+    def test_a_remedy_that_does_nothing(self):
+        self.set_cell(self.REMEDIES, "WipeLeaves", "SpiderMites", "0")
+        self.set_cell(self.REMEDIES, "WipeLeaves", "PowderyMildew", "0")
+        self.assert_says("Row WipeLeaves", "does nothing", count=1)
+
+    def test_a_remedy_used_at_once_that_takes_more_than_everything(self):
+        self.set_cell(self.REMEDIES, "StickyTraps", "WorksDays", "0")
+        self.assert_says("Row StickyTraps, column WorksDays", "FungusGnats", count=1)
+
+
+class LearningARecipe(Workshop):
+    """Every recipe needs a way to learn it, and a way to learn one has to really happen (C14)."""
+
+    LEARNING = "Crafting/DT_RecipeLearning.csv"
+
+    def test_a_recipe_nobody_can_learn(self):
+        self.set_cell(self.LEARNING, "ClipFan_Start", "Recipe", "Repair_Timer")
+        self.assert_says("Row Repair_ClipFan: ", "DT_RecipeLearning", count=1)
+
+    def test_a_recipe_learned_after_it_arrives(self):
+        self.set_cell(self.LEARNING, "FloorStash_Board", "Version", "3")
+        self.assert_says("Row Build_FloorStash: ", "version 2", "version 3", count=1)
+
+    def test_a_recipe_learned_before_it_arrives(self):
+        self.set_cell(self.LEARNING, "Noodles_HotPlate", "Version", "4")
+        self.assert_says("Row Noodles_HotPlate, column Recipe", "only arrives in demo version 5", count=1)
+
+    def test_a_starting_recipe_with_an_event(self):
+        self.set_cell(self.LEARNING, "Bag_Zip_Start", "Event", "Room.Closet.Opened")
+        self.assert_says("Row Bag_Zip_Start, column Event", "Put None", count=1)
+
+    def test_a_starting_recipe_with_a_second_way_to_learn_it(self):
+        self.set_cell(self.LEARNING, "ClipFan_Start", "Recipe", "Repair_Timer")
+        self.set_cell(self.LEARNING, "ClipFan_Start", "LearnedFrom", "Room")
+        self.set_cell(self.LEARNING, "ClipFan_Start", "Event", "Room.Closet.Opened")
+        self.assert_says("Row ClipFan_Start, column Recipe", "known from the start (row Timer_Start)")
+
+    def test_the_room_teaching_with_no_event_or_somebody_elses(self):
+        for event in ("None", "Contact.Plumber.SmellProofBags"):
+            self.set_cell(self.LEARNING, "FloorStash_Board", "Event", event)
+            self.assert_says("Row FloorStash_Board, column Event", "Room.", count=1)
+
+    def test_the_room_with_a_teacher(self):
+        self.set_cell(self.LEARNING, "FloorStash_Board", "Teacher", "Doorman")
+        self.assert_says("Row FloorStash_Board, column Teacher", "there is no row", count=1)
+        self.set_cell(self.LEARNING, "FloorStash_Board", "Teacher", "None")
+        self.set_cell(self.LEARNING, "Noodles_HotPlate", "Teacher", "Plumber")
+        self.assert_says("Row Noodles_HotPlate, column Teacher", "Put None", count=1)
+
+    def test_a_person_with_no_name(self):
+        self.set_cell(self.LEARNING, "Mylar_Plumber", "Teacher", "None")
+        self.assert_says("Row Mylar_Plumber, column Teacher", "who teaches it", count=1)
+
+    def test_a_teacher_whose_event_is_about_somebody_else(self):
+        self.set_cell(self.LEARNING, "Mylar_Plumber", "Event", "Contact.GardenClerk.Lesson")
+        self.assert_says("Row Mylar_Plumber, column Event", "Contact.Plumber.", count=1)
+
+    def test_a_lesson_no_line_of_dialogue_gives(self):
+        self.set_cell(self.LEARNING, "Mylar_Plumber", "Event", "Contact.Plumber.SmelProofBags")
+        self.assert_says("Row Mylar_Plumber, column Event", "no line of dialogue", "Contact.Plumber.SmellProofBags", count=1)
+
+    def test_a_person_and_the_unlocks_that_disagree(self):
+        self.set_cell("Progression/DT_Unlocks.csv", "Mylar_Plumber", "Through", "GardenClerk")
+        self.assert_says("Row Mylar_Plumber, column Teacher", "DT_Unlocks", "Data/Progression/DT_Unlocks.csv", "DT_RecipeLearning", count=2)
 
 
 class BigChanges(Workshop):

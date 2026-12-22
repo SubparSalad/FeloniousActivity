@@ -277,6 +277,21 @@ SIM_TEST("weighing is a measurement: skill, realism and shaky hands never stretc
 		"nothing makes hands steadier than steady (content rule 3)");
 }
 
+SIM_TEST("a worn tool narrows the steps you perform with it, the way shaky hands do, and never what a bag weighs (C9)")
+{
+	const FRules& Demo = RulesRow("Demo");
+	const float New = WindowMultiplier(Demo, EControl::Trim, 0, 1.f);
+	EXPECT_TRUE(WindowMultiplier(Demo, EControl::Trim, 0, 1.f, 1.f) == New, "a tool that does all of its job changes nothing");
+	EXPECT_NEAR(WindowMultiplier(Demo, EControl::Trim, 0, 1.f, 0.5f), 0.5f * New, 1e-6, "one that does half of it halves the window");
+	EXPECT_NEAR(WindowMultiplier(Demo, EControl::Trim, 0, 0.5f, 0.5f), 0.25f * New, 1e-6, "shaky hands make it worse");
+	EXPECT_NEAR(WindowMultiplier(Demo, EControl::Weight, 0, 1.f, 0.5f), 1.f, 1e-6, "weighing is a measurement");
+	EXPECT_NEAR(WindowMultiplier(Demo, EControl::Trim, 0, 1.f, 3.f), New, 1e-6, "no tool is better than new");
+
+	const float Order[] = { 3.55f };
+	const FRecipe& Bag = RecipeRow("Bag_Zip");
+	EXPECT_TRUE(Craft(Bag, Demo, FCrafter{}, Order, 1, 3.5f, 0.1f).Finish == Craft(Bag, Demo, FCrafter{}, Order, 1, 3.5f).Finish, "nor does a whole bagging job change");
+}
+
 // ---------------------------------------------------------------------------
 // Skill and practice
 
@@ -631,10 +646,11 @@ SIM_TEST("version 5: a meal taken off the heat in time is eaten; a burnt one is 
 // ---------------------------------------------------------------------------
 // Every recipe, and broken input
 
-SIM_TEST("a craft can't start away from the station, without the tool, without enough inputs or without an order to weigh to")
+SIM_TEST("a craft can't start without knowing the recipe, away from the station, without the tool, without enough inputs or without an order to weigh to")
 {
 	const FRecipe& Bag = RecipeRow("Bag_Zip");
 	FCraftContext Ready;
+	Ready.bKnowsRecipe = true;
 	Ready.bAtStation = true;
 	Ready.bHasTool = true;
 	Ready.InputsOnHand[0] = 20.f; // grams of buds
@@ -642,7 +658,9 @@ SIM_TEST("a craft can't start away from the station, without the tool, without e
 	Ready.OrderGrams = 3.5f;
 	EXPECT_TRUE(CheckCanCraft(Bag, Ready) == ECraftCheck::Ok, "everything to hand");
 
-	FCraftContext Check = Ready;
+	FCraftContext Check;
+	EXPECT_TRUE(CheckCanCraft(Bag, Check) == ECraftCheck::NotLearned, "a recipe nobody taught them, before anything else that is missing");
+	Check = Ready;
 	Check.bAtStation = false;
 	EXPECT_TRUE(CheckCanCraft(Bag, Check) == ECraftCheck::NotAtStation, "away from the table");
 	Check = Ready;
@@ -706,13 +724,17 @@ SIM_TEST("nonsense values can't crash the crafting model or produce broken numbe
 			const float Values[MaxSteps] = { Value, Value, Value, Value };
 			for (const FRules* Rules : { &Empty, &Demo })
 			{
-				const FCraftResult Result = Craft(Recipe, *Rules, Broken, Values, MaxSteps, Value);
-				const float Numbers[] = { Result.ProcessScore, Result.Finish, Result.OutputAmount, Result.WorkMinutes, Result.XpGained };
-				for (float Number : Numbers)
+				for (const FCrafter& Crafter : { Broken, FCrafter{} })
 				{
-					EXPECT_TRUE(Finite(Number), Name + ": a finite result");
+					// The odd value is also how much of its job the tool still does.
+					const FCraftResult Result = Craft(Recipe, *Rules, Crafter, Values, MaxSteps, Value, Value);
+					const float Numbers[] = { Result.ProcessScore, Result.Finish, Result.OutputAmount, Result.WorkMinutes, Result.XpGained };
+					for (float Number : Numbers)
+					{
+						EXPECT_TRUE(Finite(Number), Name + ": a finite result");
+					}
+					EXPECT_TRUE(Result.Finish >= 0.f && Result.Finish <= 1.f, Name + ": finish stays from 0 to 1");
 				}
-				EXPECT_TRUE(Result.Finish >= 0.f && Result.Finish <= 1.f, Name + ": finish stays from 0 to 1");
 			}
 		}
 	}

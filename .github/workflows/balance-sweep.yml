@@ -4,6 +4,8 @@ name: Balance sweep
 # against the real tables: every lever in Tools/balance/levers.csv loads, and
 # the week plays with no disagreements between the systems. A quick run, so it
 # writes no report; run the full sweep on your PC with: bash Tools/balance-sweep.sh
+# It checks the long game (Tools/long-game.sh) the same way: every what-if loads,
+# every dollar is accounted for, and the same playthrough gives the same answer twice.
 
 on:
   push:
@@ -24,3 +26,5 @@ jobs:
           lfs: false
       - name: Build the week program and play every lever briefly
         run: bash Tools/balance-sweep.sh --quick
+      - name: Build the long game and play every what-if briefly
+        run: bash Tools/long-game.sh --quick

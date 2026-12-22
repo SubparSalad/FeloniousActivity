@@ -54,7 +54,8 @@ namespace
 	{
 		return A.Day == B.Day && A.MoneyIn == B.MoneyIn && A.MoneyOut == B.MoneyOut && A.BagsSold == B.BagsSold
 			&& SameBits(A.GramsSold, B.GramsSold) && A.OrdersTexted == B.OrdersTexted && A.CustomersLost == B.CustomersLost
-			&& A.CashAtEnd == B.CashAtEnd && A.Tips == B.Tips && A.CreditGiven == B.CreditGiven && A.CreditRepaid == B.CreditRepaid;
+			&& A.CashAtEnd == B.CashAtEnd && A.Tips == B.Tips && A.CreditGiven == B.CreditGiven && A.CreditRepaid == B.CreditRepaid
+			&& A.CustomersSick == B.CustomersSick;
 	}
 
 	bool SameOrder(const FOrder& A, const FOrder& B)
@@ -62,6 +63,7 @@ namespace
 		return A.Id == B.Id && A.Customer == B.Customer && A.Package == B.Package && A.Status == B.Status
 			&& A.bFirstOrder == B.bFirstOrder && A.TextMinute == B.TextMinute && A.VisitMinute == B.VisitMinute
 			&& A.LeaveMinute == B.LeaveMinute && SameBits(A.Bag.Grams, B.Bag.Grams) && A.Bag.Grade == B.Bag.Grade
+			&& SameBits(A.Bag.Safety, B.Bag.Safety)
 			&& A.AskPrice == B.AskPrice && A.OfferPrice == B.OfferPrice && A.MiddlePrice == B.MiddlePrice
 			&& A.bOnCredit == B.bOnCredit && A.KnockMinute == B.KnockMinute && A.bWaitingSent == B.bWaitingSent
 			&& A.bDoorAnswered == B.bDoorAnswered;
@@ -141,7 +143,7 @@ namespace
 			else if (Event.Type == EEventType::VisitorArrived)
 			{
 				const float Grams = ForSetup.PackageSizes[static_cast<size_t>(Event.Package)].Grams;
-				OfferBag(Economy, ForSetup, Event.OrderId, FBag{ Grams, PlantSim::EGrade::Good }, Events);
+				OfferBag(Economy, ForSetup, Event.OrderId, FBag{ Grams, PlantSim::EGrade::Good, 100.f }, Events);
 			}
 			else if (Event.Type == EEventType::HaggleStarted)
 			{
@@ -190,8 +192,8 @@ namespace
 		Economy.Minute = 12345;
 		Economy.Cash = 6789;
 		Economy.PricePerGram = 1234;
-		Economy.Today = FDayLedger{ 9, 111, 222, 3, 10.5f, 4, 5, 333, 12, 34, 56 };
-		Economy.Yesterday = FDayLedger{ 8, 444, 555, 6, 21.25f, 7, 8, 666, 78, 90, 21 };
+		Economy.Today = FDayLedger{ 9, 111, 222, 3, 10.5f, 4, 5, 333, 12, 34, 56, 2 };
+		Economy.Yesterday = FDayLedger{ 8, 444, 555, 6, 21.25f, 7, 8, 666, 78, 90, 21, 3 };
 		for (size_t Index = 0; Index < Economy.Customers.size(); ++Index)
 		{
 			FCustomerState& State = Economy.Customers[Index];
@@ -212,7 +214,7 @@ namespace
 			Order.TextMinute = 1000 + Status;
 			Order.VisitMinute = 2000 + Status;
 			Order.LeaveMinute = 3000 + Status;
-			Order.Bag = FBag{ 3.3f + static_cast<float>(Status), static_cast<PlantSim::EGrade>(Status % GradeCount) };
+			Order.Bag = FBag{ 3.3f + static_cast<float>(Status), static_cast<PlantSim::EGrade>(Status % GradeCount), 12.5f * static_cast<float>(Status) };
 			Order.AskPrice = 4000 + Status;
 			Order.OfferPrice = 5000 + Status;
 			Order.MiddlePrice = 6000 + Status;

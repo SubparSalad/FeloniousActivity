@@ -35,18 +35,19 @@ To keep a copy of a run, or go back to one, follow [Backups and recovery](../../
 | --- | --- | --- | --- | --- |
 | Run info | 1 | none | The `DT_GameRules` row the run plays by, and the build that last saved | Save subsystem |
 | Clock | 2 | none | In-game minutes since the run began (see below) | The clock, build week 4 |
-| Plant | 10 | the pot's Save Id | The whole plant model, its strain and rules rows, and the lamp it was last told about. From the release where strains differ (demo version 2), also the plant's own genes: every gene, the luck of its seed, how tired a mother is, and the pollen it caught | `UPlantGrowthComponent` |
+| Plant | 10 | the pot's Save Id | The whole plant model, its strain and rules rows, and the lamp it was last told about. From the release where strains differ (demo version 2), also the plant's own genes: every gene, the luck of its seed, how tired a mother is, and the pollen it caught; and from version 4 what is wrong with it, by `DT_GrowProblems` row name, the soil's pH and the leaf spray still on it | `UPlantGrowthComponent` |
 | Batch | 11 | the tray's Save Id | The harvested buds, drying or curing, and their rules row | `UProductBatchComponent` |
+| Grow room | 12 | the room's save id (`Closet` in the demo) | The closet's air, how much of each pest and mold is around, and the traps and helpful bugs still at work, by `DT_GrowProblems` row name | The grow room, demo version 4 only: not written before it |
 | Product | 20 | the product's save id (`Product1` in version one) | The product's name, empty until the player names it, and the strain it is made from | Feature 10 |
 | Supplies | 21 | none | Seeds left by `DT_Seeds` row, and supplies left by `DT_Equipment` row, such as empty baggies | The starter kit, then feature 9 |
 | Bags | 22 | the container's save id | Every sealed bag in it, in order: its product, its packaging row, its true weight, what the scale showed, the order it was made for, light, heavy or exact, and its report card | Feature 9 |
 | Scale | 23 | the scale's save id | The buds on the pan and the scale's random stream, so a reload can't re-roll the next pinch | Feature 9 |
 | Gear | 24 | the home's save id (`Home` in the demo) | Every piece of gear that wears out or that the player built, by `DT_Equipment` row: how worn it is, its luck, a timer that stuck with the lamp on, how well it was built; and the random stream a new piece's luck comes from, so a reload can't roll a better fan | The gear code, demo versions 3 and 5 |
 | Stash | 25 | the spot's save id (`FloorStash`) | One hiding spot the player built: how well, when, the bags in it with their product and packaging, and the cash | The stash code, demo version 2 |
-| Money | 30 | none | The cash jar, your price per gram, and today's and yesterday's money for the summary (from version 3 with the day's tips and credit given and paid back) | `UEconomyComponent` |
-| Orders | 31 | none | Each regular by name (how much they want to buy, budget left, visits), the open orders, and the economy's random stream. From version 3 each open order also saves whether it is on credit, when its customer knocked, and whether the waiting text went and the door was answered | `UEconomyComponent` |
+| Money | 30 | none | The cash jar, your price per gram, and today's and yesterday's money for the summary (from version 3 with the day's tips, credit given and paid back, and customers who got sick) | `UEconomyComponent` |
+| Orders | 31 | none | Each regular by name (how much they want to buy, budget left, visits), the open orders, and the economy's random stream. From version 3 each open order also saves whether it is on credit, when its customer knocked, how safe the bag handed over was, and whether the waiting text went and the door was answered | `UEconomyComponent` |
 | Bills | 32 | none | Each bill by name (when it is next due, how late it is), and whether the run ended in eviction | `UEconomyComponent` |
-| Regulars | 33 | none | What the regulars remember (version 3): each regular by `DT_Customers` row name, with their trust, their memories (by `DT_TrustEvents` row name, with when, how vivid and when last mentioned), what they last paid and got, what they owe, and whether a friend has sent them; and the regulars' own random stream. A memory the game no longer knows is dropped on load, not refused | `UEconomyComponent`, demo version 3 only: saved in the same action as 30 to 32, and not written before version 3 |
+| Regulars | 33 | none | What the regulars remember (version 3): each regular by `DT_Customers` row name, with their trust, their memories (by `DT_TrustEvents` row name, with when, how vivid and when last mentioned), what they last paid and got, what they owe, when a bad bag will make them sick and when they are well again, and whether a friend has sent them; and the regulars' own random stream. A memory the game no longer knows is dropped on load, not refused | `UEconomyComponent`, demo version 3 only: saved in the same action as 30 to 32, and not written before version 3 |
 | Bank | 34 | the player's save id | The clean side of the money: the bank, each front by `DT_FrontTypes` row name with this week's and last week's books, the deposits, payments and spending police could look at, and when the books close next | The laundering code, stage 3 |
 | Heat | 40 (41 to 49 kept for heat) | the home's save id (`Home` in the demo) | The whole heat model: every mark with its event, heat and time, heat's random stream, the warnings already given and the highest level (by `DT_HeatLevels` row name), today's log, the case file, and when the announced inspection comes | The heat component, demo version 2 |
 | Player | 50 | the player's save id (`Player1` in a solo run) | The player's skills (demo version 4): each skill by `DT_Skills` row name with its practice, the lessons taken and the last day it was practiced, and today's repeat counts by `DT_SkillXp` row name. May be left out while skills are switched off | The skills code, demo version 4 |
@@ -54,7 +55,7 @@ To keep a copy of a run, or go back to one, follow [Backups and recovery](../../
 | Crew | 61 | none | Everyone on the crew by `DT_CrewHires` row name: shifts, wages, what they're owed, loyalty, what they know and who they've met, and each one's own random stream; and how many can work at each place unnoticed | The crew code, update 2 |
 | Road | 62 | none | The cars and bikes by `DT_Vehicles` row name, with the distance each part will break at; who is waiting at their door; each player's run and traffic stop; and the road's random stream | The road code, stage 3 |
 
-The code for each section is in `Source/FeloniousSim/Public/Saving/SaveSections.h`, except these, which have files of their own: heat (`HeatSaveSections.h`), the product, supplies, bags and scale (`ProductSaveSections.h`), the gear and the stash (`GearSaveSections.h`), the money side (`EconomySaveSections.h`), the regulars (`RegularsSave.h`), the bank (`BankSaveSections.h`), the player's skills (`PlayerSaveSections.h`), the case file (`CaseSaveSections.h`), the crew (`CrewSaveSections.h`) and the road (`RoadSaveSections.h`). Reserved sections are kept untouched by this code until their own read and write code is added.
+The code for each section is in `Source/FeloniousSim/Public/Saving/SaveSections.h`, except these, which have files of their own: heat (`HeatSaveSections.h`), the product, supplies, bags and scale (`ProductSaveSections.h`), the gear and the stash (`GearSaveSections.h`), the money side (`EconomySaveSections.h`), the regulars (`RegularsSave.h`), the grow room and what is wrong with a plant (`GrowRoomSaveSections.h`), the bank (`BankSaveSections.h`), the player's skills (`PlayerSaveSections.h`), the case file (`CaseSaveSections.h`), the crew (`CrewSaveSections.h`) and the road (`RoadSaveSections.h`). Reserved sections are kept untouched by this code until their own read and write code is added.
 
 ## Time in the save
 
@@ -108,10 +109,11 @@ The folders in `Tests/Fixtures/` hold saves made by the first version of each pa
 | `HeatVersion1` | The heat section |
 | `ProductVersion1` | The product, supplies, bags and scale |
 | `PlayerVersion1` | A player's skills |
+| `GrowRoomVersion1` | A sick plant in a dirty closet |
 | `WeekVersion1` | A real save from the middle of a played week of version one, with every section version one writes |
 | `LaterVersion1` | Every system that came after: a plant with genes, gear, the stash, the bank, the case file, the crew and the road |
 
-The first four and the last are checked value by value. Version one's saves are also read and written again, and have to come out **byte for byte the same**: a later system may add a section, or a field that is left out while it holds nothing, but it can't change what version one saves.
+All but the played week are checked value by value. Version one's saves are also read and written again, and have to come out **byte for byte the same**: a later system may add a section, or a field that is left out while it holds nothing, but it can't change what version one saves.
 
 **Never edit or regenerate these files.** When a section's version goes up, add a new fixture folder beside them, and keep every old one loading.
 
@@ -159,6 +161,20 @@ How the skills code will use it (written ahead for demo version 4; nothing calls
 2. Practice comes from work that is saved anyway, so write the player's section with `SaveSim::WritePlayer` in the same `FSaveActionScope` as the work: a sale saves the cash, the bag and the Charm it gave as one action.
 3. While skills are switched off (every demo version before 4) nothing changes them, so the section can be left out. A save that already holds one keeps it exactly as it is.
 4. In co-op each player has their own section inside the host's run, keyed by their own save id. Skills never leave that run.
+
+## The grow room in the save (demo version 4)
+
+What is wrong with a plant is saved inside that plant's own section, and the closet has a section of its own. A plant with nothing to save there (every plant before version 4) is written byte for byte as before.
+
+- **A balance change** to the three grow tables reaches old saves: only how bad things are is saved, never how fast mites breed or what a trap catches.
+- **A problem the game no longer has** is left out when loading, and everything else loads.
+- **The player isn't told twice.** Whether a problem has been seen is saved, so a reload doesn't send `Grow.Trouble.` again.
+
+How the grow room will use it (written ahead; nothing calls it yet):
+
+1. On the server only: `FindSection(SaveSim::Section::GrowRoom, TEXT("Closet"))`. If there is one, `SaveSim::ReadGrowRoom` it; if not, or it is refused, start with `PlantSim::NewGrowRoom`.
+2. After every `AdvanceGrowRoom` and every remedy, write the room and its plants in one `FSaveActionScope`, so mites can't be on the plant and gone from the room after a crash.
+3. A remedy that uses up an item changes **Supplies** too: put it in the same save action.
 
 ## Later systems in the save
 
