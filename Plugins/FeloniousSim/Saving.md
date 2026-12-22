@@ -200,7 +200,7 @@ Written ahead, like the systems themselves; nothing in Unreal calls them yet. Ea
 
 **In co-op,** the crew, the road, the gear and the stash belong to the host's run, and everyone shares them. The bank and the case file are one per player, by save id. The road and the crew know players by their place at the table (0 to 3), so give each player the same place back when the run loads.
 
-**Not in the save, because nothing holds it yet:** seeds from the player's own plants (the bag of seeds in **Supplies** counts shop seeds by row), and the dice of a police search of the stash, which belong to that visit.
+**Not in the save, because nothing holds it yet:** seeds from the player's own plants (the bag of seeds in **Supplies** counts shop seeds by row), trim and other waste left lying in the room (demo version 2: a craft says how much it left, by `DT_CraftItems` row, and nothing keeps it yet), and the dice of a police search of the stash, which belong to that visit. Whoever builds one of these gives it a place in the save in the same change, and `Tools/check-saves.py` stops them if they forget.
 
 ## Switch it on in Unreal (build week 20)
 

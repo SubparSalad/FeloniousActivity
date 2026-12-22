@@ -17,6 +17,7 @@
 
 #include "Case/CaseModel.h"
 #include "Crafting/CraftModel.h"
+#include "Crafting/CraftTrail.h"
 #include "Crafting/RecipeLearning.h"
 #include "Crew/CrewModel.h"
 #include "Crew/CrewSignals.h"
@@ -200,6 +201,7 @@ NOT_SAVED(CraftSim::FStepResult, HandedOver)
 NOT_SAVED(CraftSim::FCraftResult, HandedOver)
 NOT_SAVED(CraftSim::FCraftContext, HandedOver)
 NOT_SAVED(CraftSim::FReveal, WorkedOut)
+NOT_SAVED(CraftSim::FTrailEvent, HandedOver) // trim it leaves on the table is a thing in the room: whatever comes to hold that saves it
 NOT_SAVED(GearSim::FWear, FromTables)
 NOT_SAVED(StashSim::FRules, FromTables)
 NOT_SAVED(StashSim::FSpotRow, FromTables)
