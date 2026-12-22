@@ -27,6 +27,7 @@
 #include "Crew/CrewSignals.h"
 #include "Economy/CashBricks.h"
 #include "Economy/EconomyModel.h"
+#include "Economy/PreRolls.h"
 #include "Economy/RegularsModel.h"
 #include "Gear/GearModel.h"
 #include "Growing/GrowProblems.h"
@@ -56,6 +57,7 @@
 #include "Saving/GrowRoomSaveSections.h"
 #include "Saving/HeatSaveSections.h"
 #include "Saving/PlayerSaveSections.h"
+#include "Saving/PreRollSaveSections.h"
 #include "Saving/ProductSaveSections.h"
 #include "Saving/RegularsSave.h"
 #include "Saving/RivalSaveSections.h"
@@ -111,16 +113,19 @@ SAVE_FIELDS(SaveSim::FStashLabelSave, ProductKey, PackagingRow)
 SAVE_FIELDS(StashSim::FStash, bBuilt, Finish, BuiltAtMinute, Aged, Bags, NextBagId, Cash, Bricks)
 SAVE_FIELDS(StashSim::FStoredBag, Id, Bag)
 
+// Pre-rolls: section 26
+SAVE_FIELDS(PreRollSim::FPile, Count, Safety)
+
 // Selling and the regulars: sections 30 to 33
 SAVE_FIELDS(EconomySim::FEconomy, Minute, Cash, PricePerGram, Customers, Orders, Bills, Today, Yesterday, NextOrderId, RandomState, bEvicted,
 	RegularsRandomState, Regulars)
 SAVE_FIELDS(EconomySim::FCustomerState, Urge, BudgetLeft, bHasTexted, Visits)
 SAVE_FIELDS(EconomySim::FOrder, Id, Customer, Package, Status, bFirstOrder, TextMinute, VisitMinute, LeaveMinute, Bag, AskPrice, OfferPrice,
-	MiddlePrice, KnockMinute, bOnCredit, bWaitingSent, bDoorAnswered)
+	MiddlePrice, KnockMinute, bOnCredit, bWaitingSent, bDoorAnswered, PreRolls)
 SAVE_FIELDS(EconomySim::FBag, Grams, Grade, Safety)
 SAVE_FIELDS(EconomySim::FBillState, NextDueDay, DaysLate)
 SAVE_FIELDS(EconomySim::FDayLedger, Day, MoneyIn, MoneyOut, BagsSold, GramsSold, OrdersTexted, CustomersLost, CashAtEnd, Tips, CreditGiven, CreditRepaid,
-	CustomersSick)
+	CustomersSick, PreRollsSold)
 SAVE_FIELDS(SaveSim::FRegularsSave, RandomState, Regulars) // CaptureRegulars fills it from FEconomy
 SAVE_FIELDS(SaveSim::FRegularSave, CustomerRow, Regular)
 SAVE_FIELDS(EconomySim::FRegular, Trust, Memories, bHasBought, LastPaidPerGram, LastGrade, Owed, bAskedCreditThisWeek, bIntroduced, IntroducedDay,
@@ -244,10 +249,12 @@ NOT_SAVED(EconomySim::FTrustEventRule, FromTables)
 NOT_SAVED(EconomySim::FTrustRules, FromTables)
 NOT_SAVED(EconomySim::FTrust, FromTables)
 NOT_SAVED(EconomySim::FEvent, HandedOver, Type, Minute, OrderId, Customer, Package, Bill, Amount, Grams, VisitMinute, bFirstVisit, Line, BagLine,
-	MemoryLine, TrustEvent, TrustChange, Friend, bOnCredit, TrustLevel, MemoryDetail)
+	MemoryLine, TrustEvent, TrustChange, Friend, bOnCredit, TrustLevel, MemoryDetail, Count)
 NOT_SAVED(EconomySim::FCharm, WorkedOut, BetterPriceShare, ReferralBonus)
 NOT_SAVED(CashSim::FRules, FromTables)
 NOT_SAVED(CashSim::FData, FromTables)
+NOT_SAVED(PreRollSim::FRules, FromTables)
+NOT_SAVED(PreRollSim::FData, FromTables)
 NOT_SAVED(LaunderingSim::FLaws, FromTables)
 NOT_SAVED(LaunderingSim::FRules, FromTables)
 NOT_SAVED(LaunderingSim::FFrontType, FromTables)

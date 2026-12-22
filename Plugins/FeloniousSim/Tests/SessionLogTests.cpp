@@ -319,6 +319,7 @@ namespace
 			case EType::RentReminder: case EType::BillPaid: case EType::BillMissed: case EType::Evicted: case EType::DayEnded:
 			case EType::WaitingAtDoor: case EType::Tipped: case EType::CreditRepaid: case EType::Referred:
 			case EType::Remembered: case EType::StoppedTexting: case EType::GotSick:
+			case EType::PreRollsSold:
 				Last = static_cast<EType>(Type);
 				break;
 			}

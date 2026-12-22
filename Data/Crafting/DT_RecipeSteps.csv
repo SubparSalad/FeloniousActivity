@@ -6,6 +6,7 @@ Build_FloorStash_2,2,Build_FloorStash,2,Set it flush,Finish,Fixed,1,0.05,0.5,0,N
 Age_FloorStash_1,2,Age_FloorStash,1,Dull the new look,Finish,Fixed,1,0.1,0.7,0,None,False,1,"The value is how much of the new look is gone, from 0 to 1. Nine tenths is as good as old. Stays this vague on purpose (content rules)."
 Band_Cash_1,3,Band_Cash,1,Square it up,Finish,Fixed,1,0.1,0.6,0,None,False,1,"The value is how square the stack is when the band goes on, from 0 to 1. A rushed one bulges."
 Bag_Mylar_1,4,Bag_Mylar,1,Weigh,Weight,Order,0,0.05,0.5,0,None,False,0,"As Bag_Zip_1."
+Roll_PreRolls_1,4,Roll_PreRolls,1,Roll them,Finish,Fixed,1,0.1,0.7,0,None,False,1,"The value is how even they came out, from 0 to 1. A rushed one comes apart."
 Clean_TrimKit_1,4,Clean_TrimKit,1,Wipe them down,Finish,Fixed,1,0.1,0.7,0,None,False,1,"The value is how much of the resin came off, from 0 to 1. Nine tenths is clean."
 Calibrate_Scale_1,4,Calibrate_Scale,1,Put the weight on,Weight,Fixed,50,0.05,0.5,0,None,False,1,"Grams on the pan against the 50 g weight. A clear pan is perfect, and buds left beside the weight spoil it. A measurement, so skill never widens it."
 Calibrate_Jeweler_1,4,Calibrate_Jeweler,1,Put the weight on,Weight,Fixed,50,0.05,0.5,0,None,False,1,"As Calibrate_Scale_1."

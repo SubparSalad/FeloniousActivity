@@ -145,3 +145,30 @@ SIM_TEST("bank save: the most a front's open week may hold still closes on books
 		EXPECT_TRUE(!ReadBank(WriteBank(Money, Play::Tables()), Play::Tables(), Again, Problem), std::string("a week with 700 trillion dollars of ") + What + " is refused");
 	}
 }
+
+// The save stress test put a week at exactly the most a save may hold. It loaded, the next $48 of
+// supplies went past that, and the save written after it was refused.
+SIM_TEST("bank save: a front whose week is as full as a save may hold takes no more, so the next save loads too")
+{
+	FMoney Money = SimTest::SaveSample::Bank();
+	FBooks& Week = Money.Fronts[0].ThisWeek;
+	Week.RealSales = MostInAWeek;
+	Week.CashThroughTill = MostInAWeek;
+	Week.ExtraSupplies = MostInAWeek - 100;
+	FMoney Loaded;
+	std::string Problem;
+	EXPECT_TRUE(ReadBank(WriteBank(Money, Play::Tables()), Play::Tables(), Loaded, Problem), "the full week loads: " + Problem);
+
+	const FCents Bank = Loaded.Bank;
+	EXPECT_TRUE(BuySupplies(Loaded, Play::Tables(), 0, 101) == EResult::NoRoom && Loaded.Bank == Bank, "supplies past the most a week holds aren't sold, and cost nothing");
+	EXPECT_TRUE(BuySupplies(Loaded, Play::Tables(), 0, 100) == EResult::Done && Loaded.Bank == Bank - 100, "the last dollar that fits is");
+	EXPECT_TRUE(RecordRealSales(Loaded, Play::Tables(), 0, 1) == EResult::NoRoom, "nor can customers pay more than a week holds");
+	EXPECT_TRUE(PutCashThroughTill(Loaded, Play::Tables(), 0, std::numeric_limits<FCents>::max()) == EResult::NoRoom, "nor can cash go through the till, however much it is");
+	EXPECT_TRUE(ReadBank(WriteBank(Loaded, Play::Tables()), Play::Tables(), Money, Problem), "and the save after that loads: " + Problem);
+
+	FSignals Signals;
+	FEvents Events;
+	AdvanceTo(Loaded, Play::Tables(), Loaded.NextBooksMinute, Signals, Events);
+	EXPECT_TRUE(ReadBank(WriteBank(Loaded, Play::Tables()), Play::Tables(), Money, Problem), "so does the one after the books close: " + Problem);
+	EXPECT_TRUE(RecordRealSales(Loaded, Play::Tables(), 0, 100) == EResult::Done, "and a new week starts with room");
+}

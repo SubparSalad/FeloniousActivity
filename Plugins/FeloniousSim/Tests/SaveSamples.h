@@ -20,6 +20,7 @@
 #include "Crew/CrewModel.h"
 #include "Economy/CashBricks.h"
 #include "Economy/EconomyModel.h"
+#include "Economy/PreRolls.h"
 #include "Growing/StrainGenetics.h"
 #include "Laundering/LaunderingModel.h"
 #include "Rivals/RivalModel.h"
@@ -315,6 +316,12 @@ namespace SimTest
 		inline CashSim::FBricks Bricks()
 		{
 			return { { 10000, 1.f }, { 10000, 0.8125f }, { 10000, 0.21875f } };
+		}
+
+		// Two crafts' worth, some of it from buds that got a little mold.
+		inline PreRollSim::FPile PreRolls()
+		{
+			return { 11, 62.5f };
 		}
 
 		// Two fronts, one of them losing money, and a paper trail.

@@ -490,6 +490,30 @@ class WhatTheGameNeeds(Workshop):
         self.replace("Crafting/DT_RecipeLearning.csv", ",3,Band_Cash,", ",3,Band_Money,")
         self.assert_says("Data/Economy/DT_CashRules.csv", "needs a row named Demo", "Data/Crafting/DT_Recipes.csv", "needs a recipe named Band_Cash", count=2)
 
+    def test_pre_rolls(self):
+        rules, recipes, grades = "Economy/DT_PreRollRules.csv", "Crafting/DT_Recipes.csv", "Economy/DT_GradePrices.csv"
+        for table, row, column, value, where, says in (
+                (rules, "Demo", "Version", "5", "Demo, column Version", "Roll_PreRolls arrives in version 4"),
+                (rules, "Demo", "PriceUSD", "4.5", "Demo, column PriceUSD", "up to $4.6 for it in a bag"),
+                (rules, "Demo", "PriceUSD", "6.5", "Demo, column PriceUSD", "Mids bring $6.3 in a bag"),
+                (recipes, "Roll_PreRolls", "Input1Amount", "12", "Demo, column PriceUSD", "is 5, which is $2.5 for a gram of Shake"),
+                (grades, "Shake", "PriceMultiplier", "0.5", "Demo, column PriceUSD", "up to $5.75 for it in a bag"),
+                (recipes, "Roll_PreRolls", "Input1", "TrimWaste", "Roll_PreRolls, column Input1", "Put Buds"),
+                (recipes, "Roll_PreRolls", "Output", "Bag", "Roll_PreRolls, column Output", "Put PreRoll")):
+            with self.subTest(table=table, column=column, value=value):
+                path = self.root / "Data" / table
+                was = path.read_text(encoding="utf-8")
+                self.set_cell(table, row, column, value)
+                self.assert_says(f"Row {where}: ", says, count=1)
+                path.write_text(was, encoding="utf-8")
+
+    def test_pre_rolls_without_their_rules_or_their_recipe(self):
+        self.replace("Economy/DT_PreRollRules.csv", "\nDemo,", "\nDemos,")
+        for table in ("Crafting/DT_Recipes.csv", "Crafting/DT_RecipeSteps.csv", "Crafting/DT_RecipeLearning.csv", "Progression/DT_SkillXp.csv"):
+            path = self.root / "Data" / table
+            path.write_text(path.read_text(encoding="utf-8").replace("Roll_PreRolls", "Roll_Something"), encoding="utf-8")
+        self.assert_says("Data/Economy/DT_PreRollRules.csv", "needs a row named Demo", "Data/Crafting/DT_Recipes.csv", "needs a recipe named Roll_PreRolls", count=2)
+
     def test_a_row_version_one_cant_do_without(self):
         # Nothing else in the tables points at it, and after a commit git doesn't miss it either.
         self.replace("Economy/DT_Bills.csv", "Rent,1,", "Rents,1,")
