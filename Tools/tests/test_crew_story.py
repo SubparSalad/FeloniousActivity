@@ -25,6 +25,10 @@ class TheCrew(StoryWorkshop):
         self.drop(self.LINES, "Name", "Lenny_PayCut_01")
         self.assert_says("needs 1 Lenny line with Situation PayCut", "lowers their wage")
 
+    def test_somebody_who_misses_a_lot_of_shifts_has_more_to_say_about_it(self):
+        self.set_cell(crew.HIRES, "Wren", "Reliability", "40")
+        self.assert_says("needs 4 Wren lines with Situation NoShow, and has 1")
+
     def test_a_new_mistake_needs_words_from_everybody_who_can_make_it(self):
         self.edit(crew.MISTAKES, lambda rows: [*rows, {**next(r for r in rows if r["Name"] == "Trimmer_WrongBin"), "Name": "Trimmer_Sneezed"}])
         self.assert_says("needs 1 TrimHand line with Situation Mistake_Trimmer_Sneezed", count=1)

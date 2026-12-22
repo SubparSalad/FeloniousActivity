@@ -6,27 +6,27 @@ Everything the people who work for you say, one person at a time. Who they are, 
 
 | Who | Job | Lines |
 | --- | --- | --- |
-| [Kai](#kai) | Runner | 35 |
-| [Lenny](#lenny) | Handyman | 33 |
+| [Kai](#kai) | Runner | 36 |
+| [Lenny](#lenny) | Handyman | 36 |
 | [Doreen](#doreen) | Lookout | 33 |
 | [Wren](#wren) | Runner | 35 |
 | [Tobes](#tobes) | Runner | 35 |
-| [Sal](#sal) | Handyman | 33 |
+| [Sal](#sal) | Handyman | 34 |
 | [Mitch](#mitch) | Runner | 21 |
-| [Juno](#juno) | Runner | 35 |
-| [Tansy](#tansy) | Trimmer | 35 |
-| [Ivo](#ivo) | Grower | 35 |
-| [Odell](#odell) | Lookout | 33 |
-| [Bonnie](#bonnie) | Shop attendant | 34 |
+| [Juno](#juno) | Runner | 36 |
+| [Tansy](#tansy) | Trimmer | 36 |
+| [Ivo](#ivo) | Grower | 36 |
+| [Odell](#odell) | Lookout | 34 |
+| [Bonnie](#bonnie) | Shop attendant | 35 |
 | [Ansel](#ansel) | Bookkeeper | 32 |
-| [Rhonda](#rhonda) | Handyman | 33 |
-| [Cabot](#cabot) | Driver | 34 |
-| [Dario](#dario) | Cook | 34 |
-| [Etta](#etta) | Breeder | 33 |
-| [Clement](#clement) | Enforcer | 32 |
-| [Family (a spare voice)](#family-a-spare-voice) | Any | 28 |
-| [Grumble (a spare voice)](#grumble-a-spare-voice) | Any | 28 |
-| [Student (a spare voice)](#student-a-spare-voice) | Any | 28 |
+| [Rhonda](#rhonda) | Handyman | 34 |
+| [Cabot](#cabot) | Driver | 35 |
+| [Dario](#dario) | Cook | 35 |
+| [Etta](#etta) | Breeder | 34 |
+| [Clement](#clement) | Enforcer | 33 |
+| [Family (a spare voice)](#family-a-spare-voice) | Any | 29 |
+| [Grumble (a spare voice)](#grumble-a-spare-voice) | Any | 29 |
+| [Student (a spare voice)](#student-a-spare-voice) | Any | 29 |
 
 ## Kai
 
@@ -65,7 +65,7 @@ The old coworker, now with a route. The easiest person to like and the hardest o
 - ▸ *I'll come with you* → `03`
 - ▸ *I can't* → `04`
 
-`03` **Kai:** W. ok. we stand by the wall where the vending machine was, for eleven minutes, and then we leave. that's the whole plan  
+`03` **Kai:** W. ok. we stand by the wall where the vending machine was, for six minutes, and then we leave. that's the whole plan  
 <sub>event `Crew.Favor.Done`</sub>
 
 `04` **Kai:** no yeah. that's fair. i'll wave at the wall for you
@@ -81,7 +81,8 @@ The old coworker, now with a route. The easiest person to like and the hardest o
 | `GoodShift_Warm` | i used to deliver sandwiches for a gold star. this is better. don't tell the app. don't tell the star |
 | `GoodShift_Cold` | done. everybody got theirs. |
 | `NoShow` | ok so i didn't go today. i had a flat, and then i had a nap about the flat. i'm sorry. it won't be a thing |
-| `AsksRaise` | ok don't laugh. {Raise} a shift? i looked up how you're supposed to ask and it was all horrible so i'm just asking |
+| `NoShow` | so today got away from me. i was ready. i had the shoes on. i don't have a better version of this |
+| `AsksRaise` | ok so everybody i know makes more than me, and i know everybody. {Raise} a shift? |
 | `AsksRaise_Cold` | it should be {Raise} a shift. you know it should. |
 | `RaiseGiven` | W. big W. i told my bike. i'm getting it a bell |
 | `PayCut` | oh. ok. i mean. is it me or is it the money. you can say if it's the money |
@@ -103,7 +104,7 @@ The old coworker, now with a route. The easiest person to like and the hardest o
 | `CaughtLeft` | i hope you're ok. i mean that. but i gotta not be near this for a while. it's not you. it's like seventy percent not you |
 | `CaughtStayed` | everybody asked if i was quitting. i said quitting what. i don't have a job. i have a friend with errands |
 | `Promoted` | me. in charge. of people. do i get a chair? i don't need a chair. ...can it spin? |
-| `GoodShift_Manager` | i made a schedule. it has colors. nobody's read it. i've read it like nine times. it's beautiful |
+| `GoodShift_Manager` | i made a schedule. it has colors. nobody's read it. i've read it like six times. it's beautiful |
 | `Mistake_Runner_LightBags` | two people say theirs was light. i didn't weigh them because i didn't think i was a person who had to. that's on me |
 | `Mistake_Runner_BroughtFriend` | so a guy came along for some of it. he's cool. he's from the taco truck. ok i heard it as i typed it |
 | `Mistake_Runner_LostChange` | i messed up the change on a big one. i was doing the math and a dog looked at me |
@@ -164,6 +165,9 @@ The regular with the bad back, back at a job he's good at. Careful, proud and ea
 | `GoodShift_Warm` | I told my sister I'm working. She asked who for. I said a friend. She wrote it on her calendar - Lenny |
 | `GoodShift_Cold` | The work is finished. I put everything back where it was - Leonard |
 | `NoShow` | I didn't come today. It was a bad one. I won't dress it up. Next time I'll be there, and I'll be shaved - Lenny |
+| `NoShow` | It was my back today. I got as far as the stairs, and we talked it over. The stairs won - Lenny |
+| `NoShow` | I wasn't there. I didn't like the sound of my own excuse, so I've left it out - Lenny |
+| `NoShow` | It was another one of those days. I'm not going to promise anything. I've put the alarm clock where I can see it - Lenny |
 | `AsksRaise` | I've written this four times. {Raise} a shift. There. The first three had an apology in them - Lenny |
 | `AsksRaise_Cold` | {Raise} a shift would be the going rate. I expect you know that - Leonard |
 | `RaiseGiven` | Thank you. I sat in the truck a minute. It's been a long time since a number went the right way - Lenny |
@@ -239,7 +243,7 @@ The neighbor in 4A, finally asked to do what she's always done. Files the player
 | --- | --- |
 | `FirstShift` | 4B. My first day. Two dog walkers, one jogger who wasn't dressed for it, and a van that turned around. I've given the van its own page. - D. |
 | `GoodShift` | 4B. Nothing happened, and I watched all of it. - D. |
-| `GoodShift` | 4B. A man stood on the corner for eleven minutes. He was waiting for his wife. She was worth it. - D. |
+| `GoodShift` | 4B. A man stood on the corner for seven minutes. He was waiting for his wife. She was worth it. - D. |
 | `GoodShift` | 4B. I took Sergeant along. He's very good. He looks at people until they remember somewhere to be. - D. |
 | `GoodShift_Warm` | 4B. I carried the mail for twenty-six years, and nobody once asked me what I'd seen. It's nice to be asked, dear. - D. |
 | `GoodShift_Cold` | 4B. The hours were done. There is nothing you need to know. - 4A |
@@ -287,7 +291,7 @@ Nadia's friend from the bar. Honest to a fault, on time and frightened, in that 
 - ▸ *Does Nadia know?* → `03`
 - ▸ *Not yet* → `05`
 
-`03` **Wren:** I haven't told her. She sent me a list anyway. It's called "If you do it." It has eleven things on it.
+`03` **Wren:** I haven't told her. She sent me a list anyway. It's called "If you do it." It has twelve things on it.
 
 - ▸ *(Pay {UpFront})* → `04`
 - ▸ *Not yet* → `05`
@@ -321,7 +325,7 @@ Nadia's friend from the bar. Honest to a fault, on time and frightened, in that 
 | `GoodShift` | Hi. Everybody was nice. A man held a door for me and I nearly told him everything. I told him it was cold. |
 | `GoodShift` | Hi. All done, and my change is right. I counted at every corner. People think I'm looking for a bus. |
 | `GoodShift` | Hi, it went fine. I've started saying "it went fine" before anyone asks. Is that suspicious? |
-| `GoodShift_Warm` | Hi. I've had nine bosses, and you're the first one who's never thrown a towel at me. I just wanted to say that. |
+| `GoodShift_Warm` | Hi. I've had seven bosses, and you're the first one who's never thrown a towel at me. I just wanted to say that. |
 | `GoodShift_Cold` | Done. The money's right. You can count it. |
 | `NoShow` | Hi. I didn't come. I got as far as the corner, and there was a man in a parked car. He was eating soup. I know that now. |
 | `AsksRaise` | Hi. I've been told nobody gives you what you don't ask for. So. {Raise} a shift? I'm pressing send with my eyes shut. |
@@ -400,7 +404,7 @@ Kai's friend with all the questions. Good company and good at the job, and nobod
 | `Innocent` | Me? No! Wow. Okay. Who else handles it? I'm only asking because it isn't me. |
 | `Arrested` | Hey hey! It's Tobes. I'm in a cell! It's {CrewBail}! Have you been in here before? What did you tell them? |
 | `BailedOut` | You got me out! So who handles the money for that? Do you just have that lying around? |
-| `LawyerSent` | I'm out! Great lawyer! I asked eleven questions, and the answer was always "don't." Is that what you pay for? |
+| `LawyerSent` | I'm out! Great lawyer! I asked fourteen questions, and the answer was always "don't." Is that what you pay for? |
 | `LeftInside` | Home. I had plenty of time to think up questions. I won't be asking them. |
 | `OutEarly` | They just let me go! I know. I'd be suspicious too. Are you suspicious? You can say. |
 | `TurnedDownOffer` | Somebody tried to hire me away! I asked them everything. Do you want to know what they pay? Do you want to know where they sit? |
@@ -456,6 +460,7 @@ The real plumber. The best hands in the county, cheerful, and loyal to the money
 | `GoodShift_Warm` | You don't hover. I've had doctors hover. I forgot three things today, and I'm only charging you for two. |
 | `GoodShift_Cold` | Job's done. Funny thing. I've started remembering things. |
 | `NoShow` | Didn't make it. Somebody's ceiling came down. They were under it, and they had cash. |
+| `NoShow` | Wasn't there. I'd tell you why, but I've forgotten, and that one wasn't on purpose. |
 | `AsksRaise` | {Raise} a shift. I'm not asking because I like you. I like you fine. I'm asking because it's {Raise}. |
 | `AsksRaise_Cold` | {Raise} a shift. My memory's getting better every day, and I'd hate for that to catch on. |
 | `RaiseGiven` | Pleasure. I've already forgotten what I used to make. |
@@ -588,6 +593,7 @@ The runner the old head vouches for. Ran the 800 for the county until a knee end
 | `GoodShift_Warm` | I used to run the 800 for the county, and there was never anybody at the end. Here there's 1 person at the end of every flight. |
 | `GoodShift_Cold` | Finished. |
 | `NoShow` | 0 for 1 today. I overslept. I'm not going to make it sound like an injury. |
+| `NoShow` | Missed it. That's 1 more than I ever wanted to have. I've set 4 alarms. |
 | `AsksRaise` | I made a chart. It has 1 bar. The bar is {Raise} a shift. I can bring the chart. |
 | `AsksRaise_Cold` | {Raise} a shift. You've got the numbers. |
 | `RaiseGiven` | Personal best. Thank you. I ran 1 lap of the block. Nobody saw. |
@@ -601,7 +607,7 @@ The runner the old head vouches for. Ran the 800 for the county until a knee end
 | `LawyerSent` | Home. The lawyer said 2 words: "Don't answer." I answered 0 questions. That's a shutout. |
 | `LeftInside` | Out. The ceiling has 212 tiles. I had time to check my work. |
 | `OutEarly` | Home early. 0 reasons given. When they stop a race early, it's because somebody's hurt. Is somebody hurt? |
-| `TurnedDownOffer` | I got an offer. It was a bigger number. I said no and ran 2 blocks, so I couldn't change my mind. |
+| `TurnedDownOffer` | I got an offer. It was a bigger number. I said no in under 1 second. Nobody was timing it. I was. |
 | `Quit` | I'm out. I don't quit things. That's how you know. |
 | `Scared` | I counted 5 patrol cars before the first door. I've never pulled out of anything. I'm pulling out. |
 | `Poached` | I'm changing teams. It's a bigger number. You knew that about me by day 1. |
@@ -633,7 +639,7 @@ The trimmer who has done a harvest or two for Plumber. Sweet, vague and hard to 
 - ▸ *How much is a harvest or two?* → `03`
 - ▸ *Not yet* → `05`
 
-`03` **Tansy:** I don't know it in grams. I know it in podcasts. It was about nine podcasts.
+`03` **Tansy:** I don't know it in grams. I know it in podcasts. It was about five podcasts.
 
 - ▸ *(Pay {UpFront})* → `04`
 - ▸ *Not yet* → `05`
@@ -670,7 +676,8 @@ The trimmer who has done a harvest or two for Plumber. Sweet, vague and hard to 
 | `GoodShift_Warm` | My mom asked if I like my job, and I said "kind of." From me that's a parade. |
 | `GoodShift_Cold` | {CameBack}. I weighed it twice. That's the number. |
 | `NoShow` | I was going to come, and then it was sort of three o'clock. I don't know how it gets to be three o'clock. |
-| `AsksRaise` | I was thinking {Raise} a shift? Or around there. No. There. Exactly there. I practiced that, kind of. |
+| `NoShow` | I didn't come in. I sort of thought it was Sunday? It wasn't even close to Sunday. |
+| `AsksRaise` | Could it maybe be {Raise} a shift? That one isn't an ish. I took the ish off. |
 | `AsksRaise_Cold` | {Raise} a shift. Exactly {Raise}. |
 | `RaiseGiven` | Really? Okay! I thought you'd say maybe. I'd have said maybe. |
 | `PayCut` | Oh. So it's sort of less. How much is sort of? ...I looked. It's exactly less. |
@@ -752,6 +759,7 @@ The grower Denise sends. Gentle, a little odd, and wonderful with plants. Lives 
 | `GoodShift_Warm` | I told them who you are. I said you're the reason the water comes. They asked me to say thank you, so. Thank you. |
 | `GoodShift_Cold` | The plants are watered. |
 | `NoShow` | I didn't come in. I was ill. Could you go and say hello to them? Don't say I was ill. They worry. |
+| `NoShow` | I wasn't in. The fern at home had a bad night, and I sat up with her. Tell the others I asked after them. |
 | `AsksRaise` | I'd like to ask for {Raise} a shift. I said it to them first, for practice. They all thought it was reasonable. |
 | `AsksRaise_Cold` | {Raise} a shift, please. It's only me asking. |
 | `RaiseGiven` | Thank you. I told them. One of them dropped a leaf, but I think that was about something else. |
@@ -764,7 +772,7 @@ The grower Denise sends. Gentle, a little odd, and wonderful with plants. Lives 
 | `BailedOut` | Thank you. There was a plant in the waiting room, and nobody had ever said a word to it. I said I'd write. |
 | `LawyerSent` | I'm home. The lawyer told me not to talk, so I listened instead. The lights in there say more than you'd think. |
 | `LeftInside` | I'm out. I kept asking who was doing the watering. They thought I was asking about myself. |
-| `OutEarly` | They let me go early. I only told them the story about the hedge. I think I told it for quite a long time. |
+| `OutEarly` | They let me go early. Nobody said why. The fern at home hadn't even had time to sulk. She asked me, and I couldn't tell her either. |
 | `TurnedDownOffer` | Somebody asked me to come and work for them. I went to look at the room. Nobody had ever said a kind word in it. I said no. |
 | `Quit` | I'm going. I've said goodbye to them. I'll say it to you too. Goodbye. |
 | `Scared` | The police were outside for so long that I'd started to whisper. The fern at home says I should stop. She's right. I'm sorry. |
@@ -818,6 +826,7 @@ The lookout who doesn't sleep. Worked nights until the job ended, and the nights
 | `GoodShift_Warm` | Quiet. I've been awake since 2011. First time it's been any use to anybody. |
 | `GoodShift_Cold` | Quiet. |
 | `NoShow` | Missed it. Set an alarm, so I'd know when to go. First night in years I slept through one. |
+| `NoShow` | Wasn't there. Sat down for a minute. It wasn't a minute. |
 | `AsksRaise` | Long night. Did some sums. {Raise} a shift. Did them again. Still {Raise}. |
 | `AsksRaise_Cold` | {Raise} a shift. |
 | `RaiseGiven` | Good news. Read it twice. Went for a walk at four in the morning. Smiled at the fox. |
@@ -877,12 +886,13 @@ The attendant who answered the card in the window. Believes in the shop with her
 | --- | --- |
 | `FirstShift` | First day done! Somebody asked if we do curtains, and I said I'd find out! Do we do curtains? |
 | `GoodShift` | Somebody left us a review! It says "open"! That's all it says, but it's true! |
-| `GoodShift` | I sorted the lost property! There are nine socks, and none of them know each other! |
+| `GoodShift` | I sorted the lost property! There are seventeen socks, and none of them know each other! |
 | `GoodShift` | Good day! I said "have a lovely day" to everybody, and two of them said it back! |
 | `GoodShift_Warm` | I told my dad I work somewhere with a future! He asked what kind of business it is, and I said a clean one! |
 | `GoodShift_Cold` | I locked up. It's all on the counter. |
 | `NoShow` | I missed my shift! I'm so sorry! I stayed up making a new sign for the counter, and then I slept through the counter! |
-| `AsksRaise` | I read that you should know your worth! It's {Raise} a shift! I looked it up! |
+| `NoShow` | I got on the wrong bus! It was a very nice bus! By the time I'd found my way back, it was all over! I'm so sorry! |
+| `AsksRaise` | There's a card in a window down the street, and it says {Raise} a shift for my job! I like our window better! I just thought I'd mention it! |
 | `AsksRaise_Cold` | I think it should be {Raise} a shift. I've thought so for a while. |
 | `RaiseGiven` | Thank you! I'm going to frame it! Not the money, the envelope! |
 | `PayCut` | Oh! Okay! Is the shop all right? I can bring my own pens! |
@@ -894,15 +904,15 @@ The attendant who answered the card in the window. Believes in the shop with her
 | `BailedOut` | Thank you! I told them you'd sort it out! They wrote that down! |
 | `LawyerSent` | I'm home! Your lawyer was lovely! I didn't know we had a lawyer! That's so professional! |
 | `LeftInside` | I'm home. I gave them the shop's number. It rang and rang. |
-| `OutEarly` | They let me go early! They wanted to hear all about the shop! Nobody ever wants to hear about the shop! |
+| `OutEarly` | They let me go early! They said there'd been some sort of mix-up! That's what I'd told them! |
 | `TurnedDownOffer` | Somebody asked me to come and work for them! I said I'm already somewhere! It felt wonderful! |
 | `Quit` | I've left my badge by the till. I did like it here, for a while. |
 | `Scared` | There are police outside all the time now! I don't think they're customers! I'm going to stay home! I'm so sorry! |
 | `Poached` | I've got a new job! It has a break room! I'm sorry! I'll miss my counter! |
 | `Fired` | Was it the sign? ...It's all right. I'll just water the plant on my way out. It's plastic. I like to. |
 | `Fired_Paid` | That's so kind! I've never been let go with a bonus! Could I put you down as a reference? |
-| `CaughtLeft` | My dad heard about you. He told me sitting down. I don't think I can come back. Was it ever a shop? |
-| `CaughtStayed` | I'm still here! Whatever it was, people still need somewhere to go with their bags! And there's a new sign! |
+| `CaughtLeft` | My dad heard about you. He told me sitting down. I don't think I can come back. I'd only just learned everybody's names. |
+| `CaughtStayed` | I'm still here! People still need somewhere to go with their bags! And there's a new sign! |
 | `Promoted` | Manager! Of the shop? ...What do you mean, "and the rest of it"? |
 | `GoodShift_Manager` | I understand the business so much better now! I went home and sat on the floor for a while! I'm fine! |
 | `Mistake_Attendant_ShortTill` | The till's a bit out! I gave the wrong change all morning! In my defense, everyone was so happy about it! |
@@ -944,7 +954,7 @@ The bookkeeper the accountant trained. Precise, discreet and lonelier than he le
 | `GoodShift` | The books balance. They also look as though they always have, which is the harder half. |
 | `GoodShift` | I found four dollars. They were not lost, merely unsupervised. |
 | `GoodShift` | Everything adds up. I went home and thought about nothing, as advised. |
-| `GoodShift_Warm` | I have kept books for eleven people. Yours are the only ones I take my jacket off for. |
+| `GoodShift_Warm` | I have kept books for six people. Yours are the only ones I take my jacket off for. |
 | `GoodShift_Cold` | The books are done. Did you want something else? |
 | `NoShow` | I was absent today. There is an explanation. It is dull, and I am prepared to give it. |
 | `AsksRaise` | The correct figure for my work is {Raise} a shift. I mention it the way one mentions rain. |
@@ -1009,7 +1019,8 @@ The handyman the electrician sends. All her own tools, most of a van, and a good
 | `GoodShift` | That's working again. If it hums, that's good. If it whistles, call me. I'm twenty minutes away. I'm always twenty minutes away. |
 | `GoodShift_Warm` | The van passed her inspection! Don't ask who inspected her. You're in my will now, by the way. You get the van. |
 | `GoodShift_Cold` | It's fixed. It took all day. That's how long it takes. |
-| `NoShow` | Didn't make it! The van got to the end of my road and had a think. I've been twenty minutes away since nine. |
+| `NoShow` | Didn't make it! The van got to the end of my road and had a think. I've been twenty minutes away since eight. |
+| `NoShow` | I never made it. The van did. I'd left the brake off. I'm sorry, and she's fine. |
 | `AsksRaise` | I'll be quick. {Raise} a shift. The van needs a door. I've been using a picture of a door. |
 | `AsksRaise_Cold` | {Raise} a shift. I've got rent like anybody. |
 | `RaiseGiven` | You're a gem! The van's getting a door! An actual one, with the handle on the inside! |
@@ -1031,8 +1042,8 @@ The handyman the electrician sends. All her own tools, most of a van, and a good
 | `CaughtLeft` | I'm going to park somewhere else for a while. I'd say twenty minutes, but it's longer than that. |
 | `CaughtStayed` | You all right? I'm still here. The van's been in pieces on my lawn three times, and she still goes. You'll go. |
 | `Promoted` | Me? Managing? I'll have it running in twenty minutes! ...A week. ...Let's say a month. |
-| `GoodShift_Manager` | Gave everybody a lift today! One at a time. The van's only got the one seat. |
-| `Mistake_Handyman_Loud` | I went through a wall at dinner time. "Twenty minutes," I told them. The whole floor had come out to look by then. |
+| `GoodShift_Manager` | Gave everybody a lift today! One at a time. The van's only got the one spare seat. |
+| `Mistake_Handyman_Loud` | The whole floor came out to look. I'd promised them twenty minutes and no noise. That was a wall ago. |
 | `Mistake_Handyman_Redo` | I fixed it wrong. I know. The part came off the van, so now you've both got the same problem. |
 | `Mistake_Manager_DoubleBooked` | I put two people on one job and nobody on the other. I said I'd pop over and do it myself in twenty minutes. That was this morning. |
 | `Mistake_Any_CameBack` | I came back at midnight for my charger. The van's horn went off. She does that when she's pleased. |
@@ -1045,7 +1056,7 @@ The driver the mechanic knows. Says little, knows every street in the county, an
 
 ### Being hired: Cabot
 
-**Cabot:** Cabot. The mechanic sent me. I came by Tallow and the viaduct. You'd have come by Quarry Road. That's six minutes you don't get back.
+**Cabot:** Cabot. The mechanic sent me. I came round by the viaduct. You'd have come by Tallow. That's six minutes you don't get back.
 
 **Cabot:** {UpFront} before the first run. After that I don't need to know what it is. Only where it starts and where it stops.
 
@@ -1070,19 +1081,20 @@ The driver the mechanic knows. Says little, knows every street in the county, an
 | `FirstShift` | Left on Tallow, right at the viaduct, and a long look at the river. Delivered. The look wasn't on the way. |
 | `GoodShift` | Every light on Quarry Road was green. All eleven. I've told everyone I know, and now I've told you. |
 | `GoodShift` | Delivered. Tallow Street's dug up again. There's a man there who waves his sign like he's sorry. Go by the viaduct. |
-| `GoodShift` | Merrow Bridge, with nobody on it. I know it's longer. It's my only vice. |
+| `GoodShift` | Over Merrow Bridge and back, with nobody on it. It wasn't on the way. It's my only vice. |
 | `GoodShift_Warm` | Everybody I've worked for gets a route. Yours goes past the water. It isn't the quick one. It's the nice one. |
 | `GoodShift_Cold` | Dropped off. No trouble. |
 | `NoShow` | Didn't drive today. The car's fine. I took a left at breakfast, in my head, and couldn't find the way back. |
+| `NoShow` | I didn't make it. There was a detour, and then a detour off the detour. I know these streets. I should've known. |
 | `AsksRaise` | There's a long way round to this, and I'm not taking it. {Raise} a shift. |
 | `AsksRaise_Cold` | {Raise} a shift. You know the address. |
-| `RaiseGiven` | Appreciated. I took the bridge home, with the windows down. |
+| `RaiseGiven` | Appreciated. I drove out over the bridge and back tonight, with the windows down. |
 | `PayCut` | That's a turn I didn't see a sign for. I'll take it. I won't say I like it. |
 | `PayLate` | Friday was the stop, and you drove right past it. {WagesOwed}. There's a place to turn around just ahead. |
 | `PaidLate` | Got it. You took the scenic route, but you got there. |
 | `Guilty` | I took a wrong turn with some of it. ...No. It was an exit, and I knew it was an exit. |
 | `Innocent` | No. I get things from here to there. It's the only thing I've ever been any good at. Don't take that off me. |
-| `Arrested` | It's Cabot. They've got me. It's {CrewBail}. They drove me here the slow way, down Quarry Road. I didn't say anything. It hurt. |
+| `Arrested` | It's Cabot. They've got me. It's {CrewBail}. They drove me here the slow way, right through the roadworks on Tallow. I didn't say anything. It hurt. |
 | `BailedOut` | Thank you. I walked out, turned left, and didn't care where it went. That's a first. |
 | `LawyerSent` | Home. Good lawyer. Knows when to go around. I said nothing all the way there and all the way back. |
 | `LeftInside` | I'm out. There are four ways into that building. I listened to all of them. |
@@ -1097,10 +1109,10 @@ The driver the mechanic knows. Says little, knows every street in the county, an
 | `CaughtStayed` | You took a bad turn. I've taken that one. It comes out somewhere. I'm still here. |
 | `Promoted` | Off the road? ...You'd want me to sit still. In a building. I can try it. |
 | `GoodShift_Manager` | Everybody got where they were going, and I did it from a chair. I steered a bit, out of habit. I still say take the viaduct. |
-| `Mistake_Driver_Lost` | I took a wrong turn. Me. There's a street off Ropewalk that I'd swear wasn't there last year, and it goes nowhere for an hour. |
+| `Mistake_Driver_Lost` | I took a wrong turn. Me. There's a street in Ropewalk that I'd swear wasn't there last year, and it goes nowhere for an hour. |
 | `Mistake_Driver_LateArrival` | I got there after everybody was asleep. I took Quarry Road, and so did everybody else. The car and I came in like a brass band. |
 | `Mistake_Manager_DoubleBooked` | Two people on one job, and nobody on the other. That's a pileup on one street and an empty road on the next. I was the lights. |
-| `Mistake_Any_CameBack` | Midnight, back for my charger. Eleven minutes by Quarry Road. It should've been nine. I was annoyed both ways. |
+| `Mistake_Any_CameBack` | Midnight, back for my charger. Twelve minutes by the viaduct. It should've been ten. I was annoyed both ways. |
 
 ## Dario
 
@@ -1139,6 +1151,7 @@ The cook who learned from the retired one. Twenty years of restaurant kitchens, 
 | `GoodShift_Warm` | I've said "chef" to a lot of people because they made me, chef. I thought you'd like to know the difference. |
 | `GoodShift_Cold` | It's done. It's on the side. |
 | `NoShow` | I missed service, chef. There's no good way to say it. In my first kitchen they'd have thrown a pan, and I'd have thanked them. |
+| `NoShow` | I wasn't on today, chef. I burned my hand making toast. Twenty years, and it was toast. |
 | `AsksRaise` | {Raise} a shift, chef. You never ask for money hungry, so I ate first, and I still think so. |
 | `AsksRaise_Cold` | {Raise} a shift. That's what it costs. |
 | `RaiseGiven` | Thank you, chef. I bought a knife. I don't need a knife here. It's just what we do. |
@@ -1200,10 +1213,11 @@ The breeder's hands. Labels everything, lunch included, because of all the thing
 | `FirstShift` | MOTHERS: all alive. CUTTINGS: in. LUNCH: labeled. ME: happy to be here. |
 | `GoodShift` | TRAY ONE: rooting. TRAY TWO: thinking about it. ME: not allowed to poke them. |
 | `GoodShift` | MOTHERS: fine. LABELS: straight. THE ONE IN THE CORNER: dramatic. ME: fine. |
-| `GoodShift` | TODAY: good. MY SANDWICH: gone by eleven. SUSPECT: known. ME: sorry. |
+| `GoodShift` | TODAY: good. MY SANDWICH: gone by ten. SUSPECT: known. ME: sorry. |
 | `GoodShift_Warm` | THIS JOB: the longest I've ever kept a label on anything. ME: staying, if that's all right. |
 | `GoodShift_Cold` | TRAYS: done. |
 | `NoShow` | SHIFT: missed. REASON: a bad day, no label for it. ME: working on the label. |
+| `NoShow` | SHIFT: missed. ALARM: set for the wrong day. ME: labeling the alarm. |
 | `AsksRaise` | ENVELOPE: {Raise} a shift. STATUS: imaginary so far. ME: hopeful. |
 | `AsksRaise_Cold` | WAGE: should be {Raise} a shift. |
 | `RaiseGiven` | ENVELOPE: real. ME: also real, it turns out. |
@@ -1263,13 +1277,14 @@ The one at the door. Large, polite and rarely asked twice. Knits. Never lays a h
 
 | When | What they say |
 | --- | --- |
-| `FirstShift` | Good evening. A quiet first shift. I held the door for fourteen people, and eleven thanked me. I remember the three. |
+| `FirstShift` | Good evening. A quiet first shift. I held the door for fourteen people, and twelve thanked me. I remember the two. |
 | `GoodShift` | Good evening. A gentleman wished to come in, and I wished him not to. We agreed in the end. He thanked me. |
 | `GoodShift` | Good evening. Somebody called me "sir" and then dropped his keys. I picked them up for him, and he called me "sir" again. |
 | `GoodShift` | Good evening. Nothing to report. I finished a scarf. |
 | `GoodShift_Warm` | Good evening. People see the size and stop there. You said "of course" when I asked to sit down. I haven't forgotten it. |
 | `GoodShift_Cold` | The door was fine. |
 | `NoShow` | Good evening. I wasn't there, and I'm sorry. I've no excuse that would fit through the door. |
+| `NoShow` | Good evening. I missed my shift. My mother had a fall. She's quite all right. I ought to have sent word, and I'm sorry. |
 | `AsksRaise` | Good evening. I wonder if I might ask for {Raise} a shift, please. I'll only ask the once. |
 | `AsksRaise_Cold` | {Raise} a shift. I don't usually have to ask. |
 | `RaiseGiven` | Good evening. Thank you. I've bought my mother a chair. A proper one. She says thank you too. |
@@ -1320,9 +1335,10 @@ A spare voice, for the second person of a kind and everybody after. Works for a 
 | --- | --- |
 | `FirstShift` | First day went fine. My aunt called twice. I told her I work in storage. She said, "Storing what?" She's quick. |
 | `GoodShift` | Good day. My cousin says I've got a calling. He thinks it's storage, but I took it. |
-| `GoodShift` | All done. There are nine people coming for supper, so wish me luck. |
+| `GoodShift` | All done. There are ten people coming for supper, so wish me luck. |
 | `GoodShift_Cold` | It's done. Good night. |
 | `NoShow` | I didn't make it in. Somebody's always got a fever in this house, and today it was everybody. |
+| `NoShow` | I missed it. Four of us share one alarm, and it turns out none of us was in charge of it. |
 | `AsksRaise` | There's another baby on the way. Not mine. It's never mine. {Raise} a shift would help. |
 | `RaiseGiven` | Thank you. My grandmother's lighting a candle for you, and she doesn't even know what you're called. |
 | `PayCut` | All right. We've done less on less. I'd rather not find out how much less. |
@@ -1343,7 +1359,7 @@ A spare voice, for the second person of a kind and everybody after. Works for a 
 | `Fired_Paid` | A whole week? That's the gas bill and a cake. Thank you. I mean it. |
 | `CaughtLeft` | My mother heard about you. She's hidden my shoes. I won't be back. |
 | `CaughtStayed` | I'm staying. In my family you don't leave people. You just bring it up every Christmas. |
-| `Promoted` | I grew up with eleven cousins and one bathroom. I can manage. |
+| `Promoted` | I grew up with thirteen cousins and one bathroom. I can manage. |
 | `GoodShift_Manager` | Everyone's where they should be. I counted heads. I always count heads. |
 | `Mistake` | I got something wrong today. I've got a brother who never admits anything, so I'm admitting it. |
 
@@ -1374,6 +1390,7 @@ A spare voice. Complains about everything and means none of it.
 | `GoodShift` | Done. I'd give it three out of ten, and I've never given anything four. |
 | `GoodShift_Cold` | It's done. No complaints. |
 | `NoShow` | I didn't come in. I had a whole list of reasons, and then I lost the list. That's the kind of day it was. |
+| `NoShow` | I didn't come. I looked out at the weather, and the weather won. I'd like it noted that I also lost. |
 | `AsksRaise` | {Raise} a shift. I'd still moan, but I'd moan in better shoes. |
 | `RaiseGiven` | Well. Now I've got nothing to say. That's cruel, that is. Thank you. |
 | `PayCut` | I've been practicing for this my whole life, and now it's here, I can't think of a thing to say. |
@@ -1385,7 +1402,7 @@ A spare voice. Complains about everything and means none of it.
 | `BailedOut` | You paid it. I had a whole speech ready about how nobody would. You've ruined it. Thank you. |
 | `LawyerSent` | I'm out. The lawyer told me not to say anything at all. Hardest thing I've ever done. |
 | `LeftInside` | I'm out. I didn't complain once in there. I want you to think about that. |
-| `OutEarly` | They let me go early. I'd only just started on the mattress. I think I wore them down. |
+| `OutEarly` | They let me go early. I'd only just got used to how bad it was. Nobody said why, so now I've got that to moan about as well. |
 | `TurnedDownOffer` | Somebody offered me more money and a chair. I said no. I don't know what's wrong with me. |
 | `Quit` | I'm going. I won't give you reasons. I gave you reasons every day. |
 | `Scared` | Police everywhere. I've said there was something wrong with this street since I got here, and I'd rather have been wrong. I'm off. |
@@ -1425,7 +1442,8 @@ A spare voice. Studying for a realtor's exam, and only here for now.
 | `GoodShift` | All done. This is a cozy little operation with a lot of character. That means small. I'm on chapter six. |
 | `GoodShift_Cold` | Done. I have to study. |
 | `NoShow` | I missed my shift. I was at a practice exam. I failed it, if that helps. |
-| `AsksRaise` | Comparable positions in this area go for {Raise} a shift. That's how you say it. I practiced on my mirror. |
+| `NoShow` | I missed my shift. I fell asleep on chapter two. It's the one about being on time. |
+| `AsksRaise` | Comparable positions in this area go for {Raise} a shift. That's the phrase. It's in bold, so you know it works. |
 | `RaiseGiven` | Thank you! "Motivated owner." That's a real phrase. I'm going to use it about you. |
 | `PayCut` | Okay. "Priced to move." I know what that one means, too. |
 | `PayLate` | Hi. "Payment is due on closing." Closing was Friday. It's {WagesOwed}. |
@@ -1436,7 +1454,7 @@ A spare voice. Studying for a realtor's exam, and only here for now.
 | `BailedOut` | You paid. Thank you. "Needs some work, good bones." That's you. I decided that in there. |
 | `LawyerSent` | I'm home. The lawyer used three words I have cards for. I nearly put my hand up. |
 | `LeftInside` | I'm out. I knew every card by the end. I ran out of cards before I ran out of days. |
-| `OutEarly` | They let me go early. I'd been saying chapter nine out loud. Nobody told me why, and nobody asked me to finish. |
+| `OutEarly` | They let me go early. No reason given. In the book that's "subject to change without notice." |
 | `TurnedDownOffer` | Somebody made me an offer. I asked for it in writing, like the book says. They left. |
 | `Quit` | I'm going. It's not the exam. I'd like you to know it's not the exam. |
 | `Scared` | There's police on every corner. The book would say "excellent security." I can't make that one sound good. I'm out. |
@@ -1471,7 +1489,7 @@ A spare voice. Studying for a realtor's exam, and only here for now.
 | `LawyerSent` | they were held to the end, with a lawyer the player paid for |
 | `LeftInside` | they were held to the end, and nobody did anything |
 | `OutEarly` | they're out before the end, and nobody says why. It's this line whether they talked or were only lucky |
-| `TurnedDownOffer` | a rival offered them more, and they said no |
+| `TurnedDownOffer` | a rival offered them more, and they said no (OfferFromRival gives OutLeaves False) |
 | `Quit` | they leave because they've had enough |
 | `Scared` | they leave because there are too many police about |
 | `Poached` | they leave for a rival's offer |

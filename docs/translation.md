@@ -45,7 +45,7 @@ It goes wrong in three ways, and all three look perfect in English:
 | Everything a version one player can read, with menus, gear and settings | 2,500 |
 | The demo's texts and voicemails between the scenes | 2,200 |
 | The whole demo | 32,500 |
-| Also in the tables but not in the demo (the radio, the town, rivals, fronts, invented products, the case, what follows an arrest and what the crew says) | 40,200 |
+| Also in the tables but not in the demo (the radio, the town, rivals, fronts, invented products, the case, what follows an arrest and what the crew says) | 40,500 |
 
 The labels typed straight into widgets, such as `Accept`, come on top: about 85 of them in version one. Unreal gathers those from the widgets itself.
 

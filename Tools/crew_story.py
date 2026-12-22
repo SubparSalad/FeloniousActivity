@@ -53,7 +53,7 @@ SITUATIONS = {
     "LawyerSent": ("Text", "they were held to the end, with a lawyer the player paid for"),
     "LeftInside": ("Text", "they were held to the end, and nobody did anything"),
     "OutEarly": ("Text", "they're out before the end, and nobody says why. It's this line whether they talked or were only lucky"),
-    "TurnedDownOffer": ("Text", "a rival offered them more, and they said no"),
+    "TurnedDownOffer": ("Text", "a rival offered them more, and they said no (OfferFromRival gives OutLeaves False)"),
     "Quit": ("Text", "they leave because they've had enough"),
     "Scared": ("Text", "they leave because there are too many police about"),
     "Poached": ("Text", "they leave for a rival's offer"),
@@ -130,19 +130,26 @@ def first_name(voice: str) -> str:
     return rows_of(CAST)[voice]["DisplayName"]
 
 
+def no_show_lines(hire: dict[str, str]) -> int:
+    """More for somebody who misses a lot of shifts: these always come through, so one line would wear out."""
+    rules = next(iter(rows_of(RULES).values()))
+    in_half_a_year = (1 - float(hire["Reliability"]) / 100) * float(rules["NoShowMaxChance"]) * float(rules["TiredAfterShifts"]) * 26
+    return 1 if in_half_a_year < 5 else 2 if in_half_a_year < 15 else 4
+
+
 def needed_by(voice: str) -> dict[str, int]:
     """Every situation this voice can meet by the rules in Data/Crew, and how many lines it needs there."""
     if is_spare(voice):
         needed = {name: 1 for name in SITUATIONS if name not in SPARE_NEVER}
-        return {**needed, "GoodShift": SPARE_GOOD_SHIFTS, SPARE_MISTAKE: 1}
+        return {**needed, "GoodShift": SPARE_GOOD_SHIFTS, "NoShow": 2, SPARE_MISTAKE: 1}
     hire = rows_of(HIRES)[rows_of(CAST)[voice]["Hire"]]
     officer = hire["bIsUndercover"] == "True"
     needed = {name: 1 for name in SITUATIONS if not (officer and name in OFFICER_NEVER)}
     needed["GoodShift"] = GOOD_SHIFTS
     if float(rows_of(ROLES)[hire["Role"]]["SkimMaxPercent"]) == 0:
         needed.pop("Guilty", None)      # nothing goes through their hands
-    if float(hire["Reliability"]) - float(hire["Spread"]) >= 100:
-        needed.pop("NoShow", None)
+    if "NoShow" in needed:
+        needed["NoShow"] = no_show_lines(hire)
     if not officer:
         for name, row in rows_of(MISTAKES).items():
             if row["Role"] in (hire["Role"], "Any", "Manager"):
