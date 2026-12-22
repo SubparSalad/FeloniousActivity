@@ -258,8 +258,9 @@ Three tables hold the closet's air, the nine problems and the seven remedies. Wh
 
 - **The switch.** `bGrowProblems` in `DT_GrowRoomRules`, together with the row's `Version`. With it off there is no air, no pest and no mold on the plant.
 - **"From" and "Full".** `TempFromC` is where a problem starts to like it, and `TempFullC` where it likes it best. "From" can be the higher number, for something that likes it dry. Both 0 means it doesn't care.
-- **Speeds are per in-game day**, whatever the grow speed, so a faster plant doesn't give the player less time to react.
-- **Two numbers to turn first.** `ProblemPressure` is how well everything grows on the player's plants, and `ProblemSpeed` how fast it all goes. `Standard` runs at 0.4 speed because its plants grow slower.
+- **Pests keep pace with plants.** The days in `DT_GrowProblems` and `DT_GrowRemedies` are for plants that grow 10 times faster than real. `ProblemSpeed` turns them into in-game days: 1.8 in `Demo` (`BiologySpeed` 18) and 0.4 in `Standard` (3.5). If you change `BiologySpeed`, move `ProblemSpeed`, `PhPerPot` and `ResidueFadePerDay` with it, and `FeedUseMultiplier` in `DT_PlantRules`. Too low and nothing ever shows before the harvest; too high and there's no time to act. A test plays the usual mistakes with two strains: the first sign has to come a day before harvest, and acting half a day after it has to save most of the plant.
+- **To make it all gentler or harsher,** turn `ProblemPressure`, how well everything grows on the player's plants.
+- **A damp jar gives you the night.** `JarMoldPace` slows mold in a closed jar, so a jar that smells damp goes bad after about 12 in-game hours, not 4.
 - **A shape for every problem.** `ShapeSign` is one of nine shapes, and `None` isn't one of them. `ColorHelp` says what the color adds, for the artist.
 - **A new remedy is a new row**, and `Item` is the gear it uses up, or `None` for work done by hand. A new problem or sign needs code.
 - **A bad batch.** Below `BadBatchSafety` anyone can see that a batch is moldy. It can't be lower than `SickBelowSafety` in `DT_TrustRules`, or a batch could make people sick and look fine. A plant cut while its pot is soaked starts with `SoakedHarvestMoldDays` of mold, already from `SoakedHarvestVersion` 3.

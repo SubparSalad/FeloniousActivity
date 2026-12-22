@@ -174,7 +174,7 @@ struct FELONIOUSSIM_API FGrowRoomRulesRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pests and mold")
 	float ProblemPressure = 0.f;
 
-	/** How fast they live and die. 1 is the demo's pace; slower plants need slower pests. */
+	/** How fast they live and die. 1 suits plants that grow ten times faster than real; faster plants need faster pests. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pests and mold")
 	float ProblemSpeed = 0.f;
 
@@ -292,11 +292,11 @@ struct FELONIOUSSIM_API FGrowProblemRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Speed")
 	bool bLiving = false;
 
-	/** How fast it gets worse per in-game day in perfect conditions for it. */
+	/** How fast it gets worse per day in perfect conditions for it. For pests and mold a day is an in-game day divided by ProblemSpeed. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Speed")
 	float GrowthPerDay = 0.f;
 
-	/** How fast it clears per in-game day when conditions don't suit it. */
+	/** How fast it clears per day when conditions don't suit it. For pests and mold a day is an in-game day divided by ProblemSpeed. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Speed")
 	float FadePerDay = 0.f;
 
@@ -394,7 +394,7 @@ struct FELONIOUSSIM_API FGrowRemedyRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Cost")
 	FName Item;
 
-	/** Share of the spider mites it takes away: at once if WorksDays is 0, or else per in-game day. */
+	/** Share of the spider mites it takes away: at once if WorksDays is 0, or else per day (an in-game day divided by ProblemSpeed). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "What it takes away")
 	float SpiderMites = 0.f;
 

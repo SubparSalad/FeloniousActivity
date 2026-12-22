@@ -43,8 +43,8 @@ One row each in `DT_GrowRemedies`. The five items are in `DT_Equipment` from ver
 | --- | --- | --- |
 | `WipeLeaves` | Takes off half the mites or mildew | Never all of it, so you do it again |
 | `LeafSpray` | Takes off most of the mites and mildew at once | It has to wear off before harvest, or the buds taste of it and aren't safe |
-| `StickyTraps` | Catch the gnats for five days | The soil still has to dry |
-| `HelpfulBugs` | Eat the mites over four days and leave nothing behind | Dear, and slower than spray |
+| `StickyTraps` | Catch the gnats for nearly three days | The soil still has to dry |
+| `HelpfulBugs` | Eat the mites for two days and leave nothing behind | Dear, and slower than spray |
 | `CutOutRot` | Cuts out nearly all the bud rot | Good buds go with it, and it comes back unless the closet is aired |
 | `FixPh` | Brings the soil back to where the plant can feed | Tap water turns it again |
 | `CleanCloset` | Wipes out what the last grow left around the room | Does nothing for the plant that's in there now |
@@ -61,9 +61,10 @@ Everything else is in the room already: a fan, an open door, a weaker lamp, less
 ## What the simulated grows say
 
 - A careful grower with an $18 clip fan, who leaves the closet open at night, sees nothing go wrong. The bigger strains also need filtered water.
-- A closet kept shut and still, watered every morning, gives a batch that makes people sick. Of a Short Notice worth $77 as it is, $58 is left once the moldy buds are thrown away. Rent Party's fat buds rot right through.
-- A careful second grow in that same closet sells for $142 (Short Notice) or $288 (Rent Party).
-- An exhaust that dies in early flower costs about a quarter of the harvest, not all of it.
+- There is time to act. With every usual mistake the first sign comes at least a day before the harvest, and a player who acts half a day after it saves at least 70% of the plant and has buds fit to sell. A jar that smells damp gives about 12 in-game hours.
+- A closet kept shut and still, watered every morning, gives a batch that makes people sick. Of a Short Notice worth $78 as it is, $62 is left once the moldy buds are thrown away. Rent Party's fat buds rot right through.
+- A careful second grow in that same closet sells for $146 (Short Notice) or $301 (Rent Party).
+- An exhaust that dies in early flower costs a quarter (Rent Party) to 40% (Short Notice) of the harvest, not all of it.
 
 ## Still to do in version 4
 

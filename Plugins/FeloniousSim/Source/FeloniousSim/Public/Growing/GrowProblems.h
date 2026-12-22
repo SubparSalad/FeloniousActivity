@@ -87,8 +87,8 @@ namespace PlantSim
 	// The sign with this word. False if the model knows no such sign.
 	bool FindSign(const std::string& Name, ESign& OutSign);
 
-	// One problem: a row of DT_GrowProblems. "PerDay" is per in-game day, whatever the biology
-	// speed, so the time to react doesn't shrink when plants grow fast.
+	// One problem: a row of DT_GrowProblems. For pests and mold, a day is an in-game day divided by
+	// the room's ProblemSpeed, here and in the remedies, so they can keep pace with faster plants.
 	struct FProblemRule
 	{
 		int Version = 0;             // the demo version that adds it. 0: its row didn't load, so it never happens
@@ -145,7 +145,7 @@ namespace PlantSim
 		int Version = 0;             // the demo version that adds it. 0: its row didn't load, so it does nothing
 
 		// Share of each living problem it takes away: at once if WorksDays is 0, or else per
-		// in-game day for that many days, on every plant in the room (traps and helpful bugs).
+		// day for that many days, on every plant in the room (traps and helpful bugs).
 		float SpiderMites = 0.f;
 		float FungusGnats = 0.f;
 		float PowderyMildew = 0.f;
