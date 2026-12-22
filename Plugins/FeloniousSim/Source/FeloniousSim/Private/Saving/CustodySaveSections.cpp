@@ -166,7 +166,7 @@ namespace SaveSim
 		template <typename TFields, typename TCustody>
 		void CustodyFields(TFields& Fields, TCustody& Custody, const FCustodyNames& Names)
 		{
-			auto& [Minute, RandomState, Phase, Convictions, bEverMissedCourt, Photo, Lawyer, Docket, Terms, Took, SlotsOnDay, SlotsUsed, DayWorkUntil,
+			auto& [Minute, RandomState, Phase, Convictions, bEverMissedCourt, Photo, Lawyer, Docket, Terms, Took, SlotsOnDay, SlotsUsed, DayWorkWeek, DayWorkShifts,
 				RentWaitDays, bBeenHome, ToBank, Sentence, InsideUntil, FineOwed, FineLate, FinePart, FinePaid, FineDueAt] = Custody;
 			Fields.Must(1);
 			Fields.Minute(1, Minute);
@@ -181,7 +181,7 @@ namespace SaveSim
 			Fields.Named(10, Took, CaseSim::CaughtNames);
 			Day(Fields, 11, SlotsOnDay);
 			Fields.Count(12, SlotsUsed);
-			Day(Fields, 13, DayWorkUntil);
+			Fields.Count(13, DayWorkWeek);
 			Fields.RowOrNone(14, Sentence, Names.Ladder);
 			Fields.Minute(15, InsideUntil);
 			Fields.Cents(16, FineOwed);
@@ -192,6 +192,7 @@ namespace SaveSim
 			Fields.Cents(21, ToBank);
 			Fields.Cents(22, FineLate);
 			Fields.Bool(23, bBeenHome);
+			Fields.Count(24, DayWorkShifts);
 			if constexpr (TFields::bReading)
 			{
 				Lawyer = Lawyer < 0 ? 0 : Lawyer; // there's always the one everybody gets

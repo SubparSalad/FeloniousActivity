@@ -1170,7 +1170,7 @@ TABLES = {
         "CourtCostsUSD": MONEY,
         "FineLateFeePercent": PERCENT,
         "BrokeBelowUSD": MONEY,
-        "DayWorkDaysAfter": ("int", 0, 100),
+        "DayWorkPerWeek": ("int", 0, 14),
         "RegularBackDays": ("int", 0, 100),  # 0 means a regular an arrest scared off never comes back
         "RegularBackTrustPercent": PERCENT,
         "PrisonMinutesPerYear": REAL_MINUTES,

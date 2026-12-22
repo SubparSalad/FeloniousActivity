@@ -361,14 +361,18 @@ def main():
     if shifts + spots > free:
         problems.append(f"a broke player on supervised release needs {shifts:g} shifts for rent and new gear and {spots} "
                         f"appointments for their lawyer, but only has {free}.")
-    # Day work after a case stops once a player has BrokeBelowUSD.
-    after_stay = min(number(tables.rules, "GraceDaysAfterRelease") * number(tables.rules, "AppointmentsPerDay"), -(-broke // pay)) * pay
+    # Off bail, day work is a few shifts a week for anybody who's broke, arrested or not.
+    weekly = number(tables.rules, "DayWorkPerWeek")
+    after_stay = min(number(tables.rules, "GraceDaysAfterRelease") * number(tables.rules, "AppointmentsPerDay"), weekly) * pay
     owed = number(tables.rules, "RentWeeksOwedAfterStay") * rent
-    if owed + gear > after_stay:
-        problems.append(f"after a stay in county a player owes ${owed:g} rent and needs ${gear:g} of gear, but can only earn "
-                        f"${after_stay:g} before the landlord's grace runs out.")
+    if owed > after_stay:
+        problems.append(f"after a stay in county a player owes ${owed:g} rent, but can only earn ${after_stay:g} before the "
+                        f"landlord's grace runs out.")
+    if owed + gear > after_stay + weekly * pay:
+        problems.append(f"after a stay in county the rent and new gear cost ${owed + gear:g}, but day work only pays "
+                        f"${after_stay + weekly * pay:g} by the end of the week after.")
     out.append(f"With nothing: {shifts:g} shifts cover the rent and new gear in the week on bail. After a stay in county, "
-               f"${after_stay:g} can be earned before the ${owed:g} rent is late. The court's ${costs:g} comes in parts and never takes the last ${broke:g}.")
+               f"${after_stay:g} can be earned before the ${owed:g} rent is late, and new gear the week after. The court's ${costs:g} comes in parts and never takes the last ${broke:g}.")
     out.append("")
     if number(tables.work["OddJob"], "PaysUSD") != pay:
         problems.append("OddJob in DT_DefenseWork must pay OddJobPayUSD from DT_CustodyRules.")

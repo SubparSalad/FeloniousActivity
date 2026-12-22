@@ -156,7 +156,7 @@ namespace SimTest
 			Out.CourtCosts = Cents(Rules, Row, "CourtCostsUSD", Where);
 			Number("FineLateFeePercent", Out.FineLateFeePercent);
 			Out.BrokeBelow = Cents(Rules, Row, "BrokeBelowUSD", Where);
-			Out.DayWorkDaysAfter = Whole("DayWorkDaysAfter");
+			Out.DayWorkPerWeek = Whole("DayWorkPerWeek");
 			Out.RegularBackDays = Whole("RegularBackDays");
 			Number("RegularBackTrustPercent", Out.RegularBackTrustPercent);
 		}

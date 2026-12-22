@@ -17,7 +17,7 @@ Each promise has a way to check it. The ones marked *checked* fail the repositor
 | **Nobody waits.** From handcuffs to the street is 12 real minutes or less the first time, and 6 or less after that, with a choice every minute or so. | *Checked.* Now 11¾ and 5 minutes. The week on bail and any sentence served at home stay under 6 real hours of normal play on the full game's clock, also checked. |
 | **You always learn why.** You see what gave you away before you decide anything. | The discovery scene comes before the bail hearing. The stage 2 test: 8 of 10 arrested testers can name what gave them away, and fewer than 2 in 10 call it random (law design). |
 | **Being broke is never a dead end.** There's always a free way out, and honest work covers the rent and a new start. | *Checked,* for every kind of charge and any record. |
-| **Getting caught always costs something.** Nobody ends up with more money than if they'd never been arrested, whatever they choose, even when the case is dropped. | *Tested* with hundreds of simulated players who each play twelve weeks twice, once caught and once not ([the numbers](#what-an-arrest-costs)). |
+| **Getting caught always costs something.** Somebody who sells does worse than if they'd never been arrested, whatever they choose, even when the case is dropped. | *Tested* with simulated players who each play twelve weeks twice, once caught and once not ([the numbers](#what-an-arrest-costs)). |
 | **Money buys fewer rules, not a better result.** | Paying in full, a bond and supervised release all lead to the same courtroom. |
 | **Nothing is secret.** Every step in bail, the odds and the sentence is on screen as it's added. | The only roll that decides a sentence is the verdict, and you see the odds before you choose it. |
 | **A first arrest never ends in prison,** unless the charge is as serious as trafficking. | *Checked* (`FirstArrestMaxRung`). |
@@ -218,22 +218,32 @@ Stage 2, and short on purpose. Your stay is three to ten minutes: a handful of m
 
 In between, something happens: a man who lends soup, two for one by Friday. Four people, one deck, fifty-one cards. A face from your block with news that may be true. Soup is money in here, and the first lesson is what a debt feels like when you can't leave.
 
-**Coming home.** Mr. Pruitt puts a tenant in 4B while you're gone. A TENANT WAS PLACED IN YOUR UNIT. HE IS GONE NOW. MOSTLY. You owe one week's rent however long you were away, with three days before it's late. Day work is there for four weeks after a case, but only while you have less than $260. That covers $160 of rent and $98 of new gear, so the way back is always open and it's never a better job than selling.
+**Coming home.** Mr. Pruitt puts a tenant in 4B while you're gone. A TENANT WAS PLACED IN YOUR UNIT. HE IS GONE NOW. MOSTLY. You owe one week's rent however long you were away, with three days before it's late. Day work is there for anybody with less than $260, three shifts a week, **whether they were ever arrested or not.** That's $210: the $160 rent before it's late, and $98 of new gear the week after. If only an arrest brought it, somebody broke would do better by getting caught.
 
 **Your regulars.** The ones who trust you least stop texting: three in ten after an arrest, half after a stay, one in five after a raid alone. They come back one a week, the ones who trusted you most first, and with half the trust they had.
 
 ### What an arrest costs
 
-Simulated players sold to their regulars for twelve weeks with free product, so whatever the raid took from the grow comes on top. Each played the same twelve weeks twice, once caught and once not. 4,320 arrests covered every way out, by warrant and in the street, on five days of the rent week, with a clean record, two convictions and a dropped case.
+Simulated players answered their regulars' texts for twelve weeks with free product, so whatever the raid took from the grow comes on top. Each played the same twelve weeks twice, once caught and once not. What they spent counts as theirs, and what they still owe the court counts against them. There were 2,880 arrests for each kind of player: every way out, by warrant and in the street, on five days of the rent week, with a clean record, two convictions and a dropped case.
+
+| Player | Usual cost of an arrest | Came out ahead |
+| --- | --- | --- |
+| Five regulars, keeps their money | $1,524 | Nobody |
+| Five regulars, spends nearly all of it every evening | $1,565 | Nobody |
+| Three regulars, keeps or spends | $1,684 or $1,929 | 2 in 2,880, by $128 at most: luck with who texts |
+| Two regulars, keeps or spends | $966 or $1,232 | About 1 in 40, all because their uncaught twin happened to lose the room |
+| Sells nothing, lives on day work | $350 or $514 | 80 in 2,880, by $20 at most: they worked one more shift |
+
+By way out, for somebody with five regulars who keeps their money:
 
 | Way out | Least it ever cost | Usual cost with a sentence | Usual cost if the case is dropped |
 | --- | --- | --- | --- |
-| Pay all of it | $76 | $3,671 | $655 |
-| A bondsman | $802 | $5,016 | $802 |
-| Supervised release | $76 | $947 | $643 |
-| Wait inside | $342 | $1,379 | |
+| Pay all of it | $76 | $3,678 | $664 |
+| A bondsman | $802 | $5,170 | $1,845 |
+| Supervised release | $426 | $1,102 | $825 |
+| Wait inside | $784 | $1,623 | |
 
-Somebody who's never caught makes about $1,950 in that time. Nobody who was caught came out ahead, and nobody who kept selling lost the room. The small costs belong to players who had nothing to take when they were arrested. With $900 in the jar the least was $976. Paying in full and a bond look worst because those players started with $30,000 in the bank, and a stay in county takes a tenth of it for lawyers. Somebody who gives up selling after an arrest and lives on day work ends the twelve weeks with $100 or less.
+The first two look worst because those players had $30,000 in the bank, and a stay in county takes a tenth of it for lawyers. Nobody with five regulars who keeps their money lost the room. Somebody who spends down to $189 every night sometimes does, in 1 arrest in 100 with five regulars and 1 in 10 with two or three, so rent day still means something.
 
 ## 5. Prison (Update 3)
 
@@ -417,4 +427,5 @@ None of these block anything, and each is a row or a cell to change.
 - **You can sell while on bail.** It's risky rather than forbidden, because a week without the core game would be a punishment.
 - **Rent after a stay is one week,** however long the stay was.
 - **The $300 in court costs, the late fee and the limits on day work** keep an arrest from paying. Without them, a broke player who was arrested earned more from day work than from selling. They were added here: `CourtCostsUSD`, `FineLateFeePercent` and `BrokeBelowUSD` in `DT_CustodyRules`, and `MaxTimes` for `OddJob`.
+- **Day work for every broke player,** from stage 2 on, is `DayWorkPerWeek`. Three shifts a week cover the rent. With two, somebody who's arrested and doesn't sell can lose the room. The [long-game report](balance/long-game.md#what-id-change-next) asked for the same thing, because the rent and the first debt fall due before the first crop.
 - **Regulars come back,** one a week with half their trust. `RegularBackDays` 0 makes them leave for good.

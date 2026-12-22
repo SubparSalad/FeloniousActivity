@@ -1062,7 +1062,6 @@ SIM_TEST("House arrest is spent at home: no day work, and the rent waits for the
 	Story.Custody.Phase = EPhase::ServingAtHome;
 	Story.Custody.Terms.Sets = 1u << static_cast<unsigned>(ERuleSet::HouseArrest);
 	Story.Custody.Terms.Days = 5;
-	Story.Custody.DayWorkUntil = 99;
 	EXPECT_TRUE(Story.Work("OddJob") == EResult::NotNow, "no couches with that on your ankle");
 	Story.Custody.Terms.Sets = 1u << static_cast<unsigned>(ERuleSet::Probation);
 	EXPECT_TRUE(Story.Work("OddJob") == EResult::Done, "on probation there are");
@@ -1117,10 +1116,11 @@ SIM_TEST("Getting caught costs something every time, and leaves a way forward ev
 {
 	// The same player twice, with the same regulars and the same luck: once caught, once never. Both
 	// answer every text for twelve weeks and pay nothing for the product, so whatever the raid took
-	// from the grow would come on top of this.
+	// from the grow would come on top of this. One keeps what they make. The other spends all but
+	// $189 every evening, on gear or anything else, and what they still owe the court counts.
 	struct FLife
 	{
-		double Money = 0.0;     // what they have more than they started with, in dollars
+		double Money = 0.0;     // what they have, and spent, more than they started with, less what they owe
 		int Shifts = 0;
 		bool bEvicted = false;
 		bool bDropped = false;
@@ -1140,7 +1140,7 @@ SIM_TEST("Getting caught costs something every time, and leaves a way forward ev
 		return Out;
 	}();
 	constexpr int Weeks = 12;
-	const auto Live = [](std::uint64_t Seed, int Jar, bool bSells, const FArrest& Arrest)
+	const auto Live = [](std::uint64_t Seed, int Jar, bool bSells, bool bSpends, const FArrest& Arrest)
 	{
 		FStory Story(Seed, Custody2().Data);
 		Story.Player.Stash.Cash = 0;
@@ -1151,6 +1151,7 @@ SIM_TEST("Getting caught costs something every time, and leaves a way forward ev
 		Story.Custody.Convictions = Arrest.Convictions;
 		const FCents Start = Story.Ledger;
 		FLife Life;
+		FCents Spent = 0;
 		bool bCaught = Arrest.Day == 0;
 		while (Story.Custody.Minute < At(10 + Weeks * DaysPerWeek, 9))
 		{
@@ -1171,10 +1172,17 @@ SIM_TEST("Getting caught costs something every time, and leaves a way forward ev
 			{
 				EXPECT_TRUE(Story.Choose(Arrest.Route) == EResult::Done, std::string(Arrest.Route) + " is open");
 			}
+			if (bSpends && CaseSim::HourOfDay(Story.Custody.Minute) == 19)
+			{
+				const FCents Now = std::max<FCents>(Story.Player.Economy.Cash - Dollars(189), 0);
+				Story.Player.Economy.Cash -= Now;
+				Story.Ledger -= Now;
+				Spent += Now;
+			}
 			Life.Shifts += Story.KeepGoing(bSells, true);
 		}
 		EXPECT_TRUE(Story.AddsUp() && Story.Custody.Phase == EPhase::Free, "seed " + std::to_string(Seed) + ": it's over, and it adds up");
-		Life.Money = static_cast<double>(Story.Player.AllMoney() - Start) / 100.0;
+		Life.Money = static_cast<double>(Story.Player.AllMoney() + Spent - Story.Custody.FineOwed - Start) / 100.0;
 		Life.bEvicted = Story.Player.Economy.bEvicted;
 		Life.bDropped = Story.Count(EEventType::CaseDropped) > 0;
 		return Life;
@@ -1183,11 +1191,12 @@ SIM_TEST("Getting caught costs something every time, and leaves a way forward ev
 	// record, a long one, and a judge who drops the case.
 	for (std::uint64_t Seed = 1; Seed <= 5; ++Seed)
 	{
-		for (const int Jar : { 0, 300 })
+		for (const bool bSpends : { false, true })
 		{
-			const std::string Who = "seed " + std::to_string(Seed) + ", $" + std::to_string(Jar) + " in the jar";
-			const FLife Free = Live(Seed, Jar, true, FArrest{});
-			EXPECT_TRUE(!Free.bEvicted && Free.Money > 1000.0 && Free.Shifts == 0, Who + ": somebody who sells and is never caught does well");
+			const int Jar = Seed % 2 == 0 ? 300 : 0;
+			const std::string Who = "seed " + std::to_string(Seed) + ", $" + std::to_string(Jar) + " in the jar" + (bSpends ? ", spends it" : "");
+			const FLife Free = Live(Seed, Jar, true, bSpends, FArrest{});
+			EXPECT_TRUE(!Free.bEvicted && Free.Money > 1000.0, Who + ": somebody who sells and is never caught does well");
 			for (const char* Route : { "PayInFull", "Bondsman", "Supervised", "WaitInside" })
 			{
 				for (const int Day : { 10, 15, 24 })
@@ -1196,20 +1205,42 @@ SIM_TEST("Getting caught costs something every time, and leaves a way forward ev
 					{
 						for (const int Ends : { 0, 2, -1 }) // convictions so far, or a dropped case
 						{
-							const FLife Caught = Live(Seed, Jar, true, FArrest{ Day, bSearched, std::max(Ends, 0), Route, Ends < 0 });
+							const FLife Caught = Live(Seed, Jar, true, bSpends, FArrest{ Day, bSearched, std::max(Ends, 0), Route, Ends < 0 });
 							const std::string What = Who + ", " + Route + ", day " + std::to_string(Day) + (bSearched ? ", searched" : ", in the street") + (Ends < 0 ? ", dropped" : ", " + std::to_string(Ends) + " convictions");
 							EXPECT_TRUE(Caught.Money < Free.Money, What + ": it cost $" + std::to_string(static_cast<int>(Free.Money - Caught.Money)));
-							EXPECT_TRUE(!Caught.bEvicted, What + ": they keep the room");
+							EXPECT_TRUE(bSpends || !Caught.bEvicted, What + ": they keep the room");
 							EXPECT_TRUE(Ends >= 0 || std::string(Route) == "WaitInside" || Caught.bDropped, What + ": the judge dropped it");
 						}
 					}
 				}
 			}
 		}
-		// Day work instead of selling pays for a new start and no more.
-		const FLife Idle = Live(Seed, 0, false, FArrest{ 10, false, 0, "Supervised" });
-		EXPECT_TRUE(Idle.Money < 300.0, "seed " + std::to_string(Seed) + ": an arrest isn't a job, and it left $" + std::to_string(static_cast<int>(Idle.Money)));
+		// Somebody who sells nothing gets by, and no better for the arrest. They may work off the court
+		// with a shift the other one didn't need, so the two can end a few dollars apart.
+		for (const bool bSpends : { false, true })
+		{
+			const FLife Free = Live(Seed, 0, false, bSpends, FArrest{});
+			const FLife Idle = Live(Seed, 0, false, bSpends, FArrest{ 10, false, 0, "Supervised" });
+			EXPECT_TRUE(!Idle.bEvicted && Idle.Money < Free.Money + 70.0, "seed " + std::to_string(Seed) + ": an arrest isn't a job, and it left $" + std::to_string(static_cast<int>(Idle.Money)) + " against $" + std::to_string(static_cast<int>(Free.Money)));
+		}
 	}
+}
+
+SIM_TEST("A stay after a booking at the gate takes as much as any other")
+{
+	// Home from the gate on bail, there have been days to earn something again.
+	FStory Story(3, Custody2().Data);
+	Story.SellToTheDetective();
+	EXPECT_TRUE(Story.Arrest() == EResult::Done, "booked");
+	Story.Custody.Took = ECaught::Jail; // as after a stay, met at the gate
+	Story.Player.Money.Bank = Dollars(2000);
+	Story.Ledger = Story.Player.AllMoney();
+	EXPECT_TRUE(Story.Choose("Supervised") == EResult::Done && Story.Custody.Took == ECaught::Bail, "out");
+	FStory Inside(3, Custody2().Data);
+	Inside.SellToTheDetective();
+	EXPECT_TRUE(Inside.Arrest() == EResult::Done, "booked");
+	Inside.Custody.Took = ECaught::Jail;
+	EXPECT_TRUE(Inside.Choose("WaitInside") == EResult::Done && Inside.Custody.Took == ECaught::Jail, "waiting inside, there haven't");
 }
 
 SIM_TEST("Before its stage, all of it together changes nothing")

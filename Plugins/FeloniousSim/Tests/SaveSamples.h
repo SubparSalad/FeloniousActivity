@@ -546,7 +546,8 @@ namespace SimTest
 			Custody.Took = CaseSim::ECaught::Bail;
 			Custody.SlotsOnDay = 12;
 			Custody.SlotsUsed = 1;
-			Custody.DayWorkUntil = 4;
+			Custody.DayWorkWeek = 4;
+			Custody.DayWorkShifts = 1;
 			Custody.RentWaitDays = 4;
 			Custody.bBeenHome = true;
 			Custody.ToBank = 12000;

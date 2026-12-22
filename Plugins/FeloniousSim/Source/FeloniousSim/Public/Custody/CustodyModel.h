@@ -303,8 +303,8 @@ namespace CustodySim
 		int DaysPerFinePart = 1;
 		FCents CourtCosts = 0;          // for any case that reached a judge, dropped or not: the prints, the photo, the bus
 		float FineLateFeePercent = 0.f; // added to a part nobody paid
-		FCents BrokeBelow = 0;          // less than this in all is broke: day work after a case, and no collector
-		int DayWorkDaysAfter = 0;       // how long that day work is there
+		FCents BrokeBelow = 0;          // less than this in all is broke: there's day work, and no collector
+		int DayWorkPerWeek = 0;         // shifts of it, for anybody who's broke, arrested or not
 		int RegularBackDays = 0;        // a regular an arrest scared off comes back, one every so many days. 0: never
 		float RegularBackTrustPercent = 0.f; // and trusts you this much of what they did when you met
 	};
@@ -543,10 +543,11 @@ namespace CustodySim
 		FDocket Docket;
 		FTerms Terms;
 		CaseSim::ECaught Took = CaseSim::ECaught::None; // the last column of DT_CaughtCarryover that was applied: Bail or Jail
-		// Appointments used, and the days of day work that follow a stay inside.
+		// Appointments used, and the odd jobs done in one week.
 		int SlotsOnDay = 0;
 		int SlotsUsed = 0;
-		int DayWorkUntil = 0;    // the last in-game day the odd jobs are offered to somebody whose case is over
+		int DayWorkWeek = 0;     // the week the shifts below were in. The first is 1
+		int DayWorkShifts = 0;
 		int RentWaitDays = 0;    // the landlord was the one call: more days for the rent, each time you come home
 		bool bBeenHome = false;  // since the arrest: HomeAgain has been
 		FCents ToBank = 0;       // clean bail money that just came back: Settle puts it in the bank
@@ -730,9 +731,10 @@ namespace CustodySim
 	// Something from before the arrest helps this spot.
 	bool SpotHelped(const FCustody& Custody, const FData& Data, EEvidence Kind);
 
-	// Day work, a class, a letter: an Appointment row of DT_DefenseWork. For DayWorkDaysAfter days
-	// after a case there's still day work, for somebody with less than BrokeBelow in all. It keeps
-	// the room; it never pays better than the old trade. Not while you may not leave the house.
+	// Day work, a class, a letter: an Appointment row of DT_DefenseWork. Off bail
+	// there's only day work: DayWorkPerWeek shifts for anybody with less than BrokeBelow in all,
+	// whether they were ever arrested or not. If only an arrest brought it, somebody broke would do
+	// better by getting caught. Not while you may not leave the house.
 	EResult DoWork(FCustody& Custody, const FData& Data, int Work, FCents& Cash);
 
 	bool RuleApplies(const FCustody& Custody, const FData& Data, ERule Rule);
@@ -859,8 +861,8 @@ namespace CustodySim
 		Require(Range(Rules.GraceDaysAfterRelease, 0, 30) && Range(Rules.RentWeeksOwedAfterStay, 0, 1), Table,
 			"GraceDaysAfterRelease must be 0 to 30, and RentWeeksOwedAfterStay 0 or 1");
 		Require(Range(Rules.FineParts, 1, 20) && Range(Rules.DaysPerFinePart, 1, 31), Table, "FineParts must be 1 to 20, and DaysPerFinePart 1 to 31");
-		Require(Rules.CourtCosts >= 0 && Percent(Rules.FineLateFeePercent) && Rules.BrokeBelow >= 0 && Range(Rules.DayWorkDaysAfter, 0, 100), Table,
-			"CourtCostsUSD and BrokeBelowUSD must be 0 or more, FineLateFeePercent 0 to 100, and DayWorkDaysAfter 0 to 100");
+		Require(Rules.CourtCosts >= 0 && Percent(Rules.FineLateFeePercent) && Rules.BrokeBelow >= 0 && Range(Rules.DayWorkPerWeek, 0, 14), Table,
+			"CourtCostsUSD and BrokeBelowUSD must be 0 or more, FineLateFeePercent 0 to 100, and DayWorkPerWeek 0 to 14");
 		Require(Range(Rules.RegularBackDays, 0, 100) && Percent(Rules.RegularBackTrustPercent), Table,
 			"RegularBackDays must be 0 to 100, and RegularBackTrustPercent 0 to 100");
 

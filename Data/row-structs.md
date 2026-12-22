@@ -2438,13 +2438,13 @@ struct FELONIOUSACTIVITY_API FCustodyRulesRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Custody")
 	float FineLateFeePercent = 10.f;
 
-	/** With less than this in all, the player is broke: no collector takes any more, and there is day work after a case. */
+	/** With less than this in all, the player is broke: no collector takes any more, and there is day work. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Custody")
 	float BrokeBelowUSD = 260.f;
 
-	/** In-game days after a case, or after coming home, that a broke player is offered day work. */
+	/** Shifts of day work a week for any broke player, arrested or not. On bail MaxTimes in DT_DefenseWork counts instead. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Custody")
-	int32 DayWorkDaysAfter = 28;
+	int32 DayWorkPerWeek = 3;
 
 	/** In-game days between the regulars who come back after an arrest scared them off. 0: they never do. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Custody")

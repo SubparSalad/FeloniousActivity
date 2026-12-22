@@ -316,11 +316,9 @@ namespace CustodySim
 
 		// ----- Endings
 
-		// For somebody with nothing left, whose case is over.
-		void OfferDayWork(FCustody& Custody, const FData& Data)
-		{
-			Custody.DayWorkUntil = DayOf(Custody.Minute) + ClampInt(Data.Rules.DayWorkDaysAfter, 0, 1000);
-		}
+		// The odd jobs somebody has done this week, counted from Monday (day 1).
+		int WeekOf(const FCustody& Custody) { return (DayOf(Custody.Minute) - 1) / DaysPerWeek + 1; }
+		int ShiftsThisWeek(const FCustody& Custody) { return Custody.DayWorkWeek == WeekOf(Custody) ? Custody.DayWorkShifts : 0; }
 
 		// Through your own door, the first time since the arrest: the room as the search left it.
 		void SeeTheRoom(FCustody& Custody, const FData& Data, FEvents& OutEvents)
@@ -334,7 +332,6 @@ namespace CustodySim
 
 		void ComeHome(FCustody& Custody, const FData& Data, int Expected, FEvents& OutEvents)
 		{
-			OfferDayWork(Custody, Data);
 			Add(Custody, OutEvents, EEventType::CameHome).Index = Expected;
 			SeeTheRoom(Custody, Data, OutEvents);
 		}
@@ -430,7 +427,6 @@ namespace CustodySim
 			Custody.Docket = FDocket{};
 			Custody.Terms = FTerms{};
 			Custody.Phase = EPhase::Free;
-			OfferDayWork(Custody, Data);
 			if (Docket.StillToPay > 0)
 			{
 				Add(Custody, OutEvents, EEventType::BondOwed).Amount = Docket.StillToPay;
@@ -494,7 +490,6 @@ namespace CustodySim
 			Custody.Terms = FTerms{};
 			Custody.Phase = EPhase::Booked;
 			Custody.bBeenHome = false;
-			Custody.DayWorkUntil = 0;
 			Custody.RentWaitDays = 0;
 			Add(Custody, OutEvents, EEventType::Booked).Number = Custody.Docket.PriorArrests;
 		}
@@ -1000,6 +995,15 @@ namespace CustodySim
 			return EResult::Done;
 		}
 
+		void CountShift(FCustody& Custody, const FWorkRow& Row, EResult Result)
+		{
+			if (Result == EResult::Done && Row.Pays > 0)
+			{
+				Custody.DayWorkShifts = ShiftsThisWeek(Custody) + 1;
+				Custody.DayWorkWeek = WeekOf(Custody);
+			}
+		}
+
 		// The right answer to the one guess. The undercover buyer nearly always counts most, and knowing
 		// that helps nobody, so it's the strongest lead the week can do something about: guessing right
 		// saves some digging. What a search found doesn't count, because by then they were in the room.
@@ -1362,6 +1366,8 @@ namespace CustodySim
 			StartTerms(Custody, Data, Bit(Row.Rules), Data.Rules.BailWeekDays);
 			PlanSmallEvents(Custody, File, Data);
 			Add(Custody, OutEvents, EEventType::OnBail).Index = Route;
+			// Days at home again, so a stay in county has something to take.
+			Custody.Took = Custody.Took > CaseSim::ECaught::Bail ? CaseSim::ECaught::Bail : Custody.Took;
 			SeeTheRoom(Custody, Data, OutEvents);
 			// The day didn't wait: what it held before you got out reaches you at the door.
 			for (int Index = 0; Index < ClampInt(Data.EventCount, 0, MaxEvents); ++Index)
@@ -1464,7 +1470,7 @@ namespace CustodySim
 				Total = Rules.AppointmentsPerDay;
 			}
 		}
-		else if (Custody.Phase == EPhase::ServingAtHome || (Custody.Phase == EPhase::Free && Today <= Custody.DayWorkUntil))
+		else if (Custody.Phase == EPhase::ServingAtHome || Custody.Phase == EPhase::Free)
 		{
 			Total = Rules.AppointmentsPerDay;
 		}
@@ -1528,10 +1534,12 @@ namespace CustodySim
 		}
 		if (Custody.Phase != EPhase::OnBail)
 		{
-			// No judge is looking any more, so all that's left is a day's pay for somebody who needs it.
-			const bool bOffered = (Custody.Phase == EPhase::ServingAtHome || Custody.Phase == EPhase::Free) && DayOf(Custody.Minute) <= Custody.DayWorkUntil
+			// No judge is looking, so all there is is a day's pay for somebody who needs it.
+			const bool bOffered = (Custody.Phase == EPhase::ServingAtHome || Custody.Phase == EPhase::Free) && ShiftsThisWeek(Custody) < Data.Rules.DayWorkPerWeek
 				&& !RuleApplies(Custody, Data, ERule::StayHome) && Cash < Data.Rules.BrokeBelow;
-			return bOffered && Row->Pays > 0 ? Spend(Custody, Data, Row->Appointments, Row->Cost, Row->Pays, Cash) : EResult::NotNow;
+			const EResult Result = bOffered && Row->Pays > 0 ? Spend(Custody, Data, Row->Appointments, Row->Cost, Row->Pays, Cash) : EResult::NotNow;
+			CountShift(Custody, *Row, Result);
+			return Result;
 		}
 		int* Done = Custody.Docket.WorkDone;
 		if (Row->AfterWork >= 0 && Done[Row->AfterWork] < Row->AfterTimes)
@@ -1548,6 +1556,7 @@ namespace CustodySim
 		}
 		const EResult Result = Spend(Custody, Data, Row->Appointments, Row->Cost, Row->Pays, Cash);
 		Done[Work] += Result == EResult::Done ? 1 : 0;
+		CountShift(Custody, *Row, Result);
 		return Result;
 	}
 

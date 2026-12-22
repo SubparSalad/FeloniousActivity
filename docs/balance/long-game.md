@@ -265,7 +265,7 @@ Try one yourself: add a line to `Tools/balance/long-game-tries.csv` and run `bas
 
 In this order, one at a time, each with a new run:
 
-1. Day work available from day 1.
+1. Day work available from day 1. The rules for it are written for stage 2: three shifts a week for anybody with less than $260 (`DayWorkPerWeek` in `DT_CustodyRules`).
 2. Power and smell evidence that grows with the grow.
 3. The three pay rules and the first week up front.
 

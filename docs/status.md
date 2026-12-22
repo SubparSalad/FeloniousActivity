@@ -185,6 +185,7 @@ Nothing is held up by these: the designs already follow the suggested answers. T
   - You can sell while on bail
   - Rent after a stay is one week
   - The $300 in court costs, the late fee and the limits on day work
+  - Day work for every broke player
   - Regulars come back
 - [The one-room demo's story](story/demo-story.md#decisions-for-the-director)
   - The fronted ounce
