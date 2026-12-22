@@ -76,8 +76,9 @@ namespace CustodySim
 
 	// A search of the home. Search comes in with what the game knows (the place, the officer's
 	// reason, whether there's a grow, a scale and a phone to find) and goes out with the
-	// product and the cash that were really found. Random is the search's own stream.
-	FLost SearchHome(const FHoldings& Has, const SkillSim::FCarryover& Carryover, CaseSim::FSearch& Search, CraftSim::FRandom& Random, FHeard& OutHeard);
+	// product and the cash that were really found. Minute is now, because a stash that was just
+	// built is easier to find. Random is the search's own stream.
+	FLost SearchHome(const FHoldings& Has, const SkillSim::FCarryover& Carryover, CaseSim::FSearch& Search, FMinute Minute, CraftSim::FRandom& Random, FHeard& OutHeard);
 
 	// What an arrest or a stay inside takes: From and To of a Takes event.
 	FLost TakeFor(const FHoldings& Has, const SkillSim::FCarryover& Carryover, CaseSim::ECaught From, CaseSim::ECaught To, FHeard& OutHeard);

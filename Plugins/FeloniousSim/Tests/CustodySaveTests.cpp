@@ -20,6 +20,7 @@
 #include <cstdint>
 #include <limits>
 #include <string>
+#include <tuple>
 #include <vector>
 
 using namespace CustodySim;
@@ -27,7 +28,20 @@ using SaveSim::ReadCustody;
 using SaveSim::WriteCustody;
 namespace Play = SimTest::PlayCustody;
 
-SAVE_FIELDS(SimTest::PlayCustody::FArrest, Case, Custody, Cash)
+// The script's own struct, so that two of them can be compared. It isn't something the game
+// saves, so it isn't on the SAVE_FIELDS list.
+template <>
+struct SimTest::TSavedStruct<SimTest::PlayCustody::FArrest>
+{
+	static constexpr bool bListed = true;
+	static constexpr const char* Name = "SimTest::PlayCustody::FArrest";
+	static constexpr const char* ValueNames = "Case, Custody, Cash";
+	template <typename TStruct>
+	static auto Values(TStruct& Struct)
+	{
+		return std::tie(Struct.Case, Struct.Custody, Struct.Cash);
+	}
+};
 
 SIM_TEST("custody save: years of arrests, bail and court end the same with the game closed after every 1, 7 or 45 things")
 {

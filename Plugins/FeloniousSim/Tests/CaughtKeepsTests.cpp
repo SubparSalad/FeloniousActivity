@@ -205,6 +205,7 @@ SIM_TEST("Losses stack: going inside after bail only takes what jail takes beyon
 SIM_TEST("A search takes what it finds, and every gram and dollar of it is in the file")
 {
 	int FoundIt = 0;
+	int FoundNew = 0;
 	const int Searches = 400;
 	for (int Seed = 1; Seed <= Searches; ++Seed)
 	{
@@ -213,8 +214,12 @@ SIM_TEST("A search takes what it finds, and every gram and dollar of it is in th
 		const float Grams = Player.AllGrams();
 		const int Crew = Player.OnTheCrew();
 		CaseSim::FSearch Search = Knock();
-		const FLost Lost = SearchHome(Player.Has(), Carryover(), Search, Player.Random, Player.Heard);
+		const FLost Lost = SearchHome(Player.Has(), Carryover(), Search, At(17, 9), Player.Random, Player.Heard);
 		FoundIt += Lost.bFoundStash ? 1 : 0;
+		// The same search with the same luck, the hour the boards went down.
+		FPlayer Hurried(10, static_cast<std::uint64_t>(Seed));
+		CaseSim::FSearch TooSoon = Knock();
+		FoundNew += SearchHome(Hurried.Has(), Carryover(), TooSoon, At(10, 10), Hurried.Random, Hurried.Heard).bFoundStash ? 1 : 0;
 		if (Player.Economy.Cash != 0 || !Player.Bags.empty() || Player.Money.Bank != Dollars(1000)
 			|| Player.AllMoney() + Search.CashCents != Before || std::abs(Player.AllGrams() + Search.ProductGrams - Grams) > 0.001f
 			|| (Lost.bFoundStash ? Lost.StashCash != Dollars(2000) || Lost.Bags != 8 : Lost.StashCash != 0 || Lost.Bags != 6 || Player.Stash.Cash != Dollars(2000)))
@@ -230,6 +235,7 @@ SIM_TEST("A search takes what it finds, and every gram and dollar of it is in th
 		EXPECT_TRUE(Search.bGrowFound && Search.Place.Id == Home.Id, "what the game knew stays in the search");
 	}
 	EXPECT_TRUE(FoundIt > 0 && FoundIt < Searches / 2, "a good hiding place mostly works: found " + std::to_string(FoundIt) + " of 400");
+	EXPECT_TRUE(FoundNew > FoundIt * 5 / 4, "and one that still smells of sawdust works less well: found " + std::to_string(FoundNew) + " of 400");
 }
 
 SIM_TEST("The regulars who leave are the ones who trust you least, and Mitch is never one of them")
@@ -298,7 +304,7 @@ SIM_TEST("The demo's player has no bank, no stash and no crew, and it works the 
 {
 	FPlayer Player;
 	CaseSim::FSearch Search = Knock();
-	const FLost Lost = SearchHome(Player.HasLittle(), Carryover(), Search, Player.Random, Player.Heard);
+	const FLost Lost = SearchHome(Player.HasLittle(), Carryover(), Search, At(17, 9), Player.Random, Player.Heard);
 	EXPECT_TRUE(Lost.JarCash == Dollars(900) && Search.CashCents == Dollars(900) && Lost.Bags == 6 && !Lost.bFoundStash && Lost.Crew == 0, "the jar and the bags");
 	EXPECT_TRUE(Player.Stash.Cash == Dollars(2000) && Player.Money.Bank == Dollars(1000), "nothing else is touched");
 	Player.Economy.Cash = Dollars(50);
@@ -527,7 +533,7 @@ namespace
 		void Raid()
 		{
 			CaseSim::FSearch Search = Knock();
-			Count(SearchHome(Has(), Carryover(), Search, Player.Random, Player.Heard));
+			Count(SearchHome(Has(), Carryover(), Search, Custody.Minute, Player.Random, Player.Heard));
 			CaseSim::ResolveSearch(Case, CaseRules(), Search);
 			Arrest();
 		}

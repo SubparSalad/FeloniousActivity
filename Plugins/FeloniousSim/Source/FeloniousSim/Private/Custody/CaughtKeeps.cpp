@@ -130,14 +130,14 @@ namespace CustodySim
 		return Before > After && Before > 0.0 ? After / Before : 1.0;
 	}
 
-	FLost SearchHome(const FHoldings& Has, const SkillSim::FCarryover& Carryover, CaseSim::FSearch& Search, CraftSim::FRandom& Random, FHeard& OutHeard)
+	FLost SearchHome(const FHoldings& Has, const SkillSim::FCarryover& Carryover, CaseSim::FSearch& Search, FMinute Minute, CraftSim::FRandom& Random, FHeard& OutHeard)
 	{
 		FLost Lost;
 		Lost.JarCash = TakeJar(Has, ShareLeft(Carryover, EHolding::DirtyCash, ECaught::None, ECaught::Raid));
 		TakeBags(Has, ShareLeft(Carryover, EHolding::Product, ECaught::None, ECaught::Raid), Lost);
 		if (Has.Stash != nullptr && Has.StashData != nullptr)
 		{
-			const StashSim::FFound Found = StashSim::Search(*Has.Stash, *Has.StashData, Random);
+			const StashSim::FFound Found = StashSim::Search(*Has.Stash, *Has.StashData, Minute, Random);
 			Lost.bFoundStash = Found.bFound;
 			Lost.StashCash = Found.Cash;
 			Lost.Bags += static_cast<int>(Found.Bags.size());
