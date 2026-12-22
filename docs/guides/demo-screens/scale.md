@@ -10,7 +10,7 @@ Two small panels and a strip of keys, laid over a close-up of the table. The wei
 
 Paste this with the week's prompt:
 
-> WBP_ScaleStation's parent is a C++ child of FAScreen, with Shows Cursor off and IMC_Station as its mapping context. Find its pieces by the ★ names in docs/guides/demo-screens/scale.md with BindWidget. The size and grab buttons only show what's chosen (Set Chosen): the keys do the choosing. Fill the three sizes from DT_PackageSizes.
+> WBP_ScaleStation's parent is a C++ child of FAScreen, with Shows Cursor off and IMC_Station as its mapping context. Find its pieces by the ★ names in docs/guides/demo-screens/scale.md with BindWidget. The size and grab buttons only show what's chosen (Set Chosen): the keys do the choosing. Fill the three sizes from DT_PackageSizes, as the row Weight_Grams of DT_ScreenText. Each line in OrderList gets Wrap At 400, so a long one starts a second line and never reaches the grab panel.
 
 When Claude is done, close the editor, run `bash Tools/build-editor.sh`, and open it again with `bash Tools/open-editor.sh`. Its new parents show up only then.
 
@@ -29,7 +29,7 @@ If Claude already made `WBP_ScaleStation`, open it. If not, [make it](widget-edi
 | 7 | WBP_Button | `Sizes` | `Size2` ★ | **Padding** Right 12<br>**Label** `3.5 g`<br>**Key** `2` |
 | 8 | WBP_Button | `Sizes` | `Size3` ★ | **Padding** Right 12<br>**Label** `7 g`<br>**Key** `3`<br>tick **Chosen** |
 | 9 | WBP_Text | `MakingRows` | `OrdersHeading` | **Padding** Bottom 8<br>**Line** `Orders to fill`<br>**Role** Small<br>**Color** Quiet<br>tick **Bold** |
-| 10 | Vertical Box | `MakingRows` | `OrderList` ★ | **Padding** Bottom 12<br>Leave it empty. Claude's code adds one line per accepted order, from week 14 |
+| 10 | Vertical Box | `MakingRows` | `OrderList` ★ | **Padding** Bottom 12<br>Leave it empty. Claude's code adds one WBP_Text per accepted order, from week 14, each with **Wrap At** 400 |
 | 11 | WBP_Text | `MakingRows` | `BagsMade` ★ | **Line** `Bags made today: 2`<br>**Role** Small<br>**Color** Faint |
 | 12 | Border | `Root` | `GrabPanel` | **Anchors** top right<br>**Alignment** X 1, Y 0<br>**Position** X -40, Y 40<br>tick **Size To Content**<br>rounded box: color `#101215`, **A** 0.88, corners 14<br>content **Padding** Left 28, Top 24, Right 16, Bottom 24 |
 | 13 | Vertical Box | `GrabPanel` | `GrabRows` | Nothing |

@@ -87,12 +87,13 @@ namespace SaveSim
 		{
 			int Item = 0;
 			float Weight = 0.f;
+			EEvidence Kind = NoEvidence;
 		};
 
 		template <typename TFields, typename TRuling>
 		void RulingFields(TFields& Fields, TRuling& Ruling)
 		{
-			auto& [Type, Result, Reason, Strength, Needed, Sources, MinSources, Place, Items, Weights, ItemCount] = Ruling;
+			auto& [Type, Result, Reason, Strength, Needed, Sources, MinSources, Place, Items, Kinds, Weights, ItemCount] = Ruling;
 			Fields.Named(1, Type, WarrantNames);
 			Fields.Named(2, Result, RulingNames);
 			Fields.Named(3, Reason, ReasonNames);
@@ -106,12 +107,13 @@ namespace SaveSim
 			int Used = std::clamp(ItemCount, 0, MaxAffidavitItems);
 			for (int Index = 0; Index < Used; ++Index)
 			{
-				Lines[Index] = { Items[Index], Weights[Index] };
+				Lines[Index] = { Items[Index], Weights[Index], Kinds[Index] };
 			}
 			Fields.List(9, Lines, Used, [](auto& Inner, auto& Line)
 			{
 				Inner.Count(1, Line.Item);
 				Inner.Amount(2, Line.Weight);
+				Inner.Named(3, Line.Kind, EvidenceNames); // left out for NoEvidence
 			});
 			if constexpr (TFields::bReading)
 			{
@@ -120,8 +122,17 @@ namespace SaveSim
 				{
 					Items[Index] = Lines[Index].Item;
 					Weights[Index] = Lines[Index].Weight;
+					Kinds[Index] = Lines[Index].Kind;
 				}
 			}
+		}
+
+		template <typename TFields, typename TSearch>
+		void SearchFields(TFields& Fields, TSearch& Search)
+		{
+			auto& [Item, Ruling] = Search;
+			Fields.Count(1, Item);
+			Fields.Object(2, [&Search](auto& Inner) { RulingFields(Inner, Search.Ruling); });
 		}
 
 		template <typename TFields, typename TWarrant>
@@ -141,7 +152,8 @@ namespace SaveSim
 		void CaseFields(TFields& Fields, TCase& Case)
 		{
 			auto& [Minute, RandomState, State, CaseNumber, OpenedAtMinute, ColdReviews, Items, ItemCount, NextItemId, FadedAway, Suspect, Tied,
-				TiedCount, Warrant, NextWarrantAtMinute, bHasApproved, LastApproved, bSearchedSinceOpen, Arrests, HeatSeen] = Case;
+				TiedCount, Warrant, NextWarrantAtMinute, bHasApproved, LastApproved, bSearchedSinceOpen, Arrests, HeatSeen,
+				Searches, SearchCount] = Case;
 			Fields.Must(1);
 			Fields.Minute(1, Minute);
 			Fields.Bits(2, RandomState);
@@ -161,6 +173,7 @@ namespace SaveSim
 			Fields.Bool(16, bSearchedSinceOpen);
 			Fields.Count(17, Arrests);
 			Fields.NamedAmounts(18, HeatSeen, HeatSim::EventNames);
+			Fields.List(19, Searches, SearchCount, [](auto& Inner, auto& Search) { SearchFields(Inner, Search); });
 			if constexpr (TFields::bReading)
 			{
 				// Items sit in the order police got them, each with a higher number than the last,
@@ -172,6 +185,15 @@ namespace SaveSim
 					Newest = Items[Index].Id;
 				}
 				NextItemId = std::max(NextItemId, Newest + 1);
+
+				// A ruling from before affidavits kept the kind of each line: the file still knows it, if the item hasn't faded.
+				for (int Line = 0; Line < LastApproved.ItemCount; ++Line)
+				{
+					for (int Index = 0; Index < ItemCount && LastApproved.Kinds[Line] == NoEvidence; ++Index)
+					{
+						LastApproved.Kinds[Line] = Items[Index].Id == LastApproved.Items[Line] ? Items[Index].Kind : NoEvidence;
+					}
+				}
 			}
 		}
 	}

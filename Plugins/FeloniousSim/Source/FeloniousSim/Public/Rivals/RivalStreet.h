@@ -63,5 +63,7 @@ namespace RivalSim
 
 	// The crew had a word with your landlord. True if that put an inspection notice on your
 	// door: one that is already up stays as it was, and the word was wasted.
+	// Give it a home the player rents. From Update 2 they can own one, and an owner has no
+	// landlord: without a rented home, don't call it.
 	bool TellLandlord(HeatSim::FHeat& Home, const HeatSim::FData& HeatData, const FEvents& Happened);
 }

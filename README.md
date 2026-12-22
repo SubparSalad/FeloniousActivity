@@ -91,7 +91,7 @@ Day to day, from the repository folder:
 | `bash Tools/package-game.sh` | Packages a build you can play without the editor. Add `--shipping` for a build you give to somebody |
 | `python3 Tools/measure-speed.py` | Plays a packaged build, records how fast it runs and says if that's fast enough |
 | `python3 Tools/versions.py` | Says what the next build can be called, and checks that the version and the save format agree |
-| `python3 -m unittest discover -s Tools/tests` | Tests the scripts that package, time and version a build, the one that writes the project status, and the one that checks the colors, without Unreal |
+| `python3 Tools/test-tools.py` | Tests the scripts that package, time and version a build, the one that writes the project status, and the one that checks the colors, without Unreal |
 | `bash Tools/draft-changelog.sh` | Drafts changelog lines from commit messages |
 
 ## Docs

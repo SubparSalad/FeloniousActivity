@@ -1482,6 +1482,194 @@ SIM_TEST("after an arrest the case starts over: the evidence stays with the cour
 	EXPECT_TRUE(CourtReview(Case, Data, 1).bHeld && CourtReview(Case, Data, 2).bHeld, "both cases are in court");
 }
 
+namespace
+{
+	// Two buys, a tip and some smell sign a search of Home, and it finds the lot. In court as case 1.
+	FCase RaidInCourt(const FData& Data, int Buys = 2, float Smell = 9.f)
+	{
+		FCase Case = Start(Data);
+		FHeatTotals Heat;
+		for (int Buy = 0; Buy < Buys; ++Buy)
+		{
+			RecordUndercoverBuy(Case, Data, 3.5f, 4200, Home);
+		}
+		AddHeat(Case, Data, Heat, EHeatEvent::SmellLeak, Smell / PerUnit(Data, EHeatEvent::SmellLeak));
+		AddHeat(Case, Data, Heat, EHeatEvent::SaleAtDoor, 4.f);
+		RunHours(Case, Data, 3); // the review opens the case and confirms what there is
+		int Items[MaxAffidavitItems] = {};
+		const int Count = BuildAffidavit(Case, Data, EWarrant::Search, Home, Items, MaxAffidavitItems);
+		if (!Case.Warrant.bActive)
+		{
+			RequestWarrant(Case, Data, EWarrant::Search, Items, Count, Home);
+		}
+		FSearch Search;
+		Search.Place = Home;
+		Search.ProductGrams = 20.f;
+		Search.bGrowFound = true;
+		Search.bPackagingFound = true;
+		const FSearchResult Found = ResolveSearch(Case, Data, Search);
+		EXPECT_TRUE(Found.bUsedWarrant && Found.FoundCount == 3 && Found.bCanArrest, "the raid had a warrant and found three things");
+		EXPECT_TRUE(Arrest(Case, Data).bHeld, "and ended in an arrest");
+		return Case;
+	}
+
+	struct FShares
+	{
+		float Of[EvidenceCount];
+		FShares()
+		{
+			std::fill(std::begin(Of), std::end(Of), 1.f);
+		}
+		FShares& Keep(EEvidence Kind, float Share)
+		{
+			Of[static_cast<int>(Kind)] = Share;
+			return *this;
+		}
+	};
+
+	float KindNow(const FCase& Case, const FData& Data, int CaseNumber, EEvidence Kind)
+	{
+		return CourtFile(Case, Data, CaseNumber).Split.ByKind[static_cast<int>(Kind)];
+	}
+}
+
+SIM_TEST("in court, an argued kind of evidence keeps its share of what it counted for, even past its cap, and no other kind moves")
+{
+	const FData Data = Exact(Stage2());
+	FCase Case = RaidInCourt(Data, 5); // five buys are 100 points, and only 60 of them count
+	EXPECT_NEAR(KindNow(Case, Data, 1, EEvidence::UndercoverBuy), 60.f, 0.01f, "five buys count up to the cap");
+	const float Product = KindNow(Case, Data, 1, EEvidence::ProductSeized);
+	const FShares Half = FShares().Keep(EEvidence::UndercoverBuy, 0.5f);
+	const FCourtRuling Ruling = RuleOnArguments(Case, Data, 1, Half.Of);
+	EXPECT_TRUE(Ruling.FellCount == 0, "the warrant stands");
+	EXPECT_NEAR(KindNow(Case, Data, 1, EEvidence::UndercoverBuy), 30.f, 0.01f, "half of what counted, not half of what there was");
+	EXPECT_NEAR(KindNow(Case, Data, 1, EEvidence::ProductSeized), Product, 0.001f, "the product didn't move");
+	EXPECT_LT(Ruling.After.Total, Ruling.Before.Total, "the case got weaker");
+	EXPECT_NEAR(CourtReview(Case, Data, 1).Strength, Ruling.After.Total, 0.01f, "and the review agrees with the ruling");
+}
+
+SIM_TEST("in court, a search falls when what's left of its warrant would only get a flat no, and everything it found falls with it")
+{
+	const SimTest::FCaseDataLoad& Load = Stage2Load();
+	const FData Data = Exact(Load.Data);
+	EXPECT_NEAR(FlatNoLine(Data), Data.Rules.ProbableCauseAt * Data.Warrants[0].ComeBackShare, 0.001f, "the flat no is ComeBackShare of probable cause");
+	const FCase Raided = RaidInCourt(Data);
+	EXPECT_TRUE(Raided.SearchCount == 1 && Raided.Searches[0].Ruling.Type == EWarrant::Search && Raided.Searches[0].Ruling.Strength >= Data.Rules.ProbableCauseAt,
+		"the case remembers the search and the ruling it was signed on");
+
+	// The kinds in the affidavit, taken off one share at a time, against the same sum by hand.
+	const FRuling& Signed = Raided.Searches[0].Ruling;
+	int Stood = 0;
+	int Fell = 0;
+	for (int Step = 0; Step <= 20; ++Step)
+	{
+		const float Share = static_cast<float>(Step) / 20.f;
+		const FShares Keeps = FShares().Keep(EEvidence::SmellComplaint, Share).Keep(EEvidence::NeighborTip, Share).Keep(EEvidence::UndercoverBuy, 0.5f + Share / 2.f);
+		float ByKind[EvidenceCount] = {};
+		for (int Entry = 0; Entry < Signed.ItemCount; ++Entry)
+		{
+			ByKind[static_cast<int>(Signed.Kinds[Entry])] += Signed.Weights[Entry];
+		}
+		float Sum = 0.f;
+		int Sources = 0;
+		for (int Kind = 0; Kind < EvidenceCount; ++Kind)
+		{
+			const float Left = std::min(ByKind[Kind], Data.Evidence[Kind].MaxStrength) * Keeps.Of[Kind]; // every kind here has a source of its own
+			Sum += Left;
+			Sources += Left > 0.f && Left >= Data.Rules.SourceCountsFrom ? 1 : 0;
+		}
+		const float Worth = Sum * (1.f + Data.Rules.CorroborationPercent / 100.f * static_cast<float>(std::clamp(Sources - 1, 0, Data.Rules.MaxCorroboratingSources)));
+		FCase Case = Raided;
+		const FCourtRuling Weighed = WeighArguments(Case, Data, 1, Keeps.Of);
+		const FCourtRuling Ruled = RuleOnArguments(Case, Data, 1, Keeps.Of);
+		const bool bFalls = Worth < FlatNoLine(Data);
+		(bFalls ? Fell : Stood) += 1;
+		EXPECT_TRUE(Ruled.FellCount == (bFalls ? 1 : 0), "at " + SimTest::Num(Share) + " the warrant is worth " + SimTest::Num(Worth));
+		EXPECT_TRUE(Weighed.FellCount == Ruled.FellCount && Weighed.After.Total == Ruled.After.Total, "asking first says exactly what the ruling does");
+		EXPECT_NEAR(CourtReview(Case, Data, 1).Strength, Ruled.After.Total, 0.01f, "the review agrees with the ruling");
+		const std::vector<std::string> Charges = ChargesOf(Load, CourtReview(Case, Data, 1, FlatNoLine(Data)));
+		EXPECT_TRUE(Has(Charges, "PossessionWithIntent") == !bFalls && Has(Charges, "Cultivation") == !bFalls, "what it found goes with it: " + Joined(Charges));
+		const FItem* Search = FindItem(Case, Raided.Searches[0].Item);
+		EXPECT_TRUE(Search != nullptr && Search->Excluded == (bFalls ? EExclusion::WarrantFell : EExclusion::None), "the search says why it's out");
+		const FItem* Product = LastOfKind(Case, EEvidence::ProductSeized);
+		EXPECT_TRUE(Product != nullptr && Product->Excluded == (bFalls ? EExclusion::FruitOfExcluded : EExclusion::None), "and so does what it found");
+	}
+	EXPECT_TRUE(Stood > 0 && Fell > 0, "the shares tried cross the line");
+
+	// A thing thrown out for its paperwork counts for nothing in the warrant either.
+	FCase NoBuys = Raided;
+	const FShares Nothing;
+	for (int Index = 0; Index < NoBuys.ItemCount; ++Index)
+	{
+		NoBuys.Items[Index].Custody = NoBuys.Items[Index].Kind == EEvidence::UndercoverBuy ? ECustody::Gap : ECustody::Intact;
+		ChallengeItem(NoBuys, Data, NoBuys.Items[Index].Id);
+	}
+	EXPECT_TRUE(RuleOnArguments(NoBuys, Data, 1, Nothing.Of).FellCount == 1, "with both tapes out, the warrant falls by itself");
+
+	// A search by consent or in plain view had no warrant, so there is none to weigh again.
+	FCase Asked = Start(Data);
+	BuildHomeCase(Asked, Data, 3, false);
+	FSearch Search;
+	Search.Basis = EBasis::Consent;
+	Search.Place = Home;
+	Search.ProductGrams = 12.f;
+	ResolveSearch(Asked, Data, Search);
+	Arrest(Asked, Data);
+	FShares Zero;
+	std::fill(std::begin(Zero.Of), std::end(Zero.Of), 0.f);
+	EXPECT_TRUE(Asked.SearchCount == 0 && WeighArguments(Asked, Data, 1, Zero.Of).FellCount == 0, "you let them in");
+}
+
+SIM_TEST("in court, a lead that faded from the file after the warrant was signed can still be argued, because the search rests on it")
+{
+	const FData Data = Exact(Stage2());
+	FCase Case = RaidInCourt(Data);
+	for (int Index = Case.ItemCount - 1; Index >= 0; --Index)
+	{
+		if (Case.Items[Index].Kind == EEvidence::SmellComplaint)
+		{
+			Case.Items[Index] = Case.Items[Case.ItemCount - 1];
+			--Case.ItemCount;
+		}
+	}
+	const FCourtFile File = CourtFile(Case, Data, 1);
+	EXPECT_TRUE(File.Split.ByKind[static_cast<int>(EEvidence::SmellComplaint)] == 0.f && File.bInFile[static_cast<int>(EEvidence::SmellComplaint)],
+		"the smell is still a line in the file");
+	EXPECT_TRUE(!File.bInFile[static_cast<int>(EEvidence::PatrolSighting)], "a sighting nobody made isn't");
+	const FShares Keeps = FShares().Keep(EEvidence::SmellComplaint, 0.f).Keep(EEvidence::NeighborTip, 0.f).Keep(EEvidence::UndercoverBuy, 0.9f);
+	EXPECT_TRUE(WeighArguments(Case, Data, 1, Keeps.Of).FellCount == 1, "and arguing it still brings the search down");
+}
+
+SIM_TEST("in court, charges stay filed down to the line they're given, two cases can be joined into one, and a closed case leaves the file")
+{
+	const SimTest::FCaseDataLoad& Load = Stage2Load();
+	const FData Data = Exact(Load.Data);
+	FCase Case = Start(Data);
+	BuildHomeCase(Case, Data, 3, false);
+	RunHours(Case, Data, 3 * HoursPerDay); // the lab is done
+	Arrest(Case, Data);
+	const FShares Keeps = FShares().Keep(EEvidence::UndercoverBuy, 0.7f); // 42 of 60 left
+	RuleOnArguments(Case, Data, 1, Keeps.Of);
+	EXPECT_TRUE(!CourtReview(Case, Data, 1).bHeld && CourtReview(Case, Data, 1).ChargeCount == 0, "under probable cause, a new arrest would file nothing");
+	EXPECT_TRUE(ChargesOf(Load, CourtReview(Case, Data, 1, FlatNoLine(Data))) == std::vector<std::string>{ "SaleToUndercover" }, "but court has it, and it's over the flat no");
+
+	// Arrested again: the new evidence joins the old case.
+	BuildHomeCase(Case, Data, 3, false);
+	RunHours(Case, Data, 3 * HoursPerDay);
+	const FArrestReport Again = Arrest(Case, Data);
+	EXPECT_TRUE(Again.bHeld && Again.CaseNumber == 2, "a second case");
+	const float First = CourtReview(Case, Data, 1).Strength;
+	EXPECT_TRUE(JoinCourtCases(Case, 2, 1) == 3 && JoinCourtCases(Case, 2, 1) == 0 && JoinCourtCases(Case, 1, 1) == 0, "three buys move, once");
+	EXPECT_GT(CourtReview(Case, Data, 1).Strength, First, "the joined case is stronger");
+	EXPECT_TRUE(CourtReview(Case, Data, 2).Strength == 0.f, "and nothing is left of the second");
+	RecordUndercoverBuy(Case, Data, 3.5f, 4200, Home);
+	EXPECT_TRUE(CloseCourtCase(Case, 1) == 6 && Case.ItemCount == 1 && Case.Items[0].CaseNumber == 3, "closing it takes its items and leaves the new lead");
+
+	FCase Raided = RaidInCourt(Data);
+	CloseCourtCase(Raided, 1);
+	EXPECT_TRUE(Raided.ItemCount == 0 && Raided.SearchCount == 0 && Raided.Searches[0].Item == 0, "a closed case takes its searches with it");
+}
+
 SIM_TEST("an arrest without probable cause files nothing: the player walks and the case carries on")
 {
 	const FData Data = Exact(Stage2());

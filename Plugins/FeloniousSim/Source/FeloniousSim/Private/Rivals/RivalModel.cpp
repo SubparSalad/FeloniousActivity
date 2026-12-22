@@ -970,6 +970,8 @@ namespace RivalSim
 			return;
 		}
 		const FMinute Until = std::min(Minute, MaxMinute);
+		// Never more than a day behind its own clock, unless a save was damaged: don't play the years between.
+		Rivals.DecidedDay = std::max(Rivals.DecidedDay, HeatSim::DayOf(std::min(Rivals.Minute, MaxMinute)) - 1);
 		while (true)
 		{
 			const FMinute Daily = DecisionOn(Data, Rivals.DecidedDay + 1);

@@ -403,7 +403,7 @@ def phone_price():
     s.text(px + pw - 50, sy + 50, "$30", 20, FAINT, anchor="end")
     s.button(px + 50, sy + 80, 90, 64, "−", size=34)
     s.button(px + pw - 140, sy + 80, 90, 64, "+", size=34)
-    s.text(px + pw / 2, sy + 122, "25¢ a step", 20, FAINT, anchor="middle")
+    s.text(px + pw / 2, sy + 122, "$0.25 a step", 20, FAINT, anchor="middle")
     # What each bag costs.
     ty = sy + 180
     s.text(px + 40, ty, "A bag at this price", 20, DIM, 700)

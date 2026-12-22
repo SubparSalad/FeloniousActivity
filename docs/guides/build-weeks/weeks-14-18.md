@@ -269,7 +269,7 @@ The jar shows roughly how much there is. Holding E on it counts it exactly, as a
 
    > Build week 18, part 2. Add the story scenes' row struct for Data/Story/DT_StoryScenes.csv if it isn't there yet, and a server-only Tell Player node that shows a caption on one player's screen only. Add a Narrator line to DT_Barks through Tools/story.py for counting the jar, with {Cash} filled from the economy view, rather than a sentence typed into a Blueprint. Make an empty WBP_NoteView that shows one Note-channel line, filled by the token helper, and a BP_Note holdable item whose E opens it on the holder's screen. Tell me what's left for me.
 
-2. **The jar's prompt.** Add **BPI_Usable** to `BP_CashJar`. **Get Use Prompt:** **Verb** `Count`, **Action** `HoldInteract`. **On Used**, on `HoldInteract`: **Tell Player** the **User** the counting line.
+2. **The jar's prompt.** Add **BPI_Usable** to `BP_CashJar`. **Get Use Prompt:** **Verb** `Count`, **Action** `HoldInteract`. **On Used**, on `HoldInteract`: **Tell Player** the **User** the row `Jar_Count` of `DT_ScreenText`, with the cash filled in.
 3. **`WBP_NoteView`** ([piece by piece](../demo-screens/note.md)): a full-screen **Image** for the paper and a **Text** on top in big type. E or Esc puts it back.
 4. Import `DT_StoryScenes` with the row type Claude names, if it isn't in yet. Place a `BP_Note`, with `SM_Note_Welcome` as its mesh, on the fridge showing the `Pruitt_Welcome` scene.
 
