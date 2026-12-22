@@ -70,6 +70,54 @@ class Dialogue(Workshop):
         self.assertEqual(result.returncode, 0, result.stdout)
         self.assertEqual(tags.read_text(encoding="utf-8"), before)
 
+    def test_something_left_in_the_room_has_a_line_for_looking_at_it(self):
+        self.set_cell(self.BARKS, "Player_Inspect_Wrench_01", "Situation", "Inspect_Spanner")
+        self.assert_says("Row Lenny_Wrench_04", "leaves Wrench in the room", "Situation Inspect_Wrench", count=1)
+
+    def test_both_radio_stations_have_every_story(self):
+        self.set_cell(self.BARKS, "NewsAngry_News_Goose_01", "Situation", "News_Bus")
+        self.assert_says("Row NewsCalm_News_Goose_01", "needs the same story from NewsAngry", count=1)
+
+    def test_no_line_calls_the_room_my_place_first(self):
+        self.set_cell(self.BARKS, "Player_Inspect_Rug_01", "Line", "A rug. It really makes My Place.")
+        self.assert_says("Row Player_Inspect_Rug_01", 'says "my place"', count=1)
+
+    def test_every_grow_problem_has_advice(self):
+        self.set_cell(self.BARKS, "GardenClerk_Advice_BudRot_01", "Situation", "Advice_Rot")
+        self.assert_says("problem BudRot", "needs a GardenClerk line", "Situation Advice_BudRot", "Advice_Rot is the only line about Rot", count=2)
+
+    def test_gear_denise_sells_has_her_line(self):
+        self.set_cell(self.BARKS, "GardenClerk_Sells_Kit_pH_01", "Situation", "Sells_Kit_PH")
+        self.assert_says("DT_Equipment.csv", "Row Kit_pH", "Situation Sells_Kit_pH", count=1)
+
+    def test_a_story_flag_nothing_sets(self):
+        self.set_cell(self.SCENES, "Lenny_Wrench_01", "OnlyIf", "Story.Lenny.Steadyer")
+        self.assert_says("Row Lenny_Wrench_01, column OnlyIf: ", "no line of dialogue sends Story.Lenny.Steadyer", count=1)
+
+    def test_a_grow_problem_without_its_first_line_is_still_a_problem(self):
+        self.set_cell(self.BARKS, "Player_Trouble_BudRot_01", "Situation", "Recovered")
+        self.assert_says("problem BudRot", "needs a Player line", "Situation Trouble_BudRot", count=1)
+
+    def test_a_gift_is_looked_at_and_not_thought_about(self):
+        self.set_cell(self.BARKS, "Player_Inspect_Wrench_01", "Channel", "Thought")
+        self.assert_says("Row Lenny_Wrench_04", "Situation Inspect_Wrench and Channel Inspect", count=1)
+
+    def test_my_own_place_counts_too(self):
+        self.set_cell(self.BARKS, "Player_Inspect_Rug_01", "Line", "A rug, in my own place.")
+        self.assert_says("Row Player_Inspect_Rug_01", 'says "my place"', count=1)
+
+    def test_the_screens_dont_say_it_either(self):
+        self.set_cell("UI/DT_ScreenText.csv", "Verb_Open", "Text", "Open my place")
+        self.assert_says("DT_ScreenText.csv:2:", "Row Verb_Open", 'says "my place"', count=1)
+
+    def test_a_condition_with_a_typo(self):
+        self.set_cell(self.SCENES, "Mom_GardenJob_01", "OnlyIf", "Job.Acepted")
+        self.assert_says("Row Mom_GardenJob_01, column OnlyIf: ", "nothing sets Job.Acepted", count=1)
+
+    def test_a_flag_from_a_later_version(self):
+        self.set_cell(self.SCENES, "Plumber_Jealous_01", "OnlyIf", "Story.Mom.Knows")
+        self.assert_says("Row Plumber_Jealous_01, column OnlyIf: ", "first sent in version 5", "for version 4", count=1)
+
     def test_the_script_has_a_name_for_every_channel(self):
         self.assertEqual(list(story.CHANNELS), check_data.STORY_CHANNELS)
 

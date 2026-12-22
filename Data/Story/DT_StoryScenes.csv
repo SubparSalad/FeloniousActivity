@@ -48,13 +48,60 @@ Mom_Voicemail2_03,Mom_Voicemail2,Voicemail,Mom,"I'm proud of you for getting you
 Tut_Ready_01,Tut_Ready,Text,Plumber,"magnifier's in the drawer. look close. when the little hairs go from white to amber and it looks frosty, it's ready",Tut_Ready_02,,,,,,,,,Grow.Plant.Ready,,4,
 Tut_Ready_02,Tut_Ready,Text,Plumber,cut early and it's weak. wait too long and it's sleepy. customers notice both,Tut_Ready_03,,,,,,,,,,,4,
 Tut_Ready_03,Tut_Ready,Text,Plumber,"scissors are in the drawer too. snip it, don't rip it",,,,,,,,,,,,4,
-Tut_Dry_01,Tut_Dry,Text,Plumber,"hang it upside down, like a bat. it needs a few days",Tut_Dry_02,,,,,,,,,Grow.Plant.Harvested,Feature.Drying,4,"Only if drying ships in the first demo version. If it does, Tut_Bag should start on Product.Dried instead."
+Tut_Dry_01,Tut_Dry,Text,Plumber,"hang it upside down, like a bat. it takes as long as it takes",Tut_Dry_02,,,,,,,,,Grow.Plant.Harvested,Feature.Drying,4,"Only if drying ships in the first demo version. If it does, Tut_Bag should start on Product.Dried instead."
 Tut_Dry_02,Tut_Dry,Text,Plumber,rush it and it tastes like a lawn. nobody pays for lawn,,,,,,,,,,,,4,
+Plumber_Jars_01,Plumber_Jars,Text,Plumber,"when the little stems snap, it's dry. now put it in a jar and pretend you forgot about it",Plumber_Jars_02,,,,,,,,,Product.Dried,,4,Curing (idea #17): the wait that turns a fair harvest into a good one.
+Plumber_Jars_02,Plumber_Jars,Text,Plumber,"open the lid once a day. if the glass is foggy, leave it open. foggy is how it starts going bad",,Can't I sell it now?,Plumber_Jars_03,How long?,Plumber_Jars_04,,,,,,,4,
+Plumber_Jars_03,Plumber_Jars,Text,Plumber,"you can. it's worth less now and more later. that's this whole class, by the way",Plumber_Jars_05,,,,,,,,,,,4,
+Plumber_Jars_04,Plumber_Jars,Text,Plumber,till it smells like something you'd buy. then a little longer,Plumber_Jars_05,,,,,,,,,,,4,
+Plumber_Jars_05,Plumber_Jars,Text,Plumber,rule 12. anybody can grow it. the money's in the waiting,,,,,,,,,,,,4,
+Plumber_Tent_01,Plumber_Tent,Text,Plumber,"two plants. look at you. that's not a closet anymore, that's a payroll",Plumber_Tent_02,,,,,,,,,Gear.Installed.GrowTent_2x4,,4,The second plant slot (idea #276).
+Plumber_Tent_02,Plumber_Tent,Text,Plumber,"the tent leaks light, though. you've got a window. so does everybody across the street. buy a curtain",,,,,,,,,,,,4,
+Plumber_Test_01,Plumber_Test,Text,Plumber,she's got you testing the water now? i've got a faucet and a dream,Plumber_Test_02,,,,,,,,,Gear.Installed.Kit_pH,,4,The pH kit (idea #290). He knows it works. He'd rather not say so.
+Plumber_Test_02,Plumber_Test,Text,Plumber,...what color was it,,,,,,,,,,,,4,
+Denise_Offer_01,Denise_Offer,Text,GardenClerk,That's enough boxes that I know your apartment number by heart. Regulars can ask me things.,Denise_Offer_02,,,,,,,,,Contact.GardenClerk.Met,,4,The third gear order. In the demo an order counts as one of the visits DT_Contacts asks for.
+Denise_Offer_02,Denise_Offer,Text,GardenClerk,"I give a lesson over the phone, for {LessonPrice}. You hold it up to the leaf. I tell you what the leaf is saying.",,(Pay {LessonPrice}),Denise_Offer_03,Not right now,Denise_Offer_04,,,,,,,4,
+Denise_Offer_03,Denise_Offer,Text,GardenClerk,Good. First thing. Stop looking at the leaves and look at the soil. The leaves are old news.,Denise_Offer_05,,,,,,,Contact.GardenClerk.Lesson,,,,4,The economy checks the cash and the skill gets the lesson (Hort_Lesson in DT_SkillXp).
+Denise_Offer_04,Denise_Offer,Text,GardenClerk,Then water less until you can afford it. That part's free.,,,,,,,,,,,,4,
+Denise_Offer_05,Denise_Offer,Text,GardenClerk,Second thing. Most tomatoes in this city die of kindness. Put the watering can down.,Denise_Offer_06,,,,,,,,,,,4,
+Denise_Offer_06,Denise_Offer,Text,GardenClerk,"Third thing. If a man with a toolbox says he taught himself, he didn't.",,You know Plumber?,Denise_Offer_07,"Thank you, Denise",Denise_Offer_08,,,,,,,4,
+Denise_Offer_07,Denise_Offer,Text,GardenClerk,"I know his real name. It suits him, which is why he won't tell you. He named a fern after me once. I only heard about it after the funeral.",Denise_Offer_08,,,,,,,,,,,4,
+Denise_Offer_08,Denise_Offer,Text,GardenClerk,Water less. Call more.,,,,,,,,Story.Denise.Taught,,,,4,
+Denise_Tomato_01,Denise_Tomato,Text,GardenClerk,There's something extra in your box. It's a tomato plant. A real one.,Denise_Tomato_02,,,,,,,,8,Gear.Ordered,Story.Denise.Met,5,The first gear order from day 8 on. The cover story comes true.
+Denise_Tomato_02,Denise_Tomato,Text,GardenClerk,"Put it in the window, where people can see it. Then if anybody asks what you grow, you can say so with a straight face.",,"Thank you, Denise",Denise_Tomato_03,I thought I had tomatoes,Denise_Tomato_04,,,,,,,5,
+Denise_Tomato_03,Denise_Tomato,Text,GardenClerk,It wants what the others want. Less of you.,,,,,,,,Room.Gift.Tomato,,,,5,
+Denise_Tomato_04,Denise_Tomato,Text,GardenClerk,Of course you do. Now you have one more.,,,,,,,,Room.Gift.Tomato,,,,5,
+Denise_Job_01,Denise_Job,Text,GardenClerk,"I need a pair of hands in the shop, ten to four. It's lifting soil and telling people their fern is dead.",Denise_Job_02,,,,,,,,7,Time.Evening,Story.Denise.Met,5,A legal part-time job (idea #108). The hours are the shift in the hours mechanic (M8).
+Denise_Job_02,Denise_Job,Text,GardenClerk,It's the legal kind. It comes with a paycheck and an apron.,,I'll take it,Denise_Job_03,What does it pay?,Denise_Job_05,I've sort of got a job,Denise_Job_06,,,,,5,
+Denise_Job_03,Denise_Job,Text,GardenClerk,Good. Wear shoes you don't love.,Denise_Job_04,,,,,,,Job.Accepted,,,,5,
+Denise_Job_04,Denise_Job,Text,GardenClerk,I've put a name tag in the mail. I checked the spelling against your orders.,,,,,,,,Room.Gift.NameTag,,,,5,
+Denise_Job_05,Denise_Job,Text,GardenClerk,"Less than you're making now, and they take tax out of it. But you could tell your mother about it.",,I'll take it,Denise_Job_03,Not right now,Denise_Job_07,,,,,,,5,
+Denise_Job_06,Denise_Job,Text,GardenClerk,I know you do. This one has a name tag.,,All right. I'll take it,Denise_Job_03,Not right now,Denise_Job_07,,,,,,,5,
+Denise_Job_07,Denise_Job,Text,GardenClerk,Then it's on the shelf. It'll keep.,,,,,,,,Job.Declined,,,,5,
+Plumber_Jealous_01,Plumber_Jealous,Text,Plumber,"she do the one about the leaves being old news? that's mine. i got it from her, but it's mine",,She says hi,Plumber_Jealous_02,What's your real name?,Plumber_Jealous_03,,,,,Story.Denise.Taught,,4,
+Plumber_Jealous_02,Plumber_Jealous,Text,Plumber,no she doesn't. ...did she?,,,,,,,,,,,,4,
+Plumber_Jealous_03,Plumber_Jealous,Text,Plumber,plumber,,,,,,,,,,,,4,
 Tut_Bag_01,Tut_Bag,Text,Plumber,before they knock: the scale. a bag is {BagWeight}. a bag is always {BagWeight},Tut_Bag_02,,,,,,,,,Order.Accepted,,3,"The first accepted order, so the scale lesson lands when there's a bag to make."
 Tut_Bag_02,Tut_Bag,Text,Plumber,rule 3. people weigh what they buy. some of them out loud,Tut_Bag_03,,,,,,,,,,,3,
 Tut_Bag_03,Tut_Bag,Text,Plumber,short somebody and you save a little today and lose a customer forever. your call. it's always your call,,,,,,,,,,,,3,
 Tut_Harvested_01,Tut_Harvested,Text,Plumber,look at you. a farmer,Tut_Harvested_02,,,,,,,,,Grow.Plant.Harvested,,3,
-Tut_Harvested_02,Tut_Harvested,Text,Plumber,"first bag you seal gets a name. nobody texts asking for ""plant number one."" make it a good one",,,,,,,,,,,,3,The naming box opens when the first bag of this harvest is sealed. Whatever the player types fills {ProductName} from then on.
+Tut_Harvested_02,Tut_Harvested,Text,Plumber,"first bag you seal gets a name. nobody texts asking for ""plant number one."" make it a good one",,,,,,,,Story.Tutorial.Harvested,,,,3,The naming box opens when the first bag of this harvest is sealed. Whatever the player types fills {ProductName} from then on.
+Plumber_Strains_01,Plumber_Strains,Text,Plumber,"next one's your pick. short notice, same as before. quiet neighbor. rent party",Plumber_Strains_02,,,,,,,,,Time.Morning,Story.Tutorial.Harvested,4,The morning after the first harvest: three starter strains (idea #288).
+Plumber_Strains_02,Plumber_Strains,Text,Plumber,"quiet neighbor keeps to itself. rent party pays better, and they can smell it from the stairs",,Which one sells best?,Plumber_Strains_03,Which one's safest?,Plumber_Strains_04,,,,,,,4,
+Plumber_Strains_03,Plumber_Strains,Text,Plumber,depends who's knocking. some of them like fruit. some of them like a forest. they'll tell you which. you just have to read your texts,Plumber_Strains_05,,,,,,,,,,,4,Kai likes the fruity one and Nadia the piney one (PreferredScent in DT_Customers). Their RightScent lines say so.
+Plumber_Strains_04,Plumber_Strains,Text,Plumber,none of them. quiet's the closest,Plumber_Strains_05,,,,,,,,,,,4,
+Plumber_Strains_05,Plumber_Strains,Text,Plumber,"rule 9. grow what the room can hide, not what the jar wants",,,,,,,,,,,,4,
+Plumber_Seeds_01,Plumber_Seeds,Text,Plumber,you planted the ones from the bottom of my jar? those aren't seeds. those are rumors,Plumber_Seeds_02,,,,,,,,,Grow.Planted.Bagseed,,4,The player planted the free seeds found in the ounce.
+Plumber_Seeds_02,Plumber_Seeds,Text,Plumber,half of them come out male. i'll explain when it comes up. it comes up,,,,,,,,,,,,4,
+Plumber_Topping_01,Plumber_Topping,Text,Plumber,"it's tall enough now. if you want it wide, cut the top off",,You want me to cut it?,Plumber_Topping_02,What if I don't?,Plumber_Topping_03,,,,,Grow.Plant.ReadyToTop,,4,"Topping (idea #291). Sent for strains that flower on a timer. An auto is too quick for it, so it never sends this."
+Plumber_Topping_02,Plumber_Topping,Text,Plumber,"one snip, up top. it sulks for a bit and then it grows two tops, out of spite",Plumber_Topping_04,,,,,,,,,,,4,
+Plumber_Topping_03,Plumber_Topping,Text,Plumber,"then you get one big bud on a stick, and a lot of light on your floor. nobody buys floor",Plumber_Topping_04,,,,,,,,,,,4,
+Plumber_Topping_04,Plumber_Topping,Text,Plumber,"rule 10. if you're going to hurt it, hurt it early. once it's flowering, leave it alone",,,,,,,,,,,,4,
+Plumber_Male_01,Plumber_Male,Inspect,Player,This one's different. Little sacs where the white hairs should be.,Plumber_Male_02,,,,,,,,,Grow.Male.Seen,,4,"A male plant (idea #292), the first time one can be told apart."
+Plumber_Male_02,Plumber_Male,Text,Plumber,that's a male. he won't make you anything. he'll just leave the others full of seeds,Plumber_Male_03,,,,,,,,,,,4,
+Plumber_Male_03,Plumber_Male,Text,Plumber,rule 11. one of them has to go. you know which one,,He's gone,Plumber_Male_04,I could use free seeds,Plumber_Male_05,,,,,,,4,
+Plumber_Male_04,Plumber_Male,Text,Plumber,good. don't say goodbye. it's a plant,,,,,,,,,,,,4,
+Plumber_Male_05,Plumber_Male,Text,Plumber,sure. trade a harvest for a handful of maybe. some people do. some people also fish,,,,,,,,,,,,4,
 Tut_Named_01,Tut_Named,Text,Plumber,{ProductName}. sure. i've heard worse. i've sold worse,,,,,,,,Story.Tutorial.ReadyToSell,,Product.Named,,3,
 Plumber_Buyback_01,Plumber_Buyback,Text,Plumber,or i take the whole harvest off your hands right now for {BuybackPrice}. less money. no knocking,,I'll sell it myself,Plumber_Buyback_03,"Take it, Plumber",Plumber_Buyback_02,,,,,Grow.Plant.Harvested,Story.FirstSale.Done,4,"From the second harvest on, once Ash has sold by hand. Later harvests use Plumber's Buyback line instead."
 Plumber_Buyback_02,Plumber_Buyback,Text,Plumber,"easy money for me, safe money for you. but rent's every week, student. so is this conversation",,,,,,,,Story.Buyback.Taken,,,,4,
@@ -76,6 +123,26 @@ Lenny_FirstDoor_03,Lenny_FirstDoor,Door,Lenny,Pass it through the chain? Like a 
 Tut_FirstSale_01,Tut_FirstSale,Text,Plumber,"lenny says you're ""very professional."" that's the nicest thing lenny has ever said about anyone",Tut_FirstSale_02,,,,,,,,,Sale.Completed,,3,
 Tut_FirstSale_02,Tut_FirstSale,Text,Plumber,cash goes in the jar. count it. then count it again,Tut_FirstSale_03,,,,,,,,,,,3,
 Tut_FirstSale_03,Tut_FirstSale,Text,Plumber,that's a sale. do it a few hundred more times and you're me,,,,,,,,Story.FirstSale.Done,,,,3,
+Plumber_Store_01,Plumber_Store,Text,Plumber,you've got money now. spend some on the plant before you spend it on yourself,Plumber_Store_02,,,,,,,,,Story.FirstSale.Done,,4,The gear shop opens (idea #259). The first sale has just been made.
+Plumber_Store_02,Plumber_Store,Text,Plumber,"potter's row, garden supply. they deliver. ask for Denise",,Who's Denise?,Plumber_Store_03,What should I buy?,Plumber_Store_04,,,,,,,4,
+Plumber_Store_03,Plumber_Store,Text,Plumber,she taught me. i had a fern named after her. it went worse than the lessons,Plumber_Store_04,,,,,,,,,,,4,"The fern from Tut_Water. It's funnier to a player who asked about it there, and still makes sense to one who didn't."
+Plumber_Store_04,Plumber_Store,Text,Plumber,a better light. then whatever she says. she's never wrong. it's the worst thing about her,,,,,,,,,,,,4,
+Denise_Hello_01,Denise_Hello,Text,GardenClerk,"Hello, this is Denise at Potter's Row. Your order's packed. How are the tomatoes?",,What tomatoes?,Denise_Hello_02,The tomatoes are fine,Denise_Hello_03,It's not tomatoes,Denise_Hello_04,,,Gear.Ordered,,4,"The first gear order. She calls everybody's plant a tomato, and she has never once been told otherwise."
+Denise_Hello_02,Denise_Hello,Text,GardenClerk,The ones you're buying all this for. Everybody who shops here has tomatoes.,Denise_Hello_05,,,,,,,,,,,4,
+Denise_Hello_03,Denise_Hello,Text,GardenClerk,Good. I like a person who catches on.,Denise_Hello_05,,,,,,,,,,,4,
+Denise_Hello_04,Denise_Hello,Text,GardenClerk,"I couldn't read that. I'm not wearing my glasses, and I'm going to keep not wearing them. How nice that you grow tomatoes.",Denise_Hello_05,,,,,,,,,,,4,
+Denise_Hello_05,Denise_Hello,Text,GardenClerk,"If a leaf looks wrong, describe it to me. I've seen every way a tomato can be unhappy.",Denise_Hello_06,,,,,,,,,,,4,
+Denise_Hello_06,Denise_Hello,Text,GardenClerk,A man from the app will bring your box up. He's quick. He isn't quiet.,,,,,,,,Story.Denise.Met,,,,4,
+Driver_Clean_01,Driver_Clean,Door,DeliveryDriver,"Nowish! Four floors, no elevator. I'm not complaining. The app can hear me.",Driver_Clean_02,,,,,,,,,Visitor.Arrived.DeliveryDriver,Room.Grow.Hidden,4,"Three fast knocks. Peephole: a man with a box on one shoulder, reading a phone strapped to his wrist. Plays when the closet is shut or the lamp is off."
+Driver_Clean_02,Driver_Clean,Door,DeliveryDriver,It gives me nine seconds a door. I've used six of them telling you that.,Driver_Clean_03,,,,,,,,,,,4,
+Driver_Clean_03,Driver_Clean,Door,DeliveryDriver,It always asks if there's anything unusual at the address. I press no. Everybody's a little unusual. Have a good one.,,,,,,,,,,,,4,Sets up the leak (idea #294): next time the closet might be open.
+Driver_Seen_01,Driver_Seen,Door,DeliveryDriver,"Nowish! Four floors, no elevator, and... wow. That's a very bright closet.",,It's tomatoes,Driver_Seen_02,(Take the box and close the door),Driver_Seen_03,,,,,Visitor.Arrived.DeliveryDriver,Room.Grow.Visible,4,"Same knock, but the closet is open and the lamp is on. He looks for nine seconds. DT_WeakSpots remembers how long."
+Driver_Seen_02,Driver_Seen,Door,DeliveryDriver,My aunt grows tomatoes. Hers don't hum.,Driver_Seen_03,,,,,,,,,,,4,
+Driver_Seen_03,Driver_Seen,Door,DeliveryDriver,"It's not my business. My business is boxes. But the app asks, and it gives you a point if you say yes, and I'm one point from a free sandwich.",Driver_Seen_04,,,,,,,,,,,4,
+Driver_Seen_04,Driver_Seen,Door,DeliveryDriver,I'm sorry in advance.,,,,,,,,Story.Driver.Saw,,,,4,He means it. The heat itself is the DeliverySeesGrow row of DT_HeatEvents.
+App_Reported_01,App_Reported,Text,DeliveryApp,EMMETT answered a question about your address today! Thank you for being part of a SAFER NEIGHBORHOOD.,,,,,,,,,,Heat.Noticed.DeliverySeesGrow,,4,"An automatic text, sent to everyone a driver reports. It thinks this is good news."
+Plumber_DriverSaw_01,Plumber_DriverSaw,Text,Plumber,never let a man with a survey see your closet,Plumber_DriverSaw_02,,,,,,,,,Heat.Noticed.DeliverySeesGrow,,4,
+Plumber_DriverSaw_02,Plumber_DriverSaw,Text,Plumber,closet first. then the door. a box can wait. a box has nowhere to be,,,,,,,,,,,,4,
 Tut_CloseCall_01,Tut_CloseCall,Text,Plumber,car out front? relax. they slow down for everybody. that's the job,Tut_CloseCall_02,,,,,,,,,Heat.Patrol.Slowed,,3,"The first patrol car slows outside, soon after the first sale. Tires on a wet road; red and blue sweep the ceiling once."
 Tut_CloseCall_02,Tut_CloseCall,Text,Plumber,but no sales for a bit. closet shut. fan stays on,Tut_CloseCall_03,,,,,,,,,,,3,
 Tut_CloseCall_03,Tut_CloseCall,Text,Plumber,rule 6. it's never the first time a car goes by. it's the third time the same car comes back,,How many times has it been?,Tut_CloseCall_04,Noted,,,,,,,,3,
@@ -130,6 +197,14 @@ Kai_PlusOne_01,Kai_PlusOne,Text,Kai,yo i'm bringing my boy Tobes. he's cool. he'
 Kai_PlusOne_02,Kai_PlusOne,Text,Kai,he wants to buy a lot. like a LOT a lot,,"Just you, Kai",Kai_PlusOne_03,Fine. Bring him,Kai_PlusOne_04,,,,,,,3,
 Kai_PlusOne_03,Kai_PlusOne,Text,Kai,ok ok. just me. tobes is gonna be sad. he's sensitive,,,,,,,,Order.Requested,,,,3,
 Kai_PlusOne_04,Kai_PlusOne,Text,Kai,W. we're omw,,,,,,,,Story.Stranger.Coming,,,,3,
+Kai_Tacos_01,Kai_Tacos,Door,Kai,it's kai. i'm not here for a bag. i'm here for breakfast. tacos are breakfast,Kai_Tacos_02,,,,,,,,7,Time.Morning,Story.Kai.Visited,5,"A friend who drops by (idea #201): the first visit in the demo from somebody who doesn't want to buy anything. Peephole: Kai, holding a paper bag up to it like evidence."
+Kai_Tacos_02,Kai_Tacos,Door,Kai,a taco fits through the chain. i measured. at home. with my own door,,You measured?,Kai_Tacos_03,(Take the taco),Kai_Tacos_04,,,,,,,5,
+Kai_Tacos_03,Kai_Tacos,Door,Kai,i used three tacos. i had to eat the tests,Kai_Tacos_04,,,,,,,,,,,5,
+Kai_Tacos_04,Kai_Tacos,Door,Kai,"it's like the break room. same wall, same eleven minutes. except you don't have to pretend you like Gary",Kai_Tacos_05,,,,,,,,,,,5,"They eat on both sides of the door, backs against it. The chain stays on."
+Kai_Tacos_05,Kai_Tacos,Door,Kai,"the robot never got a lunch break, you know. i think about that",,Do you miss it?,Kai_Tacos_06,Good taco,Kai_Tacos_07,,,,,,,5,
+Kai_Tacos_06,Kai_Tacos,Door,Kai,i miss you saying see you tomorrow. nobody says that to a guy on a bike,Kai_Tacos_08,,,,,,,,,,,5,
+Kai_Tacos_07,Kai_Tacos,Door,Kai,right?? it's a truck under the viaduct. don't tell lenny. he'd move there,Kai_Tacos_08,,,,,,,,,,,5,
+Kai_Tacos_08,Kai_Tacos,Door,Kai,"ok i got a delivery. next sunday, same door. see you tomorrow",,,,,,,,Story.Kai.Friend,,,,5,He won't be back tomorrow. That isn't what it means.
 Stranger_Door_01,Stranger_Door,Door,Stranger,Hey hey. Tobes. Big fan. Of the product. And of you. Of the whole operation.,Stranger_Door_02,,,,,,,,,Visitor.Arrived.Stranger,Story.Stranger.Coming,3,"Peephole: Kai, and behind him a tall man in a very clean jacket. Nobody in this building has a clean jacket. Tobes is left ambiguous on purpose. He could be nobody, a rival's eyes or a future informant; later stages decide."
 Stranger_Door_02,Stranger_Door,Door,Stranger,So how much do you move in a week? Ballpark. Just curious.,,Not a thing I talk about,Stranger_Door_03,Enough,Stranger_Door_04,,,,,,,3,
 Stranger_Door_03,Stranger_Door,Door,Stranger,Totally. Totally. Can I come in? Just to see the setup. I'm a plant guy.,Stranger_Door_05,,,,,,,,,,,3,
@@ -146,6 +221,15 @@ Kai_FakeBill_01,Kai_FakeBill,Text,Kai,tobes told me what happened. he says he go
 Kai_FakeBill_02,Kai_FakeBill,Text,Kai,i checked his wallet. he had like three more from the same car wash,,He's not coming back,Kai_FakeBill_03,One more chance,Kai_FakeBill_04,,,,,,,3,
 Kai_FakeBill_03,Kai_FakeBill,Text,Kai,yeah. no. i get it. i'll tell him. he's gonna text you anyway. he's like that,,,,,,,,,,,,3,Tobes does keep texting. Keeping him out is up to the player.
 Kai_FakeBill_04,Kai_FakeBill,Text,Kai,ok. but count everything. count his hands,,,,,,,,,,,,3,
+Stranger_Clock_01,Stranger_Clock,Door,Stranger,It's Tobes. Housewarming! I got you a clock. Everybody needs a clock.,,What does it do?,Stranger_Clock_02,(Take the clock),Stranger_Clock_03,"No thanks, Tobes",Stranger_Clock_04,,9,Visitor.Arrived.Stranger,,5,"Probably just a clock. Like Tobes himself, it's left ambiguous on purpose, and the player can say no to it."
+Stranger_Clock_02,Stranger_Clock,Door,Stranger,"It tells the time. What else would it do? Why, what have you heard?",,(Take the clock),Stranger_Clock_03,"No thanks, Tobes",Stranger_Clock_04,,,,,,,5,
+Stranger_Clock_03,Stranger_Clock,Door,Stranger,"Great! Put it somewhere it can see the room. I mean, somewhere you can see it. From the room.",,,,,,,,Room.Gift.TobesClock,,,,5,
+Stranger_Clock_04,Stranger_Clock,Door,Stranger,"No, totally. That's smart. That's what I'd do. I'll find it a good home.",,,,,,,,Story.Stranger.ClockRefused,,,,5,
+Stranger_Closets_01,Stranger_Closets,Text,Stranger,"Hey hey, it's Tobes. Weird question. Does your closet door stick? Mine sticks. I was just thinking about closets.",,Stop thinking about closets,Stranger_Closets_02,(Don't reply),,,,,14,Time.Morning,Story.Stranger.LetIn,5,"Only if Ash let him in on his first visit. Still ambiguous, and a little worse."
+Stranger_Closets_02,Stranger_Closets,Text,Stranger,Ha. Done. Forget I said closets. I've already forgotten which one's yours.,,,,,,,,,,,,5,
+Undercover_Card_01,Undercover_Card,Door,Undercover,"Here, take my card. In case you ever need a warehouse.",,Which warehouse?,Undercover_Card_02,Sure. Thanks,Undercover_Card_03,,,,8,Visitor.Arrived.Undercover,,5,"A clue for a player who reads things (idea #280). He never changes and never remembers, so nothing else about him moves."
+Undercover_Card_02,Undercover_Card,Door,Undercover,The big one. Ha. You know the one.,Undercover_Card_03,,,,,,,,,,,5,
+Undercover_Card_03,Undercover_Card,Door,Undercover,"Call any time, day or night. Somebody always picks up.",,,,,,,,Room.Gift.MitchCard,,,,5,
 Lenny_Credit_01,Lenny_Credit,Text,Lenny,Good morning. Question. Could I owe you until the 1st? My check comes the 1st. The 1st is reliable. I am less reliable but the 1st is - Lenny,,Sure. You're good for it,Lenny_Credit_02,"Cash only, Lenny",Lenny_Credit_03,,,,6,Time.Morning,Story.FirstSale.Done,3,
 Lenny_Credit_02,Lenny_Credit,Text,Lenny,You are royalty. Royalty of the night. I'll come by later. You write it down so I don't forget. Actually so you don't forget - Lenny,,,,,,,,Story.Lenny.Fronted,,,,3,The ledger (idea #228) opens with Lenny's name and what he owes.
 Lenny_Credit_03,Lenny_Credit,Text,Lenny,Understood. Business is business. I respect that. I'm going to go sit in my car for a while - Lenny,,,,,,,,Story.Lenny.Refused,,,,3,
@@ -157,6 +241,15 @@ Referral_FirstDoor_02,Referral_FirstDoor,Door,Referral,"She gave me a card. It s
 Referral_FirstDoor_03,Referral_FirstDoor,Door,Referral,"I looked a little. I didn't see anything. That's the right answer, right?",,There's nothing to see,Referral_FirstDoor_04,What's on the back of the card?,Referral_FirstDoor_05,,,,,,,3,
 Referral_FirstDoor_04,Referral_FirstDoor,Door,Referral,Perfect. That's what the card says you'd say.,,,,,,,,,,,,3,
 Referral_FirstDoor_05,Referral_FirstDoor,Door,Referral,Your address. Oh. That's probably bad. I'll eat it.,,,,,,,,,,,,3,
+Referral_Slow_01,Referral_Slow,Text,Referral,"It's Wren. I'm not ordering. The bar's dead, and the card doesn't say anything about texting just to text.",,Then it's allowed,Referral_Slow_02,How's the bar?,Referral_Slow_03,,,,8,Time.Night,Customer.Referral.Remembers.FairWeight,5,Only while she remembers a correct bag.
+Referral_Slow_02,Referral_Slow,Text,Referral,That's what I thought. A man just ordered a glass of milk. That's all my news.,,,,,,,,,,,,5,
+Referral_Slow_03,Referral_Slow,Text,Referral,Somebody left one shoe. Not two. I keep looking at the door.,,,,,,,,,,,,5,
+Referral_Card_01,Referral_Card,Door,Referral,"Hi. I know the card by heart now, so I've been crossing things out.",Referral_Card_02,,,,,,,,6,Visitor.Arrived.Referral,Customer.Referral.Loyal,5,"Nadia's index card from Referral_FirstDoor, once Wren is loyal."
+Referral_Card_02,Referral_Card,Door,Referral,It says don't linger. I'm lingering. It says don't talk about your day.,,How was your day?,Referral_Card_03,Nadia won't like that,Referral_Card_04,,,,,,,5,
+Referral_Card_03,Referral_Card,Door,Referral,"A man proposed at my bar. She said she'd think about it, and then she ordered. I gave them both limes.",Referral_Card_05,,,,,,,,,,,5,
+Referral_Card_04,Referral_Card,Door,Referral,She knows. She always already knows.,Referral_Card_05,,,,,,,,,,,5,
+Referral_Card_05,Referral_Card,Door,Referral,The last one's crossed out too. That wasn't me. That's her pen.,Referral_Card_06,,,,,,,,,,,5,
+Referral_Card_06,Referral_Card,Door,Referral,"You keep it. If I have it, I'll start following it again.",,,,,,,,Room.Gift.IndexCard,,,,5,
 Nadia_AboutWren_01,Nadia_AboutWren,Text,Nadia,You shorted Wren. She apologized to me for it. I'd like you to think about that.,,I'll make it right,Nadia_AboutWren_02,It was a mistake,Nadia_AboutWren_03,That's between me and Wren,Nadia_AboutWren_04,,,Time.Morning,Customer.Referral.Remembers.LightBag,3,The morning after Wren gets a light bag. Whoever sent a friend hears how it went (#21).
 Nadia_AboutWren_02,Nadia_AboutWren,Text,Nadia,Good. She won't ask you to. So I am.,,,,,,,,,,,,3,
 Nadia_AboutWren_03,Nadia_AboutWren,Text,Nadia,Then it'll be a short conversation. Make it right.,,,,,,,,,,,,3,
@@ -170,12 +263,30 @@ Kai_PocketDial_02,Kai_PocketDial,Voicemail,Kai,"...four B. no, i didn't say four
 Kai_PocketDial_03,Kai_PocketDial,Text,Kai,ignore that voicemail. i sat on my phone,,You said my apartment number,Kai_PocketDial_04,What friend?,Kai_PocketDial_05,,,,,,,3,
 Kai_PocketDial_04,Kai_PocketDial,Text,Kai,i said it quietly. i'll stop. i'm stopping. i'm a vault now,,,,,,,,Story.Kai.Warned,,,,3,
 Kai_PocketDial_05,Kai_PocketDial,Text,Kai,you. obviously you. i'm not out here knocking for other people,,,,,,,,,,,,3,
+Kai_VendingMachine_01,Kai_VendingMachine,Door,Kai,"ok before the bag. close your eyes. no wait, i can't see your eyes. fine. just imagine they're closed",Kai_VendingMachine_02,,,,,,,,10,Visitor.Arrived.Kai,Story.Kai.Friend,5,The vending machine he told the robot about in Kai_RobotCall.
+Kai_VendingMachine_02,Kai_VendingMachine,Door,Kai,the warehouse threw out the vending machine. it was just sitting on the curb. so i took a piece of it,Kai_VendingMachine_03,,,,,,,,,,,5,
+Kai_VendingMachine_03,Kai_VendingMachine,Door,Kai,"it's the label. B4. that's you, backwards",,That one was always empty,Kai_VendingMachine_04,This is perfect,Kai_VendingMachine_05,,,,,,,5,
+Kai_VendingMachine_04,Kai_VendingMachine,Door,Kai,it was ALWAYS empty. and you pressed it every single day. that's why it's you,Kai_VendingMachine_05,,,,,,,,,,,5,
+Kai_VendingMachine_05,Kai_VendingMachine,Door,Kai,put it on the wall. i'm serious. this is a museum now,,,,,,,,Room.Gift.VendingLabel,,,,5,
+Kai_Sunday_01,Kai_Sunday,Door,Kai,it's sunday. i said sunday,Kai_Sunday_02,,,,,,,,14,Time.Morning,Story.Kai.Friend,5,He came back (Kai_Tacos). Rent is due the same day.
+Kai_Sunday_02,Kai_Sunday,Door,Kai,they raised the price of the tacos. everybody's raising everything. i got you two,,You remembered,Kai_Sunday_03,(Sit down by the door),Kai_Sunday_04,,,,,,,5,
+Kai_Sunday_03,Kai_Sunday,Door,Kai,it's the only thing in my calendar that isn't a delivery,Kai_Sunday_05,,,,,,,,,,,5,
+Kai_Sunday_04,Kai_Sunday,Door,Kai,already sitting. i can hear you sitting. this is nice,Kai_Sunday_05,,,,,,,,,,,5,
+Kai_Sunday_05,Kai_Sunday,Door,Kai,ok. gotta ride,,"See you tomorrow, Kai",Kai_Sunday_06,,,,,,,,,5,The first time Ash is the one who says it.
+Kai_Sunday_06,Kai_Sunday,Door,Kai,...yeah. see you tomorrow,,,,,,,,,,,,5,
+Mom_Box_01,Mom_Box,Text,Mom,I'm sending you a box. Don't get excited. It's mostly soup.,Mom_Box_02,,,,,,,,9,Time.Morning,,5,A box from home. What's in it stays in the room (ideas #28 and #164).
+Mom_Box_02,Mom_Box,Text,Mom,Your brother put something in there too. He says it's for the closet.,,What's wrong with the closet?,Mom_Box_03,Tell him thanks,Mom_Box_04,,,,,,,5,
+Mom_Box_03,Mom_Box,Text,Mom,That's where the ghost lives. He drew it for you. He's very sure about the closet.,Mom_Box_05,,,,,,,,,,,5,
+Mom_Box_04,Mom_Box,Text,Mom,"I will. He'll say you're welcome, and then he'll ask if the ghost is eating enough. He gets that from me.",Mom_Box_05,,,,,,,,,,,5,
+Mom_Box_05,Mom_Box,Text,Mom,Hang it up somewhere. A place needs one thing on the wall that didn't come with it.,,,,,,,,Room.Gift.GhostDrawing,,,,5,Ash's brother is a child. He's only ever talked about: he never speaks and never appears.
 Mom_Text_01,Mom_Text,Text,Mom,You didn't call back Sunday. Just tell me you're alive.,,Alive. Busy. Love you,Mom_Text_02,Sorry. New job's crazy,Mom_Text_03,,,,8,Time.Morning,,5,
-Mom_Text_02,Mom_Text,Text,Mom,Alive is the main thing. Busy is the second thing. Call me when busy stops.,,,,,,,,,,,,5,
-Mom_Text_03,Mom_Text,Text,Mom,A job! What kind of job?,,"Deliveries, sort of",Mom_Text_04,Customer service,Mom_Text_06,,,,,,,5,
+Mom_Text_02,Mom_Text,Text,Mom,Alive is the main thing. Busy is the second thing. Call me when busy stops.,,,,,,,,Story.Mom.Job.NotSaid,,,,5,
+Mom_Text_03,Mom_Text,Text,Mom,A job! What kind of job?,,"Deliveries, sort of",Mom_Text_04,"Plant care, for a guy",Mom_Text_07,Warehouse temp again,Mom_Text_08,,,,,5,"The first lie, and the one she'll remember (mechanic M10). Each answer sets its own flag, and she comes back to it after Mom_Call and in the moving-up ending."
 Mom_Text_04,Mom_Text,Text,Mom,Deliveries? You don't have a car.,,Very local deliveries,Mom_Text_05,,,,,,,,,5,
-Mom_Text_05,Mom_Text,Text,Mom,Well. Wear a coat.,,,,,,,,Story.Mom.Lied,,,,5,
-Mom_Text_06,Mom_Text,Text,Mom,You'll be good at that. You always knew exactly what people wanted to hear.,,,,,,,,Story.Mom.Lied,,,,5,
+Mom_Text_05,Mom_Text,Text,Mom,Well. Wear a coat.,,,,,,,,Story.Mom.Job.Deliveries,,,,5,
+Mom_Text_06,Mom_Text,Text,Mom,You'll be good at that. You always knew exactly what people wanted to hear.,,,,,,,,Story.Mom.Job.Service,,,,5,
+Mom_Text_07,Mom_Text,Text,Mom,"Plant care. You killed a cactus, baby. With kindness, but you killed it.",,,,,,,,Story.Mom.Job.Plants,,,,5,
+Mom_Text_08,Mom_Text,Text,Mom,"The warehouse with the robot? Baby, the robot has that job.",,Fine. Customer service,Mom_Text_06,"Fine. Deliveries, sort of",Mom_Text_04,,,,,,,5,"The weak lie. One fact breaks it on the spot, and it's a fact she already has."
 Plumber_DebtDue_01,Plumber_DebtDue,Text,Plumber,tuition's due. {Debt}. i'll come by tonight. don't make me knock twice,,,,,,,,,,Debt.Due,,4,
 Plumber_CollectPaid_01,Plumber_CollectPaid,Door,Plumber,maintenance,Plumber_CollectPaid_02,,,,,,,,,Visitor.Arrived.Plumber,Cash.Enough.Debt,4,One knock. Peephole: a man in a clean work jacket with a toolbox he never opens.
 Plumber_CollectPaid_02,Plumber_CollectPaid,Door,Plumber,chain stays on. good. you were listening,Plumber_CollectPaid_03,,,,,,,,,,,4,
@@ -208,19 +319,37 @@ Lenny_Trouble_06,Lenny_Trouble,Door,Lenny,Thank you. You're very dependable.,,,,
 Lenny_AfterHelped_01,Lenny_AfterHelped,Voicemail,Lenny,Hello. This is Lenny. I'm at my sister's. She has a guest room with a duck theme. I don't know why ducks.,Lenny_AfterHelped_02,,,,,,,,11,Time.Morning,Story.Lenny.Helped,3,
 Lenny_AfterHelped_02,Lenny_AfterHelped,Voicemail,Lenny,She's making me eat an egg. I wanted to say thank you for the water. It was good water.,Lenny_AfterHelped_03,,,,,,,,,,,3,
 Lenny_AfterHelped_03,Lenny_AfterHelped,Voicemail,Lenny,"My sister says she doesn't know whether to thank you or report you. She says I ate dinner, so it's a tie.",Lenny_AfterHelped_04,,,,,,,,,,,3,
-Lenny_AfterHelped_04,Lenny_AfterHelped,Voicemail,Lenny,I'll still want a bag on Friday. I'm not a new man. I'm the same man with an egg in him. Goodbye.,,,,,,,,,,,,3,
+Lenny_AfterHelped_04,Lenny_AfterHelped,Voicemail,Lenny,I'll still want a bag on Friday. I'm not a new man. I'm the same man with an egg in him. Goodbye.,,,,,,,,Story.Lenny.Steadier,,,,3,
 Lenny_AfterSentHome_01,Lenny_AfterSentHome,Text,Lenny,I went home. I slept nine hours. I'd forgotten there were that many - Lenny,Lenny_AfterSentHome_02,,,,,,,,11,Time.Morning,Story.Lenny.SentHome,3,
-Lenny_AfterSentHome_02,Lenny_AfterSentHome,Text,Lenny,I went back for my tools. The man wants double. I'm thinking about one wrench - Lenny,,,,,,,,,,,,3,
+Lenny_AfterSentHome_02,Lenny_AfterSentHome,Text,Lenny,I went back for my tools. The man wants double. I'm thinking about one wrench - Lenny,,,,,,,,Story.Lenny.Steadier,,,,3,
 Lenny_AfterSold_01,Lenny_AfterSold,Text,Lenny,I don't remember getting home. My keys were in the refrigerator. I'm all right - Lenny,Lenny_AfterSold_02,,,,,,,,11,Time.Morning,Story.Lenny.SoldAnyway,3,
 Lenny_AfterSold_02,Lenny_AfterSold,Text,Lenny,Did I do the knock? I'd like to think I did the knock - Lenny,,You did the knock,Lenny_AfterSold_03,"You should see somebody, Lenny",Lenny_AfterSold_04,,,,,,,3,
 Lenny_AfterSold_03,Lenny_AfterSold,Text,Lenny,Good. That's good - Lenny,,,,,,,,,,,,3,
 Lenny_AfterSold_04,Lenny_AfterSold,Text,Lenny,I see you twice a week - Lenny,,,,,,,,,,,,3,
+Lenny_Wrench_01,Lenny_Wrench,Door,Lenny,It's Lenny. Knock knock. Knock. I'm here for a bag. But first I'm here for something else.,Lenny_Wrench_02,,,,,,,,12,Visitor.Arrived.Lenny,Story.Lenny.Steadier,5,"After Lenny_Trouble, if Ash helped him or sent him home. Peephole: the windbreaker is back. So is the grocery bag, and this time there's a reason for it."
+Lenny_Wrench_02,Lenny_Wrench,Door,Lenny,I bought one back. The half-inch. That was the good one. Have you got somewhere to put a wrench?,,Don't you want to keep it?,Lenny_Wrench_03,I'll look after it,Lenny_Wrench_04,,,,,,,5,
+Lenny_Wrench_03,Lenny_Wrench,Door,Lenny,"If it's at home, I'll sell it. If it's here, I'd have to ask you for it. I'd be embarrassed. It's a good system.",Lenny_Wrench_04,,,,,,,,,,,5,
+Lenny_Wrench_04,Lenny_Wrench,Door,Lenny,Thank you. It doesn't need anything. You don't have to oil it or talk to it.,Lenny_Wrench_05,,,,,,,Room.Gift.Wrench,,,,5,"It comes through the gap handle first, the way you pass someone scissors."
+Lenny_Wrench_05,Lenny_Wrench,Door,Lenny,You can talk to it.,,,,,,,,Story.Lenny.WrenchKept,,,,5,
+Lenny_Photo_01,Lenny_Photo,Door,Lenny,It's Lenny. I brought you the picture. The bus one. I described it to your phone.,Lenny_Photo_02,,,,,,,,12,Visitor.Arrived.Lenny,Story.Lenny.SoldAnyway,5,"The other side of Lenny_Wrench: Ash sold to him on his bad night. The knock is right, and slower."
+Lenny_Photo_02,Lenny_Photo,Door,Lenny,"I've been giving things away, so they go to people and not to Duane.",,You should keep it,Lenny_Photo_03,I'll put it up,Lenny_Photo_04,,,,,,,5,
+Lenny_Photo_03,Lenny_Photo,Door,Lenny,I can't look at it lately. Somebody ought to be looking at it.,Lenny_Photo_04,,,,,,,,,,,5,
+Lenny_Photo_04,Lenny_Photo,Door,Lenny,I'm the one with the hair. In case anybody asks.,Lenny_Photo_05,,,,,,,Room.Gift.BusPhoto,,,,5,
+Lenny_Photo_05,Lenny_Photo,Door,Lenny,"One bag, please. Same as always.",,,,,,,,Story.Lenny.PhotoKept,,,,5,The sale goes on as usual. That's the point of it.
 Doreen_SawLenny_01,Doreen_SawLenny,Note,Doreen,4B. The gentleman with the grocery bag sat on our stairs for an hour. I gave him a blanket. He folded it and gave it back. - D.,,,,,,,,,,Time.Evening,Story.Lenny.SoldAnyway,3,"Slid under the door the evening after. The neighbors saw it too, which is what the CustomerInTrouble heat is."
 Robot_Voicemail2_01,Robot_Voicemail2,Voicemail,OldJob,"Hello, VALUED FORMER TEAM MEMBER. We are hiring! Your experience as a... BOX PERSON... makes you a strong match.",Robot_Voicemail2_02,,,,,,,,11,Time.Morning,,3,
 Robot_Voicemail2_02,Robot_Voicemail2,Voicemail,OldJob,The position is... ASSISTANT TO THE ROBOT. The robot requested you by... NUMBER.,Robot_Voicemail2_03,,,,,,,,,,,3,
 Robot_Voicemail2_03,Robot_Voicemail2,Voicemail,OldJob,"To accept, say your full name after the tone. There is... NO... tone.",,,,,,,,,,,,3,
 Nadia_Voicemail_01,Nadia_Voicemail,Voicemail,Nadia,This is Nadia. I don't leave voicemails. They're discoverable.,Nadia_Voicemail_02,,,,,,,,11,Time.Evening,Customer.Nadia.Remembers.FairWeight,3,Only while she remembers a correct bag. The warmest thing she does in the demo.
 Nadia_Voicemail_02,Nadia_Voicemail,Voicemail,Nadia,This one says hello. That's all it says.,,,,,,,,,,,,3,
+Nadia_Folder_01,Nadia_Folder,Door,Nadia,"Before the bag, I brought you something. It's empty.",Nadia_Folder_02,,,,,,,,6,Visitor.Arrived.Nadia,Customer.Nadia.Loyal,5,Only once she's loyal. The nicest thing she knows how to do.
+Nadia_Folder_02,Nadia_Folder,Door,Nadia,"It's a folder with your apartment number on it. At work, that's how it starts.",,Is that a threat?,Nadia_Folder_03,What goes in it?,Nadia_Folder_04,,,,,,,5,
+Nadia_Folder_03,Nadia_Folder,Door,Nadia,It's a goal. There's one with my name on it at home. It's been empty for nineteen years.,Nadia_Folder_05,,,,,,,,,,,5,
+Nadia_Folder_04,Nadia_Folder,Door,Nadia,Nothing. That's the whole idea.,Nadia_Folder_05,,,,,,,,,,,5,
+Nadia_Folder_05,Nadia_Folder,Door,Nadia,Keep it that way.,,,,,,,,Room.Gift.Folder,,,,5,
+Nadia_Case_01,Nadia_Case,Text,Nadia,I was given a new file at work today. I can't tell you anything about it. I'm telling you that I can't tell you.,,Is it about me?,Nadia_Case_02,Thank you,Nadia_Case_03,,,,14,Time.Evening,Customer.Nadia.Loyal,5,Teases the case file of stage 2. It may be about somebody else entirely. Nobody finds out in the demo.
+Nadia_Case_02,Nadia_Case,Text,Nadia,"If it were, you'd have heard nothing from me at all. Be glad of the text.",,,,,,,,,,,,5,
+Nadia_Case_03,Nadia_Case,Text,Nadia,For what? I didn't say anything. I was very careful not to.,,,,,,,,,,,,5,
 Pruitt_PowerBill_01,Pruitt_PowerBill,Text,Pruitt,4B. YOUR ELECTRIC IS ON MY METER. IT'S UP {PowerIncrease}. ARE YOU RUNNING A TANNING SALON. -MGMT,,Space heater. It's cold,Pruitt_PowerBill_02,I'll cover it,Pruitt_PowerBill_03,,,,,Power.Bill.High,,2,
 Pruitt_PowerBill_02,Pruitt_PowerBill,Text,Pruitt,THEN YOU'RE THE WARMEST PERSON IN THIS BUILDING. {PowerCharge} ADDED TO RENT. -MGMT,,,,,,,,Rent.Surcharge,,,,2,
 Pruitt_PowerBill_03,Pruitt_PowerBill,Text,Pruitt,{PowerCharge} ADDED TO RENT. I LIKE A TENANT WHO DOESN'T MAKE ME ASK TWICE. -MGMT,,,,,,,,Rent.Surcharge,,,,2,
@@ -234,11 +363,18 @@ Notice_Foil_01,Notice_Foil,Thought,Player,The foil shines in the daylight. Every
 Pruitt_NiceThings_01,Pruitt_NiceThings,Door,Pruitt,4B. Rent. ...That's new.,Pruitt_NiceThings_02,,,,,,,,,Visitor.Arrived.Pruitt,Room.Upgrades.Visible,5,Plays instead of the usual rent visit the first time Pruitt sees a bought upgrade through the gap (idea #250).
 Pruitt_NiceThings_02,Pruitt_NiceThings,Door,Pruitt,Funny thing about new things. They make me think the rent's too low.,Pruitt_NiceThings_03,,,,,,,,,,,5,
 Pruitt_NiceThings_03,Pruitt_NiceThings,Door,Pruitt,"{RentIncrease} more starting next week. Inflation. Yours, specifically.",,,,,,,,Rent.Raise,,,,5,
+Home_First_01,Home_First,Thought,Player,"The stain, the squeak, the light by 4C. I'd know this room in the dark.",,,,,,,,,,Room.Feels.Home,,5,"Plays once, when enough of the room is the player's own. It never says ""my place"": version five's test is whether a player says that unprompted."
+Pruitt_Pictures_01,Pruitt_Pictures,Text,Pruitt,4B. I'M TOLD IT LOOKS NICE IN THERE. NOBODY EVER SAID THAT ABOUT 4B BEFORE. NO MORE THAN FOUR NAILS. -MGMT,,,,,,,,,,Room.Feels.Home,,5,The kindest text he sends. It's still about nails.
+Plumber_Decorating_01,Plumber_Decorating,Text,Plumber,heard you've been decorating,Plumber_Decorating_02,,,,,,,,,Room.Feels.Home,,5,
+Plumber_Decorating_02,Plumber_Decorating,Text,Plumber,rule 14. don't fall in love with a room. it's the first place anybody looks for you,,It's a nice room,Plumber_Decorating_03,Who told you?,Plumber_Decorating_04,,,,,,,5,
+Plumber_Decorating_03,Plumber_Decorating,Text,Plumber,i'm sure it is. could you leave it in ten minutes?,,,,,,,,,,,,5,
+Plumber_Decorating_04,Plumber_Decorating,Text,Plumber,Lenny. he saw all of it through four inches of door. he described it in detail,,,,,,,,,,,,5,
 Patrol_First_01,Patrol_First,Thought,Player,A patrol car. It slowed down right outside the building.,Patrol_First_02,,,,,,,,,Heat.Patrol.Slowed,,2,The first time heat reaches Watched: version 2's first close call (#217). Tires on a wet road; red and blue sweep the ceiling once. Plumber's lesson about it (Tut_CloseCall) joins in version 3. Later patrols use the PatrolOutside thoughts in DT_Barks.
 Patrol_First_02,Patrol_First,Thought,Player,It's gone. Maybe skip the door tonight. Maybe shut the closet.,,,,,,,,,,,,2,
 Doreen_Lookout_01,Doreen_Lookout,Note,Doreen,4B. A police car went around the block twice this afternoon. Sergeant noticed. I'm only telling you because you seem like a young person who likes to know things. - D.,,,,,,,,Story.Doreen.Lookout,,Heat.Patrol.Slowed,Story.Doreen.Friendly,2,"Slid under the door on flowered stationery, the first time a patrol car slows outside after Doreen has warmed to Ash."
 Doreen_Warning_01,Doreen_Warning,Note,Doreen,4B. You had {VisitorsToday} visitors today. I counted. I have a lot of time and a very good peephole. I'd hate to have to call someone about it. - D.,,,,,,,,Story.Doreen.Hostile,,Heat.Noticed.ExtraVisitor,Story.Doreen.Cold,2,Slid under the door on the back of a utility bill envelope.
 Doreen_VisitorsWarm_01,Doreen_VisitorsWarm,Door,Doreen,"Me again, dear. You had {VisitorsToday} visitors today. I only know because I notice everything. The rest of this floor notices too, and they're not as nice as me.",,,,,,,,,,Heat.Noticed.ExtraVisitor,Story.Doreen.Friendly,2,Friendly Doreen's side of Doreen_Warning: she knocks instead of writing. Three polite knocks; the cat is under one arm.
+Doreen_Tin_01,Doreen_Tin,Note,Doreen,"4B. This tin held the keys to my mail route for twenty-six years. It wants a job. Buttons, cookies, I won't ask. - D.",,,,,,,,Room.Gift.Tin,6,Time.Evening,Story.Doreen.Friendly,5,Left on the mat with a small dent in it and no cookies. The lid shuts without a sound.
 Lobby_Flyer_01,Lobby_Flyer,Note,Deputy,CORVALE COUNTY SHERIFF'S OFFICE. HAVE YOU NOTICED UNUSUAL ACTIVITY IN YOUR BUILDING? STRONG ODORS? FREQUENT SHORT VISITS? CALL THE ANONYMOUS TIP LINE. YOU DON'T HAVE TO GIVE YOUR NAME.,,,,,,,,,,Heat.Tipline.Posted,,2,"A flyer slid under every door on the floor (idea #302). If Doreen is hostile, someone has circled FREQUENT SHORT VISITS in pen."
 Plumber_Package_01,Plumber_Package,Text,Plumber,favor. a friend's leaving a box at your door tonight. hold it two days. don't open it. {PackageFee} for your trouble,,What's in it?,Plumber_Package_02,Sure,Plumber_Package_03,No,Plumber_Package_04,,11,Time.Evening,Story.FirstSale.Done,4,
 Plumber_Package_02,Plumber_Package,Text,Plumber,a box. that's what's in it,,Fine. Two days,Plumber_Package_03,Not for me,Plumber_Package_04,,,,,,,4,
@@ -250,8 +386,30 @@ Plumber_Squeeze_01,Plumber_Squeeze,Text,Plumber,heads up. seeds went up. everybo
 Plumber_Squeeze_02,Plumber_Squeeze,Text,Plumber,i don't make the rules. i make some of the rules. i made this one,,That's robbery,Plumber_Squeeze_03,Fine,Plumber_Squeeze_04,,,,,,,4,
 Plumber_Squeeze_03,Plumber_Squeeze,Text,Plumber,it's a markup. robbery is what happens to people who don't have a plumber,,,,,,,,Supply.PriceRaise,,,,4,
 Plumber_Squeeze_04,Plumber_Squeeze,Text,Plumber,that's what i like about you. you know when to say fine,,,,,,,,Supply.PriceRaise,,,,4,
+Denise_Cuttings_01,Denise_Cuttings,Text,GardenClerk,I hear seeds went up. You know you can grow a tomato from a cutting? Hardly anybody asks.,,How does that work?,Denise_Cuttings_02,Who told you they went up?,Denise_Cuttings_03,,,,,Supply.PriceRaise,Story.Denise.Met,4,Clones (idea #13) are the way around Plumber's price rise (idea #296). Table order puts her text right after his.
+Denise_Cuttings_02,Denise_Cuttings,Text,GardenClerk,"Snip a side branch while it's all leaves and no flowers. Keep it damp, out of the bright light, and leave it alone. In a while it has roots, and it's the same tomato.",Denise_Cuttings_04,,,,,,,,,,,4,
+Denise_Cuttings_03,Denise_Cuttings,Text,GardenClerk,Nobody had to. They go up every time he gets a student who's any good.,Denise_Cuttings_02,,,,,,,,,,,4,
+Denise_Cuttings_04,Denise_Cuttings,Text,GardenClerk,It won't work with the quick ones that flower on their own. They're in too much of a hurry to share.,,,,,,,,,,,,4,"Autoflowers can't be cloned (DT_PlantStrains, FloweringType)."
+Plumber_Clones_01,Plumber_Clones,Text,Plumber,so you found out you can photocopy them,Plumber_Clones_02,,,,,,,,,Grow.Clone.Cut,,4,
+Plumber_Clones_02,Plumber_Clones,Text,Plumber,i was going to mention it. eventually,,"You sell seeds, Plumber",Plumber_Clones_03,Were you really?,Plumber_Clones_04,,,,,,,4,
+Plumber_Clones_03,Plumber_Clones,Text,Plumber,i sold you seeds. past tense. this is me being happy for you,Plumber_Clones_05,,,,,,,,,,,4,
+Plumber_Clones_04,Plumber_Clones,Text,Plumber,no,Plumber_Clones_05,,,,,,,,,,,4,
+Plumber_Clones_05,Plumber_Clones,Text,Plumber,rule 13. a copy's only as good as the original. and she gets tired. don't cut on her till there's nothing left,,,,,,,,,,,,4,
+Clone_Rooted_01,Clone_Rooted,Inspect,Player,"It has roots. It was a piece of a plant, and now it's a plant.",Clone_Rooted_02,,,,,,,,,Grow.Clone.Rooted,,4,
+Clone_Rooted_02,Clone_Rooted,Thought,Player,"The same one, exactly. I'm not sure how I'd feel about that.",,,,,,,,,,,,4,
 Pruitt_Outage_01,Pruitt_Outage,Text,Pruitt,POWER'S OUT IN THE WHOLE BUILDING. NOT MY FAULT. PROBABLY YOUR FAULT. -MGMT,,,,,,,,,,Power.Outage,,5,
+Outage_Dark_01,Outage_Dark,Thought,Player,"The fridge, the fan, the radio. It all stops at once. I didn't know how much of the quiet was noise.",Outage_Dark_02,,,,,,,,,Power.Outage,,5,"The outage (idea #298) belongs in the evening, while 4C's record is playing, because the record stops with everything else."
+Outage_Dark_02,Outage_Dark,Thought,Player,"4C's record slows down in the middle of the song, and then it's gone.",Outage_Dark_03,,,,,,,,,,,5,
+Outage_Dark_03,Outage_Dark,Thought,Player,"Then somebody hums the rest of it, through the wall.",,,,,,,,,,,,5,"A low hum, a little flat, to the end of the verse. Nobody in the demo ever meets 4C."
 Plumber_Outage_01,Plumber_Outage,Text,Plumber,"lights out? your plant thinks it's winter. candles and a lighter in the drawer. they're for you, not it",,,,,,,,,,Power.Outage,,5,
+Doreen_OutageWarm_01,Doreen_OutageWarm,Door,Doreen,"It's only me, dear. I have a flashlight and nobody to point it at.",,Stay and talk a while,Doreen_OutageWarm_02,"I'm all right, Doreen",Doreen_OutageWarm_03,,,,,Power.Outage,Story.Doreen.Friendly,5,Three polite knocks. The cat's eyes are the brightest thing in the hallway.
+Doreen_OutageWarm_02,Doreen_OutageWarm,Door,Doreen,Through the chain is fine. The man in 3C has eleven candles going. Eleven. Who owns eleven candles?,,,,,,,,,,,,5,
+Doreen_OutageWarm_03,Doreen_OutageWarm,Door,Doreen,"Of course you are. I'll be across the hall, not seeing a thing. For once it's true.",,,,,,,,,,,,5,
+Doreen_OutageCold_01,Doreen_OutageCold,Note,Doreen,"4B. The power is out. I expect you noticed first, since you use most of it. - D.",,,,,,,,,,Power.Outage,Story.Doreen.Cold,5,
+Kai_Outage_01,Kai_Outage,Text,Kai,is your power out. mine's out. the whole street's out,Kai_Outage_02,,,,,,,,,Power.Outage,Story.Kai.Met,5,
+Kai_Outage_02,Kai_Outage,Text,Kai,the robot's still on. i can see it from here. it's just working in the dark,,,,,,,,,,,,5,
+Power_Back_01,Power_Back,Thought,Player,Everything comes back at once and pretends nothing happened.,Power_Back_02,,,,,,,,,Power.Restored,,5,
+Power_Back_02,Power_Back,Text,Pruitt,POWER IS BACK. YOU'RE WELCOME. I DIDN'T DO ANYTHING. -MGMT,,,,,,,,,,,,5,
 Pruitt_PipeText_01,Pruitt_PipeText,Text,Pruitt,4B. YOUR PIPE IS LEAKING INTO 3B. A PLUMBER IS COMING AT {Time}. A REAL ONE. LET HIM IN. -MGMT,,,,,,,,,,Room.Pipe.Burst,,2,
 Plumber_RealPlumber_01,Plumber_RealPlumber,Text,Plumber,heard there's a real plumber coming. don't let him take my job,Plumber_RealPlumber_02,,,,,,,,,Room.Pipe.Burst,,3,
 Plumber_RealPlumber_02,Plumber_RealPlumber,Text,Plumber,and shut that closet before you open the door,,,,,,,,,,,,3,
@@ -289,6 +447,36 @@ Pruitt_InspectionPassed_01,Pruitt_InspectionPassed,Text,Pruitt,4B PASSED. CONGRA
 Pruitt_InspectionFailed_01,Pruitt_InspectionFailed,Text,Pruitt,"4B. THE INSPECTOR WROTE ""ODOR"" AND UNDERLINED IT TWICE. THAT'S A WARNING. I DON'T DO TWO WARNINGS. -MGMT",,,,,,,,Story.Pruitt.Warned,,Building.Inspection.Failed,,2,
 Mom_Voicemail3_01,Mom_Voicemail3,Voicemail,Mom,"Hi baby. Your aunt Lorraine asked if you're ""doing okay for money,"" in the voice. You know the voice.",Mom_Voicemail3_02,,,,,,,,12,Time.Evening,,5,
 Mom_Voicemail3_02,Mom_Voicemail3,Voicemail,Mom,"I told her you're doing great. I hope that's true. If it isn't, you can come home. We'll make room. We'll make it out of the couch, but we'll make room.",,,,,,,,,,,,5,
+Mom_Call_01,Mom_Call,Call,Narrator,Mom is calling.,,(Pick up),Mom_Call_02,(Let it ring),Mom_Call_15,,,,13,Time.Morning,,5,"The first live call (idea #164). Every other time it went to voicemail. The phone rings in the room, and Ash can do other things while Mom talks."
+Mom_Call_02,Mom_Call,Call,Mom,You picked up. Hold on. I had a whole voicemail ready.,Mom_Call_03,,,,,,,,,,,5,
+Mom_Call_03,Mom_Call,Call,Mom,You sound tired. Is that the job or the mattress?,,The job,Mom_Call_04,The mattress,Mom_Call_05,"I'm fine, Mom",Mom_Call_06,,,,,5,
+Mom_Call_04,Mom_Call,Call,Mom,Then I hope they're paying you for it. Nobody ever paid me for the tired part.,Mom_Call_07,,,,,,,,,,,5,
+Mom_Call_05,Mom_Call,Call,Mom,"I'd send you mine, but your brother's on it. He says the couch has a ghost now too.",Mom_Call_07,,,,,,,,,,,5,
+Mom_Call_06,Mom_Call,Call,Mom,That's what I say. I know what it means when I say it.,Mom_Call_07,,,,,,,,,,,5,
+Mom_Call_07,Mom_Call,Call,Mom,The hospital wrote again. I put it in the drawer with the others. Don't worry. I'm only telling you what's in the drawer.,,How much is it?,Mom_Call_08,I can help with that,Mom_Call_09,How's the shoulder?,Mom_Call_10,,,,,5,
+Mom_Call_08,Mom_Call,Call,Mom,"More than the car. It's fine. They let you pay it off a little at a time, until you're a hundred and four.",Mom_Call_11,,,,,,,,,,,5,
+Mom_Call_09,Mom_Call,Call,Mom,You pay your rent. I'll fight the hospital. We've each got one.,Mom_Call_11,,,,,,,,,,,5,She never asks for money. In the moving-up ending an envelope turns up anyway.
+Mom_Call_10,Mom_Call,Call,Mom,"It clicks. I told the doctor, and he clicked his pen back at me.",Mom_Call_11,,,,,,,,,,,5,
+Mom_Call_11,Mom_Call,Call,Mom,"Okay. That's my break. Say something nice, so I can hang up.",,I love you,Mom_Call_12,Mom. About the job,Mom_Call_13,,,,,,,5,
+Mom_Call_12,Mom_Call,Call,Mom,There it is. I love you too. Eat something green.,,,,,,,,Story.Mom.PickedUp,,,,5,
+Mom_Call_13,Mom_Call,Call,Mom,"Not on the phone, baby. I know that voice. That's the voice from when you broke the window.",Mom_Call_14,,,,,,,,,,,5,"Coming clean is always possible (mechanic M10). She'd rather hear it in person, so the moving-up ending can still ask on Sunday."
+Mom_Call_14,Mom_Call,Call,Mom,"I'm going to ask you on a Sunday, at my table. And then you're going to tell me. Okay? Okay.",,,,,,,,Story.Mom.Knows,,,,5,
+Mom_Call_15,Mom_Call,Thought,Player,It rings six times. She always gives it six.,,,,,,,,Story.Mom.Missed,,,,5,
+Mom_AfterDeliveries_01,Mom_AfterDeliveries,Text,Mom,I asked the man who brings our lunch what deliveries pay. I'm not saying anything. I'm just saying he has two other jobs.,,I'm really fast,Mom_AfterDeliveries_02,It's mostly tips,Mom_AfterDeliveries_03,,,,,Story.Mom.PickedUp,Story.Mom.Job.Deliveries,5,An hour after the call. She checks (mechanic M10): each answer from Mom_Text has its own way of not adding up.
+Mom_AfterDeliveries_02,Mom_AfterDeliveries,Text,Mom,"You must be. He's got a car, and a sad look about it.",,,,,,,,,,,,5,
+Mom_AfterDeliveries_03,Mom_AfterDeliveries,Text,Mom,Then people in your neighborhood are very kind. That's not what I heard about your neighborhood.,,,,,,,,,,,,5,
+Mom_AfterService_01,Mom_AfterService,Text,Mom,What's the company called? Lorraine wants to write them a nice review.,,It's a small company,Mom_AfterService_02,Tell her five stars,Mom_AfterService_03,,,,,Story.Mom.PickedUp,Story.Mom.Job.Service,5,
+Mom_AfterService_02,Mom_AfterService,Text,Mom,Those need reviews the most. She'll wait. She's got all day and a very good memory.,,,,,,,,,,,,5,
+Mom_AfterService_03,Mom_AfterService,Text,Mom,She doesn't do five. She says five is showing off.,,,,,,,,,,,,5,
+Mom_AfterPlants_01,Mom_AfterPlants,Text,Mom,I told the ladies at work you look after plants for a man. They asked what kind of plants. I said I'd ask.,,Mostly tomatoes,Mom_AfterPlants_02,The quiet kind,Mom_AfterPlants_03,,,,,Story.Mom.PickedUp,Story.Mom.Job.Plants,5,
+Mom_AfterPlants_02,Mom_AfterPlants,Text,Mom,Huh. You hate tomatoes.,,,,,,,,,,,,5,
+Mom_AfterPlants_03,Mom_AfterPlants,Text,Mom,I didn't know there was a loud kind.,,,,,,,,,,,,5,
+Mom_AfterNotSaid_01,Mom_AfterNotSaid,Text,Mom,"You never did say what the new job is. I noticed. I notice right away, and then I wait a while.",,,,,,,,,,Story.Mom.PickedUp,Story.Mom.Job.NotSaid,5,
+Mom_AfterKnows_01,Mom_AfterKnows,Text,Mom,I'm not upset. I'm making a list. Bring your laundry.,,,,,,,,,,Story.Mom.Knows,,5,
+Mom_GardenJob_01,Mom_GardenJob,Text,Mom,"I nearly forgot. Lorraine's friend saw you at a garden store, in an apron. You have an apron?",,"It's a real job, Mom",Mom_GardenJob_02,Did I look good in it?,Mom_GardenJob_03,,,,13,Time.Evening,Job.Accepted,5,Only if Ash took the shifts at Potter's Row (idea #108). The one true thing in the pile.
+Mom_GardenJob_02,Mom_GardenJob,Text,Mom,I know it is. She said you carried a lady's soil to her car. I had to go and stand in the supply closet for a minute.,Mom_GardenJob_04,,,,,,,,,,,5,
+Mom_GardenJob_03,Mom_GardenJob,Text,Mom,"She says you looked busy. From Lorraine's friend, that's a rave.",Mom_GardenJob_04,,,,,,,,,,,5,
+Mom_GardenJob_04,Mom_GardenJob,Text,Mom,I'm telling everybody. I'm sorry. It's already done.,,,,,,,,Story.Mom.KnowsGarden,,,,5,
 LennysSister_Text_01,LennysSister_Text,Text,LennysSister,This is Marjorie. Lenny's sister. I'm using his phone because he gave me his phone.,LennysSister_Text_02,,,,,,,,13,Time.Evening,Story.Lenny.Fronted,3,"From Lenny's number. Shows what the product costs the person buying it, without a lecture (idea #204)."
 LennysSister_Text_02,LennysSister_Text,Text,LennysSister,"He says he owes you money. He also owes the gas company, me, and a man named Duane.",LennysSister_Text_03,,,,,,,,,,,3,
 LennysSister_Text_03,LennysSister_Text,Text,LennysSister,I'm not threatening you. I don't even know what you look like. I'm asking. Please don't sell to him on credit anymore.,,Okay. No more credit,LennysSister_Text_04,That's between me and Lenny,LennysSister_Text_05,(Don't reply),,,,,,3,
@@ -351,6 +539,20 @@ End_MoveUp_Pruitt_04,End_MoveUp_Pruitt,Door,Pruitt,Lawsuit says goodbye. He does
 End_MoveUp_Mom_01,End_MoveUp_Mom,Voicemail,Mom,"Baby, there was an envelope in the mail. With cash in it. A lot of cash. And a sticky note that says ""for the shoulder.""",End_MoveUp_Mom_02,,,,,,,,,Story.MoveUp.Accepted,,6,Ash mails Mom an envelope as part of the ending. There's no send-money system in the demo.
 End_MoveUp_Mom_02,End_MoveUp_Mom,Voicemail,Mom,I'm going to say thank you. And I'm going to say I love you.,End_MoveUp_Mom_03,,,,,,,,,,,6,
 End_MoveUp_Mom_03,End_MoveUp_Mom,Voicemail,Mom,"And on Sunday, I'm going to ask you where it came from. So think about what you'll say.",,,,,,,,,,,,6,
+End_MoveUp_MomDeliveries_01,End_MoveUp_MomDeliveries,Text,Mom,P.S. I looked up what deliveries pay. Then I counted the envelope again. Then I sat down.,,,,,,,,,,Story.MoveUp.Accepted,Story.Mom.Job.Deliveries,6,"Right after End_MoveUp_Mom, one for each thing Ash told her (mechanic M10)."
+End_MoveUp_MomService_01,End_MoveUp_MomService,Text,Mom,P.S. Lorraine asked what kind of customer service pays in twenties. I said a very good kind. I don't think either of us believed me.,,,,,,,,,,Story.MoveUp.Accepted,Story.Mom.Job.Service,6,
+End_MoveUp_MomPlants_01,End_MoveUp_MomPlants,Text,Mom,P.S. I made a list of plants that pay like this. It's a short list.,,,,,,,,,,Story.MoveUp.Accepted,Story.Mom.Job.Plants,6,
+End_MoveUp_MomNotSaid_01,End_MoveUp_MomNotSaid,Text,Mom,P.S. You never said what the job is. I've put it at the top of the list for Sunday.,,,,,,,,,,Story.MoveUp.Accepted,Story.Mom.Job.NotSaid,6,
+End_MoveUp_MomKnows_01,End_MoveUp_MomKnows,Text,Mom,"P.S. You already tried to tell me once. I haven't forgotten. There'll be soup, whatever it is.",,,,,,,,,,Story.MoveUp.Accepted,Story.Mom.Knows,6,
+End_MoveUp_Lenny_01,End_MoveUp_Lenny,Text,Lenny,"You are moving up in the world. Take the wrench with you. I'll come and ask how it is, so I have a reason to ask how you are - Lenny",,,,,,,,,,Story.MoveUp.Accepted,Story.Lenny.WrenchKept,6,"The regulars' goodbyes, each only if their own story got that far. They play one after another as the last boxes go out."
+End_MoveUp_LennyPhoto_01,End_MoveUp_LennyPhoto,Text,LennysSister,This is Marjorie. Lenny's staying with me for a while. He wants to know if you still have the picture. Say yes.,,Yes. It's on the wall,End_MoveUp_LennyPhoto_02,Yes,End_MoveUp_LennyPhoto_02,,,,,Story.MoveUp.Accepted,Story.Lenny.PhotoKept,6,
+End_MoveUp_LennyPhoto_02,End_MoveUp_LennyPhoto,Text,LennysSister,Good. Then somebody knows which one he is.,,,,,,,,,,,,6,
+End_MoveUp_Kai_01,End_MoveUp_Kai,Text,Kai,calder street??? that's four minutes by bike. i already timed it,End_MoveUp_Kai_02,,,,,,,,,Story.MoveUp.Accepted,Story.Kai.Friend,6,
+End_MoveUp_Kai_02,End_MoveUp_Kai,Text,Kai,see you tomorrow,,,,,,,,,,,,6,
+End_MoveUp_Nadia_01,End_MoveUp_Nadia,Text,Nadia,"I'll need the new address. Don't text it to me. Write it down, hand it to me, and watch me put it in an empty folder.",,,,,,,,,,Story.MoveUp.Accepted,Customer.Nadia.Loyal,6,
+End_MoveUp_Wren_01,End_MoveUp_Wren,Text,Referral,"It's Wren. Nadia made me a new card, for Calder Street. There's only one rule on it. It says go.",,,,,,,,,,Story.MoveUp.Accepted,Customer.Referral.Loyal,6,
+End_MoveUp_Tobes_01,End_MoveUp_Tobes,Text,Stranger,Heard you're moving! Where to? Just the street is fine. Or the building. Or the door.,,,,,,,,,,Story.MoveUp.Accepted,Story.Stranger.Coming,6,
+End_MoveUp_Denise_01,End_MoveUp_Denise,Text,GardenClerk,"A bigger window, I hear. Tomatoes don't like being moved. Go slowly, water after, and don't be surprised if they sulk. People too.",,,,,,,,,,Story.MoveUp.Accepted,Story.Denise.Met,6,
 End_MoveUp_Tease_01,End_MoveUp_Tease,Text,Unknown,heard 4B is moving to Calder Street,End_MoveUp_Tease_02,,,,,,,,,Story.MoveUp.Accepted,,6,The closing scene (idea #278). Ash at the window with the last box. Sirens far off; the neighborhood lights up block by block. Then one last text from a number with no name.
 End_MoveUp_Tease_02,End_MoveUp_Tease,Text,Unknown,Calder is ours. see you soon,,,,,,,,,,,,6,
 End_MoveUp_Card_01,End_MoveUp_Card,Ending,Narrator,MOVED UP,End_MoveUp_Card_02,,,,,,,,,Story.MoveUp.Accepted,,6,"End card, shown after the tease. The last line is the wishlist prompt (idea #306)."
@@ -372,6 +574,7 @@ End_Evicted_PlumberPaid_02,End_Evicted_PlumberPaid,Text,Plumber,"you paid me, th
 End_Evicted_Mom_01,End_Evicted_Mom,Voicemail,Mom,Hi baby. Mr. Pruitt called the number on your rental application. I'm still on your rental application.,End_Evicted_Mom_02,,,,,,,,,Story.Evicted.KeysReturned,,6,
 End_Evicted_Mom_02,End_Evicted_Mom,Voicemail,Mom,"I'm not mad. I'm a lot of things right now, but I'm not mad.",End_Evicted_Mom_03,,,,,,,,,,,6,
 End_Evicted_Mom_03,End_Evicted_Mom,Voicemail,Mom,"The couch pulls out. It doesn't pull out well, but it pulls out. Come home.",,,,,,,,,,,,6,
+End_Evicted_Kai_01,End_Evicted_Kai,Text,Kai,my couch is yours. it's not a good couch. there's a bike on it. i'll move the bike,,,,,,,,,,Story.Evicted.KeysReturned,Story.Kai.Met,6,
 End_Evicted_Floorboard_01,End_Evicted_Floorboard,Note,Player,Rent comes first. Every week. - 4B,,,,,,,,,,Story.Evicted.KeysReturned,,6,"Before leaving, Ash kneels by the loose floorboard. If R.'s note was found, it's still there, and Ash adds a line under it. If not, Ash leaves this on its own for whoever's next."
 End_Evicted_Card_01,End_Evicted_Card,Ending,Narrator,EVICTED,End_Evicted_Card_02,,,,,,,,,Story.Evicted.KeysReturned,,6,
 End_Evicted_Card_02,End_Evicted_Card,Ending,Narrator,You lasted {DaysSurvived} days at the Halcyon.,End_Evicted_Card_03,,,,,,,,,,,6,

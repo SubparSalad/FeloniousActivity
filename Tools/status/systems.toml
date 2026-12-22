@@ -213,7 +213,7 @@ guide = "docs/first-ten-minutes.md#what-this-adds-to-the-build-order"
 
 [[system]]
 name = "Story and dialogue"
-about = "Ash, three regulars, the neighbor, the landlord and Mom: every line they say, and three endings."
+about = "Ash, the regulars, the neighbor, the landlord, two growing teachers and Mom: every line they say, and three endings."
 stage = "1"
 version = 1
 design = ["docs/story/demo-story.md", "private:story"]
@@ -313,6 +313,16 @@ stage = "2"
 version = 2
 design = ["docs/mechanics/02-smell-as-air.md", "docs/mechanics/04-thirty-seconds-and-a-search.md"]
 coming = ["numbers", "code"]
+
+[[system]]
+name = "The stash under the floor"
+about = "A hiding spot you build: it holds bags and cash, keeps smell in, and the better the build, the harder it is to find."
+stage = "2"
+version = 2
+design = ["Plugins/FeloniousSim/README.md#how-the-stash-works-in-short", "private:crafting"]
+numbers = ["Data/Crafting/DT_StashRules.csv"]
+code = ["Storage"]
+tests = ["StashModelTests.cpp"]
 
 [[system]]
 name = "Neighbors who talk, and buyers you can't trust"

@@ -9,9 +9,9 @@ Every line of dialogue in the one-room demo. **v1** to **v6** say which version 
 | v1 | 9 | 94 |
 | v2 | 84 | 80 |
 | v3 | 190 | 493 |
-| v4 | 34 | 11 |
-| v5 | 21 | 31 |
-| v6 | 46 | 0 |
+| v4 | 101 | 173 |
+| v5 | 142 | 150 |
+| v6 | 61 | 0 |
 
 ## Cast
 
@@ -78,6 +78,26 @@ Corvale County Sheriff's Office. Knocks when the heat is high enough.
 **Ms. Varga**, 56 · v2 · `Inspector`  
 The county building inspector. Comes once, with Mr. Pruitt, two days after the inspection notice.  
 *Pleasant, thorough, unhurried. Says "mm-hm" and writes everything down. Has a very good nose and no interest in a chase.*
+
+**Denise**, 57 · v4 · `GardenClerk`  
+The clerk at Potter's Row Garden Supply, who sells the better gear and teaches growing over the phone. She taught Plumber once. In the demo she's only ever a voice in the phone. Saved in the phone as **Potter's Row**.  
+*Full, warm, dry sentences, like somebody leaning on a counter. Calls every plant a tomato. Never asks what a lamp is for, and stops anyone who tries to tell her.*
+
+**Emmett**, 34 · v4 · `DeliveryDriver`  
+Brings the gear up four floors for Nowish, a delivery app that times him at every door and asks him about the address.  
+*Out of breath, friendly, already leaving. Kind about what he sees, and still one point away from a free sandwich.*
+
+**Nowish**, 30 · v4 · `DeliveryApp`  
+The delivery app's automatic texts. Not a person: the age is the recorded voice's. Saved in the phone as **Nowish**.  
+*Cheerful and automatic, with words dropped in by a machine in capitals. Thinks everything is good news.*
+
+**Odile Penn**, 52 · v5 · `NewsCalm`  
+Reads the news on the radio's first station.  
+*A calm adult newsreader who has read worse. Short, level sentences. The joke is that there's no joke in the voice.*
+
+**Buck Tarrant**, 47 · v5 · `NewsAngry`  
+Reads the same news on the second station, and takes it personally.  
+*The same stories as Odile Penn, taken personally. One or two words in capitals in every line.*
 
 **R.**, 23 · v6 · `PreviousTenant`  
 Lived in 4B before Ash. Appears only in a note under the loose floorboard.  
@@ -311,9 +331,156 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 
 > *Only if drying ships in the first demo version. If it does, Tut\_Bag should start on Product.Dried instead.*
 
-**Plumber:** hang it upside down, like a bat. it needs a few days
+**Plumber:** hang it upside down, like a bat. it takes as long as it takes
 
 **Plumber:** rush it and it tastes like a lawn. nobody pays for lawn
+
+
+### Plumber_Jars
+
+*v4 · phone text · on `Product.Dried`*
+
+> *Curing (idea #17): the wait that turns a fair harvest into a good one.*
+
+**Plumber:** when the little stems snap, it's dry. now put it in a jar and pretend you forgot about it
+
+**Plumber:** open the lid once a day. if the glass is foggy, leave it open. foggy is how it starts going bad
+
+- ▸ *Can't I sell it now?* → `03`
+- ▸ *How long?* → `04`
+
+`03` **Plumber:** you can. it's worth less now and more later. that's this whole class, by the way
+
+→ `05`
+
+`04` **Plumber:** till it smells like something you'd buy. then a little longer
+
+`05` **Plumber:** rule 12. anybody can grow it. the money's in the waiting
+
+
+### Plumber_Tent
+
+*v4 · phone text · on `Gear.Installed.GrowTent_2x4`*
+
+> *The second plant slot (idea #276).*
+
+**Plumber:** two plants. look at you. that's not a closet anymore, that's a payroll
+
+**Plumber:** the tent leaks light, though. you've got a window. so does everybody across the street. buy a curtain
+
+
+### Plumber_Test
+
+*v4 · phone text · on `Gear.Installed.Kit_pH`*
+
+> *The pH kit (idea #290). He knows it works. He'd rather not say so.*
+
+**Plumber:** she's got you testing the water now? i've got a faucet and a dream
+
+**Plumber:** ...what color was it
+
+
+### Denise_Offer
+
+*v4 · phone text · on `Contact.GardenClerk.Met`*
+
+> *The third gear order. In the demo an order counts as one of the visits DT\_Contacts asks for.*
+
+**Denise:** That's enough boxes that I know your apartment number by heart. Regulars can ask me things.
+
+**Denise:** I give a lesson over the phone, for {LessonPrice}. You hold it up to the leaf. I tell you what the leaf is saying.
+
+- ▸ *(Pay {LessonPrice})* → `03`
+- ▸ *Not right now* → `04`
+
+> *The economy checks the cash and the skill gets the lesson (Hort\_Lesson in DT\_SkillXp).*
+
+`03` **Denise:** Good. First thing. Stop looking at the leaves and look at the soil. The leaves are old news.  
+<sub>event `Contact.GardenClerk.Lesson`</sub>
+
+→ `05`
+
+`04` **Denise:** Then water less until you can afford it. That part's free.
+
+`05` **Denise:** Second thing. Most tomatoes in this city die of kindness. Put the watering can down.
+
+**Denise:** Third thing. If a man with a toolbox says he taught himself, he didn't.
+
+- ▸ *You know Plumber?* → `07`
+- ▸ *Thank you, Denise* → `08`
+
+`07` **Denise:** I know his real name. It suits him, which is why he won't tell you. He named a fern after me once. I only heard about it after the funeral.
+
+`08` **Denise:** Water less. Call more.  
+<sub>event `Story.Denise.Taught`</sub>
+
+
+### Denise_Tomato
+
+*v5 · phone text · day 8+ · on `Gear.Ordered` · only if `Story.Denise.Met`*
+
+> *The first gear order from day 8 on. The cover story comes true.*
+
+**Denise:** There's something extra in your box. It's a tomato plant. A real one.
+
+**Denise:** Put it in the window, where people can see it. Then if anybody asks what you grow, you can say so with a straight face.
+
+- ▸ *Thank you, Denise* → `03`
+- ▸ *I thought I had tomatoes* → `04`
+
+`03` **Denise:** It wants what the others want. Less of you.  
+<sub>event `Room.Gift.Tomato`</sub>
+
+`04` **Denise:** Of course you do. Now you have one more.  
+<sub>event `Room.Gift.Tomato`</sub>
+
+
+### Denise_Job
+
+*v5 · phone text · day 7+ · on `Time.Evening` · only if `Story.Denise.Met`*
+
+> *A legal part-time job (idea #108). The hours are the shift in the hours mechanic (M8).*
+
+**Denise:** I need a pair of hands in the shop, ten to four. It's lifting soil and telling people their fern is dead.
+
+**Denise:** It's the legal kind. It comes with a paycheck and an apron.
+
+- ▸ *I'll take it* → `03`
+- ▸ *What does it pay?* → `05`
+- ▸ *I've sort of got a job* → `06`
+
+`03` **Denise:** Good. Wear shoes you don't love.  
+<sub>event `Job.Accepted`</sub>
+
+**Denise:** I've put a name tag in the mail. I checked the spelling against your orders.  
+<sub>event `Room.Gift.NameTag`</sub>
+
+`05` **Denise:** Less than you're making now, and they take tax out of it. But you could tell your mother about it.
+
+- ▸ *I'll take it* → `03`
+- ▸ *Not right now* → `07`
+
+`06` **Denise:** I know you do. This one has a name tag.
+
+- ▸ *All right. I'll take it* → `03`
+- ▸ *Not right now* → `07`
+
+`07` **Denise:** Then it's on the shelf. It'll keep.  
+<sub>event `Job.Declined`</sub>
+
+
+### Plumber_Jealous
+
+*v4 · phone text · on `Story.Denise.Taught`*
+
+**Plumber:** she do the one about the leaves being old news? that's mine. i got it from her, but it's mine
+
+- ▸ *She says hi* → `02`
+- ▸ *What's your real name?* → `03`
+
+`02` **Plumber:** no she doesn't. ...did she?
+
+`03` **Plumber:** plumber
 
 
 ### Tut_Bag
@@ -337,7 +504,83 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 
 > *The naming box opens when the first bag of this harvest is sealed. Whatever the player types fills {ProductName} from then on.*
 
-**Plumber:** first bag you seal gets a name. nobody texts asking for "plant number one." make it a good one
+**Plumber:** first bag you seal gets a name. nobody texts asking for "plant number one." make it a good one  
+<sub>event `Story.Tutorial.Harvested`</sub>
+
+
+### Plumber_Strains
+
+*v4 · phone text · on `Time.Morning` · only if `Story.Tutorial.Harvested`*
+
+> *The morning after the first harvest: three starter strains (idea #288).*
+
+**Plumber:** next one's your pick. short notice, same as before. quiet neighbor. rent party
+
+**Plumber:** quiet neighbor keeps to itself. rent party pays better, and they can smell it from the stairs
+
+- ▸ *Which one sells best?* → `03`
+- ▸ *Which one's safest?* → `04`
+
+> *Kai likes the fruity one and Nadia the piney one (PreferredScent in DT\_Customers). Their RightScent lines say so.*
+
+`03` **Plumber:** depends who's knocking. some of them like fruit. some of them like a forest. they'll tell you which. you just have to read your texts
+
+→ `05`
+
+`04` **Plumber:** none of them. quiet's the closest
+
+`05` **Plumber:** rule 9. grow what the room can hide, not what the jar wants
+
+
+### Plumber_Seeds
+
+*v4 · phone text · on `Grow.Planted.Bagseed`*
+
+> *The player planted the free seeds found in the ounce.*
+
+**Plumber:** you planted the ones from the bottom of my jar? those aren't seeds. those are rumors
+
+**Plumber:** half of them come out male. i'll explain when it comes up. it comes up
+
+
+### Plumber_Topping
+
+*v4 · phone text · on `Grow.Plant.ReadyToTop`*
+
+> *Topping (idea #291). Sent for strains that flower on a timer. An auto is too quick for it, so it never sends this.*
+
+**Plumber:** it's tall enough now. if you want it wide, cut the top off
+
+- ▸ *You want me to cut it?* → `02`
+- ▸ *What if I don't?* → `03`
+
+`02` **Plumber:** one snip, up top. it sulks for a bit and then it grows two tops, out of spite
+
+→ `04`
+
+`03` **Plumber:** then you get one big bud on a stick, and a lot of light on your floor. nobody buys floor
+
+`04` **Plumber:** rule 10. if you're going to hurt it, hurt it early. once it's flowering, leave it alone
+
+
+### Plumber_Male
+
+*v4 · looking at something · on `Grow.Male.Seen`*
+
+> *A male plant (idea #292), the first time one can be told apart.*
+
+**Ash:** This one's different. Little sacs where the white hairs should be.
+
+**Plumber:** that's a male. he won't make you anything. he'll just leave the others full of seeds
+
+**Plumber:** rule 11. one of them has to go. you know which one
+
+- ▸ *He's gone* → `04`
+- ▸ *I could use free seeds* → `05`
+
+`04` **Plumber:** good. don't say goodbye. it's a plant
+
+`05` **Plumber:** sure. trade a harvest for a handful of maybe. some people do. some people also fish
 
 
 ### Tut_Named
@@ -435,6 +678,108 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 
 **Plumber:** that's a sale. do it a few hundred more times and you're me  
 <sub>event `Story.FirstSale.Done`</sub>
+
+
+### Plumber_Store
+
+*v4 · phone text · on `Story.FirstSale.Done`*
+
+> *The gear shop opens (idea #259). The first sale has just been made.*
+
+**Plumber:** you've got money now. spend some on the plant before you spend it on yourself
+
+**Plumber:** potter's row, garden supply. they deliver. ask for Denise
+
+- ▸ *Who's Denise?* → `03`
+- ▸ *What should I buy?* → `04`
+
+> *The fern from Tut\_Water. It's funnier to a player who asked about it there, and still makes sense to one who didn't.*
+
+`03` **Plumber:** she taught me. i had a fern named after her. it went worse than the lessons
+
+`04` **Plumber:** a better light. then whatever she says. she's never wrong. it's the worst thing about her
+
+
+### Denise_Hello
+
+*v4 · phone text · on `Gear.Ordered`*
+
+> *The first gear order. She calls everybody's plant a tomato, and she has never once been told otherwise.*
+
+**Denise:** Hello, this is Denise at Potter's Row. Your order's packed. How are the tomatoes?
+
+- ▸ *What tomatoes?* → `02`
+- ▸ *The tomatoes are fine* → `03`
+- ▸ *It's not tomatoes* → `04`
+
+`02` **Denise:** The ones you're buying all this for. Everybody who shops here has tomatoes.
+
+→ `05`
+
+`03` **Denise:** Good. I like a person who catches on.
+
+→ `05`
+
+`04` **Denise:** I couldn't read that. I'm not wearing my glasses, and I'm going to keep not wearing them. How nice that you grow tomatoes.
+
+`05` **Denise:** If a leaf looks wrong, describe it to me. I've seen every way a tomato can be unhappy.
+
+**Denise:** A man from the app will bring your box up. He's quick. He isn't quiet.  
+<sub>event `Story.Denise.Met`</sub>
+
+
+### Driver_Clean
+
+*v4 · at the door · on `Visitor.Arrived.DeliveryDriver` · only if `Room.Grow.Hidden`*
+
+> *Three fast knocks. Peephole: a man with a box on one shoulder, reading a phone strapped to his wrist. Plays when the closet is shut or the lamp is off.*
+
+**Emmett:** Nowish! Four floors, no elevator. I'm not complaining. The app can hear me.
+
+**Emmett:** It gives me nine seconds a door. I've used six of them telling you that.
+
+> *Sets up the leak (idea #294): next time the closet might be open.*
+
+**Emmett:** It always asks if there's anything unusual at the address. I press no. Everybody's a little unusual. Have a good one.
+
+
+### Driver_Seen
+
+*v4 · at the door · on `Visitor.Arrived.DeliveryDriver` · only if `Room.Grow.Visible`*
+
+> *Same knock, but the closet is open and the lamp is on. He looks for nine seconds. DT\_WeakSpots remembers how long.*
+
+**Emmett:** Nowish! Four floors, no elevator, and... wow. That's a very bright closet.
+
+- ▸ *It's tomatoes* → `02`
+- ▸ *(Take the box and close the door)* → `03`
+
+`02` **Emmett:** My aunt grows tomatoes. Hers don't hum.
+
+`03` **Emmett:** It's not my business. My business is boxes. But the app asks, and it gives you a point if you say yes, and I'm one point from a free sandwich.
+
+> *He means it. The heat itself is the DeliverySeesGrow row of DT\_HeatEvents.*
+
+**Emmett:** I'm sorry in advance.  
+<sub>event `Story.Driver.Saw`</sub>
+
+
+### App_Reported
+
+*v4 · phone text · on `Heat.Noticed.DeliverySeesGrow`*
+
+> *An automatic text, sent to everyone a driver reports. It thinks this is good news.*
+
+**Nowish:** EMMETT answered a question about your address today! Thank you for being part of a SAFER NEIGHBORHOOD.
+
+
+### Plumber_DriverSaw
+
+*v4 · phone text · on `Heat.Noticed.DeliverySeesGrow`*
+
+**Plumber:** never let a man with a survey see your closet
+
+**Plumber:** closet first. then the door. a box can wait. a box has nowhere to be
 
 
 ### Tut_CloseCall
@@ -673,6 +1018,42 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 <sub>event `Story.Stranger.Coming`</sub>
 
 
+### Kai_Tacos
+
+*v5 · at the door · day 7+ · on `Time.Morning` · only if `Story.Kai.Visited`*
+
+> *A friend who drops by (idea #201): the first visit in the demo from somebody who doesn't want to buy anything. Peephole: Kai, holding a paper bag up to it like evidence.*
+
+**Kai:** it's kai. i'm not here for a bag. i'm here for breakfast. tacos are breakfast
+
+**Kai:** a taco fits through the chain. i measured. at home. with my own door
+
+- ▸ *You measured?* → `03`
+- ▸ *(Take the taco)* → `04`
+
+`03` **Kai:** i used three tacos. i had to eat the tests
+
+> *They eat on both sides of the door, backs against it. The chain stays on.*
+
+`04` **Kai:** it's like the break room. same wall, same eleven minutes. except you don't have to pretend you like Gary
+
+**Kai:** the robot never got a lunch break, you know. i think about that
+
+- ▸ *Do you miss it?* → `06`
+- ▸ *Good taco* → `07`
+
+`06` **Kai:** i miss you saying see you tomorrow. nobody says that to a guy on a bike
+
+→ `08`
+
+`07` **Kai:** right?? it's a truck under the viaduct. don't tell lenny. he'd move there
+
+> *He won't be back tomorrow. That isn't what it means.*
+
+`08` **Kai:** ok i got a delivery. next sunday, same door. see you tomorrow  
+<sub>event `Story.Kai.Friend`</sub>
+
+
 ### Stranger_Door
 
 *v3 · at the door · on `Visitor.Arrived.Stranger` · only if `Story.Stranger.Coming`*
@@ -757,6 +1138,61 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 `04` **Kai:** ok. but count everything. count his hands
 
 
+### Stranger_Clock
+
+*v5 · at the door · day 9+ · on `Visitor.Arrived.Stranger`*
+
+> *Probably just a clock. Like Tobes himself, it's left ambiguous on purpose, and the player can say no to it.*
+
+**Tobes:** It's Tobes. Housewarming! I got you a clock. Everybody needs a clock.
+
+- ▸ *What does it do?* → `02`
+- ▸ *(Take the clock)* → `03`
+- ▸ *No thanks, Tobes* → `04`
+
+`02` **Tobes:** It tells the time. What else would it do? Why, what have you heard?
+
+- ▸ *(Take the clock)* → `03`
+- ▸ *No thanks, Tobes* → `04`
+
+`03` **Tobes:** Great! Put it somewhere it can see the room. I mean, somewhere you can see it. From the room.  
+<sub>event `Room.Gift.TobesClock`</sub>
+
+`04` **Tobes:** No, totally. That's smart. That's what I'd do. I'll find it a good home.  
+<sub>event `Story.Stranger.ClockRefused`</sub>
+
+
+### Stranger_Closets
+
+*v5 · phone text · day 14+ · on `Time.Morning` · only if `Story.Stranger.LetIn`*
+
+> *Only if Ash let him in on his first visit. Still ambiguous, and a little worse.*
+
+**Tobes:** Hey hey, it's Tobes. Weird question. Does your closet door stick? Mine sticks. I was just thinking about closets.
+
+- ▸ *Stop thinking about closets* → `02`
+- ▸ *(Don't reply)* → ends
+
+`02` **Tobes:** Ha. Done. Forget I said closets. I've already forgotten which one's yours.
+
+
+### Undercover_Card
+
+*v5 · at the door · day 8+ · on `Visitor.Arrived.Undercover`*
+
+> *A clue for a player who reads things (idea #280). He never changes and never remembers, so nothing else about him moves.*
+
+**Mitch:** Here, take my card. In case you ever need a warehouse.
+
+- ▸ *Which warehouse?* → `02`
+- ▸ *Sure. Thanks* → `03`
+
+`02` **Mitch:** The big one. Ha. You know the one.
+
+`03` **Mitch:** Call any time, day or night. Somebody always picks up.  
+<sub>event `Room.Gift.MitchCard`</sub>
+
+
 ### Lenny_Credit
 
 *v3 · phone text · day 6+ · on `Time.Morning` · only if `Story.FirstSale.Done`*
@@ -809,6 +1245,47 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 `04` **Wren:** Perfect. That's what the card says you'd say.
 
 `05` **Wren:** Your address. Oh. That's probably bad. I'll eat it.
+
+
+### Referral_Slow
+
+*v5 · phone text · day 8+ · on `Time.Night` · only if `Customer.Referral.Remembers.FairWeight`*
+
+> *Only while she remembers a correct bag.*
+
+**Wren:** It's Wren. I'm not ordering. The bar's dead, and the card doesn't say anything about texting just to text.
+
+- ▸ *Then it's allowed* → `02`
+- ▸ *How's the bar?* → `03`
+
+`02` **Wren:** That's what I thought. A man just ordered a glass of milk. That's all my news.
+
+`03` **Wren:** Somebody left one shoe. Not two. I keep looking at the door.
+
+
+### Referral_Card
+
+*v5 · at the door · day 6+ · on `Visitor.Arrived.Referral` · only if `Customer.Referral.Loyal`*
+
+> *Nadia's index card from Referral\_FirstDoor, once Wren is loyal.*
+
+**Wren:** Hi. I know the card by heart now, so I've been crossing things out.
+
+**Wren:** It says don't linger. I'm lingering. It says don't talk about your day.
+
+- ▸ *How was your day?* → `03`
+- ▸ *Nadia won't like that* → `04`
+
+`03` **Wren:** A man proposed at my bar. She said she'd think about it, and then she ordered. I gave them both limes.
+
+→ `05`
+
+`04` **Wren:** She knows. She always already knows.
+
+`05` **Wren:** The last one's crossed out too. That wasn't me. That's her pen.
+
+**Wren:** You keep it. If I have it, I'll start following it again.  
+<sub>event `Room.Gift.IndexCard`</sub>
 
 
 ### Nadia_AboutWren
@@ -866,6 +1343,80 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 `05` **Kai:** you. obviously you. i'm not out here knocking for other people
 
 
+### Kai_VendingMachine
+
+*v5 · at the door · day 10+ · on `Visitor.Arrived.Kai` · only if `Story.Kai.Friend`*
+
+> *The vending machine he told the robot about in Kai\_RobotCall.*
+
+**Kai:** ok before the bag. close your eyes. no wait, i can't see your eyes. fine. just imagine they're closed
+
+**Kai:** the warehouse threw out the vending machine. it was just sitting on the curb. so i took a piece of it
+
+**Kai:** it's the label. B4. that's you, backwards
+
+- ▸ *That one was always empty* → `04`
+- ▸ *This is perfect* → `05`
+
+`04` **Kai:** it was ALWAYS empty. and you pressed it every single day. that's why it's you
+
+`05` **Kai:** put it on the wall. i'm serious. this is a museum now  
+<sub>event `Room.Gift.VendingLabel`</sub>
+
+
+### Kai_Sunday
+
+*v5 · at the door · day 14+ · on `Time.Morning` · only if `Story.Kai.Friend`*
+
+> *He came back (Kai\_Tacos). Rent is due the same day.*
+
+**Kai:** it's sunday. i said sunday
+
+**Kai:** they raised the price of the tacos. everybody's raising everything. i got you two
+
+- ▸ *You remembered* → `03`
+- ▸ *(Sit down by the door)* → `04`
+
+`03` **Kai:** it's the only thing in my calendar that isn't a delivery
+
+→ `05`
+
+`04` **Kai:** already sitting. i can hear you sitting. this is nice
+
+> *The first time Ash is the one who says it.*
+
+`05` **Kai:** ok. gotta ride
+
+- ▸ *See you tomorrow, Kai* → `06`
+
+`06` **Kai:** ...yeah. see you tomorrow
+
+
+### Mom_Box
+
+*v5 · phone text · day 9+ · on `Time.Morning`*
+
+> *A box from home. What's in it stays in the room (ideas #28 and #164).*
+
+**Mom:** I'm sending you a box. Don't get excited. It's mostly soup.
+
+**Mom:** Your brother put something in there too. He says it's for the closet.
+
+- ▸ *What's wrong with the closet?* → `03`
+- ▸ *Tell him thanks* → `04`
+
+`03` **Mom:** That's where the ghost lives. He drew it for you. He's very sure about the closet.
+
+→ `05`
+
+`04` **Mom:** I will. He'll say you're welcome, and then he'll ask if the ghost is eating enough. He gets that from me.
+
+> *Ash's brother is a child. He's only ever talked about: he never speaks and never appears.*
+
+`05` **Mom:** Hang it up somewhere. A place needs one thing on the wall that didn't come with it.  
+<sub>event `Room.Gift.GhostDrawing`</sub>
+
+
 ### Mom_Text
 
 *v5 · phone text · day 8+ · on `Time.Morning`*
@@ -875,22 +1426,36 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 - ▸ *Alive. Busy. Love you* → `02`
 - ▸ *Sorry. New job's crazy* → `03`
 
-`02` **Mom:** Alive is the main thing. Busy is the second thing. Call me when busy stops.
+`02` **Mom:** Alive is the main thing. Busy is the second thing. Call me when busy stops.  
+<sub>event `Story.Mom.Job.NotSaid`</sub>
+
+> *The first lie, and the one she'll remember (mechanic M10). Each answer sets its own flag, and she comes back to it after Mom\_Call and in the moving-up ending.*
 
 `03` **Mom:** A job! What kind of job?
 
 - ▸ *Deliveries, sort of* → `04`
-- ▸ *Customer service* → `06`
+- ▸ *Plant care, for a guy* → `07`
+- ▸ *Warehouse temp again* → `08`
 
 `04` **Mom:** Deliveries? You don't have a car.
 
 - ▸ *Very local deliveries* → `05`
 
 `05` **Mom:** Well. Wear a coat.  
-<sub>event `Story.Mom.Lied`</sub>
+<sub>event `Story.Mom.Job.Deliveries`</sub>
 
 `06` **Mom:** You'll be good at that. You always knew exactly what people wanted to hear.  
-<sub>event `Story.Mom.Lied`</sub>
+<sub>event `Story.Mom.Job.Service`</sub>
+
+`07` **Mom:** Plant care. You killed a cactus, baby. With kindness, but you killed it.  
+<sub>event `Story.Mom.Job.Plants`</sub>
+
+> *The weak lie. One fact breaks it on the spot, and it's a fact she already has.*
+
+`08` **Mom:** The warehouse with the robot? Baby, the robot has that job.
+
+- ▸ *Fine. Customer service* → `06`
+- ▸ *Fine. Deliveries, sort of* → `04`
 
 
 ### Plumber_DebtDue
@@ -1038,7 +1603,8 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 
 **Lenny:** My sister says she doesn't know whether to thank you or report you. She says I ate dinner, so it's a tie.
 
-**Lenny:** I'll still want a bag on Friday. I'm not a new man. I'm the same man with an egg in him. Goodbye.
+**Lenny:** I'll still want a bag on Friday. I'm not a new man. I'm the same man with an egg in him. Goodbye.  
+<sub>event `Story.Lenny.Steadier`</sub>
 
 
 ### Lenny_AfterSentHome
@@ -1047,7 +1613,8 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 
 **Lenny:** I went home. I slept nine hours. I'd forgotten there were that many - Lenny
 
-**Lenny:** I went back for my tools. The man wants double. I'm thinking about one wrench - Lenny
+**Lenny:** I went back for my tools. The man wants double. I'm thinking about one wrench - Lenny  
+<sub>event `Story.Lenny.Steadier`</sub>
 
 
 ### Lenny_AfterSold
@@ -1064,6 +1631,54 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 `03` **Lenny:** Good. That's good - Lenny
 
 `04` **Lenny:** I see you twice a week - Lenny
+
+
+### Lenny_Wrench
+
+*v5 · at the door · day 12+ · on `Visitor.Arrived.Lenny` · only if `Story.Lenny.Steadier`*
+
+> *After Lenny\_Trouble, if Ash helped him or sent him home. Peephole: the windbreaker is back. So is the grocery bag, and this time there's a reason for it.*
+
+**Lenny:** It's Lenny. Knock knock. Knock. I'm here for a bag. But first I'm here for something else.
+
+**Lenny:** I bought one back. The half-inch. That was the good one. Have you got somewhere to put a wrench?
+
+- ▸ *Don't you want to keep it?* → `03`
+- ▸ *I'll look after it* → `04`
+
+`03` **Lenny:** If it's at home, I'll sell it. If it's here, I'd have to ask you for it. I'd be embarrassed. It's a good system.
+
+> *It comes through the gap handle first, the way you pass someone scissors.*
+
+`04` **Lenny:** Thank you. It doesn't need anything. You don't have to oil it or talk to it.  
+<sub>event `Room.Gift.Wrench`</sub>
+
+**Lenny:** You can talk to it.  
+<sub>event `Story.Lenny.WrenchKept`</sub>
+
+
+### Lenny_Photo
+
+*v5 · at the door · day 12+ · on `Visitor.Arrived.Lenny` · only if `Story.Lenny.SoldAnyway`*
+
+> *The other side of Lenny\_Wrench: Ash sold to him on his bad night. The knock is right, and slower.*
+
+**Lenny:** It's Lenny. I brought you the picture. The bus one. I described it to your phone.
+
+**Lenny:** I've been giving things away, so they go to people and not to Duane.
+
+- ▸ *You should keep it* → `03`
+- ▸ *I'll put it up* → `04`
+
+`03` **Lenny:** I can't look at it lately. Somebody ought to be looking at it.
+
+`04` **Lenny:** I'm the one with the hair. In case anybody asks.  
+<sub>event `Room.Gift.BusPhoto`</sub>
+
+> *The sale goes on as usual. That's the point of it.*
+
+**Lenny:** One bag, please. Same as always.  
+<sub>event `Story.Lenny.PhotoKept`</sub>
 
 
 ### Doreen_SawLenny
@@ -1095,6 +1710,45 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 **Nadia:** This is Nadia. I don't leave voicemails. They're discoverable.
 
 **Nadia:** This one says hello. That's all it says.
+
+
+### Nadia_Folder
+
+*v5 · at the door · day 6+ · on `Visitor.Arrived.Nadia` · only if `Customer.Nadia.Loyal`*
+
+> *Only once she's loyal. The nicest thing she knows how to do.*
+
+**Nadia:** Before the bag, I brought you something. It's empty.
+
+**Nadia:** It's a folder with your apartment number on it. At work, that's how it starts.
+
+- ▸ *Is that a threat?* → `03`
+- ▸ *What goes in it?* → `04`
+
+`03` **Nadia:** It's a goal. There's one with my name on it at home. It's been empty for nineteen years.
+
+→ `05`
+
+`04` **Nadia:** Nothing. That's the whole idea.
+
+`05` **Nadia:** Keep it that way.  
+<sub>event `Room.Gift.Folder`</sub>
+
+
+### Nadia_Case
+
+*v5 · phone text · day 14+ · on `Time.Evening` · only if `Customer.Nadia.Loyal`*
+
+> *Teases the case file of stage 2. It may be about somebody else entirely. Nobody finds out in the demo.*
+
+**Nadia:** I was given a new file at work today. I can't tell you anything about it. I'm telling you that I can't tell you.
+
+- ▸ *Is it about me?* → `02`
+- ▸ *Thank you* → `03`
+
+`02` **Nadia:** If it were, you'd have heard nothing from me at all. Be glad of the text.
+
+`03` **Nadia:** For what? I didn't say anything. I was very careful not to.
 
 
 ### Pruitt_PowerBill
@@ -1183,6 +1837,40 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 <sub>event `Rent.Raise`</sub>
 
 
+### Home_First
+
+*v5 · a thought, shown as a subtitle · on `Room.Feels.Home`*
+
+> *Plays once, when enough of the room is the player's own. It never says "my place": version five's test is whether a player says that unprompted.*
+
+**Ash:** The stain, the squeak, the light by 4C. I'd know this room in the dark.
+
+
+### Pruitt_Pictures
+
+*v5 · phone text · on `Room.Feels.Home`*
+
+> *The kindest text he sends. It's still about nails.*
+
+**Mr. Pruitt:** 4B. I'M TOLD IT LOOKS NICE IN THERE. NOBODY EVER SAID THAT ABOUT 4B BEFORE. NO MORE THAN FOUR NAILS. -MGMT
+
+
+### Plumber_Decorating
+
+*v5 · phone text · on `Room.Feels.Home`*
+
+**Plumber:** heard you've been decorating
+
+**Plumber:** rule 14. don't fall in love with a room. it's the first place anybody looks for you
+
+- ▸ *It's a nice room* → `03`
+- ▸ *Who told you?* → `04`
+
+`03` **Plumber:** i'm sure it is. could you leave it in ten minutes?
+
+`04` **Plumber:** Lenny. he saw all of it through four inches of door. he described it in detail
+
+
 ### Patrol_First
 
 *v2 · a thought, shown as a subtitle · on `Heat.Patrol.Slowed`*
@@ -1221,6 +1909,16 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 > *Friendly Doreen's side of Doreen\_Warning: she knocks instead of writing. Three polite knocks; the cat is under one arm.*
 
 **Doreen:** Me again, dear. You had {VisitorsToday} visitors today. I only know because I notice everything. The rest of this floor notices too, and they're not as nice as me.
+
+
+### Doreen_Tin
+
+*v5 · paper note · day 6+ · on `Time.Evening` · only if `Story.Doreen.Friendly`*
+
+> *Left on the mat with a small dent in it and no cookies. The lid shuts without a sound.*
+
+**Doreen:** 4B. This tin held the keys to my mail route for twenty-six years. It wants a job. Buttons, cookies, I won't ask. - D.  
+<sub>event `Room.Gift.Tin`</sub>
 
 
 ### Lobby_Flyer
@@ -1283,6 +1981,59 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 <sub>event `Supply.PriceRaise`</sub>
 
 
+### Denise_Cuttings
+
+*v4 · phone text · on `Supply.PriceRaise` · only if `Story.Denise.Met`*
+
+> *Clones (idea #13) are the way around Plumber's price rise (idea #296). Table order puts her text right after his.*
+
+**Denise:** I hear seeds went up. You know you can grow a tomato from a cutting? Hardly anybody asks.
+
+- ▸ *How does that work?* → `02`
+- ▸ *Who told you they went up?* → `03`
+
+`02` **Denise:** Snip a side branch while it's all leaves and no flowers. Keep it damp, out of the bright light, and leave it alone. In a while it has roots, and it's the same tomato.
+
+→ `04`
+
+`03` **Denise:** Nobody had to. They go up every time he gets a student who's any good.
+
+→ `02`
+
+> *Autoflowers can't be cloned (DT\_PlantStrains, FloweringType).*
+
+`04` **Denise:** It won't work with the quick ones that flower on their own. They're in too much of a hurry to share.
+
+
+### Plumber_Clones
+
+*v4 · phone text · on `Grow.Clone.Cut`*
+
+**Plumber:** so you found out you can photocopy them
+
+**Plumber:** i was going to mention it. eventually
+
+- ▸ *You sell seeds, Plumber* → `03`
+- ▸ *Were you really?* → `04`
+
+`03` **Plumber:** i sold you seeds. past tense. this is me being happy for you
+
+→ `05`
+
+`04` **Plumber:** no
+
+`05` **Plumber:** rule 13. a copy's only as good as the original. and she gets tired. don't cut on her till there's nothing left
+
+
+### Clone_Rooted
+
+*v4 · looking at something · on `Grow.Clone.Rooted`*
+
+**Ash:** It has roots. It was a piece of a plant, and now it's a plant.
+
+**Ash:** The same one, exactly. I'm not sure how I'd feel about that.
+
+
 ### Pruitt_Outage
 
 *v5 · phone text · on `Power.Outage`*
@@ -1290,11 +2041,67 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 **Mr. Pruitt:** POWER'S OUT IN THE WHOLE BUILDING. NOT MY FAULT. PROBABLY YOUR FAULT. -MGMT
 
 
+### Outage_Dark
+
+*v5 · a thought, shown as a subtitle · on `Power.Outage`*
+
+> *The outage (idea #298) belongs in the evening, while 4C's record is playing, because the record stops with everything else.*
+
+**Ash:** The fridge, the fan, the radio. It all stops at once. I didn't know how much of the quiet was noise.
+
+**Ash:** 4C's record slows down in the middle of the song, and then it's gone.
+
+> *A low hum, a little flat, to the end of the verse. Nobody in the demo ever meets 4C.*
+
+**Ash:** Then somebody hums the rest of it, through the wall.
+
+
 ### Plumber_Outage
 
 *v5 · phone text · on `Power.Outage`*
 
 **Plumber:** lights out? your plant thinks it's winter. candles and a lighter in the drawer. they're for you, not it
+
+
+### Doreen_OutageWarm
+
+*v5 · at the door · on `Power.Outage` · only if `Story.Doreen.Friendly`*
+
+> *Three polite knocks. The cat's eyes are the brightest thing in the hallway.*
+
+**Doreen:** It's only me, dear. I have a flashlight and nobody to point it at.
+
+- ▸ *Stay and talk a while* → `02`
+- ▸ *I'm all right, Doreen* → `03`
+
+`02` **Doreen:** Through the chain is fine. The man in 3C has eleven candles going. Eleven. Who owns eleven candles?
+
+`03` **Doreen:** Of course you are. I'll be across the hall, not seeing a thing. For once it's true.
+
+
+### Doreen_OutageCold
+
+*v5 · paper note · on `Power.Outage` · only if `Story.Doreen.Cold`*
+
+**Doreen:** 4B. The power is out. I expect you noticed first, since you use most of it. - D.
+
+
+### Kai_Outage
+
+*v5 · phone text · on `Power.Outage` · only if `Story.Kai.Met`*
+
+**Kai:** is your power out. mine's out. the whole street's out
+
+**Kai:** the robot's still on. i can see it from here. it's just working in the dark
+
+
+### Power_Back
+
+*v5 · a thought, shown as a subtitle · on `Power.Restored`*
+
+**Ash:** Everything comes back at once and pretends nothing happened.
+
+**Mr. Pruitt:** POWER IS BACK. YOU'RE WELCOME. I DIDN'T DO ANYTHING. -MGMT
 
 
 ### Pruitt_PipeText
@@ -1466,6 +2273,151 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 **Mom:** Hi baby. Your aunt Lorraine asked if you're "doing okay for money," in the voice. You know the voice.
 
 **Mom:** I told her you're doing great. I hope that's true. If it isn't, you can come home. We'll make room. We'll make it out of the couch, but we'll make room.
+
+
+### Mom_Call
+
+*v5 · phone call · day 13+ · on `Time.Morning`*
+
+> *The first live call (idea #164). Every other time it went to voicemail. The phone rings in the room, and Ash can do other things while Mom talks.*
+
+**:** Mom is calling.
+
+- ▸ *(Pick up)* → `02`
+- ▸ *(Let it ring)* → `15`
+
+`02` **Mom:** You picked up. Hold on. I had a whole voicemail ready.
+
+**Mom:** You sound tired. Is that the job or the mattress?
+
+- ▸ *The job* → `04`
+- ▸ *The mattress* → `05`
+- ▸ *I'm fine, Mom* → `06`
+
+`04` **Mom:** Then I hope they're paying you for it. Nobody ever paid me for the tired part.
+
+→ `07`
+
+`05` **Mom:** I'd send you mine, but your brother's on it. He says the couch has a ghost now too.
+
+→ `07`
+
+`06` **Mom:** That's what I say. I know what it means when I say it.
+
+`07` **Mom:** The hospital wrote again. I put it in the drawer with the others. Don't worry. I'm only telling you what's in the drawer.
+
+- ▸ *How much is it?* → `08`
+- ▸ *I can help with that* → `09`
+- ▸ *How's the shoulder?* → `10`
+
+`08` **Mom:** More than the car. It's fine. They let you pay it off a little at a time, until you're a hundred and four.
+
+→ `11`
+
+> *She never asks for money. In the moving-up ending an envelope turns up anyway.*
+
+`09` **Mom:** You pay your rent. I'll fight the hospital. We've each got one.
+
+→ `11`
+
+`10` **Mom:** It clicks. I told the doctor, and he clicked his pen back at me.
+
+`11` **Mom:** Okay. That's my break. Say something nice, so I can hang up.
+
+- ▸ *I love you* → `12`
+- ▸ *Mom. About the job* → `13`
+
+`12` **Mom:** There it is. I love you too. Eat something green.  
+<sub>event `Story.Mom.PickedUp`</sub>
+
+> *Coming clean is always possible (mechanic M10). She'd rather hear it in person, so the moving-up ending can still ask on Sunday.*
+
+`13` **Mom:** Not on the phone, baby. I know that voice. That's the voice from when you broke the window.
+
+**Mom:** I'm going to ask you on a Sunday, at my table. And then you're going to tell me. Okay? Okay.  
+<sub>event `Story.Mom.Knows`</sub>
+
+`15` **Ash:** It rings six times. She always gives it six.  
+<sub>event `Story.Mom.Missed`</sub>
+
+
+### Mom_AfterDeliveries
+
+*v5 · phone text · on `Story.Mom.PickedUp` · only if `Story.Mom.Job.Deliveries`*
+
+> *An hour after the call. She checks (mechanic M10): each answer from Mom\_Text has its own way of not adding up.*
+
+**Mom:** I asked the man who brings our lunch what deliveries pay. I'm not saying anything. I'm just saying he has two other jobs.
+
+- ▸ *I'm really fast* → `02`
+- ▸ *It's mostly tips* → `03`
+
+`02` **Mom:** You must be. He's got a car, and a sad look about it.
+
+`03` **Mom:** Then people in your neighborhood are very kind. That's not what I heard about your neighborhood.
+
+
+### Mom_AfterService
+
+*v5 · phone text · on `Story.Mom.PickedUp` · only if `Story.Mom.Job.Service`*
+
+**Mom:** What's the company called? Lorraine wants to write them a nice review.
+
+- ▸ *It's a small company* → `02`
+- ▸ *Tell her five stars* → `03`
+
+`02` **Mom:** Those need reviews the most. She'll wait. She's got all day and a very good memory.
+
+`03` **Mom:** She doesn't do five. She says five is showing off.
+
+
+### Mom_AfterPlants
+
+*v5 · phone text · on `Story.Mom.PickedUp` · only if `Story.Mom.Job.Plants`*
+
+**Mom:** I told the ladies at work you look after plants for a man. They asked what kind of plants. I said I'd ask.
+
+- ▸ *Mostly tomatoes* → `02`
+- ▸ *The quiet kind* → `03`
+
+`02` **Mom:** Huh. You hate tomatoes.
+
+`03` **Mom:** I didn't know there was a loud kind.
+
+
+### Mom_AfterNotSaid
+
+*v5 · phone text · on `Story.Mom.PickedUp` · only if `Story.Mom.Job.NotSaid`*
+
+**Mom:** You never did say what the new job is. I noticed. I notice right away, and then I wait a while.
+
+
+### Mom_AfterKnows
+
+*v5 · phone text · on `Story.Mom.Knows`*
+
+**Mom:** I'm not upset. I'm making a list. Bring your laundry.
+
+
+### Mom_GardenJob
+
+*v5 · phone text · day 13+ · on `Time.Evening` · only if `Job.Accepted`*
+
+> *Only if Ash took the shifts at Potter's Row (idea #108). The one true thing in the pile.*
+
+**Mom:** I nearly forgot. Lorraine's friend saw you at a garden store, in an apron. You have an apron?
+
+- ▸ *It's a real job, Mom* → `02`
+- ▸ *Did I look good in it?* → `03`
+
+`02` **Mom:** I know it is. She said you carried a lady's soil to her car. I had to go and stand in the supply closet for a minute.
+
+→ `04`
+
+`03` **Mom:** She says you looked busy. From Lorraine's friend, that's a rave.
+
+`04` **Mom:** I'm telling everybody. I'm sorry. It's already done.  
+<sub>event `Story.Mom.KnowsGarden`</sub>
 
 
 ### LennysSister_Text
@@ -1783,6 +2735,101 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 **Mom:** And on Sunday, I'm going to ask you where it came from. So think about what you'll say.
 
 
+### End_MoveUp_MomDeliveries
+
+*v6 · phone text · on `Story.MoveUp.Accepted` · only if `Story.Mom.Job.Deliveries`*
+
+> *Right after End\_MoveUp\_Mom, one for each thing Ash told her (mechanic M10).*
+
+**Mom:** P.S. I looked up what deliveries pay. Then I counted the envelope again. Then I sat down.
+
+
+### End_MoveUp_MomService
+
+*v6 · phone text · on `Story.MoveUp.Accepted` · only if `Story.Mom.Job.Service`*
+
+**Mom:** P.S. Lorraine asked what kind of customer service pays in twenties. I said a very good kind. I don't think either of us believed me.
+
+
+### End_MoveUp_MomPlants
+
+*v6 · phone text · on `Story.MoveUp.Accepted` · only if `Story.Mom.Job.Plants`*
+
+**Mom:** P.S. I made a list of plants that pay like this. It's a short list.
+
+
+### End_MoveUp_MomNotSaid
+
+*v6 · phone text · on `Story.MoveUp.Accepted` · only if `Story.Mom.Job.NotSaid`*
+
+**Mom:** P.S. You never said what the job is. I've put it at the top of the list for Sunday.
+
+
+### End_MoveUp_MomKnows
+
+*v6 · phone text · on `Story.MoveUp.Accepted` · only if `Story.Mom.Knows`*
+
+**Mom:** P.S. You already tried to tell me once. I haven't forgotten. There'll be soup, whatever it is.
+
+
+### End_MoveUp_Lenny
+
+*v6 · phone text · on `Story.MoveUp.Accepted` · only if `Story.Lenny.WrenchKept`*
+
+> *The regulars' goodbyes, each only if their own story got that far. They play one after another as the last boxes go out.*
+
+**Lenny:** You are moving up in the world. Take the wrench with you. I'll come and ask how it is, so I have a reason to ask how you are - Lenny
+
+
+### End_MoveUp_LennyPhoto
+
+*v6 · phone text · on `Story.MoveUp.Accepted` · only if `Story.Lenny.PhotoKept`*
+
+**Marjorie:** This is Marjorie. Lenny's staying with me for a while. He wants to know if you still have the picture. Say yes.
+
+- ▸ *Yes. It's on the wall* → `02`
+- ▸ *Yes* → `02`
+
+`02` **Marjorie:** Good. Then somebody knows which one he is.
+
+
+### End_MoveUp_Kai
+
+*v6 · phone text · on `Story.MoveUp.Accepted` · only if `Story.Kai.Friend`*
+
+**Kai:** calder street??? that's four minutes by bike. i already timed it
+
+**Kai:** see you tomorrow
+
+
+### End_MoveUp_Nadia
+
+*v6 · phone text · on `Story.MoveUp.Accepted` · only if `Customer.Nadia.Loyal`*
+
+**Nadia:** I'll need the new address. Don't text it to me. Write it down, hand it to me, and watch me put it in an empty folder.
+
+
+### End_MoveUp_Wren
+
+*v6 · phone text · on `Story.MoveUp.Accepted` · only if `Customer.Referral.Loyal`*
+
+**Wren:** It's Wren. Nadia made me a new card, for Calder Street. There's only one rule on it. It says go.
+
+
+### End_MoveUp_Tobes
+
+*v6 · phone text · on `Story.MoveUp.Accepted` · only if `Story.Stranger.Coming`*
+
+**Tobes:** Heard you're moving! Where to? Just the street is fine. Or the building. Or the door.
+
+
+### End_MoveUp_Denise
+
+*v6 · phone text · on `Story.MoveUp.Accepted` · only if `Story.Denise.Met`*
+
+**Denise:** A bigger window, I hear. Tomatoes don't like being moved. Go slowly, water after, and don't be surprised if they sulk. People too.
+
+
 ### End_MoveUp_Tease
 
 *v6 · phone text · on `Story.MoveUp.Accepted`*
@@ -1870,6 +2917,13 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 **Mom:** I'm not mad. I'm a lot of things right now, but I'm not mad.
 
 **Mom:** The couch pulls out. It doesn't pull out well, but it pulls out. Come home.
+
+
+### End_Evicted_Kai
+
+*v6 · phone text · on `Story.Evicted.KeysReturned` · only if `Story.Kai.Met`*
+
+**Kai:** my couch is yours. it's not a good couch. there's a bike on it. i'll move the bike
 
 
 ### End_Evicted_Floorboard
@@ -2301,6 +3355,21 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 - It's Lenny. I know you wouldn't do it on purpose. I've been telling myself that.
 
+**HighQuality** · phone text · v4  
+*Shown after a sale of Loud or Exotic. LOL means lots of love.*
+
+- The {ProductName} is very good. I stood in my kitchen and said so out loud. Nobody was there. LOL - Lenny
+
+**NewProduct** · phone text · v4  
+*The first time there's a second product to buy.*
+
+- You have a new one. {ProductName}. I'll miss the old one. I said that about buses too - Lenny
+
+**RoomNoticed** · at the door · v5  
+*Said through the gap the first time there's something new in sight.*
+
+- You changed something. I can only see four inches of it, but it's a nicer four inches.
+
 ### Kai
 
 **FirstOrder** · phone text · v1
@@ -2686,6 +3755,23 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 - it's kai. still ur friend. still a little nauseous
 
+**HighQuality** · phone text · v4
+
+- yo. YO. what did you do to it. this is the one people are gonna bring up later
+
+**RightScent** · phone text · v4  
+*Sold a scent he likes (PreferredScent in DT\_Customers).*
+
+- this one smells like a candy store that's hiding something. MORE of this one. please
+
+**NewProduct** · phone text · v4
+
+- {ProductName}??? there's a SECOND one?? you have a catalog. you're a brand
+
+**RoomNoticed** · at the door · v5
+
+- wait. is that new. it looks like a person lives in there now
+
 ### Nadia
 
 **FirstOrder** · phone text · v1
@@ -3023,6 +4109,23 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **DoorAfterBadBatch_Loyal** · at the door · v3
 
 - It's Nadia. I lied to my office for you. Once.
+
+**HighQuality** · phone text · v4
+
+- This was cut on the right day, dried slowly and packed by someone who wasn't in a hurry. I noticed all three.
+
+**RightScent** · phone text · v4  
+*Sold a scent she likes (PreferredScent in DT\_Customers).*
+
+- Pine. I never told you I like that. Keep growing this one.
+
+**NewProduct** · phone text · v4
+
+- You've added a product. Keep the labels straight. I will.
+
+**RoomNoticed** · at the door · v5
+
+- You've tidied. Good. I can stop pretending not to look.
 
 ### Tobes
 
@@ -3365,6 +4468,22 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 - Tobes! Upright again. Let's do a nice healthy one.
 
+**HighQuality** · phone text · v4
+
+- Okay, wow. This is, like, professional. Do you have a guy? Or is this all you?
+
+**LowQuality** · phone text · v4
+
+- So this one was a little quiet? Compared to last time? I'm not complaining. I just compare things.
+
+**NewProduct** · phone text · v4
+
+- Ooh, {ProductName}. New! How many kinds are you up to now? Ballpark.
+
+**RoomNoticed** · at the door · v5
+
+- Oh, you redecorated! Where'd the other stuff go? Is there a back room?
+
 ### Wren
 
 **DoorHello** · at the door · v3
@@ -3701,6 +4820,22 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 - Hi, it's Wren. I missed two shifts. I'm not mad. I'm just telling you the number.
 
+**HighQuality** · phone text · v4
+
+- It's Wren. I'm not supposed to review things. It was really good. That's not a review.
+
+**LowQuality** · phone text · v4
+
+- It's Wren. It was fine. Nadia says people say fine when they're being polite. So. It was fine.
+
+**NewProduct** · phone text · v4
+
+- Nadia says you have a new one. I don't know how she knows. I've stopped asking how she knows.
+
+**RoomNoticed** · at the door · v5
+
+- I'm not looking past the door. But if I were, I'd say it looks nice.
+
 ### Mitch
 
 **Order** · phone text · v2  
@@ -3841,6 +4976,11 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 - Smells like a farm up here. I'm not asking. I'm noticing.
 
+**Cooking** · phone text · v5  
+*The day after a cooked meal. Dinner covers other smells (idea #168).*
+
+- 4B. I SMELL ONIONS. FOR ONCE THAT'S ALL I SMELL. CARRY ON. -MGMT
+
 ### Doreen
 
 **Comment_SaleAtDoor** · at the door · v2  
@@ -3951,19 +5091,345 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 - you're late, student. late is a habit. don't start habits
 
+**JarDamp** · phone text · v4  
+*Cure.Jar.Damp: opening the jar in time saves the batch.*
+
+- foggy glass? lid off. now. that's the last free warning a jar gives you
+
+**HarvestEarly** · phone text · v4
+
+- you cut it early. i get it. i was broke once too
+
+**HarvestLate** · phone text · v4
+
+- you waited too long. now it's sleepy. sell it to somebody who can't sleep
+
+**Advice_Hungry** · phone text · v4  
+*Sent when the player hasn't met Denise yet, or asks Plumber.*
+
+- it's eating itself from the bottom up. feed it. a little. it's a plant, not a buffet
+
+**Advice_FeedBurn** · phone text · v4  
+*Sent when the player hasn't met Denise yet, or asks Plumber.*
+
+- curly tips. you overfed it. love is not a measurement
+
+**Advice_PhLockout** · phone text · v4  
+*Sent when the player hasn't met Denise yet, or asks Plumber.*
+
+- twisted new leaves. it's hungry with its mouth taped shut. ask Denise about her little color drops. she'll make it sound fun
+
+**Advice_HeatStress** · phone text · v4  
+*Sent when the player hasn't met Denise yet, or asks Plumber.*
+
+- folded leaves means it's cooking. give it some air. you're not making lunch
+
+**Advice_SpiderMites** · phone text · v4  
+*Sent when the player hasn't met Denise yet, or asks Plumber.*
+
+- webs. you've got mites. they don't pay rent either. wash every leaf or lose every leaf
+
+**Advice_FungusGnats** · phone text · v4  
+*Sent when the player hasn't met Denise yet, or asks Plumber.*
+
+- flies? you're watering too much. the flies just heard about it first
+
+**Advice_PowderyMildew** · phone text · v4  
+*Sent when the player hasn't met Denise yet, or asks Plumber.*
+
+- looks like flour. isn't flour. cut those leaves off and get the air moving
+
+**Advice_BudRot** · phone text · v4  
+*Sent when the player hasn't met Denise yet, or asks Plumber.*
+
+- gray fuzz. cut it out before it meets the others. don't get sentimental about a bud
+
+**Advice_RootRot** · phone text · v4  
+*Sent when the player hasn't met Denise yet, or asks Plumber.*
+
+- limp and wet. that's the roots going. stop watering. walk away from the can
+
 ### Mom
 
 **Missed** · voicemail · v5
 
 - Hi, it's me again. Not calling about anything. Just calling. Call me back.
 - It's Mom. I made too much soup. That's the whole message. Love you.
+- I'm calling from the bus. A man here is eating a whole rotisserie chicken. That's all. I thought you'd want to know.
+
+### Denise
+
+**Advice_Hungry** · phone text · v4
+
+- Dropping its bottom leaves? It's hungry. Feed it a little, then give it a day to think about it.
+
+**Advice_FeedBurn** · phone text · v4
+
+- Curled tips mean too much food. Plain water next time, and the time after that.
+
+**Advice_PhLockout** · phone text · v4
+
+- Twisted new leaves? The food's in there and it can't get at it. Test the water before you add anything.
+
+**Advice_HeatStress** · phone text · v4
+
+- When the leaves fold up like that, they're hot. Raise the lamp, or get some air moving.
+
+**Advice_SpiderMites** · phone text · v4
+
+- Webs and pale dots? You've got company. Wash the leaves, underneath too, and then do it again. They have cousins.
+
+**Advice_FungusGnats** · phone text · v4
+
+- Little flies mean the top of the soil never dries. Let it, and they'll go and find a wetter tomato.
+
+**Advice_PowderyMildew** · phone text · v4
+
+- White powder on the leaves is mildew. Take those leaves off and get some air through. It loves a shut door.
+
+**Advice_BudRot** · phone text · v4
+
+- Gray and soft is rot, and rot travels. Cut that part out today, and a bit more than you want to. I'm sorry. That one's never good news.
+
+**Advice_RootRot** · phone text · v4
+
+- Limp in wet soil means the roots are drowning. No water until that pot feels light. Sometimes it's too late, and that happens to everybody once.
+
+**Sells_Lamp_SP100** · phone text · v4
+
+- Good choice. Your tomatoes won't know what month it is. Hang it where they can't touch it.
+
+**Sells_GrowTent_2x4** · phone text · v4
+
+- Two tomatoes fit in that, if they get along. Mind your window at night. It glows.
+
+**Sells_Lamp_SP200** · phone text · v4
+
+- That's a lot of lamp for a salad. I noticed, and now I've stopped noticing.
+
+**Sells_Timer_Outlet** · phone text · v4
+
+- It's the cheapest thing on my shelf, and the one people come back to thank me for.
+
+**Sells_Meter_ThermoHygro** · phone text · v4
+
+- Read it before you touch anything. Most people change three things and then look.
+
+**Sells_Kit_pH** · phone text · v4
+
+- Test the water before you blame the tomato. It's usually the water.
+
+**Sells_Filter_Water** · phone text · v4
+
+- City water's fine for people. Tomatoes are fussier than people.
+
+**Sells_Loupe_60x** · phone text · v4
+
+- For looking at tomatoes very, very closely. Everybody needs a hobby.
+
+**Sells_Scale_Jeweler** · phone text · v4
+
+- For weighing tomatoes to the hundredth of a gram. I've heard of stranger recipes.
+
+**Sells_DryingLine** · phone text · v4
+
+- Dried tomatoes, how lovely. Leave room between them, so the air gets around.
+
+**Sells_Jars_Cure** · phone text · v4
+
+- Canning jars. Leave some room at the top, open them every day, and don't tell me what's in them.
+
+**Sells_Bags_Mylar_50** · phone text · v4
+
+- Those keep tomatoes fresh on the way to a friend's. I'm glad you have so many friends.
+
+**Recovered** · phone text · v4
+
+- See? A tomato wants to live. You only have to stop helping it so much.
+
+**Lesson** · phone text · v4  
+*A later lesson over the phone, picked at random.*
+
+- Lift the pot. A light pot's thirsty and a heavy one isn't. You don't need a gadget for that. I'll still sell you one.
+- If you change something, change one thing. Then wait. Otherwise you'll never know which one of you fixed it.
+- Turn the pot a little every day. Everything leans toward the light if you let it. People too.
+
+**ShiftDone** · phone text · v5  
+*The evening after a shift (idea #108).*
+
+- You did fine today. You only sold one person the wrong dirt, and they needed humbling.
+- A customer asked for the nice one. I said they're all nice. They said the tired one. So that's you.
+
+**ShiftMissed** · phone text · v5
+
+- You weren't here at ten. The soil moved itself, and it did a worse job. Call next time.
+
+**ShiftTired** · phone text · v5  
+*The player came to work tired (mechanic M8).*
+
+- You yawned at a customer. They yawned back, so I'll let it go. Sleep more.
+
+### Emmett
+
+**DoorHello** · at the door · v4  
+*Kai is a bike courier and one of the player's regulars.*
+
+- Nowish. Box. Four floors. You know how this goes.
+- It's Emmett again. The app says we're a match. I told it we just both know where this door is.
+- This one's heavy. I'm not asking. I'm telling you for my back's sake.
+- A guy on a bike raced me up this street once. He won. I was carrying a couch.
+
+**Thanks** · at the door · v4
+
+- Eight seconds. That's a record. Don't tell anyone, or they'll make it the rule.
+- It needs a photo of the box at the door. Smile. Not you. The box.
+
+**SeesGrow** · at the door · v4  
+*Any delivery after the first with the grow in sight.*
+
+- The closet's on again. I'm still not asking. The app's still asking.
+- I'm looking at the box. I'm only looking at the box. That's a lot of light on the box.
+
+### Nowish
+
+**OrderPlaced** · phone text · v4  
+*Automatic texts. The words in capitals are dropped in by a machine.*
+
+- Thanks for your order! EMMETT is on the way and feels GREAT about it.
+- Good news! Your order is ALMOST almost there.
+
+**DriverNear** · phone text · v4
+
+- EMMETT is in your building! Please be VISIBLE.
+
+**Delivered** · phone text · v4
+
+- Delivered in NINE seconds! Please rate EMMETT. Anything under five stars makes EMMETT sad.
+
+**NoAnswer** · paper note · v4  
+*A slip pushed under the door.*
+
+- SORRY WE MISSED YOU! EMMETT waited NINE seconds. We'll try again tomorrow. Have a NOWISH day!
+
+### Odile Penn
+
+**News_Open** · on the radio · v5  
+*Every bulletin is News\_Open, two or three stories, the weather and News\_Close, 20 to 30 seconds in all.*
+
+- This is Corvale, at the top of the hour. I'm Odile Penn. Here's what happened, in order.
+
+**News_Close** · on the radio · v5
+
+- That's the news. There'll be more of it.
+
+**News_Bus** · on the radio · v5
+
+- The number nine bus is running eleven minutes late. The county describes this as an average.
+
+**News_Robot** · on the radio · v5
+
+- A local warehouse has named its employee of the month. For the third month in a row, it's the robot.
+
+**News_Goose** · on the radio · v5
+
+- One lane of the viaduct is closed because of a goose. It's expected to move when it's ready.
+
+**News_Rent** · on the radio · v5
+
+- Rents in Kilnside went up again this quarter. Tenants said they'd been expecting it.
+
+**News_TipLine** · on the radio · v5  
+*Only after the sheriff's flyer (Heat.Tipline.Posted). The news may say what the block has noticed, never what the player did.*
+
+- The sheriff's office reports a busy week for its tip line. Most of the calls were about parking.
+
+**News_Grid** · on the radio · v5
+
+- The power company says the grid is holding up well, considering.
+
+**News_GardenShow** · on the radio · v5
+
+- The Kilnside garden show opens on Saturday. Organizers are expecting tomatoes.
+
+**News_Dry** · on the radio · v5
+
+- No rain today. The forecast calls it a day.
+
+**News_Rain** · on the radio · v5
+
+- Rain today. Tomorrow, more rain, for a change.
+
+**News_Storm** · on the radio · v5  
+*The morning before an outage caused by a storm: the player's one warning.*
+
+- A storm is on its way. The power company asks everyone to put a candle where they can find it in the dark.
+
+**News_Outage** · on the radio · v5  
+*The first bulletin after Power.Restored.*
+
+- Power is back on in most of Kilnside. The company blames a squirrel. The squirrel couldn't be reached.
+
+### Buck Tarrant
+
+**News_Open** · on the radio · v5
+
+- It's the top of the hour, and it's already a bad one. I'm Buck Tarrant. Here's what they did NOW.
+
+**News_Close** · on the radio · v5
+
+- That's the news. I didn't make it up. I wish I HAD.
+
+**News_Bus** · on the radio · v5
+
+- The number nine is late. AGAIN. Eleven minutes! A man could retire at that bus stop. One of them HAS.
+
+**News_Robot** · on the radio · v5
+
+- Employee of the month at the warehouse? The ROBOT. Third time running! It doesn't even come to the lunch!
+
+**News_Goose** · on the radio · v5
+
+- ONE goose has shut down the viaduct. One! And nobody at the county has the nerve to TALK to it!
+
+**News_Rent** · on the radio · v5
+
+- Rents in Kilnside are UP again! You know what's coming DOWN? The CEILINGS!
+
+**News_TipLine** · on the radio · v5
+
+- The tip line is ringing off the wall, and what are you people calling about? PARKING!
+
+**News_Grid** · on the radio · v5
+
+- They say the grid is holding up well, CONSIDERING. Considering WHAT?
+
+**News_GardenShow** · on the radio · v5
+
+- The garden show's on Saturday, and they want you to PAY to look at a tomato. I HAVE a tomato!
+
+**News_Dry** · on the radio · v5
+
+- No rain today. Don't get comfortable. That's how they GET you.
+
+**News_Rain** · on the radio · v5
+
+- RAIN! They knew! They always know, and they tell you when you're already WET!
+
+**News_Storm** · on the radio · v5
+
+- BIG storm coming! Find your candles! Find them NOW, while you can still SEE them!
+
+**News_Outage** · on the radio · v5
+
+- The lights are back on, and who are they blaming? A SQUIRREL. It's always the little guy!
 
 ### Ash
 
-**Inspect_Mirror** · looking at something · v5
+**Inspect_Mirror** · looking at something · v5  
+*Never describe the character: the player made them.*
 
-- Eighteen. Looks twenty-five. Rent will do that.
 - You look like someone with a plan. Nice try, face.
+- The mirror has a crack in it. One of us was here first.
 
 **Inspect_Window** · looking at something · v5
 
@@ -4213,6 +5679,542 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 - One of these feels wrong. Too smooth. Too proud of itself.
 
+**Trouble_Hungry** · a thought, shown as a subtitle · v4  
+*Grow.Trouble.Hungry: the first time the sign can be seen on a plant.*
+
+- It's dropping its lowest leaves, one at a time, like it's paying bills.
+
+**Trouble_FeedBurn** · a thought, shown as a subtitle · v4  
+*Grow.Trouble.FeedBurn: the first time the sign can be seen on a plant.*
+
+- The tips of the leaves are curling. I fed it like it was a holiday.
+
+**Trouble_PhLockout** · a thought, shown as a subtitle · v4  
+*Grow.Trouble.PhLockout: the first time the sign can be seen on a plant.*
+
+- The new leaves are coming in twisted, like they'd rather not be here.
+
+**Trouble_HeatStress** · a thought, shown as a subtitle · v4  
+*Grow.Trouble.HeatStress: the first time the sign can be seen on a plant.*
+
+- The edges of the leaves are folding up. It's making little tacos.
+
+**Trouble_SpiderMites** · a thought, shown as a subtitle · v4  
+*Grow.Trouble.SpiderMites: the first time the sign can be seen on a plant.*
+
+- There's webbing on the leaves. Something's been working in here, and it isn't me.
+
+**Trouble_FungusGnats** · a thought, shown as a subtitle · v4  
+*Grow.Trouble.FungusGnats: the first time the sign can be seen on a plant.*
+
+- Tiny flies, all over the soil. They don't care about me at all. It's a relief and an insult.
+
+**Trouble_PowderyMildew** · a thought, shown as a subtitle · v4  
+*Grow.Trouble.PowderyMildew: the first time the sign can be seen on a plant.*
+
+- White patches on the leaves, like somebody's been baking in here. Nobody has ever baked in here.
+
+**Trouble_BudRot** · a thought, shown as a subtitle · v4  
+*Grow.Trouble.BudRot: the first time the sign can be seen on a plant.*
+
+- One of the buds is gray and soft in the middle. It smells like a basement.
+
+**Trouble_RootRot** · a thought, shown as a subtitle · v4  
+*Grow.Trouble.RootRot: the first time the sign can be seen on a plant.*
+
+- It's drooping, and the soil's soaking wet. It isn't thirsty. It's the other thing.
+
+**Journal_Hungry** · paper note · v4
+
+- Bottom leaves falling off = hungry. Fed it. Forgot to feed me.
+
+**Journal_FeedBurn** · paper note · v4
+
+- Tips curling = too much plant food. It's not the lamp. Plain water until it forgives me.
+
+**Journal_PhLockout** · paper note · v4
+
+- New leaves twisted = test the water first. Surrounded by food and starving. I've been to weddings like that.
+
+**Journal_HeatStress** · paper note · v4
+
+- Taco leaves = too hot. Moved the lamp, moved some air. Now I want tacos.
+
+**Journal_SpiderMites** · paper note · v4
+
+- Webs under the leaves = mites. Washed it. Washed it again. Itched all night.
+
+**Journal_FungusGnats** · paper note · v4
+
+- Little flies = soil's too wet on top. It wasn't the trash. Apologized to the trash.
+
+**Journal_PowderyMildew** · paper note · v4
+
+- White patches = mildew. Cut those leaves off. Fan on. Did not sneeze.
+
+**Journal_BudRot** · paper note · v4
+
+- Gray fuzz = cut it out and don't look back. I looked back.
+
+**Journal_RootRot** · paper note · v4
+
+- Limp + wet pot = drowning roots. Stop watering. Hid the watering can from myself.
+
+**Recovered** · a thought, shown as a subtitle · v4
+
+- It's standing up again. I've never been so proud of something that can't clap.
+- New leaves, and they look right. I didn't kill it. Somebody should make a card for that.
+- It's better. I'm not going to say I saved its life. I'm just going to think it.
+
+**JarOpened** · a thought, shown as a subtitle · v4
+
+- It smells less like a lawn and more like a plan.
+- Lid off, lid on. I have a routine now, and it's with glass.
+- A minute of fresh air, every day. It's better looked after than I am.
+
+**JarDamp** · a thought, shown as a subtitle · v4
+
+- The inside of the jar's all fogged up. It needs air, or it's going to need a trash can.
+
+**Topped** · a thought, shown as a subtitle · v4
+
+- I cut the top off a healthy plant. On purpose. With confidence.
+
+**Trained** · a thought, shown as a subtitle · v4  
+*Training: spreading the branches out so the light reaches all of them (#291).*
+
+- I bent the branches down and tied them. Now they all think they're the tallest.
+
+**Seeded** · looking at something · v4
+
+- There are seeds in the buds. Free seeds. The most expensive free seeds I've ever had.
+
+**Graded_Exotic** · a thought, shown as a subtitle · v4  
+*The harvest's grade, the first time each one comes up.*
+
+- Who grew this? I did. I checked.
+
+**Graded_Loud** · a thought, shown as a subtitle · v4
+
+- The jar's shut, and I can still tell what's in it.
+
+**Graded_Good** · a thought, shown as a subtitle · v4
+
+- It's good. Nobody's going to write a song about it, but somebody's going to pay for it.
+
+**Graded_Mids** · a thought, shown as a subtitle · v4
+
+- It's all right. That's the kindest thing I've got.
+
+**Graded_Shake** · a thought, shown as a subtitle · v4
+
+- It looks like something you'd sweep up. I did sweep some of it up.
+
+**SkillUp_PostHarvest** · a thought, shown as a subtitle · v4  
+*The skill went up a level.*
+
+- My hands knew what that bag weighed before the scale did.
+- I trimmed the whole thing and only looked at the clock twice.
+
+**SkillUp_Horticulture** · a thought, shown as a subtitle · v4
+
+- I looked at it and knew it was thirsty. Nobody told me. Well, it told me.
+- I used to water it on a schedule. Now I water it when it asks.
+
+**SkillUp_Engineering** · a thought, shown as a subtitle · v4  
+*Lenny is a retired bus mechanic.*
+
+- I put that up without losing a screw or blacking out the building.
+- I fixed it instead of buying another one. Somewhere, a bus mechanic is proud.
+
+**Journal_FirstPage** · paper note · v4  
+*The first page (#293). The journal is in Ash's handwriting and writes a line when something is learned.*
+
+- GROW JOURNAL. If found, this is about tomatoes.
+
+**Journal_Strain_ShortNotice** · paper note · v4
+
+- Short Notice. Small and quick. Flowers when it feels like it.
+
+**Journal_Strain_QuietNeighbor** · paper note · v4
+
+- Quiet Neighbor. Smells like a hike. Won't flower unless it gets a long, dark night, every night.
+
+**Journal_Strain_RentParty** · paper note · v4
+
+- Rent Party. Huge. You can smell it from the stairs. Gets sick if you look at it wrong.
+
+**Journal_Strain_Bagseed** · paper note · v4  
+*Male plants make no buds (#292).*
+
+- Bagseed. No two alike. About half turn out male. Check every one.
+
+**Journal_Topped** · paper note · v4
+
+- Cut the top off. It grew two. No hard feelings.
+
+**Journal_Trained** · paper note · v4
+
+- Tied the branches down flat. More light on more buds. It looks like it's surrendering.
+
+**Journal_Male** · paper note · v4
+
+- Little sacs and no hairs = male. Pull it before the pollen flies.
+
+**Journal_Seeded** · paper note · v4
+
+- Missed a male. Everything has seeds in it now.
+
+**Journal_CloneCut** · paper note · v4
+
+- Cut off a branch and stuck it in dirt. This is science.
+
+**Journal_CloneRooted** · paper note · v4
+
+- The cutting has roots. Same plant, same smell, one less packet to buy.
+
+**Journal_HarvestEarly** · paper note · v4
+
+- Cut it too soon. The hairs were still white. So was the rent notice.
+
+**Journal_HarvestPeak** · paper note · v4
+
+- Hairs mostly amber, frost everywhere. Cut it that day. Do exactly this again.
+
+**Journal_HarvestLate** · paper note · v4
+
+- Gave it one more day to get better. It got worse. There's a lesson there, and it isn't about plants.
+
+**Journal_Dried** · paper note · v4
+
+- Hung it slowly. Little stems snap. No lawn smell.
+
+**Journal_Cured** · paper note · v4
+
+- The jar was worth the wait. I'm as surprised as anybody.
+
+**Journal_JarDamp** · paper note · v4
+
+- Foggy glass = too damp. Lid off till it clears. Caught this one.
+
+**Journal_BadBatch** · paper note · v4
+
+- Mold in the jar, all of it. Next time, open the lid every day.
+
+**Journal_Recovered** · paper note · v4
+
+- It got better. Wrote down everything I did, in case it was me.
+
+**Inspect_SeedPacket_QuietNeighbor** · looking at something · v4
+
+- Quiet Neighbor. I've lived next to a lot of people, and never one of those.
+
+**Inspect_SeedPacket_RentParty** · looking at something · v4
+
+- Rent Party. Big, loud, and the whole floor finds out. It's right there in the name.
+
+**Inspect_SeedPacket_Bagseed** · looking at something · v4
+
+- Seeds from the bottom of somebody else's bag. No packet, no name, no promises.
+
+**Inspect_Lamp_SP100** · looking at something · v4
+
+- A new lamp. The old one's going to hear about this.
+
+**Inspect_GrowTent_2x4** · looking at something · v4
+
+- A tent, in an apartment, in a building. The plants are camping.
+
+**Inspect_Lamp_SP200** · looking at something · v4
+
+- It's the brightest thing in the building, me included.
+
+**Inspect_Timer_Outlet** · looking at something · v4
+
+- It turns the lamp off so I don't have to. It's the most reliable person I know.
+
+**Inspect_Meter_ThermoHygro** · looking at something · v4
+
+- Now I know exactly how uncomfortable the closet is.
+
+**Inspect_Kit_pH** · looking at something · v4
+
+- A few drops and it changes color. The color decides how my week goes.
+
+**Inspect_Filter_Water** · looking at something · v4
+
+- The plant gets filtered water. I drink from the tap.
+
+**Inspect_Loupe_60x** · looking at something · v4
+
+- Sixty times closer. Everything's frosty, and nothing in here is clean.
+
+**Inspect_Scale_Jeweler** · looking at something · v4
+
+- It reads to a hundredth of a gram. I could weigh a regret.
+
+**Inspect_DryingLine** · looking at something · v4
+
+- A clothesline for plants. Everything goes up wet and comes down worth more.
+
+**Inspect_Jars_Cure** · looking at something · v4
+
+- Six glass jars. I wish the rest of the apartment shut this well.
+
+**Inspect_Bags_Mylar_50** · looking at something · v4
+
+- Thick, shiny bags. Nothing gets out of these, not even a rumor.
+
+**Shift** · a thought, shown as a subtitle · v5  
+*Plays as the shift is skipped: one line, and it's four o'clock.*
+
+- Six hours of telling people their fern is dead. One of them already knew. They just wanted somebody to say it.
+- I moved every bag of soil from one side of the shop to the other. Denise says tomorrow I can move them back.
+- A man asked which lamp is best for tomatoes, and then he winked. I told him the tomatoes would know.
+- They gave me a paycheck, and it lists everything they took out of it. It's the most honest thing in my week.
+
+**Meal** · a thought, shown as a subtitle · v5
+
+- Noodles. Hot, salty, gone.
+- I ate something warm, sitting down. Somebody call my mother.
+- It's not green. The packet's green. That counts.
+
+**Hungry** · a thought, shown as a subtitle · v5
+
+- My stomach just made the noise Lenny's truck makes.
+- There's a hot plate, a pan and me. One of us should do something.
+
+**SmokeAlarm** · a thought, shown as a subtitle · v5
+
+- That's the noodles. That's the noodles, and now everybody on this floor knows it.
+
+**Street_Rain** · a thought, shown as a subtitle · v5
+
+- Rain on the window. The whole street goes quiet, except for one bus and one puddle.
+
+**Street_Storm** · a thought, shown as a subtitle · v5
+
+- That was close. The lamp blinked. So did I.
+
+**Street_Siren** · a thought, shown as a subtitle · v5  
+*Sirens never track heat (docs/audio/README.md), so this one is never about the player.*
+
+- A siren, a long way off, going somewhere else. I counted until it was gone.
+
+**Street_Night** · a thought, shown as a subtitle · v5
+
+- One lit window across the street. I wonder what they're up to. They're probably wondering too.
+
+**Street_Bus** · a thought, shown as a subtitle · v5
+
+- The number nine, eleven minutes late. You could set a clock by how wrong it is.
+
+**Street_Morning** · a thought, shown as a subtitle · v5
+
+- Somebody's walking a dog the size of a couch. Mr. Pruitt's wouldn't stand for it.
+
+**Footsteps_Below** · a thought, shown as a subtitle · v5  
+*Footsteps by floor (idea #283): the sound says where, and this only says it out loud the first time.*
+
+- Somebody's on the stairs. A couple of floors down. Taking their time.
+
+**Footsteps_ThisFloor** · a thought, shown as a subtitle · v5
+
+- That's this floor. That's right outside. Keep walking. Please keep walking.
+
+**Footsteps_Leaving** · a thought, shown as a subtitle · v5
+
+- They're going back down. Okay. I can breathe like a normal person.
+
+**Inspect_MirrorChanged** · looking at something · v5  
+*After changing something about the character in the mirror (idea #282).*
+
+- Better. Or different. The mirror isn't saying.
+
+**Inspect_GhostDrawing** · looking at something · v5  
+*The things people leave in the room, each fired as Room.Gift.&lt;name> by the scene that brings it.*
+
+- A ghost in a closet, in green crayon. It's holding a lamp. He's not that far off.
+
+**Inspect_VendingLabel** · looking at something · v5
+
+- B4, off the old vending machine. It was always empty. It was always worth a try.
+
+**Inspect_Wrench** · looking at something · v5  
+*Lenny's (Lenny\_Wrench).*
+
+- A half-inch wrench, worn smooth. It belongs to a man who'd sell it, so it lives here.
+
+**Inspect_BusPhoto** · looking at something · v5
+
+- Eleven people and a bus. One of them has a lot of hair and a wrench. He looks like nothing's ever gone wrong.
+
+**Inspect_Folder** · looking at something · v5
+
+- A folder marked 4B, with nothing in it. From Nadia, that's practically a hug.
+
+**Inspect_IndexCard** · looking at something · v5
+
+- Nadia's rules for coming here, crossed out one at a time. The last one says DON'T GET ATTACHED. That's her pen.
+
+**Inspect_TobesClock** · looking at something · v5
+
+- It's a clock. It has the right time. That's all I know about it.
+- I turned it to face the wall. Now it's the wall's problem.
+
+**Inspect_MitchCard** · looking at something · v5
+
+- MITCH. WAREHOUSE MANAGER. No company. No address. The ink's so new it smudged.
+
+**Inspect_Tin** · looking at something · v5
+
+- Doreen's old mail tin. The lid shuts without a sound. She knew exactly what she was giving me.
+
+**Inspect_Tomato** · looking at something · v5
+
+- A real tomato plant. It's legal, it's in the window, and it's doing better than the other one.
+
+**Inspect_NameTag** · looking at something · v5
+
+- HELLO, MY NAME IS {PlayerName}. It's the first thing with my name on it that isn't a bill.
+
+**Inspect_Fridge** · looking at something · v5
+
+- Groceries. Look at me. I'm a household.
+
+**Inspect_FridgeEmpty** · looking at something · v5
+
+- A light, a shelf and half a lemon. I've never bought a lemon.
+
+**Inspect_FrontDoor** · looking at something · v5
+
+- One door, one chain, one peephole. It's doing the work of a whole lobby.
+
+**Inspect_ChainLock** · looking at something · v5
+
+- The chain gives me about four inches of the outside world. Most days that's plenty.
+
+**Inspect_Sink** · looking at something · v5
+
+- It squeaks, then it coughs, then it's water.
+
+**Inspect_Outlet** · looking at something · v5
+
+- One outlet, four plugs and a prayer.
+
+**Inspect_SmokeAlarm** · looking at something · v5
+
+- It blinks once a minute. It's the only thing in here that checks on me.
+
+**Inspect_Table** · looking at something · v5
+
+- It wobbles. There's a folded napkin under one leg that was here before me.
+
+**Inspect_Ceiling** · looking at something · v5
+
+- There's a water stain up there in the shape of the state I'm in.
+
+**Inspect_Candle** · looking at something · v5
+
+- Candles and a lighter. Plumber's idea of a power company.
+
+**Inspect_Flashlight** · looking at something · v5
+
+- It works if you hit it. That's true of most things in here.
+
+**Inspect_PosterBand** · looking at something · v5  
+*Posters and clutter (#28). Every band, place and slogan is invented.*
+
+- THE LATE FEES. LIVE. ONE NIGHT ONLY. It was a Tuesday.
+
+**Inspect_PosterTravel** · looking at something · v5
+
+- VISIT CALDER. IT'S RIGHT THERE. You can see it from the window.
+
+**Inspect_PosterCat** · looking at something · v5
+
+- A cat on a branch, over the words YOU'VE GOT THIS. The cat doesn't look sure.
+
+**Inspect_PosterBusMap** · looking at something · v5
+
+- Every bus in Corvale on one map. Lenny could tell me which of these are lies.
+
+**Inspect_Rug** · looking at something · v5  
+*Fixing up the studio (#260).*
+
+- A rug. The floor's softer, and I can't see the loose board anymore. Two birds.
+
+**Inspect_Chair** · looking at something · v5
+
+- Somewhere to sit that isn't the mattress. I've gone up in the world by about a foot and a half.
+
+**Inspect_Shelf** · looking at something · v5
+
+- It's level. I checked it with a marble, and then with a better marble.
+
+**Inspect_StringLights** · looking at something · v5
+
+- Little lights around the window. It looks like somebody lives here on purpose.
+
+**Inspect_FreshPaint** · looking at something · v5
+
+- Two coats. The stain's still under there. We both know it.
+
+**Inspect_Mattress_Home** · looking at something · v5  
+*Once Room.Feels.Home is set, this replaces the plain line.*
+
+- My mattress. My stain. I've decided it looks like a rabbit.
+
+**Inspect_Window_Home** · looking at something · v5
+
+- Corvale. Four floors down, the bus is late. I'd miss this. That's new.
+
+**Inspect_Mirror_Home** · looking at something · v5
+
+- Oh, it's you. You live here.
+
+**Inspect_Closet_Home** · looking at something · v5
+
+- My closet. The old notice is still taped up in there. I leave it, so I remember to pay.
+
+**Inspect_Radio_Home** · looking at something · v5
+
+- Two stations. I've picked the calm one. I'm angry enough.
+
+**Inspect_CashJar_Home** · looking at something · v5
+
+- My jar. It still smells like pickles. By {RentDay}, so does the rent.
+
+**Inspect_Calendar_Home** · looking at something · v5
+
+- There's some of my handwriting on it now. The red circles look less lonely.
+
+**Inspect_Clock_Home** · looking at something · v5
+
+- Four minutes fast. I've stopped fixing it. I like being early somewhere.
+
+**Inspect_HotPlate_Home** · looking at something · v5
+
+- My kitchen. It's one burner and a lot of confidence.
+
+**Inspect_Peephole_Home** · looking at something · v5
+
+- My hallway. The light by 4C flickers. I'd notice if it stopped.
+
+**Inspect_FrontDoor_Home** · looking at something · v5
+
+- My door. I know every sound it makes, and most of the people who make them.
+
+**StickyNote** · paper note · v5  
+*Sticky notes in Ash's handwriting (#285), for the wall by the door.*
+
+- CLOSET. FAN. CHAIN. THEN THE DOOR.
+- WATER THE PLANT. THEN YOURSELF.
+- {RentDay} IS RENT. {RentDay} IS ALWAYS RENT.
+- CALL MOM
+- CALL MOM (SERIOUSLY)
+- THEY'RE TOMATOES. THEY HAVE ALWAYS BEEN TOMATOES.
+
 ### 
 
 **Goal** · goal list · v3  
@@ -4421,6 +6423,18 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 - You fell asleep on the floor. The mattress was right there.
 
+**Goal** · goal list · v4
+
+- Make the next harvest better than the last
+- Cure a whole jar without spoiling it
+- Grow a second strain
+
+**Goal** · goal list · v5
+
+- Hang something on the wall
+- Cook a meal without telling the whole floor
+- Pick up when Mom calls
+
 **Calendar_Rent** · on-screen prompt · v3  
 *The calendar (#303): one short line per marked day. Rent day comes from DT\_Bills, harvest day from the plant, paydays from DT\_Customers, visits from accepted orders.*
 
@@ -4471,6 +6485,136 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 - Somebody paid you back. Mark the date.
 
+**Summary_Trouble_Hungry** · end-of-day summary · v4
+
+- The plant is dropping its lowest leaves. Somebody skipped its dinner.
+
+**Summary_Trouble_FeedBurn** · end-of-day summary · v4
+
+- The leaf tips are curling. That was a second helping it didn't want.
+
+**Summary_Trouble_PhLockout** · end-of-day summary · v4
+
+- The new leaves are twisted. There's plenty of food in that pot, and the plant can't reach any of it.
+
+**Summary_Trouble_HeatStress** · end-of-day summary · v4
+
+- The leaves folded up like tacos. It's too hot in there for anybody.
+
+**Summary_Trouble_SpiderMites** · end-of-day summary · v4
+
+- Something small has moved in on the plant. It came quickly, and it brought family.
+
+**Summary_Trouble_FungusGnats** · end-of-day summary · v4
+
+- There are tiny flies over the pot. They came for the wet soil and stayed for the company.
+
+**Summary_Trouble_PowderyMildew** · end-of-day summary · v4
+
+- There's white powder on the leaves. It isn't flour, and it isn't finished.
+
+**Summary_Trouble_BudRot** · end-of-day summary · v4
+
+- One bud has gone gray and soft. The ones touching it are fine. So far.
+
+**Summary_Trouble_RootRot** · end-of-day summary · v4
+
+- The plant's gone limp in a wet pot. Down where nobody looks, the roots are giving up.
+
+**Summary_Recovered** · end-of-day summary · v4
+
+- The plant got better. You did that. Nobody else was even looking.
+
+**Summary_JarDamp** · end-of-day summary · v4
+
+- One of the jars is foggy on the inside. Leave the lid off tonight, or throw it out later.
+
+**Summary_Drying** · end-of-day summary · v4
+
+- The harvest is hanging up. It's worth less today than it will be. Try not to stare at it.
+
+**Summary_Cured** · end-of-day summary · v4
+
+- The jars are ready. Some time in the dark, doing nothing, and they came out better. Some of us could learn from that.
+
+**Summary_HarvestEarly** · end-of-day summary · v4
+
+- You cut it early. It'll sell. It won't be anybody's favorite.
+
+**Summary_HarvestPeak** · end-of-day summary · v4
+
+- You cut it on the right day. The plant did the hard part. You were watching.
+
+**Summary_HarvestLate** · end-of-day summary · v4
+
+- You waited too long to cut it. It's sleepy now, and soon your customers will be too.
+
+**Summary_BetterHarvest** · end-of-day summary · v4
+
+- This harvest beat the last one. Write down what you did, before you decide it was luck.
+
+**Summary_WorseHarvest** · end-of-day summary · v4
+
+- The last harvest was better. Somewhere in that journal is the reason.
+
+**Summary_MaleSeen** · end-of-day summary · v4
+
+- One of the plants is male. He won't earn you a cent, and he'll cost you the others.
+
+**Summary_Seeded** · end-of-day summary · v4
+
+- The buds are full of seeds. Somebody met somebody.
+
+**Summary_CloneRooted** · end-of-day summary · v4
+
+- The cutting took. You own two of the same plant and one less reason to call Plumber.
+
+**Summary_DeliverySeesGrow** · end-of-day summary · v4
+
+- A man saw your closet for nine seconds. He'll describe it as a minute.
+
+**Summary_Shift** · end-of-day summary · v5
+
+- Six hours at the garden store. It's the only money in the jar with a receipt.
+
+**Summary_ShiftMissed** · end-of-day summary · v5
+
+- You had a shift today. The ferns had to hear it from Denise.
+
+**Summary_SmokeAlarm** · end-of-day summary · v5
+
+- You burned dinner. The whole floor came out to look at your door. Dinner was not the problem.
+
+**Summary_Outage** · end-of-day summary · v5
+
+- The power went out. For one evening, the whole building used exactly as much as you should.
+
+**Summary_CookedMeal** · end-of-day summary · v5
+
+- You cooked something and ate it. Mom would like this in writing.
+
+**Summary_Gift** · end-of-day summary · v5
+
+- Somebody left something in 4B that they didn't have to.
+
+**Summary_MomMissed** · end-of-day summary · v5
+
+- Mom called. It rang six times.
+
+**WhoYouAre** · on-screen prompt · v5  
+*The top of the card where a player makes their character. In solo and co-op each player gets their own.*
+
+- Who's moving into 4B?
+
+**WhoYouAreLater** · on-screen prompt · v5
+
+- You can change any of this later, in the mirror.
+
+**PlayerNameRefused** · on-screen prompt · v5  
+*The name is empty, too long or blocked.*
+
+- That won't fit on the mailbox. Try another.
+
 ## Words the game fills in
 
 - **{Amount}** How much the customer wants, as a bag count or weight. *From: the order.*
@@ -4486,13 +6630,14 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 - **{GraceDay}** The last day late rent is accepted. *From: DT_Bills.*
 - **{InspectionDay}** The day of the building inspection. *From: the event that announces it.*
 - **{LateFee}** Pruitt's late fee. *From: DT_Bills.*
+- **{LessonPrice}** What Denise charges for a lesson over the phone. *From: LessonCostUSD in DT_Contacts (version 4).*
 - **{MemoryMinutes}** How many minutes the regular stood outside the last time they were kept waiting. *From: the detail of the memory the line is about (version 3).*
 - **{MemoryWeight}** What the bag a regular still remembers weighed. *From: the detail of the memory the line is about (version 3).*
 - **{MiddlePrice}** Halfway between the player's price and the customer's offer. *From: the haggle.*
 - **{OfferPrice}** The customer's counter-offer. *From: the customer's row in DT_Customers.*
 - **{Owed}** What a regular owes for bags on the book. *From: the regulars' credit (version 3).*
 - **{PackageFee}** What Plumber pays for holding the box. *From: DT_GameRules.*
-- **{PlayerName}** The player character's name: Ash unless the player picks another. *From: Character creation (stage 3); Ash until then.*
+- **{PlayerName}** The player character's name: Ash unless the player picks another. *From: The character card (version 5); Ash until then.*
 - **{PowerCharge}** What Pruitt adds to rent for the electric bill. *From: DT_Bills.*
 - **{PowerIncrease}** How much the electric bill went up, as a percent. *From: DT_Bills.*
 - **{Price}** The player's asking price for this order. *From: the price set on the phone.*

@@ -13,7 +13,7 @@
 
 *Knock knock knock.* "Sheriff's office. Got a minute?"
 
-You have thirty seconds, and the room is a mess. Three bags on the table, the scale, the trim tray, the cash jar, and the plant in the closet. The floorboard spot holds about two liters: the bags and the cash fit, the scale doesn't. The cereal box takes the scale. The trim tray goes under the mattress, which is the first place anyone looks. The plant can't go anywhere in thirty seconds, so you shut the closet and hope.
+You have thirty seconds, and the room is a mess. Three bags on the table, the scale, the trim tray, the cash jar, and the plant in the closet. The floorboard spot holds four liters, so the bags and the cash go in there. The cereal box takes the scale. The trim tray goes under the mattress, which is the first place anyone looks. The plant can't go anywhere in thirty seconds, so you shut the closet and hope.
 
 You open the door on the chain. Deputy Coombs, the tired one. He looks past you into the room. If he sees nothing and smells nothing, he leaves you a card. If the room smells, he asks if he can come in. Say no and he leaves, but he writes it down. Say yes and he takes a look around: the closet first, then the mattress, then the shelf. He's tired, so he doesn't bother with the cereal box or the floor.
 
@@ -30,13 +30,13 @@ Afterwards the day summary shows his path: closet, mattress, shelf. Next time yo
 | Under the mattress | 10 L | 0.3 | 0.1 | 8 | 8 |
 | Closet shelf | 20 L | 0.1 | 0.3 | 6 | 9 |
 | Cereal box | 1 L | 0.5 | 0.2 | 5 | 5 |
-| Floorboard (#116) | 2 L | 0.85 | 0.6 | 20 | 3 |
+| Floorboard (#116) | 4 L | 0.7 built perfectly, less if rushed | 0.3 | 20 | 3 |
 
 *Concealment* is the chance a searcher misses what's inside when they do check that spot. *Obviousness* sets the order searchers go in. The numbers are starting picks for tuning week.
 
 **Thirty seconds.** Every move costs time: picking up a small item and putting it in a spot takes 2 to 3 seconds, opening and closing the floorboard 7, and moving the potted plant 8 or more, so it almost never moves. Practice makes you faster (the panic drill, 271 in the 500-idea list), up to a limit.
 
-**Cash takes space.** A banknote is about 1.1 cm³, so $1,000 in twenties is about 60 ml and fits anywhere, while $20,000 in twenties is over a liter. That is the economy design's rule from the player's side: the jar is fine in week one, and the floorboard is full by week three.
+**Cash takes space.** A banknote is about 1.1 cm³, so $1,000 in twenties is about 60 ml and fits anywhere, while $20,000 in twenties is over a liter. That is the economy design's rule from the player's side: the jar is fine in week one, and the floorboard fills up once there are pounds to hide. It has room for about 14 ounces, or $66,000 in twenties.
 
 **Three kinds of visit:**
 
@@ -66,7 +66,7 @@ Afterwards the day summary shows his path: closet, mattress, shelf. Next time yo
 - **The grapevine (M3):** what the tip said shapes the search.
 - **Smell (M2):** room smell stretches the search and points it at leaky spots.
 - **Economy:** cash found is seized (#38), so where you keep it matters as the jar fills.
-- **Crafting:** hiding spots you build (272 in the 500-idea list) get their size, concealment and smell seal from how they were made. The crafting thread has this.
+- **Crafting:** hiding spots you build (272 in the 500-idea list) are a recipe, and a careful build hides better. The floorboard's numbers are in `DT_Equipment` and `DT_StashRules`, and [its model is built](../../Plugins/FeloniousSim/README.md#how-the-stash-works-in-short), switched off until version 2.
 - **Story:** Deputy Coombs's lines, the inspection notice (#300) as a planned search you can prepare for, and the warning ending (#274).
 
 ## Data it needs
@@ -91,6 +91,6 @@ Afterwards the day summary shows his path: closet, mattress, shelf. Next time yo
 ## Risks
 
 - **Feels like a dice roll.** That's why the order is learnable, the budget is shown through how long the officer stays, and the recap shows everything. Losing should teach you something.
-- **Too easy once learned.** Officers vary by temperament, a tip changes what they look for, and the floorboard fills up as cash piles up, so the best spot doesn't stay big enough.
+- **Too easy once learned.** Officers vary by temperament, a tip changes what they look for, and the floorboard fills up as product piles up, so the best spot doesn't stay big enough.
 
 **Content rules:** spots are ordinary household places with abstract numbers, and searches work the way news reports describe them. Nothing here teaches a real hiding technique (rule 10).

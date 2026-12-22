@@ -77,6 +77,8 @@ The story tables in [Data/Story](../../Data/Story/README.md) give every line a *
 | `Summary` | The money line and the plant line on the end-of-day summary (screen 8) | 1 |
 | `Ending` | The end card, one row after another (screen 12) | 1 |
 | `Voicemail` | The phone's voicemail page, with a transcript (V3.1) | 3 |
+| `Call` | A live phone call: a caption with the speaker's name while the phone is off the table, and choices as at the door (screen 6). The room stays playable | 5 |
+| `Radio` | A caption with the newsreader's name while the radio is on and you're near it. It gives way to anybody at the door or on the phone | 5 |
 | `Goal` | The phone's goals page (V3.1) | 3 |
 | `Inspect` | A caption with no speaker's name, in Ash's own words, the first time you pick something up or work it ([item lines](screen-text.md#item-lines)). Looking closely at things in the room comes in version 5 | 1 |
 | `Thought` | A caption in italics, Ash's own words | 2 |
