@@ -144,7 +144,7 @@ While the naming box or the trimming is open, every other action is refused with
 | `phone` | `lit` means an unread text that nobody has picked the phone up for. An entry's `order` card keeps its last `status` after the order ends: `Declined`, `Missed`, `Sold`, `WalkedAway`, `GaveUp` or `SentAway`. Its `bagPriceCents` is what that bag costs at your price now while the order is open, and what was paid once it is sold. Threads are newest first; entries are oldest first. |
 | `door` | Through a shut door there is only the knock. `caller` is filled in while the door is open and somebody is there: `{ "customer", "order", "package", "status", "firstVisit", "bagPriceCents", "askCents", "offerCents", "middleCents" }`, the last three only while haggling. `behind` counts who waits in the hallway behind them. |
 | `mattress` | `prompt` is `SleepUntilMorning` before night and `Sleep` after. `lit` is the beam of light that says nothing is left to do. `coming` is the next accepted order still to arrive, `{ "customer", "visitMinute" }`. |
-| `can` | For each action, an empty text when it would work now, or the reason it wouldn't, for greyed prompts. |
+| `can` | For each action, an empty text when it would work now, or the reason it wouldn't, for greyed prompts. `weigh` is about walking up to the scale, so buds on the pan or on any tray on the table are enough. `add` can still be refused there. |
 | `summary` | Filled in the `summary` phase: `{ "day", "weekday", "passedOut", "moneyLine", "plantLine", "moneyInCents", "moneyOutCents", "cashCents", "bagsSold", "gramsSold", "bagsOnTable", "gramsOnTrays", "ordersTexted", "customersLost", "rentCents", "daysUntilRent", "rentWeekday", "saved" }`. The two lines are [lines](#lines). `plantLine` is null on a day the plant is fine, and `moneyLine` is null when the plant line has already said it all. |
 | `ending` | Filled in the `evicted` phase: `{ "line", "day" }`. |
 | `saves` | Counts the save actions written so far. When it changes, there is a newer `save`. |
@@ -245,8 +245,8 @@ core.logs()                      // every sitting kept on this device: { id, tes
 core.report(ids)                 // a promise of the replay report's text, for these ids or for all of them
 core.steps(id)                   // a promise of one sitting as steps, for openWalk() in walk.js (Tools/playtest/walk)
 core.exportLog(id)               // one sitting's log for Tools/replay-session.sh, under the numbers it changed
-core.exportSave()                // the save as text, to move a game by hand
-core.importSave(text)            // a reply
+core.exportSave()                // the save as text, to move a game by hand. Before a game is on, the one Continue opens
+core.importSave(text)            // a reply. Spaces and line breaks in the text don't matter
 core.sliders                     // the numbers a run can change: { name, title, means, table, row, column, stops, game, text(value) }
 core.numbers()                   // what this run changed, such as { Rent: 200 }
 core.savedNumbers()              // the same for the run that Continue opens

@@ -307,8 +307,13 @@ export async function loadCore({ engine: wanted = '' } = {}) {
       const entry = this.logs().find((one) => one.id === id && one.text);
       return entry ? JSON.parse(await replay(['--steps'], [{ ...entry, text: this.exportLog(id), file: '/sitting.log' }])) : null;
     },
-    exportSave: () => numbers.join(ask('save').save, playing),
-    importSave: (text) => open(String(text).trim()),
+    // The game that is on, or before one is, the one Continue opens.
+    exportSave() {
+      const { save } = ask('save');
+      return save ? numbers.join(save, playing) : storage.get('save') ?? '';
+    },
+    // A message app may have broken a long save into lines. None of it is part of the save.
+    importSave: (text) => open(String(text).replace(/\s+/g, '')),
 
     // ---- Other numbers
     sliders, // { name, title, means, table, row, column, stops, game, text(value) }

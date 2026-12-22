@@ -324,7 +324,7 @@ version = 2
 design = ["Plugins/FeloniousSim/README.md#how-the-stash-works-in-short", "private:crafting"]
 numbers = ["Data/Crafting/DT_StashRules.csv"]
 code = ["Storage"]
-tests = ["StashModelTests.cpp"]
+tests = ["StashModelTests.cpp", "WholeGameTests.cpp"]
 art = ["SourceArt/Environment/Studio/SW_Floorboard_Pry_01.wav"]
 
 [[system]]
@@ -388,7 +388,7 @@ version = 3
 design = ["Plugins/FeloniousSim/README.md#how-cash-bricks-work-in-short", "private:crafting"]
 numbers = ["Data/Economy/DT_CashRules.csv"]
 code = ["Economy"]
-tests = ["CashBricksTests.cpp"]
+tests = ["CashBricksTests.cpp", "WholeGameTests.cpp"]
 art = ["SourceArt/Economy/SW_CashBrick_Band_01.wav"]
 
 [[system]]
@@ -419,7 +419,7 @@ version = 4
 design = ["docs/proposals/grow-problems.md", "Plugins/FeloniousSim/README.md#what-goes-wrong-with-a-grow-in-short-demo-version-4", "private:growing"]
 numbers = ["Data/Growing/DT_GrowRoomRules.csv", "Data/Growing/DT_GrowProblems.csv", "Data/Growing/DT_GrowRemedies.csv"]
 code = ["Growing"]
-tests = ["GrowRoomTests.cpp", "GrowRoomSaveTests.cpp"]
+tests = ["GrowRoomTests.cpp", "GrowRoomSaveTests.cpp", "WholeGameTests.cpp"]
 art = ["SourceArt/Growing/SW_LeafSpray_01.wav"]
 
 [[system]]
@@ -449,8 +449,18 @@ version = 5
 design = ["Plugins/FeloniousSim/README.md#how-gear-wears-out-in-short", "private:crafting"]
 numbers = ["Data/Growing/DT_GearWear.csv"]
 code = ["Gear"]
-tests = ["GearModelTests.cpp", "HomemadeGearTests.cpp", "ScaleDriftTests.cpp"]
+tests = ["GearModelTests.cpp", "HomemadeGearTests.cpp", "ScaleDriftTests.cpp", "WholeGameTests.cpp"]
 art = ["SourceArt/Growing/SW_Repair_PryOpen.wav"]
+
+[[system]]
+name = "The radio"
+about = "Two news stations that talk about what your block noticed, without ever knowing it was you."
+stage = "3"
+version = 5
+design = ["docs/audio/radio.md"]
+numbers = ["Data/Radio", "Tools/radio.py"]
+content = ["docs/story/radio-script.md"]
+coming = ["code", "art"]
 
 [[system]]
 name = "Hours, nerve and cover stories"
@@ -479,9 +489,9 @@ coming = ["code"]
 
 [[system]]
 name = "The town past the Halcyon"
-about = "Corvale: six districts that open a slice at a time, with places to rent, buy and avoid."
+about = "Corvale: six districts that open a slice at a time, with places to rent, buy and avoid, and something to read on every wall."
 stage = "3"
-design = ["docs/world/README.md"]
+design = ["docs/world/README.md", "docs/world/town-guide.md"]
 numbers = ["Data/World"]
 content = ["docs/world/corvale-map.svg"]
 coming = ["art"]
