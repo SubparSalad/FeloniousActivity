@@ -250,6 +250,10 @@ Nothing is held up by these: the designs already follow the suggested answers. T
   - N5 The visit as text first, and a scene only if there's time?
   - N6 Late opening costs a wage for each extra hour, from Update 2 (#96)?
   - N7 New machines at $750 instead of $1,500?
+- [Where players gather, and how to run that place](marketing/community.md#decisions-for-you)
+  - C1 A Discord at all?
+  - C2 Adults only, with Discord's own switch?
+  - C3 Who helps you look after it?
 
 ### Ideas to keep or cut, any time
 
