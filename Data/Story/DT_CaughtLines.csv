@@ -94,12 +94,14 @@ Defender_Ruling_PhoneSeized_01,Defender,Ruling_PhoneSeized,Call,"The phone: most
 Defender_Ruling_NotArgued_01,Defender,Ruling_NotArgued,Call,"I had the other one ready, too. She gives me so many minutes, so I took the best ones in. I'm sorry. It was good work.",Stage2,Smallest,"Worked, but there was only time to argue the best ones."
 Defender_Ruling_PaperworkGap_01,Defender,Ruling_PaperworkGap,Call,"And a free one! Two times on one bag, and they don't match. It's out. I love a clock.",Stage2,Smallest,"Thrown out for a break in the chain of custody, worked on or not."
 Defender_Ruling_Stands_01,Defender,Ruling_Stands,Call,The rest stands as it was. It's better you hear that from me than from the folder.,Stage2,Smallest,"Everything nobody worked on, and everything with no weak spot, said once for all of them."
+Defender_Ruling_AllStands_01,Defender,Ruling_AllStands,Call,"Nothing's moved. It all stands, just as it was. It's better you hear that from me than from the folder.",Stage2,Smallest,"In place of Ruling_Stands, when nothing in the file changed."
 HiredLawyer_Ruling_Cut_01,HiredLawyer,Ruling_Cut,Call,"That one's been cut down. She read it, she sighed, and she cut it. I live for the sigh.",Stage2,Full,
 HiredLawyer_Ruling_Cut_02,HiredLawyer,Ruling_Cut,Call,"Cut down, and handsomely. Whatever you did this week, you did it properly.",Stage2,Full,
 HiredLawyer_Ruling_Out_01,HiredLawyer,Ruling_Out,Call,That one's out altogether. I'm looking at the space where it was.,Stage2,Full,
 HiredLawyer_Ruling_NotArgued_01,HiredLawyer,Ruling_NotArgued,Call,One of yours I kept in my pocket. One doesn't show a judge everything. She starts to look for the pattern.,Stage2,Full,
 HiredLawyer_Ruling_PaperworkGap_01,HiredLawyer,Ruling_PaperworkGap,Call,And one came free: a time on a bag that no clock could agree with. No charge for that. Well. Some charge.,Stage2,Full,
 HiredLawyer_Ruling_Stands_01,HiredLawyer,Ruling_Stands,Call,The rest stands. I won't dress it up. I've dressed up everything else.,Stage2,Full,
+HiredLawyer_Ruling_AllStands_01,HiredLawyer,Ruling_AllStands,Call,"It all stands, I'm afraid. She read every word and moved nothing. We still have the morning itself.",Stage2,Full,
 Player_DayWork_01,Player,DayWork,Thought,I carry a couch up five floors for a couple who are breaking up. On the fifth floor they decide not to. I carry it back in.,Stage2,Full,"Day work: one each time, never the same one twice running."
 Player_DayWork_02,Player,DayWork,Thought,I hand out flyers dressed as a tooth. A child salutes me. I salute back. We both mean it.,Stage2,Full,
 Player_DayWork_03,Player,DayWork,Thought,"I stock shelves until the cans all face the same way. For about a minute, everything in the world is where it goes.",Stage2,Full,
@@ -118,15 +120,15 @@ Bondsman_BondCall_04,Bondsman,BondCall,Call,Did I interrupt something? I always 
 Bondsman_BondCall_05,Bondsman,BondCall,Call,"You sound like you're standing in a doorway. Go on, finish up with them. I never heard a thing.",Stage2,Smallest,
 Bondsman_BondCall_06,Bondsman,BondCall,Call,Eat something with a color in it. That isn't in the contract. I just say it.,Stage2,Smallest,
 Bondsman_BondCall_07,Bondsman,BondCall,Call,Still in town? Still in town. Good. I'd miss this.,Stage2,Smallest,
-Bondsman_BondMissed_01,Bondsman,BondMissed,Text,"You didn't pick up, sweetheart. I'm not worried. Worried costs extra. Call me back.",Stage2,Smallest,
-Bondsman_BondMissed_02,Bondsman,BondMissed,Text,Four rings and no you. I'm writing it down in pencil. Next time it's pen.,Stage2,Smallest,
+Bondsman_BondMissed_01,Bondsman,BondMissed,Text,"Four rings and no you, sweetheart. I'm writing it down in pencil. Next time it's pen.",Stage2,Smallest,
+Bondsman_BondMissedAgain_01,Bondsman,BondMissedAgain,Text,"You didn't pick up, sweetheart. I'm sorry. This one's in pen.",Stage2,Smallest,"The second miss and every one after it, with the strike."
 Deputy_VisitKnock_01,Deputy,VisitKnock,Door,"It's Coombs, 4B. It's one of my evenings.",Stage2,Smallest,Supervised release: he's coming in either way. The thirty seconds start here.
 Deputy_VisitKnock_02,Deputy,VisitKnock,Door,"Same knock as before, 4B. Only this time I come in at the end of it.",Stage2,Smallest,
 Deputy_VisitKnock_03,Deputy,VisitKnock,Door,"Sheriff's office. I'm going to count the stairs again, from the bottom. Then I'm coming in.",Stage2,Smallest,
 Deputy_VisitClean_01,Deputy,VisitClean,Door,"A kettle, a bed and that file on the table. You're doing the reading. Good.",Stage2,Smallest,
 Deputy_VisitClean_02,Deputy,VisitClean,Door,"I sign here to say I looked. I looked. Good night, 4B.",Stage2,Smallest,
 Deputy_VisitClean_03,Deputy,VisitClean,Door,That's the tidiest closet in the building. I've seen a few now. I don't say it to everybody.,Stage2,Smallest,
-Kai_MailFrom_01,Kai,MailFrom,Note,it's a LETTER. i bought a stamp. did you know they're just out there. ok so your plant is good and i'm good and that's all my news,Stage2,Full,"Mail call in county: a note from whoever the player's one call was to, two days old."
+Kai_MailFrom_01,Kai,MailFrom,Note,it's a LETTER. i bought a stamp. did you know they're just out there. ok so your door is still there and i'm good and that's all my news,Stage2,Full,"Mail call in county: a note from whoever the player's one call was to, two days old."
 Lenny_MailFrom_01,Lenny,MailFrom,Note,"There's been a new chair at the bus stop. It isn't very comfortable, but I thought you'd like to know something changed - Lenny",Stage2,Full,
 Nadia_MailFrom_01,Nadia,MailFrom,Note,"They read these. So: the weather has been mild. I hope you are asking questions. Sincerely, N.",Stage2,Full,
 Pruitt_MailFrom_01,Pruitt,MailFrom,Note,THE RENT IS NOT LATE YET. THIS IS A LETTER BECAUSE THEY WOULD NOT LET ME CALL. THE DOG CHOSE THE STAMP. -MGMT,Stage2,Full,

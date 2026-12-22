@@ -35,7 +35,7 @@ Three things keep it from being a punishment screen:
 | **Day 8** | A bench outside a courtroom, and whoever came | Sign, plead, or make them prove it |
 | **After** | A sentence of a few game days, or none. Then the bus, which is on time for once | How to start again |
 
-Between the fixed days are the appointments, a few surprises that turn up in any order, and the rules as they come up. Someone who waits in county skips the visits, and gets the same rulings and the same bench.
+Between the fixed days are the appointments, a few surprises that turn up in any order, and the rules as they come up. Someone who waits in county skips the visits, and gets the same offer, the same rulings and the same bench, with the small moments of county jail in between. A second arrest is shorter, and people remember the first.
 
 ## Who's new
 
@@ -61,7 +61,8 @@ And bit parts: the night desk, the wrong number, Murray who lends soup, somebody
 | If | Then |
 | --- | --- |
 | Doreen is a friend | She sees to the lock, brings her notes, and tells the investigator about people instead of dates. She may say that one of the calls was hers. She brings a cushion to court |
-| Doreen isn't | The notes stay in the notebook. But give her the key on the last night, and she starts a nicer page |
+| Doreen isn't | The notes stay in the notebook. But give her the key on the last night and she starts a nicer page, and on another arrest she's a friend |
+| You never got to know her | She introduces herself. She already knows a great deal |
 | You sat with Walt, and gave him the orange | His advice comes back when the file opens. He's on the bench at court with half an orange, even if nobody else came |
 | You lied to Pike | He looks for your cousin. He gets a bit fond of them |
 | Lenny, Kai or Nadia trust you | They speak for you, each in their own way. Nadia's is one page and she weighed every word |

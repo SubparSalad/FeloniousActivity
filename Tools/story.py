@@ -200,6 +200,8 @@ OWNER_BY_PREFIX = [
     ("Custody.", "After an arrest: Tools/caught_story.py says when"),
     ("Arrest.", "After an arrest: what kind it was"),
     ("Case.", "The case file: something that is true of it"),
+    ("Doreen.", "After an arrest: what she and the player are to each other that night"),
+    ("Kai.", "After an arrest: whether he can be asked for a favor"),
     ("Feature.", "Switch: on when this feature is built"),
 ]
 

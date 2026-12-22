@@ -36,6 +36,10 @@ class AfterAnArrest(StoryWorkshop):
         self.edit(self.SCENES, lambda rows: [{**row, "bOnce": "True"} if row["Scene"] == "Photo_Feet" else row for row in rows])
         self.assert_says("has nothing for Custody.Scene.Mugshot", "on a later arrest")
 
+    def test_a_doreen_who_is_neither_friend_nor_cold_says_something_too(self):
+        self.drop(self.SCENES, "Scene", "Doreen_NotesNew")
+        self.assert_says("has nothing for Custody.Week.DoreenKnows", "with Arrest.First and Doreen.Stranger")
+
     def test_the_smallest_build_stands_alone(self):
         self.edit(self.SCENES, lambda rows: [{**row, "Build": "Full"} if row["Scene"] == "Hearing_Speak" else row for row in rows])
         self.assert_says("has nothing for Custody.Bail.Added in the smallest version")

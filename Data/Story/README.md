@@ -268,7 +268,8 @@ Stage 2 is where being caught stops ending the run. [The arrest and court story]
 
 - **Release** says which stage a row arrives in, as in every table past the demo. Somebody who arrives in demo versions 3 to 5, such as Mom, folds into stage 3, so her lines here are Stage3 and nothing in stage 2 leans on them.
 - **Build** is `Smallest` for the first, four-week build of stage 2 and `Full` for the rest ([in what order](../../docs/after-the-arrest.md#10-what-to-build-and-when)). The `Smallest` rows make a whole story without the others.
-- **bOnce:** a scene here plays again on a later arrest unless this is `True`. Each arrest is a new night, so its `Story.` flags from this story start empty: clear every flag these scenes send when an arrest starts. The demo's own flags, such as `Story.Doreen.Friendly`, stay.
+- **bOnce:** a scene here plays again on a later arrest unless this is `True`. Each case is a new story, so clear every `Story.` flag these scenes send when a new case opens, except `Story.Doreen.Thawed`: making up with her lasts. An arrest while out on bail is the same case, so it clears nothing. The demo's own flags, such as `Story.Doreen.Friendly`, stay.
+- **The stay-away list:** until court, somebody on it doesn't text, call or drop by. Skip any scene that opens with their `Text`, `Call` or `Door` line, except the ones that start on `Custody.Week.OnTheList`.
 - **`Talk`** is one more channel: face to face, anywhere but the player's own door.
 - **Speaker** is a row of `DT_CaughtCast` or `DT_Characters`. Nobody is in both.
 

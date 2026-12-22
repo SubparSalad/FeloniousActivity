@@ -6,8 +6,8 @@ Everything said in stage 2 between an arrest and the last day of its sentence. T
 
 | Build | Scene lines | Single lines |
 | --- | --- | --- |
-| Stage 2, smallest | 118 | 77 |
-| Stage 2, full | 258 | 60 |
+| Stage 2, smallest | 127 | 78 |
+| Stage 2, full | 270 | 61 |
 | Stage 3, full | 20 | 4 |
 
 ## New people
@@ -110,7 +110,7 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 **Deputy Coombs:** It's Coombs, 4B. No thirty seconds this time. I've got a piece of paper with a name on it.
 
-**Deputy Coombs:** {PlayerName}. I never knew that. I've only ever had the door number.
+**Deputy Coombs:** {PlayerName}. I had to read it twice. You've always been 4B to me.
 
 
 ### Arrest_Card
@@ -154,7 +154,7 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 ### Arrest_HallWarm
 
-*full · at the door · on `Custody.Scene.Arrest` · only if `Story.Doreen.Friendly`*
+*full · at the door · on `Custody.Scene.Arrest` · only if `Doreen.Friend`*
 
 > *She's in the hallway in her robe, holding Sergeant like a clipboard.*
 
@@ -165,7 +165,7 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 ### Arrest_HallCold
 
-*full · a thought, shown as a subtitle · on `Custody.Scene.Arrest` · only if `Story.Doreen.Cold`*
+*full · a thought, shown as a subtitle · on `Custody.Scene.Arrest` · only if `Doreen.Cold`*
 
 **Ash:** Her peephole goes dark. Then it's light again. She's gone to find a pen.
 
@@ -264,7 +264,7 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 `02` **Bev:** Good. I'm only making conversation. You'd be amazed what people tell somebody who's making conversation.
 
-`03` **Bev:** I bet you are. That's not a question I'm meant to ask, and it's not one you're meant to answer. We're both new at this.
+`03` **Bev:** I bet you are. That's not a question I'm meant to ask, and it's not one you're meant to answer. Look at us.
 
 
 ### Photo_Feet
@@ -343,7 +343,7 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 → `05`
 
-> *Then one of the Reveals\_ lines: a dodge shows the biggest thing in the file the player hasn't heard about yet.*
+> *Then one of the Reveals\_ lines: a dodge shows the strongest thing in the file the player hasn't heard about yet, but never the one the guess is about.*
 
 `03` **Detective Pike:** Fair question.  
 <sub>event `Custody.Answer.Dodge`</sub>
@@ -456,7 +456,7 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 `03` **The night desk:** Nothing. That's the legal advice. Say nothing, sign nothing, and sleep on your side.
 
-`04` **The night desk:** You've got Ms. Abara. You'll like her. She'll have read it by the time she sits down.
+`04` **The night desk:** If you've got nobody else, you've got Ms. Abara. You'll like her. She'll have read it by the time she sits down.
 
 
 ### Call_Bondsman
@@ -481,24 +481,24 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 *full · phone call · on `Custody.Call.Kai`*
 
-**Kai:** Dude. DUDE. Okay. Where's the key?
+**Kai:** ok. OK. ok. where's the key
 
 - ▸ *With Mr. Pruitt. Water the tomato* → `02`
 - ▸ *With Mr. Pruitt. Water the plant* → `03`
 - ▸ *Don't go in. Just get the mail* → `04`
 
-`02` **Kai:** The tomato. Right. The, yeah. I love that tomato.
+`02` **Kai:** the tomato. right. the, yeah. i love that tomato
 
 → `05`
 
-`03` **Kai:** The, uh. The PLANT. Your one normal plant. Okay, so I just heard the beep that means they're recording this.  
+`03` **Kai:** the, uh. the PLANT. your one normal plant. ok so i just heard the beep that means they're recording this  
 <sub>event `Custody.Statement.Phone`</sub>
 
 → `05`
 
-`04` **Kai:** Mail only. I respect it. I'll hold it up to the light and not read it.
+`04` **Kai:** mail only. i respect it. i'll hold it up to the light and not read it
 
-`05` **Kai:** I'm telling everybody you're sick. You've got a throat thing. You can't talk. That's why you're not talking.
+`05` **Kai:** i'm telling everybody you're sick. i haven't decided what with. don't worry about it. it's handled
 
 
 ### Call_Mom
@@ -683,9 +683,9 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 *full · face to face · on `Custody.Scene.CellEvening` · only if `Arrest.Again`*
 
-**Walt:** Look at that. Same light, same bench. Tickets again. Fourteen now.
+**Walt:** Look at that. Same light, same bench. I've got more tickets.
 
-**Ash:** There are marks on the wall by the bunk. One of them's mine. I put another one next to it.
+**Ash:** There are marks on the wall by the bunk. I find mine, and put another one next to it.
 
 
 ### SmallHours_Light
@@ -716,7 +716,7 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 ### Cell_Dawn
 
-*full · a thought, shown as a subtitle · on `Custody.Scene.CellDawn`*
+*full · a thought, shown as a subtitle · on `Custody.Scene.CellDawn` · only if `Arrest.First`*
 
 **Ash:** Breakfast comes through a slot. It's an orange and something that used to be toast.
 
@@ -733,6 +733,15 @@ Scenes that start on the same event play one after the other, in this order. **�
 <sub>event `Story.Walt.Orange`</sub>
 
 `05` **Walt:** Good. Eat. It's a long day on toast.
+
+
+### Cell_DawnAgain
+
+*full · a thought, shown as a subtitle · on `Custody.Scene.CellDawn` · only if `Arrest.Again`*
+
+**Ash:** Breakfast is an orange again. Walt's already looking at it. I've got half of it across the bench before he can ask.
+
+**Walt:** You're all right, you know.
 
 
 ### File_Meet
@@ -775,7 +784,7 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 *smallest · a thought, shown as a subtitle · on `Custody.Guess.Checked` · only if `Case.Guess.Right`*
 
-**Ash:** There it is, right at the top. I knew. At three in the morning, on my back, I knew.
+**Ash:** There it is, in print. I knew. I get to be pleased about it for about a second.
 
 > *The GaveAway line for the biggest cause can sit under this.*
 
@@ -786,9 +795,9 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 *smallest · a thought, shown as a subtitle · on `Custody.Guess.Checked` · only if `Case.Guess.Wrong`*
 
-**Ash:** That's hardly in here. I was angry at the wrong thing all night.
+**Ash:** That's hardly in here. I was angry at the wrong thing.
 
-**Ash:** It was this, at the top. I never even thought about this.
+**Ash:** It was this one. I never even thought about this one.
 
 
 ### File_Questions
@@ -858,7 +867,7 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 - ▸ *(Let the lawyer talk)* → `02`
 - ▸ *I'll be there* → `03`
-- ▸ *It was only one plant* → `04`
+- ▸ *It was only a little* → `04`
 
 `02` **Judge Ostrander:** Good. That's what they're for. ...Yes, Counselor, I heard the part about the bus.
 
@@ -944,7 +953,7 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 *full · phone text · on `Custody.Phone.Back` · only if `Story.Kai.Visited`*
 
-**Kai:** ok nobody will tell me anything so i've decided you're fine
+**Kai:** ok i have like forty questions but i've decided you're fine
 
 **Kai:** i put your bin out. i don't know why. it's the only thing i could think of
 
@@ -953,7 +962,7 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 *full · phone text · on `Custody.Phone.Back`*
 
-**Lenny:** I came by at my usual time and there was a deputy where you usually are. He asked if I knew you. I said I know everybody. I hope that was right - Lenny
+**Lenny:** There was a deputy on your stairs this morning. He asked if I knew you. I said I know everybody. I hope that was right - Lenny
 
 
 ### Back_Mom
@@ -1011,7 +1020,7 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 ### Home_Searched
 
-*smallest · a thought, shown as a subtitle · on `Custody.Week.HomeAgain` · only if `Case.Has.SearchRecord`*
+*smallest · a thought, shown as a subtitle · on `Custody.Home.Arrived` · only if `Case.Has.SearchRecord`*
 
 **Ash:** They were neat about it. Everything I own is on the floor, in rows.
 
@@ -1020,7 +1029,7 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 ### Home_Seed
 
-*smallest · looking at something · on `Custody.Week.HomeAgain` · only if `Case.Has.GrowSeized`*
+*smallest · looking at something · on `Custody.Home.Arrived` · only if `Case.Has.GrowSeized`*
 
 > *Every raid misses something. This is how a grow starts again with nothing.*
 
@@ -1030,18 +1039,35 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 ### Home_Untouched
 
-*smallest · a thought, shown as a subtitle · on `Custody.Week.HomeAgain` · only if `Arrest.Warrant`*
+*smallest · a thought, shown as a subtitle · on `Custody.Home.Arrived` · only if `Arrest.Warrant`*
 
 **Ash:** Nobody's been in. The lamp's on and the fan's going. It all just carried on without me.
 
 
 ### Home_File
 
-*smallest · a thought, shown as a subtitle · on `Custody.Week.HomeAgain`*
+*smallest · a thought, shown as a subtitle · on `Custody.Home.Arrived`*
 
 **Ash:** I put the file on the table and stand there a while, in case it does something.
 
 **:** Take the file apart before {CourtDay}
+
+
+### Home_Later
+
+*smallest · a thought, shown as a subtitle · on `Custody.Home.Later`*
+
+> *For anybody who had no week out: waited inside, or took the deal at the hearing.*
+
+**Ash:** The key still works. I stand inside the door for a minute, just being on this side of it.
+
+
+### Home_SeedLater
+
+*smallest · looking at something · on `Custody.Home.Later` · only if `Case.Has.GrowSeized`*
+
+**Ash:** Under the radiator, one seed. It's been waiting longer than I have.  
+<sub>event `Room.Seed.Found`</sub>
 
 
 ### News_Pruitt
@@ -1089,23 +1115,18 @@ Scenes that start on the same event play one after the other, in this order. **�
 **Nadia:** I hear there was some noise on your floor. I'm not asking about it. I'd like that noted.
 
 
-### Doreen_Outside
+### Doreen_NotesWarm
 
-*full · a thought, shown as a subtitle · on `Custody.Week.DoreenKnows`*
+*full · a thought, shown as a subtitle · on `Custody.Week.DoreenKnows` · only if `Doreen.Friend` · **once***
 
 **Ash:** Somebody's outside my door. They aren't knocking. I can hear them deciding.
 
-
-### Doreen_NotesWarm
-
-*full · at the door · on `Custody.Week.DoreenKnows` · only if `Story.Doreen.Friendly` · **once***
-
 **Doreen:** It's only me, dear. I saw everything, and I'm not judging. I have notes.
 
-- ▸ *(Take the chain off)* → `02`
-- ▸ *Not tonight, Doreen* → `05`
+- ▸ *(Take the chain off)* → `03`
+- ▸ *Not tonight, Doreen* → `06`
 
-`02` **Doreen:** Well. The tall one came first, and he asked about visitors. The second one asked about "an odor." I expect he's been to college.
+`03` **Doreen:** Well. The tall one came first, and he asked about visitors. The second one asked about "foot traffic." I expect he's been to college.
 
 **Doreen:** Nobody asked if you were nice. I told them anyway. They didn't write it down. I watched the pen.
 
@@ -1114,7 +1135,7 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 > *The notes are the same ones: who came asking, and when. Saying no tonight costs nothing.*
 
-`05` **Doreen:** Of course, dear. I'll slide them under the door. They're in order.
+`06` **Doreen:** Of course, dear. I'll slide them under the door. They're in order.
 
 
 ### Doreen_Caller
@@ -1150,20 +1171,45 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 ### Doreen_NotesCold
 
-*full · at the door · on `Custody.Week.DoreenKnows` · only if `Story.Doreen.Cold` · **once***
+*full · a thought, shown as a subtitle · on `Custody.Week.DoreenKnows` · only if `Doreen.Cold` · **once***
+
+**Ash:** Somebody's outside my door. They aren't knocking. I can hear them deciding.
 
 **Doreen:** 4B. I saw everything, and I have notes. They're staying in the notebook.
 
-- ▸ *What do they say?* → `02`
-- ▸ *Good night, Doreen* → `03`
+- ▸ *What do they say?* → `03`
+- ▸ *Good night, Doreen* → `04`
 
-`02` **Doreen:** They say what happened. That's what notes are for.
+`03` **Doreen:** They say what happened. That's what notes are for.
 
-→ `04`
+→ `05`
 
-`03` **Doreen:** You remembered my name. I'll put that in.
+`04` **Doreen:** You remembered my name. I'll put that in.
 
-`04` **Doreen:** You look tired. That one isn't a note. That's just what I see.
+`05` **Doreen:** You look tired. That one isn't a note. That's just what I see.
+
+
+### Doreen_NotesNew
+
+*full · a thought, shown as a subtitle · on `Custody.Week.DoreenKnows` · only if `Doreen.Stranger` · **once***
+
+**Ash:** Somebody's outside my door. They aren't knocking. I can hear them deciding.
+
+**Doreen:** We haven't properly met. I'm 4A. I know a great deal about you, and I thought I should say hello before I learned any more.
+
+- ▸ *Hello* → `03`
+- ▸ *What do you know?* → `04`
+
+`03` **Doreen:** There. That wasn't so hard for either of us.
+
+`04` **Doreen:** You're eleven pages, dear. The man in 3C is only nine.
+
+
+### Doreen_NotesAgain
+
+*full · at the door · on `Custody.Week.DoreenKnows` · only if `Arrest.Again`*
+
+**Doreen:** New dates, same door, 4B. I've started using a ruler.
 
 
 ### Offer_Call
@@ -1189,18 +1235,18 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 ### Offer_Defender
 
-*smallest · phone text · on `Custody.Week.TheOffer` · only if `Custody.Lawyer.Defender`*
+*smallest · phone call · on `Custody.Week.TheOffer` · only if `Custody.Lawyer.Defender`*
 
-**Ms. Abara:** He called you? He's all right, he's just got a lot of folders. It's a fair offer for the file as it is today. - R.A.
+**Ms. Abara:** He called you? He's all right, he's just got a lot of folders. It's a fair offer for the file as it is today.
 
-**Ms. Abara:** The question is what the file looks like on {RulingsDay}. You know what you've done this week. I don't bet. You're allowed to. - R.A.
+**Ms. Abara:** The question is what the file looks like on {RulingsDay}. I don't bet. You're allowed to.
 
 
 ### Offer_Hired
 
-*full · phone text · on `Custody.Week.TheOffer` · only if `Custody.Lawyer.Hired`*
+*full · phone call · on `Custody.Week.TheOffer` · only if `Custody.Lawyer.Hired`*
 
-**Mr. Vail:** Mr. Sewell telephoned. He opens low when he's busy, and he's always busy. Look at your weak spots before you look at his number. C. Vail
+**Mr. Vail:** Mr. Sewell's been in touch, I gather. He opens low when he's busy, and he's always busy. Look at your weak spots before you look at his number.
 
 
 ### Offer_Taken
@@ -1280,7 +1326,7 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 > *Then one Ruling\_ line for each kind of evidence with an answer, the smallest change first.*
 
-**Ms. Abara:** It's me. I'm on the bus, so I'm going to say this quietly, and you're going to imagine me saying it loudly.
+**Ms. Abara:** It's me. I've got her rulings. I'm on the bus, so I'm going to say this quietly.
 
 
 ### Rulings_CallHired
@@ -1312,9 +1358,16 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 ### Rulings_Left
 
-*smallest · a thought, shown as a subtitle · on `Custody.Rulings.Done`*
+*smallest · a thought, shown as a subtitle · on `Custody.Rulings.Done` · only if `Case.Cut.Some`*
 
 **Ash:** I read what's left. It's shorter. It's still got my name on it, but it's shorter.
+
+
+### Rulings_Same
+
+*smallest · a thought, shown as a subtitle · on `Custody.Rulings.Done` · only if `Case.Cut.None`*
+
+**Ash:** Nothing's moved. It's the same folder with a newer date on it.
 
 
 ### Rulings_Dropped
@@ -1333,11 +1386,25 @@ Scenes that start on the same event play one after the other, in this order. **�
 **Mr. Vail:** They've withdrawn it. I had such a good speech, too. I'll say it to the dog.
 
 
+### Dropped_Pike
+
+*full · phone call · on `Custody.Dropped` · only if `Case.Search.Fell` · **once***
+
+**Detective Pike:** It's Pike. You took my file apart in a week. I'm not angry. I'm taking notes.
+
+
+### Dropped_Kai
+
+*full · phone text · on `Custody.Dropped` · only if `Story.Kai.Visited` · **once***
+
+**Kai:** somebody on your stairs said it's over. is it over. are you open
+
+
 ### Lie_Found
 
 *full · phone call · on `Custody.Lie.Found`*
 
-**Detective Pike:** It's Pike. I've been going through my notes from the night we met.
+**Detective Pike:** It's Pike. I've been going through my notes from the night we talked.
 
 
 ### Lie_Cousin
@@ -1358,7 +1425,7 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 *full · phone call · on `Custody.Lie.Found` · only if `Story.Lie.Visitors`*
 
-**Detective Pike:** You told me nobody comes to your door. I've got a neighbor's notebook that disagrees, by the hour.
+**Detective Pike:** You told me nobody comes to your door. I've got a whole page of people who'd be surprised to hear that.
 
 
 ### Lie_Close
@@ -1374,23 +1441,44 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 > *No timer and no knock tonight, on purpose. Let it be quiet.*
 
-**Ash:** The jacket's on the door. The bag's packed, or there's a bag with three things in it.
+**Ash:** Tomorrow's clothes are on the chair. The bag's packed, or there's a bag with three things in it.
 
-**Ash:** Nobody's knocked all evening. I keep noticing it.
+**Ash:** Nobody's knocked for a while. I keep noticing it.
+
+
+### LastNight_Key
+
+*full · a thought, shown as a subtitle · on `Custody.Week.LastNight` · only if `Kai.Near`*
 
 **Ash:** Somebody should have a key, just in case.
 
-- ▸ *(Give it to Kai)* → `04`
-- ▸ *(Give it to Doreen)* → `05`
-- ▸ *(Keep it)* → `06`
+- ▸ *(Give it to Kai)* → `02`
+- ▸ *(Give it to Doreen)* → `03`
+- ▸ *(Keep it)* → `04`
 
-`04` **Ash:** I leave it with a note that says WATER ANYTHING GREEN, and how much, and NO MORE THAN THAT.  
+`02` **Ash:** I leave it with a note that says WATER ANYTHING GREEN, and how much, and NO MORE THAN THAT.  
 <sub>event `Story.Key.Kai`</sub>
 
-`05` **Ash:** I knock on 4A. I've never knocked on 4A.  
+`03` **Ash:** I knock on 4A. It feels like the wrong way round.  
 <sub>event `Story.Key.Doreen`</sub>
 
-`06` **Ash:** I water everything, and I put the key back in my pocket.  
+`04` **Ash:** I water everything, and I put the key back in my pocket.  
+<sub>event `Story.Key.Kept`</sub>
+
+
+### LastNight_KeyNoKai
+
+*full · a thought, shown as a subtitle · on `Custody.Week.LastNight` · only if `Kai.Away`*
+
+**Ash:** Somebody should have a key, just in case. It's a short list of somebodies.
+
+- ▸ *(Give it to Doreen)* → `02`
+- ▸ *(Keep it)* → `03`
+
+`02` **Ash:** I knock on 4A. It feels like the wrong way round.  
+<sub>event `Story.Key.Doreen`</sub>
+
+`03` **Ash:** I water everything, and I put the key back in my pocket.  
 <sub>event `Story.Key.Kept`</sub>
 
 
@@ -1403,14 +1491,14 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 ### Key_DoreenWarm
 
-*full · at the door · on `Story.Key.Doreen` · only if `Story.Doreen.Friendly`*
+*full · at the door · on `Story.Key.Doreen` · only if `Doreen.Friend`*
 
 **Doreen:** I carried other people's keys for twenty-six years, dear. I know exactly what this is. Good night.
 
 
 ### Key_DoreenCold
 
-*full · at the door · on `Story.Key.Doreen` · only if `Story.Doreen.Cold` · **once***
+*full · at the door · on `Story.Key.Doreen` · only if `Doreen.Cold`*
 
 **Doreen:** Me? You don't even like me, 4B.
 
@@ -1426,6 +1514,22 @@ Scenes that start on the same event play one after the other, in this order. **�
 > *The player can be on bad terms with her for the whole game and still mend it here.*
 
 `04` **Doreen:** I'll start a new page. A nicer one. Good night.  
+<sub>event `Story.Doreen.Thawed`</sub>
+
+
+### Key_DoreenNew
+
+*full · at the door · on `Story.Key.Doreen` · only if `Doreen.Stranger`*
+
+**Doreen:** Your key? We've hardly said good morning.
+
+- ▸ *You'd notice if something was wrong* → `02`
+- ▸ *Good morning, Doreen* → `03`
+
+`02` **Doreen:** I would. I'd notice before anybody. ...All right, 4B. Give it here.  
+<sub>event `Story.Doreen.Thawed`</sub>
+
+`03` **Doreen:** It's nine at night. ...Good morning, 4B. Give it here.  
 <sub>event `Story.Doreen.Thawed`</sub>
 
 
@@ -1595,7 +1699,7 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 *smallest · a thought, shown as a subtitle · on `Custody.Spot.CustomerTalks`*
 
-**Ash:** Who owes me money, how much, and since when. The note from the lawyer says not to write down what for. It's underlined twice.
+**Ash:** Who owes me money, how much, and since when. It's the most honest list I've ever made.
 
 
 ### Spot_PlainView
@@ -1694,7 +1798,7 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 > *The first visit. The player has had thirty seconds. He takes his hat off to come in.*
 
-**Deputy Coombs:** So this is the inside. All this time, I've only ever seen about four inches of it.
+**Deputy Coombs:** So this is what it's like with only you in it.
 
 - ▸ *Do you want some tea?* → `02`
 - ▸ *(Say nothing)* → `03`
@@ -1724,9 +1828,16 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 ### Rule_CheckIn
 
-*full · face to face · on `Custody.Rule.CheckIn` · **once***
+*smallest · face to face · on `Custody.Rule.CheckIn` · **once***
 
 **Officer Pell:** Name? ...No, I've got it. Sit anywhere. That one's the warm one.
+
+
+### Rule_CheckInLater
+
+*smallest · face to face · on `Custody.CheckIn.Later`*
+
+**Officer Pell:** Still here? Good. That's most of the test. Sit down, stand up, sign there.
 
 
 ### Rule_CheckInBoat
@@ -1745,9 +1856,9 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 ### Rule_Class
 
-*full · face to face · on `Custody.Rule.Classes`*
+*smallest · face to face · on `Custody.Rule.Classes`*
 
-**Gene:** Look who came back! Let's have a hand for coming back!
+**Gene:** Look who came! Let's have a hand for coming!
 
 **Ash:** Nine people clap for me because I walked in. I have to look at the flip chart for a while.
 
@@ -1770,7 +1881,7 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 *smallest · a thought, shown as a subtitle · on `Custody.Strike.Second`*
 
-**Ash:** Two strikes. Nobody explains what comes after two.
+**Ash:** Two strikes. The paper says what three is. I read that line twice.
 
 
 ### Strike_Revoked
@@ -1789,7 +1900,7 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 ### Rearrested
 
-*full · face to face · on `Custody.ArrestedAgain`*
+*smallest · face to face · on `Custody.ArrestedAgain`*
 
 **Bev:** Oh, no. ...No, don't explain it. Feet on the feet.
 
@@ -1840,7 +1951,7 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 ### Court_DoreenWarm
 
-*full · face to face · on `Custody.Scene.CourtMorning` · only if `Story.Doreen.Friendly`*
+*full · face to face · on `Custody.Scene.CourtMorning` · only if `Doreen.Friend`*
 
 **Doreen:** I've brought a cushion, dear. These benches are a disgrace. I've written to them about it.
 
@@ -1890,7 +2001,7 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 *smallest · face to face · on `Custody.Scene.CourtMorning` · only if `Custody.Lawyer.Defender`*
 
-**Ms. Abara:** You came. I always say it like that. I've had mornings.
+**Ms. Abara:** You're here. I always say it like that. I've had mornings.
 
 
 ### Court_Hired
@@ -1929,7 +2040,7 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 **Grant Sewell:** I have twelve of these before lunch, so help me out. I can take a lot off this.
 
-**Grant Sewell:** This folder was heavier when I met you. I don't know what you did with your week. Please don't tell me.
+**Grant Sewell:** It isn't my heaviest folder. The elevator's out, so I'd know.
 
 
 ### Steps_Strong
@@ -1937,6 +2048,15 @@ Scenes that start on the same event play one after the other, in this order. **�
 *smallest · face to face · on `Custody.Scene.LastOffer` · only if `Case.Strong`*
 
 **Grant Sewell:** I'd like to have something for you. I don't. I think I win this one, and I think you know it.
+
+
+### Steps_NoOffer
+
+*smallest · face to face · on `Custody.Scene.LastOffer` · only if `Case.NoOffer`*
+
+> *Court was missed, so there's no last offer.*
+
+**Grant Sewell:** I had something for you yesterday. It was good until nine.
 
 
 ### Steps_Odds
@@ -2105,7 +2225,7 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 *full · face to face · on `Custody.Court.Over` · only if `Case.Search.Fell` · **once***
 
-**Detective Pike:** You took my file apart with a camera and a pencil. I'm not angry. I'm taking notes.
+**Detective Pike:** You took my file apart in a week. I'm not angry. I'm taking notes.
 
 
 ### After_Home
@@ -2248,7 +2368,7 @@ Scenes that start on the same event play one after the other, in this order. **�
 - ▸ *What's been going on?* → `02`
 - ▸ *You've got the wrong person* → `03`
 
-`02` **The one from 2C:** Somebody's in your unit, using your kettle. The little dog barks at them all night. He's on your side, that dog.
+`02` **The one from 2C:** Mr. Pruitt's been showing people your door. The little dog barks at every one of them. He's on your side, that dog.
 
 `03` **The one from 2C:** Sure, sure. Well, if you see 4B, tell them the dog says hi.
 
@@ -2271,14 +2391,14 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 *full · phone text · on `Custody.Home.FromInside` · only if `Story.Key.Kai`*
 
-**Kai:** ok so everything green is still GREEN. one leaf is weird. i talked to all of it. good listeners
+**Kai:** ok so everything green is still GREEN. there was a guy in your bed. i told him i'm the plant guy
 
 
 ### Home_KeyDoreen
 
 *full · paper note · on `Custody.Home.FromInside` · only if `Story.Key.Doreen`*
 
-**Doreen:** 4B. Watered. Sergeant supervised. I didn't look in the closet. The closet needed water. - D.
+**Doreen:** 4B. Watered. The tenant was polite about it. Sergeant wasn't. I didn't look in the closet. The closet needed water. - D.
 
 
 ### Home_KeyKept
@@ -2611,6 +2731,11 @@ Lines the game picks when it needs one. When a situation has several, it never p
 
 - The rest stands as it was. It's better you hear that from me than from the folder.
 
+**Ruling_AllStands** · smallest · phone call  
+*In place of Ruling\_Stands, when nothing in the file changed.*
+
+- Nothing's moved. It all stands, just as it was. It's better you hear that from me than from the folder.
+
 **MailFrom** · full · paper note  
 *After a call to the public defender's office.*
 
@@ -2699,6 +2824,10 @@ Lines the game picks when it needs one. When a situation has several, it never p
 
 - The rest stands. I won't dress it up. I've dressed up everything else.
 
+**Ruling_AllStands** · full · phone call
+
+- It all stands, I'm afraid. She read every word and moved nothing. We still have the morning itself.
+
 ### Judge Ostrander
 
 **Bail_Charges** · smallest · face to face  
@@ -2751,7 +2880,7 @@ Lines the game picks when it needs one. When a situation has several, it never p
 **MailFrom** · full · paper note  
 *Mail call in county: a note from whoever the player's one call was to, two days old.*
 
-- it's a LETTER. i bought a stamp. did you know they're just out there. ok so your plant is good and i'm good and that's all my news
+- it's a LETTER. i bought a stamp. did you know they're just out there. ok so your door is still there and i'm good and that's all my news
 
 ### Lenny
 
@@ -2800,8 +2929,12 @@ Lines the game picks when it needs one. When a situation has several, it never p
 
 **BondMissed** · smallest · phone text
 
-- You didn't pick up, sweetheart. I'm not worried. Worried costs extra. Call me back.
-- Four rings and no you. I'm writing it down in pencil. Next time it's pen.
+- Four rings and no you, sweetheart. I'm writing it down in pencil. Next time it's pen.
+
+**BondMissedAgain** · smallest · phone text  
+*The second miss and every one after it, with the strike.*
+
+- You didn't pick up, sweetheart. I'm sorry. This one's in pen.
 
 **MailFrom** · full · paper note  
 *After a call to Night Heron.*
@@ -2878,30 +3011,32 @@ The rest are these.
 | `Custody.Photo.Sorry` | the photo is taken with the sorry face |
 | `Custody.Answer.Lawyer` | the player presses "I want a lawyer", the first button on screen from the first question to the last |
 | `Custody.Guess.Made` | the player has picked the memory they think gave them away |
-| `Custody.Guess.Checked` | the file has shown which line it really was |
+| `Custody.Guess.Checked` | the file has shown which line it really was: the strongest lead that has a weak spot, so a right guess is a place to start |
 | `Custody.File.Open` | the whole file is on the table |
 | `Custody.File.Closed` | the lawyer's questions are used up, or the player closes the file |
 | `Custody.Bail.Added` | the last step of the bail sum is on screen |
 | `Custody.Out.Arrived` | the player is outside the Halcyon again |
+| `Custody.Home.Arrived` | in through the player's own door with the week ahead, whatever time it is |
+| `Custody.Home.Later` | in through the player's own door for the first time since the arrest, after no week out: they waited inside, or took the deal at the hearing |
 | `Custody.LetGo` | there isn't enough for a charge, so the player goes home before the phone call |
 | `Custody.Box.Collected` | the morning after the box was kept |
 | `Custody.Search.Fell` | the rulings threw out the search, straight after the weak spots are read out |
 | `Custody.Rulings.Done` | every ruling has been read out and there is still a case |
 | `Custody.Dropped` | every ruling has been read out and there is no case left |
-| `Custody.Lie.Found` | the rulings are over, and something the player said in the questions wasn't true |
+| `Custody.Lie.Found` | the rulings are over, there is still a case, and something the player said in the questions wasn't true |
 | `Custody.Visit.Found` | a deputy's visit ends with something seen |
 | `Custody.CheckIn.Later` | the second check-in, and each one after it |
 | `Custody.Strike.First` | the first rule is broken |
 | `Custody.Strike.Second` | the second rule is broken |
-| `Custody.Revoked` | the third strike: the rest of the week is spent inside |
+| `Custody.Revoked` | the third strike, when it came from a broken rule: the rest of the week is spent inside. Not after an arrest on bail or a missed court, which have their own scenes |
 | `Custody.PaymentMissed` | the rest of the bond money is late |
 | `Custody.ArrestedAgain` | an arrest while already out on bail |
-| `Custody.Inside.Waiting` | the week starts in county, because the player waited inside |
+| `Custody.Inside.Waiting` | the week starts in county, because the player waited inside. The moments in county can play in this week too |
 | `Custody.Court.Late` | the player gets to court after nine |
 | `Custody.Court.Missed` | court is over for the day and the player never came |
 | `Custody.Court.Brought` | the next morning, after a missed court |
-| `Custody.Court.Over` | a sentence that lets the player walk out has been read, or the case is gone |
-| `Custody.Court.Home` | home from court |
+| `Custody.Court.Over` | still at the courthouse, after a verdict or a sentence that lets the player walk out |
+| `Custody.Court.Home` | on the way home from the courthouse |
 | `Custody.Plead` | the player pleads guilty without a deal |
 | `Custody.Verdict.Won` | the player made them prove it, and they couldn't |
 | `Custody.Verdict.Lost` | the player made them prove it, and they did |
@@ -2910,7 +3045,7 @@ The rest are these.
 | `Custody.Served.FirstOffender` | the last day of the program |
 | `Custody.Served.Probation` | the last day of probation |
 | `Custody.Served.County` | the last morning of a county stay |
-| `Custody.Broken` | too many rules broken on a program or probation, so county after all |
+| `Custody.Broken` | too many rules broken on a program or probation, so county after all. Not when a new arrest ended it |
 | `Custody.Fine.Call` | part of a fine is late |
 | `Custody.Fine.Paid` | the last part of a fine is in |
 | `Custody.County.Arrived` | a county sentence starts |
@@ -2928,13 +3063,21 @@ And a scene can ask about these. Besides them there are `Case.Has.` with a kind 
 | `Arrest.Again` | the player has been arrested before |
 | `Custody.Lawyer.Defender` | the public defender has the case |
 | `Custody.Lawyer.Hired` | the player's own lawyer has it |
-| `Case.Guess.Right` | the player guessed what gave them away |
+| `Case.Guess.Right` | the player guessed the strongest lead that has a weak spot |
 | `Case.Guess.Wrong` | the player guessed something else |
 | `Case.Paperwork.Gap` | two times on one bag don't match |
 | `Case.Paperwork.Whole` | the paperwork is right |
 | `Case.Weak` | less than beyond a reasonable doubt is left when court opens |
 | `Case.Strong` | the case is still beyond a reasonable doubt |
+| `Case.NoOffer` | court was missed yesterday, so there is no last offer |
+| `Case.Cut.Some` | the rulings took something out of the file or made it count for less |
+| `Case.Cut.None` | the rulings changed nothing |
 | `Case.Search.Fell` | the rulings threw out the search |
+| `Doreen.Friend` | `Story.Doreen.Friendly` was set in the run, or she was given the key on an earlier arrest (`Story.Doreen.Thawed`) |
+| `Doreen.Cold` | `Story.Doreen.Cold` was set, and she has never been given the key |
+| `Doreen.Stranger` | neither: the two of them never got that far |
+| `Kai.Near` | Kai has been to the door and isn't on the stay-away list |
+| `Kai.Away` | he hasn't, or he is |
 
 ## What the story tells the game
 
