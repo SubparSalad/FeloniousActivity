@@ -8,6 +8,7 @@
 
 #include "SaveLimits.h"
 #include "Saving/EconomySaveSections.h"
+#include "Saving/GrowRoomSaveSections.h"
 #include "Saving/HeatSaveSections.h"
 #include "Saving/PlayerSaveSections.h"
 #include "Saving/ProductSaveSections.h"
@@ -47,6 +48,7 @@ namespace SaveSim
 			constexpr std::uint16_t LampBurnDistanceCm = 7;
 			constexpr std::uint16_t LampHeightAboveSoilCm = 8;
 			constexpr std::uint16_t LampOn = 9;
+			constexpr std::uint16_t Troubles = 10; // from demo version 4; left out while nothing can be wrong with a plant
 		}
 
 		// Inside the plant model object.
@@ -311,6 +313,12 @@ namespace SaveSim
 			FFieldWriter Model;
 			WritePlantModel(Model, Pot.Plant);
 			Out.WriteObject(PlantField::Model, Model);
+			if (HasTroubles(Pot.Troubles))
+			{
+				FFieldWriter Troubles;
+				WriteTroublesModel(Troubles, Pot.Troubles);
+				Out.WriteObject(PlantField::Troubles, Troubles);
+			}
 		}
 		Out.WriteFloat(PlantField::LampLightOutput, Pot.LampLightOutput);
 		Out.WriteFloat(PlantField::LampBestDistanceCm, Pot.LampBestDistanceCm);
@@ -345,6 +353,11 @@ namespace SaveSim
 				return false;
 			}
 			if (!ReadPlantModel(Model, Pot.Plant, OutProblem))
+			{
+				return false;
+			}
+			FFieldReader Troubles;
+			if (In.ReadObject(PlantField::Troubles, Troubles) && !ReadTroublesModel(Troubles, Pot.Troubles, OutProblem))
 			{
 				return false;
 			}
@@ -494,6 +507,8 @@ namespace SaveSim
 			return PlantVersion;
 		case Section::Batch:
 			return BatchVersion;
+		case Section::GrowRoom:
+			return GrowRoomVersion;
 		case Section::Product:
 			return ProductVersion;
 		case Section::Supplies:
