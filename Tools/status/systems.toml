@@ -384,12 +384,32 @@ tests = ["RegularsModelTests.cpp"]
 content = ["Data/Story/DT_Barks.csv"]
 
 [[system]]
+name = "The phone between the scenes"
+about = "Small talk, notices, wrong numbers and ads: everybody writes the way they talk, and nothing buries a text you need."
+stage = "3"
+version = 3
+design = ["docs/story/phone.md"]
+numbers = ["Data/Phone", "Tools/phone.py"]
+content = ["docs/story/phone-script.md"]
+coming = ["code", "art"]
+
+[[system]]
 name = "Making change by hand"
 about = "Real bills in the jar, and change counted out at a door held on the chain."
 stage = "3"
 version = 3
 design = ["docs/mechanics/06-making-change.md"]
 coming = ["numbers", "code"]
+
+[[system]]
+name = "Free samples"
+about = "Give a regular half a gram to try at home. If they like it, they're more likely to send a friend."
+stage = "3"
+version = 3
+design = ["Plugins/FeloniousSim/README.md#how-regulars-remember-in-short-demo-version-3", "private:crafting"]
+numbers = ["Data/Economy/DT_TrustRules.csv", "Data/Economy/DT_TrustEvents.csv", "Data/Crafting/DT_Recipes.csv"]
+code = ["Economy"]
+tests = ["RegularsModelTests.cpp", "CraftModelTests.cpp"]
 
 [[system]]
 name = "Cash in bricks"

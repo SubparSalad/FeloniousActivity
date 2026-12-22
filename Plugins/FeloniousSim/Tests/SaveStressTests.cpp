@@ -665,6 +665,7 @@ namespace
 					break;
 				case 3: EconomySim::AnswerHaggle(Economy, Setup, Order.Id, Random.OneIn(2) ? EconomySim::EHaggleAnswer::Hold : EconomySim::EHaggleAnswer::MeetInMiddle, Events); break;
 				case 4: if (Random.OneIn(6)) { EconomySim::SendAway(Economy, Setup, Order.Id, Events); } break;
+				case 5: EconomySim::GiveSample(Economy, Setup, Order.Id, Bag, Events); break; // Off without the regulars' memory
 				default: break;
 				}
 			}

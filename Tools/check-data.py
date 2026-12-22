@@ -102,7 +102,7 @@ RESPONSES = ["None", "NeighborComment", "InspectionNotice", "PatrolSlowsDown", "
 TRUST_EVENTS = [
     "FairWeight", "LightBag", "HeavyBag", "OnTime", "Late", "MissedMeeting", "BetterThanUsual",
     "WorseThanUsual", "PriceBelowUsual", "PriceAboveUsual", "GaveCredit", "RefusedCredit",
-    "SoldBadBatch", "SlowReply", "NoReply", "SentAway",
+    "SoldBadBatch", "SlowReply", "NoReply", "SentAway", "LikedSample", "DislikedSample",
 ]
 BARKS = "Story/DT_Barks.csv"
 # The case file's names (Plugins/FeloniousSim/Source/FeloniousSim/Public/Case/CaseModel.h).
@@ -476,6 +476,8 @@ TABLES = {
         "SickBelowSafety": PERCENT,
         "SickAfterHours": ("int", 0, 168),
         "SickDays": ("int", 0, 30),
+        "SampleMinGrams": ("num", 0.05, 10),
+        "SampleAfterHours": ("int", 0, 168),
         "Notes": MAY_BE_BLANK,
     },
     "Economy/DT_CashRules.csv": {
@@ -2609,6 +2611,122 @@ TABLES.update({
     },
 })
 
+# The phone (docs/story/phone.md): how everybody writes, and every text and voicemail that isn't an order or part of a scene.
+# check_phone() has the rules.
+PHONE_CONTACTS = "Phone/DT_PhoneContacts.csv"
+PHONE_ITEMS = "Phone/DT_PhoneItems.csv"
+PHONE_LINES = "Phone/DT_PhoneLines.csv"
+PHONE_RULES = "Phone/DT_PhoneRules.csv"
+PHONE_CALLS = "Custody/DT_PhoneCalls.csv"
+# Who can send what. Strangers and ads are on the phone's Other list, and everybody else is on the main one.
+PHONE_KINDS = {
+    "Warning": ["Known"], "Tip": ["Known", "Town"], "Notice": ["Known", "Town"], "Chat": ["Known"], "WrongNumber": ["Stranger"], "Spam": ["Ad", "Known"],
+}
+PHONE_LIMITS = ["AnyExtra", "SameContact"]      # the two rows of DT_PhoneRules that aren't a kind
+PHONE_KNOWS_NOTHING = ["Town", "Stranger", "Ad"]     # they've never heard of the player, or of anybody the player knows
+PHONE_CASES = ["Sentence", "Small", "Capitals"]
+PHONE_REACTS = {
+    "None": None, "Weather": None, "Likes": None, "StoryEvent": "Story/DT_StoryTags.csv", "HeatEvent": "Heat/DT_HeatEvents.csv",
+    "RivalStep": "Rivals/DT_RivalSteps.csv", "RivalMove": "Rivals/DT_RivalMoves.csv", "StopReason": "Road/DT_StopReasons.csv",
+    "PhoneCall": PHONE_CALLS,
+}
+# The game knows about these before they happen, so a message about one can come some days early.
+PHONE_AHEAD = [("StopReason", "ExpiredTag"), ("RivalMove", "StashRobbery")]
+# What the phone never says, because something else does, or because it would spoil it.
+PHONE_LEAVES = {
+    ("Weather", "Storm"): "the radio is the only warning before a storm, so that listening is worth something",
+    ("StopReason", "Checkpoint"): "the radio is what tells the player about the bridge, so that listening is worth something",
+    ("HeatEvent", "UndercoverSale"): "the player would learn from a text who they had just sold to",
+    ("RivalMove", "LandlordWord"): "it's a quiet word, and the inspection notice is how the player finds out",
+    ("RivalMove", "CallItIn"): "it's only a tip, and knowing about it would give the caller away",
+}
+# What another table says the player hears from somebody on the phone, so there has to be a message about it.
+PHONE_PROMISES = {
+    ("RivalMove", "SpreadWord"): "The radio leaves it to a regular, so nobody would tell the player",
+    ("RivalMove", "StashRobbery"): "A wrong number the day before is one of its signs (DT_RivalSteps)",
+    ("RivalStep", "Watching"): "Kai says somebody asked about the player (DT_RivalSteps)",
+    ("RivalStep", "War"): "The regulars text that they'll be back when it's over (DT_RivalSteps)",
+    ("StopReason", "ExpiredTag"): "The phone reminds the player (DT_StopReasons)",
+    ("StopReason", "KnownToPolice"): "People tell the player that somebody has been asking (DT_StopReasons)",
+}
+PHONE_FIRST_VERSION = 3     # the demo version with the voicemail page, and the first with more than orders to read
+PHONE_FIRST_RELEASE = "Stage3"
+PHONE_VOICE_LETTERS = 195   # one part of a voicemail
+PHONE_CHOICE_LETTERS = 40
+PHONE_HOME = re.compile(r"\b(Halcyon|4B|four B)\b|\{PlayerName\}", re.I)
+PHONE_EVERYDAY = ["None", "Likes", "Weather"]   # what the phone can plan in the morning. Anything else happens during the day.
+# Whoever the event is about is the only one who can write about it.
+PHONE_ABOUT_ONE = [("RivalMove", "LeanOnRegular")]
+PHONE_VISITS = [("HeatEvent", "VisitorAtNight"), ("HeatEvent", "ExtraVisitor")]     # the ones somebody at the door causes
+PHONE_NEVER = {"Nadia": ("!", "an exclamation mark"), "Pruitt": ("?", "a question mark")}   # the parts of Never a program can see
+PHONE_NO_COMPANY = ["Prizes"]   # the ad that never says who it's from. Every other one is a row in DT_Brands, where its name was looked up.
+PHONE_COME_AGAIN = 3    # wrong numbers that can come more than once, so the one before a robbery is never the only one
+# Two digits in a row are a unit or a time. More could be somebody's number, with or without the spaces, dots and brackets.
+LONG_NUMBER = re.compile(r"\(?\d(?:[ .()/-]{0,2}\d){2,}")
+ANY_ADDRESS = re.compile(r"\w\.[A-Za-z]")     # a letter, a dot and a letter, with no space
+WEB_ADDRESS = re.compile(r"\bwww\.|https?:|\b[\w-]+\.(?:com|net|org|co|io|gov|info|biz|app|shop)\b|\S@\S", re.I)
+NOT_HOME_YET = re.compile(r"\bmy (own )?place\b", re.I)    # story.py's NEVER_SAID: the room isn't called that until the player does
+SENTENCE_START = re.compile(r"(?:^|[.!?]\s+)([A-Z][a-z]+)")
+TABLES.update({
+    PHONE_CONTACTS: {
+        "Version": DEMO_VERSION,
+        "Release": RELEASE,
+        "Character": row_of("DT_Characters"),
+        "Brand": row_of("DT_Brands"),
+        "ShownAs": ("text",),
+        "Kind": ("enum", ["Known", "Town", "Stranger", "Ad"]),
+        "Age": ("maybe", ("int", 18, 120)),     # content rule 5: adults only
+        "FromDay": ("int", 0, 60),
+        "Case": ("enum", PHONE_CASES),
+        "Ending": ("text",),
+        "MostLetters": ("int", 40, 180),
+        "MostInARow": ("int", 1, 5),
+        "ReplyMinutes": ("int", 0, 120),
+        "Style": ("text",),
+        "Never": ("text",),
+        "Notes": MAY_BE_BLANK,
+    },
+    PHONE_ITEMS: {
+        "Version": DEMO_VERSION,
+        "Release": RELEASE,
+        "Kind": ("enum", list(PHONE_KINDS)),
+        "Contact": row_of("DT_PhoneContacts", none=False),
+        "ReactsTo": ("enum", list(PHONE_REACTS)),
+        "Trigger": ("text",),
+        "WaitDays": ("int", -7, 14),
+        "FreshDays": ("int", 0, 30),
+        "FromDay": ("int", 0, 60),
+        "TimeOfDay": ("enum", ["Any", "Morning", "Evening", "Night"]),
+        "Follows": row_of("DT_PhoneItems"),
+        "OnlyIf": ("event",),
+        "Unless": row_of("DT_Equipment"),
+        "Who": ("enum", ["Anyone", "CameByToday", "Them", "NotTheirFriend"]),
+        "AgainDays": ("int", 0, 365),
+        "Helps": MAY_BE_BLANK,
+        "Notes": MAY_BE_BLANK,
+    },
+    PHONE_LINES: {
+        "Item": row_of("DT_PhoneItems", none=False),
+        "Channel": ("enum", ["Text", "Voicemail"]),
+        "Line": ("text",),
+        "Next": ("maybe", row_of("DT_PhoneLines", none=False)),
+        "Choice1": MAY_BE_BLANK,
+        "Choice1Next": ("maybe", row_of("DT_PhoneLines", none=False)),
+        "Choice2": MAY_BE_BLANK,
+        "Choice2Next": ("maybe", row_of("DT_PhoneLines", none=False)),
+        "Note": MAY_BE_BLANK,
+    },
+    PHONE_RULES: {
+        "MostPerDay": ("int", 1, 10),
+        "DaysBetween": ("int", 0, 30),
+        "FromDay": ("int", 1, 60),
+        "Buzz": ("enum", ["Full", "Soft", "None"]),
+        "bCounts": ("bool",),
+        "KeepDays": ("int", 0, 60),
+        "Notes": MAY_BE_BLANK,
+    },
+})
+
 TABLE_PATHS = {Path(relative).stem: relative for relative in TABLES}
 
 # Rows version one can't do without, and what each one is. Nothing else in the tables points at them, so without this
@@ -3919,6 +4037,30 @@ def check_cash(rows_of):
                                                       "so banding it saves no counting. Put less.")
 
 
+def check_samples(rows_of):
+    """Design rules for free samples: one weighed out right is one a regular will take, and it uses up what is weighed."""
+    trust, recipes, steps = rows_of("Economy/DT_TrustRules.csv"), rows_of("Crafting/DT_Recipes.csv"), rows_of("Crafting/DT_RecipeSteps.csv")
+    if trust is None or recipes is None or steps is None:
+        return
+    bagging = recipes.get("Bag_Sample")
+    if bagging is None:
+        problem("Data/Crafting/DT_Recipes.csv", "needs a recipe named Bag_Sample: it's how a free sample is made.")
+        return
+    weigh = next((row for row in steps.values() if row["Recipe"] == "Bag_Sample" and row["Control"] == "Weight"), None)
+    if weigh is None:
+        problem("Data/Crafting/DT_Recipes.csv, row Bag_Sample", "has no Weight step in DT_RecipeSteps, so nothing says how much goes in a sample.")
+        return
+    target = num(weigh, "Target")
+    if num(bagging, "Input1Amount") != target:
+        problem("Data/Crafting/DT_Recipes.csv, row Bag_Sample, Input1Amount", f"is {bagging['Input1Amount']}, but the Weigh step in DT_RecipeSteps "
+                                                                             f"aims for {target:g}, and that is what comes out of the jar. Put {target:g}.")
+    lightest = round(target - num(weigh, "PerfectBand"), 4)
+    for name, row in trust.items():
+        if num(row, "SampleMinGrams") > lightest:
+            problem(f"Data/Economy/DT_TrustRules.csv, row {name}, SampleMinGrams", f"is {row['SampleMinGrams']}, but Bag_Sample aims for {target:g} g, so a "
+                                                                                   f"well-weighed sample could be refused at the door. Put {lightest:g} or less.")
+
+
 def check_pre_rolls(rows_of):
     """Design rules for pre-rolls (C22): worth more than the same Shake in a bag, and less than the next grade up."""
     rules, recipes = rows_of("Economy/DT_PreRollRules.csv"), rows_of("Crafting/DT_Recipes.csv")
@@ -4823,6 +4965,16 @@ def check_radio_lines(rows_of):
                                f"with Situation {name}" + (": both stations read the same news." if item["Station"] == "Both" else "."))
 
 
+def tags_first_used(rows_of):
+    """Each event in the story, and the first demo version that has it."""
+    first = {}
+    for scene in (rows_of("Story/DT_StoryScenes.csv") or {}).values():
+        for tag in (scene["Event"], scene["StartsOn"], scene["OnlyIf"]):
+            if tag:
+                first[tag] = min(num(scene, "Version"), first.get(tag, 99))
+    return first
+
+
 def check_radio(rows_of):
     """What may be on the radio, and when (docs/audio/radio.md)."""
     items = rows_of(RADIO_ITEMS)
@@ -4830,11 +4982,7 @@ def check_radio(rows_of):
         return      # the message about that file comes first
     tags = {row["Tag"] for row in (rows_of("Story/DT_StoryTags.csv") or {}).values()}
     answered = set()   # everything in the game that has something on the radio about it
-    first_used = {}    # each event in the story, and the first demo version that has it
-    for scene in (rows_of("Story/DT_StoryScenes.csv") or {}).values():
-        for tag in (scene["Event"], scene["StartsOn"], scene["OnlyIf"]):
-            if tag:
-                first_used[tag] = min(num(scene, "Version"), first_used.get(tag, RADIO_FIRST_VERSION + 99))
+    first_used = tags_first_used(rows_of)
     for name, item in items.items():
         where = f"Data/{RADIO_ITEMS}, row {name}"
         kind, reacts, trigger = item["Kind"], item["ReactsTo"], item["Trigger"]
@@ -4924,6 +5072,278 @@ def check_radio(rows_of):
     for product, (_, step) in last_legal.items():
         if ("ProductListing", step) not in answered:
             problem(where, f"has no story for {step} (DT_ProductListing), the last days {product} is legal. The player is always told the date.")
+
+
+def phone_style_problem(contact, line, channel, names):
+    """What's wrong with how somebody writes, by their row in DT_PhoneContacts. None if it sounds like them."""
+    most = int(contact["MostLetters"]) if channel == "Text" else PHONE_VOICE_LETTERS
+    if len(line) > most:
+        return f"is {len(line)} letters long, and {most} is the most for " + ("them (MostLetters)" if channel == "Text" else "one part of a voicemail") + ". Split it, or cut it."
+    never, called = PHONE_NEVER.get(contact["Character"], (None, None))
+    if never and never in line:
+        return f"has {called} in it, and they never use one."
+    if channel != "Text":
+        return None
+    if contact["Ending"] != "None" and not line.endswith(f" {contact['Ending']}"):
+        return f'has to end in " {contact["Ending"]}". Every one of their texts does.'
+    own = re.sub(r"\{\w+\}", "", line)      # what the game fills in follows its own rule
+    if contact["Case"] == "Capitals" and re.search(r"[a-z]", own):
+        return "has small letters in it, and they only write in capitals."
+    if contact["Case"] == "Small":
+        big = next((word for word in SENTENCE_START.findall(own) if word not in names), None)
+        if big:
+            return f"starts a sentence with {big}, and they write in small letters. Only a name keeps its capital."
+    return None
+
+
+def check_phone(rows_of):
+    """The texts and voicemails between the scenes: who writes, how, what about, and when (docs/story/phone.md)."""
+    contacts, items, lines, limits = (rows_of(table) for table in (PHONE_CONTACTS, PHONE_ITEMS, PHONE_LINES, PHONE_RULES))
+    if None in (contacts, items, lines, limits):
+        return      # the message about that file comes first
+    characters, brands = rows_of("Story/DT_Characters.csv") or {}, rows_of(BRANDS) or {}
+    calls, customers = rows_of(PHONE_CALLS) or {}, rows_of("Economy/DT_Customers.csv") or {}
+    scenes, barks = rows_of("Story/DT_StoryScenes.csv") or {}, rows_of(BARKS) or {}
+    tokens = rows_of("Story/Tokens.csv") or {}
+    tags = {row["Tag"] for row in (rows_of("Story/DT_StoryTags.csv") or {}).values()}
+    first_used = tags_first_used(rows_of)
+    demo_days = max((num(row, "DemoLengthDays") for row in (rows_of("Core/DT_GameRules.csv") or {}).values()), default=0) or 1000
+    equipment = rows_of("Growing/DT_Equipment.csv") or {}
+    # A name keeps its capital even for somebody who never uses one.
+    names = {word for row in [*characters.values(), *(rows_of("World/DT_Districts.csv") or {}).values()] for word in row["DisplayName"].split()}
+
+    for name, contact in contacts.items():
+        where = f"Data/{PHONE_CONTACTS}, row {name}"
+        kind, shown, character = contact["Kind"], contact["ShownAs"], characters.get(contact["Character"])
+        if (kind == "Known") != bool(character):
+            problem(f"{where}, Character", "is None, and somebody the player knows has a row in DT_Characters." if kind == "Known"
+                    else f"is {contact['Character']}, and a {kind} is nobody the player knows. Put None, or make the Kind Known.")
+        if character and contact["Character"] == name:
+            if character["ContactName"] and character["ContactName"] != shown:
+                problem(f"{where}, ShownAs", f"is {shown}, and DT_Characters calls that contact {character['ContactName']}. Make them the same.")
+            if contact["Version"] != character["Version"]:
+                problem(f"{where}, Version", f"is {contact['Version']}, and {name} arrives in {character['Version']} (DT_Characters). Make them the same.")
+        if (kind == "Stranger") != bool(contact["Age"]):
+            problem(f"{where}, Age", "is empty. A stranger is an adult, so say how old. For a machine, it's the recorded voice's." if kind == "Stranger"
+                    else "is only for a stranger. Leave it empty: anybody the player knows has their age in DT_Characters.")
+        version = num(contact, "Version")
+        if version and contact["Release"] != VERSION_FOLDS[version]:
+            problem(f"{where}, Release", f"has to be {VERSION_FOLDS[version]}, the stage demo version {version:g} belongs to.")
+        brand = brands.get(contact["Brand"])
+        if kind == "Ad" and not brand and name not in PHONE_NO_COMPANY:
+            problem(f"{where}, Brand", "is None. An ad is from a company in DT_Brands, where somebody has looked its name up. Add the company there first.")
+        if version and num(contact, "FromDay") > demo_days:
+            problem(f"{where}, FromDay", f"is {contact['FromDay']}, and the demo is over after day {demo_days:g}. Put an earlier day, or Version 0.")
+        if ANY_ADDRESS.search(shown):
+            problem(f"{where}, ShownAs", "looks like a web address, and it could be somebody's. Leave it out.")
+        if brand and brand["DisplayName"] != shown:
+            problem(f"{where}, ShownAs", f"is {shown}, and the brand is called {brand['DisplayName']} (DT_Brands). Make them the same.")
+        if re.search(r"\d", shown):
+            wrote_after = {items[item]["Trigger"] for item in items if items[item]["Contact"] == name and items[item]["ReactsTo"] == "PhoneCall"}
+            owner = next((call for call, row in calls.items() if row["Number"] == shown and call not in wrote_after), None)
+            twin = next((other for other in contacts if other != name and contacts[other]["ShownAs"] == shown), None)
+            if not MADE_UP_PHONE.fullmatch(shown):
+                problem(f"{where}, ShownAs", f"is {shown}, which could be somebody's number. Use one from 555-0100 to 555-0199.")
+            elif owner or twin:
+                problem(f"{where}, ShownAs", f"is {shown}, and that's {owner or twin}'s number ({'DT_PhoneCalls' if owner else 'another row here'}). Pick another.")
+
+    # Everybody who writes in the story has a style, and keeps to it there too.
+    for table, rows in (("Story/DT_StoryScenes.csv", scenes), (BARKS, barks)):
+        for name, row in rows.items():
+            if row["Channel"] not in ("Text", "Voicemail") or row["Speaker"] == "Player":
+                continue
+            if row["Speaker"] not in contacts:
+                problem(f"Data/{PHONE_CONTACTS}", f"has no row {row['Speaker']}, and they write to the player in Data/{table}, row {name}. "
+                                                  "Add one that says how they text.")
+                break
+            wrong = phone_style_problem(contacts[row["Speaker"]], row["Line"], row["Channel"], names)
+            if wrong:
+                problem(f"Data/{table}, row {name}, Line", f"{wrong} Their style is in DT_PhoneContacts, row {row['Speaker']}.")
+
+    answered = set()    # everything in the game that somebody writes about
+    teller = set()      # and who does
+    for name, item in items.items():
+        where = f"Data/{PHONE_ITEMS}, row {name}"
+        contact, kind = contacts.get(item["Contact"]), item["Kind"]
+        version, reacts, trigger = num(item, "Version"), item["ReactsTo"], item["Trigger"]
+        if not name.startswith(f"{item['Contact']}_"):
+            problem(where, f"is from {item['Contact']}, so its name starts with {item['Contact']}_. Change the name or the Contact.")
+        if contact and contact["Kind"] not in PHONE_KINDS[kind]:
+            problem(f"{where}, Kind", f"is {kind}, and {item['Contact']} is a {contact['Kind']} (DT_PhoneContacts). "
+                                      f"They can send {in_words([some for some, who in PHONE_KINDS.items() if contact['Kind'] in who])}.")
+        if version and version < PHONE_FIRST_VERSION:
+            problem(f"{where}, Version", f"is {version:g}, and until version {PHONE_FIRST_VERSION} the phone only has orders on it. Put {PHONE_FIRST_VERSION} or later, or 0.")
+        elif version and item["Release"] != VERSION_FOLDS[version]:
+            problem(f"{where}, Release", f"has to be {VERSION_FOLDS[version]}, the stage demo version {version:g} belongs to.")
+        elif not version and RELEASES.index(item["Release"]) < RELEASES.index(PHONE_FIRST_RELEASE):
+            problem(f"{where}, Release", f"is {item['Release']}, and these messages start in {PHONE_FIRST_RELEASE}. Put that, or a later one.")
+        wait, fresh = num(item, "WaitDays"), num(item, "FreshDays")
+        if kind in ("Tip", "Warning") and (reacts in PHONE_EVERYDAY or not item["Helps"]):
+            problem(f"{where}, {'ReactsTo' if reacts in PHONE_EVERYDAY else 'Helps'}",
+                    f"is {reacts if reacts in PHONE_EVERYDAY else 'empty'}. A {kind} is about something that happened, so say what "
+                    f"{'makes it true, or make it Chat' if reacts in PHONE_EVERYDAY else 'it tells the player'}.")
+        if version and num(item, "FromDay") > demo_days:
+            problem(f"{where}, FromDay", f"is {item['FromDay']}, and the demo is over after day {demo_days:g}. Put an earlier day, or Version 0.")
+        if reacts not in PHONE_EVERYDAY and wait == 0 and item["TimeOfDay"] == "Morning":
+            problem(f"{where}, TimeOfDay", "is Morning, and this is sent as soon as it happens. Put Any, or WaitDays 1 for the next morning.")
+        fix = next((word for word in re.findall(r"\((\w+)\)", item["Helps"]) if word in equipment), None)
+        if fix and item["Unless"] != fix:
+            problem(f"{where}, Unless", f"is {item['Unless']}, and the text says to get {fix}. Put {fix}, so nobody who has one is told to get it.")
+        who, about = item["Who"], (reacts, trigger)
+        if (who == "Them") != (about in PHONE_ABOUT_ONE):
+            problem(f"{where}, Who", f"has to be Them: {trigger} happens to one regular, and only that one can say so." if about in PHONE_ABOUT_ONE
+                    else "is Them, and this doesn't happen to one regular. Put Anyone.")
+        elif who == "CameByToday" and (item["Contact"] not in customers or reacts in PHONE_EVERYDAY or wait):
+            problem(f"{where}, Who", "is CameByToday, which is for a regular who saw something at the door that day. Put Anyone.")
+        elif who == "NotTheirFriend" and (about not in PHONE_VISITS or not any(row["ReferredBy"] == item["Contact"] for row in customers.values())):
+            problem(f"{where}, Who", "is NotTheirFriend, which is for a visit, and for somebody who sent the player a friend (ReferredBy in DT_Customers). Put Anyone.")
+        seen, first = {name}, item["Follows"]
+        while first in items and first not in seen:
+            seen.add(first)
+            first = items[first]["Follows"]
+        before = items.get(item["Follows"])
+        if first in seen:
+            problem(f"{where}, Follows", "goes round in a circle, so none of them would ever be sent. The first one follows None.")
+        elif before and (before["ReactsTo"] != "None" or before["OnlyIf"] not in ("None", item["OnlyIf"])):
+            problem(f"{where}, Follows", f"{item['Follows']} is only sent if something happens, so this one might never be. Follow an everyday one, or put None.")
+        if item["OnlyIf"] != "None":
+            if item["OnlyIf"] not in tags:
+                problem(f"{where}, OnlyIf", f"there is no {item['OnlyIf']} in DT_StoryTags. {pick(item['OnlyIf'], tags, ', or None')}")
+            elif version and first_used.get(item["OnlyIf"], 0) > version and not item["OnlyIf"].startswith("Customer."):   # the regulars' memory has those
+                problem(f"{where}, OnlyIf", f"{item['OnlyIf']} first happens in demo version {first_used[item['OnlyIf']]:g}, and this row is in {version:g}.")
+        if wait < 0 and (reacts, trigger) not in PHONE_AHEAD:
+            problem(f"{where}, WaitDays", f"is {wait:g}, and nobody can write about {trigger} before it happens. Put 0 or more.")
+        if reacts in ("None", "Likes") and (wait or fresh):
+            problem(f"{where}, {'WaitDays' if wait else 'FreshDays'}", "only counts for something that happens on a day. Put 0.")
+        if reacts == "None" and trigger != "None":
+            problem(f"{where}, Trigger", "has to be None when ReactsTo is None.")
+        elif reacts == "Weather" and trigger not in SOUND_WEATHER[1:]:
+            problem(f"{where}, Trigger", f"{trigger} isn't a kind of weather the game has. {pick(trigger, SOUND_WEATHER[1:])}")
+        elif reacts == "Likes":
+            likes = customers.get(item["Contact"], {}).get("PreferredScent", "Any")
+            if trigger != likes or likes == "Any":
+                problem(f"{where}, Trigger", f"is {trigger}, and {item['Contact']}'s PreferredScent is {likes} (DT_Customers). The text would send the player the wrong way.")
+        elif PHONE_REACTS[reacts]:
+            rows = rows_of(PHONE_REACTS[reacts])
+            there = tags if reacts == "StoryEvent" else rows or {}
+            if rows is None:
+                continue
+            if trigger not in there:
+                problem(f"{where}, Trigger", f"there is no {trigger} in {Path(PHONE_REACTS[reacts]).stem}. {pick(trigger, there)}")
+                continue
+            late = arrives_too_late(item, rows[trigger]) if reacts != "StoryEvent" else None
+            if late:
+                problem(f"{where}, Trigger", f"{trigger} {late[0]}, and this row {late[1]}.")
+            if reacts == "StoryEvent" and version and first_used.get(trigger, 0) > version:
+                problem(f"{where}, Trigger", f"{trigger} first happens in demo version {first_used[trigger]:g}, and this row is in {version:g}.")
+        if (reacts, trigger) in PHONE_LEAVES:
+            problem(f"{where}, Trigger", f"{trigger} is never on the phone: {PHONE_LEAVES[reacts, trigger]}.")
+        answered.add((reacts, trigger))
+        teller.add((item["Contact"], reacts, trigger))
+
+    where = f"Data/{PHONE_ITEMS}"
+    for (reacts, trigger), why in PHONE_PROMISES.items():
+        if (reacts, trigger) not in answered:
+            problem(where, f"has nothing about {trigger}. {why}. Add a row with ReactsTo {reacts} and Trigger {trigger}.")
+    for name, customer in customers.items():
+        if customer["PreferredScent"] != "Any" and (name, "Likes", customer["PreferredScent"]) not in teller:
+            problem(where, f"has no hint about the smell {name} likes, {customer['PreferredScent']} (DT_Customers). Plumber says they'll tell the player which: "
+                           f"add a Chat from {name} with ReactsTo Likes.")
+        if customer["bIsUndercover"] != "True" and name in contacts and (name, "RivalMove", "LeanOnRegular") not in teller:
+            problem(where, f"has nothing from {name} about another crew courting them. Only that regular can tell the player: add a Tip from {name} with "
+                           "ReactsTo RivalMove and Trigger LeanOnRegular.")
+
+    again = [name for name, item in items.items() if item["Kind"] == "WrongNumber" and item["ReactsTo"] == "None" and num(item, "AgainDays")]
+    if ("RivalMove", "StashRobbery") in answered and len(again) < PHONE_COME_AGAIN:
+        problem(where, f"has {len(again)} everyday wrong numbers that can come again, and it needs {PHONE_COME_AGAIN}. With fewer, the one before a robbery "
+                       "ends up being the only one, and everybody knows what it means. Give more of them AgainDays.")
+
+    where = f"Data/{PHONE_RULES}"
+    for name in [*PHONE_LIMITS, *PHONE_KINDS]:
+        if name not in limits:
+            problem(where, f"has no row {name}. " + ("Every kind of message needs its limits." if name in PHONE_KINDS else "It's what keeps the phone from filling up."))
+    for name, limit in limits.items():
+        if name not in PHONE_KINDS and name not in PHONE_LIMITS:
+            problem(f"{where}, row {name}", f"isn't a kind of message. {pick(name, [*PHONE_LIMITS, *PHONE_KINDS])}")
+            continue
+        buzz = {"Warning": ["Full"], "Tip": ["Soft"], "Chat": ["Soft", "None"]}.get(name, ["None"])
+        if limit["Buzz"] not in buzz:
+            problem(f"{where}, row {name}, Buzz", f"is {limit['Buzz']}. Put {in_words(buzz)}: a full buzz means somebody needs an answer, and the player has to be able to trust that.")
+        if (limit["bCounts"] == "True") == (name == "Warning"):
+            problem(f"{where}, row {name}, bCounts", "has to be False: nothing may crowd out a warning." if name == "Warning"
+                    else "has to be True, or the day's limit wouldn't hold.")
+
+    # The words.
+    strangers = {word for row in characters.values() for word in re.findall(r"\b[A-Z][a-z]{2,}\b", row["DisplayName"])} - {"The", "Unknown", "Nowish", "Old"}
+    words_too = {"Mom", "Plumber", "Deputy"}    # in small letters, these are only words
+    known = re.compile(rf"\b((?i:{'|'.join(sorted(map(re.escape, strangers - words_too)))})|{'|'.join(sorted(words_too))})\b") if strangers - words_too else None
+    by_item = {}
+    for name, line in lines.items():
+        by_item.setdefault(line["Item"], {})[name] = line
+    for name in items:
+        if name not in by_item:
+            problem(f"Data/{PHONE_ITEMS}, row {name}", f"has no words. Add a row to DT_PhoneLines with Item {name}.")
+    for item_name, own in by_item.items():
+        item = items.get(item_name)
+        contact = contacts.get(item["Contact"]) if item else None
+        if not contact:
+            continue
+        leads = {}      # each line, and the lines it can lead to
+        for name, line in own.items():
+            where = f"Data/{PHONE_LINES}, row {name}"
+            text, channel = line["Line"], line["Channel"]
+            picks = [number for number in "12" if line[f"Choice{number}"]]
+            leads[name] = [line[column] for column in ("Next", *(f"Choice{number}Next" for number in "12")) if line[column]]
+            if not name.startswith(f"{item_name}_"):
+                problem(where, f"is one of {item_name}'s, so its name starts with {item_name}_.")
+            if channel != next(iter(own.values()))["Channel"]:
+                problem(f"{where}, Channel", "isn't the same as the first line's. A message is all texts or all voicemail.")
+            for number in "12":
+                if line[f"Choice{number}Next"] and number not in picks:
+                    problem(f"{where}, Choice{number}", f"is empty, and Choice{number}Next isn't. Write what the player answers.")
+                if len(line[f"Choice{number}"]) > PHONE_CHOICE_LETTERS:
+                    problem(f"{where}, Choice{number}", f"is {len(line[f'Choice{number}'])} letters long, and {PHONE_CHOICE_LETTERS} fit on a button.")
+            if picks and (line["Next"] or channel == "Voicemail"):
+                problem(f"{where}, Next" if line["Next"] else f"{where}, Choice1", "nobody can answer a voicemail with a button." if channel == "Voicemail"
+                        else "has to be empty when there are answers to pick from.")
+            for target in leads[name]:
+                if target in lines and target not in own:
+                    problem(where, f"leads to {target}, which belongs to {lines[target]['Item']}. A message stays inside its own item. For a later one, use Follows.")
+            for column, words in (("Line", text), *((f"Choice{number}", line[f"Choice{number}"]) for number in picks)):
+                missing = next((word for word in re.findall(r"\{(\w+)\}", words) if word not in tokens), None)
+                if missing:
+                    problem(f"{where}, {column}", f"{{{missing}}} is not in Tokens.csv. {pick(missing, tokens)}")
+                if NOT_HOME_YET.search(words):
+                    problem(f"{where}, {column}", "calls the room somebody's place. No line says it before the player does.")
+                if WEB_ADDRESS.search(words) or ANY_ADDRESS.search(words):
+                    problem(f"{where}, {column}", "has a web or mail address in it, and it could be somebody's. Leave it out.")
+                owner = next((row for row in calls.values() if row["DisplayName"] == contact["ShownAs"]), None)
+                for number in LONG_NUMBER.findall(words):
+                    if MADE_UP_PHONE.fullmatch(number) and (not owner or owner["Number"] == number):
+                        continue
+                    problem(f"{where}, {column}", f"has the number {number}, " + (f"and {contact['ShownAs']} answers {owner['Number']} (DT_PhoneCalls)." if owner
+                                                                                         else "which could be somebody's. Use one from 555-0100 to 555-0199."))
+            wrong = phone_style_problem(contact, text, channel, names)
+            if wrong:
+                problem(f"{where}, Line", f"{wrong} Their style is in DT_PhoneContacts, row {item['Contact']}.")
+            named = PHONE_HOME.search(text) or (known and known.search(text))
+            if named and contact["Kind"] in PHONE_KNOWS_NOTHING:
+                problem(f"{where}, Line", f"says {named[0]}, and {contact['ShownAs']} has never heard of the player or of anybody they know.")
+        first = next(iter(own))
+        reached, waiting = set(), [(first, 1)]
+        while waiting:
+            name, run = waiting.pop()
+            if run > num(contact, "MostInARow"):
+                problem(f"Data/{PHONE_LINES}, row {name}", f"is number {run} in a row, and {item['Contact']} sends {contact['MostInARow']} at most (DT_PhoneContacts).")
+                break
+            if name in reached:
+                continue
+            reached.add(name)
+            answers = own[name]["Choice1"] or own[name]["Choice2"]
+            waiting += [(target, 1 if answers else run + 1) for target in leads[name] if target in own]
+        lost = next((name for name in own if name not in reached), None)
+        if lost:
+            problem(f"Data/{PHONE_LINES}, row {lost}", f"is never reached from {first}. Put it in the Next of the line before it, or in the answer that leads to it.")
 
 
 def check_law(game_rules, evidence, feeds, warrants, charges, rules):
@@ -6133,6 +6553,7 @@ def check_rules(tables):
     check_stash(rows_of)
     check_nerve(rows_of)
     check_cash(rows_of)
+    check_samples(rows_of)
     check_pre_rolls(rows_of)
     check_gear(equipment, rows_of("Growing/DT_GearWear.csv"), craft_items, recipes)
     check_built(equipment, recipes)
@@ -6160,6 +6581,7 @@ def check_rules(tables):
     check_signs(rows_of)
     check_radio_lines(rows_of)
     check_radio(rows_of)
+    check_phone(rows_of)
 
     check_crew(rows_of)
     check_road(rows_of)

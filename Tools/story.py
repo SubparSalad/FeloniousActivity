@@ -7,10 +7,11 @@ tables. This script reads them through the one schema for every table
 
   docs/story/demo-script.md   the whole script, readable on a phone
   docs/story/radio-script.md  the radio, both stations side by side (Tools/radio.py writes the words)
+  docs/story/phone-script.md  the texts and voicemails between the scenes (Tools/phone.py writes the words)
   Data/Story/DT_StoryTags.csv  every event name the dialogue uses, as Gameplay Tags
 
 Usage (works in fish and bash):
-  python3 Tools/story.py build   check, then rewrite the three files above
+  python3 Tools/story.py build   check, then rewrite the four files above
   python3 Tools/story.py check   check only; also fails if one of them is out of date
   python3 Tools/story.py early   list what a demo with only versions 1, 2 and 6 takes from version 6
 
@@ -29,7 +30,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 check_data = importlib.import_module("check-data")
-import radio  # noqa: E402  (it needs the path above)
+import phone  # noqa: E402  (they need the path above)
+import radio  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 CHARACTERS = "Story/DT_Characters.csv"
@@ -67,7 +69,7 @@ EQUIPMENT = "Growing/DT_Equipment.csv"
 SKILLS = "Progression/DT_Skills.csv"
 GROW_PROBLEMS = "Growing/DT_GrowProblems.csv"  # pests, mold and feeding mistakes
 READS = (CHARACTERS, SCENES, BARKS, TOKENS, CUSTOMERS, HEAT_EVENTS, HEAT_LEVELS, TRUST_EVENTS, SEEDS, GRADES, EQUIPMENT, SKILLS, GROW_PROBLEMS,
-         *(table for table in radio.READS if table != "Story/DT_StoryTags.csv"))  # this script writes that one
+         *(table for table in (*radio.READS, *phone.READS) if table != "Story/DT_StoryTags.csv"))  # this script writes that one
 # Said for each problem a plant can have: who, the start of the situation, the channel and what it's for.
 PROBLEM_LINES = [
     ("Player", "Trouble_", "Thought", "what Ash sees the first time"),
@@ -139,6 +141,7 @@ CREDIT_EVENTS = {"GaveCredit", "RefusedCredit"}  # only for regulars who ask for
 TAGS = ROOT / "Data" / "Story" / "DT_StoryTags.csv"
 SCRIPT = ROOT / "docs" / "story" / "demo-script.md"
 RADIO_SCRIPT = ROOT / "docs" / "story" / "radio-script.md"
+PHONE_SCRIPT = ROOT / "docs" / "story" / "phone-script.md"
 
 # How the script names each channel. The channels themselves are STORY_CHANNELS in Tools/check-data.py.
 CHANNELS = {
@@ -846,7 +849,7 @@ def main() -> int:
 
     if not problems:
         built = {TAGS: tags_csv(scenes), SCRIPT: script_md(characters, scenes, barks, tokens),
-                 RADIO_SCRIPT: radio.script_md()}
+                 RADIO_SCRIPT: radio.script_md(), PHONE_SCRIPT: phone.script_md()}
         for path, text in built.items():
             if mode == "build":
                 path.parent.mkdir(parents=True, exist_ok=True)
@@ -862,7 +865,7 @@ def main() -> int:
         return 1
     lines = len(scenes) + len(barks)
     print(f"  ✓ Dialogue OK: {len({r['Scene'] for r in scenes})} scenes, {lines} lines, {len(characters)} characters."
-          + (" Rebuilt both scripts and the tag table." if mode == "build" else ""))
+          + (" Rebuilt the three scripts and the tag table." if mode == "build" else ""))
     return 0
 
 

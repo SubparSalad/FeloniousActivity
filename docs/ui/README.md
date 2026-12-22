@@ -470,6 +470,7 @@ These are sketches, not specs: enough to check that version one's widgets have r
 ![Phone apps](wireframes/v3-01-phone-apps.svg)
 
 - **Voicemail (#297)**: a phone page listing voicemails, with a transcript that always shows as it plays (Channel `Voicemail`).
+- **More than orders**: small talk, notices and, from version 5, wrong numbers and ads. An order, a scene, rent or an inspection is pinned on top, strangers and ads go on a second list called Other, and at most two everyday ones arrive in a day. Who writes, how and when is in [the phone between the scenes](../story/phone.md).
 - **Calendar (#303)**: rent day from `DT_Bills`, regulars' paydays from `DT_Customers`, and meeting windows from accepted orders (#101).
 - **Goals (#220)**: three short goals at a time from the Narrator `Goal` lines. The guided first hour (#217) runs through Plumber's texts in the Texts app.
 - **The phone in your pocket (#157)**: from here the phone can be raised anywhere (a key such as Tab, gamepad View), since there's now more on it than orders.

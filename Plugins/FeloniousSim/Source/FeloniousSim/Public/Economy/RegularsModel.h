@@ -49,6 +49,8 @@ namespace EconomySim
 		SlowReply,       // you answered their text long after it came
 		NoReply,         // you never answered their text
 		SentAway,        // you closed the door on them without selling, or left them standing there until they went
+		LikedSample,     // they tried a free sample and it was at least as good as their last bag
+		DislikedSample,  // they tried a free sample and it was worse than their last bag
 		None             // no event: also the number of events
 	};
 
@@ -104,6 +106,8 @@ namespace EconomySim
 		float SickBelowSafety = 0.f;      // a bag with a Safety score below this makes whoever buys it sick (0: never)...
 		int SickAfterHours = 0;           // ...this many hours after the sale. They text about it...
 		int SickDays = 0;                 // ...and order nothing until this many days later
+		float SampleMinGrams = 0.f;       // a free sample lighter than this isn't enough to try: they won't take it
+		int SampleAfterHours = 0;         // game hours after you hand over a sample that they try it at home and make up their mind
 	};
 
 	// How a regular feels about you, for their lines: Wary well below the trust they
@@ -123,7 +127,7 @@ namespace EconomySim
 	// FairWeight, LightBag and HeavyBag; minutes waited for OnTime, Late and
 	// MissedMeeting, and minutes to reply for SlowReply; dollars per gram for
 	// PriceBelowUsual and PriceAboveUsual; dollars owed for GaveCredit; the grade's
-	// number for BetterThanUsual and WorseThanUsual. 0 for the others, and for
+	// number for BetterThanUsual, WorseThanUsual, LikedSample and DislikedSample. 0 for the others, and for
 	// anything that isn't a real number.
 	double MemoryDetailInPlainUnits(ETrustEvent Event, float Detail);
 
@@ -162,6 +166,8 @@ namespace EconomySim
 		int IntroducedDay = 0;           // a sent friend's first text comes on this day or later
 		FMinute SickMinute = 0;          // when a bag you sold them is going to make them sick (0: none will)
 		int WellDay = 0;                 // they got sick: no orders before this day
+		FMinute SampleMinute = 0;        // when they'll try the free sample they took home (0: they have none)
+		PlantSim::EGrade SampleGrade = PlantSim::EGrade::Good; // the grade of that sample
 		bool bElsewhere = false;         // they buy from somebody else for now, such as a rival crew: no texts until they're back (SetElsewhere)
 	};
 
