@@ -27,7 +27,7 @@ The save lives in `Saved/SaveGames/Felonious/` inside the project while playing 
 | `Run.fasave.next` | Only while a new snapshot is being written |
 | `Run.faowner` | A number that says which copy of the game opened the save last. Not part of the save itself: **Delete Save** leaves it, and the next save takes it over |
 
-To start a fresh run while testing, close the game and delete the `Felonious` folder. The game itself calls **Delete Save** (for example on the eviction screen).
+To start a fresh run while testing, close the game and delete the `Felonious` folder. The game itself calls **Delete Save** (for example on the eviction screen). If another program has one of the files open, **Delete Save** returns false and stops there, so the old run still loads at the next start and can be deleted again.
 
 ## What is saved
 
