@@ -20,6 +20,7 @@
 #include "Saving/PreRollSaveSections.h"
 #include "Saving/ProductSaveSections.h"
 #include "Saving/RegularsSave.h"
+#include "Saving/PropertySaveSections.h"
 #include "Saving/RoadSaveSections.h"
 
 #include <cmath>
@@ -644,6 +645,8 @@ namespace SaveSim
 			return CrewVersion;
 		case Section::Road:
 			return RoadVersion;
+		case Section::Property:
+			return PropertyVersion;
 		default:
 			return 0;
 		}

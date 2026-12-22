@@ -22,6 +22,7 @@
 #include "Gear/GearModel.h"
 #include "Growing/StrainGenetics.h"
 #include "Laundering/LaunderingModel.h"
+#include "Property/PropertyModel.h"
 #include "Road/RoadModel.h"
 #include "Saving/BankSaveSections.h"
 #include "Saving/BrickSaveSections.h"
@@ -29,6 +30,7 @@
 #include "Saving/CrewSaveSections.h"
 #include "Saving/GearSaveSections.h"
 #include "Saving/PreRollSaveSections.h"
+#include "Saving/PropertySaveSections.h"
 #include "Saving/RoadSaveSections.h"
 #include "Saving/SaveSections.h"
 #include "Storage/StashModel.h"
@@ -947,4 +949,95 @@ namespace SimTest::PlayRoad
 			Put(Log, "event", static_cast<int>(Event.Type), Event.Minute, Event.Order, Event.Customer, Event.Vehicle, static_cast<int>(Event.Reason));
 		}
 	}
+}
+
+namespace SimTest::PlayProperty
+{
+	using namespace PropertySim;
+	using SaveSim::ReadProperty;
+	using SaveSim::WriteProperty;
+
+	inline const FData& Tables()
+	{
+		return SimTest::SaveTables().Property.Data;
+	}
+
+	inline const std::vector<std::string>& Names()
+	{
+		return SimTest::SaveTables().Property.PlaceNames;
+	}
+
+	inline bool Reload(const FProperty& In, FProperty& Out)
+	{
+		std::string Problem;
+		return ReadProperty(WriteProperty(In, Names()), Names(), Out, Problem);
+	}
+
+	// Some days pass, and then somebody does the next thing: takes a place any way there is,
+	// wires it, pays late or not at all, moves, sells, gets searched or goes away for a while.
+	inline void Step(FProperty& Property, int Number, std::string& Log)
+	{
+		FScriptDice Dice(Number);
+		FEvents Events;
+		AdvanceTo(Property, Tables(), Property.Minute + Dice.Below(4 * MinutesPerDay), Events);
+		FStanding Standing;
+		Standing.Customers = Dice.Below(60);
+		Standing.Contacts = static_cast<std::uint8_t>(Dice.Below(8));
+		Standing.Engineering = Dice.Below(9);
+		const int Row = Dice.Below(static_cast<int>(Tables().Places.size()));
+		// Mostly one of the places they have, or had.
+		const int Known = Property.Places.empty() ? Row : Property.Places[static_cast<std::size_t>(Dice.Below(static_cast<int>(Property.Places.size())))].Row;
+		const int Choice = Dice.Below(16);
+		FQuote Bill;
+		FCents Cents = 0;
+		EMoney Money = EMoney::Either;
+		EResult Result = EResult::Done;
+		switch (Choice)
+		{
+		case 0:
+		case 1:
+		case 2:
+			Result = Take(Property, Tables(), Standing, Row, static_cast<EDeal>(Dice.Below(static_cast<int>(EDeal::Count))), Bill);
+			break;
+		case 3:
+		case 4:
+			Result = Fit(Property, Tables(), Standing, Known, static_cast<ERoom>(Dice.Below(RoomCount)), Dice.OneIn(2), Bill);
+			break;
+		case 5:
+			Result = MoveHome(Property, Tables(), Known);
+			break;
+		case 6:
+			Result = Dice.OneIn(3) ? MoveOut(Property, Tables(), Known, Cents, Events) : EResult::Done;
+			break;
+		case 7:
+			Result = Dice.OneIn(3) ? Sell(Property, Tables(), Known, Cents, Money, Events) : EResult::Done;
+			break;
+		case 8:
+			Result = Dice.OneIn(3) ? Searched(Property, Tables(), Known, Dice.OneIn(2), Events) : EResult::Done;
+			break;
+		case 9:
+			if (Dice.OneIn(8))
+			{
+				LockedUp(Property, Tables(), DayOf(Property.Minute) + Dice.Below(60), Dice.OneIn(3), Events);
+			}
+			break;
+		case 10:
+		case 11:
+			RecordPay(Property, Tables(), 100 * Dice.Below(200000));
+			break;
+		default:
+			Result = Pay(Property, Tables(), Known, Dice.OneIn(3) ? 100 * Dice.Below(300) : 100'000'000, Cents);
+			break;
+		}
+		const FGives Gets = Gives(Property, Tables(), Known);
+		Put(Log, "step", Choice, Row, Known, static_cast<int>(Result), Bill.Now, Cents, static_cast<int>(Money));
+		Put(Log, "now", Property.Minute, HomeRow(Property, Tables()), PlacesHeld(Property, Tables()), BillsPerWeek(Property, Tables()), ProvenPerWeek(Property, Tables()),
+			DaysLate(Property, Tables(), Known), Gets.PlantSpots, static_cast<int>(Gets.Rooms));
+		for (const FEvent& Event : Events)
+		{
+			Put(Log, "event", static_cast<int>(Event.Type), Event.Minute, Event.Row, Event.Cents, Event.Day, static_cast<int>(Event.Why), static_cast<int>(Event.Money));
+		}
+	}
+
+	inline FProperty Start() { return NewProperty(Tables(), 7 * 60); }
 }

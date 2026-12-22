@@ -45,6 +45,8 @@
 #include "Progression/Carryover.h"
 #include "Progression/SkillHooks.h"
 #include "Progression/SkillModel.h"
+#include "Property/PropertyModel.h"
+#include "Property/PropertyMoney.h"
 #include "Road/RoadCase.h"
 #include "Road/RoadModel.h"
 #include "Saving/BankSaveSections.h"
@@ -59,6 +61,7 @@
 #include "Saving/PreRollSaveSections.h"
 #include "Saving/ProductSaveSections.h"
 #include "Saving/RegularsSave.h"
+#include "Saving/PropertySaveSections.h"
 #include "Saving/RoadSaveSections.h"
 #include "Saving/SaveSections.h"
 #include "Saving/SaveStore.h"
@@ -178,6 +181,11 @@ SAVE_FIELDS(RoadSim::FVehicle, Id, Row, Broken, Meters, BreaksAt, TagUntil, InNa
 SAVE_FIELDS(RoadSim::FDelivery, Order, Customer, Place, From, Until, State)
 SAVE_FIELDS(RoadSim::FTraveler, bOut, LeftAt, Handed, Late, Stops, bDrove, Stop, NoStopBefore, NoKnownStopBefore)
 SAVE_FIELDS(RoadSim::FStop, Step, Reason, Reasons, OnTicket, Vehicle, Minutes, Suspicion, bSuspect, bNamedIt, bPattedDown)
+
+// Places around town: section 65
+SAVE_FIELDS(PropertySim::FProperty, Minute, Places, Home, InsideUntilDay, PayThisWeek, ProvenPay)
+SAVE_FIELDS(PropertySim::FPlace, Row, Hold, SinceDay, Deposit, bHoles, Rooms, Searches, NextBillDay, Owed, LateSinceDay, bFeeAdded, OutDay, LoanLeft,
+	LoanPerWeek, bStreetMoney, NotBeforeDay)
 
 // ---------------------------------------------------------------------------
 // Not saved
@@ -323,6 +331,18 @@ NOT_SAVED(RoadSim::FStopEnd, HandedOver, bOver, Reason, OnTicket, Ticket, bWarni
 	bTools, bLosesCar, bPassed, bClears, Minutes)
 NOT_SAVED(RoadSim::FRunEnd, HandedOver, Result, Minutes, Handed, Late, Stops, bDrove, bClean)
 NOT_SAVED(RoadSim::FStopCase, HandedOver, bArrest, bThrownOut, Record)
+
+// Places around town
+NOT_SAVED(PropertySim::FRules, FromTables)
+NOT_SAVED(PropertySim::FRoute, FromTables)
+NOT_SAVED(PropertySim::FPlaceRow, FromTables)
+NOT_SAVED(PropertySim::FRoomRow, FromTables)
+NOT_SAVED(PropertySim::FData, FromTables)
+NOT_SAVED(PropertySim::FStanding, WorkedOut, Customers, Contacts, Engineering) // from the customers, the contacts and the skills, which save themselves
+NOT_SAVED(PropertySim::FQuote, WorkedOut, Now, Money, PerWeek, PaidAheadWeeks, Deposit, Loan, PayNeeded)
+NOT_SAVED(PropertySim::FGives, WorkedOut, PlantSpots, CrewSlots, StashLevel, PowerLimitWatts, ParkingSpaces, Rooms, RoomsToFit)
+NOT_SAVED(PropertySim::FEvent, HandedOver, Type, Minute, Row, Cents, Day, Why, Money)
+NOT_SAVED(PropertySim::FPurse, "it only points at the jar and the bank, which save themselves", Cash, Money, Setup, Signals)
 
 // Skills and getting caught
 NOT_SAVED(SkillSim::FContent, FromTables)

@@ -1,0 +1,4 @@
+Name,Release,BillHour,DepositPercent,LateFeeAfterDays,LateFeeUSD,RentNoticeAfterDays,RentOutAfterDays,LoanNoticeAfterDays,LoanOutAfterDays,RefusedWeeks,SearchesToLose,DownPaymentPercent,LoanYears,LoanInterestPercent,LoanPaymentPercent,ProvenWeeks,LoanContact,SellAfterWeeks,SellFeePercent,ForeclosurePercent,Notes
+Stage3,Stage3,9,50,5,25,7,14,28,56,8,2,20,30,7,33,8,Realtor,8,8,70,"Stage 3: the house on Calder to rent, and nothing to buy yet. Three weeks from a missed rent to the street, with a letter in the middle."
+Update1,Update1,9,50,5,25,7,14,28,56,8,2,20,30,7,33,8,Realtor,8,8,70,"Update 1: the lock-up and the grow house join, and the electrician who wires a room. Same landlords."
+Update2,Update2,9,50,5,25,7,14,28,56,8,2,20,30,7,33,8,Realtor,8,8,70,"Update 2: buying. A bank lends to somebody with eight weeks of clean pay and wants a fifth down. Its 7% is near what US banks asked in December 2026 (docs/world/README.md)."
