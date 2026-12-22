@@ -149,7 +149,7 @@ Not before version 6. The order that wastes least:
 6. **Check in the game**, in **Standalone Game** with `-culture=fr`. Epic warns that the editor's own preview misses things.
 7. **Packaging:** tick the languages under **Project Settings → Packaging → Localizations to Package**, and pick the matching **Internationalization Support** (Chinese isn't in the smallest one).
 
-**Which languages.** Simplified Chinese and Russian are the biggest after English on Steam. German, French, Spanish and Brazilian Portuguese are the usual next four. The wishlists decide. One caution: this is a game about growing and selling drugs, and some countries' stores or laws may keep it out whatever language it speaks. Check before paying.
+**Which languages.** Simplified Chinese and Russian are the biggest after English on Steam. German, French, Spanish and Brazilian Portuguese are the usual next four. The wishlists decide. One caution: this is a game about growing and selling drugs, and some countries' stores or laws may keep it out whatever language it speaks. Check before paying: [age ratings and store rules](research/age-ratings-and-stores.md#country-by-country) recommends no Russian or Korean at launch.
 
 **What it costs.** Average 2026 rates per word from English are about $0.07 for Russian, $0.08 for Spanish and Brazilian Portuguese, $0.10 for French and Simplified Chinese, $0.11 for German and $0.14 for Japanese ([Alconost, 3,200 projects](https://alconost.com/en/blog/localization-cost)). For the demo's 16,500 words that's about $1,150 for Russian, $1,650 for Chinese and $2,310 for Japanese, before checking it in the game. Dialogue with jokes can cost more than average.
 
