@@ -135,13 +135,13 @@ If the same problem comes back, show the thought and the summary line again but 
 
 | When this happens | Event | What plays |
 | --- | --- | --- |
-| The closet opens for the first time | `Room.Closet.Opened` | `Plumber_Strains`: from version 4 the starter kit has a packet of each of three strains, and the first seed is already a choice |
 | The first sale is done, and the gear shop opens | `Story.FirstSale.Done` | `Plumber_Store` |
 | The first gear order | `Gear.Ordered` | `Denise_Hello`. Every order: Denise's `Sells_<row>` for one thing in it, and the app's `OrderPlaced`. On the day, `DriverNear` as he starts up the stairs, then `Delivered` or `NoAnswer` |
 | A piece of gear is fitted or picked up | `Gear.Installed.<DT_Equipment row>` | Ash's `Inspect_<row>`, once. `Plumber_Tent` and `Plumber_Test` for two of them |
 | The box arrives | `Visitor.Arrived.DeliveryDriver` | `Driver_Clean` or `Driver_Seen` the first time. Later his `DoorHello` and `Thanks`, or `SeesGrow` with the grow in sight |
 | The driver tells the app | `Heat.Noticed.DeliverySeesGrow` | `App_Reported`, then `Plumber_DriverSaw` |
 | Denise will teach | `Contact.GardenClerk.Met` | `Denise_Offer`. Paying sends `Contact.GardenClerk.Lesson`. Later lessons use her `Lesson` lines |
+| The morning after the first harvest | `Time.Morning` with `Story.Tutorial.Harvested` | `Plumber_Strains`: three seeds to choose from. The first plant is always the starter strain, so the first rent doesn't hang on the choice. The second grow has to be ripe before the demo ends, which is what the `Demo` row's `BiologySpeed` in `DT_PlantRules` is for |
 | A plant is tall enough to top, topped, or trained | `Grow.Plant.ReadyToTop`, `Grow.Plant.Topped`, `Grow.Plant.Trained` | `Plumber_Topping`, then Ash's `Topped` and `Trained` |
 | A male plant can be told apart, or has seeded the others | `Grow.Male.Seen`, `Grow.Plant.Seeded` | `Plumber_Male`, Ash's `Seeded` |
 | Seeds go up, a cutting is taken, a cutting roots | `Supply.PriceRaise`, `Grow.Clone.Cut`, `Grow.Clone.Rooted` | `Denise_Cuttings`, `Plumber_Clones`, `Clone_Rooted` |

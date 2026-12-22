@@ -180,26 +180,6 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 <sub>event `Story.Tutorial.ReadyToSell`</sub>
 
 
-### Plumber_Strains
-
-*v4 · phone text · on `Room.Closet.Opened`*
-
-> *Before the first seed goes in: three starter strains (idea #288). It can't wait for the first harvest, because a seed planted after that isn't ripe before the demo ends (DemoLengthDays).*
-
-**Plumber:** three packets on the shelf. pick one. short notice, quiet neighbor, rent party
-
-**Plumber:** short notice is quick, and it forgives you. quiet neighbor keeps to itself. rent party pays better, and they can smell it from the stairs
-
-- ▸ *Which one sells best?* → `03`
-- ▸ *Which one's safest?* → `04`
-
-> *Kai likes the fruity one and Nadia the piney one (PreferredScent in DT\_Customers). Their RightScent lines say so.*
-
-`03` **Plumber:** depends who's knocking. some of them like fruit. some of them like a forest. they'll tell you which. you just have to read your texts
-
-`04` **Plumber:** none of them. quiet's the closest
-
-
 ### Tut_Plant
 
 *v3 · phone text · on `Room.Closet.Opened`*
@@ -351,7 +331,7 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 
 > *Only if drying ships in the first demo version. If it does, Tut\_Bag should start on Product.Dried instead.*
 
-**Plumber:** hang it upside down, like a bat. it needs a few days
+**Plumber:** hang it upside down, like a bat. it takes as long as it takes
 
 **Plumber:** rush it and it tastes like a lawn. nobody pays for lawn
 
@@ -373,7 +353,7 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 
 → `05`
 
-`04` **Plumber:** till it smells like something you'd buy. then a few more days
+`04` **Plumber:** till it smells like something you'd buy. then a little longer
 
 `05` **Plumber:** rule 12. anybody can grow it. the money's in the waiting
 
@@ -387,10 +367,6 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 **Plumber:** two plants. look at you. that's not a closet anymore, that's a payroll
 
 **Plumber:** the tent leaks light, though. you've got a window. so does everybody across the street. buy a curtain
-
-> *The second seed is the next real choice of strain.*
-
-**Plumber:** and think about what goes in the second pot. rule 9. grow what the room can hide, not what the jar wants
 
 
 ### Plumber_Test
@@ -528,7 +504,32 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 
 > *The naming box opens when the first bag of this harvest is sealed. Whatever the player types fills {ProductName} from then on.*
 
-**Plumber:** first bag you seal gets a name. nobody texts asking for "plant number one." make it a good one
+**Plumber:** first bag you seal gets a name. nobody texts asking for "plant number one." make it a good one  
+<sub>event `Story.Tutorial.Harvested`</sub>
+
+
+### Plumber_Strains
+
+*v4 · phone text · on `Time.Morning` · only if `Story.Tutorial.Harvested`*
+
+> *The morning after the first harvest: three starter strains (idea #288).*
+
+**Plumber:** next one's your pick. short notice, same as before. quiet neighbor. rent party
+
+**Plumber:** quiet neighbor keeps to itself. rent party pays better, and they can smell it from the stairs
+
+- ▸ *Which one sells best?* → `03`
+- ▸ *Which one's safest?* → `04`
+
+> *Kai likes the fruity one and Nadia the piney one (PreferredScent in DT\_Customers). Their RightScent lines say so.*
+
+`03` **Plumber:** depends who's knocking. some of them like fruit. some of them like a forest. they'll tell you which. you just have to read your texts
+
+→ `05`
+
+`04` **Plumber:** none of them. quiet's the closest
+
+`05` **Plumber:** rule 9. grow what the room can hide, not what the jar wants
 
 
 ### Plumber_Seeds
@@ -553,7 +554,7 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 - ▸ *You want me to cut it?* → `02`
 - ▸ *What if I don't?* → `03`
 
-`02` **Plumber:** one snip, up top. it sulks for a few days and then it grows two tops, out of spite
+`02` **Plumber:** one snip, up top. it sulks for a bit and then it grows two tops, out of spite
 
 → `04`
 
@@ -5155,7 +5156,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **Advice_SpiderMites** · phone text · v4
 
-- Webs and pale dots? You've got company. Wash the leaves, underneath too, and do it again in a few days. They have cousins.
+- Webs and pale dots? You've got company. Wash the leaves, underneath too, and then do it again. They have cousins.
 
 **Advice_FungusGnats** · phone text · v4
 
@@ -6501,7 +6502,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **Summary_Cured** · end-of-day summary · v4
 
-- The jars are ready. A few days in the dark, doing nothing, and they came out better. Some of us could learn from that.
+- The jars are ready. Some time in the dark, doing nothing, and they came out better. Some of us could learn from that.
 
 **Summary_HarvestEarly** · end-of-day summary · v4
 
