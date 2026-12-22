@@ -539,6 +539,20 @@ SIM_TEST("money side: a run a thousand times longer and richer than any player's
 	EXPECT_TRUE(LoadsWithRegulars(SaveSim::WriteEconomy(Economy, S)), "and it still loads");
 }
 
+SIM_TEST("money side: a new order never takes the number of one that is still open, even if the save's own count is behind")
+{
+	const FSetup& S = VersionThree();
+	FEconomy Economy = PlayedDays(6);
+	const int Open = Economy.Orders.back().Id;
+	Economy.NextOrderId = 1;
+	const SaveSim::FEconomySave Saved = SaveSim::WriteEconomy(Economy, S);
+	FEconomy Loaded = Fresh(S);
+	std::vector<std::string> Notes;
+	std::string Problem;
+	EXPECT_TRUE(SaveSim::ReadEconomy(&Saved.Money, &Saved.Orders, &Saved.Bills, &Saved.Regulars, S, Loaded, Notes, Problem), "it loads: " + Problem);
+	EXPECT_TRUE(Loaded.NextOrderId > Open, "the next order's number is past every open one");
+}
+
 SIM_TEST("money side: a garbled day, customer, order, bill or regular is refused, not quietly swapped for a fresh one")
 {
 	const SaveSim::FEconomySave Good = SaveSim::WriteEconomy(PlayedDays(6), VersionThree());

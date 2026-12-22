@@ -1,0 +1,121 @@
+// Seeds for the fuzzers: the fixtures, and saves taken along a simulated run of each preset.
+#include "exercise.h"
+
+using namespace Stress;
+
+int main(int, char** Args)
+{
+	const std::string Out = Args[1];
+	const FTables& T = Tables();
+	int Count = 0;
+	const auto Keep = [&](const FSections& Sections) { WriteWhole(Out + "/seed" + std::to_string(Count++), SaveSim::EncodeSnapshot(Sections, 1)); };
+
+	for (const bool bRemembering : { false, true })
+	{
+		const EconomySim::FSetup& Setup = bRemembering ? T.Remembering.Setup : T.VersionOne.Setup;
+		for (std::uint32_t Seed = 1; Seed <= 4; ++Seed)
+		{
+			FRng Rng(Seed * 7919u);
+			EconomySim::FEvents Events;
+			EconomySim::FEconomy Economy = EconomySim::NewEconomy(Setup, 480, Seed, Events);
+			SaveSim::FPlantSave Pot;
+			Pot.bHasPlant = true;
+			Pot.StrainRow = "ShortNotice";
+			Pot.RulesRow = "VersionOne";
+			Pot.Plant = PlantSim::NewPlant(T.Plants.RulesRow(Pot.RulesRow));
+			Pot.LampLightOutput = 1.f;
+			Pot.LampBestDistanceCm = 60.f;
+			Pot.LampBurnDistanceCm = 25.f;
+			Pot.LampHeightAboveSoilCm = 90.f;
+			Pot.bLampOn = true;
+			SaveSim::FBatchSave Tray;
+			SaveSim::FHeatSave Home;
+			Home.RulesRow = "Demo";
+			Home.Heat = HeatSim::NewHeat(T.Heat.Data, Seed);
+			SaveSim::FPlayerSave Player;
+			SaveSim::FScaleSave Scale;
+			Scale.Random = CraftSim::SeededRandom(Seed);
+			SaveSim::FBagsSave Shelf;
+			SaveSim::FSuppliesSave Supplies;
+			Supplies.Seeds["ShortNotice"] = 2;
+			Supplies.Items["Baggies_100"] = 97;
+			for (int Hour = 0; Hour < 24 * 16; ++Hour)
+			{
+				EconomySim::AdvanceTo(Economy, Setup, 480 + (Hour + 1) * 60, Events);
+				const std::vector<EconomySim::FOrder> Open = Economy.Orders;
+				for (const EconomySim::FOrder& Order : Open)
+				{
+					EconomySim::AnswerOrder(Economy, Setup, Order.Id, true, Events);
+					if (Pick(Rng, 3) != 0)
+					{
+						EconomySim::FBag Bag;
+						Bag.Grams = Setup.PackageSizes[static_cast<std::size_t>(Order.Package)].Grams + 0.1f * static_cast<float>(Pick(Rng, 5));
+						if (EconomySim::OfferBag(Economy, Setup, Order.Id, Bag, Events) == EconomySim::EOfferResult::Sold)
+						{
+							HeatSim::RecordSale(Home.Heat, T.Heat.Data, false);
+							HeatSim::RecordVisitor(Home.Heat, T.Heat.Data, false);
+						}
+						if (Pick(Rng, 2) == 0) { EconomySim::AnswerHaggle(Economy, Setup, Order.Id, EconomySim::EHaggleAnswer::MeetInMiddle, Events); }
+					}
+				}
+				HeatSim::FHourConditions Conditions;
+				Conditions.SmellInHallway = Pot.bHasPlant ? 1.f : 0.f;
+				Conditions.NoiseDb = 50.f;
+				HeatSim::AdvanceGameHour(Home.Heat, T.Heat.Data, Conditions);
+				if (Pot.bHasPlant)
+				{
+					const PlantSim::FRules& Rules = T.Plants.RulesRow(Pot.RulesRow);
+					const PlantSim::FStrain& Strain = T.Plants.Strain(Pot.StrainRow);
+					if (Pot.Plant.Water < 0.35f) { PlantSim::Water(Pot.Plant, Rules, 0.8f); }
+					PlantSim::AdvanceGameHour(Pot.Plant, Strain, Rules, PlantSim::LightAtCanopy({ 1.f, 60.f, 25.f }, true, 60.f));
+					if (Pot.Plant.Stage == PlantSim::EStage::Ripe)
+					{
+						Tray.RulesRow = Pot.RulesRow;
+						Tray.bHasBatch = PlantSim::Harvest(Pot.Plant, Strain, Rules, 0.9f, Tray.Batch);
+						Pot.bHasPlant = false;
+						Pot.Plant = PlantSim::FPlant();
+					}
+				}
+				else if (Tray.bHasBatch)
+				{
+					PlantSim::AdvanceBatchGameHour(Tray.Batch, T.Plants.RulesRow(Tray.RulesRow), 1.f);
+					CraftSim::AddToPan(Scale.Pan, Tray.Batch, T.CraftRules, CraftSim::EGrab::Pinch, Scale.Random);
+					if (Hour % 5 == 0)
+					{
+						SaveSim::FBagSave Sealed;
+						Sealed.ProductKey = "Product1";
+						Sealed.PackagingRow = "Baggies_100";
+						if (CraftSim::SealBag(Scale.Pan, Tray.Batch, T.Plants.RulesRow(Tray.RulesRow), T.WeighStep, 3.5f, T.ScaleStep, T.SmellCut, Sealed.Bag)) { Shelf.Bags.push_back(Sealed); }
+					}
+				}
+				if (Pick(Rng, 3) == 0) { PracticeSomething(Player.Skills, T.Skills.Data, Economy.Minute, Rng); }
+				if (Hour % 29 == 0 || Hour == 24 * 16 - 1)
+				{
+					FSections All;
+					All[{ SaveSim::Section::RunInfo, "" }] = SaveSim::WriteRunInfo({ bRemembering ? "FullDemo" : "VersionOne", "build 12" });
+					All[{ SaveSim::Section::Clock, "" }] = SaveSim::WriteClock({ Economy.Minute });
+					All[{ SaveSim::Section::Plant, "Pot1" }] = SaveSim::WritePlant(Pot);
+					All[{ SaveSim::Section::Batch, "Tray1" }] = SaveSim::WriteBatch(Tray);
+					All[{ SaveSim::Section::Product, "Product1" }] = SaveSim::WriteProduct({ "Hallway Haze", "ShortNotice" });
+					All[{ SaveSim::Section::Supplies, "" }] = SaveSim::WriteSupplies(Supplies);
+					All[{ SaveSim::Section::Bags, "Shelf" }] = SaveSim::WriteBags(Shelf);
+					All[{ SaveSim::Section::Scale, "Scale" }] = SaveSim::WriteScale(Scale);
+					const SaveSim::FEconomySave Money = SaveSim::WriteEconomy(Economy, Setup);
+					FSections Selling;
+					for (const SaveSim::FChange& Change : SaveSim::EconomyChanges(Money)) { All[Change.Id] = Change.Section; Selling[Change.Id] = Change.Section; }
+					All[{ SaveSim::Section::Heat, "Home" }] = SaveSim::WriteHeat(Home, T.Heat.LevelNames);
+					All[{ SaveSim::Section::Player, SaveSim::SoloPlayerSaveKey }] = SaveSim::WritePlayer(Player, T.Skills.Data);
+					Keep(All);
+					// Small seeds, so the fuzzer can spend its time on one thing.
+					Keep(Selling);
+					for (const auto& [Id, Section] : All)
+					{
+						if (Id.Type < 30 || Id.Type > 33) { Keep({ { Id, Section } }); }
+					}
+				}
+			}
+		}
+	}
+	std::printf("%d seeds\n", Count);
+	return 0;
+}

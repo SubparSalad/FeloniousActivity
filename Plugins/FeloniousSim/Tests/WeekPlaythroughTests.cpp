@@ -2756,6 +2756,45 @@ SIM_TEST("session replay: a log from a newer game, a cut-off log and lines nobod
 	EXPECT_TRUE(!Replay(Headless).bPlayed, "a log without its starting state isn't guessed at");
 }
 
+SIM_TEST("session replay: a log whose start is damaged is refused with the reason, not played from the wrong place")
+{
+	FRunOptions Logging;
+	Logging.LogFromDay = 1;
+	const SessionSim::FLog Week = SessionSim::ParseLog(PlayWeek(Careful, 1, Logging).SessionLog);
+
+	// The supplies can't be read, as when a character in them was lost.
+	std::string NoSupplies;
+	int Damaged = 0;
+	for (const SessionSim::FLine& Line : Week.Lines)
+	{
+		SaveSim::FSectionId Id;
+		SaveSim::FSection Section;
+		SessionSim::FLine Written = Line;
+		if (SessionSim::ReadState(Line, Id, Section) && Id.Type == SaveSim::Section::Supplies)
+		{
+			Section.Payload.pop_back();
+			Written = SessionSim::State(Id, Section);
+			Written.GameMinute = Line.GameMinute;
+			++Damaged;
+		}
+		NoSupplies += SessionSim::Format(Written);
+	}
+	const SessionReplay::FReplay Supplies = Replay(NoSupplies);
+	EXPECT_TRUE(Damaged == 1, "the log's start holds the supplies once");
+	EXPECT_TRUE(!Supplies.bPlayed && !Supplies.Problems.empty(), "a log whose supplies can't be read isn't played without them");
+
+	// The log's own clock is years past the jar it starts with: playing up to it would take millions of days.
+	std::string YearsLater;
+	for (SessionSim::FLine Line : Week.Lines)
+	{
+		Line.GameMinute += 10000 * EconomySim::MinutesPerDay;
+		YearsLater += SessionSim::Format(Line);
+	}
+	const SessionReplay::FReplay Later = Replay(YearsLater);
+	EXPECT_TRUE(!Later.bPlayed && Later.Problems.size() == 1 && Later.Problems[0].find("clock") != std::string::npos,
+		"a jar from ten thousand days before the log isn't played: " + JoinFirst(Later.Problems, 2));
+}
+
 SIM_TEST("session replay: a build with a plant but no phone or jar yet replays its plant, and a log that sells without a jar says so")
 {
 	// Checkpoint A, build week 9: the game grows a plant and nothing else.

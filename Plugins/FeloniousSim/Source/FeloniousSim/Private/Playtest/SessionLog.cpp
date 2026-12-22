@@ -2,6 +2,8 @@
 
 #include "Playtest/SessionLog.h"
 
+#include "../Saving/SaveLimits.h"
+
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -524,6 +526,11 @@ namespace SessionSim
 					Log.Problems.push_back("this log was made by a newer version of the game than this copy of the project; pull the latest and try again");
 					return Log;
 				}
+				if (Line.RealMs > MostRealMs || !SaveSim::Limits::IsMinute(Line.GameMinute))
+				{
+					Log.Problems.push_back("line " + std::to_string(Number) + ": no sitting can start at that time, so there is nothing to measure the rest from");
+					return Log;
+				}
 				Log.bReadable = true;
 			}
 			else if (Line.Is(Kind::Started))
@@ -531,6 +538,13 @@ namespace SessionSim
 				Log.Problems.push_back("line " + std::to_string(Number) + ": another sitting begins here, so reading stopped; give each sitting a file of its own");
 				Log.bCutOff = false;
 				return Log;
+			}
+			// Both are 0 or more, so neither subtraction can overflow.
+			const std::int64_t FromStart = Log.Lines.empty() ? 0 : Line.GameMinute - Log.Lines.front().GameMinute;
+			if (Line.RealMs > MostRealMs || FromStart > MostGameMinutes || FromStart < -MostGameMinutes)
+			{
+				Log.Problems.push_back("line " + std::to_string(Number) + ": its clock is too far from the start of the sitting to be right");
+				continue;
 			}
 			Log.Lines.push_back(std::move(Line));
 			Log.LineNumbers.push_back(Number);
