@@ -3,22 +3,22 @@ TallowStreet_West,Stage2,Street,Tallow Street,17.5,-60 11.45;40 11.45
 TallowStreet_East,Stage3,Street,Tallow Street,17.5,40 11.45;80 11.45;180 11.45;280 11.45
 KilnStreet,Stage3,Street,Kiln Street,17.5,-60 -68.55;-60 11.45;-60 91.45
 ArchStreet,Stage3,Street,Arch Street,17.5,40 -68.55;40 11.45;40 91.45
-KilnLane_North,Stage3,Street,,17.5,-60 -68.55;40 -68.55
-KilnLane_South,Stage3,Street,,17.5,-60 91.45;40 91.45
+KilnLane_North,Stage3,Street,Pugmill Lane,17.5,-60 -68.55;40 -68.55
+KilnLane_South,Stage3,Street,Claypit Lane,17.5,-60 91.45;40 91.45
 CalderStreet,Stage3,Main,Calder Street,17.5,180 -148.55;180 -68.55;180 11.45;180 91.45
 SorrelStreet,Stage3,Street,Sorrel Street,17.5,80 -148.55;80 -68.55;80 11.45;80 91.45
 MarketLane,Stage3,Street,Market Lane,17.5,280 -148.55;280 -68.55;280 11.45;280 91.45
-TerraceRow,Stage3,Street,,17.5,80 -148.55;180 -148.55;280 -148.55
+TerraceRow,Stage3,Street,Signal Row,17.5,80 -148.55;180 -148.55;280 -148.55
 CinderStreet,Stage3,Street,Cinder Street,17.5,80 -68.55;180 -68.55;280 -68.55
-YardStreet,Stage3,Street,,17.5,80 91.45;180 91.45;280 91.45
+YardStreet,Stage3,Street,Gasholder Street,17.5,80 91.45;180 91.45;280 91.45
 GasworksRoad,Update1,Main,Gasworks Road,17.5,180 91.45;180 330
 MerrowBridge,Update1,Main,Merrow Bridge,17.5,180 330;180 390;180 450;180 532
 RopewalkRoad,Update1,Main,Ropewalk Road,17.5,30 532;80 532;180 532;283 532;420 532
-RopewalkSouth,Update1,Street,,17.5,80 625;180 625;283 625;420 625
-RopewalkCross_A,Update1,Street,,17.5,80 532;80 625
-RopewalkCross_B,Update1,Street,,17.5,180 532;180 625
-RopewalkCross_C,Update1,Street,,17.5,283 532;283 625
-RopewalkCross_D,Update1,Street,,17.5,420 532;420 625
+RopewalkSouth,Update1,Street,Hemp Street,17.5,80 625;180 625;283 625;420 625
+RopewalkCross_A,Update1,Street,Slipway Lane,17.5,80 532;80 625
+RopewalkCross_B,Update1,Street,Splice Street,17.5,180 532;180 625
+RopewalkCross_C,Update1,Street,Hawser Street,17.5,283 532;283 625
+RopewalkCross_D,Update1,Street,Capstan Street,17.5,420 532;420 625
 RoadSouth,Update1,Highway,The road out of town,17.5,420 625;600 690
 QuarryRoad,Update2,Main,Quarry Road,17.5,280 11.45;480 11.45;650 11.45;790 11.45;945 11.45;1100 11.45
 PellmoorLoop,Update2,Street,Pellmoor Drive,12,790 11.45;790 -115;945 -115;945 11.45
@@ -26,14 +26,14 @@ PellmoorCourt,Update2,Street,Pellmoor Court,12,945 11.45;945 100
 TheCut,Update3,Main,The Cut,17.5,180 -148.55;180 -330;180 -515
 AssizeStreet,Update3,Street,Assize Street,17.5,80 -515;180 -515;280 -515;380 -515
 ExchangeStreet,Update4,Street,Exchange Street,17.5,80 -605;180 -605;280 -605;380 -605
-CivicStreet,Update4,Street,,17.5,80 -695;180 -695;280 -695
-ExchangeCross_A,Update4,Street,,17.5,80 -515;80 -605;80 -695
-ExchangeCross_B,Update4,Street,,17.5,180 -515;180 -605;180 -695
-ExchangeCross_C,Update4,Street,,17.5,280 -515;280 -605;280 -695
-ExchangeCross_D,Update4,Street,,17.5,380 -515;380 -605
+CivicStreet,Update4,Street,Charter Street,17.5,80 -695;180 -695;280 -695
+ExchangeCross_A,Update4,Street,Bailiff Street,17.5,80 -515;80 -605;80 -695
+ExchangeCross_B,Update4,Street,Corn Street,17.5,180 -515;180 -605;180 -695
+ExchangeCross_C,Update4,Street,Tally Street,17.5,280 -515;280 -605;280 -695
+ExchangeCross_D,Update4,Street,Sample Street,17.5,380 -515;380 -605
 EastLoop,Update4,Highway,The East Loop,17.5,380 -605;640 -500;900 -300;945 -115
 CountyRoad9,Later,Highway,County Road 9,12,-60 11.45;-420 11.45;-900 -60;-1400 -200;-1700 -235;-2100 -290;-2390 -265;-2420 -160
-PrisonRoad,Update3,Highway,,12,-1400 -200;-1800 -700;-2300 -1080
+PrisonRoad,Update3,Highway,Fallow Ridge Road,12,-1400 -200;-1800 -700;-2300 -1080
 Railway,Stage3,Rail,The viaduct,12,55 -1000;55 300;20 380;-20 470;-20 760
 Merrow,Update1,River,The Merrow,110,-1200 520;-600 440;-200 400;180 390;600 400;1000 330;1500 360
 CityLine_West,Stage3,CityLine,City line,0,55 -1000;55 300;20 380;-20 470;-20 760

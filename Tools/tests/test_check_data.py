@@ -924,6 +924,238 @@ class LearningARecipe(Workshop):
         self.assert_says("Row Mylar_Plumber, column Teacher", "DT_Unlocks", "Data/Progression/DT_Unlocks.csv", "DT_RecipeLearning", count=2)
 
 
+class NamesAndSigns(Workshop):
+    """The invented brands and the words on the walls (docs/world/town-guide.md)."""
+
+    BRANDS, SIGNS = "World/DT_Brands.csv", "World/DT_Signs.csv"
+
+    def test_one_name_is_one_brand(self):
+        self.set_cell(self.BRANDS, "Hushfoot", "DisplayName", "glowcrate")
+        self.assert_says("Row Hushfoot, column DisplayName: ", "already the name in row Glowcrate", count=1)
+
+    def test_a_brand_cant_have_a_strains_name(self):
+        self.set_cell(self.BRANDS, "Kilnwater", "DisplayName", "Short Notice")
+        self.assert_says("Row Kilnwater, column DisplayName: ", "DT_Seeds, row ShortNotice", count=1)
+
+    def test_a_shop_is_called_the_same_on_the_map(self):
+        self.set_cell("World/DT_Places.csv", "CornerStore", "DisplayName", "Sundown Grocery")
+        self.assert_says("Row SunupGrocery, column DisplayName: ", '"Sundown Grocery"', count=1)
+
+    def test_a_name_nobody_looked_up_is_refused(self):
+        self.set_cell(self.BRANDS, "Nowish", "CheckedOn", "yes")
+        self.assert_says("Row Nowish, column CheckedOn: ", "the day somebody searched", count=1)
+
+    def test_a_name_was_looked_up_on_a_real_day_that_has_been(self):
+        for day in ("2099-01-01", "2026-02-31"):
+            with self.subTest(day=day):
+                self.set_cell(self.BRANDS, "Nowish", "CheckedOn", day)
+                self.assert_says("Row Nowish, column CheckedOn: ", count=1)
+
+    def test_a_shop_sign_says_the_shops_name(self):
+        self.set_cell(self.SIGNS, "Brick_Grocery", "Text", "SUNSET GROCERY")
+        self.assert_says("Row Brick_Grocery, column Text: ", 'the brand is called "Sunup Grocery"', count=1)
+
+    def test_a_phone_number_on_a_wall_is_nobodys(self):
+        self.set_cell(self.SIGNS, "Yard_Pizza", "SmallText", "Call 555-2368")
+        self.assert_says("Row Yard_Pizza, column SmallText: ", "Use one from 555-0100 to 555-0199", count=1)
+
+    def test_the_bench_has_the_number_you_ring_from_the_station(self):
+        self.set_cell(self.SIGNS, "Brick_Bench", "SmallText", "Night Heron Bail Bonds, 555-0134")
+        self.assert_says("Row Brick_Bench, column SmallText: ", "answers 555-0133", count=1)
+
+    def test_a_new_gear_brand_has_to_be_checked_first(self):
+        self.set_cell("Growing/DT_Equipment.csv", "Lamp_GC75", "Brand", "Windly")
+        self.assert_says("Data/Growing/DT_Equipment.csv", "Row Lamp_GC75, column Brand: ", '"Windly" has no row in DT_Brands', count=1)
+
+    def test_a_sign_comes_down_after_it_goes_up(self):
+        self.set_cell(self.SIGNS, "Market_LetParole", "ComesDown", "Stage3")
+        self.assert_says("Row Market_LetParole, column ComesDown: ", "Put a later one, or Never", count=1)
+
+    def test_a_sign_nobody_can_walk_up_to_yet(self):
+        self.set_cell(self.SIGNS, "Towers_Name", "Release", "Stage3")
+        self.assert_says("Row Towers_Name, column Release: ", "nobody can walk on Calder_Towers", "Put Stage4 or later", count=1)
+
+    def test_a_sign_hangs_on_its_own_block(self):
+        self.set_cell(self.SIGNS, "Brick_Change", "Block", "Kilnside_Halcyon")
+        self.assert_says("Row Brick_Change, column Block: ", "CornerStore stands on Kilnside_Brickyard", count=1)
+
+    def test_a_sign_too_long_to_read_in_passing(self):
+        self.set_cell(self.SIGNS, "Shops_CarWash", "Text", "QUARRY ROAD CAR WASH AND DETAILING CENTER")
+        self.assert_says("Row Shops_CarWash, column Text: ", "32 is what fits on a ShopSign", count=1)
+
+    def test_every_place_you_can_see_has_a_sign(self):
+        path = self.root / "Data" / self.SIGNS
+        path.write_text("".join(line for line in path.read_text(encoding="utf-8").splitlines(True) if ",BankMachine," not in line),
+                        encoding="utf-8")
+        self.assert_says("Data/World/DT_Places.csv", "Row BankMachine: ", "has no sign in DT_Signs", count=1)
+
+
+class TheRadio(Workshop):
+    """What may be on the news, when, and in whose words (docs/audio/radio.md)."""
+
+    ITEMS, LINES, BARKS = "Radio/DT_RadioItems.csv", "Radio/DT_RadioLines.csv", "Story/DT_Barks.csv"
+
+    def without(self, table, start):
+        path = self.root / "Data" / table
+        path.write_text("".join(line for line in path.read_text(encoding="utf-8").splitlines(True) if not line.startswith(start)),
+                        encoding="utf-8")
+
+    def test_both_stations_have_every_story(self):
+        self.without(self.BARKS, "NewsAngry_News_Smell_")
+        self.assert_says("Data/Radio/DT_RadioItems.csv", "Row News_Smell: ", "has no line for NewsAngry", count=1)
+
+    def test_a_line_with_no_item_would_never_play(self):
+        self.set_cell(self.BARKS, "NewsCalm_News_Bus_01", "Situation", "News_Buss")
+        self.assert_says("Row NewsCalm_News_Bus_01, column Situation: ", "Did you mean News_Bus?")
+
+    def test_later_lines_dont_go_in_the_demos_table(self):
+        self.set_cell(self.ITEMS, "News_Pothole", "Version", "0")
+        self.assert_says("Row NewsCalm_News_Pothole_01: ", "its lines go in DT_RadioLines", count=2)
+
+    def test_only_a_newsreader_is_on_the_radio(self):
+        self.set_cell(self.BARKS, "NewsCalm_News_Bus_01", "Channel", "Door")
+        self.assert_says("Row NewsCalm_News_Bus_01, column Speaker: ", "NewsCalm and NewsAngry are on the radio")
+
+    def test_a_story_too_long_for_a_bulletin(self):
+        self.set_cell(self.BARKS, "NewsCalm_News_Bus_01", "Line", " ".join(["bus"] * 21))
+        self.assert_says("Row NewsCalm_News_Bus_01, column Line: ", "is 21 words, and 20 is the most for Story", count=1)
+
+    def test_a_number_is_written_the_way_its_said(self):
+        self.set_cell(self.BARKS, "NewsCalm_News_Bus_01", "Line", "The number 9 bus is late.")
+        self.assert_says("Row NewsCalm_News_Bus_01, column Line: ", "has a number in digits", count=1)
+
+    def test_odile_never_shouts_and_buck_always_does(self):
+        self.set_cell(self.BARKS, "NewsCalm_News_Bus_01", "Line", "The bus is LATE.")
+        self.set_cell(self.BARKS, "NewsAngry_News_Bus_01", "Line", "The bus is late.")
+        self.assert_says("The calm station never raises its voice", "has 0 words in capitals", count=2)
+
+    def test_nobody_shouts_a_serious_story(self):
+        self.set_cell(self.ITEMS, "News_Smell", "bSerious", "True")
+        self.assert_says("Row NewsAngry_News_Smell_01, column Line: ", "This one is serious", count=1)
+
+    def test_a_story_about_something_the_game_doesnt_have(self):
+        self.set_cell(self.ITEMS, "News_Smell", "Trigger", "SmellLeek")
+        self.assert_says("Row News_Smell, column Trigger: ", "Did you mean SmellLeak?", "no story for the heat event SmellLeak", count=2)
+
+    def test_a_story_cant_come_before_its_cause(self):
+        self.set_cell(self.ITEMS, "News_Bridge", "Release", "Stage2")
+        self.assert_says("Row News_Bridge, column Trigger: ", "Checkpoint", "Stage2")
+
+    def test_the_news_never_gives_away_an_undercover_buyer(self):
+        self.set_cell(self.ITEMS, "News_Friendly", "Trigger", "UndercoverSale")
+        self.assert_says("Row News_Friendly, column Trigger: ", "can never be on the news", "who they had just sold to")
+
+    def test_the_day_summary_says_it_first(self):
+        self.set_cell(self.ITEMS, "News_Smell", "WaitDays", "0")
+        self.assert_says("Row News_Smell, column WaitDays: ", "the day's summary tells the player first", count=1)
+
+    def test_a_regular_says_it_before_the_radio_does(self):
+        self.set_cell(self.ITEMS, "News_Boiler", "WaitDays", "0")
+        self.assert_says("Row News_Boiler, column WaitDays: ", "Caretaker tells the player", count=1)
+
+    def test_the_radio_warns_when_nobody_else_does(self):
+        self.set_cell(self.ITEMS, "News_WetWeek", "ReactsTo", "None")
+        self.set_cell(self.ITEMS, "News_WetWeek", "Trigger", "None")
+        self.set_cell(self.ITEMS, "News_WetWeek", "FreshDays", "0")
+        self.assert_says("no story for the week Rain", "the radio has to", count=1)
+
+    def test_the_last_legal_day_is_always_announced(self):
+        self.set_cell(self.ITEMS, "News_Vote", "Trigger", "Announced")
+        self.assert_says("no story for Voted", "The player is always told the date", count=1)
+
+    def test_what_happens_at_the_players_own_door_stays_there(self):
+        for tag in ("Visitor.Arrived.Undercover", "Room.Gift.MitchCard", "Story.Mom.Knows", "Customer.Nadia.Loyal"):
+            with self.subTest(tag=tag):
+                self.set_cell(self.ITEMS, "News_Pipes", "Trigger", tag)
+                self.assert_says("Row News_Pipes, column Trigger: ", f"{tag} can never be on the news")
+
+    def test_a_tip_to_the_police_isnt_news(self):
+        self.set_cell(self.ITEMS, "News_Cheap", "Trigger", "CallItIn")
+        self.assert_says("Row News_Cheap, column Trigger: ", "it's only a tip", count=1)
+
+    def test_the_player_sees_it_before_the_radio_says_it(self):
+        self.set_cell(self.ITEMS, "News_Inspector", "WaitDays", "0")
+        self.assert_says("Row News_Inspector, column WaitDays: ", "sees it for themselves", count=1)
+
+    def test_a_new_law_and_a_checkpoint_are_said_at_once(self):
+        self.set_cell(self.ITEMS, "News_Vote", "WaitDays", "14")
+        self.set_cell(self.ITEMS, "News_Bridge", "WaitDays", "5")
+        self.assert_says("Row News_Vote, column WaitDays: ", "Row News_Bridge, column WaitDays: ", "while there's still time", count=2)
+
+    def test_a_story_cant_wait_for_something_a_later_version_adds(self):
+        scenes = "Story/DT_StoryScenes.csv"
+        for name, row in check_data.read_table(REPO / "Data" / scenes).rows.items():
+            if "Room.Pipe.Burst" in (row["Event"], row["StartsOn"], row["OnlyIf"]):
+                self.set_cell(scenes, name, "Version", "6")
+        self.assert_says("Row News_Pipes, column Trigger: ", "Room.Pipe.Burst first happens in demo version 6, and this row is in 5")
+
+    def test_every_bulletin_has_a_start_an_end_and_the_weather(self):
+        for item, piece in (("News_Close", "no row with Kind Close"), ("News_Rain", "when it's Rain")):
+            with self.subTest(item=item):
+                for table, start in ((self.ITEMS, item + ","), (self.BARKS, f"NewsCalm_{item}_"), (self.BARKS, f"NewsAngry_{item}_")):
+                    self.without(table, start)
+                self.assert_says("Data/Radio/DT_RadioItems.csv", piece)
+
+    def test_a_row_says_the_same_thing_everywhere(self):
+        self.set_cell(self.ITEMS, "News_Bus", "Release", "Stage2")
+        self.set_cell(self.BARKS, "NewsCalm_News_Goose_01", "Version", "6")
+        self.set_cell(self.ITEMS, "Ident_Dial", "Kind", "Story")
+        self.assert_says("Row News_Bus, column Release: has to be Stage3", "Row NewsCalm_News_Goose_01, column Version: is 6",
+                         "Row Ident_Dial: is a Story, so its name starts with News_", count=3)
+
+    def test_the_radio_isnt_there_before_version_five(self):
+        self.set_cell(self.ITEMS, "News_Bus", "Version", "1")
+        self.assert_says("Row News_Bus, column Version: ", "the radio arrives in version 5")
+
+    def test_the_news_never_knows_anybodys_name(self):
+        for name in ("Lenny", "Pruitt", "Halcyon"):
+            with self.subTest(name=name):
+                self.set_cell(self.BARKS, "NewsCalm_News_Bus_01", "Line", f"The bus is late. So is {name}.")
+                self.assert_says("Row NewsCalm_News_Bus_01, column Line: ", f"names {name}", count=1)
+
+    def test_a_story_cant_follow_one_that_may_never_happen(self):
+        self.set_cell(self.ITEMS, "News_GooseMoved", "Follows", "News_Smell")
+        self.assert_says("Row News_GooseMoved, column Follows: ", "might never be heard", count=1)
+
+    def test_a_story_cant_follow_itself(self):
+        self.set_cell(self.ITEMS, "News_GooseMoved", "Follows", "News_GooseMoved")
+        self.assert_says("Row News_GooseMoved, column Follows: ", "not the same one", count=1)
+
+    def test_an_ad_is_for_a_brand(self):
+        self.set_cell(self.ITEMS, "Ad_Nowish", "Brand", "None")
+        self.assert_says("Row Ad_Nowish, column Brand: ", "An ad is for a brand", count=1)
+
+
+class ABulletin(unittest.TestCase):
+    """Tools/radio.py prints what the two stations would say."""
+
+    def say(self, *words):
+        return subprocess.run([sys.executable, str(TOOLS / "radio.py"), *words], capture_output=True, text=True)
+
+    def test_has_two_stories_and_the_weather_on_both_stations(self):
+        result = self.say("SmellLeak", "Rain")
+        self.assertEqual((result.returncode, result.stderr), (0, ""))
+        for piece in ("Corvale Radio, 109.1", "Corvale Louder, 109.5", "It isn't gas.", "The garden show", "RAIN!"):
+            self.assertIn(piece, result.stdout)
+
+    def test_takes_about_half_a_minute(self):
+        radio = importlib.import_module("radio")
+        check_data.check_cells(check_data.read_tables())
+        shortest, longest = radio.lengths()
+        self.assertGreater(shortest, 15)
+        self.assertLess(longest, 32)
+        self.assertEqual(radio.bulletin(["News_LookIn", "News_Bus"], "News_Dry"),
+                         ["News_Open", "News_Bus", "News_LookIn", "News_Dry", "News_Close"])
+
+    def test_says_what_it_cant_do(self):
+        for words, answer in ((["Smel"], "no story or weather called Smel"), (["Rain", "Storm"], "one kind of weather"),
+                              (["Bus", "bus"], "never says the same thing twice"), (["Bus", "Goose", "Rent"], "has 2 stories")):
+            with self.subTest(words=words):
+                result = self.say(*words)
+                self.assertEqual((result.returncode, result.stderr), (2, ""))
+                self.assertIn(answer, result.stdout)
+
+
 class WhatTheGameRefuses(Workshop):
     """Tables that look fine cell by cell, and that the game's own code won't load."""
 

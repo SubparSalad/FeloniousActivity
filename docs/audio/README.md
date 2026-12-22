@@ -99,6 +99,8 @@ Four notes that climb and don't quite arrive: **C, D, up to A, back to G**. Ever
 
 Every song is original and made for the game: no real songs, artists or stations. The newsreaders need voices, which aren't made yet; their prompts are in [music and ambience prompts](../../SourceArt/prompts/music-and-ambience.md).
 
+What they say, how the news picks its stories and what it never says is in [the radio](radio.md).
+
 ## The mix
 
 - **Files are all equally loud** (loops and music average -23 LUFS, one-shots peak at -20). The balance is only in the table's `Volume` column, from 0 to 1.
