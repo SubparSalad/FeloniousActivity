@@ -134,7 +134,7 @@ Twenty icons for version one's screens, in `UI/Icons/`: the phone's two apps, ar
 
 In `UI/Fonts/`: Inter (interface), JetBrains Mono (the landlord and the scale) and Caveat Brush (Ash's handwriting). These three, and the logo's four below, are the only files here that somebody else made. All are under the SIL Open Font License, which allows using them in a game that's sold, as long as the license goes along: `Tools/package-game.sh` puts these three `…-License.txt` files in every build. Which goes where, and where each came from, is in [the style guide](../docs/visual-style.md#fonts). How to import them is in [the shared pieces](../docs/guides/demo-screens/shared-pieces.md#optional-the-games-own-fonts).
 
-`Marketing/Fonts/` holds four more, one for each [logo idea](../docs/marketing/logo-and-capsules.md). They have the same license, and they stay out of Unreal and out of the builds: the logo is a drawing. Three of them go once one idea is picked.
+`Marketing/Fonts/` holds four more, one for each [logo idea](../docs/marketing/logo-and-capsules.md). They have the same license, and they stay out of Unreal and out of the builds: the logo is a drawing. They all stay after one idea is picked, because the ideas that aren't chosen are kept too.
 
 ### Built in Unreal instead
 

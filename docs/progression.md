@@ -88,7 +88,7 @@ Every room, car, front, crew member, service and path in [DT_Unlocks](../Data/Pr
 | --- | --- | --- | --- |
 | Smell-proof bags | The Plumber shows you (version 4) | Post-harvest 4 | |
 | A lawyer | Retainer, about $3,300 | Represent yourself at Legal 6 | The public defender, free |
-| A car | | | $1,500 dirty from a private seller, or $4,000 clean from a dealer |
+| A car | | | $600 dirty from a private seller, or $4,000 clean from a dealer |
 | A grow room | The electrician wires it for $2,500 | Engineering 6 and $600 of parts | |
 | A hidden compartment | The mechanic, $3,000 | Engineering 8 and $800 of parts | |
 | Breeding | The seed breeder | Horticulture 7 | |
