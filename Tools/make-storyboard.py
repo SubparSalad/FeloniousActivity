@@ -16,7 +16,10 @@ docs/level/studio-layout.csv and the gray-box models in SourceArt/, and:
   should, and every caption stays up long enough to read;
 - draws each shot from the player's eyes, checks that the thing the shot is
   about really is in view, and lays each cut out as one storyboard picture;
-- fills in the tables in docs/marketing/trailer.md.
+- fills in the tables in docs/marketing/trailer.md;
+- draws the four marks in docs/marketing/screenshot-marks.csv, where a picture is
+  taken every week, and checks that docs/marketing/screenshots.md has the same
+  numbers.
 
 Run it from the repository root (it works in fish too):
 
@@ -24,6 +27,7 @@ Run it from the repository root (it works in fish too):
 
     --check           only check the tables and the page, and draw nothing
     --cut B           draw one cut
+    --marks           draw only the four screenshot marks
     --animatic B      also make Saved/Trailer/cut-B.mp4: the storyboard timed to
                       the placeholder sounds, to judge the rhythm (needs ffmpeg)
 
@@ -46,12 +50,16 @@ import sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
+from tablekit import number_problem, read_table
+
 ROOT = Path(__file__).resolve().parent.parent
 MARKETING = ROOT / "docs" / "marketing"
 SHOTS_CSV = MARKETING / "trailer-shots.csv"
 CUTS_CSV = MARKETING / "trailer-cuts.csv"
 PAGE = MARKETING / "trailer.md"
 PICTURES = MARKETING / "storyboard"
+MARKS_CSV = MARKETING / "screenshot-marks.csv"
+MARKS_PAGE = MARKETING / "screenshots.md"
 LAYOUT_CSV = ROOT / "docs" / "level" / "studio-layout.csv"
 
 # Each cut: its name, how long it must be, and the last demo version or stage it may show.
@@ -60,6 +68,7 @@ CUTS = {
     "B": ("The knock", 50.0, 2),
     "C": ("Every sale leaves evidence", 60.0, 4),
 }
+VIEWS = ["Eyes", "Peephole", "Screen", "Card", "Set"]
 VERSIONS = {"1": "Demo version 1", "2": "Demo version 2", "3": "Stage 2, after the demo", "4": "Stage 3"}
 CHARS_PER_SECOND = 20.0   # a common top speed for subtitles that adults read
 MIN_SUBJECT = 0.004       # the subject must fill at least this share of the picture
@@ -71,6 +80,30 @@ ROOM = (-300.0, 300.0, -250.0, 250.0)
 def rows(path):
     with open(path, encoding="utf-8", newline="") as file:
         return list(csv.DictReader(file))
+
+
+def shot_problems(shot):
+    """A shot through the player's eyes says where they stand, where they look and how far it zooms."""
+    if shot["View"] != "Eyes":
+        return
+    for column in ("X", "Y", "Z", "Pitch", "Yaw", "FOV"):
+        if trouble := number_problem(shot[column]):
+            yield column, trouble
+        elif column == "FOV" and not 0 < float(shot["FOV"]) < 180:
+            yield column, f"{shot['FOV']} degrees isn't a view. The game's own is 90, and a smaller number zooms in."
+
+
+def edit_problems(edit):
+    if float(edit["Seconds"]) <= 0:
+        yield "Seconds", "has to be more than 0."
+
+
+def read_shots():
+    return read_table(SHOTS_CSV, "Shot", ["Version"], {"View": VIEWS, "Version": list(VERSIONS)}, shot_problems)
+
+
+def read_cuts():
+    return read_table(CUTS_CSV, "Shot", ["Seconds"], {"Cut": list(CUTS)}, edit_problems, repeats=True)
 
 
 # ---------------------------------------------------------------------------
@@ -105,17 +138,15 @@ def check(shots, cuts):
     lines = spoken_lines()
     sounds = {path.stem for path in (ROOT / "SourceArt").rglob("SW_*.wav")}
     by_name = {shot["Shot"]: shot for shot in shots}
-    if len(by_name) != len(shots):
-        problems.append("two shots share a name in trailer-shots.csv")
     for shot in shots:
         name = shot["Shot"]
-        if shot["Version"] not in VERSIONS:
-            problems.append(f"{name}: Version {shot['Version']} should be one of {', '.join(VERSIONS)}")
-            continue
-        texts = []
+        texts, pages = [], []
         for source in filter(None, shot["Line"].split("+")):
             if source.endswith(".md"):
-                texts.append((ROOT / source).read_text(encoding="utf-8"))
+                if (ROOT / source).is_file():
+                    pages.append((ROOT / source).read_text(encoding="utf-8"))
+                else:
+                    problems.append(f"{name}: there's no page called {source}")
             elif source in lines:
                 texts.append(lines[source][1])
                 if lines[source][2] > int(shot["Version"]):
@@ -123,8 +154,9 @@ def check(shots, cuts):
             else:
                 problems.append(f"{name}: there's no line called {source}")
         for piece in filter(None, shot["Read"].split(" / ")):
-            if not any(piece in text or re.search(pattern_for(text), piece) or re.search(opening_of(text, piece), piece)
-                       for text in texts):
+            # A page is only searched for the words themselves: its {Tokens} and sentence ends would take forever to try.
+            if not any(piece in page for page in pages) and not any(
+                    piece in text or re.search(pattern_for(text), piece) or re.search(opening_of(text, piece), piece) for text in texts):
                 problems.append(f"{name}: \"{piece}\" isn't in {shot['Line'] or 'any line of dialogue'}")
         if shot["View"] == "Eyes":
             x, y, z = (float(shot[axis]) for axis in "XYZ")
@@ -823,6 +855,33 @@ def sheet(cut, shots, cuts, pictures, lines):
     return path
 
 
+def mark_command(mark):
+    """What you type in the game's console to stand on a mark. Z is the middle of a standing player."""
+    return f"BugItGo {mark['X']} {mark['Y']} 100 {mark['Pitch']} {mark['Yaw']} 0"
+
+
+def marks_sheet(marks):
+    """The four places a picture is taken every week, with the game's own wide view."""
+    from PIL import Image, ImageDraw
+    w, h, gap, words = 640, 360, 18, 62
+    shots = [{**mark, "Shot": mark["Mark"], "View": "Eyes", "Z": EYE, "FOV": 90, "Subject": ""} for mark in marks]
+    with ProcessPoolExecutor() as pool:
+        drawn = list(pool.map(draw_shot, [(shot, 2 * w, 2 * h) for shot in shots]))
+    page = Image.new("RGB", (2 * (w + gap) + gap, 74 + math.ceil(len(marks) / 2) * (h + words) + gap), (24, 25, 28))
+    draw = ImageDraw.Draw(page)
+    draw.text((gap, 14), "The four marks", font=font("bold", 28), fill=(243, 241, 236))
+    draw.text((gap, 47), "Drawn from the measured room, not game footage. Gray, because the real room will be too.", font=font("text", 16), fill=(167, 173, 182))
+    for number, (mark, (_, array, _)) in enumerate(zip(marks, drawn)):
+        x, y = gap + (number % 2) * (w + gap), 74 + (number // 2) * (h + words)
+        page.paste(Image.fromarray(array).resize((w, h), Image.LANCZOS), (x, y))
+        draw.text((x, y + h + 7), f"{mark['Mark']}. {mark['Name']}", font=font("bold", 18), fill=(242, 177, 52))
+        draw.text((x, y + h + 32), mark_command(mark), font=font("mono", 15), fill=(243, 241, 236))
+    PICTURES.mkdir(parents=True, exist_ok=True)
+    path = PICTURES / "marks.png"
+    page.save(path)
+    return path
+
+
 def animatic(cut, shots, cuts, pictures, lines):
     """The storyboard as a video, timed to the placeholder sounds."""
     from PIL import Image
@@ -865,10 +924,14 @@ def main():
     parser = argparse.ArgumentParser(description="Check the trailer's shot list and draw its storyboard.")
     parser.add_argument("--check", action="store_true", help="only check the tables and the page")
     parser.add_argument("--cut", choices=CUTS, help="draw only this cut")
+    parser.add_argument("--marks", action="store_true", help="draw only the four screenshot marks")
     parser.add_argument("--animatic", choices=CUTS, help="also make a timed video of this cut")
     options = parser.parse_args()
-    shots, cuts = rows(SHOTS_CSV), rows(CUTS_CSV)
+    shots, cuts, marks = read_shots(), read_cuts(), read_table(MARKS_CSV, "Mark", ["X", "Y", "Pitch", "Yaw"])
     problems = check(shots, cuts)
+    page = MARKS_PAGE.read_text(encoding="utf-8")
+    problems += [f"docs/marketing/screenshots.md should tell you to type {mark_command(mark)} for mark {mark['Mark']}"
+                 for mark in marks if f"`{mark_command(mark)}`" not in page]
     if not problems:
         page = filled_page(shots, cuts)
         if options.check and page != PAGE.read_text(encoding="utf-8"):
@@ -885,6 +948,10 @@ def main():
         return 0
 
     load_numpy()
+    if options.marks or not (options.cut or options.animatic):
+        print(f"  ✓ Drew {marks_sheet(marks).relative_to(ROOT)}")
+    if options.marks:
+        return 0
     wanted = [cut for cut in CUTS if cut in (options.cut, options.animatic) or not (options.cut or options.animatic)]
     needed = {edit["Shot"] for edit in cuts if edit["Cut"] in wanted}
     size = (1280, 720) if options.animatic else (960, 540)

@@ -178,7 +178,7 @@ namespace SimTest
 		Print.Add(Quality.bReadyToSell ? 1 : 0);
 	}
 
-	inline std::uint64_t PlantFingerprint(FPlantRunCounts* OutCounts = nullptr)
+	inline std::uint64_t PlantFingerprint(bool bOpenJars, FPlantRunCounts* OutCounts = nullptr)
 	{
 		using namespace PlantSim;
 		FFingerprint Print;
@@ -251,7 +251,7 @@ namespace SimTest
 					MoveToJar(Batch);
 					++Counts.Jarred;
 				}
-				if (Batch.Stage == EBatchStage::Curing && Hour % BurpEvery == 0)
+				if (bOpenJars && Batch.Stage == EBatchStage::Curing && Hour % BurpEvery == 0)
 				{
 					Burp(Batch, Rules);
 				}

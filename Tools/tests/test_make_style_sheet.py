@@ -5,12 +5,14 @@ Run them from anywhere:  python3 -m unittest discover -s Tools/tests
 
 import copy
 import importlib.util
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
 
 TOOL = Path(__file__).resolve().parent.parent / "make-style-sheet.py"
+sys.path.insert(0, str(TOOL.parent))     # for the shared table reader, tablekit.py
 spec = importlib.util.spec_from_file_location("make_style_sheet", TOOL)
 style = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(style)

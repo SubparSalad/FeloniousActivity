@@ -135,9 +135,8 @@ export function createCloset(game) {
       if (!view.closet.opened) {
         return [{ id: 'closet-door', name: 'Closet door', box: [246, 20, 96, 490], chipAt: [282, 246], verb: 'Open', mode: 'tap', onTap: () => game.openCloset() }];
       }
-      const list = [things.lamp(ui)];
-      const pot = things.pot(ui);
-      if (pot) list.push(pot);
+      // The lamp hangs in front: a plant that has grown past it can't be in the way of moving it.
+      const list = [things.pot(ui), things.lamp(ui)];
       const free = !page.pouring;
       if (free && page.held !== 'soil') list.push({ id: 'soil', name: 'Soil bag', box: [250, SHELF_Y - 58, 50, 58], chipAt: [284, SHELF_Y - 62], verb: 'Pick up', reason: view.pot.soil ? reasonText('HasSoil') : '', mode: 'tap', onTap: () => game.pickUp('soil') });
       if (free && page.held !== 'seeds') list.push({ id: 'seeds', name: 'Seed packet', box: [310, SHELF_Y - 36, 32, 40], chipAt: [322, SHELF_Y + 34], dotAt: [326, SHELF_Y - 44], verb: 'Pick up', reason: view.pot.planted ? reasonText('AlreadyPlanted') : view.pot.seeds < 1 ? reasonText('NoSeeds') : '', mode: 'tap', onTap: () => game.pickUp('seeds') });

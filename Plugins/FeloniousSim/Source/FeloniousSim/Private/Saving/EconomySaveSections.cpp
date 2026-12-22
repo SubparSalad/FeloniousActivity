@@ -154,7 +154,10 @@ namespace SaveSim
 			Object.WriteInt64(LedgerField::Tips, Ledger.Tips);
 			Object.WriteInt64(LedgerField::CreditGiven, Ledger.CreditGiven);
 			Object.WriteInt64(LedgerField::CreditRepaid, Ledger.CreditRepaid);
-			Object.WriteInt32(LedgerField::CustomersSick, Ledger.CustomersSick);
+			if (Ledger.CustomersSick != 0) // left out on a good day, so version one's save stays as it was
+			{
+				Object.WriteInt32(LedgerField::CustomersSick, Ledger.CustomersSick);
+			}
 			Out.WriteObject(Tag, Object);
 		}
 
@@ -240,7 +243,10 @@ namespace SaveSim
 			Object.WriteInt64(OrderField::KnockMinute, Order.KnockMinute);
 			Object.WriteBool(OrderField::WaitingSent, Order.bWaitingSent);
 			Object.WriteBool(OrderField::DoorAnswered, Order.bDoorAnswered);
-			Object.WriteFloat(OrderField::BagSafety, Order.Bag.Safety);
+			if (Order.Bag.Safety != EconomySim::FBag{}.Safety) // left out for a clean bag, the same way
+			{
+				Object.WriteFloat(OrderField::BagSafety, Order.Bag.Safety);
+			}
 			Orders.WriteObject(OrdersField::Order, Object);
 		}
 		Orders.WriteInt32(OrdersField::NextOrderId, Economy.NextOrderId);

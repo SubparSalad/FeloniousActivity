@@ -88,7 +88,7 @@ Every room, car, front, crew member, service and path in [DT_Unlocks](../Data/Pr
 | --- | --- | --- | --- |
 | Smell-proof bags | The Plumber shows you (version 4) | Post-harvest 4 | |
 | A lawyer | Retainer, about $3,300 | Represent yourself at Legal 6 | The public defender, free |
-| A car | | | $1,500 dirty from a private seller, or $4,000 clean from a dealer |
+| A car | | | $600 dirty from a private seller, or $4,000 clean from a dealer |
 | A grow room | The electrician wires it for $2,500 | Engineering 6 and $600 of parts | |
 | A hidden compartment | The mechanic, $3,000 | Engineering 8 and $800 of parts | |
 | Breeding | The seed breeder | Horticulture 7 | |
@@ -97,6 +97,7 @@ Every room, car, front, crew member, service and path in [DT_Unlocks](../Data/Pr
 | A stash house | The realtor, $20,000 clean | | $26,000 dirty, and the case file notes it |
 | A second front | The accountant | Bookkeeping 6 | |
 | A cleared record | The lawyer, $8,000 after 60 clean days | Legal 10 | |
+| A block of your own | | | Half its sales, somebody posted there, and $45,000 saved. You keep the money |
 
 The rules, all checked by `Tools/check-data.py`:
 
@@ -104,6 +105,9 @@ The rules, all checked by `Tools/check-data.py`:
 - **The player is told.** Every practice route has a milestone row whose text the player reads when they reach the level.
 - **One price for one thing.** Equipment and fronts bought outright take their price from `DT_Equipment` and `Data/Money/DT_FrontTypes`, not from here. The stage 3 front is the [laundromat](fronts.md).
 - **Money has a color.** A cost says whether it takes dirty money, clean money or either. Spending dirty money above your Cover (economy design) feeds lifestyle heat, so the cheap route is often the loud one.
+- **A rung asks for the savings the ladder planned.** The $45,000 for a block is the Operator's `MoveUpUSD` in `DT_Rungs`, and the check fails if the two differ.
+
+A `Cash` requirement counts cash and bank together, so washing your money never sets you back. `Clean` counts the bank alone.
 
 ### Contacts
 
@@ -136,7 +140,7 @@ The Plumber is the demo's character. The others are new; the story thread gives 
 | On the road | A car and a phone full of orders across the neighborhood | You own a car | City narcotics | Stage 3 |
 | Supplier | Pounds instead of ounces: you sell to sellers | The Connect deals with you | City narcotics | Update 1 |
 | Operator | Crew, fronts and stash houses; you manage more than you do | Your first runner | State Bureau | Update 2 |
-| Boss | Blocks, rivals and a name people say quietly | You hold a block | Federal task force | Later |
+| Boss | Blocks, rivals and a name people say quietly | You hold a block and have $45,000 saved | Federal task force | Later |
 | The way out | Go legit, hand it over or walk away (#158) | A license, or the story's endings | none | Later |
 
 Each rung has weekly sales that ramp from a start to a full figure, a margin (the share of sales kept after product), weekly upkeep, and a move-up cost that the step to the next rung spends. Supplier at full sales keeps about $2,300 a week before laundering, which matches the economy design's mid-level week.
@@ -217,7 +221,7 @@ Character creation picks one place, one family money and up to one tie (#82 to #
 
 ## Titles others see
 
-[DT_Titles](../Data/Progression/DT_Titles.csv) gives a title from how you work, measured over a window (#251): **Fair weight** for bags that are never light, **Light hands** when a fifth of them are, **Clockwork** for being on time, **Green thumb** for good harvests, **Ghost** for staying quiet, **Loud** for not, **The plug** at 30 regulars, **Stands up** for keeping quiet in questioning, **Old head** after 200 days in business and **Licensed** at the end. Titles change how customers, crew or everyone treat you. Police never see titles; the case file is its own thing.
+[DT_Titles](../Data/Progression/DT_Titles.csv) gives a title from how you work, measured over a window (#251): **Fair weight** for bags that are never light, **Light hands** when a fifth of them are, **Clockwork** for being on time, **Green thumb** for good harvests, **Ghost** for staying quiet, **Loud** for not, **The plug** at 30 regulars, **Stands up** for keeping quiet in questioning, **Old head** after 200 days in business and **Licensed** at the end. Titles change how customers, crew or everyone treat you. Police never see titles; the case file is its own thing. The numbers behind the titles are rows in [DT_TrackedStats](../Data/Progression/DT_TrackedStats.csv), shared with the [achievements](achievements.md).
 
 ## Short session goals
 
@@ -252,6 +256,8 @@ All in [`Data/Progression/`](../Data/Progression/), with every column explained 
 | `DT_Backgrounds` | Starting places, family money and ties |
 | `DT_Traits` | Perks and flaws |
 | `DT_Titles` | Titles others see |
+| `DT_TrackedStats` | The numbers kept about how you play, for titles, achievements and the end card ([achievements](achievements.md)) |
+| `DT_Achievements` | Achievements and what earns them |
 
 Rows carry a `Release` (the roadmap stage or update that first uses them) and, in the tables the demo loads, a `Version` (the demo version, or 0 for rows the demo never loads). The check refuses a row that points at something arriving later, and a demo row whose release is earlier than the stage its version folds into.
 

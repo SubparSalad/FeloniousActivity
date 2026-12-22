@@ -50,8 +50,8 @@ namespace CraftSim
 	};
 	using FLessons = std::vector<FLesson>;
 
-	// A recipe a player learned while playing. A save can store it as it is: both names are
-	// row names, and what a player knows doesn't depend on the lesson's row still being there.
+	// A recipe a player learned while playing. The save keeps it as it is (PlayerSaveSections.h): both
+	// names are row names, and what a player knows doesn't depend on the lesson's row still being there.
 	struct FKnownRecipe
 	{
 		std::string Recipe;      // the DT_Recipes row

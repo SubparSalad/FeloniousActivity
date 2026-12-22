@@ -1,7 +1,7 @@
 Name,Release,Product,DisplayName,District,Place,Channel,Profile,MinAge,Buyers,UnitsPerWeek,PriceTimes,NewMoneyPercent,BuysWhen,Why,Notes
 SecondHelping_Calder,Update1,SecondHelping,Office and shop workers,Calder,None,Delivered,Occasional,21,8,4,1,30,"Friday, before six",They can't go home smelling of anything.,None
 SecondHelping_Kilnside,Update1,SecondHelping,Tenants who gave up smoking,Kilnside,None,Delivered,Occasional,30,5,4,1,20,The first of the month,They like the evening and hate the cough.,None
-SecondHelping_Ropewalk,Update1,SecondHelping,The night shift at the Cannery flats,Ropewalk,None,Delivered,Regular,21,7,4,1,20,Seven in the morning,"Their evening starts when yours ends, and the walls are thin.",None
+SecondHelping_Ropewalk,Update1,SecondHelping,The night shift at Sardine Flats,Ropewalk,None,Delivered,Regular,21,7,4,1,20,Seven in the morning,"Their evening starts when yours ends, and the walls are thin.",None
 SecondHelping_Pellmoor,Update2,SecondHelping,Dinner guests,Pellmoor,None,Delivered,Occasional,30,7,4,1.2,50,Saturday,"It comes on a plate, so it isn't really buying anything.",None
 ShoreLeave_Dockers,Update1,ShoreLeave,Dockworkers at the end of a run,Ropewalk,CanneryBar,Delivered,Regular,21,8,5,1,30,Payday and the night after,Twelve days of the same six faces. One of them buys for the table.,None
 ShoreLeave_LateShift,Update1,ShoreLeave,The late crowd at the bar,Calder,Bar,Delivered,Regular,21,6,5,1,40,"Friday and Saturday, after ten","The round is cheaper than it looks, and everyone's a friend of somebody.",None

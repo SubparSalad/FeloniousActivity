@@ -40,11 +40,10 @@ Type numbers plain: `40`, never `$40`. A decimal uses a dot, `3.5`, because a co
 When everything is fine, it prints this:
 
 ```
-  - Front sites on the map whose numbers still have to join Data/Money/DT_FrontTypes.csv (Update 2): Bar, CarWash, CornerStore, CustomGarage, FoodTruck, NailSalon, UsedCarLot.
-  ✓ Data tables: 130 CSV files read, and every cell fits its column, its links and the design rules.
+  ✓ Data tables: 133 CSV files read, and every cell fits its column, its links and the design rules.
 ```
 
-The ✓ on the last line is what counts: go on to step 5. A line with a **-** is a note about work that comes later, not a mistake, and there's nothing for you to do about it.
+The number of files grows with the game. The ✓ is what counts: go on to step 5. If there's also a line with a **-**, it's a note about work that comes later, not a mistake, and there's nothing for you to do about it.
 
 ## 4. If it finds a mistake
 

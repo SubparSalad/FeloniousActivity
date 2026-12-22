@@ -47,7 +47,7 @@ def read_log(path):
                    for number in range(start) if lines[number].startswith("os,cpu,gpu,")), {})
     rows = [line.split(",") for line in lines[start + 1:]]
     # The last line is cut short when the game quits while recording.
-    rows = [row for row in rows if len(row) == len(names)]
+    rows = [row for row in rows if len(row) == len(names) and row[-1]]
     if not rows:
         raise NotALog(f"{path} has no frames in it.")
     return system, {name: [float(row[index]) for row in rows] for index, name in enumerate(names)}

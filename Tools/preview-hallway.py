@@ -18,6 +18,7 @@ what is in view and what is brighter, not for the exact look.
 
 from __future__ import annotations
 
+import argparse
 import copy
 import importlib.util
 import math
@@ -94,6 +95,11 @@ def scene(light, story, items, settings, versions, door_yaw, people):
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description="Draw what you can see of the hallway from inside the studio.")
+    parser.add_argument("only", nargs="*", metavar="part-of-a-name", help=f"draw only these: {', '.join(name for name, *_ in VIEWS)}")
+    only = parser.parse_args().only
+    if wrong := [word for word in only if not any(word in name for name, *_ in VIEWS)]:
+        sys.exit(f"No picture has {' or '.join(wrong)} in its name. They are {', '.join(name for name, *_ in VIEWS)}.")
     light, story = load("preview-lighting"), load("make-storyboard")
     story.load_numpy()
     items, settings, tracer = light.layout(), light.settings(), light.Tracer()
@@ -105,7 +111,7 @@ def main() -> int:
         sys.exit("AT_THE_PEEPHOLE has to match PEEPHOLE_EYE and PEEPHOLE_REACH in make-studio-plan.py.")
     stand = plan.standable(items, CHAIN_YAW)
     for name, versions, door_yaw, people, camera in VIEWS:
-        if sys.argv[1:] and not any(word in name for word in sys.argv[1:]):
+        if only and not any(word in name for word in only):
             continue
         if camera is not AT_THE_PEEPHOLE and not stand(camera["eye"]):
             sys.exit(f"{name}: a player can't stand at {camera['eye'][:2]}.")

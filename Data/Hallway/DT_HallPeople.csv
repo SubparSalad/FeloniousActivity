@@ -7,7 +7,7 @@ Doreen,2,Unit4A,80,Doreen,20,Home,False,HoldsCat,GoesHome,None,A woman in a quil
 Pruitt,2,Stairs,100,Pruitt,20,Behind,False,CountsEnvelopes,WalksOff,None,A man in a cardigan with a cash envelope book and a dog the size of a loaf of bread.,"Two flat knocks. Lawsuit, the dog, is always at his feet."
 Inspector,2,Stairs,110,None,0,Behind,False,ReadsClipboard,WalksOff,None,A woman with a clipboard and a small flashlight.,Ms. Varga. Never knocks: Mr. Pruitt does it for her.
 Repairman,2,Stairs,130,Generic,15,Behind,False,PutsToolboxDown,WalksOff,None,A man with a toolbox that has seen things.,Sal. Whistles on the way up.
-Deputy,2,Stairs,120,Deputy,15,Stairs,True,TalksOnRadio,WalksOff,None,"A deputy in uniform, thumbs in the belt, looking at the wrong door on purpose.","Coombs. Three hard knocks and a radio. Waits by the stair door until a customer has gone, so police and customers never meet at your door."
+Deputy,2,Stairs,120,Police,15,Stairs,True,TalksOnRadio,WalksOff,None,"A deputy in uniform, thumbs in the belt, looking at the wrong door on purpose.","Coombs. Three hard knocks and a radio. Waits by the stair door until a customer has gone, so police and customers never meet at your door."
 Unknown,2,Stairs,150,None,0,Stairs,False,None,WalksOff,None,Nobody. The hallway is empty.,The rival. Only ever a card on the floor: never spawn a body.
 Stranger,3,Stairs,140,Generic,15,Behind,False,LooksAtDoors,WalksOff,Kai,"A tall man in a very clean jacket, looking at every door but yours.",Tobes. Walks in with Kai the first time and alone after that.
 Referral,3,Stairs,130,Generic,30,Stairs,False,ReadsCard,WalksOff,None,"A woman with a bar apron under her coat, reading an index card.","Wren. Follows Nadia's rules, which start with not standing next to anyone."

@@ -68,11 +68,16 @@ export function createBed(game) {
       const { view, core } = ui;
       const { coming, prompt } = view.mattress;
       const verbs = { SleepUntilMorning: 'Sleep until morning', Sleep: 'Sleep' };
-      const contact = coming && ui.rules.contacts.find((c) => c.row === coming.customer);
+      const nameOf = (row) => (ui.rules.contacts.find((c) => c.row === row) || { displayName: row }).displayName;
+      const { knocking, caller } = view.door;
+      // What going to bed now would miss: whoever is at the door first, then the next one on the way.
+      const warning = caller ? `${nameOf(caller.customer)} is still at the door`
+        : knocking ? 'Somebody is at the door'
+          : coming ? `${nameOf(coming.customer)} is coming at ${core.clockText(coming.visitMinute)}` : null;
       return [{
         id: 'mattress', name: 'Mattress', box: [10, 440, 312, 98], chipAt: [172, 436], mode: 'hold', holdMs: ui.rules.tuning.HoldSleepMs,
         verb: verbs[prompt] || 'Sleep', againVerb: 'Sleep: press again',
-        warning: coming ? `${contact ? contact.displayName : coming.customer} is coming at ${core.clockText(coming.visitMinute)}` : null,
+        warning,
         onDone: () => game.sleep(),
       }];
     },

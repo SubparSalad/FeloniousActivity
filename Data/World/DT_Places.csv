@@ -23,13 +23,13 @@ BusStop_Ropewalk,Update1,Update1,Ropewalk_Docks,Ropewalk bus stop,Transit,5,24,N
 TruckStop,Update1,Update1,Ropewalk_Truckstop,The Long Haul,Food,0,24,Connect,None,False,320,545,A corner booth and someone who doesn't do small talk.,Wholesale meetings and off-map buyers.
 OldCookHouse,Update1,Update1,Ropewalk_Rows,The retired cook's house,Home,10,22,OldCook,None,False,110,545,"One more favor, then lessons.",Invented chemistry only (content rule 2).
 CustomsShed,Update1,Later,Ropewalk_Docks,Slip Nine,Gang,0,24,None,FederalTaskForce,False,300,519,"The crew that sets the wholesale price, in a shed customs stopped using.",A rival crew's place: see the rivals design. The task force's cameras point at it.
-CanneryBar,Update1,Later,Ropewalk_Cannery,The Cannery,Bar,12,4,None,None,False,230,545,Two for one every night.,"A rival crew's front: see the rivals design. Adults only."
+CanneryBar,Update1,Later,Ropewalk_Cannery,The Second Sardine,Bar,12,4,None,None,False,230,545,Two for one every night.,"A rival crew's front: see the rivals design. Adults only."
 RealtorOffice,Update2,Update2,Pellmoor_Shops,Pellmoor Homes,Shop,9,17,Realtor,None,False,680,-5,Stash houses and mortgages.,
 AccountantOffice,Update2,Update2,Pellmoor_Shops,"Office 2, up the outside stairs",Shop,9,17,Accountant,None,False,700,-5,Two sets of books.,
 BusStop_Pellmoor,Update2,Update2,Pellmoor_Shops,Quarry Road bus stop,Transit,6,21,None,None,False,776,-3,"One bus an hour. People here notice who gets off it.",
-TravelAgency,Update2,Update2,Calder_Market,Far and Away Travel,Shop,10,16,Launderer,None,False,262,1,A travel agency that has never sold a trip.,The launderer's paper business. One of Calder's empty shopfronts until then.
+TravelAgency,Update2,Update2,Calder_Market,Wish You Were Travel,Shop,10,16,Launderer,None,False,262,1,A travel agency that has never sold a trip.,The launderer's paper business. One of Calder's empty shopfronts until then.
 ResidentsHall,Update2,Later,Pellmoor_Drive,Pellmoor Residents' Association,Gang,9,21,None,None,False,870,-12,Complaints are drafted here.,A rival crew's place: see the rivals design.
-CareHome,Update2,Never,Pellmoor_Hill,Hillcrest Care Home,Medical,8,20,None,None,False,970,-8,Where Mom's shifts are.,From the demo story. A landmark only.
+CareHome,Update2,Never,Pellmoor_Hill,Pellbank Care Home,Medical,8,20,None,None,False,970,-8,Where Mom's shifts are.,From the demo story. A landmark only.
 StatePrison,Update3,Update3,None,Fallow Ridge State Prison,Custody,0,24,Lifer,None,False,-2300,-1100,The prison game (#42).,Its own map. A transport van hides the load.
 PrisonLibrary,Update3,Update3,None,The library at Fallow Ridge,Custody,9,16,JailhouseLawyer,None,False,-2300,-1100,Where Legal knowledge is earned.,A room of the prison map.
 ParoleOffice,Update3,Update3,Calder_Market,Parole and Probation,Parole,8,17,None,None,False,190,-30,"Meetings, tests and a chair that faces the door (#45).",One of Calder's empty shopfronts until then.
@@ -39,6 +39,6 @@ SocialHall,Update4,Later,Exchange_Arcade,The Bellwether Social Club,Gang,12,24,N
 Hospital,Update4,Update4,Exchange_Civic,Corvale General,Medical,0,24,None,None,True,210,-616,Gets you back on your feet and asks how it happened (#208).,
 CityHall,Update4,Later,Exchange_Civic,Corvale City Hall,Government,8,17,None,None,False,255,-616,"Permits, and the council that votes on plate cameras (#135).",
 PoliceHeadquarters,Update5,Update5,Exchange_Civic,Corvale City Police Headquarters,Police,0,24,None,CityNarcotics,False,232,-684,The detectives' floor and the evidence room.,Player cops start here.
-Casino,Later,Later,Exchange_Market,The Marquee,Casino,12,6,None,None,False,330,-526,"Chips, tables and a cage that writes things down (#65).",Game money only (content rule 4).
+Casino,Later,Later,Exchange_Market,The Long Matinee,Casino,12,6,None,None,False,330,-526,"Chips, tables and a cage that writes things down (#65).",Game money only (content rule 4).
 Airstrip,Later,Later,Harrow_Farms,Harrow field,Crossing,0,24,None,FederalTaskForce,False,-2280,80,Small planes (#199).,
 CountyLine,Later,Later,None,The county line,Crossing,0,24,None,Sheriff,False,-2420,-160,Where the law changes (#236).,The next county has licensed shops (#26). Corvale County never allowed any.

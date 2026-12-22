@@ -32,7 +32,7 @@ Who else sells in Corvale, how you compete with them for customers and blocks, w
 | Crew | Boss | Where | What kind of problem | Release |
 | --- | --- | --- | --- | --- |
 | **The Pressers** | Billie Marsh, 30 | Marsh & Daughter Dry Cleaning, Calder | **Quiet.** Fair weight, clean jackets, never late. They fight with manners and a word to your landlord. | Stage 3 |
-| **The Twofers** | Dez Halloran, 27 | The Cannery, a bar in Ropewalk | **Loud.** Two for one, every night. Cheap, unreliable, almost six times as noisy as the Pressers, and quick to rob. | Update 1 |
+| **The Twofers** | Dez Halloran, 27 | The Second Sardine, a bar in Ropewalk | **Loud.** Two for one, every night. Cheap, unreliable, almost six times as noisy as the Pressers, and quick to rob. | Update 1 |
 | **Slip Nine** | Mags Dunne, 52 | The customs shed on the Ropewalk docks | **Supply.** A supplier first and a rival second. They set the wholesale price, let the Twofers sell cheap, and close the tap on whoever crosses them. | Update 1 |
 | **The Carpool** | Gretchen Vail, 45 | The Pellmoor Residents' Association | **Civic.** Suburban sellers who never raise a hand. They file complaints until an inspector comes (#247). | Update 2 |
 | **A splinter crew** | Whoever is loudest this week | What a fallen boss left behind | **Desperate.** Broke, bold and careless. Two of them share the old crew's blocks and rarely last long (#125). | Update 3 |

@@ -19,6 +19,7 @@
 
 #include "Growing/GrowProblems.h"
 #include "Growing/PlantModel.h"
+#include "Growing/StrainGenetics.h"
 #include "Saving/SaveFields.h"
 #include "Saving/SaveStore.h"
 
@@ -39,12 +40,19 @@ namespace SaveSim
 		inline constexpr std::uint16_t Supplies = 21; // seeds and supplies left, such as empty baggies (ProductSaveSections.h)
 		inline constexpr std::uint16_t Bags = 22;     // sealed bags in a container, keyed by its save id (ProductSaveSections.h)
 		inline constexpr std::uint16_t Scale = 23;    // the scale's pan and random stream, keyed by its save id (ProductSaveSections.h)
+		inline constexpr std::uint16_t Gear = 24;     // how worn and how well built each piece of gear is, keyed by the home's save id (GearSaveSections.h)
+		inline constexpr std::uint16_t Stash = 25;    // a hiding spot the player built and what's in it, keyed by its save id (GearSaveSections.h)
 		inline constexpr std::uint16_t Money = 30;    // cash jar, price per gram, the day's ledger (EconomySaveSections.h)
 		inline constexpr std::uint16_t Orders = 31;   // regulars, open orders, the economy's random stream (EconomySaveSections.h)
 		inline constexpr std::uint16_t Bills = 32;    // bills and rent due, eviction (EconomySaveSections.h)
 		inline constexpr std::uint16_t Regulars = 33; // what the regulars remember: trust, memories, credit, one per save (version 3; RegularsSave.h)
+		inline constexpr std::uint16_t Bank = 34;     // clean money, front businesses and the paper trail, keyed by the player's save id (BankSaveSections.h)
+		inline constexpr std::uint16_t Bricks = 35;   // which part of the jar's cash is banded (version 3; BrickSaveSections.h)
 		inline constexpr std::uint16_t Heat = 40;     // the heat around a home, keyed by the home's save id (HeatSaveSections.h); 41 to 49 kept for heat
 		inline constexpr std::uint16_t Player = 50;   // one player's own state, their skills for now, keyed by the player's save id (PlayerSaveSections.h)
+		inline constexpr std::uint16_t Case = 60;     // the case file against one player, keyed by the player's save id (CaseSaveSections.h)
+		inline constexpr std::uint16_t Crew = 61;     // everyone who works for the player, one per save (CrewSaveSections.h)
+		inline constexpr std::uint16_t Road = 62;     // cars, deliveries and traffic stops, one per save (RoadSaveSections.h)
 	}
 
 	// ---- Run info: section 1, one per save ----
@@ -55,6 +63,8 @@ namespace SaveSim
 	{
 		std::string GameRulesRow; // the DT_GameRules row this run plays by, such as "VersionOne"
 		std::string SavedByBuild; // the game build that last saved, for bug reports
+		std::uint64_t Seed = 0;   // the run's one seed, for what is planned from it again and again, such as the
+		                          // hallway's days. 0 until something needs it, and then the save is as it was before.
 	};
 
 	FSection WriteRunInfo(const FRunInfoSave& Info);
@@ -92,6 +102,12 @@ namespace SaveSim
 		PlantSim::FPlant Plant;    // the plant model's whole state
 		PlantSim::FPlantTroubles Troubles; // what is wrong with it (demo version 4). Nothing before that, and then nothing is written
 
+		// The plant's own genes, once strains differ from plant to plant (demo version 4).
+		// Before that bHasGenome is false, nothing is saved and the section stays as it was.
+		// Genes.Line is the strain row's own numbers, which a save never holds: after loading,
+		// call PlantSim::RestoreLine with StrainRow's row (the mother's, for a seed from a cross).
+		PlantSim::FPlantGenes Genes;
+
 		// The lamp the plant was last told about. Until the lamp saves itself (build
 		// week 9), the pot keeps these so the plant isn't left in the dark after a load.
 		float LampLightOutput = 0.f;
@@ -122,6 +138,8 @@ namespace SaveSim
 
 	void WritePlantModel(FFieldWriter& Out, const PlantSim::FPlant& Plant);
 	bool ReadPlantModel(const FFieldReader& In, PlantSim::FPlant& Out, std::string& OutProblem);
+	void WriteGenesModel(FFieldWriter& Out, const PlantSim::FPlantGenes& Genes); // all but Line
+	bool ReadGenesModel(const FFieldReader& In, PlantSim::FPlantGenes& Out, std::string& OutProblem);
 	void WriteBatchModel(FFieldWriter& Out, const PlantSim::FBatch& Batch);
 	bool ReadBatchModel(const FFieldReader& In, PlantSim::FBatch& Out, std::string& OutProblem);
 
