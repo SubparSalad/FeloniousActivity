@@ -16,5 +16,6 @@ public:
 	static FString ProjectDir();
 	static FString ProjectConfigDir();
 	static FString ProjectContentDir();
+	static FString GetBaseFilename(const FString& InPath, bool bRemovePath = true);
 	static bool FileExists(const FString& InPath);
 };

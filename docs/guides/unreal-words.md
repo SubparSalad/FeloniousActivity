@@ -51,7 +51,7 @@ Every term the guides use, in plain words, grouped by where you'll meet it. Exam
 
 | Word | Means |
 | --- | --- |
-| **Blueprint** | Unreal's visual scripting: boxes joined by wires instead of typed code. In this game, Blueprints are for content and tuning; C++ is for the systems underneath |
+| **Blueprint** | Unreal's visual scripting: boxes joined by wires instead of typed code. In this game, Blueprints are for content and tuning; C++ is for the systems underneath ([which one when](blueprint-or-cpp.md)) |
 | **Blueprint class** and **instance** | The class is the recipe (`BP_Lamp` in the Content Drawer). Each one placed in a level is an instance with its own values |
 | **Event Graph** | The page in a Blueprint where its logic lives |
 | **Node** | One box in a graph. It does one thing |
@@ -64,6 +64,7 @@ Every term the guides use, in plain words, grouped by where you'll meet it. Exam
 | **Cast** | Asking "is this thing a particular kind of thing?", such as "is what I'm looking at a pickup?" |
 | **Breakpoint** | A pause point. The game stops there while playing, so you can read values |
 | **Blueprint Interface** | A list of things different Blueprints promise to answer, so one E key can work on a can, a door and a plant |
+| **Parent class** | The class a Blueprint is a kind of, and gets its first abilities from. Our screens have a parent that Claude wrote in C++ |
 | **Compile** | Turning your Blueprint (or C++) into something the game can run. Blueprints compile in a second with the **Compile** button |
 
 ## Players and input
@@ -154,7 +155,8 @@ The words the [build weeks](build-weeks/README.md) add.
 | **MetaSound** | Unreal's sound graph, used here to pick a random take each time so repeats don't grate. Names start with `MS_` |
 | **Sound Attenuation** | How a sound gets quieter with distance, so a knock sounds like it's at the door |
 | **Output Log** | The editor's message window (**Window → Output Log**). Search it for `GameEvent`, `Save:` or `owning` |
-| **Automation test** | A test the editor runs from **Tools → Test Automation**, such as the clock ringing 8 skipped hours |
+| **Automation test** | A test the editor runs from **Tools → Test Automation**, such as the clock ringing 8 skipped hours ([Tests inside Unreal](tests-in-unreal.md)) |
+| **Functional test** | An automation test you build yourself in a level, with Blueprint nodes that check what happened |
 
 ## Saving your work
 

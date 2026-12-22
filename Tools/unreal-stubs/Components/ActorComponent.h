@@ -34,6 +34,9 @@ public:
 	void SetIsReplicatedByDefault(const bool bInShouldReplicate);
 	bool GetIsReplicated() const;
 
+	void RegisterComponent();
+	bool HasBegunPlay() const;
+
 	virtual void InitializeComponent();
 	virtual void BeginPlay();
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason);

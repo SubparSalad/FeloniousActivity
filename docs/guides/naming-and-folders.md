@@ -54,6 +54,7 @@ Content/
 | `ST_` / `STT_` | StateTree / StateTree task, from demo version 2 | `ST_Visitor`, `STT_ShowSign` |
 | `MS_` / `SW_` | MetaSound / sound wave | `MS_Snip`, `SW_Snip_01` |
 | `L_` | Level (map) | `L_Studio` |
+| `L_Test_` | A level made for a test. It never touches your save | `L_Test_Pot` |
 
 ## C++ code
 
