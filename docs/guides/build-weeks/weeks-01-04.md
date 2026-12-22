@@ -388,6 +388,8 @@ This runs on every PC, which is right: hands are only looks. The time itself com
 
 **Why no tuning numbers here:** sunrise and sunset come from `DT_GameRules` through the clock. The -180 and the 30 only describe how a sun moves across a sky, which never needs tuning.
 
+**Next, once the window goes dark at 8 p.m.:** this simple sun goes straight over the roof, so it stops shining in soon after noon. For a beam on the mattress in the morning and an orange window in the evening, do [Part 5 of Lighting the studio](../../level/room-lighting.md#part-5-make-the-day-move).
+
 ### Part 4: Test it with a two-minute day
 
 1. In the repository, open `Data/Core/DT_GameRules.csv` in VS Code. In the `VersionOne` row, change `RealMinutesPerGameDay` from `15` to `2`. Save, then run `python3 Tools/check-data.py`.
@@ -405,7 +407,7 @@ This runs on every PC, which is right: hands are only looks. The time itself com
 | The clock isn't on the wall, or only a flickering disk is | It's facing into the wall, so its face and hands are inside it. Change its Rotation Z from 90 to -90, or from -90 to 90 |
 | The hands don't move | Check the Cast To BP_GameState succeeds: put a **Print String** on its **Cast Failed** pin. If it fails, the game mode isn't using `BP_GameState` (week 1, part 2) |
 | The day is still 15 minutes long | The reimport didn't happen, or the CSV wasn't saved. Open `DT_GameRules` in Unreal and check the number. Is **Game Rules** on the clock set to `VersionOne`? |
-| The window never goes dark | The sun's **Mobility** isn't Movable, or the Sky Light's **Real Time Capture** is off. Check `BP_DayNight`'s **Sun** is set. A fixed exposure from session 14 can hide the change: set **Min EV100** and **Max EV100** lower, or remove the volume to compare |
+| The window never goes dark | The sun's **Mobility** isn't Movable, or the Sky Light's **Real Time Capture** is off. Check `BP_DayNight`'s **Sun** is set. A wrong exposure can hide the change: click `Exposure` in the Outliner, type `exposure` in the **Details** search box, and check **Exposure Compensation** is 0 and **Min EV100** and **Max EV100** are both 3. A lower number makes the picture brighter, so night looks less dark. If you added `Window_Light`, set its **Intensity** to 0 until [Part 5](../../level/room-lighting.md#part-5-make-the-day-move) drives it |
 | Light comes from the wrong side | Change the sun's yaw in the level, then play again: `BP_DayNight` keeps whatever yaw it starts with |
 | The client's clock is a few seconds behind | Up to a second is normal. More than that, tell Claude, with Network Emulation off |
 

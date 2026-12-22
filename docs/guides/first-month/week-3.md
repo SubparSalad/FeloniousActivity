@@ -154,11 +154,13 @@ Then:
 
 SM6 is already on in this project from session 5, so Lumen works.
 
+The steps below are the short version. [Lighting the studio, hour by hour](../../level/room-lighting.md) spells out every click and number: do its Parts 1 to 4 for this session, then come back for steps 6 and 7. Its later parts wait for later weeks.
+
 1. **Daylight.** Select the level's **Directional Light** (the sun) and rotate it (E) until light falls through the window onto the floor.
 2. **A bare ceiling bulb.** A Point Light near the ceiling in the middle of the room. Tick **Use Temperature** and set about 2700 for a warm, cheap bulb.
-3. **The closet lamp.** A **Rect Light** (a flat panel light) at the top of the closet, pointing down, slightly cooler in color. It's a stand-in for the starter kit's cheap lamp (#267).
+3. **The closet lamp.** A **Rect Light** (a flat panel light) at the top of the closet, pointing down, slightly cooler in color. It's a stand-in for the starter kit's cheap lamp (#267). In **Details**, set **Intensity Units** to **Lumens** first, then **Intensity** to `50`. That's far less than a real grow lamp, so the plant keeps its color ([why](../../level/room-lighting.md#the-closet-lamp-closet_growlight)).
 4. **Night.** Rotate the sun so it points up from below the horizon. Now only your lamps light the room. Adjust them until the room is dark but you can still find your way around.
-5. If brightness keeps drifting as you look around, set a fixed exposure with a Post Process Volume, as in [session 4](week-1.md#session-4-light-a-dark-room).
+5. If brightness keeps drifting as you look around, set a fixed exposure: click `Exposure` in the Outliner, type `exposure` in the **Details** search box, tick the small box beside **Exposure Compensation**, **Min EV100** and **Max EV100**, and type `0`, `3` and `3`. No `Exposure` in the list? [Part 1](../../level/room-lighting.md#part-1-fix-how-bright-the-camera-is) adds it.
 6. **Measure the speed.** Play, press the **`** key (left of 1) to open the console, type `stat fps` and press Enter. Note the number. A gray-box room should run very fast; this is your baseline for later. See [Testing your work](../testing-your-work.md#handy-console-commands) for more commands.
 7. Put the lights in an Outliner folder `Studio/Lights`.
 
