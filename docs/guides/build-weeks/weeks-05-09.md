@@ -91,7 +91,7 @@ The starter kit has seeds, as many as `StarterSeedCount` in `DT_GameRules` (3 in
 
 1. Ask Claude:
 
-   > Build weeks 5 and 6, part 6. Make BP_SeedPacket in Growing, a holdable item like the watering can, whose seed count starts at StarterSeedCount from the VersionOne row of DT_GameRules and is sent to every player. Using it on BP_Plant when the pot is empty should plant a seed and take one from the packet, on the server. Use a small flat box as its gray box. Then tell me what to change in BP_Plant.
+   > Build weeks 5 and 6, part 6. Make BP_SeedPacket in Growing, a holdable item like the watering can, whose seed count starts at StarterSeedCount from the VersionOne row of DT_GameRules and is sent to every player. Using it on BP_Plant when the pot is empty should plant a seed and take one from the packet, on the server. Its mesh is SM_SeedPacket from SourceArt/Growing. Then tell me what to change in BP_Plant.
 
 2. In `BP_Plant`, untick **Start Planted**. Add **BPI_Usable** (Class Settings → Interfaces). In **On Used**: when **Action** is `UseHeld`, **Held Item** is a `BP_SeedPacket` (**Cast To BP_SeedPacket**) and Plant Growth's **Get Look → Has Plant** is false, ask the packet to use a seed and call **Plant Seed**. Claude's answer says which node takes the seed.
 3. **Get Use Prompt:** holding the packet at an empty pot, **Verb** `Plant a seed`, **Action** `UseHeld`, **Can Use Now** ticked. Holding it at a pot that already has a plant, the same verb with **Can Use Now** off and **Reason** `Already planted`, so the press says why it does nothing. Otherwise, an empty verb.
@@ -215,6 +215,8 @@ How fast the can pours is a tuning number, so it lives in data.
 3. Delete the **5** test key from `BP_Player`.
 
 **On Used** only runs on the server, so there's no Switch Has Authority here. The plant handles the rest: if the pot is full, the extra drains out and washes out a little of the soil's food.
+
+**Optional, for looks:** drag `SM_WaterStream.glb` and `SM_Puddle.glb` from `SourceArt/Growing/` into `Growing/`. The stream is 100 cm long with its pivot at the top, so scaling it on Z makes it reach whatever it lands on. The puddle is for under the pot when the extra drains out.
 
 ### Part 3: Soil that darkens
 
