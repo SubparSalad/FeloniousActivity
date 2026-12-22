@@ -6,13 +6,14 @@ Tables that a simulation reads have their structs in the Felonious Sim plugin in
 
 How to add them:
 
-1. Create each header at the path in its heading, under `Source/FeloniousActivity/`.
+1. Create each header at the path in its heading, under `Source/FeloniousActivity/`. Two of them include another by its folder, such as `UI/SettingsRows.h`. If the build says that file isn't found, add `PrivateIncludePaths.Add(ModuleDirectory);` to `Source/FeloniousActivity/FeloniousActivity.Build.cs`.
 2. Run `bash Tools/generate-project-files.sh`, then `bash Tools/build-editor.sh` with the editor closed.
 3. Open the editor and import the CSVs as described in [README.md](README.md#import-a-table-into-unreal).
 
 Rules that keep the CSVs and the structs in step:
 
-- A property name must match its column header exactly, including case.
+- A property name must match its column header exactly, including case. [`Tools/check-structs.py`](../Tools/check-structs.py) compares every struct, here and in the plugin, with its table on every push: names, types and values.
+- A struct or enum can't share its name with one of Unreal's own. No script here can see that, so search for a new name in [Epic's API docs](https://dev.epicgames.com/documentation/en-us/unreal-engine/API) first. `ESoundGroup` was [already taken](https://dev.epicgames.com/documentation/unreal-engine/API/Runtime/Engine/ESoundGroup).
 - Adding a column means changing three places in the same commit: the CSV, its struct (in the plugin for tables a simulation reads, otherwise here and in `Source/`), and the table's entry in `TABLES` in [`Tools/check-data.py`](../Tools/check-data.py).
 - References to rows in other tables are `FName`s holding a row name, and `None` means "no row".
 - Prices are in dollars as typed in the CSV. Game code converts them to whole cents (`int64`) when it loads them, so money never drifts by fractions of a cent: `FMath::RoundToInt64(PriceUSD * 100.0)`.
@@ -1448,7 +1449,7 @@ struct FELONIOUSACTIVITY_API FCreatorRulesRow : public FTableRowBase
 	int32 CustomPronounMaxLength = 12;
 
 	/** Height at slider position 0, in centimeters. Never below 150 (content rule 5). */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Body", meta = (ClampMin = 150))
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Body", meta = (ClampMin = "150"))
 	float HeightMinCm = 160.f;
 
 	/** Height at slider position 1, in centimeters. */
@@ -1648,13 +1649,13 @@ struct FELONIOUSACTIVITY_API FLookPresetRow : public FTableRowBase
 	FName ShoesColor;
 
 	/** Slider positions from 0 to 1 for the Height, Frame and Build rows of DT_BodySliders. Other sliders start at their DefaultValue. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Shape", meta = (ClampMin = 0, ClampMax = 1))
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Shape", meta = (ClampMin = "0", ClampMax = "1"))
 	float Height = 0.5f;
 
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Shape", meta = (ClampMin = 0, ClampMax = 1))
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Shape", meta = (ClampMin = "0", ClampMax = "1"))
 	float Frame = 0.5f;
 
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Shape", meta = (ClampMin = 0, ClampMax = 1))
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Shape", meta = (ClampMin = "0", ClampMax = "1"))
 	float Build = 0.5f;
 
 	/** Designer notes. Not shown to players. */
@@ -1716,7 +1717,7 @@ struct FELONIOUSACTIVITY_API FBodySliderRow : public FTableRowBase
 	FText HighLabel;
 
 	/** Starting position from 0 to 1 when a look doesn't set it. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Slider", meta = (ClampMin = 0, ClampMax = 1))
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Slider", meta = (ClampMin = "0", ClampMax = "1"))
 	float DefaultValue = 0.5f;
 
 	/** Designer notes. Not shown to players. */
@@ -2648,9 +2649,9 @@ enum class ESettingStore : uint8
 	KeyBindings
 };
 
-/** The volume slider a sound listens to. Every sound belongs to exactly one. */
+/** The volume slider a sound listens to. Every sound belongs to exactly one. (Unreal has its own ESoundGroup, so this can't be called that.) */
 UENUM(BlueprintType)
-enum class ESoundGroup : uint8
+enum class EVolumeSlider : uint8
 {
 	Music,
 	Background,
@@ -2757,7 +2758,7 @@ struct FELONIOUSACTIVITY_API FSoundCaptionRow : public FTableRowBase
 
 	/** The volume slider this sound listens to. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Caption")
-	ESoundGroup SoundGroup = ESoundGroup::Cues;
+	EVolumeSlider SoundGroup = EVolumeSlider::Cues;
 
 	/** The sound's asset name, or None until it exists. For people: the game shows a caption by its row name. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Caption")
@@ -2775,7 +2776,7 @@ struct FELONIOUSACTIVITY_API FSoundCaptionRow : public FTableRowBase
 
 ## Audio/SoundscapeRow.h
 
-What music and background sound plays when. The rules behind the columns are in [the audio direction](../docs/audio/README.md). `SoundGroup` uses `ESoundGroup`, the five volume sliders, which the settings tables use too: keep one copy of that enum, in `UI/SettingsRows.h`, because two with the same name stop the project from building.
+What music and background sound plays when. The rules behind the columns are in [the audio direction](../docs/audio/README.md). `SoundGroup` uses `EVolumeSlider`, the five volume sliders, which the settings tables use too: keep one copy of that enum, in `UI/SettingsRows.h`, because two with the same name stop the project from building.
 
 ```cpp
 #pragma once
@@ -2821,7 +2822,7 @@ struct FELONIOUSACTIVITY_API FSoundscapeRow : public FTableRowBase
 
 	/** The volume slider this sound listens to. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Sound")
-	ESoundGroup SoundGroup = ESoundGroup::Background;
+	EVolumeSlider SoundGroup = EVolumeSlider::Background;
 
 	/** The sound wave, or the MetaSound that picks one of its takes. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Sound")
