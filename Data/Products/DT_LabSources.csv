@@ -1,0 +1,5 @@
+Name,Release,DisplayName,Block,Crew,BucketsPerWeek,PriceUSD,Grade,WorkMinutes,WatchedChance,WatchedEvidence,HeatEvent,PlayerText,Notes
+BrickyardPit,Update1,The old clay pit,Kilnside_Brickyard,None,2,0,0.55,50,0.05,NeighborTip,LoudWork,"Forty yards from your own window, under a fence with a hole in it. Poor stuff, and free.",The empty kiln yard you've been looking at since the first morning. Digging at night is heard.
+HarborDredge,Update1,The harbor dredge,Ropewalk_Docks,SlipNine,6,110,0.75,20,0.15,CustomsCamera,None,"Good silt, off a barge, from people who'd rather you bought the beads.",Slip Nine sets the price by your standing with them. The road past the customs shed has cameras.
+QuarryPond,Update2,The quarry pond,Pellmoor_Shops,None,1,0,0.95,80,0.12,NeighborTip,None,"The best there is, behind the shops on Quarry Road, where the Carpool walks its dogs.",One bucket a week before it clouds up. What you spend it on is the decision.
+HarrowCreek,Later,The creek at Harrow,Harrow_Farms,None,4,0,0.85,90,0.03,NeighborTip,None,"Clean, quiet and forty minutes from anywhere.",Nobody watches. It's the drive back with four buckets that worries you.

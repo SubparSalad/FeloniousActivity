@@ -3,13 +3,10 @@
 
 #include "Heat/HeatDataRows.h"
 
+#include "Core/ModelNames.h"
+
 namespace
 {
-	int32 FindModelName(const char* const* Names, int32 Count, const FName& Name)
-	{
-		return HeatSim::FindName(Names, Count, TCHAR_TO_UTF8(*Name.ToString()));
-	}
-
 	bool HasRowType(const UDataTable* Table, const UScriptStruct* RowType)
 	{
 		return Table != nullptr && Table->GetRowStruct() != nullptr && Table->GetRowStruct()->IsChildOf(RowType);

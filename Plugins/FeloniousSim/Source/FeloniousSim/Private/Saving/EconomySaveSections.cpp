@@ -6,6 +6,7 @@
 
 #include "Saving/EconomySaveSections.h"
 
+#include "RowNames.h"
 #include "Saving/RegularsSave.h"
 #include "Saving/SaveSections.h"
 
@@ -123,7 +124,7 @@ namespace SaveSim
 		{
 			for (size_t Index = 0; Index < Rows.size(); ++Index)
 			{
-				if (Rows[Index].Name == Name)
+				if (SameRowName(Rows[Index].Name, Name))
 				{
 					return static_cast<int>(Index);
 				}
