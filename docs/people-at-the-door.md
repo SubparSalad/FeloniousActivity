@@ -250,7 +250,7 @@ From version 4 you can order gear, and somebody has to carry it up four floors. 
 
 He doesn't come in and he isn't after anything. But the app asks him if there was anything unusual at the address, and if the closet was open with the lamp on, there was. That's the `DeliverySeesGrow` heat, and the app thanks *you* for it by text. So the lesson is a habit: closet first, then the door.
 
-The hallway code calls this cause `Delivery`: call `PlanVisits` with it on the morning an order goes out.
+The hallway code calls this cause `Delivery`: call `PlanVisits` with it on the morning an order goes out. In the same way, call it with `PowerOutage` when the lights go out in version 5, and Doreen comes over with a flashlight or leaves a note.
 
 ## Deputy Coombs and the patrol cars
 
@@ -393,6 +393,7 @@ You don't need behavior trees, Smart Objects or AI Perception for any of this. T
 
 - **Heat responses are named the same** in both models, so `PatrolSlowsDown` from the heat model is the cause `PatrolSlowsDown` here. The heat model decides at `WakeUpHour`; this decides what time of day it shows.
 - **Chain the causes.** When `Patrol_Slows` happens, fire `Heat.Patrol.Slowed` and call `PlanVisits(PatrolSlowed)`. When the deputy leaves a clean door, call `PlanVisits(KnockPassed)`.
+- **Check the scene before you plan the visit.** If `Plays` names a scene whose OnlyIf isn't met, or that has already played, leave the visit out. The scene then starts from the visit, never from its own StartsOn.
 - **After `Tomorrow`**, plan the same visit again from the next midnight.
 - **On loading a save**, call the same functions with the same seed. A visit already played is the story's flag to remember, not this model's.
 - **`Plays`** in `DT_HallVisits` is a story tag to fire, a scene to start, or the first part of a bark situation (`Comment_` plus the heat event). The data check makes sure it exists.

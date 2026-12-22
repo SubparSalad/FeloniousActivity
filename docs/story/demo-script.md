@@ -180,6 +180,26 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 <sub>event `Story.Tutorial.ReadyToSell`</sub>
 
 
+### Plumber_Strains
+
+*v4 · phone text · on `Room.Closet.Opened`*
+
+> *Before the first seed goes in: three starter strains (idea #288). It can't wait for the first harvest, because a seed planted after that isn't ripe before the demo ends (DemoLengthDays).*
+
+**Plumber:** three packets on the shelf. pick one. short notice, quiet neighbor, rent party
+
+**Plumber:** short notice is quick, and it forgives you. quiet neighbor keeps to itself. rent party pays better, and they can smell it from the stairs
+
+- ▸ *Which one sells best?* → `03`
+- ▸ *Which one's safest?* → `04`
+
+> *Kai likes the fruity one and Nadia the piney one (PreferredScent in DT\_Customers). Their RightScent lines say so.*
+
+`03` **Plumber:** depends who's knocking. some of them like fruit. some of them like a forest. they'll tell you which. you just have to read your texts
+
+`04` **Plumber:** none of them. quiet's the closest
+
+
 ### Tut_Plant
 
 *v3 · phone text · on `Room.Closet.Opened`*
@@ -368,6 +388,10 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 
 **Plumber:** the tent leaks light, though. you've got a window. so does everybody across the street. buy a curtain
 
+> *The second seed is the next real choice of strain.*
+
+**Plumber:** and think about what goes in the second pot. rule 9. grow what the room can hide, not what the jar wants
+
 
 ### Plumber_Test
 
@@ -504,32 +528,7 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 
 > *The naming box opens when the first bag of this harvest is sealed. Whatever the player types fills {ProductName} from then on.*
 
-**Plumber:** first bag you seal gets a name. nobody texts asking for "plant number one." make it a good one  
-<sub>event `Story.Tutorial.Harvested`</sub>
-
-
-### Plumber_Strains
-
-*v4 · phone text · on `Time.Morning` · only if `Story.Tutorial.Harvested`*
-
-> *The morning after the first harvest: three starter strains (idea #288).*
-
-**Plumber:** next one's your pick. short notice, same as before. quiet neighbor. rent party
-
-**Plumber:** quiet neighbor keeps to itself. rent party pays better, and they can smell it from the stairs
-
-- ▸ *Which one sells best?* → `03`
-- ▸ *Which one's safest?* → `04`
-
-> *Kai likes the fruity one and Nadia the piney one (PreferredScent in DT\_Customers). Their RightScent lines say so.*
-
-`03` **Plumber:** depends who's knocking. some of them like fruit. some of them like a forest. they'll tell you which. you just have to read your texts
-
-→ `05`
-
-`04` **Plumber:** none of them. quiet's the closest
-
-`05` **Plumber:** rule 9. grow what the room can hide, not what the jar wants
+**Plumber:** first bag you seal gets a name. nobody texts asking for "plant number one." make it a good one
 
 
 ### Plumber_Seeds
@@ -1843,23 +1842,23 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 
 > *The kindest text he sends. It's still about nails.*
 
-**Mr. Pruitt:** 4B. SOMEBODY HEARD HAMMERING. NOBODY IN THAT UNIT EVER HUNG ANYTHING UP BEFORE. NO MORE THAN FOUR NAILS. -MGMT
+**Mr. Pruitt:** 4B. I'M TOLD IT LOOKS NICE IN THERE. NOBODY EVER SAID THAT ABOUT 4B BEFORE. NO MORE THAN FOUR NAILS. -MGMT
 
 
-### Plumber_Rug
+### Plumber_Decorating
 
 *v5 · phone text · on `Room.Feels.Home`*
 
-**Plumber:** heard you bought a rug
+**Plumber:** heard you've been decorating
 
 **Plumber:** rule 14. don't fall in love with a room. it's the first place anybody looks for you
 
-- ▸ *It's a nice rug* → `03`
+- ▸ *It's a nice room* → `03`
 - ▸ *Who told you?* → `04`
 
 `03` **Plumber:** i'm sure it is. could you leave it in ten minutes?
 
-`04` **Plumber:** Lenny. he described the rug. in detail
+`04` **Plumber:** Lenny. he saw all of it through four inches of door. he described it in detail
 
 
 ### Patrol_First
@@ -2392,11 +2391,11 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 
 ### Mom_GardenJob
 
-*v5 · phone text · on `Story.Mom.PickedUp` · only if `Job.Accepted`*
+*v5 · phone text · day 13+ · on `Time.Evening` · only if `Job.Accepted`*
 
 > *Only if Ash took the shifts at Potter's Row (idea #108). The one true thing in the pile.*
 
-**Mom:** One more thing. Lorraine's friend saw you at a garden store, in an apron. You have an apron?
+**Mom:** I nearly forgot. Lorraine's friend saw you at a garden store, in an apron. You have an apron?
 
 - ▸ *It's a real job, Mom* → `02`
 - ▸ *Did I look good in it?* → `03`
@@ -4461,7 +4460,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **HighQuality** · phone text · v4
 
-- Okay, wow. This is, like, professional. Do you have a guy? Are you the guy?
+- Okay, wow. This is, like, professional. Do you have a guy? Or is this all you?
 
 **LowQuality** · phone text · v4
 
@@ -5256,7 +5255,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 - Nowish. Box. Four floors. You know how this goes.
 - It's Emmett again. The app says we're a match. I told it we just both know where this door is.
 - This one's heavy. I'm not asking. I'm telling you for my back's sake.
-- Kai says hi. Bike Kai. We raced once. He won. I was carrying a couch.
+- A guy on a bike raced me up this street once. He won. I was carrying a couch.
 
 **Thanks** · at the door · v4
 
@@ -5346,7 +5345,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **News_Outage** · on the radio · v5  
 *The first bulletin after Power.Restored.*
 
-- Power is back on in most of Kilnside. The company blames the storm, and a squirrel.
+- Power is back on in most of Kilnside. The company blames a squirrel. The squirrel couldn't be reached.
 
 ### Buck Tarrant
 
@@ -6502,7 +6501,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **Summary_Cured** · end-of-day summary · v4
 
-- The jars are ready. A week in the dark, doing nothing, and they came out better. Some of us could learn from that.
+- The jars are ready. A few days in the dark, doing nothing, and they came out better. Some of us could learn from that.
 
 **Summary_HarvestEarly** · end-of-day summary · v4
 

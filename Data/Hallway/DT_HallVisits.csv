@@ -20,3 +20,5 @@ Plumber_Collect,4,Plumber,None,DebtDue,0,Any,0,19.4,21.6,False,Door,30,Tomorrow,
 Driver_Box,4,DeliveryDriver,None,Delivery,0,Any,0,11.6,12.3,False,Door,9,Tomorrow,Visitor.Arrived.DeliveryDriver,"The box with your gear. WaitMinutes 9 is nine real seconds at the full demo's day length, as the app allows. Nobody opens: a NoAnswer slip under the door, and he tries again tomorrow."
 Kai_Breakfast,5,Kai,None,StoryDay,7,Any,0,10.5,11,False,Door,30,Leaves,Kai_Tacos,"Not an order: he's here for breakfast. Over before the first delivery can come."
 Kai_Again,5,Kai,None,StoryDay,14,Any,0,10.5,11,False,Door,30,Leaves,Kai_Sunday,"He said next Sunday."
+Doreen_Outage,5,Doreen,None,PowerOutage,0,Friendly,5,18,22.75,True,Door,20,Leaves,Doreen_OutageWarm,"With a flashlight, a few minutes after the lights go. A customer at your door comes first, and she waits in her own flat."
+Doreen_OutageNote,5,Doreen,None,PowerOutage,0,NotFriendly,5,18,22.75,True,UnderDoor,0,Leaves,Doreen_OutageCold,"Only if she has gone cold on you. If you've never spoken, nothing comes."

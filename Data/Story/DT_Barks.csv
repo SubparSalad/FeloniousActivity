@@ -424,7 +424,7 @@ Stranger_OrderAfterBadBatch_Loyal_01,Stranger,OrderAfterBadBatch_Loyal,Text,I wa
 Stranger_DoorAfterBadBatch_01,Stranger,DoorAfterBadBatch,Door,It's Tobes. I've been to a clinic! Nice people. Very curious.,3,
 Stranger_DoorAfterBadBatch_Wary_01,Stranger,DoorAfterBadBatch_Wary,Door,"Tobes. Show me that one up close. Closer. There's a chain, so, closer.",3,
 Stranger_DoorAfterBadBatch_Loyal_01,Stranger,DoorAfterBadBatch_Loyal,Door,Tobes! Upright again. Let's do a nice healthy one.,3,
-Stranger_HighQuality_01,Stranger,HighQuality,Text,"Okay, wow. This is, like, professional. Do you have a guy? Are you the guy?",4,
+Stranger_HighQuality_01,Stranger,HighQuality,Text,"Okay, wow. This is, like, professional. Do you have a guy? Or is this all you?",4,
 Stranger_LowQuality_01,Stranger,LowQuality,Text,So this one was a little quiet? Compared to last time? I'm not complaining. I just compare things.,4,
 Stranger_NewProduct_01,Stranger,NewProduct,Text,"Ooh, {ProductName}. New! How many kinds are you up to now? Ballpark.",4,
 Stranger_RoomNoticed_01,Stranger,RoomNoticed,Door,"Oh, you redecorated! Where'd the other stuff go? Is there a back room?",5,
@@ -635,7 +635,7 @@ GardenClerk_ShiftTired_01,GardenClerk,ShiftTired,Text,"You yawned at a customer.
 DeliveryDriver_DoorHello_01,DeliveryDriver,DoorHello,Door,Nowish. Box. Four floors. You know how this goes.,4,
 DeliveryDriver_DoorHello_02,DeliveryDriver,DoorHello,Door,It's Emmett again. The app says we're a match. I told it we just both know where this door is.,4,
 DeliveryDriver_DoorHello_03,DeliveryDriver,DoorHello,Door,This one's heavy. I'm not asking. I'm telling you for my back's sake.,4,
-DeliveryDriver_DoorHello_04,DeliveryDriver,DoorHello,Door,Kai says hi. Bike Kai. We raced once. He won. I was carrying a couch.,4,Kai is a bike courier and one of the player's regulars.
+DeliveryDriver_DoorHello_04,DeliveryDriver,DoorHello,Door,A guy on a bike raced me up this street once. He won. I was carrying a couch.,4,Kai is a bike courier and one of the player's regulars.
 DeliveryDriver_Thanks_01,DeliveryDriver,Thanks,Door,"Eight seconds. That's a record. Don't tell anyone, or they'll make it the rule.",4,
 DeliveryDriver_Thanks_02,DeliveryDriver,Thanks,Door,It needs a photo of the box at the door. Smile. Not you. The box.,4,
 DeliveryDriver_SeesGrow_01,DeliveryDriver,SeesGrow,Door,The closet's on again. I'm still not asking. The app's still asking.,4,Any delivery after the first with the grow in sight.
@@ -657,7 +657,7 @@ NewsCalm_News_GardenShow_01,NewsCalm,News_GardenShow,Radio,The Kilnside garden s
 NewsCalm_News_Dry_01,NewsCalm,News_Dry,Radio,No rain today. The forecast calls it a day.,5,
 NewsCalm_News_Rain_01,NewsCalm,News_Rain,Radio,"Rain today. Tomorrow, more rain, for a change.",5,
 NewsCalm_News_Storm_01,NewsCalm,News_Storm,Radio,A storm is on its way. The power company asks everyone to put a candle where they can find it in the dark.,5,The morning before an outage caused by a storm: the player's one warning.
-NewsCalm_News_Outage_01,NewsCalm,News_Outage,Radio,"Power is back on in most of Kilnside. The company blames the storm, and a squirrel.",5,The first bulletin after Power.Restored.
+NewsCalm_News_Outage_01,NewsCalm,News_Outage,Radio,"Power is back on in most of Kilnside. The company blames a squirrel. The squirrel couldn't be reached.",5,The first bulletin after Power.Restored.
 NewsAngry_News_Open_01,NewsAngry,News_Open,Radio,"It's the top of the hour, and it's already a bad one. I'm Buck Tarrant. Here's what they did NOW.",5,
 NewsAngry_News_Close_01,NewsAngry,News_Close,Radio,That's the news. I didn't make it up. I wish I HAD.,5,
 NewsAngry_News_Bus_01,NewsAngry,News_Bus,Radio,The number nine is late. AGAIN. Eleven minutes! A man could retire at that bus stop. One of them HAS.,5,
@@ -963,7 +963,7 @@ Narrator_Summary_Trouble_RootRot_01,Narrator,Summary_Trouble_RootRot,Summary,"Th
 Narrator_Summary_Recovered_01,Narrator,Summary_Recovered,Summary,The plant got better. You did that. Nobody else was even looking.,4,
 Narrator_Summary_JarDamp_01,Narrator,Summary_JarDamp,Summary,"One of the jars is foggy on the inside. Leave the lid off tonight, or throw it out later.",4,
 Narrator_Summary_Drying_01,Narrator,Summary_Drying,Summary,The harvest is hanging up. It's worth less today than it will be. Try not to stare at it.,4,
-Narrator_Summary_Cured_01,Narrator,Summary_Cured,Summary,"The jars are ready. A week in the dark, doing nothing, and they came out better. Some of us could learn from that.",4,
+Narrator_Summary_Cured_01,Narrator,Summary_Cured,Summary,"The jars are ready. A few days in the dark, doing nothing, and they came out better. Some of us could learn from that.",4,
 Narrator_Summary_HarvestEarly_01,Narrator,Summary_HarvestEarly,Summary,You cut it early. It'll sell. It won't be anybody's favorite.,4,
 Narrator_Summary_HarvestPeak_01,Narrator,Summary_HarvestPeak,Summary,You cut it on the right day. The plant did the hard part. You were watching.,4,
 Narrator_Summary_HarvestLate_01,Narrator,Summary_HarvestLate,Summary,"You waited too long to cut it. It's sleepy now, and soon your customers will be too.",4,

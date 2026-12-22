@@ -436,6 +436,8 @@ SIM_TEST("a story visit answers only on its own day, and a neighbor's visits fol
 	EXPECT_TRUE(Names(ECause::StoryDay, At(7, 0), EMood::Friendly) == std::set<std::string>{ "Kai_Breakfast" }, "Kai drops by on the first Sunday");
 	EXPECT_TRUE(Names(ECause::StoryDay, At(14, 0), EMood::Friendly) == std::set<std::string>{ "Kai_Again" }, "and on the next one, as he said");
 	EXPECT_TRUE(Names(ECause::Delivery, At(5, 7), EMood::Any) == std::set<std::string>{ "Driver_Box" }, "a delivery brings the driver");
+	EXPECT_TRUE(Names(ECause::PowerOutage, At(10, 20), EMood::Friendly) == std::set<std::string>{ "Doreen_Outage" }, "in an outage a friendly Doreen comes over with a flashlight");
+	EXPECT_TRUE(Names(ECause::PowerOutage, At(10, 20), EMood::NotFriendly) == std::set<std::string>{ "Doreen_OutageNote" }, "and otherwise she writes");
 	EXPECT_TRUE(Names(ECause::NeighborComment, At(5, 7), EMood::Friendly) == std::set<std::string>{ "Doreen_Comment" }, "a friendly Doreen knocks");
 	EXPECT_TRUE(Names(ECause::NeighborComment, At(5, 7), EMood::NotFriendly) == std::set<std::string>{ "Doreen_CommentNote" }, "and otherwise she writes");
 }

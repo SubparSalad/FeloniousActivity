@@ -208,7 +208,7 @@ HALL_PLACES = ["Home", "Asleep", "Out", "Peephole", "Hallway", "Street"]
 HALL_CAUSES = [
     "StoryDay", "RentDue", "DebtDue", "NeighborComment", "InspectionNotice", "PatrolSlowsDown", "PoliceKnock",
     "WarningEnding", "InspectionDay", "ExtraVisitor", "PatrolSlowed", "KnockPassed", "PipeBurst",
-    "Delivery",
+    "Delivery", "PowerOutage",
 ]
 HALL_MOODS = ["Any", "Friendly", "NotFriendly"]
 HALL_SPOTS = ["Door", "UnderDoor", "Inside", "Street"]
