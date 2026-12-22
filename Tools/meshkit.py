@@ -1,8 +1,8 @@
 """Shared building blocks for the gray-box model scripts.
 
-Tools/make-graybox-meshes.py makes the models. Version one's are in that file,
-and the later ones are in Tools/graybox_props.py and Tools/graybox_people.py.
-This file has what they share: the materials, simple shapes that can be turned,
+Unfinished: nothing uses this file yet. Tools/make-graybox-meshes.py makes the
+models and still has its own copy of version one's shapes. This file is for what
+that script and the later models will share: the materials, simple shapes that can be turned,
 moved and joined, a check on every shape, the glTF writer and the asset log. It
 makes nothing by itself.
 
