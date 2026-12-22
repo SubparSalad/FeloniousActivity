@@ -5,7 +5,7 @@
 // Tools/test-prototype.sh runs it. By hand, on a folder made by Tools/build-prototype.sh:
 //   node Tools/prototype/build/scenarios.mjs Saved/Prototype/web [wasm or js] [part of a name]
 
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
 import { Robot, open } from './robot.mjs';
@@ -968,6 +968,17 @@ scenarios['Every run can be stepped through and copied out, with the numbers it 
   same(core.exportLog(own), log(own), 'the log of a run by the game\'s own numbers');
   same(core.exportLog(other), ['# numbers Rent=200 AskingPrice=9 GrowSpeed=28', ...words.map((line) => `# ${line}`), log(other)].join('\n'), 'the log of a run by other numbers');
   same([core.exportLog('none'), await core.steps('none')], ['', null], 'a run that isn\'t there');
+};
+
+// ---- How long a phone waits
+
+scenarios['The page is small enough that a phone on a weak connection has the game within seconds'] = () => {
+  // The report comes down when somebody opens it, and the -js builds only where WebAssembly is refused.
+  const files = readdirSync(folder).filter((name) => !name.startsWith('report') && !name.includes('-js.'))
+    .map((name) => [name, Math.round(statSync(`${folder}/${name}`).size / 1024)]).sort((a, b) => b[1] - a[1]);
+  const kilobytes = files.reduce((sum, [, size]) => sum + size, 0);
+  // At 200 KB a second, which is a weak phone connection, this is six seconds.
+  check(kilobytes <= 1200, `the page is ${kilobytes} KB and should stay under 1200. The biggest: ${files.slice(0, 3).map(([name, size]) => `${name} ${size} KB`).join(', ')}`);
 };
 
 // ---- Play them all

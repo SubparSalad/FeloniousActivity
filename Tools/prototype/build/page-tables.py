@@ -1,0 +1,62 @@
+#!/usr/bin/env python3
+"""Copies the tables the browser prototype reads into a new folder, laid out as in the repository.
+
+A phone downloads every one of them before the game opens, so what the page never reads stays out:
+
+- Tables that its code doesn't name. The compiler notes which files each of the page's programs
+  is made from (the .d files beside what it compiled), so a table the code starts to read comes
+  along by itself.
+- The lines of later versions in Data/Story, which the game would skip (InVersion in World.h).
+
+Should a table be missing all the same, the page says which one and doesn't start. And
+Tools/test-prototype.sh holds every answer of the page against a program for this PC that
+reads the repository's own tables.
+
+Usage: python3 page-tables.py <new folder> <folder with the compiled files>
+"""
+
+import csv
+import re
+import sys
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[3]
+VERSION = 1  # the demo version the page plays, as GameRulesRow in World.h says
+
+
+def code(compiled):
+    """The files of ours that the page is made from, and the list of numbers it has sliders for."""
+    files = {*(REPO / "Tools/prototype/core").glob("*.js"), REPO / "Tools/balance/levers.csv"}
+    for note in compiled.glob("*.d"):
+        # As make reads it: "Game.o: /a/Game.cpp \", one file after another, a space in a name as "\ ".
+        names = note.read_text().replace("\\\n", " ").split(": ", 1)[1]
+        files.update(Path(name.replace("\\ ", " ")) for name in re.split(r"(?<!\\)\s+", names.strip()))
+    return files
+
+
+def this_version(text):
+    """A table without the rows of later versions."""
+    header, *rows = text.splitlines(keepends=True)
+    columns = next(csv.reader([header]))
+    if "Version" not in columns:
+        return text
+    at = columns.index("Version")
+    return header + "".join(row for row in rows if int((next(csv.reader([row]), []) + [""] * len(columns))[at] or 0) <= VERSION)
+
+
+def main(folder, compiled):
+    named = set(re.findall(r"\bDT_\w+|[\w-]+(?=\.csv)", "\n".join(path.read_text() for path in code(compiled))))
+    for part in ("Data", "Tools/prototype", "Tools/playtest", "Tools/balance"):
+        for table in sorted((REPO / part).rglob("*.csv")):
+            if table.stem not in named:
+                continue
+            copy = folder / table.relative_to(REPO)
+            copy.parent.mkdir(parents=True, exist_ok=True)
+            text = table.read_text(newline="")
+            copy.write_text(this_version(text) if table.parent.name == "Story" else text, newline="")
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 3:
+        sys.exit(__doc__)
+    main(Path(sys.argv[1]), Path(sys.argv[2]))

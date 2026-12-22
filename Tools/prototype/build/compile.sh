@@ -22,7 +22,8 @@ mapfile -t MODELS < <(find "$SIM/Source/FeloniousSim/Private" -name '*.cpp' \
 mapfile -t CORE_FILES < <(find "$CORE" -name '*.cpp' ! -name NativeMain.cpp | sort)
 
 # compile_all <compiler> <folder> [more test-style source files]
-# Leaves one .o per source file in the folder, and stops at the first that fails.
+# Leaves one .o per source file in the folder, and stops at the first that fails. Beside the
+# core's and the other test-style files it leaves a .d, which lists the files each is made from.
 compile_all() {
   local Compiler="$1" Out="$2" Source Pid Pids=()
   shift 2
@@ -36,7 +37,7 @@ compile_all() {
     if [[ "$Source" == "$SIM/Source/"* ]]; then
       "$Compiler" "${MODEL_FLAGS[@]}" "${INCLUDES[@]}" -c "$Source" -o "$Out/$(basename "$Source" .cpp).o" &
     else
-      "$Compiler" "${TEST_FLAGS[@]}" "${INCLUDES[@]}" -c "$Source" -o "$Out/$(basename "$Source" .cpp).o" &
+      "$Compiler" "${TEST_FLAGS[@]}" "${INCLUDES[@]}" -MMD -c "$Source" -o "$Out/$(basename "$Source" .cpp).o" &
     fi
     Pids+=($!)
   done
