@@ -139,7 +139,7 @@ Each has a function in `Playtest/SessionLog.h` that fills in the details, so the
 | `Grow.Plant.StageChanged` | Plant Growth, on **On Stage Changed** | 9 |
 | `Order.Requested`, `Order.Declined`, `Order.Expired`, `Visitor.Arrived`, `Visitor.Left`, `Sale.Countered`, `Sale.Completed`, `Sale.Lost`, `Rent.Reminder`, `Rent.Paid`, `Rent.Missed`, `Demo.Ending.Evicted`, `Time.Day.Ended` | Economy, one for each event it sends out: hand the event to `SessionSim::Happened` and write what comes back | 14 |
 
-Version 3's regulars add `Visitor.Waiting`, `Sale.Tipped`, `Sale.Credit.Repaid`, `Regular.Referred` and `Regular.Remembered` the same way, with nothing more to do. An event with no name yet is written as `Selling.Event` with its number, so none is ever lost.
+Version 3's regulars add `Visitor.Waiting`, `Sale.Tipped`, `Sale.Credit.Repaid`, `Regular.Referred`, `Regular.Remembered` and `Regular.Stopped` the same way, with nothing more to do. An event with no name yet is written as `Selling.Event` with its number, so none is ever lost.
 
 **What only the game can see.** The report uses these, and the simulation doesn't.
 

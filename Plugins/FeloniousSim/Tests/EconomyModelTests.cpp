@@ -979,6 +979,23 @@ SIM_TEST("rent: a reminder the morning before, then on day 7 the rent comes out 
 	EXPECT_TRUE(!Economy.bEvicted, "not evicted");
 }
 
+SIM_TEST("rent due on day 2 is still reminded about: the run starts at the very minute the reminder comes")
+{
+	FSetup Early = Setup();
+	const int Rent = Data().BillIndex("Rent");
+	Early.Bills[static_cast<size_t>(Rent)].FirstDueDay = 2;
+	const FMinute WakeUp = At(1, Early.Rules.WakeUpHour);
+	for (const FMinute Start : { WakeUp, WakeUp + 90, WakeUp - 60 })
+	{
+		FEvents Events;
+		FEconomy Economy = NewEconomy(Early, Start, 1, Events);
+		AdvanceTo(Economy, Early, At(2, 23), Events);
+		const auto Reminders = OfType(Events, EEventType::RentReminder);
+		EXPECT_TRUE(Reminders.size() == 1 && Reminders[0].Bill == Rent && Reminders[0].Minute == std::max(Start, WakeUp),
+			"one reminder on day 1, starting at minute " + std::to_string(Start) + ": " + std::to_string(Reminders.size()));
+	}
+}
+
 SIM_TEST("too little cash on rent day ends the run with an eviction, and nothing happens after it")
 {
 	FEconomy Economy = Fresh(); // the starting cash can't pay the first rent without a sale

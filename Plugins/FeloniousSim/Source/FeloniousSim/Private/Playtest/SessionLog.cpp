@@ -169,6 +169,7 @@ namespace SessionSim
 			case EType::CreditRepaid: return "Sale.Credit.Repaid";
 			case EType::Referred: return "Regular.Referred";
 			case EType::Remembered: return "Regular.Remembered";
+			case EType::StoppedTexting: return "Regular.Stopped";
 			default: return nullptr;
 			}
 		}
