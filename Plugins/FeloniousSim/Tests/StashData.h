@@ -1,10 +1,12 @@
 // Reads the stash's numbers for the tests: the Demo row of Data/Crafting/DT_StashRules.csv
 // and the Stash_Floorboard row of Data/Growing/DT_Equipment.csv, the same files Unreal will
 // import. The stash is on when the Version of both rows is at or below the preset's
-// DemoVersion, as the game will do it, so an earlier demo loads it switched off.
+// DemoVersion, as the game will do it, so an earlier demo loads it switched off. The cash
+// bricks that can go in it load the same way, with a version of their own (CashData.h).
 
 #pragma once
 
+#include "CashData.h"
 #include "HeatData.h" // the cell readers
 #include "PlantData.h"
 
@@ -74,6 +76,10 @@ namespace SimTest
 
 		Load.Data.bEnabled = WholeCell(Rules, *RulesRow, "Version", RulesWhere, Problems) <= Load.DemoVersion
 			&& WholeCell(Gear, *SpotRow, "Version", SpotWhere, Problems) <= Load.DemoVersion;
+
+		const FCashDataLoad Cash = LoadCashData(DataFolder, Preset, PlayAsVersion);
+		Load.Data.Bricks = Cash.Data;
+		Problems.insert(Problems.end(), Cash.Problems.begin(), Cash.Problems.end());
 
 		StashSim::ValidateData(Load.Data, [&Problems](const char* Column, const char* Problem)
 		{

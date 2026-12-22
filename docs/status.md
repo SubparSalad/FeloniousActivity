@@ -86,6 +86,7 @@ Months 16 to 26, with demo versions 3 to 5.
 | --- | :---: | :---: | :---: | :---: | :---: | --- |
 | [Regulars who remember](../Plugins/FeloniousSim/README.md#how-regulars-remember-in-short-demo-version-3) | ✅ | ✅ | ✅ | ✅ |  | Prepared, waiting for its stage |
 | [Making change by hand](mechanics/06-making-change.md) | ✅ | ⬜ | ⬜ |  |  | Claude can prepare its numbers and its code |
+| [Cash in bricks](../Plugins/FeloniousSim/README.md#how-cash-bricks-work-in-short) | ✅ | ✅ | ✅ |  |  | Prepared, waiting for its stage |
 | [Skills that grow by doing](../Plugins/FeloniousSim/README.md#how-skills-work-in-short) | ✅ | ✅ | ✅ |  |  | Prepared, waiting for its stage |
 | [Strains and breeding](../Plugins/FeloniousSim/README.md#how-strains-and-genetics-work-in-short) | ✅ | ✅ | ✅ |  |  | Prepared, waiting for its stage |
 | [Pests, mold and a bad batch](proposals/grow-problems.md) | ✅ | ✅ | ✅ |  |  | Prepared, waiting for its stage |

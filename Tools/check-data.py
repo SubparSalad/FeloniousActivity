@@ -448,6 +448,13 @@ TABLES = {
         "SickDays": ("int", 0, 30),
         "Notes": MAY_BE_BLANK,
     },
+    "Economy/DT_CashRules.csv": {
+        "Version": VERSION,
+        "BrickLitersPer1000USD": ("num", 0.01, 10),
+        "CountMinutesPer1000USD": ("num", 0.1, 1000),
+        "CountMinutesPerBrick": ("num", 0, 60),
+        "Notes": MAY_BE_BLANK,
+    },
     "Growing/DT_Equipment.csv": {
         "Version": VERSION,
         "DisplayName": ("text",),
@@ -550,8 +557,8 @@ TABLES = {
     "Crafting/DT_CraftItems.csv": {
         "Version": VERSION,
         "DisplayName": ("text",),
-        "Kind": ("enum", ["Product", "Packaging", "Material", "Waste", "Food"]),
-        "Unit": ("enum", ["Grams", "Count"]),
+        "Kind": ("enum", ["Product", "Packaging", "Material", "Waste", "Food", "Cash"]),
+        "Unit": ("enum", ["Grams", "Count", "Dollars"]),
         "BoughtAs": row_of("DT_Equipment"),
         "HeatIfBinned": row_of("DT_HeatEvents", any_time=True),   # trim is in version 1, and its heat starts in 2
         "Notes": MAY_BE_BLANK,
@@ -3399,8 +3406,9 @@ def check_crafting(equipment, items, recipes, steps):
             problem(f"{items_where}, row {name}", "has the same name as a row in DT_Equipment. "
                                                      "Recipes look names up in both tables, so rename one of them.")
     for name, row in items.items():
-        if row.get("HeatIfBinned", "None") != "None" and row.get("Unit") == "Grams":
-            problem(f"{items_where}, row {name}, HeatIfBinned", f"is {row['HeatIfBinned']}, but {name} is weighed in grams, and every gram in the bin "
+        each = {"Grams": "gram", "Dollars": "dollar"}.get(row.get("Unit"))
+        if row.get("HeatIfBinned", "None") != "None" and each:
+            problem(f"{items_where}, row {name}, HeatIfBinned", f"is {row['HeatIfBinned']}, but {name} is measured in {each}s, and every {each} in the bin "
                                                                 "would raise that heat again. Put None, or Count in Unit.")
     things = {**equipment, **items}
 
@@ -3549,6 +3557,35 @@ def check_stash(rows_of):
             theirs = road[differ[0]]["LitersPer100Grams"]
             problem(f"{where}, LitersPer100Grams", f"is {row['LitersPer100Grams']}, but DT_RoadRules ({in_words(differ, 'and')}) says {theirs}. "
                                                    f"Put {theirs}, or change them together: a bag takes the same room under the floor as in a car.")
+
+
+def check_cash(rows_of):
+    """Design rules for cash banded into bricks: a brick has to take less room and less counting than the same cash loose."""
+    rules, recipes = rows_of("Economy/DT_CashRules.csv"), rows_of("Crafting/DT_Recipes.csv")
+    if rules is None or recipes is None:
+        return
+    if "Demo" not in rules:
+        problem("Data/Economy/DT_CashRules.csv", "needs a row named Demo: the cash bricks read that row.")
+    banding = recipes.get("Band_Cash")
+    if banding is None:
+        problem("Data/Crafting/DT_Recipes.csv", "needs a recipe named Band_Cash: its Input1Amount is how much cash goes in a brick.")
+        return
+    if banding["Input1"] != "LooseCash":
+        problem("Data/Crafting/DT_Recipes.csv, row Band_Cash, Input1", f"is {banding['Input1']}, but a brick is made of cash. Put LooseCash.")
+    dollars, arrives = num(banding, "Input1Amount"), num(banding, "Version")
+    stash = (rows_of(STASH_RULES) or {}).get("Demo", {})
+    for name, row in rules.items():
+        where = f"Data/Economy/DT_CashRules.csv, row {name}"
+        if num(row, "Version") > arrives:
+            problem(f"{where}, Version", f"is {row['Version']}, but Band_Cash arrives in version {arrives:g}. Put {arrives:g}, or banding does nothing until then.")
+        loose_liters = num(stash, "LitersPer1000USD")
+        if loose_liters is not None and num(row, "BrickLitersPer1000USD") >= loose_liters:
+            problem(f"{where}, BrickLitersPer1000USD", f"is {row['BrickLitersPer1000USD']}, but the same cash takes {loose_liters:g} loose (DT_StashRules), "
+                                                       "so banding it saves no room. Put less.")
+        loose_minutes = num(row, "CountMinutesPer1000USD") * dollars / 1000
+        if dollars and num(row, "CountMinutesPerBrick") >= loose_minutes:
+            problem(f"{where}, CountMinutesPerBrick", f"is {row['CountMinutesPerBrick']}, but the ${dollars:g} in a brick takes {loose_minutes:g} minutes loose, "
+                                                      "so banding it saves no counting. Put less.")
 
 
 def check_gear(equipment, wear, items, recipes):
@@ -5309,6 +5346,7 @@ def check_rules(tables):
     check_crafting(equipment, craft_items, recipes, recipe_steps)
     check_learning(rows_of)
     check_stash(rows_of)
+    check_cash(rows_of)
     check_gear(equipment, rows_of("Growing/DT_GearWear.csv"), craft_items, recipes)
     check_built(equipment, recipes)
     check_grow_room(plant_rules, rows_of("Growing/DT_GrowRoomRules.csv"), rows_of("Growing/DT_GrowProblems.csv"),
