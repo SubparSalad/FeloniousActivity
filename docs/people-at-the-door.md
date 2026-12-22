@@ -50,7 +50,7 @@ Measured on the [studio plan](level/studio-layout.md): the hallway is 180 cm wid
 
 | | Door shut, version 1 | Peephole, version 2 | On the chain | Window, version 2 |
 | --- | --- | --- | --- | --- |
-| **See** | Nothing | The hallway from the stairs to Doreen's door, and whoever stands at yours | Whoever is at the gap | Streetlights, the bus stop, a patrol car. Never your own building's entrance |
+| **See** | Nothing | The far wall from the stairs to 4D, with Doreen's door, and whoever stands at yours | Whoever is at the gap | Streetlights, the bus stop, a patrol car. Never your own building's entrance |
 | **Hear** | Their knock, the stair door, footsteps, the deputy's radio | The same | Everything they say | Tires on a wet road |
 | **Light** | From version 2, a shadow crosses the line of light under the door just before the knock | | | A car's lights sweep the ceiling |
 
@@ -75,7 +75,7 @@ This happens more than you'd think. An hour in the game is about 40 real seconds
 | Value | What it looks like | Who |
 | --- | --- | --- |
 | `Behind` | Stands in the hallway behind whoever is at the door, at `Spot_VisitorWait` | Lenny, Kai, Mitch, Tobes, Sal, Mr. Pruitt |
-| `Stairs` | Out of sight, past the stair door. Take the body away and bring it back | Nadia, Wren, the deputy, the Plumber |
+| `Stairs` | Out of sight at the stairs end, at `Spot_VisitorArrive`. Take the body away and bring it back | Nadia, Wren, the deputy, the Plumber |
 | `Home` | Goes back into her own flat and tries again | Doreen |
 
 **Police and customers never meet at your door.** The deputy lets a customer finish. While he's on the floor, every customer goes back to the stairs, even the ones who'd normally stand behind. It's good manners, it's funny, and it means the player never has to handle both at once.
@@ -84,7 +84,7 @@ This happens more than you'd think. An hour in the game is about 40 real seconds
 
 **If five customers come in one evening, two share an hour.** There are only four knocking hours (6 to 9 p.m.). If you never open the door to the first of those two, the second gives up at the same moment without ever having knocked. The tests found this one. It needs a very busy evening and a player who ignores the door, so it's left alone.
 
-**Everyone finishes what they're doing.** Nobody vanishes while you can see them. Take a body away only past the stair door or inside 4A.
+**Everyone finishes what they're doing.** Nobody vanishes while you can see them. Take a body away only at `Spot_VisitorArrive`, which nothing in your room can see, or inside 4A.
 
 **A crewmate isn't a visitor.** Someone joining your game comes up the same stairs with their own keys, never knocks, and counts for nothing here. They wait in the hallway until the door is clear, as [the first ten minutes](first-ten-minutes.md) says.
 
@@ -110,12 +110,12 @@ stateDiagram-v2
     AtTheDoor --> Inside: they have to come in, version 2
     AtTheDoor --> WalkingOff: business done, or sent away
     Inside --> WalkingOff: business done
-    WalkingOff --> [*]: past the stair door
+    WalkingOff --> [*]: out of sight by the stair door
 ```
 
 | State | What they do | What ends it |
 | --- | --- | --- |
-| **Walking in** | Appear at `Spot_VisitorArrive` behind the stair door and walk to `Spot_Visitor`. Doreen starts at `Spot_NeighborDoor` | They reach a spot |
+| **Walking in** | Appear at `Spot_VisitorArrive`, beside the stair door where neither the chain gap nor the peephole can see, as its sound plays. Walk to `Spot_Visitor`. Doreen starts at `Spot_NeighborDoor` | They reach a spot |
 | **Waiting** | Stand at `Spot_VisitorWait`, or go out of sight. Play their `Waits` gesture. No knocking | The one in front leaves |
 | **Knocking** | Knock, wait `KnockAgainMinutes`, knock again. Between knocks, `Waits` | The door opens, or their time is up |
 | **At the door** | The scene, the haggle, the hand-over, the signs | Sale, walk-out, sent away, or the talk ends |

@@ -38,22 +38,24 @@ A surface can give off light itself. Unreal calls that **emissive**. With the ca
 4. Hold **S** and click: a **Scalar Parameter**. Name it `Brightness`, with **Default Value** `20`.
 5. Hold **M** and click: a **Multiply**. Wire `Color` into **A**, `Brightness` into **B**, and the result into **Emissive Color**.
 6. **Apply**, **Save**.
-7. Right-click `M_LampGlow` → **Create Material Instance**, twice:
+7. Right-click `M_LampGlow` → **Create Material Instance**, three times:
 
    | Name | Color R, G, B | Brightness | Goes on |
    | --- | --- | --- | --- |
    | `MI_LampGlow` | 1.0, 0.85, 0.68 | `20` | The grow lamp's panel |
    | `MI_BulbGlow` | 1.0, 0.62, 0.28 | `60` | The bare bulb |
+   | `MI_TubeGlow` | 1.0, 0.82, 0.63 | `40` | The hallway's tubes |
 
    In each, tick the setting's box before you change it.
 
 ### Put it on
 
-1. Both models should be in your project by week 9. If one is missing, drag its `.glb` in from the repository: `SM_GrowLamp_GC75` from `SourceArt/Growing/`, `SM_CeilingBulb` from `SourceArt/Environment/Studio/`.
+1. All three models should be in your project by week 9. If one is missing, drag its `.glb` in from the repository: `SM_GrowLamp_GC75` from `SourceArt/Growing/`, `SM_CeilingBulb` from `SourceArt/Environment/Studio/`, `SM_HallTube` from `SourceArt/Environment/Hallway/`.
 2. Double-click `SM_GrowLamp_GC75` in the Content Drawer. In **Details** → **Material Slots**, set `Graybox_Emitter` to `MI_LampGlow`. Save.
 3. Do the same for `SM_CeilingBulb`, with `MI_BulbGlow`. Then click `Bulb` in the Outliner and untick **Cast Shadow**, or it'll put a shadow on the ceiling: the light hangs just below it.
-4. Leave **Emissive Light Source** unticked. The Rect Light does the lighting; this material is only there to look lit.
-5. **Check it stays that way.** Lumen, Unreal's bounced light, can pick up a small glowing thing while it's on the screen and lose it when it isn't. Look at the panel, then look away until it's just off the screen. The closet's wall shouldn't change. If it does, lower **Brightness** to `12`.
+4. Do the same for `SM_HallTube`, with `MI_TubeGlow`. Its shadow can stay on: the light hangs below it and shines down.
+5. Leave **Emissive Light Source** unticked on all of them. The Rect Light does the lighting; this material is only there to look lit.
+6. **Check it stays that way.** Lumen, Unreal's bounced light, can pick up a small glowing thing while it's on the screen and lose it when it isn't. Look at the panel, then look away until it's just off the screen. The closet's wall shouldn't change. If it does, lower **Brightness** to `12`.
 
 ### A little haze around it
 

@@ -24,11 +24,13 @@ Everything here is about the session and nothing is about the game.
 >
 > *"It's a crime game, with drugs in it. Everyone in it is an adult and it's all made up. You can stop whenever you want and you don't have to say why."*
 >
-> *"I'll be writing the whole time. That doesn't mean you did something wrong. The game also keeps a list of what happens in it, on this PC only. Your name isn't on any of it. I might quote something you say, without saying who said it. Is that all right?"*
+> *"I'll be writing the whole time. That doesn't mean you did something wrong. The game also keeps a list of what happens in it, on this PC. Afterwards I go through both with Claude, an AI. Your name isn't on any of it. I might quote something you say, without saying who said it. Is that all right?"*
 >
 > *"I won't be able to answer questions while you play. I'm not being rude: I need to see how it goes when I'm not here. Say anything you like out loud, but you don't have to."*
 
-If they say no to being quoted or logged, turn the log off and mark the sheet. The session still counts.
+If they say no to being quoted or logged, turn the log off and mark the sheet. If they don't want an AI to read their notes, mark that too and sort them yourself. The session still counts.
+
+The [tester notice](../legal/privacy-notice.md#part-1-for-testers) says the same in full, on one page. Send it with the invitation, or have a copy on the table.
 
 **Once the game has a settings screen** (week 23), open it together for a minute: text size, sound captions, volume and look speed are theirs to choose, and none of it gives the game away.
 
@@ -135,4 +137,5 @@ Tomorrow you'll remember half of it, and the half that suits you.
 1. Go through your sheet and finish every half-written note.
 2. Score the [four checks](fun-check.md#the-four-checks) if it's the fun check. Write what you saw next to each score.
 3. Copy the log out of the game's folder, and run the report ([how](session-log.md#read-the-report)).
-4. Turn your notes into [findings](findings.md). Then stop. **Don't fix anything until everybody in the round has played,** unless it was a bug that stops the game. If the game changes between testers, you can't compare them.
+4. Delete their run from your PC, unless they're coming back to it: in Dolphin press **Ctrl+H**, go to **Home**, `.config`, `Epic`, `FeloniousActivity`, `Saved`, and delete `SaveGames`, and `Crashes` if it's there. If something broke, copy both into the round's folder first. The [tester notice](../legal/privacy-notice.md#part-1-for-testers) promises this, because the save has the name they typed in it.
+5. Turn your notes into [findings](findings.md). Then stop. **Don't fix anything until everybody in the round has played,** unless it was a bug that stops the game. If the game changes between testers, you can't compare them.

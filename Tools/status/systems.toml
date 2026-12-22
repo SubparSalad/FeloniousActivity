@@ -32,7 +32,7 @@ version = 1
 design = ["docs/level/studio-layout.md", "docs/level/studio-blockout.md", "docs/level/room-lighting.md", "docs/level/room-effects.md"]
 numbers = ["docs/level/studio-layout.csv", "docs/level/room-lighting.csv"]
 content = ["docs/level/studio-plan.svg"]
-art = ["SourceArt/Environment/Studio"]
+art = ["SourceArt/Environment/Studio", "SourceArt/Environment/Hallway"]
 unreal = ["L_Studio", "BP_FrontDoor", "BP_ClosetDoor"]
 weeks = "First month, week 3, then build week 2"
 guide = "docs/guides/first-month/week-3.md"
@@ -147,7 +147,7 @@ stage = "1"
 version = 1
 design = ["Plugins/FeloniousSim/Saving.md", "docs/guides/demo-screens/end-of-the-day.md"]
 code = ["Saving"]
-tests = ["SaveTests.cpp", "EconomySaveTests.cpp", "HeatSaveTests.cpp", "ProductSaveTests.cpp", "PlayerSaveTests.cpp"]
+tests = ["SaveTests.cpp", "SaveFaultTests.cpp", "SaveStressTests.cpp", "EconomySaveTests.cpp", "HeatSaveTests.cpp", "ProductSaveTests.cpp", "PlayerSaveTests.cpp"]
 unreal = ["BP_Mattress", "WBP_DaySummary", "WBP_TitleMenu"]
 weeks = "Build weeks 20 and 21"
 guide = "docs/guides/build-weeks/weeks-19-22.md#weeks-20-and-21-end-the-day-summary-sleep-and-save"
@@ -259,6 +259,17 @@ numbers = ["Tools/speed", "Tools/package-game.sh"]
 unreal = []
 weeks = "When a tester gets the first build"
 guide = "docs/guides/making-a-build.md"
+
+[[system]]
+name = "Privacy, the player license and credits"
+about = "What is kept about testers and players, what they may do with the game, and whose work is in it."
+stage = "1"
+version = 1
+design = ["docs/legal/README.md", "docs/legal/privacy-notice.md", "docs/legal/player-license.md", "docs/legal/credits.md"]
+content = ["docs/legal/credits.txt"]
+unreal = []
+weeks = "Before the first tester, about build week 9"
+guide = "docs/legal/README.md"
 
 [[system]]
 name = "Tests inside Unreal"

@@ -377,7 +377,7 @@ def build(scene):
             at[2] = lamp_z
         if name == "LampHanger":
             scale[2] = (260 - lamp_z) / 100
-        if name.startswith(("Door_4A",)) and "doreen" in scene:
+        if name in ("Door_4A", "Number_4A") and "doreen" in scene:
             yaw = 180 - 35
         if kind == "Cube":
             size = [100 * s for s in scale]

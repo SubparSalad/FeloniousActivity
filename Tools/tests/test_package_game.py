@@ -59,6 +59,7 @@ class PackageGameTest(unittest.TestCase):
         shutil.copy(TOOLS.parent / ".gitignore", self.repo.root / ".gitignore")
         self.repo.write("FeloniousActivity.uproject", "{}")
         self.repo.write("SourceArt/UI/Fonts/Inter-License.txt", "free to ship")
+        self.repo.write("docs/legal/credits.txt", "Copyright 1998 – {YEAR}, Epic Games, Inc.\n")
         self.repo.game_version("0.1.0")
         self.repo.saves(Plant=1, Heat=1)
         self.repo.commit()
@@ -148,6 +149,8 @@ class PackageGameTest(unittest.TestCase):
         self.assertEqual(played.stdout, "playing\n")
         self.assertTrue((game / "build-info.txt").is_file())
         self.assertEqual((game / "Licenses/Inter-License.txt").read_text(encoding="utf-8"), "free to ship")
+        self.assertRegex((game / "Licenses/Credits.txt").read_text(encoding="utf-8"),
+                         r"^Copyright 1998 – 20\d\d, Epic Games, Inc\.\n$")
         self.assertEqual(list(unpacked.rglob("*.debug")) + list(unpacked.rglob("*.sym")), [])
 
     def test_a_shipping_build_keeps_the_files_that_make_a_crash_readable(self):

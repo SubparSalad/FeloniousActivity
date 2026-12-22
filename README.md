@@ -79,6 +79,7 @@ Day to day, from the repository folder:
 | `python3 Tools/status.py` | Brings [the project status](docs/status.md) up to date after you add a page, a table or code. `--page` also builds it as a page for a phone |
 | `python3 Tools/story.py build` | Checks the dialogue tables and rebuilds the readable script after you edit a line |
 | `python3 Tools/make-studio-plan.py` | Checks the studio's floor plan and redraws it after you move something |
+| `python3 Tools/preview-hallway.py` | Draws what you see of the hallway through the door's chain gap and through the peephole |
 | `python3 Tools/preview-lighting.py` | Works out how bright the studio gets at each hour, and checks the plant can still be read. Add `--pictures` to draw it |
 | `python3 Tools/make-style-sheet.py` | Measures the game's colors, finds pages that use an old one, and redraws [the sheet](docs/visual-style.svg) after you change one |
 | `python3 Tools/make-world-map.py` | Checks the town past the one-room demo and redraws its maps after you change a table |

@@ -7,6 +7,12 @@ name: Simulation tests
 # players writes. No Unreal needed; runs in seconds.
 # The same checks run on your PC with: bash Tools/test-sim.sh
 # and: bash Tools/replay-session.sh --example careful
+#
+# The second job runs the same tests in a slower build that watches every memory
+# access and every sum, and stops at the first one that goes wrong: a read past the
+# end of a list, or a number too big for where it is kept. Such a mistake can pass
+# the ordinary tests and still crash the game on somebody else's PC.
+# On your PC: bash Tools/stress-saves/run.sh suite
 
 on:
   push:
@@ -38,3 +44,14 @@ jobs:
         env:
           CXX: ${{ matrix.compiler }}
         run: bash Tools/replay-session.sh --example careful
+
+  memory-checks:
+    name: Simulation under memory checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          lfs: false
+      - name: Build and run the tests under Clang's memory and number checks
+        run: bash Tools/stress-saves/run.sh suite
