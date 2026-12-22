@@ -4,7 +4,7 @@
 // This class only does what the server does around them: it keeps the clock, turns a
 // player's line of text into the right model calls in the right order, turns what the
 // models say happened into texts, knocks and spoken lines, saves, and writes the same
-// session log the game will write. Tools/prototype/README.md is the contract it keeps.
+// session log the game will write. Tools/prototype/interface.md is the contract it keeps.
 //
 //   Game.cpp      the player's commands, the clock, the phone, the door and the night
 //   GameView.cpp  what the screens are told
@@ -320,6 +320,7 @@ namespace Proto
 		FCents PriceOf(int Package) const;
 		int Unread() const;
 		bool NothingPending() const;
+		bool HasEnoughForAnOrder() const;
 		bool IsNight() const;
 		const EconomySim::FOrder* NextVisitor() const;
 		bool MattressLit() const;

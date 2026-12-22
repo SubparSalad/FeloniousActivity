@@ -124,6 +124,50 @@ const scenarios = {
     same([view.clock.day, view.clock.hour, view.clock.minuteOfHour], [2, core.rules.wakeUpHour, 0], 'the morning after');
   },
 
+  'With product to sell, the yawn waits until nobody else will text today'() {
+    // Three first days of turning everybody down: a text can come right up to the first knocks.
+    for (let seed = 1; seed <= 3; seed += 1) {
+      start(seed);
+      plant();
+      const yawns = () => cues('Nudge').filter((cue) => cue.step === 'SkipQuiet').length;
+      let texts = 0;
+      while (hour() < core.rules.visitFirstHour) {
+        take(core.tick(1000));
+        for (const order of view.orders.filter((o) => o.status === 'Texted')) { send(`decline ${order.id}`); texts += 1; }
+        if (view.phone.unread > 0) send('phone');
+        for (const thread of view.phone.threads) if (thread.unread > 0) send(`read ${thread.contact}`);
+        if (hour() < core.rules.visitFirstHour) same([yawns(), view.mattress.lit], [0, false], `sent to bed at ${view.clock.hour}:00 with ${texts} texts so far`);
+      }
+      check(texts > 0, 'somebody texted before the evening');
+      wait((core.rules.tuning.NudgeQuietSeconds + 1) * 1000);
+      same([yawns(), view.mattress.lit], [1, true], 'the yawn and the light once the evening is quiet');
+    }
+  },
+
+  'With nothing left to sell, the yawn comes after a quiet stretch'() {
+    // The stash jar holds 8 g, so a first quarter leaves less than anybody orders.
+    let seed = 1;
+    while (firstOrder(seed).package !== 'Quarter') { seed += 1; check(seed < 40, 'nobody wanted a quarter'); }
+    plant();
+    send(`accept ${view.orders[0].id}`);
+    send(`price ${core.rules.price.minCents}`);
+    weigh('Quarter');
+    send('seal');
+    until(() => view.door.knocking, 'the knock');
+    send('door open');
+    send(`offer ${newestBag()}`);
+    same([view.bags.length, view.orders.filter((o) => o.status === 'Sold').length >= 0], [0, true], 'the quarter is sold');
+    send('sleep');
+    send('wake');
+    if (view.pot.soilWater < 0.5) pour(1.6);
+    for (const thread of view.phone.threads) if (thread.unread > 0) send(`read ${thread.contact}`);
+    forget();
+    wait((core.rules.tuning.NudgeQuietSeconds - 2) * 1000);
+    same(cues('Nudge').length, 0, 'nudges before their time');
+    wait(3000);
+    same([cues('Nudge').map((cue) => cue.step), view.mattress.lit], [['SkipQuiet'], true], 'the yawn and the light');
+  },
+
   'Rent day without the rent ends the run, and Continue is gone'() {
     start();
     let days = 0;

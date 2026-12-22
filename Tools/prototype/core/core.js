@@ -3,7 +3,7 @@
 // It loads the compiled simulation, hands it lines of text, keeps the newest view in one
 // piece, turns the story table's rows into finished sentences, and keeps the save and the
 // session logs in this browser's own storage. Nothing here decides anything about the game,
-// and nothing is ever sent anywhere. Tools/prototype/README.md lists every call.
+// and nothing is ever sent anywhere. Tools/prototype/interface.md lists every call.
 
 const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const MINUTES_PER_DAY = 1440;

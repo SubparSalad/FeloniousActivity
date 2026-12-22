@@ -196,7 +196,7 @@ Sounds for the player's own actions (the soil pouring, the snip) need no cue: th
 ```
 {
   "build": "prototype", "gameRules": "VersionOne",
-  "msPerGameMinute": 625, "wakeUpHour": 7, "nightStartHour": 22, "startWeekday": 0,
+  "msPerGameMinute": 625, "wakeUpHour": 7, "nightStartHour": 22, "visitFirstHour": 18, "startWeekday": 0,
   "tuning": { "PourSliceMaxMs": 250, "LampMinCm": 25, "LampMaxCm": 140, ... },
   "lamp": { "bestGapCm": 40, "burnGapCm": 25 },
   "water": { "comfortMin": 0.3, "comfortMax": 0.75 },

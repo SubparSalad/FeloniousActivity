@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
+#include <limits>
 
 namespace Proto
 {
@@ -1758,7 +1759,25 @@ namespace Proto
 			&& R.Plant.Stage != PlantSim::EStage::Ripe && R.Plant.Stage != PlantSim::EStage::Overripe;
 		const bool bNoOrders = std::none_of(R.Economy.Orders.begin(), R.Economy.Orders.end(),
 			[](const EconomySim::FOrder& Order) { return Order.Status != EconomySim::EOrderStatus::Planned; });
-		return (bPlantIsFine || (!R.bPlanted && R.bSoil && R.Seeds == 0)) && bNoOrders && Unread() == 0 && !R.bNaming && !R.bTrimming;
+		// Texts come until the first knocks. With something to sell it's worth staying up for them, so nobody is
+		// sent to bed before that: the pacing work's "sleeps when idle" player keeps to the same rule.
+		const bool bTextsAreOver = EconomySim::HourOf(Now()) >= Setup().Rules.VisitFirstHour || !HasEnoughForAnOrder();
+		return (bPlantIsFine || (!R.bPlanted && R.bSoil && R.Seeds == 0)) && bNoOrders && bTextsAreOver && Unread() == 0 && !R.bNaming && !R.bTrimming;
+	}
+
+	// A sealed bag, or loose buds enough for the smallest bag a regular asks for.
+	bool FGame::HasEnoughForAnOrder() const
+	{
+		float Smallest = std::numeric_limits<float>::max();
+		for (const EconomySim::FCustomer& Customer : Setup().Customers)
+		{
+			if (Customer.UsualOrder >= 0 && Customer.UsualOrder < static_cast<int>(Setup().PackageSizes.size()))
+			{
+				Smallest = std::min(Smallest, Setup().PackageSizes[static_cast<std::size_t>(Customer.UsualOrder)].Grams);
+			}
+		}
+		return !R.Bags.empty()
+			|| std::any_of(R.Trays.begin(), R.Trays.end(), [Smallest](const FTray& Tray) { return PlantSim::WeightGrams(Tray.Batch) >= Smallest; });
 	}
 
 	const EconomySim::FOrder* FGame::NextVisitor() const

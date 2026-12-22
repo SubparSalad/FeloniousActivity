@@ -1,5 +1,5 @@
 // What the screens are told: the reply after every command, the rules once at the
-// start, and the hidden numbers for a designer. See Game.h and the prototype's README.
+// start, and the hidden numbers for a designer. See Game.h and Tools/prototype/interface.md.
 
 #include "Game.h"
 
@@ -359,7 +359,7 @@ namespace Proto
 		const EconomySim::FRules& Rules = Setup().Rules;
 		FJson Json;
 		Json.Object().Str("build", BuildName).Str("gameRules", GameRulesRow).Int("msPerGameMinute", W.MsPerGameMinute);
-		Json.Int("wakeUpHour", Rules.WakeUpHour).Int("nightStartHour", Rules.NightStartHour).Int("startWeekday", static_cast<int>(Rules.StartDayOfWeek));
+		Json.Int("wakeUpHour", Rules.WakeUpHour).Int("nightStartHour", Rules.NightStartHour).Int("visitFirstHour", Rules.VisitFirstHour).Int("startWeekday", static_cast<int>(Rules.StartDayOfWeek));
 		Json.Object("tuning");
 		for (const FTuningRow& Row : W.Tuning)
 		{
