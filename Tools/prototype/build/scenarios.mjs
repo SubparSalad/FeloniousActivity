@@ -700,8 +700,9 @@ scenarios['A sitting that starts in the middle of a haggle replays too'] = async
   }
 };
 
-// A browser's storage and its goodbye, as far as core.js uses them. leave() closes the page.
-async function inBrowser(play) {
+// A browser's storage and its goodbye, as far as core.js uses them, and what else a scenario needs
+// of one. leave() closes the page.
+async function inBrowser(play, more = {}) {
   const kept = new Map();
   const goodbye = [];
   const browser = {
@@ -714,6 +715,7 @@ async function inBrowser(play) {
     },
     document: { hidden: false, addEventListener: () => {} },
     addEventListener: (event, listener) => { if (event === 'pagehide') goodbye.push(listener); },
+    ...more,
   };
   for (const [name, value] of Object.entries(browser)) Object.defineProperty(globalThis, name, { value, configurable: true });
   try {
@@ -771,6 +773,62 @@ scenarios['Deleting everything leaves nothing of the page on the device, even fr
   same([page.hasSave(), page.logs(), page.savedNumbers()], [false, [], {}], 'what the page still knows');
   check(page.newGame({ seed: 8, tester: 'P1' }).ok && page.hasSave(), 'the next run is kept again');
 });
+
+scenarios['A browser that will forget the run says so'] = async () => {
+  const kept = [];
+  for (const [vendor, ...parents] of [
+    ['Apple Computer, Inc.', 'https://viewer.example'], // Safari and every browser on an iPhone, with the page inside another site's
+    ['Apple Computer, Inc.', 'https://game.example'],
+    ['Apple Computer, Inc.'],
+    ['Google Inc.', 'https://viewer.example'],
+  ]) {
+    const more = { navigator: { vendor }, location: { origin: 'https://game.example', ancestorOrigins: parents } };
+    await inBrowser(async () => { kept.push((await loadCore({ engine: process.argv[3] })).storageLasts); }, more);
+  }
+  same(kept, [false, true, true, true], 'does the run outlast the browser?');
+};
+
+// ---- The page's sound
+
+scenarios['Sound starts when a finger lifts, and again after you left the page'] = async () => {
+  // Sound as an iPhone has it: silent until a finger lifts, and once you have been away the old one stays lost.
+  const made = [];
+  let lifted = false;
+  let played = 0;
+  const part = () => new Proxy(() => {}, { get: (_, name) => (name === Symbol.toPrimitive ? () => 0 : part()), apply: () => part(), set: () => true });
+  class AudioContext {
+    constructor() { this.state = 'suspended'; made.push(this); }
+    async resume() {
+      if (!lifted || this.lost) throw new Error('not now');
+      this.state = 'running';
+    }
+    async close() { this.state = 'closed'; }
+    createOscillator() { played += 1; return part(); }
+    createGain() { return part(); }
+    createBuffer() { return part(); }
+  }
+  const { createSound } = await import(pathToFileURL(`${folder}/sound.js`));
+  await inBrowser(() => {
+    const sound = createSound({ get: () => 100 });
+    const page = new EventTarget();
+    sound.wakeOn(page);
+    const touch = () => {
+      page.dispatchEvent(new Event('pointerdown'));
+      lifted = true;
+      page.dispatchEvent(new Event('pointerup'));
+      lifted = false;
+    };
+    const states = () => made.map((one) => one.state);
+    touch();
+    same(states(), ['running'], 'the sound after a touch');
+    made[0].lost = true;
+    sound.stop();
+    touch();
+    same(states(), ['closed', 'running'], 'the sound after you left, came back and touched the page');
+    sound.play('Tap');
+    same(played, 1, 'sounds heard');
+  }, { window: { AudioContext } });
+};
 
 // ---- Other numbers: the sliders on the page
 

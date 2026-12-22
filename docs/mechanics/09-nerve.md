@@ -1,5 +1,7 @@
 # M9. Nerve
 
+**The first slice is built**, switched off until demo version 2: the number, two close calls (the patrol car and the knock), sleep, and shaky hands when trimming and building. [How it works](../../Plugins/FeloniousSim/README.md#how-nerve-works-in-short) has the details, and the numbers are in [Data/Nerve](../../Data/README.md#crafting). Where this page and the tables differ, the tables win. The rest of the page is still a proposal.
+
 **In one line:** close calls rattle Ash, and a rattled Ash has shaky hands at the scale, a weaker voice in a haggle and a worse face for a deputy. Ordinary life brings calm back: sleep, a meal, the radio, a call home. Product never does.
 
 | | |
@@ -21,6 +23,8 @@ That night you could keep working, or you could cook something on the hot plate,
 
 **One number.** Nerve runs from 0 (calm) to 100 (rattled). It is never shown, except as an accessibility option.
 
+**A jolt that fades, and a part that lasts.** The first slice added this, because a lone +15 never reaches the 30 where hands start to shake. A close call also gives a fresh jolt, 40 for a patrol car and 55 for a knock, that fades to nothing over an in-game hour. The changes below are the part that lasts until Ash sleeps or does something calming.
+
 **What raises it.**
 
 | Event | Change |
@@ -37,7 +41,7 @@ That night you could keep working, or you could cook something on the hot plate,
 
 | Action | Change |
 | --- | --- |
-| A full night's sleep | -25, only -10 if Nerve was over 70 |
+| A full night's sleep | -25, only -10 from 60 up. A short night counts for its share |
 | Cooking a meal (#168) | -8 |
 | An hour of the radio (#170) | -5 |
 | A call with Mom (#164) | -10, then +3 for each lie she asks about |
@@ -49,7 +53,7 @@ That night you could keep working, or you could cook something on the hot plate,
 | Nerve | Effect |
 | --- | --- |
 | Under 30 | Nothing. Most days are here. |
-| 30 to 59 | The pinch on the scale is 1.5 times wider (M1). Customers sense it and haggle one step further. Knocks make the camera glance at the door. |
+| 30 to 59 | Hands-on steps are a fifth less forgiving (built). The pinch on the scale is 1.5 times wider, if M1's single buds are kept: the scale of version one never shakes. Customers sense it and haggle one step further. Knocks make the camera glance at the door. |
 | 60 to 84 | A short bad dream after sleeping (278 in the 500-idea list), and sleep brings Nerve down by less. Police questions are harder: the composure check in the law design starts lower. The gut feeling about strangers (M5) gets less accurate. |
 | 85 and over | Hands visibly shake. Exact weights on the pocket scale become hard. Ash's thoughts suggest taking a day off. |
 
@@ -68,24 +72,25 @@ That night you could keep working, or you could cook something on the hot plate,
 
 | Table | Columns | Meaning |
 | --- | --- | --- |
-| `DT_NerveEvents` (new) | `Event`, `NerveChange` | Both lists above, keyed by the event tags that already exist |
-| `DT_NerveBands` (new) | `MinNerve`, `PinchMultiplier`, `HaggleSteps`, `SleepRestore`, `ComposurePenalty` | What each band does |
+| `DT_NerveRules` (built) | `SettleMinutes`, `FullNightHours` | How long a jolt takes to fade, and what a full night is |
+| `DT_NerveEvents` (built) | `Event`, `NerveChange`, `Jolt` | Both lists above, keyed by the event tags that already exist. It has the two close calls so far |
+| `DT_NerveBands` (built) | `MinNerve`, `Steadiness`, `SleepRestore` | What each band does. Columns for the pinch, the haggle and police questions come with the code that reads them |
 
 ## Build it small
 
-- **Version 2.** The number, three raising events (patrol, knock, search) and one effect (the pinch), with sleep as the only calm.
+- **Version 2.** The number, two raising events (patrol, knock) and one effect (shaky hands when trimming and building), with sleep as the only calm. Built. The search joins as a third event when M4 is built, and the pinch when M1 is.
 - **Version 5.** The rest of the calming list as the room gains a radio, a hot plate and Mom's calls.
 - **Hands on screen.** A small tremble in the first-person hands at 30 and over (#195 hands visible in version 5) does more than any meter.
 
 ## Done when
 
-- After a patrol car slows, bagging an exact eighth is visibly harder. After a night's sleep and a cooked meal, it's back to normal.
-- The automated test runs a scripted week and Nerve stays between 0 and 100, and a week of calm actions always brings it under 30.
-- A check of `DT_NerveEvents` finds no product item among the calming rows. The data check can enforce this.
+- After a patrol car slows, trimming is visibly harder. An hour later, or after a night's sleep, it's back to normal. (Tested on the numbers; seeing it in the game waits for Unreal.)
+- The automated test runs a scripted week and Nerve stays between 0 and 100, and a week of calm actions always brings it under 30. (Done.)
+- A check of `DT_NerveEvents` finds no product item among the calming rows. (Done: the data check refuses one.)
 
 ## Risks
 
 - **Punishing the player twice.** A close call already costs heat. Keep the effects small and the way out clear, so Nerve adds tension, not misery.
 - **Tone.** This is nerves after a scare, not an illness. No diagnosis, no medication, nothing that makes fun of anxiety. Calm comes from food, sleep, music and people.
 
-**Content rules:** using product never calms Ash or gives any advantage, and there is no player use at all (rule 3). The data check should refuse a calming row that names product.
+**Content rules:** using product never calms Ash or gives any advantage, and there is no player use at all (rule 3). The data check refuses a calming row that names product.

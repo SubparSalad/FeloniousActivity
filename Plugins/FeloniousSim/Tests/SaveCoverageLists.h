@@ -60,6 +60,7 @@
 #include "Saving/RoadSaveSections.h"
 #include "Saving/SaveSections.h"
 #include "Saving/SaveStore.h"
+#include "Nerve/NerveModel.h"
 #include "Storage/StashModel.h"
 
 // ---------------------------------------------------------------------------
@@ -143,10 +144,11 @@ SAVE_FIELDS(HeatSim::FMark, Event, Heat, AddedAtMinute)
 SAVE_FIELDS(HeatSim::FDayLog, Day, StartHeat, Added, Visitors, Responses, ResponseCount)
 
 // The player: section 50
-SAVE_FIELDS(SaveSim::FPlayerSave, Skills, Recipes, Notebook)
+SAVE_FIELDS(SaveSim::FPlayerSave, Skills, Recipes, Nerve, Notebook)
 SAVE_FIELDS(SkillSim::FSkills, Skills, Day, DoneToday)
 SAVE_FIELDS(SkillSim::FSkillState, Xp, Lessons, LastPracticeDay)
 SAVE_FIELDS(CraftSim::FKnownRecipe, Recipe, Lesson, Minute)
+SAVE_FIELDS(NerveSim::FNerve, Lasting, Jolt, JoltMinute)
 SAVE_FIELDS(CraftSim::FNote, Recipe, ByHand, FromNotes, Good, Best, Usual, UsualGrip)
 
 // The case file: section 60
@@ -205,7 +207,7 @@ NOT_SAVED(CraftSim::FStep, FromTables)
 NOT_SAVED(CraftSim::FRecipe, FromTables)
 NOT_SAVED(CraftSim::FRules, FromTables)
 NOT_SAVED(CraftSim::FLesson, FromTables)
-NOT_SAVED(CraftSim::FCrafter, "SkillSim::CrafterFor makes it from the player's saved skills before every craft", SkillXp, Steadiness)
+NOT_SAVED(CraftSim::FCrafter, "SkillSim::CrafterFor makes it from the player's saved skills and Nerve before every craft", SkillXp, Steadiness)
 NOT_SAVED(CraftSim::FStepResult, HandedOver, Value, Target, Miss, Score, bPerfect, bHazard)
 NOT_SAVED(CraftSim::FCraftResult, HandedOver, StepCount, Steps, ProcessScore, Finish, bHazard, bRuined, OutputAmount, ByproductAmount, WorkMinutes,
 	XpGained, Grip, bFromNotes)
@@ -218,6 +220,10 @@ NOT_SAVED(StashSim::FRules, FromTables)
 NOT_SAVED(StashSim::FSpotRow, FromTables)
 NOT_SAVED(StashSim::FData, FromTables)
 NOT_SAVED(StashSim::FSpot, WorkedOut, SizeLiters, SmellReductionPercent, Concealment)
+NOT_SAVED(NerveSim::FRules, FromTables)
+NOT_SAVED(NerveSim::FEventRow, FromTables)
+NOT_SAVED(NerveSim::FBandRow, FromTables)
+NOT_SAVED(NerveSim::FData, FromTables)
 NOT_SAVED(StashSim::FFound, HandedOver, bFound, Bags, ProductGrams, Cash)
 
 // Selling and money washing
