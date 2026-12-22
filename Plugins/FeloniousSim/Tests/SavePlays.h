@@ -1,0 +1,783 @@
+// The game played by a script, one step at a time, for each system that came after version one.
+//
+// The save tests play every script twice, once with the game closed and opened again all along,
+// and both must end the same. The save stress tool (Tools/stress-saves) plays on from damaged
+// saves with them. A step looks only at the model and its own number, so it always does the same
+// to the same model, and writes what came of it at the end of a log.
+
+#pragma once
+
+#include "GearData.h"
+#include "GeneticsData.h"
+#include "SaveCoverage.h"
+#include "SaveSamples.h"
+#include "StashData.h"
+
+#include "Case/CaseModel.h"
+#include "Crew/CrewModel.h"
+#include "Gear/GearModel.h"
+#include "Growing/StrainGenetics.h"
+#include "Laundering/LaunderingModel.h"
+#include "Road/RoadModel.h"
+#include "Saving/BankSaveSections.h"
+#include "Saving/CaseSaveSections.h"
+#include "Saving/CrewSaveSections.h"
+#include "Saving/GearSaveSections.h"
+#include "Saving/RoadSaveSections.h"
+#include "Saving/SaveSections.h"
+#include "Storage/StashModel.h"
+
+#include <cstdint>
+#include <cstdlib>
+#include <string>
+#include <vector>
+
+namespace SimTest
+{
+	inline std::string DataFolder()
+	{
+		const char* FromEnvironment = std::getenv("SIM_REPO_ROOT");
+		return std::string(FromEnvironment ? FromEnvironment : ".") + "/Data";
+	}
+}
+
+namespace SimTest::PlayGear
+{
+	using namespace SaveSim;
+
+	inline const SimTest::FGearData& WearRows()
+	{
+		static const SimTest::FGearData Loaded = SimTest::LoadGearData(DataFolder());
+		return Loaded;
+	}
+
+	inline bool Reload(const FHomeGearSave& In, FHomeGearSave& Out)
+	{
+		std::string Problem;
+		return ReadGear(WriteGear(In), Out, Problem);
+	}
+
+	// A day in a home full of gear: everything runs, what quit gets fixed or replaced, and now
+	// and then the player builds a new fan box.
+	inline void Step(FHomeGearSave& Home, int Day, std::string& Log)
+	{
+		FScriptDice Dice(Day);
+		if (Home.Pieces.empty())
+		{
+			for (const auto& [Row, Wear] : WearRows().Wear)
+			{
+				Home.Pieces.push_back({ Row + "_1", Row, GearSim::NewGear(WearRows().In(Row, 5), Home.Random) });
+			}
+		}
+		for (FGearPieceSave& Piece : Home.Pieces)
+		{
+			const GearSim::FWear Wear = WearRows().In(Piece.EquipmentRow, 5);
+			std::uint32_t Happened = 0;
+			for (int Hour = 0; Hour < 24; ++Hour)
+			{
+				Happened |= GearSim::Run(Piece.Gear, Wear, 1.f, Hour >= 6);
+			}
+			Happened |= GearSim::Use(Piece.Gear, Wear, Dice.Below(4));
+			Log += Piece.SaveId + " " + std::to_string(Happened) + (GearSim::OutletOn(Piece.Gear, Wear, false) ? " on; " : "; ");
+			CraftSim::FCraftResult Work;
+			Work.Finish = 0.5f + 0.5f * Dice.Unit();
+			Work.OutputAmount = 1.f;
+			if (GearSim::HasFailed(Piece.Gear, Wear) && Dice.OneIn(3))
+			{
+				Log += GearSim::Repair(Piece.Gear, Wear, Work) ? "repaired; " : "kept; ";
+			}
+			else if (GearSim::HasFailed(Piece.Gear, Wear) && Dice.OneIn(3))
+			{
+				Piece.Gear = GearSim::NewGear(Wear, Home.Random);
+			}
+			else if (Piece.EquipmentRow == "Exhaust_FanBox" && Dice.OneIn(20))
+			{
+				Log += GearSim::Build(Piece.Gear, Wear, Work, Home.Random) ? "built; " : "botched; ";
+			}
+		}
+	}
+}
+
+namespace SimTest::PlayStash
+{
+	using namespace SaveSim;
+
+	inline const StashSim::FData& Tables()
+	{
+		static const SimTest::FStashDataLoad Loaded = SimTest::LoadStashData(SimTest::DataFolder(), "FullDemo");
+		return Loaded.Data;
+	}
+
+	inline bool Reload(const FStashSave& In, FStashSave& Out)
+	{
+		std::string Problem;
+		return ReadStash(WriteStash(In), Out, Problem);
+	}
+
+	// One reach into the stash: a bag in, a bag out, or cash either way. Now and then someone searches it.
+	inline void Step(FStashSave& Spot, int Number, std::string& Log)
+	{
+		FScriptDice Dice(Number);
+		if (!Spot.Stash.bBuilt)
+		{
+			CraftSim::FCraftResult Work;
+			Work.Finish = 0.8f;
+			Work.OutputAmount = 1.f;
+			StashSim::Build(Spot.Stash, Tables(), Work, Number * 60);
+		}
+		StashSim::FCents Jar = 1000000;
+		int Id = 0;
+		switch (Dice.Below(5))
+		{
+		case 0:
+		case 1:
+			Log += std::to_string(static_cast<int>(StashSim::PutBag(Spot.Stash, Tables(), SimTest::SaveSample::Bag(1.f + 7.f * Dice.Unit()), Id)));
+			if (Id > 0)
+			{
+				Spot.Labels[Id] = { "Product" + std::to_string(1 + Dice.Below(3)), "Baggies_100" };
+			}
+			break;
+		case 2:
+			if (!Spot.Stash.Bags.empty())
+			{
+				Id = Spot.Stash.Bags[static_cast<std::size_t>(Dice.Below(static_cast<int>(Spot.Stash.Bags.size())))].Id;
+				CraftSim::FBag Bag;
+				StashSim::TakeBag(Spot.Stash, Tables(), Id, Bag);
+				Log += SimTest::Num(Bag.TrueGrams) + " of " + Spot.Labels[Id].ProductKey;
+				Spot.Labels.erase(Id);
+			}
+			break;
+		case 3:
+			StashSim::PutCash(Spot.Stash, Tables(), Jar, 1 + Dice.Below(20000));
+			break;
+		default:
+			StashSim::TakeCash(Spot.Stash, Tables(), Jar, 1 + Dice.Below(20000));
+			break;
+		}
+		Log += " bag " + std::to_string(Id) + ", jar " + std::to_string(Jar);
+		if (Dice.OneIn(40))
+		{
+			CraftSim::FRandom Searcher = CraftSim::SeededRandom(static_cast<std::uint32_t>(Number));
+			const StashSim::FFound Found = StashSim::Search(Spot.Stash, Tables(), Searcher);
+			Log += Found.bFound ? ", found " + SimTest::Num(Found.ProductGrams) + " g and " + std::to_string(Found.Cash) : ", missed";
+			for (const StashSim::FStoredBag& Bag : Found.Bags)
+			{
+				Spot.Labels.erase(Bag.Id);
+			}
+		}
+	}
+}
+
+namespace SimTest::PlayPot
+{
+	using namespace SaveSim;
+
+	struct FGenetics
+	{
+		SimTest::FPlantData Plants = SimTest::LoadPlantData(DataFolder() + "/Growing");
+		SimTest::FGeneticsData Genes = SimTest::LoadGeneticsData(DataFolder(), Plants);
+		PlantSim::FGeneticsRules Rules = Genes.RulesRow("Standard"); // the row where strains differ and the player can breed
+		PlantSim::FRules PlantRules = Plants.RulesRow("Standard");
+	};
+
+	inline const FGenetics& Genetics()
+	{
+		static const FGenetics Loaded;
+		return Loaded;
+	}
+
+	// Closes and opens the game: what the save holds, with the strain row put back.
+	inline bool Reload(const FPlantSave& In, FPlantSave& Out)
+	{
+		std::string Problem;
+		if (!ReadPlant(WritePlant(In), Out, Problem))
+		{
+			return false;
+		}
+		PlantSim::RestoreLine(Out.Genes, Genetics().Genes.Line(Out.StrainRow));
+		return true;
+	}
+
+	// An hour in a pot: water and food when it needs them, twelve-hour days once it has grown
+	// enough, and pollen from a male next door a third of the way through flowering.
+	inline void Step(FPlantSave& Pot, int Hour, std::string& Log)
+	{
+		const FGenetics& G = Genetics();
+		if (Pot.Plant.Water < 0.35f)
+		{
+			PlantSim::Water(Pot.Plant, G.PlantRules, 0.8f);
+		}
+		if (Pot.Plant.Stage != PlantSim::EStage::Seed && Pot.Plant.Feed < 0.35f)
+		{
+			PlantSim::Feed(Pot.Plant, 0.3f);
+		}
+		const PlantSim::FStrain Strain = PlantSim::Express(Pot.Genes, G.Rules);
+		const bool bLongDays = Pot.Plant.Stage < PlantSim::EStage::Vegetative
+			|| (Pot.Plant.Stage == PlantSim::EStage::Vegetative && Pot.Plant.StageHours < Strain.VegDays * 24.f);
+		PlantSim::FLamp Lamp;
+		Lamp.LightOutput = Pot.LampLightOutput;
+		Lamp.BestDistanceCm = Pot.LampBestDistanceCm;
+		Lamp.BurnDistanceCm = Pot.LampBurnDistanceCm;
+		const PlantSim::FLight Light = PlantSim::LightAtCanopy(Lamp, Hour % 24 < (bLongDays ? 18 : 12), Lamp.BestDistanceCm);
+		Log += std::to_string(PlantSim::AdvanceGameHour(Pot.Plant, Strain, G.PlantRules, Light));
+		if (!Pot.Genes.bSeeded && Pot.Plant.FlowerProgress > 0.33f)
+		{
+			PlantSim::FPlantGenes Male = PlantSim::SeedFromStrain(G.Genes.Line("RentParty"), G.Rules, 7);
+			Male.Genome.bMale = true;
+			PlantSim::FPlant Shedding;
+			Shedding.Stage = PlantSim::EStage::Flowering;
+			Shedding.FlowerProgress = 0.5f;
+			Log += PlantSim::Pollinate(Pot.Genes, Pot.Plant, Male, Shedding, G.Rules) ? " pollinated" : " no pollen";
+		}
+		Log += " " + std::to_string(PlantSim::SeedCount(Pot.Genes, Pot.Plant, G.Rules)) + " seeds";
+	}
+
+	inline FPlantSave NewPot(const std::string& Strain)
+	{
+		const FGenetics& G = Genetics();
+		FPlantSave Pot = SimTest::SaveSample::Pot();
+		Pot.StrainRow = Strain;
+		Pot.RulesRow = "Standard";
+		Pot.Plant = PlantSim::NewPlant(G.PlantRules);
+		Pot.Genes = PlantSim::SeedFromStrain(G.Genes.Line(Strain), G.Rules, 42);
+		Pot.Genes.Genome.bMale = false;
+		return Pot;
+	}
+}
+
+namespace SimTest::PlayBank
+{
+	using namespace LaunderingSim;
+	using SaveSim::ReadBank;
+	using SaveSim::WriteBank;
+
+	inline const FSetup& Tables()
+	{
+		return SimTest::SaveTables().Money.Setup;
+	}
+
+	inline bool Reload(const FMoney& In, FMoney& Out)
+	{
+		std::string Problem;
+		return ReadBank(WriteBank(In, Tables()), Tables(), Out, Problem);
+	}
+
+	// Some hours pass, and then one thing happens with the money: often sensible, sometimes
+	// greedy, so the bank, the sellers and the books all have something to write down.
+	inline void Step(FMoney& Money, int Number, std::string& Log)
+	{
+		FScriptDice Dice(Number);
+		FSignals Signals;
+		FEvents Events;
+		AdvanceTo(Money, Tables(), Money.Minute + 30 + Dice.Below(1800), Signals, Events);
+		const int Front = Money.Fronts.empty() ? 0 : Dice.Below(static_cast<int>(Money.Fronts.size()));
+		int Bought = -1;
+		EResult Result = EResult::Done;
+		switch (Dice.Below(9))
+		{
+		case 0:
+			Result = DepositCash(Money, Tables(), 100 * (1 + Dice.Below(9900)), Signals);
+			break;
+		case 1:
+			Result = DepositCash(Money, Tables(), 100 * (9000 + Dice.Below(3000)), Signals);
+			break;
+		case 2:
+			Result = PayCash(Money, Tables(), { 100 * (1 + Dice.Below(12000)), Dice.Below(4) - 1, !Dice.OneIn(3), Dice.OneIn(2) }, Signals);
+			break;
+		case 3:
+			Result = Money.Fronts.size() < 3 ? BuyFront(Money, Tables(), 0, Bought) : PayFromBank(Money, Tables(), 100 * Dice.Below(500));
+			break;
+		case 4:
+			Result = SetOpenHours(Money, Tables(), Front, 40 + Dice.Below(80));
+			break;
+		case 5:
+			Result = BuyMachines(Money, Tables(), Front, 1 + Dice.Below(3));
+			break;
+		case 6:
+			Result = BuySupplies(Money, Tables(), Front, 100 * (1 + Dice.Below(200)));
+			break;
+		case 7:
+			Result = RecordRealSales(Money, Tables(), Front, 100 * (1 + Dice.Below(3000)));
+			break;
+		default:
+			Result = PutCashThroughTill(Money, Tables(), Front, 100 * (1 + Dice.Below(4000)));
+			break;
+		}
+		Put(Log, "step", static_cast<int>(Result), Bought, Money.Minute, Money.Bank);
+		for (const FSignal& Signal : Signals)
+		{
+			Put(Log, SignalNames[static_cast<int>(Signal.Signal)], Signal.Minute, Signal.Size, Signal.AmountCents, static_cast<int>(Signal.Link), Signal.LinkId);
+		}
+		for (const FEvent& Event : Events)
+		{
+			Put(Log, "books", static_cast<int>(Event.Type), Event.Minute, Event.Front, Event.Amount);
+		}
+		const FCoverMeter Cover = CoverMeter(Money, Tables());
+		Put(Log, "cover", Cover.Explained, Cover.Visible, Cover.Gap, static_cast<int>(Cover.Band), FrontLimit(Money, Tables(), Front).Room);
+	}
+
+	inline FMoney Start()
+	{
+		FMoney Money = NewMoney(Tables(), 7 * 60);
+		Money.Bank = 100000000; // enough to buy a front with
+		return Money;
+	}
+}
+
+namespace SimTest::PlayCrew
+{
+	using namespace CrewSim;
+	using SaveSim::ReadCrew;
+	using SaveSim::WriteCrew;
+
+	inline const FData& Tables()
+	{
+		return SimTest::SaveTables().Crew.Data;
+	}
+
+	inline const std::vector<std::string>& Names()
+	{
+		return SimTest::SaveTables().Crew.HireNames;
+	}
+
+	inline bool Reload(const FCrew& In, FCrew& Out)
+	{
+		std::string Problem;
+		return ReadCrew(WriteCrew(In, Names()), Names(), Out, Problem);
+	}
+
+	// Up to a day passes, and then the player does one thing with one of their people.
+	inline void Step(FCrew& Crew, int Number, std::string& Log)
+	{
+		FScriptDice Dice(Number);
+		FEvents Events;
+		FSignals Signals;
+		if (Dice.OneIn(10))
+		{
+			Crew.PolicePressure = 0.6f * Dice.Unit();
+			Crew.bBossAway = Dice.OneIn(5);
+		}
+		AdvanceTo(Crew, Tables(), Crew.Minute + 60 + Dice.Below(1440), Events, Signals);
+
+		// Someone by their place in the crew, so both runs pick the same person.
+		std::vector<int> People;
+		for (const FWorker& Worker : Crew.Workers)
+		{
+			if (Worker.Status == EStatus::Working || Worker.Status == EStatus::Held)
+			{
+				People.push_back(Worker.Id);
+			}
+		}
+		const int Someone = People.empty() ? 0 : People[static_cast<std::size_t>(Dice.Below(static_cast<int>(People.size())))];
+		const std::uint32_t Post = 40 + static_cast<std::uint32_t>(Dice.Below(4));
+		int Hired = 0;
+		bool bYes = false;
+		FCents Paid = 0;
+		FCents Tax = 0;
+		EResult Result = EResult::Done;
+		const int Choice = People.size() < 4 ? 0 : Dice.Below(18);
+		switch (Choice)
+		{
+		case 0:
+			Result = Hire(Crew, Tables(), Dice.Below(Tables().HireCount), static_cast<std::uint8_t>(Dice.Below(4)), Post, Hired);
+			break;
+		case 1:
+			Result = Dice.OneIn(4) ? Fire(Crew, Tables(), Someone, 10000 * Dice.Below(10), Events) : EResult::Done;
+			break;
+		case 2:
+			Result = Promote(Crew, Tables(), Someone);
+			break;
+		case 3:
+			Result = SetWage(Crew, Tables(), Someone, 100 * (50 + Dice.Below(200)));
+			break;
+		case 4:
+			Result = SetSchedule(Crew, Tables(), Someone, Dice.Below(24), static_cast<std::uint8_t>(1 + Dice.Below(127)));
+			break;
+		case 5:
+			Result = SetPost(Crew, Tables(), Someone, Post);
+			break;
+		case 6:
+			Result = SetWork(Crew, Tables(), Someone, 100.f * Dice.Unit() - 20.f);
+			break;
+		case 7:
+			Result = SetQuietWorkers(Crew, Tables(), Post, 1 + Dice.Below(4));
+			break;
+		case 8:
+			Result = Meet(Crew, Tables(), Someone, Dice.Below(4));
+			break;
+		case 9:
+			Result = Teach(Crew, Tables(), Someone, 50.f * Dice.Unit());
+			break;
+		case 10:
+			Result = HelpOut(Crew, Tables(), Someone);
+			break;
+		case 11:
+			Result = Confront(Crew, Tables(), Someone, bYes);
+			break;
+		case 12:
+		{
+			const FCount Count = CountStock(Crew, Tables(), Someone);
+			Put(Log, "count", static_cast<int>(Count.Result), Count.Handled, Count.Short, Count.ShortPercent);
+			break;
+		}
+		case 13:
+			Result = Dice.OneIn(3) ? ArrestWorker(Crew, Tables(), Someone, Dice.Below(9), 30.f * Dice.Unit(), Events, Signals) : PostBail(Crew, Tables(), Someone, Events);
+			break;
+		case 14:
+			Put(Log, "raid", Dice.OneIn(3) ? RaidPost(Crew, Tables(), Post, Events, Signals) : -1);
+			break;
+		case 15:
+			Result = PayLawyer(Crew, Tables(), Someone);
+			break;
+		case 16:
+			Result = OfferFromRival(Crew, Tables(), Someone, 100 * (200 + Dice.Below(2000)), bYes, Events);
+			break;
+		default:
+			Put(Log, "caught", Dice.OneIn(8) ? BossCaught(Crew, Tables(), 60.f, Events) : -1);
+			break;
+		}
+		if (Dice.OneIn(2))
+		{
+			for (const int Id : People)
+			{
+				FCents TheirPay = 0;
+				FCents TheirTax = 0;
+				Pay(Crew, Tables(), Id, 100000, Dice.OneIn(3) ? EPay::Payroll : EPay::Cash, TheirPay, TheirTax);
+				Paid += TheirPay;
+				Tax += TheirTax;
+			}
+		}
+		Put(Log, "step", Choice, static_cast<int>(Result), Hired, bYes, Paid, Tax, Crew.Minute, WeeklyWages(Crew), TurfPresence(Crew, Tables(), Post));
+		for (const FEvent& Event : Events)
+		{
+			Put(Log, "event", static_cast<int>(Event.Type), Event.Minute, Event.Worker, static_cast<int>(Event.Role), Event.Post, Event.Amount, Event.Lost,
+				Event.Cents, Event.Mistake, Event.HeatEvent, Event.HeatTimes, static_cast<int>(Event.Reason), Event.bEarly);
+		}
+		for (const FSignal& Signal : Signals)
+		{
+			Put(Log, SignalNames[static_cast<int>(Signal.Signal)], Signal.Minute, Signal.Size, Signal.Grams, Signal.Worker, Signal.Post, Signal.Met,
+				Signal.bInside, Signal.bOnPayroll);
+		}
+	}
+}
+
+namespace SimTest::PlayCase
+{
+	using namespace CaseSim;
+	using SaveSim::ReadCase;
+	using SaveSim::WriteCase;
+
+	inline const FData& Tables()
+	{
+		return SimTest::SaveTables().Case.Data;
+	}
+
+	inline bool Reload(const FCase& In, FCase& Out)
+	{
+		std::string Problem;
+		return ReadCase(WriteCase(In), Out, Problem);
+	}
+
+	inline void PutRuling(std::string& Log, const FRuling& Ruling)
+	{
+		Put(Log, "ruling", static_cast<int>(Ruling.Type), static_cast<int>(Ruling.Result), static_cast<int>(Ruling.Reason), Ruling.Strength, Ruling.Needed,
+			Ruling.Sources, Ruling.MinSources, Ruling.ItemCount);
+		for (int Index = 0; Index < Ruling.ItemCount; ++Index)
+		{
+			Put(Log, "on", Ruling.Items[Index], Ruling.Weights[Index]);
+		}
+	}
+
+	// A few hours pass, and then police learn something, look somewhere, or make an arrest.
+	inline void Step(FCase& Case, int Number, std::string& Log)
+	{
+		FScriptDice Dice(Number);
+		const FLink Suspect = { ELinkKind::Person, 1 };
+		const FLink Home = { ELinkKind::Place, 41 };
+		const FLink Elsewhere = { ELinkKind::Place, 50u + static_cast<std::uint32_t>(Dice.Below(3)) };
+		bool bServe = false;
+		for (int Hour = Dice.Below(8); Hour > 0; --Hour)
+		{
+			const FHourReport Report = AdvanceGameHour(Case, Tables());
+			Put(Log, "hour", Report.Strength, static_cast<int>(Report.Line), static_cast<int>(Report.State), Report.bCaseOpened, Report.bCaseWentCold,
+				Report.Confirmed, Report.LabResults, Report.bServeWarrant);
+			for (int Index = 0; Index < Report.RulingCount; ++Index)
+			{
+				PutRuling(Log, Report.Rulings[Index]);
+			}
+			bServe = bServe || Report.bServeWarrant;
+		}
+		// Heat only ever grows during a run, and starts over with the next one, every 400 steps.
+		float Heat[HeatSim::EventCount] = {};
+		for (int Event = 0; Event < HeatSim::EventCount; ++Event)
+		{
+			Heat[Event] = 0.5f * static_cast<float>((Number % 400) / (Event + 5));
+		}
+		Put(Log, "heat", SyncHeat(Case, Tables(), Heat, Home));
+
+		int Item = 0;
+		const int Choice = bServe ? 6 : Dice.Below(12);
+		switch (Choice)
+		{
+		case 0:
+			Item = RecordMoneySignal(Case, Tables(), static_cast<EMoneySignal>(Dice.Below(LaunderingSim::SignalCount)), 0.2f + Dice.Unit(),
+				1000 * Dice.Below(2000), Dice.OneIn(2) ? Suspect : FrontLink(Dice.Below(2)), Case.Minute);
+			break;
+		case 1:
+		{
+			CrewSim::FSignal Signal;
+			Signal.Signal = static_cast<CrewSim::ESignal>(Dice.Below(CrewSim::SignalCount));
+			Signal.Minute = Case.Minute;
+			Signal.Size = Dice.Unit();
+			Signal.Grams = 20.f * Dice.Unit();
+			Signal.Worker = 1 + Dice.Below(4);
+			Signal.Post = 41;
+			Signal.Met = static_cast<std::uint8_t>(Dice.Below(2));
+			Signal.bInside = Dice.OneIn(2);
+			Signal.bOnPayroll = Dice.OneIn(3);
+			Item = RecordCrewSignals(Case, Tables(), &Signal, 1, 0);
+			break;
+		}
+		case 2:
+			Item = RecordUndercoverBuy(Case, Tables(), 3.5f + Dice.Unit(), 4000 + Dice.Below(2000), Home);
+			break;
+		case 3:
+			Item = RecordEvidence(Case, Tables(), static_cast<EEvidence>(Dice.Below(EvidenceCount)), 0.5f + Dice.Unit(), Dice.OneIn(2) ? Home : Elsewhere,
+				static_cast<EBasis>(Dice.Below(static_cast<int>(EBasis::Count))), Dice.OneIn(3) ? Case.NextItemId - 1 - Dice.Below(5) : 0);
+			break;
+		case 4:
+			if (Dice.OneIn(6))
+			{
+				TieLink(Case, Elsewhere);
+			}
+			break;
+		case 5:
+		{
+			const EWarrant Type = static_cast<EWarrant>(Dice.Below(WarrantCount));
+			int Items[MaxAffidavitItems] = {};
+			const int Count = BuildAffidavit(Case, Tables(), Type, Home, Items, MaxAffidavitItems);
+			PutRuling(Log, RequestWarrant(Case, Tables(), Type, Items, Count, Home));
+			break;
+		}
+		case 6:
+			if (bServe || Dice.OneIn(8))
+			{
+				FSearch Search;
+				Search.Basis = bServe ? EBasis::Warrant : static_cast<EBasis>(Dice.Below(static_cast<int>(EBasis::Count)));
+				Search.Place = Home;
+				Search.ProductGrams = Dice.OneIn(3) ? 0.f : 40.f * Dice.Unit();
+				Search.CashCents = Dice.OneIn(2) ? 0 : 100 * Dice.Below(5000);
+				Search.bPhoneFound = Dice.OneIn(3);
+				Search.bPackagingFound = Dice.OneIn(3);
+				const FSearchResult Result = ResolveSearch(Case, Tables(), Search);
+				Put(Log, "search", Result.SearchItem, Result.FoundCount, Result.Found[0], Result.bUsedWarrant, Result.bThrownOut, Result.bEmpty, Result.bCanArrest);
+			}
+			break;
+		case 7:
+			if (Dice.OneIn(10))
+			{
+				const FArrestReport Report = Arrest(Case, Tables());
+				Put(Log, "arrest", Report.CaseNumber, Report.bHeld, Report.Strength, Report.ChargeCount, Report.BailCents, Report.CashSeizedCents,
+					Report.AssetsMarkedCents, Report.GramsSeized, Report.GramsBought, Report.TopCount, Report.bByWarrant, Report.ChallengeableCount,
+					Report.ItemsToCourt, Report.PriorArrests);
+				PutRuling(Log, Report.Warrant);
+				for (const int Faded : Report.FadedAway)
+				{
+					Put(Log, "faded", Faded);
+				}
+			}
+			break;
+		case 8:
+			if (Case.ItemCount > 0)
+			{
+				// A lawyer goes for the weakest item: one with a gap in its chain of custody, if there is one.
+				Item = Case.Items[Dice.Below(Case.ItemCount)].Id;
+				for (int Index = 0; Index < Case.ItemCount; ++Index)
+				{
+					if (Case.Items[Index].Custody == ECustody::Gap && Case.Items[Index].Excluded == EExclusion::None)
+					{
+						Item = Case.Items[Index].Id;
+						break;
+					}
+				}
+				Put(Log, "challenge", static_cast<int>(ChallengeItem(Case, Tables(), Item)));
+			}
+			break;
+		default:
+			break;
+		}
+		const FBreakdown Split = Breakdown(Case, Tables());
+		Put(Log, "step", Choice, Item, Case.Minute, Case.ItemCount, Split.Total, Split.Sources, Split.CorroborationTimes, Case.CaseNumber);
+	}
+
+	inline FCase Start()
+	{
+		return NewCase(Tables(), 2024, { ELinkKind::Person, 1 }, { ELinkKind::Place, 41 }, 7 * 60);
+	}
+}
+
+namespace SimTest::PlayRoad
+{
+	using namespace RoadSim;
+	using SaveSim::ReadRoad;
+	using SaveSim::WriteRoad;
+
+	inline const FData& Tables()
+	{
+		return SimTest::SaveTables().Road.Data;
+	}
+
+	inline const SaveSim::FRoadNames& Names()
+	{
+		return SimTest::SaveTables().RoadNames;
+	}
+
+	inline bool Reload(const FRoad& In, FRoad& Out)
+	{
+		std::string Problem;
+		return ReadRoad(WriteRoad(In, Names()), Names(), Out, Problem);
+	}
+
+	inline void PutEnd(std::string& Log, const FStopEnd& End)
+	{
+		Put(Log, "stop ends", End.bOver, static_cast<int>(End.Reason), End.OnTicket, End.Ticket, End.bWarning, End.Vehicle, End.bPlateRun, End.bPattedDown,
+			static_cast<int>(End.Search), End.FoundIn, End.Grams, End.Cash, End.bLosesCar, End.bPassed, End.bClears, End.Minutes);
+	}
+
+	// Some minutes pass, and then one of two players does the next thing: an order comes in, a
+	// drive, a door, a patrol car, an answer to the officer.
+	inline void Step(FRoad& Road, int Number, std::string& Log)
+	{
+		FScriptDice Dice(Number);
+		FEvents Events;
+		AdvanceTo(Road, Tables(), Road.Minute + Dice.Below(90), Events);
+		const int Player = Dice.Below(2);
+		FTraveler& Traveler = Road.Travelers[Player];
+		int Cars[MaxVehicles] = {};
+		int CarCount = 0;
+		for (const FVehicle& Vehicle : Road.Vehicles)
+		{
+			if (Vehicle.Id > 0)
+			{
+				Cars[CarCount++] = Vehicle.Id;
+			}
+		}
+		const int Car = CarCount > 0 ? Cars[Dice.Below(CarCount)] : 0;
+		FLoad Load; // the same through a whole stop, as the server keeps it
+		Load.At[static_cast<int>(EPlace::OnYou)].Grams = 4.f * static_cast<float>(Traveler.Handed % 3);
+		int Choice = CarCount < 2 ? 0 : 1 + Dice.Below(10);
+		int Result = 0;
+		if (Traveler.Stop.Step != EStep::None)
+		{
+			Choice = 20;
+			FStopEnd End;
+			if (Traveler.Stop.Step == EStep::Window)
+			{
+				Result = static_cast<int>(OfficerArrives(Road, Tables(), Player, Load, Dice.OneIn(3), End));
+			}
+			else
+			{
+				// Any answer to the question the officer asked.
+				const EQuestion Asked = Traveler.Stop.Step == EStep::Why ? EQuestion::Why : Traveler.Stop.Step == EStep::Where ? EQuestion::Where : EQuestion::Look;
+				int Row = Dice.Below(Tables().AnswerCount);
+				while (Tables().Answers[Row].Question != Asked || !Tables().Answers[Row].bActive)
+				{
+					Row = (Row + 1) % Tables().AnswerCount;
+				}
+				Result = static_cast<int>(Answer(Road, Tables(), Player, Row, static_cast<EReason>(Dice.Below(ReasonCount)), 10, Load, End));
+			}
+			PutEnd(Log, End);
+		}
+		switch (Choice)
+		{
+		case 0:
+		{
+			int Bought = 0;
+			Result = static_cast<int>(AddVehicle(Road, Tables(), Player, Dice.Below(Tables().VehicleCount), Bought));
+			Put(Log, "bought", Bought);
+			break;
+		}
+		case 1:
+		case 2:
+		{
+			// The selling model numbers its orders up, and so does the script.
+			const int Customers = static_cast<int>(Names().Customers.size());
+			Result = static_cast<int>(AddDelivery(Road, Tables(), Number, Dice.Below(Customers), 60 + static_cast<std::uint32_t>(Dice.Below(5)),
+				Road.Minute + Dice.Below(400), 0.5f + 2.f * Dice.Unit()));
+			break;
+		}
+		case 3:
+			Result = static_cast<int>(LeaveHome(Road, Tables(), Player));
+			break;
+		case 4:
+		{
+			const FRunEnd End = ComeHome(Road, Tables(), Player, Dice.OneIn(9));
+			Put(Log, "home", static_cast<int>(End.Result), End.Minutes, End.Handed, End.Late, End.Stops, End.bDrove, End.bClean);
+			break;
+		}
+		case 5:
+		case 6:
+			Result = static_cast<int>(Drive(Road, Tables(), Player, Car, 40000.f * Dice.Unit(), Events));
+			break;
+		case 7:
+			for (const FDelivery& Delivery : Road.Deliveries)
+			{
+				if (Delivery.State == EDelivery::Waiting)
+				{
+					const int Order = Delivery.Order;
+					EArrival Arrival = EArrival::Count;
+					if (Dice.OneIn(6))
+					{
+						CallOff(Road, Tables(), Order, Arrival);
+					}
+					else
+					{
+						Arrival = HandOver(Road, Tables(), Player, Order, Dice.OneIn(4) ? 1 - Player : -1);
+					}
+					Put(Log, "door", Order, static_cast<int>(Arrival));
+					break;
+				}
+			}
+			break;
+		case 8:
+		{
+			FCents Cost = 0;
+			int Minutes = 0;
+			const std::uint32_t Wrong = WrongWith(Road, Tables(), Car);
+			for (int Reason = 0; Reason < ReasonCount && Dice.OneIn(2); ++Reason)
+			{
+				if (Wrong & Bit(static_cast<EReason>(Reason)))
+				{
+					Result = static_cast<int>(Fix(Road, Tables(), Player, Car, static_cast<EReason>(Reason), Cost, Minutes));
+					Put(Log, "fixed", Reason, Cost, Minutes);
+				}
+			}
+			break;
+		}
+		case 9:
+		case 10:
+		{
+			FSeen Seen;
+			Seen.Vehicle = Car;
+			Seen.bLightsOn = !Dice.OneIn(5);
+			Seen.bPhoneInHand = Dice.OneIn(4);
+			Seen.bSpeeding = Dice.OneIn(4);
+			Seen.bSuspect = Dice.OneIn(4);
+			Seen.bCarKnown = Dice.OneIn(3);
+			Put(Log, "patrol", ReasonsNow(Road, Tables(), Player, Seen), MeetPatrol(Road, Tables(), Player, Seen));
+			if (Dice.OneIn(60))
+			{
+				Result = static_cast<int>(RemoveVehicle(Road, Tables(), Car));
+			}
+			break;
+		}
+		default:
+			break;
+		}
+		Put(Log, "step", Choice, Player, Result, Road.Minute, WaitingCount(Road), WrongWith(Road, Tables(), Car));
+		for (const FEvent& Event : Events)
+		{
+			Put(Log, "event", static_cast<int>(Event.Type), Event.Minute, Event.Order, Event.Customer, Event.Vehicle, static_cast<int>(Event.Reason));
+		}
+	}
+}

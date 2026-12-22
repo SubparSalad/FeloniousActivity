@@ -336,6 +336,15 @@ namespace PlantSim
 		return Slots > 0 ? static_cast<float>(Matching) / static_cast<float>(Slots) : Clamp01(Genes.Genome.FounderStability);
 	}
 
+	void RestoreLine(FPlantGenes& Genes, const FStrainLine& Line)
+	{
+		Genes.Line = Line.Strain;
+		if (!Genes.bHasGenome)
+		{
+			Genes.Scent = Line.Scent;
+		}
+	}
+
 	FStrain Express(const FPlantGenes& Genes, const FGeneticsRules& Rules)
 	{
 		if (!Genes.bHasGenome)

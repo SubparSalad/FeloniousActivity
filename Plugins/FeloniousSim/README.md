@@ -15,7 +15,7 @@ The game's simulation code: the plant and its strains and genetics, saving and l
 | Genetics data checks and rows | `Public/Growing/StrainGeneticsColumns.h` and `Public/Growing/StrainGeneticsRows.h` | The same kind of checks for `DT_GeneticsRules`, and its row type for Unreal. |
 | Plant component | `Public/Growing/PlantGrowthComponent.h` | Goes on the pot Blueprint (`BP_Plant`). Runs the plant on the server and sends every player what the plant looks like. |
 | Batch component | `Public/Growing/ProductBatchComponent.h` | Goes on whatever holds harvested buds (a drying line, a jar). Runs drying and curing, and hands out buds for bagging. |
-| Saving | `Public/Saving/` and `Private/Saving/` | Saves the game as it changes and loads it back, safely, crashes included. The plain C++ part (`SaveStore.h`, `SaveSections.h`, `HeatSaveSections.h`, `ProductSaveSections.h`, `EconomySaveSections.h`, `RegularsSave.h`, `PlayerSaveSections.h`) is tested without Unreal; `SaveGameSubsystem.h` connects it to the game. See [Saving.md](Saving.md). |
+| Saving | `Public/Saving/` and `Private/Saving/` | Saves the game as it changes and loads it back, safely, crashes included. The plain C++ part (`SaveStore.h`, `SaveSections.h`, `HeatSaveSections.h`, `ProductSaveSections.h`, `EconomySaveSections.h`, `RegularsSave.h`, `PlayerSaveSections.h`, and for the later versions `GearSaveSections.h`, `BankSaveSections.h`, `CaseSaveSections.h`, `CrewSaveSections.h` and `RoadSaveSections.h`) is tested without Unreal; `SaveGameSubsystem.h` connects it to the game. A test and `Tools/check-saves.py` make sure no system's state is missing from the save. See [Saving.md](Saving.md). |
 | Heat model | `Public/Heat/HeatModel.h` and `Private/Heat/HeatModel.cpp` | The rules of heat in plain C++, with no Unreal code: what raises suspicion (smell, light, noise, visitors, sales, the power bill and what people see), how it fades, and what each heat level sets off. Demo version 2. |
 | Heat data rows | `Public/Heat/HeatDataRows.h` | The row types for `DT_HeatEvents`, `DT_HeatLevels` and `DT_HeatRules`, and the step that copies them into the heat model. |
 | Selling model | `Public/Economy/EconomyModel.h` and `Private/Economy/EconomyModel.cpp` | Selling and money in plain C++, with no Unreal code: order texts, the knock at the door, your price and one round of haggling, the cash jar, weekly rent and the day's money. |
@@ -189,7 +189,7 @@ This is demo version 2 work (#116, the hiding spot under the loose board), built
 - **30% less smell.** The stash is one more barrier for `SmellReachingHallway`, after the bag's own.
 - **A search reads three numbers.** `SpotOf` gives the size, the smell cut and the concealment. `Search` is one searcher checking the spot. If they find it, everything in it is gone, and its grams and cash go to the case file's `ResolveSearch`. If they miss it, everything is still there afterwards, and that is what `SecureStash` in `DT_CaughtCarryover` keeps.
 
-**In Unreal (demo version 2).** Nothing calls the stash yet. For whoever wires it in: rent comes out of the jar only, so cash under the floor doesn't pay it, but count it with the jar for the savings that moving up needs. Save a search's dice with the visit, so a reload can't roll again. Keep a bag's name and packaging next to the number the stash gave it.
+**In Unreal (demo version 2).** Nothing calls the stash yet. For whoever wires it in: rent comes out of the jar only, so cash under the floor doesn't pay it, but count it with the jar for the savings that moving up needs. The stash is saved in section 25, with each bag's name and packaging next to the number the stash gave it (`Saving/GearSaveSections.h`). A search's dice belong to the visit: save them with it when it's built, so a reload can't roll again.
 
 What it leaves to later: which spots an officer checks and in what order ([thirty seconds and a search](../../docs/mechanics/04-thirty-seconds-and-a-search.md)), a save section, and a component.
 
@@ -205,7 +205,7 @@ This is demo version 5 work, built ahead and switched off. The switch is the `Ve
 
 - **Homemade gear.** After a `Build` recipe, call `Build` with the craft's result instead of `NewGear`. It keeps the finish in `FGear::Finish`, and `EffectShare` counts it, so a badly built fan box leaks for good. Gear from a shop has a finish of 1. The foil has no wear row, so it only has its finish; also set `bFoilInWindow` in the heat model's hourly conditions while it is up.
 
-Not built yet: anything in Unreal, and saving. A save needs four numbers for each piece: `Condition`, `LifeScale`, `bStuckOn` and `Finish`.
+The save keeps every piece in section 24, with the random stream new pieces come from (`Saving/GearSaveSections.h`, see [Saving.md](Saving.md#later-systems-in-the-save)). Not built yet: anything in Unreal.
 
 ## How skills work, in short
 
