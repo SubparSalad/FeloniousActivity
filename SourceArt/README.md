@@ -13,10 +13,11 @@ Everything here was made by scripts in `Tools/`, with no paid service and no AI 
 | `Tools/make-placeholder-sounds.py` | 49 sounds: 48 kHz, 16-bit mono WAV, all levelled to the same loudness | `python Tools/make-placeholder-sounds.py` |
 | `Tools/make-ambience.py` | 38 background sounds: 16 loops (the room, the building, the street, weather) and 22 one-shots (pipes, footsteps upstairs, a passing patrol car) | `python Tools/make-ambience.py` |
 | `Tools/make-music.py` | 16 pieces of music: 4C's record through the wall, the radio, the score and the endings | `python Tools/make-music.py` |
-| `Tools/make-graybox-meshes.py` | 44 gray-box models as binary glTF (`.glb`), real size, pivots placed for the game | `python Tools/make-graybox-meshes.py` |
+| `Tools/make-graybox-meshes.py` | 46 gray-box models as binary glTF (`.glb`), real size, pivots placed for the game | `python Tools/make-graybox-meshes.py` |
+| `Tools/make-motions.py` | 27 motions as keyframes in CSV files: doors, the phone, the can, the scissors, knocks and visitors, timed to the sounds | `python Tools/make-motions.py` |
 | `Tools/make-icons.py` | 20 interface icons: white PNGs to import, their vector originals and a contact sheet | `python Tools/make-icons.py` |
 
-All of them need numpy once: `sudo pacman -S python-numpy`. The commands work in fish. The ambience and music scripts take part of a name to make only those files, such as `python Tools/make-music.py CalmDay`.
+All but the motions need numpy once: `sudo pacman -S python-numpy`. The commands work in fish. The ambience and music scripts take part of a name to make only those files, such as `python Tools/make-music.py CalmDay`.
 
 These are **placeholders and gray boxes**, the stand-ins the scope guard asks for until the fun check. Better sounds can come from ElevenLabs with the prompts in [`prompts/version-one-sounds.md`](prompts/version-one-sounds.md), and final models come in versions 5 and 6.
 
@@ -116,6 +117,12 @@ And [the hallway](../docs/level/studio-layout.md#the-hallway) outside the door, 
 
 Every surface has UVs in meters, so a grid texture shows true scale. Props that share a slot name share one material in Unreal, which is the "one master material" idea from the plan.
 
+### Motions
+
+A motion is a small table: a time, and how far along the move is at that moment. Unreal imports each one as a curve, and a Timeline plays it on a door, a phone or a visitor. All 27 are named `Curve_…` and sit in the same folders as the things they move. [Movement and animation](../docs/animation/README.md) lists them by build week, with what each one is for.
+
+`Growing/SM_TrimScissors_Half_A` and `Growing/SM_TrimScissors_Half_B` are the trimming scissors in two pieces, so `Curve_Scissors_Snip` can open and shut them.
+
 ### Interface icons
 
 Twenty icons for version one's screens, in `UI/Icons/`: the phone's two apps, arrows, marks, dots and rings, the scale's grab sizes and the mouse buttons. What each is for and how to import them is in [The icons](../docs/ui/icons.md). The originals in `UI/Icons/Vector/` stay out of Unreal.
@@ -147,6 +154,13 @@ To check: click a sound's play button in the Content Drawer. Each one should be 
 4. A model's front should face Unreal's **+Y**, the green arrow. The [studio layout](../docs/level/studio-layout.md#placement-table)'s numbers already allow for that. Nobody has checked it in Unreal yet, so [check it with the first two models](../docs/level/studio-blockout.md#session-13-door-window-closet-and-furniture) before placing the rest. Outside that table, turn a model whichever way looks right: sizes and pivots are what matter.
 
 To check: drag the model into `L_Studio` next to a placed **Player Start** and see that it sits on the floor (or hangs from its top, for the lamp and its cord) at a believable size.
+
+**Motions**
+
+1. Drag the `Curve_….csv` file into the matching Content folder.
+2. Next to **Import As**, choose **Float Curve**, then **Apply**. The files have no heading line on purpose: Unreal would read it as a keyframe.
+
+To check: double-click it. The graph should have the same shape as in [the picture](../docs/animation/motions.svg). What to do with it is in [Movement and animation](../docs/animation/README.md#put-a-motion-on-a-door-step-by-step).
 
 **The plant's droop (for feature 5).** The plant models store a droop weight in their vertex color's alpha: 0 where a leaf meets the stem, rising toward the tip. In the plant's leaf material, multiply **Vertex Color**'s A pin by itself, multiply that by a Scalar Parameter `DroopCm`, and plug it into the Z of **World Position Offset** as a negative number. Then `DroopCm` from 0 to 15 takes the leaves from perky to wilted, and the simulation's stress can drive it. If the leaves don't move, reimport the plant with **Vertex Color Import Option** set to **Replace**.
 

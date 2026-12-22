@@ -43,6 +43,7 @@ Content/
 | `SM_` | Static mesh | `SM_Pot_Fabric11L` |
 | `SK_` | Skeletal mesh | `SK_Player` |
 | `AM_` / `AS_` | Animation montage / sequence | `AM_WeighBag` |
+| `Curve_` | Curve: a [motion](../animation/README.md) a Timeline plays | `Curve_Phone_Buzz` |
 | `M_` / `MI_` | Material / material instance | `M_PlantLeaf`, `MI_PlantLeaf` |
 | `T_` | Texture, with a suffix for its kind: `_D` color, `_N` normal, `_ORM` packed masks. Interface pictures have no suffix: `T_Icon_` for icons, `T_Key_` for keys and buttons | `T_Leaf_N`, `T_Icon_Check` |
 | `NS_` | Niagara particle system | `NS_LampDust` |
