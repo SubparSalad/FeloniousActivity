@@ -19,6 +19,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <limits>
 #include <string>
 #include <utility>
 #include <vector>
@@ -619,11 +620,147 @@ SIM_TEST("buying a front and machines needs clean money in the bank, and the bui
 	EXPECT_TRUE(BuyMachines(Money, Setup(), Front, 1) == EResult::NotEnoughMoney, "machines cost clean money");
 	Money.Bank = Row.MachinePrice * 100;
 	EXPECT_TRUE(BuyMachines(Money, Setup(), Front, Row.MaxMachines - Row.StandardMachines + 1) == EResult::NoRoom, "the building fits only so many");
+	EXPECT_TRUE(BuyMachines(Money, Setup(), Front, std::numeric_limits<int>::max()) == EResult::NoRoom && Money.Fronts[0].Machines == Row.StandardMachines,
+		"two billion machines don't fit either, however the sum comes out");
 	EXPECT_TRUE(BuyMachines(Money, Setup(), Front, 0) == EResult::BadAmount, "zero machines is no purchase");
 	EXPECT_TRUE(SetOpenHours(Money, Setup(), Front, HoursPerWeek + 1) == EResult::BadAmount && SetOpenHours(Money, Setup(), Front, 0) == EResult::BadAmount,
 		"a week has 1 to 168 opening hours");
 	EXPECT_TRUE(RecordRealSales(Money, Setup(), 7, Dollars(10)) == EResult::NoSuchFront, "no front 7");
 	EXPECT_TRUE(BuySupplies(Money, Setup(), Front, Money.Bank + 1) == EResult::NotEnoughMoney, "supplies are paid from the bank");
+	Money.Bank = Row.MachinePrice;
+	EXPECT_TRUE(BuyMachines(Money, Setup(), Front, 1) == EResult::Done && Money.Bank == 0, "the last dollar buys a machine");
+	Money.Bank = Dollars(40);
+	EXPECT_TRUE(BuySupplies(Money, Setup(), Front, Dollars(40)) == EResult::Done && Money.Bank == 0, "or supplies");
+	Money.Bank = Dollars(40);
+	EXPECT_TRUE(PayFromBank(Money, Setup(), Dollars(40)) == EResult::Done && Money.Bank == 0, "or anything else");
+}
+
+SIM_TEST("a day or a payment that was already reported isn't held against the player a second time")
+{
+	const FLaws& Laws = Setup().Laws;
+	FMoney Money = NewPlayer();
+	FSignals Signals;
+	DepositCash(Money, Setup(), Laws.CashDepositReportLimit * 6 / 10, Signals);
+	DepositCash(Money, Setup(), Laws.CashDepositReportLimit * 6 / 10, Signals);
+	EXPECT_TRUE(Count(Signals, ESignal::LargeCashReport) == 1, "the day is reported");
+	Advance(Money, At(2, 9));
+	DepositCash(Money, Setup(), Laws.CashDepositReportLimit * 6 / 10, Signals);
+	EXPECT_TRUE(Count(Signals, ESignal::StructuringFlag) == 0, "so nothing from it counts as split the next day");
+
+	// Seller 0 is a real seller: only a number below 0 is nobody in particular.
+	const auto Pay = [&Money, &Signals](FCents Amount)
+	{
+		FCashPurchase Purchase;
+		Purchase.Amount = Amount;
+		Purchase.Seller = 0;
+		Purchase.bSellerReports = true;
+		PayCash(Money, Setup(), Purchase, Signals);
+	};
+	Pay(Laws.CashPurchaseReportLimit / 2);
+	Pay(Laws.CashPurchaseReportLimit - Laws.CashPurchaseReportLimit / 2);
+	EXPECT_TRUE(Count(Signals, ESignal::BigCashPurchase) == 0, "payments of exactly the limit aren't over it");
+	Pay(Dollars(1));
+	EXPECT_TRUE(Count(Signals, ESignal::BigCashPurchase) == 1, "a dollar more is");
+	Pay(Dollars(1));
+	EXPECT_TRUE(Count(Signals, ESignal::BigCashPurchase) == 1, "and the next dollar doesn't report the same payments again");
+}
+
+SIM_TEST("a new player's money starts on their first morning with the table's starting bank, and day 7 of a week that began on Monday is a Sunday")
+{
+	FSetup Rich = Setup();
+	Rich.Rules.StartingBank = Dollars(1234);
+	Rich.Rules.StartDayOfWeek = EWeekday::Monday;
+	Rich.Rules.BooksDay = EWeekday::Sunday;
+	Rich.Rules.BooksHour = 23;
+	const FMoney Money = NewMoney(Rich, At(1, 7));
+	EXPECT_TRUE(Money.Bank == Dollars(1234) && Money.Minute == At(1, 7), "the bank and the clock");
+	EXPECT_TRUE(WeekdayOf(Rich.Rules, 1) == EWeekday::Monday && WeekdayOf(Rich.Rules, 7) == EWeekday::Sunday && WeekdayOf(Rich.Rules, 8) == EWeekday::Monday,
+		"the week runs Monday to Sunday");
+	EXPECT_TRUE(Money.NextBooksMinute == At(7, 23), "so the first books close on day 7 at 11 p.m.");
+}
+
+SIM_TEST("the closed week's ledger says what each limit was and what's still owed, as the player saw it before closing")
+{
+	const FFrontType& Row = LaundromatRow();
+	int Front = -1;
+	FMoney Money = WithLaundromat(Front, Dollars(200));
+	RecordRealSales(Money, Setup(), Front, Row.WeeklyFixedCosts / 4);
+	BuySupplies(Money, Setup(), Front, Dollars(100));
+	const FFrontLimit Seen = FrontLimit(Money, Setup(), Front);
+	Advance(Money, Money.NextBooksMinute);
+	const FBooks& Books = Money.Fronts[0].LastWeek;
+	EXPECT_TRUE(Books.Capacity == Seen.Capacity && Books.SupplySupport == Seen.SupplySupport && Books.TrafficSupport == Seen.TrafficSupport
+		&& Books.Believable == Seen.Believable, "the same limits");
+	EXPECT_TRUE(Books.DebtAfter > 0 && Books.DebtAfter == Money.Fronts[0].Debt, "a bad week leaves a debt: " + Cash(Books.DebtAfter));
+	EXPECT_TRUE(Books.ClosedAt == Money.Minute, "and the hour it closed");
+}
+
+SIM_TEST("a year of daily business keeps only the records some rule still looks at, so a save doesn't grow for ever")
+{
+	const FFrontType& Row = LaundromatRow();
+	int Front = -1;
+	FMoney Money = WithLaundromat(Front, Dollars(10000));
+	FSignals Signals;
+	for (int Day = 10; Day <= 375; ++Day)
+	{
+		Advance(Money, At(Day, 12), Signals);
+		RecordRealSales(Money, Setup(), Front, Row.TypicalWeeklySales / 7);
+		DepositCash(Money, Setup(), Dollars(10), Signals);
+		FCashPurchase Dinner;
+		Dinner.Amount = Dollars(20);
+		Dinner.Seller = 5;
+		Dinner.bSellerReports = true;
+		Dinner.bVisible = true;
+		PayCash(Money, Setup(), Dinner, Signals);
+	}
+	const size_t WindowDays = static_cast<size_t>(Setup().Laws.StructuringWindowHours / 24);
+	EXPECT_TRUE(Money.Deposits.size() <= WindowDays + 1, "a deposit a day: " + std::to_string(Money.Deposits.size()) + " kept");
+	EXPECT_TRUE(Money.Payments.size() <= static_cast<size_t>(Setup().Laws.RelatedPaymentHours / 24) + 1, "a payment a day: " + std::to_string(Money.Payments.size()) + " kept");
+	EXPECT_TRUE(Money.Visible.size() <= 2 * (static_cast<size_t>(DaysPerMonth) + 1), "two things seen a day: " + std::to_string(Money.Visible.size()) + " kept");
+	EXPECT_TRUE(Money.Salary.size() <= static_cast<size_t>(DaysPerMonth / DaysPerWeek) + 1, "a pay a week: " + std::to_string(Money.Salary.size()) + " kept");
+}
+
+SIM_TEST("the setup check names every money number that is out of its range, and passes the real tables")
+{
+	EXPECT_TRUE(ValidateSetup(Setup()).empty(), "the real tables pass");
+	const auto Named = [](const char* Name, const auto& Break)
+	{
+		FSetup Broken = Setup();
+		Break(Broken);
+		const std::vector<std::string> Problems = ValidateSetup(Broken);
+		EXPECT_TRUE(std::any_of(Problems.begin(), Problems.end(), [Name](const std::string& Problem) { return Problem.find(Name) != std::string::npos; }),
+			std::string(Name) + " out of range is named");
+	};
+	constexpr FCents TooMuch = Dollars(100000001);
+	for (const FCents Money : { FCents(-1), TooMuch })
+	{
+		Named("StartingBankUSD", [Money](FSetup& Broken) { Broken.Rules.StartingBank = Money; });
+		Named("BaseCoverPerMonthUSD", [Money](FSetup& Broken) { Broken.Rules.BaseCoverPerMonth = Money; });
+		Named("CashDepositReport AmountUSD", [Money](FSetup& Broken) { Broken.Laws.CashDepositReportLimit = Money; });
+		Named("CashPurchaseReport AmountUSD", [Money](FSetup& Broken) { Broken.Laws.CashPurchaseReportLimit = Money; });
+		Named("PriceUSD", [Money](FSetup& Broken) { Broken.FrontTypes[0].Price = Money; });
+		Named("TypicalWeeklySalesUSD", [Money](FSetup& Broken) { Broken.FrontTypes[0].TypicalWeeklySales = Money; });
+		Named("MachinePriceUSD", [Money](FSetup& Broken) { Broken.FrontTypes[0].MachinePrice = Money; });
+		Named("WeeklyFixedCostsUSD", [Money](FSetup& Broken) { Broken.FrontTypes[0].WeeklyFixedCosts = Money; });
+	}
+	for (const int Hours : { -1, 24 * 400 })
+	{
+		Named("BooksHour", [Hours](FSetup& Broken) { Broken.Rules.BooksHour = Hours; });
+		Named("Structuring WindowHours", [Hours](FSetup& Broken) { Broken.Laws.StructuringWindowHours = Hours; });
+		Named("CashPurchaseReport WindowHours", [Hours](FSetup& Broken) { Broken.Laws.RelatedPaymentHours = Hours; });
+		Named("StandardOpenHoursPerWeek", [Hours](FSetup& Broken) { Broken.FrontTypes[0].StandardOpenHoursPerWeek = Hours; });
+	}
+	for (const float Percent : { -1.f, 1001.f, std::numeric_limits<float>::quiet_NaN() })
+	{
+		Named("CoverAmberPercent", [Percent](FSetup& Broken) { Broken.Rules.CoverAmberPercent = Percent; });
+		Named("IncomeTax Percent", [Percent](FSetup& Broken) { Broken.Laws.IncomeTaxPercent = Percent; });
+		Named("SupplyCostPercent", [Percent](FSetup& Broken) { Broken.FrontTypes[0].SupplyCostPercent = Percent; });
+		Named("UncountedTradePercent", [Percent](FSetup& Broken) { Broken.FrontTypes[0].UncountedTradePercent = Percent; });
+	}
+	Named("BooksHour", [](FSetup& Broken) { Broken.Rules.BooksHour = 24; });
+	Named("StandardMachines must", [](FSetup& Broken) { Broken.FrontTypes[0].StandardMachines = 0; });
+	Named("MaxMachines", [](FSetup& Broken) { Broken.FrontTypes[0].MaxMachines = Broken.FrontTypes[0].StandardMachines - 1; });
+	Named("at least one front type", [](FSetup& Broken) { Broken.FrontTypes.clear(); });
 }
 
 SIM_TEST("empty or nonsense money data can't crash the model, and the setup check names the mistakes")

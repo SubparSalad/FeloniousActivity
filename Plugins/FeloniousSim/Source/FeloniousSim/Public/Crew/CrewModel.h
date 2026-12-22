@@ -390,8 +390,8 @@ namespace CrewSim
 	// They start on the role's usual shift, Monday to Friday, at the wage they ask.
 	EResult Hire(FCrew& Crew, const FData& Data, int HireRow, std::uint8_t Players, std::uint32_t Post, int& OutWorker);
 
-	// Lets someone go. A severance of a week's pay, with nothing still owed, keeps
-	// anyone from leaving angry.
+	// Lets someone go. A severance of a full week's pay (TiredAfterShifts shifts,
+	// whatever their schedule), with nothing still owed, keeps anyone from leaving angry.
 	EResult Fire(FCrew& Crew, const FData& Data, int Worker, FCents Severance, FEvents& OutEvents);
 
 	// Makes someone the manager, from PromoteAtLevel up. They keep their practice if
