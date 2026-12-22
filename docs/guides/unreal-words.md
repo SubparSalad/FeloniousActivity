@@ -40,6 +40,11 @@ Every term the guides use, in plain words, grouped by where you'll meet it. Exam
 | **Directional Light** | The sun: light from one direction across the whole level |
 | **Point / Spot / Rect Light** | A bare bulb / a cone like a desk lamp / a flat panel |
 | **Lumen** | Unreal's realistic lighting, where light bounces off walls. On Linux it needs SM6 turned on |
+| **Lumens, lux** | How much light a lamp gives off, as on a bulb's box / how much light lands on a surface |
+| **EV100** | The number that sets exposure. One more makes the picture half as bright |
+| **Emissive** | A material that gives off its own light, like a lit screen or a lamp's panel |
+| **Bloom** | The soft haze around very bright things |
+| **Niagara** | Unreal's tool for particles: dust, drips, steam, smoke. Names start with `NS_` |
 | **Exposure** | How bright the camera makes the picture. *Auto exposure* adjusts it as you look around, like your eyes do |
 
 ## Blueprints

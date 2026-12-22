@@ -146,8 +146,8 @@ PR numbers say where the work landed.
 | The neighbor keeps a notebook and counts visitors | #165, #156 | Demo version 2 | Simulated and written: visitor heat (PR 8), Doreen's lines (PR 3 and PR 14) |
 | The new customer might not be a customer | #34 | Demo version 2 | Simulated: undercover sales add heat that fades over 30 days (PR 8) |
 | Clues add up and fade over time | #6 | Stage 2 | Simulated: heat is a list of marks that fade (PR 8) |
-| A detective takes it to a judge for a warrant | #31, #32 | Stage 2 | Designed: the law side's first build list has one AI detective and a warrant screen |
-| No wanted meter | #6 | Stage 2 | Designed: police act on a case file, never a hidden meter (the law side design's first pillar) |
+| A detective takes it to a judge for a warrant | #31, #32 | Stage 2 | Simulated: the case file model has a detective, three lines the evidence must cross, and a judge who signs or doesn't. The warrant screen is designed. |
+| No wanted meter | #6 | Stage 2 | Simulated: police act on evidence in the case file and never see the heat number |
 | Thirty seconds to hide | #273 | Demo version 2 | Simulated: the police knock is a heat response in `DT_HeatLevels` (PR 8). The hiding itself is designed. |
 | Booking, a night in a cell and bail | #160 | Stage 2 | Designed |
 | You see exactly what gave you away | #215, demo version 2's goal | Demo version 2 as the caught ending, stage 2 as the discovery screen | Simulated and written: the heat marks are the list (PR 8), and the caught ending names the cause (PR 14) |
@@ -159,7 +159,7 @@ PR numbers say where the work landed.
 | Name your product, customers ask for it | #229 | Demo version 1 | Written: order texts carry the product's name |
 | Dry and cure it well, it sells for more | #16, #17 | Stage 3 (demo version 4) | Simulated: drying, curing and a grade from Shake to Exotic (merged). Price by grade is designed. |
 | Orders by text, haggling | #22, #270 | Demo version 1 | Simulated (PR 11) |
-| Routines, budgets, long memories | #8, #21, #242 | Stage 3 (demo version 3) | Budgets simulated (PR 11). Routines and memory designed. |
+| Routines, budgets, long memories | #8, #21, #242 | Stage 3 (demo version 3) | Simulated: budgets (PR 11), and what each regular remembers, when they're home and where they go |
 | Credit, the ledger, the ledger as evidence | #24, #228 | Stage 3 (demo version 3) | Written: Lenny asks to pay on the 1st. The ledger is designed. |
 | Word of mouth | #21 | Stage 3 (demo version 3) | Designed |
 | Front business, car, local news, home base | #29, #50, #252 | Stage 3 | Designed |
@@ -300,7 +300,7 @@ Eight shots at 1920x1080, taken in the game with the HUD on, in this order. The 
 
 | # | Shot | All ages? | Ships in |
 | --- | --- | --- | --- |
-| 1 | **The knock.** The peephole view: a deputy in the hallway, hand raised. The thirty seconds on screen, if the HUD shows them. | Yes | Demo version 2 |
+| 1 | **The knock.** The peephole view: a deputy in the hallway, hand raised. No timer in the picture: the game has none unless you turn it on. | Yes | Demo version 2 |
 | 2 | **The scale.** A pinch of buds going onto the pan, the readout at 3.4 g of a 3.5 g order. | No, product in view | Demo version 1 |
 | 3 | **What gave you away.** The discovery screen after an arrest: each clue with who noticed it and the day. | Yes | Stage 2 |
 | 4 | **The street.** From the window, a patrol car slowing under a streetlight. | Yes | Demo version 2 |
@@ -313,23 +313,14 @@ Five are free of product, so you can mark them all as suitable for all ages, one
 
 ## Trailer beats
 
-One gameplay trailer of about 60 seconds, for the top of the page. It has to work in the first 10 seconds and with the sound off, so it starts at the most tense moment and uses four short captions in the game's own font.
+The full script, shot list and storyboard are on their own page: [Trailer script and shot list](trailer.md). The store page uses two of its three cuts:
 
-| Time | Picture | Caption |
+| Page | Cut | Needs |
 | --- | --- | --- |
-| 0:00 to 0:04 | Black. Three knocks. Cut to the peephole: a deputy. | *You have thirty seconds.* |
-| 0:04 to 0:12 | The scramble: lamp off, closet shut, fan off, bags out of sight. The HUD's time runs down. | |
-| 0:12 to 0:14 | The name, held for a moment | |
-| 0:14 to 0:32 | Two weeks earlier. One plant: water it, raise the lamp, trim the harvest, a pinch onto the scale, seal the bag, type a name for it. The phone buzzes, and the handover goes through the chain lock. Cash goes in the jar. | *Two weeks earlier.* |
-| 0:32 to 0:50 | The case builds. Smell under the door. The neighbor's door opens a crack. The power bill. A friend at the window: the patrol car is back. A new customer asks one question too many. Each moment adds a line to an evidence list in the corner of the screen. | *Every sale leaves evidence.* |
-| 0:50 to 0:57 | Back to the door. It opens. Booking, the cell door closing, then the discovery screen listing what gave you away. The player walks out into daylight. | *Getting caught isn't the end.* |
-| 0:57 to 1:00 | End card: the name and the tagline | |
+| Early page, one-room demo only | [B. The knock](trailer.md#cut-b-the-knock), 50 seconds | Demo version 2 and the room's art pass |
+| Early Access page | [C. Every sale leaves evidence](trailer.md#cut-c-every-sale-leaves-evidence), 60 seconds | Stages 2 and 3 |
 
-Notes:
-
-- The store version's end card has no "Wishlist now", because the page already has the button and the line goes out of date at launch. Cut a second version with it for social posts.
-- It needs footage from stage 2 (the discovery screen, booking and the cell) and stage 3 (the crew). For an early page, cut a demo trailer from the same plan: the knock, the scale, the phone, the chain lock, the smell, the patrol car and the caught ending's card.
-- Steam makes the thumbnail from a frame of the video. If you choose your own, use a frame without text.
+Both open on the knock with a picture that works muted, stay in the player's own eyes, and use only screens the game really has. Two beats from this page's first version are gone because the game has neither: the thirty seconds aren't a clock on screen (the knocks get louder and the door shakes harder, with a ring only for players who turn it on), and there's no evidence list in the corner. The clues appear where the player meets them, at the door, on the phone and out of the window.
 
 ## Content rules check
 
