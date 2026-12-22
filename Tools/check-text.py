@@ -55,6 +55,7 @@ NOT_SHOWN = {
 }
 # The dialogue tables have no structs yet (Data/Story/README.md lists their types).
 STORY_TEXT = {"Line", "Choice1", "Choice2", "Choice3", "DisplayName", "ContactName"}
+PHONE_TEXT = {"Line", "Choice1", "Choice2", "ShownAs"}
 
 STRUCT = re.compile(r"struct\s+(?:\w+_API\s+)?(F\w+)\s*:\s*public\s+FTableRowBase\s*\{(.*?)\n\};", re.S)
 FIELD = re.compile(r"^\s*(FText|FString)\s+(\w+)\s*(?:=[^;]*)?;", re.M)
@@ -101,7 +102,7 @@ def main():
     styles = defaultdict(lambda: {True: [], False: []})
     for path in sorted(DATA.rglob("*.csv")):
         table = path.relative_to(DATA).as_posix()
-        columns = STORY_TEXT if table.startswith("Story/") else shown
+        columns = STORY_TEXT if table.startswith("Story/") else PHONE_TEXT if table.startswith("Phone/") else shown
         with path.open(encoding="utf-8-sig", newline="") as f:
             for row in csv.DictReader(f):
                 key = next(iter(row.values()), "")

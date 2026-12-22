@@ -1217,6 +1217,216 @@ class TheRadio(Workshop):
         self.assert_says("Row Ad_Nowish, column Brand: ", "An ad is for a brand", count=1)
 
 
+class ThePhone(Workshop):
+    """How everybody writes, and when: the texts and voicemails between the scenes (docs/story/phone.md)."""
+
+    CONTACTS, ITEMS, LINES, RULES = (f"Phone/DT_Phone{name}.csv" for name in ("Contacts", "Items", "Lines", "Rules"))
+
+    def without(self, *starts):
+        for table in (self.ITEMS, self.LINES):
+            path = self.root / "Data" / table
+            path.write_text("".join(line for line in path.read_text(encoding="utf-8").splitlines(True) if not line.startswith(starts)),
+                            encoding="utf-8")
+
+    def test_everybody_writes_the_way_they_write(self):
+        for row, line, piece in (("Lenny_Cushion_01", "The cushion is back.", 'has to end in " - Lenny"'),
+                                 ("Pruitt_Pigeons_01", "PIGEONS. Many. -MGMT", "has small letters in it"),
+                                 ("Kai_Grape_01", "Yo. i just delivered a grape", "starts a sentence with Yo"),
+                                 ("Kai_Grape_01", "yo" + " yo" * 50, "the most for them (MostLetters)")):
+            with self.subTest(piece=piece):
+                self.set_cell(self.LINES, row, "Line", line)
+                self.assert_says(f"Row {row}, column Line: ", piece, f"DT_PhoneContacts, row {row.split('_')[0]}")
+
+    def test_a_name_keeps_its_capital(self):
+        self.set_cell(self.LINES, "Plumber_Sink_01", "Line", "Denise called. actual sink today")
+        self.assertEqual(self.run_check().returncode, 0)
+
+    def test_the_story_keeps_to_the_same_style(self):
+        self.set_cell("Story/DT_StoryScenes.csv", "Kai_Hello_02", "Line", "Why is a man named lenny telling everyone")
+        self.assert_says("Data/Story/DT_StoryScenes.csv", "Row Kai_Hello_02, column Line: ", "starts a sentence with Why", count=1)
+
+    def test_somebody_new_in_the_story_needs_a_style(self):
+        self.set_cell("Story/DT_StoryScenes.csv", "Kai_Hello_02", "Speaker", "Doreen")
+        self.assert_says("Data/Phone/DT_PhoneContacts.csv", "has no row Doreen", count=1)
+
+    def test_a_number_that_could_be_somebodys(self):
+        self.set_cell(self.CONTACTS, "Arlo", "ShownAs", "555-0274")
+        self.set_cell(self.CONTACTS, "Bettina", "ShownAs", "555-0104")
+        self.assert_says("Row Arlo, column ShownAs: ", "could be somebody's number", "Row Bettina, column ShownAs: ", "that's Mom's number", count=2)
+
+    def test_no_web_address(self):
+        self.set_cell(self.LINES, "Prizes_3_01", "Line", "Claim it at prizes.com before Friday.")
+        self.assert_says("Row Prizes_3_01, column Line: ", "has a web or mail address", count=1)
+
+    def test_a_stranger_is_an_adult(self):
+        self.set_cell(self.CONTACTS, "Arlo", "Age", "")
+        self.assert_says("Row Arlo, column Age: ", "A stranger is an adult", count=1)
+        self.set_cell(self.CONTACTS, "Arlo", "Age", "12")
+        self.assert_says("Row Arlo, column Age: ", "Put a whole number from 18", count=1)
+
+    def test_a_stranger_has_never_heard_of_you(self):
+        for line, name in (("Hello. Is that Lenny?", "Lenny"), ("Hello. Is that 4B?", "4B"), ("Hello, {PlayerName}.", "{PlayerName}")):
+            with self.subTest(name=name):
+                self.set_cell(self.LINES, "Dentist_Reminder_01", "Line", line)
+                self.assert_says("Row Dentist_Reminder_01, column Line: ", f"says {name}, and 555-0141 has never heard of the player", count=1)
+
+    def test_a_tip_is_only_sent_when_its_true(self):
+        for column, value in (("ReactsTo", "None"), ("Trigger", "None"), ("FreshDays", "0")):
+            self.set_cell(self.ITEMS, "Kai_Window", column, value)
+        self.set_cell(self.ITEMS, "Lenny_Smell", "Helps", "")
+        self.assert_says("Row Kai_Window, column ReactsTo: ", "only sent when it's true", "Row Lenny_Smell, column Helps: ", count=2)
+
+    def test_a_hint_about_a_smell_is_the_right_one(self):
+        self.set_cell("Economy/DT_Customers.csv", "Nadia", "PreferredScent", "FruityHerbal")
+        self.assert_says("Row Nadia_Pines, column Trigger: ", "PreferredScent is FruityHerbal", "has no hint about the smell Nadia likes", count=2)
+
+    def test_the_phone_leaves_the_storm_to_the_radio(self):
+        self.set_cell(self.ITEMS, "Kai_RainingOnMe", "Trigger", "Storm")
+        self.assert_says("Row Kai_RainingOnMe, column Trigger: ", "Storm is never on the phone", count=1)
+
+    def test_what_other_tables_promise_is_there(self):
+        self.without("QuietNumber_", "Kai_Offer")
+        self.assert_says("has nothing about StashRobbery", "one of its signs", "has nothing from Kai about another crew courting them", count=2)
+
+    def test_nobody_knows_before_it_happens(self):
+        self.set_cell(self.ITEMS, "Kai_Window", "WaitDays", "-1")
+        self.assert_says("Row Kai_Window, column WaitDays: ", "nobody can write about LightLeakHour before it happens", count=1)
+
+    def test_a_trigger_with_a_typo(self):
+        self.set_cell(self.ITEMS, "Kai_Window", "Trigger", "LightLeekHour")
+        self.assert_says("Row Kai_Window, column Trigger: ", "Did you mean LightLeakHour?", count=1)
+
+    def test_a_circle_would_never_start(self):
+        self.set_cell(self.ITEMS, "Prizes_1", "Follows", "Prizes_3")
+        self.assert_says("Row Prizes_1, column Follows: ", "goes round in a circle")
+
+    def test_it_doesnt_follow_what_may_never_come(self):
+        self.set_cell(self.ITEMS, "Kai_SeatFound", "Follows", "Kai_Window")
+        self.assert_says("Row Kai_SeatFound, column Follows: ", "is only sent if something happens", count=1)
+
+    def test_every_bubble_can_be_reached(self):
+        self.set_cell(self.LINES, "Kai_Grape_01", "Next", "")
+        self.assert_says("is never reached from Kai_Grape_01", count=1)
+        self.set_cell(self.LINES, "Kai_Grape_01", "Next", "Kai_Seat_01")
+        self.assert_says("leads to Kai_Seat_01, which belongs to Kai_Seat", "is never reached", count=2)
+
+    def test_a_message_with_no_words(self):
+        path = self.root / "Data" / self.LINES
+        path.write_text("".join(line for line in path.read_text(encoding="utf-8").splitlines(True) if not line.startswith("Prizes_3_")), encoding="utf-8")
+        self.assert_says("Row Prizes_3: ", "has no words", count=1)
+
+    def test_nobody_sends_more_in_a_row_than_they_do(self):
+        self.set_cell(self.CONTACTS, "Kai", "MostInARow", "1")
+        self.assert_says("Row Kai_Grape_02: ", "is number 2 in a row, and Kai sends 1 at most")
+
+    def test_a_voicemail_has_no_buttons_and_a_button_is_short(self):
+        self.set_cell(self.LINES, "Mom_Scissors_03", "Choice1", "Call back")
+        self.set_cell(self.LINES, "Kai_Grape_02", "Choice1", "Who on earth would order just the one grape?")
+        self.assert_says("Row Mom_Scissors_03, column Choice1: ", "nobody can answer a voicemail", "Row Kai_Grape_02, column Choice1: ", "40 fit on a button", count=2)
+
+    def test_the_wrong_sort_of_sender(self):
+        self.set_cell(self.ITEMS, "Arlo_Ladder", "Kind", "Tip")
+        self.assert_says("Row Arlo_Ladder, column Kind: ", "Arlo is a Stranger", "They can send WrongNumber")
+
+    def test_an_ad_never_rings_like_an_order(self):
+        self.set_cell(self.RULES, "Spam", "Buzz", "Full")
+        self.set_cell(self.RULES, "Warning", "bCounts", "True")
+        self.assert_says("Row Spam, column Buzz: ", "a full buzz means somebody needs an answer", "Row Warning, column bCounts: ", "nothing may crowd out a warning", count=2)
+
+    def test_every_kind_has_its_limits(self):
+        self.replace(self.RULES, "\nSpam,", "\nSpan,")
+        self.assert_says("has no row Spam", "Row Span: isn't a kind of message", count=2)
+
+    def test_a_brand_and_a_character_have_one_name(self):
+        self.set_cell(self.CONTACTS, "TillFriday", "ShownAs", "Till Monday")
+        self.set_cell(self.CONTACTS, "Nadia", "ShownAs", "Nadia")
+        self.assert_says("the brand is called Till Friday", "DT_Characters calls that contact N.", count=2)
+
+    def test_the_phone_only_has_orders_before_version_three(self):
+        self.set_cell(self.ITEMS, "Kai_Grape", "Version", "2")
+        self.assert_says("Row Kai_Grape, column Version: ", "until version 3 the phone only has orders on it", count=1)
+
+    def test_a_cell_the_game_would_fill_with_nothing(self):
+        self.set_cell(self.LINES, "Unknown_Warning_01", "Line", "{Custommer} was at your door again")
+        self.assert_says("Row Unknown_Warning_01, column Line: ", "{Custommer} is not in Tokens.csv", "Did you mean Customer?", count=1)
+
+
+class APhone(unittest.TestCase):
+    """Tools/phone.py plays the phone of a whole demo. The limits have to hold in every game, and nothing may be lost for good."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.phone = importlib.import_module("phone")
+        check_data.check_cells(check_data.read_tables())
+        cls.items = cls.phone.rows_of(check_data.PHONE_ITEMS)
+        cls.rules = cls.phone.rows_of(check_data.PHONE_RULES)
+        cls.games = [cls.phone.play(seed) for seed in range(300)]
+
+    def test_a_day_never_fills_up(self):
+        most, scenes = int(self.rules["AnyExtra"]["MostPerDay"]), self.phone.story_days()
+        for game in self.games:
+            last = {}
+            for day, names in game.items():
+                self.assertLessEqual(len(names), most)
+                kinds = [self.items[name]["Kind"] for name in names]
+                for name, kind in zip(names, kinds):
+                    contact = self.items[name]["Contact"]
+                    self.assertLessEqual(kinds.count(kind), int(self.rules[kind]["MostPerDay"]))
+                    self.assertGreaterEqual(day, int(self.rules[kind]["FromDay"]))
+                    self.assertGreater(day - last.get(kind, -99), int(self.rules[kind]["DaysBetween"]))
+                    if kind != "Tip":
+                        self.assertGreater(day - last.get(contact, -99), int(self.rules["SameContact"]["DaysBetween"]))
+                        self.assertNotIn(contact, scenes.get(day, {}))
+                    last[contact] = last[kind] = day
+
+    def test_the_first_day_belongs_to_the_story(self):
+        self.assertEqual({tuple(game[1]) for game in self.games}, {()})
+
+    def test_every_everyday_message_turns_up_in_some_game(self):
+        seen = {name for game in self.games for names in game.values() for name in names}
+        everyday = {name for name, item in self.items.items() if item["Version"] != "0" and item["OnlyIf"] == "None" and item["ReactsTo"] in ("None", "Likes")}
+        self.assertEqual(everyday - seen, set())
+
+    def test_a_story_is_told_in_order_and_once(self):
+        for game in self.games:
+            order = [name for names in game.values() for name in names]
+            self.assertEqual(len(order), len(set(order)))
+            for place, name in enumerate(order):
+                first = self.items[name]["Follows"]
+                if first != "None":
+                    self.assertIn(first, order[:place])
+
+    def test_desmond_nearly_always_writes(self):
+        found = sum("Desmond_Himself" in names for game in self.games for names in game.values())
+        self.assertGreater(found, 0.9 * len(self.games))
+
+    def test_somebody_who_can_help_writes_that_day(self):
+        for trigger, name in (("SmellLeak", "Lenny_Smell"), ("LightLeakHour", "Kai_Window"), ("NoiseHour", "Pruitt_Hum")):
+            with self.subTest(trigger=trigger):
+                late = [game for game in (self.phone.play(seed, {("HeatEvent", trigger): 6}) for seed in range(50)) if name not in game[6] + game[7]]
+                self.assertEqual(late, [])
+
+    def test_a_warning_gets_through_a_full_day(self):
+        self.items["Unknown_Notice"]["Version"] = "6"
+        try:
+            day = self.phone.play(1, {("RivalStep", "Notice"): 8})[8]
+        finally:
+            self.items["Unknown_Notice"]["Version"] = "0"
+        self.assertEqual(day[0], "Unknown_Notice")
+        self.assertEqual(len(day), 1 + int(self.rules["AnyExtra"]["MostPerDay"]))
+
+    def ask(self, *words):
+        return subprocess.run([sys.executable, str(TOOLS / "phone.py"), *words], capture_output=True, text=True)
+
+    def test_the_tool_prints_what_you_ask_for(self):
+        for words, code, piece in (([], 0, "Day 14"), (["7"], 0, "> Plumber: "), (["Kai"], 0, "i just delivered a grape"), (["smellleak"], 0, "two floors down"),
+                                   (["N."], 0, "in the pines"), (["list"], 0, "Desmond"), (["Kia"], 2, "Nobody is called Kia"), (["Kai", "Lenny"], 2, "one thing at a time")):
+            with self.subTest(words=words):
+                result = self.ask(*words)
+                self.assertEqual((result.returncode, result.stderr), (code, ""), result.stdout)
+                self.assertIn(piece, result.stdout)
+
+
 class ABulletin(unittest.TestCase):
     """Tools/radio.py prints what the two stations would say."""
 
