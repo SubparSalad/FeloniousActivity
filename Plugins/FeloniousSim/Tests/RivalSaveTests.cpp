@@ -164,3 +164,16 @@ SIM_TEST("rival save: a crew with broken numbers is refused, and what was loaded
 	Refused("a day before the first", [](FRivals& Rivals) { Rivals.DecidedDay = -1; });
 	Refused("a clock from before the game", [](FRivals& Rivals) { Rivals.Minute = -1; });
 }
+
+SIM_TEST("rival save: a damaged clock that is years ahead doesn't make the crew play all those years at once")
+{
+	const FData& Data = Play::Tables();
+	FRivals Rivals = NewRivals(Data, 23, 420);
+	Rivals.Minute = 2147483646;
+	FRivals Loaded;
+	EXPECT_TRUE(Play::Reload(Rivals, Loaded), "it loads: every number in it could be true");
+	const int Before = Loaded.DaysOnStep;
+	FEvents Events;
+	AdvanceTo(Loaded, Data, FAround(), Loaded.Minute + 60, Events);
+	EXPECT_TRUE(Loaded.DaysOnStep - Before <= 2 && Loaded.DecidedDay >= HeatSim::DayOf(Loaded.Minute) - 1, "the crew carries on from today");
+}
