@@ -5,6 +5,7 @@ import { aboutPage } from './about.js';
 import { bag } from './art.js';
 import { copyText, moveSlider, setHtml, showQuestion, slider } from './dom.js';
 import { ABOUT, ROWS, TABS } from './settings.js';
+import { openWalk } from './walk.js';
 import { escapeHtml, gramsText, reasonText, startOverText } from './words.js';
 
 function make(className, html) {
@@ -268,13 +269,42 @@ export function createSettingsScreen(game) {
 // person playing copies it out themselves.
 export function createPlaytest(game) {
   const root = make('screen playtest', `<div class="screen-head"><h2>Playtest report</h2><button class="btn quiet" data-act="back">Done</button></div>
-    <div class="screen-body"><p class="dim small">Made from the logs of your latest sittings. It stays on this device unless you copy it out.</p>
+    <div class="screen-body"><div class="card runs"><h3>Step through a run</h3><p class="dim small">Every moment in order: what happened, the plant, the cash, and where you were stuck.</p>
+        <label class="run-choice"><span class="dim small">Which one</span><select data-at="run"></select></label>
+        <div class="run-buttons"><button class="btn primary" data-act="walk">Step through it</button><button class="btn" data-act="log">Copy the log</button></div></div>
+      <h3>All runs together</h3><p class="dim small">Everything here is made on this device from the logs of your runs. It stays here unless you copy it out.</p>
       <pre class="report small" data-at="report">Working it out…</pre></div>
-    <div class="screen-foot"><button class="btn" data-act="save">Copy the save</button><button class="btn primary" data-act="copy">Copy the report</button></div>`);
+    <div class="screen-foot"><button class="btn" data-act="save">Copy the save</button><button class="btn" data-act="copy">Copy the report</button></div><div class="walk-host" data-at="walk"></div>`);
   const at = (name) => root.querySelector(`[data-at="${name}"]`);
   let ui = null;
+  let runs = []; // newest first
+  const chosen = () => runs.find((run) => run.id === at('run').value);
+  function runName({ started, realMinutes, numbers }) {
+    const when = new Date(started).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+    return `${when}, ${Math.max(1, Math.round(realMinutes))} min${numbers ? ', sliders' : ''}`;
+  }
+  function stopWalking() {
+    root.classList.remove('walking');
+    at('walk').replaceChildren();
+  }
+  async function walk(button) {
+    const words = button.textContent;
+    button.textContent = 'Working it out…';
+    button.disabled = true;
+    try {
+      const steps = await ui.core.steps(chosen().id);
+      root.classList.add('walking');
+      openWalk(at('walk'), steps, stopWalking);
+    } catch (error) {
+      at('report').textContent = 'This run could not be played again.';
+    }
+    button.textContent = words;
+    button.disabled = false;
+  }
   wire(root, {
     back: () => game.back(),
+    walk,
+    log: (button) => copyText(ui.core.exportLog(chosen().id), button, at('report')),
     copy: (button) => copyText(at('report').textContent, button, at('report')),
     save: (button) => copyText(ui.core.exportSave(), button, at('report')),
   });
@@ -284,6 +314,9 @@ export function createPlaytest(game) {
     pauses: true,
     async opened(next) {
       ui = next;
+      stopWalking();
+      runs = ui.core.logs().filter((run) => run.text).reverse();
+      at('run').replaceChildren(...runs.map((run) => new Option(runName(run), run.id)));
       at('report').textContent = 'Working it out…';
       try {
         at('report').textContent = (await ui.core.report(ui.core.logs().map((l) => l.id))) || 'Nothing to report yet.';

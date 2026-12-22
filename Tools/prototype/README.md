@@ -34,7 +34,7 @@ For a question about odds, such as "how often does a careless player make rent?"
 
 ## Let somebody else play
 
-Each sitting writes the same [session log](../../docs/playtest/session-log.md) the game will write from build week 9 on. **Pause, Playtest report** turns it into the page of facts that `bash Tools/replay-session.sh` makes from a real playtest, ready to copy: how long each first step took, how the plant was kept, the bags, the haggling and the time with nothing in it. It holds no names and nothing anybody typed, and it stays on that phone until somebody copies it. The [playtest kit](../../docs/playtest/README.md) has the words to say and what to look for.
+Each sitting writes the same [session log](../../docs/playtest/session-log.md) the game will write from build week 9 on. **Pause, Playtest report** turns it into the page of facts that `bash Tools/replay-session.sh` makes from a real playtest, ready to copy: how long each first step took, how the plant was kept, the bags, the haggling and the time with nothing in it. **Step through it**, on the same screen, goes through a run [one moment at a time](../../docs/playtest/step-through.md), and **Copy the log** takes a run to the PC. The log holds no names and nothing anybody typed, and it stays on that phone until somebody copies it. The [playtest kit](../../docs/playtest/README.md) has the words to say and what to look for.
 
 ## How it differs from the planned 3D game
 
@@ -72,6 +72,6 @@ A few numbers have no column in the game's tables yet, such as how fast the can 
 2. **The session logs tell the truth.** Each sitting is played again from its log alone, by the same replay a real playtest uses, and has to end with the same plant, trays, bags, money and rent.
 3. **The moments a normal week skips go as the design says:** staying up until 2, losing the flat, a dead plant, light and heavy bags, a customer nobody answered, two at the door at once, and saves opened halfway through a sale.
 4. **A new page keeps your run.** [Games saved by earlier pages](build/old-saves/README.md) open in this one and play on.
-5. **The page's playtest report and the PC's are the same text.**
+5. **The page's playtest report and the PC's are the same text,** and so are the steps that [the page that walks through a run](../../docs/playtest/step-through.md) shows. That page's words are checked on every run the robot played.
 
 What no test can say is whether it's fun. That part is yours.

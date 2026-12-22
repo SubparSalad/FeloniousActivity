@@ -243,6 +243,8 @@ core.log()                       // this sitting's session log
 core.logs()                      // every sitting kept on this device: { id, tester, started, day, realMinutes, text },
                                  // and { numbers } where its run changed some
 core.report(ids)                 // a promise of the replay report's text, for these ids or for all of them
+core.steps(id)                   // a promise of one sitting as steps, for openWalk() in walk.js (Tools/playtest/walk)
+core.exportLog(id)               // one sitting's log for Tools/replay-session.sh, under the numbers it changed
 core.exportSave()                // the save as text, to move a game by hand
 core.importSave(text)            // a reply
 core.sliders                     // the numbers a run can change: { name, title, means, table, row, column, stops, game, text(value) }
@@ -263,4 +265,4 @@ Every reply from `core.js` also carries `changed`, the names of the view's parts
 The numbers stay with the run:
 
 - **The save** ends in them after a dot: `<save>.Rent=200,DayLength=20`. A run by the game's own numbers has no dot, and saves from before there were sliders still open.
-- **Each sitting in `core.logs()`** has them under `numbers`, because a log only replays the same by the same tables. The report plays such runs apart from the others and says above them what was changed.
+- **Each sitting in `core.logs()`** has them under `numbers`, because a log only replays the same by the same tables. The report plays such runs apart from the others and says above them what was changed. `core.exportLog(id)` puts them in a line above the log, such as `# numbers Rent=200`, and `Tools/replay-session.sh` plays the log by them.

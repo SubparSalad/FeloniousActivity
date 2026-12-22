@@ -390,6 +390,27 @@ namespace
 
 	// ---- Walking through one sitting
 
+	// What a run from the browser prototype changed, in words: the lines under "# numbers" that core.js puts above its log.
+	std::vector<std::string> NumbersOf(const std::string& Text)
+	{
+		std::vector<std::string> Numbers;
+		std::istringstream Lines(Text);
+		std::string Line;
+		if (!std::getline(Lines, Line) || Line.compare(0, 10, "# numbers ") != 0)
+		{
+			return Numbers;
+		}
+		while (std::getline(Lines, Line) && Line.compare(0, 2, "# ") == 0)
+		{
+			if (Line.back() == '\r')
+			{
+				Line.pop_back();
+			}
+			Numbers.push_back(Line.substr(2));
+		}
+		return Numbers;
+	}
+
 	// The sitting as steps, for the page in Tools/playtest/walk/. False if there is nothing to walk through.
 	bool WriteSteps(const std::string& Text, const SimTest::FCsvTable& Targets, const SimTest::FCsvTable& MarkRows, std::string& Out)
 	{
@@ -407,7 +428,7 @@ namespace
 		{
 			Marks.push_back({ Row[0], FromStopwatch(Row[1]), FromStopwatch(Row[2]) });
 		}
-		Out = Walk::StepsOf(Log, Played, Recorder, Firsts, Marks, Tables, Root());
+		Out = Walk::StepsOf(Log, Played, Recorder, Firsts, Marks, NumbersOf(Text), Tables, Root());
 		return Played.bPlayed;
 	}
 

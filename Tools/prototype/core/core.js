@@ -294,6 +294,19 @@ export async function loadCore({ engine: wanted = '' } = {}) {
       }
       return parts.join('\n\n');
     },
+    // One sitting's log, as Tools/replay-session.sh takes it on a PC. A log only plays the same by the
+    // same tables, so a run that changed numbers has them above it: for the script, then in words.
+    exportLog(id) {
+      const { text = '', numbers: changes = {} } = this.logs().find((entry) => entry.id === id) ?? {};
+      if (!text || Object.keys(changes).length === 0) return text;
+      const given = Object.entries(changes).map(([name, value]) => `${name}=${value}`).join(' ');
+      return `# numbers ${given}\n${numbersText(changes).replace(/^/gm, '# ')}\n${text}`;
+    },
+    // The same sitting step by step, for the page that walks through it (Tools/playtest/walk/walk.js).
+    async steps(id) {
+      const entry = this.logs().find((one) => one.id === id && one.text);
+      return entry ? JSON.parse(await replay(['--steps'], [{ ...entry, text: this.exportLog(id), file: '/sitting.log' }])) : null;
+    },
     exportSave: () => numbers.join(ask('save').save, playing),
     importSave: (text) => open(String(text).trim()),
 

@@ -339,7 +339,7 @@ namespace Walk
 
 	// The whole sitting. Root is the folder that holds Data/.
 	inline std::string StepsOf(const SessionSim::FLog& Log, const FReplay& Replay, const FRecorder& Recorder, const std::vector<FFirst>& Firsts,
-		const std::vector<FMark>& Marks, const FTables& Tables, const std::string& Root)
+		const std::vector<FMark>& Marks, const std::vector<std::string>& Numbers, const FTables& Tables, const std::string& Root)
 	{
 		const auto List = [](FJson& Json, const char* Key, const std::vector<std::string>& Texts)
 		{
@@ -356,6 +356,7 @@ namespace Walk
 		Json.Int("lines", Replay.LinesPlayed).Int("differences", Replay.DifferenceCount);
 		List(Json, "differs", Replay.Differences);
 		List(Json, "problems", Replay.Problems);
+		List(Json, "numbers", Numbers); // what the run changed, in words
 
 		Json.Object("names");
 		WriteNames(Json, "people", Root + "/Data/Economy/DT_Customers.csv", "DisplayName");
