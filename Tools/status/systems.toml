@@ -465,6 +465,17 @@ tests = ["RecipeLearningTests.cpp"]
 content = ["Data/Story/DT_StoryScenes.csv"]
 
 [[system]]
+name = "The recipe notebook"
+about = "A page for every recipe: how often, your best and your usual. Do one well a few times and you can repeat it from your notes."
+stage = "3"
+version = 4
+design = ["Plugins/FeloniousSim/README.md#how-the-notebook-works-in-short", "private:crafting"]
+numbers = ["Data/Crafting/DT_CraftRules.csv"]
+code = ["Crafting"]
+tests = ["RecipeNotebookTests.cpp"]
+content = ["Data/Story/DT_Barks.csv"]
+
+[[system]]
 name = "Gear that breaks and home repairs"
 about = "Scissors get sticky, scales drift, fans quit and timers stick. Clean it, calibrate it, buy new, fix it with pawn-shop parts, or build your own and hope it holds."
 stage = "3"

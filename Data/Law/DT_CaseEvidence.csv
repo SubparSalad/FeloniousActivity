@@ -14,6 +14,7 @@ GrowSeized,Stage2,Plants seized,Physical,Street,40,40,0,0,0,False,False,False,Fa
 PackagingSeized,Stage2,Scales and bags seized,Physical,Street,15,15,0,0,0,False,False,False,False,True,"Found in a search: the sign of selling, not just using."
 CashSeized,Stage2,Cash seized,Physical,Street,5,5,0,0,0,False,False,False,True,True,"Found in a search. Seized whatever the court decides; a lawyer fights a seizure separately (#38)."
 PhoneSeized,Stage2,Phone seized,Digital,Street,15,15,0,3,0,False,False,False,False,True,"Found in a search. Contacts and texts come back from the lab after LabDays."
+NotebookSeized,Stage3,Notebook seized,Physical,Street,15,15,0,0,0,False,False,False,False,True,"Found in a search, once it says anything about product: how often you made each recipe, in your own handwriting (C11, #228). Police keep it, so the notes are gone."
 LargeCashReport,Stage3,A large cash report,Financial,Money,0,12,90,0,1,False,True,False,False,False,"A big cash deposit. Sits in a database until a detective searches it for a named suspect."
 StructuringFlag,Stage3,Structured deposits,Financial,Money,0,30,180,0,1,False,False,True,False,False,"Repeated deposits kept under the reporting line. Opens a financial case on its own."
 BigCashPurchase,Stage3,A big purchase paid in cash,Financial,Money,0,18,180,0,1,False,False,False,True,False,"Ties a car, jewelry or a lease to the player and marks it for seizure (#38)."

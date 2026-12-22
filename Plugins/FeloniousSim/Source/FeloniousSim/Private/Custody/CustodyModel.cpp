@@ -1010,7 +1010,8 @@ namespace CustodySim
 			float Most = 0.f;
 			for (int Kind = 0; Kind < EvidenceCount; ++Kind)
 			{
-				const bool bFound = Kind >= static_cast<int>(EEvidence::ProductSeized) && Kind <= static_cast<int>(EEvidence::PhoneSeized);
+				const bool bFound = (Kind >= static_cast<int>(EEvidence::ProductSeized) && Kind <= static_cast<int>(EEvidence::PhoneSeized))
+					|| Kind == static_cast<int>(EEvidence::NotebookSeized);
 				const bool bWorkable = Data.Spots[Kind].bActive && Data.Spots[Kind].Appointments > 0;
 				if (!bFound && bWorkable && Court.Split.ByKind[Kind] > Most)
 				{

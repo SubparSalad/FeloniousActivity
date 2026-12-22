@@ -141,7 +141,7 @@ namespace
 			}
 			for (const auto& [Kind, Strength] : Evidence)
 			{
-				AddItem(Kind, Strength, Kind >= EEvidence::ProductSeized && Kind <= EEvidence::PhoneSeized ? Search : 0);
+				AddItem(Kind, Strength, (Kind >= EEvidence::ProductSeized && Kind <= EEvidence::PhoneSeized) || Kind == EEvidence::NotebookSeized ? Search : 0);
 			}
 			return Number;
 		}

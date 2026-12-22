@@ -375,6 +375,26 @@ struct FELONIOUSACTIVITY_API FCraftRulesRow : public FTableRowBase
 	/** From this level, readouts mark the perfect band too. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Skill")
 	float RevealPerfectLevel = 6.f;
+
+	/** Demo version the recipe notebook arrives in. Before it nothing is written down or repeated. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Notebook")
+	float NotebookVersion = 4.f;
+
+	/** The usual result is the average of about this many of the latest ones made by hand. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Notebook")
+	float NotebookUsualOver = 10.f;
+
+	/** A craft by hand that comes out this well or better, from 0 to 1, counts toward mastering its recipe. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Notebook")
+	float NotebookGoodFinish = 0.8f;
+
+	/** After a first good one, in-game minutes of good crafts by hand that master a recipe, at its own WorkMinutes: 45 makes it two plants trimmed or six bags. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Notebook")
+	float NotebookMasterMinutes = 45.f;
+
+	/** How far below the usual result a repeat from the notes comes out, on the same scale from 0 to 1. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Notebook")
+	float NotebookLoss = 0.05f;
 };
 
 /** One row of DT_StashRules: how much room things take up in a hiding spot you built, and how long the work looks new. The spot itself is its row in DT_Equipment. The tested rules that read both are in Storage/StashModel.h. */
