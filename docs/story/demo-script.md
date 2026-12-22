@@ -2734,7 +2734,7 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 
 *v2 · a thought, shown as a subtitle · on `Heat.Raid.Started`*
 
-> *Heat has reached Raided: the warning ending (#274), with no thirty seconds this time. Heavy knocks, several voices, radios in the hallway. Kept at news level: no tactics, no procedure.*
+> *Heat has reached Raided: the warning ending (#274), with no thirty seconds this time. Heavy knocks, several voices, radios in the hallway. Kept at news level: no tactics, no procedure. It's evening, and only the demo's: stage 2's search is Raid\_Morning in DT\_CaughtScenes.*
 
 **Ash:** That isn't a knock. That's a lot of knocks.
 
