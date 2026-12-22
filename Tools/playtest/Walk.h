@@ -350,7 +350,7 @@ namespace Walk
 
 	// The whole sitting. Root is the folder that holds Data/.
 	inline std::string StepsOf(const SessionSim::FLog& Log, const FReplay& Replay, const FRecorder& Recorder, const std::vector<FFirst>& Firsts,
-		const std::vector<FMark>& Marks, const std::string& Root)
+		const std::vector<FMark>& Marks, const FTables& Tables, const std::string& Root)
 	{
 		const auto List = [](FJson& Json, const char* Key, const std::vector<std::string>& Texts)
 		{
@@ -373,6 +373,14 @@ namespace Walk
 		WriteNames(Json, "packages", Root + "/Data/Economy/DT_PackageSizes.csv", "DisplayName");
 		WriteNames(Json, "strains", Root + "/Data/Growing/DT_PlantStrains.csv", "DisplayName");
 		WriteNames(Json, "bills", Root + "/Data/Economy/DT_Bills.csv", "DisplayName");
+		Json.Close();
+
+		// The bag sizes by weight, written as a log writes a bag's target.
+		Json.Object("sizes");
+		for (const EconomySim::FPackageSize& Size : Tables.Selling.Setup.PackageSizes)
+		{
+			Json.Str(SessionSim::RealToText(Size.Grams).c_str(), Size.Name);
+		}
 		Json.Close();
 
 		Json.Array("firsts");
