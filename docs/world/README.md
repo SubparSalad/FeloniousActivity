@@ -135,9 +135,9 @@ Each property differs in things you can feel, and all of them are columns in the
 
 ### The fronts
 
-Bright Side Laundry is the `Laundromat` in [DT_FrontTypes](../../Data/Money/DT_FrontTypes.csv), the front the money-washing code is tested on. Its door hours, 7 am to 9 pm every day, come to the 98 hours a week that table counts on.
+Bright Side Laundry is the `Laundromat` in [DT_FrontTypes](../../Data/Money/DT_FrontTypes.csv), the front the money-washing code is tested on. Its door hours, 7 am to 9 pm every day, come to the 98 hours a week that table counts on. What it's like to own is in [Running a front business](../fronts.md).
 
-Seven more fronts are placed for Update 2, all in the front types the economy design lists. They need rows in `DT_FrontTypes` before then. The data check prints that list as a reminder, not an error. Two are shops you'll already know by then: the grocery and the bar.
+Seven more fronts are placed for Update 2, all in the front types the economy design lists. Their first numbers wait in [DT_FrontPlans](../../Data/Fronts/DT_FrontPlans.csv), and move to `DT_FrontTypes` when they're built. Two are shops you'll already know by then: the grocery and the bar.
 
 ## Police, court and prison
 

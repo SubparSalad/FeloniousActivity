@@ -97,6 +97,7 @@ More groups of tables join this folder from other parts of the work:
 - **Characters:** `Character/` holds the character creator's tables (looks, parts, colors, pronouns, voices and sliders, first used in demo versions 5 and 6), with its own notes in `Character/README.md`. Its `DT_CreatorRules` has one row per preset in `DT_GameRules`, with the same row names.
 - **Rivals:** `Rivals/` holds the rival crews, their moves and deals, and the rules for who holds a block (stage 3 and later), with every column explained in [Rivals/README.md](Rivals/README.md) and the design in [docs/rivals.md](../docs/rivals.md). Only the tools read them so far.
 - **Products:** `Products/` holds the invented product line (Update 1 and later): what each product is, who buys it and what it does to them, and how the lab makes it, with every column explained in [Products/README.md](Products/README.md) and the design in [docs/products.md](../docs/products.md). Only the tools read them so far.
+- **Fronts:** `Fronts/` holds the day-to-day of a front business (stage 3 and later): customers by the hour, chores, what breaks, the regulars, the news, the investigator's visit, and first numbers for the fronts of Update 2. Every column is explained in [Fronts/README.md](Fronts/README.md) and the design is in [docs/fronts.md](../docs/fronts.md). What a front sells and costs stays in `Money/DT_FrontTypes.csv`. Only the tools read them so far.
 
 ## Demo versions
 
