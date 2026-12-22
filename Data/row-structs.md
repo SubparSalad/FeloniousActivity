@@ -3453,6 +3453,10 @@ struct FELONIOUSACTIVITY_API FSoundscapeRow : public FTableRowBase
 
 `DT_RadioItems` and `DT_RadioLines` belong to demo version 5's radio, so they have no Unreal row structs yet and version one doesn't import them. Until then every column is explained in [`Radio/README.md`](Radio/README.md), and `Tools/check-data.py` holds their types and limits. The demo's radio lines are in `DT_Barks`, which already has its struct.
 
+## Phone rows: not yet
+
+`DT_PhoneContacts`, `DT_PhoneItems`, `DT_PhoneLines` and `DT_PhoneRules` start with demo version 3, so they have no Unreal row structs yet and version one doesn't import them. Until then every column is explained in [`Phone/README.md`](Phone/README.md), and `Tools/check-data.py` holds their types and limits. Players read `ShownAs`, `Line`, `Choice1` and `Choice2`, so make those `FText`. Orders and the story's texts are in `DT_Barks` and `DT_StoryScenes`.
+
 ## Money rows: not yet
 
 `DT_MoneyRules`, `DT_MoneyLaws` and `DT_FrontTypes` belong to the stage 3 slice, so they have no Unreal row structs yet and version one doesn't import them. Until then the column reference is the model that reads them: `FRules`, `FLaws` and `FFrontType` in [`Plugins/FeloniousSim/Source/FeloniousSim/Public/Laundering/LaunderingModel.h`](../Plugins/FeloniousSim/Source/FeloniousSim/Public/Laundering/LaunderingModel.h), with a one-line comment on every field, and the column lists in `Tools/check-data.py`. The row structs join the plugin, next to that model, when the slice's front business is built. The one column version one does see is `MoneyRules` in `DT_GameRules` (`None` in both demo presets), which is already in `FGameRulesRow`.

@@ -23,10 +23,10 @@ class StoryWorkshop(Workshop):
 
     def setUp(self):
         super().setUp()
-        for module in ("radio.py", "caught_story.py"):
+        for module in ("radio.py", "phone.py", "caught_story.py"):
             shutil.copy(REPO / "Tools" / module, self.root / "Tools")
         (self.root / "docs/story").mkdir()
-        for script in ("demo-script.md", "radio-script.md", "caught-script.md"):
+        for script in ("demo-script.md", "radio-script.md", "phone-script.md", "caught-script.md"):
             shutil.copy(REPO / "docs/story" / script, self.root / "docs/story")
 
 

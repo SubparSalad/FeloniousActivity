@@ -8,6 +8,7 @@ tables. This script reads them through the one schema for every table
   docs/story/demo-script.md   the whole script, readable on a phone
   docs/story/caught-script.md  the story after an arrest, stage 2 (Tools/caught_story.py)
   docs/story/radio-script.md  the radio, both stations side by side (Tools/radio.py writes the words)
+  docs/story/phone-script.md  the texts and voicemails between the scenes (Tools/phone.py writes the words)
   Data/Story/DT_StoryTags.csv  every event name the dialogue uses, as Gameplay Tags
 
 Usage (works in fish and bash):
@@ -31,6 +32,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 check_data = importlib.import_module("check-data")
 import caught_story  # noqa: E402  (these need the path above)
+import phone  # noqa: E402
 import radio  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -70,7 +72,7 @@ SKILLS = "Progression/DT_Skills.csv"
 GROW_PROBLEMS = "Growing/DT_GrowProblems.csv"  # pests, mold and feeding mistakes
 READS = (CHARACTERS, SCENES, BARKS, TOKENS, caught_story.CAST, caught_story.SCENES, caught_story.LINES,
          *caught_story.ROWS.values(), CUSTOMERS, HEAT_EVENTS, HEAT_LEVELS, TRUST_EVENTS, SEEDS, GRADES, EQUIPMENT, SKILLS, GROW_PROBLEMS,
-         *(table for table in radio.READS if table != "Story/DT_StoryTags.csv"))  # this script writes that one
+         *(table for table in (*radio.READS, *phone.READS) if table != "Story/DT_StoryTags.csv"))  # this script writes that one
 # Said for each problem a plant can have: who, the start of the situation, the channel and what it's for.
 PROBLEM_LINES = [
     ("Player", "Trouble_", "Thought", "what Ash sees the first time"),
@@ -143,6 +145,7 @@ TAGS = ROOT / "Data" / "Story" / "DT_StoryTags.csv"
 SCRIPT = ROOT / "docs" / "story" / "demo-script.md"
 CAUGHT_SCRIPT = ROOT / "docs" / "story" / "caught-script.md"
 RADIO_SCRIPT = ROOT / "docs" / "story" / "radio-script.md"
+PHONE_SCRIPT = ROOT / "docs" / "story" / "phone-script.md"
 
 # How the script names each channel. The channels themselves are CAUGHT_CHANNELS in Tools/check-data.py.
 CHANNELS = {
@@ -894,7 +897,7 @@ def main() -> int:
             caught_by_scene[row["Scene"]].append(row)
         built = {TAGS: tags_csv([*scenes, *caught]), SCRIPT: script_md(characters, scenes, barks, tokens),
                  CAUGHT_SCRIPT: caught_story.script_md(caught_by_scene, read_rows(caught_story.LINES), tokens, sys.modules[__name__]),
-                 RADIO_SCRIPT: radio.script_md()}
+                 RADIO_SCRIPT: radio.script_md(), PHONE_SCRIPT: phone.script_md()}
         for path, text in built.items():
             if mode == "build":
                 path.parent.mkdir(parents=True, exist_ok=True)
