@@ -1,3 +1,4 @@
 Name,bShowCreator,DefaultLook,DefaultPronouns,DefaultVoice,NameMinLength,NameMaxLength,bAllowCustomPronouns,CustomPronounMaxLength,HeightMinCm,HeightMaxCm,BaseHeightCm,VoicePitchMaxSemitones,Notes
 VersionOne,False,None,None,None,1,16,False,12,172,172,172,0,"No creator in version one: everyone plays Ash, the name in the Player row of Data/Story/DT_Characters.csv, and nobody sees a body yet."
 FullDemo,True,Warehouse,They,VoiceLow,1,16,True,12,160,190,172,2,"The creator's first version arrives with demo version 5 and the full creator with version 6. Height runs 160 to 190 cm: the floor keeps every body adult-sized (content rule 5). A community server with player cops can narrow the range so height never helps anyone see over a fence."
+FullGame,True,Warehouse,They,VoiceLow,1,16,True,12,160,190,172,2,"The same creator as the full demo."

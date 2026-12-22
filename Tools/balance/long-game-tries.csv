@@ -1,4 +1,9 @@
 Try,Kind,Name,Changes,Means
+Before,Step,Before any change,table:Core/DT_GameRules|FullGame|ContactOuncePriceUSD=170;table:Progression/DT_Unlocks|Car_Private|CostUSD=1500;table:Crew/DT_CrewRoles|Runner|WorkPerShift=10;table:Fronts/DT_FrontRules|Laundromat|DownPaymentUSD=1500;table:Progression/DT_Unlocks|Runner_Hire|ReqAmount=25,The tables as they stood on 22 December 2026 with the front on its proposed terms.
+StepOunce,Step,The ounce at $120,table:Progression/DT_Unlocks|Car_Private|CostUSD=1500;table:Crew/DT_CrewRoles|Runner|WorkPerShift=10;table:Fronts/DT_FrontRules|Laundromat|DownPaymentUSD=1500;table:Progression/DT_Unlocks|Runner_Hire|ReqAmount=25,The Plumber charged $170 before.
+StepCar,Step,And the car at $600,table:Crew/DT_CrewRoles|Runner|WorkPerShift=10;table:Fronts/DT_FrontRules|Laundromat|DownPaymentUSD=1500;table:Progression/DT_Unlocks|Runner_Hire|ReqAmount=25,It cost $1500 before.
+StepRunner,Step,And a runner brings 20 orders a shift,table:Fronts/DT_FrontRules|Laundromat|DownPaymentUSD=1500;table:Progression/DT_Unlocks|Runner_Hire|ReqAmount=25,It was 10 before.
+StepFront,Step,And the laundromat for $500 down,table:Progression/DT_Unlocks|Runner_Hire|ReqAmount=25,It was $1500 down before.
 NoSkills,Off,Skills,UseSkills=0,Nobody gets better at anything.
 NoReferrals,Off,Referrals,UseReferrals=0,Regulars never introduce a friend.
 NoShopAround,Off,Strangers shopping around,UseShopAround=0,Only referrals bring customers and nobody drifts away. This is how the selling code works today.
@@ -10,17 +15,14 @@ NoCrew,Off,Crew,UseCrew=0,You do everything yourself.
 NoOffMap,Off,Off-map buyers,UseOffMap=0,The town is the only market.
 NoGrades,Off,Grades,UseGrades=0,Every bag sells at the Good price.
 NoDayWork,Off,Honest day work,UseDayWork=0,No honest work to fall back on when the rent is short.
-FrontOnTerms,Lever,The first front for $1500 down,FrontDown=1500,The front business design's terms: half of each week after tax goes to the seller until she is paid.
-MoreCover,Lever,Cover of $3000 a month,table:Money/DT_MoneyRules|Standard|BaseCoverPerMonthUSD=3000,More cash can be banked before anyone asks.
-TermsAndCover,Lever,Both of those together,FrontDown=1500;table:Money/DT_MoneyRules|Standard|BaseCoverPerMonthUSD=3000,$1500 down and $3000 of Cover a month.
+WholePrice,Lever,The front for its whole price,FrontOnTerms=0,$9000 from the bank as the money code does it today.
+BiggerDown,Lever,The front for $750 down,table:Fronts/DT_FrontRules|Laundromat|DownPaymentUSD=750,A little more to save for first.
+MoreCover,Lever,Cover of $2000 a month,table:Money/DT_MoneyRules|Standard|BaseCoverPerMonthUSD=2000,More cash can be banked before anyone asks.
+MoreOrders,Lever,A runner brings 30 orders a shift,table:Crew/DT_CrewRoles|Runner|WorkPerShift=30,Half as much again as now.
+EarlierCrew,Lever,Crew after 80 customers,table:Progression/DT_Unlocks|Runner_Hire|ReqAmount=80,100 today.
 FasterWord,Lever,Word travels twice as fast,table:Rivals/DT_TurfRules|Update2|ShopAroundPercentPerDay=12,Twice as many people try somebody new each day.
 CheapHouse,Lever,The house for $1000,table:Progression/DT_Unlocks|Home_House|CostUSD=1000,Half the price of the move from the apartment.
 StrongerRecords,Lever,Power bills and smell say more,table:Law/DT_CaseFeeds|PowerBillSpike|StrengthPerUnit=4;table:Law/DT_CaseEvidence|UtilityRecords|MaxStrength=30;table:Law/DT_CaseFeeds|SmellLeak|StrengthPerUnit=1;table:Law/DT_CaseEvidence|SmellComplaint|MaxStrength=30,A big grow could reach a search warrant without anybody selling to the officer.
-CheapOunce,Lever,The Plumber's ounce for $120,table:Core/DT_GameRules|FullDemo|ContactOuncePriceUSD=120,Bought product leaves enough to live on in the first month.
-CheapCar,Lever,The car for $800,table:Progression/DT_Unlocks|Car_Private|CostUSD=800,Deliveries start sooner.
-QuickerStart,Lever,Ounce $120 and car $800 and faster word,table:Core/DT_GameRules|FullDemo|ContactOuncePriceUSD=120;table:Progression/DT_Unlocks|Car_Private|CostUSD=800;table:Rivals/DT_TurfRules|Update2|ShopAroundPercentPerDay=12,Three nudges at once to the first two months.
-StartAndFront,Lever,That start with the front on terms and $3000 of Cover,FrontDown=1500;table:Core/DT_GameRules|FullDemo|ContactOuncePriceUSD=120;table:Progression/DT_Unlocks|Car_Private|CostUSD=800;table:Rivals/DT_TurfRules|Update2|ShopAroundPercentPerDay=12;table:Money/DT_MoneyRules|Standard|BaseCoverPerMonthUSD=3000,The first five levers worth trying at once.
-RunnersOnly,Lever,Runners but no growers or trimmers,HireGrowers=0;HireTrimmers=0,Which hired hands pay for themselves.
 DollarWage,What-if,Crew on $1 a shift,player:WagePercent=1,What issue 95 allows today.
 HigherPrice,What-if,Prices 40% up,player:PriceTimes=1.4,Asks $14 a gram for Good bud instead of $10.
 SmallOffMap,What-if,Off-map ceiling $5000,OffMapCeiling=5000,The truck stop's appetite is a guess. This is a small one.
