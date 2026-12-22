@@ -243,7 +243,7 @@ This one is all yours, in Blueprints. A door is a Blueprint job in CLAUDE.md.
 ### Part 1: The real watering can
 
 1. Drag `SourceArt/Growing/SM_WateringCan_4L.glb` into `Content/FeloniousActivity/Growing`. Check its size (22 × 14 × 18 body, 47 long with the spout) and add box collision, as in week 2.
-2. Open your watering can Blueprint from the first month and swap its cylinder and spout for one Static Mesh with `SM_WateringCan_4L`. Its pivot is the center of the base, so it sits flat on the table.
+2. Open your watering can Blueprint from the first month and swap its cylinder and spout for one Static Mesh with `SM_WateringCan_4L`. Its pivot is the center of the base, so it sits flat on the table: Location 88, 40, 75, the `WateringCan` row of the [studio layout](../../level/studio-layout.md#placement-table). If you placed that model in the room by hand as well, delete it.
 
 ### Part 2: Two new keys
 

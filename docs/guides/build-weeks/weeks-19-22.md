@@ -92,7 +92,7 @@ These steps are from [Saving.md](../../../Plugins/FeloniousSim/Saving.md#switch-
 
 ### Part 3: The mattress and the summary
 
-1. Make `BP_Mattress` in `Environment/Studio`: the mattress gray box from [session 13](../first-month/week-3.md#session-13-door-window-closet-and-furniture) as its mesh, and **BPI_Usable**. Claude's code does the sleeping; your **Get Use Prompt** returns **Action** `HoldInteract`, so the HUD shows a ring that fills while E is held, and **Verb** `Sleep until morning` before 10 p.m. (`NightStartHour` in `DT_GameRules`) and `Sleep` from then on. The two words teach that sleeping skips a quiet afternoon. Replace the plain mattress box in `L_Studio` with it.
+1. Make `BP_Mattress` in `Environment/Studio`: the mattress gray box from [session 13](../first-month/week-3.md#session-13-door-window-closet-and-furniture) as its mesh, and **BPI_Usable**. Claude's code does the sleeping; your **Get Use Prompt** returns **Action** `HoldInteract`, so the HUD shows a ring that fills while E is held, and **Verb** `Sleep` from 10 p.m. (`NightStartHour` in `DT_GameRules`) until you wake (`WakeUpHour`), and `Sleep until morning` the rest of the day. So at 1 a.m. it still says `Sleep`. The two words teach that sleeping skips a quiet afternoon. Replace the plain mattress box in `L_Studio` with it.
 2. **Lay out `WBP_DaySummary`** from the [screen design's picture](../../ui/README.md#8-end-of-the-day), [piece by piece](../demo-screens/end-of-the-day.md), with the numbers in two cards. From the Economy View's **Last Day**: the day number, **Money In USD**, **Money Out USD** (rent counts as money out), **Bags Sold**, **Grams Sold**, **Orders Texted**, **Customers Lost** and **Cash At End USD**. From Claude's additions: the product left (bags on the table and grams on the tray). From the view: **Rent USD** and **Days Until Rent**, as seven dots for the week. At the top, two Narrator lines that fit the day, from the line picker (**Speaker** `Narrator`, **Channel** `Summary`). Claude's code picks the situations on the server; you lay out two text blocks and hide the second when it's empty. The **money line** is the first that fits, in this order:
 
    | Order | The day | Situation |
@@ -218,7 +218,7 @@ The 49 placeholder sounds were made by `Tools/make-placeholder-sounds.py` and ar
 
 1. Paste:
 
-   > Build week 22 of docs/guides/build-weeks. I'm adding sounds in Blueprints. Give every PC an event when a player starts and stops pouring, each trim cut, each grab on the scale and when the reading settles, and each bag sealed. Pick each regular's knock sound from the Knock column of DT_HallPeople, with Generic for anyone without their own, and play it for every knock, the second and third ones too. Play the cash-count sound with the jar's counting caption from week 18. Add sound captions from Data/UI/DT_SoundCaptions.csv, with its row struct from Data/row-structs.md: a Show Sound Caption node that takes a row name, looks up the words and shows them through WBP_Captions, off by default behind the SoundCaptions row of DT_Settings, which the settings screen shows in week 23. Tell me where each event is.
+   > Build week 22 of docs/guides/build-weeks. I'm adding sounds in Blueprints. Give every PC an event when a player starts and stops pouring, each trim cut, each grab on the scale and when the reading settles, and each bag sealed. BP_Plant also needs one each time a pour runs past full, soil goes in, a seed is planted and a plant sprouts; if the water looks from docs/level/room-effects.md already gave it the first of those, use that one. All of these fire as it happens, and never when a save loads or a friend joins. Pick each regular's knock sound from the Knock column of DT_HallPeople, with Generic for anyone without their own, and play it for every knock, the second and third ones too. Play the cash-count sound with the jar's counting caption from week 18. Add sound captions from Data/UI/DT_SoundCaptions.csv, with its row struct from Data/row-structs.md: a Show Sound Caption node that takes a row name, looks up the words and shows them through WBP_Captions, off by default behind the SoundCaptions row of DT_Settings, which the settings screen shows in week 23. Tell me where each event is.
 
 ### Part 3: Wire the sounds
 
@@ -234,39 +234,45 @@ Every sound plays on every PC, from an event every PC gets. No Switch Has Author
 | `MS_Knock_…` | `BP_FrontDoor` | Each knock from `BP_Visitor`, the second and third ones too. `Knock` in `DT_HallPeople` picks the sound |
 | `MS_CashTake` | `BP_FrontDoor` | Sale Completed |
 | `MS_CashCount` | `BP_CashJar` | When you hold E to count it, with the caption |
-| `SW_ClosetCreak_Long` | `BP_ClosetDoor` | It starts to open |
-| `SW_FrontDoor_Open`, `SW_DoorChain_Clank`, `SW_FrontDoor_Close` | `BP_FrontDoor` | On the handle, when the chain stops it, and when it shuts |
+| `SW_FrontDoor_Open`, `SW_DoorChain_Clank`, `SW_FrontDoor_Close` | `BP_FrontDoor` | In `UpdateSwing`, where **bChained** is true: when it starts to open, when the chain stops it, and when it shuts |
+| `SW_ClosetCreak_Long` | `BP_FrontDoor` too | In `UpdateSwing`, where **bChained** is false: when it starts to open |
 | `MS_DoorRattle` | `BP_FrontDoor` | With the last, hardest hit of a knock |
-| `SW_SoilPour` | `BP_Plant` | Soil goes into the pot |
-| `MS_SeedPat` | `BP_Plant` | A seed is planted |
-| `SW_OverflowDrip` | `BP_Plant` | A pour runs past full, and the extra drips out |
-| `SW_SproutCrack` | `BP_Plant` | **Stage** turns from Seed to Seedling |
+| `SW_SoilPour` | `BP_Plant` | Claude's event: soil goes into the pot |
+| `MS_SeedPat` | `BP_Plant` | Claude's event: a seed is planted |
+| `SW_OverflowDrip` | `BP_Plant` | Claude's event: a pour runs past full, and the extra drips out |
+| `SW_SproutCrack` | `BP_Plant` | Claude's event: the plant sprouts. Not **On Stage Changed**, which only the server gets |
 | `MS_LampChain` | `BP_GrowLamp` | Each notch |
 
-The closet's door is a child of the front door, so it makes the front door's sounds unless you stop it: on the front door's three, add a **Branch** on **bChained**.
+The closet's door is a child of the front door, so both share one `UpdateSwing`, and there's nothing to wire in `BP_ClosetDoor`. Start with a **Branch** on **bChained**: **True** is the front door, **False** is the closet.
 
 Beside each **Play Sound**, call Claude's **Show Sound Caption** with the matching row of `DT_SoundCaptions` (import it first; its row type is `SoundCaptionRow`). The table's `SeenAs` column says what the room shows at the same moment. If a sound carries news and nothing in the room shows it, a deaf player misses it: fix that before moving on.
 
 ### Part 4: Nudges for a player who stalls
 
-Version one has no tutorial. When a new player gets stuck, the room makes a small sound and a small movement at the thing that comes next: the closet door creaks, the soil bag slumps, the seed packet rattles. [The first ten minutes](../../first-ten-minutes.md#nudges-for-a-player-who-stalls) has the whole list. You've had the sounds and [the motions](../../animation/README.md) all along; this part switches them on.
+Version one has no tutorial. When a new player gets stuck, the room makes a small sound and a small movement at the thing that comes next: the closet door creaks, the soil bag slumps, the seed packet rattles. [The first ten minutes](../../first-ten-minutes.md#nudges-for-a-player-who-stalls) has the whole list. The sounds and [the motions](../../animation/README.md) are ready; this part switches them on.
 
 1. Ask Claude:
 
-   > Build week 22, part 4: the nudges from docs/first-ten-minutes.md, "Nudges for a player who stalls". Put them in a new data table, DT_Onboarding, with the columns that page proposes, its row struct in Data/row-structs.md and its checks in check-data.py. Start from the numbers in Tools/prototype/tuning.csv, whose rows start with Nudge. The server times each step and sends one event to every PC when a nudge plays, with the step's name. Nudges play once a day, never after the step is done, and the quiet-stretch one follows that page's rules for when nothing is pending. Write Teach.Nudge.Played to the session log. Leave out the two the phone and the door already do by themselves. Tell me which event to use in which Blueprint.
+   > Build week 22, part 4: the nudges from docs/first-ten-minutes.md, "Nudges for a player who stalls". Put them in a new data table, DT_Onboarding, with the columns that page proposes, its row struct in Data/row-structs.md and its checks in check-data.py. Start from the numbers in Tools/prototype/tuning.csv, whose rows start with Nudge. The server times each step and sends one event to every PC when a nudge plays, with the step's name. Nudges play once a day and never after the step is done, so save which steps are done with the run, the way weeks 20 and 21 did it: a loaded run must not nudge again. Skip a nudge while the thing it would move is in somebody's hand. The quiet-stretch one follows that page's rules for when nothing is pending. Write Teach.Nudge.Played to the session log. Leave out the two the phone and the door already do by themselves. Tell me which event to use in which Blueprint.
 
 2. **Wire each one** in the Blueprint it happens at, from Claude's event:
 
-   | Nudge | Sound | Motion |
-   | --- | --- | --- |
-   | The closet stays shut | `SW_ClosetCreak_Short` | `Curve_ClosetDoor_Creak` |
-   | The pot stays empty | `SW_SoilBagSlump` | `Curve_SoilBag_Slump` |
-   | No seed yet | `SW_SeedPacketRattle` | `Curve_SeedPacket_Rattle` |
-   | Never watered | `SW_CanDrip` | `Curve_Drip_Fall` |
-   | A quiet stretch, and bedtime | `MS_Yawn` | None. A light falls across the mattress |
+   | Nudge | Where | Sound | Motion |
+   | --- | --- | --- | --- |
+   | The closet stays shut | `BP_ClosetDoor` | `SW_ClosetCreak_Short` | `Curve_ClosetDoor_Creak`: `Door`'s **Z (Yaw)** is `AjarAngle` − 3 × the value, so it ends at -73. Only while **bOpen** is false |
+   | The pot stays empty | `BP_SoilBag` | `SW_SoilBagSlump` | `Curve_SoilBag_Slump` |
+   | No seed yet | `BP_SeedPacket` | `SW_SeedPacketRattle` | `Curve_SeedPacket_Rattle` |
+   | Never watered | The watering can | `SW_CanDrip` | `Curve_Drip_Fall` |
+   | A quiet stretch, and bedtime | `BP_Mattress` | `MS_Yawn` | None. The light from step 3 |
 
-   [A nudge that stays moved](../../animation/README.md#the-other-motions) says how to play the first three.
-3. **Try it:** start a new run at normal speed and stand still. After a minute the closet creaks. Open it, and wait again: the soil bag slumps, and so on down the table. Then play the same steps quickly: nothing nudges you.
+   [A nudge that stays moved](../../animation/README.md#the-other-motions) says how to play the first three. Two sounds start a moment after their motion: the slump and the drip ([when to start each sound](../../animation/README.md#when-to-start-each-sound)).
+3. **The light on the mattress.** Somebody who can't hear the yawn sees this instead. In `BP_Mattress`:
+   1. Select `DefaultSceneRoot`, click **Add → Spot Light** and name it `NudgeLight`. Give it Location 0, 0, 200 and Rotation Y -90, so it points straight down.
+   2. In its Details: tick **Use Temperature** and type `4500`, the color of the closet's lamp. Set **Intensity Units** to **Lumens** and **Intensity** to `0`. Untick **Cast Shadows**.
+   3. Add a variable `NudgeLumens`, Float, default `40`.
+   4. In the Event Graph, from Claude's event, add a **Timeline** 10 seconds long. Give it a float track with four keys: 0 at 0 seconds, 1 at 2, 1 at 8, and 0 at 10. On **Update**, **Set Intensity** on `NudgeLight` to the track × `NudgeLumens`.
+   5. Play and wait for the yawn, or ask Claude for a console command that plays a nudge. You should see it from the table, by day and at night. If you don't, raise `NudgeLumens`. The 40 is a guess taken from the closet's lamp.
+4. **Try it:** start a new run at normal speed and stand still. After a minute the closet creaks. Open it, and wait again: the soil bag slumps, and so on down the table. Then play the same steps quickly: nothing nudges you. Stop and continue that run from its save: still nothing.
 
 ### Part 5: The sound-off test
 
