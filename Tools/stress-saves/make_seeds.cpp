@@ -155,6 +155,7 @@ int main(int, char** Args)
 		const auto Bank = [](const LaunderingSim::FMoney& In) { return WriteBank(In, SimTest::PlayBank::Tables()); };
 		const auto Crew = [](const CrewSim::FCrew& In) { return WriteCrew(In, SimTest::PlayCrew::Names()); };
 		const auto Road = [](const RoadSim::FRoad& In) { return WriteRoad(In, SimTest::PlayRoad::Names()); };
+		const auto Rivals = [](const RivalSim::FRivals& In) { return WriteRivals(In, SimTest::PlayRivals::Names()); };
 		Along(Section::Plant, "Pot1", SimTest::PlayPot::NewPot("ShortNotice"), 1800, &SimTest::PlayPot::Step, &WritePlant);
 		Along(Section::Gear, DemoHomeSaveKey, FHomeGearSave(), 240, &SimTest::PlayGear::Step, &WriteHomeGear);
 		Along(Section::Stash, FloorStashSaveKey, FStashSave(), 240, &SimTest::PlayStash::Step, &WriteStash);
@@ -163,6 +164,7 @@ int main(int, char** Args)
 		Along(Section::Case, SoloPlayerSaveKey, SimTest::PlayCase::Start(), 1200, &SimTest::PlayCase::Step, &WriteCase);
 		Along(Section::Crew, "", CrewSim::NewCrew(SimTest::PlayCrew::Tables(), 77, 420), 600, &SimTest::PlayCrew::Step, Crew);
 		Along(Section::Road, "", RoadSim::NewRoad(SimTest::PlayRoad::Tables(), 11, 420), 1200, &SimTest::PlayRoad::Step, Road);
+		Along(Section::Rivals, "", RivalSim::NewRivals(SimTest::PlayRivals::Tables(), 23, 420), 1200, &SimTest::PlayRivals::Step, Rivals);
 		namespace Sample = SimTest::SaveSample;
 		One(Section::Plant, "Pot1", WritePlant(Sample::Pot()));
 		One(Section::GrowRoom, DemoGrowRoomSaveKey, WriteGrowRoom(Sample::Closet()));
@@ -174,6 +176,7 @@ int main(int, char** Args)
 		One(Section::Case, SoloPlayerSaveKey, WriteCase(Sample::Case()));
 		One(Section::Crew, "", Crew(Sample::Crew()));
 		One(Section::Road, "", Road(Sample::Road()));
+		One(Section::Rivals, "", Rivals(Sample::Rivals()));
 	}
 	std::printf("%d seeds\n", Count);
 	return 0;

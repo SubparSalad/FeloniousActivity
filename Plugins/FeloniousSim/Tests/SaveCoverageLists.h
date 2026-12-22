@@ -43,6 +43,8 @@
 #include "Progression/Carryover.h"
 #include "Progression/SkillHooks.h"
 #include "Progression/SkillModel.h"
+#include "Rivals/RivalModel.h"
+#include "Rivals/RivalStreet.h"
 #include "Road/RoadCase.h"
 #include "Road/RoadModel.h"
 #include "Saving/BankSaveSections.h"
@@ -56,6 +58,7 @@
 #include "Saving/PlayerSaveSections.h"
 #include "Saving/ProductSaveSections.h"
 #include "Saving/RegularsSave.h"
+#include "Saving/RivalSaveSections.h"
 #include "Saving/RoadSaveSections.h"
 #include "Saving/SaveSections.h"
 #include "Saving/SaveStore.h"
@@ -121,7 +124,7 @@ SAVE_FIELDS(EconomySim::FDayLedger, Day, MoneyIn, MoneyOut, BagsSold, GramsSold,
 SAVE_FIELDS(SaveSim::FRegularsSave, RandomState, Regulars) // CaptureRegulars fills it from FEconomy
 SAVE_FIELDS(SaveSim::FRegularSave, CustomerRow, Regular)
 SAVE_FIELDS(EconomySim::FRegular, Trust, Memories, bHasBought, LastPaidPerGram, LastGrade, Owed, bAskedCreditThisWeek, bIntroduced, IntroducedDay,
-	SickMinute, WellDay)
+	SickMinute, WellDay, bElsewhere)
 SAVE_FIELDS(EconomySim::FMemory, Event, Minute, Strength, Detail, LastSaidInTextDay, LastSaidAtDoorDay)
 
 // Money washing: section 34
@@ -171,6 +174,14 @@ SAVE_FIELDS(RoadSim::FVehicle, Id, Row, Broken, Meters, BreaksAt, TagUntil, InNa
 SAVE_FIELDS(RoadSim::FDelivery, Order, Customer, Place, From, Until, State)
 SAVE_FIELDS(RoadSim::FTraveler, bOut, LeftAt, Handed, Late, Stops, bDrove, Stop, NoStopBefore, NoKnownStopBefore)
 SAVE_FIELDS(RoadSim::FStop, Step, Reason, Reasons, OnTicket, Vehicle, Minutes, Suspicion, bSuspect, bNamedIt, bPattedDown)
+
+// The first rival crew: section 63
+SAVE_FIELDS(RivalSim::FRivals, Minute, RandomState, DecidedDay, Blocks, Ties, bTakingNew, DaysSelling, DaysIdle, Reliability, Price, StoryDays, Cash, BrokeDays,
+	bFolded, TheirStoryDays, bKnowYou, Step, DaysOnStep, Grudge, Respect, Tolerated, LastDone, Pending, Deal, YouLastDid, LastSitDown, QuietUntil)
+SAVE_FIELDS(RivalSim::FBlock, Row, Yours, Theirs, SoldToday, Sold, Level)
+SAVE_FIELDS(RivalSim::FTie, Customer, Strikes, LastStrike, bAsked, bAway, DaysAway)
+SAVE_FIELDS(RivalSim::FPending, Move, Block, Customer, At)
+SAVE_FIELDS(RivalSim::FDeal, bOn, DaysKept, DaysLeft, DaysOver, bRenew)
 
 // ---------------------------------------------------------------------------
 // Not saved
@@ -314,6 +325,23 @@ NOT_SAVED(RoadSim::FStopEnd, HandedOver, bOver, Reason, OnTicket, Ticket, bWarni
 NOT_SAVED(RoadSim::FRunEnd, HandedOver, Result, Minutes, Handed, Late, Stops, bDrove, bClean)
 NOT_SAVED(RoadSim::FStopCase, HandedOver, bArrest, bThrownOut, Record)
 
+// The first rival crew
+NOT_SAVED(RivalSim::FRules, FromTables)
+NOT_SAVED(RivalSim::FCrewRow, FromTables)
+NOT_SAVED(RivalSim::FBlockRow, FromTables)
+NOT_SAVED(RivalSim::FStepRow, FromTables)
+NOT_SAVED(RivalSim::FMoveRow, FromTables)
+NOT_SAVED(RivalSim::FDealRow, FromTables)
+NOT_SAVED(RivalSim::FStandingRow, FromTables)
+NOT_SAVED(RivalSim::FLevelRow, FromTables)
+NOT_SAVED(RivalSim::FData, FromTables)
+NOT_SAVED(RivalSim::FEvent, HandedOver, Type, Minute, Step, Level, Move, Block, Customer, At, Days, bByThem)
+NOT_SAVED(RivalSim::FRegular, WorkedOut, Customer, Block, Trust, Friends) // from the selling model's regulars, who save themselves
+NOT_SAVED(RivalSim::FAround, WorkedOut, PlayersOnline, Regulars)
+NOT_SAVED(RivalSim::FVisit, HandedOver, How, Block, Customer, Trust)
+NOT_SAVED(RivalSim::FBlockPage, WorkedOut, Whose, Yours, Theirs, bTheirHome, bWalkable)
+NOT_SAVED(RivalSim::FResident, "the game fills it in when it starts: nobody moves house", Block, bNamed)
+
 // Skills and getting caught
 NOT_SAVED(SkillSim::FContent, FromTables)
 NOT_SAVED(SkillSim::FRules, FromTables)
@@ -335,6 +363,7 @@ NOT_SAVED(SessionSim::FLog, "it is the session log read back, which is a file of
 // The save code
 NOT_SAVED(SaveSim::FEconomySave, SaveParts)
 NOT_SAVED(SaveSim::FRoadNames, FromTables)
+NOT_SAVED(SaveSim::FRivalNames, FromTables)
 NOT_SAVED(SaveSim::FFieldWriter, SaveParts)
 NOT_SAVED(SaveSim::FFieldReader, SaveParts)
 NOT_SAVED(SaveSim::IStorage, SaveParts)

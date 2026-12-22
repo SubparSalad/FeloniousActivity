@@ -252,6 +252,10 @@ namespace Stress
 			for (const char* Name : RoadSim::ReasonNames) { Out.push_back(Name); }
 			for (const char* Name : RoadSim::DeliveryNames) { Out.push_back(Name); }
 			for (const char* Name : RoadSim::StepNames) { Out.push_back(Name); }
+			for (const std::string& Name : Later.RivalNames.Blocks) { Out.push_back(Name); }
+			for (const char* Name : RivalSim::StepNames) { Out.push_back(Name); }
+			for (const char* Name : RivalSim::MoveNames) { Out.push_back(Name); }
+			for (const char* Name : RivalSim::LevelNames) { Out.push_back(Name); }
 			for (int Event = 0; Event < EconomySim::TrustEventCount; ++Event) { Out.push_back(EconomySim::TrustEventName(static_cast<EconomySim::ETrustEvent>(Event))); }
 			return Out;
 		}();

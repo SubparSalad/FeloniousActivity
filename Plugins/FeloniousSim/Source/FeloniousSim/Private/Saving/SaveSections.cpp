@@ -19,6 +19,7 @@
 #include "Saving/PlayerSaveSections.h"
 #include "Saving/ProductSaveSections.h"
 #include "Saving/RegularsSave.h"
+#include "Saving/RivalSaveSections.h"
 #include "Saving/RoadSaveSections.h"
 
 #include <cmath>
@@ -641,6 +642,8 @@ namespace SaveSim
 			return CrewVersion;
 		case Section::Road:
 			return RoadVersion;
+		case Section::Rivals:
+			return RivalsVersion;
 		default:
 			return 0;
 		}

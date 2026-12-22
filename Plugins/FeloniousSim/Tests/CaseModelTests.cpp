@@ -18,6 +18,7 @@
 #include "Economy/EconomyModel.h"
 #include "Heat/HeatModel.h"
 #include "Laundering/LaunderingModel.h"
+#include "Rivals/RivalModel.h"
 #include "Road/RoadModel.h"
 
 #include <algorithm>
@@ -1734,9 +1735,9 @@ SIM_TEST("the same seed gives the same case, and a copy of the case carries on e
 	EXPECT_TRUE(After == CopyAfter, "a copy carries on like the original");
 }
 
-SIM_TEST("one run seed gives selling, the regulars, heat, the case file and the road each their own dice")
+SIM_TEST("one run seed gives selling, the regulars, heat, the case file, the road and the rivals each their own dice")
 {
-	// The game has one seed per run and hands it to every system. All five roll from the same
+	// The game has one seed per run and hands it to every system. All six roll from the same
 	// kind of stream, whose state moves on by one fixed step per roll. Two streams that start
 	// from the same number, or a few thousand steps apart, roll the same numbers in the same
 	// order: the run where the first regular texts early would always be the run where the
@@ -1750,6 +1751,8 @@ SIM_TEST("one run seed gives selling, the regulars, heat, the case file and the 
 	const FData& Data = Stage2();
 	RoadSim::FData Roads;
 	Roads.Rules.bEnabled = true;
+	RivalSim::FData Turf;
+	Turf.Rules.bEnabled = true;
 
 	int Shared = 0;
 	std::string First;
@@ -1763,7 +1766,8 @@ SIM_TEST("one run seed gives selling, the regulars, heat, the case file and the 
 		const std::pair<const char*, std::uint64_t> Streams[] = {
 			{ "selling", Economy.RandomState }, { "the regulars", Economy.RegularsRandomState },
 			{ "heat", Heat.RandomState }, { "the case file", Case.RandomState },
-			{ "the road", RoadSim::NewRoad(Roads, Seed, Heat.Minute).RandomState } };
+			{ "the road", RoadSim::NewRoad(Roads, Seed, Heat.Minute).RandomState },
+			{ "the rivals", RivalSim::NewRivals(Turf, Seed, Heat.Minute).RandomState } };
 		for (std::size_t A = 0; A < std::size(Streams); ++A)
 		{
 			for (std::size_t B = A + 1; B < std::size(Streams); ++B)

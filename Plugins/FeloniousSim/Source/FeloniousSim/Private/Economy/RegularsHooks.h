@@ -22,7 +22,7 @@ namespace EconomySim::Regulars
 	// What OrdersPerWeek is multiplied by, from their trust. 1 while memory is off.
 	double OrderRateScale(const FEconomy& Economy, const FSetup& Setup, int Customer);
 
-	// False if this regular won't text today: trust too low, sick, or a friend nobody has sent yet.
+	// False if this regular won't text today: trust too low, sick, buying elsewhere, or a friend nobody has sent yet.
 	bool WillText(const FEconomy& Economy, const FSetup& Setup, int Customer, int Day);
 
 	// Their budget can't cover their usual bag: do they ask to pay later? Draws a random number when it could.

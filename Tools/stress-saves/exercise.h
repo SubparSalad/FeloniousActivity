@@ -632,6 +632,14 @@ namespace Stress
 					[&Names](const RoadSim::FRoad& In) { return SaveSim::WriteRoad(In, Names); }, &SimTest::PlayRoad::Step);
 				break;
 			}
+			case SaveSim::Section::Rivals:
+			{
+				const SaveSim::FRivalNames& Names = SimTest::PlayRivals::Names();
+				ExerciseLater<RivalSim::FRivals>("rivals", Section, Rng, C, bReadersOnly, 60,
+					[&Names](const FSection& In, RivalSim::FRivals& Out, std::string& Problem) { return SaveSim::ReadRivals(In, Names, Out, Problem); },
+					[&Names](const RivalSim::FRivals& In) { return SaveSim::WriteRivals(In, Names); }, &SimTest::PlayRivals::Step);
+				break;
+			}
 			case SaveSim::Section::Money: Money = &Section; break;
 			case SaveSim::Section::Orders: Orders = &Section; break;
 			case SaveSim::Section::Bills: Bills = &Section; break;

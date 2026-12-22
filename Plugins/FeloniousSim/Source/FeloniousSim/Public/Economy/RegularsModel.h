@@ -162,6 +162,7 @@ namespace EconomySim
 		int IntroducedDay = 0;           // a sent friend's first text comes on this day or later
 		FMinute SickMinute = 0;          // when a bag you sold them is going to make them sick (0: none will)
 		int WellDay = 0;                 // they got sick: no orders before this day
+		bool bElsewhere = false;         // they buy from somebody else for now, such as a rival crew: no texts until they're back (SetElsewhere)
 	};
 
 	// How vivid a memory is now: Strength halving every HalfLifeDays.

@@ -198,7 +198,7 @@ ROAD_QUESTIONS = ["Why", "Where", "Look"]
 ROAD_EFFECTS = ["None", "NamesReason", "Consents", "Refuses"]
 MAX_STOP_ANSWERS = 32
 MAX_VEHICLE_ROWS = 16
-# Presets of the one-room demo. Money washing, the case file, the crew and the road stay switched off in them.
+# Presets of the one-room demo. Money washing, the case file, the crew, the road and the rival crew stay switched off in them.
 DEMO_PRESETS = ["VersionOne", "FullDemo"]
 
 # Progression (Data/Progression, docs/progression.md).
@@ -341,6 +341,7 @@ TABLES = {
         "CaseRules": row_of("DT_CaseRules"),
         "CrewRules": row_of("DT_CrewRules"),
         "RoadRules": row_of("DT_RoadRules"),
+        "RivalRules": row_of("DT_TurfRules"),
         "RealMinutesPerGameDay": ("num", 0.5, 240),
         "StartDayOfWeek": ("enum", WEEKDAYS),
         "WakeUpHour": ("int", 0, 23),
@@ -1628,6 +1629,8 @@ TABLES.update({
         "TraceChance": SHARE,
         "bNeedsSecondKey": ("bool",),
         "Counter": ("text",),   # never blank: every move needs something the player can do about it
+        "Sign": ("text",),      # never blank: what the player notices the day before
+        "PlayerSees": ("text",),
         "Notes": MAY_BE_BLANK,
     },
     "Rivals/DT_RivalDeals.csv": {
@@ -1640,6 +1643,8 @@ TABLES.update({
         "MaxGrudge": PERCENT,
         "bPaysCrewTax": ("bool",),
         "ShareCapPercent": PERCENT,
+        "ShareCapSlackPercent": PERCENT,
+        "OverCapDays": ("int", 2, 365),   # at least one day to pull back
         "UpfrontUSD": MONEY,
         "LastsDays": ("int", 1, 365),
         "GrudgeAtSigning": POINTS,
@@ -1655,6 +1660,7 @@ TABLES.update({
         "Release": RELEASE,
         "GrudgeChange": POINTS,
         "RespectChange": POINTS,
+        "EveryDays": ("int", 0, 365),
         "WhoHears": ("enum", ["Crew", "Everyone"]),
         "Notes": MAY_BE_BLANK,
     },
@@ -1679,6 +1685,14 @@ TABLES.update({
         "ShopAroundPercentPerDay": PERCENT,
         "PricePower": ("num", 0, 10),
         "ReliabilityPower": ("num", 0, 10),
+        "ReachStartPercent": PERCENT,
+        "ReachDays": ("int", 1, 365),
+        "StartingReliability": SHARE,
+        "RememberedVisits": ("int", 1, 1000),
+        "LoyalTrust": PERCENT,
+        "StrikesToLeave": ("int", 2, 10),       # never 1: nobody leaves without a warning
+        "StrikeDays": ("int", 1, 365),
+        "AwayDays": ("int", 1, 365),
         "PresenceSharePercent": PERCENT,
         "PostedPointsForFull": ("num", 0.5, 20),
         "RespectSharePercent": PERCENT,
@@ -1687,11 +1701,13 @@ TABLES.update({
         "GrudgePerPointPerDay": ("num", 0, 10),
         "GrudgeFadePerDay": ("num", 0, 10),
         "RespectFadePerWeek": ("num", 0, 20),
+        "StepDownGrudge": PERCENT,
         "DecisionHour": ("int", 0, 23),
         "HostileMovesPerWeek": ("int", 0, 7),
         "PlayersPerExtraMove": ("int", 1, 50),
         "WarningSignDays": ("int", 1, 7),       # never 0: every move has a sign first
         "QuietMinutesAfterLoading": ("int", 1, 60),
+        "SignatureTimes": ("num", 1, 100),
         "UpkeepPerBlockUSD": MONEY,
         "UpkeepPower": ("num", 1, 3),
         "bOneDetective": ("bool",),
@@ -5331,12 +5347,18 @@ def check_rivals(rows_of):
     crews, held, steps, moves, deals, extra = (
         rows_of(f"{folder}{name}.csv") or {} for name in ("Crews", "Blocks", "Steps", "Moves", "Deals", "Evidence"))
     levels, rules = rows_of("Rivals/DT_TurfLevels.csv") or {}, rows_of("Rivals/DT_TurfRules.csv") or {}
+    standing = rows_of("Rivals/DT_RivalStanding.csv") or {}
     evidence = rows_of("Law/DT_CaseEvidence.csv") or {}
     blocks = rows_of(WORLD_BLOCKS)
 
     def release(row):
         value = row.get("Release")
         return RELEASES.index(value) if value in RELEASES else -1
+
+    for name, row in (rows_of("Core/DT_GameRules.csv") or {}).items():
+        if name in DEMO_PRESETS and row.get("RivalRules", "") != "None":
+            problem(f"Data/Core/DT_GameRules.csv, row {name}, RivalRules",
+                    "must be None: nobody else sells in the one-room demo. The first rival crew arrives in stage 3, in a preset of its own.")
 
     where = "Data/Rivals/DT_RivalCrews.csv"
     for name, row in crews.items():
@@ -5385,6 +5407,9 @@ def check_rivals(rows_of):
         if row.get("MinStep") in ("Robbery", "War") and row.get("OwnEvidence") == "None":
             problem(f"{spot}, OwnEvidence", "robbery and violence always leave evidence against whoever does it.")
 
+        if row.get("Release") == "Stage3" and (num(row, "CooldownDays") or 0) < 7:
+            problem(f"{spot}, CooldownDays", "must be at least 7: the limit of moves a week counts each kind once.")
+
     where = "Data/Rivals/DT_RivalDeals.csv"
     for name, row in deals.items():
         if (num(row, "GrudgeAtSigning") or 0) >= 0:
@@ -5406,6 +5431,14 @@ def check_rivals(rows_of):
     for name, row in rules.items():
         if row.get("FadeClock") == "Real" and row.get("Release") != "Update4":
             problem(f"{where}, row {name}, FadeClock", "real days are for community servers: solo and co-op turf waits while nobody plays.")
+        cap = num(deals.get("KeepYourSide", {}), "ShareCapPercent")
+        tolerated = num(row, "ToleratedSharePercent")
+        if None not in (cap, tolerated) and cap <= tolerated:
+            problem(f"{where}, row {name}, ToleratedSharePercent",
+                    f"is {tolerated:g}, and keeping to your side allows {cap:g} (DT_RivalDeals). Keep it under that, or there is nothing to sign for.")
+    for name in ("KeptADeal", "AskedForASitDown", "LeftTheBlock"):
+        if name in standing and not num(standing[name], "EveryDays"):
+            problem(f"Data/Rivals/DT_RivalStanding.csv, row {name}, EveryDays", "must be above 0: it counts once in so many days, or after so many.")
 
 
 def check_fronts(rows_of):
