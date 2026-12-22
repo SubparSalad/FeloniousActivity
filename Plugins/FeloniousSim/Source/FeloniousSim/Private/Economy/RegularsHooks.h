@@ -22,7 +22,7 @@ namespace EconomySim::Regulars
 	// What OrdersPerWeek is multiplied by, from their trust. 1 while memory is off.
 	double OrderRateScale(const FEconomy& Economy, const FSetup& Setup, int Customer);
 
-	// False if this regular won't text today: trust too low, or a friend nobody has sent yet.
+	// False if this regular won't text today: trust too low, sick, or a friend nobody has sent yet.
 	bool WillText(const FEconomy& Economy, const FSetup& Setup, int Customer, int Day);
 
 	// Their budget can't cover their usual bag: do they ask to pay later? Draws a random number when it could.
@@ -62,9 +62,17 @@ namespace EconomySim::Regulars
 	void OnSentAway(FEconomy& Economy, const FSetup& Setup, const FOrder& Order, FEvents& OutEvents);
 
 	// The sale just went into OutEvents (cash or credit already counted): what they remember
-	// about the bag, the price and the favor, then repayment, a tip and a friend. ReferralBonus
+	// about the bag, the price and the favor, then repayment, a tip and a friend. A bag that
+	// isn't safe also sets the hour it makes them sick; nobody can tell yet. ReferralBonus
 	// is the seller's Charm: friends come this much more often, 0 for no such skill.
 	void OnSale(FEconomy& Economy, const FSetup& Setup, const FOrder& Order, FCents Price, float ReferralBonus, FEvents& OutEvents);
+
+	// The next minute after now that a bag makes somebody sick, or Otherwise if that comes first or nobody will be.
+	FMinute NextSickMinute(const FEconomy& Economy, FMinute Otherwise);
+
+	// Everyone whose bag has caught up with them by now: they text that they're sick, tonight's
+	// order is off, and they remember it. Somebody standing at the door finishes the visit first.
+	void GetSick(FEconomy& Economy, const FSetup& Setup, FEvents& OutEvents);
 
 	// Midnight, after the day's summary: a new week of credit asks on payday, and faded memories go.
 	void OnNewDay(FEconomy& Economy, const FSetup& Setup, int NewDay);

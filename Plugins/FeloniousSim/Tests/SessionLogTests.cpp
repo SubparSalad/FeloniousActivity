@@ -318,7 +318,7 @@ namespace
 			case EType::VisitorLeft: case EType::HaggleStarted: case EType::SaleCompleted: case EType::WalkedAway:
 			case EType::RentReminder: case EType::BillPaid: case EType::BillMissed: case EType::Evicted: case EType::DayEnded:
 			case EType::WaitingAtDoor: case EType::Tipped: case EType::CreditRepaid: case EType::Referred:
-			case EType::Remembered: case EType::StoppedTexting:
+			case EType::Remembered: case EType::StoppedTexting: case EType::GotSick:
 				Last = static_cast<EType>(Type);
 				break;
 			}

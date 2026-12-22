@@ -68,6 +68,7 @@ Months 9 to 15, with demo version 2.
 | [Neighbors who talk, and buyers you can't trust](mechanics/03-the-grapevine.md) | ✅ | ⬜ | ⬜ |  |  | Claude can prepare its numbers and its code |
 | [The case police build](../Plugins/FeloniousSim/README.md#how-the-case-file-works-in-short) | ✅ | ✅ | ✅ |  |  | Prepared, waiting for its stage |
 | [After the arrest](after-the-arrest.md) | ✅ | ✅ | ⬜ |  |  | Claude can prepare its code |
+| [Learning recipes from the room and from people](../Plugins/FeloniousSim/README.md#how-recipes-are-learned-in-short) | ✅ | ✅ | ✅ | ✅ |  | Prepared, waiting for its stage |
 
 ### The deputy test
 
@@ -88,7 +89,8 @@ Months 16 to 26, with demo versions 3 to 5.
 | [Cash in bricks](../Plugins/FeloniousSim/README.md#how-cash-bricks-work-in-short) | ✅ | ✅ | ✅ |  |  | Prepared, waiting for its stage |
 | [Skills that grow by doing](../Plugins/FeloniousSim/README.md#how-skills-work-in-short) | ✅ | ✅ | ✅ |  |  | Prepared, waiting for its stage |
 | [Strains and breeding](../Plugins/FeloniousSim/README.md#how-strains-and-genetics-work-in-short) | ✅ | ✅ | ✅ |  |  | Prepared, waiting for its stage |
-| [Pests, mold and exact buds](mechanics/01-bud-by-bud.md) | ✅ | ⬜ | ⬜ |  |  | Claude can prepare its numbers and its code |
+| [Pests, mold and a bad batch](proposals/grow-problems.md) | ✅ | ✅ | ✅ |  |  | Prepared, waiting for its stage |
+| [Exact buds](mechanics/01-bud-by-bud.md) | ✅ | ⬜ | ⬜ |  |  | Claude can prepare its numbers and its code |
 | [Gear that breaks and home repairs](../Plugins/FeloniousSim/README.md#how-gear-wears-out-in-short) | ✅ | ✅ | ✅ |  |  | Prepared, waiting for its stage |
 | [Hours, nerve and cover stories](mechanics/08-hours-in-the-day.md) | ✅ | ⬜ | ⬜ |  |  | Claude can prepare its numbers and its code |
 | [The long climb](progression.md) | ✅ | ✅ | ⬜ |  |  | Claude can prepare its code |

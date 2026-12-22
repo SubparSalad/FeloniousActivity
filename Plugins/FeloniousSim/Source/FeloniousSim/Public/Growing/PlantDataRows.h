@@ -459,7 +459,7 @@ struct FELONIOUSSIM_API FPlantLook
 	UPROPERTY(BlueprintReadOnly, Category = "Plant")
 	float Yellowing = 0.f;
 
-	/** 0 to 1: burnt leaf tips from a lamp too close or too much food. */
+	/** 0 to 1: burnt leaf tips from a lamp too close or too much food. Curl the tips as well as turning them brown, so players who can't tell the colors apart still see it. */
 	UPROPERTY(BlueprintReadOnly, Category = "Plant")
 	float TipBurn = 0.f;
 

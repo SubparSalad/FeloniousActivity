@@ -9,8 +9,9 @@ The C++ row structs that Unreal needs to read these files, with a one-line meani
 | File | What it holds | Rows in version one | Rows later |
 | --- | --- | --- | --- |
 | [Core/DT_GameRules.csv](Core/DT_GameRules.csv) | Whole-game numbers: day length, starting cash, the starter strain, your price limits and starting price, when order texts and knocks come, how long a customer waits at the door, eviction. One row per preset. | `VersionOne` | `FullDemo` |
-| [Crafting/DT_Recipes.csv](Crafting/DT_Recipes.csv) | What you can make: inputs, output, the station and tool it needs, how long it takes and how much practice it gives. | Trim by hand, Bag it | Floorboard stash (v2), cash bricks (v3), smell-proof bags (v4), noodles, window foil, a fan box and four repairs (v5) |
-| [Crafting/DT_RecipeSteps.csv](Crafting/DT_RecipeSteps.csv) | Each recipe's hands-on steps: the number you aim for, how close counts as perfect, and what happens if you overdo it. | 2 steps | 16 more (v2 to v5) |
+| [Crafting/DT_Recipes.csv](Crafting/DT_Recipes.csv) | What you can make: inputs, output, the station and tool it needs, how long it takes and how much practice it gives. | Trim by hand, Bag it | Floorboard stash (v2), cash bricks (v3), smell-proof bags and cleaning the scissors (v4), noodles, window foil, a fan box and four repairs (v5) |
+| [Crafting/DT_RecipeSteps.csv](Crafting/DT_RecipeSteps.csv) | Each recipe's hands-on steps: the number you aim for, how close counts as perfect, and what happens if you overdo it. | 2 steps | 17 more (v2 to v5) |
+| [Crafting/DT_RecipeLearning.csv](Crafting/DT_RecipeLearning.csv) | How each recipe is learned: known from the start, found in the room, or taught by somebody. | The two recipes, known from the start | The floorboard stash from the creaky board (v2), smell-proof bags from the Plumber (v4), the rest known when they arrive (v3 to v5) |
 | [Crafting/DT_CraftItems.csv](Crafting/DT_CraftItems.csv) | Things recipes use and make that aren't gear: buds, baggies, sealed bags, trim. | 4 items | 10 more (v2 to v5) |
 | [Crafting/DT_CraftRules.csv](Crafting/DT_CraftRules.csv) | Handful, pinch and crumb sizes on the scale, and what each skill level does for crafting. One row per preset, named by `DT_GameRules`. | `VersionOne` | `Demo`, `Standard` |
 | [Crafting/DT_StashRules.csv](Crafting/DT_StashRules.csv) | How much room product and loose cash take up in a hiding spot you built. The spot itself, with its size, its smell cut and how well it hides, is its row in `DT_Equipment`. One row, `Demo`. | not used | `Demo` (v2) |
@@ -23,14 +24,17 @@ The C++ row structs that Unreal needs to read these files, with a one-line meani
 | [Economy/DT_TrustEvents.csv](Economy/DT_TrustEvents.csv) | What regulars remember: how each thing you do changes their trust and word of mouth, how fast the memory fades, and which lines it colors while it's vivid. Row names are the memory's name in the code. | none | 16 memories (v3) |
 | [Economy/DT_TrustRules.csv](Economy/DT_TrustRules.csv) | How regulars remember, and what trust changes: how many memories they keep, when a memory colors a line, what counts as on time, how trust moves orders, prices, walk-outs, tips, referrals and credit, and how far from a regular's starting trust their lines turn wary or loyal. One row, `Demo`. Memory is off until its version. | not used | `Demo` (v3) |
 | [Economy/DT_CashRules.csv](Economy/DT_CashRules.csv) | Cash banded into bricks: how much room a brick takes, and how long it takes to count cash by hand, loose and in bricks. How much goes into a brick is the `Band_Cash` recipe. One row, `Demo`. | not used | `Demo` (v3) |
-| [Growing/DT_Equipment.csv](Growing/DT_Equipment.csv) | Every item of gear: the starter kit, room items and upgrades, with price, power, noise, light and smell numbers. Crafting stations and tools are rows here too. | 10 starter items | 7 in v2, 1 in v3, 12 in v4, 6 in v5 |
-| [Growing/DT_GearWear.csv](Growing/DT_GearWear.csv) | How long gear lasts, how it quits, what you notice first and how good a home repair can be. One row per piece of gear that wears. | None: nothing wears out | The clip fan, the filter fan, the outlet timer and the homemade fan box (v5) |
+| [Growing/DT_Equipment.csv](Growing/DT_Equipment.csv) | Every item of gear: the starter kit, room items and upgrades, with price, power, noise, light and smell numbers. Crafting stations and tools are rows here too. | 10 starter items | 7 in v2, 1 in v3, 18 in v4, 6 in v5 |
+| [Growing/DT_GrowRoomRules.csv](Growing/DT_GrowRoomRules.csv) | The air in the closet (heat, damp, how still it is), the soil's pH, and when a batch counts as bad. One row per `DT_PlantRules` row, with the same name. | `VersionOne` (no air, no problems) | `Demo`, `Standard` (v4) |
+| [Growing/DT_GrowProblems.csv](Growing/DT_GrowProblems.csv) | The nine things that go wrong with a plant: the shape you see, what brings it on, how fast it grows and fades, and what it costs. | none | 9 problems (v4) |
+| [Growing/DT_GrowRemedies.csv](Growing/DT_GrowRemedies.csv) | What the player can do about them, and the item each uses up. | none | 7 remedies (v4) |
+| [Growing/DT_GearWear.csv](Growing/DT_GearWear.csv) | How long gear lasts, how it quits, what you notice first and how good a home repair can be. One row per piece of gear that wears. | None: nothing wears out | The trim scissors (v4). The clip fan, the filter fan, the outlet timer and the homemade fan box (v5) |
 | [Audio/DT_Soundscape.csv](Audio/DT_Soundscape.csv) | What music and background sound plays when: its hours, weather, heat, the place it comes from, how loud and how often. Explained in [the audio direction](../docs/audio/README.md). | 15 rows (optional, except the lamp hum) | 11 in v2, 14 in v5, 3 in v6 |
 | [Hallway/DT_HallPeople.csv](Hallway/DT_HallPeople.csv) | How each person who comes to the door moves: walking speed, their own knock, how long until they knock again, where they wait when someone else is there, and what the peephole shows. How it plays is in [the people outside the door](../docs/people-at-the-door.md). | Lenny, Kai, Nadia | 7 in v2, 2 in v3, 1 in v4 |
 | [Hallway/DT_HallRoutines.csv](Hallway/DT_HallRoutines.csv) | The neighbor's day, the landlord's rounds and the evening's patrol cars: who is where, on which days, between which hours, and from which heat level. | none | 12 (v2) |
 | [Hallway/DT_HallVisits.csv](Hallway/DT_HallVisits.csv) | Every knock and note that isn't an order: what sets it off, when it comes, how long they wait, and what they do if nobody opens. | none | 17 in v2, 1 in v4 |
 | [Hallway/DT_HallReactions.csv](Hallway/DT_HallReactions.csv) | The signs people give when they notice something (smell, noise, a grow in sight, a long wait, a deputy). A sign shows heat that's already there and never adds any. | none | 25 in v2, 4 in v3 |
-| [Heat/DT_HeatEvents.csv](Heat/DT_HeatEvents.csv) | What raises heat, by how much, and how fast it fades. Crafting hazards are rows here too. | none | 15 events (v2), 2 (v5) |
+| [Heat/DT_HeatEvents.csv](Heat/DT_HeatEvents.csv) | What raises heat, by how much, and how fast it fades. Crafting hazards are rows here too. | none | 15 events (v2), 1 (v3), 2 (v5) |
 | [Heat/DT_HeatLevels.csv](Heat/DT_HeatLevels.csv) | Heat bands from Calm to Raided and what each one can set off. | none | 6 levels (v2) |
 | [Heat/DT_HeatRules.csv](Heat/DT_HeatRules.csv) | How the inspection and a police knock play out: when the inspector comes, how much smell fails it, the time to hide and what a clean door does to heat. One row, `Demo`. | not used | `Demo` (v2) |
 | [Money/DT_MoneyRules.csv](Money/DT_MoneyRules.csv) | Money washing's rules for one mode: the laws' jurisdiction, starting bank balance, base Cover per month, when the meter turns red and when each week's books close. `DT_GameRules` names the row in `MoneyRules`. | not used | `Standard` (stage 3) |
@@ -38,7 +42,7 @@ The C++ row structs that Unreal needs to read these files, with a one-line meani
 | [Money/DT_FrontTypes.csv](Money/DT_FrontTypes.csv) | Kinds of front business: price, typical weekly sales, standard hours and machines, supplies, uncounted trade and fixed costs. | not used | `Laundromat` (stage 3) |
 | [Law/DT_CaseRules.csv](Law/DT_CaseRules.csv) | How the police department works: the three lines, when a detective opens a case or lets it go cold, how much each extra source adds, confirming tips, the lab, warrants and searches, paperwork mistakes and street whispers. `DT_GameRules` names the row in `CaseRules`. | not used | `Stage2`, `Stage3`, `Update2` |
 | [Law/DT_CaseEvidence.csv](Law/DT_CaseEvidence.csv) | Every kind of evidence: where it comes from, how strong it is and its cap, how fast it fades, lab days, and whether it needs a detective to confirm it, an open case, or a chain of custody. | not used | 15 kinds (stage 2), 5 money kinds (stage 3), 4 crew kinds (Update 2) |
-| [Law/DT_CaseFeeds.csv](Law/DT_CaseFeeds.csv) | How each heat event, money signal and crew signal becomes evidence, and how much each point adds. | not used | 17 heat events (stage 2), 5 money signals (stage 3), 4 crew signals (Update 2) |
+| [Law/DT_CaseFeeds.csv](Law/DT_CaseFeeds.csv) | How each heat event, money signal and crew signal becomes evidence, and how much each point adds. | not used | 18 heat events (stage 2), 5 money signals (stage 3), 4 crew signals (Update 2) |
 | [Law/DT_CaseWarrants.csv](Law/DT_CaseWarrants.csv) | What a judge needs to sign a search or arrest warrant, and how long one lasts. | not used | `Search`, `Arrest` (stage 2) |
 | [Law/DT_CaseCharges.csv](Law/DT_CaseCharges.csv) | The charges an arrest can bring: the evidence and weight each needs, how serious it is and its bail. | not used | 5 street charges (stage 2), 3 money charges (stage 3), Conspiracy (Update 2) |
 | [Crew/DT_CrewRules.csv](Crew/DT_CrewRules.csv) | How a crew works in one mode: payday and its grace, crew size, raises, theft, quitting, what makes people talk, being held, rivals' offers, and work while the boss is away. `DT_GameRules` names the row in `CrewRules`. | not used | `Update2` |
@@ -108,7 +112,7 @@ The one-room demo is built in six versions ([docs/one-room-demo.md](../docs/one-
 - The game loads the preset's row, then only the rows of other tables whose `Version` is at or below the preset's `DemoVersion`.
 - In any column, 0 means "not used in this preset". For example `VersionOne` has `FrontedDebtUSD` 0, because the shady contact arrives in version 4.
 
-Version one uses 33 rows in all: the `VersionOne` rules, three regulars and how each of them knocks, three bag sizes, the Good grade, Short Notice seeds, rent and ten starter items, plus nine crafting rows (the `VersionOne` crafting rules, four items, and the two recipes with one step each) and the `VersionOne` skill rules, which switch skill growth off. The 15 version-one rows of `DT_Soundscape` come on top and only play sound.
+Version one uses 35 rows in all: the `VersionOne` rules, three regulars and how each of them knocks, three bag sizes, the Good grade, Short Notice seeds, rent and ten starter items, plus eleven crafting rows (the `VersionOne` crafting rules, four items, and the two recipes with one step each and a row that says you know them) and the `VersionOne` skill rules, which switch skill growth off. The 15 version-one rows of `DT_Soundscape` come on top and only play sound.
 
 ## Import a table into Unreal
 
@@ -126,6 +130,7 @@ Do this once per table, after the row structs from [row-structs.md](row-structs.
 | `DT_CraftItems` | `CraftItemRow` |
 | `DT_Recipes` | `RecipeRow` |
 | `DT_RecipeSteps` | `RecipeStepRow` |
+| `DT_RecipeLearning` | `RecipeLearningRow` |
 | `DT_CraftRules` | `CraftRulesRow` |
 | `DT_StashRules` | `StashRulesRow` |
 | `DT_SkillRules` | `SkillRulesRow` |
@@ -141,6 +146,9 @@ Do this once per table, after the row structs from [row-structs.md](row-structs.
 | `DT_PlantRules` | `PlantRulesRow` |
 | `DT_Equipment` | `EquipmentRow` |
 | `DT_GearWear` | `GearWearRow` |
+| `DT_GrowRoomRules` | `GrowRoomRulesRow` |
+| `DT_GrowProblems` | `GrowProblemRow` |
+| `DT_GrowRemedies` | `GrowRemedyRow` |
 | `DT_HallPeople` | `HallPersonRow` |
 | `DT_HallRoutines` | `HallRoutineRow` |
 | `DT_HallVisits` | `HallVisitRow` |
@@ -184,9 +192,9 @@ Numbers start from real-world figures, then get bent so the game feels right. Th
 
 **Customers.** The three regulars cover the three buying habits (heavy, regular, occasional) and three kinds of judge: Lenny cares about weight, Kai about a fair deal, Nadia about smell and looks. Budgets let each one afford their usual order most weeks, except Lenny, whose money runs out before payday on purpose: in version 3 he asks for credit. If you hold your price at a customer's haggle limit, Lenny walks 1 time in 10, Kai 1 in 4 and Nadia 2 in 5 (`WalkAwayChanceAtLimit`): the less someone depends on you, the readier they are to leave. Just above their usual price the risk is close to nothing. Every customer is an adult, aged 26 to 58.
 
-**Heat.** First tuned with a simple model of a 14-day run, then measured with the real plant and heat models (`bash Tools/test-sim.sh` plays 14-day runs with the demo's customers). An unfiltered Rent Party grow peaks at about 36 just after harvest (People are talking: an inspection notice, no patrol). The fan and carbon filter keep it near 13. Quiet Neighbor peaks near 18 and Short Notice near 22. Two sales to the undercover buyer push heat to about 60, where patrols slow down outside; one sale stops at about 48, just short of that. An unfiltered Rent Party with those two sales reaches about 84, and the police knock in about a third of such runs. A raid needs several mistakes stacked together, so one bad call is a warning, not a game over. The tests check these as bands (for example "below People are talking"), so retuning a number only fails a test when it moves a run into another band.
+**Heat.** First tuned with a simple model of a 14-day run, then measured with the real plant and heat models (`bash Tools/test-sim.sh` plays 14-day runs with the demo's customers). The runs play the demo in its real order: the starter Short Notice, then the strain you picked. An unfiltered Rent Party second grow peaks at about 33 as it ripens on day 12 (People are talking, no patrol). The fan and carbon filter keep it near 14. Short Notice and Quiet Neighbor peak near 23. Two sales to the undercover buyer push heat to about 69, where patrols slow down outside; one sale stops at about 48, just short of that. An unfiltered Rent Party with those two sales reaches about 94, and the police knock in about six in ten of such runs. A raid needs several mistakes stacked together, so one bad call is a warning, not a game over. The tests check these as bands (for example "below People are talking"), so retuning a number only fails a test when it moves a run into another band.
 
-**The inspection and the knock** (`DT_HeatRules`). The inspector comes two days after the notice, at 10:00. The odor limit of 3 sits between the two kinds of grow: an unfiltered Rent Party in late flower smells up to about 7.7 in the room, and with the fan and carbon filter it never passes about 1.5. In the 14-day demo the notice comes on day 11, so by inspection day the buds are drying and the room smells of about 0.8. A shut closet passes and adds about 3 heat. An open closet adds three times LandlordSmellsGrow (36), which takes heat from about 26 to about 62: patrols, but not the police at the door. When the police do knock, a clean door takes a quarter off all heat. That always drops it below the knock level in the demo, which ends that run's knocks. Staying quiet leaves heat where it was, but in 14 days it never stays at the knock level long enough for a second knock, so the 25% and staying quiet are both worth a playtest.
+**The inspection and the knock** (`DT_HeatRules`). The inspector comes two days after the notice, at 10:00. The odor limit of 3 sits between the two kinds of grow: an unfiltered Rent Party in late flower smells up to about 8.1 in the room, and with the fan and carbon filter it never passes about 1.6. In the 14-day demo smell alone reaches People are talking too late for a visit. One sale to the undercover buyer on day 9 brings the notice on day 10 and the inspector on day 12, while the second grow is in late flower. With the filter the room passes. An unfiltered Rent Party fails through a shut closet and heat reaches about 64: patrols, but not the police at the door. An open closet adds three times LandlordSmellsGrow (36) and takes it to about 88, which does bring them. When the police do knock, a clean door takes a quarter off all heat. That always drops it below the knock level in the demo, which ends that run's knocks. Staying quiet leaves heat where it was, and brings a second knock in about one in five of the runs that get a first, so the 25% and staying quiet are both worth a playtest.
 
 A new heat event, witness (`NoticedBy`) or response (`ResponseEvent`) needs code before it does anything, so adding one is a job for Claude: its name goes into the heat model and into `HEAT_EVENTS`, `WITNESSES` or `RESPONSES` in `Tools/check-data.py`.
 
@@ -204,7 +212,8 @@ To see what a number does before changing it, `bash Tools/balance-sweep.sh` play
 | Stop at the first rent day or after an hour | Rent is due on day 7, about an hour in. |
 | A first rent that is tight but payable | You start with $60 and rent is $160. A well-kept plant (23 g, cut the morning after it ripens) paid the rent in all 100 runs, with $104 left in a typical run when you meet hagglers halfway and $110 when you hold your price (one eviction in 100). A careless plant (14 g) paid it 66 times in 100, with about $2 left: properly tight. A neglected plant (10 g) never paid it. The careful player's margin is wider than the earlier estimate of $61, but rent is a poor lever for tightening it: at $170 the careless plant pays 0 times in 100 (it sells about three eighths, which only just covers $160), while the well-kept plant still keeps $94. Playtest before changing it. These numbers come from the selling model's own test, which has no stash jar. In the week playthrough, with the 8 g stash jar and `StartWater` 0.4, a careful player keeps about $171 and a careless one pays every time with about $69 left. |
 | Lenny runs short before payday | At the starting price he buys 2.5 times a week and spends about 2 days a month wanting with no money left, the gap version 3's credit asks fill. |
-| Full demo: the good ending takes effort | `MovingUpSavingsUSD` is $300. Careful play with no upgrades ended the 14 days with about $50 to $150. A better lamp and a stronger strain ended with about $280 to $450. |
+| Full demo: time for a second grow, so what the first one taught pays off | `BiologySpeed` in the `Demo` row of `DT_PlantRules` is 18. A normal player cuts the first plant on day 5 or 6 and the second on day 10 to 13, depending on the strain, and sells some of it before the last night in every one of 360 runs, even after a slow start and a day's wait for the seed. 18 is the slowest speed that does: at 17 the slowest starters miss it, and at 10, the number until December 2026, nobody's second grow ripens. A careful second grow sells for $115 to $145 by the last night, against $68 for a careless first. |
+| Full demo: the good ending takes effort | `MovingUpSavingsUSD` is $300. Normal play with no upgrades ends the 14 days with about $170. Careful play with the SP-100 lamp, Rent Party and the leftovers sold to Plumber ends with about $370. |
 
 ## Equipment effects
 
@@ -220,6 +229,7 @@ The `Effect` column of `DT_Equipment` names one extra thing an item does, and `E
 | `CureCapacityGrams` | Holds product for curing, smell-proof | Grams it holds |
 | `DoorSecurity` | Makes the door harder to force | Strength, 0 to 100 |
 | `HangDrying` | Lets you hang branches to dry slowly | 1 when on |
+| `PlantFood` | Feeds a pot | How much one use adds to the soil, as a share of all it can hold |
 | `RevealsClimate` | Shows temperature and humidity | 1 when on |
 | `RevealsPh` | Shows the water's pH | 1 when on |
 | `RevealsTrichomes` | Shows ripeness up close | 1 when on |
@@ -241,9 +251,32 @@ Every crafting job is one recipe in `DT_Recipes` with one to four hands-on steps
 - **Cash goes into bricks (version 3).** `Band_Cash` takes $100 of loose cash and one rubber band. The cash stays in the pile, so the game must not take it out of the jar: only the band is used up. `Economy/DT_CashRules` says how much less room a neat brick takes and how much quicker it is to count, and a rushed one lies in between. The data check refuses a brick that takes as much room, or as long to count, as the same cash loose. [How cash bricks work](../Plugins/FeloniousSim/README.md#how-cash-bricks-work-in-short) has the rest.
 - **The tests read these tables.** `bash Tools/test-sim.sh` weighs hundreds of bags with the real numbers and checks that a careful player hits an exact quarter in about 15 taps. If you change a grab size or a step's window, run it.
 
+### Learning a recipe
+
+A player can only make what they know, and they learn from the room and from people, never from a menu. `DT_RecipeLearning` has one row for each way to learn a recipe:
+
+| `LearnedFrom` | What teaches it | What to fill in |
+| --- | --- | --- |
+| `Start` | Nothing: they know it from the first day of its version | `Event` and `Teacher` are None |
+| `Room` | Something they find, such as the creaky board | `Event` is the `Room.` event it sends |
+| `Person` | Somebody who shows them | `Teacher` is their `DT_Contacts` row, and `Event` starts with `Contact.` and that name. A line in `DT_StoryScenes` sends it |
+
+- **A new recipe needs a row here,** in the same version, or nobody could ever make it. `python3 Tools/check-data.py` says which one is missing.
+- **People here match `DT_Unlocks`.** Its People route for a recipe names the same teacher in the same version.
+- **What somebody taught you, they know about you.** The game remembers which row taught each recipe.
+
+### Cleaning the scissors (demo version 4)
+
+Every plant you trim leaves resin on the scissors (`TrimKit` in `Growing/DT_GearWear.csv`), and sticky scissors make a clean cut harder: they narrow the `Trim` step's `PerfectBand` and `Window`, the way shaky hands do. `Clean_TrimKit` is one quick wipe that takes it off again.
+
+- **`Life` is how many plants** until they are as sticky as they get, and `WornShare` is how much of the window is left then. They never quit (`Fails` is `None`).
+- **It only costs looks.** Weight and potency stay the same, and careful hands on the worst scissors still beat casual ones on clean scissors.
+- **Cleaning uses nothing up.** The same pair comes back, and `RepairsTo` 1 means a good wipe makes them as new. A lazy one helps less and never hurts.
+- **Versions one to three have none of it.** Trimming there is the same as ever.
+
 ### Repairs (demo version 5)
 
-From version 5 the clip fan, the filter fan and the outlet timer wear out. `Growing/DT_GearWear.csv` has a row for each, named after its `DT_Equipment` row. Gear without a row lasts forever, and so does all gear in earlier versions.
+From version 5 the clip fan, the filter fan and the outlet timer wear out. `Growing/DT_GearWear.csv` has a row for each, named after its `DT_Equipment` row. Gear without a row lasts forever, and so does all gear before its row's `Version`.
 
 - **One condition.** Every piece runs from 1 (as new) down to 0 (worn out). `Life` is how many days of running, or uses, an average one gets, and `LifeVariation` how much one piece may differ from the next. `WornShare` is how much of its job it still does just before the end.
 - **You can see it coming.** From `SignsFrom` down, looking at it gives `SignsLine`. At 0 it fails: `Stops` is a dead fan, `Sticks` is a timer that leaves the lamp on or off, whichever it was.
@@ -265,6 +298,22 @@ Two things the player can make instead of buy, each a `Build` recipe that gives 
 - **The pad wears out and the fan doesn't.** The box's `DT_GearWear` row has `Fails` `None`: it never quits, it just stops less and less smell, down to a fifth of it after about five days. `Repair_FanBox` fits a new pad.
 - **Built things are never sold.** `python3 Tools/check-data.py` wants a recipe for every `Built` row, by the version the row arrives in, and no price or shop.
 - **The steps stay vague on purpose.** They say "put it together" and "close the gaps", never how a real one is made ([content rules](../docs/content-rules.md)).
+
+## What goes wrong with a grow (demo version 4)
+
+Three tables hold the closet's air, the nine problems and the seven remedies. What each problem looks like and what fixes it is in [what goes wrong with a grow](../docs/proposals/grow-problems.md); how the code works is in [the plugin's README](../Plugins/FeloniousSim/README.md#what-goes-wrong-with-a-grow-in-short-demo-version-4).
+
+- **The switch.** `bGrowProblems` in `DT_GrowRoomRules`, together with the row's `Version`. With it off there is no air, no pest and no mold on the plant.
+- **"From" and "Full".** `TempFromC` is where a problem starts to like it, and `TempFullC` where it likes it best. "From" can be the higher number, for something that likes it dry. Both 0 means it doesn't care.
+- **Pests keep pace with plants.** The days in `DT_GrowProblems` and `DT_GrowRemedies` are for plants that grow 10 times faster than real. `ProblemSpeed` turns them into in-game days: 1.8 in `Demo` (`BiologySpeed` 18) and 0.4 in `Standard` (3.5). If you change `BiologySpeed`, move `ProblemSpeed`, `PhPerPot` and `ResidueFadePerDay` with it, and `FeedUseMultiplier` in `DT_PlantRules`. Too low and nothing ever shows before the harvest; too high and there's no time to act. A test plays the usual mistakes with two strains: the first sign has to come a day before harvest, and acting half a day after it has to save most of the plant.
+- **To make it all gentler or harsher,** turn `ProblemPressure`, how well everything grows on the player's plants.
+- **A damp jar gives you the night.** `JarMoldPace` slows mold in a closed jar, so a jar that smells damp goes bad after about 12 in-game hours, not 4.
+- **A shape for every problem.** `ShapeSign` is one of nine shapes, and `None` isn't one of them. `ColorHelp` says what the color adds, for the artist.
+- **A new remedy is a new row**, and `Item` is the gear it uses up, or `None` for work done by hand. A new problem or sign needs code.
+- **A bad batch.** Below `BadBatchSafety` anyone can see that a batch is moldy. It can't be lower than `SickBelowSafety` in `DT_TrustRules`, or a batch could make people sick and look fine. A plant cut while its pot is soaked starts with `SoakedHarvestMoldDays` of mold, already from `SoakedHarvestVersion` 3.
+- **Sick customers** (version 3) are in `DT_TrustRules`: how unsafe a bag has to be (`SickBelowSafety`), how long until it hits (`SickAfterHours`) and how long they stay in bed and don't order (`SickDays`).
+
+`python3 Tools/check-data.py` refuses a problem that can't start or can't be cured, a remedy that does nothing and a closet the lamp would heat up without end.
 
 ## Money (stage 3, switched off in the demo)
 

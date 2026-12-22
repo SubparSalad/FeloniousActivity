@@ -34,6 +34,8 @@ namespace SaveSim
 			constexpr std::uint16_t AskedCreditThisWeek = 8;
 			constexpr std::uint16_t Introduced = 9;
 			constexpr std::uint16_t IntroducedDay = 10;
+			constexpr std::uint16_t SickMinute = 11;
+			constexpr std::uint16_t WellDay = 12;
 		}
 
 		// Inside each memory.
@@ -78,6 +80,8 @@ namespace SaveSim
 			One.WriteBool(RegularField::AskedCreditThisWeek, Regular.bAskedCreditThisWeek);
 			One.WriteBool(RegularField::Introduced, Regular.bIntroduced);
 			One.WriteInt32(RegularField::IntroducedDay, Regular.IntroducedDay);
+			One.WriteInt64(RegularField::SickMinute, Regular.SickMinute);
+			One.WriteInt32(RegularField::WellDay, Regular.WellDay);
 			Out.WriteObject(RegularsField::Regular, One);
 		}
 		FSection Section;
@@ -125,9 +129,12 @@ namespace SaveSim
 			One.ReadBool(RegularField::AskedCreditThisWeek, Regular.bAskedCreditThisWeek);
 			One.ReadBool(RegularField::Introduced, Regular.bIntroduced);
 			One.ReadInt32(RegularField::IntroducedDay, Regular.IntroducedDay);
+			One.ReadInt64(RegularField::SickMinute, Regular.SickMinute);
+			One.ReadInt32(RegularField::WellDay, Regular.WellDay);
 			if (!std::isfinite(Regular.Trust) || Regular.Trust < 0.0 || Regular.Trust > 100.0
 				|| !Limits::IsAmount(Regular.LastPaidPerGram)
-				|| Grade < 0 || Grade > HighestGrade || !Limits::IsCents(Regular.Owed) || !Limits::IsDay(Regular.IntroducedDay))
+				|| Grade < 0 || Grade > HighestGrade || !Limits::IsCents(Regular.Owed) || !Limits::IsDay(Regular.IntroducedDay)
+				|| !Limits::IsMinute(Regular.SickMinute) || !Limits::IsDay(Regular.WellDay))
 			{
 				OutProblem = Damaged;
 				return false;

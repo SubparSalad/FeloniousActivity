@@ -182,6 +182,15 @@ namespace PlantSim
 		float Burn = 0.f;      // 0 is safe, 1 is the lamp touching the leaves
 	};
 
+	// What the room around a plant does to it for one hour (GrowRoom.h and GrowProblems.h
+	// work it out). Left as it is, it does nothing, which is how a plant lives before demo
+	// version 4: without any air, mold or pests.
+	struct FSurroundings
+	{
+		float Condition = 1.f; // 0 to 1: how well it can live with the heat, pests and mold around it
+		float WaterUse = 1.f;  // how fast its pot dries, as a multiple of the usual speed
+	};
+
 	// What happened during an hour, so the game can react (sounds, messages, events).
 	namespace Event
 	{
@@ -206,7 +215,7 @@ namespace PlantSim
 		float Feed = 0.f;            // soil food
 		float Health = 1.f;          // 0 to 1; the plant dies at 0
 		float Stress = 0.f;          // 0 to 1; fades slowly after a problem is fixed
-		float TipBurn = 0.f;         // 0 to 1; burnt leaf tips from a close lamp or too much food
+		float TipBurn = 0.f;         // 0 to 1; burnt leaf tips from a close lamp or too much food. The tips curl as well as turn brown
 		float Legginess = 0.f;       // 0 to 1: how short of light it has been while growing; makes it stretch
 		float GrowthHours = 0.f;     // biological hours spent building its frame, for Legginess
 
@@ -236,7 +245,7 @@ namespace PlantSim
 		float BudFill = 0.f;      // 0 to about 1: bud mass against the strain's best
 		float Droop = 0.f;        // 0 to 1: too dry or too wet
 		float Yellowing = 0.f;    // 0 to 1: poor health or hunger
-		float TipBurn = 0.f;      // 0 to 1
+		float TipBurn = 0.f;      // 0 to 1: leaf tips curl up and turn brown. The curl has to show, not only the color
 		float Legginess = 0.f;    // 0 to 1: long, thin stems from too little light
 		float WaterLevel = 0.f;   // 0 to 1: how heavy the pot feels
 		float ClearShare = 1.f;   // trichome colors under a loupe; the three add up to 1
@@ -261,8 +270,9 @@ namespace PlantSim
 		float DaysToDry = -1.f;    // set when it first got dry; negative until then
 		float DrySmoothnessScore = -1.f; // set when it first got dry; negative until then
 		float AromaKeep = 1.f;     // share of aroma not yet lost
-		float MoldDays = 0.f;      // days spent in conditions where mold grows
+		float MoldDays = 0.f;      // days spent in conditions where mold grows, and mold it brought from the plant
 		float CureHours = 0.f;
+		float Taint = 0.f;         // 0 to 100: points of safety and smoothness lost to what was sprayed on it (GrowProblems.h)
 	};
 
 	// The batch's report card.
@@ -293,8 +303,9 @@ namespace PlantSim
 	FPlant NewPlant(const FRules& Rules);
 
 	// Runs one in-game hour. Returns the Event flags for what happened. Light that isn't
-	// a real number counts as darkness.
-	std::uint32_t AdvanceGameHour(FPlant& Plant, const FStrain& Strain, const FRules& Rules, const FLight& Light);
+	// a real number counts as darkness, and surroundings that aren't change nothing.
+	std::uint32_t AdvanceGameHour(FPlant& Plant, const FStrain& Strain, const FRules& Rules, const FLight& Light,
+		const FSurroundings& Surroundings = FSurroundings());
 
 	// Pours water, as a share of the pot. Water past a full pot drains out and washes out some food.
 	// A pour that isn't a real number ("not a number" or infinity) is refused and changes nothing.

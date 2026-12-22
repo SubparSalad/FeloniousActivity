@@ -84,7 +84,7 @@ class Dialogue(Workshop):
 
     def test_every_grow_problem_has_advice(self):
         self.set_cell(self.BARKS, "GardenClerk_Advice_BudRot_01", "Situation", "Advice_Rot")
-        self.assert_says("problem BudRot", "needs a GardenClerk line", "Situation Advice_BudRot", "Advice_Rot is the only line about Rot", count=2)
+        self.assert_says("DT_GrowProblems.csv", "Row BudRot", "needs a GardenClerk line", "Situation Advice_BudRot", "Advice_Rot names no row of DT_GrowProblems", count=2)
 
     def test_gear_denise_sells_has_her_line(self):
         self.set_cell(self.BARKS, "GardenClerk_Sells_Kit_pH_01", "Situation", "Sells_Kit_PH")
@@ -96,7 +96,7 @@ class Dialogue(Workshop):
 
     def test_a_grow_problem_without_its_first_line_is_still_a_problem(self):
         self.set_cell(self.BARKS, "Player_Trouble_BudRot_01", "Situation", "Recovered")
-        self.assert_says("problem BudRot", "needs a Player line", "Situation Trouble_BudRot", count=1)
+        self.assert_says("Row BudRot", "needs a Player line", "Situation Trouble_BudRot", count=1)
 
     def test_a_gift_is_looked_at_and_not_thought_about(self):
         self.set_cell(self.BARKS, "Player_Inspect_Wrench_01", "Channel", "Thought")

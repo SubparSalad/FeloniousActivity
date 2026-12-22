@@ -8,7 +8,8 @@
 // curve from Data/Progression/DT_SkillRules.
 //
 // How a craft runs, on the server:
-//   1. CheckCanCraft: the player is at the station, holding the tool, with the inputs.
+//   1. CheckCanCraft: the player knows the recipe (RecipeLearning.h) and is at the station,
+//      holding the tool, with the inputs.
 //   2. Each step's hands-on action ends in one number: grams on the pan, the share of
 //      clean cuts, how hard the pry bar was pushed, seconds on the heat. ScoreStep
 //      scores it against the step's window.
@@ -147,6 +148,7 @@ namespace CraftSim
 	{
 		Ok,
 		NoSteps,      // a broken recipe row
+		NotLearned,   // this player doesn't know the recipe yet
 		NotAtStation,
 		NoTool,
 		MissingInput, // not enough of an input to hand
@@ -156,6 +158,7 @@ namespace CraftSim
 	// What the game found around the player when they started.
 	struct FCraftContext
 	{
+		bool bKnowsRecipe = false;         // Knows in RecipeLearning.h, for this player
 		bool bAtStation = false;           // true also for recipes with no station
 		bool bHasTool = false;             // true also for recipes with no tool
 		float InputsOnHand[MaxInputs] = {};
@@ -187,8 +190,10 @@ namespace CraftSim
 	int SkillLevelOf(const FCrafter& Crafter, const FRules& Rules, ESkill Skill);
 	FReveal RevealFor(const FRules& Rules, int Level);
 
-	// How much a step's widths stretch: 1 for a measurement, otherwise realism, skill and steady hands.
-	float WindowMultiplier(const FRules& Rules, EControl Control, int Level, float Steadiness);
+	// How much a step's widths stretch: 1 for a measurement, otherwise realism, skill, steady hands and
+	// the tool. ToolShare is how much of its job the recipe's Tool still does (GearSim::EffectShare):
+	// 1 as new, less when it is worn or sticky (C9). A readout that marks the window uses the same number.
+	float WindowMultiplier(const FRules& Rules, EControl Control, int Level, float Steadiness, float ToolShare = 1.f);
 
 	// The step's target for this craft.
 	float TargetFor(const FStep& Step, float OrderGrams);
@@ -197,9 +202,10 @@ namespace CraftSim
 	FStepResult ScoreStep(const FStep& Step, float Value, float Target, float Multiplier);
 
 	// Runs a whole craft. Values holds one hands-on result per step, in step order;
-	// missing values count as 0. Doesn't change the crafter: see AddPractice.
+	// missing values count as 0. ToolShare is as in WindowMultiplier. Doesn't change the crafter
+	// or the tool: see AddPractice and GearSim::Use.
 	FCraftResult Craft(const FRecipe& Recipe, const FRules& Rules, const FCrafter& Crafter,
-		const float* Values, int ValueCount, float OrderGrams);
+		const float* Values, int ValueCount, float OrderGrams, float ToolShare = 1.f);
 
 	// Gives the crafter the practice from a craft. Returns their new level in the recipe's skill.
 	int AddPractice(FCrafter& Crafter, const FRecipe& Recipe, const FRules& Rules, const FCraftResult& Result);

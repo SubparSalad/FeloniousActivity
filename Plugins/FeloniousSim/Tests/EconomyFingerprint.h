@@ -99,8 +99,10 @@ namespace SimTest
 	// The player looks every 15 in-game minutes.
 	// TypeCounts, when given, counts the events of each type, to show which paths were walked.
 	// OutEnd, when given, receives the economy as the run left it, and OutAll every event in order.
+	// BagSafety is the Safety score of every bag handed over: 100 is clean, 0 is full of mold.
 	inline std::uint64_t FingerprintRun(const EconomySim::FSetup& Setup, std::uint64_t Seed, int Days,
-		std::map<int, int>* TypeCounts = nullptr, EconomySim::FEconomy* OutEnd = nullptr, EconomySim::FEvents* OutAll = nullptr)
+		std::map<int, int>* TypeCounts = nullptr, EconomySim::FEconomy* OutEnd = nullptr, EconomySim::FEvents* OutAll = nullptr,
+		float BagSafety = 100.f)
 	{
 		using namespace EconomySim;
 		FFingerprint Print;
@@ -199,6 +201,7 @@ namespace SimTest
 					const float Grams = Setup.PackageSizes[static_cast<size_t>(Order->Package)].Grams;
 					FBag Bag;
 					Bag.Grams = Grams;
+					Bag.Safety = BagSafety;
 					const int Choice = Dice.Roll(20);
 					if (Choice < 2)
 					{
@@ -257,12 +260,12 @@ namespace SimTest
 
 	// Many runs folded together.
 	inline std::uint64_t FingerprintRuns(const EconomySim::FSetup& Setup, int Runs, int Days,
-		std::map<int, int>* TypeCounts = nullptr)
+		std::map<int, int>* TypeCounts = nullptr, float BagSafety = 100.f)
 	{
 		FFingerprint Print;
 		for (int Run = 1; Run <= Runs; ++Run)
 		{
-			Print.Add(static_cast<std::int64_t>(FingerprintRun(Setup, static_cast<std::uint64_t>(Run), Days, TypeCounts)));
+			Print.Add(static_cast<std::int64_t>(FingerprintRun(Setup, static_cast<std::uint64_t>(Run), Days, TypeCounts, nullptr, nullptr, BagSafety)));
 		}
 		return Print.Value;
 	}

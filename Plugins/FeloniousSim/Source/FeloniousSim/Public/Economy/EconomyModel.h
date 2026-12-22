@@ -118,6 +118,7 @@ namespace EconomySim
 		float ReferralChancePerWeek = 0.f;   // chance a week they send a friend, at their starting trust
 		float AsksForCreditChance = 0.f;     // chance they ask to pay later when their budget can't cover their usual
 		int ReferredBy = -1;                 // index into FSetup::Customers of whoever sends them, or -1
+		bool bUndercover = false;            // a police officer: his bag goes into an evidence bag, so it never makes him sick
 	};
 
 	// One row of DT_Bills. Version one has one bill, rent, at a fixed amount.
@@ -148,6 +149,7 @@ namespace EconomySim
 	{
 		float Grams = 0.f; // what it really weighs
 		PlantSim::EGrade Grade = PlantSim::EGrade::Good;
+		float Safety = 100.f; // PlantSim::FQuality::Safety: 0 to 100. Mold and leaf spray lower it. From version 3 a low one makes the buyer sick
 	};
 
 	enum class EOrderStatus : std::uint8_t
@@ -213,6 +215,7 @@ namespace EconomySim
 		FCents Tips = 0;          // tips on top of the price
 		FCents CreditGiven = 0;   // bags handed over on credit, at their price
 		FCents CreditRepaid = 0;  // credit paid back
+		int CustomersSick = 0;    // regulars a bag of yours made sick today
 	};
 
 	// The whole selling side of a run. Server only.
@@ -262,8 +265,9 @@ namespace EconomySim
 		Referral,      // they're sending a friend
 		Tip,           // a tip on top of the price
 		StopsTexting,  // their trust fell too low: a last text before they go quiet
-		// Every version. Last, so the values above keep the numbers they had.
-		NoAnswer       // nobody opened the door, so they text (version 3 says GaveUp instead)
+		// Every version. Below here each new line goes last, so the values above keep the numbers they had.
+		NoAnswer,      // nobody opened the door, so they text (version 3 says GaveUp instead)
+		BadBatch       // version 3: the bag made them sick
 	};
 
 	enum class EEventType : std::uint8_t
@@ -287,7 +291,8 @@ namespace EconomySim
 		CreditRepaid,   // they paid back what they owed (Amount)
 		Referred,       // they're sending a friend (Line: Referral; Friend is who)
 		Remembered,     // a regular will remember this (TrustEvent, TrustChange): for the notebook, the story and debugging
-		StoppedTexting  // their trust just fell below StopsOrderingBelowTrust: they won't text again unless it recovers (Line: StopsTexting)
+		StoppedTexting, // their trust just fell below StopsOrderingBelowTrust: they won't text again unless it recovers (Line: StopsTexting)
+		GotSick         // a bag you sold them made them sick, and they text about it (Line: BadBatch; OrderId is tonight's order, now off, or 0)
 	};
 
 	struct FEvent
@@ -379,9 +384,9 @@ namespace EconomySim
 	// Grams that aren't a real number, or a price too big for any jar, give 0.
 	FCents BagPrice(FCents PricePerGram, float Grams);
 
-	// The bag to offer for a sealed bag the server holds: what is really in it and the grade
-	// it was sealed with, never what the scale showed or what a player's game says. The
-	// handover always goes through this, so a client can't sell a gram as an eighth.
+	// The bag to offer for a sealed bag the server holds: what is really in it, and the grade
+	// and safety it was sealed with, never what the scale showed or what a player's game says.
+	// The handover always goes through this, so a client can't sell a gram as an eighth.
 	FBag BagForSale(const CraftSim::FBag& Sealed);
 
 	// Dollars (from a data table or the phone) to whole cents, to the nearest cent. Returns
@@ -391,9 +396,9 @@ namespace EconomySim
 	// The open order with this id, or null.
 	const FOrder* FindOrder(const FEconomy& Economy, int OrderId);
 
-	// Version 3: tells a regular about something another system saw, such as a bad batch
-	// (SoldBadBatch, from version 4's mold). Does nothing while memory is off. Returns
-	// the trust change.
+	// Version 3: tells a regular about something another system saw. Does nothing while
+	// memory is off. Returns the trust change. (A bag that isn't safe needs no help: whoever
+	// buys it gets sick and remembers SoldBadBatch by itself.)
 	double RecordTrustEvent(FEconomy& Economy, const FSetup& Setup, int Customer, ETrustEvent Event, float Detail, FEvents& OutEvents);
 
 	// Version 3: how this regular feels about you right now (see ETrustLevel). None while

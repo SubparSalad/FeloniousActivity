@@ -405,19 +405,40 @@ version = 4
 design = ["Plugins/FeloniousSim/README.md#how-strains-and-genetics-work-in-short", "private:growing"]
 numbers = ["Data/Growing/DT_GeneticsRules.csv", "Data/Growing/DT_PlantStrains.csv"]
 code = ["Growing"]
-tests = ["StrainGeneticsTests.cpp"]
+tests = ["StrainGeneticsTests.cpp", "DemoPlaythroughTests.cpp"]
 
 [[system]]
-name = "Pests, mold and exact buds"
-about = "A second, more careful grow: things that go wrong in it, and buds of real sizes to fit a bag."
+name = "Pests, mold and a bad batch"
+about = "The closet gets hot, damp or still, and something moves in. See it in time, or sell buds that make people sick."
 stage = "3"
 version = 4
-design = ["docs/mechanics/01-bud-by-bud.md", "private:growing"]
+design = ["docs/proposals/grow-problems.md", "Plugins/FeloniousSim/README.md#what-goes-wrong-with-a-grow-in-short-demo-version-4", "private:growing"]
+numbers = ["Data/Growing/DT_GrowRoomRules.csv", "Data/Growing/DT_GrowProblems.csv", "Data/Growing/DT_GrowRemedies.csv"]
+code = ["Growing"]
+tests = ["GrowRoomTests.cpp", "GrowRoomSaveTests.cpp"]
+
+[[system]]
+name = "Exact buds"
+about = "Buds of real sizes, picked one by one to fit a bag."
+stage = "3"
+version = 4
+design = ["docs/mechanics/01-bud-by-bud.md"]
 coming = ["numbers", "code"]
 
 [[system]]
+name = "Learning recipes from the room and from people"
+about = "Lift the creaky board and you know how to build a stash. The Plumber shows you the bags that keep the smell in."
+stage = "2"
+version = 2
+design = ["Plugins/FeloniousSim/README.md#how-recipes-are-learned-in-short", "private:crafting"]
+numbers = ["Data/Crafting/DT_RecipeLearning.csv"]
+code = ["Crafting"]
+tests = ["RecipeLearningTests.cpp"]
+content = ["Data/Story/DT_StoryScenes.csv"]
+
+[[system]]
 name = "Gear that breaks and home repairs"
-about = "Fans quit and timers stick. Buy new, fix it with pawn-shop parts, or build your own and hope it holds."
+about = "Scissors get sticky, fans quit and timers stick. Clean it, buy new, fix it with pawn-shop parts, or build your own and hope it holds."
 stage = "3"
 version = 5
 design = ["Plugins/FeloniousSim/README.md#how-gear-wears-out-in-short", "private:crafting"]
@@ -437,8 +458,8 @@ coming = ["numbers", "code"]
 name = "The long climb"
 about = "Seven rungs from the closet to the way out, contacts who open doors, and what getting caught keeps."
 stage = "3"
-design = ["docs/progression.md"]
-numbers = ["Data/Progression", "Tools/pacing.py"]
+design = ["docs/progression.md", "docs/balance/long-game.md"]
+numbers = ["Data/Progression", "Tools/pacing.py", "Tools/long-game.sh"]
 coming = ["code"]
 
 [[system]]

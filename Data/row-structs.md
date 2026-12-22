@@ -2,7 +2,7 @@
 
 Unreal needs a **row struct** for each data table: a C++ struct whose properties have the same names as the CSV's columns. This file holds the structs for tables no simulation reads yet, ready to paste in when the Unreal project's `Source/` folder exists (week 1, "the empty data tables are wired in"). It is also the column reference: every column has a one-line comment that says what it means and its unit.
 
-Tables that a simulation reads have their structs in the Felonious Sim plugin instead, next to the code that reads them: `DT_PlantStrains` and `DT_PlantRules` in `Public/Growing/PlantDataRows.h`, `DT_GeneticsRules` in `Public/Growing/StrainGeneticsRows.h`, and the game rules and economy tables as listed [below](#coregamerulesrowh-and-economyeconomydatarowsh-in-the-felonious-sim-plugin).
+Tables that a simulation reads have their structs in the Felonious Sim plugin instead, next to the code that reads them: `DT_PlantStrains` and `DT_PlantRules` in `Public/Growing/PlantDataRows.h`, `DT_GeneticsRules` in `Public/Growing/StrainGeneticsRows.h`, `DT_GrowRoomRules`, `DT_GrowProblems` and `DT_GrowRemedies` in `Public/Growing/GrowRoomRows.h`, and the game rules and economy tables as listed [below](#coregamerulesrowh-and-economyeconomydatarowsh-in-the-felonious-sim-plugin).
 
 How to add them:
 
@@ -39,7 +39,7 @@ The other columns are imported and wait for the version that uses them.
 
 ## Crafting/CraftingRows.h
 
-Recipes, their hands-on steps, the things they use and make, the crafting rules, the room things take up in a hiding spot you built, and what banding cash into bricks changes. The design is in the [crafting system design](https://claude.ai/artifact/9wghPWbD3Lj5Phyxz3LZoy). The tested rules that read these rows are in `Plugins/FeloniousSim` (`Crafting/CraftModel.h`); these structs move into that plugin when the crafting component is built (build weeks 10 to 12).
+Recipes, their hands-on steps, the things they use and make, the crafting rules, the room things take up in a hiding spot you built, and what banding cash into bricks changes. The design is in the [crafting system design](https://claude.ai/artifact/9wghPWbD3Lj5Phyxz3LZoy). The tested rules that read these rows are in `Plugins/FeloniousSim` (`Crafting/CraftModel.h`, `Crafting/RecipeLearning.h` for who knows what); these structs move into that plugin when the crafting component is built (build weeks 10 to 12).
 
 Stations and tools are rows of `DT_Equipment`, and hazards are rows of `DT_HeatEvents`, so crafting has no tables of its own for them.
 
@@ -109,6 +109,15 @@ enum class EStepTargetSource : uint8
 {
 	Fixed,
 	Order
+};
+
+/** How a recipe is learned. */
+UENUM(BlueprintType)
+enum class ERecipeLearnedFrom : uint8
+{
+	Start,
+	Room,
+	Person
 };
 
 /** One row of DT_CraftItems: something recipes use or make that isn't gear. */
@@ -284,6 +293,37 @@ struct FELONIOUSACTIVITY_API FRecipeStepRow : public FTableRowBase
 	/** Weight in the recipe's finish. 0 counts only as practice. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Quality")
 	float QualityWeight = 1.f;
+
+	/** Designer notes. Not shown to players. */
+	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
+	FString Notes;
+};
+
+/** One row of DT_RecipeLearning: one way to learn a recipe. */
+USTRUCT(BlueprintType)
+struct FELONIOUSACTIVITY_API FRecipeLearningRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	/** Demo version it starts teaching in: its recipe's version, or later. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
+	int32 Version = 1;
+
+	/** Row in DT_Recipes it teaches. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Learning")
+	FName Recipe;
+
+	/** Start: known from the first day. Room: something they find. Person: somebody shows them. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Learning")
+	ERecipeLearnedFrom LearnedFrom = ERecipeLearnedFrom::Start;
+
+	/** The shared game event that teaches it, such as Room.Floorboard.Opened, or None for Start. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Learning")
+	FName Event;
+
+	/** Row in DT_Contacts who teaches it, or None. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Learning")
+	FName Teacher;
 
 	/** Designer notes. Not shown to players. */
 	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
