@@ -37,7 +37,7 @@ The game's simulations live in a plugin, `Plugins/FeloniousSim`, which has been 
 | The build stops with red `error:` lines | Normal for a first build. Paste nothing: Claude reads the build output itself. If it's stuck after three tries, ask it to explain the error in plain words before trying again |
 | Felonious Sim isn't in the Plugins list | The `.uproject` change didn't save, or the plugin folder isn't at `Plugins/FeloniousSim`. Ask Claude to check both |
 
-More in [When it doesn't work](when-it-doesnt-work.md#the-build-and-the-plugin).
+[Your first build](../first-build.md#the-plugins-first-build) explains what these errors mean, and how to stop for the day without losing anything. More in [When it doesn't work](when-it-doesnt-work.md#the-build-and-the-plugin).
 
 ### Part 2: A game state, and the server in charge
 
@@ -362,9 +362,15 @@ The game uses Esc to back out of every screen and to pause. In the editor, Esc s
    - Minute hand angle: **Fraction** of the hour × 360.
    - Hour hand angle: (hour **%** 12) × 30. (The `%` node is the remainder.)
    - **Set Relative Rotation** on each hand, putting the angle on the axis you found. If the hands run backwards, multiply by -1. On Pitch they should need it.
-5. Place it with the `WallClock` row of the [studio layout](../../level/studio-layout.md#placement-table): Location 220, 115, 190 and Rotation Z 90. That hangs it on the closet's front wall, facing the mattress. If you placed the three clock models by hand in [session 13](../first-month/week-3.md#session-13-door-window-closet-and-furniture), delete them first.
+5. **Hang it on the wall.** It goes on the closet's front wall, facing the mattress. The numbers are the `WallClock` row of the [studio layout](../../level/studio-layout.md#placement-table).
+   1. Click **Compile**, then **Save**, and go back to the `L_Studio` tab at the top.
+   2. If you placed clock models by hand in [session 13](../first-month/week-3.md#session-13-door-window-closet-and-furniture), type `clock` in the **Outliner**'s search box, click each one it finds and press **Delete**. Then clear the search box.
+   3. Press **Ctrl+Space** to open the Content Drawer, find `BP_WallClock`, and drag it into the room. Anywhere will do.
+   4. It's still selected. In **Details**, under **Transform**, click in Location's first box and type `220`, press **Tab**, type `115`, press **Tab**, type `190`, press **Enter**.
+   5. In Rotation's third box (Z), type `90` and press **Enter**. The first two stay 0.
+   6. Click in the viewport and press **F** to fly to it. You should see the clock's face from inside the room.
 
-   **Nobody has checked the 90 in Unreal yet.** It's worked out from how Unreal imports models. If the clock is buried in the wall, type -90 instead and tell Claude, so the table can be fixed.
+   **Nobody has checked the 90 in Unreal yet.** It's worked out from how Unreal imports models. If the clock is buried in the wall, type `-90` in that third box instead and tell Claude, so the table can be fixed.
 
 This runs on every PC, which is right: hands are only looks. The time itself comes from the server.
 
