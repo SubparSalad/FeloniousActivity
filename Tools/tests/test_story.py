@@ -23,11 +23,25 @@ class StoryWorkshop(Workshop):
 
     def setUp(self):
         super().setUp()
-        for module in ("radio.py", "phone.py", "caught_story.py"):
+        for module in ("radio.py", "phone.py", "caught_story.py", "crew_story.py"):
             shutil.copy(REPO / "Tools" / module, self.root / "Tools")
         (self.root / "docs/story").mkdir()
-        for script in ("demo-script.md", "radio-script.md", "phone-script.md", "caught-script.md"):
+        for script in ("demo-script.md", "radio-script.md", "phone-script.md", "caught-script.md", "crew-script.md"):
             shutil.copy(REPO / "docs/story" / script, self.root / "docs/story")
+
+    def edit(self, table, change):
+        """Rewrites a table with the rows `change` gives back."""
+        path = self.root / "Data" / table
+        with path.open(encoding="utf-8", newline="") as f:
+            rows = list(csv.DictReader(f))
+        head = list(rows[0])
+        with path.open("w", encoding="utf-8", newline="") as f:
+            writer = csv.DictWriter(f, head, lineterminator="\n")
+            writer.writeheader()
+            writer.writerows(change(rows))
+
+    def drop(self, table, column, value):
+        self.edit(table, lambda rows: [row for row in rows if row[column] != value])
 
 
 class Dialogue(StoryWorkshop):

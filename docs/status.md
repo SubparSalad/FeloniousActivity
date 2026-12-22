@@ -129,7 +129,7 @@ Updates 1 to 5.
 | Part | Design | Numbers | Tested code | Words and drawings | Art and sound | Next |
 | --- | :---: | :---: | :---: | :---: | :---: | --- |
 | [Cooked products](products.md) | ✅ | ✅ | ⬜ |  |  | Claude can prepare its code |
-| [The crew](crew.md) | ✅ | ✅ | ✅ |  |  | Prepared, waiting for its stage |
+| [The crew](crew.md) | ✅ | ✅ | ✅ | ✅ |  | Prepared, waiting for its stage |
 | [Prison and courts](after-the-arrest.md) | ✅ | ⬜ | ⬜ |  |  | Claude can prepare its numbers and its code |
 | [Community servers](multiplayer.md) | ✅ |  | ⬜ |  |  | Needs Unreal built from source first |
 | [Player cops](https://claude.ai/artifact/UHZ27bHP4M1QTcimAgqbcV) | ✅ | ⬜ | ⬜ |  |  | Claude can prepare its numbers and its code |
