@@ -2,7 +2,7 @@ Version,Name,Asset,X,Y,Z,Yaw,ScaleX,ScaleY,ScaleZ,Replaces,Note
 2,Window_Frame,SM_Window_Frame,-100,250,90,180,1,1,1,,Fills the window's opening
 2,Window_Sash,SM_Window_Sash,-100,250,90,180,1,1,1,,Same place. Raise Z by up to 50 to open the window
 2,CurtainRod,SM_CurtainRod,-100,250,218,180,1,1,1,,Shows when Curtains_Blackout is owned
-2,Curtain_East,SM_Curtain_Closed,-18,242,218,180,1,1,1,,Swap in SM_Curtain_Open when they're pushed aside
+2,Curtain_East,SM_Curtain_Closed,-18,242,218,180,1,1,1,,Swap in SM_Curtain_Open when they're pushed aside. Set both to NoCollision so you can stand at the window
 2,Curtain_West,SM_Curtain_Closed,-182,242,218,180,-1,1,1,,The same curtain turned around with Scale X -1
 2,Mattress,SM_Mattress,-300,150,0,0,1,1,1,Mattress,Its pivot is the edge at the wall. Turn it around Y to look underneath
 2,BedPillow,SM_BedPillow,-230,222,24,0,1,1,1,,
@@ -77,7 +77,7 @@ Version,Name,Asset,X,Y,Z,Yaw,ScaleX,ScaleY,ScaleZ,Replaces,Note
 5,FuseBox_Switch_4,SM_FuseBox_Switch,3,-243.4,170,0,1,1,1,,
 5,FuseBox_Switch_5,SM_FuseBox_Switch,-7,-243.4,162,0,1,1,1,,
 5,FuseBox_Switch_6,SM_FuseBox_Switch,3,-243.4,162,0,1,1,1,,
-5,Chair,SM_Chair,40,102,0,180,1,1,1,,At the table's window side: you face the front door
+5,Chair,SM_Chair,30,222,0,180,1,1,1,,Against the window wall. At the table it would block the spot you work from
 5,Rug,SM_Rug,-212,-8,0,0,1,1,1,,Over the loose floorboard
 5,WallShelf,SM_WallShelf,95,250,116,180,1,1,1,,For the gifts
 5,FanBox,SM_FanBox,275,118,0,0,1,1,1,,Exhaust_FanBox. For whoever doesn't own the filter kit

@@ -29,10 +29,10 @@ name = "The studio and the hallway"
 about = "Apartment 4B and the corridor outside its door: every wall, prop and lamp placed by number."
 stage = "1"
 version = 1
-design = ["docs/level/studio-layout.md", "docs/level/studio-blockout.md", "docs/level/room-lighting.md", "docs/level/room-effects.md"]
-numbers = ["docs/level/studio-layout.csv", "docs/level/room-lighting.csv"]
+design = ["docs/level/studio-layout.md", "docs/level/studio-blockout.md", "docs/level/room-lighting.md", "docs/level/room-effects.md", "docs/level/later-props.md"]
+numbers = ["docs/level/studio-layout.csv", "docs/level/room-lighting.csv", "docs/level/later-props.csv"]
 content = ["docs/level/studio-plan.svg"]
-art = ["SourceArt/Environment/Studio", "SourceArt/Environment/Hallway"]
+art = ["SourceArt/Environment/Studio", "SourceArt/Environment/Hallway", "SourceArt/Environment/Street", "SourceArt/Environment/Gifts"]
 unreal = ["L_Studio", "BP_FrontDoor", "BP_ClosetDoor"]
 weeks = "First month, week 3, then build week 2"
 guide = "docs/guides/first-month/week-3.md"
@@ -122,6 +122,7 @@ numbers = ["Data/Hallway"]
 code = ["Hallway"]
 tests = ["HallwayModelTests.cpp"]
 content = ["Data/Story/DT_Characters.csv"]
+art = ["SourceArt/Characters/Visitors/SM_Visitor_Lenny.glb", "SourceArt/Characters/Visitors/SM_Visitor_Lenny_Head.glb", "SourceArt/Characters/Visitors/SM_Visitor_Kai.glb", "SourceArt/Characters/Visitors/SM_Visitor_Kai_Head.glb", "SourceArt/Characters/Visitors/SM_Visitor_Nadia.glb", "SourceArt/Characters/Visitors/SM_Visitor_Nadia_Head.glb"]
 unreal = ["BP_Visitor", "WBP_DoorChoices"]
 weeks = "Build weeks 15 and 16"
 guide = "docs/guides/build-weeks/weeks-14-18.md#weeks-15-and-16-three-regulars-at-the-door"
@@ -305,7 +306,7 @@ numbers = ["Data/Hallway"]
 code = ["Hallway"]
 tests = ["HallwayModelTests.cpp"]
 content = ["Data/Story/DT_StoryScenes.csv"]
-art = ["SourceArt/Environment/Hallway"]
+art = ["SourceArt/Environment/Hallway", "SourceArt/Characters/Visitors", "SourceArt/Environment/Papers"]
 
 [[system]]
 name = "Smell, hiding and the search"
@@ -313,7 +314,7 @@ about = "Smell that moves between rooms, thirty seconds to hide things, and an o
 stage = "2"
 version = 2
 design = ["docs/mechanics/02-smell-as-air.md", "docs/mechanics/04-thirty-seconds-and-a-search.md"]
-art = ["SourceArt/Environment/Studio/SW_Knock_Police_01.wav"]
+art = ["SourceArt/Environment/Studio/SW_Knock_Police_01.wav", "SourceArt/Environment/Studio/SM_CerealBox.glb", "SourceArt/Growing/SM_CarbonFilter.glb"]
 coming = ["numbers", "code"]
 
 [[system]]
@@ -325,7 +326,7 @@ design = ["Plugins/FeloniousSim/README.md#how-the-stash-works-in-short", "privat
 numbers = ["Data/Crafting/DT_StashRules.csv"]
 code = ["Storage"]
 tests = ["StashModelTests.cpp"]
-art = ["SourceArt/Environment/Studio/SW_Floorboard_Pry_01.wav"]
+art = ["SourceArt/Environment/Studio/SW_Floorboard_Pry_01.wav", "SourceArt/Environment/Studio/SM_Floorboard.glb", "SourceArt/Environment/Studio/SM_FloorHole.glb", "SourceArt/Environment/Studio/SM_PryBar.glb"]
 
 [[system]]
 name = "Neighbors who talk, and buyers you can't trust"
@@ -389,7 +390,7 @@ design = ["Plugins/FeloniousSim/README.md#how-cash-bricks-work-in-short", "priva
 numbers = ["Data/Economy/DT_CashRules.csv"]
 code = ["Economy"]
 tests = ["CashBricksTests.cpp"]
-art = ["SourceArt/Economy/SW_CashBrick_Band_01.wav"]
+art = ["SourceArt/Economy/SW_CashBrick_Band_01.wav", "SourceArt/Economy/SM_CashBrick.glb", "SourceArt/Economy/SM_CashBrick_Rushed.glb", "SourceArt/Economy/SM_RubberBand.glb", "SourceArt/Economy/SM_RubberBands_Bag.glb"]
 
 [[system]]
 name = "Skills that grow by doing"
@@ -410,6 +411,7 @@ design = ["Plugins/FeloniousSim/README.md#how-strains-and-genetics-work-in-short
 numbers = ["Data/Growing/DT_GeneticsRules.csv", "Data/Growing/DT_PlantStrains.csv"]
 code = ["Growing"]
 tests = ["StrainGeneticsTests.cpp", "DemoPlaythroughTests.cpp"]
+art = ["SourceArt/Growing/SM_Clone.glb", "SourceArt/Growing/SM_Plant_Male.glb"]
 
 [[system]]
 name = "Pests, mold and a bad batch"
@@ -420,7 +422,7 @@ design = ["docs/proposals/grow-problems.md", "Plugins/FeloniousSim/README.md#wha
 numbers = ["Data/Growing/DT_GrowRoomRules.csv", "Data/Growing/DT_GrowProblems.csv", "Data/Growing/DT_GrowRemedies.csv"]
 code = ["Growing"]
 tests = ["GrowRoomTests.cpp", "GrowRoomSaveTests.cpp"]
-art = ["SourceArt/Growing/SW_LeafSpray_01.wav"]
+art = ["SourceArt/Growing/SW_LeafSpray_01.wav", "SourceArt/Growing/SM_Sign_Webbing.glb", "SourceArt/Growing/SM_StickyTrap.glb"]
 
 [[system]]
 name = "Exact buds"
@@ -450,7 +452,7 @@ design = ["Plugins/FeloniousSim/README.md#how-gear-wears-out-in-short", "private
 numbers = ["Data/Growing/DT_GearWear.csv"]
 code = ["Gear"]
 tests = ["GearModelTests.cpp", "HomemadeGearTests.cpp", "ScaleDriftTests.cpp"]
-art = ["SourceArt/Growing/SW_Repair_PryOpen.wav"]
+art = ["SourceArt/Growing/SW_Repair_PryOpen.wav", "SourceArt/Growing/SM_PartsBox.glb", "SourceArt/Growing/SM_FanBox.glb"]
 
 [[system]]
 name = "Hours, nerve and cover stories"
