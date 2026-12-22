@@ -689,6 +689,8 @@ SIM_TEST("raises: someone worth more than they earn asks once, minds being ignor
 	const float Ignored = FindWorker(Crew, Kai)->Loyalty;
 	EXPECT_TRUE(SetWage(Crew, Data, Kai, FindWorker(Crew, Kai)->Asking) == EResult::Done, "you pay what he asked");
 	EXPECT_NEAR(FindWorker(Crew, Kai)->Loyalty, Ignored + Data.Loyalty[static_cast<int>(ELoyalty::RaiseGiven)].Change, 0.01, "and he's glad");
+	EXPECT_TRUE(SetWage(Crew, Data, Kai, FindWorker(Crew, Kai)->Wage) == EResult::Done, "the same wage again");
+	EXPECT_NEAR(FindWorker(Crew, Kai)->Loyalty, Ignored + Data.Loyalty[static_cast<int>(ELoyalty::RaiseGiven)].Change, 0.01, "isn't another raise");
 	EXPECT_TRUE(SetWage(Crew, Data, Kai, 0) == EResult::BadAmount && SetWage(Crew, Data, Kai, -100) == EResult::BadAmount, "nobody works for nothing");
 }
 
@@ -1037,6 +1039,19 @@ SIM_TEST("honest work: over many shifts what goes missing averages the table's n
 	EXPECT_NEAR(Year.ShortPercent, Role.NormalLossPercent, 0.25, "an honest year is short by the normal loss");
 	EXPECT_NEAR(Year.ShortPercent, 100.f * Year.Short / Year.Handled, 1e-3, "the percent is of what they handled");
 	EXPECT_TRUE(Year.NormalPercent == Role.NormalLossPercent, "and the count says what normal is");
+	const auto Handled = [&Data](float Xp)
+	{
+		FCrew One = NewCrew(Data, 1, At(1, 7));
+		const int Id = HireOne(One, Data, "TrimHand");
+		Edit(One, Id).Xp = Xp;
+		FRun Shift;
+		AdvanceTo(One, Data, At(1, 23), Shift.Events, Shift.Signals);
+		return std::make_pair(static_cast<double>(FindWorker(One, Id)->Handled), SkillLevel(Data, *FindWorker(One, Id)));
+	};
+	const auto [Green, None] = Handled(0.f);
+	const auto [Skilled, Top] = Handled(1.0e6f);
+	EXPECT_TRUE(None == 0 && Top > 3, "a beginner and someone at their best");
+	EXPECT_NEAR(Skilled / Green, 1.0 + Top * static_cast<double>(Role.SpeedPerLevelPercent) / 100.0, 0.001, "each level is that much faster, on the same day's luck");
 	const FCount Again = CountStock(Crew, Data, Trim);
 	EXPECT_TRUE(Again.Handled == 0.f && Again.Short == 0.f && Again.ShortPercent == 0.f, "counting again straight away finds nothing new");
 }
@@ -1226,6 +1241,28 @@ SIM_TEST("an arrest tells the player and the case file who, where, when, what th
 	AdvanceTo(Late, Data, At(2), Run.Events, Run.Signals);
 	EXPECT_TRUE(Run.Count(EEvent::NoShow, Absent) == 1 && Run.Count(EEvent::ShiftDone, Absent) == 0 && FindWorker(Late, Absent)->Earned == 0,
 		"someone who never turns up isn't paid for it, and you hear about it");
+}
+
+SIM_TEST("out on bail in the middle of a shift, they start again the next day, and last time's lawyer isn't there the next time")
+{
+	const FData Data = Calm();
+	FCrew Crew = NewCrew(Data, 1, At(1, 7));
+	const int Trim = HireOne(Crew, Data, "TrimHand");
+	FRun Run;
+	AdvanceTo(Crew, Data, At(1, 12), Run.Events, Run.Signals);
+	ArrestWorker(Crew, Data, Trim, 0, 0.f, Run.Events, Run.Signals);
+	EXPECT_TRUE(!OnShift(Crew, Data, *FindWorker(Crew, Trim)), "nobody is at work from a cell");
+	EXPECT_TRUE(RaidPost(Crew, Data, GrowHouse, Run.Events, Run.Signals) == 0, "or can be arrested twice");
+	PayLawyer(Crew, Data, Trim);
+	AdvanceTo(Crew, Data, At(1, 13), Run.Events, Run.Signals);
+	PostBail(Crew, Data, Trim, Run.Events);
+	EXPECT_TRUE(Run.Events.back().Type == EEvent::Released && !Run.Events.back().bEarly, "bail is no mystery, so it isn't an early return");
+	AdvanceTo(Crew, Data, At(2, 7), Run.Events, Run.Signals);
+	EXPECT_TRUE(FindWorker(Crew, Trim)->Earned == 0, "a day cut in half by an arrest isn't a day's work");
+	AdvanceTo(Crew, Data, At(2, 23), Run.Events, Run.Signals);
+	EXPECT_TRUE(FindWorker(Crew, Trim)->Earned == FindWorker(Crew, Trim)->Wage, "the next one is");
+	ArrestWorker(Crew, Data, Trim, 0, 0.f, Run.Events, Run.Signals);
+	EXPECT_TRUE(PayLawyer(Crew, Data, Trim) == EResult::Done, "a new arrest needs a lawyer of its own");
 }
 
 SIM_TEST("on the street: police stop a runner on the way home with the job's load on them, more often when there are patrols and less with skill")
