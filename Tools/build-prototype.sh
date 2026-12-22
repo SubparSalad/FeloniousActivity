@@ -27,6 +27,12 @@ echo "Compiling with Emscripten $EMSDK_VERSION..."
 REPLAY="$REPO_ROOT/Tools/playtest/ReplaySession.cpp"
 compile_all em++ "$BUILD_DIR/objects" "$REPLAY"
 
+# A folder on somebody's PC often holds their name, and the page may be handed on.
+if grep -laF -e "$REPO_ROOT" -e "$EMSDK_ROOT" "$BUILD_DIR"/objects/*.o >&2; then
+  echo "The files above name a folder of this PC, and so would the page. Tools/prototype/build/compile.sh should keep it out." >&2
+  exit 1
+fi
+
 # The tables, laid out as in the repository. Every table goes in, so a new one the core
 # starts to read is never forgotten; the notes beside them stay out. The balance sweep's
 # list says which numbers the page has a slider for.

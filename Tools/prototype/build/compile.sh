@@ -6,10 +6,14 @@
 SIM="$REPO_ROOT/Plugins/FeloniousSim"
 CORE="$REPO_ROOT/Tools/prototype/core"
 
+# A check names the file it's in. With this the name starts at the project's folder, so the
+# page says nothing about the PC that built it, and is the same whichever folder it was built in.
+FILE_NAMES="-ffile-prefix-map=$REPO_ROOT/="
+
 # The models as Unreal builds them. The core and the programs around it are built like
 # the simulation's tests, whose table loaders they use (Tools/test-sim.sh).
-MODEL_FLAGS=(-std=c++20 -O2 -ffp-contract=off -Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wundef -Werror -fno-exceptions -fno-rtti)
-TEST_FLAGS=(-std=c++20 -O2 -ffp-contract=off -Wall -Wextra -Werror)
+MODEL_FLAGS=(-std=c++20 -O2 -ffp-contract=off -Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wundef -Werror -fno-exceptions -fno-rtti "$FILE_NAMES")
+TEST_FLAGS=(-std=c++20 -O2 -ffp-contract=off -Wall -Wextra -Werror "$FILE_NAMES")
 INCLUDES=(-I "$SIM/Source/FeloniousSim/Public" -I "$SIM/Tests" -I "$CORE")
 
 # Every model, which is every source file that isn't Unreal's side of the plugin.
