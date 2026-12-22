@@ -8,6 +8,7 @@ Everything for telling people about the game, written ahead of time. **Nothing h
 | [Calendar](calendar.md) | What to film, post and submit, from now to the public demo | Yes, it starts the week you open Unreal |
 | [Trailer](trailer.md) | Three cuts, shot by shot, with a storyboard | No. The first needs build week 22. |
 | [Press and creator pitch](press-pitch.md) | Short descriptions, a fact sheet, three emails and answers to hard questions | No. It waits for something people can play. |
+| [Logo and store art](logo-and-capsules.md) | Four ideas for the logo, each with Steam's pictures | Yes: pick one |
 | [Steam store page](steam-store-page.md) | The page's text, tags, pictures and trailer brief | No. It waits for demo version 2, or stage 4. |
 
 The [marketing plan](https://claude.ai/artifact/8jtiKVuAzsFZWkBs9PPvs7) (private to the project's owner) has the reasons, the goals and which communities to use.
