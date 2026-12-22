@@ -11,7 +11,7 @@ The demo ships in English. This page is about not closing the door: a few habits
 - **Row names are forever.** `Lenny_Order_01` is how Unreal will match a line to its translation. Never rename or reuse one.
 - **Two real bugs in the English turned up on the way.** Lenny's and Nadia's order texts would start with a small letter ("Good evening. a quarter of the Kevin please"), and Plumber could say "1 days". The second is fixed. The first needs one rule in the helper that fills in the words, now in week 13.
 - **Two stand-in languages have been through every screen:** made-up text that's as long as a translation gets, and a German [machine draft](#the-german-machine-draft) of the first in-game day. The made-up text found 50 places on the screens where something ran out of its box, off the screen or over something else, all at the largest text size. The German found 17 of them. None is left. [What was found](#the-stretched-text-test) is below, and one command runs it again.
-- **Translating the whole demo would cost roughly $2,100 to $4,200 a language** at 2026 rates. Translate the store page first.
+- **Translating the whole demo would cost roughly $2,300 to $4,500 a language** at 2026 rates. Translate the store page first.
 
 ## How it works in Unreal, in plain words
 
@@ -43,8 +43,9 @@ It goes wrong in three ways, and all three look perfect in English:
 | Dialogue, all six demo versions | 26,600 |
 | of which version one | 1,300 |
 | Everything a version one player can read, with menus, gear and settings | 2,500 |
-| The whole demo | 29,900 |
-| Also in the tables but not in the demo (the radio, the town, rivals, fronts, invented products, the case and what follows an arrest) | 14,700 |
+| The demo's texts and voicemails between the scenes | 2,200 |
+| The whole demo | 32,500 |
+| Also in the tables but not in the demo (the radio, the town, rivals, fronts, invented products, the case and what follows an arrest) | 16,200 |
 
 The labels typed straight into widgets, such as `Accept`, come on top: about 85 of them in version one. Unreal gathers those from the widgets itself.
 
@@ -256,7 +257,7 @@ Not before version 6. The order that wastes least:
 
 **Which languages.** Simplified Chinese and Russian are the biggest after English on Steam. German, French, Spanish and Brazilian Portuguese are the usual next four. The wishlists decide. One caution: this is a game about growing and selling drugs, and some countries' stores or laws may keep it out whatever language it speaks. Check before paying: [age ratings and store rules](research/age-ratings-and-stores.md#country-by-country) recommends no Russian or Korean at launch.
 
-**What it costs.** Average 2026 rates per word from English are about $0.07 for Russian, $0.08 for Spanish and Brazilian Portuguese, $0.10 for French and Simplified Chinese, $0.11 for German and $0.14 for Japanese ([Alconost, 3,200 projects](https://alconost.com/en/blog/localization-cost)). For the demo's 29,900 words that's about $2,100 for Russian, $3,000 for Chinese and $4,200 for Japanese, before checking it in the game. Dialogue with jokes can cost more than average.
+**What it costs.** Average 2026 rates per word from English are about $0.07 for Russian, $0.08 for Spanish and Brazilian Portuguese, $0.10 for French and Simplified Chinese, $0.11 for German and $0.14 for Japanese ([Alconost, 3,200 projects](https://alconost.com/en/blog/localization-cost)). For the demo's 32,500 words that's about $2,300 for Russian, $3,200 for Chinese and $4,500 for Japanese, before checking it in the game. Dialogue with jokes can cost more than average.
 
 **Machine translation** is tempting for lines like these, and players notice: the humor is the first thing to go. If it's ever used, Steam's AI disclosure on the store page has to say so.
 

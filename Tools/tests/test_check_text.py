@@ -71,6 +71,12 @@ class OneText(unittest.TestCase):
         self.assertIn("CaveatBrush-Regular.ttf can't draw", self.problems_with("ω", "Economy/DT_PackageSizes.csv"))
 
 
+    def test_the_landlords_texts_need_the_typewriter(self):
+        self.assertIn("JetBrainsMono-Regular.ttf", check_text.fonts_for("Story/DT_Barks.csv", {"Speaker": "Pruitt", "Channel": "Text"}))
+        self.assertNotIn("JetBrainsMono-Regular.ttf", check_text.fonts_for("Story/DT_Barks.csv", {"Speaker": "Lenny", "Channel": "Text"}))
+        self.assertIn("Pruitt", check_text.phone_writers().values())
+
+
 class TheColumns(unittest.TestCase):
     def problems_with(self, table, **row):
         check_text.problems.clear()

@@ -384,6 +384,16 @@ tests = ["RegularsModelTests.cpp"]
 content = ["Data/Story/DT_Barks.csv"]
 
 [[system]]
+name = "The phone between the scenes"
+about = "Small talk, notices, wrong numbers and ads: everybody writes the way they talk, and nothing buries a text you need."
+stage = "3"
+version = 3
+design = ["docs/story/phone.md"]
+numbers = ["Data/Phone", "Tools/phone.py"]
+content = ["docs/story/phone-script.md"]
+coming = ["code", "art"]
+
+[[system]]
 name = "Making change by hand"
 about = "Real bills in the jar, and change counted out at a door held on the chain."
 stage = "3"

@@ -25,7 +25,7 @@ What to do, in order, with boxes to tick, is in the [checklist](checklist.md).
 | A company | Depends on where you live | Before you sign with Steam, if at all | No. Steam lets [one person sign up](https://partner.steamgames.com/doc/gettingstarted/onboarding) under their own legal name. Ask the lawyer whether you'd be better off with one |
 | Tax help | Ask for a price | Before the first money arrives | One conversation is worth it |
 | A Steam Deck | [From $789](https://mezha.net/eng/news/mezha-9be591e80bcd42ee8f16f735_steam_deck_now) | | No. Borrow one, or ask a tester who has one |
-| Translating the demo | [$2,100 to $4,200 a language](../translation.md) | After launch | No |
+| Translating the demo | [$2,300 to $4,500 a language](../translation.md) | After launch | No |
 
 An artist for the store picture, festivals and ads are on the [wishlists page](../marketing/wishlists.md#what-costs-money).
 

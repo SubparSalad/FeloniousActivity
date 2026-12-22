@@ -70,6 +70,7 @@ NOT_SHOWN = {
     "WhatFor", "Unlocks",  # why a place, block or home exists, for the designer (Data/World/README.md)
     "Where",        # where a sign hangs, for the builder
     "Does", "WhoElseDoesIt", "StopsWhen",  # a chore in the design's words (Data/Fronts/README.md). PlayerText is the player's
+    "Style", "Never", "Ending", "Helps",  # how somebody writes and signs on the phone, and what a text is for (Data/Phone/README.md)
     "Note", "Role", "Voice", "DevComment", "Meaning", "FilledFrom",  # the story tables' own notes
 }
 # The dialogue tables have no structs yet (Data/Story/README.md lists their types).
@@ -89,6 +90,8 @@ NO_STRUCT_YET = {
     "Fronts/DT_FrontVisit.csv": {"WhatHeDoes", "WhatYouCanDo"},
     "Fronts/DT_FrontVisitRules.csv": {"OfficeName", "VisitorName"},
     "Fronts/DT_FrontWeeks.csv": {"HeardLine", "RoomLooks"},
+    "Phone/DT_PhoneContacts.csv": {"ShownAs"},
+    "Phone/DT_PhoneLines.csv": {"Line", "Choice1", "Choice2"},
     "Products/DT_LabHazards.csv": {"PlayerSees"},
     "Products/DT_LabItems.csv": {"UnitName"},
     "Products/DT_LabRecipes.csv": {"Favor"},
@@ -202,6 +205,12 @@ def fonts_for(table, row):
     return fonts
 
 
+def phone_writers():
+    """Who writes each of the phone's texts: DT_PhoneLines names the item, and DT_PhoneItems says whose it is."""
+    with (DATA / "Phone/DT_PhoneItems.csv").open(encoding="utf-8-sig", newline="") as f:
+        return {row["Name"]: row["Contact"] for row in csv.DictReader(f)}
+
+
 def check_draft(english, letters):
     """The German machine draft. Gives how many of its lines are older than the English."""
     old = 0
@@ -276,7 +285,7 @@ def main():
         if font not in letters:
             problems.append(f"SourceArt/UI/Fonts/{font} is on the list of fonts in Tools/check-text.py, but not in letters.json. If the game "
                             "now uses another font, put its name on that list and run: python3 Tools/fontkit.py")
-    tokens = known_tokens()
+    tokens, writers = known_tokens(), phone_writers()
     words = defaultdict(lambda: defaultdict(int))
     cells, english = 0, {}
     styles = defaultdict(lambda: {True: [], False: []})
@@ -288,6 +297,8 @@ def main():
             check_columns(table, header, rows, shown)
             for row in rows:
                 key = next(iter(row.values()), "")
+                if table == "Phone/DT_PhoneLines.csv":
+                    row["Speaker"] = writers.get(row["Item"])
                 for column in player_columns(table, header, shown):
                     text = (row[column] or "").strip()
                     if not text or text == "None":
