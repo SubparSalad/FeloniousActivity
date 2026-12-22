@@ -586,12 +586,12 @@ SIM_TEST("the same search gives the same answer every time, and each one is a fr
 
 namespace
 {
-	// RoundNumbers with a fresh look: a spot starts at half its concealment, and looks old after 4 days.
+	// RoundNumbers with a fresh look: a spot starts at a quarter of its concealment, and looks old after 4 days.
 	FData RoundAndFresh()
 	{
 		FData Data = RoundNumbers();
 		Data.Rules.FreshDays = 4.f;
-		Data.Rules.FreshConcealmentPercent = 50.f;
+		Data.Rules.FreshConcealmentPercent = 25.f;
 		return Data;
 	}
 
@@ -617,9 +617,9 @@ SIM_TEST("new work looks new: a stash hides worst the minute it's built, better 
 	const FMinute BuiltAt = 3 * OneDay + 100;
 	const FStash Stash = Built(Data, WorkOf(1.f), BuiltAt);
 	EXPECT_NEAR(FreshLook(Stash, Data, BuiltAt), 1.f, 1e-6, "brand new");
-	EXPECT_NEAR(SpotOf(Stash, Data, BuiltAt).Concealment, 40.f, 1e-4, "hides half as well as its best of 80");
+	EXPECT_NEAR(SpotOf(Stash, Data, BuiltAt).Concealment, 20.f, 1e-4, "hides a quarter as well as its best of 80");
 	EXPECT_NEAR(FreshLook(Stash, Data, BuiltAt + 2 * OneDay), 0.5f, 1e-6, "halfway there");
-	EXPECT_NEAR(SpotOf(Stash, Data, BuiltAt + 2 * OneDay).Concealment, 60.f, 1e-4, "is halfway between");
+	EXPECT_NEAR(SpotOf(Stash, Data, BuiltAt + 2 * OneDay).Concealment, 50.f, 1e-4, "is halfway between");
 	float Last = 0.f;
 	for (FMinute Hour = 0; Hour <= 4 * 24; ++Hour)
 	{
@@ -687,9 +687,9 @@ SIM_TEST("aging again can only help: the best job counts, and there's nothing to
 	const FData Data = RoundAndFresh();
 	FStash Stash = Built(Data, WorkOf(1.f));
 	EXPECT_TRUE(Age(Stash, Data, WorkOf(0.5f), 0) == EResult::Done, "half of it off");
-	EXPECT_NEAR(SpotOf(Stash, Data, 0).Concealment, 60.f, 1e-4, "is half the way to 80");
+	EXPECT_NEAR(SpotOf(Stash, Data, 0).Concealment, 50.f, 1e-4, "is half the way to 80");
 	EXPECT_TRUE(Age(Stash, Data, WorkOf(0.2f), 0) == EResult::Done, "a worse job after it");
-	EXPECT_NEAR(SpotOf(Stash, Data, 0).Concealment, 60.f, 1e-4, "makes it look no newer, and two poor jobs don't add up to a good one");
+	EXPECT_NEAR(SpotOf(Stash, Data, 0).Concealment, 50.f, 1e-4, "makes it look no newer, and two poor jobs don't add up to a good one");
 	EXPECT_TRUE(Age(Stash, Data, WorkOf(1.f), 0) == EResult::Done && SpotOf(Stash, Data, 0).Concealment == 80.f, "a perfect one finishes it");
 	const std::string Before = Describe(Stash);
 	EXPECT_TRUE(Age(Stash, Data, WorkOf(1.f), 0) == EResult::LooksOld && Describe(Stash) == Before, "then there's nothing left to do");
