@@ -608,7 +608,7 @@ if (LONG) {
     $("long-means").textContent = one.means;
     const body = head($("long-tries"), "Player", ["Sales", "Kept", "Has a car", "First front", "Ever searched"]);
     players.forEach(p => {
-      const a = same[p.id], b = got[p.id];
+      const a = (one.kind === "Step" ? now : same)[p.id], b = got[p.id]; // the steps play as many games as the tables as they stand
       const cell = (value, was) => [value[0] + (value[1] ? ", " + value[1] : ""), "now " + was[0]];
       line(body, p.name, [cell([money(b.sales)], [money(a.sales)]), cell([money(b.profit)], [money(a.profit)]),
         cell(when(b.rungs.Delivery.day), when(a.rungs.Delivery.day)), cell(when(b.front), when(a.front)),
