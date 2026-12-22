@@ -14,7 +14,7 @@ const NOTICE = [
 const KEPT = [
   'Your run, with the name you gave your product',
   'What happened in your latest sittings, for the playtest report',
-  'Your settings, and the numbers you tried',
+  'Your settings, and the numbers you set in the Sandbox',
 ];
 
 export function aboutPage(asking) {

@@ -94,7 +94,7 @@ When you like the number, commit it: [Saving your work](saving-your-work.md).
 
 ## Good to know
 
-- **Try a number before you change it.** In the [browser prototype](../../Tools/prototype/README.md#try-a-different-number), press **Try other numbers** on the title screen. It has a slider for the rent, your starting price, the first text, how fast plants grow and how long a day lasts. **Copy my numbers** there says which cell to change here.
+- **Try a number before you change it.** In the [browser prototype](../../Tools/prototype/README.md#try-a-different-number), press **Sandbox** on the title screen. It has a slider for the rent, your starting price, the first text, how fast plants grow and how long a day lasts. **Copy my numbers** there says which cell to change here.
 - **Row names** (the first cell) are how the game and the other tables find a row. Leave them alone when you tune numbers.
 - **VS Code is the safest place to edit.** A spreadsheet such as LibreOffice rewrites the whole file when it saves. If you use one, pick **Keep Current Format** when it asks, and run the check afterwards.
 - **Change the CSV, not the table in Unreal.** The next reimport overwrites what you typed in Unreal.

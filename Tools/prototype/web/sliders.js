@@ -1,4 +1,4 @@
-// "Try other numbers": a few of the game's numbers as sliders, for the next run.
+// The Sandbox: a few of the game's numbers as sliders, for the next run.
 //
 // Which numbers, how far each goes and what the game has now all come from the core, which
 // reads them from Tools/balance/levers.csv and the game's own tables. The page only keeps
@@ -16,14 +16,14 @@ function forCopying(core, picks) {
   const lines = core.sliders.filter(({ name }) => name in picks)
     .map((s) => `- ${core.numbersText({ [s.name]: picks[s.name] })}. In ${s.table}: row ${s.row}, column ${s.column}.`);
   const tries = Object.entries(picks).map(([name, value]) => `--try ${name}=${value}`).join(' ');
-  return ['Numbers I tried in the browser prototype:', '', ...lines, '', 'To play 100 simulated first weeks per kind of player with them, on your PC:', `bash Tools/balance-sweep.sh ${tries}`].join('\n');
+  return ['Numbers I tried in the Sandbox of the browser prototype:', '', ...lines, '', 'To play 100 simulated first weeks per kind of player with them, on your PC:', `bash Tools/balance-sweep.sh ${tries}`].join('\n');
 }
 
 export function createSliders(game) {
   const root = document.createElement('div');
   root.className = 'screen sliders';
-  root.innerHTML = `<div class="screen-head"><h2>Try other numbers</h2><button class="btn quiet" data-act="back">Back</button></div>
-    <div class="screen-body"><p class="dim">They count for the run you start here. The game's own numbers stay as they are.</p>
+  root.innerHTML = `<div class="screen-head"><h2>Sandbox</h2><button class="btn quiet" data-act="back">Back</button></div>
+    <div class="screen-body"><p class="dim">Play by your own rules. The normal game stays as it is.</p>
       <div data-at="rows"></div>
       <div class="pair" data-at="moved"></div>
       <pre class="report small" data-at="spare" hidden></pre></div>

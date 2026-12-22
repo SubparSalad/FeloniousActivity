@@ -20,7 +20,7 @@ Every term the guides use, in plain words, grouped by where you'll meet it. Exam
 | **Shader** | A small program that tells the graphics card how to draw something. Unreal compiles thousands of them the first time a project opens, which is why that's slow |
 | **Redirector** | A pointer Unreal leaves behind when you move or rename an asset, so nothing breaks. Clean them up with **Fix Up Redirectors** |
 | **Gray box** / **blockout** | A level built from plain shapes, to test size and feel before any art |
-| **Sandbox** | Your practice project from the first month, outside the repository |
+| **Sandbox** | Your practice project from the first month, outside the repository. The browser prototype's title screen has a **Sandbox** too: there it's the page where you set your own rent, prices and growth for a run |
 
 ## Things in a level
 
