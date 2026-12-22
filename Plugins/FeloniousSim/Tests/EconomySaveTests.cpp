@@ -509,6 +509,15 @@ SIM_TEST("money side: a number at the very top of its range is refused, before i
 SIM_TEST("money side: a run a thousand times longer and richer than any player's still loads, plays on and loads again")
 {
 	const FSetup& S = VersionThree();
+	FEconomy LastNumber = PlayedDays(6);
+	LastNumber.Orders[0].Id = 1'999'999'999;
+	const SaveSim::FEconomySave Saved = SaveSim::WriteEconomy(LastNumber, S);
+	EXPECT_TRUE(LoadsWithRegulars(Saved), "the highest order number there may be loads");
+	std::vector<std::string> Notes;
+	std::string Problem;
+	SaveSim::ReadEconomy(&Saved.Money, &Saved.Orders, &Saved.Bills, &Saved.Regulars, S, LastNumber, Notes, Problem);
+	EXPECT_TRUE(LoadsWithRegulars(SaveSim::WriteEconomy(LastNumber, S)), "and saved again it still loads, though the next order's number is one more");
+
 	FEconomy Economy = PlayedDays(6);
 	Economy.Orders.clear();
 	Economy.Minute = StartOfDay(500'000); // about 1,370 in-game years

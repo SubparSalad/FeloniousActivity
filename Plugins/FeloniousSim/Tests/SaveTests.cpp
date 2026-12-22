@@ -1224,10 +1224,16 @@ SIM_TEST("a number far beyond anything that grows is refused, before an hour tur
 
 			// The biggest number that is let in must not break the plant later on. Growth is
 			// multiplied by health, so health has a lower limit than the rest.
-			const float Biggest = PlantFloats[Field] == &PlantSim::FPlant::Health ? 1000.f : 1e9f;
+			const float Biggest = PlantFloats[Field] == &PlantSim::FPlant::Health ? 1000.f : 1e12f;
 			FPot Odd = Grown;
 			Odd.Plant.*PlantFloats[Field] = Sign * Biggest;
-			Accepted += Loads(Odd.Plant) ? 1 : 0;
+			if (!Loads(Odd.Plant))
+			{
+				// Only the hours it has grown can't be below zero: they are divided by.
+				EXPECT_TRUE(Sign < 0.f && PlantFloats[Field] == &PlantSim::FPlant::GrowthHours, "plant number " + std::to_string(Field) + " far past any real plant is let in");
+				continue;
+			}
+			++Accepted;
 			for (int Hour = 0; Hour < 24 * 30; ++Hour)
 			{
 				TendOneHour(Odd, Strain, Rules, Hour);
@@ -1235,10 +1241,14 @@ SIM_TEST("a number far beyond anything that grows is refused, before an hour tur
 			EXPECT_TRUE(Loads(Odd.Plant), "a plant loaded with number " + std::to_string(Field) + " at the most that is let in grows for a month and still loads: " + Problem);
 		}
 	}
-	EXPECT_TRUE(Accepted == 2 * static_cast<int>(std::size(PlantFloats)), "numbers far past any real plant are let in: only the impossible is refused");
+	EXPECT_TRUE(Accepted == 2 * static_cast<int>(std::size(PlantFloats)) - 1, "numbers far past any real plant are let in: only the impossible is refused");
 	PlantSim::FPlant Bright = Grown.Plant;
 	Bright.LightHistory[5] = 3.4e38f;
 	EXPECT_TRUE(!Loads(Bright), "a light reading of 3.4e38 is refused");
+
+	PlantSim::FPlant Backwards = Grown.Plant;
+	Backwards.GrowthHours = -1.f;
+	EXPECT_TRUE(!Loads(Backwards), "an hour less than none grown is refused: the next hour would divide by nothing");
 
 	PlantSim::FBatch Buds;
 	Buds.DryGrams = 20.f;
@@ -1252,13 +1262,13 @@ SIM_TEST("a number far beyond anything that grows is refused, before an hour tur
 			EXPECT_TRUE(!BatchLoads(Broken), "bud number " + std::to_string(Field) + " at 3.4e38 is refused");
 
 			PlantSim::FBatch Odd = Buds;
-			Odd.*BatchFloats[Field] = Sign * 1e9f;
-			EXPECT_TRUE(BatchLoads(Odd), "bud number " + std::to_string(Field) + " at a billion is let in");
+			Odd.*BatchFloats[Field] = Sign * 1e12f;
+			EXPECT_TRUE(BatchLoads(Odd), "bud number " + std::to_string(Field) + " far past any real harvest is let in");
 			for (int Hour = 0; Hour < 24 * 30; ++Hour)
 			{
 				PlantSim::AdvanceBatchGameHour(Odd, Rules, 1.f);
 			}
-			EXPECT_TRUE(BatchLoads(Odd), "buds loaded with number " + std::to_string(Field) + " at a billion dry for a month and still load: " + Problem);
+			EXPECT_TRUE(BatchLoads(Odd), "buds loaded with number " + std::to_string(Field) + " at the most that is let in dry for a month and still load: " + Problem);
 		}
 	}
 

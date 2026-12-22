@@ -13,6 +13,8 @@
 #include "Saving/ProductSaveSections.h"
 #include "Saving/RegularsSave.h"
 
+#include <cmath>
+
 namespace SaveSim
 {
 	// If one of these fails to compile, a field was added to the plant or batch model.
@@ -283,9 +285,10 @@ namespace SaveSim
 			&& Plant.LightHistoryNext >= 0 && Plant.LightHistoryNext < PlantSim::HoursPerDay
 			&& Plant.LightHoursRecorded >= 0 && Plant.LightHoursRecorded <= PlantSim::HoursPerDay;
 
-		// Health is a share of 1, and an hour's growth is multiplied by it.
-		const bool bHealthOk = Plant.Health >= -Limits::HighestShare && Plant.Health <= Limits::HighestShare;
-		if (!Float.bAllGood || !bHistoryOk || !bHealthOk)
+		// Health is a share of 1 that an hour's growth is multiplied by, and the hours the
+		// plant has grown are divided by, so a few below zero would divide by nothing.
+		const bool bGrowthOk = std::fabs(Plant.Health) <= Limits::HighestShare && Plant.GrowthHours >= 0.f;
+		if (!Float.bAllGood || !bHistoryOk || !bGrowthOk)
 		{
 			OutProblem = "The plant in the save is damaged.";
 			return false;

@@ -385,7 +385,7 @@ namespace SaveSim
 			Object.ReadInt64(OrderField::KnockMinute, Order.KnockMinute);
 			Object.ReadBool(OrderField::WaitingSent, Order.bWaitingSent);
 			Object.ReadBool(OrderField::DoorAnswered, Order.bDoorAnswered);
-			const bool bSensible = Object.IsValid() && Order.Id > 0 && Limits::IsCount(Order.Id) && Ids.count(Order.Id) == 0
+			const bool bSensible = Object.IsValid() && Order.Id > 0 && Order.Id < Limits::HighestCount && Ids.count(Order.Id) == 0
 				&& Status >= static_cast<std::int32_t>(EconomySim::EOrderStatus::Planned)
 				&& Status <= static_cast<std::int32_t>(EconomySim::EOrderStatus::Haggling)
 				&& Grade >= 0 && Grade < EconomySim::GradeCount

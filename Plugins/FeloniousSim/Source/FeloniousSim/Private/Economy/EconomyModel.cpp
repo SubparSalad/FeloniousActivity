@@ -774,7 +774,7 @@ namespace EconomySim
 			return EOfferResult::NotAtDoor;
 		}
 		Regulars::OnDoorAnswered(Economy, Setup, *Order, OutEvents); // version 3: on time, or left knocking?
-		if (!std::isfinite(Bag.Grams) || Bag.Grams < SmallestAcceptableGrams(Setup, Order->Package))
+		if (!std::isfinite(Bag.Grams) || Bag.Grams > MaxBagGrams || Bag.Grams < SmallestAcceptableGrams(Setup, Order->Package))
 		{
 			return EOfferResult::BagTooLight;
 		}

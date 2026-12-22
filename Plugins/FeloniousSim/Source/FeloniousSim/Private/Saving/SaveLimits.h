@@ -19,11 +19,11 @@
 
 namespace SaveSim::Limits
 {
-	inline constexpr std::int64_t HighestDay = 1'000'000; // over 2,700 in-game years
+	inline constexpr std::int64_t HighestDay = 2'000'000; // over 5,000 in-game years
 	inline constexpr std::int64_t HighestMinute = HighestDay * MinutesPerDay;
 	inline constexpr std::int64_t HighestCents = 100'000'000'000'000'000; // a million billion dollars
-	inline constexpr std::int32_t HighestCount = 1'000'000'000;           // bags, visits, order numbers, practice
-	inline constexpr double HighestNumber = 1e9;                          // grams, hours, scores, heat
+	inline constexpr std::int32_t HighestCount = 2'000'000'000;           // bags, visits, order numbers, practice
+	inline constexpr double HighestNumber = 1e12;                         // grams, hours, scores, heat
 	inline constexpr float HighestShare = 1000.f;                         // a share of 1 that other numbers are multiplied by
 
 	inline bool IsDay(std::int64_t Value) { return Value >= 0 && Value <= HighestDay; }

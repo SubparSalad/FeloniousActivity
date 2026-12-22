@@ -285,7 +285,7 @@ SIM_TEST("the product's name, every bag, the supplies and the scale come back ex
 	Supplies.Seeds["ShortNotice"] = 1;
 	Supplies.Seeds["RentParty"] = 0;
 	Supplies.Items["Baggies_100"] = 97;
-	Supplies.Items["MylarBags_25"] = 1'000'000'000; // the most a save may hold
+	Supplies.Items["MylarBags_25"] = 2'000'000'000; // the most a save may hold
 	FSuppliesSave SuppliesBack;
 	EXPECT_TRUE(ReadSupplies(WriteSupplies(Supplies), SuppliesBack, Problem) && SuppliesBack.Seeds == Supplies.Seeds && SuppliesBack.Items == Supplies.Items,
 		"seeds and baggies left: " + Problem);
