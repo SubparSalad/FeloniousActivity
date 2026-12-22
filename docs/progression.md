@@ -29,7 +29,7 @@ Late game changes the job (#96): the ladder below goes from doing everything you
 | --- | --- | --- | --- | --- |
 | Post-harvest | Trimming, weighing, bagging, drying and curing | Readouts that show the window's edges, then the perfect band, and faster bagging | Plumber | Named in stage 1, grows from demo version 4 |
 | Engineering | Building stashes, fixing gear and fitting upgrades | Fewer failed builds, then self-wired grow rooms and self-built compartments | Electrician | Named in stage 2, grows from version 4 |
-| Horticulture | Watering, checking, feeding and harvesting | A plant's needs show earlier and harvest guesses land closer | Garden store clerk | Version 4, stage 3 |
+| Horticulture | Watering, checking, feeding and harvesting | A plant's needs show earlier and harvest guesses land closer | Denise at the garden store | Version 4, stage 3 |
 | Street smarts | Meeting new buyers, reading strangers, staying calm at a knock or a stop | Trouble shows earlier and wary answers open | Old head | Stage 3 |
 | Charm | Haggling, keeping regulars happy, talking to neighbors | Better haggles, warmer neighbors, more referrals | Realtor | Stage 3 |
 | Driving | Runs that end without incident | Faster runs, calmer stops, longer routes | Mechanic | Stage 3 |

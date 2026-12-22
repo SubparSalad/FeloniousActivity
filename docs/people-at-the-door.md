@@ -13,6 +13,7 @@ The one-room demo has customers who knock, a neighbor, a landlord, an inspector,
 - [Doreen, 4A](#doreen-4a)
 - [Mr. Pruitt and Ms. Varga](#mr-pruitt-and-ms-varga)
 - [Sal, the real plumber](#sal-the-real-plumber)
+- [Emmett, the delivery driver](#emmett-the-delivery-driver)
 - [Deputy Coombs and the patrol cars](#deputy-coombs-and-the-patrol-cars)
 - [Nobody: the rival's card](#nobody-the-rivals-card)
 - [The day at a glance](#the-day-at-a-glance)
@@ -37,8 +38,9 @@ Three promises keep that honest:
 | **1** | Lenny, Kai, Nadia | A gray-box body that walks in, knocks in its own rhythm, waits its turn, trades and walks off. **No AI**: five simple states in one Blueprint. The door is shut until you open it, so nobody ever sees more | `DT_HallPeople` |
 | **2** | Doreen, Mr. Pruitt, Ms. Varga, Sal, Deputy Coombs, Mitch, the rival's card | The peephole and the window arrive, so now you can watch. Routines, visits that aren't orders, signs, people who come inside. This is when Unreal's StateTree is worth learning | All four |
 | **3** | Tobes, Wren | Nothing new to build: two more rows in each table. Tobes walks in with Kai the first time. When someone has waited a while they text that they're outside, which is the selling code's job | None new |
-| **4** | The Plumber | One more visit, to collect. He knocks once | None new |
-| **5 and 6** | Nobody | Better models and animation, if the fun is there | None new |
+| **4** | The Plumber, and Emmett the delivery driver | Two more visits. The Plumber collects, and knocks once. Emmett brings the gear you ordered and is gone in nine seconds | None new |
+| **5** | Nobody new. Kai twice, without an order | He comes for breakfast on the two Sundays, and sits down against your door | None new |
+| **6** | Nobody | Better models and animation, if the fun is there | None new |
 
 **Scope guard.** Don't build version two's behavior while you're in version one. In version one the only things a player can tell through a shut door are *who* is knocking (the rhythm), *how patient* they are (the gap between knocks), and *that someone is still there*.
 
@@ -242,6 +244,14 @@ The pipe bursts, MGMT texts you a time, and Sal comes at least an hour later, be
 
 He walks straight to `Spot_InsideSink`, and he passes the closet on the way. If the grow is in sight there's a long pause, and then the conversation about what not seeing things costs. Whether it adds `RepairmanSeesGrow` depends on what you say to him, as the script has it.
 
+## Emmett, the delivery driver
+
+From version 4 you can order gear, and somebody has to carry it up four floors. He comes the morning after you order, between 11:36 and 12:18, knocks three times fast, and waits **nine game minutes**, which is nine real seconds at the full demo's day length: the app he works for times him at every door. Nobody opens, and there's a slip under the door and another try tomorrow.
+
+He doesn't come in and he isn't after anything. But the app asks him if there was anything unusual at the address, and if the closet was open with the lamp on, there was. That's the `DeliverySeesGrow` heat, and the app thanks *you* for it by text. So the lesson is a habit: closet first, then the door.
+
+The hallway code calls this cause `Delivery`: call `PlanVisits` with it on the morning an order goes out.
+
 ## Deputy Coombs and the patrol cars
 
 **Count the cars.** The window is version two's other meter. Cars pass whether or not anyone is after you, and more pass as heat climbs (`FromHeat` in `DT_HallRoutines`):
@@ -286,7 +296,7 @@ On day 12, between 4 and 5 a.m., an index card comes under the door. Nobody is i
 
 ## The day at a glance
 
-All of version two, on a day when everything happens at once, which it never does.
+All of version two, on a day when everything happens at once, which it never does. Two rows are for later versions and say so.
 
 | Time | At the door | In the hallway | From the window |
 | --- | --- | --- | --- |
@@ -294,7 +304,9 @@ All of version two, on a day when everything happens at once, which it never doe
 | 7:15 a.m. | | Doreen and her paper | |
 | 8 to 10 a.m. | The inspection notice, then the flyer | Mr. Pruitt's rounds, 9 a.m. | |
 | 10 a.m. | The inspection, two days later | Doors knocked one after another | |
+| 10:30 to 11 a.m. | Kai with breakfast, days 7 and 14 (version 5) | | |
 | 11 a.m. to 1 p.m. | | Doreen is out (weekdays) | |
+| 11:36 a.m. to 12:18 p.m. | Emmett with a box (version 4) | | |
 | 12:30 to 1:30 p.m. | Sal | | |
 | 2:30 to 3:30 p.m. | Doreen's comment | | |
 | 4 p.m. | | Sergeant's walk, until 5 | The car that slows down |

@@ -208,6 +208,7 @@ HALL_PLACES = ["Home", "Asleep", "Out", "Peephole", "Hallway", "Street"]
 HALL_CAUSES = [
     "StoryDay", "RentDue", "DebtDue", "NeighborComment", "InspectionNotice", "PatrolSlowsDown", "PoliceKnock",
     "WarningEnding", "InspectionDay", "ExtraVisitor", "PatrolSlowed", "KnockPassed", "PipeBurst",
+    "Delivery",
 ]
 HALL_MOODS = ["Any", "Friendly", "NotFriendly"]
 HALL_SPOTS = ["Door", "UnderDoor", "Inside", "Street"]
@@ -238,7 +239,8 @@ PRICE_SOURCES = ["None", "Here", "Unlock", "FrontType", "Bills"]
 RELEASE_OR_NEVER = ("enum", RELEASES + ["Never"])
 MAP_METERS = ("num", -10000, 10000)
 
-EVENT_TAG = re.compile(r"^[A-Z][A-Za-z0-9]*(\.[A-Z][A-Za-z0-9]*)+$")
+# The part after a dot can be a row name, and some of those have a _: Gear.Installed.Kit_pH.
+EVENT_TAG = re.compile(r"^[A-Z][A-Za-z0-9]*(\.[A-Z][A-Za-z0-9_]*)+$")
 # Content rule 3: using product never pays, so no practice comes from it.
 NO_PRACTICE_FROM = ("Use.", "Consume.", "Smoke.", "Dose.", "High.", "Product.Used")
 SKILL_LEVEL = ("int", 0, 10)
@@ -2010,7 +2012,7 @@ TABLES.update({
 })
 
 # The dialogue (Data/Story/README.md). Tools/story.py checks how the lines fit together, and what each channel is.
-STORY_CHANNELS = ["Text", "Voicemail", "Door", "Note", "Inspect", "Thought", "Goal", "Prompt", "Summary", "Ending"]
+STORY_CHANNELS = ["Text", "Call", "Voicemail", "Radio", "Door", "Note", "Inspect", "Thought", "Goal", "Prompt", "Summary", "Ending"]
 STORY_LINE = ("maybe", row_of("DT_StoryScenes", none=False, any_time=True))
 SPEAKER = row_of("DT_Characters", none=False, any_time=True)
 STORY_EVENT = ("maybe", ("event",))

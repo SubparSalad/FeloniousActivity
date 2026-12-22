@@ -112,6 +112,9 @@ Lenny_OrderAfterBadBatch_Loyal_01,Lenny,OrderAfterBadBatch_Loyal,Text,"I was sic
 Lenny_DoorAfterBadBatch_01,Lenny,DoorAfterBadBatch,Door,It's Lenny. I've lost some weight. I don't recommend how.,3,
 Lenny_DoorAfterBadBatch_Wary_01,Lenny,DoorAfterBadBatch_Wary,Door,"It's Lenny. Before I pay, hold it up to the light for me. Please.",3,
 Lenny_DoorAfterBadBatch_Loyal_01,Lenny,DoorAfterBadBatch_Loyal,Door,It's Lenny. I know you wouldn't do it on purpose. I've been telling myself that.,3,
+Lenny_HighQuality_01,Lenny,HighQuality,Text,The {ProductName} is very good. I stood in my kitchen and said so out loud. Nobody was there. LOL - Lenny,4,Shown after a sale of Loud or Exotic. LOL means lots of love.
+Lenny_NewProduct_01,Lenny,NewProduct,Text,You have a new one. {ProductName}. I'll miss the old one. I said that about buses too - Lenny,4,The first time there's a second product to buy.
+Lenny_RoomNoticed_01,Lenny,RoomNoticed,Door,"You changed something. I can only see four inches of it, but it's a nicer four inches.",5,Said through the gap the first time there's something new in sight.
 Kai_FirstOrder_01,Kai,FirstOrder,Text,"yo it's kai. word is you got something now?? we got laid off by the same robot so i get first dibs. one bag, {Time}?",1,
 Kai_Order_01,Kai,Order,Text,yo u open? need {Amount}. maybe more. no. {Amount}. {Time},1,
 Kai_Order_02,Kai,Order,Text,"{ProductName} restock? asking for me. {Amount}, {Time}",1,
@@ -225,6 +228,10 @@ Kai_OrderAfterBadBatch_Loyal_01,Kai,OrderAfterBadBatch_Loyal,Text,i know u didn'
 Kai_DoorAfterBadBatch_01,Kai,DoorAfterBadBatch,Door,it's kai. i can stand up again. so that's cool,3,
 Kai_DoorAfterBadBatch_Wary_01,Kai,DoorAfterBadBatch_Wary,Door,it's kai. show me it first. like actually show me,3,
 Kai_DoorAfterBadBatch_Loyal_01,Kai,DoorAfterBadBatch_Loyal,Door,it's kai. still ur friend. still a little nauseous,3,
+Kai_HighQuality_01,Kai,HighQuality,Text,yo. YO. what did you do to it. this is the one people are gonna bring up later,4,
+Kai_RightScent_01,Kai,RightScent,Text,this one smells like a candy store that's hiding something. MORE of this one. please,4,Sold a scent he likes (PreferredScent in DT_Customers).
+Kai_NewProduct_01,Kai,NewProduct,Text,{ProductName}??? there's a SECOND one?? you have a catalog. you're a brand,4,
+Kai_RoomNoticed_01,Kai,RoomNoticed,Door,wait. is that new. it looks like a person lives in there now,5,
 Nadia_FirstOrder_01,Nadia,FirstOrder,Text,"Hello. Kai gave me this number. I'm Nadia. I'll be brief. One bag at {Time}. I'll be on time, and I'd appreciate the same.",1,
 Nadia_Order_01,Nadia,Order,Text,{Amount}. {Time}. Thank you.,1,
 Nadia_Order_02,Nadia,Order,Text,"{Amount}, same as last time, at {Time}. Please be the same person you were last time.",1,
@@ -324,6 +331,10 @@ Nadia_OrderAfterBadBatch_Loyal_01,Nadia,OrderAfterBadBatch_Loyal,Text,I was ill 
 Nadia_DoorAfterBadBatch_01,Nadia,DoorAfterBadBatch,Door,Nadia. I'll be looking at it closely. So should you have.,3,
 Nadia_DoorAfterBadBatch_Wary_01,Nadia,DoorAfterBadBatch_Wary,Door,Nadia. Show me what's in the bag. Then we'll talk about money.,3,
 Nadia_DoorAfterBadBatch_Loyal_01,Nadia,DoorAfterBadBatch_Loyal,Door,It's Nadia. I lied to my office for you. Once.,3,
+Nadia_HighQuality_01,Nadia,HighQuality,Text,"This was cut on the right day, dried slowly and packed by someone who wasn't in a hurry. I noticed all three.",4,
+Nadia_RightScent_01,Nadia,RightScent,Text,Pine. I never told you I like that. Keep growing this one.,4,Sold a scent she likes (PreferredScent in DT_Customers).
+Nadia_NewProduct_01,Nadia,NewProduct,Text,You've added a product. Keep the labels straight. I will.,4,
+Nadia_RoomNoticed_01,Nadia,RoomNoticed,Door,You've tidied. Good. I can stop pretending not to look.,5,
 Stranger_FirstOrder_01,Stranger,FirstOrder,Text,Hey hey! Tobes. Kai's friend. Kai says you're the one. The one what? The one with {ProductName}. One bag around {Time}?,3,
 Stranger_FirstOrder_Wary_01,Stranger,FirstOrder_Wary,Text,Hey! Tobes. Kai's friend. He said you're a little hit or miss. I love that. I'm a risk guy. One bag around {Time}?,3,
 Stranger_FirstOrder_Loyal_01,Stranger,FirstOrder_Loyal,Text,Hey hey! Tobes. Kai's friend. Kai won't stop talking about you. I asked him to stop. One bag around {Time}?,3,
@@ -413,6 +424,10 @@ Stranger_OrderAfterBadBatch_Loyal_01,Stranger,OrderAfterBadBatch_Loyal,Text,I wa
 Stranger_DoorAfterBadBatch_01,Stranger,DoorAfterBadBatch,Door,It's Tobes. I've been to a clinic! Nice people. Very curious.,3,
 Stranger_DoorAfterBadBatch_Wary_01,Stranger,DoorAfterBadBatch_Wary,Door,"Tobes. Show me that one up close. Closer. There's a chain, so, closer.",3,
 Stranger_DoorAfterBadBatch_Loyal_01,Stranger,DoorAfterBadBatch_Loyal,Door,Tobes! Upright again. Let's do a nice healthy one.,3,
+Stranger_HighQuality_01,Stranger,HighQuality,Text,"Okay, wow. This is, like, professional. Do you have a guy? Are you the guy?",4,
+Stranger_LowQuality_01,Stranger,LowQuality,Text,So this one was a little quiet? Compared to last time? I'm not complaining. I just compare things.,4,
+Stranger_NewProduct_01,Stranger,NewProduct,Text,"Ooh, {ProductName}. New! How many kinds are you up to now? Ballpark.",4,
+Stranger_RoomNoticed_01,Stranger,RoomNoticed,Door,"Oh, you redecorated! Where'd the other stuff go? Is there a back room?",5,
 Referral_DoorHello_01,Referral,DoorHello,Door,Hi. Nadia's friend. I'm told I'm supposed to say nothing else.,3,
 Referral_Thanks_01,Referral,Thanks,Door,Thank you. She was right about you. She's always right. It's exhausting.,3,
 Referral_FirstOrder_01,Referral,FirstOrder,Text,"Hi, this is Wren. Nadia gave me your number and a list of rules. Rule one was introduce yourself. One bag around {Time}? I get off late.",3,
@@ -501,6 +516,10 @@ Referral_OrderAfterBadBatch_Loyal_01,Referral,OrderAfterBadBatch_Loyal,Text,Hi. 
 Referral_DoorAfterBadBatch_01,Referral,DoorAfterBadBatch,Door,It's Wren. Could you look at it before you hand it over? Really look?,3,
 Referral_DoorAfterBadBatch_Wary_01,Referral,DoorAfterBadBatch_Wary,Door,It's Wren. Nadia's on the phone. She wants to hear you say it's a new batch.,3,
 Referral_DoorAfterBadBatch_Loyal_01,Referral,DoorAfterBadBatch_Loyal,Door,"Hi, it's Wren. I missed two shifts. I'm not mad. I'm just telling you the number.",3,
+Referral_HighQuality_01,Referral,HighQuality,Text,It's Wren. I'm not supposed to review things. It was really good. That's not a review.,4,
+Referral_LowQuality_01,Referral,LowQuality,Text,It's Wren. It was fine. Nadia says people say fine when they're being polite. So. It was fine.,4,
+Referral_NewProduct_01,Referral,NewProduct,Text,Nadia says you have a new one. I don't know how she knows. I've stopped asking how she knows.,4,
+Referral_RoomNoticed_01,Referral,RoomNoticed,Door,"I'm not looking past the door. But if I were, I'd say it looks nice.",5,
 Undercover_Order_01,Undercover,Order,Text,hey!! friend of a friend. how much for a bunch? like a real amount. price is no problem,2,"The undercover buyer's tells (idea #34), kept at news level: too eager, too curious about quantity, wants inside, won't haggle."
 Undercover_Order_02,Undercover,Order,Text,you the one with {ProductName}? i'll take whatever you got. all of it. i'm a big fan of whatever you got,2,
 Undercover_DoorHello_01,Undercover,DoorHello,Door,Hey! Can I come in? It's kind of exposed out here.,2,
@@ -541,6 +560,7 @@ Pruitt_RentPaid_03,Pruitt,RentPaid,Door,Cash. On time. Don't change.,2,
 Pruitt_RentShort_01,Pruitt,RentShort,Door,"Short again. The tape's in my pocket, 4B.",2,
 Pruitt_RentShort_02,Pruitt,RentShort,Door,That's not rent. That's a deposit on rent.,2,
 Pruitt_Smell_01,Pruitt,Smell,Door,Smells like a farm up here. I'm not asking. I'm noticing.,2,
+Pruitt_Cooking_01,Pruitt,Cooking,Text,4B. I SMELL ONIONS. FOR ONCE THAT'S ALL I SMELL. CARRY ON. -MGMT,5,The day after a cooked meal. Dinner covers other smells (idea #168).
 Doreen_Comment_SaleAtDoor_01,Doreen,Comment_SaleAtDoor,Door,"Hello, dear. Your visitors never stay long, do they? In and out like the mail. People on this floor talk about that kind of thing. Not me. Other people.",2,"The neighbor's comment (#165), the Noticed level's response. The situation is Comment_ plus the DT_HeatEvents row of the biggest cause a neighbor noticed. Door lines when Story.Doreen.Friendly is set (she knocks to chat), Note lines otherwise (slid under the door). The story check fails if a cause a neighbor notices is missing either one."
 Doreen_Comment_VisitorAtNight_01,Doreen,Comment_VisitorAtNight,Door,"Hello, dear. Somebody knocked on your door at {Time}. Sergeant didn't care for it. Late knocks carry in this building.",2,
 Doreen_Comment_ExtraVisitor_01,Doreen,Comment_ExtraVisitor,Door,"Busy day, dear? I stopped counting at {VisitorsToday}. I stopped because I'm polite. The others on this floor aren't.",2,
@@ -568,10 +588,91 @@ Plumber_Buyback_01,Plumber,Buyback,Text,"harvest's in? i'll take it all for {Buy
 Plumber_DebtReminder_01,Plumber,DebtReminder,Text,{Debt} by day {DebtDueDay}. i'm not reminding you. i'm just saying numbers,4,
 Plumber_DebtReminder_02,Plumber,DebtReminder,Text,tuition. day {DebtDueDay},4,
 Plumber_DebtLate_01,Plumber,DebtLate,Text,"you're late, student. late is a habit. don't start habits",4,
+Plumber_JarDamp_01,Plumber,JarDamp,Text,foggy glass? lid off. now. that's the last free warning a jar gives you,4,Cure.Jar.Damp: opening the jar in time saves the batch.
+Plumber_HarvestEarly_01,Plumber,HarvestEarly,Text,you cut it early. i get it. i was broke once too,4,
+Plumber_HarvestLate_01,Plumber,HarvestLate,Text,you waited too long. now it's sleepy. sell it to somebody who can't sleep,4,
+Plumber_Advice_Hungry_01,Plumber,Advice_Hungry,Text,"it's eating itself from the bottom up. feed it. a little. it's a plant, not a buffet",4,"Sent when the player hasn't met Denise yet, or asks Plumber."
+Plumber_Advice_FeedBurn_01,Plumber,Advice_FeedBurn,Text,curly tips. you overfed it. love is not a measurement,4,"Sent when the player hasn't met Denise yet, or asks Plumber."
+Plumber_Advice_PhLockout_01,Plumber,Advice_PhLockout,Text,twisted new leaves. it's hungry with its mouth taped shut. ask Denise about her little color drops. she'll make it sound fun,4,"Sent when the player hasn't met Denise yet, or asks Plumber."
+Plumber_Advice_HeatStress_01,Plumber,Advice_HeatStress,Text,folded leaves means it's cooking. give it some air. you're not making lunch,4,"Sent when the player hasn't met Denise yet, or asks Plumber."
+Plumber_Advice_SpiderMites_01,Plumber,Advice_SpiderMites,Text,webs. you've got mites. they don't pay rent either. wash every leaf or lose every leaf,4,"Sent when the player hasn't met Denise yet, or asks Plumber."
+Plumber_Advice_FungusGnats_01,Plumber,Advice_FungusGnats,Text,flies? you're watering too much. the flies just heard about it first,4,"Sent when the player hasn't met Denise yet, or asks Plumber."
+Plumber_Advice_PowderyMildew_01,Plumber,Advice_PowderyMildew,Text,looks like flour. isn't flour. cut those leaves off and get the air moving,4,"Sent when the player hasn't met Denise yet, or asks Plumber."
+Plumber_Advice_BudRot_01,Plumber,Advice_BudRot,Text,gray fuzz. cut it out before it meets the others. don't get sentimental about a bud,4,"Sent when the player hasn't met Denise yet, or asks Plumber."
+Plumber_Advice_RootRot_01,Plumber,Advice_RootRot,Text,limp and wet. that's the roots going. stop watering. walk away from the can,4,"Sent when the player hasn't met Denise yet, or asks Plumber."
 Mom_Missed_01,Mom,Missed,Voicemail,"Hi, it's me again. Not calling about anything. Just calling. Call me back.",5,
 Mom_Missed_02,Mom,Missed,Voicemail,It's Mom. I made too much soup. That's the whole message. Love you.,5,
-Player_Inspect_Mirror_01,Player,Inspect_Mirror,Inspect,Eighteen. Looks twenty-five. Rent will do that.,5,
+Mom_Missed_03,Mom,Missed,Voicemail,I'm calling from the bus. A man here is eating a whole rotisserie chicken. That's all. I thought you'd want to know.,5,
+GardenClerk_Advice_Hungry_01,GardenClerk,Advice_Hungry,Text,"Dropping its bottom leaves? It's hungry. Feed it a little, then give it a day to think about it.",4,
+GardenClerk_Advice_FeedBurn_01,GardenClerk,Advice_FeedBurn,Text,"Curled tips mean too much food. Plain water next time, and the time after that.",4,
+GardenClerk_Advice_PhLockout_01,GardenClerk,Advice_PhLockout,Text,Twisted new leaves? The food's in there and it can't get at it. Test the water before you add anything.,4,
+GardenClerk_Advice_HeatStress_01,GardenClerk,Advice_HeatStress,Text,"When the leaves fold up like that, they're hot. Raise the lamp, or get some air moving.",4,
+GardenClerk_Advice_SpiderMites_01,GardenClerk,Advice_SpiderMites,Text,"Webs and pale dots? You've got company. Wash the leaves, underneath too, and do it again in a few days. They have cousins.",4,
+GardenClerk_Advice_FungusGnats_01,GardenClerk,Advice_FungusGnats,Text,"Little flies mean the top of the soil never dries. Let it, and they'll go and find a wetter tomato.",4,
+GardenClerk_Advice_PowderyMildew_01,GardenClerk,Advice_PowderyMildew,Text,White powder on the leaves is mildew. Take those leaves off and get some air through. It loves a shut door.,4,
+GardenClerk_Advice_BudRot_01,GardenClerk,Advice_BudRot,Text,"Gray and soft is rot, and rot travels. Cut that part out today, and a bit more than you want to. I'm sorry. That one's never good news.",4,
+GardenClerk_Advice_RootRot_01,GardenClerk,Advice_RootRot,Text,"Limp in wet soil means the roots are drowning. No water until that pot feels light. Sometimes it's too late, and that happens to everybody once.",4,
+GardenClerk_Sells_Lamp_SP100_01,GardenClerk,Sells_Lamp_SP100,Text,Good choice. Your tomatoes won't know what month it is. Hang it where they can't touch it.,4,
+GardenClerk_Sells_GrowTent_2x4_01,GardenClerk,Sells_GrowTent_2x4,Text,"Two tomatoes fit in that, if they get along. Mind your window at night. It glows.",4,
+GardenClerk_Sells_Lamp_SP200_01,GardenClerk,Sells_Lamp_SP200,Text,"That's a lot of lamp for a salad. I noticed, and now I've stopped noticing.",4,
+GardenClerk_Sells_Timer_Outlet_01,GardenClerk,Sells_Timer_Outlet,Text,"It's the cheapest thing on my shelf, and the one people come back to thank me for.",4,
+GardenClerk_Sells_Meter_ThermoHygro_01,GardenClerk,Sells_Meter_ThermoHygro,Text,Read it before you touch anything. Most people change three things and then look.,4,
+GardenClerk_Sells_Kit_pH_01,GardenClerk,Sells_Kit_pH,Text,Test the water before you blame the tomato. It's usually the water.,4,
+GardenClerk_Sells_Filter_Water_01,GardenClerk,Sells_Filter_Water,Text,City water's fine for people. Tomatoes are fussier than people.,4,
+GardenClerk_Sells_Loupe_60x_01,GardenClerk,Sells_Loupe_60x,Text,"For looking at tomatoes very, very closely. Everybody needs a hobby.",4,
+GardenClerk_Sells_Scale_Jeweler_01,GardenClerk,Sells_Scale_Jeweler,Text,For weighing tomatoes to the hundredth of a gram. I've heard of stranger recipes.,4,
+GardenClerk_Sells_DryingLine_01,GardenClerk,Sells_DryingLine,Text,"Dried tomatoes, how lovely. Leave room between them, so the air gets around.",4,
+GardenClerk_Sells_Jars_Cure_01,GardenClerk,Sells_Jars_Cure,Text,"Canning jars. Leave some room at the top, open them every day, and don't tell me what's in them.",4,
+GardenClerk_Sells_Bags_Mylar_50_01,GardenClerk,Sells_Bags_Mylar_50,Text,Those keep tomatoes fresh on the way to a friend's. I'm glad you have so many friends.,4,
+GardenClerk_Recovered_01,GardenClerk,Recovered,Text,See? A tomato wants to live. You only have to stop helping it so much.,4,
+GardenClerk_Lesson_01,GardenClerk,Lesson,Text,Lift the pot. A light pot's thirsty and a heavy one isn't. You don't need a gadget for that. I'll still sell you one.,4,"A later lesson over the phone, picked at random."
+GardenClerk_Lesson_02,GardenClerk,Lesson,Text,"If you change something, change one thing. Then wait. Otherwise you'll never know which one of you fixed it.",4,
+GardenClerk_Lesson_03,GardenClerk,Lesson,Text,Turn the pot a little every day. Everything leans toward the light if you let it. People too.,4,
+GardenClerk_ShiftDone_01,GardenClerk,ShiftDone,Text,"You did fine today. You only sold one person the wrong dirt, and they needed humbling.",5,The evening after a shift (idea #108).
+GardenClerk_ShiftDone_02,GardenClerk,ShiftDone,Text,A customer asked for the nice one. I said they're all nice. They said the tired one. So that's you.,5,
+GardenClerk_ShiftMissed_01,GardenClerk,ShiftMissed,Text,"You weren't here at ten. The soil moved itself, and it did a worse job. Call next time.",5,
+GardenClerk_ShiftTired_01,GardenClerk,ShiftTired,Text,"You yawned at a customer. They yawned back, so I'll let it go. Sleep more.",5,The player came to work tired (mechanic M8).
+DeliveryDriver_DoorHello_01,DeliveryDriver,DoorHello,Door,Nowish. Box. Four floors. You know how this goes.,4,
+DeliveryDriver_DoorHello_02,DeliveryDriver,DoorHello,Door,It's Emmett again. The app says we're a match. I told it we just both know where this door is.,4,
+DeliveryDriver_DoorHello_03,DeliveryDriver,DoorHello,Door,This one's heavy. I'm not asking. I'm telling you for my back's sake.,4,
+DeliveryDriver_DoorHello_04,DeliveryDriver,DoorHello,Door,Kai says hi. Bike Kai. We raced once. He won. I was carrying a couch.,4,Kai is a bike courier and one of the player's regulars.
+DeliveryDriver_Thanks_01,DeliveryDriver,Thanks,Door,"Eight seconds. That's a record. Don't tell anyone, or they'll make it the rule.",4,
+DeliveryDriver_Thanks_02,DeliveryDriver,Thanks,Door,It needs a photo of the box at the door. Smile. Not you. The box.,4,
+DeliveryDriver_SeesGrow_01,DeliveryDriver,SeesGrow,Door,The closet's on again. I'm still not asking. The app's still asking.,4,Any delivery after the first with the grow in sight.
+DeliveryDriver_SeesGrow_02,DeliveryDriver,SeesGrow,Door,I'm looking at the box. I'm only looking at the box. That's a lot of light on the box.,4,
+DeliveryApp_OrderPlaced_01,DeliveryApp,OrderPlaced,Text,Thanks for your order! EMMETT is on the way and feels GREAT about it.,4,Automatic texts. The words in capitals are dropped in by a machine.
+DeliveryApp_OrderPlaced_02,DeliveryApp,OrderPlaced,Text,Good news! Your order is ALMOST almost there.,4,
+DeliveryApp_DriverNear_01,DeliveryApp,DriverNear,Text,EMMETT is in your building! Please be VISIBLE.,4,
+DeliveryApp_Delivered_01,DeliveryApp,Delivered,Text,Delivered in NINE seconds! Please rate EMMETT. Anything under five stars makes EMMETT sad.,4,
+DeliveryApp_NoAnswer_01,DeliveryApp,NoAnswer,Note,SORRY WE MISSED YOU! EMMETT waited NINE seconds. We'll try again tomorrow. Have a NOWISH day!,4,A slip pushed under the door.
+NewsCalm_News_Open_01,NewsCalm,News_Open,Radio,"This is Corvale, at the top of the hour. I'm Odile Penn. Here's what happened, in order.",5,"Every bulletin is News_Open, two or three stories, the weather and News_Close, 20 to 30 seconds in all."
+NewsCalm_News_Close_01,NewsCalm,News_Close,Radio,That's the news. There'll be more of it.,5,
+NewsCalm_News_Bus_01,NewsCalm,News_Bus,Radio,The number nine bus is running eleven minutes late. The county describes this as an average.,5,
+NewsCalm_News_Robot_01,NewsCalm,News_Robot,Radio,"A local warehouse has named its employee of the month. For the third month in a row, it's the robot.",5,
+NewsCalm_News_Goose_01,NewsCalm,News_Goose,Radio,One lane of the viaduct is closed because of a goose. It's expected to move when it's ready.,5,
+NewsCalm_News_Rent_01,NewsCalm,News_Rent,Radio,Rents in Kilnside went up again this quarter. Tenants said they'd been expecting it.,5,
+NewsCalm_News_TipLine_01,NewsCalm,News_TipLine,Radio,The sheriff's office reports a busy week for its tip line. Most of the calls were about parking.,5,"Only after the sheriff's flyer (Heat.Tipline.Posted). The news may say what the block has noticed, never what the player did."
+NewsCalm_News_Grid_01,NewsCalm,News_Grid,Radio,"The power company says the grid is holding up well, considering.",5,
+NewsCalm_News_GardenShow_01,NewsCalm,News_GardenShow,Radio,The Kilnside garden show opens on Saturday. Organizers are expecting tomatoes.,5,
+NewsCalm_News_Dry_01,NewsCalm,News_Dry,Radio,No rain today. The forecast calls it a day.,5,
+NewsCalm_News_Rain_01,NewsCalm,News_Rain,Radio,"Rain today. Tomorrow, more rain, for a change.",5,
+NewsCalm_News_Storm_01,NewsCalm,News_Storm,Radio,A storm is on its way. The power company asks everyone to put a candle where they can find it in the dark.,5,The morning before an outage caused by a storm: the player's one warning.
+NewsCalm_News_Outage_01,NewsCalm,News_Outage,Radio,"Power is back on in most of Kilnside. The company blames the storm, and a squirrel.",5,The first bulletin after Power.Restored.
+NewsAngry_News_Open_01,NewsAngry,News_Open,Radio,"It's the top of the hour, and it's already a bad one. I'm Buck Tarrant. Here's what they did NOW.",5,
+NewsAngry_News_Close_01,NewsAngry,News_Close,Radio,That's the news. I didn't make it up. I wish I HAD.,5,
+NewsAngry_News_Bus_01,NewsAngry,News_Bus,Radio,The number nine is late. AGAIN. Eleven minutes! A man could retire at that bus stop. One of them HAS.,5,
+NewsAngry_News_Robot_01,NewsAngry,News_Robot,Radio,Employee of the month at the warehouse? The ROBOT. Third time running! It doesn't even come to the lunch!,5,
+NewsAngry_News_Goose_01,NewsAngry,News_Goose,Radio,ONE goose has shut down the viaduct. One! And nobody at the county has the nerve to TALK to it!,5,
+NewsAngry_News_Rent_01,NewsAngry,News_Rent,Radio,Rents in Kilnside are UP again! You know what's coming DOWN? The CEILINGS!,5,
+NewsAngry_News_TipLine_01,NewsAngry,News_TipLine,Radio,"The tip line is ringing off the wall, and what are you people calling about? PARKING!",5,
+NewsAngry_News_Grid_01,NewsAngry,News_Grid,Radio,"They say the grid is holding up well, CONSIDERING. Considering WHAT?",5,
+NewsAngry_News_GardenShow_01,NewsAngry,News_GardenShow,Radio,"The garden show's on Saturday, and they want you to PAY to look at a tomato. I HAVE a tomato!",5,
+NewsAngry_News_Dry_01,NewsAngry,News_Dry,Radio,No rain today. Don't get comfortable. That's how they GET you.,5,
+NewsAngry_News_Rain_01,NewsAngry,News_Rain,Radio,"RAIN! They knew! They always know, and they tell you when you're already WET!",5,
+NewsAngry_News_Storm_01,NewsAngry,News_Storm,Radio,"BIG storm coming! Find your candles! Find them NOW, while you can still SEE them!",5,
+NewsAngry_News_Outage_01,NewsAngry,News_Outage,Radio,"The lights are back on, and who are they blaming? A SQUIRREL. It's always the little guy!",5,
 Player_Inspect_Mirror_02,Player,Inspect_Mirror,Inspect,"You look like someone with a plan. Nice try, face.",5,
+Player_Inspect_Mirror_03,Player,Inspect_Mirror,Inspect,The mirror has a crack in it. One of us was here first.,5,Never describe the character: the player made them.
 Player_Inspect_Window_01,Player,Inspect_Window,Inspect,"Corvale. Four floors down, everybody's busy not looking at each other.",5,
 Player_Inspect_Window_02,Player,Inspect_Window,Inspect,Nobody's out there. Or everybody is. Hard to tell from up here.,5,
 Player_Inspect_Mattress_01,Player,Inspect_Mattress,Inspect,It came with the apartment. So did the stain. Don't think about the stain.,5,
@@ -633,6 +734,148 @@ Player_NotebookAbout_Undercover_01,Player,NotebookAbout_Undercover,Note,Mitch. R
 Player_CountingCash_01,Player,CountingCash,Thought,"Fives, a ten, another five. It's a lot of paper for not a lot of money.",3,A thought while counting cash note by note at the door (#69).
 Player_CountingCash_02,Player,CountingCash,Thought,Count it once for the total. Count it again because Plumber said so.,3,
 Player_FakeBillNoticed_01,Player,FakeBillNoticed,Thought,One of these feels wrong. Too smooth. Too proud of itself.,3,When the player looks closer at a fake bill (#179). Speaking up or taking it plays Stranger_FakeBill.
+Player_Trouble_Hungry_01,Player,Trouble_Hungry,Thought,"It's dropping its lowest leaves, one at a time, like it's paying bills.",4,Grow.Trouble.Hungry: the first time the sign can be seen on a plant.
+Player_Trouble_FeedBurn_01,Player,Trouble_FeedBurn,Thought,The tips of the leaves are curling. I fed it like it was a holiday.,4,Grow.Trouble.FeedBurn: the first time the sign can be seen on a plant.
+Player_Trouble_PhLockout_01,Player,Trouble_PhLockout,Thought,"The new leaves are coming in twisted, like they'd rather not be here.",4,Grow.Trouble.PhLockout: the first time the sign can be seen on a plant.
+Player_Trouble_HeatStress_01,Player,Trouble_HeatStress,Thought,The edges of the leaves are folding up. It's making little tacos.,4,Grow.Trouble.HeatStress: the first time the sign can be seen on a plant.
+Player_Trouble_SpiderMites_01,Player,Trouble_SpiderMites,Thought,"There's webbing on the leaves. Something's been working in here, and it isn't me.",4,Grow.Trouble.SpiderMites: the first time the sign can be seen on a plant.
+Player_Trouble_FungusGnats_01,Player,Trouble_FungusGnats,Thought,"Tiny flies, all over the soil. They don't care about me at all. It's a relief and an insult.",4,Grow.Trouble.FungusGnats: the first time the sign can be seen on a plant.
+Player_Trouble_PowderyMildew_01,Player,Trouble_PowderyMildew,Thought,"White patches on the leaves, like somebody's been baking in here. Nobody has ever baked in here.",4,Grow.Trouble.PowderyMildew: the first time the sign can be seen on a plant.
+Player_Trouble_BudRot_01,Player,Trouble_BudRot,Thought,One of the buds is gray and soft in the middle. It smells like a basement.,4,Grow.Trouble.BudRot: the first time the sign can be seen on a plant.
+Player_Trouble_RootRot_01,Player,Trouble_RootRot,Thought,"It's drooping, and the soil's soaking wet. It isn't thirsty. It's the other thing.",4,Grow.Trouble.RootRot: the first time the sign can be seen on a plant.
+Player_Journal_Hungry_01,Player,Journal_Hungry,Note,Bottom leaves falling off = hungry. Fed it. Forgot to feed me.,4,
+Player_Journal_FeedBurn_01,Player,Journal_FeedBurn,Note,Tips curling = too much plant food. It's not the lamp. Plain water until it forgives me.,4,
+Player_Journal_PhLockout_01,Player,Journal_PhLockout,Note,New leaves twisted = test the water first. Surrounded by food and starving. I've been to weddings like that.,4,
+Player_Journal_HeatStress_01,Player,Journal_HeatStress,Note,"Taco leaves = too hot. Moved the lamp, moved some air. Now I want tacos.",4,
+Player_Journal_SpiderMites_01,Player,Journal_SpiderMites,Note,Webs under the leaves = mites. Washed it. Washed it again. Itched all night.,4,
+Player_Journal_FungusGnats_01,Player,Journal_FungusGnats,Note,Little flies = soil's too wet on top. It wasn't the trash. Apologized to the trash.,4,
+Player_Journal_PowderyMildew_01,Player,Journal_PowderyMildew,Note,White patches = mildew. Cut those leaves off. Fan on. Did not sneeze.,4,
+Player_Journal_BudRot_01,Player,Journal_BudRot,Note,Gray fuzz = cut it out and don't look back. I looked back.,4,
+Player_Journal_RootRot_01,Player,Journal_RootRot,Note,Limp + wet pot = drowning roots. Stop watering. Hid the watering can from myself.,4,
+Player_Recovered_01,Player,Recovered,Thought,It's standing up again. I've never been so proud of something that can't clap.,4,
+Player_Recovered_02,Player,Recovered,Thought,"New leaves, and they look right. I didn't kill it. Somebody should make a card for that.",4,
+Player_Recovered_03,Player,Recovered,Thought,It's better. I'm not going to say I saved its life. I'm just going to think it.,4,
+Player_JarOpened_01,Player,JarOpened,Thought,It smells less like a lawn and more like a plan.,4,
+Player_JarOpened_02,Player,JarOpened,Thought,"Lid off, lid on. I have a routine now, and it's with glass.",4,
+Player_JarOpened_03,Player,JarOpened,Thought,"A minute of fresh air, every day. It's better looked after than I am.",4,
+Player_JarDamp_01,Player,JarDamp,Thought,"The inside of the jar's all fogged up. It needs air, or it's going to need a trash can.",4,
+Player_Topped_01,Player,Topped,Thought,I cut the top off a healthy plant. On purpose. With confidence.,4,
+Player_Trained_01,Player,Trained,Thought,I bent the branches down and tied them. Now they all think they're the tallest.,4,Training: spreading the branches out so the light reaches all of them (#291).
+Player_Seeded_01,Player,Seeded,Inspect,There are seeds in the buds. Free seeds. The most expensive free seeds I've ever had.,4,
+Player_Graded_Exotic_01,Player,Graded_Exotic,Thought,Who grew this? I did. I checked.,4,"The harvest's grade, the first time each one comes up."
+Player_Graded_Loud_01,Player,Graded_Loud,Thought,"The jar's shut, and I can still tell what's in it.",4,
+Player_Graded_Good_01,Player,Graded_Good,Thought,"It's good. Nobody's going to write a song about it, but somebody's going to pay for it.",4,
+Player_Graded_Mids_01,Player,Graded_Mids,Thought,It's all right. That's the kindest thing I've got.,4,
+Player_Graded_Shake_01,Player,Graded_Shake,Thought,It looks like something you'd sweep up. I did sweep some of it up.,4,
+Player_SkillUp_PostHarvest_01,Player,SkillUp_PostHarvest,Thought,My hands knew what that bag weighed before the scale did.,4,The skill went up a level.
+Player_SkillUp_PostHarvest_02,Player,SkillUp_PostHarvest,Thought,I trimmed the whole thing and only looked at the clock twice.,4,
+Player_SkillUp_Horticulture_01,Player,SkillUp_Horticulture,Thought,"I looked at it and knew it was thirsty. Nobody told me. Well, it told me.",4,
+Player_SkillUp_Horticulture_02,Player,SkillUp_Horticulture,Thought,I used to water it on a schedule. Now I water it when it asks.,4,
+Player_SkillUp_Engineering_01,Player,SkillUp_Engineering,Thought,I put that up without losing a screw or blacking out the building.,4,
+Player_SkillUp_Engineering_02,Player,SkillUp_Engineering,Thought,"I fixed it instead of buying another one. Somewhere, a bus mechanic is proud.",4,Lenny is a retired bus mechanic.
+Player_Journal_FirstPage_01,Player,Journal_FirstPage,Note,"GROW JOURNAL. If found, this is about tomatoes.",4,The first page (#293). The journal is in Ash's handwriting and writes a line when something is learned.
+Player_Journal_Strain_ShortNotice_01,Player,Journal_Strain_ShortNotice,Note,Short Notice. Small and quick. Flowers when it feels like it.,4,
+Player_Journal_Strain_QuietNeighbor_01,Player,Journal_Strain_QuietNeighbor,Note,"Quiet Neighbor. Smells like a hike. Won't flower unless it gets a long, dark night, every night.",4,
+Player_Journal_Strain_RentParty_01,Player,Journal_Strain_RentParty,Note,Rent Party. Huge. You can smell it from the stairs. Gets sick if you look at it wrong.,4,
+Player_Journal_Strain_Bagseed_01,Player,Journal_Strain_Bagseed,Note,Bagseed. No two alike. About half turn out male. Check every one.,4,Male plants make no buds (#292).
+Player_Journal_Topped_01,Player,Journal_Topped,Note,Cut the top off. It grew two. No hard feelings.,4,
+Player_Journal_Trained_01,Player,Journal_Trained,Note,Tied the branches down flat. More light on more buds. It looks like it's surrendering.,4,
+Player_Journal_Male_01,Player,Journal_Male,Note,Little sacs and no hairs = male. Pull it before the pollen flies.,4,
+Player_Journal_Seeded_01,Player,Journal_Seeded,Note,Missed a male. Everything has seeds in it now.,4,
+Player_Journal_CloneCut_01,Player,Journal_CloneCut,Note,Cut off a branch and stuck it in dirt. This is science.,4,
+Player_Journal_CloneRooted_01,Player,Journal_CloneRooted,Note,"The cutting has roots. Same plant, same smell, one less packet to buy.",4,
+Player_Journal_HarvestEarly_01,Player,Journal_HarvestEarly,Note,Cut it too soon. The hairs were still white. So was the rent notice.,4,
+Player_Journal_HarvestPeak_01,Player,Journal_HarvestPeak,Note,"Hairs mostly amber, frost everywhere. Cut it that day. Do exactly this again.",4,
+Player_Journal_HarvestLate_01,Player,Journal_HarvestLate,Note,"Gave it one more day to get better. It got worse. There's a lesson there, and it isn't about plants.",4,
+Player_Journal_Dried_01,Player,Journal_Dried,Note,Hung it slowly. Little stems snap. No lawn smell.,4,
+Player_Journal_Cured_01,Player,Journal_Cured,Note,The jar was worth the wait. I'm as surprised as anybody.,4,
+Player_Journal_JarDamp_01,Player,Journal_JarDamp,Note,Foggy glass = too damp. Lid off till it clears. Caught this one.,4,
+Player_Journal_BadBatch_01,Player,Journal_BadBatch,Note,"Mold in the jar, all of it. Next time, open the lid every day.",4,
+Player_Journal_Recovered_01,Player,Journal_Recovered,Note,"It got better. Wrote down everything I did, in case it was me.",4,
+Player_Inspect_SeedPacket_QuietNeighbor_01,Player,Inspect_SeedPacket_QuietNeighbor,Inspect,"Quiet Neighbor. I've lived next to a lot of people, and never one of those.",4,
+Player_Inspect_SeedPacket_RentParty_01,Player,Inspect_SeedPacket_RentParty,Inspect,"Rent Party. Big, loud, and the whole floor finds out. It's right there in the name.",4,
+Player_Inspect_SeedPacket_Bagseed_01,Player,Inspect_SeedPacket_Bagseed,Inspect,"Seeds from the bottom of somebody else's bag. No packet, no name, no promises.",4,
+Player_Inspect_Lamp_SP100_01,Player,Inspect_Lamp_SP100,Inspect,A new lamp. The old one's going to hear about this.,4,
+Player_Inspect_GrowTent_2x4_01,Player,Inspect_GrowTent_2x4,Inspect,"A tent, in an apartment, in a building. The plants are camping.",4,
+Player_Inspect_Lamp_SP200_01,Player,Inspect_Lamp_SP200,Inspect,"It's the brightest thing in the building, me included.",4,
+Player_Inspect_Timer_Outlet_01,Player,Inspect_Timer_Outlet,Inspect,It turns the lamp off so I don't have to. It's the most reliable person I know.,4,
+Player_Inspect_Meter_ThermoHygro_01,Player,Inspect_Meter_ThermoHygro,Inspect,Now I know exactly how uncomfortable the closet is.,4,
+Player_Inspect_Kit_pH_01,Player,Inspect_Kit_pH,Inspect,A few drops and it changes color. The color decides how my week goes.,4,
+Player_Inspect_Filter_Water_01,Player,Inspect_Filter_Water,Inspect,The plant gets filtered water. I drink from the tap.,4,
+Player_Inspect_Loupe_60x_01,Player,Inspect_Loupe_60x,Inspect,"Sixty times closer. Everything's frosty, and nothing in here is clean.",4,
+Player_Inspect_Scale_Jeweler_01,Player,Inspect_Scale_Jeweler,Inspect,It reads to a hundredth of a gram. I could weigh a regret.,4,
+Player_Inspect_DryingLine_01,Player,Inspect_DryingLine,Inspect,A clothesline for plants. Everything goes up wet and comes down worth more.,4,
+Player_Inspect_Jars_Cure_01,Player,Inspect_Jars_Cure,Inspect,Six glass jars. I wish the rest of the apartment shut this well.,4,
+Player_Inspect_Bags_Mylar_50_01,Player,Inspect_Bags_Mylar_50,Inspect,"Thick, shiny bags. Nothing gets out of these, not even a rumor.",4,
+Player_Shift_01,Player,Shift,Thought,Six hours of telling people their fern is dead. One of them already knew. They just wanted somebody to say it.,5,"Plays as the shift is skipped: one line, and it's four o'clock."
+Player_Shift_02,Player,Shift,Thought,I moved every bag of soil from one side of the shop to the other. Denise says tomorrow I can move them back.,5,"Plays as the shift is skipped: one line, and it's four o'clock."
+Player_Shift_03,Player,Shift,Thought,"A man asked which lamp is best for tomatoes, and then he winked. I told him the tomatoes would know.",5,"Plays as the shift is skipped: one line, and it's four o'clock."
+Player_Shift_04,Player,Shift,Thought,"They gave me a paycheck, and it lists everything they took out of it. It's the most honest thing in my week.",5,"Plays as the shift is skipped: one line, and it's four o'clock."
+Player_Meal_01,Player,Meal,Thought,"Noodles. Hot, salty, gone.",5,
+Player_Meal_02,Player,Meal,Thought,"I ate something warm, sitting down. Somebody call my mother.",5,
+Player_Meal_03,Player,Meal,Thought,It's not green. The packet's green. That counts.,5,
+Player_Hungry_01,Player,Hungry,Thought,My stomach just made the noise Lenny's truck makes.,5,
+Player_Hungry_02,Player,Hungry,Thought,"There's a hot plate, a pan and me. One of us should do something.",5,
+Player_SmokeAlarm_01,Player,SmokeAlarm,Thought,"That's the noodles. That's the noodles, and now everybody on this floor knows it.",5,
+Player_Street_Rain_01,Player,Street_Rain,Thought,"Rain on the window. The whole street goes quiet, except for one bus and one puddle.",5,
+Player_Street_Storm_01,Player,Street_Storm,Thought,That was close. The lamp blinked. So did I.,5,
+Player_Street_Siren_01,Player,Street_Siren,Thought,"A siren, a long way off, going somewhere else. I counted until it was gone.",5,"Sirens never track heat (docs/audio/README.md), so this one is never about the player."
+Player_Street_Night_01,Player,Street_Night,Thought,One lit window across the street. I wonder what they're up to. They're probably wondering too.,5,
+Player_Street_Bus_01,Player,Street_Bus,Thought,"The number nine, eleven minutes late. You could set a clock by how wrong it is.",5,
+Player_Street_Morning_01,Player,Street_Morning,Thought,Somebody's walking a dog the size of a couch. Mr. Pruitt's wouldn't stand for it.,5,
+Player_Footsteps_Below_01,Player,Footsteps_Below,Thought,Somebody's on the stairs. A couple of floors down. Taking their time.,5,"Footsteps by floor (idea #283): the sound says where, and this only says it out loud the first time."
+Player_Footsteps_ThisFloor_01,Player,Footsteps_ThisFloor,Thought,That's this floor. That's right outside. Keep walking. Please keep walking.,5,
+Player_Footsteps_Leaving_01,Player,Footsteps_Leaving,Thought,They're going back down. Okay. I can breathe like a normal person.,5,
+Player_Inspect_MirrorChanged_01,Player,Inspect_MirrorChanged,Inspect,Better. Or different. The mirror isn't saying.,5,After changing something about the character in the mirror (idea #282).
+Player_Inspect_GhostDrawing_01,Player,Inspect_GhostDrawing,Inspect,"A ghost in a closet, in green crayon. It's holding a lamp. He's not that far off.",5,"The things people leave in the room, each fired as Room.Gift.<name> by the scene that brings it."
+Player_Inspect_VendingLabel_01,Player,Inspect_VendingLabel,Inspect,"B4, off the old vending machine. It was always empty. It was always worth a try.",5,
+Player_Inspect_Wrench_01,Player,Inspect_Wrench,Inspect,"A half-inch wrench, worn smooth. It belongs to a man who'd sell it, so it lives here.",5,Lenny's (Lenny_Wrench).
+Player_Inspect_BusPhoto_01,Player,Inspect_BusPhoto,Inspect,Eleven people and a bus. One of them has a lot of hair and a wrench. He looks like nothing's ever gone wrong.,5,
+Player_Inspect_Folder_01,Player,Inspect_Folder,Inspect,"A folder marked 4B, with nothing in it. From Nadia, that's practically a hug.",5,
+Player_Inspect_IndexCard_01,Player,Inspect_IndexCard,Inspect,"Nadia's rules for coming here, crossed out one at a time. The last one says DON'T GET ATTACHED. That's her pen.",5,
+Player_Inspect_TobesClock_01,Player,Inspect_TobesClock,Inspect,It's a clock. It has the right time. That's all I know about it.,5,
+Player_Inspect_TobesClock_02,Player,Inspect_TobesClock,Inspect,I turned it to face the wall. Now it's the wall's problem.,5,
+Player_Inspect_MitchCard_01,Player,Inspect_MitchCard,Inspect,MITCH. WAREHOUSE MANAGER. No company. No address. The ink's so new it smudged.,5,
+Player_Inspect_Tin_01,Player,Inspect_Tin,Inspect,Doreen's old mail tin. The lid shuts without a sound. She knew exactly what she was giving me.,5,
+Player_Inspect_Tomato_01,Player,Inspect_Tomato,Inspect,"A real tomato plant. It's legal, it's in the window, and it's doing better than the other one.",5,
+Player_Inspect_NameTag_01,Player,Inspect_NameTag,Inspect,"HELLO, MY NAME IS {PlayerName}. It's the first thing with my name on it that isn't a bill.",5,
+Player_Inspect_Fridge_01,Player,Inspect_Fridge,Inspect,Groceries. Look at me. I'm a household.,5,
+Player_Inspect_FridgeEmpty_01,Player,Inspect_FridgeEmpty,Inspect,"A light, a shelf and half a lemon. I've never bought a lemon.",5,
+Player_Inspect_FrontDoor_01,Player,Inspect_FrontDoor,Inspect,"One door, one chain, one peephole. It's doing the work of a whole lobby.",5,
+Player_Inspect_ChainLock_01,Player,Inspect_ChainLock,Inspect,The chain gives me about four inches of the outside world. Most days that's plenty.,5,
+Player_Inspect_Sink_01,Player,Inspect_Sink,Inspect,"It squeaks, then it coughs, then it's water.",5,
+Player_Inspect_Outlet_01,Player,Inspect_Outlet,Inspect,"One outlet, four plugs and a prayer.",5,
+Player_Inspect_SmokeAlarm_01,Player,Inspect_SmokeAlarm,Inspect,It blinks once a minute. It's the only thing in here that checks on me.,5,
+Player_Inspect_Table_01,Player,Inspect_Table,Inspect,It wobbles. There's a folded napkin under one leg that was here before me.,5,
+Player_Inspect_Ceiling_01,Player,Inspect_Ceiling,Inspect,There's a water stain up there in the shape of the state I'm in.,5,
+Player_Inspect_Candle_01,Player,Inspect_Candle,Inspect,Candles and a lighter. Plumber's idea of a power company.,5,
+Player_Inspect_Flashlight_01,Player,Inspect_Flashlight,Inspect,It works if you hit it. That's true of most things in here.,5,
+Player_Inspect_PosterBand_01,Player,Inspect_PosterBand,Inspect,THE LATE FEES. LIVE. ONE NIGHT ONLY. It was a Tuesday.,5,"Posters and clutter (#28). Every band, place and slogan is invented."
+Player_Inspect_PosterTravel_01,Player,Inspect_PosterTravel,Inspect,VISIT CALDER. IT'S RIGHT THERE. You can see it from the window.,5,
+Player_Inspect_PosterCat_01,Player,Inspect_PosterCat,Inspect,"A cat on a branch, over the words YOU'VE GOT THIS. The cat doesn't look sure.",5,
+Player_Inspect_PosterBusMap_01,Player,Inspect_PosterBusMap,Inspect,Every bus in Corvale on one map. Lenny could tell me which of these are lies.,5,
+Player_Inspect_Rug_01,Player,Inspect_Rug,Inspect,"A rug. The floor's softer, and I can't see the loose board anymore. Two birds.",5,Fixing up the studio (#260).
+Player_Inspect_Chair_01,Player,Inspect_Chair,Inspect,Somewhere to sit that isn't the mattress. I've gone up in the world by about a foot and a half.,5,
+Player_Inspect_Shelf_01,Player,Inspect_Shelf,Inspect,"It's level. I checked it with a marble, and then with a better marble.",5,
+Player_Inspect_StringLights_01,Player,Inspect_StringLights,Inspect,Little lights around the window. It looks like somebody lives here on purpose.,5,
+Player_Inspect_FreshPaint_01,Player,Inspect_FreshPaint,Inspect,Two coats. The stain's still under there. We both know it.,5,
+Player_Inspect_Mattress_Home_01,Player,Inspect_Mattress_Home,Inspect,My mattress. My stain. I've decided it looks like a rabbit.,5,"Once Room.Feels.Home is set, this replaces the plain line."
+Player_Inspect_Window_Home_01,Player,Inspect_Window_Home,Inspect,"Corvale. Four floors down, the bus is late. I'd miss this. That's new.",5,
+Player_Inspect_Mirror_Home_01,Player,Inspect_Mirror_Home,Inspect,"Oh, it's you. You live here.",5,
+Player_Inspect_Closet_Home_01,Player,Inspect_Closet_Home,Inspect,"My closet. The old notice is still taped up in there. I leave it, so I remember to pay.",5,
+Player_Inspect_Radio_Home_01,Player,Inspect_Radio_Home,Inspect,Two stations. I've picked the calm one. I'm angry enough.,5,
+Player_Inspect_CashJar_Home_01,Player,Inspect_CashJar_Home,Inspect,"My jar. It still smells like pickles. By {RentDay}, so does the rent.",5,
+Player_Inspect_Calendar_Home_01,Player,Inspect_Calendar_Home,Inspect,There's some of my handwriting on it now. The red circles look less lonely.,5,
+Player_Inspect_Clock_Home_01,Player,Inspect_Clock_Home,Inspect,Four minutes fast. I've stopped fixing it. I like being early somewhere.,5,
+Player_Inspect_HotPlate_Home_01,Player,Inspect_HotPlate_Home,Inspect,My kitchen. It's one burner and a lot of confidence.,5,
+Player_Inspect_Peephole_Home_01,Player,Inspect_Peephole_Home,Inspect,My hallway. The light by 4C flickers. I'd notice if it stopped.,5,
+Player_Inspect_FrontDoor_Home_01,Player,Inspect_FrontDoor_Home,Inspect,"My door. I know every sound it makes, and most of the people who make them.",5,
+Player_StickyNote_01,Player,StickyNote,Note,CLOSET. FAN. CHAIN. THEN THE DOOR.,5,"Sticky notes in Ash's handwriting (#285), for the wall by the door."
+Player_StickyNote_02,Player,StickyNote,Note,WATER THE PLANT. THEN YOURSELF.,5,"Sticky notes in Ash's handwriting (#285), for the wall by the door."
+Player_StickyNote_03,Player,StickyNote,Note,{RentDay} IS RENT. {RentDay} IS ALWAYS RENT.,5,"Sticky notes in Ash's handwriting (#285), for the wall by the door."
+Player_StickyNote_04,Player,StickyNote,Note,CALL MOM,5,"Sticky notes in Ash's handwriting (#285), for the wall by the door."
+Player_StickyNote_05,Player,StickyNote,Note,CALL MOM (SERIOUSLY),5,"Sticky notes in Ash's handwriting (#285), for the wall by the door."
+Player_StickyNote_06,Player,StickyNote,Note,THEY'RE TOMATOES. THEY HAVE ALWAYS BEEN TOMATOES.,5,"Sticky notes in Ash's handwriting (#285), for the wall by the door."
 Narrator_Goal_01,Narrator,Goal,Goal,Open the closet,3,"The short goal list (idea #220). One line per goal, shown in order."
 Narrator_Goal_02,Narrator,Goal,Goal,Plant the seed,3,
 Narrator_Goal_03,Narrator,Goal,Goal,Turn on the lamp,3,
@@ -691,6 +934,12 @@ Narrator_Summary_PassedOut_01,Narrator,Summary_PassedOut,Summary,You fell asleep
 Narrator_Goal_11,Narrator,Goal,Goal,Make two sales to the same person,3,Goals 11 to 13 follow the first rent and lead into the regulars.
 Narrator_Goal_12,Narrator,Goal,Goal,Get paid back what you're owed,3,
 Narrator_Goal_13,Narrator,Goal,Goal,Get a regular to bring a friend,3,
+Narrator_Goal_14,Narrator,Goal,Goal,Make the next harvest better than the last,4,
+Narrator_Goal_15,Narrator,Goal,Goal,Cure a whole jar without spoiling it,4,
+Narrator_Goal_16,Narrator,Goal,Goal,Grow a second strain,4,
+Narrator_Goal_17,Narrator,Goal,Goal,Hang something on the wall,5,
+Narrator_Goal_18,Narrator,Goal,Goal,Cook a meal without telling the whole floor,5,
+Narrator_Goal_19,Narrator,Goal,Goal,Pick up when Mom calls,5,
 Narrator_Calendar_Rent_01,Narrator,Calendar_Rent,Prompt,Rent. {Rent}.,3,"The calendar (#303): one short line per marked day. Rent day comes from DT_Bills, harvest day from the plant, paydays from DT_Customers, visits from accepted orders."
 Narrator_Calendar_Harvest_01,Narrator,Calendar_Harvest,Prompt,The plant should be ready,3,
 Narrator_Calendar_PayDay_01,Narrator,Calendar_PayDay,Prompt,{Customer} gets paid,3,
@@ -702,3 +951,35 @@ Narrator_Summary_BadBatchThrown_01,Narrator,Summary_BadBatchThrown,Summary,You t
 Narrator_Summary_RegularLost_01,Narrator,Summary_RegularLost,Summary,A regular stopped texting. The phone's quieter. So is the jar.,3,Someone's trust fell so low that they said goodbye today.
 Narrator_Summary_CreditGiven_01,Narrator,Summary_CreditGiven,Summary,One bag went out for a promise. Promises don't pay {RentDay}.,3,A bag went on the book today.
 Narrator_Summary_CreditRepaid_01,Narrator,Summary_CreditRepaid,Summary,Somebody paid you back. Mark the date.,3,A debt came back today.
+Narrator_Summary_Trouble_Hungry_01,Narrator,Summary_Trouble_Hungry,Summary,The plant is dropping its lowest leaves. Somebody skipped its dinner.,4,
+Narrator_Summary_Trouble_FeedBurn_01,Narrator,Summary_Trouble_FeedBurn,Summary,The leaf tips are curling. That was a second helping it didn't want.,4,
+Narrator_Summary_Trouble_PhLockout_01,Narrator,Summary_Trouble_PhLockout,Summary,"The new leaves are twisted. There's plenty of food in that pot, and the plant can't reach any of it.",4,
+Narrator_Summary_Trouble_HeatStress_01,Narrator,Summary_Trouble_HeatStress,Summary,The leaves folded up like tacos. It's too hot in there for anybody.,4,
+Narrator_Summary_Trouble_SpiderMites_01,Narrator,Summary_Trouble_SpiderMites,Summary,"Something small has moved in on the plant. It came quickly, and it brought family.",4,
+Narrator_Summary_Trouble_FungusGnats_01,Narrator,Summary_Trouble_FungusGnats,Summary,There are tiny flies over the pot. They came for the wet soil and stayed for the company.,4,
+Narrator_Summary_Trouble_PowderyMildew_01,Narrator,Summary_Trouble_PowderyMildew,Summary,"There's white powder on the leaves. It isn't flour, and it isn't finished.",4,
+Narrator_Summary_Trouble_BudRot_01,Narrator,Summary_Trouble_BudRot,Summary,One bud has gone gray and soft. The ones touching it are fine. So far.,4,
+Narrator_Summary_Trouble_RootRot_01,Narrator,Summary_Trouble_RootRot,Summary,"The plant's gone limp in a wet pot. Down where nobody looks, the roots are giving up.",4,
+Narrator_Summary_Recovered_01,Narrator,Summary_Recovered,Summary,The plant got better. You did that. Nobody else was even looking.,4,
+Narrator_Summary_JarDamp_01,Narrator,Summary_JarDamp,Summary,"One of the jars is foggy on the inside. Leave the lid off tonight, or throw it out later.",4,
+Narrator_Summary_Drying_01,Narrator,Summary_Drying,Summary,The harvest is hanging up. It's worth less today than it will be. Try not to stare at it.,4,
+Narrator_Summary_Cured_01,Narrator,Summary_Cured,Summary,"The jars are ready. A week in the dark, doing nothing, and they came out better. Some of us could learn from that.",4,
+Narrator_Summary_HarvestEarly_01,Narrator,Summary_HarvestEarly,Summary,You cut it early. It'll sell. It won't be anybody's favorite.,4,
+Narrator_Summary_HarvestPeak_01,Narrator,Summary_HarvestPeak,Summary,You cut it on the right day. The plant did the hard part. You were watching.,4,
+Narrator_Summary_HarvestLate_01,Narrator,Summary_HarvestLate,Summary,"You waited too long to cut it. It's sleepy now, and soon your customers will be too.",4,
+Narrator_Summary_BetterHarvest_01,Narrator,Summary_BetterHarvest,Summary,"This harvest beat the last one. Write down what you did, before you decide it was luck.",4,
+Narrator_Summary_WorseHarvest_01,Narrator,Summary_WorseHarvest,Summary,The last harvest was better. Somewhere in that journal is the reason.,4,
+Narrator_Summary_MaleSeen_01,Narrator,Summary_MaleSeen,Summary,"One of the plants is male. He won't earn you a cent, and he'll cost you the others.",4,
+Narrator_Summary_Seeded_01,Narrator,Summary_Seeded,Summary,The buds are full of seeds. Somebody met somebody.,4,
+Narrator_Summary_CloneRooted_01,Narrator,Summary_CloneRooted,Summary,The cutting took. You own two of the same plant and one less reason to call Plumber.,4,
+Narrator_Summary_DeliverySeesGrow_01,Narrator,Summary_DeliverySeesGrow,Summary,A man saw your closet for nine seconds. He'll describe it as a minute.,4,
+Narrator_Summary_Shift_01,Narrator,Summary_Shift,Summary,Six hours at the garden store. It's the only money in the jar with a receipt.,5,
+Narrator_Summary_ShiftMissed_01,Narrator,Summary_ShiftMissed,Summary,You had a shift today. The ferns had to hear it from Denise.,5,
+Narrator_Summary_SmokeAlarm_01,Narrator,Summary_SmokeAlarm,Summary,You burned dinner. The whole floor came out to look at your door. Dinner was not the problem.,5,
+Narrator_Summary_Outage_01,Narrator,Summary_Outage,Summary,"The power went out. For one evening, the whole building used exactly as much as you should.",5,
+Narrator_Summary_CookedMeal_01,Narrator,Summary_CookedMeal,Summary,You cooked something and ate it. Mom would like this in writing.,5,
+Narrator_Summary_Gift_01,Narrator,Summary_Gift,Summary,Somebody left something in 4B that they didn't have to.,5,
+Narrator_Summary_MomMissed_01,Narrator,Summary_MomMissed,Summary,Mom called. It rang six times.,5,
+Narrator_WhoYouAre_01,Narrator,WhoYouAre,Prompt,Who's moving into 4B?,5,The top of the card where a player makes their character. In solo and co-op each player gets their own.
+Narrator_WhoYouAreLater_01,Narrator,WhoYouAreLater,Prompt,"You can change any of this later, in the mirror.",5,
+Narrator_PlayerNameRefused_01,Narrator,PlayerNameRefused,Prompt,That won't fit on the mailbox. Try another.,5,"The name is empty, too long or blocked."

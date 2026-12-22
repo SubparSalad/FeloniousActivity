@@ -23,9 +23,10 @@ Every line is in [the demo script](demo-script.md), and the tables behind it are
 | **Mr. Pruitt**, landlord | 63 | MGMT on the phone, in capitals. In person, flat and tired, with a small dog named Lawsuit. Doesn't want to know; wants rent. | v1 texts, v2 at the door |
 | **Doreen**, neighbor in 4A | 67 | Retired mail carrier, true-crime podcasts, a cat named Sergeant. Becomes a lookout or a snitch. | v2 |
 | **Plumber**, the contact | 38 | All lowercase, numbered rules. Friendly until money is late. Had a student before Ash. | v3 |
+| **Denise**, at the garden store | 57 | Sells the gear and calls every plant a tomato. Never asks. Taught Plumber, who named a fern after her. | v4 |
 | **Mom**, on the phone | 44 | Warm, proud, funny, tired. Mostly voicemails, because Ash doesn't pick up. | v5 |
 
-Bit parts: **Sal** the real plumber, **Tobes** (Kai's too-curious plus-one), **Marjorie** (Lenny's sister), **Mitch** (a buyer with too many tells), **Deputy Coombs**, **Ms. Varga** (the county building inspector), **Wren** (Nadia's bartender friend), an unknown number, the **old job** (an automated phone line that still calls), and **R.**, who lived in 4B before Ash. Everyone is an adult.
+Bit parts: **Sal** the real plumber, **Tobes** (Kai's too-curious plus-one), **Marjorie** (Lenny's sister), **Mitch** (a buyer with too many tells), **Deputy Coombs**, **Ms. Varga** (the county building inspector), **Wren** (Nadia's bartender friend), **Emmett** (who carries the gear up four floors for an app called Nowish), **Odile Penn** and **Buck Tarrant** (who read the same news on two stations, one of them angrily), an unknown number, the **old job** (an automated phone line that still calls), and **R.**, who lived in 4B before Ash. Everyone is an adult.
 
 ## How it unfolds
 
@@ -99,8 +100,44 @@ Version three, *Customers who remember*, makes the regulars people who were ther
 - **The notebook.** Ash's own words about what each regular will remember, so a player can look back and see why Nadia went cold.
 - **Goodbyes.** A regular whose trust runs out doesn't vanish. They say goodbye, once, in character.
 
+## What version four needs
+
+Version four, *A better grower*, is done when a careful second grow sells for clearly more than a careless first. The story's job is to make the care feel like Ash's own idea. How each piece starts is in [How growing plays](../../Data/Story/README.md#how-growing-plays).
+
+- **Two teachers who disagree about credit.** Plumber's rules nine to thirteen: grow what the room can hide, hurt it early or not at all, one of them has to go, the money's in the waiting, a copy's only as good as the original. Denise says the same things better, about tomatoes. *Most tomatoes in this city die of kindness. Put the watering can down.* When Plumber finds out she's teaching Ash too, he takes it well: *that's mine. i got it from her, but it's mine.*
+- **Nine things that go wrong,** each with what Ash sees, what each teacher says, a line in the summary and a line in the grow journal. No line names a product to buy or a number to follow. It's what the leaf looks like and what a neighbor with a garden would tell you.
+- **The way around the price rise.** Plumber raises the price of seeds once the debt is paid. Denise mentions, in passing, that you can grow a tomato from a cutting. Plumber was going to mention it. Eventually.
+- **The box at the door.** The gear comes up the stairs with Emmett, who gets nine seconds a door and a question about anything unusual. He's nice about it, and he's one point from a free sandwich.
+- **They can tell.** Every regular has a line for a great bag and a weak one, and Kai and Nadia each say which smell they like. That's how a player learns there are three strains for a reason.
+- **The grow journal.** Ash's handwriting, page one: *GROW JOURNAL. If found, this is about tomatoes.*
+
+## What version five needs
+
+Version five, *A room that feels lived in*, is done when a tester calls the room "my place" unprompted. No line in the game says it first. How each piece starts is in [How the room plays](../../Data/Story/README.md#how-the-room-plays).
+
+- **The room fills up with people.** Eleven things can end up in 4B that Ash didn't buy, and each one is the end of somebody's story so far: Lenny's one wrench, Nadia's empty folder, Wren's crossed-out rules, a label off a vending machine, a ghost in green crayon. Two of them are from men who may not be what they say.
+- **"The" becomes "my".** Once the room is the player's own, the things in it are described differently.
+- **Mom picks at it.** She asks what the job is, and every answer comes back. On day 13 she calls, and Ash can finally pick up.
+- **A friend who doesn't want a bag.** On the first Sunday Kai knocks with breakfast, and they eat it on both sides of the door. He says *see you tomorrow*, the way they did at the warehouse. He comes back the next Sunday, and this time Ash can say it.
+- **A real job.** Denise needs a pair of hands. It pays less than the closet and takes tax out, *but you could tell your mother about it.*
+- **The building at night.** Two radio stations with the same news, one of them angry. Rain, sirens that are never about you, feet on the stairs. And one evening the power goes, 4C's record stops halfway through the song, and somebody hums the rest of it through the wall.
+
+## The regulars' longer stories
+
+Each regular's story runs through every version, and what the player did decides which way it goes. The goodbyes are in the moving-up ending, version six.
+
+| Who | Early | The middle | The room (v5) | Goodbye (v6) |
+| --- | --- | --- | --- | --- |
+| **Lenny** | "Plant money", credit, the picture of the bus crew | The night he forgets his knock | Helped or sent home, he buys back one wrench and asks Ash to keep it, because at home he'd sell it. Sold to, he gives the picture away | He'll come and ask how the wrench is, so he has a reason to ask about Ash. Or Marjorie texts, and asks Ash to say yes, it's on the wall |
+| **Kai** | The same robot, *i'm telling everybody* | Tobes, the pocket dial, *i'm a vault now* | Breakfast on two Sundays, and the vending machine's B4 | *see you tomorrow* |
+| **Nadia** | Exact times, everything weighed | A voicemail that only says hello, and Wren | An empty folder marked 4B. *Keep it that way.* On day 14, a file she can't talk about | She'll put the new address in an empty folder |
+| **Wren** | An index card of rules | Afraid of Nadia, a bit | Texts on a slow night, just to text. Gives Ash the card with every rule crossed out, the last one in Nadia's pen | A new card with one rule on it: go |
+| **Tobes** | Wants to come in | A fake bill from a car wash | A clock. *Put it somewhere it can see the room* | Asks for the new address. Just the street is fine |
+| **Mitch** | Never haggles | Nods at the deputy | A business card with no company on it | Nothing. He never changes, and that's how you know |
+
 ## Decisions for the director
 
-- **Ash's name.** Decided: Ash is the default, and character creation in stage 3 lets each player pick their own name and look. The dialogue already fits any character: nobody uses pronouns or gendered words for Ash or describes Ash's looks, and the name only appears as `{PlayerName}`.
+- **Ash's name.** Decided: Ash is the default, and character creation lets each player pick their own name and look: a card in demo version 5, the full creator in version 6. The dialogue already fits any character: nobody uses pronouns or gendered words for Ash or describes Ash's looks, and the name only appears as `{PlayerName}`.
 - **The fronted ounce.** Version one has a small, free stash jar of *Plumber's Choice* in the closet (8 g), so the first sale can happen on day 1, before the first harvest ([why](../proposals/opening-days.md)). Nobody says who Plumber is until version 3. The full demo keeps the fronted ounce, on credit.
-- **Tobes.** Left ambiguous on purpose. Stage 2 can make him nobody, a rival's eyes or a future informant.
+- **Is the ending too long?** The moving-up ending can now play up to nine extra texts, one for each story that got far enough. Recommended: keep them all and let them arrive while the last boxes go out, so nobody has to sit through them.
+- **Tobes.** Left ambiguous on purpose. His clock is too. Stage 2 can make him nobody, a rival's eyes or a future informant.

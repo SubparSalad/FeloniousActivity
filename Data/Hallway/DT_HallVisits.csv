@@ -17,3 +17,6 @@ Deputy_Warrant,2,Deputy,None,WarningEnding,0,Any,0,19.1,20.9,False,Inside,0,OwnK
 Doreen_AfterWarm,2,Doreen,None,KnockPassed,0,Friendly,5,18.5,23,True,UnderDoor,0,Leaves,Doreen_KnockWarm,A few minutes after the deputy leaves.
 Doreen_AfterCold,2,Doreen,None,KnockPassed,0,NotFriendly,5,18.5,23,True,UnderDoor,0,Leaves,Doreen_KnockCold,A few minutes after the deputy leaves.
 Plumber_Collect,4,Plumber,None,DebtDue,0,Any,0,19.4,21.6,False,Door,30,Tomorrow,Visitor.Arrived.Plumber,He texted that he'll come by tonight.
+Driver_Box,4,DeliveryDriver,None,Delivery,0,Any,0,11.6,12.3,False,Door,9,Tomorrow,Visitor.Arrived.DeliveryDriver,"The box with your gear. WaitMinutes 9 is nine real seconds at the full demo's day length, as the app allows. Nobody opens: a NoAnswer slip under the door, and he tries again tomorrow."
+Kai_Breakfast,5,Kai,None,StoryDay,7,Any,0,10.5,11,False,Door,30,Leaves,Kai_Tacos,"Not an order: he's here for breakfast. Over before the first delivery can come."
+Kai_Again,5,Kai,None,StoryDay,14,Any,0,10.5,11,False,Door,30,Leaves,Kai_Sunday,"He said next Sunday."

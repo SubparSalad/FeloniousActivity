@@ -112,12 +112,14 @@ namespace HallwaySim
 		PatrolSlowed,     // the patrol car has just slowed down outside
 		KnockPassed,      // the deputy has just left without finding anything
 		PipeBurst,        // the leak under the sink
+		Delivery,         // the morning an online order is out for delivery
 		Count
 	};
 	inline constexpr int CauseCount = static_cast<int>(ECause::Count);
 	inline constexpr const char* CauseNames[CauseCount] = {
 		"StoryDay", "RentDue", "DebtDue", "NeighborComment", "InspectionNotice", "PatrolSlowsDown", "PoliceKnock",
 		"WarningEnding", "InspectionDay", "ExtraVisitor", "PatrolSlowed", "KnockPassed", "PipeBurst",
+		"Delivery",
 	};
 
 	// How Doreen feels about you: Friendly once Story.Doreen.Friendly is set.
