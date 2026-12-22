@@ -418,7 +418,8 @@ def check_lines(lines) -> None:
 
 def signs_in_code() -> list[str]:
     """The signs the case file can send, read from its own list of names."""
-    found = re.search(r"WhisperNames\[WhisperCount\] = \{(.*?)\}", CASE_CODE.read_text(encoding="utf-8"), re.S)
+    code = CASE_CODE.read_text(encoding="utf-8") if CASE_CODE.exists() else ""
+    found = re.search(r"WhisperNames\[WhisperCount\] = \{(.*?)\}", code, re.S)
     return [name for name in re.findall(r'"(\w+)"', found[1]) if name != "None"] if found else []
 
 
