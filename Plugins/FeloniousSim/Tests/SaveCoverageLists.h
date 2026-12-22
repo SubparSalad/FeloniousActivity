@@ -59,6 +59,7 @@
 #include "Saving/CaseSaveSections.h"
 #include "Saving/CrewSaveSections.h"
 #include "Saving/CustodySaveSections.h"
+#include "Saving/DeputySaveSections.h"
 #include "Saving/EconomySaveSections.h"
 #include "Saving/GearSaveSections.h"
 #include "Saving/GrowRoomSaveSections.h"
@@ -169,7 +170,7 @@ SAVE_FIELDS(CraftSim::FNote, Recipe, ByHand, FromNotes, Good, Best, Usual, Usual
 // The case file: section 60
 SAVE_FIELDS(CaseSim::FCase, Minute, RandomState, State, CaseNumber, OpenedAtMinute, ColdReviews, Items, ItemCount, NextItemId, FadedAway, Suspect,
 	Tied, TiedCount, Warrant, NextWarrantAtMinute, bHasApproved, LastApproved, bSearchedSinceOpen, Arrests, HeatSeen, Searches,
-	SearchCount)
+	SearchCount, bWorkedByPlayer)
 SAVE_FIELDS(CaseSim::FItem, Id, CaseNumber, Kind, From, FeedIndex, Strength, Grams, Cents, AddedAtMinute, LastAtMinute, Reports, Links, LinkCount,
 	Basis, Custody, Excluded, LedBy, bConfirmed, bWithCourt)
 SAVE_FIELDS(CaseSim::FLink, Kind, Id)
@@ -206,6 +207,10 @@ SAVE_FIELDS(RivalSim::FBlock, Row, Yours, Theirs, SoldToday, Sold, Level)
 SAVE_FIELDS(RivalSim::FTie, Customer, Strikes, LastStrike, bWarned, bAsked, bAway, DaysAway)
 SAVE_FIELDS(RivalSim::FPending, Move, Block, Customer, At, bPutOff)
 SAVE_FIELDS(RivalSim::FDeal, bOn, DaysKept, DaysLeft, DaysOver, bRenew)
+// The one-hour deputy test: section 70, and section 60 again for its two case files
+SAVE_FIELDS(DeputySim::FHour, Phase, Shift, BlocksLeft, AsksLeft, Hide, Notice, bMoved, bKnowsSpot, bWorked, bChecked, Items, bCleared, Patience, bLieCaught,
+	SecondsLeft, bPartnerSent, bFound, Ending, Random, Files)
+LEFT_OUT(DeputySim::FHour, Files, "each is a case file, with a section 60 of its own that is written in the same action (SaveSim::DeputyChanges)")
 
 // Places around town: section 65
 SAVE_FIELDS(PropertySim::FProperty, Minute, Places, Home, InsideUntilDay, PayThisWeek, ProvenPay)
@@ -416,6 +421,17 @@ NOT_SAVED(PropertySim::FGives, WorkedOut, PlantSpots, CrewSlots, StashLevel, Pow
 NOT_SAVED(PropertySim::FEvent, HandedOver, Type, Minute, Row, Cents, Day, Why, Money)
 NOT_SAVED(PropertySim::FPurse, "it only points at the jar and the bank, which save themselves", Cash, Money, Setup, Signals)
 
+// The one-hour deputy test
+NOT_SAVED(DeputySim::FRules, FromTables)
+NOT_SAVED(DeputySim::FLeadRow, FromTables)
+NOT_SAVED(DeputySim::FClaimRow, FromTables)
+NOT_SAVED(DeputySim::FSpotRow, FromTables)
+NOT_SAVED(DeputySim::FHideRow, FromTables)
+NOT_SAVED(DeputySim::FData, FromTables)
+NOT_SAVED(DeputySim::FNews, HandedOver, Card, bCantUse, bHolds, bCleared, bTell, bTalk, bLie, bLawyer, bFound, bWentDark, bOver)
+NOT_SAVED(DeputySim::FAnswer, HandedOver, Ruling, bThin, Notes, NoteCount)
+NOT_SAVED(DeputySim::FPage, WorkedOut, Ending, bCleared, bMissed, Verdict, Argued, bSearchFell, Court, Sentence)
+
 // Skills and getting caught
 NOT_SAVED(SkillSim::FContent, FromTables)
 NOT_SAVED(SkillSim::FRules, FromTables)
@@ -438,6 +454,7 @@ NOT_SAVED(SessionSim::FLog, "it is the session log read back, which is a file of
 NOT_SAVED(SaveSim::FEconomySave, SaveParts)
 NOT_SAVED(SaveSim::FRoadNames, FromTables)
 NOT_SAVED(SaveSim::FCustodyNames, FromTables)
+NOT_SAVED(SaveSim::FDeputyNames, FromTables)
 NOT_SAVED(SaveSim::FRivalNames, FromTables)
 NOT_SAVED(SaveSim::FFieldWriter, SaveParts)
 NOT_SAVED(SaveSim::FFieldReader, SaveParts)

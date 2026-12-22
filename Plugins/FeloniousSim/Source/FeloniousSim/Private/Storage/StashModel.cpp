@@ -266,6 +266,11 @@ namespace StashSim
 		return Spot;
 	}
 
+	bool Overlooked(float Concealment, CraftSim::FRandom& Random)
+	{
+		return CraftSim::NextUnit(Random) * 100.f < Concealment;
+	}
+
 	FFound Search(FStash& Stash, const FData& Data, FMinute Minute, CraftSim::FRandom& Random)
 	{
 		FFound Found;
@@ -273,7 +278,7 @@ namespace StashSim
 		{
 			return Found;
 		}
-		Found.bFound = CraftSim::NextUnit(Random) * 100.f >= SpotOf(Stash, Data, Minute).Concealment;
+		Found.bFound = !Overlooked(SpotOf(Stash, Data, Minute).Concealment, Random);
 		if (Found.bFound)
 		{
 			Found.Bags.swap(Stash.Bags);

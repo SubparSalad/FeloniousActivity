@@ -77,7 +77,7 @@ Around month 15.
 
 | Part | Design | Numbers | Tested code | Words and drawings | Art and sound | Next |
 | --- | :---: | :---: | :---: | :---: | :---: | --- |
-| [The deputy test](proposals/solo-cop-career.md) | ✅ | ⬜ | ⬜ | ⬜ |  | Claude can prepare its numbers, its code and its words and drawings |
+| [The deputy test](proposals/solo-cop-career.md) | ✅ | ✅ | ✅ | ⬜ |  | Claude can prepare its words and drawings |
 
 ### Stage 3: a neighborhood
 

@@ -42,6 +42,17 @@ namespace SimTest
 		return Names;
 	}
 
+	// And for the deputy's leads, which are saved by their DT_DeputyLeads row.
+	inline FDeputyNames FullDeputy()
+	{
+		FDeputyNames Names = SimTest::SaveTables().DeputyNames;
+		while (Names.Leads.size() < static_cast<std::size_t>(DeputySim::MaxLeads))
+		{
+			Names.Leads.push_back("MadeUp_" + std::to_string(Names.Leads.size()));
+		}
+		return Names;
+	}
+
 	// Every kind of section that is read by itself, with its example and its own two functions:
 	// Each(Name, Section, Example, Write, Read). Selling's four are read together, in the test below.
 	template <typename TEach>
@@ -95,6 +106,10 @@ namespace SimTest
 		const std::vector<std::string>& Places = SimTest::SaveTables().Property.PlaceNames;
 		Each("places", Section::Property, Property(), [&Places](const PropertySim::FProperty& In) { return WriteProperty(In, Places); },
 			[&Places](const FSection& Saved, PropertySim::FProperty& Out, std::string& Problem) { return ReadProperty(Saved, Places, Out, Problem); });
+
+		const FDeputyNames Leads = FullDeputy();
+		Each("deputy", Section::Deputy, SimTest::SaveSample::Deputy(), [&Leads](const DeputySim::FHour& In) { return WriteDeputy(In, Leads); },
+			[&Leads](const FSection& Saved, DeputySim::FHour& Out, std::string& Problem) { return ReadDeputy(Saved, Leads, Out, Problem); });
 	}
 
 	// The same, and selling's four sections as the one model they are:

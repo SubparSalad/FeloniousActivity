@@ -1007,6 +1007,95 @@ SIM_TEST("the judge: evidence older than FreshDays counts for StaleShare, and ev
 		1e-4, "an item listed three times counts once");
 }
 
+SIM_TEST("the judge reads MaxItems items and no more: a longer list is cut before anything is weighed, whoever sent it")
+{
+	const FData Data = Exact(Stage2());
+	const int Most = Data.Warrants[static_cast<int>(EWarrant::Arrest)].MaxItems;
+	FCase Case = Start(Data);
+	int Items[40] = {};
+	for (int& Item : Items)
+	{
+		Item = RecordEvidence(Case, Data, EEvidence::UndercoverBuy, 0.1f, Home, EBasis::Undercover, 0); // many tiny buys
+	}
+	const FRuling Everything = JudgeWarrant(Case, Data, EWarrant::Arrest, Items, 40, Me);
+	const FRuling Allowed = JudgeWarrant(Case, Data, EWarrant::Arrest, Items, Most, Me);
+	EXPECT_TRUE(Allowed.Strength > 0.f && Everything.ItemCount == Most, "it reads the first MaxItems");
+	EXPECT_NEAR(Everything.Strength, Allowed.Strength, 1e-4, "and the rest of the pile adds nothing");
+	EXPECT_TRUE(Strength(Case, Data) > Allowed.Strength * 2.f, "though the file itself is much thicker");
+}
+
+SIM_TEST("a file a player works opens when it's handed over, and from then on nobody else confirms, asks a judge, serves a warrant or drops it")
+{
+	const FData Data = Exact(Stage2());
+	FCase Theirs = Start(Data);
+	BuildHomeCase(Theirs, Data);
+	RecordEvidence(Theirs, Data, EEvidence::NeighborTip, 1.f, Home, EBasis::Report, 0);
+	FCase Yours = Theirs;
+	HandToPlayer(Yours, Data);
+	EXPECT_TRUE(Yours.bWorkedByPlayer && Yours.State == ECaseState::Open && Yours.OpenedAtMinute == Yours.Minute, "it's open from the first minute");
+	EXPECT_TRUE(!Theirs.bWorkedByPlayer, "any other file is the detective's");
+
+	const std::vector<FHourReport> Detective = RunHours(Theirs, Data, 2 * HoursPerDay);
+	EXPECT_TRUE(std::any_of(Detective.begin(), Detective.end(), [](const FHourReport& Hour) { return Hour.bServeWarrant; }), "the detective gets this one to the door by the next morning");
+	for (const FHourReport& Hour : RunHours(Yours, Data, 2 * HoursPerDay))
+	{
+		EXPECT_TRUE(!Hour.bReview && Hour.Confirmed == 0 && Hour.RulingCount == 0 && !Hour.bServeWarrant && Hour.Whisper == EWhisper::None && !Hour.bCaseWentCold,
+			"nothing happens to yours by itself");
+	}
+	EXPECT_TRUE(!Yours.Warrant.bActive && !LastOfKind(Yours, EEvidence::NeighborTip)->bConfirmed, "no warrant, and the tip still waits for you");
+
+	// A warrant you were given waits for you, and runs out like any other.
+	int Items[MaxAffidavitItems] = {};
+	const int Count = BuildAffidavit(Yours, Data, EWarrant::Search, Home, Items, MaxAffidavitItems);
+	EXPECT_TRUE(RequestWarrant(Yours, Data, EWarrant::Search, Items, Count, Home).Result == ERuling::Approved, "the judge signs yours when you ask");
+	const std::vector<FHourReport> Waiting = RunHours(Yours, Data, (Data.Warrants[0].ValidDays + 2) * HoursPerDay);
+	EXPECT_TRUE(std::none_of(Waiting.begin(), Waiting.end(), [](const FHourReport& Hour) { return Hour.bServeWarrant; }), "nobody goes in without you");
+	EXPECT_TRUE(std::count_if(Waiting.begin(), Waiting.end(), [](const FHourReport& Hour) { return Hour.bWarrantExpired; }) == 1 && !Yours.Warrant.bActive, "and it runs out");
+
+	// Leads that dried up long ago don't close it either: that's for the player to say.
+	FCase Thin = Start(Data);
+	HandToPlayer(Thin, Data);
+	RunHours(Thin, Data, 30 * HoursPerDay);
+	EXPECT_TRUE(Thin.State == ECaseState::Open, "an empty file stays on your desk");
+
+	FCase Off = Start(FData{});
+	HandToPlayer(Off, FData{});
+	EXPECT_TRUE(!Off.bWorkedByPlayer && Off.State == ECaseState::Leads, "with the case file switched off there is no file to hand over");
+}
+
+SIM_TEST("an officer's own legwork counts by its row's Strength, each witness is a card of their own, and following one up or taking it back moves only that card")
+{
+	const FData Data = Exact(Stage2());
+	for (const EEvidence Kind : { EEvidence::NeighborTip, EEvidence::WitnessStatement, EEvidence::TrashPull, EEvidence::PatrolSighting })
+	{
+		EXPECT_TRUE(Row(Data, Kind).Strength > 0.f, std::string("police can record this by hand: ") + EvidenceNames[static_cast<int>(Kind)]);
+	}
+	constexpr FLink NextDoor{ ELinkKind::Person, 71 };
+	constexpr FLink Upstairs{ ELinkKind::Person, 72 };
+	FCase Case = Start(Data);
+	HandToPlayer(Case, Data);
+	const int First = RecordLegwork(Case, Data, EEvidence::WitnessStatement, 1.f, Home, NextDoor, EBasis::Report, 0);
+	const int Second = RecordLegwork(Case, Data, EEvidence::WitnessStatement, 0.5f, Home, Upstairs, EBasis::Report, 0);
+	EXPECT_TRUE(First > 0 && Second > 0 && First != Second, "two people on the same day are two statements");
+	const float Full = Row(Data, EEvidence::WitnessStatement).Strength;
+	EXPECT_NEAR(NowOf(Case, Data, First), Full * Data.Rules.UnconfirmedShare, 1e-4, "somebody's word, until it's followed up");
+	EXPECT_NEAR(NowOf(Case, Data, Second), 0.5f * Full * Data.Rules.UnconfirmedShare, 1e-4, "half as good a look, half as much");
+
+	EXPECT_TRUE(ConfirmItem(Case, Data, First) && !ConfirmItem(Case, Data, First), "followed up, once");
+	EXPECT_NEAR(NowOf(Case, Data, First), Full, 1e-4, "it counts in full");
+	EXPECT_NEAR(NowOf(Case, Data, Second), 0.5f * Full * Data.Rules.UnconfirmedShare, 1e-4, "and the other one is as it was");
+
+	const float Before = Strength(Case, Data);
+	EXPECT_TRUE(WithdrawItem(Case, First) && !WithdrawItem(Case, First), "they were wrong after all: taken back, once");
+	EXPECT_TRUE(NowOf(Case, Data, First) == 0.f && Strength(Case, Data) < Before && FindItem(Case, First) != nullptr, "it stays on file and counts for nothing");
+	EXPECT_TRUE(!ConfirmItem(Case, Data, First), "and can't be followed up into something again");
+
+	const int Seen = RecordLegwork(Case, Data, EEvidence::PatrolSighting, 1.f, Home, Home, EBasis::PlainView, 0);
+	EXPECT_TRUE(FindItem(Case, Seen)->LinkCount == 1 && !ConfirmItem(Case, Data, Seen), "what the officer saw themselves has no witness, and nothing to follow up");
+	const int Peeked = RecordLegwork(Case, Data, EEvidence::PatrolSighting, 1.f, Home, Home, EBasis::NoBasis, 0);
+	EXPECT_TRUE(NowOf(Case, Data, Peeked) == 0.f && !WithdrawItem(Case, 999) && !ConfirmItem(Case, Data, 999), "a look with no reason counts for nothing, and there is no item 999");
+}
+
 SIM_TEST("a signed warrant is served at the next ServeHour, once, and expires ValidDays later if police never use it")
 {
 	FData Data = Exact(Stage2());

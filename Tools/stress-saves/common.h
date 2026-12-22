@@ -266,6 +266,10 @@ namespace Stress
 			for (const std::string& Name : Later.Property.PlaceNames) { Out.push_back(Name); }
 			for (const char* Name : PropertySim::HoldNames) { Out.push_back(Name); }
 			for (const char* Name : PropertySim::RoomNames) { Out.push_back(Name); }
+			for (const std::vector<std::string>* Rows : { &Later.DeputyNames.Leads, &Later.DeputyNames.Hides }) { Out.insert(Out.end(), Rows->begin(), Rows->end()); }
+			for (const char* Name : DeputySim::PhaseNames) { Out.push_back(Name); }
+			for (const char* Name : DeputySim::EndingNames) { Out.push_back(Name); }
+			for (const char* Name : DeputySim::FindNames) { Out.push_back(Name); }
 			for (int Event = 0; Event < EconomySim::TrustEventCount; ++Event) { Out.push_back(EconomySim::TrustEventName(static_cast<EconomySim::ETrustEvent>(Event))); }
 			return Out;
 		}();

@@ -887,13 +887,13 @@ namespace CaseSim
 			}
 
 			const std::int64_t ReviewAt = NextHourMinute(From, Data.Rules.ReviewHour);
-			if (ReviewAt <= Case.Minute)
+			if (ReviewAt <= Case.Minute && !Case.bWorkedByPlayer)
 			{
 				Review(Case, Data, Report);
 			}
 
 			FWarrant& Warrant = Case.Warrant;
-			if (Warrant.bActive && !Warrant.bServed && Warrant.ServeAtMinute <= Case.Minute)
+			if (Warrant.bActive && !Warrant.bServed && Warrant.ServeAtMinute <= Case.Minute && !Case.bWorkedByPlayer)
 			{
 				Warrant.bServed = true;
 				Report.bServeWarrant = true;
@@ -1108,6 +1108,55 @@ namespace CaseSim
 		Item.Basis = Basis;
 		Item.LedBy = LedBy;
 		return AddItem(Case, Data, Item);
+	}
+
+	void HandToPlayer(FCase& Case, const FData& Data)
+	{
+		if (!Enabled(Data))
+		{
+			return;
+		}
+		Case.bWorkedByPlayer = true;
+		if (Case.State != ECaseState::Open)
+		{
+			Case.State = ECaseState::Open;
+			Case.OpenedAtMinute = Case.Minute;
+			Case.ColdReviews = 0;
+			Case.bSearchedSinceOpen = false;
+		}
+	}
+
+	int RecordLegwork(FCase& Case, const FData& Data, EEvidence Kind, float Times, FLink Place, FLink Who, EBasis Basis, int LedBy)
+	{
+		FNewItem Item = OneLink(Kind, Place, Case.Minute);
+		Item.Links[1] = Who;
+		Item.LinkCount = SameLink(Place, Who) ? 1 : 2;
+		Item.Strength = RowOf(Data, Kind).Strength * Clamp(Times, 0.f, 1000.f);
+		Item.Basis = Basis;
+		Item.LedBy = LedBy;
+		return AddItem(Case, Data, Item);
+	}
+
+	bool ConfirmItem(FCase& Case, const FData& Data, int ItemId)
+	{
+		FItem* Item = FindItemMutable(Case, ItemId);
+		if (Item == nullptr || Item->bConfirmed || !RowOf(Data, Item->Kind).bNeedsConfirming || !(ItemStrengthNow(Case, Data, *Item) > 0.f))
+		{
+			return false;
+		}
+		Item->bConfirmed = true;
+		return true;
+	}
+
+	bool WithdrawItem(FCase& Case, int ItemId)
+	{
+		FItem* Item = FindItemMutable(Case, ItemId);
+		if (Item == nullptr || Item->bWithCourt || !(Item->Strength > 0.f))
+		{
+			return false;
+		}
+		Item->Strength = 0.f;
+		return true;
 	}
 
 	void TieLink(FCase& Case, FLink Link)
@@ -1355,8 +1404,7 @@ namespace CaseSim
 		float Fresh[EvidenceCount] = {};
 		float Full[EvidenceCount] = {};
 		float WithTainted[EvidenceCount] = {};
-		const int Listed = ItemIds == nullptr ? 0 : ClampInt(Count, 0, MaxItems);
-		const int Shown = ClampInt(Listed, 0, MaxAffidavitItems);
+		const int Listed = ItemIds == nullptr ? 0 : ClampInt(Count, 0, ClampInt(Row.MaxItems, 0, MaxAffidavitItems));
 		for (int Index = 0; Index < Listed; ++Index)
 		{
 			// An item listed twice counts once.
@@ -1383,14 +1431,11 @@ namespace CaseSim
 					WithTainted[Kind] += AsIfIn * Place01;
 				}
 			}
-			if (Index < Shown)
-			{
-				Ruling.Items[Index] = ItemIds[Index];
-				Ruling.Kinds[Index] = Item != nullptr ? Item->Kind : NoEvidence;
-				Ruling.Weights[Index] = Weight;
-			}
+			Ruling.Items[Index] = ItemIds[Index];
+			Ruling.Kinds[Index] = Item != nullptr ? Item->Kind : NoEvidence;
+			Ruling.Weights[Index] = Weight;
 		}
-		Ruling.ItemCount = Shown;
+		Ruling.ItemCount = Listed;
 
 		const FBreakdown Split = Aggregate(Data, Fresh);
 		Ruling.Strength = Split.Total;

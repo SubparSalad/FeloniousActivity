@@ -383,8 +383,11 @@ guide = "docs/guides/build-weeks/weeks-48-52.md"
 name = "The deputy test"
 about = "One case at the Halcyon, played alone from the other side of the door."
 stage = "test"
-design = ["docs/proposals/solo-cop-career.md"]
-coming = ["numbers", "code", "content"]
+design = ["docs/proposals/solo-cop-career.md", "Plugins/FeloniousSim/README.md#how-the-deputy-test-works-in-short"]
+numbers = ["Data/Deputy"]
+code = ["Deputy"]
+tests = ["DeputyModelTests.cpp", "DeputySaveTests.cpp"]
+coming = ["content"]
 
 # ------------------------------------------------------- Versions 3 to 5, stage 3
 
