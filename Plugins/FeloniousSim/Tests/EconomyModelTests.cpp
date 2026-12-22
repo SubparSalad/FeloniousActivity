@@ -509,7 +509,7 @@ SIM_TEST("nobody texts before their first day; each regular's first order comes 
 	}
 }
 
-SIM_TEST("a regular's first text ever comes before FirstTextBeforeHour; later texts keep the whole window, and no knock moves")
+SIM_TEST("a regular's first text ever comes before FirstTextBeforeHour; later texts keep the whole window, and a knock only moves where the first text used to come late")
 {
 	// The same 200 weeks with the rule at noon and with it off, nobody answering.
 	FSetup Noon = Setup();
@@ -520,22 +520,25 @@ SIM_TEST("a regular's first text ever comes before FirstTextBeforeHour; later te
 	int KnocksCompared = 0, KnocksMoved = 0;
 	for (std::uint64_t Seed = 1; Seed <= 200; ++Seed)
 	{
-		const auto TextsWith = [Seed](const FSetup& Rules)
+		std::uint64_t DiceAfter[2] = {};
+		const auto TextsWith = [Seed](const FSetup& Rules, std::uint64_t& OutDice)
 		{
 			FEvents Ignored, Events;
 			FEconomy Economy = NewEconomy(Rules, RunStart(), Seed, Ignored);
 			AdvanceTo(Economy, Rules, At(8, 0), Events);
+			OutDice = Economy.RandomState;
 			return OfType(Events, EEventType::OrderTexted);
 		};
-		const std::vector<FEvent> With = TextsWith(Noon);
-		const std::vector<FEvent> Without = TextsWith(Off);
+		const std::vector<FEvent> With = TextsWith(Noon, DiceAfter[0]);
+		const std::vector<FEvent> Without = TextsWith(Off, DiceAfter[1]);
+		EXPECT_TRUE(DiceAfter[0] == DiceAfter[1], "as many dice rolled in the week either way, in run " + std::to_string(Seed));
 		for (const FEvent& Text : With)
 		{
 			EXPECT_GE(HourOf(Text.Minute), Noon.Rules.OrderTextFirstHour, "no text comes before OrderTextFirstHour, first or later");
 			int& Latest = Text.Line == ELine::FirstOrder ? LatestFirst : LatestLater;
 			Latest = std::max(Latest, HourOf(Text.Minute));
 		}
-		bool bLateFirstText = false; // less than an hour before the first knocks, the knock has to wait for it
+		bool bLateFirstText = false; // less than an hour before the first knocks, which left that evening's knock fewer hours to pick from
 		for (const FEvent& Text : Without)
 		{
 			if (Text.Line == ELine::FirstOrder)
@@ -560,7 +563,7 @@ SIM_TEST("a regular's first text ever comes before FirstTextBeforeHour; later te
 	EXPECT_GT(LatestLater, 15, "later texts still come all afternoon");
 	EXPECT_GT(LatestFirstOff, 15, "0 means the rule isn't used: a first text can come all afternoon too");
 	EXPECT_GT(KnocksCompared, 1000, "knocks compared");
-	EXPECT_TRUE(KnocksMoved == 0, "the rule moves the first text and nothing else: " + std::to_string(KnocksMoved) + " knocks moved");
+	EXPECT_TRUE(KnocksMoved == 0, "with no late first text, the rule moves the first text and nothing else: " + std::to_string(KnocksMoved) + " knocks moved");
 }
 
 SIM_TEST("an order nobody answers expires at its visit time, and nobody knocks without an accepted order")

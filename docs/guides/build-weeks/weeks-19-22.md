@@ -112,7 +112,7 @@ These steps are from [Saving.md](../../../Plugins/FeloniousSim/Saving.md#switch-
    | 2 | There isn't one | `Summary_NothingPlanted` |
    | 3 | It turned ripe today | `Summary_PlantReady` |
    | 4 | Its leaf tips burned today | `Summary_Burned` |
-   | 5 | Its roots were soaked this morning, and the pot and roots still are | `Summary_Soggy` |
+   | 5 | Its roots were soaked this morning, it was watered again today, and the pot and roots are still soaked | `Summary_Soggy` |
    | 6 | Its pot is drier than the comfort band | `Summary_Thirsty` |
    | 7 | It's stretching for a lamp that's too far away | `Summary_Stretching` |
 

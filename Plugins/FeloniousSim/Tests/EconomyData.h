@@ -3,7 +3,7 @@
 // same CSV files Unreal imports. It loads one preset the way the game does: the
 // DT_GameRules row, then only the rows of the other tables whose Version is at or
 // below its DemoVersion.
-// A column the model reads that is missing or misspelled fails the tests.
+// A column the model reads that is missing or misspelled fails the tests, except one read with WholeOr.
 
 #pragma once
 
@@ -102,6 +102,13 @@ namespace SimTest
 			return static_cast<int>(Value);
 		}
 
+		// For a column that was added later. Tables from before it, such as those Tools/replay-session.sh --tables
+		// reads, play with the number that leaves things as they were.
+		int WholeOr(const std::vector<std::string>& Row, const char* Column, int Before) const
+		{
+			return ColumnIndex(Table, Column) < 0 ? Before : Whole(Row, Column);
+		}
+
 		EconomySim::FCents Cents(const std::vector<std::string>& Row, const char* Column) const
 		{
 			return static_cast<EconomySim::FCents>(std::llround(Number(Row, Column) * 100.0));
@@ -164,7 +171,7 @@ namespace SimTest
 			Out.PlayerMaxPricePerGram = Rules.Cents(Row, "PlayerMaxPricePerGramUSD");
 			Out.EvictionDaysLate = Rules.Whole(Row, "EvictionDaysLate");
 			Out.OrderTextFirstHour = Rules.Whole(Row, "OrderTextFirstHour");
-			Out.FirstTextBeforeHour = Rules.Whole(Row, "FirstTextBeforeHour");
+			Out.FirstTextBeforeHour = Rules.WholeOr(Row, "FirstTextBeforeHour", 0);
 			Out.VisitFirstHour = Rules.Whole(Row, "VisitFirstHour");
 			Out.DoorWaitMinutes = Rules.Whole(Row, "DoorWaitMinutes");
 		}

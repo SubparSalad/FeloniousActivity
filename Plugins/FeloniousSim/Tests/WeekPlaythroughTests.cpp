@@ -2782,21 +2782,38 @@ SIM_TEST("session replay: a door opened to a customer who still leaves with noth
 	EXPECT_TRUE(Standing.Facts.GaveUp == 0 && Standing.Facts.SentAway == 1, "that one saw you and left with nothing");
 
 	// A sitting that starts from a save made with them standing in the open door.
-	const SessionReplay::FReplay AtTheDoor = Replay(UpToTheKnock + Opened(Order));
-	std::string Saved;
-	std::vector<SessionSim::FLine> Start = { SessionSim::Started(SimulatedBuild, "VersionOne", "Careful") };
-	for (const SaveSim::FChange& Change : SaveSim::EconomyChanges(SaveSim::WriteEconomy(AtTheDoor.Economy, Setup())))
+	const auto FromSave = [&Knock](const EconomySim::FEconomy& Economy)
 	{
-		Start.push_back(SessionSim::State(Change.Id, Change.Section));
-	}
-	for (SessionSim::FLine& Line : Start)
-	{
-		Line.GameMinute = Knock->GameMinute;
-		Saved += SessionSim::Format(Line);
-	}
-	const SessionReplay::FReplay Later = Replay(Saved + SessionSim::Format(Left));
+		std::string Saved;
+		std::vector<SessionSim::FLine> Start = { SessionSim::Started(SimulatedBuild, "VersionOne", "Careful") };
+		for (const SaveSim::FChange& Change : SaveSim::EconomyChanges(SaveSim::WriteEconomy(Economy, Setup())))
+		{
+			Start.push_back(SessionSim::State(Change.Id, Change.Section));
+		}
+		for (SessionSim::FLine& Line : Start)
+		{
+			Line.GameMinute = Knock->GameMinute;
+			Saved += SessionSim::Format(Line);
+		}
+		return Saved;
+	};
+	EconomySim::FEconomy AtTheDoor = Replay(UpToTheKnock + Opened(Order)).Economy;
+	const SessionReplay::FReplay Later = Replay(FromSave(AtTheDoor) + SessionSim::Format(Left));
 	EXPECT_TRUE(Later.bPlayed && Later.Differences.empty(), "from the save: " + JoinFirst(Later.Differences, 2) + JoinFirst(Later.Problems, 2));
 	EXPECT_TRUE(Later.Facts.GaveUp == 0 && Later.Facts.SentAway == 1, "the save remembers that they saw you");
+
+	// The same with a haggle going on, saved by a game from before the door was written down. Nobody haggles through a shut door.
+	const auto Haggler = std::find_if(AtTheDoor.Orders.begin(), AtTheDoor.Orders.end(), [Order](const EconomySim::FOrder& Open) { return Open.Id == Order; });
+	EXPECT_TRUE(Haggler != AtTheDoor.Orders.end(), "their order is open");
+	if (Haggler != AtTheDoor.Orders.end())
+	{
+		Haggler->Status = EconomySim::EOrderStatus::Haggling;
+		Haggler->LeaveMinute = Left.GameMinute;
+		Haggler->bDoorAnswered = false;
+		const SessionReplay::FReplay Older = Replay(FromSave(AtTheDoor) + SessionSim::Format(Left));
+		EXPECT_TRUE(Older.bPlayed && Older.Differences.empty(), "from the older save: " + JoinFirst(Older.Differences, 2) + JoinFirst(Older.Problems, 2));
+		EXPECT_TRUE(Older.Facts.GaveUp == 0 && Older.Facts.SentAway == 1, "somebody who was haggling had seen you, whatever the save says");
+	}
 
 	const SessionReplay::FReplay Nobody = Replay(UpToTheKnock + Opened(Order + 100));
 	EXPECT_TRUE(Nobody.Differences.size() == 1 && Nobody.Differences[0].find("Visitor.Answered") != std::string::npos,

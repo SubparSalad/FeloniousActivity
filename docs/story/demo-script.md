@@ -2635,7 +2635,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **DoorAfterSentAway_Wary** · at the door · v3
 
-- it's kai. don't do the thing where u close the door. that thing sucked
+- it's kai. don't do the thing where i walk home with nothing. that thing sucked
 
 **DoorAfterSentAway_Loyal** · at the door · v3
 
@@ -2957,7 +2957,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **OrderAfterSentAway** · phone text · v3
 
-- {Amount}. {Time}. Last time you closed the door on me. I'd like to hear that it won't happen twice.
+- {Amount}. {Time}. Last time I left your door with nothing. I'd like to hear that it won't happen twice.
 
 **OrderAfterSentAway_Wary** · phone text · v3
 
@@ -3298,7 +3298,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **OrderAfterSentAway** · phone text · v3
 
-- {Amount} around {Time}? You shut the door on me last time, which I get, I had a lot of questions. I have fewer now.
+- {Amount} around {Time}? I went home with nothing last time, which I get, I had a lot of questions. I have fewer now.
 
 **OrderAfterSentAway_Wary** · phone text · v3
 
@@ -4364,7 +4364,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 - The soil's gone pale and the leaves are hanging. Somebody's thirsty.
 
 **Summary_Soggy** · end-of-day summary · v1  
-*The roots were wetter than the comfort band (WaterComfortMax in DT\_PlantRules) in the morning, and at bedtime the pot and the roots still are. One full pour never does that: the pot is back in its band by the next evening.*
+*More water on a pot that was still soaked: the roots were wetter than the comfort band (WaterComfortMax in DT\_PlantRules) in the morning, the plant was watered again that day, and at bedtime the pot and the roots are still wetter than that. One full pour never gets this line.*
 
 - The pot stayed soaked all day and the leaves are hanging. That's drowning, not thirst.
 

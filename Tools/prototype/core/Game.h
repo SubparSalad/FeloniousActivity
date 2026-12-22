@@ -127,6 +127,7 @@ namespace Proto
 		float TipBurnBefore = 0.f;
 		float LegginessBefore = 0.f;
 		bool bWokeSoaked = false; // the roots were too wet in the morning already
+		bool bWatered = false;
 		bool bPlantDied = false;
 		bool bShorted = false; // a customer said a bag was light
 		bool bRentPaid = false;

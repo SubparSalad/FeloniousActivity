@@ -5,6 +5,7 @@
 // Tools/test-prototype.sh runs it. By hand, on a folder made by Tools/build-prototype.sh:
 //   node Tools/prototype/build/scenarios.mjs Saved/Prototype/web [wasm or js] [part of a name]
 
+import { readFileSync, readdirSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
 import { Robot, open } from './robot.mjs';
@@ -58,8 +59,8 @@ const pour = (seconds) => { for (let i = 0; i < seconds * 4; i += 1) { send('pou
 const pourFull = () => { do { send('pour 250'); take(core.tick(250)); } while (!view.pot.dripping); send('pour end'); };
 const setLamp = () => { send(`lamp ${(view.pot.heightCm + core.rules.lamp.bestGapCm).toFixed(1)}`); send('lamp end'); };
 function plant(water = () => pour(1.2)) { for (const command of ['closet', 'soil', 'seed']) send(command); water(); setLamp(); }
-// Moves the lamp up with the plant until ten, so only the water can go wrong.
-function tendLampUntilTen() { while (hour() < 22) { setLamp(); untilHour(Math.min(22, hour() + 1)); } }
+// Moves the lamp up with the plant until this hour, so only the water can go wrong.
+function tendLampUntil(wanted) { while (hour() < wanted) { setLamp(); untilHour(Math.min(wanted, hour() + 1)); } }
 // Goes to bed. Gives back the row of the night's plant line, or nothing.
 function plantLineTonight() { send('sleep'); return view.summary.plantLine ? view.summary.plantLine.row : ''; }
 // Fills the pan until the display reads the wanted weight, as a careful player does.
@@ -256,11 +257,10 @@ const scenarios = {
     send('sleep');
     same(view.summary.customersLost, 1, 'customers lost');
     check(!texted(order.customer, 'NoAnswer'), 'they saw you, so no text about nobody answering');
-    const log = core.log();
-    check(log.includes(`Visitor.Answered order=${order.id}`), 'the log says the door was opened to them');
-    check(!log.includes('NoAnswer'), 'the log says nobody answered');
+    check(core.log().includes(`Visitor.Answered order=${order.id}`), 'the log says the door was opened to them');
     const text = await core.report([core.logs().at(-1).id]);
     check(text.includes('the same plant, bags and cash as in the game'), `the report says: ${text.slice(0, 700)}`);
+    check(/^\s*Lost: price, no answer, sent away, too light\s+0, 0, 1, 0\b/m.test(text), `the report counts one customer sent away: ${(text.match(/^.*Lost: .*$/m) || [''])[0]}`);
   },
 
   'A bag that is far too small is handed back'() {
@@ -393,39 +393,63 @@ const scenarios = {
     check(view.pot.rootsSoaked && view.pot.droop > 0, 'three days of drowning show on the plant');
   },
 
-  'One full pour is no drowning: the night has nothing to say about it'() {
-    for (const late of [false, true]) {
-      start();
-      plant(late ? undefined : pourFull);
-      for (let day = 1; day <= 2; day += 1) {
-        tendLampUntilTen();
-        if (late && day === 1) pourFull(); // on top of the morning's water, so the roots are wet all the next day
-        same(plantLineTonight(), '', `night ${day} after a full pour ${late ? 'before bed' : 'in the morning'}`);
+  'One full pour is no drowning, however late it is and however early the next day ends'() {
+    for (const poured of [7, 17, 22]) {
+      for (const bedtime of [8, 13, 22]) {
+        const which = `one full pour at ${poured}:00, and to bed at ${bedtime}:00 on day two`;
+        start();
+        plant(poured === 7 ? pourFull : undefined); // a later one goes on top of the morning's water
+        if (poured > 7) { tendLampUntil(poured); pourFull(); }
+        tendLampUntil(22);
+        same(plantLineTonight(), '', `the first night, ${which}`);
         send('wake');
+        tendLampUntil(bedtime);
+        same(plantLineTonight(), '', `the second night, ${which}`);
       }
     }
   },
 
-  'Roots that never dry out are drowning: the plant hangs its leaves, and the night says why'() {
+  'Roots that never dry out are drowning: the plant hangs its leaves, and the night says why until the can stays down'() {
     start();
     plant(pourFull);
     const lines = [];
     for (let day = 1; day <= 3; day += 1) {
-      tendLampUntilTen();
+      tendLampUntil(22);
       if (day > 1) check(view.pot.rootsSoaked && view.pot.droop > 0.1, `the leaves hang on night ${day}: ${view.pot.droop}`);
+      if (day === 3) pourFull(); // once more, and then never again
       lines.push(plantLineTonight());
       send('wake');
-      pourFull();
+      if (day < 3) pourFull();
     }
-    same(lines, ['', 'Narrator_Summary_Soggy_01', 'Narrator_Summary_Soggy_01'], 'the plant lines');
+    tendLampUntil(8);
+    check(view.pot.rootsSoaked && view.pot.soilLook === 'soaked', 'the pot and the roots are still soaked early on day four');
+    lines.push(plantLineTonight());
+    same(lines, ['', 'Narrator_Summary_Soggy_01', 'Narrator_Summary_Soggy_01', ''], 'the plant lines');
+  },
+
+  'A game saved by an earlier page goes on in this one'() {
+    const folder = new URL('./old-saves/', import.meta.url); // see the README there
+    const names = readdirSync(folder).filter((name) => name.endsWith('.save'));
+    check(names.length > 0, 'there is an old save to open');
+    for (const name of names) {
+      forget();
+      const reply = take(core.importSave(readFileSync(new URL(name, folder), 'utf8')));
+      check(reply.ok && view.phase === 'awake', `${name} should open: ${reply.why}`);
+      if (view.door.caller && view.door.caller.status === 'Haggling') {
+        send('middle');
+        same(cues('Cash').length, 1, `${name}: the haggle ends in a sale`);
+      }
+      for (let night = 0; night < 2; night += 1) nextDay();
+      check(view.phase === 'awake', `${name}: two days later`);
+    }
   },
 
   'The night says "thirsty" about a pot that is dry at bedtime, and only then'() {
     for (const [drink, line] of [[false, 'Narrator_Summary_Thirsty_01'], [true, '']]) {
       start();
       plant();
-      while (view.pot.soilWater >= core.rules.water.comfortMin) { tendLampUntilTen(); same(plantLineTonight(), '', 'a pot that is still damp'); send('wake'); }
-      tendLampUntilTen();
+      while (view.pot.soilWater >= core.rules.water.comfortMin) { tendLampUntil(22); same(plantLineTonight(), '', 'a pot that is still damp'); send('wake'); }
+      tendLampUntil(22);
       if (drink) pour(2);
       same(plantLineTonight(), line, drink ? 'dry all day, watered before bed' : 'dry all day and still dry at bedtime');
     }

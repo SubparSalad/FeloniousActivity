@@ -490,13 +490,15 @@ namespace SessionReplay
 			}
 			for (const EconomySim::FOrder& Order : R.Economy.Orders)
 			{
+				const bool bHaggling = Order.Status == EconomySim::EOrderStatus::Haggling;
 				if (Order.Status != EconomySim::EOrderStatus::Planned)
 				{
+					// Nobody haggles through a shut door, though saves from before bDoorAnswered was kept don't say so.
 					Orders[Order.Id] = { Order.VisitMinute, Order.Status != EconomySim::EOrderStatus::Texted,
-						Order.Status == EconomySim::EOrderStatus::AtDoor || Order.Status == EconomySim::EOrderStatus::Haggling, Order.bDoorAnswered };
+						Order.Status == EconomySim::EOrderStatus::AtDoor || bHaggling, Order.bDoorAnswered || bHaggling };
 				}
 				// Saved in the middle of a haggle: the bag they were shown is still on the shelf, and only its order knows it.
-				if (Order.Status == EconomySim::EOrderStatus::Haggling)
+				if (bHaggling)
 				{
 					const auto Shown = std::find_if(R.Bags.begin(), R.Bags.end(), [&Order](const FSealedBag& Sealed)
 					{

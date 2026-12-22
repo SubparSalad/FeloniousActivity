@@ -483,6 +483,7 @@ namespace Proto
 		}
 		PlantSim::Water(R.Plant, *W.PlantRules, R.PouredShare);
 		Log(SessionSim::Watered(PotKey, R.PouredShare));
+		R.Today.bWatered = true;
 		R.bPouring = false;
 		R.PouredShare = 0.f;
 		R.bWatered = true;
@@ -1250,9 +1251,12 @@ namespace Proto
 		}
 		if (R.bDoorOpen)
 		{
-			const EconomySim::FOrder* Order = EconomySim::FindOrder(R.Economy, OrderId);
-			if (Order != nullptr && !Order->bDoorAnswered)
+			// Only the first look counts: whoever has seen you already isn't greeted again.
+			EconomySim::FEvents Events;
+			if (EconomySim::AnswerDoor(R.Economy, Setup(), OrderId, Events))
 			{
+				Log(SessionSim::DoorAnswered(OrderId));
+				Handle(Events);
 				Greet(OrderId);
 			}
 			return;
@@ -1270,10 +1274,6 @@ namespace Proto
 	// The first words through the gap: the customer's own scene on their first visit, a hello after that.
 	void FGame::Greet(int OrderId)
 	{
-		Log(SessionSim::DoorAnswered(OrderId));
-		EconomySim::FEvents Events;
-		EconomySim::AnswerDoor(R.Economy, Setup(), OrderId, Events);
-		Handle(Events);
 		const FOrderCard* Card = FindCard(OrderId);
 		if (Card == nullptr || Card->Customer < 0)
 		{
@@ -1442,9 +1442,9 @@ namespace Proto
 		{
 			Situation = "Summary_Burned";
 		}
-		else if (R.Today.bWokeSoaked && RootsSoaked() && Plant.Water > Rules.WaterComfortMax)
+		else if (R.Today.bWokeSoaked && R.Today.bWatered && RootsSoaked() && Plant.Water > Rules.WaterComfortMax)
 		{
-			Situation = "Summary_Soggy"; // all day long: after one full pour the pot is back in its band by the next evening
+			Situation = "Summary_Soggy"; // more water on a pot that was still soaked: one full pour can't do this, however early the day ends
 		}
 		else if (Plant.Water < Rules.WaterComfortMin)
 		{

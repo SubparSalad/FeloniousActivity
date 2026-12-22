@@ -11,7 +11,7 @@
 // Tools/test-prototype.sh runs it. The robot sees what a player sees, except where its style
 // says otherwise, and rolls its own dice, so the same week always sends the same lines.
 
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, realpathSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -268,7 +268,8 @@ export class Robot {
 }
 
 const [mode, built, out] = process.argv.slice(2);
-if (resolve(process.argv[1] ?? '') !== fileURLToPath(import.meta.url)) {
+const started = existsSync(process.argv[1] ?? '') ? realpathSync(process.argv[1]) : ''; // the folder may be a link
+if (started !== realpathSync(fileURLToPath(import.meta.url))) {
   // Another script wants the robot for a scene of its own.
 } else if (mode === 'play') {
   const summary = [];
