@@ -16,7 +16,8 @@ Content/
 │   ├── Heat/                 Smell, noise, neighbors, police
 │   ├── Interaction/          Picking up, pulling open, inspecting
 │   ├── Environment/
-│   │   └── Studio/           The first apartment: walls, props, lighting
+│   │   ├── Studio/           The first apartment: walls, props, lighting
+│   │   └── Hallway/          What you can see of the hallway from inside
 │   ├── Data/                 Data assets and data tables: strains, prices, rules
 │   ├── UI/                   Phone, menus, HUD
 │   ├── Audio/

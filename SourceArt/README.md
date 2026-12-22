@@ -13,7 +13,7 @@ Everything here was made by scripts in `Tools/`, with no paid service and no AI 
 | `Tools/make-placeholder-sounds.py` | 49 sounds: 48 kHz, 16-bit mono WAV, all levelled to the same loudness | `python Tools/make-placeholder-sounds.py` |
 | `Tools/make-ambience.py` | 38 background sounds: 16 loops (the room, the building, the street, weather) and 22 one-shots (pipes, footsteps upstairs, a passing patrol car) | `python Tools/make-ambience.py` |
 | `Tools/make-music.py` | 16 pieces of music: 4C's record through the wall, the radio, the score and the endings | `python Tools/make-music.py` |
-| `Tools/make-graybox-meshes.py` | 40 gray-box models as binary glTF (`.glb`), real size, pivots placed for the game | `python Tools/make-graybox-meshes.py` |
+| `Tools/make-graybox-meshes.py` | 44 gray-box models as binary glTF (`.glb`), real size, pivots placed for the game | `python Tools/make-graybox-meshes.py` |
 | `Tools/make-icons.py` | 20 interface icons: white PNGs to import, their vector originals and a contact sheet | `python Tools/make-icons.py` |
 
 All of them need numpy once: `sudo pacman -S python-numpy`. The commands work in fish. The ambience and music scripts take part of a name to make only those files, such as `python Tools/make-music.py CalmDay`.
@@ -102,6 +102,15 @@ And the small props [the first ten minutes](../docs/first-ten-minutes.md) need. 
 | 9. The scale and bags | `Products/SM_StashJar`, `Products/SM_StashJar_Fill` | 7 wide, 8.5 tall | Center of the base. The fill works like the cash jar's | `Graybox_Label`, the tape on the lid |
 | 9. The scale and bags | `Products/SM_BaggieBox` | 12 × 9 × 5 | Center of the base | `Graybox_Label` |
 | 15. Rent | `Environment/Studio/SM_Note_Welcome` | 15 × 20 | Center of the back, against the fridge | `Graybox_Paper` with 0 to 1 UVs, for Mr. Pruitt's words |
+
+And [the hallway](../docs/level/studio-layout.md#the-hallway) outside the door, which you only ever see from inside. It's in its own folder, `Environment/Hallway/`, and imports into `Content/FeloniousActivity/Environment/Hallway`. The other doors out there are more copies of `SM_FrontDoor`:
+
+| Feature | Model | Size (cm) | Pivot | Slots that change in play |
+| --- | --- | --- | --- | --- |
+| 12. Regulars at the door | `Environment/Hallway/SM_HallTube` | 124 × 14 × 4.8 | Top center, against the ceiling | `Graybox_Emitter`, the tube, for a glowing material |
+| 12. Regulars at the door | `Environment/Hallway/SM_Doormat` | 80 × 55 × 1.4 | Center of the base | `Graybox_Fabric`, whose top has 0 to 1 UVs for a word on the mat |
+| 12. Regulars at the door | `Environment/Hallway/SM_DoorCasing` | 116 × 223, 7 deep | The door's: place it at the same spot and turn as the door it frames | |
+| Version 2: the peephole | `Environment/Hallway/SM_DoorNumber` | 14 × 9 plate over a peephole | The door's, as above | `Graybox_Label` for 4A or 4D, with 0 to 1 UVs. `Graybox_Emitter`, the peephole's glass, which goes dark when someone is looking |
 
 `SM_FrontDoor` changed on 22 December 2026: the door chain's track moved to the room side. If you imported the door before that, right-click it in the Content Drawer and choose **Reimport**.
 
