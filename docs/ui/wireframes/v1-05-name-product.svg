@@ -12,22 +12,22 @@
 <rect x="440.0" y="150" width="1040" height="760" rx="20" fill="#101215" stroke="#3a3f47" stroke-width="2"/>
 <text x="510.0" y="240.0" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="32" font-weight="600" fill="#f3f1ec" text-anchor="start">Name your product. It goes on every bag, and</text>
 <text x="510.0" y="283.2" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="32" font-weight="600" fill="#f3f1ec" text-anchor="start">customers will ask for it by name.</text>
-<rect x="510.0" y="360" width="900" height="90" rx="12" fill="#1f2228" stroke="#f2b134" stroke-width="4"/>
+<rect x="510.0" y="360" width="900" height="90" rx="12" fill="#20242b" stroke="#f2b134" stroke-width="4"/>
 <text x="540.0" y="420" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="40" font-weight="600" fill="#f3f1ec" text-anchor="start">Kevin</text>
 <rect x="649.04" y="380" width="3" height="50" rx="0" fill="#f3f1ec" stroke="none" stroke-width="2"/>
 <text x="1390.0" y="485" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#9299a6" text-anchor="end">5 / 24</text>
 <text x="510.0" y="485" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#9299a6" text-anchor="start">Letters, numbers, spaces and - ' only</text>
 <rect x="510.0" y="530" width="380" height="200" rx="12" fill="#d8dde4" stroke="#8f98a5" stroke-width="2"/>
 <rect x="540.0" y="610" width="320" height="96" rx="8" fill="#eee7d8" stroke="none" stroke-width="2"/>
-<text x="700.0" y="652" font-family="'Comic Neue', 'DejaVu Sans', Arial, sans-serif" font-size="30" font-weight="700" fill="#26221c" text-anchor="middle">Kevin</text>
-<text x="700.0" y="688" font-family="'Comic Neue', 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#26221c" text-anchor="middle">a quarter</text>
+<text x="700.0" y="656" font-family="'Caveat Brush', 'Comic Neue', 'DejaVu Sans', Arial, sans-serif" font-size="40" font-weight="400" fill="#26221c" text-anchor="middle">Kevin</text>
+<text x="700.0" y="692" font-family="'Caveat Brush', 'Comic Neue', 'DejaVu Sans', Arial, sans-serif" font-size="28" font-weight="400" fill="#26221c" text-anchor="middle">a quarter</text>
 <text x="700.0" y="580" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#4b5059" text-anchor="middle">Label preview</text>
 <text x="930.0" y="580" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="400" fill="#e8836b" text-anchor="start">That name belongs to somebody else.</text>
 <text x="930.0" y="612" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="400" fill="#e8836b" text-anchor="start">Pick one that's yours.</text>
 <text x="930.0" y="650" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#9299a6" text-anchor="start" font-style="italic">(shown only when the server refuses a name)</text>
 <rect x="510.0" y="780" width="360" height="80" rx="10" fill="#2a2e35" stroke="#5c636e" stroke-width="2"/>
 <text x="534.0" y="829.36" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="600" fill="#f3f1ec" text-anchor="start">Suggest a name</text>
-<rect x="1050.0" y="780" width="360" height="80" rx="10" fill="#3b4048" stroke="#f2b134" stroke-width="4"/>
+<rect x="1050.0" y="780" width="360" height="80" rx="10" fill="#2a2e35" stroke="#f2b134" stroke-width="4"/>
 <text x="1074.0" y="829.36" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="600" fill="#f3f1ec" text-anchor="start">Done</text>
 <rect x="510.0" y="868" width="72" height="34" rx="6" fill="#f3f1ec" stroke="none" stroke-width="2"/>
 <text x="546.0" y="892.14" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="700" fill="#26221c" text-anchor="middle">Enter</text>

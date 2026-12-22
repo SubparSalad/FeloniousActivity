@@ -53,7 +53,7 @@ Click `PriceSlider`:
 2. Open **Style**. **Bar Thickness** 10.
 3. **Slider Bar Color** `#3a3f47`, **Slider Handle Color** `#f2b134`.
 
-The picture shows an amber line up to the handle. Unreal's slider has one color for the whole bar, which is fine for now.
+The picture shows a lighter line up to the handle. Unreal's slider has one color for the whole bar, which is fine for now.
 
 ### Put it in the phone
 

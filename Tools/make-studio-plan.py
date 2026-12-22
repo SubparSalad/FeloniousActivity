@@ -1318,7 +1318,12 @@ def main() -> int:
     check(hall_seen["Door_4A"][1] > 0.3, "the peephole shows Doreen's door")
     wrong = [i.name for i in items if i.folder in ("Hallway/Trim", "Hallway/Doors") and (i.version == "1") != any(
         shown_through_gap(p, near_door, gap, stand, [o.name for o in items if o.pos[:2] == i.pos[:2]]) for p in surface_points(i))]
+    # The lights aren't measured here. Hall_Tube_C is in version 2 because it adds half a lux at most where the gap can see.
     check(not wrong, "the hallway's doors and trim are in version 1 exactly when the chain gap shows them" + (f" (not so: {wrong})" if wrong else ""))
+
+    parts = [(i, by["Door_" + i.name.split("_", 1)[1]]) for i in items if i.name.startswith(("Casing_", "Number_"))]
+    astray = [part.name for part, its_door in parts if (part.pos, part.yaw) != (its_door.pos, its_door.yaw)]
+    check(not astray, "every frame and number in the hallway has its own door's place and turn" + (f" (not so: {astray})" if astray else ""))
 
     # 8. Player 1's first view.
     p1 = by["PlayerStart_P1"]

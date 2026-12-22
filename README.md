@@ -81,6 +81,7 @@ Day to day, from the repository folder:
 | `python3 Tools/make-studio-plan.py` | Checks the studio's floor plan and redraws it after you move something |
 | `python3 Tools/preview-hallway.py` | Draws what you see of the hallway through the door's chain gap and through the peephole |
 | `python3 Tools/preview-lighting.py` | Works out how bright the studio gets at each hour, and checks the plant can still be read. Add `--pictures` to draw it |
+| `python3 Tools/make-style-sheet.py` | Measures the game's colors, finds pages that use an old one, and redraws [the sheet](docs/visual-style.svg) after you change one |
 | `python3 Tools/make-world-map.py` | Checks the town past the one-room demo and redraws its maps after you change a table |
 | `bash Tools/balance-sweep.sh` | Plays the first week with each main number changed and reports what it does to rent and sales |
 | `bash Tools/replay-session.sh` | Turns the logs of a playtest into a page of facts, beside the simulated players |
@@ -89,7 +90,7 @@ Day to day, from the repository folder:
 | `bash Tools/package-game.sh` | Packages a build you can play without the editor. Add `--shipping` for a build you give to somebody |
 | `python3 Tools/measure-speed.py` | Plays a packaged build, records how fast it runs and says if that's fast enough |
 | `python3 Tools/versions.py` | Says what the next build can be called, and checks that the version and the save format agree |
-| `python3 -m unittest discover -s Tools/tests` | Tests the scripts that package, time and version a build and the one that writes the project status, without Unreal |
+| `python3 -m unittest discover -s Tools/tests` | Tests the scripts that package, time and version a build, the one that writes the project status, and the one that checks the colors, without Unreal |
 | `bash Tools/draft-changelog.sh` | Drafts changelog lines from commit messages |
 
 ## Docs

@@ -142,25 +142,28 @@ You build this once and then only ever look at it from inside. So it has the wal
 2. Drag **Target Point** into the level, type the row's Location and Rotation, and name it exactly as the row does, so you and Claude mean the same spot later.
 3. Do the same for the other three. You won't see them when you play. Skip all of **Studio/Spots** too; they're for version 2.
 
-**7. Tidy up.** Put each actor in the Outliner folder its table names. If you've done [the paint](room-lighting.md#part-2-paint-the-gray-boxes), give the walls, floor and ceiling the same three colors as the room, the door `MI_Graybox_Pale`, and the rail and the board `MI_Graybox_Furniture`. The models bring their own colors.
+**7. Tidy up.** Put each actor in the Outliner folder its table names. If you've done [the paint](room-lighting.md#part-2-paint-the-gray-boxes), give the walls, floor and ceiling the same three colors as the room, the rail and the board `MI_Graybox_Furniture`, and the stair door `MI_Graybox_Pale` on its `Graybox_Paint` slot. The other models bring their own colors.
 
-**8. Look out through the chain.** This is what the hallway is for, so check it from where a player stands.
+**8. Look out through the chain.** This is what the hallway is for, so check it from where a player stands. The picture below is at night, so make it night first.
 
-1. Click `FrontDoor` in the Outliner and type `8.4` in Rotation's third box. That's as far as the chain lets it open.
-2. Put in a stand-in visitor: **Quick Add → Shapes → Cylinder**, Location `-205`, `-330`, `88`, Scale `0.44`, `0.44`, `1.76`.
-3. In **Place Actors**, type `camera` and drag a **Camera Actor** into the level. Give it Location `-114`, `-188`, `165` and Rotation `0`, `-8`, `-123`.
-4. With the camera selected, a small picture of what it sees appears in a corner of the viewport. To see it large, open the viewport toolbar's **Camera Options** menu (the camera picture above the 3D view) and, under **Movement**, choose **Pilot CameraActor**.
-5. It should look like this, with a plain cylinder in place of the visitor. The chain in your level hangs straight until Claude makes it swing with the door.
+1. Click `Sun` in the Outliner and type `10` in Rotation's second box, its Pitch. Write down what was there before. If `Window_Light` is on, set its **Intensity** to `0`.
+2. Click `FrontDoor` in the Outliner and type `8.4` in Rotation's third box. That's as far as the chain lets it open. If you've done build week 2, the door is `BP_FrontDoor`: add 8.4 to its third box instead. Its chain turns with it here, which is fine for this check.
+3. Put in a stand-in visitor: **Quick Add → Shapes → Cylinder**, Location `-205`, `-330`, `88`, Scale `0.44`, `0.44`, `1.76`.
+4. In **Place Actors**, type `camera` and drag a **Camera Actor** into the level. Give it Location `-114`, `-188`, `165` and Rotation `0`, `-8`, `-123`.
+5. Open the viewport toolbar's **Camera Options** menu (the camera picture above the 3D view) and, under **Movement**, choose **Pilot CameraActor**. Now you see what the camera sees. Don't fly around: that moves the camera too. If you nudge it, type its numbers again.
+6. The shapes should look like this, with a plain cylinder in place of the visitor. The colors only match once you've done [the fixed exposure](room-lighting.md#part-1-fix-how-bright-the-camera-is) and the paint.
 
    ![The whole screen at the chain: the front door and the wall, a gap between them with a strip of a visitor in it](hallway-chain-gap.png)
 
-6. Open the same menu and choose **Stop Piloting Actor**. Click the camera and press **Delete**, then do the same with the cylinder.
+7. Open the same menu and choose **Stop Piloting Actor**. Click the camera in the Outliner and press **Delete**, then do the same with the cylinder.
 
-**9. Look in through the chain,** the way a visitor would. With the door still at `8.4`, fly out into the hallway and up close to the gap, at about 160 cm. You should see across to the table and the closet, and not the mattress or the jar on the shelf. Then type `0` back in the door's Rotation.
+**9. Look in through the chain,** the way a visitor would. With the door still at `8.4`, fly out into the hallway and up close to the gap, at about 160 cm. You should see across to the table and the closet, and not the mattress or the jar on the shelf.
 
-**Done when** both views match, and with the door shut you see a thin pale line of light under it at night.
+**10. Put it back.** Type the door's old number back in its Rotation (`0` for the plain `FrontDoor`). With the door shut and the sun still down, look at the floor inside the door: there's a thin pale line of light under it. Then give `Sun` its old Pitch, `-35` from session 14, and `Window_Light` its old Intensity.
 
-**Commit:** `art: gray-box the hallway outside the studio`
+**Done when** both views match, and you've seen the line of light under the door.
+
+**Save, then commit.** Press **Ctrl+Shift+S** to save everything: the level and the three models you brought in. Git only sees what's saved. Then commit: `art: gray-box the hallway outside the studio`
 
 ### Version 2: what the peephole adds
 
@@ -169,7 +172,7 @@ You build this once and then only ever look at it from inside. So it has the wal
 ![The hallway through the peephole: a visitor on the doormat, another waiting to the left, and Doreen's door to the right](hallway-peephole.png)
 
 1. Import `SM_DoorNumber.glb` from `SourceArt/Environment/Hallway`, as in step 2 above.
-2. Place the rows with a 2 in **Hallway/Trim** and **Hallway/Doors**, except `Door_4C`: nothing in the room ever shows it. A door, its frame and its number all take the same Location and Rotation, so type them once and copy.
+2. Place the rows with a 2 in **Hallway/Trim** and **Hallway/Doors**, except `Door_4C`: nothing in the room ever shows it. A door, its frame and its number are three different models that all take the same Location and Rotation.
 3. Copy `Hall_Tube_B` to make `Hall_Tube_C`. It lights the far end of the hallway. It needs no fitting, because the peephole can't see that part of the ceiling.
 4. Place the rows with a 2 in **Hallway/Spots** and **Studio/Spots**.
 5. **Check it:** put a **Camera Actor** at Location `-200`, `-256`, `160` and Rotation `0`, `0`, `-90`, and pilot it as in step 8. You should see 4A's door at the right-hand edge. The peephole itself bends the picture to fit in much more.

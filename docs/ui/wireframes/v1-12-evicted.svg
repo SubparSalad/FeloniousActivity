@@ -9,7 +9,7 @@
 <text x="960.0" y="400" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="120" font-weight="800" fill="#f3f1ec" text-anchor="middle">EVICTED.</text>
 <text x="960.0" y="500.0" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="34" font-weight="400" fill="#a7adb6" text-anchor="middle">Rent was due and the jar came up short. The Halcyon already</text>
 <text x="960.0" y="545.9" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="34" font-weight="400" fill="#a7adb6" text-anchor="middle">has a new tenant.</text>
-<rect x="630.0" y="720" width="300" height="90" rx="10" fill="#3b4048" stroke="#f2b134" stroke-width="4"/>
+<rect x="630.0" y="720" width="300" height="90" rx="10" fill="#2a2e35" stroke="#f2b134" stroke-width="4"/>
 <text x="654.0" y="774.36" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="600" fill="#f3f1ec" text-anchor="start">Start over</text>
 <rect x="990.0" y="720" width="300" height="90" rx="10" fill="#2a2e35" stroke="#5c636e" stroke-width="2"/>
 <text x="1014.0" y="774.36" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="600" fill="#f3f1ec" text-anchor="start">Quit to title</text>

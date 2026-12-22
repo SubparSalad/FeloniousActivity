@@ -27,15 +27,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 LEVEL = ROOT / "docs" / "level"
 HOUR = 21.0
-CHAIN_YAW = 8.4         # where the chain stops the door, measured by Tools/make-studio-plan.py
+CHAIN_YAW = 8.4         # where the chain stops the door, as Tools/make-studio-plan.py measures it
 PALE = (0.60, 0.59, 0.55)       # MI_Graybox_Pale, which room-lighting.md puts on the doors
 TUBE_GLOW = 40          # enough to be white on the screen: the light itself comes from the Rect Lights
 
 # Where a standing player sees the most of a visitor's face: 15 of its 23 cm, from 67 cm back.
 AT_THE_GAP = dict(eye=(-114, -188, 165), yaw=-123, pitch=-8, fov=90, width=960, height=540, samples=48)
 CLOSER = {**AT_THE_GAP, "fov": 24, "width": 480, "height": 640}
-TO_THE_STAIRS = {**CLOSER, "eye": (-95, -211, 165), "yaw": -149, "pitch": -7}
-AT_THE_PEEPHOLE = dict(eye=(-200, -256, 160), yaw=-90, pitch=0, fov=164, width=640, height=640, samples=48, kind="peephole")
+TO_THE_STAIRS = {**CLOSER, "eye": (-90, -188, 165), "yaw": -137.5, "pitch": -9}
+AT_THE_PEEPHOLE = dict(eye=(-200, -256, 160), yaw=-90, pitch=0, fov=160, width=640, height=640, samples=48, kind="peephole")
 VIEWS = [   # file, versions of the hallway's rows, the door's Yaw, who is there (name, spot, height), camera
     ("hallway-chain-gap", "1", CHAIN_YAW, [("Lenny", "Spot_Visitor", 176)], AT_THE_GAP),
     ("hallway-chain-gap-closer", "1", CHAIN_YAW, [("Lenny", "Spot_Visitor", 176)], CLOSER),
@@ -97,9 +97,18 @@ def main() -> int:
     light, story = load("preview-lighting"), load("make-storyboard")
     story.load_numpy()
     items, settings, tracer = light.layout(), light.settings(), light.Tracer()
+    plan = sys.modules["studio_plan"]   # make-studio-plan.py, which light.layout() loads
+    by_name = {item.name: item for item in items}
+    if abs(plan.chain_angle(by_name["FrontDoor"], by_name["DoorChain"]) - CHAIN_YAW) > 0.05:
+        sys.exit("The chain stops the door somewhere else now. Change CHAIN_YAW.")
+    if AT_THE_PEEPHOLE["eye"] != plan.PEEPHOLE_EYE or AT_THE_PEEPHOLE["fov"] != 2 * plan.PEEPHOLE_REACH:
+        sys.exit("AT_THE_PEEPHOLE has to match PEEPHOLE_EYE and PEEPHOLE_REACH in make-studio-plan.py.")
+    stand = plan.standable(items, CHAIN_YAW)
     for name, versions, door_yaw, people, camera in VIEWS:
         if sys.argv[1:] and not any(word in name for word in sys.argv[1:]):
             continue
+        if camera is not AT_THE_PEEPHOLE and not stand(camera["eye"]):
+            sys.exit(f"{name}: a player can't stand at {camera['eye'][:2]}.")
         print(f"Drawing {name}...", flush=True)
         lines = scene(light, story, items, settings, versions, door_yaw, people)
         pixels = tracer.picture(lines, **camera)

@@ -110,7 +110,7 @@ stateDiagram-v2
     AtTheDoor --> Inside: they have to come in, version 2
     AtTheDoor --> WalkingOff: business done, or sent away
     Inside --> WalkingOff: business done
-    WalkingOff --> [*]: past the stair door
+    WalkingOff --> [*]: out of sight by the stair door
 ```
 
 | State | What they do | What ends it |
