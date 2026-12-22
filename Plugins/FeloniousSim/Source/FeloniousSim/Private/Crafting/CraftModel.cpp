@@ -214,8 +214,9 @@ namespace CraftSim
 			// Perfect < Distance < Window here, so the division is safe.
 			Result.Score = Clamp01(1.f - (Distance - Perfect) / (Window - Perfect));
 		}
-		// Hazards come only from overdoing it: too long, too hard, too hot.
-		Result.bHazard = Step.HazardBeyond > 0.f && Result.Miss >= HazardAt;
+		// Hazards come only from overdoing it: too long, too hard, too hot. Never from a perfect
+		// step, even with hands so shaky that the whole window shrinks to the target itself.
+		Result.bHazard = Step.HazardBeyond > 0.f && Result.Miss >= HazardAt && !Result.bPerfect;
 		return Result;
 	}
 
