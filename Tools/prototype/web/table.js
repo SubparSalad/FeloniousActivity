@@ -1,0 +1,103 @@
+// The table: where the work happens. The phone, the scale, the trays of buds
+// and the sealed bags, with the fridge and Pruitt's note behind it.
+
+import * as art from './art.js';
+import { painter } from './dom.js';
+import { reasonText } from './words.js';
+
+const MOST_TRAYS = 3; // trays of buds that fit behind the scale
+const MOST_BAGS = 4; // piles of bags that fit on the table's front edge
+
+// Bags that look the same share a pile. You can't tell a light one by looking.
+export function bagPiles(bags) {
+  const piles = [];
+  for (const bag of bags) {
+    const pile = piles.find((p) => p.product === bag.product && p.size === bag.size);
+    if (pile) pile.numbers.push(bag.number);
+    else piles.push({ product: bag.product, size: bag.size, numbers: [bag.number] });
+  }
+  return piles;
+}
+
+const pileX = (index) => 178 + index * 52;
+
+export function createTable(game) {
+  const paint = painter();
+
+  return {
+    id: 'table',
+    name: 'Table',
+    icon: '<path d="M3 11 h24 M6 11 v12 M24 11 v12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M9 11 v-6 h6 v6 M18 11 v-4 h6 v4" fill="none" stroke="currentColor" stroke-width="1.8"/>',
+
+    build: () => `
+      <rect x="-300" y="-600" width="960" height="1000" fill="#363b43"/>
+      <rect x="-300" y="380" width="960" height="500" fill="#262a30"/>
+      <rect x="-14" y="38" width="122" height="350" rx="6" fill="#5a626d" stroke="#7d8693"/>
+      <path d="M-14 142 H108" stroke="#424953" stroke-width="3"/>
+      <path d="M96 96 v34 M96 156 v60" stroke="#a5aeb9" stroke-width="4" stroke-linecap="round"/>
+      <g transform="translate(40 158)">
+        <rect x="-26" y="0" width="56" height="70" fill="#eee7d8" stroke="#c9bfa7"/>
+        <rect x="-10" y="-5" width="22" height="10" fill="#c9ccd1" fill-opacity="0.8"/>
+        <path d="M-18 16 h40 M-18 25 h36 M-18 34 h40 M-18 43 h28 M-18 56 h14" stroke="#4a4237" stroke-width="2.4"/>
+      </g>
+      <rect x="124" y="262" width="300" height="140" fill="#4a515b" stroke="#6b7480"/>
+      <rect x="118" y="252" width="320" height="12" fill="#7a8390"/>
+      <path d="M150 252 h62 v-7 h-62 Z" fill="#2b2f36"/><ellipse cx="181" cy="244" rx="22" ry="4.5" fill="#15171a" stroke="#5c6470"/>
+      <path d="M284 252 v-32 c0 -14 20 -14 20 -2" fill="none" stroke="#9aa4b0" stroke-width="5"/>
+      <path d="M262 252 h72 l-6 9 h-60 Z" fill="#2b2f36"/>
+      <path d="M-60 352 L420 352 L470 534 L-110 534 Z" fill="#6a5f52"/>
+      <path d="M-60 352 L420 352 L428 380 L-68 380 Z" fill="#74695b"/>
+      <path d="M-110 534 L470 534 L470 552 L-110 552 Z" fill="#4c443a"/>
+      <path d="M-90 432 L455 432 M-100 484 L462 484" stroke="#5f5549" stroke-width="1.6"/>
+      <g transform="translate(118 400) scale(0.9)" data-part="baggies"></g>
+      <g transform="translate(322 452) scale(0.95)">${art.scissors()}</g>
+      <g data-part="can"></g>
+      <g data-part="trays"></g>
+      <g transform="translate(222 462)" data-part="scale"></g>
+      <g data-part="phone"></g>
+      <g data-part="bags"></g>`,
+
+    update(root, ui) {
+      const { view, page, rules } = ui;
+      paint(root, 'baggies', view.scale.baggies > 0, () => art.baggies(view.scale.baggies));
+      paint(root, 'can', [page.canAt, page.held === 'can'], () => (page.canAt === 'table' && page.held !== 'can'
+        ? `<g transform="translate(48 412) scale(1.15)"><g class="${page.nudge === 'FirstWatering' ? 'nudge' : ''}">${art.can()}</g></g>` : ''));
+      const trays = view.trays.filter((t) => t.where === 'table' && !(t.kind === 'stash' && page.held === 'stash'));
+      paint(root, 'trays', trays, () => {
+        const jar = trays.find((t) => t.kind === 'stash');
+        // Older trays stand further back, so the harvest you just cut is in front.
+        const cut = trays.filter((t) => t.kind !== 'stash').slice(-MOST_TRAYS);
+        return (jar ? `<g transform="translate(336 402)">${art.jar(jar.grams)}</g>` : '') + cut.map((t, i) => {
+          const back = cut.length - 1 - i;
+          return `<g transform="translate(${276 - back * 46} ${412 - back * 12}) scale(0.85)">${art.tray(t.grams, trays.indexOf(t) + 3)}</g>`;
+        }).join('');
+      });
+      paint(root, 'scale', [view.scale.reading, view.scale.exact], () => art.scale(view.scale.reading, view.scale.exact));
+      paint(root, 'phone', [view.phone.lit, page.buzzing, ui.timeText], () => `<g transform="translate(84 492) scale(1.35)"><g class="${page.buzzing ? 'buzzing' : ''}">${art.phone(view.phone.lit, ui.timeText)}</g></g>`);
+      const held = page.heldBag;
+      const piles = bagPiles(view.bags.filter((b) => b.number !== held));
+      paint(root, 'bags', piles, () => piles.slice(0, MOST_BAGS).map((pile, i) => {
+        const size = rules.packages.find((p) => p.row === pile.size);
+        const more = Math.min(3, pile.numbers.length) - 1;
+        let out = '';
+        for (let n = more; n >= 0; n -= 1) out += `<g transform="translate(${pileX(i) + n * 4} ${528 - n * 4})">${art.bag(pile.product, size.displayName, 0.98)}</g>`;
+        if (pile.numbers.length > 1) out += `<g transform="translate(${pileX(i) + 20} ${474 - more * 4})"><circle r="10" fill="#101215" stroke="#f3f1ec"/><text y="4" text-anchor="middle" font-size="11" font-weight="700" fill="#f3f1ec">${pile.numbers.length}</text></g>`;
+        return out;
+      }).join(''));
+    },
+
+    things(ui) {
+      const { view, page } = ui;
+      const list = [
+        { id: 'note', name: "Pruitt's note", box: [10, 152, 62, 80], chipAt: [42, 150], verb: 'Read', mode: 'tap', onTap: () => game.open('note') },
+        { id: 'phone', name: 'Phone', box: [40, 454, 90, 44], chipAt: [84, 450], verb: 'Pick up', mode: 'tap', onTap: () => game.open('phone') },
+        { id: 'scale', name: 'Scale', box: [172, 414, 102, 52], chipAt: [232, 408], verb: 'Weigh and bag', reason: reasonText(view.can.weigh), mode: 'tap', onTap: () => game.open('station') },
+      ];
+      if (page.canAt === 'table' && page.held !== 'can') list.push({ id: 'can', name: 'Watering can', box: [2, 364, 84, 54], chipAt: [52, 360], verb: 'Pick up', mode: 'tap', onTap: () => game.pickUp('can') });
+      bagPiles(view.bags.filter((b) => b.number !== page.heldBag)).slice(0, MOST_BAGS).forEach((pile, i) => {
+        list.push({ id: `bag-${pile.numbers[0]}`, name: `${pile.product} bag`, hintKey: 'bag', box: [pileX(i) - 24, 474, 50, 58], chipAt: [pileX(i), 556], verb: 'Pick up', mode: 'tap', onTap: () => game.pickUp(`bag:${pile.numbers[0]}`) });
+      });
+      return list;
+    },
+  };
+}

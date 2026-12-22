@@ -78,8 +78,8 @@ trap 'rm -rf "$BUILD_DIR"' EXIT
 
 # Built as Tools/test-sim.sh builds the tests: the models as Unreal builds them,
 # this program like a test file.
-MODEL_FLAGS=(-std=c++20 -O2 -Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wundef -Werror -fno-exceptions -fno-rtti)
-TEST_FLAGS=(-std=c++20 -O1 -Wall -Wextra -Werror)
+MODEL_FLAGS=(-std=c++20 -O2 -ffp-contract=off -Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wundef -Werror -fno-exceptions -fno-rtti)
+TEST_FLAGS=(-std=c++20 -O1 -ffp-contract=off -Wall -Wextra -Werror)
 INCLUDES=(-I "$SIM/Source/FeloniousSim/Public" -I "$SIM/Tests")
 
 echo "Building the replay..." >&2

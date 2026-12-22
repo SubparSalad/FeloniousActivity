@@ -1,0 +1,71 @@
+// Every word the page says on its own: verbs, reasons, buttons and menus.
+//
+// Lines that people or the narrator say never live here. They come from the
+// game's own tables through the core, and core.text() fills them in.
+
+// Why something can't be used yet, in the voice of the greyed prompt.
+const REASONS = {
+  HasSoil: 'The pot is full already',
+  NeedsSoil: 'Needs soil first',
+  AlreadyPlanted: 'Something is growing already',
+  NoSeeds: 'No seeds left',
+  NothingPlanted: 'Nothing planted yet',
+  NothingToCut: 'Not ready to cut',
+  NotTrimming: '',
+  TooFast: 'Too quick. Take your time',
+  NothingToSell: 'Nothing to sell yet',
+  NoSuchOrder: 'That order is over',
+  TrayInCloset: 'Nothing to weigh yet',
+  NothingToWeigh: 'Nothing to weigh yet',
+  PanNotEmpty: 'Empty the pan first',
+  TrayEmpty: 'Nothing left on the tray',
+  PanEmpty: 'Nothing on the pan',
+  NoBaggies: 'Out of baggies',
+  NameFirst: 'Name your product first',
+  TrimFirst: 'Finish trimming first',
+  NameEmpty: 'It needs a name',
+  NameTooLong: 'That name is too long',
+  DoorShut: 'The door is shut',
+  NobodyThere: 'Nobody is there',
+  NoSuchBag: 'That bag is gone',
+  BagTooLight: "That's less than they asked for",
+  NotHaggling: '',
+  BadSave: "That save can't be read",
+  NewerSave: 'That save is from a newer version',
+  AnswerFirst: 'Answer the offer first',
+};
+
+export function reasonText(why) {
+  return why ? REASONS[why] || '' : '';
+}
+
+// What the page says about how an order ended.
+export const ORDER_STATUS = {
+  Accepted: 'Accepted',
+  AtDoor: 'At the door',
+  Haggling: 'At the door',
+  Declined: 'Declined',
+  Missed: 'Missed',
+  Sold: 'Sold',
+  WalkedAway: 'Walked away',
+  GaveUp: 'Gave up waiting',
+  SentAway: 'Sent away',
+};
+
+export function capital(text) {
+  return text ? text[0].toUpperCase() + text.slice(1) : '';
+}
+
+export function escapeHtml(text) {
+  return String(text).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+// Grams as the scale and the screens write them: one decimal place.
+export function gramsText(grams) {
+  return `${Number(grams).toFixed(1)} g`;
+}
+
+// A bag size's weight, without a decimal it doesn't need: 1 g, 3.5 g, 7 g.
+export function sizeText(grams) {
+  return `${Number(grams)} g`;
+}

@@ -38,8 +38,13 @@ trap 'rm -rf "$BUILD_DIR"' EXIT
 
 # The model is built with stricter warnings than Unreal uses, and without
 # exceptions or RTTI as Unreal builds it, so problems show up here first.
-MODEL_FLAGS=(-std=c++20 -O2 -Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wundef -Werror -fno-exceptions -fno-rtti)
-TEST_FLAGS=(-std=c++20 -O2 -Wall -Wextra -Werror)
+#
+# -ffp-contract=off keeps "multiply, then add" as two steps, which is how Unreal
+# builds for Linux. A compiler set up for newer processors joins them into one,
+# which moves the last digit of a height or a weight, and then a week played in the
+# game doesn't replay the same here. Every script that builds the models uses it.
+MODEL_FLAGS=(-std=c++20 -O2 -ffp-contract=off -Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wundef -Werror -fno-exceptions -fno-rtti)
+TEST_FLAGS=(-std=c++20 -O2 -ffp-contract=off -Wall -Wextra -Werror)
 INCLUDES=(-I "$SIM/Source/FeloniousSim/Public" -I "$SIM/Tests")
 
 echo "Building with $("$CXX" --version | head -n 1)..."
