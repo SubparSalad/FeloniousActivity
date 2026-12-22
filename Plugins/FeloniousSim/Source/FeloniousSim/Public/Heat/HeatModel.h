@@ -58,6 +58,7 @@ namespace HeatSim
 		UndercoverSale,     // a sale to an undercover buyer
 		LoudWork,           // a crafting step pushed too hard, such as the floorboard cracking (crafting reports it)
 		SmokeAlarm,         // a meal burnt on the hot plate (crafting reports it; demo version 5)
+		FoilWindowHour,     // per game hour of daylight with foil over the window (demo version 5)
 		CustomerSick,       // a bad batch made a customer sick (the economy's GotSick; demo version 3)
 		Count
 	};
@@ -68,7 +69,8 @@ namespace HeatSim
 	inline constexpr const char* EventNames[EventCount] = {
 		"SaleAtDoor", "VisitorAtNight", "ExtraVisitor", "NewFaceAtDoor", "SmellLeak", "LightLeakHour",
 		"NoiseHour", "PowerBillSpike", "GrowWasteInTrash", "DeliverySeesGrow", "LandlordSmellsGrow",
-		"RepairmanSeesGrow", "CustomerInTrouble", "UndercoverSale", "LoudWork", "SmokeAlarm", "CustomerSick",
+		"RepairmanSeesGrow", "CustomerInTrouble", "UndercoverSale", "LoudWork", "SmokeAlarm",
+		"FoilWindowHour", "CustomerSick",
 	};
 
 	// Who notices: the NoticedBy column of DT_HeatEvents.
@@ -228,6 +230,7 @@ namespace HeatSim
 		float SmellInHallway = 0.f; // 0 to 10: the grow's smell after every barrier (SmellReachingHallway)
 		float LightLeak = 0.f;      // 0 to 1: share of a lit grow the street can see (LightLeak)
 		float NoiseDb = 0.f;        // equipment noise in the home (CombinedNoiseDb)
+		bool bFoilInWindow = false; // foil covers the window: it cuts LightLeak, and by day it is a sight of its own
 	};
 
 	// What happened during an hour, so the game can react.

@@ -9,8 +9,8 @@
 // How the game uses it, on the server:
 //   1. WearInVersion picks what a row means in this build. Before the row's demo
 //      version the gear never wears, so earlier versions play as they always did.
-//   2. NewGear when a piece is bought. Its luck is rolled then and kept, so loading a
-//      save can't roll a better fan.
+//   2. NewGear when a piece is bought, or Build when the player made it (C24). Its luck is
+//      rolled then and kept, so loading a save can't roll a better fan.
 //   3. Run for every in-game hour it is running, or Use each time it is used.
 //   4. EffectShare times the row's Effect or SmellReductionPercent in DT_Equipment is
 //      what it still does. OutletOn is what a timer really does with the lamp.
@@ -65,6 +65,7 @@ namespace GearSim
 		float Condition = 1.f; // 1 is as new, 0 is worn out
 		float LifeScale = 1.f; // this piece's luck: its life is this many times the row's. The player never sees it.
 		bool bStuckOn = false; // for a timer that stuck: whether it left the lamp on
+		float Finish = 1.f;    // how well the player built it, 0 to 1 (CraftSim::FCraftResult::Finish). Gear from a shop is 1.
 	};
 
 	// What running or using a piece set off, as bits.
@@ -82,6 +83,11 @@ namespace GearSim
 	// A new piece. Gear that never wears out takes nothing from Random.
 	FGear NewGear(const FWear& Wear, CraftSim::FRandom& Random);
 
+	// A new piece the player built with a Build recipe, such as the homemade fan box. It keeps the
+	// finish of the craft for good: a repair or a new pad never makes it better built. Returns
+	// false, and changes nothing, if nothing came out of the craft.
+	bool Build(FGear& OutGear, const FWear& Wear, const CraftSim::FCraftResult& Work, CraftSim::FRandom& Random);
+
 	// Hours of running, for gear that wears by days. For a timer, pass one hour at a time and
 	// whether its schedule has the lamp on: that is how it stays if it sticks. Returns Event bits.
 	std::uint32_t Run(FGear& Gear, const FWear& Wear, float Hours, bool bScheduledOn = false);
@@ -94,6 +100,7 @@ namespace GearSim
 	bool CanRepair(const FGear& Gear, const FWear& Wear);  // there is something to fix, and a repair can fix it
 
 	// How much of its job it does: 1 as new, down to WornShare as it wears, 0 once it has quit.
+	// Gear the player built does its finish times that.
 	float EffectShare(const FGear& Gear, const FWear& Wear);
 
 	// Whether a timer has the lamp on, given what its schedule says.
