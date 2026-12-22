@@ -1,5 +1,5 @@
 // Automated tests for saving and loading a player's own state: their skills, the
-// recipes they learned and their Nerve (section 50, docs/progression.md). Run them with: bash Tools/test-sim.sh
+// recipes they learned and their Nerve and recipe notebook (section 50, docs/progression.md). Run them with: bash Tools/test-sim.sh
 //
 // What they check:
 //   - every skill and every one of today's repeat counts comes back exactly as it
@@ -8,10 +8,12 @@
 //     skill bit for bit like practice that never was, rust and lessons included;
 //   - skills and counts are saved by row name, so changed tables keep them right;
 //   - learned recipes stay learned, through every reload and past a table that lost their row;
+//   - so does the recipe notebook, and bags made from it come out the same after a reload;
 //   - a rattled player is just as rattled after a reload, and settles just the same;
 //   - damaged sections never load broken numbers, and newer ones are refused;
 //   - the save in Tests/Fixtures/PlayerVersion1 still loads (saves must never break).
 
+#include "CraftData.h"
 #include "NerveData.h"
 #include "RecipeLearningData.h"
 #include "SaveCoverageLists.h"
@@ -20,6 +22,7 @@
 #include "TestFramework.h"
 
 #include "Crafting/RecipeLearning.h"
+#include "Crafting/RecipeNotebook.h"
 #include "Nerve/NerveModel.h"
 #include "Progression/SkillModel.h"
 #include "Saving/PlayerSaveSections.h"
@@ -648,6 +651,78 @@ SIM_TEST("Nerve: a calm player is saved in the same bytes as before there was an
 	Refused({ 0.f, 100.5f, 0 }, "a jolt past the most there is");
 	Refused({ 0.f, 5.f, -1 }, "a jolt from before the game began");
 	Refused({ 0.f, 5.f, std::numeric_limits<std::int64_t>::max() }, "a jolt at the end of time");
+}
+
+SIM_TEST("notebook: closing the game after every craft, or never, leaves the same notes and the same bags made from them")
+{
+	const SkillSim::FData& Data = Standard();
+	const SimTest::FCraftData Crafts = SimTest::LoadCraftData(RepoRoot() + "/Data");
+	const CraftSim::FRules Rules = CraftSim::NotebookInVersion(Crafts.RulesFor("Demo", "Demo"), 4);
+	const auto Step = [&](FPlayerSave& Player, int Number, std::string& Log)
+	{
+		const char* Recipe = Number % 3 == 0 ? "Trim_Hand" : "Bag_Zip";
+		const CraftSim::FRecipe& Row = Crafts.Recipe(Recipe);
+		CraftSim::FCraftResult Result;
+		if (CraftSim::GoodOnesToGo(Player.Notebook, Rules, Recipe, Row) == 0 && Number % 4 != 0)
+		{
+			Result = CraftSim::CraftFromNotes(Player.Notebook, Rules, Recipe, Row, CraftSim::FCrafter{}, CraftSim::FCraftContext{});
+			Log += "from the notes, finish " + std::to_string(Result.Finish) + "; ";
+		}
+		else
+		{
+			Result.Finish = 0.80f + 0.01f * static_cast<float>(Number * 7 % 20);
+			Result.Grip = 0.90f + 0.01f * static_cast<float>(Number * 3 % 10);
+		}
+		CraftSim::WriteDown(Player.Notebook, Rules, Recipe, Result);
+		Log += std::to_string(CraftSim::GoodOnesToGo(Player.Notebook, Rules, Recipe, Row)) + " to go";
+	};
+	const auto Reload = [&Data](const FPlayerSave& In, FPlayerSave& Out)
+	{
+		std::string Problem;
+		return ReadPlayer(WritePlayer(In, Data), Data, Out, Problem);
+	};
+	const std::string Different = SimTest::DiffersAfterReloads(FPlayerSave{}, 60, 1, Step, Reload);
+	EXPECT_TRUE(Different.empty(), Different);
+
+	FPlayerSave Player;
+	std::string Log;
+	for (int Number = 0; Number < 60; ++Number)
+	{
+		Step(Player, Number, Log);
+	}
+	EXPECT_TRUE(Player.Notebook.size() == 2 && Player.Notebook[1].FromNotes > 5, "the run above did repeat from the notes");
+}
+
+SIM_TEST("notebook: an empty one is saved in the same bytes as before there was one, and a broken note is refused")
+{
+	const SkillSim::FData& Data = Standard();
+	FFieldWriter OnlySkills;
+	FFieldWriter Model;
+	WriteSkillsModel(Model, SkillSim::FSkills{}, Data);
+	OnlySkills.WriteObject(1, Model);
+	EXPECT_TRUE(WritePlayer(FPlayerSave{}, Data).Payload == OnlySkills.TakeBytes(), "nothing is added for an empty notebook");
+
+	const auto Loads = [&Data](const CraftSim::FNote& Note)
+	{
+		FPlayerSave Player;
+		Player.Notebook = { { "Trim_Hand", 3, 0, 2, 0.95f, 0.9f, 1.f }, Note };
+		FPlayerSave Out;
+		Out.Skills.Day = 77;
+		std::string Problem;
+		const bool bLoaded = ReadPlayer(WritePlayer(Player, Data), Data, Out, Problem);
+		EXPECT_TRUE(bLoaded == Problem.empty(), "a refused save says why");
+		EXPECT_TRUE(bLoaded ? Out.Notebook == Player.Notebook : Out.Skills.Day == 77 && Out.Notebook.empty(), "all of it loads, or nothing changes");
+		return bLoaded;
+	};
+	const float NotANumber = std::numeric_limits<float>::quiet_NaN();
+	EXPECT_TRUE(Loads({ "A_Recipe_From_The_Future", 4, 1, 3, 0.9f, 0.8f, 1.f }), "a recipe this version doesn't have is kept for the one that does");
+	EXPECT_TRUE(!Loads({ "", 4, 1, 3, 0.9f, 0.8f, 1.f }), "a page with no name");
+	EXPECT_TRUE(!Loads({ "Bag_Zip", -1, 1, 3, 0.9f, 0.8f, 1.f }), "made less than never");
+	EXPECT_TRUE(!Loads({ "Bag_Zip", 4, std::numeric_limits<int>::max(), 3, 0.9f, 0.8f, 1.f }), "a count at the top of its range");
+	EXPECT_TRUE(!Loads({ "Bag_Zip", 4, 1, -3, 0.9f, 0.8f, 1.f }), "fewer good ones than none");
+	EXPECT_TRUE(!Loads({ "Bag_Zip", 4, 1, 3, NotANumber, 0.8f, 1.f }), "a best that is no number");
+	EXPECT_TRUE(!Loads({ "Bag_Zip", 4, 1, 3, 0.9f, -0.8f, 1.f }), "a usual below zero");
+	EXPECT_TRUE(!Loads({ "Bag_Zip", 4, 1, 3, 0.9f, 0.8f, 3.4e38f }), "an endless grip");
 }
 
 SIM_TEST("damaged player bytes never crash the game or load broken numbers")
