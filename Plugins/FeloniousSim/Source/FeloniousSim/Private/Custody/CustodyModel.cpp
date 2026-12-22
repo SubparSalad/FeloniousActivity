@@ -1450,6 +1450,12 @@ namespace CustodySim
 
 	// ----- The week
 
+	FMinute BackAt(const FCustody& Custody, const FData& Data, int Appointments)
+	{
+		const int Hours = Appointments > 0 && Data.Rules.bEnabled ? Appointments * Data.Rules.AppointmentHours : 0;
+		return Custody.Minute + static_cast<FMinute>(Hours) * MinutesPerHour;
+	}
+
 	int AppointmentsLeft(const FCustody& Custody, const FData& Data)
 	{
 		const FRules& Rules = Data.Rules;

@@ -458,6 +458,16 @@ namespace LaunderingSim
 		return EResult::Done;
 	}
 
+	EResult TakeOutCash(FMoney& Money, const FSetup& Setup, FCents Amount, FCents& Cash)
+	{
+		const EResult Result = PayFromBank(Money, Setup, Amount);
+		if (Result == EResult::Done)
+		{
+			Cash += Amount;
+		}
+		return Result;
+	}
+
 	EResult BuyFront(FMoney& Money, const FSetup& Setup, int Type, int& OutFront)
 	{
 		OutFront = -1;

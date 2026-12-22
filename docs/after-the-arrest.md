@@ -102,6 +102,8 @@ Stage 2. This is the heart of it, and it's played in the room you already have. 
 
 Each day holds two, one in the morning and one in the afternoon, and one on the day you get out: **13 in all, and always more you want to do than fit.** In stage 2 you pick one at your front door, the screen fades, and you play one short scene or read one line. From stage 3 they're places you go. Evenings are yours, which is when the customers come.
 
+**Each takes two in-game hours,** there and back (`AppointmentHours`), four real minutes on Real pace. The plants grow, and texts wait on your phone until six, when the first knock can come. If the bondsman calls while you're out, the phone rings in your pocket, so going out never costs you a call. Two hours is the most that works: with three, a class you leave for just before eight would end after the ten o'clock curfew, and two appointments would eat more than half of the day before customers come.
+
 What a slot buys ([DT_DefenseWork](../Data/Custody/DT_DefenseWork.csv), [DT_WeakSpots](../Data/Custody/DT_WeakSpots.csv)):
 
 - **Work a weak spot** in the file, below.
@@ -248,7 +250,7 @@ By way out, for somebody with five regulars who keeps their money:
 The first two look worst because those players had $30,000 in the bank, and a stay in county takes a tenth of it for lawyers. **Who loses the room.** Nobody who sells and keeps their money lost it because of an arrest, and neither did anybody with five regulars. One regular is enough: in 480 arrests of a player with a single regular and $300 or nothing saved, every one kept the room for twelve weeks. Two kinds of player do lose it:
 
 - **Somebody who sells nothing.** Two shifts are $20 short of the rent every week. With $300 or more, and careful with it, they last the twelve weeks if they're never caught. After supervised release 1 in 6 lose the room, and after waiting inside more than half do. With nothing saved they lose it in the first week, unless an arrest gets in first.
-- **Somebody with $30,000 in the bank,** two or three regulars, who spends down to $189 every night. That's too rich for day work, and nothing pays the rent from the bank yet.
+- **Somebody with $30,000 in the bank,** two or three regulars, who spends down to $189 every night. That's too rich for day work, and these players never used the cash machine, which came later. Taking out the rent there saves them: in the [long game](balance/long-game.md), 7 in 80 steady players and 33 in 80 hustlers lost the room after an arrest without it, and 0 and 2 with it.
 
 The court only collects from somebody who holds more than $260. A player who sells little or nothing and never holds that much can be up to $300 ahead in hand after one arrest, with the court still owed. It doesn't build up: caught every three weeks for half a year, somebody who sells nothing always ends behind, and somebody with one regular was $15 ahead in hand at best.
 
@@ -429,6 +431,7 @@ None of these block anything, and each is a row or a cell to change.
 - **A short court morning comes in stage 2,** while the roadmap keeps courts (#41) for Update 3. Without an ending to the week on bail, stage 2 would stop halfway. It's one screen for the offer, the odds and the ladder; the trial you play stays in Update 3.
 - **Dialing the one call from memory** (list 312) is in, with a setting that turns it off.
 - **The week on bail is seven days on any clock.** On Real pace that's about 5½ hours, in a climb that takes about 240. If playtests find it thin, raise `AppointmentsPerDay` or shorten `BailWeekDays` in the stage's row of `DT_CustodyRules`.
+- **An appointment takes two hours,** `AppointmentHours`. The day already holds only two, so a longer one wouldn't make the choice harder. It would only leave less of the day to play.
 - **Your guess in the cell** earns an extra appointment. It isn't from your lists: it was added here.
 - **A first arrest can't reach prison.** Harder difficulty presets in stage 4 could lift that.
 - **You can sell while on bail.** It's risky rather than forbidden, because a week without the core game would be a punishment.

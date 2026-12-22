@@ -182,6 +182,7 @@ Nothing is held up by these: the designs already follow the suggested answers. T
   - A short court morning comes in stage 2
   - Dialing the one call from memory
   - The week on bail is seven days on any clock
+  - An appointment takes two hours
   - Your guess in the cell
   - A first arrest can't reach prison
   - You can sell while on bail

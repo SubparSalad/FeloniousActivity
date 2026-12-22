@@ -306,6 +306,11 @@ namespace LaunderingSim
 	// Clean money spent from the bank. It is already explained, so it sends nothing.
 	EResult PayFromBank(FMoney& Money, const FSetup& Setup, FCents Amount);
 
+	// The cash machine: clean money out of the bank and into the player's hands, now. Cash is
+	// what they hold (EconomySim::FEconomy::Cash). It's the way to pay somebody who only takes
+	// cash, like the studio's landlord. Putting it back is a deposit like any other.
+	EResult TakeOutCash(FMoney& Money, const FSetup& Setup, FCents Amount, FCents& Cash);
+
 	// Takes over a front of this type, paid from the bank. OutFront is its index.
 	EResult BuyFront(FMoney& Money, const FSetup& Setup, int Type, int& OutFront);
 

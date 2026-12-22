@@ -281,6 +281,7 @@ namespace CustodySim
 		bool bEnabled = false; // false with no rules row: an arrest books nobody
 		int BailWeekDays = 0;
 		int AppointmentsPerDay = 0;
+		int AppointmentHours = 0;       // in-game hours each one takes, there and back
 		int FirstDayAppointments = 0;
 		int GuessAppointments = 0;      // more on the first day, for guessing right what gave you away
 		int SmallEventsPerWeek = 0;
@@ -725,6 +726,9 @@ namespace CustodySim
 	// ----- The week
 
 	int AppointmentsLeft(const FCustody& Custody, const FData& Data);
+	// When you're home again if you leave now for something that takes this many appointments. The game
+	// moves its clock there an hour at a time, so the bondsman's call rings in your pocket on the way.
+	FMinute BackAt(const FCustody& Custody, const FData& Data, int Appointments = 1);
 
 	// One session on a weak spot in the file. The first one pays its cost.
 	EResult WorkSpot(FCustody& Custody, const FFile& File, const FData& Data, EEvidence Kind, FCents& Cash);
@@ -848,6 +852,7 @@ namespace CustodySim
 		Require(Range(Rules.BailWeekDays, 1, 31), Table, "BailWeekDays must be 1 to 31");
 		Require(Range(Rules.AppointmentsPerDay, 1, 6) && Range(Rules.FirstDayAppointments, 0, 6) && Range(Rules.GuessAppointments, 0, 6),
 			Table, "appointments must be 1 to 6 a day, and 0 to 6 on the first day");
+		Require(Range(Rules.AppointmentHours, 1, 12), Table, "AppointmentHours must be 1 to 12");
 		Require(Range(Rules.SmallEventsPerWeek, 0, MaxSmallEvents), Table, "SmallEventsPerWeek must be 0 to 6");
 		Require(Rules.BailPerPriorPercent >= 0.f && Rules.BailPerPriorPercent <= 1000.f && Rules.BailMissedCourtPercent >= 0.f
 			&& Rules.BailMissedCourtPercent <= 1000.f, Table, "what bail goes up by must be 0 to 1000 percent");
