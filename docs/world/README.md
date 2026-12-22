@@ -180,7 +180,7 @@ What happens in these rooms is in [After the arrest](../after-the-arrest.md). Th
 The times are real seconds, with in-game hours in brackets, on Real pace: the 48-minute day you chose for the full game. One real minute is half an in-game hour.
 
 - **On foot covers everything until Early Access.** The longest walk there and back in the first neighborhood is about two and a half minutes. That's long enough to be seen and short enough not to be a chore.
-- **The car isn't for distance at first.** In stage 3 it's for the trunk and for looking like you belong, and its plates lead back to you. It earns its speed in Update 1.
+- **The car isn't for distance at first.** In stage 3 it's for the trunk and for looking like you belong, and its plates lead back to you. It earns its speed in Update 1, when it halves a delivery run ([vehicles and deliveries](../vehicles.md#what-to-build-first)).
 - **The bus starts in Update 1.** Inside the first neighborhood it would be slower than walking. You sit in it, look out and answer texts, and nobody can trace a plate to you.
 - **The bridge is the one gate.** Merrow Bridge is the only road to Ropewalk, so it's the only place a checkpoint has to be built (#147).
 - **The farm is the long drive,** about three and a half minutes each way. It's the price of land nobody walks past.
@@ -296,7 +296,7 @@ Sizing the town meant adding up everything else that lands in the same months. E
 | Getting arrested, booked and bailed | about 8, besides the jail set above | not counted here |
 | The [first rival crew](../rivals.md) | none | 3 to 4, and the month stage 3 gained for it |
 | **Left for the rest** | **none** | **2 to 8** |
-| What the rest is | The patrolling officer, witnesses, the warrant and the raid | The car, the front, residents with routines, co-op for four, saves that hold and character creation |
+| What the rest is | The patrolling officer, witnesses, the warrant and the raid | [Deliveries and the car](../vehicles.md) (1 to 4 weeks), the front, residents with routines, co-op for four, saves that hold and character creation |
 
 **What I'd do in stage 2: build the smallest version of the arrest first.** Its design sizes that at about 4 weeks. Version 2 already brings heat and a first knock, so the 4 weeks this frees can go to the patrol and the raid.
 

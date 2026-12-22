@@ -173,7 +173,9 @@ namespace SaveSim
 		// player sleeps; the store also does it by itself when the journal gets long.
 		bool Compact();
 
-		// Deletes the save files and starts an empty save, for a new run.
+		// Deletes the save files and starts an empty save, for a new run. False if a file
+		// can't be deleted, such as when another program has it open: nothing more is saved
+		// this session, and what is left on disk still loads as the old run next time.
 		bool DeleteSave();
 
 		// The journal size that triggers a compaction, in bytes.

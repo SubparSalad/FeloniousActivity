@@ -17,7 +17,7 @@ The save keeps a run going between play sessions: the plant, the harvested buds,
 
 ## The files
 
-The save lives in `Saved/SaveGames/Felonious/` inside the project while playing in the editor (a packaged game uses `~/.config/Epic/FeloniousActivity/Saved/SaveGames/Felonious/`). Version one has one save:
+The save lives in `Saved/SaveGames/Felonious/` inside the project while playing in the editor (a build for players uses `~/.config/Epic/FeloniousActivity/Saved/SaveGames/Felonious/`, and a test build for yourself keeps it [inside its own folder](../../docs/builds-and-releases.md#two-kinds-of-build)). Version one has one save:
 
 | File | What it holds |
 | --- | --- |
@@ -27,7 +27,7 @@ The save lives in `Saved/SaveGames/Felonious/` inside the project while playing 
 | `Run.fasave.next` | Only while a new snapshot is being written |
 | `Run.faowner` | A number that says which copy of the game opened the save last. Not part of the save itself: **Delete Save** leaves it, and the next save takes it over |
 
-To start a fresh run while testing, close the game and delete the `Felonious` folder. The game itself calls **Delete Save** (for example on the eviction screen).
+To start a fresh run while testing, close the game and delete the `Felonious` folder. The game itself calls **Delete Save** (for example on the eviction screen). If another program has one of the files open, **Delete Save** returns false and stops there, so the old run still loads at the next start and can be deleted again.
 
 ## What is saved
 

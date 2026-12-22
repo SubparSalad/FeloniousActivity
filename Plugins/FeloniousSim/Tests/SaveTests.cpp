@@ -858,6 +858,53 @@ SIM_TEST("deleting the save starts an empty one")
 	EXPECT_TRUE(Reopen(Disk, &Report).empty() && Report.bLoaded, "an empty save loads");
 }
 
+SIM_TEST("a save that can't be deleted because another program has a file open is never left looking damaged")
+{
+	// Files that another program holds: they can be read, but not deleted.
+	class FHeldFiles : public FMemoryStorage
+	{
+	public:
+		std::string Held;
+		bool Remove(const std::string& Name) override { return (Name != Held || Files.count(Name) == 0) && FMemoryStorage::Remove(Name); }
+	};
+
+	for (const char* Held : { "Run.fajournal", "Run.fasave.next", "Run.fasave.backup", "Run.fasave" })
+	{
+		const std::string With = std::string("with ") + Held + " held by another program, ";
+		FHeldFiles Disk;
+		FSections AtLastTidyUp;
+		FSections Older;
+		FSaveStore Store(Disk, "Run");
+		Store.Load(&CheckVersions);
+		Store.Put(30, "", MakeSection(1, "cash 60"));
+		Store.Compact();
+		Older = Store.All();
+		Store.Put(30, "", MakeSection(1, "cash 95"));
+		Store.Compact();
+		AtLastTidyUp = Store.All();
+		Store.Put(10, "Pot1", MakeSection(1, "seedling")); // only in the journal
+		const FSections Whole = Store.All();
+		// An older snapshot that a crash left behind, so all four files are there.
+		Disk.Files["Run.fasave.next"] = EncodeSnapshot(Older, 1);
+		Disk.Held = Held;
+		EXPECT_TRUE(!Store.DeleteSave(), With + "deleting says it failed");
+		EXPECT_TRUE(!Store.CanWrite() && !Store.Put(30, "", MakeSection(1, "cash 0")), With + "nothing of a new run is written over what is left");
+
+		FLoadReport Report;
+		const FSections Left = Reopen(Disk, &Report);
+		EXPECT_TRUE(Report.bLoaded && Report.Problem.empty(), With + "the next start still loads: " + Report.Problem);
+		const bool bJournalHeld = std::string(Held) == "Run.fajournal";
+		EXPECT_TRUE(Left == (bJournalHeld ? Whole : AtLastTidyUp), With + "it loads the old run and never a mix: " + Describe(Left));
+
+		// Once the other program lets go, deleting works.
+		Disk.Held.clear();
+		FSaveStore Again(Disk, "Run");
+		Again.Load(&CheckVersions);
+		EXPECT_TRUE(Again.DeleteSave() && Again.CanWrite(), With + "and later let go, the save is deleted");
+		EXPECT_TRUE(Reopen(Disk, &Report).empty() && Report.bLoaded, With + "and later let go, a new run starts empty");
+	}
+}
+
 SIM_TEST("a second copy of the game opening the same save can't write over the first: the older copy stops saving and says so")
 {
 	// In the editor's two-player test both windows share one save folder, and two copies of
