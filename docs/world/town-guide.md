@@ -8,8 +8,8 @@ Read a block's entry before you build it. It holds the three things every block 
 
 - **Corvale is a town that made things and then stopped.** Bricks on one side of the river, rope and sardines on the other. The buildings are still named for them.
 - **Everybody knows, and nobody says.** That's the joke under every sign: a town of people being polite about something.
-- **102 signs, 59 brands and 15 new street names.** Every name was searched on the web. What that found is in [checking a name](#checking-a-name).
-- **Two places got new names.** Real businesses already use the old ones.
+- **102 signs, 60 brands and 15 new street names.** Every name was searched on the web. What that found is in [checking a name](#checking-a-name).
+- **Six names have changed.** Real businesses already use the old ones. Both names of each are in [names that changed](#names-that-changed), so you can swap one back.
 
 ## How Corvale got this way
 
@@ -69,7 +69,7 @@ The port. Loud, damp and friendly in a way you should think about. One bridge in
 | Block | Go there for | Somebody you know | What can go wrong |
 | --- | --- | --- | --- |
 | **The Rows** | Your first grow house | **Oswin Barrow**, 74, a retired cook who'll teach you if you sit still | The Twofers live here, and they count what goes in |
-| **The Cannery** | Two for one, every night | **Dez Halloran**, 27, who runs it and is delighted to see you | When Dez drops a price, it drops on your block too |
+| **Sardine Flats** | The Second Sardine: two for one, every night | **Dez Halloran**, 27, who runs it and is delighted to see you | When Dez drops a price, it drops on your block too |
 | **The Docks** | The wholesale price | **Mags Dunne**, 52, in the shed at Slip Nine | Six patrols a day, and the task force's cameras point at her door |
 | **The Sheds** | A mechanic, a lock-up and room to work | **Perrin Locke**, 48, who rents out lock-ups and has heard the joke | A door with a number on it is a door somebody can wait for you to open |
 | **The Truck stop** | The Connect's table | **Bev Sorley**, 55, on nights at the Long Haul, who has never asked who the booth is for | The bridge is between here and home |
@@ -152,13 +152,26 @@ Before a name goes into `DT_Brands`, search the web for it, with the kind of bus
 
 A web search shows what's similar. It can't prove a name is free, so before the Steam page goes up, somebody should check the ones on screen most against the trademark registers too.
 
-What the first check changed or found:
+### Names that changed
 
-- **Hillcrest Care Home is now Pellbank Care Home.** Several real care homes are called Hillcrest.
-- **Far and Away Travel is now Wish You Were Travel.** There's a real travel company with almost the same name.
-- **Packrat**, the bags and jars brand, is close to a real moving company's name. It's a different trade and it's already on the gear, so it stays until you say otherwise.
-- **The Cannery**, the Twofers' bar, shares its name with real bars in several cities. The rivals design has used it for a while, so it stays for now and should change before Update 1 builds it.
-- **The Marquee**, the casino that comes later, shares its name with real nightclubs. The same goes for that one.
+| Old name | New name | What it is | Why it changed | Where the new name is written |
+| --- | --- | --- | --- | --- |
+| Hillcrest Care Home | **Pellbank Care Home** | The care home on the Hill | Several real care homes are called Hillcrest | `DT_Places`, `DT_Signs` |
+| Far and Away Travel | **Wish You Were Travel** | The travel agent | A real travel company has almost the same name | `DT_Places`, `DT_Brands`, `DT_Signs`, `DT_RadioLines` |
+| Packrat | **Keepmost** | The brand on your bags and rubber bands | A real moving company has almost the same name | `DT_Equipment`, `DT_Brands` |
+| The Cannery | **The Second Sardine** | The Twofers' bar | Real bars in several cities have the name | `DT_Places`, `DT_Brands`, `DT_Signs`, `DT_RivalCrews`, `DT_ProductRivals`, [rivals](../rivals.md) |
+| The Cannery | **Sardine Flats** | The block the bar is on | It had the bar's old name | `DT_Blocks`, `DT_ProductBuyers`, [the world plan](README.md) |
+| The Marquee | **The Long Matinee** | The casino in the old theater | Real nightclubs have the name | `DT_Places`, `DT_Brands`, `DT_Signs`, [the build plan](build-plan.csv) |
+
+A search on 2026-12-22 found no business called Keepmost, The Second Sardine, Sardine Flats or The Long Matinee. The nearest were a company called Keepmore, and real bars with "sardine" in a different name.
+
+**To put an old name back,** tell Claude which one. To do it yourself, change the new name to the old one in the files in the last column, then run the three commands below. The first two redraw the map and copy the name into the pages made from the tables. The last one checks that the shop signs, the places and the gear use the same name as the brand list. Leave the first word on each line of a table alone, because other tables find the line by it. That's why Keepmost's line in `DT_Brands` still starts with `Packrat`.
+
+```
+python3 Tools/make-world-map.py
+python3 Tools/products.py --write
+python3 Tools/check-data.py
+```
 
 ## Add or change a sign
 
