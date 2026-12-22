@@ -8,7 +8,7 @@ Every line of dialogue in the one-room demo. **v1** to **v6** say which version 
 | --- | --- | --- |
 | v1 | 9 | 94 |
 | v2 | 84 | 80 |
-| v3 | 190 | 495 |
+| v3 | 190 | 512 |
 | v4 | 108 | 189 |
 | v5 | 142 | 232 |
 | v6 | 131 | 79 |
@@ -3610,6 +3610,18 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 - {Amount} around {Time} please. I told the whole bus stop about that last bag. One man clapped. It may have been unrelated - Lenny
 
+**OrderAfterSample** · phone text · v3
+
+- The little one you gave me was very good. I had it at home, with a sandwich. {Amount} around {Time} please, the paid kind - Lenny
+
+**OrderAfterSample_Wary** · phone text · v3
+
+- {Amount} around {Time}. Thank you for the free one. I looked for the catch. I'll keep looking - Lenny
+
+**OrderAfterSample_Loyal** · phone text · v3
+
+- {Amount} around {Time}? Nobody gives me free things. My bank gave me a pen once. Yours was better - Lenny
+
 **DoorAfterGoodBag_Wary** · at the door · v3
 
 - It's Lenny. The last bag was good. I'm trying not to get used to it.
@@ -4010,6 +4022,18 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 - not saying i wrote a song about the last bag. it's called {ProductName}. it's short. {Amount} at {Time}?
 
+**OrderAfterSample** · phone text · v3
+
+- ok the free one was so good i got mad about it. {Amount} {Time}?
+
+**OrderAfterSample_Wary** · phone text · v3
+
+- {Amount} {Time}. the free one was good. i know what ur doing. it's kind of working
+
+**OrderAfterSample_Loyal** · phone text · v3
+
+- that little freebie?? i showed someone the empty bag. {Amount} at {Time} pls
+
 **DoorAfterGoodBag_Wary** · at the door · v3
 
 - it's kai. that last one was good. see? we can do this
@@ -4393,6 +4417,18 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 - {Amount} at {Time}. The last one was excellent. I don't use that word at work either.
 
+**OrderAfterSample** · phone text · v3
+
+- {Amount}. {Time}. The sample was good. I notice that you noticed I like it.
+
+**OrderAfterSample_Wary** · phone text · v3
+
+- {Amount}. {Time}. The sample was fine. Free is how they start. I'll pay, thank you.
+
+**OrderAfterSample_Loyal** · phone text · v3
+
+- {Amount} at {Time}. The sample was very good. I've mentioned it to someone. That's all I'm going to say.
+
 **DoorAfterGoodBag_Wary** · at the door · v3
 
 - Nadia. The last one was good. I'm told trends start somewhere.
@@ -4700,6 +4736,18 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **OrderAfterGoodBag_Loyal** · phone text · v3
 
 - I've told everyone I know about that last bag. Everyone. {Amount} around {Time}?
+
+**OrderAfterSample** · phone text · v3
+
+- That free one! Do you do that for everybody? How many everybodies are there? {Amount} around {Time}?
+
+**OrderAfterSample_Wary** · phone text · v3
+
+- {Amount} around {Time}? The free one was good, which makes me suspicious, which is new for me.
+
+**OrderAfterSample_Loyal** · phone text · v3
+
+- Best free thing I've had since a hotel forgot to charge me. {Amount} around {Time}?
 
 **DoorAfterGoodBag** · at the door · v3
 
@@ -5052,6 +5100,18 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **OrderAfterGoodBag_Loyal** · phone text · v3
 
 - Hi! {Amount} around {Time}? The last one was perfect. I told one person. It was Nadia. She already knew.
+
+**OrderAfterSample** · phone text · v3
+
+- Hi, it's Wren. The little one was really nice. You didn't have to do that. {Amount} around {Time}?
+
+**OrderAfterSample_Wary** · phone text · v3
+
+- Hi. Thank you for the free one. Nadia says nothing's free. It was good, though. {Amount} around {Time}?
+
+**OrderAfterSample_Loyal** · phone text · v3
+
+- Hi! I saved the free one for after my shift and it was lovely. {Amount} around {Time}? I'd like to pay you this time.
 
 **DoorAfterGoodBag** · at the door · v3
 
@@ -6591,6 +6651,14 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **Notebook_SentAway** · paper note · v3
 
 - Sent {Customer} home with nothing.
+
+**Notebook_LikedSample** · paper note · v3
+
+- {Customer} liked the free one. Free is a kind of advertising.
+
+**Notebook_DislikedSample** · paper note · v3
+
+- Gave {Customer} the bottom of the jar. {Customer} could tell.
 
 **Notebook_PaidBack** · paper note · v3
 

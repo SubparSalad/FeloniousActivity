@@ -401,6 +401,7 @@ namespace Stress
 				case 1: case 2: EconomySim::AnswerOrder(Economy, Setup, Order.Id, true, Events); EconomySim::OfferBag(Economy, Setup, Order.Id, Bag, Events, Charm); break;
 				case 3: EconomySim::AnswerHaggle(Economy, Setup, Order.Id, Pick(Rng, 2) == 0 ? EconomySim::EHaggleAnswer::Hold : EconomySim::EHaggleAnswer::MeetInMiddle, Events, Charm); break;
 				case 4: if (Pick(Rng, 4) == 0) { EconomySim::SendAway(Economy, Setup, Order.Id, Events); } break;
+				case 5: EconomySim::GiveSample(Economy, Setup, Order.Id, Bag, Events); break;
 				default: break;
 				}
 			}

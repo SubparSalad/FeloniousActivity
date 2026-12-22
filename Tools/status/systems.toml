@@ -393,6 +393,16 @@ design = ["docs/mechanics/06-making-change.md"]
 coming = ["numbers", "code"]
 
 [[system]]
+name = "Free samples"
+about = "Give a regular half a gram to try at home. If they like it, they're more likely to send a friend."
+stage = "3"
+version = 3
+design = ["Plugins/FeloniousSim/README.md#how-regulars-remember-in-short-demo-version-3", "private:crafting"]
+numbers = ["Data/Economy/DT_TrustRules.csv", "Data/Economy/DT_TrustEvents.csv", "Data/Crafting/DT_Recipes.csv"]
+code = ["Economy"]
+tests = ["RegularsModelTests.cpp", "CraftModelTests.cpp"]
+
+[[system]]
 name = "Cash in bricks"
 about = "Band the cash you're saving with a rubber band: it takes less room and is counted at a glance, until you open it to pay."
 stage = "3"
