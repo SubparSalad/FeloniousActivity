@@ -27,7 +27,7 @@ After changing anything, run these. They work in fish.
 | --- | --- |
 | `Name` | For somebody in the story, their row in [DT_Characters](../Story/DT_Characters.csv). Every message they send starts with it |
 | `Version`, `Release` | When they arrive, as in every table. `Version` 0 isn't in the demo |
-| `Character` | Who they are in `DT_Characters`, or `None` |
+| `Character` | Who they are in `DT_Characters`, or in `DT_RivalCast` for the rival crews, or `None` |
 | `Brand` | The company, in [DT_Brands](../World/DT_Brands.csv), or `None` |
 | `ShownAs` | The name on the thread. A stranger is a number from 555-0100 to 555-0199, which are kept for fiction |
 | `Kind` | `Known`: somebody the player knows. `Town`: the landlord's side of life, such as the bus. `Stranger`: a wrong number. `Ad`: spam. Strangers and ads go on the phone's Other list |

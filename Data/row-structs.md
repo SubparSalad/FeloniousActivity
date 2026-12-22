@@ -3501,6 +3501,10 @@ struct FELONIOUSACTIVITY_API FSoundscapeRow : public FTableRowBase
 
 `DT_CaughtCast`, `DT_CaughtScenes` and `DT_CaughtLines` start with stage 2, so they have no Unreal row structs yet and version one doesn't import them. They are `DT_Characters`, `DT_StoryScenes` and `DT_Barks` with a `Release` in place of the `Version`, and until then their columns are explained in [`Story/README.md`](Story/README.md#the-story-after-an-arrest).
 
+## Rival story rows: not yet
+
+`DT_RivalCast`, `DT_RivalScenes` and `DT_RivalLines` start with stage 3, so they have no Unreal row structs yet and version one doesn't import them. They are `DT_Characters`, `DT_StoryScenes` and `DT_Barks` with a `Release` in place of the `Version` and a `Standing`, and until then their columns are explained in [`Story/README.md`](Story/README.md#the-rival-crews-story).
+
 ## Crew story rows: not yet
 
 `DT_CrewCast`, `DT_CrewScenes`, `DT_CrewLines` and `DT_CrewNames` start with Update 2, so they have no Unreal row structs yet and version one doesn't import them. Until then their columns are explained in [`Story/README.md`](Story/README.md#what-the-crew-says).

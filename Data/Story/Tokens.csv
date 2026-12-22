@@ -17,6 +17,7 @@ CourtDay,The day of the week court is.,the bail week's calendar (stage 2)
 CrewBail,The bail for somebody who works for the player.,BailUSD in DT_CrewRoles (Update 2)
 Customer,The name of the regular a note or a calendar line is about.,DisplayName in DT_Customers (version 3)
 DaysSurvived,Days played before the ending.,the clock
+DealShare,"The share of the neighborhood the deal leaves the player, as a percent.",ShareCapPercent of KeepYourSide in DT_RivalDeals (stage 3)
 Debt,What Ash owes Plumber for the front.,FrontedDebtUSD in DT_GameRules
 DebtDueDay,The day the debt is due.,DT_GameRules
 DebtLate,The debt plus the late charge.,DT_GameRules
@@ -29,6 +30,7 @@ JarAtEnd,"What was left in the jar when the last day ended, after any rent.",Cas
 LastDay,The last day of the demo. Its ending comes the next morning.,DemoLengthDays in DT_GameRules
 LateFee,Pruitt's late fee.,DT_Bills
 LessonPrice,What Denise charges for a lesson over the phone.,LessonCostUSD in DT_Contacts (version 4)
+LineDays,How many more days the player can stay over the line before the deal is off.,Days of Rival.Deal.Line (stage 3)
 MemoryMinutes,How many minutes the regular stood outside the last time they were kept waiting.,the detail of the memory the line is about (version 3)
 MemoryWeight,What the bag a regular still remembers weighed.,the detail of the memory the line is about (version 3)
 MiddlePrice,Halfway between the player's price and the customer's offer.,the haggle
