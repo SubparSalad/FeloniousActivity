@@ -417,7 +417,7 @@ coming = ["numbers", "code"]
 
 [[system]]
 name = "Gear that breaks and home repairs"
-about = "Fans quit and timers stick. Buy new, fix it with pawn-shop parts, or build your own and hope it holds."
+about = "Scissors get sticky, fans quit and timers stick. Clean it, buy new, fix it with pawn-shop parts, or build your own and hope it holds."
 stage = "3"
 version = 5
 design = ["Plugins/FeloniousSim/README.md#how-gear-wears-out-in-short", "private:crafting"]
