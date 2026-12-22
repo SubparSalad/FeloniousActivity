@@ -165,18 +165,18 @@ This is the owner the design is built for, dropping by on Wednesday, Friday and 
 <!-- fronts:weeks -->
 | Week | How full | Machines that work | Soap ordered for it | Cash written in | Clean money | Lorna's half | Still owed to Lorna |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 39% | 15 | 0 boxes | $0 | −$30 | $10 | $6,950 |
-| 2 | 45% | 18 | 5 boxes | $460 | $320 | $160 | $6,250 |
-| 3 | 54% | 20 | 5 boxes | $490 | $480 | $240 | $5,500 |
-| 4 | 58% | 22 | 6 boxes | $560 | $600 | $300 | $4,750 |
-| 5 | 64% | 23 | 6 boxes | $600 | $730 | $360 | $4,200 |
-| 6 | 69% | 24 | 7 boxes | $640 | $820 | $410 | $3,800 |
-| 7 | 69% | 24 | 7 boxes | $660 | $830 | $410 | $3,350 |
-| 8 | 71% | 24 | 7 boxes | $650 | $860 | $430 | $2,900 |
-| 9 | 73% | 24 | 7 boxes | $640 | $880 | $440 | $2,500 |
-| 10 | 75% | 24 | 7 boxes | $590 | $890 | $440 | $2,050 |
-| 11 | 74% | 24 | 7 boxes | $620 | $880 | $440 | $1,600 |
-| 12 | 74% | 24 | 7 boxes | $610 | $890 | $440 | $1,150 |
+| 1 | 39% | 15 | 0 boxes | $0 | −$30 | $10 | $7,950 |
+| 2 | 45% | 18 | 5 boxes | $460 | $320 | $160 | $7,250 |
+| 3 | 54% | 20 | 5 boxes | $490 | $480 | $240 | $6,500 |
+| 4 | 58% | 22 | 6 boxes | $560 | $600 | $300 | $5,750 |
+| 5 | 64% | 23 | 6 boxes | $600 | $730 | $360 | $5,200 |
+| 6 | 69% | 24 | 7 boxes | $640 | $820 | $410 | $4,800 |
+| 7 | 69% | 24 | 7 boxes | $660 | $830 | $410 | $4,350 |
+| 8 | 71% | 24 | 7 boxes | $650 | $860 | $430 | $3,900 |
+| 9 | 73% | 24 | 7 boxes | $640 | $880 | $440 | $3,500 |
+| 10 | 75% | 24 | 7 boxes | $590 | $890 | $440 | $3,050 |
+| 11 | 74% | 24 | 7 boxes | $620 | $880 | $440 | $2,600 |
+| 12 | 74% | 24 | 7 boxes | $610 | $890 | $440 | $2,150 |
 <!-- /fronts:weeks -->
 
 And this is that owner beside seven others:
@@ -317,11 +317,11 @@ Games about running a shop get praised for the first ten hours and called a grin
 
 ## Buying it
 
-Lorna wants $9,000, which is over seven months of the income a new player can explain. So she sells it the way people sell to somebody they like: **$1,500 down, and then half of what each week leaves after tax, until the rest is paid.** Each dead machine you fix takes $250 off.
+Lorna wants $9,000, which is over seven months of the income a new player can explain. So she sells it the way people sell to somebody they like: **$500 down, and then half of what each week leaves after tax, until the rest is paid.** Each dead machine you fix takes $250 off.
 
-With three visits a week she's paid in about 15 weeks, sooner if you put in extra clean money. She won't take cash. *I'd rather it came through the book, hon.*
+With three visits a week she's paid in about 17 weeks, sooner if you put in extra clean money. She won't take cash. *I'd rather it came through the book, hon.*
 
-**The down payment is still the slow part.** In the long-game playthrough being built beside this page, a careful player with $1,200 a month to explain has it after about 125 to 150 real hours, where the economy design hoped for 40 to 55. The cause is the slow first two months and not Lorna's price, so that's for the long-game work to settle.
+**When it comes.** In [the long game's playthrough](balance/long-game.md) a player with $1,200 a month to explain has the $500 after about 46 to 52 real hours, where the economy design hoped for 40 to 55. That also needs the quicker start it plays with: the Plumber's ounce at $120 and a first car at $600. If either of those changes, the down payment needs another look.
 
 You get your first clean pay in the second week, there's a number that goes down every Sunday, and the day it reaches zero, she gives you the keys she's been carrying.
 
@@ -355,7 +355,7 @@ Each one says what it saves, what it costs besides money and how it fails, by th
 
 ## Update 2: other people run it
 
-- **An attendant** ([the crew](crew.md)) works 8-hour shifts and does the floors. Lorna's own hours are in the $1,000 of weekly costs. Hired hands are extra.
+- **An attendant** ([the crew](crew.md)) works 8-hour shifts and does the floors. Lorna's own hours are in the $1,000 of weekly costs. Hired hands are extra, and like any crew they only join once you have 100 customers.
 - **A rota** is seven days by two shifts on one page. Somebody's sick now and then, and you cover it, close early, or pay double.
 - **A bookkeeper** does the page to the line, every week, and knows exactly what it is.
 - **Skimming** is found by hand. If you do the coin run yourself one week and there's more in the boxes than usual, now you know.
@@ -524,7 +524,7 @@ Each has a recommendation, and the tables already follow it.
 
 | # | Decision | Recommendation |
 | --- | --- | --- |
-| N1 | Lorna sells on terms: $1,500 down, then half of each week? | Yes. $9,000 up front is seven months of a new player's clean money. |
+| N1 | Lorna sells on terms: $500 down, then half of each week? | Yes. $9,000 up front is seven months of a new player's clean money. |
 | N2 | Soap as real boxes that pile up? | Yes. It's the lie made visible, and the best idea on this page. |
 | N3 | No line on the page until Bookkeeping 4, only Lorna's face? | Yes |
 | N4 | Does Lorna ever find out? | One scene, late in stage 3. She asks once, and you decide. |

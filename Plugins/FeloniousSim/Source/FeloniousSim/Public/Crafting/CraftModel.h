@@ -280,7 +280,9 @@ namespace CraftSim
 	// Seals what is on the pan into a bag: takes exactly those grams out of the batch,
 	// and empties the pan. Uses the weigh step's PerfectBand as the exact band. The verdict
 	// goes by what is really in the bag, so a scale that has drifted can't make a light bag exact.
-	// Returns false, and changes nothing, if the pan is empty.
+	// Returns false, and changes nothing, if the pan is empty or the buds are still too
+	// wet to sell (PlantSim::FQuality::bReadyToSell): fresh-cut buds weigh four times what
+	// they do dry, and nobody pays for the water. Ask before the player starts weighing.
 	bool SealBag(FPan& Pan, PlantSim::FBatch& Batch, const PlantSim::FRules& PlantRules, const FStep& WeighStep,
 		float TargetGrams, float ScaleStepGrams, float SmellReductionPercent, FBag& OutBag, float ScaleDriftGrams = 0.f);
 }

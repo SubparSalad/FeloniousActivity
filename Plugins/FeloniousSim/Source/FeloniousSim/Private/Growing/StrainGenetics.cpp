@@ -406,8 +406,9 @@ namespace PlantSim
 		else if (Genes.bSeeded)
 		{
 			// After pollination part of the growth goes into seeds, and the earlier the
-			// pollen came, the more potency is lost.
-			Out.MaxDryYieldGrams *= 1.f - Clamp01(Rules.SeededYieldLoss);
+			// pollen came, the more potency is lost. The plant's best yield stays what it was,
+			// because how full its buds look is measured against it.
+			Out.BudGrowthShare = 1.f - Clamp01(Rules.SeededYieldLoss);
 			Out.PotencyPercent *= 1.f - Clamp01(Rules.SeededPotencyLoss) * (1.f - Clamp01(Genes.PollinatedAtProgress));
 		}
 		return Out;

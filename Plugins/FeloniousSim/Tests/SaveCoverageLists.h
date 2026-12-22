@@ -354,7 +354,7 @@ NOT_SAVED_OTHER(Counter, "it gives every open save a number of its own, so a sec
 
 UNREAL_SAVES(UPlantGrowthComponent, Model, bHasPlant, Lamp, LampHeightAboveSoilCm, bLampOn)
 UNREAL_FORGETS(UPlantGrowthComponent, "it comes from the data tables, or is worked out again from the model", Look, ModelStrain, ModelRules, bRowsLoaded)
-UNREAL_FORGETS(UPlantGrowthComponent, "it only matters while the game is open", bKeepSaveUntouched, TestClockTimer)
+UNREAL_FORGETS(UPlantGrowthComponent, "it only matters while the game is open", bToldAboutLamp, bSaveRead, bKeepSaveUntouched, TestClockTimer)
 
 UNREAL_SAVES(UProductBatchComponent, Model, ModelRulesRow, bHasBatch)
 UNREAL_FORGETS(UProductBatchComponent, "it comes from the data tables, or is worked out again from the model", View, ModelRules)

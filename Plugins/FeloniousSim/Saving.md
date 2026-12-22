@@ -89,7 +89,7 @@ Ask Claude, for example: *"save the phone's texts."* The steps it follows:
 3. Add the version to `CurrentVersionOf` so a newer save is refused.
 4. List the system's structs in `Tests/SaveCoverageLists.h`, and add an example of it to `Tests/SaveSamples.h` and `Tests/SaveExamples.h`. From then on the tests change every single value and check that it comes back. Then run `SAVE_RANGES=add bash Tools/test-sim.sh` once, which works out the lowest and highest each new number may be and adds them to `Tests/Fixtures/SaveRanges.txt`. Read the new lines: is that really the most it can be?
 5. Add a test that plays the system twice, once with the game closed and opened again all along, and checks that both end the same (`DiffersAfterReloads` in `Tests/SaveCoverage.h`; `Tests/CrewSaveTests.cpp` shows how). Then add the section to the [save stress test](../../Tools/stress-saves/README.md) and run it, so damaged copies of it are tried too.
-6. In the Unreal component, write the section whenever the state changes and read it in `BeginPlay`, like the pot does.
+6. In the Unreal component, write the section whenever the state changes and read it in `BeginPlay`, like the pot does. **Write nothing before you've read:** things in a level start in no fixed order, so another one can call yours before its `BeginPlay` has run, and an early write would put an empty section over the saved one. The pot does this with `bSaveRead`.
 
 A new value in a section version one already writes is left out for as long as it is what a save without it reads as: a clean bag, a day nobody got sick. So version one's save stays the same to the byte, and `Tests/SaveFixtureTests.cpp` checks it by writing a real version one week again.
 

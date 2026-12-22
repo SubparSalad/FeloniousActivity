@@ -21,6 +21,8 @@ They assume two things: you start [session 1](../guides/first-month/README.md) o
 
 ## January to July 2027: demo version 1
 
+**Before you start each week's clip,** take the [four weekly pictures](screenshots.md#the-four-marks). They're two minutes, and you can't go back for them.
+
 A clip is 10 to 30 seconds of one moment, with one line of text. If a week has nothing worth showing, skip it. "In view" says whether product is on screen: keep those off TikTok.
 
 | Starts | Build week | What there is to film | A caption to start from | In view |
@@ -112,6 +114,8 @@ The same for either plan. T is demo day.
 ### Next Fest
 
 Valve cancelled the February 2027 edition. The next ones are June 14 to 21, 2027 and one planned for October 2027, both too early for this game. Demos go to review 3 to 5 weeks ahead, and sign-up closes about two months ahead. Look up the dates again a year before you want one ([Valve](https://partner.steamgames.com/doc/marketing/upcoming_events/nextfest)).
+
+When to enter, what to have first and every other festival are in [Wishlists and festivals](wishlists.md#the-festival-calendar). One rule from there belongs here: **announce the exact Early Access date at least 60 days ahead, and don't move it in the last two weeks.**
 
 ## Once a month, ten minutes
 
