@@ -694,6 +694,10 @@ def write_page(folder, levers, values, results, data_problems, players, descript
     marker = "/*SWEEP_DATA*/null"
     if marker not in template:
         raise SweepError("Tools/balance/page.html has lost its /*SWEEP_DATA*/null marker")
+    # The long game's numbers, if Tools/long-game.sh has made them, go in both copies.
+    long_game = REPO / "docs" / "balance" / "long-game.json"
+    if long_game.is_file():
+        template = template.replace("/*LONG_GAME*/null", long_game.read_text(encoding="utf-8").strip().replace("</", "<\\/"))
     # One file to open on the PC, with the numbers inside it...
     (folder / "week-one.html").write_text(template.replace(marker, text.replace("</", "<\\/")), encoding="utf-8")
     # ...and the page with its numbers beside it, as it's published for the phone.
