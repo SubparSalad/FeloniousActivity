@@ -245,7 +245,7 @@ The bag's true weight and whether it's light are kept by the server (the craftin
 | On screen | Data |
 | --- | --- |
 | The prompt | `Narrator_NamePrompt_01` in `DT_Barks` (Channel `Prompt`). |
-| The name box | Up to 24 characters (a suggested limit for a new `DT_GameRules` column), letters, numbers, spaces, hyphens and apostrophes. |
+| The name box | Up to 24 characters (a suggested limit for a new `DT_GameRules` column), letters, numbers, spaces, hyphens and apostrophes. Letters are A to Z and the ones with accents, `À` to `ž`: the handwriting on the label [has no others](../translation.md#letters-the-fonts-dont-have). |
 | Label preview | What the bag in the world will say, in the same handwriting, updating as you type. |
 | A refusal | `Narrator_NameRefused_01`, shown only when the server's block-list check refuses the name. |
 | Suggest a name | Fills the box from a small table of invented words, made with feature 10, so a controller player can name without typing. |

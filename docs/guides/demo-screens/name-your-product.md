@@ -40,7 +40,7 @@ Most names fit on one line. At the largest text size a long one takes two, and t
 | 7 | Editable Text Box | `Rows` | `NameBox` ★ | **Text** empty<br>the look: [below](#the-name-box) |
 | 8 | Horizontal Box | `Rows` | `UnderBox` | **Padding** Top 10, Bottom 28 |
 | 9 | WBP_Text | `UnderBox` | `Rules` | **Size** Fill<br>**Line** `Letters, numbers, spaces and - ' only`<br>**Role** Small<br>**Color** Faint<br>tick **Wrap** |
-| 10 | WBP_Text | `UnderBox` | `Count` ★ | **Line** `5 / 24`<br>**Role** Small<br>**Color** Faint |
+| 10 | WBP_Text | `UnderBox` | `Count` ★ | **Padding** Left 24<br>**Line** `5 / 24`<br>**Role** Small<br>**Color** Faint |
 | 11 | Horizontal Box | `Rows` | `Middle` | **Padding** Bottom 28 |
 | 12 | WBP_BagLabel | `Middle` | `LabelPreview` ★ | **Padding** Right 32<br>**Vertical Alignment** Center |
 | 13 | WBP_Text | `Middle` | `Refusal` ★ | **Size** Fill<br>**Vertical Alignment** Center<br>**Line** `That name belongs to somebody else. Pick one that's yours.`<br>**Color** Bad<br>tick **Wrap**<br>**Visibility** Hidden |

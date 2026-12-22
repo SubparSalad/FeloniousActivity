@@ -1,0 +1,336 @@
+Table,Row,Column,English,German_MachineDraft_NotForRelease
+DT_ScreenText,Verb_Open,Text,Open,Öffnen
+DT_ScreenText,Verb_Close,Text,Close,Schließen
+DT_ScreenText,Verb_SendAway,Text,Send them away,Wegschicken
+DT_ScreenText,Verb_PickUpPhone,Text,Pick up phone,Telefon nehmen
+DT_ScreenText,Verb_ReadNote,Text,Read,Lesen
+DT_ScreenText,Verb_PickUpCan,Text,Pick up watering can,Gießkanne nehmen
+DT_ScreenText,Verb_PickUpSoil,Text,Pick up potting mix,Blumenerde nehmen
+DT_ScreenText,Verb_PickUpSeeds,Text,Pick up seeds,Samen nehmen
+DT_ScreenText,Verb_PickUpScissors,Text,Pick up scissors,Schere nehmen
+DT_ScreenText,Verb_PickUpStashJar,Text,Pick up stash jar,Vorratsglas nehmen
+DT_ScreenText,Verb_PickUpBag,Text,Pick up bag,Tütchen nehmen
+DT_ScreenText,Verb_FillPot,Text,Fill pot,Topf füllen
+DT_ScreenText,Verb_PlantSeed,Text,Plant a seed,Samen einpflanzen
+DT_ScreenText,Verb_ClearPot,Text,Clear it out,Ausräumen
+DT_ScreenText,Verb_FillCan,Text,Fill can,Kanne füllen
+DT_ScreenText,Verb_Pour,Text,Pour,Gießen
+DT_ScreenText,Verb_LampHeight,Text,Raise or lower,Höher oder tiefer
+DT_ScreenText,Verb_HarvestEarly,Text,Harvest (early),Ernten (zu früh)
+DT_ScreenText,Verb_Harvest,Text,Harvest,Ernten
+DT_ScreenText,Verb_UseScale,Text,Weigh and bag,Wiegen und abpacken
+DT_ScreenText,Verb_HandOver,Text,Hand over,Übergeben
+DT_ScreenText,Verb_SleepEarly,Text,Sleep until morning,Bis zum Morgen schlafen
+DT_ScreenText,Verb_Sleep,Text,Sleep,Schlafen
+DT_ScreenText,Verb_CountJar,Text,Count,Zählen
+DT_ScreenText,Verb_AgainToSeal,Text,Again to seal,Noch mal zum Verschließen
+DT_ScreenText,Verb_AgainToSleep,Text,Again to sleep,Noch mal zum Schlafen
+DT_ScreenText,Verb_AgainToCount,Text,Again to count,Noch mal zum Zählen
+DT_ScreenText,Reason_NeedsSoil,Text,Needs soil first,Braucht erst Erde
+DT_ScreenText,Reason_PotFull,Text,The pot is full already,Der Topf ist schon voll
+DT_ScreenText,Reason_AlreadyPlanted,Text,Already planted,Schon bepflanzt
+DT_ScreenText,Reason_NoSeeds,Text,No seeds left,Keine Samen mehr
+DT_ScreenText,Reason_CanEmpty,Text,The can is empty,Die Kanne ist leer
+DT_ScreenText,Reason_CanFull,Text,The can is full,Die Kanne ist voll
+DT_ScreenText,Reason_NothingPlanted,Text,Nothing planted yet,Noch nichts eingepflanzt
+DT_ScreenText,Reason_NotReadyToCut,Text,Not ready to cut,Noch nicht schnittreif
+DT_ScreenText,Reason_NeedsScissors,Text,Needs the scissors,Braucht die Schere
+DT_ScreenText,Reason_TrayFull,Text,The tray is still full,Das Tablett ist noch voll
+DT_ScreenText,Reason_LampHighest,Text,As high as it goes,Höher geht's nicht
+DT_ScreenText,Reason_LampLowest,Text,As low as it goes,Tiefer geht's nicht
+DT_ScreenText,Reason_InUse,Text,In use,Wird gerade benutzt
+DT_ScreenText,Reason_NothingToWeigh,Text,Nothing to weigh yet,Noch nichts zu wiegen
+DT_ScreenText,Reason_NothingLeft,Text,Nothing left to weigh,Nichts mehr zu wiegen
+DT_ScreenText,Reason_PanNotEmpty,Text,Empty the pan first,Erst die Waagschale leeren
+DT_ScreenText,Reason_PanEmpty,Text,Nothing on the pan,Nichts auf der Waagschale
+DT_ScreenText,Reason_NoBaggies,Text,Out of baggies,Keine Tütchen mehr
+DT_ScreenText,Reason_NothingToSell,Text,Nothing to sell yet,Noch nichts zu verkaufen
+DT_ScreenText,Reason_NeedsBag,Text,Needs a sealed bag,Braucht ein verschlossenes Tütchen
+DT_ScreenText,Reason_LessThanAsked,Text,Less than they asked for,Weniger als bestellt
+DT_ScreenText,Hint_PickUp,Text,The same key puts it down,Dieselbe Taste legt es wieder hin
+DT_ScreenText,Hint_Phone,Text,Esc or right click puts it back,Esc oder Rechtsklick legt es zurück
+DT_ScreenText,Hint_Phone_Pad,Text,B puts it back,B legt es zurück
+DT_ScreenText,Hint_UseHeld,Text,Left click uses what you're holding,"Linksklick benutzt, was du in der Hand hast"
+DT_ScreenText,Hint_UseHeld_Pad,Text,Right trigger uses what you're holding,"Rechter Trigger benutzt, was du in der Hand hast"
+DT_ScreenText,Hint_Pour,Text,"Hold to pour, let go to stop","Halten zum Gießen, loslassen zum Aufhören"
+DT_ScreenText,Hint_Pour_Press,Text,"Press to pour, press again to stop","Drücken zum Gießen, noch mal drücken zum Aufhören"
+DT_ScreenText,Hint_LampHeight,Text,"Roll up to raise it, down to lower it","Nach oben drehen hebt sie, nach unten senkt sie"
+DT_ScreenText,Hint_LampHeight_Pad,Text,"D-pad up raises it, down lowers it","Steuerkreuz hoch hebt sie, runter senkt sie"
+DT_ScreenText,Hint_HoldKey,Text,Keep holding until the ring is full,"Gedrückt halten, bis der Ring voll ist"
+DT_ScreenText,Phone_NoTexts,Text,No texts yet,Noch keine Nachrichten
+DT_ScreenText,Phone_JustNow,Text,{Contact} · now,{Contact} · jetzt
+DT_ScreenText,Phone_Today,Text,Today {Time},"Heute, {Time}"
+DT_ScreenText,Phone_Yesterday,Text,Yesterday {Time},"Gestern, {Time}"
+DT_ScreenText,Order_Time,Text,Around {Time},Gegen {Time} Uhr
+DT_ScreenText,Order_Price,Text,{Price} at your price,{Price} zu deinem Preis
+DT_ScreenText,Order_BagSize,Text,{Amount} · {Weight},{Amount} · {Weight}
+DT_ScreenText,Order_Accepted,Text,Accepted,Angenommen
+DT_ScreenText,Order_Declined,Text,Declined,Abgelehnt
+DT_ScreenText,Order_Missed,Text,Missed,Verpasst
+DT_ScreenText,Order_Sold,Text,Sold,Verkauft
+DT_ScreenText,Order_WalkedAway,Text,Walked away,Wieder gegangen
+DT_ScreenText,Order_SentAway,Text,Sent away,Weggeschickt
+DT_ScreenText,Price_Now,Text,Now: {GramPrice},Jetzt: {GramPrice}
+DT_ScreenText,Price_Step,Text,{Step} a step,{Step} pro Schritt
+DT_ScreenText,Scale_OrderLine,Text,{Customer} · {Amount} · around {Time},{Customer} · {Amount} · gegen {Time}
+DT_ScreenText,Scale_NoOrders,Text,None right now,Gerade keine
+DT_ScreenText,Scale_BagsMade,Text,Bags made today: {Count},Heute abgepackt: {Count}
+DT_ScreenText,Weight_Grams,Text,{Number} g,{Number} g
+DT_ScreenText,Name_Empty,Text,It needs a name.,Es braucht einen Namen.
+DT_ScreenText,Name_Count,Text,{Count} / {Most},{Count} / {Most}
+DT_ScreenText,Door_Offer,Text,{Customer} offers {OfferPrice} for {Amount}.,{Customer} bietet {OfferPrice} für {Amount}.
+DT_ScreenText,Door_Hold,Text,{Price} · may walk away,{Price} · geht vielleicht wieder
+DT_ScreenText,Door_Meet,Text,{MiddlePrice} · a sure sale,{MiddlePrice} · sicher verkauft
+DT_ScreenText,Sleep_Waiting,Text,{Asleep} of {Players} asleep,{Asleep} von {Players} schlafen
+DT_ScreenText,Jar_Count,Text,You count it: {Cash}.,Du zählst nach: {Cash}.
+DT_ScreenText,Summary_RentDue,Text,"Rent {Rent} is due in {DaysLeft} {DaysLeft}|plural(one=day,other=days), on {RentDay}","Die Miete von {Rent} ist in {DaysLeft} {DaysLeft}|plural(one=Tag,other=Tagen) fällig, am {RentDay}"
+DT_ScreenText,Summary_MoneyIn,Text,+{Money},+{Money}
+DT_ScreenText,Summary_MoneyOut,Text,−{Money},−{Money}
+DT_ScreenText,Summary_BagsSold,Text,{Count} · {Weight},{Count} · {Weight}
+DT_ScreenText,Clock_Day,Text,{DayName} · Day {Day},{DayName} · Tag {Day}
+DT_ScreenText,Clock_DayTime,Text,{DayName} · Day {Day} · {Time},{DayName} · Tag {Day} · {Time}
+DT_ScreenText,Title_Continue,Text,Day {Day} · {Cash} in the jar,Tag {Day} · {Cash} im Glas
+DT_ScreenText,Title_StartOver,Text,Start over? Your run on day {Day} will be deleted.,Neu anfangen? Dein Spielstand von Tag {Day} wird gelöscht.
+DT_ScreenText,Save_NewerVersion,Text,A newer version of the game made this save. Update the game to play it.,"Dieser Spielstand stammt aus einer neueren Version. Aktualisiere das Spiel, um ihn zu spielen."
+DT_ScreenText,Save_CantRead,Text,Another program is using the save. Close the game and try again.,Ein anderes Programm benutzt den Spielstand. Schließ das Spiel und versuch es noch mal.
+DT_ScreenText,Save_Damaged,Text,The save is damaged and there's no good copy of it. Nothing was changed.,"Der Spielstand ist beschädigt, und es gibt keine heile Kopie. Es wurde nichts verändert."
+DT_ScreenText,Save_CantWrite,Text,The game can't save. Check that the disk isn't full.,"Das Spiel kann nicht speichern. Sieh nach, ob die Festplatte voll ist."
+DT_ScreenText,Save_OpenElsewhere,Text,This save is open in another copy of the game. Keep playing in that one.,Dieser Spielstand ist in einem zweiten Fenster des Spiels offen. Spiel dort weiter.
+DT_ScreenText,Settings_Keep,Text,"Keep these settings? They change back by themselves in {Seconds} {Seconds}|plural(one=second,other=seconds).","Diese Einstellungen behalten? In {Seconds} {Seconds}|plural(one=Sekunde,other=Sekunden) springen sie von selbst zurück."
+DT_ScreenText,Settings_KeepYes,Text,Keep them,Behalten
+DT_ScreenText,Settings_KeepNo,Text,Change back,Zurücksetzen
+DT_ScreenText,Settings_On,Text,On,An
+DT_ScreenText,Settings_Off,Text,Off,Aus
+DT_ScreenText,Settings_Times,Text,{Number}×,{Number}×
+DT_ScreenText,Settings_Degrees,Text,{Number}°,{Number}°
+DT_ScreenText,Day_Monday,Text,Monday,Montag
+DT_ScreenText,Day_Tuesday,Text,Tuesday,Dienstag
+DT_ScreenText,Day_Wednesday,Text,Wednesday,Mittwoch
+DT_ScreenText,Day_Thursday,Text,Thursday,Donnerstag
+DT_ScreenText,Day_Friday,Text,Friday,Freitag
+DT_ScreenText,Day_Saturday,Text,Saturday,Samstag
+DT_ScreenText,Day_Sunday,Text,Sunday,Sonntag
+DT_ScreenText,DayShort_Monday,Text,Mon,Mo
+DT_ScreenText,DayShort_Tuesday,Text,Tue,Di
+DT_ScreenText,DayShort_Wednesday,Text,Wed,Mi
+DT_ScreenText,DayShort_Thursday,Text,Thu,Do
+DT_ScreenText,DayShort_Friday,Text,Fri,Fr
+DT_ScreenText,DayShort_Saturday,Text,Sat,Sa
+DT_ScreenText,DayShort_Sunday,Text,Sun,So
+DT_ScreenText,Tip_SavesItself,Text,The game saves as you play. Quit whenever you like. The rent will still be here.,"Das Spiel speichert, während du spielst. Hör auf, wann du willst. Die Miete ist dann immer noch da."
+DT_ScreenText,Tip_TextSize,Text,"The words can be bigger. Look for Text size in Settings, under Captions.",Die Schrift geht auch größer. Such in den Einstellungen unter Untertitel nach Schriftgröße.
+DT_ScreenText,Tip_SoundCaptions,Text,"Playing with the sound off? Sound captions, in Settings, put the knocks and the buzzes into words.","Du spielst ohne Ton? Geräuschuntertitel, in den Einstellungen, machen aus Klopfen und Summen Worte."
+DT_ScreenText,Tip_HoldToUse,Text,"Tired of holding buttons down? Hold to use, in Settings, turns holding into pressing.","Keine Lust mehr, Tasten zu halten? Mit Zum Benutzen halten, in den Einstellungen, reicht ein Druck."
+DT_ScreenText,Tip_CameraMovement,Text,"If the view makes you queasy, try Camera movement and Field of view in Settings.",Wird dir vom Bild flau? Probier in den Einstellungen Kamerabewegung und Sichtfeld aus.
+DT_ScreenText,Tip_Gamepad,Text,Plug in a gamepad any time. The prompts follow whatever you touched last.,"Schließ jederzeit ein Gamepad an. Die Hinweise richten sich nach dem, was du zuletzt berührt hast."
+DT_ScreenText,Tip_Controls,Text,Forgot a key? The pause menu has a card for that.,Taste vergessen? Im Pausenmenü hängt eine Karte dafür.
+DT_ScreenText,Tip_Landlord,Text,"Mr. Pruitt asks no questions, except the one about the rent.","Mr. Pruitt stellt keine Fragen, außer der nach der Miete."
+DT_ScreenText,Tip_Adults,Text,Everyone who knocks on this door is an adult. Not all of them act like it.,"Alle, die an diese Tür klopfen, sind erwachsen. Nicht alle benehmen sich so."
+DT_ScreenText,Tip_NotForUse,Text,"Nobody in 4B samples the product. It's rent, with leaves on.","In 4B probiert niemand die Ware. Das ist Miete, nur mit Blättern dran."
+DT_ScreenText,Tip_MadeUp,Text,"Corvale isn't a real place, and nobody in it is a real person. The rent is based on real rent.","Corvale gibt es nicht, und niemand dort ist echt. Die Miete orientiert sich an echter Miete."
+DT_Settings,LookSpeed,DisplayName,Look speed,Umsehgeschwindigkeit
+DT_Settings,LookSpeed,Help,How fast the view turns when you move the mouse.,"Wie schnell sich die Sicht dreht, wenn du die Maus bewegst."
+DT_Settings,InvertLook,DisplayName,Invert look up and down,Hoch und runter umkehren
+DT_Settings,InvertLook,Help,Push the mouse forward to look down.,"Maus nach vorn schieben, um nach unten zu sehen."
+DT_Settings,FieldOfView,DisplayName,Field of view,Sichtfeld
+DT_Settings,FieldOfView,Help,How wide you see. A wider view can ease motion sickness.,Wie viel du auf einmal siehst. Ein größeres Sichtfeld kann gegen Übelkeit helfen.
+DT_Settings,CameraMovement,DisplayName,Camera movement,Kamerabewegung
+DT_Settings,CameraMovement,Help,Reduced cuts to close-ups instead of gliding and turns off sway and shake.,"Reduziert springt bei Nahaufnahmen, statt zu gleiten, und schaltet Schwanken und Wackeln ab."
+DT_Settings,HoldToUse,DisplayName,Hold to use,Zum Benutzen halten
+DT_Settings,HoldToUse,Help,"Hold the button to pour and seal, or press once to start and again to stop.","Taste zum Gießen und Verschließen halten, oder einmal zum Anfangen und noch mal zum Aufhören drücken."
+DT_Settings,InteractionHints,DisplayName,Interaction hints,Interaktionshinweise
+DT_Settings,InteractionHints,Help,The key and the word shown on things you can use.,"Die Taste und das Wort an Dingen, die du benutzen kannst."
+DT_Settings,MasterVolume,DisplayName,Everything,Alles
+DT_Settings,MasterVolume,Help,Turns all sound up or down together.,Macht alle Geräusche zusammen lauter oder leiser.
+DT_Settings,CuesVolume,DisplayName,Phone and knocks,Telefon und Klopfen
+DT_Settings,CuesVolume,Help,The sounds that want an answer: the phone and a knock at the door.,"Die Geräusche, die eine Antwort wollen: das Telefon und ein Klopfen an der Tür."
+DT_Settings,EffectsVolume,DisplayName,Things you do,Was du tust
+DT_Settings,EffectsVolume,Help,"Pouring, snipping, the scale, sealing bags, counting cash.","Gießen, Schneiden, die Waage, Tütchen verschließen, Geld zählen."
+DT_Settings,BackgroundVolume,DisplayName,Room and street,Zimmer und Straße
+DT_Settings,BackgroundVolume,Help,"The lamp's hum, the building and the weather.","Das Summen der Lampe, das Haus und das Wetter."
+DT_Settings,MusicVolume,DisplayName,Music,Musik
+DT_Settings,MusicVolume,Help,"The radio, the neighbor's song and the score.","Das Radio, das Lied von nebenan und die Filmmusik."
+DT_Settings,WindowMode,DisplayName,Window,Fenster
+DT_Settings,WindowMode,Help,Borderless fills the screen and lets you switch to other windows.,Randlos füllt den Bildschirm und lässt dich zu anderen Fenstern wechseln.
+DT_Settings,Resolution,DisplayName,Resolution,Auflösung
+DT_Settings,Resolution,Help,Borderless always uses your screen's own resolution.,Randlos benutzt immer die Auflösung deines Bildschirms.
+DT_Settings,FrameLimit,DisplayName,Frame rate limit,Bildratenbegrenzung
+DT_Settings,FrameLimit,Help,"A lower limit runs cooler, quieter and longer on a battery.","Eine niedrigere Grenze läuft kühler, leiser und länger mit Akku."
+DT_Settings,VSync,DisplayName,Match the screen's refresh,An Bildwiederholrate anpassen
+DT_Settings,VSync,Help,Stops the picture tearing when you turn. Off can feel quicker.,"Verhindert, dass das Bild beim Drehen zerreißt. Ohne kann es sich schneller anfühlen."
+DT_Settings,Brightness,DisplayName,Brightness,Helligkeit
+DT_Settings,Brightness,Help,Makes the dark parts of the picture easier to see.,Macht die dunklen Stellen im Bild besser sichtbar.
+DT_Settings,RenderScale,DisplayName,Render scale,Renderauflösung
+DT_Settings,RenderScale,Help,Below 100% the game draws fewer pixels and fills in the rest. Lower is faster.,Unter 100 % zeichnet das Spiel weniger Pixel und ergänzt den Rest. Niedriger ist schneller.
+DT_Settings,SoundCaptions,DisplayName,Sound captions,Geräuschuntertitel
+DT_Settings,SoundCaptions,Help,"Shows sounds that matter as words, such as [Phone buzzes]. Speech always shows.","Zeigt wichtige Geräusche als Worte, zum Beispiel [Telefon summt]. Gesprochenes steht immer da."
+DT_Settings,TextSize,DisplayName,Text size,Schriftgröße
+DT_Settings,TextSize,Help,"The size of everything you read: captions, prompts, the phone and menus.","Die Größe von allem, was du liest: Untertitel, Hinweise, das Telefon und Menüs."
+DT_Settings,CaptionBackground,DisplayName,Caption background,Untertitelhintergrund
+DT_Settings,CaptionBackground,Help,How dark the box behind captions is.,Wie dunkel der Kasten hinter den Untertiteln ist.
+DT_Settings,CaptionTime,DisplayName,Caption time,Untertiteldauer
+DT_Settings,CaptionTime,Help,How long captions stay on screen.,Wie lange Untertitel stehen bleiben.
+DT_SettingOptions,CameraMovement_Full,DisplayName,Full,Voll
+DT_SettingOptions,CameraMovement_Reduced,DisplayName,Reduced,Reduziert
+DT_SettingOptions,HoldToUse_Hold,DisplayName,Hold,Halten
+DT_SettingOptions,HoldToUse_Toggle,DisplayName,Press on and off,An- und ausschalten
+DT_SettingOptions,InteractionHints_Always,DisplayName,Always,Immer
+DT_SettingOptions,InteractionHints_FirstTime,DisplayName,First time only,Nur beim ersten Mal
+DT_SettingOptions,InteractionHints_Off,DisplayName,Off,Aus
+DT_SettingOptions,WindowMode_Borderless,DisplayName,Borderless,Randlos
+DT_SettingOptions,WindowMode_Windowed,DisplayName,Window,Fenster
+DT_SettingOptions,WindowMode_Fullscreen,DisplayName,Fullscreen,Vollbild
+DT_SettingOptions,FrameLimit_30,DisplayName,30,30
+DT_SettingOptions,FrameLimit_60,DisplayName,60,60
+DT_SettingOptions,FrameLimit_120,DisplayName,120,120
+DT_SettingOptions,FrameLimit_Unlimited,DisplayName,No limit,Ohne Grenze
+DT_SettingOptions,TextSize_100,DisplayName,Normal,Normal
+DT_SettingOptions,TextSize_130,DisplayName,Large,Groß
+DT_SettingOptions,TextSize_160,DisplayName,Largest,Am größten
+DT_SettingOptions,CaptionTime_100,DisplayName,Normal,Normal
+DT_SettingOptions,CaptionTime_150,DisplayName,Longer,Länger
+DT_SettingOptions,CaptionTime_200,DisplayName,Longest,Am längsten
+DT_SoundCaptions,PhoneBuzz,Caption,[Phone buzzes],[Telefon summt]
+DT_SoundCaptions,Knock_Lenny,Caption,[Knock knock. Knock.],[Klopf klopf. Klopf.]
+DT_SoundCaptions,Knock_Generic,Caption,[Knocking],[Klopfen]
+DT_SoundCaptions,ScaleBeep,Caption,[Scale beeps],[Waage piept]
+DT_SoundCaptions,PotDrips,Caption,[Water drips from the pot],[Wasser tropft aus dem Topf]
+DT_SoundCaptions,Sprout,Caption,[A tiny crack from the soil],[Ein winziges Knacken aus der Erde]
+DT_SoundCaptions,Yawn,Caption,[You yawn],[Du gähnst]
+DT_PackageSizes,Gram,DisplayName,a gram,ein Gramm
+DT_PackageSizes,Eighth,DisplayName,an eighth,ein Achtel
+DT_PackageSizes,Quarter,DisplayName,a quarter,ein Viertel
+DT_StoryScenes,Pruitt_Welcome_01,Line,WELCOME TO THE HALCYON. RENT IS {Rent} CASH EVERY {RentDay}. NO PETS. NO GUESTS AFTER 10. NO HOT PLATES. THE HOT PLATE IS FINE. -MGMT,"WILLKOMMEN IM HALCYON. DIE MIETE BETRÄGT {Rent}, IN BAR, JEDEN {RentDay}. KEINE HAUSTIERE. KEIN BESUCH NACH 22 UHR. KEINE KOCHPLATTEN. DIE KOCHPLATTE IST IN ORDNUNG. -MGMT"
+DT_Barks,Lenny_FirstOrder_01,Line,Hello this is Lenny. A man at the bus stop gave me your number. He said you're the new guy. Or gal. Or whoever. He did not specify. One bag around {Time}? - Lenny,"Hallo, hier ist Lenny. Ein Mann an der Bushaltestelle hat mir Ihre Nummer gegeben. Er sagte, Sie sind der Neue. Oder die Neue. Oder wer auch immer. Er war da nicht genau. Ein Tütchen gegen {Time} Uhr? - Lenny"
+DT_Barks,Lenny_Order_01,Line,"Good evening. {Amount} of the {ProductName} please, around {Time}. Same knock. I've been practicing the knock - Lenny","Guten Abend. {Amount} von {ProductName} bitte, gegen {Time} Uhr. Gleiches Klopfen. Ich habe das Klopfen geübt - Lenny"
+DT_Barks,Lenny_Order_02,Line,"Is the store open. I know it's not a store. Is it open. {Amount}, {Time} - Lenny","Hat der Laden offen. Ich weiß, es ist kein Laden. Hat er offen. {Amount}, {Time} Uhr - Lenny"
+DT_Barks,Lenny_Order_03,Line,Rough day. Rough back. Rough everything. {Amount} of {ProductName} around {Time} please - Lenny,Schwerer Tag. Schwerer Rücken. Alles schwer. {Amount} von {ProductName} gegen {Time} Uhr bitte - Lenny
+DT_Barks,Lenny_Order_04,Line,"Hello it's Lenny. I'm texting from the bathtub. That's not important. {Amount}, {Time} - Lenny","Hallo, hier ist Lenny. Ich schreibe aus der Badewanne. Das ist nicht wichtig. {Amount}, {Time} Uhr - Lenny"
+DT_Barks,Lenny_Declined_01,Line,That's all right. I'll survive. Probably. LOL - Lenny,Schon gut. Ich werde es überleben. Wahrscheinlich. LOL - Lenny
+DT_Barks,Lenny_Declined_02,Line,Understood. I will wait by the phone. Not literally. My back won't let me - Lenny,Verstanden. Ich warte neben dem Telefon. Nicht wörtlich. Das macht mein Rücken nicht mit - Lenny
+DT_Barks,Lenny_Declined_03,Line,No problem at all. Tell the plant I said hello. LOL - Lenny,Überhaupt kein Problem. Grüßen Sie die Pflanze von mir. LOL - Lenny
+DT_StoryScenes,Lenny_FirstDoor_01,Line,"It's Lenny. Knock knock. Knock. That was the knock, but out loud.","Hier ist Lenny. Klopf klopf. Klopf. Das war das Klopfen, nur laut gesagt."
+DT_StoryScenes,Lenny_FirstDoor_02,Line,"I have your money in an envelope. I wrote ""plant money"" on it. In hindsight.",Ich habe Ihr Geld in einem Umschlag. Ich habe „Pflanzengeld“ draufgeschrieben. Im Nachhinein.
+DT_StoryScenes,Lenny_FirstDoor_03,Line,Pass it through the chain? Like a drive-through. A very small drive-through.,Reichen Sie es durch die Kette? Wie ein Autoschalter. Ein sehr kleiner Autoschalter.
+DT_Barks,Lenny_DoorHello_01,Line,Knock knock. Knock. It's Lenny. Obviously.,Klopf klopf. Klopf. Hier ist Lenny. Offensichtlich.
+DT_Barks,Lenny_DoorHello_02,Line,It's Lenny. I'd wave but you can't see me. I'm waving.,"Hier ist Lenny. Ich würde winken, aber Sie sehen mich nicht. Ich winke."
+DT_Barks,Lenny_Haggle_01,Line,"Would you take {OfferPrice}? I found a coupon. It's for soup, but it's the spirit of the thing.","Nehmen Sie auch {OfferPrice}? Ich habe einen Gutschein gefunden. Er ist für Suppe, aber es geht ums Prinzip."
+DT_Barks,Lenny_Haggle_02,Line,{OfferPrice}? For a loyal customer? For a man with one working knee?,{OfferPrice}? Für einen treuen Kunden? Für einen Mann mit einem funktionierenden Knie?
+DT_Barks,Lenny_MetInMiddle_01,Line,{MiddlePrice}. You're a saint. A criminal saint. They have those.,{MiddlePrice}. Sie sind ein Engel. Ein krimineller Engel. So was gibt's.
+DT_Barks,Lenny_HeldPays_01,Line,Worth a shot. Here you go. Pleasure doing crimes with you.,"War einen Versuch wert. Bitte schön. Es ist mir eine Freude, mit Ihnen Verbrechen zu begehen."
+DT_Barks,Lenny_HeldLeaves_01,Line,Then I'm afraid I'm going to go sit in my car and think about my choices. Goodnight.,Dann setze ich mich jetzt wohl ins Auto und denke über meine Entscheidungen nach. Gute Nacht.
+DT_Barks,Lenny_TooExpensive_01,Line,{Price}? I could buy a used tire for that. Not a good one. But still.,{Price}? Dafür bekomme ich einen gebrauchten Reifen. Keinen guten. Aber trotzdem.
+DT_Barks,Lenny_Thanks_01,Line,Thank you. You're the most dependable person in my life. That's not a compliment to my life.,Danke. Auf niemanden in meinem Leben ist so viel Verlass wie auf Sie. Das ist kein Kompliment an mein Leben.
+DT_Barks,Lenny_Thanks_02,Line,Pleasure as always. Same knock next time.,Wie immer eine Freude. Nächstes Mal gleiches Klopfen.
+DT_Barks,Lenny_LightBag_01,Line,Small question. This bag feels light. Either that or my hands are getting stronger.,"Kleine Frage. Das Tütchen fühlt sich leicht an. Entweder das, oder meine Hände werden stärker."
+DT_Barks,Lenny_HeavyBag_01,Line,The bag was generous. I noticed. I'm telling everyone at the bus stop - Lenny,Das Tütchen war großzügig. Ich habe es gemerkt. Ich erzähle es allen an der Bushaltestelle - Lenny
+DT_Barks,Lenny_NoAnswer_01,Line,I knocked. Then I did the knock. Nothing. I'll try another day - Lenny,Ich habe geklopft. Dann habe ich das Klopfen gemacht. Nichts. Ich versuche es ein andermal - Lenny
+DT_Barks,Player_Inspect_StashJar_01,Line,"A little jar with masking tape on the lid. In marker: PLUMBER'S CHOICE. Whoever Plumber is, they left you a head start.","Ein kleines Glas mit Klebeband auf dem Deckel. Mit Filzstift: PLUMBER'S CHOICE. Wer Plumber auch ist, der Vorsprung geht auf ihn."
+DT_Barks,Player_Inspect_SeedPacket_01,Line,"Short Notice, says the packet. That's also how my last job ended.","Short Notice, steht auf der Packung. Kurzfristig war auch das Ende von meinem letzten Job."
+DT_Barks,Player_Inspect_Soil_01,Line,Somebody paid money for this dirt. There's a whole planet of it outside for free.,Jemand hat für diesen Dreck bezahlt. Draußen gibt es einen ganzen Planeten davon umsonst.
+DT_Barks,Player_Inspect_Pot_01,Line,A pot made of cloth. It's sturdier than it sounds. Most things here aren't.,"Ein Topf aus Stoff. Er ist stabiler, als er klingt. Das meiste hier ist es nicht."
+DT_Barks,Player_Inspect_Lamp_01,Line,"One lamp, pointed at one pot. That's the whole company.","Eine Lampe, auf einen Topf gerichtet. Das ist die ganze Firma."
+DT_Barks,Player_Inspect_WateringCan_01,Line,A watering can. The most legal thing in the apartment.,Eine Gießkanne. Das Legalste in der ganzen Wohnung.
+DT_Barks,Player_Inspect_Scissors_01,Line,Little scissors. Good for a long evening of very small decisions.,Eine kleine Schere. Gut für einen langen Abend voller sehr kleiner Entscheidungen.
+DT_Barks,Player_Inspect_SealedBag_01,Line,"It weighs less than my keys, and it's worth more than my coat.",Es wiegt weniger als meine Schlüssel und ist mehr wert als mein Mantel.
+DT_Barks,Player_Inspect_Scale_02,Line,It says POCKET SCALE on the side. Nobody has ever pocketed one for a good reason.,Auf der Seite steht TASCHENWAAGE. Aus gutem Grund hatte die noch nie jemand in der Tasche.
+DT_Barks,Narrator_NamePrompt_01,Line,"Name your product. It goes on every bag, and customers will ask for it by name.","Gib deiner Ware einen Namen. Er steht auf jedem Tütchen, und die Kundschaft fragt danach."
+DT_Barks,Narrator_NameRefused_01,Line,That name belongs to somebody else. Pick one that's yours.,Der Name gehört schon jemand anderem. Nimm einen eigenen.
+DT_Barks,Narrator_EvictedPlain_01,Line,EVICTED. Rent was due and the jar came up short. The Halcyon already has a new tenant.,"ZWANGSGERÄUMT. Die Miete war fällig, und im Glas war zu wenig. Im Halcyon wohnt schon wer anders."
+DT_Barks,Narrator_Summary_FirstDay_01,Line,"Day one. You own a plant, a lamp and a small amount of hope.","Tag eins. Du besitzt eine Pflanze, eine Lampe und eine kleine Menge Hoffnung."
+DT_Barks,Narrator_Summary_GoodDay_01,Line,Good day. The cash jar is heavier and the hallway is quieter than you deserve.,"Guter Tag. Das Geldglas ist schwerer, und der Flur ist ruhiger, als du es verdienst."
+DT_Barks,Narrator_Summary_GoodDay_02,Line,Money in. Nothing went wrong. Enjoy it while it lasts.,"Geld ist da. Nichts ging schief. Genieß es, solange es anhält."
+DT_Barks,Narrator_Summary_NoSales_01,Line,No sales. The plant grew. The rent didn't care.,Nichts verkauft. Die Pflanze ist gewachsen. Der Miete ist das egal.
+DT_Barks,Narrator_Summary_Shorted_01,Line,"You shorted a customer. They'll be back once, to tell you about it.","Du hast zu wenig ins Tütchen getan. Sie kommen noch einmal wieder, um dir davon zu erzählen."
+DT_Barks,Narrator_Summary_NothingPlanted_01,Line,"Day one. You own a lamp, a pot and a packet of seeds that are still seeds.","Tag eins. Du besitzt eine Lampe, einen Topf und eine Packung Samen, die immer noch Samen sind."
+DT_Barks,Narrator_Summary_Thirsty_01,Line,The soil's gone pale and the leaves are hanging. Somebody's thirsty.,"Die Erde ist blass geworden, und die Blätter hängen. Da hat jemand Durst."
+DT_Barks,Narrator_Summary_Soggy_01,Line,"The pot stayed soaked all day and the leaves are hanging. That's drowning, not thirst.","Der Topf stand den ganzen Tag unter Wasser, und die Blätter hängen. Das ist Ertrinken, kein Durst."
+DT_Barks,Narrator_Summary_Burned_01,Line,The top leaves are going crispy. The lamp's too close.,Die obersten Blätter werden knusprig. Die Lampe hängt zu nah.
+DT_Barks,Narrator_Summary_Stretching_01,Line,"Long, thin stems, reaching for a lamp that's too far away.","Lange, dünne Stängel, die sich nach einer zu weit entfernten Lampe strecken."
+DT_Barks,Narrator_Summary_PassedOut_01,Line,You fell asleep on the floor. The mattress was right there.,Du bist auf dem Boden eingeschlafen. Die Matratze war gleich daneben.
+typed in the widget,,,Hold your price,Preis halten
+typed in the widget,,,Meet in the middle,In der Mitte treffen
+typed in the widget,,,End of the day,Feierabend
+typed in the widget,,,Money,Geld
+typed in the widget,,,In,Rein
+typed in the widget,,,Out,Raus
+typed in the widget,,,In the jar,Im Glas
+typed in the widget,,,Product,Ware
+typed in the widget,,,Bags sold,Verkaufte Tütchen
+typed in the widget,,,Bags on the table,Tütchen auf dem Tisch
+typed in the widget,,,Buds on the tray,Blüten auf dem Tablett
+typed in the widget,,,Orders,Bestellungen
+typed in the widget,,,Customers lost,Verlorene Kundschaft
+typed in the widget,,,✓ Saved,✓ Gespeichert
+typed in the widget,,,Wake up,Aufwachen
+typed in the widget,,,Save and quit,Speichern und beenden
+typed in the widget,,,Start over,Neu anfangen
+typed in the widget,,,Quit to title,Zum Titelbildschirm
+typed in the widget,,,"Letters, numbers, spaces and - ' only","Nur Buchstaben, Zahlen, Leerzeichen und - '"
+typed in the widget,,,Suggest a name,Namen vorschlagen
+typed in the widget,,,Done,Fertig
+typed in the widget,,,Tab,Tab
+typed in the widget,,,Suggest,Vorschlagen
+typed in the widget,,,Enter,Enter
+typed in the widget,,,Put it back,Zurücklegen
+typed in the widget,,,Wheel,Mausrad
+typed in the widget,,,L stick,L-Stick
+typed in the widget,,,Scroll,Blättern
+typed in the widget,,,Paused,Pause
+typed in the widget,,,Resume,Weiterspielen
+typed in the widget,,,Settings,Einstellungen
+typed in the widget,,,Quit,Beenden
+typed in the widget,,,Your run is saved as you play.,Dein Spiel wird laufend gespeichert.
+typed in the widget,,,"With two players, the game keeps running.",Zu zweit läuft das Spiel weiter.
+typed in the widget,,,Controls,Steuerung
+typed in the widget,,,Move,Bewegen
+typed in the widget,,,Mouse,Maus
+typed in the widget,,,R stick,R-Stick
+typed in the widget,,,Look around,Umsehen
+typed in the widget,,,"Pick up, open, put down","Aufheben, öffnen, hinlegen"
+typed in the widget,,,LMB,LMT
+typed in the widget,,,Use what you hold,Gehaltenes benutzen
+typed in the widget,,,D-pad,Steuerkreuz
+typed in the widget,,,Raise or lower the lamp,Lampe höher oder tiefer hängen
+typed in the widget,,,Hold E,E halten
+typed in the widget,,,Hold X,X halten
+typed in the widget,,,"Sleep, on the mattress","Schlafen, auf der Matratze"
+typed in the widget,,,Menu,Menü
+typed in the widget,,,Pause,Pause
+typed in the widget,,,Order,Bestellung
+typed in the widget,,,Accept,Annehmen
+typed in the widget,,,Decline,Ablehnen
+typed in the widget,,,Texts,Nachrichten
+typed in the widget,,,Price,Preis
+typed in the widget,,,Back,Zurück
+typed in the widget,,,Other texts,Andere Nachrichten
+typed in the widget,,,Choose,Auswählen
+typed in the widget,,,Your price per gram,Dein Preis pro Gramm
+typed in the widget,,,A bag at this price,Ein Tütchen zu diesem Preis
+typed in the widget,,,You,Du
+typed in the widget,,,Street,Straße
+typed in the widget,,,Set price,Preis festlegen
+typed in the widget,,,Applies to the next knock,Gilt ab dem nächsten Klopfen
+typed in the widget,,,Making,In Arbeit
+typed in the widget,,,Orders to fill,Offene Bestellungen
+typed in the widget,,,Grab,Griff
+typed in the widget,,,Handful,Handvoll
+typed in the widget,,,Pinch,Prise
+typed in the widget,,,Crumb,Krümel
+typed in the widget,,,Add,Dazu
+typed in the widget,,,RMB,RMT
+typed in the widget,,,Take back,Zurücknehmen
+typed in the widget,,,Grab size,Griffgröße
+typed in the widget,,,Hold F,F halten
+typed in the widget,,,Hold A,A halten
+typed in the widget,,,Seal bag,Tütchen verschließen
+typed in the widget,,,Step away,Weggehen
+typed in the widget,,,Sound,Ton
+typed in the widget,,,Display,Anzeige
+typed in the widget,,,Captions,Untertitel
+typed in the widget,,,Switch tab,Reiter wechseln
+typed in the widget,,,Defaults,Standardwerte
+typed in the widget,,,Keep my run,Spielstand behalten
+typed in the widget,,,Suspected of everything. Convicted of nothing.,In allem verdächtig. In nichts verurteilt.
+typed in the widget,,,Continue,Fortsetzen
+typed in the widget,,,New run,Neues Spiel

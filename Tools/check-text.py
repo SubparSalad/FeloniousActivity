@@ -12,11 +12,16 @@ What it checks:
      A table with no struct yet has its columns listed in NO_STRUCT_YET instead, and
      a column with words in it that is on no list at all is a mistake.
   2. No text a player reads holds a character that breaks Unreal's fill-in step
-     (FText::Format): a backtick, or a | straight after a {Token} that isn't one
-     of Unreal's own forms such as {DaysSurvived}|plural(one=day,other=days).
+     (FText::Format): a backtick, a { or } that isn't around a token's name, or a |
+     straight after a {Token} that isn't one of Unreal's own forms such as
+     {DaysSurvived}|plural(one=day,other=days). A plural always has an "other".
   3. Each character's lines agree on whether "a quarter" gets a capital at the
      start of a sentence, by the capital letter rule in docs/translation.md. Kai
      writes in small letters and everyone else doesn't.
+  4. The game's fonts can draw every letter (Tools/fontkit.py): Inter, and the
+     typewriter or handwriting for the few lines that are drawn with those.
+  5. The German machine draft (docs/translation/) kept its {Tokens}. If the English
+     has changed since, that's only a note: nobody has to keep a draft up to date.
 
 Usage (works in fish and bash):
   python3 Tools/check-text.py           check
@@ -28,12 +33,17 @@ Only the Python standard library is used.
 
 import argparse
 import csv
+import importlib
 import re
 import sys
 from collections import defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "Tools"))
+import fontkit  # noqa: E402
+
+stretch_text = importlib.import_module("stretch-text")
 DATA = ROOT / "Data"
 STRUCT_FILES = [DATA / "row-structs.md", *sorted(ROOT.glob("Plugins/*/Source/**/Public/**/*.h")),
                 *sorted(ROOT.glob("Source/**/*.h"))]
@@ -101,6 +111,7 @@ TOKEN = re.compile(r"\{\w+\}")
 AMOUNT_START = re.compile(r"(?:^|[.!?]\s+)\{Amount\}")    # {Amount} starting a sentence
 SMALL_START = re.compile(r"(?:^|[.!?]\s+)[a-z]")          # a sentence starting with a small letter
 BAD_PIPE = re.compile(r"\}\|(?!(?:plural|ordinal|gender|hpp)\()")
+PLURAL = re.compile(r"\}\|(?:plural|ordinal)\(([^)]*)\)")
 
 problems = []
 
@@ -110,6 +121,50 @@ def row_structs():
     for path in STRUCT_FILES:
         for match in STRUCT.finditer(path.read_text(encoding="utf-8")):
             yield match.group(1), path.relative_to(ROOT), FIELD.findall(match.group(2))
+
+
+def check_text(where, text, fonts, letters):
+    """One piece of text: what would trip Unreal's fill-in step, and letters its fonts can't draw."""
+    if "`" in text:
+        problems.append(f"{where}: has a backtick (`). Unreal reads it as a command. Use '.")
+    if BAD_PIPE.search(text):
+        problems.append(f"{where}: has a | straight after a {{Token}}. Unreal reads that as a command, such as "
+                        "{DaysSurvived}|plural(one=day,other=days).")
+    if re.search(r"[{}]", TOKEN.sub("", text)):
+        problems.append(f"{where}: has a {{ or }} that isn't around a token's name, such as {{Amount}}. Unreal can't fill it in.")
+    for forms in PLURAL.findall(text):
+        if not re.search(r"(?:^|,)\s*other\s*=", forms):
+            problems.append(f"{where}: |plural({forms}) has no other=, the form for every number that has no form of its own.")
+    for font in fonts:
+        missing = "".join(dict.fromkeys(letter for letter in text + text.upper() if ord(letter) not in letters[font] and letter != "\n"))
+        if missing:
+            problems.append(f"{where}: {font} can't draw {' '.join(missing)}. Use another letter, or give the font one to fall back on "
+                            "(docs/translation.md, Letters the fonts don't have).")
+
+
+def fonts_for(table, row):
+    """The fonts a piece of text is drawn with. Every text can be drawn with Inter: it's also what the others fall back on."""
+    fonts = ["Inter-Regular.ttf", "Inter-Bold.ttf", "Inter-Italic.ttf"]
+    if table.endswith("DT_PackageSizes.csv") or (row.get("Speaker"), row.get("Channel")) == ("Player", "Note"):
+        fonts.append("CaveatBrush-Regular.ttf")         # the bag's label, and what Ash writes
+    if row.get("Speaker") == "Pruitt" and row.get("Channel") in ("Text", "Note"):
+        fonts += ["JetBrainsMono-Regular.ttf", "JetBrainsMono-Bold.ttf"]
+    return fonts
+
+
+def check_draft(english, letters):
+    """The German machine draft. Gives how many of its lines are older than the English."""
+    old = 0
+    for row in stretch_text.read_german():
+        german = row[stretch_text.GERMAN_COLUMN]
+        where = f"{stretch_text.GERMAN.relative_to(ROOT).as_posix()}, {row['Row'] or row['English']}"
+        now, fonts = english.get((row["Table"], row["Row"], row["Column"]), (None, ["Inter-Regular.ttf"]))
+        if row["Table"] != stretch_text.TYPED and now != row["English"]:
+            old += 1
+        elif stretch_text.tokens(german) != stretch_text.tokens(row["English"]):
+            problems.append(f"{where}: the German has other {{Tokens}} than the English.")
+        check_text(where, german, fonts, letters)
+    return old
 
 
 def takes_capital(line):
@@ -159,8 +214,10 @@ def main():
     if structs < 10:
         problems.append(f"Only {structs} row structs were found, so this check isn't seeing the C++ files.")
 
+    letters, wrong = fontkit.load()
+    problems.extend(wrong)
     words = defaultdict(lambda: defaultdict(int))
-    cells = 0
+    cells, english = 0, {}
     styles = defaultdict(lambda: {True: [], False: []})
     for path in sorted(DATA.rglob("*.csv")):
         table = path.relative_to(DATA).as_posix()
@@ -176,11 +233,9 @@ def main():
                         continue
                     cells += 1
                     words[table][row.get("Version") or row.get("Release") or "any"] += len(text.split())
-                    if "`" in text:
-                        problems.append(f"Data/{table}, row {key}, {column}: has a backtick (`). Unreal reads it as a command. Use '.")
-                    if BAD_PIPE.search(text):
-                        problems.append(f"Data/{table}, row {key}, {column}: has a | straight after a {{Token}}. Unreal reads that as a "
-                                        "command, such as {DaysSurvived}|plural(one=day,other=days).")
+                    fonts = fonts_for(table, row)
+                    check_text(f"Data/{table}, row {key}, {column}", text, fonts, letters)
+                    english[Path(table).stem, key, column] = text, fonts
                     if table.startswith("Story/") and column == "Line" and AMOUNT_START.search(text):
                         styles[row.get("Speaker")][takes_capital(text)].append(key)
 
@@ -192,6 +247,7 @@ def main():
                                 f"\"{'A quarter' if odd else 'a quarter'}\", unlike {speaker}'s other lines. Start its sentences "
                                 f"with {'capitals' if usual else 'small letters'}, as {speaker} does elsewhere.")
 
+    old = check_draft(english, letters)
     if options.count:
         for table, by_version in sorted(words.items(), key=lambda item: -sum(item[1].values())):
             split = ", ".join(f"{'v' if v.isdigit() else ''}{v}: {n}" for v, n in sorted(by_version.items()))
@@ -203,7 +259,8 @@ def main():
             print(f"  ✗ {line}")
         print(f"\nFound {len(problems)} problem(s) that would break translation. docs/translation.md says why.")
         return 1
-    print(f"  ✓ Translation: {structs} row structs and {cells:,} pieces of text checked, all ready to translate.")
+    print(f"  ✓ Translation: {structs} row structs and {cells:,} pieces of text checked, all ready to translate."
+          + (f" {old} line(s) of the German draft are older than the English, which is fine." if old else ""))
     return 0
 
 

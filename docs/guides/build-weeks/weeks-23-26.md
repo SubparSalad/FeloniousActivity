@@ -67,7 +67,7 @@ The settings are rows in a table, so you build one row widget, not 21 rows.
    - **Text size: Largest**, then open every screen. Nothing is cut off and nothing overlaps.
    - **Press on and off**: water the plant, seal a bag and go to sleep without holding a button.
    - Two players: changing a setting in one window leaves the other alone.
-5. Now that every menu exists, run [the ten-minute translation check](../../translation.md#week-14-a-ten-minute-check-that-everything-has-a-key) again.
+5. Now that every menu exists, run [the ten-minute translation check](../../translation.md#week-14-a-ten-minute-check-that-everything-has-a-key) again, and once [play the game stretched](../../translation.md#week-23-play-it-stretched), in made-up text as long as another language gets.
 
 **If it doesn't work:**
 

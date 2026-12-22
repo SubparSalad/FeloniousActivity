@@ -16,9 +16,9 @@ The `Kind` column of `DT_ScreenText` says where a row goes.
 | Kind | Example | Where it shows | When |
 | --- | --- | --- | --- |
 | `Verb` | `Pick up phone` | The look-at prompt, `Hint` in [`WBP_InteractPrompt`](../guides/demo-screens/room-hud.md#part-1-wbp_interactprompt) | You look at something you can use |
-| `Reason` | `Needs soil first` | The same prompt, `ReasonText`, greyed. [Three other places](#reasons-away-from-the-prompt) at the scale and on the phone | The key would do nothing |
-| `Hint` | `Hold to pour, let go to stop` | The prompt's second line, `FirstUse` | Until that player has done it once |
-| `Screen` | `Around {Time}` | One screen, named by the start of the row's name: `Order_`, `Scale_`, `Title_` | Code picks the row, or fills in its `{words}` |
+| `Reason` | `Needs soil first` | The same prompt, `ReasonText`, greyed, on a line of its own under the verb. [Three other places](#reasons-away-from-the-prompt) at the scale and on the phone | The key would do nothing |
+| `Hint` | `Hold to pour, let go to stop` | The panel under the prompt, `FirstUse` | Until that player has done it once |
+| `Screen` | `Around {Time}` | One screen, named by the start of the row's name: `Order_`, `Scale_`, `Title_`, `Save_`. `Weight_Grams` is for every weight on any screen | Code picks the row, or fills in its `{words}` |
 | `Tip` | `Forgot a key? The pause menu has a card for that.` | [The loading screen](#part-3-optional-a-line-while-the-studio-loads) | The studio loads |
 
 **Hints for a gamepad.** A hint that names a key has a second row ending in `_Pad`. The game shows that one when the last thing touched was a gamepad. `Hint_Pour_Press` takes the place of `Hint_Pour` when **Hold to use** is set to **Press on and off**. With that setting `Hint_HoldKey` never shows, because the prompt itself changes to `Again to sleep`.
@@ -71,14 +71,17 @@ The rows marked 6 wait for version six's screens. By the start of their names:
 
 Measured with Inter at **Text size: Largest**, in the boxes the [demo screens](../guides/demo-screens/README.md) give, at 1920 × 1080 and at a Steam Deck's 1280 × 800. That was in a web browser, not in Unreal, so check it once more in the game.
 
+Every one of these boxes wraps, so a longer row never runs off the screen: it takes another line. That's what lets [another language](../translation.md#the-stretched-text-test) fit. These are the lengths up to which **English** stays short enough to read at a glance.
+
 | Kind | Longest | What it was measured against |
 | --- | --- | --- |
-| `Verb` | 24 characters | The prompt runs from beside the dot to the edge of the screen: 836 pixels on a Steam Deck. The widest, `Hand over` with `Less than they asked for`, takes 792 |
-| `Reason` | 24 characters, and 33 together with its verb | The same row |
-| `Hint` | 40 characters | The same width. The widest takes 722 |
+| `Verb` | 24 characters | One line, 464 pixels. The widest, `Pick up watering can`, takes 380 |
+| `Reason` | 40 characters | One line, 736 pixels. The widest, `Less than they asked for`, takes 444 |
+| `Hint` | 40 characters | One line, 736 pixels. The widest takes 690 |
 | Item line | 120 characters | Three lines of a caption. All the new ones take two |
 | `Tip` | 110 characters | Two lines |
-| `Screen` | No limit | Its boxes wrap. The day and time on the phone still fit on one line |
+| `Save_` rows | 90 characters | Five lines on the title screen and the pause menu |
+| Other `Screen` rows | No limit | Their boxes wrap. The day and time on the phone still fit on one line |
 
 ## Putting it in Unreal
 
@@ -90,7 +93,7 @@ Until week 11 you type each verb and reason into a Blueprint yourself, and that'
 
 1. Paste this before the [week's prompt](../guides/build-weeks/weeks-10-13.md#weeks-11-and-12-the-scale-and-the-bags):
 
-   > Add the row struct for DT_ScreenText from Data/row-structs.md. Then make a Blueprint node called Screen Text that takes a row name and gives back that row's Text, with a second version that also fills in {words} with Format Text. If the row is missing, print the name in red and give back the name, so I notice. It only reads, so it works on every PC. From now on take every verb, greyed reason and line that a screen fills in from this table, as docs/ui/screen-text.md says, and never write one in code. Then tell me which Get Use Prompt functions I typed words into in weeks 2 to 9, and which row each word is.
+   > Add the row struct for DT_ScreenText from Data/row-structs.md. Then make a Blueprint node called Screen Text that takes a row name and gives back that row's Text, with a second version that also fills in {words} with Format Text. A filled-in value that starts the row always gets a capital, unless a player typed it (docs/translation.md). If the row is missing, print the name in red and give back the name, so I notice. It only reads, so it works on every PC. From now on take every verb, greyed reason and line that a screen fills in from this table, as docs/ui/screen-text.md says, and never write one in code. Then tell me which Get Use Prompt functions I typed words into in weeks 2 to 9, and which row each word is.
 
 2. When Claude is done, close the editor, run `bash Tools/build-editor.sh`, and open it again with `bash Tools/open-editor.sh`.
 3. In the Content Drawer, open `Content/FeloniousActivity/Data`. Click **Import**, pick `Data/UI/DT_ScreenText.csv`, and choose **DataTable** and the row type `ScreenTextRow`. **Apply**, then **Save All**.
@@ -104,12 +107,12 @@ Until week 11 you type each verb and reason into a Blueprint yourself, and that'
 
 | Week | Rows |
 | --- | --- |
-| 11 and 12, the scale | `Verb_UseScale`, `Verb_PickUpStashJar`, `Verb_PickUpBag`, the scale's reasons, `Scale_BagsMade` |
-| 13, the name | `Name_Empty` |
+| 11 and 12, the scale | `Verb_UseScale`, `Verb_PickUpStashJar`, `Verb_PickUpBag`, the scale's reasons, `Scale_BagsMade`, `Weight_Grams` |
+| 13, the name | `Name_Empty`, `Name_Count` |
 | 14, the phone | `Phone_`, `Order_`, `Clock_`, `Day_`, `DayShort_`, `Scale_OrderLine`, `Scale_NoOrders`, `Reason_NothingToSell`, `Reason_InUse` |
 | 15 to 17, the door and the price | `Verb_HandOver`, `Verb_SendAway`, `Reason_NeedsBag`, `Reason_LessThanAsked`, `Door_`, `Price_` |
-| 18, the cash jar | `Verb_CountJar` |
-| 20 and 21, the end of the day | `Verb_Sleep`, `Verb_SleepEarly`, `Sleep_Waiting`, `Summary_RentDue`, `Title_`, and part 2 below |
+| 18, the cash jar | `Verb_CountJar`, `Jar_Count` |
+| 20 and 21, the end of the day | `Verb_Sleep`, `Verb_SleepEarly`, `Sleep_Waiting`, `Summary_`, `Title_`, `Save_`, and part 2 below |
 | 23, the settings | `Settings_`, and the `Verb_AgainTo` rows |
 
 ### Part 2: hints and item lines, weeks 20 and 21

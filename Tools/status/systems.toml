@@ -597,9 +597,10 @@ next = "Part 1 of the checklist is free and can be done now"
 name = "Other languages"
 about = "Every line is stored so it can be translated later."
 stage = "4"
-design = ["docs/translation.md"]
+design = ["docs/translation.md", "docs/translation"]
+tests = ["Tools/tests/test_stretch_text.py", "Tools/tests/test_draw_screens.py", "Tools/tests/test_check_text.py"]
 coming = ["content"]
-next = "Translating waits until the lines stop changing"
+next = "Play the game with stretched text in week 23. Translating waits until the lines stop changing"
 
 # ------------------------------------------------------- After launch
 

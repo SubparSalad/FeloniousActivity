@@ -33,7 +33,7 @@ In `UI/`, [make a widget](widget-editor-basics.md#make-a-widget) with the parent
 | 8 | WBP_Button | `Left` | `Resume` ★ | **Padding** Bottom 16<br>**Label** `Resume` |
 | 9 | WBP_Button | `Left` | `Settings` ★<br>*works from week 23* | **Padding** Bottom 16<br>**Label** `Settings`<br>**Visibility** Collapsed |
 | 10 | WBP_Button | `Left` | `QuitToTitle` ★ | **Padding** Bottom 28<br>**Label** `Quit`<br>Becomes `Quit to title` in weeks 20 and 21 |
-| 11 | WBP_Text | `Left` | `SavedLine`<br>*from week 20* | **Line** `Your run is saved as you play.`<br>**Role** Small<br>**Color** Quiet<br>tick **Wrap**<br>**Visibility** Collapsed |
+| 11 | WBP_Text | `Left` | `SavedLine` ★<br>*from week 20* | **Line** `Your run is saved as you play.`<br>**Role** Small<br>**Color** Quiet<br>tick **Wrap**<br>**Visibility** Collapsed |
 | 12 | WBP_Text | `Left` | `StillRunning` ★ | **Padding** Top 12<br>**Line** `With two players, the game keeps running.`<br>**Role** Small<br>**Color** Quiet<br>tick **Wrap**<br>**Visibility** Collapsed<br>Claude's code shows it when someone else is playing too |
 | 13 | WBP_Text | `Left` | `SaveTrouble` ★<br>*from week 20* | **Padding** Top 12<br>**Line** `The save has a problem.`<br>**Color** Bad<br>tick **Wrap**<br>**Visibility** Collapsed |
 | 14 | Border | `Root` | `ControlsCard` | **Anchors** top right<br>**Alignment** X 1, Y 0<br>**Position** X -160, Y 120<br>tick **Size To Content**<br>rounded box: color `#17191d`, corners 16, outline `#2a2e35` width 2<br>content **Padding** Left 40, Top 32, Right 40, Bottom 20 |
@@ -51,7 +51,7 @@ In `UI/`, [make a widget](widget-editor-basics.md#make-a-widget) with the parent
 
 **Both sides are cards** because the room still shows through the dark behind them, and in front of the window small gray words would be lost ([why](../../visual-style.md#panels-over-the-room)).
 
-**Some pieces wait for later.** `Settings` and `SavedLine` are built now and stay Collapsed. When their week comes, click them and set **Visibility** to **Visible**. `StillRunning` and `SaveTrouble` stay Collapsed for good: Claude's code shows them when they have something to say. In weeks 20 and 21 it fills `SaveTrouble` from [the save's own report](../build-weeks/weeks-19-22.md#weeks-20-and-21-end-the-day-summary-sleep-and-save).
+**Some pieces wait for later.** `Settings` and `SavedLine` are built now and stay Collapsed. When their week comes, click them and set **Visibility** to **Visible**. `StillRunning` and `SaveTrouble` stay Collapsed for good: Claude's code shows them when they have something to say. In weeks 20 and 21 it fills `SaveTrouble` from [the save's own report](../build-weeks/weeks-19-22.md#weeks-20-and-21-end-the-day-summary-sleep-and-save), and hides `SavedLine` while there is trouble: "your run is saved" would be a lie then.
 
 **Compile**, **Save**. Tell Claude: *"WBP_PauseMenu is laid out. Point IA_Pause at it."*
 
