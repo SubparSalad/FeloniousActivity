@@ -35,6 +35,24 @@ class RivalCrews(StoryWorkshop):
         self.drop(self.SCENES, "Scene", "Rory_Found")
         self.assert_says("never tells a player who found everything there was to find in the demo", "who R. was")
 
+    def test_somebody_who_cannot_make_up_their_mind_still_meets_her(self):
+        for way in ("Quiet", "Deal", "Trouble"):        # counted in a row, the days start over with every change of mind
+            self.set_cell(self.SCENES, f"Billie_{way}_01", "StartsOn", f"Rival.Now.{way}")
+        self.assert_says("never tells a player who changes their mind every", "Billie, in person")
+
+    def test_a_player_who_has_moved_gets_the_sign_too(self):
+        self.drop(self.SCENES, "Scene", "Osei_WrongDoor")
+        self.assert_says("Row Osei_Shirts_01, column OnlyIf", "nothing on Rival.Sign.LandlordWord has Rival.Home.Elsewhere",
+                         "for whom the player has moved out of 4B", "gets nothing at that moment")
+
+    def test_a_player_who_has_moved_finds_out_who_writes(self):
+        self.set_cell(self.SCENES, "Ask_ByMail_01", "OnlyIf", "Rival.Home.Halcyon")
+        self.assert_says("column OnlyIf", "nothing on Story.Card.Read has Rival.Home.Elsewhere")
+
+    def test_a_count_of_days_in_all_plays_once(self):
+        self.change_scene("Pearl_Quiet", bOnce="False")
+        self.assert_says("Row Pearl_Quiet_01, column bOnce", "is due every day from then on")
+
     def test_no_way_of_playing_it_gets_the_thin_one(self):
         for scene in ("Pearl_Hotel", "Plumber_Fifteen", "Plumber_Graduated", "Rory_Window"):
             self.change_scene(scene, Standing="Trouble")
@@ -72,7 +90,7 @@ class RivalCrews(StoryWorkshop):
         self.set_cell(self.SCENES, "Deal_ThreeDays_04", "Event", "Rival.Answer.Maybe")
         self.assert_says("nobody listens for Rival.Answer.Maybe", "sends no Rival.Answer.LetItEnd")
 
-    def test_the_cards_stop_when_they_move(self):
+    def test_the_crew_never_writes_about_its_own_move(self):
         self.set_cell(self.SCENES, "Easier_Watching_01", "StartsOn", "Rival.Sign.SpreadWord")
         self.change_scene("Easier_Watching", Standing="Trouble")
         self.assert_says("Row Easier_Watching_01, column StartsOn", "has the crew writing about their own move")
@@ -118,7 +136,7 @@ class ADayAtATime(unittest.TestCase):
         rows = defaultdict(list)
         for name, cells in scenes:
             rows[name].append({"Scene": name, "Release": rival.STAGE, "StartsOn": "", "DaysLater": "0", "Place": "None", "Standing": "Any",
-                               "OnlyIf": "", "Unless": "", "bOnce": "True", "Event": "", **cells})
+                               "OnlyIf": "", "Unless": "", "bOnce": "True", "Event": "", "Speaker": "", **cells})
         told = rival.Telling(rows, {name: {row["Event"] for row in scene} - {""} for name, scene in rows.items()})
         told.way = way
         return told
@@ -154,6 +172,35 @@ class ADayAtATime(unittest.TestCase):
             told.next_day()
         self.assertEqual(self.names(told), ["Late"])
 
+    def test_days_in_all_only_wait_while_things_stand_differently(self):
+        told = self.telling(("Late", {"StartsOn": "Rival.InAll.Quiet", "DaysLater": "3", "Standing": "Quiet"}))
+        told.turn("Quiet")
+        for way in ("Trouble", "Quiet"):
+            for day in range(2):
+                told.next_day()
+            self.assertEqual(self.names(told), [])
+            told.turn(way)
+        told.next_day()
+        self.assertEqual(told.log, [(5, "Late")])
+
+    def test_a_conversation_that_counts_days_in_all_comes_round_again(self):
+        told = self.telling(("Chair", {"StartsOn": "Rival.InAll.Quiet", "DaysLater": "1", "Standing": "Quiet", "Place": "DryCleaner"}))
+        told.turn("Quiet")
+        told.next_day(out=False)
+        told.turn("Trouble")
+        told.next_day()
+        self.assertEqual(self.names(told), [])
+        told.turn("Quiet")
+        told.next_day()
+        self.assertEqual(self.names(told), ["Chair"])
+
+    def test_the_boss_goes_before_whoever_has_waited_longer(self):
+        told = self.telling(("Stop", {"StartsOn": "Knock", "Place": "BusStop"}), ("Step", {"StartsOn": "Knock", "Place": "DryCleaner", "Speaker": rival.BOSS}))
+        told.happens("Knock")
+        told.next_day()
+        told.next_day()
+        self.assertEqual(self.names(told), ["Step", "Stop"])
+
     def test_a_conversation_nobody_came_for_gives_the_next_one_its_turn(self):
         told = self.telling(("Signed", {"StartsOn": "Story.Met", "DaysLater": "2", "Standing": "Deal", "Place": "DryCleaner"}),
                             ("Angry", {"StartsOn": "Story.Met", "DaysLater": "2", "Standing": "Trouble"}), way="Deal")
@@ -163,6 +210,14 @@ class ADayAtATime(unittest.TestCase):
         self.assertEqual(self.names(told), [])
         told.turn("Trouble")
         self.assertEqual(self.names(told), ["Angry"])
+
+    def test_somebody_they_have_met_by_now_gets_the_other_opening(self):
+        told = self.telling(("Hello", {"StartsOn": "Knock", "Place": "DryCleaner", "Unless": "Story.Met"}),
+                            ("Again", {"StartsOn": "Knock", "Place": "DryCleaner", "OnlyIf": "Story.Met"}))
+        told.happens("Knock")
+        told.flags.add("Story.Met")
+        told.next_day()
+        self.assertEqual(self.names(told), ["Again"])
 
     def test_the_page_names_every_way(self):
         page = (story.ROOT / "docs/story/rival-script.md").read_text(encoding="utf-8")

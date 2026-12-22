@@ -24,7 +24,8 @@ CAST, SCENES, LINES = check_data.RIVAL_CAST, check_data.RIVAL_SCENES, check_data
 PEOPLE, STORY, CAUGHT_SCENES, CAUGHT_CAST = "Story/DT_Characters.csv", "Story/DT_StoryScenes.csv", check_data.CAUGHT_SCENES, check_data.CAUGHT_CAST
 CREWS, MOVES, DEALS = "Rivals/DT_RivalCrews.csv", "Rivals/DT_RivalMoves.csv", "Rivals/DT_RivalDeals.csv"
 PLACES, CUSTOMERS, CONTACTS = "World/DT_Places.csv", "Economy/DT_Customers.csv", check_data.PHONE_CONTACTS
-READS = (CAST, SCENES, LINES, CREWS, MOVES, DEALS, PLACES, CONTACTS)
+ITEMS, PHONE_LINES = check_data.PHONE_ITEMS, check_data.PHONE_LINES
+READS = (CAST, SCENES, LINES, CREWS, MOVES, DEALS, PLACES, CONTACTS, ITEMS, PHONE_LINES)
 RULES = Path("Plugins/FeloniousSim/Source/FeloniousSim/Public/Rivals/RivalModel.h")     # the names of the events the rules really send
 STAGE = "Stage3"
 SAME = ("Release", "bOnce", "Place", "Standing")     # what every row of one scene has in common
@@ -38,7 +39,9 @@ WAYS = {
 }
 OPEN = {"Quiet", "Deal", "Trouble"}
 STANDINGS = {**{way: {way} for way in WAYS}, "Open": OPEN, "Any": set(WAYS)}
-NOW = "Rival.Now."
+NOW = "Rival.Now."             # days in a row that things have stood this way
+IN_ALL = "Rival.InAll."       # days in all
+COUNTS = (NOW, IN_ALL)
 
 # The moments the rules send: the event or call it comes from, when, and how things can stand at that moment.
 # A moment that ends in "." goes on with a row of DT_RivalMoves.
@@ -70,11 +73,12 @@ MOMENTS = {
 CALLS = {"SignDeal", "AskForSitDown"}       # functions, not events: the moment is what they answer
 MOVE_MOMENTS = {"Rival.Sign.": ("Rival", "Both"), "Rival.Move.": ("Rival", "Both"), "Rival.Traced.": ("Player", "Both")}
 # What OnlyIf and Unless can ask besides a flag the dialogue has set.
-ASKS = {"Rival.Home.Halcyon": "the player still lives in 4B"}
+# The homes: it's always exactly one of them.
+HALCYON, ELSEWHERE = "Rival.Home.Halcyon", "Rival.Home.Elsewhere"
+ASKS = {HALCYON: "the player still lives in 4B", ELSEWHERE: "the player has moved out of 4B, to the house on Calder Street or anywhere after it"}
 # What the dialogue tells the rules. The game acts on these.
 ANSWERS = {
     "Rival.Answer.Sign": "the player said yes to the deal: call `SignDeal`. With friends online, get the second player's yes first",
-    "Rival.Answer.Small": "the player would sooner stay small: call `TakeNewCustomers` with no",
     "Rival.Answer.LetItEnd": "the player doesn't want the deal renewed: call `RenewDeal` with no",
 }
 # What every player finds out, whichever way they play it, and however often they change their mind.
@@ -89,14 +93,23 @@ SECRETS = {
 GONE_SECRETS = ("Story.Fifteen.Heard", "Story.Jacket.Offered")     # and what they still find out if the crew folds before the rest
 # What the demo's story may have left the player knowing, and these scenes ask about.
 FROM_THE_DEMO = ("Story.Secret.Found", "Story.Rival.NoteRead", "Story.Doreen.Cold")
-FOUND_BY = 60           # days: twelve weeks, less the three before the first notice
+# Everybody starts quiet. In plays of the real rules a player who grows gets the first notice 19 to 28 days after the crew learns their name, and the offer
+# comes two days after that. So this is what each way of playing it looks like: from which day things stand how.
+FIRST_NOTICE, FIRST_OFFER = 21, 2
+PLAYED = {
+    "Quiet": ((0, "Quiet"),),
+    "Deal": ((0, "Quiet"), (FIRST_NOTICE, "Trouble"), (FIRST_NOTICE + FIRST_OFFER, "Deal")),
+    "Trouble": ((0, "Quiet"), (FIRST_NOTICE, "Trouble")),
+}
+FOUND_BY = 84           # days: twelve weeks from the day they learn the player's name
+FOUND_BY_ANYBODY = 126  # and eighteen for somebody who can't make up their mind
 BALANCE = 0.75          # each way hears at least this share of what the fullest way does
 # Moments that come more than once. Something is said every time.
 AGAIN = ("Rival.Step.Notice", "Rival.StepDown.Notice", "Rival.StepDown.Watching", "Rival.Deal.Offered", "Rival.Deal.Signed", "Rival.Deal.NeedsTwo",
          "Rival.Deal.Line", "Rival.Deal.BrokenByYou", "Rival.Deal.BrokenByThem", "Rival.Deal.Ended", "Rival.Traced.SpreadWord", "Rival.Traced.LeanOnRegular",
          "Rival.SitDown.Done", "Rival.SitDown.TooSoon", "Rival.SitDown.NotNow", "Rival.Story.OverAboutYou", "Rival.Story.OverAboutThem")
 SILENT = {("Rival.Step.Notice", "Deal"), ("Rival.StepDown.Notice", "Deal"), ("Rival.StepDown.Watching", "Deal")}      # a deal says it all
-QUIET_MOMENTS = ("Rival.Sign.", "Rival.Move.")      # the crew never writes about a move: the cards stop, and the player works it out
+QUIET_MOMENTS = ("Rival.Sign.", "Rival.Move.")      # the crew never writes about its own move: the player notices the sign, and works out the rest
 WRITTEN = ("Text", "Note", "Call", "Voicemail")
 BOSS = "Billie"
 # Single lines the game asks for by name.
@@ -196,13 +209,16 @@ def check_moments(by_scene) -> bool:
         what, move = moment(starts)
         if not starts:
             problem(f"{where}, StartsOn", "is empty, so this scene never plays")
-        elif starts.startswith(NOW):
-            if starts[len(NOW):] not in OPEN:
-                problem(f"{where}, StartsOn", f"{starts} isn't a way things can stand. {check_data.pick(starts[len(NOW):], sorted(OPEN))}")
-            elif standing != starts[len(NOW):]:
-                problem(f"{where}, Standing", f"is {standing}, and a scene that counts days of {starts[len(NOW):]} needs {starts[len(NOW):]}.")
+        elif starts.startswith(COUNTS):
+            way = starts.rsplit(".", 1)[1]
+            if way not in OPEN:
+                problem(f"{where}, StartsOn", f"{starts} isn't a way things can stand. {check_data.pick(way, sorted(OPEN))}")
+            elif standing != way:
+                problem(f"{where}, Standing", f"is {standing}, and a scene that counts days of {way} needs {way}.")
             elif first["DaysLater"] == "0":
                 problem(f"{where}, DaysLater", "is 0, so this plays the moment things change. Start it on the event that changed them.")
+            elif starts.startswith(IN_ALL) and first["bOnce"] != "True":
+                problem(f"{where}, bOnce", "is False, and a scene that counts days in all is due every day from then on. Put True")
         elif what:
             source, when, possible = what
             if not possible & STANDINGS[standing]:
@@ -223,20 +239,30 @@ def check_moments(by_scene) -> bool:
                 problem(f"{where}, {field}", f"{tag} is a moment, not something that stays true. Use Standing, or a flag the dialogue sets")
         for row in rows:
             tag = row["Event"]
-            if tag and (moment(tag)[0] or tag.startswith(NOW)):
+            if tag and (moment(tag)[0] or tag.startswith(COUNTS)):
                 problem(f"{row['_where']}, Event", f"{tag} comes from the rules, so the dialogue can't send it")
             elif tag.startswith("Rival.") and tag not in ANSWERS:
                 problem(f"{row['_where']}, Event", f"nobody listens for {tag}. Add it to ANSWERS in Tools/rival_story.py and say what it means")
             if row is not first and (row["DaysLater"] != "0" or row["Unless"]):
                 problem(row["_where"], "DaysLater and Unless belong on the scene's first row only. Put 0, and leave Unless empty.")
             if row["Speaker"] == BOSS and row["Channel"] in WRITTEN and starts.startswith(QUIET_MOMENTS):
-                problem(f"{row['_where']}, StartsOn", "has the crew writing about their own move. The cards stop when they move: that's how the player knows.")
+                problem(f"{row['_where']}, StartsOn", "has the crew writing about their own move. They never do: the player notices the sign, or somebody says something.")
         talks = first["Channel"] == "Talk"
-        chained = starts in sends or first["OnlyIf"] == "Rival.Home.Halcyon"       # it goes on from another talk, or it's on the Halcyon's own stairs
+        chained = starts in sends or first["OnlyIf"] == HALCYON       # it goes on from another talk, or it's on the Halcyon's own stairs
         if talks and first["Place"] == "None" and not chained:
             problem(f"{where}, Place", "is None. Two people have to be standing somewhere: a row of DT_Places")
         elif not talks and first["Place"] != "None":
             problem(f"{where}, Place", f"is {first['Place']}, and only a Talk happens at a place. Put None")
+    # What only happens in one home has a twin for the other: a sign, most of all.
+    homes = defaultdict(dict)
+    for scene, rows in by_scene.items():
+        if rows[0]["OnlyIf"] in ASKS:
+            homes[rows[0]["StartsOn"]].setdefault(rows[0]["OnlyIf"], rows[0])
+    for starts, found in homes.items():
+        for tag in ASKS:
+            if tag not in found:
+                first = next(iter(found.values()))
+                problem(f"{first['_where']}, OnlyIf", f"is {first['OnlyIf']}, and nothing on {starts} has {tag}, so a player for whom {ASKS[tag]} gets nothing at that moment")
     for tag in ANSWERS:
         if tag not in sends:
             problem(f"Data/{SCENES}", f"sends no {tag}, and the game listens for it")
@@ -255,6 +281,7 @@ class Telling:
         self.waiting: list[tuple[int, str]] = []       # the day it's due, and the scene
         self.places: list[str] = []                    # conversations waiting at a place for the player to come by
         self.way, self.day = "", 0
+        self.in_all: Counter[str] = Counter()          # days in all that things have stood each way
 
     def can(self, name: str) -> bool:
         first = self.scenes[name][0]
@@ -281,15 +308,23 @@ class Telling:
             self.flags.add(tag)
             self.happens(tag)
 
+    def look_again(self, dropped) -> None:
+        """The player never came by, and now it doesn't fit any more: whoever else starts on the same event and day gets their turn."""
+        for first in dropped:
+            if not first["StartsOn"].startswith(COUNTS):       # those come round by themselves
+                self.due([name for name, rows in self.scenes.items() if (rows[0]["StartsOn"], rows[0]["DaysLater"]) == (first["StartsOn"], first["DaysLater"])])
+
+    def leave(self) -> None:
+        """Nobody goes on waiting for a conversation that doesn't fit any more."""
+        dropped = [self.scenes[name][0] for name in self.places if not self.can(name)]
+        self.places = [name for name in self.places if self.can(name)]
+        self.look_again(dropped)
+
     def turn(self, way: str) -> None:
         """Things stand differently from today."""
         self.waiting = [(due, name) for due, name in self.waiting if not self.scenes[name][0]["StartsOn"].startswith(NOW)]
         first_time, self.way = not self.way, way
-        gone = [self.scenes[name][0] for name in self.places if way not in STANDINGS[self.scenes[name][0]["Standing"]]]
-        self.places = [name for name in self.places if self.scenes[name][0] not in gone]
-        for first in gone:          # the player never came by, so whoever else starts there and then gets their turn
-            self.due([name for name, rows in self.scenes.items() if not first["StartsOn"].startswith(NOW)
-                      and (rows[0]["StartsOn"], rows[0]["DaysLater"]) == (first["StartsOn"], first["DaysLater"])])
+        self.leave()
         if first_time:
             self.happens("Rival.Step.Watching")
         for tag in {"Trouble": ("Rival.Step.Notice", "Rival.Deal.Offered"), "Deal": ("Rival.Deal.Signed",), "Gone": ("Rival.Crew.Folded",)}.get(way, ()):
@@ -297,14 +332,17 @@ class Telling:
         self.happens(NOW + way)
 
     def next_day(self, out: bool = True) -> None:
-        """A day passes. `out`: the player goes by the bus stop and the shop, and one conversation there plays."""
+        """A day passes. `out`: the player goes by the bus stop and the shop, and one conversation there plays: the boss first, then whoever has waited longest."""
         self.day += 1
+        self.in_all[self.way] += 1
         due = [name for day, name in self.waiting if day <= self.day]
         self.waiting = [(day, name) for day, name in self.waiting if day > self.day]
-        self.due(due)
-        self.places = [name for name in self.places if self.can(name)]
+        self.due(due + [name for name, rows in self.scenes.items() if rows[0]["StartsOn"] == IN_ALL + self.way and int(rows[0]["DaysLater"]) <= self.in_all[self.way]])
+        self.leave()
         if out and self.places:
-            self.play(self.places.pop(0))
+            next_up = next((name for name in self.places if self.scenes[name][0]["Speaker"] == BOSS), self.places[0])
+            self.places.remove(next_up)
+            self.play(next_up)
 
 
 def tell(by_scene, sent, days: int, *ways: tuple[int, str], out=lambda told: True, flags=()) -> Telling:
@@ -326,10 +364,10 @@ def heard(told: Telling) -> int:
 def check_ways(by_scene, always_sent) -> None:
     where = f"Data/{SCENES}"
     sent = {name: always_sent(rows) for name, rows in by_scene.items()}
-    # Whichever way a player keeps to, and whenever they change their mind, they find out everything there is to find out.
+    # Whichever way a player keeps to, wherever they live, and however often they change their mind, they find out everything there is to find out.
     said: set[str] = set()
 
-    def complete(told: Telling, story: str, wanted) -> None:
+    def complete(told: Telling, story: str, wanted=SECRETS) -> None:
         for flag in wanted:
             if flag not in told.flags and flag not in said:
                 said.add(flag)
@@ -338,26 +376,34 @@ def check_ways(by_scene, always_sent) -> None:
         if twice:
             problem(where, f"plays {twice[0]} twice")
 
+    words = {"Quiet": "stays small", "Deal": "signs the deal", "Trouble": "says no"}
     lengths = {}
-    for way in sorted(OPEN):
-        told = tell(by_scene, sent, FOUND_BY, (0, way))
-        complete(told, {"Quiet": "stays small", "Deal": "signs the deal", "Trouble": "says no"}[way], SECRETS)
-        lengths[way] = heard(told)
-        known = tell(by_scene, sent, FOUND_BY, (0, way), flags=FROM_THE_DEMO)
-        complete(known, f"found everything there was to find in the demo, in {way},", SECRETS)
-    for way in sorted(OPEN):
+    for way, played in PLAYED.items():
+        for home in ASKS:
+            told = tell(by_scene, sent, FOUND_BY, *played, flags=(home,))
+            complete(told, words[way] if home == HALCYON else f"{words[way]} and has moved out of 4B")
+            lengths.setdefault(way, heard(told))
+            complete(tell(by_scene, sent, FOUND_BY, *played, flags=(*FROM_THE_DEMO, home)), f"found everything there was to find in the demo, and {words[way]},")
+    for way, played in PLAYED.items():
+        since = played[-1][0]       # the day this way began
         for other in sorted(OPEN - {way}):
-            for day in range(1, FOUND_BY):
-                complete(tell(by_scene, sent, day + FOUND_BY, (0, way), (day, other)), f"goes from {way} to {other} on day {day}", SECRETS)
+            for day in range(since + 1, since + FOUND_BY):
+                complete(tell(by_scene, sent, day + FOUND_BY, *played, (day, other), flags=(HALCYON,)), f"goes from {way} to {other} on day {day}")
             # Nobody goes out every day. Staying in until things change can't lose a player anything, before they've met Billie or after.
-            for day in range(1, FOUND_BY, 7):
-                complete(tell(by_scene, sent, day + FOUND_BY, (0, way), (day, other), out=lambda told, day=day: told.day >= day),
-                         f"stays in for {day} days of {way}, and then it's {other}", SECRETS)
-                complete(tell(by_scene, sent, 2 * FOUND_BY + day, (0, way), (FOUND_BY + day, other),
+            for day in range(since + 1, since + FOUND_BY, 7):
+                complete(tell(by_scene, sent, day + FOUND_BY, *played, (day, other), out=lambda told, day=day: told.day >= day, flags=(HALCYON,)),
+                         f"stays in for {day} days, up to {way}, and then it's {other}")
+                complete(tell(by_scene, sent, 2 * FOUND_BY + day, *played, (FOUND_BY + day, other), flags=(HALCYON,),
                               out=lambda told, day=day: "Story.Billie.Met" not in told.flags or told.day >= FOUND_BY + day),
-                         f"meets Billie in {way} and stays in for weeks, and then it's {other}", SECRETS)
-        for day in range(1, FOUND_BY):
-            complete(tell(by_scene, sent, day + FOUND_BY, (0, way), (day, "Gone")), f"outlasts them on day {day} of {way}", GONE_SECRETS)
+                         f"meets Billie in {way} and stays in for weeks, and then it's {other}")
+        for day in range(since + 1, since + FOUND_BY, 7):
+            complete(tell(by_scene, sent, day + 30, *played, (day, "Gone"), flags=(HALCYON,)), f"outlasts them on day {day} of {way}", GONE_SECRETS)
+    # Somebody who can't make up their mind, changing it again and again, every few days or every few weeks.
+    for turns in (("Trouble", "Deal"), ("Trouble", "Quiet"), ("Deal", "Quiet"), ("Trouble", "Deal", "Quiet"), ("Deal", "Trouble", "Quiet")):
+        for every in range(1, FOUND_BY // 2):
+            days = range(FIRST_NOTICE, FOUND_BY_ANYBODY, every)
+            ways = ((0, "Quiet"), *((day, turns[number % len(turns)]) for number, day in enumerate(days)))
+            complete(tell(by_scene, sent, FOUND_BY_ANYBODY, *ways, flags=(HALCYON,)), f"changes their mind every {every} days ({', '.join(turns)}, and again)")
     for way, lines in lengths.items():
         if lines < BALANCE * max(lengths.values()):
             problem(where, f"tells the {way} way in {lines} lines and another in {max(lengths.values())}. No way of playing it should get the thin one")
@@ -418,9 +464,6 @@ def check_said(by_scene) -> None:
     notice = by_scene.get("Deal_ThreeDays")
     if notice and int(notice[0]["DaysLater"]) != lasts - 3:
         problem(f"{notice[0]['_where']}, DaysLater", f"should be {lasts - 3}, three days before the deal runs out (LastsDays of KeepYourSide is {lasts})")
-    invite = by_scene.get("Deal_Invite")
-    if invite and "two weeks" in invite[0]["Line"] and invite[0]["DaysLater"] != "14":
-        problem(f"{invite[0]['_where']}, DaysLater", "should be 14: the text says two weeks")
 
 
 def check_writing(by_scene, lines) -> None:
@@ -472,11 +515,12 @@ def script_md(by_scene, lines, tokens, story, always_sent) -> str:
         w("")
     w("## Three ways through")
     w("")
-    w(f"Which scenes come on which day, counted from the day the Pressers learn the player's name (or send the notice, or sign), for somebody who keeps to one way for {FOUND_BY} days, "
-      "goes past the bus stop and the shop every day, and never asks to sit down. What happens because of a move, a broken deal or a sit-down comes on top.")
+    w(f"Which scenes come on which day, counted from the day the Pressers learn the player's name. Everybody starts quiet. The second and third columns get the first notice "
+      f"on day {FIRST_NOTICE}, and the second one signs {FIRST_OFFER} days later. In plays of the real rules a player who grows gets that notice on day 19 to 28. It's for somebody "
+      "who still lives in 4B, goes past the bus stop and the shop every day, and never asks to sit down. What happens because of a move, a broken deal or a sit-down comes on top.")
     w("")
     sent = {name: always_sent(rows) for name, rows in by_scene.items()}
-    tellings = {way: tell(by_scene, sent, FOUND_BY, (0, way)) for way in ("Quiet", "Deal", "Trouble")}
+    tellings = {way: tell(by_scene, sent, FOUND_BY, *PLAYED[way], flags=(HALCYON,)) for way in ("Quiet", "Deal", "Trouble")}
     w("| Day | Stays small | Signs the deal | Says no |")
     w("| --- | --- | --- | --- |")
     for day in range(FOUND_BY + 1):
@@ -485,6 +529,26 @@ def script_md(by_scene, lines, tokens, story, always_sent) -> str:
             w(f"| {day} | " + " | ".join(cells) + " |")
     w("| **Lines** | " + " | ".join(str(heard(told)) for told in tellings.values()) + " |")
     w("")
+    w("## What the phone says already")
+    w("")
+    w("These come on the same moments, from the phone's own tables ([DT_PhoneItems](../../Data/Phone/DT_PhoneItems.csv) and [DT_PhoneLines](../../Data/Phone/DT_PhoneLines.csv)). "
+      "The crew's first message of a notice and of a warning is here, and not among the scenes.")
+    w("")
+    told = defaultdict(list)
+    for row in rows_of(PHONE_LINES).values():
+        told[row["Item"]].append(row)
+    for name, item in rows_of(ITEMS).items():
+        kind = {"RivalStep": "Rival.Step.", "RivalMove": "Rival.Move."}.get(item["ReactsTo"])
+        if kind is None or not told[name]:
+            continue
+        days = int(item["WaitDays"])
+        w(f"### {name}")
+        w("")
+        w(f"*{channels[told[name][0]['Channel']]} · " + (f"on `{kind}{item['Trigger']}`" if days == 0 else f"{days} day{'s' if days > 1 else ''} after `{kind}{item['Trigger']}`") + "*")
+        w("")
+        who = rows_of(CONTACTS)[item["Contact"]]["ShownAs"]
+        out.extend(story.scene_md([{**row, "Speaker": who, "Event": "", "Choice3": "", "Choice3Next": ""} for row in told[name]], {}))
+        w("")
     w("## Scenes")
     w("")
     w("Scenes that start on the same event play one after the other, in this order. **▸** marks a choice the player picks; **→** jumps to a numbered line. "
@@ -497,11 +561,13 @@ def script_md(by_scene, lines, tokens, story, always_sent) -> str:
         when = [channels[first["Channel"]]]
         if starts.startswith(NOW):
             when.append(f"day {days} of `{starts}`")
+        elif starts.startswith(IN_ALL):
+            when.append(f"from day {days} of `{starts}`")
         else:
             when.append(f"on `{starts}`" if days == 0 else f"{days} day{'s' if days > 1 else ''} after `{starts}`")
         if first["Place"] != "None":
             when.append(f"at {places[first['Place']]['DisplayName']}")
-        if first["Standing"] != "Any" and not starts.startswith(NOW):
+        if first["Standing"] != "Any" and not starts.startswith(COUNTS):
             when.append(f"while it's {first['Standing']}")
         if first["OnlyIf"]:
             when.append(f"only if `{first['OnlyIf']}`")
@@ -540,8 +606,8 @@ def script_md(by_scene, lines, tokens, story, always_sent) -> str:
     for tag, (source, when, _) in MOMENTS.items():
         w(f"| `{tag}`{'… and a row of DT_RivalMoves' if tag.endswith('.') else ''} | `{source}` | {when} |")
     w("")
-    w("How things stand. `Rival.Now.` and one of the first three starts when they come to stand that way, and its days are counted for as long as they do. "
-      "`Open` is any of the first three, and `Any` is all four.")
+    w("How things stand. `Rival.Now.` and one of the first three counts the days in a row that they've stood that way. `Rival.InAll.` counts those days in all: a change only stops "
+      "it for a while, and from its day on the scene is due whenever things stand that way, until it has played. `Open` is any of the first three, and `Any` is all four.")
     w("")
     w("| Standing | True when |")
     w("| --- | --- |")

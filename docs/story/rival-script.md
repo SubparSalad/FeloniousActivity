@@ -24,8 +24,8 @@ Billie's mother, and the Marsh on the sign. Not in the crew. She does the books,
 The new face at the bus stop, and the R. of the note under the floorboard: Plumber's student before the player. He drives the van and does the jobs he's worst at.  
 **Wants:** To be on time for something.  
 **Because:** He was late with the rent and late with Plumber, and Billie paid for both. He'd do anything she asks. He'd just rather it was driving.  
-**Look:** A very clean jacket, number ninety-six, one size too brave for him. He looks up at the fourth floor a lot.  
-**Voice:** Apologizes first and works out what for as he goes. Thanks everybody, buses included. Can't tell a lie without holding a card.
+**Look:** A very clean jacket, number 113, one size too brave for him. He looks up at the fourth floor a lot.  
+**Voice:** Apologizes first and works out what for as he goes. Thanks everybody, street signs included. Can't tell a lie without holding a card.
 
 **Faye**, 26 · The Pressers · stage 3 · `Faye`  
 Courts the player's regulars, and is very good at it.  
@@ -39,7 +39,7 @@ Thirty years on the big press. He delivers the shirts now, and sometimes a word 
 **Wants:** To finish thirty-one years.  
 **Because:** The machine in the field took his job. Billie invented him another one the same afternoon.  
 **Look:** Gray suit, straight back, six white shirts over one arm.  
-**Voice:** Formal and kind. No contractions when it matters. He's sorry in advance.
+**Voice:** Formal and kind. No contractions when it matters. He's sorry in advance, and he is only ever here about one thing.
 
 **Dez Halloran**, 27 · The Twofers · update 1 · `Dez`  
 Runs the Second Sardine and the Twofers, in that order on a good night.  
@@ -78,32 +78,201 @@ President, treasurer and caller at the Bellwether Social Club. Everybody who sel
 
 ## Three ways through
 
-Which scenes come on which day, counted from the day the Pressers learn the player's name (or send the notice, or sign), for somebody who keeps to one way for 60 days, goes past the bus stop and the shop every day, and never asks to sit down. What happens because of a move, a broken deal or a sit-down comes on top.
+Which scenes come on which day, counted from the day the Pressers learn the player's name. Everybody starts quiet. The second and third columns get the first notice on day 21, and the second one signs 2 days later. In plays of the real rules a player who grows gets that notice on day 19 to 28. It's for somebody who still lives in 4B, goes past the bus stop and the shop every day, and never asks to sit down. What happens because of a move, a broken deal or a sit-down comes on top.
 
 | Day | Stays small | Signs the deal | Says no |
 | --- | --- | --- | --- |
-| 0 | Face_Window | Face_Window, Signed_First | Face_Window |
-| 1 |  |  | Notice_Card, Ask_Who |
-| 2 | Rory_Bus | Rory_Bus | Offer_First, Rory_Bus |
-| 5 |  | Pearl_Deal, Pearl_Hotel |  |
-| 9 |  | Rory_Deal, Rory_Window, Rory_NotFound, Rory_Rest |  |
-| 10 | Quiet_Ticket, Ask_Who | Plumber_Graduated |  |
-| 11 |  | Deal_AskedForYou |  |
-| 14 |  | Deal_Invite, Billie_Deal, Billie_Ticket, Billie_CloseDeal | Pearl_Trouble, Pearl_Hotel |
-| 15 |  | Plumber_Fifteen |  |
-| 17 | Pearl_Quiet, Pearl_Hotel | Plumber_Doorstep |  |
-| 21 |  |  | Rory_Trouble, Rory_Window, Rory_NotFound, Rory_Rest |
-| 22 |  |  | Plumber_Graduated |
-| 24 | Rory_Quiet, Rory_Window, Rory_NotFound, Rory_Rest |  |  |
-| 25 | Plumber_Graduated | Deal_ThreeDays |  |
-| 28 |  | Jacket_Deal | Billie_Trouble, Billie_Ticket, Billie_CloseTrouble |
-| 29 |  |  | Plumber_Fifteen |
-| 30 | Quiet_Invite, Billie_Quiet, Billie_Ticket, Billie_CloseQuiet |  |  |
-| 31 | Plumber_Fifteen | Rory_Jacket | Plumber_BusStop |
-| 33 | Plumber_Doorstep |  |  |
-| 42 |  |  | Jacket_Trouble |
-| 44 | Jacket_Quiet |  |  |
-| **Lines** | 93 | 100 | 111 |
+| 0 | Face_Window | Face_Window | Face_Window |
+| 2 | Rory_Bus | Rory_Bus | Rory_Bus |
+| 10 | Quiet_Ticket, Ask_Who | Quiet_Ticket, Ask_Who | Quiet_Ticket, Ask_Who |
+| 12 | Faye_Hello | Faye_Hello | Faye_Hello |
+| 22 |  | Notice_Card, Ask_Who | Notice_Card, Ask_Who |
+| 23 |  | Offer_First | Offer_First |
+| 24 | Pearl_Quiet, Pearl_Hotel | Signed_First |  |
+| 28 | Rory_Quiet, Rory_Window, Rory_NotFound, Rory_Rest | Pearl_Deal, Pearl_Hotel |  |
+| 29 | Plumber_Graduated |  |  |
+| 32 |  | Rory_Deal, Rory_Window, Rory_NotFound, Rory_Rest |  |
+| 33 | Quiet_Invite, Billie_Quiet, Billie_Ticket, Billie_YouAndMe, Billie_CloseQuiet | Plumber_Graduated |  |
+| 34 | Plumber_Fifteen | Deal_AskedForYou |  |
+| 35 |  |  | Pearl_Trouble, Pearl_Hotel |
+| 36 | Plumber_Doorstep |  |  |
+| 37 |  | Deal_Invite, Billie_Deal, Billie_Ticket, Billie_YouAndMe, Billie_CloseDeal |  |
+| 38 |  | Plumber_Fifteen |  |
+| 40 |  | Plumber_Doorstep |  |
+| 42 |  |  | Rory_Trouble, Rory_Window, Rory_NotFound, Rory_Rest |
+| 43 |  |  | Plumber_Graduated |
+| 47 | Jacket_Quiet |  |  |
+| 48 |  | Deal_ThreeDays |  |
+| 49 |  |  | Billie_Trouble, Billie_Ticket, Billie_YouAndMe, Billie_CloseTrouble |
+| 50 |  |  | Plumber_Fifteen |
+| 51 |  | Jacket_Ready, Jacket_Deal |  |
+| 52 |  |  | Plumber_BusStop |
+| 54 |  | Rory_Jacket |  |
+| 63 |  |  | Jacket_Trouble |
+| **Lines** | 98 | 120 | 115 |
+
+## What the phone says already
+
+These come on the same moments, from the phone's own tables ([DT_PhoneItems](../../Data/Phone/DT_PhoneItems.csv) and [DT_PhoneLines](../../Data/Phone/DT_PhoneLines.csv)). The crew's first message of a notice and of a warning is here, and not among the scenes.
+
+### Kai_SomebodyAsked
+
+*phone text · on `Rival.Step.Watching`*
+
+**Kai:** new guy at the bus stop. twice now. really clean jacket
+
+**Kai:** he asked how long you've lived there. i said lived where. i was so smooth
+
+**Kai:** then he said thank you. nobody says thank you at that bus stop
+
+
+### Unknown_Notice
+
+*phone text · on `Rival.Step.Notice`*
+
+**Unknown number:** you do nice work. this street is taken
+
+- ▸ *Who is this?* → `02`
+- ▸ *It's a free street* → `03`
+
+`02` **Unknown number:** the people you'd be thanking, if you'd asked first
+
+`03` **Unknown number:** it isn't
+
+
+### Unknown_Warning
+
+*phone text · on `Rival.Step.Warning`*
+
+**Unknown number:** {Customer} was at your door again. good manners, that one
+
+**Unknown number:** we'd look after them just as well
+
+
+### Lenny_LightBagStory
+
+*phone text · on `Rival.Move.SpreadWord`*
+
+**Lenny:** There's a fellow at the bus stop saying your bags are light. I got my scale out and showed him mine. He said it was a nice scale - Lenny
+
+**Lenny:** Keep them heavy and I'll keep showing people the scale - Lenny
+
+
+### Nadia_Rumor
+
+*phone text · 1 day after `Rival.Move.SpreadWord`*
+
+**N.:** I've been told your product is old. I asked who said so. Two people gave me the same sentence, word for word. That isn't an opinion. That's a flyer.
+
+
+### Lenny_Offer
+
+*phone text · on `Rival.Move.LeanOnRegular`*
+
+**Lenny:** A young woman offered me my first one free. Very nice teeth. I said I already have a person. I wanted you to know I said that - Lenny
+
+
+### Kai_Offer
+
+*phone text · on `Rival.Move.LeanOnRegular`*
+
+**Kai:** so somebody offered me a job. same as what i do for you but with a jacket
+
+**Kai:** i said i'd think about it. i thought about it for like four seconds. no. but it's a really good jacket
+
+
+### Nadia_Offer
+
+*phone text · on `Rival.Move.LeanOnRegular`*
+
+**N.:** I was offered a better price today by someone who already knew what I pay. I declined. You should ask yourself how they knew.
+
+
+### Referral_Offer
+
+*phone text · on `Rival.Move.LeanOnRegular`*
+
+**Wren:** Hi. Someone left me a very big tip and a phone number. I kept the tip. Is that all right? I put the number in the lost and found.
+
+
+### Stranger_Offer
+
+*phone text · on `Rival.Move.LeanOnRegular`*
+
+**Tobes:** Hey hey! Somebody offered me a better price. I told them all about you! Not ALL about you. How much is all, would you say?
+
+
+### QuietNumber_AnybodyHome
+
+*phone text · -1 day after `Rival.Move.StashRobbery`*
+
+**555-0193:** hey danny you home tonight
+
+- ▸ *Wrong number* → `02`
+- ▸ *Who's asking?* → `03`
+
+`02` **555-0193:** my bad. so nobody's home
+
+`03` **555-0193:** nobody. have a good night out
+
+
+### QuietDelivery_SignForIt
+
+*phone text · -1 day after `Rival.Move.StashRobbery`*
+
+**555-0138:** got a package here somebody has to sign for. anybody in tonight
+
+- ▸ *I'm in* → `02`
+- ▸ *Leave it outside* → `03`
+
+`02` **555-0138:** ok. we'll try another day then
+
+`03` **555-0138:** ok. no rush getting back
+
+
+### QuietMike_Around
+
+*phone text · -1 day after `Rival.Move.StashRobbery`*
+
+**555-0111:** hey it's mike. you around tonight or what
+
+- ▸ *Wrong number* → `02`
+- ▸ *Mike who?* → `03`
+
+`02` **555-0111:** oh. ok. but are you around
+
+`03` **555-0111:** just mike. forget it
+
+
+### Lenny_WarOver
+
+*phone text · on `Rival.Step.War`*
+
+**Lenny:** I'm going to stay in for a while. The bus isn't stopping on your street, and I think the bus knows something. I'll see you when it's over - Lenny
+
+
+### Kai_WarOver
+
+*phone text · on `Rival.Step.War`*
+
+**Kai:** hey. i'm not coming by for a bit. everybody's shutters are down and it's noon
+
+**Kai:** text me when it's over. text me before that too. just so i know
+
+
+### Nadia_WarOver
+
+*phone text · on `Rival.Step.War`*
+
+**N.:** I won't be ordering until this is finished. Please be somewhere else when it is. That's not advice. I'm asking.
+
+
+### Referral_WarOver
+
+*phone text · on `Rival.Step.War`*
+
+**Wren:** Hi. I can't come for a while. Nadia didn't make me say it. I'll see you when it's over. I'm going to keep saying when.
+
 
 ## Scenes
 
@@ -111,13 +280,25 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 ### Face_Window
 
-*a thought, shown as a subtitle · on `Rival.Step.Watching` · while it's Open*
+*a thought, shown as a subtitle · on `Rival.Step.Watching` · while it's Open · only if `Rival.Home.Halcyon`*
 
-> *Rory, the new face at the bus stop. Kai's text about him (Kai\_SomebodyAsked) comes the same day.*
+> *Rory, the new face at the bus stop. Kai's text about him (Kai\_SomebodyAsked) comes the same day. No bus is ever seen in these scenes: buses start in Update 1 (DT\_TravelModes).*
 
-**Ash:** There's somebody at the bus stop in a very clean jacket. Two buses have stopped for him. He thanked both of them and got on neither.
+**Ash:** There's somebody at the bus stop in a very clean jacket. The nine hasn't come. He looked at the sign, and he thanked it.
 
 **Ash:** He isn't looking at the road. He's looking up, at the fourth floor.  
+<sub>event `Story.Face.Seen`</sub>
+
+
+### Face_Van
+
+*a thought, shown as a subtitle · on `Rival.Step.Watching` · while it's Open · only if `Rival.Home.Elsewhere`*
+
+> *The same day for a player who has moved out of 4B. The van is the shop's.*
+
+**Ash:** There's a van across the street, with somebody in it in a very clean jacket. A dog went by, and he said good morning to it.
+
+**Ash:** He isn't looking at the dog now. He's looking at my door.  
 <sub>event `Story.Face.Seen`</sub>
 
 
@@ -143,9 +324,9 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 > *He had 4B before the player. He's the R. of the note under the floorboard, and he doesn't say so yet.*
 
-`05` **Rory:** Can I ask you something? The radiator up in 4B. Does it still knock? Twice, around four?
+`05` **Rory:** Can I ask you something? The radiator up in 4B. Did they ever fix it? It used to knock. Twice, around four.
 
-- ▸ *Every night* → `06`
+- ▸ *Never* → `06`
 - ▸ *How do you know that?* → `07`
 - ▸ *I wouldn't know* → `08`
 
@@ -161,7 +342,7 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 `09` **Rory:** Anyway. Thank you. Sorry.
 
-**Ash:** The nine comes. He thanks it. He doesn't get on.  
+**Ash:** The nine doesn't come. He doesn't seem to mind.  
 <sub>event `Story.Rory.Seen`</sub>
 
 
@@ -171,7 +352,7 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 > *Under the door, before it's light. Laid out like a laundry ticket. Every card has the same number, and what it stands for is the last thing the player finds out.*
 
-**Billie Marsh:** 114. 4B. TIDY. ON TIME. NO TROUBLE. NO CHARGE.
+**Billie Marsh:** 114. 4B. TIDY. SMALL. NO TROUBLE. NO CHARGE.
 
 **Ash:** It's a laundry ticket. I haven't given anybody any laundry.  
 <sub>event `Story.Card.Read`</sub>
@@ -194,9 +375,9 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 *paper note · 1 day after `Rival.Step.Notice` · while it's Trouble · only if `Story.Card.Noticed` · **every time***
 
-> *Any later notice. To let something out is the opposite of taking it in.*
+> *Any later notice.*
 
-**Billie Marsh:** 114. LET OUT AGAIN. WE DID ADVISE.
+**Billie Marsh:** 114. BACK AGAIN. SAME FAULT. SAME ADVICE.
 
 
 ### Ask_Same
@@ -210,7 +391,9 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 ### Ask_Who
 
-*a thought, shown as a subtitle · on `Story.Card.Read` · not if `Story.Billie.Named`*
+*a thought, shown as a subtitle · on `Story.Card.Read` · only if `Rival.Home.Halcyon` · not if `Story.Billie.Named` · **every time***
+
+> *If it went in the drawer, the next card asks again.*
 
 **Ash:** Neat capitals. Not one letter touches another. Somebody knows whose hand this is.
 
@@ -223,6 +406,27 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 `03` **Ash:** Doreen carried this street's mail for twenty-six years. She'll know a hand when she sees one.  
 <sub>event `Story.Ask.Doreen`</sub>
+
+`04` **Ash:** It's a card. Cards don't do anything. I shut the drawer on it, and then I check that it's shut.
+
+
+### Ask_ByMail
+
+*a thought, shown as a subtitle · on `Story.Card.Read` · only if `Rival.Home.Elsewhere` · not if `Story.Billie.Named` · **every time***
+
+> *Doreen doesn't live across the hall from a player who has moved.*
+
+**Ash:** Neat capitals. Not one letter touches another. Somebody knows whose hand this is.
+
+- ▸ *(Ask Plumber)* → `02`
+- ▸ *(Mail it to Doreen)* → `03`
+- ▸ *(Put it in a drawer)* → `04`
+
+`02` **Ash:** He answers in four seconds. He's been waiting for me to ask.  
+<sub>event `Story.Ask.Plumber`</sub>
+
+`03` **Ash:** Doreen carried the mail for twenty-six years. It feels right to send her some.  
+<sub>event `Story.Ask.DoreenByMail`</sub>
 
 `04` **Ash:** It's a card. Cards don't do anything. I shut the drawer on it, and then I check that it's shut.
 
@@ -240,9 +444,9 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 → `04`
 
-> *So she counts something. He knows what, and he isn't saying.*
+> *It isn't. He knows whose it is, and he isn't saying.*
 
-`03` **Plumber:** she's up to 114. huh
+`03` **Plumber:** everything in that shop gets a number. that one's yours, i guess
 
 `04` **Plumber:** that's Billie Marsh. marsh and daughter, on Calder. she's the daughter  
 <sub>event `Story.Billie.Named`</sub>
@@ -260,7 +464,7 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 `08` **Plumber:** what she's got. she'd just like it to stay the size it is
 
-`09` **Plumber:** you two have the same rules. ask her who wrote them down
+`09` **Plumber:** you two have the same rules. she's the one who wrote them down
 
 
 ### Doreen_Billie
@@ -296,21 +500,60 @@ Scenes that start on the same event play one after the other, in this order. **�
 **Doreen:** That's all I have to say. I'm still not speaking to you.
 
 
+### Doreen_ByMail
+
+*paper note · 2 days after `Story.Ask.DoreenByMail` · not if `Story.Doreen.Cold`*
+
+**Doreen:** 4B. I still call you that. Look at the four on this card. Closed at the top, like a little tent. That's a Marsh four.
+
+**Doreen:** Billie Marsh, from the dry cleaner's. She had 4B one winter. She ironed in the hallway, because of the light. She's your neighbor now, dear. - D.  
+<sub>event `Story.Billie.Named`</sub>
+
+
+### Doreen_ByMailCold
+
+*paper note · 2 days after `Story.Ask.DoreenByMail` · only if `Story.Doreen.Cold`*
+
+**Doreen:** RETURN TO SENDER. It's Billie Marsh, from the dry cleaner's. I'm still not speaking to you. - D.  
+<sub>event `Story.Billie.Named`</sub>
+
+
+### Faye_Hello
+
+*face to face · from day 12 of `Rival.InAll.Quiet` · at Marsh & Daughter Dry Cleaning · not if `Story.Faye.Met`*
+
+> *True: a crew courts regulars once trouble is at the warning. Most players hear this before the first notice.*
+
+**Faye:** You're 4B! I'm Faye. If you ever get big, I'm the one who comes after your regulars. I thought I'd say hi first.
+
+- ▸ *Is that a threat?* → `02`
+- ▸ *You'd lose* → `03`
+
+`02` **Faye:** It's an introduction! I've been told they sound the same.
+
+→ `04`
+
+`03` **Faye:** That's what I said! And I was told, let's not find out.
+
+`04` **Faye:** Anyway! Lovely to meet you. I hope I never have to talk to you again.  
+<sub>event `Story.Faye.Met`</sub>
+
+
 ### Pearl_Quiet
 
-*face to face · day 17 of `Rival.Now.Quiet` · at Marsh & Daughter Dry Cleaning · not if `Story.Pearl.Met`*
+*face to face · from day 24 of `Rival.InAll.Quiet` · at Marsh & Daughter Dry Cleaning · not if `Story.Pearl.Met`*
 
 **Pearl Marsh:** You. Stop there. You've got a thread.
 
 **Ash:** She's on a kitchen chair outside the dry cleaner's, with a needle in her collar and nothing to sew.
 
-**Pearl Marsh:** That's been bothering me since the crossing. You're one-fourteen, aren't you? You've been no trouble at all. I had to ask what you looked like.  
+**Pearl Marsh:** That's been bothering me since the crossing. You're one-fourteen, aren't you? My daughter says you're no trouble. I had to ask what you looked like.  
 <sub>event `Story.Pearl.Stops`</sub>
 
 
 ### Pearl_Deal
 
-*face to face · day 5 of `Rival.Now.Deal` · at Marsh & Daughter Dry Cleaning · not if `Story.Pearl.Met`*
+*face to face · from day 5 of `Rival.InAll.Deal` · at Marsh & Daughter Dry Cleaning · not if `Story.Pearl.Met`*
 
 **Pearl Marsh:** You. Stop there. You're the one who signed.
 
@@ -322,7 +565,7 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 ### Pearl_Trouble
 
-*face to face · day 14 of `Rival.Now.Trouble` · at Marsh & Daughter Dry Cleaning · not if `Story.Pearl.Met`*
+*face to face · from day 14 of `Rival.InAll.Trouble` · at Marsh & Daughter Dry Cleaning · not if `Story.Pearl.Met`*
 
 **Pearl Marsh:** You. Stop there. You're the one my daughter's cross with. You've got a thread.
 
@@ -370,7 +613,7 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 ### Rory_Quiet
 
-*face to face · day 24 of `Rival.Now.Quiet` · at Tallow Street bus stop · not if `Story.Rory.Told`*
+*face to face · from day 28 of `Rival.InAll.Quiet` · at Tallow Street bus stop · not if `Story.Rory.Told`*
 
 **Rory:** It's you. Sorry. I keep being here.
 
@@ -386,7 +629,7 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 ### Rory_Deal
 
-*face to face · day 9 of `Rival.Now.Deal` · at Tallow Street bus stop · not if `Story.Rory.Told`*
+*face to face · from day 9 of `Rival.InAll.Deal` · at Tallow Street bus stop · not if `Story.Rory.Told`*
 
 **Rory:** I'm allowed to say hello now. Hello.
 
@@ -422,7 +665,7 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 ### Rory_Trouble
 
-*face to face · day 21 of `Rival.Now.Trouble` · at Tallow Street bus stop · not if `Story.Rory.Told`*
+*face to face · from day 21 of `Rival.InAll.Trouble` · at Tallow Street bus stop · not if `Story.Rory.Told`*
 
 **Rory:** I'm not meant to talk to you. So I'm just going to talk near you.
 
@@ -432,7 +675,7 @@ Scenes that start on the same event play one after the other, in this order. **�
 `02` **Rory:** Thank you. I've been very lonely over by this sign.  
 <sub>event `Story.Rory.Starts`</sub>
 
-`03` **Rory:** Number ninety-six. It's inside the collar. It's meant to be so it doesn't get lost.  
+`03` **Rory:** Number one-thirteen. It's inside the collar. It's meant to be so it doesn't get lost.  
 <sub>event `Story.Rory.Starts`</sub>
 
 
@@ -469,12 +712,12 @@ Scenes that start on the same event play one after the other, in this order. **�
 **Rory:** There's a loose board up there, by the mattress. I left a note under it. It was mostly me being dramatic.
 
 - ▸ *What did it say?* → `02`
-- ▸ *I'll look* → `03`
+- ▸ *I never found it* → `03`
 
 `02` **Rory:** Pay him early, and don't let anybody in. I'd already gotten the second one wrong.  
 <sub>event `Story.Rory.Rest`</sub>
 
-`03` **Rory:** It says don't let anybody in. I'd already gotten that wrong when I wrote it.  
+`03` **Rory:** You aren't missing much. It says don't let anybody in. I'd already gotten that wrong when I wrote it.  
 <sub>event `Story.Rory.Rest`</sub>
 
 
@@ -486,12 +729,12 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 **Rory:** I named every plant Rory. That's me. It was easier than getting attached to five different people.
 
-**Rory:** Then I was late with the rent, and late with him, and there was a notice on the closet door.
+**Rory:** Then I was late with the rent, and late with him, and there was a notice on the closet door. He tells people I graduated.
 
-- ▸ *He said you graduated* → `03`
-- ▸ *And then?* → `04`
+- ▸ *Graduated?* → `03`
+- ▸ *What happened then?* → `04`
 
-`03` **Rory:** Did he? That's nice of him. I'd have said evicted.
+`03` **Rory:** It's nice of him. I'd have said evicted.
 
 `04` **Rory:** Then Ms. Marsh came up the stairs. I thought she'd come to shout. She paid him, all of it, in an envelope with my name spelled right.  
 <sub>event `Story.Billie.Named`</sub>
@@ -512,7 +755,7 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 `08` **Rory:** My window looks out on a wall now. I like it. You never catch a wall looking up at you.
 
-`09` **Rory:** That's the nine. I'm not getting on it. I just like to say thank you.  
+`09` **Rory:** I should let you go. The nine isn't coming. I just like having somewhere to stand.  
 <sub>event `Story.Rory.Told`</sub>
 
 
@@ -522,14 +765,14 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 **Plumber:** heard you met my other student
 
-- ▸ *You said he graduated* → `02`
-- ▸ *You said he wasn't on time* → `03`
+- ▸ *You tell people he graduated* → `02`
+- ▸ *He had 4B before me* → `03`
 
 `02` **Plumber:** he did. you see the jacket
 
 → `04`
 
-`03` **Plumber:** he's on time now. she's very strict
+`03` **Plumber:** he did. he wasn't on time then. he is now. she's very strict
 
 `04` **Plumber:** i didn't put him out. the landlord did. i just didn't stop it
 
@@ -538,7 +781,7 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 ### Quiet_Invite
 
-*phone text · day 30 of `Rival.Now.Quiet` · not if `Story.Billie.Met`*
+*phone text · from day 33 of `Rival.InAll.Quiet` · not if `Story.Billie.Met`*
 
 > *CloseHour of DryCleaner in DT\_Places. She's at the step from then on, until the player comes.*
 
@@ -547,11 +790,11 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 ### Billie_Quiet
 
-*face to face · day 30 of `Rival.Now.Quiet` · at Marsh & Daughter Dry Cleaning · not if `Story.Billie.Met`*
+*face to face · from day 33 of `Rival.InAll.Quiet` · at Marsh & Daughter Dry Cleaning · not if `Story.Billie.Met`*
 
 **Billie Marsh:** You came. People mostly don't. They think it's a trap, or a bill.
 
-**Ash:** One step, one chair, and a pipe breathing steam into the yard. She gives me the chair.  
+**Ash:** One step, one chair, and a pipe breathing steam into the yard. She gives me the chair, and a cup of tea.  
 <sub>event `Story.Billie.Chair`</sub>
 
 **Billie Marsh:** It's only a chair. Sit down before I change my mind about it.  
@@ -560,14 +803,14 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 ### Deal_Invite
 
-*phone text · day 14 of `Rival.Now.Deal` · not if `Story.Billie.Met`*
+*phone text · from day 14 of `Rival.InAll.Deal` · not if `Story.Billie.Met`*
 
-**Billie Marsh:** two weeks and no trouble. come around the back of the dry cleaner's after seven. i owe you a cup of tea
+**Billie Marsh:** i don't know how you take your tea. come around the back of the dry cleaner's after seven, and i'll find out
 
 
 ### Billie_Deal
 
-*face to face · day 14 of `Rival.Now.Deal` · at Marsh & Daughter Dry Cleaning · not if `Story.Billie.Met`*
+*face to face · from day 14 of `Rival.InAll.Deal` · at Marsh & Daughter Dry Cleaning · not if `Story.Billie.Met`*
 
 **Billie Marsh:** Sit down. That's the good chair. It's the only chair.  
 <sub>event `Story.Billie.Chair`</sub>
@@ -578,9 +821,9 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 ### Billie_Trouble
 
-*face to face · day 28 of `Rival.Now.Trouble` · at Tallow Street bus stop · not if `Story.Billie.Met`*
+*face to face · from day 28 of `Rival.InAll.Trouble` · at Tallow Street bus stop · not if `Story.Billie.Met`*
 
-> *At the player's own bus stop. She has come alone, on the bus.*
+> *At the stop on Tallow Street. She has come alone, on foot, from Calder.*
 
 **Billie Marsh:** Is somebody sitting here?
 
@@ -663,26 +906,36 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 `14` **Billie Marsh:** Ask me one. It's only fair.
 
-- ▸ *Is Tobes one of yours?* → `15`
+- ▸ *How did you hear about me?* → `15`
 - ▸ *What do you want?* → `17`
-- ▸ *Finish my little semester?* → `18`
 
-`15` **Billie Marsh:** He isn't anybody's. We clean his jacket, and he pays in things he's seen.
+> *It says one thing about Tobes and no more. What else he is stays open, because the player can hire him in Update 2.*
+
+`15` **Billie Marsh:** Tobes. He isn't one of mine. We do his jacket, and he pays in things he's seen. I expect he pays other people too.
 
 **Billie Marsh:** He told me about you for two shirts and a pair of trousers. I'd have gone higher. Don't tell him.  
-<sub>event `Story.Tobes.Answered`</sub>
+<sub>event `Story.Billie.Asked`</sub>
 
-→ `19`
+`17` **Billie Marsh:** The same street on Monday that I left on Friday. That's all. It turns out it's a lot to ask.  
+<sub>event `Story.Billie.Asked`</sub>
 
-`17` **Billie Marsh:** The same street on Monday that I left on Friday. That's all. It turns out it's a lot to ask.
 
-→ `19`
+### Billie_Semester
+
+*face to face · on `Story.Billie.Asked` · only if `Story.Rival.NoteRead`*
+
+**Billie Marsh:** You didn't ask about your little semester. That's his word. He used it on me the week I paid him back.
 
 > *The demo's note, on day twelve: FINISH YOUR LITTLE SEMESTER AND MOVE ALONG.*
 
-`18` **Billie Marsh:** That's his word. He used it on me the week I paid him back. I wanted you to hear what it sounds like from outside.
+**Billie Marsh:** I wanted you to hear what it sounds like from outside. It was rude. I've thought about it since.
 
-`19` **Billie Marsh:** So. You and me.  
+
+### Billie_YouAndMe
+
+*face to face · on `Story.Billie.Asked`*
+
+**Billie Marsh:** So. You and me.  
 <sub>event `Story.Billie.Met`</sub>
 
 
@@ -690,7 +943,7 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 *face to face · on `Story.Billie.Met` · while it's Quiet*
 
-**Billie Marsh:** You've kept it small. People say small as if it's something you catch.
+**Billie Marsh:** It's small, what you've got. People say small as if it's something you catch.
 
 - ▸ *It's enough* → `02`
 - ▸ *It's enough for now* → `03`
@@ -700,7 +953,7 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 → `04`
 
-`03` **Billie Marsh:** Then tell me before it isn't, not after. And there's a rule fifteen he won't have told you. Stop when it fits. That one was mine.  
+`03` **Billie Marsh:** Then notice before it isn't. There's a rule fifteen he won't have told you. Stop when it fits. That one was mine.  
 <sub>event `Story.Fifteen.Heard`</sub>
 
 `04` **Billie Marsh:** Bring the cup back whenever you like. Doreen's still got one of mine.
@@ -710,7 +963,7 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 *face to face · on `Story.Billie.Met` · while it's Deal*
 
-**Billie Marsh:** You signed. So you know the only clever thing I ever said. You just haven't heard it with the number on.
+**Billie Marsh:** You signed, so you've agreed with me once. I'll try for twice.
 
 **Billie Marsh:** Rule fifteen. Stop when it fits. He took it off the list. It was mine, and it was bad for business.  
 <sub>event `Story.Fifteen.Heard`</sub>
@@ -794,7 +1047,7 @@ Scenes that start on the same event play one after the other, in this order. **�
 - ▸ *Why do you send us to her street?* → `02`
 - ▸ *She gave me the chair* → `03`
 
-`02` **Plumber:** good customers. also it's her street
+`02` **Plumber:** it's a good street. she keeps it nice
 
 → `04`
 
@@ -814,7 +1067,7 @@ Scenes that start on the same event play one after the other, in this order. **�
 - ▸ *Why do you send us to her street?* → `02`
 - ▸ *She asked if the seat was taken* → `03`
 
-`02` **Plumber:** good customers. also it's her street
+`02` **Plumber:** it's a good street. she keeps it nice
 
 → `04`
 
@@ -827,25 +1080,45 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 ### Jacket_Quiet
 
-*a thought, shown as a subtitle · 14 days after `Story.Billie.Met` · while it's Quiet · not if `Story.Jacket.Offered`*
+*at the door · 14 days after `Story.Billie.Met` · while it's Quiet · not if `Story.Jacket.Offered`*
 
-> *In co-op there's one for each player. The jacket can be a thing to wear once clothes can be changed. Until then it hangs by the door.*
+> *Two knocks. Peephole: a gray suit, a very straight back, and a jacket on a hanger in a paper cover. In co-op there's one for each player.*
 
-**Ash:** There's a jacket on my door handle, on a hanger, in a paper cover. It's my size. I never told anybody my size.  
+**Mr. Osei:** Good day. I am only here about the jacket.  
 <sub>event `Story.Jacket.Offered`</sub>
 
-**Billie Marsh:** 114. ONE JACKET. I ORDER ONE EVERY TIME HE FILLS THAT ROOM. YOU DIDN'T NEED TAKING IN. NO CHARGE.
+- ▸ *It isn't mine* → `02`
+- ▸ *What jacket?* → `03`
+
+`02` **Mr. Osei:** It is your size, though. She has an eye.
+
+→ `04`
+
+`03` **Mr. Osei:** This one. It is quite all right. People are often surprised by a jacket.
+
+> *The card is pinned to the paper. The jacket can be a thing to wear once clothes can be changed. Until then it hangs by the door.*
+
+`04` **Billie Marsh:** 114. ONE JACKET. I ORDER ONE EVERY TIME HE FILLS THAT ROOM. YOU DIDN'T NEED TAKING IN. NO CHARGE.
 
 **Ash:** So that's what 114 is. It was never me. It was a jacket, waiting to see if I'd need it.
 
-- ▸ *(Hang it by the door)* → `04`
-- ▸ *(Put it back on the handle)* → `05`
+- ▸ *(Take it)* → `06`
+- ▸ *(Give it back)* → `07`
 
-`04` **Ash:** It looks like somebody else's good idea. I leave it where I can see it.  
+`06` **Mr. Osei:** It suits you. I always say so. Now and then it's true.  
 <sub>event `Story.Jacket.Kept`</sub>
 
-`05` **Ash:** I look again a minute later and it's gone. There's a ticket where it was. KEPT.  
+`07` **Mr. Osei:** Then I will tell her that you were out. She won't believe me, and she'll be glad I said it.  
 <sub>event `Story.Jacket.Returned`</sub>
+
+
+### Jacket_Ready
+
+*phone text · 14 days after `Story.Billie.Met` · while it's Deal · not if `Story.Jacket.Offered`*
+
+> *So the player knows to go by the shop.*
+
+**Billie Marsh:** 114 is ready to collect. no hurry
 
 
 ### Jacket_Deal
@@ -893,7 +1166,7 @@ Scenes that start on the same event play one after the other, in this order. **�
 - ▸ *No* → `04`
 - ▸ *Not this year* → `05`
 
-`04` **Billie Marsh:** No. I told Rory that on the first day. He owes me a bus fare.
+`04` **Billie Marsh:** No. I told my driver that on the first day. He owes me a sandwich.
 
 → `06`
 
@@ -929,28 +1202,26 @@ Scenes that start on the same event play one after the other, in this order. **�
 <sub>event `Story.Offer.Made`</sub>
 
 - ▸ *What's the easy way?* → `03`
-- ▸ *Who is this?* → `02`
+- ▸ *Easy for who?* → `02`
 
-`02` **Billie Marsh:** the other people on this street
+`02` **Billie Marsh:** both of us. that's the trick of it
 
 > *Keep to your side, in DT\_RivalDeals.*
 
-`03` **Billie Marsh:** you take the buildings, we take the street. {DealShare} of the neighborhood is yours
+`03` **Billie Marsh:** there's a line. {DealShare} of the neighborhood is yours, and the rest is ours
 
-**Billie Marsh:** nobody sells past the line, and we stop asking after your regulars
+> *True: they make no moves while it's on.*
+
+**Billie Marsh:** nobody sells past it, and we stop asking after your regulars
 
 - ▸ *Deal* → `05`
 - ▸ *No* → `06`
-- ▸ *I'd sooner stay small* → `07`
 
 `05` **Billie Marsh:** thank you. there's a ticket coming with two halves. keep yours  
 <sub>event `Rival.Answer.Sign`</sub>
 
 `06` **Billie Marsh:** all right. thank you for answering. most people just don't  
 <sub>event `Story.Deal.Refused`</sub>
-
-`07` **Billie Marsh:** that's an answer too. it might be the best one  
-<sub>event `Rival.Answer.Small`</sub>
 
 
 ### Offer_Again
@@ -971,35 +1242,39 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 ### Signed_First
 
-*paper note · on `Rival.Deal.Signed` · not if `Story.Deal.Signed`*
+*at the door · 1 day after `Rival.Deal.Signed` · while it's Deal · not if `Story.Deal.Signed`*
+
+**Mr. Osei:** Good day. I am only here about the ticket.
 
 **Billie Marsh:** 114. KEEP TO YOUR SIDE. BOTH HALVES MATCH. THIS HALF IS YOURS.
 
-**Ash:** It's torn down the middle, very straight. Somewhere there's another half with my number on it.  
+**Ash:** It's torn down the middle, very straight. Somewhere there's another half with my number on it.
+
+**Mr. Osei:** She tore it twice. The first one was a little crooked. Please do not say that I told you.  
 <sub>event `Story.Deal.Signed`</sub>
 
 
 ### Signed_Again
 
-*paper note · on `Rival.Deal.Signed` · only if `Story.Deal.Signed` · **every time***
+*paper note · 1 day after `Rival.Deal.Signed` · while it's Deal · only if `Story.Deal.Signed` · **every time***
 
-**Billie Marsh:** 114. SAME TICKET. NEW STAPLE.
+**Billie Marsh:** 114. SAME TICKET. SHARPER PENCIL.
 
 
 ### Deal_AskedForYou
 
 *phone text · day 11 of `Rival.Now.Deal`*
 
-> *One buyer, and only talk: nothing is added to either side's customers.*
+> *It's over before she writes, so nobody waits at the door for a buyer who isn't coming.*
 
-**Billie Marsh:** there's somebody at the counter asking for 4B. do i send them over
+**Billie Marsh:** somebody at the counter asked for 4B. i sent them over. they changed their mind at the crossing
 
-- ▸ *Send them over* → `02`
-- ▸ *They can stay with you* → `03`
+- ▸ *Thank you for trying* → `02`
+- ▸ *You could have kept them* → `03`
 
-`02` **Billie Marsh:** on their way. that's one of yours, then. i've written it down
+`02` **Billie Marsh:** that's what the ticket's for
 
-`03` **Billie Marsh:** you're sure? i'll say you were sorry about it. thank you, 4B
+`03` **Billie Marsh:** i could have. then i'd have had to write it down
 
 
 ### Deal_ThreeDays
@@ -1098,7 +1373,7 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 *phone text · 1 day after `Rival.Step.Warning` · while it's Trouble*
 
-**Plumber:** two now?
+**Plumber:** heard she wrote again
 
 - ▸ *How do you know?* → `02`
 - ▸ *Is that bad?* → `03`
@@ -1136,12 +1411,12 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 > *On the stairs of the Halcyon, the day before Mr. Pruitt puts up the inspection notice. He's the sign.*
 
-**Mr. Osei:** Good evening. I am only here about the shirts.
+**Mr. Osei:** Good day. I am only here about the shirts.
 
 **Ash:** Six white shirts over one arm. He carries them like somebody asleep.
 
 - ▸ *Whose shirts?* → `03`
-- ▸ *Good evening* → `04`
+- ▸ *Good day* → `04`
 
 `03` **Mr. Osei:** Mr. Pruitt's. He likes to talk while he counts them. I listen. It is part of the service.
 
@@ -1150,12 +1425,35 @@ Scenes that start on the same event play one after the other, in this order. **�
 `04` **Mr. Osei:** It is. It's a pleasant building. There is a good deal of air on this floor.
 
 `05` **Mr. Osei:** I'm sorry for any trouble. I always say so. Now and then there is some.  
-<sub>event `Story.Osei.Met`</sub>
+<sub>event `Story.Osei.Shirts`</sub>
+
+
+### Osei_WrongDoor
+
+*at the door · on `Rival.Sign.LandlordWord` · while it's Trouble · only if `Rival.Home.Elsewhere`*
+
+> *The same sign for a player who has moved: at their own front door, the day before the notice.*
+
+**Mr. Osei:** Good day. I am only here about the shirts. They are your landlord's. I believe I have the wrong door.
+
+**Ash:** Six white shirts over one arm. Nobody has ever looked less like they had the wrong door.
+
+- ▸ *Try next door* → `03`
+- ▸ *Good day* → `04`
+
+`03` **Mr. Osei:** I will. A landlord likes to talk while counting shirts. I listen. It is part of the service.
+
+→ `05`
+
+`04` **Mr. Osei:** It is. It's a pleasant street. There is a good deal of air in this hallway.
+
+`05` **Mr. Osei:** I'm sorry for any trouble. I always say so. Now and then there is some.  
+<sub>event `Story.Osei.Shirts`</sub>
 
 
 ### Osei_After
 
-*face to face · 1 day after `Building.Inspection.Passed` · at Marsh & Daughter Dry Cleaning · while it's Open · only if `Story.Osei.Met`*
+*face to face · 1 day after `Building.Inspection.Passed` · at Marsh & Daughter Dry Cleaning · while it's Open · only if `Story.Osei.Shirts`*
 
 **Mr. Osei:** I hear it went well. I hoped it would. I said there was a smell. I never said it was a bad one.
 
@@ -1176,35 +1474,51 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 ### Faye_Why
 
-*face to face · 1 day after `Rival.Regular.Told` · at Marsh & Daughter Dry Cleaning · while it's Trouble*
+*face to face · 1 day after `Rival.Regular.Told` · at Marsh & Daughter Dry Cleaning · while it's Trouble · not if `Story.Faye.Met`*
 
 > *A regular the player has looked after said no to her and showed them the text. Lenny only noticed the teeth.*
 
-**Faye:** You're 4B! I'm Faye. I'm the one who keeps asking your people to leave you.
+**Faye:** You're 4B! I'm Faye. I'm the one who keeps asking your people to leave you.  
+<sub>event `Story.Faye.Asks`</sub>
+
+
+### Faye_WhyAgain
+
+*face to face · 1 day after `Rival.Regular.Told` · at Marsh & Daughter Dry Cleaning · while it's Trouble · only if `Story.Faye.Met` · not if `Story.Faye.Asks`*
+
+> *The same talk, for a player she has already said hello to.*
+
+**Faye:** 4B! Hi again! So you got big, and I've been asking your people to leave you. You've seen the texts. They told me they showed you.  
+<sub>event `Story.Faye.Asks`</sub>
+
+
+### Faye_Asks
+
+*face to face · on `Story.Faye.Asks`*
 
 **Faye:** I used to sell phone plans. I've been hung up on by experts. Yours say no, and then they ask if I've eaten.
 
-- ▸ *They're good people* → `03`
-- ▸ *Keep trying* → `04`
+- ▸ *They're good people* → `02`
+- ▸ *Keep trying* → `03`
 
-`03` **Faye:** They're impossible people. Is it the weight, or is it you?
+`02` **Faye:** They're impossible people. Is it the weight, or is it you?
 
-→ `05`
+→ `04`
 
-`04` **Faye:** Oh, I will. I'm on commission.
+`03` **Faye:** Oh, I will. I'm on commission.
 
-`05` **Faye:** Ms. Marsh says if I can't get them, I should find out why. So. Why?
+`04` **Faye:** Ms. Marsh says if I can't get them, I should find out why. So. Why?
 
-- ▸ *I turn up* → `06`
-- ▸ *I ask how they are* → `07`
+- ▸ *I turn up* → `05`
+- ▸ *I ask how they are* → `06`
 
-`06` **Faye:** We turn up! We turn up so hard!
+`05` **Faye:** We turn up! We turn up so hard!
 
-→ `08`
+→ `07`
 
-`07` **Faye:** That's it? That's so annoying. You can't put that on a card.
+`06` **Faye:** That's it? That's so annoying. You can't put that on a card.
 
-`08` **Faye:** Fine. No hard feelings. See you when I'm back for the next one.  
+`07` **Faye:** Fine. No hard feelings. See you when I'm back for the next one.  
 <sub>event `Story.Faye.Met`</sub>
 
 
@@ -1212,19 +1526,35 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 *face to face · 1 day after `Rival.Regular.LeftForThem` · at Marsh & Daughter Dry Cleaning · while it's Trouble · not if `Story.Faye.Met`*
 
-**Faye:** I've got one of yours. I'm Faye. I wanted to say it to your face, because you'd have found out from the bus stop.
+**Faye:** I've got one of yours. I'm Faye. I wanted to say it to your face, because you'd have found out from the bus stop.  
+<sub>event `Story.Faye.Took`</sub>
+
+
+### Faye_TookAgain
+
+*face to face · 1 day after `Rival.Regular.LeftForThem` · at Marsh & Daughter Dry Cleaning · while it's Trouble · only if `Story.Faye.Met` · not if `Story.Faye.Took`*
+
+> *The same, for a player she has already said hello to.*
+
+**Faye:** 4B. I've got one of yours. I wanted to say it to your face, because you'd have found out from the bus stop.  
+<sub>event `Story.Faye.Took`</sub>
+
+
+### Faye_Mint
+
+*face to face · on `Story.Faye.Took`*
 
 **Faye:** They felt terrible. I gave them a mint.
 
-- ▸ *How do I get them back?* → `03`
-- ▸ *Keep them* → `04`
+- ▸ *How do I get them back?* → `02`
+- ▸ *Keep them* → `03`
 
 > *True: they come back once the player has been the more reliable of the two.*
 
-`03` **Faye:** Be us. On time, every time, for weeks. Honestly, it's exhausting.  
+`02` **Faye:** Be us. On time, every time, for weeks. Honestly, it's exhausting.  
 <sub>event `Story.Faye.Met`</sub>
 
-`04` **Faye:** You don't mean that. They still say your name when the bag's a bit off. It isn't even off.  
+`03` **Faye:** You don't mean that. They still say your name when the bag's a bit off. It isn't even off.  
 <sub>event `Story.Faye.Met`</sub>
 
 
@@ -1363,7 +1693,7 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 *a thought, shown as a subtitle · on `Rival.SitDown.NotNow` · while it's Quiet · not if `Story.Billie.Named` · **every time***
 
-**Ash:** Sit down with who? Nobody's written to me.
+**Ash:** Sit down with who? I don't know whose chair it would be.
 
 
 ### SitDown_NothingToSay
@@ -1413,14 +1743,14 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 `03` **Plumber:** sure
 
-`04` **Plumber:** you'll miss her. whoever comes next won't write first
+`04` **Plumber:** you'll miss her. whoever comes next won't have the handwriting
 
 
 ### Gone_Rory
 
 *face to face · 2 days after `Rival.Crew.Folded` · at Tallow Street bus stop · while it's Gone*
 
-**Rory:** I'm really getting on it this time. I've got a job at the grocery. Ines says I say thank you too much.
+**Rory:** I'm really waiting for it this time. I've got a job at the grocery. Ines says I say thank you too much.
 
 **Rory:** Faye's back on phone plans. Mr. Osei's retired. He ironed his jacket and gave it back.
 
@@ -1496,11 +1826,11 @@ Lines the game picks when it needs one. When a situation has several, it never p
 
 ### Rory
 
-**Passing** · face to face  
+**Passing** · face to face · while it's Open  
 *When the player walks past somebody they've already talked to. Rory is at the bus stop on Tallow Street.*
 
 - Hello. Sorry. Hello.
-- Four minutes late. I've stopped taking it personally.
+- Two days late. I've stopped taking it personally.
 - I saw a fern in a window today and I had to sit down.
 
 **Passing** · face to face · while it's Trouble
@@ -1530,19 +1860,23 @@ Lines the game picks when it needs one. When a situation has several, it never p
 
 ### Mr. Osei
 
-**Passing** · face to face  
+**Passing** · face to face · while it's Open  
 *Coming or going with somebody's shirts, on Calder Street.*
 
-- Good evening. I would shake your hand, but I have just done the cuffs.
+- Good day. I would shake your hand, but I have just done the cuffs.
 - Thirty years of collars. You can tell everything from the left one. The right one is for show.
 
 ### Faye
 
-**Passing** · face to face  
+**Passing** · face to face · while it's Open  
 *On Calder Street, once she and the player have met.*
 
 - Still with them? All of them? Okay. Okay.
-- I told Ms. Marsh you said hi. You didn't. But you would have.
+- I told the boss you said hi. You didn't. But you would have.
+
+**Passing** · face to face · while it's Deal
+
+- I'm not allowed to talk to your regulars anymore. I've been waving. Is waving talking?
 
 ### Billie Marsh
 
@@ -1550,7 +1884,7 @@ Lines the game picks when it needs one. When a situation has several, it never p
 *At the shop door, just before seven. She goes on saying 4B after the player has moved. It's what's on the ticket.*
 
 - Evening, 4B.
-- You're on time. It's very irritating.
+- Nearly seven. One more collar, and then I'm a person.
 
 **Passing** · face to face · while it's Gone
 
@@ -1655,7 +1989,7 @@ Lines the game picks when it needs one. When a situation has several, it never p
 **Hello** · from update 1 · face to face  
 *The first time the player meets them.*
 
-- Hey! Hey! You're Calder Street! Sit down! Sit down! Two of whatever that is!
+- Hey! Hey! It's you! It's you! Sit down! Two of whatever that is!
 - I'm Dez. I'm Dez. Everything here's two for one. That's my whole thing. That's my whole thing.
 
 **Why** · from update 1 · face to face  
@@ -1716,7 +2050,7 @@ Lines the game picks when it needs one. When a situation has several, it never p
 **Sign** · from update 1 · phone text  
 *The day before a move. The player can act on it.*
 
-- Tide's late this week.
+- Weather coming in. If I needed something, I'd buy it today.
 
 **After** · from update 1 · face to face  
 *The day after one.*
@@ -1754,7 +2088,7 @@ Lines the game picks when it needs one. When a situation has several, it never p
 **Sign** · from update 2 · phone text  
 *The day before a move. The player can act on it.*
 
-- Just a friendly reminder that we've noticed the van! So many of us have noticed the van!
+- Just a friendly reminder that there's a form for concerns! We've run out twice this week!
 
 **After** · from update 2 · phone text  
 *The day after one.*
@@ -1870,7 +2204,7 @@ Lines the game picks when it needs one. When a situation has several, it never p
 | `Rival.SitDown.NotNow` | `AskForSitDown` | there's nothing to sit down about (`NotNow`) |
 | `Rival.Crew.Folded` | `Rival.Crew.Folded` | two weeks with no money, and the crew is finished |
 
-How things stand. `Rival.Now.` and one of the first three starts when they come to stand that way, and its days are counted for as long as they do. `Open` is any of the first three, and `Any` is all four.
+How things stand. `Rival.Now.` and one of the first three counts the days in a row that they've stood that way. `Rival.InAll.` counts those days in all: a change only stops it for a while, and from its day on the scene is due whenever things stand that way, until it has played. `Open` is any of the first three, and `Any` is all four.
 
 | Standing | True when |
 | --- | --- |
@@ -1882,13 +2216,13 @@ How things stand. `Rival.Now.` and one of the first three starts when they come 
 A scene can also ask about every `Story.` flag the dialogue has set, and:
 
 - `Rival.Home.Halcyon`: the player still lives in 4B
+- `Rival.Home.Elsewhere`: the player has moved out of 4B, to the house on Calder Street or anywhere after it
 
 ## What the story tells the game
 
 | Event | What it means |
 | --- | --- |
 | `Rival.Answer.Sign` | the player said yes to the deal: call `SignDeal`. With friends online, get the second player's yes first |
-| `Rival.Answer.Small` | the player would sooner stay small: call `TakeNewCustomers` with no |
 | `Rival.Answer.LetItEnd` | the player doesn't want the deal renewed: call `RenewDeal` with no |
 
 ## Words the game fills in

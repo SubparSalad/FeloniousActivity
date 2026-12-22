@@ -16,7 +16,7 @@ Three things keep her from being an obstacle:
 
 - **She has a reason, and it isn't greed.** The hotel bought a machine, and five people who pressed its sheets had nothing to press. She couldn't tell any of them to go. The same thing happened to Ash, from the other end.
 - **Saying no gets as good a story as saying yes.** So does staying small enough that she never has to ask. All three ways meet the same people and end with the same jacket, and each one hears it differently.
-- **She's always polite, and the politeness is real.** She writes so that people can read it again when they've calmed down. That's also the warning: when the cards stop, something is about to happen.
+- **She's always polite, and the politeness is real.** She writes so that people can read it again when they've calmed down. What she never writes about is her own next move.
 
 ## Who they are
 
@@ -35,23 +35,23 @@ Pearl isn't in the crew. She does the books, so she knows, and she hasn't told h
 1. Billie had 4B for one winter. The shop needed a boiler and the bank said no. She learned from Plumber, paid him back early, went home and thought that was the end of it. The loose floorboard is hers. So are Plumber's rules: he only ever said "rule" and a number, and she wrote them down in order, on laundry tickets.
 2. The hotel stopped sending its sheets. She went back to the only other trade she knew, to keep five people in work.
 3. Plumber kept filling the room, and never told a new student that there was a street here already. So each time he does it, she orders a jacket in their size, for the day it goes wrong.
-4. Rory had 4B before Ash. He's the R. of the note under the floorboard. He let Tobes in, Tobes told everybody, the rent was late and the landlord came. Billie paid what he owed and gave him number 96. *"He wears people out and she takes them in."*
+4. Rory had 4B before Ash. He's the R. of the note under the floorboard. He let Tobes in, Tobes told everybody, the rent was late and the landlord came. Billie paid what he owed and gave him number 113. *"He wears people out and she takes them in."*
 5. Then Ash moved in. **Number 114 isn't Ash. It's a jacket on a rail, waiting to see if Ash will need it.** Every card she writes from stage 3 on has that number, and what it means is the last thing anybody finds out.
 
 ## Three ways through
 
-Which one a player is on is how things stand that day, and it can change on any day. Nobody loses a part of the story by changing their mind. The check plays every change, on every day, to be sure.
+Everybody starts out small. A player who grows gets the first notice about three weeks after the crew learns their name, and an offer two days later. Which way a player is on is how things stand that day, and it can change on any day. Nobody loses a part of the story by changing their mind, not even somebody who does it every week: the first meetings with Pearl, Rory and Billie count the days in all. The check plays every change, on every day, to be sure.
 
 | | Stays small | Signs the deal | Says no |
 | --- | --- | --- | --- |
-| **It starts with** | A card with a clean bill: *TIDY. ON TIME. NO TROUBLE. NO CHARGE.* | Half a ticket, torn very straight | A card that finds a fault: *HAS GOTTEN TOO BIG* |
+| **It starts with** | A card with a clean bill: *TIDY. SMALL. NO TROUBLE. NO CHARGE.* | Mr. Osei at the door with half a ticket, torn very straight | A card that finds a fault: *HAS GOTTEN TOO BIG* |
 | **Pearl** | Had to ask what you looked like | Has seen your half in the good drawer | Says Billie ironed the same shirt twice. *"From her, that's shouting."* |
 | **Rory** | Was told he could say, if you asked | Is allowed to say hello now, and practiced it in the van | Isn't meant to talk to you, so he talks near you |
-| **Billie** | Asks you to come and say hello | Owes you a cup of tea | Comes to your bus stop, alone, on the bus |
-| **Rule fifteen** | *"You've already got it."* | *"You signed it. You just haven't heard it with the number on."* | *"I don't think you know your size yet. I'd like to see it."* |
-| **The jacket** | On the door handle, and you may send it back | She holds it out for your arms. *"It isn't a job. It's a jacket."* | She brings it herself, and goes on being your rival |
+| **Billie** | Asks you to come and say hello | Doesn't know how you take your tea, and means to find out | Comes to the bus stop, alone, and asks if somebody's sitting there |
+| **Rule fifteen** | *"You've already got it."* | *"You've agreed with me once. I'll try for twice."* | *"I don't think you know your size yet. I'd like to see it."* |
+| **The jacket** | Mr. Osei brings it, and he is only here about the jacket | She holds it out for your arms. *"It isn't a job. It's a jacket."* | She brings it herself, and goes on being your rival |
 
-The deal, the moves, the traced moves, the sit-downs and the broken tickets come on top, whenever the rules make them happen.
+Faye says hello to everybody in the second week, before there's anything to be sorry about: if you ever get big, she's the one who comes after your regulars. The deal, the moves, the traced moves, the sit-downs and the broken tickets come on top, whenever the rules make them happen.
 
 **If they fold.** Two weeks with no money ends the crew. A new card goes in the window: *WE HAVE STOPPED DOING DELIVERIES.* The shop stays open three days a week, for clothes. Billie tells everybody herself, one at a time. The player may feel fine about it, and one of the answers says so, but nobody claps.
 
@@ -64,10 +64,10 @@ These were all in the demo before anyone wrote stage 3. None of it had to change
 | The note on day 12, *FINISH YOUR LITTLE SEMESTER* | It's Plumber's word. He used it on Billie the week she paid him back |
 | Plumber goes quiet about somebody with neat handwriting | His student who left early, and the only one who ever paid early |
 | A note signed R. under the floorboard: pay him early, and don't let anybody in | Rory, who had already done the second one |
-| Plumber, about the last student: *"he graduated"* | *"I'd have said evicted."* |
-| Tobes asks a lot of questions in a very clean jacket | He's nobody's scout. The shop cleans his jacket and he pays in things he's seen |
+| Plumber, if you ask about the last student: *"he graduated"* | *"It's nice of him. I'd have said evicted."* |
+| Tobes asks a lot of questions in a very clean jacket | Not a scout of Billie's. The shop cleans the jacket, and Tobes pays in things he's seen |
 
-That last one was the question the design left open (T5 in [the rivals page](../rivals.md#decisions-for-the-director)). A spy would have been simpler. Somebody who tells everybody everything because he likes being interesting is worse, and it's why Rory lost the room.
+That last one was the question the design left open (T5 in [the rivals page](../rivals.md#decisions-for-the-director)). A spy would have been simpler. Somebody who tells everybody everything is worse, and it's why Rory lost the room. It closes only that one door: *"I expect he pays other people too"* is as far as Billie goes, because Tobes can be hired in update 2 and has to stay a question until then.
 
 ## The other five
 
@@ -86,7 +86,8 @@ Their seven moments are the first meeting, why they do it, a yes, a no, the day 
 ## What it leans on
 
 - **Nobody here is a villain, and nobody is fooled.** Billie tells you when she's coming for your customers. The player can lie to her once, and she already knew.
-- **The crew never writes about its own move.** The sign the day before is always something you notice: Rory with a card, Mr. Osei on the stairs with six shirts.
+- **The crew never writes about its own move.** The sign the day before is something you notice, such as Mr. Osei with six shirts for your landlord. What they did is something you hear about, such as Rory the day after, with a card he's supposed to read out.
+- **It fits a player who has moved.** The demo's best ending takes them to Calder Street. Then the new face sits in a van across the street, the card goes to Doreen by mail, and Mr. Osei believes he has the wrong door.
 - **No line promises what the rules don't do.** Every moment here is one that the rules really send, and the check reads their list.
 - **Everybody in a crew is over 21,** and nobody works on anybody younger ([content rules](../content-rules.md)). Nobody is hurt in stage 3.
 - **Lost jobs aren't the joke.** The jokes are about curtains, tickets, buses and tea.
@@ -95,9 +96,9 @@ Their seven moments are the first meeting, why they do it, a yes, a no, the day 
 
 ## What the game has to do for it
 
-- **The bus stop and the shop.** Rory waits at the Tallow Street stop. Pearl sits outside the dry cleaner's while it's open. Billie's own talks are on the step at the back, after it closes at seven.
+- **The bus stop and the shop.** Rory waits at the Tallow Street stop. No bus is ever seen there, because buses start in update 1. Pearl sits outside the dry cleaner's while it's open. Billie's own talks are on the step at the back, after it closes at seven.
 - **The unknown number gets a name.** When the player finds out who writes, the thread on the phone turns from *Unknown number* into *Marsh & Daughter*. It's the same thread, with everything still in it.
-- **One conversation a day.** Each of them waits for the player to come by, so somebody who hasn't been out in a week doesn't walk into three at once.
+- **One conversation a day.** Each of them waits for the player to come by, so somebody who hasn't been out in a week doesn't walk into three at once. Billie goes first, because the player asked for it or was asked.
 - **A jacket that hangs by the door.** Something to wear can come later. In co-op there's one for each player.
 - **The half ticket stays in the notebook,** and the player can say there that this one is the last. Her card asks only the first time.
 - **A sign in the shop window** for after they fold, and three open days a week.
@@ -107,4 +108,4 @@ Their seven moments are the first meeting, why they do it, a yes, a no, the day 
 1. When does the player first say "she" instead of "they"?
 2. Ask somebody who said no whether they'd sooner have said yes. Ask the other one too. If everybody gives the same answer, one of the ways is too thin.
 3. Does anybody notice the number on the cards before the jacket?
-4. After they fold, does the player go into the shop?
+4. After they fold, does the player go and look at the window? (The shop's door opens in update 2.)

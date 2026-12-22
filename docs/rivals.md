@@ -157,7 +157,7 @@ A deal is a text or a sit-down with a clear offer. The game never enforces one. 
 
 | Deal | What it is | The catch | Release |
 | --- | --- | --- | --- |
-| **Keep to your side** | You take the buildings, they take the street | You can't grow past 30% of the neighborhood without breaking it | Stage 3 |
+| **Keep to your side** | There's a line. They leave your regulars alone, and you stay on your side of it | You can't grow past 30% of the neighborhood without breaking it | Stage 3 |
 | **Pay the tax** | 10 to 25% of what you sell on their blocks, by crew, same day every week | Respect bargains it down, to nothing at 80. Each envelope is a meeting someone can photograph. | Update 1 |
 | **A truce** | Everything stops for two weeks | $500, and both sides use the time | Update 1 |
 | **Supply them** | You grow it, they sell it. Pounds, not bags. | If they fall, you're the name they give | Update 1 |
@@ -309,7 +309,7 @@ T1 is decided. The others have a recommendation, and the tables already follow i
 | T2 | One detective for the whole town in solo and co-op, so being second protects you? | Yes. It's what makes a rival worth keeping. |
 | T3 | No gunfights before Later? | Yes. Robbery is as far as Update 1 goes. |
 | T4 | The five crews and their names | Keep them |
-| T5 | Is Billie Marsh the hand behind the demo's index card and a former student of Plumber's? Is Tobes her scout? | Yes to Billie, and no to Tobes. Stage 3's story is written, and in it he's nobody's scout: the shop cleans his jacket, and he pays in things he's seen. |
+| T5 | Is Billie Marsh the hand behind the demo's index card and a former student of Plumber's? Is Tobes her scout? | Yes to Billie, and no to Tobes. Stage 3's story is written, and in it Tobes isn't one of hers: the shop cleans the jacket, and Tobes pays in things he's seen. What else he is stays open. |
 | T6 | Turf fades on in-game days in solo and co-op, real days only on servers? The economy design says real days. | Yes |
 | T7 | The story research has a rival recruiting local kids in Act 2 | Cut it, for content rule 5. Have them recruit your regulars. |
 
