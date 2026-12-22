@@ -138,7 +138,7 @@ Deciding what the game should do is your job as designer. Here's a starting spec
    - A watering can you can pick up, carry and drop.
 3. **Merge.** On GitHub, open the `mcp/pick-up` pull request, read the changes, and click **Merge pull request**. It should close your issue. On your PC, switch to `main` and pull.
 4. **Tick the roadmap.** In [docs/roadmap.md](../../roadmap.md), change `- [ ] Learning months: Unreal project created and committed, a character walking a gray-box space, a second player connected` to `- [x] …`. Commit `docs: tick the gray-box room on the roadmap` and push.
-5. **Your first build.** In the editor, **Platforms → Linux → Package Project**, and choose `~/Dev/Builds` (outside the repository). The first package takes a while. Open the folder it makes and run the `.sh` file inside to play the game without the editor. It's a native Linux build, so it also runs on a Steam Deck. It isn't a release, so there's no version number yet.
+5. **Your first build.** Follow [Making a build, Parts 1 to 3](../making-a-build.md#part-1-settings-you-set-once). The first one takes a while, so start it before dinner. You end up with a folder that plays the game without the editor. It's a native Linux build, so it also runs on a Steam Deck. It isn't a release, so there's no version number yet.
 6. **Look back.** The tech plan asks for a monthly check against the roadmap. Write three short notes: what was fun, what was hard, and what you'd change about how you work. Then ask Claude:
 
    > Read docs/roadmap.md and my notes: (paste them). Plan month two the same way as the first-month guide: weeknight-sized sessions, each ending with something that works, aimed at the next roadmap box, a plant that grows through visible stages.

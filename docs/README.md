@@ -39,7 +39,8 @@ The design docs are private for now, so these links open only for the project's 
 | [Multiplayer plan](multiplayer.md) | How co-op is networked: what lives on the server, how the plant, selling, cash, saves, bagging and heat reach every player, joining and leaving, crew saves, hosting on Linux and Steam, and the replication mistakes to avoid. |
 | [Rivals and territory](rivals.md) | Who else sells in town from stage 3 on: five rival crews, how customers choose between you, how a block is gained and lost, how trouble climbs one step at a time, why being the second loudest is safest, and how it all works in co-op. |
 | [Similar games](research/similar-games.md) | What competing crime games and hands-on sims charge, sell and get praised or criticized for, and the gaps Felonious Activity can fill. Researched December 2026. |
-| [Builds and releases, working notes](research/builds-and-releases.md) | What was checked for the build and release plan: Linux and Windows builds, Steam and the Steam Deck, speed, crash reports, and what GitHub can do. The plan itself isn't written yet. |
+| [Age ratings and store rules](research/age-ratings-and-stores.md) | Where a game about growing and selling drugs can be sold and how it gets rated: the ratings to expect, what got other games refused, what each design choice does, the AI disclosure text, video and ad rules, and a checklist for each release. Research, not legal advice. |
+| [Builds and releases](builds-and-releases.md) | How the project becomes something people can run: which kind of build when, Linux and Windows, the Steam Deck, the speed to reach, versions and saves, crash reports, Steam, and what GitHub can and can't do. |
 | [Steam store page draft](marketing/steam-store-page.md) | The store page text, tags and mature content text, briefs for the capsule, screenshots and trailer, and which stage delivers each claim. Not submitted to Steam. |
 | [Project setup](guides/project-setup.md) | Install the tools and get the project running on your PC. |
 | [Saving your work](guides/saving-your-work.md) | The daily loop: test, commit, push. |
@@ -50,6 +51,10 @@ The design docs are private for now, so these links open only for the project's 
 | [Unreal on Linux](guides/unreal-on-linux.md) | Where CachyOS differs from Windows tutorials, and what to do when the editor misbehaves. |
 | [Testing your work](guides/testing-your-work.md) | Ways to play in the editor, two-player tests, console commands and bug reports. |
 | [Playtest kit](playtest/README.md) | Watching somebody else play: what to test each build week and with whom, [the words to say](playtest/running-a-session.md), sheets to print, [what counts as a pass at the fun check](playtest/fun-check.md), [how a finding becomes a change](playtest/findings.md), and [the session log](playtest/session-log.md) that plays a session again and reports on it. |
+| [Making a build](guides/making-a-build.md) | The game as a folder that runs without Unreal: for yourself, for a tester, and what to do when it crashes for them. |
+| [Measuring speed](guides/measuring-speed.md) | Three spots in the studio, one minute each, and a script that says whether it's fast enough. |
+| [Windows builds](guides/windows-builds.md) | The second drive with Windows 11, and making the Windows version there. For months 3 to 9. |
+| [Steam builds](guides/steam-builds.md) | From joining Steam to uploading a build, letting testers in and trying it on a Deck. For stage 4. |
 | [Unreal words](guides/unreal-words.md) | Every term the guides use, in plain words. |
 | [The demo story](story/demo-story.md) | The one-room demo's cast, how the story unfolds and its endings. |
 | [The people outside the door](people-at-the-door.md) | How everyone who comes to the door behaves: when they come, where they wait, what they notice, how they knock, react and leave, with state charts, the neighbor's day, and how to build it in Unreal for each demo version. |

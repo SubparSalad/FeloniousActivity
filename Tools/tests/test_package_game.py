@@ -114,7 +114,7 @@ class PackageGameTest(unittest.TestCase):
         self.assertNotIn("-nodebuginfo", self.flags())
 
     def test_a_test_build_can_have_uncommitted_changes_and_says_so(self):
-        self.repo.write("Data/DT_Something.csv", "Name\n")
+        self.repo.write("Data/Core/DT_GameRules.csv", "Name\n")
         self.assert_packages()
         self.assertIn("uncommitted", self.output)
         self.assertIn("uncommitted", (self.only_build() / "Linux/build-info.txt").read_text(encoding="utf-8"))
@@ -167,8 +167,8 @@ class PackageGameTest(unittest.TestCase):
         self.assertNotIn("uncommitted", info)
 
     def test_a_shipping_build_refuses_uncommitted_changes(self):
-        self.repo.write("Data/DT_Something.csv", "Name\n")
-        self.assert_refuses("--shipping", naming=["Data/DT_Something.csv"])
+        self.repo.write("Data/Core/DT_GameRules.csv", "Name\n")
+        self.assert_refuses("--shipping", naming=["Data/Core/DT_GameRules.csv"])
 
     def test_a_shipping_build_refuses_a_version_already_given_out(self):
         self.repo.git("tag", "v0.1.0")

@@ -121,7 +121,7 @@ It should end with *All clean*. If not, give Claude the lines with a ✗.
 
 **Write down what changed.** Ask Claude:
 
-> The next build is 0.1.0. In CHANGELOG.md, put the Unreleased lines under a heading for it with today's date and start a new empty Unreleased section. Write docs/patch-notes/0.1.0.md from it with the template, and add its row to the table.
+> The next build is 0.1.0. In CHANGELOG.md, put the Unreleased lines under a heading for it with today's date and start a new empty Unreleased section. Write its patch notes from that, in docs/patch-notes, with the template, and add its row to the table.
 
 Read both. They're your words to players, so change anything that doesn't sound like you.
 
