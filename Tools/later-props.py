@@ -13,6 +13,7 @@ It needs nothing but Python. The models themselves come from Tools/make-later-mo
 Tools/make-visitor-models.py: run those first after changing a model.
 """
 
+import argparse
 import csv
 import re
 import sys
@@ -138,7 +139,9 @@ def fill(page, body, check):
 
 
 def main():
-    check = "--check" in sys.argv[1:]
+    parser = argparse.ArgumentParser(description="Fill in the two pages about the props for demo versions 2 to 5.")
+    parser.add_argument("--check", action="store_true", help="only check that they match, and write nothing")
+    check = parser.parse_args().check
     log, places = read(LOG), read(PLACES)
     check_places(places, log)
     found = models(log)

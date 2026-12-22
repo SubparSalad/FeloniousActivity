@@ -22,13 +22,13 @@ Version,Name,Asset,X,Y,Z,Yaw,ScaleX,ScaleY,ScaleZ,Replaces,Note
 2,FloorHole,SM_FloorHole,-230,25,0,0,1,1,1,,Needs an opening in Floor from X -260 to -200 and Y 15 to 35: build Floor from four cubes around it
 2,ShoeBox_Stash,SM_ShoeBox,-230,25,-14,0,1,1,1,,Only once the stash is built
 2,TrashCan,SM_TrashCan,280,15,0,90,1,1,1,,
-2,DoorViewer,SM_DoorViewer,-200,-250,160,0,1,1,1,,Attach it to FrontDoor so it swings along
-2,Deadbolt,SM_Deadbolt,-156.5,-250,125,0,1,1,1,,Attach it to FrontDoor
-2,Deadbolt_Turn,SM_Deadbolt_Turn,-156.5,-250,125,0,1,1,1,,Attach it to FrontDoor. Turn it around Y by 90 to lock
-2,DeadboltBolt,SM_DeadboltBolt,-156.5,-250,125,0,1,1,1,,Attach it to FrontDoor. Slide it 2.5 along X to lock
+2,DoorViewer,SM_DoorViewer,-200,-250,160,0,1,1,1,,"Part of BP_FrontDoor, not of the level: see [The door's parts](#the-doors-parts)"
+2,Deadbolt,SM_Deadbolt,-156.5,-250,125,0,1,1,1,,"Part of BP_FrontDoor, not of the level: see [The door's parts](#the-doors-parts)"
+2,Deadbolt_Turn,SM_Deadbolt_Turn,-156.5,-250,125,0,1,1,1,,"Part of BP_FrontDoor, not of the level: see [The door's parts](#the-doors-parts). Turn it around Y by 90 to lock"
+2,DeadboltBolt,SM_DeadboltBolt,-156.5,-250,125,0,1,1,1,,"Part of BP_FrontDoor, not of the level: see [The door's parts](#the-doors-parts). Slide it 2.5 along X to lock"
 2,SmokeAlarm,SM_SmokeAlarm,-120,-120,260,0,1,1,1,,Ms. Varga looks at it from Spot_InsideDoor
-2,ClipFan,SM_ClipFan,245,197.5,98.5,180,1,1,1,,Clamped to the closet shelf and aimed at the plant
-2,ClipFan_Blades,SM_ClipFan_Blades,245,197.5,98.5,180,1,1,1,,Same place. Spin it
+2,ClipFan,SM_ClipFan,245,191,98.5,180,1,1,1,,"Clamped to the closet shelf. It blows level, just over the top of the plant"
+2,ClipFan_Blades,SM_ClipFan_Blades,245,191,98.5,180,1,1,1,,Same place. Spin it
 2,CarbonFilter,SM_CarbonFilter,285,122,245,180,1,1,1,,The filter kit is one straight run under the closet's ceiling: filter then fan then duct then grille
 2,ExhaustFan,SM_ExhaustFan_10cm,285,152,245,180,1,1,1,,
 2,Duct,SM_Duct_10cm,285,167,245,180,1,0.815,1,,
@@ -39,19 +39,21 @@ Version,Name,Asset,X,Y,Z,Yaw,ScaleX,ScaleY,ScaleZ,Replaces,Note
 2,Streetlight_D,SM_Streetlight,300,1745,-1000,180,1,1,1,,
 2,BusShelter,SM_BusShelter,-200,1935,-1000,180,1,1,1,,Open toward the street and toward your window (#217)
 2,BusStopSign,SM_BusStopSign,20,1760,-1000,180,1,1,1,,
-2,PatrolCar,SM_PatrolCar,100,985,-1000,90,1,1,1,,A sample. It drives past on the near lane or parks across the road
+2,PatrolCar,SM_PatrolCar,100,1595,-1000,-90,1,1,1,,"A sample, parked across the street where you can see it. Down by your own wall it is hidden under the window"
+2,Car_A,SM_Car,620,1595,-1000,-90,1,1,1,,"Ordinary parked cars, so a car on its own never means police. Give each its own color"
+2,Car_B,SM_Car,-760,1595,-1000,-90,1,1,1,,
 2,BuildingBin,SM_BuildingBin,500,330,-1000,0,1,1,1,,Against the building's wall. Put it in the lobby once there is one
 2,BuildingBin_Lid,SM_BuildingBin_Lid,500,291,-903,0,1,1,1,,
 3,WallCalendar,SM_WallCalendar,220,115,165,90,1,1,1,,Under the clock
-4,GrowTent,SM_GrowTent_2x4,80,-218.5,0,0,1,1,1,,GrowTent_2x4. Against the wall behind the table
-4,GrowTent_Flap,SM_GrowTent_Flap_Open,80,-218.5,0,0,1,1,1,,Swap in SM_GrowTent_Flap when it's zipped shut
-4,Tent_Pot_A,SM_Pot_Fabric11L,52,-216,1.3,0,1,1,1,,
-4,Tent_Pot_B,SM_Pot_Fabric11L,108,-216,1.3,0,1,1,1,,The second plant's own pot
-4,Tent_Lamp,SM_GrowLamp_SP200,80,-218.5,120,0,1,1,1,,A sample height. It hangs from the tent's bars at Z 172 on SM_LampHanger
-4,DryingLine,SM_DryingLine,23,-204,160,0,1.14,1,1,,Inside the tent once it's empty: dark and out of sight
-4,HangingBranch,SM_HangingBranch,60,-204,155.3,0,1,1,1,,A sample: up to eight fit along the line
-4,LineClip,SM_LineClip,60,-204,155.8,0,1,1,1,,
-4,OutletTimer,SM_OutletTimer,-20,249.2,30,180,1,1,1,,On the outlet. LampPlug moves 3.6 further from the wall
+4,GrowTent,SM_GrowTent_2x4,76,-218.5,0,0,1,1,1,,GrowTent_2x4. Against the wall behind the table
+4,GrowTent_Flap,SM_GrowTent_Flap_Open,76,-218.5,0,0,1,1,1,,Swap in SM_GrowTent_Flap when it's zipped shut
+4,Tent_Pot_A,SM_Pot_Fabric11L,48,-216,1.3,0,1,1,1,,
+4,Tent_Pot_B,SM_Pot_Fabric11L,104,-216,1.3,0,1,1,1,,The second plant's own pot
+4,Tent_Lamp,SM_GrowLamp_SP200,76,-218.5,120,0,1,1,1,,A sample height. It hangs from the tent's bars at Z 172 on SM_LampHanger
+4,DryingLine,SM_DryingLine,19,-204,160,0,1.14,1,1,,Inside the tent once it's empty: dark and out of sight
+4,HangingBranch,SM_HangingBranch,56,-204,155.3,0,1,1,1,,A sample: up to eight fit along the line
+4,LineClip,SM_LineClip,56,-204,155.8,0,1,1,1,,
+4,OutletTimer,SM_OutletTimer,-20,249.2,30,180,1,1,1,,"On the outlet. LampPlug moves 3.6 further from the wall and 2 down, into the timer"
 4,OutletTimer_Dial,SM_OutletTimer_Dial,-20,245.3,31.2,180,1,1,1,,
 5,Fridge,SM_Fridge,267.5,-40,0,90,1,1,1,Fridge,
 5,Fridge_Door,SM_Fridge_Door,240,-69.8,7,90,1,1,1,,Turn it around Z to open it. The other door carries Note_Welcome
@@ -66,8 +68,8 @@ Version,Name,Asset,X,Y,Z,Yaw,ScaleX,ScaleY,ScaleZ,Replaces,Note
 5,Poster_Travel,SM_Poster,-300,180,170,-90,1,1,1,,
 5,Poster_Cat,SM_Poster,65,250,170,180,1,1,1,,
 5,Poster_BusMap,SM_Poster,125,250,170,180,1,1,1,,
-5,Blinds,SM_Blinds,-100,250,210,180,1,1,1,,Instead of the curtains. SM_Blinds_Raised goes at the same place
-5,WindowFoil,SM_WindowFoil,-100,250,90,180,1,1,1,,Window_Foil. Not together with the curtains or the blinds
+5,Blinds,SM_Blinds,-100,250,210,180,1,1,1,,Instead of the curtains. SM_Blinds_Raised goes at the same place. Turn Window_Light down while they're closed
+5,WindowFoil,SM_WindowFoil,-100,250,90,180,1,1,1,,Window_Foil. Not together with the curtains or the blinds. Set Window_Light to 0 while it's up: the light sits on the room's side of the foil
 5,StringLights,SM_StringLights,0,250,246,180,1,1,1,,
 5,FuseBox,SM_FuseBox,-2,-250,170,0,1,1,1,,
 5,FuseBox_Door,SM_FuseBox_Door,-16,-241,151,0,1,1,1,,
@@ -86,6 +88,6 @@ Version,Name,Asset,X,Y,Z,Yaw,ScaleX,ScaleY,ScaleZ,Replaces,Note
 5,Gift_Clock,SM_Gift_Clock,73,238,118,180,1,1,1,,On WallShelf
 5,Gift_Tin,SM_Gift_Tin,92,239,118,180,1,1,1,,On WallShelf. SM_Gift_Tin_Lid goes at the same place
 5,Gift_BusPhoto,SM_Gift_BusPhoto,114,239,118,180,1,1,1,,On WallShelf
-5,Gift_TomatoPlant,SM_Gift_TomatoPlant,-65,249.6,93,180,1,1,1,,On the windowsill
+5,Gift_TomatoPlant,SM_Gift_TomatoPlant,-65,249.6,93,180,1,1,1,,"On the windowsill. Move it to the fridge's top (270, -40, 170) while the curtains, the blinds or the foil cover the window: the sill isn't deep enough for both"
 5,Gift_VendingLabel,SM_Gift_VendingLabel,15,250,160,180,1,1,1,,
 5,Gift_Drawing,SM_Gift_Drawing,235,-42,102,90,1,1,1,,On the fridge door: attach it

@@ -23,11 +23,10 @@ It needs numpy (sudo pacman -S python-numpy).
 from __future__ import annotations
 
 import math
-import sys
 
 import numpy as np
 
-from meshkit import (Model, box, cylinder, ellipsoid, limb, merge, pillow, quad, rod, rot_x, rot_y, rot_z, skin, span,
+from meshkit import (Model, box, cylinder, ellipsoid, limb, merge, part_of_name, pillow, quad, rod, rot_x, rot_y, rot_z, skin, span,
                      surface, torus, turned, write_models)
 
 RECIPE_VERSION = "1"
@@ -57,9 +56,9 @@ PEOPLE = [
     ("Varga", 2, 163, 0.96, 0.44, 0, "front", "cradle", "tail", ("collar", "buttons", "glasses"), "one hand out with a flashlight, a clipboard on the other arm"),
     ("Sal", 2, 174, 1.24, 0.47, 1, "down", "down", "short", ("collar", "cap", "mustache", "pockets"), "broad, in a work shirt and a cap, a hand down for his toolbox"),
     ("Coombs", 2, 183, 1.08, 0.485, 0, "belt", "belt", "short", ("collar", "dutybelt", "badge", "brim"), "in uniform, thumbs in the belt, under a wide hat"),
-    ("Tobes", 3, 188, 0.98, 0.45, 0, "down", "down", "short", ("zipper", "collar"), "tall, in a very clean jacket"),
+    ("Tobes", 3, 188, 0.98, 0.45, 0, "down", "down", "quiff", ("zipper", "tallcollar"), "tall, his hair swept up, in a very clean jacket"),
     ("Wren", 3, 165, 0.92, 0.27, 0, "front", "down", "knot", ("open", "apron"), "in a coat over a bar apron, a card in one hand"),
-    ("Plumber", 4, 178, 1.06, 0.45, 0, "down", "down", "short", ("zipper", "collar", "pockets"), "in a clean work jacket, a hand down for the toolbox he never opens"),
+    ("Plumber", 4, 178, 1.06, 0.45, 0, "down", "down", "short", ("zipper", "collar", "pockets", "beard"), "bearded, in a clean work jacket, a hand down for the toolbox he never opens"),
     ("Emmett", 4, 176, 0.98, 0.46, 0, "front", "shoulder", "short", ("cap", "vest", "phone"), "one hand up under a box on his shoulder, a phone strapped to the other wrist"),
 ]
 
@@ -126,6 +125,9 @@ def person(name, version, height, build, hem, stoop, right, left, hair, extras, 
     if "collar" in extras:
         ring = [(0.043 * h * math.cos(a), lean(0.835 * h) + 0.041 * h * math.sin(a), 0.838 * h - 0.012 * h * (1 if math.sin(a) < -0.5 else 0)) for a in np.linspace(-1.25, 4.39, 22)]
         coat.append(rod(ring, 0.0105 * h, 8))
+    if "tallcollar" in extras:              # zipped up to the chin
+        coat.append(skin([(z * h, 0, lean(z * h), 0.042 * h, 0.042 * h) for z in (0.822, 0.868)], 24, 2, bottom=False, top=False))
+        coat.append(torus(0.0415 * h, 0.7, 360, 24, 6).moved(rot_x(90), (0, lean(0.868 * h), 0.868 * h)))
     if "belt" in extras:
         z = 0.60 * h
         body.add("Graybox_Dark", belt(rows, z, h, lean, 0.9, 4.5), box((5, 2, 4.5), (0, front(z) - 1.0, z)))
@@ -202,12 +204,14 @@ def head(name, version, h, hair, extras):
     cap = lambda low, out, back=0.2, front_z=6.4: hair_shell(mid, k, rx, ry, rz, low, out, back, front_z)
     if hair == "thin":                       # a fringe around the back, nothing on top
         m.add("Graybox_Hair", *[ellipsoid(1.4 * k, 4.8 * k, 3.4 * k, at(s * 6.7, 3.0, 1.0), 12, 8) for s in (-1, 1)], ellipsoid(5.8 * k, 1.9 * k, 3.8 * k, at(0, 8.3, 0.6), 14, 8))
-    if hair in ("short", "messy", "knot", "tail", "bob", "curls"):
-        m.add("Graybox_Hair", cap({"short": -2.0, "messy": -3.0, "knot": -3.4, "tail": -3.4, "bob": -5.5, "curls": -3.0}[hair], 0.9 if hair == "short" else 1.1))
+    if hair in ("short", "quiff", "messy", "knot", "tail", "bob", "curls"):
+        m.add("Graybox_Hair", cap({"short": -2.0, "quiff": -2.0, "messy": -3.0, "knot": -3.4, "tail": -3.4, "bob": -5.5, "curls": -3.0}[hair], 0.9 if hair in ("short", "quiff") else 1.1))
     if hair == "messy":
         rng = np.random.default_rng(174)
         m.add("Graybox_Hair", *[limb(at(3.8 * math.cos(a), 1 + 4.6 * math.sin(a), 9.8), at(6.6 * math.cos(a + 0.5), 0.6 + 7.4 * math.sin(a + 0.5), 11.6 + r), 1.8 * k, 0.6 * k, 7, 2)
                                 for a, r in zip(np.linspace(0, 5.7, 10), rng.uniform(-0.8, 1.4, 10))])
+    if hair == "quiff":
+        m.add("Graybox_Hair", *[limb(at(x, -5.6, 9.2), at(x * 0.8, 1.5, 13.6 - 0.12 * x * x), 2.5 * k, 1.7 * k, 10, 3) for x in (-3.6, -1.2, 1.2, 3.6)])
     if hair == "bob":
         m.add("Graybox_Hair", *[ellipsoid(1.9 * k, 5.6 * k, 8.2 * k, at(s * 7.3, 2.6, -2.8), 12, 10) for s in (-1, 1)], ellipsoid(6.6 * k, 2.4 * k, 8.4 * k, at(0, 8.2, -2.6), 16, 10))
     if hair == "curls":
@@ -217,6 +221,15 @@ def head(name, version, h, hair, extras):
         m.add("Graybox_Hair", ellipsoid(3.6 * k, 3.4 * k, 3.0 * k, at(0, 4.6, 12.8), 14, 9))
     if hair == "tail":
         m.add("Graybox_Hair", rod([at(0, 8.6, 4), at(0, 12.2, 3), at(0, 12.8, -3), at(0, 11.4, -10)], [1.6 * k, 2.2 * k, 2.0 * k, 0.7 * k], 10))
+    if "beard" in extras:
+        def jaw(u, v):                       # from one ear around the chin to the other, below the mouth
+            a = math.pi * (1.0 + u)
+            low, high = -0.97, -0.30 - 0.32 * max(0.0, -math.sin(a)) ** 3
+            z = low + (high - low) * v
+            wide, deep, mid_y = (float(np.interp(z, (-0.98, -0.80, -0.45, 0.0), values)) for values in ((2.6, 4.8, 6.4, 7.4), (2.6, 5.6, 7.8, 9.4), (-4.2, -2.6, -1.0, 0.0)))
+            out = 0.9 * math.sin(math.pi * min(1.0, 0.12 + v * 0.95)) + 0.15
+            return at((wide + out) * math.cos(a), mid_y + (deep + out) * math.sin(a), z * 11.6)
+        m.add("Graybox_Hair", surface(jaw, 24, 8, False), *[limb(at(0, -9.2, -4.4), at(s * 3.2, -8.0, -5.0), 0.8 * k, 0.5 * k, 8, 2) for s in (-1, 1)])
     if "mustache" in extras:
         m.add("Graybox_Hair", *[limb(at(0, -9.4, -4.2), at(s * 3.4, -8.3, -4.9), 0.95 * k, 0.45 * k, 8, 2) for s in (-1, 1)])
     if "glasses" in extras:
@@ -239,7 +252,8 @@ def hair_shell(mid, k, rx, ry, rz, low, out, back, front_z):
     def fn(u, v):
         a = 2 * math.pi * u                                            # 0 is the left ear, a quarter turn is the back
         behind = 0.5 + 0.5 * math.sin(a)
-        edge = (front_z + (low - front_z) * min(1.0, behind * 1.7)) * k
+        temple, burn = (math.exp(-((math.sin(a) - at) / wide) ** 2) for at, wide in ((-0.80, 0.14), (-0.28, 0.13)))
+        edge = (front_z + (low - front_z) * min(1.0, behind * 1.7) + 1.3 * temple - 3.2 * burn) * k
         b0 = math.asin(max(-0.95, min(0.95, edge / rz)))
         b = b0 + (math.pi / 2 - b0) * v
         c = math.cos(b)
@@ -315,4 +329,5 @@ def everyone():
 
 
 if __name__ == "__main__":
-    write_models(everyone(), TOOL_NAME, RECIPE_VERSION, *sys.argv[1:2])
+    write_models(everyone(), TOOL_NAME, RECIPE_VERSION,
+                 part_of_name("Make the gray-box people, the cat and the dog from code."))

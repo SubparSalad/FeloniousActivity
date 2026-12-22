@@ -26,12 +26,11 @@ It needs numpy (sudo pacman -S python-numpy).
 from __future__ import annotations
 
 import math
-import sys
 
 import numpy as np
 
 from meshkit import (Model, bend, both_sides, box, bud, cloth, cylinder, disk, ellipsoid, flat, leaf, leaflet, limb, merge,
-                     mirrored, pillow, quad, ring, rod, rot_x, rot_y, rot_z, skin, smooth_like_ellipse, span, stretched,
+                     mirrored, part_of_name, pillow, quad, ring, rod, rot_x, rot_y, rot_z, skin, smooth_like_ellipse, span, stretched,
                      surface, torus, turned, write_models)
 
 RECIPE_VERSION = "1"
@@ -385,15 +384,15 @@ def version_two():
             ("SM_Paper_Note", 14, 20.3, 0.4, "Notepaper: Doreen's notes under the door"),
             ("SM_Paper_Card", 12.7, 7.6, 0.0, "An index card: the rival's card and Nadia's rules"),
             ("SM_Paper_BusinessCard", 8.9, 5.1, 0.0, "A business card: Deputy Coombs's and Mitch's")):
-        p = m(name, PAPERS, "notes, bills and cards (#268, #302)", f"{what}. {w:g} x {h:g} cm, one picture across the sheet",
+        p = m(name, PAPERS, "notes, bills and cards (#300, #302)", f"{what}. {w:g} x {h:g} cm, one picture across the sheet",
               "Center, lying face up. Turn it 90 degrees around X to hang it on a wall")
         p.add("Graybox_Paper", sheet(w, h, 0.12, lift))
-    p = m("SM_Envelope", PAPERS, "notes, bills and cards (#268, #302)",
+    p = m("SM_Envelope", PAPERS, "notes, bills and cards (#300, #302)",
           "Long envelope, 24 x 10.5 cm, with an address window: the power bill, and Lenny's cash", "Center of the base, lying face up")
     p.add("Graybox_Paper", span(-12.05, 12.05, -5.25, 5.25, 0, 0.45),
           flat([(-12, 5.2), (12, 5.2), (1.5, -0.6), (-1.5, -0.6)][::-1], 0.1, -0.1))
     p.add("Graybox_Label", quad(23, 9.6, (0, 0, 0.52)))
-    p = m("SM_Newspaper", PAPERS, "notes, bills and cards (#268, #302)", "Folded newspaper, 29 x 19 cm: the one Doreen comes out for",
+    p = m("SM_Newspaper", PAPERS, "notes, bills and cards (#300, #302)", "Folded newspaper, 29 x 19 cm: the one Doreen comes out for",
           "Center of the base")
     p.add("Graybox_Paper", *[span(-14.5 + i * 0.12, 14.5 - i * 0.07, -9.5 + i * 0.1, 9.5, i * 0.36, i * 0.36 + 0.33) for i in range(5)],
           rod([(-14, -9.0, 0.9), (14, -9.0, 0.9)], 0.88, 10))
@@ -464,6 +463,14 @@ def version_two():
     p.add("Graybox_BrakeLight", *[span(x - 12, x + 12, 238, 244.6, 70, 82) for x in (-72, 72)])
     p.add("Graybox_LightBar_Left", span(-58, -6, -9, 9, 147, 158))
     p.add("Graybox_LightBar_Right", span(6, 58, -9, 9, 147, 158))
+    p = m("SM_Car", STREET, "the window to the street (#257)", "An ordinary car, 490 x 186 x 147 cm. Give Graybox_Coat a color for each one, so the patrol car isn't the only car in town",
+          "Center of the base")
+    p.add("Graybox_Coat", *car_body())
+    p.add("Graybox_Dark", *car_dark())
+    p.add("Graybox_Metal", *[turned([(0, 0), (19, 0), (17, 1.0), (4, 2.2), (0, 2.2)], 24).moved(rot_y(90 * s), (92 * s, y, 33))
+                             for s in (-1, 1) for y in (-148, 146)], span(-24, 24, -247.5, -246, 34, 46), span(-24, 24, 243.6, 245, 44, 56))
+    p.add("Graybox_Emitter", *[span(x - 14, x + 14, -246.5, -240, 62, 72) for x in (-68, 68)])
+    p.add("Graybox_BrakeLight", *[span(x - 12, x + 12, 238, 244.6, 70, 82) for x in (-72, 72)])
     p = m("SM_Streetlight", STREET, "the window to the street (#257)", "Streetlight, 8 m tall, with an arm 160 cm long",
           "Center of the base. The arm reaches toward the front")
     p.add("Graybox_Metal", turned([(0, 0), (17, 0), (17, 12), (11, 20), (8, 60), (5.5, 770), (0, 770)], 18),
@@ -647,7 +654,7 @@ TOPPED = {   # stage: height of the cut, branches, reach, rise, leaves on each b
 def topped_plant(shelf, stage):
     cut, count, reach, rise, nodes, buds, text = TOPPED[stage]
     rng = np.random.default_rng(1600 + cut)
-    p = shelf(f"SM_Plant_Topped_{stage}", "Growing", "topping (#15)", f"{stage} plant that was topped, {text}", "Base of the stem, at soil level")
+    p = shelf(f"SM_Plant_Topped_{stage}", "Growing", "topping (#291)", f"{stage} plant that was topped, {text}", "Base of the stem, at soil level")
     p.droop = True
     p.add("Graybox_Stem", cylinder(0.9 if stage != "Vegetative" else 0.7, 0.7 if stage != "Vegetative" else 0.55, cut, 8, bottom=False))
     for i in range(2):
@@ -709,7 +716,7 @@ def version_four():
     p.add("Graybox_Metal", *[torus(4.7, 0.35, 360, 18, 5).moved(rot_z(90), (x, -34, 173)) for x in (-36, 36)])
 
     # --- Meters and tools.
-    p = m("SM_OutletTimer", "Growing", "the outlet timer (Timer_Outlet)", "Timer that plugs into the outlet, 7 x 11 cm, with a socket in its side",
+    p = m("SM_OutletTimer", "Growing", "the outlet timer (Timer_Outlet)", "Timer that plugs into the outlet, 7 x 11 cm, with a socket on its front, below the dial",
           "Center of the back, on the outlet's face: 0.8 cm off the wall")
     p.add("Graybox_Paint", span(-3.5, 3.5, -3.6, 0, -6, 5), turned([(0, 0), (2.9, 0), (2.7, 0.3), (0, 0.3)], 24).moved(FRONT, (0, -3.6, 1.2)))
     p.add("Graybox_Dark", box((0.3, 0.2, 0.9), (-0.6, -3.65, -4.2)), box((0.3, 0.2, 0.9), (0.6, -3.65, -4.2)))
@@ -771,10 +778,14 @@ def version_four():
     p = m("SM_CuringJar_Lid", "Products", "curing (Jars_Cure, #17)", "The jar's lid. Lift it off to let the jar breathe", "The jar's: place both at the same spot")
     p.add("Graybox_Metal", turned([(4.3, 14.4), (4.4, 14.4), (4.4, 16.2), (4.2, 16.5), (0, 16.5), (0, 16.1), (4.1, 16.1)], 32))
     p = m("SM_CuringJar_Fill", "Products", "curing (Jars_Cure, #17)", "The buds in the jar. Scale Z is how full it is, from 0 to 1", "The jar's: place both at the same spot")
-    heap = turned([(0, 0.7), (4.55, 0.7), (4.55, 11), (3.4, 12.2), (0, 12.6)], 24, sharp=90)
-    lumpy = 1 + 0.03 * np.sin(heap.pos[:, 0] * 2.1 + heap.pos[:, 2]) - 0.03
-    heap.pos[:, :2] *= lumpy[:, None]
-    p.add("Graybox_Bud", heap, *[ellipsoid(1.5, 1.5, 1.1, (2.3 * math.cos(a), 2.3 * math.sin(a), 11.6 + 0.4 * math.sin(3 * a)), 10, 6) for a in np.linspace(0, 5.6, 7)])
+    rng = np.random.default_rng(17)
+    buds = []
+    for layer in range(6):                  # buds piled against the glass, each a little different
+        for k in range(8):
+            a, wide, tall = math.tau * (k + layer / 2) / 8 + rng.uniform(-0.15, 0.15), rng.uniform(0.95, 1.4), rng.uniform(1.3, 2.0)
+            buds.append(ellipsoid(wide, wide, tall, ((4.5 - wide) * math.cos(a), (4.5 - wide) * math.sin(a), 2.0 + 1.85 * layer + rng.uniform(-0.2, 0.2)), 8, 6))
+    buds += [ellipsoid(1.5, 1.4, 1.3, (1.5 * math.cos(a), 1.5 * math.sin(a), 11.7), 8, 6) for a in (0.4, 2.5, 4.6)]
+    p.add("Graybox_Bud", turned([(0, 0.7), (3.2, 0.7), (3.2, 11.2), (0, 11.6)], 16, sharp=90), *buds)
     p = m("SM_CuringJar_Box", "Products", "curing (Jars_Cure, #17)", "Box of six jars, 34 x 23 x 18 cm", "Center of the base")
     p.add("Graybox_Cardboard", span(-17, 17, -11.5, 11.5, 0, 18))
     p.add("Graybox_Label", quad(26, 11, (0, -11.55, 9), "-y"))
@@ -791,46 +802,46 @@ def version_four():
     for name, radius, height, idea, what in (
             ("SM_PlantFood", 3.7, 17, "plant food (Food_Plant, #289)", "Plant food, half a liter"),
             ("SM_PhFixer", 3.0, 13, "the soil pH fixer (Fixer_Ph, #290)", "Soil pH fixer, a quarter liter"),
-            ("SM_ClosetCleaner", 4.6, 23, "cleaning the closet (Cleaner_Closet, #14)", "Closet cleaner, 1 liter")):
+            ("SM_ClosetCleaner", 4.6, 23, "cleaning the closet (Cleaner_Closet, #15)", "Closet cleaner, 1 liter")):
         p = m(name, "Growing", idea, f"{what}: a bottle {2 * radius:g} cm across and {height} tall", "Center of the base")
         body, cap = bottle(radius, height, 0.42, 2.4)
         p.add("Graybox_Plastic", body)
         p.add("Graybox_Dark", cap)
         p.add("Graybox_Label", wrap(radius + 0.06, height * 0.16, height * 0.62))
-    p = m("SM_LeafSpray", "Growing", "leaf spray (Spray_Leaf, #14)", "Spray bottle, half a liter, 24 cm tall. The mist leaves 7 cm in front of the pivot and 22 up", "Center of the base")
+    p = m("SM_LeafSpray", "Growing", "leaf spray (Spray_Leaf, #15)", "Spray bottle, half a liter, 24 cm tall. The mist leaves 7 cm in front of the pivot and 22 up", "Center of the base")
     body, _ = bottle(3.8, 19, 0.4, 1.0)
     p.add("Graybox_Plastic", body)
     p.add("Graybox_Dark", cylinder(1.7, 1.7, 2.2, 16, 17.8), flat([(-6, 21.2), (2.6, 20.4), (3.2, 23), (1, 24), (-5.4, 23.4)], 2.4).moved(SIDE, (-1.2, 0, 0)),
           rod([(0, -2.6, 20.8), (0, -4.2, 18.5), (0, -3.8, 16.8)], 0.45, 8), cylinder(0.7, 0.7, 1.0, 12).moved(FRONT, (0, -5.9, 22.3)))
     p.add("Graybox_Label", wrap(3.86, 3, 11))
-    p = m("SM_StickyTrap", "Growing", "sticky traps (Traps_Sticky, #14)", "A yellow sticky card, 8 x 13 cm, on a stick in the soil. Flies land on both sides", "Bottom of the stick, 4 cm into the soil")
+    p = m("SM_StickyTrap", "Growing", "sticky traps (Traps_Sticky, #15)", "A yellow sticky card, 8 x 13 cm, on a stick in the soil. Flies land on both sides", "Bottom of the stick, 4 cm into the soil")
     p.add("Graybox_StickyCard", span(-4, 4, -0.08, 0.08, 9, 22))
     p.add("Graybox_Wood", rod([(0, 0.25, 0), (0, 0.25, 20)], 0.2, 6))
-    p = m("SM_StickyTrap_Flies", "Growing", "sticky traps (Traps_Sticky, #14)", "The flies stuck on the card. Show it once the trap has worked", "The trap's: place both at the same spot")
+    p = m("SM_StickyTrap_Flies", "Growing", "sticky traps (Traps_Sticky, #15)", "The flies stuck on the card. Show it once the trap has worked", "The trap's: place both at the same spot")
     rng = np.random.default_rng(14)
     p.add("Graybox_Dark", *[fly(0.16).moved(rot_x(90 * s) @ rot_z(rng.uniform(0, 360)), (rng.uniform(-3.5, 3.5), -0.2 * s, rng.uniform(9.6, 21.4))) for s in (1, -1) for _ in range(13)])
-    p = m("SM_BugsCup", "Growing", "helpful bugs (Bugs_Helpful, #14)", "Paper cup with a mesh lid, 9 cm tall, and a few helpful bugs out for a walk", "Center of the base")
+    p = m("SM_BugsCup", "Growing", "helpful bugs (Bugs_Helpful, #15)", "Paper cup with a mesh lid, 9 cm tall, and a few helpful bugs out for a walk", "Center of the base")
     p.add("Graybox_Paper", turned([(0, 0), (2.6, 0), (3.6, 8.6), (3.8, 8.8), (0, 8.8)], 24))
     p.add("Graybox_Label", wrap(2.96, 2.5, 6.5, 120, top=3.42))
     p.add("Graybox_Dark", ring(0, 3.0, 8.85, 24), *[stretched(ellipsoid(0.32, 0.24, 0.2, (0, 0, 0), 10, 6)).moved(rot_z(a), (x, y, z))
                                                       for a, x, y, z in ((30, 1.2, 0.6, 9.0), (140, -1.6, -0.8, 9.0), (80, 0.2, -2.0, 9.0), (10, 4.8, -2.2, 0.2))])
-    p = m("SM_Cloth", "Growing", "wiping the leaves (WipeLeaves, #14)", "A folded cloth, 16 x 14 cm", "Center of the base")
+    p = m("SM_Cloth", "Growing", "wiping the leaves (WipeLeaves, #15)", "A folded cloth, 16 x 14 cm", "Center of the base")
     p.add("Graybox_Paint", *[pillow((16 - i * 0.6, 14 - i * 0.5, 0.75), (i * 0.2, i * 0.15, 0.38 + i * 0.62), (9, 2), 36, 6) for i in range(3)])
 
     # --- Clones, a male, and a plant that was topped.
-    p = m("SM_Clone", "Growing", "clones (#286)", "A cutting in a starter plug, 9 cm tall with three leaves", "Center of the plug's base")
+    p = m("SM_Clone", "Growing", "clones (#13)", "A cutting in a starter plug, 9 cm tall with three leaves", "Center of the plug's base")
     p.droop = True
     p.add("Graybox_Soil", turned([(0, 0), (1.6, 0), (2, 3.4), (0, 3.5)], 14, sharp=60))
     p.add("Graybox_Stem", cylinder(0.22, 0.15, 5, 7, 3.3))
     p.add("Graybox_Leaf", *[q.moved(rot_z(a), (0, 0, z)) for a, z, size in ((20, 5.6, 4.5), (160, 6.6, 4.5), (275, 8.0, 3.4)) for q in leaf(5 if size > 4 else 3, size, 1.4, 30)])
-    p = m("SM_CloneTray", "Growing", "clones (#286)", "Tray for six plugs, 26 x 18 cm. Plugs stand 8 cm apart, 0.8 cm up", "Center of the base")
+    p = m("SM_CloneTray", "Growing", "clones (#13)", "Tray for six plugs, 26 x 18 cm. Plugs stand 8 cm apart, 0.8 cm up", "Center of the base")
     p.add("Graybox_Dark", tray(-13, 13, -9, 9, 0, 5, 0.3), *[tube(2.4, 2.15, 1.6, 16, 0.3).moved(None, (x, y, 0)) for x in (-8, 0, 8) for y in (-4, 4)])
-    p = m("SM_CloneDome", "Growing", "clones (#286)", "The clear dome that keeps clones damp, 18 cm tall, with two vents", "The tray's: place both at the same spot")
+    p = m("SM_CloneDome", "Growing", "clones (#13)", "The clear dome that keeps clones damp, 18 cm tall, with two vents", "The tray's: place both at the same spot")
     p.add("Graybox_Glass", skin([(4.6, 0, 0, 12.8, 8.8), (15, 0, 0, 11.6, 7.6), (17.5, 0, 0, 10, 6.2), (18, 0, 0, 8, 4.8)], 36, 7, bottom=False))
     p.add("Graybox_Plastic", *[cylinder(1.4, 1.3, 0.5, 16, 18).moved(None, (x, 0, 0)) for x in (-4.5, 4.5)])
     for stage in TOPPED:
         topped_plant(m, stage)
-    p = m("SM_Plant_Male", "Growing", "male plants (#285)", "A male plant in flower, about 52 cm: small round sacs hang in bunches where buds would be", "Base of the stem, at soil level")
+    p = m("SM_Plant_Male", "Growing", "male plants (#292)", "A male plant in flower, about 52 cm: small round sacs hang in bunches where buds would be", "Base of the stem, at soil level")
     p.droop = True
     rng = np.random.default_rng(285)
     p.add("Graybox_Stem", cylinder(0.9, 0.3, 52, 8, bottom=False))
@@ -847,7 +858,7 @@ def version_four():
                 p.add("Graybox_Stem", rod([(0, 0, z), (2.0 * math.cos(a), 2.0 * math.sin(a), z - 0.8), (2.2 * math.cos(a), 2.2 * math.sin(a), z - 3)], 0.09, 5))
 
     # --- What's wrong with the plant (DT_GrowProblems): one model for each ShapeSign, so nobody needs color to see it.
-    sign = lambda name, what, pivot: m(f"SM_Sign_{name}", "Growing", "plant problems (#14, DT_GrowProblems)", what, pivot)
+    sign = lambda name, what, pivot: m(f"SM_Sign_{name}", "Growing", "plant problems (#15, DT_GrowProblems)", what, pivot)
     stalk_end = "The stalk's end, where it joins the stem"
     p = sign("TipCurl", "A leaf 17 cm long with every tip curled up: too much plant food", stalk_end)
     p.add("Graybox_Leaf", *shaped_leaf(13, lambda s, t: (-0.24 * max(0, s - 0.68) / 0.32, 0, 0.1 * s * s + 0.95 * max(0, s - 0.68) ** 1.5 / 0.32 ** 0.5)))
@@ -892,11 +903,11 @@ def version_four():
                 p.add("Graybox_Leaf", q.moved(rot_z(90 + 50 * i + side), (x, 0, z)))
 
     # --- Rolling, and deliveries.
-    p = m("SM_RollingPapers", "Products", "pre-rolls (C22, #281)", "Pack of 50 rolling papers, 11 x 3 cm, one paper showing", "Center of the base")
+    p = m("SM_RollingPapers", "Products", "pre-rolls (C22)", "Pack of 50 rolling papers, 11 x 3 cm, one paper showing", "Center of the base")
     p.add("Graybox_Cardboard", span(-5.5, 5.5, -1.5, 1.5, 0, 0.12), span(-5.5, 5.5, -1.5, 1.5, 0.75, 0.87), span(-5.5, 5.5, 1.4, 1.55, 0, 0.87))
     p.add("Graybox_Paper", span(-5.4, 5.4, -1.35, 1.35, 0.13, 0.72), cloth(lambda u, v: ((u - 0.5) * 10.8, -1.3 - 1.6 * v, 0.6 + 0.5 * v * v), 1, 4))
     p.add("Graybox_Label", quad(10.4, 2.5, (0, 0, 0.92)))
-    p = m("SM_PreRoll", "Products", "pre-rolls (C22, #281)", "One pre-roll, 11 cm, twisted at the end", "Middle of its length, on its side")
+    p = m("SM_PreRoll", "Products", "pre-rolls (C22)", "One pre-roll, 11 cm, twisted at the end", "Middle of its length, on its side")
     p.add("Graybox_Paper", rod([(-5.2, 0, 0.55), (2.5, 0, 0.55), (4.2, 0, 0.55), (4.7, 0, 0.55), (5.6, 0.1, 0.65)], [0.32, 0.52, 0.5, 0.14, 0.2], 14))
     p.add("Graybox_Cardboard", rod([(-5.6, 0, 0.55), (-5.2, 0, 0.55)], 0.3, 14))
     p = m("SM_DeliveryCarton", HANDS, "deliveries at the door (Emmett)", "Delivery box, 45 x 30 x 28 cm, taped shut with a shipping label", "Center of the base")
@@ -988,7 +999,7 @@ def version_five():
         return ((u - 0.5) * 50 - 1.5 * peel ** 2, -0.15 - 5 * peel ** 2, (0.5 - v) * 70 + 1.5 * peel ** 2)
     p.add("Graybox_Paper", cloth(paper, 18, 18))
     p.add("Graybox_Label", *[span(-2.2, 2.2, -0.3, -0.2, -0.8, 0.8).moved(rot_y(a), (x, 0, z)) for a, x, z in ((45, 23.6, 33.6), (-45, -23.6, 33.6), (45, -23.6, -33.6))])
-    p = m("SM_StickyNote", PAPERS, "sticky notes (#28)", "Sticky note, 7.6 cm, its bottom edge curling up", "Middle of its top edge, against the wall")
+    p = m("SM_StickyNote", PAPERS, "sticky notes (#285)", "Sticky note, 7.6 cm, its bottom edge curling up", "Middle of its top edge, against the wall")
     p.add("Graybox_StickyCard", cloth(lambda u, v: ((u - 0.5) * 7.6, -0.1 - 1.3 * v ** 2.4, -7.6 * v + 0.2 * v ** 3), 1, 8))
     for state, count, step, tilt, what in (("", 26, 4.2, 28, "Blinds, 118 cm wide, hanging down 116 cm, slats half open"), ("_Raised", 26, 0.42, 0, "The same blinds pulled up")):
         p = m(f"SM_Blinds{state}", STUDIO, "the window at night (#257)", what, "Top middle of the window's opening, level with the wall inside the room")
@@ -996,25 +1007,25 @@ def version_five():
               span(-58.5, 58.5, 2, 4.4, -5.6 - count * step - 0.8, -5.2 - count * step))
         p.add("Graybox_Label", *[rod([(x, 1.6 if tilt else 1.4, -3), (x, 1.6 if tilt else 1.4, -5.4 - count * step)], 0.09, 4) for x in (-40, 40)],
               rod([(52, 0.8, -3), (52, 0.6, -70)], 0.15, 5), ellipsoid(0.6, 0.6, 1.2, (52, 0.6, -71)))
-    p = m("SM_Candle", STUDIO, "when the power is out (#234)", "Candle on a saucer, 11 cm tall. The flame goes 10.6 cm up", "Center of the base")
+    p = m("SM_Candle", STUDIO, "when the power is out (#298, #281)", "Candle on a saucer, 11 cm tall. The flame goes 10.6 cm up", "Center of the base")
     p.add("Graybox_Paint", turned([(0, 0), (3.6, 0), (5.6, 1.3), (5.4, 1.5), (3.4, 0.6), (0, 0.6)], 24))
     p.add("Graybox_Label", turned([(0, 0.6), (2.0, 0.6), (1.9, 9.2), (1.6, 9.7), (1.3, 9.3), (0, 9.2)], 18, sharp=60), limb((1.85, 0.2, 6.6), (1.9, 0.2, 8.6), 0.28, 0.16, 6, 2))
     p.add("Graybox_Dark", rod([(0, 0, 9.1), (0.1, 0, 10.6)], 0.1, 5))
-    p = m("SM_CandleFlame", STUDIO, "when the power is out (#234)", "A flame, 3 cm tall. Scale Z a little up and down to make it flicker", "Its bottom")
+    p = m("SM_CandleFlame", STUDIO, "when the power is out (#298, #281)", "A flame, 3 cm tall. Scale Z a little up and down to make it flicker", "Its bottom")
     p.add("Graybox_Emitter", turned([(0, 0), (0.42, 0.45), (0.5, 0.9), (0.3, 1.9), (0, 3)], 12, sharp=90))
-    p = m("SM_Lighter", STUDIO, "when the power is out (#234)", "Lighter, 8 cm tall", "Center of the base")
+    p = m("SM_Lighter", STUDIO, "when the power is out (#298, #281)", "Lighter, 8 cm tall", "Center of the base")
     p.add("Graybox_Plastic", stretched(cylinder(1.2, 1.2, 5.8, 18), 1, 0.55, 1))
     p.add("Graybox_Metal", stretched(cylinder(1.15, 1.0, 1.6, 18, 5.8), 1, 0.52, 1), cylinder(0.45, 0.45, 0.5, 12).moved(FRONT, (0.3, 0.25, 7.3)))
     p.add("Graybox_Dark", box((0.9, 0.9, 0.25), (-0.7, 0, 7.5)))
-    p = m("SM_FuseBox", STUDIO, "the fuse box (#234)", "Fuse box, 28 x 38 x 9 cm, open, with six breakers in two rows", "Center of the back, against the wall")
+    p = m("SM_FuseBox", STUDIO, "the fuse box (#298)", "Fuse box, 28 x 38 x 9 cm, open, with six breakers in two rows", "Center of the back, against the wall")
     p.add("Graybox_Metal", span(-14, 14, -0.3, 0, -19, 19), span(-14, -13.6, -9, -0.3, -19, 19), span(13.6, 14, -9, -0.3, -19, 19), span(-13.6, 13.6, -9, -0.3, 18.6, 19), span(-13.6, 13.6, -9, -0.3, -19, -18.6),
           span(-13.6, 13.6, -6, -5.6, -18.6, 18.6))
     p.add("Graybox_Dark", *[span(x - 4.2, x + 4.2, -6.6, -6, z - 1.8, z + 1.8) for x in (-5, 5) for z in (-8, 0, 8)])
     p.add("Graybox_Label", quad(18, 3, (0, -6.05, 14.5), "-y"))
-    p = m("SM_FuseBox_Door", STUDIO, "the fuse box (#234)", "The fuse box's door", "Bottom of its hinge edge: 14 cm to the left of the box's pivot, 9 in front and 19 down")
+    p = m("SM_FuseBox_Door", STUDIO, "the fuse box (#298)", "The fuse box's door", "Bottom of its hinge edge: 14 cm to the left of the box's pivot, 9 in front and 19 down")
     p.add("Graybox_Metal", span(0, 28, -0.4, 0, 0, 38), span(25.4, 26.4, -1.2, -0.4, 17, 21))
     p.add("Graybox_Label", both_sides(quad(16, 22, (14, 0, 0), "-y")).moved(None, (0, 0.05, 20)))
-    p = m("SM_FuseBox_Switch", STUDIO, "the fuse box (#234)", "One breaker's switch. Up is on: turn it 50 degrees around X to trip it", "Its hinge, 6.6 cm in front of the box's pivot")
+    p = m("SM_FuseBox_Switch", STUDIO, "the fuse box (#298)", "One breaker's switch. Up is on: turn it 50 degrees around X to trip it", "Its hinge, 6.6 cm in front of the box's pivot")
     p.add("Graybox_Label", span(-0.7, 0.7, -1.9, 0, -0.45, 0.45).moved(rot_x(-25)))
     p = m("SM_Chair", STUDIO, "somewhere to sit (#260)", "Kitchen chair, 41 x 44 x 86 cm. The seat is 45 cm up", "Center of the base")
     p.add("Graybox_Wood", flat(rounded(41, 41, 5), 2.6, 42.4), *[rod([(x * 1.12, y * 1.12, 0), (x, y, 42.6)], [1.3, 1.7], 8) for x in (-16, 16) for y in (-16, 16)],
@@ -1131,4 +1142,5 @@ def tin(rx, ry, z0, z1):
 
 
 if __name__ == "__main__":
-    write_models(version_two() + version_three() + version_four() + version_five(), TOOL_NAME, RECIPE_VERSION, *sys.argv[1:2])
+    write_models(version_two() + version_three() + version_four() + version_five(), TOOL_NAME, RECIPE_VERSION,
+                 part_of_name("Make the gray-box props for demo versions 2 to 5 from code."))

@@ -15,7 +15,7 @@ Everything here except the [fonts](#fonts) was made by scripts in `Tools/`, with
 | `Tools/make-ambience.py` | 38 background sounds: 16 loops (the room, the building, the street, weather) and 22 one-shots (pipes, footsteps upstairs, a passing patrol car) | `python Tools/make-ambience.py` |
 | `Tools/make-music.py` | 16 pieces of music: 4C's record through the wall, the radio, the score and the endings | `python Tools/make-music.py` |
 | `Tools/make-graybox-meshes.py` | 46 gray-box models as binary glTF (`.glb`), real size, pivots placed for the game | `python Tools/make-graybox-meshes.py` |
-| `Tools/make-later-models.py` | 162 gray-box props for [demo versions two to five](later-models.md), made the same way | `python Tools/make-later-models.py` |
+| `Tools/make-later-models.py` | 163 gray-box props for [demo versions two to five](later-models.md), made the same way | `python Tools/make-later-models.py` |
 | `Tools/make-visitor-models.py` | 32 gray-box models of [the people at your door](later-models.md#the-people-at-the-door), Doreen's cat and Mr. Pruitt's dog | `python Tools/make-visitor-models.py` |
 | `Tools/make-motions.py` | 27 motions as keyframes in CSV files: doors, the phone, the can, the scissors, knocks and visitors, timed to the sounds | `python Tools/make-motions.py` |
 | `Tools/make-icons.py` | 20 interface icons: white PNGs to import, their vector originals and a contact sheet | `python Tools/make-icons.py` |

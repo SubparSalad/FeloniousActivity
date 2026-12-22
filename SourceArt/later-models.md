@@ -1,6 +1,6 @@
 # Models for demo versions 2 to 5
 
-194 gray-box models: the props versions two to five need, and the people who come to your door. They wait here until each version is built. Version one's own models are in [README.md](README.md#gray-box-models), and where the fixed ones go in the room is in [Later props in the studio](../docs/level/later-props.md).
+195 gray-box models: the props versions two to five need, and the people who come to your door. They wait here until each version is built. Version one's own models are in [README.md](README.md#gray-box-models), and where the fixed ones go in the room is in [Later props in the studio](../docs/level/later-props.md).
 
 **Version one can use six of them now:** Lenny, Kai and Nadia, each a body and a head, for [weeks 15 and 16](../docs/guides/build-weeks/weeks-14-18.md).
 
@@ -11,10 +11,12 @@ They're plain on purpose, stand-ins until the fun check. Nothing here has been o
 Two scripts make them, for $0 and with no AI service. Both need numpy once: `sudo pacman -S python-numpy`. Either takes part of a name to make only those files.
 
 ```fish
-python Tools/make-later-models.py
-python Tools/make-visitor-models.py
-python Tools/later-props.py
+python3 Tools/make-later-models.py
+python3 Tools/make-visitor-models.py
+python3 Tools/later-props.py
 ```
+
+Run them in VS Code's terminal (**Terminal → New Terminal**), which opens in the repository's folder.
 
 The last one fills in the tables on this page and on [Later props in the studio](../docs/level/later-props.md) from the [asset log](asset-log.csv). The shapes and materials all three model scripts share are in `Tools/meshkit.py`.
 
@@ -25,6 +27,8 @@ The last one fills in the tables on this page and on [Later props in the studio]
 - **Fills** (`SM_CuringJar_Fill`, `SM_WaterGlass_Fill`, `SM_Bucket_Water`) work like the cash jar's: Scale Z is how full it is.
 - **One mesh, many pictures.** `SM_Poster`, `SM_StickyNote`, `SM_Newspaper` and the sheets in `Environment/Papers` have one flat picture area, so each poster or letter is a material, not a new model.
 - **What's wrong with the plant** is a set of small models put on it, named after `ShapeSign` in [`DT_GrowProblems`](../Data/Growing/DT_GrowProblems.csv). `SM_Sign_WetCollapse` takes the plant's place, since a collapsed seedling isn't standing any more.
+- **An ordinary car** (`SM_Car`) goes with the patrol car. If the only car in the street is a police car, any car means police.
+- **Not here on purpose.** Your hands (#195) come with animated characters: see [Motions](../docs/animation/README.md). The grow journal (#293) is `SM_Notebook` with another cover, a fake bill (#179) is version one's `SM_Cash_Bill` with another picture, and new strains are `SM_SeedPacket` with another picture.
 - **Dead gear** needs no model of its own: a fan that quit is the same fan with its blades standing still.
 
 ## The people at the door
@@ -33,7 +37,7 @@ Each person is a body and a separate head, so the head can turn to look at the p
 
 1. In `BP_Visitor`, add the body and turn it to **Yaw -90**, so the person faces the way the Blueprint moves.
 2. Add the head as a child of the body, at the location in the table.
-3. The coat is its own slot, `Graybox_Coat`. Give each person a color there. Color is never the only way to tell them apart: each has their own height, outline and clothes.
+3. The coat is its own slot, `Graybox_Coat`. Give each person a color there. Color is never the only way to tell them apart: each has their own height, hair and clothes.
 
 What they carry is a child of the body too. These places were checked in a 3D viewer:
 
@@ -53,7 +57,7 @@ What they carry is a child of the body too. These places were checked in a 3D vi
 | Tobes | 0, 0, 159 | | |
 | Wren | 0, 0, 139 | `SM_Paper_Card` | -12, 34, 112 |
 | Plumber | 0, 0, 150 | `SM_Toolbox` | -25, 7, 52 |
-| Emmett | 0, 0, 149 | `SM_DeliveryCarton` | 35, 5, 154 |
+| Emmett | 0, 0, 149 | `SM_DeliveryCarton`, at **Yaw 90** | 28, 3, 154 |
 
 The rival who leaves a card is never seen and has no model, and Denise only ever texts. Lawsuit, Mr. Pruitt's dog, has three poses and stands at his feet.
 
@@ -72,7 +76,7 @@ The rival who leaves a card is never seen and has no model, and Denise only ever
 | Nadia at the door (DT_HallPeople) | `Characters/Visitors/SM_Visitor_Nadia` | Nadia's body, in a long coat, one wrist up to read her watch. The head goes at X 0, Y 0, Z 140, the right hand is at X -21, Y 5, Z 72 and the left at X 11, Y 29, Z 111 | 47.1 × 48.9 × 145.2 | Between the feet, on the floor |
 | Nadia at the door (DT_HallPeople) | `Characters/Visitors/SM_Visitor_Nadia_Head` | Nadia's head. Turn it around Z to look left or right, up to 70 degrees | 18.2 × 22.3 × 26.8 | The bottom of the neck. The body's row says where it goes |
 
-### Version 2: 72 models
+### Version 2: 73 models
 
 | For | Model | What it is | Size (cm) | Pivot |
 | --- | --- | --- | --- | --- |
@@ -94,12 +98,12 @@ The rival who leaves a card is never seen and has no model, and Denise only ever
 | Mitch at the door (DT_HallPeople) | `Characters/Visitors/SM_Visitor_Mitch` | Mitch's body, in a new work jacket that still has its folds. The head goes at X 0, Y 0, Z 151, the right hand is at X -28, Y 5, Z 78 and the left at X 28, Y 5, Z 78 | 62.5 × 32.9 × 156.6 | Between the feet, on the floor |
 | Mitch at the door (DT_HallPeople) | `Characters/Visitors/SM_Visitor_Mitch_Head` | Mitch's head. Turn it around Z to look left or right, up to 70 degrees | 16.8 × 22.7 × 28.6 | The bottom of the neck. The body's row says where it goes |
 | Mr. Pruitt's envelope book (#271) | `Characters/Visitors/SM_EnvelopeBook` | The rent book: 20 x 11 cm, with an envelope for each unit and a strap | 20.0 × 11.4 × 3.1 | Center of the base |
-| notes, bills and cards (#268, #302) | `Environment/Papers/SM_Envelope` | Long envelope, 24 x 10.5 cm, with an address window: the power bill, and Lenny's cash | 24.1 × 10.5 × 0.6 | Center of the base, lying face up |
-| notes, bills and cards (#268, #302) | `Environment/Papers/SM_Newspaper` | Folded newspaper, 29 x 19 cm: the one Doreen comes out for | 29.0 × 19.4 × 1.8 | Center of the base |
-| notes, bills and cards (#268, #302) | `Environment/Papers/SM_Paper_BusinessCard` | A business card: Deputy Coombs's and Mitch's. 8.9 x 5.1 cm, one picture across the sheet | 8.9 × 5.1 × 0.0 | Center, lying face up. Turn it 90 degrees around X to hang it on a wall |
-| notes, bills and cards (#268, #302) | `Environment/Papers/SM_Paper_Card` | An index card: the rival's card and Nadia's rules. 12.7 x 7.6 cm, one picture across the sheet | 12.7 × 7.6 × 0.0 | Center, lying face up. Turn it 90 degrees around X to hang it on a wall |
-| notes, bills and cards (#268, #302) | `Environment/Papers/SM_Paper_Letter` | A letter-size sheet: notices, the sheriff's flyer, the power bill. 21.6 x 27.9 cm, one picture across the sheet | 21.6 × 27.9 × 0.5 | Center, lying face up. Turn it 90 degrees around X to hang it on a wall |
-| notes, bills and cards (#268, #302) | `Environment/Papers/SM_Paper_Note` | Notepaper: Doreen's notes under the door. 14 x 20.3 cm, one picture across the sheet | 14.0 × 20.3 × 0.4 | Center, lying face up. Turn it 90 degrees around X to hang it on a wall |
+| notes, bills and cards (#300, #302) | `Environment/Papers/SM_Envelope` | Long envelope, 24 x 10.5 cm, with an address window: the power bill, and Lenny's cash | 24.1 × 10.5 × 0.6 | Center of the base, lying face up |
+| notes, bills and cards (#300, #302) | `Environment/Papers/SM_Newspaper` | Folded newspaper, 29 x 19 cm: the one Doreen comes out for | 29.0 × 19.4 × 1.8 | Center of the base |
+| notes, bills and cards (#300, #302) | `Environment/Papers/SM_Paper_BusinessCard` | A business card: Deputy Coombs's and Mitch's. 8.9 x 5.1 cm, one picture across the sheet | 8.9 × 5.1 × 0.0 | Center, lying face up. Turn it 90 degrees around X to hang it on a wall |
+| notes, bills and cards (#300, #302) | `Environment/Papers/SM_Paper_Card` | An index card: the rival's card and Nadia's rules. 12.7 x 7.6 cm, one picture across the sheet | 12.7 × 7.6 × 0.0 | Center, lying face up. Turn it 90 degrees around X to hang it on a wall |
+| notes, bills and cards (#300, #302) | `Environment/Papers/SM_Paper_Letter` | A letter-size sheet: notices, the sheriff's flyer, the power bill. 21.6 x 27.9 cm, one picture across the sheet | 21.6 × 27.9 × 0.5 | Center, lying face up. Turn it 90 degrees around X to hang it on a wall |
+| notes, bills and cards (#300, #302) | `Environment/Papers/SM_Paper_Note` | Notepaper: Doreen's notes under the door. 14 x 20.3 cm, one picture across the sheet | 14.0 × 20.3 × 0.4 | Center, lying face up. Turn it 90 degrees around X to hang it on a wall |
 | patrols that rise with heat (#6, #257) | `Environment/Street/SM_PatrolCar` | Patrol car, 490 x 186 x 158 cm with its light bar | 212.0 × 492.1 × 158.0 | Center of the base |
 | Plumber's job for you (#301) | `Characters/Visitors/SM_CardboardBox` | A taped box, 32 x 24 x 20 cm. You keep it. You don't open it | 32.2 × 24.0 × 20.1 | Center of the base |
 | Pruitt at the door (DT_HallPeople) | `Characters/Visitors/SM_Visitor_Pruitt` | Pruitt's body, in a cardigan, both hands on his envelope book. The head goes at X 0, Y 3, Z 144, the right hand is at X 0, Y 27, Z 117 and the left at X 0, Y 27, Z 117 | 50.9 × 45.6 × 148.8 | Between the feet, on the floor |
@@ -136,6 +140,7 @@ The rival who leaves a card is never seen and has no model, and Denise only ever
 | the leaking pipe (#299) | `Environment/Studio/SM_SinkPipe` | The bend under the sink, with the joint that drips. Drops fall 27 cm below the pivot | 5.8 × 31.9 × 25.9 | Middle of the drain, against the sink's underside. The pipe ends at the back of the cabinet |
 | the peephole (#272, Peephole) | `Environment/Studio/SM_DoorViewer` | Door viewer through a 5 cm door: a brass ring and glass on both sides | 2.7 × 5.9 × 2.7 | Its middle, on the room side of the door. It goes 160 cm up, in the middle of the door |
 | the pry bar (PryBar) | `Environment/Studio/SM_PryBar` | Pry bar, 38 cm, lying on its side: a hooked claw and a flat end | 37.2 × 13.6 × 1.4 | Middle of its length, on the floor |
+| the window to the street (#257) | `Environment/Street/SM_Car` | An ordinary car, 490 x 186 x 147 cm. Give Graybox_Coat a color for each one, so the patrol car isn't the only car in town | 212.0 × 492.5 × 147.0 | Center of the base |
 | the window to the street (#257) | `Environment/Street/SM_Streetlight` | Streetlight, 8 m tall, with an arm 160 cm long | 34.0 × 226.7 × 811.0 | Center of the base. The arm reaches toward the front |
 | the window to the street (#257) | `Environment/Studio/SM_Window_Frame` | Window frame for the 120 x 120 cm opening, with its upper pane and an inside sill | 132.0 × 21.5 × 126.0 | Bottom middle of the opening, level with the wall inside the room |
 | the window to the street (#257) | `Environment/Studio/SM_Window_Sash` | The lower pane, which slides up to open the window. Raise it on Z by up to 50 cm | 111.6 × 5.6 × 59.9 | The frame's: place both at the same spot |
@@ -164,8 +169,8 @@ The rival who leaves a card is never seen and has no model, and Denise only ever
 | orders with requested times (#101) and paydays | `Environment/Papers/SM_WallCalendar` | Wall calendar, 30 x 45 cm: a picture above, the month below | 30.0 × 1.4 × 46.3 | The nail it hangs from, against the wall |
 | the notebook of who owes what (#228), and the recipe notebook (C38) | `Environment/Papers/SM_Notebook` | Ash's notebook, 14 x 20 cm, shut, with an elastic around it | 14.6 × 20.6 × 1.7 | Center of the base |
 | the notebook of who owes what (#228), and the recipe notebook (C38) | `Environment/Papers/SM_Notebook_Open` | The same notebook open flat, 28 x 20 cm. Each page has its own 0 to 1 picture | 28.8 × 20.4 × 1.3 | Center of the base |
-| Tobes at the door (DT_HallPeople) | `Characters/Visitors/SM_Visitor_Tobes` | Tobes's body, tall, in a very clean jacket. The head goes at X 0, Y 0, Z 159, the right hand is at X -25, Y 6, Z 82 and the left at X 25, Y 6, Z 82 | 57.5 × 31.7 × 164.5 | Between the feet, on the floor |
-| Tobes at the door (DT_HallPeople) | `Characters/Visitors/SM_Visitor_Tobes_Head` | Tobes's head. Turn it around Z to look left or right, up to 70 degrees | 17.0 × 23.1 × 30.0 | The bottom of the neck. The body's row says where it goes |
+| Tobes at the door (DT_HallPeople) | `Characters/Visitors/SM_Visitor_Tobes` | Tobes's body, tall, his hair swept up, in a very clean jacket. The head goes at X 0, Y 0, Z 159, the right hand is at X -25, Y 6, Z 82 and the left at X 25, Y 6, Z 82 | 57.5 × 31.7 × 164.5 | Between the feet, on the floor |
+| Tobes at the door (DT_HallPeople) | `Characters/Visitors/SM_Visitor_Tobes_Head` | Tobes's head. Turn it around Z to look left or right, up to 70 degrees | 17.0 × 23.1 × 32.7 | The bottom of the neck. The body's row says where it goes |
 | Wren at the door (DT_HallPeople) | `Characters/Visitors/SM_Visitor_Wren` | Wren's body, in a coat over a bar apron, a card in one hand. The head goes at X 0, Y 0, Z 139, the right hand is at X -12, Y 29, Z 110 and the left at X 21, Y 5, Z 72 | 47.5 × 48.2 × 144.4 | Between the feet, on the floor |
 | Wren at the door (DT_HallPeople) | `Characters/Visitors/SM_Visitor_Wren_Head` | Wren's head. Turn it around Z to look left or right, up to 70 degrees | 16.8 × 22.2 × 29.7 | The bottom of the neck. The body's row says where it goes |
 
@@ -174,13 +179,13 @@ The rival who leaves a card is never seen and has no model, and Denise only ever
 | For | Model | What it is | Size (cm) | Pivot |
 | --- | --- | --- | --- | --- |
 | checking ripeness by eye (Loupe_60x, #16) | `Growing/SM_Loupe` | Folding loupe, 60x, open: 7 cm | 7.1 × 1.2 × 2.8 | Middle of the lens |
-| cleaning the closet (Cleaner_Closet, #14) | `Growing/SM_ClosetCleaner` | Closet cleaner, 1 liter: a bottle 9.2 cm across and 23 tall | 9.3 × 9.3 × 23.0 | Center of the base |
-| clones (#286) | `Growing/SM_Clone` | A cutting in a starter plug, 9 cm tall with three leaves | 10.1 × 7.5 × 10.0 | Center of the plug's base |
-| clones (#286) | `Growing/SM_CloneDome` | The clear dome that keeps clones damp, 18 cm tall, with two vents | 25.6 × 17.6 × 13.9 | The tray's: place both at the same spot |
-| clones (#286) | `Growing/SM_CloneTray` | Tray for six plugs, 26 x 18 cm. Plugs stand 8 cm apart, 0.8 cm up | 26.0 × 18.0 × 5.0 | Center of the base |
+| cleaning the closet (Cleaner_Closet, #15) | `Growing/SM_ClosetCleaner` | Closet cleaner, 1 liter: a bottle 9.2 cm across and 23 tall | 9.3 × 9.3 × 23.0 | Center of the base |
+| clones (#13) | `Growing/SM_Clone` | A cutting in a starter plug, 9 cm tall with three leaves | 10.1 × 7.5 × 10.0 | Center of the plug's base |
+| clones (#13) | `Growing/SM_CloneDome` | The clear dome that keeps clones damp, 18 cm tall, with two vents | 25.6 × 17.6 × 13.9 | The tray's: place both at the same spot |
+| clones (#13) | `Growing/SM_CloneTray` | Tray for six plugs, 26 x 18 cm. Plugs stand 8 cm apart, 0.8 cm up | 26.0 × 18.0 × 5.0 | Center of the base |
 | curing (Jars_Cure, #17) | `Products/SM_CuringJar` | Glass jar, 1 liter: 10 cm across and 16 tall, open | 10.0 × 10.1 × 16.0 | Center of the base |
 | curing (Jars_Cure, #17) | `Products/SM_CuringJar_Box` | Box of six jars, 34 x 23 x 18 cm | 34.0 × 23.0 × 18.0 | Center of the base |
-| curing (Jars_Cure, #17) | `Products/SM_CuringJar_Fill` | The buds in the jar. Scale Z is how full it is, from 0 to 1 | 9.1 × 9.0 × 12.4 | The jar's: place both at the same spot |
+| curing (Jars_Cure, #17) | `Products/SM_CuringJar_Fill` | The buds in the jar. Scale Z is how full it is, from 0 to 1 | 9.0 × 9.0 × 13.4 | The jar's: place both at the same spot |
 | curing (Jars_Cure, #17) | `Products/SM_CuringJar_Lid` | The jar's lid. Lift it off to let the jar breathe | 8.8 × 8.8 × 2.1 | The jar's: place both at the same spot |
 | deliveries at the door (Emmett) | `Characters/Visitors/SM_DeliveryCarton` | Delivery box, 45 x 30 x 28 cm, taped shut with a shipping label | 45.2 × 30.0 × 28.1 | Center of the base |
 | deliveries at the door (Emmett) | `Characters/Visitors/SM_DeliveryCarton_Open` | The same box opened, its flaps out | 68.9 × 53.9 × 28.0 | Center of the base |
@@ -190,43 +195,43 @@ The rival who leaves a card is never seen and has no model, and Denise only ever
 | Emmett at the door (DT_HallPeople) | `Characters/Visitors/SM_Visitor_Emmett` | Emmett's body, one hand up under a box on his shoulder, a phone strapped to the other wrist. The head goes at X 0, Y 0, Z 149, the right hand is at X -14, Y 31, Z 118 and the left at X 18, Y 9, Z 150 | 55.0 × 51.5 × 156.9 | Between the feet, on the floor |
 | Emmett at the door (DT_HallPeople) | `Characters/Visitors/SM_Visitor_Emmett_Head` | Emmett's head. Turn it around Z to look left or right, up to 70 degrees | 16.7 × 27.4 × 28.6 | The bottom of the neck. The body's row says where it goes |
 | filtered water (Filter_Water, #289) | `Growing/SM_WaterPitcher` | Filter pitcher, 25 x 11 x 26 cm. Water leaves it 14 cm to the right of the pivot | 28.3 × 11.0 × 26.0 | Center of the base |
-| helpful bugs (Bugs_Helpful, #14) | `Growing/SM_BugsCup` | Paper cup with a mesh lid, 9 cm tall, and a few helpful bugs out for a walk | 8.9 × 7.6 × 9.2 | Center of the base |
-| leaf spray (Spray_Leaf, #14) | `Growing/SM_LeafSpray` | Spray bottle, half a liter, 24 cm tall. The mist leaves 7 cm in front of the pivot and 22 up | 7.7 × 10.7 × 24.0 | Center of the base |
-| male plants (#285) | `Growing/SM_Plant_Male` | A male plant in flower, about 52 cm: small round sacs hang in bunches where buds would be | 30.5 × 30.7 × 53.0 | Base of the stem, at soil level |
+| helpful bugs (Bugs_Helpful, #15) | `Growing/SM_BugsCup` | Paper cup with a mesh lid, 9 cm tall, and a few helpful bugs out for a walk | 8.9 × 7.6 × 9.2 | Center of the base |
+| leaf spray (Spray_Leaf, #15) | `Growing/SM_LeafSpray` | Spray bottle, half a liter, 24 cm tall. The mist leaves 7 cm in front of the pivot and 22 up | 7.7 × 10.7 × 24.0 | Center of the base |
+| male plants (#292) | `Growing/SM_Plant_Male` | A male plant in flower, about 52 cm: small round sacs hang in bunches where buds would be | 30.5 × 30.7 × 53.0 | Base of the stem, at soil level |
 | plant food (Food_Plant, #289) | `Growing/SM_PlantFood` | Plant food, half a liter: a bottle 7.4 cm across and 17 tall | 7.5 × 7.5 × 17.0 | Center of the base |
-| plant problems (#14, DT_GrowProblems) | `Growing/SM_Sign_EdgeCurl` | A leaf 17 cm long, its edges folded up like a taco: too hot | 17.0 × 11.7 × 2.8 | The stalk's end, where it joins the stem |
-| plant problems (#14, DT_GrowProblems) | `Growing/SM_Sign_Flies` | A dozen tiny flies circling, 22 cm across: fungus gnats. Turn it slowly around Z | 16.5 × 18.8 × 7.8 | Middle of the swarm, 6 cm above the soil |
-| plant problems (#14, DT_GrowProblems) | `Growing/SM_Sign_FuzzyBud` | A bud that has gone soft and sunk in on one side under gray fuzz, 6 cm: bud rot | 4.0 × 4.1 × 6.4 | Bottom of the bud |
-| plant problems (#14, DT_GrowProblems) | `Growing/SM_Sign_LowerLeafDrop` | Four leaves that hung down and fell on the soil: it's hungry | 15.1 × 27.4 × 1.1 | Center of the soil's top. It reaches 13 cm out |
-| plant problems (#14, DT_GrowProblems) | `Growing/SM_Sign_NewLeafTwist` | New leaves at the top, small and twisted: the soil's pH is off | 7.8 × 8.9 × 4.1 | Middle of the stem's tip |
-| plant problems (#14, DT_GrowProblems) | `Growing/SM_Sign_PowderPatches` | A leaf 17 cm long with raised, dusty patches on it: powdery mildew | 17.0 × 11.7 × 1.5 | The stalk's end, where it joins the stem |
-| plant problems (#14, DT_GrowProblems) | `Growing/SM_Sign_TipCurl` | A leaf 17 cm long with every tip curled up: too much plant food | 13.9 × 8.9 × 4.1 | The stalk's end, where it joins the stem |
-| plant problems (#14, DT_GrowProblems) | `Growing/SM_Sign_Webbing` | Fine webs strung between two leaves and the stem, about 14 cm: spider mites | 12.6 × 6.1 × 13.1 | On the stem, between two leaves |
-| plant problems (#14, DT_GrowProblems) | `Growing/SM_Sign_WetCollapse` | A whole plant hanging limp over wet soil, 20 cm tall: root rot. Swap it in for the plant | 19.4 × 10.2 × 21.4 | Base of the stem, at soil level |
-| Plumber at the door (DT_HallPeople) | `Characters/Visitors/SM_Visitor_Plumber` | Plumber's body, in a clean work jacket, a hand down for the toolbox he never opens. The head goes at X 0, Y 0, Z 150, the right hand is at X -25, Y 5, Z 77 and the left at X 25, Y 5, Z 77 | 57.4 × 31.5 × 155.8 | Between the feet, on the floor |
+| plant problems (#15, DT_GrowProblems) | `Growing/SM_Sign_EdgeCurl` | A leaf 17 cm long, its edges folded up like a taco: too hot | 17.0 × 11.7 × 2.8 | The stalk's end, where it joins the stem |
+| plant problems (#15, DT_GrowProblems) | `Growing/SM_Sign_Flies` | A dozen tiny flies circling, 22 cm across: fungus gnats. Turn it slowly around Z | 16.5 × 18.8 × 7.8 | Middle of the swarm, 6 cm above the soil |
+| plant problems (#15, DT_GrowProblems) | `Growing/SM_Sign_FuzzyBud` | A bud that has gone soft and sunk in on one side under gray fuzz, 6 cm: bud rot | 4.0 × 4.1 × 6.4 | Bottom of the bud |
+| plant problems (#15, DT_GrowProblems) | `Growing/SM_Sign_LowerLeafDrop` | Four leaves that hung down and fell on the soil: it's hungry | 15.1 × 27.4 × 1.1 | Center of the soil's top. It reaches 13 cm out |
+| plant problems (#15, DT_GrowProblems) | `Growing/SM_Sign_NewLeafTwist` | New leaves at the top, small and twisted: the soil's pH is off | 7.8 × 8.9 × 4.1 | Middle of the stem's tip |
+| plant problems (#15, DT_GrowProblems) | `Growing/SM_Sign_PowderPatches` | A leaf 17 cm long with raised, dusty patches on it: powdery mildew | 17.0 × 11.7 × 1.5 | The stalk's end, where it joins the stem |
+| plant problems (#15, DT_GrowProblems) | `Growing/SM_Sign_TipCurl` | A leaf 17 cm long with every tip curled up: too much plant food | 13.9 × 8.9 × 4.1 | The stalk's end, where it joins the stem |
+| plant problems (#15, DT_GrowProblems) | `Growing/SM_Sign_Webbing` | Fine webs strung between two leaves and the stem, about 14 cm: spider mites | 12.6 × 6.1 × 13.1 | On the stem, between two leaves |
+| plant problems (#15, DT_GrowProblems) | `Growing/SM_Sign_WetCollapse` | A whole plant hanging limp over wet soil, 20 cm tall: root rot. Swap it in for the plant | 19.4 × 10.2 × 21.4 | Base of the stem, at soil level |
+| Plumber at the door (DT_HallPeople) | `Characters/Visitors/SM_Visitor_Plumber` | Plumber's body, bearded, in a clean work jacket, a hand down for the toolbox he never opens. The head goes at X 0, Y 0, Z 150, the right hand is at X -25, Y 5, Z 77 and the left at X 25, Y 5, Z 77 | 57.4 × 31.5 × 155.8 | Between the feet, on the floor |
 | Plumber at the door (DT_HallPeople) | `Characters/Visitors/SM_Visitor_Plumber_Head` | Plumber's head. Turn it around Z to look left or right, up to 70 degrees | 16.7 × 22.6 × 28.5 | The bottom of the neck. The body's row says where it goes |
-| pre-rolls (C22, #281) | `Products/SM_PreRoll` | One pre-roll, 11 cm, twisted at the end | 11.2 × 1.0 × 1.0 | Middle of its length, on its side |
-| pre-rolls (C22, #281) | `Products/SM_RollingPapers` | Pack of 50 rolling papers, 11 x 3 cm, one paper showing | 11.0 × 4.4 × 1.1 | Center of the base |
+| pre-rolls (C22) | `Products/SM_PreRoll` | One pre-roll, 11 cm, twisted at the end | 11.2 × 1.0 × 1.0 | Middle of its length, on its side |
+| pre-rolls (C22) | `Products/SM_RollingPapers` | Pack of 50 rolling papers, 11 x 3 cm, one paper showing | 11.0 × 4.4 × 1.1 | Center of the base |
 | setting a scale right (Weight_Calibration) | `Products/SM_CalibrationWeight` | 50 g calibration weight, 1.8 cm across and 3 tall | 1.8 × 1.8 × 3.0 | Center of the base |
 | smell-proof bags (MylarBag) | `Products/SM_MylarBag` | Smell-proof bag, 10 x 15 cm, filled and standing | 10.0 × 5.1 × 15.0 | Center of the base |
-| sticky traps (Traps_Sticky, #14) | `Growing/SM_StickyTrap` | A yellow sticky card, 8 x 13 cm, on a stick in the soil. Flies land on both sides | 8.0 × 0.5 × 22.0 | Bottom of the stick, 4 cm into the soil |
-| sticky traps (Traps_Sticky, #14) | `Growing/SM_StickyTrap_Flies` | The flies stuck on the card. Show it once the trap has worked | 7.1 × 0.5 × 11.7 | The trap's: place both at the same spot |
+| sticky traps (Traps_Sticky, #15) | `Growing/SM_StickyTrap` | A yellow sticky card, 8 x 13 cm, on a stick in the soil. Flies land on both sides | 8.0 × 0.5 × 22.0 | Bottom of the stick, 4 cm into the soil |
+| sticky traps (Traps_Sticky, #15) | `Growing/SM_StickyTrap_Flies` | The flies stuck on the card. Show it once the trap has worked | 7.1 × 0.5 × 11.7 | The trap's: place both at the same spot |
 | the better scale (Scale_Jeweler) | `Products/SM_Scale_Jeweler` | Jeweler's scale, 10 x 13 cm, with a wind cover. Set buds on it at 2.6 cm | 10.0 × 13.0 × 5.5 | Center of the base |
 | the first lamp upgrade (Lamp_SP100, #259) | `Growing/SM_GrowLamp_SP100` | LED board, 34 x 26 cm, twice as bright as the starter lamp | 34.0 × 26.0 × 4.8 | Top center, where it hangs |
 | the grow tent (GrowTent_2x4, #276) | `Growing/SM_GrowTent_2x4` | Grow tent, 120 x 60 x 180 cm, with a bright lining, two bars to hang a lamp from and an open front | 120.0 × 61.1 × 180.0 | Center of the base |
 | the grow tent (GrowTent_2x4, #276) | `Growing/SM_GrowTent_Flap` | The tent's front, zipped shut | 120.0 × 1.6 × 175.0 | The tent's: place both at the same spot |
 | the grow tent (GrowTent_2x4, #276) | `Growing/SM_GrowTent_Flap_Open` | The tent's front rolled up and tied at the top | 112.0 × 10.1 × 9.9 | The tent's: place both at the same spot |
 | the lamp for the tent (Lamp_SP200, #259) | `Growing/SM_GrowLamp_SP200` | Long LED board, 66 x 26 cm, for two plants | 66.0 × 26.0 × 4.8 | Top center, where it hangs |
-| the outlet timer (Timer_Outlet) | `Growing/SM_OutletTimer` | Timer that plugs into the outlet, 7 x 11 cm, with a socket in its side | 7.0 × 3.9 × 11.0 | Center of the back, on the outlet's face: 0.8 cm off the wall |
+| the outlet timer (Timer_Outlet) | `Growing/SM_OutletTimer` | Timer that plugs into the outlet, 7 x 11 cm, with a socket on its front, below the dial | 7.0 × 3.9 × 11.0 | Center of the back, on the outlet's face: 0.8 cm off the wall |
 | the outlet timer (Timer_Outlet) | `Growing/SM_OutletTimer_Dial` | The timer's dial, which turns once a day | 4.7 × 0.9 × 4.7 | Middle of the dial, 1.2 cm above the timer's pivot and 3.9 in front |
 | the pH test kit (Kit_pH) | `Growing/SM_PhKit` | The kit's tray, 14 x 9 cm, with its two bottles and a color card. The vial is separate | 14.0 × 9.0 × 6.8 | Center of the base |
 | the pH test kit (Kit_pH) | `Growing/SM_PhVial` | Test vial, 7 cm tall. The water in it has its own slot, for the color it turns | 2.2 × 2.2 × 7.0 | Center of the base |
 | the soil pH fixer (Fixer_Ph, #290) | `Growing/SM_PhFixer` | Soil pH fixer, a quarter liter: a bottle 6 cm across and 13 tall | 6.1 × 6.1 × 13.0 | Center of the base |
 | the thermometer and humidity meter (Meter_ThermoHygro) | `Growing/SM_ClimateMeter` | Small meter, 7 x 7 cm, on its stand | 7.2 × 3.7 × 7.2 | Center of the base |
-| topping (#15) | `Growing/SM_Plant_Topped_Flowering` | Flowering plant that was topped, about 38 cm: four tops the same height, each with a small bud | 41.9 × 41.3 × 37.6 | Base of the stem, at soil level |
-| topping (#15) | `Growing/SM_Plant_Topped_Ripe` | Ripe plant that was topped, about 47 cm: four full tops, ready to harvest | 45.7 × 45.8 × 47.2 | Base of the stem, at soil level |
-| topping (#15) | `Growing/SM_Plant_Topped_Vegetative` | Vegetative plant that was topped, about 26 cm: its top is cut, and four branches share the light | 29.6 × 30.0 × 26.0 | Base of the stem, at soil level |
-| wiping the leaves (WipeLeaves, #14) | `Growing/SM_Cloth` | A folded cloth, 16 x 14 cm | 16.0 × 14.0 × 2.0 | Center of the base |
+| topping (#291) | `Growing/SM_Plant_Topped_Flowering` | Flowering plant that was topped, about 38 cm: four tops the same height, each with a small bud | 41.9 × 41.3 × 37.6 | Base of the stem, at soil level |
+| topping (#291) | `Growing/SM_Plant_Topped_Ripe` | Ripe plant that was topped, about 47 cm: four full tops, ready to harvest | 45.7 × 45.8 × 47.2 | Base of the stem, at soil level |
+| topping (#291) | `Growing/SM_Plant_Topped_Vegetative` | Vegetative plant that was topped, about 26 cm: its top is cut, and four branches share the light | 29.6 × 30.0 × 26.0 | Base of the stem, at soil level |
+| wiping the leaves (WipeLeaves, #15) | `Growing/SM_Cloth` | A folded cloth, 16 x 14 cm | 16.0 × 14.0 × 2.0 | Center of the base |
 
 ### Version 5: 47 models
 
@@ -257,14 +262,14 @@ The rival who leaves a card is never seen and has no model, and Denise only ever
 | repairs (Parts_Box, #196) | `Growing/SM_Screwdriver` | Screwdriver, 21 cm, lying down | 21.1 × 2.8 × 2.4 | Middle of its handle |
 | repairs (SparePart, #196) | `Growing/SM_SparePart` | One useful piece: a small motor on its plate, 7 cm | 7.0 × 4.8 × 3.9 | Center of the base |
 | somewhere to sit (#260) | `Environment/Studio/SM_Chair` | Kitchen chair, 41 x 44 x 86 cm. The seat is 45 cm up | 41.0 × 44.0 × 86.2 | Center of the base |
-| sticky notes (#28) | `Environment/Papers/SM_StickyNote` | Sticky note, 7.6 cm, its bottom edge curling up | 7.6 × 1.3 × 7.4 | Middle of its top edge, against the wall |
+| sticky notes (#285) | `Environment/Papers/SM_StickyNote` | Sticky note, 7.6 cm, its bottom edge curling up | 7.6 × 1.3 × 7.4 | Middle of its top edge, against the wall |
 | string lights (#28) | `Environment/Studio/SM_StringLights` | String of ten small lights, 2 m long | 200.1 × 1.6 × 11.6 | Its left end, against the wall |
 | the fridge (#168) | `Environment/Studio/SM_Fridge` | Fridge without its doors, 60 x 65 x 170 cm with them. It takes the place of the Fridge cube | 60.0 × 60.0 × 170.0 | Center of the base. The doors hang at the front, 27.5 cm in front of it |
 | the fridge (#168) | `Environment/Studio/SM_Fridge_Door` | The fridge's big door, 112 cm tall, with two shelves inside. It sits 7 cm up | 59.6 × 18.4 × 112.0 | Bottom of its hinge edge. It swings when you turn it around Z |
 | the fridge (#168) | `Environment/Studio/SM_Fridge_FreezerDoor` | The freezer's door, 50 cm tall. It sits 120 cm up | 59.6 × 9.4 × 50.0 | Bottom of its hinge edge. It swings when you turn it around Z |
-| the fuse box (#234) | `Environment/Studio/SM_FuseBox` | Fuse box, 28 x 38 x 9 cm, open, with six breakers in two rows | 28.0 × 9.0 × 38.0 | Center of the back, against the wall |
-| the fuse box (#234) | `Environment/Studio/SM_FuseBox_Door` | The fuse box's door | 28.0 × 1.2 × 38.0 | Bottom of its hinge edge: 14 cm to the left of the box's pivot, 9 in front and 19 down |
-| the fuse box (#234) | `Environment/Studio/SM_FuseBox_Switch` | One breaker's switch. Up is on: turn it 50 degrees around X to trip it | 1.4 × 2.1 × 1.6 | Its hinge, 6.6 cm in front of the box's pivot |
+| the fuse box (#298) | `Environment/Studio/SM_FuseBox` | Fuse box, 28 x 38 x 9 cm, open, with six breakers in two rows | 28.0 × 9.0 × 38.0 | Center of the back, against the wall |
+| the fuse box (#298) | `Environment/Studio/SM_FuseBox_Door` | The fuse box's door | 28.0 × 1.2 × 38.0 | Bottom of its hinge edge: 14 cm to the left of the box's pivot, 9 in front and 19 down |
+| the fuse box (#298) | `Environment/Studio/SM_FuseBox_Switch` | One breaker's switch. Up is on: turn it 50 degrees around X to trip it | 1.4 × 2.1 × 1.6 | Its hinge, 6.6 cm in front of the box's pivot |
 | the homemade fan box (Exhaust_FanBox) | `Growing/SM_FanBox` | Homemade fan box, 36 cm: a taped carton with a fan in its back and a slot for a pad in its front | 36.8 × 29.9 × 36.1 | Center of the base |
 | the homemade fan box (Exhaust_FanBox) | `Growing/SM_FanBox_Blades` | The fan box's blades | 17.8 × 3.1 × 18.8 | Middle of the hub: 14.4 cm behind the box's pivot and 18 up. Spin it around that axis |
 | the homemade fan box (FilterPad) | `Growing/SM_FilterPad` | One carbon pad, 32 x 30 x 2 cm. In the fan box it goes 12 cm in front of the pivot and 3 up | 32.0 × 2.2 × 30.0 | Middle of its bottom edge |
@@ -276,8 +281,8 @@ The rival who leaves a card is never seen and has no model, and Denise only ever
 | the radio (#170) | `Environment/Studio/SM_Radio_Knob` | The radio's knob. It has two, for the station and the volume | 2.8 × 1.2 × 2.8 | Middle of its back. On the radio they go 3.6 cm in front, 4 or 8.5 along X and 4.5 up |
 | the window at night (#257) | `Environment/Studio/SM_Blinds` | Blinds, 118 cm wide, hanging down 116 cm, slats half open | 118.0 × 5.0 × 115.6 | Top middle of the window's opening, level with the wall inside the room |
 | the window at night (#257) | `Environment/Studio/SM_Blinds_Raised` | The same blinds pulled up | 118.0 × 5.0 × 72.2 | Top middle of the window's opening, level with the wall inside the room |
-| when the power is out (#234) | `Environment/Studio/SM_Candle` | Candle on a saucer, 11 cm tall. The flame goes 10.6 cm up | 11.2 × 11.2 × 10.6 | Center of the base |
-| when the power is out (#234) | `Environment/Studio/SM_CandleFlame` | A flame, 3 cm tall. Scale Z a little up and down to make it flicker | 1.0 × 1.0 × 3.0 | Its bottom |
-| when the power is out (#234) | `Environment/Studio/SM_Lighter` | Lighter, 8 cm tall | 2.4 × 1.3 × 7.8 | Center of the base |
+| when the power is out (#298, #281) | `Environment/Studio/SM_Candle` | Candle on a saucer, 11 cm tall. The flame goes 10.6 cm up | 11.2 × 11.2 × 10.6 | Center of the base |
+| when the power is out (#298, #281) | `Environment/Studio/SM_CandleFlame` | A flame, 3 cm tall. Scale Z a little up and down to make it flicker | 1.0 × 1.0 × 3.0 | Its bottom |
+| when the power is out (#298, #281) | `Environment/Studio/SM_Lighter` | Lighter, 8 cm tall | 2.4 × 1.3 × 7.8 | Center of the base |
 
 <!-- made by the script: end -->

@@ -35,6 +35,7 @@ updates its rows in SourceArt/asset-log.csv.
 
 from __future__ import annotations
 
+import argparse
 import math
 
 import numpy as np
@@ -469,4 +470,5 @@ def hallway() -> list[Model]:
 
 
 if __name__ == "__main__":
+    argparse.ArgumentParser(description="Make version one's gray-box models from code.").parse_args()
     write_models(models() + first_ten_minutes() + hallway(), TOOL_NAME, RECIPE_VERSION)

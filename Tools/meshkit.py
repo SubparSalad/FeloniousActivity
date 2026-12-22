@@ -15,6 +15,7 @@ It needs numpy: sudo pacman -S python-numpy
 
 from __future__ import annotations
 
+import argparse
 import csv
 import json
 import math
@@ -749,6 +750,13 @@ def update_asset_log(rows: list[dict], tool: str, whole: bool = True) -> None:
         writer.writeheader()
         for row in sorted(existing + rows, key=lambda r: r["File"]):
             writer.writerow({k: row.get(k, "") for k in LOG_FIELDS})
+
+
+def part_of_name(description: str) -> str:
+    """What was typed after the script's name: part of a model's name, or nothing for all of them."""
+    parser = argparse.ArgumentParser(description=description)
+    parser.add_argument("name", nargs="?", default="", help="make only the models with this in their name")
+    return parser.parse_args().name
 
 
 def write_models(models: list[Model], tool: str, recipe: str, only: str = "") -> None:
