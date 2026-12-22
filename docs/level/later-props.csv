@@ -1,0 +1,91 @@
+Version,Name,Asset,X,Y,Z,Yaw,ScaleX,ScaleY,ScaleZ,Replaces,Note
+2,Window_Frame,SM_Window_Frame,-100,250,90,180,1,1,1,,Fills the window's opening
+2,Window_Sash,SM_Window_Sash,-100,250,90,180,1,1,1,,Same place. Raise Z by up to 50 to open the window
+2,CurtainRod,SM_CurtainRod,-100,250,218,180,1,1,1,,Shows when Curtains_Blackout is owned
+2,Curtain_East,SM_Curtain_Closed,-18,242,218,180,1,1,1,,Swap in SM_Curtain_Open when they're pushed aside
+2,Curtain_West,SM_Curtain_Closed,-182,242,218,180,-1,1,1,,The same curtain turned around with Scale X -1
+2,Mattress,SM_Mattress,-300,150,0,0,1,1,1,Mattress,Its pivot is the edge at the wall. Turn it around Y to look underneath
+2,BedPillow,SM_BedPillow,-230,222,24,0,1,1,1,,
+2,Blanket,SM_Blanket,-229,105,24.3,0,1,1,1,,
+2,Kitchenette,SM_Kitchenette,270,-160,0,90,1,1,1,Counter; Sink,The tap stays where it is
+2,KitchenDoor_A,SM_KitchenDoor,242,-249.5,10.5,90,1,1,1,,Turn it around Z to open it
+2,KitchenDoor_B,SM_KitchenDoor,242,-160.5,10.5,90,-1,1,1,,
+2,KitchenDoor_C,SM_KitchenDoor,242,-159.5,10.5,90,1,1,1,,C and D open the space under the sink
+2,KitchenDoor_D,SM_KitchenDoor,242,-70.5,10.5,90,-1,1,1,,
+2,KitchenDrawer_A,SM_KitchenDrawer,242,-227,72.5,90,1,1,1,,Slide X down by up to 38 to open it
+2,KitchenDrawer_B,SM_KitchenDrawer,242,-182.5,72.5,90,1,1,1,,
+2,SinkPipe,SM_SinkPipe,270,-110,72,90,1,1,1,,The pipe that leaks (#299)
+2,Bucket,SM_Bucket,268,-110,11,90,1,1,1,,Shows while the pipe leaks. SM_Bucket_Water goes at the same place
+2,ShoeBox_UnderSink,SM_ShoeBox,270,-82,11,0,1,1,1,,The box from under the sink. It moves into the floor hole with the stash recipe
+2,CerealBox,SM_CerealBox,282,-160,90,90,1,1,1,CerealBox,
+2,Floorboard,SM_Floorboard,-260,25,-2,0,1,1,1,Floorboard,Flush with the floor. Z 0 until Floor has its opening. Turn it around Y to lift it
+2,FloorHole,SM_FloorHole,-230,25,0,0,1,1,1,,Needs an opening in Floor from X -260 to -200 and Y 15 to 35: build Floor from four cubes around it
+2,ShoeBox_Stash,SM_ShoeBox,-230,25,-14,0,1,1,1,,Only once the stash is built
+2,TrashCan,SM_TrashCan,280,15,0,90,1,1,1,,
+2,DoorViewer,SM_DoorViewer,-200,-250,160,0,1,1,1,,Attach it to FrontDoor so it swings along
+2,Deadbolt,SM_Deadbolt,-156.5,-250,125,0,1,1,1,,Attach it to FrontDoor
+2,Deadbolt_Turn,SM_Deadbolt_Turn,-156.5,-250,125,0,1,1,1,,Attach it to FrontDoor. Turn it around Y by 90 to lock
+2,DeadboltBolt,SM_DeadboltBolt,-156.5,-250,125,0,1,1,1,,Attach it to FrontDoor. Slide it 2.5 along X to lock
+2,SmokeAlarm,SM_SmokeAlarm,-120,-120,260,0,1,1,1,,Ms. Varga looks at it from Spot_InsideDoor
+2,ClipFan,SM_ClipFan,245,197.5,98.5,180,1,1,1,,Clamped to the closet shelf and aimed at the plant
+2,ClipFan_Blades,SM_ClipFan_Blades,245,197.5,98.5,180,1,1,1,,Same place. Spin it
+2,CarbonFilter,SM_CarbonFilter,285,122,245,180,1,1,1,,The filter kit is one straight run under the closet's ceiling: filter then fan then duct then grille
+2,ExhaustFan,SM_ExhaustFan_10cm,285,152,245,180,1,1,1,,
+2,Duct,SM_Duct_10cm,285,167,245,180,1,0.815,1,,
+2,DuctGrille,SM_DuctGrille,285,250,245,180,1,1,1,,
+2,Streetlight_A,SM_Streetlight,-600,540,-1000,0,1,1,1,,The street is optional: these need Street_Ground
+2,Streetlight_B,SM_Streetlight,600,540,-1000,0,1,1,1,,
+2,Streetlight_C,SM_Streetlight,-900,1745,-1000,180,1,1,1,,
+2,Streetlight_D,SM_Streetlight,300,1745,-1000,180,1,1,1,,
+2,BusShelter,SM_BusShelter,-200,1935,-1000,180,1,1,1,,Open toward the street and toward your window (#217)
+2,BusStopSign,SM_BusStopSign,20,1760,-1000,180,1,1,1,,
+2,PatrolCar,SM_PatrolCar,100,985,-1000,90,1,1,1,,A sample. It drives past on the near lane or parks across the road
+2,BuildingBin,SM_BuildingBin,500,330,-1000,0,1,1,1,,Against the building's wall. Put it in the lobby once there is one
+2,BuildingBin_Lid,SM_BuildingBin_Lid,500,291,-903,0,1,1,1,,
+3,WallCalendar,SM_WallCalendar,220,115,165,90,1,1,1,,Under the clock
+4,GrowTent,SM_GrowTent_2x4,80,-218.5,0,0,1,1,1,,GrowTent_2x4. Against the wall behind the table
+4,GrowTent_Flap,SM_GrowTent_Flap_Open,80,-218.5,0,0,1,1,1,,Swap in SM_GrowTent_Flap when it's zipped shut
+4,Tent_Pot_A,SM_Pot_Fabric11L,52,-216,1.3,0,1,1,1,,
+4,Tent_Pot_B,SM_Pot_Fabric11L,108,-216,1.3,0,1,1,1,,The second plant's own pot
+4,Tent_Lamp,SM_GrowLamp_SP200,80,-218.5,120,0,1,1,1,,A sample height. It hangs from the tent's bars at Z 172 on SM_LampHanger
+4,DryingLine,SM_DryingLine,23,-204,160,0,1.14,1,1,,Inside the tent once it's empty: dark and out of sight
+4,HangingBranch,SM_HangingBranch,60,-204,155.3,0,1,1,1,,A sample: up to eight fit along the line
+4,LineClip,SM_LineClip,60,-204,155.8,0,1,1,1,,
+4,OutletTimer,SM_OutletTimer,-20,249.2,30,180,1,1,1,,On the outlet. LampPlug moves 3.6 further from the wall
+4,OutletTimer_Dial,SM_OutletTimer_Dial,-20,245.3,31.2,180,1,1,1,,
+5,Fridge,SM_Fridge,267.5,-40,0,90,1,1,1,Fridge,
+5,Fridge_Door,SM_Fridge_Door,240,-69.8,7,90,1,1,1,,Turn it around Z to open it. The other door carries Note_Welcome
+5,Fridge_FreezerDoor,SM_Fridge_FreezerDoor,240,-69.8,120,90,1,1,1,,Attach Note_Welcome to it so the note swings along
+5,HotPlate,SM_HotPlate,270,-205,90,90,1,1,1,HotPlate,
+5,HotPlate_Knob,SM_HotPlate_Knob,256,-205,94,90,1,1,1,,
+5,Radio,SM_Radio,-42,-238,150,0,1,1,1,Radio,On the cash jar's shelf
+5,Radio_Knob_Station,SM_Radio_Knob,-38,-234.4,154.5,0,1,1,1,,
+5,Radio_Knob_Volume,SM_Radio_Knob,-33.5,-234.4,154.5,0,1,1,1,,
+5,Mirror,SM_Mirror,-300,-60,150,-90,1,1,1,,
+5,Poster_Band,SM_Poster,-300,110,170,-90,1,1,1,,One mesh for all four. Each gets its own picture
+5,Poster_Travel,SM_Poster,-300,180,170,-90,1,1,1,,
+5,Poster_Cat,SM_Poster,65,250,170,180,1,1,1,,
+5,Poster_BusMap,SM_Poster,125,250,170,180,1,1,1,,
+5,Blinds,SM_Blinds,-100,250,210,180,1,1,1,,Instead of the curtains. SM_Blinds_Raised goes at the same place
+5,WindowFoil,SM_WindowFoil,-100,250,90,180,1,1,1,,Window_Foil. Not together with the curtains or the blinds
+5,StringLights,SM_StringLights,0,250,246,180,1,1,1,,
+5,FuseBox,SM_FuseBox,-2,-250,170,0,1,1,1,,
+5,FuseBox_Door,SM_FuseBox_Door,-16,-241,151,0,1,1,1,,
+5,FuseBox_Switch_1,SM_FuseBox_Switch,-7,-243.4,178,0,1,1,1,,
+5,FuseBox_Switch_2,SM_FuseBox_Switch,3,-243.4,178,0,1,1,1,,
+5,FuseBox_Switch_3,SM_FuseBox_Switch,-7,-243.4,170,0,1,1,1,,
+5,FuseBox_Switch_4,SM_FuseBox_Switch,3,-243.4,170,0,1,1,1,,
+5,FuseBox_Switch_5,SM_FuseBox_Switch,-7,-243.4,162,0,1,1,1,,
+5,FuseBox_Switch_6,SM_FuseBox_Switch,3,-243.4,162,0,1,1,1,,
+5,Chair,SM_Chair,40,102,0,180,1,1,1,,At the table's window side: you face the front door
+5,Rug,SM_Rug,-212,-8,0,0,1,1,1,,Over the loose floorboard
+5,WallShelf,SM_WallShelf,95,250,116,180,1,1,1,,For the gifts
+5,FanBox,SM_FanBox,275,118,0,0,1,1,1,,Exhaust_FanBox. For whoever doesn't own the filter kit
+5,FanBox_Blades,SM_FanBox_Blades,275,103.6,18,0,1,1,1,,
+5,FilterPad,SM_FilterPad,275,130,3,0,1,1,1,,
+5,Gift_Clock,SM_Gift_Clock,73,238,118,180,1,1,1,,On WallShelf
+5,Gift_Tin,SM_Gift_Tin,92,239,118,180,1,1,1,,On WallShelf. SM_Gift_Tin_Lid goes at the same place
+5,Gift_BusPhoto,SM_Gift_BusPhoto,114,239,118,180,1,1,1,,On WallShelf
+5,Gift_TomatoPlant,SM_Gift_TomatoPlant,-65,249.6,93,180,1,1,1,,On the windowsill
+5,Gift_VendingLabel,SM_Gift_VendingLabel,15,250,160,180,1,1,1,,
+5,Gift_Drawing,SM_Gift_Drawing,235,-42,102,90,1,1,1,,On the fridge door: attach it

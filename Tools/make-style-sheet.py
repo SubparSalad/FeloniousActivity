@@ -65,7 +65,7 @@ SAME_ROOM_COLORS = {
                              "Dry soil", "Wet soil", "Scale's display"),
     "docs/level/room-lighting.md": ("Old cream", "Dull white", "Worn brown", "Gray-brown", "Off-white", "Healthy leaf", "Sick leaf", "Burnt tip"),
     "Tools/preview-lighting.py": ("Old cream", "Dull white", "Worn brown", "Gray-brown", "Healthy leaf", "Stem"),
-    "Tools/make-graybox-meshes.py": ("Healthy leaf", "Stem", "Bud"),
+    "Tools/meshkit.py": ("Healthy leaf", "Stem", "Bud"),
     "docs/guides/build-weeks/weeks-05-09.md": ("Healthy leaf", "Sick leaf", "Burnt tip", "Dry soil", "Wet soil"),
     "docs/guides/build-weeks/weeks-10-13.md": ("Scale's display",),
 }
