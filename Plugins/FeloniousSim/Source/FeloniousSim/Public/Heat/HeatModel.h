@@ -254,8 +254,10 @@ namespace HeatSim
 	int HourOfDay(std::int64_t Minute);
 	bool IsNight(int HourOfDay, const FRules& Rules);
 
-	// A new run's heat at the wake-up hour of day 1, with a random stream
-	// started from Seed. The same seed and the same play give the same run.
+	// A new run's heat at the wake-up hour of day 1, with a random stream of its
+	// own worked out from Seed. Pass the run's one seed: selling, the regulars and
+	// the case file each make a different stream from it. The same seed and the
+	// same play give the same run.
 	FHeat NewHeat(const FData& Data, std::uint64_t Seed);
 
 	// Runs one in-game hour. Call once per hour from the game clock, and once for

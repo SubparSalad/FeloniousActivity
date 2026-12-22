@@ -86,15 +86,19 @@ SOIL_TOP = 19.0            # SM_Pot_Fabric11L: the soil's top
 PLANT_HEIGHTS = {"Seedling": 7.0, "Vegetative": 33.0, "Flowering": 51.0, "Ripe": 60.0}
 CHAIN_LENGTH = 20.0        # SM_DoorChain
 CHAIN_TRACK_LOCAL = (94.0, 3.0)   # SM_FrontDoor: the chain's slide track on the inside face
+CHAIN_PULL_LOCAL = (0.0, -1.5)    # SM_DoorChain: the links stand 1.5 cm off the wall and pull from there
 
-# Each gray-box model's bounds in its own frame (cm, Z up, front toward -Y), from
-# Tools/make-graybox-meshes.py: x from, x to, y from, y to, z from, z to.
+# Each gray-box model's bounds as Unreal shows it (cm, Z up), from Tools/make-graybox-meshes.py:
+# x from, x to, y from, y to, z from, z to. That script builds a model's front toward -Y, and
+# Unreal's importer turns it toward +Y: a point at (x, y, z) in the script lands at (x, -y, z).
+# Nobody has checked this in the editor yet. The first model placed will show it: see "Check the
+# first model's orientation" in docs/level/studio-blockout.md.
 MODEL_BOUNDS = {
     "SM_FrontDoor": (0, 100, -2.5, 2.5, 0, 215),
-    "SM_DoorChain": (0, 20, 0, 1.5, -3.5, 3.5),
-    "SM_WallClock": (-15, 15, -4, 0, -15, 15),
-    "SM_WallClock_HourHand": (-0.5, 0.5, -4.3, -4.1, -0.6, 8),
-    "SM_WallClock_MinuteHand": (-0.3, 0.3, -4.4, -4.3, -2, 12),
+    "SM_DoorChain": (0, 20, -1.5, 0, -3.5, 3.5),
+    "SM_WallClock": (-15, 15, 0, 4, -15, 15),
+    "SM_WallClock_HourHand": (-0.5, 0.5, 4.1, 4.3, -0.6, 8),
+    "SM_WallClock_MinuteHand": (-0.3, 0.3, 4.3, 4.4, -2, 12),
     "SM_Pot_Fabric11L": (-15, 15, -15, 15, 0, 22),
     "SM_Plant_Seedling": (-4, 4, -4, 4, 0, 7),
     "SM_Plant_Vegetative": (-17, 17, -17, 17, 0, 33),
@@ -493,7 +497,7 @@ def door_point(door: Item, local, yaw):
 
 def chain_angle(door: Item, chain: Item):
     """The door's Yaw when the chain pulls tight."""
-    plate = chain.pos[:2]
+    plate = door_point(chain, CHAIN_PULL_LOCAL, chain.yaw)
     f = lambda yaw: math.dist(door_point(door, CHAIN_TRACK_LOCAL, yaw), plate) - CHAIN_LENGTH
     lo, hi = 0.0, 45.0
     if f(lo) > 0:
