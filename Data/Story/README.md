@@ -85,8 +85,9 @@ Version 3 of the demo is "Customers who remember": a regular acts differently on
 | Credit, while they still owe it | `OrderAfterCredit` | `DoorAfterCredit` |
 | Being refused credit | `OrderAfterNoCredit` | usual |
 | A bad batch | `OrderAfterBadBatch` | `DoorAfterBadBatch` |
+| A free sample they liked | `OrderAfterSample` | usual |
 
-A right-sized bag, opening on time, a lower price and a slow reply are too small for a line of their own. They still move trust, and the notebook writes them down.
+A right-sized bag, opening on time, a lower price, a slow reply and a free sample they didn't like are too small for a line of their own. They still move trust, and the notebook writes them down.
 
 **How warm they are.** Any situation can have two more versions, ending in `_Wary` and `_Loyal`. The game looks for the one that matches how the regular feels about you now, such as `OrderAfterLate_Wary`, and falls back to the plain one. Wary and loyal are measured from where each regular started (`StartingTrust` in `DT_Customers`), not from one number for everybody, because Tobes starts at 20 and Kai at 55: 8 points below their start is wary, 8 above is loyal.
 

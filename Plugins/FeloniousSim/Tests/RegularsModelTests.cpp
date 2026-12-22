@@ -230,6 +230,8 @@ namespace
 		FMinute ReplyAfter = 0;    // minutes from the buzz to the answer
 		FMinute OpenAfter = 0;     // minutes from the knock to opening the door
 		bool bAcceptCredit = true; // say yes to "can I pay later?"
+		bool bGivesSamples = false; // hand everybody a free half gram whenever they'll take one
+		int* Given = nullptr;       // counts the samples taken, if set
 	};
 
 	void Play(FEconomy& Economy, const FSetup& Setup, const FSteady& Player, FMinute Until, FEvents& All)
@@ -293,6 +295,16 @@ namespace
 					Offered.Grams = Player.BagGrams ? Player.BagGrams(Order->Customer, Day) : Ordered;
 					Offered.Grade = Player.BagGrade ? Player.BagGrade(Order->Customer, Day) : PlantSim::EGrade::Good;
 					Offered.Safety = Player.BagSafety ? Player.BagSafety(Order->Customer, Day) : 100.f;
+					if (Player.bGivesSamples)
+					{
+						FBag Free = Offered;
+						Free.Grams = 0.5f;
+						const bool bTaken = GiveSample(Economy, Setup, OrderId, Free, Events) == ESampleResult::Taken;
+						if (Player.Given != nullptr)
+						{
+							*Player.Given += bTaken ? 1 : 0;
+						}
+					}
 					if (OfferBag(Economy, Setup, OrderId, Offered, Events) == EOfferResult::Haggling)
 					{
 						AnswerHaggle(Economy, Setup, OrderId, EHaggleAnswer::MeetInMiddle, Events);
@@ -325,6 +337,7 @@ namespace
 		if (A.Trust != B.Trust || A.bHasBought != B.bHasBought || A.LastPaidPerGram != B.LastPaidPerGram || A.LastGrade != B.LastGrade
 			|| A.Owed != B.Owed || A.bAskedCreditThisWeek != B.bAskedCreditThisWeek || A.bIntroduced != B.bIntroduced
 			|| A.IntroducedDay != B.IntroducedDay || A.SickMinute != B.SickMinute || A.WellDay != B.WellDay
+			|| A.SampleMinute != B.SampleMinute || A.SampleGrade != B.SampleGrade
 			|| A.Memories.size() != B.Memories.size())
 		{
 			return false;
@@ -506,7 +519,7 @@ SIM_TEST("the Unreal row structs have every memory column, and the game copies e
 		"WaitingTextMinutes", "ReplyWithinMinutes", "OrdersAtZeroTrust", "OrdersAtFullTrust", "StopsOrderingBelowTrust",
 		"PayAtZeroTrust", "PayAtFullTrust", "WalkAwayAtZeroTrust", "WalkAwayAtFullTrust", "TipFromTrust", "TipChanceAtFullTrust",
 		"TipPercent", "ReferralFromTrust", "ReferralAtFullTrust", "ReferralTrustShare", "CreditFromTrust", "WaryBelowStart", "LoyalAboveStart",
-		"SickBelowSafety", "SickAfterHours", "SickDays" });
+		"SickBelowSafety", "SickAfterHours", "SickDays", "SampleMinGrams", "SampleAfterHours" });
 
 	// The CSV headers match the struct, so a new column can't be forgotten in one place.
 	const std::string TrustRules = ReadFile(RepoRoot() + "/Data/Economy/DT_TrustRules.csv");
@@ -1486,6 +1499,7 @@ SIM_TEST("a version 3 run saved and loaded with the whole money side every five 
 	Player.OpenAfter = 25;  // long enough for "I'm outside" texts
 	Player.BagGrams = [](int Customer, int Day) { return Usual(Customer) + (Day % 4 == 0 ? -0.8f : Day % 5 == 0 ? 0.6f : 0.f); };
 	Player.BagSafety = [](int, int Day) { return Day % 6 == 3 ? 0.f : 100.f; }; // a moldy jar now and then
+	Player.bGivesSamples = true;
 	for (std::uint64_t Seed : { 2u, 9u, 31u })
 	{
 		FEconomy Straight = Fresh(Seed);
@@ -1565,6 +1579,8 @@ SIM_TEST("a save of regulars loads what it can: an unknown regular or memory is 
 	Nadia.Regular.IntroducedDay = 4;
 	Nadia.Regular.SickMinute = At(5, 9);
 	Nadia.Regular.WellDay = 7;
+	Nadia.Regular.SampleMinute = At(5, 10);
+	Nadia.Regular.SampleGrade = PlantSim::EGrade::Exotic;
 	FMemory Memory;
 	Memory.Event = ETrustEvent::LightBag;
 	Memory.Minute = At(2, 19);
@@ -1604,6 +1620,7 @@ SIM_TEST("a save of regulars loads what it can: an unknown regular or memory is 
 		LoadedKai = One.CustomerRow == "Kai" ? &One : LoadedKai;
 	}
 	EXPECT_TRUE(LoadedNadia != nullptr && SameRegular(LoadedNadia->Regular, Nadia.Regular), "every one of Nadia's fields comes back");
+	EXPECT_TRUE(LoadedKai != nullptr && LoadedKai->Regular.SampleMinute == 0, "a save from before samples loads with none in anybody's pocket");
 	EXPECT_TRUE(LoadedKai != nullptr && LoadedKai->Regular.Memories.empty(), "a memory the game no longer knows is dropped, not refused");
 
 	FEconomy Economy = Fresh(1);
@@ -1622,6 +1639,12 @@ SIM_TEST("a save of regulars loads what it can: an unknown regular or memory is 
 	Broken = Saved;
 	Broken.Regulars[0].Regular.WellDay = -5;
 	EXPECT_TRUE(!ReadRegulars(WriteRegulars(Broken), Loaded, Problem), "a day before the first is refused");
+	Broken = Saved;
+	Broken.Regulars[0].Regular.SampleMinute = -5;
+	EXPECT_TRUE(!ReadRegulars(WriteRegulars(Broken), Loaded, Problem), "a sample from before the game began is refused");
+	Broken = Saved;
+	Broken.Regulars[0].Regular.SampleGrade = static_cast<PlantSim::EGrade>(99);
+	EXPECT_TRUE(!ReadRegulars(WriteRegulars(Broken), Loaded, Problem), "a sample of no grade there is is refused");
 	FSection Newer = WriteRegulars(Saved);
 	Newer.Version = RegularsVersion + 1;
 	EXPECT_TRUE(!ReadRegulars(Newer, Loaded, Problem), "a section from a newer game is refused");
@@ -1701,13 +1724,15 @@ SIM_TEST("nonsense memory data is named by the setup check, and can't crash the 
 	Broken.Trust.Rules.SickBelowSafety = 101.f;
 	Broken.Trust.Rules.SickAfterHours = -3;
 	Broken.Trust.Rules.SickDays = -1;
+	Broken.Trust.Rules.SampleMinGrams = -0.5f;
+	Broken.Trust.Rules.SampleAfterHours = -3;
 	const std::vector<std::string> Problems = ValidateSetup(Broken);
 	for (const std::string& Problem : Problems)
 	{
 		std::printf("    caught: %s\n", Problem.c_str());
 	}
-	EXPECT_TRUE(Problems.size() == 7, "the check catches no room for memories, a tip chance above 1, a half-life of 0, trust above 100, "
-		"a safety score above 100, and getting sick before buying or for less than no days");
+	EXPECT_TRUE(Problems.size() == 9, "the check catches no room for memories, a tip chance above 1, a half-life of 0, trust above 100, "
+		"a safety score above 100, getting sick before buying or for less than no days, and a sample of less than nothing tried before it's given");
 	EXPECT_TRUE(ValidateSetup(V3()).empty(), "the real version 3 data is fine");
 
 	FEvents Events;
@@ -2021,4 +2046,368 @@ SIM_TEST("a story scene can bring Tobes in now: Kai sends him at once, once only
 	{
 		std::printf("    Tobes, brought in on day 5, first texts on day %d\n", DayOf(First->Minute));
 	}
+}
+
+// ---------------------------------------------------------------------------
+// Free samples (C21): product you give away, tried at home, that can bring a friend
+
+namespace
+{
+	FBag Sample(PlantSim::EGrade Grade = PlantSim::EGrade::Good, float Safety = 100.f)
+	{
+		FBag Out;
+		Out.Grams = 0.5f;
+		Out.Grade = Grade;
+		Out.Safety = Safety;
+		return Out;
+	}
+
+	// This customer knocks now, gets a free sample and, if Bought is given, buys that bag as well.
+	ESampleResult VisitWithSample(FEconomy& Economy, int Customer, const FBag& Free, const FBag* Bought, FEvents& All)
+	{
+		const int Id = KnockNow(Economy, Customer, All);
+		const ESampleResult Result = GiveSample(Economy, V3(), Id, Free, All);
+		if (Bought != nullptr)
+		{
+			EXPECT_TRUE(Serve(Economy, Id, *Bought, All) == EOfferResult::Sold, "the visit goes on and the bag is sold");
+		}
+		else
+		{
+			SendAway(Economy, V3(), Id, All);
+		}
+		return Result;
+	}
+
+	FMinute TriesAfter()
+	{
+		return Rules().SampleAfterHours * MinutesPerHour;
+	}
+
+	// What they remember about samples, or None.
+	ETrustEvent Verdict(const FEconomy& Economy, int Customer)
+	{
+		for (const FMemory& Memory : Economy.Regulars[static_cast<size_t>(Customer)].Memories)
+		{
+			if (Memory.Event == ETrustEvent::LikedSample || Memory.Event == ETrustEvent::DislikedSample)
+			{
+				return Memory.Event;
+			}
+		}
+		return ETrustEvent::None;
+	}
+
+	bool SameState(const FEconomy& A, const FEconomy& B)
+	{
+		bool bSame = A.Cash == B.Cash && A.RandomState == B.RandomState && A.RegularsRandomState == B.RegularsRandomState
+			&& A.Orders.size() == B.Orders.size() && A.Regulars.size() == B.Regulars.size();
+		for (size_t Index = 0; bSame && Index < A.Orders.size(); ++Index)
+		{
+			bSame = A.Orders[Index].Id == B.Orders[Index].Id && A.Orders[Index].Status == B.Orders[Index].Status
+				&& A.Orders[Index].bDoorAnswered == B.Orders[Index].bDoorAnswered;
+		}
+		for (size_t Index = 0; bSame && Index < A.Regulars.size(); ++Index)
+		{
+			bSame = SameRegular(A.Regulars[Index], B.Regulars[Index]);
+		}
+		return bSame;
+	}
+}
+
+SIM_TEST("a free sample earns nothing at the door; they try it at home, and by the next morning they remember that they liked it")
+{
+	const int Kai = Who("Kai");
+	FEvents Events;
+	FEconomy Economy = Fresh(5);
+	AdvanceTo(Economy, V3(), At(2, 19), Events);
+	const int Id = KnockNow(Economy, Kai, Events);
+	AnswerDoor(Economy, V3(), Id, Events);
+	const FCents Cash = Economy.Cash;
+	const double Before = RegularOf(Economy, Kai).Trust;
+	const std::uint64_t Dice = Economy.RandomState;
+	const std::uint64_t RegularsDice = Economy.RegularsRandomState;
+	const size_t Said = Events.size();
+	EXPECT_TRUE(GiveSample(Economy, V3(), Id, Sample(), Events) == ESampleResult::Taken, "Kai takes it");
+	EXPECT_TRUE(Economy.Cash == Cash && RegularOf(Economy, Kai).Trust == Before && Events.size() == Said, "no money, no trust and no word about it yet");
+	EXPECT_TRUE(Economy.RandomState == Dice && Economy.RegularsRandomState == RegularsDice, "and no dice are rolled");
+	const FOrder* Order = FindOrder(Economy, Id);
+	EXPECT_TRUE(Order != nullptr && Order->Status == EOrderStatus::AtDoor, "he still wants the bag he came for");
+	EXPECT_TRUE(Serve(Economy, Id, Bag(Usual(Kai)), Events) == EOfferResult::Sold, "and buys it");
+
+	const FMinute TriesAt = At(2, 19) + TriesAfter();
+	EXPECT_TRUE(DayOf(TriesAt) == 3 && HourOf(TriesAt) <= 12, "he makes up his mind by the next morning");
+	AdvanceTo(Economy, V3(), TriesAt - 1, Events);
+	EXPECT_TRUE(Verdict(Economy, Kai) == ETrustEvent::None, "nothing until then");
+	const double Morning = RegularOf(Economy, Kai).Trust;
+	AdvanceTo(Economy, V3(), TriesAt, Events);
+	EXPECT_TRUE(RemembersAt(Events, Kai, ETrustEvent::LikedSample, TriesAt, TriesAt), "then he remembers it");
+	EXPECT_NEAR(RegularOf(Economy, Kai).Trust - Morning, Rule(ETrustEvent::LikedSample).TrustChange, 1e-9, "with the trust in DT_TrustEvents");
+	AdvanceTo(Economy, V3(), At(5, 0), Events);
+	int Verdicts = 0;
+	for (const FEvent& Event : Of(Events, EEventType::Remembered, Kai))
+	{
+		Verdicts += Event.TrustEvent == ETrustEvent::LikedSample ? 1 : 0;
+	}
+	EXPECT_TRUE(Verdicts == 1, "once");
+}
+
+SIM_TEST("a sample is judged against the last bag they bought: as good or better is liked, worse is not, and somebody who never bought has nothing to compare it with")
+{
+	const int Kai = Who("Kai");
+	const auto VerdictOn = [Kai](PlantSim::EGrade Free, const FBag* Bought)
+	{
+		FEvents Events;
+		FEconomy Economy = Fresh(5);
+		AdvanceTo(Economy, V3(), At(2, 19), Events);
+		EXPECT_TRUE(VisitWithSample(Economy, Kai, Sample(Free), Bought, Events) == ESampleResult::Taken, "he takes it either way");
+		RegularOf(Economy, Kai).bHasBought = Bought != nullptr;
+		AdvanceTo(Economy, V3(), Economy.Minute + TriesAfter(), Events);
+		return Verdict(Economy, Kai);
+	};
+	const FBag GoodBag = Bag(Usual(Kai), PlantSim::EGrade::Good);
+	EXPECT_TRUE(VerdictOn(PlantSim::EGrade::Loud, &GoodBag) == ETrustEvent::LikedSample, "better than his bag");
+	EXPECT_TRUE(VerdictOn(PlantSim::EGrade::Good, &GoodBag) == ETrustEvent::LikedSample, "the same as his bag");
+	EXPECT_TRUE(VerdictOn(PlantSim::EGrade::Mids, &GoodBag) == ETrustEvent::DislikedSample, "worse than his bag");
+	EXPECT_TRUE(VerdictOn(PlantSim::EGrade::Shake, nullptr) == ETrustEvent::LikedSample, "free, and the first he's had from you");
+	EXPECT_TRUE(Rule(ETrustEvent::DislikedSample).TrustChange < 0.f && Rule(ETrustEvent::DislikedSample).WordOfMouth <= 0.f,
+		"handing out scraps never pays");
+}
+
+SIM_TEST("a sample they liked makes a friend more likely, only at a sale and only from somebody who trusts you")
+{
+	const int Kai = Who("Kai");
+	// 2,000 runs that differ only in the sample: he gets one on day 2 and buys on day 4.
+	const auto FriendsSent = [Kai](PlantSim::EGrade Free, bool bGive, double Trust)
+	{
+		int Sent = 0;
+		for (std::uint64_t Seed = 1; Seed <= 2000; ++Seed)
+		{
+			FEvents Events;
+			FEconomy Economy = Fresh(Seed);
+			Economy.Minute = At(2, 19);
+			Economy.Orders.clear();
+			RegularOf(Economy, Kai).bHasBought = true;
+			RegularOf(Economy, Kai).LastGrade = PlantSim::EGrade::Good;
+			const int Id = KnockNow(Economy, Kai, Events);
+			if (bGive)
+			{
+				GiveSample(Economy, V3(), Id, Sample(Free), Events);
+			}
+			SendAway(Economy, V3(), Id, Events);
+			AdvanceTo(Economy, V3(), At(4, 12), Events);
+			EXPECT_TRUE(Of(Events, EEventType::Referred, Kai).empty(), "nobody is sent before he buys");
+			RegularOf(Economy, Kai).Trust = Trust;
+			Serve(Economy, KnockNow(Economy, Kai, Events), Bag(Usual(Kai)), Events);
+			Sent += Of(Events, EEventType::Referred, Kai).empty() ? 0 : 1;
+		}
+		return Sent;
+	};
+	const int Without = FriendsSent(PlantSim::EGrade::Good, false, 60.0);
+	const int Liked = FriendsSent(PlantSim::EGrade::Good, true, 60.0);
+	const int Disliked = FriendsSent(PlantSim::EGrade::Shake, true, 60.0);
+	std::printf("    Kai sends Tobes at the next sale in %.1f%% of runs, %.1f%% after a sample he liked, %.1f%% after one he didn't\n",
+		Without / 20.0, Liked / 20.0, Disliked / 20.0);
+	EXPECT_TRUE(Without > 0 && 4 * Liked > 5 * Without, "a sample he liked makes it at least a quarter more likely");
+	EXPECT_TRUE(Disliked <= Without, "one he didn't like never helps");
+	EXPECT_TRUE(FriendsSent(PlantSim::EGrade::Good, true, static_cast<double>(Rules().ReferralFromTrust) - 10.0) == 0,
+		"a sample can't buy a friend from somebody who doesn't trust you");
+}
+
+SIM_TEST("one sample at a time: they take no other until they've tried the last one and forgotten it")
+{
+	const int Kai = Who("Kai");
+	FEvents Events;
+	FEconomy Economy = Fresh(5);
+	AdvanceTo(Economy, V3(), At(2, 19), Events);
+	const int Id = KnockNow(Economy, Kai, Events);
+	EXPECT_TRUE(GiveSample(Economy, V3(), Id, Sample(), Events) == ESampleResult::Taken, "the first");
+	const FEconomy Before = Economy;
+	const size_t Said = Events.size();
+	EXPECT_TRUE(GiveSample(Economy, V3(), Id, Sample(), Events) == ESampleResult::TooSoon, "not another at the same visit");
+	EXPECT_TRUE(SameState(Before, Economy) && Events.size() == Said, "and asking changes nothing");
+	SendAway(Economy, V3(), Id, Events);
+	Economy.Cash = 10000 * CentsPerDollar; // rent for the whole month
+
+	int Again = 0;
+	for (int Day = 4; Day <= 30 && Again == 0; ++Day)
+	{
+		AdvanceTo(Economy, V3(), At(Day, 18), Events);
+		const bool bRemembers = Verdict(Economy, Kai) != ETrustEvent::None;
+		const ESampleResult Result = VisitWithSample(Economy, Kai, Sample(), nullptr, Events);
+		EXPECT_TRUE(Result == (bRemembers ? ESampleResult::TooSoon : ESampleResult::Taken), "taken exactly when the last one is forgotten");
+		Again = Result == ESampleResult::Taken ? Day : 0;
+	}
+	std::printf("    after a sample on day 2, Kai takes the next on day %d\n", Again);
+	EXPECT_TRUE(Again >= 8 && Again <= 16, "about once a week or two, so samples can't be a tap you leave running");
+}
+
+SIM_TEST("a sample needs somebody at the door and enough in the bag; otherwise you keep it and nothing changes")
+{
+	const int Kai = Who("Kai");
+	FEvents Events;
+	FEconomy Economy = Fresh(5);
+	AdvanceTo(Economy, V3(), At(2, 14), Events);
+	const int Later = PlaceOrder(Economy, Kai, Economy.Minute, At(2, 19), EOrderStatus::Accepted);
+	FEconomy Before = Economy;
+	size_t Said = Events.size();
+	EXPECT_TRUE(GiveSample(Economy, V3(), Later, Sample(), Events) == ESampleResult::NotAtDoor, "he isn't here yet");
+	EXPECT_TRUE(GiveSample(Economy, V3(), 9999, Sample(), Events) == ESampleResult::NotAtDoor, "no such order");
+	EXPECT_TRUE(SameState(Before, Economy) && Events.size() == Said, "nothing changes");
+
+	const int Id = KnockNow(Economy, Kai, Events);
+	AnswerDoor(Economy, V3(), Id, Events);
+	Before = Economy;
+	Said = Events.size();
+	for (const float Grams : { 0.f, -1.f, Rules().SampleMinGrams - 0.01f, std::nanf(""), INFINITY })
+	{
+		FBag Off = Sample();
+		Off.Grams = Grams;
+		EXPECT_TRUE(GiveSample(Economy, V3(), Id, Off, Events) == ESampleResult::TooSmall, "not a sample: " + std::to_string(Grams) + " g");
+	}
+	EXPECT_TRUE(SameState(Before, Economy) && Events.size() == Said, "nothing changes");
+	FBag Least = Sample();
+	Least.Grams = Rules().SampleMinGrams;
+	EXPECT_TRUE(GiveSample(Economy, V3(), Id, Least, Events) == ESampleResult::Taken, "the smallest one that counts");
+
+	// Offering one opens the door, like offering a bag does, and it can be given in the middle of a haggle.
+	const int Lenny = Who("Lenny");
+	const FCustomer& Row = V3().Customers[static_cast<size_t>(Lenny)];
+	SetPricePerGram(Economy, V3(), (Row.PaysPerGram + Row.HaggleLimitPerGram) / 2);
+	const int Haggle = KnockNow(Economy, Lenny, Events);
+	EXPECT_TRUE(OfferBag(Economy, V3(), Haggle, Bag(Usual(Lenny)), Events) == EOfferResult::Haggling, "Lenny makes a counter-offer");
+	EXPECT_TRUE(GiveSample(Economy, V3(), Haggle, Sample(), Events) == ESampleResult::Taken, "and takes a sample on top");
+	EXPECT_TRUE(AnswerHaggle(Economy, V3(), Haggle, EHaggleAnswer::MeetInMiddle, Events) == EOfferResult::Sold, "the haggle goes on as before");
+	const int Nadia = Who("Nadia");
+	const int Knock = KnockNow(Economy, Nadia, Events);
+	GiveSample(Economy, V3(), Knock, Sample(), Events);
+	EXPECT_TRUE(FindOrder(Economy, Knock) != nullptr && FindOrder(Economy, Knock)->bDoorAnswered, "offering a sample answers the door");
+}
+
+SIM_TEST("a moldy sample makes them sick like a moldy bag does, and brings nobody")
+{
+	const int Kai = Who("Kai");
+	FEvents Events;
+	FEconomy Economy = Fresh(5);
+	AdvanceTo(Economy, V3(), At(2, 19), Events);
+	const FBag Clean = Bag(Usual(Kai));
+	EXPECT_TRUE(VisitWithSample(Economy, Kai, Sample(PlantSim::EGrade::Exotic, MoldySafety()), &Clean, Events) == ESampleResult::Taken,
+		"nobody can tell at the door");
+	AdvanceTo(Economy, V3(), At(4, 0), Events);
+	EXPECT_TRUE(Of(Events, EEventType::GotSick, Kai).size() == 1, "he's sick the next day, though the bag he bought was clean");
+	EXPECT_TRUE(Verdict(Economy, Kai) == ETrustEvent::None, "and has nothing good to say about the sample");
+	FBag Unknown = Sample();
+	Unknown.Safety = std::nanf("");
+	FEconomy Second = Fresh(5);
+	AdvanceTo(Second, V3(), At(2, 19), Events);
+	VisitWithSample(Second, Kai, Unknown, nullptr, Events);
+	AdvanceTo(Second, V3(), At(4, 0), Events);
+	EXPECT_TRUE(true, "a safety score that isn't a number can't crash it");
+}
+
+SIM_TEST("the undercover buyer takes every sample you offer and never tries one")
+{
+	const int Mitch = Who("Undercover");
+	FEvents Events;
+	FEconomy Economy = Fresh(5);
+	AdvanceTo(Economy, V3(), At(4, 19), Events);
+	const int Id = KnockNow(Economy, Mitch, Events);
+	for (int Time = 0; Time < 3; ++Time)
+	{
+		EXPECT_TRUE(GiveSample(Economy, V3(), Id, Sample(PlantSim::EGrade::Good, 0.f), Events) == ESampleResult::Taken, "he'll take another");
+	}
+	SendAway(Economy, V3(), Id, Events);
+	AdvanceTo(Economy, V3(), At(8, 0), Events);
+	EXPECT_TRUE(Verdict(Economy, Mitch) == ETrustEvent::None && Of(Events, EEventType::GotSick, Mitch).empty(), "and never says what he thought of it");
+}
+
+SIM_TEST("before version 3 nobody takes a sample, and offering one changes nothing")
+{
+	for (const FSetup* Setup : { &V1Data().Setup, &V2Data().Setup })
+	{
+		FEvents Events;
+		FEconomy Economy = Fresh(5, *Setup);
+		AdvanceTo(Economy, *Setup, At(2, 19), Events);
+		const int Id = PlaceOrder(Economy, 0, Economy.Minute, Economy.Minute, EOrderStatus::Accepted);
+		AdvanceTo(Economy, *Setup, Economy.Minute, Events);
+		const FEconomy Before = Economy;
+		const size_t Said = Events.size();
+		EXPECT_TRUE(GiveSample(Economy, *Setup, Id, Sample(), Events) == ESampleResult::Off, "samples are off");
+		EXPECT_TRUE(SameState(Before, Economy) && Events.size() == Said, "not even the door opens");
+	}
+}
+
+SIM_TEST("a sample's verdict doesn't depend on how often the clock ticks, and survives a save and load while it's still in their pocket")
+{
+	const int Kai = Who("Kai");
+	FEvents Once;
+	FEconomy InOneGo = Fresh(5);
+	AdvanceTo(InOneGo, V3(), At(2, 19), Once);
+	const FBag Bought = Bag(Usual(Kai));
+	VisitWithSample(InOneGo, Kai, Sample(PlantSim::EGrade::Loud), &Bought, Once);
+	FEconomy MinuteByMinute = InOneGo;
+	FEvents Often = Once;
+
+	const SaveSim::FEconomySave Saved = SaveSim::WriteEconomy(InOneGo, V3());
+	FEconomy Loaded = Fresh(999);
+	std::vector<std::string> Notes;
+	std::string Problem;
+	EXPECT_TRUE(SaveSim::ReadEconomy(&Saved.Money, &Saved.Orders, &Saved.Bills, &Saved.Regulars, V3(), Loaded, Notes, Problem), "it loads: " + Problem);
+	EXPECT_TRUE(RegularOf(Loaded, Kai).SampleMinute == At(2, 19) + TriesAfter() && RegularOf(Loaded, Kai).SampleGrade == PlantSim::EGrade::Loud,
+		"the sample is still in his pocket");
+	FEvents AfterLoad = Once;
+
+	AdvanceTo(InOneGo, V3(), At(9, 0), Once);
+	AdvanceTo(Loaded, V3(), At(9, 0), AfterLoad);
+	while (MinuteByMinute.Minute < At(9, 0))
+	{
+		AdvanceTo(MinuteByMinute, V3(), MinuteByMinute.Minute + 1, Often);
+	}
+	EXPECT_TRUE(Verdict(InOneGo, Kai) == ETrustEvent::LikedSample, "he liked it");
+	EXPECT_TRUE(SameEvents(Once, Often), "a week in one step and minute by minute are the same week");
+	EXPECT_TRUE(SameEvents(Once, AfterLoad), "and so is one loaded from a save");
+}
+
+SIM_TEST("four weeks of samples for everybody, 60 runs: friends come sooner, and never more than the two there are")
+{
+	// The same steady player, with and without a sample for whoever will take one.
+	int Mentions = 0;
+	const auto Run = [&Mentions](bool bSamples, double& OutDay, int& OutGiven)
+	{
+		int Friends = 0;
+		double Days = 0.0;
+		OutGiven = 0;
+		for (std::uint64_t Seed = 1; Seed <= 60; ++Seed)
+		{
+			FEconomy Economy = Fresh(Seed);
+			FEvents Events;
+			FSteady Player;
+			Player.bGivesSamples = bSamples;
+			Player.Given = &OutGiven;
+			Play(Economy, V3(), Player, At(29, 0), Events);
+			const std::vector<FEvent> Sent = Of(Events, EEventType::Referred);
+			EXPECT_TRUE(Sent.size() <= 2, "there are only Tobes and Wren to send");
+			for (const FEvent& Text : Of(Events, EEventType::OrderTexted))
+			{
+				Mentions += Text.MemoryLine == Rule(ETrustEvent::LikedSample).OrderLine ? 1 : 0;
+			}
+			Friends += static_cast<int>(Sent.size());
+			for (int Index = 0; Index < 2; ++Index)
+			{
+				Days += Index < static_cast<int>(Sent.size()) ? DayOf(Sent[static_cast<size_t>(Index)].Minute) : 29;
+			}
+		}
+		OutDay = Days / 120.0;
+		return Friends;
+	};
+	double DayWithout = 0.0;
+	double DayWith = 0.0;
+	int None = 0;
+	int Given = 0;
+	const int Without = Run(false, DayWithout, None);
+	EXPECT_TRUE(Mentions == 0, "nobody thanks you for a sample you never gave");
+	const int With = Run(true, DayWith, Given);
+	EXPECT_GT(Mentions, Given / 10, "and the ones who got one bring it up in a text now and then");
+	std::printf("    without samples: %d of 120 friends sent, on day %.1f on average; with %.1f samples a run: %d, on day %.1f, and %.1f texts about them\n",
+		Without, DayWithout, Given / 60.0, With, DayWith, Mentions / 60.0);
+	EXPECT_TRUE(None == 0 && Given > 0, "only the generous player gives samples");
+	EXPECT_TRUE(DayWith < DayWithout, "samples bring friends sooner");
 }

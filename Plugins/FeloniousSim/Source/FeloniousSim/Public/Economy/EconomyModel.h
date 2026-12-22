@@ -344,6 +344,15 @@ namespace EconomySim
 		MeetInMiddle
 	};
 
+	enum class ESampleResult : std::uint8_t
+	{
+		Off,       // before version 3 nobody takes samples: nothing changes
+		NotAtDoor, // nobody is at the door for this order: nothing changes
+		TooSmall,  // lighter than SampleMinGrams, or its weight is a broken number: you keep it
+		TooSoon,   // they still have your last sample, or still remember it: you keep it
+		Taken      // it's theirs, for nothing. They try it at home SampleAfterHours later
+	};
+
 	// Mistakes in the data that would break selling, in plain words. Empty when the setup is fine.
 	// The ranges only catch typing mistakes, such as a visit hour after night falls; balance is
 	// up to the data tables.
@@ -384,6 +393,15 @@ namespace EconomySim
 	// Answers a counter-offer: hold your price (they may walk) or meet in the middle (they pay).
 	EOfferResult AnswerHaggle(FEconomy& Economy, const FSetup& Setup, int OrderId, EHaggleAnswer Answer, FEvents& OutEvents,
 		const FCharm& Charm = FCharm());
+
+	// Version 3: hands a free sample to the customer at the door for this order, before or while they
+	// decide about the bag they came for (the order stays open). The caller takes the sample away from
+	// the player only when it was Taken. Nobody says anything there and then: they try it at home, off
+	// screen, and a Remembered event tells you what they made of it, LikedSample if it was at least as
+	// good as the last bag they bought. While they remember one they liked, they're more likely to send
+	// a friend (WordOfMouth in DT_TrustEvents). One that isn't safe makes them sick, like a bag would.
+	// The undercover buyer takes as many as you like and never tries one, which is one of his tells.
+	ESampleResult GiveSample(FEconomy& Economy, const FSetup& Setup, int OrderId, const FBag& Sample, FEvents& OutEvents);
 
 	// Closes the door on a customer without selling. Returns false if nobody is there for this order.
 	bool SendAway(FEconomy& Economy, const FSetup& Setup, int OrderId, FEvents& OutEvents);
