@@ -1,0 +1,513 @@
+// The page: it starts the core, ticks it, sends what the player does, and hands
+// every answer to the room and to whichever screen is open.
+//
+// The page never works out a game number. It keeps only what a pair of hands
+// would know: what you hold, where you stand, and which screen is up.
+
+import { loadCore } from './core.js';
+import { createRoom } from './room.js';
+import { createCloset } from './closet.js';
+import { createTable } from './table.js';
+import { createDoor } from './door.js';
+import { createBed } from './bed.js';
+import { createPhone } from './phone.js';
+import { createStation } from './station.js';
+import { createTrim } from './trim.js';
+import * as cards from './cards.js';
+import * as art from './art.js';
+import { createCaptions } from './captions.js';
+import { createSettings, store } from './settings.js';
+import { createSound, vibrate } from './sound.js';
+import { setHtml } from './dom.js';
+import { capital, escapeHtml, reasonText } from './words.js';
+
+const $ = (id) => document.getElementById(id);
+const TICK_MS = 100;
+const LAST_RUN = 'fa.lastRun';   // what Continue says before the save is opened
+const LAMP_SEND_MS = 40;
+
+const settings = createSettings();
+const sound = createSound(settings);
+const captions = createCaptions($('captions'), settings);
+
+let core = null;
+let view = { phase: 'title' };
+let rules = null;
+
+// What the hands and eyes know. Not saved: a reload simply empties your hands.
+const page = {
+  held: '',            // '', soil, seeds, can, stash or bag:<number>
+  canAt: 'table',      // the can stays where you put it down
+  pouring: false,
+  nudge: '',           // which thing is asking for attention just now
+  buzzing: false,
+  knockShake: false,
+  cashAnim: 0,
+  sprout: false,
+  leaving: '',         // who is walking away from the door
+  get heldBag() { return page.held.startsWith('bag:') ? Number(page.held.slice(4)) : 0; },
+  get toggles() { return settings.holdMode() === 'Toggle'; },
+};
+
+let screens = {};
+let open = '';         // the screen that is up
+let under = [];        // and the ones it was opened from (pause, then settings)
+
+const ui = () => ({ view, rules, core, page, timeText: view.clock ? core.clockText(view.clock.minute) : '' });
+
+// ---- Talking to the core ----
+
+function send(command) {
+  const reply = core.send(command);
+  take(reply);
+  return reply;
+}
+
+function take(reply) {
+  view = reply.view || view;
+  for (const cue of reply.cues || []) hear(cue);
+  if (reply.changed && reply.changed.includes('saves') && view.jar) {
+    store.write(LAST_RUN, { day: view.clock.day, cents: view.jar.cents });
+  }
+  if (!reply.changed || reply.changed.length || (reply.cues || []).length) draw();
+}
+
+function refuse(why) {
+  sound.play('Refuse');
+  const text = reasonText(why);
+  if (text) toast(text);
+}
+
+let toastTimer = 0;
+function toast(text) {
+  $('toast').textContent = text;
+  $('toast').hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { $('toast').hidden = true; }, 2200);
+}
+
+// Sets something on the page for a moment, such as a rattle, then takes it off.
+const moments = {};
+function forAMoment(key, value, ms, after = '') {
+  page[key] = value;
+  clearTimeout(moments[key]);
+  moments[key] = setTimeout(() => { page[key] = after; draw(); }, ms);
+}
+
+// ---- What just happened ----
+
+const NUDGES = { OpenCloset: 'closet', FillPot: 'closet', PlantSeed: 'closet', FirstWatering: 'can', SkipQuiet: 'bed', GoToBed: 'bed' };
+let calling = '';      // the place a nudge points at, for a little while
+let speech = [];       // lines said in one reply belong to one breath
+
+function hear(cue) {
+  switch (cue.cue) {
+    case 'PhoneBuzz':
+      sound.play('PhoneBuzz');
+      vibrate(settings, 'PhoneBuzz');
+      forAMoment('buzzing', true, 900, false);
+      captions.sound(rules.captions.PhoneBuzz);
+      break;
+    case 'Knock':
+      sound.play('Knock', cue.knock);
+      vibrate(settings, cue.knock);
+      forAMoment('knockShake', (page.knockShake || 0) + 1, 700, 0);
+      captions.sound(rules.captions[cue.knock]);
+      break;
+    case 'Say': {
+      const contact = rules.contacts.find((c) => c.row === cue.line.speaker);
+      if (!speech.length) queueMicrotask(speak);
+      speech.push({ who: cue.where === 'door' && contact ? contact.displayName : '', text: core.text(cue.line) });
+      break;
+    }
+    case 'Chain': sound.play('Chain'); break;
+    case 'CallerLeft':
+      forAMoment('leaving', cue.customer, 650);
+      break;
+    case 'Cash':
+      sound.play('Cash');
+      forAMoment('cashAnim', Date.now(), 1100, 0);
+      break;
+    case 'JarCount':
+      captions.say([{ who: '', text: `You count it: ${core.moneyText(cue.cents)}.` }]);
+      sound.play('Cash');
+      break;
+    case 'Sprout':
+      sound.play('Sprout');
+      forAMoment('sprout', true, 900, false);
+      captions.sound(rules.captions.Sprout);
+      break;
+    case 'PotDrips':
+      sound.play('PotDrips');
+      captions.sound(rules.captions.PotDrips);
+      break;
+    case 'ScaleBeep':
+      sound.play('ScaleBeep');
+      captions.sound(rules.captions.ScaleBeep);
+      break;
+    case 'BagSealed':
+      sound.play('Seal');
+      if (open === 'station') screens.station.bagSealed(cue.number);
+      break;
+    case 'NameSuggested': screens.naming.suggested(cue.text); break;
+    case 'Nudge': nudge(cue.step); break;
+    default: break; // Stage and Saved: the view already shows them
+  }
+}
+
+function speak() {
+  const lines = speech;
+  speech = [];
+  captions.say(lines);
+}
+
+function nudge(step) {
+  const place = NUDGES[step] === 'can' ? page.canAt : NUDGES[step];
+  if (place === 'bed') {
+    sound.play('Yawn');
+    captions.sound(rules.captions.Yawn);
+  } else {
+    sound.play(step === 'OpenCloset' ? 'Creak' : step === 'FirstWatering' ? 'PotDrips' : 'Paper');
+  }
+  forAMoment('nudge', step, 2600);
+  calling = place;
+  setTimeout(() => { if (calling === place) { calling = ''; draw(); } }, 6000);
+}
+
+// ---- What the hands do ----
+
+let lampSent = 0;
+let lampWanted = 0;
+
+const game = {
+  settings,
+  send,
+  refuse,
+  sound: (name) => sound.play(name),
+  buzz: () => vibrate(settings, 'Small'),
+
+  openCloset() { sound.play('Creak'); send('closet'); },
+
+  pickUp(what) {
+    // One pair of hands: whatever you held goes back where it belongs.
+    if (page.held === 'can') this.putDown(true);
+    page.held = what;
+    sound.play('PickUp');
+    vibrate(settings, 'Small');
+    if (what === 'stash') send('stash');
+    draw();
+  },
+  putDown(quiet = false) {
+    if (page.held === 'can') page.canAt = room.spot === 'closet' ? 'closet' : 'table';
+    page.held = '';
+    if (!quiet) sound.play('PutDown');
+    draw();
+  },
+
+  fillPot() { if (this.done(send('soil'), 'Soil')) page.held = ''; draw(); },
+  plantSeed() { if (this.done(send('seed'), 'Pat')) page.held = ''; draw(); },
+  clearPot() { this.done(send('clear'), 'Soil'); },
+  done(reply, noise) {
+    if (reply.ok) { sound.play(noise); vibrate(settings, 'Small'); } else refuse(reply.why);
+    return reply.ok;
+  },
+
+  pourStart() { page.pouring = true; sound.pouring(true); draw(); },
+  pour(ms) {
+    // Never claim more than the core allows, even if the page stuttered.
+    const reply = send(`pour ${Math.round(Math.min(ms, rules.tuning.PourSliceMaxMs))}`);
+    if (!reply.ok) refuse(reply.why);
+    return reply.ok;
+  },
+  pourEnd() { page.pouring = false; sound.pouring(false); send('pour end'); draw(); },
+
+  lamp(cm, now = false) {
+    lampWanted = Math.max(rules.tuning.LampMinCm, Math.min(rules.tuning.LampMaxCm, cm));
+    const time = performance.now();
+    if (!now && time - lampSent < LAMP_SEND_MS) return;
+    if (Math.round(lampWanted / rules.tuning.LampStepCm) !== Math.round(view.lamp.heightCm / rules.tuning.LampStepCm)) sound.play('ChainTick');
+    lampSent = time;
+    send(`lamp ${lampWanted.toFixed(1)}`);
+  },
+  lampEnd() { send(`lamp ${lampWanted.toFixed(1)}`); send('lamp end'); },
+
+  cut() { const reply = send('cut'); if (!reply.ok) refuse(reply.why); },
+  harvested() { sound.play('Buds'); calling = 'table'; setTimeout(() => { if (calling === 'table') { calling = ''; draw(); } }, 7000); draw(); },
+
+  openDoor() { sound.play('Creak'); send('door open'); },
+  closeDoor() { sound.play('DoorClose'); send('door close'); },
+  handOver() {
+    const number = page.heldBag;
+    const reply = send(`offer ${number}`);
+    if (!reply.ok) { refuse(reply.why); return; }
+    sound.play('PickUp');
+    if (!view.bags.some((b) => b.number === number)) page.held = '';
+    draw();
+  },
+  haggle(answer) { const reply = send(answer); if (!reply.ok) refuse(reply.why); settleHands(); draw(); },
+  countJar() { send('count'); },
+
+  sleep() { fade(() => { send('sleep'); }); },
+  wake() { fade(() => { page.held = ''; captions.clear(); send('wake'); room.goTo('closet', true); }); },
+
+  // Screens.
+  open(name) {
+    if (!open) captions.quiet();
+    if (open) under.push(open);
+    show(name);
+  },
+  back() { const last = under.pop(); show(last || ''); },
+  close() { under = []; if (open === 'phone' || open === 'note') sound.play('PutDown'); show(''); },
+  quit() { captions.clear(); under = []; core.quit?.(); view = { ...view, phase: 'title' }; show('title'); },
+
+  newRun() { start(() => core.newGame({ seed: (Date.now() ^ (Math.random() * 0x7fffffff)) >>> 0, tester: 'P1' })); },
+  resume() { start(() => core.resume()); },
+  lastRun: () => store.read(LAST_RUN),
+};
+
+function start(begin) {
+  sound.unlock();
+  fade(() => {
+    captions.clear();
+    under = [];
+    page.held = '';
+    page.canAt = 'table';
+    calling = '';
+    take(begin());
+    show('');
+    // A can that has watered already lives by the pot.
+    if (view.pot && view.pot.planted && view.clock.day > 1) page.canAt = 'closet';
+    room.goTo('closet', true);
+    draw();
+  });
+}
+
+// ---- Screens ----
+
+function show(name) {
+  if (open === name) return;
+  room.stopRunning();
+  const before = screens[open];
+  if (before) {
+    before.el.remove();
+    if (before.closed) before.closed();
+  }
+  open = name;
+  const next = screens[name];
+  $('overlay').hidden = !next || next.region !== 'room';
+  $('full').hidden = !next || next.region !== 'full';
+  $('app').dataset.screen = name;
+  if (next && next.pauses) captions.clear();
+  if (next) {
+    (next.region === 'room' ? $('overlay') : $('full')).appendChild(next.el);
+    if (name === 'phone') { sound.play('PickUp'); send('phone'); }
+    if (name === 'note') sound.play('Paper');
+    next.opened(ui());
+    const focus = next.el.querySelector('.btn.primary, .btn');
+    if (focus && lastInput === 'keyboard') focus.focus();
+  }
+  draw();
+}
+
+// The screens the game opens by itself, whatever you were doing.
+function follow() {
+  const wanted = view.phase === 'summary' ? 'summary' : view.phase === 'evicted' ? 'eviction' : view.phase === 'title' ? 'title'
+    : view.naming && view.naming.open ? 'naming' : view.trim && view.trim.open ? 'trim' : '';
+  const forced = ['summary', 'eviction', 'naming', 'trim'];
+  if (wanted === 'title') { if (!open) show('title'); return; }
+  if (wanted && open !== wanted && !(screens[open] && screens[open].pauses && !forced.includes(open))) {
+    under = open && !forced.includes(open) && wanted === 'naming' ? [open] : [];
+    show(wanted);
+  } else if (!wanted && forced.includes(open)) {
+    game.back(); // back to the scale after naming, or to the room
+  }
+}
+
+let fading = false;
+function fade(middle) {
+  if (fading) return;
+  fading = true;
+  const calm = settings.get('CameraMovement') === 'Reduced';
+  const ms = calm ? 0 : 320;
+  $('fade').classList.add('dark');
+  setTimeout(() => {
+    try {
+      middle();
+    } finally {
+      $('fade').classList.remove('dark');
+      fading = false;
+    }
+  }, ms);
+}
+
+// ---- Drawing ----
+
+let room = null;
+let drawing = false;
+
+function draw() {
+  if (drawing || !room) return; // a screen that sends while drawing is drawn once, at the end
+  drawing = true;
+  try {
+    follow();
+    if (view.pot) {
+      settleHands();
+      const now = ui();
+      room.update(now);
+      drawHand(now);
+      const calls = [];
+      if (view.phone.lit) calls.push('table');
+      if (view.door.knocking) calls.push('door');
+      if (calling) calls.push(calling);
+      room.setCalling(calls);
+      if (screens[open]) screens[open].update(now);
+      const atCloset = room.spot === 'closet';
+      sound.room(view.phase !== 'awake' ? 0 : atCloset ? (view.closet.opened ? 0.035 : 0.02) : 0.008);
+    } else if (screens[open]) {
+      screens[open].update(ui());
+    }
+  } finally {
+    drawing = false;
+  }
+}
+
+// Things leave your hands when the core says they are gone.
+function settleHands() {
+  if (page.heldBag && !view.bags.some((b) => b.number === page.heldBag)) page.held = '';
+  if (page.held === 'stash' && room.spot === 'table') { page.held = ''; sound.play('PutDown'); }
+}
+
+const ITEMS = {
+  soil: ['Soil bag', () => art.soilBag(), 0.62],
+  seeds: ['Seed packet', () => art.seedPacket(1), 1],
+  can: ['Watering can', () => art.can(), 0.86],
+  stash: ['Stash jar', () => art.jar(8), 0.82],
+};
+
+function drawHand(now) {
+  const bar = $('handbar');
+  const caller = view.door.caller;
+  const size = (row) => rules.packages.find((p) => p.row === row);
+  let html = '';
+  if (room.spot === 'door' && caller && caller.status === 'Haggling') {
+    const who = rules.contacts.find((c) => c.row === caller.customer);
+    html = `<div class="haggle"><p>${escapeHtml(who.displayName)} offers <strong>${core.moneyText(caller.offerCents)}</strong> for ${escapeHtml(size(caller.package).displayName)}.</p>
+      <div class="pair"><button class="btn" data-act="hold">Hold your price<small>${core.moneyText(caller.askCents)} · may walk away</small></button>
+      <button class="btn" data-act="middle">Meet in the middle<small>${core.moneyText(caller.middleCents)} · a sure sale</small></button></div></div>`;
+  } else if (page.held) {
+    let name = '';
+    let more = '';
+    let drawing_ = '';
+    if (page.heldBag) {
+      const bag = view.bags.find((b) => b.number === page.heldBag);
+      name = bag.product;
+      more = capital(size(bag.size).displayName);
+      drawing_ = `<g transform="translate(0 20) scale(0.7)">${art.bag(bag.product, size(bag.size).displayName)}</g>`;
+    } else {
+      const [words, picture, scale] = ITEMS[page.held];
+      name = words;
+      more = page.held === 'stash' ? 'Take it to the table' : page.held === 'can' && room.spot !== 'closet' ? 'For the pot in the closet' : '';
+      drawing_ = `<g transform="translate(0 18) scale(${scale})">${picture()}</g>`;
+    }
+    html = `<div class="held"><svg viewBox="-24 -24 48 48" aria-hidden="true">${drawing_}</svg><span><strong>${escapeHtml(name)}</strong>${more ? `<em>${escapeHtml(more)}</em>` : ''}</span>
+      ${page.held === 'stash' ? '<button class="btn small" data-act="table">To the table</button>' : page.pouring ? '' : '<button class="btn small" data-act="down">Put down</button>'}</div>`;
+  } else if (room.spot === 'door' && caller) {
+    const who = rules.contacts.find((c) => c.row === caller.customer);
+    html = `<div class="held"><span><strong>${escapeHtml(who.displayName)} wants ${escapeHtml(size(caller.package).displayName)}</strong><em>Your bags are on the table</em></span><button class="btn small" data-act="table">Get a bag</button></div>`;
+  }
+  setHtml(bar, html);
+  bar.hidden = !html;
+}
+
+$('handbar').addEventListener('click', (event) => {
+  const button = event.target.closest('[data-act]');
+  if (!button) return;
+  const { act } = button.dataset;
+  if (act === 'down') game.putDown();
+  if (act === 'table') room.goTo('table');
+  if (act === 'hold' || act === 'middle') game.haggle(act);
+});
+
+// ---- Time ----
+
+let lastTick = performance.now();
+let lookSince = 0;
+let lookSent = -1e9;
+
+const paused = () => document.hidden || fading || view.phase !== 'awake' || Boolean(screens[open] && screens[open].pauses);
+
+function beat() {
+  const now = performance.now();
+  const ms = now - lastTick;
+  lastTick = now;
+  if (!core || paused()) { lookSince = 0; return; }
+  take(core.tick(ms));
+  // A full second with the plant in front of you counts as a look.
+  const looking = room.spot === 'closet' && !open && view.closet.opened && view.pot.planted;
+  if (!looking) lookSince = 0;
+  else if (!lookSince) lookSince = now;
+  else if (now - lookSince > 1000 && now - lookSent > rules.tuning.LookAgainSeconds * 1000) {
+    lookSent = now;
+    send('look');
+  }
+}
+
+// Leaving the page pauses the game, and coming back lands on the pause card.
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    if (room) room.stopRunning();
+    sound.hush(true);
+    if (view.phase === 'awake' && !(screens[open] && screens[open].pauses) && open !== 'trim' && open !== 'naming') game.open('pause');
+  } else {
+    lastTick = performance.now();
+    sound.hush(false);
+  }
+});
+
+let lastInput = 'touch';
+document.addEventListener('pointerdown', () => { lastInput = 'touch'; sound.unlock(); }, true);
+document.addEventListener('keydown', (event) => {
+  lastInput = 'keyboard';
+  sound.unlock();
+  if (event.key !== 'Escape') return;
+  if (open === 'settings' || open === 'playtest') game.back();
+  else if (open === 'pause' || (screens[open] && screens[open].region === 'room')) game.close();
+  else if (!open) game.open('pause');
+}, true);
+document.addEventListener('contextmenu', (event) => { if (!event.target.closest('input, pre')) event.preventDefault(); });
+$('pause-button').addEventListener('click', () => { if (view.phase === 'awake') { sound.play('Tap'); game.open('pause'); } });
+settings.onChange(() => { sound.volumes(); draw(); });
+
+// ---- Start ----
+
+async function boot() {
+  settings.apply();
+  try {
+    core = await loadCore();
+  } catch (error) {
+    $('boot').innerHTML = '<p><strong>The game could not start.</strong></p><p class="dim">This browser may be too old for it. Try the newest Chrome, Firefox or Safari.</p>';
+    throw error;
+  }
+  rules = core.rules;
+  room = createRoom({
+    host: $('spots'),
+    strip: $('spotstrip'),
+    scenes: [createDoor(game), createTable(game), createCloset(game), createBed(game)],
+    settings,
+    onSpot: () => { if (open && screens[open].region === 'room') game.close(); draw(); },
+    onUse: (what) => { if (what === 'refused') sound.play('Refuse'); },
+  });
+  screens = {
+    title: cards.createTitle(game), note: cards.createNote(game), naming: cards.createNaming(game), summary: cards.createSummary(game),
+    eviction: cards.createEviction(game), pause: cards.createPause(game), settings: cards.createSettingsScreen(game), playtest: cards.createPlaytest(game),
+    phone: createPhone(game), station: createStation(game), trim: createTrim(game),
+  };
+  room.goTo('closet', true);
+  $('boot').remove();
+  show('title');
+  setInterval(beat, TICK_MS);
+  // The test drives the page through this. It can do nothing a finger can't.
+  window.fa = { core, game, page, room, screens, get view() { return view; }, get open() { return open; }, take };
+}
+
+boot();
