@@ -6,7 +6,7 @@ Every line of dialogue in the one-room demo. **v1** to **v6** say which version 
 
 | Version | Scene lines | Single lines |
 | --- | --- | --- |
-| v1 | 9 | 93 |
+| v1 | 9 | 94 |
 | v2 | 84 | 80 |
 | v3 | 190 | 493 |
 | v4 | 34 | 11 |
@@ -2635,7 +2635,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **DoorAfterSentAway_Wary** · at the door · v3
 
-- it's kai. don't do the thing where u close the door. that thing sucked
+- it's kai. don't do the thing where i walk home with nothing. that thing sucked
 
 **DoorAfterSentAway_Loyal** · at the door · v3
 
@@ -2957,7 +2957,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **OrderAfterSentAway** · phone text · v3
 
-- {Amount}. {Time}. Last time you closed the door on me. I'd like to hear that it won't happen twice.
+- {Amount}. {Time}. Last time I left your door with nothing. I'd like to hear that it won't happen twice.
 
 **OrderAfterSentAway_Wary** · phone text · v3
 
@@ -3298,7 +3298,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **OrderAfterSentAway** · phone text · v3
 
-- {Amount} around {Time}? You shut the door on me last time, which I get, I had a lot of questions. I have fewer now.
+- {Amount} around {Time}? I went home with nothing last time, which I get, I had a lot of questions. I have fewer now.
 
 **OrderAfterSentAway_Wary** · phone text · v3
 
@@ -4330,9 +4330,15 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 - A deputy knocked. You're still here. Today that counts as a good day.
 
-**Summary_RentTomorrow** · end-of-day summary · v1
+**Summary_RentTomorrow** · end-of-day summary · v1  
+*The night before rent day with less in the jar than the rent.*
 
 - Rent is due tomorrow. The cash jar knows. The cash jar is worried.
+
+**Summary_RentTomorrowCovered** · end-of-day summary · v1  
+*The same night with the whole rent in the jar.*
+
+- Rent is due tomorrow. The cash jar knows. The cash jar has it covered.
 
 **Summary_RentPaid** · end-of-day summary · v1
 
@@ -4353,12 +4359,12 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 - Another day, and the seeds are still in the packet. The rent isn't waiting for them.
 
 **Summary_Thirsty** · end-of-day summary · v1  
-*The pot ended the day below its comfort band.*
+*At bedtime the pot is drier than its comfort band (WaterComfortMin in DT\_PlantRules).*
 
 - The soil's gone pale and the leaves are hanging. Somebody's thirsty.
 
 **Summary_Soggy** · end-of-day summary · v1  
-*The roots stayed wetter than the comfort band (overwatering).*
+*More water on a pot that was still soaked: the roots were wetter than the comfort band (WaterComfortMax in DT\_PlantRules) in the morning, the plant was watered again that day, and at bedtime the pot and the roots are still wetter than that. One full pour never gets this line.*
 
 - The pot stayed soaked all day and the leaves are hanging. That's drowning, not thirst.
 

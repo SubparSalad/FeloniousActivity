@@ -38,7 +38,7 @@ namespace Proto
 			TrayInUse = 8,
 			SizeInUse = 9,
 			DoorOpen = 10,
-			Greeted = 11,
+			// 11 was the customer who had been greeted. The order itself knows that now.
 			OfferedBag = 12, // its place on the table, from 1
 			PhoneLit = 13,
 			LastContact = 14,
@@ -55,6 +55,8 @@ namespace Proto
 			Shorted = 25,
 			RentPaid = 26,
 			Nudged = 27,     // one text per nudge already played today
+			WokeSoaked = 28,
+			WateredToday = 29,
 		};
 
 		void WriteMessage(FFieldWriter& Out, std::uint16_t Tag, const FMessage& Message)
@@ -261,7 +263,6 @@ namespace Proto
 		Extras.WriteString(EExtra::TrayInUse, R.Tray);
 		Extras.WriteString(EExtra::SizeInUse, Setup().PackageSizes[static_cast<std::size_t>(R.Size)].Name);
 		Extras.WriteBool(EExtra::DoorOpen, R.bDoorOpen);
-		Extras.WriteInt32(EExtra::Greeted, R.Greeted);
 		Extras.WriteBool(EExtra::PhoneLit, R.bPhoneLit);
 		Extras.WriteString(EExtra::LastContact, R.LastContact);
 		for (const FTray& Tray : R.Trays)
@@ -312,6 +313,8 @@ namespace Proto
 		Extras.WriteInt32(EExtra::WokeDay, R.Today.WokeDay);
 		Extras.WriteFloat(EExtra::TipBurnBefore, R.Today.TipBurnBefore);
 		Extras.WriteFloat(EExtra::LegginessBefore, R.Today.LegginessBefore);
+		Extras.WriteBool(EExtra::WokeSoaked, R.Today.bWokeSoaked);
+		Extras.WriteBool(EExtra::WateredToday, R.Today.bWatered);
 		Extras.WriteBool(EExtra::PlantDied, R.Today.bPlantDied);
 		Extras.WriteBool(EExtra::Shorted, R.Today.bShorted);
 		Extras.WriteBool(EExtra::RentPaid, R.Today.bRentPaid);
@@ -445,7 +448,6 @@ namespace Proto
 		Extras.ReadString(EExtra::TrayInUse, Loaded.Tray);
 		Extras.ReadString(EExtra::SizeInUse, Size);
 		Extras.ReadBool(EExtra::DoorOpen, Loaded.bDoorOpen);
-		Extras.ReadInt32(EExtra::Greeted, Loaded.Greeted);
 		Extras.ReadInt32(EExtra::OfferedBag, Loaded.OfferedBag);
 		Extras.ReadBool(EExtra::PhoneLit, Loaded.bPhoneLit);
 		Extras.ReadString(EExtra::LastContact, Loaded.LastContact);
@@ -516,6 +518,8 @@ namespace Proto
 		Extras.ReadInt32(EExtra::WokeDay, Loaded.Today.WokeDay);
 		Extras.ReadFloat(EExtra::TipBurnBefore, Loaded.Today.TipBurnBefore);
 		Extras.ReadFloat(EExtra::LegginessBefore, Loaded.Today.LegginessBefore);
+		Extras.ReadBool(EExtra::WokeSoaked, Loaded.Today.bWokeSoaked);
+		Extras.ReadBool(EExtra::WateredToday, Loaded.Today.bWatered);
 		Extras.ReadBool(EExtra::PlantDied, Loaded.Today.bPlantDied);
 		Extras.ReadBool(EExtra::Shorted, Loaded.Today.bShorted);
 		Extras.ReadBool(EExtra::RentPaid, Loaded.Today.bRentPaid);

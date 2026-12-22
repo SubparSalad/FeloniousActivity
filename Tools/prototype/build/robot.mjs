@@ -11,9 +11,9 @@
 // Tools/test-prototype.sh runs it. The robot sees what a player sees, except where its style
 // says otherwise, and rolls its own dice, so the same week always sends the same lines.
 
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, realpathSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 // How each kind of player behaves. Shares are from 0 to 1.
 const STYLES = {
@@ -55,13 +55,13 @@ function dice(seed) {
   };
 }
 
-async function open(folder, file) {
+export async function open(folder, file) {
   const { default: create } = await import(pathToFileURL(join(resolve(folder), file)));
   const module = await create();
   return (line) => module.ccall('proto_call', 'string', ['string'], [line]);
 }
 
-class Robot {
+export class Robot {
   constructor(call, week) {
     this.call = call;
     this.week = week;
@@ -268,7 +268,10 @@ class Robot {
 }
 
 const [mode, built, out] = process.argv.slice(2);
-if (mode === 'play') {
+const started = existsSync(process.argv[1] ?? '') ? realpathSync(process.argv[1]) : ''; // the folder may be a link
+if (started !== realpathSync(fileURLToPath(import.meta.url))) {
+  // Another script wants the robot for a scene of its own.
+} else if (mode === 'play') {
   const summary = [];
   for (const week of WEEKS) {
     // A fresh copy of the game each time, as a page that was just opened.

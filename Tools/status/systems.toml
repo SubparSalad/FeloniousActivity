@@ -32,7 +32,7 @@ version = 1
 design = ["docs/level/studio-layout.md", "docs/level/studio-blockout.md", "docs/level/room-lighting.md", "docs/level/room-effects.md"]
 numbers = ["docs/level/studio-layout.csv", "docs/level/room-lighting.csv"]
 content = ["docs/level/studio-plan.svg"]
-art = ["SourceArt/Environment/Studio"]
+art = ["SourceArt/Environment/Studio", "SourceArt/Environment/Hallway"]
 unreal = ["L_Studio", "BP_FrontDoor", "BP_ClosetDoor"]
 weeks = "First month, week 3, then build week 2"
 guide = "docs/guides/first-month/week-3.md"
@@ -270,6 +270,17 @@ content = ["docs/legal/credits.txt"]
 unreal = []
 weeks = "Before the first tester, about build week 9"
 guide = "docs/legal/README.md"
+
+[[system]]
+name = "Tests inside Unreal"
+about = "One command that checks the imported tables, the pot and the save inside Unreal, and says what broke."
+stage = "1"
+version = 1
+design = ["docs/guides/tests-in-unreal.md"]
+numbers = ["Tools/test-unreal.sh"]
+unreal = []
+weeks = "Switched on in build week 1"
+guide = "docs/guides/tests-in-unreal.md"
 
 # ------------------------------------------------------- Version 2, stage 2
 

@@ -449,6 +449,12 @@ class RulesBetweenCells(Workshop):
         self.set_cell("Economy/DT_Customers.csv", "Lenny", "HaggleLimitPerGramUSD", "8")
         self.assert_says("Row Lenny", "PaysPerGramUSD", "HaggleLimitPerGramUSD (8)", count=1)
 
+    def test_a_first_text_that_cant_come_before_its_hour(self):
+        for hour in ("10", "19"):       # texts start at 10, and the first knock can come at 18
+            self.set_cell("Core/DT_GameRules.csv", "VersionOne", "FirstTextBeforeHour", hour)
+            self.assert_says(f"Row VersionOne, column FirstTextBeforeHour: {hour} has to be later than OrderTextFirstHour (10) and no later than "
+                             "VisitFirstHour (18)", "Put 0 for not used", count=1)
+
     def test_weights_that_dont_add_up(self):
         self.set_cell("Economy/DT_Customers.csv", "Lenny", "LookWeight", "0.4")
         self.assert_says("Row Lenny", "add up to 1.2", count=1)

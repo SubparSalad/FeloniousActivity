@@ -129,7 +129,7 @@ Each has a function in `Playtest/SessionLog.h` that fills in the details, so the
 | `Craft.Scale.Added`, `Craft.Scale.Taken` | The scale, for each handful, pinch or crumb, with the grams it really moved | 11 |
 | `Craft.Bag.Sealed` | The scale, with the target, the reading and the true weight. Bags count from 1, and any on the shelf at the start come first | 12 |
 | `Order.Answered`, `Sale.Price.Set` | Economy, on **Answer Order** and **Set Price Per Gram** | 14, 17 |
-| `Sale.Bag.Offered`, `Sale.Haggle.Answered`, `Visitor.SentAway` | Economy, on **Offer Sealed Bag**, **Answer Haggle** and **Send Away** | 16, 17 |
+| `Visitor.Answered`, `Sale.Bag.Offered`, `Sale.Haggle.Answered`, `Visitor.SentAway` | Economy, on **Answer Door**, **Offer Sealed Bag**, **Answer Haggle** and **Send Away** | 16, 17 |
 | `Time.Sleep.Started`, `Time.Sleep.Ended` | The mattress | 20 |
 
 **What came of it.** The replay works these out for itself and checks them.

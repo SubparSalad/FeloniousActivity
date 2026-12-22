@@ -73,7 +73,7 @@ Times are for a typical first-timer. A player who stalls on a step gets a nudge 
 | 11 | about 9:30 | Sleep, then the summary | The day has a result | The summary shows money in and out, bags, product and days to rent, then one money line and, when the plant needs something, one plant line. Day one: "Day one. You own a plant, a lamp and a small amount of hope." The game saves | | |
 | 12 | about 9:45, day 2, 7 a.m. | The morning reveal | Sleeping grows the plant, and the lamp needs checking | The player wakes facing the closet again. The plant has roughly doubled overnight, from about 6 cm to 14 cm, and is visibly closer to the lamp | | |
 
-Without the jar, a regular's first text can still arrive from 10 a.m. (`OrderTextFirstHour`, 1:52 real) on day 1, before there's anything to sell. The phone handles that as described [below](#if-the-starter-stash-goes-in).
+Without the jar, a regular's first text still arrives between 10 a.m. and noon on day 1 (`OrderTextFirstHour` and `FirstTextBeforeHour`, 1:52 to 3:07 real), before there's anything to sell. The phone handles that as described [below](#if-the-starter-stash-goes-in).
 
 Twelve beats, six new actions (open, pick up, use what you hold, pour, the lamp chain, sleep), two readings (the note, the phone) and one payoff (the sprout). Beat 12 repeats every morning: waking facing the plant and the lamp is how a player learns to re-check the lamp's height each day, which turns out to be worth 4 to 5 g at harvest ([measured](#measured-what-first-timer-habits-do-to-the-first-harvest)).
 
@@ -83,12 +83,12 @@ Twelve beats, six new actions (open, pick up, use what you hold, pour, the lamp 
 
 ## If the starter stash goes in
 
-Version one has a stash jar of 8 g of product in the closet, from the `FrontedProductGrams` column of the `VersionOne` rules (`FrontedDebtUSD` stays 0, so nobody is owed for it), as [the pacing work](proposals/opening-days.md) recommended. Its label already says Plumber's Choice. In their runs Lenny's first text lands late in the morning of day 1 and he knocks that evening, with a median first sale at 7.5 real minutes (one run: the text at 11:10 a.m., the knock at 9 p.m.). So the scale and the door get taught on the evening of day 1, inside the first ten minutes. The director chose it on 21 December 2026. These beats slot into the afternoon and evening (beat 9). They also describe the first sale on any later day, because the same events start them whichever day it is.
+Version one has a stash jar of 8 g of product in the closet, from the `FrontedProductGrams` column of the `VersionOne` rules (`FrontedDebtUSD` stays 0, so nobody is owed for it), as [the pacing work](proposals/opening-days.md) recommended. Its label already says Plumber's Choice. In their runs Lenny's first text lands on day 1 and he knocks that evening, with a median first sale at 7.5 real minutes. Playing it in the [browser prototype](../Tools/prototype/README.md) showed that the text could still wait until almost 6 p.m., nearly seven real minutes with a silent phone. So a regular's very first text now comes before noon (`FirstTextBeforeHour` in the `VersionOne` rules): over 100 runs it buzzes 1.9 to 3.0 real minutes in, typically 2.5, and he still knocks that evening. So the scale and the door get taught on the evening of day 1, inside the first ten minutes. The director chose it on 21 December 2026. These beats slot into the afternoon and evening (beat 9). They also describe the first sale on any later day, because the same events start them whichever day it is.
 
 | # | When (real, game) | What happens | What it teaches | How the world teaches it | Prompt | Event |
 | --- | --- | --- | --- | --- | --- | --- |
 | S1 | with beat 3 | The jar is in the closet, labelled Plumber's Choice | There's something to sell already | It sits on the starter-kit box beside the seed packet, so it's found with the kit | "E  Pick up" | |
-| S2 | late morning, about 2:40 (11:10 a.m. in one run) | **The phone buzzes** | Texts come to the phone on the table | The phone rattles on the table and its screen lights up. If nobody picks it up, it buzzes again once each game hour, up to three times | "E  Pick up" | `Order.Requested` |
+| S2 | late morning, 1:52 to 3:07; about 2:30 typically | **The phone buzzes** | Texts come to the phone on the table | The phone rattles on the table and its screen lights up. If nobody picks it up, it buzzes again once each game hour, up to three times | "E  Pick up" | `Order.Requested` |
 | S3 | straight after | Read the order: Lenny's or Kai's first text, then Accept or Decline | Orders have an amount and a time | The phone opens straight to the newest unread text, with the amount ("one bag") and a time that evening. Accept shows that time again | Phone buttons | `Order.Accepted` |
 | S4 | about 3:30 to 6:00 | Weigh and bag at the table | Bag sizes, the scale, sealing | With the stash jar carried to the table, the scale stops being greyed. Pick the bag size on the scale: the scale's own display shows the target weight for that size. Add and take pinches; the scale beeps when it's exact. Hold to seal | "LMB  Add", "RMB  Take back", "1 to 3  Bag size", "Hold F  Seal" (from the HUD spec) | |
 | S5 | the order's time, from 6 p.m. (6:52); about 7:30 typically | **The knock** | A knock is a customer | Each regular has their own knock (Lenny's knock-knock, knock). The door rattles in its frame. If nobody answers, they knock again every 15 to 30 game minutes, each in their own time (`KnockAgainMinutes` in `DT_HallPeople`), until they give up | "E  Open" | `Visitor.Arrived.Lenny` |
@@ -169,7 +169,7 @@ What follows from this:
 | Doesn't answer the door | A knock again every 15 to 30 game minutes while they wait (120 game minutes, 75 real seconds), then they leave and text | Lenny: "I knocked. Then I did the knock. Nothing. I'll try another day - Lenny" | They want it again tomorrow |
 | Ignores the haggle | The default price is fair, so most sales go through without one | | |
 
-The summary's plant line only ever names one thing, the most urgent. Its order: the plant died, nothing planted, ready to harvest, burned, drowning, thirsty, stretching. With none of those it's left out. The existing money line stays as it is (first day, good day, no sales, shorted, rent tomorrow, rent paid), with one exception: the first-day and no-sales lines talk about a living plant, so when the plant line says the plant died or nothing is planted, those two stay off.
+The summary's plant line only ever names one thing, the most urgent. Its order: the plant died, nothing planted, ready to harvest, burned, drowning, thirsty, stretching. With none of those it's left out. The night before rent day the money line looks in the jar: it worries when there's less than the rent, and says it's covered when there isn't. The rest of the money line stays as it is (first day, good day, no sales, shorted, rent paid), with one exception: the first-day and no-sales lines talk about a living plant, so when the plant line says the plant died or nothing is planted, those two stay off.
 
 ### Nudges for a player who stalls
 
@@ -189,7 +189,7 @@ A step counts as stalled when the player has been awake for its stall time witho
 **Sleeping through a quiet stretch.** The pacing work measured that a player who sleeps whenever nothing is pending has 4.8 quiet real minutes in days 1 to 4 instead of 33.6, and reaches the first sale of their own harvest at 15 real minutes instead of 44. The game teaches it in three ways, none of them text:
 
 - **The prompt says what sleep does.** Before 10 p.m. the mattress reads "Hold E  Sleep until morning", and from then on "Hold E  Sleep". The verb is the lesson.
-- **The nudge** in the table above plays when nothing is pending: no unread text, no order waiting at the door, no step from this table still open, and the plant not thirsty or drowning. While there's enough to sell for one order, it also waits until 6 p.m. (`VisitFirstHour`), because texts can come until the first knocks. The measured player who sleeps when idle keeps to the same rule. Without it, the [browser prototype](../Tools/prototype/README.md) sent every player to bed on day 1 before Lenny's first text.
+- **The nudge** in the table above plays when nothing is pending: no unread text, no order waiting at the door, no step from this table still open, and the plant not thirsty. A drowning plant doesn't count: all it needs is time, and sleeping gives it that. While there's enough to sell for one order, it also waits until 6 p.m. (`VisitFirstHour`), because texts can come until the first knocks. The measured player who sleeps when idle keeps to the same rule. Without it, the [browser prototype](../Tools/prototype/README.md) sent every player to bed on day 1 before Lenny's first text.
 - **The morning reveal** (beat 12) pays it off: the plant has visibly grown overnight.
 
 If an order is accepted and still to come, the prompt gains a second line, "Lenny's coming at 9 p.m.", and sleeping still works. The player decides, and misses the knock if they sleep through it.
@@ -235,7 +235,7 @@ Small additions to features that are already in [the build order](one-room-demo.
 | 9. The scale and the bags | The target for the picked bag size shown beside the reading; the beep at exact | Player 2 can read the weight off the scale model (already in the screens spec) |
 | 10. Name your product | The prompt on the first sealed bag of the player's own harvest only | |
 | 11. The phone | Rattle and lit screen; a buzz again each game hour, up to three times; Accept greyed with "Nothing to sell yet" while there's no product | An unread text buzzes again, and stops after three. With nothing to sell, Accept says why it's greyed |
-| 12. Three regulars at the door | Each regular's knock, the door rattling, a knock again every 15 to 30 game minutes (`KnockAgainMinutes` in `DT_HallPeople`), the chain's clank; the `NoAnswer` text when they give up. `DoorWaitMinutes` in the `VersionOne` rules was raised from 60 to 120 game minutes for this (37.5 to 75 real seconds), so a first-timer busy at the scale can get to the door. The pacing work measured that it changes nothing in the economy | A missed knock ends with that regular's text |
+| 12. Three regulars at the door | Each regular's knock, the door rattling, a knock again every 15 to 30 game minutes (`KnockAgainMinutes` in `DT_HallPeople`), the chain's clank; the `NoAnswer` text when they give up on a door nobody opened. `DoorWaitMinutes` in the `VersionOne` rules was raised from 60 to 120 game minutes for this (37.5 to 75 real seconds), so a first-timer busy at the scale can get to the door. The pacing work measured that it changes nothing in the economy | A missed knock ends with that regular's text. A customer you opened the door to leaves without one |
 | 13. Your price | The price starts at `StartingPricePerGramUSD` | |
 | 14. The cash jar | The jar gets fuller, with the counting sound, the moment the customer pays | |
 | 16. End the day | The plant line beside the money line, from the new summary situations | Each new situation shows its line when its condition is true at bedtime |
@@ -281,11 +281,21 @@ Version one's rows in `Data/Story/DT_Barks.csv`, all checked by `Tools/story.py`
 | `Narrator_Summary_Stretching_01` | `Summary_Stretching` | Long, thin stems, reaching for a lamp that's too far away. |
 | `Narrator_Summary_PlantReady_01` | `Summary_PlantReady` | The plant looks finished. Tomorrow it's inventory. |
 | `Narrator_Summary_PassedOut_01` | `Summary_PassedOut` | You fell asleep on the floor. The mattress was right there. |
+| `Narrator_Summary_RentTomorrowCovered_01` | `Summary_RentTomorrowCovered` | Rent is due tomorrow. The cash jar knows. The cash jar has it covered. |
 | `Lenny_NoAnswer_01` | `NoAnswer` | I knocked. Then I did the knock. Nothing. I'll try another day - Lenny |
 | `Kai_NoAnswer_01` | `NoAnswer` | yo i was at ur door. knocked like a hundred times. text me when ur alive |
 | `Nadia_NoAnswer_01` | `NoAnswer` | I was at your door at {Time}. You weren't. Noted. |
 
-The plant lines come from the plant's state at bedtime: no plant; the plant model's `BecameThirsty` today or the pot below its comfort band; root wetness above `WaterComfortMax`; tip burn that rose today; legginess rising with the lamp farther than its best distance; the `Ripe` stage. The selling model's `VisitorLeft` event names `NoAnswer` as its line when nobody opened the door, and no line when you sent them away or they left in the middle of a haggle.
+The plant lines come from the plant's state at bedtime:
+
+- **Nothing planted:** no plant.
+- **Thirsty:** the pot is drier than its comfort band (`WaterComfortMin`). A plant that got thirsty today and was watered before bed gets no line, because its player already knew.
+- **Soggy:** more water went onto a pot that was still soaked. The roots were wetter than the comfort band (`WaterComfortMax`) in the morning, the plant was watered again that day, and at bedtime the pot and the roots are still wetter than that. One full pour never gets this line, however late it was and however early the next day ends. Somebody who fills the pot every day hears it on the second night, when the leaves are hanging too, and stops hearing it the day they leave the can alone.
+- **Burned:** tip burn that rose today.
+- **Stretching:** legginess rising with the lamp farther than its best distance.
+- **Ready:** the `Ripe` stage.
+
+The selling model's `VisitorLeft` event names `NoAnswer` as its line when nobody opened the door. It names no line when you opened it and they left with nothing: sent away, left standing there, or in the middle of a haggle.
 
 ## Content rules
 

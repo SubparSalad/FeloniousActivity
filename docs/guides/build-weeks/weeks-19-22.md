@@ -88,6 +88,7 @@ These steps are from [Saving.md](../../../Plugins/FeloniousSim/Saving.md#switch-
 1. Open `BP_Plant`, select **Plant Growth**, and under **Plant → Save** tick **Save And Load**. Leave **Save Id** empty for the one pot. (If you ever have two pots, each needs its own Save Id.)
 2. Open `BP_TrimTray`, select **Product Batch**, tick **Save And Load**, and set **Rules Table** to `DT_PlantRules`.
 3. Open `BP_GameState`, select **Economy**, and under **Economy → Save** tick **Save And Load**. The jar, the orders and the rent are always saved together.
+4. **Check that your test level still doesn't save.** The pot in `L_Test_Pot`, from [weeks 5 and 6](../tests-in-unreal.md#part-5-build-one-yourself), now has the box ticked too, and the game is meant to ignore it there. Do this now, while there's no run to lose: open **Window → Output Log**, right-click in it and choose **Clear Log**. Open `L_Test_Pot`, press **Play**, count to five, and stop. Type `Save:` in the log's search box. Nothing should be listed. If something is, don't press Play in that level again, and tell Claude what it says.
 
 ### Part 3: The mattress and the summary
 
@@ -96,7 +97,8 @@ These steps are from [Saving.md](../../../Plugins/FeloniousSim/Saving.md#switch-
 
    | Order | The day | Situation |
    | --- | --- | --- |
-   | 1 | Rent is due tomorrow | `Summary_RentTomorrow` |
+   | 1 | Rent is due tomorrow, and the jar holds less than that | `Summary_RentTomorrow` |
+   | | Rent is due tomorrow, and the jar holds enough | `Summary_RentTomorrowCovered` |
    | 2 | Rent was paid tonight | `Summary_RentPaid` |
    | 3 | A light bag was sold | `Summary_Shorted` |
    | 4 | No bags sold | `Summary_NoSales` |
@@ -111,8 +113,8 @@ These steps are from [Saving.md](../../../Plugins/FeloniousSim/Saving.md#switch-
    | 2 | There isn't one | `Summary_NothingPlanted` |
    | 3 | It turned ripe today | `Summary_PlantReady` |
    | 4 | Its leaf tips burned today | `Summary_Burned` |
-   | 5 | Its roots are soaked | `Summary_Soggy` |
-   | 6 | It's thirsty | `Summary_Thirsty` |
+   | 5 | Its roots were soaked this morning, it was watered again today, and the pot and roots are still soaked | `Summary_Soggy` |
+   | 6 | Its pot is drier than the comfort band | `Summary_Thirsty` |
    | 7 | It's stretching for a lamp that's too far away | `Summary_Stretching` |
 
    The no-sales and first-day lines talk about a living plant, so they stay off when the plant line is 1 or 2. If nobody went to bed, `Summary_PassedOut` shows first, above both. When a plant line shows, Claude's code also writes it in the [session log](../../playtest/session-log.md#who-writes-which-line), so a playtest's report can tell who looked at the plant without being told.

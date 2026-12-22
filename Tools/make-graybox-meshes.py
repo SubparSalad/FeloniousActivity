@@ -5,8 +5,9 @@ The one-room demo stays in gray boxes until the fun check. Plain boxes for the
 room and big furniture are quick to place in Unreal (week 3 of the learning
 guide does exactly that). This script makes the gray boxes that are fiddly to
 build from cubes: the plant at each growth stage, the props you pick up and
-use, the wall clock's hands, the front door and the small things the first ten
-minutes need, such as the tap and the soil bag. Each one has:
+use, the wall clock's hands, the front door, the small things the first ten
+minutes need, such as the tap and the soil bag, and what you can see of the
+hallway from inside. Each one has:
 
 - its real size, so the room reads true from the first day;
 - its pivot where the game needs it: the base for things that sit, the hinge
@@ -853,6 +854,54 @@ def first_ten_minutes() -> list[Model]:
     return out
 
 
+# ---------------------------------------------------------------------------
+# The hallway outside the door (docs/level/studio-layout.md#the-hallway)
+# ---------------------------------------------------------------------------
+
+def hallway() -> list[Model]:
+    """What the chain gap and the peephole show of the hallway, and nothing they don't.
+
+    The casing and the number take the same place and turn as the SM_FrontDoor they belong to. That
+    door's chain track is on its -Y side, facing into the flat, so the hallway is on the +Y side.
+    """
+    out = []
+
+    def add(name, feature, what, pivot) -> Model:
+        m = Model(name, "Environment/Hallway", feature, what, pivot)
+        m.made = "2026-12-22"
+        out.append(m)
+        return m
+
+    # Hall_Tube_A shines from 5 cm under the ceiling, so the fitting stops just above that.
+    m = add("SM_HallTube", "12. Three regulars at the door (#256)",
+            "Tube light for the hallway's ceiling, 124 x 14 x 4.8 cm. The tube is its own slot, for a glowing material",
+            "Top center, against the ceiling")
+    m.add("Graybox_Plastic", span(-62, 62, -7, 7, -2.2, 0),
+          span(-62, -60, -4.5, 4.5, -4.8, -2.2), span(60, 62, -4.5, 4.5, -4.8, -2.2))
+    m.add("Graybox_Emitter", span(-60, 60, -4, 4, -4.7, -2.2))
+
+    m = add("SM_Doormat", "12. Three regulars at the door (#256)",
+            "Doormat, 80 x 55 cm, for the spot where visitors stand. Its top has 0 to 1 UVs, for a word on it",
+            "Center of the base")
+    m.add("Graybox_Dark", span(-40, 40, -27.5, 27.5, 0, 1.0))
+    m.add("Graybox_Fabric", span(-37, 37, -24.5, 24.5, 1.0, 1.35), quad(74, 49, (0, 0, 1.4)))
+
+    m = add("SM_DoorCasing", "12. Three regulars at the door (#256)",
+            "The frame around a shut hallway door, 116 x 223 cm, 7 cm deep, for a 100 x 215 cm door",
+            "The door's pivot: place it at the same spot and turn")
+    m.add("Graybox_Wood", span(-8, 0, -2.5, 4.5, 0, 223), span(100, 108, -2.5, 4.5, 0, 223), span(0, 100, -2.5, 4.5, 215, 223))
+
+    m = add("SM_DoorNumber", "The peephole, version 2 (#272)",
+            "Number plate, 14 x 9 cm, over a peephole, for a neighbor's door. The plate has 0 to 1 UVs, for 4A or 4D, "
+            "and the peephole's glass is its own slot, so it can go dark",
+            "The door's pivot: place it at the same spot and turn")
+    m.add("Graybox_Metal", span(43, 57, 2.5, 3.0, 167.5, 176.5),
+          turned([(1.0, 0), (1.7, 0), (1.7, 0.6), (1.0, 0.9)], 20).moved(rot_x(-90), (50, 2.5, 160)))
+    m.add("Graybox_Label", quad(13, 8, (0, -3.05, 172), "-y").moved(rot_z(180), (50, 0, 0)))
+    m.add("Graybox_Emitter", disk(1.05, 20, 0.5).moved(rot_x(-90), (50, 2.5, 160)))
+    return out
+
+
 def smooth_like_ellipse(nrm, stretch):
     """Fix the side normals after stretching a cylinder sideways into an oval."""
     n = nrm.copy()
@@ -977,7 +1026,7 @@ def update_asset_log(rows: list[dict]) -> None:
 def main() -> None:
     rows = []
     print(f"{'File':48} {'Size W x D x H (cm)':>24} {'Tris':>6}  Slots")
-    for model in models() + first_ten_minutes():
+    for model in models() + first_ten_minutes() + hallway():
         rel = f"{model.folder}/{model.name}.glb"
         info = write_glb(model, OUT / rel)
         w, d, h = info["size_cm"]

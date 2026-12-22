@@ -59,11 +59,22 @@ The two **player starts** are tagged for the [multiplayer plan](../multiplayer.m
 
 The fourth-floor hallway runs east and west outside the door: 180 cm wide and 12.2 m long inside (X -700 to 520, Y -450 to -270), with the same 260 cm ceiling. Its north wall is the studio's south wall, carried on past both ends.
 
-- **The stairs** are at the west end, behind `Door_Stairs`. Visitors arrive from there (`Spot_VisitorArrive`).
-- **4A, Doreen's door,** is across the hall and 2 m along, so her "very good peephole" ([demo story](../story/demo-story.md)) looks across at whoever stands at your door.
-- **4C** is your neighbor on the same side, to the east, and **4D** is across from it. The other doors are fakes: the same door model, never opening, until a later version needs them.
+**You never walk into it in version one,** so it has only what you can see from inside. In version one that's a strip of the far wall through the front door's chain gap. From version two the peephole shows much more, including Doreen's door. The [placement table](#placement-table) marks each piece with the version that first shows it, and the script checks that against the view through the gap.
+
+| Lenny at the door | A step to the right, with nobody there |
+| --- | --- |
+| ![Through the chain gap, zoomed in: a strip of a gray visitor, with the chain across their chin and the plain wall behind](hallway-chain-gap-closer.png) | ![Through the chain gap, zoomed in: the far wall running toward the stairs, with its rail and the board along the floor](hallway-chain-gap-stairs.png) |
+
+*Both are zoomed in; [the whole screen](#sight-lines) is further down. `Tools/preview-hallway.py` draws these from the real models, places and light settings, at 9 p.m. It isn't Unreal, so trust it for what's in view, not for the exact look.*
+
+- **The stairs** are at the west end, behind `Door_Stairs`. Visitors appear and disappear beside it, at `Spot_VisitorArrive`. Neither the gap nor the peephole can see that corner, so the stair door never has to open; its sound does the work.
+- **The far wall** has a wooden rail at 100 cm and a board along the floor. Behind a visitor's head it's plain on purpose, so their face stands out.
+- **Your doormat** is where visitors stand. The top takes a picture, so it can have a word on it later.
+- **4A, Doreen's door,** is across the hall and 2 m along, so her "very good peephole" ([demo story](../story/demo-story.md)) looks across at whoever stands at your door. It's version 2: nothing shows it before the peephole does. Its number plate is one model with her peephole, and the glass has its own material slot (`Graybox_Emitter`), so it can go dark when she's looking. When her door has to open, `Hall_Wall_South` needs an opening there, 100 × 215 cm like yours.
+- **4C** is your neighbor on the same side, to the east, and **4D** is across from it. The peephole shows 4D. Nothing in the room ever shows 4C, so leave it out until you can walk the hallway, in stage 2. None of these doors open; they're the same door model as yours.
 - **`Spot_Visitor`** is where a customer stands when they knock, 60 cm out from your door and facing it. **`Spot_Handover`** is the chain gap at hand height, where a bag goes out and cash comes in. **`Spot_VisitorWait`** is where a second visitor stands while someone else is at the door ([the people outside the door](../people-at-the-door.md)). **`Spot_NoteDrop`** (version 2) is the floor just inside the door, where notes slid under it land.
-- **Light** comes from three flat tube lights on the ceiling, cooler than your own warm bulb, so the strip of light under your door looks like the hallway's.
+- **Light** comes from flat tube lights on the ceiling, cooler than your own warm bulb, so the strip of light under your door looks like the hallway's. Version one needs two, outside your door and by the stairs. Those two have a fitting (`SM_HallTube`) just above them. The third lights the far end, which only the peephole shows, and its fitting is out of view even then.
+- **Not built:** the stairwell, the building's outside, and any trim on your own side of the hallway. Nothing in version one shows them, and the [window](#the-window-at-night) needs only the sky.
 
 ## Placement table
 
@@ -181,14 +192,29 @@ Made by the script from [studio-layout.csv](studio-layout.csv). Every Outliner f
 | `Hall_Wall_West` | Quick Add → Shapes → Cube | -710, -360, 130 | 0, 0, 0 | 0.2, 1.8, 2.6 | 1 | The stairs end |
 | `Hall_Wall_East` | Quick Add → Shapes → Cube | 530, -360, 130 | 0, 0, 0 | 0.2, 1.8, 2.6 | 1 |  |
 
+**Hallway/Trim**
+
+| Name | Make it with | Location (X, Y, Z) | Rotation (X, Y, Z) | Scale (X, Y, Z) | v | Notes |
+| --- | --- | --- | --- | --- | --- | --- |
+| `Hall_Tube_A_Case` | `SM_HallTube` | -200, -360, 260 | 0, 0, 90 | 1, 1, 1 | 1 | The light fitting over Hall_Tube_A. Across the hallway on the ceiling |
+| `Hall_Tube_B_Case` | `SM_HallTube` | -600, -360, 260 | 0, 0, 90 | 1, 1, 1 | 1 | The light fitting over Hall_Tube_B |
+| `Hall_Mat` | `SM_Doormat` | -200, -300.5, 0 | 0, 0, 0 | 1, 1, 1 | 1 | Your doormat. Visitors stand on its edge |
+| `Hall_Rail` | Quick Add → Shapes → Cube | -90, -448.75, 100 | 0, 0, 0 | 12.2, 0.025, 0.09 | 1 | A wooden rail along the far wall. It shows behind a visitor. Doors placed later cover it |
+| `Hall_Skirting` | Quick Add → Shapes → Cube | -90, -449.25, 6 | 0, 0, 0 | 12.2, 0.015, 0.12 | 1 | The board along the bottom of the same wall. Doors placed later cover it |
+| `Casing_Stairs` | `SM_DoorCasing` | -697.5, -410, 0 | 0, 0, 90 | 1, 1, 1 | 1 | The frame. Same place and turn as Door_Stairs |
+| `Casing_4A` | `SM_DoorCasing` | 0, -447.5, 0 | 0, 0, 180 | 1, 1, 1 | 2 | The frame. Same place and turn as Door_4A |
+| `Number_4A` | `SM_DoorNumber` | 0, -447.5, 0 | 0, 0, 180 | 1, 1, 1 | 2 | Her number and her peephole. Same place and turn as Door_4A |
+| `Casing_4D` | `SM_DoorCasing` | 400, -447.5, 0 | 0, 0, 180 | 1, 1, 1 | 2 | Same place and turn as Door_4D |
+| `Number_4D` | `SM_DoorNumber` | 400, -447.5, 0 | 0, 0, 180 | 1, 1, 1 | 2 | Same place and turn as Door_4D |
+
 **Hallway/Doors**
 
 | Name | Make it with | Location (X, Y, Z) | Rotation (X, Y, Z) | Scale (X, Y, Z) | v | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
-| `Door_4A` | `SM_FrontDoor` | 0, -447.5, 0 | 0, 0, 180 | 1, 1, 1 | 1 | Doreen's door across the hall. Doesn't open. Her peephole sees yours |
-| `Door_4C` | `SM_FrontDoor` | 400, -272.5, 0 | 0, 0, 0 | 1, 1, 1 | 1 | Doesn't open |
-| `Door_4D` | `SM_FrontDoor` | 400, -447.5, 0 | 0, 0, 180 | 1, 1, 1 | 1 | Doesn't open |
-| `Door_Stairs` | `SM_FrontDoor` | -697.5, -410, 0 | 0, 0, 90 | 1, 1, 1 | 1 | Visitors come and go through here. Locked for the player in version one |
+| `Door_Stairs` | `SM_FrontDoor` | -697.5, -410, 0 | 0, 0, 90 | 1, 1, 1 | 1 | Visitors come and go beside it. Doesn't open. The chain gap shows its hinge half and the peephole only its edge |
+| `Door_4A` | `SM_FrontDoor` | 0, -447.5, 0 | 0, 0, 180 | 1, 1, 1 | 2 | Doreen's door across the hall. Only the peephole shows it. Her peephole sees yours |
+| `Door_4C` | `SM_FrontDoor` | 400, -272.5, 0 | 0, 0, 0 | 1, 1, 1 | 2 | On your own side of the hallway so nothing in the room ever shows it. Leave it out until you can walk out there in stage 2 |
+| `Door_4D` | `SM_FrontDoor` | 400, -447.5, 0 | 0, 0, 180 | 1, 1, 1 | 2 | Only the peephole shows it |
 
 **Hallway/Lights**
 
@@ -196,14 +222,14 @@ Made by the script from [studio-layout.csv](studio-layout.csv). Every Outliner f
 | --- | --- | --- | --- | --- | --- | --- |
 | `Hall_Tube_A` | Quick Add → Lights → Rect Light | -200, -360, 255 | 0, -90, 0 | Source 120 × 8 | 1 | Outside your door. Use Temperature 4100. Lumens 400. Attenuation Radius 600. Flickers from version 2 |
 | `Hall_Tube_B` | Quick Add → Lights → Rect Light | -600, -360, 255 | 0, -90, 0 | Source 120 × 8 | 1 | By the stairs. Same settings |
-| `Hall_Tube_C` | Quick Add → Lights → Rect Light | 350, -360, 255 | 0, -90, 0 | Source 120 × 8 | 1 | Far end. Same settings |
+| `Hall_Tube_C` | Quick Add → Lights → Rect Light | 350, -360, 255 | 0, -90, 0 | Source 120 × 8 | 2 | Far end. Same settings. Only the peephole shows its light |
 
 **Hallway/Spots**
 
 | Name | Make it with | Location (X, Y, Z) | Rotation (X, Y, Z) | Scale (X, Y, Z) | v | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
 | `Spot_Visitor` | Place Actors panel, search Target Point | -205, -330, 0 | 0, 0, 90 | — | 1 | Where a visitor stands to knock and to trade through the chain |
-| `Spot_VisitorArrive` | Place Actors panel, search Target Point | -650, -360, 0 | 0, 0, 0 | — | 1 | Visitors appear here behind the stair door and walk to the door |
+| `Spot_VisitorArrive` | Place Actors panel, search Target Point | -650, -315, 0 | 0, 0, 0 | — | 1 | Visitors appear and disappear here at the stairs end. Neither the chain gap nor the peephole can see this corner |
 | `Spot_Handover` | Place Actors panel, search Target Point | -152, -246, 110 | 0, 0, 0 | — | 1 | The chain gap at hand height: bag out and cash in |
 | `Spot_VisitorWait` | Place Actors panel, search Target Point | -330, -400, 0 | 0, 0, 30 | — | 1 | Where a second visitor waits while someone else is at the door. A third stands 60 cm further back, toward the stairs |
 | `Spot_NeighborDoor` | Place Actors panel, search Target Point | 0, -425, 0 | 0, 0, 90 | — | 2 | Doreen's doorway: she stands here with the cat, for the paper, and to walk over to your door |
@@ -279,7 +305,7 @@ The [mechanics page on the thirty-second hide](../mechanics/04-thirty-seconds-an
 - The chain stops the front door at **Yaw 8.4**, leaving a **9.6 cm** gap at the latch side.
 - The visitor's view through that gap fans out across the room toward the closet; 1781 of the room's 3000 10 cm squares are visible at table height.
 - With the door wide open, 2274 squares are visible. The rest is the blind pocket behind the open door, the strip along the door's own wall and the inside of a shut closet.
-- The peephole sees 1288 of the hallway's 10 cm squares, including Doreen's door and the stair door.
+- The peephole sees 1261 of the hallway's 10 cm squares, including Doreen's door. Your door sits 14 cm deep in the wall, so the two far ends are cut off.
 - At Pitch -35 the sun lands on the floor at X -160 to -40, Y -30 to 121, between the mattress and the table.
 - The whole day's walking is 25.9 m: 4 s at Unreal's default walk speed (600 cm/s) and 7 s at 350 cm/s.
 <!-- END GENERATED: facts -->
@@ -304,7 +330,7 @@ What this means for play:
 
 - **The table and the open closet are in the visitor's view through the chain.** Bags left on the table and a lit closet left open are what a visitor can see in version 2, which gives the thirty seconds before you open the door a job: clear the table, shut the closet. In version one nobody checks.
 - **The cash jar, the mattress and the floorboard are out of view through the chain,** and the jar stays hidden even with the door wide open, because it's on the door's own wall. The player standing at the door sees the jar 1.3 m away, so the [first ten minutes](../first-ten-minutes.md)' "jar next to the door" works for the player and never for the visitor.
-- **The peephole** is at 160 cm in the middle of the door. It sees most of the hallway, including Doreen's door and the stair door, so the player can see who's knocking and whether anyone is with them.
+- **The peephole** is at 160 cm in the middle of the door, for version 2. It sees the far wall from 4D to the stairs, with Doreen's door, so the player can see who's knocking and whether anyone is with them. Your door sits 14 cm deep in the wall, which hides both ends of the hallway.
 - **The spawn view.** Player 1 wakes facing the closet. The things the first ten minutes need in the first frame, measured from the `Host` start (made by the script; "across" is left and right of the middle of the screen, and the default camera shows about 45 degrees each side and 29 up and down):
 
 <!-- BEGIN GENERATED: spawn -->
@@ -319,6 +345,32 @@ What this means for play:
 <!-- END GENERATED: spawn -->
 
 Player 2's start, by the door, faces up the room: player 1 is in view, and so is the closet's lit doorway.
+
+**What you can see of the hallway from inside.** "Through the chain gap" is a player standing anywhere in the room and looking out. "Partly" means some of it is always hidden, wherever they stand. Made by the script:
+
+<!-- BEGIN GENERATED: hall -->
+| What | Through the chain gap (version 1) | Through the peephole (version 2) |
+| --- | --- | --- |
+| A visitor at your door | yes | yes |
+| Someone waiting their turn | yes | yes |
+| Someone arriving at the stairs end | no | no |
+| The light fitting outside your door | partly | yes |
+| The light fitting by the stairs | partly | partly |
+| Your doormat | yes | partly |
+| The rail and the board on the far wall | partly | partly |
+| Doreen's door, 4A | no | yes |
+| 4D | no | yes |
+| 4C | no | no |
+| The stair door | partly | only an edge |
+<!-- END GENERATED: hall -->
+
+![The whole screen at the chain: the front door and the wall, a gap between them with a strip of a visitor in it](hallway-chain-gap.png)
+
+*The whole screen with the door on its chain, at the usual 90 degree view. The gap is a thin strip of it, so a visitor is mostly their voice, and stepping left or right shows a different slice of them.*
+
+| The peephole, version 2: nobody there | Lenny at the door, Kai waiting behind |
+| --- | --- |
+| ![The empty hallway, bent as a door viewer bends it, with 4A to the right](hallway-peephole-empty.png) | ![The same view with one visitor on the doormat and another farther back to the left](hallway-peephole.png) |
 
 ## Hiding spots for later versions
 
@@ -344,7 +396,7 @@ Session 14 of week 3 builds these. They are placeholders for the feel, not final
 | `Bulb_Light` | A bare bulb in the middle of the ceiling | Point Light, Use Temperature on, Temperature 2700, Intensity 800 lumens, Attenuation Radius 1000, Source Radius 3 | Always, in version one. The switch by the door turns it off in version 5 |
 | `Window_Light` | Soft daylight, for all the light that bounces in from the sky and street | Rect Light just inside the window, facing into the room, Source 110 × 110, Temperature 7390, 1460 lumens at noon, Attenuation Radius 900, Barn Door Length 0 | By day. It fades out by sunset, and [day and night](room-lighting.md#part-5-make-the-day-move) drives it |
 | `Closet_GrowLight` | The starter lamp's panel | Rect Light pointing down, attached to `GrowLamp` so it moves with the chain. Source 29 × 19, Temperature 4500, 40 lumens ([why so few](room-lighting.md#the-closet-lamp-closet_growlight)), Attenuation Radius 400, Barn Door Angle 60, Barn Door Length 15 | Always: it's already on when the game starts, as the first ten minutes asks |
-| `Hall_Tube_A`, `_B`, `_C` | Ceiling tubes in the hallway | Rect Lights pointing down, Source 120 × 8, Temperature 4100, 400 lumens, Attenuation Radius 600 | Always |
+| `Hall_Tube_A`, `_B` (and `_C` from version 2) | Ceiling tubes in the hallway | Rect Lights pointing down, Source 120 × 8, Temperature 4100, 400 lumens, Attenuation Radius 600 | Always |
 | `Exposure` | A Post Process Volume, Infinite Extent (Unbound) ticked | Fixed exposure, as in [session 4](../guides/first-month/week-1.md#session-4-light-a-dark-room): Exposure Compensation 0, Min EV100 and Max EV100 both 3 | Always |
 
 **Light that leaks.** Three small gaps let light through on purpose. They're there for later versions, and if Lumen doesn't show them in the gray box, don't fix it now.

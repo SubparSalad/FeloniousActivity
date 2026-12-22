@@ -222,6 +222,18 @@ EEconomyOfferResult UEconomyComponent::AnswerHaggle(int32 OrderId, bool bHoldPri
 	return static_cast<EEconomyOfferResult>(Result);
 }
 
+bool UEconomyComponent::AnswerDoor(int32 OrderId)
+{
+	if (!HasServerAuthority() || !bRowsLoaded)
+	{
+		return false;
+	}
+	EconomySim::FEvents Events;
+	const bool bAnswered = EconomySim::AnswerDoor(Model, Setup, OrderId, Events);
+	Publish(Events);
+	return bAnswered;
+}
+
 bool UEconomyComponent::SendAway(int32 OrderId)
 {
 	if (!HasServerAuthority() || !bRowsLoaded)

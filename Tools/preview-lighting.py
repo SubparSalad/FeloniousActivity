@@ -197,7 +197,7 @@ def write_scene(items, s, hour, lamp=80.0, stage="Seedling", closet_open=True, b
         out.append("box " + " ".join(f"{v:.5g}" for v in (*center, *half, yaw, *color, *glow)) + f" {blocks}")
 
     for i in items:
-        if not i.solid or i.kind == "BlockingVolume" or i.name in SKIP or i.version != "1":
+        if not i.solid or i.kind == "BlockingVolume" or i.name in SKIP or i.version != "1" or i.name.startswith("Casing_"):
             continue
         x0, x1, y0, y1, z0, z1 = i.local_box()
         yaw, (px, py, pz) = i.yaw, i.pos
@@ -243,8 +243,9 @@ def write_scene(items, s, hour, lamp=80.0, stage="Seedling", closet_open=True, b
            (29, 19, s["Lamp_Reach"], s["Lamp_BarnAngle"], s["Lamp_BarnLength"]))
     c = kelvin(s["Lamp_Kelvin"])
     box((px, py, lamp_z(lamp) - 6.62), (9.5, 14.5, 0.05), 0, (0, 0, 0), tuple(20 * v for v in c), 0)
-    for x in (-200, -600, 350):
-        lights("panel", (x, -360, 255, *down), s["Tube_Lumens"], s["Tube_Kelvin"], math.pi, (120, 8, s["Tube_Reach"], 88, 0))
+    for i in items:
+        if i.name.startswith("Hall_Tube_") and i.kind == "RectLight" and i.version == "1":
+            lights("panel", (*i.pos, *down), s["Tube_Lumens"], s["Tube_Kelvin"], math.pi, (120, 8, s["Tube_Reach"], 88, 0))
 
     sun = sun_at(hour, s)
     if sun:
@@ -285,8 +286,8 @@ class Tracer:
         extra = [f"samples {samples}"] + ["meter " + " ".join(map(str, (*at, *normal))) for at, normal in points]
         return self.run(scene + extra)
 
-    def picture(self, scene, eye, yaw, pitch, width, height, samples, fov=90):
-        return self.run(scene + [f"samples {samples}", f"camera {eye[0]} {eye[1]} {eye[2]} {yaw} {pitch} {fov} {width} {height}"])
+    def picture(self, scene, eye, yaw, pitch, width, height, samples, fov=90, kind="camera"):
+        return self.run(scene + [f"samples {samples}", f"{kind} {eye[0]} {eye[1]} {eye[2]} {yaw} {pitch} {fov} {width} {height}"])
 
 
 def without_specks(pixels, width, height):

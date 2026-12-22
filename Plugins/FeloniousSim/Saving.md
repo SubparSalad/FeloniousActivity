@@ -153,7 +153,8 @@ These steps are written ahead of time and haven't been tried in the editor yet. 
 6. **Two players:** set **Number of Players** to 2 and **Net Mode** to **Play As Listen Server**. Only the server window writes the save. Stop, play again with two players, and both windows show the restored plant.
 7. **A client can't touch the save:** in a widget shown in both windows, print **Can Save** and **Get Problem** on Begin Play. The server window prints true; the client window prints false and an empty line. Water the plant a few times as the server, stop, and play again: every pour is still there, whichever window closed last.
 8. **Two copies at once:** set **Net Mode** to **Play Standalone** with 2 players. Both windows are servers, so the one that opened the save last keeps it, and the first one shows *Another copy of the game opened this save* when it next tries to save.
-9. **A fresh run:** stop, delete `Saved/SaveGames/Felonious`, and play: the pot starts from a seed and the jar from $60.
+9. **The automatic tests:** `bash Tools/test-unreal.sh FeloniousActivity.Save` saves and loads a pot and a tray the same way, in `Saved/SaveGames/FeloniousTests`. While Unreal runs tests, the save system never touches the folder of the run you're playing. In the editor, a level whose name starts with `L_Test_` has no save at all, however it's started. See [Tests inside Unreal](../../docs/guides/tests-in-unreal.md).
+10. **A fresh run:** stop, delete `Saved/SaveGames/Felonious`, and play: the pot starts from a seed and the jar from $60.
 
 ## What hasn't been tested in Unreal yet
 
