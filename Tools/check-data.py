@@ -29,7 +29,8 @@ tables in Data/Custody are checked the same way, in check_custody
 So are the crew tables in Data/Crew, in check_crew (docs/crew.md), and the road
 tables in Data/Road, in check_road (docs/vehicles.md).
 The rival crews in Data/Rivals are checked in check_rivals (docs/rivals.md);
-Tools/turf.py plays them.
+Tools/turf.py plays them. The invented products in Data/Products are checked in
+check_products (docs/products.md); Tools/products.py plays them.
 
 Run it from anywhere:  python3 Tools/check-data.py
 Tools/check-repo.sh runs it too, so GitHub checks every push.
@@ -1528,6 +1529,246 @@ TABLES.update({
         "DroughtDays": ("int", 0, 60),
         "DroughtPriceRisePercent": PERCENT,
         "FoldAfterBrokeDays": ("int", 1, 90),
+        "Notes": ("text",),
+    },
+})
+
+# The invented product line (Data/Products, docs/products.md). Links and design rules are in
+# check_products() below; Tools/products.py plays the numbers.
+PRODUCT_FAMILIES = ["Plant", "Riverwork", "Cellar"]
+# How a customer uses a product. Everything invented is worn, held, lit, hung, opened or watched:
+# never eaten, smoked or injected (docs/products.md, "The rules every product keeps").
+PLANT_USES = ["Plant", "Eaten"]
+INVENTED_USES = ["Worn", "Held", "Lit", "Hung", "Opened", "Watched"]
+PRODUCT_PROBLEMS = ["Yardstick", "Practice", "Loud", "Compact", "Fake", "Bulky", "Law", "Patience", "Nights"]
+# What a product changes about the customer who bought it. There is no player in this list, and there never is
+# (content rule 3). All but Mood are columns of DT_Customers or the regulars' memory.
+EFFECT_WHEN = ["Evening", "NextDay", "Regulars"]
+CUSTOMER_STATS = ["Mood", "OrderSize", "MeetingWindow", "Referrals", "Budget", "TalkRisk", "OrdersPerWeek", "Trust"]
+WORSE_WHEN_HIGHER = ["TalkRisk", "OrdersPerWeek"]
+LAB_CONTROLS = CRAFT_CONTROLS + ["Heat", "Pour", "Color"]
+MARK = ("num", 0, 100)       # the bench's own scale: no lab step ever shows a real unit
+TIMES = ("num", 0, 10)
+# Words that would turn a made-up product into a real one: what a drug looks like, how it's taken, and a
+# chemist's words and units. It never lists a real drug or chemical, because the list would be the mistake.
+NOT_IN_PRODUCTS = re.compile(
+    r"\b(pills?|powder\w*|crystals?|capsules?|tablets?|needles?|syringes?|snort\w*|inject\w*|swallow\w*|inhal\w*|"
+    r"candy|candies|gumm(y|ies)|sweets|toys?|solvents?|acids?|reagents?|precursors?|catalysts?|"
+    r"degrees|celsius|fahrenheit|milligrams?|milliliters?|mg|ml)\b|\d\s*°", re.IGNORECASE)
+TABLES.update({
+    "Products/DT_Products.csv": {
+        "Release": RELEASE,
+        "MadeFrom": RELEASE,
+        "DisplayName": ("text",),
+        "UnitName": ("text",),
+        "Family": ("enum", PRODUCT_FAMILIES),
+        "Use": ("enum", PLANT_USES + INVENTED_USES),
+        "Problem": ("enum", PRODUCT_PROBLEMS),
+        "Feeling": ("text",),
+        "PlayerText": ("text",),
+        "Tell": ("text",),
+        "CostToRegulars": ("text",),
+        "PriceUSD": ("num", 1, 10000),
+        "WholesaleUSD": MONEY,
+        "BuyInUSD": MONEY,
+        "UnitsPerOrder": ("num", 1, 1000),
+        "OrderMinutes": ("num", 1, 600),
+        "SellerSharePercent": ("num", 0, 60),
+        "LitersPerUnit": ("num", 0.001, 100),
+        "GramsCountAs": ("num", 0, 1000),
+        "LoudnessTimes": TIMES,
+        "NewCustomersPer100": PERCENT,
+        "HurtPer1000": ("num", 0, 1000),
+        "RegularSlipPercent": PERCENT,
+        "KeepsDays": ("int", 1, 365),
+        "WeighsMost": ("enum", ["Purity", "Consistency", "Look", "Safety"]),
+        "Notes": ("text",),
+    },
+    "Products/DT_ProductEffects.csv": {
+        "Release": RELEASE,
+        "Product": ("name",),
+        "When": ("enum", EFFECT_WHEN),
+        "Stat": ("enum", CUSTOMER_STATS),
+        "ChangePercent": ("num", -100, 100),
+        "LastsHours": ("num", 0, 168),
+        "PlayerSees": ("text",),
+        "Notes": ("text",),
+    },
+    "Products/DT_ProductBuyers.csv": {
+        "Release": RELEASE,
+        "Product": ("name",),
+        "DisplayName": ("text",),
+        "District": ("name",),
+        "Place": ("name",),
+        "Channel": ("enum", ["Delivered", "Wholesale", "Party", "Counter"]),
+        "Profile": ("enum", ["Occasional", "Regular", "Heavy", "Reseller"]),
+        "MinAge": ("int", 21, 100),   # content rule 5: adults only
+        "Buyers": ("int", 1, 1000),
+        "UnitsPerWeek": ("num", 0.01, 1000),
+        "PriceTimes": ("num", 0.5, 2),
+        "NewMoneyPercent": PERCENT,
+        "BuysWhen": ("text",),
+        "Why": ("text",),
+        "Notes": ("text",),
+    },
+    "Products/DT_ProductRivals.csv": {
+        "Release": RELEASE,
+        "Crew": ("name",),
+        "Product": ("name",),
+        "Does": ("enum", ["Supplies", "Sells", "Copies", "Taxes"]),
+        "PriceTimes": ("num", 0, 2),
+        "SharePercent": PERCENT,
+        "Move": ("name",),
+        "PlayerSees": ("text",),
+        "YouCan": ("text",),
+        "Notes": ("text",),
+    },
+    # The same columns as Law/DT_CaseEvidence, so a row can move there as it is.
+    "Products/DT_ProductEvidence.csv": {**TABLES["Law/DT_CaseEvidence.csv"], "Release": RELEASE},
+    "Products/DT_ProductListing.csv": {
+        "Release": RELEASE,
+        "Product": ("name",),
+        "StepOrder": ("int", 1, 20),
+        "DisplayName": ("text",),
+        "StartsDay": ("int", 0, 1000),
+        "bLegal": ("bool",),
+        "PriceTimes": TIMES,
+        "DemandTimes": TIMES,
+        "LoudnessTimes": TIMES,
+        "PlayerSees": ("text",),
+        "Notes": ("text",),
+    },
+    "Products/DT_ProductAging.csv": {
+        "Release": RELEASE,
+        "Product": ("name",),
+        "Week": ("int", 0, 520),
+        "PriceTimes": TIMES,
+        "BuyersSay": ("text",),
+        "Notes": ("text",),
+    },
+    "Products/DT_LabItems.csv": {
+        "Release": RELEASE,
+        "DisplayName": ("text",),
+        "Kind": ("enum", ["Silt", "Starter", "Waste", "Carrier"]),
+        "UnitName": ("text",),
+        "SoldBy": ("name",),
+        "PriceUSD": MONEY,
+        "KeepsDays": ("int", 1, 365),
+        "SizeLiters": ("num", 0.1, 500),
+        "PlayerText": ("text",),
+        "Notes": ("text",),
+    },
+    "Products/DT_LabStations.csv": {
+        "Release": RELEASE,
+        "DisplayName": ("text",),
+        "SoldBy": ("name",),
+        "PriceUSD": MONEY,
+        "bWithLabUnlock": ("bool",),
+        "PowerWatts": ("num", 0, 100000),
+        "NoiseDb": ("num", 0, 120),
+        "PlayerText": ("text",),
+        "Notes": ("text",),
+    },
+    "Products/DT_LabRecipes.csv": {
+        "Release": RELEASE,
+        "Product": ("name",),
+        "DisplayName": ("text",),
+        "Station": ("name",),
+        "Skill": ("enum", CRAFT_SKILLS),
+        "Input1": ("name",),
+        "Input1Amount": ("num", 0, 1000),
+        "Input2": ("name",),
+        "Input2Amount": ("num", 0, 1000),
+        "Output": ("name",),
+        "OutputAmount": ("num", 1, 1000),
+        "Byproduct": ("name",),
+        "ByproductAmount": ("num", 0, 1000),
+        "WorkMinutes": ("num", 1, 600),
+        "RestHours": ("num", 0, 2000),
+        "PowerHours": ("num", 0, 200),
+        "QualityFloor": SHARE,
+        "Xp": ("num", 0, 100),
+        "TaughtBy": ("name",),
+        "MinSkillLevel": ("int", 0, 10),
+        "SheetUSD": MONEY,
+        "Favor": ("text",),
+        "Notes": ("text",),
+    },
+    "Products/DT_LabSteps.csv": {
+        "Release": RELEASE,
+        "Recipe": ("name",),
+        "StepOrder": ("int", 1, MAX_RECIPE_STEPS),
+        "DisplayName": ("text",),
+        "Control": ("enum", LAB_CONTROLS),
+        "Target": MARK,
+        "PerfectBand": MARK,
+        "Window": MARK,
+        "HazardBeyond": MARK,
+        "Hazard": ("name",),
+        "QualityWeight": SHARE,
+        "WorldShift": ("num", 0, 20),
+        "bBlankOnSheet": ("bool",),
+        "bCanRework": ("bool",),
+        "ReworkYieldCostPercent": PERCENT,
+        "Cue": ("text",),
+        "Notes": ("text",),
+    },
+    "Products/DT_LabHazards.csv": {
+        "Release": RELEASE,
+        "DisplayName": ("text",),
+        "BatchLostPercent": PERCENT,
+        "HoursLost": ("num", 0, 24),
+        "DamageUSD": MONEY,
+        "HeatEvent": ("name",),
+        "Evidence": ("name",),
+        "BecomesProduct": ("name",),
+        "PlayerSees": ("text",),
+        "Notes": ("text",),
+    },
+    "Products/DT_LabSources.csv": {
+        "Release": RELEASE,
+        "DisplayName": ("text",),
+        "Block": ("name",),
+        "Crew": ("name",),
+        "BucketsPerWeek": ("num", 0.5, 100),
+        "PriceUSD": MONEY,
+        "Grade": SHARE,
+        "WorkMinutes": ("num", 0, 600),
+        "WatchedChance": SHARE,
+        "WatchedEvidence": ("name",),
+        "HeatEvent": ("name",),
+        "PlayerText": ("text",),
+        "Notes": ("text",),
+    },
+    "Products/DT_LabBatches.csv": {
+        "Release": RELEASE,
+        "DisplayName": ("text",),
+        "MinSkillLevel": ("int", 0, 10),
+        "OutputTimes": ("num", 0.1, 10),
+        "WindowTimes": ("num", 0.1, 10),
+        "WorkTimes": ("num", 0.1, 10),
+        "TrailTimes": ("num", 0.1, 10),
+        "PlayerText": ("text",),
+        "Notes": ("text",),
+    },
+    "Products/DT_LabRules.csv": {
+        "Release": RELEASE,
+        "SiltSharePercent": PERCENT,
+        "MaxMarketSharePercent": PERCENT,
+        "ShareRisePointsPerWeek": PERCENT,
+        "MaxNewMoneyPercent": PERCENT,
+        "HurtTellsOthers": ("num", 0, 50),
+        "RegularsLostPerHurtPercent": PERCENT,
+        "JarFeedDays": ("int", 1, 60),
+        "JarDiesAfterDays": ("int", 1, 365),
+        "JarSplitDays": ("int", 1, 365),
+        "JarDriftPercentPerBatch": PERCENT,
+        "JarYoursAtPercent": PERCENT,
+        "JarNamePricePercent": PERCENT,
+        "JarSharedCountsForPercent": PERCENT,
+        "NewColorQuietDays": ("int", 0, 365),
+        "TapTestSeconds": ("num", 0, 60),
+        "SmashMinutes": ("num", 0, 600),
         "Notes": ("text",),
     },
 })
@@ -3094,6 +3335,223 @@ def check_rivals(rows_of):
             problem(f"{where}, row {name}, FadeClock", "real days are for community servers: solo and co-op turf waits while nobody plays.")
 
 
+def check_products(rows_of):
+    """Links and design rules for the invented product line in Data/Products (docs/products.md).
+    Tools/products.py plays the numbers; this only checks that the tables fit together."""
+    names = ("Products", "ProductEffects", "ProductBuyers", "ProductRivals", "ProductEvidence", "ProductListing", "ProductAging",
+             "LabItems", "LabStations", "LabRecipes", "LabSteps", "LabHazards", "LabSources", "LabBatches", "LabRules")
+    all_rows = {name: rows_of(f"Products/DT_{name}.csv") or {} for name in names}
+    (products, effects, buyers, rivals, extra, listing, aging,
+     items, stations, recipes, steps, hazards, sources, batches, rules) = all_rows.values()
+    evidence, heat_events = rows_of("Law/DT_CaseEvidence.csv") or {}, rows_of("Heat/DT_HeatEvents.csv") or {}
+    blocks, places = rows_of(WORLD_BLOCKS) or {}, rows_of(WORLD_PLACES) or {}
+    crews, moves = rows_of("Rivals/DT_RivalCrews.csv") or {}, rows_of("Rivals/DT_RivalMoves.csv") or {}
+    gear, craft_items = rows_of("Growing/DT_Equipment.csv") or {}, rows_of("Crafting/DT_CraftItems.csv") or {}
+
+    def release(row):
+        value = row.get("Release")
+        return RELEASES.index(value) if value in RELEASES else -1   # demo tables have a Version instead: always earlier
+
+    def spot(table, name, column=None):
+        return f"Data/Products/{'DT_' + table}.csv, row {name}" + (f", {column}" if column else "")
+
+    def link(table, name, row, column, target, rows, allow_none=False):
+        """The cell must name a row of target that is already in the game when this row arrives."""
+        value = row.get(column, "")
+        if allow_none and value == "None":
+            return
+        if value not in rows:
+            problem(spot(table, name, column), f"'{value}' is not a row in {target}.")
+        elif release(rows[value]) > release(row):
+            problem(spot(table, name, column),
+                    f"points at {value}, which only arrives in {rows[value]['Release']}, later than this row's {row['Release']}.")
+
+    # Every line of text: filled in, and free of the words that would make a product real.
+    for table, rows in all_rows.items():
+        written = [column for column, kind in TABLES[f"Products/DT_{table}.csv"].items() if kind[0] == "text"]
+        for name, row in rows.items():
+            for column in written:
+                text = row.get(column, "")
+                if not text.strip():
+                    problem(spot(table, name, column), "is empty. Write the line, or None in Notes.")
+                word = NOT_IN_PRODUCTS.search(text) if column != "Notes" else None
+                if word:
+                    problem(spot(table, name, column), f"says '{word.group(0)}'. Invented products never look like, get taken like or get made "
+                                                       "like a real drug, so find another word (docs/products.md).")
+
+    made = {row.get("Product") for row in recipes.values()} | {row.get("BecomesProduct") for row in hazards.values()}
+    supplied = {row.get("Product") for row in rivals.values() if row.get("Does") == "Supplies"}
+    for name, row in products.items():
+        where = spot("Products", name)
+        plant = row.get("Family") == "Plant"
+        if (row.get("Use") in PLANT_USES) != plant:
+            problem(f"{where}, Use", f"a {row.get('Family')} product can't be {row.get('Use')}. Only the plant is eaten or smoked; "
+                                     f"everything invented is one of: {', '.join(INVENTED_USES)}.")
+        starts, from_when = row.get("Release"), row.get("MadeFrom")
+        if starts in RELEASES and from_when in RELEASES and RELEASES.index(from_when) < RELEASES.index(starts):
+            problem(f"{where}, MadeFrom", "can't be made before it's in the game.")
+        if row.get("Problem") == "Yardstick":
+            continue
+        if starts != from_when and name not in supplied:
+            problem(where, "can only be bought until " + str(from_when) + ", so it needs a crew that Supplies it in DT_ProductRivals.")
+        if row.get("Family") != "Cellar" and name not in made:
+            problem(where, "has no row in DT_LabRecipes, and no hazard turns into it, so nobody could make one.")
+        price, wholesale, buy_in = (num(row, column) for column in ("PriceUSD", "WholesaleUSD", "BuyInUSD"))
+        if None not in (price, wholesale, buy_in) and not buy_in < wholesale < price:
+            problem(where, "prices should climb from BuyInUSD to WholesaleUSD to PriceUSD.")
+        mine = [effect for effect in effects.values() if effect.get("Product") == name]
+        if not any(effect.get("When") == "Evening" for effect in mine):
+            problem(where, "has no Evening row in DT_ProductEffects: what does it do?")
+        costs = [effect for effect in mine if effect.get("When") != "Evening"
+                 and ((num(effect, "ChangePercent") or 0) > 0) == (effect.get("Stat") in WORSE_WHEN_HIGHER)]
+        if not costs:
+            problem(where, "costs the people who buy it nothing in DT_ProductEffects. Every product has a price somebody else pays: "
+                           "add a NextDay or Regulars row that hurts.")
+        worth = 1.0
+        for effect in mine:
+            if effect.get("When") == "Regulars" and effect.get("Stat") in ("OrdersPerWeek", "OrderSize", "Budget"):
+                worth *= 1 + (num(effect, "ChangePercent") or 0) / 100
+        if worth > 1:
+            problem(where, f"makes a regular who's slipping worth {worth:.0%} of a steady one. Somebody's trouble is never a sales bonus: "
+                           "add a Regulars row that takes their Budget down by more.")
+        if not any(b.get("Product") == name and b.get("Release") == starts for b in buyers.values()):
+            problem(where, "has nobody to buy it in DT_ProductBuyers when it arrives.")
+
+    for name, row in effects.items():
+        link("ProductEffects", name, row, "Product", "DT_Products", products)
+        if (row.get("When") == "Regulars") != (num(row, "LastsHours") == 0):
+            problem(spot("ProductEffects", name, "LastsHours"), "is 0 for a Regulars row, which lasts as long as they keep buying, and above 0 for the rest.")
+        if num(row, "ChangePercent") == 0:
+            problem(spot("ProductEffects", name, "ChangePercent"), "is 0, so this row does nothing.")
+
+    districts = rows_of("World/DT_Districts.csv") or {}
+    for name, row in buyers.items():
+        link("ProductBuyers", name, row, "Product", "DT_Products", products)
+        link("ProductBuyers", name, row, "District", "DT_Districts", districts)
+        link("ProductBuyers", name, row, "Place", "DT_Places", places, allow_none=True)
+        home = blocks.get(places.get(row.get("Place"), {}).get("Block"), {}).get("District")
+        if home and home != row.get("District"):
+            problem(spot("ProductBuyers", name, "Place"), f"{row['Place']} is in {home}, not {row.get('District')}.")
+        if (row.get("Channel") == "Wholesale") != (row.get("Profile") == "Reseller"):
+            problem(spot("ProductBuyers", name, "Channel"), "Wholesale and Reseller go together.")
+        if row.get("Channel") == "Party" and not num(products.get(row.get("Product"), {}), "SellerSharePercent"):
+            problem(spot("ProductBuyers", name, "Channel"), "a party's host keeps a share, so the product needs a SellerSharePercent.")
+
+    held = {}
+    for name, row in rivals.items():
+        link("ProductRivals", name, row, "Crew", "DT_RivalCrews", crews)
+        link("ProductRivals", name, row, "Product", "DT_Products", products)
+        link("ProductRivals", name, row, "Move", "DT_RivalMoves", moves, allow_none=True)
+        sells = row.get("Does") in ("Sells", "Copies")
+        if sells != bool(num(row, "SharePercent")):
+            problem(spot("ProductRivals", name, "SharePercent"), "a crew that Sells or Copies needs a share of the buyers, and the others have 0.")
+        held[row.get("Product")] = held.get(row.get("Product"), 0) + (num(row, "SharePercent") or 0)
+    for row in rules.values():
+        for product, share in held.items():
+            if share + (num(row, "MaxMarketSharePercent") or 0) > 100:
+                problem("Data/Products/DT_ProductRivals.csv", f"rivals hold {share:g}% of {product}'s buyers, which leaves less than the "
+                                                              f"{num(row, 'MaxMarketSharePercent'):g}% you can reach (DT_LabRules).")
+
+    everything = {**gear, **craft_items, **items, **products}
+    for name in items:
+        if name in gear or name in craft_items or name in products:
+            problem(spot("LabItems", name), "has the same name as a row in DT_CraftItems, DT_Equipment or DT_Products. Recipes look names up in all of them.")
+    for name, row in items.items():
+        link("LabItems", name, row, "SoldBy", "DT_Places", places, allow_none=True)
+        if (row.get("SoldBy") == "None") != (num(row, "PriceUSD") == 0):
+            problem(spot("LabItems", name, "PriceUSD"), "a price and a shop go together: set both, or 0 and None.")
+
+    rooms = [row for row in (rows_of("World/DT_Properties.csv") or {}).values() if row.get("bFitsLab") == "True"]
+    for name, row in stations.items():
+        link("LabStations", name, row, "SoldBy", "DT_Places", places)
+        if rooms and not any(release(room) <= release(row) and (num(room, "PowerLimitWatts") or 0) >= (num(row, "PowerWatts") or 0) for room in rooms):
+            problem(spot("LabStations", name, "PowerWatts"), "no property that fits a lab by then has the power to run it (DT_Properties).")
+
+    contacts = rows_of("Progression/DT_Contacts.csv") or {}
+    for name, row in recipes.items():
+        where = spot("LabRecipes", name)
+        link("LabRecipes", name, row, "Product", "DT_Products", products, allow_none=True)
+        link("LabRecipes", name, row, "Station", "DT_LabStations or DT_Equipment", {**gear, **stations})
+        link("LabRecipes", name, row, "TaughtBy", "DT_Contacts", contacts, allow_none=True)
+        for column in ("Input1", "Input2", "Output", "Byproduct"):
+            link("LabRecipes", name, row, column, "DT_LabItems, DT_Products, DT_CraftItems or DT_Equipment", everything, allow_none=column != "Output")
+            item, amount = row.get(column), num(row, column + "Amount")
+            starter = items.get(item, {}).get("Kind") == "Starter"      # needed, and never used up
+            if (item == "None" or starter) != (amount == 0):
+                problem(f"{where}, {column}Amount", "is 0 for None and for a starter, which isn't used up, and above 0 for everything else.")
+        if row.get("Product") not in ("None", row.get("Output")):
+            problem(f"{where}, Output", f"makes {row.get('Output')}, but its Product is {row.get('Product')}.")
+        mine = sorted((step for step in steps.values() if step.get("Recipe") == name), key=lambda step: num(step, "StepOrder") or 0)
+        if [num(step, "StepOrder") for step in mine] != list(range(1, len(mine) + 1)) or not mine:
+            problem(where, "needs steps in DT_LabSteps numbered 1, 2, 3 with no gap.")
+        weights = [num(step, "QualityWeight") for step in mine]
+        if mine and None not in weights and abs(sum(weights) - 1) > 0.001:
+            problem(where, f"its steps' QualityWeight add up to {sum(weights):g}. They should add up to 1.")
+    for name, row in steps.items():
+        where = spot("LabSteps", name)
+        link("LabSteps", name, row, "Recipe", "DT_LabRecipes", recipes)
+        link("LabSteps", name, row, "Hazard", "DT_LabHazards", hazards, allow_none=True)
+        perfect, window, beyond = (num(row, column) for column in ("PerfectBand", "Window", "HazardBeyond"))
+        if None in (perfect, window, beyond):
+            continue
+        if not perfect < window:
+            problem(where, "PerfectBand must be smaller than Window: the step scores 1 inside PerfectBand and 0 at Window.")
+        if (row.get("Hazard") == "None") != (beyond == 0):
+            problem(where, "Hazard and HazardBeyond go together: set both, or None and 0.")
+        elif beyond and beyond <= perfect:
+            problem(where, "HazardBeyond must be bigger than PerfectBand, or a perfect step sets off the hazard.")
+        if row.get("Control") == "Weight" and row.get("Hazard") != "None":
+            problem(where, "a Weight step is a measurement and can't have a hazard.")
+        if row.get("bCanRework") == "False" and num(row, "ReworkYieldCostPercent"):
+            problem(where, "ReworkYieldCostPercent is set but the step can't be done again.")
+
+    known = {**evidence, **extra}
+    for name, row in hazards.items():
+        link("LabHazards", name, row, "HeatEvent", "DT_HeatEvents", heat_events, allow_none=True)
+        link("LabHazards", name, row, "Evidence", "DT_CaseEvidence or DT_ProductEvidence", known, allow_none=True)
+        link("LabHazards", name, row, "BecomesProduct", "DT_Products", products, allow_none=True)
+    for name, row in sources.items():
+        link("LabSources", name, row, "Block", "DT_Blocks", blocks)
+        link("LabSources", name, row, "Crew", "DT_RivalCrews", crews, allow_none=True)
+        link("LabSources", name, row, "WatchedEvidence", "DT_CaseEvidence or DT_ProductEvidence", known, allow_none=True)
+        link("LabSources", name, row, "HeatEvent", "DT_HeatEvents", heat_events, allow_none=True)
+
+    lines = [num(row, "ProbableCauseAt") for row in (rows_of("Law/DT_CaseRules.csv") or {}).values()]
+    lowest = min((line for line in lines if line), default=None)
+    for name, row in extra.items():
+        if name in CASE_EVIDENCE or name in evidence:
+            problem(spot("ProductEvidence", name), "is in DT_CaseEvidence now, so take it out of here.")
+        strength, most = num(row, "Strength"), num(row, "MaxStrength")
+        if None not in (strength, most) and strength > most:
+            problem(spot("ProductEvidence", name, "Strength"), "is above its own MaxStrength.")
+        if None not in (lowest, most) and most >= lowest:
+            problem(spot("ProductEvidence", name, "MaxStrength"), f"one kind of evidence should never reach probable cause ({lowest:g}) by itself.")
+
+    phases = sorted(listing.values(), key=lambda row: num(row, "StepOrder") or 0)
+    for name, row in listing.items():
+        link("ProductListing", name, row, "Product", "DT_Products", products)
+        if row["bLegal"] == "True" and num(row, "LoudnessTimes"):
+            problem(spot("ProductListing", name, "LoudnessTimes"), "a sale that's legal can't add to the case. Set it to 0.")
+    days = [num(row, "StartsDay") for row in phases]
+    if phases and ([num(row, "StepOrder") for row in phases] != list(range(1, len(phases) + 1)) or days != sorted(set(days)) or days[0] != 0):
+        problem("Data/Products/DT_ProductListing.csv", "steps run 1, 2, 3 with no gap, and their days climb from 0.")
+    for name, row in aging.items():
+        link("ProductAging", name, row, "Product", "DT_Products", products)
+    weeks = [num(row, "Week") for row in aging.values()]
+    if weeks != sorted(set(weeks)):
+        problem("Data/Products/DT_ProductAging.csv", "rows go from the youngest week to the oldest.")
+
+    for name in ("OutputTimes", "WindowTimes", "WorkTimes", "TrailTimes"):
+        if batches and num(batches.get("Full", {}), name) != 1:
+            problem("Data/Products/DT_LabBatches.csv, row Full", f"{name} is 1: the full batch is what the other sizes are measured against.")
+    if "Standard" not in rules:
+        problem("Data/Products/DT_LabRules.csv", "needs a row named Standard: Tools/products.py reads that row.")
+    for name, row in rules.items():
+        feed, dies = num(row, "JarFeedDays"), num(row, "JarDiesAfterDays")
+        if None not in (feed, dies) and dies < 2 * feed:
+            problem(spot("LabRules", name, "JarDiesAfterDays"), "should be at least twice JarFeedDays: one missed feeding never kills the jar.")
+
+
 def check_custody(rows_of):
     """Links and design rules for what happens after an arrest (Data/Custody, docs/after-the-arrest.md).
     Tools/caught.py plays the numbers; this only checks that the tables fit together."""
@@ -3464,6 +3922,7 @@ def main():
     check_road(rows_of)
 
     check_rivals(rows_of)
+    check_products(rows_of)
 
     if levels:
         where = "Data/Heat/DT_HeatLevels.csv"

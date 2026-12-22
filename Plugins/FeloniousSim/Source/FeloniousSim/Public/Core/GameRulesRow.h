@@ -15,7 +15,7 @@
 
 /** Days of the week: the start day, paydays and rent day. */
 UENUM(BlueprintType)
-enum class EWeekday : uint8
+enum class EGameWeekday : uint8
 {
 	Monday,
 	Tuesday,
@@ -75,7 +75,7 @@ struct FELONIOUSSIM_API FGameRulesRow : public FTableRowBase
 
 	/** Day of the week on day 1. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Time")
-	EWeekday StartDayOfWeek = EWeekday::Monday;
+	EGameWeekday StartDayOfWeek = EGameWeekday::Monday;
 
 	/** Hour (0 to 23) the player wakes up after sleeping. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Time")

@@ -52,7 +52,7 @@ struct FELONIOUSSIM_API FCustomerRow : public FTableRowBase
 	FText DisplayName;
 
 	/** Age in years. Always 18 or over (content rule 5); the data check refuses anything lower. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Who", meta = (ClampMin = 18))
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Who", meta = (ClampMin = "18"))
 	int32 Age = 18;
 
 	/** Their job, as they would say it. */
@@ -84,7 +84,7 @@ struct FELONIOUSSIM_API FCustomerRow : public FTableRowBase
 	float HaggleLimitPerGramUSD = 0.f;
 
 	/** Chance (0 to 1) they walk away if you hold your price at their haggle limit. Just above their usual price the risk is close to 0, rising in a straight line to this. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Money", meta = (ClampMin = 0, ClampMax = 1))
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Money", meta = (ClampMin = "0", ClampMax = "1"))
 	float WalkAwayChanceAtLimit = 0.f;
 
 	/** Grams a bag can be short (or over) before they remark on it. */
@@ -97,7 +97,7 @@ struct FELONIOUSSIM_API FCustomerRow : public FTableRowBase
 
 	/** Day their budget refills. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Money")
-	EWeekday PayDay = EWeekday::Friday;
+	EGameWeekday PayDay = EGameWeekday::Friday;
 
 	/** Smell family they like best. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Taste")
@@ -124,15 +124,15 @@ struct FELONIOUSSIM_API FCustomerRow : public FTableRowBase
 	float MeetingWindowHours = 2.f;
 
 	/** Trust in you on the first visit, 0 to 100 (version 3). At this trust they behave exactly as this row says. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Memory", meta = (ClampMin = 0, ClampMax = 100))
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Memory", meta = (ClampMin = "0", ClampMax = "100"))
 	float StartingTrust = 50.f;
 
 	/** Chance each week they send a friend, before trust changes it (#21, version 3). The friend's row names them in ReferredBy. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Memory", meta = (ClampMin = 0, ClampMax = 1))
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Memory", meta = (ClampMin = "0", ClampMax = "1"))
 	float ReferralChancePerWeek = 0.f;
 
 	/** Chance per order, when they're short of money, that they ask to pay later (#24, version 3). At most once a week. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Memory", meta = (ClampMin = 0, ClampMax = 1))
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Memory", meta = (ClampMin = "0", ClampMax = "1"))
 	float AsksForCreditChance = 0.f;
 
 	/** Chance they give your name away if they get into trouble. 1 for an undercover buyer. */
@@ -318,11 +318,11 @@ struct FELONIOUSSIM_API FTrustEventRow : public FTableRowBase
 	 * Word of mouth, from -1 to 1 (#21). Added to their weekly chance of sending a friend
 	 * while they remember it, fading with the memory. Negative makes it less likely.
 	 */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Trust", meta = (ClampMin = -1, ClampMax = 1))
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Trust", meta = (ClampMin = "-1", ClampMax = "1"))
 	float WordOfMouth = 0.f;
 
 	/** In-game days for the memory to fade to half as vivid. Bad news usually lasts longer than good. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Memory", meta = (ClampMin = 0.01))
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Memory", meta = (ClampMin = "0.01"))
 	float HalfLifeDays = 3.f;
 
 	/** Situation in DT_Barks for their order texts while the memory is vivid, or None for their usual lines. */
@@ -355,7 +355,7 @@ struct FELONIOUSSIM_API FTrustRulesRow : public FTableRowBase
 	int32 Version = 3;
 
 	/** Memories each regular keeps. When full, the faintest is forgotten to make room. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Memory", meta = (ClampMin = 1))
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Memory", meta = (ClampMin = "1"))
 	int32 MaxMemories = 12;
 
 	/** A memory fainter than this (in trust points) is forgotten. Trust it changed stays changed. */
@@ -367,7 +367,7 @@ struct FELONIOUSSIM_API FTrustRulesRow : public FTableRowBase
 	float LineMinStrength = 1.5f;
 
 	/** The same memory comes up on the phone, or at the door, at most once in this many days. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Memory", meta = (ClampMin = 1))
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Memory", meta = (ClampMin = "1"))
 	int32 LineCooldownDays = 7;
 
 	/** Open the door within this many minutes of the knock and you're on time. */
@@ -415,11 +415,11 @@ struct FELONIOUSSIM_API FTrustRulesRow : public FTableRowBase
 	float TipFromTrust = 65.f;
 
 	/** ...with a chance per sale rising in a straight line to this at trust 100. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Tips", meta = (ClampMin = 0, ClampMax = 1))
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Tips", meta = (ClampMin = "0", ClampMax = "1"))
 	float TipChanceAtFullTrust = 0.5f;
 
 	/** A tip is this percent of the bag's price, in whole dollars, at least $1, and never more than they have left. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Tips", meta = (ClampMin = 0, ClampMax = 100))
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Tips", meta = (ClampMin = "0", ClampMax = "100"))
 	float TipPercent = 10.f;
 
 	/** They only send a friend at this trust or above. */
@@ -431,7 +431,7 @@ struct FELONIOUSSIM_API FTrustRulesRow : public FTableRowBase
 	float ReferralAtFullTrust = 2.f;
 
 	/** 0 to 1: the share of the trust the referrer gained or lost with you that the friend starts with. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Referrals", meta = (ClampMin = 0, ClampMax = 1))
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Referrals", meta = (ClampMin = "0", ClampMax = "1"))
 	float ReferralTrustShare = 0.5f;
 
 	/** They only ask to pay later at this trust or above. */
@@ -439,11 +439,11 @@ struct FELONIOUSSIM_API FTrustRulesRow : public FTableRowBase
 	float CreditFromTrust = 40.f;
 
 	/** More than this many trust points below a regular's StartingTrust, their lines turn wary (DT_Barks "<Situation>_Wary"). */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Lines", meta = (ClampMin = 0, ClampMax = 100))
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Lines", meta = (ClampMin = "0", ClampMax = "100"))
 	float WaryBelowStart = 8.f;
 
 	/** More than this many trust points above a regular's StartingTrust, their lines turn loyal (DT_Barks "<Situation>_Loyal"). */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Lines", meta = (ClampMin = 0, ClampMax = 100))
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Lines", meta = (ClampMin = "0", ClampMax = "100"))
 	float LoyalAboveStart = 8.f;
 
 	/** Designer notes. Not shown to players. */

@@ -25,7 +25,7 @@ These structs live in the Felonious Sim plugin, so the plugin's components can r
 
 | Tables | Row structs | File |
 | --- | --- | --- |
-| `Core/DT_GameRules` | `FGameRulesRow` (and the `EWeekday` enum) | [`Plugins/FeloniousSim/Source/FeloniousSim/Public/Core/GameRulesRow.h`](../Plugins/FeloniousSim/Source/FeloniousSim/Public/Core/GameRulesRow.h) |
+| `Core/DT_GameRules` | `FGameRulesRow` (and the `EGameWeekday` enum) | [`Plugins/FeloniousSim/Source/FeloniousSim/Public/Core/GameRulesRow.h`](../Plugins/FeloniousSim/Source/FeloniousSim/Public/Core/GameRulesRow.h) |
 | `Economy/DT_Customers`, `DT_PackageSizes`, `DT_GradePrices`, `DT_Seeds`, `DT_Bills`, `DT_TrustEvents`, `DT_TrustRules` | `FCustomerRow`, `FPackageSizeRow`, `FGradePriceRow`, `FSeedRow`, `FBillRow`, `FTrustEventRow`, `FTrustRulesRow` (and the `ECustomerProfile` and `EScentFamily` enums) | [`Plugins/FeloniousSim/Source/FeloniousSim/Public/Economy/EconomyDataRows.h`](../Plugins/FeloniousSim/Source/FeloniousSim/Public/Economy/EconomyDataRows.h) |
 
 The selling model reads these columns, and `bash Tools/test-sim.sh` fails if one is missing from its struct or isn't copied into the model:
@@ -2913,6 +2913,10 @@ struct FELONIOUSACTIVITY_API FSoundscapeRow : public FTableRowBase
 ## Road rows: not yet
 
 `DT_RoadRules`, `DT_Vehicles`, `DT_CarryPlaces`, `DT_StopReasons` and `DT_StopAnswers` belong to stage 3, so they have no Unreal row structs yet and nothing before then imports them. Until then the column reference is the model that reads them: `FRules`, `FVehicleRow`, `FPlaceRow`, `FReasonRow` and `FAnswerRow` in [`Plugins/FeloniousSim/Source/FeloniousSim/Public/Road/RoadModel.h`](../Plugins/FeloniousSim/Source/FeloniousSim/Public/Road/RoadModel.h), and the column lists in `Tools/check-data.py`. The one column version one does see is `RoadRules` in `DT_GameRules` (`None` in both demo presets), which is already in `FGameRulesRow`.
+
+## Product rows: not yet
+
+The tables in [`Products/`](Products/README.md) start in Update 1, so they have no Unreal row structs yet and version one doesn't import them. Until the product model is built, the column reference is [Products/README.md](Products/README.md) and the column lists in `Tools/check-data.py`.
 
 ## Rival rows: not yet
 
