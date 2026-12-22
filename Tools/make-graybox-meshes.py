@@ -590,6 +590,19 @@ def models() -> list[Model]:
           torus(1.3, 0.3, 360, 12, 6).moved(rot_x(90), (-7.4, -2.4, 0.5)))
     out.append(m)
 
+    # The same scissors in two halves, so they can open and shut. A blade and the handle across the
+    # screw from it are one piece of metal: turn half A one way and half B the other, and both ends spread.
+    for half, side, blade_z, handle_z in (("A", 1, 0.25, 0.5), ("B", -1, 0.5, 0.25)):
+        m = Model(f"SM_TrimScissors_Half_{half}", "Growing", "8. Harvest and trim by hand (#195)",
+                  f"One half of the trimming scissors. With the other half in the same place, they're shut. "
+                  f"Yaw {'-' if side > 0 else ''}14 in Unreal opens it", "The pivot screw, at table height")
+        m.made = "2026-12-22"
+        m.add("Graybox_Metal", box((9, 0.9, 0.25), (4.5, 0.1 * side, blade_z)),
+              *([cylinder(0.35, 0.35, 0.8, 10, z0=0.0)] if half == "A" else []))
+        m.add("Graybox_Plastic", box((5.5, 1.0, 0.4), (-3.5, -1.1 * side, handle_z)).moved(rot_z(-8 * side)),
+              torus(1.3, 0.3, 360, 12, 6).moved(rot_x(90), (-7.4, -2.4 * side, handle_z)))
+        out.append(m)
+
     # Pocket scale, 0.1 g (DT_Equipment: Scale_Pocket). Platform top at 2.3 cm.
     m = Model("SM_Scale_Pocket", "Products", "9. The scale and the bags (#68)",
               "Pocket scale, 12.5 x 7 x 2 cm. Put buds on the platform at Z 2.3 cm; the display is its own slot",

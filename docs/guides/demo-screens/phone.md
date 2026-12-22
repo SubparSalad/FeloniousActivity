@@ -65,7 +65,7 @@ Mr. Pruitt writes in capitals. In week 19, ask Claude to give his bubbles **Tran
 
 `UnreadBadge` sits on top of the Texts button because both are in the **Overlay** `TextsSpot`, and it's lower in the list.
 
-`PriceApp` waits for [week 17](price.md).
+`PriceApp` waits for [week 17](price.md). Before the first text arrives, Claude's code shows `Phone_NoTexts` from [the table of small words](../../ui/screen-text.md) on `Newest` and switches the button off.
 
 ## Part 5: `WBP_PhoneThread`
 

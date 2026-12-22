@@ -11,7 +11,7 @@ What it checks, in every Markdown page (and paths in scripts too):
      heading points at a heading that exists.
   2. File names: every path written out, such as Tools/story.py or
      Data/Core/DT_GameRules.csv, is a real file or folder.
-  3. Table and asset names: every DT_, SM_ and SW_ name is a real file in Data/ or
+  3. Table and asset names: every DT_, SM_, SW_ and Curve_ name is a real file in Data/ or
      SourceArt/, or is listed below in PROPOSED as an idea that isn't built yet.
      Where a page says `Something` in `DT_SomeTable`, the table has it.
   4. Lost pages: every page can be reached by following links from docs/README.md.
@@ -63,7 +63,7 @@ HEADING = re.compile(r"^#{1,6}\s+(.*?)\s*#*$", re.M)
 HTML_ANCHOR = re.compile(r"(?:id|name)=\"([^\"]+)\"")
 EXTERNAL = re.compile(r"^[a-z][a-z0-9+.-]*:", re.I)
 WRITTEN_PATH = re.compile(r"(?<![\w/.~$-])((?:Tools|Data|docs|Plugins|SourceArt|\.github)/[\w./-]*\w)")
-ASSET = re.compile(r"\b(?:DT|SM|SW)_\w+")
+ASSET = re.compile(r"\b(?:DT|SM|SW|Curve)_\w+")
 # `Column` in `DT_Table`, or `Column` in the `Row` row of `DT_Table`.
 IN_TABLE = re.compile(
     r"`(\w+)`(?: \([^)]*\))?(?: (?:columns?|row|preset))? (?:in|of|from) (?:the )?"

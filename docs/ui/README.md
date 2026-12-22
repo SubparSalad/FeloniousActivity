@@ -76,10 +76,12 @@ The story tables in [Data/Story](../../Data/Story/README.md) give every line a *
 | `Ending` | The end card, one row after another (screen 12) | 1 |
 | `Voicemail` | The phone's voicemail page, with a transcript (V3.1) | 3 |
 | `Goal` | The phone's goals page (V3.1) | 3 |
-| `Inspect` | A caption when looking closely at something | 2 |
+| `Inspect` | A caption with no speaker's name, in Ash's own words, the first time you pick something up or work it ([item lines](screen-text.md#item-lines)). Looking closely at things in the room comes in version 5 | 1 |
 | `Thought` | A caption in italics, Ash's own words | 2 |
 
 Words in braces such as `{Rent}` and `{ProductName}` are filled in by one shared helper before any widget sees the line ([Tokens.csv](../../Data/Story/Tokens.csv) lists where each comes from). The filling in happens on each player's own PC, with Unreal's **Format Text**, so the game can speak another language later: the server sends which line and which values, never a finished sentence ([keeping the text translatable](../translation.md)).
+
+The words that nobody says, such as **Pour**, *Needs soil first* or *Around 8 p.m.*, are rows of [`DT_ScreenText`](../../Data/UI/DT_ScreenText.csv). [The small words](screen-text.md) says where each kind shows and how long it may be.
 
 ## Version one, screen by screen
 
@@ -138,7 +140,7 @@ The phone is a real object on the table. Pressing E on it picks it up and raises
 | Threads | One per contact, newest first, named by `ContactName` in `DT_Characters` (Lenny, Kai, N., MGMT). The history comes from the phone log on the server ([issue 23](https://github.com/SubparSalad/FeloniousActivity/issues/23)), so a second player, a late joiner or a reloaded save sees the same texts. |
 | A text bubble | A `DT_Barks` line for that speaker with Channel `Text`: `FirstOrder` on their first order, then `Order`, `Declined`, `HeavyBag`, and MGMT's `RentReminder` and `RentTaken`. |
 | The order card | From the economy view's order list (`FEconomyOrderView`): the bag size (`Package`, shown with `DisplayName` and `Grams` from `DT_PackageSizes`), the visit time (`VisitMinute`), and the bag's price at your current price (`BagPriceUSD`). |
-| Accept and Decline | Shown while the order's status is `Texted`. An order leaves the economy view once it ends, so afterwards the card's ending (Accepted, Declined, Missed, Sold or Walked away) comes from the phone log. |
+| Accept and Decline | Shown while the order's status is `Texted`. An order leaves the economy view once it ends, so afterwards the card's ending (Accepted, Declined, Missed, Sold, Walked away or Sent away) comes from the phone log. |
 
 The economy code lives in the selling simulation (`EconomyComponent.h`); its `On View Changed` event fires whenever cash, price, orders or the summary change, and `On Economy Event` fires once for each buzz, knock and sale. Events are one-off messages: a player who isn't listening at that moment never gets them. So the phone never builds its history from events. It reads the phone log for past texts and the economy view for open orders, and uses events only to buzz and light up.
 
@@ -430,7 +432,7 @@ These rules keep the screens simple to build, cheap to run and safe with the ser
 3. **Update on events, never every frame.** Bind to `On View Changed`, `On Economy Event`, `On Look Changed` and your own events, then set the text. Don't use UMG's property bindings: they run every frame. The simulation only changes every in-game hour anyway. An event can reach a player before the view it belongs to, so a screen redraws from the view (`On View Changed`), and an event handler uses only what is in the event itself: play the buzz, show the caption.
 4. **Every screen has a way back, and the same key does it.** Esc on a keyboard, B on a gamepad, closes the top screen. Put this in one place, the player controller, which keeps a list of open screens.
 5. **Give focus when a screen opens.** Call **Set Keyboard Focus** on the first button (or **Set User Focus** for the player's controller), so a gamepad works without a mouse. The confirm dialogs focus the safe choice.
-6. **Text comes from data tables.** Lines live in `Data/Story`, names and sizes in the other tables. A widget never holds a sentence a player reads, except button labels, so changing a line never means opening a widget. Never glue a sentence together from pieces ([why](../translation.md)).
+6. **Text comes from data tables.** Lines live in `Data/Story`, prompts and words that code picks or fills in live in [`DT_ScreenText`](screen-text.md), and names and sizes in the other tables. A widget never holds a sentence a player reads, except button labels, so changing a line never means opening a widget. Never glue a sentence together from pieces ([why](../translation.md)).
 7. **Readable on a Steam Deck.** Set **Font Resolution** to 72 once, before the first widget, so sizes here match sizes in Unreal. Make all text with one shared widget, `WBP_Text`, in one of four sizes: Small 20, Body 24, Caption 28, Title 40. Nothing is smaller than 20, not even a timestamp, and no text box has a fixed height, because the player can make text 60% bigger ([text size](../settings-and-accessibility.md#text-size)). A few huge pieces (the game's name, a screen's heading, the price) set an exact size above 40 instead and stay as they are. Unreal scales the whole UI down for a smaller screen (the DPI scaling curve in Project Settings → Engine → User Interface), so small text gets smaller.
 8. **Never by colour alone, never by sound alone.** A refused name or heat rising also says so in words or a shape. The plant's yellowing comes with droop and spots, not only a colour change. Good news is blue (`#6fb7e9`) and bad news red (`#e8836b`), because green and red look alike to many people. Every sound that carries news also shows in the room, and has a row in [`DT_SoundCaptions`](../../Data/UI/DT_SoundCaptions.csv) saying how.
 9. **Plain UMG for version one.** Epic's Common UI plugin handles controller glyphs and back buttons for you, but it takes a lot of setup before the first button works. With about a dozen screens, moving to it in stage 4 with controller support is a few days' work. Revisit it then.
@@ -491,6 +493,7 @@ Gaps found while designing, for whoever builds each feature:
 | A shared helper that fills `{Tokens}` in a line with **Format Text**, on the player's own PC | Every screen that shows a line | Features 10 and 11 |
 | A phone log on the server, replicated and saved, that keeps each text's row name and values, not its words ([issue 23](https://github.com/SubparSalad/FeloniousActivity/issues/23)) | Screen 2's thread history | Feature 11 |
 | `BPI_Usable`: verb, can-use-now and reason, for the look-at prompt | Screen 1 | Feature 2 |
+| `Screen Text`: a node that takes a row name of `DT_ScreenText` and gives its words back ([what to ask](screen-text.md#part-1-the-table-week-11)) | Every greyed reason, and every line a screen fills in | Feature 9 |
 | A price step column, a product-name length limit and a block list, in data tables | Screens 3 and 5 | Features 10 and 13 |
 | A small table of invented words for Suggest a name | Screen 5 | Feature 10 |
 | Bags as things you can carry, with a label (name and size) and a hidden true weight | Screens 4 and 6 | Feature 9 |

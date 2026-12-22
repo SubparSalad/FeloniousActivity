@@ -6,7 +6,7 @@ Every line of dialogue in the one-room demo. **v1** to **v6** say which version 
 
 | Version | Scene lines | Single lines |
 | --- | --- | --- |
-| v1 | 9 | 86 |
+| v1 | 9 | 94 |
 | v2 | 84 | 80 |
 | v3 | 190 | 493 |
 | v4 | 34 | 11 |
@@ -3966,6 +3966,41 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 - A little jar with masking tape on the lid. In marker: PLUMBER'S CHOICE. Whoever Plumber is, they left you a head start.
 
+**Inspect_SeedPacket** · looking at something · v1  
+*Shows once for each player, the first time they pick up the seed packet. Short Notice is the strain's name, so another strain needs its own situation. Ash was laid off.*
+
+- Short Notice, says the packet. That's also how my last job ended.
+
+**Inspect_Soil** · looking at something · v1  
+*Shows once for each player, the first time they pick up the potting mix.*
+
+- Somebody paid money for this dirt. There's a whole planet of it outside for free.
+
+**Inspect_Pot** · looking at something · v1  
+*Shows once for each player, the first time they fill the pot.*
+
+- A pot made of cloth. It's sturdier than it sounds. Most things here aren't.
+
+**Inspect_Lamp** · looking at something · v1  
+*Shows once for each player, the first time they raise or lower the lamp. The company is the player's business.*
+
+- One lamp, pointed at one pot. That's the whole company.
+
+**Inspect_WateringCan** · looking at something · v1  
+*Shows once for each player, the first time they pick up the watering can.*
+
+- A watering can. The most legal thing in the apartment.
+
+**Inspect_Scissors** · looking at something · v1  
+*Shows once for each player, the first time they pick up the trim scissors.*
+
+- Little scissors. Good for a long evening of very small decisions.
+
+**Inspect_SealedBag** · looking at something · v1  
+*Shows once for each player, the first time they pick up a sealed bag of product.*
+
+- It weighs less than my keys, and it's worth more than my coat.
+
 **Inspect_Closet** · looking at something · v5
 
 - The last tenant left an eviction notice taped inside the door. Nice touch.
@@ -4009,6 +4044,11 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **Inspect_Scale** · looking at something · v5
 
 - Accurate to a tenth of a gram. Nadia's is probably accurate to a hundredth.
+
+**Inspect_Scale** · looking at something · v1  
+*Shows once for each player, the first time they step away from the scale.*
+
+- It says POCKET SCALE on the side. Nobody has ever pocketed one for a good reason.
 
 **Inspect_Ledger** · looking at something · v5
 

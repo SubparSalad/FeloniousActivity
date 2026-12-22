@@ -1106,6 +1106,113 @@ SIM_TEST("too little cash on rent day ends the run with an eviction, and nothing
 // ---------------------------------------------------------------------------
 // Time, randomness and speed
 
+SIM_TEST("a regular whose budget is exactly their usual bag still texts; a dollar less and they don't")
+{
+	for (const FCents Short : { FCents{ 0 }, Dollars(1.0) })
+	{
+		FSetup One = Setup();
+		One.Customers = { CustomerRow("Lenny") };
+		One.Customers[0].FirstDay = 1;
+		One.Customers[0].WeeklyBudget = BagPrice(One.Customers[0].PaysPerGram, UsualGrams(Customer("Lenny"))) - Short;
+		FEvents Events;
+		const FEconomy Economy = NewEconomy(One, RunStart(), 1, Events);
+		EXPECT_TRUE(Economy.Orders.size() == (Short == 0 ? 1u : 0u), Money(One.Customers[0].WeeklyBudget) + " to spend: got "
+			+ std::to_string(Economy.Orders.size()) + " orders on the first day");
+	}
+}
+
+SIM_TEST("open the door late and start to haggle, and they give you the whole door wait again to answer")
+{
+	const int Lenny = Customer("Lenny");
+	const FCustomer& Row = CustomerRow("Lenny");
+	const FMinute Wait = Setup().Rules.DoorWaitMinutes;
+	int Id = 0;
+	FEconomy Economy = WithCustomerAtDoor(Lenny, Row.HaggleLimitPerGram, 1, Id);
+	FEvents Events;
+	AdvanceTo(Economy, Setup(), Economy.Minute + Wait - 1, Events);
+	const FMinute Opened = Economy.Minute;
+	EXPECT_TRUE(OfferBag(Economy, Setup(), Id, Bag(UsualGrams(Lenny)), Events) == EOfferResult::Haggling, "they haggle at their limit");
+	Events.clear();
+	AdvanceTo(Economy, Setup(), Opened + Wait - 1, Events);
+	EXPECT_TRUE(FindOrder(Economy, Id) != nullptr && OfType(Events, EEventType::VisitorLeft).empty(), "still there a minute before the wait is up");
+	AdvanceTo(Economy, Setup(), Opened + Wait, Events);
+	EXPECT_TRUE(FindOrder(Economy, Id) == nullptr && OfType(Events, EEventType::VisitorLeft).size() == 1, "then they go");
+}
+
+SIM_TEST("the server refuses a door answer that doesn't fit the order: no sale, haggle or goodbye before they knock, and no haggle nobody started")
+{
+	const int Lenny = Customer("Lenny");
+	for (const EOrderStatus Status : { EOrderStatus::Planned, EOrderStatus::Texted, EOrderStatus::Accepted, EOrderStatus::AtDoor, EOrderStatus::Haggling })
+	{
+		int Id = 0;
+		FEconomy Economy = WithCustomerAtDoor(Lenny, CustomerRow("Lenny").PaysPerGram, 1, Id);
+		Economy.Orders[0].Status = Status;
+		const FCents Cash = Economy.Cash;
+		const std::string Where = "order status " + std::to_string(static_cast<int>(Status));
+		FEvents Events;
+		if (Status != EOrderStatus::Haggling)
+		{
+			for (const EHaggleAnswer Answer : { EHaggleAnswer::Hold, EHaggleAnswer::MeetInMiddle })
+			{
+				EXPECT_TRUE(AnswerHaggle(Economy, Setup(), Id, Answer, Events) == EOfferResult::NotAtDoor, "no haggle to answer, " + Where);
+			}
+		}
+		if (Status != EOrderStatus::AtDoor)
+		{
+			EXPECT_TRUE(OfferBag(Economy, Setup(), Id, Bag(UsualGrams(Lenny)), Events) == EOfferResult::NotAtDoor, "nobody to hand a bag to, " + Where);
+		}
+		const bool bThere = Status == EOrderStatus::AtDoor || Status == EOrderStatus::Haggling;
+		EXPECT_TRUE(Events.empty() && Economy.Cash == Cash && FindOrder(Economy, Id) != nullptr, "and nothing changed, " + Where);
+		EXPECT_TRUE(SendAway(Economy, Setup(), Id, Events) == bThere, "only someone at the door can be sent away, " + Where);
+		EXPECT_TRUE((FindOrder(Economy, Id) == nullptr) == bThere && Events.size() == (bThere ? 1u : 0u), "and only they leave, " + Where);
+	}
+}
+
+SIM_TEST("a regular still haggling at midnight doesn't get a second order for the new day")
+{
+	const int Lenny = Customer("Lenny");
+	int Id = 0;
+	FEconomy Economy = WithCustomerAtDoor(Lenny, CustomerRow("Lenny").HaggleLimitPerGram, 1, Id);
+	Economy.Minute = At(2, 23, 30);
+	Economy.Today.Day = 2;
+	Economy.Orders[0].LeaveMinute = At(3, 0, 30);
+	Economy.Customers[static_cast<size_t>(Lenny)].Urge = 2.0; // wants another bag already
+	FEvents Events;
+	EXPECT_TRUE(OfferBag(Economy, Setup(), Id, Bag(UsualGrams(Lenny)), Events) == EOfferResult::Haggling, "haggling late at night");
+	AdvanceTo(Economy, Setup(), At(3, 0, 1), Events);
+	const auto Orders = std::count_if(Economy.Orders.begin(), Economy.Orders.end(), [Lenny](const FOrder& Order) { return Order.Customer == Lenny; });
+	EXPECT_TRUE(Orders == 1 && FindOrder(Economy, Id) != nullptr, "one order, the one at the door: got " + std::to_string(Orders));
+}
+
+SIM_TEST("days of grace on the rent: it can go unpaid that many nights, paying in time starts the count again, and one night too many is an eviction")
+{
+	FSetup Kind = Setup();
+	Kind.Rules.StartingCash = 0;
+	Kind.Rules.EvictionDaysLate = 2;
+	Kind.Customers.clear();
+	EXPECT_TRUE(Kind.Bills.size() == 1, "version one has one bill");
+	const FBill Rent = Kind.Bills[0];
+	FEvents Events;
+	FEconomy Economy = NewEconomy(Kind, RunStart(), 1, Events);
+	AdvanceTo(Economy, Kind, At(Rent.FirstDueDay + 2, 12), Events);
+	EXPECT_TRUE(!Economy.bEvicted && Economy.Bills[0].DaysLate == 2, "two nights late is forgiven");
+	Economy.Cash = Rent.Amount;
+	AdvanceTo(Economy, Kind, At(Rent.FirstDueDay + 3, 12), Events);
+	EXPECT_TRUE(Economy.Cash == 0 && Economy.Bills[0].DaysLate == 0, "paid on the third night, and the count starts again");
+	const int NextDue = Rent.FirstDueDay + Rent.IntervalDays;
+	EXPECT_TRUE(Economy.Bills[0].NextDueDay == NextDue, "the next rent comes on its usual day");
+	AdvanceTo(Economy, Kind, At(NextDue + 2, 12), Events);
+	EXPECT_TRUE(!Economy.bEvicted, "two nights late again");
+	FOrder Open;
+	Open.Id = Economy.NextOrderId++;
+	Open.Status = EOrderStatus::Accepted;
+	Open.VisitMinute = At(NextDue + 4, 18);
+	Economy.Orders.push_back(Open);
+	AdvanceTo(Economy, Kind, At(NextDue + 3, 0), Events);
+	EXPECT_TRUE(Economy.bEvicted && OfType(Events, EEventType::Evicted).size() == 1, "the third is one too many");
+	EXPECT_TRUE(Economy.Orders.empty(), "and nobody is coming any more");
+}
+
 SIM_TEST("a night's sleep in one jump gives exactly what the clock gives ticking every minute")
 {
 	for (std::uint64_t Seed : { 1ull, 2ull, 99ull })
