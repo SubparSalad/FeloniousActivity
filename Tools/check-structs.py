@@ -3,18 +3,19 @@
 
 Unreal matches a CSV's columns to the properties of its row struct by name. If the
 two drift apart, nobody notices until the table is imported, which can be weeks
-after the change. Tools/check-data.py checks a table against its own list of
-columns. This check reads the C++ instead: the plugin's headers, and the structs in
-Data/row-structs.md that are waiting to be pasted in.
+after the change. Tools/check-data.py holds the one list of every table's columns
+(TABLES) and checks every cell against it. This check compares that list with the
+C++: the plugin's headers, and the structs in Data/row-structs.md that are waiting
+to be pasted in. A cell that fits TABLES then fits the struct too.
 
 What it checks:
   1. Every row struct says which table it reads ("One row of DT_Customers"), and
-     that table exists.
+     that table is in TABLES.
   2. The table's columns and the struct's properties have the same names, capitals
      included, with none missing on either side.
-  3. Every cell fits its property: a whole number for int32, a number for float,
-     True or False for bool, one of the enum's words, an asset path, and inside
-     ClampMin and ClampMax.
+  3. Every value the column allows fits its property: whole numbers for int32,
+     numbers inside ClampMin and ClampMax, only words the enum has, names for
+     FName, and asset paths.
   4. Every number, switch and enum property has a starting value. Unreal's editor
      logs an error on startup for one that doesn't.
   5. No two structs or enums share a name, which stops the build. This can't see
@@ -27,8 +28,8 @@ Tools/check-repo.sh runs it too, so GitHub checks every push.
 Only the Python standard library is used.
 """
 
-import csv
 import difflib
+import importlib
 import re
 import sys
 from pathlib import Path
@@ -49,9 +50,15 @@ PROPERTY = re.compile(r"UPROPERTY\((?P<specifiers>(?:[^()]|\([^()]*\))*)\)\s*(?P
                       r"\s*(?P<start>=[^;]+|\{[^;]*\})?;")
 TABLE_NAME = re.compile(r"\brow of (DT_\w+)")
 CLAMP = re.compile(r'(ClampM(?:in|ax))\s*=\s*"?(-?[\d.]+)"?')
-WHOLE = re.compile(r"^-?\d+$")
-NUMBER = re.compile(r"^-?\d+(\.\d+)?$")
-ASSET_PATH = re.compile(r"^/Game/(?:\w+/)+\w+\.\w+$")
+
+# The C++ types a column of each kind can go into (TABLES in Tools/check-data.py explains the kinds).
+FITS = {"int": ("int32", "float"), "num": ("float",), "bool": ("bool",), "enum": ("E", "FName"), "row": ("FName",), "name": ("FName",),
+        "event": ("FName",), "asset": ("TSoftObjectPtr<",), "text": ("FText", "FString", "FName")}
+MEANING = {"int": "a whole number", "num": "a number", "bool": "True or False", "enum": "one of a list of words", "row": "the name of a row",
+           "name": "a name", "event": "an event name", "asset": "an asset path", "text": "text"}
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+SCHEMA = {Path(path).stem: (path, columns) for path, columns in importlib.import_module("check-data").TABLES.items()}
 
 problems = []
 
@@ -86,62 +93,52 @@ def add(found, name, where, *rest):
     found[name] = (where, *rest)
 
 
-def misfit(value, kind, limits, enums):
-    """What's wrong with a cell for a property of this type, or None."""
-    if kind in ("int32", "float"):
-        if not (WHOLE if kind == "int32" else NUMBER).match(value):
-            return "should be a whole number, because the property is an int32" if kind == "int32" else "should be a number"
-        if not limits.get("ClampMin", float("-inf")) <= float(value) <= limits.get("ClampMax", float("inf")):
-            return f"is outside the property's limits ({', '.join(f'{k} {v:g}' for k, v in limits.items())})"
-    elif kind == "bool":
-        if value not in ("True", "False"):
-            return "should be True or False"
-    elif kind.startswith("E"):
-        if value not in enums[kind][1]:
-            return f"isn't one of {kind}'s words: {', '.join(enums[kind][1])}"
-    elif kind == "FName":
-        if not value or value != value.strip():
-            return "should be a name, or None"
-    elif kind.startswith("TSoftObjectPtr<"):
-        if value != "None" and not ASSET_PATH.match(value):
-            return "should be an asset path such as /Game/FeloniousActivity/Audio/SW_Name.SW_Name, or None"
+def misfit(kind, holds, limits, enums):
+    """Why a column of this kind doesn't fit a property that holds this C++ type, or None."""
+    tag = kind[0]
+    if tag == "maybe":
+        return "can be empty, and Unreal reads an empty cell as text only" if holds not in ("FText", "FString") else None
+    if not holds.startswith(FITS[tag]):
+        return f"is {MEANING[tag]}, and the property is {'an' if holds[0] in 'Ei' else 'a'} {holds}"
+    if tag in ("int", "num"):
+        lowest, highest = kind[1:]
+        if lowest < limits.get("ClampMin", lowest) or highest > limits.get("ClampMax", highest):
+            return f"goes from {lowest} to {highest}, and the property has {' and '.join(f'{name} {limit:g}' for name, limit in limits.items())}"
+    if tag == "enum" and holds.startswith("E"):
+        unknown = [word for word in kind[1] if word not in enums[holds][1]]
+        if unknown:
+            return f"can be {', '.join(unknown)}, and {holds} has no such word: it has {', '.join(enums[holds][1])}"
     return None
 
 
-def check_table(name, struct, path, enums):
-    """Compares one table with its struct. Returns how many cells it read."""
+def check_table(name, struct, schema, enums):
+    """Compares one table's columns in TABLES with its struct. Returns how many it compared."""
     where, _, properties = struct
-    with path.open(encoding="utf-8-sig", newline="") as f:
-        header, *rows = csv.reader(f)
-    table, columns = path.relative_to(ROOT).as_posix(), header[1:]
+    path, columns = schema
+    table = f"Data/{path}"
     for column in columns:
         if column not in properties:
             near = difflib.get_close_matches(column, properties, 1)
             problems.append(f"{table}: the column {column} isn't in {name} ({where})."
                             + (f" Did you mean {near[0]}?" if near else " Add it to the struct."))
-    cells = 0
+    compared = 0
     for prop, match in properties.items():
-        kind = match["type"]
-        if kind.startswith("E") and kind not in enums:
-            problems.append(f"{where}, {name}.{prop}: the enum {kind} isn't defined in the plugin or in Data/row-structs.md.")
+        holds = match["type"]
+        if holds.startswith("E") and holds not in enums:
+            problems.append(f"{where}, {name}.{prop}: the enum {holds} isn't defined in the plugin or in Data/row-structs.md.")
             continue
-        if kind not in ("int32", "float", "bool", "FName", "FText", "FString") and not kind.startswith(("E", "TSoftObjectPtr<")):
-            problems.append(f"{where}, {name}.{prop}: this check doesn't know the type {kind} yet. Add it to misfit().")
-            continue
-        if not match["start"] and (kind in ("int32", "float", "bool") or kind.startswith("E")):
+        if not match["start"] and (holds in ("int32", "float", "bool") or holds.startswith("E")):
             problems.append(f"{where}, {name}.{prop}: needs a starting value, such as = 0.")
         if prop not in columns:
-            problems.append(f"{table}: has no column {prop}, which {name} expects ({where}).")
+            if not any(column.lower() == prop.lower() for column in columns):     # that one is said above
+                problems.append(f"{table}: has no column {prop}, which {name} expects ({where}).")
             continue
-        limits = {key: float(value) for key, value in CLAMP.findall(match["specifiers"])}
-        index = header.index(prop)
-        for row in rows:
-            cells += 1
-            value = row[index] if index < len(row) else ""
-            wrong = misfit(value, kind, limits, enums)
-            if wrong:
-                problems.append(f"{table}, row {row[0]}, {prop}: '{value}' {wrong}.")
-    return cells
+        compared += 1
+        wrong = misfit(columns[prop], holds, {key: float(value) for key, value in CLAMP.findall(match["specifiers"])}, enums)
+        if wrong:
+            problems.append(f"{table}, column {prop}: in TABLES (Tools/check-data.py) it {wrong}. "
+                            f"Make it match {name}.{prop} in {where}.")
+    return compared
 
 
 def check_guides(by_table, tables):
@@ -170,18 +167,18 @@ def main():
     tables = {path.stem: path for path in sorted(DATA.rglob("*.csv"))}
     if len(structs) < 10:
         problems.append(f"Only {len(structs)} row structs were found, so this check isn't seeing the C++ files.")
-    by_table, cells = {}, 0
+    by_table, compared = {}, 0
     for name, struct in structs.items():
         where, table, _ = struct
         if not table:
             problems.append(f"{where}, {name}: its comment should name its table, such as \"One row of DT_Customers\".")
-        elif table not in tables:
-            problems.append(f"{where}, {name}: reads {table}, but there is no {table}.csv under Data/.")
+        elif table not in SCHEMA:
+            problems.append(f"{where}, {name}: reads {table}, which is not in TABLES in Tools/check-data.py.")
         elif table in by_table:
             problems.append(f"{where}, {name}: {by_table[table]} already reads {table}.")
         else:
             by_table[table] = name
-            cells += check_table(name, struct, tables[table], enums)
+            compared += check_table(name, struct, SCHEMA[table], enums)
     check_guides(by_table, tables)
 
     if problems:
@@ -189,7 +186,7 @@ def main():
             print(f"  ✗ {line}")
         print(f"\nFound {len(problems)} place(s) where a data table and its C++ row struct don't fit.")
         return 1
-    print(f"  ✓ Row structs: {len(by_table)} tables and {cells:,} cells fit the C++ that reads them. "
+    print(f"  ✓ Row structs: {len(by_table)} tables and their {compared:,} columns fit the C++ that reads them. "
           f"{len(tables) - len(by_table)} tables have no row struct yet.")
     return 0
 
