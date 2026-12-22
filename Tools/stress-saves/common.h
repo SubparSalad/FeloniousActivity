@@ -4,6 +4,7 @@
 #include "CraftData.h"
 #include "EconomyData.h"
 #include "GearData.h"
+#include "GrowRoomData.h"
 #include "HeatData.h"
 #include "PlantData.h"
 #include "SaveTestStorage.h"
@@ -13,10 +14,12 @@
 #include "Economy/EconomyModel.h"
 #include "Economy/RegularsModel.h"
 #include "Gear/GearModel.h"
+#include "Growing/GrowProblems.h"
 #include "Growing/PlantModel.h"
 #include "Heat/HeatModel.h"
 #include "Progression/SkillModel.h"
 #include "Saving/EconomySaveSections.h"
+#include "Saving/GrowRoomSaveSections.h"
 #include "Saving/HeatSaveSections.h"
 #include "Saving/PlayerSaveSections.h"
 #include "Saving/ProductSaveSections.h"
@@ -34,6 +37,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <fstream>
+#include <iterator>
 #include <map>
 #include <random>
 #include <set>
@@ -56,6 +60,9 @@ namespace Stress
 	struct FTables
 	{
 		SimTest::FPlantData Plants = SimTest::LoadPlantData(Root() + "/Data/Growing");
+		SimTest::FGrowRoomData Rooms = SimTest::LoadGrowRoomData(Root() + "/Data/Growing");
+		PlantSim::FRoomRules RoomRules = PlantSim::PlayedRoomRules(Rooms.Room("Demo"), 4);
+		PlantSim::FProblemRules GrowProblems = PlantSim::PlayedProblems(Rooms.Troubles, 4);
 		SimTest::FEconomyData VersionOne = SimTest::LoadEconomyData(Root() + "/Data", "VersionOne");
 		SimTest::FEconomyData Remembering = SimTest::LoadEconomyData(Root() + "/Data", "VersionOne", 3);
 		SimTest::FCraftData Craft = SimTest::LoadCraftData(Root() + "/Data");
@@ -70,7 +77,7 @@ namespace Stress
 
 		FTables()
 		{
-			for (const auto* List : { &Plants.Problems, &VersionOne.Problems, &Remembering.Problems, &Craft.Problems, &Heat.Problems, &Skills.Problems, &Gear.Problems })
+			for (const auto* List : { &Plants.Problems, &Rooms.Problems, &VersionOne.Problems, &Remembering.Problems, &Craft.Problems, &Heat.Problems, &Skills.Problems, &Gear.Problems })
 			{
 				for (const std::string& Problem : *List)
 				{
@@ -222,6 +229,7 @@ namespace Stress
 			for (const EconomySim::FPackageSize& Size : Tables().Remembering.Setup.PackageSizes) { Out.push_back(Size.Name); }
 			for (const char* Name : HeatSim::EventNames) { Out.push_back(Name); }
 			for (const std::string& Name : Tables().Heat.LevelNames) { Out.push_back(Name); }
+			for (int Index = 0; Index < PlantSim::ProblemCount; ++Index) { Out.push_back(PlantSim::ProblemName(static_cast<PlantSim::EProblem>(Index))); }
 			for (const char* Name : SkillSim::SkillNames) { Out.push_back(Name); }
 			for (const SkillSim::FSource& Source : Tables().Skills.Data.Sources) { Out.push_back(Source.Name); }
 			for (int Event = 0; Event < EconomySim::TrustEventCount; ++Event) { Out.push_back(EconomySim::TrustEventName(static_cast<EconomySim::ETrustEvent>(Event))); }

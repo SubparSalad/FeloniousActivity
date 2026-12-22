@@ -61,7 +61,10 @@ MODELS = {
                             "RulesNumberColumns": "DT_CraftRules", "SkillCurveColumns": "DT_SkillRules"},
     "SkillModelColumns.h": {"RulesNumberColumns": "DT_SkillRules"},
     "StashModelColumns.h": {"RulesNumberColumns": "DT_StashRules", "SpotNumberColumns": "DT_Equipment"},
+    "CashBricksColumns.h": {"RulesNumberColumns": "DT_CashRules"},
     "GearModelColumns.h": {"WearNumberColumns": "DT_GearWear"},
+    "GrowRoomColumns.h": {"RoomNumberColumns": "DT_GrowRoomRules", "ProblemNumberColumns": "DT_GrowProblems",
+                          "RemedyNumberColumns": "DT_GrowRemedies"},
 }
 NUMBER_LIST = re.compile(r"TNumberColumn<\w+>\s+(\w+)\[\]\s*=\s*\{(.*?)\n\s*\};", re.S)
 NUMBER_LIMITS = re.compile(r'\{\s*"(\w+)",\s*&\w+::\w+,\s*(-?[\d.]+)f?,\s*(-?[\d.]+)f?\s*\}')

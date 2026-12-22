@@ -21,6 +21,7 @@
 #include "GearData.h"
 #include "HeatData.h"
 #include "PlantData.h"
+#include "RecipeLearningData.h"
 #include "SessionReplay.h"
 #include "SkillData.h"
 #include "TestFramework.h"
@@ -82,6 +83,13 @@ namespace
 	const SimTest::FCraftData& Crafts()
 	{
 		static const SimTest::FCraftData Loaded = SimTest::LoadCraftData(Root() + "/Data");
+		return Loaded;
+	}
+
+	// How recipes are learned in version one: both are known from the start.
+	const CraftSim::FLessons& VersionOneLessons()
+	{
+		static const CraftSim::FLessons Loaded = SimTest::LoadLearningData(Root() + "/Data").In(1);
 		return Loaded;
 	}
 
@@ -1213,6 +1221,7 @@ namespace
 		{
 			FTray& Tray = Trays[static_cast<size_t>(Job.Tray)];
 			CraftSim::FCraftContext Context;
+			Context.bKnowsRecipe = CraftSim::Knows({}, VersionOneLessons(), "Bag_Zip"); // nobody has taught them anything
 			Context.bAtStation = true; // the table
 			Context.bHasTool = true;   // the pocket scale
 			Context.InputsOnHand[0] = TrayGrams(Tray);

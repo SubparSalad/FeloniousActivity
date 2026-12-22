@@ -15,6 +15,7 @@ static_assert(static_cast<uint8>(EEconomyEventType::DayEnded) == static_cast<uin
 static_assert(static_cast<uint8>(EEconomyEventType::WaitingAtDoor) == static_cast<uint8>(EconomySim::EEventType::WaitingAtDoor), "EEconomyEventType must match EconomySim::EEventType");
 static_assert(static_cast<uint8>(EEconomyEventType::Remembered) == static_cast<uint8>(EconomySim::EEventType::Remembered), "EEconomyEventType must match EconomySim::EEventType");
 static_assert(static_cast<uint8>(EEconomyEventType::StoppedTexting) == static_cast<uint8>(EconomySim::EEventType::StoppedTexting), "EEconomyEventType must match EconomySim::EEventType");
+static_assert(static_cast<uint8>(EEconomyEventType::GotSick) == static_cast<uint8>(EconomySim::EEventType::GotSick), "EEconomyEventType must match EconomySim::EEventType");
 static_assert(static_cast<uint8>(EEconomyTrustLevel::Wary) == static_cast<uint8>(EconomySim::ETrustLevel::Wary), "EEconomyTrustLevel must match EconomySim::ETrustLevel");
 static_assert(static_cast<uint8>(EEconomyTrustLevel::Loyal) == static_cast<uint8>(EconomySim::ETrustLevel::Loyal), "EEconomyTrustLevel must match EconomySim::ETrustLevel");
 static_assert(static_cast<uint8>(EEconomyOfferResult::NotAtDoor) == static_cast<uint8>(EconomySim::EOfferResult::NotAtDoor), "EEconomyOfferResult must match EconomySim::EOfferResult");
@@ -148,6 +149,7 @@ namespace EconomyRows
 			Customer.StartingTrust = Row.StartingTrust;
 			Customer.ReferralChancePerWeek = Row.ReferralChancePerWeek;
 			Customer.AsksForCreditChance = Row.AsksForCreditChance;
+			Customer.bUndercover = Row.bIsUndercover;
 			OutSetup.Customers.push_back(Customer);
 		}
 		// Who sends whom, once every customer of this version is known.
@@ -233,6 +235,9 @@ namespace EconomyRows
 			Out.CreditFromTrust = TrustRules->CreditFromTrust;
 			Out.WaryBelowStart = TrustRules->WaryBelowStart;
 			Out.LoyalAboveStart = TrustRules->LoyalAboveStart;
+			Out.SickBelowSafety = TrustRules->SickBelowSafety;
+			Out.SickAfterHours = TrustRules->SickAfterHours;
+			Out.SickDays = TrustRules->SickDays;
 
 			for (const TPair<FName, const FTrustEventRow*>& Pair : RowsInVersion<FTrustEventRow>(TrustEvents, RowsVersion))
 			{
@@ -288,6 +293,7 @@ namespace EconomyRows
 		case ELine::Tip:           return TEXT("Tip");
 		case ELine::StopsTexting:  return TEXT("StopsTexting");
 		case ELine::NoAnswer:      return TEXT("NoAnswer");
+		case ELine::BadBatch:      return TEXT("BadBatch");
 		case ELine::None:
 		default:                  return NAME_None;
 		}

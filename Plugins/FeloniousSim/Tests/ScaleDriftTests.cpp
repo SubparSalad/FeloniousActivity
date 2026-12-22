@@ -10,6 +10,7 @@
 #include "EconomyData.h"
 #include "GearData.h"
 #include "PlantData.h"
+#include "RecipeLearningData.h"
 #include "TestFramework.h"
 
 #include "Crafting/CraftModel.h"
@@ -498,7 +499,8 @@ SIM_TEST("scales: calibrating is one step with the weight on a clear pan, it use
 		CraftSim::FCraftContext AtTheTable;
 		AtTheTable.bAtStation = AtTheTable.bHasTool = true;
 		AtTheTable.InputsOnHand[0] = 1.f;
-		EXPECT_TRUE(CraftSim::CheckCanCraft(Row.Recipe, AtTheTable) == CraftSim::ECraftCheck::Ok, Name + " needs no order to start");
+		AtTheTable.bKnowsRecipe = CraftSim::Knows({}, SimTest::LoadLearningData(DataFolder()).In(FirstVersion), Name.c_str());
+		EXPECT_TRUE(CraftSim::CheckCanCraft(Row.Recipe, AtTheTable) == CraftSim::ECraftCheck::Ok, Name + " needs no order and no lesson to start");
 		AtTheTable.bHasTool = false;
 		EXPECT_TRUE(CraftSim::CheckCanCraft(Row.Recipe, AtTheTable) == CraftSim::ECraftCheck::NoTool, Name + " can't be done without the weight");
 

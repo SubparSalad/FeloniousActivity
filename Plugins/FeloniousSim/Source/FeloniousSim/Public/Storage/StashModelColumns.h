@@ -54,6 +54,8 @@ namespace StashSim
 		Require(Data.Spot.SizeLiters > 0.f, "SizeLiters", "must be above 0, or it holds nothing");
 		Require(Data.Spot.BestConcealment > 0.f && Data.Spot.BestConcealment < 100.f, "EffectAmount",
 			"must be above 0 and below 100: a hiding spot hides something, and nothing is hidden for certain");
+		Require(Data.Bricks.Rules.BrickLitersPer1000USD < Data.Rules.LitersPer1000USD, "BrickLitersPer1000USD",
+			"must be below LitersPer1000USD, or banding cash saves no room");
 		return Problems;
 	}
 }

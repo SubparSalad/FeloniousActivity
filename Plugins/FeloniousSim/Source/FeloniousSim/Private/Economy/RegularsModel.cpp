@@ -407,6 +407,12 @@ namespace EconomySim
 		{
 			Problems.push_back(Where + "TipChanceAtFullTrust is a chance, from 0 to 1");
 		}
+		if (!(Rules.SickBelowSafety >= 0.f && Rules.SickBelowSafety <= 100.f))
+		{
+			Problems.push_back(Where + "SickBelowSafety is a Safety score, from 0 to 100 (0: nobody gets sick)");
+		}
+		AtLeast("SickAfterHours", Rules.SickAfterHours, 0);
+		AtLeast("SickDays", Rules.SickDays, 0);
 		if (!(Rules.ReferralTrustShare >= 0.f && Rules.ReferralTrustShare <= 1.f))
 		{
 			Problems.push_back(Where + "ReferralTrustShare is a share, from 0 to 1");
@@ -476,7 +482,7 @@ namespace EconomySim
 				return true;
 			}
 			const FRegular& Regular = RegularOf(Economy, Customer);
-			if (!Regular.bIntroduced || Day < Regular.IntroducedDay)
+			if (!Regular.bIntroduced || Day < Regular.IntroducedDay || Day < Regular.WellDay)
 			{
 				return false;
 			}
@@ -695,6 +701,12 @@ namespace EconomySim
 			Regular.LastGrade = Order.Bag.Grade;
 			Regular.LastPaidPerGram = PaidPerGram;
 
+			// A bag that isn't safe, if they're going to use it. A second one doesn't start the wait again.
+			if (Order.Bag.Safety < Rules.SickBelowSafety && !Row.bUndercover && Regular.SickMinute <= 0)
+			{
+				Regular.SickMinute = Economy.Minute + std::max(1, Rules.SickAfterHours) * MinutesPerHour;
+			}
+
 			if (Order.bOnCredit)
 			{
 				Record(Economy, Setup, Customer, ETrustEvent::GaveCredit, static_cast<float>(Price), OutEvents);
@@ -763,6 +775,65 @@ namespace EconomySim
 				{
 					Introduce(Economy, Setup, Customer, Friend, Order.Id, ELine::Referral, OutEvents);
 				}
+			}
+		}
+
+		FMinute NextSickMinute(const FEconomy& Economy, FMinute Otherwise)
+		{
+			FMinute Next = Otherwise;
+			for (const FRegular& Regular : Economy.Regulars)
+			{
+				if (Regular.SickMinute > Economy.Minute)
+				{
+					Next = std::min(Next, Regular.SickMinute);
+				}
+			}
+			return Next;
+		}
+
+		void GetSick(FEconomy& Economy, const FSetup& Setup, FEvents& OutEvents)
+		{
+			if (!Setup.Trust.bEnabled)
+			{
+				return;
+			}
+			for (int Index = 0; Index < static_cast<int>(Setup.Customers.size()); ++Index)
+			{
+				FRegular& Regular = RegularOf(Economy, Index);
+				if (Regular.SickMinute <= 0 || Regular.SickMinute > Economy.Minute)
+				{
+					continue;
+				}
+				const auto Order = std::find_if(Economy.Orders.begin(), Economy.Orders.end(),
+					[Index](const FOrder& Open) { return Open.Customer == Index; });
+				const bool bHasOrder = Order != Economy.Orders.end();
+				if (bHasOrder && (Order->Status == EOrderStatus::AtDoor || Order->Status == EOrderStatus::Haggling))
+				{
+					continue;
+				}
+
+				FEvent Event;
+				Event.Type = EEventType::GotSick;
+				Event.Minute = Economy.Minute;
+				Event.Customer = Index;
+				Event.Line = ELine::BadBatch;
+				StampLevel(Economy, Setup, Event);
+				if (bHasOrder)
+				{
+					if (Order->Status != EOrderStatus::Planned) // you never heard of a planned one
+					{
+						Event.OrderId = Order->Id;
+						Event.Package = Order->Package;
+						Event.VisitMinute = Order->VisitMinute;
+					}
+					Economy.Orders.erase(Order);
+				}
+				OutEvents.push_back(Event);
+
+				Regular.SickMinute = 0;
+				Regular.WellDay = DayOf(Economy.Minute) + std::max(0, Setup.Trust.Rules.SickDays);
+				Economy.Today.CustomersSick += 1;
+				Record(Economy, Setup, Index, ETrustEvent::SoldBadBatch, 0.f, OutEvents);
 			}
 		}
 

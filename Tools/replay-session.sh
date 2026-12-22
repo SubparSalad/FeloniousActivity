@@ -95,9 +95,9 @@ INCLUDES=(-I "$SIM/Source/FeloniousSim/Public" -I "$SIM/Tests")
 echo "Building the replay..." >&2
 OBJECTS=()
 PIDS=()
-for Model in Growing/PlantModel Crafting/CraftModel Economy/EconomyModel Economy/RegularsModel Heat/HeatModel \
+for Model in Growing/PlantModel Growing/GrowRoom Growing/GrowProblems Crafting/CraftModel Crafting/RecipeLearning Economy/EconomyModel Economy/RegularsModel Heat/HeatModel \
   Progression/SkillModel Progression/SkillHooks Progression/Carryover Gear/GearModel \
-  Saving/SaveFields Saving/SaveStore Saving/SaveSections Saving/EconomySaveSections Saving/ProductSaveSections Saving/RegularsSave Saving/PlayerSaveSections Playtest/SessionLog; do
+  Saving/SaveFields Saving/SaveStore Saving/SaveSections Saving/EconomySaveSections Saving/ProductSaveSections Saving/GrowRoomSaveSections Saving/RegularsSave Saving/PlayerSaveSections Playtest/SessionLog; do
   "$CXX" "${MODEL_FLAGS[@]}" "${INCLUDES[@]}" -c "$SIM/Source/FeloniousSim/Private/$Model.cpp" -o "$BUILD_DIR/$(basename "$Model").o" &
   PIDS+=($!)
   OBJECTS+=("$BUILD_DIR/$(basename "$Model").o")
@@ -124,6 +124,12 @@ if [[ -n "$TABLES" ]]; then
   if ! git -C "$REPO_ROOT" archive "$TABLES" Data | tar -x -C "$DATA_ROOT"; then
     echo "Can't read the data tables of commit $TABLES" >&2
     exit 2
+  fi
+  # Tables from before recipes had to be learned: play them with today's list, where
+  # trimming and bagging are known from the start, or nobody could bag anything.
+  LEARNING="Data/Crafting/DT_RecipeLearning.csv"
+  if [[ -d "$DATA_ROOT/Data/Crafting" && ! -e "$DATA_ROOT/$LEARNING" ]]; then
+    cp "$REPO_ROOT/$LEARNING" "$DATA_ROOT/$LEARNING"
   fi
   page_parts "$DATA_ROOT"
 fi

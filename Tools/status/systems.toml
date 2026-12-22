@@ -80,7 +80,7 @@ version = 1
 design = ["Plugins/FeloniousSim/README.md#how-crafting-works-in-short", "private:crafting"]
 numbers = ["Data/Crafting"]
 code = ["Crafting"]
-tests = ["CraftModelTests.cpp"]
+tests = ["CraftModelTests.cpp", "CraftTrailTests.cpp"]
 art = ["SourceArt/Products"]
 unreal = ["BP_TrimTray", "BP_Scale", "BP_Baggie"]
 weeks = "Build weeks 10 to 12"
@@ -378,6 +378,16 @@ design = ["docs/mechanics/06-making-change.md"]
 coming = ["numbers", "code"]
 
 [[system]]
+name = "Cash in bricks"
+about = "Band the cash you're saving with a rubber band: it takes less room and is counted at a glance, until you open it to pay."
+stage = "3"
+version = 3
+design = ["Plugins/FeloniousSim/README.md#how-cash-bricks-work-in-short", "private:crafting"]
+numbers = ["Data/Economy/DT_CashRules.csv"]
+code = ["Economy"]
+tests = ["CashBricksTests.cpp"]
+
+[[system]]
 name = "Skills that grow by doing"
 about = "Eleven skills that tell you more instead of making you stronger."
 stage = "3"
@@ -398,12 +408,33 @@ code = ["Growing"]
 tests = ["StrainGeneticsTests.cpp", "DemoPlaythroughTests.cpp"]
 
 [[system]]
-name = "Pests, mold and exact buds"
-about = "A second, more careful grow: things that go wrong in it, and buds of real sizes to fit a bag."
+name = "Pests, mold and a bad batch"
+about = "The closet gets hot, damp or still, and something moves in. See it in time, or sell buds that make people sick."
 stage = "3"
 version = 4
-design = ["docs/mechanics/01-bud-by-bud.md", "private:growing"]
+design = ["docs/proposals/grow-problems.md", "Plugins/FeloniousSim/README.md#what-goes-wrong-with-a-grow-in-short-demo-version-4", "private:growing"]
+numbers = ["Data/Growing/DT_GrowRoomRules.csv", "Data/Growing/DT_GrowProblems.csv", "Data/Growing/DT_GrowRemedies.csv"]
+code = ["Growing"]
+tests = ["GrowRoomTests.cpp", "GrowRoomSaveTests.cpp"]
+
+[[system]]
+name = "Exact buds"
+about = "Buds of real sizes, picked one by one to fit a bag."
+stage = "3"
+version = 4
+design = ["docs/mechanics/01-bud-by-bud.md"]
 coming = ["numbers", "code"]
+
+[[system]]
+name = "Learning recipes from the room and from people"
+about = "Lift the creaky board and you know how to build a stash. The Plumber shows you the bags that keep the smell in."
+stage = "2"
+version = 2
+design = ["Plugins/FeloniousSim/README.md#how-recipes-are-learned-in-short", "private:crafting"]
+numbers = ["Data/Crafting/DT_RecipeLearning.csv"]
+code = ["Crafting"]
+tests = ["RecipeLearningTests.cpp"]
+content = ["Data/Story/DT_StoryScenes.csv"]
 
 [[system]]
 name = "Gear that breaks and home repairs"

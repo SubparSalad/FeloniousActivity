@@ -8,6 +8,7 @@
 
 #include "SaveLimits.h"
 #include "Saving/EconomySaveSections.h"
+#include "Saving/GrowRoomSaveSections.h"
 #include "Saving/HeatSaveSections.h"
 #include "Saving/PlayerSaveSections.h"
 #include "Saving/ProductSaveSections.h"
@@ -21,7 +22,7 @@ namespace SaveSim
 	// Add it to WritePlantModel and ReadPlantModel (or the batch pair) below with a new
 	// field number, then update the size here. That keeps every field in the save.
 	static_assert(sizeof(PlantSim::FPlant) == 188, "PlantSim::FPlant changed: save its new field in SaveSections.cpp, then update this size.");
-	static_assert(sizeof(PlantSim::FBatch) == 60, "PlantSim::FBatch changed: save its new field in SaveSections.cpp, then update this size.");
+	static_assert(sizeof(PlantSim::FBatch) == 64, "PlantSim::FBatch changed: save its new field in SaveSections.cpp, then update this size.");
 
 	namespace
 	{
@@ -47,6 +48,7 @@ namespace SaveSim
 			constexpr std::uint16_t LampBurnDistanceCm = 7;
 			constexpr std::uint16_t LampHeightAboveSoilCm = 8;
 			constexpr std::uint16_t LampOn = 9;
+			constexpr std::uint16_t Troubles = 10; // from demo version 4; left out while nothing can be wrong with a plant
 		}
 
 		// Inside the plant model object.
@@ -103,6 +105,7 @@ namespace SaveSim
 			constexpr std::uint16_t AromaKeep = 13;
 			constexpr std::uint16_t MoldDays = 14;
 			constexpr std::uint16_t CureHours = 15;
+			constexpr std::uint16_t Taint = 16; // from demo version 4; a save without it reads as 0
 		}
 
 		// Reads floats and remembers whether any of them was not a real number of a
@@ -310,6 +313,12 @@ namespace SaveSim
 			FFieldWriter Model;
 			WritePlantModel(Model, Pot.Plant);
 			Out.WriteObject(PlantField::Model, Model);
+			if (HasTroubles(Pot.Troubles))
+			{
+				FFieldWriter Troubles;
+				WriteTroublesModel(Troubles, Pot.Troubles);
+				Out.WriteObject(PlantField::Troubles, Troubles);
+			}
 		}
 		Out.WriteFloat(PlantField::LampLightOutput, Pot.LampLightOutput);
 		Out.WriteFloat(PlantField::LampBestDistanceCm, Pot.LampBestDistanceCm);
@@ -344,6 +353,11 @@ namespace SaveSim
 				return false;
 			}
 			if (!ReadPlantModel(Model, Pot.Plant, OutProblem))
+			{
+				return false;
+			}
+			FFieldReader Troubles;
+			if (In.ReadObject(PlantField::Troubles, Troubles) && !ReadTroublesModel(Troubles, Pot.Troubles, OutProblem))
 			{
 				return false;
 			}
@@ -385,6 +399,7 @@ namespace SaveSim
 		Out.WriteFloat(AromaKeep, Batch.AromaKeep);
 		Out.WriteFloat(MoldDays, Batch.MoldDays);
 		Out.WriteFloat(CureHours, Batch.CureHours);
+		Out.WriteFloat(Taint, Batch.Taint);
 	}
 
 	bool ReadBatchModel(const FFieldReader& In, PlantSim::FBatch& Out, std::string& OutProblem)
@@ -420,6 +435,7 @@ namespace SaveSim
 		Float(AromaKeep, Batch.AromaKeep);
 		Float(MoldDays, Batch.MoldDays);
 		Float(CureHours, Batch.CureHours);
+		Float(Taint, Batch.Taint);
 		if (!Float.bAllGood)
 		{
 			OutProblem = "The harvested batch in the save is damaged.";
@@ -491,6 +507,8 @@ namespace SaveSim
 			return PlantVersion;
 		case Section::Batch:
 			return BatchVersion;
+		case Section::GrowRoom:
+			return GrowRoomVersion;
 		case Section::Product:
 			return ProductVersion;
 		case Section::Supplies:

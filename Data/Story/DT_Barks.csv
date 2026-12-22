@@ -545,6 +545,7 @@ Deputy_CallAbout_UndercoverSale_01,Deputy,CallAbout_UndercoverSale,Door,Evening.
 Deputy_CallAbout_LoudWork_01,Deputy,CallAbout_LoudWork,Door,Evening. Your neighbors heard a lot of banging and cracking from this unit.,2,
 Deputy_CallAbout_SmokeAlarm_01,Deputy,CallAbout_SmokeAlarm,Door,Evening. We had a call about a smoke alarm up here. Everything all right?,5,
 Deputy_CallAbout_FoilWindowHour_01,Deputy,CallAbout_FoilWindowHour,Door,"Evening. Somebody called about a window with foil on it, all day long. You work nights, or does something in there?",5,
+Deputy_CallAbout_CustomerSick_01,Deputy,CallAbout_CustomerSick,Door,"Evening. Somebody got sick this week, and this address came up when they were asked about it.",3,
 Deputy_KnockAgain_01,Deputy,KnockAgain,Door,"Sheriff's office again, 4B. Same building, same door. Can you open up, please?",2,"Second and later knocks, through the door. The hide timer starts on the knock, and the door's own buttons stay quiet or open on the chain."
 Deputy_KnockAgain_02,Deputy,KnockAgain,Door,"Corvale County Sheriff's Office. Me again. Door, please.",2,
 Deputy_IgnoredAgain_01,Deputy,IgnoredAgain,Door,"Another card, then. I've got a whole box of them, 4B.",2,A later knock that nobody answers. Another card goes under the door.
@@ -628,6 +629,12 @@ GardenClerk_Sells_Weight_Calibration_01,GardenClerk,Sells_Weight_Calibration,Tex
 GardenClerk_Sells_DryingLine_01,GardenClerk,Sells_DryingLine,Text,"Dried tomatoes, how lovely. Leave room between them, so the air gets around.",4,
 GardenClerk_Sells_Jars_Cure_01,GardenClerk,Sells_Jars_Cure,Text,"Canning jars. Leave some room at the top, open them every day, and don't tell me what's in them.",4,
 GardenClerk_Sells_Bags_Mylar_50_01,GardenClerk,Sells_Bags_Mylar_50,Text,Those keep tomatoes fresh on the way to a friend's. I'm glad you have so many friends.,4,
+GardenClerk_Sells_Food_Plant_01,GardenClerk,Sells_Food_Plant,Text,"Half of what the label says, dear. The label wants to sell you another bottle, and so do I.",4,
+GardenClerk_Sells_Spray_Leaf_01,GardenClerk,Sells_Spray_Leaf,Text,"Get under the leaves too. And stop once it's fattening up, dear. Nobody wants spray on their salad.",4,
+GardenClerk_Sells_Traps_Sticky_01,GardenClerk,Sells_Traps_Sticky,Text,"Lay one by the pot. They only catch the flies that can fly, so let the soil dry out as well.",4,
+GardenClerk_Sells_Bugs_Helpful_01,GardenClerk,Sells_Bugs_Helpful,Text,"Open the cup by the tomato and let them work. They leave when the food runs out, like most guests.",4,
+GardenClerk_Sells_Fixer_Ph_01,GardenClerk,Sells_Fixer_Ph,Text,"A few drops in the watering can, then wait a day. If the leaves were twisted, watch the new ones and not the old ones.",4,
+GardenClerk_Sells_Cleaner_Closet_01,GardenClerk,Sells_Cleaner_Closet,Text,"Scrub it when it's empty, before the next tomato moves in. Trouble likes to wait in the corners.",4,
 GardenClerk_Recovered_01,GardenClerk,Recovered,Text,See? A tomato wants to live. You only have to stop helping it so much.,4,
 GardenClerk_Lesson_01,GardenClerk,Lesson,Text,Lift the pot. A light pot's thirsty and a heavy one isn't. You don't need a gadget for that. I'll still sell you one.,4,"A later lesson over the phone, picked at random."
 GardenClerk_Lesson_02,GardenClerk,Lesson,Text,"If you change something, change one thing. Then wait. Otherwise you'll never know which one of you fixed it.",4,
@@ -814,6 +821,12 @@ Player_Inspect_Weight_Calibration_01,Player,Inspect_Weight_Calibration,Inspect,"
 Player_Inspect_DryingLine_01,Player,Inspect_DryingLine,Inspect,A clothesline for plants. Everything goes up wet and comes down worth more.,4,
 Player_Inspect_Jars_Cure_01,Player,Inspect_Jars_Cure,Inspect,Six glass jars. I wish the rest of the apartment shut this well.,4,
 Player_Inspect_Bags_Mylar_50_01,Player,Inspect_Bags_Mylar_50,Inspect,"Thick, shiny bags. Nothing gets out of these, not even a rumor.",4,
+Player_Inspect_Food_Plant_01,Player,Inspect_Food_Plant,Inspect,The plant gets three square meals from a bottle. I had crackers.,4,
+Player_Inspect_Spray_Leaf_01,Player,Inspect_Spray_Leaf,Inspect,It says to shake well and keep away from food. The plant and I are both nervous.,4,
+Player_Inspect_Traps_Sticky_01,Player,Inspect_Traps_Sticky,Inspect,Five yellow cards covered in glue. It's the first trap in this apartment I set on purpose.,4,
+Player_Inspect_Bugs_Helpful_01,Player,Inspect_Bugs_Helpful,Inspect,I paid for bugs. In this building. Where bugs are free.,4,
+Player_Inspect_Fixer_Ph_01,Player,Inspect_Fixer_Ph,Inspect,"It fixes the dirt, so the plant can eat the food, so I can eat the food.",4,
+Player_Inspect_Cleaner_Closet_01,Player,Inspect_Cleaner_Closet,Inspect,"Smells like lemons and denial. The closet has never been this clean, and neither have I.",4,
 Player_Shift_01,Player,Shift,Thought,Six hours of telling people their fern is dead. One of them already knew. They just wanted somebody to say it.,5,"Plays as the shift is skipped: one line, and it's four o'clock."
 Player_Shift_02,Player,Shift,Thought,I moved every bag of soil from one side of the shop to the other. Denise says tomorrow I can move them back.,5,"Plays as the shift is skipped: one line, and it's four o'clock."
 Player_Shift_03,Player,Shift,Thought,"A man asked which lamp is best for tomatoes, and then he winked. I told him the tomatoes would know.",5,"Plays as the shift is skipped: one line, and it's four o'clock."
@@ -914,6 +927,7 @@ Narrator_GaveAway_UndercoverSale_01,Narrator,GaveAway_UndercoverSale,Ending,"Mit
 Narrator_GaveAway_LoudWork_01,Narrator,GaveAway_LoudWork,Ending,"The racket. A cracking floorboard and a lot of banging, through walls that carry everything.",2,
 Narrator_GaveAway_SmokeAlarm_01,Narrator,GaveAway_SmokeAlarm,Ending,"The smoke alarm. A burnt dinner brings the whole floor into the hallway, and everyone looks at your door.",5,
 Narrator_GaveAway_FoilWindowHour_01,Narrator,GaveAway_FoilWindowHour,Ending,The foil. It kept the light in and told the whole street there was light to keep in.,5,
+Narrator_GaveAway_CustomerSick_01,Narrator,GaveAway_CustomerSick,Ending,"A bad batch. Somebody took it home, got sick, and had to tell a stranger with a clipboard where it came from.",3,
 Narrator_Summary_FirstDay_01,Narrator,Summary_FirstDay,Summary,"Day one. You own a plant, a lamp and a small amount of hope.",1,
 Narrator_Summary_GoodDay_01,Narrator,Summary_GoodDay,Summary,Good day. The cash jar is heavier and the hallway is quieter than you deserve.,1,
 Narrator_Summary_GoodDay_02,Narrator,Summary_GoodDay,Summary,Money in. Nothing went wrong. Enjoy it while it lasts.,1,

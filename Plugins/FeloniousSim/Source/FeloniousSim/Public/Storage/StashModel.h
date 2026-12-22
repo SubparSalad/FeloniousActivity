@@ -11,7 +11,8 @@
 // How a stash works, on the server:
 //   1. Build turns a finished craft into a stash. The better the finish, the better it hides.
 //   2. PutBag, TakeBag, PutCash and TakeCash move things in and out, all or nothing. A
-//      stash that is full refuses, and nothing changes hands.
+//      stash that is full refuses, and nothing changes hands. From demo version 3, PutBrick
+//      and TakeBrick do the same for cash banded into bricks (Economy/CashBricks.h).
 //   3. SpotOf gives the three numbers the rest of the game reads: its size, its smell cut
 //      and its concealment. The smell cut is one more barrier for
 //      HeatSim::SmellReachingHallway, after the bag's own.
@@ -26,6 +27,7 @@
 #pragma once
 
 #include "Crafting/CraftModel.h"
+#include "Economy/CashBricks.h"
 
 #include <cstdint>
 #include <vector>
@@ -56,6 +58,7 @@ namespace StashSim
 		bool bEnabled = false; // on when both rows have a Version this build's demo has reached
 		FRules Rules;
 		FSpotRow Spot;
+		CashSim::FData Bricks; // from version 3: how much less room banded cash takes
 	};
 
 	// A bag in the stash. The stash hands out the id when the bag goes in, so "take bag 3"
@@ -75,7 +78,8 @@ namespace StashSim
 		FMinute BuiltAtMinute = 0;
 		std::vector<FStoredBag> Bags; // in the order they went in
 		int NextBagId = 1;
-		FCents Cash = 0;
+		FCents Cash = 0;              // all of it, bricks included
+		CashSim::FBricks Bricks;      // the part of Cash that is banded
 	};
 
 	enum class EResult : std::uint8_t
@@ -86,9 +90,10 @@ namespace StashSim
 		AlreadyBuilt, // one stash, built once
 		BuildFailed,  // the craft made nothing
 		Nothing,      // an empty bag, or no money
-		NotEnough,    // the jar or the stash doesn't hold that much cash
+		NotEnough,    // the jar doesn't hold that much cash, or the stash that much loose
 		NoSuchBag,    // it isn't in there, or somebody else took it first
-		Full          // it doesn't fit
+		Full,         // it doesn't fit
+		NoBrick       // there's no brick to move
 	};
 
 	// What the rest of the game reads about a stash. All 0 while there isn't one.
@@ -118,9 +123,15 @@ namespace StashSim
 	EResult TakeBag(FStash& Stash, const FData& Data, int Id, CraftSim::FBag& OutBag);
 
 	// Moves cash from the jar into the stash, or back. Jar is the player's cash
-	// (EconomySim::FEconomy::Cash). Not a cent is made or lost on the way.
+	// (EconomySim::FEconomy::Cash). Not a cent is made or lost on the way. It goes in and
+	// comes out loose: what's in a brick down there only comes out as a brick.
 	EResult PutCash(FStash& Stash, const FData& Data, FCents& Jar, FCents Amount);
 	EResult TakeCash(FStash& Stash, const FData& Data, FCents& Jar, FCents Amount);
+
+	// Moves the top brick from the jar into the stash, or back, as neat as it was. JarBricks is
+	// the banded part of the jar.
+	EResult PutBrick(FStash& Stash, const FData& Data, FCents& Jar, CashSim::FBricks& JarBricks);
+	EResult TakeBrick(FStash& Stash, const FData& Data, FCents& Jar, CashSim::FBricks& JarBricks);
 
 	// How much of the stash is taken up, in liters.
 	float UsedLiters(const FStash& Stash, const FData& Data);

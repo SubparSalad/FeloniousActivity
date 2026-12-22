@@ -82,6 +82,10 @@ namespace CraftSim
 		{
 			return ECraftCheck::NoSteps;
 		}
+		if (!Context.bKnowsRecipe)
+		{
+			return ECraftCheck::NotLearned;
+		}
 		if (!Context.bAtStation)
 		{
 			return ECraftCheck::NotAtStation;

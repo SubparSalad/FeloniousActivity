@@ -8,8 +8,8 @@ Every line of dialogue in the one-room demo. **v1** to **v6** say which version 
 | --- | --- | --- |
 | v1 | 9 | 94 |
 | v2 | 84 | 80 |
-| v3 | 190 | 493 |
-| v4 | 101 | 175 |
+| v3 | 190 | 495 |
+| v4 | 108 | 187 |
 | v5 | 142 | 150 |
 | v6 | 61 | 0 |
 
@@ -378,6 +378,38 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 **Plumber:** she's got you testing the water now? i've got a faucet and a dream
 
 **Plumber:** ...what color was it
+
+
+### Plumber_SmellProof
+
+*v4 · phone text · on `Gear.Installed.Bags_Mylar_50`*
+
+> *Teaches the smell-proof bags (DT\_RecipeLearning, row Mylar\_Plumber). The first pack picked up. Both answers get the lesson.*
+
+**Plumber:** Denise sold you the shiny bags. for the tomatoes
+
+**Plumber:** they only work closed right. you're about to close them wrong
+
+- ▸ *How do you close a bag wrong?* → `03`
+- ▸ *Show me* → `04`
+
+`03` **Plumber:** like a sandwich. everybody does the sandwich
+
+`04` **Plumber:** close one. now smell it
+
+- ▸ *I smell it* → `05`
+- ▸ *Nothing* → `06`
+
+`05` **Plumber:** then it's a sandwich. again. slower
+
+> *The recipe is learned here.*
+
+`06` **Plumber:** there. now it's a bag  
+<sub>event `Contact.Plumber.SmellProofBags`</sub>
+
+> *What somebody teaches you, they know about you.*
+
+**Plumber:** so that's one more thing i know about you, student. i keep a list
 
 
 ### Denise_Offer
@@ -4930,6 +4962,10 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 - Evening. Somebody called about a window with foil on it, all day long. You work nights, or does something in there?
 
+**CallAbout_CustomerSick** · at the door · v3
+
+- Evening. Somebody got sick this week, and this address came up when they were asked about it.
+
 **KnockAgain** · at the door · v2  
 *Second and later knocks, through the door. The hide timer starts on the knock, and the door's own buttons stay quiet or open on the chain.*
 
@@ -5246,6 +5282,30 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **Sells_Bags_Mylar_50** · phone text · v4
 
 - Those keep tomatoes fresh on the way to a friend's. I'm glad you have so many friends.
+
+**Sells_Food_Plant** · phone text · v4
+
+- Half of what the label says, dear. The label wants to sell you another bottle, and so do I.
+
+**Sells_Spray_Leaf** · phone text · v4
+
+- Get under the leaves too. And stop once it's fattening up, dear. Nobody wants spray on their salad.
+
+**Sells_Traps_Sticky** · phone text · v4
+
+- Lay one by the pot. They only catch the flies that can fly, so let the soil dry out as well.
+
+**Sells_Bugs_Helpful** · phone text · v4
+
+- Open the cup by the tomato and let them work. They leave when the food runs out, like most guests.
+
+**Sells_Fixer_Ph** · phone text · v4
+
+- A few drops in the watering can, then wait a day. If the leaves were twisted, watch the new ones and not the old ones.
+
+**Sells_Cleaner_Closet** · phone text · v4
+
+- Scrub it when it's empty, before the next tomato moves in. Trouble likes to wait in the corners.
 
 **Recovered** · phone text · v4
 
@@ -5973,6 +6033,30 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 - Thick, shiny bags. Nothing gets out of these, not even a rumor.
 
+**Inspect_Food_Plant** · looking at something · v4
+
+- The plant gets three square meals from a bottle. I had crackers.
+
+**Inspect_Spray_Leaf** · looking at something · v4
+
+- It says to shake well and keep away from food. The plant and I are both nervous.
+
+**Inspect_Traps_Sticky** · looking at something · v4
+
+- Five yellow cards covered in glue. It's the first trap in this apartment I set on purpose.
+
+**Inspect_Bugs_Helpful** · looking at something · v4
+
+- I paid for bugs. In this building. Where bugs are free.
+
+**Inspect_Fixer_Ph** · looking at something · v4
+
+- It fixes the dirt, so the plant can eat the food, so I can eat the food.
+
+**Inspect_Cleaner_Closet** · looking at something · v4
+
+- Smells like lemons and denial. The closet has never been this clean, and neither have I.
+
 **Shift** · a thought, shown as a subtitle · v5  
 *Plays as the shift is skipped: one line, and it's four o'clock.*
 
@@ -6327,6 +6411,10 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **GaveAway_FoilWindowHour** · end card · v5
 
 - The foil. It kept the light in and told the whole street there was light to keep in.
+
+**GaveAway_CustomerSick** · end card · v3
+
+- A bad batch. Somebody took it home, got sick, and had to tell a stranger with a clipboard where it came from.
 
 **Summary_FirstDay** · end-of-day summary · v1
 
