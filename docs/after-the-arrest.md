@@ -222,7 +222,7 @@ In between, something happens: a man who lends soup, two for one by Friday. Four
 
 **Coming home.** Mr. Pruitt puts a tenant in 4B while you're gone. A TENANT WAS PLACED IN YOUR UNIT. HE IS GONE NOW. MOSTLY. You owe one week's rent however long you were away, with three days before it's late. Day work is there for anybody with less than $260, three shifts a week, **whether they were ever arrested or not.** That's $210: the $160 rent before it's late, and $98 of new gear the week after. If only an arrest brought it, somebody broke would do better by getting caught.
 
-**Your regulars.** The ones who trust you least stop texting: three in ten after an arrest, half after a stay, one in five after a raid alone. They come back one a week, the ones who trusted you most first, and with half the trust they had.
+**Your regulars.** The ones who trust you least stop texting: three in ten after an arrest, half after a stay, one in five after a raid alone. They come back one a week, the ones who trusted you most first, and with half the trust they had. Somebody who already buys from a rival crew (stage 3) isn't counted: they had gone before the arrest.
 
 ### What an arrest costs
 
