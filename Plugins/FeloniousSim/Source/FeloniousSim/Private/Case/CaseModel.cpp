@@ -83,6 +83,11 @@ namespace CaseSim
 			return ClampInt(Case.TiedCount, 0, MaxTies);
 		}
 
+		int SearchCountOf(const FCase& Case)
+		{
+			return ClampInt(Case.SearchCount, 0, MaxSearches);
+		}
+
 		bool LinksTied(const FCase& Case, const FItem& Item)
 		{
 			const int Count = ClampInt(Item.LinkCount, 0, MaxLinks);
@@ -704,8 +709,8 @@ namespace CaseSim
 			Whisper(Case, Data, Report);
 		}
 
-		// The report on a case, live or in court. Doesn't change the case.
-		FArrestReport BuildReport(const FCase& Case, const FData& Data, FView View)
+		// The report on a case, live or in court. Doesn't change the case. Charges are filed at StandsAt.
+		FArrestReport BuildReport(const FCase& Case, const FData& Data, FView View, float StandsAt)
 		{
 			FArrestReport Report;
 			Report.CaseNumber = View.CaseNumber;
@@ -779,7 +784,7 @@ namespace CaseSim
 				}
 			}
 
-			Report.bHeld = Data.Rules.ProbableCauseAt > 0.f && Split.Total >= Data.Rules.ProbableCauseAt;
+			Report.bHeld = StandsAt > 0.f && Split.Total >= StandsAt;
 			if (!Report.bHeld)
 			{
 				return Report;
@@ -1381,6 +1386,7 @@ namespace CaseSim
 			if (Index < Shown)
 			{
 				Ruling.Items[Index] = ItemIds[Index];
+				Ruling.Kinds[Index] = Item != nullptr ? Item->Kind : NoEvidence;
 				Ruling.Weights[Index] = Weight;
 			}
 		}
@@ -1519,6 +1525,20 @@ namespace CaseSim
 			Find(EEvidence::PhoneSeized, 0.f, 0);
 		}
 
+		if (Result.bUsedWarrant && Result.SearchItem != 0 && Result.FoundCount > 0)
+		{
+			// The active warrant was the last one a judge signed, so its ruling is the latest one.
+			Case.SearchCount = SearchCountOf(Case);
+			if (Case.SearchCount >= MaxSearches)
+			{
+				for (int Index = 1; Index < MaxSearches; ++Index)
+				{
+					Case.Searches[Index - 1] = Case.Searches[Index];
+				}
+				Case.SearchCount = MaxSearches - 1;
+			}
+			Case.Searches[Case.SearchCount++] = FSearchMade{ Result.SearchItem, Case.LastApproved };
+		}
 		if (Basis == EBasis::NoBasis)
 		{
 			ExcludeWithFruit(Case, Result.SearchItem, EExclusion::NoBasis);
@@ -1566,7 +1586,7 @@ namespace CaseSim
 
 	FArrestReport Arrest(FCase& Case, const FData& Data)
 	{
-		FArrestReport Report = BuildReport(Case, Data, LiveView(Case));
+		FArrestReport Report = BuildReport(Case, Data, LiveView(Case), Data.Rules.ProbableCauseAt);
 		if (Enabled(Data))
 		{
 			Report.Caught = Report.bHeld ? ECaught::Bail : ECaught::Warning;
@@ -1621,9 +1641,252 @@ namespace CaseSim
 		return bBailPosted ? ECaught::Bail : ECaught::Jail;
 	}
 
-	FArrestReport CourtReview(const FCase& Case, const FData& Data, int CaseNumber)
+	FArrestReport CourtReview(const FCase& Case, const FData& Data, int CaseNumber, float StandsAt)
 	{
-		return BuildReport(Case, Data, FView{ true, CaseNumber });
+		return BuildReport(Case, Data, FView{ true, CaseNumber }, StandsAt > 0.f ? StandsAt : Data.Rules.ProbableCauseAt);
+	}
+
+	float FlatNoLine(const FData& Data)
+	{
+		const FWarrantRow& Row = Data.Warrants[static_cast<int>(EWarrant::Search)];
+		return Data.Rules.ProbableCauseAt * (Row.bActive ? Clamp(Row.ComeBackShare, 0.f, 1.f) : 1.f);
+	}
+
+	namespace
+	{
+		// A search of this case in court that still stands, by its place in the list. -1 for its item
+		// when it belongs to another case, was thrown out already, or has left the file.
+		int StandingSearch(const FCase& Case, int CaseNumber, int Search)
+		{
+			const int Count = ItemCountOf(Case);
+			for (int Index = 0; Index < Count; ++Index)
+			{
+				const FItem& Item = Case.Items[Index];
+				if (Item.Id == Case.Searches[Search].Item)
+				{
+					return Item.CaseNumber == CaseNumber && Item.bWithCourt && Item.Excluded == EExclusion::None ? Index : -1;
+				}
+			}
+			return -1;
+		}
+
+		// What a warrant's affidavit is worth in court, by kind. An item thrown out counts for nothing.
+		// One that has faded from the file still counts for what the judge gave it when signing.
+		void AffidavitNow(const FCase& Case, const FRuling& Ruling, const bool (&bOut)[MaxItems], float (&ByKind)[EvidenceCount], const FData& Data)
+		{
+			const int Listed = ClampInt(Ruling.ItemCount, 0, MaxAffidavitItems);
+			const int Count = ItemCountOf(Case);
+			for (int Entry = 0; Entry < Listed; ++Entry)
+			{
+				int Kind = KindIndex(Ruling.Kinds[Entry]);
+				bool bCounts = true;
+				for (int Index = 0; Index < Count; ++Index)
+				{
+					if (Case.Items[Index].Id == Ruling.Items[Entry])
+					{
+						bCounts = !bOut[Index] && Case.Items[Index].Excluded == EExclusion::None;
+						Kind = KindIndex(Case.Items[Index].Kind);
+						break;
+					}
+				}
+				if (bCounts && Kind >= 0 && Kind < EvidenceCount && Data.Evidence[Kind].bActive)
+				{
+					ByKind[Kind] += Clamp(Ruling.Weights[Entry], 0.f, 1000.f);
+				}
+			}
+		}
+
+		// What an argument leaves of a kind: it counts up to its cap first, then Keeps takes its share.
+		float ArguedFactor(const FEvidenceRow& Row, float Sum, float Keeps)
+		{
+			const float Share = Clamp(Keeps, 0.f, 1.f);
+			if (!(Share < 1.f))
+			{
+				return 1.f;
+			}
+			const float Cap = Clamp(Row.MaxStrength, 0.f, 1000.f);
+			return Share * (Sum > Cap ? Cap / Sum : 1.f);
+		}
+
+		FCourtRuling Weigh(const FCase& Case, const FData& Data, int CaseNumber, const float (&Keeps)[EvidenceCount], float (&Factor)[EvidenceCount])
+		{
+			FCourtRuling Ruling;
+			const FView View{ true, CaseNumber };
+			Ruling.Before = Score(Case, Data, View);
+			Ruling.After = Ruling.Before;
+			const int Count = ItemCountOf(Case);
+			float Sum[EvidenceCount] = {};
+			for (int Index = 0; Index < Count; ++Index)
+			{
+				const int Kind = KindIndex(Case.Items[Index].Kind);
+				if (Kind >= 0 && Kind < EvidenceCount)
+				{
+					Sum[Kind] += ItemValue(Case, Data, Case.Items[Index], View, false);
+				}
+			}
+			for (int Kind = 0; Kind < EvidenceCount; ++Kind)
+			{
+				Factor[Kind] = ArguedFactor(Data.Evidence[Kind], Sum[Kind], Keeps[Kind]);
+			}
+
+			// The searches. One that falls can take away what the next warrant was built on, so
+			// they're looked at again until no more fall.
+			bool bOut[MaxItems] = {};
+			bool bFell[MaxSearches] = {};
+			const FWarrantRow& Row = Data.Warrants[static_cast<int>(EWarrant::Search)];
+			bool bChanged = Enabled(Data);
+			while (bChanged)
+			{
+				bChanged = false;
+				for (int Search = 0; Search < SearchCountOf(Case); ++Search)
+				{
+					const int At = bFell[Search] ? -1 : StandingSearch(Case, CaseNumber, Search);
+					if (At < 0)
+					{
+						continue;
+					}
+					const FRuling& Signed = Case.Searches[Search].Ruling;
+					float ByKind[EvidenceCount] = {};
+					AffidavitNow(Case, Signed, bOut, ByKind, Data);
+					for (int Kind = 0; Kind < EvidenceCount; ++Kind)
+					{
+						ByKind[Kind] *= ArguedFactor(Data.Evidence[Kind], ByKind[Kind], Keeps[Kind]);
+					}
+					if (!(Aggregate(Data, ByKind).Total < Clamp(Row.ComeBackShare, 0.f, 1.f) * Signed.Needed))
+					{
+						continue;
+					}
+					bFell[Search] = true;
+					bChanged = true;
+					Ruling.Fell[Ruling.FellCount++] = Case.Searches[Search].Item;
+					bOut[At] = true;
+					for (bool bMore = true; bMore;)
+					{
+						bMore = false;
+						for (int Index = 0; Index < Count; ++Index)
+						{
+							const bool bLed = Case.Items[Index].LedBy > 0 && Case.Items[Index].bWithCourt && Case.Items[Index].CaseNumber == CaseNumber;
+							for (int Parent = 0; bLed && !bOut[Index] && Parent < Count; ++Parent)
+							{
+								if (bOut[Parent] && Case.Items[Parent].Id == Case.Items[Index].LedBy)
+								{
+									bOut[Index] = true;
+									bMore = true;
+								}
+							}
+						}
+					}
+				}
+			}
+
+			float Left[EvidenceCount] = {};
+			for (int Index = 0; Index < Count; ++Index)
+			{
+				const int Kind = KindIndex(Case.Items[Index].Kind);
+				if (!bOut[Index] && Kind >= 0 && Kind < EvidenceCount)
+				{
+					Left[Kind] += ItemValue(Case, Data, Case.Items[Index], View, false) * Factor[Kind];
+				}
+			}
+			Ruling.After = Aggregate(Data, Left);
+			return Ruling;
+		}
+	}
+
+	FCourtFile CourtFile(const FCase& Case, const FData& Data, int CaseNumber)
+	{
+		FCourtFile File;
+		File.Split = Score(Case, Data, FView{ true, CaseNumber });
+		float Warrants[EvidenceCount] = {};
+		const bool bOut[MaxItems] = {};
+		for (int Search = 0; Enabled(Data) && Search < SearchCountOf(Case); ++Search)
+		{
+			if (StandingSearch(Case, CaseNumber, Search) >= 0)
+			{
+				AffidavitNow(Case, Case.Searches[Search].Ruling, bOut, Warrants, Data);
+			}
+		}
+		for (int Kind = 0; Kind < EvidenceCount; ++Kind)
+		{
+			File.bInFile[Kind] = File.Split.ByKind[Kind] > 0.f || Warrants[Kind] > 0.f;
+		}
+		return File;
+	}
+
+	FCourtRuling WeighArguments(const FCase& Case, const FData& Data, int CaseNumber, const float (&Keeps)[EvidenceCount])
+	{
+		float Factor[EvidenceCount] = {};
+		return Weigh(Case, Data, CaseNumber, Keeps, Factor);
+	}
+
+	FCourtRuling RuleOnArguments(FCase& Case, const FData& Data, int CaseNumber, const float (&Keeps)[EvidenceCount])
+	{
+		float Factor[EvidenceCount] = {};
+		const FCourtRuling Ruling = Weigh(Case, Data, CaseNumber, Keeps, Factor);
+		if (!Enabled(Data))
+		{
+			return Ruling;
+		}
+		const int Count = ItemCountOf(Case);
+		for (int Index = 0; Index < Count; ++Index)
+		{
+			FItem& Item = Case.Items[Index];
+			const int Kind = KindIndex(Item.Kind);
+			if (Item.bWithCourt && Item.CaseNumber == CaseNumber && Kind >= 0 && Kind < EvidenceCount)
+			{
+				Item.Strength *= Factor[Kind];
+			}
+		}
+		for (int Fell = 0; Fell < Ruling.FellCount; ++Fell)
+		{
+			ExcludeWithFruit(Case, Ruling.Fell[Fell], EExclusion::WarrantFell);
+		}
+		return Ruling;
+	}
+
+	int JoinCourtCases(FCase& Case, int From, int Into)
+	{
+		int Moved = 0;
+		const int Count = ItemCountOf(Case);
+		for (int Index = 0; From != Into && Index < Count; ++Index)
+		{
+			FItem& Item = Case.Items[Index];
+			if (Item.bWithCourt && Item.CaseNumber == From)
+			{
+				Item.CaseNumber = Into;
+				++Moved;
+			}
+		}
+		return Moved;
+	}
+
+	int CloseCourtCase(FCase& Case, int CaseNumber)
+	{
+		int Kept = 0;
+		const int Searches = SearchCountOf(Case);
+		for (int Search = 0; Search < Searches; ++Search)
+		{
+			const FItem* Item = FindItem(Case, Case.Searches[Search].Item);
+			if (Item != nullptr && !(Item->bWithCourt && Item->CaseNumber == CaseNumber))
+			{
+				Case.Searches[Kept++] = Case.Searches[Search];
+			}
+		}
+		for (int Search = Kept; Search < Searches; ++Search)
+		{
+			Case.Searches[Search] = FSearchMade{};
+		}
+		Case.SearchCount = Kept;
+		int Closed = 0;
+		for (int Index = ItemCountOf(Case) - 1; Index >= 0; --Index)
+		{
+			if (Case.Items[Index].bWithCourt && Case.Items[Index].CaseNumber == CaseNumber)
+			{
+				RemoveItemAt(Case, Index);
+				++Closed;
+			}
+		}
+		return Closed;
 	}
 
 	int Discovery(const FCase& Case, const FData& Data, int CaseNumber, FDiscoveryLine* Out, int MaxCount)

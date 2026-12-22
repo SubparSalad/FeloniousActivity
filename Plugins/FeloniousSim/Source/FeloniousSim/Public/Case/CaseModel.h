@@ -231,10 +231,11 @@ namespace CaseSim
 		NoBasis,         // got with no legal reason
 		CustodyGap,      // challenged, and the chain of custody had a gap
 		FruitOfExcluded, // it came from an item that was thrown out
+		WarrantFell,     // a search whose warrant didn't stand up in court (RuleOnArguments)
 		Count
 	};
 	inline constexpr const char* ExclusionNames[static_cast<int>(EExclusion::Count)] = {
-		"None", "NoBasis", "CustodyGap", "FruitOfExcluded",
+		"None", "NoBasis", "CustodyGap", "FruitOfExcluded", "WarrantFell",
 	};
 
 	// The three lines a case crosses (the law side design, "The case file").
@@ -481,6 +482,7 @@ namespace CaseSim
 		int MinSources = 0;
 		FLink Place;
 		int Items[MaxAffidavitItems] = {}; // the items in the affidavit
+		EEvidence Kinds[MaxAffidavitItems] = {}; // what each one was: an item can fade from the file later
 		float Weights[MaxAffidavitItems] = {}; // what each one counted for
 		int ItemCount = 0;
 	};
@@ -496,6 +498,17 @@ namespace CaseSim
 		std::int64_t ExpiresAtMinute = 0; // gone if not used by then
 		bool bServed = false;             // the hour report has said to serve it
 	};
+
+	// A search police made with a warrant, and the ruling it was signed on. Court weighs
+	// the same affidavit again after the lawyer's arguments (WeighArguments).
+	struct FSearchMade
+	{
+		int Item = 0; // the SearchRecord item everything it found hangs off
+		FRuling Ruling;
+	};
+	// One case hardly ever holds two searches that found something. With no room, the oldest goes:
+	// what it found stays, and can't be fought any more.
+	inline constexpr int MaxSearches = 4;
 
 	// The case against one suspect. Lives on the server only.
 	struct FCase
@@ -520,6 +533,8 @@ namespace CaseSim
 		bool bSearchedSinceOpen = false;
 		int Arrests = 0;
 		float HeatSeen[HeatSim::EventCount] = {}; // the heat model's LifetimeAdded at the last SyncHeat
+		FSearchMade Searches[MaxSearches] = {};   // searches with a warrant that found something, oldest first
+		int SearchCount = 0;
 	};
 
 	// What happened during an hour, so the game can react.
@@ -800,7 +815,49 @@ namespace CaseSim
 	// lawyer's challenges, which charges still carry, and whether probable cause
 	// still holds. The court phase calls it after each ruling on the evidence. It
 	// leaves out the warrant: the court phase keeps the one from the arrest report.
-	FArrestReport CourtReview(const FCase& Case, const FData& Data, int CaseNumber);
+	// StandsAt is the strength the charges need to stay filed: 0 for probable cause,
+	// or FlatNoLine for a case that court has already taken on.
+	FArrestReport CourtReview(const FCase& Case, const FData& Data, int CaseNumber, float StandsAt = 0.f);
+
+	// Where a judge stops saying "come back with more" and says no: ComeBackShare of
+	// probable cause. A search whose warrant is worth less than this falls, and so does
+	// a whole case with less than this left.
+	float FlatNoLine(const FData& Data);
+
+	// A case in court, one line for each kind of evidence: what the discovery screen shows.
+	struct FCourtFile
+	{
+		FBreakdown Split;                  // what each kind counts for now, and the case's strength
+		bool bInFile[EvidenceCount] = {};  // it still counts, or a search warrant was built on it
+	};
+	FCourtFile CourtFile(const FCase& Case, const FData& Data, int CaseNumber);
+
+	// What the judge makes of the lawyer's arguments.
+	struct FCourtRuling
+	{
+		FBreakdown Before;
+		FBreakdown After;
+		int Fell[MaxSearches] = {}; // the SearchRecord items of the searches that fell
+		int FellCount = 0;
+	};
+
+	// What would be left of a case in court if the judge accepted these arguments, without
+	// changing it. Keeps is the share of each kind's strength that is left: 1 where nothing is
+	// argued. A kind counts up to its MaxStrength first, so an argument always tells.
+	// Then every search made with a warrant is weighed again: its affidavit, with the same
+	// arguments taken off. Below ComeBackShare of the line it had to reach, the search
+	// falls and takes everything it found with it. Rule once in a case: an affidavit doesn't
+	// remember what was argued before.
+	FCourtRuling WeighArguments(const FCase& Case, const FData& Data, int CaseNumber, const float (&Keeps)[EvidenceCount]);
+	// The same, for good.
+	FCourtRuling RuleOnArguments(FCase& Case, const FData& Data, int CaseNumber, const float (&Keeps)[EvidenceCount]);
+
+	// Someone arrested again before court is tried for both together: the evidence of the
+	// case From joins the case Into. Both must be in court. Returns how many items moved.
+	int JoinCourtCases(FCase& Case, int From, int Into);
+
+	// A case in court is over: its items leave the file. Returns how many there were.
+	int CloseCourtCase(FCase& Case, int CaseNumber);
 
 	// Discovery (L6): every item of one case, oldest first. Returns how many lines it wrote.
 	int Discovery(const FCase& Case, const FData& Data, int CaseNumber, FDiscoveryLine* Out, int MaxCount);
