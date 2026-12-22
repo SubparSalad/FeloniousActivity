@@ -157,7 +157,10 @@ namespace SaveSim
 			Object.WriteInt64(LedgerField::CreditGiven, Ledger.CreditGiven);
 			Object.WriteInt64(LedgerField::CreditRepaid, Ledger.CreditRepaid);
 			Object.WriteInt32(LedgerField::CustomersSick, Ledger.CustomersSick);
-			Object.WriteInt32(LedgerField::PreRollsSold, Ledger.PreRollsSold);
+			if (Ledger.PreRollsSold != 0) // left out while there are none, so version one's save stays as it was
+			{
+				Object.WriteInt32(LedgerField::PreRollsSold, Ledger.PreRollsSold);
+			}
 			Out.WriteObject(Tag, Object);
 		}
 
@@ -245,7 +248,10 @@ namespace SaveSim
 			Object.WriteBool(OrderField::WaitingSent, Order.bWaitingSent);
 			Object.WriteBool(OrderField::DoorAnswered, Order.bDoorAnswered);
 			Object.WriteFloat(OrderField::BagSafety, Order.Bag.Safety);
-			Object.WriteInt32(OrderField::PreRolls, Order.PreRolls);
+			if (Order.PreRolls != 0) // the same way
+			{
+				Object.WriteInt32(OrderField::PreRolls, Order.PreRolls);
+			}
 			Orders.WriteObject(OrdersField::Order, Object);
 		}
 		Orders.WriteInt32(OrdersField::NextOrderId, Economy.NextOrderId);
