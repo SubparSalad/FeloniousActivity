@@ -69,6 +69,11 @@ namespace LaunderingSim
 	// sends a large but finite Size instead of infinity.
 	inline constexpr float MaxGapShare = 10.f;
 
+	// The most a front can take in, and buy in, in one week: a trillion dollars, far past anything
+	// a run can reach. It isn't a balance number. The save refuses a bigger week as damaged, so the
+	// model never makes one. Never lower it: somebody's save may hold any week up to it.
+	inline constexpr FCents MostInAWeek = 100'000'000'000'000;
+
 	enum class EWeekday : std::uint8_t
 	{
 		Monday,
@@ -228,7 +233,7 @@ namespace LaunderingSim
 		BadAmount,      // zero, negative, or an hours or machine count out of range
 		NoSuchFront,
 		NotEnoughMoney, // the bank can't pay it
-		NoRoom          // the building can't fit more machines
+		NoRoom          // the building can't fit more machines, or the week more than MostInAWeek
 	};
 
 	enum class ECoverBand : std::uint8_t

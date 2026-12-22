@@ -108,7 +108,7 @@ int main(int, char** Args)
 						if (CraftSim::SealBag(Scale.Pan, Tray.Batch, T.Plants.RulesRow(Tray.RulesRow), T.WeighStep, 3.5f, T.ScaleStep, T.SmellCut, Sealed.Bag, GearSim::ScaleDrift(Scale.Gear, T.ScaleWear))) { Shelf.Bags.push_back(Sealed); }
 					}
 				}
-				if (Pick(Rng, 3) == 0) { PracticeSomething(Player.Skills, T.Skills.Data, Economy.Minute, Rng); }
+				if (Pick(Rng, 3) == 0) { PracticeSomething(Player.Skills, T.Skills.Data, Economy.Minute, Rng); CraftSomething(Player.Notebook, Rng); }
 				if (Hour % 29 == 0 || Hour == 24 * 16 - 1)
 				{
 					FSections All;
@@ -158,6 +158,7 @@ int main(int, char** Args)
 		Along(Section::Plant, "Pot1", SimTest::PlayPot::NewPot("ShortNotice"), 1800, &SimTest::PlayPot::Step, &WritePlant);
 		Along(Section::Gear, DemoHomeSaveKey, FHomeGearSave(), 240, &SimTest::PlayGear::Step, &WriteHomeGear);
 		Along(Section::Stash, FloorStashSaveKey, FStashSave(), 240, &SimTest::PlayStash::Step, &WriteStash);
+		Along(Section::PreRolls, "Tray1", PreRollSim::FPile(), 240, &SimTest::PlayPreRolls::Step, &WritePreRolls);
 		Along(Section::Bricks, "", SimTest::PlayJar::FJar(), 600, &SimTest::PlayJar::Step, [](const SimTest::PlayJar::FJar& In) { return WriteBricks(In.Bricks); });
 		Along(Section::Bank, SoloPlayerSaveKey, SimTest::PlayBank::Start(), 600, &SimTest::PlayBank::Step, Bank);
 		Along(Section::Case, SoloPlayerSaveKey, SimTest::PlayCase::Start(), 1200, &SimTest::PlayCase::Step, &WriteCase);
@@ -169,6 +170,7 @@ int main(int, char** Args)
 		One(Section::Player, SoloPlayerSaveKey, WritePlayer(Sample::Player(), Tables().Skills.Data));
 		One(Section::Gear, DemoHomeSaveKey, WriteHomeGear(Sample::Gear()));
 		One(Section::Stash, FloorStashSaveKey, WriteStash(Sample::Stash()));
+		One(Section::PreRolls, "Tray1", WritePreRolls(Sample::PreRolls()));
 		One(Section::Bricks, "", WriteBricks(Sample::Bricks()));
 		One(Section::Bank, SoloPlayerSaveKey, Bank(Sample::Bank()));
 		One(Section::Case, SoloPlayerSaveKey, WriteCase(Sample::Case()));

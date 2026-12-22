@@ -39,7 +39,7 @@ That gives a trade-off from one number: big buds are prettier and harder to weig
 - In version one there is only the Good grade, so appeal changes only what the customer says ("Nice. Big ones." or "Did you sweep this off the floor?").
 - From version 4 it feeds the `BetterThanUsual` and `WorseThanUsual` trust events that `DT_TrustEvents` already has.
 
-**Shake.** Crumbs pile up in the tray. In version one they can go into a bag to make weight, with low appeal. From version 4, Shake is its own grade (0.4 in `DT_GradePrices`), sold cheap or used in crafting.
+**Shake.** Crumbs pile up in the tray. In version one they can go into a bag to make weight, with low appeal. From version 4, Shake is its own grade (0.4 in `DT_GradePrices`), sold cheap in a bag or rolled into [pre-rolls](../../Plugins/FeloniousSim/README.md#how-pre-rolls-work-in-short), which have a small fixed price of their own.
 
 **Nothing disappears.** Grams in the tray, plus grams in bags, plus crumbs, always equal the grams harvested. That is the automated test.
 

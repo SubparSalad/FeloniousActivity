@@ -1,6 +1,6 @@
 // Where the selling model (EconomyModel.cpp) asks the regulars' memory
-// (RegularsModel.cpp) what to do. Private to the plugin: only those two files
-// include it.
+// (RegularsModel.cpp) what to do. Private to the plugin: only those two files and
+// PreRolls.cpp include it.
 //
 // Every function here gives version one's answer while memory is off
 // (FSetup::Trust.bEnabled false): a scale of 1, "yes, they text", no line, no
@@ -67,8 +67,22 @@ namespace EconomySim::Regulars
 	// is the seller's Charm: friends come this much more often, 0 for no such skill.
 	void OnSale(FEconomy& Economy, const FSetup& Setup, const FOrder& Order, FCents Price, float ReferralBonus, FEvents& OutEvents);
 
-	// The next minute after now that a bag makes somebody sick, or Otherwise if that comes first or nobody will be.
-	FMinute NextSickMinute(const FEconomy& Economy, FMinute Otherwise);
+	// They took home something with this Safety score: a bag, pre-rolls or a free sample. If it isn't safe and they're going
+	// to use it, it sets the hour it makes them sick. A second one doesn't start the wait again.
+	void OnProductSold(FEconomy& Economy, const FSetup& Setup, int Customer, float Safety);
+
+	// They take a free sample home, to try SampleAfterHours from now; one that isn't safe makes them sick
+	// instead. False, changing nothing, while they have or remember the last one. The undercover buyer
+	// always takes it and never tries it.
+	bool TakeSample(FEconomy& Economy, const FSetup& Setup, int Customer, const FBag& Sample);
+
+	// Everyone who has tried their free sample by now remembers whether they liked it: at least as good
+	// as the last bag they bought, or the first they've had from you.
+	void TrySamples(FEconomy& Economy, const FSetup& Setup, FEvents& OutEvents);
+
+	// The next minute after now that something happens to somebody at home: a bag makes them sick, or they
+	// try a sample. Otherwise if that comes first or nothing will.
+	FMinute NextHomeMinute(const FEconomy& Economy, FMinute Otherwise);
 
 	// Everyone whose bag has caught up with them by now: they text that they're sick, tonight's
 	// order is off, and they remember it. Somebody standing at the door finishes the visit first.

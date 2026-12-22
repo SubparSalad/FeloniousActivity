@@ -19,6 +19,7 @@
 #include "Crew/CrewModel.h"
 #include "Economy/CashBricks.h"
 #include "Economy/EconomyModel.h"
+#include "Economy/PreRolls.h"
 #include "Growing/StrainGenetics.h"
 #include "Laundering/LaunderingModel.h"
 #include "Road/RoadModel.h"
@@ -300,6 +301,8 @@ namespace SimTest
 			Player.Skills.Day = 12;
 			Player.Skills.DoneToday[0] = 4;
 			Player.Recipes = { { "Build_FloorStash", "FloorStash_Board", 2 * 24 * 60 + 90 }, { "Bag_Mylar", "Mylar_Plumber", Now - 1440 } };
+			Player.Nerve = { 15.5f, 40.25f, Now - 30 };
+			Player.Notebook = { { "Trim_Hand", 3, 2, 2, 0.9375f, 0.8125f, 0.96875f }, { "Bag_Zip", 41, 118, 37, 1.f, 0.90625f, 0.9375f } };
 			return Player;
 		}
 
@@ -307,6 +310,12 @@ namespace SimTest
 		inline CashSim::FBricks Bricks()
 		{
 			return { { 10000, 1.f }, { 10000, 0.8125f }, { 10000, 0.21875f } };
+		}
+
+		// Two crafts' worth, some of it from buds that got a little mold.
+		inline PreRollSim::FPile PreRolls()
+		{
+			return { 11, 62.5f };
 		}
 
 		// Two fronts, one of them losing money, and a paper trail.

@@ -102,7 +102,7 @@ RESPONSES = ["None", "NeighborComment", "InspectionNotice", "PatrolSlowsDown", "
 TRUST_EVENTS = [
     "FairWeight", "LightBag", "HeavyBag", "OnTime", "Late", "MissedMeeting", "BetterThanUsual",
     "WorseThanUsual", "PriceBelowUsual", "PriceAboveUsual", "GaveCredit", "RefusedCredit",
-    "SoldBadBatch", "SlowReply", "NoReply", "SentAway",
+    "SoldBadBatch", "SlowReply", "NoReply", "SentAway", "LikedSample", "DislikedSample",
 ]
 BARKS = "Story/DT_Barks.csv"
 # The case file's names (Plugins/FeloniousSim/Source/FeloniousSim/Public/Case/CaseModel.h).
@@ -118,6 +118,7 @@ CASE_EVIDENCE = [
     "CustomerTalks", "UndercoverBuy", "PlainView", "SearchRecord", "ProductSeized", "GrowSeized",
     "PackagingSeized", "CashSeized", "PhoneSeized", "LargeCashReport", "StructuringFlag", "BigCashPurchase",
     "FrontAudit", "NetWorthGap", "KnownAssociates", "CrewArrest", "CrewStatement", "CrewTip",
+    "NotebookSeized",
 ]
 CASE_LINES = ["None", "ReasonableSuspicion", "ProbableCause", "BeyondReasonableDoubt"]
 CASE_WARRANTS = ["Search", "Arrest"]
@@ -474,6 +475,8 @@ TABLES = {
         "SickBelowSafety": PERCENT,
         "SickAfterHours": ("int", 0, 168),
         "SickDays": ("int", 0, 30),
+        "SampleMinGrams": ("num", 0.05, 10),
+        "SampleAfterHours": ("int", 0, 168),
         "Notes": MAY_BE_BLANK,
     },
     "Economy/DT_CashRules.csv": {
@@ -481,6 +484,12 @@ TABLES = {
         "BrickLitersPer1000USD": ("num", 0.01, 10),
         "CountMinutesPer1000USD": ("num", 0.1, 1000),
         "CountMinutesPerBrick": ("num", 0, 60),
+        "Notes": MAY_BE_BLANK,
+    },
+    "Economy/DT_PreRollRules.csv": {
+        "Version": VERSION,
+        "PriceUSD": ("num", 0.01, 1000),
+        "MostPerVisit": ("int", 1, 100),
         "Notes": MAY_BE_BLANK,
     },
     "Growing/DT_Equipment.csv": {
@@ -1327,6 +1336,7 @@ PLANT_STRAINS = "Growing/DT_PlantStrains.csv"
 PLANT_RULES = "Growing/DT_PlantRules.csv"
 CRAFT_RULES = "Crafting/DT_CraftRules.csv"
 STASH_RULES = "Crafting/DT_StashRules.csv"
+NERVE_RULES = "Nerve/DT_NerveRules.csv"
 STASH_SPOT = "Stash_Floorboard"     # the row of DT_Equipment the stash model reads
 QUALITY_WEIGHTS = ["WeightPotency", "WeightAroma", "WeightLook", "WeightSmoothness", "WeightSafety", "WeightConsistency"]
 
@@ -2430,6 +2440,11 @@ TABLES.update({
         "SpeedBonusPerLevel": SHARE,
         "RevealEdgesLevel": ("int", 0, 100),
         "RevealPerfectLevel": ("int", 0, 100),
+        "NotebookVersion": VERSION,
+        "NotebookUsualOver": ("int", 1, 100),
+        "NotebookGoodFinish": SHARE,
+        "NotebookMasterMinutes": ("num", 1, 10000),
+        "NotebookLoss": ("num", 0, 0.5),
     },
     STASH_RULES: {
         "Version": VERSION,
@@ -2437,6 +2452,26 @@ TABLES.update({
         "LitersPer1000USD": ("num", 0.01, 10),
         "FreshDays": ("num", 0, 30),
         "FreshConcealmentPercent": PERCENT,
+        "Notes": MAY_BE_BLANK,
+    },
+    NERVE_RULES: {
+        "Version": VERSION,
+        "SettleMinutes": ("num", 1, 1440),
+        "FullNightHours": ("num", 1, 12),
+        "Notes": MAY_BE_BLANK,
+    },
+    "Nerve/DT_NerveEvents.csv": {
+        "Version": VERSION,
+        "Event": ("event",),
+        "NerveChange": ("num", -50, 50),
+        "Jolt": ("num", 0, 100),
+        "Notes": MAY_BE_BLANK,
+    },
+    "Nerve/DT_NerveBands.csv": {
+        "Version": VERSION,
+        "MinNerve": ("num", 0, 99),
+        "Steadiness": ("num", 0.1, 1),
+        "SleepRestore": ("num", 1, 100),
         "Notes": MAY_BE_BLANK,
     },
 })
@@ -3776,6 +3811,70 @@ def check_stash(rows_of):
                                                    f"Put {theirs}, or change them together: a bag takes the same room under the floor as in a car.")
 
 
+def words_of(name):
+    """The words in a row name or an event tag, in small letters: Room.QuietNeighbor.Tried is room, quiet, neighbor, tried."""
+    return [word.lower() for word in re.findall(r"[A-Z]+(?![a-z])|[A-Z]?[a-z0-9]+", name)]
+
+
+def product_named_in(name, products):
+    """The first of these products whose words are in the name, one after the other, or None."""
+    words = words_of(name)
+    for product in sorted(products):
+        theirs = words_of(product)
+        if any(words[start:start + len(theirs)] == theirs for start in range(len(words))):
+            return product
+    return None
+
+
+def check_nerve(rows_of):
+    """The player's Nerve (C13 and M9): real events, bands that climb, and nothing the player grows or sells that calms (content rule 3)."""
+    rules, events, bands = (rows_of(table) for table in (NERVE_RULES, "Nerve/DT_NerveEvents.csv", "Nerve/DT_NerveBands.csv"))
+    if rules is not None and "Demo" not in rules:
+        problem(f"Data/{NERVE_RULES}", "needs a row named Demo: the Nerve model reads that row.")
+
+    products = {name for name, row in (rows_of("Crafting/DT_CraftItems.csv") or {}).items() if row["Kind"] == "Product"}
+    products.update(rows_of("Growing/DT_PlantStrains.csv") or {}, rows_of("Products/DT_Products.csv") or {})
+    tags = {row["Tag"] for row in (rows_of("Story/DT_StoryTags.csv") or {}).values()}
+    listed = {}
+    for name, row in (events or {}).items():
+        where, event = f"Data/Nerve/DT_NerveEvents.csv, row {name}", row["Event"]
+        change, jolt = num(row, "NerveChange"), num(row, "Jolt")
+        if change < 0:
+            product = product_named_in(name, products) or product_named_in(event, products)
+            if product or event.startswith((*NO_PRACTICE_FROM, "Product.")):
+                problem(f"{where}, NerveChange", f"{row['NerveChange']} would let {product or event} calm the player. Using product never helps "
+                                                 "them (content rule 3): only ordinary life calms, such as sleep, a meal or a call home. Delete the row.")
+                continue
+            if jolt:
+                problem(f"{where}, Jolt", f"is {row['Jolt']}, but NerveChange is below 0, so this is something calming, and that never startles anyone. Put 0.")
+        elif not change and not jolt:
+            problem(f"{where}, NerveChange", "is 0 and so is Jolt, so this row does nothing. Put how much it rattles the player, or delete the row.")
+        if tags and event not in tags:
+            problem(f"{where}, Event", f"'{event}' is not a Tag in DT_StoryTags, so it would never happen. {pick(event, sorted(tags))}")
+        if event in listed:
+            problem(f"{where}, Event", f"{event} is already in row {listed[event]}, and only the first one counts. Keep one of the two.")
+        listed.setdefault(event, name)
+
+    before = None
+    for name, row in (bands or {}).items():
+        where = f"Data/Nerve/DT_NerveBands.csv, row {name}"
+        if before is None:
+            if num(row, "MinNerve"):
+                problem(f"{where}, MinNerve", f"{row['MinNerve']} has to start at 0, so there's a row for a calm player.")
+            if num(row, "Steadiness") != 1:
+                problem(f"{where}, Steadiness", f"{row['Steadiness']} has to be 1 in the first row: calm hands are steady.")
+            for rule in (rules or {}).values():
+                if num(row, "Version") > num(rule, "Version"):
+                    problem(f"{where}, Version", f"is {row['Version']}, but Nerve arrives in version {rule['Version']}. Put {rule['Version']}.")
+        else:
+            if num(row, "MinNerve") <= num(bands[before], "MinNerve"):
+                problem(f"{where}, MinNerve", f"{row['MinNerve']} has to be above {before} ({bands[before]['MinNerve']}): the rows go from calm to rattled.")
+            if num(row, "Steadiness") > num(bands[before], "Steadiness"):
+                problem(f"{where}, Steadiness", f"{row['Steadiness']} can't be above {before} ({bands[before]['Steadiness']}): "
+                                                "more Nerve never makes hands steadier.")
+        before = name
+
+
 def check_cash(rows_of):
     """Design rules for cash banded into bricks: a brick has to take less room and less counting than the same cash loose."""
     rules, recipes = rows_of("Economy/DT_CashRules.csv"), rows_of("Crafting/DT_Recipes.csv")
@@ -3803,6 +3902,65 @@ def check_cash(rows_of):
         if dollars and num(row, "CountMinutesPerBrick") >= loose_minutes:
             problem(f"{where}, CountMinutesPerBrick", f"is {row['CountMinutesPerBrick']}, but the ${dollars:g} in a brick takes {loose_minutes:g} minutes loose, "
                                                       "so banding it saves no counting. Put less.")
+
+
+def check_samples(rows_of):
+    """Design rules for free samples: one weighed out right is one a regular will take, and it uses up what is weighed."""
+    trust, recipes, steps = rows_of("Economy/DT_TrustRules.csv"), rows_of("Crafting/DT_Recipes.csv"), rows_of("Crafting/DT_RecipeSteps.csv")
+    if trust is None or recipes is None or steps is None:
+        return
+    bagging = recipes.get("Bag_Sample")
+    if bagging is None:
+        problem("Data/Crafting/DT_Recipes.csv", "needs a recipe named Bag_Sample: it's how a free sample is made.")
+        return
+    weigh = next((row for row in steps.values() if row["Recipe"] == "Bag_Sample" and row["Control"] == "Weight"), None)
+    if weigh is None:
+        problem("Data/Crafting/DT_Recipes.csv, row Bag_Sample", "has no Weight step in DT_RecipeSteps, so nothing says how much goes in a sample.")
+        return
+    target = num(weigh, "Target")
+    if num(bagging, "Input1Amount") != target:
+        problem("Data/Crafting/DT_Recipes.csv, row Bag_Sample, Input1Amount", f"is {bagging['Input1Amount']}, but the Weigh step in DT_RecipeSteps "
+                                                                             f"aims for {target:g}, and that is what comes out of the jar. Put {target:g}.")
+    lightest = round(target - num(weigh, "PerfectBand"), 4)
+    for name, row in trust.items():
+        if num(row, "SampleMinGrams") > lightest:
+            problem(f"Data/Economy/DT_TrustRules.csv, row {name}, SampleMinGrams", f"is {row['SampleMinGrams']}, but Bag_Sample aims for {target:g} g, so a "
+                                                                                   f"well-weighed sample could be refused at the door. Put {lightest:g} or less.")
+
+
+def check_pre_rolls(rows_of):
+    """Design rules for pre-rolls (C22): worth more than the same Shake in a bag, and less than the next grade up."""
+    rules, recipes = rows_of("Economy/DT_PreRollRules.csv"), rows_of("Crafting/DT_Recipes.csv")
+    if rules is None or recipes is None:
+        return
+    if "Demo" not in rules:
+        problem("Data/Economy/DT_PreRollRules.csv", "needs a row named Demo: selling pre-rolls reads that row.")
+    rolling = recipes.get("Roll_PreRolls")
+    if rolling is None:
+        problem("Data/Crafting/DT_Recipes.csv", "needs a recipe named Roll_PreRolls: without it there are no pre-rolls to sell.")
+        return
+    spot = "Data/Crafting/DT_Recipes.csv, row Roll_PreRolls"
+    for column, item in (("Input1", "Buds"), ("Output", "PreRoll")):
+        if rolling[column] != item:
+            problem(f"{spot}, {column}", f"is {rolling[column]}, but the game takes the buds and hands over pre-rolls by these names. Put {item}.")
+    grams, count, arrives = num(rolling, "Input1Amount"), num(rolling, "OutputAmount"), num(rolling, "Version")
+    grades = rows_of("Economy/DT_GradePrices.csv") or {}
+    # What a gram brings in a bag, from the regulars. An undercover buyer pays anything, so he doesn't count.
+    pays = [num(row, "PaysPerGramUSD") for row in (rows_of("Economy/DT_Customers.csv") or {}).values() if row["bIsUndercover"] != "True"]
+    for name, row in rules.items():
+        where = f"Data/Economy/DT_PreRollRules.csv, row {name}"
+        if num(row, "Version") != arrives:
+            problem(f"{where}, Version", f"is {row['Version']}, but Roll_PreRolls arrives in version {arrives:g}. Make the two the same.")
+        if not (grams and count and pays and "Shake" in grades and "Mids" in grades):
+            continue
+        per_gram = num(row, "PriceUSD") * count / grams
+        shake, mids = (num(grades[grade], "PriceMultiplier") for grade in ("Shake", "Mids"))
+        if per_gram <= max(pays) * shake:
+            problem(f"{where}, PriceUSD", f"is {row['PriceUSD']}, which is ${per_gram:g} for a gram of Shake. A regular pays up to ${max(pays) * shake:g} "
+                                          "for it in a bag, so nobody would roll any. Put more.")
+        if per_gram >= min(pays) * mids:
+            problem(f"{where}, PriceUSD", f"is {row['PriceUSD']}, which is ${per_gram:g} for a gram of Shake. Mids bring ${min(pays) * mids:g} in a bag, "
+                                          "so it would pay to grow bad buds on purpose. Put less.")
 
 
 def check_gear(equipment, wear, items, recipes):
@@ -5961,7 +6119,10 @@ def check_rules(tables):
     check_crafting(equipment, craft_items, recipes, recipe_steps)
     check_learning(rows_of)
     check_stash(rows_of)
+    check_nerve(rows_of)
     check_cash(rows_of)
+    check_samples(rows_of)
+    check_pre_rolls(rows_of)
     check_gear(equipment, rows_of("Growing/DT_GearWear.csv"), craft_items, recipes)
     check_built(equipment, recipes)
     check_grow_room(plant_rules, rows_of("Growing/DT_GrowRoomRules.csv"), rows_of("Growing/DT_GrowProblems.csv"),

@@ -12,6 +12,7 @@ tables. This script reads them through the one schema for every table
 Usage (works in fish and bash):
   python3 Tools/story.py build   check, then rewrite the three files above
   python3 Tools/story.py check   check only; also fails if one of them is out of date
+  python3 Tools/story.py early   list what a demo with only versions 1, 2 and 6 takes from version 6
 
 It uses only Python's standard library. GitHub runs "check" on every push.
 """
@@ -80,9 +81,35 @@ GROWER_VERSION = 4      # the demo version these lines arrive in
 GIFT = "Room.Gift."
 # A second version of an Inspect line, for once the room is the player's own (Room.Feels.Home).
 HOME = "_Home"
+# And a third, for the boxes: after Story.MoveUp.Accepted, until the keys go back.
+LEAVING = "_Leaving"
 # Version 5 is done when a tester calls the room this unprompted, so no line may say it first.
 NEVER_SAID = re.compile(r"\bmy (own )?place\b", re.IGNORECASE)
 SCREEN_TEXT = "UI/DT_ScreenText.csv"
+# Version 6, "Ready to share". Each of these goes out as Demo.Ending.<name> and has to end on a card,
+# whatever the player did, so a stranger always plays to an ending.
+ENDINGS = ("MoveUp", "Stayed", "Evicted", "Caught")
+ENDING = "Demo.Ending."
+ENDING_VERSION = 6
+# Version 6 might be built straight after version 2 (docs/proposals/roadmap-order.md). Then nobody from versions
+# 3 to 5 exists, and Feature.ShortEnding is on to let in the scenes that stand in for them.
+EARLY_VERSION = 2
+SHORT_ENDING = "Feature.ShortEnding"
+STEAM_PAGE = "Feature.SteamPage"  # off until the page is up, so no ending can count on it
+# What OnlyIf can ask that only versions 3 to 5 know: trust, the debt and bought furniture.
+LATER_CONDITIONS = ("Customer.", "Debt.", "Room.Upgrades.", "Room.Feels.")
+LATER_WORDS = ("debt", "debts", "tuition")  # besides the names of the people who aren't there yet
+# How version six's rows are told apart by name, so the check still finds them if the early order gives them Version 2.
+ENDING_SCENES = ("MoveUp_", "End_", "Secret_")
+ENDING_LINES = ("GoalMoveUp", "Summary_SavingsOnTrack", "Summary_SavingsShort", "Summary_LastDay")
+# The other tables whose Version 6 rows come along whole.
+EARLY_TABLES = ("Story/DT_Characters.csv", "UI/DT_ScreenText.csv", "UI/DT_Settings.csv", "UI/DT_SettingOptions.csv",
+                "Audio/DT_Soundscape.csv", "Progression/DT_TrackedStats.csv", "Progression/DT_Achievements.csv")
+TRACKED_STATS = "Progression/DT_TrackedStats.csv"
+# The numbers on the end card (docs/achievements.md), each a row EndCard_<stat> of DT_ScreenText.
+END_CARD = "EndCard_"
+END_CARD_STATS = ("DaysInBusiness", "PlantsHarvested", "BagsSold", "CustomersServed",
+                  "MoneyEarned", "RentsPaidOnTime", "HighestHeat", "BestGrade")
 # What OnlyIf can ask besides an event the dialogue has sent: things another system knows
 # (Data/Story/README.md, "How scenes play").
 CONDITIONS = ("Cash.", "Customer.", "Debt.", "Feature.", "Room.Grow.", "Room.Upgrades.")
@@ -142,6 +169,7 @@ OWNER_BY_PREFIX = [
     ("Order.", "Fired by the dialogue; the order system creates the order"),
     ("Debt.Pay", "Fired by the dialogue; the economy checks the cash and pays the debt"),
     ("Rent.Pay", "Fired by the dialogue; the economy checks the cash and pays the rent"),
+    ("Rent.Paid", "Economy: a rent went through"),
     ("Rent.", "Fired by the dialogue; the economy applies it"),
     ("Debt.", "Debt system"),
     ("Supply.", "Fired by the dialogue; the economy applies it"),
@@ -273,6 +301,19 @@ def check(characters, scenes, barks, tokens) -> None:
             if row["Name"] not in seen:
                 problem(row["_where"], "can't be reached from the start of its scene")
 
+        # And the scene should be able to end from every row.
+        ends, more = set(), True
+        while more:
+            more = False
+            for row in rows:
+                ways = [row[target] for label, target in CHOICES if row[label]] or [row["Next"]]
+                if row["Name"] not in ends and any(not way or way in ends or way not in names for way in ways):
+                    ends.add(row["Name"])
+                    more = True
+        for row in rows:
+            if row["Name"] not in ends:
+                problem(row["_where"], "goes round in a circle, so its scene never ends")
+
     for row in barks:
         if len(row["Line"]) > MAX_LINE:
             warn(row["_where"], f"line is {len(row['Line'])} characters; over {MAX_LINE} is hard to read")
@@ -287,6 +328,7 @@ def check(characters, scenes, barks, tokens) -> None:
     check_memory(scenes, barks)
     check_grower(barks)
     check_room(scenes, barks)
+    check_endings(speakers, by_scene, barks)
 
 
 def check_grower(barks) -> None:
@@ -345,12 +387,14 @@ def check_room(scenes, barks) -> None:
     for row in scenes:
         if row["Event"].startswith(GIFT):
             thing = row["Event"][len(GIFT):]
-            if f"Inspect_{thing}" not in looks:
-                problem(row["_where"], f"leaves {thing} in the room, so DT_Barks needs a Player line with Situation Inspect_{thing} and Channel Inspect")
+            for situation in (f"Inspect_{thing}", f"Inspect_{thing}{LEAVING}"):
+                if situation not in looks:
+                    problem(row["_where"], f"leaves {thing} in the room, so DT_Barks needs a Player line with Situation {situation} and Channel Inspect")
     for row in barks:
         situation = row["Situation"]
-        if situation.startswith("Inspect_") and situation.endswith(HOME) and (row["Speaker"], situation[:-len(HOME)]) not in situations:
-            problem(row["_where"], f"needs a plain {situation[:-len(HOME)]} line too, for before the room is the player's own")
+        for ending, before in ((HOME, "the room is the player's own"), (LEAVING, "the player moves out")):
+            if situation.startswith("Inspect_") and situation.endswith(ending) and (row["Speaker"], situation[:-len(ending)]) not in situations:
+                problem(row["_where"], f"needs a plain {situation[:-len(ending)]} line too, for before {before}")
     for row in [*scenes, *barks]:
         if NEVER_SAID.search(row["Line"]) or any(NEVER_SAID.search(row.get(label, "")) for label, _ in CHOICES):
             problem(row["_where"], "says \"my place\". Version five's test is whether a player says that unprompted, so the game never does")
@@ -376,6 +420,126 @@ def check_room(scenes, barks) -> None:
                 problem(where, f"no line of dialogue sends {tag}, so this never plays")
             elif field == "OnlyIf" and not tag.startswith(CONDITIONS):
                 problem(where, f"nothing sets {tag}, so this never plays. It has to be an event the dialogue sends, or start with one of {', '.join(CONDITIONS)}")
+
+
+def scenes_of(cast: str, by_scene, speakers) -> dict[str, list[dict[str, str]]]:
+    """The scenes that can play in the "full" demo, or in the "early" one that has only versions 1, 2 and 6."""
+    if cast == "full":
+        return {name: rows for name, rows in by_scene.items() if rows[0]["OnlyIf"] != SHORT_ENDING}
+
+    there = (*range(1, EARLY_VERSION + 1), ENDING_VERSION)
+    kept = {name: rows for name, rows in by_scene.items()
+            if int(rows[0]["Version"]) in there and all(int(speakers[row["Speaker"]]["Version"]) in there for row in rows)}
+    sent_at_all = {row["Event"] for rows in by_scene.values() for row in rows}
+
+    def can_happen(tag: str, sent: set[str]) -> bool:
+        if not tag or tag in sent or tag in (SHORT_ENDING, STEAM_PAGE):
+            return True
+        return tag not in sent_at_all and not tag.startswith(("Feature.", *LATER_CONDITIONS))
+
+    while True:  # dropping a scene can take away the flag another one waits for
+        sent = {row["Event"] for rows in kept.values() for row in rows}
+        left = {name: rows for name, rows in kept.items() if can_happen(rows[0]["StartsOn"], sent) and can_happen(rows[0]["OnlyIf"], sent)}
+        if len(left) == len(kept):
+            return kept
+        kept = left
+
+
+def always_sent(rows: list[dict[str, str]]) -> set[str]:
+    """The events a scene sends whichever choices the player makes."""
+    by_name = {row["Name"]: row for row in rows}
+
+    def from_here(name: str, seen: frozenset) -> set[str] | None:
+        if name in seen:
+            return None  # a loop back: the way out of it decides
+        row = by_name[name]
+        ways = [row[target] for label, target in CHOICES if row[label]] or [row["Next"]]
+        found = [from_here(way, seen | {name}) if way else set() for way in ways]
+        found = [events for events in found if events is not None]
+        return ({row["Event"]} - {""}) | (set.intersection(*found) if found else set())
+
+    return from_here(rows[0]["Name"], frozenset()) or set()
+
+
+def early_lines(barks) -> list[dict[str, str]]:
+    """The single lines a demo with only versions 1, 2 and 6 takes from version 6."""
+    plain = {row["Situation"] for row in barks if row["Speaker"] == "Player" and int(row["Version"]) <= EARLY_VERSION}
+    return [row for row in barks if row["Situation"] in ENDING_LINES
+            or row["Situation"].endswith(LEAVING) and row["Situation"].removesuffix(LEAVING) in plain]
+
+
+def check_endings(speakers, by_scene, barks) -> None:
+    """Version 6: every ending reaches one card, last, whatever the player did and whichever versions are in the build."""
+    said_already = set()  # so a problem both demos have is only told once
+
+    def once(where: str, message: str) -> None:
+        if (where, message) not in said_already:
+            said_already.add((where, message))
+            problem(where, message)
+
+    for cast, build in (("full", "the full demo"), ("early", f"a demo with only versions 1, {EARLY_VERSION} and {ENDING_VERSION}")):
+        there = scenes_of(cast, by_scene, speakers)
+
+        def certain(rows) -> bool:
+            """Plays for everybody: nothing that depends on how the run went, or on the Steam page."""
+            only = rows[0]["OnlyIf"]
+            return not only or only.startswith("Feature.") and only != STEAM_PAGE
+
+        for ending in ENDINGS:
+            # Everything that could play, in order: scenes that share an event play in the table's order.
+            events, sure, playing, sender = [ENDING + ending], {ENDING + ending}, [], {}
+            for event in events:
+                for name, rows in there.items():
+                    first = rows[0]
+                    if first["StartsOn"] != event:
+                        continue
+                    playing.append(rows)
+                    if first["Day"]:
+                        once(f"{first['_where']}, Day", "is set, and an ending can come on any day. Leave it empty, or this scene might never play")
+                    if event in sure and certain(rows):
+                        sure |= always_sent(rows)
+                    for new in dict.fromkeys(row["Event"] for row in rows if row["Event"]):
+                        if new.startswith(ENDING):
+                            once(first["_where"], f"sends {new} in the middle of the {ending} ending, so one run would get two endings")
+                        elif new in sender:
+                            once(first["_where"], f"sends {new}, and so does {sender[new]}. In {build} both can play, so what follows would start twice")
+                        else:
+                            sender[new] = name
+                            events.append(new)
+
+            cards = [rows for rows in playing if rows[0]["Channel"] == "Ending" and rows[0]["OnlyIf"] != STEAM_PAGE]
+            if not any(certain(rows) and rows[0]["StartsOn"] in sure for rows in cards):
+                problem(f"Data/{SCENES}", f"In {build}, {ENDING}{ending} doesn't always reach an end card. Every player needs one, whatever they chose, "
+                                          "so follow it scene by scene from there to a scene with Channel Ending and no OnlyIf")
+            for rows in cards[1:]:
+                once(rows[0]["_where"], f"is a second end card for the {ending} ending. {cards[0][0]['Scene']} is the first, and a run gets one")
+            if cards:
+                for rows in playing[next(i for i, rows in enumerate(playing) if rows is cards[0]) + 1:]:
+                    if rows[0]["Channel"] != "Ending":
+                        once(rows[0]["_where"], f"plays after {cards[0][0]['Scene']}, and nothing follows the card. Move it above the card in the table")
+
+        if cast == "early":
+            absent = [row["DisplayName"] for row in speakers.values() if EARLY_VERSION < int(row["Version"]) < ENDING_VERSION]
+            missing = re.compile(r"\b(" + "|".join(map(re.escape, (*absent, *LATER_WORDS))) + r")\b", re.IGNORECASE)
+            endings = [row for name, rows in there.items() if name.startswith(ENDING_SCENES) for row in rows]
+            for row in endings + early_lines(barks):
+                said = missing.search(" ".join(row.get(field, "") for field in ("Line", *(label for label, _ in CHOICES))))
+                if said:
+                    problem(row["_where"], f'says "{said.group()}", and this line also plays in {build}, where nobody has heard of that. '
+                                           f"Write around it, or give that demo its own scene with OnlyIf {SHORT_ENDING}")
+
+    # The numbers on the end card.
+    screens, stats = check_data.tables_read[SCREEN_TEXT].rows, check_data.tables_read[TRACKED_STATS].rows
+    for stat in END_CARD_STATS:
+        if END_CARD + stat not in screens:
+            problem(f"Data/{SCREEN_TEXT}", f"has no row {END_CARD}{stat}. The end card shows it (docs/achievements.md)")
+    for name, row in screens.items():
+        stat = name.removeprefix(END_CARD)
+        if stat != name and "{" in row["Text"]:
+            if stat not in stats:
+                problem(f"Data/{SCREEN_TEXT}, row {name}", f"names no row of DT_TrackedStats, so there's no number to show. {check_data.pick(stat, list(stats))}")
+            elif stat not in END_CARD_STATS:
+                problem(f"Data/{SCREEN_TEXT}, row {name}", "isn't one of the end card's eight (END_CARD_STATS in Tools/story.py). Bags sold to Mitch never go on it: they'd say who he is")
 
 
 def check_heat(scenes, barks) -> None:
@@ -658,13 +822,27 @@ def script_md(characters, scenes, barks, tokens) -> str:
 
 def main() -> int:
     mode = sys.argv[1] if len(sys.argv) > 1 else "check"
-    if mode not in ("check", "build"):
+    if mode not in ("check", "build", "early"):
         print(__doc__)
         return 2
     characters, scenes, barks, tokens = load()
     if not problems:
         check(characters, scenes, barks, tokens)
         check_data.check_radio_lines(lambda table: check_data.tables_read[table].rows)
+
+    if mode == "early" and not problems:
+        by_scene = defaultdict(list)
+        for row in scenes:
+            by_scene[row["Scene"]].append(row)
+        early = scenes_of("early", by_scene, {row["Name"]: row for row in characters})
+        tables = check_data.tables_read
+        later_stats = {END_CARD + stat for stat, row in tables[TRACKED_STATS].rows.items() if EARLY_VERSION < int(row["Version"]) < ENDING_VERSION}
+        for table, names in ((SCENES, [name for name in early if name.startswith(ENDING_SCENES)]),
+                             (BARKS, [row["_where"].rpartition(" ")[2] for row in early_lines(barks)]),
+                             *((table, [name for name, row in tables[table].rows.items() if row["Version"] == str(ENDING_VERSION) and name not in later_stats])
+                               for table in EARLY_TABLES)):
+            print(f"Data/{table}: " + " ".join(names))
+        return 0
 
     if not problems:
         built = {TAGS: tags_csv(scenes), SCRIPT: script_md(characters, scenes, barks, tokens),

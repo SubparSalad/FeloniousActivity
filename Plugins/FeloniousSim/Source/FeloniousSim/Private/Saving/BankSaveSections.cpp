@@ -17,9 +17,9 @@ namespace SaveSim
 	{
 		inline constexpr int MostMachines = 1'000'000; // far past any building, and safe to multiply by a week's sales
 
-		// What a front takes in and buys in one week. Closing the books multiplies these (extra supplies make
-		// room for about three times their cost in sales), so they stop well short of the most cash there can be.
-		inline constexpr std::int64_t HighestInAWeek = Limits::HighestCents / 1000;
+		// Closing the books multiplies what a front took in and bought in the week (extra supplies make room
+		// for about three times their cost in sales), so a week stops well short of the most cash there can be.
+		static_assert(LaunderingSim::MostInAWeek <= Limits::HighestCents / 1000);
 
 		using FTypeNames = std::vector<std::string>;
 
@@ -54,7 +54,7 @@ namespace SaveSim
 			Fields.Cents(14, OwnerPaidIn);
 			Fields.Cents(15, DebtAfter);
 			Fields.Minute(16, ClosedAt);
-			Fields.Check(RealSales <= HighestInAWeek && CashThroughTill <= HighestInAWeek && ExtraSupplies <= HighestInAWeek);
+			Fields.Check(RealSales <= LaunderingSim::MostInAWeek && CashThroughTill <= LaunderingSim::MostInAWeek && ExtraSupplies <= LaunderingSim::MostInAWeek);
 		}
 
 		template <typename TFields, typename TFront>

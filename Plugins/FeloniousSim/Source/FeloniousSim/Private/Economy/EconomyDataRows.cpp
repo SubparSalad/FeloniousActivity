@@ -16,6 +16,7 @@ static_assert(static_cast<uint8>(EEconomyEventType::WaitingAtDoor) == static_cas
 static_assert(static_cast<uint8>(EEconomyEventType::Remembered) == static_cast<uint8>(EconomySim::EEventType::Remembered), "EEconomyEventType must match EconomySim::EEventType");
 static_assert(static_cast<uint8>(EEconomyEventType::StoppedTexting) == static_cast<uint8>(EconomySim::EEventType::StoppedTexting), "EEconomyEventType must match EconomySim::EEventType");
 static_assert(static_cast<uint8>(EEconomyEventType::GotSick) == static_cast<uint8>(EconomySim::EEventType::GotSick), "EEconomyEventType must match EconomySim::EEventType");
+static_assert(static_cast<uint8>(EEconomyEventType::PreRollsSold) == static_cast<uint8>(EconomySim::EEventType::PreRollsSold), "EEconomyEventType must match EconomySim::EEventType");
 static_assert(static_cast<uint8>(EEconomyTrustLevel::Wary) == static_cast<uint8>(EconomySim::ETrustLevel::Wary), "EEconomyTrustLevel must match EconomySim::ETrustLevel");
 static_assert(static_cast<uint8>(EEconomyTrustLevel::Loyal) == static_cast<uint8>(EconomySim::ETrustLevel::Loyal), "EEconomyTrustLevel must match EconomySim::ETrustLevel");
 static_assert(static_cast<uint8>(EEconomyOfferResult::NotAtDoor) == static_cast<uint8>(EconomySim::EOfferResult::NotAtDoor), "EEconomyOfferResult must match EconomySim::EOfferResult");
@@ -238,6 +239,8 @@ namespace EconomyRows
 			Out.SickBelowSafety = TrustRules->SickBelowSafety;
 			Out.SickAfterHours = TrustRules->SickAfterHours;
 			Out.SickDays = TrustRules->SickDays;
+			Out.SampleMinGrams = TrustRules->SampleMinGrams;
+			Out.SampleAfterHours = TrustRules->SampleAfterHours;
 
 			for (const TPair<FName, const FTrustEventRow*>& Pair : RowsInVersion<FTrustEventRow>(TrustEvents, RowsVersion))
 			{

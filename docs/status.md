@@ -65,6 +65,7 @@ Months 9 to 15, with demo version 2.
 | [The neighbor, the landlord and police at the door](people-at-the-door.md#what-each-demo-version-needs) | ✅ | ✅ | ✅ | ✅ | ✅ | Prepared, waiting for its stage |
 | [Smell, hiding and the search](mechanics/02-smell-as-air.md) | ✅ | ⬜ | ⬜ |  | ✅ | Claude can prepare its numbers and its code |
 | [The stash under the floor](../Plugins/FeloniousSim/README.md#how-the-stash-works-in-short) | ✅ | ✅ | ✅ |  | ✅ | Prepared, waiting for its stage |
+| [Shaky hands after a close call](../Plugins/FeloniousSim/README.md#how-nerve-works-in-short) | ✅ | ✅ | ✅ |  |  | Prepared, waiting for its stage |
 | [Neighbors who talk, and buyers you can't trust](mechanics/03-the-grapevine.md) | ✅ | ⬜ | ⬜ |  |  | Claude can prepare its numbers and its code |
 | [The case police build](../Plugins/FeloniousSim/README.md#how-the-case-file-works-in-short) | ✅ | ✅ | ✅ |  |  | Prepared, waiting for its stage |
 | [After the arrest](after-the-arrest.md) | ✅ | ✅ | ⬜ |  |  | Claude can prepare its code |
@@ -86,11 +87,14 @@ Months 16 to 26, with demo versions 3 to 5.
 | --- | :---: | :---: | :---: | :---: | :---: | --- |
 | [Regulars who remember](../Plugins/FeloniousSim/README.md#how-regulars-remember-in-short-demo-version-3) | ✅ | ✅ | ✅ | ✅ |  | Prepared, waiting for its stage |
 | [Making change by hand](mechanics/06-making-change.md) | ✅ | ⬜ | ⬜ |  |  | Claude can prepare its numbers and its code |
+| [Free samples](../Plugins/FeloniousSim/README.md#how-regulars-remember-in-short-demo-version-3) | ✅ | ✅ | ✅ |  |  | Prepared, waiting for its stage |
 | [Cash in bricks](../Plugins/FeloniousSim/README.md#how-cash-bricks-work-in-short) | ✅ | ✅ | ✅ |  | ✅ | Prepared, waiting for its stage |
+| [Pre-rolls from Shake](../Plugins/FeloniousSim/README.md#how-pre-rolls-work-in-short) | ✅ | ✅ | ✅ |  |  | Prepared, waiting for its stage |
 | [Skills that grow by doing](../Plugins/FeloniousSim/README.md#how-skills-work-in-short) | ✅ | ✅ | ✅ |  |  | Prepared, waiting for its stage |
 | [Strains and breeding](../Plugins/FeloniousSim/README.md#how-strains-and-genetics-work-in-short) | ✅ | ✅ | ✅ |  | ✅ | Prepared, waiting for its stage |
 | [Pests, mold and a bad batch](proposals/grow-problems.md) | ✅ | ✅ | ✅ |  | ✅ | Prepared, waiting for its stage |
 | [Exact buds](mechanics/01-bud-by-bud.md) | ✅ | ⬜ | ⬜ |  |  | Claude can prepare its numbers and its code |
+| [The recipe notebook](../Plugins/FeloniousSim/README.md#how-the-notebook-works-in-short) | ✅ | ✅ | ✅ | ✅ |  | Prepared, waiting for its stage |
 | [Gear that breaks and home repairs](../Plugins/FeloniousSim/README.md#how-gear-wears-out-in-short) | ✅ | ✅ | ✅ |  | ✅ | Prepared, waiting for its stage |
 | [The radio](audio/radio.md) | ✅ | ✅ | ⬜ | ✅ | ⬜ | Claude can prepare its code and its art |
 | [Hours, nerve and cover stories](mechanics/08-hours-in-the-day.md) | ✅ | ⬜ | ⬜ |  |  | Claude can prepare its numbers and its code |
@@ -114,6 +118,7 @@ Months 26 to 38, with demo version 6.
 | [The Steam page](marketing/steam-store-page.md) | ✅ |  |  | ✅ | ✅ | Pick a logo. Screenshots and a trailer need the finished room |
 | [Devlogs, the trailer and press](marketing/README.md) | ✅ |  |  | ✅ |  | The first devlog can go out once you've read it |
 | [Age ratings and store rules](research/age-ratings-and-stores.md) | ✅ |  |  |  |  | Prepared, waiting for its stage |
+| [Money and the business steps](business/budget-and-timeline.md) | ✅ |  |  |  |  | Part 1 of the checklist is free and can be done now |
 | [Other languages](translation.md) | ✅ |  |  | ⬜ |  | Translating waits until the lines stop changing |
 
 ### After launch
@@ -183,6 +188,7 @@ Nothing is held up by these: the designs already follow the suggested answers. T
 - [The one-room demo's story](story/demo-story.md#decisions-for-the-director)
   - The fronted ounce
   - Is the ending too long?
+  - The third ending
   - Tobes
 
 ### Before stage 3

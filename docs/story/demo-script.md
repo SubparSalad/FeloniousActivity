@@ -8,10 +8,10 @@ Every line of dialogue in the one-room demo. **v1** to **v6** say which version 
 | --- | --- | --- |
 | v1 | 9 | 94 |
 | v2 | 84 | 80 |
-| v3 | 190 | 495 |
-| v4 | 108 | 187 |
+| v3 | 190 | 512 |
+| v4 | 108 | 189 |
 | v5 | 142 | 232 |
-| v6 | 61 | 46 |
+| v6 | 131 | 79 |
 
 ## Cast
 
@@ -1566,6 +1566,39 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 <sub>event `Rent.Late`</sub>
 
 
+### MoveUp_HintPlumber
+
+*v6 · phone text · on `Rent.Paid`*
+
+> *The first time a rent goes through. It's the only place anybody says what the moving-up ending takes, and it comes with a week left to do it. GoalMoveUp joins the goal list at the same moment.*
+
+**Plumber:** first rent's behind you. question. you planning to get old in that room
+
+**Plumber:** everybody starts there. some of them finish there
+
+- ▸ *What else is there?* → `03`
+- ▸ *I just got here* → `04`
+
+`03` **Plumber:** rooms with doors on them. people ask me who's good for one
+
+→ `05`
+
+`04` **Plumber:** so did the guy on two. eleven years ago
+
+`05` **Plumber:** pay every rent. owe nobody. have {MovingUpSavings} left in the jar when day {LastDay} is over. then you and me talk
+
+
+### MoveUp_HintPruitt
+
+*v6 · phone text · on `Rent.Paid` · only if `Feature.ShortEnding`*
+
+> *Does the job of MoveUp\_HintPlumber in a demo that's built before the Plumber is (Feature.ShortEnding).*
+
+**Mr. Pruitt:** 4B. MY COUSIN HAS TWO ROOMS TO RENT. HE ASKED ME WHO PAYS. IT WAS A SHORT CONVERSATION. -MGMT
+
+**Mr. Pruitt:** HE WANTS {MovingUpSavings} UP FRONT, ONCE RENT IS PAID ON DAY {LastDay}. I'M NOT RECOMMENDING YOU. I'M WATCHING YOU. -MGMT
+
+
 ### Lenny_Late
 
 *v3 · phone text · day 10+ · on `Time.Morning` · only if `Story.Lenny.Fronted`*
@@ -2596,13 +2629,27 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 
 ### Secret_Floorboard
 
-*v6 · paper note · on `Room.Floorboard.Opened`*
+*v6 · paper note · on `Room.Floorboard.Opened` · only if `Feature.Front`*
 
 > *The hidden secret (idea #307). A folded note under the loose floorboard, left by the last tenant of 4B.*
 
 **R.:** If you found this, you found the only good spot in this apartment.
 
 **R.:** The starter kit isn't a gift. Pay him early. Don't let him get comfortable. And don't let anyone in. I let one person in.
+
+**R.:** - R., 4B, before you  
+<sub>event `Story.Secret.Found`</sub>
+
+
+### Secret_FloorboardShort
+
+*v6 · paper note · on `Room.Floorboard.Opened` · only if `Feature.ShortEnding`*
+
+> *The same note for a demo with no Plumber in it: nobody has to be paid early yet, so R. warns about the stash jar instead.*
+
+**R.:** If you found this, you found the only good spot in this apartment.
+
+**R.:** The jar in the closet isn't a gift. Nobody leaves those for free. And don't let anyone in. I let one person in.
 
 **R.:** - R., 4B, before you  
 <sub>event `Story.Secret.Found`</sub>
@@ -2725,6 +2772,38 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 <sub>event `Story.MoveUp.Accepted`</sub>
 
 
+### End_MoveUp_Cousin
+
+*v6 · at the door · on `Demo.Ending.MoveUp` · only if `Feature.ShortEnding`*
+
+> *The offer when there's no Plumber to make it (Feature.ShortEnding). Two flat knocks, no envelope book, and Lawsuit under one arm.*
+
+**Mr. Pruitt:** 4B. It's not rent day. I don't like it either.
+
+**Mr. Pruitt:** My cousin has two rooms on Calder Street, with a basement. He asked who pays. I said you do.
+
+**Mr. Pruitt:** He won't ask you any questions. It runs in the family.
+
+- ▸ *When can I move?* → `05`
+- ▸ *Are you kicking me out?* → `04`
+
+`04` **Mr. Pruitt:** I'm recommending you. It feels the same. I had to sit down.
+
+`05` **Mr. Pruitt:** End of the week. Leave the keys, the fridge and the stain.  
+<sub>event `Story.MoveUp.Accepted`</sub>
+
+
+### End_MoveUp_Boxes
+
+*v6 · a thought, shown as a subtitle · on `Story.MoveUp.Accepted`*
+
+> *Cut to the end of the week, late afternoon. The room is the player's to walk around in until the keys go back. The goodbyes below arrive one at a time while they do, and looking at things plays the Inspect lines that end in \_Leaving.*
+
+**Ash:** Moving day. Everything I own fits in three boxes.
+
+**Ash:** The closet gets its own.
+
+
 ### End_MoveUp_DoreenWarm
 
 *v6 · paper note · on `Story.MoveUp.Accepted` · only if `Story.Doreen.Friendly`*
@@ -2737,21 +2816,6 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 *v6 · paper note · on `Story.MoveUp.Accepted` · only if `Story.Doreen.Cold`*
 
 **Doreen:** 4B. Moving out? Good. I've written down your forwarding address. I write down everything. - D.
-
-
-### End_MoveUp_Pruitt
-
-*v6 · at the door · on `Story.MoveUp.Accepted`*
-
-> *Last visit. Pruitt holds out his hand for the keys. Lawsuit sits on his foot.*
-
-**Mr. Pruitt:** 4B. Keys.
-
-**Mr. Pruitt:** You paid every week. In cash. You never once asked me to fix anything.
-
-**Mr. Pruitt:** You were the worst kind of tenant. The kind I'll actually miss.
-
-**Mr. Pruitt:** Lawsuit says goodbye. He doesn't. He's a dog. But he would.
 
 
 ### End_MoveUp_Mom
@@ -2825,6 +2889,15 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 `02` **Marjorie:** Good. Then somebody knows which one he is.
 
 
+### End_MoveUp_LennyShort
+
+*v6 · phone text · on `Story.MoveUp.Accepted` · only if `Feature.ShortEnding`*
+
+> *The regulars' goodbyes in the short ending. Nobody's trust or story is kept there, so each of the three gets one that's always true.*
+
+**Lenny:** I hear you are going to Calder Street. That's the number nine bus. I used to fix the number nine. Sit on the left - Lenny
+
+
 ### End_MoveUp_Kai
 
 *v6 · phone text · on `Story.MoveUp.Accepted` · only if `Story.Kai.Friend`*
@@ -2834,11 +2907,25 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 **Kai:** see you tomorrow
 
 
+### End_MoveUp_KaiShort
+
+*v6 · phone text · on `Story.MoveUp.Accepted` · only if `Feature.ShortEnding`*
+
+**Kai:** you're MOVING and i had to hear it from lenny at the bus stop. send me the address. i deliver
+
+
 ### End_MoveUp_Nadia
 
 *v6 · phone text · on `Story.MoveUp.Accepted` · only if `Customer.Nadia.Loyal`*
 
 **Nadia:** I'll need the new address. Don't text it to me. Write it down, hand it to me, and watch me put it in an empty folder.
+
+
+### End_MoveUp_NadiaShort
+
+*v6 · phone text · on `Story.MoveUp.Accepted` · only if `Feature.ShortEnding`*
+
+**Nadia:** I'll need the new address and the same hours. Congratulations. I put those in order of importance.
 
 
 ### End_MoveUp_Wren
@@ -2862,11 +2949,64 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 **Denise:** A bigger window, I hear. Tomatoes don't like being moved. Go slowly, water after, and don't be surprised if they sulk. People too.
 
 
+### End_MoveUp_OldJob
+
+*v6 · voicemail · on `Story.MoveUp.Accepted`*
+
+> *The third voicemail from the old job, on the day it stops mattering. It ends on a very long hold tone, until the player puts the phone away.*
+
+**The old job:** Hello, VALUED FORMER TEAM MEMBER. The robot has... RESIGNED. Your old position is now... OPEN.
+
+**The old job:** It pays the same as... BEFORE. You start... YESTERDAY.
+
+**The old job:** If you are happy where you are, please... HANG UP. If you are not, please... HOLD.
+
+
+### End_MoveUp_Floorboard
+
+*v6 · paper note · on `Story.MoveUp.Accepted` · only if `Story.Secret.Found`*
+
+> *Only if R.'s note was found. The answer goes under it, and the board goes back down.*
+
+**Ash:** R. - You were right about the spot. It's empty again. Whoever's next: read both of these. - 4B
+
+
+### End_MoveUp_Pruitt
+
+*v6 · at the door · on `Story.MoveUp.Accepted`*
+
+> *Last visit, once the goodbyes are in. Pruitt holds out his hand for the keys. Lawsuit sits on his foot. Then he goes down to read the meter, and the room is the player's for one more minute.*
+
+**Mr. Pruitt:** 4B. Keys.
+
+**Mr. Pruitt:** You paid every week. In cash. You never once asked me to fix anything.
+
+**Mr. Pruitt:** You were the worst kind of tenant. The kind I'll actually miss.
+
+**Mr. Pruitt:** Lawsuit says goodbye. He doesn't. He's a dog. But he would.
+
+
+### End_MoveUp_Window
+
+*v6 · a thought, shown as a subtitle · on `Story.MoveUp.Accepted`*
+
+> *The closing scene (#278), 39 seconds, as long as its music, which starts with the first line. The player is at the window with the last box in their arms and can look around, but not walk. It's evening. About eight seconds a line, the siren far off under the third, and the phone buzzes on the last one.*
+
+**Ash:** It echoes in here now.  
+<sub>event `Story.MoveUp.Window`</sub>
+
+**Ash:** The lights come on a block at a time. Tallow Street. The viaduct. Then Calder.
+
+**Ash:** There's a siren out there. It isn't for me. I checked.
+
+**Ash:** Okay. Last box.
+
+
 ### End_MoveUp_Tease
 
 *v6 · phone text · on `Story.MoveUp.Accepted`*
 
-> *The closing scene (idea #278). Ash at the window with the last box. Sirens far off; the neighborhood lights up block by block. Then one last text from a number with no name.*
+> *The end of the closing scene: one last text, from a number with no name. The music stops on a question here.*
 
 **Unknown number:** heard 4B is moving to Calder Street
 
@@ -2877,17 +3017,161 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 
 *v6 · end card · on `Story.MoveUp.Accepted`*
 
-> *End card, shown after the tease. The last line is the wishlist prompt (idea #306).*
+> *The end card, after the tease. The player's numbers follow its last line (EndCard\_ in DT\_ScreenText), then the wishlist line if there's a page to send them to.*
 
 **:** MOVED UP
 
-**:** You paid every rent, cleared your debt and kept the door on the chain.
+**:** You paid every rent, owed nobody and left by the front door.
 
 **:** Calder Street has two rooms, a basement and someone who already knows your name.
 
 **:** Suspected of everything. Convicted of nothing.
 
+
+### End_MoveUp_Wishlist
+
+*v6 · end card · on `Story.MoveUp.Accepted` · only if `Feature.SteamPage`*
+
+> *The wishlist prompt (#306), under the player's numbers, with one button. Feature.SteamPage is on once the page is up, so the demo never asks for something nobody can do.*
+
 **:** Wishlist Felonious Activity on Steam to see what's on Calder Street.
+
+
+### End_Stayed_Pruitt
+
+*v6 · at the door · on `Demo.Ending.Stayed`*
+
+> *The morning after the last day, when every rent is paid but moving up is out of reach. Most first runs end here, so it's a small win and not a failure. Two flat knocks, no envelope book. The label maker is in his cardigan pocket.*
+
+**Mr. Pruitt:** 4B. You're still here. I came up to check.
+
+**Mr. Pruitt:** Most people in this unit are gone by now. It's my tape or a better offer. You got neither.
+
+**Mr. Pruitt:** So I'm putting your name on the mailbox.
+
+- ▸ *Is that good?* → `04`
+- ▸ *Do I get a lease?* → `05`
+
+`04` **Mr. Pruitt:** It's a label. I own a machine. Don't make it a moment.
+
+→ `06`
+
+`05` **Mr. Pruitt:** You get a label. Nobody in this building has a lease. It keeps things friendly.
+
+`06` **Mr. Pruitt:** Rent's {Rent}. Every {RentDay}. You know the knock.  
+<sub>event `Story.Stayed.Settled`</sub>
+
+
+### End_Stayed_PlumberOwed
+
+*v6 · phone text · on `Story.Stayed.Settled` · only if `Debt.Unpaid`*
+
+**Plumber:** you kept the apartment. good
+
+**Plumber:** you still owe me {Debt}. so really we both kept it
+
+
+### End_Stayed_PlumberPaid
+
+*v6 · phone text · on `Story.Stayed.Settled` · only if `Debt.Paid`*
+
+**Plumber:** rent paid. tuition paid. jar's a little light
+
+**Plumber:** i had two rooms and a basement for you. somebody else got them
+
+**Plumber:** there's always a next time. that's how i stay employed
+
+
+### End_Stayed_PruittCousin
+
+*v6 · phone text · on `Story.Stayed.Settled` · only if `Feature.ShortEnding`*
+
+> *The Plumber's part in the short ending: there was a better offer, and this is what it took.*
+
+**Mr. Pruitt:** MY COUSIN GAVE THE ROOMS TO SOMEBODY ELSE. THEY HAD {MovingUpSavings}. THEY ALSO HAVE A DRUM KIT. HE'LL BE BACK. -MGMT
+
+
+### End_Stayed_DoreenWarm
+
+*v6 · paper note · on `Story.Stayed.Settled` · only if `Story.Doreen.Friendly`*
+
+**Doreen:** 4B. Your name's on the mailbox. He spelled it right. I checked it twice, out of habit. I'm glad it's you, dear. - D.
+
+
+### End_Stayed_DoreenCold
+
+*v6 · paper note · on `Story.Stayed.Settled` · only if `Story.Doreen.Cold`*
+
+**Doreen:** 4B. I see you have a name on the mailbox now. I'll have to start a new page. - D.
+
+
+### End_Stayed_Mom
+
+*v6 · voicemail · on `Story.Stayed.Settled`*
+
+**Mom:** Hi baby. I mailed you a card and it didn't come back. So you really live there.
+
+**Mom:** Your brother wants to know if the ghost gets a mailbox too. I said it's the same mailbox.
+
+**Mom:** Come on Sunday. There's soup. You can tell me about the job, or you can just have the soup.
+
+
+### End_Stayed_Kai
+
+*v6 · phone text · on `Story.Stayed.Settled` · only if `Story.Kai.Visited`*
+
+**Kai:** still in 4B? W. i just got good at the stairs
+
+
+### End_Stayed_Rival
+
+*v6 · phone text · on `Story.Stayed.Settled` · only if `Story.Rival.NoteRead`*
+
+> *The same number that sends the tease on Calder Street.*
+
+**Unknown number:** still in 4B
+
+**Unknown number:** noted
+
+
+### End_Stayed_Mailbox
+
+*v6 · a thought, shown as a subtitle · on `Story.Stayed.Settled`*
+
+> *The last moment of staying, for everybody, whoever they made friends with. Evening, in the room, with the lamp off and the window lit. The music starts with this line: the tune that's left hanging, because it only lands if you move out.*
+
+**Ash:** I went down to look at the mailbox. It says {PlayerName}, a little crooked.  
+<sub>event `Story.Stayed.Mailbox`</sub>
+
+**Ash:** I'm not fixing it. That's how you know it's mine.
+
+
+### End_Stayed_Card
+
+*v6 · end card · on `Story.Stayed.Settled`*
+
+> *The third line is the one that starts a second run: it says how close this one came. The player's numbers follow the last line.*
+
+**:** STILL HERE
+
+**:** Every rent got paid, and there's a label on the mailbox to prove it.
+
+**:** Moving up takes {MovingUpSavings} left in the jar and nobody left to pay. You had {JarAtEnd}.
+
+**:** Suspected of everything. Convicted of nothing. Paid up until {RentDay}.
+
+> *Not the Try again? of losing. This run wasn't lost.*
+
+**:** Same time next week?
+
+
+### End_Stayed_Wishlist
+
+*v6 · end card · on `Story.Stayed.Settled` · only if `Feature.SteamPage`*
+
+> *As End\_MoveUp\_Wishlist. Losing the place or getting caught never asks: nobody wants to be sold something right then.*
+
+**:** There's a lot more city past this door. Wishlist Felonious Activity on Steam to see it.
 
 
 ### End_Evicted_Notice
@@ -2953,9 +3237,39 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 
 ### End_Evicted_Kai
 
-*v6 · phone text · on `Story.Evicted.KeysReturned` · only if `Story.Kai.Met`*
+*v6 · phone text · on `Story.Evicted.KeysReturned` · only if `Story.Kai.Visited`*
 
 **Kai:** my couch is yours. it's not a good couch. there's a bike on it. i'll move the bike
+
+
+### End_Evicted_Lenny
+
+*v6 · phone text · on `Story.Evicted.KeysReturned` · only if `Customer.Lenny.Loyal`*
+
+> *He means it kindly, and it's the most useful thing he knows.*
+
+**Lenny:** This is Lenny. I lived in a bus for most of a March once. The heater is under seat fourteen. I thought you should have that - Lenny
+
+
+### End_Evicted_Nadia
+
+*v6 · phone text · on `Story.Evicted.KeysReturned` · only if `Customer.Nadia.Loyal`*
+
+**Nadia:** I heard. If you need a reference, I'll write one. It will say you answered the door. That's rarer than you'd think.
+
+
+### End_Evicted_DoreenWarm
+
+*v6 · paper note · on `Story.Evicted.KeysReturned` · only if `Story.Doreen.Friendly`*
+
+**Doreen:** 4B. There's a sandwich in the side pocket of your bag. Don't argue. Sergeant sat in your doorway all afternoon. He doesn't do that for people. - D.
+
+
+### End_Evicted_DoreenCold
+
+*v6 · paper note · on `Story.Evicted.KeysReturned` · only if `Story.Doreen.Cold`*
+
+**Doreen:** 4B. I always wrote down who came to your door. Today I wrote down who left. I didn't enjoy it. - D.
 
 
 ### End_Evicted_Floorboard
@@ -2965,6 +3279,15 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 > *Before leaving, Ash kneels by the loose floorboard. If R.'s note was found, it's still there, and Ash adds a line under it. If not, Ash leaves this on its own for whoever's next.*
 
 **Ash:** Rent comes first. Every week. - 4B
+
+
+### End_Evicted_Rival
+
+*v6 · phone text · on `Story.Evicted.KeysReturned` · only if `Story.Rival.NoteRead`*
+
+> *Answers the card under the door on day 12: FINISH YOUR LITTLE SEMESTER.*
+
+**Unknown number:** semester's over, 4B
 
 
 ### End_Evicted_Card
@@ -2980,6 +3303,64 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 **:** Suspected of everything. Convicted of nothing. Evicted, though.
 
 **:** Try again?
+
+
+### End_Caught_Phone
+
+*v6 · a thought, shown as a subtitle · on `Demo.Ending.Caught`*
+
+> *Version 2 goes straight to the card. From here on the phone keeps ringing first. A plain desk and nothing else to look at. The texts light up inside the bag, and nobody can answer them.*
+
+**Ash:** My phone's in a clear bag on a table. It keeps lighting up.
+
+
+### End_Caught_Kai
+
+*v6 · phone text · on `Demo.Ending.Caught` · only if `Story.Kai.Visited`*
+
+**Kai:** yo there's a cruiser outside your building
+
+**Kai:** it's not you right
+
+**Kai:** say it's not you
+
+
+### End_Caught_Plumber
+
+*v6 · phone text · on `Demo.Ending.Caught`*
+
+> *The first and last time he apologizes. It's the only text he sends.*
+
+**Plumber:** sorry. wrong number
+
+
+### End_Caught_DoreenWarm
+
+*v6 · paper note · on `Demo.Ending.Caught` · only if `Story.Doreen.Friendly`*
+
+> *Taped to the outside of an empty apartment.*
+
+**Doreen:** 4B. I told the deputy you were polite. It's true, so I said it twice. I'll take in your mail. I know how. - D.
+
+
+### End_Caught_DoreenCold
+
+*v6 · paper note · on `Demo.Ending.Caught` · only if `Story.Doreen.Cold`*
+
+> *Taped to the outside of an empty apartment.*
+
+**Doreen:** 4B. For my records: one tenant, one closet, one box with leaves sticking out. I thought I'd feel better about it. - D.
+
+
+### End_Caught_Mom
+
+*v6 · voicemail · on `Demo.Ending.Caught`*
+
+> *She doesn't know yet. Nothing plays after it but the card.*
+
+**Mom:** Hi baby, it's just me. I had a funny feeling, so I'm calling. It's probably the soup.
+
+**Mom:** Call me when you get this. It doesn't matter how late.
 
 
 ### End_Caught_Card
@@ -3228,6 +3609,18 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **OrderAfterGoodBag_Loyal** · phone text · v3
 
 - {Amount} around {Time} please. I told the whole bus stop about that last bag. One man clapped. It may have been unrelated - Lenny
+
+**OrderAfterSample** · phone text · v3
+
+- The little one you gave me was very good. I had it at home, with a sandwich. {Amount} around {Time} please, the paid kind - Lenny
+
+**OrderAfterSample_Wary** · phone text · v3
+
+- {Amount} around {Time}. Thank you for the free one. I looked for the catch. I'll keep looking - Lenny
+
+**OrderAfterSample_Loyal** · phone text · v3
+
+- {Amount} around {Time}? Nobody gives me free things. My bank gave me a pen once. Yours was better - Lenny
 
 **DoorAfterGoodBag_Wary** · at the door · v3
 
@@ -3629,6 +4022,18 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 - not saying i wrote a song about the last bag. it's called {ProductName}. it's short. {Amount} at {Time}?
 
+**OrderAfterSample** · phone text · v3
+
+- ok the free one was so good i got mad about it. {Amount} {Time}?
+
+**OrderAfterSample_Wary** · phone text · v3
+
+- {Amount} {Time}. the free one was good. i know what ur doing. it's kind of working
+
+**OrderAfterSample_Loyal** · phone text · v3
+
+- that little freebie?? i showed someone the empty bag. {Amount} at {Time} pls
+
 **DoorAfterGoodBag_Wary** · at the door · v3
 
 - it's kai. that last one was good. see? we can do this
@@ -4012,6 +4417,18 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 - {Amount} at {Time}. The last one was excellent. I don't use that word at work either.
 
+**OrderAfterSample** · phone text · v3
+
+- {Amount}. {Time}. The sample was good. I notice that you noticed I like it.
+
+**OrderAfterSample_Wary** · phone text · v3
+
+- {Amount}. {Time}. The sample was fine. Free is how they start. I'll pay, thank you.
+
+**OrderAfterSample_Loyal** · phone text · v3
+
+- {Amount} at {Time}. The sample was very good. I've mentioned it to someone. That's all I'm going to say.
+
 **DoorAfterGoodBag_Wary** · at the door · v3
 
 - Nadia. The last one was good. I'm told trends start somewhere.
@@ -4319,6 +4736,18 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **OrderAfterGoodBag_Loyal** · phone text · v3
 
 - I've told everyone I know about that last bag. Everyone. {Amount} around {Time}?
+
+**OrderAfterSample** · phone text · v3
+
+- That free one! Do you do that for everybody? How many everybodies are there? {Amount} around {Time}?
+
+**OrderAfterSample_Wary** · phone text · v3
+
+- {Amount} around {Time}? The free one was good, which makes me suspicious, which is new for me.
+
+**OrderAfterSample_Loyal** · phone text · v3
+
+- Best free thing I've had since a hotel forgot to charge me. {Amount} around {Time}?
 
 **DoorAfterGoodBag** · at the door · v3
 
@@ -4671,6 +5100,18 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **OrderAfterGoodBag_Loyal** · phone text · v3
 
 - Hi! {Amount} around {Time}? The last one was perfect. I told one person. It was Nadia. She already knew.
+
+**OrderAfterSample** · phone text · v3
+
+- Hi, it's Wren. The little one was really nice. You didn't have to do that. {Amount} around {Time}?
+
+**OrderAfterSample_Wary** · phone text · v3
+
+- Hi. Thank you for the free one. Nadia says nothing's free. It was good, though. {Amount} around {Time}?
+
+**OrderAfterSample_Loyal** · phone text · v3
+
+- Hi! I saved the free one for after my shift and it was lovely. {Amount} around {Time}? I'd like to pay you this time.
 
 **DoorAfterGoodBag** · at the door · v3
 
@@ -5282,6 +5723,10 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **Sells_Bags_Mylar_50** · phone text · v4
 
 - Those keep tomatoes fresh on the way to a friend's. I'm glad you have so many friends.
+
+**Sells_RollingPapers_50** · phone text · v4
+
+- Little paper sleeves. For your seed labels, I expect. I've stopped asking what people label.
 
 **Sells_Food_Plant** · phone text · v4
 
@@ -6207,6 +6652,14 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 - Sent {Customer} home with nothing.
 
+**Notebook_LikedSample** · paper note · v3
+
+- {Customer} liked the free one. Free is a kind of advertising.
+
+**Notebook_DislikedSample** · paper note · v3
+
+- Gave {Customer} the bottom of the jar. {Customer} could tell.
+
 **Notebook_PaidBack** · paper note · v3
 
 - {Customer} paid up. Crossed out. Pressed hard.
@@ -6545,6 +6998,10 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 - Thick, shiny bags. Nothing gets out of these, not even a rumor.
 
+**Inspect_RollingPapers_50** · looking at something · v4
+
+- Fifty papers. Each one is thinner than my lease, and easier to read.
+
 **Inspect_Food_Plant** · looking at something · v4
 
 - The plant gets three square meals from a bottle. I had crackers.
@@ -6809,6 +7266,123 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 - My door. I know every sound it makes, and most of the people who make them.
 
+**Inspect_Closet_Leaving** · looking at something · v6  
+*Lines that end in \_Leaving take over once the player says yes to moving up, until the keys go back. Each thing people left in the room has one, for going into a box.*
+
+- An empty closet. It still smells like a secret.
+
+**Inspect_Mattress_Leaving** · looking at something · v6
+
+- The mattress stays. We had an understanding.
+
+**Inspect_Window_Leaving** · looking at something · v6
+
+- Calder's over there. I've been looking at it for free.
+
+**Inspect_Mirror_Leaving** · looking at something · v6
+
+- Well. That's who lived here.
+
+**Inspect_CashJar_Leaving** · looking at something · v6
+
+- The jar rides with me. I'm not putting it in a box marked JAR.
+
+**Inspect_EvictionNotice_Leaving** · looking at something · v6
+
+- TELL PLUMBER, crossed out. I'm leaving it up. Somebody ought to read it.
+
+**Inspect_Clock_Leaving** · looking at something · v6
+
+- Four minutes fast. I've been early to everything in here except the rent.
+
+**Inspect_Calendar_Leaving** · looking at something · v6
+
+- The next red circle isn't mine.
+
+**Inspect_Radio_Leaving** · looking at something · v6
+
+- I'm leaving it on the calm station, for whoever's next.
+
+**Inspect_HotPlate_Leaving** · looking at something · v6
+
+- It stays. It was always the hot plate's apartment.
+
+**Inspect_Peephole_Leaving** · looking at something · v6
+
+- One last look. An empty hallway. My favorite kind.
+
+**Inspect_Floorboard_Leaving** · looking at something · v6
+
+- It still creaks differently from the others. I'm not telling anybody.
+
+**Inspect_FrontDoor_Leaving** · looking at something · v6
+
+- One door, one chain, one peephole. It held.
+
+**Inspect_Fridge_Leaving** · looking at something · v6
+
+- All that's left is half a lemon. I'm not packing it. I'm not throwing it out, either.
+
+**Inspect_SmokeAlarm_Leaving** · looking at something · v6
+
+- It blinked. I'm choosing to call that a goodbye.
+
+**Inspect_Lamp_Leaving** · looking at something · v6
+
+- The lamp goes in the box last, so it comes out first.
+
+**Inspect_WateringCan_Leaving** · looking at something · v6
+
+- Still the most legal thing I own.
+
+**Inspect_Scale_Leaving** · looking at something · v6
+
+- It says POCKET SCALE on the side. Today it's finally going in a pocket.
+
+**Inspect_GhostDrawing_Leaving** · looking at something · v6
+
+- The ghost comes down last. It was here first.
+
+**Inspect_VendingLabel_Leaving** · looking at something · v6
+
+- B4. It's going on something in the new kitchen. Always empty, always worth a try.
+
+**Inspect_Wrench_Leaving** · looking at something · v6
+
+- The wrench is in my coat. It doesn't need anything. I told it where we're going.
+
+**Inspect_BusPhoto_Leaving** · looking at something · v6
+
+- Eleven people and a bus, wrapped in my good shirt.
+
+**Inspect_Folder_Leaving** · looking at something · v6
+
+- Still empty. I packed it flat, so it stays that way.
+
+**Inspect_IndexCard_Leaving** · looking at something · v6
+
+- DON'T GET ATTACHED. It's in my wallet.
+
+**Inspect_TobesClock_Leaving** · looking at something · v6
+
+- The clock's staying. It's seen enough.
+
+**Inspect_MitchCard_Leaving** · looking at something · v6
+
+- Mitch's card. I thought about packing it. Then I thought about why.
+
+**Inspect_Tin_Leaving** · looking at something · v6
+
+- Doreen's tin. The lid still shuts without a sound. I marked the box KITCHEN.
+
+**Inspect_Tomato_Leaving** · looking at something · v6
+
+- The tomato's riding up front.
+
+**Inspect_NameTag_Leaving** · looking at something · v6
+
+- HELLO, MY NAME IS {PlayerName}. It's stuck on the first box, so they know whose it is.
+
 **StickyNote** · paper note · v5  
 *Sticky notes in Ash's handwriting (#285), for the wall by the door.*
 
@@ -6841,6 +7415,11 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **GoalDebt** · goal list · v4
 
 - Pay Plumber {Debt} by day {DebtDueDay}
+
+**GoalMoveUp** · goal list · v6  
+*Joins the list when the first rent is paid (MoveUp\_HintPlumber, or MoveUp\_HintPruitt in the short ending).*
+
+- Have {MovingUpSavings} left after day {LastDay}
 
 **NamePrompt** · on-screen prompt · v1
 
@@ -6986,6 +7565,21 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **Summary_RentPaid** · end-of-day summary · v1
 
 - Rent paid. One more week at the Halcyon. Congratulations?
+
+**Summary_SavingsOnTrack** · end-of-day summary · v6  
+*The night before the last day (DemoLengthDays) in place of RentTomorrowCovered, when the jar holds the rent and MovingUpSavingsUSD too, and nothing is owed.*
+
+- One day left. The jar has tomorrow's rent and a way out in it. Try not to look pleased.
+
+**Summary_SavingsShort** · end-of-day summary · v6  
+*The same night with the rent covered and not enough on top. With less than the rent, RentTomorrow still wins.*
+
+- One day left. The jar can keep you here. It can't get you out of here yet.
+
+**Summary_LastDay** · end-of-day summary · v6  
+*The last night, in place of RentPaid. The ending comes the next morning.*
+
+- Rent paid, and that was day {LastDay}. In the morning, somebody will want to know what's next.
 
 **Summary_RentLate** · end-of-day summary · v2
 
@@ -7237,11 +7831,14 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 - **{EvictionDeadline}** The day Ash has to be out. *From: DT_Bills.*
 - **{GraceDay}** The last day late rent is accepted. *From: DT_Bills.*
 - **{InspectionDay}** The day of the building inspection. *From: the event that announces it.*
+- **{JarAtEnd}** What was left in the jar when the last day ended, after any rent. *From: CashAtEnd in the economy's day ledger.*
+- **{LastDay}** The last day of the demo. Its ending comes the next morning. *From: DemoLengthDays in DT_GameRules.*
 - **{LateFee}** Pruitt's late fee. *From: DT_Bills.*
 - **{LessonPrice}** What Denise charges for a lesson over the phone. *From: LessonCostUSD in DT_Contacts (version 4).*
 - **{MemoryMinutes}** How many minutes the regular stood outside the last time they were kept waiting. *From: the detail of the memory the line is about (version 3).*
 - **{MemoryWeight}** What the bag a regular still remembers weighed. *From: the detail of the memory the line is about (version 3).*
 - **{MiddlePrice}** Halfway between the player's price and the customer's offer. *From: the haggle.*
+- **{MovingUpSavings}** What has to be left in the jar after the last day for the moving-up ending. *From: MovingUpSavingsUSD in DT_GameRules.*
 - **{OfferPrice}** The customer's counter-offer. *From: the customer's row in DT_Customers.*
 - **{Owed}** What a regular owes for bags on the book. *From: the regulars' credit (version 3).*
 - **{PackageFee}** What Plumber pays for holding the box. *From: DT_GameRules.*

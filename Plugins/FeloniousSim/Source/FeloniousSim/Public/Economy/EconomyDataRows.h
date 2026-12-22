@@ -458,6 +458,14 @@ struct FELONIOUSSIM_API FTrustRulesRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Bad batches", meta = (ClampMin = "0"))
 	int32 SickDays = 2;
 
+	/** A free sample lighter than this isn't enough to try: they won't take it. Keep it at or below the weight Bag_Sample aims for in DT_RecipeSteps. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Samples", meta = (ClampMin = "0"))
+	float SampleMinGrams = 0.4f;
+
+	/** Game hours after you hand over a sample that they make up their mind about it, at home. At least 1. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Samples", meta = (ClampMin = "0"))
+	int32 SampleAfterHours = 14;
+
 	/** Designer notes. Not shown to players. */
 	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
 	FString Notes;
@@ -524,7 +532,9 @@ enum class EEconomyEventType : uint8
 	/** Their trust just fell too low: a last text before they stop texting you. Line is StopsTexting. */
 	StoppedTexting,
 	/** A bad bag made them sick, and they text about it. Line is BadBatch. Order Id is tonight's order, now off, or 0. */
-	GotSick
+	GotSick,
+	/** Version 4: pre-rolls sold at the door, on top of the order, which is still open. Count says how many, Amount what they paid for all of them. */
+	PreRollsSold
 };
 
 /** Version 3: how a regular feels about you as they say a line. */
@@ -647,6 +657,10 @@ struct FELONIOUSSIM_API FEconomyDaySummary
 	/** Customers a bad bag made sick (version 3). */
 	UPROPERTY(BlueprintReadOnly, Category = "Summary")
 	int32 CustomersSick = 0;
+
+	/** Pre-rolls sold (version 4). What they sold for is already counted in Money In. */
+	UPROPERTY(BlueprintReadOnly, Category = "Summary")
+	int32 PreRollsSold = 0;
 };
 
 /** What every player sees of one regular (version 3): for the notebook. Trust itself stays on the server. */
@@ -810,6 +824,10 @@ struct FELONIOUSSIM_API FEconomyEvent
 	 */
 	UPROPERTY(BlueprintReadOnly, Category = "Event")
 	float MemoryDetail = 0.f;
+
+	/** How many pre-rolls were sold (version 4). 0 on every other event. */
+	UPROPERTY(BlueprintReadOnly, Category = "Event")
+	int32 Count = 0;
 };
 
 namespace EconomyRows

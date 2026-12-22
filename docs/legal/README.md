@@ -22,6 +22,8 @@ The [LICENSE](../../LICENSE) file at the top of the repository is a different th
 | **Before the browser version gets a public link** | Decide whether it keeps its lists of what happened for everybody, and check what claude.ai does with a run ([why](privacy-notice.md#before-the-browser-version-goes-public)) |
 | **Before the Steam page** (stage 4) | Take the [questions below](#what-to-ask-a-lawyer) to the lawyer hour that's already planned for the company and contracts |
 
+All the other business steps, with prices, are in the [business checklist](../business/checklist.md).
+
 Blanks look like `[CONTACT EMAIL]`. **Fill them in on the copy you give people, never in this repository.** It's public, and your name, email and address don't belong in it.
 
 ## Decisions for you

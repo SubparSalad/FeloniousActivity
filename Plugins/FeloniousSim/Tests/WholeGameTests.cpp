@@ -17,6 +17,8 @@
 #include "GeneticsData.h"
 #include "GrowRoomData.h"
 #include "HeatData.h"
+#include "NerveData.h"
+#include "PreRollData.h"
 #include "RecipeLearningData.h"
 #include "SaveTestStorage.h"
 #include "SkillData.h"
@@ -24,6 +26,7 @@
 #include "TestFramework.h"
 
 #include "Crafting/CraftTrail.h"
+#include "Crafting/RecipeNotebook.h"
 #include "Progression/SkillHooks.h"
 #include "Saving/BrickSaveSections.h"
 #include "Saving/EconomySaveSections.h"
@@ -31,6 +34,7 @@
 #include "Saving/GrowRoomSaveSections.h"
 #include "Saving/HeatSaveSections.h"
 #include "Saving/PlayerSaveSections.h"
+#include "Saving/PreRollSaveSections.h"
 #include "Saving/ProductSaveSections.h"
 #include "Saving/SaveSections.h"
 
@@ -96,6 +100,12 @@ namespace
 			const SimTest::FCashDataLoad CashLoad = SimTest::LoadCashData(Data, Preset, Version);
 			Keep(CashLoad.Problems);
 			Cash = CashLoad.Data;
+			const SimTest::FPreRollDataLoad PreRollLoad = SimTest::LoadPreRollData(Data, Preset, Version);
+			Keep(PreRollLoad.Problems);
+			PreRolls = PreRollLoad.Data;
+			const SimTest::FNerveDataLoad NerveLoad = SimTest::LoadNerveData(Data, Preset, Version);
+			Keep(NerveLoad.Problems);
+			Nerve = NerveLoad.Data;
 			const SimTest::FLearningData Learning = SimTest::LoadLearningData(Data);
 			Keep(Learning.Problems);
 			Lessons = Learning.In(Version);
@@ -107,7 +117,7 @@ namespace
 			const SimTest::FSkillDataLoad SkillLoad = SimTest::LoadSkillData(Data, SkillRow, Content);
 			Keep(SkillLoad.Problems);
 			Skills = SkillLoad.Data;
-			CraftRules = Crafts.RulesFor(SimTest::FCraftData::Text(Crafts.GameRules, Preset, "CraftRules"), SkillRow);
+			CraftRules = CraftSim::NotebookInVersion(Crafts.RulesFor(SimTest::FCraftData::Text(Crafts.GameRules, Preset, "CraftRules"), SkillRow), Version);
 			PlantRules = Plants.RulesRow(PlantRow);
 			RoomRules = PlantSim::PlayedRoomRules(Rooms.Room(PlantRow), Version);
 			Troubles = PlantSim::PlayedProblems(Rooms.Troubles, Version);
@@ -129,6 +139,8 @@ namespace
 		std::vector<std::string> HeatLevels; // the names of their rows
 		StashSim::FData Stash;
 		CashSim::FData Cash;
+		PreRollSim::FData PreRolls;
+		NerveSim::FData Nerve;
 		CraftSim::FLessons Lessons;
 		SkillSim::FData Skills;
 		CraftSim::FRules CraftRules;
@@ -290,6 +302,12 @@ namespace
 					HeatSim::RecordSale(Heat, Tables.Heat, Tables.Selling.Customers[static_cast<size_t>(Event.Customer)].Name == "Undercover");
 					++Did["sold a bag"];
 					break;
+				case EType::PreRollsSold:
+					CashIn += Event.Amount;
+					PreRollsSold += Event.Count;
+					HeatSim::RecordSale(Heat, Tables.Heat, Tables.Selling.Customers[static_cast<size_t>(Event.Customer)].Name == "Undercover");
+					++Did["sold pre-rolls"];
+					break;
 				case EType::Tipped:
 				case EType::CreditRepaid:
 					CashIn += Event.Amount;
@@ -298,6 +316,7 @@ namespace
 					CashOut += Event.Amount;
 					break;
 				case EType::VisitorArrived:
+					Expect(Heat.Minute == Event.Minute / EconomySim::MinutesPerHour * EconomySim::MinutesPerHour, "a knock counts in its own hour");
 					HeatSim::RecordVisitor(Heat, Tables.Heat, Event.bFirstVisit);
 					break;
 				default:
@@ -308,7 +327,7 @@ namespace
 			Events.clear();
 		}
 
-		// Crafts a recipe with clumsy hands, if they may. Uses up what goes in and tells the heat what it left behind.
+		// Crafts a recipe with clumsy hands, if they may, or half the time from their notes once they've mastered it. Uses up what goes in and tells the heat what it left behind.
 		bool Craft(const std::string& Name, CraftSim::FCraftResult& Out, float OrderGrams = 0.f)
 		{
 			const auto Found = Tables.Crafts.Recipes.find(Name);
@@ -338,8 +357,22 @@ namespace
 				const CraftSim::FStep& Wanted = Row.Recipe.Steps[Step];
 				Values[Step] = Wanted.Target + (Dice.Share() - 0.5f) * 2.6f * Wanted.Window;
 			}
-			Out = CraftSim::Craft(Row.Recipe, Tables.CraftRules, SkillSim::CrafterFor(Skills, Tables.Skills, 1.f), Values, Row.Recipe.StepCount,
-				OrderGrams, Row.Tool == "TrimKit" ? ShareOf("TrimKit") : 1.f);
+			const float Steadiness = NerveSim::SteadinessAt(Nerve, Tables.Nerve, Economy.Minute);
+			Did["crafted with shaking hands"] += Steadiness < 1.f ? 1 : 0;
+			const CraftSim::FCrafter Crafter = SkillSim::CrafterFor(Skills, Tables.Skills, Steadiness);
+			const float ToolShare = Row.Tool == "TrimKit" ? ShareOf("TrimKit") : 1.f;
+			const bool bMastered = CraftSim::CheckCanRepeat(Notebook, Tables.CraftRules, Name.c_str(), Row.Recipe, Context) == CraftSim::ECraftCheck::Ok;
+			if (bMastered && Dice.OneIn(2))
+			{
+				Out = CraftSim::CraftFromNotes(Notebook, Tables.CraftRules, Name.c_str(), Row.Recipe, Crafter, Context, ToolShare);
+				Expect(!Out.bHazard && !Out.bRuined && Out.XpGained == 0.f, Name + ": from the notes nothing goes wrong and nothing is learned");
+				++Did["repeated a recipe from the notes"];
+			}
+			else
+			{
+				Out = CraftSim::Craft(Row.Recipe, Tables.CraftRules, Crafter, Values, Row.Recipe.StepCount, OrderGrams, ToolShare);
+			}
+			CraftSim::WriteDown(Notebook, Tables.CraftRules, Name.c_str(), Out);
 			Expect(Out.Finish >= 0.f && Out.Finish <= 1.f && Out.OutputAmount >= 0.f, Name + ": a finish from 0 to 1, and never less than nothing made");
 			for (int Input = 0; Input < CraftSim::MaxInputs; ++Input)
 			{
@@ -361,10 +394,10 @@ namespace
 			return true;
 		}
 
-		// One in-game hour of everything that runs by itself.
-		void RunHour()
+		// One in-game hour of everything that runs by itself, ending at this minute.
+		void RunHour(FMinute Minute)
 		{
-			const int Hour = static_cast<int>(Economy.Minute / EconomySim::MinutesPerHour % 24);
+			const int Hour = static_cast<int>(Minute / EconomySim::MinutesPerHour % 24);
 			bool bLampOn = Hour >= 6 && Hour < (Pots[0].bPlanted && Pots[0].Plant.Stage >= PlantSim::EStage::Vegetative ? 18 : 24);
 			if (Has("Timer_Outlet"))
 			{
@@ -387,7 +420,7 @@ namespace
 			Running.bDoorOpen = bDoorOpen;
 			Running.Airflow = ShareOf("Fan_Clip");
 			Running.CoolingWatts = 150.f * ShareOf("Exhaust_FilterKit");
-			float Smell = GrowPlants(Running);
+			float Smell = GrowPlants(Running, Minute);
 			for (FTray& Tray : Trays)
 			{
 				const float DryBefore = Tray.Batch.DryGrams;
@@ -411,16 +444,25 @@ namespace
 			{
 				HeatSim::ResolveInspection(Heat, Tables.Heat, Dice.OneIn(5), Smell);
 			}
+			if (Report.Response == HeatSim::EResponse::PatrolSlowsDown)
+			{
+				NerveSim::Feel(Nerve, Tables.Nerve, "Heat.Patrol.Slowed", Economy.Minute);
+			}
 			if (Report.Response == HeatSim::EResponse::PoliceKnock)
 			{
+				NerveSim::Feel(Nerve, Tables.Nerve, "Heat.Knock.Police", Economy.Minute);
 				HeatSim::ResolveKnock(Heat, Tables.Heat, Dice.OneIn(2), false);
 			}
-			Expect(Heat.Minute == Economy.Minute / EconomySim::MinutesPerHour * EconomySim::MinutesPerHour, "the heat's clock and the jar's agree");
 			Remember(Report.Heat);
+			if (Hour == 2)
+			{
+				NerveSim::Sleep(Nerve, Tables.Nerve, Economy.Minute, Economy.Minute + 5 * EconomySim::MinutesPerHour); // a short night, every night
+			}
+			Remember(NerveSim::NerveAt(Nerve, Tables.Nerve, Economy.Minute));
 		}
 
 		// The closet's hour. Returns how much the plants smell.
-		float GrowPlants(const PlantSim::FRoomGear& Running)
+		float GrowPlants(const PlantSim::FRoomGear& Running, FMinute Minute)
 		{
 			for (int Index = 0; Index < PotCount; ++Index)
 			{
@@ -465,7 +507,7 @@ namespace
 			{
 				FPot& Pot = *Growing[Index];
 				const PlantSim::FPlant& Plant = Pot.Plant;
-				SkillSim::PracticePlantHour(Skills, Tables.Skills, Before[Index].Plant, Plant, InRoom[Index].Events, Tables.PlantRules, Economy.Minute,
+				SkillSim::PracticePlantHour(Skills, Tables.Skills, Before[Index].Plant, Plant, InRoom[Index].Events, Tables.PlantRules, Minute,
 					Practices, Before[Index].Troubles, Pot.Troubles);
 				Expect(Plant.Water >= 0.f && Plant.Water <= 1.0001f && Plant.Health >= 0.f && Plant.Health <= 1.f && Plant.Stress >= 0.f
 					&& Plant.Stress <= 1.f && Plant.Feed >= 0.f && Plant.BudGrams >= 0.f, "a plant's numbers are ones a plant can have");
@@ -480,6 +522,13 @@ namespace
 			return Smell;
 		}
 
+		void Sell(FMinute Until)
+		{
+			EconomySim::AdvanceTo(Economy, Tables.Selling, Until, Events);
+			CashSim::OpenToPay(JarBricks, Economy.Cash);
+			HearEvents();
+		}
+
 		void PassTime()
 		{
 			constexpr FMinute Waits[] = { 1, 5, 10, 10, 20, 30, 60, 120 };
@@ -488,13 +537,14 @@ namespace
 			{
 				const FMinute NextHour = (Economy.Minute / EconomySim::MinutesPerHour + 1) * EconomySim::MinutesPerHour;
 				const FMinute Next = std::min(Until, NextHour);
-				EconomySim::AdvanceTo(Economy, Tables.Selling, Next, Events);
-				CashSim::OpenToPay(JarBricks, Economy.Cash);
-				HearEvents();
+				// The clock's promise (Saving.md): on the hour, heat and the plants go before the customers.
 				if (Next == NextHour)
 				{
-					RunHour();
+					Sell(Next - 1);
+					RunHour(Next);
 				}
+				Sell(Next);
+				Expect(Heat.Minute == Economy.Minute / EconomySim::MinutesPerHour * EconomySim::MinutesPerHour, "the heat's clock and the jar's agree");
 			}
 			SkillSim::AdvanceTo(Skills, Tables.Skills, Economy.Minute);
 		}
@@ -510,6 +560,9 @@ namespace
 				}
 				else if (Order.Status == EconomySim::EOrderStatus::AtDoor)
 				{
+					const int Offered = Dice.Below(5);
+					const int Sold = PreRollSim::SellAtDoor(Economy, Tables.Selling, Order.Id, PreRolls, Offered, Tables.PreRolls, Events);
+					Expect(Sold >= 0 && Sold <= Offered, "nobody takes more pre-rolls than they're offered");
 					Sell(Order);
 				}
 			}
@@ -627,6 +680,12 @@ namespace
 					bTrimmed ? Trim.Finish : 0.5f, Tray.Batch))
 				{
 					Expect(Tray.Batch.DryGrams <= Pot.Plant.BudGrams + 0.0001f, "a harvest is no more than what grew");
+					if (Tables.PreRolls.bEnabled && Dice.OneIn(3))
+					{
+						// The buds of a plant nobody looked after. Playing at random hardly ever makes Shake, and pre-rolls need it.
+						Tray.Batch.Care = Tray.Batch.TrimQuality = Tray.Batch.AromaPotential = Tray.Batch.Consistency = 0.f;
+						Tray.Batch.PotencyPercent *= 0.2f;
+					}
 					DryGramsGrown += static_cast<double>(Tray.Batch.DryGrams);
 					if (PlantSim::SeedCount(Pot.Genes, Pot.Plant, Tables.GeneRules) > 0)
 					{
@@ -659,7 +718,28 @@ namespace
 				Expect(std::fabs(Before - PlantSim::WeightGrams(Tray.Batch) - Thrown) < 0.002f, "picked over, a batch loses what is thrown away");
 				DryGramsGone += static_cast<double>(DryBefore) - static_cast<double>(Tray.Batch.DryGrams);
 			}
+			RollPreRolls(Tray);
 			Seal(Tray, Tables.Selling.PackageSizes[static_cast<size_t>(Dice.Below(static_cast<int>(Tables.Selling.PackageSizes.size())))].Grams);
+		}
+
+		void RollPreRolls(FTray& Tray)
+		{
+			CraftSim::FCraftResult Work;
+			if (Tray.Pan.TrueGrams > 0.f || PreRollSim::CanRoll(Tables.PreRolls, Tray.Batch, Tables.PlantRules) != PreRollSim::EResult::Done
+				|| !Craft("Roll_PreRolls", Work, Tables.PreRolls.ShakeGrams))
+			{
+				return;
+			}
+			const float Before = PlantSim::WeightGrams(Tray.Batch);
+			const float DryBefore = Tray.Batch.DryGrams;
+			const int CountBefore = PreRolls.Count;
+			const bool bRolled = PreRollSim::Roll(PreRolls, Tables.PreRolls, Tray.Batch, Tables.PlantRules, Work) == PreRollSim::EResult::Done;
+			const float Used = Before - PlantSim::WeightGrams(Tray.Batch);
+			Expect(std::fabs(Used - (bRolled ? Tables.PreRolls.ShakeGrams : 0.f)) < 0.002f && (PreRolls.Count > CountBefore) == bRolled,
+				"what is rolled comes out of the tray, and nothing is rolled from nothing");
+			DryGramsGone += static_cast<double>(DryBefore) - static_cast<double>(Tray.Batch.DryGrams);
+			PreRollsMade += PreRolls.Count - CountBefore;
+			Did["rolled pre-rolls"] += bRolled ? 1 : 0;
 		}
 
 		void Seal(FTray& Tray, float Wanted)
@@ -737,6 +817,7 @@ namespace
 			{
 				// Police, or anyone else who goes through the room.
 				const auto Found = StashSim::Search(Stash, Tables.Stash, Economy.Minute, HandDice);
+				NerveSim::Feel(Nerve, Tables.Nerve, "Heat.Knock.Police", Economy.Minute);
 				if (Found.bFound)
 				{
 					CashOut += Found.Cash;
@@ -777,10 +858,10 @@ namespace
 			{
 				Gear[Wanted] = GearSim::NewGear(Wear(Wanted), GearDice);
 			}
-			constexpr const char* Supplies[] = { "Baggie", "SparePart", "RubberBand", "FilterPad", "FoilSheet", "SmallBox", "Groceries" };
+			constexpr const char* Supplies[] = { "Baggie", "SparePart", "RubberBand", "FilterPad", "FoilSheet", "SmallBox", "Groceries", "RollingPaper" };
 			if (Spend(5))
 			{
-				Items[Supplies[Dice.Below(7)]] += 20;
+				Items[Supplies[Dice.Below(8)]] += 20;
 			}
 			constexpr const char* Repairs[][2] = { { "Repair_ClipFan", "Fan_Clip" }, { "Repair_Exhaust", "Exhaust_FilterKit" }, { "Repair_Timer", "Timer_Outlet" },
 				{ "Clean_TrimKit", "TrimKit" }, { "Repair_FanBox", "Exhaust_FanBox" }, { "Calibrate_Scale", "Scale_Pocket" } };
@@ -887,6 +968,11 @@ namespace
 			{
 				Expect(StashSim::UsedLiters(Stash, Tables.Stash) <= StashSim::SpotOf(Stash, Tables.Stash, Economy.Minute).SizeLiters + 0.001f, "the stash holds what it can hold" + When);
 			}
+			Expect(PreRolls.Count >= 0 && PreRolls.Count == PreRollsMade - PreRollsSold && PreRolls.Safety >= 0.f && PreRolls.Safety <= 100.f,
+				"every pre-roll was rolled, and is sold or still in the pile" + When);
+			const float Rattled = NerveSim::NerveAt(Nerve, Tables.Nerve, Economy.Minute);
+			const float Steadiness = NerveSim::SteadinessAt(Nerve, Tables.Nerve, Economy.Minute);
+			Expect(Rattled >= 0.f && Rattled <= NerveSim::MaxNerve && Steadiness > 0.f && Steadiness <= 1.f, "Nerve is 0 to 100, and hands never stop working or get better than steady" + When);
 			for (const auto& [Item, Count] : Items)
 			{
 				Expect(Count >= 0.0, "never fewer than no " + Item + When);
@@ -904,9 +990,10 @@ namespace
 			bool bWritten = Store.Apply(EconomyChanges(Selling));
 			const auto Put = [&Store, &bWritten](std::uint16_t Kind, const std::string& Key, const FSection& Section) { bWritten = Store.Put(Kind, Key, Section) && bWritten; };
 			Put(Section::Bricks, "", WriteBricks(JarBricks));
+			Put(Section::PreRolls, "Drawer", WritePreRolls(PreRolls));
 			Put(Section::Heat, "Home", WriteHeat({ "Demo", Heat }, Tables.HeatLevels));
 			Put(Section::Stash, FloorStashSaveKey, WriteStash({ Stash, {} }));
-			Put(Section::Player, "Player1", WritePlayer({ Skills, Known }, Tables.Skills));
+			Put(Section::Player, "Player1", WritePlayer({ Skills, Known, Nerve, Notebook }, Tables.Skills));
 			Put(Section::GrowRoom, DemoHomeSaveKey, WriteGrowRoom({ "Demo", Room }));
 			FHomeGearSave Home;
 			Home.Random = GearDice;
@@ -950,9 +1037,12 @@ namespace
 			Heat = HeatSim::FHeat{};
 			Stash = StashSim::FStash{};
 			JarBricks.clear();
+			PreRolls = PreRollSim::FPile{};
 			Skills = SkillSim::FSkills{};
 			Practices = SkillSim::FPractices{};
 			Known = CraftSim::FKnownRecipes{};
+			Nerve = NerveSim::FNerve{};
+			Notebook = CraftSim::FNotebook{};
 			Room = PlantSim::FGrowRoom{};
 			Gear.clear();
 			GearDice = CraftSim::FRandom{};
@@ -997,6 +1087,7 @@ namespace
 			Expect(ReadEconomy(Find(Section::Money, ""), Find(Section::Orders, ""), Find(Section::Bills, ""), Find(Section::Regulars, ""), Tables.Selling, Economy, Notes, Problem)
 				&& Notes.empty(), "selling loads: " + Problem);
 			Read(Section::Bricks, "", [&](const FSection& In) { return ReadBricks(In, JarBricks, Problem); });
+			Read(Section::PreRolls, "Drawer", [&](const FSection& In) { return ReadPreRolls(In, PreRolls, Problem); });
 			Read(Section::Heat, "Home", [&](const FSection& In)
 			{
 				FHeatSave Home;
@@ -1017,6 +1108,8 @@ namespace
 				const bool bRead = ReadPlayer(In, Tables.Skills, Player, Problem);
 				Skills = Player.Skills;
 				Known = Player.Recipes;
+				Nerve = Player.Nerve;
+				Notebook = Player.Notebook;
 				return bRead;
 			});
 			Read(Section::GrowRoom, DemoHomeSaveKey, [&](const FSection& In)
@@ -1096,9 +1189,12 @@ namespace
 		HeatSim::FHeat Heat;
 		StashSim::FStash Stash;
 		CashSim::FBricks JarBricks;
+		PreRollSim::FPile PreRolls;
 		SkillSim::FSkills Skills;
 		SkillSim::FPractices Practices;
 		CraftSim::FKnownRecipes Known;
+		NerveSim::FNerve Nerve;
+		CraftSim::FNotebook Notebook;
 		std::map<std::string, GearSim::FGear> Gear;
 		std::map<std::string, double> Items;
 		PlantSim::FGrowRoom Room;
@@ -1112,6 +1208,8 @@ namespace
 		FCents StartCash = 0;
 		FCents CashIn = 0;
 		FCents CashOut = 0;
+		int PreRollsMade = 0;
+		int PreRollsSold = 0;
 		double DryGramsGrown = 0.0;
 		double DryGramsGone = 0.0;
 	};
@@ -1168,12 +1266,16 @@ SIM_TEST("every system of demo versions 2 to 5 at once, played badly and at rand
 		Happened(2, "moved cash");
 		Happened(2, "lost the stash");
 		Happened(2, "took the new look off the stash");
+		Happened(2, "crafted with shaking hands");
 		Happened(3, "banded a brick");
 		Happened(3, "moved a brick");
 		Happened(4, "seeded a plant");
 		Happened(4, "planted a cutting or their own seed");
 		Happened(4, "bagged on a scale that had drifted");
 		Happened(4, "repaired something");
+		Happened(4, "repeated a recipe from the notes");
+		Happened(4, "rolled pre-rolls");
+		Happened(4, "sold pre-rolls");
 		Happened(5, "built gear");
 	}
 }

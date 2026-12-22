@@ -148,7 +148,7 @@ stage = "1"
 version = 1
 design = ["Plugins/FeloniousSim/Saving.md", "docs/guides/demo-screens/end-of-the-day.md"]
 code = ["Saving"]
-tests = ["SaveTests.cpp", "SaveFaultTests.cpp", "SaveStressTests.cpp", "EconomySaveTests.cpp", "HeatSaveTests.cpp", "ProductSaveTests.cpp", "PlayerSaveTests.cpp", "GearSaveTests.cpp", "BankSaveTests.cpp", "BrickSaveTests.cpp", "CaseSaveTests.cpp", "CrewSaveTests.cpp", "RoadSaveTests.cpp", "SaveCoverageTests.cpp", "SaveRangesTests.cpp", "SaveFixtureTests.cpp"]
+tests = ["SaveTests.cpp", "SaveFaultTests.cpp", "SaveStressTests.cpp", "EconomySaveTests.cpp", "HeatSaveTests.cpp", "ProductSaveTests.cpp", "PlayerSaveTests.cpp", "GearSaveTests.cpp", "BankSaveTests.cpp", "BrickSaveTests.cpp", "PreRollSaveTests.cpp", "CaseSaveTests.cpp", "CrewSaveTests.cpp", "RoadSaveTests.cpp", "SaveCoverageTests.cpp", "SaveRangesTests.cpp", "SaveFixtureTests.cpp"]
 unreal = ["BP_Mattress", "WBP_DaySummary", "WBP_TitleMenu"]
 weeks = "Build weeks 20 and 21"
 guide = "docs/guides/build-weeks/weeks-19-22.md#weeks-20-and-21-end-the-day-summary-sleep-and-save"
@@ -214,7 +214,7 @@ guide = "docs/first-ten-minutes.md#what-this-adds-to-the-build-order"
 
 [[system]]
 name = "Story and dialogue"
-about = "Ash, the regulars, the neighbor, the landlord, two growing teachers and Mom: every line they say, and three endings."
+about = "Ash, the regulars, the neighbor, the landlord, two growing teachers and Mom: every line they say, and four endings."
 stage = "1"
 version = 1
 design = ["docs/story/demo-story.md", "private:story"]
@@ -329,6 +329,16 @@ tests = ["StashModelTests.cpp", "WholeGameTests.cpp"]
 art = ["SourceArt/Environment/Studio/SW_Floorboard_Pry_01.wav", "SourceArt/Environment/Studio/SM_Floorboard.glb", "SourceArt/Environment/Studio/SM_FloorHole.glb", "SourceArt/Environment/Studio/SM_PryBar.glb"]
 
 [[system]]
+name = "Shaky hands after a close call"
+about = "A patrol car or a knock rattles you, and trimming gets harder until it settles. Weighing never shakes."
+stage = "2"
+version = 2
+design = ["Plugins/FeloniousSim/README.md#how-nerve-works-in-short", "docs/mechanics/09-nerve.md", "private:crafting"]
+numbers = ["Data/Nerve"]
+code = ["Nerve"]
+tests = ["NerveModelTests.cpp"]
+
+[[system]]
 name = "Neighbors who talk, and buyers you can't trust"
 about = "Neighbors who notice, remember and warn you or report you, and new buyers who are each a bet."
 stage = "2"
@@ -382,6 +392,16 @@ design = ["docs/mechanics/06-making-change.md"]
 coming = ["numbers", "code"]
 
 [[system]]
+name = "Free samples"
+about = "Give a regular half a gram to try at home. If they like it, they're more likely to send a friend."
+stage = "3"
+version = 3
+design = ["Plugins/FeloniousSim/README.md#how-regulars-remember-in-short-demo-version-3", "private:crafting"]
+numbers = ["Data/Economy/DT_TrustRules.csv", "Data/Economy/DT_TrustEvents.csv", "Data/Crafting/DT_Recipes.csv"]
+code = ["Economy"]
+tests = ["RegularsModelTests.cpp", "CraftModelTests.cpp"]
+
+[[system]]
 name = "Cash in bricks"
 about = "Band the cash you're saving with a rubber band: it takes less room and is counted at a glance, until you open it to pay."
 stage = "3"
@@ -391,6 +411,16 @@ numbers = ["Data/Economy/DT_CashRules.csv"]
 code = ["Economy"]
 tests = ["CashBricksTests.cpp", "WholeGameTests.cpp"]
 art = ["SourceArt/Economy/SW_CashBrick_Band_01.wav", "SourceArt/Economy/SM_CashBrick.glb", "SourceArt/Economy/SM_CashBrick_Rushed.glb", "SourceArt/Economy/SM_RubberBand.glb", "SourceArt/Economy/SM_RubberBands_Bag.glb"]
+
+[[system]]
+name = "Pre-rolls from Shake"
+about = "Roll your worst buds at the table and sell them at the door for a small fixed price, so a harvest that went wrong is still worth something."
+stage = "3"
+version = 4
+design = ["Plugins/FeloniousSim/README.md#how-pre-rolls-work-in-short", "private:crafting"]
+numbers = ["Data/Economy/DT_PreRollRules.csv"]
+code = ["Economy"]
+tests = ["PreRollTests.cpp", "PreRollSaveTests.cpp"]
 
 [[system]]
 name = "Skills that grow by doing"
@@ -444,6 +474,17 @@ tests = ["RecipeLearningTests.cpp"]
 content = ["Data/Story/DT_StoryScenes.csv"]
 
 [[system]]
+name = "The recipe notebook"
+about = "A page for every recipe: how often, your best and your usual. Do one well a few times and you can repeat it from your notes."
+stage = "3"
+version = 4
+design = ["Plugins/FeloniousSim/README.md#how-the-notebook-works-in-short", "private:crafting"]
+numbers = ["Data/Crafting/DT_CraftRules.csv"]
+code = ["Crafting"]
+tests = ["RecipeNotebookTests.cpp"]
+content = ["Data/Story/DT_Barks.csv"]
+
+[[system]]
 name = "Gear that breaks and home repairs"
 about = "Scissors get sticky, scales drift, fans quit and timers stick. Clean it, calibrate it, buy new, fix it with pawn-shop parts, or build your own and hope it holds."
 stage = "3"
@@ -466,7 +507,7 @@ coming = ["code", "art"]
 
 [[system]]
 name = "Hours, nerve and cover stories"
-about = "Time runs short, close calls rattle your hands, and every lie is something you have to look after."
+about = "Time runs short, more things rattle you or calm you down, and every lie is something you have to look after."
 stage = "3"
 version = 5
 design = ["docs/mechanics/08-hours-in-the-day.md", "docs/mechanics/09-nerve.md", "docs/mechanics/10-lies-are-inventory.md"]
@@ -584,6 +625,14 @@ about = "Where a game like this can be sold, the ratings to expect, and a checkl
 stage = "4"
 design = ["docs/research/age-ratings-and-stores.md"]
 unreal = []
+
+[[system]]
+name = "Money and the business steps"
+about = "What launching costs, when each payment falls, where money could come from, and a checklist in order."
+stage = "4"
+design = ["docs/business/budget-and-timeline.md", "docs/business/checklist.md"]
+unreal = []
+next = "Part 1 of the checklist is free and can be done now"
 
 [[system]]
 name = "Other languages"

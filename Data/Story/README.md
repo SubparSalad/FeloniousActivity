@@ -44,7 +44,7 @@ The situations version one needs, for each of Lenny, Kai and Nadia: `FirstOrder`
 
 Version two adds the heat lines in [How heat plays](#how-heat-plays): Doreen's `Comment_` lines and `PatrolSeen`, Coombs's `CallAbout_`, `KnockAgain`, `IgnoredAgain` and `CleanAgain`, the Player's `PatrolOutside` and `Hiding` thoughts, the Narrator's `GaveAway_` lines and a summary line for each close call.
 
-Version three adds everything a regular says once they remember you, in [How remembering plays](#how-remembering-plays). Version four adds the plant, the gear and two teachers, in [How growing plays](#how-growing-plays). Version five adds the room, the radio and Mom on the phone, in [How the room plays](#how-the-room-plays).
+Version three adds everything a regular says once they remember you, in [How remembering plays](#how-remembering-plays). Version four adds the plant, the gear and two teachers, in [How growing plays](#how-growing-plays). Version five adds the room, the radio and Mom on the phone, in [How the room plays](#how-the-room-plays). Version six adds four ways to finish, in [How the endings play](#how-the-endings-play).
 
 ## How heat plays
 
@@ -84,8 +84,9 @@ Version 3 of the demo is "Customers who remember": a regular acts differently on
 | Credit, while they still owe it | `OrderAfterCredit` | `DoorAfterCredit` |
 | Being refused credit | `OrderAfterNoCredit` | usual |
 | A bad batch | `OrderAfterBadBatch` | `DoorAfterBadBatch` |
+| A free sample they liked | `OrderAfterSample` | usual |
 
-A right-sized bag, opening on time, a lower price and a slow reply are too small for a line of their own. They still move trust, and the notebook writes them down.
+A right-sized bag, opening on time, a lower price, a slow reply and a free sample they didn't like are too small for a line of their own. They still move trust, and the notebook writes them down.
 
 **How warm they are.** Any situation can have two more versions, ending in `_Wary` and `_Loyal`. The game looks for the one that matches how the regular feels about you now, such as `OrderAfterLate_Wary`, and falls back to the plain one. Wary and loyal are measured from where each regular started (`StartingTrust` in `DT_Customers`), not from one number for everybody, because Tobes starts at 20 and Kai at 55: 8 points below their start is wary, 8 above is loyal.
 
@@ -209,6 +210,57 @@ A thing left in the room is never worth money and never does anything. That's th
 **The small lines.** `Meal`, `Hungry`, `SmokeAlarm`, the `Street_` and `Footsteps_` thoughts, and `StickyNote` for notes in Ash's handwriting. Show a street or footsteps thought only when that sound is really playing, and each one rarely: the sound should do the work.
 
 **Who you are.** The character card uses the Narrator's `WhoYouAre`, `WhoYouAreLater` and `PlayerNameRefused`, and the mirror uses `Inspect_MirrorChanged` after a change. No line describes the character, so none of them has to change with the look.
+
+## How the endings play
+
+Version 6 is "Ready to share", done when a stranger plays to an ending. So every run ends on a card, whatever the player did, and the check makes sure.
+
+**Which ending.** `Demo.Ending.Caught` goes out the moment it happens, on any day. The others are decided in the morning, when the player wakes up, by the first of these that fits:
+
+1. **None today:** the heat model picked the raid this morning (`WarningEnding`). The day plays on until the deputies come, and that's the ending.
+2. **`Demo.Ending.Evicted`:** a rent has gone unpaid for more than `EvictionDaysLate` nights. With 3, a rent due on day 7 can still be paid through day 10, and the eviction is on the morning of day 11.
+3. **None yet:** the last day (`DemoLengthDays` in `DT_GameRules`) isn't over, or a rent is late.
+4. **`Demo.Ending.MoveUp`:** when the last day ended, every rent was paid, nothing was owed, and the jar held `MovingUpSavingsUSD` or more after the rent.
+5. **`Demo.Ending.Stayed`:** everybody else.
+
+So an ending normally comes the morning after the last day, once that day's visits, texts and rent are over. The jar is counted once, as the last day ends (`CashAtEnd` in the day's ledger), and `{JarAtEnd}` on the card is that number. Someone who is late with the last rent plays on for up to three more days, and what they earn in them keeps the apartment but doesn't buy the move.
+
+`DemoLengthDays` 0 means there is no last day, as in version one and the full game. Then only the caught and evicted endings can happen, and nothing about moving up plays: no `MoveUp_Hint` scene, no `GoalMoveUp` and none of its summary lines.
+
+**Once an ending starts, it's the only thing that happens.** The clock stops, and with it the plant, the rent, the orders and the heat, so nobody is raided on moving day. Every visit, text, call and note that hasn't come yet is called off, including the ones that start on that morning's `Time.Morning`. Only scenes that start from the ending's own events play. The light outside follows the scene notes instead of the clock.
+
+**An ending waits for the player.** This game teaches people not to open the door, so an ending can't depend on it. With the clock stopped there's no limit on waiting:
+
+- **At the door** (`End_MoveUp_Cousin`, `End_MoveUp_Pruitt`, `End_Stayed_Pruitt`, `End_Evicted_Door`), Mr. Pruitt keeps knocking. After the third time he says his lines through the closed door, and the choices still show. When he takes the keys, he takes them from under the door.
+- **On the phone** (`End_MoveUp_Plumber`), it buzzes again every so often until it's read and answered.
+- **Everything after that** plays whether or not anybody looks at the phone. A text that offers an answer doesn't wait for one.
+- These four door scenes start from the ending's events, not from `DT_HallVisits`.
+
+**What it takes is said once, in time.** The first `Rent.Paid` plays `MoveUp_HintPlumber` and puts `GoalMoveUp` on the goal list. The summary helps on the last two nights: `Summary_SavingsOnTrack` or `Summary_SavingsShort` the night before the last day, and `Summary_LastDay` on it.
+
+**Moving up, in order.** Everything after the offer starts on `Story.MoveUp.Accepted` and plays in the table's order:
+
+| What | Scenes | How it plays |
+| --- | --- | --- |
+| The offer | `End_MoveUp_Plumber` | The morning after the last day |
+| Moving day | `End_MoveUp_Boxes`, then the goodbyes | Late afternoon at the end of the week. The player walks around while the texts and notes arrive one at a time. Looking at something plays its `_Leaving` line |
+| The keys | `End_MoveUp_Pruitt` | When the last goodbye is in |
+| The closing scene | `End_MoveUp_Window`, `End_MoveUp_Tease` | At the window. Its first line sends `Story.MoveUp.Window`, which starts the 39 seconds of music |
+| The card | `End_MoveUp_Card` | Then the numbers, then `End_MoveUp_Wishlist` |
+
+An `Inspect_` situation with a `_Leaving` version uses that one from the offer until the keys. Without one it falls back to `_Home`, then to the plain line. Everything a scene can leave in the room needs one, and the check says so.
+
+**Staying, in order.** `End_Stayed_Pruitt`, whoever has something to say about it, then `End_Stayed_Mailbox`. That last moment is for everybody, and its first line sends `Story.Stayed.Mailbox`, which starts the music. Then `End_Stayed_Card`.
+
+**The card's numbers** are the `EndCard_` rows of [`DT_ScreenText`](../UI/DT_ScreenText.csv), each named after a row of `DT_TrackedStats`. They come after the card's last line, on every ending. On the moving-up card the achievements that run earned follow, under `EndCard_Achievements`.
+
+**The wishlist line** plays on the two endings where something went right, and only with `Feature.SteamPage` on, so not before the page is up.
+
+**Without versions 3 to 5.** [The roadmap question](../../docs/proposals/roadmap-order.md) is whether version 6 comes straight after version 2. The endings work either way:
+
+- Exactly one of two switches is on. `Feature.Front` is Plumber's front, from version 4. `Feature.ShortEnding` is for a demo without versions 3 to 5: it lets in Mr. Pruitt's cousin (`MoveUp_HintPruitt`, `End_MoveUp_Cousin`, `End_Stayed_PruittCousin`), a goodbye from each regular, and an R. who warns about the jar and not about a man to pay.
+- `python3 Tools/story.py early` lists what that demo takes from version 6, table by table: scenes, single lines, screen words, settings, music and stats. If the early order is picked, those rows get Version 2 and the rest stay at 6. Its `DT_GameRules` row also needs `DemoLengthDays` and `MovingUpSavingsUSD`. The goal list only arrives in version 3, so until then `GoalMoveUp` needs a place on the screen, or the text from Mr. Pruitt has to be enough.
+- The check plays all four endings both ways. It fails if one can miss its card, has two, or has something after it; if two scenes both start what comes next; if one ending sets off another; or if a line in the early demo names somebody who isn't in it. It reads the tables only: the rules above about the clock and the door are for the code.
 
 ## Versions
 

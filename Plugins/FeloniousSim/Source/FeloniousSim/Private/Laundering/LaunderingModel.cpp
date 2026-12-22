@@ -27,6 +27,12 @@ namespace LaunderingSim
 			return Type >= 0 && Type < static_cast<int>(Setup.FrontTypes.size());
 		}
 
+		// Whether a week that holds Already can take Amount more. Not Already + Amount, which a huge Amount would overflow.
+		bool FitsInWeek(FCents Already, FCents Amount)
+		{
+			return Amount <= MostInAWeek - Already;
+		}
+
 		FCents Round(double Cents)
 		{
 			return static_cast<FCents>(std::llround(Cents));
@@ -547,7 +553,12 @@ namespace LaunderingSim
 		{
 			return EResult::BadAmount;
 		}
-		Money.Fronts[static_cast<size_t>(Front)].ThisWeek.RealSales += Amount;
+		FCents& Week = Money.Fronts[static_cast<size_t>(Front)].ThisWeek.RealSales;
+		if (!FitsInWeek(Week, Amount))
+		{
+			return EResult::NoRoom;
+		}
+		Week += Amount;
 		return EResult::Done;
 	}
 
@@ -565,12 +576,17 @@ namespace LaunderingSim
 		{
 			return EResult::BadAmount;
 		}
+		FCents& Week = Money.Fronts[static_cast<size_t>(Front)].ThisWeek.ExtraSupplies;
+		if (!FitsInWeek(Week, Amount))
+		{
+			return EResult::NoRoom;
+		}
 		if (Money.Bank < Amount)
 		{
 			return EResult::NotEnoughMoney;
 		}
 		Money.Bank -= Amount;
-		Money.Fronts[static_cast<size_t>(Front)].ThisWeek.ExtraSupplies += Amount;
+		Week += Amount;
 		return EResult::Done;
 	}
 
@@ -588,7 +604,12 @@ namespace LaunderingSim
 		{
 			return EResult::BadAmount;
 		}
-		Money.Fronts[static_cast<size_t>(Front)].ThisWeek.CashThroughTill += Amount;
+		FCents& Week = Money.Fronts[static_cast<size_t>(Front)].ThisWeek.CashThroughTill;
+		if (!FitsInWeek(Week, Amount))
+		{
+			return EResult::NoRoom;
+		}
+		Week += Amount;
 		return EResult::Done;
 	}
 

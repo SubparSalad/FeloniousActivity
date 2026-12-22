@@ -261,7 +261,7 @@ namespace Stress
 		}
 	}
 
-	// ---- the player's skills ----
+	// ---- the player: their skills and their notebook ----
 
 	inline bool PlayerReloads(const SaveSim::FPlayerSave& Player, std::string& Why)
 	{
@@ -289,6 +289,23 @@ namespace Stress
 		}
 	}
 
+	// Trims or bags once, by hand or from the notes, and writes it down. False when a repeat from the notes makes no sense.
+	inline bool CraftSomething(CraftSim::FNotebook& Notebook, FRng& Rng)
+	{
+		const FTables& T = Tables();
+		const char* Name = Pick(Rng, 2) == 0 ? "Trim_Hand" : "Bag_Zip";
+		const CraftSim::FRecipe& Recipe = T.Craft.Recipe(Name);
+		CraftSim::FCraftResult Result;
+		Result.Finish = static_cast<float>(Pick(Rng, 101)) / 100.f;
+		Result.Grip = static_cast<float>(Pick(Rng, 101)) / 100.f;
+		if (CraftSim::GoodOnesToGo(Notebook, T.NotebookRules, Name, Recipe) == 0 && Pick(Rng, 2) == 0)
+		{
+			Result = CraftSim::CraftFromNotes(Notebook, T.NotebookRules, Name, Recipe, CraftSim::FCrafter{}, CraftSim::FCraftContext{});
+		}
+		CraftSim::WriteDown(Notebook, T.NotebookRules, Name, Result);
+		return std::isfinite(Result.Finish) && Result.Finish >= 0.f && Result.Finish <= 1.f;
+	}
+
 	inline void ExercisePlayer(SaveSim::FPlayerSave Player, FRng& Rng, const FContext& C)
 	{
 		const SkillSim::FData& Data = Tables().Skills.Data;
@@ -301,6 +318,11 @@ namespace Stress
 			SkillSim::AdvanceTo(Player.Skills, Data, Minute);
 			PracticeSomething(Player.Skills, Data, Minute, Rng);
 			SkillSim::PerksOf(Player.Skills, Data);
+			if (!CraftSomething(Player.Notebook, Rng))
+			{
+				C.Find("notebook-nonsense", "a craft from the notes has a finish outside 0 to 1, at step " + std::to_string(Step));
+				return;
+			}
 			for (int Skill = 0; Skill < SkillSim::SkillCount; ++Skill)
 			{
 				const SkillSim::FProgress Progress = SkillSim::ProgressOf(Player.Skills, Data, static_cast<SkillSim::ESkill>(Skill));
@@ -379,6 +401,7 @@ namespace Stress
 				case 1: case 2: EconomySim::AnswerOrder(Economy, Setup, Order.Id, true, Events); EconomySim::OfferBag(Economy, Setup, Order.Id, Bag, Events, Charm); break;
 				case 3: EconomySim::AnswerHaggle(Economy, Setup, Order.Id, Pick(Rng, 2) == 0 ? EconomySim::EHaggleAnswer::Hold : EconomySim::EHaggleAnswer::MeetInMiddle, Events, Charm); break;
 				case 4: if (Pick(Rng, 4) == 0) { EconomySim::SendAway(Economy, Setup, Order.Id, Events); } break;
+				case 5: EconomySim::GiveSample(Economy, Setup, Order.Id, Bag, Events); break;
 				default: break;
 				}
 			}
@@ -594,6 +617,9 @@ namespace Stress
 				break;
 			case SaveSim::Section::Stash:
 				ExerciseLater<SaveSim::FStashSave>("stash", Section, Rng, C, bReadersOnly, 60, &SaveSim::ReadStash, &SaveSim::WriteStash, &SimTest::PlayStash::Step);
+				break;
+			case SaveSim::Section::PreRolls:
+				ExerciseLater<PreRollSim::FPile>("pre-rolls", Section, Rng, C, bReadersOnly, 60, &SaveSim::ReadPreRolls, &SaveSim::WritePreRolls, &SimTest::PlayPreRolls::Step);
 				break;
 			case SaveSim::Section::Bank:
 			{
