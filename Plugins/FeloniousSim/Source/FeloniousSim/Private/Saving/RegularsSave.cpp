@@ -6,6 +6,7 @@
 #include "Saving/RegularsSave.h"
 
 #include "RowNames.h"
+#include "SaveLimits.h"
 
 #include <algorithm>
 #include <cmath>
@@ -101,7 +102,11 @@ namespace SaveSim
 		const std::string Damaged = "The regulars in the save are damaged.";
 
 		FRegularsSave Read;
-		In.ReadUInt64(RegularsField::RandomState, Read.RandomState);
+		if (!In.ReadUInt64(RegularsField::RandomState, Read.RandomState)) // every save has it
+		{
+			OutProblem = Damaged;
+			return false;
+		}
 		for (const FFieldReader& One : In.ReadObjects(RegularsField::Regular))
 		{
 			FRegularSave Saved;
@@ -121,8 +126,8 @@ namespace SaveSim
 			One.ReadBool(RegularField::Introduced, Regular.bIntroduced);
 			One.ReadInt32(RegularField::IntroducedDay, Regular.IntroducedDay);
 			if (!std::isfinite(Regular.Trust) || Regular.Trust < 0.0 || Regular.Trust > 100.0
-				|| !std::isfinite(Regular.LastPaidPerGram) || Regular.LastPaidPerGram < 0.0
-				|| Grade < 0 || Grade > HighestGrade || Regular.Owed < 0 || Regular.IntroducedDay < 0)
+				|| !Limits::IsAmount(Regular.LastPaidPerGram)
+				|| Grade < 0 || Grade > HighestGrade || !Limits::IsCents(Regular.Owed) || !Limits::IsDay(Regular.IntroducedDay))
 			{
 				OutProblem = Damaged;
 				return false;
@@ -143,8 +148,8 @@ namespace SaveSim
 				Item.ReadFloat(MemoryField::Detail, Memory.Detail);
 				Item.ReadInt32(MemoryField::LastSaidInTextDay, Memory.LastSaidInTextDay);
 				Item.ReadInt32(MemoryField::LastSaidAtDoorDay, Memory.LastSaidAtDoorDay);
-				if (!std::isfinite(Memory.Strength) || Memory.Strength < 0.0 || !std::isfinite(Memory.Detail)
-					|| Memory.Minute < 0 || Memory.LastSaidInTextDay < 0 || Memory.LastSaidAtDoorDay < 0)
+				if (!Limits::IsAmount(Memory.Strength) || !Limits::IsNumber(Memory.Detail) || !Limits::IsMinute(Memory.Minute)
+					|| !Limits::IsDay(Memory.LastSaidInTextDay) || !Limits::IsDay(Memory.LastSaidAtDoorDay))
 				{
 					OutProblem = Damaged;
 					return false;

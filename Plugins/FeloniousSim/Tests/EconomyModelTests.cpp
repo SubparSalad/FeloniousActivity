@@ -780,6 +780,7 @@ SIM_TEST("a light bag gets a grumble, a heavy one a thank-you, and a bag that lo
 		"a generous bag: a thank-you");
 	EXPECT_TRUE(Sell(2.0f, Line) == EOfferResult::BagTooLight, "2 g handed over as an eighth looks like the wrong bag");
 	EXPECT_TRUE(Sell(0.1f, Line) == EOfferResult::BagTooLight, "a pinch handed over as an eighth is refused");
+	EXPECT_TRUE(Sell(1e30f, Line) == EOfferResult::BagTooLight, "a bag heavier than the building is a broken number, not a bag: refused, so the day's grams stay a number the save can hold");
 }
 
 SIM_TEST("a sealed bag is sold by what is really in it and the grade it was sealed with, never by what the scale showed")
