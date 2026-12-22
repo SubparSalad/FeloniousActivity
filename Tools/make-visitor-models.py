@@ -24,9 +24,7 @@ from __future__ import annotations
 
 import math
 
-import numpy as np
-
-from meshkit import (Model, box, cylinder, ellipsoid, limb, merge, part_of_name, pillow, quad, rod, rot_x, rot_y, rot_z, skin, span,
+from meshkit import (Model, box, cylinder, ellipsoid, limb, merge, np, part_of_name, pillow, quad, rod, rot_x, rot_y, rot_z, skin, span,
                      surface, torus, turned, write_models)
 
 RECIPE_VERSION = "1"
@@ -329,5 +327,5 @@ def everyone():
 
 
 if __name__ == "__main__":
-    write_models(everyone(), TOOL_NAME, RECIPE_VERSION,
-                 part_of_name("Make the gray-box people, the cat and the dog from code."))
+    only = part_of_name("Make the gray-box people, the cat and the dog from code.")
+    write_models(everyone(), TOOL_NAME, RECIPE_VERSION, only)

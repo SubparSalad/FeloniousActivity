@@ -1,7 +1,8 @@
 """Shared building blocks for the scripts that make gray-box models from code.
 
-make-graybox-meshes.py (version one's models) and make-later-models.py (those of
-demo versions two to five) both build on this file: the materials, simple shapes
+make-graybox-meshes.py (version one's models), make-later-models.py (those of
+demo versions two to five) and make-visitor-models.py (the people at the door) build
+on this file: the materials, simple shapes
 that can be turned, moved and joined, a check on every shape, the glTF writer and
 the rows in SourceArt/asset-log.csv. It makes nothing by itself.
 

@@ -38,9 +38,7 @@ from __future__ import annotations
 import argparse
 import math
 
-import numpy as np
-
-from meshkit import (Model, bend, box, bud, cylinder, disk, ellipsoid, leaf, leaflet, pillow, quad, ring, rod, rot_x,
+from meshkit import (Model, bend, box, bud, cylinder, disk, ellipsoid, leaf, leaflet, np, pillow, quad, ring, rod, rot_x,
                      rot_y, rot_z, smooth_like_ellipse, smooth_normals, span, torus, turned, write_models)
 
 RECIPE_VERSION = "1"

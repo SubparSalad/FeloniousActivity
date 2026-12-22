@@ -50,6 +50,8 @@ import sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
+from tablekit import number_problem, read_table
+
 ROOT = Path(__file__).resolve().parent.parent
 MARKETING = ROOT / "docs" / "marketing"
 SHOTS_CSV = MARKETING / "trailer-shots.csv"
@@ -66,6 +68,7 @@ CUTS = {
     "B": ("The knock", 50.0, 2),
     "C": ("Every sale leaves evidence", 60.0, 4),
 }
+VIEWS = ["Eyes", "Peephole", "Screen", "Card", "Set"]
 VERSIONS = {"1": "Demo version 1", "2": "Demo version 2", "3": "Stage 2, after the demo", "4": "Stage 3"}
 CHARS_PER_SECOND = 20.0   # a common top speed for subtitles that adults read
 MIN_SUBJECT = 0.004       # the subject must fill at least this share of the picture
@@ -77,6 +80,30 @@ ROOM = (-300.0, 300.0, -250.0, 250.0)
 def rows(path):
     with open(path, encoding="utf-8", newline="") as file:
         return list(csv.DictReader(file))
+
+
+def shot_problems(shot):
+    """A shot through the player's eyes says where they stand, where they look and how far it zooms."""
+    if shot["View"] != "Eyes":
+        return
+    for column in ("X", "Y", "Z", "Pitch", "Yaw", "FOV"):
+        if trouble := number_problem(shot[column]):
+            yield column, trouble
+        elif column == "FOV" and not 0 < float(shot["FOV"]) < 180:
+            yield column, f"{shot['FOV']} degrees isn't a view. The game's own is 90, and a smaller number zooms in."
+
+
+def edit_problems(edit):
+    if float(edit["Seconds"]) <= 0:
+        yield "Seconds", "has to be more than 0."
+
+
+def read_shots():
+    return read_table(SHOTS_CSV, "Shot", ["Version"], {"View": VIEWS, "Version": list(VERSIONS)}, shot_problems)
+
+
+def read_cuts():
+    return read_table(CUTS_CSV, "Shot", ["Seconds"], {"Cut": list(CUTS)}, edit_problems, repeats=True)
 
 
 # ---------------------------------------------------------------------------
@@ -111,17 +138,15 @@ def check(shots, cuts):
     lines = spoken_lines()
     sounds = {path.stem for path in (ROOT / "SourceArt").rglob("SW_*.wav")}
     by_name = {shot["Shot"]: shot for shot in shots}
-    if len(by_name) != len(shots):
-        problems.append("two shots share a name in trailer-shots.csv")
     for shot in shots:
         name = shot["Shot"]
-        if shot["Version"] not in VERSIONS:
-            problems.append(f"{name}: Version {shot['Version']} should be one of {', '.join(VERSIONS)}")
-            continue
-        texts = []
+        texts, pages = [], []
         for source in filter(None, shot["Line"].split("+")):
             if source.endswith(".md"):
-                texts.append((ROOT / source).read_text(encoding="utf-8"))
+                if (ROOT / source).is_file():
+                    pages.append((ROOT / source).read_text(encoding="utf-8"))
+                else:
+                    problems.append(f"{name}: there's no page called {source}")
             elif source in lines:
                 texts.append(lines[source][1])
                 if lines[source][2] > int(shot["Version"]):
@@ -129,8 +154,9 @@ def check(shots, cuts):
             else:
                 problems.append(f"{name}: there's no line called {source}")
         for piece in filter(None, shot["Read"].split(" / ")):
-            if not any(piece in text or re.search(pattern_for(text), piece) or re.search(opening_of(text, piece), piece)
-                       for text in texts):
+            # A page is only searched for the words themselves: its {Tokens} and sentence ends would take forever to try.
+            if not any(piece in page for page in pages) and not any(
+                    piece in text or re.search(pattern_for(text), piece) or re.search(opening_of(text, piece), piece) for text in texts):
                 problems.append(f"{name}: \"{piece}\" isn't in {shot['Line'] or 'any line of dialogue'}")
         if shot["View"] == "Eyes":
             x, y, z = (float(shot[axis]) for axis in "XYZ")
@@ -901,7 +927,7 @@ def main():
     parser.add_argument("--marks", action="store_true", help="draw only the four screenshot marks")
     parser.add_argument("--animatic", choices=CUTS, help="also make a timed video of this cut")
     options = parser.parse_args()
-    shots, cuts, marks = rows(SHOTS_CSV), rows(CUTS_CSV), rows(MARKS_CSV)
+    shots, cuts, marks = read_shots(), read_cuts(), read_table(MARKS_CSV, "Mark", ["X", "Y", "Pitch", "Yaw"])
     problems = check(shots, cuts)
     page = MARKS_PAGE.read_text(encoding="utf-8")
     problems += [f"docs/marketing/screenshots.md should tell you to type {mark_command(mark)} for mark {mark['Mark']}"

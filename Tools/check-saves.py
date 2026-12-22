@@ -25,6 +25,7 @@ Tools/check-repo.sh runs it, so GitHub does on every push. Its tests are in Tool
 library is used.
 """
 
+import argparse
 import re
 import sys
 from pathlib import Path
@@ -397,6 +398,7 @@ def problems_with_the_sections(numbers, code, table):
 
 
 def main():
+    argparse.ArgumentParser(description="Check that no part of the simulation is forgotten by the save.").parse_args()
     read = lambda path: (ROOT / path).read_text(encoding="utf-8")
     files = list(the_code())
     lists = read(LISTS)

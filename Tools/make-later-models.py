@@ -27,10 +27,8 @@ from __future__ import annotations
 
 import math
 
-import numpy as np
-
 from meshkit import (Model, bend, both_sides, box, bud, cloth, cylinder, disk, ellipsoid, flat, leaf, leaflet, limb, merge,
-                     mirrored, part_of_name, pillow, quad, ring, rod, rot_x, rot_y, rot_z, skin, smooth_like_ellipse, span, stretched,
+                     mirrored, np, part_of_name, pillow, quad, ring, rod, rot_x, rot_y, rot_z, skin, smooth_like_ellipse, span, stretched,
                      surface, torus, turned, write_models)
 
 RECIPE_VERSION = "1"
@@ -1142,5 +1140,5 @@ def tin(rx, ry, z0, z1):
 
 
 if __name__ == "__main__":
-    write_models(version_two() + version_three() + version_four() + version_five(), TOOL_NAME, RECIPE_VERSION,
-                 part_of_name("Make the gray-box props for demo versions 2 to 5 from code."))
+    only = part_of_name("Make the gray-box props for demo versions 2 to 5 from code.")
+    write_models(version_two() + version_three() + version_four() + version_five(), TOOL_NAME, RECIPE_VERSION, only)
