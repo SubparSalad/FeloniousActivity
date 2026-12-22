@@ -1,0 +1,419 @@
+// Runs the models on whatever a save reader accepted, checking after every step that the
+// state can still be saved and loaded. Shared by the fuzzer and the reproducer.
+#pragma once
+
+#include "common.h"
+
+namespace Stress
+{
+	struct FContext
+	{
+		const std::uint8_t* Data = nullptr;
+		std::size_t Size = 0;
+		void Find(const std::string& Key, const std::string& Detail) const { Finding(Key, Detail, Data, Size); }
+	};
+
+	inline std::string Num(double Value)
+	{
+		char Buffer[64];
+		std::snprintf(Buffer, sizeof(Buffer), "%.9g", Value);
+		return Buffer;
+	}
+
+	// ---- plant ----
+
+	inline bool PlantReloads(const SaveSim::FPlantSave& Pot, std::string& Why)
+	{
+		SaveSim::FPlantSave Again;
+		const FSection Saved = SaveSim::WritePlant(Pot);
+		return SaveSim::ReadPlant(Saved, Again, Why) && SaveSim::WritePlant(Again) == Saved;
+	}
+
+	inline bool BatchReloads(const SaveSim::FBatchSave& Tray, std::string& Why)
+	{
+		SaveSim::FBatchSave Again;
+		const FSection Saved = SaveSim::WriteBatch(Tray);
+		return SaveSim::ReadBatch(Saved, Again, Why) && SaveSim::WriteBatch(Again) == Saved;
+	}
+
+	inline void ExerciseScale(SaveSim::FScaleSave Scale, PlantSim::FBatch Batch, const PlantSim::FRules& Rules, FRng& Rng, const FContext& C)
+	{
+		const FTables& T = Tables();
+		std::string Why;
+		for (int Step = 0; Step < 24; ++Step)
+		{
+			const CraftSim::EGrab Grab = static_cast<CraftSim::EGrab>(Pick(Rng, 3));
+			switch (Pick(Rng, 4))
+			{
+			case 0: case 1: CraftSim::AddToPan(Scale.Pan, Batch, T.CraftRules, Grab, Scale.Random); break;
+			case 2: CraftSim::TakeFromPan(Scale.Pan, T.CraftRules, Grab, Scale.Random); break;
+			default:
+			{
+				SaveSim::FBagSave Sealed;
+				Sealed.ProductKey = "Product1";
+				Sealed.PackagingRow = "Baggies_100";
+				if (CraftSim::SealBag(Scale.Pan, Batch, Rules, T.WeighStep, 3.5f, T.ScaleStep, T.SmellCut, Sealed.Bag))
+				{
+					SaveSim::FBagsSave Shelf, Again;
+					Shelf.Bags.push_back(Sealed);
+					if (!SaveSim::ReadBags(SaveSim::WriteBags(Shelf), Again, Why))
+					{
+						C.Find("sealed-bag-wont-reload", Why + " grams " + Num(Sealed.Bag.TrueGrams));
+						return;
+					}
+				}
+				break;
+			}
+			}
+			SaveSim::FScaleSave Again;
+			if (!SaveSim::ReadScale(SaveSim::WriteScale(Scale), Again, Why))
+			{
+				C.Find("scale-wont-reload-after-use", Why + " pan " + Num(Scale.Pan.TrueGrams));
+				return;
+			}
+		}
+	}
+
+	inline void ExerciseBatch(SaveSim::FBatchSave Tray, FRng& Rng, const FContext& C)
+	{
+		if (!Tray.bHasBatch)
+		{
+			return;
+		}
+		const FTables& T = Tables();
+		const PlantSim::FRules& Rules = T.Plants.Rules.count(Tray.RulesRow) ? T.Plants.RulesRow(Tray.RulesRow) : T.Plants.RulesRow("VersionOne");
+		std::string Why;
+		static const float Speeds[] = { 0.f, 0.5f, 1.f, 3.f };
+		for (int Step = 0; Step < 60; ++Step)
+		{
+			switch (Pick(Rng, 12))
+			{
+			case 0: PlantSim::MoveToJar(Tray.Batch); break;
+			case 1: PlantSim::Burp(Tray.Batch, Rules); break;
+			case 2: PlantSim::TakeGrams(Tray.Batch, static_cast<float>(Pick(Rng, 8))); break;
+			default: PlantSim::AdvanceBatchGameHour(Tray.Batch, Rules, Speeds[Pick(Rng, 4)]); break;
+			}
+			PlantSim::GradeBatch(Tray.Batch, Rules);
+			PlantSim::JarWaterActivity(Tray.Batch, Rules);
+			PlantSim::SmellOf(Tray.Batch, Rules);
+			if (Step % 8 == 7 && !BatchReloads(Tray, Why))
+			{
+				C.Find("batch-wont-reload-after-hours", Why + " after step " + std::to_string(Step));
+				return;
+			}
+		}
+		SaveSim::FScaleSave Scale;
+		ExerciseScale(Scale, Tray.Batch, Rules, Rng, C);
+	}
+
+	inline void ExercisePlant(SaveSim::FPlantSave Pot, FRng& Rng, const FContext& C)
+	{
+		if (!Pot.bHasPlant)
+		{
+			return;
+		}
+		const FTables& T = Tables();
+		const PlantSim::FRules& Rules = T.Plants.Rules.count(Pot.RulesRow) ? T.Plants.RulesRow(Pot.RulesRow) : T.Plants.RulesRow("VersionOne");
+		const PlantSim::FStrain& Strain = T.Plants.Strains.count(Pot.StrainRow) ? T.Plants.Strain(Pot.StrainRow) : T.Plants.Strain("ShortNotice");
+		std::string Why;
+		for (int Hour = 0; Hour < 48; ++Hour)
+		{
+			const PlantSim::FLamp Lamp{ Pot.LampLightOutput, Pot.LampBestDistanceCm, Pot.LampBurnDistanceCm };
+			const PlantSim::FLight Light = PlantSim::LightAtCanopy(Lamp, Pot.bLampOn, Pot.LampHeightAboveSoilCm - PlantSim::HeightCm(Pot.Plant, Strain, Rules));
+			PlantSim::AdvanceGameHour(Pot.Plant, Strain, Rules, Light);
+			if (Pick(Rng, 6) == 0) { PlantSim::Water(Pot.Plant, Rules, 0.5f); }
+			if (Pick(Rng, 6) == 0) { PlantSim::Feed(Pot.Plant, 0.5f); }
+			PlantSim::LookOf(Pot.Plant, Strain, Rules);
+			PlantSim::SmellOf(Pot.Plant, Strain, Rules);
+			if (Hour % 8 == 7 && !PlantReloads(Pot, Why))
+			{
+				C.Find("plant-wont-reload-after-hours", Why + " after hour " + std::to_string(Hour));
+				return;
+			}
+		}
+		SaveSim::FBatchSave Tray;
+		Tray.RulesRow = "VersionOne";
+		Tray.bHasBatch = PlantSim::Harvest(Pot.Plant, Strain, Rules, 0.8f, Tray.Batch);
+		if (Tray.bHasBatch && !BatchReloads(Tray, Why))
+		{
+			C.Find("harvest-wont-reload", Why);
+			return;
+		}
+		ExerciseBatch(Tray, Rng, C);
+	}
+
+	// ---- heat ----
+
+	inline bool HeatReloads(const SaveSim::FHeatSave& Home, std::string& Why)
+	{
+		SaveSim::FHeatSave Again;
+		const FSection Saved = SaveSim::WriteHeat(Home, Tables().Heat.LevelNames);
+		return SaveSim::ReadHeat(Saved, Tables().Heat.LevelNames, Again, Why) && SaveSim::WriteHeat(Again, Tables().Heat.LevelNames) == Saved;
+	}
+
+	inline void ExerciseHeat(SaveSim::FHeatSave Home, FRng& Rng, const FContext& C)
+	{
+		const HeatSim::FData& Data = Tables().Heat.Data;
+		HeatSim::FHeat& Heat = Home.Heat;
+		std::string Why;
+		for (int Step = 0; Step < 80; ++Step)
+		{
+			const std::int64_t Before = Heat.Minute;
+			switch (Pick(Rng, 12))
+			{
+			case 0: HeatSim::RecordVisitor(Heat, Data, Pick(Rng, 2) == 0); break;
+			case 1: HeatSim::RecordSale(Heat, Data, Pick(Rng, 8) == 0); break;
+			case 2: HeatSim::RecordPowerBill(Heat, Data, 300.f, 100.f); break;
+			case 3: HeatSim::RecordEvent(Heat, Data, static_cast<HeatSim::EHeatEvent>(Pick(Rng, HeatSim::EventCount)), 1.f); break;
+			case 4: HeatSim::ResolveInspection(Heat, Data, Pick(Rng, 2) == 0, static_cast<float>(Pick(Rng, 11))); break;
+			case 5: HeatSim::ResolveKnock(Heat, Data, Pick(Rng, 2) == 0, false); break;
+			default:
+			{
+				HeatSim::FHourConditions Conditions;
+				Conditions.SmellInHallway = static_cast<float>(Pick(Rng, 11));
+				Conditions.LightLeak = static_cast<float>(Pick(Rng, 2));
+				Conditions.NoiseDb = static_cast<float>(Pick(Rng, 80));
+				const HeatSim::FHourReport Report = HeatSim::AdvanceGameHour(Heat, Data, Conditions);
+				if (Heat.Minute < Before)
+				{
+					C.Find("heat-clock-went-back", "from " + std::to_string(Before) + " to " + std::to_string(Heat.Minute));
+					return;
+				}
+				if (!std::isfinite(Report.Heat) || Report.Heat < 0.f)
+				{
+					C.Find("heat-not-a-number", Num(Report.Heat));
+					return;
+				}
+				break;
+			}
+			}
+			HeatSim::Breakdown(Heat, Data);
+			HeatSim::InspectionDay(Heat);
+			HeatSim::InspectionDue(Heat);
+			HeatSim::NoticedMask(Heat);
+			if (Step % 16 == 15 && !HeatReloads(Home, Why))
+			{
+				C.Find("heat-wont-reload-after-hours", Why + " after step " + std::to_string(Step));
+				return;
+			}
+		}
+	}
+
+	// ---- the money side ----
+
+	inline bool EconomyReloads(const EconomySim::FEconomy& Economy, const EconomySim::FSetup& Setup, std::string& Why)
+	{
+		EconomySim::FEvents Ignored;
+		static const EconomySim::FEconomy FreshOne = [] { EconomySim::FEvents E; return EconomySim::NewEconomy(Tables().VersionOne.Setup, 480, 1, E); }();
+		static const EconomySim::FEconomy FreshThree = [] { EconomySim::FEvents E; return EconomySim::NewEconomy(Tables().Remembering.Setup, 480, 1, E); }();
+		EconomySim::FEconomy Again = Setup.Trust.bEnabled ? FreshThree : FreshOne;
+		const SaveSim::FEconomySave Saved = SaveSim::WriteEconomy(Economy, Setup);
+		std::vector<std::string> Notes;
+		if (!SaveSim::ReadEconomy(&Saved.Money, &Saved.Orders, &Saved.Bills, Saved.bHasRegulars ? &Saved.Regulars : nullptr, Setup, Again, Notes, Why))
+		{
+			return false;
+		}
+		const SaveSim::FEconomySave Twice = SaveSim::WriteEconomy(Again, Setup);
+		if (!(Twice.Money == Saved.Money && Twice.Orders == Saved.Orders && Twice.Bills == Saved.Bills && Twice.Regulars == Saved.Regulars))
+		{
+			Why = std::string("different after a reload:") + (Twice.Money == Saved.Money ? "" : " money") + (Twice.Orders == Saved.Orders ? "" : " orders")
+				+ (Twice.Bills == Saved.Bills ? "" : " bills") + (Twice.Regulars == Saved.Regulars ? "" : " regulars");
+			return false;
+		}
+		return true;
+	}
+
+	inline void ExerciseEconomy(EconomySim::FEconomy Economy, const EconomySim::FSetup& Setup, FRng& Rng, const FContext& C, const char* Which)
+	{
+		std::string Why;
+		EconomySim::FEvents Events;
+		if (!EconomyReloads(Economy, Setup, Why))
+		{
+			C.Find(std::string("economy-wont-reload-at-once-") + Which, Why);
+			return;
+		}
+		static const EconomySim::FMinute Steps[] = { 0, 1, 7, 30, 60, 180, 1440, 1440, 10080 };
+		static const float Grams[] = { 3.5f, 3.5f, 3.4f, 1.f, 7.f, 0.f, 28.f, 1e30f, -1.f };
+		std::size_t EventsSoFar = 0;
+		for (int Step = 0; Step < 24; ++Step)
+		{
+			const EconomySim::FMinute Before = Economy.Minute;
+			const EconomySim::FMinute Ahead = Steps[Pick(Rng, 9)];
+			EconomySim::AdvanceTo(Economy, Setup, Before > LLONG_MAX - Ahead ? LLONG_MAX : Before + Ahead, Events);
+			if (Economy.Minute < Before)
+			{
+				C.Find(std::string("economy-clock-went-back-") + Which, "from " + std::to_string(Before) + " to " + std::to_string(Economy.Minute));
+				return;
+			}
+			const std::vector<EconomySim::FOrder> Open = Economy.Orders;
+			for (const EconomySim::FOrder& Order : Open)
+			{
+				EconomySim::FBag Bag;
+				Bag.Grams = Pick(Rng, 4) != 0 && Order.Package >= 0 ? Setup.PackageSizes[static_cast<std::size_t>(Order.Package)].Grams : Grams[Pick(Rng, 9)];
+				Bag.Grade = static_cast<PlantSim::EGrade>(Pick(Rng, 5));
+				EconomySim::FCharm Charm;
+				Charm.BetterPriceShare = Pick(Rng, 2) == 0 ? 0.f : 0.3f;
+				Charm.ReferralBonus = Pick(Rng, 2) == 0 ? 0.f : 0.5f;
+				switch (Pick(Rng, 6))
+				{
+				case 0: EconomySim::AnswerOrder(Economy, Setup, Order.Id, Pick(Rng, 4) != 0, Events); break;
+				case 1: case 2: EconomySim::AnswerOrder(Economy, Setup, Order.Id, true, Events); EconomySim::OfferBag(Economy, Setup, Order.Id, Bag, Events, Charm); break;
+				case 3: EconomySim::AnswerHaggle(Economy, Setup, Order.Id, Pick(Rng, 2) == 0 ? EconomySim::EHaggleAnswer::Hold : EconomySim::EHaggleAnswer::MeetInMiddle, Events, Charm); break;
+				case 4: if (Pick(Rng, 4) == 0) { EconomySim::SendAway(Economy, Setup, Order.Id, Events); } break;
+				default: break;
+				}
+			}
+			if (Pick(Rng, 6) == 0)
+			{
+				EconomySim::SetPricePerGram(Economy, Setup, static_cast<EconomySim::FCents>(Pick(Rng, 4000)));
+			}
+			if (Setup.Trust.bEnabled && Pick(Rng, 4) == 0)
+			{
+				EconomySim::RecordTrustEvent(Economy, Setup, static_cast<int>(Pick(Rng, static_cast<std::uint32_t>(Setup.Customers.size()))),
+					static_cast<EconomySim::ETrustEvent>(Pick(Rng, EconomySim::TrustEventCount)), static_cast<float>(Pick(Rng, 40)), Events);
+			}
+			for (int Bill = 0; Bill < static_cast<int>(Setup.Bills.size()); ++Bill)
+			{
+				EconomySim::DaysUntilDue(Economy, Bill);
+			}
+			if (Economy.Cash < 0)
+			{
+				C.Find(std::string("cash-below-zero-") + Which, std::to_string(Economy.Cash));
+				return;
+			}
+			if (Step % 6 == 5 && !EconomyReloads(Economy, Setup, Why))
+			{
+				C.Find(std::string("economy-wont-reload-after-play-") + Which, Why + " after step " + std::to_string(Step));
+				return;
+			}
+			if (Events.size() - EventsSoFar > 200000 || Economy.Orders.size() > 10000)
+			{
+				C.Find(std::string("economy-runaway-") + Which, std::to_string(Events.size()) + " events, " + std::to_string(Economy.Orders.size()) + " orders");
+				return;
+			}
+			Events.clear();
+		}
+	}
+
+	// ---- everything a save holds ----
+
+	inline void ExerciseSave(const FSections& Sections, std::uint64_t Seed, const FContext& C, bool bReadersOnly = false)
+	{
+		const FTables& T = Tables();
+		FRng Rng(static_cast<std::uint32_t>(Seed ^ (Seed >> 32)) | 1u);
+		std::string Why;
+		SaveSim::CheckVersions(Sections, Why);
+		const FSection* Money = nullptr;
+		const FSection* Orders = nullptr;
+		const FSection* Bills = nullptr;
+		const FSection* Regulars = nullptr;
+		for (const auto& [Id, Section] : Sections)
+		{
+			switch (Id.Type)
+			{
+			case SaveSim::Section::RunInfo:
+			{
+				SaveSim::FRunInfoSave Info, Again;
+				if (SaveSim::ReadRunInfo(Section, Info, Why) && !SaveSim::ReadRunInfo(SaveSim::WriteRunInfo(Info), Again, Why)) { C.Find("runinfo-wont-reload", Why); }
+				break;
+			}
+			case SaveSim::Section::Clock:
+			{
+				SaveSim::FClockSave Clock, Again;
+				if (SaveSim::ReadClock(Section, Clock, Why))
+				{
+					if (!SaveSim::ReadClock(SaveSim::WriteClock(Clock), Again, Why)) { C.Find("clock-wont-reload", Why); }
+					if (Clock.Day() < 1 || Clock.HourOfDay() < 0 || Clock.HourOfDay() > 23) { C.Find("clock-day-nonsense", std::to_string(Clock.GameMinutes)); }
+				}
+				break;
+			}
+			case SaveSim::Section::Plant:
+			{
+				SaveSim::FPlantSave Pot;
+				if (SaveSim::ReadPlant(Section, Pot, Why))
+				{
+					if (!PlantReloads(Pot, Why)) { C.Find("plant-wont-reload-at-once", Why); }
+					if (!bReadersOnly) { ExercisePlant(Pot, Rng, C); }
+				}
+				break;
+			}
+			case SaveSim::Section::Batch:
+			{
+				SaveSim::FBatchSave Tray;
+				if (SaveSim::ReadBatch(Section, Tray, Why))
+				{
+					if (!BatchReloads(Tray, Why)) { C.Find("batch-wont-reload-at-once", Why); }
+					if (!bReadersOnly) { ExerciseBatch(Tray, Rng, C); }
+				}
+				break;
+			}
+			case SaveSim::Section::Product:
+			{
+				SaveSim::FProductSave Product, Again;
+				if (SaveSim::ReadProduct(Section, Product, Why) && !SaveSim::ReadProduct(SaveSim::WriteProduct(Product), Again, Why)) { C.Find("product-wont-reload", Why); }
+				break;
+			}
+			case SaveSim::Section::Supplies:
+			{
+				SaveSim::FSuppliesSave Supplies, Again;
+				if (SaveSim::ReadSupplies(Section, Supplies, Why) && (!SaveSim::ReadSupplies(SaveSim::WriteSupplies(Supplies), Again, Why)
+					|| Again.Seeds != Supplies.Seeds || Again.Items != Supplies.Items)) { C.Find("supplies-wont-reload", Why); }
+				break;
+			}
+			case SaveSim::Section::Bags:
+			{
+				SaveSim::FBagsSave Shelf, Again;
+				if (SaveSim::ReadBags(Section, Shelf, Why))
+				{
+					const FSection Saved = SaveSim::WriteBags(Shelf);
+					if (!SaveSim::ReadBags(Saved, Again, Why) || !(SaveSim::WriteBags(Again) == Saved)) { C.Find("bags-wont-reload", Why); }
+				}
+				break;
+			}
+			case SaveSim::Section::Scale:
+			{
+				SaveSim::FScaleSave Scale, Again;
+				if (SaveSim::ReadScale(Section, Scale, Why))
+				{
+					if (!SaveSim::ReadScale(SaveSim::WriteScale(Scale), Again, Why)) { C.Find("scale-wont-reload", Why); }
+					PlantSim::FBatch Batch;
+					Batch.DryGrams = 20.f;
+					Batch.Moisture = 0.1f;
+					if (!bReadersOnly) { ExerciseScale(Scale, Batch, T.Plants.RulesRow("VersionOne"), Rng, C); }
+				}
+				break;
+			}
+			case SaveSim::Section::Heat:
+			{
+				SaveSim::FHeatSave Home;
+				if (SaveSim::ReadHeat(Section, T.Heat.LevelNames, Home, Why))
+				{
+					if (!HeatReloads(Home, Why)) { C.Find("heat-wont-reload-at-once", Why); }
+					if (!bReadersOnly) { ExerciseHeat(Home, Rng, C); }
+				}
+				break;
+			}
+			case SaveSim::Section::Money: Money = &Section; break;
+			case SaveSim::Section::Orders: Orders = &Section; break;
+			case SaveSim::Section::Bills: Bills = &Section; break;
+			case SaveSim::Section::Regulars: Regulars = &Section; break;
+			default: break;
+			}
+		}
+		if (Money || Orders || Bills || Regulars)
+		{
+			for (const EconomySim::FSetup* Setup : { &T.VersionOne.Setup, &T.Remembering.Setup })
+			{
+				EconomySim::FEvents Ignored;
+				static const EconomySim::FEconomy FreshOne = [] { EconomySim::FEvents E; return EconomySim::NewEconomy(Tables().VersionOne.Setup, 480, 1, E); }();
+				static const EconomySim::FEconomy FreshThree = [] { EconomySim::FEvents E; return EconomySim::NewEconomy(Tables().Remembering.Setup, 480, 1, E); }();
+				EconomySim::FEconomy Economy = Setup->Trust.bEnabled ? FreshThree : FreshOne;
+				std::vector<std::string> Notes;
+				if (SaveSim::ReadEconomy(Money, Orders, Bills, Regulars, *Setup, Economy, Notes, Why) && !bReadersOnly)
+				{
+					ExerciseEconomy(Economy, *Setup, Rng, C, Setup->Trust.bEnabled ? "v3" : "v1");
+				}
+			}
+		}
+	}
+}
