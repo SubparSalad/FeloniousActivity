@@ -110,6 +110,7 @@ The same table as Checkpoint A applies, plus:
 - [ ] The log is on, with the tester's label ([how](session-log.md#start-a-log))
 - [ ] [The sheets](sheets.html) are printed, and you have two pens and a stopwatch (your phone works)
 - [ ] Notifications are off on the PC, and sound is on, with headphones if the room is noisy
+- [ ] The tester has the [notice about what you keep](../legal/privacy-notice.md#part-1-for-testers), with its blanks filled in
 - [ ] You've read the [script](running-a-session.md) through once
 
 ## Where this advice comes from

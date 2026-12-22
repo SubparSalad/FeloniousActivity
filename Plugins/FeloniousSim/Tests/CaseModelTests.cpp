@@ -1922,7 +1922,7 @@ SIM_TEST("100 in-game days of a busy case, with heat every hour, buys, raids and
 	}
 	const double Seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - Begin).count();
 	std::printf("    100 days of a busy case in %.1f ms, %d arrests\n", Seconds * 1000.0, Arrests);
-	EXPECT_LT(Seconds, 0.5, "seconds for 100 in-game days");
+	EXPECT_SECONDS(Seconds, 0.5, "seconds for 100 in-game days");
 	EXPECT_GT(Arrests, 1, "a careless player is arrested more than once in 100 days");
 	EXPECT_TRUE(std::isfinite(Strength(Case, Data)) && Case.ItemCount <= MaxItems, "the case after 100 days");
 }

@@ -40,4 +40,4 @@ body:
     id: logs
     attributes:
       label: Screenshots or log
-      description: Drag in a screenshot, or paste the end of Saved/Logs/FeloniousActivity.log.
+      description: Drag in a screenshot, or paste the end of Saved/Logs/FeloniousActivity.log. Anyone can read this page, so take out your computer's name, your login name and folder paths first.

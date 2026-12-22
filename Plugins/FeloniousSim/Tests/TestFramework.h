@@ -42,6 +42,21 @@ namespace SimTest
 		++FailuresInCurrentTest();
 	}
 
+	// The memory-check build (Tools/stress-saves/run.sh suite) is several times slower on
+	// purpose, so a stopwatch there says nothing about the game. It gets more room, and the
+	// ordinary builds hold every speed limit exactly.
+#if defined(__SANITIZE_ADDRESS__)
+	inline constexpr double SpeedAllowance = 20.0;
+#elif defined(__has_feature)
+#if __has_feature(address_sanitizer)
+	inline constexpr double SpeedAllowance = 20.0;
+#else
+	inline constexpr double SpeedAllowance = 1.0;
+#endif
+#else
+	inline constexpr double SpeedAllowance = 1.0;
+#endif
+
 	inline std::string Num(double Value)
 	{
 		char Buffer[64];
@@ -80,6 +95,9 @@ namespace SimTest
 
 #define EXPECT_GE(A, B, What)                                                  \
 	EXPECT_TRUE((A) >= (B), std::string(What) + ": expected " + SimTest::Num(A) + " >= " + SimTest::Num(B))
+
+// How long something took. Use this for every speed limit, never EXPECT_LT.
+#define EXPECT_SECONDS(Seconds, Limit, What) EXPECT_LT(Seconds, (Limit) * SimTest::SpeedAllowance, What)
 
 #define EXPECT_NEAR(A, B, Tolerance, What)                                     \
 	EXPECT_TRUE(std::fabs(static_cast<double>(A) - static_cast<double>(B)) <= (Tolerance), \
