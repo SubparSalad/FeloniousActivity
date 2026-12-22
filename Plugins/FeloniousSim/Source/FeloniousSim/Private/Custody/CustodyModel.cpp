@@ -315,8 +315,7 @@ namespace CustodySim
 
 		void ComeHome(FCustody& Custody, const FData& Data, FEvents& OutEvents)
 		{
-			// Honest work for the days until the rent is late.
-			Custody.DayWorkUntil = DayOf(Custody.Minute) + Data.Rules.GraceDaysAfterRelease;
+			Custody.DayWorkUntil = LastDayOfGrace(Data, DayOf(Custody.Minute));
 			Add(Custody, OutEvents, EEventType::CameHome);
 		}
 
@@ -1237,6 +1236,11 @@ namespace CustodySim
 			return DayOf(Custody.Minute) - Custody.Terms.FirstDay + 1;
 		}
 		return 0;
+	}
+
+	int LastDayOfGrace(const FData& Data, int HomeDay)
+	{
+		return HomeDay + (Data.Rules.GraceDaysAfterRelease > 1 ? Data.Rules.GraceDaysAfterRelease - 1 : 0);
 	}
 
 	EResult EndStay(FCustody& Custody, const FFile& File, const FData& Data, FCents& Cash, FEvents& OutEvents)

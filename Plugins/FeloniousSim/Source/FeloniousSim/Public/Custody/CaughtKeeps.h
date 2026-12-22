@@ -1,0 +1,108 @@
+// What getting caught takes from the player, done to the systems that hold it: the
+// percentages of DT_CaughtCarryover (Progression/Carryover.h does the sums) applied to the
+// jar, the bags, the bank, the regulars and the crew. On the server, like the rest.
+//
+// Three things can happen, and they stack:
+//   1. A search of the home (SearchHome). It takes what it finds, and what it finds goes in
+//      the case file: the FSearch it fills in is ready for CaseSim::ResolveSearch. What's
+//      hidden under the floor is only found if the searcher finds the floor.
+//   2. The arrest, and any stay inside (TakeFor), from the Takes event of the custody code.
+//      Bail and then Jail only takes what Jail takes beyond Bail.
+//   3. A stay inside (WhileAway): the regulars hold off, and rent doesn't run up. It's one
+//      week's rent however long you were gone, and there are days to earn it in.
+//
+// Skills and the secure stash are never in it: ValidateCarryover refuses a table that takes
+// them. Rooms, cars, contacts, standing and turf have no model here yet, so the game reads
+// their share from ShareLeft.
+//
+// It also holds the player's purse, for bail, lawyers and fines: the jar first, then the
+// stash, then the bank.
+
+#pragma once
+
+#include "Crafting/CraftModel.h"
+#include "Crew/CrewModel.h"
+#include "Custody/CustodyModel.h"
+#include "Economy/CashBricks.h"
+#include "Economy/EconomyModel.h"
+#include "Laundering/LaunderingModel.h"
+#include "Progression/Carryover.h"
+#include "Storage/StashModel.h"
+
+#include <cstdint>
+#include <vector>
+
+namespace CustodySim
+{
+	// Everything of the player's that this code can touch. Leave out (null) what this stage of
+	// the game hasn't got. The economy and its setup are always there.
+	struct FHoldings
+	{
+		EconomySim::FEconomy* Economy = nullptr;
+		const EconomySim::FSetup* Setup = nullptr;
+		CashSim::FBricks* JarBricks = nullptr;       // the banded part of the jar
+		std::vector<CraftSim::FBag>* Bags = nullptr; // sealed bags at home, not in the stash
+		StashSim::FStash* Stash = nullptr;
+		const StashSim::FData* StashData = nullptr;
+		LaunderingSim::FMoney* Money = nullptr;
+		const LaunderingSim::FSetup* MoneySetup = nullptr;
+		CrewSim::FCrew* Crew = nullptr;
+		const CrewSim::FData* CrewData = nullptr;
+	};
+
+	// What went, for the property sheet and the end-of-day screen.
+	struct FLost
+	{
+		FCents JarCash = 0;
+		FCents StashCash = 0;
+		FCents CleanMoney = 0;
+		int Bags = 0;
+		float Grams = 0.f;      // what was really in them
+		int Regulars = 0;       // who won't text any more
+		int Crew = 0;
+		bool bFoundStash = false;
+	};
+
+	// What the other systems have to say about it, to go with their own events.
+	struct FHeard
+	{
+		EconomySim::FEvents Economy; // StoppedTexting, for each regular who's gone
+		CrewSim::FEvents Crew;
+	};
+
+	// The share of a holding still left once To applies, from 0 to 1, when From already has:
+	// None if nothing has. 1 when there is nothing more to take.
+	double ShareLeft(const SkillSim::FCarryover& Carryover, SkillSim::EHolding Holding, CaseSim::ECaught From, CaseSim::ECaught To);
+
+	// A search of the home. Search comes in with what the game knows (the place, the officer's
+	// reason, whether there's a grow, a scale and a phone to find) and goes out with the
+	// product and the cash that were really found. Random is the search's own stream.
+	FLost SearchHome(const FHoldings& Has, const SkillSim::FCarryover& Carryover, CaseSim::FSearch& Search, CraftSim::FRandom& Random, FHeard& OutHeard);
+
+	// What an arrest or a stay inside takes: From and To of a Takes event.
+	FLost TakeFor(const FHoldings& Has, const SkillSim::FCarryover& Carryover, CaseSim::ECaught From, CaseSim::ECaught To, FHeard& OutHeard);
+
+	// The landlord was the one call: this bill (the rent's place in the setup) waits a few more days,
+	// and a late one is forgiven. Once, after MakeCall. Returns how many days, 0 if somebody else was called.
+	int RentWaits(const FHoldings& Has, const FCustody& Custody, const FData& Data, int Bill);
+
+	// The player won't be home before HomeDay. Call it when they go inside, with the day the
+	// events said, and again if a sentence makes it longer. In co-op, where the world never
+	// jumps, that is today. Everybody has heard, so nobody knocks at an empty room: open orders
+	// are off and nobody texts before that day.
+	void WhileAway(const FHoldings& Has, const FData& Data, int HomeDay);
+
+	// All the money the player can put down today, and a payment out of it (or money coming
+	// back, which goes in the jar). A lawyer, a court and a bail agent report big cash
+	// payments, and those signals go to the case file like any other.
+	FCents PurseOf(const FHoldings& Has);
+	bool PayFrom(const FHoldings& Has, FCents Amount, LaunderingSim::FSignals& OutSignals);
+	void PutBack(const FHoldings& Has, FCents Amount);
+
+	// The custody code works on one sum. Hand it the purse, then settle up with what it left:
+	//   FCents Purse = PurseOf(Has);
+	//   ChooseRoute(Custody, File, Data, Route, Helpers, Purse, Events);
+	//   Settle(Has, Purse, Signals);
+	// Settle before TakeFor, when one call did both.
+	void Settle(const FHoldings& Has, FCents Purse, LaunderingSim::FSignals& OutSignals);
+}

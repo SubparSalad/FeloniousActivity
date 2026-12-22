@@ -1,0 +1,260 @@
+// What getting caught takes. See CaughtKeeps.h.
+
+#include "Custody/CaughtKeeps.h"
+
+#include <algorithm>
+#include <cmath>
+
+namespace CustodySim
+{
+	namespace
+	{
+		using CaseSim::ECaught;
+		using SkillSim::EHolding;
+
+		// What's left of a number of cents, people or bags, to the nearest whole one.
+		std::int64_t LeftOf(std::int64_t Amount, double Share)
+		{
+			return Amount <= 0 ? 0 : std::clamp<std::int64_t>(std::llround(static_cast<double>(Amount) * Share), 0, Amount);
+		}
+
+		bool HasBank(const FHoldings& Has)
+		{
+			return Has.Money != nullptr && Has.MoneySetup != nullptr && Has.Money->bEnabled;
+		}
+
+		void SetJar(const FHoldings& Has, FCents Cash)
+		{
+			Has.Economy->Cash = Cash;
+			if (Has.JarBricks != nullptr)
+			{
+				CashSim::OpenToPay(*Has.JarBricks, Cash);
+			}
+		}
+
+		FCents TakeJar(const FHoldings& Has, double Share)
+		{
+			const FCents Left = LeftOf(Has.Economy->Cash, Share);
+			const FCents Taken = Has.Economy->Cash - Left;
+			if (Taken > 0)
+			{
+				SetJar(Has, Left);
+			}
+			return std::max<FCents>(Taken, 0);
+		}
+
+		void TakeBags(const FHoldings& Has, double Share, FLost& Lost)
+		{
+			if (Has.Bags == nullptr)
+			{
+				return;
+			}
+			const size_t Left = static_cast<size_t>(LeftOf(static_cast<std::int64_t>(Has.Bags->size()), Share));
+			while (Has.Bags->size() > Left)
+			{
+				Lost.Grams += Has.Bags->back().TrueGrams;
+				++Lost.Bags;
+				Has.Bags->pop_back();
+			}
+		}
+
+		// The regulars who trust you least stop texting. Their last text is the model's own.
+		int LoseRegulars(const FHoldings& Has, double Share, FHeard& OutHeard)
+		{
+			EconomySim::FEconomy& Economy = *Has.Economy;
+			const EconomySim::FSetup& Setup = *Has.Setup;
+			if (!Setup.Trust.bEnabled || Share >= 1.0)
+			{
+				return 0; // nobody remembers anything before demo version 3
+			}
+			const double Stops = static_cast<double>(Setup.Trust.Rules.StopsOrderingBelowTrust);
+			std::vector<size_t> Texting;
+			for (size_t Index = 0; Index < std::min(Setup.Customers.size(), Economy.Regulars.size()); ++Index)
+			{
+				const EconomySim::FRegular& Regular = Economy.Regulars[Index];
+				if (Regular.bIntroduced && !Setup.Customers[Index].bUndercover && Regular.Trust >= Stops)
+				{
+					Texting.push_back(Index);
+				}
+			}
+			std::stable_sort(Texting.begin(), Texting.end(), [&Economy](size_t A, size_t B) { return Economy.Regulars[A].Trust > Economy.Regulars[B].Trust; });
+			const size_t Left = static_cast<size_t>(LeftOf(static_cast<std::int64_t>(Texting.size()), Share));
+			for (size_t Index = Left; Index < Texting.size(); ++Index)
+			{
+				const int Customer = static_cast<int>(Texting[Index]);
+				Economy.Regulars[Texting[Index]].Trust = 0.0;
+				Economy.Orders.erase(std::remove_if(Economy.Orders.begin(), Economy.Orders.end(),
+					[Customer](const EconomySim::FOrder& Order) { return Order.Customer == Customer; }), Economy.Orders.end());
+				EconomySim::FEvent Goodbye;
+				Goodbye.Type = EconomySim::EEventType::StoppedTexting;
+				Goodbye.Minute = Economy.Minute;
+				Goodbye.Customer = Customer;
+				Goodbye.Line = EconomySim::ELine::StopsTexting;
+				Goodbye.TrustLevel = EconomySim::TrustLevelOf(Economy, Setup, Customer);
+				OutHeard.Economy.push_back(Goodbye);
+			}
+			return static_cast<int>(Texting.size() - Left);
+		}
+
+		// Everybody who works for you or buys from you, and the bank: what a column takes that isn't in the room.
+		void TakeTheRest(const FHoldings& Has, const SkillSim::FCarryover& Carryover, ECaught From, ECaught To, FLost& Lost, FHeard& OutHeard)
+		{
+			Lost.Regulars += LoseRegulars(Has, ShareLeft(Carryover, EHolding::Regulars, From, To), OutHeard);
+			const double Crew = ShareLeft(Carryover, EHolding::Crew, From, To);
+			if (Has.Crew != nullptr && Has.CrewData != nullptr && Crew < 1.0)
+			{
+				Lost.Crew += CrewSim::BossCaught(*Has.Crew, *Has.CrewData, static_cast<float>(Crew * 100.0), OutHeard.Crew);
+			}
+			if (HasBank(Has))
+			{
+				// Lawyers and frozen accounts take it, so it isn't spending anybody sees.
+				const FCents Left = LeftOf(Has.Money->Bank, ShareLeft(Carryover, EHolding::CleanMoney, From, To));
+				Lost.CleanMoney += std::max<FCents>(Has.Money->Bank - Left, 0);
+				Has.Money->Bank = Has.Money->Bank > Left ? Left : Has.Money->Bank;
+			}
+		}
+	}
+
+	double ShareLeft(const SkillSim::FCarryover& Carryover, SkillSim::EHolding Holding, CaseSim::ECaught From, CaseSim::ECaught To)
+	{
+		const auto Column = [&](ECaught Caught)
+		{
+			SkillSim::EOutcome Outcome = SkillSim::EOutcome::Warning;
+			const int Name = static_cast<int>(Caught);
+			const bool bNamed = Name >= 0 && Name < CaseSim::CaughtCount && SkillSim::FindOutcome(CaseSim::CaughtNames[Name], Outcome);
+			return bNamed ? static_cast<double>(SkillSim::KeptShare(Carryover, Holding, Outcome)) : 1.0;
+		};
+		const double Before = Column(From);
+		const double After = Column(To);
+		// Nothing was left by the first one, so whatever is there now was earned since.
+		return Before > After && Before > 0.0 ? After / Before : 1.0;
+	}
+
+	FLost SearchHome(const FHoldings& Has, const SkillSim::FCarryover& Carryover, CaseSim::FSearch& Search, CraftSim::FRandom& Random, FHeard& OutHeard)
+	{
+		FLost Lost;
+		Lost.JarCash = TakeJar(Has, ShareLeft(Carryover, EHolding::DirtyCash, ECaught::None, ECaught::Raid));
+		TakeBags(Has, ShareLeft(Carryover, EHolding::Product, ECaught::None, ECaught::Raid), Lost);
+		if (Has.Stash != nullptr && Has.StashData != nullptr)
+		{
+			const StashSim::FFound Found = StashSim::Search(*Has.Stash, *Has.StashData, Random);
+			Lost.bFoundStash = Found.bFound;
+			Lost.StashCash = Found.Cash;
+			Lost.Bags += static_cast<int>(Found.Bags.size());
+			Lost.Grams += Found.ProductGrams;
+		}
+		Search.ProductGrams = Lost.Grams;
+		Search.CashCents = Lost.JarCash + Lost.StashCash;
+		TakeTheRest(Has, Carryover, ECaught::None, ECaught::Raid, Lost, OutHeard);
+		return Lost;
+	}
+
+	FLost TakeFor(const FHoldings& Has, const SkillSim::FCarryover& Carryover, CaseSim::ECaught From, CaseSim::ECaught To, FHeard& OutHeard)
+	{
+		FLost Lost;
+		Lost.JarCash = TakeJar(Has, ShareLeft(Carryover, EHolding::DirtyCash, From, To));
+		TakeBags(Has, ShareLeft(Carryover, EHolding::Product, From, To), Lost);
+		TakeTheRest(Has, Carryover, From, To, Lost, OutHeard);
+		return Lost;
+	}
+
+	int RentWaits(const FHoldings& Has, const FCustody& Custody, const FData& Data, int Bill)
+	{
+		const int Call = Custody.Docket.Call;
+		const bool bCalled = Call >= 0 && Call < std::min(Data.CallCount, MaxCalls) && Data.Calls[Call].bActive && Data.Calls[Call].Effect == ECallEffect::RentWaits;
+		if (!bCalled || Bill < 0 || Bill >= static_cast<int>(Has.Economy->Bills.size()))
+		{
+			return 0;
+		}
+		const int Days = static_cast<int>(Data.Calls[Call].EffectAmount);
+		EconomySim::FBillState& Rent = Has.Economy->Bills[static_cast<size_t>(Bill)];
+		Rent.NextDueDay = std::max(Rent.NextDueDay, CaseSim::DayOf(Has.Economy->Minute)) + Days;
+		Rent.DaysLate = 0;
+		return Days;
+	}
+
+	void WhileAway(const FHoldings& Has, const FData& Data, int HomeDay)
+	{
+		if (!Data.Rules.bEnabled)
+		{
+			return;
+		}
+		EconomySim::FEconomy& Economy = *Has.Economy;
+		Economy.Orders.clear();
+		for (EconomySim::FRegular& Regular : Economy.Regulars)
+		{
+			Regular.WellDay = std::max(Regular.WellDay, HomeDay);
+		}
+		for (size_t Index = 0; Index < std::min(Economy.Bills.size(), Has.Setup->Bills.size()); ++Index)
+		{
+			EconomySim::FBillState& Bill = Economy.Bills[Index];
+			const int Due = Data.Rules.RentWeeksOwedAfterStay > 0 ? LastDayOfGrace(Data, HomeDay) : HomeDay + std::max(Has.Setup->Bills[Index].IntervalDays, 1);
+			if (Bill.NextDueDay < Due)
+			{
+				Bill.NextDueDay = Due;
+				Bill.DaysLate = 0;
+			}
+		}
+	}
+
+	FCents PurseOf(const FHoldings& Has)
+	{
+		FCents Purse = std::max<FCents>(Has.Economy->Cash, 0);
+		Purse += Has.Stash != nullptr ? std::max<FCents>(Has.Stash->Cash, 0) : 0;
+		Purse += HasBank(Has) ? std::max<FCents>(Has.Money->Bank, 0) : 0;
+		return Purse;
+	}
+
+	bool PayFrom(const FHoldings& Has, FCents Amount, LaunderingSim::FSignals& OutSignals)
+	{
+		if (Amount < 0 || Amount > PurseOf(Has))
+		{
+			return false;
+		}
+		const FCents FromJar = std::clamp<FCents>(Has.Economy->Cash, 0, Amount);
+		if (FromJar > 0)
+		{
+			SetJar(Has, Has.Economy->Cash - FromJar);
+		}
+		const FCents FromStash = Has.Stash != nullptr ? std::clamp<FCents>(Has.Stash->Cash, 0, Amount - FromJar) : 0;
+		if (FromStash > 0)
+		{
+			Has.Stash->Cash -= FromStash;
+			CashSim::OpenToPay(Has.Stash->Bricks, Has.Stash->Cash);
+		}
+		const FCents InCash = FromJar + FromStash;
+		if (HasBank(Has))
+		{
+			if (InCash > 0)
+			{
+				LaunderingSim::FCashPurchase Purchase;
+				Purchase.Amount = InCash;
+				Purchase.bSellerReports = true;
+				LaunderingSim::PayCash(*Has.Money, *Has.MoneySetup, Purchase, OutSignals);
+			}
+			if (Amount > InCash)
+			{
+				LaunderingSim::PayFromBank(*Has.Money, *Has.MoneySetup, Amount - InCash);
+			}
+		}
+		return true;
+	}
+
+	void PutBack(const FHoldings& Has, FCents Amount)
+	{
+		Has.Economy->Cash += std::max<FCents>(Amount, 0); // loose, in an envelope with a window
+	}
+
+	void Settle(const FHoldings& Has, FCents Purse, LaunderingSim::FSignals& OutSignals)
+	{
+		const FCents Now = PurseOf(Has);
+		if (Purse > Now)
+		{
+			PutBack(Has, Purse - Now);
+		}
+		else if (Purse < Now)
+		{
+			PayFrom(Has, Now - std::max<FCents>(Purse, 0), OutSignals);
+		}
+	}
+}

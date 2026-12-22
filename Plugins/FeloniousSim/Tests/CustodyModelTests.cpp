@@ -1179,7 +1179,7 @@ SIM_TEST("county runs its days in solo and ends with your scenes in co-op, with 
 			}
 			Run.Go(Run.Custody.Minute + MinutesPerDay);
 		}
-		EXPECT_TRUE(Earned == 8 && Run.Cash == Dollars(560), "enough for a week's rent and a new start before the rent is late");
+		EXPECT_TRUE(Earned == 6 && Run.Cash == Dollars(420), "three days of it: enough for a week's rent and a new start before the rent is late");
 		EXPECT_TRUE(EndStay(Run.Custody, Run.File(), Run.Data(), Run.Cash, Run.Events) == EResult::NotNow, "nothing left to end");
 	}
 	FRun Waiting;

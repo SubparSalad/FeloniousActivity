@@ -678,6 +678,9 @@ namespace CustodySim
 	// The day of the week on bail or of the sentence at home, from 1. 0 for neither.
 	int DayOfTerms(const FCustody& Custody);
 
+	// Home from a stay inside on this day, the last one before the rent is late: there's day work until then.
+	int LastDayOfGrace(const FData& Data, int HomeDay);
+
 	// The scenes inside are over: out of county, or on to court. In solo the clock does this by itself.
 	EResult EndStay(FCustody& Custody, const FFile& File, const FData& Data, FCents& Cash, FEvents& OutEvents);
 
