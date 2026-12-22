@@ -1,0 +1,5 @@
+Mark,Name,X,Y,Pitch,Yaw,Scene,Shows
+1,From the bed,-120,130,-6,5,time=evening;plant=Flowering;closet=-180,"The first thing the player ever sees: the table, the clock and the lit closet"
+2,The closet,130,140,-29,14,time=evening;plant=Ripe;closet=-180;exposure=0.5,"The pot, the plant and the lamp, close enough to see it grow"
+3,The front door,-120,-60,-10,-112,time=evening,"The door, the chain and the shelf with the cash jar"
+4,The whole room,-120,-190,-14,50,time=evening;plant=Ripe;closet=-180;bags=6,"Everything at once, from beside the front door: the table, the closet, the fridge and the window"

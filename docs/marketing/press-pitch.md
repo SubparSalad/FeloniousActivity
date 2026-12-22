@@ -96,6 +96,8 @@ Only after stage 2. Before that, use the creator email's second paragraph.
 
 ### To a Linux or Steam Deck site
 
+Not GamingOnLinux: [it says](https://gamingonlinux.com/email-us) it's unlikely to cover games that use generative AI, and this one says so on its page. Check the others for the same line first.
+
 > **Subject:** Crime sim built entirely on Linux, demo out now
 >
 > Hi [name],
