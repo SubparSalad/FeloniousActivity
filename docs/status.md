@@ -46,6 +46,7 @@ Months 0 to 9.
 | [Sounds and music](audio/README.md) | ✅ | ✅ |  |  | ✅ | [Build week 22](guides/build-weeks/weeks-19-22.md#week-22-satisfying-sounds) |
 | [Screens, icons and controls](ui/README.md) | ✅ |  |  | ✅ | ✅ | [From build week 3, a screen with each feature](guides/demo-screens/README.md) |
 | [Settings and accessibility](settings-and-accessibility.md) | ✅ | ✅ |  |  |  | [Build week 23](guides/build-weeks/weeks-23-26.md#settings-before-the-testers-come) |
+| [Movement and animation](animation/README.md) | ✅ |  |  | ✅ | ✅ | [Build weeks 2 to 16, each with the thing it moves](animation/README.md#put-a-motion-on-a-door-step-by-step) |
 | [The first ten minutes](first-ten-minutes.md) | ✅ | ⬜ |  |  |  | [A little with each feature](first-ten-minutes.md#what-this-adds-to-the-build-order) |
 | [Story and dialogue](story/demo-story.md) | ✅ | ✅ |  | ✅ |  | [Build week 13, when the lines are imported](guides/build-weeks/weeks-10-13.md#week-13-name-your-product) |
 | [Tuning the first week](balance/week-one.md) | ✅ | ✅ |  |  |  | [Build week 23](guides/build-weeks/weeks-23-26.md#week-23-tuning) |
