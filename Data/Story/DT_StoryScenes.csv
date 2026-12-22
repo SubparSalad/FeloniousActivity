@@ -318,7 +318,7 @@ MoveUp_HintPlumber_03,MoveUp_HintPlumber,Text,Plumber,rooms with doors on them. 
 MoveUp_HintPlumber_04,MoveUp_HintPlumber,Text,Plumber,so did the guy on two. eleven years ago,MoveUp_HintPlumber_05,,,,,,,,,,,6,
 MoveUp_HintPlumber_05,MoveUp_HintPlumber,Text,Plumber,pay every rent. owe nobody. have {MovingUpSavings} left in the jar when day {LastDay} is over. then you and me talk,,,,,,,,,,,,6,
 MoveUp_HintPruitt_01,MoveUp_HintPruitt,Text,Pruitt,4B. MY COUSIN HAS TWO ROOMS TO RENT. HE ASKED ME WHO PAYS. IT WAS A SHORT CONVERSATION. -MGMT,MoveUp_HintPruitt_02,,,,,,,,,Rent.Paid,Feature.ShortEnding,6,Does the job of MoveUp_HintPlumber in a demo that's built before the Plumber is (Feature.ShortEnding).
-MoveUp_HintPruitt_02,MoveUp_HintPruitt,Text,Pruitt,HE WANTS {MovingUpSavings} LEFT IN YOUR JAR AFTER DAY {LastDay}. I'M NOT RECOMMENDING YOU. I'M WATCHING YOU. -MGMT,,,,,,,,,,,,6,
+MoveUp_HintPruitt_02,MoveUp_HintPruitt,Text,Pruitt,"HE WANTS {MovingUpSavings} UP FRONT, ONCE RENT IS PAID ON DAY {LastDay}. I'M NOT RECOMMENDING YOU. I'M WATCHING YOU. -MGMT",,,,,,,,,,,,6,
 Lenny_Late_01,Lenny_Late,Text,Lenny,The 1st came. Then the gas bill came. Then my truck made a noise like a goose. I can pay you half - Lenny,,Half is fine. Rest next week,Lenny_Late_02,"I need all of it, Lenny",Lenny_Late_03,,,,10,Time.Morning,Story.Lenny.Fronted,3,
 Lenny_Late_02,Lenny_Late,Text,Lenny,Thank you. I mean it. I'll get you the rest. Could I also get one more on the book? That's a joke. Mostly - Lenny,,,,,,,,Story.Lenny.HalfPaid,,,,3,
 Lenny_Late_03,Lenny_Late,Text,Lenny,I know. I know. I'll figure it out. I always figure it out. That's not true but it's nice to say - Lenny,,,,,,,,Story.Lenny.Pressed,,,,3,
@@ -613,13 +613,15 @@ End_Stayed_Mom_01,End_Stayed_Mom,Voicemail,Mom,Hi baby. I mailed you a card and 
 End_Stayed_Mom_02,End_Stayed_Mom,Voicemail,Mom,Your brother wants to know if the ghost gets a mailbox too. I said it's the same mailbox.,End_Stayed_Mom_03,,,,,,,,,,,6,
 End_Stayed_Mom_03,End_Stayed_Mom,Voicemail,Mom,"Come on Sunday. There's soup. You can tell me about the job, or you can just have the soup.",,,,,,,,,,,,6,
 End_Stayed_Kai_01,End_Stayed_Kai,Text,Kai,still in 4B? W. i just got good at the stairs,,,,,,,,,,Story.Stayed.Settled,Story.Kai.Visited,6,
-End_Stayed_Rival_01,End_Stayed_Rival,Text,Unknown,still in 4B,End_Stayed_Rival_02,,,,,,,,,Story.Stayed.Settled,Story.Rival.NoteRead,6,"The same number that sends the tease on Calder Street, and the last thing before the card."
+End_Stayed_Rival_01,End_Stayed_Rival,Text,Unknown,still in 4B,End_Stayed_Rival_02,,,,,,,,,Story.Stayed.Settled,Story.Rival.NoteRead,6,The same number that sends the tease on Calder Street.
 End_Stayed_Rival_02,End_Stayed_Rival,Text,Unknown,noted,,,,,,,,,,,,6,
+End_Stayed_Mailbox_01,End_Stayed_Mailbox,Thought,Player,"I went down to look at the mailbox. It says {PlayerName}, a little crooked.",End_Stayed_Mailbox_02,,,,,,,Story.Stayed.Mailbox,,Story.Stayed.Settled,,6,"The last moment of staying, for everybody, whoever they made friends with. Evening, in the room, with the lamp off and the window lit. The music starts with this line: the tune that's left hanging, because it only lands if you move out."
+End_Stayed_Mailbox_02,End_Stayed_Mailbox,Thought,Player,I'm not fixing it. That's how you know it's mine.,,,,,,,,,,,,6,
 End_Stayed_Card_01,End_Stayed_Card,Ending,Narrator,STILL HERE,End_Stayed_Card_02,,,,,,,,,Story.Stayed.Settled,,6,The third line is the one that starts a second run: it says how close this one came. The player's numbers follow the last line.
 End_Stayed_Card_02,End_Stayed_Card,Ending,Narrator,"Every rent got paid, and there's a label on the mailbox to prove it.",End_Stayed_Card_03,,,,,,,,,,,6,
-End_Stayed_Card_03,End_Stayed_Card,Ending,Narrator,Moving up takes {MovingUpSavings} left in the jar and nobody left to pay. You had {Cash}.,End_Stayed_Card_04,,,,,,,,,,,6,
+End_Stayed_Card_03,End_Stayed_Card,Ending,Narrator,Moving up takes {MovingUpSavings} left in the jar and nobody left to pay. You had {JarAtEnd}.,End_Stayed_Card_04,,,,,,,,,,,6,
 End_Stayed_Card_04,End_Stayed_Card,Ending,Narrator,Suspected of everything. Convicted of nothing. Paid up until {RentDay}.,End_Stayed_Card_05,,,,,,,,,,,6,
-End_Stayed_Card_05,End_Stayed_Card,Ending,Narrator,Try again?,,,,,,,,,,,,6,
+End_Stayed_Card_05,End_Stayed_Card,Ending,Narrator,Same time next week?,,,,,,,,,,,,6,Not the Try again? of losing. This run wasn't lost.
 End_Stayed_Wishlist_01,End_Stayed_Wishlist,Ending,Narrator,There's a lot more city past this door. Wishlist Felonious Activity on Steam to see it.,,,,,,,,,,Story.Stayed.Settled,Feature.SteamPage,6,As End_MoveUp_Wishlist. Losing the place or getting caught never asks: nobody wants to be sold something right then.
 End_Evicted_Notice_01,End_Evicted_Notice,Note,Pruitt,NOTICE TO PAY OR QUIT. UNIT 4B. RENT OWED: {RentOwed}. PAY IN FULL OR VACATE BY {EvictionDeadline}. I DON'T LIKE THIS PART EITHER. -MGMT,,,,,,,,,,Demo.Ending.Evicted,,6,Plays when rent is still unpaid after the grace day. A sheet is taped to the outside of the door. Pruitt doesn't knock anymore.
 End_Evicted_Door_01,End_Evicted_Door,Door,Pruitt,4B. I'm not here for rent. I'm here for keys.,End_Evicted_Door_02,,,,,,,,,Demo.Ending.Evicted,,6,"Deadline day. Two flat knocks, the last ones."

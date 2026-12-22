@@ -1020,7 +1020,7 @@ Player_Inspect_Peephole_Home_01,Player,Inspect_Peephole_Home,Inspect,My hallway.
 Player_Inspect_FrontDoor_Home_01,Player,Inspect_FrontDoor_Home,Inspect,"My door. I know every sound it makes, and most of the people who make them.",5,
 Player_Inspect_Closet_Leaving_01,Player,Inspect_Closet_Leaving,Inspect,An empty closet. It still smells like a secret.,6,"Lines that end in _Leaving take over once the player says yes to moving up, until the keys go back. Each thing people left in the room has one, for going into a box."
 Player_Inspect_Mattress_Leaving_01,Player,Inspect_Mattress_Leaving,Inspect,The mattress stays. We had an understanding.,6,
-Player_Inspect_Window_Leaving_01,Player,Inspect_Window_Leaving,Inspect,Somebody else gets the view now. I hope they like brick.,6,
+Player_Inspect_Window_Leaving_01,Player,Inspect_Window_Leaving,Inspect,Calder's over there. I've been looking at it for free.,6,
 Player_Inspect_Mirror_Leaving_01,Player,Inspect_Mirror_Leaving,Inspect,Well. That's who lived here.,6,
 Player_Inspect_CashJar_Leaving_01,Player,Inspect_CashJar_Leaving,Inspect,The jar rides with me. I'm not putting it in a box marked JAR.,6,
 Player_Inspect_EvictionNotice_Leaving_01,Player,Inspect_EvictionNotice_Leaving,Inspect,"TELL PLUMBER, crossed out. I'm leaving it up. Somebody ought to read it.",6,
@@ -1029,7 +1029,7 @@ Player_Inspect_Calendar_Leaving_01,Player,Inspect_Calendar_Leaving,Inspect,The n
 Player_Inspect_Radio_Leaving_01,Player,Inspect_Radio_Leaving,Inspect,"I'm leaving it on the calm station, for whoever's next.",6,
 Player_Inspect_HotPlate_Leaving_01,Player,Inspect_HotPlate_Leaving,Inspect,It stays. It was always the hot plate's apartment.,6,
 Player_Inspect_Peephole_Leaving_01,Player,Inspect_Peephole_Leaving,Inspect,One last look. An empty hallway. My favorite kind.,6,
-Player_Inspect_Floorboard_Leaving_01,Player,Inspect_Floorboard_Leaving,Inspect,I pushed the board back down. You'd have to know.,6,
+Player_Inspect_Floorboard_Leaving_01,Player,Inspect_Floorboard_Leaving,Inspect,It still creaks differently from the others. I'm not telling anybody.,6,
 Player_Inspect_FrontDoor_Leaving_01,Player,Inspect_FrontDoor_Leaving,Inspect,"One door, one chain, one peephole. It held.",6,
 Player_Inspect_Fridge_Leaving_01,Player,Inspect_Fridge_Leaving,Inspect,"All that's left is half a lemon. I'm not packing it. I'm not throwing it out, either.",6,
 Player_Inspect_SmokeAlarm_Leaving_01,Player,Inspect_SmokeAlarm_Leaving,Inspect,It blinked. I'm choosing to call that a goodbye.,6,

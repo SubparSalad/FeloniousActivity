@@ -82,7 +82,7 @@ Four notes that climb and don't quite arrive: **C, D, up to A, back to G**. Ever
 | Caught (22 s) | The caught ending (#274). The theme, played by something heavy | 2 |
 | Calm day | A daytime pass at step 0, then four to seven minutes of rest | 5 |
 | Day summary (10 s) | The numbers come up. The same tune for a good day and a bad one | 5 |
-| Closing (39 s) | The closing scene at the window (#278), from its first line. Stops on a question | 6 |
+| Closing (39 s) | The closing scene at the window (#278), from its first line. Stops on a question. Also under the last moment of the still-here ending, because the tune only lands if you move out | 6 |
 | Moved up (29 s) | The end card, with a band behind it. The tune lands | 6 |
 | Evicted (27 s) | The keys go back. One piano, in minor, and it falls | 6 |
 

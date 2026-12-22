@@ -11,7 +11,7 @@ Every line of dialogue in the one-room demo. **v1** to **v6** say which version 
 | v3 | 190 | 495 |
 | v4 | 108 | 187 |
 | v5 | 142 | 232 |
-| v6 | 129 | 79 |
+| v6 | 131 | 79 |
 
 ## Cast
 
@@ -1596,7 +1596,7 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 
 **Mr. Pruitt:** 4B. MY COUSIN HAS TWO ROOMS TO RENT. HE ASKED ME WHO PAYS. IT WAS A SHORT CONVERSATION. -MGMT
 
-**Mr. Pruitt:** HE WANTS {MovingUpSavings} LEFT IN YOUR JAR AFTER DAY {LastDay}. I'M NOT RECOMMENDING YOU. I'M WATCHING YOU. -MGMT
+**Mr. Pruitt:** HE WANTS {MovingUpSavings} UP FRONT, ONCE RENT IS PAID ON DAY {LastDay}. I'M NOT RECOMMENDING YOU. I'M WATCHING YOU. -MGMT
 
 
 ### Lenny_Late
@@ -3127,11 +3127,23 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 
 *v6 · phone text · on `Story.Stayed.Settled` · only if `Story.Rival.NoteRead`*
 
-> *The same number that sends the tease on Calder Street, and the last thing before the card.*
+> *The same number that sends the tease on Calder Street.*
 
 **Unknown number:** still in 4B
 
 **Unknown number:** noted
+
+
+### End_Stayed_Mailbox
+
+*v6 · a thought, shown as a subtitle · on `Story.Stayed.Settled`*
+
+> *The last moment of staying, for everybody, whoever they made friends with. Evening, in the room, with the lamp off and the window lit. The music starts with this line: the tune that's left hanging, because it only lands if you move out.*
+
+**Ash:** I went down to look at the mailbox. It says {PlayerName}, a little crooked.  
+<sub>event `Story.Stayed.Mailbox`</sub>
+
+**Ash:** I'm not fixing it. That's how you know it's mine.
 
 
 ### End_Stayed_Card
@@ -3144,11 +3156,13 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 
 **:** Every rent got paid, and there's a label on the mailbox to prove it.
 
-**:** Moving up takes {MovingUpSavings} left in the jar and nobody left to pay. You had {Cash}.
+**:** Moving up takes {MovingUpSavings} left in the jar and nobody left to pay. You had {JarAtEnd}.
 
 **:** Suspected of everything. Convicted of nothing. Paid up until {RentDay}.
 
-**:** Try again?
+> *Not the Try again? of losing. This run wasn't lost.*
+
+**:** Same time next week?
 
 
 ### End_Stayed_Wishlist
@@ -7187,7 +7201,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **Inspect_Window_Leaving** · looking at something · v6
 
-- Somebody else gets the view now. I hope they like brick.
+- Calder's over there. I've been looking at it for free.
 
 **Inspect_Mirror_Leaving** · looking at something · v6
 
@@ -7223,7 +7237,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **Inspect_Floorboard_Leaving** · looking at something · v6
 
-- I pushed the board back down. You'd have to know.
+- It still creaks differently from the others. I'm not telling anybody.
 
 **Inspect_FrontDoor_Leaving** · looking at something · v6
 
@@ -7733,7 +7747,6 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 - **{BagWeight}** What one bag should weigh. *From: DT_PackageSizes.*
 - **{Bribe}** What Sal wants to forget the closet. *From: DT_GameRules.*
 - **{BuybackPrice}** What Plumber pays for the whole harvest. *From: the harvest weight times ContactBuysPerGramUSD in DT_GameRules.*
-- **{Cash}** What's in the jar. *From: the economy.*
 - **{Customer}** The name of the regular a note or a calendar line is about. *From: DisplayName in DT_Customers (version 3).*
 - **{DaysSurvived}** Days played before the ending. *From: the clock.*
 - **{Debt}** What Ash owes Plumber for the front. *From: FrontedDebtUSD in DT_GameRules.*
@@ -7742,6 +7755,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 - **{EvictionDeadline}** The day Ash has to be out. *From: DT_Bills.*
 - **{GraceDay}** The last day late rent is accepted. *From: DT_Bills.*
 - **{InspectionDay}** The day of the building inspection. *From: the event that announces it.*
+- **{JarAtEnd}** What was left in the jar when the last day ended, after any rent. *From: CashAtEnd in the economy's day ledger.*
 - **{LastDay}** The last day of the demo. Its ending comes the next morning. *From: DemoLengthDays in DT_GameRules.*
 - **{LateFee}** Pruitt's late fee. *From: DT_Bills.*
 - **{LessonPrice}** What Denise charges for a lesson over the phone. *From: LessonCostUSD in DT_Contacts (version 4).*

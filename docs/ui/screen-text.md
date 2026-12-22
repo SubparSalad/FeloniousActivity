@@ -55,7 +55,7 @@ The rows marked 6 wait for version six's screens. By the start of their names:
 | Rows | Screen |
 | --- | --- |
 | `EndCard_` | The player's numbers on every end card, each named after a row of `DT_TrackedStats` (#230). Leave out the grade until something is harvested |
-| `Slot_` | The three save slots (#95) |
+| `Slot_` | The three save slots (#95). A run that moved up or stayed keeps its slot, so the full game can read it. One that was evicted or caught has no line, because both buttons on its card delete the save |
 | `Difficulty_`, `Pace_` | New run: [difficulty and pacing](../settings-and-accessibility.md#difficulty-and-pacing-rules-of-the-run-not-settings) (#218). The lines give no numbers, because those live in `DT_GameRules` and will move |
 | `Feedback_` | **Send a note**, on the pause menu and the end cards (#305). It never opens by itself and never asks for a name or an address. Where a note goes isn't decided yet |
 
