@@ -1,0 +1,542 @@
+// Saving, loading and the start of a session log. See Game.h.
+//
+// Everything the game itself will save goes through the simulation's own save sections,
+// so the prototype also tries those out. What only the prototype has (the phone's texts,
+// which tray came from the closet) goes in one section of its own, with a type number far
+// above the game's. The whole save is one line of text, so a page can keep it anywhere.
+
+#include "Game.h"
+
+#include "Saving/EconomySaveSections.h"
+#include "Saving/ProductSaveSections.h"
+#include "Saving/SaveFields.h"
+#include "Saving/SaveSections.h"
+
+#include <algorithm>
+
+namespace Proto
+{
+	namespace
+	{
+		using SaveSim::FBytes;
+		using SaveSim::FFieldReader;
+		using SaveSim::FFieldWriter;
+
+		constexpr std::uint16_t ExtrasType = 60000; // the game's own types stay in the hundreds
+		constexpr std::uint16_t ExtrasVersion = 1;
+
+		// Field numbers of the extras. Written into saves: never change or reuse one.
+		enum EExtra : std::uint16_t
+		{
+			Seed = 1,
+			Tester = 2,
+			Saves = 3,
+			ClosetOpened = 4,
+			Soil = 5,
+			Watered = 6,
+			StoryRandom = 7,
+			TrayInUse = 8,
+			SizeInUse = 9,
+			DoorOpen = 10,
+			Greeted = 11,
+			OfferedBag = 12, // its place on the table, from 1
+			PhoneLit = 13,
+			LastContact = 14,
+			TrayPlace = 15,  // one object per tray
+			BagFrom = 16,    // one object per bag, in the shelf's order
+			Text = 17,       // one object per text on the phone
+			TextOnTheWay = 18,
+			Card = 19,
+			LastRow = 20,
+			WokeDay = 21,
+			TipBurnBefore = 22,
+			LegginessBefore = 23,
+			PlantDied = 24,
+			Shorted = 25,
+			RentPaid = 26,
+			Nudged = 27,     // one text per nudge already played today
+		};
+
+		void WriteMessage(FFieldWriter& Out, std::uint16_t Tag, const FMessage& Message)
+		{
+			FFieldWriter Object;
+			Object.WriteString(1, Message.Contact);
+			Object.WriteInt64(2, Message.Minute);
+			Object.WriteInt32(3, Message.Order);
+			Object.WriteBool(4, Message.bRead);
+			Object.WriteString(5, Message.Said.Row);
+			for (const auto& [Token, Value] : Message.Said.Values)
+			{
+				FFieldWriter Field;
+				Field.WriteString(1, Token);
+				Field.WriteInt32(2, static_cast<std::int32_t>(Value.Kind));
+				Field.WriteInt64(3, Value.Whole);
+				Field.WriteFloat(4, Value.Grams);
+				Field.WriteString(5, Value.Text);
+				Object.WriteObject(6, Field);
+			}
+			Out.WriteObject(Tag, Object);
+		}
+
+		std::vector<FMessage> ReadMessages(const FFieldReader& In, std::uint16_t Tag, const FWorld& W)
+		{
+			std::vector<FMessage> Messages;
+			for (const FFieldReader& Object : In.ReadObjects(Tag))
+			{
+				FMessage Message;
+				Object.ReadString(1, Message.Contact);
+				Object.ReadInt64(2, Message.Minute);
+				Object.ReadInt32(3, Message.Order);
+				Object.ReadBool(4, Message.bRead);
+				Object.ReadString(5, Message.Said.Row);
+				for (const FFieldReader& Field : Object.ReadObjects(6))
+				{
+					std::string Token;
+					FValue Value;
+					std::int32_t Kind = 0;
+					Field.ReadString(1, Token);
+					Field.ReadInt32(2, Kind);
+					Field.ReadInt64(3, Value.Whole);
+					Field.ReadFloat(4, Value.Grams);
+					Field.ReadString(5, Value.Text);
+					if (Kind >= 0 && Kind <= static_cast<std::int32_t>(FValue::EKind::Text))
+					{
+						Value.Kind = static_cast<FValue::EKind>(Kind);
+						Message.Said.Values.push_back({ Token, Value });
+					}
+				}
+				// A line that has left the table since then has nothing to show.
+				if (W.Bark(Message.Said.Row) != nullptr)
+				{
+					Messages.push_back(Message);
+				}
+			}
+			return Messages;
+		}
+
+		// ---- Bytes as plain text
+
+		constexpr char Letters[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+
+		std::string ToText(const FBytes& Bytes)
+		{
+			std::string Text;
+			std::uint32_t Held = 0;
+			int Bits = 0;
+			for (const std::uint8_t Byte : Bytes)
+			{
+				Held = (Held << 8) | Byte;
+				Bits += 8;
+				while (Bits >= 6)
+				{
+					Bits -= 6;
+					Text += Letters[(Held >> Bits) & 63u];
+				}
+			}
+			if (Bits > 0)
+			{
+				Text += Letters[(Held << (6 - Bits)) & 63u];
+			}
+			return Text;
+		}
+
+		bool FromText(const std::string& Text, FBytes& Out)
+		{
+			const std::string Alphabet = Letters;
+			std::uint32_t Held = 0;
+			int Bits = 0;
+			for (const char Char : Text)
+			{
+				const std::size_t Value = Alphabet.find(Char);
+				if (Value == std::string::npos)
+				{
+					return false;
+				}
+				Held = (Held << 6) | static_cast<std::uint32_t>(Value);
+				Bits += 6;
+				if (Bits >= 8)
+				{
+					Bits -= 8;
+					Out.push_back(static_cast<std::uint8_t>((Held >> Bits) & 255u));
+				}
+			}
+			return true;
+		}
+
+		std::string ToHex(const FBytes& Bytes)
+		{
+			constexpr char Digits[] = "0123456789abcdef";
+			std::string Text;
+			for (const std::uint8_t Byte : Bytes)
+			{
+				Text += Digits[Byte >> 4];
+				Text += Digits[Byte & 15u];
+			}
+			return Text;
+		}
+
+		// The sections a session log starts from, and that its replay can be held against. The product's
+		// name and the phone's texts stay out of logs: somebody typed that name.
+		bool BelongsInLog(std::uint16_t Type)
+		{
+			return Type != SaveSim::Section::RunInfo && Type != SaveSim::Section::Product && Type != ExtrasType;
+		}
+
+		const char* SectionName(std::uint16_t Type)
+		{
+			switch (Type)
+			{
+			case SaveSim::Section::Clock: return "Clock";
+			case SaveSim::Section::Plant: return "Plant";
+			case SaveSim::Section::Batch: return "Batch";
+			case SaveSim::Section::Supplies: return "Supplies";
+			case SaveSim::Section::Bags: return "Bags";
+			case SaveSim::Section::Scale: return "Scale";
+			case SaveSim::Section::Money: return "Money";
+			case SaveSim::Section::Orders: return "Orders";
+			case SaveSim::Section::Bills: return "Bills";
+			default: return "Other";
+			}
+		}
+	}
+
+	// ---- Writing
+
+	SaveSim::FSections FGame::Sections() const
+	{
+		SaveSim::FSections Out;
+		Out[{ SaveSim::Section::RunInfo, "" }] = SaveSim::WriteRunInfo({ GameRulesRow, BuildName });
+
+		SaveSim::FClockSave Clock;
+		Clock.GameMinutes = Now();
+		Out[{ SaveSim::Section::Clock, "" }] = SaveSim::WriteClock(Clock);
+
+		SaveSim::FPlantSave Pot;
+		Pot.bHasPlant = R.bPlanted;
+		Pot.StrainRow = W.StrainRow;
+		Pot.RulesRow = W.PlantRulesRow;
+		Pot.Plant = R.Plant;
+		if (R.bPouring)
+		{
+			PlantSim::Water(Pot.Plant, *W.PlantRules, R.PouredShare); // a pour in progress counts as poured
+		}
+		Pot.LampLightOutput = W.Lamp.LightOutput;
+		Pot.LampBestDistanceCm = W.Lamp.BestDistanceCm;
+		Pot.LampBurnDistanceCm = W.Lamp.BurnDistanceCm;
+		Pot.LampHeightAboveSoilCm = R.LampCm;
+		Pot.bLampOn = true;
+		Out[{ SaveSim::Section::Plant, PotKey }] = SaveSim::WritePlant(Pot);
+
+		for (const FTray& Tray : R.Trays)
+		{
+			Out[{ SaveSim::Section::Batch, Tray.Key }] = SaveSim::WriteBatch({ true, W.PlantRulesRow, Tray.Batch });
+		}
+		Out[{ SaveSim::Section::Product, SaveSim::FirstProductSaveKey }] = SaveSim::WriteProduct({ R.ProductName, W.StrainRow });
+
+		SaveSim::FSuppliesSave Supplies;
+		Supplies.Seeds[W.StrainRow] = R.Seeds;
+		Supplies.Items[BaggieRow] = R.Baggies;
+		Out[{ SaveSim::Section::Supplies, "" }] = SaveSim::WriteSupplies(Supplies);
+
+		SaveSim::FBagsSave Shelf;
+		for (const FShelfBag& Bag : R.Bags)
+		{
+			Shelf.Bags.push_back({ SaveSim::FirstProductSaveKey, BaggieRow, Bag.Bag });
+		}
+		Out[{ SaveSim::Section::Bags, ShelfKey }] = SaveSim::WriteBags(Shelf);
+		Out[{ SaveSim::Section::Scale, ScaleKey }] = SaveSim::WriteScale({ R.Pan, R.Hands });
+		for (const SaveSim::FChange& Change : SaveSim::EconomyChanges(SaveSim::WriteEconomy(R.Economy, Setup())))
+		{
+			Out[Change.Id] = Change.Section;
+		}
+
+		FFieldWriter Extras;
+		Extras.WriteUInt64(EExtra::Seed, R.Seed);
+		Extras.WriteString(EExtra::Tester, R.Tester);
+		Extras.WriteInt32(EExtra::Saves, R.Saves);
+		Extras.WriteBool(EExtra::ClosetOpened, R.bClosetOpened);
+		Extras.WriteBool(EExtra::Soil, R.bSoil);
+		Extras.WriteBool(EExtra::Watered, R.bWatered);
+		Extras.WriteInt64(EExtra::StoryRandom, R.Story.State);
+		Extras.WriteString(EExtra::TrayInUse, R.Tray);
+		Extras.WriteString(EExtra::SizeInUse, Setup().PackageSizes[static_cast<std::size_t>(R.Size)].Name);
+		Extras.WriteBool(EExtra::DoorOpen, R.bDoorOpen);
+		Extras.WriteInt32(EExtra::Greeted, R.Greeted);
+		Extras.WriteBool(EExtra::PhoneLit, R.bPhoneLit);
+		Extras.WriteString(EExtra::LastContact, R.LastContact);
+		for (const FTray& Tray : R.Trays)
+		{
+			FFieldWriter Object;
+			Object.WriteString(1, Tray.Key);
+			Object.WriteBool(2, Tray.bStash);
+			Object.WriteBool(3, Tray.bOnTable);
+			Extras.WriteObject(EExtra::TrayPlace, Object);
+		}
+		for (std::size_t Index = 0; Index < R.Bags.size(); ++Index)
+		{
+			FFieldWriter Object;
+			Object.WriteBool(1, R.Bags[Index].bStash);
+			Extras.WriteObject(EExtra::BagFrom, Object);
+			if (R.Bags[Index].Number == R.OfferedBag)
+			{
+				Extras.WriteInt32(EExtra::OfferedBag, static_cast<std::int32_t>(Index) + 1);
+			}
+		}
+		for (const FMessage& Message : R.Texts)
+		{
+			WriteMessage(Extras, EExtra::Text, Message);
+		}
+		for (const FMessage& Message : R.OnTheWay)
+		{
+			WriteMessage(Extras, EExtra::TextOnTheWay, Message);
+		}
+		for (const FOrderCard& Card : R.Cards)
+		{
+			FFieldWriter Object;
+			Object.WriteInt32(1, Card.Id);
+			Object.WriteString(2, Setup().Customers[static_cast<std::size_t>(Card.Customer)].Name);
+			Object.WriteString(3, Setup().PackageSizes[static_cast<std::size_t>(Card.Package)].Name);
+			Object.WriteInt64(4, Card.VisitMinute);
+			Object.WriteBool(5, Card.bFirstVisit);
+			Object.WriteInt64(6, Card.Price);
+			Object.WriteString(7, Card.Ended);
+			Extras.WriteObject(EExtra::Card, Object);
+		}
+		for (const auto& [About, Row] : R.LastRow)
+		{
+			FFieldWriter Object;
+			Object.WriteString(1, About);
+			Object.WriteString(2, Row);
+			Extras.WriteObject(EExtra::LastRow, Object);
+		}
+		Extras.WriteInt32(EExtra::WokeDay, R.Today.WokeDay);
+		Extras.WriteFloat(EExtra::TipBurnBefore, R.Today.TipBurnBefore);
+		Extras.WriteFloat(EExtra::LegginessBefore, R.Today.LegginessBefore);
+		Extras.WriteBool(EExtra::PlantDied, R.Today.bPlantDied);
+		Extras.WriteBool(EExtra::Shorted, R.Today.bShorted);
+		Extras.WriteBool(EExtra::RentPaid, R.Today.bRentPaid);
+		FToday Today = R.Today;
+		for (const auto& [Step, bDone] : Today.Nudges())
+		{
+			if (*bDone)
+			{
+				Extras.WriteString(EExtra::Nudged, Step);
+			}
+		}
+		Out[{ ExtrasType, "" }] = SaveSim::FinishSection(ExtrasVersion, Extras);
+		return Out;
+	}
+
+	std::string FGame::SaveText() const
+	{
+		return ToText(SaveSim::EncodeSnapshot(Sections(), static_cast<std::uint64_t>(R.Saves)));
+	}
+
+	std::string FGame::StateJson() const
+	{
+		FJson Json;
+		Json.Object().Object("state");
+		if (R.Phase != EPhase::Title)
+		{
+			for (const auto& [Id, Section] : Sections())
+			{
+				if (BelongsInLog(Id.Type))
+				{
+					const std::string Name = SectionName(Id.Type) + (Id.Key.empty() ? "" : ":" + Id.Key);
+					Json.Str(Name.c_str(), ToHex(Section.Payload));
+				}
+			}
+		}
+		return Json.Close().Close().Text();
+	}
+
+	// The first lines of a sitting: a copy of the save, so the replay can begin from there.
+	void FGame::StartLog()
+	{
+		R.Log.clear();
+		R.SittingMs = 0;
+		R.BagsNumbered = 0;
+		for (FShelfBag& Bag : R.Bags)
+		{
+			Bag.Number = ++R.BagsNumbered;
+		}
+		Log(SessionSim::Started(BuildName, GameRulesRow, R.Tester), Now(), 0);
+		for (const auto& [Id, Section] : Sections())
+		{
+			if (BelongsInLog(Id.Type))
+			{
+				Log(SessionSim::State(Id, Section), Now(), 0);
+			}
+		}
+	}
+
+	// ---- Reading
+
+	bool FGame::Resume(const std::string& Text, std::string& OutWhy)
+	{
+		FBytes Bytes;
+		SaveSim::FSections Saved;
+		std::uint64_t Sequence = 0;
+		OutWhy = "BadSave";
+		if (Text.empty() || !FromText(Text, Bytes))
+		{
+			return false;
+		}
+		const SaveSim::EDecode Decoded = SaveSim::DecodeSnapshot(Bytes, Saved, Sequence);
+		std::string Problem;
+		if (Decoded != SaveSim::EDecode::Ok || !SaveSim::CheckVersions(Saved, Problem))
+		{
+			OutWhy = Decoded == SaveSim::EDecode::Damaged ? "BadSave" : "NewerSave";
+			return false;
+		}
+		const auto Find = [&Saved](std::uint16_t Type, const std::string& Key) -> const SaveSim::FSection*
+		{
+			const auto Found = Saved.find({ Type, Key });
+			return Found == Saved.end() ? nullptr : &Found->second;
+		};
+		const SaveSim::FSection* PotSection = Find(SaveSim::Section::Plant, PotKey);
+		const SaveSim::FSection* SuppliesSection = Find(SaveSim::Section::Supplies, "");
+		const SaveSim::FSection* ShelfSection = Find(SaveSim::Section::Bags, ShelfKey);
+		const SaveSim::FSection* ScaleSection = Find(SaveSim::Section::Scale, ScaleKey);
+		const SaveSim::FSection* ProductSection = Find(SaveSim::Section::Product, SaveSim::FirstProductSaveKey);
+		const SaveSim::FSection* ExtrasSection = Find(ExtrasType, "");
+		SaveSim::FPlantSave Pot;
+		SaveSim::FSuppliesSave Supplies;
+		SaveSim::FBagsSave Shelf;
+		SaveSim::FScaleSave Scale;
+		SaveSim::FProductSave Product;
+		FFieldReader Extras;
+		if (!PotSection || !SuppliesSection || !ShelfSection || !ScaleSection || !ProductSection || !ExtrasSection
+			|| !SaveSim::ReadPlant(*PotSection, Pot, Problem) || !SaveSim::ReadSupplies(*SuppliesSection, Supplies, Problem)
+			|| !SaveSim::ReadBags(*ShelfSection, Shelf, Problem) || !SaveSim::ReadScale(*ScaleSection, Scale, Problem)
+			|| !SaveSim::ReadProduct(*ProductSection, Product, Problem)
+			|| !SaveSim::OpenSection(*ExtrasSection, ExtrasVersion, "prototype", Extras, Problem))
+		{
+			return false;
+		}
+
+		FRun Loaded;
+		EconomySim::FEvents Ignored;
+		std::vector<std::string> Notes;
+		Loaded.Economy = EconomySim::NewEconomy(Setup(), EconomySim::StartOfDay(1) + Setup().Rules.WakeUpHour * EconomySim::MinutesPerHour, 0, Ignored);
+		if (!SaveSim::ReadEconomy(Find(SaveSim::Section::Money, ""), Find(SaveSim::Section::Orders, ""), Find(SaveSim::Section::Bills, ""),
+				Setup(), Loaded.Economy, Notes, Problem))
+		{
+			return false;
+		}
+		Loaded.bPlanted = Pot.bHasPlant;
+		Loaded.Plant = Pot.bHasPlant ? Pot.Plant : PlantSim::FPlant();
+		Loaded.LampCm = Pot.LampHeightAboveSoilCm;
+		Loaded.Seeds = Supplies.Seeds[W.StrainRow];
+		Loaded.Baggies = Supplies.Items[BaggieRow];
+		Loaded.Pan = Scale.Pan;
+		Loaded.Hands = Scale.Random;
+		Loaded.ProductName = Product.Name;
+
+		std::int64_t Story = 0;
+		std::string Size;
+		Extras.ReadUInt64(EExtra::Seed, Loaded.Seed);
+		Extras.ReadString(EExtra::Tester, Loaded.Tester);
+		Extras.ReadInt32(EExtra::Saves, Loaded.Saves);
+		Extras.ReadBool(EExtra::ClosetOpened, Loaded.bClosetOpened);
+		Extras.ReadBool(EExtra::Soil, Loaded.bSoil);
+		Extras.ReadBool(EExtra::Watered, Loaded.bWatered);
+		Extras.ReadInt64(EExtra::StoryRandom, Story);
+		Extras.ReadString(EExtra::TrayInUse, Loaded.Tray);
+		Extras.ReadString(EExtra::SizeInUse, Size);
+		Extras.ReadBool(EExtra::DoorOpen, Loaded.bDoorOpen);
+		Extras.ReadInt32(EExtra::Greeted, Loaded.Greeted);
+		Extras.ReadInt32(EExtra::OfferedBag, Loaded.OfferedBag);
+		Extras.ReadBool(EExtra::PhoneLit, Loaded.bPhoneLit);
+		Extras.ReadString(EExtra::LastContact, Loaded.LastContact);
+		Loaded.Story.State = static_cast<std::uint32_t>(Story);
+		const auto IndexOf = [](const auto& Rows, const std::string& Name)
+		{
+			const auto Found = std::find_if(Rows.begin(), Rows.end(), [&Name](const auto& Row) { return Row.Name == Name; });
+			return Found == Rows.end() ? -1 : static_cast<int>(Found - Rows.begin());
+		};
+		Loaded.Size = std::max(0, IndexOf(Setup().PackageSizes, Size));
+
+		for (const FFieldReader& Object : Extras.ReadObjects(EExtra::TrayPlace))
+		{
+			FTray Tray;
+			SaveSim::FBatchSave Batch;
+			Object.ReadString(1, Tray.Key);
+			Object.ReadBool(2, Tray.bStash);
+			Object.ReadBool(3, Tray.bOnTable);
+			const SaveSim::FSection* Section = Find(SaveSim::Section::Batch, Tray.Key);
+			if (Section == nullptr || !SaveSim::ReadBatch(*Section, Batch, Problem))
+			{
+				return false;
+			}
+			Tray.Batch = Batch.Batch;
+			Loaded.Trays.push_back(Tray);
+		}
+		const std::vector<FFieldReader> Origins = Extras.ReadObjects(EExtra::BagFrom);
+		for (std::size_t Index = 0; Index < Shelf.Bags.size(); ++Index)
+		{
+			FShelfBag Bag;
+			Bag.Bag = Shelf.Bags[Index].Bag;
+			if (Index < Origins.size())
+			{
+				Origins[Index].ReadBool(1, Bag.bStash);
+			}
+			Loaded.Bags.push_back(Bag);
+		}
+		Loaded.Texts = ReadMessages(Extras, EExtra::Text, W);
+		Loaded.OnTheWay = ReadMessages(Extras, EExtra::TextOnTheWay, W);
+		for (const FFieldReader& Object : Extras.ReadObjects(EExtra::Card))
+		{
+			FOrderCard Card;
+			std::string Customer;
+			std::string Package;
+			Object.ReadInt32(1, Card.Id);
+			Object.ReadString(2, Customer);
+			Object.ReadString(3, Package);
+			Object.ReadInt64(4, Card.VisitMinute);
+			Object.ReadBool(5, Card.bFirstVisit);
+			Object.ReadInt64(6, Card.Price);
+			Object.ReadString(7, Card.Ended);
+			Card.Customer = IndexOf(Setup().Customers, Customer);
+			Card.Package = IndexOf(Setup().PackageSizes, Package);
+			if (Card.Customer >= 0 && Card.Package >= 0)
+			{
+				Loaded.Cards.push_back(Card);
+			}
+		}
+		for (const FFieldReader& Object : Extras.ReadObjects(EExtra::LastRow))
+		{
+			std::string About;
+			std::string Row;
+			Object.ReadString(1, About);
+			Object.ReadString(2, Row);
+			Loaded.LastRow[About] = Row;
+		}
+		Loaded.Today.WokeDay = EconomySim::DayOf(Loaded.Economy.Minute);
+		Extras.ReadInt32(EExtra::WokeDay, Loaded.Today.WokeDay);
+		Extras.ReadFloat(EExtra::TipBurnBefore, Loaded.Today.TipBurnBefore);
+		Extras.ReadFloat(EExtra::LegginessBefore, Loaded.Today.LegginessBefore);
+		Extras.ReadBool(EExtra::PlantDied, Loaded.Today.bPlantDied);
+		Extras.ReadBool(EExtra::Shorted, Loaded.Today.bShorted);
+		Extras.ReadBool(EExtra::RentPaid, Loaded.Today.bRentPaid);
+		for (const std::string& Done : Extras.ReadStrings(EExtra::Nudged))
+		{
+			for (const auto& [Step, bDone] : Loaded.Today.Nudges())
+			{
+				*bDone = *bDone || Done == Step;
+			}
+		}
+
+		// A save made over the summary comes back in the morning it leads to.
+		Loaded.Phase = Loaded.Economy.bEvicted ? EPhase::Evicted : EPhase::Awake;
+		R = Loaded;
+		OutWhy.clear();
+		StartLog();
+		UpdateDoor();
+		if (R.bPhoneLit)
+		{
+			Buzz();
+		}
+		return true;
+	}
+}
