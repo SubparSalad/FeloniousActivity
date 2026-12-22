@@ -1,6 +1,6 @@
 # After the arrest
 
-What you do once you're caught: booking, the night in the cell, bail, the week out on bail, court, county jail and, later, prison. This is a design with data tables and a checking tool. None of it is in the game yet, and nothing here changes version one. It builds on the [law side design](https://claude.ai/artifact/UHZ27bHP4M1QTcimAgqbcV) (L numbers), [the case file](../Plugins/FeloniousSim/README.md) that stage 2 already has code for, [long-term progression](progression.md) and your ideas (# numbers). "List 312" means number 312 in the 500-idea list; those are still waiting for your pick, so the ones used here are suggestions until you say otherwise.
+What you do once you're caught: booking, the night in the cell, bail, the week out on bail, court, county jail and, later, prison. This is a design with data tables and a checking tool, and from stage 2's rules the code is written and tested ([how it works](../Plugins/FeloniousSim/README.md#how-it-goes-after-an-arrest-in-short)). It is switched off until stage 2, has nothing in Unreal yet, and changes nothing in version one. It builds on the [law side design](https://claude.ai/artifact/UHZ27bHP4M1QTcimAgqbcV) (L numbers), [the case file](../Plugins/FeloniousSim/README.md) that stage 2 already has code for, [long-term progression](progression.md) and your ideas (# numbers). "List 312" means number 312 in the 500-idea list; those are still waiting for your pick, so the ones used here are suggestions until you say otherwise.
 
 **This is a game, not legal advice.** The county, the court and its rules are invented. They borrow the shape of the real US system and bend it wherever that plays better.
 
@@ -370,13 +370,19 @@ What the table says in words: with no work, take the deal today. After a raid, t
 3. Two testers get the same raid. One is friendly with Doreen and has curtains, one isn't and doesn't. They end on different rungs and can both say why.
 4. Ask testers afterwards whether they'd rather have reloaded. If more than 3 in 10 say yes, the week isn't good enough yet.
 
-## 11. What the code will need
+## 11. What the code has, and what it still needs
 
-Not built here. The case file already gives the arrest report, the charges, the bail, what gave you away and discovery. Stage 2 adds:
+**Written, tested and switched off** (`Plugins/FeloniousSim`, the `Custody` and `Case` folders):
 
-- **Case file:** make a whole kind of evidence count for less (`KeepsShare`), then test the search warrant again with what's left, using `ComeBackShare`. A new kind of evidence, a statement, for what you say in the questions, on the recorded phone or to the wrong cellmate.
-- **A custody model** in plain C++ next to it, tested without graphics like the others: the scenes in order, the week, strikes, the judge's view, the offers, the odds and the ladder. `Tools/caught.py` is the reference for its sums.
+- **The case file** can make a whole kind of evidence count for less (`KeepsShare`), then weighs the search warrant again with what's left, using `ComeBackShare`.
+- **The rules after an arrest:** booking, bail, the ways out, the week, strikes, the judge's view, the rulings, the offers, the odds and the ladder. The tests compare its results with `Tools/caught.py`.
+- **What an arrest takes and what the past gives:** the jar, the bags, the stash, the bank, the regulars, the crew and the rent, and who'd speak for you.
 - **Saves:** where you are in all this, the photo, convictions, your rules and strikes.
+
+**Still to build:**
+
+- **Stage 2:** the Unreal side (rows, component, scenes, the order they play in), the moments and routines inside county, and a new kind of evidence, a statement, for what you say in the questions, on the recorded phone or to the wrong cellmate. Until then a lie only counts with the judge.
+- **Stage 3:** the hearing to win back what was seized.
 - **Update 3:** the case file's `Prison` outcome.
 
 Everything runs on the server like the rest. A client asks to work a weak spot or take an offer; it never says how strong the case is.
