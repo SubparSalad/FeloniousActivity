@@ -40,6 +40,7 @@ namespace SimTest
 	struct FCraftRecipeRow
 	{
 		std::string Name;
+		std::string Family;
 		std::string Station;
 		std::string Tool;
 		std::string Inputs[CraftSim::MaxInputs];
@@ -221,6 +222,7 @@ namespace SimTest
 			float Version = 0.f;
 			ParseNumber(Cell(Recipes, Row, "Version"), Version);
 			Entry.Version = static_cast<int>(Version);
+			Entry.Family = Cell(Recipes, Row, "Family");
 			Entry.Station = Cell(Recipes, Row, "Station");
 			Entry.Tool = Cell(Recipes, Row, "Tool");
 			Entry.Inputs[0] = Cell(Recipes, Row, "Input1");

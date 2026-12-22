@@ -6,10 +6,12 @@
 // rather than checking an exact number, so retuning the tables doesn't break them
 // unless the rules themselves stop making sense.
 
+#include "GearData.h"
 #include "GrowRoomData.h"
 #include "PlantFingerprint.h"
 #include "TestFramework.h"
 
+#include "Gear/GearModel.h"
 #include "Growing/GrowRoom.h"
 #include "Growing/PlantModel.h"
 
@@ -20,6 +22,7 @@
 #include <iterator>
 #include <limits>
 #include <string>
+#include <vector>
 
 using namespace PlantSim;
 
@@ -407,6 +410,7 @@ namespace
 		bool bDoorOpen = false;      // all day
 		bool bDoorOpenAtNight = true; // while the lamp is off
 		int ExhaustDiesOnDay = -1;   // the exhaust stops for good on this day
+		const std::vector<float>* FanShare = nullptr; // how much of its job the clip fan does, hour by hour (GearModel.h)
 		bool bAirsOnceSeen = false;  // buys a fan and opens the door at night as soon as something shows
 
 		float WaterBelow = 0.35f;
@@ -452,7 +456,12 @@ namespace
 			Now.bFan = true;
 			Now.bDoorOpenAtNight = true;
 		}
-		return Gear(Now.LampWatts, bLampOn, Now.bFan, Now.bExhaust, Now.bDoorOpen || (Now.bDoorOpenAtNight && !bLampOn));
+		FRoomGear Running = Gear(Now.LampWatts, bLampOn, Now.bFan, Now.bExhaust, Now.bDoorOpen || (Now.bDoorOpenAtNight && !bLampOn));
+		if (Closet.FanShare != nullptr && Hour < static_cast<int>(Closet.FanShare->size()))
+		{
+			Running.Airflow *= (*Closet.FanShare)[static_cast<size_t>(Hour)];
+		}
+		return Running;
 	}
 
 	// Grows one plant from seed until it is ripe, dead or out of time, in a closet run like this.
@@ -1627,6 +1636,51 @@ SIM_TEST("an exhaust that dies in flower costs part of the harvest, not all of i
 		EXPECT_GT(After.Plant.BudGrams, 0.1f * Before.Plant.BudGrams, "but something is left to cut");
 		EXPECT_GT(Late.Plant.BudGrams, After.Plant.BudGrams, "the later it dies, the less it costs");
 	}
+}
+
+SIM_TEST("in version five a dead clip fan brings mold into a shut closet, and repairing it in time keeps most of it out")
+{
+	static const SimTest::FGearData Gears = SimTest::LoadGearData(RepoRoot() + "/Data");
+	for (const std::string& Problem : Gears.Problems)
+	{
+		EXPECT_TRUE(false, Problem);
+	}
+
+	// A fan that has already run six days, so it quits early in this grow. Repaired on RepairDay, or never.
+	const auto GrowWithFan = [](int DemoVersion, int RepairDay)
+	{
+		const GearSim::FWear Wear = Gears.In("Fan_Clip", DemoVersion);
+		GearSim::FGear Fan;
+		GearSim::Run(Fan, Wear, 6.f * HoursPerDay);
+		std::vector<float> Share;
+		for (int Hour = 0; Hour < 14 * HoursPerDay; ++Hour)
+		{
+			if (Hour == RepairDay * HoursPerDay)
+			{
+				CraftSim::FCraftResult Work;
+				Work.Finish = 1.f;
+				EXPECT_TRUE(GearSim::HasFailed(Fan, Wear), "it had quit by the day it's repaired");
+				EXPECT_TRUE(GearSim::Repair(Fan, Wear, Work), "and it can be repaired");
+			}
+			Share.push_back(GearSim::EffectShare(Fan, Wear));
+			GearSim::Run(Fan, Wear, 1.f);
+		}
+		FCloset Shut;
+		Shut.bDoorOpenAtNight = false;
+		Shut.FanShare = &Share;
+		return GrowIn(Shut);
+	};
+	const auto Mold = [](const FGrow& Grow) { return Grow.Worst[At(EProblem::PowderyMildew)] + Grow.Worst[At(EProblem::BudRot)]; };
+
+	const FGrow Before = GrowWithFan(4, -1);
+	const FGrow Dead = GrowWithFan(5, -1);
+	const FGrow Fixed = GrowWithFan(5, 5);
+	std::printf("    version 4: %s, mold %.2f\n    dead:      %s, mold %.2f\n    repaired:  %s, mold %.2f\n", Say(Before).c_str(), static_cast<double>(Mold(Before)),
+		Say(Dead).c_str(), static_cast<double>(Mold(Dead)), Say(Fixed).c_str(), static_cast<double>(Mold(Fixed)));
+	EXPECT_TRUE(!Before.Showed(EProblem::PowderyMildew) && !Before.Showed(EProblem::BudRot), "in version 4 no fan ever quits, so no mold");
+	EXPECT_TRUE(Dead.Showed(EProblem::PowderyMildew) || Dead.Showed(EProblem::BudRot), "a dead one lets it in");
+	EXPECT_LT(Mold(Fixed), 0.5f * Mold(Dead), "a repair stops more than half of it");
+	EXPECT_LT(Dead.Plant.BudGrams, Fixed.Plant.BudGrams, "and saves buds");
 }
 
 SIM_TEST("a hundred in-game days of a full tent and a closet run in a blink")

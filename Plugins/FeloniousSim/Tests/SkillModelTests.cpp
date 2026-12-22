@@ -1099,6 +1099,15 @@ SIM_TEST("skills and crafting: every recipe that trains a skill has its source r
 		}
 		FSkills Skills;
 		FPractices Out;
+		if (Recipe.Xp == 0.f)
+		{
+			// A repair's practice comes from the event instead, so it never counts twice.
+			EXPECT_TRUE(Crafts().Recipes.at(Name).Family == "Repair", Name + " gives no practice, and only a repair may leave that to its event");
+			PracticeEvent(Skills, Standard(), GameEvent::GearRepaired, At(1), Out);
+			EXPECT_TRUE(Out.size() == 1 && Out[0].Skill == ESkill::Engineering && Recipe.Skill == CraftSim::ESkill::Engineering,
+				Name + "'s practice comes from Gear.Repaired, in the skill it names");
+			continue;
+		}
 		CraftSim::FCraftResult Result;
 		Result.XpGained = 5.f;
 		PracticeCraft(Skills, Standard(), Name.c_str(), Result, At(1), Out);
