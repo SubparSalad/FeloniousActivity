@@ -24,9 +24,10 @@ class Dialogue(Workshop):
 
     def setUp(self):
         super().setUp()
-        shutil.copy(REPO / "Tools/radio.py", self.root / "Tools")
+        for script in ("radio.py", "phone.py"):
+            shutil.copy(REPO / "Tools" / script, self.root / "Tools")
         (self.root / "docs/story").mkdir()
-        for script in ("demo-script.md", "radio-script.md"):
+        for script in ("demo-script.md", "radio-script.md", "phone-script.md"):
             shutil.copy(REPO / "docs/story" / script, self.root / "docs/story")
 
     def first_row(self, table):
