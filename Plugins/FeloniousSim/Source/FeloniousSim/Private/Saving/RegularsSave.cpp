@@ -38,6 +38,7 @@ namespace SaveSim
 			constexpr std::uint16_t WellDay = 12;
 			constexpr std::uint16_t SampleMinute = 13;
 			constexpr std::uint16_t SampleGrade = 14;
+			constexpr std::uint16_t Elsewhere = 15; // stage 3 and later: left out while they buy from you
 		}
 
 		// Inside each memory.
@@ -86,6 +87,10 @@ namespace SaveSim
 			One.WriteInt32(RegularField::WellDay, Regular.WellDay);
 			One.WriteInt64(RegularField::SampleMinute, Regular.SampleMinute);
 			One.WriteInt32(RegularField::SampleGrade, static_cast<std::int32_t>(Regular.SampleGrade));
+			if (Regular.bElsewhere)
+			{
+				One.WriteBool(RegularField::Elsewhere, true);
+			}
 			Out.WriteObject(RegularsField::Regular, One);
 		}
 		FSection Section;
@@ -138,6 +143,7 @@ namespace SaveSim
 			One.ReadInt64(RegularField::SampleMinute, Regular.SampleMinute);
 			std::int32_t SampleGrade = static_cast<std::int32_t>(Regular.SampleGrade);
 			One.ReadInt32(RegularField::SampleGrade, SampleGrade);
+			One.ReadBool(RegularField::Elsewhere, Regular.bElsewhere);
 			if (!std::isfinite(Regular.Trust) || Regular.Trust < 0.0 || Regular.Trust > 100.0
 				|| !Limits::IsCentsNumber(Regular.LastPaidPerGram)
 				|| Grade < 0 || Grade > HighestGrade || !Limits::IsCents(Regular.Owed) || !Limits::IsDay(Regular.IntroducedDay)

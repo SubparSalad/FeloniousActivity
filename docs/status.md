@@ -101,7 +101,7 @@ Months 16 to 26, with demo versions 3 to 5.
 | [Hours, nerve and cover stories](mechanics/08-hours-in-the-day.md) | ✅ | ⬜ | ⬜ |  |  | Claude can prepare its numbers and its code |
 | [The long climb](progression.md) | ✅ | ✅ | ⬜ |  |  | Claude can prepare its code |
 | [The town past the Halcyon](world/README.md) | ✅ | ✅ | ✅ | ✅ | ⬜ | Claude can prepare its art |
-| [Rival crews](rivals.md) | ✅ | ✅ | ⬜ |  |  | Claude can prepare its code |
+| [Rival crews](rivals.md) | ✅ | ✅ | ✅ |  | ⬜ | Claude can prepare its art |
 | [Running the laundromat](fronts.md) | ✅ | ✅ | ⬜ |  |  | Claude can prepare its code |
 | [Money washing and the first front](../Plugins/FeloniousSim/README.md#how-money-washing-works-in-short) | ✅ | ✅ | ✅ |  |  | Prepared, waiting for its stage |
 | [Vehicles and deliveries](vehicles.md) | ✅ | ✅ | ✅ |  | ⬜ | Claude can prepare its art |
@@ -129,7 +129,7 @@ Updates 1 to 5.
 | Part | Design | Numbers | Tested code | Words and drawings | Art and sound | Next |
 | --- | :---: | :---: | :---: | :---: | :---: | --- |
 | [Cooked products](products.md) | ✅ | ✅ | ⬜ |  |  | Claude can prepare its code |
-| [The crew](crew.md) | ✅ | ✅ | ✅ |  |  | Prepared, waiting for its stage |
+| [The crew](crew.md) | ✅ | ✅ | ✅ | ✅ |  | Prepared, waiting for its stage |
 | [Prison and courts](after-the-arrest.md) | ✅ | ⬜ | ⬜ |  |  | Claude can prepare its numbers and its code |
 | [Community servers](multiplayer.md) | ✅ |  | ⬜ |  |  | Needs Unreal built from source first |
 | [Player cops](https://claude.ai/artifact/UHZ27bHP4M1QTcimAgqbcV) | ✅ | ⬜ | ⬜ |  |  | Claude can prepare its numbers and its code |

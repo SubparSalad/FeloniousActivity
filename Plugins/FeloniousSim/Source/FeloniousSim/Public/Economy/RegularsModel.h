@@ -168,6 +168,7 @@ namespace EconomySim
 		int WellDay = 0;                 // they got sick: no orders before this day
 		FMinute SampleMinute = 0;        // when they'll try the free sample they took home (0: they have none)
 		PlantSim::EGrade SampleGrade = PlantSim::EGrade::Good; // the grade of that sample
+		bool bElsewhere = false;         // they buy from somebody else for now, such as a rival crew: no texts until they're back (SetElsewhere)
 	};
 
 	// How vivid a memory is now: Strength halving every HalfLifeDays.

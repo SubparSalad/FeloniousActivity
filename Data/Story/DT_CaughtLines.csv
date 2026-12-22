@@ -77,7 +77,7 @@ Player_Found_CustomerTalks_01,Player,Found_CustomerTalks,Thought,"Nobody owes me
 Player_Found_CustomerTalks_Helped_01,Player,Found_CustomerTalks_Helped,Thought,"I look at when they started owing me, and then at when they started talking. It's the same week. I wish it weren't.",Stage2,Smallest,
 Player_Found_PlainView_01,Player,Found_PlainView,Thought,"With the chain on, you can see a coat, some cord and about a third of a chair. ""Open"" is doing a lot of work in that report.",Stage2,Smallest,
 Player_Found_PhoneSeized_01,Player,Found_PhoneSeized,Thought,"It never says ""phone."" I go through it again, and then I put the pencil down very carefully, like it might go off.",Stage2,Smallest,
-Defender_Ruling_NeighborTip_01,Defender,Ruling_NeighborTip,Call,"The caller: cut down. Hollis got ""a lot of people"" to become ""some people."" You'd be surprised what that's worth.",Stage2,Smallest,The rulings: one line for each kind of evidence with an answer. Ms. Abara has one for each weak spot; Mr. Vail uses Ruling_Cut and Ruling_Out for all of them.
+Defender_Ruling_NeighborTip_01,Defender,Ruling_NeighborTip,Call,"The caller: cut down. Hollis got ""a lot of people"" to become ""some people."" You'd be surprised what that's worth.",Stage2,Smallest,The rulings: one line for each kind of evidence with an answer. Ms. Abara has one for each weak spot; Mr. Loring uses Ruling_Cut and Ruling_Out for all of them.
 Defender_Ruling_NeighborTip_Helped_01,Defender,Ruling_NeighborTip_Helped,Call,"The caller: out! Your neighbor told Hollis what she really saw, which was people. The judge has seen people. It's gone.",Stage2,Smallest,
 Defender_Ruling_SmellComplaint_01,Defender,Ruling_SmellComplaint,Call,The smell: cut down. She liked the pictures. She said she'd like to never see them again.,Stage2,Smallest,
 Defender_Ruling_SmellComplaint_Helped_01,Defender,Ruling_SmellComplaint_Helped,Call,The smell: cut to nearly nothing. It was the pipe! Your landlord wrote it down! In capitals! I'm keeping my voice down!,Stage2,Smallest,
@@ -113,7 +113,7 @@ Lenny_LetterYes_01,Lenny,LetterYes,Text,I was going to offer. The shirt's alread
 Nadia_LetterYes_01,Nadia,LetterYes,Text,"I can't stand up in that room. I work down the hall from it. I can write one page, and it will be a very good page.",Stage2,Full,
 Stranger_LetterYes_01,Stranger,LetterYes,Text,oh wow. me? yes. a hundred percent. i'll say we go way back. how far back do we go,Stage3,Full,
 Referral_LetterYes_01,Referral,LetterYes,Text,Yes. I'd have to leave before my shift. I've practiced it already. Is it okay that I practiced it?,Stage3,Full,
-Bondsman_BondCall_01,Bondsman,BondCall,Call,It's Lorna. You picked up. That's all I wanted. Go on back to your life.,Stage2,Smallest,"Once a day at a random hour, four rings. During a sale more often than seems fair."
+Bondsman_BondCall_01,Bondsman,BondCall,Call,It's Maxine. You picked up. That's all I wanted. Go on back to your life.,Stage2,Smallest,"Once a day at a random hour, four rings. During a sale more often than seems fair."
 Bondsman_BondCall_02,Bondsman,BondCall,Call,"Night Heron, sweetheart. I just like to hear it ring and then stop.",Stage2,Smallest,
 Bondsman_BondCall_03,Bondsman,BondCall,Call,Two rings! You're getting quicker. I'm putting a star next to you.,Stage2,Smallest,
 Bondsman_BondCall_04,Bondsman,BondCall,Call,Did I interrupt something? I always interrupt something. It's a gift.,Stage2,Smallest,
@@ -133,7 +133,7 @@ Lenny_MailFrom_01,Lenny,MailFrom,Note,"There's been a new chair at the bus stop.
 Nadia_MailFrom_01,Nadia,MailFrom,Note,"They read these. So: the weather has been mild. I hope you are asking questions. Sincerely, N.",Stage2,Full,
 Pruitt_MailFrom_01,Pruitt,MailFrom,Note,THE RENT IS NOT LATE YET. THIS IS A LETTER BECAUSE THEY WOULD NOT LET ME CALL. THE DOG CHOSE THE STAMP. -MGMT,Stage2,Full,
 Defender_MailFrom_01,Defender,MailFrom,Note,"I haven't forgotten you. You're third on the pile now, and it's a good pile to be third on. - R.A.",Stage2,Full,After a call to the public defender's office.
-Bondsman_MailFrom_01,Bondsman,MailFrom,Note,"I can't call you in there, and it's thrown my whole day off. You'd better pick up when you're out, sweetheart. Lorna",Stage2,Full,After a call to Night Heron.
+Bondsman_MailFrom_01,Bondsman,MailFrom,Note,"I can't call you in there, and it's thrown my whole day off. You'd better pick up when you're out, sweetheart. Maxine",Stage2,Full,After a call to Night Heron.
 WrongNumber_MailFrom_01,WrongNumber,MailFrom,Note,"I don't know your name, so I've put ""whoever called."" The soup came out well. I made too much. It's in the freezer, if you ever get the number wrong again.",Stage2,Full,"Addressed to ""Whoever called on Tuesday"". It got there."
 Mom_MailFrom_01,Mom,MailFrom,Note,"They said no food, so this is a drawing of soup. The orange bits are carrots. I love you. Call me on a number that lets me talk.",Stage3,Full,
 Plumber_MailFrom_01,Plumber,MailFrom,Note,wrong address,Stage3,Full,

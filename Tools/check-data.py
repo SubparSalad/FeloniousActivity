@@ -199,7 +199,7 @@ ROAD_QUESTIONS = ["Why", "Where", "Look"]
 ROAD_EFFECTS = ["None", "NamesReason", "Consents", "Refuses"]
 MAX_STOP_ANSWERS = 32
 MAX_VEHICLE_ROWS = 16
-# Presets of the one-room demo. Money washing, the case file, the crew and the road stay switched off in them.
+# Presets of the one-room demo. Money washing, the case file, the crew, the road and the rival crew stay switched off in them.
 DEMO_PRESETS = ["VersionOne", "FullDemo"]
 
 # Progression (Data/Progression, docs/progression.md).
@@ -344,6 +344,7 @@ TABLES = {
         "CrewRules": row_of("DT_CrewRules"),
         "RoadRules": row_of("DT_RoadRules"),
         "PropertyRules": row_of("DT_PropertyRules"),
+        "RivalRules": row_of("DT_TurfRules"),
         "RealMinutesPerGameDay": ("num", 0.5, 240),
         "StartDayOfWeek": ("enum", WEEKDAYS),
         "WakeUpHour": ("int", 0, 23),
@@ -1677,6 +1678,8 @@ TABLES.update({
         "TraceChance": SHARE,
         "bNeedsSecondKey": ("bool",),
         "Counter": ("text",),   # never blank: every move needs something the player can do about it
+        "Sign": ("text",),      # never blank: what the player notices the day before
+        "PlayerSees": ("text",),
         "Notes": MAY_BE_BLANK,
     },
     "Rivals/DT_RivalDeals.csv": {
@@ -1689,6 +1692,8 @@ TABLES.update({
         "MaxGrudge": PERCENT,
         "bPaysCrewTax": ("bool",),
         "ShareCapPercent": PERCENT,
+        "ShareCapSlackPercent": PERCENT,
+        "OverCapDays": ("int", 2, 365),   # at least one day to pull back
         "UpfrontUSD": MONEY,
         "LastsDays": ("int", 1, 365),
         "GrudgeAtSigning": POINTS,
@@ -1704,6 +1709,7 @@ TABLES.update({
         "Release": RELEASE,
         "GrudgeChange": POINTS,
         "RespectChange": POINTS,
+        "EveryDays": ("int", 0, 365),
         "WhoHears": ("enum", ["Crew", "Everyone"]),
         "Notes": MAY_BE_BLANK,
     },
@@ -1728,6 +1734,15 @@ TABLES.update({
         "ShopAroundPercentPerDay": PERCENT,
         "PricePower": ("num", 0, 10),
         "ReliabilityPower": ("num", 0, 10),
+        "ReachStartPercent": PERCENT,
+        "ReachDays": ("int", 1, 365),
+        "StartingReliability": SHARE,
+        "RememberedVisits": ("int", 1, 1000),
+        "LoyalTrust": PERCENT,
+        "StrikesToLeave": ("int", 2, 10),       # never 1: nobody leaves without a warning
+        "StrikeDays": ("int", 1, 365),
+        "AwayDays": ("int", 1, 365),
+        "SecondChanceDays": ("int", 1, 365),
         "PresenceSharePercent": PERCENT,
         "PostedPointsForFull": ("num", 0.5, 20),
         "RespectSharePercent": PERCENT,
@@ -1736,11 +1751,13 @@ TABLES.update({
         "GrudgePerPointPerDay": ("num", 0, 10),
         "GrudgeFadePerDay": ("num", 0, 10),
         "RespectFadePerWeek": ("num", 0, 20),
+        "StepDownGrudge": PERCENT,
         "DecisionHour": ("int", 0, 23),
         "HostileMovesPerWeek": ("int", 0, 7),
         "PlayersPerExtraMove": ("int", 1, 50),
         "WarningSignDays": ("int", 1, 7),       # never 0: every move has a sign first
         "QuietMinutesAfterLoading": ("int", 1, 60),
+        "SignatureTimes": ("num", 1, 100),
         "UpkeepPerBlockUSD": MONEY,
         "UpkeepPower": ("num", 1, 3),
         "bOneDetective": ("bool",),
@@ -2611,6 +2628,59 @@ TABLES.update({
         "Release": RELEASE,
         "Build": CAUGHT_BUILD,
         "Note": MAY_BE_BLANK,
+    },
+})
+
+# What the crew says, from Update 2 (docs/story/crew-story.md). Tools/crew_story.py has the rules only it has.
+CREW_CAST, CREW_SCENES, CREW_LINES, CREW_NAMES = (f"Story/DT_Crew{part}.csv" for part in ("Cast", "Scenes", "Lines", "Names"))
+TITLES = {"Mr.", "Ms.", "Mrs.", "Dr.", "Judge", "Officer", "Detective", "Deputy", "Sheriff"}
+FAMILIES = {"Marsh"}    # surnames that two people share on purpose: Billie, and her mother at the dry cleaner's
+CREW_VOICE = row_of("DT_CrewCast", none=False, any_time=True)
+CREW_LINE = ("maybe", row_of("DT_CrewScenes", none=False, any_time=True))
+TABLES.update({
+    CREW_CAST: {
+        "Hire": row_of("DT_CrewHires"),             # None for a spare voice
+        "DisplayName": ("text",),
+        "ContactName": MAY_BE_BLANK,
+        "Age": ("maybe", ("int", 18, 120)),         # content rule 5: adults only. Blank for a spare voice
+        "Release": RELEASE,
+        "SlipsAfter": PERCENT,                      # points of loyalty under their own start. 0 is never
+        "WarmsAfter": PERCENT,                      # points over it. 0 is never
+        "Role": ("text",),
+        "Voice": ("text",),
+        "Slips": ("text",),
+    },
+    CREW_SCENES: {
+        "Scene": ("name",),
+        "Channel": ("enum", CAUGHT_CHANNELS),
+        "Speaker": row_of("DT_CrewCast", "DT_Characters", none=False, any_time=True),
+        "Line": ("text",),
+        "Next": CREW_LINE,
+        "Choice1": MAY_BE_BLANK,
+        "Choice1Next": CREW_LINE,
+        "Choice2": MAY_BE_BLANK,
+        "Choice2Next": CREW_LINE,
+        "Choice3": MAY_BE_BLANK,
+        "Choice3Next": CREW_LINE,
+        "Event": STORY_EVENT,
+        "StartsOn": STORY_EVENT,
+        "OnlyIf": STORY_EVENT,
+        "Release": RELEASE,
+        "bOnce": ("bool",),
+        "Note": MAY_BE_BLANK,
+    },
+    CREW_LINES: {
+        "Speaker": CREW_VOICE,
+        "Situation": ("name",),
+        "Channel": ("enum", CAUGHT_CHANNELS),
+        "Line": ("text",),
+        "Release": RELEASE,
+        "Note": MAY_BE_BLANK,
+    },
+    CREW_NAMES: {
+        "Release": RELEASE,
+        "DisplayName": ("text",),
+        "Notes": MAY_BE_BLANK,
     },
 })
 
@@ -4994,6 +5064,41 @@ def check_signs(rows_of):
                                                              f"Add one with Place {name}.")
 
 
+def people_in(rows_of):
+    """Everybody with a name of their own: (where it's written, the name, their age or nothing), oldest tables first."""
+    casts = sorted(relative for relative in TABLES if re.fullmatch(r"Story/DT_\w+Cast\.csv", relative))
+    for relative, name_column, age_column in (("Story/DT_Characters.csv", "DisplayName", "Age"), ("Economy/DT_Customers.csv", "DisplayName", "Age"),
+                                              ("Fronts/DT_FrontRegulars.csv", "DisplayName", "Age"), ("Rivals/DT_RivalCrews.csv", "BossName", "BossAge")):
+        for row_name, row in (rows_of(relative) or {}).items():
+            yield f"Data/{relative}, row {row_name}, {name_column}", row[name_column], row[age_column]
+    guide = ROOT / "docs" / "world" / "town-guide.md"
+    if guide.is_file():
+        for name, age in re.findall(r"\*\*([^*]+)\*\*, (\d+)\b", guide.read_text(encoding="utf-8")):
+            yield "docs/world/town-guide.md", name, age
+    for relative in casts:
+        for row_name, row in (rows_of(relative) or {}).items():
+            if row.get("Hire") != "None":       # a spare voice's DisplayName is a label for the script
+                yield f"Data/{relative}, row {row_name}, DisplayName", row["DisplayName"], row["Age"]
+    for row_name, row in (rows_of(CREW_NAMES) or {}).items():
+        yield f"Data/{CREW_NAMES}, row {row_name}, DisplayName", row["DisplayName"], ""
+
+
+def check_people(rows_of):
+    """Two people in one town never share a first name or a surname, or a player takes one for the other."""
+    taken = {}
+    for where, name, age in people_in(rows_of):
+        words = [word for word in name.split() if word not in TITLES]
+        if not words or any(not word[0].isupper() for word in words) or words[0] == "The":
+            continue        # "The night desk" or "Unknown number" isn't a name
+        for word in words:
+            other_where, other, other_age = taken.setdefault(word, (where, name, age))
+            same = other == name and age and other_age == age
+            if other_where != where and not same and word not in FAMILIES:
+                problem(where, f"{name} shares a name with {other} ({other_where}). Give one of them another name. If they're the same person, "
+                               "make the name and the age the same. If they're family, add the name to FAMILIES in Tools/check-data.py.")
+                break
+
+
 def check_radio_lines(rows_of):
     """The radio's words: every item is read out by the right station, in its own voice (docs/audio/radio.md). story.py uses it too."""
     items = rows_of(RADIO_ITEMS)
@@ -5907,12 +6012,18 @@ def check_rivals(rows_of):
     crews, held, steps, moves, deals, extra = (
         rows_of(f"{folder}{name}.csv") or {} for name in ("Crews", "Blocks", "Steps", "Moves", "Deals", "Evidence"))
     levels, rules = rows_of("Rivals/DT_TurfLevels.csv") or {}, rows_of("Rivals/DT_TurfRules.csv") or {}
+    standing = rows_of("Rivals/DT_RivalStanding.csv") or {}
     evidence = rows_of("Law/DT_CaseEvidence.csv") or {}
     blocks = rows_of(WORLD_BLOCKS)
 
     def release(row):
         value = row.get("Release")
         return RELEASES.index(value) if value in RELEASES else -1
+
+    for name, row in (rows_of("Core/DT_GameRules.csv") or {}).items():
+        if name in DEMO_PRESETS and row.get("RivalRules", "") != "None":
+            problem(f"Data/Core/DT_GameRules.csv, row {name}, RivalRules",
+                    "must be None: nobody else sells in the one-room demo. The first rival crew arrives in stage 3, in a preset of its own.")
 
     where = "Data/Rivals/DT_RivalCrews.csv"
     for name, row in crews.items():
@@ -5961,6 +6072,9 @@ def check_rivals(rows_of):
         if row.get("MinStep") in ("Robbery", "War") and row.get("OwnEvidence") == "None":
             problem(f"{spot}, OwnEvidence", "robbery and violence always leave evidence against whoever does it.")
 
+        if row.get("Release") == "Stage3" and (num(row, "CooldownDays") or 0) < 7:
+            problem(f"{spot}, CooldownDays", "must be at least 7: the limit of moves a week counts each kind once.")
+
     where = "Data/Rivals/DT_RivalDeals.csv"
     for name, row in deals.items():
         if (num(row, "GrudgeAtSigning") or 0) >= 0:
@@ -5982,6 +6096,18 @@ def check_rivals(rows_of):
     for name, row in rules.items():
         if row.get("FadeClock") == "Real" and row.get("Release") != "Update4":
             problem(f"{where}, row {name}, FadeClock", "real days are for community servers: solo and co-op turf waits while nobody plays.")
+        away, again = num(row, "AwayDays"), num(row, "SecondChanceDays")
+        if None not in (away, again) and again < away:
+            problem(f"{where}, row {name}, SecondChanceDays",
+                    f"is {again:g}, less than AwayDays ({away:g}). A regular who left stays away that long at least.")
+        cap = num(deals.get("KeepYourSide", {}), "ShareCapPercent")
+        tolerated = num(row, "ToleratedSharePercent")
+        if None not in (cap, tolerated) and cap <= tolerated:
+            problem(f"{where}, row {name}, ToleratedSharePercent",
+                    f"is {tolerated:g}, and keeping to your side allows {cap:g} (DT_RivalDeals). Keep it under that, or there is nothing to sign for.")
+    for name in ("KeptADeal", "AskedForASitDown", "LeftTheBlock"):
+        if name in standing and not num(standing[name], "EveryDays"):
+            problem(f"Data/Rivals/DT_RivalStanding.csv, row {name}, EveryDays", "must be above 0: it counts once in so many days, or after so many.")
 
 
 def check_fronts(rows_of):
@@ -6677,6 +6803,7 @@ def check_rules(tables):
                 rows_of("Money/DT_FrontTypes.csv"))
     check_world(rows_of)
     check_signs(rows_of)
+    check_people(rows_of)
     check_radio_lines(rows_of)
     check_radio(rows_of)
     check_phone(rows_of)

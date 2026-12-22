@@ -3501,6 +3501,10 @@ struct FELONIOUSACTIVITY_API FSoundscapeRow : public FTableRowBase
 
 `DT_CaughtCast`, `DT_CaughtScenes` and `DT_CaughtLines` start with stage 2, so they have no Unreal row structs yet and version one doesn't import them. They are `DT_Characters`, `DT_StoryScenes` and `DT_Barks` with a `Release` in place of the `Version`, and until then their columns are explained in [`Story/README.md`](Story/README.md#the-story-after-an-arrest).
 
+## Crew story rows: not yet
+
+`DT_CrewCast`, `DT_CrewScenes`, `DT_CrewLines` and `DT_CrewNames` start with Update 2, so they have no Unreal row structs yet and version one doesn't import them. Until then their columns are explained in [`Story/README.md`](Story/README.md#what-the-crew-says).
+
 ## Radio rows: not yet
 
 `DT_RadioItems` and `DT_RadioLines` belong to demo version 5's radio, so they have no Unreal row structs yet and version one doesn't import them. Until then every column is explained in [`Radio/README.md`](Radio/README.md), and `Tools/check-data.py` holds their types and limits. The demo's radio lines are in `DT_Barks`, which already has its struct.
@@ -3527,7 +3531,7 @@ The tables in [`Products/`](Products/README.md) start in Update 1, so they have 
 
 ## Rival rows: not yet
 
-The tables in [`Rivals/`](Rivals/README.md) start in stage 3, so they have no Unreal row structs yet and version one doesn't import them. Until the rival model is built, the column reference is [Rivals/README.md](Rivals/README.md) and the column lists in `Tools/check-data.py`.
+The tables in [`Rivals/`](Rivals/README.md) start in stage 3, so they have no Unreal row structs yet and version one doesn't import them. Until then the column reference is [Rivals/README.md](Rivals/README.md), the model that reads the stage 3 rows ([`Plugins/FeloniousSim/Source/FeloniousSim/Public/Rivals/RivalModel.h`](../Plugins/FeloniousSim/Source/FeloniousSim/Public/Rivals/RivalModel.h)) and the column lists in `Tools/check-data.py`. The one column version one does see is `RivalRules` in `DT_GameRules` (`None` in both demo presets), which is already in `FGameRulesRow`.
 
 ## Rows for running a front: not yet
 

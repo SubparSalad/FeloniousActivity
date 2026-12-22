@@ -438,6 +438,12 @@ namespace EconomySim
 	// while memory is off, for a customer with no ReferredBy, or one already introduced.
 	bool IntroduceFriend(FEconomy& Economy, const FSetup& Setup, int Friend, FEvents& OutEvents);
 
+	// Version 3: a regular starts buying from somebody else, or comes back. While they're
+	// elsewhere they plan no orders and a text that was still to come isn't sent; an order
+	// you've already heard about goes on. Returns false, changing nothing, while memory is
+	// off, for anyone who isn't a customer, or when that is how it was already.
+	bool SetElsewhere(FEconomy& Economy, const FSetup& Setup, int Customer, bool bElsewhere);
+
 	// Days until a bill is due: 0 on the day itself. -1 for no such bill.
 	int DaysUntilDue(const FEconomy& Economy, int Bill);
 

@@ -1,19 +1,19 @@
-Name,Release,GrudgeChange,RespectChange,WhoHears,Notes
-KeptADeal,Stage3,-3,3,Crew,"Each week a deal runs without a problem."
-AskedForASitDown,Stage3,-4,2,Crew,"Once a month at most. Showing up counts."
-TookARegular,Stage3,5,1,Crew,"One of their named customers now texts you first."
-HurtTheirName,Stage3,6,-2,Crew,"A story about them that came from you."
-LeftTheBlock,Stage3,-15,-5,Crew,"No sales on their blocks for 7 in-game days."
-SaidNoToTerms,Update1,10,6,Crew,"They resent it and think more of you."
-PaidLate,Update1,8,-6,Crew,"The day is the day."
-UndercutThem,Update1,12,2,Crew,"You sold below cost on their blocks."
-WonAPriceWar,Update1,4,8,Everyone,"You still had more share when prices came back."
-RobbedThem,Update1,30,4,Everyone,"Only if it is traced to you."
-CaughtInforming,Update1,45,-40,Everyone,"The worst thing you can be known for. Regulars hear it too, and some stop texting for a month."
-LostThemARaid,Update1,20,0,Crew,"They were raided on a tip that names you, right or wrong (#244)."
-HiredTheirPeople,Update2,10,0,Crew,
-KeptQuiet,Update3,-20,25,Everyone,"Questioned about them and said nothing. Goes with the title Stands up."
-GaveTheirName,Update3,60,-50,Everyone,"Cooperated against them. They find out in discovery, like you would."
-HelpedOneInside,Update3,-15,15,Crew,"Looked after one of theirs in prison."
-TaxedTheirBlock,Update4,8,4,Crew,"You collect where they used to."
-ShotAtThem,Later,40,-10,Everyone,"There is no version of this that anyone respects."
+Name,Release,GrudgeChange,RespectChange,EveryDays,WhoHears,Notes
+KeptADeal,Stage3,-3,3,7,Crew,Each week a deal runs without a problem.
+AskedForASitDown,Stage3,-4,2,28,Crew,Once a month at most. Showing up counts.
+TookARegular,Stage3,5,1,0,Crew,One of their named customers now texts you first.
+HurtTheirName,Stage3,6,-2,0,Crew,A story about them that came from you.
+LeftTheBlock,Stage3,-15,-5,7,Crew,No sales on their blocks for 7 in-game days.
+SaidNoToTerms,Update1,10,6,0,Crew,They resent it and think more of you.
+PaidLate,Update1,8,-6,0,Crew,The day is the day.
+UndercutThem,Update1,12,2,0,Crew,You sold below cost on their blocks.
+WonAPriceWar,Update1,4,8,0,Everyone,You still had more share when prices came back.
+RobbedThem,Update1,30,4,0,Everyone,Only if it is traced to you.
+CaughtInforming,Update1,45,-40,0,Everyone,"The worst thing you can be known for. Regulars hear it too, and some stop texting for a month."
+LostThemARaid,Update1,20,0,0,Crew,"They were raided on a tip that names you, right or wrong (#244)."
+HiredTheirPeople,Update2,10,0,0,Crew,
+KeptQuiet,Update3,-20,25,0,Everyone,Questioned about them and said nothing. Goes with the title Stands up.
+GaveTheirName,Update3,60,-50,0,Everyone,"Cooperated against them. They find out in discovery, like you would."
+HelpedOneInside,Update3,-15,15,0,Crew,Looked after one of theirs in prison.
+TaxedTheirBlock,Update4,8,4,0,Crew,You collect where they used to.
+ShotAtThem,Later,40,-10,0,Everyone,There is no version of this that anyone respects.

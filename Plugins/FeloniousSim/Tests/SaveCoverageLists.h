@@ -50,6 +50,8 @@
 #include "Progression/SkillModel.h"
 #include "Property/PropertyModel.h"
 #include "Property/PropertyMoney.h"
+#include "Rivals/RivalModel.h"
+#include "Rivals/RivalStreet.h"
 #include "Road/RoadCase.h"
 #include "Road/RoadModel.h"
 #include "Saving/BankSaveSections.h"
@@ -66,6 +68,7 @@
 #include "Saving/ProductSaveSections.h"
 #include "Saving/RegularsSave.h"
 #include "Saving/PropertySaveSections.h"
+#include "Saving/RivalSaveSections.h"
 #include "Saving/RoadSaveSections.h"
 #include "Saving/SaveSections.h"
 #include "Saving/SaveStore.h"
@@ -134,7 +137,7 @@ SAVE_FIELDS(EconomySim::FDayLedger, Day, MoneyIn, MoneyOut, BagsSold, GramsSold,
 SAVE_FIELDS(SaveSim::FRegularsSave, RandomState, Regulars) // CaptureRegulars fills it from FEconomy
 SAVE_FIELDS(SaveSim::FRegularSave, CustomerRow, Regular)
 SAVE_FIELDS(EconomySim::FRegular, Trust, Memories, bHasBought, LastPaidPerGram, LastGrade, Owed, bAskedCreditThisWeek, bIntroduced, IntroducedDay,
-	SickMinute, WellDay, SampleMinute, SampleGrade)
+	SickMinute, WellDay, SampleMinute, SampleGrade, bElsewhere)
 SAVE_FIELDS(EconomySim::FMemory, Event, Minute, Strength, Detail, LastSaidInTextDay, LastSaidAtDoorDay)
 
 // Money washing: section 34
@@ -196,6 +199,13 @@ SAVE_FIELDS(CustodySim::FDocket, CaseNumber, PriorArrests, ArrestedAt, GaveAway,
 	WorkDone, bRentPaid, SeenAgain, bLieFound, bRuled, SmallEvent, SmallEventDay)
 SAVE_FIELDS(CustodySim::FPast, bHelps, Ties, Speakers)
 SAVE_FIELDS(CustodySim::FTerms, Sets, FirstDay, Days, Strikes, LastKept, Breaks, NoticedOnDay, bCallRinging, CallAt, VisitAt, VisitsPlanned)
+// The first rival crew: section 64
+SAVE_FIELDS(RivalSim::FRivals, Minute, RandomState, DecidedDay, Blocks, Ties, bTakingNew, DaysSelling, DaysIdle, Reliability, Price, PriceOver, StoryDays, Cash, BrokeDays,
+	bFolded, TheirStoryDays, bKnowYou, Step, DaysOnStep, Grudge, Respect, Tolerated, LastDone, Pending, Deal, YouLastDid, LastSitDown, bOffered)
+SAVE_FIELDS(RivalSim::FBlock, Row, Yours, Theirs, SoldToday, Sold, Level)
+SAVE_FIELDS(RivalSim::FTie, Customer, Strikes, LastStrike, bWarned, bAsked, bAway, DaysAway)
+SAVE_FIELDS(RivalSim::FPending, Move, Block, Customer, At, bPutOff)
+SAVE_FIELDS(RivalSim::FDeal, bOn, DaysKept, DaysLeft, DaysOver, bRenew)
 
 // Places around town: section 65
 SAVE_FIELDS(PropertySim::FProperty, Minute, Places, Home, InsideUntilDay, PayThisWeek, ProvenPay)
@@ -377,6 +387,23 @@ NOT_SAVED(RoadSim::FStopEnd, HandedOver, bOver, Reason, OnTicket, Ticket, bWarni
 NOT_SAVED(RoadSim::FRunEnd, HandedOver, Result, Minutes, Handed, Late, Stops, bDrove, bClean)
 NOT_SAVED(RoadSim::FStopCase, HandedOver, bArrest, bThrownOut, Record)
 
+// The first rival crew
+NOT_SAVED(RivalSim::FRules, FromTables)
+NOT_SAVED(RivalSim::FCrewRow, FromTables)
+NOT_SAVED(RivalSim::FBlockRow, FromTables)
+NOT_SAVED(RivalSim::FStepRow, FromTables)
+NOT_SAVED(RivalSim::FMoveRow, FromTables)
+NOT_SAVED(RivalSim::FDealRow, FromTables)
+NOT_SAVED(RivalSim::FStandingRow, FromTables)
+NOT_SAVED(RivalSim::FLevelRow, FromTables)
+NOT_SAVED(RivalSim::FData, FromTables)
+NOT_SAVED(RivalSim::FEvent, HandedOver, Type, Minute, Step, Before, Level, Move, Block, Customer, At, Days, bByThem)
+NOT_SAVED(RivalSim::FRegular, WorkedOut, Customer, Block, Trust, Friends) // from the selling model's regulars, who save themselves
+NOT_SAVED(RivalSim::FAround, WorkedOut, PlayersOnline, Regulars)
+NOT_SAVED(RivalSim::FVisit, HandedOver, How, Block, Customer, Trust)
+NOT_SAVED(RivalSim::FBlockPage, WorkedOut, Whose, Yours, Theirs, bTheirHome, bWalkable)
+NOT_SAVED(RivalSim::FResident, "the game fills it in when it starts: nobody moves house", Block, bNamed)
+
 // Places around town
 NOT_SAVED(PropertySim::FRules, FromTables)
 NOT_SAVED(PropertySim::FRoute, FromTables)
@@ -411,6 +438,7 @@ NOT_SAVED(SessionSim::FLog, "it is the session log read back, which is a file of
 NOT_SAVED(SaveSim::FEconomySave, SaveParts)
 NOT_SAVED(SaveSim::FRoadNames, FromTables)
 NOT_SAVED(SaveSim::FCustodyNames, FromTables)
+NOT_SAVED(SaveSim::FRivalNames, FromTables)
 NOT_SAVED(SaveSim::FFieldWriter, SaveParts)
 NOT_SAVED(SaveSim::FFieldReader, SaveParts)
 NOT_SAVED(SaveSim::IStorage, SaveParts)

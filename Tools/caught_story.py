@@ -48,7 +48,7 @@ ELSEWHERE = {
     "Custody.Rule.ShowUp": "Custody.Court.Late",
     "Custody.Sentence.Dropped": "Custody.Dropped",      # and Custody.Verdict.Won
 }
-# The one rule that is only single lines: Lorna's BondCall.
+# The one rule that is only single lines: Maxine's BondCall.
 RULES_AS_LINES = {"Custody.Rule.BondCalls"}
 # The other moments the game tells the story about, and when each one comes.
 MOMENTS = {

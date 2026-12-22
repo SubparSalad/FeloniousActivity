@@ -293,6 +293,12 @@ namespace HeatSim
 	// when none is announced. The InspectionNotice response announces it.
 	int InspectionDay(const FHeat& Heat);
 
+	// Somebody sends the inspector, whatever the heat: a rival has a word with the
+	// landlord (Rivals/RivalStreet.h). The notice goes up now, and the visit comes
+	// InspectionDelayDays later like any other. False, changing nothing, when there are
+	// no inspections yet or one is announced already.
+	bool OrderInspection(FHeat& Heat, const FData& Data);
+
 	// True from the inspection's hour until ResolveInspection: also after a reload
 	// that skipped past the hour, so the visit can't be lost.
 	bool InspectionDue(const FHeat& Heat);

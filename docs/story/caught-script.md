@@ -16,7 +16,7 @@ Everything said in stage 2 between an arrest and the last day of its sentence. T
 The public defender. Free, good at the job, and carrying this file under six others. What she hasn't got is time.  
 *Quick, exact and kind. Says the hard part first. Signs texts "- R.A." and does her best thinking on the bus.*
 
-**Mr. Vail**, 58 · `HiredLawyer`  
+**Mr. Loring**, 58 · `HiredLawyer`  
 The lawyer the player can pay for. Better odds, more questions, a clean desk.  
 *Unhurried, courteous, a little vain. Long sentences that land on their feet. Every joke is about the bill.*
 
@@ -28,7 +28,7 @@ The lawyers' investigator. Knocks on the neighbors' doors so the player doesn't 
 Wrote the file. Fair, patient, and still working. Not a villain: the player and Pike are reading the same pages from two sides of the table.  
 *Soft, friendly, exact. Means the kindness and writes down the answer. Holds a coffee without drinking it.*
 
-**Judge Ostrander**, 61 · `Judge`  
+**Judge Whitlow**, 61 · `Judge`  
 Sets the bail by video, rules on the weak spots and reads the sentence.  
 *Dry, brisk, humane. Does the arithmetic out loud. Half a second behind her own picture.*
 
@@ -36,11 +36,11 @@ Sets the bail by video, rules on the weak spots and reads the sentence.
 The county prosecutor's office. Makes the offers, and isn't cruel about any of it.  
 *Overworked and plain. Talks like someone with eleven other folders. Honest about what he won't tell you.*
 
-**Bev**, 55 · `BookingClerk`  
+**Dot**, 55 · `BookingClerk`  
 The booking clerk at Corvale County Jail: the tray, the prints, the photo, the phone and the bag at the end.  
 *Flat, funny, unshockable. Names every object out loud. Kinder than she sounds.*
 
-**Walt**, 63 · `CellQuiet`  
+**Norris**, 63 · `CellQuiet`  
 The quiet one in the holding cell. In for parking tickets. Gives the best advice in the building if somebody sits down next to him.  
 *Slow, short, worth waiting for. Never asks what anybody did.*
 
@@ -52,7 +52,7 @@ The friendly one in the holding cell. He's fishing for a story he can trade.
 Answers the public defender's phone all night.  
 *Calm and tired. Finds the good news in every number.*
 
-**Lorna**, 59 · `Bondsman`  
+**Maxine**, 59 · `Bondsman`  
 Night Heron Bail Bonds. She never sleeps, and she calls every day.  
 *Warm, raspy, all business. Calls everybody sweetheart. The friendliness is real and so is the paperwork.*
 
@@ -60,7 +60,7 @@ Night Heron Bail Bonds. She never sleeps, and she calls every day.
 Whoever answers when the player misdials the one call.  
 *Gentle and pleased to be rung. Making soup.*
 
-**Officer Pell**, 52 · `CheckInOfficer`  
+**Officer Lusk**, 52 · `CheckInOfficer`  
 Check-ins and probation. Ninety cases, and usually the wrong folder.  
 *Cheerful, distracted, encouraging. Very interested in a boat that doesn't exist.*
 
@@ -198,14 +198,14 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 > *Then her Tray lines, one for each thing the player was really carrying.*
 
-**Bev:** Everything out of your pockets and into the tray. I say it, you nod, I write it down.
+**Dot:** Everything out of your pockets and into the tray. I say it, you nod, I write it down.
 
 
 ### Property_TrayAgain
 
 *full · face to face · on `Custody.Scene.Property` · only if `Arrest.Again`*
 
-**Bev:** Same tray. I mean it, it's the same one. It's got your scratch on it.
+**Dot:** Same tray. I mean it, it's the same one. It's got your scratch on it.
 
 
 ### Property_Sheet
@@ -214,7 +214,7 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 > *The sheet is on the counter, one page, and readable.*
 
-**Bev:** That's the lot. Sign at the bottom.
+**Dot:** That's the lot. Sign at the bottom.
 
 - ▸ *Read it first* → `02`
 - ▸ *(Sign it)* → `03`
@@ -222,7 +222,7 @@ Scenes that start on the same event play one after the other, in this order. **�
 `02` **Ash:** It's one page. I read it like it's about somebody else.  
 <sub>event `Story.Sheet.Read`</sub>
 
-`03` **Bev:** Quickest signature of the night. I'm not saying that's a prize.
+`03` **Dot:** Quickest signature of the night. I'm not saying that's a prize.
 
 
 ### Property_SheetWrong
@@ -233,7 +233,7 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 > *The rules already know about the gap, and the lawyer finds it for free either way. Reading the sheet lets the player see it first.*
 
-**Bev:** Huh. That's not my handwriting. If I were you, I'd remember that until there was a lawyer in the room.  
+**Dot:** Huh. That's not my handwriting. If I were you, I'd remember that until there was a lawyer in the room.  
 <sub>event `Story.Sheet.Wrong`</sub>
 
 
@@ -243,14 +243,14 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 **Ash:** Everything on it is true. That's the worst thing about it.
 
-**Bev:** Nobody reads it. I spend a long time on those. Thank you.
+**Dot:** Nobody reads it. I spend a long time on those. Thank you.
 
 
 ### Prints_Glass
 
 *full · face to face · on `Custody.Scene.Fingerprints` · only if `Arrest.First`*
 
-**Bev:** One finger at a time, slow and even. Don't help me. Everybody helps.
+**Dot:** One finger at a time, slow and even. Don't help me. Everybody helps.
 
 
 ### Prints_GlassAgain
@@ -259,21 +259,21 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 > *Two fingers on a later arrest, and no more.*
 
-**Bev:** Just the two today. The machine remembers the other eight. So do I.
+**Dot:** Just the two today. The machine remembers the other eight. So do I.
 
 
 ### Prints_Done
 
 *full · face to face · on `Custody.Prints.Done` · only if `Arrest.First`*
 
-**Bev:** Ten for ten. That's a steady hand. What did you say you do?
+**Dot:** Ten for ten. That's a steady hand. What did you say you do?
 
 - ▸ *(Say nothing)* → `02`
 - ▸ *I'm good with small things* → `03`
 
-`02` **Bev:** Good. I'm only making conversation. You'd be amazed what people tell somebody who's making conversation.
+`02` **Dot:** Good. I'm only making conversation. You'd be amazed what people tell somebody who's making conversation.
 
-`03` **Bev:** I bet you are. That's not a question I'm meant to ask, and it's not one you're meant to answer. Look at us.
+`03` **Dot:** I bet you are. That's not a question I'm meant to ask, and it's not one you're meant to answer. Look at us.
 
 
 ### Photo_Feet
@@ -282,39 +282,39 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 > *Two painted feet on the floor, worn through at the heels.*
 
-**Bev:** Feet on the feet. Face front.
+**Dot:** Feet on the feet. Face front.
 
 > *The player holds one of four faces for the count.*
 
-**Bev:** On three. Whatever face you pick is the one you're keeping, so have a think.
+**Dot:** On three. Whatever face you pick is the one you're keeping, so have a think.
 
 
 ### Photo_Blank
 
 *smallest · face to face · on `Custody.Photo.Blank`*
 
-**Bev:** Very good. You could be anybody. That's not always a help.
+**Dot:** Very good. You could be anybody. That's not always a help.
 
 
 ### Photo_Tired
 
 *smallest · face to face · on `Custody.Photo.Tired`*
 
-**Bev:** That's an honest one. I've got a whole wall of those.
+**Dot:** That's an honest one. I've got a whole wall of those.
 
 
 ### Photo_Smiling
 
 *smallest · face to face · on `Custody.Photo.Smiling`*
 
-**Bev:** You're smiling. You know a judge looks at these. ...No, it's done now. That's you.
+**Dot:** You're smiling. You know a judge looks at these. ...No, it's done now. That's you.
 
 
 ### Photo_Sorry
 
 *smallest · face to face · on `Custody.Photo.Sorry`*
 
-**Bev:** You look sorry. That's somebody else's job, deciding if you are.
+**Dot:** You look sorry. That's somebody else's job, deciding if you are.
 
 
 ### Questions_Open
@@ -436,7 +436,7 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 *full · face to face · on `Custody.Scene.PhoneCall` · only if `Arrest.First`*
 
-**Bev:** One call. Your phone's in the tray and the tray's closed, so it'll have to be a number that's in your head.
+**Dot:** One call. Your phone's in the tray and the tray's closed, so it'll have to be a number that's in your head.
 
 > *Two numbers are painted on the wall. A sign over the phone: ALL CALLS ARE RECORDED, EXCEPT TO YOUR LAWYER.*
 
@@ -447,7 +447,7 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 *full · face to face · on `Custody.Scene.PhoneCall` · only if `Arrest.Again`*
 
-**Bev:** One call. I'd tell you the numbers on the wall, but you've met.
+**Dot:** One call. I'd tell you the numbers on the wall, but you've met.
 
 
 ### Call_PublicDefender
@@ -472,18 +472,18 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 *full · phone call · on `Custody.Call.Bondsman`*
 
-**Lorna:** Night Heron, we never sleep. How much are they asking, sweetheart, and who's your mother?
+**Maxine:** Night Heron, we never sleep. How much are they asking, sweetheart, and who's your mother?
 
 - ▸ *They haven't said yet* → `02`
 - ▸ *Why my mother?* → `03`
 
-`02` **Lorna:** Then they haven't met you yet. I'll have the paper warm for the minute they do.
+`02` **Maxine:** Then they haven't met you yet. I'll have the paper warm for the minute they do.
 
 → `04`
 
-`03` **Lorna:** Because people skip out on a judge. Nobody skips out on their mother.
+`03` **Maxine:** Because people skip out on a judge. Nobody skips out on their mother.
 
-`04` **Lorna:** I'm Lorna. I'll be calling you every day, so you may as well like me.
+`04` **Maxine:** I'm Maxine. I'll be calling you every day, so you may as well like me.
 
 
 ### Call_Kai
@@ -671,28 +671,28 @@ Scenes that start on the same event play one after the other, in this order. **�
 `07` **Denny:** Right, right. Like what, though? Ballpark. Just between us.  
 <sub>event `Custody.Statement.Cell`</sub>
 
-**Walt:** Hey. New one. He's not in for anything. He's in here most weeks.
+**Norris:** Hey. New one. He's not in for anything. He's in here most weeks.
 
-`09` **Walt:** Good seat, this. You can't see the clock from it.
+`09` **Norris:** Good seat, this. You can't see the clock from it.
 
-**Walt:** Walt. Parking tickets, eleven of them. I park like I'm late, because I'm late.
+**Norris:** Norris. Parking tickets, eleven of them. I park like I'm late, because I'm late.
 
 - ▸ *Any advice?* → `11`
 - ▸ *(Lie down)* → `12`
 
 > *The best advice in the jail, and it's how the whole week works.*
 
-`11` **Walt:** When they show you the file, don't read what it says about you. Read who's saying it.  
-<sub>event `Story.Walt.Advice`</sub>
+`11` **Norris:** When they show you the file, don't read what it says about you. Read who's saying it.  
+<sub>event `Story.Norris.Advice`</sub>
 
-`12` **Walt:** Bunk's yours. I don't sleep. I just wait with my eyes shut.
+`12` **Norris:** Bunk's yours. I don't sleep. I just wait with my eyes shut.
 
 
 ### Cell_EveningAgain
 
 *full · face to face · on `Custody.Scene.CellEvening` · only if `Arrest.Again`*
 
-**Walt:** Look at that. Same light, same bench. I've got more tickets.
+**Norris:** Look at that. Same light, same bench. I've got more tickets.
 
 **Ash:** There are marks on the wall by the bunk. I find mine, and put another one next to it.
 
@@ -729,29 +729,29 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 **Ash:** Breakfast comes through a slot. It's an orange and something that used to be toast.
 
-**Walt:** Are you going to eat that?
+**Norris:** Are you going to eat that?
 
 - ▸ *It's yours* → `03`
 - ▸ *Halves* → `04`
 - ▸ *(Eat the orange)* → `05`
 
-`03` **Walt:** ...Huh. People mostly say no, and then they don't eat it. Thank you.  
-<sub>event `Story.Walt.Orange`</sub>
+`03` **Norris:** ...Huh. People mostly say no, and then they don't eat it. Thank you.  
+<sub>event `Story.Norris.Orange`</sub>
 
-`04` **Walt:** Halves. All right. I've got a thumbnail for that.  
-<sub>event `Story.Walt.Orange`</sub>
+`04` **Norris:** Halves. All right. I've got a thumbnail for that.  
+<sub>event `Story.Norris.Orange`</sub>
 
-`05` **Walt:** Good. Eat. It's a long day on toast.
+`05` **Norris:** Good. Eat. It's a long day on toast.
 
 
 ### Cell_DawnAgain
 
 *full · a thought, shown as a subtitle · on `Custody.Scene.CellDawn` · only if `Arrest.Again`*
 
-**Ash:** Breakfast is an orange again. Walt's already looking at it. I've got half of it across the bench before he can ask.  
-<sub>event `Story.Walt.Orange`</sub>
+**Ash:** Breakfast is an orange again. Norris's already looking at it. I've got half of it across the bench before he can ask.  
+<sub>event `Story.Norris.Orange`</sub>
 
-**Walt:** You're all right, you know.
+**Norris:** You're all right, you know.
 
 
 ### File_Meet
@@ -769,9 +769,9 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 *full · face to face · on `Custody.Scene.LawyerVisit` · only if `Custody.Lawyer.Hired`*
 
-**Mr. Vail:** Conrad Vail. Don't get up. We have all the time you've paid for, which is a very comfortable amount.
+**Mr. Loring:** Conrad Loring. Don't get up. We have all the time you've paid for, which is a very comfortable amount.
 
-**Mr. Vail:** This is the case against you. I'd like you to look at it the way you'd look at a used car.
+**Mr. Loring:** This is the case against you. I'd like you to look at it the way you'd look at a used car.
 
 
 ### File_Open
@@ -781,13 +781,13 @@ Scenes that start on the same event play one after the other, in this order. **�
 **Ash:** It's so thin. I thought it'd be thicker. There's a whole month of me in there, held together with a paper clip.
 
 
-### File_Walt
+### File_Norris
 
-*full · a thought, shown as a subtitle · on `Custody.Scene.LawyerVisit` · only if `Story.Walt.Advice`*
+*full · a thought, shown as a subtitle · on `Custody.Scene.LawyerVisit` · only if `Story.Norris.Advice`*
 
 > *This is how the week works: every line is somebody, and somebody can be asked a second question.*
 
-**Ash:** Read who's saying it, Walt said. So I do. It isn't one person who knows all about me. It's a few people, and each of them only saw a bit.
+**Ash:** Read who's saying it, Norris said. So I do. It isn't one person who knows all about me. It's a few people, and each of them only saw a bit.
 
 
 ### File_GuessRight
@@ -832,7 +832,7 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 *full · face to face · on `Custody.File.Open` · only if `Custody.Lawyer.Hired`*
 
-**Mr. Vail:** Pick any {Questions}. We'll go through them slowly. I find slowly helps.
+**Mr. Loring:** Pick any {Questions}. We'll go through them slowly. I find slowly helps.
 
 
 ### File_Sheet
@@ -857,7 +857,7 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 *full · face to face · on `Custody.File.Closed` · only if `Custody.Lawyer.Hired`*
 
-**Mr. Vail:** Take the copy. It's on good paper. Paper is only a story with page numbers, and we have a week to edit it.
+**Mr. Loring:** Take the copy. It's on good paper. Paper is only a story with page numbers, and we have a week to edit it.
 
 
 ### Hearing_Open
@@ -866,41 +866,41 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 > *On a screen, half a second behind her own voice. Then her Bail\_ lines, one for each line of the sum.*
 
-**Judge Ostrander:** Can you hear me? I can see you nodding. That's the picture. I need the sound.
+**Judge Whitlow:** Can you hear me? I can see you nodding. That's the picture. I need the sound.
 
-**Judge Ostrander:** There you are. I have ninety seconds and a whole person. Let's see how we do.
+**Judge Whitlow:** There you are. I have ninety seconds and a whole person. Let's see how we do.
 
 
 ### Hearing_Smiling
 
 *full · face to face · on `Custody.Scene.BailHearing` · only if `Custody.Photo.Smiling`*
 
-**Judge Ostrander:** I have your photograph here. You're smiling. I'm going to assume somebody told you a joke.
+**Judge Whitlow:** I have your photograph here. You're smiling. I'm going to assume somebody told you a joke.
 
 
 ### Hearing_Speak
 
 *smallest · face to face · on `Custody.Bail.Added`*
 
-**Judge Ostrander:** Is there anything you'd like to say? You don't have to. Most people could have stopped a sentence sooner.
+**Judge Whitlow:** Is there anything you'd like to say? You don't have to. Most people could have stopped a sentence sooner.
 
 - ▸ *(Let the lawyer talk)* → `02`
 - ▸ *I'll be there* → `03`
 - ▸ *It was only a little* → `04`
 
-`02` **Judge Ostrander:** Good. That's what they're for. ...Yes, Counselor, I heard the part about the bus.
+`02` **Judge Whitlow:** Good. That's what they're for. ...Yes, Counselor, I heard the part about the bus.
 
 → `05`
 
-`03` **Judge Ostrander:** Three words. I'm writing down all three.
+`03` **Judge Whitlow:** Three words. I'm writing down all three.
 
 → `05`
 
 > *She means it kindly. It costs the player nothing.*
 
-`04` **Judge Ostrander:** I'm going to say the sound dropped out just then. It's been doing that all morning.
+`04` **Judge Whitlow:** I'm going to say the sound dropped out just then. It's been doing that all morning.
 
-`05` **Judge Ostrander:** Bail is {Bail}. Court is {CourtDay}, nine o'clock. My nine o'clock is five to nine.
+`05` **Judge Whitlow:** Bail is {Bail}. Court is {CourtDay}, nine o'clock. My nine o'clock is five to nine.
 
 
 ### Ways_Open
@@ -914,23 +914,23 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 *full · face to face · on `Custody.Scene.WaysOut` · only if `Custody.Lawyer.Hired`*
 
-**Mr. Vail:** Your ways out. I'm bound to tell you the expensive one isn't better. It's only quieter.
+**Mr. Loring:** Your ways out. I'm bound to tell you the expensive one isn't better. It's only quieter.
 
 
 ### Out_PayInFull
 
 *full · face to face · on `Custody.Out.PayInFull`*
 
-**Bev:** All of it? I'll need the big envelope. You get it back if you show up, so show up.
+**Dot:** All of it? I'll need the big envelope. You get it back if you show up, so show up.
 
 
 ### Out_Bondsman
 
 *smallest · face to face · on `Custody.Out.Bondsman`*
 
-**Lorna:** There you are. Sign there, and there. That one says you'll pick up when I call. That's the one that matters.
+**Maxine:** There you are. Sign there, and there. That one says you'll pick up when I call. That's the one that matters.
 
-**Lorna:** {BondNow} today, {BondLater} by {BondDue}. You'll never see it again, sweetheart. I will. I'll think of you.
+**Maxine:** {BondNow} today, {BondLater} by {BondDue}. You'll never see it again, sweetheart. I will. I'll think of you.
 
 
 ### Out_Supervised
@@ -946,7 +946,7 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 *smallest · face to face · on `Custody.Out.WaitInside`*
 
-**Bev:** Staying with us. All right. There's a deck of cards somewhere. It's short one.
+**Dot:** Staying with us. All right. There's a deck of cards somewhere. It's short one.
 
 
 ### Out_Today
@@ -962,7 +962,7 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 *full · face to face · on `Custody.Scene.PropertyBack`*
 
-**Bev:** One bag, everything in it. Check it against the sheet. I'll wait. I like it when people check.
+**Dot:** One bag, everything in it. Check it against the sheet. I'll wait. I like it when people check.
 
 **Ash:** My phone starts up. It takes a long breath, and then everything arrives at once.  
 <sub>event `Custody.Phone.Back`</sub>
@@ -1265,7 +1265,7 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 *full · phone call · on `Custody.Week.TheOffer` · only if `Custody.Lawyer.Hired`*
 
-**Mr. Vail:** Mr. Sewell's been in touch, I gather. He opens low when he's busy, and he's always busy. Look at your weak spots before you look at his number.
+**Mr. Loring:** Mr. Sewell's been in touch, I gather. He opens low when he's busy, and he's always busy. Look at your weak spots before you look at his number.
 
 
 ### Offer_Taken
@@ -1352,7 +1352,7 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 *full · phone call · on `Custody.Week.RulingsCall` · only if `Custody.Lawyer.Hired`*
 
-**Mr. Vail:** The judge has read our papers. I have her answers here, and I'll take them in order, because I enjoy order.
+**Mr. Loring:** The judge has read our papers. I have her answers here, and I'll take them in order, because I enjoy order.
 
 
 ### Rulings_SearchFell
@@ -1370,9 +1370,9 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 *full · phone call · on `Custody.Search.Fell` · only if `Custody.Lawyer.Hired`*
 
-**Mr. Vail:** And the warrant. It was built out of those lines, and it doesn't stand up without them. So the search falls, and what they found falls with it.
+**Mr. Loring:** And the warrant. It was built out of those lines, and it doesn't stand up without them. So the search falls, and what they found falls with it.
 
-**Mr. Vail:** I've closed my office door. I'm going to sit here and be pleased for a full minute.
+**Mr. Loring:** I've closed my office door. I'm going to sit here and be pleased for a full minute.
 
 
 ### Rulings_Left
@@ -1402,7 +1402,7 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 *full · phone call · on `Custody.Dropped` · only if `Custody.Lawyer.Hired`*
 
-**Mr. Vail:** They've withdrawn it. I had such a good speech, too. I'll say it to the dog.
+**Mr. Loring:** They've withdrawn it. I had such a good speech, too. I'll say it to the dog.
 
 
 ### Dropped_Pike
@@ -1592,19 +1592,19 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 > *His folder is thick, and it's somebody else's.*
 
-**Officer Pell:** Sit, sit. Let's have a look at you. So! How's the boat?
+**Officer Lusk:** Sit, sit. Let's have a look at you. So! How's the boat?
 
 - ▸ *I don't have a boat* → `02`
 - ▸ *She needed some work, but she's good* → `04`
 
-`02` **Officer Pell:** It says here you've been very good about the boat.
+`02` **Officer Lusk:** It says here you've been very good about the boat.
 
-**Officer Pell:** ...So who's got yours? No, don't get up. I'll get up. This is going to take the morning.  
+**Officer Lusk:** ...So who's got yours? No, don't get up. I'll get up. This is going to take the morning.  
 <sub>event `Story.Boat.No`</sub>
 
-`04` **Officer Pell:** That's what I like to hear. Same mooring? Don't tell me. I'll put "same."
+`04` **Officer Lusk:** That's what I like to hear. Same mooring? Don't tell me. I'll put "same."
 
-**Officer Pell:** You're doing very well, you know. I've got people who can't keep a canoe.  
+**Officer Lusk:** You're doing very well, you know. I've got people who can't keep a canoe.  
 <sub>event `Story.Boat.Yes`</sub>
 
 
@@ -1858,7 +1858,7 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 *full · face to face · on `Custody.Rule.NoNewArrests` · only if `Custody.Lawyer.Hired`*
 
-**Mr. Vail:** Of all these rules, mind the first: nothing new. A sale this week may take its time, but it does arrive. It could arrive in court, or on the day you walk out.
+**Mr. Loring:** Of all these rules, mind the first: nothing new. A sale this week may take its time, but it does arrive. It could arrive in court, or on the day you walk out.
 
 
 ### Rule_Curfew
@@ -1872,28 +1872,28 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 *smallest · face to face · on `Custody.Rule.CheckIn`*
 
-**Officer Pell:** Name? ...No, I've got it. Sit anywhere. That one's the warm one.
+**Officer Lusk:** Name? ...No, I've got it. Sit anywhere. That one's the warm one.
 
 
 ### Rule_CheckInLater
 
 *smallest · face to face · on `Custody.CheckIn.Later`*
 
-**Officer Pell:** Still here? Good. That's most of the test. Sit down, stand up, sign there.
+**Officer Lusk:** Still here? Good. That's most of the test. Sit down, stand up, sign there.
 
 
 ### Rule_CheckInBoat
 
 *full · face to face · on `Custody.CheckIn.Later` · only if `Story.Boat.Yes` · **once***
 
-**Officer Pell:** I told my wife about your boat. She says a person should have a hobby on land as well. For balance.
+**Officer Lusk:** I told my wife about your boat. She says a person should have a hobby on land as well. For balance.
 
 
 ### Rule_CheckInNoBoat
 
 *full · face to face · on `Custody.CheckIn.Later` · only if `Story.Boat.No` · **once***
 
-**Officer Pell:** I found your folder. It was under the boat.
+**Officer Lusk:** I found your folder. It was under the boat.
 
 
 ### Rule_Class
@@ -1937,14 +1937,14 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 *full · phone call · on `Custody.PaymentMissed`*
 
-**Lorna:** The second half never came, sweetheart. So now you've got my rules and the county's. I like mine better, too.
+**Maxine:** The second half never came, sweetheart. So now you've got my rules and the county's. I like mine better, too.
 
 
 ### Rearrested
 
 *smallest · face to face · on `Custody.ArrestedAgain`*
 
-**Bev:** Oh, no. ...No, don't explain it. Feet on the feet.
+**Dot:** Oh, no. ...No, don't explain it. Feet on the feet.
 
 
 ### Charges_Added
@@ -1958,7 +1958,7 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 *full · face to face · on `Custody.ChargesAdded` · only if `Custody.Lawyer.Hired`*
 
-**Mr. Vail:** The file has grown, I'm sorry to say. A sale has caught up with it. I'd hoped to be the only one adding pages.
+**Mr. Loring:** The file has grown, I'm sorry to say. A sale has caught up with it. I'd hoped to be the only one adding pages.
 
 
 ### Inside_Week
@@ -2026,15 +2026,15 @@ Scenes that start on the same event play one after the other, in this order. **�
 **Doreen:** Don't get ideas, 4B. I'm only here to see how it comes out. ...I brought two sandwiches by mistake.
 
 
-### Court_Walt
+### Court_Norris
 
-*full · face to face · on `Custody.Scene.CourtMorning` · only if `Story.Walt.Orange` · **once***
+*full · face to face · on `Custody.Scene.CourtMorning` · only if `Story.Norris.Orange` · **once***
 
-**Walt:** Is this seat taken? Courtroom two, tickets. I'm early. Don't tell anybody.
+**Norris:** Is this seat taken? Courtroom two, tickets. I'm early. Don't tell anybody.
 
 > *He takes an orange out of his coat. For a player nobody else came for, he's the one who sits down.*
 
-**Walt:** Here. I owe you half.
+**Norris:** Here. I owe you half.
 
 
 ### Court_Mitch
@@ -2064,14 +2064,14 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 *full · face to face · on `Custody.Scene.CourtMorning` · only if `Custody.Lawyer.Hired`*
 
-**Mr. Vail:** Good morning. Breathe out. You look like somebody who reads instructions. That's exactly right.
+**Mr. Loring:** Good morning. Breathe out. You look like somebody who reads instructions. That's exactly right.
 
 
 ### Court_Late
 
 *smallest · face to face · on `Custody.Court.Late`*
 
-**Judge Ostrander:** You're late. I'm not going to ask about the bus. I take that bus.
+**Judge Whitlow:** You're late. I'm not going to ask about the bus. I take that bus.
 
 
 ### Court_Missed
@@ -2128,7 +2128,7 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 *full · face to face · on `Custody.Scene.LastOffer` · only if `Custody.Lawyer.Hired`*
 
-**Mr. Vail:** {GuiltyPercent} percent that it goes against us. I've had worse odds in better suits.
+**Mr. Loring:** {GuiltyPercent} percent that it goes against us. I've had worse odds in better suits.
 
 
 ### Steps_Signed
@@ -2142,7 +2142,7 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 *smallest · face to face · on `Custody.Plead`*
 
-**Judge Ostrander:** Then I'll take you at your word. It's the shortest way to do this. It isn't always the worst.
+**Judge Whitlow:** Then I'll take you at your word. It's the shortest way to do this. It isn't always the worst.
 
 
 ### Verdict_Wait
@@ -2158,16 +2158,16 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 *smallest · face to face · on `Custody.Verdict.Won`*
 
-**Judge Ostrander:** Mr. Sewell, I've read this twice, looking for the page where you prove it.
+**Judge Whitlow:** Mr. Sewell, I've read this twice, looking for the page where you prove it.
 
-**Judge Ostrander:** Not guilty. You can go home. ...You can go now. That's what it means.
+**Judge Whitlow:** Not guilty. You can go home. ...You can go now. That's what it means.
 
 
 ### Verdict_Lost
 
 *smallest · face to face · on `Custody.Verdict.Lost`*
 
-**Judge Ostrander:** I read it twice. I'd hoped the second time would go differently. Guilty.
+**Judge Whitlow:** I read it twice. I'd hoped the second time would go differently. Guilty.
 
 
 ### Sentence_Ladder
@@ -2176,28 +2176,28 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 > *Each step moves the marker and says its own line: YouRead in DT\_SentenceFactors, JudgeLine in DT\_DefenseWork.*
 
-**Judge Ostrander:** I'm going to go up and down this ladder out loud, so you can check my adding.
+**Judge Whitlow:** I'm going to go up and down this ladder out loud, so you can check my adding.
 
 
 ### LastWord_Sorry
 
 *full · face to face · on `Custody.LastWord.Written` · only if `Story.LastWord.Sorry`*
 
-**Judge Ostrander:** I hear that word all day, and I've gotten good at it. That was a real one.
+**Judge Whitlow:** I hear that word all day, and I've gotten good at it. That was a real one.
 
 
 ### LastWord_Plain
 
 *full · face to face · on `Custody.LastWord.Written` · only if `Story.LastWord.Plain`*
 
-**Judge Ostrander:** Good. You've saved us both a story.
+**Judge Whitlow:** Good. You've saved us both a story.
 
 
 ### LastWord_Home
 
 *full · face to face · on `Custody.LastWord.Written` · only if `Story.LastWord.Home`*
 
-**Judge Ostrander:** Yes. So would I. Let's see what we can do for one of us.
+**Judge Whitlow:** Yes. So would I. Let's see what we can do for one of us.
 
 
 ### LastWord_None
@@ -2211,49 +2211,49 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 *smallest · face to face · on `Custody.Sentence.FirstOffender`*
 
-**Judge Ostrander:** There's a program. You do {SentenceDays} days of rules, and if you finish it, this never happened. That's a real thing I'm allowed to say.
+**Judge Whitlow:** There's a program. You do {SentenceDays} days of rules, and if you finish it, this never happened. That's a real thing I'm allowed to say.
 
 
 ### Sentence_TimeServed
 
 *smallest · face to face · on `Custody.Sentence.TimeServed`*
 
-**Judge Ostrander:** You've already done the night, so I'm going to count the night. It goes on your record, and you go home.
+**Judge Whitlow:** You've already done the night, so I'm going to count the night. It goes on your record, and you go home.
 
 
 ### Sentence_Fine
 
 *smallest · face to face · on `Custody.Sentence.Fine`*
 
-**Judge Ostrander:** A fine. {FineAmount}, in parts if you need it. If you're late, somebody will telephone. Pick up.
+**Judge Whitlow:** A fine. {FineAmount}, in parts if you need it. If you're late, somebody will telephone. Pick up.
 
 
 ### Sentence_Probation
 
 *smallest · face to face · on `Custody.Sentence.Probation`*
 
-**Judge Ostrander:** Probation. You go home, and somebody keeps an eye on you. He has ninety other people to keep it on, so do help him.
+**Judge Whitlow:** Probation. You go home, and somebody keeps an eye on you. He has ninety other people to keep it on, so do help him.
 
 
 ### Sentence_CountyWeekend
 
 *smallest · face to face · on `Custody.Sentence.CountyWeekend`*
 
-**Judge Ostrander:** A weekend in county. It's a long weekend. They all are, in there. Then it's done.
+**Judge Whitlow:** A weekend in county. It's a long weekend. They all are, in there. Then it's done.
 
 
 ### Sentence_CountyTen
 
 *smallest · face to face · on `Custody.Sentence.CountyTen`*
 
-**Judge Ostrander:** {SentenceDays} days. I've looked for a smaller number I could defend, and I couldn't find one.
+**Judge Whitlow:** {SentenceDays} days. I've looked for a smaller number I could defend, and I couldn't find one.
 
 
 ### Sentence_CountyThirty
 
 *smallest · face to face · on `Custody.Sentence.CountyThirty`*
 
-**Judge Ostrander:** {SentenceDays} days. It's the most I give for this, and I don't like giving it. Somebody should water your plants. Whatever they are.
+**Judge Whitlow:** {SentenceDays} days. It's the most I give for this, and I don't like giving it. Somebody should water your plants. Whatever they are.
 
 
 ### After_Defender
@@ -2274,7 +2274,7 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 *full · face to face · on `Custody.Court.Over` · only if `Custody.Lawyer.Hired`*
 
-**Mr. Vail:** A pleasure. The bill will be along. It'll be on good paper.
+**Mr. Loring:** A pleasure. The bill will be along. It'll be on good paper.
 
 
 ### After_Pike
@@ -2313,21 +2313,21 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 *smallest · face to face · on `Custody.Served.Probation`*
 
-**Officer Pell:** That's your last one. Sign here, and I'll stop knowing you.
+**Officer Lusk:** That's your last one. Sign here, and I'll stop knowing you.
 
 
 ### Probation_DoneBoat
 
 *full · face to face · on `Custody.Served.Probation` · only if `Story.Boat.Yes` · **once***
 
-**Officer Pell:** Take care of her. Get her out of the water by winter. ...I've never had one, you know. I only read about yours.
+**Officer Lusk:** Take care of her. Get her out of the water by winter. ...I've never had one, you know. I only read about yours.
 
 
 ### Served_Broken
 
 *smallest · face to face · on `Custody.Broken`*
 
-**Judge Ostrander:** We had an arrangement, and I liked it. Now it's a weekend in county.
+**Judge Whitlow:** We had an arrangement, and I liked it. Now it's a weekend in county.
 
 
 ### Fine_Late
@@ -2357,7 +2357,7 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 *smallest · phone call · on `Custody.BondOwed`*
 
-**Lorna:** So it's over, sweetheart, and there's still {BondLater} between us. I'm not worried. I know your number by heart.
+**Maxine:** So it's over, sweetheart, and there's still {BondLater} between us. I'm not worried. I know your number by heart.
 
 
 ### Fine_Paid
@@ -2371,7 +2371,7 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 *smallest · face to face · on `Custody.County.Arrived`*
 
-**Bev:** Bring nothing. We'll keep it for you. Meals are at five, eleven and four, and none of those is a joke.
+**Dot:** Bring nothing. We'll keep it for you. Meals are at five, eleven and four, and none of those is a joke.
 
 
 ### County_Cart
@@ -2456,7 +2456,7 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 *smallest · face to face · on `Custody.Served.County`*
 
-**Bev:** One bag. Check it against the sheet. ...Go on. Get out of here. I mean that nicely.
+**Dot:** One bag. Check it against the sheet. ...Go on. Get out of here. I mean that nicely.
 
 
 ### Home_Pruitt
@@ -2491,7 +2491,7 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 Lines the game picks when it needs one. When a situation has several, it never picks the same one twice running.
 
-### Bev
+### Dot
 
 **Tray_Phone** · full · face to face  
 *The tray, one line for each thing the player was really carrying.*
@@ -2739,7 +2739,7 @@ Lines the game picks when it needs one. When a situation has several, it never p
 - Your phone. They had a warrant for the room. Did anybody have one for the phone? Read it. Take a pencil.
 
 **Ruling_NeighborTip** · smallest · phone call  
-*The rulings: one line for each kind of evidence with an answer. Ms. Abara has one for each weak spot; Mr. Vail uses Ruling\_Cut and Ruling\_Out for all of them.*
+*The rulings: one line for each kind of evidence with an answer. Ms. Abara has one for each weak spot; Mr. Loring uses Ruling\_Cut and Ruling\_Out for all of them.*
 
 - The caller: cut down. Hollis got "a lot of people" to become "some people." You'd be surprised what that's worth.
 
@@ -2820,7 +2820,7 @@ Lines the game picks when it needs one. When a situation has several, it never p
 
 - I haven't forgotten you. You're third on the pile now, and it's a good pile to be third on. - R.A.
 
-### Mr. Vail
+### Mr. Loring
 
 **Explains_NeighborTip** · full · face to face
 
@@ -2907,7 +2907,7 @@ Lines the game picks when it needs one. When a situation has several, it never p
 
 - It all stands, I'm afraid. She read every word and moved nothing. We still have the morning itself.
 
-### Judge Ostrander
+### Judge Whitlow
 
 **Bail_Charges** · smallest · face to face  
 *The bail, added up out loud: one line for each step of the sum on the screen.*
@@ -2993,12 +2993,12 @@ Lines the game picks when it needs one. When a situation has several, it never p
 
 - Yes. I'd have to leave before my shift. I've practiced it already. Is it okay that I practiced it?
 
-### Lorna
+### Maxine
 
 **BondCall** · smallest · phone call  
 *Once a day at a random hour, four rings. During a sale more often than seems fair.*
 
-- It's Lorna. You picked up. That's all I wanted. Go on back to your life.
+- It's Maxine. You picked up. That's all I wanted. Go on back to your life.
 - Night Heron, sweetheart. I just like to hear it ring and then stop.
 - Two rings! You're getting quicker. I'm putting a star next to you.
 - Did I interrupt something? I always interrupt something. It's a gift.
@@ -3018,7 +3018,7 @@ Lines the game picks when it needs one. When a situation has several, it never p
 **MailFrom** · full · paper note  
 *After a call to Night Heron.*
 
-- I can't call you in there, and it's thrown my whole day off. You'd better pick up when you're out, sweetheart. Lorna
+- I can't call you in there, and it's thrown my whole day off. You'd better pick up when you're out, sweetheart. Maxine
 
 ### Deputy Coombs
 

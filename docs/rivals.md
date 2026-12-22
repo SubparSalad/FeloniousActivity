@@ -2,7 +2,7 @@
 
 Who else sells in Corvale, how you compete with them for customers and blocks, what a fight looks like in a game about evidence, and how all of it works with friends. Numbers like #203 are idea numbers in the [design doc](https://claude.ai/artifact/Ptj1GLUosdvbepAJHhhn6y); O numbers are decisions in the economy design.
 
-**Status: design.** Nothing here is built, and stages 1 and 2 build none of it. The demo only teases it, with the index card in [the demo script](story/demo-script.md#rival_note): *THIS BUILDING IS SPOKEN FOR.* The first rival arrives in stage 3, and every part below names its release. The numbers live in the tables in [`Data/Rivals/`](../Data/Rivals/README.md), and `Tools/turf.py` plays twelve weeks beside each crew to check them.
+**Status: the first crew's rules are built and switched off until stage 3.** That is the three stage 3 rows of [the build order](#build-order), as tested C++ with nothing on screen yet ([how it works, in short](../Plugins/FeloniousSim/README.md#how-the-first-rival-crew-works-in-short)). Everything from Update 1 on is design. Stages 1 and 2 use none of it, and the demo only teases it, with the index card in [the demo script](story/demo-script.md#rival_note): *THIS BUILDING IS SPOKEN FOR.* The first rival arrives in stage 3, and every part below names its release. The numbers live in the tables in [`Data/Rivals/`](../Data/Rivals/README.md), and `Tools/turf.py` plays twelve weeks beside each crew to check them.
 
 ## The short version
 
@@ -121,7 +121,7 @@ Rules that keep it fair, the first three checked on every push:
 
 - **No step is skipped,** each needs days on the one before, and the notice costs you nothing.
 - **Every move has a sign the day before.** No sign, no move.
-- **At most one hostile move a week** from a crew, one more with three or four players. Nothing in the first ten minutes after loading.
+- **At most one hostile move a week** from a crew, one more with three or four players. A move that was due when you closed the game waits ten minutes after you load, once.
 - **Nothing happens while you're away.** Solo and co-op stop when nobody plays.
 - **They get used to you.** What a crew puts up with rises by two points a week once they've noticed you, so a standoff ends if both sides let it.
 - **Not every crew goes all the way.** The Pressers and the Carpool stop at the squeeze, always. Learning who means it is part of learning the town.
@@ -188,7 +188,7 @@ Four new kinds of evidence come with this: a rival's tip, a rival's statement, b
 | Your answer | The Pressers, Stage3 | The Pressers, Update1 | The Twofers, Update1 | The Carpool, Update2 |
 | --- | --- | --- | --- | --- |
 | Stay small | $2,829 / 7 | $2,829 / 7 | $2,554 / 9 | $551 / 7 |
-| Keep your side | $7,767 / 18 | $7,767 / 18 | $5,313 / 15 | $2,024 / 15 |
+| Keep your side | $7,772 / 18 | $7,772 / 18 | $5,341 / 15 | $2,028 / 15 |
 | Pay the tax |  | $10,424 / 28 | $6,159 / 27 | $2,882 / 28 |
 | Say no | $11,587 / 28 | $11,930 / 35 | $7,502 / 19 | $3,576 / 32 |
 | Price war |  | $9,583 / 34 | $6,308 / 20 | $2,912 / 32 |
@@ -203,7 +203,7 @@ The same weeks for a careless player, twice as loud, with how often they're raid
 | Your answer | The Pressers, Update1 | The Twofers, Update1 | The Carpool, Update2 |
 | --- | --- | --- | --- |
 | Stay small | $2,829 / 0.0 | $2,554 / 0.0 | $551 / 0.0 |
-| Keep your side | $7,767 / 0.0 | $5,313 / 0.0 | $2,024 / 0.0 |
+| Keep your side | $7,772 / 0.0 | $5,341 / 0.0 | $2,028 / 0.0 |
 | Pay the tax | $2,435 / 1.1 | $1,831 / 0.7 | -$1,434 / 0.9 |
 | Say no | $3,413 / 1.1 | $7,454 / 0.0 | -$110 / 0.8 |
 | Price war | $503 / 1.2 | $5,941 / 0.1 | -$1,755 / 1.0 |
@@ -227,6 +227,8 @@ When each step lands for a player who says no:
 
 At the default 48-minute day a week is about 5.6 hours of play, so the first notice comes about 11 hours into a neighborhood, the first move after 16 to 22, and a robbery after about 34. If a playtest finds that slow, `GrudgePerPointPerDay` is the number to raise.
 
+**The built rules agree.** The tests play the same twelve weeks beside the Pressers with the real model: staying small keeps $2,816, keeping to your side $7,810 and saying no $12,410. The steps land about a week later there, with the notice on day 21, the warning on day 27 and the first move on day 32, because your share is counted over a 14-day window that starts out empty. Go by those days for stage 3.
+
 **What the simulation leaves out:** named regulars, posted crew, respect's bonus to turf, poaching, broken windows, supply squeezes, street tax and shootings. Its police are a simple stand-in for the real case file, good for comparing answers and not for exact strengths. All of it needs a playtest before anyone calls it balanced.
 
 ## With friends
@@ -241,7 +243,7 @@ At the default 48-minute day a week is about 5.6 hours of play, so the first not
 
 ## What the code needs
 
-Everything here is a plain C++ model with no Unreal in it, like the plant and the case file, so it can play 100 days in a test. A `RivalModel` would hold the shares, the crews' books, grudge, respect and the current step.
+Everything here is a plain C++ model with no Unreal in it, like the plant and the case file, so it can play 100 days in a test. For stage 3 that's `RivalModel`, which holds the shares, the crew's books, grudge, respect and the current step, and `RivalStreet`, which joins it to the regulars, the sales and the landlord. It plays one crew. The points about crews' cases, posted people and crew offers come with their releases.
 
 - **It steps once per in-game hour for sales and once a day for decisions** (at 10:00, `DecisionHour`), on the server only. 24 blocks and six crews is a few hundred numbers.
 - **It runs without the player.** Crews sell, get raided and fold whether or not you're near. That also makes a crew the kind of suspect the [solo cop proposal](proposals/solo-cop-career.md) needs: somebody with a business of their own who leaves the same evidence you do.
@@ -266,6 +268,8 @@ One feature at a time, each with a test. Sizes are guesses in build weeks for on
 | Update 2 | The Carpool, posted crew, upkeep, poaching, the shaded map | Holding five blocks feels like a job | 3 |
 | Update 3 | Splinters, rivals in court and inside | A boss goes down and the block is worse for two weeks | 2 |
 | Update 4 | Player crews in the same table, the Bellwether Club, the real-day clock | 32 players for a week, and the top crew has lost a block | 4 |
+
+**The three stage 3 rows have their rules and tests.** A hundred days play in well under a fifth of a second. What's left of each is Unreal: the component, the messages, the notebook page and a playtest for the "Done when". Choices the design left open: a named regular leaves after two bad days in two weeks, never without a warning first. They try you again after two weeks if you've become the more reliable one, and after four whatever they've heard. Going 3 points over the line of a deal for a week breaks it, and what you sold before you signed isn't held against you.
 
 If stage 3 runs late, build only the first row. Customers who choose make the neighborhood feel alive, and the Pressers can stay a name on a card until Update 1.
 

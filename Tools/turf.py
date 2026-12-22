@@ -43,8 +43,6 @@ DAYS = 84
 RUNS = 120
 
 # The player this plays: a delivery dealer who arrives with regulars and grows for eight weeks.
-START_REACH = 0.4         # share of the neighborhood's customers who have heard of you on day 1
-REACH_DAYS = 28           # days until everyone has
 PLAYER_RELIABILITY = 0.95
 ORDINARY, CARELESS = 0.8, 1.6   # Loudness, on the same scale as DT_RivalCrews
 LOUD = [("Ordinary", ORDINARY), ("Sloppy", 1.2), ("Careless", CARELESS), ("Reckless", 2.0)]
@@ -169,7 +167,8 @@ def play(tables, crew_name, rules_name, answer, seed, loudness=ORDINARY, one_det
         reliability = PLAYER_RELIABILITY * (0.9 if story > 0 else 1) * (1 - CAUGHT_INFORMING_LOSS if shunned > 0 else 1)
         wary = crew_case >= num(case_rules, "ReasonableSuspicionAt")     # they hear the same whispers you would
         quiet = num(crew, "Caution") if wary else 0.0
-        reach = min(1.0, START_REACH + (1 - START_REACH) * day / REACH_DAYS) if here else 0.0
+        start_reach = num(rules, "ReachStartPercent") / 100     # who has heard of you on day 1
+        reach = min(1.0, start_reach + (1 - start_reach) * day / num(rules, "ReachDays")) if here else 0.0
         power = num(rules, "PricePower")
         pull = {"others": known["others"],
                 "crew": 0.0 if folded else known["crew"] * (1 - quiet / 2) * (price["crew"] / normal_price) ** -power,
@@ -275,7 +274,7 @@ def play(tables, crew_name, rules_name, answer, seed, loudness=ORDINARY, one_det
                         grudge = max(0.0, grudge + num(tables.deals["PayTheTax"], "GrudgeAtSigning"))
                     else:
                         stand("SaidNoToTerms")
-        if step and grudge < num(tables.steps[tables.step_order[step]], "MinGrudge") - 10:
+        if step and grudge <= max(0.0, num(tables.steps[tables.step_order[step]], "MinGrudge") - num(rules, "StepDownGrudge")):
             step, on_step = step - 1, 0
         if answer == "Keep your side" and step >= 1 and not deal:
             deal, deal_ends = "KeepYourSide", day + int(num(tables.deals["KeepYourSide"], "LastsDays"))
@@ -329,7 +328,7 @@ def play(tables, crew_name, rules_name, answer, seed, loudness=ORDINARY, one_det
                     continue
                 choices.append(name)
             if choices and rng.random() < num(crew, "Boldness") / 2:
-                weights = [3 if crew["SignatureMove"] == name else 1 for name in choices]
+                weights = [num(rules, "SignatureTimes") if crew["SignatureMove"] == name else 1 for name in choices]
                 pending = rng.choices(choices, weights)[0]
                 last_move[pending] = day
                 moves_made.append(day)

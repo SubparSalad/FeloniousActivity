@@ -148,7 +148,7 @@ stage = "1"
 version = 1
 design = ["Plugins/FeloniousSim/Saving.md", "docs/guides/demo-screens/end-of-the-day.md"]
 code = ["Saving"]
-tests = ["SaveTests.cpp", "SaveFaultTests.cpp", "SaveStressTests.cpp", "EconomySaveTests.cpp", "HeatSaveTests.cpp", "ProductSaveTests.cpp", "PlayerSaveTests.cpp", "GearSaveTests.cpp", "BankSaveTests.cpp", "BrickSaveTests.cpp", "PreRollSaveTests.cpp", "CaseSaveTests.cpp", "CrewSaveTests.cpp", "CustodySaveTests.cpp", "RoadSaveTests.cpp", "SaveCoverageTests.cpp", "SaveRangesTests.cpp", "SaveFixtureTests.cpp"]
+tests = ["SaveTests.cpp", "SaveFaultTests.cpp", "SaveStressTests.cpp", "EconomySaveTests.cpp", "HeatSaveTests.cpp", "ProductSaveTests.cpp", "PlayerSaveTests.cpp", "GearSaveTests.cpp", "BankSaveTests.cpp", "BrickSaveTests.cpp", "PreRollSaveTests.cpp", "CaseSaveTests.cpp", "CrewSaveTests.cpp", "CustodySaveTests.cpp", "RoadSaveTests.cpp", "RivalSaveTests.cpp", "SaveCoverageTests.cpp", "SaveRangesTests.cpp", "SaveFixtureTests.cpp"]
 unreal = ["BP_Mattress", "WBP_DaySummary", "WBP_TitleMenu"]
 weeks = "Build weeks 20 and 21"
 guide = "docs/guides/build-weeks/weeks-19-22.md#weeks-20-and-21-end-the-day-summary-sleep-and-save"
@@ -559,7 +559,9 @@ about = "Customers who choose between you and somebody else, and trouble that cl
 stage = "3"
 design = ["docs/rivals.md"]
 numbers = ["Data/Rivals", "Tools/turf.py"]
-coming = ["code"]
+code = ["Rivals"]
+tests = ["RivalModelTests.cpp"]
+coming = ["art"]
 
 [[system]]
 name = "Running the laundromat"
@@ -671,8 +673,9 @@ coming = ["code"]
 name = "The crew"
 about = "Update 2. People who work for you: shifts, wages, loyalty, mistakes, and what they could tell police."
 stage = "after"
-design = ["docs/crew.md"]
+design = ["docs/crew.md", "docs/story/crew-story.md"]
 numbers = ["Data/Crew"]
+content = ["docs/story/crew-script.md"]
 code = ["Crew"]
 tests = ["CrewModelTests.cpp"]
 

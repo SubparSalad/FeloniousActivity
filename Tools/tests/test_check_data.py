@@ -1167,6 +1167,33 @@ class NamesAndSigns(Workshop):
         self.assert_says("Data/World/DT_Places.csv", "Row BankMachine: ", "has no sign in DT_Signs", count=1)
 
 
+class TwoPeopleOneName(Workshop):
+    """Nobody in town shares a name with somebody else by accident."""
+    CAUGHT = "Story/DT_CaughtCast.csv"
+
+    def test_the_first_name_of_a_regular(self):
+        self.set_cell(self.CAUGHT, "CellQuiet", "DisplayName", "Walt")
+        self.assert_says("Row CellQuiet, column DisplayName", "Walt shares a name with Walt Amory", "Give one of them another name", count=1)
+
+    def test_the_surname_of_a_rival(self):
+        self.set_cell(self.CAUGHT, "HiredLawyer", "DisplayName", "Mr. Vail")
+        self.assert_says("Row HiredLawyer, column DisplayName", "Mr. Vail shares a name with Gretchen Vail", count=1)
+
+    def test_somebody_who_is_only_in_the_town_guide(self):
+        (self.root / "docs/world").mkdir()
+        shutil.copy(REPO / "docs/world/town-guide.md", self.root / "docs/world")
+        self.set_cell(self.CAUGHT, "Judge", "DisplayName", "Judge Ostrander")
+        self.assert_says("Row Judge, column DisplayName", "Gil Ostrander (docs/world/town-guide.md)", count=1)
+
+    def test_a_first_name_for_a_later_hire(self):
+        self.set_cell(check_data.CREW_NAMES, "Rosa", "DisplayName", "Kai")
+        self.assert_says("Row Rosa, column DisplayName", "Kai shares a name with Kai", count=1)
+
+    def test_the_same_name_at_another_age_is_somebody_else(self):
+        self.set_cell(self.CAUGHT, "BookingClerk", "DisplayName", "Doreen")
+        self.assert_says("Row BookingClerk, column DisplayName", "Doreen shares a name with Doreen", count=1)
+
+
 class TheRadio(Workshop):
     """What may be on the news, when, and in whose words (docs/audio/radio.md)."""
 
@@ -1700,6 +1727,26 @@ class WhatTheGameRefuses(Workshop):
     def test_pockets_that_come_after_the_road(self):
         self.set_cell("Road/DT_CarryPlaces.csv", "OnYou", "Release", "Update1")
         self.assert_says("Row OnYou, column Release", "Put Stage3", count=1)
+
+    def test_a_rival_in_the_one_room_demo(self):
+        self.set_cell("Core/DT_GameRules.csv", "FullDemo", "RivalRules", "Stage3")
+        self.assert_says("Row FullDemo, column RivalRules", "The first rival crew arrives in stage 3", count=1)
+
+    def test_a_move_that_comes_back_within_the_week(self):
+        self.set_cell("Rivals/DT_RivalMoves.csv", "LeanOnRegular", "CooldownDays", "3")
+        self.assert_says("Row LeanOnRegular, column CooldownDays", "at least 7", count=1)
+
+    def test_a_deal_with_nothing_to_give_up(self):
+        self.set_cell("Rivals/DT_TurfRules.csv", "Stage3", "ToleratedSharePercent", "30")
+        self.assert_says("Row Stage3, column ToleratedSharePercent", "allows 30", count=1)
+
+    def test_a_second_chance_before_the_first(self):
+        self.set_cell("Rivals/DT_TurfRules.csv", "Stage3", "SecondChanceDays", "7")
+        self.assert_says("Row Stage3, column SecondChanceDays", "less than AwayDays (14)", count=1)
+
+    def test_respect_for_nothing_every_day(self):
+        self.set_cell("Rivals/DT_RivalStanding.csv", "KeptADeal", "EveryDays", "0")
+        self.assert_says("Row KeptADeal, column EveryDays", "above 0", count=1)
 
     def test_a_dog_with_a_worse_nose_than_an_officer(self):
         self.set_cell("Road/DT_RoadRules.csv", "Update1", "DogLimitGrams", "50")
