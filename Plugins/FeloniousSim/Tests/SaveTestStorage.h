@@ -14,6 +14,7 @@
 #include <fstream>
 #include <iterator>
 #include <map>
+#include <set>
 #include <string>
 
 namespace SimTest
@@ -49,6 +50,9 @@ namespace SimTest
 		long long CrashBudget = -1; // below 0: never crash
 		bool bCrashed = false;
 		bool bFailAppends = false;   // simulates a full disk for journal writes
+		// Files that are there but can't be read just now, as when a virus scan or a
+		// cloud-sync program has them open, or the disk gives an error.
+		std::set<std::string> Locked;
 
 		bool Exists(const std::string& Name) override
 		{
@@ -57,7 +61,7 @@ namespace SimTest
 
 		bool Read(const std::string& Name, FBytes& Out) override
 		{
-			if (bCrashed)
+			if (bCrashed || Locked.count(Name) == 1)
 			{
 				return false;
 			}
