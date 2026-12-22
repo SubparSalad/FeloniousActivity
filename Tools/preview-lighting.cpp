@@ -1,9 +1,11 @@
-// The light tracer behind Tools/preview-lighting.py, which builds and runs it for you.
+// The light tracer behind Tools/preview-lighting.py and Tools/preview-hallway.py, which build
+// and run it for you.
 //
 // It follows light around the gray-box room the way real light behaves: out of each lamp,
 // the sun and the sky, off the walls a few times, and into the eye. It isn't Unreal's
 // renderer (Lumen), so it shows how bright things are compared with each other, not what the
-// screen will look like exactly. Every surface is matt, and every model is a plain box.
+// screen will look like exactly. Every surface is matt. The room's models are plain boxes, and
+// the hallway's are their real shapes, as "mesh" lines.
 //
 // Reads a scene from standard input (see write_scene in the Python script), writes 32-bit
 // floats to standard output: the picture's pixels (red, green, blue), or one value for each
@@ -49,6 +51,18 @@ struct Box {
     double cosYaw = 1, sinYaw = 0;
     int blocksLight = 1;  // 0 for things with Cast Shadow off
 };
+struct Paint {  // the look of one part of a model
+    Vec color, glow;
+    int blocksLight = 1;
+};
+struct Triangle {
+    Vec corner, sideA, sideB;
+    int paint = 0;
+};
+struct Crate {  // a box around some triangles: either a few of them, or two smaller crates
+    Vec lo, hi;
+    int first = 0, count = 0, second = 0;  // count 0: the smaller crates are the next one and "second"
+};
 struct Bulb {
     Vec at, candela;
     double radius = 0, reach = 1000;
@@ -59,6 +73,9 @@ struct Panel {  // a Rect Light: it shines toward "facing", and "across" and "al
 };
 
 static std::vector<Box> boxes;
+static std::vector<Paint> paints;
+static std::vector<Triangle> triangles;
+static std::vector<Crate> crates;
 static std::vector<Bulb> bulbs;
 static std::vector<Panel> panels;
 static Vec sunFrom, sunLux, skyLow, skyHigh;  // sunFrom points from the room to the sun
@@ -66,8 +83,8 @@ static bool sunUp = false;
 
 struct Hit {
     double t = 1e30;
-    int box = -1;
-    Vec normal;
+    Vec normal, color, glow;
+    bool any() const { return t < 1e29; }
 };
 
 static bool hitBox(const Box& b, Vec o, Vec d, double tMax, double& tHit, Vec& normal) {
@@ -136,22 +153,86 @@ static float distances(const Packed& p, Vec o, Vec d, float* start) {
     return nearest;
 }
 
+// Sorts the triangles into crates inside crates, so a ray only tests the few it passes close to.
+static void pack(int first, int count) {
+    Crate crate{{1e30, 1e30, 1e30}, {-1e30, -1e30, -1e30}, first, count, 0};
+    for (int i = first; i < first + count; ++i) {
+        const Triangle& t = triangles[size_t(i)];
+        for (const Vec& p : {t.corner, t.corner + t.sideA, t.corner + t.sideB}) {
+            crate.lo = {std::min(crate.lo.x, p.x - 0.01), std::min(crate.lo.y, p.y - 0.01), std::min(crate.lo.z, p.z - 0.01)};
+            crate.hi = {std::max(crate.hi.x, p.x + 0.01), std::max(crate.hi.y, p.y + 0.01), std::max(crate.hi.z, p.z + 0.01)};
+        }
+    }
+    const size_t self = crates.size();
+    crates.push_back(crate);
+    if (count <= 4) return;
+    const Vec size = crate.hi - crate.lo;
+    const Vec longest = size.x >= size.y && size.x >= size.z ? Vec{1, 0, 0} : size.y >= size.z ? Vec{0, 1, 0} : Vec{0, 0, 1};
+    const auto middle = [&](const Triangle& t) { return dot(t.corner * 3 + t.sideA + t.sideB, longest); };
+    const auto start = triangles.begin() + first;
+    std::nth_element(start, start + count / 2, start + count, [&](const Triangle& a, const Triangle& b) { return middle(a) < middle(b); });
+    crates[self].count = 0;
+    pack(first, count / 2);
+    crates[self].second = int(crates.size());
+    pack(first + count / 2, count - count / 2);
+}
+
+// The first triangle the ray meets before "nearest", or -1. Moves "nearest" to it. For a shadow, any one will do.
+static int hitTriangle(Vec o, Vec d, double& nearest, bool shadow) {
+    if (crates.empty()) return -1;
+    const Vec way{1 / double(away(d.x)), 1 / double(away(d.y)), 1 / double(away(d.z))};
+    int found = -1, waiting[64], count = 1;
+    waiting[0] = 0;
+    while (count > 0) {
+        const int at = waiting[--count];
+        const Crate& c = crates[size_t(at)];
+        const Vec a = (c.lo - o) * way, b = (c.hi - o) * way;
+        const double in = std::max({std::min(a.x, b.x), std::min(a.y, b.y), std::min(a.z, b.z), 0.0});
+        const double out = std::min({std::max(a.x, b.x), std::max(a.y, b.y), std::max(a.z, b.z), nearest});
+        if (in > out) continue;
+        if (c.count == 0) {
+            waiting[count++] = c.second;
+            waiting[count++] = at + 1;
+            continue;
+        }
+        for (int i = c.first; i < c.first + c.count; ++i) {
+            const Triangle& t = triangles[size_t(i)];
+            if (shadow && !paints[size_t(t.paint)].blocksLight) continue;
+            const Vec p = cross(d, t.sideB);
+            const double det = dot(t.sideA, p);
+            if (std::fabs(det) < 1e-12) continue;
+            const Vec s = o - t.corner, q = cross(s, t.sideA);
+            const double u = dot(s, p) / det, v = dot(d, q) / det, far = dot(t.sideB, q) / det;
+            if (u < 0 || v < 0 || u + v > 1 || far < 1e-4 || far >= nearest) continue;
+            nearest = far;
+            found = i;
+            if (shadow) return found;
+        }
+    }
+    return found;
+}
+
 static Hit trace(Vec o, Vec d) {
     thread_local std::vector<float> start;
     start.resize(boxes.size());
     Hit h;
     const float nearest = distances(all, o, d, start.data());
-    if (nearest > 1e29f) return h;
-    for (size_t i = 0; i < boxes.size(); ++i) {
+    for (size_t i = 0; nearest < 1e29f && i < boxes.size(); ++i) {
         if (start[i] > nearest) continue;
         double t;
         Vec n;
         if (hitBox(boxes[i], o, d, 1e30, t, n)) {
-            h.t = t;
-            h.box = int(i);
-            h.normal = n;
+            h = {t, n, boxes[i].color, boxes[i].glow};
             break;
         }
+    }
+    const int model = hitTriangle(o, d, h.t, false);
+    if (model >= 0) {
+        const Triangle& t = triangles[size_t(model)];
+        const Vec n = unit(cross(t.sideA, t.sideB));
+        h.normal = n * (dot(n, d) > 0 ? -1.0 : 1.0);
+        h.color = paints[size_t(t.paint)].color;
+        h.glow = paints[size_t(t.paint)].glow;
     }
     return h;
 }
@@ -159,7 +240,9 @@ static Hit trace(Vec o, Vec d) {
 static bool blocked(Vec o, Vec d, double distance) {
     thread_local std::vector<float> start;
     start.resize(boxes.size());
-    return distances(solid, o, d, start.data()) < float(distance - 0.02);
+    if (distances(solid, o, d, start.data()) < float(distance - 0.02)) return true;
+    double nearest = distance - 0.02;
+    return hitTriangle(o, d, nearest, true) >= 0;
 }
 
 // Unreal fades a lamp to nothing at its Attenuation Radius.
@@ -229,9 +312,8 @@ static Vec arriving(Vec p, Vec n, Random& rnd) {
     for (int i = 0; i < 4; ++i) {
         const Vec d = bounce(n, rnd);
         const Hit h = trace(p, d);
-        if (h.box < 0) return total + through * sky(d) * Pi;
-        const Box& b = boxes[size_t(h.box)];
-        through = through * b.color;
+        if (!h.any()) return total + through * sky(d) * Pi;
+        through = through * h.color;
         p = p + d * h.t + h.normal * 0.02;
         n = h.normal;
         total = total + through * direct(p, n, rnd);
@@ -241,9 +323,8 @@ static Vec arriving(Vec p, Vec n, Random& rnd) {
 
 static Vec seen(Vec o, Vec d, Random& rnd) {
     const Hit h = trace(o, d);
-    if (h.box < 0) return sky(d);
-    const Box& b = boxes[size_t(h.box)];
-    return b.glow + b.color * arriving(o + d * h.t + h.normal * 0.02, h.normal, rnd) * (1 / Pi);
+    if (!h.any()) return sky(d);
+    return h.glow + h.color * arriving(o + d * h.t + h.normal * 0.02, h.normal, rnd) * (1 / Pi);
 }
 
 static Vec readVec() {
@@ -257,6 +338,7 @@ int main() {
     int width = 0, height = 0, samples = 16;
     Vec eye;
     double yaw = 0, pitch = 0, fov = 90;
+    bool round = false;  // a door viewer: straight lines bend, and the picture is a disk "fov" across
     struct Meter {
         Vec at, normal;
     };
@@ -276,6 +358,17 @@ int main() {
             boxes.push_back(b);
             all.add(b);
             if (b.blocksLight) solid.add(b);
+        } else if (word == "mesh") {
+            Paint p;
+            size_t count;
+            p.color = readVec();
+            p.glow = readVec();
+            std::cin >> p.blocksLight >> count;
+            for (size_t i = 0; i < count; ++i) {
+                const Vec a = readVec(), b = readVec(), c = readVec();
+                triangles.push_back({a, b - a, c - a, int(paints.size())});
+            }
+            paints.push_back(p);
         } else if (word == "bulb") {
             Bulb b;
             b.at = readVec();
@@ -304,7 +397,8 @@ int main() {
             m.at = readVec();
             m.normal = readVec();
             meters.push_back(m);
-        } else if (word == "camera") {
+        } else if (word == "camera" || word == "peephole") {
+            round = word == "peephole";
             eye = readVec();
             std::cin >> yaw >> pitch >> fov >> width >> height;
         } else if (word == "samples") {
@@ -314,6 +408,8 @@ int main() {
             return 1;
         }
     }
+
+    if (!triangles.empty()) pack(0, int(triangles.size()));
 
     const bool picture = width > 0;
     const int rows = picture ? height : int(meters.size()), columns = picture ? width : 1;
@@ -331,9 +427,15 @@ int main() {
                 Vec sum;
                 for (int s = 0; s < samples; ++s) {
                     if (picture) {
-                        const double u = (2 * (column + rnd.next()) / columns - 1) * half;
-                        const double v = (1 - 2 * (row + rnd.next()) / rows) * half * rows / columns;
-                        Vec light = seen(eye, unit(forward + right * u + up * v), rnd);
+                        const double u = 2 * (column + rnd.next()) / columns - 1;
+                        const double v = (1 - 2 * (row + rnd.next()) / rows) * rows / columns;
+                        Vec way = forward + right * (u * half) + up * (v * half);
+                        if (round) {  // the angle from the middle grows evenly toward the rim
+                            const double r = std::sqrt(u * u + v * v), angle = r * fov * Pi / 360;
+                            if (r > 1) continue;
+                            if (r > 1e-9) way = forward * std::cos(angle) + (right * u + up * v) * (std::sin(angle) / r);
+                        }
+                        Vec light = seen(eye, unit(way), rnd);
                         // One stray bright sample would leave a white speck, so cap each one. 60 is still white.
                         const double most = std::max({light.x, light.y, light.z});
                         if (most > 60) light = light * (60 / most);
