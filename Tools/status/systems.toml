@@ -406,6 +406,17 @@ design = ["docs/mechanics/01-bud-by-bud.md", "private:growing"]
 coming = ["numbers", "code"]
 
 [[system]]
+name = "Learning recipes from the room and from people"
+about = "Lift the creaky board and you know how to build a stash. The Plumber shows you the bags that keep the smell in."
+stage = "2"
+version = 2
+design = ["Plugins/FeloniousSim/README.md#how-recipes-are-learned-in-short", "private:crafting"]
+numbers = ["Data/Crafting/DT_RecipeLearning.csv"]
+code = ["Crafting"]
+tests = ["RecipeLearningTests.cpp"]
+content = ["Data/Story/DT_StoryScenes.csv"]
+
+[[system]]
 name = "Gear that breaks and home repairs"
 about = "Scissors get sticky, fans quit and timers stick. Clean it, buy new, fix it with pawn-shop parts, or build your own and hope it holds."
 stage = "3"

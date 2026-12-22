@@ -156,7 +156,7 @@ OWNER_BY_PREFIX = [
     ("Room.Gift.", "Fired by the dialogue; the thing appears in the room"),
     ("Room.", "Room and its objects"),
     ("Gear.", "The gear shop: an order placed, or a piece of gear fitted"),
-    ("Contact.", "Contacts: when somebody can be met, and lessons paid for in the dialogue"),
+    ("Contact.", "Contacts: when somebody can be met, and what they teach in the dialogue"),
     ("Job.", "Fired by the dialogue; the part-time job starts or stays on offer"),
     ("Cash.", "Cash and the jar"),
     ("Power.", "Power and bills"),

@@ -11,6 +11,7 @@ The C++ row structs that Unreal needs to read these files, with a one-line meani
 | [Core/DT_GameRules.csv](Core/DT_GameRules.csv) | Whole-game numbers: day length, starting cash, the starter strain, your price limits and starting price, when order texts and knocks come, how long a customer waits at the door, eviction. One row per preset. | `VersionOne` | `FullDemo` |
 | [Crafting/DT_Recipes.csv](Crafting/DT_Recipes.csv) | What you can make: inputs, output, the station and tool it needs, how long it takes and how much practice it gives. | Trim by hand, Bag it | Floorboard stash (v2), smell-proof bags and cleaning the scissors (v4), noodles, window foil, a fan box and four repairs (v5) |
 | [Crafting/DT_RecipeSteps.csv](Crafting/DT_RecipeSteps.csv) | Each recipe's hands-on steps: the number you aim for, how close counts as perfect, and what happens if you overdo it. | 2 steps | 16 more (v2 to v5) |
+| [Crafting/DT_RecipeLearning.csv](Crafting/DT_RecipeLearning.csv) | How each recipe is learned: known from the start, found in the room, or taught by somebody. | The two recipes, known from the start | The floorboard stash from the creaky board (v2), smell-proof bags from the Plumber (v4), the rest known when they arrive (v4, v5) |
 | [Crafting/DT_CraftItems.csv](Crafting/DT_CraftItems.csv) | Things recipes use and make that aren't gear: buds, baggies, sealed bags, trim. | 4 items | 7 more (v2 to v5) |
 | [Crafting/DT_CraftRules.csv](Crafting/DT_CraftRules.csv) | Handful, pinch and crumb sizes on the scale, and what each skill level does for crafting. One row per preset, named by `DT_GameRules`. | `VersionOne` | `Demo`, `Standard` |
 | [Crafting/DT_StashRules.csv](Crafting/DT_StashRules.csv) | How much room product and cash take up in a hiding spot you built. The spot itself, with its size, its smell cut and how well it hides, is its row in `DT_Equipment`. One row, `Demo`. | not used | `Demo` (v2) |
@@ -107,7 +108,7 @@ The one-room demo is built in six versions ([docs/one-room-demo.md](../docs/one-
 - The game loads the preset's row, then only the rows of other tables whose `Version` is at or below the preset's `DemoVersion`.
 - In any column, 0 means "not used in this preset". For example `VersionOne` has `FrontedDebtUSD` 0, because the shady contact arrives in version 4.
 
-Version one uses 33 rows in all: the `VersionOne` rules, three regulars and how each of them knocks, three bag sizes, the Good grade, Short Notice seeds, rent and ten starter items, plus nine crafting rows (the `VersionOne` crafting rules, four items, and the two recipes with one step each) and the `VersionOne` skill rules, which switch skill growth off. The 15 version-one rows of `DT_Soundscape` come on top and only play sound.
+Version one uses 35 rows in all: the `VersionOne` rules, three regulars and how each of them knocks, three bag sizes, the Good grade, Short Notice seeds, rent and ten starter items, plus eleven crafting rows (the `VersionOne` crafting rules, four items, and the two recipes with one step each and a row that says you know them) and the `VersionOne` skill rules, which switch skill growth off. The 15 version-one rows of `DT_Soundscape` come on top and only play sound.
 
 ## Import a table into Unreal
 
@@ -125,6 +126,7 @@ Do this once per table, after the row structs from [row-structs.md](row-structs.
 | `DT_CraftItems` | `CraftItemRow` |
 | `DT_Recipes` | `RecipeRow` |
 | `DT_RecipeSteps` | `RecipeStepRow` |
+| `DT_RecipeLearning` | `RecipeLearningRow` |
 | `DT_CraftRules` | `CraftRulesRow` |
 | `DT_StashRules` | `StashRulesRow` |
 | `DT_SkillRules` | `SkillRulesRow` |
@@ -238,6 +240,20 @@ Every crafting job is one recipe in `DT_Recipes` with one to four hands-on steps
 - **Version one grows no skill.** `SkillXpScale` is 0 in the `VersionOne` row of `Progression/DT_SkillRules`; skills arrive in version 4, and the data check refuses a preset that switches them on earlier. The crafting model reads the curve from there (the row `DT_GameRules` names in `SkillRules`) and what a level does for crafting from `DT_CraftRules`.
 - **Hiding spots are gear you build (version 2).** A row of `DT_Equipment` whose `Effect` is `Concealment` holds `SizeLiters`, keeps `SmellReductionPercent` of the smell in, and, built perfectly, makes a searcher miss what's inside `EffectAmount` times in 100. A rushed build is found more often. `DT_StashRules` says how much room a bag and $1,000 take up in it: the floorboard stash holds 400 g (about 14 ounces) or about $66,000 in twenties. [How the stash works](../Plugins/FeloniousSim/README.md#how-the-stash-works-in-short) has the rest.
 - **The tests read these tables.** `bash Tools/test-sim.sh` weighs hundreds of bags with the real numbers and checks that a careful player hits an exact quarter in about 15 taps. If you change a grab size or a step's window, run it.
+
+### Learning a recipe
+
+A player can only make what they know, and they learn from the room and from people, never from a menu. `DT_RecipeLearning` has one row for each way to learn a recipe:
+
+| `LearnedFrom` | What teaches it | What to fill in |
+| --- | --- | --- |
+| `Start` | Nothing: they know it from the first day of its version | `Event` and `Teacher` are None |
+| `Room` | Something they find, such as the creaky board | `Event` is the `Room.` event it sends |
+| `Person` | Somebody who shows them | `Teacher` is their `DT_Contacts` row, and `Event` starts with `Contact.` and that name. A line in `DT_StoryScenes` sends it |
+
+- **A new recipe needs a row here,** in the same version, or nobody could ever make it. `python3 Tools/check-data.py` says which one is missing.
+- **People here match `DT_Unlocks`.** Its People route for a recipe names the same teacher in the same version.
+- **What somebody taught you, they know about you.** The game remembers which row taught each recipe.
 
 ### Cleaning the scissors (demo version 4)
 
