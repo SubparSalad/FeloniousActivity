@@ -78,6 +78,7 @@ A week is about 20 hours, as in the demo plan: weekday evenings of about 2 hours
 These come from [CLAUDE.md](../../../CLAUDE.md). Each week's steps already obey them, and they're worth knowing so you can spot a step that doesn't.
 
 - **The server decides.** Money, product, the plant and the clock live on the server, even in solo. Your PC asks ("water this pot"); the server checks and does it. In Blueprints that means the work happens after a **Switch Has Authority** node's **Authority** pin, or in an event that only the server runs, like the `On Used` event from week 2.
+- **Rules in C++, looks in Blueprints.** Claude builds what decides; you build what shows it. Not sure which something is? [Blueprint or C++?](../blueprint-or-cpp.md) has six questions that settle it.
 - **Numbers live in data tables.** If you find yourself typing a tuning number into a Blueprint (a price, a pour speed, a sunset hour), stop and ask Claude where it belongs in `Data/`. The CSV files in `Data/` are the source: edit them there, run `python3 Tools/check-data.py`, then right-click the table in Unreal and **Reimport**.
 - **Slow simulation.** The plant and the money move once per in-game hour or minute, never every frame. Only looks (a clock hand, the sun, a door swinging) move smoothly, and only on each player's own PC.
 - **Gray boxes.** Placeholder models and sounds from `SourceArt/` until the fun check. Don't spend an evening on looks.

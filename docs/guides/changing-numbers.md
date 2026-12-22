@@ -89,7 +89,7 @@ Start with the first problem when there are several. A missing quote or comma ca
 3. Right-click **DT_PackageSizes** and click **Reimport**.
 4. Press **▶ Play** and look for the new price.
 
-If nothing changed, see [When it doesn't work](build-weeks/when-it-doesnt-work.md#data-tables), the row *A change to the CSV does nothing*.
+If nothing changed, see [When it doesn't work](build-weeks/when-it-doesnt-work.md#data-tables), the row *A change to the CSV does nothing*. From build week 1 on, a [test inside Unreal](tests-in-unreal.md) tells you which tables you forgot to reimport.
 
 When you like the number, commit it: [Saving your work](saving-your-work.md).
 

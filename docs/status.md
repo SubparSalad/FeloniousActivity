@@ -52,6 +52,7 @@ Months 0 to 9.
 | [Tuning the first week](balance/week-one.md) | ✅ | ✅ |  |  |  | [Build week 23](guides/build-weeks/weeks-23-26.md#week-23-tuning) |
 | [Playtests and the fun check](playtest/README.md) | ✅ | ✅ | ✅ | ✅ |  | [Build weeks 9, 18 and 24](playtest/README.md) |
 | [Builds you can hand to somebody](builds-and-releases.md) | ✅ | ✅ |  |  |  | [When a tester gets the first build](guides/making-a-build.md) |
+| [Tests inside Unreal](guides/tests-in-unreal.md) | ✅ | ✅ |  |  |  | [Switched on in build week 1](guides/tests-in-unreal.md) |
 
 ### Stage 2: someone is watching
 
@@ -253,12 +254,13 @@ New ideas, by number. One gets built after you keep it.
 
 7. [Your first month](guides/first-month/README.md): Twenty sessions from never having opened Unreal to a watering can you can pick up.
 8. [Build weeks: hooking the game up in Unreal](guides/build-weeks/README.md): The 26 weeks after that.
-9. [Unreal words](guides/unreal-words.md): Look a word up when a page uses one you don't know.
-10. [Content rules](content-rules.md): The ten rules everything has to pass.
+9. [Blueprint or C++?](guides/blueprint-or-cpp.md): Which of Unreal's two ways to use for a new thing, and who makes what.
+10. [Unreal words](guides/unreal-words.md): Look a word up when a page uses one you don't know.
+11. [Content rules](content-rules.md): The ten rules everything has to pass.
 
 **Where it goes later**
 
-11. [Roadmap](roadmap.md): The whole order, stage by stage.
-12. [After the arrest](after-the-arrest.md): What happens when you get caught.
-13. [Corvale: the town past the one-room demo](world/README.md): The town past the front door, with maps.
-14. [The invented product line](products.md): The invented products, the strangest page here.
+12. [Roadmap](roadmap.md): The whole order, stage by stage.
+13. [After the arrest](after-the-arrest.md): What happens when you get caught.
+14. [Corvale: the town past the one-room demo](world/README.md): The town past the front door, with maps.
+15. [The invented product line](products.md): The invented products, the strangest page here.

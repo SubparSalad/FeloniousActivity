@@ -319,6 +319,7 @@ title = "How it gets made"
 pages = [
   { page = "docs/guides/first-month/README.md", why = "Twenty sessions from never having opened Unreal to a watering can you can pick up." },
   { page = "docs/guides/build-weeks/README.md", why = "The 26 weeks after that." },
+  { page = "docs/guides/blueprint-or-cpp.md", why = "Which of Unreal's two ways to use for a new thing, and who makes what." },
   { page = "docs/guides/unreal-words.md", why = "Look a word up when a page uses one you don't know." },
   { page = "docs/content-rules.md", why = "The ten rules everything has to pass." },
 ]
