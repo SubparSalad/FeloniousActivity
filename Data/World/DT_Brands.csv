@@ -1,0 +1,60 @@
+Name,Release,DisplayName,Kind,Sells,Slogan,Place,CheckedOn,Notes
+Glowcrate,Stage1,Glowcrate,Product,Grow lamps,More light than you asked for.,None,2026-12-22,A gear brand in DT_Equipment.
+Sunpeddler,Stage1,Sunpeddler,Product,Bigger grow lamps,"The sun, for less.",None,2026-12-22,A gear brand in DT_Equipment.
+Backlot,Stage1,Backlot,Product,"Tents, foil and pots",For the garden you haven't got.,None,2026-12-22,A gear brand in DT_Equipment.
+Hushvent,Stage1,Hushvent,Product,Fans and filters,You won't hear a thing. Nor will they.,None,2026-12-22,A gear brand in DT_Equipment.
+Tarewell,Stage1,Tarewell,Product,Scales,"Every gram, whether you like it or not.",None,2026-12-22,A gear brand in DT_Equipment.
+Gaugely,Stage1,Gaugely,Product,Meters and test kits,It's probably the water.,None,2026-12-22,A gear brand in DT_Equipment.
+Packrat,Stage1,Packrat,Product,Bags and jars,Keep it. You never know.,None,2026-12-22,A gear brand in DT_Equipment. Pack rat is an everyday word and a real moving company uses it too: rename it before a store page shows it large.
+Brothwick,Stage3,Brothwick,Product,Cup noodles,It counts.,None,2026-12-22,"Cup Noodles, three minutes. What Ash cooks on the hot plate from demo version 5."
+ClinkerCoffee,Stage3,Clinker Coffee,Product,Instant coffee,"Hard, black and local.",None,2026-12-22,A clinker is a brick burnt in the kiln. The brickworks sold it in the canteen first.
+Fizzwright,Stage3,Fizzwright,Product,Soda,Sweetened by experts.,None,2026-12-22,
+SaltRegardless,Stage3,Salt Regardless,Product,Potato chips,You've been told.,None,2026-12-22,
+Unslept,Stage3,Unslept,Product,Energy drink,Tomorrow's problem.,None,2026-12-22,
+Kilnwater,Stage4,Kilnwater,Product,Lager,Brewed near water.,None,2026-12-22,On tap at the Late Shift and the Cannery. Adults only.
+NeverHappened,Stage3,Never Happened,Product,Stain remover,What stain?,None,2026-12-22,On the soap shelf at Bright Side Laundry.
+FreshAlibi,Stage3,Fresh Alibi,Product,Air fresheners,Smells like nobody was here.,None,2026-12-22,A joke on a shelf. It doesn't lower the smell in the room: only gear in DT_Equipment does.
+Hushfoot,Stage4,Hushfoot,Product,Carpet and underlay,Sorry about upstairs.,None,2026-12-22,
+FlatlyFurnished,Stage4,Flatly Furnished,Product,Furniture in a box,One piece left over is normal.,None,2026-12-22,
+Nowish,Stage1,Nowish,Service,Delivery,It's on its way.,None,2026-12-22,The delivery app of the story (DT_Characters DeliveryApp).
+PowerAndLight,Stage1,Corvale Power and Light,Service,Electricity,"Holding up well, considering.",None,2026-12-22,The power company in DT_Bills and on the news.
+Transit,Stage2,Corvale Transit,Service,The number nine bus,Eleven minutes.,None,2026-12-22,Buses run from Update 1. The stop on Tallow Street is there from stage 2.
+BarelyMobile,Stage4,Barely Mobile,Service,Phone network,One bar is still a bar.,None,2026-12-22,
+LikelyInsurance,Stage3,Likely Insurance,Service,Insurance,You'll probably be fine.,None,2026-12-22,
+SomebodyHome,Update2,Somebody Home,Service,House alarms,Even when nobody is.,None,2026-12-22,The sticker in every Pellmoor window. Half of them are only the sticker.
+GreenerThanTheirs,Update2,Greener Than Theirs,Service,Lawn care,They've noticed.,None,2026-12-22,
+TepidHeating,Stage4,Tepid Heating and Cooling,Service,Boilers and air conditioning,Neither one nor the other.,None,2026-12-22,"Looks after the boiler at the Towers, which goes out in DT_FrontWeeks BoilerOut."
+NightHeron,Stage2,Night Heron Bail Bonds,Service,Bail,We never sleep.,None,2026-12-22,On the jail's wall in the custody scenes. The shop front on Courthouse Square comes with Update 3.
+CorvaleRadio,Stage3,Corvale Radio,News,"News, weather and one good record, 109.1","The news, and then the weather.",None,2026-12-22,"Odile Penn's station. 109.1 is above where real FM stations stop, so it can never be somebody's."
+CorvaleLouder,Stage3,Corvale Louder,News,"The same news, 109.5",The same news. We mean it.,None,2026-12-22,"Buck Tarrant's station: the room next door, the same script and the same kettle."
+CorvaleCorrection,Stage2,The Corvale Correction,News,The weekly paper,Every Thursday. Corrected the next.,None,2026-12-22,"The paper Doreen reads in her robe, and where the hearing in DT_ProductListing is announced."
+SunupGrocery,Stage2,Sunup Grocery,Shop,"Food, batteries and change for a twenty",Open before you are.,CornerStore,2026-12-22,
+BrightSide,Stage3,Bright Side Laundry,Shop,Washing and drying,Everything comes out.,Laundromat,2026-12-22,
+PottersRow,Stage3,Potter's Row Garden Supply,Shop,"Lamps, pots and seeds",Everything's a tomato to us.,GardenStore,2026-12-22,"Denise's joke, from the demo story."
+MarshAndDaughter,Stage3,Marsh & Daughter Dry Cleaning,Shop,Dry cleaning,We never lose a ticket.,DryCleaner,2026-12-22,The Pressers' shop. The slogan is also a warning.
+CorvaleMutual,Stage3,Corvale Mutual,Bank,A cash machine and a night deposit slot,We're in this together.,BankMachine,2026-12-22,
+LateShift,Stage4,The Late Shift,Shop,Beer until two,Come as you clocked out.,Bar,2026-12-22,Adults only.
+CorvaleHardware,Stage1,Corvale Hardware,Shop,"Wood, wire and locks",Everything but the reason.,HardwareStore,2026-12-22,Also a gear brand in DT_Equipment. You can go inside from Update 1.
+Halfshaft,Update1,Halfshaft Motors,Shop,Repairs,It'll get you home.,MechanicGarage,2026-12-22,
+LongHaul,Update1,The Long Haul,Shop,Breakfast at any hour,You're not lost. This is it.,TruckStop,2026-12-22,
+Cannery,Update1,The Cannery,Shop,"Two for one, every night",Two for one. Don't ask about the one.,CanneryBar,2026-12-22,The Twofers' bar. Adults only.
+PellmoorHomes,Update2,Pellmoor Homes,Shop,Houses and mortgages,A garage that shuts.,RealtorOffice,2026-12-22,
+WishYouWere,Update2,Wish You Were Travel,Shop,Trips nobody has ever taken,Somewhere warm.,TravelAgency,2026-12-22,The launderer's paper business.
+Bellwether,Update4,The Bellwether Social Club,Shop,Bingo on Thursdays,Members know who they are.,SocialHall,2026-12-22,
+LowClearance,Stage4,Low Clearance Tacos,Shop,Breakfast under the viaduct,Mind your head.,None,2026-12-22,The truck Kai eats at. It parks where the bridge says 11 feet.
+TillFriday,Stage3,Till Friday,Shop,Small loans,We'll talk on Friday.,None,2026-12-22,"Market side. An ordinary legal shop, and the reason Lenny counts his change."
+TwiceOwned,Stage3,Twice Owned,Shop,Pawn shop,Yours until it isn't.,None,2026-12-22,The pawn shop that sells Parts_Box (DT_Equipment SoldBy PawnShop).
+NearlyEven,Stage4,Nearly Even,Shop,Barber,"Both sides, more or less.",None,2026-12-22,
+PizzaEventually,Stage4,Pizza Eventually,Shop,Pizza,"Thirty minutes, or later than that.",None,2026-12-22,
+SomewhereElse,Update1,Somewhere Else Storage,Shop,Lock-ups by the week,It's not here. It's there.,None,2026-12-22,Runs the lock-ups at the Sheds (DT_Properties).
+LooseEnds,Update1,Loose Ends Rope and Tackle,Shop,"Rope, still",A hundred years of the same joke.,None,2026-12-22,The last rope maker on Ropewalk Road.
+HonestHaddock,Update1,The Honest Haddock,Shop,Fried fish,It was swimming this week.,None,2026-12-22,
+MovingOn,Update1,The Moving On Motel,Shop,Rooms by the night,Stay as long as you like. Nobody does.,None,2026-12-22,
+MattressQuestion,Stage4,The Mattress Question,Shop,Mattresses,Closing down since before you were tired.,None,2026-12-22,On the radio before you can drive to it. The closing-down sale is in its eleventh year.
+TenGoodReasons,Update2,Ten Good Reasons,Shop,Nails,"Book one hand, get the other.",None,2026-12-22,"The nail salon in the empty shop on Calder Street, if the player buys it."
+MaybeMonday,Update2,Maybe Monday,Shop,Gym,The hard part is the door.,None,2026-12-22,
+Adjournment,Update3,The Adjournment,Shop,Coffee and long faces,Back in fifteen minutes.,None,2026-12-22,
+GoodBehavior,Update3,Good Behavior Suits,Shop,"Suits, to buy or for the day",Look like you didn't.,None,2026-12-22,
+ClubPerhaps,Update4,Club Perhaps,Shop,Dancing,You might.,None,2026-12-22,Adults only.
+PickleAndRegret,Update4,Pickle & Regret,Shop,A stall of jars,One of them is free.,None,2026-12-22,
+HarrowFeed,Later,Harrow Feed & Nearly Everything,Shop,"Feed, fuel and gossip","If we don't have it, we've heard of it.",None,2026-12-22,

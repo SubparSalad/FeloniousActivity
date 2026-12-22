@@ -1,0 +1,103 @@
+Name,Release,ComesDown,Block,Place,Brand,Kind,Text,SmallText,Where,Notes
+Halcyon_Name,Stage2,Never,Kilnside_Halcyon,None,None,Painted,THE HALCYON,1924,"Over the front door, in tile",One of seven buildings with the same name. The post is always wrong.
+Halcyon_Lobby,Stage2,Never,Kilnside_Halcyon,None,None,Notice,THE STAIRS ARE NOT A PLACE TO STAND.,MGMT,By the mailboxes,Mr. Pruitt writes in capitals.
+Halcyon_Buzzer,Stage2,Never,Kilnside_Halcyon,None,None,Notice,BUZZER BROKEN. SHOUT.,Somebody has added: no,Taped over the buzzer,
+Halcyon_Yard,Stage2,Never,Kilnside_Halcyon,None,None,Notice,NO BALL GAMES. NO LAUNDRY. NO GOOSE.,MGMT,On the wall of the shared yard,The last two words are newer.
+Halcyon_BandPoster,Stage2,Never,Kilnside_Halcyon,None,None,Poster,THE LATE FEES,"Live, if the van starts",On the lamp post,
+Brick_Grocery,Stage2,Never,Kilnside_Brickyard,CornerStore,SunupGrocery,ShopSign,SUNUP GROCERY,Open before you are,"Over the window, yellow on green",
+Brick_Change,Stage2,Never,Kilnside_Brickyard,CornerStore,SunupGrocery,Window,CHANGE GIVEN. FEE APPLIES.,Please don't ask why,"By the till, facing out",The fee for breaking twenties.
+Brick_GroceryAds,Stage2,Never,Kilnside_Brickyard,CornerStore,None,Window,ROOM TO LET. QUIET PERSON. NO QUESTIONS.,Every tab has been torn off,Card in the window,
+Brick_Works,Stage2,Never,Kilnside_Brickyard,None,None,Painted,CORVALE BRICK & TILE,Every wall in the city,"The old kiln wall, forty feet long and nearly gone",The Halcyon was built to house the people who worked here.
+Brick_Keep,Stage2,Never,Kilnside_Brickyard,None,None,Notice,DANGER. CLAY PIT. DEEPER THAN IT LOOKS.,Corvale County,On the yard fence,
+Brick_BusStop,Stage2,Never,Kilnside_Brickyard,BusStop_Tallow,Transit,Notice,9,Every 20 minutes. Somebody has added: ha,The bus stop pole,
+Brick_Bench,Stage2,Never,Kilnside_Brickyard,BusStop_Tallow,NightHeron,Poster,WE NEVER SLEEP,"Night Heron Bail Bonds, 555-0133",The back of the bus stop bench,The shop opens in Update 3. The bench has always been there.
+Brick_Boards,Stage2,Never,Kilnside_Brickyard,None,None,Notice,KEEP OUT. FLOOR MISSING.,Corvale County,The boarded-up house,The stash house of Update 2. The sign comes down if you buy it.
+Terrace_Hall,Stage3,Never,Calder_Terrace,Church,None,Notice,ST. BRANNOC'S HALL,All welcome. Wipe your feet.,Board beside the door,
+Terrace_Choir,Stage3,Never,Calder_Terrace,Church,None,Poster,TENORS WANTED. DESPERATELY.,Tuesdays at seven. Ask for Harold.,On the hall's board,Harold Bing sings here and washes at the laundromat.
+Terrace_Parking,Stage3,Never,Calder_Terrace,None,None,Notice,WE KNOW WHOSE CAR THIS IS.,,"Hand-painted, in a front window",People here know which car belongs to whom.
+Terrace_Allotments,Update1,Never,Calder_Terrace,Allotments,None,Notice,VIADUCT ALLOTMENTS,Plot 9 is not a tip,On the gate under the arches,
+Viaduct_Line,Stage3,Never,None,Viaduct,None,Notice,CITY OF CORVALE,And on the other side: LEAVING CORVALE. MIND THE BUMP.,On the arch over Tallow Street,The city line. The police change here.
+Viaduct_Height,Stage3,Never,None,Viaduct,None,Notice,LOW BRIDGE 11 FT,Eleven trucks so far,On the arch over Tallow Street,
+Viaduct_Tacos,Stage4,Never,Calder_Towers,None,LowClearance,ShopSign,LOW CLEARANCE TACOS,Mind your head,The truck under the arch,
+Green_Park,Stage4,Never,Calder_Green,Park,None,Notice,CALDER GREEN,17 rules. Please read all of them.,By the gate,The block that teaches you where not to stand.
+Green_School,Stage4,Never,Calder_Green,School,None,Notice,CALDER STREET SCHOOL,All visitors to the office,On the fence,No children are ever shown (content rule 5).
+Green_Station,Stage4,Never,Calder_Green,PoliceStation,None,ShopSign,CORVALE CITY POLICE,Calder Station,"Over the steps, with a blue lamp",
+Green_StationNote,Stage4,Never,Calder_Green,PoliceStation,None,Notice,LOST PROPERTY: ONE GOOSE,Collected,The station's board,
+Laundry_Sign,Stage3,Never,Calder_Laundry,Laundromat,BrightSide,ShopSign,BRIGHT SIDE LAUNDRY,"7 to 9, every day","Over the corner, in neon. The B flickers",If the B goes out it says RIGHT SIDE.
+Laundry_Window,Stage3,Never,Calder_Laundry,Laundromat,BrightSide,Window,NOT RESPONSIBLE FOR SOCKS,Management,Inside the glass,
+Laundry_Flats,Stage3,Never,Calder_Laundry,None,None,Notice,NO COOKING SMELLS AFTER NINE,The people upstairs,The door to the flats,
+Laundry_Wall,Stage3,Never,Calder_Laundry,None,ClinkerCoffee,Painted,CLINKER COFFEE,"Hard, black and local","The gable end, three floors high",
+Market_Garden,Stage3,Never,Calder_Market,GardenStore,PottersRow,ShopSign,POTTER'S ROW GARDEN SUPPLY,Everything's a tomato to us,Over a green front,
+Market_GardenJob,Stage3,Never,Calder_Market,GardenStore,PottersRow,Window,HELP WANTED. MUST LIKE TOMATOES.,Ask for Denise,Card in the door,The part-time job from the demo story.
+Market_Pressers,Stage3,Never,Calder_Market,DryCleaner,MarshAndDaughter,ShopSign,MARSH & DAUGHTER,"Dry cleaning. Same day, if we know you.","Gold on black, the cleanest window on the street",
+Market_PressersCard,Stage3,Never,Calder_Market,DryCleaner,MarshAndDaughter,Window,ALL TICKETS ARE KEPT,,"Block capitals, behind the glass",The same hand as the index card in the demo.
+Market_Bank,Stage3,Never,Calder_Market,BankMachine,CorvaleMutual,ShopSign,CORVALE MUTUAL,Smile. You're on record.,Over the cash machine,
+Market_Pawn,Stage3,Never,Calder_Market,None,TwiceOwned,ShopSign,TWICE OWNED,Pawn shop,Three brass balls and a bicycle,
+Market_Loans,Stage3,Never,Calder_Market,None,TillFriday,ShopSign,TILL FRIDAY,Small loans. We'll talk on Friday.,"Between the pawn shop and the bus stop, which is no accident",
+Market_LetParole,Stage3,Update3,Calder_Market,None,None,Window,MOVING TO BETTER PREMISES,It doesn't say where,The empty shop that becomes the parole office,
+Market_LetTravel,Stage3,Update2,Calder_Market,None,None,Window,CLOSED FOR LUNCH,The date is four years ago,The empty shop that becomes the travel agency,
+Market_LetSalon,Stage3,Update2,Calder_Market,None,None,Window,TO LET,Would suit anything,The empty shop on Calder Street,
+Market_Salon,Update2,Never,Calder_Market,None,TenGoodReasons,ShopSign,TEN GOOD REASONS,Nails,The empty shop on Calder Street,Only if the player buys it. Until then TO LET stays up.
+Market_Travel,Update2,Never,Calder_Market,TravelAgency,WishYouWere,ShopSign,WISH YOU WERE TRAVEL,Somewhere warm,Over a window with one sun-bleached palm tree,
+Market_TravelDoor,Update2,Never,Calder_Market,TravelAgency,WishYouWere,Notice,BACK IN 5 MINUTES,Laminated,On the door,
+Market_Parole,Update3,Never,Calder_Market,ParoleOffice,None,ShopSign,PAROLE AND PROBATION,Sign in. Sit facing the door.,Vinyl letters on frosted glass,
+Market_Visit,Stage3,Never,Calder_Market,BusStop_Calder,None,Poster,VISIT CALDER. IT'S RIGHT THERE.,,The bus shelter,From the demo's posters.
+Towers_Name,Stage4,Never,Calder_Towers,None,None,Notice,CALDER TOWERS,There are two. This is the other one.,The board by the car park,
+Towers_Boiler,Stage4,Never,Calder_Towers,None,TepidHeating,Notice,HOT WATER: SOON,Tepid Heating and Cooling,In both lobbies,The week DT_FrontWeeks BoilerOut comes from.
+Towers_Caretaker,Stage4,Never,Calder_Towers,None,None,Notice,I CAN SEE THE BINS FROM MY WINDOW.,"R. Cobb, Caretaker",On the bins,"Ruthanne Cobb, a regular at the laundromat."
+Towers_Barber,Stage4,Never,Calder_Towers,None,NearlyEven,ShopSign,NEARLY EVEN,"Both sides, more or less",A unit under the stilts,
+Yard_Bar,Stage4,Never,Calder_Yard,Bar,LateShift,ShopSign,THE LATE SHIFT,4 till 2,"Red neon, reflected in the wet street",
+Yard_BarDoor,Stage4,Never,Calder_Yard,Bar,LateShift,Notice,THE JUKEBOX IS NOT BROKEN. IT'S RESTING.,Wren,On the door,
+Yard_Hardware,Stage4,Never,Calder_Yard,HardwareStore,CorvaleHardware,ShopSign,CORVALE HARDWARE,Everything but the reason,Painted boards,
+Yard_Lot,Stage4,Never,Calder_Yard,None,None,Notice,CARS SOLD AS SEEN. LOOK HARDER.,,On the fence of the lot,
+Yard_Pizza,Stage4,Never,Calder_Yard,None,PizzaEventually,ShopSign,PIZZA EVENTUALLY,Collection is quicker,A hatch beside the bar,
+Rows_Rope,Update1,Never,Ropewalk_Rows,None,None,Painted,MERROW ROPE WORKS,A mile without a knot,The long wall on Hemp Street,
+Rows_Fish,Update1,Never,Ropewalk_Rows,None,HonestHaddock,ShopSign,THE HONEST HADDOCK,It was swimming this week,The corner of Hemp Street,
+Rows_Door,Update1,Never,Ropewalk_Rows,None,None,Notice,NO COLD CALLERS. NO WARM ONES EITHER.,,A front door in the middle of the row,
+Cannery_Bar,Update1,Never,Ropewalk_Cannery,CanneryBar,Cannery,ShopSign,THE CANNERY,"2 FOR 1. EVERY NIGHT. YES, TONIGHT.",Six feet high and lit from below,The Twofers' bar. Adults only.
+Cannery_Old,Update1,Never,Ropewalk_Cannery,None,None,Painted,MERROW SARDINES,Packed like you'd expect,"Under the windows, where the flats are now",
+Docks_Slip,Update1,Never,Ropewalk_Docks,CustomsShed,None,Painted,SLIP 9,CUSTOMS is painted out underneath,The shed's end wall,
+Docks_Gate,Update1,Never,Ropewalk_Docks,None,None,Notice,PORT OF CORVALE. NO ENTRY WITHOUT A REASON.,"CCTV in operation. Theirs, not ours.",The dock gate,
+Sheds_Mechanic,Update1,Never,Ropewalk_Sheds,MechanicGarage,Halfshaft,ShopSign,HALFSHAFT MOTORS,It'll get you home,"A car door, bolted to the wall and painted",
+Sheds_Storage,Update1,Never,Ropewalk_Sheds,None,SomewhereElse,ShopSign,SOMEWHERE ELSE STORAGE,"Lock-ups by the week. P. Locke, and yes, he's heard it.",The gate of the lock-ups,
+Sheds_Rope,Update1,Never,Ropewalk_Sheds,None,LooseEnds,ShopSign,LOOSE ENDS,Rope and tackle,Over a half door,
+Truck_Diner,Update1,Never,Ropewalk_Truckstop,TruckStop,LongHaul,ShopSign,THE LONG HAUL,You're not lost. This is it.,On a pole you can read from the bridge,
+Truck_Booth,Update1,Never,Ropewalk_Truckstop,TruckStop,LongHaul,Notice,CORNER BOOTH RESERVED,It has never said who for,"On the table, in a menu holder",The Connect's table.
+Truck_Motel,Update1,Never,Ropewalk_Truckstop,None,MovingOn,ShopSign,THE MOVING ON MOTEL,VACANCIES. ALWAYS.,"Neon, behind the pumps",
+Bridge_Name,Update1,Never,None,MerrowBridge,None,Notice,MERROW BRIDGE,"If you can read this in the river, call someone",On both ends,
+Shops_Realtor,Update2,Never,Pellmoor_Shops,RealtorOffice,PellmoorHomes,ShopSign,PELLMOOR HOMES,A garage that shuts,The first unit,
+Shops_Office2,Update2,Never,Pellmoor_Shops,AccountantOffice,None,ShopSign,OFFICE 2,Up the outside stairs. By appointment. By which we mean ours.,A small plate at the foot of the stairs,
+Shops_Mattress,Update2,Never,Pellmoor_Shops,None,MattressQuestion,ShopSign,THE MATTRESS QUESTION,CLOSING DOWN. 11TH YEAR.,The widest unit in the strip,
+Shops_Gym,Update2,Never,Pellmoor_Shops,None,MaybeMonday,ShopSign,MAYBE MONDAY,The hard part is the door,The last unit,
+Shops_CarWash,Update2,Never,Pellmoor_Shops,None,None,ShopSign,QUARRY ROAD CAR WASH,Cash is fine. Cash is lovely.,Over the tunnel,A front you can buy in Update 2 (DT_Properties).
+Shops_CarLot,Update2,Never,Pellmoor_Shops,None,None,ShopSign,QUARRY ROAD MOTORS,One careful owner. Eventually.,Bunting and a pole,A front you can buy in Update 2 (DT_Properties).
+Drive_Hall,Update2,Never,Pellmoor_Drive,ResidentsHall,None,ShopSign,PELLMOOR RESIDENTS' ASSOCIATION,Your concerns are our concerns. All of them.,"A lawn sign, lit",
+Drive_Welcome,Update2,Never,Pellmoor_Drive,None,None,Notice,WELCOME TO PELLMOOR,We've made a note of the time,Where the Drive leaves Quarry Road,
+Drive_Alarm,Update2,Never,Pellmoor_Drive,None,SomebodyHome,Window,SOMEBODY HOME,Even when nobody is,A sticker in every front window,
+Drive_Lawn,Update2,Never,Pellmoor_Drive,None,GreenerThanTheirs,Notice,LAWN BY GREENER THAN THEIRS,They've noticed,"On a stake, facing the neighbors",
+Court_Dead,Update2,Never,Pellmoor_Court,None,None,Notice,DEAD END,Turning noted,At the mouth of the court,
+Court_Four,Update2,Never,Pellmoor_Court,None,None,Notice,THIS IS NOT YOUR DRIVEWAY.,"W. Thurlby, no. 4",On a gatepost,
+Hill_Care,Update2,Never,Pellmoor_Hill,CareHome,None,ShopSign,PELLBANK CARE HOME,Visitors welcome. Please sign the book.,Cut into a low stone wall,Where Mom's shifts are.
+Hill_Gate,Update2,Never,Pellmoor_Hill,None,None,Notice,PRIVATE ROAD,So private that this is the only sign,At the foot of the Hill,
+Court_House,Update3,Never,Exchange_Courthouse,Courthouse,None,Painted,CORVALE COUNTY COURTHOUSE,"JUSTICE, cut in stone. There's a net under the J.",Over the columns,
+Court_Jail,Update3,Never,Exchange_Courthouse,CountyJail,None,ShopSign,CORVALE COUNTY JAIL,Release desk around the side,Steel letters,
+Court_Law,Update3,Never,Exchange_Courthouse,LawyerOffice,None,ShopSign,LAW OFFICES,"Upstairs. Above the bail bonds, in every sense.",A brass plate by the street door,
+Court_Bonds,Update3,Never,Exchange_Courthouse,None,NightHeron,ShopSign,NIGHT HERON BAIL BONDS,We never sleep,"Blue neon, on all day",
+Court_Cafe,Update3,Never,Exchange_Courthouse,None,Adjournment,ShopSign,THE ADJOURNMENT,Back in fifteen minutes,Across from the steps,
+Court_Suits,Update3,Never,Exchange_Courthouse,None,GoodBehavior,ShopSign,GOOD BEHAVIOR SUITS,Opens an hour before court,Next to the café,
+Arcade_Club,Update4,Never,Exchange_Arcade,SocialHall,Bellwether,ShopSign,THE BELLWETHER SOCIAL CLUB,Members only. Bingo on Thursdays.,A small brass plate and a big plain door,
+Arcade_Perhaps,Update4,Never,Exchange_Arcade,None,ClubPerhaps,ShopSign,CLUB PERHAPS,You might,"Pink neon, one letter always out",
+Arcade_Rule,Update4,Never,Exchange_Arcade,None,None,Notice,NO RUNNING. NO SHOUTING. NO CREDIT.,"The Arcade, 1911",In the tiles over the entrance,
+MarketHall_Name,Update4,Never,Exchange_Market,None,None,Painted,MARKET HALL,Weights and measures checked on Fridays,Iron letters under the clock,
+MarketHall_Pickle,Update4,Never,Exchange_Market,None,PickleAndRegret,ShopSign,PICKLE & REGRET,One of them is free,Over a stall of jars,
+MarketHall_Casino,Later,Never,Exchange_Market,Casino,None,ShopSign,THE MARQUEE,Doors at noon,"The old theater's front, with every bulb lit",Game money only (content rule 4).
+Heights_One,Update4,Never,Exchange_Heights,None,None,ShopSign,THE HEIGHTS,Tower One. Lift Two.,Over the lobby,
+Heights_Lift,Update4,Never,Exchange_Heights,None,None,Notice,LIFT TWO IS LIFT ONE TODAY,"N. Castellan, front desk",Between the lifts,
+Civic_Hall,Update4,Never,Exchange_Civic,CityHall,None,Painted,CORVALE CITY HALL,Please take a number. Please keep it.,Over the doors,
+Civic_Hospital,Update4,Never,Exchange_Civic,Hospital,None,ShopSign,CORVALE GENERAL,"Emergency, left. Everything else, sit down.",Lit red and white,
+Civic_Police,Update5,Never,Exchange_Civic,PoliceHeadquarters,None,ShopSign,CORVALE CITY POLICE,Headquarters. Visitors to the front. Everyone to the front.,Over the plaza doors,
+Cross_Store,Later,Never,Harrow_Crossroads,None,HarrowFeed,ShopSign,HARROW FEED,& Nearly Everything,A long porch and a gas pump,
+Cross_Grange,Later,Never,Harrow_Crossroads,None,None,Notice,GRANGE HALL,Motion carried,"On the hall's board, with no date and no motion",
+Farms_Gate,Later,Never,Harrow_Farms,None,None,Notice,PLEASE SHUT THE GATE,The gate is gone,The end of the farm road,
+Farms_Field,Later,Never,Harrow_Farms,Airstrip,None,Notice,PRIVATE FIELD. NOT AN AIRPORT.,,By the wind sock,
+Harrow_Line,Later,Never,None,CountyLine,None,Notice,LEAVING CORVALE COUNTY,The laws ahead may differ,On County Road 9,

@@ -3127,7 +3127,11 @@ struct FELONIOUSACTIVITY_API FSoundscapeRow : public FTableRowBase
 
 ## World rows: not yet
 
-`DT_Districts`, `DT_Blocks`, `DT_Places`, `DT_Properties` and `DT_TravelModes` start with stage 2, so they have no Unreal row structs yet and version one doesn't import them. Until then every column is explained in [`World/README.md`](World/README.md), and `Tools/check-data.py` holds their types and limits. The structs get written when stage 2's first block is built.
+`DT_Districts`, `DT_Blocks`, `DT_Places`, `DT_Properties`, `DT_TravelModes`, `DT_Brands` and `DT_Signs` start with stage 2, so they have no Unreal row structs yet and version one doesn't import them. Until then every column is explained in [`World/README.md`](World/README.md), and `Tools/check-data.py` holds their types and limits. The structs get written when stage 2's first block is built.
+
+## Radio rows: not yet
+
+`DT_RadioItems` and `DT_RadioLines` belong to demo version 5's radio, so they have no Unreal row structs yet and version one doesn't import them. Until then every column is explained in [`Radio/README.md`](Radio/README.md), and `Tools/check-data.py` holds their types and limits. The demo's radio lines are in `DT_Barks`, which already has its struct.
 
 ## Money rows: not yet
 

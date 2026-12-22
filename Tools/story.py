@@ -6,11 +6,12 @@ tables. This script reads them through the one schema for every table
 (TABLES in Tools/check-data.py), checks the rules only dialogue has, and writes:
 
   docs/story/demo-script.md   the whole script, readable on a phone
+  docs/story/radio-script.md  the radio, both stations side by side (Tools/radio.py writes the words)
   Data/Story/DT_StoryTags.csv  every event name the dialogue uses, as Gameplay Tags
 
 Usage (works in fish and bash):
-  python3 Tools/story.py build   check, then rewrite the two files above
-  python3 Tools/story.py check   check only; also fails if the two files are out of date
+  python3 Tools/story.py build   check, then rewrite the three files above
+  python3 Tools/story.py check   check only; also fails if one of them is out of date
 
 It uses only Python's standard library. GitHub runs "check" on every push.
 """
@@ -27,6 +28,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 check_data = importlib.import_module("check-data")
+import radio  # noqa: E402  (it needs the path above)
 
 ROOT = Path(__file__).resolve().parent.parent
 CHARACTERS = "Story/DT_Characters.csv"
@@ -63,7 +65,8 @@ GRADES = "Economy/DT_GradePrices.csv"
 EQUIPMENT = "Growing/DT_Equipment.csv"
 SKILLS = "Progression/DT_Skills.csv"
 GROW_PROBLEMS = "Growing/DT_GrowProblems.csv"  # pests, mold and feeding mistakes
-READS = (CHARACTERS, SCENES, BARKS, TOKENS, CUSTOMERS, HEAT_EVENTS, HEAT_LEVELS, TRUST_EVENTS, SEEDS, GRADES, EQUIPMENT, SKILLS, GROW_PROBLEMS)
+READS = (CHARACTERS, SCENES, BARKS, TOKENS, CUSTOMERS, HEAT_EVENTS, HEAT_LEVELS, TRUST_EVENTS, SEEDS, GRADES, EQUIPMENT, SKILLS, GROW_PROBLEMS,
+         *(table for table in radio.READS if table != "Story/DT_StoryTags.csv"))  # this script writes that one
 # Said for each problem a plant can have: who, the start of the situation, the channel and what it's for.
 PROBLEM_LINES = [
     ("Player", "Trouble_", "Thought", "what Ash sees the first time"),
@@ -78,7 +81,6 @@ GIFT = "Room.Gift."
 # A second version of an Inspect line, for once the room is the player's own (Room.Feels.Home).
 HOME = "_Home"
 # The two radio stations read the same stories, so every one has a line for both (docs/audio/README.md).
-NEWSREADERS = ("NewsCalm", "NewsAngry")
 # Version 5 is done when a tester calls the room this unprompted, so no line may say it first.
 NEVER_SAID = re.compile(r"\bmy (own )?place\b", re.IGNORECASE)
 SCREEN_TEXT = "UI/DT_ScreenText.csv"
@@ -110,6 +112,7 @@ MEMORY_TOKENS = {
 CREDIT_EVENTS = {"GaveCredit", "RefusedCredit"}  # only for regulars who ask for credit
 TAGS = ROOT / "Data" / "Story" / "DT_StoryTags.csv"
 SCRIPT = ROOT / "docs" / "story" / "demo-script.md"
+RADIO_SCRIPT = ROOT / "docs" / "story" / "radio-script.md"
 
 # How the script names each channel. The channels themselves are STORY_CHANNELS in Tools/check-data.py.
 CHANNELS = {
@@ -337,7 +340,7 @@ def check_grower(barks) -> None:
 
 
 def check_room(scenes, barks) -> None:
-    """Version 5: what people leave in the room can be looked at, and both radio stations have every story."""
+    """Version 5: what people leave in the room can be looked at. The radio's rules are check_radio() in check-data.py."""
     situations = {(row["Speaker"], row["Situation"]) for row in barks}
     looks = {row["Situation"] for row in barks if row["Speaker"] == "Player" and row["Channel"] == "Inspect"}
     for row in scenes:
@@ -349,10 +352,6 @@ def check_room(scenes, barks) -> None:
         situation = row["Situation"]
         if situation.startswith("Inspect_") and situation.endswith(HOME) and (row["Speaker"], situation[:-len(HOME)]) not in situations:
             problem(row["_where"], f"needs a plain {situation[:-len(HOME)]} line too, for before the room is the player's own")
-        if row["Speaker"] in NEWSREADERS:
-            other = next(name for name in NEWSREADERS if name != row["Speaker"])
-            if (other, situation) not in situations:
-                problem(row["_where"], f"needs the same story from {other}: both stations read the same news")
     for row in [*scenes, *barks]:
         if NEVER_SAID.search(row["Line"]) or any(NEVER_SAID.search(row.get(label, "")) for label, _ in CHOICES):
             problem(row["_where"], "says \"my place\". Version five's test is whether a player says that unprompted, so the game never does")
@@ -666,9 +665,11 @@ def main() -> int:
     characters, scenes, barks, tokens = load()
     if not problems:
         check(characters, scenes, barks, tokens)
+        check_data.check_radio_lines(lambda table: check_data.tables_read[table].rows)
 
     if not problems:
-        built = {TAGS: tags_csv(scenes), SCRIPT: script_md(characters, scenes, barks, tokens)}
+        built = {TAGS: tags_csv(scenes), SCRIPT: script_md(characters, scenes, barks, tokens),
+                 RADIO_SCRIPT: radio.script_md()}
         for path, text in built.items():
             if mode == "build":
                 path.parent.mkdir(parents=True, exist_ok=True)
@@ -684,7 +685,7 @@ def main() -> int:
         return 1
     lines = len(scenes) + len(barks)
     print(f"  ✓ Dialogue OK: {len({r['Scene'] for r in scenes})} scenes, {lines} lines, {len(characters)} characters."
-          + (" Rebuilt the script and the tag table." if mode == "build" else ""))
+          + (" Rebuilt both scripts and the tag table." if mode == "build" else ""))
     return 0
 
 

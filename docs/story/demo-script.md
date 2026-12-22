@@ -10,8 +10,8 @@ Every line of dialogue in the one-room demo. **v1** to **v6** say which version 
 | v2 | 84 | 80 |
 | v3 | 190 | 495 |
 | v4 | 108 | 185 |
-| v5 | 142 | 150 |
-| v6 | 61 | 0 |
+| v5 | 142 | 218 |
+| v6 | 61 | 36 |
 
 ## Cast
 
@@ -5429,6 +5429,214 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 - Power is back on in most of Kilnside. The company blames a squirrel. The squirrel couldn't be reached.
 
+**News_Friendly** · on the radio · v5
+
+- A survey finds Kilnside is the friendliest neighborhood in the county. People drop in. They don't stay long.
+
+**News_NightOwls** · on the radio · v5
+
+- Kilnside residents are staying up later. A sleep expert advises against it. She was reached at one in the morning.
+
+**News_Stairs** · on the radio · v5
+
+- A Tallow Street landlord says his stairs are wearing out early. He has asked people to use them less.
+
+**News_NewFaces** · on the radio · v5
+
+- The county says new people are discovering Kilnside. It's looking into why.
+
+**News_Smell** · on the radio · v5
+
+- Residents of a Tallow Street building reported a smell on the stairs. The gas company came. It isn't gas.
+
+**News_Glow** · on the radio · v5
+
+- Callers asked about a glow over Tallow Street at night. The weather service says it isn't weather.
+
+**News_Hum** · on the radio · v5
+
+- The county sent someone to look into a hum in Kilnside. The inspector agreed that it was a hum.
+
+**News_Meters** · on the radio · v5
+
+- Corvale Power and Light reports record demand in Kilnside. It has thanked its customers and raised its prices.
+
+**News_Bins** · on the radio · v5
+
+- Collectors have named the best-smelling bin in Kilnside. The building it belongs to hasn't come forward.
+
+**News_Drivers** · on the radio · v5
+
+- Delivery drivers reported four hundred unusual things at the door last month. Most of them were dogs.
+
+**News_Landlords** · on the radio · v5
+
+- The landlords' association held its yearly dinner. The main topic was smells. The second was the fish.
+
+**News_Plumbers** · on the radio · v5
+
+- The plumbers' guild has voted against a code of silence. Members said they'd rather not say why.
+
+**News_Bang** · on the radio · v5
+
+- A Kilnside man has finished putting up a shelf. Neighbors on three floors have congratulated him.
+
+**News_Noodles** · on the radio · v5
+
+- The fire department reminds residents that noodles need water. It didn't say what had brought this on.
+
+**News_Foil** · on the radio · v5
+
+- Drivers on Tallow Street report a blinding light at about noon. The county believes it's a window.
+
+**News_Unwell** · on the radio · v5
+
+- Corvale General says more people than usual came in feeling unwell. Most couldn't say what they'd had.
+
+**News_LookIn** · on the radio · v5
+
+- The retired bus workers' club meets on Thursday. It asks you to look in on anyone you haven't seen lately.
+
+**News_Inspector** · on the radio · v5
+
+- The county is inspecting more buildings in Kilnside. The inspector was described, by everyone, as thorough.
+
+**News_Passed** · on the radio · v5
+
+- A Kilnside apartment passed its county inspection this week. The inspector called it boring, twice.
+
+**News_Patrol** · on the radio · v5
+
+- The sheriff's office has doubled patrols in Kilnside. It's one car, going round twice.
+
+**News_Doors** · on the radio · v5
+
+- Sheriff's deputies knocked on doors in Kilnside this week. Some people weren't in, quite loudly.
+
+**News_QuietWeek** · on the radio · v5
+
+- The sheriff's tip line has had its quietest week of the year. A deputy checked that it was plugged in.
+
+**News_FakeBills** · on the radio · v5
+
+- The bank says counterfeit twenties are going around. It says you can tell them apart by looking.
+
+**News_Prices** · on the radio · v5
+
+- Prices went up again this week. Nobody knows who decided this. Everyone agrees it was somebody else.
+
+**News_Job** · on the radio · v5
+
+- Unemployment in Kilnside has fallen by one. The county is taking the credit.
+
+**News_Tomato** · on the radio · v5
+
+- First prize at the Kilnside garden show went to a tomato. The runner-up was also a tomato.
+
+**News_Pipes** · on the radio · v5
+
+- Heavy rain fell inside a Kilnside building yesterday. The weather service says that one isn't theirs.
+
+**News_Scales** · on the radio · v5
+
+- Sales of kitchen scales are up in Kilnside. A shopkeeper says people just want to be sure.
+
+**News_GoodMood** · on the radio · v5
+
+- Kilnside residents were in a good mood this week. Economists have been sent for.
+
+**Ident_Name** · on the radio · v5
+
+- This is Corvale Radio, one hundred nine point one. The news, and then the weather.
+
+**Ident_Dial** · on the radio · v5
+
+- This is Corvale Radio. If you'd prefer this with shouting, turn the dial slightly to the right.
+
+**Ident_Nobody** · on the radio · v5
+
+- You're listening to Corvale Radio. Nobody is making you.
+
+**Song_AfterRain** · on the radio · v5
+
+- That's all the news until six. This is Calder Street, After Rain. The label has worn off the rest.
+
+**Song_ThirdShift** · on the radio · v5
+
+- If you're still up, this is Third Shift. If you're working, thank you. If you aren't, good luck.
+
+**News_Pothole** · on the radio · v6
+
+- The pothole on Kiln Street is ten years old today. The county sent a card.
+
+**News_Statue** · on the radio · v6
+
+- Calder's missing statue has been found. It was behind the other statue.
+
+**News_BusOnTime** · on the radio · v6
+
+- The number nine bus arrived on time this morning. Nobody was there.
+
+**News_GooseMoved** · on the radio · v6
+
+- The goose has left its lane of the viaduct. It's now in the other lane.
+
+**News_Brickworks** · on the radio · v6
+
+- The brickworks won't be reopening. It closed forty years ago, and the county has finished its review.
+
+**News_Library** · on the radio · v6
+
+- A library book has come back thirty-one years late. The reader said the ending wasn't worth it.
+
+**News_RobotFridays** · on the radio · v6
+
+- The warehouse robot has asked for Fridays off. The company is considering it. The staff asked first.
+
+**News_Viaduct** · on the radio · v6
+
+- The viaduct has been measured again. It's still there, and it's still the city line.
+
+**Ad_Sunup** · on the radio · v6
+
+- Sunup Grocery, on Tallow Street. Bread, batteries, and change for a twenty, for a small fee. The fee is the polite part.
+
+**Ad_Brothwick** · on the radio · v6
+
+- Brothwick Cup Noodles. Three minutes, hot water, and you've had dinner. Brothwick. It counts.
+
+**Ad_Hardware** · on the radio · v6
+
+- Corvale Hardware. Everything but the reason. If you have to ask what it's for, so will we.
+
+**Ad_Nowish** · on the radio · v6
+
+- Nowish. It's on its way. It has been since Tuesday.
+
+**Ad_FreshAlibi** · on the radio · v6
+
+- Fresh Alibi air fresheners. Now in Linen, Meadow, and Nobody Was Here.
+
+**Ad_Mattress** · on the radio · v6
+
+- The Mattress Question, on Quarry Road. Our closing-down sale is in its eleventh year. Everything must go. Nothing has.
+
+**Ad_TillFriday** · on the radio · v6
+
+- Till Friday. Borrow a hundred today. On Friday, we'll talk.
+
+**Ad_BarelyMobile** · on the radio · v6
+
+- Barely Mobile. Coverage across most of Kilnside, if you stand by the window.
+
+**Ad_Pizza** · on the radio · v6
+
+- Pizza Eventually. Thirty minutes, or later than that.
+
+**Ad_SaySomething** · on the radio · v6
+
+- A message from the Corvale County Sheriff's Office. If you see something, say something. If it's parking, say something else.
+
 ### Buck Tarrant
 
 **News_Open** · on the radio · v5
@@ -5482,6 +5690,214 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **News_Outage** · on the radio · v5
 
 - The lights are back on, and who are they blaming? A SQUIRREL. It's always the little guy!
+
+**News_Friendly** · on the radio · v5
+
+- Kilnside is the friendliest neighborhood in the county! Everybody visits everybody! I've had the kettle on since NOVEMBER!
+
+**News_NightOwls** · on the radio · v5
+
+- Who is knocking on doors at MIDNIGHT? Somebody is! I know, because I was up! I'm ALWAYS up!
+
+**News_Stairs** · on the radio · v5
+
+- A landlord wants people to walk on his stairs LESS. They're stairs! What do we do instead, CLIMB?
+
+**News_NewFaces** · on the radio · v5
+
+- NEW people in Kilnside! On purpose! Nineteen years I've been here, and nobody's shown me what the appeal IS!
+
+**News_Smell** · on the radio · v5
+
+- There's a smell on Tallow Street, and the gas company says it isn't THEIRS! So whose IS it?
+
+**News_Glow** · on the radio · v5
+
+- There's a GLOW over Tallow Street, and the weather service says it isn't weather! What do we PAY them for?
+
+**News_Hum** · on the radio · v5
+
+- There's a hum in Kilnside, all night! The county sent a man to listen. He says he quite LIKED it!
+
+**News_Meters** · on the radio · v5
+
+- The power company had a record month, and how do they say thank you? They put the price UP!
+
+**News_Bins** · on the radio · v5
+
+- There's an award for the best-smelling BIN! Nineteen years I've done this job, and I've won NOTHING!
+
+**News_Drivers** · on the radio · v5
+
+- Delivery drivers get nine SECONDS at your door, and they're writing REPORTS? Write down where my package went!
+
+**News_Landlords** · on the radio · v5
+
+- The landlords held a DINNER to talk about smells! You know who paid for it? Go and smell your RENT!
+
+**News_Plumbers** · on the radio · v5
+
+- The plumbers VOTED on keeping their mouths shut about what they see! It was close! It was TOO close!
+
+**News_Bang** · on the radio · v5
+
+- Somebody in Kilnside is BANGING. One bang! Then nothing! I can't sleep until I hear the OTHER one!
+
+**News_Noodles** · on the radio · v5
+
+- The fire department is telling grown adults to put WATER in their noodles! We're not going to MAKE it!
+
+**News_Foil** · on the radio · v5
+
+- Somebody on Tallow Street has wrapped their window like a BAKED POTATO! I had to pull over!
+
+**News_Unwell** · on the radio · v5
+
+- People are getting SICK, the hospital asks what they had, and everybody says soup. Who's MAKING this soup?
+
+**News_LookIn** · on the radio · v5
+
+- The bus workers' club wants you to look in on people. No jokes. Go and knock. I'll wait.
+
+**News_Inspector** · on the radio · v5
+
+- The county's coming to look at your building! They'll write down everything that's wrong! Bring them more PAPER!
+
+**News_Passed** · on the radio · v5
+
+- An apartment in Kilnside PASSED an inspection! Frame it! Best news I've read since they HIRED me!
+
+**News_Patrol** · on the radio · v5
+
+- Twice the patrols in Kilnside! It's one car, going round TWICE! I waved! It didn't wave BACK!
+
+**News_Doors** · on the radio · v5
+
+- Deputies are knocking on doors in Kilnside! One of them knocked on MINE! He wanted an AUTOGRAPH!
+
+**News_QuietWeek** · on the radio · v5
+
+- NOBODY called the tip line! A whole week! You people used to CARE what your neighbors were doing!
+
+**News_FakeBills** · on the radio · v5
+
+- Fake twenties are going around! I checked my wallet. I don't have ANY twenties! I'm SAFE!
+
+**News_Prices** · on the radio · v5
+
+- Everything's gone UP! I asked why! They said everything's gone up! That's not a reason, that's an ECHO!
+
+**News_Job** · on the radio · v5
+
+- ONE person got a job, and the county threw a party! They let the ROBOT cut the cake!
+
+**News_Tomato** · on the radio · v5
+
+- The tomato won! Of COURSE the tomato won! There were eleven entries, and they were ALL tomatoes!
+
+**News_Pipes** · on the radio · v5
+
+- It's raining INSIDE a building in Kilnside! And you know what the landlord sent? A BUCKET!
+
+**News_Scales** · on the radio · v5
+
+- Everybody's buying a kitchen SCALE! Nobody trusts anybody! I weighed my sandwich! It was LIGHT!
+
+**News_GoodMood** · on the radio · v5
+
+- People in Kilnside are HAPPY! Smiling! In the street! I don't like it, and nobody will tell me WHY!
+
+**Ident_Name** · on the radio · v5
+
+- This is Corvale LOUDER! One hundred nine point five! The same news, but we MEAN it!
+
+**Ident_Dial** · on the radio · v5
+
+- Corvale Louder! If you want the news read to you like a bedtime story, go LEFT!
+
+**Ident_Nobody** · on the radio · v5
+
+- You're listening to Corvale Louder! GOOD! Somebody has to!
+
+**Song_RentIsDue** · on the radio · v5
+
+- That's it! I've run out of news! Here's Rent Is Due! It IS, by the way! Check the CALENDAR!
+
+**Song_OneRecord** · on the radio · v5
+
+- It's two in the morning, and I've got ONE record! Here it is AGAIN!
+
+**News_Pothole** · on the radio · v6
+
+- The pothole's ten years OLD! They had a cake! They put the cake IN the pothole!
+
+**News_Statue** · on the radio · v6
+
+- They found the statue! It was behind the OTHER statue! We paid a man three WEEKS to look for it!
+
+**News_BusOnTime** · on the radio · v6
+
+- The number nine was on TIME! Everybody missed it! Nobody told us it could DO that!
+
+**News_GooseMoved** · on the radio · v6
+
+- Good news! The goose MOVED! It moved to the other LANE!
+
+**News_Brickworks** · on the radio · v6
+
+- The county took a YEAR to decide not to reopen the brickworks! There's a TREE growing out of it!
+
+**News_Library** · on the radio · v6
+
+- A library book came back thirty-one years late! The fine's bigger than my CAR! He didn't even LIKE it!
+
+**News_RobotFridays** · on the radio · v6
+
+- The ROBOT wants Fridays off! And they'll GIVE it to him! I asked in March!
+
+**News_Viaduct** · on the radio · v6
+
+- They MEASURED the viaduct! It hasn't moved! It's a viaduct! What were they HOPING for?
+
+**Ad_Sunup** · on the radio · v6
+
+- Sunup Grocery! They'll change your twenty for a FEE! It's robbery, and it's the NICEST robbery in town!
+
+**Ad_Brothwick** · on the radio · v6
+
+- Brothwick Cup Noodles! Is it dinner? It's HOT! It's in a cup! It COUNTS!
+
+**Ad_Hardware** · on the radio · v6
+
+- Corvale Hardware! They'll ask what you're building! You tell them a SHELF! It's ALWAYS a shelf!
+
+**Ad_Nowish** · on the radio · v6
+
+- Nowish! It'll be there NOWISH! They put it in the NAME! You can't even complain!
+
+**Ad_FreshAlibi** · on the radio · v6
+
+- Fresh Alibi! It smells like NOBODY was here! What does nobody smell like? LINEN!
+
+**Ad_Mattress** · on the radio · v6
+
+- The Mattress Question is closing DOWN! Eleven years! I've bought three mattresses out of PITY! Shut the door, then!
+
+**Ad_TillFriday** · on the radio · v6
+
+- Till Friday! They lend you a hundred today, and on FRIDAY they want it back, and it's brought its FRIENDS!
+
+**Ad_BarelyMobile** · on the radio · v6
+
+- Barely Mobile! Coverage EVERYWHERE! Everywhere you're not STANDING!
+
+**Ad_Pizza** · on the radio · v6
+
+- Pizza Eventually! I ordered at LUNCH! It's dark out! And you know what? It was GOOD!
+
+**Ad_SaySomething** · on the radio · v6
+
+- The sheriff says if you see something, SAY something! I say something every DAY! They changed their number!
 
 ### Ash
 
