@@ -203,7 +203,7 @@ const CONTROLS = [
 
 export function createPause(game) {
   const root = make('screen pause');
-  wire(root, { resume: () => game.close(), settings: () => game.open('settings'), playtest: () => game.open('playtest'), quit: () => game.quit() });
+  wire(root, { resume: () => game.back(), settings: () => game.open('settings'), playtest: () => game.open('playtest'), quit: () => game.quit() });
   function draw({ view, core }) {
     if (view.phase !== 'awake') return;
     setHtml(root, `<div class="screen-body"><h1>Paused</h1><p class="dim">${core.dayText(view.clock.minute)} · ${core.clockText(view.clock.minute)}</p>
@@ -274,10 +274,11 @@ export function createPlaytest(game) {
         <div class="run-buttons"><button class="btn primary" data-act="walk">Step through it</button><button class="btn" data-act="log">Copy the log</button></div></div>
       <h3>All runs together</h3><p class="dim small">Everything here is made on this device from the logs of your runs. It stays here unless you copy it out.</p>
       <pre class="report small" data-at="report">Working it out…</pre></div>
-    <div class="screen-foot"><button class="btn" data-act="save">Copy the save</button><button class="btn" data-act="copy">Copy the report</button></div><div class="walk-host" data-at="walk"></div>`);
+    <div class="screen-foot"><button class="btn" data-act="save" data-at="save">Copy the save</button><button class="btn" data-act="copy" data-at="copy">Copy the report</button></div><div class="walk-host" data-at="walk"></div>`);
   const at = (name) => root.querySelector(`[data-at="${name}"]`);
   let ui = null;
   let runs = []; // newest first
+  let report = '';
   const chosen = () => runs.find((run) => run.id === at('run').value);
   function runName({ started, realMinutes, numbers }) {
     const when = new Date(started).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
@@ -305,7 +306,7 @@ export function createPlaytest(game) {
     back: () => game.back(),
     walk,
     log: (button) => copyText(ui.core.exportLog(chosen().id), button, at('report')),
-    copy: (button) => copyText(at('report').textContent, button, at('report')),
+    copy: (button) => copyText(report, button, at('report')),
     save: (button) => copyText(ui.core.exportSave(), button, at('report')),
   });
   return {
@@ -317,9 +318,14 @@ export function createPlaytest(game) {
       stopWalking();
       runs = ui.core.logs().filter((run) => run.text).reverse();
       at('run').replaceChildren(...runs.map((run) => new Option(runName(run), run.id)));
+      report = '';
+      at('save').disabled = !ui.core.exportSave();
+      at('copy').disabled = true; // until there is something to copy
       at('report').textContent = 'Working it out…';
       try {
-        at('report').textContent = (await ui.core.report(ui.core.logs().map((l) => l.id))) || 'Nothing to report yet.';
+        report = await ui.core.report(ui.core.logs().map((l) => l.id));
+        at('report').textContent = report || 'Nothing to report yet.';
+        at('copy').disabled = !report;
       } catch (error) {
         at('report').textContent = 'The report could not be made.';
       }
