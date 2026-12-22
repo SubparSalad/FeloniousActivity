@@ -124,6 +124,9 @@ CASE_CREW_SIGNALS = ["SeenWithYou", "CrewArrested", "CrewTalked", "CrewTipped"]
 # What getting caught means (CaseSim::ECaught, after None). Each is a column of
 # DT_CaughtCarryover, so the carryover code can pick its column by name.
 CASE_CAUGHT = ["Warning", "Raid", "Bail", "Jail", "Prison"]
+# How gear wears out and quits (Plugins/FeloniousSim/Source/FeloniousSim/Public/Gear/GearModel.h).
+GEAR_WEARS_BY = ["Days", "Uses"]
+GEAR_FAILS = ["None", "Stops", "Sticks"]
 CRAFT_FAMILIES = ["Product", "Build", "Repair", "Kitchen", "Lab"]
 CRAFT_SKILLS = ["None", "PostHarvest", "Engineering", "Chemistry"]
 # Controls a crafting step can score. Weight is a measurement; the rest are performed.
@@ -415,7 +418,7 @@ TABLES = {
         "Category": ("enum", ["Space", "Light", "Airflow", "Container", "GrowMedium", "Watering",
                               "Tool", "Meter", "Packaging", "Storage", "Security", "Room"]),
         "Kind": ("enum", ["Starter", "Consumable", "Tool", "Upgrade", "Built"]),
-        "SoldBy": ("enum", ["None", "Online", "Plumber"]),
+        "SoldBy": ("enum", ["None", "Online", "Plumber", "PawnShop"]),
         "PriceUSD": MONEY,
         "AvailableFromDay": ("int", 1, 365),
         "PowerWatts": ("num", 0, 10000),
@@ -429,6 +432,19 @@ TABLES = {
         "Uses": ("int", 0, 10000),
         "Effect": ("enum", EFFECTS),
         "EffectAmount": ("num", 0, 10000),
+        "Notes": MAY_BE_BLANK,
+    },
+    "Growing/DT_GearWear.csv": {
+        "Version": VERSION,
+        "WearsBy": ("enum", GEAR_WEARS_BY),
+        "Fails": ("enum", GEAR_FAILS),
+        "Life": ("num", 0.1, 10000),
+        "LifeVariation": ("num", 0, 0.9),
+        "WornShare": SHARE,
+        "SignsFrom": SHARE,
+        "RepairsTo": SHARE,
+        "SignsLine": ("text",),
+        "FailedLine": MAY_BE_BLANK,
         "Notes": MAY_BE_BLANK,
     },
     "Heat/DT_HeatEvents.csv": {
@@ -3118,6 +3134,58 @@ def check_crafting(equipment, items, recipes, steps):
             problem(f"{spot}, ByproductAmount", "is 0, but Byproduct is set. Put how many, or None in Byproduct.")
 
 
+def check_gear(equipment, wear, items, recipes):
+    """Gear that wears out, and the home repairs for it: cheaper than new, and sooner to fail."""
+    if not equipment or wear is None:
+        return
+    for name, row in wear.items():
+        spot = f"Data/Growing/DT_GearWear.csv, row {name}"
+        if name not in equipment:
+            problem(spot, f"isn't a row of DT_Equipment, and a wear row has its gear's name. {pick(name, equipment)}")
+            continue
+        sold = num(equipment[name], "Version")
+        if num(row, "Version") < sold:
+            problem(f"{spot}, Version", f"is {row['Version']}, but {name} only arrives in version {sold:g}. Put that, or a later one.")
+        if row["Fails"] == "None":
+            if num(row, "WornShare") == 1:
+                problem(f"{spot}, WornShare", "is 1 on gear that never quits, so wearing out would change nothing. Put a number below 1.")
+            continue
+        variation = num(row, "LifeVariation")
+        most = (1 - variation) / (1 + variation)
+        if num(row, "RepairsTo") >= most:
+            problem(f"{spot}, RepairsTo", f"is {row['RepairsTo']}, so a lucky home repair could outlast an unlucky new one. With a LifeVariation "
+                                          f"of {row['LifeVariation']} it has to stay below {most:.3g}.")
+        if not num(row, "SignsFrom"):
+            problem(f"{spot}, SignsFrom", "is 0, so it would quit without a sign. Put the condition its signs start at, such as 0.25.")
+        if not row["FailedLine"]:
+            problem(f"{spot}, FailedLine", "is empty, and this gear can quit. Put what the player reads when they look at it then.")
+
+    for name, row in (recipes or {}).items():
+        gear = row.get("Output")
+        if row.get("Family") != "Repair" or gear not in equipment:
+            continue
+        spot = f"Data/Crafting/DT_Recipes.csv, row {name}"
+        if gear not in wear:
+            problem(f"{spot}, Output", f"{gear} has no row in DT_GearWear, so it never wears out and there is nothing to repair.")
+            continue
+        if num(wear[gear], "Version") > num(row, "Version"):
+            problem(f"{spot}, Version", f"is {row['Version']}, and {gear} only wears out from version {wear[gear]['Version']}.")
+        if wear[gear]["Fails"] == "None":
+            continue        # cleaning a tool, which needs no parts and isn't the same as fixing one
+        if row["Input1"] != gear or num(row, "Input1Amount") != 1:
+            problem(f"{spot}, Input1", f"a repair starts from the broken gear and gives the same piece back. Put {gear}, and 1 in Input1Amount.")
+        if num(row, "Xp"):
+            problem(f"{spot}, Xp", "a repair's practice comes from the Gear.Repaired event (DT_SkillXp), so it would count twice. Put 0.")
+        box = (items or {}).get(row["Input2"], {}).get("BoughtAs")
+        uses = num(equipment.get(box, {}), "Uses")
+        if uses:
+            boxes = math.ceil(num(row, "Input2Amount") / uses)
+            cost, new = boxes * num(equipment[box], "PriceUSD"), num(equipment[gear], "PriceUSD")
+            if cost >= new:
+                problem(f"{spot}, Input2Amount", f"needs {boxes} of {box}, which cost ${cost:g}, and a new {gear} is ${new:g}. "
+                                                 "A home repair has to be cheaper than new.")
+
+
 def check_progression(rows_of):
     """Links and design rules for the progression tables in Data/Progression."""
     skills = rows_of("Progression/DT_Skills.csv")
@@ -4610,6 +4678,7 @@ def check_rules(tables):
             if name not in heat_events:
                 problem(where, f"has no row {name}. The heat model adds this event, so it needs its numbers here.")
     check_crafting(equipment, craft_items, recipes, recipe_steps)
+    check_gear(equipment, rows_of("Growing/DT_GearWear.csv"), craft_items, recipes)
     soundscape = rows_of(SOUNDSCAPE)
     if soundscape:
         check_soundscape(soundscape)
