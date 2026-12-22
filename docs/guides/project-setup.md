@@ -43,6 +43,8 @@ The Epic Games Launcher doesn't run on Linux. Epic publishes the Linux editor as
    bash ~/UnrealEngine/5.9/Engine/Build/BatchFiles/Linux/SetupToolchain.sh
    ```
 
+   If it says *No such file or directory*, that's probably fine: the ready-made zip may bring the compiler with it. [How to check](first-build.md#setuptoolchainsh-isnt-there).
+
 If you put Unreal somewhere else, tell the repository's scripts where it is (fish):
 
 ```fish
@@ -74,11 +76,17 @@ Unreal creates a new project in a new folder, so make it in a temporary place an
 
 1. Start the editor in X11 mode (see [Good to know](#good-to-know-on-linux)): `SDL_VIDEODRIVER=x11 ~/UnrealEngine/5.9/Engine/Binaries/Linux/UnrealEditor`
 2. In the Project Browser choose **Games → Blank**. Set **C++** (not Blueprint), **Desktop**, **Maximum** quality, and turn **Starter Content off**.
-3. Name it `FeloniousActivity`, set the location to `~/Dev/Temp`, click **Create**, wait for it to open, then close Unreal.
-4. Move the project into the repository and remove the temporary folder:
+3. Name it `FeloniousActivity`, set the location to the `Dev/Temp` folder in your home folder (type the full path that `echo ~/Dev/Temp` prints in a terminal), click **Create**, wait for it to open, then close Unreal.
+4. Move the project into the repository:
 
    ```fish
    mv ~/Dev/Temp/FeloniousActivity/FeloniousActivity.uproject ~/Dev/Temp/FeloniousActivity/{Config,Content,Source} ~/Dev/FeloniousActivity/
+   ls ~/Dev/FeloniousActivity
+   ```
+
+   The list should show `FeloniousActivity.uproject`, `Config` and `Source`. If `mv` says it can't find `Content`, that's fine: a Blank project can have none yet. Only when the list is right, remove the temporary folder. This deletes for good:
+
+   ```fish
    rm -r ~/Dev/Temp
    ```
 
@@ -90,6 +98,8 @@ Unreal creates a new project in a new folder, so make it in a temporary place an
    bash Tools/build-editor.sh
    bash Tools/open-editor.sh
    ```
+
+   **If a step stops with an error,** that's common the first time. [Your first build](first-build.md) goes through each step and what to do.
 
 6. Optional: add **Felonious Activity** to your app launcher, so you can open the project with a click:
 

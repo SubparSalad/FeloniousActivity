@@ -33,6 +33,8 @@ Many tutorials change C++ with the editor open and recompile with **Live Coding*
 2. `bash Tools/build-editor.sh`
 3. Reopen with `bash Tools/open-editor.sh`.
 
+If the build itself stops, see [Your first build](first-build.md#the-build-stops).
+
 Claude runs the build and fixes compile errors itself. Your part is closing and reopening the editor when it asks. Blueprint changes never need any of this, only C++.
 
 If the editor ever says modules are *missing or built with a different engine version* and offers to rebuild, click **Yes**. If that fails, close it, run `bash Tools/build-editor.sh`, and ask Claude to read the output.
