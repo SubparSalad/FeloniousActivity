@@ -71,6 +71,22 @@ bool FSaveComesBackTest::RunTest(const FString& Parameters)
 		TestTrue(TEXT("The pot has a growing plant when the game closes"), AtTheEnd.bHasPlant && AtTheEnd.HeightCm > 1.f);
 	}
 
+	// Opened again, and this time the lamp starts before the pot does. The pot must read its
+	// plant from the save before it writes anything there.
+	{
+		SimTests::FRoom Evening;
+		if (!Evening.Open(*this, Tables, TEXT("ShortNotice"), false))
+		{
+			return false;
+		}
+		const UPlantGrowthComponent* Pot = Evening.AddPot(*this, Tables, TEXT("ShortNotice"), true, true);
+		if (Pot == nullptr)
+		{
+			return false;
+		}
+		TestTrue(TEXT("The plant is still there when the lamp starts first"), SamePlant(Pot->GetLook(), AtTheEnd));
+	}
+
 	// The next evening: nobody hangs the lamp again, because the save knows it.
 	float Grams = 0.f;
 	{

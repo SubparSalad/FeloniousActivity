@@ -119,6 +119,8 @@ Changes collect under **Unreleased** until a build is made. Then that heading be
 
 ### Fixed
 
+- A saved plant can't vanish when you open the game. If the lamp happened to start before the pot, the pot wrote itself down as empty before it had read its own save. Found before the first build in Unreal.
+- A once-only warning, such as the inspection notice, can't come a second time after loading because Unreal spelled a heat level's name with other capitals (demo version 2).
 - The browser prototype's end-of-day page shows all of itself on a small phone or with large text. Its buttons used to cover part of it.
 - Scrolling with a thumb that lands on a slider no longer moves the slider (the browser prototype).
 - The build weeks can be followed from week 1 to week 26 without two pages telling you different things: when to water the first test plant, soil before the seed, where every prop goes, which bag gets a name, and which sounds to import. The nudges for a player who gets stuck now have a week of their own (week 22), and a dead plant can be cleared out of the pot. None of it tried in Unreal yet.
