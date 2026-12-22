@@ -78,6 +78,7 @@ Changes collect under **Unreleased** until a build is made. Then that heading be
 
 ### Fixed
 
+- A save file that is there but can't be opened for a moment (a virus scan or a cloud-sync program has it, or the disk gave an error) is no longer taken for "no save yet". Before, the game started an empty run and wrote it over the real one, or quietly fell back to the older backup and dropped the newest changes. Now it shows a message, changes nothing, and the run is there on the next start.
 - When a regular texts no longer depends on how often the game's clock ticks: the same week now plays out the same to the minute, however smoothly the game runs.
 - A regular who knocks and gets no answer now sends a text about it, so a missed knock is never silent. The words were written, but the selling code never asked for them. Someone you send away, or who leaves in the middle of a haggle, still says nothing.
 - Plumber can no longer text "tuition. 1 days": his reminder names the day instead.
