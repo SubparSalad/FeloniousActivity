@@ -144,7 +144,7 @@ If a build week really takes you a week and a half, stretch every month by half.
 
 All of this is my work and none of yours: the roadmap, the release columns in the data tables, the town's build plan, the status page and the pages that name a stage.
 
-One part needs care. The game switches demo versions on by number, so building version 6 before version 3 would switch on 3, 4 and 5 as well. I'd mark version 6's rows as version 2, and write a shorter moving-up ending for the early demo, because the Plumber and Mom only arrive in later versions.
+One part needs care. The game switches demo versions on by number, so building version 6 before version 3 would switch on 3, 4 and 5 as well. I'd mark version 6's rows as version 2, apart from the ones that need the Plumber, Mom or anybody else from a later version. The shorter endings for that demo [are written](../../Data/Story/README.md#how-the-endings-play), and `python3 Tools/story.py early` lists the rows in every table.
 
 ## Checking the sums
 
