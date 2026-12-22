@@ -144,6 +144,12 @@ Ask for a test when a feature is finished and you've played it, in the same bran
 | 14 to 18: selling | plays a week with the Economy component's own clock, and checks the cash at the end is the cash at the start, plus every sale, minus every bill |
 | 19: rent | empties the jar before rent is due, and checks the run ends once and nothing sells after it |
 | 20 and 21: saving | saves, closes and opens again, in a test room like the ready save tests use, and checks the clock, jar, bags and name are the same. Save tests are the ones worth the most: a lost evening is the bug players don't forgive |
+| 27 to 29: heat | makes one sale and leaves the closet open for an hour, and checks the Heat component has a mark for each, and none on the `VersionOne` preset |
+| 31 to 33: the hallway | runs Doreen's timetable for a day, and checks she's never in two places and always ends up at home |
+| 36 and 37: hiding | puts a bag in every hiding spot and one on the table, and checks **What's In Sight** finds only the one on the table |
+| 44: the case | gives one player ten smell complaints and checks there's no warrant, then three sales to an undercover buyer and checks there is one, and that a client can't read either |
+| 46: the search | serves the same saved warrant twice, and checks both find the same things and that what's gone from the room is what the report says |
+| 49 to 52: the arrest | arrests a player with nothing in the jar, plays the week on day work, and checks they have a room and no money appeared from nowhere |
 
 **Test what must always be true, not today's numbers.** "The jar adds up" stays true forever. "Lenny pays $67" goes red the first time you tune a price in weeks 23 to 26, and a test that cries wolf gets ignored.
 

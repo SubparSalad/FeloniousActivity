@@ -121,7 +121,7 @@ design = ["docs/people-at-the-door.md"]
 numbers = ["Data/Hallway"]
 code = ["Hallway"]
 tests = ["HallwayModelTests.cpp"]
-content = ["Data/Story/DT_Characters.csv"]
+content = ["Data/Story/DT_Characters.csv", "SourceArt/prompts/cast-demo.md"]
 art = ["SourceArt/Characters/Visitors/SM_Visitor_Lenny.glb", "SourceArt/Characters/Visitors/SM_Visitor_Lenny_Head.glb", "SourceArt/Characters/Visitors/SM_Visitor_Kai.glb", "SourceArt/Characters/Visitors/SM_Visitor_Kai_Head.glb", "SourceArt/Characters/Visitors/SM_Visitor_Nadia.glb", "SourceArt/Characters/Visitors/SM_Visitor_Nadia_Head.glb"]
 unreal = ["BP_Visitor", "WBP_DoorChoices"]
 weeks = "Build weeks 15 and 16"
@@ -295,6 +295,8 @@ numbers = ["Data/Heat"]
 code = ["Heat"]
 tests = ["HeatModelTests.cpp"]
 content = ["Data/Story/DT_Barks.csv"]
+weeks = "Build weeks 27 to 29"
+guide = "docs/guides/build-weeks/weeks-27-29.md"
 
 [[system]]
 name = "The neighbor, the landlord and police at the door"
@@ -305,8 +307,10 @@ design = ["docs/people-at-the-door.md#what-each-demo-version-needs"]
 numbers = ["Data/Hallway"]
 code = ["Hallway"]
 tests = ["HallwayModelTests.cpp"]
-content = ["Data/Story/DT_StoryScenes.csv"]
+content = ["Data/Story/DT_StoryScenes.csv", "SourceArt/prompts/cast-demo.md"]
 art = ["SourceArt/Environment/Hallway", "SourceArt/Characters/Visitors", "SourceArt/Environment/Papers"]
+weeks = "Build weeks 30 to 35"
+guide = "docs/guides/build-weeks/weeks-30-33.md"
 
 [[system]]
 name = "Smell, hiding and the search"
@@ -316,6 +320,8 @@ version = 2
 design = ["docs/mechanics/02-smell-as-air.md", "docs/mechanics/04-thirty-seconds-and-a-search.md"]
 art = ["SourceArt/Environment/Studio/SW_Knock_Police_01.wav", "SourceArt/Environment/Studio/SM_CerealBox.glb", "SourceArt/Growing/SM_CarbonFilter.glb"]
 coming = ["numbers", "code"]
+weeks = "Build weeks 29, 37 and 46"
+guide = "docs/guides/build-weeks/weeks-34-38.md#week-37-thirty-seconds-to-hide"
 
 [[system]]
 name = "The stash under the floor"
@@ -327,6 +333,8 @@ numbers = ["Data/Crafting/DT_StashRules.csv"]
 code = ["Storage"]
 tests = ["StashModelTests.cpp", "WholeGameTests.cpp"]
 art = ["SourceArt/Environment/Studio/SW_Floorboard_Pry_01.wav", "SourceArt/Environment/Studio/SM_Floorboard.glb", "SourceArt/Environment/Studio/SM_FloorHole.glb", "SourceArt/Environment/Studio/SM_PryBar.glb"]
+weeks = "Build week 36"
+guide = "docs/guides/build-weeks/weeks-34-38.md#week-36-patrol-cars-tense-nights-and-the-loose-board"
 
 [[system]]
 name = "Shaky hands after a close call"
@@ -337,6 +345,8 @@ design = ["Plugins/FeloniousSim/README.md#how-nerve-works-in-short", "docs/mecha
 numbers = ["Data/Nerve"]
 code = ["Nerve"]
 tests = ["NerveModelTests.cpp"]
+weeks = "Build week 37, if you like"
+guide = "docs/guides/build-weeks/weeks-34-38.md#part-4-hands-that-shake-if-you-like"
 
 [[system]]
 name = "Neighbors who talk, and buyers you can't trust"
@@ -354,6 +364,8 @@ design = ["Plugins/FeloniousSim/README.md#how-the-case-file-works-in-short", "pr
 numbers = ["Data/Law"]
 code = ["Case"]
 tests = ["CaseModelTests.cpp"]
+weeks = "Build weeks 44 to 47"
+guide = "docs/guides/build-weeks/weeks-44-47.md"
 
 [[system]]
 name = "After the arrest"
@@ -364,6 +376,8 @@ numbers = ["Data/Custody", "Tools/caught.py"]
 content = ["docs/story/caught-script.md"]
 code = ["Custody"]
 tests = ["CustodyModelTests.cpp", "CaughtKeepsTests.cpp"]
+weeks = "Build weeks 48 to 52"
+guide = "docs/guides/build-weeks/weeks-48-52.md"
 
 [[system]]
 name = "The deputy test"
@@ -559,7 +573,7 @@ about = "Customers who choose between you and somebody else, and trouble that cl
 stage = "3"
 design = ["docs/rivals.md", "docs/story/rival-story.md"]
 numbers = ["Data/Rivals", "Tools/turf.py"]
-content = ["docs/story/rival-script.md"]
+content = ["docs/story/rival-script.md", "SourceArt/prompts/cast-rivals.md"]
 code = ["Rivals"]
 tests = ["RivalModelTests.cpp"]
 coming = ["art"]
@@ -676,7 +690,7 @@ about = "Update 2. People who work for you: shifts, wages, loyalty, mistakes, an
 stage = "after"
 design = ["docs/crew.md", "docs/story/crew-story.md"]
 numbers = ["Data/Crew"]
-content = ["docs/story/crew-script.md"]
+content = ["docs/story/crew-script.md", "SourceArt/prompts/cast-crew.md"]
 code = ["Crew"]
 tests = ["CrewModelTests.cpp"]
 

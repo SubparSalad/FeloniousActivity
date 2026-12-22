@@ -240,6 +240,8 @@ Most residents are only data. In stage 3 about 60 of the 990 get a face, a home 
 
 Everything here is generated: gray boxes from a script, textures from an image generator, and single props from a 3D generator. No bought packs, as the [art plan](https://claude.ai/artifact/1BUEazXGHSdCpEDwD9VEwt) decided. One rule makes that affordable: **build few pieces, and use them everywhere.**
 
+Stage 2's street and the Halcyon's stairs have walkthroughs, piece by piece: [build weeks 39 to 43](../guides/build-weeks/weeks-39-43.md).
+
 ### Three measurements that never change
 
 1. **A 3 m grid.** Every wall, window and door piece is 3 m wide, and every floor is 3 m high. The studio is two pieces wide, so it already fits.
