@@ -262,10 +262,11 @@ const game = {
 
   newRun() { start(() => core.newGame({ seed: (Date.now() ^ (Math.random() * 0x7fffffff)) >>> 0, tester: 'P1' })); },
   resume() { start(() => core.resume()); },
+  paste(text) { start(() => core.importSave(text)); },
   lastRun: () => store.read(LAST_RUN),
 };
 
-function start(begin) {
+function start(begin, then) {
   sound.unlock();
   fade(() => {
     captions.clear();
@@ -273,12 +274,18 @@ function start(begin) {
     page.held = '';
     page.canAt = 'table';
     calling = '';
-    take(begin());
+    const reply = begin();
+    if (!reply.ok) {
+      refuse(reply.why); // a save that can't be read: stay on the title
+      return;
+    }
+    take(reply);
     show('');
     // A can that has watered already lives by the pot.
     if (view.pot && view.pot.planted && view.clock.day > 1) page.canAt = 'closet';
     room.goTo('closet', true);
     draw();
+    if (then) then();
   });
 }
 
@@ -480,6 +487,20 @@ settings.onChange(() => { sound.volumes(); draw(); });
 
 // ---- Start ----
 
+// When a new version is published, the host reloads the page for whoever has it
+// open. It carries this over, so the game comes back where it was, paused.
+// Everywhere else, window.claude isn't there and nothing happens.
+function keepAcrossUpdates() {
+  const hot = window.claude && window.claude.hot;
+  if (!hot) return;
+  if (hot.snapshot) hot.snapshot(() => ({ save: !view.phase || view.phase === 'title' ? '' : core.exportSave() }));
+  const carryOn = (kept) => {
+    if (kept && kept.save) start(() => core.importSave(kept.save), () => { if (view.phase === 'awake') game.open('pause'); });
+  };
+  if (hot.ready) hot.ready(carryOn);
+  else carryOn(hot.data);
+}
+
 async function boot() {
   settings.apply();
   try {
@@ -506,6 +527,7 @@ async function boot() {
   $('boot').remove();
   show('title');
   setInterval(beat, TICK_MS);
+  keepAcrossUpdates();
   // For tests and for looking under the hood from the browser's console.
   window.fa = { core, game, page, room, screens, get view() { return view; }, get open() { return open; }, take };
 }

@@ -30,6 +30,8 @@ const REASONS = {
   NoSuchBag: 'That bag is gone',
   BagTooLight: "That's less than they asked for",
   NotHaggling: '',
+  BadSave: "That save can't be read",
+  NewerSave: 'That save is from a newer version',
   AnswerFirst: 'Answer the offer first',
 };
 

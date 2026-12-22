@@ -25,6 +25,7 @@ function wire(root, actions) {
 export function createTitle(game) {
   const root = make('screen title');
   let asking = false;
+  let pasting = false;
   const draw = (ui) => {
     const last = game.lastRun();
     const canContinue = ui.core.hasSave();
@@ -34,7 +35,10 @@ export function createTitle(game) {
       : `<div class="stack">
         ${canContinue ? `<button class="btn primary wide" data-act="continue">Continue${last ? `<small>Day ${last.day} · ${ui.core.moneyText(last.cents)} in the jar</small>` : ''}</button>` : ''}
         <button class="btn ${canContinue ? '' : 'primary'} wide" data-act="new">New run</button>
-        <button class="btn wide" data-act="settings">Settings</button></div>`}
+        <button class="btn wide" data-act="settings">Settings</button>
+        ${pasting ? `<textarea class="paste" rows="2" aria-label="A copied save" placeholder="Paste a copied save here"></textarea><button class="btn wide" data-act="load">Load this save</button>${ui.core.hasSave() ? '<p class="dim small">This replaces the run you have now.</p>' : ''}`
+    : '<button class="btn quiet wide" data-act="paste">Use a copied save</button>'}</div>`}
+      ${ui.core.storageLasts === false ? `<p class="keep">This browser won't keep your game. Copy the save before you close: it's in the pause menu.</p>` : ''}
       <p class="dim small foot">Browser prototype of demo version one. Gray boxes on purpose: it's here to find out whether growing, bagging and selling is fun.</p>`);
   };
   let ui = null;
@@ -44,8 +48,10 @@ export function createTitle(game) {
     fresh: () => { asking = false; game.newRun(); },
     keep: () => { asking = false; draw(ui); },
     settings: () => game.open('settings'),
+    paste: () => { pasting = true; draw(ui); },
+    load: () => game.paste(root.querySelector('.paste').value),
   });
-  return { el: root, region: 'full', pauses: true, opened(next) { ui = next; asking = false; draw(ui); }, update(next) { ui = next; draw(ui); } };
+  return { el: root, region: 'full', pauses: true, opened(next) { ui = next; asking = false; pasting = false; draw(ui); }, update(next) { ui = next; draw(ui); } };
 }
 
 export function createNote(game) {

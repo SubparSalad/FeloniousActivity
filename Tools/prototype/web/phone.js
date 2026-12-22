@@ -14,6 +14,7 @@ export function createPhone(game) {
       <div class="phone-status"><span data-at="time"></span><span data-at="day"></span></div>
       <div class="phone-title"><button class="btn quiet back" data-act="back" aria-label="Back">‹</button><h2 data-at="title"></h2></div>
       <div class="phone-page" data-at="page"></div>
+      <button class="btn primary putdown next-text" data-act="next" hidden></button>
       <button class="btn putdown" data-act="down">Put the phone down</button>
     </div>`;
   const at = (name) => root.querySelector(`[data-at="${name}"]`);
@@ -114,6 +115,15 @@ export function createPhone(game) {
     // The slider is being dragged: redrawing it would drop it from under the finger.
     if (page === 'price' && sliding) return;
     const changed = setHtml(at('page'), PAGES[page]());
+    // Somebody else has written too: the glow is off by now, so say so here.
+    const waiting = page === 'thread' && ui.view.phone.threads.find((t) => t.unread && t.contact !== contact);
+    const next = root.querySelector('.next-text');
+    next.hidden = !waiting;
+    if (waiting) {
+      const label = `Next text: ${nameOf(waiting.contact)}`;
+      if (next.textContent !== label) next.textContent = label;
+      next.dataset.contact = waiting.contact;
+    }
     if (changed && scroll) at('page').scrollTop = at('page').scrollHeight;
   }
 
@@ -159,7 +169,7 @@ export function createPhone(game) {
     if (act === 'back') { page = page === 'thread' ? 'texts' : 'home'; draft = null; }
     if (act === 'texts') page = 'texts';
     if (act === 'price') { page = 'price'; draft = null; }
-    if (act === 'thread') { openThread(button.dataset.contact); return; }
+    if (act === 'thread' || act === 'next') { openThread(button.dataset.contact); return; }
     if (act === 'less') draft = Math.max(minCents, draft - step);
     if (act === 'more') draft = Math.min(maxCents, draft + step);
     if (act === 'set') { game.send(`price ${draft}`); draft = null; }

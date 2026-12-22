@@ -39,13 +39,13 @@ export function createCloset(game) {
       }
       if (!pot.soil) return { ...base, verb: '', reason: 'Needs soil first' };
       if (!pot.planted) return { ...base, verb: '', reason: 'Needs a seed' };
-      return null;
+      return { ...base, verb: '', reason: 'Bring the watering can' };
     },
 
     lamp: (ui) => {
       const y = SOIL.y + lampY(ui.view.lamp.heightCm);
       return {
-        id: 'lamp', name: 'Lamp', box: [SOIL.x - 46, y - 30, 92, 46], chipAt: [SOIL.x + 92, y + 6], mode: 'drag', hintKey: 'lamp',
+        id: 'lamp', name: 'Lamp', box: [SOIL.x - 46, y - 30, 92, 46], chipAt: [SOIL.x - 84, y + 6], mode: 'drag', hintKey: 'lamp',
         verb: 'Drag up or down',
         onDragStart: () => { grab = ui.view.lamp.heightCm; },
         onDrag: (dx, dy) => game.lamp(grab - dy / PX_PER_CM),
@@ -139,7 +139,7 @@ export function createCloset(game) {
       const pot = things.pot(ui);
       if (pot) list.push(pot);
       const free = !page.pouring;
-      if (free && page.held !== 'soil') list.push({ id: 'soil', name: 'Soil bag', box: [262, SHELF_Y - 58, 44, 58], chipAt: [284, SHELF_Y - 62], verb: 'Pick up', reason: view.pot.soil ? reasonText('HasSoil') : '', mode: 'tap', onTap: () => game.pickUp('soil') });
+      if (free && page.held !== 'soil') list.push({ id: 'soil', name: 'Soil bag', box: [250, SHELF_Y - 58, 50, 58], chipAt: [284, SHELF_Y - 62], verb: 'Pick up', reason: view.pot.soil ? reasonText('HasSoil') : '', mode: 'tap', onTap: () => game.pickUp('soil') });
       if (free && page.held !== 'seeds') list.push({ id: 'seeds', name: 'Seed packet', box: [310, SHELF_Y - 36, 32, 40], chipAt: [322, SHELF_Y + 34], verb: 'Pick up', reason: view.pot.planted ? reasonText('AlreadyPlanted') : view.pot.seeds < 1 ? reasonText('NoSeeds') : '', mode: 'tap', onTap: () => game.pickUp('seeds') });
       if (free && view.trays.some((t) => t.where === 'closet')) list.push({ id: 'stash', name: 'Stash jar', box: [282, BOX_Y - 44, 40, 48], chipAt: [302, BOX_Y - 46], verb: 'Pick up', mode: 'tap', onTap: () => game.pickUp('stash') });
       if (free && page.canAt === 'closet' && page.held !== 'can') list.push({ id: 'can', name: 'Watering can', box: [94, FLOOR - 38, 52, 44], chipAt: [104, FLOOR - 40], verb: 'Pick up', mode: 'tap', onTap: () => game.pickUp('can') });

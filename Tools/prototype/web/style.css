@@ -289,17 +289,30 @@ button {
   gap: 8px;
 }
 
+.paste {
+  width: 100%;
+  padding: 10px;
+  border: 1.5px solid var(--world-line);
+  border-radius: 10px;
+  background: #0b0d10;
+  color: var(--text);
+  font: 14px var(--mono);
+  user-select: text;
+  -webkit-user-select: text;
+}
+
 #toast {
   position: absolute;
   left: 50%;
-  bottom: 84px;
-  z-index: 12;
+  bottom: 152px;
+  z-index: 32;
   transform: translateX(-50%);
+  width: max-content;
   max-width: 88%;
   padding: 9px 14px;
   border-radius: 20px;
   border: 1.5px dashed var(--world-line);
-  background: rgba(16, 18, 21, 0.95);
+  background: #101215;
   color: #d5d9e0;
   font-size: var(--fs-body);
   text-align: center;
@@ -1519,6 +1532,13 @@ input[type="range"]::-moz-range-thumb {
   margin-top: 12px;
   color: var(--dim);
   font-style: italic;
+}
+
+.title .keep {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1.5px dashed var(--world-line);
+  border-radius: 10px;
 }
 
 .title .foot {

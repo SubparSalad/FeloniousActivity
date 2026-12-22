@@ -20,12 +20,14 @@ function leafAt(index, total) {
   return { side, x: 180 + side * 40, y, dx: side * 92, dy: -92 * lean };
 }
 
+const HELP = 'Tap to snip when the blades are inside the marks, close to the bud.';
+
 export function createTrim(game) {
   const root = document.createElement('div');
   root.className = 'screen trim';
   root.innerHTML = `
     <div class="screen-head"><h2>Trim the buds</h2><button class="btn quiet" data-act="stop">Stop</button></div>
-    <p class="trim-help">Tap to snip when the blades are inside the marks, close to the bud.</p>
+    <p class="trim-help">${HELP}</p>
     <svg viewBox="0 0 360 400" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
       <path d="M180 352 V300" stroke="#5f7a45" stroke-width="9" stroke-linecap="round"/>
       <g data-at="done"></g><g data-at="bud"></g><g data-at="leaf"></g><g data-at="blades"></g>
@@ -167,6 +169,9 @@ export function createTrim(game) {
     region: 'full',
     opened(ui) {
       total = ui.rules.tuning.TrimCuts;
+      root.querySelector('.trim-help').textContent = ui.view.pot.harvest === 'early'
+        ? "It isn't ripe yet, so you'll get less. Stop leaves it growing. To cut now, tap when the blades are inside the marks."
+        : HELP;
       start();
     },
     update() {},
