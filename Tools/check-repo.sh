@@ -20,7 +20,9 @@
 #   14. The game's version and its save format agree (Tools/versions.py --check).
 #   15. The project's status page matches the repository (Tools/status.py --check).
 #   16. The dialogue holds together, and the script made from it is up to date (Tools/story.py check).
-# Checks 1 to 4 look at the last commit (HEAD); checks 5 to 16 read the files in the folder.
+#   17. Every page uses the same colors, words can be read on them, and each font has its license
+#       (Tools/make-style-sheet.py --check).
+# Checks 1 to 4 look at the last commit (HEAD); checks 5 to 17 read the files in the folder.
 # Run it before pushing: bash Tools/check-repo.sh
 # GitHub runs it on every push and pull request.
 
@@ -151,10 +153,15 @@ if command -v python3 >/dev/null 2>&1 && ! python3 Tools/status.py --check; then
   problems=$((problems + 1))
 fi
 
+# 17. The colors and fonts, the same on every page (docs/visual-style.md).
+if command -v python3 >/dev/null 2>&1 && ! python3 Tools/make-style-sheet.py --check; then
+  problems=$((problems + 1))
+fi
+
 if [[ $problems -gt 0 ]]; then
   echo
   echo "Found $problems problem(s). Ask Claude to help fix them before pushing."
   exit 1
 fi
 
-echo "  ✓ All clean: big files are in Git LFS, no generated folders or secrets are committed, and the data tables, dialogue, pacing, arrests, rivals, products, Unreal code, docs, versions and status check out."
+echo "  ✓ All clean: big files are in Git LFS, no generated folders or secrets are committed, and the data tables, dialogue, pacing, arrests, rivals, products, Unreal code, docs, versions, status and colors check out."
