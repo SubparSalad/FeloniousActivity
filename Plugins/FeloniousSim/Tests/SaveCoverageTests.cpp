@@ -73,6 +73,7 @@ namespace
 		Each("clock", Section::Clock, FClockSave{ Now }, &WriteClock, &ReadClock);
 		Each("pot", Section::Plant, Pot(), &WritePlant, &ReadPlant);
 		Each("tray", Section::Batch, Tray(), &WriteBatch, &ReadBatch);
+		Each("grow room", Section::GrowRoom, Closet(), &WriteGrowRoom, &ReadGrowRoom);
 		Each("product", Section::Product, FProductSave{ "Hallway Haze", "ShortNotice" }, &WriteProduct, &ReadProduct);
 		Each("supplies", Section::Supplies, Supplies(), &WriteSupplies, &ReadSupplies);
 		Each("bags", Section::Bags, Shelf(), &WriteBags, &ReadBags);

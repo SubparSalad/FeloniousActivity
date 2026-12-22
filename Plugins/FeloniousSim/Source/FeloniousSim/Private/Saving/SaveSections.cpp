@@ -112,7 +112,7 @@ namespace SaveSim
 			constexpr std::uint16_t AromaKeep = 13;
 			constexpr std::uint16_t MoldDays = 14;
 			constexpr std::uint16_t CureHours = 15;
-			constexpr std::uint16_t Taint = 16; // from demo version 4; a save without it reads as 0
+			constexpr std::uint16_t Taint = 16; // from demo version 4; left out of a clean batch, and reads as 0
 		}
 
 		// Reads floats and remembers whether any of them was not a real number of a
@@ -487,7 +487,10 @@ namespace SaveSim
 		Out.WriteFloat(AromaKeep, Batch.AromaKeep);
 		Out.WriteFloat(MoldDays, Batch.MoldDays);
 		Out.WriteFloat(CureHours, Batch.CureHours);
-		Out.WriteFloat(Taint, Batch.Taint);
+		if (Batch.Taint != 0.f) // left out of a clean batch, so version one's save stays as it was
+		{
+			Out.WriteFloat(Taint, Batch.Taint);
+		}
 	}
 
 	bool ReadBatchModel(const FFieldReader& In, PlantSim::FBatch& Out, std::string& OutProblem)

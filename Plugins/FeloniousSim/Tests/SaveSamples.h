@@ -22,6 +22,7 @@
 #include "Laundering/LaunderingModel.h"
 #include "Road/RoadModel.h"
 #include "Saving/GearSaveSections.h"
+#include "Saving/GrowRoomSaveSections.h"
 #include "Saving/HeatSaveSections.h"
 #include "Saving/PlayerSaveSections.h"
 #include "Saving/ProductSaveSections.h"
@@ -118,6 +119,10 @@ namespace SimTest
 			Pot.Plant.AgeHours = 1000.5f;
 			Pot.Plant.FlowerProgress = 0.4f;
 			Pot.Plant.BudGrams = 11.75f;
+			Pot.Troubles.Level[static_cast<int>(PlantSim::EProblem::SpiderMites)] = 0.25f;
+			Pot.Troubles.bShows[static_cast<int>(PlantSim::EProblem::SpiderMites)] = true;
+			Pot.Troubles.SoilPh = 6.25f;
+			Pot.Troubles.Residue = 0.125f;
 			Pot.Genes.bHasGenome = true;
 			Pot.Genes.Genome = Genome(0.25f, false);
 			Pot.Genes.Luck[0] = -1.5f;
@@ -144,6 +149,19 @@ namespace SimTest
 			Tray.Batch.DaysToDry = 6.f;
 			Tray.Batch.DrySmoothnessScore = 0.8f;
 			return Tray;
+		}
+
+		// A warm, damp closet with mites about and a trap still catching gnats.
+		inline SaveSim::FGrowRoomSave Closet()
+		{
+			SaveSim::FGrowRoomSave Closet;
+			Closet.RulesRow = "Demo";
+			Closet.Room.Air = { 26.5f, 1.75f, 0.5f };
+			Closet.Room.PotWaterLost = 0.125f;
+			Closet.Room.Around[static_cast<int>(PlantSim::EProblem::SpiderMites)] = 0.0625f;
+			Closet.Room.TakenPerDay[static_cast<int>(PlantSim::EProblem::FungusGnats)] = 0.375f;
+			Closet.Room.WorksDays[static_cast<int>(PlantSim::EProblem::FungusGnats)] = 5.5f;
+			return Closet;
 		}
 
 		inline CraftSim::FBag Bag(float Grams)
@@ -277,6 +295,7 @@ namespace SimTest
 			Player.Skills.Skills[0] = { 312.75f, 1, 11 };
 			Player.Skills.Day = 12;
 			Player.Skills.DoneToday[0] = 4;
+			Player.Recipes = { { "Build_FloorStash", "FloorStash_Board", 2 * 24 * 60 + 90 }, { "Bag_Mylar", "Mylar_Plumber", Now - 1440 } };
 			return Player;
 		}
 

@@ -17,11 +17,14 @@
 
 #include "Case/CaseModel.h"
 #include "Crafting/CraftModel.h"
+#include "Crafting/RecipeLearning.h"
 #include "Crew/CrewModel.h"
 #include "Crew/CrewSignals.h"
 #include "Economy/EconomyModel.h"
 #include "Economy/RegularsModel.h"
 #include "Gear/GearModel.h"
+#include "Growing/GrowProblems.h"
+#include "Growing/GrowRoom.h"
 #include "Growing/PlantModel.h"
 #include "Growing/PlantModelColumns.h"
 #include "Growing/StrainGenetics.h"
@@ -41,6 +44,7 @@
 #include "Saving/CrewSaveSections.h"
 #include "Saving/EconomySaveSections.h"
 #include "Saving/GearSaveSections.h"
+#include "Saving/GrowRoomSaveSections.h"
 #include "Saving/HeatSaveSections.h"
 #include "Saving/PlayerSaveSections.h"
 #include "Saving/ProductSaveSections.h"
@@ -58,8 +62,8 @@
 SAVE_FIELDS(SaveSim::FRunInfoSave, GameRulesRow, SavedByBuild)
 SAVE_FIELDS(SaveSim::FClockSave, GameMinutes)
 
-// Growing: sections 10 and 11
-SAVE_FIELDS(SaveSim::FPlantSave, bHasPlant, StrainRow, RulesRow, Plant, Genes, LampLightOutput, LampBestDistanceCm, LampBurnDistanceCm,
+// Growing: sections 10 to 12
+SAVE_FIELDS(SaveSim::FPlantSave, bHasPlant, StrainRow, RulesRow, Plant, Troubles, Genes, LampLightOutput, LampBestDistanceCm, LampBurnDistanceCm,
 	LampHeightAboveSoilCm, bLampOn)
 SAVE_FIELDS(PlantSim::FPlant, Stage, AgeHours, StageHours, Frame, BudGrams, FlowerProgress, Water, RootWetness, Feed, Health, Stress, TipBurn,
 	Legginess, GrowthHours, LightHistory, LightHistoryNext, LightHoursRecorded, LastWaterScore, LastFeedScore, LastDailyLight, FlowerStatHours,
@@ -68,10 +72,14 @@ SAVE_FIELDS(PlantSim::FPlantGenes, bHasGenome, Line, Genome, Luck, Scent, bClone
 	PollinatedAtProgress, Father, bFatherSexReversed)
 LEFT_OUT(PlantSim::FPlantGenes, Line, "it is the strain row's own numbers, and PlantSim::RestoreLine puts them back after loading")
 SAVE_FIELDS(PlantSim::FGenome, Copies, AutoflowerCopies, ScentCopies, bMale, FounderStability)
+SAVE_FIELDS(PlantSim::FPlantTroubles, Level, bShows, SoilPh, Residue)
 SAVE_FIELDS(SaveSim::FBatchSave, bHasBatch, RulesRow, Batch)
 SAVE_FIELDS(PlantSim::FBatch, Stage, DryGrams, Moisture, PotencyPercent, Care, AromaPotential, Consistency, TrimQuality, DryingHours, DryProgress,
-	DaysToDry, DrySmoothnessScore, AromaKeep, MoldDays, CureHours)
+	DaysToDry, DrySmoothnessScore, AromaKeep, MoldDays, CureHours, Taint)
 SAVE_FIELDS(PlantSim::FQuality, PotencyPercent, Potency, Aroma, Look, Smoothness, Safety, Consistency, Overall, Grade, bReadyToSell, WeightGrams)
+SAVE_FIELDS(SaveSim::FGrowRoomSave, RulesRow, Room)
+SAVE_FIELDS(PlantSim::FGrowRoom, Air, PotWaterLost, Around, TakenPerDay, WorksDays)
+SAVE_FIELDS(PlantSim::FRoomAir, TemperatureC, VaporKpa, Stir)
 
 // Product, supplies, bags and the scale: sections 20 to 23
 SAVE_FIELDS(SaveSim::FProductSave, Name, StrainRow)
@@ -98,10 +106,12 @@ SAVE_FIELDS(EconomySim::FEconomy, Minute, Cash, PricePerGram, Customers, Orders,
 SAVE_FIELDS(EconomySim::FCustomerState, Urge, BudgetLeft, bHasTexted, Visits)
 SAVE_FIELDS(EconomySim::FOrder, Id, Customer, Package, Status, bFirstOrder, TextMinute, VisitMinute, LeaveMinute, Bag, AskPrice, OfferPrice,
 	MiddlePrice, KnockMinute, bOnCredit, bWaitingSent, bDoorAnswered)
-SAVE_FIELDS(EconomySim::FBag, Grams, Grade)
+SAVE_FIELDS(EconomySim::FBag, Grams, Grade, Safety)
 SAVE_FIELDS(EconomySim::FBillState, NextDueDay, DaysLate)
-SAVE_FIELDS(EconomySim::FDayLedger, Day, MoneyIn, MoneyOut, BagsSold, GramsSold, OrdersTexted, CustomersLost, CashAtEnd, Tips, CreditGiven, CreditRepaid)
-SAVE_FIELDS(EconomySim::FRegular, Trust, Memories, bHasBought, LastPaidPerGram, LastGrade, Owed, bAskedCreditThisWeek, bIntroduced, IntroducedDay)
+SAVE_FIELDS(EconomySim::FDayLedger, Day, MoneyIn, MoneyOut, BagsSold, GramsSold, OrdersTexted, CustomersLost, CashAtEnd, Tips, CreditGiven, CreditRepaid,
+	CustomersSick)
+SAVE_FIELDS(EconomySim::FRegular, Trust, Memories, bHasBought, LastPaidPerGram, LastGrade, Owed, bAskedCreditThisWeek, bIntroduced, IntroducedDay,
+	SickMinute, WellDay)
 SAVE_FIELDS(EconomySim::FMemory, Event, Minute, Strength, Detail, LastSaidInTextDay, LastSaidAtDoorDay)
 
 // Money washing: section 34
@@ -120,9 +130,10 @@ SAVE_FIELDS(HeatSim::FMark, Event, Heat, AddedAtMinute)
 SAVE_FIELDS(HeatSim::FDayLog, Day, StartHeat, Added, Visitors, Responses, ResponseCount)
 
 // The player: section 50
-SAVE_FIELDS(SaveSim::FPlayerSave, Skills)
+SAVE_FIELDS(SaveSim::FPlayerSave, Skills, Recipes)
 SAVE_FIELDS(SkillSim::FSkills, Skills, Day, DoneToday)
 SAVE_FIELDS(SkillSim::FSkillState, Xp, Lessons, LastPracticeDay)
+SAVE_FIELDS(CraftSim::FKnownRecipe, Recipe, Lesson, Minute)
 
 // The case file: section 60
 SAVE_FIELDS(CaseSim::FCase, Minute, RandomState, State, CaseNumber, OpenedAtMinute, ColdReviews, Items, ItemCount, NextItemId, FadedAway, Suspect,
@@ -165,11 +176,20 @@ NOT_SAVED(PlantSim::FStrainLine, FromTables)
 NOT_SAVED(PlantSim::FTraitColumns, FromTables)
 NOT_SAVED(PlantSim::FLight, WorkedOut)
 NOT_SAVED(PlantSim::FLook, WorkedOut)
+NOT_SAVED(PlantSim::FRoomRules, FromTables)
+NOT_SAVED(PlantSim::FProblemRule, FromTables)
+NOT_SAVED(PlantSim::FProblemRules, FromTables)
+NOT_SAVED(PlantSim::FRemedy, FromTables)
+NOT_SAVED(PlantSim::FRoomGear, WorkedOut) // from the lamp and the gear that is running, which save themselves
+NOT_SAVED(PlantSim::FRoomPot, HandedOver)
+NOT_SAVED(PlantSim::FSurroundings, WorkedOut)
+NOT_SAVED(PlantSim::FSigns, WorkedOut)
 
 // Crafting, gear and the stash
 NOT_SAVED(CraftSim::FStep, FromTables)
 NOT_SAVED(CraftSim::FRecipe, FromTables)
 NOT_SAVED(CraftSim::FRules, FromTables)
+NOT_SAVED(CraftSim::FLesson, FromTables)
 NOT_SAVED(CraftSim::FCrafter, "SkillSim::CrafterFor makes it from the player's saved skills before every craft")
 NOT_SAVED(CraftSim::FStepResult, HandedOver)
 NOT_SAVED(CraftSim::FCraftResult, HandedOver)

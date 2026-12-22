@@ -163,6 +163,8 @@ int main(int, char** Args)
 		Along(Section::Road, "", RoadSim::NewRoad(SimTest::PlayRoad::Tables(), 11, 420), 1200, &SimTest::PlayRoad::Step, Road);
 		namespace Sample = SimTest::SaveSample;
 		One(Section::Plant, "Pot1", WritePlant(Sample::Pot()));
+		One(Section::GrowRoom, DemoGrowRoomSaveKey, WriteGrowRoom(Sample::Closet()));
+		One(Section::Player, SoloPlayerSaveKey, WritePlayer(Sample::Player(), Tables().Skills.Data));
 		One(Section::Gear, DemoHomeSaveKey, WriteGear(Sample::Gear()));
 		One(Section::Stash, FloorStashSaveKey, WriteStash(Sample::Stash()));
 		One(Section::Bank, SoloPlayerSaveKey, Bank(Sample::Bank()));
