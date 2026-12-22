@@ -175,7 +175,7 @@ From [Saving.md's test steps](../../../Plugins/FeloniousSim/Saving.md#test-it-in
 
 *Idea #277.*
 
-**Goal:** placeholder sounds for the phone buzz, pouring, snipping, the scale, the bag seal, the knock and counting cash. Played with the sound off, the loop should feel flatter than with it on.
+**Goal:** placeholder sounds for the phone buzz, pouring, snipping, the scale, the bag seal, the knock and counting cash. Played with the sound off, the loop should feel flatter than with it on. At the end of the week, the room also nudges a new player who gets stuck.
 
 **Before you start:** weeks 20 and 21 are merged. Branch `mcp/sounds`.
 
@@ -300,7 +300,7 @@ You can hear a whole day of it now, without Unreal: `python Tools/preview-sounds
 - [ ] Muted, with sound captions on, you can still play a whole day without missing anything
 - [ ] Every sound belongs to one Sound Class
 
-**Commits:** `art: import version one's placeholder sounds`, `art: MetaSounds so repeated sounds vary`, `feature: every core action makes a sound`. Then tick **Weeks 19 to 22** on the [roadmap](../../roadmap.md).
+**Commits:** `art: import version one's placeholder sounds`, `art: MetaSounds so repeated sounds vary`, `feature: every core action makes a sound`, `feature: the room nudges a new player who gets stuck`. Then tick **Weeks 19 to 22** on the [roadmap](../../roadmap.md).
 
 ---
 
