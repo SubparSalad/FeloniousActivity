@@ -39,7 +39,7 @@ The other columns are imported and wait for the version that uses them.
 
 ## Crafting/CraftingRows.h
 
-Recipes, their hands-on steps, the things they use and make, the crafting rules, the room things take up in a hiding spot you built, and what banding cash into bricks changes. The design is in the [crafting system design](https://claude.ai/artifact/9wghPWbD3Lj5Phyxz3LZoy). The tested rules that read these rows are in `Plugins/FeloniousSim` (`Crafting/CraftModel.h`, `Crafting/RecipeLearning.h` for who knows what); these structs move into that plugin when the crafting component is built (build weeks 10 to 12).
+Recipes, their hands-on steps, the things they use and make, the crafting rules, the room things take up in a hiding spot you built and how long it looks new, and what banding cash into bricks changes. The design is in the [crafting system design](https://claude.ai/artifact/9wghPWbD3Lj5Phyxz3LZoy). The tested rules that read these rows are in `Plugins/FeloniousSim` (`Crafting/CraftModel.h`, `Crafting/RecipeLearning.h` for who knows what); these structs move into that plugin when the crafting component is built (build weeks 10 to 12).
 
 Stations and tools are rows of `DT_Equipment`, and hazards are rows of `DT_HeatEvents`, so crafting has no tables of its own for them.
 
@@ -377,7 +377,7 @@ struct FELONIOUSACTIVITY_API FCraftRulesRow : public FTableRowBase
 	float RevealPerfectLevel = 6.f;
 };
 
-/** One row of DT_StashRules: how much room things take up in a hiding spot you built. The spot itself is its row in DT_Equipment. The tested rules that read both are in Storage/StashModel.h. */
+/** One row of DT_StashRules: how much room things take up in a hiding spot you built, and how long the work looks new. The spot itself is its row in DT_Equipment. The tested rules that read both are in Storage/StashModel.h. */
 USTRUCT(BlueprintType)
 struct FELONIOUSACTIVITY_API FStashRulesRow : public FTableRowBase
 {
@@ -394,6 +394,14 @@ struct FELONIOUSACTIVITY_API FStashRulesRow : public FTableRowBase
 	/** Liters that $1,000 of loose cash takes up. Neat bricks take BrickLitersPer1000USD in DT_CashRules. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Room")
 	float LitersPer1000USD = 0.12f;
+
+	/** In-game days until new work looks old by itself. It gets a little harder to find all the time. 0 means it never looks new. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "New work")
+	float FreshDays = 3.f;
+
+	/** How much of its concealment a spot has the minute it's built, from 0 to 100. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "New work")
+	float FreshConcealmentPercent = 60.f;
 
 	/** Designer notes. Not shown to players. */
 	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))

@@ -40,7 +40,7 @@ Months 0 to 9.
 | [Trimming, weighing and bagging](../Plugins/FeloniousSim/README.md#how-crafting-works-in-short) | ✅ | ✅ | ✅ |  | ✅ | [Build weeks 10 to 12](guides/build-weeks/weeks-10-13.md) |
 | [Naming your product](guides/demo-screens/name-your-product.md) | ✅ | ⬜ |  |  |  | [Build week 13](guides/build-weeks/weeks-10-13.md#week-13-name-your-product) |
 | [The phone and its orders](guides/demo-screens/phone.md) | ✅ | ✅ | ✅ | ✅ | ✅ | [Build week 14](guides/build-weeks/weeks-14-18.md#week-14-the-phone-buzzes-with-orders) |
-| [Regulars at the door](people-at-the-door.md) | ✅ | ✅ | ✅ | ✅ |  | [Build weeks 15 and 16](guides/build-weeks/weeks-14-18.md#weeks-15-and-16-three-regulars-at-the-door) |
+| [Regulars at the door](people-at-the-door.md) | ✅ | ✅ | ✅ | ✅ | ✅ | [Build weeks 15 and 16](guides/build-weeks/weeks-14-18.md#weeks-15-and-16-three-regulars-at-the-door) |
 | [Prices, haggling, the cash jar and rent](../Plugins/FeloniousSim/README.md#how-selling-works-in-short) | ✅ | ✅ | ✅ |  | ✅ | [Build weeks 17 to 19](guides/build-weeks/weeks-14-18.md#week-17-your-price-and-one-line-of-haggling) |
 | [Sleep, the day's summary and saving](../Plugins/FeloniousSim/Saving.md) | ✅ |  | ✅ |  |  | [Build weeks 20 and 21](guides/build-weeks/weeks-19-22.md#weeks-20-and-21-end-the-day-summary-sleep-and-save) |
 | [Sounds and music](audio/README.md) | ✅ | ✅ |  |  | ✅ | [Build week 22](guides/build-weeks/weeks-19-22.md#week-22-satisfying-sounds) |
@@ -88,7 +88,7 @@ Months 16 to 26, with demo versions 3 to 5.
 | [Making change by hand](mechanics/06-making-change.md) | ✅ | ⬜ | ⬜ |  |  | Claude can prepare its numbers and its code |
 | [Cash in bricks](../Plugins/FeloniousSim/README.md#how-cash-bricks-work-in-short) | ✅ | ✅ | ✅ |  | ✅ | Prepared, waiting for its stage |
 | [Skills that grow by doing](../Plugins/FeloniousSim/README.md#how-skills-work-in-short) | ✅ | ✅ | ✅ |  |  | Prepared, waiting for its stage |
-| [Strains and breeding](../Plugins/FeloniousSim/README.md#how-strains-and-genetics-work-in-short) | ✅ | ✅ | ✅ |  |  | Prepared, waiting for its stage |
+| [Strains and breeding](../Plugins/FeloniousSim/README.md#how-strains-and-genetics-work-in-short) | ✅ | ✅ | ✅ |  | ✅ | Prepared, waiting for its stage |
 | [Pests, mold and a bad batch](proposals/grow-problems.md) | ✅ | ✅ | ✅ |  | ✅ | Prepared, waiting for its stage |
 | [Exact buds](mechanics/01-bud-by-bud.md) | ✅ | ⬜ | ⬜ |  |  | Claude can prepare its numbers and its code |
 | [Gear that breaks and home repairs](../Plugins/FeloniousSim/README.md#how-gear-wears-out-in-short) | ✅ | ✅ | ✅ |  | ✅ | Prepared, waiting for its stage |

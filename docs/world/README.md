@@ -241,7 +241,7 @@ A kit is a set of 10 to 20 wall, window, door and roof pieces that snap together
 ### One block, start to finish
 
 1. **Row first.** Add it to `DT_Blocks` and run the map script. If the script complains, the block is in the wrong place.
-2. **Gray boxes.** The kit pieces come from `Tools/make-graybox-meshes.py`, the script that made the studio's props. I extend the script, and you place the pieces in Unreal.
+2. **Gray boxes.** The kit pieces come from a script like `Tools/make-graybox-meshes.py`, which made the studio's props, built on the shapes in `Tools/meshkit.py`. I write the script, and you place the pieces in Unreal.
 3. **Walk it.** Can you find the shop, the alley and the way out without a map?
 4. **Fill it with people and check the frame rate.** Do this before any texture, because a slow gray block never gets faster.
 5. **One texture set per kit,** plus signs. Words on signs are typed in Unreal, never painted by a generator.

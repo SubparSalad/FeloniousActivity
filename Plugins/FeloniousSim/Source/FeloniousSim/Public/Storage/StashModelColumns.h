@@ -25,6 +25,8 @@ namespace StashSim
 	inline constexpr TNumberColumn<FRules> RulesNumberColumns[] = {
 		{ "LitersPer100Grams", &FRules::LitersPer100Grams, 0.1f, 10.f },
 		{ "LitersPer1000USD", &FRules::LitersPer1000USD, 0.01f, 10.f },
+		{ "FreshDays", &FRules::FreshDays, 0.f, 30.f },
+		{ "FreshConcealmentPercent", &FRules::FreshConcealmentPercent, 0.f, 100.f },
 	};
 
 	inline constexpr const char* RulesTextColumns[] = { "Version", "Notes" };
@@ -54,6 +56,8 @@ namespace StashSim
 		Require(Data.Spot.SizeLiters > 0.f, "SizeLiters", "must be above 0, or it holds nothing");
 		Require(Data.Spot.BestConcealment > 0.f && Data.Spot.BestConcealment < 100.f, "EffectAmount",
 			"must be above 0 and below 100: a hiding spot hides something, and nothing is hidden for certain");
+		Require(!(Data.Rules.FreshDays > 0.f && Data.Rules.FreshConcealmentPercent >= 100.f), "FreshConcealmentPercent",
+			"must be below 100 while FreshDays is above 0, or new work is as hard to find as old");
 		Require(Data.Bricks.Rules.BrickLitersPer1000USD < Data.Rules.LitersPer1000USD, "BrickLitersPer1000USD",
 			"must be below LitersPer1000USD, or banding cash saves no room");
 		return Problems;
