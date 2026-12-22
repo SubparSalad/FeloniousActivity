@@ -42,6 +42,7 @@ The design docs are private for now, so these links open only for the project's 
 | [Age ratings and store rules](research/age-ratings-and-stores.md) | Where a game about growing and selling drugs can be sold and how it gets rated: the ratings to expect, what got other games refused, what each design choice does, the AI disclosure text, video and ad rules, and a checklist for each release. Research, not legal advice. |
 | [Steam store page draft](marketing/steam-store-page.md) | The store page text, tags and mature content text, briefs for the capsule, screenshots and trailer, and which stage delivers each claim. Not submitted to Steam. |
 | [Project setup](guides/project-setup.md) | Install the tools and get the project running on your PC. |
+| [Your first build](guides/first-build.md) | What to do when the first build stops: the new project, the simulation plugin, or an editor that won't open. Every click spelled out, for Linux. |
 | [Saving your work](guides/saving-your-work.md) | The daily loop: test, commit, push. |
 | [Naming and folders](guides/naming-and-folders.md) | Where files go and what to call them. |
 | [Your first month](guides/first-month/README.md) | A learning path in 20 sessions, from never having opened Unreal to walking around the gray-box studio and picking up a watering can. |
