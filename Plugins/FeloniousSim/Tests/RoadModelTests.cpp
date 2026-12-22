@@ -1851,7 +1851,6 @@ namespace
 		return Blocks;
 	}
 
-	constexpr double StreetMeters = 100.0; // one block and the street beside it
 	constexpr double DoorMeters = 40.0;    // from the street to somebody's door
 	constexpr double TalkSeconds = 20.0;   // real seconds of talk and money at each door
 
