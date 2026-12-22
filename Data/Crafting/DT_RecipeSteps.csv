@@ -11,3 +11,8 @@ Repair_ClipFan_1,5,Repair_ClipFan,1,Open it up,Force,Fixed,1,0.15,0.8,0,None,Fal
 Repair_ClipFan_2,5,Repair_ClipFan,2,Fit the parts,Finish,Fixed,1,0.1,0.6,0,None,False,2,"As Repair_Timer_2, and more forgiving."
 Repair_Exhaust_1,5,Repair_Exhaust,1,Open it up,Force,Fixed,1,0.15,0.8,0,None,False,1,"As Repair_ClipFan_1."
 Repair_Exhaust_2,5,Repair_Exhaust,2,Fit the parts,Finish,Fixed,1,0.05,0.5,0,None,False,2,"As Repair_Timer_2."
+Build_WindowFoil_1,5,Build_WindowFoil,1,Cover the glass,Finish,Fixed,1,0.1,0.6,0,None,False,1,"The value is how much of the glass is covered, from 0 to 1."
+Build_WindowFoil_2,5,Build_WindowFoil,2,Close the gaps,Finish,Fixed,1,0.05,0.5,0,None,False,2,"The value is how well the edges are closed, from 0 to 1. Light gets out at the edges, so it counts twice."
+Build_FanBox_1,5,Build_FanBox,1,Put it together,Force,Fixed,1,0.15,0.8,0.5,LoudWork,False,1,"The value is how hard you push, where 1 is just right. Past 1.5 the whole floor hears it, and the box still gets built. Steps stay this vague on purpose: no real build instructions (content rules)."
+Build_FanBox_2,5,Build_FanBox,2,Close the gaps,Finish,Fixed,1,0.05,0.5,0,None,False,2,"The value is how well the seams are closed, from 0 to 1. Smell gets out at the seams, so it counts twice."
+Repair_FanBox_1,5,Repair_FanBox,1,Fit the pad,Finish,Fixed,1,0.1,0.6,0,None,False,1,"The value is how snugly the pad sits, from 0 to 1."

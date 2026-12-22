@@ -62,6 +62,17 @@ namespace GearSim
 		return Gear;
 	}
 
+	bool Build(FGear& OutGear, const FWear& Wear, const CraftSim::FCraftResult& Work, CraftSim::FRandom& Random)
+	{
+		if (Work.bRuined || !(Work.OutputAmount > 0.f))
+		{
+			return false;
+		}
+		OutGear = NewGear(Wear, Random);
+		OutGear.Finish = Clamp01(Work.Finish);
+		return true;
+	}
+
 	std::uint32_t Run(FGear& Gear, const FWear& Wear, float Hours, bool bScheduledOn)
 	{
 		return WearsOut(Wear) && Wear.WearsBy == EWearsBy::Days ? WearDown(Gear, Wear, Hours / HoursPerDay, bScheduledOn) : 0u;
@@ -90,16 +101,18 @@ namespace GearSim
 
 	float EffectShare(const FGear& Gear, const FWear& Wear)
 	{
+		// 1 for gear from a shop, so multiplying by it changes nothing there.
+		const float AsBuilt = Clamp01(Gear.Finish);
 		if (!WearsOut(Wear))
 		{
-			return 1.f;
+			return AsBuilt;
 		}
 		if (HasFailed(Gear, Wear))
 		{
 			return 0.f;
 		}
 		const float Worn = Clamp01(Wear.WornShare);
-		return Worn + (1.f - Worn) * Clamp01(Gear.Condition);
+		return AsBuilt * (Worn + (1.f - Worn) * Clamp01(Gear.Condition));
 	}
 
 	bool OutletOn(const FGear& Timer, const FWear& Wear, bool bScheduledOn)
