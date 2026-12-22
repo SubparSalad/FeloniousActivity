@@ -87,10 +87,12 @@ Months 16 to 26, with demo versions 3 to 5.
 | [Skills that grow by doing](../Plugins/FeloniousSim/README.md#how-skills-work-in-short) | ✅ | ✅ | ✅ |  |  | Prepared, waiting for its stage |
 | [Strains and breeding](../Plugins/FeloniousSim/README.md#how-strains-and-genetics-work-in-short) | ✅ | ✅ | ✅ |  |  | Prepared, waiting for its stage |
 | [Pests, mold and exact buds](mechanics/01-bud-by-bud.md) | ✅ | ⬜ | ⬜ |  |  | Claude can prepare its numbers and its code |
+| [Gear that breaks and home repairs](../Plugins/FeloniousSim/README.md#how-gear-wears-out-in-short) | ✅ | ✅ | ✅ |  |  | Prepared, waiting for its stage |
 | [Hours, nerve and cover stories](mechanics/08-hours-in-the-day.md) | ✅ | ⬜ | ⬜ |  |  | Claude can prepare its numbers and its code |
 | [The long climb](progression.md) | ✅ | ✅ | ⬜ |  |  | Claude can prepare its code |
 | [The town past the Halcyon](world/README.md) | ✅ | ✅ |  | ✅ | ⬜ | Claude can prepare its art |
 | [Rival crews](rivals.md) | ✅ | ✅ | ⬜ |  |  | Claude can prepare its code |
+| [Running the laundromat](fronts.md) | ✅ | ✅ | ⬜ |  |  | Claude can prepare its code |
 | [Money washing and the first front](../Plugins/FeloniousSim/README.md#how-money-washing-works-in-short) | ✅ | ✅ | ✅ |  |  | Prepared, waiting for its stage |
 | [Vehicles and deliveries](vehicles.md) | ✅ | ✅ | ✅ |  | ⬜ | Claude can prepare its art |
 | [Making your character](../Data/Character/README.md) | ✅ | ✅ |  |  | ⬜ | Claude can prepare its art |
@@ -232,6 +234,17 @@ Nothing is held up by these: the designs already follow the suggested answers. T
   - Is a crew of twelve (MaxCrew) fun, or a spreadsheet?
   - Should the game ever confirm that someone talked, or only show CI-1 at discovery?
   - Is one late week the right line?
+
+### No date yet
+
+- [Running a front business](fronts.md#decisions-for-the-director)
+  - N1 Lorna sells on terms: $1,500 down, then half of each week?
+  - N2 Soap as real boxes that pile up?
+  - N3 No line on the page until Bookkeeping 4, only Lorna's face?
+  - N4 Does Lorna ever find out?
+  - N5 The visit as text first, and a scene only if there's time?
+  - N6 Late opening costs a wage for each extra hour, from Update 2 (#96)?
+  - N7 New machines at $750 instead of $1,500?
 
 ### Ideas to keep or cut, any time
 

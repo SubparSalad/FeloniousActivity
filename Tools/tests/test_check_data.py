@@ -465,10 +465,80 @@ class RulesBetweenCells(Workshop):
         self.set_cell("UI/DT_ScreenText.csv", verb, "Text", "Pick this up and put it down again")
         self.assert_says(f"Row {verb}, column Text: is 34 characters", "room for 24", count=1)
 
+    def test_a_front_that_is_priced_in_two_tables(self):
+        plan = (self.root / "Data/Fronts/DT_FrontPlans.csv").read_text(encoding="utf-8").splitlines()[1]
+        name, _, rest = plan.split(",", 2)
+        with (self.root / "Data/Money/DT_FrontTypes.csv").open("a", encoding="utf-8") as table:
+            table.write(f"{name},{rest}\n")
+        self.assert_says(f"Row {name}", "is in Data/Money/DT_FrontTypes.csv now", count=1)
+
+    def test_front_news_from_somebody_who_doesnt_know_it(self):
+        self.set_cell("Fronts/DT_FrontWeeks.csv", "BoilerOut", "HeardFrom", "NightNurse")
+        self.assert_says("Row Caretaker, column HearsAbout: BoilerOut isn't heard from Caretaker", count=1)
+
+    def test_a_shop_whose_hours_dont_add_up_to_a_week(self):
+        self.set_cell("Fronts/DT_FrontHours.csv", "Laundromat_10", "SundayPercent", "40")
+        self.assert_says("Laundromat is open 7 to 21", "They should add up to 100", count=1)
+
+    def test_an_investigator_whose_way_round_has_a_gap(self):
+        self.set_cell("Fronts/DT_FrontVisit.csv", next(iter(check_data.read_table(REPO / "Data/Fronts/DT_FrontVisit.csv").rows)), "Order", "20")
+        self.assert_says("Order must count 1, 2, 3 and so on", count=1)
+
+    def test_an_attendant_who_lies(self):
+        self.set_cell("Fronts/DT_FrontQuestions.csv", "Lorna_Good", "Story", "Best week ever.")
+        self.assert_says("Row Lorna_Good, column Story", "The attendant never lies", count=1)
+
     def test_every_rule_points_at_a_place_in_a_file(self):
         # Every message of a rule starts with a file, and with a row where there is one.
         self.set_cell("Growing/DT_Equipment.csv", "Lamp_GC75", "LightOutput", "0")
         self.assert_says("Data/Growing/DT_Equipment.csv:3:", "Row Lamp_GC75, column LightOutput", count=1)
+
+
+class GearThatWears(Workshop):
+    """A home repair is cheaper than new and fails sooner, and nothing quits without a sign."""
+
+    WEAR = "Growing/DT_GearWear.csv"
+
+    def test_wear_that_starts_before_the_gear_is_sold(self):
+        self.set_cell(self.WEAR, "Timer_Outlet", "Version", "3")
+        self.assert_says("Row Timer_Outlet, column Version", "only arrives in version 4", count=1)
+
+    def test_wear_on_something_that_isnt_gear(self):
+        self.replace(self.WEAR, "Fan_Clip,", "Fan_Clp,")
+        self.assert_says("Row Fan_Clp", "isn't a row of DT_Equipment", "Fan_Clip")
+
+    def test_a_repair_that_could_outlast_new_gear(self):
+        self.set_cell(self.WEAR, "Fan_Clip", "RepairsTo", "0.7")
+        self.assert_says("Row Fan_Clip, column RepairsTo", "below 0.667", count=1)
+
+    def test_gear_that_quits_without_a_sign(self):
+        self.set_cell(self.WEAR, "Fan_Clip", "SignsFrom", "0")
+        self.assert_says("Row Fan_Clip, column SignsFrom", count=1)
+
+    def test_gear_that_quits_and_says_nothing(self):
+        self.set_cell(self.WEAR, "Fan_Clip", "FailedLine", "")
+        self.assert_says("Row Fan_Clip, column FailedLine", count=1)
+
+    def test_wear_that_changes_nothing(self):
+        self.set_cell(self.WEAR, "Timer_Outlet", "Fails", "None")
+        self.set_cell(self.WEAR, "Timer_Outlet", "FailedLine", "")
+        self.assert_says("Row Timer_Outlet, column WornShare", count=1)
+
+    def test_a_repair_dearer_than_new_counting_whole_boxes(self):
+        self.set_cell("Crafting/DT_Recipes.csv", "Repair_Timer", "Input2Amount", "5")
+        self.assert_says("Row Repair_Timer, column Input2Amount", "2 of Parts_Box", "$12", "$9", count=1)
+
+    def test_a_repair_that_makes_gear_out_of_nothing(self):
+        self.set_cell("Crafting/DT_Recipes.csv", "Repair_Timer", "Input1", "Fan_Clip")
+        self.assert_says("Row Repair_Timer, column Input1", "Put Timer_Outlet", count=1)
+
+    def test_a_repair_of_gear_that_never_wears(self):
+        self.replace(self.WEAR, "Timer_Outlet,", "Lamp_SP100,")
+        self.assert_says("Row Repair_Timer, column Output", "never wears out", count=1)
+
+    def test_practice_that_would_count_twice(self):
+        self.set_cell("Crafting/DT_Recipes.csv", "Repair_Timer", "Xp", "8")
+        self.assert_says("Row Repair_Timer, column Xp", "Gear.Repaired", count=1)
 
 
 class BigChanges(Workshop):

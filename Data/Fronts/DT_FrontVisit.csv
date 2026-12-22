@@ -1,0 +1,9 @@
+Name,Release,Order,DisplayName,Seconds,Reads,WhatHeDoes,WhatYouCanDo,Notes
+Arrive,Stage3,1,In he comes,20,Nothing,"In with a bag of laundry. He asks which machine is good.","Point him at one that works. If they all do, say so.","He always brings a load, so the visit lasts exactly one wash."
+Door,Stage3,2,The door,15,Hours,"Reads the card on the door, then his watch.","Nothing. The card says what it says.",
+Machines,Stage3,3,The machines,30,Machines,"Walks the row with his lips moving. He is counting.","Get ahead of him and finish the one you were fixing.",
+Soap,Stage3,4,The soap,25,Supplies,"Looks at the shelf, then past you into the back.","Fill the TAKE ONE table. Shut the back door before he gets there, or be glad it's empty.","Anything illegal kept in the back is in plain view from here."
+Chairs,Stage3,5,The chairs,20,Customers,"Sits down. Counts who's waiting and the bags on the shelf.","Sit with him, or fold with somebody else.",
+Page,Stage3,6,The page,15,Books,"Asks for last week's page, if it's handy.","Hand it over. It's always handy.",
+Sheet,Stage3,7,The sheet,60,Sheet,"His sheet comes out of the dryer. He holds up one end and waits.","Take the other end. Three folds, a step closer each time, a question on each.",
+Card,Stage3,8,The card,10,Nothing,"Leaves a card on the counter: In order, or Noted.","Read it when he's gone. Everybody waits until he's gone.",

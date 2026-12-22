@@ -398,7 +398,7 @@ struct FELONIOUSACTIVITY_API FEquipmentRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Shop")
 	EEquipmentKind Kind = EEquipmentKind::Tool;
 
-	/** Who sells it: Online (the phone shop), Plumber, or None for things you can't buy. */
+	/** Who sells it: Online (the phone shop), Plumber, PawnShop, or None for things you can't buy. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Shop")
 	FName SoldBy;
 
@@ -456,6 +456,86 @@ struct FELONIOUSACTIVITY_API FEquipmentRow : public FTableRowBase
 
 	/** Designer notes. Not shown to players. */
 	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
+	FString Notes;
+};
+```
+
+## Growing/GearWearRow.h
+
+How gear wears out, quits and gets fixed at home (demo version 5). A row is named after its `DT_Equipment` row. The model that reads it is `Gear/GearModel.h` in the simulation plugin.
+
+```cpp
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Engine/DataTable.h"
+#include "GearWearRow.generated.h"
+
+/** What wears a piece of gear. */
+UENUM(BlueprintType)
+enum class EGearWearsBy : uint8
+{
+	Days,
+	Uses
+};
+
+/** What a worn-out piece does. None: only does its job worse. Stops: a dead fan. Sticks: a timer that no longer switches. */
+UENUM(BlueprintType)
+enum class EGearFails : uint8
+{
+	None,
+	Stops,
+	Sticks
+};
+
+/** One row of DT_GearWear. */
+USTRUCT(BlueprintType)
+struct FGearWearRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	/** Demo version it starts to wear in. Before that it never does. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
+	int32 Version = 1;
+
+	/** Days of running, or uses. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Wear")
+	EGearWearsBy WearsBy = EGearWearsBy::Days;
+
+	/** What it does once it's worn out. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Wear")
+	EGearFails Fails = EGearFails::None;
+
+	/** Running days, or uses, until an average one is worn out. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Wear")
+	float Life = 1.f;
+
+	/** How much longer or shorter one piece may last, as a share of Life. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Wear")
+	float LifeVariation = 0.f;
+
+	/** How much of its job it still does just before it's worn out, from 0 to 1. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Wear")
+	float WornShare = 1.f;
+
+	/** From this condition down you can see or hear it going. 1 is as new, 0 is worn out. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Wear")
+	float SignsFrom = 0.f;
+
+	/** The condition a perfect home repair brings it back to. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Repair")
+	float RepairsTo = 0.f;
+
+	/** What the player reads when they look at it and it shows signs. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Text")
+	FText SignsLine;
+
+	/** What they read once it has quit. Empty for gear that never quits. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Text")
+	FText FailedLine;
+
+	/** For us: why the numbers are what they are. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Notes")
 	FString Notes;
 };
 ```
@@ -2972,3 +3052,7 @@ The tables in [`Products/`](Products/README.md) start in Update 1, so they have 
 ## Rival rows: not yet
 
 The tables in [`Rivals/`](Rivals/README.md) start in stage 3, so they have no Unreal row structs yet and version one doesn't import them. Until the rival model is built, the column reference is [Rivals/README.md](Rivals/README.md) and the column lists in `Tools/check-data.py`.
+
+## Rows for running a front: not yet
+
+The tables in [`Fronts/`](Fronts/README.md) start in stage 3, so they have no Unreal row structs yet and version one doesn't import them. Until the front model is built, the column reference is [Fronts/README.md](Fronts/README.md) and the column lists in `Tools/check-data.py`.
