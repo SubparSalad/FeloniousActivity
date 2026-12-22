@@ -1,0 +1,149 @@
+// The closet: the pot under the lamp, the starter kit on its shelf and box, and
+// the wall clock beside it. The plant and the soil are the only health display
+// the game has, so they get the middle of the screen.
+
+import { LIGHT_DEFS, PX_PER_CM, drawLamp, drawLight, drawPlant, drawPot, lampY } from './plant.js';
+import * as art from './art.js';
+import { painter } from './dom.js';
+import { reasonText } from './words.js';
+
+const SOIL = { x: 190, y: 424 };   // the middle of the soil: the plant grows from here
+const CEILING = 34;
+const FLOOR = 484;
+const SHELF_Y = 322;
+const BOX_Y = 446;
+
+export function createCloset(game) {
+  const paint = painter();
+  let topY = 0;
+  let grab = null;   // the lamp's height when the drag began
+
+  const things = {
+    pot: (ui) => {
+      const { view, page } = ui;
+      const pot = view.pot;
+      const top = Math.min(SOIL.y - 8, SOIL.y + topY);
+      const base = { id: 'pot', name: pot.planted ? 'Plant' : 'Pot', box: [146, 416, 88, 70], chipAt: [SOIL.x, 512], mode: 'tap' };
+      if (page.held === 'soil') return { ...base, verb: 'Fill the pot', reason: reasonText(view.can.soil), hintKey: 'fill', onTap: () => game.fillPot() };
+      if (page.held === 'seeds') return { ...base, verb: 'Plant a seed', reason: reasonText(view.can.seed), hintKey: 'seed', onTap: () => game.plantSeed() };
+      if (page.held === 'can') {
+        return {
+          ...base, box: [128, 396, 124, 92], mode: 'pour', verb: 'Hold to pour', stopVerb: page.toggles ? 'Press to stop' : 'Pouring', hintKey: 'pour',
+          reason: reasonText(view.can.pour), onStart: () => game.pourStart(), onTick: (ms) => game.pour(ms), onEnd: () => game.pourEnd(),
+        };
+      }
+      if (pot.stage === 'Dead') return { ...base, box: [128, top, 124, 486 - top], verb: 'Clear it out', reason: reasonText(view.can.clear), hintKey: 'clear', onTap: () => game.clearPot() };
+      if (pot.harvest !== 'no') {
+        const words = { early: 'Harvest (early)', ready: 'Harvest', late: 'Harvest (late)' };
+        return { ...base, box: [128, top, 124, 486 - top], verb: words[pot.harvest], reason: reasonText(view.can.cut), hintKey: 'harvest', onTap: () => game.cut() };
+      }
+      if (!pot.soil) return { ...base, verb: '', reason: 'Needs soil first' };
+      if (!pot.planted) return { ...base, verb: '', reason: 'Needs a seed' };
+      return null;
+    },
+
+    lamp: (ui) => {
+      const y = SOIL.y + lampY(ui.view.lamp.heightCm);
+      return {
+        id: 'lamp', name: 'Lamp', box: [SOIL.x - 46, y - 30, 92, 46], chipAt: [SOIL.x + 92, y + 6], mode: 'drag', hintKey: 'lamp',
+        verb: 'Drag up or down',
+        onDragStart: () => { grab = ui.view.lamp.heightCm; },
+        onDrag: (dx, dy) => game.lamp(grab - dy / PX_PER_CM),
+        onDragEnd: () => game.lampEnd(),
+        onNudge: (step) => { game.lamp(ui.view.lamp.heightCm - step * ui.rules.tuning.LampStepCm, true); game.lampEnd(); },
+      };
+    },
+  };
+
+  return {
+    id: 'closet',
+    name: 'Closet',
+    icon: '<path d="M5 2 h20 v22 h-20 Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 22 V14 M15 17 C10 17 9 13 9 11 C13 11 15 13 15 17 M15 15 C20 15 21 11 21 9 C17 9 15 11 15 15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+
+    build: () => `
+      <defs>${LIGHT_DEFS}
+        <linearGradient id="closet-back" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a4232"/><stop offset="0.65" stop-color="#3a352c"/><stop offset="1" stop-color="#2b2925"/></linearGradient>
+        <clipPath id="closet-inside"><rect x="96" y="${CEILING}" width="246" height="${FLOOR - CEILING}"/></clipPath>
+      </defs>
+      <rect x="-300" y="-600" width="960" height="${FLOOR + 600}" fill="#343941"/>
+      <rect x="-300" y="${FLOOR}" width="960" height="400" fill="#262a30"/>
+      <path d="M-300 ${FLOOR} H660" stroke="#1c1f24" stroke-width="3"/>
+      <g data-part="spill"></g>
+      <rect x="88" y="${CEILING - 8}" width="262" height="${FLOOR - CEILING + 8}" fill="#565d68"/>
+      <rect x="96" y="${CEILING}" width="246" height="${FLOOR - CEILING}" fill="url(#closet-back)"/>
+      <path d="M96 ${FLOOR} L120 462 H320 L342 ${FLOOR} Z" fill="#23211d"/>
+      <path d="M-300 474 C-120 478 20 486 104 480" fill="none" stroke="#16181b" stroke-width="3"/>
+      <g transform="translate(46 96)" data-part="clock"></g>
+      <g clip-path="url(#closet-inside)"><g transform="translate(${SOIL.x} ${SOIL.y})" data-part="light"></g></g>
+      <rect x="262" y="${SHELF_Y}" width="80" height="7" fill="#6b6455"/>
+      <path d="M270 ${SHELF_Y + 7} l0 14 l10 -14 Z" fill="#544e42"/>
+      <rect x="266" y="${BOX_Y}" width="72" height="${FLOOR - BOX_Y}" fill="#8a7455" stroke="#a88f6b"/>
+      <path d="M302 ${BOX_Y} V${FLOOR}" stroke="#a88f6b" stroke-width="5" stroke-opacity="0.5"/>
+      <g data-part="shelf"></g>
+      <g transform="translate(${SOIL.x} ${SOIL.y})">
+        <g data-part="pot"></g>
+        <g class="plant-sway" data-part="plant"></g>
+        <g data-part="lamp"></g>
+      </g>
+      <g data-part="can"></g>
+      <g data-part="hand"></g>
+      <g data-part="door"></g>`,
+
+    update(root, ui) {
+      const { view, page } = ui;
+      const pot = view.pot;
+      const lamp = { on: true, heightCm: view.lamp.heightCm, distanceCm: view.lamp.gapCm, bestCm: ui.rules.lamp.bestGapCm, burnCm: ui.rules.lamp.burnGapCm };
+
+      paint(root, 'clock', view.clock.minute, () => art.clock(view.clock.minute));
+      paint(root, 'plant', [pot.stage, pot.size, pot.heightCm, pot.budFill, pot.droop, pot.yellowing, pot.tipBurn, pot.legginess, page.sprout], () => {
+        if (!pot.planted) { topY = 0; return ''; }
+        const drawn = drawPlant(pot);
+        topY = drawn.topY;
+        return page.sprout ? `<g class="sprout-pop">${drawn.svg}</g>` : drawn.svg;
+      });
+      paint(root, 'light', [lamp, topY], () => drawLight(lamp, topY));
+      paint(root, 'lamp', lamp.heightCm, () => drawLamp(lamp, CEILING - SOIL.y));
+      paint(root, 'pot', [pot.soil, pot.planted, Math.round(pot.soilWater * 50), pot.rootsSoaked, pot.dripping, pot.stage === 'Seed'], () => drawPot({
+        hasSoil: pot.soil, planted: pot.stage === 'Seed', water: pot.soilWater, soaked: pot.rootsSoaked, dripping: pot.dripping, puddle: pot.dripping ? 0.7 : pot.rootsSoaked ? 0.4 : 0,
+      }));
+      paint(root, 'spill', view.closet.opened, () => (view.closet.opened
+        ? `<path d="M96 ${FLOOR} L342 ${FLOOR} L400 720 L20 720 Z" fill="#ffd98a" fill-opacity="0.1"/>`
+        : `<path d="M110 ${FLOOR} L250 ${FLOOR} L230 720 L60 720 Z" fill="#ffd98a" fill-opacity="0.07"/>`));
+
+      const jar = view.trays.find((t) => t.where === 'closet');
+      const wiggle = (id) => (page.nudge === id ? ' class="nudge"' : '');
+      paint(root, 'shelf', [page.held === 'soil', page.held === 'seeds', pot.seeds, jar && jar.grams, page.nudge], () => `
+        ${page.held === 'soil' ? '' : `<g transform="translate(286 ${SHELF_Y})"><g${wiggle('FillPot')}>${art.soilBag()}</g></g>`}
+        ${page.held === 'seeds' ? '' : `<g transform="translate(325 ${SHELF_Y})"><g${wiggle('PlantSeed')}>${art.seedPacket(pot.seeds)}</g></g>`}
+        ${jar ? `<g transform="translate(302 ${BOX_Y})">${art.jar(jar.grams)}</g>` : ''}`);
+      paint(root, 'can', [page.held === 'can', page.canAt, page.nudge], () => (page.canAt === 'closet' && page.held !== 'can'
+        ? `<g transform="translate(116 ${FLOOR + 4}) scale(-1 1)"><g${wiggle('FirstWatering')}>${art.can()}</g></g>` : ''));
+      paint(root, 'hand', [page.pouring, page.held === 'can'], () => {
+        if (page.held !== 'can' || !page.pouring) return '';
+        return `<g transform="translate(${SOIL.x + 62} ${SOIL.y - 54})">${art.can(-38)}</g>
+          <path class="pour-stream" d="M${SOIL.x + 25} ${SOIL.y - 52} C${SOIL.x + 14} ${SOIL.y - 52} ${SOIL.x + 7} ${SOIL.y - 30} ${SOIL.x + 6} ${SOIL.y + 2}" fill="none" stroke="#9ccdf0" stroke-width="4" stroke-linecap="round"/>`;
+      });
+      paint(root, 'door', [view.closet.opened, page.nudge === 'OpenCloset'], () => (view.closet.opened
+        ? '<path d="M342 26 L372 6 L372 530 L342 492 Z" fill="#4b525d" stroke="#6f7784"/><circle cx="364" cy="272" r="4" fill="#c3cad4"/>'
+        : `<g class="${page.nudge === 'OpenCloset' ? 'nudge' : ''}"><path d="M342 34 L250 10 L250 526 L342 484 Z" fill="#4b525d" stroke="#7d8693" stroke-width="1.5"/>
+           <path d="M330 62 L264 46 L264 250 L330 246 Z M330 270 L264 278 L264 488 L330 462 Z" fill="none" stroke="#6a7380" stroke-width="2"/>
+           <circle cx="262" cy="272" r="5.5" fill="#d2d8e0"/></g>`));
+    },
+
+    things(ui) {
+      const { view, page } = ui;
+      if (!view.closet.opened) {
+        return [{ id: 'closet-door', name: 'Closet door', box: [246, 20, 96, 490], chipAt: [282, 246], verb: 'Open', mode: 'tap', onTap: () => game.openCloset() }];
+      }
+      const list = [things.lamp(ui)];
+      const pot = things.pot(ui);
+      if (pot) list.push(pot);
+      const free = !page.pouring;
+      if (free && page.held !== 'soil') list.push({ id: 'soil', name: 'Soil bag', box: [262, SHELF_Y - 58, 44, 58], chipAt: [284, SHELF_Y - 62], verb: 'Pick up', reason: view.pot.soil ? reasonText('HasSoil') : '', mode: 'tap', onTap: () => game.pickUp('soil') });
+      if (free && page.held !== 'seeds') list.push({ id: 'seeds', name: 'Seed packet', box: [310, SHELF_Y - 36, 32, 40], chipAt: [322, SHELF_Y + 34], verb: 'Pick up', reason: view.pot.planted ? reasonText('AlreadyPlanted') : view.pot.seeds < 1 ? reasonText('NoSeeds') : '', mode: 'tap', onTap: () => game.pickUp('seeds') });
+      if (free && view.trays.some((t) => t.where === 'closet')) list.push({ id: 'stash', name: 'Stash jar', box: [282, BOX_Y - 44, 40, 48], chipAt: [302, BOX_Y - 46], verb: 'Pick up', mode: 'tap', onTap: () => game.pickUp('stash') });
+      if (free && page.canAt === 'closet' && page.held !== 'can') list.push({ id: 'can', name: 'Watering can', box: [94, FLOOR - 38, 52, 44], chipAt: [104, FLOOR - 40], verb: 'Pick up', mode: 'tap', onTap: () => game.pickUp('can') });
+      return list;
+    },
+  };
+}

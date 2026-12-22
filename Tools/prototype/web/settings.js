@@ -1,0 +1,92 @@
+// The settings that matter on a phone. Names, help lines, limits and defaults
+// follow Data/UI/DT_Settings.csv and DT_SettingOptions.csv, so what a tester
+// learns here holds in the real game.
+
+const KEY = 'fa.settings';
+
+export const TABS = ['Controls', 'Sound', 'Captions'];
+
+export const ROWS = [
+  { key: 'HoldToUse', tab: 'Controls', name: 'Hold to use', help: 'Hold to pour and seal, or press once to start and again to stop.', fallback: 'Hold', options: [['Hold', 'Hold'], ['Toggle', 'Press on and off']] },
+  { key: 'InteractionHints', tab: 'Controls', name: 'Interaction hints', help: 'The word shown on things you can use.', fallback: 'Always', options: [['Always', 'Always'], ['FirstTime', 'First time only'], ['Off', 'Off']] },
+  { key: 'CameraMovement', tab: 'Controls', name: 'Camera movement', help: 'Reduced turns off sway, sliding and shake.', fallback: 'Full', options: [['Full', 'Full'], ['Reduced', 'Reduced']] },
+  { key: 'Vibration', tab: 'Controls', name: 'Vibration', help: 'The phone in your hand buzzes for texts and knocks.', fallback: true },
+  { key: 'MasterVolume', tab: 'Sound', name: 'Everything', help: 'Turns all sound up or down together.', fallback: 100, min: 0, max: 100, step: 5, unit: '%' },
+  { key: 'CuesVolume', tab: 'Sound', name: 'Phone and knocks', help: 'The sounds that want an answer.', fallback: 100, min: 0, max: 100, step: 5, unit: '%' },
+  { key: 'EffectsVolume', tab: 'Sound', name: 'Things you do', help: 'Pouring, snipping, the scale, sealing bags, counting cash.', fallback: 100, min: 0, max: 100, step: 5, unit: '%' },
+  { key: 'BackgroundVolume', tab: 'Sound', name: 'Room and street', help: "The lamp's hum.", fallback: 100, min: 0, max: 100, step: 5, unit: '%' },
+  { key: 'SoundCaptions', tab: 'Captions', name: 'Sound captions', help: 'Shows sounds that matter as words, such as [Phone buzzes]. Speech always shows.', fallback: false },
+  { key: 'TextSize', tab: 'Captions', name: 'Text size', help: 'The size of everything you read: captions, prompts, the phone and menus.', fallback: 100, options: [[100, 'Normal'], [130, 'Large'], [160, 'Largest']] },
+  { key: 'CaptionBackground', tab: 'Captions', name: 'Caption background', help: 'How dark the box behind captions is.', fallback: 75, min: 0, max: 100, step: 25, unit: '%' },
+  { key: 'CaptionTime', tab: 'Captions', name: 'Caption time', help: 'How long captions stay on screen.', fallback: 100, options: [[100, 'Normal'], [150, 'Longer'], [200, 'Longest']] },
+];
+
+const LEARNED_AFTER = 3; // "First time only": a hint goes away after this many uses
+
+// The browser's own storage. It can be missing or full, so nothing depends on it.
+export const store = {
+  read(key) {
+    try {
+      return JSON.parse(localStorage.getItem(key));
+    } catch (error) {
+      return null;
+    }
+  },
+  write(key, value) {
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+    } catch (error) {
+      // Private windows and full disks: the setting simply lasts until the page closes.
+    }
+  },
+};
+
+export function createSettings() {
+  const saved = store.read(KEY) || {};
+  const values = {};
+  for (const row of ROWS) values[row.key] = saved.values && row.key in saved.values ? saved.values[row.key] : row.fallback;
+  if (!saved.values && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    values.CameraMovement = 'Reduced';
+  }
+  const uses = saved.uses || {};
+  const listeners = [];
+
+  const keep = () => store.write(KEY, { values, uses });
+
+  function apply() {
+    const root = document.documentElement;
+    root.style.setProperty('--ts', String(values.TextSize / 100));
+    root.style.setProperty('--caption-bg', String(values.CaptionBackground / 100));
+    root.classList.toggle('ts-large', values.TextSize === 130);
+    root.classList.toggle('ts-largest', values.TextSize === 160);
+    root.classList.toggle('calm', values.CameraMovement === 'Reduced');
+    for (const listener of listeners) listener(values);
+  }
+
+  return {
+    get: (key) => values[key],
+    set(key, value) {
+      values[key] = value;
+      keep();
+      apply();
+    },
+    reset() {
+      for (const row of ROWS) values[row.key] = row.fallback;
+      keep();
+      apply();
+    },
+    onChange: (listener) => listeners.push(listener),
+    apply,
+    textScale: () => values.TextSize / 100,
+    captionTime: () => values.CaptionTime / 100,
+    holdMode: () => values.HoldToUse,
+    hintMode: () => values.InteractionHints,
+    showsHint: (key) => values.InteractionHints === 'Always'
+      || (values.InteractionHints === 'FirstTime' && (uses[key] || 0) < LEARNED_AFTER),
+    countUse(key) {
+      if ((uses[key] || 0) >= LEARNED_AFTER) return;
+      uses[key] = (uses[key] || 0) + 1;
+      keep();
+    },
+  };
+}

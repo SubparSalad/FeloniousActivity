@@ -1,0 +1,140 @@
+// The scale and the bags, close up. Tap the tray to drop buds on the pan, tap
+// the pan to take some back, and hold to seal. The scale's own display is the
+// only number: nothing here says whether a sealed bag came out light.
+
+import * as art from './art.js';
+import { painter, setHtml, wireHold } from './dom.js';
+import { bagPiles } from './table.js';
+import { capital, escapeHtml, reasonText, sizeText } from './words.js';
+
+const GRABS = [['handful', 'Handful'], ['pinch', 'Pinch'], ['crumb', 'Crumb']];
+
+export function createStation(game) {
+  const paint = painter();
+  const root = document.createElement('div');
+  root.className = 'station';
+  root.innerHTML = `
+    <div class="station-top">
+      <div class="seg-row"><span class="seg-name">Making</span><div class="seg" data-at="sizes"></div></div>
+      <div class="orders small" data-at="orders"></div>
+    </div>
+    <div class="station-table">
+      <svg viewBox="0 0 360 372" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+        <path d="M-200 -400 H560 V400 H-200 Z" fill="#6a5f52"/><path d="M-200 92 H560 M-200 252 H560" stroke="#5f5549" stroke-width="2"/>
+        <g data-part="tray"></g>
+        <g data-part="bags"></g>
+        <g data-part="scale"></g>
+        <g data-part="drop"></g>
+      </svg>
+      <button class="zone pan-zone" data-act="take" tabindex="-1" aria-label="Take buds back"></button>
+      <button class="zone tray-zone" data-act="add" tabindex="-1" aria-label="Add buds to the pan"></button>
+      <div class="tray-tabs" data-at="trays"></div>
+    </div>
+    <div class="station-foot">
+      <div class="seg-row"><span class="seg-name">Grab</span><div class="seg" data-at="grabs"></div></div>
+      <div class="pair"><button class="btn" data-act="take" data-at="take">Take back</button><button class="btn primary" data-act="add" data-at="add">Add</button></div>
+      <div class="pair"><button class="btn quiet" data-act="away">Step away</button><button class="btn fills" data-at="seal"><span data-label>Hold to seal</span></button></div>
+    </div>`;
+  const at = (name) => root.querySelector(`[data-at="${name}"]`);
+
+  let grab = 'pinch';
+  let ui = null;
+  let sealed = 0; // the label of the bag just made, for its little hop
+
+  function draw() {
+    const { view, rules, core } = ui;
+    const { scale } = view;
+    const trays = view.trays.filter((t) => t.where === 'table');
+    const tray = trays.find((t) => t.key === scale.tray);
+
+    setHtml(at('sizes'), rules.packages.map((p) => `<button data-act="size" data-row="${p.row}" aria-pressed="${p.row === scale.size}">${sizeText(p.grams)}</button>`).join(''));
+    setHtml(at('grabs'), GRABS.map(([row, name]) => `<button data-act="grab" data-row="${row}" aria-pressed="${row === grab}">${name}</button>`).join(''));
+    const orders = view.orders.filter((o) => o.status !== 'Texted');
+    setHtml(at('orders'), orders.length ? `<span class="dim">To fill:</span> ${orders.map((o) => {
+      const size = rules.packages.find((p) => p.row === o.package);
+      const who = rules.contacts.find((c) => c.row === o.customer);
+      return `<span class="nowrap">${escapeHtml(who ? who.displayName : o.customer)}, ${escapeHtml(size.displayName)}, ${core.clockText(o.visitMinute)}</span>`;
+    }).join('<br>')}` : '<span class="dim">No orders to fill</span>');
+    setHtml(at('trays'), trays.length > 1 ? trays.map((t) => `<button data-act="tray" data-row="${t.key}" aria-pressed="${t.key === scale.tray}">${escapeHtml(art.shortName(t.product || 'Your harvest', 16))}</button>`).join('') : '');
+
+    paint(root, 'tray', [tray && tray.key, tray && Math.ceil(tray.grams * 2)], () => (tray
+      ? `<g transform="translate(180 356)">${tray.kind === 'stash' ? `<g transform="translate(-134 -14) scale(1.35)">${art.jar(0)}</g>` : ''}<g transform="translate(${tray.kind === 'stash' ? 28 : 0} 0) scale(1.85)">${art.tray(tray.grams, Number(tray.key.replace(/\D/g, '')) || 3)}</g></g>` : ''));
+    paint(root, 'scale', [scale.reading, scale.exact, scale.targetGrams], () => {
+      const pieces = Math.min(26, Math.ceil(scale.reading * 2.6));
+      return `<g transform="translate(180 244) scale(2.5)">
+        <ellipse cx="0" cy="-34" rx="42" ry="10" fill="#9aa4b0" stroke="#c5ccd6"/><ellipse cx="0" cy="-35" rx="36" ry="7.4" fill="#aeb7c2"/>
+        <g transform="translate(0 -34)">${art.buds(pieces, 44, 13, 21, 5)}</g>
+        <path d="M-46 0 L-39 -26 C-20 -21 20 -21 39 -26 L46 0 Z" fill="#525a65" stroke="#8a94a1"/>
+        <rect x="-31" y="-20" width="62" height="17" rx="2.5" fill="${scale.exact ? '#d4f8ba' : '#a9c7a0'}" stroke="${scale.exact ? '#ffffff' : '#6f8a68'}" stroke-width="${scale.exact ? 1.4 : 0.7}"/>
+        <text x="3" y="-6.6" text-anchor="end" font-size="13.5" font-weight="700" fill="#16200f" style="font-family: var(--mono)">${scale.reading.toFixed(1)}</text>
+        <text x="5" y="-6.6" font-size="7" font-weight="700" fill="#16200f">g</text>
+        <text x="28.5" y="-12.5" text-anchor="end" font-size="4.6" fill="#33432b">TARGET</text>
+        <text x="28.5" y="-5.8" text-anchor="end" font-size="6.8" font-weight="700" fill="#33432b" style="font-family: var(--mono)">${scale.targetGrams.toFixed(1)}</text></g>`;
+    });
+    const piles = bagPiles(view.bags);
+    paint(root, 'bags', [piles, sealed], () => piles.slice(-4).map((pile, i) => {
+      const size = rules.packages.find((p) => p.row === pile.size);
+      const hop = pile.numbers.includes(sealed) ? ' class="hop"' : '';
+      return `<g transform="translate(${44 + i * 62} 74)"><g${hop}>${art.bag(pile.product, size.displayName, 1.1)}</g>${pile.numbers.length > 1 ? `<g transform="translate(20 -56)"><circle r="10" fill="#101215" stroke="#f3f1ec"/><text y="4" text-anchor="middle" font-size="11" font-weight="700" fill="#f3f1ec">${pile.numbers.length}</text></g>` : ''}</g>`;
+    }).join(''));
+
+    const addWhy = !tray ? 'NothingToWeigh' : tray.grams <= 0 ? 'TrayEmpty' : '';
+    const button = (name, why) => {
+      const node = at(name);
+      node.setAttribute('aria-disabled', String(Boolean(why)));
+      node.title = why ? reasonText(why) : '';
+    };
+    button('add', addWhy);
+    button('take', scale.reading <= 0 ? 'PanEmpty' : '');
+    at('seal').setAttribute('aria-disabled', String(Boolean(view.can.seal)));
+  }
+
+  // One grab: the core decides how much a pinch really was.
+  function move(verb) {
+    const reply = game.send(`${verb} ${grab}`);
+    if (reply.ok) game.sound('Buds');
+    else game.refuse(reply.why);
+  }
+
+  root.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-act]');
+    if (!button) return;
+    const { act, row } = button.dataset;
+    if (act === 'add' || act === 'take') move(act);
+    if (act === 'size') { game.send(`size ${row}`); game.sound('Tap'); }
+    if (act === 'grab') { grab = row; game.sound('Tap'); draw(); }
+    if (act === 'tray') { const reply = game.send(`tray ${row}`); if (!reply.ok) game.refuse(reply.why); }
+    if (act === 'away') game.close();
+  });
+
+  wireHold(at('seal'), {
+    ms: () => ui.rules.tuning.HoldSealMs,
+    settings: game.settings,
+    onDone: () => {
+      const reply = game.send('seal');
+      if (!reply.ok) game.refuse(reply.why);
+    },
+  });
+
+  return {
+    el: root,
+    region: 'room',
+    opened(next) {
+      ui = next;
+      sealed = 0;
+      // One tray and nothing chosen: start weighing from it straight away.
+      const trays = ui.view.trays.filter((t) => t.where === 'table');
+      const chosen = trays.find((t) => t.key === ui.view.scale.tray);
+      if (!chosen && trays.length) game.send(`tray ${(trays.find((t) => t.grams > 0) || trays[0]).key}`);
+      draw();
+    },
+    update(next) {
+      ui = next;
+      draw();
+    },
+    bagSealed(number) {
+      sealed = number;
+      if (ui) draw();
+    },
+  };
+}

@@ -1,0 +1,193 @@
+// The phone, in your hand: a home page, the texts, and your price.
+//
+// The game keeps running while you look at it, and the row of places stays in
+// view, so a knock can still reach you.
+
+import { setHtml } from './dom.js';
+import { ORDER_STATUS, capital, escapeHtml, reasonText, sizeText } from './words.js';
+
+export function createPhone(game) {
+  const root = document.createElement('div');
+  root.className = 'phone';
+  root.innerHTML = `
+    <div class="phone-body">
+      <div class="phone-status"><span data-at="time"></span><span data-at="day"></span></div>
+      <div class="phone-title"><button class="btn quiet back" data-act="back" aria-label="Back">‹</button><h2 data-at="title"></h2></div>
+      <div class="phone-page" data-at="page"></div>
+      <button class="btn putdown" data-act="down">Put the phone down</button>
+    </div>`;
+  const at = (name) => root.querySelector(`[data-at="${name}"]`);
+
+  let page = 'home';      // home, thread or price
+  let contact = '';
+  let draft = null;       // the price you are about to set, in cents
+  let ui = null;
+
+  const nameOf = (row) => {
+    const found = ui.rules.contacts.find((c) => c.row === row);
+    return found ? found.contactName || found.displayName : row;
+  };
+  const threadOf = (row) => ui.view.phone.threads.find((t) => t.contact === row);
+
+  // A small label above a text when it came on another day or much later.
+  function stamp(minute) {
+    const now = ui.view.clock.minute;
+    const day = Math.floor(now / 1440) - Math.floor(minute / 1440);
+    const when = day === 0 ? 'Today' : day === 1 ? 'Yesterday' : ui.core.dayText(minute);
+    return `${when} ${ui.core.clockText(minute)}`;
+  }
+
+  function orderCard(order) {
+    const size = ui.rules.packages.find((p) => p.row === order.package);
+    const texted = order.status === 'Texted';
+    const cannot = reasonText(ui.view.can.accept);
+    const answer = texted
+      ? `<div class="pair"><button class="btn primary" data-act="accept" data-id="${order.id}" ${cannot ? 'aria-disabled="true"' : ''}>Accept${cannot ? `<small>${escapeHtml(cannot)}</small>` : ''}</button>
+         <button class="btn" data-act="decline" data-id="${order.id}">Decline</button></div>`
+      : `<p class="status ${order.status === 'Sold' ? 'good' : ''}">${escapeHtml(ORDER_STATUS[order.status] || order.status)}</p>`;
+    return `<div class="order ${texted ? 'open' : ''}">
+      <p class="order-size"><strong>${escapeHtml(capital(size.displayName))}</strong> · ${sizeText(size.grams)}</p>
+      <p class="dim small">Knocks around ${ui.core.clockText(order.visitMinute)}</p>
+      <p class="dim small">Your price: ${ui.core.moneyText(order.bagPriceCents)}</p>${answer}</div>`;
+  }
+
+  const PAGES = {
+    home() {
+      const { phone } = ui.view;
+      const newest = phone.threads[0];
+      const last = newest && newest.entries[newest.entries.length - 1];
+      return `<p class="phone-clock">${ui.core.clockText(ui.view.clock.minute)}</p>
+        ${last ? `<button class="notice" data-act="thread" data-contact="${escapeHtml(newest.contact)}"><strong>${escapeHtml(nameOf(newest.contact))}</strong><span>${escapeHtml(ui.core.text(last.line))}</span></button>` : '<p class="dim no-texts">No texts yet</p>'}
+        <div class="apps">
+          <button class="app texts" data-act="texts"><span>Texts</span>${phone.unread ? `<b>${phone.unread}</b>` : ''}</button>
+          <button class="app price" data-act="price"><span>Price</span></button>
+        </div>`;
+    },
+    texts() {
+      const { threads } = ui.view.phone;
+      if (!threads.length) return '<p class="dim no-texts">No texts yet</p>';
+      return threads.map((t) => {
+        const last = t.entries[t.entries.length - 1];
+        return `<button class="notice" data-act="thread" data-contact="${escapeHtml(t.contact)}"><strong>${escapeHtml(nameOf(t.contact))}${t.unread ? ` <b class="badge">${t.unread}</b>` : ''}</strong><span>${escapeHtml(ui.core.text(last.line))}</span></button>`;
+      }).join('');
+    },
+    thread() {
+      const thread = threadOf(contact);
+      if (!thread) return '';
+      let before = -999;
+      return thread.entries.map((entry) => {
+        const label = entry.minute - before > 90 ? `<p class="stamp">${stamp(entry.minute)}</p>` : '';
+        before = entry.minute;
+        return `${label}<p class="bubble ${contact === 'Pruitt' ? 'mono' : ''}">${escapeHtml(ui.core.text(entry.line))}</p>${entry.order ? orderCard(entry.order) : ''}`;
+      }).join('');
+    },
+    price() {
+      const { price, packages, tuning } = ui.rules;
+      const now = ui.view.phone.priceCents;
+      if (draft === null) draft = now;
+      const share = (draft - price.minCents) / (price.maxCents - price.minCents);
+      return `<p class="dim center">Your price per gram</p>
+        <p class="price-big">${ui.core.moneyText(draft)}</p>
+        <p class="dim center small">Now: ${ui.core.moneyText(now)}</p>
+        <div class="price-row"><button class="btn step" data-act="less" aria-label="Lower">−</button>
+          <input type="range" data-act="slide" aria-label="Price per gram" min="${price.minCents}" max="${price.maxCents}" step="${tuning.PriceStepCents}" value="${draft}" style="--share:${share}">
+          <button class="btn step" data-act="more" aria-label="Raise">+</button></div>
+        <div class="price-ends dim small"><span>${ui.core.moneyText(price.minCents)}</span><span>${ui.core.moneyText(price.maxCents)}</span></div>
+        <table class="price-table"><thead><tr><th>A bag at this price</th><th></th><th>On the street</th></tr></thead><tbody>
+        ${packages.map((p) => `<tr><td>${escapeHtml(capital(p.displayName))} · ${sizeText(p.grams)}</td><td><strong>${ui.core.moneyText(p.bagCents[draft])}</strong></td><td class="dim">${ui.core.moneyText(p.streetCents)}</td></tr>`).join('')}</tbody></table>
+        <button class="btn primary wide" data-act="set" ${draft === now ? 'disabled' : ''}>${draft === now ? 'This is your price' : 'Set price'}</button>
+        <p class="dim center small">Applies to the next knock</p>`;
+    },
+  };
+
+  const TITLES = { home: () => '', texts: () => 'Texts', thread: () => nameOf(contact), price: () => 'Price' };
+
+  function draw(scroll = false) {
+    if (!ui) return;
+    const time = ui.core.clockText(ui.view.clock.minute);
+    if (at('time').textContent !== time) at('time').textContent = time;
+    const day = ui.core.dayText(ui.view.clock.minute);
+    if (at('day').textContent !== day) at('day').textContent = day;
+    const title = TITLES[page]();
+    if (at('title').textContent !== title) at('title').textContent = title;
+    root.dataset.page = page;
+    // The slider is being dragged: redrawing it would drop it from under the finger.
+    if (page === 'price' && sliding) return;
+    const changed = setHtml(at('page'), PAGES[page]());
+    if (changed && scroll) at('page').scrollTop = at('page').scrollHeight;
+  }
+
+  function openThread(row) {
+    contact = row;
+    page = 'thread';
+    const thread = threadOf(row);
+    if (thread && thread.unread) game.send(`read ${row}`);
+    draw(true);
+    at('page').scrollTop = at('page').scrollHeight;
+  }
+
+  let sliding = false;
+  root.addEventListener('input', (event) => {
+    if (event.target.dataset.act !== 'slide') return;
+    draft = Number(event.target.value);
+    // Update the words around the slider by hand and leave the slider alone.
+    const share = (draft - ui.rules.price.minCents) / (ui.rules.price.maxCents - ui.rules.price.minCents);
+    event.target.style.setProperty('--share', share);
+    at('page').querySelector('.price-big').textContent = ui.core.moneyText(draft);
+    at('page').querySelectorAll('.price-table tbody tr').forEach((row, i) => {
+      row.children[1].firstChild.textContent = ui.core.moneyText(ui.rules.packages[i].bagCents[draft]);
+    });
+  });
+  root.addEventListener('pointerdown', (event) => { if (event.target.dataset.act === 'slide') sliding = true; });
+  for (const type of ['pointerup', 'pointercancel', 'change']) {
+    root.addEventListener(type, () => {
+      if (!sliding) return;
+      sliding = false;
+      draw();
+    });
+  }
+
+  root.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-act]');
+    if (!button) return;
+    const { act } = button.dataset;
+    const step = ui.rules.tuning.PriceStepCents;
+    const { minCents, maxCents } = ui.rules.price;
+    if (act === 'slide') return;
+    if (act !== 'down') game.sound('Tap');
+    if (act === 'down') { game.close(); return; }
+    if (act === 'back') { page = page === 'thread' ? 'texts' : 'home'; draft = null; }
+    if (act === 'texts') page = 'texts';
+    if (act === 'price') { page = 'price'; draft = null; }
+    if (act === 'thread') { openThread(button.dataset.contact); return; }
+    if (act === 'less') draft = Math.max(minCents, draft - step);
+    if (act === 'more') draft = Math.min(maxCents, draft + step);
+    if (act === 'set') { game.send(`price ${draft}`); draft = null; }
+    if (act === 'accept') {
+      if (button.getAttribute('aria-disabled') === 'true') { game.sound('Refuse'); return; }
+      game.send(`accept ${button.dataset.id}`);
+    }
+    if (act === 'decline') game.send(`decline ${button.dataset.id}`);
+    draw(act === 'accept' || act === 'decline');
+  });
+
+  return {
+    el: root,
+    region: 'room',
+    // Picking it up opens the newest text you haven't read, or the home page.
+    opened(next) {
+      ui = next;
+      draft = null;
+      const unread = ui.view.phone.threads.find((t) => t.unread);
+      if (unread) openThread(unread.contact);
+      else { page = 'home'; draw(); }
+    },
+    update(next) {
+      const before = ui && threadOf(contact) ? threadOf(contact).entries.length : 0;
+      ui = next;
+      const thread = page === 'thread' && threadOf(contact);
+      if (thread && thread.unread) game.send(`read ${contact}`);
+      draw(Boolean(thread && thread.entries.length !== before));
+    },
+  };
+}

@@ -1,0 +1,284 @@
+// The full-screen cards: the title, naming your product, Pruitt's note, the end
+// of the day, pause, settings, the playtest page and the eviction.
+
+import { bag } from './art.js';
+import { setHtml } from './dom.js';
+import { ROWS, TABS } from './settings.js';
+import { escapeHtml, gramsText, reasonText } from './words.js';
+
+function make(className, html) {
+  const node = document.createElement('div');
+  node.className = className;
+  if (html) node.innerHTML = html;
+  return node;
+}
+
+// Runs a button's action by its data-act name.
+function wire(root, actions) {
+  root.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-act]');
+    if (!button || button.disabled || !actions[button.dataset.act]) return;
+    actions[button.dataset.act](button, event);
+  });
+}
+
+export function createTitle(game) {
+  const root = make('screen title');
+  let asking = false;
+  const draw = (ui) => {
+    const last = game.lastRun();
+    const canContinue = ui.core.hasSave();
+    setHtml(root, `<div class="title-top"><h1>Felonious<br>Activity</h1><p class="tag">Suspected of everything. Convicted of nothing.</p></div>
+      ${asking ? `<div class="card ask"><p>${last ? `Start over? Your run on day ${last.day} will be deleted.` : 'Start over? Your run will be deleted.'}</p>
+        <div class="pair"><button class="btn" data-act="fresh">Start over</button><button class="btn primary" data-act="keep">Keep my run</button></div></div>`
+      : `<div class="stack">
+        ${canContinue ? `<button class="btn primary wide" data-act="continue">Continue${last ? `<small>Day ${last.day} · ${ui.core.moneyText(last.cents)} in the jar</small>` : ''}</button>` : ''}
+        <button class="btn ${canContinue ? '' : 'primary'} wide" data-act="new">New run</button>
+        <button class="btn wide" data-act="settings">Settings</button></div>`}
+      <p class="dim small foot">Browser prototype of demo version one. Gray boxes on purpose: it's here to find out whether growing, bagging and selling is fun.</p>`);
+  };
+  let ui = null;
+  wire(root, {
+    continue: () => game.resume(),
+    new: () => { if (ui.core.hasSave()) { asking = true; draw(ui); } else game.newRun(); },
+    fresh: () => { asking = false; game.newRun(); },
+    keep: () => { asking = false; draw(ui); },
+    settings: () => game.open('settings'),
+  });
+  return { el: root, region: 'full', pauses: true, opened(next) { ui = next; asking = false; draw(ui); }, update(next) { ui = next; draw(ui); } };
+}
+
+export function createNote(game) {
+  const root = make('note-view', '<div class="paper"><p data-at="text"></p></div><button class="btn" data-act="back">Put it back</button>');
+  wire(root, { back: () => game.close() });
+  return {
+    el: root,
+    region: 'room',
+    opened(ui) {
+      // One sentence per line, the way it hangs on the fridge.
+      const text = ui.core.text(ui.rules.note).replace(/([.!?]) (?=\S)/g, '$1\n');
+      root.querySelector('[data-at="text"]').textContent = text;
+    },
+    update() {},
+  };
+}
+
+export function createNaming(game) {
+  const root = make('screen naming', `
+    <div class="screen-body">
+      <p class="lead" data-at="prompt"></p>
+      <input class="name-box" data-at="box" type="text" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Product name">
+      <p class="name-info small"><span class="dim">Letters, numbers, spaces and - ' only</span><span class="dim" data-at="count"></span></p>
+      <p class="bad" data-at="refusal" role="alert"></p>
+      <div class="pair"><button class="btn" data-act="suggest">Suggest a name</button><button class="btn primary" data-act="done">Done</button></div>
+      <svg class="label-preview" viewBox="-60 -66 120 72" aria-hidden="true" data-at="label"></svg>
+    </div>`);
+  const at = (name) => root.querySelector(`[data-at="${name}"]`);
+  const box = at('box');
+  let ui = null;
+
+  function preview() {
+    const most = ui.rules.tuning.NameMaxLength;
+    const size = ui.rules.packages.find((p) => p.row === ui.view.scale.size);
+    at('count').textContent = `${box.value.length} / ${most}`;
+    at('label').innerHTML = bag(box.value || '?', size.displayName, 1.15);
+  }
+  function done() {
+    const reply = game.send(`name ${box.value.trim()}`);
+    if (reply.ok) return;
+    game.sound('Refuse');
+    at('refusal').textContent = reply.why === 'NameRefused' ? ui.core.text(ui.rules.nameRefused) : reasonText(reply.why);
+  }
+  box.addEventListener('input', () => {
+    // The box only takes what a label can carry.
+    const clean = box.value.replace(/[^\p{L}\p{N} '\-]/gu, '').replace(/ {2,}/g, ' ');
+    if (clean !== box.value) box.value = clean;
+    at('refusal').textContent = '';
+    preview();
+  });
+  box.addEventListener('keydown', (event) => { if (event.key === 'Enter') { event.preventDefault(); done(); } });
+  wire(root, { suggest: () => game.send('suggest'), done });
+  return {
+    el: root,
+    region: 'full',
+    opened(next) {
+      ui = next;
+      box.maxLength = ui.rules.tuning.NameMaxLength;
+      box.value = '';
+      at('refusal').textContent = '';
+      at('prompt').textContent = ui.core.text(ui.rules.namePrompt);
+      preview();
+    },
+    update(next) { ui = next; },
+    suggested(text) {
+      box.value = text;
+      at('refusal').textContent = '';
+      preview();
+    },
+  };
+}
+
+// Seven dots for the week: a ring on today, a bigger amber one with a $ on rent day.
+function weekDots(today, rentDay) {
+  let out = '';
+  for (let i = 0; i < 7; i += 1) {
+    const rent = i === rentDay;
+    out += `<i class="${rent ? 'rent' : ''} ${i === today ? 'today' : ''} ${i < today ? 'past' : ''}">${rent ? '$' : ''}</i>`;
+  }
+  return `<div class="dots" aria-hidden="true">${out}</div>`;
+}
+
+export function createSummary(game) {
+  const root = make('screen summary');
+  wire(root, { wake: () => game.wake(), quit: () => game.quit() });
+  function draw({ view, core }) {
+    const s = view.summary;
+    if (!s) return;
+    const money = (cents, sign = '') => `${cents > 0 ? sign : ''}${core.moneyText(cents)}`;
+    const days = s.daysUntilRent;
+    const weekday = core.dayText(s.rentWeekday * 1440).split(' ')[0];
+    const rent = days === 0 ? `Rent, ${core.moneyText(s.rentCents)}, was due today` : days === 1 ? `Rent, ${core.moneyText(s.rentCents)}, is due tomorrow` : `Rent, ${core.moneyText(s.rentCents)}, is due in ${days} days, on ${weekday}`;
+    const row = (name, value, kind = '') => `<dt>${name}</dt><dd class="${kind}">${value}</dd>`;
+    setHtml(root, `<div class="screen-body">
+      <p class="dim">${core.dayText((s.day - 1) * 1440)}</p><h1>End of the day</h1>
+      ${s.moneyLine ? `<p class="lead line">${escapeHtml(core.text(s.moneyLine))}</p>` : ''}
+      ${s.plantLine ? `<p class="lead line plant-line">${escapeHtml(core.text(s.plantLine))}</p>` : ''}
+      <div class="card"><h3>Money</h3><dl class="rows">
+        ${row('In', money(s.moneyInCents, '+'), s.moneyInCents ? 'good' : '')}${row('Out', money(s.moneyOutCents, '−'), s.moneyOutCents ? 'bad' : '')}${row('In the jar', money(s.cashCents))}</dl>
+        <p class="rent-line">${rent}</p>${weekDots(s.weekday, s.rentWeekday)}</div>
+      <div class="card"><h3>Product</h3><dl class="rows">
+        ${row('Bags sold', s.bagsSold ? `${s.bagsSold} · ${gramsText(s.gramsSold)}` : '0')}${row('Bags on the table', s.bagsOnTable)}${row('Buds left', gramsText(s.gramsOnTrays))}
+        ${row('Orders', s.ordersTexted)}${row('Customers lost', s.customersLost, s.customersLost ? 'bad' : '')}</dl></div>
+      </div>
+      <div class="screen-foot"><p class="saved ${s.saved ? 'good' : 'dim'}">${s.saved ? '✓ Saved' : 'Saving'}</p>
+        <button class="btn" data-act="quit">Save and quit</button><button class="btn primary" data-act="wake" ${s.saved ? '' : 'disabled'}>Wake up</button></div>`);
+  }
+  return { el: root, region: 'full', pauses: true, opened(ui) { draw(ui); root.scrollTop = 0; }, update: draw };
+}
+
+export function createEviction(game) {
+  const root = make('screen eviction');
+  wire(root, { fresh: () => game.newRun(), quit: () => game.quit() });
+  function draw({ view, core }) {
+    if (!view.ending) return;
+    const text = core.text(view.ending.line);
+    // The first word is the headline, as on a notice.
+    const [, head, rest] = text.match(/^(\S+)\s+([\s\S]*)$/) || [null, text, ''];
+    setHtml(root, `<div class="screen-body"><h1>${escapeHtml(head)}</h1><p class="lead">${escapeHtml(rest)}</p></div>
+      <div class="screen-foot"><button class="btn primary" data-act="fresh">Start over</button><button class="btn" data-act="quit">Quit to title</button></div>`);
+  }
+  return { el: root, region: 'full', pauses: true, opened: draw, update: draw };
+}
+
+const CONTROLS = [
+  ['Tap', 'Pick up, open, put down, or use what you hold'],
+  ['Press and hold', 'Pour, seal a bag, count the jar, sleep'],
+  ['Drag', "Raise or lower the lamp on its chain"],
+  ['Swipe sideways', 'Turn to the door, the table, the closet or the bed. The row at the bottom does the same'],
+  ['Shaking tile', 'Something over there wants you'],
+];
+
+export function createPause(game) {
+  const root = make('screen pause');
+  wire(root, { resume: () => game.close(), settings: () => game.open('settings'), playtest: () => game.open('playtest'), quit: () => game.quit() });
+  function draw({ view, core }) {
+    if (view.phase !== 'awake') return;
+    setHtml(root, `<div class="screen-body"><h1>Paused</h1><p class="dim">${core.dayText(view.clock.minute)} · ${core.clockText(view.clock.minute)}</p>
+      <div class="stack"><button class="btn primary wide" data-act="resume">Resume</button><button class="btn wide" data-act="settings">Settings</button>
+        <button class="btn wide" data-act="playtest">Playtest report</button><button class="btn wide" data-act="quit">Quit to title</button></div>
+      <p class="dim small">Your run is saved as you play.</p>
+      <div class="card"><h3>Controls</h3><dl class="controls">${CONTROLS.map(([how, what]) => `<dt>${how}</dt><dd>${what}</dd>`).join('')}</dl></div></div>`);
+  }
+  return { el: root, region: 'full', pauses: true, opened: draw, update: draw };
+}
+
+export function createSettingsScreen(game) {
+  const { settings } = game;
+  const root = make('screen settings-screen', `<div class="screen-head"><h2>Settings</h2><button class="btn quiet" data-act="back">Done</button></div>
+    <div class="seg tabs" data-at="tabs"></div><div class="screen-body" data-at="rows"></div>
+    <div class="screen-foot"><button class="btn" data-act="reset">Put everything back</button></div>`);
+  const at = (name) => root.querySelector(`[data-at="${name}"]`);
+  let tab = TABS[0];
+
+  function control(row) {
+    const value = settings.get(row.key);
+    if (row.options) return `<div class="seg">${row.options.map(([v, name]) => `<button data-act="pick" data-key="${row.key}" data-value="${v}" aria-pressed="${v === value}">${name}</button>`).join('')}</div>`;
+    if ('min' in row) return `<div class="slide-row"><input type="range" data-key="${row.key}" aria-label="${row.name}" min="${row.min}" max="${row.max}" step="${row.step}" value="${value}" style="--share:${(value - row.min) / (row.max - row.min)}"><output>${value}${row.unit}</output></div>`;
+    return `<div class="seg"><button data-act="pick" data-key="${row.key}" data-value="true" aria-pressed="${value === true}">On</button><button data-act="pick" data-key="${row.key}" data-value="false" aria-pressed="${value === false}">Off</button></div>`;
+  }
+  function draw() {
+    setHtml(at('tabs'), TABS.map((t) => `<button data-act="tab" data-value="${t}" aria-pressed="${t === tab}">${t}</button>`).join(''));
+    setHtml(at('rows'), ROWS.filter((r) => r.tab === tab).map((row) => `<div class="set-row"><p><strong>${row.name}</strong></p>${control(row)}<p class="dim small">${escapeHtml(row.help)}</p></div>`).join(''));
+  }
+  root.addEventListener('input', (event) => {
+    const { key } = event.target.dataset;
+    if (!key) return;
+    const row = ROWS.find((r) => r.key === key);
+    const value = Number(event.target.value);
+    settings.set(key, value);
+    event.target.style.setProperty('--share', (value - row.min) / (row.max - row.min));
+    event.target.nextElementSibling.textContent = `${value}${row.unit}`;
+  });
+  root.addEventListener('change', (event) => { if (event.target.dataset.key) game.sound(event.target.dataset.key === 'CuesVolume' ? 'PhoneBuzz' : 'ScaleBeep'); });
+  wire(root, {
+    back: () => game.back(),
+    tab: (button) => { tab = button.dataset.value; at('rows').scrollTop = 0; draw(); },
+    pick: (button) => {
+      const row = ROWS.find((r) => r.key === button.dataset.key);
+      const raw = button.dataset.value;
+      settings.set(row.key, row.options ? row.options.find(([v]) => String(v) === raw)[0] : raw === 'true');
+      if (row.key === 'Vibration' && raw === 'true') game.buzz();
+      draw();
+    },
+    reset: () => { settings.reset(); draw(); },
+  });
+  return { el: root, region: 'full', pauses: true, opened: draw, update() {} };
+}
+
+// For whoever runs the fun check. Everything stays on this device until the
+// person playing copies it out themselves.
+export function createPlaytest(game) {
+  const root = make('screen playtest', `<div class="screen-head"><h2>Playtest report</h2><button class="btn quiet" data-act="back">Done</button></div>
+    <div class="screen-body"><p class="dim small">Made from the log of this sitting. It stays on this device unless you copy it out.</p>
+      <pre class="report small" data-at="report">Working it out…</pre></div>
+    <div class="screen-foot"><button class="btn" data-act="save">Copy the save</button><button class="btn primary" data-act="copy">Copy the report</button></div>`);
+  const at = (name) => root.querySelector(`[data-at="${name}"]`);
+  let ui = null;
+  async function copy(text, button) {
+    const words = button.textContent;
+    let ok = false;
+    try {
+      await navigator.clipboard.writeText(text);
+      ok = true;
+    } catch (error) {
+      // No clipboard here: put the text on the page, selected, so it can be copied by hand.
+      at('report').textContent = text;
+      const range = document.createRange();
+      range.selectNodeContents(at('report'));
+      window.getSelection().removeAllRanges();
+      window.getSelection().addRange(range);
+    }
+    button.textContent = ok ? 'Copied' : 'Selected. Copy it by hand';
+    setTimeout(() => { button.textContent = words; }, 2200);
+  }
+  wire(root, {
+    back: () => game.back(),
+    copy: (button) => copy(at('report').textContent, button),
+    save: (button) => copy(ui.core.exportSave(), button),
+  });
+  return {
+    el: root,
+    region: 'full',
+    pauses: true,
+    async opened(next) {
+      ui = next;
+      at('report').textContent = 'Working it out…';
+      try {
+        at('report').textContent = (await ui.core.report(ui.core.logs().map((l) => l.id))) || 'Nothing to report yet.';
+      } catch (error) {
+        at('report').textContent = 'The report could not be made.';
+      }
+    },
+    update() {},
+  };
+}

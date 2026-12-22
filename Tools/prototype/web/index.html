@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Felonious Activity: browser prototype</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#101215">
+<meta name="description" content="A gray-box prototype of Felonious Activity's demo version one, for a phone browser.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app">
+  <div id="room">
+    <div id="spots"></div>
+    <button id="pause-button" type="button" aria-label="Pause"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M5 3 v12 M13 3 v12" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg></button>
+    <div id="handbar" hidden></div>
+    <div id="overlay" hidden></div>
+    <div id="toast" role="status" hidden></div>
+  </div>
+  <nav id="spotstrip" aria-label="Turn to"></nav>
+  <div id="full" hidden></div>
+  <div id="captions" aria-live="polite"></div>
+  <div id="boot"><p class="dim">Starting…</p></div>
+  <div id="fade"></div>
+</main>
+<script type="module" src="main.js"></script>
+</body>
+</html>

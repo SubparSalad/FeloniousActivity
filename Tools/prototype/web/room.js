@@ -1,0 +1,472 @@
+// The room: four places to stand (door, table, closet, bed), the things you
+// can touch in each, and how touching works.
+//
+// The design's first rule is that the room is the interface. On a keyboard the
+// game shows one prompt for the thing you look at ("E  Pick up phone"). A phone
+// has no "look at", so here every thing you can use right now carries its verb
+// as a small chip, and a thing you can't use yet says why when you touch it.
+//
+// Three kinds of touch, the same three the design has:
+//   tap   pick up, open, put down, use what you hold
+//   hold  the safety holds (sleep, count the jar) and the long ones (pouring)
+//   drag  the lamp on its chain
+//
+// A scene (closet.js, table.js, door.js, bed.js) draws its place and lists its
+// things. This file owns the gestures, the chips and the row of places.
+
+const SVG_NS = 'http://www.w3.org/2000/svg';
+export const SCENE_W = 360;
+export const SCENE_H = 580;
+
+const CHIP_PX = 13.5;         // the size of the words on a chip, in screen pixels
+const HAND_PX = 68;           // the height of the bar that shows what you hold
+const TAP_SLOP = 12;          // px a finger may wander and still count as a tap
+const HOLD_SLOP = 60;         // px a finger may slide while holding before it lets go
+const REASON_MS = 2600;       // how long a "can't yet" reason stays up
+const ARMED_MS = 3000;        // press on and off: how long the second press may take
+const POUR_EVERY_MS = 100;    // how often a long hold reports in
+
+function el(name, attrs = {}, parent = null) {
+  const node = document.createElementNS(SVG_NS, name);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+  if (parent) parent.appendChild(node);
+  return node;
+}
+
+export function createRoom({ host, strip, scenes, settings, onSpot, onUse }) {
+  const state = {
+    spot: null,
+    ui: null,
+    signatures: new Map(),
+    reasons: new Map(),   // thing id -> time its reason chip goes away
+    armed: null,          // press on and off: { id, until }
+    running: null,        // a long hold in progress: { thing, stop }
+    textScale: 1,
+    scale: 1,             // screen pixels to one scene unit
+  };
+  const parts = new Map(); // scene id -> { scene, section, svg, art, hots, chips }
+
+  host.innerHTML = '';
+  strip.innerHTML = '';
+  for (const scene of scenes) {
+    const section = document.createElement('section');
+    section.className = 'spot';
+    section.dataset.spot = scene.id;
+    section.setAttribute('aria-label', scene.name);
+    const svg = el('svg', { viewBox: `0 0 ${SCENE_W} ${SCENE_H}`, preserveAspectRatio: 'xMidYMax meet', role: 'group' }, section);
+    const art = el('g', { class: 'art' }, svg);
+    art.innerHTML = scene.build();
+    const hots = el('g', { class: 'hots' }, svg);
+    const chips = el('g', { class: 'chips', 'pointer-events': 'none' }, svg);
+    host.appendChild(section);
+    parts.set(scene.id, { scene, section, svg, art, hots, chips });
+
+    const tab = document.createElement('button');
+    tab.type = 'button';
+    tab.dataset.spot = scene.id;
+    tab.innerHTML = `<svg viewBox="0 0 30 26" aria-hidden="true">${scene.icon}</svg><span>${scene.name}</span>`;
+    tab.addEventListener('click', () => goTo(scene.id));
+    strip.appendChild(tab);
+  }
+
+  // ---- Which place you face ----
+
+  function goTo(id, instant = false) {
+    const part = parts.get(id);
+    if (!part) return;
+    const calm = document.documentElement.classList.contains('calm');
+    host.scrollTo({ left: part.section.offsetLeft, behavior: instant || calm ? 'auto' : 'smooth' });
+    setSpot(id);
+  }
+
+  function setSpot(id) {
+    if (state.spot === id) return;
+    stopRunning();
+    state.spot = id;
+    for (const tab of strip.children) {
+      if (tab.dataset.spot === id) tab.setAttribute('aria-current', 'true');
+      else tab.removeAttribute('aria-current');
+    }
+    if (onSpot) onSpot(id);
+  }
+
+  let scrollTimer = 0;
+  host.addEventListener('scroll', () => {
+    clearTimeout(scrollTimer);
+    scrollTimer = setTimeout(() => {
+      const index = Math.round(host.scrollLeft / Math.max(1, host.clientWidth));
+      const scene = scenes[Math.max(0, Math.min(scenes.length - 1, index))];
+      if (scene) setSpot(scene.id);
+    }, 90);
+  }, { passive: true });
+
+  // Keep facing the same place when the screen turns or the window changes size,
+  // and keep the words on the chips the same size on every screen.
+  const fit = () => {
+    const scale = Math.min(host.clientWidth / SCENE_W, host.clientHeight / SCENE_H);
+    state.scale = scale > 0 ? scale : 1;
+    const part = parts.get(state.spot);
+    if (part) host.scrollTo({ left: part.section.offsetLeft, behavior: 'auto' });
+    refresh();
+  };
+  if (window.ResizeObserver) new ResizeObserver(fit).observe(host);
+  else window.addEventListener('resize', fit);
+
+  // ---- Drawing ----
+
+  function update(ui) {
+    state.ui = ui;
+    state.textScale = settings.textScale();
+    const now = performance.now();
+    for (const part of parts.values()) {
+      part.scene.update(part.art, ui);
+      const things = part.scene.things(ui) || [];
+      part.things = things;
+      const shown = things.map((t) => chipFor(t, now));
+      const signature = JSON.stringify([state.textScale, state.scale, Boolean(ui.page.held), things.map((t, i) => [t.id, t.box, t.mode, shown[i]])]);
+      if (state.signatures.get(part.scene.id) !== signature) {
+        state.signatures.set(part.scene.id, signature);
+        drawThings(part, things, shown);
+      }
+    }
+  }
+
+  // What a thing's chip says right now, or null for no chip.
+  function chipFor(thing, now) {
+    if (state.running && state.running.thing.id === thing.id && thing.stopVerb) {
+      return { text: thing.stopVerb, kind: 'go' };
+    }
+    if (state.armed && state.armed.id === thing.id && state.armed.until > now) {
+      return { text: thing.againVerb || thing.verb, kind: 'go' };
+    }
+    const reasonUntil = state.reasons.get(thing.id) || 0;
+    if (thing.reason && (thing.showReason || reasonUntil > now)) {
+      return { text: thing.reason, kind: 'blocked' };
+    }
+    if (thing.verb && !thing.reason && settings.showsHint(thing.hintKey || thing.id)) {
+      return { text: thing.verb, kind: 'go', hint: thing.warning || null };
+    }
+    // Hints may be off, but a warning about what you would miss always shows.
+    if (thing.warning) return { text: thing.warning, kind: 'go' };
+    return null;
+  }
+
+  function drawThings(part, things, shown) {
+    part.hots.innerHTML = '';
+    part.chips.innerHTML = '';
+    const size = (CHIP_PX * state.textScale) / state.scale;
+    things.forEach((thing, index) => {
+      const [x, y, w, h] = thing.box;
+      const usable = Boolean(thing.verb) && !thing.reason;
+      const group = el('g', {
+        class: `hot${thing.mode === 'tap' ? '' : ' holds'}`,
+        tabindex: '0',
+        role: 'button',
+        'data-thing': thing.id,
+        'aria-label': thing.reason ? `${thing.name}. ${thing.reason}` : `${thing.verb || ''} ${thing.name}`.trim(),
+      }, part.hots);
+      if (thing.reason) group.setAttribute('aria-disabled', 'true');
+      // A hit area at least a fingertip wide.
+      const least = 44 / state.scale;
+      const padX = Math.max(0, (least - w) / 2);
+      const padY = Math.max(0, (least - h) / 2);
+      el('rect', { class: 'hit', x: x - padX, y: y - padY, width: w + padX * 2, height: h + padY * 2, rx: 6 }, group);
+
+      const chip = shown[index];
+      const [cx, cy] = thing.chipAt || [x + w / 2, y - 8];
+      if (!chip) {
+        // No words, but a quiet dot says "this is a thing" while hints are on.
+        if (settings.hintMode() !== 'Off' && (usable || thing.reason)) {
+          el('circle', { class: 'dot', cx, cy: cy + 4, r: usable ? 2.6 : 2, 'fill-opacity': usable ? 0.85 : 0.4 }, part.chips);
+        }
+        return;
+      }
+      const g = el('g', { class: `chip ${chip.kind === 'blocked' ? 'blocked' : ''}` }, part.chips);
+      const rect = el('rect', { rx: size * 0.75 }, g);
+      const label = el('text', { 'font-size': size, 'dominant-baseline': 'central' }, g);
+      label.textContent = chip.text;
+      let width = measure(label, chip.text, size) + size * 1.3;
+      let height = size * 1.75;
+      let hint = null;
+      if (chip.hint) {
+        hint = el('text', { class: 'hint', 'font-size': size, 'dominant-baseline': 'central' }, g);
+        hint.textContent = chip.hint;
+        width = Math.max(width, measure(hint, chip.hint, size) + size * 1.3);
+        height = size * 3.1;
+      }
+      const holds = thing.mode === 'hold' && chip.kind === 'go';
+      if (holds) width += size * 1.5;
+      const left = Math.max(4, Math.min(SCENE_W - width - 4, cx - width / 2));
+      // What you hold sits over the floor, so a chip down there moves up clear of it.
+      const lowest = state.ui.page.held ? SCENE_H - HAND_PX / state.scale : SCENE_H;
+      const top = Math.max(4, Math.min(cy, lowest) - height);
+      rect.setAttribute('x', left);
+      rect.setAttribute('y', top);
+      rect.setAttribute('width', width);
+      rect.setAttribute('height', height);
+      const textX = left + size * 0.65 + (holds ? size * 1.5 : 0);
+      label.setAttribute('x', textX);
+      label.setAttribute('y', top + size * 0.9);
+      if (hint) {
+        hint.setAttribute('x', left + size * 0.65);
+        hint.setAttribute('y', top + size * 2.2);
+      }
+      if (holds) {
+        // The ring that fills while you hold.
+        const r = size * 0.5;
+        const ringX = left + size * 1.05;
+        const ringY = top + size * 0.9;
+        el('circle', { class: 'ring-track', cx: ringX, cy: ringY, r }, g);
+        const ring = el('circle', {
+          class: 'ring', cx: ringX, cy: ringY, r,
+          'stroke-dasharray': `0 ${(2 * Math.PI * r).toFixed(2)}`,
+          transform: `rotate(-90 ${ringX} ${ringY})`,
+          'data-ring': thing.id,
+        }, g);
+        ring.dataset.length = String(2 * Math.PI * r);
+      }
+    });
+  }
+
+  function measure(node, text, size) {
+    try {
+      const length = node.getComputedTextLength();
+      if (length > 0) return length;
+    } catch (error) {
+      // Not laid out yet: fall through to a guess.
+    }
+    return text.length * size * 0.56;
+  }
+
+  function setRing(id, share) {
+    const ring = host.querySelector(`[data-ring="${CSS.escape(id)}"]`);
+    if (!ring) return;
+    const length = Number(ring.dataset.length);
+    ring.setAttribute('stroke-dasharray', `${(length * Math.max(0, Math.min(1, share))).toFixed(2)} ${length.toFixed(2)}`);
+  }
+
+  // ---- Touching ----
+
+  // Follows one finger until it lifts. It listens on the window, because the
+  // thing under the finger may be drawn again while it is being held.
+  function follow(event, { move, end }) {
+    const id = event.pointerId;
+    const start = { x: event.clientX, y: event.clientY };
+    const onMove = (e) => {
+      if (e.pointerId === id && move) move(e, Math.hypot(e.clientX - start.x, e.clientY - start.y));
+    };
+    const stop = () => {
+      window.removeEventListener('pointermove', onMove, true);
+      window.removeEventListener('pointerup', onEnd, true);
+      window.removeEventListener('pointercancel', onEnd, true);
+    };
+    const onEnd = (e) => {
+      if (e.pointerId !== id) return;
+      stop();
+      if (end) end(e, Math.hypot(e.clientX - start.x, e.clientY - start.y), e.type === 'pointercancel');
+    };
+    window.addEventListener('pointermove', onMove, true);
+    window.addEventListener('pointerup', onEnd, true);
+    window.addEventListener('pointercancel', onEnd, true);
+    return stop;
+  }
+
+  function findThing(target) {
+    const node = target.closest ? target.closest('[data-thing]') : null;
+    if (!node) return null;
+    const section = node.closest('.spot');
+    const part = section && parts.get(section.dataset.spot);
+    const thing = part && (part.things || []).find((t) => t.id === node.dataset.thing);
+    return thing ? { thing, part, node } : null;
+  }
+
+  function refuse(thing) {
+    state.reasons.set(thing.id, performance.now() + REASON_MS);
+    if (onUse) onUse('refused', thing);
+    refresh();
+    setTimeout(refresh, REASON_MS + 30);
+  }
+
+  function refresh() {
+    if (state.ui) update(state.ui);
+  }
+
+  function stopRunning() {
+    if (!state.running) return;
+    const { stop } = state.running;
+    state.running = null;
+    stop();
+    refresh();
+  }
+
+  // A long hold: reports in every 100 ms with the real time since the last report.
+  function startRunning(thing) {
+    stopRunning();
+    let last = performance.now();
+    if (thing.onStart) thing.onStart();
+    const timer = setInterval(() => {
+      const now = performance.now();
+      const ms = now - last;
+      last = now;
+      if (thing.onTick && thing.onTick(ms) === false) stopRunning();
+    }, POUR_EVERY_MS);
+    state.running = {
+      thing,
+      stop: () => {
+        clearInterval(timer);
+        if (thing.onEnd) thing.onEnd();
+      },
+    };
+    settings.countUse(thing.hintKey || thing.id);
+    refresh();
+  }
+
+  // A safety hold: the ring fills, then it happens once.
+  function startHold(thing, event) {
+    const started = performance.now();
+    const length = Math.max(150, thing.holdMs || 800);
+    let frame = 0;
+    const stop = () => {
+      cancelAnimationFrame(frame);
+      setRing(thing.id, 0);
+    };
+    const letGo = follow(event, {
+      move: (e, far) => { if (far > HOLD_SLOP) { letGo(); stop(); } },
+      end: stop,
+    });
+    const step = () => {
+      const share = (performance.now() - started) / length;
+      setRing(thing.id, share);
+      if (share < 1) {
+        frame = requestAnimationFrame(step);
+        return;
+      }
+      letGo();
+      stop();
+      settings.countUse(thing.hintKey || thing.id);
+      if (thing.onDone) thing.onDone();
+    };
+    if (onUse) onUse('hold-started', thing);
+    frame = requestAnimationFrame(step);
+  }
+
+  // The second press of "press on and off".
+  function pressToggle(thing) {
+    const now = performance.now();
+    if (thing.mode === 'pour') {
+      if (state.running && state.running.thing.id === thing.id) stopRunning();
+      else startRunning(thing);
+      return;
+    }
+    if (state.armed && state.armed.id === thing.id && state.armed.until > now) {
+      state.armed = null;
+      settings.countUse(thing.hintKey || thing.id);
+      if (thing.onDone) thing.onDone();
+      refresh();
+      return;
+    }
+    state.armed = { id: thing.id, until: now + ARMED_MS };
+    refresh();
+    setTimeout(refresh, ARMED_MS + 30);
+  }
+
+  host.addEventListener('pointerdown', (event) => {
+    if (event.button > 0 || !event.isPrimary) return;
+    const found = findThing(event.target);
+    if (!found) return;
+    const { thing } = found;
+    const toggles = settings.holdMode() === 'Toggle';
+    // A tap counts when the finger lifts close to where it landed, so a swipe
+    // that starts on a thing still turns your head.
+    const tap = (then) => follow(event, { end: (e, far, cancelled) => { if (!cancelled && far <= TAP_SLOP) then(); } });
+
+    if (thing.reason || !thing.verb) {
+      if (thing.reason) tap(() => refuse(thing));
+      return;
+    }
+
+    if (thing.mode === 'drag') {
+      event.preventDefault();
+      const startX = event.clientX;
+      const startY = event.clientY;
+      if (thing.onDragStart) thing.onDragStart();
+      follow(event, {
+        move: (e) => { if (thing.onDrag) thing.onDrag((e.clientX - startX) / state.scale, (e.clientY - startY) / state.scale); },
+        end: (e, far) => {
+          if (far > 4) settings.countUse(thing.hintKey || thing.id);
+          if (thing.onDragEnd) thing.onDragEnd();
+          refresh();
+        },
+      });
+      return;
+    }
+
+    if ((thing.mode === 'hold' || thing.mode === 'pour') && toggles) {
+      tap(() => pressToggle(thing));
+      return;
+    }
+
+    if (thing.mode === 'pour') {
+      event.preventDefault();
+      startRunning(thing);
+      const letGo = follow(event, {
+        move: (e, far) => { if (far > HOLD_SLOP) { letGo(); stopRunning(); } },
+        end: stopRunning,
+      });
+      return;
+    }
+
+    if (thing.mode === 'hold') {
+      event.preventDefault();
+      startHold(thing, event);
+      return;
+    }
+
+    tap(() => {
+      settings.countUse(thing.hintKey || thing.id);
+      if (thing.onTap) thing.onTap();
+    });
+  });
+
+  // A keyboard works too: Enter or Space is a tap, and holds use press on and off.
+  host.addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    const found = findThing(event.target);
+    if (!found) return;
+    event.preventDefault();
+    const { thing } = found;
+    if (thing.reason || !thing.verb) {
+      if (thing.reason) refuse(thing);
+      return;
+    }
+    if (thing.mode === 'hold' || thing.mode === 'pour') pressToggle(thing);
+    else if (thing.mode === 'drag') {
+      if (thing.onNudge) thing.onNudge(event.shiftKey ? 1 : -1);
+    } else {
+      settings.countUse(thing.hintKey || thing.id);
+      if (thing.onTap) thing.onTap();
+    }
+  });
+
+  host.addEventListener('keydown', (event) => {
+    if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+    const found = findThing(event.target);
+    if (!found || found.thing.mode !== 'drag' || !found.thing.onNudge) return;
+    event.preventDefault();
+    found.thing.onNudge(event.key === 'ArrowUp' ? -1 : 1);
+  });
+
+  // Something in another place wants you: its tile shakes until you turn to it.
+  function setCalling(ids) {
+    for (const tab of strip.children) {
+      tab.classList.toggle('calling', ids.includes(tab.dataset.spot) && tab.dataset.spot !== state.spot);
+    }
+  }
+
+  function svgOf(id) {
+    const part = parts.get(id);
+    return part ? part.svg : null;
+  }
+
+  return { update, goTo, setCalling, stopRunning, refresh, svgOf, get spot() { return state.spot; } };
+}
