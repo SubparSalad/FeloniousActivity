@@ -40,6 +40,9 @@ SECTION_TABLE = f"{PLUGIN}/Saving.md"
 
 NEEDS_UNREAL = re.compile(r'#include\s+"(CoreMinimal\.h|[\w/]*\.generated\.h|Engine/|Components/|Subsystems/)')
 COMMENT_OR_TEXT = re.compile(r'//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])\'', re.S)
+CHOICE = re.compile(r"^[ \t]*#[ \t]*if(?:(?!^[ \t]*#[ \t]*if)[\s\S])*?^[ \t]*#[ \t]*endif\b[^\n]*", re.M)  # an #if to its #endif, with none inside
+OTHER_HALF = re.compile(r"^[ \t]*#[ \t]*el(?:se|if)[^\n]*", re.M)
+MACRO_LINE = re.compile(r"^[ \t]*[A-Z][A-Z0-9_]*[ \t]*\([^\n;{}]*\)[ \t]*$", re.M)  # such as DECLARE_LOG(Sales), alone on its line
 PREPROCESSOR = re.compile(r"^[ \t]*#(?:[^\n]*\\\n)*[^\n]*", re.M)
 TYPE = re.compile(r"\b(?P<kind>struct|class|union|enum)\b(?:\s+(?:class|struct)\b)?\s*(?P<name>\w+(?:::\w+)*)?\s*(?:final\s*)?(?::(?!:)[^=()]*)?$")
 NAMESPACE = re.compile(r"\bnamespace\b\s*(?P<name>\w+(?:::\w+)*)?\s*$")
@@ -76,13 +79,24 @@ def without_calls(code, name, keep=lambda inside: ""):
     return out + code[at:]
 
 
+def one_half(match):
+    """An #if ... #else ... #endif as plain code: both halves, or only the first if a brace opens in one and closes after."""
+    halves = OTHER_HALF.split(match[0])
+    halves = [PREPROCESSOR.sub("", half) for half in halves]
+    return "\n".join(halves if all(half.count("{") == half.count("}") for half in halves) else halves[:1])
+
+
 def plain(code):
     """The code with everything taken out that says nothing about what is remembered."""
-    code = PREPROCESSOR.sub("", without_comments(code))
+    code, left = without_comments(code), 1
+    while left:
+        code, left = CHOICE.subn(one_half, code)
+    code = PREPROCESSOR.sub("", code)
     code = re.sub(r"\[\[[^\]]*\]\]", " ", without_calls(code, "alignas"))
     code = without_calls(code, "decltype", lambda inside: "auto")
     code = without_calls(code, "UPROPERTY", lambda inside: "SETTING " if re.search(r"\bEdit\w+|\bBlueprintAssignable\b", inside) else "")
     code = without_calls(code, "GENERATED_\\w*BODY|UFUNCTION|UCLASS|USTRUCT|UENUM")
+    code = MACRO_LINE.sub("", code)
     return re.sub(r"\b[A-Z][A-Z0-9_]*_API\b", " ", code)
 
 

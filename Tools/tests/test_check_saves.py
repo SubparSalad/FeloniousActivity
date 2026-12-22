@@ -112,6 +112,13 @@ class ReadingAHeader(unittest.TestCase):
             self.assertEqual(list(found), ["Odd::FOdd"], start)
         self.assertEqual(check_saves.structs_in("typedef struct { int Kept; } FOdd;"), {"FOdd": ["Kept"]})
         self.assertEqual(check_saves.structs_in("typedef struct FTag { int Kept; } FOdd;"), {"FTag": ["Kept"]})
+        self.assertEqual(check_saves.structs_in("DECLARE_ODD(FOdd)\nstruct FOdd { int Kept = 0; };"), {"FOdd": ["Kept"]})
+
+    def test_reads_both_halves_of_an_if_even_with_a_brace_in_each(self):
+        self.assertEqual(check_saves.structs_in("#if WITH_EDITOR\nstruct FOdd : FBase {\n#else\nstruct FOdd {\n#endif\n\tint Kept = 0;\n};"), {"FOdd": ["Kept"]})
+        self.assertEqual(check_saves.structs_in("struct FOdd {\n#if A\n\tint One = 0;\n#elif B\n#if C\n\tint Two = 0;\n#endif\n#else\n\tint Three = 0;\n#endif\n};"),
+                         {"FOdd": ["One", "Two", "Three"]})
+        self.assertEqual(check_saves.structs_in("#ifdef A\nstruct FOne { int Kept = 0; };\n#else\nstruct FTwo { int Kept = 0; };\n#endif"), {"FOne": ["Kept"], "FTwo": ["Kept"]})
 
     def test_finds_a_value_however_it_is_written(self):
         for value in ("std::function<int(int, float)> Kept;", "alignas(8) int Kept = 3;", "decltype(Sum(1)) Kept{};", "int Kept : 3 = 0;",
