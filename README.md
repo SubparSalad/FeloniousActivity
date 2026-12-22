@@ -81,6 +81,8 @@ Day to day, from the repository folder:
 | `python3 Tools/make-world-map.py` | Checks the town past the one-room demo and redraws its maps after you change a table |
 | `bash Tools/balance-sweep.sh` | Plays the first week with each main number changed and reports what it does to rent and sales |
 | `bash Tools/replay-session.sh` | Turns the logs of a playtest into a page of facts, beside the simulated players |
+| `bash Tools/build-prototype.sh` | Builds version one as a page you can play in a phone browser, on the real simulation ([how](Tools/prototype/README.md)) |
+| `bash Tools/test-prototype.sh` | Checks that page plays the same game in a browser as on a PC |
 | `bash Tools/draft-changelog.sh` | Drafts changelog lines from commit messages |
 
 ## Docs
