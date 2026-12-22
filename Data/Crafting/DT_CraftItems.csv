@@ -8,3 +8,5 @@ MylarBag,4,Smell-proof bag,Packaging,Count,Bags_Mylar_50,"One bag from a pack of
 Groceries,5,Groceries,Food,Count,None,"Enough for one meal, from the corner store (#168)."
 Meal,5,Hot meal,Food,Count,None,"Eases hunger and does nothing else (#168, content rule 3)."
 SparePart,5,Spare part,Material,Count,Parts_Box,"One useful piece from a box of odds and ends. It fits whatever you need it to fit (#196)."
+FoilSheet,5,Window foil,Material,Count,Foil_Roll,"Enough to cover the window once (C24)."
+FilterPad,5,Filter pad,Material,Count,FilterPads_3,"One pad from a pack of three. It goes in the homemade fan box (C24)."

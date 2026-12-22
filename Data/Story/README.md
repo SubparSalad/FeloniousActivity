@@ -52,7 +52,7 @@ Heat is version 2 of the demo, "Someone is watching". The heat model in `Plugins
 
 | In the heat model | Event it sends | What plays |
 | --- | --- | --- |
-| A cause adds heat for the first time in a run | `Heat.Noticed.` plus its DT_HeatEvents row, such as `Heat.Noticed.SmellLeak` | A one-off scene that shows the leak: a thought about the smell, the glowing window, the fan or a late knock; MGMT's text about the bin; Doreen about the visitors |
+| A cause adds heat for the first time in a run | `Heat.Noticed.` plus its DT_HeatEvents row, such as `Heat.Noticed.SmellLeak` | A one-off scene that shows the leak: a thought about the smell, the glowing window, the fan or a late knock; MGMT's text about the bin; Doreen about the visitors; the foil shining by day |
 | `NeighborComment` (Noticed) | none: the game shows a line | Doreen's `Comment_` line for the biggest cause a neighbor noticed, such as `Comment_SmellLeak`. At the door if `Story.Doreen.Friendly` is set, as a note otherwise |
 | `InspectionNotice` (People are talking) | `Building.Inspection.Announced` and `Heat.Tipline.Posted` | The notice and the sheriff's flyer. On `{InspectionDay}`, `Visitor.Arrived.Inspector` brings Ms. Varga: `Inspection_Clean` or `Inspection_Seen` |
 | `PatrolSlowsDown` (Watched) | `Heat.Patrol.Slowed` | The first time, `Patrol_First` (and Doreen's tip if she's friendly). Later, the `PatrolOutside` thoughts and friendly Doreen's `PatrolSeen` notes |

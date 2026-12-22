@@ -9,9 +9,9 @@ The C++ row structs that Unreal needs to read these files, with a one-line meani
 | File | What it holds | Rows in version one | Rows later |
 | --- | --- | --- | --- |
 | [Core/DT_GameRules.csv](Core/DT_GameRules.csv) | Whole-game numbers: day length, starting cash, the starter strain, your price limits and starting price, when order texts and knocks come, how long a customer waits at the door, eviction. One row per preset. | `VersionOne` | `FullDemo` |
-| [Crafting/DT_Recipes.csv](Crafting/DT_Recipes.csv) | What you can make: inputs, output, the station and tool it needs, how long it takes and how much practice it gives. | Trim by hand, Bag it | Floorboard stash (v2), smell-proof bags (v4), noodles and three repairs (v5) |
-| [Crafting/DT_RecipeSteps.csv](Crafting/DT_RecipeSteps.csv) | Each recipe's hands-on steps: the number you aim for, how close counts as perfect, and what happens if you overdo it. | 2 steps | 10 more (v2 to v5) |
-| [Crafting/DT_CraftItems.csv](Crafting/DT_CraftItems.csv) | Things recipes use and make that aren't gear: buds, baggies, sealed bags, trim. | 4 items | 5 more (v2 to v5) |
+| [Crafting/DT_Recipes.csv](Crafting/DT_Recipes.csv) | What you can make: inputs, output, the station and tool it needs, how long it takes and how much practice it gives. | Trim by hand, Bag it | Floorboard stash (v2), smell-proof bags (v4), noodles, window foil, a fan box and four repairs (v5) |
+| [Crafting/DT_RecipeSteps.csv](Crafting/DT_RecipeSteps.csv) | Each recipe's hands-on steps: the number you aim for, how close counts as perfect, and what happens if you overdo it. | 2 steps | 15 more (v2 to v5) |
+| [Crafting/DT_CraftItems.csv](Crafting/DT_CraftItems.csv) | Things recipes use and make that aren't gear: buds, baggies, sealed bags, trim. | 4 items | 7 more (v2 to v5) |
 | [Crafting/DT_CraftRules.csv](Crafting/DT_CraftRules.csv) | Handful, pinch and crumb sizes on the scale, and what each skill level does for crafting. One row per preset, named by `DT_GameRules`. | `VersionOne` | `Demo`, `Standard` |
 | [Progression/DT_SkillRules.csv](Progression/DT_SkillRules.csv) | How every skill grows: the XP curve, repeats that count less, the self-taught cap, lessons, rust and practice inside. One row per preset, named by `DT_GameRules`. | `VersionOne` (no growth) | `Demo`, `Standard`, `Arcade`, `Hardcore` |
 | [Economy/DT_Customers.csv](Economy/DT_Customers.csv) | Who buys: name, age, job, usual order, what they pay, how far they haggle and how likely they walk if you hold your price, how much a light bag bothers them, budget and payday. | Lenny, Kai, Nadia | Undercover (v2), Stranger and Referral (v3) |
@@ -21,14 +21,14 @@ The C++ row structs that Unreal needs to read these files, with a one-line meani
 | [Economy/DT_Bills.csv](Economy/DT_Bills.csv) | Bills on a schedule. | Rent | Electricity (v2) |
 | [Economy/DT_TrustEvents.csv](Economy/DT_TrustEvents.csv) | What regulars remember: how each thing you do changes their trust and word of mouth, how fast the memory fades, and which lines it colors while it's vivid. Row names are the memory's name in the code. | none | 16 memories (v3) |
 | [Economy/DT_TrustRules.csv](Economy/DT_TrustRules.csv) | How regulars remember, and what trust changes: how many memories they keep, when a memory colors a line, what counts as on time, how trust moves orders, prices, walk-outs, tips, referrals and credit, and how far from a regular's starting trust their lines turn wary or loyal. One row, `Demo`. Memory is off until its version. | not used | `Demo` (v3) |
-| [Growing/DT_Equipment.csv](Growing/DT_Equipment.csv) | Every item of gear: the starter kit, room items and upgrades, with price, power, noise, light and smell numbers. Crafting stations and tools are rows here too. | 10 starter items | 7 in v2, 12 in v4, 2 in v5 |
-| [Growing/DT_GearWear.csv](Growing/DT_GearWear.csv) | How long gear lasts, how it quits, what you notice first and how good a home repair can be. One row per piece of gear that wears. | None: nothing wears out | The clip fan, the filter fan and the outlet timer (v5) |
+| [Growing/DT_Equipment.csv](Growing/DT_Equipment.csv) | Every item of gear: the starter kit, room items and upgrades, with price, power, noise, light and smell numbers. Crafting stations and tools are rows here too. | 10 starter items | 7 in v2, 12 in v4, 6 in v5 |
+| [Growing/DT_GearWear.csv](Growing/DT_GearWear.csv) | How long gear lasts, how it quits, what you notice first and how good a home repair can be. One row per piece of gear that wears. | None: nothing wears out | The clip fan, the filter fan, the outlet timer and the homemade fan box (v5) |
 | [Audio/DT_Soundscape.csv](Audio/DT_Soundscape.csv) | What music and background sound plays when: its hours, weather, heat, the place it comes from, how loud and how often. Explained in [the audio direction](../docs/audio/README.md). | 15 rows (optional, except the lamp hum) | 11 in v2, 14 in v5, 3 in v6 |
 | [Hallway/DT_HallPeople.csv](Hallway/DT_HallPeople.csv) | How each person who comes to the door moves: walking speed, their own knock, how long until they knock again, where they wait when someone else is there, and what the peephole shows. How it plays is in [the people outside the door](../docs/people-at-the-door.md). | Lenny, Kai, Nadia | 7 in v2, 2 in v3, 1 in v4 |
 | [Hallway/DT_HallRoutines.csv](Hallway/DT_HallRoutines.csv) | The neighbor's day, the landlord's rounds and the evening's patrol cars: who is where, on which days, between which hours, and from which heat level. | none | 12 (v2) |
 | [Hallway/DT_HallVisits.csv](Hallway/DT_HallVisits.csv) | Every knock and note that isn't an order: what sets it off, when it comes, how long they wait, and what they do if nobody opens. | none | 17 in v2, 1 in v4 |
 | [Hallway/DT_HallReactions.csv](Hallway/DT_HallReactions.csv) | The signs people give when they notice something (smell, noise, a grow in sight, a long wait, a deputy). A sign shows heat that's already there and never adds any. | none | 25 in v2, 4 in v3 |
-| [Heat/DT_HeatEvents.csv](Heat/DT_HeatEvents.csv) | What raises heat, by how much, and how fast it fades. Crafting hazards are rows here too. | none | 15 events (v2), 1 (v5) |
+| [Heat/DT_HeatEvents.csv](Heat/DT_HeatEvents.csv) | What raises heat, by how much, and how fast it fades. Crafting hazards are rows here too. | none | 15 events (v2), 2 (v5) |
 | [Heat/DT_HeatLevels.csv](Heat/DT_HeatLevels.csv) | Heat bands from Calm to Raided and what each one can set off. | none | 6 levels (v2) |
 | [Heat/DT_HeatRules.csv](Heat/DT_HeatRules.csv) | How the inspection and a police knock play out: when the inspector comes, how much smell fails it, the time to hide and what a clean door does to heat. One row, `Demo`. | not used | `Demo` (v2) |
 | [Money/DT_MoneyRules.csv](Money/DT_MoneyRules.csv) | Money washing's rules for one mode: the laws' jurisdiction, starting bank balance, base Cover per month, when the meter turns red and when each week's books close. `DT_GameRules` names the row in `MoneyRules`. | not used | `Standard` (stage 3) |
@@ -36,7 +36,7 @@ The C++ row structs that Unreal needs to read these files, with a one-line meani
 | [Money/DT_FrontTypes.csv](Money/DT_FrontTypes.csv) | Kinds of front business: price, typical weekly sales, standard hours and machines, supplies, uncounted trade and fixed costs. | not used | `Laundromat` (stage 3) |
 | [Law/DT_CaseRules.csv](Law/DT_CaseRules.csv) | How the police department works: the three lines, when a detective opens a case or lets it go cold, how much each extra source adds, confirming tips, the lab, warrants and searches, paperwork mistakes and street whispers. `DT_GameRules` names the row in `CaseRules`. | not used | `Stage2`, `Stage3`, `Update2` |
 | [Law/DT_CaseEvidence.csv](Law/DT_CaseEvidence.csv) | Every kind of evidence: where it comes from, how strong it is and its cap, how fast it fades, lab days, and whether it needs a detective to confirm it, an open case, or a chain of custody. | not used | 15 kinds (stage 2), 5 money kinds (stage 3), 4 crew kinds (Update 2) |
-| [Law/DT_CaseFeeds.csv](Law/DT_CaseFeeds.csv) | How each heat event, money signal and crew signal becomes evidence, and how much each point adds. | not used | 16 heat events (stage 2), 5 money signals (stage 3), 4 crew signals (Update 2) |
+| [Law/DT_CaseFeeds.csv](Law/DT_CaseFeeds.csv) | How each heat event, money signal and crew signal becomes evidence, and how much each point adds. | not used | 17 heat events (stage 2), 5 money signals (stage 3), 4 crew signals (Update 2) |
 | [Law/DT_CaseWarrants.csv](Law/DT_CaseWarrants.csv) | What a judge needs to sign a search or arrest warrant, and how long one lasts. | not used | `Search`, `Arrest` (stage 2) |
 | [Law/DT_CaseCharges.csv](Law/DT_CaseCharges.csv) | The charges an arrest can bring: the evidence and weight each needs, how serious it is and its bail. | not used | 5 street charges (stage 2), 3 money charges (stage 3), Conspiracy (Update 2) |
 | [Crew/DT_CrewRules.csv](Crew/DT_CrewRules.csv) | How a crew works in one mode: payday and its grace, crew size, raises, theft, quitting, what makes people talk, being held, rivals' offers, and work while the boss is away. `DT_GameRules` names the row in `CrewRules`. | not used | `Update2` |
@@ -245,6 +245,20 @@ From version 5 the clip fan, the filter fan and the outlet timer wear out. `Grow
 - **Cheaper than new, and sooner to fail.** `python3 Tools/check-data.py` counts whole boxes of parts against the price of new gear, and refuses a `RepairsTo` so high that a lucky repair could outlast an unlucky new one.
 - **Parts come from the pawn shop.** `Parts_Box` is the first row with `SoldBy` `PawnShop`. The shop isn't a place on the town map yet.
 - **The lives fit a 14-day demo.** The full game will want longer ones.
+
+### Homemade gear (demo version 5)
+
+Two things the player can make instead of buy, each a `Build` recipe that gives an item whose `Kind` is `Built`. They cost a few dollars, work worse than the store's, and give something away.
+
+| | Cost | What it does | What it gives away |
+| --- | --- | --- | --- |
+| **Foil over the window** (`Window_Foil`) | $4 | Blocks up to 90% of the light, against 100% for the $28 curtains | Every hour of daylight adds `FoilWindowHour` heat, and Doreen has something to say about it |
+| **Homemade fan box** (`Exhaust_FanBox`) | About $15, then $3 a pad | Stops up to 60% of the smell, against 80% for the $70 kit | At 44 dB it is over the night limit, so it hums through the wall |
+
+- **How well you build it stays with it.** The numbers in `DT_Equipment` are for a perfect build. The finish of the craft scales them down for as long as the piece lasts, and a new pad never makes a leaky box a better one.
+- **The pad wears out and the fan doesn't.** The box's `DT_GearWear` row has `Fails` `None`: it never quits, it just stops less and less smell, down to a fifth of it after about five days. `Repair_FanBox` fits a new pad.
+- **Built things are never sold.** `python3 Tools/check-data.py` wants a recipe for every `Built` row, by the version the row arrives in, and no price or shop.
+- **The steps stay vague on purpose.** They say "put it together" and "close the gaps", never how a real one is made ([content rules](../docs/content-rules.md)).
 
 ## Money (stage 3, switched off in the demo)
 

@@ -57,8 +57,9 @@ namespace SimTest
 
 	// GameRulesRow: the row of DT_GameRules to play, such as FullDemo or VersionOne.
 	// HeatRulesRow: the row of DT_HeatRules, Demo unless a test says otherwise.
+	// AsVersion: play that row as another demo version, to see what an earlier build has; 0 keeps its own.
 	inline FHeatDataLoad LoadHeatData(const std::string& DataFolder, const std::string& GameRulesRow,
-		const std::string& HeatRulesRow = "Demo")
+		const std::string& HeatRulesRow = "Demo", int AsVersion = 0)
 	{
 		FHeatDataLoad Load;
 		HeatSim::FData& Data = Load.Data;
@@ -75,7 +76,7 @@ namespace SimTest
 			}
 			bFoundRules = true;
 			const std::string Where = "DT_GameRules.csv row " + GameRulesRow;
-			Load.DemoVersion = WholeCell(Rules, Row, "DemoVersion", Where, Problems);
+			Load.DemoVersion = AsVersion > 0 ? AsVersion : WholeCell(Rules, Row, "DemoVersion", Where, Problems);
 			Data.Rules.WakeUpHour = WholeCell(Rules, Row, "WakeUpHour", Where, Problems);
 			Data.Rules.NightStartHour = WholeCell(Rules, Row, "NightStartHour", Where, Problems);
 			Data.Rules.NightEndHour = WholeCell(Rules, Row, "NightEndHour", Where, Problems);
