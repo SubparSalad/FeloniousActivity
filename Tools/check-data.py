@@ -32,6 +32,7 @@ Only the Python standard library is used.
 """
 
 import csv
+import datetime
 import difflib
 import math
 import re
@@ -1460,7 +1461,8 @@ BRAND_KINDS = ["Product", "Service", "Shop", "Bank", "News"]
 SIGN_LETTERS = {"ShopSign": 32, "Painted": 32, "Window": 45, "Notice": 50, "Poster": 40}
 SMALL_LETTERS = 70
 NO_SIGN_NEEDED = ["Transit", "Home", "Crossing"]   # kinds of place that nobody hangs a name over
-DATE = re.compile(r"^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$")
+PHONE = re.compile(r"\b\d{3}-\d{4}\b")
+MADE_UP_PHONE = re.compile(r"555-01\d\d")   # the numbers kept for fiction, so nobody real gets a call
 TABLES.update({
     BRANDS: {
         "Release": RELEASE,
@@ -2454,10 +2456,25 @@ RADIO_SECRETS = {
     ("RivalMove", "LeanOnRegular"): "it's a private offer, and only that regular can tell the player",
     ("RivalMove", "LandlordWord"): "it's a quiet word, and the inspection notice is how the player finds out",
     ("RivalMove", "PoachCrew"): "it's a private offer, and only the crew member can tell the player",
+    ("RivalMove", "CallItIn"): "it's only a tip, so nothing has happened yet that anyone could report, and it would give the caller away",
 }
+# The same for events in the story, by how their tags start. RADIO_PUBLIC has the ones the whole neighborhood saw anyway.
+RADIO_PRIVATE = {
+    "Story.": "it was said between two people",
+    "Customer.": "it's between the player and one regular",
+    "Visitor.": "only the player knows who came to the door",
+    "Room.Gift.": "it's something left in the player's own room",
+}
+RADIO_PUBLIC = ["Room.Gift.Tomato"]     # it won a prize
+# The player hears most things from somebody first. These are the ones the radio says at once: the power is back on for everybody,
+# and a checkpoint or a new law is no use to hear about late.
+RADIO_AT_ONCE_TAGS = ["Power.Restored"]
+RADIO_AT_ONCE = ["StopReason", "ProductListing"]
+RADIO_NAMES = {"Open": "News_", "Close": "News_", "Weather": "News_", "Story": "News_", "Ad": "Ad_", "Ident": "Ident_", "Song": "Song_"}
+RADIO_FIRST_VERSION = 5     # the demo version the radio arrives in
 # The day's summary says these first, so the radio waits until the morning after.
 RADIO_AFTER_SUMMARY = ["HeatEvent", "HeatFell", "TrustEvent"]
-RADIO_SHOUT = re.compile(r"\b[A-Z]{2,}\b")
+RADIO_SHOUT = re.compile(r"\b(?!TV\b)[A-Z]{2,}\b")
 RADIO_MOST_SHOUTS = 3
 TABLES.update({
     RADIO_ITEMS: {
@@ -2470,6 +2487,7 @@ TABLES.update({
         "WaitDays": ("int", 0, 14),
         "FreshDays": ("int", 0, 30),
         "Follows": row_of("DT_RadioItems"),
+        "bOnce": ("bool",),
         "bSerious": ("bool",),
         "Brand": row_of("DT_Brands"),
         "Notes": MAY_BE_BLANK,
@@ -4304,6 +4322,7 @@ def check_signs(rows_of):
     places, blocks = rows_of("World/DT_Places.csv") or {}, rows_of("World/DT_Blocks.csv") or {}
     equipment, seeds = rows_of("Growing/DT_Equipment.csv") or {}, rows_of("Economy/DT_Seeds.csv") or {}
     strains = {row["DisplayName"].lower().removesuffix(" auto"): name for name, row in seeds.items()}
+    calls = rows_of("Custody/DT_PhoneCalls.csv") or {}
 
     def when(value):
         return RELEASES.index(value) if value in RELEASES else len(RELEASES)
@@ -4321,7 +4340,12 @@ def check_signs(rows_of):
         if place and place["DisplayName"] != show:
             problem(f"{where}, DisplayName", f'is "{show}", but the shop on the map (DT_Places, row {row["Place"]}) is called '
                                              f'"{place["DisplayName"]}". Make them the same.')
-        if not DATE.match(row["CheckedOn"]):
+        try:
+            checked = datetime.date.fromisoformat(row["CheckedOn"])
+        except ValueError:
+            checked = None
+        # A day ahead is let through: it's already tomorrow somewhere.
+        if checked is None or checked > datetime.date.today() + datetime.timedelta(days=1):
             problem(f"{where}, CheckedOn", "is the day somebody searched the web and found no real company with this name, such as 2026-12-22. "
                                            "A name nobody has checked doesn't go in the game (content rule 6).")
     if brands:
@@ -4347,6 +4371,18 @@ def check_signs(rows_of):
             problem(f"{where}, Block", f"is {row['Block']}, but {row['Place']} stands on {place['Block']} (DT_Places). Put {place['Block']}.")
         if place:
             hung[row["Place"]] = min(when(row["Release"]), hung.get(row["Place"], len(RELEASES)))
+        brand = brands.get(row["Brand"])
+        if brand and row["Kind"] == "ShopSign":
+            says, called = row["Text"].upper().removeprefix("THE "), brand["DisplayName"].upper().removeprefix("THE ")
+            if not called.startswith(says):
+                problem(f"{where}, Text", f'is "{row["Text"]}", and the brand is called "{brand["DisplayName"]}" (DT_Brands, row {row["Brand"]}). '
+                                          "The sign over a shop is its name, or the first words of it.")
+        for number in PHONE.findall(f"{row['Text']} {row['SmallText']}"):
+            owner = next((call for call in calls.values() if brand and call["DisplayName"] == brand["DisplayName"]), None)
+            if owner and number != owner["Number"]:
+                problem(f"{where}, SmallText", f"has the number {number}, and {brand['DisplayName']} answers {owner['Number']} (DT_PhoneCalls).")
+            elif not MADE_UP_PHONE.fullmatch(number):
+                problem(f"{where}, SmallText", f"has the number {number}, which could be somebody's. Use one from 555-0100 to 555-0199.")
         for column, most in (("Text", SIGN_LETTERS[row["Kind"]]), ("SmallText", SMALL_LETTERS)):
             if len(row[column]) > most:
                 problem(f"{where}, {column}", f"is {len(row[column])} letters long, and {most} is what fits on a {row['Kind']} "
@@ -4369,6 +4405,11 @@ def check_radio_lines(rows_of):
         return      # the message about that file comes first
     readers = {reader: station for station, reader in RADIO_READERS.items()}
     has_line = set()   # each item, and who reads it out
+    # Nobody on the radio knows the player or their regulars. A brand can be a character too (Nowish), and that one is fine.
+    brands = {row["DisplayName"] for row in (rows_of(BRANDS) or {}).values()}
+    people = {word for name, row in (rows_of("Story/DT_Characters.csv") or {}).items() if name not in readers and row["DisplayName"] not in brands
+              for word in re.findall(r"\b[A-Z][a-z]{2,}\b", row["DisplayName"])} - {"The", "Deputy", "Unknown", "Narrator"}
+    known = re.compile(rf"\b({'|'.join(sorted(map(re.escape, people)))}|Halcyon|4B|[Ff]our B)\b")
     for table, rows in ((BARKS, barks), (RADIO_LINES, later)):
         for name, row in rows.items():
             where, reader, situation = f"Data/{table}, row {name}", row["Speaker"], row["Situation"]
@@ -4391,6 +4432,12 @@ def check_radio_lines(rows_of):
                                f"{'DT_Barks' if demo else 'DT_RadioLines'}.")
             if item["Station"] not in ("Both", readers[reader]):
                 problem(f"{where}, Speaker", f"{situation} is only on the {item['Station']} station (DT_RadioItems), and {reader} reads the other one.")
+            column = "Version" if table == BARKS else "Release"
+            if row[column] != item[column] and (table == BARKS) == bool(demo):
+                problem(f"{where}, {column}", f"is {row[column]}, and {situation} is {item[column]} in DT_RadioItems. Make them the same.")
+            named = known.search(row["Line"])
+            if named:
+                problem(f"{where}, Line", f"names {named[0]}. The news never knows who it was, or which door.")
             words, most = len(row["Line"].split()), RADIO_WORDS[item["Kind"]]
             shouts = RADIO_SHOUT.findall(row["Line"])
             if words > most:
@@ -4420,6 +4467,11 @@ def check_radio(rows_of):
         return      # the message about that file comes first
     tags = {row["Tag"] for row in (rows_of("Story/DT_StoryTags.csv") or {}).values()}
     answered = set()   # everything in the game that has something on the radio about it
+    first_used = {}    # each event in the story, and the first demo version that has it
+    for scene in (rows_of("Story/DT_StoryScenes.csv") or {}).values():
+        for tag in (scene["Event"], scene["StartsOn"], scene["OnlyIf"]):
+            if tag:
+                first_used[tag] = min(num(scene, "Version"), first_used.get(tag, RADIO_FIRST_VERSION + 99))
     for name, item in items.items():
         where = f"Data/{RADIO_ITEMS}, row {name}"
         kind, reacts, trigger = item["Kind"], item["ReactsTo"], item["Trigger"]
@@ -4427,7 +4479,17 @@ def check_radio(rows_of):
             problem(f"{where}, Station", "is a story, and both stations read the same news. Put Both.")
         if kind == "Ad" and item["Brand"] == "None" and reacts == "None":
             problem(f"{where}, Brand", "is empty. An ad is for a brand in DT_Brands.")
+        version = num(item, "Version")
+        if not name.startswith(RADIO_NAMES[kind]):
+            problem(where, f"is a {kind}, so its name starts with {RADIO_NAMES[kind]}. Change the name or the Kind.")
+        if version and version < RADIO_FIRST_VERSION:
+            problem(f"{where}, Version", f"is {version:g}, and the radio arrives in version {RADIO_FIRST_VERSION}. Put {RADIO_FIRST_VERSION} or later, or 0.")
+        elif version and item["Release"] != VERSION_FOLDS[version]:
+            problem(f"{where}, Release", f"has to be {VERSION_FOLDS[version]}, the stage demo version {version:g} belongs to.")
         first = items.get(item["Follows"])
+        if first and first["ReactsTo"] != "None":
+            problem(f"{where}, Follows", f"{item['Follows']} only plays if something happens, so this one might never be heard. "
+                                         "Follow an everyday story, or put None.")
         if first and (name == item["Follows"] or kind != "Story" or first["Kind"] != "Story"):
             problem(f"{where}, Follows", "is the story this one picks up from, so both have to be stories, and not the same one. Put None if there isn't one.")
         if item["bSerious"] == "True" and kind != "Story":
@@ -4455,13 +4517,21 @@ def check_radio(rows_of):
         late = arrives_too_late(item, rows[trigger]) if reacts != "StoryEvent" else None
         if late:
             problem(f"{where}, Trigger", f"{trigger} {late[0]}, and this row {late[1]}.")
+        if reacts == "StoryEvent" and version and first_used.get(trigger, 0) > version:
+            problem(f"{where}, Trigger", f"{trigger} first happens in demo version {first_used[trigger]:g}, and this row is in {version:g}.")
         secret = RADIO_SECRETS.get((reacts, trigger))
+        if reacts == "StoryEvent" and trigger not in RADIO_PUBLIC:
+            secret = next((why for start, why in RADIO_PRIVATE.items() if trigger.startswith(start)), None)
         if secret:
             problem(f"{where}, Trigger", f"{trigger} can never be on the news: {secret}.")
         if not fresh:
             problem(f"{where}, FreshDays", "is 0, so the story would be old before it's read. Put how many days it stays news.")
         if reacts in RADIO_AFTER_SUMMARY and not wait:
             problem(f"{where}, WaitDays", "has to be at least 1: the day's summary tells the player first, and the radio is never the one to spoil it.")
+        if reacts == "StoryEvent" and trigger not in RADIO_AT_ONCE_TAGS and not wait:
+            problem(f"{where}, WaitDays", "has to be at least 1, so the player sees it for themselves before the radio says it.")
+        if reacts in RADIO_AT_ONCE and wait:
+            problem(f"{where}, WaitDays", "has to be 0: the player needs to know this while there's still time to do something about it.")
         if reacts == "FrontWeek" and rows[trigger]["HeardFrom"] != "None" and not wait:
             problem(f"{where}, WaitDays", f"has to be at least 1: {rows[trigger]['HeardFrom']} tells the player about this week (DT_FrontWeeks), "
                                           "and knowing them is worth nothing if the radio says it first.")
@@ -4471,6 +4541,13 @@ def check_radio(rows_of):
 
     # What the news can't leave out.
     where = f"Data/{RADIO_ITEMS}"
+    start = [item for item in items.values() if num(item, "Version") == RADIO_FIRST_VERSION]
+    for kind in ("Open", "Close"):
+        if not any(item["Kind"] == kind for item in start):
+            problem(where, f"has no row with Kind {kind} in version {RADIO_FIRST_VERSION}. Every bulletin needs one.")
+    for sky in SOUND_WEATHER[1:]:
+        if not any(item["Kind"] == "Weather" and item["Trigger"] == sky for item in start):
+            problem(where, f"has nothing to say about the weather when it's {sky}. Every bulletin has the weather, from version {RADIO_FIRST_VERSION}.")
     for name in rows_of("Heat/DT_HeatEvents.csv") or {}:
         if ("HeatEvent", name) not in answered and ("HeatEvent", name) not in RADIO_SECRETS:
             problem(where, f"has no story for the heat event {name}. Whatever the block notices, the news has something to say about.")

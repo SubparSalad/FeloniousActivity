@@ -4,8 +4,8 @@ What the two news stations can say, and what makes them say it. None of it is in
 
 | File | What it holds | Rows |
 | --- | --- | --- |
-| [DT_RadioItems.csv](DT_RadioItems.csv) | Everything that can be on the air: openings, stories, weather, ads, idents and song introductions, with what each one answers | 107 |
-| [DT_RadioLines.csv](DT_RadioLines.csv) | The words for everything after the demo | 80 |
+| [DT_RadioItems.csv](DT_RadioItems.csv) | Everything that can be on the air: openings, stories, weather, ads, idents and song introductions, with what each one answers | 118 |
+| [DT_RadioLines.csv](DT_RadioLines.csv) | The words for everything after the demo | 78 |
 
 **The demo's words are in [DT_Barks](../Story/DT_Barks.csv),** with the rest of its dialogue. `DT_Barks` only knows the demo's versions, so later words have a table of their own, with the same columns.
 
@@ -30,9 +30,10 @@ After changing anything, run these. They work in fish.
 | `Station` | `Both`, `Calm` or `Angry`. A story is always `Both` |
 | `ReactsTo` | What sort of thing it answers, or `None`. The table below says where `Trigger` comes from |
 | `Trigger` | Which one: a row of that table, or an event's tag |
-| `WaitDays` | How many days to wait after it happens. 0 means the next bulletin |
+| `WaitDays` | How many days to wait after it happens. 0 means the next bulletin, and is only for what everybody needs to know at once |
 | `FreshDays` | How many days it stays news after that |
 | `Follows` | The story this one picks up from, or `None`. It waits until that one has been read, and then that one is off the air for good: once the goose has moved, nobody says it's still there |
+| `bOnce` | True if it's read once and then never again in that game. A statue is only found once |
 | `bSerious` | True if nobody shouts it, it's read last, and no ad follows it |
 | `Brand` | For an ad or an ident: its row in [DT_Brands](../World/DT_Brands.csv) |
 

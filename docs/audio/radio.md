@@ -10,9 +10,9 @@ Every line, both stations side by side, is in [the radio script](../story/radio-
 
 - **The news answers what the block noticed.** Your stairs smelled yesterday, so today somebody on the radio says the gas company came, and it isn't gas.
 - **It never knows it was you.** You're the only listener who gets the joke.
-- **It never tells you something first,** unless telling you first is its job. The day's summary, your regulars and the notice in the hall all beat the radio, except for the weather, the bridge and the law.
+- **It never tells you something first,** unless telling you first is its job. The day's summary, your regulars and the notice in the hall all beat the radio. The weather, the bridge and the law are the exceptions.
 - **Two readers, one script.** Odile says it as if it's normal. Buck says it as if it's the last straw.
-- **107 things to say so far,** 67 of them for the demo.
+- **118 things to say so far,** 79 of them for the demo.
 
 ## Who's talking
 
@@ -30,7 +30,7 @@ The opening, two stories, the weather and the close. It takes about 20 to 30 sec
 
 **Two new ones a day, at 7:00 and 18:00.** Each one is read again every hour, on the hour, until you've heard it. Then the station goes back to music, and ads from version 6. So you can be out at seven and still hear about the storm at nine, and nobody ever has to sit through the same bulletin twice.
 
-Two a day is a number to try first. With 14 everyday stories, somebody who never misses a bulletin hears each of those about three times in the 14-day demo. Three a day makes it five, which is once too often for a joke about a goose.
+Two a day is a number to try first. The finished demo has 26 everyday stories, and half of them are read only once. Somebody who never misses a bulletin hears each of the others two or three times in 14 days. Three bulletins a day would make it four or five, which is too often for a joke about a goose.
 
 ## How it picks the two stories
 
@@ -41,7 +41,7 @@ The server picks, once, when a new bulletin starts. Everybody in the room hears 
 3. **Fill the rest with everyday stories,** starting with the one that hasn't been read for longest.
 4. **A serious story goes last,** and no ad follows it.
 5. **Keep the order.** The goose can't move before it has arrived. A story with a `Follows` waits until the first one has been read, and then the first one never comes back.
-6. **Don't repeat it.** Once a story has answered something, it's off the air for a week, however often the thing happens again.
+6. **Don't repeat it.** Once a story has answered something, it's off the air for a week, however often the thing happens again. One marked `bOnce` never comes back: a statue is only found once.
 
 Then the weather, which is always true. `News_Storm` is the only warning before a storm takes the power out.
 
@@ -62,7 +62,7 @@ python3 Tools/radio.py Smell Rain
 | A bag that was too light, or too heavy | `TrustEvent` | *Sales of kitchen scales are up in Kilnside.* |
 | Something in the story: the inspection, a burst pipe, Emmett's tomato | `StoryEvent` | *First prize went to a tomato. The runner-up was also a tomato.* |
 | The week at the laundromat | `FrontWeek` | *Rain until Friday. After that, more rain.* |
-| What a rival did | `RivalMove` | *The public says it wasn't them.* |
+| What a rival did | `RivalMove` | *The port blames paperwork. The paperwork blames the port.* |
 | A checkpoint on the bridge | `StopReason` | *Drivers can expect delays and questions.* |
 | A product being made illegal | `ProductListing` | *It's a crime from midnight on Sunday.* |
 
@@ -85,10 +85,12 @@ Mostly the radio is company. Four times, it's useful, and somebody who listens d
 | A rival courting your regular, or your crew | They tell you themselves, if they trust you |
 | A story somebody is spreading about you | It's gossip. You hear it from a regular |
 | A word in your landlord's ear | The notice in the hall is how you find out |
+| A tip to the police about you | Nothing has happened yet, and you'd know somebody called |
+| Who came to your door, and what's in your room | Nobody saw but you |
 | Your name, your door, or anything only you did | It doesn't know. Nobody does yet |
 | How anything is hidden, made or got away with | [Content rule 10](../content-rules.md) |
 
-The first four are held in `Tools/check-data.py`, so a story about one of them can't get in by accident.
+All but the last are held in `Tools/check-data.py`, so a story about one of them can't get in by accident. It also refuses a line that names somebody you know, or the Halcyon.
 
 ## When it stops being funny
 
@@ -119,7 +121,7 @@ The data check enforces 2 to 6.
 ## Add a story
 
 1. In VS Code, open **Data**, then **Radio**, then **DT_RadioItems.csv**. Copy the line of a story like yours, paste it on a new line, and change the first word, for example to `News_Pigeon`.
-2. If it answers something, set `ReactsTo` and `Trigger`. If not, both are `None`, and the two numbers are `0`.
+2. If it answers something, set `ReactsTo` and `Trigger`. If not, both are `None`, and the two numbers are `0`. If it can only happen once, `bOnce` is `True`.
 3. Write both readers' lines. If `Version` is 1 to 6, they go in **Data**, **Story**, **DT_Barks.csv**. If it's `0`, they go in **DT_RadioLines.csv**. Copy a `NewsCalm` line and a `NewsAngry` line and change the name and the words.
 4. Press **Ctrl+S** in each file. Then open **Terminal**, **New Terminal**, and type these one at a time:
 
@@ -140,7 +142,7 @@ When version 5's radio is built:
 - **What each PC gets** is the bulletin's item names. It plays them itself, so two players hear it together and the captions work in any language.
 - **Captions** use the `Radio` channel, as [the screens plan](../ui/README.md#every-line-has-a-home) says. They give way to anyone at the door.
 - **The hours, the two a day and the week off** go in a data table then, not in code.
-- **Voices:** each demo item is one short file for each reader, 130 files in all. Making them costs money or a day with a microphone, so that waits for a yes.
+- **Voices:** each demo item is one short file for each reader, 154 files in all. Making them costs money or a day with a microphone, so that waits for a yes.
 
 ## Checked against the content rules
 

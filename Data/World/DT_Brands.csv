@@ -37,7 +37,7 @@ LateShift,Stage4,The Late Shift,Shop,Beer until two,Come as you clocked out.,Bar
 CorvaleHardware,Stage1,Corvale Hardware,Shop,"Wood, wire and locks",Everything but the reason.,HardwareStore,2026-12-22,Also a gear brand in DT_Equipment. You can go inside from Update 1.
 Halfshaft,Update1,Halfshaft Motors,Shop,Repairs,It'll get you home.,MechanicGarage,2026-12-22,
 LongHaul,Update1,The Long Haul,Shop,Breakfast at any hour,You're not lost. This is it.,TruckStop,2026-12-22,
-Cannery,Update1,The Cannery,Shop,"Two for one, every night",Two for one. Don't ask about the one.,CanneryBar,2026-12-22,The Twofers' bar. Adults only.
+Cannery,Update1,The Cannery,Shop,"Two for one, every night",Two for one. Don't ask about the one.,CanneryBar,2026-12-22,"Real bars in several cities have this name. Change it here, in DT_Places and in docs/rivals.md before Update 1."
 PellmoorHomes,Update2,Pellmoor Homes,Shop,Houses and mortgages,A garage that shuts.,RealtorOffice,2026-12-22,
 WishYouWere,Update2,Wish You Were Travel,Shop,Trips nobody has ever taken,Somewhere warm.,TravelAgency,2026-12-22,The launderer's paper business.
 Bellwether,Update4,The Bellwether Social Club,Shop,Bingo on Thursdays,Members know who they are.,SocialHall,2026-12-22,

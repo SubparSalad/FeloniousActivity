@@ -80,7 +80,6 @@ GROWER_VERSION = 4      # the demo version these lines arrive in
 GIFT = "Room.Gift."
 # A second version of an Inspect line, for once the room is the player's own (Room.Feels.Home).
 HOME = "_Home"
-# The two radio stations read the same stories, so every one has a line for both (docs/audio/README.md).
 # Version 5 is done when a tester calls the room this unprompted, so no line may say it first.
 NEVER_SAID = re.compile(r"\bmy (own )?place\b", re.IGNORECASE)
 SCREEN_TEXT = "UI/DT_ScreenText.csv"

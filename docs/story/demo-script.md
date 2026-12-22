@@ -10,8 +10,8 @@ Every line of dialogue in the one-room demo. **v1** to **v6** say which version 
 | v2 | 84 | 80 |
 | v3 | 190 | 495 |
 | v4 | 108 | 187 |
-| v5 | 142 | 218 |
-| v6 | 61 | 36 |
+| v5 | 142 | 232 |
+| v6 | 61 | 46 |
 
 ## Cast
 
@@ -5378,7 +5378,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 ### Odile Penn
 
 **News_Open** · on the radio · v5  
-*Every bulletin is News\_Open, two or three stories, the weather and News\_Close, 20 to 30 seconds in all.*
+*Every bulletin is News\_Open, two stories, the weather and News\_Close, about 20 to 30 seconds in all.*
 
 - This is Corvale, at the top of the hour. I'm Odile Penn. Here's what happened, in order.
 
@@ -5396,7 +5396,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **News_Goose** · on the radio · v5
 
-- One lane of the viaduct is closed because of a goose. It's expected to move when it's ready.
+- One lane under the viaduct is closed because of a goose. It's expected to move when it's ready.
 
 **News_Rent** · on the radio · v5
 
@@ -5421,7 +5421,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **News_Rain** · on the radio · v5
 
-- Rain today. Tomorrow, more rain, for a change.
+- Rain today. The weather service recommends being indoors.
 
 **News_Storm** · on the radio · v5  
 *The morning before an outage caused by a storm: the player's one warning.*
@@ -5483,7 +5483,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **News_Bang** · on the radio · v5
 
-- A Kilnside man has finished putting up a shelf. Neighbors on three floors have congratulated him.
+- Somebody in Kilnside has finished putting up a shelf. Neighbors on three floors have sent congratulations.
 
 **News_Noodles** · on the radio · v5
 
@@ -5563,7 +5563,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **Song_AfterRain** · on the radio · v5
 
-- That's all the news until six. This is Calder Street, After Rain. The label has worn off the rest.
+- That's all the news until seven. This is Calder Street, After Rain. The label has worn off the rest.
 
 **Song_ThirdShift** · on the radio · v5
 
@@ -5583,7 +5583,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **News_GooseMoved** · on the radio · v6
 
-- The goose has left its lane of the viaduct. It's now in the other lane.
+- The goose has left its lane under the viaduct. It's now in the other lane.
 
 **News_Brickworks** · on the radio · v6
 
@@ -5600,6 +5600,54 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **News_Viaduct** · on the radio · v6
 
 - The viaduct has been measured again. It's still there, and it's still the city line.
+
+**News_Elevator** · on the radio · v5
+
+- The courthouse elevator is out of order. People are asked to be innocent on the ground floor.
+
+**News_Meeting** · on the radio · v5
+
+- The council met to discuss how long its meetings are. The meeting continues.
+
+**News_Trumpet** · on the radio · v5
+
+- Lost property at the bus station this week: nine umbrellas, four gloves, and a trumpet.
+
+**News_Clock** · on the radio · v5
+
+- The clock on Market Hall is four minutes slow. The council has asked the city to allow for it.
+
+**News_Survey** · on the radio · v5
+
+- Six in ten Corvale residents say they'd rather not say. The other four weren't home.
+
+**News_Choir** · on the radio · v5
+
+- The choir at St. Brannoc's needs tenors for its next concert. It has enough of everything else.
+
+**News_Tuesday** · on the radio · v5
+
+- The weather service has apologized for last Tuesday. It didn't say what for.
+
+**News_Bench** · on the radio · v6
+
+- A new bench has been put in on Calder Street. It faces the old bench.
+
+**News_Pigeons** · on the radio · v6
+
+- The pigeons are back on the courthouse roof. The net has gone back to the shop.
+
+**News_FreeParking** · on the radio · v6
+
+- Parking on Arch Street will be free from Monday. The spaces are being removed on Sunday.
+
+**News_FunRun** · on the radio · v6
+
+- The Corvale fun run was won by a man who says he was running for the bus.
+
+**News_Recycling** · on the radio · v6
+
+- The county's new guide to recycling is forty pages long. It can't be recycled.
 
 **Ad_Sunup** · on the radio · v6
 
@@ -5661,7 +5709,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **News_Goose** · on the radio · v5
 
-- ONE goose has shut down the viaduct. One! And nobody at the county has the nerve to TALK to it!
+- ONE goose has closed a road. One! And nobody at the county has the nerve to TALK to it!
 
 **News_Rent** · on the radio · v5
 
@@ -5753,7 +5801,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **News_Foil** · on the radio · v5
 
-- Somebody on Tallow Street has wrapped their window like a BAKED POTATO! I had to pull over!
+- Somebody on Tallow Street has gift-wrapped a WINDOW! In FOIL! I had to pull over!
 
 **News_Unwell** · on the radio · v5
 
@@ -5862,6 +5910,54 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **News_Viaduct** · on the radio · v6
 
 - They MEASURED the viaduct! It hasn't moved! It's a viaduct! What were they HOPING for?
+
+**News_Elevator** · on the radio · v5
+
+- The courthouse elevator's BROKEN again! Justice is on the third floor, and I've got bad KNEES!
+
+**News_Meeting** · on the radio · v5
+
+- The council's STILL in that meeting! The one about how long the meetings are! Somebody open a WINDOW!
+
+**News_Trumpet** · on the radio · v5
+
+- Somebody left a TRUMPET on the bus! How do you get all the way home and not NOTICE?
+
+**News_Clock** · on the radio · v5
+
+- The Market Hall clock's four minutes SLOW! So I wasn't late! Nobody in this town has EVER been late!
+
+**News_Survey** · on the radio · v5
+
+- They did a SURVEY, and nobody would tell them anything! That's the first good thing I've heard about this town!
+
+**News_Choir** · on the radio · v5
+
+- The choir needs TENORS! So I went! I sang! They said they'd had somebody QUIETER in mind!
+
+**News_Tuesday** · on the radio · v5
+
+- They've APOLOGIZED for last Tuesday! What happened on Tuesday? I was HERE on Tuesday!
+
+**News_Bench** · on the radio · v6
+
+- There's a new bench, and it faces the OLD bench! So now you've got to look at PEOPLE!
+
+**News_Pigeons** · on the radio · v6
+
+- We bought a net to keep the pigeons OFF! Forty feet of it! They're using it as a HAMMOCK!
+
+**News_FreeParking** · on the radio · v6
+
+- Free PARKING on Arch Street! And do you know what they did next? They took away the SPACES!
+
+**News_FunRun** · on the radio · v6
+
+- Some man won the fun run, and he wasn't even IN it! He was after the BUS!
+
+**News_Recycling** · on the radio · v6
+
+- FORTY pages about recycling! I put mine in the bin, and it was the WRONG BIN!
 
 **Ad_Sunup** · on the radio · v6
 

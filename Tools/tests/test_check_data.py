@@ -783,12 +783,12 @@ class NamesAndSigns(Workshop):
     BRANDS, SIGNS = "World/DT_Brands.csv", "World/DT_Signs.csv"
 
     def test_one_name_is_one_brand(self):
-        self.set_cell(self.BRANDS, "Nowish", "DisplayName", "glowcrate")
-        self.assert_says("Row Nowish, column DisplayName: ", "already the name in row Glowcrate", count=1)
+        self.set_cell(self.BRANDS, "Hushfoot", "DisplayName", "glowcrate")
+        self.assert_says("Row Hushfoot, column DisplayName: ", "already the name in row Glowcrate", count=1)
 
     def test_a_brand_cant_have_a_strains_name(self):
-        self.set_cell(self.BRANDS, "NearlyEven", "DisplayName", "Short Notice")
-        self.assert_says("Row NearlyEven, column DisplayName: ", "DT_Seeds, row ShortNotice", count=1)
+        self.set_cell(self.BRANDS, "Kilnwater", "DisplayName", "Short Notice")
+        self.assert_says("Row Kilnwater, column DisplayName: ", "DT_Seeds, row ShortNotice", count=1)
 
     def test_a_shop_is_called_the_same_on_the_map(self):
         self.set_cell("World/DT_Places.csv", "CornerStore", "DisplayName", "Sundown Grocery")
@@ -797,6 +797,24 @@ class NamesAndSigns(Workshop):
     def test_a_name_nobody_looked_up_is_refused(self):
         self.set_cell(self.BRANDS, "Nowish", "CheckedOn", "yes")
         self.assert_says("Row Nowish, column CheckedOn: ", "the day somebody searched", count=1)
+
+    def test_a_name_was_looked_up_on_a_real_day_that_has_been(self):
+        for day in ("2099-01-01", "2026-02-31"):
+            with self.subTest(day=day):
+                self.set_cell(self.BRANDS, "Nowish", "CheckedOn", day)
+                self.assert_says("Row Nowish, column CheckedOn: ", count=1)
+
+    def test_a_shop_sign_says_the_shops_name(self):
+        self.set_cell(self.SIGNS, "Brick_Grocery", "Text", "SUNSET GROCERY")
+        self.assert_says("Row Brick_Grocery, column Text: ", 'the brand is called "Sunup Grocery"', count=1)
+
+    def test_a_phone_number_on_a_wall_is_nobodys(self):
+        self.set_cell(self.SIGNS, "Yard_Pizza", "SmallText", "Call 555-2368")
+        self.assert_says("Row Yard_Pizza, column SmallText: ", "Use one from 555-0100 to 555-0199", count=1)
+
+    def test_the_bench_has_the_number_you_ring_from_the_station(self):
+        self.set_cell(self.SIGNS, "Brick_Bench", "SmallText", "Night Heron Bail Bonds, 555-0134")
+        self.assert_says("Row Brick_Bench, column SmallText: ", "answers 555-0133", count=1)
 
     def test_a_new_gear_brand_has_to_be_checked_first(self):
         self.set_cell("Growing/DT_Equipment.csv", "Lamp_GC75", "Brand", "Windly")
@@ -815,8 +833,8 @@ class NamesAndSigns(Workshop):
         self.assert_says("Row Brick_Change, column Block: ", "CornerStore stands on Kilnside_Brickyard", count=1)
 
     def test_a_sign_too_long_to_read_in_passing(self):
-        self.set_cell(self.SIGNS, "Brick_Grocery", "Text", "SUNUP GROCERY AND NEARLY EVERYTHING ELSE")
-        self.assert_says("Row Brick_Grocery, column Text: ", "32 is what fits on a ShopSign", count=1)
+        self.set_cell(self.SIGNS, "Shops_CarWash", "Text", "QUARRY ROAD CAR WASH AND DETAILING CENTER")
+        self.assert_says("Row Shops_CarWash, column Text: ", "32 is what fits on a ShopSign", count=1)
 
     def test_every_place_you_can_see_has_a_sign(self):
         path = self.root / "Data" / self.SIGNS
@@ -898,6 +916,60 @@ class TheRadio(Workshop):
         self.set_cell(self.ITEMS, "News_Vote", "Trigger", "Announced")
         self.assert_says("no story for Voted", "The player is always told the date", count=1)
 
+    def test_what_happens_at_the_players_own_door_stays_there(self):
+        for tag in ("Visitor.Arrived.Undercover", "Room.Gift.MitchCard", "Story.Mom.Knows", "Customer.Nadia.Loyal"):
+            with self.subTest(tag=tag):
+                self.set_cell(self.ITEMS, "News_Pipes", "Trigger", tag)
+                self.assert_says("Row News_Pipes, column Trigger: ", f"{tag} can never be on the news")
+
+    def test_a_tip_to_the_police_isnt_news(self):
+        self.set_cell(self.ITEMS, "News_Cheap", "Trigger", "CallItIn")
+        self.assert_says("Row News_Cheap, column Trigger: ", "it's only a tip", count=1)
+
+    def test_the_player_sees_it_before_the_radio_says_it(self):
+        self.set_cell(self.ITEMS, "News_Inspector", "WaitDays", "0")
+        self.assert_says("Row News_Inspector, column WaitDays: ", "sees it for themselves", count=1)
+
+    def test_a_new_law_and_a_checkpoint_are_said_at_once(self):
+        self.set_cell(self.ITEMS, "News_Vote", "WaitDays", "14")
+        self.set_cell(self.ITEMS, "News_Bridge", "WaitDays", "5")
+        self.assert_says("Row News_Vote, column WaitDays: ", "Row News_Bridge, column WaitDays: ", "while there's still time", count=2)
+
+    def test_a_story_cant_wait_for_something_a_later_version_adds(self):
+        scenes = "Story/DT_StoryScenes.csv"
+        for name, row in check_data.read_table(REPO / "Data" / scenes).rows.items():
+            if "Room.Pipe.Burst" in (row["Event"], row["StartsOn"], row["OnlyIf"]):
+                self.set_cell(scenes, name, "Version", "6")
+        self.assert_says("Row News_Pipes, column Trigger: ", "Room.Pipe.Burst first happens in demo version 6, and this row is in 5")
+
+    def test_every_bulletin_has_a_start_an_end_and_the_weather(self):
+        for item, piece in (("News_Close", "no row with Kind Close"), ("News_Rain", "when it's Rain")):
+            with self.subTest(item=item):
+                for table, start in ((self.ITEMS, item + ","), (self.BARKS, f"NewsCalm_{item}_"), (self.BARKS, f"NewsAngry_{item}_")):
+                    self.without(table, start)
+                self.assert_says("Data/Radio/DT_RadioItems.csv", piece)
+
+    def test_a_row_says_the_same_thing_everywhere(self):
+        self.set_cell(self.ITEMS, "News_Bus", "Release", "Stage2")
+        self.set_cell(self.BARKS, "NewsCalm_News_Goose_01", "Version", "6")
+        self.set_cell(self.ITEMS, "Ident_Dial", "Kind", "Story")
+        self.assert_says("Row News_Bus, column Release: has to be Stage3", "Row NewsCalm_News_Goose_01, column Version: is 6",
+                         "Row Ident_Dial: is a Story, so its name starts with News_", count=3)
+
+    def test_the_radio_isnt_there_before_version_five(self):
+        self.set_cell(self.ITEMS, "News_Bus", "Version", "1")
+        self.assert_says("Row News_Bus, column Version: ", "the radio arrives in version 5")
+
+    def test_the_news_never_knows_anybodys_name(self):
+        for name in ("Lenny", "Pruitt", "Halcyon"):
+            with self.subTest(name=name):
+                self.set_cell(self.BARKS, "NewsCalm_News_Bus_01", "Line", f"The bus is late. So is {name}.")
+                self.assert_says("Row NewsCalm_News_Bus_01, column Line: ", f"names {name}", count=1)
+
+    def test_a_story_cant_follow_one_that_may_never_happen(self):
+        self.set_cell(self.ITEMS, "News_GooseMoved", "Follows", "News_Smell")
+        self.assert_says("Row News_GooseMoved, column Follows: ", "might never be heard", count=1)
+
     def test_a_story_cant_follow_itself(self):
         self.set_cell(self.ITEMS, "News_GooseMoved", "Follows", "News_GooseMoved")
         self.assert_says("Row News_GooseMoved, column Follows: ", "not the same one", count=1)
@@ -928,10 +1000,13 @@ class ABulletin(unittest.TestCase):
         self.assertEqual(radio.bulletin(["News_LookIn", "News_Bus"], "News_Dry"),
                          ["News_Open", "News_Bus", "News_LookIn", "News_Dry", "News_Close"])
 
-    def test_says_when_there_is_no_such_story(self):
-        result = self.say("Smel")
-        self.assertEqual(result.returncode, 2)
-        self.assertIn("no story or weather called Smel", result.stdout)
+    def test_says_what_it_cant_do(self):
+        for words, answer in ((["Smel"], "no story or weather called Smel"), (["Rain", "Storm"], "one kind of weather"),
+                              (["Bus", "bus"], "never says the same thing twice"), (["Bus", "Goose", "Rent"], "has 2 stories")):
+            with self.subTest(words=words):
+                result = self.say(*words)
+                self.assertEqual((result.returncode, result.stderr), (2, ""))
+                self.assertIn(answer, result.stdout)
 
 
 class BigChanges(Workshop):

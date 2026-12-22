@@ -8,8 +8,8 @@ Read a block's entry before you build it. It holds the three things every block 
 
 - **Corvale is a town that made things and then stopped.** Bricks on one side of the river, rope and sardines on the other. The buildings are still named for them.
 - **Everybody knows, and nobody says.** That's the joke under every sign: a town of people being polite about something.
-- **102 signs, 59 brands and 15 new street names.** Every name was searched on the web and none belongs to a real company we could find.
-- **Two places got new names.** Real businesses already use the old ones. See [checking a name](#checking-a-name).
+- **102 signs, 59 brands and 15 new street names.** Every name was searched on the web. What that found is in [checking a name](#checking-a-name).
+- **Two places got new names.** Real businesses already use the old ones.
 
 ## How Corvale got this way
 
@@ -46,7 +46,7 @@ Brick, weeds and a good view of the trains. The county looks after it, which mea
 
 | Block | Go there for | Somebody you know | What can go wrong |
 | --- | --- | --- | --- |
-| **The Halcyon block** | Home, and seven buildings of people who've known you for a month | **Doreen** in 4A, who carried mail for thirty years and still notices what arrives | A patrol on the street sees who comes to your door |
+| **The Halcyon block** | Home, and seven buildings of people who've known you for a month | **Doreen** in 4A, who carried mail for twenty-six years and still notices what arrives | A patrol on the street sees who comes to your door |
 | **The Brickyard** | Bread, batteries, and change for a twenty | **Ines Calloway**, 60, who owns Sunup Grocery and is counting down to retiring. **Lenny** waits for the number nine here | From the bus stop you can see straight up into 4B. So can anyone who isn't really waiting for a bus |
 
 ## Calder
@@ -148,7 +148,7 @@ A few that carry a joke through the whole game:
 
 ## Checking a name
 
-Before a name goes into `DT_Brands`, search the web for it, with the kind of business after it. If a real company uses it, or something close in the same trade, pick another. Then write the date in `CheckedOn`. The data check refuses a brand without one, and a gear brand that has no row at all.
+Before a name goes into `DT_Brands`, search the web for it, with the kind of business after it. If a real company uses it, or something close in the same trade, pick another. Then write the date in `CheckedOn`. The data check refuses a brand without one, and a gear brand that has no row at all. A phone number on a sign is always between 555-0100 and 555-0199, because those are kept for stories.
 
 A web search shows what's similar. It can't prove a name is free, so before the Steam page goes up, somebody should check the ones on screen most against the trademark registers too.
 
@@ -157,7 +157,8 @@ What the first check changed or found:
 - **Hillcrest Care Home is now Pellbank Care Home.** Several real care homes are called Hillcrest.
 - **Far and Away Travel is now Wish You Were Travel.** There's a real travel company with almost the same name.
 - **Packrat**, the bags and jars brand, is close to a real moving company's name. It's a different trade and it's already on the gear, so it stays until you say otherwise.
-- **The Marquee**, the casino that comes later, shares its name with real nightclubs. It should change before anybody builds it.
+- **The Cannery**, the Twofers' bar, shares its name with real bars in several cities. The rivals design has used it for a while, so it stays for now and should change before Update 1 builds it.
+- **The Marquee**, the casino that comes later, shares its name with real nightclubs. The same goes for that one.
 
 ## Add or change a sign
 

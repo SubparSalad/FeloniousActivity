@@ -12,12 +12,12 @@ A bulletin is the opening, 2 stories, the weather and the close. With these line
 
 **An ordinary dry morning**
 
-- **Odile**, 22 seconds: This is Corvale, at the top of the hour. I'm Odile Penn. Here's what happened, in order. The Kilnside garden show opens on Saturday. Organizers are expecting tomatoes. One lane of the viaduct is closed because of a goose. It's expected to move when it's ready. No rain today. The forecast calls it a day. That's the news. There'll be more of it.
-- **Buck**, 29 seconds: It's the top of the hour, and it's already a bad one. I'm Buck Tarrant. Here's what they did NOW. The garden show's on Saturday, and they want you to PAY to look at a tomato. I HAVE a tomato! ONE goose has shut down the viaduct. One! And nobody at the county has the nerve to TALK to it! No rain today. Don't get comfortable. That's how they GET you. That's the news. I didn't make it up. I wish I HAD.
+- **Odile**, 22 seconds: This is Corvale, at the top of the hour. I'm Odile Penn. Here's what happened, in order. The Kilnside garden show opens on Saturday. Organizers are expecting tomatoes. One lane under the viaduct is closed because of a goose. It's expected to move when it's ready. No rain today. The forecast calls it a day. That's the news. There'll be more of it.
+- **Buck**, 29 seconds: It's the top of the hour, and it's already a bad one. I'm Buck Tarrant. Here's what they did NOW. The garden show's on Saturday, and they want you to PAY to look at a tomato. I HAVE a tomato! ONE goose has closed a road. One! And nobody at the county has the nerve to TALK to it! No rain today. Don't get comfortable. That's how they GET you. That's the news. I didn't make it up. I wish I HAD.
 
 **A wet day, after somebody on the stairs smelled something**
 
-- **Odile**, 24 seconds: This is Corvale, at the top of the hour. I'm Odile Penn. Here's what happened, in order. Residents of a Tallow Street building reported a smell on the stairs. The gas company came. It isn't gas. The number nine bus is running eleven minutes late. The county describes this as an average. Rain today. Tomorrow, more rain, for a change. That's the news. There'll be more of it.
+- **Odile**, 24 seconds: This is Corvale, at the top of the hour. I'm Odile Penn. Here's what happened, in order. Residents of a Tallow Street building reported a smell on the stairs. The gas company came. It isn't gas. The number nine bus is running eleven minutes late. The county describes this as an average. Rain today. The weather service recommends being indoors. That's the news. There'll be more of it.
 - **Buck**, 30 seconds: It's the top of the hour, and it's already a bad one. I'm Buck Tarrant. Here's what they did NOW. There's a smell on Tallow Street, and the gas company says it isn't THEIRS! So whose IS it? The number nine is late. AGAIN. Eleven minutes! A man could retire at that bus stop. One of them HAS. RAIN! They knew! They always know, and they tell you when you're already WET! That's the news. I didn't make it up. I wish I HAD.
 
 **The day after a customer got into trouble**
@@ -46,7 +46,7 @@ The opening, the weather and the close.
 
 **Rain** · a wet day
 
-- **Odile:** Rain today. Tomorrow, more rain, for a change.
+- **Odile:** Rain today. The weather service recommends being indoors.
 - **Buck:** RAIN! They knew! They always know, and they tell you when you're already WET!
 
 **Storm** · a storm on the way
@@ -58,7 +58,7 @@ The opening, the weather and the close.
 
 Each one waits for something to happen. It never says who did it.
 
-**TipLine** · right after `Heat.Tipline.Posted`
+**TipLine** · the day after `Heat.Tipline.Posted`
 
 - **Odile:** The sheriff's office reports a busy week for its tip line. Most of the calls were about parking.
 - **Buck:** The tip line is ringing off the wall, and what are you people calling about? PARKING!
@@ -130,7 +130,7 @@ Each one waits for something to happen. It never says who did it.
 
 **Bang** · the day after `LoudWork`: loud work in the apartment
 
-- **Odile:** A Kilnside man has finished putting up a shelf. Neighbors on three floors have congratulated him.
+- **Odile:** Somebody in Kilnside has finished putting up a shelf. Neighbors on three floors have sent congratulations.
 - **Buck:** Somebody in Kilnside is BANGING. One bang! Then nothing! I can't sleep until I hear the OTHER one!
 
 **Noodles** · the day after `SmokeAlarm`: the smoke alarm went off
@@ -141,7 +141,7 @@ Each one waits for something to happen. It never says who did it.
 **Foil** · the day after `FoilWindowHour`: foil over the window
 
 - **Odile:** Drivers on Tallow Street report a blinding light at about noon. The county believes it's a window.
-- **Buck:** Somebody on Tallow Street has wrapped their window like a BAKED POTATO! I had to pull over!
+- **Buck:** Somebody on Tallow Street has gift-wrapped a WINDOW! In FOIL! I had to pull over!
 
 **Unwell** · the day after `CustomerSick`: a bad batch made a customer sick
 
@@ -153,7 +153,7 @@ Each one waits for something to happen. It never says who did it.
 - **Odile:** The retired bus workers' club meets on Thursday. It asks you to look in on anyone you haven't seen lately.
 - **Buck:** The bus workers' club wants you to look in on people. No jokes. Go and knock. I'll wait.
 
-**Inspector** · right after `Building.Inspection.Announced`
+**Inspector** · the day after `Building.Inspection.Announced`
 
 - **Odile:** The county is inspecting more buildings in Kilnside. The inspector was described, by everyone, as thorough.
 - **Buck:** The county's coming to look at your building! They'll write down everything that's wrong! Bring them more PAPER!
@@ -188,12 +188,12 @@ Each one waits for something to happen. It never says who did it.
 - **Odile:** Prices went up again this week. Nobody knows who decided this. Everyone agrees it was somebody else.
 - **Buck:** Everything's gone UP! I asked why! They said everything's gone up! That's not a reason, that's an ECHO!
 
-**Job** · the day after `Job.Accepted`
+**Job** · the day after `Job.Accepted` · only once in a game
 
 - **Odile:** Unemployment in Kilnside has fallen by one. The county is taking the credit.
 - **Buck:** ONE person got a job, and the county threw a party! They let the ROBOT cut the cake!
 
-**Tomato** · the day after `Room.Gift.Tomato` · after GardenShow has been read
+**Tomato** · the day after `Room.Gift.Tomato` · after GardenShow has been read · only once in a game
 
 - **Odile:** First prize at the Kilnside garden show went to a tomato. The runner-up was also a tomato.
 - **Buck:** The tomato won! Of COURSE the tomato won! There were eleven entries, and they were ALL tomatoes!
@@ -229,8 +229,8 @@ These fill the bulletin the rest of the time.
 
 **Goose**
 
-- **Odile:** One lane of the viaduct is closed because of a goose. It's expected to move when it's ready.
-- **Buck:** ONE goose has shut down the viaduct. One! And nobody at the county has the nerve to TALK to it!
+- **Odile:** One lane under the viaduct is closed because of a goose. It's expected to move when it's ready.
+- **Buck:** ONE goose has closed a road. One! And nobody at the county has the nerve to TALK to it!
 
 **Rent**
 
@@ -242,42 +242,42 @@ These fill the bulletin the rest of the time.
 - **Odile:** The power company says the grid is holding up well, considering.
 - **Buck:** They say the grid is holding up well, CONSIDERING. Considering WHAT?
 
-**GardenShow**
+**GardenShow** · only once in a game
 
 - **Odile:** The Kilnside garden show opens on Saturday. Organizers are expecting tomatoes.
 - **Buck:** The garden show's on Saturday, and they want you to PAY to look at a tomato. I HAVE a tomato!
 
-**Pothole**
+**Pothole** · only once in a game
 
 - **Odile:** The pothole on Kiln Street is ten years old today. The county sent a card.
 - **Buck:** The pothole's ten years OLD! They had a cake! They put the cake IN the pothole!
 
-**Statue**
+**Statue** · only once in a game
 
 - **Odile:** Calder's missing statue has been found. It was behind the other statue.
 - **Buck:** They found the statue! It was behind the OTHER statue! We paid a man three WEEKS to look for it!
 
-**BusOnTime**
+**BusOnTime** · only once in a game
 
 - **Odile:** The number nine bus arrived on time this morning. Nobody was there.
 - **Buck:** The number nine was on TIME! Everybody missed it! Nobody told us it could DO that!
 
-**GooseMoved** · after Goose has been read
+**GooseMoved** · after Goose has been read · only once in a game
 
-- **Odile:** The goose has left its lane of the viaduct. It's now in the other lane.
+- **Odile:** The goose has left its lane under the viaduct. It's now in the other lane.
 - **Buck:** Good news! The goose MOVED! It moved to the other LANE!
 
-**Brickworks**
+**Brickworks** · only once in a game
 
 - **Odile:** The brickworks won't be reopening. It closed forty years ago, and the county has finished its review.
 - **Buck:** The county took a YEAR to decide not to reopen the brickworks! There's a TREE growing out of it!
 
-**Library**
+**Library** · only once in a game
 
 - **Odile:** A library book has come back thirty-one years late. The reader said the ending wasn't worth it.
 - **Buck:** A library book came back thirty-one years late! The fine's bigger than my CAR! He didn't even LIKE it!
 
-**RobotFridays** · after Robot has been read
+**RobotFridays** · after Robot has been read · only once in a game
 
 - **Odile:** The warehouse robot has asked for Fridays off. The company is considering it. The staff asked first.
 - **Buck:** The ROBOT wants Fridays off! And they'll GIVE it to him! I asked in March!
@@ -286,6 +286,66 @@ These fill the bulletin the rest of the time.
 
 - **Odile:** The viaduct has been measured again. It's still there, and it's still the city line.
 - **Buck:** They MEASURED the viaduct! It hasn't moved! It's a viaduct! What were they HOPING for?
+
+**Elevator**
+
+- **Odile:** The courthouse elevator is out of order. People are asked to be innocent on the ground floor.
+- **Buck:** The courthouse elevator's BROKEN again! Justice is on the third floor, and I've got bad KNEES!
+
+**Meeting**
+
+- **Odile:** The council met to discuss how long its meetings are. The meeting continues.
+- **Buck:** The council's STILL in that meeting! The one about how long the meetings are! Somebody open a WINDOW!
+
+**Trumpet**
+
+- **Odile:** Lost property at the bus station this week: nine umbrellas, four gloves, and a trumpet.
+- **Buck:** Somebody left a TRUMPET on the bus! How do you get all the way home and not NOTICE?
+
+**Clock**
+
+- **Odile:** The clock on Market Hall is four minutes slow. The council has asked the city to allow for it.
+- **Buck:** The Market Hall clock's four minutes SLOW! So I wasn't late! Nobody in this town has EVER been late!
+
+**Survey**
+
+- **Odile:** Six in ten Corvale residents say they'd rather not say. The other four weren't home.
+- **Buck:** They did a SURVEY, and nobody would tell them anything! That's the first good thing I've heard about this town!
+
+**Choir**
+
+- **Odile:** The choir at St. Brannoc's needs tenors for its next concert. It has enough of everything else.
+- **Buck:** The choir needs TENORS! So I went! I sang! They said they'd had somebody QUIETER in mind!
+
+**Tuesday**
+
+- **Odile:** The weather service has apologized for last Tuesday. It didn't say what for.
+- **Buck:** They've APOLOGIZED for last Tuesday! What happened on Tuesday? I was HERE on Tuesday!
+
+**Bench** · only once in a game
+
+- **Odile:** A new bench has been put in on Calder Street. It faces the old bench.
+- **Buck:** There's a new bench, and it faces the OLD bench! So now you've got to look at PEOPLE!
+
+**Pigeons** · only once in a game
+
+- **Odile:** The pigeons are back on the courthouse roof. The net has gone back to the shop.
+- **Buck:** We bought a net to keep the pigeons OFF! Forty feet of it! They're using it as a HAMMOCK!
+
+**FreeParking** · only once in a game
+
+- **Odile:** Parking on Arch Street will be free from Monday. The spaces are being removed on Sunday.
+- **Buck:** Free PARKING on Arch Street! And do you know what they did next? They took away the SPACES!
+
+**FunRun** · only once in a game
+
+- **Odile:** The Corvale fun run was won by a man who says he was running for the bus.
+- **Buck:** Some man won the fun run, and he wasn't even IN it! He was after the BUS!
+
+**Recycling** · only once in a game
+
+- **Odile:** The county's new guide to recycling is forty pages long. It can't be recycled.
+- **Buck:** FORTY pages about recycling! I put mine in the bin, and it was the WRONG BIN!
 
 ## The stations' own voices
 
@@ -308,7 +368,7 @@ Between things, and before each record at night.
 
 **AfterRain** · only on Corvale Radio
 
-- **Odile:** That's all the news until six. This is Calder Street, After Rain. The label has worn off the rest.
+- **Odile:** That's all the news until seven. This is Calder Street, After Rain. The label has worn off the rest.
 
 **ThirdShift** · only on Corvale Radio
 
@@ -426,7 +486,7 @@ Not in the one-room demo.
 
 **Digging** · the day after `StreetWorks`: the street is dug up
 
-- **Odile:** Laundry corner has been dug up. The county expects to find out why within the week.
+- **Odile:** Laundry corner has been dug up. The city expects to find out why within the week.
 - **Buck:** They've dug up Laundry corner! Nobody knows what they're LOOKING for! I don't think THEY know!
 
 **Holiday** · the day after `HolidayWeek`: a holiday
@@ -434,7 +494,7 @@ Not in the one-room demo.
 - **Odile:** It's a quiet week in Corvale. The bus is running a holiday service, which is the same service.
 - **Buck:** It's a holiday! Who's working? ME! Me and the ROBOT!
 
-**ShopShut**
+**ShopShut** · only once in a game
 
 - **Odile:** Another shop has closed on the Market side. The sign says it's moving to better premises, but not where.
 - **Buck:** ANOTHER shop's shut on the Market side! Soon there'll be nothing left to buy but the SIGNS!
@@ -463,7 +523,7 @@ Not in the one-room demo.
 
 Not in the one-room demo.
 
-**ParkSign**
+**ParkSign** · only once in a game
 
 - **Odile:** Calder Green has a new sign about what you can't do there. It's taller than the tree.
 - **Buck:** There's a sign in the park with SEVENTEEN rules on it! I broke four of them READING it!
@@ -474,18 +534,13 @@ Not in the one-room demo.
 
 **Bridge** · right after `Checkpoint`: the checkpoint
 
-- **Odile:** Police have put cones on Merrow Bridge tonight. Drivers can expect delays and questions.
+- **Odile:** Police have put cones on Merrow Bridge. Drivers can expect delays and questions.
 - **Buck:** CONES on the bridge! One road in, one road out, and they've put a man in the MIDDLE of it!
 
 **Cheap** · the day after `UndercutBlock`: a price war
 
 - **Odile:** Prices have fallen across the city for no clear reason. Shoppers are advised to wonder.
 - **Buck:** Everything's CHEAP all of a sudden! Nothing's cheap for no REASON!
-
-**Tipped** · the day after `CallItIn`: call it in
-
-- **Odile:** Police searched an address after a call from the public. The public says it wasn't them.
-- **Buck:** Somebody CALLED the police on somebody! And now everybody's looking at EVERYBODY!
 
 **QuietDocks** · the day after `SupplySqueeze`: close the tap
 
@@ -516,7 +571,7 @@ Not in the one-room demo.
 
 Not in the one-room demo.
 
-**Complaints** · the day after `FileComplaints`: file a complaint
+**Complaints** · the day after `FileComplaints`: file a complaint · only once in a game
 
 - **Odile:** The Pellmoor Residents' Association has filed its thousandth complaint. It was about the party for the last one.
 - **Buck:** A THOUSAND complaints from Pellmoor! Two hundred people live there! That's five each! Who's got the TIME?
@@ -526,7 +581,7 @@ Not in the one-room demo.
 - **Odile:** A shop window was broken in the night. The glass has been swept up. Nobody has asked about it.
 - **Buck:** Somebody put a brick through a shop window! A BRICK! We used to MAKE those here!
 
-**Lawn**
+**Lawn** · only once in a game
 
 - **Odile:** A Pellmoor lawn has been named lawn of the year. Its owner asks for privacy at this time.
 - **Buck:** LAWN of the year! You know what my lawn is? It's a window BOX!
@@ -545,17 +600,17 @@ Not in the one-room demo.
 
 Not in the one-room demo.
 
-**Hearing** · right after `Announced`: in the paper · read straight, and no ad after it
+**Hearing** · right after `Announced`: in the paper · only once in a game · read straight, and no ad after it
 
 - **Odile:** A driver was hurt on the county road. Police found a Passenger card. A hearing is in two weeks.
 - **Buck:** They found one of those mirror cards in a wreck. There's a hearing in two weeks. I'd go to it.
 
-**Vote** · right after `Voted`: voted
+**Vote** · right after `Voted`: voted · only once in a game
 
 - **Odile:** The state has voted nine to two to ban Passenger. It's a crime from midnight on Sunday.
 - **Buck:** NINE to two! Passenger's a crime from midnight on Sunday! If it's on your mirror, take it DOWN!
 
-**Counters** · right after `Listed`: listed
+**Counters** · right after `Listed`: listed · only once in a game
 
 - **Odile:** Passenger is now illegal. Shops were asked to clear their counters. Most were already empty.
 - **Buck:** Passenger's BANNED! I went to look! Every counter in town was empty by seven! Where did it all GO?
@@ -588,7 +643,7 @@ Not in the one-room demo.
 
 Not in the one-room demo.
 
-**Hiring**
+**Hiring** · only once in a game
 
 - **Odile:** Corvale City Police is hiring. Applicants should be observant, and should find the form themselves.
 - **Buck:** The police are HIRING! Good eyes, good shoes, and nothing on your record! So that's ME out!
@@ -602,7 +657,7 @@ Not in the one-room demo.
 - **Odile:** Shots were fired last night. One person is in the hospital. If you saw something, please tell someone.
 - **Buck:** Shots were fired last night. I'm not going to shout about this one. Somebody's sitting by a bed.
 
-**Grange**
+**Grange** · only once in a game
 
 - **Odile:** The Harrow Valley grange met on Tuesday. The motion carried. Nobody has said what it was.
 - **Buck:** Harrow Valley VOTED on something, and they won't say what! It's a barn! What are you hiding in a BARN?

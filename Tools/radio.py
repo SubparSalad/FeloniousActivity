@@ -115,6 +115,8 @@ def script_md() -> str:
             facts.append(brands[row["Brand"]]["DisplayName"])
         if row["Follows"] != "None":
             facts.append(f"after {row['Follows'].split('_', 1)[1]} has been read")
+        if row["bOnce"] == "True":
+            facts.append("only once in a game")
         if row["bSerious"] == "True":
             facts.append("read straight, and no ad after it")
         facts = [fact for fact in facts if fact]
@@ -183,21 +185,31 @@ def main() -> int:
     if problems:
         check_data.print_problems(problems)
         return 1
+    check_data.check_radio_lines(rows_of)
+    if check_data.problems:
+        check_data.print_problems(check_data.problems)
+        return 1
     items, said = rows_of(check_data.RADIO_ITEMS), lines_by_item()
     if sys.argv[1:] == ["list"]:
         for name, row in items.items():
             if row["Kind"] in ("Story", "Weather"):
                 print(f"  {name.split('_', 1)[1]:<14} {what_happened(row).replace('`', '') or 'any day'}")
         return 0
-    stories, weather = [], "News_Dry"
+    stories, weather = [], None
     for word in sys.argv[1:]:
         name = find(word)
         if name is None or items[name]["Kind"] not in ("Story", "Weather"):
             print(f"  ✗ There's no story or weather called {word}. To see them all: python3 Tools/radio.py list")
             return 2
         if items[name]["Kind"] == "Weather":
+            if weather not in (None, name):
+                print("  ✗ A day has one kind of weather, and you asked for two. Leave one out.")
+                return 2
             weather = name
-        elif name not in stories:
+        elif name in stories:
+            print(f"  ✗ You asked for {word} twice. A bulletin never says the same thing twice.")
+            return 2
+        else:
             stories.append(name)
     if len(stories) > STORIES:
         print(f"  ✗ A bulletin has {STORIES} stories, and you asked for {len(stories)}. Leave one out.")
@@ -206,7 +218,7 @@ def main() -> int:
         if len(stories) < STORIES and f"News_{word}" not in stories:
             stories.append(f"News_{word}")
     for station, title in STATIONS.items():
-        read = [said[name, station] for name in bulletin(stories, weather)]
+        read = [said[name, station] for name in bulletin(stories, weather or "News_Dry")]
         print(f"\n{title} ({sum(map(seconds, read)):.0f} seconds)\n")
         for line in read:
             print(f"  {line}")
