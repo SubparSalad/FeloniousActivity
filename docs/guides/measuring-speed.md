@@ -2,6 +2,8 @@
 
 A game gets slow one small thing at a time, and nobody notices until it's too late to say which. So measure the same three spots every week or two, and after anything big. The numbers to reach, and where they come from, are in [Builds and releases](../builds-and-releases.md#speed).
 
+This page says *whether* the game is slow. [When the game is slow](when-the-game-is-slow.md) finds out what makes it slow, and what to do.
+
 There are two ways:
 
 | | A quick look | A real measurement |
@@ -37,7 +39,7 @@ From demo version 2 on, add the busiest moment there is, such as somebody at the
    | **Draw** | Working out what to draw |
    | **GPU** | The graphics card drawing it |
 
-4. Whichever of the last three is closest to **Frame** is the slow one.
+4. Whichever of the last three is closest to **Frame** is the slow one. [What to do next](when-the-game-is-slow.md#step-2-which-of-the-three-is-slow).
 5. Type `stat unit` again to turn it off.
 
 To see it at the size that counts, type `r.SetRes 1920x1080f` in the console of a test build, and `t.MaxFPS 0` to remove the speed limit.
@@ -72,9 +74,10 @@ MangoHud draws a small display over any game and can write down how long every f
 4. **Set the size and the look,** so the numbers can be compared. Open the console with the key left of 1 and type these one at a time, with Enter after each:
    - `r.SetRes 1920x1080f`
    - `scalability 2` (that's High)
+   - `r.ScreenPercentage 100` (every pixel; [High probably lowers it](when-the-game-is-slow.md#step-1-rule-out-the-false-alarms))
    - `t.MaxFPS 0`
 
-   From build week 23 the first and the last are also in the game's own Settings, under **Display**: Window **Window**, Resolution **1920 × 1080**, Frame rate limit **No limit**, and Match the screen's refresh **off**.
+   From build week 23 all but `scalability 2` are also in the game's own Settings, under **Display**: Window **Window**, Resolution **1920 × 1080**, Render scale **100%**, Frame rate limit **No limit**, and Match the screen's refresh **off**.
 5. Go to the first spot. Wait ten seconds, so everything has loaded.
 6. **Tap Left Shift and F2 together.** Tap, don't hold: holding the keys stops the recording again. It records for one minute and stops by itself.
 7. For that minute, turn slowly all the way around once, then stand still.
@@ -99,12 +102,12 @@ A Shipping build works the same way, but it has no console: use the game's Setti
 
 Change one thing, measure again, and keep it only if the number moved. Start with what the last line says.
 
-| What decides the speed | Ask Claude |
+| What decides the speed | Do this |
 | --- | --- |
-| The graphics card | *"The closet spot runs at 70 fps and the graphics card is the limit. Tell me what to type in the console to see which part of the picture costs the most, and read the answer with me."* It'll start with `stat gpu`, which lists light, shadows and the rest with their times. Lumen should be 4 ms or less |
-| The processor | *"The processor is the limit. Look for Blueprints that do something on Event Tick, and for work that could happen once an in-game hour instead."* |
-| Only the slowest frames | Something happens now and then. Note what: a sale, a text, a door. That's the clue |
-| Only freezes | Often the first time something is drawn. Play the same minute twice. If the second time is clean, it's shaders being prepared, which Unreal does in the background when a build is new |
+| The graphics card | [Switch things off one at a time](when-the-game-is-slow.md#step-3-switch-things-off-one-at-a-time) until you know which part of the picture costs the most. It has a fix for each: the lamps, the bounced light, the dust, the screens |
+| The processor | [Look for Blueprints that run every frame](when-the-game-is-slow.md#blueprints-and-the-simulation) |
+| Only the slowest frames | Something happens now and then. Note what: a sale, a text, a door. That's the clue for [jerks and freezes](when-the-game-is-slow.md#jerks-and-freezes) |
+| Only freezes | Often the first time something is drawn. Play the same minute twice. If the second time is clean, it's [shaders being prepared](when-the-game-is-slow.md#the-first-time-only) |
 
 Commit what helped as `performance:`, with the numbers: `performance: closet spot from 70 to 92 fps by shrinking the lamp's shadow`.
 

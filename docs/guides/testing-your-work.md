@@ -37,7 +37,7 @@ Type these into the console while playing, and press Enter.
 | `slomo 0.25` | Slow motion, to watch something that happens too fast. `slomo 1` is normal speed |
 | `t.MaxFPS 30` | Caps the frame rate, to feel the game on a slower PC. `t.MaxFPS 0` removes the cap |
 
-Write down `stat fps` in the same spot of the studio now and then. A sudden drop after a change is a bug too. For numbers you can trust, use a packaged build: [Measuring speed](measuring-speed.md).
+Write down `stat fps` in the same spot of the studio now and then. A sudden drop after a change is a bug too. For numbers you can trust, use a packaged build: [Measuring speed](measuring-speed.md). To find what's behind a drop: [When the game is slow](when-the-game-is-slow.md).
 
 ## Testing with two players
 

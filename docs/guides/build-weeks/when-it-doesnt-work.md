@@ -76,7 +76,7 @@ Two more checks: **Get Player Controller** with index 0 in gameplay code is alwa
 | The mouse is stuck, or stuck free, after a screen closes | Every screen that calls **Set Input Mode Game and UI** and shows the cursor must undo both when it closes. **Shift+F1** frees the mouse meanwhile |
 | A gamepad or the keyboard can't reach a screen's buttons | The screen didn't give focus when it opened. **Set Keyboard Focus** on the first button |
 | A number on a screen lags behind or is wrong | Screens redraw from **On View Changed** and the view, never from an event's moment. If the server's number differs, the server's is right |
-| A screen slows the game down | A UMG property binding (the **Bind** dropdown) runs every frame. Set the text from an event instead |
+| A screen slows the game down | A UMG property binding (the **Bind** dropdown) runs every frame. Set the text from an event instead. [How to find it](../when-the-game-is-slow.md#the-screens) |
 | Keys do the wrong thing at the scale | The station swaps `IMC_Room` for `IMC_Station`. If walking still works there, the swap didn't happen. Week 7's test keys 1, 2 and 3 must be gone |
 | Text is too small on a smaller screen | Body text 24 or bigger, captions 28 or bigger, designed at 1920 × 1080 ([screen design](../../ui/README.md#how-to-build-ui-in-this-project)) |
 
