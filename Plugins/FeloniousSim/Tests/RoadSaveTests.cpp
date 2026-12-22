@@ -97,5 +97,6 @@ SIM_TEST("road save: a road with broken numbers is refused, and what was loaded 
 	Refused("a part that breaks at no number", [](FRoad& Road) { Road.Vehicles[2].BreaksAt[0] = NotANumber; });
 	Refused("two cars with one number", [](FRoad& Road) { Road.Vehicles[2].Id = Road.Vehicles[0].Id; });
 	Refused("suspicion that isn't a number", [](FRoad& Road) { Road.Travelers[0].Stop.Suspicion = std::numeric_limits<float>::quiet_NaN(); });
+	Refused("a stop nobody was given a reason for", [](FRoad& Road) { Road.Travelers[0].Stop.Reason = EReason::Count; });
 	Refused("a clock from before the game", [](FRoad& Road) { Road.Minute = -1; });
 }

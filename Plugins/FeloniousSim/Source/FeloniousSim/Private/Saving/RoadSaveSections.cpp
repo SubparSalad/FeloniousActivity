@@ -65,6 +65,7 @@ namespace SaveSim
 			Fields.Bool(8, bSuspect);
 			Fields.Bool(9, bNamedIt);
 			Fields.Bool(10, bPattedDown);
+			Fields.Check(Step == EStep::None || Reason != EReason::Count); // the officer's reason is looked up when the stop ends
 		}
 
 		template <typename TFields, typename TTraveler>
