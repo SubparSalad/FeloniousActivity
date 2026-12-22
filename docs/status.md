@@ -68,7 +68,7 @@ Months 9 to 15, with demo version 2.
 | [Shaky hands after a close call](../Plugins/FeloniousSim/README.md#how-nerve-works-in-short) | ✅ | ✅ | ✅ |  |  | Prepared, waiting for its stage |
 | [Neighbors who talk, and buyers you can't trust](mechanics/03-the-grapevine.md) | ✅ | ⬜ | ⬜ |  |  | Claude can prepare its numbers and its code |
 | [The case police build](../Plugins/FeloniousSim/README.md#how-the-case-file-works-in-short) | ✅ | ✅ | ✅ |  |  | Prepared, waiting for its stage |
-| [After the arrest](after-the-arrest.md) | ✅ | ✅ | ⬜ | ✅ |  | Claude can prepare its code |
+| [After the arrest](after-the-arrest.md) | ✅ | ✅ | ✅ | ✅ |  | Prepared, waiting for its stage |
 | [Learning recipes from the room and from people](../Plugins/FeloniousSim/README.md#how-recipes-are-learned-in-short) | ✅ | ✅ | ✅ | ✅ |  | Prepared, waiting for its stage |
 
 ### The deputy test
@@ -186,6 +186,9 @@ Nothing is held up by these: the designs already follow the suggested answers. T
   - A first arrest can't reach prison
   - You can sell while on bail
   - Rent after a stay is one week
+  - The $300 in court costs, the late fee and the limits on day work
+  - Day work for every broke player
+  - Regulars come back
 - [The one-room demo's story](story/demo-story.md#decisions-for-the-director)
   - The fronted ounce
   - Is the ending too long?

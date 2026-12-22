@@ -246,6 +246,11 @@ namespace Stress
 			const SimTest::FSaveTables& Later = SimTest::SaveTables();
 			for (const std::string& Name : Later.Crew.HireNames) { Out.push_back(Name); }
 			for (const std::string& Name : Later.RoadNames.Vehicles) { Out.push_back(Name); }
+			const SaveSim::FCustodyNames& Arrest = Later.CustodyNames;
+			for (const std::vector<std::string>* Rows : { &Arrest.Calls, &Arrest.Routes, &Arrest.Work, &Arrest.Lawyers, &Arrest.Ladder, &Arrest.Events })
+			{
+				Out.insert(Out.end(), Rows->begin(), Rows->end());
+			}
 			for (const LaunderingSim::FFrontType& Front : Later.Money.Setup.FrontTypes) { Out.push_back(Front.Name); }
 			for (const auto& [Row, Wear] : SimTest::PlayGear::WearRows().Wear) { Out.push_back(Row); }
 			for (const char* Name : CaseSim::EvidenceNames) { Out.push_back(Name); }
