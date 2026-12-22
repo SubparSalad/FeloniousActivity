@@ -4,6 +4,8 @@
    colour in the room belongs to living things, light and money. */
 
 :root {
+  color-scheme: dark; /* scrollbars on a desktop browser */
+
   --world: #30343b;
   --world-dark: #262a30;
   --world-obj: #464c56;
