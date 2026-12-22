@@ -465,6 +465,29 @@ class RulesBetweenCells(Workshop):
         self.set_cell("UI/DT_ScreenText.csv", verb, "Text", "Pick this up and put it down again")
         self.assert_says(f"Row {verb}, column Text: is 34 characters", "room for 24", count=1)
 
+    def test_a_front_that_is_priced_in_two_tables(self):
+        plan = (self.root / "Data/Fronts/DT_FrontPlans.csv").read_text(encoding="utf-8").splitlines()[1]
+        name, _, rest = plan.split(",", 2)
+        with (self.root / "Data/Money/DT_FrontTypes.csv").open("a", encoding="utf-8") as table:
+            table.write(f"{name},{rest}\n")
+        self.assert_says(f"Row {name}", "is in Data/Money/DT_FrontTypes.csv now", count=1)
+
+    def test_front_news_from_somebody_who_doesnt_know_it(self):
+        self.set_cell("Fronts/DT_FrontWeeks.csv", "BoilerOut", "HeardFrom", "NightNurse")
+        self.assert_says("Row Caretaker, column HearsAbout: BoilerOut isn't heard from Caretaker", count=1)
+
+    def test_a_shop_whose_hours_dont_add_up_to_a_week(self):
+        self.set_cell("Fronts/DT_FrontHours.csv", "Laundromat_10", "SundayPercent", "40")
+        self.assert_says("Laundromat is open 7 to 21", "They should add up to 100", count=1)
+
+    def test_an_investigator_whose_way_round_has_a_gap(self):
+        self.set_cell("Fronts/DT_FrontVisit.csv", next(iter(check_data.read_table(REPO / "Data/Fronts/DT_FrontVisit.csv").rows)), "Order", "20")
+        self.assert_says("Order must count 1, 2, 3 and so on", count=1)
+
+    def test_an_attendant_who_lies(self):
+        self.set_cell("Fronts/DT_FrontQuestions.csv", "Lorna_Good", "Story", "Best week ever.")
+        self.assert_says("Row Lorna_Good, column Story", "The attendant never lies", count=1)
+
     def test_every_rule_points_at_a_place_in_a_file(self):
         # Every message of a rule starts with a file, and with a row where there is one.
         self.set_cell("Growing/DT_Equipment.csv", "Lamp_GC75", "LightOutput", "0")
