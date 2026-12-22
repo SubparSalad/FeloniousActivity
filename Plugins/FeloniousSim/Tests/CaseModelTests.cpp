@@ -276,7 +276,8 @@ namespace
 	bool IsSeizedKind(EEvidence Kind)
 	{
 		return Kind == EEvidence::SearchRecord || Kind == EEvidence::ProductSeized || Kind == EEvidence::GrowSeized
-			|| Kind == EEvidence::PackagingSeized || Kind == EEvidence::CashSeized || Kind == EEvidence::PhoneSeized;
+			|| Kind == EEvidence::PackagingSeized || Kind == EEvidence::CashSeized || Kind == EEvidence::PhoneSeized
+			|| Kind == EEvidence::NotebookSeized;
 	}
 }
 
@@ -307,9 +308,11 @@ SIM_TEST("the case data tables load, and every evidence kind, feed, warrant and 
 		const EEvidence What = static_cast<EEvidence>(Kind);
 		const bool bCrew = What == EEvidence::KnownAssociates || What == EEvidence::CrewArrest || What == EEvidence::CrewStatement || What == EEvidence::CrewTip;
 		const bool bMoney = Stage3().Evidence[Kind].Track == ETrack::Money;
+		// The notebook comes with demo version 4, which belongs to stage 3.
+		const bool bNotebook = What == EEvidence::NotebookSeized;
 		EXPECT_TRUE(Crewed.Data.Evidence[Kind].bActive, std::string("Update 2 uses evidence ") + EvidenceNames[Kind]);
 		EXPECT_TRUE(Stage3().Evidence[Kind].bActive == !bCrew, std::string("stage 3 uses everything but the crew's: ") + EvidenceNames[Kind]);
-		EXPECT_TRUE(Stage2().Evidence[Kind].bActive == (!bMoney && !bCrew), std::string("stage 2 uses the street evidence only: ") + EvidenceNames[Kind]);
+		EXPECT_TRUE(Stage2().Evidence[Kind].bActive == (!bMoney && !bCrew && !bNotebook), std::string("stage 2 uses the street evidence only: ") + EvidenceNames[Kind]);
 	}
 	for (int Signal = 0; Signal < CrewSignalCount; ++Signal)
 	{
@@ -1171,6 +1174,50 @@ SIM_TEST("a search that finds nothing cuts every item by EmptySearchCutPercent a
 	EXPECT_TRUE(Result.bEmpty && Result.FoundCount == 0 && !Result.bThrownOut, "an empty search");
 	EXPECT_NEAR(Strength(Case, Data), Before * (1.f - Data.Rules.EmptySearchCutPercent / 100.f), 1e-3, "the case after it");
 	EXPECT_TRUE(Case.NextWarrantAtMinute == Case.Minute + Data.Rules.RetryWarrantDays * MinutesPerDay, "the detective waits");
+}
+
+SIM_TEST("from stage 3 a notebook found in a search is evidence, but a notebook alone gets nobody arrested")
+{
+	const FData Data = Exact(Stage3());
+	FSearch Search;
+	Search.Basis = EBasis::Consent;
+	Search.Place = Home;
+	Search.bNotebookFound = true;
+	FCase Case = Start(Data);
+	const FSearchResult Result = ResolveSearch(Case, Data, Search);
+	const FItem* Book = FindItem(Case, Result.Found[0]);
+	EXPECT_TRUE(Result.FoundCount == 1 && !Result.bEmpty, "a find, so the detective doesn't start again");
+	EXPECT_TRUE(Book != nullptr && Book->Kind == EEvidence::NotebookSeized && Book->LedBy == Result.SearchItem, "on file, led by the search");
+	EXPECT_GT(Strength(Case, Data), 0.f, "it counts against you");
+	EXPECT_LT(Strength(Case, Data), Data.Rules.ReasonableSuspicionAt, "but not even enough to be a suspect");
+	EXPECT_TRUE(!Result.bCanArrest, "so nobody is arrested over a notebook");
+
+	Search.ProductGrams = 12.f;
+	Search.CashCents = 80000;
+	Search.bGrowFound = Search.bPackagingFound = Search.bPhoneFound = true;
+	FCase Full = Start(Data);
+	EXPECT_TRUE(ResolveSearch(Full, Data, Search).FoundCount == 6, "beside everything else a search can find, it's the sixth");
+}
+
+SIM_TEST("before stage 3 a notebook in a search is no find: the search comes out the same as without it")
+{
+	const FData Data = Exact(Stage2());
+	for (const bool bGrowFound : { false, true })
+	{
+		FSearch Search;
+		Search.Basis = EBasis::Consent;
+		Search.Place = Home;
+		Search.bGrowFound = bGrowFound;
+		FCase Without = Start(Data);
+		BuildHomeCase(Without, Data);
+		FCase With = Without;
+		const FSearchResult Before = ResolveSearch(Without, Data, Search);
+		Search.bNotebookFound = true;
+		const FSearchResult After = ResolveSearch(With, Data, Search);
+		EXPECT_TRUE(After.FoundCount == Before.FoundCount && After.bEmpty == Before.bEmpty && After.bCanArrest == Before.bCanArrest, "the same finds");
+		EXPECT_TRUE(With.ItemCount == Without.ItemCount && Strength(With, Data) == Strength(Without, Data)
+			&& With.NextWarrantAtMinute == Without.NextWarrantAtMinute, "and the same case");
+	}
 }
 
 SIM_TEST("seized items roll their chain of custody: about SkippedStepChance skip a step and CustodyGapChance have a gap, the same seed the same way")

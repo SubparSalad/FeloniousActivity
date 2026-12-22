@@ -36,7 +36,7 @@ MAX_HOURS_AT_HOME = 6       # the week on bail, or a sentence served at home, on
 FULL_WORK_MAX_RUNG = 3      # probation: a first street case with a week's honest work
 NO_WORK_WORST_KIND = "County"  # a first arrest with no work at all never ends in prison
 
-SEIZED = ("ProductSeized", "GrowSeized", "PackagingSeized", "CashSeized", "PhoneSeized")
+SEIZED = ("ProductSeized", "GrowSeized", "PackagingSeized", "CashSeized", "PhoneSeized", "NotebookSeized")
 RELEASES = ["Stage1", "Stage2", "Stage3", "Stage4", "Update1", "Update2", "Update3", "Update4", "Update5", "Later"]
 
 # Typical cases: the evidence in the file, and what the search warrant was built from.
