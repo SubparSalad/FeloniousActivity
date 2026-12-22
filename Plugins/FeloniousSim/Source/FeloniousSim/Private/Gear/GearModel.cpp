@@ -23,7 +23,7 @@ namespace GearSim
 			return std::isfinite(Gear.LifeScale) && Gear.LifeScale > 0.f ? Gear.LifeScale : 1.f;
 		}
 
-		// Takes Amount, in days or uses, off the piece's life.
+		// Takes Amount, in days, uses or days of use, off the piece's life.
 		std::uint32_t WearDown(FGear& Gear, const FWear& Wear, float Amount, bool bScheduledOn)
 		{
 			Gear.Condition = Clamp01(Gear.Condition);
@@ -83,6 +83,22 @@ namespace GearSim
 		return WearsOut(Wear) && Wear.WearsBy == EWearsBy::Uses ? WearDown(Gear, Wear, static_cast<float>(Times), false) : 0u;
 	}
 
+	std::uint32_t UseOn(FGear& Gear, const FWear& Wear, int Day)
+	{
+		if (!WearsOut(Wear) || Wear.WearsBy != EWearsBy::DaysUsed || Day < 1 || Day == Gear.LastUsedDay)
+		{
+			return 0u;
+		}
+		const bool bFirstDay = Gear.LastUsedDay < 1;
+		Gear.LastUsedDay = Day;
+		return bFirstDay ? 0u : WearDown(Gear, Wear, 1.f, false);
+	}
+
+	float ScaleDrift(const FGear& Gear, const FWear& Wear)
+	{
+		return WearsOut(Wear) && std::isfinite(Wear.DriftGrams) ? Wear.DriftGrams * (1.f - Clamp01(Gear.Condition)) : 0.f;
+	}
+
 	bool HasFailed(const FGear& Gear, const FWear& Wear)
 	{
 		return WearsOut(Wear) && Wear.Fails != EFails::None && !(Gear.Condition > 0.f);
@@ -129,6 +145,7 @@ namespace GearSim
 		}
 		Gear.Condition = Fixed;
 		Gear.bStuckOn = false;
+		Gear.LastUsedDay = 0;
 		return true;
 	}
 }

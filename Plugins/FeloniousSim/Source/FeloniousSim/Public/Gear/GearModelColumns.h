@@ -20,6 +20,7 @@ namespace GearSim
 		{ "Life", &FWear::Life, 0.1f, 10000.f },
 		{ "LifeVariation", &FWear::LifeVariation, 0.f, 0.9f },
 		{ "WornShare", &FWear::WornShare, 0.f, 1.f },
+		{ "DriftGrams", &FWear::DriftGrams, 0.f, 1.f },
 		{ "SignsFrom", &FWear::SignsFrom, 0.f, 1.f },
 		{ "RepairsTo", &FWear::RepairsTo, 0.f, 1.f },
 	};
@@ -46,7 +47,8 @@ namespace GearSim
 		Require(Wear.Version >= 1 && Wear.Version <= 6, "Version", "must be a demo version from 1 to 6");
 		if (Wear.Fails == EFails::None)
 		{
-			Require(Wear.WornShare < 1.f, "WornShare", "must be below 1 on gear that never fails, or wearing out changes nothing");
+			Require(Wear.WornShare < 1.f || Wear.DriftGrams > 0.f, "WornShare",
+				"must be below 1 on gear that never fails and never drifts, or wearing out changes nothing");
 		}
 		else
 		{
@@ -54,6 +56,8 @@ namespace GearSim
 			Require(Wear.RepairsTo * (1.f + Wear.LifeVariation) < 1.f - Wear.LifeVariation, "RepairsTo",
 				"is so high that a lucky home repair would outlast an unlucky new one");
 		}
+		Require(!(Wear.DriftGrams > 0.f) || Wear.WearsBy == EWearsBy::DaysUsed, "DriftGrams",
+			"needs WearsBy DaysUsed: a scale drifts with the days it is used");
 		return Problems;
 	}
 }

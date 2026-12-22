@@ -96,7 +96,7 @@ Version one doesn't use any of these, so don't import them yet. When you build a
 | Banding a brick (#69) | `Economy/SW_CashBrick_Square`, `SW_CashBrick_Band_01`, `_02`, `SW_CashBrick_Set_01`, `_02`, `SW_CashBrick_Open` | Tap the stack square, snap the band on, put it down. Open is for spending one |
 | A fake bill (#179) | `Economy/SW_CashNote_ToTheLight` | |
 | Voicemails (#297) | `UI/SW_Voicemail_Beep` | Just before the message |
-| The notebook and the calendar (#228, #303) | `Environment/Studio/SW_Notebook_Page_01`, `_02`, `SW_Calendar_CrossOff` | Writing in the notebook uses `SW_Pen_Write` from version two |
+| The notebook and the calendar (#228, #303) | `Environment/Studio/SW_Notebook_Page_01`, `_02`, `SW_Calendar_CrossOff` | Writing in the notebook uses the pen from version two |
 | A customer in trouble (#204) | `Environment/Studio/SW_Glass_SetDown` | A glass of water |
 
 **Version four: more to make**
