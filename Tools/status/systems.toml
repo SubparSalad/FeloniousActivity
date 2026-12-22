@@ -121,7 +121,7 @@ design = ["docs/people-at-the-door.md"]
 numbers = ["Data/Hallway"]
 code = ["Hallway"]
 tests = ["HallwayModelTests.cpp"]
-content = ["Data/Story/DT_Characters.csv"]
+content = ["Data/Story/DT_Characters.csv", "SourceArt/prompts/cast-demo.md"]
 art = ["SourceArt/Characters/Visitors/SM_Visitor_Lenny.glb", "SourceArt/Characters/Visitors/SM_Visitor_Lenny_Head.glb", "SourceArt/Characters/Visitors/SM_Visitor_Kai.glb", "SourceArt/Characters/Visitors/SM_Visitor_Kai_Head.glb", "SourceArt/Characters/Visitors/SM_Visitor_Nadia.glb", "SourceArt/Characters/Visitors/SM_Visitor_Nadia_Head.glb"]
 unreal = ["BP_Visitor", "WBP_DoorChoices"]
 weeks = "Build weeks 15 and 16"
@@ -305,7 +305,7 @@ design = ["docs/people-at-the-door.md#what-each-demo-version-needs"]
 numbers = ["Data/Hallway"]
 code = ["Hallway"]
 tests = ["HallwayModelTests.cpp"]
-content = ["Data/Story/DT_StoryScenes.csv"]
+content = ["Data/Story/DT_StoryScenes.csv", "SourceArt/prompts/cast-demo.md"]
 art = ["SourceArt/Environment/Hallway", "SourceArt/Characters/Visitors", "SourceArt/Environment/Papers"]
 
 [[system]]
@@ -557,7 +557,7 @@ about = "Customers who choose between you and somebody else, and trouble that cl
 stage = "3"
 design = ["docs/rivals.md", "docs/story/rival-story.md"]
 numbers = ["Data/Rivals", "Tools/turf.py"]
-content = ["docs/story/rival-script.md"]
+content = ["docs/story/rival-script.md", "SourceArt/prompts/cast-rivals.md"]
 code = ["Rivals"]
 tests = ["RivalModelTests.cpp"]
 coming = ["art"]
@@ -674,7 +674,7 @@ about = "Update 2. People who work for you: shifts, wages, loyalty, mistakes, an
 stage = "after"
 design = ["docs/crew.md", "docs/story/crew-story.md"]
 numbers = ["Data/Crew"]
-content = ["docs/story/crew-script.md"]
+content = ["docs/story/crew-script.md", "SourceArt/prompts/cast-crew.md"]
 code = ["Crew"]
 tests = ["CrewModelTests.cpp"]
 
