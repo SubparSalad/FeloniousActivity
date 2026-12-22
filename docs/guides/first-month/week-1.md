@@ -184,6 +184,8 @@ Epic's [viewport controls](https://dev.epicgames.com/documentation/en-us/unreal-
 
    > Follow docs/guides/project-setup.md step 5 with me. Run the commands for me and tell me what each one does.
 
+   If anything stops with an error, open [Your first build](../first-build.md) and find the step you're on.
+
 2. Do [step 6](../project-setup.md#6-make-the-first-commit): the first commit, `tools: add Unreal project`.
 3. Turn on SM6 in the real project, the same way as in session 4. Close the editor, then check what changed in VS Code's Source Control panel (a settings file under `Config/`). Commit it as `tools: turn on SM6 so Lumen works on Linux` and push.
 4. Optional but handy: `bash Tools/install-desktop-launcher.sh` adds **Felonious Activity** to your app launcher.

@@ -43,6 +43,8 @@ The Epic Games Launcher doesn't run on Linux. Epic publishes the Linux editor as
    bash ~/UnrealEngine/5.9/Engine/Build/BatchFiles/Linux/SetupToolchain.sh
    ```
 
+   If it says *No such file or directory*, that's probably fine: the ready-made zip may bring the compiler with it. [How to check](first-build.md#setuptoolchainsh-isnt-there).
+
 If you put Unreal somewhere else, tell the repository's scripts where it is (fish):
 
 ```fish
@@ -74,11 +76,17 @@ Unreal creates a new project in a new folder, so make it in a temporary place an
 
 1. Start the editor in X11 mode (see [Good to know](#good-to-know-on-linux)): `SDL_VIDEODRIVER=x11 ~/UnrealEngine/5.9/Engine/Binaries/Linux/UnrealEditor`
 2. In the Project Browser choose **Games → Blank**. Set **C++** (not Blueprint), **Desktop**, **Maximum** quality, and turn **Starter Content off**.
-3. Name it `FeloniousActivity`, set the location to `~/Dev/Temp`, click **Create**, wait for it to open, then close Unreal.
-4. Move the project into the repository and remove the temporary folder:
+3. Name it `FeloniousActivity`, set the location to the `Dev/Temp` folder in your home folder (type the full path that `echo ~/Dev/Temp` prints in a terminal), click **Create**, wait for it to open, then close Unreal.
+4. Move the project into the repository:
 
    ```fish
    mv ~/Dev/Temp/FeloniousActivity/FeloniousActivity.uproject ~/Dev/Temp/FeloniousActivity/{Config,Content,Source} ~/Dev/FeloniousActivity/
+   ls ~/Dev/FeloniousActivity
+   ```
+
+   The list should show `FeloniousActivity.uproject`, `Config` and `Source`. If `mv` says it can't find `Content`, that's fine: a Blank project can have none yet. Only when the list is right, remove the temporary folder. This deletes for good:
+
+   ```fish
    rm -r ~/Dev/Temp
    ```
 
@@ -90,6 +98,8 @@ Unreal creates a new project in a new folder, so make it in a temporary place an
    bash Tools/build-editor.sh
    bash Tools/open-editor.sh
    ```
+
+   **If a step stops with an error,** that's common the first time. [Your first build](first-build.md) goes through each step and what to do.
 
 6. Optional: add **Felonious Activity** to your app launcher, so you can open the project with a click:
 
@@ -116,7 +126,7 @@ Leave Unreal's own **Revision Control** setting off. VS Code and Claude Code do 
 ## Good to know on Linux
 
 - **The editor runs in X11 mode.** `Tools/open-editor.sh` and the app launcher start it with `SDL_VIDEODRIVER=x11`, because under pure Wayland the editor doesn't receive mouse clicks ([Epic's SDL3 notes](https://dev.epicgames.com/documentation/unreal-engine/updating-unreal-engine-on-linux-to-sdl3)). On a Wayland desktop it runs through XWayland, which works normally. If you start `UnrealEditor` by hand, put `SDL_VIDEODRIVER=x11` in front of it.
-- **Building for players.** The editor packages a native Linux build (**Platforms → Linux → Package Project**), which also runs on Steam Deck. Unreal can't package the Windows version from Linux. The plan is a second NVMe drive with Windows 11 (dual boot), set up before the first Windows build goes to a friend, roughly months 3 to 9. A virtual machine can package a build, but with one graphics card it can't properly test it.
+- **Building for players.** `bash Tools/package-game.sh` makes a native Linux build, which also runs on Steam Deck ([Making a build](making-a-build.md)). Unreal can't package the Windows version from Linux. The plan is a second NVMe drive with Windows 11 (dual boot), set up before the first Windows build goes to a friend, roughly months 3 to 9 ([Windows builds](windows-builds.md)). A virtual machine can package a build, but with one graphics card it can't properly test it.
 - **File names are case-sensitive.** `BP_Plant` and `bp_plant` are different files on Linux. The [naming rules](naming-and-folders.md) keep this from biting.
 - **NVIDIA-only features** such as DLSS don't apply to your Radeon. On Linux, Unreal's own upscaler (TSR) does that job and is already on; AMD's FSR plugin only runs on Windows ([why](../settings-and-accessibility.md#fsr-doesnt-work-here-use-tsr)).
 
