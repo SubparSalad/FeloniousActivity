@@ -63,7 +63,7 @@ The lowest of the three totals is the most the page can say. What's left between
 Two things in this table are the whole design, and the money code already does both.
 
 - **Both ends hide the least.** An empty shop has nobody to point at. A full one has no machine left that could have washed your invisible customers' clothes.
-- **A page can't go past a full week, and with 24 machines a full week leaves $1,032, whoever earned it.** So filling the place doesn't add to the lie. It replaces it, a dollar at a time, until there's nothing left to hide and nothing to be afraid of. The game never tells you to stop. It just stops being worth it.
+- **Without a letter, a lie can't take the page past a full week, and with 24 machines a full week leaves $1,032, whoever earned it.** So filling the place doesn't add to the lie. It replaces it, a dollar at a time, until there's nothing left to hide and nothing to be afraid of. The game never tells you to stop. It just stops being worth it.
 
 ### The soap nobody used
 
@@ -198,7 +198,7 @@ And this is that owner beside seven others:
 
 - Never coming pays a little. One visit a week is worth more than half of three. Coming every day takes almost twice the time and pays about 6% more, so nobody should feel they have to.
 - An honest owner who buys every upgrade makes about five sixths of what a careful liar makes, with no soap, no letters and nothing in the back room.
-- Greed pays best of all. It also fills the back room with soap, brings a letter nearly every week, and holds the case file at the most a front can put there.
+- Greed pays best of all. It also fills the back room with soap, brings a letter nearly every week, and holds the case file at the most a front can put there. Whether that scares anyone off is the first thing to ask in a playtest.
 
 **What it leaves out:** the finds, the upgrades, rivals, and anything going wrong in the street with the cash on you. All of it needs a playtest before anyone calls it balanced.
 
@@ -321,6 +321,8 @@ Lorna wants $9,000, which is over seven months of the income a new player can ex
 
 With three visits a week she's paid in about 15 weeks, sooner if you put in extra clean money. She won't take cash. *I'd rather it came through the book, hon.*
 
+**The down payment is still the slow part.** In the long-game playthrough being built beside this page, a careful player with $1,200 a month to explain has it after about 125 to 150 real hours, where the economy design hoped for 40 to 55. The cause is the slow first two months and not Lorna's price, so that's for the long-game work to settle.
+
 You get your first clean pay in the second week, there's a number that goes down every Sunday, and the day it reaches zero, she gives you the keys she's been carrying.
 
 ## Upgrades
@@ -339,7 +341,7 @@ Each one says what it saves, what it costs besides money and how it fails, by th
 
 **The card reader is the interesting one.** It brings customers, and every sale on it is counted by somebody else. It's better business and worse cover: the choice between the two games, in one box on the wall.
 
-**Customers replace a lie, and machines make room for a bigger one.** With 24 machines no lie gets a week past $1,032, so the sign and the shelf are worth most to an honest owner. New machines raise the ceiling, for a shop that's already popular:
+**Customers replace a lie, and machines make room for a bigger one.** With 24 machines no lie gets a week past $1,032 without a letter, so the sign and the shelf are worth most to an honest owner. New machines raise the ceiling, for a shop that's already popular:
 
 <!-- fronts:size -->
 | People who want to come | 15 machines | 24 machines | 30 machines | 36 machines |
@@ -461,7 +463,7 @@ The money model that exists does the books, the tax and what's believable. A `Fr
 
 | # | Today | Proposed |
 | --- | --- | --- |
-| 1 | You buy a front outright | A down payment, then a share of each week to the seller |
+| 1 | You buy a front outright | A down payment, then a share of each week to the seller. Her share can't count as the player's income, or it would help explain more street cash. |
 | 2 | Every machine you own counts | Only the ones that work, averaged over the week |
 | 3 | Longer hours are free (#96) | An attendant's wage for each hour past the usual ones, from next Monday |
 | 4 | What doesn't add up reaches the police when the books close | It waits for the visit, and goes on at the size the visit leaves |
