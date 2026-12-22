@@ -5,7 +5,14 @@
 export function setHtml(node, html) {
   if (!node || node._html === html) return false;
   node._html = html;
+  const focused = document.activeElement;
+  const act = focused && node.contains(focused) ? JSON.stringify(focused.dataset) : '{}';
   node.innerHTML = html;
+  // Somebody on a keyboard stays on the button they were on, if it is still there.
+  if (act !== '{}') {
+    const same = [...node.querySelectorAll('button, input')].find((one) => JSON.stringify(one.dataset) === act);
+    if (same) same.focus({ preventScroll: true });
+  }
   return true;
 }
 

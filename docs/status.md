@@ -92,6 +92,7 @@ Months 16 to 26, with demo versions 3 to 5.
 | [Pests, mold and a bad batch](proposals/grow-problems.md) | ✅ | ✅ | ✅ |  | ✅ | Prepared, waiting for its stage |
 | [Exact buds](mechanics/01-bud-by-bud.md) | ✅ | ⬜ | ⬜ |  |  | Claude can prepare its numbers and its code |
 | [Gear that breaks and home repairs](../Plugins/FeloniousSim/README.md#how-gear-wears-out-in-short) | ✅ | ✅ | ✅ |  | ✅ | Prepared, waiting for its stage |
+| [The radio](audio/radio.md) | ✅ | ✅ | ⬜ | ✅ | ⬜ | Claude can prepare its code and its art |
 | [Hours, nerve and cover stories](mechanics/08-hours-in-the-day.md) | ✅ | ⬜ | ⬜ |  |  | Claude can prepare its numbers and its code |
 | [The long climb](progression.md) | ✅ | ✅ | ⬜ |  |  | Claude can prepare its code |
 | [The town past the Halcyon](world/README.md) | ✅ | ✅ |  | ✅ | ⬜ | Claude can prepare its art |

@@ -2,7 +2,7 @@
 
 **Status: design and data for stage 2 onward.** Nothing here is built, and none of it belongs to stage 1. The one-room demo doesn't change. Numbers like #29 are idea numbers in the [design doc](https://claude.ai/artifact/Ptj1GLUosdvbepAJHhhn6y), and "I" is Claude.
 
-The town lives in tables, in [Data/World](../../Data/World/README.md). The maps and every table on this page are drawn from them by `python Tools/make-world-map.py`, so when a number changes, this page changes with it.
+The town lives in tables, in [Data/World](../../Data/World/README.md). The maps and every table on this page are drawn from them by `python Tools/make-world-map.py`, so when a number changes, this page changes with it. What each block is like to stand on, who's there and what the signs say is in [the town guide](town-guide.md).
 
 ## The short version
 

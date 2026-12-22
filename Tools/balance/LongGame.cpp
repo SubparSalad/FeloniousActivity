@@ -565,7 +565,7 @@ namespace LongGame
 			{
 				Reach(Operator); // from here a runner will work for you
 			}
-			if (Regulars >= World.BlockCustomersNeeded)
+			if (PostedBlocks(World.HoldingShare) > 0 && Economy.Cash - Debt + Money.Bank >= World.BossSavings)
 			{
 				Reach(Boss);
 			}
@@ -1787,6 +1787,18 @@ namespace LongGame
 			return Mine / (Mine + Theirs);
 		}
 
+		/** Blocks where you make at least this share of the sales and have a runner to post. */
+		int PostedBlocks(double Share)
+		{
+			int Blocks = 0;
+			for (size_t Block = 0; Block < World.Blocks.size(); ++Block)
+			{
+				const double Demand = World.Blocks[Block].Buyers * World.Blocks[Block].Spend * World.SalesWindowDays / 7.0;
+				Blocks += Demand > 0.0 && BlockSales[Block] / Demand >= Share ? 1 : 0;
+			}
+			return std::min(Blocks, Working(CrewSim::ERole::Runner));
+		}
+
 		double ShareOf(int Crew) const
 		{
 			double Sales = 0.0;
@@ -1888,13 +1900,7 @@ namespace LongGame
 			// Leading a block costs upkeep once there is crew to hold it.
 			if (Day % 7 == 5 && CrewSim::CrewSize(Crew) > 0)
 			{
-				int Leads = 0;
-				for (size_t Block = 0; Block < World.Blocks.size(); ++Block)
-				{
-					const double Demand = World.Blocks[Block].Buyers * World.Blocks[Block].Spend * World.SalesWindowDays / 7.0;
-					Leads += Demand > 0.0 && BlockSales[Block] / Demand >= 0.35 ? 1 : 0;
-				}
-				Leads = std::min(Leads, Working(CrewSim::ERole::Runner)); // a block is only led with somebody posted on it
+				const int Leads = PostedBlocks(0.35);
 				if (Leads > 0)
 				{
 					Spend(OutTurf, std::min(Economy.Cash, Usd(World.UpkeepPerBlock * std::pow(Leads, World.UpkeepPower))));
