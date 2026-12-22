@@ -73,7 +73,7 @@ Every row has a `Release`, the roadmap stage or update that first uses it. A row
 | `MinRespect`, `MaxGrudge` | They only agree inside these |
 | `bPaysCrewTax` | Whether you pay the crew's `TaxPercent`. Respect lowers it, to nothing at 80. |
 | `ShareCapPercent` | The most of the neighborhood you may hold; 100 is no limit |
-| `ShareCapSlackPercent`, `OverCapDays` | How many points over that they let pass, and how many days in a row beyond them break the deal. The first day brings a warning. |
+| `ShareCapSlackPercent`, `OverCapDays` | How many points over that they let pass, and how many days in a row beyond them break the deal. Sales from before you signed count as no more than the line. The first day brings a warning. |
 | `UpfrontUSD`, `LastsDays` | The price of signing, and how long it runs before it's renewed |
 | `GrudgeAtSigning`, `GrudgePerDay`, `RespectPerWeek` | How standing changes when it's signed and while it's kept |
 | `MeetingsPerWeek` | Chances to be photographed together while the police watch them |
@@ -106,7 +106,8 @@ The same columns as [DT_CaseEvidence](../Law/DT_CaseEvidence.csv), explained in 
 | `ReachStartPercent`, `ReachDays` | How much of the neighborhood has heard of you when you first sell, and the days of selling until everyone has |
 | `StartingReliability`, `RememberedVisits` | How reliable people take you for before they know, and how many visits back they judge you by |
 | `LoyalTrust` | A named regular who trusts you more than this is on your side: they don't leave, and they show you the crew's text |
-| `StrikesToLeave`, `StrikeDays`, `AwayDays` | Bad days within so many days before a named regular buys elsewhere (never 1, so there's always a warning), and how long they stay away at least |
+| `StrikesToLeave`, `StrikeDays` | Bad days within so many days before a named regular buys elsewhere (never 1, so there's always a warning) |
+| `AwayDays`, `SecondChanceDays` | How long they stay away at least, until you're the more reliable one again, and when they try you once more whatever they've heard |
 | `PresenceSharePercent`, `PostedPointsForFull` | The most that posted people add to a share, and the points on one block that give all of it |
 | `RespectSharePercent` | The most that respect adds to a share |
 | `ToleratedSharePercent`, `ToleranceRisePointsPerWeek` | The share a crew puts up with, and how fast it gets used to you once it has noticed you |
@@ -114,7 +115,7 @@ The same columns as [DT_CaseEvidence](../Law/DT_CaseEvidence.csv), explained in 
 | `StepDownGrudge` | How far grudge has to fall below a step's `MinGrudge` before trouble goes back down one. At 0 grudge it always does. |
 | `DecisionHour` | When crews decide what to do, in-game |
 | `HostileMovesPerWeek`, `PlayersPerExtraMove` | The most a crew does to you in a week, plus one for every this many players online |
-| `WarningSignDays`, `QuietMinutesAfterLoading` | Days between a sign and its move (never 0), and real minutes of peace after loading |
+| `WarningSignDays`, `QuietMinutesAfterLoading` | Days between a sign and its move (never 0), and how many real minutes a move that is due waits after loading, once |
 | `SignatureTimes` | How many times likelier a crew picks its `SignatureMove` than any other |
 | `UpkeepPerBlockUSD`, `UpkeepPower` | Weekly cost of the blocks you lead: the price of one, times the count raised to this power |
 | `bOneDetective` | Whether the whole town shares one detective, who works the strongest case |

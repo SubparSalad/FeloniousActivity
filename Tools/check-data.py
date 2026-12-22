@@ -1700,6 +1700,7 @@ TABLES.update({
         "StrikesToLeave": ("int", 2, 10),       # never 1: nobody leaves without a warning
         "StrikeDays": ("int", 1, 365),
         "AwayDays": ("int", 1, 365),
+        "SecondChanceDays": ("int", 1, 365),
         "PresenceSharePercent": PERCENT,
         "PostedPointsForFull": ("num", 0.5, 20),
         "RespectSharePercent": PERCENT,
@@ -5478,6 +5479,10 @@ def check_rivals(rows_of):
     for name, row in rules.items():
         if row.get("FadeClock") == "Real" and row.get("Release") != "Update4":
             problem(f"{where}, row {name}, FadeClock", "real days are for community servers: solo and co-op turf waits while nobody plays.")
+        away, again = num(row, "AwayDays"), num(row, "SecondChanceDays")
+        if None not in (away, again) and again < away:
+            problem(f"{where}, row {name}, SecondChanceDays",
+                    f"is {again:g}, less than AwayDays ({away:g}). A regular who left stays away that long at least.")
         cap = num(deals.get("KeepYourSide", {}), "ShareCapPercent")
         tolerated = num(row, "ToleratedSharePercent")
         if None not in (cap, tolerated) and cap <= tolerated:

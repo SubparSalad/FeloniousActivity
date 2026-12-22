@@ -210,7 +210,7 @@ Written ahead, like the systems themselves; nothing in Unreal calls them yet. Ea
 - **A deposit** takes cash out of the jar: **Bank** with **Money**. What the bank or a seller reports goes straight into the **Case file**, in the same action.
 - **Paying the crew** is **Crew** with **Money** or **Bank**, and what they're seen doing goes into **Heat** and the **Case file**.
 - **Handing over an order at a door** is **Road** with **Orders**, **Money** and **Bags**.
-- **A sale, a visit or a morning beside a rival crew** changes **Rivals**, and a regular who leaves or comes back changes **Regulars** with it. A word with the landlord changes **Heat** too. After loading, call `RivalSim::AfterLoading` once, so nothing the crew had planned lands in the first ten minutes.
+- **A sale, a visit or a morning beside a rival crew** changes **Rivals**, and a regular who leaves or comes back changes **Regulars** with it. A word with the landlord changes **Heat** too. After loading, call `RivalSim::MatchRegulars` once, with a new crew if the save has none, so nobody stays away for a crew that isn't there. Then call `RivalSim::AfterLoading`, so what the crew had planned doesn't land in the first ten minutes.
 
 **When the data tables change after a save was made:**
 

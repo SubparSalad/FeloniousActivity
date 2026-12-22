@@ -13,7 +13,7 @@
 //   what the block spent in the last 14 days, so a block you stop working fades by itself.
 // - Named regulars don't roll dice. One who trusts you is on your side: they shrug off a
 //   late bag, vouch for your weight and show you the crew's offer. One who doesn't
-//   leaves after you let them down twice.
+//   leaves after you let them down twice, never without a warning, and tries you again later.
 // - The crew keeps real books and two numbers about you: grudge, for every point of
 //   share above what they put up with, and respect, for keeping your word.
 // - Trouble climbs one step at a time: they know your name, a notice, a warning. From the
@@ -118,7 +118,8 @@ namespace RivalSim
 		float LoyalTrust = 0.f;           // a named regular who trusts you more than this (0 to 100) is on your side
 		int StrikesToLeave = 0;           // let another one down on this many days...
 		int StrikeDays = 0;               // ...with no more than this many days between, and they buy from the crew
-		int AwayDays = 0;                 // the least they stay away
+		int AwayDays = 0;                 // the least they stay away: then they're back once you're the more reliable one
+		int SecondChanceDays = 0;         // after this long they try you again whatever they have heard
 		float RespectShare = 0.f;         // the most that respect adds to your turf, as a share of it
 		float ToleratedPercent = 0.f;     // the share of their blocks a crew puts up with...
 		float ToleranceRisePerWeek = 0.f; // ...and how many points a week it gets used to, once it has sent a notice
@@ -130,7 +131,7 @@ namespace RivalSim
 		int HostileMovesPerWeek = 0;
 		int PlayersPerExtraMove = 0;      // one more a week for every this many players online (0: never)
 		int WarningSignDays = 0;          // between the sign and the move. Never 0: no sign, no move
-		FMinute QuietMinutes = 0;         // in-game minutes with no move after loading, from QuietMinutesAfterLoading
+		FMinute QuietMinutes = 0;         // in-game minutes a move that is due waits after loading, once, from QuietMinutesAfterLoading
 		float SignatureTimes = 1.f;       // how much more often a crew reaches for its signature move
 		int FoldAfterBrokeDays = 0;       // days with no cash before a crew gives up
 	};
@@ -259,6 +260,7 @@ namespace RivalSim
 		int Customer = -1;                // the selling model's customer
 		int Strikes = 0;                  // days you let them down lately
 		FMinute LastStrike = 0;
+		bool bWarned = false;             // they have said so since. Nobody leaves over bad visits without it
 		bool bAsked = false;              // the crew has made them its offer. It asks each of them once
 		bool bAway = false;               // they buy from the crew for now...
 		int DaysAway = 0;                 // ...and have for this many days
@@ -271,6 +273,7 @@ namespace RivalSim
 		int Block = -1;                   // LeanOnRegular: where, a row of FData::Blocks
 		int Customer = -1;                // LeanOnRegular: who, or -1 for a few customers on the block
 		FMinute At = 0;
+		bool bPutOff = false;             // it has waited once after a load, and won't again (AfterLoading)
 	};
 
 	struct FDeal
@@ -297,7 +300,8 @@ namespace RivalSim
 		int DaysSelling = 0;              // days you sold something on their blocks, up to ReachDays
 		int DaysIdle = 0;                 // days in a row you didn't
 		float Reliability = 0.f;          // 0 to 1
-		float Price = 1.f;                // what you charge against the usual price
+		float Price = 1.f;                // what you charge against the usual price, over all you sold lately...
+		FCents PriceOver = 0;             // ...which came to this much at the usual price. It fades a little every day
 		int StoryDays = 0;                // days a story about you still goes round
 
 		// The crew.
@@ -318,7 +322,7 @@ namespace RivalSim
 		// What you did to them.
 		int YouLastDid[MoveCount] = {};   // the day; 0 for never
 		int LastSitDown = 0;              // the day; 0 for never
-		FMinute QuietUntil = 0;           // no move lands before this (AfterLoading)
+		bool bOffered = false;            // they have said a deal is there to be had
 	};
 
 	enum class EResult : std::uint8_t
@@ -434,8 +438,8 @@ namespace RivalSim
 	// as Around stays the same.
 	void AdvanceTo(FRivals& Rivals, const FData& Data, const FAround& Around, FMinute Minute, FEvents& OutEvents);
 
-	// The run was just loaded: no move lands in the first QuietMinutes. One that was due
-	// comes right after them, so reloading never makes it go away.
+	// The run was just loaded: a move that was due in the next QuietMinutes comes right after
+	// them instead. Each move waits like that once, so reloading never makes it go away.
 	void AfterLoading(FRivals& Rivals, const FData& Data);
 
 	// ----- what the player can do about it -----
@@ -521,6 +525,7 @@ namespace RivalSim
 		Require(Percent(Rules.LoyalTrust), RulesTable, "LoyalTrust must be 0 to 100");
 		Require(Rules.StrikesToLeave >= 2 && Rules.StrikesToLeave <= 10, RulesTable, "StrikesToLeave must be 2 to 10: nobody leaves without a warning");
 		Require(Days(Rules.StrikeDays, 1) && Days(Rules.AwayDays, 1), RulesTable, "StrikeDays and AwayDays must be 1 to 365");
+		Require(Days(Rules.SecondChanceDays, 1) && Rules.SecondChanceDays >= Rules.AwayDays, RulesTable, "SecondChanceDays must be AwayDays to 365");
 		Require(Share(Rules.RespectShare), RulesTable, "RespectSharePercent must be 0 to 100");
 		Require(Percent(Rules.ToleratedPercent) && Percent(Rules.ToleranceRisePerWeek), RulesTable, "tolerated shares must be 0 to 100");
 		Require(Rules.GrudgePerPointPerDay > 0.f && Percent(Rules.GrudgePerPointPerDay) && Percent(Rules.GrudgeFadePerDay) && Percent(Rules.RespectFadePerWeek)

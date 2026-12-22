@@ -12,6 +12,10 @@
 // A delivery needs nothing extra: whether you were late reaches the regulars' memory
 // (RoadSim::TrustEventName), and HearSales hears it from there.
 //
+// After loading: MatchRegulars, then AfterLoading.
+//
+// Somebody who leaves while they owe you money pays when they're back: debts are paid at a sale.
+//
 // The case file needs nothing extra either. An inspector who smells or sees the grow adds
 // LandlordSmellsGrow heat, and the case file already makes a witness statement of that
 // (DT_CaseFeeds). A boring apartment gives them nothing, whoever sent them.
@@ -51,6 +55,11 @@ namespace RivalSim
 
 	// Regulars who left stop texting, and those who are back start again. Returns how many changed.
 	int TellRegulars(EconomySim::FEconomy& Economy, const EconomySim::FSetup& Setup, const FEvents& Happened);
+
+	// Call it once after loading, with the crew as the save has it, or as a new one if it has
+	// none: whoever buys from the crew stops texting and everybody else may. So a regular never
+	// stays away because of a crew that isn't there. Returns how many changed.
+	int MatchRegulars(EconomySim::FEconomy& Economy, const EconomySim::FSetup& Setup, const FRivals& Rivals);
 
 	// The crew had a word with your landlord. True if that put an inspection notice on your
 	// door: one that is already up stays as it was, and the word was wasted.

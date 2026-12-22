@@ -35,24 +35,26 @@ namespace SaveSim
 		template <typename TFields, typename TTie>
 		void TieFields(TFields& Fields, TTie& Tie, const FRivalNames& Names)
 		{
-			auto& [Customer, Strikes, LastStrike, bAsked, bAway, DaysAway] = Tie;
+			auto& [Customer, Strikes, LastStrike, bWarned, bAsked, bAway, DaysAway] = Tie;
 			Fields.Row(1, Customer, Names.Customers);
 			Fields.Count(2, Strikes);
 			Fields.Minute(3, LastStrike);
 			Fields.Bool(4, bAsked);
 			Fields.Bool(5, bAway);
 			Fields.Count(6, DaysAway);
+			Fields.Bool(7, bWarned);
 			Fields.CheckNames(Customer >= 0);
 		}
 
 		template <typename TFields, typename TPending>
 		void PendingFields(TFields& Fields, TPending& Pending, const FRivalNames& Names)
 		{
-			auto& [Move, Block, Customer, At] = Pending;
+			auto& [Move, Block, Customer, At, bPutOff] = Pending;
 			Fields.Named(1, Move, MoveNames); // missing for none
 			Fields.Row(2, Block, Names.Blocks);
 			Fields.Row(3, Customer, Names.Customers);
 			Fields.Minute(4, At);
+			Fields.Bool(5, bPutOff);
 		}
 
 		template <typename TFields, typename TDeal>
@@ -69,8 +71,8 @@ namespace SaveSim
 		template <typename TFields, typename TRivals>
 		void RivalFields(TFields& Fields, TRivals& Rivals, const FRivalNames& Names)
 		{
-			auto& [Minute, RandomState, DecidedDay, Blocks, Ties, bTakingNew, DaysSelling, DaysIdle, Reliability, Price, StoryDays, Cash, BrokeDays, bFolded,
-				TheirStoryDays, bKnowYou, Step, DaysOnStep, Grudge, Respect, Tolerated, LastDone, Pending, Deal, YouLastDid, LastSitDown, QuietUntil] = Rivals;
+			auto& [Minute, RandomState, DecidedDay, Blocks, Ties, bTakingNew, DaysSelling, DaysIdle, Reliability, Price, PriceOver, StoryDays, Cash, BrokeDays, bFolded,
+				TheirStoryDays, bKnowYou, Step, DaysOnStep, Grudge, Respect, Tolerated, LastDone, Pending, Deal, YouLastDid, LastSitDown, bOffered] = Rivals;
 			constexpr int LastDay = static_cast<int>(Limits::HighestDay);
 			Fields.Must(1);
 			Fields.Minute(1, Minute);
@@ -99,7 +101,8 @@ namespace SaveSim
 			Fields.Object(24, [&Deal](auto& Inner) { DealFields(Inner, Deal); });
 			Fields.NamedAmounts(25, YouLastDid, MoveNames);
 			Fields.Whole(26, LastSitDown, 0, LastDay);
-			Fields.Minute(27, QuietUntil);
+			Fields.Bool(27, bOffered);
+			Fields.Cents(28, PriceOver);
 			if constexpr (TFields::bReading)
 			{
 				std::set<int> Seen;

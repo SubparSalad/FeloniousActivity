@@ -92,6 +92,7 @@ namespace SimTest
 		Rules.StrikesToLeave = Whole("StrikesToLeave");
 		Rules.StrikeDays = Whole("StrikeDays");
 		Rules.AwayDays = Whole("AwayDays");
+		Rules.SecondChanceDays = Whole("SecondChanceDays");
 		Rules.RespectShare = Percent(RulesTable, *Found, "RespectSharePercent", RulesWhere);
 		Number("ToleratedSharePercent", Rules.ToleratedPercent);
 		Number("ToleranceRisePointsPerWeek", Rules.ToleranceRisePerWeek);

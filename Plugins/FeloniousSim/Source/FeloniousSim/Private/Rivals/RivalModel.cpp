@@ -280,6 +280,7 @@ namespace RivalSim
 			Rivals.Cash = 0;
 			Rivals.Pending = FPending();
 			Rivals.Deal = FDeal();
+			Rivals.bOffered = false;
 			Rivals.Step = EStep::Watching;
 			Rivals.DaysOnStep = 0;
 			Rivals.Grudge = 0.f;
@@ -336,6 +337,34 @@ namespace RivalSim
 			return Level;
 		}
 
+		// How much of their blocks you sell, as a deal counts it. What you sold before you signed
+		// is settled: those days, and the one you signed on, count as no more than the line, or
+		// the deal would be broken by customers you have already sent away.
+		float ShareUnderDeal(const FRivals& Rivals, const FData& Data, int DaysKept)
+		{
+			const int Window = std::max(1, Data.Rules.SalesWindowDays);
+			double Demand = 0.0;
+			for (const FBlock& Block : Rivals.Blocks)
+			{
+				Demand += IsBlock(Data, Block.Row) ? static_cast<double>(DemandPerDay(Data, Block.Row)) : 0.0;
+			}
+			const double Line = Demand * static_cast<double>(Clamp(Data.Deal.CapPercent / 100.f, 0.f, 1.f));
+			double Sum = 0.0;
+			for (int Ago = 0; Ago < Window; ++Ago) // 0 is the day that just closed
+			{
+				double Sold = 0.0;
+				for (const FBlock& Block : Rivals.Blocks)
+				{
+					if (IsBlock(Data, Block.Row) && static_cast<std::size_t>(Ago) < Block.Sold.size())
+					{
+						Sold += static_cast<double>(Block.Sold[Block.Sold.size() - 1 - static_cast<std::size_t>(Ago)]);
+					}
+				}
+				Sum += Ago < DaysKept ? Sold : std::min(Sold, Line);
+			}
+			return ShareOf(Sum, Demand, Window);
+		}
+
 		// Yesterday's sales go into the window, and every block's page gets its word.
 		void CloseTheDay(FRivals& Rivals, const FData& Data, FEvents& OutEvents)
 		{
@@ -364,6 +393,8 @@ namespace RivalSim
 					OutEvents.push_back(Event);
 				}
 			}
+			// Prices are remembered about as long as sales: a day in the window is a day's worth less.
+			Rivals.PriceOver -= Rivals.PriceOver / static_cast<FCents>(Window);
 			Rivals.DaysIdle = bSold ? 0 : std::min(Rivals.DaysIdle + 1, 1000000);
 			if (bSold)
 			{
@@ -396,6 +427,7 @@ namespace RivalSim
 			Tie.bAway = true;
 			Tie.DaysAway = 0;
 			Tie.Strikes = 0;
+			Tie.bWarned = false;
 			FEvent Event = EventNow(Rivals, EEvent::RegularLeft);
 			Event.Customer = Tie.Customer;
 			Event.Block = Block;
@@ -404,7 +436,8 @@ namespace RivalSim
 		}
 
 		// A regular who left gives you another try once it's been a while and you're the more
-		// reliable one again, or when there is nobody else left to text.
+		// reliable one again, or when there is nobody else left to text. After longer still they
+		// try you anyway: with nobody left to visit you could never show that you've changed.
 		void RegularsComeBack(FRivals& Rivals, const FData& Data, FEvents& OutEvents)
 		{
 			const bool bBetter = Rivals.Reliability * AfterStory(Data, Rivals.StoryDays)
@@ -416,7 +449,7 @@ namespace RivalSim
 					continue;
 				}
 				Tie.DaysAway = std::min(Tie.DaysAway + 1, 1000000);
-				if (Rivals.bFolded || (Tie.DaysAway >= Data.Rules.AwayDays && bBetter))
+				if (Rivals.bFolded || (Tie.DaysAway >= Data.Rules.AwayDays && bBetter) || Tie.DaysAway >= Data.Rules.SecondChanceDays)
 				{
 					Tie.bAway = false;
 					Tie.DaysAway = 0;
@@ -429,10 +462,23 @@ namespace RivalSim
 
 		// ----- the deal -----
 
-		void OfferDeal(const FRivals& Rivals, const FData& Data, FEvents& OutEvents)
+		// Whether they would shake on it now.
+		bool WouldSign(const FRivals& Rivals, const FData& Data)
 		{
-			if (Data.Deal.bActive && !Rivals.Deal.bOn && Rivals.Step == Data.Deal.FromStep)
+			return Rivals.Respect >= Data.Deal.MinRespect && Rivals.Grudge <= Data.Deal.MaxGrudge;
+		}
+
+		// Says once that there is a deal to be had: with the notice, and again the morning after
+		// one is over.
+		void OfferDeal(FRivals& Rivals, const FData& Data, FEvents& OutEvents)
+		{
+			if (Rivals.Step < Data.Deal.FromStep)
 			{
+				Rivals.bOffered = false; // it has blown over: the next notice says it again
+			}
+			else if (Data.Deal.bActive && !Rivals.Deal.bOn && !Rivals.bOffered && WouldSign(Rivals, Data))
+			{
+				Rivals.bOffered = true;
 				OutEvents.push_back(EventNow(Rivals, EEvent::DealOffered));
 			}
 		}
@@ -440,6 +486,7 @@ namespace RivalSim
 		void EndDeal(FRivals& Rivals, EEvent How, bool bByThem, FEvents& OutEvents)
 		{
 			Rivals.Deal = FDeal();
+			Rivals.bOffered = false;
 			FEvent Event = EventNow(Rivals, How);
 			Event.bByThem = bByThem;
 			OutEvents.push_back(Event);
@@ -459,7 +506,7 @@ namespace RivalSim
 				return;
 			}
 			const FDealRow& Terms = Data.Deal;
-			const bool bOver = 100.f * SalesShareOfAll(Rivals, Data) > Terms.CapPercent + Terms.SlackPercent;
+			const bool bOver = 100.f * ShareUnderDeal(Rivals, Data, Rivals.Deal.DaysKept) > Terms.CapPercent + Terms.SlackPercent;
 			Rivals.Deal.DaysOver = bOver ? Rivals.Deal.DaysOver + 1 : 0;
 			if (Rivals.Deal.DaysOver >= Terms.OverDays)
 			{
@@ -516,7 +563,8 @@ namespace RivalSim
 				Rivals.bKnowYou = true;
 				StepTo(Rivals, EStep::Watching, OutEvents);
 			}
-			float Gain = std::max(0.f, Percent - Rivals.Tolerated) * Rules.GrudgePerPointPerDay * Data.Crew.GrudgeScale;
+			const float Counted = Rivals.Deal.bOn ? 100.f * ShareUnderDeal(Rivals, Data, Rivals.Deal.DaysKept - 1) : Percent;
+			float Gain = std::max(0.f, Counted - Rivals.Tolerated) * Rules.GrudgePerPointPerDay * Data.Crew.GrudgeScale;
 			if (Rivals.Deal.bOn)
 			{
 				Gain = Gain / 2.f + Data.Deal.GrudgePerDay;
@@ -541,7 +589,6 @@ namespace RivalSim
 				if (Row.bActive && Rivals.Grudge >= Row.MinGrudge && Rivals.DaysOnStep >= Row.MinDaysOnStepBefore)
 				{
 					StepTo(Rivals, static_cast<EStep>(Above), OutEvents);
-					OfferDeal(Rivals, Data, OutEvents);
 					return;
 				}
 			}
@@ -751,8 +798,13 @@ namespace RivalSim
 			{
 				return;
 			}
+			const bool bHadDeal = Rivals.Deal.bOn;
 			KeepDeal(Rivals, Data, OutEvents);
 			Remember(Rivals, Data, OutEvents);
+			if (!bHadDeal)
+			{
+				OfferDeal(Rivals, Data, OutEvents); // never on the morning one falls through
+			}
 			Decide(Rivals, Data, Around, Day, OutEvents);
 		}
 
@@ -826,7 +878,12 @@ namespace RivalSim
 		if (Money > 0 && Usual > 0)
 		{
 			const float Price = Clamp(static_cast<float>(static_cast<double>(Money) / static_cast<double>(Usual)), 1.f / MaxPrice, MaxPrice);
-			Rivals.Price += (Price - Rivals.Price) / static_cast<float>(std::max(1, Data.Rules.RememberedVisits));
+			// Every dollar counts the same, so a handful of tiny cheap bags says little.
+			const FCents Bag = std::min(Usual, MaxCents);
+			const double Before = static_cast<double>(std::max<FCents>(0, Rivals.PriceOver));
+			const double Share = static_cast<double>(Bag) / (Before + static_cast<double>(Bag));
+			Rivals.Price += static_cast<float>(static_cast<double>(Price - Rivals.Price) * Share);
+			Rivals.PriceOver = std::min(MaxCents, Rivals.PriceOver + Bag);
 		}
 		return EResult::Done;
 	}
@@ -869,6 +926,7 @@ namespace RivalSim
 		if (Tie.Strikes > 0 && Rivals.Minute - Tie.LastStrike > static_cast<FMinute>(Rules.StrikeDays) * MinutesPerDay)
 		{
 			Tie.Strikes = 0;
+			Tie.bWarned = false;
 		}
 		Tie.Strikes = std::min(Tie.Strikes + 1, 1000000);
 		Tie.LastStrike = Rivals.Minute;
@@ -876,12 +934,14 @@ namespace RivalSim
 		{
 			return EResult::Done; // they shrug it off, for as long as they trust you
 		}
-		if (Tie.Strikes >= Rules.StrikesToLeave)
+		if (Tie.Strikes >= Rules.StrikesToLeave && Tie.bWarned)
 		{
 			LeaveFor(Rivals, Tie, Visit.Block, false, OutEvents);
 		}
-		else if (Tie.Strikes == Rules.StrikesToLeave - 1)
+		else if (Tie.Strikes >= Rules.StrikesToLeave - 1)
 		{
+			// Somebody whose trust has only just run out says so first, whatever they let pass before.
+			Tie.bWarned = true;
 			FEvent Event = EventNow(Rivals, EEvent::RegularWarned);
 			Event.Customer = Visit.Customer;
 			Event.Block = Visit.Block;
@@ -911,7 +971,7 @@ namespace RivalSim
 		{
 			const FMinute Daily = DecisionOn(Data, Rivals.DecidedDay + 1);
 			const bool bPending = Rivals.Pending.Move != EMove::Count;
-			const FMinute Lands = bPending ? std::max(Rivals.Pending.At, Rivals.QuietUntil) : MaxMinute + 1;
+			const FMinute Lands = bPending ? Rivals.Pending.At : MaxMinute + 1;
 			const FMinute Next = std::min(Daily, Lands);
 			if (Next > Until)
 			{
@@ -933,9 +993,13 @@ namespace RivalSim
 
 	void AfterLoading(FRivals& Rivals, const FData& Data)
 	{
-		if (Data.Rules.bEnabled)
+		FPending& Next = Rivals.Pending;
+		const FMinute Quiet = Rivals.Minute + std::max<FMinute>(0, Data.Rules.QuietMinutes);
+		// Once for each move: loading again and again can't hold it off.
+		if (Data.Rules.bEnabled && Next.Move != EMove::Count && !Next.bPutOff && Next.At < Quiet)
 		{
-			Rivals.QuietUntil = std::max(Rivals.QuietUntil, Rivals.Minute + std::max<FMinute>(0, Data.Rules.QuietMinutes));
+			Next.At = Quiet;
+			Next.bPutOff = true;
 		}
 	}
 
@@ -954,7 +1018,7 @@ namespace RivalSim
 		{
 			return EResult::NotNow;
 		}
-		if (Rivals.Respect < Terms.MinRespect || Rivals.Grudge > Terms.MaxGrudge)
+		if (!WouldSign(Rivals, Data))
 		{
 			return EResult::Refused;
 		}

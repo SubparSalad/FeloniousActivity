@@ -1348,6 +1348,10 @@ class WhatTheGameRefuses(Workshop):
         self.set_cell("Rivals/DT_TurfRules.csv", "Stage3", "ToleratedSharePercent", "30")
         self.assert_says("Row Stage3, column ToleratedSharePercent", "allows 30", count=1)
 
+    def test_a_second_chance_before_the_first(self):
+        self.set_cell("Rivals/DT_TurfRules.csv", "Stage3", "SecondChanceDays", "7")
+        self.assert_says("Row Stage3, column SecondChanceDays", "less than AwayDays (14)", count=1)
+
     def test_respect_for_nothing_every_day(self):
         self.set_cell("Rivals/DT_RivalStanding.csv", "KeptADeal", "EveryDays", "0")
         self.assert_says("Row KeptADeal, column EveryDays", "above 0", count=1)

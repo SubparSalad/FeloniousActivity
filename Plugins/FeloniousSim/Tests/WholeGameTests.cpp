@@ -20,6 +20,7 @@
 #include "NerveData.h"
 #include "PreRollData.h"
 #include "RecipeLearningData.h"
+#include "RivalData.h"
 #include "SaveTestStorage.h"
 #include "SkillData.h"
 #include "StashData.h"
@@ -28,6 +29,7 @@
 #include "Crafting/CraftTrail.h"
 #include "Crafting/RecipeNotebook.h"
 #include "Progression/SkillHooks.h"
+#include "Rivals/RivalStreet.h"
 #include "Saving/BrickSaveSections.h"
 #include "Saving/EconomySaveSections.h"
 #include "Saving/GearSaveSections.h"
@@ -36,6 +38,7 @@
 #include "Saving/PlayerSaveSections.h"
 #include "Saving/PreRollSaveSections.h"
 #include "Saving/ProductSaveSections.h"
+#include "Saving/RivalSaveSections.h"
 #include "Saving/SaveSections.h"
 
 #include <algorithm>
@@ -65,7 +68,8 @@ namespace
 	// The tables, as one demo version plays them.
 	struct FTables
 	{
-		explicit FTables(int InVersion)
+		// bRivals: the first rival crew as well, which stage 3 switches on.
+		explicit FTables(int InVersion, bool bRivals = false)
 			: Version(InVersion)
 		{
 			const char* const Root = std::getenv("SIM_REPO_ROOT");
@@ -125,6 +129,19 @@ namespace
 			Keep(Genetics.Problems);
 			const PlantSim::FGeneticsRules& Genes = Genetics.RulesRow(PlantRow);
 			GeneRules = PlantSim::StrainGeneticsOn(Genes, Version) ? Genes : PlantSim::FGeneticsRules{};
+			if (bRivals)
+			{
+				const SimTest::FRivalDataLoad RivalLoad = SimTest::LoadRivalData(Data, "Stage3");
+				Keep(RivalLoad.Problems);
+				Rivals = RivalLoad.Data;
+				Rivals.Rules.QuietMinutes = 0; // the quiet time after loading is meant to change the game, and here a save may not
+				RivalNames.Blocks = RivalLoad.BlockNames;
+				for (std::size_t Index = 0; Index < Selling.Customers.size(); ++Index)
+				{
+					RivalNames.Customers.push_back(Selling.Customers[Index].Name);
+					Residents.push_back({ static_cast<int>(Index) % 3 % Rivals.BlockCount, true });
+				}
+			}
 		}
 
 		int Version = 0;
@@ -148,6 +165,9 @@ namespace
 		PlantSim::FRoomRules RoomRules;
 		PlantSim::FProblemRules Troubles;
 		PlantSim::FGeneticsRules GeneRules;
+		RivalSim::FData Rivals; // no crew unless they were asked for
+		SaveSim::FRivalNames RivalNames;
+		RivalSim::FResidents Residents; // which block each customer lives on
 	};
 
 	// The player's own dice, apart from every system's.
@@ -214,6 +234,18 @@ namespace
 			StartCash = Economy.Cash;
 			Heat = HeatSim::NewHeat(Tables.Heat, Seed);
 			Heat.Minute = Economy.Minute;
+			Rivals = RivalSim::NewRivals(Tables.Rivals, Seed, Economy.Minute);
+			if (Tables.Rivals.Rules.bEnabled)
+			{
+				Economy.Cash += Dollars(20000); // three months is a lot of rent
+				StartCash = Economy.Cash;
+				if (Seed % 2 == 0)
+				{
+					Rivals.bKnowYou = true; // half the games start with bad blood
+					Rivals.Step = RivalSim::EStep::Warning;
+					Rivals.Grudge = 45.f;
+				}
+			}
 			Room = PlantSim::NewGrowRoom(Tables.RoomRules, Tables.Troubles);
 			for (const char* Owned : { "TrimKit", "Scale_Pocket" })
 			{
@@ -225,7 +257,7 @@ namespace
 		// CloseEvery: quit, and start again from the save, after so many turns. 0 is never.
 		std::uint64_t Play(bool bCheck, int CloseEvery = 0)
 		{
-			for (int Turn = 0; Turn < Actions && !Economy.bEvicted; ++Turn)
+			for (int Turn = 0; Turn < (Tables.Rivals.Rules.bEnabled ? 3 * Actions : Actions) && !Economy.bEvicted; ++Turn)
 			{
 				Act();
 				if (!Dice.OneIn(5))
@@ -251,6 +283,7 @@ namespace
 		}
 
 		std::map<std::string, int> Did; // how often each thing really happened
+		std::set<int> Warned; // regulars who said they'd had enough, and haven't left since
 
 	private:
 		static FCents Dollars(int Whole) { return static_cast<FCents>(Whole) * 100; }
@@ -324,7 +357,92 @@ namespace
 				}
 			}
 			SkillSim::PracticeSelling(Skills, Tables.Skills, Events, Practices);
+			RivalSim::FEvents Happened;
+			RivalSim::HearSales(Rivals, Tables.Rivals, Economy, Tables.Selling, Tables.Residents, Events, Happened);
+			for (const EconomySim::FEvent& Event : Events)
+			{
+				if (Event.Type == EType::OrderTexted)
+				{
+					Expect(!Economy.Regulars[static_cast<size_t>(Event.Customer)].bElsewhere, "nobody texts you while they buy from the crew");
+				}
+			}
 			Events.clear();
+			HearRivals(Happened);
+		}
+
+		// The crew's turn, and what it does to the regulars and the landlord.
+		void HearRivals(RivalSim::FEvents& Happened)
+		{
+			RivalSim::AdvanceTo(Rivals, Tables.Rivals, RivalSim::LookAround(Economy, Tables.Selling, Tables.Residents, 1), Economy.Minute, Happened);
+			for (const RivalSim::FEvent& Event : Happened)
+			{
+				Remember(static_cast<std::uint64_t>(Event.Type));
+				++Did[RivalSim::EventNames[static_cast<int>(Event.Type)]];
+				if (Event.Type == RivalSim::EEvent::RegularWarned)
+				{
+					Warned.insert(Event.Customer);
+				}
+				if (Event.Type == RivalSim::EEvent::RegularLeft)
+				{
+					Expect(Event.bByThem || Warned.count(Event.Customer) != 0, "nobody leaves over bad visits without a warning first");
+					Warned.erase(Event.Customer);
+				}
+			}
+			RivalSim::TellRegulars(Economy, Tables.Selling, Happened);
+			Did["the crew called the inspector"] += RivalSim::TellLandlord(Heat, Tables.Heat, Happened) ? 1 : 0;
+			Remember(Rivals.Grudge);
+			Remember(Rivals.Reliability);
+			Remember(static_cast<std::uint64_t>(Rivals.Cash));
+		}
+
+		void DealWithRivals()
+		{
+			if (!Tables.Rivals.Rules.bEnabled)
+			{
+				return;
+			}
+			RivalSim::FEvents Happened;
+			FCents Cost = 0;
+			const int Choice = Dice.Below(40);
+			const char* What = "asked them for something";
+			RivalSim::EResult Result = RivalSim::EResult::NotNow;
+			if (Choice == 0)
+			{
+				What = "signed a deal";
+				Result = RivalSim::SignDeal(Rivals, Tables.Rivals, 1, 1, Cost, Happened);
+			}
+			else if (Choice == 1 && Dice.OneIn(4))
+			{
+				What = "broke a deal";
+				Result = RivalSim::BreakDeal(Rivals, Tables.Rivals, Happened);
+			}
+			else if (Choice == 2)
+			{
+				What = "answered about renewing a deal";
+				Result = RivalSim::RenewDeal(Rivals, Tables.Rivals, Dice.OneIn(2));
+			}
+			else if (Choice == 3)
+			{
+				What = "sat down with them";
+				Result = RivalSim::AskForSitDown(Rivals, Tables.Rivals);
+			}
+			else if (Choice < 8 && Economy.Cash > Dollars(2000))
+			{
+				What = "made a move on them";
+				const auto Move = static_cast<RivalSim::EMove>(Dice.Below(RivalSim::MoveCount));
+				Result = RivalSim::MakeMove(Rivals, Tables.Rivals, Move, Dice.Below(Tables.Rivals.BlockCount), Cost, Happened);
+			}
+			else if (Choice < 11)
+			{
+				What = "answered whether they take new customers";
+				Result = RivalSim::TakeNewCustomers(Rivals, Tables.Rivals, !Dice.OneIn(4));
+			}
+			Did[What] += Result == RivalSim::EResult::Done ? 1 : 0;
+			Expect(Cost >= 0 && (Result == RivalSim::EResult::Done || Cost == 0), "a move that didn't happen costs nothing");
+			Economy.Cash -= Cost;
+			CashOut += Cost;
+			CashSim::OpenToPay(JarBricks, Economy.Cash);
+			HearRivals(Happened);
 		}
 
 		// Crafts a recipe with clumsy hands, if they may, or half the time from their notes once they've mastered it. Uses up what goes in and tells the heat what it left behind.
@@ -579,6 +697,19 @@ namespace
 					Seal(Tray, Wanted);
 					break;
 				}
+			}
+			if (Tables.Rivals.Rules.bEnabled && !Dice.OneIn(8))
+			{
+				// A crew cares about a seller who sells, and playing at random hardly does. This bag comes out of nowhere.
+				EconomySim::FBag Bag;
+				Bag.Grams = Wanted;
+				Bag.Grade = static_cast<PlantSim::EGrade>(2 + Dice.Below(3));
+				if (EconomySim::OfferBag(Economy, Tables.Selling, Order.Id, Bag, Events) == EconomySim::EOfferResult::Haggling)
+				{
+					EconomySim::AnswerHaggle(Economy, Tables.Selling, Order.Id, EconomySim::EHaggleAnswer::Hold, Events);
+				}
+				++Did["offered a bag from nowhere"];
+				return;
 			}
 			if (Bags.empty())
 			{
@@ -929,6 +1060,7 @@ namespace
 				ShopAndRepair();
 				break;
 			default:
+				DealWithRivals();
 				LearnSomething();
 				EconomySim::SetPricePerGram(Economy, Tables.Selling, 700 + Dice.Below(300));
 				break;
@@ -973,6 +1105,20 @@ namespace
 			const float Rattled = NerveSim::NerveAt(Nerve, Tables.Nerve, Economy.Minute);
 			const float Steadiness = NerveSim::SteadinessAt(Nerve, Tables.Nerve, Economy.Minute);
 			Expect(Rattled >= 0.f && Rattled <= NerveSim::MaxNerve && Steadiness > 0.f && Steadiness <= 1.f, "Nerve is 0 to 100, and hands never stop working or get better than steady" + When);
+			if (Tables.Rivals.Rules.bEnabled)
+			{
+				Expect(Rivals.Minute == Economy.Minute && Rivals.Cash >= 0 && Rivals.Grudge >= 0.f && Rivals.Grudge <= 100.f && Rivals.Respect >= 0.f && Rivals.Respect <= 100.f
+					&& Rivals.Reliability >= 0.f && Rivals.Reliability <= 1.f && Rivals.Price > 0.f, "the crew keeps time with the jar, and its numbers are ones it can have" + When);
+				for (const RivalSim::FBlock& Block : Rivals.Blocks)
+				{
+					Expect(Block.Yours >= 0.f && Block.Theirs >= 0.f && Block.Yours + Block.Theirs <= 1.0001f, "nobody on a block is counted twice" + When);
+				}
+				for (std::size_t Index = 0; Index < Economy.Regulars.size(); ++Index)
+				{
+					const RivalSim::FTie* const Tie = RivalSim::FindTie(Rivals, static_cast<int>(Index));
+					Expect(Economy.Regulars[Index].bElsewhere == (Tie != nullptr && Tie->bAway), "the regulars and the crew agree about who " + Tables.Selling.Customers[Index].Name + " buys from" + When);
+				}
+			}
 			for (const auto& [Item, Count] : Items)
 			{
 				Expect(Count >= 0.0, "never fewer than no " + Item + When);
@@ -992,6 +1138,7 @@ namespace
 			Put(Section::Bricks, "", WriteBricks(JarBricks));
 			Put(Section::PreRolls, "Drawer", WritePreRolls(PreRolls));
 			Put(Section::Heat, "Home", WriteHeat({ "Demo", Heat }, Tables.HeatLevels));
+			Put(Section::Rivals, "", WriteRivals(Rivals, Tables.RivalNames));
 			Put(Section::Stash, FloorStashSaveKey, WriteStash({ Stash, {} }));
 			Put(Section::Player, "Player1", WritePlayer({ Skills, Known, Nerve, Notebook }, Tables.Skills));
 			Put(Section::GrowRoom, DemoHomeSaveKey, WriteGrowRoom({ "Demo", Room }));
@@ -1035,6 +1182,7 @@ namespace
 		{
 			Economy = EconomySim::FEconomy{};
 			Heat = HeatSim::FHeat{};
+			Rivals = RivalSim::NewRivals(Tables.Rivals, 1, 0);
 			Stash = StashSim::FStash{};
 			JarBricks.clear();
 			PreRolls = PreRollSim::FPile{};
@@ -1093,6 +1241,12 @@ namespace
 				FHeatSave Home;
 				const bool bRead = ReadHeat(In, Tables.HeatLevels, Home, Problem);
 				Heat = Home.Heat;
+				return bRead;
+			});
+			Read(Section::Rivals, "", [&](const FSection& In)
+			{
+				const bool bRead = ReadRivals(In, Tables.RivalNames, Rivals, Problem);
+				RivalSim::AfterLoading(Rivals, Tables.Rivals);
 				return bRead;
 			});
 			Read(Section::Stash, FloorStashSaveKey, [&](const FSection& In)
@@ -1187,6 +1341,7 @@ namespace
 		EconomySim::FEconomy Economy;
 		EconomySim::FEvents Events;
 		HeatSim::FHeat Heat;
+		RivalSim::FRivals Rivals;
 		StashSim::FStash Stash;
 		CashSim::FBricks JarBricks;
 		PreRollSim::FPile PreRolls;
@@ -1215,9 +1370,9 @@ namespace
 	};
 
 	// Plays every game of a version twice, and returns how often each thing happened.
-	std::map<std::string, int> PlayVersion(int Version)
+	std::map<std::string, int> PlayVersion(int Version, bool bRivals = false)
 	{
-		const auto Tables = std::make_unique<FTables>(Version);
+		const auto Tables = std::make_unique<FTables>(Version, bRivals);
 		for (const std::string& Problem : Tables->Problems)
 		{
 			EXPECT_TRUE(false, Problem);
@@ -1236,7 +1391,7 @@ namespace
 			}
 			Did["closed the game"] += Again->Did["closed the game"];
 		}
-		std::printf("    version %d:", Version);
+		std::printf("    version %d%s:", Version, bRivals ? " and the rival crew" : "");
 		for (const auto& [What, Times] : Did)
 		{
 			std::printf(" %s %d,", What.c_str(), Times);
@@ -1277,5 +1432,15 @@ SIM_TEST("every system of demo versions 2 to 5 at once, played badly and at rand
 		Happened(4, "rolled pre-rolls");
 		Happened(4, "sold pre-rolls");
 		Happened(5, "built gear");
+	}
+}
+
+SIM_TEST("the first rival crew on top of every system of demo version 5: no regular lost or doubled, no cent vanishes, and quitting and loading changes nothing")
+{
+	std::map<std::string, int> Did = PlayVersion(5, true);
+	for (const char* const What : { "closed the game", "sold a bag", "signed a deal", "sat down with them", "made a move on them", "the crew called the inspector",
+		"Rival.Regular.Warned", "Rival.Regular.Left", "Rival.Regular.Back", "Rival.Move.Made", "Rival.Deal.Broken" })
+	{
+		EXPECT_GT(Did[What], 0, What);
 	}
 }

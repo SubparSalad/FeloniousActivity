@@ -115,6 +115,7 @@ SIM_TEST("rival save: a move that was due while the game was closed waits out th
 	FRivals Rivals = NewRivals(Data, 5, 7 * 60);
 	Rivals.Step = EStep::Warning;
 	Rivals.Grudge = 60.f;
+	Rivals.bOffered = true;
 	Rivals.Pending = { EMove::SpreadWord, -1, -1, Rivals.Minute + 10 };
 	FRivals Back;
 	EXPECT_TRUE(Play::Reload(Rivals, Back), "it loads");
@@ -125,6 +126,20 @@ SIM_TEST("rival save: a move that was due while the game was closed waits out th
 	EXPECT_TRUE(Data.Rules.QuietMinutes > 10 && Events.empty() && Back.Pending.Move == EMove::SpreadWord, "nothing lands in the first minutes");
 	AdvanceTo(Back, Data, FAround(), Quiet, Events);
 	EXPECT_TRUE(Events.size() == 1 && Events[0].Type == EEvent::MoveMade && Events[0].Minute == Quiet && Back.StoryDays > 0, "and it comes right after them, so closing the game doesn't make it go away");
+
+	// Nor does closing it again and again: a move waits like that once, saved with it.
+	FRivals Often = Rivals;
+	AfterLoading(Often, Data);
+	Events.clear();
+	for (int Load = 0; Load < 20 && Events.empty(); ++Load)
+	{
+		AdvanceTo(Often, Data, FAround(), Often.Minute + Data.Rules.QuietMinutes / 2, Events);
+		FRivals Loaded;
+		EXPECT_TRUE(Play::Reload(Often, Loaded), "it loads again");
+		Often = Loaded;
+		AfterLoading(Often, Data);
+	}
+	EXPECT_TRUE(Events.size() == 1 && Events[0].Type == EEvent::MoveMade && Often.Minute <= Quiet + 1, "loading every few minutes doesn't hold it off");
 }
 
 SIM_TEST("rival save: a crew with broken numbers is refused, and what was loaded stays as it was")

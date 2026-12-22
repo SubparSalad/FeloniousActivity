@@ -520,12 +520,13 @@ namespace SimTest
 			Rivals.RandomState = 27182818;
 			Rivals.DecidedDay = 12;
 			Rivals.Blocks = { { 1, 0.3125f, 0.25f, 12000, { 0, 31500, 28000 }, ELevel::Working }, { 0, 0.0625f, 0.5f, 0, { 4000 }, ELevel::Known } };
-			Rivals.Ties = { { 1, 1, Now - 3000, true, false, 0 }, { 2, 0, Now - 9000, false, true, 6 } };
+			Rivals.Ties = { { 1, 1, Now - 3000, true, true, false, 0 }, { 2, 0, Now - 9000, false, false, true, 6 } };
 			Rivals.bTakingNew = true;
 			Rivals.DaysSelling = 9;
 			Rivals.DaysIdle = 1;
 			Rivals.Reliability = 0.8125f;
 			Rivals.Price = 1.125f;
+			Rivals.PriceOver = 34500;
 			Rivals.StoryDays = 3;
 			Rivals.Cash = 512500;
 			Rivals.BrokeDays = 2;
@@ -538,11 +539,11 @@ namespace SimTest
 			Rivals.Tolerated = 15.5f;
 			Rivals.LastDone[static_cast<int>(EMove::LeanOnRegular)] = 12;
 			Rivals.LastDone[static_cast<int>(EMove::SpreadWord)] = 4;
-			Rivals.Pending = { EMove::LeanOnRegular, 1, 1, Now + 24 * 60 };
+			Rivals.Pending = { EMove::LeanOnRegular, 1, 1, Now + 24 * 60, true };
 			Rivals.Deal = { true, 10, 18, 2, false };
 			Rivals.YouLastDid[static_cast<int>(EMove::SpreadWord)] = 9;
 			Rivals.LastSitDown = 7;
-			Rivals.QuietUntil = Now + 300;
+			Rivals.bOffered = true;
 			return Rivals;
 		}
 	}

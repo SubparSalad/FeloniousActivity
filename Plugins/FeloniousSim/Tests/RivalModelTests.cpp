@@ -275,6 +275,7 @@ SIM_TEST("every mistake in the rival numbers that the model can't play is report
 		{ "DecisionHour", [](FData& Data) { Data.Rules.DecisionHour = 24; } },
 		{ "HostileMovesPerWeek", [](FData& Data) { Data.Rules.HostileMovesPerWeek = 8; } },
 		{ "no sign, no move", [](FData& Data) { Data.Rules.WarningSignDays = 0; } },
+		{ "SecondChanceDays", [](FData& Data) { Data.Rules.SecondChanceDays = Data.Rules.AwayDays - 1; } },
 		{ "QuietMinutesAfterLoading", [](FData& Data) { Data.Rules.QuietMinutes = -1; } },
 		{ "SignatureTimes", [](FData& Data) { Data.Rules.SignatureTimes = 0.5f; } },
 		{ "FoldAfterBrokeDays", [](FData& Data) { Data.Rules.FoldAfterBrokeDays = 0; } },
@@ -439,6 +440,42 @@ SIM_TEST("customers go where the price is lower and the bag is there, and only i
 	EXPECT_TRUE(Rivals.Blocks[0].Yours < 0.9f && Rivals.Blocks[0].Yours > 0.5f, "they go a few at a time: " + SimTest::Num(Rivals.Blocks[0].Yours));
 }
 
+SIM_TEST("what you charge is weighed by money, so a few tiny cheap bags win nobody over")
+{
+	const FData& Data = Stage3();
+	const auto PriceWith = [&Data](int CheapBags, FCents Bag)
+	{
+		FRivals Rivals = Fresh();
+		FEvents Events;
+		for (int Day = 0; Day < 60; ++Day)
+		{
+			RecordSale(Rivals, Data, 0, 50000, 50000);
+			for (int Each = 0; Each < CheapBags; ++Each)
+			{
+				RecordSale(Rivals, Data, 0, Bag / 4, Bag);
+			}
+			AdvanceTo(Rivals, Data, FAround(), Rivals.Minute + MinutesPerDay, Events);
+		}
+		return Rivals.Price;
+	};
+	EXPECT_NEAR(PriceWith(0, 1000), 1.f, 0.0001f, "the usual price");
+	EXPECT_TRUE(PriceWith(5, 1000) > 0.9f, "five $10 bags at a quarter of it beside $500 of sales: " + SimTest::Num(PriceWith(5, 1000)));
+	EXPECT_TRUE(PriceWith(1, 50000) < 0.7f, "half of what you sell at a quarter of it does count: " + SimTest::Num(PriceWith(1, 50000)));
+
+	// Old prices are forgotten about as fast as old sales.
+	FRivals Rivals = Fresh();
+	for (const double Times : { 0.5, 1.0 })
+	{
+		FEvents Events;
+		for (int Day = 0; Day < 42; ++Day)
+		{
+			RecordSale(Rivals, Data, 0, static_cast<FCents>(20000.0 * Times), 20000);
+			AdvanceTo(Rivals, Data, FAround(), Rivals.Minute + MinutesPerDay, Events);
+		}
+		EXPECT_NEAR(Rivals.Price, static_cast<float>(Times), 0.05f, "six weeks at a new price and that's your price");
+	}
+}
+
 SIM_TEST("before your first sale nobody has heard of you, and word gets round in four weeks")
 {
 	const FData& Data = Stage3();
@@ -574,8 +611,13 @@ SIM_TEST("being late twice in two weeks loses you a customer you can name, after
 	FRivals Worse = Rivals;
 	Worse.Reliability = 0.6f;
 	Events.clear();
-	AdvanceTo(Worse, Data, FAround(), At(60), Events);
-	EXPECT_TRUE(CountOf(Events, EEvent::RegularBack) == 0, "nobody comes back to someone who's still late");
+	AdvanceTo(Worse, Data, FAround(), At(36, 9), Events);
+	EXPECT_TRUE(CountOf(Events, EEvent::RegularBack) == 0, "they stay away longer from someone who was late with everybody");
+	AdvanceTo(Worse, Data, FAround(), At(37, 9), Events);
+	EXPECT_TRUE(CountOf(Events, EEvent::RegularBack) == 1, "and after four weeks they try you once more, or you could never show that you've changed");
+	Events.clear();
+	RecordVisit(Worse, Data, VisitBy(Kai, EVisit::Late, 45.f), Events);
+	EXPECT_TRUE(CountOf(Events, EEvent::RegularWarned) == 1 && CountOf(Events, EEvent::RegularLeft) == 0, "with a warning first, as ever");
 }
 
 SIM_TEST("a regular leaves for two bad days close together, and never for a no, an old story or while they trust you")
@@ -602,7 +644,7 @@ SIM_TEST("a regular leaves for two bad days close together, and never for a no, 
 	EXPECT_TRUE(!LeavesAfter(EVisit::TurnedDown, 30.f, 5), "nobody leaves because you had nothing to sell");
 	EXPECT_TRUE(!LeavesAfter(EVisit::Good, 5.f, 5), "or because you turned up");
 
-	// Trust that runs out counts at once: the bad days they let go are still there.
+	// Nobody leaves without a warning, however many bad days they let go while they trusted you.
 	FRivals Rivals = Fresh();
 	FEvents Events;
 	for (int Time = 0; Time < 3; ++Time)
@@ -612,7 +654,20 @@ SIM_TEST("a regular leaves for two bad days close together, and never for a no, 
 	}
 	EXPECT_TRUE(CountOf(Events, EEvent::RegularLeft) == 0 && CountOf(Events, EEvent::RegularWarned) == 0, "three late bags are nothing to someone on your side");
 	RecordVisit(Rivals, Data, VisitBy(2, EVisit::Late, 69.f), Events);
-	EXPECT_TRUE(CountOf(Events, EEvent::RegularLeft) == 1, "until they stop trusting you");
+	EXPECT_TRUE(CountOf(Events, EEvent::RegularLeft) == 0 && CountOf(Events, EEvent::RegularWarned) == 1, "once they stop trusting you they say so");
+	AdvanceTo(Rivals, Data, FAround(), Rivals.Minute + 2 * MinutesPerDay, Events);
+	RecordVisit(Rivals, Data, VisitBy(2, EVisit::Late, 60.f), Events);
+	EXPECT_TRUE(CountOf(Events, EEvent::RegularLeft) == 1, "and the next time they go");
+
+	// A warning is forgotten with the bad day it was about.
+	Rivals = Fresh();
+	Events.clear();
+	for (const int Days : { 15, 15, 0 })
+	{
+		RecordVisit(Rivals, Data, VisitBy(2, EVisit::Late, 60.f), Events);
+		AdvanceTo(Rivals, Data, FAround(), Rivals.Minute + static_cast<FMinute>(Days) * MinutesPerDay, Events);
+	}
+	EXPECT_TRUE(CountOf(Events, EEvent::RegularLeft) == 0 && CountOf(Events, EEvent::RegularWarned) == 3, "late once in a while is a word each time, and no more");
 }
 
 SIM_TEST("somebody the crew doesn't sell to, or whose name you don't know, never leaves by name")
@@ -977,6 +1032,75 @@ SIM_TEST("selling past the line for a week breaks the deal, after a word on the 
 	Rivals.Deal.DaysOver = 6;
 	Events = SellForDays(Rivals, Data, 1, 0.1);
 	EXPECT_TRUE(Rivals.Deal.bOn && Rivals.Deal.DaysOver == 0, "pulling back in time keeps it");
+}
+
+SIM_TEST("whoever keeps to the deal keeps it, however much they sold before they signed")
+{
+	const FData Data = Always(EMove::LandlordWord); // a crew that keeps its word
+	for (const double Start : { 0.30, 0.38, 0.50, 0.70, 1.0 })
+	{
+		FRivals Rivals = Warned(Data);
+		Rivals.DaysSelling = Data.Rules.ReachDays;
+		TakeNewCustomers(Rivals, Data, true);
+		SellForDays(Rivals, Data, 14, Start);
+		for (FBlock& Each : Rivals.Blocks)
+		{
+			Each.Yours = static_cast<float>(Start);
+			Each.Theirs = 0.f;
+		}
+		SellShare(Rivals, Data, Start); // the day they sign on, before they do
+		FCents Cost = 0;
+		FEvents Events;
+		EXPECT_TRUE(SignDeal(Rivals, Data, 1, 1, Cost, Events) == EResult::Done, "they sign");
+		const float Grudge = Rivals.Grudge;
+		Events.clear();
+		for (int Day = 0; Day < 56; ++Day)
+		{
+			AdvanceTo(Rivals, Data, FAround(), Rivals.Minute + MinutesPerDay, Events);
+			SellShare(Rivals, Data, static_cast<double>(FindBlock(Rivals, 0)->Yours));
+		}
+		const std::string From = " from " + SimTest::Num(100.0 * Start) + "%";
+		EXPECT_TRUE(Rivals.Deal.bOn && CountOf(Events, EEvent::DealBroken) == 0 && CountOf(Events, EEvent::DealLine) == 0, "two terms with no word about the line" + From);
+		EXPECT_TRUE(Rivals.Grudge < Grudge, "and it cools down" + From);
+	}
+
+	// Going on as before still ends it, and one good day doesn't.
+	for (const int BusyDays : { 1, 28 })
+	{
+		FRivals Rivals = Warned(Data);
+		SellForDays(Rivals, Data, 14, 0.5);
+		FCents Cost = 0;
+		FEvents Events;
+		SignDeal(Rivals, Data, 1, 1, Cost, Events);
+		Events = SellForDays(Rivals, Data, 1, 0.3);
+		const FEvents Busy = SellForDays(Rivals, Data, BusyDays, BusyDays == 1 ? 0.7 : 0.5);
+		Events.insert(Events.end(), Busy.begin(), Busy.end());
+		const FEvents After = SellForDays(Rivals, Data, 28 - BusyDays, 0.3);
+		Events.insert(Events.end(), After.begin(), After.end());
+		EXPECT_TRUE(CountOf(Events, EEvent::DealBroken) == (BusyDays == 1 ? 0 : 1), BusyDays == 1 ? "one busy day is let go" : "selling on as before breaks it");
+	}
+}
+
+SIM_TEST("the way out is announced again the morning after a deal is over, and again with the next notice")
+{
+	const FData Data = Always(EMove::LandlordWord);
+	FRivals Rivals = Warned(Data);
+	FEvents Events;
+	FCents Cost = 0;
+	SignDeal(Rivals, Data, 1, 1, Cost, Events);
+	Events.clear();
+	BreakDeal(Rivals, Data, Events);
+	EXPECT_TRUE(CountOf(Events, EEvent::DealOffered) == 0, "not in the same breath");
+	AdvanceTo(Rivals, Data, FAround(), At(1, Noon), Events);
+	EXPECT_TRUE(CountOf(Events, EEvent::DealOffered) == 1, "the next morning it's there to be had again");
+	AdvanceTo(Rivals, Data, FAround(), At(5, Noon), Events);
+	EXPECT_TRUE(CountOf(Events, EEvent::DealOffered) == 1, "and said once");
+	Rivals.Grudge = 0.f;
+	Events.clear();
+	AdvanceTo(Rivals, Data, FAround(), At(9, Noon), Events);
+	EXPECT_TRUE(Rivals.Step == EStep::Watching && CountOf(Events, EEvent::DealOffered) == 0, "it blows over");
+	Events = SellForDays(Rivals, Data, 40, 0.6);
+	EXPECT_TRUE(CountOf(Events, EEvent::DealOffered) == 1, "and the next notice comes with a way out");
 }
 
 SIM_TEST("a deal ends when you say so, when you break it, or when they do")
@@ -1361,6 +1485,50 @@ SIM_TEST("on the street: a door that opens late twice sends that regular to the 
 		EXPECT_TRUE(CountSaid(Street.Said, EconomySim::EEventType::OrderTexted, Lenny, Goodbye->Minute) > 0, "Lenny texts all along");
 	}
 	EXPECT_TRUE(Left >= 8 && Back >= 6, "Kai left in " + std::to_string(Left) + " of 12 games and came back in " + std::to_string(Back));
+}
+
+SIM_TEST("on the street: two bad weeks with everybody never cost you your customers for good")
+{
+	const EconomySim::FSetup& Setup = Selling().Setup;
+	constexpr int Better = 15; // the day they start turning up on time
+	constexpr int Later = 120;
+	for (int Game = 0; Game < 6; ++Game)
+	{
+		FStreet Street(SeedFor(Game));
+		Street.PlayUntil(At(Better + Later), [&](int, FMinute Minute) { return Minute < At(Better) ? Setup.Trust.Rules.OnTimeMinutes + 10 : 0; });
+		int Left = 0;
+		int Away = 0;
+		for (const FEvent& Event : Street.Happened)
+		{
+			Left += Event.Type == EEvent::RegularLeft ? 1 : 0;
+		}
+		for (const FTie& Tie : Street.Rivals.Ties)
+		{
+			Away += Tie.bAway ? 1 : 0;
+		}
+		const auto Sales = std::count_if(Street.Said.begin(), Street.Said.end(), [](const EconomySim::FEvent& Event)
+		{
+			return Event.Type == EconomySim::EEventType::SaleCompleted && Event.Minute > At(Better + Later - 30);
+		});
+		EXPECT_TRUE(Left > 0 && Away == 0 && Sales > 0, "everybody who left tried again, and somebody buys: " + std::to_string(Left) + " left, " + std::to_string(Away)
+			+ " away, " + std::to_string(Sales) + " sales in the last month");
+	}
+}
+
+SIM_TEST("on the street: after loading, regulars stay away for a crew that is there and for nobody else")
+{
+	const EconomySim::FSetup& Setup = Selling().Setup;
+	FStreet Street(3);
+	FRivals& Rivals = Street.Rivals;
+	FTie Gone;
+	Gone.Customer = 1;
+	Gone.bAway = true;
+	Rivals.Ties = { Gone };
+	EconomySim::SetElsewhere(Street.Economy, Setup, 0, true); // a flag nobody holds
+	EXPECT_TRUE(MatchRegulars(Street.Economy, Setup, Rivals) == 2 && !Street.Economy.Regulars[0].bElsewhere && Street.Economy.Regulars[1].bElsewhere, "each one buys where the crew says");
+	EXPECT_TRUE(MatchRegulars(Street.Economy, Setup, Rivals) == 0, "and doing it again changes nothing");
+	const FRivals None = NewRivals(FData(), 3, 0);
+	EXPECT_TRUE(MatchRegulars(Street.Economy, Setup, None) == 1 && !Street.Economy.Regulars[1].bElsewhere, "with no crew everybody texts you");
 }
 
 SIM_TEST("on the street: what regulars pay is your turf at home, at the price they paid")

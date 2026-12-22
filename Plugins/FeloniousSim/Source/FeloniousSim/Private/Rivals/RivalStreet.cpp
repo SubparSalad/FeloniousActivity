@@ -124,6 +124,17 @@ namespace RivalSim
 		return Changed;
 	}
 
+	int MatchRegulars(EconomySim::FEconomy& Economy, const EconomySim::FSetup& Setup, const FRivals& Rivals)
+	{
+		int Changed = 0;
+		for (std::size_t Index = 0; Index < Economy.Regulars.size(); ++Index)
+		{
+			const FTie* const Tie = FindTie(Rivals, static_cast<int>(Index));
+			Changed += EconomySim::SetElsewhere(Economy, Setup, static_cast<int>(Index), Tie != nullptr && Tie->bAway) ? 1 : 0;
+		}
+		return Changed;
+	}
+
 	bool TellLandlord(HeatSim::FHeat& Home, const HeatSim::FData& HeatData, const FEvents& Happened)
 	{
 		bool bNotice = false;

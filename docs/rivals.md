@@ -121,7 +121,7 @@ Rules that keep it fair, the first three checked on every push:
 
 - **No step is skipped,** each needs days on the one before, and the notice costs you nothing.
 - **Every move has a sign the day before.** No sign, no move.
-- **At most one hostile move a week** from a crew, one more with three or four players. Nothing in the first ten minutes after loading.
+- **At most one hostile move a week** from a crew, one more with three or four players. A move that was due when you closed the game waits ten minutes after you load, once.
 - **Nothing happens while you're away.** Solo and co-op stop when nobody plays.
 - **They get used to you.** What a crew puts up with rises by two points a week once they've noticed you, so a standoff ends if both sides let it.
 - **Not every crew goes all the way.** The Pressers and the Carpool stop at the squeeze, always. Learning who means it is part of learning the town.
@@ -269,7 +269,7 @@ One feature at a time, each with a test. Sizes are guesses in build weeks for on
 | Update 3 | Splinters, rivals in court and inside | A boss goes down and the block is worse for two weeks | 2 |
 | Update 4 | Player crews in the same table, the Bellwether Club, the real-day clock | 32 players for a week, and the top crew has lost a block | 4 |
 
-**The three stage 3 rows have their rules and tests.** A hundred days play in well under a fifth of a second. What's left of each is Unreal: the component, the messages, the notebook page and a playtest for the "Done when". Two choices the design left open: a named regular leaves after two bad days in two weeks, never without a warning at the first, and going 3 points over the line of a deal for a week breaks it.
+**The three stage 3 rows have their rules and tests.** A hundred days play in well under a fifth of a second. What's left of each is Unreal: the component, the messages, the notebook page and a playtest for the "Done when". Choices the design left open: a named regular leaves after two bad days in two weeks, never without a warning first. They try you again after two weeks if you've become the more reliable one, and after four whatever they've heard. Going 3 points over the line of a deal for a week breaks it, and what you sold before you signed isn't held against you.
 
 If stage 3 runs late, build only the first row. Customers who choose make the neighborhood feel alive, and the Pressers can stay a name on a card until Update 1.
 
