@@ -642,6 +642,11 @@ namespace SessionSim
 		return Make(Kind::HaggleAnswered).Whole("order", OrderId).Text("answer", bHold ? "hold" : "middle");
 	}
 
+	FLine DoorAnswered(int OrderId)
+	{
+		return Make(Kind::DoorAnswered).Whole("order", OrderId);
+	}
+
 	FLine SentAway(int OrderId)
 	{
 		return Make(Kind::SentAway).Whole("order", OrderId);

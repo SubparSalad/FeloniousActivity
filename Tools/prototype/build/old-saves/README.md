@@ -1,0 +1,9 @@
+# Games saved by earlier pages
+
+A player's run lives in their own browser, so a new page has to open what an old one saved. Each file here is a real save, one line of text as `core.exportSave()` gives it, made by the page of the date in its name. The scenario *A game saved by an earlier page goes on in this one* opens every one and plays two more days.
+
+| File | The moment |
+| --- | --- |
+| `2026-12-22-haggle.save` | Day 1, 6 p.m.: the plant is growing, the door is open, and Lenny is haggling over a quarter |
+
+Add one when a change alters what a save holds or what it means, made with the page from before the change. Never edit or remove one.

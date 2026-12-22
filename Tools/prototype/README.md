@@ -64,6 +64,7 @@ A few numbers have no column in the game's tables yet, such as how fast the can 
 1. **The browser and the PC agree.** A robot plays five weeks as five kinds of player, one of them pressing everything at random. The same commands go to the browser build, its plain JavaScript twin and a program built for the PC, and every answer has to match, byte for byte.
 2. **The session logs tell the truth.** Each sitting is played again from its log alone, by the same replay a real playtest uses, and has to end with the same plant, trays, bags, money and rent.
 3. **The moments a normal week skips go as the design says:** staying up until 2, losing the flat, a dead plant, light and heavy bags, a customer nobody answered, two at the door at once, and saves opened halfway through a sale.
-4. **The page's playtest report and the PC's are the same text.**
+4. **A new page keeps your run.** [Games saved by earlier pages](build/old-saves/README.md) open in this one and play on.
+5. **The page's playtest report and the PC's are the same text.**
 
 What no test can say is whether it's fun. That part is yours.

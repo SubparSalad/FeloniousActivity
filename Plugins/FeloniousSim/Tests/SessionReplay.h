@@ -204,7 +204,7 @@ namespace SessionReplay
 		int Refused = 0;       // bags too light to take
 		int Lost = 0;          // customers who walked over the price
 		int GaveUp = 0;        // customers who left a door nobody answered
-		int SentAway = 0;
+		int SentAway = 0;      // customers the door opened to who left with nothing, sent home or left standing there
 		int TextsExpired = 0;
 		int HeldPrice = 0;
 		int MetInMiddle = 0;
@@ -305,6 +305,7 @@ namespace SessionReplay
 			FMinute Visit = 0;
 			bool bAccepted = false;
 			bool bAtDoor = false;
+			bool bSawYou = false; // the door has opened to them
 		};
 		std::map<std::int64_t, FOpenOrder> Orders;
 		bool bAsleep = false;
@@ -489,13 +490,15 @@ namespace SessionReplay
 			}
 			for (const EconomySim::FOrder& Order : R.Economy.Orders)
 			{
+				const bool bHaggling = Order.Status == EconomySim::EOrderStatus::Haggling;
 				if (Order.Status != EconomySim::EOrderStatus::Planned)
 				{
+					// Nobody haggles through a shut door, though saves from before bDoorAnswered was kept don't say so.
 					Orders[Order.Id] = { Order.VisitMinute, Order.Status != EconomySim::EOrderStatus::Texted,
-						Order.Status == EconomySim::EOrderStatus::AtDoor || Order.Status == EconomySim::EOrderStatus::Haggling };
+						Order.Status == EconomySim::EOrderStatus::AtDoor || bHaggling, Order.bDoorAnswered || bHaggling };
 				}
 				// Saved in the middle of a haggle: the bag they were shown is still on the shelf, and only its order knows it.
-				if (Order.Status == EconomySim::EOrderStatus::Haggling)
+				if (bHaggling)
 				{
 					const auto Shown = std::find_if(R.Bags.begin(), R.Bags.end(), [&Order](const FSealedBag& Sealed)
 					{
@@ -883,7 +886,7 @@ namespace SessionReplay
 		static bool SellingCall(const FLine& Line)
 		{
 			return SessionSim::IsSellingOutcome(Line) || Line.Is(Kind::PriceSet) || Line.Is(Kind::OrderAnswered) || Line.Is(Kind::BagOffered)
-				|| Line.Is(Kind::HaggleAnswered) || Line.Is(Kind::SentAway);
+				|| Line.Is(Kind::HaggleAnswered) || Line.Is(Kind::DoorAnswered) || Line.Is(Kind::SentAway);
 		}
 
 		bool PlaySelling(const FLine& Line)
@@ -960,6 +963,7 @@ namespace SessionReplay
 				Facts.Refused += Result == EconomySim::EOfferResult::BagTooLight ? 1 : 0;
 				Bag->bSold = Result == EconomySim::EOfferResult::Sold;
 				OfferedBag[OrderId] = static_cast<std::size_t>(Bag - R.Bags.begin());
+				SawYou(Number);
 				Expect(Events);
 				return true;
 			}
@@ -985,15 +989,15 @@ namespace SessionReplay
 				Expect(Events);
 				return true;
 			}
-			if (Line.Is(Kind::SentAway))
+			if (Line.Is(Kind::DoorAnswered) || Line.Is(Kind::SentAway))
 			{
 				AdvanceSelling(Line.GameMinute);
-				if (!EconomySim::SendAway(R.Economy, Setup(), OrderId, Events))
+				if (Line.Is(Kind::DoorAnswered) ? !EconomySim::AnswerDoor(R.Economy, Setup(), OrderId, Events)
+					: !EconomySim::SendAway(R.Economy, Setup(), OrderId, Events))
 				{
 					Differ("the log has " + Words(Line) + ", but in the replay nobody is at the door for that order");
 				}
-				Facts.SentAway += 1;
-				LastSentAway = Number;
+				SawYou(Number);
 				Expect(Events);
 				return true;
 			}
@@ -1001,7 +1005,14 @@ namespace SessionReplay
 		}
 
 		std::map<int, std::size_t> OfferedBag;
-		std::int64_t LastSentAway = 0;
+
+		void SawYou(std::int64_t OrderId)
+		{
+			if (const auto Open = Orders.find(OrderId); Open != Orders.end())
+			{
+				Open->second.bSawYou = true;
+			}
+		}
 
 		// The facts a selling line carries by itself.
 		void NoteOutcome(const FLine& Line, std::int64_t OrderId)
@@ -1014,7 +1025,7 @@ namespace SessionReplay
 			{
 				std::int64_t Visit = 0;
 				Line.GetWhole("visit", Visit);
-				Orders[OrderId] = { Visit, false, false };
+				Orders[OrderId] = { Visit, false, false, false };
 				Facts.Days[DayNumber].Texts += 1;
 				Facts.FirstTextMs = Facts.FirstTextMs == Never ? Line.RealMs : Facts.FirstTextMs;
 			}
@@ -1025,7 +1036,10 @@ namespace SessionReplay
 			else if (Is(EType::OrderDeclined) || Is(EType::OrderExpired) || Is(EType::VisitorLeft) || Is(EType::SaleCompleted) || Is(EType::WalkedAway))
 			{
 				Facts.TextsExpired += Is(EType::OrderExpired) ? 1 : 0;
-				Facts.GaveUp += Is(EType::VisitorLeft) && LastSentAway != OrderId ? 1 : 0;
+				if (Is(EType::VisitorLeft))
+				{
+					(Orders[OrderId].bSawYou ? Facts.SentAway : Facts.GaveUp) += 1;
+				}
 				Facts.Lost += Is(EType::WalkedAway) ? 1 : 0;
 				Orders.erase(OrderId);
 			}

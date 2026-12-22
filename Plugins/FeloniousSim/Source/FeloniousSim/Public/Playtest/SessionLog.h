@@ -64,6 +64,7 @@ namespace SessionSim
 		inline constexpr const char* OrderAnswered = "Order.Answered";
 		inline constexpr const char* BagOffered = "Sale.Bag.Offered";
 		inline constexpr const char* HaggleAnswered = "Sale.Haggle.Answered";
+		inline constexpr const char* DoorAnswered = "Visitor.Answered";
 		inline constexpr const char* SentAway = "Visitor.SentAway";
 		inline constexpr const char* SleepStarted = "Time.Sleep.Started";
 		inline constexpr const char* Woke = "Time.Sleep.Ended";
@@ -156,6 +157,8 @@ namespace SessionSim
 	FLine OrderAnswered(int OrderId, bool bAccept);
 	FLine BagOffered(int OrderId, int BagNumber);
 	FLine HaggleAnswered(int OrderId, bool bHold);
+	// The door opened to a knock, for the first time for this order.
+	FLine DoorAnswered(int OrderId);
 	FLine SentAway(int OrderId);
 	FLine SleepStarted();
 	FLine Woke();

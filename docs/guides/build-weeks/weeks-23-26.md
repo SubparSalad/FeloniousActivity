@@ -34,7 +34,7 @@ Every one of these is a number in a CSV in `Data/`. Change one at a time, check,
 | Weighing is fiddly | `HandfulGrams`, `PinchGrams`, `CrumbGrams` | `Crafting/DT_CraftRules.csv` |
 | The trim is too hard or too easy | `Trim_Hand_1`'s `PerfectBand` and `Window` | `Crafting/DT_RecipeSteps.csv` |
 | The plant needs water too often | `SoilDryingPerGameDay`, the pour speed | `Growing/DT_PlantRules.csv`, `Growing/DT_Equipment.csv` |
-| Days drag with nothing to do | `OrderTextFirstHour`, `VisitFirstHour`, or the day length | `Core/DT_GameRules.csv` |
+| Days drag with nothing to do | `OrderTextFirstHour`, `VisitFirstHour`, or the day length. If it's the wait for the very first text, `FirstTextBeforeHour` | `Core/DT_GameRules.csv` |
 
 ### Do it
 

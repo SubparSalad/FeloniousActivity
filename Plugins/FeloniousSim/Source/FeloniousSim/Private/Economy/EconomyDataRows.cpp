@@ -107,6 +107,7 @@ namespace EconomyRows
 		OutRules.PlayerMaxPricePerGram = ToCents(Rules.PlayerMaxPricePerGramUSD);
 		OutRules.EvictionDaysLate = Rules.EvictionDaysLate;
 		OutRules.OrderTextFirstHour = Rules.OrderTextFirstHour;
+		OutRules.FirstTextBeforeHour = Rules.FirstTextBeforeHour;
 		OutRules.VisitFirstHour = Rules.VisitFirstHour;
 		OutRules.DoorWaitMinutes = Rules.DoorWaitMinutes;
 

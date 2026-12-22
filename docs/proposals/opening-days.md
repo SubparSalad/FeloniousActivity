@@ -182,6 +182,8 @@ The sleep hint isn't in the commit, because the first-ten-minutes design already
 
 **The balance sweep, since.** The [balance sweep](../balance/week-one.md) used to judge the first sale against the old 30 to 45 minute target. It now judges the new one: the first sale on day 1, and the first sale from your own harvest within 45 real minutes (`Tools/balance/targets.csv`). Its report was rerun with the stash jar in, and finds no disagreements between the systems.
 
+**The first text, since.** In the measured runs Lenny's first text came late in the morning of day 1 in one run and close to 6 p.m. in others, so the phone could stay silent for almost seven real minutes. Playing it on a phone made that plain. A regular's very first text now comes before noon (`FirstTextBeforeHour` 12 in the `VersionOne` row): 1.9 to 3.0 real minutes in over 100 runs, and 2.5 typically. The dice fall the same, so a knock only moves where the first text used to come after 5 p.m. and left it fewer hours to pick from: Lenny's in 10 of those runs, usually by an hour either way. The typical first sale, the rent and the money on this page come out the same. The quiet minutes in days 1 to 4 drop by about two, to 31.5 for the careful player who stays up and 2.6 for the one who sleeps when idle.
+
 **To check it:** run `bash Tools/test-sim.sh`. The week test's *as the tables are* row now shows the first sale on day 1. Every other row is the tables, with the stash jar and `StartWater` 0.4, plus the change it names. The *before* row puts both back and matches the first row of the printout below. There's nothing to try in the editor yet, because the stash jar, the scale and the mattress are features 8, 9 and 16, which aren't built.
 
 ## Decisions
