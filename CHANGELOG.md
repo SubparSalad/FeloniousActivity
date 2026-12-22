@@ -125,6 +125,8 @@ Changes collect under **Unreleased** until a build is made. Then that heading be
 
 ### Fixed
 
+- A save with a damaged spot in it says what really happened. If the list of changes since your last sleep is damaged partway, the log used to say only the last change was lost, even when it was a hundred. Now it counts them and keeps a copy of the damaged file to send with a bug report. One bad bit in the version number no longer reads as "made by a newer version of the game": the backup is loaded instead. And if the game stopped while saving and the power goes again at the next start, the newest copy survives that too.
+- A knock at exactly 10 p.m. counts as a night visit, for demo version 2, not in the game yet. The order the clock runs things in on the hour is written down now, with a test: heat first, then the customers.
 - A plant's buds no longer swell by half the hour pollen reaches them, for demo version 4, not in the game yet. They keep their size and fill out more slowly from then on, and gray mold no longer takes them for fuller buds than they are.
 - Opening a jar over and over no longer dries the buds on the spot, for demo version 4, not in the game yet. Fifteen openings in a row used to turn buds fresh off the plant into buds ready to sell, with no drying at all. Now a jar never dries them faster than the line does. It still saves a batch that went in a little too damp.
 - Buds still wet from the harvest can't be bagged any more, for demo version 4, not in the game yet. Fresh off the plant they weigh four times what they do dry, so skipping the drying line was the best deal in the game: one Rent Party harvest sold wet made $560 with half of it still left over, against $286 dried. Versions one to three play exactly as before.

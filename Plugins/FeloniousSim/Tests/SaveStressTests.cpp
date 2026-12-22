@@ -390,12 +390,7 @@ namespace
 			}
 			else
 			{
-				const std::size_t At = Random.Below(Bytes.size());
-				if (At == 4 || At == 5)
-				{
-					return; // the format version: a file that says it is from a newer game is refused on purpose
-				}
-				Bytes[At] ^= static_cast<std::uint8_t>(1 + Random.Below(255));
+				Bytes[Random.Below(Bytes.size())] ^= static_cast<std::uint8_t>(1 + Random.Below(255));
 			}
 			DamagedFile = File->first;
 			bDamaged = true;

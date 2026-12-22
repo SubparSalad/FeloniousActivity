@@ -13,6 +13,8 @@
 //   Run.fasave.backup   The snapshot before the current one, in case it is damaged.
 //   Run.fasave.next     A new snapshot while it is being written.
 //   Run.faowner         Which copy of the game has the save open (see below).
+//   Run.fajournal.damaged  Only after a journal was found damaged partway: a copy of it, for a
+//                       bug report. The game never reads it.
 //
 // Every record and snapshot carries a checksum, so a half-written record (the
 // power went out mid-write) is noticed and dropped on loading, and everything
@@ -126,6 +128,7 @@ namespace SaveSim
 		std::uint64_t SnapshotSequence = 0;
 		std::uint64_t LastSequence = 0;
 		int JournalRecordsApplied = 0;
+		int JournalRecordsDropped = 0; // changes in the journal that couldn't be used, counting one that was cut off
 		std::size_t JournalBytesDropped = 0;
 	};
 
@@ -189,9 +192,11 @@ namespace SaveSim
 		std::string BackupName() const { return Slot + ".fasave.backup"; }
 		std::string JournalName() const { return Slot + ".fajournal"; }
 		std::string OwnerName() const { return Slot + ".faowner"; }
+		std::string DamagedJournalName() const { return Slot + ".fajournal.damaged"; }
 
 	private:
 		bool AppendRecord(const FBytes& Record);
+		bool SwapInNext();
 		void TakeOwnership();
 		bool StillOwnsSave();
 
@@ -203,6 +208,7 @@ namespace SaveSim
 		std::size_t CompactAtJournalBytes = 1024 * 1024;
 		bool bCanWrite = false;
 		bool bSnapshotOnDiskIsGood = false; // the current snapshot file is worth keeping as the backup
+		bool bNextIsNewest = false;         // the .next file is whole, and newer than the current snapshot
 		bool bNeedsCompact = false;         // the journal may end in a broken record: snapshot before appending
 		std::uint64_t OwnerNumber = 0;      // this store's own number in the owner file
 		bool bOwnsSave = false;             // this store has written its number to the owner file

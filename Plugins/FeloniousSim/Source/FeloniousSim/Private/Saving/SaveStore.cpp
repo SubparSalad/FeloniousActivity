@@ -7,6 +7,10 @@
 //   format version   2 bytes (FileFormatVersion)
 //   kind             2 bytes (1 snapshot, 2 journal)
 //
+// A promise every later layout has to keep: these 8 bytes stay as they are, and a snapshot
+// ends in the CRC-32 of every byte before it. That is how an older game tells a save from a
+// newer one apart from a damaged one.
+//
 // Snapshot, after the header:
 //   last sequence    8 bytes: the number of the newest journal record it includes
 //   section count    4 bytes
@@ -75,6 +79,17 @@ namespace SaveSim
 			Bytes::PutBytes(Out, Magic, sizeof(Magic));
 			Bytes::PutU16(Out, FileFormatVersion);
 			Bytes::PutU16(Out, Kind);
+		}
+
+		// Whether the file ends in the checksum of everything before it, as every snapshot does.
+		bool EndsInItsChecksum(const FBytes& Data)
+		{
+			if (Data.size() < HeaderSize + 4)
+			{
+				return false;
+			}
+			const std::size_t BodyEnd = Data.size() - 4;
+			return Crc32(Data.data(), BodyEnd) == Bytes::FCursor(Data.data() + BodyEnd, 4).U32();
 		}
 
 		// Reads a file header. Returns Ok, Damaged (not our file, or the wrong kind) or Newer.
@@ -195,6 +210,42 @@ namespace SaveSim
 			return true;
 		}
 
+		// How many changes are lost with the rest of a journal, from the record at Cursor that can't be
+		// read. LastRead is the number of the one before it (0 if there is none), and Sequence the newest
+		// change the save has. Whole records may follow the damaged one. They can't be used, because they
+		// build on what is missing, but their numbers say how much that is.
+		std::uint64_t CountLostChanges(Bytes::FCursor Cursor, std::uint64_t LastRead, std::uint64_t Sequence)
+		{
+			if (Cursor.Remaining() == 0)
+			{
+				return 0;
+			}
+			// The smallest record there is: its size, its checksum, its number and how many changes it holds.
+			constexpr std::size_t SmallestRecord = RecordPrefixSize + 10;
+			const std::uint64_t MostHere = Cursor.Remaining() / SmallestRecord + 1;
+			std::uint64_t Newest = LastRead > 0 ? LastRead : Sequence;
+			while (Cursor.Remaining() > 0)
+			{
+				// Look at the number first: working out a checksum at every byte would be slow.
+				Bytes::FCursor Peek = Cursor;
+				Peek.Skip(RecordPrefixSize);
+				const std::uint64_t Number = Peek.U64();
+				FRecord Record;
+				if (Peek.Ok() && Number <= Sequence + MostHere && Number + MostHere >= Sequence && ReadRecord(Cursor, Record))
+				{
+					Newest = Record.Sequence;
+					if (Cursor.Remaining() == 0)
+					{
+						return Newest > Sequence ? Newest - Sequence : 0;
+					}
+					continue;
+				}
+				Cursor.Skip(1);
+			}
+			++Newest; // the journal ends in one that can't be read
+			return Newest > Sequence ? Newest - Sequence : 0;
+		}
+
 		// A number for one store, different from every other store's: in this copy of the
 		// game (the counter), and in any other copy running at the same time (the clock and
 		// where the store sits in memory). Never 0.
@@ -252,23 +303,22 @@ namespace SaveSim
 	{
 		Bytes::FCursor Cursor(Data.data(), Data.size());
 		const EDecode Header = ReadHeader(Cursor, KindSnapshot);
-		if (Header != EDecode::Ok)
+		if (Header == EDecode::Damaged)
 		{
 			return Header;
 		}
-		// Check the whole file before reading any of it.
-		if (Data.size() < HeaderSize + 12 + 4)
+		// Check the whole file before believing any of it, and that goes for the version too: one
+		// damaged bit there looks just like a newer game.
+		if (!EndsInItsChecksum(Data))
 		{
 			return EDecode::Damaged;
 		}
-		const std::size_t BodyEnd = Data.size() - 4;
-		Bytes::FCursor ChecksumCursor(Data.data() + BodyEnd, 4);
-		if (Crc32(Data.data(), BodyEnd) != ChecksumCursor.U32())
+		if (Header == EDecode::Newer)
 		{
-			return EDecode::Damaged;
+			return Header;
 		}
 
-		Bytes::FCursor Body(Data.data() + HeaderSize, BodyEnd - HeaderSize);
+		Bytes::FCursor Body(Data.data() + HeaderSize, Data.size() - 4 - HeaderSize);
 		const std::uint64_t LastSequence = Body.U64();
 		const std::uint32_t Count = Body.U32();
 		FSections Sections;
@@ -376,6 +426,7 @@ namespace SaveSim
 		JournalSize = 0;
 		bCanWrite = false;
 		bSnapshotOnDiskIsGood = false;
+		bNextIsNewest = false;
 		bNeedsCompact = false;
 		bOwnsSave = false;
 		bOpenedElsewhere = false;
@@ -450,7 +501,9 @@ namespace SaveSim
 				Sections = std::move(Read);
 				Sequence = ReadSequence;
 				Report.SnapshotFile = Name;
-				bSnapshotOnDiskIsGood = Name == SnapshotName();
+				// A good main file beside a newer .next one is still worth keeping, as the backup.
+				bSnapshotOnDiskIsGood = Name == SnapshotName() || (bSnapshotOnDiskIsGood && Name == NextName());
+				bNextIsNewest = Name == NextName();
 			}
 		}
 
@@ -508,6 +561,7 @@ namespace SaveSim
 		}
 
 		// 2. The journal: every change since the snapshot, in order.
+		bool bKeepJournalCopy = false; // it is damaged, and more than the last change is lost
 		if (bHasJournal)
 		{
 			Bytes::FCursor Cursor(Journal.data(), Journal.size());
@@ -520,23 +574,38 @@ namespace SaveSim
 				Report.JournalBytesDropped = Journal.size();
 				if (Journal.size() >= HeaderSize)
 				{
-					Report.Notes.push_back("The journal is damaged; the save was loaded from the snapshot alone.");
+					const Bytes::FCursor Records(Journal.data() + HeaderSize, Journal.size() - HeaderSize);
+					Report.JournalRecordsDropped = static_cast<int>(CountLostChanges(Records, 0, Sequence));
+					Sequence += static_cast<std::uint64_t>(Report.JournalRecordsDropped); // as with the records left out below
+					bKeepJournalCopy = Report.JournalRecordsDropped > 0;
+					Report.Notes.push_back("The journal is damaged; the save was loaded from the snapshot alone" + (bKeepJournalCopy
+						? ", and the changes since then (" + std::to_string(Report.JournalRecordsDropped) + ") are lost." : std::string(".")));
 				}
 			}
 			else
 			{
 				FRecord Record;
-				std::uint64_t LeftOut = 0; // the newest record left out because changes before it are missing
+				std::uint64_t LeftOut = 0; // the newest record left out because it is damaged, or because changes before it are missing
 				while (Cursor.Remaining() > 0)
 				{
 					if (!ReadRecord(Cursor, Record))
 					{
+						const std::string Size = " (" + std::to_string(Cursor.Remaining()) + " bytes)";
+						const std::uint64_t Lost = CountLostChanges(Cursor, Record.Sequence, std::max(Sequence, LeftOut));
 						Report.JournalBytesDropped = Cursor.Remaining();
-						if (LeftOut == 0) // or what came before it was left out as well, and the note for that is there
+						Report.JournalRecordsDropped += static_cast<int>(Lost);
+						bKeepJournalCopy = Lost > 1;
+						// If changes were left out, the note for that is there already.
+						if (LeftOut == 0 && Lost > 1)
 						{
-							Report.Notes.push_back("The last change in the journal was cut off (" + std::to_string(Cursor.Remaining())
-								+ " bytes) and was dropped; everything before it was kept.");
+							Report.Notes.push_back("The journal is damaged partway, so the last " + std::to_string(Lost) + " changes" + Size
+								+ " are lost; everything before them was kept.");
 						}
+						else if (LeftOut == 0 && Lost == 1)
+						{
+							Report.Notes.push_back("The last change in the journal was cut off" + Size + " and was dropped; everything before it was kept.");
+						}
+						LeftOut = std::max(Sequence, LeftOut) + Lost;
 						break;
 					}
 					if (Record.Sequence <= Sequence)
@@ -553,6 +622,7 @@ namespace SaveSim
 							Report.Notes.push_back("The newest changes couldn't be used because the main save file is damaged; the save was loaded from the backup.");
 						}
 						LeftOut = std::max(LeftOut, Record.Sequence);
+						++Report.JournalRecordsDropped;
 						continue;
 					}
 					Sequence = Record.Sequence;
@@ -587,6 +657,11 @@ namespace SaveSim
 		// cut-off record, so new changes are never written after a broken one.
 		// First this copy takes the save, so any other copy that has it open stops writing.
 		TakeOwnership();
+		// Tidying up empties the journal, so a damaged one is copied first, for a bug report.
+		if (bKeepJournalCopy && Storage.Write(DamagedJournalName(), Journal))
+		{
+			Report.Notes.back() += " A copy of the damaged journal was kept as " + DamagedJournalName() + ".";
+		}
 		bCanWrite = true;
 		bNeedsCompact = true;
 		Report.bCanWrite = Compact();
@@ -695,24 +770,26 @@ namespace SaveSim
 		}
 		bNeedsCompact = true;
 
+		// A tidy-up that stopped halfway can leave the newest snapshot in the .next file. It gets
+		// its place first, so it is never the file being written over. If it still can't be moved
+		// (another program holds the main file), writing over it is the only way left to save.
+		if (bNextIsNewest)
+		{
+			SwapInNext();
+		}
+
 		// Write the new snapshot beside the old one, then swap it in. At every step one
 		// good snapshot exists, and the journal still holds every change it lacks.
+		bNextIsNewest = false;
 		if (!Storage.Write(NextName(), EncodeSnapshot(Sections, Sequence)))
 		{
 			return false;
 		}
-		if (bSnapshotOnDiskIsGood && Storage.Exists(SnapshotName()))
-		{
-			if (!Storage.Rename(SnapshotName(), BackupName()))
-			{
-				return false;
-			}
-		}
-		if (!Storage.Rename(NextName(), SnapshotName()))
+		bNextIsNewest = true;
+		if (!SwapInNext())
 		{
 			return false;
 		}
-		bSnapshotOnDiskIsGood = true;
 
 		const FBytes Header = EncodeJournalHeader();
 		if (!Storage.Write(JournalName(), Header))
@@ -721,6 +798,22 @@ namespace SaveSim
 		}
 		JournalSize = Header.size();
 		bNeedsCompact = false;
+		return true;
+	}
+
+	// Makes the .next file the main one, and the main one the backup.
+	bool FSaveStore::SwapInNext()
+	{
+		if (bSnapshotOnDiskIsGood && Storage.Exists(SnapshotName()) && !Storage.Rename(SnapshotName(), BackupName()))
+		{
+			return false;
+		}
+		if (!Storage.Rename(NextName(), SnapshotName()))
+		{
+			return false;
+		}
+		bSnapshotOnDiskIsGood = true;
+		bNextIsNewest = false;
 		return true;
 	}
 
@@ -740,10 +833,15 @@ namespace SaveSim
 		{
 			bAllGone = bAllGone && Storage.Remove(Name);
 		}
+		if (bAllGone)
+		{
+			Storage.Remove(DamagedJournalName()); // not part of the save, so it doesn't matter if it stays
+		}
 		Sections.clear();
 		Sequence = 0;
 		JournalSize = 0;
 		bSnapshotOnDiskIsGood = false;
+		bNextIsNewest = false;
 		bNeedsCompact = true;
 		bCanWrite = bAllGone;
 		if (bCanWrite)

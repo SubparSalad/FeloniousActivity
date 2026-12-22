@@ -270,6 +270,7 @@ namespace
 					CashOut += Event.Amount;
 					break;
 				case EType::VisitorArrived:
+					Expect(Heat.Minute == Event.Minute / EconomySim::MinutesPerHour * EconomySim::MinutesPerHour, "a knock counts in its own hour");
 					HeatSim::RecordVisitor(Heat, Tables.Heat, Event.bFirstVisit);
 					break;
 				default:
@@ -333,10 +334,10 @@ namespace
 			return true;
 		}
 
-		// One in-game hour of everything that runs by itself.
-		void RunHour()
+		// One in-game hour of everything that runs by itself, ending at this minute.
+		void RunHour(FMinute Minute)
 		{
-			const int Hour = static_cast<int>(Economy.Minute / EconomySim::MinutesPerHour % 24);
+			const int Hour = static_cast<int>(Minute / EconomySim::MinutesPerHour % 24);
 			bool bLampOn = Hour >= 6 && Hour < (Pots[0].bPlanted && Pots[0].Plant.Stage >= PlantSim::EStage::Vegetative ? 18 : 24);
 			if (Has("Timer_Outlet"))
 			{
@@ -359,7 +360,7 @@ namespace
 			Running.bDoorOpen = bDoorOpen;
 			Running.Airflow = ShareOf("Fan_Clip");
 			Running.CoolingWatts = 150.f * ShareOf("Exhaust_FilterKit");
-			float Smell = GrowPlants(Running);
+			float Smell = GrowPlants(Running, Minute);
 			for (FTray& Tray : Trays)
 			{
 				const float DryBefore = Tray.Batch.DryGrams;
@@ -387,12 +388,11 @@ namespace
 			{
 				HeatSim::ResolveKnock(Heat, Tables.Heat, Dice.OneIn(2), false);
 			}
-			Expect(Heat.Minute == Economy.Minute / EconomySim::MinutesPerHour * EconomySim::MinutesPerHour, "the heat's clock and the jar's agree");
 			Remember(Report.Heat);
 		}
 
 		// The closet's hour. Returns how much the plants smell.
-		float GrowPlants(const PlantSim::FRoomGear& Running)
+		float GrowPlants(const PlantSim::FRoomGear& Running, FMinute Minute)
 		{
 			for (int Index = 0; Index < PotCount; ++Index)
 			{
@@ -437,7 +437,7 @@ namespace
 			{
 				FPot& Pot = *Growing[Index];
 				const PlantSim::FPlant& Plant = Pot.Plant;
-				SkillSim::PracticePlantHour(Skills, Tables.Skills, Before[Index].Plant, Plant, InRoom[Index].Events, Tables.PlantRules, Economy.Minute,
+				SkillSim::PracticePlantHour(Skills, Tables.Skills, Before[Index].Plant, Plant, InRoom[Index].Events, Tables.PlantRules, Minute,
 					Practices, Before[Index].Troubles, Pot.Troubles);
 				Expect(Plant.Water >= 0.f && Plant.Water <= 1.0001f && Plant.Health >= 0.f && Plant.Health <= 1.f && Plant.Stress >= 0.f
 					&& Plant.Stress <= 1.f && Plant.Feed >= 0.f && Plant.BudGrams >= 0.f, "a plant's numbers are ones a plant can have");
@@ -452,6 +452,13 @@ namespace
 			return Smell;
 		}
 
+		void Sell(FMinute Until)
+		{
+			EconomySim::AdvanceTo(Economy, Tables.Selling, Until, Events);
+			CashSim::OpenToPay(JarBricks, Economy.Cash);
+			HearEvents();
+		}
+
 		void PassTime()
 		{
 			constexpr FMinute Waits[] = { 1, 5, 10, 10, 20, 30, 60, 120 };
@@ -460,13 +467,14 @@ namespace
 			{
 				const FMinute NextHour = (Economy.Minute / EconomySim::MinutesPerHour + 1) * EconomySim::MinutesPerHour;
 				const FMinute Next = std::min(Until, NextHour);
-				EconomySim::AdvanceTo(Economy, Tables.Selling, Next, Events);
-				CashSim::OpenToPay(JarBricks, Economy.Cash);
-				HearEvents();
+				// The clock's promise (Saving.md): on the hour, heat and the plants go before the customers.
 				if (Next == NextHour)
 				{
-					RunHour();
+					Sell(Next - 1);
+					RunHour(Next);
 				}
+				Sell(Next);
+				Expect(Heat.Minute == Economy.Minute / EconomySim::MinutesPerHour * EconomySim::MinutesPerHour, "the heat's clock and the jar's agree");
 			}
 			SkillSim::AdvanceTo(Skills, Tables.Skills, Economy.Minute);
 		}
