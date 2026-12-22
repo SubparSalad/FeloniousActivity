@@ -315,6 +315,8 @@ Eight shots at 1920x1080, taken in the game with the HUD on, in this order. The 
 
 Five are free of product, so you can mark them all as suitable for all ages, one more than Steam asks for. No concept art, renders, captions or logos on any of them.
 
+**For the early page, eight isn't enough.** Shots 3 and 7 don't exist until stages 2 and 3, and that leaves only three free of product where Steam asks for four. Two spares fix it, both from demo version 2: Nadia at the chain and the landlord's text. Where to stand for each shot, the order for both pages, and the sizes of every other file are in [Screenshots and clips](screenshots.md#the-stores-screenshots).
+
 ## Trailer beats
 
 The full script, shot list and storyboard are on their own page: [Trailer script and shot list](trailer.md). The store page uses two of its three cuts:

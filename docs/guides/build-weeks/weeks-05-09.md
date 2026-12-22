@@ -58,13 +58,14 @@ When the plant can't start, it says why in red at the top left of the screen and
 
 This runs on every PC, the server included, whenever the plant changes.
 
-1. **One function draws the plant.** In **My Blueprint**, add a function `DrawPlant` with one input, `Look`, of type **Plant Look**. Steps 3 to 6 go inside it, after a **Break Plant Look** on the input.
+1. **One function draws the plant.** In **My Blueprint**, add a function `DrawPlant` with one input, `Look`, of type **Plant Look**. Steps 3 to 7 go inside it, after a **Break Plant Look** on the input.
 2. **Call it twice:** from **Event BeginPlay**, call `DrawPlant` with Plant Growth's **Get Look**, before anything else. Then, in the Event Graph, select **Plant Growth** in the Components panel, scroll its Details to **Events**, click **+** next to **On Look Changed**, and call `DrawPlant` from it too. The second one keeps it up to date. The first one matters for a player who joins: **On Look Changed** only fires on their PC when the look *changes* from what it was, so an empty pot that never changes would never be drawn there.
 3. **Has Plant false:** **Set Visibility** on `PlantMesh` to off, and stop.
-4. **Pick the model:** add **Select** (right-click, search `Select`), and plug **Stage** into its index. It gets one pin per stage. Set: Seed → none, Seedling → `SM_Plant_Seedling`, Vegetative → `SM_Plant_Vegetative`, Flowering → `SM_Plant_Flowering`, Ripe and Overripe → `SM_Plant_Ripe`, Dead → `SM_Plant_Flowering`. **Set Static Mesh** on `PlantMesh` with the result, and **Set Visibility** on unless it's the Seed stage.
-5. **Size it:** from the chosen mesh, **Get Bounds** gives a **Box Extent**. The mesh's height is its **Z** × 2. **Divide** **Height Cm** by that, and **Set Relative Scale 3D** on `PlantMesh` with the result on X, Y and Z. Reading the height from the mesh means no typed numbers, and the plant on screen is always as tall as the simulation says, so swapping to the next model never makes it jump.
-6. **The readout:** **Set Text** on `DebugText` to the stage, the height and the water, joined with **Append**: `Stage`, `  `, **Height Cm** rounded, ` cm  water `, **Water Level**.
-7. Compile and save.
+4. **Pick the model:** add **Select** (right-click, search `Select`), and plug **Stage** into its index. It gets one pin per stage. Set: Seed → none, Seedling → `SM_Plant_Seedling`, Vegetative → `SM_Plant_Vegetative`, Flowering → `SM_Plant_Flowering`, Ripe and Overripe → `SM_Plant_Ripe`, Dead → `SM_Plant_Flowering`. **Set Static Mesh** on `PlantMesh` with the result.
+5. **A seed has nothing to show yet.** Drag from **Stage** again and add **Not Equal (Enum)**, with its other side set to **Seed**. After Set Static Mesh, add **Set Visibility** on `PlantMesh` and plug the answer into **New Visibility**. After that, a **Branch** with the same answer in **Condition**.
+6. **Size it,** from the Branch's **True** pin only. A seed has no model to measure, and measuring nothing writes red errors in the log (*Accessed None* and *Divide by zero*) until it sprouts. Drag from the Select's **Return Value**, the chosen mesh, and add **Get Bounds**. Right-click its blue **Return Value** and choose **Split Struct Pin** to see the **Box Extent** inside. The mesh's height is its **Z** × 2. **Divide** **Height Cm** by that, and **Set Relative Scale 3D** on `PlantMesh` with the result on X, Y and Z. Reading the height from the mesh means no typed numbers, and the plant on screen is always as tall as the simulation says, so swapping to the next model never makes it jump.
+7. **The readout,** for a seed too: connect both the end of step 6 and the Branch's **False** pin to it. A white arrow going in can take more than one wire. **Set Text** on `DebugText` to the stage, the height and the water, joined with **Append**: `Stage`, `  `, **Height Cm** rounded, ` cm  water `, **Water Level**.
+8. Compile and save.
 
 ### Part 4: Quick test with the plant's own clock
 
@@ -130,7 +131,7 @@ The starter kit has a bag of potting mix and seeds, as many as `StarterSeedCount
 | Red text about a *data table column* | The CSV and the table differ. Run `python3 Tools/check-data.py`, fix, **Reimport** |
 | Nothing ever appears in the pot | Is the light set (part 4, step 2)? Does **Has Plant** come through true? Put a **Print String** at the start of `DrawPlant` |
 | The plant grows in the server window only | `BP_Plant` doesn't have **Replicates** ticked |
-| It grows, but huge or tiny | Check the divide in part 3, step 5: Height Cm ÷ (Box Extent Z × 2) |
+| It grows, but huge or tiny | Check the divide in part 3, step 6: Height Cm ÷ (Box Extent Z × 2) |
 | It never grows on the game's clock | The **Bind Event** must be after the Authority pin, and the Cast must succeed. Put a Print String on `HourPassed` |
 | It dies on the morning of day 4 on the game's clock, or after half a minute on its own, and it's still small | It ran dry. Press **5** each time **water** on the readout drops under 0.2 |
 
@@ -173,11 +174,11 @@ The three looks of a leaf (color, burn, droop) are visual choices, so they belon
 ### Part 2: Turn the knobs from BP_Plant
 
 1. In `BP_Plant`, add a variable `LeafMaterial`, type **Material Instance Dynamic**.
-2. In `DrawPlant`, right after **Set Static Mesh**, give the leaves that material:
-   1. Drag `PlantMesh` in → **Get Material Index**, with **Material Slot Name** `Graybox_Leaf`. It answers with the slot's number. The number is -1 while there's no model (the Seed stage), so add a **Branch** on **0 or more** and do the rest from **True**.
-   2. A second **Branch**: is `LeafMaterial` already set (**Is Valid**)? If it isn't, **Create Dynamic Material Instance** on `PlantMesh`, with that number in **Element Index**, and store the answer in `LeafMaterial`. Don't leave **Element Index** at 0: that's the stem, which has none of your knobs, and nothing would ever change.
+2. In `DrawPlant`, find the **Branch** from [weeks 5 and 6](#part-3-draw-the-plant-from-its-look) that asks if it's past the Seed stage. Right after its **True** pin, before the sizing, give the leaves that material:
+   1. Drag `PlantMesh` in → **Get Material Index**, with **Material Slot Name** `Graybox_Leaf`. It answers with the slot's number. Every plant model has that slot, and a seed, which has no model, never gets here.
+   2. A **Branch**: is `LeafMaterial` already set (**Is Valid**)? If it isn't, **Create Dynamic Material Instance** on `PlantMesh`, with that number in **Element Index**, and store the answer in `LeafMaterial`. Don't leave **Element Index** at 0: that's the stem, which has none of your knobs, and nothing would ever change.
    3. Both ways: **Set Material by Name** on `PlantMesh`, with slot `Graybox_Leaf` and `LeafMaterial`. This has to run after every **Set Static Mesh**, because swapping the model puts its own material back.
-3. Still on **True**, **Set Scalar Parameter Value** on `LeafMaterial` three times: `Yellowing`, `TipBurn` and `Droop`, from **Break Plant Look**.
+3. After that, **Set Scalar Parameter Value** on `LeafMaterial` three times: `Yellowing`, `TipBurn` and `Droop`, from **Break Plant Look**. Then connect the last one to the sizing, so it still runs.
 4. Compile and save.
 
 ### Part 3: Test keys for healthy, tired and sick
@@ -254,7 +255,7 @@ How fast the can pours is a tuning number, so it lives in data.
 
 1. Make `M_Soil` in `Growing/`: Vector Parameters `DryColor` (pale brown: R 0.27, G 0.195, B 0.13) and `WetColor` (nearly black: R 0.035, G 0.02, B 0.012), which [stay apart under the lamp](../../visual-style.md#the-soil), a Scalar Parameter `Wetness`, a **Lerp** into **Base Color**. Lerp **Roughness** from 0.9 to 0.5 with the same Wetness, so wet soil shines a little. Make `MI_Soil` from it.
 2. Open `SM_Pot_Fabric11L` and set its `Graybox_Soil` slot to `MI_Soil`.
-3. In `BP_Plant`'s `DrawPlant`, right after the **Set Static Mesh** on `Pot` from weeks 5 and 6, do what week 7 did for the leaves. Only when **bHasSoil** is true, because the empty pot has no soil to color:
+3. In `BP_Plant`'s `DrawPlant`, right after the **Set Static Mesh** on `Pot` from weeks 5 and 6, do what week 7 did for the leaves. Do it from the **True** pin of a **Branch** on **bHasSoil**, because the empty pot has no soil to color. Connect both the last step below and the **False** pin to what came next before, so the plant is still drawn:
    1. On `Pot`, **Get Material Index** with **Material Slot Name** `Graybox_Soil`.
    2. If the variable `SoilMaterial` (**Material Instance Dynamic**) isn't set yet: **Create Dynamic Material Instance** on `Pot` with that number in **Element Index**, and store the answer there. At 0 it would copy the pot's fabric, and the soil would never darken.
    3. **Set Material by Name** on `Pot`, with slot `Graybox_Soil` and `SoilMaterial`.
@@ -323,7 +324,7 @@ The plant model needs one number from the lamp: **the height from the soil to th
    - Light: **Get Data Table Row** `DT_Equipment`, `Lamp_GC75` → **Break Equipment Row** → **Make Grow Lamp Light**, as in week 5.
    - `Plant` → **Plant Growth** → **Set Lamp** with the light, the height and **Lamp On** ticked. Version one's lamp stays on day and night; a timer comes with version 4.
 5. **Add BPI_Usable.** **On Used:** `AdjustUp` (the mouse wheel rolled forward, from week 3) raises one notch and `AdjustDown` lowers one, kept between 0 and the top notch with a **Clamp (Integer)**. The server steps it one notch per call, so a player's PC never says what height to use. **Get Use Prompt:** **Verb** `Raise or lower`, **Action** `Adjust`; at the top or bottom notch, add the reason (`As high as it goes`).
-6. **Event BeginPlay → Switch Has Authority → Authority:** set **Notch** to the starting notch from the data, about 80 cm above the soil, so the plant gets a lamp height from the start. That height grows a plant you can sell even if nobody touches the lamp ([why](../../first-ten-minutes.md#measured-what-first-timer-habits-do-to-the-first-harvest)). Because setting a RepNotify variable in Blueprints runs its OnRep on the server too, the plant hears about it straight away.
+6. **Event BeginPlay → Switch Has Authority → Authority:** set **Notch** to the starting notch from the data, about 80 cm above the soil, so the plant gets a lamp height from the start. That height grows a plant you can sell even if nobody touches the lamp ([why](../../first-ten-minutes.md#measured-what-first-timer-habits-do-to-the-first-harvest)). Because setting a RepNotify variable in Blueprints runs its OnRep on the server too, the plant hears about it straight away. From the same Switch's **Remote** pin, call `OnRep_Notch` yourself (drag it in from **My Blueprint → Functions**). On a joining player's PC it only runs by itself when the notch isn't 0, so without this a lamp at its lowest notch would hang at the wrong height there.
 7. **The lamp's glow:** give the lamp's `Graybox_Emitter` slot a glowing material, as in [Lamp glow](../../level/room-effects.md#lamp-glow).
 8. In `BP_Plant`, delete the BeginPlay **Set Lamp** from week 5. The lamp tells the plant now.
 9. **Place it:** drag `BP_GrowLamp` into the closet and type Location 265, 175, 260, the `LampHanger` row of the [studio layout](../../level/studio-layout.md#placement-table). That puts `Hook` on the ceiling above the pot. If you placed `GrowLamp` and `LampHanger` by hand, delete both. In the new lamp's Details, set **Plant** to the `BP_Plant` in the level.

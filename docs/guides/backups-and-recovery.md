@@ -21,13 +21,14 @@ How to keep copies of the project and of your game's save, and how to get everyt
 | Your game's save | In the project's `Saved` folder, which Git leaves out on purpose |
 | Work you haven't committed and synced | Only on your PC |
 | Notes and logs from playtests | `~/Dev/Playtests`. They're about real people, so they stay off GitHub |
+| Screenshots of the game as it grows, and your marketing notes | `~/Dev/Marketing`. [Pictures pile up fast](../marketing/screenshots.md#taking-a-picture-click-by-click), and the gray ones can't be taken again |
 | Builds you gave to people, and their `Symbols` | `~/Dev/Builds` |
 
 **A system snapshot isn't one of the copies.** On CachyOS, Snapper is set up to save [only the system, not your home folder](https://wiki.cachyos.org/configuration/btrfs_snapshots/), and the project is in your home folder. The snapshot is also on the same drive, so it dies with it. Snapshots are for undoing a bad system update, and rolling one back leaves your project as it is.
 
 ## Get ready once
 
-**You need** an external drive or a USB stick with some free space. Today a backup takes well under 1 GB. It grows with the project. If you don't have one, you don't have to buy anything: make the `Felonious-backups` folder in your home folder instead, follow the same steps there, and upload the finished file to your own Google Drive or Dropbox, not shared with anyone. In step 5 of the backup, leave out the last word, `Playtests`: those are notes about real people, and they don't belong on somebody else's servers.
+**You need** an external drive or a USB stick with some free space. Today a backup takes well under 1 GB. It grows with the project. If you don't have one, you don't have to buy anything: make the `Felonious-backups` folder in your home folder instead, follow the same steps there, and upload the finished file to your own Google Drive or Dropbox, not shared with anyone. In step 5 of the backup, leave out the word `Playtests`: those are notes about real people, and they don't belong on somebody else's servers.
 
 1. Plug the drive in. Open **Dolphin**: press the **Meta** key (the Windows key), type `Dolphin`, press **Enter**.
 2. Click the drive in the list on the left.
@@ -35,10 +36,10 @@ How to keep copies of the project and of your game's save, and how to get everyt
 4. Open the terminal: press **Meta**, type `Konsole`, press **Enter**. Paste this with **Ctrl+Shift+V** and press **Enter**:
 
    ```fish
-   mkdir -p ~/Dev/Saves ~/Dev/Playtests
+   mkdir -p ~/Dev/Saves ~/Dev/Playtests ~/Dev/Marketing/pictures
    ```
 
-   It makes two folders in `Dev`, if they aren't there yet: one for copies of your game's save, one for playtests.
+   It makes three folders in `Dev`, if they aren't there yet: one for copies of your game's save, one for playtests, and one for screenshots and marketing notes.
 5. **Save your GitHub recovery codes.** If you lose your phone and don't have these, you may never get back into your account. On GitHub, click your picture at the top right → **Settings** → **Password and authentication** → next to **Recovery codes**, click **View**, then **Print** or **Download** ([GitHub's page](https://docs.github.com/en/authentication/securing-your-account-with-two-factor-authentication-2fa/configuring-two-factor-authentication-recovery-methods)). They work like passwords: keep them on paper or in a password manager, never in the project. If the page doesn't show them, two-factor sign-in isn't on yet. Turn it on there first.
 
 ## The weekly backup
@@ -59,10 +60,10 @@ About ten minutes, mostly waiting. Pick a fixed day, such as Sunday evening.
 5. **Make the backup.** Paste this into that terminal:
 
    ```fish
-   tar --zstd -cf felonious-(date +%F).tar.zst -C ~/Dev --exclude={Intermediate,DerivedDataCache,Binaries,Saved/Cooked,Saved/StagedBuilds} FeloniousActivity Saves Playtests
+   tar --zstd -cf felonious-(date +%F).tar.zst -C ~/Dev --exclude={Intermediate,DerivedDataCache,Binaries,Saved/Cooked,Saved/StagedBuilds} FeloniousActivity Saves Playtests Marketing
    ```
 
-   It prints nothing and can take a few minutes. It packs the project with its whole history, your saves and your playtests into one file with today's date, such as `felonious-2027-03-14.tar.zst`. What it leaves out are folders Unreal makes again by itself.
+   It prints nothing and can take a few minutes. It packs the project with its whole history, your saves, your playtests and your screenshots into one file with today's date, such as `felonious-2027-03-14.tar.zst`. What it leaves out are folders Unreal makes again by itself.
 6. **Check it.** A backup you haven't checked is a guess. This compares every file in it with the ones on your PC:
 
    ```fish
@@ -172,7 +173,7 @@ This unpacks a backup *beside* your project, so nothing gets overwritten.
 
    If it says *File exists*, you've opened this one before. Delete that `Old-…` folder in Dolphin first, so old and new files don't mix.
 
-3. In Dolphin, `Dev/Old-2027-03-14` now holds `FeloniousActivity`, `Saves` and `Playtests` as they were that day.
+3. In Dolphin, `Dev/Old-2027-03-14` now holds `FeloniousActivity`, `Saves`, `Playtests` and `Marketing` as they were that day.
 4. **Your save:** in there, open `FeloniousActivity/Saved/SaveGames`, copy the `Felonious` folder, and [put it back](#put-it-back).
 5. **Work you hadn't synced:** ask Claude:
 
@@ -212,7 +213,7 @@ A power cut can leave Git's own files half-written. Your levels and code are usu
    ```
 
    The first start is slow, because Unreal prepares everything again.
-3. For your save, playtests and unsynced work: [Open a backup](#open-a-backup). Copy `Saves` and `Playtests` from the unpacked folder into `Dev`.
+3. For your save, playtests and unsynced work: [Open a backup](#open-a-backup). Copy `Saves`, `Playtests` and `Marketing` from the unpacked folder into `Dev`.
 
 ### GitHub is gone
 

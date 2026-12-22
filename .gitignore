@@ -97,7 +97,22 @@ $RECYCLE.BIN/
 __pycache__/
 
 # --- Secrets: never commit keys or passwords ---
+# (Tools/check-repo.sh reports the same names if one is committed anyway)
 .env
 .env.*
+*.env
+.envrc
+.netrc
+.git-credentials
+credentials.json
+id_rsa
+id_dsa
+id_ecdsa
+id_ed25519
 *.pem
 *.key
+*.ppk
+*.p12
+*.pfx
+*.jks
+*.keystore
