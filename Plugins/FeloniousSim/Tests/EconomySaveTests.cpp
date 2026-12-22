@@ -55,7 +55,7 @@ namespace
 		return A.Day == B.Day && A.MoneyIn == B.MoneyIn && A.MoneyOut == B.MoneyOut && A.BagsSold == B.BagsSold
 			&& SameBits(A.GramsSold, B.GramsSold) && A.OrdersTexted == B.OrdersTexted && A.CustomersLost == B.CustomersLost
 			&& A.CashAtEnd == B.CashAtEnd && A.Tips == B.Tips && A.CreditGiven == B.CreditGiven && A.CreditRepaid == B.CreditRepaid
-			&& A.CustomersSick == B.CustomersSick;
+			&& A.CustomersSick == B.CustomersSick && A.PreRollsSold == B.PreRollsSold;
 	}
 
 	bool SameOrder(const FOrder& A, const FOrder& B)
@@ -66,7 +66,7 @@ namespace
 			&& SameBits(A.Bag.Safety, B.Bag.Safety)
 			&& A.AskPrice == B.AskPrice && A.OfferPrice == B.OfferPrice && A.MiddlePrice == B.MiddlePrice
 			&& A.bOnCredit == B.bOnCredit && A.KnockMinute == B.KnockMinute && A.bWaitingSent == B.bWaitingSent
-			&& A.bDoorAnswered == B.bDoorAnswered;
+			&& A.bDoorAnswered == B.bDoorAnswered && A.PreRolls == B.PreRolls;
 	}
 
 	// Every field of the economy, compared bit for bit. A field added to FEconomy must be added here too.
@@ -192,8 +192,8 @@ namespace
 		Economy.Minute = 12345;
 		Economy.Cash = 6789;
 		Economy.PricePerGram = 1234;
-		Economy.Today = FDayLedger{ 9, 111, 222, 3, 10.5f, 4, 5, 333, 12, 34, 56, 2 };
-		Economy.Yesterday = FDayLedger{ 8, 444, 555, 6, 21.25f, 7, 8, 666, 78, 90, 21, 3 };
+		Economy.Today = FDayLedger{ 9, 111, 222, 3, 10.5f, 4, 5, 333, 12, 34, 56, 2, 13 };
+		Economy.Yesterday = FDayLedger{ 8, 444, 555, 6, 21.25f, 7, 8, 666, 78, 90, 21, 3, 14 };
 		for (size_t Index = 0; Index < Economy.Customers.size(); ++Index)
 		{
 			FCustomerState& State = Economy.Customers[Index];
@@ -222,6 +222,7 @@ namespace
 			Order.bOnCredit = Status % 2 == 0;
 			Order.bWaitingSent = Status % 3 == 0;
 			Order.bDoorAnswered = Status % 3 == 1;
+			Order.PreRolls = Status % 4;
 			Economy.Orders.push_back(Order);
 		}
 		Economy.NextOrderId = 77;
@@ -469,6 +470,7 @@ SIM_TEST("money side: a number at the very top of its range is refused, before i
 		{ "the price per gram", [](FEconomy& E) { E.PricePerGram = Highest64; } },
 		{ "the day", [](FEconomy& E) { E.Today.Day = Highest32; } },
 		{ "the day's bags sold", [](FEconomy& E) { E.Today.BagsSold = Highest32; } },
+		{ "the day's pre-rolls sold", [](FEconomy& E) { E.Today.PreRollsSold = Highest32; } },
 		{ "the day's grams sold", [](FEconomy& E) { E.Today.GramsSold = 3.4e38f; } },
 		{ "the day's order texts", [](FEconomy& E) { E.Today.OrdersTexted = Highest32; } },
 		{ "the day's lost customers", [](FEconomy& E) { E.Today.CustomersLost = Highest32; } },
@@ -491,6 +493,7 @@ SIM_TEST("money side: a number at the very top of its range is refused, before i
 		{ "an order's bag", [](FEconomy& E) { E.Orders[0].Bag.Grams = 3.4e38f; } },
 		{ "an asking price", [](FEconomy& E) { E.Orders[0].AskPrice = Highest64; } },
 		{ "an offer", [](FEconomy& E) { E.Orders[0].OfferPrice = Highest64; } },
+		{ "the pre-rolls sold on a visit", [](FEconomy& E) { E.Orders[0].PreRolls = Highest32; } },
 		{ "a middle price", [](FEconomy& E) { E.Orders[0].MiddlePrice = Highest64; } },
 		{ "a bill's next day", [](FEconomy& E) { E.Bills[0].NextDueDay = Highest32; } },
 		{ "a bill's days late", [](FEconomy& E) { E.Bills[0].DaysLate = Highest32; } },

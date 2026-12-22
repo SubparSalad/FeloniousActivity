@@ -39,7 +39,7 @@ The other columns are imported and wait for the version that uses them.
 
 ## Crafting/CraftingRows.h
 
-Recipes, their hands-on steps, the things they use and make, the crafting rules, the room things take up in a hiding spot you built, and what banding cash into bricks changes. The design is in the [crafting system design](https://claude.ai/artifact/9wghPWbD3Lj5Phyxz3LZoy). The tested rules that read these rows are in `Plugins/FeloniousSim` (`Crafting/CraftModel.h`, `Crafting/RecipeLearning.h` for who knows what); these structs move into that plugin when the crafting component is built (build weeks 10 to 12).
+Recipes, their hands-on steps, the things they use and make, the crafting rules, the room things take up in a hiding spot you built, what banding cash into bricks changes, and what a pre-roll sells for. The design is in the [crafting system design](https://claude.ai/artifact/9wghPWbD3Lj5Phyxz3LZoy). The tested rules that read these rows are in `Plugins/FeloniousSim` (`Crafting/CraftModel.h`, `Crafting/RecipeLearning.h` for who knows what); these structs move into that plugin when the crafting component is built (build weeks 10 to 12).
 
 Stations and tools are rows of `DT_Equipment`, and hazards are rows of `DT_HeatEvents`, so crafting has no tables of its own for them.
 
@@ -417,6 +417,29 @@ struct FELONIOUSACTIVITY_API FCashRulesRow : public FTableRowBase
 	/** In-game minutes to count one neat brick. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Counting")
 	float CountMinutesPerBrick = 0.2f;
+
+	/** Designer notes. Not shown to players. */
+	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
+	FString Notes;
+};
+
+/** One row of DT_PreRollRules: what a pre-roll sells for and how many a customer takes. What goes into one is the Roll_PreRolls recipe. The tested rules that read both are in Economy/PreRolls.h. */
+USTRUCT(BlueprintType)
+struct FELONIOUSACTIVITY_API FPreRollRulesRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	/** Demo version that adds it, with the lower grades. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
+	int32 Version = 1;
+
+	/** What one sells for, in dollars, whatever the price per gram on the phone. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Selling")
+	float PriceUSD = 5.f;
+
+	/** The most one customer takes in one visit. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Selling")
+	int32 MostPerVisit = 3;
 
 	/** Designer notes. Not shown to players. */
 	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))

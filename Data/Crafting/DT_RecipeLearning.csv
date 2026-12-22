@@ -5,6 +5,7 @@ FloorStash_Board,2,Build_FloorStash,Room,Room.Floorboard.Opened,None,"The board 
 BandCash_Start,3,Band_Cash,Start,None,None,"Everybody knows what a rubber band does (C20)."
 Mylar_Plumber,4,Bag_Mylar,Person,Contact.Plumber.SmellProofBags,Plumber,"The Plumber shows you by text, once you've picked up the bags (#266). Same way in as Mylar_Plumber in DT_Unlocks."
 CleanScissors_Start,4,Clean_TrimKit,Start,None,None,"Anyone can wipe a pair of scissors. Noticing they need it is the hard part (C9)."
+PreRolls_Start,4,Roll_PreRolls,Start,None,None,"Nobody has to be shown. Getting them to hold together is the hard part (C22)."
 Noodles_HotPlate,5,Cook_Noodles,Start,None,None,"The hot plate is in the studio from version 5 and brings its meals with it (#168)."
 Timer_Start,5,Repair_Timer,Start,None,None,"Anyone can open it up and have a go. How well it goes is the hard part."
 ClipFan_Start,5,Repair_ClipFan,Start,None,None,"As Timer_Start."

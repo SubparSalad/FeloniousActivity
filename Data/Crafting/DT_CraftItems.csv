@@ -8,6 +8,8 @@ LooseCash,3,Loose cash,Cash,Dollars,None,"The part of a pile of cash that isn't 
 RubberBand,3,Rubber band,Packaging,Count,RubberBands_100,"One band from a bag of 100. It's used up when the brick is opened."
 CashBrick,3,Cash brick,Cash,Count,None,"Notes with a band around them (C20). Still part of the pile's total. It takes less room and is counted at a glance, and its finish is how neat it is."
 MylarBag,4,Smell-proof bag,Packaging,Count,Bags_Mylar_50,"One bag from a pack of 50 (G33)."
+RollingPaper,4,Rolling paper,Packaging,Count,RollingPapers_50,"One paper from a pack of 50 (C22)."
+PreRoll,4,Pre-roll,Product,Count,None,"Rolled from Shake, and sold at the door for the fixed price in Economy/DT_PreRollRules (C22). Only a product to sell."
 Groceries,5,Groceries,Food,Count,None,"Enough for one meal, from the corner store (#168)."
 Meal,5,Hot meal,Food,Count,None,"Eases hunger and does nothing else (#168, content rule 3)."
 SparePart,5,Spare part,Material,Count,Parts_Box,"One useful piece from a box of odds and ends. It fits whatever you need it to fit (#196)."

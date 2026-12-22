@@ -388,6 +388,16 @@ code = ["Economy"]
 tests = ["CashBricksTests.cpp"]
 
 [[system]]
+name = "Pre-rolls from Shake"
+about = "Roll your worst buds at the table and sell them at the door for a small fixed price, so a harvest that went wrong is still worth something."
+stage = "3"
+version = 4
+design = ["Plugins/FeloniousSim/README.md#how-pre-rolls-work-in-short", "private:crafting"]
+numbers = ["Data/Economy/DT_PreRollRules.csv"]
+code = ["Economy"]
+tests = ["PreRollTests.cpp"]
+
+[[system]]
 name = "Skills that grow by doing"
 about = "Eleven skills that tell you more instead of making you stronger."
 stage = "3"

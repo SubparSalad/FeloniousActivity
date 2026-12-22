@@ -429,6 +429,7 @@ FEconomyEvent UEconomyComponent::ToBlueprintEvent(const EconomySim::FEvent& Even
 	Out.bOnCredit = Event.bOnCredit;
 	Out.TrustLevel = static_cast<EEconomyTrustLevel>(Event.TrustLevel);
 	Out.MemoryDetail = static_cast<float>(EconomySim::MemoryDetailInPlainUnits(Event.TrustEvent, Event.MemoryDetail));
+	Out.Count = Event.Count;
 	return Out;
 }
 
@@ -479,6 +480,7 @@ void UEconomyComponent::Publish(const EconomySim::FEvents& Events)
 	Next.LastDay.CreditGivenUSD = EconomyRows::ToDollars(Day.CreditGiven);
 	Next.LastDay.CreditRepaidUSD = EconomyRows::ToDollars(Day.CreditRepaid);
 	Next.LastDay.CustomersSick = Day.CustomersSick;
+	Next.LastDay.PreRollsSold = Day.PreRollsSold;
 	for (int Index = 0; Index < static_cast<int>(Model.Regulars.size()); ++Index)
 	{
 		const EconomySim::FRegular& Regular = Model.Regulars[static_cast<size_t>(Index)];

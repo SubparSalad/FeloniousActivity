@@ -52,6 +52,7 @@ namespace SaveSim
 			constexpr std::uint16_t CreditGiven = 10;
 			constexpr std::uint16_t CreditRepaid = 11;
 			constexpr std::uint16_t CustomersSick = 12;
+			constexpr std::uint16_t PreRollsSold = 13; // version 4
 		}
 
 		namespace OrdersField
@@ -93,6 +94,7 @@ namespace SaveSim
 			constexpr std::uint16_t WaitingSent = 16;
 			constexpr std::uint16_t DoorAnswered = 17;
 			constexpr std::uint16_t BagSafety = 18;    // a save from before it reads as 100, a clean bag
+			constexpr std::uint16_t PreRolls = 19;     // version 4
 		}
 
 		namespace BillsField
@@ -155,6 +157,7 @@ namespace SaveSim
 			Object.WriteInt64(LedgerField::CreditGiven, Ledger.CreditGiven);
 			Object.WriteInt64(LedgerField::CreditRepaid, Ledger.CreditRepaid);
 			Object.WriteInt32(LedgerField::CustomersSick, Ledger.CustomersSick);
+			Object.WriteInt32(LedgerField::PreRollsSold, Ledger.PreRollsSold);
 			Out.WriteObject(Tag, Object);
 		}
 
@@ -182,11 +185,12 @@ namespace SaveSim
 			Object.ReadInt64(LedgerField::CreditGiven, Ledger.CreditGiven);
 			Object.ReadInt64(LedgerField::CreditRepaid, Ledger.CreditRepaid);
 			Object.ReadInt32(LedgerField::CustomersSick, Ledger.CustomersSick);
+			Object.ReadInt32(LedgerField::PreRollsSold, Ledger.PreRollsSold);
 			const bool bSensible = Limits::IsDay(Ledger.Day) && Limits::IsCents(Ledger.MoneyIn) && Limits::IsCents(Ledger.MoneyOut)
 				&& Limits::IsCount(Ledger.BagsSold) && Limits::IsAmount(Ledger.GramsSold) && Limits::IsCount(Ledger.OrdersTexted)
 				&& Limits::IsCount(Ledger.CustomersLost) && Limits::IsCents(Ledger.CashAtEnd)
 				&& Limits::IsCents(Ledger.Tips) && Limits::IsCents(Ledger.CreditGiven) && Limits::IsCents(Ledger.CreditRepaid)
-				&& Limits::IsCount(Ledger.CustomersSick);
+				&& Limits::IsCount(Ledger.CustomersSick) && Limits::IsCount(Ledger.PreRollsSold);
 			if (!bSensible)
 			{
 				return false;
@@ -241,6 +245,7 @@ namespace SaveSim
 			Object.WriteBool(OrderField::WaitingSent, Order.bWaitingSent);
 			Object.WriteBool(OrderField::DoorAnswered, Order.bDoorAnswered);
 			Object.WriteFloat(OrderField::BagSafety, Order.Bag.Safety);
+			Object.WriteInt32(OrderField::PreRolls, Order.PreRolls);
 			Orders.WriteObject(OrdersField::Order, Object);
 		}
 		Orders.WriteInt32(OrdersField::NextOrderId, Economy.NextOrderId);
@@ -392,6 +397,7 @@ namespace SaveSim
 			Object.ReadBool(OrderField::WaitingSent, Order.bWaitingSent);
 			Object.ReadBool(OrderField::DoorAnswered, Order.bDoorAnswered);
 			Object.ReadFloat(OrderField::BagSafety, Order.Bag.Safety);
+			Object.ReadInt32(OrderField::PreRolls, Order.PreRolls);
 			const bool bSensible = Object.IsValid() && Order.Id > 0 && Order.Id < Limits::HighestCount && Ids.count(Order.Id) == 0
 				&& Status >= static_cast<std::int32_t>(EconomySim::EOrderStatus::Planned)
 				&& Status <= static_cast<std::int32_t>(EconomySim::EOrderStatus::Haggling)
@@ -399,7 +405,8 @@ namespace SaveSim
 				&& Limits::IsAmount(Order.Bag.Grams) && Limits::IsAmount(Order.Bag.Safety)
 				&& Limits::IsMinute(Order.TextMinute) && Limits::IsMinute(Order.VisitMinute)
 				&& Limits::IsMinute(Order.LeaveMinute) && Limits::IsMinute(Order.KnockMinute)
-				&& Limits::IsCents(Order.AskPrice) && Limits::IsCents(Order.OfferPrice) && Limits::IsCents(Order.MiddlePrice);
+				&& Limits::IsCents(Order.AskPrice) && Limits::IsCents(Order.OfferPrice) && Limits::IsCents(Order.MiddlePrice)
+				&& Limits::IsCount(Order.PreRolls);
 			if (!bSensible)
 			{
 				OutProblem = "An order in the save is damaged.";
