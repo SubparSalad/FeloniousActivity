@@ -270,7 +270,7 @@ The jar shows roughly how much there is. Holding E on it counts it exactly, as a
 
 2. **The jar's prompt.** Add **BPI_Usable** to `BP_CashJar`. **Get Use Prompt:** **Verb** `Count`, **Action** `HoldInteract`. **On Used**, on `HoldInteract`: **Tell Player** the **User** the counting line.
 3. **`WBP_NoteView`:** a full-screen **Image** for the paper and a **Text** on top in big type. E or Esc puts it back.
-4. Import `DT_StoryScenes` with the row type Claude names, if it isn't in yet. Place a `BP_Note` on the fridge showing the `Pruitt_Welcome` scene.
+4. Import `DT_StoryScenes` with the row type Claude names, if it isn't in yet. Place a `BP_Note`, with `SM_Note_Welcome` as its mesh, on the fridge showing the `Pruitt_Welcome` scene.
 
 ### Part 3: Test it
 
