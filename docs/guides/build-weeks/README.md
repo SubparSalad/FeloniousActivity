@@ -1,10 +1,15 @@
 # Build weeks: hooking the game up in Unreal
 
-These walkthroughs pick up where [your first month](../first-month/README.md) ends. They follow the 26 build weeks of [version one of the one-room demo](../../one-room-demo.md), from groundwork to the fun check, and say click by click how to turn the simulation code into a game you can play: switch the plugin on, import the data tables and gray-box models, put each system on an actor, and wire it up in Blueprints.
+These walkthroughs pick up where [your first month](../first-month/README.md) ends, and say click by click how to turn the simulation code into a game you can play: switch the plugin on, import the data tables and gray-box models, put each system on an actor, and wire it up in Blueprints.
 
-> **Written ahead, not yet tried in the editor.** Every step here was written without Unreal to test it in. The C++ code underneath (the plant, selling, saving, trimming and bagging, and heat in `Plugins/FeloniousSim`) passes its automated tests, but none of it has been built in Unreal yet, and the Unreal-side pieces each week asks Claude for don't exist yet. Menu names were checked against Epic's documentation for Unreal 5.8 and 5.9 where it says ([sources](#sources)). Expect the odd button to sit somewhere slightly different, and expect Claude to fix first-build errors. When a step doesn't match what you see, tell Claude what you do see, and fix the guide in the same pull request, so the next reader gets it right.
+- **Weeks 1 to 26** are [version one of the one-room demo](../../one-room-demo.md), from groundwork to the fun check. That's stage 1.
+- **Weeks 27 to 52** are [stage 2](../../roadmap.md#stage-2-heat-and-ai-cops): somebody's watching, the street outside, the case police build, and what happens after an arrest. Start them only when the fun check has passed.
+
+> **Written ahead, not yet tried in the editor.** Every step here was written without Unreal to test it in. The C++ code underneath (the plant, selling, saving, trimming and bagging, heat, the hallway, the case file and what follows an arrest, in `Plugins/FeloniousSim`) passes its automated tests, but none of it has been built in Unreal yet, and the Unreal-side pieces each week asks Claude for don't exist yet. Menu names were checked against Epic's documentation for Unreal 5.8 and 5.9 where it says ([sources](#sources)). Expect the odd button to sit somewhere slightly different, and expect Claude to fix first-build errors. When a step doesn't match what you see, tell Claude what you do see, and fix the guide in the same pull request, so the next reader gets it right.
 
 ## The weeks
+
+### Stage 1: version one
 
 | Weeks | Walkthrough | You end it with |
 | --- | --- | --- |
@@ -14,6 +19,18 @@ These walkthroughs pick up where [your first month](../first-month/README.md) en
 | 14 to 18 | [The phone, the door, your price and the jar](weeks-14-18.md) | Orders by text, regulars knocking, one round of haggling, and a cash jar that fills. **Checkpoint B** |
 | 19 to 22 | [Rent, the end of the day, saving and sounds](weeks-19-22.md) | Weekly rent, a day summary, sleeping and a save that survives a restart, and a sound for every action |
 | 23 to 26 | [Tuning, the fun check and spare weeks](weeks-23-26.md) | Numbers tuned by playing, three testers, and a decision on what comes next |
+
+### Stage 2: heat, police and what comes after
+
+| Weeks | Walkthrough | You end it with |
+| --- | --- | --- |
+| 27 to 29 | [Somebody notices](weeks-27-29.md) | A room that gives you away: smell, light, noise and a power bill, and a curtain, a fan and a carbon filter to do something about it |
+| 30 to 33 | [The peephole, the window and the neighbors](weeks-30-33.md) | A neighbor with a day of her own that you can learn through the peephole, and people who knock for other reasons than buying |
+| 34 to 38 | [Close calls and the knock](weeks-34-38.md) | A knock from the police, thirty seconds to hide things, a stash under the floor, and a card that says what gave you away. **Demo version 2** |
+| 39 to 43 | [Out of the front door](weeks-39-43.md) | The way from your bed to the bus stop, on foot |
+| 44 to 47 | [The case against you](weeks-44-47.md) | A detective with a file, a deputy on the street, a warrant, and a search at six in the morning |
+| 48 to 52 | [After the arrest](weeks-48-52.md) | Your photo, one guess, the file, three ways out, a week to take the case apart, and court. **Stage 2 done** |
+| 53 and later | [Spare weeks: the rest of the arrest](weeks-53-and-later.md) | Only if there's time: the phone call, the questions, the cell, a week with surprises, days in county |
 
 When something goes wrong in any week, [When it doesn't work](when-it-doesnt-work.md) has the checks that fix most problems: the plugin and the build, data tables, two-player bugs, Blueprints, screens and keys, the clock, the save, and the editor on Linux.
 
@@ -26,6 +43,20 @@ Version one's build weeks start when the first month's checkpoint passes ([sessi
 - [ ] `bash Tools/check-repo.sh` says *All clean* and `bash Tools/test-sim.sh` passes every test
 
 If the first month took longer, that's fine. These weeks wait for it.
+
+## Before week 27
+
+The fun check comes first. If selling the first harvest isn't fun yet, police don't fix it. The [checklist is at the top of week 27](weeks-27-29.md#before-week-27).
+
+**The dates.** These weeks fold demo version 2 into stage 2, as the [demo plan](../../one-room-demo.md#later-versions) recommends. Weeks 27 to 38 are demo version 2's 12 weeks. Weeks 39 to 52 are the 14 that are left until month 15. The street is about four and a half weeks in the [town's build plan](../../world/README.md) and the arrest is four in [its smallest version](../../after-the-arrest.md#10-what-to-build-and-when), so there's no slack in them. If you're a month late by week 43, look at [what stage 2 can leave out](#if-stage-2-runs-late).
+
+### If stage 2 runs late
+
+Cut from the top of this list, not from the arrest at the end of it. Without that, getting caught is only an end screen, and stage 2's test is about what comes after.
+
+1. The roof, the far end of the brick row, and the passers-by (weeks 42 and 43)
+2. Hands that shake, and the rival's card (weeks 37 and 38)
+3. The officer on foot (week 45). The case works without him: patrol cars already see the window
 
 ## How each week works
 
@@ -116,6 +147,18 @@ The weeks build on each other, so they use the same names throughout. Where the 
 | The mattress | `BP_Mattress` in `Environment/Studio/` | Weeks 20 and 21 |
 | The end of a run | `WBP_EndCard` in `UI/` | Week 19 |
 | The day summary and title screen | `WBP_DaySummary` and `WBP_TitleMenu` in `UI/`, and the level `L_Title` | Weeks 20 and 21 |
+| The preset for demo version 2 | The `VersionTwo` rows in the rules tables. Version one's row stays as it is | Week 27 |
+| Heat | The **Heat** component on `BP_GameState`, and the folder `Heat/` for everything about police and neighbors | Week 27 |
+| Things for the room | The **Room Gear** component, `WBP_PhoneGear` and `BP_OwnedGear` | Week 28 |
+| Little scenes | The story player, which reads `DT_StoryScenes` | Week 29 |
+| People in the hallway | The **Hallway** component, `BP_HallPerson` with its children, and their **StateTrees**, `ST_…` | Weeks 31 to 33 |
+| Looking through things | `BP_PeepSpot`: the peephole and the window | Week 30 |
+| Hiding places | `BP_HideSpot`, and `BP_Floorboard` for the stash | Weeks 36 and 37 |
+| The building and the street | `L_Hallway`, `L_Stairs`, `L_Halcyon_Front` and the other pieces, laid into `L_Studio` | Weeks 39 to 43 |
+| The case | The case component on `BP_GameState`, and the preset `StageTwo` | Week 44 |
+| The deputy on foot | `BP_Officer` with `ST_Patrol`, in `Heat/` | Week 45 |
+| The jail | `L_Jail`, a set with no outside | Week 48 |
+| What comes after an arrest | The custody component on `BP_GameState` | Week 49 |
 
 Every other screen has its name in the [screen design's list](../../ui/README.md#the-screens). The data tables all go in `Content/FeloniousActivity/Data/` and keep their CSV file's name, such as `DT_PlantRules`. Folders and prefixes follow [Naming and folders](../naming-and-folders.md).
 
@@ -128,7 +171,7 @@ The simulation plugin has its own setup notes, written by the same project: [Fel
 
 ## New words
 
-The terms these weeks add, such as **game state**, **Switch Has Authority**, **row handle**, **RepNotify** and **dynamic material instance**, are in [Unreal words](../unreal-words.md#build-weeks).
+The terms these weeks add, such as **game state**, **Switch Has Authority**, **row handle**, **RepNotify** and **dynamic material instance**, are in [Unreal words](../unreal-words.md#build-weeks). Stage 2's, such as **StateTree**, **nav mesh** and **level instance**, have [a list of their own](../unreal-words.md#build-weeks-27-to-52).
 
 ## Sources
 
@@ -142,3 +185,13 @@ The Unreal details were checked against Epic's documentation and forums in Decem
 - [Changing the Esc shortcut in Play](https://forums.unrealengine.com/t/directions-on-how-to-change-esc-key-from-stopping-play-world-pie-sie-w-screenshots/149300), and a [2026 thread](https://forums.unrealengine.com/t/project-wide-override-of-the-pie-stop-shortcut-from-escape-to-shift-escape/2744952) showing Esc still stops Play by default: why week 3 moves it to Shift+Esc.
 - [Live Coding on Linux](https://forums.unrealengine.com/t/on-linux-how-can-you-compile-c-code-without-closing-the-editor/749959): still close the editor, build and reopen.
 - Linux and Wayland: reports for [5.7](https://forums.unrealengine.com/t/unreal-editor-5-7-ui-interaction-is-broken-on-linux-for-3-month-already/2652325) and [5.8](https://forums.unrealengine.com/t/ue-5-8-1-linux-wayland-slate-mouse-hit-testing-uses-desktop-global-coordinates-on-offset-monitor/2747109) of mouse problems under Wayland, which is why the editor runs in X11 mode.
+
+For stage 2, weeks 27 to 52:
+
+- StateTree: the [overview](https://dev.epicgames.com/documentation/en-us/unreal-engine/overview-of-state-tree-in-unreal-engine), the [quick start](https://dev.epicgames.com/documentation/en-us/unreal-engine/statetree-quick-start-guide), the [AI component and its schema](https://dev.epicgames.com/documentation/en-us/unreal-engine/python-api/class/StateTreeAIComponentSchema), [Send State Tree Event](https://dev.epicgames.com/documentation/unreal-engine/BlueprintAPI/Gameplay/StateTree/SendStateTreeEvent?lang=en-US) and the [debugger](https://dev.epicgames.com/documentation/unreal-engine/statetree-debugger-quick-start-guide).
+- Walking: [basic navigation](https://dev.epicgames.com/documentation/en-us/unreal-engine/basic-navigation-in-unreal-engine), the [resolution settings](https://dev.epicgames.com/documentation/en-us/unreal-engine/navigation-mesh-resolutions-user-guide), [Nav Modifier Volumes](https://dev.epicgames.com/documentation/en-us/unreal-engine/overview-of-how-to-modify-the-navigation-mesh-in-unreal-engine), and a thread on [stairs](https://forums.unrealengine.com/t/navmesh-volume-not-filling-up-stairs/367470).
+- Building the street: [Level Instances and Packed Level Actors](https://dev.epicgames.com/documentation/en-us/unreal-engine/level-instancing-in-unreal-engine), [snapping](https://dev.epicgames.com/documentation/en-us/unreal-engine/actor-snapping-in-unreal-engine), [the Levels window](https://dev.epicgames.com/documentation/en-us/unreal-engine/managing-multiple-levels-in-unreal-engine), and [Max Draw Distance](https://dev.epicgames.com/documentation/en-us/unreal-engine/python-api/class/LightComponent) for lights.
+- The peephole and the photo: [Set View Target with Blend](https://dev.epicgames.com/documentation/en-us/unreal-engine/BlueprintAPI/Game/Player/SetViewTargetwithBlend), [post process materials](https://dev.epicgames.com/documentation/unreal-engine/post-process-materials-in-unreal-engine), a [bug report](https://forums.unrealengine.com/t/the-viewport-has-severe-rendering-issues-when-constrain-aspect-ratio-is-applied-and-a-post-process-material-is-affecting-the-scene-set-to-after-tonemapping-in-its-blendable-location/460355) that is why the peephole's camera isn't constrained, and [Capture Scene](https://dev.epicgames.com/documentation/unreal-engine/BlueprintAPI/Rendering/SceneCapture/CaptureScene?lang=en-US) for one picture at a time.
+- Going black: [Start Camera Fade](https://dev.epicgames.com/documentation/unreal-engine/BlueprintAPI/CameraFades/StartCameraFade?lang=en-US).
+
+**What nobody could check without the editor:** how the StateTree editor names each menu on your version, how well characters take the Halcyon's stairs, whether the peephole's round picture looks right at every window size, and how many lights and people your card can take. Each of those has a step that tests it early in its week.

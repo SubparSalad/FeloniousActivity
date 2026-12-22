@@ -89,6 +89,39 @@ Two more checks: **Get Player Controller** with index 0 in gameplay code is alwa
 | Testing takes too long | Set `RealMinutesPerGameDay` to 2 in `Data/Core/DT_GameRules.csv`, check, reimport. Or `fa.SkipHours 8` in the console. Put the CSV back to 15 before committing |
 | The client's clock is a second behind | Normal. More than that with Network Emulation off: tell Claude |
 
+## People who walk (from week 31)
+
+| You see | Try |
+| --- | --- |
+| Somebody stands still and never starts | Press **P** in the editor. No green floor where they stand, or where they're going, means the **Nav Mesh Bounds Volume** doesn't reach, or something's in the way |
+| The floor's green and they still don't move | Is there an AI Controller? In the character's **Class Defaults**, **Auto Possess AI** is **Placed in World or Spawned**. Then check the StateTree is set on the controller |
+| They're stuck in one state | Play, then open the StateTree and its debugger (**Window → Debugger**): it shows the state they're in and which arrows it tried |
+| They start the same thing over and over | Two arrows lead back to each other. One needs to wait, or needs a condition |
+| A send of an event does nothing | The tag in the arrow and the tag that was sent aren't the same one, letter for letter. Pick both from the list |
+| They walk on the client's screen but jump about | The client is moving them too. Only the server has an AI Controller, and their movement replicates by itself |
+| They get stuck on the stairs or in a doorway | The nav mesh is too coarse for it, or a prop narrows it. Week 40 has the settings, and moving the prop is the better fix |
+
+## The street, copies and the jail (from week 39)
+
+| You see | Try |
+| --- | --- |
+| A door in a copied hallway works for the host only | Things with rules don't belong in a Level Instance. Take it out, and place it in `L_Studio` itself |
+| You changed the hallway and only one copy changed | You broke the copy apart, or edited the actors on top of it. Right-click the instance → **Level → Edit**, change it there, then **Commit** |
+| Lights vanished from a building's front | It's a Packed Level Actor: it keeps plain models only. Put lights and signs next to it |
+| What you placed is in the wrong level | In **Window → Levels**, the blue name is where new things go. Right-click the right one → **Make Current**, then cut and paste them over |
+| The game got slow outside | `stat unit` first. Then lights without a **Max Draw Distance**, then shadows. [When the game is slow](../when-the-game-is-slow.md) |
+
+## Heat, the case and what comes after (from week 27)
+
+| You see | Try |
+| --- | --- |
+| Nothing ever raises heat | The preset. A run keeps the rules it began with: **New run** after you change it |
+| Something raises it that shouldn't | The server's `WBP_DebugSim` lists every mark with its row. The row's name tells you which prop sent it |
+| Heat is high and there's no case | The case looks once an hour, and only at the kinds in `DT_CaseFeeds`. `fa.Case` prints what it has |
+| No warrant, or a warrant out of nowhere | `fa.Case` prints the last ruling and its reason. Read that before you change a number |
+| A scene doesn't start | The event, the `OnlyIf`, or `bOnce`. `fa.Scene` with its name plays it without any of them. If that works, it's the event |
+| A client can read something about the case | A bug to fix today. Only the server knows heat and strength. Tell Claude which screen showed it |
+
 ## The save
 
 | You see | Try |

@@ -1,0 +1,158 @@
+Who,Outfit,Slot,Piece,ColorName,Hex
+Lenny,Usual,Main,a thin zip-up windbreaker with a soft collar and cuffs gone shiny,faded blue,4F6178
+Lenny,Usual,Under,a checked cotton shirt buttoned to the neck,tan,9C8A6C
+Lenny,Usual,Legs,old work trousers with a crease ironed in,gray-brown,5E564B
+Lenny,Usual,Feet,cushioned walking shoes,brown,4B3A2C
+Lenny,Bad night,Main,"a checked cotton shirt buttoned one hole wrong, and no jacket",tan,9C8A6C
+Lenny,Bad night,Legs,"the same old work trousers, without the crease",gray-brown,5E564B
+Lenny,Bad night,Feet,worn house slippers,pale gray,A9A59C
+Kai,Usual,Main,"a warehouse hoodie with nothing printed on it and, on the left of the chest, a darker square with loose threads where a logo was picked off",heather gray,7B7D80
+Kai,Usual,Under,a T-shirt gone thin at the neck,off-white,D8D5CC
+Kai,Usual,Legs,"slim work trousers, the right leg turned up once for a bike chain",black,26272A
+Kai,Usual,Feet,worn sneakers,off-white,CFCBC1
+Nadia,Usual,Main,"a long wool coat to the middle of the shin, belted, with a sharp collar",dark plum gray,463C46
+Nadia,Usual,Under,a plain blouse buttoned to the neck,ivory,DAD4C6
+Nadia,Usual,Legs,pressed trousers,charcoal,34353A
+Nadia,Usual,Feet,"low, polished leather shoes",black,222326
+Nadia,Usual,Extra,"a small steel watch on a black strap, on the left wrist",steel,8E9194
+Undercover,Usual,Main,"a brand-new, stiff canvas work jacket with the shop's fold lines still down the front and a small blank paper tag on a string at the left cuff",sand tan,8C7A5C
+Undercover,Usual,Under,a new T-shirt,white,DEDCD6
+Undercover,Usual,Legs,new jeans with a crease down the front,dark denim blue,34455C
+Undercover,Usual,Feet,work boots without a scratch on them,chestnut brown,5F4535
+Doreen,Usual,Main,"a quilted robe to the ankles, sewn in soft bands and tied with a belt of the same cloth",dusty rose,A88A8E
+Doreen,Usual,Legs,cotton pajama trousers with a tiny flower print,cream,D5CBB6
+Doreen,Usual,Feet,fleece-lined slippers,pale sand,CDBFA8
+Doreen,Outside,Main,"a knee-length raincoat, softened by years of weather, with two small pinholes on the chest where a badge used to be",gray-blue,66727D
+Doreen,Outside,Under,a roll-neck sweater,dusty rose,A88A8E
+Doreen,Outside,Legs,straight wool trousers,navy,2F3848
+Doreen,Outside,Feet,thick-soled walking shoes,black,26272A
+Doreen,Outside,Apart,"a canvas shoulder bag worn smooth by twenty-six years of mail, with nothing written on it",faded tan,978768
+Pruitt,Usual,Main,"a buttoned wool cardigan with stretched pockets, and a third button from the top that doesn't match",brown going gray,6A5B4C
+Pruitt,Usual,Under,"a shirt buttoned to the neck, without a tie",off-white,D2CDBF
+Pruitt,Usual,Legs,flannel trousers,gray,5C5E62
+Pruitt,Usual,Feet,resoled lace-up shoes,black,26272A
+Pruitt,Usual,Apart,small wire-framed glasses,steel,8E9194
+Inspector,Usual,Main,"a plain buttoned field jacket with a collar, a pen in the chest pocket, and no badge or writing",olive gray,5C5E50
+Inspector,Usual,Under,a cotton shirt,pale blue-gray,AEB6BC
+Inspector,Usual,Legs,sturdy trousers,dark brown,42382F
+Inspector,Usual,Feet,rubber-soled shoes,brown,55422F
+Inspector,Usual,Apart,large round glasses with a thin metal frame,dull gold,8F8059
+Repairman,Usual,Head,a soft cotton cap with a curved peak and nothing on the front,blue-gray,5B6670
+Repairman,Usual,Main,"a work shirt with a collar and two chest pockets, tight over the belly",blue-gray,5B6670
+Repairman,Usual,Legs,"heavy work trousers, damp at one knee",brown,54483A
+Repairman,Usual,Feet,scuffed work boots,dark brown,3E3026
+Deputy,Usual,Head,"a felt hat with a wide, flat brim, a dark band and a small plain metal disc at the front",khaki,A09272
+Deputy,Usual,Main,a pressed uniform shirt with a collar and a plain six-sided metal badge with nothing on it on the left of the chest,khaki,A09272
+Deputy,Usual,Legs,pressed uniform trousers,dark brown,42382F
+Deputy,Usual,Feet,polished boots,black,222326
+Deputy,Usual,Extra,"a duty belt with closed, plain pouches, and a small radio handset clipped at the left shoulder",black,222326
+Stranger,Usual,Main,a spotless zip-up jacket with a tall collar closed right up to the chin,pale stone,C2BFB6
+Stranger,Usual,Legs,slim trousers,charcoal,3A3C40
+Stranger,Usual,Feet,sneakers that look as if they've never been outside,off-white,DEDCD6
+Referral,Usual,Main,an open wool coat that reaches just below the knee,dusty teal-gray,4E5F63
+Referral,Usual,Under,a work shirt with the sleeves rolled up,off-white,D8D5CC
+Referral,Usual,Apron,"a bar apron tied at the waist, damp at the edge",black,26272A
+Referral,Usual,Legs,jeans,black,2C2D31
+Referral,Usual,Feet,flat non-slip shoes,black,26272A
+Plumber,Usual,Main,"a clean zip-up work jacket with a collar and two chest pockets, washed often and never stained",stone gray,7D7A72
+Plumber,Usual,Under,a plain T-shirt,dark gray,3F4144
+Plumber,Usual,Legs,work trousers,charcoal,3A3C40
+Plumber,Usual,Feet,clean work boots,black,26272A
+DeliveryDriver,Usual,Head,a plain cap with nothing on the front,gray,6B6E70
+DeliveryDriver,Usual,Main,"a thin sleeveless delivery vest, blank on the front and the back",washed-out teal,5F8583
+DeliveryDriver,Usual,Under,a long-sleeved sports top,gray,6B6E70
+DeliveryDriver,Usual,Legs,light cargo trousers,dark gray,45474A
+DeliveryDriver,Usual,Feet,running shoes worn through at the toes,gray-blue,5F6A78
+DeliveryDriver,Usual,Extra,"a phone with a dark screen, strapped to the right forearm",black,222326
+StreetHand,Usual,Main,"a light zip-up track jacket with the sleeves pushed up, no stripes and no writing",muted mustard,93794A
+StreetHand,Usual,Under,a running top,charcoal,3A3C40
+StreetHand,Usual,Legs,"running tights, with a gray elastic support sleeve over the left knee",black,26272A
+StreetHand,Usual,Feet,running shoes on their second pair of soles,brick,7A4640
+StreetHand,Usual,Extra,"a plain digital sports watch with a blank screen, on the left wrist",black,222326
+TrimHand,Usual,Main,an oversized knitted cardigan with the sleeves rolled to the elbow,gray-lavender,857C8C
+TrimHand,Usual,Under,a washed-out T-shirt with nothing on it,pale peach,CDB3A0
+TrimHand,Usual,Legs,loose corduroy trousers,tobacco brown,6E5A44
+TrimHand,Usual,Feet,canvas slip-on shoes,off-white,CFCBC1
+TrimHand,Usual,Apart,big wired headphones around the neck,black,2C2D31
+GardenHand,Usual,Main,a hand-knitted wool sweater with a neat darn on the right elbow,oatmeal,A79A83
+GardenHand,Usual,Under,a shirt whose collar has come out on one side,pale blue-gray,9AA6B0
+GardenHand,Usual,Legs,loose cotton trousers with earth on both knees,brown,5B4B3A
+GardenHand,Usual,Feet,old rubber garden clogs,dark gray,45474A
+NightOwl,Usual,Head,a knitted hat pulled down to the eyebrows,charcoal,3A3C40
+NightOwl,Usual,Main,"a heavy wool coat to the middle of the thigh, its collar turned up",navy,2E3748
+NightOwl,Usual,Under,a thick sweater,dark gray,4A4C50
+NightOwl,Usual,Legs,work trousers,gray-brown,4F483F
+NightOwl,Usual,Feet,soft-soled boots,black,26272A
+CounterClerk,Usual,Main,"a buttoned shop smock, ironed, with a big round handmade badge with nothing on it on the left of the chest",powder blue,8296A8
+CounterClerk,Usual,Under,a thin sweater,soft yellow,C2B183
+CounterClerk,Usual,Legs,neat trousers,navy,2F3848
+CounterClerk,Usual,Feet,"comfortable shoes, cleaned every night",white,DEDCD6
+Bookkeeper,Usual,Main,"an old three-button wool jacket, brushed, its elbows worn smooth",warm charcoal,4A4640
+Bookkeeper,Usual,Under,"a white shirt with a stiff collar, under a vest that matches the jacket, with a narrow knitted tie in dull maroon",white,DEDCD6
+Bookkeeper,Usual,Legs,trousers that match the jacket,warm charcoal,4A4640
+Bookkeeper,Usual,Feet,polished lace-up shoes,dark brown,3A2C24
+Bookkeeper,Usual,Apart,heavy square glasses,black,222326
+OddJobs,Usual,Head,a cotton headscarf knotted at the front,faded ochre,A8926A
+OddJobs,Usual,Main,"work overalls with patched knees, the right strap mended with a twist of wire, one left-hand work glove in the front pocket",denim blue,4C6078
+OddJobs,Usual,Under,a thermal shirt with the sleeves pushed up,faded maroon,6B4044
+OddJobs,Usual,Feet,heavy boots with two different laces,brown,55422F
+CityDriver,Usual,Main,"a soft driving jacket, creased at the elbows",chestnut brown,5B4636
+CityDriver,Usual,Under,a buttoned-neck jersey top,gray,7F8184
+CityDriver,Usual,Legs,jeans gone pale at the pockets,faded denim blue,56697F
+CityDriver,Usual,Feet,thin-soled suede driving shoes,tan,8A7355
+LabHand,Usual,Head,a folded cloth kitchen cap,off-white,D3CEC2
+LabHand,Usual,Main,"a double-breasted kitchen jacket, washed thin, its sleeves rolled to the elbow",off-white,D3CEC2
+LabHand,Usual,Apron,"his own apron, tied at the front, with one darned corner",blue-gray,454C55
+LabHand,Usual,Legs,kitchen trousers in a tiny check,gray,6B6E70
+LabHand,Usual,Feet,closed kitchen clogs,black,26272A
+LabHand,Usual,Extra,a clean towel folded over the left shoulder,white,DEDCD6
+CuttingHand,Usual,Main,"an unbleached cotton work coat to the hip, with a row of small blank white labels along the top of the left pocket",cream,C6BBA3
+CuttingHand,Usual,Under,a fine-striped top,navy and white,2F3848
+CuttingHand,Usual,Legs,straight canvas trousers,rust brown,74503F
+CuttingHand,Usual,Feet,"ankle boots, a small blank label on the side of each",dark brown,3E3026
+CuttingHand,Usual,Extra,a roll of blank white labels worn on the left wrist like a bracelet,white,DEDCD6
+DoorHand,Usual,Main,"a long, plain overcoat, worn open",dark gray,3D3F44
+DoorHand,Usual,Under,"a good white shirt, ironed and buttoned to the top, under a hand-knitted vest in wine red",white,DEDCD6
+DoorHand,Usual,Legs,pressed trousers,charcoal,34353A
+DoorHand,Usual,Feet,very large polished shoes,black,222326
+DoorHand,Usual,Apart,a long hand-knitted scarf,gray and wine red,6B5A5E
+Billie,Usual,Main,"a shirt with the sleeves rolled exactly twice, above the wrist",white,DEDCD6
+Billie,Usual,Legs,high-waisted pressed trousers,charcoal,34353A
+Billie,Usual,Feet,flat lace-up shoes,black,222326
+Billie,Usual,Extra,"a pencil behind the right ear and a cloth tape measure around the neck, its numbers too small to read",pale yellow,BDB59A
+Pearl,Usual,Main,a hand-knitted cardigan with a threaded needle pinned in the collar,plum,62485A
+Pearl,Usual,Under,a cotton blouse with a small collar,pale gray,C4C2BC
+Pearl,Usual,Legs,pressed wool trousers,dark gray,45474A
+Pearl,Usual,Feet,"wide, soft lace-up shoes",brown,55422F
+Rory,Usual,Main,"a short, pressed cotton jacket with a plain collar and no writing, and not one crease, a size too big",blue-gray,4A5A6C
+Rory,Usual,Under,a T-shirt,off-white,D8D5CC
+Rory,Usual,Legs,"old jeans, ironed",dark denim blue,34455C
+Rory,Usual,Feet,very well-polished lace-up shoes,chestnut brown,5F4535
+Faye,Usual,Main,"a short, pressed cotton jacket with a plain collar and no writing, and not one crease, a perfect fit",blue-gray,4A5A6C
+Faye,Usual,Under,a thin knitted top,ivory,DAD4C6
+Faye,Usual,Legs,slim trousers,black,26272A
+Faye,Usual,Feet,clean flat shoes,dusty rose,A88A8E
+Osei,Usual,Main,"a two-button wool suit jacket, old and perfectly pressed",gray,6A6C70
+Osei,Usual,Under,a white shirt with a plain charcoal tie,white,DEDCD6
+Osei,Usual,Legs,suit trousers with a sharp crease,gray,6A6C70
+Osei,Usual,Feet,polished lace-up shoes,black,222326
+Dez,Usual,Main,"a short-sleeved bar shirt with a faint pattern of small fish, open all the way down",dull brick,804C44
+Dez,Usual,Under,a T-shirt with a wet patch on it,off-white,CFCBC1
+Dez,Usual,Legs,jeans,faded denim blue,56697F
+Dez,Usual,Feet,"canvas sneakers, the left one undone",black,2C2D31
+Mags,Usual,Main,"an old customs coat to the middle of the thigh, with a darker badge-shaped patch and loose threads on the left of the chest where the badge was picked off",weathered navy,3C4756
+Mags,Usual,Under,a thick ribbed sweater,oatmeal,A79A83
+Mags,Usual,Legs,waterproof work trousers,dark olive gray,4A4B40
+Mags,Usual,Feet,rubber boots,black,26272A
+Gretchen,Usual,Main,"a sleeveless zip-up fleece vest with a plastic name tag on the left of the chest, the tag blank",dull raspberry,83505F
+Gretchen,Usual,Under,a long-sleeved striped cotton shirt,white and pale blue,C3CAD0
+Gretchen,Usual,Legs,pressed cotton trousers,beige,A89A7E
+Gretchen,Usual,Feet,walking shoes that have never left the sidewalk,white,DEDCD6
+Teddy,Usual,Main,"another man's wool overcoat, two sizes too big, worn open",camel,94795A
+Teddy,Usual,Under,a hooded sweatshirt with nothing on it,dark gray,45474A
+Teddy,Usual,Legs,jeans,black,2C2D31
+Teddy,Usual,Feet,sneakers with tape around one toe,gray,7F8184
+Fred,Usual,Main,"a double-breasted suit jacket in the cut of forty years ago, a fat felt pen with a red cap in the top pocket",midnight plum,433D4C
+Fred,Usual,Under,an ivory shirt with a wide collar and a dull gold tie,ivory,DAD4C6
+Fred,Usual,Legs,the suit's own trousers,midnight plum,433D4C
+Fred,Usual,Feet,polished slip-on shoes,black,222326

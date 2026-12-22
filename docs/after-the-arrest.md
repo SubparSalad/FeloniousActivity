@@ -2,7 +2,7 @@
 
 What you do once you're caught: booking, the night in the cell, bail, the week out on bail, court, county jail and, later, prison. This is a design with data tables and a checking tool, and from stage 2's rules the code is written and tested ([how it works](../Plugins/FeloniousSim/README.md#how-it-goes-after-an-arrest-in-short)). It is switched off until stage 2, has nothing in Unreal yet, and changes nothing in version one. It builds on the [law side design](https://claude.ai/artifact/UHZ27bHP4M1QTcimAgqbcV) (L numbers), [the case file](../Plugins/FeloniousSim/README.md) that stage 2 already has code for, [long-term progression](progression.md) and your ideas (# numbers). "List 312" means number 312 in the 500-idea list; those are still waiting for your pick, so the ones used here are suggestions until you say otherwise.
 
-What everybody says along the way is [the arrest and court story](story/caught-story.md).
+What everybody says along the way is [the arrest and court story](story/caught-story.md). How to build the smallest version in Unreal is in [build weeks 48 to 52](guides/build-weeks/weeks-48-52.md).
 
 **This is a game, not legal advice.** The county, the court and its rules are invented. They borrow the shape of the real US system and bend it wherever that plays better.
 
@@ -220,7 +220,7 @@ Stage 2, and short on purpose. Your stay is three to ten minutes: a handful of m
 
 In between, something happens: a man who lends soup, two for one by Friday. Four people, one deck, fifty-one cards. A face from your block with news that may be true. Soup is money in here, and the first lesson is what a debt feels like when you can't leave.
 
-**Coming home.** Mr. Pruitt puts a tenant in 4B while you're gone. A TENANT WAS PLACED IN YOUR UNIT. HE IS GONE NOW. MOSTLY. You owe one week's rent however long you were away, with three days before it's late. Day work is there for anybody with less than $260, three shifts a week, **whether they were ever arrested or not.** That's $210: the $160 rent before it's late, and $98 of new gear the week after. If only an arrest brought it, somebody broke would do better by getting caught.
+**Coming home.** Mr. Pruitt puts a tenant in 4B while you're gone. A TENANT WAS PLACED IN YOUR UNIT. HE IS GONE NOW. MOSTLY. You owe one week's rent however long you were away, with three days before it's late. Day work is there for anybody with less than $260, two shifts a week, **whether they were ever arrested or not.** That's $140, so the $160 rent is $20 short, and one eighth sold ($35) covers it. The week after pays for $98 of new gear. Somebody who sells nothing at all loses the room in the end, caught or not. If only an arrest brought day work, somebody broke would do better by getting caught.
 
 **Your regulars.** The ones who trust you least stop texting: three in ten after an arrest, half after a stay, one in five after a raid alone. They come back one a week, the ones who trusted you most first, and with half the trust they had. Somebody who already buys from a rival crew (stage 3) isn't counted: they had gone before the arrest.
 
@@ -230,11 +230,11 @@ Simulated players answered their regulars' texts for twelve weeks with free prod
 
 | Player | Usual cost of an arrest | Came out ahead |
 | --- | --- | --- |
-| Five regulars, keeps their money | $1,524 | Nobody |
-| Five regulars, spends nearly all of it every evening | $1,538 | Nobody |
-| Three regulars, keeps or spends | $1,679 or $1,863 | 2 in 2,880, by $128 at most: luck with who texts |
-| Two regulars, keeps or spends | $959 or $1,202 | About 1 in 40, all because their uncaught twin happened to lose the room |
-| Sells nothing, lives on day work | $350 or $514 | 80 in 2,880, by $20 at most: they worked one more shift |
+| Five regulars, keeps their money | $1,508 | Nobody |
+| Five regulars, spends nearly all of it every evening | $1,411 | Nobody |
+| Three regulars, keeps or spends | $1,670 or $1,767 | 2 in 2,880, by $128 at most: luck with who texts |
+| Two regulars, keeps or spends | $960 or $1,145 | About 1 in 40, all but one because their uncaught twin happened to lose the room |
+| Sells nothing, lives on day work | $370 or $965 | Nobody |
 
 By way out, for somebody with five regulars who keeps their money:
 
@@ -242,12 +242,15 @@ By way out, for somebody with five regulars who keeps their money:
 | --- | --- | --- | --- |
 | Pay all of it | $76 | $3,678 | $664 |
 | A bondsman | $802 | $5,170 | $1,845 |
-| Supervised release | $426 | $1,102 | $825 |
-| Wait inside | $784 | $1,623 | |
+| Supervised release | $356 | $1,071 | $774 |
+| Wait inside | $714 | $1,583 | |
 
-The first two look worst because those players had $30,000 in the bank, and a stay in county takes a tenth of it for lawyers. Nobody who kept their money lost the room because of an arrest, and neither did anybody with five regulars. The ones who did had two or three regulars, spent down to $189 every night and had $30,000 in the bank. That's too rich for day work, and nothing pays the rent from the bank yet.
+The first two look worst because those players had $30,000 in the bank, and a stay in county takes a tenth of it for lawyers. **Who loses the room.** Nobody who sells and keeps their money lost it because of an arrest, and neither did anybody with five regulars. One regular is enough: in 480 arrests of a player with a single regular and $300 or nothing saved, every one kept the room for twelve weeks. Two kinds of player do lose it:
 
-The court only collects from somebody who holds more than $260. A player who sells nothing and never holds that much can be up to $230 ahead in hand after one arrest, with the court still owed. It doesn't build up: caught every three weeks for half a year, they always end behind.
+- **Somebody who sells nothing.** Two shifts are $20 short of the rent every week. With $300 or more, and careful with it, they last the twelve weeks if they're never caught. After supervised release 1 in 6 lose the room, and after waiting inside more than half do. With nothing saved they lose it in the first week, unless an arrest gets in first.
+- **Somebody with $30,000 in the bank,** two or three regulars, who spends down to $189 every night. That's too rich for day work, and nothing pays the rent from the bank yet.
+
+The court only collects from somebody who holds more than $260. A player who sells little or nothing and never holds that much can be up to $300 ahead in hand after one arrest, with the court still owed. It doesn't build up: caught every three weeks for half a year, somebody who sells nothing always ends behind, and somebody with one regular was $15 ahead in hand at best.
 
 ## 5. Prison (Update 3)
 
@@ -431,5 +434,5 @@ None of these block anything, and each is a row or a cell to change.
 - **You can sell while on bail.** It's risky rather than forbidden, because a week without the core game would be a punishment.
 - **Rent after a stay is one week,** however long the stay was.
 - **The $300 in court costs, the late fee and the limits on day work** keep an arrest from paying. Without them, a broke player who was arrested earned more from day work than from selling. They were added here: `CourtCostsUSD`, `FineLateFeePercent` and `BrokeBelowUSD` in `DT_CustodyRules`, and `MaxTimes` for `OddJob`.
-- **Day work for every broke player,** from stage 2 on, is `DayWorkPerWeek`. Three shifts a week cover the rent. With two, somebody who's arrested and doesn't sell can lose the room. The [long-game report](balance/long-game.md#what-id-change-next) asked for the same thing, because the rent and the first debt fall due before the first crop.
+- **Day work for every broke player,** from stage 2 on, is `DayWorkPerWeek`. It's two shifts a week, so the rent stays a real threat: $140 against $160. One steady customer covers the rest, and somebody who sells nothing can lose the room. Three would cover the rent without selling. The [long-game report](balance/long-game.md#what-id-change-next) asked for the same thing, because the rent and the first debt fall due before the first crop.
 - **Regulars come back,** one a week with half their trust. `RegularBackDays` 0 makes them leave for good.

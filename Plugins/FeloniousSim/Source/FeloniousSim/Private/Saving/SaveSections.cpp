@@ -21,6 +21,7 @@
 #include "Saving/PreRollSaveSections.h"
 #include "Saving/ProductSaveSections.h"
 #include "Saving/RegularsSave.h"
+#include "Saving/PropertySaveSections.h"
 #include "Saving/RivalSaveSections.h"
 #include "Saving/RoadSaveSections.h"
 
@@ -650,6 +651,8 @@ namespace SaveSim
 			return CustodyVersion;
 		case Section::Rivals:
 			return RivalsVersion;
+		case Section::Property:
+			return PropertyVersion;
 		default:
 			return 0;
 		}

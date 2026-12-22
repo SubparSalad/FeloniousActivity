@@ -239,6 +239,18 @@ namespace CustodySim
 		}
 	}
 
+	namespace
+	{
+		// The places past the studio have bills and letters of their own.
+		void PlacesWait(const FHoldings& Has, const FData& Data, int HomeDay, bool bLong, FHeard& OutHeard)
+		{
+			if (Data.Rules.bEnabled && Has.Property != nullptr && Has.PropertyData != nullptr)
+			{
+				PropertySim::LockedUp(*Has.Property, *Has.PropertyData, HomeDay, bLong, OutHeard.Property);
+			}
+		}
+	}
+
 	FLost Follow(const FHoldings& Has, const FCustody& Custody, const FData& Data, const SkillSim::FCarryover& Carryover, const FEvent& Event,
 		int RentBill, FHeard& OutHeard)
 	{
@@ -248,18 +260,33 @@ namespace CustodySim
 			return TakeFor(Has, Data, Carryover, Event.From, Event.To, OutHeard);
 		case EEventType::Booked:
 			BillsWait(Has, Custody, Data, CaseSim::DayOf(Event.Minute), RentBill);
+			PlacesWait(Has, Data, CaseSim::DayOf(Event.Minute), false, OutHeard);
 			break;
 		case EEventType::WentInside:
 			WhileAway(Has, Custody, Data, Event.Index, RentBill);
+			PlacesWait(Has, Data, Event.Index, false, OutHeard);
 			break;
 		case EEventType::CameHome:
 			HomeEarly(Has, Event.Index);
+			if (Data.Rules.bEnabled && Has.Property != nullptr && Has.PropertyData != nullptr)
+			{
+				PropertySim::CameHome(*Has.Property, *Has.PropertyData);
+			}
 			break;
 		case EEventType::Sentenced:
-			// Nobody can earn the rent from inside an ankle monitor either.
-			if (Event.Index >= 0 && Event.Index < std::min(Data.LadderCount, MaxLadder) && Data.Ladder[Event.Index].Kind == ESentence::HouseArrest)
+			if (Event.Index >= 0 && Event.Index < std::min(Data.LadderCount, MaxLadder))
 			{
-				BillsWait(Has, Custody, Data, CaseSim::DayOf(Event.Minute) + Data.Ladder[Event.Index].Days, RentBill);
+				const ESentence Kind = Data.Ladder[Event.Index].Kind;
+				const int LastDay = CaseSim::DayOf(Event.Minute) + Data.Ladder[Event.Index].Days;
+				if (Kind == ESentence::HouseArrest)
+				{
+					// Nobody can earn the rent from inside an ankle monitor either.
+					BillsWait(Has, Custody, Data, LastDay, RentBill);
+				}
+				if (Kind == ESentence::HouseArrest || Kind == ESentence::Prison)
+				{
+					PlacesWait(Has, Data, LastDay, Kind == ESentence::Prison, OutHeard);
+				}
 			}
 			break;
 		default:

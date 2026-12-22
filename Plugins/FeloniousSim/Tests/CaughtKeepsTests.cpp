@@ -9,6 +9,7 @@
 #include "CustodyData.h"
 #include "EconomyData.h"
 #include "LaunderingData.h"
+#include "PropertyData.h"
 #include "SkillData.h"
 #include "StashData.h"
 #include "TestFramework.h"
@@ -21,6 +22,7 @@
 #include "Economy/EconomyModel.h"
 #include "Laundering/LaunderingModel.h"
 #include "Progression/Carryover.h"
+#include "Property/PropertyModel.h"
 #include "Storage/StashModel.h"
 
 #include <algorithm>
@@ -333,7 +335,7 @@ SIM_TEST("An arrest and then a stay take what the table says, and never the same
 	EXPECT_TRUE(Arrest.JarCash == Dollars(900) && Arrest.Bags == 6 && Player.Economy.Cash == 0 && Player.Bags.empty(), "the jar and what was on you");
 	EXPECT_NEAR(Arrest.Grams, 21.0, 1e-4, "21 g of it");
 	EXPECT_TRUE(Arrest.CleanMoney == 0 && Arrest.StashCash == 0 && Player.Stash.Bags.size() == 2, "the bank and the stash are untouched");
-	Player.Economy.Cash = Dollars(210); // three shifts at the car wash
+	Player.Economy.Cash = Dollars(210); // earned since, two shifts and two eighths
 	const FLost Stay = TakeFor(Player.Has(), Custody2().Data, Carryover(), ECaught::Bail, ECaught::Jail, Player.Heard);
 	EXPECT_TRUE(Stay.JarCash == 0 && Player.Economy.Cash == Dollars(210), "day work isn't dirty cash");
 	EXPECT_TRUE(Stay.CleanMoney == Dollars(100) && Player.Money.Bank == Dollars(900), "a tenth of the clean money goes on lawyers");
@@ -435,15 +437,12 @@ SIM_TEST("Coming home after a stay: one week's rent, three days to earn it, and 
 		EXPECT_TRUE(std::none_of(Events.begin(), Events.end(), [HomeDay](const EconomySim::FEvent& Event)
 			{ return Event.Type == EconomySim::EEventType::OrderTexted && Event.Minute < At(HomeDay, 0); }), Stay + "nobody texts an empty room");
 
-		// Two shifts a day at the car wash until the grace runs out.
-		for (int Day = HomeDay; Day <= LastDayOfGrace(Rules, HomeDay); ++Day)
-		{
-			EconomySim::AdvanceTo(Economy, Trade().Setup, At(Day, 20), Events);
-			Economy.Cash += 2 * Rules.Work[Custody2().Work("OddJob")].Pays;
-		}
+		// A week's day work and one eighth sold, before the grace runs out.
+		EconomySim::AdvanceTo(Economy, Trade().Setup, At(LastDayOfGrace(Rules, HomeDay), 20), Events);
+		Economy.Cash += Rules.Rules.DayWorkPerWeek * Rules.Work[Custody2().Work("OddJob")].Pays + Dollars(35);
 		EconomySim::AdvanceTo(Economy, Trade().Setup, At(HomeDay + 5, 9), Events);
 		const auto Paid = std::count_if(Events.begin(), Events.end(), [](const EconomySim::FEvent& Event) { return Event.Type == EconomySim::EEventType::BillPaid; });
-		EXPECT_TRUE(Paid == 1 && Economy.Cash > 0 && Economy.Bills[0].DaysLate == 0, Stay + "one week's rent out of day work, and something over");
+		EXPECT_TRUE(Paid == 1 && Economy.Cash > 0 && Economy.Bills[0].DaysLate == 0, Stay + "one week's rent out of day work and a sale, and something over");
 		FCustody Custody;
 		EXPECT_TRUE(HearOfRent(Custody, Events) && !HearOfRent(Custody, {}), Stay + "the judge would hear about it");
 	}
@@ -1097,6 +1096,84 @@ SIM_TEST("House arrest is spent at home: no day work, and the rent waits for the
 	EXPECT_TRUE(Story.Work("OddJob") == EResult::Done, "on probation there are");
 }
 
+SIM_TEST("A letter from the landlord across town waits while you're in a cell, and only prison ends the lease")
+{
+	const SimTest::FPropertyDataLoad Places = SimTest::LoadPropertyData(Data(), "Update2");
+	const SimTest::FCustodyDataLoad Later = SimTest::LoadCustodyData(Data(), "Stage3");
+	EXPECT_TRUE(Places.Problems.empty() && Later.Problems.empty(), "the tables load");
+	const int House = Places.Row("Calder_House");
+	const int StashHouse = Places.Row("Kilnside_StashHouse");
+	PropertySim::FStanding Known;
+	Known.Customers = 100;
+	Known.Contacts = 0xff;
+	PropertySim::FQuote Bill;
+	PropertySim::FEvents Letters;
+	// Rented on day 1 and never paid: the letter of day 36 says day 50.
+	PropertySim::FProperty Rented = PropertySim::NewProperty(Places.Data, At(1, 9));
+	EXPECT_TRUE(PropertySim::Take(Rented, Places.Data, Known, House, PropertySim::EDeal::Rent, Bill) == PropertySim::EResult::Done, "a house");
+	EXPECT_TRUE(PropertySim::Take(Rented, Places.Data, Known, StashHouse, PropertySim::EDeal::Buy, Bill) == PropertySim::EResult::Done, "and one of their own");
+	PropertySim::AdvanceTo(Rented, Places.Data, At(49, 12), Letters);
+	EXPECT_TRUE(PropertySim::Find(Rented, House)->OutDay == 50, "out tomorrow");
+
+	const auto After = [&](EEventType Type, int Index, FHeard& Heard)
+	{
+		PropertySim::FProperty Property = Rented;
+		FPlayer Player(49);
+		FHoldings Has = Player.Has();
+		Has.Property = &Property;
+		Has.PropertyData = &Places.Data;
+		FEvent Event;
+		Event.Type = Type;
+		Event.Minute = At(49, 12);
+		Event.Index = Index;
+		Follow(Has, NewCustody(1, At(49, 12)), Later.Data, Carryover(), Event, 0, Heard);
+		return Property;
+	};
+	const auto StillThere = [&](PropertySim::FProperty Property, int Day)
+	{
+		PropertySim::AdvanceTo(Property, Places.Data, At(Day, 12), Letters);
+		return PropertySim::Has(Property, House);
+	};
+	FHeard Heard;
+	EXPECT_TRUE(!StillThere(Rented, 50), "with nobody arrested, it's gone tomorrow");
+	const PropertySim::FProperty Booked = After(EEventType::Booked, 0, Heard);
+	EXPECT_TRUE(StillThere(Booked, 62) && !StillThere(Booked, 63), "booked: two weeks from today");
+	const PropertySim::FProperty Inside = After(EEventType::WentInside, 70, Heard);
+	EXPECT_TRUE(StillThere(Inside, 83) && !StillThere(Inside, 84), "inside until day 70: two weeks from then");
+	const int Ankle = Later.Rung("HouseArrest");
+	const PropertySim::FProperty AtHome = After(EEventType::Sentenced, Ankle, Heard);
+	const int Freed = 49 + Later.Data.Ladder[Ankle].Days;
+	EXPECT_TRUE(StillThere(AtHome, Freed + 13) && !StillThere(AtHome, Freed + 14), "house arrest: two weeks from the last day of it");
+	EXPECT_TRUE(Heard.Property.empty(), "nobody lost anything yet");
+
+	// Home sooner than the court said.
+	PropertySim::FProperty Early = Inside;
+	PropertySim::AdvanceTo(Early, Places.Data, At(55, 12), Letters);
+	FPlayer Player(55);
+	FHoldings Has = Player.Has();
+	Has.Property = &Early;
+	Has.PropertyData = &Places.Data;
+	FEvent Home;
+	Home.Type = EEventType::CameHome;
+	Home.Minute = At(55, 12);
+	Home.Index = 70;
+	Follow(Has, NewCustody(1, At(55, 12)), Later.Data, Carryover(), Home, 0, Heard);
+	EXPECT_TRUE(StillThere(Early, 68) && !StillThere(Early, 69), "home on day 55: two weeks from then");
+
+	// Prison isn't on the ladder before Update 3, so this puts it there.
+	FData Prison = Later.Data;
+	Prison.Ladder[Ankle].Kind = ESentence::Prison;
+	PropertySim::FProperty Convict = Rented;
+	Has.Property = &Convict;
+	FEvent Sentenced;
+	Sentenced.Type = EEventType::Sentenced;
+	Sentenced.Minute = At(49, 12);
+	Sentenced.Index = Ankle;
+	Follow(Has, NewCustody(1, At(49, 12)), Prison, Carryover(), Sentenced, 0, Heard);
+	EXPECT_TRUE(!PropertySim::Has(Convict, House) && PropertySim::Has(Convict, StashHouse), "prison ends the lease and not the deed");
+	EXPECT_TRUE(!Heard.Property.empty() && Heard.Property[0].Why == PropertySim::ELost::Sentence, "and says so");
+}
+
 SIM_TEST("A bond has to be paid: what the bondsman never got, the court collects")
 {
 	double Cost[2] = {};
@@ -1170,9 +1247,14 @@ SIM_TEST("Getting caught costs something every time, and leaves a way forward ev
 		return Out;
 	}();
 	constexpr int Weeks = 12;
-	const auto Live = [](std::uint64_t Seed, int Jar, bool bSells, bool bSpends, const FArrest& Arrest)
+	const auto Live = [](std::uint64_t Seed, int Jar, bool bSells, bool bSpends, const FArrest& Arrest, int Regulars = 99)
 	{
 		FStory Story(Seed, Custody2().Data);
+		for (size_t Index = 0; Index < Story.Player.Economy.Regulars.size(); ++Index)
+		{
+			// Everybody you know by name texts you, or only the first few.
+			Story.Player.Economy.Regulars[Index].bIntroduced = FullTrade().Customers[Index].bUndercover || Regulars-- > 0;
+		}
 		Story.Player.Stash.Cash = 0;
 		Story.Player.Money.Bank = std::string(Arrest.Route) == "PayInFull" || std::string(Arrest.Route) == "Bondsman" ? Dollars(30000) : 0;
 		Story.Judge = Arrest.bDropped ? &Strict : nullptr;
@@ -1245,13 +1327,22 @@ SIM_TEST("Getting caught costs something every time, and leaves a way forward ev
 				}
 			}
 		}
-		// Somebody who sells nothing gets by, and no better for the arrest. They may work off the court
+		// Broke, with one regular: day work and that one customer keep the room, caught or not.
+		for (const char* Route : { "", "Supervised", "WaitInside" })
+		{
+			for (const int Day : { 10, 12, 15, 17, 24 })
+			{
+				const FLife Small = Live(Seed, 0, true, false, FArrest{ *Route ? Day : 0, false, 0, Route }, 1);
+				EXPECT_TRUE(!Small.bEvicted, "seed " + std::to_string(Seed) + ", " + Route + ", day " + std::to_string(Day) + ": one regular and day work keep the room");
+			}
+		}
+		// Day work alone doesn't, and an arrest makes nobody better off. They may work off the court
 		// with a shift the other one didn't need, so the two can end a few dollars apart.
 		for (const bool bSpends : { false, true })
 		{
 			const FLife Free = Live(Seed, 0, false, bSpends, FArrest{});
 			const FLife Idle = Live(Seed, 0, false, bSpends, FArrest{ 10, false, 0, "Supervised" });
-			EXPECT_TRUE(!Idle.bEvicted && Idle.Money < Free.Money + 70.0, "seed " + std::to_string(Seed) + ": an arrest isn't a job, and it left $" + std::to_string(static_cast<int>(Idle.Money)) + " against $" + std::to_string(static_cast<int>(Free.Money)));
+			EXPECT_TRUE(Free.bEvicted && Idle.Money < Free.Money + 70.0, "seed " + std::to_string(Seed) + ": an arrest isn't a job, and it left $" + std::to_string(static_cast<int>(Idle.Money)) + " against $" + std::to_string(static_cast<int>(Free.Money)));
 		}
 	}
 }

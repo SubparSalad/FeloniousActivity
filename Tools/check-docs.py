@@ -52,6 +52,10 @@ PROPOSED = {
     "DT_BuyerClues", "DT_Chores", "DT_CoverStories", "DT_HidingSpots", "DT_Items",
     "DT_Noses", "DT_SearchProfiles", "DT_SmellLinks",
     "DT_SmellRooms", "DT_SmellSources", "DT_Wallets", "DT_WarmthEvents", "DT_Witnesses",
+    # docs/guides/build-weeks/weeks-39-43.md
+    "DT_StreetPeople",
+    # docs/guides/build-weeks/weeks-44-47.md
+    "DT_PatrolRules",
 }
 
 # Pages that GitHub or a tool shows on its own, so nothing needs to link to them.

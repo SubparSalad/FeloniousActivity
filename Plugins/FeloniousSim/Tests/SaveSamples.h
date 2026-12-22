@@ -13,6 +13,7 @@
 #include "EconomyData.h"
 #include "HeatData.h"
 #include "LaunderingData.h"
+#include "PropertyData.h"
 #include "RivalData.h"
 #include "RoadData.h"
 #include "SkillData.h"
@@ -25,6 +26,7 @@
 #include "Economy/PreRolls.h"
 #include "Growing/StrainGenetics.h"
 #include "Laundering/LaunderingModel.h"
+#include "Property/PropertyModel.h"
 #include "Rivals/RivalModel.h"
 #include "Road/RoadModel.h"
 #include "Saving/CustodySaveSections.h"
@@ -33,6 +35,7 @@
 #include "Saving/HeatSaveSections.h"
 #include "Saving/PlayerSaveSections.h"
 #include "Saving/ProductSaveSections.h"
+#include "Saving/PropertySaveSections.h"
 #include "Saving/RivalSaveSections.h"
 #include "Saving/RoadSaveSections.h"
 #include "Saving/SaveSections.h"
@@ -58,6 +61,7 @@ namespace SimTest
 		SaveSim::FRoadNames RoadNames;
 		FCustodyDataLoad Custody;
 		SaveSim::FCustodyNames CustodyNames;
+		FPropertyDataLoad Property;
 		FRivalDataLoad Rivals;
 		SaveSim::FRivalNames RivalNames;
 		std::vector<std::string> Problems;
@@ -74,6 +78,7 @@ namespace SimTest
 		Tables.Crew = LoadCrewData(DataFolder, "Update2");
 		Tables.Road = LoadRoadData(DataFolder, "Stage3");
 		Tables.RoadNames.Vehicles = Tables.Road.VehicleNames;
+		Tables.Property = LoadPropertyData(DataFolder, "Update2");
 		for (const EconomySim::FCustomer& Customer : Tables.Economy.Setup.Customers)
 		{
 			Tables.RoadNames.Customers.push_back(Customer.Name);
@@ -84,7 +89,7 @@ namespace SimTest
 		Tables.Rivals = LoadRivalData(DataFolder, "Stage3");
 		Tables.RivalNames = { Tables.Rivals.BlockNames, Tables.RoadNames.Customers };
 		for (const std::vector<std::string>* List : { &Tables.Economy.Problems, &Tables.Heat.Problems, &Tables.Skills.Problems, &Tables.Money.Problems,
-			&Tables.Case.Problems, &Tables.Crew.Problems, &Tables.Road.Problems, &Tables.Custody.Problems, &Tables.Rivals.Problems })
+			&Tables.Case.Problems, &Tables.Crew.Problems, &Tables.Road.Problems, &Tables.Custody.Problems, &Tables.Rivals.Problems, &Tables.Property.Problems })
 		{
 			Tables.Problems.insert(Tables.Problems.end(), List->begin(), List->end());
 		}
@@ -645,6 +650,40 @@ namespace SimTest
 			Rivals.LastSitDown = 7;
 			Rivals.bOffered = true;
 			return Rivals;
+		}
+
+		// The studio, a mortgaged house with a week owed and a letter on the mat, and a lock-up that was lost.
+		inline PropertySim::FProperty Property()
+		{
+			using namespace PropertySim;
+			FProperty Property;
+			Property.Minute = Now;
+			const int Today = DayOf(Now);
+			FPlace House;
+			House.Row = 1;
+			House.Hold = EHold::Owned;
+			House.SinceDay = 1;
+			House.Deposit = 5000; // the model leaves none on a place you own, and the save keeps it all the same
+			House.bHoles = true;
+			House.Rooms = Bit(ERoom::GrowRoom);
+			House.Searches = 1;
+			House.NextBillDay = Today + 3;
+			House.Owed = 24212;
+			House.LateSinceDay = 2;
+			House.bFeeAdded = true;
+			House.OutDay = Today + 52;
+			House.LoanLeft = 11183250;
+			House.LoanPerWeek = 17190;
+			House.bStreetMoney = true;
+			FPlace LockUp;
+			LockUp.Row = 3;
+			LockUp.NotBeforeDay = Today + 40;
+			Property.Places = { FPlace{ 0, EHold::Rented, 1 }, House, LockUp };
+			Property.Home = 1;
+			Property.InsideUntilDay = 4;
+			Property.PayThisWeek = 41000;
+			Property.ProvenPay = { 88000, 0, 91234 };
+			return Property;
 		}
 	}
 }

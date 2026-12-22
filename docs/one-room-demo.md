@@ -126,7 +126,7 @@ The [playtest kit](playtest/README.md) has everything for it: [how to judge each
 
 ## Later versions
 
-About 44 build weeks in all. Recommended: fold each into the roadmap stage it matches, so the roadmap's dates hold; built straight after version one they move stage 2 to about month 19. Decide at the fun check.
+About 44 build weeks in all. Recommended: fold each into the roadmap stage it matches, so the roadmap's dates hold; built straight after version one they move stage 2 to about month 19. Decide at the fun check. Version 2 has its walkthroughs already, [build weeks 27 to 38](guides/build-weeks/README.md#stage-2-heat-police-and-what-comes-after).
 
 | Version | Theme | Size | Fits with | Done when |
 | --- | --- | --- | --- | --- |
