@@ -120,6 +120,7 @@ These steps are from [Saving.md](../../../Plugins/FeloniousSim/Saving.md#switch-
    At the bottom, **Saved** (shown once the save is written), **Wake up** (Enter or Space) and **Save and quit**. Fill it once, when it opens, and never update it while it's up.
 
 3. **Lay out `WBP_TitleMenu`** in `L_Title` from [screen 9](../../ui/README.md#9-title-screen): Continue (only with a save, with its day and cash), New run (which asks first when there's a save, with the safe answer focused), Settings and Quit. Point the eviction screen's **Quit to title** at it.
+   - **A line for save trouble.** Put a text block along the bottom of `WBP_TitleMenu` and of the pause menu, and fill it when the menu opens: **Get Game Instance Subsystem** (class **Save Game Subsystem**) → **Get Problem** → **To Text** → **Set Text**. It's empty while all is well. Without it a player never sees that their save has a problem, because the red text you see in the editor most likely isn't drawn in a build for players.
 4. Version one's summary shows money, product and the plant line only. Heat and close calls join it in demo version 2.
 
 ### Part 4: Test the save
