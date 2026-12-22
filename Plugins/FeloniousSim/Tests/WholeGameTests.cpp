@@ -1246,6 +1246,7 @@ namespace
 			Read(Section::Rivals, "", [&](const FSection& In)
 			{
 				const bool bRead = ReadRivals(In, Tables.RivalNames, Rivals, Problem);
+				Expect(RivalSim::MatchRegulars(Economy, Tables.Selling, Rivals) == 0, "the regulars were saved buying where the crew says they do");
 				RivalSim::AfterLoading(Rivals, Tables.Rivals);
 				return bRead;
 			});
