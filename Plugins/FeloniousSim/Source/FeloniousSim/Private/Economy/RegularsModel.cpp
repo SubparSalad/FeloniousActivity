@@ -17,7 +17,8 @@ namespace EconomySim
 		const char* const TrustEventNames[TrustEventCount] = {
 			"FairWeight", "LightBag", "HeavyBag", "OnTime", "Late", "MissedMeeting", "BetterThanUsual",
 			"WorseThanUsual", "PriceBelowUsual", "PriceAboveUsual", "GaveCredit", "RefusedCredit",
-			"SoldBadBatch", "SlowReply", "NoReply", "SentAway"
+			"SoldBadBatch", "SlowReply", "NoReply", "SentAway",
+			"LikedSample", "DislikedSample"
 		};
 
 		// Trust runs from 0 to 100. A unit, not a balance number.
@@ -123,6 +124,15 @@ namespace EconomySim
 			(bAtDoor ? Memory->LastSaidAtDoorDay : Memory->LastSaidInTextDay) = Day;
 		}
 
+		// Product that isn't safe went home with them. A second lot doesn't start the wait again.
+		void StartSickness(FRegular& Regular, const FSetup& Setup, FMinute Now)
+		{
+			if (Regular.SickMinute <= 0)
+			{
+				Regular.SickMinute = Now + std::max(1, Setup.Trust.Rules.SickAfterHours) * MinutesPerHour;
+			}
+		}
+
 		// The friend this regular can send: a customer whose ReferredBy is them and who hasn't been sent yet.
 		int FriendToSend(const FEconomy& Economy, const FSetup& Setup, int Customer)
 		{
@@ -188,7 +198,9 @@ namespace EconomySim
 		case ETrustEvent::MissedMeeting:
 		case ETrustEvent::SlowReply:       // minutes
 		case ETrustEvent::BetterThanUsual:
-		case ETrustEvent::WorseThanUsual:  // the grade's number
+		case ETrustEvent::WorseThanUsual:
+		case ETrustEvent::LikedSample:
+		case ETrustEvent::DislikedSample:  // the grade's number
 			return static_cast<double>(Detail);
 		case ETrustEvent::PriceBelowUsual:
 		case ETrustEvent::PriceAboveUsual: // cents per gram, as dollars
@@ -413,6 +425,8 @@ namespace EconomySim
 		}
 		AtLeast("SickAfterHours", Rules.SickAfterHours, 0);
 		AtLeast("SickDays", Rules.SickDays, 0);
+		AtLeast("SampleMinGrams", static_cast<double>(Rules.SampleMinGrams), 0);
+		AtLeast("SampleAfterHours", Rules.SampleAfterHours, 0);
 		if (!(Rules.ReferralTrustShare >= 0.f && Rules.ReferralTrustShare <= 1.f))
 		{
 			Problems.push_back(Where + "ReferralTrustShare is a share, from 0 to 1");
@@ -701,10 +715,10 @@ namespace EconomySim
 			Regular.LastGrade = Order.Bag.Grade;
 			Regular.LastPaidPerGram = PaidPerGram;
 
-			// A bag that isn't safe, if they're going to use it. A second one doesn't start the wait again.
-			if (Order.Bag.Safety < Rules.SickBelowSafety && !Row.bUndercover && Regular.SickMinute <= 0)
+			// A bag that isn't safe, if they're going to use it.
+			if (Order.Bag.Safety < Rules.SickBelowSafety && !Row.bUndercover)
 			{
-				Regular.SickMinute = Economy.Minute + std::max(1, Rules.SickAfterHours) * MinutesPerHour;
+				StartSickness(Regular, Setup, Economy.Minute);
 			}
 
 			if (Order.bOnCredit)
@@ -778,7 +792,50 @@ namespace EconomySim
 			}
 		}
 
-		FMinute NextSickMinute(const FEconomy& Economy, FMinute Otherwise)
+		bool TakeSample(FEconomy& Economy, const FSetup& Setup, int Customer, const FBag& Sample)
+		{
+			if (Setup.Customers[static_cast<size_t>(Customer)].bUndercover)
+			{
+				return true; // his goes into an evidence bag
+			}
+			FRegular& Regular = RegularOf(Economy, Customer);
+			const bool bRemembersOne = std::any_of(Regular.Memories.begin(), Regular.Memories.end(), [](const FMemory& Memory)
+				{ return Memory.Event == ETrustEvent::LikedSample || Memory.Event == ETrustEvent::DislikedSample; });
+			if (Regular.SampleMinute > 0 || bRemembersOne)
+			{
+				return false;
+			}
+			if (Sample.Safety < Setup.Trust.Rules.SickBelowSafety)
+			{
+				StartSickness(Regular, Setup, Economy.Minute);
+				return true;
+			}
+			Regular.SampleMinute = Economy.Minute + std::max(1, Setup.Trust.Rules.SampleAfterHours) * MinutesPerHour;
+			Regular.SampleGrade = Sample.Grade;
+			return true;
+		}
+
+		void TrySamples(FEconomy& Economy, const FSetup& Setup, FEvents& OutEvents)
+		{
+			if (!Setup.Trust.bEnabled)
+			{
+				return;
+			}
+			for (int Index = 0; Index < static_cast<int>(Setup.Customers.size()); ++Index)
+			{
+				FRegular& Regular = RegularOf(Economy, Index);
+				if (Regular.SampleMinute <= 0 || Regular.SampleMinute > Economy.Minute)
+				{
+					continue;
+				}
+				Regular.SampleMinute = 0;
+				const bool bLiked = !Regular.bHasBought || Regular.SampleGrade >= Regular.LastGrade;
+				Record(Economy, Setup, Index, bLiked ? ETrustEvent::LikedSample : ETrustEvent::DislikedSample,
+					static_cast<float>(Regular.SampleGrade), OutEvents);
+			}
+		}
+
+		FMinute NextHomeMinute(const FEconomy& Economy, FMinute Otherwise)
 		{
 			FMinute Next = Otherwise;
 			for (const FRegular& Regular : Economy.Regulars)
@@ -786,6 +843,10 @@ namespace EconomySim
 				if (Regular.SickMinute > Economy.Minute)
 				{
 					Next = std::min(Next, Regular.SickMinute);
+				}
+				if (Regular.SampleMinute > Economy.Minute)
+				{
+					Next = std::min(Next, Regular.SampleMinute);
 				}
 			}
 			return Next;

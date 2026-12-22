@@ -7,6 +7,7 @@ SmallBox,2,Shoebox-sized box,Material,Count,None,"There's one under the sink. It
 LooseCash,3,Loose cash,Cash,Dollars,None,"The part of a pile of cash that isn't in a brick (C20). There are no notes to pick up: the game asks the jar how much is loose."
 RubberBand,3,Rubber band,Packaging,Count,RubberBands_100,"One band from a bag of 100. It's used up when the brick is opened."
 CashBrick,3,Cash brick,Cash,Count,None,"Notes with a band around them (C20). Still part of the pile's total. It takes less room and is counted at a glance, and its finish is how neat it is."
+SampleBag,3,Free sample,Product,Count,None,"A baggie with enough in it to try once, for giving away (C21). Like any bag it carries its batch's report card. Nobody buys one: it's too light for any order."
 MylarBag,4,Smell-proof bag,Packaging,Count,Bags_Mylar_50,"One bag from a pack of 50 (G33)."
 Groceries,5,Groceries,Food,Count,None,"Enough for one meal, from the corner store (#168)."
 Meal,5,Hot meal,Food,Count,None,"Eases hunger and does nothing else (#168, content rule 3)."

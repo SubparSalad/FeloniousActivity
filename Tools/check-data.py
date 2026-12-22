@@ -99,7 +99,7 @@ RESPONSES = ["None", "NeighborComment", "InspectionNotice", "PatrolSlowsDown", "
 TRUST_EVENTS = [
     "FairWeight", "LightBag", "HeavyBag", "OnTime", "Late", "MissedMeeting", "BetterThanUsual",
     "WorseThanUsual", "PriceBelowUsual", "PriceAboveUsual", "GaveCredit", "RefusedCredit",
-    "SoldBadBatch", "SlowReply", "NoReply", "SentAway",
+    "SoldBadBatch", "SlowReply", "NoReply", "SentAway", "LikedSample", "DislikedSample",
 ]
 BARKS = "Story/DT_Barks.csv"
 # The case file's names (Plugins/FeloniousSim/Source/FeloniousSim/Public/Case/CaseModel.h).
@@ -446,6 +446,8 @@ TABLES = {
         "SickBelowSafety": PERCENT,
         "SickAfterHours": ("int", 0, 168),
         "SickDays": ("int", 0, 30),
+        "SampleMinGrams": ("num", 0.05, 10),
+        "SampleAfterHours": ("int", 0, 168),
         "Notes": MAY_BE_BLANK,
     },
     "Economy/DT_CashRules.csv": {
@@ -3582,6 +3584,30 @@ def check_cash(rows_of):
                                                       "so banding it saves no counting. Put less.")
 
 
+def check_samples(rows_of):
+    """Design rules for free samples: one weighed out right is one a regular will take, and it uses up what is weighed."""
+    trust, recipes, steps = rows_of("Economy/DT_TrustRules.csv"), rows_of("Crafting/DT_Recipes.csv"), rows_of("Crafting/DT_RecipeSteps.csv")
+    if trust is None or recipes is None or steps is None:
+        return
+    bagging = recipes.get("Bag_Sample")
+    if bagging is None:
+        problem("Data/Crafting/DT_Recipes.csv", "needs a recipe named Bag_Sample: it's how a free sample is made.")
+        return
+    weigh = next((row for row in steps.values() if row["Recipe"] == "Bag_Sample" and row["Control"] == "Weight"), None)
+    if weigh is None:
+        problem("Data/Crafting/DT_Recipes.csv, row Bag_Sample", "has no Weight step in DT_RecipeSteps, so nothing says how much goes in a sample.")
+        return
+    target = num(weigh, "Target")
+    if num(bagging, "Input1Amount") != target:
+        problem("Data/Crafting/DT_Recipes.csv, row Bag_Sample, Input1Amount", f"is {bagging['Input1Amount']}, but the Weigh step in DT_RecipeSteps "
+                                                                             f"aims for {target:g}, and that is what comes out of the jar. Put {target:g}.")
+    lightest = round(target - num(weigh, "PerfectBand"), 4)
+    for name, row in trust.items():
+        if num(row, "SampleMinGrams") > lightest:
+            problem(f"Data/Economy/DT_TrustRules.csv, row {name}, SampleMinGrams", f"is {row['SampleMinGrams']}, but Bag_Sample aims for {target:g} g, so a "
+                                                                                   f"well-weighed sample could be refused at the door. Put {lightest:g} or less.")
+
+
 def check_gear(equipment, wear, items, recipes):
     """Gear that wears out, and the home repairs for it: cheaper than new, and sooner to fail."""
     if not equipment or wear is None:
@@ -5341,6 +5367,7 @@ def check_rules(tables):
     check_learning(rows_of)
     check_stash(rows_of)
     check_cash(rows_of)
+    check_samples(rows_of)
     check_gear(equipment, rows_of("Growing/DT_GearWear.csv"), craft_items, recipes)
     check_built(equipment, recipes)
     check_grow_room(plant_rules, rows_of("Growing/DT_GrowRoomRules.csv"), rows_of("Growing/DT_GrowProblems.csv"),

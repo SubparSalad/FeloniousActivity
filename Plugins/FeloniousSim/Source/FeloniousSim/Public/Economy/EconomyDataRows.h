@@ -458,6 +458,14 @@ struct FELONIOUSSIM_API FTrustRulesRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Bad batches", meta = (ClampMin = "0"))
 	int32 SickDays = 2;
 
+	/** A free sample lighter than this isn't enough to try: they won't take it. Keep it at or below the weight Bag_Sample aims for in DT_RecipeSteps. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Samples", meta = (ClampMin = "0"))
+	float SampleMinGrams = 0.4f;
+
+	/** Game hours after you hand over a sample that they make up their mind about it, at home. At least 1. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Samples", meta = (ClampMin = "0"))
+	int32 SampleAfterHours = 14;
+
 	/** Designer notes. Not shown to players. */
 	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
 	FString Notes;

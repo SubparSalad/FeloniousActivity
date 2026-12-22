@@ -445,6 +445,26 @@ class WhatTheGameNeeds(Workshop):
         self.replace("Crafting/DT_RecipeLearning.csv", ",3,Band_Cash,", ",3,Band_Money,")
         self.assert_says("Data/Economy/DT_CashRules.csv", "needs a row named Demo", "Data/Crafting/DT_Recipes.csv", "needs a recipe named Band_Cash", count=2)
 
+    def test_free_samples(self):
+        trust, recipes, steps = "Economy/DT_TrustRules.csv", "Crafting/DT_Recipes.csv", "Crafting/DT_RecipeSteps.csv"
+        for table, row, column, value, where, says in (
+                (trust, "Demo", "SampleMinGrams", "0.6", "Demo, column SampleMinGrams", "Bag_Sample aims for 0.5 g"),
+                (trust, "Demo", "SampleMinGrams", "0.47", "Demo, column SampleMinGrams", "0.45 or less"),
+                (recipes, "Bag_Sample", "Input1Amount", "1", "Bag_Sample, column Input1Amount", "Put 0.5"),
+                (steps, "Bag_Sample_1", "Target", "0.8", "Bag_Sample, column Input1Amount", "Put 0.8")):
+            with self.subTest(table=table, column=column, value=value):
+                path = self.root / "Data" / table
+                was = path.read_text(encoding="utf-8")
+                self.set_cell(table, row, column, value)
+                self.assert_says(f"Row {where}: ", says, count=1)
+                path.write_text(was, encoding="utf-8")
+
+    def test_free_samples_without_their_recipe(self):
+        for table in ("Crafting/DT_Recipes.csv", "Crafting/DT_RecipeSteps.csv", "Crafting/DT_RecipeLearning.csv"):
+            path = self.root / "Data" / table
+            path.write_text(path.read_text(encoding="utf-8").replace("Bag_Sample", "Bag_Free"), encoding="utf-8")
+        self.assert_says("Data/Crafting/DT_Recipes.csv", "needs a recipe named Bag_Sample", count=1)
+
     def test_a_row_version_one_cant_do_without(self):
         # Nothing else in the tables points at it, and after a commit git doesn't miss it either.
         self.replace("Economy/DT_Bills.csv", "Rent,1,", "Rents,1,")

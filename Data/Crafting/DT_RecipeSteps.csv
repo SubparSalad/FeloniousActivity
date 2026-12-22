@@ -4,6 +4,7 @@ Bag_Zip_1,1,Bag_Zip,1,Weigh,Weight,Order,0,0.05,0.5,0,None,False,0,"Grams on the
 Build_FloorStash_1,2,Build_FloorStash,1,Lift the board,Force,Fixed,1,0.15,0.8,0.5,LoudWork,False,1,"The value is how hard you lever, where 1 is just right. Past 1.5 the board cracks loudly but the stash still gets built."
 Build_FloorStash_2,2,Build_FloorStash,2,Set it flush,Finish,Fixed,1,0.05,0.5,0,None,False,2,"The value is how flush the board sits, from 0 to 1. Counts twice as much as lifting."
 Band_Cash_1,3,Band_Cash,1,Square it up,Finish,Fixed,1,0.1,0.6,0,None,False,1,"The value is how square the stack is when the band goes on, from 0 to 1. A rushed one bulges."
+Bag_Sample_1,3,Bag_Sample,1,Weigh,Weight,Fixed,0.5,0.05,0.25,0,None,False,0,"Grams on the pan against half a gram, about one small bud. What the bag takes out of the jar is what is really on the pan. Too light and nobody will take it (SampleMinGrams in DT_TrustRules)."
 Bag_Mylar_1,4,Bag_Mylar,1,Weigh,Weight,Order,0,0.05,0.5,0,None,False,0,"As Bag_Zip_1."
 Clean_TrimKit_1,4,Clean_TrimKit,1,Wipe them down,Finish,Fixed,1,0.1,0.7,0,None,False,1,"The value is how much of the resin came off, from 0 to 1. Nine tenths is clean."
 Cook_Noodles_1,5,Cook_Noodles,1,Take it off the heat,Time,Fixed,20,3,12,10,SmokeAlarm,True,1,"The value is real seconds on the heat in the mini-game. Ten seconds past the target and it burns."
