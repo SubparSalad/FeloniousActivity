@@ -22,24 +22,13 @@ namespace SaveSim
 	{
 		// ---- Gear ----
 
-		template <typename TFields, typename TGear>
-		void GearFields(TFields& Fields, TGear& Gear)
-		{
-			auto& [Condition, LifeScale, bStuckOn, Finish] = Gear;
-			Fields.Share(1, Condition);
-			Fields.Share(2, LifeScale);
-			Fields.Bool(3, bStuckOn);
-			Fields.Share(4, Finish);
-		}
-
 		template <typename TFields, typename TPiece>
 		void PieceFields(TFields& Fields, TPiece& Piece)
 		{
 			auto& [SaveId, EquipmentRow, Gear] = Piece;
 			Fields.Text(1, SaveId);
 			Fields.Text(2, EquipmentRow);
-			Fields.Must(3);
-			Fields.Object(3, [&Piece](auto& Inner) { GearFields(Inner, Piece.Gear); });
+			Fields.Model(3, Gear, &WriteGear, &ReadGear);
 			Fields.Check(!SaveId.empty() && !EquipmentRow.empty());
 		}
 
@@ -113,12 +102,12 @@ namespace SaveSim
 		}
 	}
 
-	FSection WriteGear(const FHomeGearSave& Home)
+	FSection WriteHomeGear(const FHomeGearSave& Home)
 	{
 		return WriteSectionWith(GearVersion, Home, [](auto& Fields, auto& Model) { HomeGearFields(Fields, Model); });
 	}
 
-	bool ReadGear(const FSection& Section, FHomeGearSave& Out, std::string& OutProblem)
+	bool ReadHomeGear(const FSection& Section, FHomeGearSave& Out, std::string& OutProblem)
 	{
 		return ReadSectionWith(Section, GearVersion, "gear", Out, OutProblem, [](auto& Fields, auto& Model) { HomeGearFields(Fields, Model); });
 	}

@@ -78,7 +78,7 @@ namespace
 		Each("supplies", Section::Supplies, Supplies(), &WriteSupplies, &ReadSupplies);
 		Each("bags", Section::Bags, Shelf(), &WriteBags, &ReadBags);
 		Each("scale", Section::Scale, Scale(), &WriteScale, &ReadScale);
-		Each("gear", Section::Gear, Gear(), &WriteGear, &ReadGear);
+		Each("gear", Section::Gear, Gear(), &WriteHomeGear, &ReadHomeGear);
 		Each("stash", Section::Stash, Stash(), &WriteStash, &ReadStash);
 
 		const std::vector<std::string>& Levels = SimTest::SaveTables().Heat.LevelNames;

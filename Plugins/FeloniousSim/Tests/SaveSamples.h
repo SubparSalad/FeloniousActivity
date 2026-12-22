@@ -201,6 +201,7 @@ namespace SimTest
 			SaveSim::FScaleSave Scale;
 			Scale.Pan.TrueGrams = 0.75f;
 			Scale.Random.State = 12345u;
+			Scale.Gear = { 0.6875f, 1.0625f, false, 1.f, 12 }; // a little off by now
 			return Scale;
 		}
 
@@ -208,8 +209,8 @@ namespace SimTest
 		inline SaveSim::FHomeGearSave Gear()
 		{
 			SaveSim::FHomeGearSave Home;
-			Home.Pieces = { { "Fan1", "Fan_Clip", { 0.375f, 1.0625f, false, 1.f } }, { "Exhaust1", "Exhaust_FanBox", { 0.8125f, 0.9375f, false, 0.71875f } },
-				{ "Timer1", "Timer_Outlet", { 0.f, 0.875f, true, 1.f } } };
+			Home.Pieces = { { "Fan1", "Fan_Clip", { 0.375f, 1.0625f, false, 1.f, 0 } }, { "Exhaust1", "Exhaust_FanBox", { 0.8125f, 0.9375f, false, 0.71875f, 0 } },
+				{ "Timer1", "Timer_Outlet", { 0.f, 0.875f, true, 1.f, 11 } } };
 			Home.Random.State = 0xC0FFEEu;
 			return Home;
 		}

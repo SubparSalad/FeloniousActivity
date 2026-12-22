@@ -590,7 +590,7 @@ namespace Stress
 				break;
 			}
 			case SaveSim::Section::Gear:
-				ExerciseLater<SaveSim::FHomeGearSave>("gear", Section, Rng, C, bReadersOnly, 60, &SaveSim::ReadGear, &SaveSim::WriteGear, &SimTest::PlayGear::Step);
+				ExerciseLater<SaveSim::FHomeGearSave>("gear", Section, Rng, C, bReadersOnly, 60, &SaveSim::ReadHomeGear, &SaveSim::WriteHomeGear, &SimTest::PlayGear::Step);
 				break;
 			case SaveSim::Section::Stash:
 				ExerciseLater<SaveSim::FStashSave>("stash", Section, Rng, C, bReadersOnly, 60, &SaveSim::ReadStash, &SaveSim::WriteStash, &SimTest::PlayStash::Step);

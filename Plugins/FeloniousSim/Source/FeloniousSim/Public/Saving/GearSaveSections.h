@@ -52,11 +52,11 @@ namespace SaveSim
 		CraftSim::FRandom Random; // where the next new piece gets its luck
 	};
 
-	FSection WriteGear(const FHomeGearSave& Home);
+	FSection WriteHomeGear(const FHomeGearSave& Home);
 
 	// False, with a message for the player in OutProblem, if the section is damaged or was
 	// saved by a newer version of the game; Out is left as it was.
-	bool ReadGear(const FSection& Section, FHomeGearSave& Out, std::string& OutProblem);
+	bool ReadHomeGear(const FSection& Section, FHomeGearSave& Out, std::string& OutProblem);
 
 	// ---- Stash: section 25, one per hiding spot ----
 

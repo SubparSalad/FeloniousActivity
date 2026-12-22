@@ -57,7 +57,7 @@ namespace SimTest::PlayGear
 	inline bool Reload(const FHomeGearSave& In, FHomeGearSave& Out)
 	{
 		std::string Problem;
-		return ReadGear(WriteGear(In), Out, Problem);
+		return ReadHomeGear(WriteHomeGear(In), Out, Problem);
 	}
 
 	// A day in a home full of gear: everything runs, what quit gets fixed or replaced, and now

@@ -83,7 +83,7 @@ SIM_TEST("gear save: gear with broken numbers is refused, and what was loaded st
 		FHomeGearSave Out;
 		Out.Random.State = 77;
 		std::string Problem;
-		EXPECT_TRUE(!ReadGear(WriteGear(Home), Out, Problem) && !Problem.empty(), What + " is refused");
+		EXPECT_TRUE(!ReadHomeGear(WriteHomeGear(Home), Out, Problem) && !Problem.empty(), What + " is refused");
 		EXPECT_TRUE(Out.Random.State == 77 && Out.Pieces.empty(), What + ": nothing was changed");
 	};
 	constexpr float NotANumber = std::numeric_limits<float>::quiet_NaN();

@@ -197,7 +197,7 @@ SIM_TEST("save fixtures: the save in LaterVersion1 loads with every value it was
 		Got[Name] = bRead ? SimTest::InWords(Value) : std::vector<std::string>();
 	};
 	Take("Pot", Section::Plant, "Pot1", FPlantSave(), &ReadPlant);
-	Take("Gear", Section::Gear, DemoHomeSaveKey, FHomeGearSave(), &ReadGear);
+	Take("Gear", Section::Gear, DemoHomeSaveKey, FHomeGearSave(), &ReadHomeGear);
 	Take("Stash", Section::Stash, FloorStashSaveKey, FStashSave(), &ReadStash);
 	Take("Bank", Section::Bank, "Player1", LaunderingSim::FMoney(), [&Fronts](const FSection& In, LaunderingSim::FMoney& Out, std::string& Problem)
 	{
