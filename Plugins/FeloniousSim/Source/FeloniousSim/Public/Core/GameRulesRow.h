@@ -69,6 +69,10 @@ struct FELONIOUSSIM_API FGameRulesRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
 	FName RoadRules;
 
+	/** Row name in DT_PropertyRules (renting and buying places around town: deposits, late rent, mortgages and how a place is lost), or None: there is only the studio in this preset. None in the one-room demo; it arrives in stage 3. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
+	FName PropertyRules;
+
 	/** Real minutes for one whole in-game day, night included. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Time")
 	float RealMinutesPerGameDay = 15.f;

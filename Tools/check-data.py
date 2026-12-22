@@ -342,6 +342,7 @@ TABLES = {
         "CaseRules": row_of("DT_CaseRules"),
         "CrewRules": row_of("DT_CrewRules"),
         "RoadRules": row_of("DT_RoadRules"),
+        "PropertyRules": row_of("DT_PropertyRules"),
         "RealMinutesPerGameDay": ("num", 0.5, 240),
         "StartDayOfWeek": ("enum", WEEKDAYS),
         "WakeUpHour": ("int", 0, 23),
@@ -1489,6 +1490,8 @@ TABLES.update({
         "bMortgage": ("bool",),
         "FloorAreaM2": ("num", 1, 100000),
         "GrowTier": ("int", 0, 5),
+        "PlantSpots": ("int", 0, 10000),
+        "PlantSpotsWired": ("int", 0, 10000),
         "PowerLimitWatts": ("num", 0, 10000000),
         "bFitsGrowRoom": ("bool",),
         "bFitsLab": ("bool",),
@@ -1502,6 +1505,29 @@ TABLES.update({
         "XM": MAP_METERS,
         "YM": MAP_METERS,
         "Unlocks": ("text",),
+        "Notes": MAY_BE_BLANK,
+    },
+    "World/DT_PropertyRules.csv": {
+        "Release": ("enum", CASE_RELEASES),
+        "BillHour": HOUR,
+        "DepositPercent": PERCENT,
+        "LateFeeAfterDays": ("int", 0, 365),
+        "LateFeeUSD": MONEY,
+        "RentNoticeAfterDays": ("int", 1, 365),
+        "RentOutAfterDays": ("int", 1, 365),
+        "LoanNoticeAfterDays": ("int", 1, 365),
+        "LoanOutAfterDays": ("int", 1, 365),
+        "RefusedWeeks": ("int", 0, 520),
+        "SearchesToLose": ("int", 2, 100),
+        "DownPaymentPercent": PERCENT,
+        "LoanYears": ("int", 1, 50),
+        "LoanInterestPercent": ("num", 0, 50),
+        "LoanPaymentPercent": ("num", 1, 100),
+        "ProvenWeeks": ("int", 1, 104),
+        "LoanContact": row_of("DT_Contacts"),
+        "SellAfterWeeks": ("int", 0, 520),
+        "SellFeePercent": PERCENT,
+        "ForeclosurePercent": PERCENT,
         "Notes": MAY_BE_BLANK,
     },
     "World/DT_TravelModes.csv": {
@@ -2776,6 +2802,7 @@ LOOKED_UP = {
     "Progression/DT_SkillRules.csv": {"Arcade": "it's the preset with faster practice", "Hardcore": "it's the preset with rust"},
     "Progression/DT_SkillMilestones.csv": dict.fromkeys(MILESTONES_READ, "the skills look it up to know what you can do"),
     "Road/DT_RoadRules.csv": {"Update1": "the dog and the checkpoint arrive with it in Update 1"},
+    "World/DT_PropertyRules.csv": {"Stage3": "renting the house plays by it in stage 3", "Update1": "the lock-up and the grow house arrive with it in Update 1"},
     "World/DT_TravelModes.csv": {"Walk": "you can always go on foot"},
 }
 
@@ -2821,6 +2848,10 @@ CLIMBS = {
     "Road/DT_RoadRules.csv": [
         ("DogLimitGrams <= SmellLimitGrams", "A dog's nose is better than an officer's."),
         ("TagWarnDays < TagRenewDays", "The warning comes before the tag runs out."),
+    ],
+    "World/DT_PropertyRules.csv": [
+        ("LateFeeAfterDays <= RentNoticeAfterDays", "A landlord adds the fee before the letter with a date on it."),
+        ("RentNoticeAfterDays <= LoanNoticeAfterDays", "A bank waits longer than a landlord."),
     ],
     "Hallway/DT_HallRoutines.csv": [
         ("FromHour < ToHour", "A routine starts and ends on the same day."),
@@ -4792,6 +4823,12 @@ def check_world(rows_of):
                 problem(f"Data/Progression/{table}.csv, row {name}, {target}",
                         f"'{row.get(target)}' is not a row in DT_Places, so the visit could never happen.")
 
+    rules = rows_of("World/DT_PropertyRules.csv")
+    for name in DEMO_PRESETS:
+        if game_rules.get(name, {}).get("PropertyRules", "None") != "None":
+            problem(f"Data/Core/DT_GameRules.csv, row {name}, PropertyRules",
+                    "must be None: the one-room demo has one room. Other places arrive in stage 3, in a preset of their own.")
+    deposit = max((num(row, "DepositPercent") or 0 for row in (rules or {}).values()), default=None)
     waiting = set()
     for name, row in properties.items():
         where = f"{folder}DT_Properties.csv, row {name}"
@@ -4831,6 +4868,17 @@ def check_world(rows_of):
             problem(f"{where}, BuyRelease", "is the release you can buy it in: set it for Buy and Either, and use Never for the rest.")
         elif when(row.get("BuyRelease")) < when(row.get("Release")):
             problem(f"{where}, BuyRelease", "you can't buy it before it exists (Release).")
+        # What grows there: nothing without a grow space, and more once it's wired only where a grow room fits.
+        spots, wired = num(row, "PlantSpots"), num(row, "PlantSpotsWired")
+        if None not in (spots, wired):
+            if (num(row, "GrowTier") == 0) != (wired == 0):
+                problem(f"{where}, PlantSpots", "goes with GrowTier: tier 0 is nowhere to grow, so 0 plants, and every other tier has room for some.")
+            if wired < spots or (wired > spots and row.get("bFitsGrowRoom") != "True"):
+                problem(f"{where}, PlantSpotsWired", "is how many plants fit with a grow room: more than PlantSpots where bFitsGrowRoom is True, "
+                                                     "and the same number where it isn't.")
+        if source == "Here" and rent and deposit is not None and upfront * (1 - deposit / 100) < rent:
+            problem(f"{where}, UpfrontUSD", f"leaves less than a week's rent after the deposit (DT_PropertyRules DepositPercent, {deposit:g}). "
+                                            f"Ask for ${rent / (1 - deposit / 100):,.0f} or more." if deposit < 100 else "is all deposit, so the first rent is never paid.")
         if row.get("bMortgage") == "True" and not price:
             problem(f"{where}, bMortgage", "a bank lends against a price: set PriceUSD.")
 

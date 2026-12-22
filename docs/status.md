@@ -100,7 +100,7 @@ Months 16 to 26, with demo versions 3 to 5.
 | [The radio](audio/radio.md) | ✅ | ✅ | ⬜ | ✅ | ⬜ | Claude can prepare its code and its art |
 | [Hours, nerve and cover stories](mechanics/08-hours-in-the-day.md) | ✅ | ⬜ | ⬜ |  |  | Claude can prepare its numbers and its code |
 | [The long climb](progression.md) | ✅ | ✅ | ⬜ |  |  | Claude can prepare its code |
-| [The town past the Halcyon](world/README.md) | ✅ | ✅ |  | ✅ | ⬜ | Claude can prepare its art |
+| [The town past the Halcyon](world/README.md) | ✅ | ✅ | ✅ | ✅ | ⬜ | Claude can prepare its art |
 | [Rival crews](rivals.md) | ✅ | ✅ | ⬜ |  |  | Claude can prepare its code |
 | [Running the laundromat](fronts.md) | ✅ | ✅ | ⬜ |  |  | Claude can prepare its code |
 | [Money washing and the first front](../Plugins/FeloniousSim/README.md#how-money-washing-works-in-short) | ✅ | ✅ | ✅ |  |  | Prepared, waiting for its stage |

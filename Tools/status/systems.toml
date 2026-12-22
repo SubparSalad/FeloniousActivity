@@ -548,6 +548,8 @@ stage = "3"
 design = ["docs/world/README.md", "docs/world/town-guide.md"]
 numbers = ["Data/World"]
 content = ["docs/world/corvale-map.svg"]
+code = ["Property"]
+tests = ["PropertyModelTests.cpp", "PropertySaveTests.cpp"]
 coming = ["art"]
 
 [[system]]

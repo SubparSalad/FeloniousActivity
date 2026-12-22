@@ -2,9 +2,9 @@
 // player, and prints what happened as JSON for Tools/long-game.sh.
 //
 // Real code: plants, drying and curing, grades, selling and regulars, heat,
-// the case file, washing money, crew, deliveries and stops, skills, and what
-// getting caught takes. Stand-ins, where only a design exists: what a place has
-// room for, off-map buyers, strangers shopping around, rival crews, the week on
+// the case file, washing money, crew, deliveries and stops, skills, places
+// around town, and what getting caught takes. Stand-ins, where only a design
+// exists: off-map buyers, strangers shopping around, rival crews, the week on
 // bail and the sentence. Tools/balance/long-game.csv lists every one.
 //
 // It reads the tables under SIM_REPO_ROOT and never writes to them.

@@ -104,7 +104,7 @@ More groups of tables join this folder from other parts of the work:
 - **Story:** `Story/` holds the characters, scenes and text lines, with its own notes in `Story/README.md`. A customer's row name here (`Lenny`, `Kai`, `Nadia`, `Stranger`, `Referral`, `Undercover`) is the same as their row in `Story/DT_Characters`, and their `DisplayName`, `Age` and `Version` must match it there. `DT_CaughtCast`, `DT_CaughtScenes` and `DT_CaughtLines` are what's said after an arrest, in stage 2.
 - **Settings and captions:** `UI/` holds the settings screen as data: `DT_Settings` (one row per setting: its tab, limits, default, help line and where it's saved), `DT_SettingOptions` (the choices of each setting that has choices) and `DT_SoundCaptions` (the words shown for each sound that carries news, and what the room shows at the same moment). The design is in [Settings and accessibility](../docs/settings-and-accessibility.md). A new setting is a new row here plus one case in `Apply Setting`.
 - **Screen text:** `UI/DT_ScreenText.csv` holds the small words nobody says out loud: what a key does, why it can't right now, first-use hints, words a screen fills in ("Around 8 p.m.") and the loading tips. Each row's `Kind` says where it shows. The rules, and how long each kind may be, are in [the small words](../docs/ui/screen-text.md).
-- **World:** `World/` holds the town past the one-room demo (districts, blocks, places, property, ways to travel, invented brands and the words on signs, first used from stage 2), with every column explained in `World/README.md`. The design and its maps are in [docs/world](../docs/world/README.md).
+- **World:** `World/` holds the town past the one-room demo (districts, blocks, places, property, ways to travel, the rules for renting and buying, invented brands and the words on signs, first used from stage 2), with every column explained in `World/README.md`. The design and its maps are in [docs/world](../docs/world/README.md).
 - **Radio:** `Radio/` holds what the two news stations can say and what makes them say it (demo version 5 and later), with every column explained in [Radio/README.md](Radio/README.md) and the design in [docs/audio/radio.md](../docs/audio/radio.md). The demo's radio lines are in `Story/DT_Barks`.
 - **Phone:** `Phone/` holds how everybody writes on the phone, and every text and voicemail that isn't an order or part of a scene (demo version 3 and later), with every column explained in [Phone/README.md](Phone/README.md) and the design in [docs/story/phone.md](../docs/story/phone.md).
 - **Characters:** `Character/` holds the character creator's tables (looks, parts, colors, pronouns, voices and sliders, first used in demo versions 5 and 6), with its own notes in `Character/README.md`. Its `DT_CreatorRules` has one row per preset in `DT_GameRules`, with the same row names.
@@ -403,6 +403,15 @@ The road tables belong to stage 3, "one car": deliveries, what you ride, and wha
 - **The tests read these tables.** `bash Tools/test-sim.sh` plays eight weeks of deliveries on the town map. Careful drivers are left alone, ordinary ones are stopped about once in ten days, and careless ones are arrested in the second week. If a change moves one of those, the test says which.
 
 New vehicles and answers are data only. A new place, reason, question or effect needs code, so ask Claude: the name goes into `RoadModel.h` in `Plugins/FeloniousSim/Source/FeloniousSim/Public/Road/` and into the `ROAD_` lists in `Tools/check-data.py`.
+
+## Places to rent and buy (stage 3, switched off until then)
+
+The house on Calder, and later a lock-up, a grow house, a stash house, a bungalow and a warehouse. The design is [Places you can hold](../docs/world/README.md#places-you-can-hold), every column is explained in [World/README.md](World/README.md), and how the rules use the numbers is in [the plugin's README](../Plugins/FeloniousSim/README.md#how-places-around-town-work-in-short).
+
+- **The switch.** `DT_GameRules` has a `PropertyRules` column. `None` means there is only the studio; a row name of `World/DT_PropertyRules` switches the rest on. `VersionOne` and `FullDemo` say `None`, and `python3 Tools/check-data.py` refuses anything else for them.
+- **A price lives in one place.** What a place costs is in `World/DT_Properties`, or in the `Progression/DT_Unlocks` row that its `Grant` names. The studio's rent is in `Economy/DT_Bills`, and a front's price in `Money/DT_FrontTypes`.
+- **The rent sets the deposit.** `DepositPercent` of the money to move in comes back when you leave. The rest is rent paid ahead, so a new place always starts with a few weeks before its first bill.
+- **The tests read these tables.** If a change lets somebody earn or wash money by trading houses, `bash Tools/test-sim.sh` says so.
 
 ## After an arrest (stage 2, not built yet)
 
