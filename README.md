@@ -74,7 +74,7 @@ Day to day, from the repository folder:
 | `bash Tools/generate-project-files.sh` | Refreshes the VS Code project after adding C++ files |
 | `bash Tools/test-sim.sh` | Runs the simulations' automatic tests, without Unreal |
 | `bash Tools/check-repo.sh` | Run before every push. Checks big files are in Git LFS and nothing generated is committed, then checks the data tables, the long climb's pacing and the docs |
-| `python3 Tools/check-data.py` | Checks the data tables in `Data/` before you import them |
+| `python3 Tools/check-data.py` | Checks every cell of the data tables in `Data/` before you import them, and says what to put where one is wrong ([how to read it](docs/guides/changing-numbers.md)) |
 | `python3 Tools/check-docs.py` | Checks the docs: every link, file name and test count |
 | `python3 Tools/status.py` | Brings [the project status](docs/status.md) up to date after you add a page, a table or code. `--page` also builds it as a page for a phone |
 | `python3 Tools/story.py build` | Checks the dialogue tables and rebuilds the readable script after you edit a line |
