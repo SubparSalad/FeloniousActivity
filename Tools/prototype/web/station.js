@@ -129,10 +129,11 @@ export function createStation(game) {
       ui = next;
       sealed = 0;
       seal.relabel();
-      // One tray and nothing chosen: start weighing from it straight away.
+      // Nothing chosen, or nothing left in it: start weighing from a tray with buds straight away.
       const trays = ui.view.trays.filter((t) => t.where === 'table');
       const chosen = trays.find((t) => t.key === ui.view.scale.tray);
-      if (!chosen && trays.length) game.send(`tray ${(trays.find((t) => t.grams > 0) || trays[0]).key}`);
+      const usedUp = !chosen || (chosen.grams <= 0 && ui.view.scale.reading <= 0);
+      if (usedUp && trays.length) game.send(`tray ${(trays.find((t) => t.grams > 0) || trays[0]).key}`);
       draw();
     },
     update(next) {

@@ -172,9 +172,10 @@ export function createRoom({ host, strip, scenes, settings, onSpot, onUse }) {
         'aria-label': thing.reason ? `${thing.name}. ${thing.reason}` : `${thing.verb || ''} ${thing.name}`.trim(),
       }, part.hots);
       if (thing.reason) group.setAttribute('aria-disabled', 'true');
-      // A hit area at least a fingertip wide.
+      // A hit area at least a fingertip wide, unless its neighbours stand right beside it:
+      // then a wider one would take the taps meant for them.
       const least = 44 / state.scale;
-      const padX = Math.max(0, (least - w) / 2);
+      const padX = thing.packed ? 0 : Math.max(0, (least - w) / 2);
       const padY = Math.max(0, (least - h) / 2);
       el('rect', { class: 'hit', x: x - padX, y: y - padY, width: w + padX * 2, height: h + padY * 2, rx: 6 }, group);
       if (thing.id === focused) group.focus({ preventScroll: true }); // a keyboard stays on the thing it was on

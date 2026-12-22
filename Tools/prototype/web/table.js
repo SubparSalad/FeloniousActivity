@@ -103,7 +103,7 @@ export function createTable(game) {
       const spots = pileSpots(piles.length);
       piles.forEach((pile, i) => {
         const size = ui.rules.packages.find((p) => p.row === pile.size).displayName;
-        list.push({ id: `bag-${pile.numbers[0]}`, name: `${pile.product}, ${size}`, hintKey: 'bag', shared: i > 0, box: [spots.x(i) - spots.gap / 2, 474, spots.gap, 58], chipAt: [(spots.x(0) + spots.x(piles.length - 1)) / 2, 556], dotAt: [spots.x(i), 542], verb: 'Pick up', mode: 'tap', onTap: () => game.pickUp(`bag:${pile.numbers[0]}`) });
+        list.push({ id: `bag-${pile.numbers[0]}`, name: `${pile.product}, ${size}`, hintKey: 'bag', shared: i > 0, packed: piles.length > 1, box: [spots.x(i) - spots.gap / 2, 474, spots.gap, 58], chipAt: [(spots.x(0) + spots.x(piles.length - 1)) / 2, 556], dotAt: [spots.x(i), 542], verb: 'Pick up', mode: 'tap', onTap: () => game.pickUp(`bag:${pile.numbers[0]}`) });
       });
       return list;
     },
