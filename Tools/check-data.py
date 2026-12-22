@@ -298,6 +298,25 @@ CUSTODY_WHERE = ["BailWeek", "County", "Prison", "Parole"]
 TRADE_SHELVES = ["Canteen", "Swap", "Contraband"]
 # Phone numbers the player dials are from the block kept for fiction (555-0100 to 555-0199).
 PHONE_NUMBER = re.compile(r"^555-01\d\d$")
+
+# Achievements and the stats behind them (docs/achievements.md).
+# Steam gives a new game room for 100 achievements until it has sold enough to get profile features.
+STEAM_ACHIEVEMENTS = 100
+LAUNCH_ACHIEVEMENTS = 60        # by Early Access, so every update has room for its own
+MONEY_PATH_SHARE = 0.2          # money is one way to play out of eight, so at most a fifth of the list
+ACHIEVEMENT_PATHS = ["Grower", "FairDealing", "People", "Quiet", "StayingSmall", "GettingBy", "Money", "TheRoom"]
+# Averages go up and down, so they suit titles. An achievement needs one that stays reached.
+STAT_KINDS = ["Count", "Sum", "Highest", "Lowest", "Streak", "Flag", "Average"]
+STAT_UNITS = ["Bags", "Days", "Grade", "Heat", "HeatLevel", "People", "Plants", "Share", "Strains", "Times", "USD", "Weeks"]
+# Where a stat comes from: a name in one of the simulation's headers, or a story event (or a family of them).
+SIM_HEADERS = ROOT / "Plugins/FeloniousSim/Source/FeloniousSim/Public"
+RECORDED_IN_CODE = re.compile(r"^([A-Z][A-Za-z]*/[A-Z][A-Za-z]*\.h):([A-Za-z_]\w*)$")
+RECORDED_IN_STORY = re.compile(r"^Story:([A-Z]\w*(?:\.[A-Z]\w*)+)$")
+# Nothing pays for cheating people, selling to someone in trouble or losing the place (docs/achievements.md).
+NEVER_REWARDED = ("LightBag", "SoldBadBatch", "UndercoverSale", "Story.Lenny.SoldAnyway", "Product.Batch.Kept")
+# Steam asks for names and icons that suit all ages. The description sits right next to the name, so it follows too.
+NOT_ALL_AGES = re.compile(r"\b(weed|drugs?|dope|cannabis|marijuana|joints?|blunts?|bongs?|stoned|high|kush|buds?|pots?|dealers?|dealing|"
+                          r"smok\w*|kill\w*|hell|damn|guns?)\b", re.I)
 REAL_MINUTES = ("num", 0, 600)
 HOUR = ("int", 0, 23)
 DAY_OF_WEEK_ON_BAIL = ("int", 0, 31)
@@ -1040,13 +1059,39 @@ TABLES = {
     "Progression/DT_Titles.csv": {
         "Release": RELEASE,
         "DisplayName": ("text",),
-        "Stat": ("name",),
+        "Stat": row_of("DT_TrackedStats", none=False),
         "Comparison": ("enum", ["AtLeast", "AtMost"]),
         "Threshold": ("num", 0, 100000),
         "WindowDays": ("int", 0, 365),
         "MinCount": ("int", 0, 1000),
         "ShownTo": ("enum", ["Customers", "Crew", "Everyone"]),
         "Changes": ("text",),
+        "Notes": MAY_BE_BLANK,
+    },
+    "Progression/DT_TrackedStats.csv": {
+        "Release": RELEASE,
+        "Version": DEMO_VERSION,
+        "DisplayName": ("text",),
+        "Kind": ("enum", STAT_KINDS),
+        "Unit": ("enum", STAT_UNITS),
+        "bOnEndCard": ("bool",),
+        "RecordedBy": MAY_BE_BLANK,
+        "Missing": MAY_BE_BLANK,
+        "Notes": MAY_BE_BLANK,
+    },
+    "Progression/DT_Achievements.csv": {
+        "Release": RELEASE,
+        "Version": DEMO_VERSION,
+        "DisplayName": ("text",),
+        "Description": ("text",),
+        "Path": ("enum", ACHIEVEMENT_PATHS),
+        "Stat": row_of("DT_TrackedStats", none=False),
+        "Comparison": ("enum", ["AtLeast", "AtMost"]),
+        "Threshold": ("num", 0, 1000000),
+        "CountedOver": ("enum", ["Run", "AllRuns"]),
+        "JudgedAt": ("enum", ["DayEnd", "MoveUp"]),
+        "CreditTo": ("enum", ["Everyone", "Doer"]),
+        "bSpoiler": ("bool",),
         "Notes": MAY_BE_BLANK,
     },
     "Money/DT_MoneyRules.csv": {
@@ -2093,7 +2138,8 @@ SOUND_KINDS = ["Loop", "Spot", "Cue"]
 SOUND_WEATHER = ["Any", "Dry", "Rain", "Storm"]
 SOUNDSCAPE = "Audio/DT_Soundscape.csv"
 STUDIO_LAYOUT = ROOT / "docs" / "level" / "studio-layout.csv"
-SOUND_SOURCES = ROOT / "SourceArt" / "Audio"
+ART = ROOT / "SourceArt"
+SOUND_SOURCES = ART / "Audio"
 TABLES[SOUNDSCAPE] = {
     "Version": VERSION,
     "Kind": ("enum", SOUND_KINDS),
@@ -3323,6 +3369,7 @@ def check_settings(settings, options, captions):
 
     if captions is not None:
         where = "Data/UI/DT_SoundCaptions.csv"
+        made = {path.stem for path in ART.rglob("SW_*.wav")}
         for name, row in captions.items():
             spot = f"{where}, row {name}"
             caption = row.get("Caption", "")
@@ -3330,6 +3377,10 @@ def check_settings(settings, options, captions):
                 problem(spot, "Caption should be in square brackets, like [Phone buzzes], so nobody mistakes it for speech.")
             if len(caption) > 40:
                 problem(spot, f"Caption is {len(caption)} characters; keep it to one line of 40.")
+            sound = row.get("Sound", "")
+            wanted = f"SW_{sound.partition('_')[2]}_01" if sound.startswith("MS_") else sound
+            if sound != "None" and ART.is_dir() and wanted not in made:
+                problem(f"{spot}, Sound", f"there is no {wanted}.wav under SourceArt. An MS_ sound needs its takes, from _01 up.")
 
 
 def check_soundscape(rows):
@@ -3826,7 +3877,7 @@ def check_progression(rows_of):
             problem(where, f"{kind_column} {kind} needs an {amount_column} above 0.")
 
     # Every row a demo version loads belongs to the stage that version folds into, or later.
-    for table in ("DT_Skills", "DT_SkillXp", "DT_SkillMilestones", "DT_Contacts", "DT_Unlocks"):
+    for table in ("DT_Skills", "DT_SkillXp", "DT_SkillMilestones", "DT_Contacts", "DT_Unlocks", "DT_TrackedStats", "DT_Achievements"):
         for name, row in (rows_of(f"Progression/{table}.csv") or {}).items():
             version, mine = num(row, "Version"), release(row)
             if version and mine is not None and int(version) in VERSION_FOLDS:
@@ -4056,6 +4107,92 @@ def check_progression(rows_of):
             problem(where, "a perk can't slow practice down.")
         if row["Kind"] == "Flaw" and num(row, "PracticeMultiplier") > 1:
             problem(where, "a flaw can't speed practice up.")
+
+
+def not_recorded(source, tags):
+    """What's wrong with one name in RecordedBy, or None. `tags` holds the story's events, or None when that table can't be read."""
+    if match := RECORDED_IN_STORY.match(source):
+        tag = match[1]
+        if tags is None or any(other == tag or other.startswith(f"{tag}.") for other in tags):
+            return None
+        return f'there is no event "{tag}" in DT_StoryTags. {pick(tag, sorted(tags))}'
+    if match := RECORDED_IN_CODE.match(source):
+        header = SIM_HEADERS / match[1]
+        if not header.is_file():
+            return f'the simulation has no header "{match[1]}". Name the one that records this, from {SIM_HEADERS.relative_to(ROOT)}.'
+        if not re.search(rf"\b{match[2]}\b", header.read_text(encoding="utf-8")):
+            return f'"{match[2]}" is not in {match[1]} any more. Put the name it has there now.'
+        return None
+    return f'"{source}" is not a place a stat can come from. Write Folder/Header.h:Name or Story:Event.Name, with " + " between two.'
+
+
+def check_achievements(rows_of):
+    """The stats the game keeps and the achievements made from them (docs/achievements.md)."""
+    stats, achievements = rows_of("Progression/DT_TrackedStats.csv"), rows_of("Progression/DT_Achievements.csv")
+    if not stats or not achievements:
+        return
+    folder = "Data/Progression/"
+    titles = rows_of("Progression/DT_Titles.csv") or {}
+    story = rows_of("Story/DT_StoryTags.csv")
+    tags = {row["Tag"] for row in story.values()} if story else None
+
+    used = {row["Stat"] for row in (*achievements.values(), *titles.values())}
+    for name, row in stats.items():
+        where = f"{folder}DT_TrackedStats.csv, row {name}"
+        if not row["RecordedBy"] and not row["Missing"]:
+            problem(f"{where}, Missing", "is empty, and so is RecordedBy. Say what the simulation still has to record.")
+        for source in row["RecordedBy"].split(" + ") if row["RecordedBy"] else []:
+            wrong = not_recorded(source, tags)
+            if wrong:
+                problem(f"{where}, RecordedBy", wrong)
+        if name not in used and row["bOnEndCard"] != "True":
+            problem(where, "is kept but never used. Point an achievement or a title at it, put it on the end card, or delete the row.")
+
+    names = {}
+    for name, row in achievements.items():
+        where = f"{folder}DT_Achievements.csv, row {name}"
+        stat, threshold = stats[row["Stat"]], num(row, "Threshold")
+        at_most = row["Comparison"] == "AtMost"
+        if stat["Kind"] == "Average":
+            problem(f"{where}, Stat", f"{row['Stat']} is an average, which goes up and down. Averages are for titles: use a count, a streak or a best.")
+        if stat["Kind"] == "Flag" and (at_most or threshold != 1):
+            problem(f"{where}, Threshold", f"{row['Stat']} is a yes or no, so this has to be AtLeast 1.")
+        if stat["Kind"] == "Lowest" and not at_most:
+            problem(f"{where}, Comparison", f"{row['Stat']} keeps the lowest, so this has to be AtMost.")
+        if at_most and stat["Kind"] != "Lowest" and row["JudgedAt"] != "MoveUp":
+            problem(f"{where}, JudgedAt", f"has to be MoveUp: {row['Stat']} starts at 0, so AtMost would be earned on the first night.")
+        if not at_most and not threshold:
+            problem(f"{where}, Threshold", "is 0, and that's reached before anybody plays. Put a number above 0.")
+        if row["JudgedAt"] == "MoveUp" and num(row, "Version") != 6:
+            problem(f"{where}, Version", "has to be 6: moving up is an ending, and the endings arrive in demo version 6.")
+        if not at_most:
+            for source in stat["RecordedBy"].split(" + "):
+                last = source.rpartition(":")[2]
+                if last in NEVER_REWARDED or last.startswith(NO_PRACTICE_FROM):
+                    problem(f"{where}, Stat", f"counts {last}, and no achievement is ever given for that (docs/achievements.md, the rules).")
+        other = names.setdefault(row["DisplayName"].casefold(), name)
+        if other != name:
+            problem(f"{where}, DisplayName", f'"{row["DisplayName"]}" is also the name of {other}. Give one of them another name.')
+        for column, longest in (("DisplayName", 32), ("Description", 100)):
+            text = row[column]
+            if len(text) > longest:
+                problem(f"{where}, {column}", f"is {len(text)} characters long, and {longest} is the most that fits.")
+            if word := NOT_ALL_AGES.search(text):
+                problem(f"{where}, {column}", f'says "{word[0]}". Steam asks for achievement names that suit all ages. Say it another way.')
+
+    table = f"{folder}DT_Achievements.csv"
+    launch = [row for row in achievements.values() if RELEASES.index(row["Release"]) <= RELEASES.index("Stage4")]
+    if len(achievements) > STEAM_ACHIEVEMENTS:
+        problem(table, f"has {len(achievements)} rows, and Steam gives a new game {STEAM_ACHIEVEMENTS} achievements at first.")
+    if len(launch) > LAUNCH_ACHIEVEMENTS:
+        problem(table, f"has {len(launch)} achievements by Early Access. {LAUNCH_ACHIEVEMENTS} is the most, so the updates have room for theirs.")
+    for path in ACHIEVEMENT_PATHS:
+        count = sum(row["Path"] == path for row in launch)
+        if path == "Money" and count > MONEY_PATH_SHARE * len(launch):
+            problem(table, f"has {count} Money achievements out of {len(launch)}. At most {MONEY_PATH_SHARE:.0%} are for money: "
+                           "add some for another way to play, or take some out.")
+        if path != "Money" and count < 4:
+            problem(table, f"has only {count} achievements for {path} by Early Access. Every way to play needs at least 4.")
 
 
 def check_money(game_rules, money_rules, laws, fronts):
@@ -4541,6 +4678,7 @@ def check_hallway(rows_of):
     where = "Data/Hallway/DT_HallPeople.csv"
     characters = rows_of("Story/DT_Characters.csv")
     customers = rows_of("Economy/DT_Customers.csv") or {}
+    captions = rows_of("UI/DT_SoundCaptions.csv")
     for name, row in people.items():
         if characters is not None and name not in characters:
             problem(f"{where}, row {name}", f"there is nobody called {name} in DT_Characters. {pick(name, characters)}")
@@ -4552,6 +4690,13 @@ def check_hallway(rows_of):
                     f"can wait at Home, and they never wait anywhere else. Put {'Home' if row['ComesFrom'] == 'Unit4A' else 'Behind or Stairs'}.")
         if row.get("Knock") == "None" and num(row, "KnockAgainMinutes"):
             problem(f"{where}, row {name}, KnockAgainMinutes", "is set, but Knock is None: they never knock. Put 0.")
+        caption = f"Knock_{row.get('Knock')}"
+        if captions is not None and caption != "Knock_None":
+            if caption not in captions:
+                problem(f"{where}, row {name}, Knock", f"needs a row {caption} in DT_SoundCaptions, for players who can't hear it. "
+                                                       f"{pick(caption, [n for n in captions if n.startswith('Knock_')])}")
+            elif arrives_too_late(row, captions[caption]):
+                problem(f"{where}, row {name}, Knock", f"in DT_SoundCaptions {caption} {arrives_too_late(row, captions[caption])[0]}.")
     for name, row in customers.items():
         if name not in people:
             problem(where, f"has no row {name}. Every customer in DT_Customers walks to your door, so each needs one.")
@@ -5369,6 +5514,7 @@ def check_rules(tables):
     if soundscape:
         check_soundscape(soundscape)
     check_progression(rows_of)
+    check_achievements(rows_of)
 
     check_law(rows_of("Core/DT_GameRules.csv"), rows_of("Law/DT_CaseEvidence.csv"), rows_of("Law/DT_CaseFeeds.csv"), rows_of("Law/DT_CaseWarrants.csv"),
               rows_of("Law/DT_CaseCharges.csv"), rows_of("Law/DT_CaseRules.csv"))

@@ -2,7 +2,7 @@
 
 The raw files that get imported into Unreal: sounds, models, and later textures. Unreal never reads this folder; you import from it into `Content/FeloniousActivity/`, and each subfolder here matches the Content folder it goes to. Every file is tracked by Git LFS and has a row in [`asset-log.csv`](asset-log.csv), except the icons' vector originals and the fonts' licenses, which are small text files.
 
-How assets get made is in the [Generated art and sound plan](https://claude.ai/artifact/1BUEazXGHSdCpEDwD9VEwt). This folder holds **version one** of the [one-room demo](../docs/one-room-demo.md): what the 17 features need to reach the fun check, plus music and background sound for all six versions.
+How assets get made is in the [Generated art and sound plan](https://claude.ai/artifact/1BUEazXGHSdCpEDwD9VEwt). This folder holds **version one** of the [one-room demo](../docs/one-room-demo.md): what the 17 features need to reach the fun check, plus music and background sound for all six versions and [placeholder sounds for versions two to five](#sounds-for-demo-versions-two-to-five).
 
 ## What's here, and what it cost
 
@@ -11,13 +11,14 @@ Everything here except the [fonts](#fonts) was made by scripts in `Tools/`, with
 | Script | Makes | Run it with |
 | --- | --- | --- |
 | `Tools/make-placeholder-sounds.py` | 49 sounds: 48 kHz, 16-bit mono WAV, all levelled to the same loudness | `python Tools/make-placeholder-sounds.py` |
+| `Tools/make-later-sounds.py` | 145 sounds for demo versions two to five, made the same way | `python Tools/make-later-sounds.py` |
 | `Tools/make-ambience.py` | 38 background sounds: 16 loops (the room, the building, the street, weather) and 22 one-shots (pipes, footsteps upstairs, a passing patrol car) | `python Tools/make-ambience.py` |
 | `Tools/make-music.py` | 16 pieces of music: 4C's record through the wall, the radio, the score and the endings | `python Tools/make-music.py` |
 | `Tools/make-graybox-meshes.py` | 46 gray-box models as binary glTF (`.glb`), real size, pivots placed for the game | `python Tools/make-graybox-meshes.py` |
 | `Tools/make-motions.py` | 27 motions as keyframes in CSV files: doors, the phone, the can, the scissors, knocks and visitors, timed to the sounds | `python Tools/make-motions.py` |
 | `Tools/make-icons.py` | 20 interface icons: white PNGs to import, their vector originals and a contact sheet | `python Tools/make-icons.py` |
 
-All but the motions need numpy once: `sudo pacman -S python-numpy`. The commands work in fish. The ambience and music scripts take part of a name to make only those files, such as `python Tools/make-music.py CalmDay`.
+All but the motions need numpy once: `sudo pacman -S python-numpy`. The commands work in fish. The later-sounds, ambience and music scripts take part of a name to make only those files, such as `python Tools/make-music.py CalmDay`.
 
 These are **placeholders and gray boxes**, the stand-ins the scope guard asks for until the fun check. Better sounds can come from ElevenLabs with the prompts in [`prompts/version-one-sounds.md`](prompts/version-one-sounds.md), and final models come in versions 5 and 6.
 
@@ -63,6 +64,74 @@ The knocks are one table in the sound script (`KNOCKS`), so a new visitor's knoc
 | Nudges: bedtime and quiet stretches | `Characters/Player/SW_Yawn_01`, `_02` | Ash breathing in, then a sigh that falls from "aah" to "mm". The pitch sits in the middle of adult voices, since Ash has no set gender. This is the roughest placeholder here: a voice is the hardest thing to fake from code |
 
 They are levelled like the rest. The quiet, sharp ones (drips, cracks, clicks) are held under the peak ceiling, so they come out a few LUFS softer, which suits them.
+
+### Sounds for demo versions two to five
+
+Version one doesn't use any of these, so don't import them yet. When you build a later version, import its table. They come from `Tools/make-later-sounds.py`: 145 files, and the sounds you'll hear most often have two to four takes, `_01` and up. Takes go together in one MetaSound (`MS_`), as in [Importing into Unreal](#importing-into-unreal). A name ending in `_Loop` repeats without a seam, so tick **Looping** on it.
+
+**Version two: someone is watching**
+
+| When it plays | Files | Notes |
+| --- | --- | --- |
+| Thirty seconds to hide (#273) | `Environment/Studio/SW_Knock_Police_01`, `_02`, `SW_Knock_PoliceLouder_01`, `_02`, `SW_Knock_PoliceLast_Loop` | Three hard knocks, then five harder ones, then pounding for the last ten seconds. Every file here is equally loud, so turn them up in the game: 1, 1.4 and 1.8 on **Volume Multiplier** is a good start |
+| Doreen and Mr. Pruitt knock (#165, #271) | `Environment/Studio/SW_Knock_Doreen_01`, `_02`, `SW_Knock_Pruitt_01`, `_02` | Three polite ones, and two flat ones |
+| Doreen has had enough of your fan (#165) | `Environment/Studio/SW_Knock_Wall_01`, `_02` | Through the wall from 4A. Play it at the wall, not the door |
+| Somebody comes up (#272) | `Environment/Hallway/SW_StairDoor`, `SW_Hall_Step_01` to `_04` | One file is one footstep: play one each time a foot lands. Version one's hallway can use these too |
+| The inspection comes closer (#300) | `Environment/Hallway/SW_Knock_DownHall_01`, `_02`, `Environment/Studio/SW_Pen_Write_01`, `_02` | Another door on your floor, then the inspector's pen |
+| Mr. Pruitt's dog (#231, #271) | `Environment/Hallway/SW_Dog_Sniff_01`, `_02`, `SW_Dog_Sneeze` | At the bottom of your door |
+| Notes, cards and flyers (#203, #302) | `Environment/Studio/SW_PaperUnderDoor_01`, `_02` | |
+| The door (#154, #272) | `Environment/Studio/SW_Peephole_Cover`, `SW_Deadbolt_Lock`, `SW_Deadbolt_Unlock`, `SW_FrontDoor_Forced` | The last one is a break-in |
+| Building the floorboard stash (#116) | `Environment/Studio/SW_Floorboard_Pry_01`, `_02`, `SW_Floorboard_Crack`, `SW_Floorboard_Flush` | The crack is for levering too hard, the one Doreen hears |
+| Using the stash | `Environment/Studio/SW_Floorboard_Open`, `SW_Stash_PutIn_01`, `_02`, `SW_Floorboard_Close` | |
+| Hiding things and the bin (#273, #287) | `Environment/Studio/SW_Mattress_Shift`, `SW_Trash_Drop_01`, `_02` | |
+| The window (#257) | `Environment/Studio/SW_Curtain_Close`, `SW_Curtain_Open` | Blackout curtains on a rail |
+| A broken pipe (#299) | `Environment/Studio/SW_Pipe_Burst`, `SW_Pipe_Leak_Loop`, `Environment/Hallway/SW_Hall_Whistling`, `SW_Hall_ToolboxDown` | The leak runs until Sal has been. The whistling is Sal on the stairs |
+| Fans (#14, #231) | `Growing/SW_Fan_SwitchOn`, `SW_Fan_SwitchOff`, `SW_FilterFan_Loop` | The clip fan's own hum is with the background sounds: `Audio/Ambience/SW_Amb_FanHum_Loop` |
+
+**Version three: people**
+
+| When it plays | Files | Notes |
+| --- | --- | --- |
+| Counting note by note (#69) | `Economy/SW_CashNote_01` to `_04` | One file is one note |
+| Banding a brick (#69) | `Economy/SW_CashBrick_Square`, `SW_CashBrick_Band_01`, `_02`, `SW_CashBrick_Set_01`, `_02`, `SW_CashBrick_Open` | Tap the stack square, snap the band on, put it down. Open is for spending one |
+| A fake bill (#179) | `Economy/SW_CashNote_ToTheLight` | |
+| Voicemails (#297) | `UI/SW_Voicemail_Beep` | Just before the message |
+| The notebook and the calendar (#228, #303) | `Environment/Studio/SW_Notebook_Page_01`, `_02`, `SW_Calendar_CrossOff` | Writing in the notebook uses the pen from version two |
+| A customer in trouble (#204) | `Environment/Studio/SW_Glass_SetDown` | A glass of water |
+
+**Version four: more to make**
+
+| When it plays | Files | Notes |
+| --- | --- | --- |
+| Cleaning the scissors | `Growing/SW_Scissors_Wipe_01` to `_03`, `SW_Scissors_Clean` | The two snips at the end say they're clean |
+| Calibrating the scale | `Products/SW_Scale_WeightDown`, `SW_Scale_Calibrated` | The weight on the pan, then two rising beeps |
+| Smell-proof bags (#266) | `Products/SW_Mylar_Open`, `SW_Mylar_Seal_01`, `_02` | |
+| Drying and curing (#17) | `Growing/SW_Branch_Hang`, `SW_DryingClip_01`, `_02`, `SW_Stem_Snap_01`, `_02`, `Products/SW_CureJar_Open`, `SW_CureJar_Close` | A stem that snaps is dry |
+| The grow tent (#276) | `Growing/SW_Tent_ZipOpen`, `SW_Tent_ZipClose` | |
+| The outlet timer (#259) | `Growing/SW_Timer_Set`, `SW_Timer_Click`, `SW_Timer_Run_Loop` | The click is the lamp switching by itself. Keep the ticking quiet: it's for standing next to |
+| The pH kit (#290) | `Growing/SW_PhKit_Drops`, `SW_PhKit_Shake` | |
+| Pests and mold (#15) | `Growing/SW_Gnats_Loop`, `SW_LeafSpray_01` to `_03`, `SW_LeafWipe_01`, `_02`, `SW_StickyTrap_Peel`, `SW_Closet_Scrub` | |
+| The Plumber collects (#266) | `Environment/Studio/SW_Knock_Plumber_01`, `_02` | One knock |
+| A delivery (#294) | `Environment/Studio/SW_Box_Down`, `SW_Box_Open` | |
+
+**Version five: the room comes alive**
+
+| When it plays | Files | Notes |
+| --- | --- | --- |
+| Repairs at the table | `Growing/SW_Repair_Rummage`, `SW_Repair_PryOpen`, `SW_Repair_Screw_01` to `_03`, `SW_Repair_SnapShut` | |
+| Gear wearing out | `Growing/SW_Fan_Rattle_Loop`, `SW_Fan_Dead`, `SW_FilterFan_Straining_Loop`, `SW_Timer_Catch` | The signs before each one quits. Play the loops instead of the healthy ones |
+| Foil on the window | `Growing/SW_Foil_Unroll`, `SW_Foil_Press_01`, `_02` | |
+| The fan box | `Growing/SW_FanBox_Push`, `SW_FanBox_Bang`, `SW_FanBox_Tape`, `SW_FanBox_NewPad`, `SW_FanBox_Loop` | The bang is for pushing too hard, the one the whole floor hears |
+| Switches, blinds and drawers (#262, #279) | `Environment/Studio/SW_LightSwitch_On`, `_Off`, `SW_Blinds_Open`, `_Close`, `SW_Fridge_Open`, `_Close`, `SW_Drawer_Open`, `_Close` | |
+| The hot plate (#168) | `Environment/Studio/SW_HotPlate_Knob`, `SW_Noodles_Loop`, `SW_Noodles_Burn`, `SW_SmokeAlarm_Loop` | |
+| A power outage (#281, #284, #298) | `Environment/Studio/SW_Power_Out`, `SW_Power_Back`, `SW_Flashlight_On`, `_Off`, `SW_Lighter_01` to `_03`, `SW_Candle_Out` | |
+| Footsteps by floor (#283) | `Environment/Hallway/SW_Steps_StairsBelow`, `SW_Steps_StairsLeaving` | |
+| Mom calls (#164) | `UI/SW_PhoneRing`, `SW_PhoneHangUp` | One file is one ring: play it up to six times |
+| The radio, posters and sticky notes (#28, #170, #285) | `Environment/Studio/SW_Radio_Dial`, `SW_Poster_Up`, `SW_StickyNote_Peel` | |
+
+The sounds that tell the player something, such as the knocks, the paper and the smoke alarm, have their words in [`DT_SoundCaptions`](../Data/UI/DT_SoundCaptions.csv) already. The data check makes sure each one's file is here.
+
+**Still to make:** pre-rolls (a paper pulled from the pack, rolling one, one coming apart) and sample packs (filling one, handing it over), which are both still being built. Dulling a new stash until it looks old. A knock for Emmett the delivery driver, who uses `MS_Knock_Generic` until then. Voices wait for real voices: Mom, voicemails, the radio host and Doreen's cat.
 
 ### Music and background sound
 

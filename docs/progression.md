@@ -217,7 +217,7 @@ Character creation picks one place, one family money and up to one tie (#82 to #
 
 ## Titles others see
 
-[DT_Titles](../Data/Progression/DT_Titles.csv) gives a title from how you work, measured over a window (#251): **Fair weight** for bags that are never light, **Light hands** when a fifth of them are, **Clockwork** for being on time, **Green thumb** for good harvests, **Ghost** for staying quiet, **Loud** for not, **The plug** at 30 regulars, **Stands up** for keeping quiet in questioning, **Old head** after 200 days in business and **Licensed** at the end. Titles change how customers, crew or everyone treat you. Police never see titles; the case file is its own thing.
+[DT_Titles](../Data/Progression/DT_Titles.csv) gives a title from how you work, measured over a window (#251): **Fair weight** for bags that are never light, **Light hands** when a fifth of them are, **Clockwork** for being on time, **Green thumb** for good harvests, **Ghost** for staying quiet, **Loud** for not, **The plug** at 30 regulars, **Stands up** for keeping quiet in questioning, **Old head** after 200 days in business and **Licensed** at the end. Titles change how customers, crew or everyone treat you. Police never see titles; the case file is its own thing. The numbers behind the titles are rows in [DT_TrackedStats](../Data/Progression/DT_TrackedStats.csv), shared with the [achievements](achievements.md).
 
 ## Short session goals
 
@@ -252,6 +252,8 @@ All in [`Data/Progression/`](../Data/Progression/), with every column explained 
 | `DT_Backgrounds` | Starting places, family money and ties |
 | `DT_Traits` | Perks and flaws |
 | `DT_Titles` | Titles others see |
+| `DT_TrackedStats` | The numbers kept about how you play, for titles, achievements and the end card ([achievements](achievements.md)) |
+| `DT_Achievements` | Achievements and what earns them |
 
 Rows carry a `Release` (the roadmap stage or update that first uses them) and, in the tables the demo loads, a `Version` (the demo version, or 0 for rows the demo never loads). The check refuses a row that points at something arriving later, and a demo row whose release is earlier than the stage its version folds into.
 
