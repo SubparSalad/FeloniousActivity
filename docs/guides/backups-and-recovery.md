@@ -2,7 +2,7 @@
 
 How to keep copies of the project and of your game's save, and how to get everything back when a drive dies, a folder disappears or a run is ruined. The daily habit of committing and syncing is in [Saving your work](saving-your-work.md). This page is for everything GitHub doesn't cover.
 
-> **What has been tried.** On 22 December 2026 every command here was run in fish on a practice copy with stand-in files, recoveries included. Copying and putting back a save was tried with the game's real save code, outside Unreal. Not tried: anything inside Unreal, the clicks in Dolphin on Plasma, a real external drive, and creating a repository on GitHub. If you see something different, tell Claude and fix this page together.
+> **What has been tried.** On 22 December 2026 every command here was run in fish on a practice copy with stand-in files, recoveries included. Copying and putting back a save was tried with the game's real save code, outside Unreal. Not tried: anything inside Unreal, the clicks in Dolphin on Plasma, a real external drive, creating a repository on GitHub, and Claude's part in rescuing work from a damaged folder. If you see something different, tell Claude and fix this page together.
 
 **Something is wrong right now?** Go to [When something goes wrong](#when-something-goes-wrong). Don't delete anything first.
 
@@ -27,7 +27,7 @@ How to keep copies of the project and of your game's save, and how to get everyt
 
 ## Get ready once
 
-**You need** an external drive or a USB stick with some free space. Today a backup takes well under 1 GB. It grows with the project. If you don't have one, you don't have to buy anything: make the `Felonious-backups` folder in your home folder instead, follow the same steps there, and upload the finished file to your own Google Drive or Dropbox, not shared with anyone.
+**You need** an external drive or a USB stick with some free space. Today a backup takes well under 1 GB. It grows with the project. If you don't have one, you don't have to buy anything: make the `Felonious-backups` folder in your home folder instead, follow the same steps there, and upload the finished file to your own Google Drive or Dropbox, not shared with anyone. In step 5 of the backup, leave out the last word, `Playtests`: those are notes about real people, and they don't belong on somebody else's servers.
 
 1. Plug the drive in. Open **Dolphin**: press the **Meta** key (the Windows key), type `Dolphin`, press **Enter**.
 2. Click the drive in the list on the left.
@@ -92,6 +92,8 @@ Your run (the plant, the money, the customers) is in a folder called `Felonious`
 | A test build | Inside the build: `~/Dev/Builds/test-…/Linux/FeloniousActivity/Saved/SaveGames/Felonious`. Delete the build and the run goes with it |
 | A build for somebody else | `~/.config/Epic/FeloniousActivity/Saved/SaveGames/Felonious`. Press **Ctrl+H** in Dolphin to see `.config` |
 
+The last two come from other people's reports, so [see where it saves](making-a-build.md#part-3-see-where-it-saves) with your first build.
+
 The weekly backup includes the first one. For the other two, copy them as below, with the folder from this table in place of the first one in the command.
 
 **The game already protects itself** from crashes and power cuts: it writes every change as it happens and keeps a spare ([how it works](../../Plugins/FeloniousSim/Saving.md)). A copy is for what it can't undo: a run you ruined, a test that needs the same starting point every time, or a deleted folder.
@@ -115,7 +117,7 @@ Do this before a test you might want to repeat, before [looking at an old versio
 ### Put it back
 
 1. **Stop playing and close Unreal.** If the game is running, it stops saving as soon as you put the old files back.
-2. In Dolphin, open `Dev/FeloniousActivity/Saved/SaveGames`.
+2. In Dolphin, open `Dev/FeloniousActivity/Saved/SaveGames`. In a fresh copy of the project these folders don't exist yet: make them with a right-click and **Create New → Folder…**, and skip step 3.
 3. Click `Felonious`, press **F2**, and rename it to `Felonious-old`. Don't delete it until you've seen the other one work.
 4. Open `Dev/Saves` in a second window (**Ctrl+N**), click the copy you want, press **Ctrl+C**, go back to the first window and press **Ctrl+V**.
 5. Press **F2** and rename it to exactly `Felonious`, with a capital F and nothing after it.
@@ -130,6 +132,7 @@ Do this before a test you might want to repeat, before [looking at an old versio
 | *… was saved by a newer version of the game* | You're running an older game than the one that saved. The run is fine and was left alone | Go back to the newer version, or put back a copy from before |
 | *Another copy of the game opened this save* | Two games are open | Keep playing in the newer one, close the other |
 | *The game couldn't write its save* | Usually a full disk | Make room, then play on. The next change saves everything |
+| *The game can't write to its save folder*, and *progress won't be saved* | Nothing you do from here on is kept | **Stop playing.** Look at the disk first: `df -h ~` shows how much is free under **Avail**. If there's room, give the message to Claude. Then start the game again |
 
 ## When something goes wrong
 
@@ -164,17 +167,18 @@ This unpacks a backup *beside* your project, so nothing gets overwritten.
 2. Look at the names, choose the newest, and use its date here:
 
    ```fish
-   mkdir -p ~/Dev/Old
-   tar -xf felonious-2027-03-14.tar.zst -C ~/Dev/Old
+   mkdir ~/Dev/Old-2027-03-14 && tar -xf felonious-2027-03-14.tar.zst -C ~/Dev/Old-2027-03-14
    ```
 
-3. In Dolphin, `Dev/Old` now holds `FeloniousActivity`, `Saves` and `Playtests` as they were that day.
-4. **Your save:** open `Dev/Old/FeloniousActivity/Saved/SaveGames`, copy the `Felonious` folder, and [put it back](#put-it-back).
+   If it says *File exists*, you've opened this one before. Delete that `Old-…` folder in Dolphin first, so old and new files don't mix.
+
+3. In Dolphin, `Dev/Old-2027-03-14` now holds `FeloniousActivity`, `Saves` and `Playtests` as they were that day.
+4. **Your save:** in there, open `FeloniousActivity/Saved/SaveGames`, copy the `Felonious` folder, and [put it back](#put-it-back).
 5. **Work you hadn't synced:** ask Claude:
 
-   > ~/Dev/Old/FeloniousActivity is a backup of this project. Compare it with ~/Dev/FeloniousActivity and list anything in the backup that was never committed or pushed. Copy nothing until I've seen the list.
+   > ~/Dev/Old-2027-03-14/FeloniousActivity is a backup of this project. Compare it with ~/Dev/FeloniousActivity and list anything in the backup that isn't on GitHub: changed files, commits, branches and stashes. Copy nothing until I've seen the list.
 
-6. When you have everything, delete `Dev/Old`.
+6. When you have everything, delete the `Old-…` folder.
 
 ### Git's records are damaged
 
@@ -188,15 +192,12 @@ A power cut can leave Git's own files half-written. Your levels and code are usu
    gh repo clone SubparSalad/FeloniousActivity ~/Dev/FeloniousActivity
    ```
 
-3. If everything was synced and you don't need your save, build and carry on. Otherwise copy your files across:
+3. **Let Claude look for what only the damaged folder has.** Commits you hadn't synced, a branch you hadn't published and stashes aren't on GitHub, and copying files doesn't bring them along. In the terminal, `cd ~/Dev/FeloniousActivity` and `claude`, then paste:
 
-   ```fish
-   cd ~/Dev/FeloniousActivity-broken
-   cp -r FeloniousActivity.uproject CHANGELOG.md Config Content Data Plugins Source SourceArt Tools docs Saved ~/Dev/FeloniousActivity/
-   ```
+   > ~/Dev/FeloniousActivity-broken is my old project folder. A power cut damaged its Git records. ~/Dev/FeloniousActivity is a fresh copy from GitHub. Don't change anything in the broken folder. Tell me which branch it was on, and which commits, branches, stashes and changed files in it aren't on GitHub. Rescue what you can into the fresh copy, on the same branch, and don't commit until I've seen the list.
 
-4. Open the project in VS Code and press **Ctrl+Shift+G**. The list shows how your old folder differs from GitHub. Keep what you remember doing. If Claude merged something after your last pull, those files show up too, as if you'd changed them back: right-click them and choose **Discard Changes**. Not sure which is which? Ask Claude before you commit.
-5. Build, open Unreal, and check. Keep `FeloniousActivity-broken` for a week, then delete it.
+4. **Your save:** in Dolphin, open `Dev/FeloniousActivity-broken/Saved/SaveGames`, copy the `Felonious` folder, and [put it back](#put-it-back) in the fresh project.
+5. Build, open Unreal, and check everything you worked on lately. Keep `FeloniousActivity-broken` until your next two weekly backups are made, then delete it.
 
 ### A new PC or a new drive
 
@@ -211,7 +212,7 @@ A power cut can leave Git's own files half-written. Your levels and code are usu
    ```
 
    The first start is slow, because Unreal prepares everything again.
-3. For your save, playtests and unsynced work: [Open a backup](#open-a-backup). Copy `Saves` and `Playtests` from `Dev/Old` into `Dev`.
+3. For your save, playtests and unsynced work: [Open a backup](#open-a-backup). Copy `Saves` and `Playtests` from the unpacked folder into `Dev`.
 
 ### GitHub is gone
 
@@ -241,9 +242,9 @@ If `git lfs push` says files are *missing*, this folder doesn't have every old v
 A recovery you've done before is dull. One you haven't is frightening. On a quiet evening, before you need it:
 
 - [ ] Make a weekly backup and see *Good backup*.
-- [ ] [Open it](#open-a-backup) in `Dev/Old`, and look inside `FeloniousActivity`. Your folders are there.
+- [ ] [Open it](#open-a-backup), and look inside `FeloniousActivity`. Your folders are there.
 - [ ] Get a second copy from GitHub: `gh repo clone SubparSalad/FeloniousActivity ~/Dev/Practice`. In Dolphin, open `Practice/SourceArt/Growing` and play one of the sounds. If it plays, the big files came along.
-- [ ] Delete `Dev/Old` and `Dev/Practice`.
+- [ ] Delete `Dev/Practice` and the `Old-…` folder.
 - [ ] From week 20: copy your save, play a day, put the copy back, and check that you're back at the earlier day.
 
 ## Your calendar

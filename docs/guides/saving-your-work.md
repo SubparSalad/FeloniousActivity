@@ -29,6 +29,11 @@ Three different things, and only the last one survives a dead drive.
 
 **One rule keeps Unreal and Git out of each other's way: close Unreal before Git changes your files.** That means before you pull, sync, discard, undo, revert or switch branches. (**Sync Changes** pulls before it pushes.) Committing is fine with Unreal open, as long as everything in it is saved.
 
+**When Unreal asks to save as it closes,** the answer depends on why you're closing it:
+
+- **To pull or sync:** save, then look at the list in VS Code again. If a file has come back, commit it too.
+- **To undo something:** choose **Don't Save**. Saving would write the mistake back.
+
 ## Set up once
 
 1. Press the **Meta** key (the Windows key), type `Konsole`, press **Enter**. A terminal opens.
@@ -102,16 +107,23 @@ The first time you sync, VS Code asks whether to *periodically run "git fetch"*.
 
 If the change is something a player would notice, add a line for it under **Unreleased** in [CHANGELOG.md](../../CHANGELOG.md) before you commit.
 
-The same in a terminal, if you prefer:
+The same in a terminal, if you prefer. First look at what changed:
 
 ```fish
 cd ~/Dev/FeloniousActivity
 git status
-git add -A
-git commit -m "feature: plant grows through three stages"
-bash Tools/check-repo.sh
-git pull
-git push
+```
+
+If the list is what you expect, close Unreal and commit, with your own message between the quotes:
+
+```fish
+git add -A && git commit -m "feature: plant grows through three stages"
+```
+
+Then this. The `&&` between the parts means *only go on if that worked*, so nothing is pushed when the check finds a problem:
+
+```fish
+bash Tools/check-repo.sh && git pull && git push
 ```
 
 If a list fills the terminal and a `:` sits at the bottom, press **q** to leave it.
@@ -126,7 +138,7 @@ If a list fills the terminal and a `:` sits at the bottom, press **q** to leave 
 
 ## Undoing mistakes
 
-**Close Unreal first.** It holds files in memory, and its next save would put the mistake back. Then find your case:
+**Close Unreal first, and choose Don't Save if it asks.** It holds files in memory, and its next save would put the mistake back. Then find your case:
 
 | What happened | Go to |
 | --- | --- |
@@ -134,8 +146,10 @@ If a list fills the terminal and a `:` sits at the bottom, press **q** to leave 
 | You clicked **Commit** too early, or the message has a typo | [You committed it, but haven't synced](#you-committed-it-but-havent-synced) |
 | A commit on GitHub broke something | [It's already on GitHub](#its-already-on-github) |
 | One level or Blueprint was better last week | [Bring back one old file](#bring-back-one-old-file) |
+| You deleted a file and committed that | [Bring back a deleted file](#bring-back-a-deleted-file) |
 | You want to see the whole game as it was | [Look at an old version](#look-at-an-old-version) |
 | You threw away something you needed | [You discarded too much](#you-discarded-too-much) |
+| You committed a password or a key | Change that password first, wherever it's used. Once it's been on GitHub, taking it out again isn't enough. Then ask Claude to remove it |
 | Anything else, such as a deleted branch | Stop, change nothing, and ask Claude. Git keeps committed work for weeks even when it looks gone |
 
 Undoing changes the project, not your run in the game. The save isn't in Git, so [it stays as it was](backups-and-recovery.md#your-games-save).
@@ -169,7 +183,7 @@ You add a new commit that cancels the bad one. History stays whole, so this is a
 **If it's a commit of your own:**
 
 1. In VS Code, press **Ctrl+Shift+G**. The history is under **Graph**, at the bottom.
-2. Right-click the bad commit and choose **Copy Commit Hash**. That's the commit's long name.
+2. Right-click the bad commit and choose **Copy Commit Hash**. That's the commit's long name. Pick the commit that made the change, not one called *Merge…*: Git refuses to revert those this way.
 3. In the terminal, type this with your commit's name in place of `384787a` (**Ctrl+Shift+V** pastes it):
 
    ```fish
@@ -183,27 +197,45 @@ If it says **CONFLICT**, a later commit changed the same file. Type `git revert 
 
 ### Bring back one old file
 
-1. In VS Code, press **Ctrl+Shift+E**, find the file, right-click it and choose **Copy Relative Path**.
-2. In the terminal, list the commits that changed it, newest first. Type the first part and paste the path after it:
+1. In VS Code, press **Ctrl+Shift+G**. If the file is in the list, commit it first. The old version is about to replace it, and Git won't ask.
+2. Press **Ctrl+Shift+E**, find the file, right-click it and choose **Copy Relative Path**.
+3. In the terminal, list the commits that changed it, newest first. Type the first part and paste the path after it:
 
    ```fish
    cd ~/Dev/FeloniousActivity
    git log --oneline -- Content/FeloniousActivity/Maps/L_Studio.umap
    ```
 
-3. Each line starts with a short name such as `384787a`. Take the last one from when it was good, and use it here:
+4. Each line starts with a short name such as `384787a`. Take the last one from when it was good, and use it here:
 
    ```fish
    git restore --source=384787a -- Content/FeloniousActivity/Maps/L_Studio.umap
    ```
 
-4. Open Unreal and look. Unreal files point at each other, so an old one can miss something you've renamed since.
-5. If it's right, commit it. If not, close Unreal, right-click the file in **Source Control** and choose **Discard Changes**.
+5. Open Unreal and look. Unreal files point at each other, so an old one can miss something you've renamed since.
+6. If it's right, commit it. If not, close Unreal, right-click the file in **Source Control** and choose **Discard Changes**. You're back at your last commit.
+
+### Bring back a deleted file
+
+1. List every file that was ever deleted, newest first, each under the commit that deleted it:
+
+   ```fish
+   cd ~/Dev/FeloniousActivity
+   git log --oneline --diff-filter=D --name-only
+   ```
+
+2. Find your file. Take the short name of the commit above it and the file's path, and put them here. The `~1` matters: it means *the commit just before that one*, when the file still existed.
+
+   ```fish
+   git restore --source=384787a~1 -- Content/FeloniousActivity/Maps/L_Studio.umap
+   ```
+
+3. Open Unreal, check the file, and commit it.
 
 ### Look at an old version
 
-1. Commit or stash everything. Git refuses to switch if work would be lost.
-2. [Copy your save](backups-and-recovery.md#copy-it). An older game can refuse a newer save, or drop the parts it doesn't know.
+1. Commit everything, so the list in **Source Control** is empty.
+2. [Copy your save](backups-and-recovery.md#copy-it). Pressing **Play** in an older version writes to your save straight away, and can drop the parts it doesn't know.
 3. Copy the commit's name from the **Graph** as above, and type:
 
    ```fish
@@ -213,19 +245,22 @@ If it says **CONFLICT**, a later commit changed the same file. Type `git revert 
    ```
 
 4. Look around, but don't save or commit anything here.
-5. Close Unreal and go back:
+5. Close Unreal, choose **Don't Save** if it asks, and go back:
 
    ```fish
    git switch main
    bash Tools/build-editor.sh
    ```
 
+6. If you pressed **Play** in the old version, [put your copy of the save back](backups-and-recovery.md#put-it-back) before you play again.
+
 ### You discarded too much
 
 | What it was | Where to look |
 | --- | --- |
 | A new file you moved to the trash | **Dolphin** (the file manager) → **Trash** on the left → right-click the file and choose to restore it |
-| Something you committed at any time | [Bring back one old file](#bring-back-one-old-file) |
+| An older version of a file that's still there | [Bring back one old file](#bring-back-one-old-file) |
+| A file you deleted, and then committed that | [Bring back a deleted file](#bring-back-a-deleted-file) |
 | Something you saved in Unreal but never committed | Unreal's own copies, below. They may be a little older |
 
 **Unreal's own copies.** The editor keeps automatic copies in the project's `Saved/Autosaves` and `Saved/Backup` folders. After a crash it offers to restore them when it starts, in a window called **Restore Packages**. To use one by hand, ask Claude:
@@ -248,11 +283,11 @@ Nothing here loses work. Read the message, find its words, and do that one thing
 | --- | --- | --- |
 | A box that only says *Git: From https://github.com/…*, or *Need to specify how to reconcile divergent branches* | Line 2 of [Set up once](#set-up-once) is missing | Do the setup, then **Sync Changes** again |
 | *rejected … (fetch first)* | GitHub has something you don't | Close Unreal, pull, then push |
-| *There are merge conflicts*, or **CONFLICT** | The same file changed in two places | [Two versions of the same Unreal file](#two-versions-of-the-same-unreal-file) |
-| *Your local changes … would be overwritten* | You have uncommitted work in a file Git wants to change | Commit or stash it, then try again |
+| *There are merge conflicts*, or **CONFLICT** | The same file changed in two places | For a `.umap` or `.uasset`: [Two versions of the same Unreal file](#two-versions-of-the-same-unreal-file). For anything else, such as `CHANGELOG.md` or a `.csv`: type `git merge --abort`, then ask Claude to pull and join the two. Choosing one side there would drop the other's lines |
+| *Your local changes … would be overwritten* | You have uncommitted work in a file Git wants to change | Commit it, then try again. Don't stash it for this: a conflict is harder to solve that way |
 | *Unable to create … index.lock: File exists* | Another Git is still busy, or one crashed | Wait a minute and try again. If it stays, close VS Code and Claude Code, then delete the file it names: `rm ~/Dev/FeloniousActivity/.git/index.lock` |
 | Unreal can't open many files, and they're all about 130 bytes | The big files weren't downloaded, only their labels | `git lfs install`, then `git lfs pull` |
-| A push is refused because a file is over 100 MB | Its type isn't stored as a big file yet | **⋯ → Commit → Undo Last Commit**, then ask Claude to add the type to `.gitattributes` and commit again |
+| A push is refused because a file is over 100 MB | Its type isn't stored as a big file yet | Undo nothing yourself. Give Claude the message: the file may sit a few commits back, and it has to come out of each one |
 | A push is refused with a message about LFS and a budget or quota | GitHub's free space is full | [Big files and GitHub's free space](#big-files-and-githubs-free-space). Your commits are safe on your PC |
 | *object file … is empty* or *bad object HEAD*, often after a power cut | Git's own records are damaged | [Git's records are damaged](backups-and-recovery.md#gits-records-are-damaged) |
 | Anything else | | Copy the exact words to Claude |
@@ -270,7 +305,7 @@ cd ~/Dev/FeloniousActivity
 git merge --abort
 ```
 
-Everything is as you left it. Now you can ask Claude, or open your version in Unreal and write down what you changed.
+Everything is as you left it. If it says *There is no merge to abort*, see [after a stash](#if-it-happened-after-pop-latest-stash) instead. Now you can ask Claude, or open your version in Unreal and write down what you changed.
 
 **Ready to choose?** Pull again so the conflict is back. In VS Code the file is under **Merge Changes**: right-click it and choose **Reveal in Explorer View**, then right-click it there and choose **Copy Relative Path**. Then type *one* of these two, with your file's path:
 
@@ -290,6 +325,12 @@ Open Unreal and check the file. Then close it and click **Sync Changes**. The ve
 
 **Don't use VS Code's *Accept All Current* and *Accept All Incoming* for Unreal files.** They're made for text. In the test they left the broken file on the disk.
 
+#### If it happened after Pop Latest Stash
+
+Then don't use the steps above. `--ours` and `--theirs` mean the opposite there, and there's no merge to abort. Your stashed work is safe: Git keeps the stash when it can't join it. Close Unreal, and ask Claude:
+
+> Pop Latest Stash gave a conflict in an Unreal file. The stash is still there. Tell me which version is mine and which is from GitHub, with their dates and sizes, and put back the one I choose. Don't drop the stash until I've checked it in Unreal.
+
 ## Trying something risky
 
 Work done through the Unreal MCP plugin, or any experiment you might throw away, goes on its own branch.
@@ -297,9 +338,9 @@ Work done through the Unreal MCP plugin, or any experiment you might throw away,
 1. Close Unreal. Click the branch name (`main`) at the bottom left of VS Code, then **Create new branch…** in the list that opens. Type a name for the work, such as `mcp/plant-stages` or `try/new-lighting`, and press **Enter**.
 2. Work and commit as usual, then click **Publish Branch**. `main` stays untouched.
 3. When it works, open the repository on GitHub, click **Compare & pull request**, then **Create pull request**. Read what changed, and click **Merge pull request**. The pull request checklist reminds you what to check.
-4. Back in VS Code, with Unreal closed: click the branch name at the bottom left, choose `main`, and pull.
+4. Go back to `main`: close Unreal, and make sure the list in **Source Control** is empty. Click the branch name at the bottom left, choose `main`, and pull.
 
-If it didn't work out, do only step 4. Nothing is lost on `main`, and the branch stays there in case you want it later.
+If it didn't work out, commit what's there on the branch anyway, then do step 4. Uncommitted changes come along to `main` when you switch, and that's what the branch was meant to prevent. Nothing is lost on `main`, and the branch stays there in case you want it later.
 
 ## Big files and GitHub's free space
 
