@@ -1289,7 +1289,7 @@ SIM_TEST("four weeks of version 3, 100 chaotic runs and 20 steady ones: trust st
 	std::printf("    chaotic: 100 runs in %.3f s (%d evicted before the end): %d memories formed, %d waiting texts, %d repayments, %d friends sent\n",
 		Seconds, Evicted, Counts[static_cast<int>(EEventType::Remembered)], Counts[static_cast<int>(EEventType::WaitingAtDoor)],
 		Counts[static_cast<int>(EEventType::CreditRepaid)], Counts[static_cast<int>(EEventType::Referred)]);
-	EXPECT_LT(Seconds, 2.0, "seconds for 100 chaotic runs");
+	EXPECT_SECONDS(Seconds, 2.0, "seconds for 100 chaotic runs");
 	for (EEventType Type : { EEventType::Remembered, EEventType::WaitingAtDoor, EEventType::Referred })
 	{
 		EXPECT_TRUE(Counts[static_cast<int>(Type)] > 0, "the chaotic player sees each kind of memory event");

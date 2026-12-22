@@ -2001,7 +2001,7 @@ SIM_TEST("week playthrough: five kinds of player play seed to rent through every
 	}
 	const double Seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - Started).count();
 	std::printf("    %d weeks in %.2f s\n", Runs * static_cast<int>(std::size(AllStyles)), Seconds);
-	EXPECT_LT(Seconds, 20.0, "500 whole weeks play in seconds");
+	EXPECT_SECONDS(Seconds, 20.0, "500 whole weeks play in seconds");
 }
 
 SIM_TEST("week playthrough: a careful player's week, day by day, sells before rent day")

@@ -2216,5 +2216,5 @@ SIM_TEST("fifty years of deliveries take well under a second")
 	const FWeeks Out = PlayWeeks(Stage3(), Town, Careful, "Sedan_Dealer", 26, 100);
 	const double Seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - Began).count();
 	EXPECT_TRUE(Out.Days == 26 * 7 * 100, "every day was played");
-	EXPECT_LT(Seconds, 1.0, "fifty years, in seconds");
+	EXPECT_SECONDS(Seconds, 1.0, "fifty years, in seconds");
 }
