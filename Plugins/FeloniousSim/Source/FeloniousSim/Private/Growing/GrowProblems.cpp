@@ -101,6 +101,7 @@ namespace PlantSim
 			}
 
 			const float Resists = 1.f - Clamp01(RoomRules.HardinessHelps) * Clamp01(Pot.Strain->Hardiness / 100.f);
+			const float LivingPace = Larger(RoomRules.ProblemSpeed, 0.f);
 			const float Weakness = 1.f + RoomRules.StressHelps * Plant.Stress;
 			for (int Index = 0; Index < ProblemCount; ++Index)
 			{
@@ -118,9 +119,9 @@ namespace PlantSim
 					// are, until it runs out of plant. Where it doesn't suit it, it fades.
 					const float Suited = SuitsProblem(Problem, Room, Plant, *Pot.Strain, Problems);
 					const float Growth = Rule.GrowthPerDay * RoomRules.ProblemPressure * Suited * Resists * Weakness;
-					Level += (1.f - Level) * (1.f - LeftAfterAnHour(Growth * (Level + Room.Around[Index])));
+					Level += (1.f - Level) * (1.f - LeftAfterAnHour(LivingPace * Growth * (Level + Room.Around[Index])));
 					const float Taken = Room.WorksDays[Index] > 0.f ? Room.TakenPerDay[Index] : 0.f;
-					Level *= LeftAfterAnHour(Rule.FadePerDay * (1.f - Suited) + Taken);
+					Level *= LeftAfterAnHour(LivingPace * (Rule.FadePerDay * (1.f - Suited) + Taken));
 				}
 				else
 				{
@@ -130,7 +131,7 @@ namespace PlantSim
 				}
 				Level = Clamp01(Level);
 
-				Plant.BudGrams *= LeftAfterAnHour(Rule.BudLossPerDay * Level);
+				Plant.BudGrams *= LeftAfterAnHour((Rule.bLiving ? LivingPace : 1.f) * Rule.BudLossPerDay * Level);
 
 				// The first moment it can be seen, and the moment it's gone.
 				if (!Troubles.bShows[Index] && Level >= Rule.SeenFrom)
@@ -148,8 +149,9 @@ namespace PlantSim
 		}
 
 		// What the plants leave around the room, and what fades from it.
-		void AdvanceAround(FGrowRoom& Room, const FRoomPot* Pots, int PotCount, const FProblemRules& Problems)
+		void AdvanceAround(FGrowRoom& Room, const FRoomPot* Pots, int PotCount, const FRoomRules& RoomRules, const FProblemRules& Problems)
 		{
+			const float LivingDays = Larger(RoomRules.ProblemSpeed, 0.f) / HoursInDay;
 			for (int Index = 0; Index < ProblemCount; ++Index)
 			{
 				const FProblemRule& Rule = Problems.Rows[Index];
@@ -158,7 +160,7 @@ namespace PlantSim
 					Room.Around[Index] = 0.f;
 					continue;
 				}
-				const float HalfAway = Rule.LingersDays > 0.f ? std::exp2(-1.f / (Rule.LingersDays * HoursInDay)) : 0.f;
+				const float HalfAway = Rule.LingersDays > 0.f ? std::exp2(-LivingDays / Rule.LingersDays) : 0.f;
 				float Now = Rule.AlwaysAround + Larger(Room.Around[Index] - Rule.AlwaysAround, 0.f) * HalfAway;
 				for (int PotIndex = 0; PotIndex < PotCount; ++PotIndex)
 				{
@@ -168,7 +170,7 @@ namespace PlantSim
 					}
 				}
 				Room.Around[Index] = Clamp01(Now);
-				Room.WorksDays[Index] = Larger(Room.WorksDays[Index] - 1.f / HoursInDay, 0.f);
+				Room.WorksDays[Index] = Larger(Room.WorksDays[Index] - LivingDays, 0.f);
 			}
 		}
 
@@ -296,7 +298,7 @@ namespace PlantSim
 
 		if (bOn)
 		{
-			AdvanceAround(Room, Pots, PotCount, Problems);
+			AdvanceAround(Room, Pots, PotCount, RoomRules, Problems);
 		}
 	}
 

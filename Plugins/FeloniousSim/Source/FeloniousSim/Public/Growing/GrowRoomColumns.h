@@ -42,6 +42,7 @@ namespace PlantSim
 		{ "BudDryingKpa", &FRoomRules::BudDryingKpa, 0.f, 10.f },
 		{ "StillAirDrying", &FRoomRules::StillAirDrying, 0.f, 1.f },
 		{ "ProblemPressure", &FRoomRules::ProblemPressure, 0.f, 5.f },
+		{ "ProblemSpeed", &FRoomRules::ProblemSpeed, 0.f, 5.f },
 		{ "HardinessHelps", &FRoomRules::HardinessHelps, 0.f, 1.f },
 		{ "StressHelps", &FRoomRules::StressHelps, 0.f, 5.f },
 		{ "StartPh", &FRoomRules::StartPh, 0.f, 9.f },
@@ -94,6 +95,7 @@ namespace PlantSim
 			Require(Rules.SoilDryingMost >= 1.f, "SoilDryingMost", "must be at least 1");
 			Require(Rules.BudDryingKpa > 0.f, "BudDryingKpa", "must be above 0");
 			Require(Rules.ProblemPressure > 0.f, "ProblemPressure", "must be above 0, or no pest or mold ever grows");
+			Require(Rules.ProblemSpeed > 0.f, "ProblemSpeed", "must be above 0, or pests and mold stand still");
 			Require(Rules.PhLow > 0.f && Rules.PhLow < Rules.PhHigh, "PhLow", "must be above 0 and below PhHigh");
 			Require(Rules.StartPh >= Rules.PhLow && Rules.StartPh <= Rules.PhHigh, "StartPh", "must be between PhLow and PhHigh: fresh soil feeds a plant");
 			Require(Rules.GoodWaterPh >= Rules.PhLow && Rules.GoodWaterPh <= Rules.PhHigh, "GoodWaterPh", "must be between PhLow and PhHigh");

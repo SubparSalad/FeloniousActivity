@@ -65,6 +65,7 @@ namespace PlantSim
 
 		// Pests and mold (DT_GrowProblems has one row for each)
 		float ProblemPressure = 0.f;     // how eager they all are: 1 is normal, and it's a realism setting
+		float ProblemSpeed = 0.f;        // how fast they live and die: 1 is the demo's pace. Slower plants need slower pests
 		float HardinessHelps = 0.f;      // share of their growth that a strain with Hardiness 100 stops
 		float StressHelps = 0.f;         // how much faster they grow on a fully stressed plant (1 is twice as fast)
 
