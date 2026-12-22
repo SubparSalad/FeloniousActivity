@@ -31,7 +31,7 @@ namespace EconomySim::Regulars
 	// What their usual price and haggle limit (Pay) and walk-out chance (WalkAway) are multiplied by.
 	void PriceScales(const FEconomy& Economy, const FSetup& Setup, int Customer, double& OutPay, double& OutWalkAway);
 
-	// When an at-the-door customer's next step comes: the waiting text, or else leaving.
+	// When an at-the-door customer's next step comes: the waiting text while nobody has opened, or else leaving.
 	FMinute NextDoorMinute(const FSetup& Setup, const FOrder& Order);
 
 	// True if the waiting text is due now for this customer at the door.
@@ -55,10 +55,10 @@ namespace EconomySim::Regulars
 	// You answered their text. For a decline, the OrderDeclined event just went into OutEvents.
 	void OnAnswered(FEconomy& Economy, const FSetup& Setup, const FOrder& Order, bool bAccept, FEvents& OutEvents);
 
-	// You opened the door to them (offered a bag or sent them away): on time or late.
-	void OnDoorAnswered(FEconomy& Economy, const FSetup& Setup, FOrder& Order, FEvents& OutEvents);
+	// You just opened the door to them, once per visit: on time or late.
+	void OnDoorAnswered(FEconomy& Economy, const FSetup& Setup, const FOrder& Order, FEvents& OutEvents);
 
-	// You closed the door on them without selling.
+	// You closed the door on them without selling, or left them standing there until they went.
 	void OnSentAway(FEconomy& Economy, const FSetup& Setup, const FOrder& Order, FEvents& OutEvents);
 
 	// The sale just went into OutEvents (cash or credit already counted): what they remember

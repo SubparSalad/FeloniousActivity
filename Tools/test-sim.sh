@@ -1,15 +1,17 @@
 #!/usr/bin/env bash
 # Builds and runs the simulation's automated tests against the real data tables
-# in Data/: the plant model grown for hundreds of in-game days, saving and
-# loading with crashes included, the heat model played through whole demo runs,
+# in Data/: the plant model grown for hundreds of in-game days, thousands of
+# seeds, clones and crosses bred, saving and
+# loading with crashes, full disks and held files included, the heat model played through whole demo runs,
 # weeks of selling, trimming and bagging thousands of times, months of money
 # washing, the police case file fed by heat and money signals, the people outside
 # the door planned against the selling code's own knocks, years of practice in every
-# skill, years of a crew working, stealing and talking, a whole first week of demo
-# version one played by simulated players of different skill, and those weeks played
-# again from their session logs.
+# skill, years of a crew working, stealing and talking, weeks of deliveries and
+# traffic stops on the real town map, a whole first week of demo version one played
+# by simulated players of different skill, and those weeks played again from their
+# session logs.
 # No Unreal needed, only a C++ compiler (on CachyOS: sudo pacman -S --needed base-devel).
-# Takes a few seconds. GitHub runs it too, on every push and pull request.
+# Takes a minute or two. GitHub runs it too, on every push and pull request.
 # Usage: bash Tools/test-sim.sh
 
 set -euo pipefail
@@ -36,35 +38,43 @@ trap 'rm -rf "$BUILD_DIR"' EXIT
 
 # The model is built with stricter warnings than Unreal uses, and without
 # exceptions or RTTI as Unreal builds it, so problems show up here first.
-MODEL_FLAGS=(-std=c++20 -O2 -Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wundef -Werror -fno-exceptions -fno-rtti)
-TEST_FLAGS=(-std=c++20 -O2 -Wall -Wextra -Werror)
+#
+# -ffp-contract=off keeps "multiply, then add" as two steps, which is how Unreal
+# builds for Linux. A compiler set up for newer processors joins them into one,
+# which moves the last digit of a height or a weight, and then a week played in the
+# game doesn't replay the same here. Every script that builds the models uses it.
+MODEL_FLAGS=(-std=c++20 -O2 -ffp-contract=off -Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wundef -Werror -fno-exceptions -fno-rtti)
+TEST_FLAGS=(-std=c++20 -O2 -ffp-contract=off -Wall -Wextra -Werror)
 INCLUDES=(-I "$SIM/Source/FeloniousSim/Public" -I "$SIM/Tests")
 
 echo "Building with $("$CXX" --version | head -n 1)..."
 # The models and the save code, built exactly as Unreal builds them.
 MODEL_OBJECTS=()
-for Model in Growing/PlantModel Crafting/CraftModel Economy/EconomyModel Economy/RegularsModel Heat/HeatModel \
-  Laundering/LaunderingModel Crew/CrewModel Case/CaseModel Hallway/HallwayModel Hallway/HallwayEconomy \
+for Model in Growing/PlantModel Growing/StrainGenetics Crafting/CraftModel Economy/EconomyModel Economy/RegularsModel Heat/HeatModel \
+  Laundering/LaunderingModel Crew/CrewModel Case/CaseModel Road/RoadModel Road/RoadCase \
+  Hallway/HallwayModel Hallway/HallwayEconomy \
   Progression/SkillModel Progression/SkillHooks Progression/Carryover \
   Saving/SaveFields Saving/SaveStore Saving/SaveSections Saving/EconomySaveSections Saving/HeatSaveSections \
-  Saving/ProductSaveSections Saving/RegularsSave Playtest/SessionLog; do
+  Saving/ProductSaveSections Saving/RegularsSave Saving/PlayerSaveSections Playtest/SessionLog; do
   "$CXX" "${MODEL_FLAGS[@]}" "${INCLUDES[@]}" -c "$SIM/Source/FeloniousSim/Private/$Model.cpp" -o "$BUILD_DIR/$(basename "$Model").o"
   MODEL_OBJECTS+=("$BUILD_DIR/$(basename "$Model").o")
 done
 # The column checks are shared with Unreal too, so they get the strict build as well.
-printf '%s\n' '#include "Growing/PlantModelColumns.h"' '#include "Crafting/CraftModelColumns.h"' '#include "Heat/HeatModel.h"' \
-  '#include "Case/CaseModel.h"' '#include "Crew/CrewModel.h"' '#include "Progression/SkillModelColumns.h"' \
+printf '%s\n' '#include "Growing/PlantModelColumns.h"' '#include "Growing/StrainGeneticsColumns.h"' '#include "Crafting/CraftModelColumns.h"' '#include "Heat/HeatModel.h"' \
+  '#include "Case/CaseModel.h"' '#include "Crew/CrewModel.h"' '#include "Road/RoadModel.h"' '#include "Progression/SkillModelColumns.h"' \
   'int main() { int N = 0; const auto Count = [&N](const char*, const char*) { ++N; };' \
   '  PlantSim::ValidateRules(PlantSim::FRules{}, Count); PlantSim::ValidateStrain(PlantSim::FStrain{}, Count);' \
+  '  PlantSim::ValidateGeneticsRules(PlantSim::FGeneticsRules{}, Count);' \
   '  CraftSim::ValidateRules(CraftSim::FRules{}, Count); CraftSim::ValidateRecipe(CraftSim::FRecipe{}, Count);' \
   '  SkillSim::ValidateRules(SkillSim::FRules{}, Count);' \
-  '  HeatSim::ValidateData(HeatSim::FData{}, Count); CaseSim::ValidateData(CaseSim::FData{}, Count); CrewSim::ValidateData(CrewSim::FData{}, Count); return N > 0 ? 0 : 1; }' \
+  '  HeatSim::ValidateData(HeatSim::FData{}, Count); CaseSim::ValidateData(CaseSim::FData{}, Count); CrewSim::ValidateData(CrewSim::FData{}, Count);' \
+  '  RoadSim::ValidateData(RoadSim::FData{}, Count); return N > 0 ? 0 : 1; }' \
   > "$BUILD_DIR/ColumnsCheck.cpp"
 "$CXX" "${MODEL_FLAGS[@]}" "${INCLUDES[@]}" -fsyntax-only "$BUILD_DIR/ColumnsCheck.cpp"
 # The test files are the slow part of the build, so they compile side by side.
 # They link in this order, which is the order they run: each model's own tests
 # first, then the week-long playthrough that plays them all together.
-TEST_FILES=(PlantModelTests SaveTests HeatModelTests HeatSaveTests ProductSaveTests EconomyModelTests EconomySaveTests CraftModelTests LaunderingModelTests RegularsModelTests CaseModelTests HallwayModelTests SkillModelTests CrewModelTests SessionLogTests WeekPlaythroughTests TestMain)
+TEST_FILES=(PlantModelTests StrainGeneticsTests SaveTests SaveFaultTests HeatModelTests HeatSaveTests ProductSaveTests PlayerSaveTests EconomyModelTests EconomySaveTests CraftModelTests LaunderingModelTests RegularsModelTests CaseModelTests HallwayModelTests SkillModelTests CrewModelTests RoadModelTests SaveStressTests SessionLogTests WeekPlaythroughTests TestMain)
 PIDS=()
 for Tests in "${TEST_FILES[@]}"; do
   "$CXX" "${TEST_FLAGS[@]}" "${INCLUDES[@]}" -c "$SIM/Tests/$Tests.cpp" -o "$BUILD_DIR/$Tests.o" &

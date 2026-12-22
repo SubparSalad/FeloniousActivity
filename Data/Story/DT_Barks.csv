@@ -214,7 +214,7 @@ Kai_OrderAfterSentAway_01,Kai,OrderAfterSentAway,Text,so u sent me home last tim
 Kai_OrderAfterSentAway_Wary_01,Kai,OrderAfterSentAway_Wary,Text,{Amount} {Time}. if it's a no just say it in text. the hallway no is rough,3,
 Kai_OrderAfterSentAway_Loyal_01,Kai,OrderAfterSentAway_Loyal,Text,last time was weird. u ok? u can tell me. also {Amount} {Time},3,
 Kai_DoorAfterSentAway_01,Kai,DoorAfterSentAway,Door,it's kai. am i allowed in the hallway today,3,
-Kai_DoorAfterSentAway_Wary_01,Kai,DoorAfterSentAway_Wary,Door,it's kai. don't do the thing where u close the door. that thing sucked,3,
+Kai_DoorAfterSentAway_Wary_01,Kai,DoorAfterSentAway_Wary,Door,it's kai. don't do the thing where i walk home with nothing. that thing sucked,3,
 Kai_DoorAfterSentAway_Loyal_01,Kai,DoorAfterSentAway_Loyal,Door,it's kai. blink twice if the landlord's in there. wait u can't blink through a door. knock twice,3,
 Kai_OrderAfterWorseBag_01,Kai,OrderAfterWorseBag,Text,{Amount} {Time}? hoping this one's more like the good ones and less like the last one,3,
 Kai_OrderAfterWorseBag_Wary_01,Kai,OrderAfterWorseBag_Wary,Text,{Amount} {Time}. last one was not it. i said it. somebody had to,3,
@@ -309,7 +309,7 @@ Nadia_OrderAfterNoReply_Wary_01,Nadia,OrderAfterNoReply_Wary,Text,{Amount}. {Tim
 Nadia_OrderAfterNoReply_Loyal_01,Nadia,OrderAfterNoReply_Loyal,Text,You didn't answer last time. I noticed more than I'd like. {Amount} at {Time}.,3,
 Nadia_OrderAfterPriceRise_Wary_01,Nadia,OrderAfterPriceRise_Wary,Text,{Amount}. {Time}. Your price went up and your service didn't. I'd think about the order of those.,3,
 Nadia_OrderAfterPriceRise_Loyal_01,Nadia,OrderAfterPriceRise_Loyal,Text,"{Amount} at {Time}. I saw the new price. You're reliable, and reliable costs more. Don't quote me back to me.",3,
-Nadia_OrderAfterSentAway_01,Nadia,OrderAfterSentAway,Text,{Amount}. {Time}. Last time you closed the door on me. I'd like to hear that it won't happen twice.,3,
+Nadia_OrderAfterSentAway_01,Nadia,OrderAfterSentAway,Text,{Amount}. {Time}. Last time I left your door with nothing. I'd like to hear that it won't happen twice.,3,
 Nadia_OrderAfterSentAway_Wary_01,Nadia,OrderAfterSentAway_Wary,Text,I don't get turned away from places. It's happened once. It was you. {Amount}. {Time}.,3,
 Nadia_OrderAfterSentAway_Loyal_01,Nadia,OrderAfterSentAway_Loyal,Text,"You sent me away last time. I assume you had a reason, and that it was a good one. {Amount} at {Time}.",3,
 Nadia_DoorAfterSentAway_01,Nadia,DoorAfterSentAway,Door,"Nadia. Are we doing this today, or not?",3,
@@ -398,7 +398,7 @@ Stranger_DoorAfterCredit_Loyal_01,Stranger,DoorAfterCredit_Loyal,Door,Tobes! Her
 Stranger_OrderAfterNoCredit_01,Stranger,OrderAfterNoCredit,Text,{Amount} around {Time}. Cash in hand. See? I can be a cash person.,3,
 Stranger_OrderAfterNoCredit_Wary_01,Stranger,OrderAfterNoCredit_Wary,Text,"{Amount} around {Time}. Paying up front, since that's how we are now.",3,
 Stranger_OrderAfterNoCredit_Loyal_01,Stranger,OrderAfterNoCredit_Loyal,Text,"{Amount} around {Time}, cash. You said no last time, and honestly, I respected it for hours.",3,
-Stranger_OrderAfterSentAway_01,Stranger,OrderAfterSentAway,Text,"{Amount} around {Time}? You shut the door on me last time, which I get, I had a lot of questions. I have fewer now.",3,
+Stranger_OrderAfterSentAway_01,Stranger,OrderAfterSentAway,Text,"{Amount} around {Time}? I went home with nothing last time, which I get, I had a lot of questions. I have fewer now.",3,
 Stranger_OrderAfterSentAway_Wary_01,Stranger,OrderAfterSentAway_Wary,Text,"So that was cold, last time. {Amount} around {Time}? I'm not mad. I told Kai I'm not mad.",3,
 Stranger_OrderAfterSentAway_Loyal_01,Stranger,OrderAfterSentAway_Loyal,Text,"Last time was a no, so this time's a maybe? {Amount} around {Time}. I'll bring zero questions. Two questions.",3,
 Stranger_DoorAfterSentAway_01,Stranger,DoorAfterSentAway,Door,"It's Tobes. No questions today. What's the cat's name, though?",3,
@@ -578,6 +578,13 @@ Player_Inspect_Mattress_01,Player,Inspect_Mattress,Inspect,It came with the apar
 Player_Inspect_CashJar_01,Player,Inspect_CashJar,Inspect,A pickle jar full of money. Less dignified than a bank. Asks fewer questions.,5,
 Player_Inspect_CashJarEmpty_01,Player,Inspect_CashJarEmpty,Inspect,It's empty. It's just a jar.,5,
 Player_Inspect_StashJar_01,Player,Inspect_StashJar,Inspect,"A little jar with masking tape on the lid. In marker: PLUMBER'S CHOICE. Whoever Plumber is, they left you a head start.",1,"Looking at the stash jar in the closet. It holds FrontedProductGrams of ready buds (8 g in version one, free), and its name fills {ProductName} until the player names their own harvest. Nobody says who Plumber is until version 3."
+Player_Inspect_SeedPacket_01,Player,Inspect_SeedPacket,Inspect,"Short Notice, says the packet. That's also how my last job ended.",1,"Shows once for each player, the first time they pick up the seed packet. Short Notice is the strain's name, so another strain needs its own situation. Ash was laid off."
+Player_Inspect_Soil_01,Player,Inspect_Soil,Inspect,Somebody paid money for this dirt. There's a whole planet of it outside for free.,1,"Shows once for each player, the first time they pick up the potting mix."
+Player_Inspect_Pot_01,Player,Inspect_Pot,Inspect,A pot made of cloth. It's sturdier than it sounds. Most things here aren't.,1,"Shows once for each player, the first time they fill the pot."
+Player_Inspect_Lamp_01,Player,Inspect_Lamp,Inspect,"One lamp, pointed at one pot. That's the whole company.",1,"Shows once for each player, the first time they raise or lower the lamp. The company is the player's business."
+Player_Inspect_WateringCan_01,Player,Inspect_WateringCan,Inspect,A watering can. The most legal thing in the apartment.,1,"Shows once for each player, the first time they pick up the watering can."
+Player_Inspect_Scissors_01,Player,Inspect_Scissors,Inspect,Little scissors. Good for a long evening of very small decisions.,1,"Shows once for each player, the first time they pick up the trim scissors."
+Player_Inspect_SealedBag_01,Player,Inspect_SealedBag,Inspect,"It weighs less than my keys, and it's worth more than my coat.",1,"Shows once for each player, the first time they pick up a sealed bag of product."
 Player_Inspect_Closet_01,Player,Inspect_Closet,Inspect,The last tenant left an eviction notice taped inside the door. Nice touch.,5,
 Player_Inspect_EvictionNotice_01,Player,Inspect_EvictionNotice,Inspect,"NOTICE TO PAY OR QUIT. Unit 4B. Someone wrote ""TELL PLUMBER"" across the bottom in pen, then crossed it out.",5,
 Player_Inspect_Clock_01,Player,Inspect_Clock,Inspect,It runs four minutes fast. Rent day still shows up on time.,5,
@@ -589,6 +596,7 @@ Player_Inspect_PlantSick_01,Player,Inspect_PlantSick,Inspect,It looks how you fe
 Player_Inspect_Peephole_01,Player,Inspect_Peephole,Inspect,A fish-eye view of a hallway that has seen things.,5,
 Player_Inspect_Floorboard_01,Player,Inspect_Floorboard,Inspect,This board creaks differently from the others.,5,
 Player_Inspect_Scale_01,Player,Inspect_Scale,Inspect,Accurate to a tenth of a gram. Nadia's is probably accurate to a hundredth.,5,
+Player_Inspect_Scale_02,Player,Inspect_Scale,Inspect,It says POCKET SCALE on the side. Nobody has ever pocketed one for a good reason.,1,"Shows once for each player, the first time they step away from the scale."
 Player_Inspect_Ledger_01,Player,Inspect_Ledger,Inspect,Who owes what. Useful. Also exactly the kind of notebook that ends up in a courtroom.,5,
 Player_PatrolOutside_01,Player,PatrolOutside,Thought,That car is going very slowly.,2,
 Player_PatrolOutside_02,Player,PatrolOutside,Thought,Don't look at the car. Looking is suspicious. Is not looking suspicious?,2,
@@ -667,14 +675,15 @@ Narrator_Summary_PatrolSlowsDown_02,Narrator,Summary_PatrolSlowsDown,Summary,A p
 Narrator_Summary_NeighborComment_01,Narrator,Summary_NeighborComment,Summary,Doreen had a word. Doreen always has a word. Today the word was about you.,2,
 Narrator_Summary_InspectionNotice_01,Narrator,Summary_InspectionNotice,Summary,"An inspection notice went up, and so did a flyer with a phone number on it. You have until {InspectionDay} to be boring.",2,
 Narrator_Summary_PoliceKnock_01,Narrator,Summary_PoliceKnock,Summary,A deputy knocked. You're still here. Today that counts as a good day.,2,
-Narrator_Summary_RentTomorrow_01,Narrator,Summary_RentTomorrow,Summary,Rent is due tomorrow. The cash jar knows. The cash jar is worried.,1,
+Narrator_Summary_RentTomorrow_01,Narrator,Summary_RentTomorrow,Summary,Rent is due tomorrow. The cash jar knows. The cash jar is worried.,1,The night before rent day with less in the jar than the rent.
+Narrator_Summary_RentTomorrowCovered_01,Narrator,Summary_RentTomorrowCovered,Summary,Rent is due tomorrow. The cash jar knows. The cash jar has it covered.,1,The same night with the whole rent in the jar.
 Narrator_Summary_RentPaid_01,Narrator,Summary_RentPaid,Summary,Rent paid. One more week at the Halcyon. Congratulations?,1,
 Narrator_Summary_RentLate_01,Narrator,Summary_RentLate,Summary,You're behind on rent. Mr. Pruitt owns tape.,2,
 Narrator_Summary_PlantDied_01,Narrator,Summary_PlantDied,Summary,"The plant died. You had one job, and it was mostly watering.",1,
 Narrator_Summary_NothingPlanted_01,Narrator,Summary_NothingPlanted,Summary,"Day one. You own a lamp, a pot and a packet of seeds that are still seeds.",1,"The plant line of the day summary, beside the money line. Shown on day one when nothing is planted. See docs/first-ten-minutes.md."
 Narrator_Summary_NothingPlanted_02,Narrator,Summary_NothingPlanted,Summary,"Another day, and the seeds are still in the packet. The rent isn't waiting for them.",1,"The same, from day two on."
-Narrator_Summary_Thirsty_01,Narrator,Summary_Thirsty,Summary,The soil's gone pale and the leaves are hanging. Somebody's thirsty.,1,The pot ended the day below its comfort band.
-Narrator_Summary_Soggy_01,Narrator,Summary_Soggy,Summary,"The pot stayed soaked all day and the leaves are hanging. That's drowning, not thirst.",1,The roots stayed wetter than the comfort band (overwatering).
+Narrator_Summary_Thirsty_01,Narrator,Summary_Thirsty,Summary,The soil's gone pale and the leaves are hanging. Somebody's thirsty.,1,At bedtime the pot is drier than its comfort band (WaterComfortMin in DT_PlantRules).
+Narrator_Summary_Soggy_01,Narrator,Summary_Soggy,Summary,"The pot stayed soaked all day and the leaves are hanging. That's drowning, not thirst.",1,"More water on a pot that was still soaked: the roots were wetter than the comfort band (WaterComfortMax in DT_PlantRules) in the morning, the plant was watered again that day, and at bedtime the pot and the roots are still wetter than that. One full pour never gets this line."
 Narrator_Summary_Burned_01,Narrator,Summary_Burned,Summary,The top leaves are going crispy. The lamp's too close.,1,Tip burn rose today.
 Narrator_Summary_Stretching_01,Narrator,Summary_Stretching,Summary,"Long, thin stems, reaching for a lamp that's too far away.",1,The plant is stretching with the lamp farther than its best distance.
 Narrator_Summary_PlantReady_01,Narrator,Summary_PlantReady,Summary,The plant looks finished. Tomorrow it's inventory.,1,The plant turned ripe today.

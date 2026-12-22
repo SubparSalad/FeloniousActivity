@@ -60,7 +60,7 @@ One case at the Halcyon, played alone from the other side of the door (L30): you
 
 *Months 16 to 26.*
 
-One small neighborhood with your home (#156), residents with routines, needs and memory (#8, #21, #242), the phone hub (#157), drying and packaging (#16, #17), one front business (#29), one car (#50), your ledger (#228), a home base room for following the news (#252), a start at 18 with one background (#82), character creation so each player picks their own name and look, a guided first hour (#217), and co-op for up to 4 players with saves that hold (#95, #223).
+One small neighborhood with your home (#156), residents with routines, needs and memory (#8, #21, #242), the phone hub (#157), drying and packaging (#16, #17), one front business (#29), [deliveries and one car](vehicles.md) (#50), your ledger (#228), a home base room for following the news (#252), a start at 18 with one background (#82), character creation so each player picks their own name and look, a guided first hour (#217), and co-op for up to 4 players with saves that hold (#95, #223).
 
 One rival crew sells there too (#203): the Pressers, a quiet crew who compete for your customers with good service, words and small moves. No threats for money, no robberies and no violence in this stage. It adds 3 to 4 build weeks, in three parts: customers who choose between you, the first notice and warning, then the small moves and a deal to leave each other alone. The [rivals design](rivals.md) has a test for each part. If this stage runs late, build only the first.
 
@@ -78,10 +78,10 @@ A Steam page and a free demo, playtests, then launch with a public roadmap and p
 
 | Update | What it adds | Done when |
 | --- | --- | --- |
-| **Update 1** | Cooked products with invented chemistry (#3, #19), a second neighborhood, smuggling cars and the compartment workshop (#141, #142, #147), breeding, pests and grow setups (#13, #15, #233, #234), and two more [rival crews](rivals.md) with stash robberies and price wars (#178, #124). | Cooked products pass content rule 2: no real reagents, steps or quantities. |
-| **Update 2** | Front businesses, staff and laundering in depth (#7, #27, #128, #137, #174), [AI crew](crew.md) (#120, #159), stash houses (#177), and holding blocks with your own crew (#211) against a [fourth rival crew](rivals.md). | A front can only wash what it could earn (#27). |
-| **Update 3** | The prison game (#5, #42 to #45, #77 to #79) and courts (#41). | An arrest becomes a new chapter, not a game over (#215). |
-| **Update 4** | Community servers (#12, #106, #54, #55, #52, #224, #188, #189, #241). | Servers hold up under load, and moderation tools work (#224). |
+| **Update 1** | [Cooked products](products.md) with invented chemistry (#3, #19), a second neighborhood, smuggling cars and the compartment workshop (#141, #142, #147), breeding, pests and grow setups (#13, #15, #233, #234), and two more [rival crews](rivals.md) with stash robberies and price wars (#178, #124). | Cooked products pass content rule 2: no real reagents, steps or quantities. |
+| **Update 2** | Front businesses, staff and laundering in depth (#7, #27, #128, #137, #174), [AI crew](crew.md) (#120, #159), stash houses (#177), and holding blocks with your own crew (#211) against a [fourth rival crew](rivals.md). One more [invented product](products.md), and your own kiln. | A front can only wash what it could earn (#27). |
+| **Update 3** | The prison game (#5, #42 to #45, #77 to #79) and courts (#41). A [product that's legal until a vote](products.md#passenger-and-the-vote) (#132). | An arrest becomes a new chapter, not a game over (#215). |
+| **Update 4** | First, Unreal built from source, because the ready-made one [can't make a server](builds-and-releases.md#when-unreal-has-to-be-built-from-source). Then community servers (#12, #106, #54, #55, #52, #224, #188, #189, #241), and a [product that's worth more the longer it waits](products.md#waiting-for-it). | Servers hold up under load, and moderation tools work (#224). |
 | **Update 5** | Player cops (#4, #31 to #40, #74 to #76, #118, #119). | AI officers fill gaps when few players are cops (#52). |
 | **Later** | More towns and products, factions and story depth (#146, #151 to #153), law seasons (#144, #155), gambling minigames (#61 to #67), boats and planes (#199), AI text chat (#242, rule 9) and bigger servers. | Players vote it up (#109). |
 

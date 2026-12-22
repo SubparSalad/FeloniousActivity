@@ -8,6 +8,7 @@ Lawyer_Retainer,0,Stage2,Lawyer,Service,None,People,Lawyer,0,Arrests,None,1,3300
 Lawyer_Self,0,Update3,Lawyer,Service,None,Practice,Legal,6,Arrests,None,1,0,None,"Represent yourself in court."
 Car_Private,0,Stage3,Car,Vehicle,None,Purchase,None,0,None,None,0,1500,Dirty,"A private sale for cash. Cheap, and the case file notes spending you can't explain."
 Car_Dealer,0,Stage3,Car,Vehicle,None,Purchase,None,0,None,None,0,4000,Clean,"A dealer wants clean money and the case file learns nothing."
+Bike_Used,0,Stage3,Bike,Vehicle,None,Purchase,None,0,None,None,0,60,Either,"Somebody's old bike, for cash (#166). Twice as fast as walking, and no plates."
 Delivery_Car,0,Stage3,Delivery,Service,None,Milestone,None,0,Owns,Car,0,0,None,"A car makes you a delivery service: the Delivery rung starts."
 Home_House,0,Stage3,House,Room,None,Purchase,None,0,Customers,None,10,2000,Either,"Out of the studio: deposit and first month. The demo's moving-up ending previews it."
 Front_Laundromat,0,Stage3,Front,Front,Laundromat,Purchase,None,0,None,None,0,0,None,"The stage 3 front (#29). The price and what it can believably wash live in Data/Money/DT_FrontTypes (#27)."

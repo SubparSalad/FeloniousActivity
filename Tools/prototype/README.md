@@ -1,0 +1,77 @@
+# The browser prototype
+
+Version one of the one-room demo, playable in a phone browser before any of it exists in Unreal. It's a design tool: play a week, and find out whether growing, bagging, haggling and making rent is fun while changing it is still cheap. It isn't the game, and nothing here ends up in the game.
+
+**The rules are the real ones.** The page runs the same C++ simulation the game will run (`Plugins/FeloniousSim`), compiled for the browser, and reads the same data tables in `Data/`. The plant, the scale, the regulars, their texts, the haggling, the knocks and the rent behave here as they will in Unreal. Only the hands and the pictures are different.
+
+## Play it
+
+- **On your phone:** open the page's private link from the project. It needs no install, and your run is kept in that browser.
+- **On your PC:** build it, serve the folder, and open `http://localhost:8000`. These lines work in fish, from the project's folder:
+
+  ```
+  bash Tools/build-prototype.sh
+  python3 -m http.server 8000 --directory Saved/Prototype/web
+  ```
+
+  The first build needs Emscripten, the compiler that turns C++ into something a browser can run. `Tools/prototype/build/emsdk-env.sh` says how to install it.
+
+From waking up to bedtime takes a little over nine minutes, and sleep skips the rest, at any hour. The first rent comes within the hour.
+
+## Try a different number
+
+**On the page, right away.** **Try other numbers** on the title screen has a slider each for the rent, the price your phone starts on, how late a first text can come, how fast plants grow and how long a day lasts. The small mark on a slider is the game's own number. A run you start there plays by yours for as long as it lasts, and the pause screen and the playtest report say what was changed. Nothing in the project changes.
+
+**To keep one,** press **Copy my numbers** and paste it to Claude, or change it yourself:
+
+1. Change the value in `Data/`. What you copied says which file, row and column.
+2. Run `bash Tools/build-prototype.sh` again and reload the page. Every new run plays by the new number.
+3. Unreal will read the same file, so the change is already in the game.
+
+For a question about odds, such as "how often does a careless player make rent?", ask `bash Tools/balance-sweep.sh`. It plays hundreds of weeks, and what you copied ends with the line that asks it about your numbers. The prototype answers the other kind of question: how it feels.
+
+**For another slider,** put `yes` under `Slider` in that number's row of [levers.csv](../balance/levers.csv) and build the page again. It has to be a row that sets one cell of one table.
+
+## Let somebody else play
+
+Each sitting writes the same [session log](../../docs/playtest/session-log.md) the game will write from build week 9 on. **Pause, Playtest report** turns it into the page of facts that `bash Tools/replay-session.sh` makes from a real playtest, ready to copy: how long each first step took, how the plant was kept, the bags, the haggling and the time with nothing in it. **Step through it**, on the same screen, goes through a run [one moment at a time](../../docs/playtest/step-through.md), and **Copy the log** takes a run to the PC. The log holds no names and nothing anybody typed, and it stays on that phone until somebody copies it. The [playtest kit](../../docs/playtest/README.md) has the words to say and what to look for.
+
+## How it differs from the planned 3D game
+
+Judge the loop here: whether you want to check on the plant, whether a text makes you look at the clock, whether the haggle is a real choice, whether rent day is tense. Leave these for Unreal:
+
+| In the planned game | Here |
+| --- | --- |
+| You have a body in a room. Walking, turning and carrying take time, and you only see what you face | One tap turns you to the door, the table, the closet or the bed. Chores are quicker, and a knock while your hands are full costs less |
+| You read the plant by walking around it under a real light | A flat drawing made from the same numbers: height, droop, yellowing, burned tips |
+| You pour, pinch, seal and hand over with the mouse on real objects | Holds, drags and big buttons. How good bagging feels has to be judged again in 3D |
+| The scale beeps every time its number settles, on target or not | It beeps only when the bag is exact |
+| Trimming is a short hold-and-click action, still to be designed | A timing game made for this page. The simulation turns your clean cuts into quality, but the timing is a guess |
+| The can is filled at the sink | The can never runs dry |
+| Two players in the same room | One player |
+| The project's sound files | Simple tones and noises made by the page |
+| A product name on the block list, such as a real brand, is refused | Only the name already on the stash jar is refused |
+
+A few numbers have no column in the game's tables yet, such as how fast the can pours, how far the lamp's chain travels, and how long a stuck player waits for a nudge. They are in [tuning.csv](tuning.csv), and each row says where the number came from. When Unreal gets that feature, its number moves into `Data/` and the row goes.
+
+## How it's made
+
+| Part | Folder | What it is |
+| --- | --- | --- |
+| The game core | `core/` | A one-player server in C++ around the simulation: the clock, the pot and the lamp, the trays, the scale and the bags, the phone, the door, the jar, sleep, saves and the session log. `core/core.js` is the thin JavaScript side of it: it finishes the sentences and keeps the save and the logs in the browser. |
+| The screens | `web/` | The touch page: plain HTML, CSS and JavaScript, drawn in code. It shows what the core says and sends what the player does. It never changes a number itself. |
+| The build and its test | `build/` | The scripts behind `Tools/build-prototype.sh` and `Tools/test-prototype.sh`. |
+
+[interface.md](interface.md) lists every command the page can send and everything the core sends back. [names.csv](names.csv) holds the stash jar's name and the names **Suggest a name** can offer.
+
+## What is checked
+
+`bash Tools/test-prototype.sh` takes about a minute, and GitHub runs it when the simulation, the tables or the prototype change:
+
+1. **The browser and the PC agree.** A robot plays five weeks as five kinds of player, one of them pressing everything at random, then one week with every slider at its lowest and one with every slider at its highest. The same commands go to the browser build, its plain JavaScript twin and a program built for the PC, and every answer has to match, byte for byte. In the last two weeks the PC reads tables that the balance sweep changed, so a slider does exactly what changing the table does.
+2. **The session logs tell the truth.** Each sitting is played again from its log alone, by the same replay a real playtest uses, and has to end with the same plant, trays, bags, money and rent.
+3. **The moments a normal week skips go as the design says:** staying up until 2, losing the flat, a dead plant, light and heavy bags, a customer nobody answered, two at the door at once, and saves opened halfway through a sale.
+4. **A new page keeps your run.** [Games saved by earlier pages](build/old-saves/README.md) open in this one and play on.
+5. **The page's playtest report and the PC's are the same text,** and so are the steps that [the page that walks through a run](../../docs/playtest/step-through.md) shows. That page's words are checked on every run the robot played.
+
+What no test can say is whether it's fun. That part is yours.

@@ -44,8 +44,8 @@ trap 'rm -rf "$BUILD_DIR"' EXIT
 
 # Built as Tools/test-sim.sh builds the tests: the models as Unreal builds them,
 # the week program like a test file.
-MODEL_FLAGS=(-std=c++20 -O2 -Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wundef -Werror -fno-exceptions -fno-rtti)
-TEST_FLAGS=(-std=c++20 -O2 -Wall -Wextra -Werror)
+MODEL_FLAGS=(-std=c++20 -O2 -ffp-contract=off -Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wundef -Werror -fno-exceptions -fno-rtti)
+TEST_FLAGS=(-std=c++20 -O2 -ffp-contract=off -Wall -Wextra -Werror)
 INCLUDES=(-I "$SIM/Source/FeloniousSim/Public" -I "$SIM/Tests")
 
 echo "Building the week program with $("$CXX" --version | head -n 1)..." >&2
@@ -53,7 +53,7 @@ OBJECTS=()
 PIDS=()
 for Model in Growing/PlantModel Crafting/CraftModel Economy/EconomyModel Economy/RegularsModel Heat/HeatModel \
   Progression/SkillModel Progression/SkillHooks Progression/Carryover \
-  Saving/SaveFields Saving/SaveStore Saving/SaveSections Saving/EconomySaveSections Saving/ProductSaveSections Saving/RegularsSave Playtest/SessionLog; do
+  Saving/SaveFields Saving/SaveStore Saving/SaveSections Saving/EconomySaveSections Saving/ProductSaveSections Saving/RegularsSave Saving/PlayerSaveSections Playtest/SessionLog; do
   "$CXX" "${MODEL_FLAGS[@]}" "${INCLUDES[@]}" -c "$SIM/Source/FeloniousSim/Private/$Model.cpp" -o "$BUILD_DIR/$(basename "$Model").o" &
   PIDS+=($!)
   OBJECTS+=("$BUILD_DIR/$(basename "$Model").o")

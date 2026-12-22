@@ -2,7 +2,7 @@
 
 What each of version one's main numbers does to the first week, for each kind of simulated player. Made by `bash Tools/balance-sweep.sh`, which changes one number at a time on a scratch copy of the tables and plays 100 first weeks per player with the week playthrough test's own code. The real tables are never changed. Tuning is the designer's call: this only shows what a number does.
 
-Tables as of commit `d769c81`. The interactive page, with every pair of numbers changed together, is at `Saved/Balance/week-one.html` after a run.
+Tables as of commit `93a0c1b`. The interactive page, with every pair of numbers changed together, is at `Saved/Balance/week-one.html` after a run.
 
 **How to read it.** "Rent" cells say in how many of the 100 weeks the rent got paid, and the money left in a typical week (or how short the jar was). "First sale" is the real minutes of play before the first sale in a typical week, and before the first sale from the player's own harvest when that comes later (the stash jar sells first); sleeping skips time, so a player who goes to bed early gets there in fewer minutes. The targets come from [the demo build order](../one-room-demo.md): the first sale comes on day 1, the first sale from your own harvest lands within 45 real minutes of play, and a first rent that is tight but payable.
 
@@ -18,11 +18,11 @@ Tables as of commit `d769c81`. The interactive page, with every pair of numbers 
 
 | Player | Harvest | Ripe | First sale | Rent | Bad week / good week | Sales | Unsold | Idle | Chores left undone |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| careful | 23.4 g | day 4, 10 p.m. | 7.5 min (day 1); own harvest 44.4 min (day 5) | 100% · $171 left | $171 / $171 | 5 | 3.5 g | 79% | 0% |
-| casual | 20.9 g | day 4, 10 p.m. | 7.5 min (day 1); own harvest 44.4 min (day 5) | 100% · $171 left | $171 / $171 | 5 | 2 g | 73% | 8% |
-| careless | 11.1 g | day 4, 10 p.m. | 7.5 min (day 1); own harvest 44.4 min (day 5) | 100% · $69 left | $37 / $69 | 3 | 2.2 g | 32% | 58% |
-| impatient | 22.2 g | day 4, 10 p.m. | 7.5 min (day 1); own harvest 15.4 min (day 5) | 100% · $171 left | $171 / $171 | 5 | 2.3 g | 61% | 3% |
-| pushy | 23.4 g | day 4, 10 p.m. | 7.5 min (day 1); own harvest 44.4 min (day 5) | 99% · $209 left | $132 / $209 | 4.5 | 3.6 g | 78% | 0% |
+| careful | 23.4 g | day 4, 10 p.m. | 7.5 min (day 1); own harvest 44.4 min (day 5) | 100% · $171 left | $171 / $171 | 5 | 3.5 g | 76% | 0% |
+| casual | 20.9 g | day 4, 10 p.m. | 7.5 min (day 1); own harvest 44.4 min (day 5) | 100% · $171 left | $171 / $171 | 5 | 2 g | 70% | 8% |
+| careless | 11.1 g | day 4, 10 p.m. | 7.5 min (day 1); own harvest 44.4 min (day 5) | 100% · $69 left | $37 / $69 | 3 | 2.2 g | 28% | 58% |
+| impatient | 22.2 g | day 4, 10 p.m. | 7.5 min (day 1); own harvest 15.4 min (day 5) | 100% · $171 left | $171 / $171 | 5 | 2.3 g | 53% | 3% |
+| pushy | 23.4 g | day 4, 10 p.m. | 7.5 min (day 1); own harvest 44.4 min (day 5) | 99% · $209 left | $132 / $209 | 4.5 | 3.6 g | 75% | 0% |
 
 Rent day ends after about 65.6 real minutes of play for the careful player. The fun check stops at the first rent day or after an hour.
 
@@ -64,7 +64,7 @@ What the landlord takes from the jar at the end of rent day. `Data/Economy/DT_Bi
 
 ### Your price per gram
 
-The price the phone starts on. Every player but the pushy one keeps it all week. `Data/Core/DT_GameRules.csv`, `VersionOne`, `StartingPricePerGramUSD` (set to the value). Now: **$10**.
+The price the phone starts on, until you change it there. `Data/Core/DT_GameRules.csv`, `VersionOne`, `StartingPricePerGramUSD` (set to the value). Now: **$10**.
 
 - Changes nothing for the pushy player.
 - The careful, casual and impatient players pay the rent every time at $7 to $11 and never at $12 and $13.
@@ -92,7 +92,7 @@ First sale:
 | **$10** | 7.5 min (day 1); own harvest 44.4 min (day 5) | 7.5 min (day 1); own harvest 44.4 min (day 5) | 7.5 min (day 1); own harvest 44.4 min (day 5) | 7.5 min (day 1); own harvest 15.4 min (day 5) | 7.5 min (day 1); own harvest 44.4 min (day 5) |
 | $11 | 7.5 min (day 1); own harvest 44.4 min (day 5) | 7.5 min (day 1); own harvest 44.4 min (day 5) | 7.5 min (day 1); own harvest 44.4 min (day 5) | 7.5 min (day 1); own harvest 15.4 min (day 5) | 7.5 min (day 1); own harvest 44.4 min (day 5) |
 | $12 | 44.7 min (day 5) | 44.7 min (day 5) | 44.7 min (day 5) | 29.5 min (day 4) | 7.5 min (day 1); own harvest 44.4 min (day 5) |
-| $13 | 45 min (day 5) | 45 min (day 5) | 45 min (day 5) | 30.7 min (day 4) | 7.5 min (day 1); own harvest 44.4 min (day 5) |
+| $13 | 45 min (day 5) | 45 min (day 5) | 45 min (day 5) | 30.2 min (day 4) | 7.5 min (day 1); own harvest 44.4 min (day 5) |
 
 ### What the regulars will pay
 
@@ -116,8 +116,8 @@ First sale:
 
 | Value | careful | casual | careless | impatient | pushy |
 | --- | --- | --- | --- | --- | --- |
-| 70% | 45 min (day 5) | 45 min (day 5) | 45 min (day 5) | 30.7 min (day 4) | no sale |
-| 80% | 45 min (day 5) | 45 min (day 5) | 45 min (day 5) | 30.7 min (day 4) | 45 min (day 5), 24% none |
+| 70% | 45 min (day 5) | 45 min (day 5) | 45 min (day 5) | 30.2 min (day 4) | no sale |
+| 80% | 45 min (day 5) | 45 min (day 5) | 45 min (day 5) | 30.2 min (day 4) | 45 min (day 5), 24% none |
 | 90% | 44.7 min (day 5) | 44.7 min (day 5) | 44.7 min (day 5) | 29.5 min (day 4) | 45 min (day 5), 6% none |
 | **100%** | 7.5 min (day 1); own harvest 44.4 min (day 5) | 7.5 min (day 1); own harvest 44.4 min (day 5) | 7.5 min (day 1); own harvest 44.4 min (day 5) | 7.5 min (day 1); own harvest 15.4 min (day 5) | 7.5 min (day 1); own harvest 44.4 min (day 5) |
 | 110% | 7.5 min (day 1); own harvest 44.4 min (day 5) | 7.5 min (day 1); own harvest 44.4 min (day 5) | 7.5 min (day 1); own harvest 44.4 min (day 5) | 7.5 min (day 1); own harvest 15.4 min (day 5) | 7.5 min (day 1); own harvest 44.4 min (day 5) |
@@ -144,7 +144,7 @@ First sale:
 
 | Value | careful | casual | careless | impatient | pushy |
 | --- | --- | --- | --- | --- | --- |
-| 60% | 7.5 min (day 1); own harvest 45 min (day 5) | 7.5 min (day 1); own harvest 45 min (day 5) | 7.5 min (day 1); own harvest 45 min (day 5) | 7.5 min (day 1); own harvest 15.5 min (day 5) | 7.5 min (day 1); own harvest 45 min (day 5) |
+| 60% | 7.5 min (day 1); own harvest 45 min (day 5) | 7.5 min (day 1); own harvest 45 min (day 5) | 7.5 min (day 1); own harvest 45 min (day 5) | 7.5 min (day 1); own harvest 15.4 min (day 5) | 7.5 min (day 1); own harvest 45 min (day 5) |
 | 80% | 7.5 min (day 1); own harvest 44.4 min (day 5) | 7.5 min (day 1); own harvest 44.4 min (day 5) | 7.5 min (day 1); own harvest 45 min (day 5) | 7.5 min (day 1); own harvest 15.4 min (day 5) | 7.5 min (day 1); own harvest 44.4 min (day 5) |
 | **100%** | 7.5 min (day 1); own harvest 44.4 min (day 5) | 7.5 min (day 1); own harvest 44.4 min (day 5) | 7.5 min (day 1); own harvest 44.4 min (day 5) | 7.5 min (day 1); own harvest 15.4 min (day 5) | 7.5 min (day 1); own harvest 44.4 min (day 5) |
 | 120% | 7.5 min (day 1); own harvest 44.4 min (day 5) | 7.5 min (day 1); own harvest 44.4 min (day 5) | 7.5 min (day 1); own harvest 44.4 min (day 5) | 7.5 min (day 1); own harvest 15.4 min (day 5) | 7.5 min (day 1); own harvest 44.4 min (day 5) |
@@ -165,7 +165,7 @@ No regular texts before this day. Now Lenny starts on day 1, Kai on day 2 and Na
 | **day 1 (now)** | 100% · $171 left | 100% · $171 left | 100% · $69 left | 100% · $171 left | 99% · $209 left |
 | day 2 | 100% · $139 left | 100% · $139 left | 100% · $72 left | 100% · $139 left | 100% · $171 left |
 | day 3 | 100% · $104 left | 100% · $104 left | 100% · $37 left | 100% · $104 left | 100% · $132 left |
-| day 4 | 100% · $104 left | 100% · $104 left | 100% · $37 left | 100% · $104 left | 100% · $132 left |
+| day 4 | 100% · $104 left | 100% · $104 left | 100% · $37 left | 100% · $104 left | 99% · $132 left |
 | day 5 | 100% · $37 left | 100% · $37 left | 100% · $37 left | 100% · $37 left | 88% · $55 left |
 
 First sale:
@@ -173,10 +173,27 @@ First sale:
 | Value | careful | casual | careless | impatient | pushy |
 | --- | --- | --- | --- | --- | --- |
 | **day 1** | 7.5 min (day 1); own harvest 44.4 min (day 5) | 7.5 min (day 1); own harvest 44.4 min (day 5) | 7.5 min (day 1); own harvest 44.4 min (day 5) | 7.5 min (day 1); own harvest 15.4 min (day 5) | 7.5 min (day 1); own harvest 44.4 min (day 5) |
-| day 2 | 16.9 min (day 2); own harvest 45 min (day 5) | 16.9 min (day 2); own harvest 45 min (day 5) | 16.9 min (day 2); own harvest 45 min (day 5) | 14.4 min (day 2); own harvest 29.1 min (day 5) | 17.5 min (day 2); own harvest 45 min (day 5) |
+| day 2 | 17.5 min (day 2); own harvest 45 min (day 5) | 17.5 min (day 2); own harvest 45 min (day 5) | 17.5 min (day 2); own harvest 45 min (day 5) | 15 min (day 2); own harvest 28.5 min (day 5) | 17.5 min (day 2); own harvest 45 min (day 5) |
 | day 3 | 26.2 min (day 3); own harvest 45 min (day 5) | 26.2 min (day 3); own harvest 45 min (day 5) | 26.2 min (day 3); own harvest 45 min (day 5) | 21.2 min (day 3); own harvest 29.7 min (day 5) | 26.2 min (day 3); own harvest 45 min (day 5) |
-| day 4 | 35.6 min (day 4); own harvest 45 min (day 5) | 35.6 min (day 4); own harvest 45 min (day 5) | 35.6 min (day 4); own harvest 45 min (day 5) | 27.5 min (day 4); own harvest 28.8 min (day 4) | 35.6 min (day 4); own harvest 45 min (day 5) |
+| day 4 | 35.6 min (day 4); own harvest 45 min (day 5) | 35.6 min (day 4); own harvest 45 min (day 5) | 35.6 min (day 4); own harvest 45 min (day 5) | 28.1 min (day 4); own harvest 36.4 min (day 5) | 35.6 min (day 4); own harvest 45 min (day 5) |
 | day 5 | 44.4 min (day 5); own harvest 45 min (day 5) | 44.4 min (day 5); own harvest 45 min (day 5) | 44.4 min (day 5); own harvest 45 min (day 5) | 34.4 min (day 5); own harvest 35 min (day 5) | 44.4 min (day 5); own harvest 45 min (day 5) |
+
+### Latest hour for a first text
+
+A regular's very first text comes before this hour. The later it is, the longer the phone can stay quiet on day 1. `Data/Core/DT_GameRules.csv`, `VersionOne`, `FirstTextBeforeHour` (set to the value). Now: **12 p.m.**
+
+- The careful, casual, careless, impatient and pushy players pay the rent every time at every value.
+
+| Value | careful | casual | careless | impatient | pushy |
+| --- | --- | --- | --- | --- | --- |
+| 11 a.m. | 100% · $171 left | 100% · $171 left | 100% · $69 left | 100% · $171 left | 99% · $209 left |
+| **12 p.m. (now)** | 100% · $171 left | 100% · $171 left | 100% · $69 left | 100% · $171 left | 99% · $209 left |
+| 1 p.m. | 100% · $171 left | 100% · $171 left | 100% · $69 left | 100% · $171 left | 99% · $209 left |
+| 2 p.m. | 100% · $171 left | 100% · $171 left | 100% · $69 left | 100% · $171 left | 99% · $209 left |
+| 3 p.m. | 100% · $171 left | 100% · $171 left | 100% · $69 left | 100% · $171 left | 99% · $209 left |
+| 4 p.m. | 100% · $171 left | 100% · $171 left | 100% · $69 left | 100% · $171 left | 99% · $209 left |
+| 5 p.m. | 100% · $171 left | 100% · $171 left | 100% · $69 left | 100% · $171 left | 99% · $209 left |
+| 6 p.m. | 100% · $171 left | 100% · $171 left | 100% · $69 left | 100% · $171 left | 99% · $209 left |
 
 ### Most a plant can yield
 
@@ -254,6 +271,6 @@ First sale:
 
 ## Checks
 
-- 1205 settings played, 602,500 weeks in all.
+- 1569 settings played, 784,500 weeks in all.
 - Disagreements between the systems: 0.
 - Every value in `Tools/balance/levers.csv` loads cleanly.

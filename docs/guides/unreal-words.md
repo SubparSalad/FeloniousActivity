@@ -15,6 +15,8 @@ Every term the guides use, in plain words, grouped by where you'll meet it. Exam
 | **Project Settings** | Settings saved with the game and committed, such as the default map |
 | **Editor Preferences** | Your personal editor settings, never committed |
 | **Play In Editor (PIE)** | Playing the game inside the editor with ▶ Play |
+| **Milliseconds (ms)** | How long one frame takes to draw. 16.7 ms is 60 frames a second, 12.5 ms is 80. Lower is faster |
+| **Unreal Insights** | A program that records everything the game did, frame by frame, to [find what's slow](when-the-game-is-slow.md#record-it-with-unreal-insights) |
 | **Shader** | A small program that tells the graphics card how to draw something. Unreal compiles thousands of them the first time a project opens, which is why that's slow |
 | **Redirector** | A pointer Unreal leaves behind when you move or rename an asset, so nothing breaks. Clean them up with **Fix Up Redirectors** |
 | **Gray box** / **blockout** | A level built from plain shapes, to test size and feel before any art |
@@ -40,13 +42,18 @@ Every term the guides use, in plain words, grouped by where you'll meet it. Exam
 | **Directional Light** | The sun: light from one direction across the whole level |
 | **Point / Spot / Rect Light** | A bare bulb / a cone like a desk lamp / a flat panel |
 | **Lumen** | Unreal's realistic lighting, where light bounces off walls. On Linux it needs SM6 turned on |
+| **Lumens, lux** | How much light a lamp gives off, as on a bulb's box / how much light lands on a surface |
+| **EV100** | The number that sets exposure. One more makes the picture half as bright |
+| **Emissive** | A material that gives off its own light, like a lit screen or a lamp's panel |
+| **Bloom** | The soft haze around very bright things |
+| **Niagara** | Unreal's tool for particles: dust, drips, steam, smoke. Names start with `NS_` |
 | **Exposure** | How bright the camera makes the picture. *Auto exposure* adjusts it as you look around, like your eyes do |
 
 ## Blueprints
 
 | Word | Means |
 | --- | --- |
-| **Blueprint** | Unreal's visual scripting: boxes joined by wires instead of typed code. In this game, Blueprints are for content and tuning; C++ is for the systems underneath |
+| **Blueprint** | Unreal's visual scripting: boxes joined by wires instead of typed code. In this game, Blueprints are for content and tuning; C++ is for the systems underneath ([which one when](blueprint-or-cpp.md)) |
 | **Blueprint class** and **instance** | The class is the recipe (`BP_Lamp` in the Content Drawer). Each one placed in a level is an instance with its own values |
 | **Event Graph** | The page in a Blueprint where its logic lives |
 | **Node** | One box in a graph. It does one thing |
@@ -59,6 +66,7 @@ Every term the guides use, in plain words, grouped by where you'll meet it. Exam
 | **Cast** | Asking "is this thing a particular kind of thing?", such as "is what I'm looking at a pickup?" |
 | **Breakpoint** | A pause point. The game stops there while playing, so you can read values |
 | **Blueprint Interface** | A list of things different Blueprints promise to answer, so one E key can work on a can, a door and a plant |
+| **Parent class** | The class a Blueprint is a kind of, and gets its first abilities from. Our screens have a parent that Claude wrote in C++ |
 | **Compile** | Turning your Blueprint (or C++) into something the game can run. Blueprints compile in a second with the **Compile** button |
 
 ## Players and input
@@ -131,19 +139,26 @@ The words the [build weeks](build-weeks/README.md) add.
 | **Reimport** | Reading a changed CSV into its data table again: right-click the table → **Reimport** |
 | **Timer** | A Blueprint node that calls an event after a time, once or on a loop. The build weeks use timers instead of Tick, so things update every quarter second, not every frame |
 | **Timeline** | A small animation inside a Blueprint that runs a value from one number to another over time, such as a door swinging |
+| **Curve** | A graph saved as its own asset: a time, and a number for that moment. A Timeline can play one instead of a line you draw yourself. The project's [motions](../animation/README.md) are curves |
 | **Instanced Static Mesh** | One component that draws many copies of the same mesh cheaply, like the buds on the tray |
 | **Text Render** | Text drawn in the world, not on the screen, like the scale's display |
 | **Material instance** | A copy of a material with its own settings, made without code. Names start with `MI_` |
 | **Dynamic material instance** | A material instance a Blueprint makes while playing, so it can change a setting, like the soil's wetness |
 | **Widget Blueprint** | A screen or part of one, built in UMG. Names start with `WBP_` |
 | **UMG** | Unreal's tool for building screens: the widget designer |
+| **Anchor** | The spot on the screen a widget holds on to, such as the top right corner, so it stays put on a wider or narrower screen |
+| **Canvas Panel** | The widget that lets you put others anywhere on the screen. Most full screens start with one |
+| **Slot** | The settings that say where a widget sits in the box around it: its anchor, position and padding. At the top of Details |
+| **Brush** | How a box is painted: its color, its corners and its outline |
+| **Focus** | The one button the keyboard or gamepad would press now. Ours has an amber ring |
 | **Widget Switcher** | A widget that shows one of its children at a time, like the phone's pages |
 | **Input mode** | Whether keys and the mouse go to the game, the screen, or both. **Set Input Mode Game and UI** frees the mouse for the phone |
 | **View target** | What the player's camera looks through. The scale station blends it to a camera above the table |
 | **MetaSound** | Unreal's sound graph, used here to pick a random take each time so repeats don't grate. Names start with `MS_` |
 | **Sound Attenuation** | How a sound gets quieter with distance, so a knock sounds like it's at the door |
 | **Output Log** | The editor's message window (**Window → Output Log**). Search it for `GameEvent`, `Save:` or `owning` |
-| **Automation test** | A test the editor runs from **Tools → Test Automation**, such as the clock ringing 8 skipped hours |
+| **Automation test** | A test the editor runs from **Tools → Test Automation**, such as the clock ringing 8 skipped hours ([Tests inside Unreal](tests-in-unreal.md)) |
+| **Functional test** | An automation test you build yourself in a level, with Blueprint nodes that check what happened |
 
 ## Saving your work
 
@@ -155,6 +170,11 @@ The words the [build weeks](build-weeks/README.md) add.
 | **Branch** | A separate line of work, so `main` stays safe while you try something |
 | **Pull request** | Asking to merge a branch into `main`, with a page that shows every change |
 | **Merge** | Bringing a branch's changes into `main` |
+| **Conflict** | Two versions of the same file that Git can't join. You choose one |
+| **Revert** | A new commit that cancels an older one |
+| **Stash** | Putting uncommitted changes aside, to bring back later |
+| **Clone** | A fresh copy of the repository from GitHub |
 | **Issue** | A to-do or bug report on GitHub |
 | **Git LFS** | How big files like Unreal assets are stored, so the repository stays fast |
 | **`.gitignore`** | The list of files Git never saves, such as `Saved/` and `Intermediate/` |
+| **Snapshot** | A copy of the *system* to go back to after a bad update (Snapper, Timeshift). Not a backup of your project |

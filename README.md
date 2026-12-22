@@ -34,7 +34,7 @@ It is built in Unreal Engine 5.9 by a solo developer working with Claude, native
 | 4. Demo, then Early Access | Steam page, free demo, playtests, then launch with a public roadmap. | Planned |
 | Updates 1 to 5 | Cooking, fronts and crews, prison and courts, community servers, player cops. | Planned |
 
-The full order, and what "done" means for each stage, is in [the roadmap](docs/roadmap.md).
+The full order, and what "done" means for each stage, is in [the roadmap](docs/roadmap.md). What exists for each part of the game, what comes next and which choices are open is in [the project status](docs/status.md).
 
 ## What's in this repository
 
@@ -60,7 +60,7 @@ Big binary files (Unreal assets, textures, audio, 3D models) are stored with [Gi
 ## Getting started
 
 1. Set up CachyOS and get the project running: [Project setup](docs/guides/project-setup.md)
-2. Learn the save-test-commit loop: [Saving your work](docs/guides/saving-your-work.md)
+2. Learn the save-test-commit loop: [Saving your work](docs/guides/saving-your-work.md), and keep a copy elsewhere: [Backups and recovery](docs/guides/backups-and-recovery.md)
 3. Keep files tidy as the game grows: [Naming and folders](docs/guides/naming-and-folders.md)
 
 New to Unreal? [Your first month](docs/guides/first-month/README.md) takes you through all three, session by session, and ends with a gray-box studio you can walk around. After it, the [build weeks](docs/guides/build-weeks/README.md) hook up the one-room demo week by week. Alongside both: [Working with Claude](docs/guides/working-with-claude.md), [Unreal on Linux](docs/guides/unreal-on-linux.md), [Testing your work](docs/guides/testing-your-work.md) and [Unreal words](docs/guides/unreal-words.md).
@@ -74,13 +74,23 @@ Day to day, from the repository folder:
 | `bash Tools/generate-project-files.sh` | Refreshes the VS Code project after adding C++ files |
 | `bash Tools/test-sim.sh` | Runs the simulations' automatic tests, without Unreal |
 | `bash Tools/check-repo.sh` | Run before every push. Checks big files are in Git LFS and nothing generated is committed, then checks the data tables, the long climb's pacing and the docs |
-| `python3 Tools/check-data.py` | Checks the data tables in `Data/` before you import them |
+| `python3 Tools/check-data.py` | Checks every cell of the data tables in `Data/` before you import them, and says what to put where one is wrong ([how to read it](docs/guides/changing-numbers.md)) |
 | `python3 Tools/check-docs.py` | Checks the docs: every link, file name and test count |
+| `python3 Tools/status.py` | Brings [the project status](docs/status.md) up to date after you add a page, a table or code. `--page` also builds it as a page for a phone |
 | `python3 Tools/story.py build` | Checks the dialogue tables and rebuilds the readable script after you edit a line |
 | `python3 Tools/make-studio-plan.py` | Checks the studio's floor plan and redraws it after you move something |
+| `python3 Tools/preview-hallway.py` | Draws what you see of the hallway through the door's chain gap and through the peephole |
+| `python3 Tools/preview-lighting.py` | Works out how bright the studio gets at each hour, and checks the plant can still be read. Add `--pictures` to draw it |
+| `python3 Tools/make-style-sheet.py` | Measures the game's colors, finds pages that use an old one, and redraws [the sheet](docs/visual-style.svg) after you change one |
 | `python3 Tools/make-world-map.py` | Checks the town past the one-room demo and redraws its maps after you change a table |
 | `bash Tools/balance-sweep.sh` | Plays the first week with each main number changed and reports what it does to rent and sales |
 | `bash Tools/replay-session.sh` | Turns the logs of a playtest into a page of facts, beside the simulated players |
+| `bash Tools/build-prototype.sh` | Builds version one as a page you can play in a phone browser, on the real simulation ([how](Tools/prototype/README.md)) |
+| `bash Tools/test-prototype.sh` | Checks that page plays the same game in a browser as on a PC |
+| `bash Tools/package-game.sh` | Packages a build you can play without the editor. Add `--shipping` for a build you give to somebody |
+| `python3 Tools/measure-speed.py` | Plays a packaged build, records how fast it runs and says if that's fast enough |
+| `python3 Tools/versions.py` | Says what the next build can be called, and checks that the version and the save format agree |
+| `python3 -m unittest discover -s Tools/tests` | Tests the scripts that package, time and version a build, the one that writes the project status, and the one that checks the colors, without Unreal |
 | `bash Tools/draft-changelog.sh` | Drafts changelog lines from commit messages |
 
 ## Docs
@@ -88,6 +98,7 @@ Day to day, from the repository folder:
 | Doc | What it covers |
 | --- | --- |
 | [Design docs](docs/README.md) | The index of every doc: the full design doc, tech plan, screens, floor plan, story and research |
+| [Project status](docs/status.md) | What exists for each part of the game, what's next, the choices still open and a reading order |
 | [Roadmap](docs/roadmap.md) | Release order, stage by stage |
 | [One-room demo plan](docs/one-room-demo.md) | What the first playable version holds, and the order it gets built in |
 | [Game data](Data/README.md) | Every tunable number as a data table: what each file is, how to import it and how the numbers were chosen |

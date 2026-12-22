@@ -157,7 +157,7 @@ With enough of it, an arrest in Update 2 can carry a new charge, Conspiracy: som
 
 ### When someone is arrested
 
-Runners and drivers can be stopped on the street, and a raid picks up whoever is inside on shift. They're held for three days unless you do something. Each night they decide whether to talk. This is how many have talked after three nights, by loyalty and nerve:
+Runners and drivers can be stopped on the street, and a raid picks up whoever is inside on shift. They're held for three days unless you do something. Each night they decide whether to talk. This is how many have talked by the time they're let go, by loyalty and nerve:
 
 | | Nervous (20) | Middling (50) | Steady (80) | With a lawyer (middling nerve) |
 | --- | --- | --- | --- | --- |
@@ -170,7 +170,7 @@ Bail gets them out the same day, before the first night. Someone who talks goes 
 
 ### When someone leaves
 
-People quit when loyalty is low, walk when they're nervous and there are patrols about, drift off after you're caught, or take a rival's offer (usually half as much again, and only the loyal say no). Someone who leaves angry can call the tip line for two weeks. A week's pay as severance prevents that every time.
+People quit when loyalty is low, walk when they're nervous and there are patrols about, drift off after you're caught, or take a rival's offer (usually half as much again, and only the loyal say no). Someone who leaves angry can call the tip line for two weeks. A full week's pay as severance (five shifts, even for someone who works fewer) prevents that every time.
 
 ## How it adds up
 

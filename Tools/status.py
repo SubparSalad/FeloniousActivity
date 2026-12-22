@@ -1,0 +1,838 @@
+#!/usr/bin/env python3
+"""Shows where the whole project stands, from what is really in the repository.
+
+For every part of the game it looks for the proof: a design page, data tables, code with
+tests, dialogue and drawings, sounds and models, and the assets in the Unreal project. From
+that it works out what comes next for each part and whether it needs you at your PC. It also
+finds every choice that is still open in the docs, and where you are on the path to the fun
+check.
+
+What it reads:
+  Tools/status/systems.toml  every part of the game and where its proof lives
+  Tools/status/plan.toml     the stages, the path, when each choice matters, a reading order
+  docs/roadmap.md            which stage is being built (the heading with the hammer)
+
+What it writes:
+  docs/status.md             the summary, kept in the repository
+  Saved/Status/index.html    the same as a page for a phone, from Tools/status/page.html
+
+Run it from anywhere:
+  python3 Tools/status.py           writes the summary
+  python3 Tools/status.py --page    also builds the phone page
+  python3 Tools/status.py --check   says whether the summary still matches the repository
+
+Tools/check-repo.sh runs the check, so GitHub runs it on every push. If it says the summary is
+out of date, run the first line and commit docs/status.md. Progress in Unreal never fails the
+check: it says what's new, and you can bring the summary up to date whenever you like.
+Only the Python standard library is used, and only --page looks at GitHub.
+"""
+
+import argparse
+import html
+import json
+import re
+import subprocess
+import sys
+import tomllib
+from pathlib import Path, PurePosixPath
+from posixpath import normpath, relpath
+from urllib.parse import unquote
+
+ROOT = Path(__file__).resolve().parent.parent
+SYSTEMS = "Tools/status/systems.toml"
+PLAN = "Tools/status/plan.toml"
+TEMPLATE = "Tools/status/page.html"
+ROADMAP = "docs/roadmap.md"
+SUMMARY = "docs/status.md"
+PAGE = "Saved/Status/index.html"
+PLUGIN = "Plugins/FeloniousSim"
+CODE = f"{PLUGIN}/Source/FeloniousSim/Public"
+TESTS = f"{PLUGIN}/Tests"
+REPOSITORY = "SubparSalad/FeloniousActivity"
+GITHUB = f"https://github.com/{REPOSITORY}"
+COMMAND = "python3 Tools/status.py"
+
+# What a part can have, in the order it usually gets made.
+FACETS = {"design": "Design", "numbers": "Numbers", "code": "Tested code",
+          "content": "Words and drawings", "art": "Art and sound", "unreal": "In Unreal"}
+BEFORE_UNREAL = [facet for facet in FACETS if facet != "unreal"]
+CAN_COME = {"numbers": "its numbers", "code": "its code", "content": "its words and drawings", "art": "its art"}
+FIELDS = {"name", "about", "stage", "version", "tests", "coming", "next", "weeks", "guide", *FACETS}
+
+CHOICES = re.compile(r"\b(decisions?|choices?|questions?|settled)\b", re.I)
+FENCE = re.compile(r"^[ \t]*(```|~~~).*?^[ \t]*\1[ \t]*$", re.S | re.M)
+HEADING = re.compile(r"^(#{1,6})\s+(.*?)\s*#*$")
+LINK = re.compile(r"\[([^\]]*)\]\(<?([^)\s>]+)>?(?:\s+\"[^\"]*\")?\)")
+INLINE = re.compile(r"`([^`]+)`|\[([^\]]*)\]\(<?([^)\s>]+)>?\)|\*\*(.+?)\*\*|(?<![\w*])\*([^*\s](?:[^*]*[^*\s])?)\*(?![\w*])")
+SIM_TEST = re.compile(r"^\s*SIM_TEST\(", re.M)
+MERGED = re.compile(r"(?:Merge pull request )?#(\d+)|\(#(\d+)\)$")
+
+# Between these two lines the summary follows the Unreal project, and the check only reports it.
+UNREAL_STARTS = "<!-- The part up to the next marker follows the Unreal project. -->"
+UNREAL_ENDS = "<!-- End of the part that follows the Unreal project. -->"
+
+problems = []
+
+
+def problem(where, message):
+    problems.append(f"{where}: {message}")
+
+
+# ------------------------------------------------------------------ The repository
+
+class Repository:
+    """The files git tracks or would add, and the text and headings of the pages."""
+
+    def __init__(self):
+        listed = subprocess.run(["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+                                cwd=ROOT, check=True, capture_output=True, text=True).stdout
+        self.files = sorted({name for name in listed.split("\0") if name and (ROOT / name).is_file()})
+        self.known = set(self.files)
+        self.folders = {str(parent) for name in self.files for parent in PurePosixPath(name).parents}
+        self.assets = {PurePosixPath(name).stem for name in self.files if name.startswith("Content/")}
+        self.assets |= {name for name in self.files if name.endswith(".uproject")}
+        self.texts, self.outlines = {}, {}
+
+    def text(self, name):
+        if name not in self.texts:
+            self.texts[name] = (ROOT / name).read_text(encoding="utf-8")
+        return self.texts[name]
+
+    def outline(self, name):
+        """A page's headings: level, title in plain text, GitHub's name for it, and the lines under it."""
+        if name not in self.outlines:
+            blanked = FENCE.sub(lambda block: "\n" * block.group(0).count("\n"), self.text(name))
+            lines, found, seen = blanked.split("\n"), [], {}
+            for number, line in enumerate(lines):
+                if match := HEADING.match(line):
+                    title = plain(match.group(2))
+                    anchor = re.sub(r"[^\w\- ]", "", title.lower()).replace(" ", "-")
+                    repeats = seen.get(anchor, 0)
+                    seen[anchor] = repeats + 1
+                    found.append((len(match.group(1)), title, f"{anchor}-{repeats}" if repeats else anchor, number))
+            self.outlines[name] = []
+            for index, (level, title, anchor, start) in enumerate(found):
+                end = next((later[3] for later in found[index + 1:] if later[0] <= level), len(lines))
+                self.outlines[name].append((level, title, anchor, lines[start + 1:end]))
+        return self.outlines[name]
+
+    def section(self, place):
+        page, _, anchor = place.partition("#")
+        return next((entry for entry in self.outline(page) if entry[2] == anchor), None)
+
+    def exists(self, place, where):
+        """Whether a file, folder or page#heading is there. Reports it when it isn't."""
+        name, _, anchor = place.partition("#")
+        if name not in self.known and name not in self.folders:
+            problem(where, f"{name} doesn't exist. Was it moved or renamed?")
+            return False
+        if anchor and not self.section(place):
+            problem(where, f"{name} has no heading called #{anchor}. Was it reworded?")
+            return False
+        return True
+
+
+def plain(text):
+    """Markdown without its marks: links become their text, and code and bold lose their signs."""
+    text = LINK.sub(r"\1", text)
+    return re.sub(r"\*\*|`|(?<!\w)\*(?=\S)|(?<=\S)\*(?!\w)", "", text).strip()
+
+
+def read_settings(repository):
+    systems = tomllib.loads(repository.text(SYSTEMS)).get("system", [])
+    plan = tomllib.loads(repository.text(PLAN))
+    return systems, plan
+
+
+# ------------------------------------------------------------- What each part has
+
+def find_place(repository, plan, place, where):
+    """A design, table or folder as (what to call it, where it is), or None when it's missing."""
+    if place.startswith("private:"):
+        doc = plan["private"].get(place.removeprefix("private:"))
+        if not doc:
+            problem(where, f"{place} isn't listed under [private] in {PLAN}.")
+            return None
+        return f"{doc['title']} (private)", doc["link"]
+    if not repository.exists(place, where):
+        return None
+    name, _, anchor = place.partition("#")
+    if name.endswith(".md"):
+        outline = repository.outline(name)
+        return (repository.section(place)[1] if anchor else outline[0][1] if outline else name), place
+    return (f"{name}/" if name in repository.folders else name), place
+
+
+def look_at(repository, plan, system, stages):
+    """What one part of the game has, what is still to come, and what comes next."""
+    where = f"{SYSTEMS}, \"{system.get('name', 'a part without a name')}\""
+    for field in sorted(set(system) - FIELDS):
+        problem(where, f"{field} isn't a field this file knows. The top of the file lists them.")
+    for field in ("name", "about", "stage", "design"):
+        if not system.get(field):
+            problem(where, f"it has no {field}.")
+    if system.get("stage") not in stages:
+        problem(where, f"stage \"{system.get('stage')}\" isn't a [[group]] in {PLAN}.")
+    coming = system.get("coming", [])
+    for facet in coming:
+        if facet not in CAN_COME:
+            problem(where, f"\"{facet}\" can't be in `coming`. Use one of: {', '.join(CAN_COME)}.")
+        elif system.get(facet):
+            problem(where, f"{facet} is listed and still to come. If it has arrived, take it out of `coming`.")
+
+    has = {}
+    for facet in ("design", "numbers", "content", "art"):
+        has[facet] = [found for place in system.get(facet, []) if (found := find_place(repository, plan, place, where))]
+    has["code"] = [(name, f"{CODE}/{name}") for name in system.get("code", [])
+                   if repository.exists(f"{CODE}/{name}", where)]
+    tests = [f"{TESTS}/{name}" for name in system.get("tests", []) if repository.exists(f"{TESTS}/{name}", where)]
+    wanted = system.get("unreal", [])
+    found = [name for name in wanted if name in repository.assets]
+    guide = system.get("guide")
+    if guide:
+        repository.exists(guide, where)
+
+    state = {facet: "there" if has[facet] else "coming" if facet in coming else "none" for facet in BEFORE_UNREAL}
+    # An empty list says the part has nothing of its own to make in Unreal. No list says nobody named it yet.
+    state["unreal"] = "there" if wanted and len(found) == len(wanted) else "none" if "unreal" in system and not wanted else "coming"
+    return {**system, "has": has, "tests": tests, "wanted": wanted, "found": found, "state": state,
+            "missing": [facet for facet in BEFORE_UNREAL if state[facet] == "coming"],
+            "test_count": sum(len(SIM_TEST.findall(repository.text(name))) for name in tests)}
+
+
+def next_step(part, current):
+    """What comes next, and who does it: "pc" is the person at their computer."""
+    if part["wanted"] and len(part["found"]) == len(part["wanted"]):
+        return "It's in Unreal: play it and say how it feels", "pc"
+    if part["stage"] == current:
+        return part.get("weeks", "In its build week"), "pc"
+    if part.get("next"):
+        return part["next"], "wait"
+    if part["missing"]:
+        return f"Claude can prepare {join([CAN_COME[facet] for facet in part['missing']])}", "claude"
+    return "Prepared, waiting for its stage", "wait"
+
+
+def join(words):
+    return words[0] if len(words) == 1 else f"{', '.join(words[:-1])} and {words[-1]}" if words else ""
+
+
+def not_sorted(repository, plan, systems):
+    """Design pages, data folders, code folders and tests that no part of the game claims."""
+    claimed = set()
+    for system in systems:
+        for facet in ("design", "numbers", "content", "art"):
+            claimed.update(place.partition("#")[0] for place in system.get(facet, []))
+        claimed.update(f"{CODE}/{name}" for name in system.get("code", []))
+        claimed.update(f"{TESTS}/{name}" for name in system.get("tests", []))
+    ignored = plan["ignore"]["pages"]
+    for name in ignored:
+        repository.exists(name.rstrip("/"), f"{PLAN}, [ignore]")
+
+    def is_claimed(name):
+        return any(name == place or name.startswith(f"{place}/") for place in claimed)
+
+    left = [name for name in repository.files if name.startswith("docs/") and name.endswith(".md")
+            and name != SUMMARY and not is_claimed(name) and not any(name == page or (page.endswith("/") and name.startswith(page))
+                                                 for page in ignored)]
+    for folder in sorted(repository.folders):
+        parent = str(PurePosixPath(folder).parent)
+        inside = [place for place in claimed if place.startswith(f"{folder}/")]
+        if parent == "Data" and not is_claimed(folder) and not inside:
+            left.append(folder)
+        if parent == CODE and folder != f"{CODE}/Core" and not is_claimed(folder):
+            left.append(folder)
+    left += [name for name in repository.files if name.startswith(f"{TESTS}/") and name.endswith(".cpp")
+             and SIM_TEST.search(repository.text(name)) and not is_claimed(name)]
+    return left
+
+
+# -------------------------------------------------------------- The path in Unreal
+
+def current_stage(repository, plan):
+    building = [title for level, title, _, _ in repository.outline(ROADMAP) if level == 3 and "🔨" in title]
+    match = re.match(r"Stage (\d+)", building[0]) if len(building) == 1 else None
+    if not match:
+        problem(ROADMAP, "exactly one stage heading should carry the 🔨 of the stage being built.")
+        return plan["group"][0]["stage"]
+    return match.group(1)
+
+
+def walk_path(repository, plan):
+    """The steps to the fun check, each with whether it's done, and the one to do next (None after the last)."""
+    ticked = [line[6:] for line in repository.text(ROADMAP).split("\n") if line.lower().startswith("- [x] ")]
+    boxes = [line[6:] for line in repository.text(ROADMAP).split("\n") if re.match(r"- \[[ xX]\] ", line)]
+    steps = []
+    for step in plan["step"]:
+        where = f"{PLAN}, step \"{step['name']}\""
+        repository.exists(step["guide"], where)
+        repository.exists(step["start"], where)
+        box = step.get("box")
+        if box and not any(line.startswith(box) for line in boxes):
+            problem(where, f"{ROADMAP} has no checkbox that starts with \"{box}\".")
+        found = step.get("found", [])
+        steps.append({**step, "done": bool(found) and all(name in repository.assets for name in found)
+                      or bool(box) and any(line.startswith(box) for line in ticked)})
+    for index in range(len(steps) - 2, -1, -1):
+        steps[index]["done"] = steps[index]["done"] or steps[index + 1]["done"]
+    return steps, next((step for step in steps if not step["done"]), None)
+
+
+# ------------------------------------------------------------ Choices still open
+
+def cells(line):
+    return [cell.strip().replace("\\|", "|") for cell in re.split(r"(?<!\\)\|", line.strip().strip("|"))]
+
+
+def table_choices(lines):
+    header, rows = cells(lines[0]), [cells(line) for line in lines[2:]]
+    names = [plain(name).lower() for name in header]
+
+    def column(pattern):
+        return next((index for index, name in enumerate(names) if re.search(pattern, name)), None)
+
+    title, answer = column(CHOICES.pattern), column(r"recommend")
+    by, who, issue = column(r"decide by"), column(r"who decides"), column(r"issue")
+    if title is None:
+        return
+    for row in rows:
+        if len(row) != len(header) or any(re.search(r"\bdecided\b", cell, re.I) for cell in row):
+            continue
+        if who is not None and not re.search(r"\b(you|director)\b", row[who], re.I):
+            continue  # Somebody else's to settle.
+        label = plain(row[0]) if title else ""
+        yield {"label": label if re.search(r"[A-Za-z]", label) else "",
+               "title": plain(row[title]), "lead": row[title],
+               "rest": (f"Recommended: {row[answer]}" if answer is not None else "")
+               + (f"{'' if answer is None or row[answer].endswith(('.', '?')) else '.'} Decide by: {row[by]}." if by is not None else ""),
+               "link": LINK.search(row[issue]).group(2) if issue is not None and LINK.search(row[issue]) else ""}
+
+
+def list_choices(lines):
+    items = []
+    for line in lines:
+        if match := re.match(r"(?:[-*]|\d+\.)\s+(.*)", line):
+            items.append(match.group(1))
+        elif items and re.match(r"\s+\S", line):
+            items[-1] += " " + line.strip()
+        elif items and not line.strip():
+            continue
+        elif items:
+            break  # The paragraph after the list.
+    for item in items:
+        if re.search(r"\bDecided\b", item):
+            continue
+        bold = re.match(r"\*\*(.+?)\*\*\s*(.*)", item, re.S)
+        lead, rest = bold.groups() if bold else re.match(r"(.+?[.?!](?=\s|$)|.+)\s*(.*)", item, re.S).groups()
+        yield {"label": "", "title": plain(lead).rstrip(".,:"), "lead": lead, "rest": rest, "link": ""}
+
+
+def find_choices(repository, plan):
+    """Every list of choices in the docs with something still open, with when it starts to matter."""
+    ignored = set(plan["ignore"].get("headings", []))
+    for place in ignored:
+        repository.exists(place, f"{PLAN}, [ignore]")
+    places = {}
+    for name in repository.files:
+        if name.startswith("docs/") and name.endswith(".md") and name != SUMMARY \
+                and not any(page.endswith("/") and name.startswith(page) for page in plan["ignore"]["pages"]):
+            for level, title, anchor, lines in repository.outline(name):
+                if level in (2, 3) and CHOICES.search(title) and f"{name}#{anchor}" not in ignored:
+                    places[f"{name}#{anchor}"] = (title, lines)
+
+    times = {time["key"] for time in plan["time"]}
+    known = {}
+    for entry in plan["list"]:
+        where = f"{PLAN}, the list {entry['heading']}"
+        if entry["heading"] not in places and repository.exists(entry["heading"], where):
+            problem(where, "that heading doesn't sound like a list of choices any more, or [ignore] covers it.")
+        for time in (entry["time"], *entry.get("later", {}).values()):
+            if time not in times:
+                problem(where, f"\"{time}\" isn't the key of a [[time]].")
+        known[entry["heading"]] = entry
+
+    found = []
+    order = list(known)
+    for place in sorted(places, key=lambda place: (order.index(place) if place in known else len(order), place)):
+        title, lines = places[place]
+        page = place.partition("#")[0]
+        if any(re.match(r"All (are )?decided\b", line) for line in lines):
+            continue
+        table = [line for line in lines if line.startswith("|")]
+        items = list(table_choices(table) if len(table) > 2 else list_choices(lines))
+        # An item that only points at another list would be counted twice.
+        items = [item for item in items if not any(
+            normpath(str(PurePosixPath(page).parent / target)) in places
+            for _, target in LINK.findall(item["lead"] + item["rest"]) if "://" not in target)]
+        entry = known.get(place, {})
+        for time in dict.fromkeys(entry.get("later", {}).get(item["label"], entry.get("time")) for item in items):
+            found.append({"place": place, "page": page, "title": repository.outline(page)[0][1], "heading": title,
+                          "time": time, "note": entry.get("note", "") if time == entry.get("time") else "",
+                          "items": [item for item in items
+                                    if entry.get("later", {}).get(item["label"], entry.get("time")) == time]})
+    for choice in plan.get("choice", []):
+        where = f"{PLAN}, choice \"{choice['title']}\""
+        repository.exists(choice["page"], where)
+        if choice["time"] not in times:
+            problem(where, f"\"{choice['time']}\" isn't the key of a [[time]].")
+    for keep in plan.get("keep", []):
+        find_place(repository, plan, keep["page"], f"{PLAN}, \"{keep['title']}\"")
+    return found
+
+
+# ------------------------------------------------------------------- The summary
+
+def from_docs(place):
+    """A link as docs/status.md has to write it."""
+    if "://" in place:
+        return place
+    name, mark, anchor = place.partition("#")
+    return f"{relpath(name, 'docs')}{mark}{anchor}"
+
+
+def write_summary(state):
+    plan, parts, current = state["plan"], state["parts"], state["current"]
+    lines = [
+        "# Where everything stands", "",
+        f"What exists for each part of the game, what comes next and which choices are open. `{COMMAND}` makes this "
+        "page from what is really in the repository, so don't edit it by hand: change "
+        "[the list of parts](../Tools/status/systems.toml) or [the plan](../Tools/status/plan.toml) and run it again.",
+        "", UNREAL_STARTS, "", *write_unreal(state), "", UNREAL_ENDS, "",
+        "## What exists for each part", "",
+        "✅ means it's in the repository, ⬜ means it's still to come, and an empty cell means the part doesn't need it.",
+    ]
+    for group in plan["group"]:
+        inside = [part for part in parts if part["stage"] == group["stage"]]
+        if not inside:
+            continue
+        lines += ["", f"### {group['title']}", "", f"{group['when']}.", "",
+                  f"| Part | {' | '.join(FACETS[facet] for facet in BEFORE_UNREAL)} | Next |",
+                  f"| --- | {' | '.join(':---:' for _ in BEFORE_UNREAL)} | --- |"]
+        for part in inside:
+            marks = " | ".join({"there": "✅", "coming": "⬜", "none": ""}[part["state"][facet]] for facet in BEFORE_UNREAL)
+            if part["stage"] == current:
+                after = f"[{part.get('weeks', 'Its build week')}]({from_docs(part['guide'])})" if part.get("guide") else ""
+            else:
+                after = next_step({**part, "wanted": []}, current)[0]
+            design = part["has"]["design"][0][1] if part["has"]["design"] else SUMMARY
+            lines.append(f"| [{part['name']}]({from_docs(design)}) | {marks} | {after} |")
+
+    lines += ["", "## Choices that are yours", "",
+              "Nothing is held up by these: the designs already follow the suggested answers. They're listed by when "
+              "changing your mind starts to cost something. More of them, mostly about code, are "
+              f"[questions on GitHub]({GITHUB}/issues?q=is%3Aissue+is%3Aopen+label%3Aquestion)."]
+    for time in [*plan["time"], {"key": None, "title": "No date yet"}]:
+        lists = [entry for entry in state["choices"] if entry["time"] == time["key"]]
+        alone = [choice for choice in plan.get("choice", []) if choice["time"] == time["key"]]
+        if not lists and not alone:
+            continue
+        lines += ["", f"### {time['title']}", ""]
+        lines += [f"- [{choice['title']}]({from_docs(choice['page'])})" for choice in alone]
+        for entry in lists:
+            lines.append(f"- [{entry['title']}]({from_docs(entry['place'])})" + (f". {entry['note']}" if entry["note"] else ""))
+            lines += [f"  - {' '.join(filter(None, (item['label'], item['title'])))}" for item in entry["items"]]
+    if plan.get("keep"):
+        lines += ["", "### Ideas to keep or cut, any time", "",
+                  "New ideas, by number. One gets built after you keep it.", "",
+                  *(f"- [{keep['title']}]({from_docs(find_place(state['repository'], plan, keep['page'], PLAN)[1])}): "
+                    f"{keep['which']}" + (" (private)" if keep["page"].startswith("private:") else "")
+                    for keep in plan["keep"])]
+
+    lines += ["", "## A reading order for somebody new", ""]
+    number = 0
+    for shelf in plan["read"]:
+        lines += [f"**{shelf['title']}**", ""]
+        for entry in shelf["pages"]:
+            number += 1
+            title = state["repository"].outline(entry["page"])[0][1]
+            lines.append(f"{number}. [{title}]({from_docs(entry['page'])}): {entry['why']}")
+        lines.append("")
+    if state["left"]:
+        lines += ["## Not sorted yet", "",
+                  "These arrived without being added to a part of the game in `Tools/status/systems.toml`.", "",
+                  *(f"- [{name}]({from_docs(name)})" for name in state["left"]), ""]
+    return "\n".join(lines).rstrip("\n") + "\n"
+
+
+def write_unreal(state):
+    steps, here = state["steps"], state["here"]
+    if any(name.endswith(".uproject") for name in state["repository"].assets):
+        lead = "The Unreal project is in the repository. The parts below are the ones it has something of."
+    else:
+        lead = ("Nothing yet, and that's the part that needs you at your PC. The Unreal project arrives in "
+                "[session 5](guides/first-month/week-1.md#session-5-make-the-real-project), so this page can't see your "
+                "first four sessions: carry on from the one you're on.")
+    lines = ["## In Unreal so far", "", lead, "", "| Where | What you end it with | |", "| --- | --- | --- |"]
+    for step in steps:
+        mark = "Done" if step["done"] else "**You are here**" if step is here else ""
+        lines.append(f"| [{step['part']}]({from_docs(step['guide'])}) | {step['name']} | {mark} |")
+    started = [part for part in state["parts"] if part["found"]]
+    if started:
+        lines.append("")
+    for part in started:
+        left = [name for name in part["wanted"] if name not in part["found"]]
+        lines.append(f"- {part['name']}: {join([f'`{name}`' for name in part['found']])}"
+                     + (f". Still to come: {join([f'`{name}`' for name in left])}" if left else ""))
+    return lines
+
+
+def without_unreal(text):
+    """The summary without the part that follows the Unreal project, and that part."""
+    start, end = text.find(UNREAL_STARTS), text.find(UNREAL_ENDS)
+    return (text, "") if start < 0 or end < 0 else (text[:start] + text[end:], text[start:end])
+
+
+def check_summary(summary):
+    path = ROOT / SUMMARY
+    old = path.read_text(encoding="utf-8") if path.exists() else ""
+    (kept, in_unreal), (now, now_in_unreal) = without_unreal(old), without_unreal(summary)
+    if kept != now:
+        before, after = kept.split("\n"), now.split("\n")
+        gone, new = [line for line in before if line not in after], [line for line in after if line not in before]
+        print(f"  ✗ {SUMMARY} doesn't match the repository any more. Run this, then commit the page: {COMMAND}")
+        for sign, changed in (("-", gone), ("+", new)):
+            for line in changed[:4]:
+                print(f"      {sign} {line[:150]}")
+        return 1
+    if in_unreal != now_in_unreal:
+        print(f"  ✓ Status: up to date. Something new is in the Unreal project: {COMMAND} ticks it off.")
+    else:
+        print("  ✓ Status: the summary matches the repository.")
+    return 0
+
+
+# ---------------------------------------------------------------- The phone page
+
+def web(place, repository=None):
+    if "://" in place:
+        return place
+    name, mark, anchor = place.partition("#")
+    kind = "tree" if repository and name in repository.folders else "blob"
+    return f"{GITHUB}/{kind}/main/{name}{mark}{anchor}"
+
+
+def esc(text):
+    return html.escape(str(text), quote=True)
+
+
+def inline(text, page):
+    """One line of Markdown from a page as HTML, with its links pointing at GitHub."""
+    out, last = [], 0
+    for match in INLINE.finditer(text):
+        out.append(esc(text[last:match.start()]))
+        code, label, target, bold, italic = match.groups()
+        if code is not None:
+            out.append(f"<code>{esc(code)}</code>")
+        elif target is not None:
+            if "://" not in target:
+                path, mark, anchor = target.partition("#")
+                target = web((normpath(str(PurePosixPath(page).parent / unquote(path))) if path else page) + mark + anchor)
+            safe = target.startswith(("https://", "http://"))
+            out.append(f'<a href="{esc(target)}">{inline(label, page)}</a>' if safe else inline(label, page))
+        elif bold is not None:
+            out.append(f"<b>{inline(bold, page)}</b>")
+        else:
+            out.append(f"<i>{inline(italic, page)}</i>")
+        last = match.end()
+    return "".join(out) + esc(text[last:])
+
+
+def git(*arguments):
+    done = subprocess.run(["git", *arguments], cwd=ROOT, capture_output=True, text=True)
+    return done.stdout if done.returncode == 0 else ""
+
+
+def landed(count=12):
+    """The newest pull requests on main, and when the last one landed."""
+    branch = "origin/main" if git("rev-parse", "--verify", "--quiet", "origin/main") else "HEAD"
+    changes = []
+    for entry in git("log", "--first-parent", f"-{count * 3}", "--format=%cI%x1f%s%x1f%b%x1e", branch).split("\x1e"):
+        if entry.strip():
+            when, subject, body = entry.strip("\n").split("\x1f")
+            number = MERGED.search(subject)
+            title = next((line for line in body.split("\n") if line.strip()), subject) if number and number.group(1) else subject
+            changes.append((when, next(filter(None, number.groups()), "") if number else "", title.strip()))
+    return [change for change in changes if change[1]][:count], changes[0][0] if changes else ""
+
+
+def questions_on_github(plan, linked):
+    """Open issues with the label `question`, or None when GitHub can't be asked from here."""
+    try:
+        done = subprocess.run(["gh", "api", f"repos/{REPOSITORY}/issues?state=open&labels=question&per_page=100"],
+                              cwd=ROOT, capture_output=True, text=True, timeout=30)
+        issues = json.loads(done.stdout) if done.returncode == 0 else None
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        issues = None
+    if issues is None:
+        return None
+    times, found = plan.get("issues", {}), []
+    for issue in issues:
+        if "pull_request" in issue or issue["html_url"].lower() in linked:
+            continue
+        title = re.sub(r"^Decide:\s*", "", issue["title"])
+        named = re.search(r"\s*\((?:demo )?(stage|version|update) (\d)\)$", title, re.I)
+        if named:
+            title = title[:named.start()]
+            kind, number = named.group(1).lower(), named.group(2)
+            time = "after" if kind == "update" else {"1": "now", "4": "3" if kind == "version" else "4",
+                                                      "5": "3", "6": "4"}.get(number, number)
+        else:
+            time = "now"
+        suggested = re.findall(r"\*\*([^*]+?) \((?:suggested|recommended)\)", issue.get("body") or "")
+        found.append({"time": times.get(str(issue["number"]), time), "title": title[:1].upper() + title[1:],
+                      "number": issue["number"], "link": issue["html_url"],
+                      "rest": f"Suggested: {suggested[0]}." if len(suggested) == 1 else ""})
+    return sorted(found, key=lambda issue: issue["number"])
+
+
+def minutes(repository, page):
+    return max(1, round(len(plain(repository.text(page)).split()) / 220))
+
+
+def button(place, words, repository=None, quiet=False):
+    inside = place.startswith("#")
+    return (f'<a class="go{" quiet" if quiet else ""}" href="{esc(place if inside else web(place, repository))}">'
+            f"{esc(words)}</a>")
+
+
+def page_next(state, play, count):
+    here, steps = state["here"], state["steps"]
+    cards = []
+    if here:
+        early = not any(name.endswith(".uproject") for name in state["repository"].assets)
+        cards.append(
+            f"<h3>At your PC: {esc(here['first'][:1].lower() + here['first'][1:])}</h3><p>{esc(here['part'])}. "
+            + ("This page can't see your work until session 5 makes the project, so if you're further along, "
+               "carry on from where you are." if early else f"You end it with: {esc(here['name'][:1].lower() + here['name'][1:])}.")
+            + f"</p><p>{button(here['start'], 'Open the guide')}</p>")
+    else:
+        cards.append("<h3>The fun check is done</h3><p>Every step of version one is ticked off.</p>")
+    if play:
+        cards.append("<h3>On your phone: play the first week</h3><p>Version one runs in your browser, on the game's real "
+                     "numbers. What's fun and what drags is the most useful thing you can tell us now.</p>"
+                     f"<p>{button(play, 'Play it')}</p>")
+    cards.append(f"<h3>When you have a minute: {count} choices about version one</h3><p>Nothing is held up by them: "
+                 f"the designs follow the suggested answers. Mark the ones you'd like to change.</p><p>{button('#choices', 'See them', quiet=True)}</p>")
+    return "".join(f'<div class="card">{card}</div>' for card in cards)
+
+
+def page_picture(state):
+    first = [part for part in state["parts"] if part["stage"] == state["current"]]
+    later = [part for part in state["parts"] if part["stage"] != state["current"]]
+    rows, said = [], []
+    for facet, title in FACETS.items():
+        counts = []
+        strips = []
+        for parts in (first, later):
+            need = [part for part in parts if part["state"][facet] != "none"]
+            done = [part for part in need if part["state"][facet] == "there"]
+            counts.append((len(done), len(need)))
+            strips.append(f'<span class="half" style="flex-grow:{len(parts)}">{len(done)} of {len(need)}<span class="strip">'
+                          + "".join(f'<i class="{part["state"][facet]}"></i>' for part in parts) + "</span></span>")
+        said.append(f"{title}: {counts[0][0]} of {counts[0][1]} for version one, {counts[1][0]} of {counts[1][1]} for later.")
+        rows.append(f'<div class="fact"><b>{esc(title)}</b><div class="strips">{"".join(strips)}</div></div>')
+    return (f'<div class="picture" role="img" aria-label="{esc(" ".join(said))}"><div class="strips heads">'
+            f'<span class="half" style="flex-grow:{len(first)}">Version one</span>'
+            f'<span class="half" style="flex-grow:{len(later)}">Later versions</span></div>{"".join(rows)}</div>')
+
+
+def page_path(state):
+    items = []
+    for step in state["steps"]:
+        kind = "done" if step["done"] else "here" if step is state["here"] else "ahead"
+        said = {"done": "Done", "here": "You are here", "ahead": ""}[kind]
+        items.append(f'<li class="{kind}"><a href="{esc(web(step["guide"]))}"><span class="part-name">{esc(step["name"])}</span>'
+                     f'<span class="when">{esc(step["part"])}</span></a>' + (f'<span class="tag">{said}</span>' if said else "") + "</li>")
+    return f'<ol class="path">{"".join(items)}</ol>'
+
+
+def page_parts(state):
+    repository, out = state["repository"], []
+    who = {"pc": "At your PC", "claude": "Claude", "wait": ""}
+    for group in state["plan"]["group"]:
+        inside = [part for part in state["parts"] if part["stage"] == group["stage"]]
+        if not inside:
+            continue
+        rows = []
+        for part in inside:
+            words, by = next_step(part, state["current"])
+            marks = "".join(f'<i class="{part["state"][facet]}"></i>' for facet in FACETS)
+            facts = []
+            for facet, title in FACETS.items():
+                kind = part["state"][facet]
+                if kind == "none":
+                    continue
+                if facet == "unreal":
+                    if part["wanted"]:
+                        left = [name for name in part["wanted"] if name not in part["found"]]
+                        said = " ".join(filter(None, (
+                            f"In: {join([f'<code>{esc(name)}</code>' for name in part['found']])}." if part["found"] else "",
+                            f"Not yet: {join([f'<code>{esc(name)}</code>' for name in left])}." if left else "")))
+                    else:
+                        said = "Not yet."
+                elif kind == "coming":
+                    said = "Still to come."
+                else:
+                    said = ", ".join(f'<a href="{esc(web(place, repository))}">{esc(name)}</a>' for name, place in part["has"][facet])
+                    if facet == "code" and part["test_count"]:
+                        said += f", {part['test_count']} tests"
+                facts.append(f'<div class="has {kind}"><dt><i class="{kind}"></i>{esc(title)}</dt><dd>{said}</dd></div>')
+            go = button(part["guide"], "How it's built", quiet=True) if part.get("guide") else ""
+            rows.append(
+                f'<details class="part"><summary><span class="part-text"><span class="part-name">{esc(part["name"])}</span>'
+                f'<span class="when">{esc(words)}{f" · {who[by]}" if by == "pc" and part["stage"] == state["current"] else ""}'
+                f'</span></span><span class="marks" aria-hidden="true">{marks}</span></summary><div class="inside">'
+                f'<p>{esc(part["about"])}</p><dl>{"".join(facts)}</dl>{f"<p>{go}</p>" if go else ""}</div></details>')
+        out.append(f'<h3>{esc(group["title"])}</h3><p class="when">{esc(group["when"])}</p>{"".join(rows)}')
+    return "".join(out)
+
+
+def choice_item(title, words, say, link="", link_words=""):
+    more = f' <a href="{esc(link)}">{esc(link_words)}</a>' if link else ""
+    return (f'<li><label><input type="checkbox" data-say="{esc(say)}"><span>{words}{more}</span></label></li>')
+
+
+def page_choices(state, issues):
+    """The choices as HTML, and how many there are about version one."""
+    plan, out, first = state["plan"], [], 0
+    for time in [*plan["time"], {"key": None, "title": "No date yet"}]:
+        blocks, count = [], 0
+        alone = [choice for choice in plan.get("choice", []) if choice["time"] == time["key"]]
+        if alone:
+            blocks.append('<ul class="choices">' + "".join(
+                choice_item(choice["title"], f"<b>{esc(choice['title'])}.</b> {esc(choice['detail'])}", choice["title"],
+                            web(choice["page"]), "Read more") for choice in alone) + "</ul>")
+            count += len(alone)
+        for entry in state["choices"]:
+            if entry["time"] != time["key"]:
+                continue
+            items = []
+            for item in entry["items"]:
+                name = " ".join(filter(None, (item["label"], item["title"])))
+                lead = inline(item["lead"], entry["page"])
+                words = f"<b>{esc(item['label'])} {lead}</b>" if item["label"] else f"<b>{lead}</b>"
+                number = re.search(r"/issues/(\d+)$", item["link"])
+                items.append(choice_item(name, f"{words} {inline(item['rest'], entry['page'])}".rstrip(),
+                                         f"{name} ({entry['title']})", item["link"],
+                                         f"Issue {number.group(1)}" if number else "More"))
+            count += len(items)
+            note = f" {esc(entry['note'])}" if entry["note"] else ""
+            blocks.append(f'<h4><a href="{esc(web(entry["place"]))}">{esc(entry["title"])}</a></h4>'
+                          + (f'<p class="when">{note.strip()}</p>' if note else "") + f'<ul class="choices">{"".join(items)}</ul>')
+        mine = [issue for issue in issues or [] if issue["time"] == time["key"]]
+        if mine:
+            blocks.append("<h4>Questions on GitHub</h4>" + '<ul class="choices">' + "".join(
+                choice_item(issue["title"], f"<b>{esc(issue['title'])}</b> {esc(issue['rest'])}".rstrip(),
+                            f"{issue['title']} (issue {issue['number']})", issue["link"], f"Issue {issue['number']}")
+                for issue in mine) + "</ul>")
+            count += len(mine)
+        if blocks:
+            if time["key"] == plan["time"][0]["key"]:
+                first = count
+            out.append(f'<details class="when-group"{" open" if time["key"] == plan["time"][0]["key"] else ""}><summary>'
+                       f'<span class="part-name">{esc(time["title"])}</span><span class="when">{count}</span></summary>'
+                       f'<div class="inside">{"".join(blocks)}</div></details>')
+    if plan.get("keep"):
+        rows = "".join(f'<li><a href="{esc(web(find_place(state["repository"], plan, keep["page"], PLAN)[1]))}">'
+                       f'{esc(keep["title"])}</a>, {esc(keep["which"])}</li>' for keep in plan["keep"])
+        out.append('<details class="when-group"><summary><span class="part-name">Ideas to keep or cut, any time</span>'
+                   f'<span class="when">{len(plan["keep"])} lists</span></summary><div class="inside"><p>New ideas, by number. One gets built after you keep it.</p>'
+                   f'<ul class="plain">{rows}</ul></div></details>')
+    return "".join(out), first
+
+
+def page_reading(state):
+    out, number = [], 1
+    for shelf in state["plan"]["read"]:
+        rows = "".join(
+            f'<li><a href="{esc(web(entry["page"]))}"><span class="part-name">{esc(state["repository"].outline(entry["page"])[0][1])}'
+            f'</span></a><span class="when">{minutes(state["repository"], entry["page"])} min</span><p>{esc(entry["why"])}</p></li>'
+            for entry in shelf["pages"])
+        out.append(f'<h3>{esc(shelf["title"])}</h3><ol class="reading" start="{number}">{rows}</ol>')
+        number += len(shelf["pages"])
+    return "".join(out)
+
+
+def page_landed(changes):
+    rows = []
+    for _, number, title in changes:
+        kind, words = re.match(r"(?:(\w+):\s*)?(.*)", title).groups()
+        rows.append(f'<li><a href="{GITHUB}/pull/{esc(number)}">{esc(words[:1].upper() + words[1:])}</a>'
+                    + (f' <span class="when">{esc(kind)}</span>' if kind else "") + "</li>")
+    return f'<ul class="plain landed">{"".join(rows)}</ul>' if rows else "<p>Nothing to show: this copy has no history.</p>"
+
+
+def build_page(state, play):
+    parts = [part for part in state["parts"] if part["stage"] == state["current"]]
+    ready = [part for part in parts if not part["missing"]]
+    needed = [part for part in parts if part["wanted"]]
+    built = [part for part in needed if len(part["found"]) == len(part["wanted"])]
+    if built:
+        lede = f"{len(built)} of the {len(needed)} parts of version one that go into Unreal are there."
+        heading = "What each part has so far"
+    else:
+        lede = (f"{len(ready)} of version one's {len(parts)} parts are ready to build. None of them is in Unreal yet, "
+                "and that part needs you at your PC.")
+        heading = "Ready on paper, empty in Unreal"
+    linked = {item["link"].lower() for entry in state["choices"] for item in entry["items"] if item["link"]}
+    issues = questions_on_github(state["plan"], linked)
+    choices, count = page_choices(state, issues)
+    changes, when = landed()
+    slots = {
+        "lede": esc(lede), "heading": esc(heading), "when": esc(when), "next": page_next(state, play, count),
+        "picture": page_picture(state), "path": page_path(state), "parts": page_parts(state), "choices": choices,
+        "reading": page_reading(state), "landed": page_landed(changes), "summary": esc(web(SUMMARY)),
+        "questions": esc(f"{GITHUB}/issues?q=is%3Aissue+is%3Aopen+label%3Aquestion"),
+        "pulls": esc(f"{GITHUB}/pulls?q=is%3Apr+is%3Amerged"),
+    }
+    template = state["repository"].text(TEMPLATE)
+    path = ROOT / PAGE
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(re.sub(r"\{\{(\w+)\}\}", lambda slot: slots[slot.group(1)], template), encoding="utf-8")
+    print(f"  ✓ {PAGE} is ready to publish." + ("" if issues is not None else
+          " GitHub couldn't be asked from here, so its questions are only a link."))
+
+
+# -------------------------------------------------------------------------- Main
+
+def main():
+    arguments = argparse.ArgumentParser(description="Shows where the whole project stands.")
+    arguments.add_argument("--check", action="store_true", help="only say whether docs/status.md is up to date")
+    arguments.add_argument("--page", action="store_true", help="also build the phone page in Saved/Status/")
+    arguments.add_argument("--play", default="", metavar="LINK",
+                           help="with --page: the private link to the browser prototype, for a button that opens it")
+    options = arguments.parse_args()
+
+    repository = Repository()
+    systems, plan = read_settings(repository)
+    stages = [group["stage"] for group in plan["group"]]
+    current = current_stage(repository, plan)
+    names = [system.get("name") for system in systems]
+    for name in sorted({name for name in names if names.count(name) > 1}):
+        problem(SYSTEMS, f"\"{name}\" is in there twice.")
+    for shelf in plan["read"]:
+        for entry in shelf["pages"]:
+            repository.exists(entry["page"], f"{PLAN}, the reading order")
+    steps, here = walk_path(repository, plan)
+    state = {"repository": repository, "plan": plan, "current": current, "steps": steps, "here": here,
+             "parts": [look_at(repository, plan, system, stages) for system in systems],
+             "choices": find_choices(repository, plan), "left": not_sorted(repository, plan, systems)}
+    if problems:
+        for line in problems:
+            print(f"  ✗ {line}")
+        print(f"\nFound {len(problems)} problem(s) in the project's status.")
+        return 1
+
+    summary = write_summary(state)
+    if options.check:
+        return check_summary(summary)
+    (ROOT / SUMMARY).write_text(summary, encoding="utf-8")
+    print(f"  ✓ {SUMMARY} is up to date." + (f" {len(state['left'])} new thing(s) aren't sorted into a part yet: "
+          f"see the end of the page." if state["left"] else ""))
+    if options.page:
+        build_page(state, options.play)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

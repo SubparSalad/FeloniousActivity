@@ -6,14 +6,21 @@
 // the door, and where each day's real minutes went. Several testers print side by side,
 // next to the simulated player they played most like, played on the same tables.
 //
+// It can also write a page for a browser that walks through one sitting, moment by moment:
+// Walk.h writes the steps, and walk/ is the page.
+//
 // The simulated players are the week playthrough test's own, so this file includes that
 // test's source, as Tools/balance/WeekSweep.cpp does. Nothing here is a tuning value.
 //
 // Usage (the script does this for you):
 //   SIM_REPO_ROOT=/path/to/repo ./replay-session F1.log F2.log
 //   SIM_REPO_ROOT=/path/to/repo ./replay-session --example careful out.log
+//   SIM_REPO_ROOT=/path/to/repo ./replay-session --steps F1.log             the steps, as JSON
+//   SIM_REPO_ROOT=/path/to/repo ./replay-session --walk F1.html F1.log      the page
 
 #include "WeekPlaythroughTests.cpp"
+
+#include "Walk.h"
 
 #include <fstream>
 #include <functional>
@@ -116,6 +123,19 @@ namespace
 		return Last;
 	}
 
+	// When a step of Tools/playtest/targets.csv happened, next to its target.
+	Walk::FFirst FirstOf(const std::vector<std::string>& Target, const FFacts& Facts)
+	{
+		Walk::FFirst First{ Target[0], Target[1], WhenOf(Facts, Target[0]), 0, FromStopwatch(Target[2]), FromStopwatch(Target[3]), std::atoi(Target[4].c_str()), false };
+		if (First.RealMs != Never)
+		{
+			First.Day = DayAt(Facts, First.RealMs);
+			const std::int64_t Latest = First.WorryMs != Never ? First.WorryMs : First.TargetMs;
+			First.bLate = (Latest != Never && First.RealMs > Latest) || (First.ByDay > 0 && First.Day > First.ByDay);
+		}
+		return First;
+	}
+
 	// ---- A table with a column for each sitting
 
 	using FCell = std::function<std::string(const FSitting&)>;
@@ -151,21 +171,13 @@ namespace
 		PrintRow("FIRSTS (real time from the start)", Names, "target          worry after");
 		for (const std::vector<std::string>& Row : Targets.Rows)
 		{
-			const std::int64_t Target = FromStopwatch(Row[2]), Worry = FromStopwatch(Row[3]);
-			const int ByDay = std::atoi(Row[4].c_str());
-			std::string Goal = Target != Never ? Row[2] : ByDay > 0 ? "by day " + Row[4] : "";
+			std::string Goal = FromStopwatch(Row[2]) != Never ? Row[2] : std::atoi(Row[4].c_str()) > 0 ? "by day " + Row[4] : "";
 			Goal += std::string(16 - std::min<std::size_t>(15, Goal.size()), ' ') + Row[3];
 			PrintRow(Row[1], Sittings, [&](const FSitting& Sitting)
 			{
-				const FFacts& Facts = Sitting.Replay.Facts;
-				const std::int64_t When = WhenOf(Facts, Row[0]);
-				if (When == Never)
-				{
-					return std::string("not seen");
-				}
-				const int Day = DayAt(Facts, When);
-				const bool bLate = (Worry != Never && When > Worry) || (Worry == Never && Target != Never && When > Target) || (ByDay > 0 && Day > ByDay);
-				return Stopwatch(When) + " (d" + std::to_string(Day) + ")" + (bLate ? " LATE" : "");
+				const Walk::FFirst First = FirstOf(Row, Sitting.Replay.Facts);
+				return First.RealMs == Never ? std::string("not seen")
+					: Stopwatch(First.RealMs) + " (d" + std::to_string(First.Day) + ")" + (First.bLate ? " LATE" : "");
 			}, Goal);
 		}
 
@@ -250,10 +262,11 @@ namespace
 		{
 			return std::to_string(Sitting.Replay.Facts.HeldPrice) + ", " + std::to_string(Sitting.Replay.Facts.MetInMiddle);
 		});
-		PrintRow("Lost: price, no answer, too light", Sittings, [](const FSitting& Sitting)
+		PrintRow("Lost: price, no answer, sent away, too light", Sittings, [](const FSitting& Sitting)
 		{
 			const FFacts& Facts = Sitting.Replay.Facts;
-			return std::to_string(Facts.Lost) + ", " + std::to_string(Facts.GaveUp + Facts.TextsExpired) + ", " + std::to_string(Facts.Refused);
+			return std::to_string(Facts.Lost) + ", " + std::to_string(Facts.GaveUp + Facts.TextsExpired) + ", " + std::to_string(Facts.SentAway) + ", "
+				+ std::to_string(Facts.Refused);
 		});
 		PrintRow("Rent", Sittings, [](const FSitting& Sitting)
 		{
@@ -365,6 +378,107 @@ namespace
 		return nullptr;
 	}
 
+	std::string RulesOf(const SessionSim::FLog& Log)
+	{
+		std::string Rules = "VersionOne";
+		if (!Log.Lines.empty())
+		{
+			Log.Lines[0].GetText("rules", Rules);
+		}
+		return Rules;
+	}
+
+	// ---- Walking through one sitting
+
+	// What a run from the browser prototype changed, in words: the lines under "# numbers" that core.js puts above its log.
+	std::vector<std::string> NumbersOf(const std::string& Text)
+	{
+		std::vector<std::string> Numbers;
+		std::istringstream Lines(Text);
+		std::string Line;
+		if (!std::getline(Lines, Line) || Line.compare(0, 10, "# numbers ") != 0)
+		{
+			return Numbers;
+		}
+		while (std::getline(Lines, Line) && Line.compare(0, 2, "# ") == 0)
+		{
+			if (Line.back() == '\r')
+			{
+				Line.pop_back();
+			}
+			Numbers.push_back(Line.substr(2));
+		}
+		return Numbers;
+	}
+
+	// The sitting as steps, for the page in Tools/playtest/walk/. False if there is nothing to walk through.
+	bool WriteSteps(const std::string& Text, const SimTest::FCsvTable& Targets, const SimTest::FCsvTable& MarkRows, std::string& Out)
+	{
+		const SessionSim::FLog Log = SessionSim::ParseLog(Text);
+		const SessionReplay::FTables Tables = SessionReplay::LoadTables(Root(), RulesOf(Log));
+		Walk::FRecorder Recorder(Tables);
+		const FReplay Played = SessionReplay::Play(Log, Tables, &Recorder);
+		std::vector<Walk::FFirst> Firsts;
+		for (const std::vector<std::string>& Row : Targets.Rows)
+		{
+			Firsts.push_back(FirstOf(Row, Played.Facts));
+		}
+		std::vector<Walk::FMark> Marks;
+		for (const std::vector<std::string>& Row : MarkRows.Rows)
+		{
+			Marks.push_back({ Row[0], FromStopwatch(Row[1]), FromStopwatch(Row[2]) });
+		}
+		Out = Walk::StepsOf(Log, Played, Recorder, Firsts, Marks, NumbersOf(Text), Tables, Root());
+		return Played.bPlayed;
+	}
+
+	bool Swap(std::string& Text, const std::string& Mark, const std::string& With)
+	{
+		const std::size_t At = Text.find(Mark);
+		if (At == std::string::npos)
+		{
+			std::fprintf(stderr, "Tools/playtest/walk/page.html or walk.js has no line that says: %s\n", Mark.c_str());
+			return false;
+		}
+		Text.replace(At, Mark.size(), With);
+		return true;
+	}
+
+	// One file that is the whole page: the steps, the look, the drawing of the plant and the page's own
+	// code, so it opens without the internet. page.html forbids the browser to fetch or send anything.
+	bool WritePage(const std::string& File, const std::string& Steps)
+	{
+		std::string Page, Look, Plant, Code;
+		const std::string Walking = Root() + "/Tools/playtest/walk/";
+		if (!ReadFile(Walking + "page.html", Page) || !ReadFile(Walking + "walk.css", Look) || !ReadFile(Walking + "walk.js", Code)
+			|| !ReadFile(Root() + "/Tools/prototype/web/plant.js", Plant))
+		{
+			std::fprintf(stderr, "Can't read the page's parts in Tools/playtest/walk/ and Tools/prototype/web/plant.js\n");
+			return false;
+		}
+		// A log can hold any text, and "</script>" in it would end the page's own.
+		std::string Safe;
+		for (const char Character : Steps)
+		{
+			Safe += Character == '<' ? "\\u003c" : std::string(1, Character);
+		}
+		// In one script there is nothing to import: the plant's drawing is right above the page's code.
+		// The log's own text goes in last, so nothing in it can be taken for one of the page's marks.
+		if (!Swap(Code, "import { drawLamp, drawLight, drawPlant, drawPot, LIGHT_DEFS, PX_PER_CM } from './plant.js';", "") || !Swap(Page, "/* walk.css */", Look)
+			|| !Swap(Page, "/* plant.js and walk.js */", Plant + "\n" + Code) || !Swap(Page, "{\"steps\":\"here\"}", Safe))
+		{
+			return false;
+		}
+		std::ofstream Written(File, std::ios::binary);
+		Written << Page;
+		Written.flush();
+		if (!Written)
+		{
+			std::fprintf(stderr, "Can't write %s\n", File.c_str());
+		}
+		return static_cast<bool>(Written);
+	}
+
 	// Whether the log came from a simulated player. Comparing it with itself says nothing.
 	bool IsSimulated(const FSitting& Sitting)
 	{
@@ -414,6 +528,34 @@ int main(int ArgCount, char** Args)
 		return 2;
 	}
 
+	const bool bSteps = Words[0] == "--steps" && Words.size() == 2;
+	if (bSteps || (Words[0] == "--walk" && Words.size() == 3))
+	{
+		const SimTest::FCsvTable Marks = SimTest::ReadCsv(Root() + "/Tools/playtest/marks.csv");
+		if (!Marks.Problems.empty() || Marks.Header.size() != 4)
+		{
+			std::fprintf(stderr, "Tools/playtest/marks.csv doesn't read: %s\n", Marks.Problems.empty() ? "it needs four columns" : Marks.Problems[0].c_str());
+			return 2;
+		}
+		std::string Text;
+		if (!ReadFile(Words.back(), Text))
+		{
+			std::fprintf(stderr, "Can't open %s\n", Words.back().c_str());
+			return 2;
+		}
+		std::string Steps;
+		const bool bPlayed = WriteSteps(Text, Targets, Marks, Steps);
+		if (bSteps)
+		{
+			std::printf("%s\n", Steps.c_str());
+		}
+		else if (!WritePage(Words[1], Steps))
+		{
+			return 2;
+		}
+		return bPlayed ? 0 : 1;
+	}
+
 	int Exit = 0;
 	std::vector<FSitting> Sittings;
 	for (const std::string& File : Words)
@@ -427,12 +569,7 @@ int main(int ArgCount, char** Args)
 		FSitting Sitting;
 		Sitting.File = File;
 		const SessionSim::FLog Log = SessionSim::ParseLog(Text);
-		std::string Rules = "VersionOne";
-		if (!Log.Lines.empty())
-		{
-			Log.Lines[0].GetText("rules", Rules);
-		}
-		Sitting.Replay = SessionReplay::Play(Log, SessionReplay::LoadTables(Root(), Rules));
+		Sitting.Replay = SessionReplay::Play(Log, SessionReplay::LoadTables(Root(), RulesOf(Log)));
 		const FFacts& Facts = Sitting.Replay.Facts;
 		Sitting.Name = Facts.Tester.empty() ? "tester " + std::to_string(Sittings.size() + 1) : Facts.Tester;
 		std::printf("%s: %s\n", Sitting.Name.c_str(), File.c_str());

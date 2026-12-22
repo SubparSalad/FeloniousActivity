@@ -3,13 +3,19 @@
 # step took, how the plant was looked after, how the bags and the haggling went,
 # and how much of the time had nothing in it to do. It plays each session again
 # through the real simulation, so it also says if the log and the game disagree.
-# How the log works: docs/playtest/session-log.md. Changes no files.
+# With --walk it makes a web page for each log instead, which goes through that session
+# one moment at a time. The page is one file, works offline and sends nothing.
+# How the log works: docs/playtest/session-log.md. Never changes a log or a data table.
 # Needs a C++ compiler (on CachyOS: sudo pacman -S --needed base-devel).
 #
 # Usage:
 #   bash Tools/replay-session.sh F1.log F2.log F3.log   report on these sessions, side by side
+#   bash Tools/replay-session.sh --walk F1.log          step through this session in the browser. The page is saved
+#                                                       beside the log, as F1.walk.html
 #   bash Tools/replay-session.sh --example casual       see what a report looks like, from a simulated player's log
 #                                                       (careful, casual, careless, impatient or pushy)
+#   bash Tools/replay-session.sh --walk --example casual
+#                                                       see what the page looks like. It goes in Saved/Playtest
 #   bash Tools/replay-session.sh --tables a1b2c3d F1.log
 #                                                       play it with the data tables of an older commit
 
@@ -19,17 +25,21 @@ REPO_ROOT="$(git -C "$(dirname "${BASH_SOURCE[0]}")" rev-parse --show-toplevel)"
 SIM="$REPO_ROOT/Plugins/FeloniousSim"
 
 usage() {
-  sed -n '9,17s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"
+  sed -n '/^# Usage:/,/^$/s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"
 }
 
 EXAMPLE=""
 TABLES=""
+WALK=0
 LOGS=()
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --example)
       EXAMPLE="${2:-casual}"
       shift
+      ;;
+    --walk)
+      WALK=1
       ;;
     --tables)
       TABLES="${2:-}"
@@ -78,8 +88,8 @@ trap 'rm -rf "$BUILD_DIR"' EXIT
 
 # Built as Tools/test-sim.sh builds the tests: the models as Unreal builds them,
 # this program like a test file.
-MODEL_FLAGS=(-std=c++20 -O2 -Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wundef -Werror -fno-exceptions -fno-rtti)
-TEST_FLAGS=(-std=c++20 -O1 -Wall -Wextra -Werror)
+MODEL_FLAGS=(-std=c++20 -O2 -ffp-contract=off -Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wundef -Werror -fno-exceptions -fno-rtti)
+TEST_FLAGS=(-std=c++20 -O1 -ffp-contract=off -Wall -Wextra -Werror)
 INCLUDES=(-I "$SIM/Source/FeloniousSim/Public" -I "$SIM/Tests")
 
 echo "Building the replay..." >&2
@@ -87,7 +97,7 @@ OBJECTS=()
 PIDS=()
 for Model in Growing/PlantModel Crafting/CraftModel Economy/EconomyModel Economy/RegularsModel Heat/HeatModel \
   Progression/SkillModel Progression/SkillHooks Progression/Carryover \
-  Saving/SaveFields Saving/SaveStore Saving/SaveSections Saving/EconomySaveSections Saving/ProductSaveSections Saving/RegularsSave Playtest/SessionLog; do
+  Saving/SaveFields Saving/SaveStore Saving/SaveSections Saving/EconomySaveSections Saving/ProductSaveSections Saving/RegularsSave Saving/PlayerSaveSections Playtest/SessionLog; do
   "$CXX" "${MODEL_FLAGS[@]}" "${INCLUDES[@]}" -c "$SIM/Source/FeloniousSim/Private/$Model.cpp" -o "$BUILD_DIR/$(basename "$Model").o" &
   PIDS+=($!)
   OBJECTS+=("$BUILD_DIR/$(basename "$Model").o")
@@ -99,21 +109,115 @@ for Pid in "${PIDS[@]}"; do
 done
 "$CXX" "${OBJECTS[@]}" "$BUILD_DIR/ReplaySession.o" -o "$BUILD_DIR/replay-session"
 
+# page_parts <a scratch folder of tables>: what --walk needs there besides the tables.
+page_parts() {
+  mkdir -p "$1/Tools/playtest" "$1/Tools/prototype/web"
+  cp -r "$REPO_ROOT/Tools/playtest/." "$1/Tools/playtest/"
+  cp "$REPO_ROOT/Tools/prototype/web/plant.js" "$1/Tools/prototype/web/" # the drawing of the plant
+}
+
 # The tables of an older commit, in a scratch copy, so the real ones never change.
 DATA_ROOT="$REPO_ROOT"
 if [[ -n "$TABLES" ]]; then
   DATA_ROOT="$BUILD_DIR/older"
-  mkdir -p "$DATA_ROOT/Tools"
+  mkdir -p "$DATA_ROOT"
   if ! git -C "$REPO_ROOT" archive "$TABLES" Data | tar -x -C "$DATA_ROOT"; then
     echo "Can't read the data tables of commit $TABLES" >&2
     exit 2
   fi
-  cp -r "$REPO_ROOT/Tools/playtest" "$DATA_ROOT/Tools/playtest"
+  page_parts "$DATA_ROOT"
 fi
 
+export SIM_REPO_ROOT="$DATA_ROOT"
 if [[ -n "$EXAMPLE" ]]; then
-  SIM_REPO_ROOT="$DATA_ROOT" "$BUILD_DIR/replay-session" --example "$EXAMPLE" "$BUILD_DIR/example.log"
+  "$BUILD_DIR/replay-session" --example "$EXAMPLE" "$BUILD_DIR/example.log"
   LOGS=("$BUILD_DIR/example.log" "${LOGS[@]}")
 fi
 echo >&2
-SIM_REPO_ROOT="$DATA_ROOT" "$BUILD_DIR/replay-session" "${LOGS[@]}"
+
+# A run from the browser prototype can be played by other numbers than the game's. The first line
+# of its log then says which, such as "# numbers Rent=200", and here it's played by those too.
+NUMBERS=()       # what each log says, or "own" for the game's own numbers
+SETS=()          # the different ones, in the order the logs bring them
+declare -A ROOTS # and the folder with the tables of each
+for Log in "${LOGS[@]}"; do
+  Numbers="$(sed -n '1{s/\r$//;s/^# numbers //p;q}' "$Log")"
+  Numbers="${Numbers:-own}"
+  if [[ "$Numbers" != own && ! "$Numbers" =~ ^[A-Za-z]+=[0-9.]+(\ [A-Za-z]+=[0-9.]+)*$ ]]; then
+    echo "Can't read the numbers in the first line of $Log. It has to look like this: # numbers Rent=200 DayLength=20" >&2
+    exit 2
+  fi
+  NUMBERS+=("$Numbers")
+  if [[ -n "${ROOTS[$Numbers]:-}" ]]; then
+    continue
+  fi
+  SETS+=("$Numbers")
+  ROOTS[$Numbers]="$DATA_ROOT"
+  if [[ "$Numbers" != own ]]; then
+    ROOTS[$Numbers]="$BUILD_DIR/numbers-${#SETS[@]}"
+    read -r -a Changes <<<"$Numbers"
+    python3 "$REPO_ROOT/Tools/prototype/build/changed-tables.py" "${ROOTS[$Numbers]}" "${Changes[@]}" || exit 2
+    page_parts "${ROOTS[$Numbers]}"
+  fi
+done
+
+# The report. Runs that changed numbers are reported apart, under what they changed.
+if [[ $WALK -eq 0 ]]; then
+  EXIT=0
+  for Set in "${SETS[@]}"; do
+    Alike=()
+    for Index in "${!LOGS[@]}"; do
+      if [[ "${NUMBERS[$Index]}" == "$Set" ]]; then
+        Alike+=("${LOGS[$Index]}")
+      fi
+    done
+    if [[ "$Set" != own ]]; then
+      echo "Played by other numbers"
+      sed -n '1d;/^# /!q;s/\r$//;s/^# //p' "${Alike[0]}"
+      echo
+    elif [[ ${#SETS[@]} -gt 1 ]]; then
+      echo "Played by the game's own numbers"
+      echo
+    fi
+    Status=0
+    SIM_REPO_ROOT="${ROOTS[$Set]}" "$BUILD_DIR/replay-session" "${Alike[@]}" || Status=$?
+    EXIT=$((Status > EXIT ? Status : EXIT))
+    if [[ "$Set" != "${SETS[-1]}" ]]; then
+      echo
+    fi
+  done
+  exit "$EXIT"
+fi
+
+# A page for each log.
+EXIT=0
+PAGES=()
+for Index in "${!LOGS[@]}"; do
+  Log="${LOGS[$Index]}"
+  Folder="$(realpath -s "$(dirname "$Log")")"
+  Name="$(basename "$Log")"
+  Page="$Folder/${Name%.*}.walk.html"
+  if [[ -z "${Name%.*}" || " ${PAGES[*]} " == *" $Page "* ]]; then
+    Page="$Folder/$Name.walk.html" # F1.log and F1.txt each keep a page of their own
+  fi
+  if [[ "$Log" == "$BUILD_DIR/example.log" ]]; then
+    mkdir -p "$REPO_ROOT/Saved/Playtest" # Git ignores Saved
+    Page="$REPO_ROOT/Saved/Playtest/example-$EXAMPLE.walk.html"
+  fi
+  Status=0
+  SIM_REPO_ROOT="${ROOTS[${NUMBERS[$Index]}]}" "$BUILD_DIR/replay-session" --walk "$Page" "$Log" || Status=$?
+  if [[ $Status -gt 1 ]]; then
+    exit "$Status"
+  elif [[ $Status -eq 1 ]]; then
+    echo "$Log can't be played again. The page says why: $Page"
+    EXIT=1
+  else
+    echo "Step through it here: $Page"
+  fi
+  PAGES+=("$Page")
+done
+# On a desktop, open the first one. The others are a double-click away.
+if [[ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]] && command -v xdg-open >/dev/null 2>&1; then
+  xdg-open "${PAGES[0]}" >/dev/null 2>&1 || true
+fi
+exit "$EXIT"

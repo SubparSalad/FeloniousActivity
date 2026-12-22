@@ -1,8 +1,9 @@
 name: Repo check
 
 # Keeps the repository clean: big files in Git LFS, no generated Unreal
-# folders, no secret files, data tables that read cleanly and docs whose links
-# and names are right. Runs in seconds and doesn't download LFS files.
+# folders, no secret files, data tables that read cleanly, docs whose links and
+# names are right, and a game version that fits its save format. Runs in seconds
+# and doesn't download LFS files.
 
 on:
   push:
@@ -21,11 +22,13 @@ jobs:
       - uses: actions/checkout@v7
         with:
           lfs: false
+          # The release tags too: the version check compares today's save format with the last build's.
+          fetch-depth: 0
       - name: Check the repository
         run: bash Tools/check-repo.sh
-      - name: Check the dialogue tables
-        run: python3 Tools/story.py check
       - name: Check the studio's floor plan
         run: python3 Tools/make-studio-plan.py --check
       - name: Check the town map
         run: python3 Tools/make-world-map.py --check
+      - name: Test the scripts that check the data tables, package, version and time a build and write the project status
+        run: python3 -m unittest discover -s Tools/tests

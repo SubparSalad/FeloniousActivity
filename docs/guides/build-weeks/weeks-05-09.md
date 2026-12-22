@@ -51,7 +51,7 @@ When the plant can't start, it says why in red at the top left of the screen and
 3. **Select Plant Growth.** In Details:
    - **Strain:** Data Table `DT_PlantStrains`, Row Name `ShortNotice`.
    - **Rules:** Data Table `DT_PlantRules`, Row Name `VersionOne`. It's the same row named in `DT_GameRules`'s `PlantRules` column.
-   - **Start Planted:** ticked for now. Part 6 plants it from the seed packet instead.
+   - **Start Planted:** ticked for now. In part 6 you fill the pot and plant the seed yourself.
 4. Compile and save.
 
 ### Part 3: Draw the plant from its look
@@ -72,36 +72,55 @@ The plant can run its own clock for testing, before it's connected to the game's
 
 1. Select **Plant Growth**, tick **Run Own Clock** and set **Real Seconds Per Game Hour** to `0.5`.
 2. **Give it the lamp for now.** In the Event Graph, from **Event BeginPlay**, add **Switch Has Authority**. From **Authority**: **Get Data Table Row** with `DT_Equipment` and row `Lamp_GC75` → **Break Equipment Row** → **Make Grow Lamp Light** with its **Light Output**, **Best Distance Cm** and **Burn Distance Cm** → **Set Lamp** on Plant Growth, with **In Lamp Height Above Soil Cm** `90` and **In Lamp On** ticked. The 90 is a stand-in until the lamp's chain in week 9.
-3. Drag `BP_Plant` onto the `BP_PotSpot` in the closet from week 2.
-4. Play. The plant should sprout, grow and turn ripe in about 45 seconds, swapping models as it goes. At 90 cm the cheap lamp is weak, so it ends small.
-5. Try `45` instead of 90 in Set Lamp: the leaves burn as the plant grows into the lamp. You won't see burn until week 7 draws it, but the plant ends smaller. Put it back to 90.
+3. **Give yourself a watering key until week 8.** The pot starts less than half wet, and a plant nobody waters dries out and dies. In `BP_Player`, add a keyboard event for **5** (right-click, search `Keyboard 5`) → **Switch Has Authority** → **Authority** → **Get Actor Of Class** `BP_Plant` → its **Plant Growth** → **Add Water** with **Pot Share** `0.5`. Compile. You delete it in week 8.
+4. Drag `BP_Plant` into the closet and type Location 265, 175, 0, which is where `BP_PotSpot` from week 2 stands. If you placed a pot or a plant model there by hand, delete them.
+5. Press **Play** and click into the game window. Watch **water** on the readout: it starts at 0.4 and falls. Press **5** each time it drops under 0.2. That's twice, about 12 and 33 seconds in. The plant should sprout, grow and turn ripe in about 45 seconds, swapping models as it goes. At 90 cm the cheap lamp is far away, so the plant ends tall and thin, about 70 cm, with small buds.
+6. Play again and never press 5. The plant stays about 10 cm tall, and dies after about 35 seconds.
+7. Try `45` instead of 90 in Set Lamp, and water as in step 5. The plant grows into the lamp, burns, and dies about 40 seconds in, before it's ready. You won't see the burn until week 7 draws it, but the readout goes to `Dead`. Put it back to 90.
 
 ### Part 5: Run it on the game's clock
 
 1. Untick **Run Own Clock**.
 2. In the Event Graph, after **Switch Has Authority → Authority** on BeginPlay: **Get Game State** → **Cast To BP_GameState** → **Game Clock** → **Bind Event to On Hour Passed**. Drag from its red **Event** pin and choose **Add Custom Event**; name it `HourPassed`. From `HourPassed`, call **Advance Game Hours** on Plant Growth with **Hours** `1`.
-3. **A watering stand-in until week 8.** The pot dries out in about a game day and a half, and the can isn't wired to the plant yet. In `BP_Player`, add a keyboard event for **5** (right-click, search `Keyboard 5`) → **Switch Has Authority** → **Authority** → **Get Actor Of Class** `BP_Plant` → **Add Water** with **Pot Share** `0.5`. Delete it in week 8.
-4. Set the day to 2 minutes for testing, as in [week 4](weeks-01-04.md#part-4-test-it-with-a-two-minute-day): `RealMinutesPerGameDay` to `2` in the CSV, check, reimport.
-5. Play. Press **5** about once a game day. With 5 seconds per game hour, Short Notice is ready on about game day 3.6, roughly seven minutes in. Watch the readout move through the stages.
-6. **Skip a night:** `fa.SkipHours 8` in the console. The plant should jump 8 hours of growth at once, because the clock rings every skipped hour.
+3. Set the day to 2 minutes for testing, as in [week 4](weeks-01-04.md#part-4-test-it-with-a-two-minute-day): `RealMinutesPerGameDay` to `2` in the CSV, check, reimport.
+4. Play. Press **5** each time **water** drops under 0.2, as in part 4. This time that's about two minutes in, and again three and a half minutes later. With 5 seconds per game hour, Short Notice is ready on the evening of day 4, a little over seven minutes in. Watch the readout move through the stages.
+5. **Skip a night:** `fa.SkipHours 8` in the console. The plant should jump 8 hours of growth at once, because the clock rings every skipped hour.
 
-### Part 6: Plant it from the seed packet
+### Part 6: Fill the pot and plant the seed
 
-The starter kit has seeds, as many as `StarterSeedCount` in `DT_GameRules` (3 in version one).
+The starter kit has a bag of potting mix and seeds, as many as `StarterSeedCount` in `DT_GameRules` (3 in version one). The pot starts empty. Soil goes in first, then a seed.
 
-1. Ask Claude:
+1. Drag `SM_Pot_Fabric11L_Empty.glb`, `SM_SoilBag_50L.glb` and `SM_SeedPacket.glb` from `SourceArt/Growing/` into `Growing/`. Add **Box Simplified Collision** to all three.
+2. Ask Claude:
 
-   > Build weeks 5 and 6, part 6. Make BP_SeedPacket in Growing, a holdable item like the watering can, whose seed count starts at StarterSeedCount from the VersionOne row of DT_GameRules and is sent to every player. Using it on BP_Plant when the pot is empty should plant a seed and take one from the packet, on the server. Use a small flat box as its gray box. Then tell me what to change in BP_Plant.
+   > Build weeks 5 and 6, part 6. Make two holdable items in Growing, children of the same base class as the watering can. BP_SoilBag has the mesh SM_SoilBag_50L and never runs out in version one. BP_SeedPacket has the mesh SM_SeedPacket. Its seed count starts at StarterSeedCount from the VersionOne row of DT_GameRules and is sent to every player, and it has a server-only node that takes one seed and says whether there was one. The packet starts out lying on the soil bag, so when somebody picks up an item, anything holdable that was resting on it should drop straight down onto what's underneath, here the shelf. Also give the plugin's Plant Growth component a server-only Clear Pot node that takes a dead plant out and refuses a living one, with a test. Then tell me what to change in BP_Plant.
 
-2. In `BP_Plant`, untick **Start Planted**. Add **BPI_Usable** (Class Settings → Interfaces). In **On Used**: when **Action** is `UseHeld`, **Held Item** is a `BP_SeedPacket` (**Cast To BP_SeedPacket**) and Plant Growth's **Get Look → Has Plant** is false, ask the packet to use a seed and call **Plant Seed**. Claude's answer says which node takes the seed.
-3. **Get Use Prompt:** holding the packet at an empty pot, **Verb** `Plant a seed`, **Action** `UseHeld`, **Can Use Now** ticked. Holding it at a pot that already has a plant, the same verb with **Can Use Now** off and **Reason** `Already planted`, so the press says why it does nothing. Otherwise, an empty verb.
-4. Put the seed packet on the closet shelf, on top of the soil bag, where the [studio layout](../../level/studio-layout.md#placement-table) has it. Play: the pot starts empty, and planting starts the growth.
+3. **The pot remembers its soil.** In `BP_Plant`, add a variable `bHasSoil`, Boolean, **RepNotify**. In `OnRep_bHasSoil`, call `DrawPlant` with Plant Growth's **Get Look**. Then, on **Event BeginPlay** after the **Authority** pin: if **Get Look → Has Plant** is true, **Set w/ Notify bHasSoil** to true. A pot that starts with a plant in it, such as one with **Start Planted** ticked, has soil too.
+4. **Draw the right pot.** At the very start of `DrawPlant`, before anything about the plant: **bHasSoil** → a **Select** with `SM_Pot_Fabric11L` for true and `SM_Pot_Fabric11L_Empty` for false → **Set Static Mesh** on `Pot`.
+5. **What it does when used.** Select Plant Growth and untick **Start Planted**. Add **BPI_Usable** (Class Settings → Interfaces). In **On Used**, add a **Switch on Name** on **Action**:
+   - `UseHeld`, and **Held Item** is the soil (**Cast To BP_SoilBag**), and there's no soil yet: **Set w/ Notify bHasSoil** to true.
+   - `UseHeld`, and **Held Item** is the seeds (**Cast To BP_SeedPacket**), and there's soil, and **Get Look → Has Plant** is false: ask the packet for a seed. If there was one, call **Plant Seed**.
+   - `Interact`, and the look's **Stage** is **Dead**: call **Clear Pot**. The soil stays in, ready for the next seed. Without this, one dead plant would block the pot for good.
+6. **What it says.** In **Get Use Prompt**, the first line of this table that fits:
+
+   | At the pot | Verb | Action | Can Use Now, or the Reason why not |
+   | --- | --- | --- | --- |
+   | A dead plant | `Clear it out` | `Interact` | Yes |
+   | You hold the soil | `Fill pot` | `UseHeld` | `The pot is full already` when it has soil |
+   | You hold the seeds | `Plant a seed` | `UseHeld` | `Needs soil first`, `Already planted` or `No seeds left` |
+   | Anything else | Empty | | |
+
+7. **Place them.** Drag `BP_SoilBag` and `BP_SeedPacket` into the closet, with the numbers of the `SoilBag` and `SeedPacket` rows of the [studio layout](../../level/studio-layout.md#placement-table): the bag on the shelf at 265, 225, 80, the packet on top of it at 250, 218, 102, both with Rotation Z 90. If you placed those two models by hand, delete them.
+8. **Try it.** Play: the pot is empty. Take the seeds to it first: `Needs soil first`, and the click does nothing. Look at the shelf and press **E** to put them down on the bag. (Looking at the pot, **E** doesn't put anything down: there it means *use the pot*.) Pick up the soil: the seeds drop onto the shelf. Click on the pot, and it's full of soil. Put the bag down on the floor, take the seeds and plant one: it starts to grow.
+
+**Optional, for feel:** the soil bag tipping, the seed pressed in, the sprout cracking up, and the two nudges on the shelf are [ready-made motions](../../animation/README.md#picking-up-planting-and-watering-weeks-3-to-8).
 
 ### Part 7: The automated test, and two players
 
 1. `bash Tools/test-sim.sh` grows every strain for 100 in-game days and more, in seconds. It should pass.
-2. Ask Claude for an automation test that does the same through the Plant Growth component inside Unreal, and run it in **Tools → Test Automation**.
-3. **Two players:** both windows should show the same stage and size, and the readout should agree. Press **5** in the client window: nothing happens, because **Add Water** only works on the server. That's correct. Plant the seed from the client window: it works, because it goes through the server-checked use.
+2. `bash Tools/test-unreal.sh` does the same for Short Notice, through the Plant Growth component inside Unreal, with the test you switched on in week 1.
+3. Those two don't look at *your* Blueprint. Ask Claude for [the test that checks how your Blueprints are set up](../tests-in-unreal.md#the-test-that-checks-your-blueprints), then [build one yourself](../tests-in-unreal.md#part-5-build-one-yourself): it checks that the pot shows the right plant after a day.
+4. **Two players:** both windows should show the same stage and size, and the readout should agree. Press **5** in the client window: nothing happens, because **Add Water** only works on the server. That's correct. Plant the seed from the client window: it works, because it goes through the server-checked use.
 
 **If it doesn't work:**
 
@@ -113,16 +132,18 @@ The starter kit has seeds, as many as `StarterSeedCount` in `DT_GameRules` (3 in
 | The plant grows in the server window only | `BP_Plant` doesn't have **Replicates** ticked |
 | It grows, but huge or tiny | Check the divide in part 3, step 5: Height Cm ÷ (Box Extent Z × 2) |
 | It never grows on the game's clock | The **Bind Event** must be after the Authority pin, and the Cast must succeed. Put a Print String on `HourPassed` |
-| It dies on day 2 | It ran dry: press **5** more often, or watch **water** on the readout |
+| It dies on the morning of day 4 on the game's clock, or after half a minute on its own, and it's still small | It ran dry. Press **5** each time **water** on the readout drops under 0.2 |
 
 **Done when:**
 
-- [ ] `bash Tools/test-sim.sh` passes, and the Unreal automation test grows a plant for 100 in-game days in a few seconds
+- [ ] `bash Tools/test-sim.sh` passes, and `bash Tools/test-unreal.sh` grows Short Notice for 100 in-game days inside Unreal
+- [ ] Your own pot test is green, and goes red when you break it
 - [ ] In game, a well-kept plant reaches ready, and every stage looks different
-- [ ] Planted from the seed packet, which then has one seed fewer
+- [ ] The pot starts empty, refuses a seed until the soil is in, and the packet has one seed fewer after planting
+- [ ] A dead plant can be cleared out, and a new seed goes in the same soil
 - [ ] In the two-player test, both windows show the same plant at the same stage
 
-**Commits:** `art: add the pot and the plant's gray-box stages`, `feature: a plant that grows through its stages on the game's clock`, `feature: plant a seed from the starter kit`. Set the day length back to 15 before committing the CSV.
+**Commits:** `art: add the pot and the plant's gray-box stages`, `feature: a plant that grows through its stages on the game's clock`, `feature: fill the pot and plant a seed from the starter kit`. Set the day length back to 15 before committing the CSV.
 
 ---
 
@@ -139,19 +160,24 @@ The starter kit has seeds, as many as `StarterSeedCount` in `DT_GameRules` (3 in
 The plant models share one material slot for leaves, `Graybox_Leaf`. You'll make one material with knobs (parameters) that the plant turns.
 
 1. In `Growing/`, right-click → **Material**, named `M_PlantLeaf`. Open it.
-2. **Color.** Add two **Vector Parameters**, `HealthyColor` (a mid green) and `SickColor` (a dull yellow-brown), and a **Scalar Parameter** `Yellowing`. A **Lerp** from HealthyColor to SickColor with Yellowing as **Alpha**.
-3. **Burnt tips.** The models store, in their **Vertex Color**'s alpha (**A**), how far along a leaf each point is: 0 at the stem, 1 at the tip. Add a **Vertex Color** node. Multiply its **A** by itself (sharper tips), then by a Scalar Parameter `TipBurn`. Use that as the Alpha of a second **Lerp**, from the first Lerp's result to a Vector Parameter `BurnColor` (dark brown). Plug it into **Base Color**.
-4. **Droop.** This is the step from [SourceArt/README.md](../../../SourceArt/README.md#importing-into-unreal). Add Scalar Parameters `Droop`, `MaxDroopCm` (default 15) and `SickDroop` (default 0.5). The droop to show is the larger of **Droop** and **Yellowing × SickDroop**, so a sick plant sags even when its water is right: a **Max** node. Multiply it by `MaxDroopCm`, then by **A × A** from the Vertex Color, then by -1. Put that into the **B** (blue, Z) of an **Append Vector**, or a **Make Float 3** with 0 for X and Y, and plug it into **World Position Offset**.
-5. **Apply** and save. Right-click `M_PlantLeaf` → **Create Material Instance**, named `MI_PlantLeaf`. Its parameters can be tuned there without touching the material.
-6. Open each of the four plant models and set their `Graybox_Leaf` slot to `MI_PlantLeaf`.
+2. **Color.** Add two **Vector Parameters**, `HealthyColor` (a dark green: R 0.055, G 0.15, B 0.03, which looks [right under the lamp](../../level/room-lighting.md#the-plant-under-the-lamp)) and `SickColor` (a pale straw yellow: R 0.36, G 0.28, B 0.06), and a **Scalar Parameter** `Yellowing`. A **Lerp** from HealthyColor to SickColor with Yellowing as **Alpha**.
+3. **Burnt tips.** The models store two things in their **Vertex Color**. The red (**R**) says where along its leaf a point is: 0 where the leaf starts, 1 at the tip. The alpha (**A**) says how much a point may sag, and small leaves get less of it. Burnt tips use the red. Add a **Vertex Color** node. Multiply its **R** by itself, so only the tips count. Call this **Tip**. Multiply Tip by a Scalar Parameter `TipBurn`, and use that as the Alpha of a second **Lerp**, from the first Lerp's result to a Vector Parameter `BurnColor` (dark brown: R 0.05, G 0.025, B 0.01). Plug it into **Base Color**.
+4. **Droop.** This is the step from [SourceArt/README.md](../../../SourceArt/README.md#importing-into-unreal). Add Scalar Parameters `Droop`, `MaxDroopCm` (default 15) and `SickDroop` (default 0.7). The droop to show is the larger of **Droop** and **Yellowing × SickDroop**, so a sick plant sags even when its water is right: a **Max** node. Call its result **Sag**. Multiply Sag by `MaxDroopCm`, then by **A × A** from the Vertex Color, then by -1. Put that into the **B** (blue, Z) of an **Append Vector**, or a **Make Float 3** with 0 for X and Y, and plug it into **World Position Offset**.
+5. **Curled tips.** Brown on green is hard to see for somebody who can't tell red from green, so burnt tips also bend up. Add a Scalar Parameter `MaxCurlCm` (default 4). Multiply **Tip** from step 3 by itself, then by the Vertex Color's **A** (so small leaves curl less), by `TipBurn`, and by `MaxCurlCm`. Last, multiply by a **One Minus** node fed with **Sag** from step 4: a hanging leaf doesn't curl up, so the two never cancel out. **Add** the result to step 4's number, just before it goes into the **B** of the Append Vector.
+6. **Apply** and save. Right-click `M_PlantLeaf` → **Create Material Instance**, named `MI_PlantLeaf`. Its parameters can be tuned there without touching the material.
+7. Open each of the four plant models and set their `Graybox_Leaf` slot to `MI_PlantLeaf`.
+8. **See the burn.** Keep `SM_Plant_Ripe` open beside `MI_PlantLeaf`. In the instance, tick `TipBurn` and type `1`: the tips turn dark brown and bend up. Then tick `Yellowing` and type `0.8` as well: the leaves go pale and hang, and the tips stay dark. Look at `SM_Plant_Seedling` too: its leaves are so small that you see the color but hardly any bending. Untick both.
 
 The three looks of a leaf (color, burn, droop) are visual choices, so they belong in the material instance. What sets them, the plant's health, comes from the simulation.
 
 ### Part 2: Turn the knobs from BP_Plant
 
 1. In `BP_Plant`, add a variable `LeafMaterial`, type **Material Instance Dynamic**.
-2. In `DrawPlant`, right after **Set Static Mesh**: **Create Dynamic Material Instance** on `PlantMesh` using **Material Slot Name** `Graybox_Leaf` (only if `LeafMaterial` isn't set yet; store it), then **Set Material by Name** on `PlantMesh` with slot `Graybox_Leaf` and `LeafMaterial`. Do this after every **Set Static Mesh**: swapping the model puts its own material back.
-3. Then **Set Scalar Parameter Value** on `LeafMaterial` three times: `Yellowing`, `TipBurn` and `Droop`, from **Break Plant Look**.
+2. In `DrawPlant`, right after **Set Static Mesh**, give the leaves that material:
+   1. Drag `PlantMesh` in → **Get Material Index**, with **Material Slot Name** `Graybox_Leaf`. It answers with the slot's number. The number is -1 while there's no model (the Seed stage), so add a **Branch** on **0 or more** and do the rest from **True**.
+   2. A second **Branch**: is `LeafMaterial` already set (**Is Valid**)? If it isn't, **Create Dynamic Material Instance** on `PlantMesh`, with that number in **Element Index**, and store the answer in `LeafMaterial`. Don't leave **Element Index** at 0: that's the stem, which has none of your knobs, and nothing would ever change.
+   3. Both ways: **Set Material by Name** on `PlantMesh`, with slot `Graybox_Leaf` and `LeafMaterial`. This has to run after every **Set Static Mesh**, because swapping the model puts its own material back.
+3. Still on **True**, **Set Scalar Parameter Value** on `LeafMaterial` three times: `Yellowing`, `TipBurn` and `Droop`, from **Break Plant Look**.
 4. Compile and save.
 
 ### Part 3: Test keys for healthy, tired and sick
@@ -164,24 +190,28 @@ The three looks of a leaf (color, burn, droop) are visual choices, so they belon
    | --- | --- | --- | --- |
    | 1 | 0 | 1 | Healthy: green and perky |
    | 2 | 0.4 | 0.6 | Tired: paler, a little sag |
-   | 3 | 0.9 | 0.2 | Sick: yellow-brown and hanging |
+   | 3 | 0.9 | 0.2 | Sick: pale yellow and hanging |
 
 2. Play, wait for the vegetative stage (or set the plant's test clock running), and press 1, 2 and 3 in the server window.
 
 The plant goes back to its real health within an in-game hour or so, because the simulation keeps running. To look longer, use the 15-minute day.
 
+**In black and white:** press **Print Screen**, save the picture, and ask Claude for a gray copy of it.
+
 **If it doesn't work:**
 
 | You see | Try |
 | --- | --- |
-| The color changes but the leaves don't move | The models lost their vertex colors on import. Right-click each plant model → **Reimport** with **Vertex Color Import Option** set to **Replace** |
+| The color changes but the leaves don't move, or the whole leaf turns brown when `TipBurn` is 1 | The models lost their vertex colors on import, or you imported them before 22 December 2026. Right-click each plant model → **Reimport** with **Vertex Color Import Option** set to **Replace** |
 | The whole plant moves down, not the leaf tips | The Vertex Color **A** isn't in the multiply; check step 4 of part 1 |
+| Nothing changes color and there's no red text | **Element Index** on **Create Dynamic Material Instance** isn't wired to **Get Material Index** (part 2, step 2), so you're coloring the stem |
 | It goes back to green when the stage changes | **Set Material by Name** must come after every Set Static Mesh (part 2, step 2) |
 | Keys do nothing | Press them in the **server** window. Click into the game window first so it has the keyboard |
 
 **Done when:**
 
 - [ ] Keys 1, 2 and 3 make the plant look healthy, tired and sick, and you can tell them apart from across the room
+- [ ] In a black and white screenshot you can still tell healthy (1) from sick (3). Tired sits between them, so it's fine if that one is hard to tell without color
 - [ ] Player 2 sees the same plant, the same color and the same droop
 
 **Commits:** `art: a leaf material that shows the plant's health`, `feature: the plant's leaves show how it's doing`, `tools: test keys for the plant's health`.
@@ -211,16 +241,24 @@ How fast the can pours is a tuning number, so it lives in data.
 1. In `BP_Plant`'s **On Used**, add a case: when **Action** is `HoldUse` and **Held Item** is your watering can Blueprint (a **Cast To** on the can succeeds):
    - **Get Data Table Row** `DT_Equipment`, `WateringCan`, and read the pour speed the way Claude said.
    - Call Plant Growth's **Add Water** with **Pot Share** = pour speed × **Seconds**. **Seconds** is timed by the server and is at most a quarter of a second per call (week 3), so a pour can never be bigger than the player really held it.
-2. **Get Use Prompt:** holding the can, **Verb** `Pour` and **Action** `HoldUse`. The HUD shows `LMB  Pour` with a ring that fills while you hold.
+2. **Get Use Prompt:** holding the can, **Verb** `Pour` and **Action** `HoldUse`. The HUD shows `LMB  Pour` with a ring that fills while you hold. With nothing planted, turn **Can Use Now** off, with **Reason** `Needs soil first` when there's no soil and `Nothing planted yet` when there is.
 3. Delete the **5** test key from `BP_Player`.
+
+**The can never runs dry** in this version. The sink on the counter is where you'll fill it if that changes, and the words for it are already written.
 
 **On Used** only runs on the server, so there's no Switch Has Authority here. The plant handles the rest: if the pot is full, the extra drains out and washes out a little of the soil's food.
 
+**Optional, for looks:** drag `SM_WaterStream.glb` and `SM_Puddle.glb` from `SourceArt/Growing/` into `Growing/`. The stream is 100 cm long with its pivot at the top, so scaling it on Z makes it reach whatever it lands on. The puddle is for under the pot when the extra drains out. The can tips with [`Curve_WateringCan_Tilt`](../../animation/README.md#the-other-motions), forward to pour and in reverse to stop.
+
 ### Part 3: Soil that darkens
 
-1. Make `M_Soil` in `Growing/`: Vector Parameters `DryColor` (light brown) and `WetColor` (dark brown), a Scalar Parameter `Wetness`, a **Lerp** into **Base Color**. Lerp **Roughness** from 0.9 to 0.5 with the same Wetness, so wet soil shines a little. Make `MI_Soil` from it.
+1. Make `M_Soil` in `Growing/`: Vector Parameters `DryColor` (pale brown: R 0.27, G 0.195, B 0.13) and `WetColor` (nearly black: R 0.035, G 0.02, B 0.012), which [stay apart under the lamp](../../visual-style.md#the-soil), a Scalar Parameter `Wetness`, a **Lerp** into **Base Color**. Lerp **Roughness** from 0.9 to 0.5 with the same Wetness, so wet soil shines a little. Make `MI_Soil` from it.
 2. Open `SM_Pot_Fabric11L` and set its `Graybox_Soil` slot to `MI_Soil`.
-3. In `BP_Plant`, on BeginPlay (every PC, before the Switch), **Create Dynamic Material Instance** on `Pot` for slot `Graybox_Soil`, and store it as `SoilMaterial`. Put this before the BeginPlay call to `DrawPlant`, so the material exists when the plant is first drawn. In `DrawPlant`, **Set Scalar Parameter Value** `Wetness` on `SoilMaterial` to **Water Level**. The pot never changes mesh, so this one needs no re-applying.
+3. In `BP_Plant`'s `DrawPlant`, right after the **Set Static Mesh** on `Pot` from weeks 5 and 6, do what week 7 did for the leaves. Only when **bHasSoil** is true, because the empty pot has no soil to color:
+   1. On `Pot`, **Get Material Index** with **Material Slot Name** `Graybox_Soil`.
+   2. If the variable `SoilMaterial` (**Material Instance Dynamic**) isn't set yet: **Create Dynamic Material Instance** on `Pot` with that number in **Element Index**, and store the answer there. At 0 it would copy the pot's fabric, and the soil would never darken.
+   3. **Set Material by Name** on `Pot`, with slot `Graybox_Soil` and `SoilMaterial`.
+   4. **Set Scalar Parameter Value** `Wetness` on `SoilMaterial`. With a plant, it's the look's **Water Level**. With soil and no plant, that number is 0, so use **Start Water** from the `VersionOne` row of `DT_PlantRules` instead (**Get Data Table Row**). Otherwise fresh soil is bone dry and darkens by itself when you plant the seed.
 
 ### Part 4: Test the three ways
 
@@ -237,7 +275,7 @@ Use the 2-minute day for this, as in week 4.
 | --- | --- |
 | Holding the mouse button does nothing on the pot | Are you holding the can? Does the Cast To your can's Blueprint succeed? A Print String on **On Used** shows whether the server got the request, and with which Action |
 | It fills instantly | The pour speed came through as a whole pot. Check the row in `DT_Equipment` and how it's read |
-| The soil doesn't change | `MI_Soil` isn't on the pot's `Graybox_Soil` slot, or the parameter name differs. Names must match exactly, case included |
+| The soil doesn't change | `MI_Soil` isn't on the pot's `Graybox_Soil` slot, **Element Index** isn't wired to **Get Material Index**, or the parameter name differs. Names must match exactly, case included |
 | Overwatering never droops it | Water more often: the roots "remember" about the last day of wetness (`SoggyAverageGameHours` in `DT_PlantRules`). It takes most of a day soaked |
 
 **Done when:**
@@ -278,17 +316,19 @@ The plant model needs one number from the lamp: **the height from the soil to th
    - `Hook`: a **Scene** component as the root. This is the point on the closet ceiling the chain hangs from.
    - `Chain`: Static Mesh `SM_LampHanger`, attached to `Hook` at 0, 0, 0.
    - `Lamp`: Static Mesh `SM_GrowLamp_GC75`, attached to `Hook`.
-   - `Light`: a **Rect Light** attached to `Lamp`, pointing straight down. Move your closet Rect Light's settings from [session 14](../first-month/week-3.md#session-14-light-the-studio) onto it, then delete the old one from the level.
+   - `Light`: a **Rect Light** attached to `Lamp`, pointing straight down. Move your closet Rect Light's settings from [session 14](../first-month/week-3.md#session-14-light-the-studio) onto it, then delete the old one from the level. Its Intensity is 40 lumens ([why so few](../../level/room-lighting.md#the-closet-lamp-closet_growlight)).
 3. **Variables:** `Notch` (Integer, **RepNotify**), and `Plant` (type `BP_Plant`, Object Reference, **Instance Editable**).
 4. **OnRep_Notch** (every PC): read the notch spacing and count from the data table, work out the chain length so the lamp hangs at that notch, **Set Relative Scale 3D** on `Chain` with Z = length ÷ 100, and **Set Relative Location** on `Lamp` at Z = -length. Then, only on the server (**Switch Has Authority → Authority**), tell the plant:
-   - Lamp height above soil = `Lamp`'s **World Location Z** − (`Plant`'s **Actor Location Z** + 19). The 19 is the top of the soil in the pot model.
+   - Lamp height above soil = `Hook`'s **World Location Z** − the chain length you just worked out − (`Plant`'s **Actor Location Z** + 19). The 19 is the top of the soil in the pot model. Don't read it from `Lamp`: if you make the lamp glide to its notch later, it's still at the old height when this runs.
    - Light: **Get Data Table Row** `DT_Equipment`, `Lamp_GC75` → **Break Equipment Row** → **Make Grow Lamp Light**, as in week 5.
    - `Plant` → **Plant Growth** → **Set Lamp** with the light, the height and **Lamp On** ticked. Version one's lamp stays on day and night; a timer comes with version 4.
 5. **Add BPI_Usable.** **On Used:** `AdjustUp` (the mouse wheel rolled forward, from week 3) raises one notch and `AdjustDown` lowers one, kept between 0 and the top notch with a **Clamp (Integer)**. The server steps it one notch per call, so a player's PC never says what height to use. **Get Use Prompt:** **Verb** `Raise or lower`, **Action** `Adjust`; at the top or bottom notch, add the reason (`As high as it goes`).
 6. **Event BeginPlay → Switch Has Authority → Authority:** set **Notch** to the starting notch from the data, about 80 cm above the soil, so the plant gets a lamp height from the start. That height grows a plant you can sell even if nobody touches the lamp ([why](../../first-ten-minutes.md#measured-what-first-timer-habits-do-to-the-first-harvest)). Because setting a RepNotify variable in Blueprints runs its OnRep on the server too, the plant hears about it straight away.
-7. **The lamp's glow:** give the lamp's `Graybox_Emitter` slot a simple material with an **Emissive Color** (a warm white × 5).
+7. **The lamp's glow:** give the lamp's `Graybox_Emitter` slot a glowing material, as in [Lamp glow](../../level/room-effects.md#lamp-glow).
 8. In `BP_Plant`, delete the BeginPlay **Set Lamp** from week 5. The lamp tells the plant now.
-9. **Place it:** drag `BP_GrowLamp` into the closet with `Hook` on the ceiling above the pot. In its Details, set **Plant** to the `BP_Plant` in the level.
+9. **Place it:** drag `BP_GrowLamp` into the closet and type Location 265, 175, 260, the `LampHanger` row of the [studio layout](../../level/studio-layout.md#placement-table). That puts `Hook` on the ceiling above the pot. If you placed `GrowLamp` and `LampHanger` by hand, delete both. In the new lamp's Details, set **Plant** to the `BP_Plant` in the level.
+
+**Optional, for feel:** let the lamp settle on its chain with [`Curve_Lamp_Notch`, and swing with `Curve_Lamp_Sway`](../../animation/README.md#the-lamp-trimming-and-weighing-weeks-9-to-12).
 
 ### Part 3: Too high, too low, just right
 
@@ -296,7 +336,7 @@ Use the 2-minute day.
 
 1. **Too low:** once the plant is in its growing stage, lower the lamp to the bottom notch. Within an in-game day the top leaf tips go brown. Raise it a few notches: the burn stops spreading. It doesn't go away; burnt leaves stay burnt.
 2. **Too high:** start a new plant with the lamp at the top notch and leave it. It grows slowly and ends tall and thin for its size. If it doesn't look stretched enough, scale `PlantMesh`'s X and Y down with **Legginess** in `BP_Plant` (for example, X and Y × (1 − 0.4 × Legginess)). That 0.4 is only how thin it's drawn, not a tuning number for the game.
-3. **Just right:** keep the lamp about two notches above the top of the plant as it grows.
+3. **Just right:** keep the lamp about 40 cm above the top of the plant as it grows. That's roughly the height of two pots. The readout says how tall the plant is.
 4. **Two players:** move the lamp from the client window. The server window sees it move, and the plant there reacts.
 
 **If it doesn't work:**
@@ -305,7 +345,7 @@ Use the 2-minute day.
 | --- | --- |
 | No prompt when looking at the lamp or chain | The look-at trace needs something to hit: add box collision to `SM_GrowLamp_GC75` and `SM_LampHanger`, as in week 2 |
 | The lamp moves but the plant doesn't care | Is **Plant** set on the lamp in the level? Is Set Lamp after the Authority pin? Print the height you send: it should be between about 25 and 140 |
-| No burn at the lowest notch | The height sent is too big: check the 19 cm and that you use the lamp's world Z, not the hook's |
+| No burn at the lowest notch | The height sent is too big: check the 19 cm, and that you took the new chain length off the hook's Z |
 | The chain stretches the wrong way | The hanger's pivot is its top: check `Chain` sits at the hook, and that `Lamp` moves down (negative Z) |
 
 ### Part 4: The session log
@@ -318,8 +358,14 @@ Checkpoint A is the first time somebody new plays, so the game starts keeping no
 
 Grow one plant to ready with good care, and let another die of neglect. Both should be obvious just by looking.
 
-1. Keep the closet plant and look after it: water when the soil goes pale, keep the lamp a couple of notches above it.
-2. For the neglected one, put a second `BP_Plant` on the floor by the mattress, outside the closet, with no lamp. Never water it. (Don't commit this second plant.)
+1. Keep the closet plant and look after it: water when the soil goes pale, and keep the lamp about 40 cm above it.
+2. For the neglected one, copy both the plant and its lamp out of the closet, onto the free floor beside the foot of the mattress:
+   1. In `L_Studio`, click the closet's `BP_Plant`, hold **Ctrl** and click `BP_GrowLamp`. Press **Ctrl+D**: both are copied. Click the new plant on its own and type Location -230, 0, 0. Click the new lamp on its own and type -230, 0, 260. The lamp hangs as high as before, and both are clear of the mattress, the door and the place where you wake up.
+   2. Click the new plant, then its **Plant Growth** component in Details. Tick **Start Planted**, since nobody plants this one. The tick is only for this copy.
+   3. Click the new lamp. In Details, check that **Plant** names the new plant, and pick it if it doesn't. Otherwise this lamp lights the closet's plant.
+   4. Never water it, and don't touch its lamp. It comes up, stays small, droops, turns yellow and dies after about six minutes of the 2-minute day.
+
+   Delete both copies when you're done, before you commit.
 3. Run the game with the 2-minute day until the closet plant is ready, about seven minutes.
 4. Ask someone else to look at both without telling them which is which: *"Which of these is doing well?"*
 5. If they can't tell at a glance, the plant's looks need more contrast: change the colors and the `MaxDroopCm` in `MI_PlantLeaf` until they can. That's tuning in the material instance, not code.

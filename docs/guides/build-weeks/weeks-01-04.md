@@ -10,7 +10,7 @@ These steps were written ahead, without an editor to test them in. See [the note
 
 ## Week 1: Groundwork
 
-**Goal:** the game's rules run on the server even in solo, the shared event list exists, the data tables are wired in, and the editor's automation window runs a first test. No feature for the player this week: this is the plumbing every later week uses.
+**Goal:** the game's rules run on the server even in solo, the shared event list exists, the data tables are wired in, and the editor's automation window runs its first tests. No feature for the player this week: this is the plumbing every later week uses.
 
 **Before you start:** the [first month's checkpoint](README.md#before-week-1) passes, and everything is committed (Source Control is empty).
 
@@ -37,7 +37,7 @@ The game's simulations live in a plugin, `Plugins/FeloniousSim`, which has been 
 | The build stops with red `error:` lines | Normal for a first build. Paste nothing: Claude reads the build output itself. If it's stuck after three tries, ask it to explain the error in plain words before trying again |
 | Felonious Sim isn't in the Plugins list | The `.uproject` change didn't save, or the plugin folder isn't at `Plugins/FeloniousSim`. Ask Claude to check both |
 
-More in [When it doesn't work](when-it-doesnt-work.md#the-build-and-the-plugin).
+[Your first build](../first-build.md#the-plugins-first-build) explains what these errors mean, and how to stop for the day without losing anything. More in [When it doesn't work](when-it-doesnt-work.md#the-build-and-the-plugin).
 
 ### Part 2: A game state, and the server in charge
 
@@ -103,21 +103,18 @@ Every tunable number lives in a CSV file in `Data/`. Unreal reads each one as a 
 | You see | Try |
 | --- | --- |
 | The row type isn't in the dropdown | The plugin isn't on or isn't built (part 1), or for Equipment Row, the struct isn't built yet. Close the editor and ask Claude to build |
-| A list of problems after **Apply**, such as a column that isn't in the row type | Read it: a column the struct doesn't have yet is only a warning, and the table still imports. Tell Claude the column's name so the struct gets it. A *missing* column is a real problem: check you picked the right CSV |
+| A list of problems after **Apply**, such as a column that isn't in the row type | Read it: a column the struct doesn't have yet is left out, and the rest of the table still imports. Tell Claude the column's name so the struct gets it. The test in part 5 stays red until it does. A *missing* column is a real problem: check you picked the right CSV |
 | Numbers look wrong | Run `python3 Tools/check-data.py` in the repository. It explains every mistake in a CSV. Fix the CSV, then right-click the table → **Reimport** |
 
 The full list is in [When it doesn't work](when-it-doesnt-work.md#data-tables).
 
 ### Part 5: The first automated test in the editor
 
-The plant, selling and save code already has its own tests (`bash Tools/test-sim.sh`). This part adds the editor's own test window, so tests that need Unreal (a data table loads, a ring of the clock fires) can run with one click.
+The plant, selling and save code already has its own tests (`bash Tools/test-sim.sh`). This part switches on the first tests that need Unreal. They're already written: one checks that every table you just imported matches its CSV, two grow and harvest a plant through the real component, and two save it and load it back. [Tests inside Unreal](../tests-in-unreal.md) has every click.
 
-1. Ask Claude:
-
-   > Part 5: add the project's first Unreal automation test: it loads DT_GameRules, finds the VersionOne row and checks that the day length is above zero. Name it so it shows under FeloniousActivity in the Test Automation window. Tell me which plugins the window needs.
-
-2. **Edit → Plugins**, search `Functional Testing Editor`, tick it, and restart the editor when asked.
-3. **Tools → Test Automation.** In the **Automation** tab, type `FeloniousActivity` in the search box, tick the test, and click **Start Tests**. A green result means it passed.
+1. Do its [Part 1](../tests-in-unreal.md#part-1-switch-the-tests-on): Claude switches the tests on and builds, then you turn on the plugin for the test window.
+2. Do its [Part 2](../tests-in-unreal.md#part-2-run-them-with-clicks): run them in **Tools → Test Automation**. Green means passed.
+3. Do its [Part 4](../tests-in-unreal.md#part-4-see-one-go-red): change one number on purpose and watch a test notice.
 4. In a terminal, run `bash Tools/test-sim.sh` too. It should end with every test passed.
 
 **Done when:**
@@ -126,9 +123,9 @@ The plant, selling and save code already has its own tests (`bash Tools/test-sim
 - [ ] `net.IsPushModelEnabled` prints 1, and the Output Log has no *No owning connection* warnings (search for `owning`)
 - [ ] The Output Log shows the `Debug.Hello` event once, from the server
 - [ ] Every version one table is imported into `Content/FeloniousActivity/Data`, and each opens with its rows
-- [ ] **Tools → Test Automation** shows the first test passing
+- [ ] **Tools → Test Automation** shows the five **FeloniousActivity** tests passing
 
-**Commits:** `tools: switch on the simulation plugin`, `tools: add the game state and the shared event list`, `tools: import the version one data tables`, `tools: add the first automated test in the editor`. Then ask Claude to open the pull request for `mcp/groundwork`, read it on GitHub, and merge it.
+**Commits:** `tools: switch on the simulation plugin`, `tools: add the game state and the shared event list`, `tools: import the version one data tables`, `tools: switch on the tests inside Unreal`. Then ask Claude to open the pull request for `mcp/groundwork`, read it on GitHub, and merge it.
 
 ---
 
@@ -169,7 +166,7 @@ This one is all yours, in Blueprints. A door is a Blueprint job in CLAUDE.md.
 
 1. In `Environment/Studio`, right-click → **Blueprint Class → Actor**, named `BP_FrontDoor`. Open it.
 2. **Class Defaults:** tick **Replicates**.
-3. **Components:** with **DefaultSceneRoot** selected, click **Add** → **Static Mesh**, name it `Door`, and set its mesh to `SM_FrontDoor`. Its pivot is the bottom of the hinge edge, so the root sits at the hinge. Add another Static Mesh, `Chain`, with `SM_DoorChain`, attached to the root (not the door), and move it to where the chain plate sits on the frame, 160 cm up on the side away from the hinge: Location 108, 4, 158.5 and Rotation Z 180 relative to the root, which is the `DoorChain` row of the [studio layout](../../level/studio-layout.md#placement-table).
+3. **Components:** with **DefaultSceneRoot** selected, click **Add** → **Static Mesh**, name it `Door`, and set its mesh to `SM_FrontDoor`. In its Details, set **Scale** to 1, 1, 0.99, which leaves a thin gap at the top. Its pivot is the bottom of the hinge edge, so the root sits at the hinge. Add another Static Mesh, `Chain`, with `SM_DoorChain`, attached to the root (not the door), and move it to where the chain plate sits on the frame, 160 cm up on the side away from the hinge: Location 108, 2.5, 158.5 and Rotation Z 180 relative to the root, which is the `DoorChain` row of the [studio layout](../../level/studio-layout.md#placement-table).
 4. **Class Settings → Interfaces → Add → BPI_Usable.** Compile. `Get Use Prompt` and `On Used` now appear under **Interfaces** in the My Blueprint panel.
 5. **Variables:**
 
@@ -189,7 +186,7 @@ This one is all yours, in Blueprints. A door is a Blueprint job in CLAUDE.md.
    - Add a **Timeline** (right-click → **Add Timeline**), 0.4 seconds long, one float track going from 0 to 1. Play it **From Start**. On its **Update** pin, **Lerp** from `StartYaw` to `TargetYaw` with the track as **Alpha**, put the result into a **Make Rotator** as **Z (Yaw)**, and **Set Relative Rotation** on `Door`.
 8. **Get Use Prompt:** **Make Use Prompt** with **Verb** `Open` or `Close` depending on **bOpen** (a **Select Text** node), **Action** `Interact` and **Can Use Now** ticked. Short verbs in a Blueprint are fine, like button labels; anything a character says comes from the story tables.
 9. Compile, save.
-10. **Place it.** In `L_Studio`, delete the plain door slab from [session 13](../first-month/week-3.md#session-13-door-window-closet-and-furniture) and drag `BP_FrontDoor` in at the hinge side of the doorway. Turn it until it fills the opening when closed. The `FrontDoor` row of the [studio layout](../../level/studio-layout.md#placement-table) has the numbers: Location -250, -252.5, 1.5 and Rotation Z 0, with a positive yaw swinging it into the room.
+10. **Place it.** In `L_Studio`, delete the plain door slab from [session 13](../first-month/week-3.md#session-13-door-window-closet-and-furniture), and `FrontDoor` and `DoorChain` too if you placed those two models by hand since. Then drag `BP_FrontDoor` in at the hinge side of the doorway. Turn it until it fills the opening when closed. The `FrontDoor` row of the [studio layout](../../level/studio-layout.md#placement-table) has the numbers: Location -250, -252.5, 1.5 and Rotation Z 0, with a positive yaw swinging it into the room.
 
 **What you should see:** walk up, `Open` appears in the top left, and E swings the door open and closed. It stops at the chain, a gap too small to walk through.
 
@@ -197,7 +194,14 @@ This one is all yours, in Blueprints. A door is a Blueprint job in CLAUDE.md.
 
 1. In `Growing/`, make `BP_PotSpot`: an Actor with an **Arrow** component pointing forward and a flat cylinder 28 cm across and 1 cm tall (the pot's footprint), with **Collision Presets: NoCollision** and **Hidden in Game** ticked. It marks where the pot goes; week 5 puts the pot on it.
 2. Place it on the closet floor at the `Pot` row's place in the [studio layout](../../level/studio-layout.md#placement-table), 265, 175, 0: centered in the closet, under the lamp's hook.
-3. **The closet door:** right-click `BP_FrontDoor` → **Create Child Blueprint Class**, name it `BP_ClosetDoor`, open it, hide the `Chain` component and untick **bChained**. Scale `Door` to the closet's 90 cm opening, and place it with the `Closet_Door` row of the [studio layout](../../level/studio-layout.md#placement-table). A child Blueprint reuses everything you built, which is why it's worth knowing. The run should start with this door ajar, so the lamp's light is the first thing the player sees ([the first frame](../../first-ten-minutes.md#the-first-frame)): ask Claude how to start it part open without changing how E works.
+3. **The closet door.** A child Blueprint reuses everything you built, which is why it's worth knowing:
+   1. Right-click `BP_FrontDoor` → **Create Child Blueprint Class**, name it `BP_ClosetDoor`, and open it.
+   2. Click `Chain` in the Components panel, untick **Visible** and set **Collision Presets** to **NoCollision**, so nobody bumps into a chain they can't see. Click `Door` and set its **Scale** to 0.9, 0.8, 0.91, which fits the closet's 90 cm opening.
+   3. In **Class Defaults**, untick **bChained** and set **OpenAngle** to -90. The minus makes it swing out into the room. A plus would push it into the closet's shelf.
+   4. In `L_Studio`, delete the closet door you placed by hand, if you did. Drag `BP_ClosetDoor` in, and type Location 218, 230, 2 and Rotation 0, 0, -90. It should fill the closet's opening. The [studio layout](../../level/studio-layout.md#placement-table) says -160 in its `Closet_Door` row, because it shows the door standing ajar. Type -90 here: the next step does the ajar part.
+4. **Start it ajar,** so the lamp's light is the first thing the player sees ([the first frame](../../first-ten-minutes.md#the-first-frame)). Open `BP_FrontDoor`, the parent. Add a variable `AjarAngle`, Float, default 0, **Instance Editable**. In the Event Graph, from **Event BeginPlay** add a **Branch** on **bOpen**. From **False**, **Set Relative Rotation** on `Door`, with **Make Rotator**'s **Z (Yaw)** from `AjarAngle`. Compile. Then open `BP_ClosetDoor` → **Class Defaults** and set **AjarAngle** to -70. Play: the closet starts part open and its prompt says `Open`. The first E swings it wide, the next one shuts it.
+
+**Optional, for feel:** once both doors work, commit, then [put a motion on them](../../animation/README.md#put-a-motion-on-a-door-step-by-step). The front door bounces back off its chain, the chain turns with it, and the closet swings slower. The page has every click, and it's a good first lesson in curves.
 
 ### Part 5: Walk everything
 
@@ -239,7 +243,7 @@ This one is all yours, in Blueprints. A door is a Blueprint job in CLAUDE.md.
 ### Part 1: The real watering can
 
 1. Drag `SourceArt/Growing/SM_WateringCan_4L.glb` into `Content/FeloniousActivity/Growing`. Check its size (22 × 14 × 18 body, 47 long with the spout) and add box collision, as in week 2.
-2. Open your watering can Blueprint from the first month and swap its cylinder and spout for one Static Mesh with `SM_WateringCan_4L`. Its pivot is the center of the base, so it sits flat on the table.
+2. Open your watering can Blueprint from the first month and swap its cylinder and spout for one Static Mesh with `SM_WateringCan_4L`. Its pivot is the center of the base, so it sits flat on the table: Location 88, 40, 75, the `WateringCan` row of the [studio layout](../../level/studio-layout.md#placement-table). If you placed that model in the room by hand as well, delete it.
 
 ### Part 2: Two new keys
 
@@ -259,20 +263,24 @@ The first month made `IA_Interact` on E. Using what you hold and adjusting get t
 
 2. Read Claude's answer about what your PC sends. You should be able to say it back in one sentence, such as *"my PC says 'use what I'm holding on that pot'; the server checks I'm close and can see it, then does it"*. Notice that your PC never says *how long* you held the button, or how far to move something: the server times and steps it itself. If a player's PC could say "I poured for 1000 seconds", or send a broken number, one cheat could ruin a pot for good.
 
+**Optional, for feel:** what you pick up can travel to your hand in a fifth of a second instead of jumping there, with [`Curve_Item_ToHand`](../../animation/README.md#the-other-motions).
+
 ### Part 4: The room's HUD
 
 The game has almost no HUD: a dot to aim with, the look-at prompt, and captions. The [screen design](../../ui/README.md#1-the-rooms-hud) has a picture and the steps; this part follows them.
+
+**Never used the widget editor?** Start with [the widget editor from zero](../demo-screens/widget-editor-basics.md) and [the shared pieces](../demo-screens/shared-pieces.md). Then [the room's HUD](../demo-screens/room-hud.md) spells out every piece and wire of this part. Where this part and those pages differ, follow the pages.
 
 Steps 1 and 2 come first because every later screen builds on them. Changing them in week 20 would mean redoing a dozen screens.
 
 1. **Font size.** **Edit → Project Settings → Engine → User Interface**, under **UMG Fonts**, set **Font Resolution** to **72**. Now size 24 in a widget is the same size as 24 in the design's pictures. At Unreal's old default of 96, everything comes out a third bigger.
 2. **One text widget for the whole game.** Ask Claude to make the small enum `EFATextRole` (Small, Body, Caption, Title), then make `WBP_Text` in `UI/Common/`: one **Text** block, a variable `Role`, and in **Event Pre Construct** a **Switch** on `Role` that sets the size to 20, 24, 28 or 40. From here on, use `WBP_Text` wherever a player reads something, never a plain Text block. The **Text size** setting in week 23 then works on every screen at once. [Why](../../settings-and-accessibility.md#week-3-before-the-first-widget).
-3. In `Content/FeloniousActivity/UI/`, make the three widgets from the screen design's **Build it in UMG** steps 1 to 3: `WBP_HUD` with the dot, `WBP_InteractPrompt` with the key glyph, the verb and a hint line underneath, and `WBP_Captions` with its `ShowLine` function. Plain text for the key (`E`, `LMB`) is fine until glyph images exist, but the key comes from a variable, never typed into the widget.
+3. In `Content/FeloniousActivity/UI/`, make the three widgets from the screen design's **Build it in UMG** steps 1 to 3: `WBP_HUD` with the dot, `WBP_InteractPrompt` with the key glyph, the verb and a hint line underneath, and `WBP_Captions` with its `ShowLine` event. Plain text for the key (`E`, `LMB`) is fine until glyph images exist, but the key comes from a variable, never typed into the widget.
 4. In your player controller Blueprint, **Event BeginPlay** → **Is Local Controller** → **Branch** → **True** → **Create Widget** (`WBP_HUD`) → **Add to Viewport**. Store it in a variable `HUD`. Only the player's own PC makes widgets: the server never makes one for a client.
 5. Feed the prompt from the look-at trace: a looping **Set Timer by Event** every 0.1 seconds that calls `FindThingInReach` (from the first month's week 2). If the hit actor **Does Implement Interface** `BPI_Usable`, call its **Get Use Prompt** with the player and the held item, and show it: the key (`LMB` when **Action** is `UseHeld` or `HoldUse`, `Wheel` when it's `Adjust`, otherwise `E`, with a ring that fills while the key is held for the two `Hold` actions), the **Verb**, and when **Can Use Now** is off, the **Reason** in grey (`#9299A6`; a darker grey is hard to read on the dark panel). Only set the widget's text when the thing looked at, or its answer, changed. Hide the prompt when nothing usable is in reach.
 6. Ask Claude to remove the week 2 stand-in text in the top left, now that the HUD shows the prompt.
 
-The first-use hint line and sound captions come later: the hint is counted in the settings save (weeks 20 and 21), and sound captions are a setting.
+The first-use hint line and sound captions come later: [the hint](../../ui/screen-text.md) is counted in the settings save (weeks 20 and 21), and sound captions are a setting.
 
 ### Part 5: A test block to use things on
 
@@ -297,7 +305,7 @@ The game uses Esc to back out of every screen and to pause. In the editor, Esc s
 
 1. **Edit → Editor Preferences → General → Keyboard Shortcuts.** Search `Stop`, find **Stop** under **Play World (PIE/SIE)**, and change it from **Escape** to **Shift+Escape**. From now on, Shift+Esc stops Play, and plain Esc reaches the game.
 2. Make an input action `IA_Pause` (**Digital (bool)**) and map it to **Escape** in your mapping context.
-3. Make `WBP_PauseMenu` in `UI/` from [screen 10](../../ui/README.md#10-pause): **Resume** and **Quit** for now, with keyboard focus on Resume when it opens. Settings and Quit to title join it with the screens they open.
+3. Make `WBP_PauseMenu` in `UI/` from [screen 10](../../ui/README.md#10-pause): **Resume** and **Quit** for now, with keyboard focus on Resume when it opens. Settings and Quit to title join it with the screens they open. Piece by piece: [Pause](../demo-screens/pause.md), whose prompt also covers step 4.
 4. In your player controller: on `IA_Pause`, if the local player has no other screen open, create `WBP_PauseMenu` (only after **Is Local Controller**), add it to the viewport, **Set Input Mode Game and UI** and show the cursor. Only in solo (the game state's **Player Array** has one entry) does it also **Set Game Paused**: with two players the world keeps running, as in any co-op game.
 
 **If it doesn't work:**
@@ -356,19 +364,27 @@ The game uses Esc to back out of every screen and to pause. In the editor, Esc s
 
 1. Drag `SM_WallClock.glb`, `SM_WallClock_HourHand.glb` and `SM_WallClock_MinuteHand.glb` from `SourceArt/Environment/Studio/` into `Environment/Studio`.
 2. Make `BP_WallClock` (Actor). Add three Static Mesh components: `Face` (`SM_WallClock`), and `HourHand` and `MinuteHand`, both attached to `Face` at 0, 0, 0. The hands' pivots are already at the clock's center.
-3. **Work out which way the hands turn.** In the viewport, select `MinuteHand` and change its **Rotation**: try **X (Roll)** first. If the hand sweeps around the face, that's the axis. If it swings out of the face, put Roll back and try **Y (Pitch)**. Note which one it is.
+3. **Work out which way the hands turn.** In the viewport, select `MinuteHand` and change its **Rotation**: try **Y (Pitch)** first. If the hand sweeps around the face, that's the axis. If it swings out of the face, put Pitch back to 0 and try **X (Roll)**. Note which one it is.
 4. **Event Graph:** from **Event BeginPlay**, add **Set Timer by Event** with **Time** 0.25 and **Looping** ticked. Drag from its red **Event** pin and add a **Custom Event**, `UpdateHands`. In `UpdateHands`:
    - **Get Game State** → **Cast To BP_GameState** → get **Game Clock** → **Get Hour Of Day**. It's a number from 0 to 24, such as 13.5 for half past one.
    - Minute hand angle: **Fraction** of the hour × 360.
    - Hour hand angle: (hour **%** 12) × 30. (The `%` node is the remainder.)
-   - **Set Relative Rotation** on each hand, putting the angle on the axis you found. If the hands run backwards, multiply by -1.
-5. Place it on a wall where you can see it from the mattress, about 200 cm up.
+   - **Set Relative Rotation** on each hand, putting the angle on the axis you found. If the hands run backwards, multiply by -1. On Pitch they should need it.
+5. **Hang it on the wall.** It goes on the closet's front wall, facing the mattress. The numbers are the `WallClock` row of the [studio layout](../../level/studio-layout.md#placement-table).
+   1. Click **Compile**, then **Save**, and go back to the `L_Studio` tab at the top.
+   2. If you placed clock models by hand in [session 13](../first-month/week-3.md#session-13-door-window-closet-and-furniture), type `clock` in the **Outliner**'s search box, click each one it finds and press **Delete**. Then clear the search box.
+   3. Press **Ctrl+Space** to open the Content Drawer, find `BP_WallClock`, and drag it into the room. Anywhere will do.
+   4. It's still selected. In **Details**, under **Transform**, click in Location's first box and type `220`, press **Tab**, type `115`, press **Tab**, type `190`, press **Enter**.
+   5. In Rotation's third box (Z), type `90` and press **Enter**. The first two stay 0.
+   6. Click in the viewport and press **F** to fly to it. You should see the clock's face from inside the room.
+
+   **Nobody has checked the 90 in Unreal yet.** It's worked out from how Unreal imports models. If the clock is buried in the wall, type `-90` in that third box instead and tell Claude, so the table can be fixed.
 
 This runs on every PC, which is right: hands are only looks. The time itself comes from the server.
 
 ### Part 3: Day and night through the window
 
-1. **Get the lights ready.** In `L_Studio`, select the **Directional Light** (the sun) and set **Mobility** to **Movable**. Select the **Sky Light**, set **Mobility** to **Movable** and tick **Real Time Capture**, so the sky's light changes as the sun moves. With the sun selected, check **Atmosphere Sun Light** is ticked, so the sky itself darkens at night.
+1. **Get the lights ready.** In `L_Studio`, select the **Directional Light** (the sun) and set **Mobility** to **Movable**. Select the **Sky Light**, set **Mobility** to **Movable** and tick **Real Time Capture**, so the sky's light changes as the sun moves. With the sun selected, check **Atmosphere Sun Light** is ticked, so the sky itself darkens at night. If you added `Window_Light` from [Lighting the studio](../../level/room-lighting.md#part-4-the-sun-and-the-window), check its **Intensity** is `0`, or the room never gets dark.
 2. Make `BP_DayNight` in `Environment/Studio` (Actor). Add a variable `Sun`, type **Directional Light** (Object Reference), **Instance Editable**, and a float `SunYaw`.
 3. **Event BeginPlay:** get `Sun`'s **Actor Rotation**, **Break Rotator**, and store its **Yaw** (Z) in `SunYaw`. You keep the direction you chose in [session 14](../first-month/week-3.md#session-14-light-the-studio), so the light still comes through your window.
 4. Add a looping timer every 0.5 seconds, as with the wall clock, calling `UpdateSun`:
@@ -379,6 +395,8 @@ This runs on every PC, which is right: hands are only looks. The time itself com
 5. Drag `BP_DayNight` into the level. In its Details, set **Sun** to the level's Directional Light with the dropdown or the eyedropper.
 
 **Why no tuning numbers here:** sunrise and sunset come from `DT_GameRules` through the clock. The -180 and the 30 only describe how a sun moves across a sky, which never needs tuning.
+
+**Next, once the window goes dark at 8 p.m.:** this simple sun goes straight over the roof, so it stops shining in soon after noon. For a beam on the mattress in the morning and an orange window in the evening, do [Part 5 of Lighting the studio](../../level/room-lighting.md#part-5-make-the-day-move).
 
 ### Part 4: Test it with a two-minute day
 
@@ -394,9 +412,10 @@ This runs on every PC, which is right: hands are only looks. The time itself com
 
 | You see | Try |
 | --- | --- |
+| The clock isn't on the wall, or only a flickering disk is | It's facing into the wall, so its face and hands are inside it. Change its Rotation Z from 90 to -90, or from -90 to 90 |
 | The hands don't move | Check the Cast To BP_GameState succeeds: put a **Print String** on its **Cast Failed** pin. If it fails, the game mode isn't using `BP_GameState` (week 1, part 2) |
 | The day is still 15 minutes long | The reimport didn't happen, or the CSV wasn't saved. Open `DT_GameRules` in Unreal and check the number. Is **Game Rules** on the clock set to `VersionOne`? |
-| The window never goes dark | The sun's **Mobility** isn't Movable, or the Sky Light's **Real Time Capture** is off. Check `BP_DayNight`'s **Sun** is set. A fixed exposure from session 14 can hide the change: set **Min EV100** and **Max EV100** lower, or remove the volume to compare |
+| The window never goes dark | The sun's **Mobility** isn't Movable, or the Sky Light's **Real Time Capture** is off. Check `BP_DayNight`'s **Sun** is set. A wrong exposure can hide the change: click `Exposure` in the Outliner, type `exposure` in the **Details** search box, and check **Exposure Compensation** is 0 and **Min EV100** and **Max EV100** are both 3. A lower number makes the picture brighter, so night looks less dark. If you added `Window_Light`, set its **Intensity** to 0 until [Part 5](../../level/room-lighting.md#part-5-make-the-day-move) drives it |
 | Light comes from the wrong side | Change the sun's yaw in the level, then play again: `BP_DayNight` keeps whatever yaw it starts with |
 | The client's clock is a few seconds behind | Up to a second is normal. More than that, tell Claude, with Network Emulation off |
 

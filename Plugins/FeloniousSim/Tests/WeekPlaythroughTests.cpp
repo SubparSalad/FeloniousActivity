@@ -33,6 +33,7 @@
 #include "Progression/SkillHooks.h"
 #include "Progression/SkillModel.h"
 #include "Saving/EconomySaveSections.h"
+#include "Saving/PlayerSaveSections.h"
 #include "Saving/ProductSaveSections.h"
 #include "Saving/SaveSections.h"
 #include "Saving/SaveStore.h"
@@ -46,6 +47,7 @@
 #include <map>
 #include <memory>
 #include <optional>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -535,6 +537,7 @@ namespace
 		HeatSim::FHeat HeatPreview;
 		FMemoryDisk Disk;
 		std::optional<SaveSim::FSaveStore> Store;
+		SkillSim::FSkills SavedSkills; // the player's skills as the save holds them: untouched until first saved
 		float HarvestedGrams = 0.f;
 		float SealedGrams = 0.f;
 		float SoldBagGrams = 0.f;
@@ -738,6 +741,14 @@ namespace
 		{
 			if (Store)
 			{
+				// Practice comes from the work saved here, so the player's skills go in the same action.
+				if (Options.Skills != nullptr && std::memcmp(&R.Skills, &SavedSkills, sizeof(SavedSkills)) != 0)
+				{
+					SaveSim::FPlayerSave Player;
+					Player.Skills = R.Skills;
+					Changes.push_back({ { SaveSim::Section::Player, SaveSim::SoloPlayerSaveKey }, false, SaveSim::WritePlayer(Player, *Options.Skills) });
+					SavedSkills = R.Skills;
+				}
 				Store->Apply(std::move(Changes));
 			}
 		}
@@ -758,17 +769,15 @@ namespace
 
 		void SaveTray(size_t Index)
 		{
-			if (Store)
-			{
-				Store->Put(SaveSim::Section::Batch, TrayKey(Index), TraySection(Index));
-			}
+			SaveAction({ { { SaveSim::Section::Batch, TrayKey(Index) }, false, TraySection(Index) } });
 		}
 
 		// Loads the save into a fresh copy of the game, as if the player had quit and started it again.
 		// Everything the game keeps comes back from the save: the clock, the pot, the trays, the cash
 		// jar, the regulars and their orders, the rent, the shelf of bags, the seeds and baggies left,
-		// the product's name and the scale. Only the simulated player's own plans are carried across
-		// by hand: which bag is for whom, and what is still to bag.
+		// the product's name, the scale and, when the run has them, the player's skills. Only the
+		// simulated player's own plans are carried across by hand: which bag is for whom, and what is
+		// still to bag.
 		void Reload(const char* When)
 		{
 			Store.emplace(Disk, "Run");
@@ -891,6 +900,22 @@ namespace
 			else
 			{
 				ProductName = Product.Name;
+			}
+
+			if (Options.Skills != nullptr)
+			{
+				// A save without the section holds a player whose skills nothing has touched.
+				SaveSim::FPlayerSave Player;
+				const SaveSim::FSection* PlayerFound = Store->Find(SaveSim::Section::Player, SaveSim::SoloPlayerSaveKey);
+				if (PlayerFound != nullptr && !SaveSim::ReadPlayer(*PlayerFound, *Options.Skills, Player, Why))
+				{
+					Problem(std::string("the player's skills didn't come back ") + When + " " + Why);
+				}
+				else
+				{
+					R.Skills = Player.Skills;
+					SavedSkills = Player.Skills;
+				}
 			}
 		}
 
@@ -1386,6 +1411,12 @@ namespace
 						R.KnocksMissedAsleep += 1;
 						break;
 					}
+					Log(SessionSim::DoorAnswered(Event.OrderId));
+					if (!EconomySim::AnswerDoor(Economy, Setup(), Event.OrderId, More))
+					{
+						Problem("the selling model has nobody at the door for a knock that was just heard");
+					}
+					LogMore();
 					if (BagFor(Event.OrderId) == nullptr)
 					{
 						// Still to bag: the customer waits at the chain while it's weighed.
@@ -1977,7 +2008,7 @@ SIM_TEST("week playthrough: five kinds of player play seed to rent through every
 	}
 	const double Seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - Started).count();
 	std::printf("    %d weeks in %.2f s\n", Runs * static_cast<int>(std::size(AllStyles)), Seconds);
-	EXPECT_LT(Seconds, 20.0, "500 whole weeks play in seconds");
+	EXPECT_SECONDS(Seconds, 20.0, "500 whole weeks play in seconds");
 }
 
 SIM_TEST("week playthrough: a careful player's week, day by day, sells before rent day")
@@ -2148,6 +2179,69 @@ SIM_TEST("week playthrough: with skills switched on, the same weeks grow them, a
 	EXPECT_GT(Different, 0, "a master's week is not a beginner's");
 	EXPECT_GT(MasterIn, NewIn, "a master haggler takes in more");
 	std::printf("    haggling over 20 weeks: a beginner takes in %s, a master of everything %s\n", Money(NewIn).c_str(), Money(MasterIn).c_str());
+}
+
+SIM_TEST("week playthrough: saving and reloading every night changes no skill, not by a bit, with skills switched on or off")
+{
+	SkillSim::FContent StageThree;
+	StageThree.Release = SkillSim::ERelease::Stage3;
+	const SimTest::FSkillDataLoad On = SimTest::LoadSkillData(Root() + "/Data", "Standard", StageThree);
+	SkillSim::FContent VersionOneContent;
+	VersionOneContent.DemoVersion = 1;
+	const SimTest::FSkillDataLoad Off = SimTest::LoadSkillData(Root() + "/Data", Rule("SkillRules"), VersionOneContent);
+	const FWorld Growing = GrowingWorld("Standard");
+	const FStyle Haggling = Haggler();
+	const auto SamePractice = [](const SkillSim::FPractices& A, const SkillSim::FPractices& B)
+	{
+		bool bSame = A.size() == B.size();
+		for (size_t Index = 0; bSame && Index < A.size(); ++Index)
+		{
+			bSame = A[Index].Skill == B[Index].Skill && std::memcmp(&A[Index].Xp, &B[Index].Xp, sizeof(float)) == 0
+				&& A[Index].LevelBefore == B[Index].LevelBefore && A[Index].LevelAfter == B[Index].LevelAfter;
+		}
+		return bSame;
+	};
+	int Weeks = 0;
+	size_t Practiced = 0;
+	for (const FStyle* Style : { &Careful, &Casual, &Careless, &Impatient, &Pushy, &Haggling })
+	{
+		for (std::uint64_t Seed = 1; Seed <= 3; ++Seed)
+		{
+			// Skills switched on for a new player, and switched off for a player whose save holds a master's skills.
+			for (const bool bOn : { true, false })
+			{
+				FRunOptions Straight;
+				Straight.Skills = bOn ? &On.Data : &Off.Data;
+				Straight.StartingSkills = bOn ? SkillSim::FSkills() : MasterOfEverything();
+				FRunOptions Saving = Straight;
+				Saving.bSaveAndReload = true;
+				const FWorld& Where = bOn ? Growing : World();
+				const FWeekResult Plain = PlayWeek(*Style, Seed, Straight, Where);
+				const FWeekResult Reloaded = PlayWeek(*Style, Seed, Saving, Where);
+				for (const std::string& Problem : Reloaded.Problems)
+				{
+					EXPECT_TRUE(false, Problem);
+				}
+				const std::string Name = std::string(Style->Name) + " seed " + std::to_string(Seed) + (bOn ? ", skills on" : ", skills off");
+				std::string Why;
+				EXPECT_TRUE(SameWeek(Plain, Reloaded, Why), Name + ": " + Why);
+				EXPECT_TRUE(SameSkills(Plain.Skills, Reloaded.Skills), Name + ": every skill ends the week the same, bit for bit");
+				EXPECT_TRUE(SamePractice(Plain.Practice, Reloaded.Practice), Name + ": every piece of practice was worth the same");
+				EXPECT_GE(Reloaded.Reloads, 7, Name + ": the save was loaded every morning");
+				if (bOn)
+				{
+					EXPECT_TRUE(!Plain.Practice.empty(), Name + ": the week gave practice");
+					Practiced += Plain.Practice.size();
+				}
+				else
+				{
+					EXPECT_TRUE(SameSkills(Reloaded.Skills, MasterOfEverything()), Name + ": a master's skills are kept as they are");
+				}
+				++Weeks;
+			}
+		}
+	}
+	std::printf("    %d weeks reloaded every morning, %zu pieces of practice, every skill the same as never reloaded\n", Weeks, Practiced);
 }
 
 SIM_TEST("week playthrough: version one stays free of heat all week; a preview of what version 2's heat rows would make of it")
@@ -2431,6 +2525,32 @@ SIM_TEST("week playthrough: ways to fill the quiet opening days, each played 100
 	std::printf("    %d weeks in %.2f s\n", Runs * 3 * static_cast<int>(std::size(OpeningDayVariants)), Seconds);
 }
 
+SIM_TEST("week playthrough: on day one the phone buzzes within the first few real minutes, as the first ten minutes are planned")
+{
+	// docs/first-ten-minutes.md plans Lenny's first text at about 2:40. It teaches the scale and the door that
+	// evening, so a slow one leaves a new player with nothing to do: before FirstTextBeforeHour it took 6:29 in
+	// one run of ten. Measured from waking up, for a player who stays up all day.
+	std::vector<double> Minutes;
+	for (int Run = 1; Run <= Runs; ++Run)
+	{
+		const FWeekResult Week = PlayWeek(Careful, static_cast<std::uint64_t>(Run));
+		const auto First = std::find_if(Week.Events.begin(), Week.Events.end(),
+			[](const EconomySim::FEvent& Event) { return Event.Type == EconomySim::EEventType::OrderTexted; });
+		EXPECT_TRUE(First != Week.Events.end() && EconomySim::DayOf(First->Minute) == 1, "the first text comes on day 1");
+		if (First != Week.Events.end())
+		{
+			Minutes.push_back(World().RealMinutesOf(First->Minute - At(1, Setup().Rules.WakeUpHour)));
+		}
+	}
+	std::sort(Minutes.begin(), Minutes.end());
+	if (!Minutes.empty())
+	{
+		EXPECT_LT(Minutes.back(), 4.0, "real minutes from waking up to the first text, in the slowest of 100 runs");
+		std::printf("    real minutes from waking up to the first text: fastest %.1f, typical %.1f, slowest %.1f\n", Minutes.front(), Median(Minutes),
+			Minutes.back());
+	}
+}
+
 SIM_TEST("week playthrough: a careful player's week with a stash jar of 8 g in the closet, day by day")
 {
 	FVariant Stash;
@@ -2622,6 +2742,85 @@ SIM_TEST("session replay: a call the game forgot to log, or a table changed sinc
 	EXPECT_TRUE(!Grown.Differences.empty() && Grown.Differences[0].find("Grow.") != std::string::npos, "a faster plant is noticed at the plant");
 }
 
+SIM_TEST("session replay: a door opened to a customer who still leaves with nothing isn't counted as nobody answering")
+{
+	FRunOptions Logging;
+	Logging.LogFromDay = 1;
+	const SessionSim::FLog Week = SessionSim::ParseLog(PlayWeek(Careful, 1, Logging).SessionLog);
+	const auto Knock = std::find_if(Week.Lines.begin(), Week.Lines.end(),
+		[](const SessionSim::FLine& Line) { return Line.Is(SessionSim::OutcomeName(EconomySim::EEventType::VisitorArrived)); });
+	EXPECT_TRUE(Knock != Week.Lines.end(), "somebody knocks in the week");
+	if (Knock == Week.Lines.end())
+	{
+		return;
+	}
+	// The week up to that knock, and then nothing but what the player did about the door.
+	std::string UpToTheKnock;
+	for (auto Line = Week.Lines.begin(); Line <= Knock; ++Line)
+	{
+		UpToTheKnock += SessionSim::Format(*Line);
+	}
+	std::int64_t Order = 0;
+	Knock->GetWhole("order", Order);
+	const auto Opened = [&Knock](std::int64_t OrderId)
+	{
+		SessionSim::FLine Line = SessionSim::DoorAnswered(static_cast<int>(OrderId));
+		Line.RealMs = Knock->RealMs;
+		Line.GameMinute = Knock->GameMinute;
+		Line.Player = 1;
+		return SessionSim::Format(Line);
+	};
+	SessionSim::FLine Left = *Knock; // the same order, customer, bag and visit
+	Left.Kind = SessionSim::OutcomeName(EconomySim::EEventType::VisitorLeft);
+	Left.GameMinute += Setup().Rules.DoorWaitMinutes;
+
+	const SessionReplay::FReplay Ignored = Replay(UpToTheKnock + SessionSim::Format(Left));
+	EXPECT_TRUE(Ignored.bPlayed && Ignored.Differences.empty(), "nobody opened: " + JoinFirst(Ignored.Differences, 2));
+	EXPECT_TRUE(Ignored.Facts.GaveUp == 1 && Ignored.Facts.SentAway == 0, "that customer found nobody in");
+
+	const SessionReplay::FReplay Standing = Replay(UpToTheKnock + Opened(Order) + SessionSim::Format(Left));
+	EXPECT_TRUE(Standing.bPlayed && Standing.Differences.empty(), "the door opened: " + JoinFirst(Standing.Differences, 2));
+	EXPECT_TRUE(Standing.Facts.GaveUp == 0 && Standing.Facts.SentAway == 1, "that one saw you and left with nothing");
+
+	// A sitting that starts from a save made with them standing in the open door.
+	const auto FromSave = [&Knock](const EconomySim::FEconomy& Economy)
+	{
+		std::string Saved;
+		std::vector<SessionSim::FLine> Start = { SessionSim::Started(SimulatedBuild, "VersionOne", "Careful") };
+		for (const SaveSim::FChange& Change : SaveSim::EconomyChanges(SaveSim::WriteEconomy(Economy, Setup())))
+		{
+			Start.push_back(SessionSim::State(Change.Id, Change.Section));
+		}
+		for (SessionSim::FLine& Line : Start)
+		{
+			Line.GameMinute = Knock->GameMinute;
+			Saved += SessionSim::Format(Line);
+		}
+		return Saved;
+	};
+	EconomySim::FEconomy AtTheDoor = Replay(UpToTheKnock + Opened(Order)).Economy;
+	const SessionReplay::FReplay Later = Replay(FromSave(AtTheDoor) + SessionSim::Format(Left));
+	EXPECT_TRUE(Later.bPlayed && Later.Differences.empty(), "from the save: " + JoinFirst(Later.Differences, 2) + JoinFirst(Later.Problems, 2));
+	EXPECT_TRUE(Later.Facts.GaveUp == 0 && Later.Facts.SentAway == 1, "the save remembers that they saw you");
+
+	// The same with a haggle going on, saved by a game from before the door was written down. Nobody haggles through a shut door.
+	const auto Haggler = std::find_if(AtTheDoor.Orders.begin(), AtTheDoor.Orders.end(), [Order](const EconomySim::FOrder& Open) { return Open.Id == Order; });
+	EXPECT_TRUE(Haggler != AtTheDoor.Orders.end(), "their order is open");
+	if (Haggler != AtTheDoor.Orders.end())
+	{
+		Haggler->Status = EconomySim::EOrderStatus::Haggling;
+		Haggler->LeaveMinute = Left.GameMinute;
+		Haggler->bDoorAnswered = false;
+		const SessionReplay::FReplay Older = Replay(FromSave(AtTheDoor) + SessionSim::Format(Left));
+		EXPECT_TRUE(Older.bPlayed && Older.Differences.empty(), "from the older save: " + JoinFirst(Older.Differences, 2) + JoinFirst(Older.Problems, 2));
+		EXPECT_TRUE(Older.Facts.GaveUp == 0 && Older.Facts.SentAway == 1, "somebody who was haggling had seen you, whatever the save says");
+	}
+
+	const SessionReplay::FReplay Nobody = Replay(UpToTheKnock + Opened(Order + 100));
+	EXPECT_TRUE(Nobody.Differences.size() == 1 && Nobody.Differences[0].find("Visitor.Answered") != std::string::npos,
+		"a door opened to somebody who never knocked is noticed and named");
+}
+
 SIM_TEST("session replay: a hair's difference in weight, as another compiler may give, isn't called a difference")
 {
 	FRunOptions Logging;
@@ -2667,6 +2866,45 @@ SIM_TEST("session replay: a log from a newer game, a cut-off log and lines nobod
 		Headless = Without(Headless, SessionSim::Kind::State, 0);
 	}
 	EXPECT_TRUE(!Replay(Headless).bPlayed, "a log without its starting state isn't guessed at");
+}
+
+SIM_TEST("session replay: a log whose start is damaged is refused with the reason, not played from the wrong place")
+{
+	FRunOptions Logging;
+	Logging.LogFromDay = 1;
+	const SessionSim::FLog Week = SessionSim::ParseLog(PlayWeek(Careful, 1, Logging).SessionLog);
+
+	// The supplies can't be read, as when a character in them was lost.
+	std::string NoSupplies;
+	int Damaged = 0;
+	for (const SessionSim::FLine& Line : Week.Lines)
+	{
+		SaveSim::FSectionId Id;
+		SaveSim::FSection Section;
+		SessionSim::FLine Written = Line;
+		if (SessionSim::ReadState(Line, Id, Section) && Id.Type == SaveSim::Section::Supplies)
+		{
+			Section.Payload.pop_back();
+			Written = SessionSim::State(Id, Section);
+			Written.GameMinute = Line.GameMinute;
+			++Damaged;
+		}
+		NoSupplies += SessionSim::Format(Written);
+	}
+	const SessionReplay::FReplay Supplies = Replay(NoSupplies);
+	EXPECT_TRUE(Damaged == 1, "the log's start holds the supplies once");
+	EXPECT_TRUE(!Supplies.bPlayed && !Supplies.Problems.empty(), "a log whose supplies can't be read isn't played without them");
+
+	// The log's own clock is years past the jar it starts with: playing up to it would take millions of days.
+	std::string YearsLater;
+	for (SessionSim::FLine Line : Week.Lines)
+	{
+		Line.GameMinute += 10000 * EconomySim::MinutesPerDay;
+		YearsLater += SessionSim::Format(Line);
+	}
+	const SessionReplay::FReplay Later = Replay(YearsLater);
+	EXPECT_TRUE(!Later.bPlayed && Later.Problems.size() == 1 && Later.Problems[0].find("clock") != std::string::npos,
+		"a jar from ten thousand days before the log isn't played: " + JoinFirst(Later.Problems, 2));
 }
 
 SIM_TEST("session replay: a build with a plant but no phone or jar yet replays its plant, and a log that sells without a jar says so")
@@ -2745,6 +2983,113 @@ SIM_TEST("session replay: the facts for the report agree with what the week itse
 			EXPECT_NEAR(RealMinutesOf(Found->second.WaitingMs), RealMinutes(Log.Waiting), 1.0, Who + ": waiting on day " + std::to_string(Day));
 		}
 	}
+}
+
+namespace
+{
+	// Keeps what a watcher is told, for the test below.
+	class FWitness final : public SessionReplay::FWatcher
+	{
+	public:
+		std::map<int, SessionReplay::FDayFacts> Days; // added up from what went by
+		std::vector<std::string> Problems;
+		std::set<SessionReplay::ENeed> Seen;
+		int Lines = 0;
+
+		void Played(const SessionSim::FLine& Line, const SessionReplay::FReplay& SoFar) override
+		{
+			++Lines;
+			Minute = Line.GameMinute;
+			Room = &SoFar;
+		}
+
+		void Passed(std::int64_t StartMs, std::int64_t EndMs, std::int64_t BusyMs, SessionReplay::EWaking Rest, const std::vector<SessionReplay::FNeed>& Needs) override
+		{
+			const std::int64_t Quiet = EndMs - StartMs - BusyMs;
+			if (StartMs < LastMs || BusyMs < 0 || Quiet < 0)
+			{
+				Problems.push_back("time went backwards at " + std::to_string(StartMs));
+			}
+			LastMs = EndMs;
+			if ((Rest == SessionReplay::EWaking::Needed) == Needs.empty())
+			{
+				Problems.push_back("time counts as needed exactly when something is, but not at " + std::to_string(StartMs));
+			}
+			Check(Needs, "from " + std::to_string(StartMs) + " on");
+			SessionReplay::FDayFacts& Day = Days[EconomySim::DayOf(Minute)];
+			Day.AwakeMs += EndMs - StartMs;
+			Day.HandsOnMs += BusyMs;
+			(Rest == SessionReplay::EWaking::Needed ? Day.NeededMs : Rest == SessionReplay::EWaking::Waiting ? Day.WaitingMs : Day.QuietMs) += Quiet;
+		}
+
+	private:
+		EconomySim::FMinute Minute = 0;
+		std::int64_t LastMs = 0;
+		const SessionReplay::FReplay* Room = nullptr;
+
+		// Each need has to be true of the room it was said about.
+		void Check(const std::vector<SessionReplay::FNeed>& Needs, const std::string& When)
+		{
+			const PlantSim::FRules& Rules = ReplayTables().Plants.Rules.at("VersionOne");
+			for (const SessionReplay::FNeed& Need : Needs)
+			{
+				Seen.insert(Need.What);
+				const auto Found = Room->Pots.find(Need.Pot);
+				const bool bPlant = Found != Room->Pots.end() && Found->second.bHasPlant;
+				const PlantSim::FPlant Plant = bPlant ? Found->second.Plant : PlantSim::FPlant();
+				const EconomySim::FOrder* Order = nullptr;
+				for (const EconomySim::FOrder& Open : Room->Economy.Orders)
+				{
+					Order = Open.Id == Need.Order ? &Open : Order;
+				}
+				bool bTrue = false;
+				switch (Need.What)
+				{
+				case SessionReplay::ENeed::EmptyPot: bTrue = Found != Room->Pots.end() && !bPlant; break;
+				case SessionReplay::ENeed::DeadPlant: bTrue = bPlant && Plant.Stage == PlantSim::EStage::Dead; break;
+				case SessionReplay::ENeed::RipePlant: bTrue = bPlant && (Plant.Stage == PlantSim::EStage::Ripe || Plant.Stage == PlantSim::EStage::Overripe); break;
+				case SessionReplay::ENeed::DryPot: bTrue = bPlant && Plant.Water < Rules.WaterComfortMin; break;
+				case SessionReplay::ENeed::LampTooClose: bTrue = bPlant; break;
+				case SessionReplay::ENeed::Door:
+					bTrue = Order != nullptr && (Order->Status == EconomySim::EOrderStatus::AtDoor || Order->Status == EconomySim::EOrderStatus::Haggling);
+					break;
+				case SessionReplay::ENeed::Text: bTrue = Order != nullptr && Order->Status == EconomySim::EOrderStatus::Texted; break;
+				case SessionReplay::ENeed::Bag: bTrue = Order != nullptr && Order->Status == EconomySim::EOrderStatus::Accepted; break;
+				}
+				if (!bTrue)
+				{
+					Problems.push_back("need " + std::to_string(static_cast<int>(Need.What)) + " isn't so " + When);
+				}
+			}
+		}
+	};
+}
+
+SIM_TEST("session replay: somebody watching it is told where every waking second went and what was needed, and changes nothing")
+{
+	std::set<SessionReplay::ENeed> Seen;
+	for (const FStyle* Style : AllStyles)
+	{
+		FRunOptions Logging;
+		Logging.LogFromDay = 1;
+		const SessionSim::FLog Log = SessionSim::ParseLog(PlayWeek(*Style, 2, Logging).SessionLog);
+		const std::string Who = Style->Name;
+		FWitness Witness;
+		const SessionReplay::FReplay Watched = SessionReplay::Play(Log, ReplayTables(), &Witness);
+		const SessionReplay::FReplay Alone = SessionReplay::Play(Log, ReplayTables());
+		EXPECT_TRUE(Watched.Differences.empty() && Watched.LinesPlayed == Alone.LinesPlayed, Who + ": the same replay with somebody watching");
+		EXPECT_TRUE(Watched.Economy.Cash == Alone.Economy.Cash && Watched.Bags.size() == Alone.Bags.size(), Who + ": the same cash and bags");
+		EXPECT_TRUE(Witness.Problems.empty(), Who + ": " + JoinFirst(Witness.Problems, 3));
+		EXPECT_TRUE(Witness.Lines > 100 && Witness.Days.size() >= 7, Who + ": hears the lines of all seven days");
+		for (const auto& [Number, Told] : Witness.Days)
+		{
+			const SessionReplay::FDayFacts& Day = Watched.Facts.Days.at(Number);
+			EXPECT_TRUE(Told.AwakeMs == Day.AwakeMs && Told.HandsOnMs == Day.HandsOnMs && Told.NeededMs == Day.NeededMs
+				&& Told.WaitingMs == Day.WaitingMs && Told.QuietMs == Day.QuietMs, Who + ": the report's own times on day " + std::to_string(Number));
+		}
+		Seen.insert(Witness.Seen.begin(), Witness.Seen.end());
+	}
+	EXPECT_TRUE(Seen.size() >= 4, "between them they leave at least four kinds of thing waiting, and here it is " + std::to_string(Seen.size()));
 }
 
 SIM_TEST("session replay: a plant line in the day summary counts as a nudge for the next morning, and only that one")

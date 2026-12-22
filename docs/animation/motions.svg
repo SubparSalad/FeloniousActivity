@@ -1,0 +1,271 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 2038" width="1180" height="2038" font-family="Noto Sans, Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="1180" height="2038" fill="#14161b"/>
+<text x="32" y="38" fill="#f2f3f5" font-size="21" font-weight="600">Version one's motions</text>
+<text x="32" y="64" fill="#a9b0bc" font-size="14">Time runs to the right. 0 is where it started, 1 is where it's going. An orange line is a moment that has to land on its sound.</text>
+<rect x="26" y="98" width="368" height="202" rx="8" fill="#1d2027"/>
+<text x="38" y="120" fill="#f2f3f5" font-size="14" font-weight="600">Curve_FrontDoor_ToChain</text>
+<text x="38" y="138" fill="#a9b0bc" font-size="12">Week 2 · go · 0.45 s</text>
+<line x1="54" x2="372" y1="262.0" y2="262.0" stroke="#3a404c"/>
+<text x="47" y="266.0" fill="#a9b0bc" font-size="12" text-anchor="end">0</text>
+<line x1="54" x2="372" y1="154.0" y2="154.0" stroke="#3a404c"/>
+<text x="47" y="158.0" fill="#a9b0bc" font-size="12" text-anchor="end">1</text>
+<line x1="131.7" x2="131.7" y1="150" y2="266" stroke="#f59e42" stroke-width="1.5" stroke-dasharray="3 3"/>
+<polyline points="54.0,262.0 65.8,256.7 77.5,246.0 89.3,231.4 101.1,213.5 112.9,192.8 124.7,169.3 131.7,154.0 136.5,157.3 148.2,164.2 160.0,169.5 171.8,173.2 183.5,175.2 195.3,175.5 207.1,174.2 218.9,171.2 230.7,166.6 242.5,160.2 254.2,154.8 266.0,158.1 277.8,160.0 289.5,160.4 301.3,159.4 324.9,154.4 336.7,155.6 348.5,155.3 360.2,154.0 372.0,154.0" fill="none" stroke="#7cc4ff" stroke-width="2" stroke-linejoin="round"/>
+<text x="38" y="290" fill="#a9b0bc" font-size="12">SW_DoorChain_Clank</text>
+<rect x="406" y="98" width="368" height="202" rx="8" fill="#1d2027"/>
+<text x="418" y="120" fill="#f2f3f5" font-size="14" font-weight="600">Curve_FrontDoor_Shut</text>
+<text x="418" y="138" fill="#a9b0bc" font-size="12">Week 2 · go · 0.4 s</text>
+<line x1="434" x2="752" y1="262.0" y2="262.0" stroke="#3a404c"/>
+<text x="427" y="266.0" fill="#a9b0bc" font-size="12" text-anchor="end">0</text>
+<line x1="434" x2="752" y1="154.0" y2="154.0" stroke="#3a404c"/>
+<text x="427" y="158.0" fill="#a9b0bc" font-size="12" text-anchor="end">1</text>
+<line x1="672.5" x2="672.5" y1="150" y2="266" stroke="#f59e42" stroke-width="1.5" stroke-dasharray="3 3"/>
+<polyline points="434.0,262.0 447.3,261.4 460.5,259.9 473.8,257.7 487.0,254.8 500.2,251.2 513.5,247.1 526.8,242.3 540.0,236.9 553.2,231.0 566.5,224.5 579.7,217.5 593.0,209.9 606.3,201.9 619.5,193.3 632.8,184.2 646.0,174.6 659.2,164.6 672.5,154.0 685.8,156.4 699.0,157.2 712.2,156.6 725.5,154.6 738.7,154.0 752.0,154.0" fill="none" stroke="#7cc4ff" stroke-width="2" stroke-linejoin="round"/>
+<text x="418" y="290" fill="#a9b0bc" font-size="12">SW_FrontDoor_Close</text>
+<rect x="786" y="98" width="368" height="202" rx="8" fill="#1d2027"/>
+<text x="798" y="120" fill="#f2f3f5" font-size="14" font-weight="600">Curve_ClosetDoor_Swing</text>
+<text x="798" y="138" fill="#a9b0bc" font-size="12">Week 2 · go · 1.5 s</text>
+<line x1="814" x2="1132" y1="262.0" y2="262.0" stroke="#3a404c"/>
+<text x="807" y="266.0" fill="#a9b0bc" font-size="12" text-anchor="end">0</text>
+<line x1="814" x2="1132" y1="154.0" y2="154.0" stroke="#3a404c"/>
+<text x="807" y="158.0" fill="#a9b0bc" font-size="12" text-anchor="end">1</text>
+<line x1="1081.1" x2="1081.1" y1="150" y2="266" stroke="#f59e42" stroke-width="1.5" stroke-dasharray="3 3"/>
+<polyline points="814.0,262.0 824.6,261.5 838.7,259.4 852.9,255.8 870.5,249.6 888.2,241.8 909.4,230.9 941.2,212.4 980.1,189.5 1001.3,178.1 1018.9,169.7 1036.6,162.7 1050.7,158.4 1064.9,155.4 1075.5,154.2 1081.1,154.0 1089.6,155.6 1096.7,155.9 1103.7,155.4 1110.8,154.0 1121.4,154.5 1132.0,154.0" fill="none" stroke="#7cc4ff" stroke-width="2" stroke-linejoin="round"/>
+<text x="798" y="290" fill="#a9b0bc" font-size="12">SW_ClosetCreak_Long</text>
+<rect x="26" y="312" width="368" height="202" rx="8" fill="#1d2027"/>
+<text x="38" y="334" fill="#f2f3f5" font-size="14" font-weight="600">Curve_ClosetDoor_Creak</text>
+<text x="38" y="352" fill="#a9b0bc" font-size="12">Week 2 · go · 0.6 s</text>
+<line x1="54" x2="372" y1="476.0" y2="476.0" stroke="#3a404c"/>
+<text x="47" y="480.0" fill="#a9b0bc" font-size="12" text-anchor="end">0</text>
+<line x1="54" x2="372" y1="368.0" y2="368.0" stroke="#3a404c"/>
+<text x="47" y="372.0" fill="#a9b0bc" font-size="12" text-anchor="end">1</text>
+<polyline points="54.0,476.0 62.9,475.9 71.6,474.9 80.5,473.1 89.4,470.6 98.1,467.5 107.0,463.7 115.9,459.4 142.4,444.6 151.1,440.7 160.0,438.9 168.9,438.5 177.6,437.0 186.5,433.0 195.4,427.0 213.0,413.3 221.9,406.8 230.6,401.4 239.5,397.7 248.4,396.0 266.0,394.9 274.9,392.8 283.6,389.4 301.4,381.0 310.1,377.3 319.0,374.0 327.9,371.3 336.6,369.4 345.5,368.2 372.0,368.0" fill="none" stroke="#7cc4ff" stroke-width="2" stroke-linejoin="round"/>
+<text x="38" y="504" fill="#a9b0bc" font-size="12">SW_ClosetCreak_Short</text>
+<rect x="406" y="312" width="368" height="202" rx="8" fill="#1d2027"/>
+<text x="418" y="334" fill="#f2f3f5" font-size="14" font-weight="600">Curve_Item_ToHand</text>
+<text x="418" y="352" fill="#a9b0bc" font-size="12">Week 3 · go · 0.2 s</text>
+<line x1="434" x2="752" y1="476.0" y2="476.0" stroke="#3a404c"/>
+<text x="427" y="480.0" fill="#a9b0bc" font-size="12" text-anchor="end">0</text>
+<line x1="434" x2="752" y1="371.1" y2="371.1" stroke="#3a404c"/>
+<text x="427" y="375.1" fill="#a9b0bc" font-size="12" text-anchor="end">1</text>
+<polyline points="434.0,476.0 460.6,445.2 486.9,420.9 513.5,402.1 540.1,388.2 566.4,378.6 593.0,372.4 619.6,369.1 645.9,368.0 672.5,368.3 725.4,370.6 752.0,371.1" fill="none" stroke="#7cc4ff" stroke-width="2" stroke-linejoin="round"/>
+<rect x="786" y="312" width="368" height="202" rx="8" fill="#1d2027"/>
+<text x="798" y="334" fill="#f2f3f5" font-size="14" font-weight="600">Curve_SoilBag_Pour</text>
+<text x="798" y="352" fill="#a9b0bc" font-size="12">Week 5 · return · 2 s</text>
+<line x1="814" x2="1132" y1="476.0" y2="476.0" stroke="#3a404c"/>
+<text x="807" y="480.0" fill="#a9b0bc" font-size="12" text-anchor="end">0</text>
+<line x1="814" x2="1132" y1="382.9" y2="382.9" stroke="#3a404c"/>
+<text x="807" y="386.9" fill="#a9b0bc" font-size="12" text-anchor="end">1</text>
+<line x1="1050.9" x2="1050.9" y1="364" y2="480" stroke="#f59e42" stroke-width="1.5" stroke-dasharray="3 3"/>
+<line x1="1077.9" x2="1077.9" y1="364" y2="480" stroke="#f59e42" stroke-width="1.5" stroke-dasharray="3 3"/>
+<polyline points="814.0,476.0 816.7,474.9 819.3,471.9 822.0,467.3 824.6,461.3 827.2,454.3 829.9,446.5 837.9,421.7 840.5,413.9 843.1,406.9 845.8,400.9 848.5,396.3 851.1,393.3 853.8,392.2 867.0,392.4 882.9,393.7 893.5,392.8 912.1,388.9 925.3,386.4 935.9,385.5 949.1,385.8 967.7,386.9 978.3,386.7 991.6,385.0 1010.1,381.8 1018.0,381.6 1033.9,382.9 1039.3,382.9 1041.9,382.5 1044.5,380.4 1047.2,374.8 1049.8,368.7 1050.9,368.0 1052.5,369.6 1055.2,376.1 1057.8,381.0 1060.5,382.6 1065.7,382.9 1068.4,382.6 1071.1,381.0 1073.7,376.1 1076.3,369.6 1077.9,368.0 1079.0,368.7 1081.6,374.8 1084.3,380.4 1087.0,382.5 1089.6,383.5 1092.2,385.9 1094.9,389.8 1097.5,395.0 1100.2,401.4 1102.9,408.5 1105.5,416.3 1113.4,441.0 1116.1,448.9 1118.8,456.2 1121.4,462.7 1124.0,468.2 1126.7,472.4 1129.3,475.1 1132.0,476.0" fill="none" stroke="#7cc4ff" stroke-width="2" stroke-linejoin="round"/>
+<text x="798" y="504" fill="#a9b0bc" font-size="12">SW_SoilPour</text>
+<rect x="26" y="526" width="368" height="202" rx="8" fill="#1d2027"/>
+<text x="38" y="548" fill="#f2f3f5" font-size="14" font-weight="600">Curve_SoilBag_Slump</text>
+<text x="38" y="566" fill="#a9b0bc" font-size="12">Week 5 · go · 0.8 s</text>
+<line x1="54" x2="372" y1="690.0" y2="690.0" stroke="#3a404c"/>
+<text x="47" y="694.0" fill="#a9b0bc" font-size="12" text-anchor="end">0</text>
+<line x1="54" x2="372" y1="591.4" y2="591.4" stroke="#3a404c"/>
+<text x="47" y="595.4" fill="#a9b0bc" font-size="12" text-anchor="end">1</text>
+<line x1="105.7" x2="105.7" y1="578" y2="694" stroke="#f59e42" stroke-width="1.5" stroke-dasharray="3 3"/>
+<polyline points="54.0,690.0 60.6,688.9 67.2,685.1 73.9,678.0 80.5,667.3 87.1,653.0 93.8,634.6 100.4,612.3 105.7,591.4 113.6,586.5 120.3,583.9 126.9,582.4 133.5,582.0 140.1,582.4 146.7,583.5 179.9,591.0 193.1,592.9 206.4,593.5 226.2,593.1 266.0,591.2 305.7,591.1 365.4,591.5 372.0,591.4" fill="none" stroke="#7cc4ff" stroke-width="2" stroke-linejoin="round"/>
+<text x="38" y="718" fill="#a9b0bc" font-size="12">SW_SoilBagSlump, 0.11 s in</text>
+<rect x="406" y="526" width="368" height="202" rx="8" fill="#1d2027"/>
+<text x="418" y="548" fill="#f2f3f5" font-size="14" font-weight="600">Curve_SeedPacket_Rattle</text>
+<text x="418" y="566" fill="#a9b0bc" font-size="12">Week 5 · go · 0.6 s</text>
+<line x1="434" x2="752" y1="690.0" y2="690.0" stroke="#3a404c"/>
+<text x="427" y="694.0" fill="#a9b0bc" font-size="12" text-anchor="end">0</text>
+<line x1="434" x2="752" y1="590.3" y2="590.3" stroke="#3a404c"/>
+<text x="427" y="594.3" fill="#a9b0bc" font-size="12" text-anchor="end">1</text>
+<line x1="455.2" x2="455.2" y1="578" y2="694" stroke="#f59e42" stroke-width="1.5" stroke-dasharray="3 3"/>
+<line x1="545.3" x2="545.3" y1="578" y2="694" stroke="#f59e42" stroke-width="1.5" stroke-dasharray="3 3"/>
+<line x1="608.9" x2="608.9" y1="578" y2="694" stroke="#f59e42" stroke-width="1.5" stroke-dasharray="3 3"/>
+<polyline points="434.0,690.0 455.2,690.0 460.5,669.7 469.4,636.9 478.1,636.9 487.0,649.5 495.9,652.8 504.6,648.8 513.5,646.5 531.1,648.6 545.3,648.2 548.9,638.3 557.6,609.5 566.5,604.8 575.4,614.7 584.1,619.1 601.9,614.0 608.9,614.2 610.6,611.4 619.5,589.7 628.4,582.0 637.1,588.4 646.0,593.0 654.9,591.7 663.6,589.6 672.5,589.6 681.4,590.4 690.1,590.6 716.6,590.2 752.0,590.3" fill="none" stroke="#7cc4ff" stroke-width="2" stroke-linejoin="round"/>
+<text x="418" y="718" fill="#a9b0bc" font-size="12">SW_SeedPacketRattle</text>
+<rect x="786" y="526" width="368" height="202" rx="8" fill="#1d2027"/>
+<text x="798" y="548" fill="#f2f3f5" font-size="14" font-weight="600">Curve_Seed_Pat</text>
+<text x="798" y="566" fill="#a9b0bc" font-size="12">Week 5 · return · 0.5 s</text>
+<line x1="814" x2="1132" y1="690.0" y2="690.0" stroke="#3a404c"/>
+<text x="807" y="694.0" fill="#a9b0bc" font-size="12" text-anchor="end">0</text>
+<line x1="814" x2="1132" y1="582.0" y2="582.0" stroke="#3a404c"/>
+<text x="807" y="586.0" fill="#a9b0bc" font-size="12" text-anchor="end">1</text>
+<line x1="890.3" x2="890.3" y1="578" y2="694" stroke="#f59e42" stroke-width="1.5" stroke-dasharray="3 3"/>
+<line x1="1004.8" x2="1004.8" y1="578" y2="694" stroke="#f59e42" stroke-width="1.5" stroke-dasharray="3 3"/>
+<polyline points="814.0,690.0 824.6,684.3 835.2,669.7 845.8,649.4 856.4,627.0 867.0,606.1 877.6,590.0 888.2,582.2 890.3,582.0 898.8,586.1 909.4,600.2 920.0,619.1 930.6,637.3 941.2,649.8 951.8,651.5 962.4,645.0 973.0,634.2 983.6,622.4 994.2,612.9 1004.8,609.0 1015.4,610.6 1026.0,615.0 1036.6,621.7 1047.2,630.0 1057.8,639.4 1079.0,659.6 1089.6,669.0 1100.2,677.3 1110.8,684.0 1121.4,688.4 1132.0,690.0" fill="none" stroke="#7cc4ff" stroke-width="2" stroke-linejoin="round"/>
+<text x="798" y="718" fill="#a9b0bc" font-size="12">SW_SeedPat_01, 0.1 s in</text>
+<rect x="26" y="740" width="368" height="202" rx="8" fill="#1d2027"/>
+<text x="38" y="762" fill="#f2f3f5" font-size="14" font-weight="600">Curve_Sprout_PushUp</text>
+<text x="38" y="780" fill="#a9b0bc" font-size="12">Week 6 · go · 0.7 s</text>
+<line x1="54" x2="372" y1="904.0" y2="904.0" stroke="#3a404c"/>
+<text x="47" y="908.0" fill="#a9b0bc" font-size="12" text-anchor="end">0</text>
+<line x1="54" x2="372" y1="802.1" y2="802.1" stroke="#3a404c"/>
+<text x="47" y="806.1" fill="#a9b0bc" font-size="12" text-anchor="end">1</text>
+<line x1="72.2" x2="72.2" y1="792" y2="908" stroke="#f59e42" stroke-width="1.5" stroke-dasharray="3 3"/>
+<polyline points="54.0,904.0 61.6,897.8 69.1,888.9 72.2,887.7 76.7,886.6 84.3,883.8 91.8,877.8 99.4,864.7 107.0,860.8 114.6,858.0 122.1,856.1 129.7,850.6 137.3,840.3 144.9,834.7 152.4,833.9 167.6,830.9 175.2,830.6 182.7,829.7 190.3,828.1 197.9,825.8 213.0,819.7 243.3,805.6 250.8,802.5 258.4,799.9 266.0,797.8 273.6,796.5 281.1,796.0 303.9,797.0 349.3,801.2 372.0,802.1" fill="none" stroke="#7cc4ff" stroke-width="2" stroke-linejoin="round"/>
+<text x="38" y="932" fill="#a9b0bc" font-size="12">SW_SproutCrack</text>
+<rect x="406" y="740" width="368" height="202" rx="8" fill="#1d2027"/>
+<text x="418" y="762" fill="#f2f3f5" font-size="14" font-weight="600">Curve_WateringCan_Tilt</text>
+<text x="418" y="780" fill="#a9b0bc" font-size="12">Week 8 · go · 0.2 s</text>
+<line x1="434" x2="752" y1="904.0" y2="904.0" stroke="#3a404c"/>
+<text x="427" y="908.0" fill="#a9b0bc" font-size="12" text-anchor="end">0</text>
+<line x1="434" x2="752" y1="796.0" y2="796.0" stroke="#3a404c"/>
+<text x="427" y="800.0" fill="#a9b0bc" font-size="12" text-anchor="end">1</text>
+<polyline points="434.0,904.0 460.6,901.9 486.9,896.0 513.5,887.1 540.1,876.0 566.4,863.4 619.6,836.6 645.9,824.0 672.5,812.9 699.1,804.0 725.4,798.1 752.0,796.0" fill="none" stroke="#7cc4ff" stroke-width="2" stroke-linejoin="round"/>
+<text x="418" y="932" fill="#a9b0bc" font-size="12">SW_PourWater_Start, 0.16 s in</text>
+<rect x="786" y="740" width="368" height="202" rx="8" fill="#1d2027"/>
+<text x="798" y="762" fill="#f2f3f5" font-size="14" font-weight="600">Curve_Drip_Fall</text>
+<text x="798" y="780" fill="#a9b0bc" font-size="12">Week 8 · go · 0.449 s</text>
+<line x1="814" x2="1132" y1="904.0" y2="904.0" stroke="#3a404c"/>
+<text x="807" y="908.0" fill="#a9b0bc" font-size="12" text-anchor="end">0</text>
+<line x1="814" x2="1132" y1="796.0" y2="796.0" stroke="#3a404c"/>
+<text x="807" y="800.0" fill="#a9b0bc" font-size="12" text-anchor="end">1</text>
+<line x1="1132.0" x2="1132.0" y1="792" y2="908" stroke="#f59e42" stroke-width="1.5" stroke-dasharray="3 3"/>
+<polyline points="814.0,904.0 837.6,903.4 861.2,901.6 884.8,898.7 908.3,894.5 932.0,889.1 955.6,882.6 979.1,874.9 1002.8,865.9 1026.3,855.8 1049.9,844.6 1073.5,832.1 1097.1,818.4 1120.7,803.5 1132.0,796.0" fill="none" stroke="#7cc4ff" stroke-width="2" stroke-linejoin="round"/>
+<text x="798" y="932" fill="#a9b0bc" font-size="12">SW_CanDrip, 0.44 s in</text>
+<rect x="26" y="954" width="368" height="202" rx="8" fill="#1d2027"/>
+<text x="38" y="976" fill="#f2f3f5" font-size="14" font-weight="600">Curve_Lamp_Notch</text>
+<text x="38" y="994" fill="#a9b0bc" font-size="12">Week 9 · go · 0.5 s</text>
+<line x1="54" x2="372" y1="1118.0" y2="1118.0" stroke="#3a404c"/>
+<text x="47" y="1122.0" fill="#a9b0bc" font-size="12" text-anchor="end">0</text>
+<line x1="54" x2="372" y1="1017.5" y2="1017.5" stroke="#3a404c"/>
+<text x="47" y="1021.5" fill="#a9b0bc" font-size="12" text-anchor="end">1</text>
+<line x1="104.9" x2="104.9" y1="1006" y2="1122" stroke="#f59e42" stroke-width="1.5" stroke-dasharray="3 3"/>
+<polyline points="54.0,1118.0 64.6,1106.7 75.2,1080.3 85.8,1049.3 96.4,1024.9 104.9,1017.5 107.0,1016.1 117.6,1011.1 128.2,1010.0 138.8,1011.9 160.0,1018.0 170.6,1019.8 181.2,1020.1 191.8,1019.5 213.0,1017.3 223.6,1016.7 244.8,1016.8 276.6,1017.8 361.4,1017.4 372.0,1017.5" fill="none" stroke="#7cc4ff" stroke-width="2" stroke-linejoin="round"/>
+<text x="38" y="1146" fill="#a9b0bc" font-size="12">SW_LampChain_Notch_01</text>
+<rect x="406" y="954" width="368" height="202" rx="8" fill="#1d2027"/>
+<text x="418" y="976" fill="#f2f3f5" font-size="14" font-weight="600">Curve_Lamp_Sway</text>
+<text x="418" y="994" fill="#a9b0bc" font-size="12">Week 9 · return · 5.4 s</text>
+<line x1="434" x2="752" y1="1084.3" y2="1084.3" stroke="#3a404c"/>
+<text x="427" y="1088.3" fill="#a9b0bc" font-size="12" text-anchor="end">0</text>
+<line x1="434" x2="752" y1="1010.0" y2="1010.0" stroke="#3a404c"/>
+<text x="427" y="1014.0" fill="#a9b0bc" font-size="12" text-anchor="end">1</text>
+<polyline points="434.0,1084.3 436.0,1073.8 437.9,1064.0 439.9,1054.9 441.8,1046.7 443.8,1039.4 445.8,1033.1 447.7,1027.9 449.7,1023.6 451.7,1020.4 453.6,1018.3 455.6,1017.2 457.6,1017.1 459.5,1017.9 461.5,1019.5 463.4,1022.0 465.4,1025.3 467.4,1029.2 470.3,1036.0 473.3,1043.9 478.2,1058.2 485.0,1078.8 489.0,1089.6 491.9,1096.8 494.8,1103.1 497.8,1108.4 500.7,1112.6 503.7,1115.6 506.6,1117.3 509.6,1118.0 512.5,1117.6 515.5,1116.2 518.4,1113.9 522.3,1109.7 527.2,1103.2 539.0,1085.7 543.9,1079.2 547.8,1074.9 551.8,1071.5 555.7,1069.1 559.6,1067.8 563.6,1067.5 567.5,1068.1 572.4,1070.0 578.3,1073.5 594.0,1085.0 599.9,1088.5 605.8,1091.1 611.7,1092.5 617.5,1092.7 623.4,1091.9 631.3,1089.7 649.9,1083.0 657.8,1081.2 665.6,1080.6 674.5,1081.0 698.0,1084.2 710.8,1084.9 752.0,1084.3" fill="none" stroke="#7cc4ff" stroke-width="2" stroke-linejoin="round"/>
+<rect x="786" y="954" width="368" height="202" rx="8" fill="#1d2027"/>
+<text x="798" y="976" fill="#f2f3f5" font-size="14" font-weight="600">Curve_Scissors_Snip</text>
+<text x="798" y="994" fill="#a9b0bc" font-size="12">Week 10 · return · 0.24 s</text>
+<line x1="814" x2="1132" y1="1118.0" y2="1118.0" stroke="#3a404c"/>
+<text x="807" y="1122.0" fill="#a9b0bc" font-size="12" text-anchor="end">0</text>
+<line x1="814" x2="1132" y1="1010.0" y2="1010.0" stroke="#3a404c"/>
+<text x="807" y="1014.0" fill="#a9b0bc" font-size="12" text-anchor="end">1</text>
+<line x1="896.1" x2="896.1" y1="1006" y2="1122" stroke="#f59e42" stroke-width="1.5" stroke-dasharray="3 3"/>
+<polyline points="814.0,1118.0 836.1,1098.7 858.1,1058.0 880.2,1020.6 896.1,1010.0 946.5,1010.0 968.6,1014.2 990.6,1025.4 1012.8,1041.5 1034.9,1060.2 1056.9,1079.2 1079.0,1096.6 1101.1,1110.0 1123.1,1117.3 1132.0,1118.0" fill="none" stroke="#7cc4ff" stroke-width="2" stroke-linejoin="round"/>
+<text x="798" y="1146" fill="#a9b0bc" font-size="12">SW_Snip_01</text>
+<rect x="26" y="1168" width="368" height="202" rx="8" fill="#1d2027"/>
+<text x="38" y="1190" fill="#f2f3f5" font-size="14" font-weight="600">Curve_Bud_Drop</text>
+<text x="38" y="1208" fill="#a9b0bc" font-size="12">Week 11 · go · 0.26 s</text>
+<line x1="54" x2="372" y1="1332.0" y2="1332.0" stroke="#3a404c"/>
+<text x="47" y="1336.0" fill="#a9b0bc" font-size="12" text-anchor="end">0</text>
+<line x1="54" x2="372" y1="1224.0" y2="1224.0" stroke="#3a404c"/>
+<text x="47" y="1228.0" fill="#a9b0bc" font-size="12" text-anchor="end">1</text>
+<line x1="210.2" x2="210.2" y1="1220" y2="1336" stroke="#f59e42" stroke-width="1.5" stroke-dasharray="3 3"/>
+<polyline points="54.0,1332.0 74.4,1330.2 94.7,1324.7 115.2,1315.4 135.6,1302.5 155.9,1286.1 176.3,1265.8 196.7,1241.8 210.2,1224.0 217.0,1226.8 237.5,1232.6 257.9,1234.8 278.2,1233.3 298.6,1228.1 319.0,1225.5 339.3,1225.9 359.8,1224.0 372.0,1224.0" fill="none" stroke="#7cc4ff" stroke-width="2" stroke-linejoin="round"/>
+<text x="38" y="1360" fill="#a9b0bc" font-size="12">SW_Scale_Tap_01, 0.13 s in</text>
+<rect x="406" y="1168" width="368" height="202" rx="8" fill="#1d2027"/>
+<text x="418" y="1190" fill="#f2f3f5" font-size="14" font-weight="600">Curve_Scale_Settle</text>
+<text x="418" y="1208" fill="#a9b0bc" font-size="12">Week 11 · go · 0.75 s</text>
+<line x1="434" x2="752" y1="1332.0" y2="1332.0" stroke="#3a404c"/>
+<text x="427" y="1336.0" fill="#a9b0bc" font-size="12" text-anchor="end">0</text>
+<line x1="434" x2="752" y1="1249.0" y2="1249.0" stroke="#3a404c"/>
+<text x="427" y="1253.0" fill="#a9b0bc" font-size="12" text-anchor="end">1</text>
+<polyline points="434.0,1332.0 441.1,1320.5 448.1,1305.9 462.3,1273.6 469.3,1258.9 476.4,1246.3 483.5,1236.4 490.5,1229.5 497.6,1225.4 504.7,1224.0 511.7,1224.8 518.8,1227.3 525.9,1230.9 547.1,1244.1 554.1,1247.9 561.2,1251.1 568.3,1253.4 575.3,1255.0 582.4,1255.8 589.5,1255.9 596.5,1255.4 610.7,1253.4 631.9,1249.8 646.0,1248.1 660.1,1247.2 681.3,1247.3 730.8,1249.3 737.9,1249.4 744.9,1249.0 752.0,1249.0" fill="none" stroke="#7cc4ff" stroke-width="2" stroke-linejoin="round"/>
+<rect x="786" y="1168" width="368" height="202" rx="8" fill="#1d2027"/>
+<text x="798" y="1190" fill="#f2f3f5" font-size="14" font-weight="600">Curve_Phone_Buzz</text>
+<text x="798" y="1208" fill="#a9b0bc" font-size="12">Week 14 · return · 1.2 s</text>
+<line x1="814" x2="1132" y1="1278.1" y2="1278.1" stroke="#3a404c"/>
+<text x="807" y="1282.1" fill="#a9b0bc" font-size="12" text-anchor="end">0</text>
+<line x1="814" x2="1132" y1="1224.0" y2="1224.0" stroke="#3a404c"/>
+<text x="807" y="1228.0" fill="#a9b0bc" font-size="12" text-anchor="end">1</text>
+<line x1="824.6" x2="824.6" y1="1220" y2="1336" stroke="#f59e42" stroke-width="1.5" stroke-dasharray="3 3"/>
+<line x1="996.9" x2="996.9" y1="1220" y2="1336" stroke="#f59e42" stroke-width="1.5" stroke-dasharray="3 3"/>
+<polyline points="814.0,1278.1 818.4,1278.1 822.8,1265.4 824.6,1255.1 827.2,1251.0 831.7,1298.0 836.1,1332.0 840.5,1291.4 844.9,1234.0 849.3,1239.3 853.8,1295.6 858.2,1323.0 862.6,1288.7 867.0,1243.9 871.4,1248.2 875.8,1291.9 880.2,1315.9 884.7,1287.6 889.1,1244.1 893.5,1245.3 897.9,1294.7 902.3,1325.6 906.8,1290.5 911.2,1234.0 915.6,1236.8 920.0,1297.9 924.4,1331.7 928.8,1290.7 933.2,1245.8 937.7,1257.8 942.1,1283.7 946.5,1283.5 950.9,1278.1 990.7,1278.1 995.1,1279.0 996.9,1275.2 999.5,1258.1 1003.9,1244.2 1008.3,1297.8 1012.8,1331.1 1017.2,1290.8 1021.6,1236.3 1026.0,1241.9 1030.4,1294.5 1034.8,1319.9 1039.2,1288.0 1043.7,1245.5 1048.1,1248.8 1052.5,1292.1 1056.9,1317.1 1061.3,1288.3 1065.8,1241.6 1070.2,1242.9 1074.6,1295.7 1079.0,1328.7 1083.4,1291.0 1087.8,1232.8 1092.2,1236.4 1096.7,1297.9 1101.1,1330.2 1105.5,1289.0 1109.9,1251.1 1114.3,1262.0 1118.8,1282.0 1123.2,1279.7 1127.6,1278.1 1132.0,1278.1" fill="none" stroke="#7cc4ff" stroke-width="2" stroke-linejoin="round"/>
+<text x="798" y="1360" fill="#a9b0bc" font-size="12">SW_PhoneBuzz_01</text>
+<rect x="26" y="1382" width="368" height="202" rx="8" fill="#1d2027"/>
+<text x="38" y="1404" fill="#f2f3f5" font-size="14" font-weight="600">Curve_FrontDoor_Knock_Lenny</text>
+<text x="38" y="1422" fill="#a9b0bc" font-size="12">Week 15 · return · 1.15 s</text>
+<line x1="54" x2="372" y1="1546.0" y2="1546.0" stroke="#3a404c"/>
+<text x="47" y="1550.0" fill="#a9b0bc" font-size="12" text-anchor="end">0</text>
+<line x1="54" x2="372" y1="1438.0" y2="1438.0" stroke="#3a404c"/>
+<text x="47" y="1442.0" fill="#a9b0bc" font-size="12" text-anchor="end">1</text>
+<line x1="59.5" x2="59.5" y1="1434" y2="1550" stroke="#f59e42" stroke-width="1.5" stroke-dasharray="3 3"/>
+<line x1="106.5" x2="106.5" y1="1434" y2="1550" stroke="#f59e42" stroke-width="1.5" stroke-dasharray="3 3"/>
+<line x1="225.4" x2="225.4" y1="1434" y2="1550" stroke="#f59e42" stroke-width="1.5" stroke-dasharray="3 3"/>
+<polyline points="54.0,1546.0 59.5,1454.2 63.2,1506.1 67.8,1525.1 72.4,1517.5 77.0,1539.8 81.7,1536.9 86.3,1538.5 90.9,1545.9 95.5,1542.8 100.1,1544.2 104.7,1488.5 106.5,1459.6 109.3,1494.1 113.9,1534.0 118.5,1517.1 123.1,1535.7 127.7,1538.9 132.3,1537.7 137.0,1544.6 141.6,1543.1 146.2,1543.9 150.8,1545.9 155.4,1545.0 164.6,1545.8 219.9,1546.0 225.4,1438.0 229.1,1491.1 233.7,1511.1 238.4,1488.3 242.9,1530.6 247.6,1518.9 252.2,1518.6 256.8,1545.4 261.4,1528.7 266.0,1534.5 270.6,1542.5 275.2,1536.3 279.8,1542.0 284.4,1542.4 289.0,1541.1 293.7,1545.1 298.3,1543.4 302.9,1543.7 307.5,1545.8 312.1,1544.4 321.3,1545.6 325.9,1545.1 330.5,1545.7 339.7,1545.6 344.3,1546.0 372.0,1546.0" fill="none" stroke="#7cc4ff" stroke-width="2" stroke-linejoin="round"/>
+<text x="38" y="1574" fill="#a9b0bc" font-size="12">SW_Knock_Lenny_01</text>
+<rect x="406" y="1382" width="368" height="202" rx="8" fill="#1d2027"/>
+<text x="418" y="1404" fill="#f2f3f5" font-size="14" font-weight="600">Curve_FrontDoor_Knock_Kai</text>
+<text x="418" y="1422" fill="#a9b0bc" font-size="12">Week 15 · return · 0.835 s</text>
+<line x1="434" x2="752" y1="1546.0" y2="1546.0" stroke="#3a404c"/>
+<text x="427" y="1550.0" fill="#a9b0bc" font-size="12" text-anchor="end">0</text>
+<line x1="434" x2="752" y1="1438.0" y2="1438.0" stroke="#3a404c"/>
+<text x="427" y="1442.0" fill="#a9b0bc" font-size="12" text-anchor="end">1</text>
+<line x1="441.6" x2="441.6" y1="1434" y2="1550" stroke="#f59e42" stroke-width="1.5" stroke-dasharray="3 3"/>
+<line x1="496.8" x2="496.8" y1="1434" y2="1550" stroke="#f59e42" stroke-width="1.5" stroke-dasharray="3 3"/>
+<line x1="550.2" x2="550.2" y1="1434" y2="1550" stroke="#f59e42" stroke-width="1.5" stroke-dasharray="3 3"/>
+<polyline points="434.0,1546.0 441.6,1468.2 446.7,1512.2 453.0,1528.3 459.4,1521.9 465.7,1540.7 472.1,1538.3 478.4,1539.6 484.8,1545.9 491.1,1525.5 496.8,1463.9 497.5,1467.9 503.8,1530.4 510.2,1520.3 516.5,1525.5 522.8,1545.8 529.2,1537.0 535.6,1541.3 541.9,1544.7 548.3,1479.6 550.2,1457.4 554.6,1493.7 560.9,1523.2 567.3,1497.4 573.7,1529.2 580.0,1525.9 586.3,1522.0 592.7,1543.3 599.0,1532.4 605.4,1535.4 611.7,1544.2 618.1,1538.0 624.4,1542.0 630.8,1543.5 637.1,1541.8 643.5,1544.9 649.8,1544.0 656.1,1544.0 662.5,1545.9 668.9,1544.7 681.5,1545.8 687.9,1545.3 700.6,1545.7 752.0,1546.0" fill="none" stroke="#7cc4ff" stroke-width="2" stroke-linejoin="round"/>
+<text x="418" y="1574" fill="#a9b0bc" font-size="12">SW_Knock_Kai_01</text>
+<rect x="786" y="1382" width="368" height="202" rx="8" fill="#1d2027"/>
+<text x="798" y="1404" fill="#f2f3f5" font-size="14" font-weight="600">Curve_FrontDoor_Knock_Nadia</text>
+<text x="798" y="1422" fill="#a9b0bc" font-size="12">Week 15 · return · 1.07 s</text>
+<line x1="814" x2="1132" y1="1546.0" y2="1546.0" stroke="#3a404c"/>
+<text x="807" y="1550.0" fill="#a9b0bc" font-size="12" text-anchor="end">0</text>
+<line x1="814" x2="1132" y1="1438.0" y2="1438.0" stroke="#3a404c"/>
+<text x="807" y="1442.0" fill="#a9b0bc" font-size="12" text-anchor="end">1</text>
+<line x1="819.9" x2="819.9" y1="1434" y2="1550" stroke="#f59e42" stroke-width="1.5" stroke-dasharray="3 3"/>
+<line x1="897.2" x2="897.2" y1="1434" y2="1550" stroke="#f59e42" stroke-width="1.5" stroke-dasharray="3 3"/>
+<line x1="974.5" x2="974.5" y1="1434" y2="1550" stroke="#f59e42" stroke-width="1.5" stroke-dasharray="3 3"/>
+<polyline points="814.0,1546.0 819.9,1472.6 823.9,1514.1 828.9,1529.3 833.8,1523.2 838.8,1541.0 843.7,1538.8 848.7,1540.0 853.6,1545.9 858.6,1543.4 868.5,1545.6 873.4,1545.2 878.4,1545.7 888.3,1545.8 893.3,1521.4 897.2,1472.6 898.2,1480.1 903.2,1537.7 908.1,1521.9 913.1,1529.4 918.0,1544.4 923.0,1537.9 927.9,1542.4 932.9,1544.4 937.8,1543.6 942.8,1545.4 952.7,1545.4 957.6,1546.0 967.6,1545.8 972.5,1497.2 974.5,1472.6 977.5,1496.5 982.4,1532.1 987.4,1505.2 992.3,1528.3 997.3,1531.3 1002.2,1525.1 1007.2,1541.8 1012.1,1535.4 1017.1,1536.4 1022.0,1545.4 1027.0,1539.5 1036.9,1544.4 1041.9,1542.4 1046.8,1544.7 1056.7,1544.2 1061.7,1545.8 1066.6,1545.0 1071.6,1545.2 1076.5,1545.9 1081.5,1545.4 1091.4,1545.8 1132.0,1546.0" fill="none" stroke="#7cc4ff" stroke-width="2" stroke-linejoin="round"/>
+<text x="798" y="1574" fill="#a9b0bc" font-size="12">SW_Knock_Nadia_01</text>
+<rect x="26" y="1596" width="368" height="202" rx="8" fill="#1d2027"/>
+<text x="38" y="1618" fill="#f2f3f5" font-size="14" font-weight="600">Curve_FrontDoor_Knock_Generic</text>
+<text x="38" y="1636" fill="#a9b0bc" font-size="12">Week 15 · return · 0.95 s</text>
+<line x1="54" x2="372" y1="1760.0" y2="1760.0" stroke="#3a404c"/>
+<text x="47" y="1764.0" fill="#a9b0bc" font-size="12" text-anchor="end">0</text>
+<line x1="54" x2="372" y1="1652.0" y2="1652.0" stroke="#3a404c"/>
+<text x="47" y="1656.0" fill="#a9b0bc" font-size="12" text-anchor="end">1</text>
+<line x1="60.7" x2="60.7" y1="1648" y2="1764" stroke="#f59e42" stroke-width="1.5" stroke-dasharray="3 3"/>
+<line x1="127.6" x2="127.6" y1="1648" y2="1764" stroke="#f59e42" stroke-width="1.5" stroke-dasharray="3 3"/>
+<line x1="194.6" x2="194.6" y1="1648" y2="1764" stroke="#f59e42" stroke-width="1.5" stroke-dasharray="3 3"/>
+<polyline points="54.0,1760.0 60.7,1679.0 65.1,1724.8 70.7,1741.6 76.3,1734.9 81.9,1754.5 87.5,1752.0 93.1,1753.3 98.6,1759.9 104.2,1757.2 115.4,1759.6 120.9,1759.1 127.6,1679.0 132.1,1724.8 137.7,1741.6 143.3,1734.9 148.8,1754.5 154.4,1752.0 160.0,1753.3 165.6,1759.9 171.2,1757.2 182.3,1759.6 187.9,1759.1 194.6,1673.6 199.0,1716.1 204.6,1732.1 210.2,1713.8 215.8,1747.7 221.4,1738.3 227.0,1738.1 232.5,1759.6 238.1,1746.2 243.7,1750.8 249.3,1757.2 254.8,1752.2 260.4,1756.8 266.0,1757.1 271.6,1756.0 277.2,1759.3 282.7,1757.9 288.3,1758.2 293.9,1759.9 299.5,1758.7 310.6,1759.7 316.2,1759.3 321.8,1759.8 332.9,1759.7 338.5,1760.0 372.0,1760.0" fill="none" stroke="#7cc4ff" stroke-width="2" stroke-linejoin="round"/>
+<text x="38" y="1788" fill="#a9b0bc" font-size="12">SW_Knock_Generic_01</text>
+<rect x="406" y="1596" width="368" height="202" rx="8" fill="#1d2027"/>
+<text x="418" y="1618" fill="#f2f3f5" font-size="14" font-weight="600">Curve_HandOver_Reach</text>
+<text x="418" y="1636" fill="#a9b0bc" font-size="12">Week 15 · go · 0.45 s</text>
+<line x1="434" x2="752" y1="1760.0" y2="1760.0" stroke="#3a404c"/>
+<text x="427" y="1764.0" fill="#a9b0bc" font-size="12" text-anchor="end">0</text>
+<line x1="434" x2="752" y1="1652.0" y2="1652.0" stroke="#3a404c"/>
+<text x="427" y="1656.0" fill="#a9b0bc" font-size="12" text-anchor="end">1</text>
+<polyline points="434.0,1760.0 457.5,1759.6 469.3,1758.8 481.1,1757.2 492.9,1754.9 504.7,1751.7 516.5,1747.7 528.2,1742.9 540.0,1737.3 551.8,1731.1 575.3,1717.2 622.5,1687.7 634.2,1680.9 646.0,1674.7 657.8,1669.1 669.5,1664.3 681.3,1660.3 693.1,1657.1 704.9,1654.8 716.7,1653.2 728.5,1652.4 752.0,1652.0" fill="none" stroke="#7cc4ff" stroke-width="2" stroke-linejoin="round"/>
+<text x="418" y="1788" fill="#a9b0bc" font-size="12">SW_CashTake_01, 0.3 s in</text>
+<rect x="786" y="1596" width="368" height="202" rx="8" fill="#1d2027"/>
+<text x="798" y="1618" fill="#f2f3f5" font-size="14" font-weight="600">Curve_Visitor_Step</text>
+<text x="798" y="1636" fill="#a9b0bc" font-size="12">Week 15 · loop · 0.5 s</text>
+<line x1="814" x2="1132" y1="1760.0" y2="1760.0" stroke="#3a404c"/>
+<text x="807" y="1764.0" fill="#a9b0bc" font-size="12" text-anchor="end">0</text>
+<line x1="814" x2="1132" y1="1652.0" y2="1652.0" stroke="#3a404c"/>
+<text x="807" y="1656.0" fill="#a9b0bc" font-size="12" text-anchor="end">1</text>
+<polyline points="814.0,1760.0 824.6,1758.8 835.2,1755.3 845.8,1749.7 856.4,1742.1 867.0,1733.0 877.6,1722.7 909.4,1689.3 920.0,1679.0 930.6,1669.9 941.2,1662.3 951.8,1656.7 962.4,1653.2 973.0,1652.0 983.6,1653.2 994.2,1656.7 1004.8,1662.3 1015.4,1669.9 1026.0,1679.0 1036.6,1689.3 1068.4,1722.7 1079.0,1733.0 1089.6,1742.1 1100.2,1749.7 1110.8,1755.3 1121.4,1758.8 1132.0,1760.0" fill="none" stroke="#7cc4ff" stroke-width="2" stroke-linejoin="round"/>
+<rect x="26" y="1810" width="368" height="202" rx="8" fill="#1d2027"/>
+<text x="38" y="1832" fill="#f2f3f5" font-size="14" font-weight="600">Curve_Visitor_Idle</text>
+<text x="38" y="1850" fill="#a9b0bc" font-size="12">Week 15 · loop · 8 s</text>
+<line x1="54" x2="372" y1="1924.0" y2="1924.0" stroke="#3a404c"/>
+<text x="47" y="1928.0" fill="#a9b0bc" font-size="12" text-anchor="end">0</text>
+<line x1="54" x2="372" y1="1866.0" y2="1866.0" stroke="#3a404c"/>
+<text x="47" y="1870.0" fill="#a9b0bc" font-size="12" text-anchor="end">1</text>
+<polyline points="54.0,1924.0 69.2,1910.8 83.8,1897.1 94.4,1887.2 101.0,1881.7 106.3,1878.2 111.0,1875.9 114.9,1874.6 118.9,1874.0 122.9,1874.2 126.9,1875.3 130.8,1877.1 134.8,1879.7 139.5,1883.7 144.1,1888.4 150.1,1895.4 163.3,1912.0 168.6,1918.0 173.2,1922.6 177.9,1926.3 181.9,1928.6 185.8,1930.2 189.8,1931.0 193.8,1931.1 198.4,1930.4 203.7,1928.6 211.7,1924.7 221.0,1920.1 226.2,1918.1 230.9,1917.1 234.9,1916.9 238.8,1917.5 242.8,1918.8 246.8,1921.0 250.8,1923.8 255.4,1928.0 260.7,1933.7 268.0,1942.6 277.9,1955.1 283.2,1961.1 287.9,1965.6 292.5,1969.3 296.5,1971.7 300.5,1973.2 304.4,1974.0 308.4,1974.0 312.4,1973.2 317.0,1971.3 321.6,1968.7 327.0,1964.8 334.2,1958.5 356.1,1937.9 370.7,1925.2 372.0,1924.0" fill="none" stroke="#7cc4ff" stroke-width="2" stroke-linejoin="round"/>
+<rect x="406" y="1810" width="368" height="202" rx="8" fill="#1d2027"/>
+<text x="418" y="1832" fill="#f2f3f5" font-size="14" font-weight="600">Curve_Visitor_Nod</text>
+<text x="418" y="1850" fill="#a9b0bc" font-size="12">Week 15 · return · 0.7 s</text>
+<line x1="434" x2="752" y1="1962.6" y2="1962.6" stroke="#3a404c"/>
+<text x="427" y="1966.6" fill="#a9b0bc" font-size="12" text-anchor="end">0</text>
+<line x1="434" x2="752" y1="1866.0" y2="1866.0" stroke="#3a404c"/>
+<text x="427" y="1870.0" fill="#a9b0bc" font-size="12" text-anchor="end">1</text>
+<polyline points="434.0,1962.6 441.6,1963.6 449.1,1966.2 464.3,1972.3 471.8,1974.0 479.4,1973.0 487.0,1966.1 494.6,1954.7 502.1,1940.0 517.3,1906.7 524.9,1891.1 532.4,1878.1 540.0,1869.3 547.6,1866.0 555.2,1868.2 562.7,1874.2 570.3,1883.1 577.9,1894.0 593.0,1917.8 600.6,1928.9 608.1,1938.3 615.7,1945.0 623.3,1948.0 630.8,1947.4 638.4,1945.0 653.6,1938.0 661.1,1935.1 668.7,1933.7 676.3,1934.1 683.9,1935.8 691.4,1938.5 699.0,1941.8 721.7,1953.6 729.3,1957.1 736.9,1960.0 744.4,1961.9 752.0,1962.6" fill="none" stroke="#7cc4ff" stroke-width="2" stroke-linejoin="round"/>
+<rect x="786" y="1810" width="368" height="202" rx="8" fill="#1d2027"/>
+<text x="798" y="1832" fill="#f2f3f5" font-size="14" font-weight="600">Curve_Visitor_HeadShake</text>
+<text x="798" y="1850" fill="#a9b0bc" font-size="12">Week 15 · return · 0.95 s</text>
+<line x1="814" x2="1132" y1="1923.0" y2="1923.0" stroke="#3a404c"/>
+<text x="807" y="1927.0" fill="#a9b0bc" font-size="12" text-anchor="end">0</text>
+<line x1="814" x2="1132" y1="1866.0" y2="1866.0" stroke="#3a404c"/>
+<text x="807" y="1870.0" fill="#a9b0bc" font-size="12" text-anchor="end">1</text>
+<polyline points="814.0,1923.0 819.6,1921.6 825.1,1917.8 830.7,1912.2 836.3,1905.3 847.5,1889.7 853.1,1882.2 858.6,1875.5 864.2,1870.2 869.8,1866.9 875.4,1866.1 880.9,1867.8 886.5,1871.9 892.1,1877.8 897.7,1885.3 903.3,1894.1 908.8,1903.7 925.6,1934.5 931.2,1944.3 936.7,1953.3 942.3,1961.0 947.9,1967.3 953.5,1971.8 959.0,1974.0 964.6,1973.8 970.2,1971.4 975.8,1967.1 981.4,1961.3 987.0,1954.3 992.5,1946.5 1009.3,1921.0 1014.8,1913.0 1020.4,1905.8 1026.0,1899.8 1031.6,1895.2 1037.2,1892.4 1042.7,1891.6 1048.3,1892.1 1053.9,1893.2 1059.5,1894.8 1065.1,1896.9 1070.6,1899.2 1081.8,1904.7 1098.5,1913.2 1104.1,1915.8 1109.7,1918.2 1115.3,1920.1 1120.9,1921.6 1126.4,1922.6 1132.0,1923.0" fill="none" stroke="#7cc4ff" stroke-width="2" stroke-linejoin="round"/>
+</svg>

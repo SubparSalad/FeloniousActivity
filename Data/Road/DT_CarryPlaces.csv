@@ -1,0 +1,6 @@
+Name,Release,DisplayName,Liters,bNeedsCar,HandOverSeconds,SmellShare,bInSight,bPatDown,bPatDownInCar,FindChance,bCostsCar,Blurb,Notes
+OnYou,Stage3,On you,0.5,False,4,1,False,True,True,1,False,"In your jacket. Quick at the door, and the first place a pat-down goes.",About two ounces.
+Bag,Stage3,In your backpack,0,False,8,0.7,False,True,False,1,False,"Holds plenty. In the car it sits on the back seat, closed.","Liters 0: a backpack is the CarryLiters of the Walk row in DT_TravelModes. On foot or on a bike you're wearing it, so a pat-down reaches it."
+Loose,Stage3,Loose in the car,0,True,5,1,True,False,False,1,False,"On the seat, where you can reach it and anyone can see it.",Liters 0: the CarryLiters of whatever you drive.
+Trunk,Stage3,In the trunk,0,True,15,0.15,False,False,False,1,False,Out of sight. You open it in the street at every stop.,Liters 0: the CarryLiters of whatever you drive.
+Compartment,Update1,In the compartment,8,True,45,0.05,False,False,False,0.15,True,"Nobody finds it, nearly always. If they do, the car goes with it.","#142 and #147, bought through DT_Unlocks. FindChance is the odds that a full search finds it, at the level of news reports (content rule 10)."

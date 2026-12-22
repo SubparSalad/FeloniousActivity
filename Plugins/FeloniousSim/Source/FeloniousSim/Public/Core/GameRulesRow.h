@@ -15,7 +15,7 @@
 
 /** Days of the week: the start day, paydays and rent day. */
 UENUM(BlueprintType)
-enum class EWeekday : uint8
+enum class EGameWeekday : uint8
 {
 	Monday,
 	Tuesday,
@@ -65,13 +65,17 @@ struct FELONIOUSSIM_API FGameRulesRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
 	FName CrewRules;
 
+	/** Row name in DT_RoadRules (deliveries, vehicles, carrying things around town and traffic stops), or None: everyone comes to the door in this preset. None in the one-room demo; it arrives in stage 3. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
+	FName RoadRules;
+
 	/** Real minutes for one whole in-game day, night included. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Time")
 	float RealMinutesPerGameDay = 15.f;
 
 	/** Day of the week on day 1. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Time")
-	EWeekday StartDayOfWeek = EWeekday::Monday;
+	EGameWeekday StartDayOfWeek = EGameWeekday::Monday;
 
 	/** Hour (0 to 23) the player wakes up after sleeping. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Time")
@@ -116,6 +120,10 @@ struct FELONIOUSSIM_API FGameRulesRow : public FTableRowBase
 	/** Order texts arrive from this hour (0 to 23) until VisitFirstHour. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Selling")
 	int32 OrderTextFirstHour = 10;
+
+	/** A regular's very first text comes before this hour, so nobody waits half the day for it. 0 means any time in the window. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Selling")
+	int32 FirstTextBeforeHour = 0;
 
 	/** Customers knock from this hour until NightStartHour, at least an hour after their text. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Selling")

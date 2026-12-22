@@ -1,0 +1,35 @@
+FELONIOUS ACTIVITY
+Credits and notices
+
+Copyright (c) 2026 SubparSalad. All rights reserved.
+
+Designed, directed and tested by SubparSalad.
+Code, the first drafts of the story and dialogue, and the small programs that
+made the sounds, music and simple models, by Claude, an AI made by Anthropic.
+
+
+UNREAL ENGINE
+
+Felonious Activity uses Unreal® Engine. Unreal® is a trademark or registered
+trademark of Epic Games, Inc. in the United States of America and elsewhere.
+
+Unreal® Engine, Copyright 1998 – {YEAR}, Epic Games, Inc. All rights reserved.
+
+
+FONTS
+
+All three fonts are used under the SIL Open Font License, Version 1.1. The full
+license is in the file named after each font, next to this one.
+
+Inter
+Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter)
+Inter-License.txt
+
+JetBrains Mono
+Copyright 2020 The JetBrains Mono Project Authors
+(https://github.com/JetBrains/JetBrainsMono)
+JetBrainsMono-License.txt
+
+Caveat Brush
+Copyright 2015 Google Inc. All Rights Reserved.
+CaveatBrush-License.txt

@@ -41,11 +41,11 @@
 <polygon points="122.5,757.5 122.5,770.0 97.5,770.0 97.5,757.5" fill="#555555" fill-opacity="1.0" stroke="#333" stroke-width="0.8"/>
 <polygon points="235.0,757.5 235.0,770.0 122.5,770.0 122.5,757.5" fill="#bbbbbb" fill-opacity="0.5" stroke="#888" stroke-width="0.6" stroke-dasharray="3 2"/>
 <polygon points="120.2,754.1 158.6,648.4 163.3,650.1 124.8,755.9" fill="#c49c6b" fill-opacity="1.0" stroke="#6b4f2a" stroke-width="1"/>
-<polygon points="147.5,788.8 147.5,838.8 110.0,838.8 110.0,788.8" fill="#f2c14e" fill-opacity="1.0" stroke="#8c6d1f" stroke-width="0.7"/>
+<polygon points="153.8,832.5 103.8,832.5 103.8,795.0 153.8,795.0" fill="#f2c14e" fill-opacity="1.0" stroke="#8c6d1f" stroke-width="0.7"/>
 <polygon points="160.0,770.0 160.0,857.5 97.5,857.5 97.5,770.0" fill="#555555" fill-opacity="1.0" stroke="#333" stroke-width="0.8"/>
-<polygon points="153.8,776.2 153.8,851.2 103.8,851.2 103.8,776.2" fill="#555555" fill-opacity="1.0" stroke="#333" stroke-width="0.8"/>
-<polygon points="150.0,789.4 150.0,800.6 132.5,800.6 132.5,789.4" fill="#555555" fill-opacity="1.0" stroke="#333" stroke-width="0.8"/>
-<polygon points="134.9,807.6 134.9,819.9 122.6,819.9 122.6,807.6" fill="#f2c14e" fill-opacity="1.0" stroke="#8c6d1f" stroke-width="0.7"/>
+<polygon points="157.5,856.2 100.0,856.2 100.0,771.2 157.5,771.2" fill="#f2c14e" fill-opacity="1.0" stroke="#8c6d1f" stroke-width="0.7"/>
+<polygon points="143.1,803.8 131.9,803.8 131.9,786.2 143.1,786.2" fill="#f2c14e" fill-opacity="1.0" stroke="#8c6d1f" stroke-width="0.7"/>
+<polygon points="133.1,818.1 124.4,818.1 124.4,809.4 133.1,809.4" fill="#f2c14e" fill-opacity="1.0" stroke="#8c6d1f" stroke-width="0.7"/>
 <polygon points="347.5,107.5 347.5,282.5 97.5,282.5 97.5,107.5" fill="#dcdcdc" fill-opacity="1.0" stroke="#666" stroke-width="1"/>
 <text x="222.5" y="199.0" font-size="11" text-anchor="middle" fill="#222" font-weight="normal">Mattress</text>
 <polygon points="403.8,457.5 403.8,607.5 316.2,607.5 316.2,457.5" fill="#dcdcdc" fill-opacity="1.0" stroke="#666" stroke-width="1"/>
@@ -54,29 +54,31 @@
 <text x="610.0" y="824.0" font-size="11" text-anchor="middle" fill="#222" font-weight="normal">Counter</text>
 <polygon points="697.5,801.2 697.5,838.8 635.0,838.8 635.0,801.2" fill="#f2c14e" fill-opacity="1.0" stroke="#8c6d1f" stroke-width="0.7"/>
 <polygon points="575.6,795.0 575.6,845.0 519.4,845.0 519.4,795.0" fill="#f2c14e" fill-opacity="1.0" stroke="#8c6d1f" stroke-width="0.7"/>
+<polygon points="550.8,853.2 542.5,853.2 542.5,823.3 550.8,823.3" fill="#f2c14e" fill-opacity="1.0" stroke="#8c6d1f" stroke-width="0.7"/>
 <polygon points="622.5,830.6 622.5,839.4 597.5,839.4 597.5,830.6" fill="#f2c14e" fill-opacity="1.0" stroke="#8c6d1f" stroke-width="0.7"/>
 <polygon points="497.5,776.2 497.5,857.5 422.5,857.5 422.5,776.2" fill="#dcdcdc" fill-opacity="1.0" stroke="#666" stroke-width="1"/>
 <text x="460.0" y="820.9" font-size="11" text-anchor="middle" fill="#222" font-weight="normal">Fridge</text>
-<polygon points="469.4,775.0 469.4,776.2 450.6,776.2 450.6,775.0" fill="#f2c14e" fill-opacity="1.0" stroke="#8c6d1f" stroke-width="0.7"/>
+<polygon points="469.4,776.2 450.6,776.2 450.6,776.0 469.4,776.0" fill="#f2c14e" fill-opacity="1.0" stroke="#8c6d1f" stroke-width="0.7"/>
 <polygon points="722.5,332.5 722.5,445.0 691.2,445.0 691.2,332.5" fill="#dcdcdc" fill-opacity="1.0" stroke="#666" stroke-width="1"/>
 <text x="706.9" y="392.8" font-size="11" text-anchor="middle" fill="#222" font-weight="normal">Shelf</text>
 <polygon points="713.8,416.2 713.8,443.8 701.2,443.8 701.2,416.2" fill="#f2c14e" fill-opacity="1.0" stroke="#8c6d1f" stroke-width="0.7"/>
-<polygon points="722.5,306.2 722.5,316.2 720.0,316.2 720.0,306.2" fill="#f2c14e" fill-opacity="1.0" stroke="#8c6d1f" stroke-width="0.7"/>
-<polygon points="100.0,452.5 100.0,462.5 97.5,462.5 97.5,452.5" fill="#f2c14e" fill-opacity="1.0" stroke="#8c6d1f" stroke-width="0.7"/>
+<polygon points="722.5,306.9 722.5,315.6 720.0,315.6 720.0,306.9" fill="#f2c14e" fill-opacity="1.0" stroke="#8c6d1f" stroke-width="0.7"/>
+<polygon points="97.5,461.9 97.5,453.1 98.5,453.1 98.5,461.9" fill="#f2c14e" fill-opacity="1.0" stroke="#8c6d1f" stroke-width="0.7"/>
 <line x1="101.2" y1="457.5" x2="101.2" y2="745.0" stroke="#7a4a12" stroke-width="1.4" stroke-dasharray="4 2"/>
 <line x1="163.8" y1="745.0" x2="101.2" y2="745.0" stroke="#7a4a12" stroke-width="1.4" stroke-dasharray="4 2"/>
 <line x1="163.8" y1="745.0" x2="163.8" y2="820.0" stroke="#7a4a12" stroke-width="1.4" stroke-dasharray="4 2"/>
 <polygon points="391.2,157.5 391.2,232.5 366.2,232.5 366.2,157.5" fill="#f2c14e" fill-opacity="1.0" stroke="#8c6d1f" stroke-width="0.7"/>
-<polygon points="413.8,478.8 413.8,486.2 406.2,486.2 406.2,478.8" fill="#f2c14e" fill-opacity="1.0" stroke="#8c6d1f" stroke-width="0.7"/>
+<polygon points="415.6,476.9 415.6,488.1 404.4,488.1 404.4,476.9" fill="#f2c14e" fill-opacity="1.0" stroke="#8c6d1f" stroke-width="0.7"/>
 <polygon points="728.8,170.0 728.8,295.0 722.5,295.0 722.5,170.0" fill="#c49c6b" fill-opacity="1.0" stroke="#6b4f2a" stroke-width="1"/>
 <polygon points="720.6,305.0 720.6,280.0 722.5,280.0 722.5,305.0" fill="#f2c14e" fill-opacity="1.0" stroke="#8c6d1f" stroke-width="0.7"/>
-<polygon points="247.5,752.5 285.0,752.5 285.0,757.5 247.5,757.5" fill="#f2c14e" fill-opacity="1.0" stroke="#8c6d1f" stroke-width="0.7"/>
+<polygon points="285.0,757.5 247.5,757.5 247.5,752.5 285.0,752.5" fill="#f2c14e" fill-opacity="1.0" stroke="#8c6d1f" stroke-width="0.7"/>
 <polygon points="210.0,795.0 210.0,832.5 172.5,832.5 172.5,795.0" fill="#f2c14e" fill-opacity="1.0" stroke="#8c6d1f" stroke-width="0.7"/>
 <polygon points="205.0,793.8 205.0,833.8 177.5,833.8 177.5,793.8" fill="#f2c14e" fill-opacity="1.0" stroke="#8c6d1f" stroke-width="0.7"/>
 <polygon points="371.2,578.8 371.2,635.0 348.8,635.0 348.8,578.8" fill="#f2c14e" fill-opacity="1.0" stroke="#8c6d1f" stroke-width="0.7"/>
 <polygon points="372.5,470.0 372.5,520.0 335.0,520.0 335.0,470.0" fill="#f2c14e" fill-opacity="1.0" stroke="#8c6d1f" stroke-width="0.7"/>
 <polygon points="345.6,537.2 345.6,552.8 336.9,552.8 336.9,537.2" fill="#f2c14e" fill-opacity="1.0" stroke="#8c6d1f" stroke-width="0.7"/>
 <polygon points="357.5,565.3 357.5,574.7 345.0,574.7 345.0,565.3" fill="#f2c14e" fill-opacity="1.0" stroke="#8c6d1f" stroke-width="0.7"/>
+<polygon points="335.6,585.0 335.6,600.0 324.4,600.0 324.4,585.0" fill="#f2c14e" fill-opacity="1.0" stroke="#8c6d1f" stroke-width="0.7"/>
 <polygon points="391.9,534.2 391.9,543.2 373.1,543.2 373.1,534.2" fill="#f2c14e" fill-opacity="1.0" stroke="#8c6d1f" stroke-width="0.7"/>
 <polygon points="713.6,401.4 713.6,413.6 701.4,413.6 701.4,401.4" fill="#f2c14e" fill-opacity="1.0" stroke="#8c6d1f" stroke-width="0.7"/>
 <polyline points="725.6,295.0 717.4,294.7 709.3,293.9 701.2,292.6 693.3,290.7 685.4,288.4 677.8,285.5 670.3,282.1 663.1,278.3 656.2,273.9 649.5,269.2 643.2,264.0 637.2,258.4 631.6,252.4 626.5,246.1 621.7,239.4 617.4,232.5 613.5,225.3 610.1,217.8 607.3,210.2 604.9,202.4 603.0,194.4 601.7,186.3 600.9,178.2 600.6,170.0" fill="none" stroke="#777" stroke-width="1" stroke-dasharray="4 3"/>
@@ -104,24 +106,26 @@
 <text x="707.5" y="411.0" font-size="9" text-anchor="middle" fill="#222" font-weight="bold">9</text>
 <circle cx="707.5" cy="430.0" r="7" fill="#ffffff" stroke="#8c6d1f" stroke-width="1"/>
 <text x="707.5" y="433.5" font-size="9" text-anchor="middle" fill="#222" font-weight="bold">10</text>
-<circle cx="721.2" cy="319.2" r="7" fill="#ffffff" stroke="#8c6d1f" stroke-width="1"/>
-<text x="721.2" y="322.8" font-size="9" text-anchor="middle" fill="#222" font-weight="bold">11</text>
-<circle cx="720.6" cy="297.0" r="7" fill="#ffffff" stroke="#8c6d1f" stroke-width="1"/>
-<text x="720.6" y="300.5" font-size="9" text-anchor="middle" fill="#222" font-weight="bold">12</text>
-<circle cx="98.8" cy="457.5" r="7" fill="#ffffff" stroke="#8c6d1f" stroke-width="1"/>
-<text x="98.8" y="461.0" font-size="9" text-anchor="middle" fill="#222" font-weight="bold">13</text>
+<circle cx="722.5" cy="319.2" r="7" fill="#ffffff" stroke="#8c6d1f" stroke-width="1"/>
+<text x="722.5" y="322.8" font-size="9" text-anchor="middle" fill="#222" font-weight="bold">11</text>
+<circle cx="722.5" cy="297.0" r="7" fill="#ffffff" stroke="#8c6d1f" stroke-width="1"/>
+<text x="722.5" y="300.5" font-size="9" text-anchor="middle" fill="#222" font-weight="bold">12</text>
+<circle cx="97.5" cy="457.5" r="7" fill="#ffffff" stroke="#8c6d1f" stroke-width="1"/>
+<text x="97.5" y="461.0" font-size="9" text-anchor="middle" fill="#222" font-weight="bold">13</text>
 <circle cx="666.2" cy="820.0" r="7" fill="#ffffff" stroke="#8c6d1f" stroke-width="1"/>
 <text x="666.2" y="823.5" font-size="9" text-anchor="middle" fill="#222" font-weight="bold">14</text>
 <circle cx="547.5" cy="820.0" r="7" fill="#ffffff" stroke="#8c6d1f" stroke-width="1"/>
 <text x="547.5" y="823.5" font-size="9" text-anchor="middle" fill="#222" font-weight="bold">15</text>
-<circle cx="460.0" cy="775.6" r="7" fill="#ffffff" stroke="#8c6d1f" stroke-width="1"/>
-<text x="460.0" y="779.1" font-size="9" text-anchor="middle" fill="#222" font-weight="bold">16</text>
+<circle cx="460.0" cy="776.2" r="7" fill="#ffffff" stroke="#8c6d1f" stroke-width="1"/>
+<text x="460.0" y="779.8" font-size="9" text-anchor="middle" fill="#222" font-weight="bold">16</text>
 <circle cx="378.8" cy="195.0" r="7" fill="#ffffff" stroke="#8c6d1f" stroke-width="1"/>
 <text x="378.8" y="198.5" font-size="9" text-anchor="middle" fill="#222" font-weight="bold">17</text>
 <circle cx="410.0" cy="482.5" r="7" fill="#ffffff" stroke="#8c6d1f" stroke-width="1"/>
 <text x="410.0" y="486.0" font-size="9" text-anchor="middle" fill="#222" font-weight="bold">18</text>
 <circle cx="610.0" cy="835.0" r="7" fill="#ffffff" stroke="#8c6d1f" stroke-width="1"/>
 <text x="610.0" y="838.5" font-size="9" text-anchor="middle" fill="#222" font-weight="bold">19</text>
+<circle cx="330.0" cy="592.5" r="7" fill="#ffffff" stroke="#8c6d1f" stroke-width="1"/>
+<text x="330.0" y="596.0" font-size="9" text-anchor="middle" fill="#222" font-weight="bold">20</text>
 <line x1="247.5" y1="332.5" x2="242.6" y2="388.5" stroke="#1f77b4" stroke-width="2.5" marker-end="url(#arrK)"/>
 <circle cx="247.5" cy="332.5" r="9" fill="#1f77b4"/>
 <text x="247.5" y="336.5" font-size="10" text-anchor="middle" fill="#fff" font-weight="bold">P1</text>
@@ -157,18 +161,19 @@
 <text x="855.0" y="444.0" font-size="11" text-anchor="start" fill="#222" font-weight="normal">17. Floorboard  (v2)</text>
 <text x="855.0" y="460.0" font-size="11" text-anchor="start" fill="#222" font-weight="normal">18. Bulb  (v1)</text>
 <text x="855.0" y="476.0" font-size="11" text-anchor="start" fill="#222" font-weight="normal">19. CerealBox  (v2)</text>
-<rect x="855" y="496" width="14" height="12" fill="#555555" stroke="#555" stroke-width="0.6"/>
-<text x="875.0" y="506.0" font-size="11" text-anchor="start" fill="#222" font-weight="normal">walls, 20 cm (closet 10 cm)</text>
-<rect x="855" y="514" width="14" height="12" fill="#dcdcdc" stroke="#555" stroke-width="0.6"/>
-<text x="875.0" y="524.0" font-size="11" text-anchor="start" fill="#222" font-weight="normal">furniture gray boxes</text>
-<rect x="855" y="532" width="14" height="12" fill="#c49c6b" stroke="#555" stroke-width="0.6"/>
-<text x="875.0" y="542.0" font-size="11" text-anchor="start" fill="#222" font-weight="normal">doors, with their swing</text>
-<rect x="855" y="550" width="14" height="12" fill="#9ecae1" stroke="#555" stroke-width="0.6"/>
-<text x="875.0" y="560.0" font-size="11" text-anchor="start" fill="#222" font-weight="normal">window opening</text>
-<rect x="855" y="568" width="14" height="12" fill="#ffe08a" stroke="#555" stroke-width="0.6"/>
-<text x="875.0" y="578.0" font-size="11" text-anchor="start" fill="#222" font-weight="normal">where the sun lands at Pitch -35</text>
-<rect x="855" y="586" width="14" height="12" fill="#1f77b4" stroke="#555" stroke-width="0.6"/>
-<text x="875.0" y="596.0" font-size="11" text-anchor="start" fill="#222" font-weight="normal">player starts</text>
-<text x="855.0" y="624.0" font-size="10" text-anchor="start" fill="#555" font-weight="normal">Grid: 50 cm. Room origin (0, 0) is the</text>
-<text x="855.0" y="638.0" font-size="10" text-anchor="start" fill="#555" font-weight="normal">middle of the floor; floor top is Z 0.</text>
+<text x="855.0" y="492.0" font-size="11" text-anchor="start" fill="#222" font-weight="normal">20. BaggieBox  (v1)</text>
+<rect x="855" y="512" width="14" height="12" fill="#555555" stroke="#555" stroke-width="0.6"/>
+<text x="875.0" y="522.0" font-size="11" text-anchor="start" fill="#222" font-weight="normal">walls, 20 cm (closet 10 cm)</text>
+<rect x="855" y="530" width="14" height="12" fill="#dcdcdc" stroke="#555" stroke-width="0.6"/>
+<text x="875.0" y="540.0" font-size="11" text-anchor="start" fill="#222" font-weight="normal">furniture gray boxes</text>
+<rect x="855" y="548" width="14" height="12" fill="#c49c6b" stroke="#555" stroke-width="0.6"/>
+<text x="875.0" y="558.0" font-size="11" text-anchor="start" fill="#222" font-weight="normal">doors, with their swing</text>
+<rect x="855" y="566" width="14" height="12" fill="#9ecae1" stroke="#555" stroke-width="0.6"/>
+<text x="875.0" y="576.0" font-size="11" text-anchor="start" fill="#222" font-weight="normal">window opening</text>
+<rect x="855" y="584" width="14" height="12" fill="#ffe08a" stroke="#555" stroke-width="0.6"/>
+<text x="875.0" y="594.0" font-size="11" text-anchor="start" fill="#222" font-weight="normal">where the sun lands at Pitch -35</text>
+<rect x="855" y="602" width="14" height="12" fill="#1f77b4" stroke="#555" stroke-width="0.6"/>
+<text x="875.0" y="612.0" font-size="11" text-anchor="start" fill="#222" font-weight="normal">player starts</text>
+<text x="855.0" y="640.0" font-size="10" text-anchor="start" fill="#555" font-weight="normal">Grid: 50 cm. Room origin (0, 0) is the</text>
+<text x="855.0" y="654.0" font-size="10" text-anchor="start" fill="#555" font-weight="normal">middle of the floor; floor top is Z 0.</text>
 </svg>

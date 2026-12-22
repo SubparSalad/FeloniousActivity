@@ -2,9 +2,15 @@
 
 Every screen the one-room demo's version one needs, with sketches for versions 2 and 3 and a look at what comes after. For each screen: a wireframe, what it shows and where that data comes from, the keys for keyboard and mouse and for a gamepad, how to build it in Unreal's UMG, and a test that says it's done.
 
+**How they look:** [the visual style guide](../visual-style.md) has every color, size and font, and the reasons.
+
+**Building them:** [Demo screens](../guides/demo-screens/README.md) goes through every version one screen piece by piece, with each name, size and color to type.
+
 **Status:** designed, not built. Each screen is built with the feature it belongs to in the [one-room demo build order](../one-room-demo.md), never before. The wireframes are gray boxes on purpose: final art waits for the fun check.
 
 The pictures are SVG files in [wireframes/](wireframes/), drawn at 1920 × 1080, the size Unreal's widget designer uses by default, so a box at x 1400 in a picture is at x 1400 in the designer. They are made by `python3 Tools/make-ui-wireframes.py`: change a screen there and run it again rather than editing the SVG by hand.
+
+The small pictures on the screens (the phone's apps, the mouse buttons, the scale's grab sizes, the week's dots) are drawn and ready to import: [the icons](icons.md).
 
 ## The rule: the room is the interface
 
@@ -72,10 +78,12 @@ The story tables in [Data/Story](../../Data/Story/README.md) give every line a *
 | `Ending` | The end card, one row after another (screen 12) | 1 |
 | `Voicemail` | The phone's voicemail page, with a transcript (V3.1) | 3 |
 | `Goal` | The phone's goals page (V3.1) | 3 |
-| `Inspect` | A caption when looking closely at something | 2 |
+| `Inspect` | A caption with no speaker's name, in Ash's own words, the first time you pick something up or work it ([item lines](screen-text.md#item-lines)). Looking closely at things in the room comes in version 5 | 1 |
 | `Thought` | A caption in italics, Ash's own words | 2 |
 
 Words in braces such as `{Rent}` and `{ProductName}` are filled in by one shared helper before any widget sees the line ([Tokens.csv](../../Data/Story/Tokens.csv) lists where each comes from). The filling in happens on each player's own PC, with Unreal's **Format Text**, so the game can speak another language later: the server sends which line and which values, never a finished sentence ([keeping the text translatable](../translation.md)).
+
+The words that nobody says, such as **Pour**, *Needs soil first* or *Around 8 p.m.*, are rows of [`DT_ScreenText`](../../Data/UI/DT_ScreenText.csv). [The small words](screen-text.md) says where each kind shows and how long it may be.
 
 ## Version one, screen by screen
 
@@ -89,7 +97,7 @@ Numbers on the screens are examples from the version one tables: rent $160 due S
 
 | On screen | Data |
 | --- | --- |
-| The dot | Always on, 5 px, 80% white. Grows into a small ring when something usable is in reach. |
+| The dot | Always on, 10 px across, 80% white. Wears a small ring, 22 px across, when something usable is in reach. |
 | The look-at prompt | Shown within the pick-up reach (about 2 m). The looked-at thing's verb ("Pick up", "Open", "Pour") and whether it can be used now, or why not ("Needs soil first"). The thing answers for itself through one Blueprint interface (`BPI_Usable`), so the HUD never needs to know what a pot is. |
 | First-use hint | A second line, shown until the player has done that action once. Counted per player and kept in the settings save, not the run's save. |
 | Captions | Door lines and phone lines always. Sound captions such as *[Phone buzzes]* and *[Knock knock. Knock.]* only when switched on in Settings. |
@@ -112,8 +120,8 @@ E only ever picks up, opens and puts down, as in the first-month guide's week 2.
 **Build it in UMG**
 
 1. Create `WBP_HUD` in `Content/FeloniousActivity/UI/` with a **Canvas Panel** as its root. Add an **Image** for the dot, anchored to the centre.
-2. Create `WBP_InteractPrompt`: a **Horizontal Box** with an Image for the key glyph and a **Text** for the verb, inside a **Border** with a dark, 80% opaque background, and a second Text for the hint underneath. Place it in `WBP_HUD`, anchored to the centre, offset down and to the right.
-3. Create `WBP_Captions`: a **Vertical Box** anchored bottom centre, holding up to three lines. Give it one function, `ShowLine(Speaker, Line, Seconds)`.
+2. Create `WBP_InteractPrompt`: a **Horizontal Box** with an Image for the key glyph and a **Text** for the verb, inside a **Border** with a dark background, 88% solid like every [panel over the room](../visual-style.md#panels-over-the-room), and a second Text for the hint underneath. Place it in `WBP_HUD`, anchored to the centre, offset down and to the right.
+3. Create `WBP_Captions`: a **Vertical Box** anchored bottom centre, holding up to two captions of up to three lines each. Give it one event, `ShowLine(Speaker, Line, Seconds)`.
 4. In the player controller Blueprint, on **Begin Play**, check **Is Local Controller**, then **Create Widget** (`WBP_HUD`) and **Add to Viewport**. Only the local player's machine makes widgets. The server never does.
 5. Feed the prompt from the look-at trace you built in week 2 (`FindThingInReach`). Call it every tenth of a second with a timer, not every frame, and only update the prompt when the thing looked at changes.
 
@@ -134,7 +142,7 @@ The phone is a real object on the table. Pressing E on it picks it up and raises
 | Threads | One per contact, newest first, named by `ContactName` in `DT_Characters` (Lenny, Kai, N., MGMT). The history comes from the phone log on the server ([issue 23](https://github.com/SubparSalad/FeloniousActivity/issues/23)), so a second player, a late joiner or a reloaded save sees the same texts. |
 | A text bubble | A `DT_Barks` line for that speaker with Channel `Text`: `FirstOrder` on their first order, then `Order`, `Declined`, `HeavyBag`, and MGMT's `RentReminder` and `RentTaken`. |
 | The order card | From the economy view's order list (`FEconomyOrderView`): the bag size (`Package`, shown with `DisplayName` and `Grams` from `DT_PackageSizes`), the visit time (`VisitMinute`), and the bag's price at your current price (`BagPriceUSD`). |
-| Accept and Decline | Shown while the order's status is `Texted`. An order leaves the economy view once it ends, so afterwards the card's ending (Accepted, Declined, Missed, Sold or Walked away) comes from the phone log. |
+| Accept and Decline | Shown while the order's status is `Texted`. An order leaves the economy view once it ends, so afterwards the card's ending (Accepted, Declined, Missed, Sold, Walked away or Sent away) comes from the phone log. |
 
 The economy code lives in the selling simulation (`EconomyComponent.h`); its `On View Changed` event fires whenever cash, price, orders or the summary change, and `On Economy Event` fires once for each buzz, knock and sale. Events are one-off messages: a player who isn't listening at that moment never gets them. So the phone never builds its history from events. It reads the phone log for past texts and the economy view for open orders, and uses events only to buzz and light up.
 
@@ -152,7 +160,7 @@ The economy code lives in the selling simulation (`EconomyComponent.h`); its `On
 1. Create `WBP_Phone`: a **Size Box** (540 × 1000) holding the phone frame, with a **Widget Switcher** inside for the pages. Anchor it right of centre. Make `WBP_PhoneHome`, `WBP_PhoneThread` and `WBP_PhonePrice` as separate widgets and put one in each slot of the switcher.
 2. Make one small widget per bubble (`WBP_PhoneBubble`) and add them to a **Scroll Box** in `WBP_PhoneThread`, so a thread is just a list of bubbles.
 3. When the server says the phone is picked up, the local player creates `WBP_Phone`, adds it to the viewport, calls **Set Input Mode Game and UI**, shows the mouse cursor and gives keyboard focus to the first button, so a gamepad can move around straight away. Putting it down reverses all four.
-4. UMG moves focus with the D-pad and presses the focused button with A by itself. For Back, override **On Key Down** in `WBP_Phone` and catch **Escape**, **Right Mouse Button** and **Gamepad Face Button Right**.
+4. UMG moves focus with the D-pad and presses the focused button with A by itself. For Back, override **On Key Down** in `WBP_Phone` and catch **Escape** and **Gamepad Face Button Right**, and override **On Mouse Button Down** for the **Right Mouse Button**: Unreal reports mouse buttons as an event of their own, not as keys.
 5. Bind to the economy component's **On View Changed** once, when the phone opens, and rebuild the open page from the view. Don't use UMG's property bindings (the "Bind" dropdown): they run every frame.
 6. Accept and Decline send a request that the server checks (a Gameplay Ability or a Server event on the player controller, which then calls **Answer Order**). The buttons disable when pressed and come back only when the next view arrives, so a double click can't answer twice.
 
@@ -236,7 +244,7 @@ The bag's true weight and whether it's light are kept by the server (the craftin
 | --- | --- |
 | The prompt | `Narrator_NamePrompt_01` in `DT_Barks` (Channel `Prompt`). |
 | The name box | Up to 24 characters (a suggested limit for a new `DT_GameRules` column), letters, numbers, spaces, hyphens and apostrophes. |
-| Label preview | The same label widget the bags in the world use, updating as you type. |
+| Label preview | What the bag in the world will say, in the same handwriting, updating as you type. |
 | A refusal | `Narrator_NameRefused_01`, shown only when the server's block-list check refuses the name. |
 | Suggest a name | Fills the box from a small table of invented words, made with feature 10, so a controller player can name without typing. |
 
@@ -248,7 +256,7 @@ The bag's true weight and whether it's light are kept by the server (the craftin
 | Suggest a name | Tab | Y |
 | Done | Enter | A |
 
-There's no Cancel: the first bag needs a name. The bagging waits behind this screen.
+It opens on the first sealed bag of the player's own harvest. Bags from the stash jar never open it, because their name is always Plumber's Choice. There's no Cancel: the harvest needs a name. The bagging waits behind this screen.
 
 **Build it in UMG:** an **Editable Text Box** that takes keyboard focus when the screen opens, a label widget fed from its **On Text Changed** event, and two buttons. Done sends the name to the server, which checks it against the block list and either keeps it or sends back the refusal. The name then fills `{ProductName}` everywhere.
 
@@ -312,7 +320,7 @@ Holding E on the mattress fades to black, the night passes and the game saves. T
 | On screen | Data |
 | --- | --- |
 | Day name and number | The day that just ended. |
-| The money line | One `DT_Barks` line from the Narrator's summary situations, picked in this order: `RentTomorrow`, `RentPaid`, `Shorted`, `NoSales`, `GoodDay`, and `FirstDay` on day 1. `NoSales` and `FirstDay` talk about a living plant, so they stay off when the plant line is one of its first two. If nobody went to bed, `PassedOut` comes first. |
+| The money line | One `DT_Barks` line from the Narrator's summary situations, picked in this order: `RentTomorrow` (or `RentTomorrowCovered` when the jar already holds the rent), `RentPaid`, `Shorted`, `NoSales`, `GoodDay`, and `FirstDay` on day 1. `NoSales` and `FirstDay` talk about a living plant, so they stay off when the plant line is one of its first two. If nobody went to bed, `PassedOut` comes first. |
 | The plant line | Only when something is wrong with the plant or it's ready. One line, the most urgent: `PlantDied`, `NothingPlanted`, `PlantReady`, `Burned`, `Soggy`, `Thirsty`, `Stretching`. The server picks it from the plant at bedtime ([when each shows](../first-ten-minutes.md#lines-this-page-added)). |
 | Money | `MoneyInUSD`, `MoneyOutUSD` and `CashAtEndUSD` from `LastDay` in the economy view. Rent taken that day counts as money out. |
 | Rent | `RentUSD` and `DaysUntilRent`, with seven dots for the week: a ring on today, a bigger amber dot with a $ on rent day. |
@@ -324,7 +332,7 @@ The plant line is the safety net for a run that is going wrong without the playe
 
 **Inputs:** Wake up with Enter, Space or A; Save and quit with a click or the D-pad.
 
-**Build it in UMG:** a full-screen widget made of two **Uniform Grid Panels** for the numbers. Fill it once, from the economy's **Day Ended** event, and never update it while it's up.
+**Build it in UMG:** a full-screen widget with the numbers as rows in two cards. Fill it once, from the economy's **Day Ended** event, and never update it while it's up.
 
 **Done when:** after a day with two sales, the card's money in matches the cash taken at the door, the money line fits the day, a plant left dry gets the thirsty line, and Saved appears before Wake up works. After Save and quit and a restart, Continue brings back the same day. Two-player test: both players see the same card.
 
@@ -426,12 +434,12 @@ These rules keep the screens simple to build, cheap to run and safe with the ser
 3. **Update on events, never every frame.** Bind to `On View Changed`, `On Economy Event`, `On Look Changed` and your own events, then set the text. Don't use UMG's property bindings: they run every frame. The simulation only changes every in-game hour anyway. An event can reach a player before the view it belongs to, so a screen redraws from the view (`On View Changed`), and an event handler uses only what is in the event itself: play the buzz, show the caption.
 4. **Every screen has a way back, and the same key does it.** Esc on a keyboard, B on a gamepad, closes the top screen. Put this in one place, the player controller, which keeps a list of open screens.
 5. **Give focus when a screen opens.** Call **Set Keyboard Focus** on the first button (or **Set User Focus** for the player's controller), so a gamepad works without a mouse. The confirm dialogs focus the safe choice.
-6. **Text comes from data tables.** Lines live in `Data/Story`, names and sizes in the other tables. A widget never holds a sentence a player reads, except button labels, so changing a line never means opening a widget. Never glue a sentence together from pieces ([why](../translation.md)).
-7. **Readable on a Steam Deck.** Set **Font Resolution** to 72 once, before the first widget, so sizes here match sizes in Unreal. Make all text with one shared widget, `WBP_Text`, in one of four sizes: Small 20, Body 24, Caption 28, Title 40. Nothing is smaller than 20, not even a timestamp, and no text box has a fixed height, because the player can make text 60% bigger ([text size](../settings-and-accessibility.md#text-size)). Unreal scales the whole UI down for a smaller screen (the DPI scaling curve in Project Settings → Engine → User Interface), so small text gets smaller.
-8. **Never by colour alone, never by sound alone.** A refused name or heat rising also says so in words or a shape. The plant's yellowing comes with droop and spots, not only a colour change. Good news is blue (`#6fb7e9`) and bad news red (`#e8836b`), because green and red look alike to many people. Every sound that carries news also shows in the room, and has a row in [`DT_SoundCaptions`](../../Data/UI/DT_SoundCaptions.csv) saying how.
+6. **Text comes from data tables.** Lines live in `Data/Story`, prompts and words that code picks or fills in live in [`DT_ScreenText`](screen-text.md), and names and sizes in the other tables. A widget never holds a sentence a player reads, except button labels, so changing a line never means opening a widget. Never glue a sentence together from pieces ([why](../translation.md)).
+7. **Readable on a Steam Deck.** Set **Font Resolution** to 72 once, before the first widget, so sizes here match sizes in Unreal. Make all text with one shared widget, `WBP_Text`, in one of four sizes: Small 20, Body 24, Caption 28, Title 40. Nothing is smaller than 20, not even a timestamp, and no text box has a fixed height, because the player can make text 60% bigger ([text size](../settings-and-accessibility.md#text-size)). A few huge pieces (the game's name, a screen's heading, the price) set an exact size above 40 instead and stay as they are. Unreal scales the whole UI down for a smaller screen (the DPI scaling curve in Project Settings → Engine → User Interface), so small text gets smaller.
+8. **Never by colour alone, never by sound alone.** A refused name or heat rising also says so in words or a shape. The plant's yellowing comes with droop, not only a colour change. Good news is blue (`#6fb7e9`) and bad news red (`#e8836b`), because green and red look alike to many people. Every sound that carries news also shows in the room, and has a row in [`DT_SoundCaptions`](../../Data/UI/DT_SoundCaptions.csv) saying how.
 9. **Plain UMG for version one.** Epic's Common UI plugin handles controller glyphs and back buttons for you, but it takes a lot of setup before the first button works. With about a dozen screens, moving to it in stage 4 with controller support is a few days' work. Revisit it then.
 10. **Folders and names.** Widgets go in `Content/FeloniousActivity/UI/` with the `WBP_` prefix ([naming and folders](../guides/naming-and-folders.md)). A widget used inside others (a button, a bubble, a key glyph) is still a `WBP_`, kept in `UI/Common/`.
-11. **Fonts.** Inter for the interface and JetBrains Mono for MGMT's texts and the notes are both under the SIL Open Font License, so they're free to ship. Import the `.ttf` files: `.ttf` already goes through Git LFS, and `.otf` would need adding to `.gitattributes` in the same commit.
+11. **Fonts.** Three, all free to sell inside a game: Inter for the interface, JetBrains Mono for MGMT's texts, the notes and the scale's number, and Caveat Brush for what Ash writes by hand. The files and their licenses are in `SourceArt/UI/Fonts/`, and [the style guide](../visual-style.md#fonts) says which goes where. Any new font has to come with a license that allows it, and as `.ttf`: `.otf` would need adding to `.gitattributes` in the same commit.
 
 ## Versions 2 and 3, sketched
 
@@ -487,6 +495,7 @@ Gaps found while designing, for whoever builds each feature:
 | A shared helper that fills `{Tokens}` in a line with **Format Text**, on the player's own PC | Every screen that shows a line | Features 10 and 11 |
 | A phone log on the server, replicated and saved, that keeps each text's row name and values, not its words ([issue 23](https://github.com/SubparSalad/FeloniousActivity/issues/23)) | Screen 2's thread history | Feature 11 |
 | `BPI_Usable`: verb, can-use-now and reason, for the look-at prompt | Screen 1 | Feature 2 |
+| `Screen Text`: a node that takes a row name of `DT_ScreenText` and gives its words back ([what to ask](screen-text.md#part-1-the-table-week-11)) | Every greyed reason, and every line a screen fills in | Feature 9 |
 | A price step column, a product-name length limit and a block list, in data tables | Screens 3 and 5 | Features 10 and 13 |
 | A small table of invented words for Suggest a name | Screen 5 | Feature 10 |
 | Bags as things you can carry, with a label (name and size) and a hidden true weight | Screens 4 and 6 | Feature 9 |

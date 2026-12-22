@@ -38,7 +38,7 @@
 <text x="1720" y="548" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="30" font-weight="700" fill="#f3f1ec" text-anchor="end">41</text>
 <text x="1080" y="612" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="28" font-weight="400" fill="#f3f1ec" text-anchor="start">Close calls</text>
 <text x="1720" y="612" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="30" font-weight="700" fill="#f3f1ec" text-anchor="end">3</text>
-<rect x="1080" y="720" width="640" height="84" rx="10" fill="#3b4048" stroke="#5c636e" stroke-width="2"/>
+<rect x="1080" y="720" width="640" height="84" rx="10" fill="#2a2e35" stroke="#5c636e" stroke-width="2"/>
 <text x="1104" y="771.36" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="600" fill="#f3f1ec" text-anchor="start">Wishlist on Steam</text>
 <rect x="1080" y="820" width="310" height="84" rx="10" fill="#2a2e35" stroke="#5c636e" stroke-width="2"/>
 <text x="1104" y="871.36" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="600" fill="#f3f1ec" text-anchor="start">Send feedback</text>

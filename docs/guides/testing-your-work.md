@@ -14,7 +14,7 @@ The **▶ Play** button plays in the level viewport. The **⋮** menu next to it
 | **Simulate** | ⋮ menu | The level runs without a player, and you can still select and inspect things |
 | **Two players** | ⋮ menu → **Number of Players** 2, **Net Mode** → **Play As Listen Server** | Anything multiplayer, which in this game means nearly everything |
 | **Play From Here** | Right-click in the viewport | Start right where you're looking, instead of at the Player Start |
-| **A packaged build** | **Platforms → Linux → Package Project** | The real thing, outside the editor. Save it outside the repository, such as `~/Dev/Builds` |
+| **A packaged build** | `bash Tools/package-game.sh`, step by step in [Making a build](making-a-build.md) | The real thing, outside the editor |
 
 ## Keys while playing
 
@@ -37,7 +37,7 @@ Type these into the console while playing, and press Enter.
 | `slomo 0.25` | Slow motion, to watch something that happens too fast. `slomo 1` is normal speed |
 | `t.MaxFPS 30` | Caps the frame rate, to feel the game on a slower PC. `t.MaxFPS 0` removes the cap |
 
-Write down `stat fps` in the same spot of the studio now and then. A sudden drop after a change is a bug too.
+Write down `stat fps` in the same spot of the studio now and then. A sudden drop after a change is a bug too. For numbers you can trust, use a packaged build: [Measuring speed](measuring-speed.md). To find what's behind a drop: [When the game is slow](when-the-game-is-slow.md).
 
 ## Testing with two players
 
@@ -79,6 +79,7 @@ Add a screenshot path or ask Claude to read the log. See [Working with Claude](w
 
 - **The log:** `Saved/Logs/FeloniousActivity.log` in the repository folder. Each time the editor starts, the previous log is kept with `backup` and the date in its name.
 - **Crashes:** `Saved/Crashes/`.
+- **In a packaged build,** both are somewhere else: [Making a build](making-a-build.md#part-3-see-where-it-saves).
 - **Screenshots:** press **Print Screen** to open Spectacle on KDE.
 
 ## Watching somebody else play
@@ -93,4 +94,10 @@ CLAUDE.md asks for the game's simulations (the plant, the economy, heat) to be t
 bash Tools/test-sim.sh
 ```
 
-It takes under half a minute and ends by saying how many tests passed. If one fails, don't change the test: tell Claude which one, and what you changed. [The plugin's README](../../Plugins/FeloniousSim/README.md#run-the-tests-on-your-pc) says what it needs. Tests that run inside the editor join them in [build week 1](build-weeks/weeks-01-04.md#part-5-the-first-automated-test-in-the-editor).
+It takes a minute or two and ends by saying how many tests passed. If one fails, don't change the test: tell Claude which one, and what you changed. [The plugin's README](../../Plugins/FeloniousSim/README.md#run-the-tests-on-your-pc) says what it needs.
+
+Tests that need Unreal itself join them in [build week 1](build-weeks/weeks-01-04.md#part-5-the-first-automated-test-in-the-editor): your imported tables, the pot, and a save that is written and loaded. They run with one command too, and [Tests inside Unreal](tests-in-unreal.md) explains them:
+
+```fish
+bash Tools/test-unreal.sh
+```

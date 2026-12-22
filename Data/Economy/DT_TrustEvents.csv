@@ -14,4 +14,4 @@ RefusedCredit,3,-4,0.00,4,OrderAfterNoCredit,None,"You said no to credit. They a
 SoldBadBatch,3,-20,-0.20,14,OrderAfterBadBatch,DoorAfterBadBatch,"Moldy or contaminated product made them sick (#133). Nothing raises it until version 4 brings mold."
 SlowReply,3,-1,0.00,2,None,None,"You answered their order text more than ReplyWithinMinutes after it came (DT_TrustRules)."
 NoReply,3,-4,0.00,4,OrderAfterNoReply,None,"You never answered their order text."
-SentAway,3,-6,-0.05,5,OrderAfterSentAway,DoorAfterSentAway,"You closed the door on them without selling."
+SentAway,3,-6,-0.05,5,OrderAfterSentAway,DoorAfterSentAway,"You closed the door on them without selling, or left them standing there until they went home."

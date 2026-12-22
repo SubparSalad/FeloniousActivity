@@ -70,7 +70,7 @@ public:
 	 * sizes, grades and trust rows of this version on top of the Game Rules row (rent stays
 	 * the preset's). Set 3 with VersionOne to meet regulars who remember. 0 uses the preset's own.
 	 */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Economy|Debug", meta = (ClampMin = 0))
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Economy|Debug", meta = (ClampMin = "0"))
 	int32 PlayAsDemoVersion = 0;
 
 	/** Starts the random stream (who texts when, who walks). The same seed plays the same week. 0 picks a new one each run. */
@@ -151,6 +151,15 @@ public:
 	/** Answers a counter-offer: hold your price (they may walk) or meet in the middle (they pay). Server only. */
 	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Economy")
 	EEconomyOfferResult AnswerHaggle(int32 OrderId, bool bHoldPrice);
+
+	/**
+	 * Tells the customer of this order that you've opened the door, so they know you're in: if they
+	 * leave with nothing after that, they don't text that nobody answered. Call it when the door
+	 * opens on somebody, and when somebody steps up to a door that is already open. Returns false
+	 * if nobody is there, or if they have seen the door open before. Server only.
+	 */
+	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Economy")
+	bool AnswerDoor(int32 OrderId);
 
 	/** Closes the door on the customer of this order without selling. Returns false if nobody is there. Server only. */
 	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Economy")

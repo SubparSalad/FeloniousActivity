@@ -153,6 +153,17 @@ namespace EconomySim
 			return StartOfDay(Bill.NextDueDay - 1) + Setup.Rules.WakeUpHour * MinutesPerHour;
 		}
 
+		FEvent ReminderFor(const FEconomy& Economy, const FSetup& Setup, int Bill)
+		{
+			FEvent Event;
+			Event.Type = EEventType::RentReminder;
+			Event.Minute = Economy.Minute;
+			Event.Bill = Bill;
+			Event.Amount = Setup.Bills[static_cast<size_t>(Bill)].Amount;
+			Event.Line = ELine::RentReminder;
+			return Event;
+		}
+
 		bool HasOpenOrder(const FEconomy& Economy, int Customer)
 		{
 			for (const FOrder& Order : Economy.Orders)
@@ -305,7 +316,13 @@ namespace EconomySim
 				Order.Status = EOrderStatus::Planned;
 				Order.bFirstOrder = !State.bHasTexted;
 				Order.bOnCredit = bShort;
-				Order.TextMinute = RandomBetween(Economy.RandomState, Ready, WindowEnd);
+				// A regular's first text ever can have an earlier end to its window, so the first days don't open with a long wait.
+				FMinute TextsEnd = WindowEnd;
+				if (Order.bFirstOrder && Rules.FirstTextBeforeHour > 0)
+				{
+					TextsEnd = std::clamp(StartOfDay(Day) + Rules.FirstTextBeforeHour * MinutesPerHour, Ready + 1, WindowEnd);
+				}
+				Order.TextMinute = RandomBetween(Economy.RandomState, Ready, TextsEnd);
 				Order.VisitMinute = PickVisitMinute(Economy, Setup, Day, Order.TextMinute);
 				Economy.Orders.push_back(Order);
 			}
@@ -381,6 +398,16 @@ namespace EconomySim
 			RemoveOrder(Economy, Order.Id);
 		}
 
+		// The door opens to a knock. From here on they've seen you, however it ends.
+		void OpenTo(FEconomy& Economy, const FSetup& Setup, FOrder& Order, FEvents& OutEvents)
+		{
+			if (!Order.bDoorAnswered)
+			{
+				Order.bDoorAnswered = true;
+				Regulars::OnDoorAnswered(Economy, Setup, Order, OutEvents); // version 3: on time, or left knocking?
+			}
+		}
+
 		// Moves every order whose moment has come, until nothing more is due at this minute.
 		void ProcessDueOrders(FEconomy& Economy, const FSetup& Setup, FEvents& OutEvents)
 		{
@@ -439,7 +466,8 @@ namespace EconomySim
 						[[fallthrough]];
 					case EOrderStatus::Haggling:
 					{
-						const bool bNeverOpened = Order.Status == EOrderStatus::AtDoor;
+						const bool bHaggling = Order.Status == EOrderStatus::Haggling;
+						const bool bNeverOpened = !bHaggling && !Order.bDoorAnswered;
 						KeepOneWant(Economy, Order);
 						Economy.Today.CustomersLost += 1;
 						OutEvents.push_back(EventFor(Economy, Setup, Order, EEventType::VisitorLeft,
@@ -447,6 +475,10 @@ namespace EconomySim
 						if (bNeverOpened)
 						{
 							Regulars::OnGaveUp(Economy, Setup, Order, OutEvents);
+						}
+						else if (!bHaggling)
+						{
+							Regulars::OnSentAway(Economy, Setup, Order, OutEvents); // you opened, and left them standing there
 						}
 						RemoveOrder(Economy, OrderId);
 						break;
@@ -547,6 +579,11 @@ namespace EconomySim
 		if (Rules.OrderTextFirstHour >= Rules.VisitFirstHour)
 		{
 			Problems.push_back("OrderTextFirstHour must come before VisitFirstHour: texts arrive before the knocks start");
+		}
+		if (Rules.FirstTextBeforeHour != 0
+			&& (Rules.FirstTextBeforeHour <= Rules.OrderTextFirstHour || Rules.FirstTextBeforeHour > Rules.VisitFirstHour))
+		{
+			Problems.push_back("FirstTextBeforeHour must be later than OrderTextFirstHour and no later than VisitFirstHour, or 0 for not used");
 		}
 		if (Rules.VisitFirstHour >= Rules.NightStartHour)
 		{
@@ -652,7 +689,6 @@ namespace EconomySim
 
 	FEconomy NewEconomy(const FSetup& Setup, FMinute StartMinute, std::uint64_t Seed, FEvents& OutEvents)
 	{
-		(void)OutEvents; // nothing happens at the very start yet; kept so every call reads the same
 		FEconomy Economy;
 		Economy.Minute = std::max<FMinute>(0, StartMinute);
 		Economy.Cash = std::max<FCents>(0, Setup.Rules.StartingCash);
@@ -667,6 +703,12 @@ namespace EconomySim
 		for (size_t Index = 0; Index < Setup.Bills.size(); ++Index)
 		{
 			Economy.Bills[Index].NextDueDay = Setup.Bills[Index].FirstDueDay;
+			// A bill due tomorrow, in a run that starts at or after the reminder's time:
+			// the clock never passes that minute, so the reminder comes now.
+			if (Economy.Bills[Index].NextDueDay == DayOf(Economy.Minute) + 1 && ReminderMinute(Setup, Economy.Bills[Index]) <= Economy.Minute)
+			{
+				OutEvents.push_back(ReminderFor(Economy, Setup, static_cast<int>(Index)));
+			}
 		}
 		SetPricePerGram(Economy, Setup, Setup.Rules.StartingPricePerGram);
 		Economy.Today.Day = DayOf(Economy.Minute);
@@ -718,13 +760,7 @@ namespace EconomySim
 				const FMinute Reminder = ReminderMinute(Setup, Economy.Bills[static_cast<size_t>(Index)]);
 				if (Reminder > Previous && Reminder <= Economy.Minute && Economy.Bills[static_cast<size_t>(Index)].NextDueDay > 1)
 				{
-					FEvent Event;
-					Event.Type = EEventType::RentReminder;
-					Event.Minute = Economy.Minute;
-					Event.Bill = Index;
-					Event.Amount = Setup.Bills[static_cast<size_t>(Index)].Amount;
-					Event.Line = ELine::RentReminder;
-					OutEvents.push_back(Event);
+					OutEvents.push_back(ReminderFor(Economy, Setup, Index));
 				}
 			}
 			if (Economy.Minute == Midnight)
@@ -764,6 +800,17 @@ namespace EconomySim
 		return true;
 	}
 
+	bool AnswerDoor(FEconomy& Economy, const FSetup& Setup, int OrderId, FEvents& OutEvents)
+	{
+		FOrder* Order = FindOpenOrder(Economy, OrderId);
+		if (Economy.bEvicted || Order == nullptr || Order->Status != EOrderStatus::AtDoor || Order->bDoorAnswered)
+		{
+			return false;
+		}
+		OpenTo(Economy, Setup, *Order, OutEvents);
+		return true;
+	}
+
 	EOfferResult OfferBag(FEconomy& Economy, const FSetup& Setup, int OrderId, const FBag& Bag, FEvents& OutEvents,
 		const FCharm& Charm)
 	{
@@ -773,8 +820,8 @@ namespace EconomySim
 		{
 			return EOfferResult::NotAtDoor;
 		}
-		Regulars::OnDoorAnswered(Economy, Setup, *Order, OutEvents); // version 3: on time, or left knocking?
-		if (!std::isfinite(Bag.Grams) || Bag.Grams < SmallestAcceptableGrams(Setup, Order->Package))
+		OpenTo(Economy, Setup, *Order, OutEvents);
+		if (!std::isfinite(Bag.Grams) || Bag.Grams > MaxBagGrams || Bag.Grams < SmallestAcceptableGrams(Setup, Order->Package))
 		{
 			return EOfferResult::BagTooLight;
 		}

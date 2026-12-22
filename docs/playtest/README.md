@@ -9,6 +9,7 @@ Everything you need to watch somebody play and learn from it: what to test in ea
 | [The fun check](fun-check.md) | Before week 24. What counts as a pass, decided before anyone plays, and what to do with a near miss |
 | [Findings](findings.md) | Afterwards. How to write a finding down, name it, rank it, and find the number that fixes it |
 | [The session log](session-log.md) | From week 9. The game writes down what happened, and `Tools/replay-session.sh` plays it again and gives you a page of facts |
+| [Step through a run](step-through.md) | After any run with a log, yours on the phone included. A page that walks through it moment by moment and marks where they were stuck or idle |
 
 ## The short version
 
@@ -51,7 +52,7 @@ The **Done when** test in each [build week](../guides/build-weeks/README.md) say
 | 2 | The studio | Does the room say where to go first? | A glance | A screenshot from the mattress. *"What would you look at first in here?"* You want to hear "the closet" or "the light" |
 | 3 | Pick up and use | Is picking up the can pleasant the tenth time? | You, then your co-op friend | Pick it up and put it down ten times, cold. Then your friend does it as the client, with the **Bad** network profile |
 | 4 | Time | Can you feel the day going by? | You, a glance | Sit through one whole 15-minute day and write down when you first got bored. Then show a screenshot at noon and one at 8 p.m.: *"What time of day is it?"* |
-| 5 and 6 | The plant grows | Do the stages look different? | A glance | Five pictures of the stages, shuffled. *"Put these in order."* Two people out of two should get it right |
+| 5 and 6 | The plant grows | Do the stages look different? | A glance | Four pictures, shuffled: seedling, growing, flowering, ripe. *"Put these in order."* Two people out of two should get it right |
 | 7 | Plant health | Can someone see how it's doing? | A glance | Healthy, tired and sick side by side. *"Which one is doing well? What would you do about the others?"* |
 | 8 | Watering | Do they stop pouring in time? | Your co-op friend | Hand them the can: *"Water it."* Nothing else. Watch for the moment they stop, and ask why they stopped |
 | 9 | The lamp | **[Checkpoint A](#checkpoint-a-week-9)** | First-timer `A1` | 15 minutes, with the [session script](running-a-session.md). The first session with a [log](session-log.md) |
@@ -106,10 +107,11 @@ The same table as Checkpoint A applies, plus:
 ## Before every session with someone else
 
 - [ ] Commit and push, then make sure the thing you're testing starts and works. Play the first five minutes yourself
-- [ ] A fresh save. In the packaged build, delete `~/.config/Epic/FeloniousActivity/Saved/SaveGames/Felonious/`, and `Settings.sav` beside it, because it remembers which first-use hints the last tester saw
+- [ ] A fresh save. The build has to be one made [for somebody else](../guides/making-a-build.md#part-4-a-build-for-somebody-else), because a test build saves inside its own folder. Delete `~/.config/Epic/FeloniousActivity/Saved/SaveGames/Felonious/`, and `Settings.sav` beside it, because it remembers which first-use hints the last tester saw
 - [ ] The log is on, with the tester's label ([how](session-log.md#start-a-log))
 - [ ] [The sheets](sheets.html) are printed, and you have two pens and a stopwatch (your phone works)
 - [ ] Notifications are off on the PC, and sound is on, with headphones if the room is noisy
+- [ ] The tester has the [notice about what you keep](../legal/privacy-notice.md#part-1-for-testers), with its blanks filled in
 - [ ] You've read the [script](running-a-session.md) through once
 
 ## Where this advice comes from

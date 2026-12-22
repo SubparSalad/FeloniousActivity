@@ -94,6 +94,7 @@ SIM_TEST("session log: every line the game writes keeps its wording, so old logs
 		{ BagOffered(4, 2), "Sale.Bag.Offered order=4 bag=2" },
 		{ HaggleAnswered(4, true), "Sale.Haggle.Answered order=4 answer=hold" },
 		{ HaggleAnswered(4, false), "Sale.Haggle.Answered order=4 answer=middle" },
+		{ DoorAnswered(4), "Visitor.Answered order=4" },
 		{ SentAway(4), "Visitor.SentAway order=4" },
 		{ SleepStarted(), "Time.Sleep.Started" },
 		{ Woke(), "Time.Sleep.Ended" },
@@ -225,6 +226,36 @@ SIM_TEST("session log: a damaged line in the middle is named, and the rest is ke
 	EXPECT_TRUE(Log.LineNumbers.size() == 3 && Log.LineNumbers[1] == 5, "line numbers count notes and blank lines, as a text editor does");
 }
 
+SIM_TEST("session log: a line whose clock can't be from this sitting is named and left out, so nothing plays for a thousand years")
+{
+	const std::string Whole = SmallLog();
+	const std::size_t Second = Whole.find('\n') + 1;
+	const std::string Biggest = std::to_string(std::numeric_limits<std::int64_t>::max());
+	// The real time, then the game minute: at the top of their range, and just too far.
+	for (const std::string& Clock : { Biggest + " 555", "81250 " + Biggest, std::string("81250 100000000000000"), std::string("81250 2880000000"),
+			std::to_string(MostRealMs + 1) + " 555", "81250 " + std::to_string(420 + MostGameMinutes + 1) })
+	{
+		const FLog Log = ParseLog(Whole.substr(0, Second) + Clock + " 1 Room.Closet.Opened\n" + Whole.substr(Second));
+		EXPECT_TRUE(Log.bReadable && Log.Lines.size() == 3, "the rest is kept when a line says " + Clock);
+		EXPECT_TRUE(Log.Problems.size() == 1 && Log.Problems[0].find("line 2") != std::string::npos, "and that line is named: " + Clock);
+	}
+	// A very long sitting is still a sitting.
+	const FLog Long = ParseLog(Whole + std::to_string(MostRealMs) + " " + std::to_string(420 + MostGameMinutes) + " 1 Room.Closet.Opened\n");
+	EXPECT_TRUE(Long.Lines.size() == 4 && Long.Problems.empty(), "a month of real time and a year in the game are let through");
+
+	// A late sitting in a long run is fine, but the first line sets what the others are held to, so it has a limit too.
+	const auto StartingAt = [&Whole, Second](const std::string& Clock) { return Clock + Whole.substr(Whole.find(" 1 Session.Started"), Second - Whole.find(" 1 Session.Started")); };
+	EXPECT_TRUE(ParseLog(StartingAt("0 14400000")).bReadable, "ten thousand days in");
+	for (const std::string& Clock : { "0 " + Biggest, Biggest + " 0", std::string("0 100000000000000") })
+	{
+		const FLog Log = ParseLog(StartingAt(Clock));
+		EXPECT_TRUE(!Log.bReadable && Log.Lines.empty() && Log.Problems.size() == 1, "a log can't begin at " + Clock);
+	}
+	// And a line from years before the start is no better than one from years after it.
+	const FLog Early = ParseLog(StartingAt("0 14400000") + "5 0 1 Room.Closet.Opened\n");
+	EXPECT_TRUE(Early.Lines.size() == 1 && Early.Problems.size() == 1, "a line from ten thousand days before the start is left out");
+}
+
 SIM_TEST("session log: something that isn't a session log, or comes from a newer game, is refused with a reason")
 {
 	EXPECT_TRUE(!ParseLog("").bReadable, "an empty file");
@@ -269,10 +300,38 @@ SIM_TEST("session log: a save section goes into the log and comes out the same")
 	EXPECT_TRUE(!ReadState(Odd, IdBack, SectionBack), "half a byte is refused");
 }
 
+namespace
+{
+	// The newest kind of selling event. A kind added to EconomySim::EEventType stops this
+	// from compiling until it is listed here, so the test below can't miss it.
+	EconomySim::EEventType LastSellingEvent()
+	{
+		using EType = EconomySim::EEventType;
+		EType Last = EType::OrderTexted;
+#pragma GCC diagnostic push
+#pragma GCC diagnostic error "-Wswitch"
+		for (int Type = 0; Type <= 255; ++Type)
+		{
+			switch (static_cast<EType>(Type))
+			{
+			case EType::OrderTexted: case EType::OrderDeclined: case EType::OrderExpired: case EType::VisitorArrived:
+			case EType::VisitorLeft: case EType::HaggleStarted: case EType::SaleCompleted: case EType::WalkedAway:
+			case EType::RentReminder: case EType::BillPaid: case EType::BillMissed: case EType::Evicted: case EType::DayEnded:
+			case EType::WaitingAtDoor: case EType::Tipped: case EType::CreditRepaid: case EType::Referred:
+			case EType::Remembered: case EType::StoppedTexting:
+				Last = static_cast<EType>(Type);
+				break;
+			}
+		}
+#pragma GCC diagnostic pop
+		return Last;
+	}
+}
+
 SIM_TEST("session log: every selling event has a name of its own, and a new one is never lost")
 {
 	std::set<std::string> Names;
-	const int Known = static_cast<int>(EconomySim::EEventType::Remembered) + 1;
+	const int Known = static_cast<int>(LastSellingEvent()) + 1;
 	for (int Type = 0; Type < Known; ++Type)
 	{
 		EconomySim::FEvent Event;
