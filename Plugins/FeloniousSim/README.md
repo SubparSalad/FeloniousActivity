@@ -435,7 +435,7 @@ Also written ahead of time and not tried in the editor yet. Do the selling steps
 
 1. **Import two more tables** into `Content/FeloniousActivity/Data`: `Data/Economy/DT_TrustRules.csv` as **Trust Rules Row** and `Data/Economy/DT_TrustEvents.csv` as **Trust Event Row**. Reimport `Data/Story/DT_Barks.csv` too, which gained the regulars' memory lines.
 2. **Switch memory on.** On the Economy component, under **Regulars**, set **Trust Rules** to `DT_TrustRules` / `Demo` and **Trust Events** to `DT_TrustEvents`. There is no version 3 preset in `DT_GameRules` yet, so under **Debug** set **Play As Demo Version** to `3`: version one's rules with version 3's customers and memory. Set it back to `0` and memory is off again, even with the tables set.
-3. **Short Lenny.** In the test Blueprint from step 3 above, change **Offer Bag**'s **Grams** to `6`. Lenny orders a quarter (7 g), so his bags are light; Kai's and Nadia's eighths (3.5 g) are generous. Add the event's **Memory Line** and **Trust Event** to the Print String. With Seed `1` you should see:
+3. **Short Lenny.** In the test Blueprint from step 3 above, change **Debug Offer Bag**'s **Grams** to `6`. Lenny orders a quarter (7 g), so his bags are light; Kai's and Nadia's eighths (3.5 g) are generous. Add the event's **Memory Line** and **Trust Event** to the Print String. With Seed `1` you should see:
    - **Day 1:** Lenny buys, with Bag Line `LightBag`, and a `Remembered` event with Trust Event `LightBag` and Trust Change `-8`.
    - **Days 2 and 3:** Kai, then Nadia, get `HeavyBag` and remember it (`+3`).
    - **Day 4:** Lenny's text has Memory Line `OrderAfterLightBag` ("I weighed the last one…"), and his knock has `DoorAfterLightBag`.
