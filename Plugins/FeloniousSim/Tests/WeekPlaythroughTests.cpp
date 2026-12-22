@@ -208,7 +208,7 @@ namespace
 		float BiologySpeed = 0.f;           // DT_PlantRules' BiologySpeed
 		int FirstDay = 0;                   // every regular's first text comes on this day (DT_Customers' FirstDay)
 		double RealMinutesPerGameDay = 0.0; // DT_GameRules'
-		float StashGrams = 0.f;             // DT_GameRules' FrontedProductGrams: a stash jar of ready-to-sell buds in the closet on day 1
+		float StashGrams = 0.f;             // DT_GameRules' FrontedProductGrams: a stash jar of ready-to-sell buds in the closet on day 1 (below 0 for none)
 		int HeadStartGameHours = 0;         // the starter pot comes with a sprout this many in-game hours old (not a column yet)
 		bool bSleepsWhenIdle = false;       // every kind of player goes to bed once nothing is left to do today
 		double RentUSD = 0.0;               // DT_Bills' Rent
@@ -244,7 +244,7 @@ namespace
 		{
 			Out.RealSecondsPerGameMinute = Variant.RealMinutesPerGameDay * 60.0 / static_cast<double>(EconomySim::MinutesPerDay);
 		}
-		Out.StashGramsAtStart = Variant.StashGrams > 0.f ? Variant.StashGrams : Out.StashGramsAtStart;
+		Out.StashGramsAtStart = Variant.StashGrams != 0.f ? std::max(0.f, Variant.StashGrams) : Out.StashGramsAtStart;
 		Out.HeadStartGameHours = Variant.HeadStartGameHours;
 		Out.bEveryoneSleepsWhenIdle = Variant.bSleepsWhenIdle;
 		return Out;
@@ -2352,25 +2352,24 @@ SIM_TEST("week playthrough: what the hour of the cut does to version one's harve
 
 namespace
 {
+	// Version one now has the 8 g stash jar and StartWater 0.4 (docs/proposals/opening-days.md), so
+	// every row is the tables plus the change it names, and the "before" row puts both back.
 	// The jar sizes leave a little over a bag's weight, so a careful hand can weigh an exact
 	// bag from it: 4 g is an eighth, 8 g is a quarter, 11 g is a quarter and an eighth.
 	const FVariant OpeningDayVariants[] = {
 		{ .Name = "as the tables are" },
+		{ .Name = "before: no stash jar, StartWater 0.8", .StashGrams = -1.f, .StartWater = 0.8f },
 		{ .Name = "tune: BiologySpeed 24, FirstDay 4", .BiologySpeed = 24.f, .FirstDay = 4 },
 		{ .Name = "texts wait for the harvest (FirstDay 5)", .FirstDay = 5 },
 		{ .Name = "shorter days (12 real min a day)", .RealMinutesPerGameDay = 12.0 },
 		{ .Name = "kit pot holds a 1-day sprout", .HeadStartGameHours = 24 },
 		{ .Name = "sleep when there's nothing to do", .bSleepsWhenIdle = true },
 		{ .Name = "tune, and sleep when idle", .BiologySpeed = 24.f, .FirstDay = 4, .bSleepsWhenIdle = true },
-		{ .Name = "a stash jar of 4 g in the closet", .StashGrams = 4.f },
-		{ .Name = "a stash jar of 8 g in the closet", .StashGrams = 8.f },
-		{ .Name = "a stash jar of 11 g in the closet", .StashGrams = 11.f },
-		{ .Name = "stash jar of 8 g, rent $200", .StashGrams = 8.f, .RentUSD = 200.0 },
-		{ .Name = "stash jar of 8 g, sleep when idle", .StashGrams = 8.f, .bSleepsWhenIdle = true },
-		{ .Name = "pot starts less wet (StartWater 0.4)", .StartWater = 0.4f },
-		{ .Name = "stash jar of 4 g, StartWater 0.4", .StashGrams = 4.f, .StartWater = 0.4f },
-		{ .Name = "stash jar of 8 g, StartWater 0.4", .StashGrams = 8.f, .StartWater = 0.4f },
-		{ .Name = "stash jar of 8 g, StartWater 0.4, sleep when idle", .StashGrams = 8.f, .bSleepsWhenIdle = true, .StartWater = 0.4f },
+		{ .Name = "no stash jar", .StashGrams = -1.f },
+		{ .Name = "a stash jar of 4 g instead of 8", .StashGrams = 4.f },
+		{ .Name = "a stash jar of 11 g instead of 8", .StashGrams = 11.f },
+		{ .Name = "rent $200", .RentUSD = 200.0 },
+		{ .Name = "pot starts soggy again (StartWater 0.8)", .StartWater = 0.8f },
 	};
 
 	struct FVariantSummary
