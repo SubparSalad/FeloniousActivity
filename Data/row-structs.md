@@ -485,7 +485,7 @@ struct FELONIOUSACTIVITY_API FEquipmentRow : public FTableRowBase
 
 ## Growing/GearWearRow.h
 
-How gear wears out, quits and gets fixed at home (demo version 5). A row is named after its `DT_Equipment` row. The model that reads it is `Gear/GearModel.h` in the simulation plugin.
+How gear wears out, drifts, quits and gets fixed at home (demo version 5, and the scissors and scales from version 4). A row is named after its `DT_Equipment` row. The model that reads it is `Gear/GearModel.h` in the simulation plugin.
 
 ```cpp
 #pragma once
@@ -499,7 +499,8 @@ UENUM(BlueprintType)
 enum class EGearWearsBy : uint8
 {
 	Days,
-	Uses
+	Uses,
+	DaysUsed
 };
 
 /** What a worn-out piece does. None: only does its job worse. Stops: a dead fan. Sticks: a timer that no longer switches. */
@@ -521,7 +522,7 @@ struct FGearWearRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
 	int32 Version = 1;
 
-	/** Days of running, or uses. */
+	/** Days of running, uses, or days it is used on (a scale). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Wear")
 	EGearWearsBy WearsBy = EGearWearsBy::Days;
 
@@ -529,7 +530,7 @@ struct FGearWearRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Wear")
 	EGearFails Fails = EGearFails::None;
 
-	/** Running days, or uses, until an average one is worn out. */
+	/** Running days, uses, or days of use, until an average one is worn out. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Wear")
 	float Life = 1.f;
 
@@ -540,6 +541,10 @@ struct FGearWearRow : public FTableRowBase
 	/** How much of its job it still does just before it's worn out, from 0 to 1. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Wear")
 	float WornShare = 1.f;
+
+	/** Scales only: how many grams too much it reads once it is worn out. 0 for all other gear. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Wear")
+	float DriftGrams = 0.f;
 
 	/** From this condition down you can see or hear it going. 1 is as new, 0 is worn out. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Wear")

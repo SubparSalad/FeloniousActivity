@@ -301,17 +301,18 @@ namespace CraftSim
 		return static_cast<float>(State >> 8) * (1.f / 16777216.f);
 	}
 
-	float ScaleReading(float TrueGrams, float StepGrams)
+	float ScaleReading(float TrueGrams, float StepGrams, float DriftGrams)
 	{
 		if (!(TrueGrams > 0.f))
 		{
 			return 0.f;
 		}
+		const float Shown = std::isfinite(DriftGrams) ? Positive(TrueGrams + DriftGrams) : TrueGrams;
 		if (!(StepGrams > 0.f))
 		{
-			return TrueGrams;
+			return Shown;
 		}
-		return std::round(TrueGrams / StepGrams) * StepGrams;
+		return std::round(Shown / StepGrams) * StepGrams;
 	}
 
 	float GrabSize(const FRules& Rules, EGrab Grab, FRandom& Random)
@@ -361,7 +362,7 @@ namespace CraftSim
 	}
 
 	bool SealBag(FPan& Pan, PlantSim::FBatch& Batch, const PlantSim::FRules& PlantRules, const FStep& WeighStep,
-		float TargetGrams, float ScaleStepGrams, float SmellReductionPercent, FBag& OutBag)
+		float TargetGrams, float ScaleStepGrams, float SmellReductionPercent, FBag& OutBag, float ScaleDriftGrams)
 	{
 		if (!(Pan.TrueGrams > 0.f))
 		{
@@ -377,7 +378,7 @@ namespace CraftSim
 
 		FBag Bag;
 		Bag.TrueGrams = Taken;
-		Bag.ShownGrams = ScaleReading(Taken, ScaleStepGrams);
+		Bag.ShownGrams = ScaleReading(Taken, ScaleStepGrams, ScaleDriftGrams);
 		Bag.TargetGrams = TargetGrams;
 		Bag.Verdict = VerdictFor(Taken, TargetGrams, WeighStep.PerfectBand);
 		Bag.SmellReductionPercent = Positive(SmellReductionPercent) < 100.f ? Positive(SmellReductionPercent) : 100.f;

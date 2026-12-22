@@ -80,12 +80,13 @@ int main(int, char** Args)
 				{
 					PlantSim::AdvanceBatchGameHour(Tray.Batch, T.Plants.RulesRow(Tray.RulesRow), 1.f);
 					CraftSim::AddToPan(Scale.Pan, Tray.Batch, T.CraftRules, CraftSim::EGrab::Pinch, Scale.Random);
+					GearSim::UseOn(Scale.Gear, T.ScaleWear, EconomySim::DayOf(Economy.Minute));
 					if (Hour % 5 == 0)
 					{
 						SaveSim::FBagSave Sealed;
 						Sealed.ProductKey = "Product1";
 						Sealed.PackagingRow = "Baggies_100";
-						if (CraftSim::SealBag(Scale.Pan, Tray.Batch, T.Plants.RulesRow(Tray.RulesRow), T.WeighStep, 3.5f, T.ScaleStep, T.SmellCut, Sealed.Bag)) { Shelf.Bags.push_back(Sealed); }
+						if (CraftSim::SealBag(Scale.Pan, Tray.Batch, T.Plants.RulesRow(Tray.RulesRow), T.WeighStep, 3.5f, T.ScaleStep, T.SmellCut, Sealed.Bag, GearSim::ScaleDrift(Scale.Gear, T.ScaleWear))) { Shelf.Bags.push_back(Sealed); }
 					}
 				}
 				if (Pick(Rng, 3) == 0) { PracticeSomething(Player.Skills, T.Skills.Data, Economy.Minute, Rng); }

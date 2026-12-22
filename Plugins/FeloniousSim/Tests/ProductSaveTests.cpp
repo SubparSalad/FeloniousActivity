@@ -17,6 +17,7 @@
 #include "TestFramework.h"
 
 #include "Crafting/CraftModel.h"
+#include "Gear/GearModel.h"
 #include "Growing/PlantModel.h"
 #include "Saving/ProductSaveSections.h"
 #include "Saving/SaveFields.h"
@@ -28,6 +29,7 @@
 #include <cstdlib>
 #include <limits>
 #include <string>
+#include <utility>
 #include <vector>
 
 using namespace SaveSim;
@@ -308,6 +310,44 @@ SIM_TEST("the product's name, every bag, the supplies and the scale come back ex
 		"the pan and the scale's random stream: " + Problem);
 }
 
+SIM_TEST("how far a scale has drifted comes back exactly as it was saved, and one that reads true adds nothing to the save")
+{
+	std::string Problem;
+	FScaleSave Scale;
+	Scale.Pan.TrueGrams = 0.75f;
+	Scale.Random.State = 0xC0DE5EEDu;
+	FFieldWriter TwoNumbers; // all a scale ever saved before any of them drifted
+	TwoNumbers.WriteFloat(1, 0.75f);
+	TwoNumbers.WriteUInt64(2, 0xC0DE5EEDu);
+	const FSection True = WriteScale(Scale);
+	EXPECT_TRUE(True.Version == 1 && True.Payload == TwoNumbers.TakeBytes(), "a scale that reads true saves the same bytes as ever");
+	FScaleSave Back;
+	Back.Gear.Condition = 0.5f;
+	EXPECT_TRUE(ReadScale(True, Back, Problem) && Back.Gear == GearSim::FGear{}, "and those bytes load as a scale that reads true: " + Problem);
+
+	// Each number on its own, so one left out of the save can't hide behind the others.
+	GearSim::FGear All;
+	All.Condition = 0.6180339f;
+	All.LifeScale = 1.0700001f;
+	All.bStuckOn = true;
+	All.Finish = 0.8100001f;
+	All.LastUsedDay = 13;
+	GearSim::FGear Condition, LifeScale, StuckOn, Finish, LastUsedDay, WornOut;
+	Condition.Condition = All.Condition;
+	LifeScale.LifeScale = All.LifeScale;
+	StuckOn.bStuckOn = true;
+	Finish.Finish = All.Finish;
+	LastUsedDay.LastUsedDay = 13;
+	WornOut.Condition = 0.f;
+	for (const auto& [Gear, What] : { std::pair{ Condition, "how worn it is" }, { LifeScale, "its luck" }, { StuckOn, "what it stuck on" }, { Finish, "how well it was built" },
+			{ LastUsedDay, "the last day it was used" }, { WornOut, "a scale at its worst" }, { All, "all of it at once" } })
+	{
+		Scale.Gear = Gear;
+		EXPECT_TRUE(ReadScale(WriteScale(Scale), Back, Problem) && Back.Gear == Gear, std::string(What) + ": " + Problem);
+		EXPECT_TRUE(SameBits(Back.Pan.TrueGrams, 0.75f) && Back.Random.State == 0xC0DE5EEDu, std::string(What) + ": and the pan and the random stream beside it");
+	}
+}
+
 SIM_TEST("bagging saved and reloaded after every tap makes the very same bags as bagging that never was")
 {
 	for (const std::uint32_t Seed : { 1u, 2u, 3u, 4u })
@@ -469,6 +509,27 @@ SIM_TEST("bags, supplies and a scale with broken numbers are refused, and what w
 	Scale.Pan.TrueGrams = 3.4e38f;
 	EXPECT_TRUE(!ReadScale(WriteScale(Scale), ScaleOut, Problem), "a pan heavier than the world is refused");
 	EXPECT_TRUE(!ReadScale(WriteClock({ 600 }), ScaleOut, Problem) && ScaleOut.Pan.TrueGrams == 9.f, "the clock's bytes are refused, not loaded as an empty pan with fresh dice");
+
+	const float Nan = std::numeric_limits<float>::quiet_NaN();
+	GearSim::FGear NoCondition, TooWorn, BetterThanNew, NoLuck, EndlessLuck, TooWellBuilt, BeforeDayOne, NoSuchDay;
+	NoCondition.Condition = Nan;
+	TooWorn.Condition = -0.1f;
+	BetterThanNew.Condition = 1.1f;
+	NoLuck.LifeScale = 0.f;
+	EndlessLuck.LifeScale = std::numeric_limits<float>::infinity();
+	TooWellBuilt.Finish = 1.1f;
+	BeforeDayOne.LastUsedDay = -1;
+	NoSuchDay.LastUsedDay = std::numeric_limits<int>::max();
+	for (const auto& [Gear, What] : { std::pair{ NoCondition, "a wear that isn't a number" }, { TooWorn, "a scale worn past its end" }, { BetterThanNew, "a scale better than new" },
+			{ NoLuck, "a scale with no life at all" }, { EndlessLuck, "a scale that lasts forever" }, { TooWellBuilt, "a scale built better than perfect" },
+			{ BeforeDayOne, "a scale used before the first day" }, { NoSuchDay, "a day that would overflow" } })
+	{
+		FScaleSave Broken;
+		Broken.Gear = Gear;
+		Problem.clear();
+		EXPECT_TRUE(!ReadScale(WriteScale(Broken), ScaleOut, Problem) && !Problem.empty(), std::string(What) + " is refused");
+		EXPECT_TRUE(ScaleOut.Pan.TrueGrams == 9.f && ScaleOut.Gear == GearSim::FGear{}, std::string(What) + ": nothing was changed");
+	}
 }
 
 SIM_TEST("damaged bag bytes never crash the game or load broken numbers")
@@ -595,4 +656,5 @@ SIM_TEST("the product save in Tests/Fixtures/ProductVersion1 still loads (saves 
 	const auto ScaleIt = Loaded.find(FSectionId{ Section::Scale, "Scale" });
 	EXPECT_TRUE(ScaleIt != Loaded.end() && ReadScale(ScaleIt->second, Scale, Problem), "the scale: " + Problem);
 	EXPECT_TRUE(Scale.Pan.TrueGrams == 0.75f && Scale.Random.State == 0xC0DE5EEDu, "the buds on the pan and the scale's random stream");
+	EXPECT_TRUE(Scale.Gear == GearSim::FGear{}, "a scale from before any of them drifted reads true");
 }

@@ -5,6 +5,8 @@ Build_FloorStash_1,2,Build_FloorStash,1,Lift the board,Force,Fixed,1,0.15,0.8,0.
 Build_FloorStash_2,2,Build_FloorStash,2,Set it flush,Finish,Fixed,1,0.05,0.5,0,None,False,2,"The value is how flush the board sits, from 0 to 1. Counts twice as much as lifting."
 Bag_Mylar_1,4,Bag_Mylar,1,Weigh,Weight,Order,0,0.05,0.5,0,None,False,0,"As Bag_Zip_1."
 Clean_TrimKit_1,4,Clean_TrimKit,1,Wipe them down,Finish,Fixed,1,0.1,0.7,0,None,False,1,"The value is how much of the resin came off, from 0 to 1. Nine tenths is clean."
+Calibrate_Scale_1,4,Calibrate_Scale,1,Put the weight on,Weight,Fixed,50,0.05,0.5,0,None,False,1,"Grams on the pan against the 50 g weight. A clear pan is perfect, and buds left beside the weight spoil it. A measurement, so skill never widens it."
+Calibrate_Jeweler_1,4,Calibrate_Jeweler,1,Put the weight on,Weight,Fixed,50,0.05,0.5,0,None,False,1,"As Calibrate_Scale_1."
 Cook_Noodles_1,5,Cook_Noodles,1,Take it off the heat,Time,Fixed,20,3,12,10,SmokeAlarm,True,1,"The value is real seconds on the heat in the mini-game. Ten seconds past the target and it burns."
 Repair_Timer_1,5,Repair_Timer,1,Open it up,Force,Fixed,1,0.1,0.6,0,None,False,1,"The value is how hard you pry, where 1 is just right. Steps stay this vague on purpose: no real repair instructions (content rules)."
 Repair_Timer_2,5,Repair_Timer,2,Fit the parts,Finish,Fixed,1,0.05,0.5,0,None,False,2,"The value is how neatly it goes back together, from 0 to 1. Counts twice as much as opening it."

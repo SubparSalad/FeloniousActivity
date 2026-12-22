@@ -25,6 +25,7 @@ Kit_pH,4,pH test kit,Gaugely,Meter,Consumable,Online,12,1,0,0,0,0,0,0,0,0,50,Rev
 Filter_Water,4,Water filter pitcher,Corvale Hardware,Watering,Consumable,Online,25,1,0,0,0,0,0,0,0,0,40,WaterQuality,30,"Filtered water instead of tap (#289). Uses is fills per cartridge."
 Loupe_60x,4,"Jeweler's loupe, 60x",Gaugely,Meter,Tool,Online,9,1,0,0,0,0,0,0,0,0,0,RevealsTrichomes,1,"Check ripeness by eye (#16)."
 Scale_Jeweler,4,"Jeweler's scale, 0.01 g",Tarewell,Tool,Upgrade,Online,16,1,0,0,0,0,0,0,0,0,0,ScaleStepGrams,0.01,"Exact bags, fewer complaints."
+Weight_Calibration,4,"Calibration weight, 50 g",Tarewell,Tool,Tool,Online,7,1,0,0,0,0,0,0,0,0,0,None,0,"Sets a scale that has drifted right again (C19). It never runs out, and it costs less than a better scale."
 DryingLine,4,Drying line and clips,Corvale Hardware,Tool,Tool,Online,10,1,0,0,0,0,0,0,0,0,0,HangDrying,1,"Hang whole branches to dry slowly (#17)."
 Jars_Cure,4,"Glass jars, 6 x 1 L",Corvale Hardware,Storage,Tool,Online,18,1,0,0,0,0,0,90,0,6,0,CureCapacityGrams,170,"Curing and smell-proof storage (#17). About an ounce per jar."
 Bags_Mylar_50,4,"Smell-proof bags, 50",Packrat,Packaging,Consumable,Online,12,1,0,0,0,0,0,70,0,0,50,None,0,"Pricier bags that hold smell in."

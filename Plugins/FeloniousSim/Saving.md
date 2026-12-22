@@ -40,7 +40,7 @@ To keep a copy of a run, or go back to one, follow [Backups and recovery](../../
 | Product | 20 | the product's save id (`Product1` in version one) | The product's name, empty until the player names it, and the strain it is made from | Feature 10 |
 | Supplies | 21 | none | Seeds left by `DT_Seeds` row, and supplies left by `DT_Equipment` row, such as empty baggies | The starter kit, then feature 9 |
 | Bags | 22 | the container's save id | Every sealed bag in it, in order: its product, its packaging row, its true weight, what the scale showed, the order it was made for, light, heavy or exact, and its report card | Feature 9 |
-| Scale | 23 | the scale's save id | The buds on the pan and the scale's random stream, so a reload can't re-roll the next pinch | Feature 9 |
+| Scale | 23 | the scale's save id | The buds on the pan and the scale's random stream, so a reload can't re-roll the next pinch. From demo version 4 also how far it has drifted, so a reload can't undo that; a scale that reads true adds nothing | Feature 9 |
 | Money | 30 | none | The cash jar, your price per gram, and today's and yesterday's money for the summary (from version 3 with the day's tips and credit given and paid back) | `UEconomyComponent` |
 | Orders | 31 | none | Each regular by name (how much they want to buy, budget left, visits), the open orders, and the economy's random stream. From version 3 each open order also saves whether it is on credit, when its customer knocked, and whether the waiting text went and the door was answered | `UEconomyComponent` |
 | Bills | 32 | none | Each bill by name (when it is next due, how late it is), and whether the run ended in eviction | `UEconomyComponent` |
@@ -115,6 +115,7 @@ How the bagging code will use it (written ahead for build weeks 10 to 12; nothin
 4. A sale hands a bag over and puts cash in the jar: the bag leaves the shelf's **Bags** section in the same save action as the economy's change.
 5. When the player names the product (feature 10), write the **Product** section. Order texts read the name from there after a reload.
 6. On load, read each bag's smell cut again from its packaging row in `DT_Equipment`, so a balance change to the packaging reaches bags already sealed.
+7. From demo version 4 the first bag of a day wears the scale, and calibrating sets it right ([scales that drift](../../Data/README.md#scales-that-drift-demo-version-4)). Both change `FScaleSave::Gear`, so write the **Scale** section after each. Any other piece of gear can be saved the same way, with `WriteGear` and `ReadGear` inside its own section.
 
 ## Skills in the save (demo version 4)
 

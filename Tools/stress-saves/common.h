@@ -3,6 +3,7 @@
 
 #include "CraftData.h"
 #include "EconomyData.h"
+#include "GearData.h"
 #include "HeatData.h"
 #include "PlantData.h"
 #include "SaveTestStorage.h"
@@ -11,6 +12,7 @@
 #include "Crafting/CraftModel.h"
 #include "Economy/EconomyModel.h"
 #include "Economy/RegularsModel.h"
+#include "Gear/GearModel.h"
 #include "Growing/PlantModel.h"
 #include "Heat/HeatModel.h"
 #include "Progression/SkillModel.h"
@@ -63,10 +65,12 @@ namespace Stress
 		CraftSim::FStep WeighStep = Craft.Recipe("Bag_Zip").Steps[0];
 		float ScaleStep = SimTest::FCraftData::Number(Craft.Equipment, "Scale_Pocket", "EffectAmount");
 		float SmellCut = SimTest::FCraftData::Number(Craft.Equipment, "Baggies_100", "SmellReductionPercent");
+		SimTest::FGearData Gear = SimTest::LoadGearData(Root() + "/Data");
+		GearSim::FWear ScaleWear = Gear.In("Scale_Pocket", 6); // in a version where scales drift
 
 		FTables()
 		{
-			for (const auto* List : { &Plants.Problems, &VersionOne.Problems, &Remembering.Problems, &Craft.Problems, &Heat.Problems, &Skills.Problems })
+			for (const auto* List : { &Plants.Problems, &VersionOne.Problems, &Remembering.Problems, &Craft.Problems, &Heat.Problems, &Skills.Problems, &Gear.Problems })
 			{
 				for (const std::string& Problem : *List)
 				{
