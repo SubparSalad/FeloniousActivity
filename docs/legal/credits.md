@@ -42,7 +42,7 @@ The page made from [`Tools/prototype`](../../Tools/prototype/README.md) uses the
 | [LLVM's](https://github.com/emscripten-core/emscripten/blob/main/system/lib/libcxx/LICENSE.TXT) C++ library | Apache 2.0, with an exception for programs built with it | Nothing, for a built program |
 | [dlmalloc](https://github.com/emscripten-core/emscripten/blob/main/system/lib/dlmalloc.c), which hands out memory | Given to the public (CC0) | Nothing |
 
-**The page shows none of this yet.** It's a small gap while the link is private. Before it gets a public link, put this at the bottom of the page or in its settings:
+**The page shows this** under **Settings, About**, from `Tools/prototype/web/about.js`. Change both when something is added:
 
 > Built with Emscripten, Copyright (c) 2010-2014 Emscripten authors, with portions of Node.js, Copyright Joyent, Inc. and other Node contributors, and musl, Copyright © 2005-2020 Rich Felker, et al. All are used under this license:
 >

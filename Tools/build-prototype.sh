@@ -28,14 +28,15 @@ REPLAY="$REPO_ROOT/Tools/playtest/ReplaySession.cpp"
 compile_all em++ "$BUILD_DIR/objects" "$REPLAY"
 
 # The tables, laid out as in the repository. Every table goes in, so a new one the core
-# starts to read is never forgotten; the notes beside them stay out.
+# starts to read is never forgotten; the notes beside them stay out. The balance sweep's
+# list says which numbers the page has a slider for.
 TABLES="$BUILD_DIR/tables"
 mkdir -p "$TABLES"
-(cd "$REPO_ROOT" && find Data Tools/prototype Tools/playtest -name '*.csv' -exec cp --parents -t "$TABLES" {} +)
+(cd "$REPO_ROOT" && find Data Tools/prototype Tools/playtest Tools/balance/levers.csv -name '*.csv' -exec cp --parents -t "$TABLES" {} +)
 
 LINK_FLAGS=(-O2 -sMODULARIZE=1 -sEXPORT_ES6=1 -sSINGLE_FILE=1 -sENVIRONMENT=web,worker,node
   -sALLOW_MEMORY_GROWTH=1 -sSTACK_SIZE=8MB -sDYNAMIC_EXECUTION=0 --embed-file "$TABLES@/")
-SIM_FLAGS=(-sEXPORTED_FUNCTIONS=_proto_call -sEXPORTED_RUNTIME_METHODS=ccall,cwrap,UTF8ToString --no-entry)
+SIM_FLAGS=(-sEXPORTED_FUNCTIONS=_proto_call -sEXPORTED_RUNTIME_METHODS=ccall,FS --no-entry)
 REPORT_FLAGS=(-sEXPORTED_RUNTIME_METHODS=callMain,FS)
 
 echo "Linking the game and the playtest report, each as WebAssembly and as JavaScript..."
@@ -65,7 +66,7 @@ if [[ -d "$REPO_ROOT/Tools/prototype/web" ]]; then
 else
   echo "The touch screens aren't in this branch yet, so this is the game without a page."
 fi
-cp "$CORE/core.js" "$MADE"/*.mjs "$OUT/"
+cp "$CORE"/*.js "$MADE"/*.mjs "$OUT/"
 echo
 echo "Built $OUT:"
-(cd "$OUT" && du -h --apparent-size -- *.mjs core.js | sed 's/^/  /')
+(cd "$OUT" && du -h --apparent-size -- *.mjs core.js numbers.js | sed 's/^/  /')

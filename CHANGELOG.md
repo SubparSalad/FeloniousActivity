@@ -14,6 +14,8 @@ Changes collect under **Unreleased** until a build is made. Then that heading be
 
 ### Added
 
+- **Try other numbers** in the browser prototype: sliders for the rent, the price your phone starts on, how late a first text can come, how fast plants grow and how long a day lasts. A run you start there plays by yours until it ends, Continue and a copied save included, and the pause screen and the playtest report say what was changed. **Copy my numbers** gives you the table cells to change if you want to keep one, and the line that plays them through the balance sweep. A robot plays a week with every slider at each end, in the browser and on the PC, to make sure a slider does exactly what changing the table does. No game numbers changed.
+- **Delete everything** in the browser prototype, under Settings, About: your run, the lists behind the playtest report, your settings and the numbers you tried, all gone from that phone. The same page says what is kept and shows the notices of the software the page is built with.
 - The balance sweep also moves the latest hour for a regular's first text. It changes nothing about the first rent between 11 a.m. and 6 p.m., only how long the phone stays quiet on day 1.
 - A guide for when the game is slow, every click spelled out for Linux (`docs/guides/when-the-game-is-slow.md`): rule out false alarms, switch parts of the room off one at a time to see what each costs, then a fix for the lamps, the sun, the plant's shadow, the bounced light, the dust, the screens and the Blueprints, plus how to track down freezes. It picks up where the speed check stops, and it lists which commands nobody has confirmed on Linux. Not tried in Unreal yet.
 - Drafts of a privacy notice, a player license and credits for other people's work (`docs/legal/`), not published and not legal advice. The notice says what the code really does today: the browser version keeps your run in your own browser and sends nothing to the developer, and the name you type for your product never gets into the playtest log. The words for testers now say that Claude, an AI, helps sort the notes, and the packaging script puts the credits Epic asks for in every build. The page also lists what to ask a lawyer and when.
@@ -101,6 +103,8 @@ Changes collect under **Unreleased** until a build is made. Then that heading be
 
 ### Fixed
 
+- The browser prototype's end-of-day page shows all of itself on a small phone or with large text. Its buttons used to cover part of it.
+- Scrolling with a thumb that lands on a slider no longer moves the slider (the browser prototype).
 - One full watering no longer tells you the plant is drowning. That line is now for a pot that was still soaked in the morning and got more water anyway (the browser prototype, and the rule for version one's day summary).
 - A customer you opened the door to no longer texts that nobody answered when they leave with nothing. They saw you.
 - A bag you had sold can't come back after a damaged save. When the main save file was damaged, the game rightly went on from the backup, but if another program held the files at that moment, changes from the lost save could slip into the new one on the next start.

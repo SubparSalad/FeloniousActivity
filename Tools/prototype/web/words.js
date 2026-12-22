@@ -52,6 +52,11 @@ export const ORDER_STATUS = {
   SentAway: 'Sent away',
 };
 
+// Asked before a new run takes the place of the one on this device.
+export function startOverText(last) {
+  return `Start over? Your run${last ? ` on day ${last.day}` : ''} will be deleted.`;
+}
+
 export function capital(text) {
   return text ? text[0].toUpperCase() + text.slice(1) : '';
 }

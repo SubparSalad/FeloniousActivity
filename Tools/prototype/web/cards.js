@@ -1,10 +1,11 @@
 // The full-screen cards: the title, naming your product, Pruitt's note, the end
 // of the day, pause, settings, the playtest page and the eviction.
 
+import { aboutPage } from './about.js';
 import { bag } from './art.js';
-import { setHtml } from './dom.js';
-import { ROWS, TABS } from './settings.js';
-import { escapeHtml, gramsText, reasonText } from './words.js';
+import { copyText, moveSlider, setHtml, showQuestion, slider } from './dom.js';
+import { ABOUT, ROWS, TABS } from './settings.js';
+import { escapeHtml, gramsText, reasonText, startOverText } from './words.js';
 
 function make(className, html) {
   const node = document.createElement('div');
@@ -22,6 +23,12 @@ function wire(root, actions) {
   });
 }
 
+// Which numbers this run changed, for the cards that stop it. Nothing for a run by the game's own.
+function changedNumbers(core) {
+  const lines = core.numbersText(core.numbers());
+  return lines ? `<div class="card changed"><h3>This run plays by other numbers</h3>${lines.split('\n').map((line) => `<p>${escapeHtml(line)}</p>`).join('')}</div>` : '';
+}
+
 export function createTitle(game) {
   const root = make('screen title');
   let asking = false;
@@ -29,12 +36,14 @@ export function createTitle(game) {
   const draw = (ui) => {
     const last = game.lastRun();
     const canContinue = ui.core.hasSave();
+    const about = [...(last ? [`Day ${last.day}`, `${ui.core.moneyText(last.cents)} in the jar`] : []), ...(Object.keys(ui.core.savedNumbers()).length ? ['other numbers'] : [])];
     setHtml(root, `<div class="title-top"><h1>Felonious<br>Activity</h1><p class="tag">Suspected of everything. Convicted of nothing.</p></div>
-      ${asking ? `<div class="card ask"><p>${last ? `Start over? Your run on day ${last.day} will be deleted.` : 'Start over? Your run will be deleted.'}</p>
+      ${asking ? `<div class="card ask"><p>${startOverText(last)}</p>
         <div class="pair"><button class="btn" data-act="fresh">Start over</button><button class="btn primary" data-act="keep">Keep my run</button></div></div>`
       : `<div class="stack">
-        ${canContinue ? `<button class="btn primary wide" data-act="continue">Continue${last ? `<small>Day ${last.day} · ${ui.core.moneyText(last.cents)} in the jar</small>` : ''}</button>` : ''}
+        ${canContinue ? `<button class="btn primary wide" data-act="continue">Continue${about.length ? `<small>${about.join(' · ')}</small>` : ''}</button>` : ''}
         <button class="btn ${canContinue ? '' : 'primary'} wide" data-act="new">New run</button>
+        <button class="btn wide" data-act="sliders">Try other numbers</button>
         <button class="btn wide" data-act="settings">Settings</button>
         ${ui.core.logs().length ? '<button class="btn quiet wide" data-act="playtest">Playtest report</button>' : ''}
         ${pasting ? `<textarea class="paste" rows="2" aria-label="A copied save" placeholder="Paste a copied save here"></textarea><button class="btn wide" data-act="load">Load this save</button>${ui.core.hasSave() ? '<p class="dim small">This replaces the run you have now.</p>' : ''}`
@@ -45,9 +54,10 @@ export function createTitle(game) {
   let ui = null;
   wire(root, {
     continue: () => game.resume(),
-    new: () => { if (ui.core.hasSave()) { asking = true; draw(ui); } else game.newRun(); },
+    new: () => { if (ui.core.hasSave()) { asking = true; draw(ui); showQuestion(root); } else game.newRun(); },
     fresh: () => { asking = false; game.newRun(); },
     keep: () => { asking = false; draw(ui); },
+    sliders: () => game.open('sliders'),
     settings: () => game.open('settings'),
     playtest: () => game.open('playtest'),
     paste: () => { pasting = true; draw(ui); },
@@ -137,7 +147,8 @@ function weekDots(today, rentDay) {
 }
 
 export function createSummary(game) {
-  const root = make('screen summary');
+  const root = make('screen summary', '<div class="screen-body"></div><div class="screen-foot"></div>');
+  const [body, foot] = root.children;
   wire(root, { wake: () => game.wake(), quit: () => game.quit() });
   function draw({ view, core }) {
     const s = view.summary;
@@ -147,8 +158,7 @@ export function createSummary(game) {
     const weekday = core.dayText(s.rentWeekday * 1440).split(' ')[0];
     const rent = days === 0 ? `Rent, ${core.moneyText(s.rentCents)}, was due today` : days === 1 ? `Rent, ${core.moneyText(s.rentCents)}, is due tomorrow` : `Rent, ${core.moneyText(s.rentCents)}, is due in ${days} days, on ${weekday}`;
     const row = (name, value, kind = '') => `<dt>${name}</dt><dd class="${kind}">${value}</dd>`;
-    setHtml(root, `<div class="screen-body">
-      <p class="dim">${core.dayText((s.day - 1) * 1440)}</p><h1>End of the day</h1>
+    setHtml(body, `<p class="dim">${core.dayText((s.day - 1) * 1440)}</p><h1>End of the day</h1>
       ${s.moneyLine ? `<p class="lead line">${escapeHtml(core.text(s.moneyLine))}</p>` : ''}
       ${s.plantLine ? `<p class="lead line plant-line">${escapeHtml(core.text(s.plantLine))}</p>` : ''}
       <div class="card"><h3>Money</h3><dl class="rows">
@@ -156,25 +166,28 @@ export function createSummary(game) {
         <p class="rent-line">${rent}</p>${weekDots(s.weekday, s.rentWeekday)}</div>
       <div class="card"><h3>Product</h3><dl class="rows">
         ${row('Bags sold', s.bagsSold ? `${s.bagsSold} · ${gramsText(s.gramsSold)}` : '0')}${row('Bags on the table', s.bagsOnTable)}${row('Buds left', gramsText(s.gramsOnTrays))}
-        ${row('Orders', s.ordersTexted)}${row('Customers lost', s.customersLost, s.customersLost ? 'bad' : '')}</dl></div>
-      </div>
-      <div class="screen-foot"><p class="saved ${s.saved ? 'good' : 'dim'}">${s.saved ? '✓ Saved' : 'Saving'}</p>
-        <button class="btn" data-act="quit">Save and quit</button><button class="btn primary" data-act="wake" ${s.saved ? '' : 'disabled'}>Wake up</button></div>`);
+        ${row('Orders', s.ordersTexted)}${row('Customers lost', s.customersLost, s.customersLost ? 'bad' : '')}</dl></div>`);
+    setHtml(foot, `<p class="saved ${s.saved ? 'good' : 'dim'}">${s.saved ? '✓ Saved' : 'Saving'}</p>
+      <button class="btn" data-act="quit">Save and quit</button><button class="btn primary" data-act="wake" ${s.saved ? '' : 'disabled'}>Wake up</button>`);
   }
-  return { el: root, region: 'full', pauses: true, opened(ui) { draw(ui); root.scrollTop = 0; }, update: draw };
+  return { el: root, region: 'full', pauses: true, opened(ui) { draw(ui); body.scrollTop = 0; }, update: draw };
 }
 
 export function createEviction(game) {
   const root = make('screen eviction');
-  wire(root, { fresh: () => game.newRun(), quit: () => game.quit(), playtest: () => game.open('playtest') });
+  let numbers = {};
+  wire(root, { fresh: () => game.newRun(numbers), quit: () => game.quit(), sliders: () => game.open('sliders'), playtest: () => game.open('playtest') });
   function draw({ view, core }) {
     if (!view.ending) return;
+    numbers = core.numbers(); // starting over keeps them
+    const changed = changedNumbers(core);
     const text = core.text(view.ending.line);
     // The first word is the headline, as on a notice.
     const [, head, rest] = text.match(/^(\S+)\s+([\s\S]*)$/) || [null, text, ''];
     setHtml(root, `<div class="screen-body"><h1>${escapeHtml(head)}</h1><p class="lead">${escapeHtml(rest)}</p>
-      <button class="btn quiet wide" data-act="playtest">Playtest report</button></div>
-      <div class="screen-foot"><button class="btn primary" data-act="fresh">Start over</button><button class="btn" data-act="quit">Quit to title</button></div>`);
+      ${changed}
+      <div class="stack"><button class="btn quiet wide" data-act="sliders">Try other numbers</button><button class="btn quiet wide" data-act="playtest">Playtest report</button></div></div>
+      <div class="screen-foot"><button class="btn primary" data-act="fresh">Start over${changed ? '<small>with these numbers</small>' : ''}</button><button class="btn" data-act="quit">Quit to title</button></div>`);
   }
   return { el: root, region: 'full', pauses: true, opened: draw, update: draw };
 }
@@ -196,6 +209,7 @@ export function createPause(game) {
       <div class="stack"><button class="btn primary wide" data-act="resume">Resume</button><button class="btn wide" data-act="settings">Settings</button>
         <button class="btn wide" data-act="playtest">Playtest report</button><button class="btn wide" data-act="quit">Quit to title</button></div>
       <p class="dim small">Your run is saved as you play.</p>
+      ${changedNumbers(core)}
       <div class="card"><h3>Controls</h3><dl class="controls">${CONTROLS.map(([how, what]) => `<dt>${how}</dt><dd>${what}</dd>`).join('')}</dl></div></div>`);
   }
   return { el: root, region: 'full', pauses: true, opened: draw, update: draw };
@@ -208,16 +222,19 @@ export function createSettingsScreen(game) {
     <div class="screen-foot"><button class="btn" data-act="reset">Put everything back</button></div>`);
   const at = (name) => root.querySelector(`[data-at="${name}"]`);
   let tab = TABS[0];
+  let asking = false;
 
   function control(row) {
     const value = settings.get(row.key);
     if (row.options) return `<div class="seg">${row.options.map(([v, name]) => `<button data-act="pick" data-key="${row.key}" data-value="${v}" aria-pressed="${v === value}">${name}</button>`).join('')}</div>`;
-    if ('min' in row) return `<div class="slide-row"><input type="range" data-key="${row.key}" aria-label="${row.name}" min="${row.min}" max="${row.max}" step="${row.step}" value="${value}" style="--share:${(value - row.min) / (row.max - row.min)}"><output>${value}${row.unit}</output></div>`;
+    if ('min' in row) return `<div class="slide-row">${slider({ key: row.key, label: row.name, min: row.min, max: row.max, step: row.step, value, words: value + row.unit })}<output>${value}${row.unit}</output></div>`;
     return `<div class="seg"><button data-act="pick" data-key="${row.key}" data-value="true" aria-pressed="${value === true}">On</button><button data-act="pick" data-key="${row.key}" data-value="false" aria-pressed="${value === false}">Off</button></div>`;
   }
   function draw() {
     setHtml(at('tabs'), TABS.map((t) => `<button data-act="tab" data-value="${t}" aria-pressed="${t === tab}">${t}</button>`).join(''));
-    setHtml(at('rows'), ROWS.filter((r) => r.tab === tab).map((row) => `<div class="set-row"><p><strong>${row.name}</strong></p>${control(row)}<p class="dim small">${escapeHtml(row.help)}</p></div>`).join(''));
+    setHtml(at('rows'), tab === ABOUT ? aboutPage(asking)
+      : ROWS.filter((r) => r.tab === tab).map((row) => `<div class="set-row"><p><strong>${row.name}</strong></p>${control(row)}<p class="dim small">${escapeHtml(row.help)}</p></div>`).join(''));
+    root.querySelector('.screen-foot').hidden = tab === ABOUT;
   }
   root.addEventListener('input', (event) => {
     const { key } = event.target.dataset;
@@ -225,13 +242,13 @@ export function createSettingsScreen(game) {
     const row = ROWS.find((r) => r.key === key);
     const value = Number(event.target.value);
     settings.set(key, value);
-    event.target.style.setProperty('--share', (value - row.min) / (row.max - row.min));
+    moveSlider(event.target, `${value}${row.unit}`);
     event.target.nextElementSibling.textContent = `${value}${row.unit}`;
   });
   root.addEventListener('change', (event) => { if (event.target.dataset.key) game.sound(event.target.dataset.key === 'CuesVolume' ? 'PhoneBuzz' : 'ScaleBeep'); });
   wire(root, {
     back: () => game.back(),
-    tab: (button) => { tab = button.dataset.value; at('rows').scrollTop = 0; draw(); },
+    tab: (button) => { tab = button.dataset.value; asking = false; at('rows').scrollTop = 0; draw(); },
     pick: (button) => {
       const row = ROWS.find((r) => r.key === button.dataset.key);
       const raw = button.dataset.value;
@@ -240,40 +257,26 @@ export function createSettingsScreen(game) {
       draw();
     },
     reset: () => { settings.reset(); draw(); },
+    ask: () => { asking = true; draw(); showQuestion(root); },
+    keep: () => { asking = false; draw(); },
+    forget: () => { tab = TABS[0]; game.forget(); },
   });
-  return { el: root, region: 'full', pauses: true, opened: draw, update() {} };
+  return { el: root, region: 'full', pauses: true, opened() { asking = false; draw(); }, update() {} };
 }
 
 // For whoever runs the fun check. Everything stays on this device until the
 // person playing copies it out themselves.
 export function createPlaytest(game) {
   const root = make('screen playtest', `<div class="screen-head"><h2>Playtest report</h2><button class="btn quiet" data-act="back">Done</button></div>
-    <div class="screen-body"><p class="dim small">Made from the log of this sitting. It stays on this device unless you copy it out.</p>
+    <div class="screen-body"><p class="dim small">Made from the logs of your latest sittings. It stays on this device unless you copy it out.</p>
       <pre class="report small" data-at="report">Working it out…</pre></div>
     <div class="screen-foot"><button class="btn" data-act="save">Copy the save</button><button class="btn primary" data-act="copy">Copy the report</button></div>`);
   const at = (name) => root.querySelector(`[data-at="${name}"]`);
   let ui = null;
-  async function copy(text, button) {
-    const words = button.textContent;
-    let ok = false;
-    try {
-      await navigator.clipboard.writeText(text);
-      ok = true;
-    } catch (error) {
-      // No clipboard here: put the text on the page, selected, so it can be copied by hand.
-      at('report').textContent = text;
-      const range = document.createRange();
-      range.selectNodeContents(at('report'));
-      window.getSelection().removeAllRanges();
-      window.getSelection().addRange(range);
-    }
-    button.textContent = ok ? 'Copied' : 'Selected. Copy it by hand';
-    setTimeout(() => { button.textContent = words; }, 2200);
-  }
   wire(root, {
     back: () => game.back(),
-    copy: (button) => copy(at('report').textContent, button),
-    save: (button) => copy(ui.core.exportSave(), button),
+    copy: (button) => copyText(at('report').textContent, button, at('report')),
+    save: (button) => copyText(ui.core.exportSave(), button, at('report')),
   });
   return {
     el: root,

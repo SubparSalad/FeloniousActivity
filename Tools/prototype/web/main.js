@@ -17,8 +17,9 @@ import * as cards from './cards.js';
 import * as art from './art.js';
 import { createCaptions } from './captions.js';
 import { createSettings, store } from './settings.js';
+import { createSliders } from './sliders.js';
 import { createSound, vibrate } from './sound.js';
-import { setHtml } from './dom.js';
+import { forgiveScrolls, setHtml } from './dom.js';
 import { capital, escapeHtml, reasonText } from './words.js';
 
 const $ = (id) => document.getElementById(id);
@@ -266,10 +267,19 @@ const game = {
   close() { under = []; if (open === 'phone' || open === 'note') sound.play('PutDown'); show(''); },
   quit() { captions.clear(); under = []; view = { ...view, phase: 'title' }; show('title'); },
 
-  newRun() { start(() => core.newGame({ seed: (Date.now() ^ (Math.random() * 0x7fffffff)) >>> 0, tester: 'P1' })); },
+  // numbers is what the run changes, such as { Rent: 200 }. Left out, it plays by the game's own.
+  newRun(numbers) { start(() => core.newGame({ seed: (Date.now() ^ (Math.random() * 0x7fffffff)) >>> 0, tester: 'P1', numbers })); },
   resume() { start(() => core.resume()); },
   paste(text) { start(() => core.importSave(text)); },
   lastRun: () => store.read(LAST_RUN),
+  // Takes everything the page keeps off this device, and starts as on the first visit.
+  forget() {
+    core.forget();
+    store.clear();
+    settings.forget();
+    this.quit();
+    toast('Everything is deleted');
+  },
 };
 
 function start(begin, then) {
@@ -286,6 +296,7 @@ function start(begin, then) {
       refuse(reply.why); // a save that can't be read: stay on the title
       return;
     }
+    rules = core.rules; // a run can have numbers of its own
     take(reply);
     show('');
     // A can that has watered already lives by the pot.
@@ -484,13 +495,14 @@ document.addEventListener('keydown', (event) => {
   lastInput = 'keyboard';
   sound.unlock();
   if (event.key !== 'Escape') return;
-  if (open === 'settings' || open === 'playtest') game.back();
+  if (open === 'settings' || open === 'playtest' || open === 'sliders') game.back();
   else if (open === 'pause' || (screens[open] && screens[open].region === 'room')) game.close();
   else if (!open) game.open('pause');
 }, true);
 document.addEventListener('contextmenu', (event) => { if (!event.target.closest('input, pre')) event.preventDefault(); });
 $('pause-button').addEventListener('click', () => { if (view.phase === 'awake') { sound.play('Tap'); game.open('pause'); } });
 settings.onChange(() => { sound.volumes(); draw(); });
+forgiveScrolls();
 
 // ---- Start ----
 
@@ -528,7 +540,7 @@ async function boot() {
   screens = {
     title: cards.createTitle(game), note: cards.createNote(game), naming: cards.createNaming(game), summary: cards.createSummary(game),
     eviction: cards.createEviction(game), pause: cards.createPause(game), settings: cards.createSettingsScreen(game), playtest: cards.createPlaytest(game),
-    phone: createPhone(game), station: createStation(game), trim: createTrim(game),
+    sliders: createSliders(game), phone: createPhone(game), station: createStation(game), trim: createTrim(game),
   };
   room.goTo('closet', true);
   $('boot').remove();

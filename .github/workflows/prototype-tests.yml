@@ -1,7 +1,7 @@
 name: Browser prototype
 
 # Builds the browser prototype and checks that it plays the same game in a browser as
-# on a PC: a robot plays five weeks, and every answer, session log and playtest report
+# on a PC: a robot plays seven weeks, and every answer, session log and playtest report
 # has to match, byte for byte. Runs only when something it's built from changes.
 # The same check runs on your PC with: bash Tools/test-prototype.sh
 
@@ -11,6 +11,8 @@ on:
     paths:
       - Data/**
       - Plugins/FeloniousSim/**
+      - Tools/balance-sweep.py
+      - Tools/balance/levers.csv
       - Tools/build-prototype.sh
       - Tools/test-prototype.sh
       - Tools/playtest/**
@@ -20,6 +22,8 @@ on:
     paths:
       - Data/**
       - Plugins/FeloniousSim/**
+      - Tools/balance-sweep.py
+      - Tools/balance/levers.csv
       - Tools/build-prototype.sh
       - Tools/test-prototype.sh
       - Tools/playtest/**

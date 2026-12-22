@@ -19,7 +19,7 @@ The [LICENSE](../../LICENSE) file at the top of the repository is a different th
 | **Before the first tester** (about build week 9) | Fill in the three blanks in the [tester notice](privacy-notice.md#part-1-for-testers), then print it or send it. Settle L1 to L3 below |
 | **Before a build leaves your PC** | Send the [test build terms](player-license.md#for-a-test-build) with it. Epic's license asks for this, even when the build is free |
 | **With the first packaged build** | Do the [ten-minute check](privacy-notice.md#check-it-on-the-first-build) that the game sends nothing |
-| **Before the browser version gets a public link** | Add a delete button and the credits to the page, and check what claude.ai does with a run ([why](privacy-notice.md#before-the-browser-version-goes-public)) |
+| **Before the browser version gets a public link** | Decide whether it keeps its lists of what happened for everybody, and check what claude.ai does with a run ([why](privacy-notice.md#before-the-browser-version-goes-public)) |
 | **Before the Steam page** (stage 4) | Take the [questions below](#what-to-ask-a-lawyer) to the lawyer hour that's already planned for the company and contracts |
 
 Blanks look like `[CONTACT EMAIL]`. **Fill them in on the copy you give people, never in this repository.** It's public, and your name, email and address don't belong in it.

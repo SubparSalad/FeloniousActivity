@@ -844,10 +844,14 @@ button {
   line-height: 1.15;
 }
 
+/* The part between the head and the foot scrolls, so the buttons at the bottom never cover any of it. */
 .screen-body {
   flex: 1;
   min-height: 0;
   padding: 4px 16px 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
 }
 
 .screen-foot {
@@ -985,7 +989,7 @@ p {
   outline: 2px solid var(--focus);
 }
 
-/* A slider thick enough for a thumb. */
+/* A slider thick enough for a thumb. Sideways moves it, up and down still scrolls the page. */
 input[type="range"] {
   --share: 0.5;
   appearance: none;
@@ -995,7 +999,7 @@ input[type="range"] {
   height: 44px;
   margin: 0;
   background: transparent;
-  touch-action: none;
+  touch-action: pan-y;
 }
 
 input[type="range"]::-webkit-slider-runnable-track {
@@ -1674,22 +1678,22 @@ input[type="range"]::-moz-range-thumb {
   color: var(--dim);
 }
 
-.eviction .lead + .btn {
-  margin-top: 20px;
-}
-
 .eviction {
   background: #000;
 }
 
+/* In the middle while it fits, and from the top down when it doesn't. */
 .eviction .screen-body {
   display: flex;
   flex-direction: column;
-  justify-content: center;
+}
+
+.eviction .stack {
+  margin-bottom: auto;
 }
 
 .eviction h1 {
-  margin-bottom: 16px;
+  margin: auto 0 16px;
   font-size: clamp(40px, 14vw, 62px);
   font-weight: 900;
 }
@@ -1698,22 +1702,11 @@ input[type="range"]::-moz-range-thumb {
   background: #000;
 }
 
-/* ---------- Settings and the playtest page ---------- */
-
-.settings-screen,
-.playtest {
-  overflow: hidden;
-}
+/* ---------- Settings, other numbers and the playtest page ---------- */
 
 .settings-screen .tabs {
   flex: 0 0 auto;
   margin: 0 12px 6px;
-}
-
-.settings-screen .screen-body,
-.playtest .screen-body {
-  overflow-y: auto;
-  touch-action: pan-y;
 }
 
 .set-row {
@@ -1726,9 +1719,70 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .slide-row {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 12px;
+}
+
+/* Where the game's own number sits on a slider. The thumb is 28 wide, so its middle never reaches the ends. */
+.slide-row i {
+  position: absolute;
+  left: calc(14px + var(--share) * (100% - 28px));
+  width: 3px;
+  height: 18px;
+  margin-left: -1.5px;
+  border-radius: 2px;
+  background: var(--world-label);
+  pointer-events: none;
+}
+
+.slide-row i + input {
+  position: relative;
+}
+
+.number {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+}
+
+.number output {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.moved .number output {
+  color: var(--focus);
+  font-weight: 700;
+}
+
+.screen-foot .ask {
+  flex: 1;
+}
+
+.sliders .pair {
+  margin-top: 14px;
+}
+
+.changed p:last-child {
+  margin: 0;
+}
+
+.changed + .card {
+  margin-top: 12px;
+}
+
+.kept {
+  margin: 0 0 6px;
+  padding-left: 1.2em;
+}
+
+.credits {
+  user-select: text;
+  -webkit-user-select: text;
 }
 
 .slide-row output {
