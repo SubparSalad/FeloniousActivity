@@ -6,7 +6,7 @@ FrontedOunce_Plumber,3,Stage3,FrontedOunce,Service,None,People,Plumber,0,Custome
 Lawyer_PublicDefender,0,Stage2,Lawyer,Service,None,Purchase,None,0,Arrests,None,1,0,None,"Free and overworked, and always there, so no arrest ends a run for want of money."
 Lawyer_Retainer,0,Stage2,Lawyer,Service,None,People,Lawyer,0,Arrests,None,1,3300,Either,"The story's lawyer, about $3,300. Better bail and plea outcomes than the public defender."
 Lawyer_Self,0,Update3,Lawyer,Service,None,Practice,Legal,6,Arrests,None,1,0,None,"Represent yourself in court."
-Car_Private,0,Stage3,Car,Vehicle,None,Purchase,None,0,None,None,0,1500,Dirty,"A private sale for cash. Cheap, and the case file notes spending you can't explain."
+Car_Private,0,Stage3,Car,Vehicle,None,Purchase,None,0,None,None,0,600,Dirty,"A private sale for cash. Cheap, and the case file notes spending you can't explain."
 Car_Dealer,0,Stage3,Car,Vehicle,None,Purchase,None,0,None,None,0,4000,Clean,"A dealer wants clean money and the case file learns nothing."
 Bike_Used,0,Stage3,Bike,Vehicle,None,Purchase,None,0,None,None,0,60,Either,"Somebody's old bike, for cash (#166). Twice as fast as walking, and no plates."
 Delivery_Car,0,Stage3,Delivery,Service,None,Milestone,None,0,Owns,Car,0,0,None,"A car makes you a delivery service: the Delivery rung starts."

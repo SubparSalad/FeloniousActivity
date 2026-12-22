@@ -5,8 +5,8 @@ Run it with: bash Tools/long-game.sh   (that builds the playthrough first)
 
 Tools/balance/LongGame.cpp plays the game's own code for six kinds of player.
 This script runs it, first with the tables as they stand and then once for every
-line of Tools/balance/long-game-tries.csv: a system switched off, a lever moved
-or a question asked. Table changes go on a scratch copy of Data/, never the real
+line of Tools/balance/long-game-tries.csv: a system switched off, a lever moved,
+a question asked, or the numbers as they were before each change (kind Step). Table changes go on a scratch copy of Data/, never the real
 tables.
 
 It writes:
@@ -40,7 +40,7 @@ NUMBERS = REPO / "docs" / "balance" / "long-game.json"
 HOURS_PER_DAY = 0.8  # Real pace: 48 real minutes to an in-game day (DT_Pacing RealPace)
 WEEKS_PER_MONTH = 4
 # What is kept of each try. The run with the tables as they stand keeps everything.
-TRY_FIELDS = {"rungs", "first_thousand", "front", "sales", "profit", "end_cash", "end_bank", "end_customers", "end_plants", "arrested_pct", "searched_pct", "evicted_pct", "busy_hours", "wages"}
+TRY_FIELDS = {"rungs", "first_thousand", "first_hire", "hired_pct", "front", "sales", "profit", "end_cash", "end_bank", "end_customers", "end_plants", "arrested_pct", "searched_pct", "evicted_pct", "busy_hours", "wages"}
 
 
 class LongGameError(Exception):
@@ -144,6 +144,8 @@ def summarize(raw, player):
         "front_pct": share("front"),
         "arrested_pct": share("first_arrest"),
         "first_arrest": day("first_arrest"),
+        "first_hire": day("first_hire"),
+        "hired_pct": share("first_hire"),
         "searched_pct": share("first_search"),
         "evicted_pct": share("evicted"),
         "busy_hours": round(mean([game["used_minutes"] for game in games]) / 60 / raw["days"], 1),  # in-game hours a day
@@ -166,7 +168,8 @@ def summarize(raw, player):
 
 def run_everything(binary, games, tries_games, players, tries):
     jobs = {("now", player): (games, player, "") for player in players}
-    jobs.update({(row["Try"], player): (tries_games, player, row["Changes"]) for row in tries for player in players})
+    # The steps are the before and after of each change, so they get as many games as the tables as they stand.
+    jobs.update({(row["Try"], player): (games if row["Kind"] == "Step" else tries_games, player, row["Changes"]) for row in tries for player in players})
     results = {}
     heads = None
     with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, os.cpu_count() or 1)) as pool:
@@ -260,9 +263,28 @@ def tables(numbers):
             rows.append([row["name"]] + [f"{money(got[player]['sales'])} / {money(got[player]['profit'])}" for player in names])
     out["off"] = table(["Switched off"] + list(names.values()), rows)
 
+    # Each change on top of the one before it, for the five who don't throw it all away.
+    rows = []
+    five = [player for player in names if player != "careless"]
+
+    def spread(got, pick):
+        days = [pick(got[player]) for player in five]
+        there = sorted(day for day in days if day is not None)
+        if len(there) < 3:
+            return f"{len(there)} of {len(five)} get there"
+        typical = whole(statistics.median(there))
+        return f"day {typical} ({whole(typical * HOURS_PER_DAY)} h), {whole(there[0])} to {whole(there[-1])}" + ("" if len(there) == len(five) else f", {len(there)} of {len(five)}")
+
+    steps = [(row["name"], numbers["results"][row["id"]]) for row in numbers["tries"] if row["kind"] == "Step"]
+    for name, got in steps + [("And the laundromat for $500 down: **the tables now**", now)]:
+        rows.append([name, spread(got, lambda one: one["first_thousand"]), spread(got, lambda one: one["rungs"]["Delivery"]["day"]),
+                     spread(got, lambda one: one["front"])]
+                    + [on_day(got[player]["first_hire"]) for player in ("steady", "hustler")] + [money(got[player]["profit"]) for player in ("steady", "hustler")])
+    out["steps"] = table(["Change", "First $1,000", "Car", "Laundromat", "Steady hires", "Hustler hires", "Steady keeps", "Hustler keeps"], rows)
+
     # The levers, for the player who plays the most ordinary game.
     rows = []
-    for row in [{"id": "same_games", "name": "The tables as they stand", "kind": "Lever"}] + [row for row in numbers["tries"] if row["kind"] != "Off"]:
+    for row in [{"id": "same_games", "name": "The tables as they stand", "kind": "Lever"}] + [row for row in numbers["tries"] if row["kind"] not in ("Off", "Step")]:
         one = numbers["results"][row["id"]]["steady"]
         days = [one["first_thousand"], one["rungs"]["Delivery"]["day"], one["rungs"]["Supplier"]["day"], one["front"]]
         rows.append([row["name"]] + ["never" if day is None else f"{whole(day)}{hours(day)}" for day in days]

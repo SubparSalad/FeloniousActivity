@@ -8,7 +8,7 @@ The C++ row structs that Unreal needs to read these files, with a one-line meani
 
 | File | What it holds | Rows in version one | Rows later |
 | --- | --- | --- | --- |
-| [Core/DT_GameRules.csv](Core/DT_GameRules.csv) | Whole-game numbers: day length, starting cash, the starter strain, your price limits and starting price, when order texts and knocks come, how long a customer waits at the door, eviction. One row per preset. | `VersionOne` | `FullDemo` |
+| [Core/DT_GameRules.csv](Core/DT_GameRules.csv) | Whole-game numbers: day length, starting cash, the starter strain, your price limits and starting price, when order texts and knocks come, how long a customer waits at the door, eviction. One row per preset. | `VersionOne` | `FullDemo`, `FullGame` |
 | [Crafting/DT_Recipes.csv](Crafting/DT_Recipes.csv) | What you can make: inputs, output, the station and tool it needs, how long it takes and how much practice it gives. | Trim by hand, Bag it | Floorboard stash (v2), smell-proof bags and cleaning the scissors (v4), noodles, window foil, a fan box and four repairs (v5) |
 | [Crafting/DT_RecipeSteps.csv](Crafting/DT_RecipeSteps.csv) | Each recipe's hands-on steps: the number you aim for, how close counts as perfect, and what happens if you overdo it. | 2 steps | 16 more (v2 to v5) |
 | [Crafting/DT_CraftItems.csv](Crafting/DT_CraftItems.csv) | Things recipes use and make that aren't gear: buds, baggies, sealed bags, trim. | 4 items | 7 more (v2 to v5) |
@@ -103,7 +103,7 @@ More groups of tables join this folder from other parts of the work:
 
 The one-room demo is built in six versions ([docs/one-room-demo.md](../docs/one-room-demo.md)). Every row has a `Version` column saying which version first uses it, so the later rows can sit in the tables without getting in the way.
 
-- `DT_GameRules` holds one row per preset. `VersionOne` is the stage 1 build and the fun check. `FullDemo` is the 14-day demo once versions 2 to 6 are built.
+- `DT_GameRules` holds one row per preset. `VersionOne` is the stage 1 build and the fun check. `FullDemo` is the 14-day demo once versions 2 to 6 are built. `FullGame` is the whole game after the demo, with every later system switched on. No build uses it yet: it holds the numbers [the long game](../docs/balance/long-game.md) plays with, so tuning them never touches the demo.
 - The game loads the preset's row, then only the rows of other tables whose `Version` is at or below the preset's `DemoVersion`.
 - In any column, 0 means "not used in this preset". For example `VersionOne` has `FrontedDebtUSD` 0, because the shady contact arrives in version 4.
 

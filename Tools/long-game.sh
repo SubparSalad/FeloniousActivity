@@ -11,7 +11,7 @@
 #
 # Usage:
 #   bash Tools/long-game.sh                       everything
-#   bash Tools/long-game.sh --only CheapOunce     one line of Tools/balance/long-game-tries.csv; writes nothing
+#   bash Tools/long-game.sh --only BiggerDown     one line of Tools/balance/long-game-tries.csv; writes nothing
 #   bash Tools/long-game.sh --quick               checks that it all runs (GitHub does this)
 
 set -euo pipefail

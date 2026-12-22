@@ -240,7 +240,7 @@ Nothing is held up by these: the designs already follow the suggested answers. T
 ### No date yet
 
 - [Running a front business](fronts.md#decisions-for-the-director)
-  - N1 Lorna sells on terms: $1,500 down, then half of each week?
+  - N1 Lorna sells on terms: $500 down, then half of each week?
   - N2 Soap as real boxes that pile up?
   - N3 No line on the page until Bookkeeping 4, only Lorna's face?
   - N4 Does Lorna ever find out?

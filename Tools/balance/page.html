@@ -621,12 +621,12 @@ if (LONG) {
   players.forEach((p, k) => { const li = make("li", null, $("long-legend")); make("i", null, li).style.background = `var(--s${k})`; li.append(p.name); li.title = p.about; });
   const rungs = head($("long-rungs"), "Rung", ["Plan", ...players.map(p => p.name)]);
   LONG.rung_names.forEach((r, i) => { if (RUNGS[r]) line(rungs, RUNGS[r], [when(LONG.rung_targets[i]), ...players.map(p => when(now[p.id].rungs[r].day))]); });
-  [["Off", "Switch off"], ["Lever", "Move a number"], ["What-if", "Ask a question"]].forEach(([kind, title]) => {
+  [["Step", "Before the changes"], ["Off", "Switch off"], ["Lever", "Move a number"], ["What-if", "Ask a question"]].forEach(([kind, title]) => {
     const group = make("optgroup", null, $("long-try"));
     group.label = title;
     LONG.tries.filter(t => t.kind === kind).forEach(t => { make("option", (kind === "Off" ? "No " + t.name.charAt(0).toLowerCase() + t.name.slice(1) : t.name), group).value = t.id; });
   });
-  $("long-try").value = LONG.tries.some(t => t.id === "CheapOunce") ? "CheapOunce" : LONG.tries[0].id;
+  $("long-try").value = LONG.tries.some(t => t.id === "Before") ? "Before" : LONG.tries[0].id;
   $("long-try").addEventListener("change", tries);
   const chart = $("long-chart");
   const nearest = e => Math.max(0, Math.min(geo.weeks - 1, Math.round((e.clientX - chart.getBoundingClientRect().left - geo.x(0)) / (geo.x(1) - geo.x(0)))));

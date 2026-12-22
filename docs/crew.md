@@ -53,7 +53,7 @@ Twelve rows in `DT_CrewRoles`. Wages are for a beginner and rise 6% per skill le
 
 | Job | Takes over | Skill | Does per shift | Wage per shift | Where the risk is |
 | --- | --- | --- | --- | --- | --- |
-| Runner | Your front door | Charm | 10 orders | $120 | On the street with an ounce on them |
+| Runner | Your front door | Charm | 20 orders | $120 | On the street with an ounce on them |
 | Lookout | Watching the street | Street smarts | 8 hours | $80 | Sees who comes and goes |
 | Trimmer | Trimming and bagging | Post-harvest | 300 g | $140 | Handles every gram |
 | Grower | Watering, feeding, checking | Horticulture | 12 plants | $200 | Knows every room |
