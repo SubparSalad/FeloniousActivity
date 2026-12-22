@@ -86,6 +86,8 @@ The design docs are private for now, so these links open only for the project's 
 | [The demo script](story/demo-script.md) | Every line of the demo's dialogue, made from the tables in [Data/Story](../Data/Story/README.md). |
 | [The arrest and court story](story/caught-story.md) | What it's like to be caught in stage 2, from the cuffs to the walk home: who's new, how the week goes, what turns on what you did before, and what the game has to tell it. |
 | [The arrest and court script](story/caught-script.md) | Every line of it, made from `DT_CaughtScenes` and `DT_CaughtLines` in [Data/Story](../Data/Story/README.md#the-story-after-an-arrest). |
+| [The rival crews' story](story/rival-story.md) | The people on the other side of the street from stage 3 on: who the Pressers are, what they want, how it goes if you stay small, sign or say no, and the five crews after them. |
+| [The rival crews' script](story/rival-script.md) | Every line of it, made from `DT_RivalScenes` and `DT_RivalLines` in [Data/Story](../Data/Story/README.md#the-rival-crews-story). |
 | [The crew's story](story/crew-story.md) | The eighteen people you can hire in Update 2: who they are, how each one writes, and how to tell from a text that somebody is about to leave. |
 | [The crew script](story/crew-script.md) | Everything they say, one person at a time, made from the crew tables in [Data/Story](../Data/Story/README.md#what-the-crew-says). |
 | [The radio script](story/radio-script.md) | Everything both radio stations say, side by side, with three whole bulletins, made from [Data/Radio](../Data/Radio/README.md) and Data/Story. |

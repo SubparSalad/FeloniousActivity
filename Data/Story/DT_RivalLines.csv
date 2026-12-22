@@ -1,0 +1,81 @@
+Name,Speaker,Situation,Channel,Line,Release,Standing,Note
+Rory_Passing_01,Rory,Passing,Talk,Hello. Sorry. Hello.,Stage3,Open,When the player walks past somebody they've already talked to. Rory is at the bus stop on Tallow Street.
+Rory_Passing_02,Rory,Passing,Talk,Two days late. I've stopped taking it personally.,Stage3,Open,
+Rory_Passing_03,Rory,Passing,Talk,I saw a fern in a window today and I had to sit down.,Stage3,Open,
+Rory_Passing_04,Rory,Passing,Talk,I'm not here. I'm waiting for a bus that also isn't here.,Stage3,Trouble,
+Rory_Passing_05,Rory,Passing,Talk,I'm in the van if you need me. You don't need me. I'm just saying where I am.,Stage3,Deal,
+Pearl_Passing_01,Pearl,Passing,Talk,Thread.,Stage3,Any,On her chair outside the dry cleaner's.
+Pearl_Passing_02,Pearl,Passing,Talk,You walk like somebody with rent due. Everybody on this street does. It keeps the sidewalk clean.,Stage3,Any,
+Pearl_Passing_03,Pearl,Passing,Talk,"Nine curtains, dear. I counted them again.",Stage3,Any,
+Pearl_Passing_04,Pearl,Passing,Talk,"She won't say so, but she looked for you on Tuesday.",Stage3,Trouble,
+Pearl_Passing_05,Pearl,Passing,Talk,She hummed this morning. I'm not saying it's you. I'm saying it was before eight.,Stage3,Deal,
+Osei_Passing_01,Osei,Passing,Talk,"Good day. I would shake your hand, but I have just done the cuffs.",Stage3,Open,"Coming or going with somebody's shirts, on Calder Street."
+Osei_Passing_02,Osei,Passing,Talk,Thirty years of collars. You can tell everything from the left one. The right one is for show.,Stage3,Open,
+Faye_Passing_01,Faye,Passing,Talk,Still with them? All of them? Okay. Okay.,Stage3,Trouble,
+Faye_Passing_02,Faye,Passing,Talk,I told the boss you said hi. You didn't. But you would have.,Stage3,Open,"On Calder Street, once she and the player have met."
+Faye_Passing_03,Faye,Passing,Talk,I'm not allowed to talk to your regulars anymore. I've been waving. Is waving talking?,Stage3,Deal,
+Billie_Passing_01,Billie,Passing,Talk,"Evening, 4B.",Stage3,Any,"At the shop door, just before seven. She goes on saying 4B after the player has moved. It's what's on the ticket."
+Billie_Passing_02,Billie,Passing,Talk,"Nearly seven. One more collar, and then I'm a person.",Stage3,Any,
+Billie_Passing_03,Billie,Passing,Talk,I pressed a wedding dress today. They were both in tears. It was only the price.,Stage3,Gone,
+Lenny_RivalWarned_01,Lenny,RivalWarned,Text,I don't like to say anything. I'm only saying the young lady with the teeth was early - Lenny,Stage3,Any,"They've been let down once, and once more in two weeks and they buy from the Pressers (Rival.Regular.Warned). It comes with whatever they say about the bag or the wait."
+Kai_RivalWarned_01,Kai,RivalWarned,Text,not mad. but somebody in a jacket was on time for me yesterday. ON time. it was weird,Stage3,Any,
+Nadia_RivalWarned_01,Nadia,RivalWarned,Text,Once is an accident. I've written it down as an accident. I'd rather not need the next line.,Stage3,Any,
+Referral_RivalWarned_01,Referral,RivalWarned,Text,"Hi. It's all right about last time. I only mention it because the other people gave me a card, and it's a very nice card.",Stage3,Any,
+Stranger_RivalWarned_01,Stranger,RivalWarned,Text,"Hey hey! No worries about last time! The dry cleaner's are never late, did you know that? Why is that, do you think?",Stage3,Any,
+Lenny_RivalTookOffer_01,Lenny,RivalTookOffer,Text,The young lady asked me again and I said yes. She had a chair out. I'm sorry. I'm no good against a chair - Lenny,Stage3,Any,"The crew's offer worked (Rival.Regular.Left, by them). A regular who trusts the player over 70 never sends this: they show the offer instead."
+Kai_RivalTookOffer_01,Kai,RivalTookOffer,Text,ok so. i tried the other people one time. then it was two times. i feel like i'm cheating on you with a dry cleaner,Stage3,Any,
+Nadia_RivalTookOffer_01,Nadia,RivalTookOffer,Text,"I've taken the other offer. Same weight, better price, and I checked it twice. That's arithmetic. I don't enjoy it.",Stage3,Any,
+Referral_RivalTookOffer_01,Referral,RivalTookOffer,Text,Hi. I said yes to the other people. They left such a nice note. I feel awful. I'll still wave.,Stage3,Any,
+Stranger_RivalTookOffer_01,Stranger,RivalTookOffer,Text,"Hey! So I'm trying the other guys! They do my jacket too, so it's one trip! You're not mad? Who else would be mad?",Stage3,Any,
+Lenny_RivalLeft_01,Lenny,RivalLeft,Text,I'm going to try the other people for a while. They ring once and they're there. You were my first choice. I wanted that in writing - Lenny,Stage3,Any,"Two bad days in two weeks, so they buy from the Pressers for now (Rival.Regular.Left, not by them)."
+Kai_RivalLeft_01,Kai,RivalLeft,Text,gonna go with the jacket people for a bit. they show up. i hate that they show up,Stage3,Any,
+Nadia_RivalLeft_01,Nadia,RivalLeft,Text,"I'm going elsewhere for now. You know why, and I know that you know, so I won't list it.",Stage3,Any,
+Referral_RivalLeft_01,Referral,RivalLeft,Text,Hi. I'm going to try the others for a while. It isn't you. It's a little bit you. Sorry.,Stage3,Any,
+Stranger_RivalLeft_01,Stranger,RivalLeft,Text,Hey hey! Going with the other guys for a bit! What happened there? Did something happen? What was it?,Stage3,Any,
+Lenny_RivalBack_01,Lenny,RivalBack,Text,"It's Lenny. The other people are very good and very clean, and nobody has asked me how I am since I left. Are you in? - Lenny",Stage3,Any,They text the player again (Rival.Regular.Back).
+Kai_RivalBack_01,Kai,RivalBack,Text,hey. are you still you. they were so on time it made me nervous,Stage3,Any,
+Nadia_RivalBack_01,Nadia,RivalBack,Text,"Their bags weigh exactly what they say. So did yours, when you were paying attention. I'd like to see if you are.",Stage3,Any,
+Referral_RivalBack_01,Referral,RivalBack,Text,Hi. Are you busy? The others are lovely. They iron the bag. I missed somebody who doesn't iron the bag.,Stage3,Any,
+Stranger_RivalBack_01,Stranger,RivalBack,Text,Hey hey! Miss me? The other guys never tell me anything! So what have you been up to?,Stage3,Any,
+Dez_Hello_01,Dez,Hello,Talk,Hey! Hey! It's you! It's you! Sit down! Two of whatever that is!,Update1,Any,The first time the player meets them.
+Dez_Hello_02,Dez,Hello,Talk,I'm Dez. I'm Dez. Everything here's two for one. That's my whole thing. That's my whole thing.,Update1,Any,
+Dez_Why_01,Dez,Why,Talk,"My uncle left me this bar. He left me what he owed on it, too. Two for one. That's where I got the idea.",Update1,Any,"If the player asks why they do it, or stays long enough."
+Dez_Why_02,Dez,Why,Talk,"When it's full, nobody asks how I'm doing. When it's empty, I can hear the fridge. I know what I owe on that fridge.",Update1,Any,
+Dez_Yes_01,Dez,Yes,Text,yes! yes!,Update1,Any,The player goes along with what they ask.
+Dez_Yes_02,Dez,Yes,Text,best news tonight! best news tonight!,Update1,Any,
+Dez_No_01,Dez,No,Text,ok! ok! no hard feelings! some hard feelings!,Update1,Any,The player doesn't.
+Dez_Sign_01,Dez,Sign,Text,big night tomorrow! big night tomorrow! you should be here! you should DEFINITELY be here!,Update1,Any,The day before a move. The player can act on it.
+Dez_After_01,Dez,After,Text,heard about your door! wasn't me! wasn't me! i know the two guys though!,Update1,Any,The day after one.
+Dez_Goodbye_01,Dez,Goodbye,Talk,Last call. Last call. Huh. I always thought it'd be louder.,Update1,Any,They're finished.
+Mags_Hello_01,Mags,Hello,Talk,"You're early. Nobody's early twice. What is it, and what does it weigh?",Update1,Any,The first time the player meets them.
+Mags_Why_01,Mags,Why,Talk,I ran this shed for customs for nineteen years. Then they closed the office and took the sign down. Nobody told the boats.,Update1,Any,"If the player asks why they do it, or stays long enough."
+Mags_Why_02,Mags,Why,Talk,So I kept clocking in. Somebody has to write down what's in the box.,Update1,Any,
+Mags_Yes_01,Mags,Yes,Text,"Slip nine. Six o'clock, low water. Bring what you said you'd bring.",Update1,Any,The player goes along with what they ask.
+Mags_No_01,Mags,No,Text,That was today's price. Tomorrow has its own.,Update1,Any,The player doesn't.
+Mags_Sign_01,Mags,Sign,Text,"Weather coming in. If I needed something, I'd buy it today.",Update1,Any,The day before a move. The player can act on it.
+Mags_After_01,Mags,After,Talk,You'll find it's light. I told you about the weather.,Update1,Any,The day after one.
+Mags_Goodbye_01,Mags,Goodbye,Talk,Leave the light on in the shed. Somebody will still be coming in on it.,Update1,Any,They're finished.
+Gretchen_Hello_01,Gretchen,Hello,Talk,"Hi there! Gretchen, from the Association. We just love a new face! We especially love it at the meetings.",Update2,Any,The first time the player meets them.
+Gretchen_Why_01,Gretchen,Why,Talk,Four of us lost the same job on the same Friday. We'd shared a car for years. So on Monday we all got in it anyway.,Update2,Any,"If the player asks why they do it, or stays long enough."
+Gretchen_Why_02,Gretchen,Why,Talk,Nobody wanted to be the one to go home and say it. By Wednesday somebody had an idea.,Update2,Any,
+Gretchen_Yes_01,Gretchen,Yes,Text,Wonderful! I'll put you down for bringing something. Not that. A salad.,Update2,Any,The player goes along with what they ask.
+Gretchen_No_01,Gretchen,No,Text,Totally understand! I'll just make a note that you were asked!,Update2,Any,The player doesn't.
+Gretchen_Sign_01,Gretchen,Sign,Text,Just a friendly reminder that there's a form for concerns! We've run out twice this week!,Update2,Any,The day before a move. The player can act on it.
+Gretchen_After_01,Gretchen,After,Text,We heard you had an inspector! What a shame. They do get thorough when there are nine letters.,Update2,Any,The day after one.
+Gretchen_Goodbye_01,Gretchen,Goodbye,Talk,We've voted to dissolve the committee! There's cake. It's a very small cake. I think I'll sit in the car for a bit.,Update2,Any,They're finished.
+Teddy_Hello_01,Teddy,Hello,Text,new number. it's us. we run this block now. there was a vote,Update3,Any,The first time the player meets them.
+Teddy_Why_01,Teddy,Why,Talk,"The boss had the phone book. They took him, and they took the book. So it's four of us, and a lot of people who want paying.",Update3,Any,"If the player asks why they do it, or stays long enough."
+Teddy_Why_02,Teddy,Why,Talk,"I never wanted to be in charge. I said something in a quiet room, that's all, and everybody looked at me.",Update3,Any,
+Teddy_Yes_01,Teddy,Yes,Text,ok good. how do we do this. do we write it down. have you got a pen,Update3,Any,The player goes along with what they ask.
+Teddy_No_01,Teddy,No,Text,then we'll have to do something. i don't know what yet. you'll know when we know,Update3,Any,The player doesn't.
+Teddy_Sign_01,Teddy,Sign,Text,this is a warning. it's from all of us. two of us are asleep but they'd agree,Update3,Any,The day before a move. The player can act on it.
+Teddy_After_01,Teddy,After,Talk,That went wrong. Nobody was meant to be in. I'm sorry. Don't tell them I said so.,Update3,Any,The day after one.
+Teddy_Goodbye_01,Teddy,Goodbye,Text,it's just me now. do you need anybody. i can drive and i'm good at being told,Update3,Any,They're finished.
+Fred_Hello_01,Fred,Hello,Talk,"Sit down, sit down. Not there. That's Arthur's chair. He's been dead six years, but he's particular.",Update4,Any,The first time the player meets them.
+Fred_Why_01,Fred,Why,Talk,"The last time two people sold on one corner down here, we buried one of them. I was the other one. So now there isn't another one.",Update4,Any,"If the player asks why they do it, or stays long enough."
+Fred_Why_02,Fred,Why,Talk,Twenty years. Nobody's been hurt in the Arcade in twenty years. That's what's in the envelope.,Update4,Any,
+Fred_Yes_01,Fred,Yes,Talk,"Good. An envelope, on a Thursday. It's for the roof. It has always been for the roof.",Update4,Any,The player goes along with what they ask.
+Fred_No_01,Fred,No,Talk,"No, no, that's quite all right. You're new. Have you met everybody? I'd like you to meet everybody.",Update4,Any,The player doesn't.
+Fred_Sign_01,Fred,Sign,Note,THE MEMBERS REGRET THAT YOUR TABLE HAS BEEN GIVEN AWAY.,Update4,Any,The day before a move. The player can act on it.
+Fred_After_01,Fred,After,Talk,"Quiet this week, isn't it? It's surprising how quiet a street can get when it's asked.",Update4,Any,The day after one.
+Fred_Goodbye_01,Fred,Goodbye,Talk,Well. That's bingo.,Update4,Any,They're finished.

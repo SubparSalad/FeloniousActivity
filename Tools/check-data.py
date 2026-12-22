@@ -2605,6 +2605,59 @@ TABLES.update({
     },
 })
 
+# The rival crews' story (docs/story/rival-story.md), from stage 3 on, in three tables of its own for the same reason.
+# Tools/rival_story.py has the rules only it has.
+RIVAL_CAST, RIVAL_SCENES, RIVAL_LINES = (f"Story/DT_Rival{part}.csv" for part in ("Cast", "Scenes", "Lines"))
+RIVAL_SPEAKER = row_of("DT_Characters", "DT_RivalCast", none=False, any_time=True)
+RIVAL_LINE = ("maybe", row_of("DT_RivalScenes", none=False, any_time=True))
+RIVAL_STANDING = ("enum", ["Any", "Open", "Quiet", "Deal", "Trouble", "Gone"])   # how things stand between the crew and the player
+TABLES.update({
+    RIVAL_CAST: {
+        "DisplayName": ("text",),
+        "ContactName": MAY_BE_BLANK,
+        "Crew": row_of("DT_RivalCrews", none=False),
+        "Role": ("text",),
+        "Age": ("int", 21, 120),     # content rule 5, and nobody in a crew is under 21
+        "Release": RELEASE,
+        "Wants": ("text",),
+        "Because": ("text",),
+        "Look": ("text",),
+        "Voice": ("text",),
+    },
+    RIVAL_SCENES: {
+        "Scene": ("name",),
+        "Channel": ("enum", CAUGHT_CHANNELS),
+        "Speaker": RIVAL_SPEAKER,
+        "Line": ("text",),
+        "Next": RIVAL_LINE,
+        "Choice1": MAY_BE_BLANK,
+        "Choice1Next": RIVAL_LINE,
+        "Choice2": MAY_BE_BLANK,
+        "Choice2Next": RIVAL_LINE,
+        "Choice3": MAY_BE_BLANK,
+        "Choice3Next": RIVAL_LINE,
+        "Event": STORY_EVENT,
+        "StartsOn": STORY_EVENT,
+        "DaysLater": ("int", 0, 60),
+        "Place": row_of("DT_Places"),
+        "Standing": RIVAL_STANDING,
+        "OnlyIf": STORY_EVENT,
+        "Unless": STORY_EVENT,
+        "Release": RELEASE,
+        "bOnce": ("bool",),
+        "Note": MAY_BE_BLANK,
+    },
+    RIVAL_LINES: {
+        "Speaker": RIVAL_SPEAKER,
+        "Situation": ("name",),
+        "Channel": ("enum", CAUGHT_CHANNELS),
+        "Line": ("text",),
+        "Release": RELEASE,
+        "Standing": RIVAL_STANDING,
+        "Note": MAY_BE_BLANK,
+    },
+})
+
 # What the crew says, from Update 2 (docs/story/crew-story.md). Tools/crew_story.py has the rules only it has.
 CREW_CAST, CREW_SCENES, CREW_LINES, CREW_NAMES = (f"Story/DT_Crew{part}.csv" for part in ("Cast", "Scenes", "Lines", "Names"))
 TITLES = {"Mr.", "Ms.", "Mrs.", "Dr.", "Judge", "Officer", "Detective", "Deputy", "Sheriff"}
@@ -2785,7 +2838,7 @@ TABLES.update({
     PHONE_CONTACTS: {
         "Version": DEMO_VERSION,
         "Release": RELEASE,
-        "Character": row_of("DT_Characters"),
+        "Character": row_of("DT_Characters", "DT_RivalCast"),
         "Brand": row_of("DT_Brands"),
         "ShownAs": ("text",),
         "Kind": ("enum", ["Known", "Town", "Stranger", "Ad"]),
@@ -5250,7 +5303,7 @@ def check_phone(rows_of):
     contacts, items, lines, limits = (rows_of(table) for table in (PHONE_CONTACTS, PHONE_ITEMS, PHONE_LINES, PHONE_RULES))
     if None in (contacts, items, lines, limits):
         return      # the message about that file comes first
-    characters, brands = rows_of("Story/DT_Characters.csv") or {}, rows_of(BRANDS) or {}
+    characters, brands = {**(rows_of("Story/DT_Characters.csv") or {}), **(rows_of(RIVAL_CAST) or {})}, rows_of(BRANDS) or {}
     calls, customers = rows_of(PHONE_CALLS) or {}, rows_of("Economy/DT_Customers.csv") or {}
     scenes, barks = rows_of("Story/DT_StoryScenes.csv") or {}, rows_of(BARKS) or {}
     tokens = rows_of("Story/Tokens.csv") or {}
@@ -5270,8 +5323,9 @@ def check_phone(rows_of):
         if character and contact["Character"] == name:
             if character["ContactName"] and character["ContactName"] != shown:
                 problem(f"{where}, ShownAs", f"is {shown}, and DT_Characters calls that contact {character['ContactName']}. Make them the same.")
-            if contact["Version"] != character["Version"]:
-                problem(f"{where}, Version", f"is {contact['Version']}, and {name} arrives in {character['Version']} (DT_Characters). Make them the same.")
+            when, their_table = ("Version", "DT_Characters") if "Version" in character else ("Release", "DT_RivalCast")
+            if contact[when] != character[when]:
+                problem(f"{where}, {when}", f"is {contact[when]}, and {name} arrives in {character[when]} ({their_table}). Make them the same.")
         if (kind == "Stranger") != bool(contact["Age"]):
             problem(f"{where}, Age", "is empty. A stranger is an adult, so say how old. For a machine, it's the recorded voice's." if kind == "Stranger"
                     else "is only for a stranger. Leave it empty: anybody the player knows has their age in DT_Characters.")
