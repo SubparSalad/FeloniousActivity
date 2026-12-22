@@ -9,7 +9,7 @@ The town past the one-room demo, as seven tables. Nothing here is in the game ye
 | [DT_Places.csv](DT_Places.csv) | Everywhere you can go or see: shops, bus stops, the police, the court, the jail and the places where contacts are found | 43 |
 | [DT_Properties.csv](DT_Properties.csv) | Everything you can rent, buy or be given, with what it costs and what fits in it | 19 |
 | [DT_TravelModes.csv](DT_TravelModes.csv) | Ways to get around: speed, fare, what you can carry and whether your plates can be read | 4 |
-| [DT_Brands.csv](DT_Brands.csv) | Every invented shop, brand and service, with its slogan and the day somebody checked that no real company has the name | 59 |
+| [DT_Brands.csv](DT_Brands.csv) | Every invented shop, brand and service, with its slogan and the day somebody checked that no real company has the name | 60 |
 | [DT_Signs.csv](DT_Signs.csv) | The words on the walls: shop signs, windows, notices, posters and old paint, block by block | 102 |
 
 Two planning tables live with the design, because the game never reads them: the streets in [roads.csv](../../docs/world/roads.csv) and the build weeks in [build-plan.csv](../../docs/world/build-plan.csv).
