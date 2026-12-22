@@ -35,6 +35,7 @@ updates its rows in SourceArt/asset-log.csv.
 
 from __future__ import annotations
 
+import argparse
 import csv
 import json
 import math
@@ -1024,6 +1025,7 @@ def update_asset_log(rows: list[dict]) -> None:
 
 
 def main() -> None:
+    argparse.ArgumentParser(description="Make version one's gray-box models from code.").parse_args()
     rows = []
     print(f"{'File':48} {'Size W x D x H (cm)':>24} {'Tris':>6}  Slots")
     for model in models() + first_ten_minutes() + hallway():

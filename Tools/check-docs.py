@@ -28,6 +28,7 @@ Tools/check-repo.sh runs it too, so GitHub checks every push.
 Only the Python standard library is used.
 """
 
+import argparse
 import csv
 import re
 import subprocess
@@ -227,6 +228,7 @@ def check_playtest_targets():
 
 
 def main():
+    argparse.ArgumentParser(description="Check that the docs still match the repository.").parse_args()
     files = repository_files()
     known = set(files)
     folders = folders_of(files)

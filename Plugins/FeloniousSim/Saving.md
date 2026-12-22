@@ -43,7 +43,7 @@ To keep a copy of a run, or go back to one, follow [Backups and recovery](../../
 | Bags | 22 | the container's save id | Every sealed bag in it, in order: its product, its packaging row, its true weight, what the scale showed, the order it was made for, light, heavy or exact, and its report card | Feature 9 |
 | Scale | 23 | the scale's save id | The buds on the pan and the scale's random stream, so a reload can't re-roll the next pinch. From demo version 4 also how far it has drifted, so a reload can't undo that; a scale that reads true adds nothing | Feature 9 |
 | Gear | 24 | the home's save id (`Home` in the demo) | Every piece of gear that wears out or that the player built, by `DT_Equipment` row: how worn it is, its luck, a timer that stuck with the lamp on, how well it was built; and the random stream a new piece's luck comes from, so a reload can't roll a better fan | The gear code, demo versions 3 and 5 |
-| Stash | 25 | the spot's save id (`FloorStash`) | One hiding spot the player built: how well, when, the bags in it with their product and packaging, and the cash. From version 3 also which part of that cash is in bricks | The stash code, demo version 2 |
+| Stash | 25 | the spot's save id (`FloorStash`) | One hiding spot the player built: how well, when, how much of its new look was taken off, the bags in it with their product and packaging, and the cash. From version 3 also which part of that cash is in bricks | The stash code, demo version 2 |
 | Money | 30 | none | The cash jar, your price per gram, and today's and yesterday's money for the summary (from version 3 with the day's tips, credit given and paid back, and customers who got sick) | `UEconomyComponent` |
 | Orders | 31 | none | Each regular by name (how much they want to buy, budget left, visits), the open orders, and the economy's random stream. From version 3 each open order also saves whether it is on credit, when its customer knocked, how safe the bag handed over was, and whether the waiting text went and the door was answered | `UEconomyComponent` |
 | Bills | 32 | none | Each bill by name (when it is next due, how late it is), and whether the run ended in eviction | `UEconomyComponent` |
@@ -95,11 +95,12 @@ A new value in a section version one already writes is left out for as long as i
 
 ## Nothing may be missing from the save
 
-Three checks make sure a new system can't be built and its saving forgotten:
+Four checks make sure a new system can't be built and its saving forgotten:
 
 - **`Tools/check-saves.py`** (part of `Tools/check-repo.sh`, so it runs on every push) reads the simulation's code and finds every group of values in it. Each has to be on one of two lists in `Tests/SaveCoverageLists.h`: *saved*, with every value it holds, or *not saved*, with the reason that loses nothing (it comes from the tables, or it is worked out again, or it is handed over at once). A new one on neither list stops the check, and so does a new value in one that isn't saved, since that may be the first thing in it worth remembering. The message says what to do. What the Unreal components hold is listed there too, at the end: the values they put in the save, and the ones they can forget.
 - **The save coverage test** (`Tests/SaveCoverageTests.cpp`) takes an example of everything on the saved list, changes one value at a time, saves, loads, and checks that the change is still there. A value the save forgets is named in the message.
 - **The save ranges test** (`Tests/SaveRangesTests.cpp`) saves every number at the lowest and the highest it may be, from the list in `Tests/Fixtures/SaveRanges.txt`, and checks that it comes back exactly. So a jar with more cash than a small number type can hold is found, and so is a load that refuses a loyal worker. A range on the list may grow and never shrink, because somebody's save may be at the end of it. The same test then renames everything in the save that has a name, one at a time, and checks that the rest still loads.
+- **The whole-game test** (`Tests/WholeGameTests.cpp`) plays demo versions 2 to 5 with every system on, once in one go and once quitting and loading a whole save file along the way, and both have to end the same. So what one system hands to another is tried too, such as a bag that moves from the scale to the stash. A new system gets its section in that test's `Save()` and `Load()`.
 
 What they can't see: a value kept in a Blueprint, and whether a component really calls the save when it changes. The tests in [Test it in the editor](#test-it-in-the-editor) are for those.
 

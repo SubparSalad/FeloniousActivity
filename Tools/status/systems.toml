@@ -318,7 +318,7 @@ coming = ["numbers", "code"]
 
 [[system]]
 name = "The stash under the floor"
-about = "A hiding spot you build: it holds bags and cash, keeps smell in, and the better the build, the harder it is to find."
+about = "A hiding spot you build: it holds bags and cash, keeps smell in, and the better the build, the harder it is to find. New work looks new for a few days, unless you age it."
 stage = "2"
 version = 2
 design = ["Plugins/FeloniousSim/README.md#how-the-stash-works-in-short", "private:crafting"]

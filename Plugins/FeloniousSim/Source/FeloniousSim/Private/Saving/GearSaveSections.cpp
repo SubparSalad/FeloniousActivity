@@ -68,7 +68,7 @@ namespace SaveSim
 		void StashFields(TFields& Fields, TSpot& Spot)
 		{
 			auto& [Stash, Labels] = Spot;
-			auto& [bBuilt, Finish, BuiltAtMinute, Bags, NextBagId, Cash, Bricks] = Stash;
+			auto& [bBuilt, Finish, BuiltAtMinute, Aged, Bags, NextBagId, Cash, Bricks] = Stash;
 			Fields.Must(1);
 			Fields.Bool(1, bBuilt);
 			Fields.Share(2, Finish);
@@ -89,6 +89,7 @@ namespace SaveSim
 			Fields.Count(5, NextBagId);
 			Fields.Cents(6, Cash);
 			Fields.List(7, Bricks, [](auto& Inner, auto& Brick) { BrickFields(Inner, Brick); }); // the part of Cash that is banded
+			Fields.Share(8, Aged);
 			Fields.Check(FitInPile(Bricks, Cash));
 			if constexpr (TFields::bReading)
 			{

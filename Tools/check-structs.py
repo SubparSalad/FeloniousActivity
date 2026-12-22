@@ -30,6 +30,7 @@ Tools/check-repo.sh runs it too, so GitHub checks every push.
 Only the Python standard library is used.
 """
 
+import argparse
 import difflib
 import importlib
 import re
@@ -186,18 +187,30 @@ def check_limits(file, code, lists, schema):
     return compared
 
 
+def check_lost_lists(headers, models):
+    """A list that MODELS names and the C++ no longer has, so nothing compares its limits any more."""
+    for file, lists in models.items():
+        found = {name for name, _ in NUMBER_LIST.findall(headers.get(file, ""))}
+        for name in lists:
+            if name not in found:
+                problems.append(f"{file}: {name} isn't there, and MODELS in Tools/check-structs.py says it holds the limits of {lists[name]}. "
+                                "If it was moved or renamed, change MODELS.")
+
+
 def check_guides(by_table, tables):
     """The import tables people follow by hand, and the note for each table that can't be imported yet."""
     readme, week_1, page = (p.read_text(encoding="utf-8") for p in (DATA / "README.md", WEEK_1, STRUCT_PAGE))
     listed = [("Data/README.md", *pair) for pair in re.findall(r"^\| `(DT_\w+)` \| `(\w+)` \|", readme, re.M)]
     listed += [("docs/guides/build-weeks/weeks-01-04.md", Path(file).stem, row_type.replace(" ", ""))
                for file, row_type in re.findall(r"^\s*\| `([\w/]+\.csv)` \| ([\w ]+?) \|", week_1, re.M)]
+    # The structs that the page says are in the plugin already, such as `FCaseRulesRow` (DT_CaseRules).
+    listed += [("Data/row-structs.md", table, name) for name, table in re.findall(r"`F(\w+)` \((DT_\w+)\)", page)]
     if len(listed) < 20:
         problems.append(f"Only {len(listed)} import table rows were found in the guides, so this check isn't seeing them.")
     for guide, table, row_type in listed:
         right = by_table.get(table)
         if right != f"F{row_type}":
-            problems.append(f"{guide}: says to import {table} as {row_type}, but its struct is "
+            problems.append(f"{guide}: has {table} as {row_type}, but its struct is "
                             f"{right[1:] if right else 'not written yet'}.")
     for table, path in tables.items():
         if table.startswith("DT_") and table not in by_table:
@@ -208,6 +221,7 @@ def check_guides(by_table, tables):
 
 
 def main():
+    argparse.ArgumentParser(description="Check that every data table fits its C++ row struct.").parse_args()
     structs, enums = read_code()
     tables = {path.stem: path for path in sorted(DATA.rglob("*.csv"))}
     if len(structs) < 10:
@@ -225,7 +239,9 @@ def main():
             by_table[table] = name
             compared += check_table(name, struct, SCHEMA[table], enums)
     check_guides(by_table, tables)
-    limits = sum(check_limits(name, path.read_text(encoding="utf-8"), MODELS.get(name, {}), SCHEMA) for name, path in model_headers().items())
+    headers = {name: path.read_text(encoding="utf-8") for name, path in model_headers().items()}
+    limits = sum(check_limits(name, code, MODELS.get(name, {}), SCHEMA) for name, code in headers.items())
+    check_lost_lists(headers, MODELS)
     if limits < 100:
         problems.append(f"Only {limits} limits were found in the plugin's ...Columns.h files, so this check isn't seeing them.")
 

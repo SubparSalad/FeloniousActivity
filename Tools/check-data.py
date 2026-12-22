@@ -31,6 +31,7 @@ crew, road, hallway and regulars models from this file and compare them with the
 Only the Python standard library is used.
 """
 
+import argparse
 import csv
 import datetime
 import difflib
@@ -2435,6 +2436,8 @@ TABLES.update({
         "Version": VERSION,
         "LitersPer100Grams": ("num", 0.1, 10),
         "LitersPer1000USD": ("num", 0.01, 10),
+        "FreshDays": ("num", 0, 30),
+        "FreshConcealmentPercent": PERCENT,
         "Notes": MAY_BE_BLANK,
     },
     NERVE_RULES: {
@@ -3750,7 +3753,7 @@ def check_learning(rows_of):
 
 
 def check_stash(rows_of):
-    """Design rules for hiding spots: their rows in DT_Equipment, and what fits in them in DT_StashRules."""
+    """Design rules for hiding spots: their rows in DT_Equipment, and what fits in them and how long they look new in DT_StashRules."""
     equipment = rows_of("Growing/DT_Equipment.csv") or {}
     if equipment.get(STASH_SPOT, {}).get("Effect", "Concealment") != "Concealment":
         problem(f"Data/Growing/DT_Equipment.csv, row {STASH_SPOT}, Effect",
@@ -3771,6 +3774,13 @@ def check_stash(rows_of):
         return
     if "Demo" not in rules:
         problem(f"Data/{STASH_RULES}", "needs a row named Demo: the stash model reads that row.")
+    # A recipe that takes a hiding spot in and gives the same one back takes its new look off.
+    aged = {row["Output"] for row in (rows_of("Crafting/DT_Recipes.csv") or {}).values()
+            if row["Family"] == "Build" and row["Output"] in (row["Input1"], row["Input2"])}
+    if any(num(row, "FreshDays") for row in rules.values()):
+        for name in sorted(set(spots) - aged):
+            problem(f"Data/Growing/DT_Equipment.csv, row {name}", "looks new for FreshDays (DT_StashRules), but no Build recipe takes it in and gives it back, "
+                                                                  "so nobody could take the new look off. Add one, like Age_FloorStash.")
     first = min(spots, key=lambda name: num(spots[name], "Version"), default=None)
     road = rows_of("Road/DT_RoadRules.csv") or {}
     for name, row in rules.items():
@@ -3778,6 +3788,8 @@ def check_stash(rows_of):
         if first and num(row, "Version") > num(spots[first], "Version"):
             arrives = spots[first]["Version"]
             problem(f"{where}, Version", f"is {row['Version']}, but {first} arrives in version {arrives}. Put {arrives}, or nothing fits in it until then.")
+        if num(row, "FreshDays") and num(row, "FreshConcealmentPercent") == 100:
+            problem(f"{where}, FreshConcealmentPercent", "is 100, so new work is as hard to find as old work. Put less, or 0 in FreshDays.")
         differ = [other for other in road if num(road[other], "LitersPer100Grams") != num(row, "LitersPer100Grams")]
         if differ:
             theirs = road[differ[0]]["LitersPer100Grams"]
@@ -3949,7 +3961,8 @@ def check_built(equipment, recipes):
         return
     made_by = {}
     for name, row in recipes.items():
-        if row["Family"] == "Build":
+        # One that takes the thing in too works on it, such as Age_FloorStash. It doesn't make it.
+        if row["Family"] == "Build" and row["Output"] not in (row["Input1"], row["Input2"]):
             made_by.setdefault(row["Output"], []).append(name)
     for name, row in equipment.items():
         if row["Kind"] != "Built":
@@ -5861,6 +5874,7 @@ def check_custody(rows_of):
 
 
 def main():
+    argparse.ArgumentParser(description="Check the game's data tables before Unreal imports them.").parse_args()
     if not DATA.is_dir():
         print(f"  ✗ The Data folder is missing, with every table in it. {BRING_BACK}")
         return 1

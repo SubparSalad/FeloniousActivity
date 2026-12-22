@@ -120,6 +120,8 @@ class MeasureSpeedTest(unittest.TestCase):
 
     def test_ignores_a_last_line_cut_short(self):
         self.assertEqual(self.judge(log([10] * 6000) + "99.8,10.0"), 0, self.output)
+        whole = log([10] * 6001)
+        self.assertEqual(self.judge(whole[:whole.rindex(",") + 1]), 0, self.output)     # cut right after the last comma
 
     def test_refuses_to_judge_a_few_seconds(self):
         self.assertEqual(self.judge(log([10] * 500)), 1)

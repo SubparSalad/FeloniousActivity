@@ -43,6 +43,10 @@ while [[ $# -gt 0 ]]; do
       ;;
     --tables)
       TABLES="${2:-}"
+      if [[ -z "$TABLES" || "$TABLES" == -* ]]; then
+        echo "--tables needs a commit after it, such as a1b2c3d" >&2
+        exit 2
+      fi
       shift
       ;;
     -h | --help)

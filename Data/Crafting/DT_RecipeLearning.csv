@@ -2,6 +2,7 @@ Name,Version,Recipe,LearnedFrom,Event,Teacher,Notes
 Trim_Hand_Start,1,Trim_Hand,Start,None,None,"One of the two recipes you start the game with (C14)."
 Bag_Zip_Start,1,Bag_Zip,Start,None,None,"The other one."
 FloorStash_Board,2,Build_FloorStash,Room,Room.Floorboard.Opened,None,"The board by the bed creaks. Lift it once and you know what the gap is good for (#116)."
+AgeStash_Board,2,Age_FloorStash,Room,Room.Floorboard.Opened,None,"Comes with the board: every other board in the room is old, so you know what this one has to look like (C17)."
 BandCash_Start,3,Band_Cash,Start,None,None,"Everybody knows what a rubber band does (C20)."
 Mylar_Plumber,4,Bag_Mylar,Person,Contact.Plumber.SmellProofBags,Plumber,"The Plumber shows you by text, once you've picked up the bags (#266). Same way in as Mylar_Plumber in DT_Unlocks."
 CleanScissors_Start,4,Clean_TrimKit,Start,None,None,"Anyone can wipe a pair of scissors. Noticing they need it is the hard part (C9)."

@@ -3,10 +3,12 @@
 // Each system has its own tests, and most of those run it alone. This file asks what only all
 // of them at once can answer: when cash moves between the jar, the stash and its bricks, buds go
 // from plant to tray to scale to bag to customer, and gear wears out under it all, does anything
-// appear, vanish or leave its range? And does the same seed still play the same game?
+// appear, vanish or leave its range? Does the same seed still play the same game? And does it
+// play the same with everything saved to a file and loaded again and again along the way?
 //
 // The player here does things at random, in any order, whether or not they make sense. When a new
-// system is switched on in a later version, give it a turn in Act() and a line in Check().
+// system is switched on in a later version, give it a turn in Act(), a line in Check() and its
+// section in Save() and Load().
 
 #include "CashData.h"
 #include "CraftData.h"
@@ -15,13 +17,23 @@
 #include "GeneticsData.h"
 #include "GrowRoomData.h"
 #include "HeatData.h"
+#include "NerveData.h"
 #include "RecipeLearningData.h"
+#include "SaveTestStorage.h"
 #include "SkillData.h"
 #include "StashData.h"
 #include "TestFramework.h"
 
 #include "Crafting/CraftTrail.h"
 #include "Progression/SkillHooks.h"
+#include "Saving/BrickSaveSections.h"
+#include "Saving/EconomySaveSections.h"
+#include "Saving/GearSaveSections.h"
+#include "Saving/GrowRoomSaveSections.h"
+#include "Saving/HeatSaveSections.h"
+#include "Saving/PlayerSaveSections.h"
+#include "Saving/ProductSaveSections.h"
+#include "Saving/SaveSections.h"
 
 #include <algorithm>
 #include <array>
@@ -78,12 +90,16 @@ namespace
 			const SimTest::FHeatDataLoad HeatLoad = SimTest::LoadHeatData(Data, Preset, "Demo", Version);
 			Keep(HeatLoad.Problems);
 			Heat = HeatLoad.Data;
+			HeatLevels = HeatLoad.LevelNames;
 			const SimTest::FStashDataLoad StashLoad = SimTest::LoadStashData(Data, Preset, Version);
 			Keep(StashLoad.Problems);
 			Stash = StashLoad.Data;
 			const SimTest::FCashDataLoad CashLoad = SimTest::LoadCashData(Data, Preset, Version);
 			Keep(CashLoad.Problems);
 			Cash = CashLoad.Data;
+			const SimTest::FNerveDataLoad NerveLoad = SimTest::LoadNerveData(Data, Preset, Version);
+			Keep(NerveLoad.Problems);
+			Nerve = NerveLoad.Data;
 			const SimTest::FLearningData Learning = SimTest::LoadLearningData(Data);
 			Keep(Learning.Problems);
 			Lessons = Learning.In(Version);
@@ -114,8 +130,10 @@ namespace
 		SimTest::FGeneticsData Genetics;
 		EconomySim::FSetup Selling;
 		HeatSim::FData Heat;
+		std::vector<std::string> HeatLevels; // the names of their rows
 		StashSim::FData Stash;
 		CashSim::FData Cash;
+		NerveSim::FData Nerve;
 		CraftSim::FLessons Lessons;
 		SkillSim::FData Skills;
 		CraftSim::FRules CraftRules;
@@ -146,12 +164,20 @@ namespace
 	struct FPot
 	{
 		bool bPlanted = false;
+		std::string StrainRow; // the row it is saved under: its mother's, for a seed from a cross
 		PlantSim::FPlant Plant;
 		PlantSim::FPlantTroubles Troubles;
 		PlantSim::FPlantGenes Genes;
 		PlantSim::FStrain Strain; // its own numbers, from its genes
 		float LampHeightCm = 60.f;
 		float LastBudFill = 0.f;
+	};
+
+	// A cutting or a home-made seed, not planted yet.
+	struct FCutting
+	{
+		std::string StrainRow;
+		PlantSim::FPlantGenes Genes;
 	};
 
 	struct FTray
@@ -189,7 +215,8 @@ namespace
 		}
 
 		// Plays the game to the end, or until rent day evicts them. The number is every bit of how it went.
-		std::uint64_t Play(bool bCheck)
+		// CloseEvery: quit, and start again from the save, after so many turns. 0 is never.
+		std::uint64_t Play(bool bCheck, int CloseEvery = 0)
 		{
 			for (int Turn = 0; Turn < Actions && !Economy.bEvicted; ++Turn)
 			{
@@ -204,6 +231,12 @@ namespace
 				if (bCheck && !bBroken)
 				{
 					Check(Turn);
+				}
+				if (CloseEvery > 0 && Turn % CloseEvery == CloseEvery - 1 && !bBroken)
+				{
+					const SaveSim::FSections Saved = Save();
+					Forget();
+					Load(Saved);
 				}
 			}
 			Remember(static_cast<std::uint64_t>(Economy.Minute));
@@ -310,7 +343,9 @@ namespace
 				const CraftSim::FStep& Wanted = Row.Recipe.Steps[Step];
 				Values[Step] = Wanted.Target + (Dice.Share() - 0.5f) * 2.6f * Wanted.Window;
 			}
-			Out = CraftSim::Craft(Row.Recipe, Tables.CraftRules, SkillSim::CrafterFor(Skills, Tables.Skills, 1.f), Values, Row.Recipe.StepCount,
+			const float Steadiness = NerveSim::SteadinessAt(Nerve, Tables.Nerve, Economy.Minute);
+			Did["crafted with shaking hands"] += Steadiness < 1.f ? 1 : 0;
+			Out = CraftSim::Craft(Row.Recipe, Tables.CraftRules, SkillSim::CrafterFor(Skills, Tables.Skills, Steadiness), Values, Row.Recipe.StepCount,
 				OrderGrams, Row.Tool == "TrimKit" ? ShareOf("TrimKit") : 1.f);
 			Expect(Out.Finish >= 0.f && Out.Finish <= 1.f && Out.OutputAmount >= 0.f, Name + ": a finish from 0 to 1, and never less than nothing made");
 			for (int Input = 0; Input < CraftSim::MaxInputs; ++Input)
@@ -383,12 +418,22 @@ namespace
 			{
 				HeatSim::ResolveInspection(Heat, Tables.Heat, Dice.OneIn(5), Smell);
 			}
+			if (Report.Response == HeatSim::EResponse::PatrolSlowsDown)
+			{
+				NerveSim::Feel(Nerve, Tables.Nerve, "Heat.Patrol.Slowed", Economy.Minute);
+			}
 			if (Report.Response == HeatSim::EResponse::PoliceKnock)
 			{
+				NerveSim::Feel(Nerve, Tables.Nerve, "Heat.Knock.Police", Economy.Minute);
 				HeatSim::ResolveKnock(Heat, Tables.Heat, Dice.OneIn(2), false);
 			}
 			Expect(Heat.Minute == Economy.Minute / EconomySim::MinutesPerHour * EconomySim::MinutesPerHour, "the heat's clock and the jar's agree");
 			Remember(Report.Heat);
+			if (Hour == 2)
+			{
+				NerveSim::Sleep(Nerve, Tables.Nerve, Economy.Minute, Economy.Minute + 5 * EconomySim::MinutesPerHour); // a short night, every night
+			}
+			Remember(NerveSim::NerveAt(Nerve, Tables.Nerve, Economy.Minute));
 		}
 
 		// The closet's hour. Returns how much the plants smell.
@@ -534,10 +579,12 @@ namespace
 			}
 			constexpr const char* Strains[] = { "ShortNotice", "RentParty", "QuietNeighbor", "Bagseed" };
 			Pot = FPot{};
-			Pot.Genes = PlantSim::SeedFromStrain(Tables.Genetics.Line(Strains[Tables.Version < 4 ? 0 : Dice.Below(4)]), Tables.GeneRules, Dice.Next());
+			Pot.StrainRow = Strains[Tables.Version < 4 ? 0 : Dice.Below(4)];
+			Pot.Genes = PlantSim::SeedFromStrain(Tables.Genetics.Line(Pot.StrainRow), Tables.GeneRules, Dice.Next());
 			if (!Cuttings.empty() && Dice.OneIn(2))
 			{
-				Pot.Genes = Cuttings.back();
+				Pot.StrainRow = Cuttings.back().StrainRow;
+				Pot.Genes = Cuttings.back().Genes;
 				Cuttings.pop_back();
 				++Did["planted a cutting or their own seed"];
 			}
@@ -566,7 +613,7 @@ namespace
 				Pot.LampHeightCm = PlantSim::HeightCm(Pot.Plant, Pot.Strain, Tables.PlantRules) + 40.f;
 				if (PlantSim::CanTakeClone(Pot.Genes, Pot.Plant, Tables.GeneRules) && Dice.OneIn(10))
 				{
-					Cuttings.push_back(PlantSim::TakeClone(Pot.Genes, Tables.GeneRules));
+					Cuttings.push_back({ Pot.StrainRow, PlantSim::TakeClone(Pot.Genes, Tables.GeneRules) });
 				}
 			}
 			auto Remedy = Tables.Rooms.Remedies.begin();
@@ -600,7 +647,7 @@ namespace
 					DryGramsGrown += static_cast<double>(Tray.Batch.DryGrams);
 					if (PlantSim::SeedCount(Pot.Genes, Pot.Plant, Tables.GeneRules) > 0)
 					{
-						Cuttings.push_back(PlantSim::SeedFromSeededPlant(Pot.Genes, Tables.GeneRules, Dice.Next()));
+						Cuttings.push_back({ Pot.StrainRow, PlantSim::SeedFromSeededPlant(Pot.Genes, Tables.GeneRules, Dice.Next()) });
 					}
 					Trays.push_back(Tray);
 					++Did["harvested"];
@@ -672,6 +719,16 @@ namespace
 			{
 				StashSim::Build(Stash, Tables.Stash, Work, Economy.Minute);
 			}
+			else if (StashSim::FreshLook(Stash, Tables.Stash, Economy.Minute) > 0.f && Dice.OneIn(4))
+			{
+				Items["Stash_Floorboard"] = 1.0; // the same stash goes in and comes back
+				const float Before = StashSim::SpotOf(Stash, Tables.Stash, Economy.Minute).Concealment;
+				if (Craft("Age_FloorStash", Work) && StashSim::Age(Stash, Tables.Stash, Work, Economy.Minute) == StashSim::EResult::Done)
+				{
+					Expect(StashSim::SpotOf(Stash, Tables.Stash, Economy.Minute).Concealment >= Before, "taking the new look off never makes a stash easier to find");
+					++Did["took the new look off the stash"];
+				}
+			}
 			int Id = 0;
 			if (!Bags.empty() && Dice.OneIn(3) && StashSim::PutBag(Stash, Tables.Stash, Bags.back().Bag, Id) == StashSim::EResult::Done)
 			{
@@ -696,7 +753,8 @@ namespace
 			if (Dice.OneIn(60))
 			{
 				// Police, or anyone else who goes through the room.
-				const auto Found = StashSim::Search(Stash, Tables.Stash, HandDice);
+				const auto Found = StashSim::Search(Stash, Tables.Stash, Economy.Minute, HandDice);
+				NerveSim::Feel(Nerve, Tables.Nerve, "Heat.Knock.Police", Economy.Minute);
 				if (Found.bFound)
 				{
 					CashOut += Found.Cash;
@@ -845,12 +903,208 @@ namespace
 			Expect(Ids.size() == Stash.Bags.size() && Ids.size() == HiddenDryGrams.size(), "every bag in the stash has a number of its own" + When);
 			if (Stash.bBuilt)
 			{
-				Expect(StashSim::UsedLiters(Stash, Tables.Stash) <= StashSim::SpotOf(Stash, Tables.Stash).SizeLiters + 0.001f, "the stash holds what it can hold" + When);
+				Expect(StashSim::UsedLiters(Stash, Tables.Stash) <= StashSim::SpotOf(Stash, Tables.Stash, Economy.Minute).SizeLiters + 0.001f, "the stash holds what it can hold" + When);
 			}
+			const float Rattled = NerveSim::NerveAt(Nerve, Tables.Nerve, Economy.Minute);
+			const float Steadiness = NerveSim::SteadinessAt(Nerve, Tables.Nerve, Economy.Minute);
+			Expect(Rattled >= 0.f && Rattled <= NerveSim::MaxNerve && Steadiness > 0.f && Steadiness <= 1.f, "Nerve is 0 to 100, and hands never stop working or get better than steady" + When);
 			for (const auto& [Item, Count] : Items)
 			{
 				Expect(Count >= 0.0, "never fewer than no " + Item + When);
 			}
+		}
+
+		// The whole game in one save file, opened again as the game does when it starts.
+		SaveSim::FSections Save()
+		{
+			using namespace SaveSim;
+			SimTest::FMemoryStorage Disk;
+			FSaveStore Store(Disk, "Run");
+			Store.Load();
+			const FEconomySave Selling = WriteEconomy(Economy, Tables.Selling);
+			bool bWritten = Store.Apply(EconomyChanges(Selling));
+			const auto Put = [&Store, &bWritten](std::uint16_t Kind, const std::string& Key, const FSection& Section) { bWritten = Store.Put(Kind, Key, Section) && bWritten; };
+			Put(Section::Bricks, "", WriteBricks(JarBricks));
+			Put(Section::Heat, "Home", WriteHeat({ "Demo", Heat }, Tables.HeatLevels));
+			Put(Section::Stash, FloorStashSaveKey, WriteStash({ Stash, {} }));
+			Put(Section::Player, "Player1", WritePlayer({ Skills, Known, Nerve }, Tables.Skills));
+			Put(Section::GrowRoom, DemoHomeSaveKey, WriteGrowRoom({ "Demo", Room }));
+			FHomeGearSave Home;
+			Home.Random = GearDice;
+			for (const auto& [Item, Piece] : Gear)
+			{
+				Home.Pieces.push_back({ Item + "1", Item, Piece });
+			}
+			Put(Section::Gear, DemoHomeSaveKey, WriteHomeGear(Home));
+			for (std::size_t Index = 0; Index < Pots.size(); ++Index)
+			{
+				const FPot& Pot = Pots[Index];
+				FPlantSave One;
+				One.bHasPlant = Pot.bPlanted;
+				One.StrainRow = Pot.StrainRow;
+				One.RulesRow = "Demo";
+				One.Plant = Pot.Plant;
+				One.Troubles = Pot.Troubles;
+				One.Genes = Pot.Genes;
+				Put(Section::Plant, "Pot" + std::to_string(Index), WritePlant(One));
+			}
+			for (std::size_t Index = 0; Index < Trays.size(); ++Index)
+			{
+				Put(Section::Batch, "Tray" + std::to_string(Index), WriteBatch({ true, "Demo", Trays[Index].Batch }));
+				Put(Section::Scale, "Pan" + std::to_string(Index), WriteScale({ Trays[Index].Pan, HandDice, Gear.at("Scale_Pocket") }));
+			}
+			FBagsSave Drawer;
+			for (const FSealed& Sealed : Bags)
+			{
+				Drawer.Bags.push_back({ FirstProductSaveKey, "Baggies_100", Sealed.Bag });
+			}
+			Put(Section::Bags, "Drawer", WriteBags(Drawer));
+			Expect(bWritten, "the whole game can be saved");
+			++Did["closed the game"];
+			return SimTest::Reopen(Disk);
+		}
+
+		// What starting the program again does to everything the save should bring back.
+		void Forget()
+		{
+			Economy = EconomySim::FEconomy{};
+			Heat = HeatSim::FHeat{};
+			Stash = StashSim::FStash{};
+			JarBricks.clear();
+			Skills = SkillSim::FSkills{};
+			Practices = SkillSim::FPractices{};
+			Known = CraftSim::FKnownRecipes{};
+			Nerve = NerveSim::FNerve{};
+			Room = PlantSim::FGrowRoom{};
+			Gear.clear();
+			GearDice = CraftSim::FRandom{};
+			for (FPot& Pot : Pots)
+			{
+				Pot.StrainRow.clear();
+				Pot.Plant = PlantSim::FPlant{};
+				Pot.Troubles = PlantSim::FPlantTroubles{};
+				Pot.Genes = PlantSim::FPlantGenes{};
+				Pot.Strain = PlantSim::FStrain{};
+			}
+			for (FTray& Tray : Trays)
+			{
+				Tray = FTray{};
+			}
+			for (FSealed& Sealed : Bags)
+			{
+				Sealed.Bag = CraftSim::FBag{};
+			}
+		}
+
+		// Everything a save holds comes from it. The rest is the test's own: its dice and its counts,
+		// what is in the player's hands (cuttings, and supplies used by the part), the door and the lamp.
+		void Load(const SaveSim::FSections& Saved)
+		{
+			using namespace SaveSim;
+			std::string Problem;
+			const auto Find = [&Saved](std::uint16_t Kind, const std::string& Key) -> const FSection*
+			{
+				const auto Found = Saved.find(FSectionId{ Kind, Key });
+				return Found != Saved.end() ? &Found->second : nullptr;
+			};
+			const auto Read = [this, &Find, &Problem](std::uint16_t Kind, const std::string& Key, auto&& How)
+			{
+				const FSection* const Found = Find(Kind, Key);
+				Expect(Found != nullptr && How(*Found), "section " + std::to_string(Kind) + " \"" + Key + "\" loads: " + Problem);
+			};
+
+			EconomySim::FEvents Ignored;
+			Economy = EconomySim::NewEconomy(Tables.Selling, 0, 1, Ignored); // for the shelf of prices and people
+			std::vector<std::string> Notes;
+			Expect(ReadEconomy(Find(Section::Money, ""), Find(Section::Orders, ""), Find(Section::Bills, ""), Find(Section::Regulars, ""), Tables.Selling, Economy, Notes, Problem)
+				&& Notes.empty(), "selling loads: " + Problem);
+			Read(Section::Bricks, "", [&](const FSection& In) { return ReadBricks(In, JarBricks, Problem); });
+			Read(Section::Heat, "Home", [&](const FSection& In)
+			{
+				FHeatSave Home;
+				const bool bRead = ReadHeat(In, Tables.HeatLevels, Home, Problem);
+				Heat = Home.Heat;
+				return bRead;
+			});
+			Read(Section::Stash, FloorStashSaveKey, [&](const FSection& In)
+			{
+				FStashSave Spot;
+				const bool bRead = ReadStash(In, Spot, Problem);
+				Stash = Spot.Stash;
+				return bRead;
+			});
+			Read(Section::Player, "Player1", [&](const FSection& In)
+			{
+				FPlayerSave Player;
+				const bool bRead = ReadPlayer(In, Tables.Skills, Player, Problem);
+				Skills = Player.Skills;
+				Known = Player.Recipes;
+				Nerve = Player.Nerve;
+				return bRead;
+			});
+			Read(Section::GrowRoom, DemoHomeSaveKey, [&](const FSection& In)
+			{
+				FGrowRoomSave Closet;
+				const bool bRead = ReadGrowRoom(In, Closet, Problem);
+				Room = Closet.Room;
+				return bRead;
+			});
+			Read(Section::Gear, DemoHomeSaveKey, [&](const FSection& In)
+			{
+				FHomeGearSave Home;
+				const bool bRead = ReadHomeGear(In, Home, Problem);
+				GearDice = Home.Random;
+				for (const FGearPieceSave& Piece : Home.Pieces)
+				{
+					Gear[Piece.EquipmentRow] = Piece.Gear;
+				}
+				return bRead;
+			});
+			for (std::size_t Index = 0; Index < Pots.size(); ++Index)
+			{
+				Read(Section::Plant, "Pot" + std::to_string(Index), [&](const FSection& In)
+				{
+					FPlantSave One;
+					const bool bRead = ReadPlant(In, One, Problem);
+					FPot& Pot = Pots[Index];
+					Pot.StrainRow = One.StrainRow;
+					Pot.Plant = One.Plant;
+					Pot.Troubles = One.Troubles;
+					Pot.Genes = One.Genes;
+					PlantSim::RestoreLine(Pot.Genes, Tables.Genetics.Line(One.StrainRow));
+					Pot.Strain = PlantSim::Express(Pot.Genes, Tables.GeneRules);
+					return bRead && One.bHasPlant == Pot.bPlanted;
+				});
+			}
+			for (std::size_t Index = 0; Index < Trays.size(); ++Index)
+			{
+				Read(Section::Batch, "Tray" + std::to_string(Index), [&](const FSection& In)
+				{
+					FBatchSave Tray;
+					const bool bRead = ReadBatch(In, Tray, Problem);
+					Trays[Index].Batch = Tray.Batch;
+					return bRead && Tray.bHasBatch;
+				});
+				Read(Section::Scale, "Pan" + std::to_string(Index), [&](const FSection& In)
+				{
+					FScaleSave Scale;
+					const bool bRead = ReadScale(In, Scale, Problem);
+					Trays[Index].Pan = Scale.Pan;
+					HandDice = Scale.Random;
+					Gear["Scale_Pocket"] = Scale.Gear;
+					return bRead;
+				});
+			}
+			Read(Section::Bags, "Drawer", [&](const FSection& In)
+			{
+				FBagsSave Drawer;
+				const bool bRead = ReadBags(In, Drawer, Problem) && Drawer.Bags.size() == Bags.size();
+				for (std::size_t Index = 0; bRead && Index < Bags.size(); ++Index)
+				{
+					Bags[Index].Bag = Drawer.Bags[Index].Bag;
+				}
+				return bRead;
+			});
 		}
 
 		const FTables& Tables;
@@ -868,12 +1122,13 @@ namespace
 		SkillSim::FSkills Skills;
 		SkillSim::FPractices Practices;
 		CraftSim::FKnownRecipes Known;
+		NerveSim::FNerve Nerve;
 		std::map<std::string, GearSim::FGear> Gear;
 		std::map<std::string, double> Items;
 		PlantSim::FGrowRoom Room;
 		bool bDoorOpen = false;
 		std::array<FPot, PotCount> Pots;
-		std::vector<PlantSim::FPlantGenes> Cuttings;
+		std::vector<FCutting> Cuttings;
 		std::vector<FTray> Trays;
 		std::vector<FSealed> Bags;
 		std::map<int, double> HiddenDryGrams; // by the number the stash gave the bag
@@ -893,16 +1148,19 @@ namespace
 		{
 			EXPECT_TRUE(false, Problem);
 		}
+		constexpr int CloseEvery[] = { 8, 37, 150, 900 };
 		std::map<std::string, int> Did;
 		for (std::uint64_t Seed = 1; Seed <= GamesPerVersion; ++Seed)
 		{
 			const auto Game = std::make_unique<FGame>(*Tables, Seed);
 			const auto Again = std::make_unique<FGame>(*Tables, Seed);
-			EXPECT_TRUE(Game->Play(true) == Again->Play(false), "seed " + std::to_string(Seed) + " plays the same game twice");
+			EXPECT_TRUE(Game->Play(true) == Again->Play(false, CloseEvery[Seed % 4]), "seed " + std::to_string(Seed) + " plays the same game twice, once in one go and once closed and opened every "
+				+ std::to_string(CloseEvery[Seed % 4]) + " turns");
 			for (const auto& [What, Times] : Game->Did)
 			{
 				Did[What] += Times;
 			}
+			Did["closed the game"] += Again->Did["closed the game"];
 		}
 		std::printf("    version %d:", Version);
 		for (const auto& [What, Times] : Did)
@@ -914,7 +1172,7 @@ namespace
 	}
 }
 
-SIM_TEST("every system of demo versions 2 to 5 at once, played badly and at random: no cash, bud, brick or bag appears or vanishes")
+SIM_TEST("every system of demo versions 2 to 5 at once, played badly and at random: no cash, bud, brick or bag appears or vanishes, and quitting and loading changes nothing")
 {
 	for (int Version = 2; Version <= 5; ++Version)
 	{
@@ -927,11 +1185,14 @@ SIM_TEST("every system of demo versions 2 to 5 at once, played badly and at rand
 				EXPECT_GT(Did[What], 0, "version " + std::to_string(Version) + ": " + What);
 			}
 		};
+		Happened(2, "closed the game");
 		Happened(2, "harvested");
 		Happened(2, "sold a bag");
 		Happened(2, "hid a bag");
 		Happened(2, "moved cash");
 		Happened(2, "lost the stash");
+		Happened(2, "took the new look off the stash");
+		Happened(2, "crafted with shaking hands");
 		Happened(3, "banded a brick");
 		Happened(3, "moved a brick");
 		Happened(4, "seeded a plant");
