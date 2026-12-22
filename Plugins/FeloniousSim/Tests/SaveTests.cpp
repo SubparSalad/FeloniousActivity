@@ -725,6 +725,7 @@ SIM_TEST("a save from a newer version of the game is refused and left untouched"
 		const FLoadReport Report = Store.Load(&CheckVersions);
 		EXPECT_TRUE(!Report.bLoaded && Report.Problem.find("newer version") != std::string::npos, "a newer file layout is refused: " + Report.Problem);
 		EXPECT_TRUE(!Store.Put(2, "", MakeSection(1, "minute 0")), "and can't be written over");
+		EXPECT_TRUE(Store.Problem() == ESaveProblem::NewerVersion, "the player is told why");
 	}
 	EXPECT_TRUE(Disk.Files == FilesBefore, "the files are untouched");
 
@@ -743,6 +744,7 @@ SIM_TEST("a save from a newer version of the game is refused and left untouched"
 		const FLoadReport Report = Store.Load(&CheckVersions);
 		EXPECT_TRUE(!Report.bLoaded && Report.Problem.find("newer version") != std::string::npos, "a newer plant section is refused: " + Report.Problem);
 		EXPECT_TRUE(!Store.CanWrite(), "and can't be written over");
+		EXPECT_TRUE(Store.Problem() == ESaveProblem::NewerVersion, "the player is told why");
 	}
 	EXPECT_TRUE(Disk2.Files == FilesBefore, "the files are untouched");
 
@@ -811,6 +813,7 @@ SIM_TEST("a save that is there but can't be read right now is never taken for a 
 			"with " + Which + " unreadable the save is refused, not started again from nothing: " + Report.Problem);
 		EXPECT_TRUE(!Store.CanWrite() && !Store.Put(30, "", MakeSection(1, "cash 0")) && !Store.Compact(),
 			"with " + Which + " unreadable nothing can be written");
+		EXPECT_TRUE(Store.Problem() == ESaveProblem::CantRead, "with " + Which + " unreadable the player is told why");
 		EXPECT_TRUE(Store.All().empty(), "with " + Which + " unreadable no half-loaded save is handed to the game: " + Describe(Store.All()));
 		EXPECT_TRUE(Disk.Files == FilesBefore, "with " + Which + " unreadable every file is left exactly as it was");
 	}

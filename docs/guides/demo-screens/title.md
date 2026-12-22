@@ -10,7 +10,7 @@ The studio at night behind a dark panel, the name of the game, and four buttons.
 
 Paste this with the week's prompt:
 
-> WBP_TitleMenu's parent is a C++ child of FAScreen with Can Close off. WBP_Confirm is a question box: Ask (question, yes label, no label), an event On Answer, focus on No when it opens, and Esc or B answers no. Find the pieces of both by the ★ names in docs/guides/demo-screens/title.md with BindWidget. Focus Continue when there's a save, and NewRun when there isn't. SaveTrouble shows the save's Get Problem text and stays hidden when it's empty, here and on WBP_PauseMenu. The settings screen will reuse WBP_Confirm.
+> WBP_TitleMenu's parent is a C++ child of FAScreen with Can Close off. WBP_Confirm is a question box: Ask (question, yes label, no label), an event On Answer, focus on No when it opens, and Esc or B answers no. Find the pieces of both by the ★ names in docs/guides/demo-screens/title.md with BindWidget. Focus Continue when there's a save, and NewRun when there isn't. SaveTrouble shows the row of DT_ScreenText that the save's Get Problem Row names, and stays hidden when that's None, here and on WBP_PauseMenu. Ask again each time the menu opens. NewRun asks first with Title_StartOver when there's a save, and with Title_StartOverAny when there isn't one to open but Get Problem Row isn't None: the save that line warns about is still on the disk, and starting over would delete it. If Delete Save returns false, stay on the title and show its row in SaveTrouble, because a run started then would save nothing. The settings screen will reuse WBP_Confirm.
 
 When Claude is done, close the editor, run `bash Tools/build-editor.sh`, and open it again with `bash Tools/open-editor.sh`. Its new parents show up only then.
 
@@ -38,7 +38,7 @@ The safe answer is on the right and has the amber ring when the box opens, so pr
 | --- | --- | --- | --- | --- |
 | 1 | Canvas Panel | the empty **Hierarchy** | `Root` | Nothing |
 | 2 | Image | `Root` | `Shade` | **Anchors** down the left side<br>**Position** X 0<br>**Offset** Top 0, Bottom 0<br>**Size** X 820<br>flat color `#0d0e10`, **A** 0.88 |
-| 3 | Size Box | `Root` | `MenuWidth` | **Anchors** center left<br>**Alignment** X 0, Y 0.5<br>**Position** X 120, Y -40<br>tick **Size To Content**<br>tick **Width Override**, 600 |
+| 3 | Size Box | `Root` | `MenuWidth` | **Anchors** center left<br>**Alignment** X 0, Y 0.5<br>**Position** X 120, Y 0<br>tick **Size To Content**<br>tick **Width Override**, 600 |
 | 4 | Vertical Box | `MenuWidth` | `Menu` | Nothing |
 | 5 | WBP_Text | `Menu` | `Name1` | **Line** `FELONIOUS`<br>**Big** 96<br>tick **Bold** |
 | 6 | WBP_Text | `Menu` | `Name2` | **Line** `ACTIVITY`<br>**Big** 96<br>tick **Bold** |
@@ -47,9 +47,9 @@ The safe answer is on the right and has the amber ring when the box opens, so pr
 | 9 | WBP_Button | `Menu` | `NewRun` ★ | **Padding** Bottom 16<br>**Label** `New run` |
 | 10 | WBP_Button | `Menu` | `Settings` ★<br>*works from week 23* | **Padding** Bottom 16<br>**Label** `Settings`<br>**Visibility** Collapsed |
 | 11 | WBP_Button | `Menu` | `Quit` ★ | **Label** `Quit` |
-| 12 | Border | `Root` | `BuildPanel` | **Anchors** bottom right<br>**Alignment** X 1, Y 1<br>**Position** X -40, Y -32<br>tick **Size To Content**<br>rounded box: color `#101215`, **A** 0.88, corners 10<br>content **Padding** Left 14, Top 6, Right 14, Bottom 6 |
-| 13 | WBP_Text | `BuildPanel` | `BuildNumber` ★ | **Line** `0.1.0 prototype`<br>**Role** Small<br>**Color** Quiet |
-| 14 | WBP_Text | `Root` | `SaveTrouble` ★ | **Anchors** bottom left<br>**Alignment** X 0, Y 1<br>**Position** X 120, Y -32<br>tick **Size To Content**<br>**Line** `The save has a problem.`<br>**Color** Bad<br>**Wrap At** 430<br>**Visibility** Collapsed |
+| 12 | WBP_Text | `Menu` | `SaveTrouble` ★ | **Padding** Top 20<br>**Line** `The game can't save. The disk may be full, or another program has the save open.`<br>**Color** Bad<br>tick **Wrap**<br>**Visibility** Collapsed |
+| 13 | Border | `Root` | `BuildPanel` | **Anchors** bottom right<br>**Alignment** X 1, Y 1<br>**Position** X -40, Y -32<br>tick **Size To Content**<br>rounded box: color `#101215`, **A** 0.88, corners 10<br>content **Padding** Left 14, Top 6, Right 14, Bottom 6 |
+| 14 | WBP_Text | `BuildPanel` | `BuildNumber` ★ | **Line** `0.1.0 prototype`<br>**Role** Small<br>**Color** Quiet |
 | 15 | WBP_Confirm | `Root` | `Confirm` ★ | **Anchors** fill the screen<br>**Offset** Left, Top, Right and Bottom 0<br>**ZOrder** 10<br>**Visibility** Collapsed |
 
 `Shade` holds on to the whole left side: click **Anchors**, then the tall mark at the left. `Confirm` is last and has **ZOrder** 10, so it covers everything when it shows. To see it in the Designer, set its **Visibility** to **Visible**, then back to **Collapsed**.

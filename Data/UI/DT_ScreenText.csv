@@ -63,6 +63,7 @@ Phone_Today,1,Screen,Today {Time},Over a text in a thread.
 Phone_Yesterday,1,Screen,Yesterday {Time},Over a text in a thread.
 Order_Time,1,Screen,Around {Time},When the customer will knock.
 Order_Price,1,Screen,{Price} at your price,What the ordered bag costs at the price the player has set.
+Order_BagSize,1,Screen,{Amount} · {Weight},The first line of the order card: A quarter · 7 g. Also each row on the price page.
 Order_Accepted,1,Screen,Accepted,How an order stands or ended. Shown on the order card and under the text.
 Order_Declined,1,Screen,Declined,The player said no.
 Order_Missed,1,Screen,Missed,"Nobody answered the text or the door in time, or the customer got tired of standing there."
@@ -74,19 +75,35 @@ Price_Step,1,Screen,{Step} a step,How much one press of plus or minus moves the 
 Scale_OrderLine,1,Screen,{Customer} · {Amount} · around {Time},One accepted order at the scale.
 Scale_NoOrders,1,Screen,None right now,Under the heading Orders to fill.
 Scale_BagsMade,1,Screen,Bags made today: {Count},
+Weight_Grams,1,Screen,{Number} g,Every weight in the game. The number has one decimal place at most.
 Name_Empty,1,Screen,It needs a name.,Done was pressed with nothing typed. It is the product that needs the name.
+Name_Count,1,Screen,{Count} / {Most},Letters typed so far and how many there is room for: 5 / 24.
 Door_Offer,1,Screen,{Customer} offers {OfferPrice} for {Amount}.,
 Door_Hold,1,Screen,{Price} · may walk away,Under the button Hold your price. It is the customer who may walk away.
 Door_Meet,1,Screen,{MiddlePrice} · a sure sale,Under the button Meet in the middle.
 Sleep_Waiting,1,Screen,{Asleep} of {Players} asleep,Two players: the night waits until both lie down.
+Jar_Count,1,Screen,You count it: {Cash}.,The caption when the player counts the money in the cash jar.
 Summary_RentDue,1,Screen,"Rent {Rent} is due in {DaysLeft} {DaysLeft}|plural(one=day,other=days), on {RentDay}",
+Summary_MoneyIn,1,Screen,+{Money},Next to the word In: what came in today: +$101.
+Summary_MoneyOut,1,Screen,−{Money},Next to the word Out: what went out today: −$160. The sign is a true minus.
+Summary_BagsSold,1,Screen,{Count} · {Weight},Next to the words Bags sold: 2 · 10.5 g.
 Clock_Day,1,Screen,{DayName} · Day {Day},The status bar of the phone uses the short day name.
 Clock_DayTime,1,Screen,{DayName} · Day {Day} · {Time},The pause menu.
 Title_Continue,1,Screen,Day {Day} · {Cash} in the jar,Under the button Continue: where the saved run stands.
 Title_StartOver,1,Screen,Start over? Your run on day {Day} will be deleted.,The question when a new run would replace a saved one.
+Title_StartOverAny,1,Screen,Start over? Any saved run will be deleted.,The same question while a Save_ row shows and the saved run can't be opened: its day isn't known.
+Save_NewerVersion,1,Screen,A newer version of the game made this save. Update the game to play it.,"Save_ rows show in red on the title screen, the pause menu and the end of the day when the save is in trouble. The code picks the row. Keep them under 90 characters."
+Save_CantRead,1,Screen,Another program is using the save. Close the game and try again.,"A save file is there but can't be opened right now, or can't be deleted for a new run."
+Save_Damaged,1,Screen,The save is damaged and there's no good copy of it. Nothing was changed.,The files stay as they are for a bug report.
+Save_CantWrite,1,Screen,"The game can't save. The disk may be full, or another program has the save open.",It goes away by itself once saving works again.
+Save_OpenElsewhere,1,Screen,"Another copy of the game opened this save, so this one no longer saves. Play in that one.",This copy has stopped saving.
 Settings_Keep,1,Screen,"Keep these settings? They change back by themselves in {Seconds} {Seconds}|plural(one=second,other=seconds).",After a new resolution or window mode. It counts down from 10.
 Settings_KeepYes,1,Screen,Keep them,
 Settings_KeepNo,1,Screen,Change back,The safe answer. It has the focus.
+Settings_On,1,Screen,On,The value of a switch in the settings.
+Settings_Off,1,Screen,Off,
+Settings_Times,1,Screen,{Number}×,A slider that multiplies: 1.5× look speed.
+Settings_Degrees,1,Screen,{Number}°,The field of view.
 Day_Monday,1,Screen,Monday,Fills {DayName} and {RentDay}.
 Day_Tuesday,1,Screen,Tuesday,
 Day_Wednesday,1,Screen,Wednesday,

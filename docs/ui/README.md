@@ -246,7 +246,7 @@ The bag's true weight and whether it's light are kept by the server (the craftin
 | On screen | Data |
 | --- | --- |
 | The prompt | `Narrator_NamePrompt_01` in `DT_Barks` (Channel `Prompt`). |
-| The name box | Up to 24 characters (a suggested limit for a new `DT_GameRules` column), letters, numbers, spaces, hyphens and apostrophes. |
+| The name box | Up to 24 characters (a suggested limit for a new `DT_GameRules` column), letters, numbers, spaces, hyphens and apostrophes. Letters are A to Z and the ones with accents, `À` to `ž`: the handwriting on the label [has no others](../translation.md#letters-the-fonts-dont-have). |
 | Label preview | What the bag in the world will say, in the same handwriting, updating as you type. |
 | A refusal | `Narrator_NameRefused_01`, shown only when the server's block-list check refuses the name. |
 | Suggest a name | Fills the box from a small table of invented words, made with feature 10, so a controller player can name without typing. |
@@ -302,7 +302,7 @@ Handing over is a world action, not a button: hold a bag, look at the gap, press
 | On screen | Data |
 | --- | --- |
 | The note | A `DT_StoryScenes` line with Channel `Note`: in version one, Pruitt's welcome note on the fridge, with `{Rent}` and `{RentDay}` filled in. |
-| The jar's count | A caption, "You count it: $161.", from `CashUSD` in the economy view, for a few seconds. |
+| The jar's count | A caption, "You count it: $161.": the row `Jar_Count` of `DT_ScreenText` with `CashUSD` from the economy view, for a few seconds. |
 
 The jar's fill level in the world follows the same `CashUSD`. One jar mesh with a fill height that rises with cash is enough in version one.
 
@@ -329,7 +329,7 @@ Holding E on the mattress fades to black, the night passes and the game saves. T
 | Rent | `RentUSD` and `DaysUntilRent`, with seven dots for the week: a ring on today, a bigger amber dot with a $ on rent day. |
 | Product | `BagsSold` and `GramsSold`, bags still on the table, and grams left on the tray (the batch's `WeightGrams`). |
 | Customers | `OrdersTexted` and `CustomersLost`. |
-| Saved | Shown once the night's save is written. Until then Wake up waits. |
+| Saved | Shown once the night's save is written. Until then Wake up waits. If it can't be written, the save's `Save_` line shows here in red, and Wake up works anyway: a full disk never locks a player in. |
 
 The plant line is the safety net for a run that is going wrong without the player knowing why. It says what the player could have seen in the closet, never a number. On a day when the plant is fine there's no line, so it never becomes a reason to stop looking. At the fun check, note whether each tester had looked at the plant before their first plant line.
 
@@ -343,13 +343,13 @@ The plant line is the safety net for a run that is going wrong without the playe
 
 ![Title screen](wireframes/v1-09-title.svg)
 
-**Shows:** Continue (only when a save exists, with its day and cash), New run, Settings, Quit, and the build number. With a save, New run asks first, and the safe answer has focus.
+**Shows:** Continue (only when a save exists, with its day and cash), New run, Settings, Quit, and the build number. With a save, New run asks first, and the safe answer has focus. It also asks when a save is there that the game can't open, because the red line may just have told the player to keep it.
 
 **Inputs:** mouse, or D-pad and A; Esc or B backs out of the question.
 
 **Build it in UMG:** the title is its own small level (`L_Title`) with a camera looking at the studio, so it shows the real room as it gets built. Continue needs the save system to say whether a save exists and read its day and cash without loading the run; that comes with feature 16.
 
-**Done when:** a first launch shows no Continue; after a day and a quit, Continue shows the right day and loads it; New run with a save asks before deleting.
+**Done when:** a first launch shows no Continue; after a day and a quit, Continue shows the right day and loads it; New run with a save asks before deleting, also when that save is damaged or from a newer version.
 
 ### 10. Pause
 
