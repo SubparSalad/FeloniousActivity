@@ -86,7 +86,8 @@ The C++ row structs that Unreal needs to read these files, with a one-line meani
 
 More groups of tables join this folder from other parts of the work:
 
-- **Plants:** `Growing/DT_PlantStrains.csv` (how each strain grows) and `Growing/DT_PlantRules.csv` (grow speed and the rules for watering, light and smell) come with the plant simulation. A row in `DT_Seeds` has the same name as its strain's row in `DT_PlantStrains`. The plant simulation reads the lamp columns of `DT_Equipment` (`LightOutput`, `BestDistanceCm`, `BurnDistanceCm`).
+- **Plants:** `Growing/DT_PlantStrains.csv` (how each strain grows) and `Growing/DT_PlantRules.csv` (grow speed and the rules for watering, light and smell) come with the plant simulation. A row in `DT_Seeds` has the same name as its strain's row in `DT_PlantStrains`.
+- **Genetics:** `Growing/DT_GeneticsRules.csv` holds the rules of genes (how far each strain number spreads from seed to seed, males and seeded buds, clones, crossing), one row per `DT_PlantRules` row with the same name. Its row type is `PlantGeneticsRulesRow`. `VersionOne` has `bStrainGenetics` False; `Demo` and `Standard` switch it on from `Version` 4, the demo version of three strains, male plants and clones. Genetics also read `ScentFamily` and `FemaleChancePercent` from `DT_Seeds`. A spread of 0.25 means plants of a strain with Stability 0 differ by about 25% (one standard deviation); a strain's own Stability narrows that. See [Plugins/FeloniousSim/README.md](../Plugins/FeloniousSim/README.md#how-strains-and-genetics-work-in-short). The plant simulation reads the lamp columns of `DT_Equipment` (`LightOutput`, `BestDistanceCm`, `BurnDistanceCm`).
 - **Story:** `Story/` holds the characters, scenes and text lines, with its own notes in `Story/README.md`. A customer's row name here (`Lenny`, `Kai`, `Nadia`, `Stranger`, `Referral`, `Undercover`) is the same as their row in `Story/DT_Characters`, and their `DisplayName`, `Age` and `Version` must match it there.
 - **Settings and captions:** `UI/` holds the settings screen as data: `DT_Settings` (one row per setting: its tab, limits, default, help line and where it's saved), `DT_SettingOptions` (the choices of each setting that has choices) and `DT_SoundCaptions` (the words shown for each sound that carries news, and what the room shows at the same moment). The design is in [Settings and accessibility](../docs/settings-and-accessibility.md). A new setting is a new row here plus one case in `Apply Setting`.
 - **World:** `World/` holds the town past the one-room demo (districts, blocks, places, property and ways to travel, first used from stage 2), with every column explained in `World/README.md`. The design and its maps are in [docs/world](../docs/world/README.md).
@@ -128,6 +129,8 @@ Do this once per table, after the row structs from [row-structs.md](row-structs.
 | `DT_Bills` | `BillRow` |
 | `DT_TrustEvents` | `TrustEventRow` |
 | `DT_TrustRules` | `TrustRulesRow` |
+| `DT_PlantStrains` | `PlantStrainRow` |
+| `DT_PlantRules` | `PlantRulesRow` |
 | `DT_Equipment` | `EquipmentRow` |
 | `DT_HallPeople` | `HallPersonRow` |
 | `DT_HallRoutines` | `HallRoutineRow` |
@@ -156,7 +159,7 @@ To test a change in the editor: set `RealMinutesPerGameDay` in the `VersionOne` 
 - **Text with a comma** goes in double quotes: `"Fabric pot, 11 L"`.
 - **Any editor works.** VS Code is fine. In a spreadsheet such as LibreOffice Calc (`sudo pacman -S libreoffice-fresh`), save as CSV with UTF-8 and commas, and quote text cells.
 - **Check before you import:** `python3 Tools/check-data.py`. It catches wrong column names, empty or badly typed cells, references to missing rows, customers under 18, and other mistakes, and says how to fix each one. `bash Tools/check-repo.sh` runs it too, and so does GitHub on every push.
-- **Adding a column** means changing the CSV, its row struct (see [row-structs.md](row-structs.md) for where it lives), and the table's entry in `Tools/check-data.py`, all in the same commit. If players read the column, it's Text (`FText`) in the struct, never String: `python3 Tools/check-text.py` checks.
+- **Adding a column** means changing the CSV, its row struct (see [row-structs.md](row-structs.md) for where it lives), and the table's entry in `Tools/check-data.py`, all in the same commit. `python3 Tools/check-structs.py` fails if the CSV and the struct don't match. If players read the column, it's Text (`FText`) in the struct, never String: `python3 Tools/check-text.py` checks.
 
 ## How the numbers were chosen
 
