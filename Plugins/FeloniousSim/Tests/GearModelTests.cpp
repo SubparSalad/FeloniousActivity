@@ -9,6 +9,7 @@
 #include "GearData.h"
 #include "HeatData.h"
 #include "PlantData.h"
+#include "RecipeLearningData.h"
 #include "SkillData.h"
 #include "TestFramework.h"
 
@@ -322,6 +323,7 @@ SIM_TEST("gear: a repair goes through the crafting model, and a better hand make
 	{
 		const CraftSim::FRecipe& Recipe = Crafts().Recipe(Name);
 		CraftSim::FCraftContext Bench;
+		Bench.bKnowsRecipe = CraftSim::Knows({}, SimTest::LoadLearningData(DataFolder()).In(FirstVersion), Name.c_str());
 		Bench.bAtStation = Bench.bHasTool = true;
 		Bench.InputsOnHand[0] = 1.f;
 		Bench.InputsOnHand[1] = Recipe.Input2Amount;

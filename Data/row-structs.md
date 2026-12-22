@@ -39,7 +39,7 @@ The other columns are imported and wait for the version that uses them.
 
 ## Crafting/CraftingRows.h
 
-Recipes, their hands-on steps, the things they use and make, and the crafting rules. The design is in the [crafting system design](https://claude.ai/artifact/9wghPWbD3Lj5Phyxz3LZoy). The tested rules that read these rows are in `Plugins/FeloniousSim` (`Crafting/CraftModel.h`); these structs move into that plugin when the crafting component is built (build weeks 10 to 12).
+Recipes, their hands-on steps, the things they use and make, and the crafting rules. The design is in the [crafting system design](https://claude.ai/artifact/9wghPWbD3Lj5Phyxz3LZoy). The tested rules that read these rows are in `Plugins/FeloniousSim` (`Crafting/CraftModel.h`, and `Crafting/RecipeLearning.h` for who knows what); these structs move into that plugin when the crafting component is built (build weeks 10 to 12).
 
 Stations and tools are rows of `DT_Equipment`, and hazards are rows of `DT_HeatEvents`, so crafting has no tables of its own for them.
 
@@ -107,6 +107,15 @@ enum class EStepTargetSource : uint8
 {
 	Fixed,
 	Order
+};
+
+/** How a recipe is learned. */
+UENUM(BlueprintType)
+enum class ERecipeLearnedFrom : uint8
+{
+	Start,
+	Room,
+	Person
 };
 
 /** One row of DT_CraftItems: something recipes use or make that isn't gear. */
@@ -282,6 +291,37 @@ struct FELONIOUSACTIVITY_API FRecipeStepRow : public FTableRowBase
 	/** Weight in the recipe's finish. 0 counts only as practice. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Quality")
 	float QualityWeight = 1.f;
+
+	/** Designer notes. Not shown to players. */
+	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
+	FString Notes;
+};
+
+/** One row of DT_RecipeLearning: one way to learn a recipe. */
+USTRUCT(BlueprintType)
+struct FELONIOUSACTIVITY_API FRecipeLearningRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	/** Demo version it starts teaching in: its recipe's version, or later. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
+	int32 Version = 1;
+
+	/** Row in DT_Recipes it teaches. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Learning")
+	FName Recipe;
+
+	/** Start: known from the first day. Room: something they find. Person: somebody shows them. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Learning")
+	ERecipeLearnedFrom LearnedFrom = ERecipeLearnedFrom::Start;
+
+	/** The shared game event that teaches it, such as Room.Floorboard.Opened, or None for Start. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Learning")
+	FName Event;
+
+	/** Row in DT_Contacts who teaches it, or None. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Learning")
+	FName Teacher;
 
 	/** Designer notes. Not shown to players. */
 	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))

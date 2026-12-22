@@ -133,6 +133,8 @@ CRAFT_SKILLS = ["None", "PostHarvest", "Engineering", "Chemistry"]
 # Controls a crafting step can score. Weight is a measurement; the rest are performed.
 CRAFT_CONTROLS = ["Weight", "Trim", "Force", "Finish", "Time"]
 MAX_RECIPE_STEPS = 4
+# How a recipe is learned (Plugins/FeloniousSim/Source/FeloniousSim/Public/Crafting/RecipeLearning.h).
+RECIPE_LEARNED_FROM = ["Start", "Room", "Person"]
 # Laws the money model applies, the Rule column of DT_MoneyLaws. Each needs code in
 # Plugins/FeloniousSim/Source/FeloniousSim/Public/Laundering/LaunderingModel.h (ELaw).
 MONEY_LAWS = ["CashDepositReport", "Structuring", "CashPurchaseReport", "IncomeTax"]
@@ -553,6 +555,14 @@ TABLES = {
         "Hazard": row_of("DT_HeatEvents"),
         "bHazardRuinsOutput": ("bool",),
         "QualityWeight": ("num", 0, 10),
+        "Notes": MAY_BE_BLANK,
+    },
+    "Crafting/DT_RecipeLearning.csv": {
+        "Version": VERSION,
+        "Recipe": row_of("DT_Recipes", none=False),
+        "LearnedFrom": ("enum", RECIPE_LEARNED_FROM),
+        "Event": ("event",),
+        "Teacher": row_of("DT_Contacts"),
         "Notes": MAY_BE_BLANK,
     },
     "Heat/DT_HeatLevels.csv": {
@@ -3312,6 +3322,62 @@ def check_crafting(equipment, items, recipes, steps):
             problem(f"{spot}, ByproductAmount", "is 0, but Byproduct is set. Put how many, or None in Byproduct.")
 
 
+def check_learning(rows_of):
+    """Every recipe can be learned as soon as it arrives, and every lesson is one that really happens (C14)."""
+    lessons, recipes = rows_of("Crafting/DT_RecipeLearning.csv"), rows_of("Crafting/DT_Recipes.csv")
+    if lessons is None or recipes is None:
+        return
+    unlocks = rows_of("Progression/DT_Unlocks.csv") or {}
+    scenes = rows_of("Story/DT_StoryScenes.csv")
+    from_start = {row["Recipe"]: name for name, row in lessons.items() if row["LearnedFrom"] == "Start"}
+    for name, row in recipes.items():
+        versions = [num(lesson, "Version") for lesson in lessons.values() if lesson["Recipe"] == name]
+        spot = f"Data/Crafting/DT_Recipes.csv, row {name}"
+        if not versions:
+            problem(spot, "has no row in DT_RecipeLearning, so no player could ever learn it. Add one: LearnedFrom Start if they simply know it.")
+        elif min(versions) > num(row, "Version"):
+            problem(spot, f"arrives in version {row['Version']}, but DT_RecipeLearning only teaches it from version {min(versions):g}. "
+                          "Make the two the same.")
+
+    # The people who teach a recipe in the demo, as DT_Unlocks has them.
+    taught = {(row["GrantRow"], row["Through"], row["Version"]) for row in unlocks.values()
+              if row["GrantKind"] == "Recipe" and row["Route"] == "People" and num(row, "Version")}
+    for name, row in lessons.items():
+        spot = f"Data/Crafting/DT_RecipeLearning.csv, row {name}"
+        source, event, teacher = row["LearnedFrom"], row["Event"], row["Teacher"]
+        if source == "Start":
+            if event != "None":
+                problem(f"{spot}, Event", "is set, but the recipe is known from the start, so nothing has to happen. Put None.")
+        elif row["Recipe"] in from_start:
+            problem(f"{spot}, Recipe", f"{row['Recipe']} is already known from the start (row {from_start[row['Recipe']]}), so this would never "
+                                       "teach it. Delete one of the two rows.")
+        if source != "Person":
+            if teacher != "None":
+                problem(f"{spot}, Teacher", "only a Person has a teacher. Put None, or Person in LearnedFrom.")
+            if source == "Room" and not event.startswith("Room."):
+                problem(f"{spot}, Event", "has to be the event the room sends when the player finds it, such as Room.Floorboard.Opened.")
+            continue
+        if teacher == "None":
+            problem(f"{spot}, Teacher", "is None. Put who teaches it: a row of DT_Contacts.")
+            continue
+        sent = {line["Event"] for line in (scenes or {}).values() if line["Event"] and num(line, "Version") <= num(row, "Version")}
+        if not event.startswith(f"Contact.{teacher}."):
+            problem(f"{spot}, Event", f"has to start with Contact.{teacher}., so it's {teacher} who teaches it.")
+        elif scenes is not None and event not in sent:
+            theirs = sorted(tag for tag in sent if tag.startswith(f"Contact.{teacher}."))
+            problem(f"{spot}, Event", f"no line of dialogue sends {event} by version {row['Version']}, so nobody would ever teach it. "
+                                      + (f"Put {in_words(theirs)}." if theirs else "Add the scene to DT_StoryScenes."))
+        if (row["Recipe"], teacher, row["Version"]) not in taught:
+            problem(f"{spot}, Teacher", f"DT_Unlocks has no People route to {row['Recipe']} through {teacher} in version {row['Version']}. "
+                                        "The two tables have to agree on who teaches what, and when.")
+    lessons_from_people = {(row["Recipe"], row["Teacher"], row["Version"]) for row in lessons.values() if row["LearnedFrom"] == "Person"}
+    for name, row in unlocks.items():
+        route = (row["GrantRow"], row["Through"], row["Version"])
+        if route in taught - lessons_from_people:
+            problem(f"Data/Progression/DT_Unlocks.csv, row {name}, Through", f"says {row['Through']} teaches {row['GrantRow']} in version "
+                    f"{row['Version']}, but no Person row in DT_RecipeLearning does.")
+
+
 def check_gear(equipment, wear, items, recipes):
     """Gear that wears out, and the home repairs for it: cheaper than new, and sooner to fail."""
     if not equipment or wear is None:
@@ -4991,6 +5057,7 @@ def check_rules(tables):
             if name not in heat_events:
                 problem(where, f"has no row {name}. The heat model adds this event, so it needs its numbers here.")
     check_crafting(equipment, craft_items, recipes, recipe_steps)
+    check_learning(rows_of)
     check_gear(equipment, rows_of("Growing/DT_GearWear.csv"), craft_items, recipes)
     check_built(equipment, recipes)
     soundscape = rows_of(SOUNDSCAPE)

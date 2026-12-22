@@ -25,7 +25,7 @@ VERSION_ONE = [
     "Core/DT_GameRules.csv", "Economy/DT_Customers.csv", "Economy/DT_PackageSizes.csv", "Economy/DT_GradePrices.csv",
     "Economy/DT_Seeds.csv", "Economy/DT_Bills.csv", "Growing/DT_Equipment.csv", "Growing/DT_PlantStrains.csv",
     "Growing/DT_PlantRules.csv", "Growing/DT_GeneticsRules.csv", "Crafting/DT_CraftItems.csv", "Crafting/DT_CraftRules.csv",
-    "Crafting/DT_Recipes.csv", "Crafting/DT_RecipeSteps.csv", "Progression/DT_SkillRules.csv", "Hallway/DT_HallPeople.csv",
+    "Crafting/DT_Recipes.csv", "Crafting/DT_RecipeSteps.csv", "Crafting/DT_RecipeLearning.csv", "Progression/DT_SkillRules.csv", "Hallway/DT_HallPeople.csv",
     "Audio/DT_Soundscape.csv", "Story/DT_Barks.csv",
 ]
 GIT = ["git", "-c", "user.name=Test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false",
@@ -560,6 +560,62 @@ class ThingsYouBuild(Workshop):
         self.set_cell(self.GEAR, "Exhaust_FanBox", "SoldBy", "None")
         self.set_cell(self.GEAR, "Exhaust_FanBox", "PriceUSD", "20")
         self.assert_says("Row Exhaust_FanBox, column PriceUSD", "Put 0", count=1)
+
+
+class LearningARecipe(Workshop):
+    """Every recipe needs a way to learn it, and a way to learn one has to really happen (C14)."""
+
+    LEARNING = "Crafting/DT_RecipeLearning.csv"
+
+    def test_a_recipe_nobody_can_learn(self):
+        self.set_cell(self.LEARNING, "ClipFan_Start", "Recipe", "Repair_Timer")
+        self.assert_says("Row Repair_ClipFan: ", "DT_RecipeLearning", count=1)
+
+    def test_a_recipe_learned_after_it_arrives(self):
+        self.set_cell(self.LEARNING, "FloorStash_Board", "Version", "3")
+        self.assert_says("Row Build_FloorStash: ", "version 2", "version 3", count=1)
+
+    def test_a_recipe_learned_before_it_arrives(self):
+        self.set_cell(self.LEARNING, "Noodles_HotPlate", "Version", "4")
+        self.assert_says("Row Noodles_HotPlate, column Recipe", "only arrives in demo version 5", count=1)
+
+    def test_a_starting_recipe_with_an_event(self):
+        self.set_cell(self.LEARNING, "Bag_Zip_Start", "Event", "Room.Closet.Opened")
+        self.assert_says("Row Bag_Zip_Start, column Event", "Put None", count=1)
+
+    def test_a_starting_recipe_with_a_second_way_to_learn_it(self):
+        self.set_cell(self.LEARNING, "ClipFan_Start", "Recipe", "Repair_Timer")
+        self.set_cell(self.LEARNING, "ClipFan_Start", "LearnedFrom", "Room")
+        self.set_cell(self.LEARNING, "ClipFan_Start", "Event", "Room.Closet.Opened")
+        self.assert_says("Row ClipFan_Start, column Recipe", "known from the start (row Timer_Start)")
+
+    def test_the_room_teaching_with_no_event_or_somebody_elses(self):
+        for event in ("None", "Contact.Plumber.SmellProofBags"):
+            self.set_cell(self.LEARNING, "FloorStash_Board", "Event", event)
+            self.assert_says("Row FloorStash_Board, column Event", "Room.", count=1)
+
+    def test_the_room_with_a_teacher(self):
+        self.set_cell(self.LEARNING, "FloorStash_Board", "Teacher", "Doorman")
+        self.assert_says("Row FloorStash_Board, column Teacher", "there is no row", count=1)
+        self.set_cell(self.LEARNING, "FloorStash_Board", "Teacher", "None")
+        self.set_cell(self.LEARNING, "Noodles_HotPlate", "Teacher", "Plumber")
+        self.assert_says("Row Noodles_HotPlate, column Teacher", "Put None", count=1)
+
+    def test_a_person_with_no_name(self):
+        self.set_cell(self.LEARNING, "Mylar_Plumber", "Teacher", "None")
+        self.assert_says("Row Mylar_Plumber, column Teacher", "who teaches it", count=1)
+
+    def test_a_teacher_whose_event_is_about_somebody_else(self):
+        self.set_cell(self.LEARNING, "Mylar_Plumber", "Event", "Contact.GardenClerk.Lesson")
+        self.assert_says("Row Mylar_Plumber, column Event", "Contact.Plumber.", count=1)
+
+    def test_a_lesson_no_line_of_dialogue_gives(self):
+        self.set_cell(self.LEARNING, "Mylar_Plumber", "Event", "Contact.Plumber.SmelProofBags")
+        self.assert_says("Row Mylar_Plumber, column Event", "no line of dialogue", "Contact.Plumber.SmellProofBags", count=1)
+
+    def test_a_person_and_the_unlocks_that_disagree(self):
+        self.set_cell("Progression/DT_Unlocks.csv", "Mylar_Plumber", "Through", "GardenClerk")
+        self.assert_says("Row Mylar_Plumber, column Teacher", "DT_Unlocks", "Data/Progression/DT_Unlocks.csv", "DT_RecipeLearning", count=2)
 
 
 class BigChanges(Workshop):

@@ -631,10 +631,11 @@ SIM_TEST("version 5: a meal taken off the heat in time is eaten; a burnt one is 
 // ---------------------------------------------------------------------------
 // Every recipe, and broken input
 
-SIM_TEST("a craft can't start away from the station, without the tool, without enough inputs or without an order to weigh to")
+SIM_TEST("a craft can't start without knowing the recipe, away from the station, without the tool, without enough inputs or without an order to weigh to")
 {
 	const FRecipe& Bag = RecipeRow("Bag_Zip");
 	FCraftContext Ready;
+	Ready.bKnowsRecipe = true;
 	Ready.bAtStation = true;
 	Ready.bHasTool = true;
 	Ready.InputsOnHand[0] = 20.f; // grams of buds
@@ -642,7 +643,9 @@ SIM_TEST("a craft can't start away from the station, without the tool, without e
 	Ready.OrderGrams = 3.5f;
 	EXPECT_TRUE(CheckCanCraft(Bag, Ready) == ECraftCheck::Ok, "everything to hand");
 
-	FCraftContext Check = Ready;
+	FCraftContext Check;
+	EXPECT_TRUE(CheckCanCraft(Bag, Check) == ECraftCheck::NotLearned, "a recipe nobody taught them, before anything else that is missing");
+	Check = Ready;
 	Check.bAtStation = false;
 	EXPECT_TRUE(CheckCanCraft(Bag, Check) == ECraftCheck::NotAtStation, "away from the table");
 	Check = Ready;
