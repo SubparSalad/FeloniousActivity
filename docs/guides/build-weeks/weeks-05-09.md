@@ -311,7 +311,7 @@ Use the 2-minute day.
 | --- | --- |
 | No prompt when looking at the lamp or chain | The look-at trace needs something to hit: add box collision to `SM_GrowLamp_GC75` and `SM_LampHanger`, as in week 2 |
 | The lamp moves but the plant doesn't care | Is **Plant** set on the lamp in the level? Is Set Lamp after the Authority pin? Print the height you send: it should be between about 25 and 140 |
-| No burn at the lowest notch | The height sent is too big: check the 19 cm and that you use the lamp's world Z, not the hook's |
+| No burn at the lowest notch | The height sent is too big: check the 19 cm, and that you took the new chain length off the hook's Z |
 | The chain stretches the wrong way | The hanger's pivot is its top: check `Chain` sits at the hook, and that `Lamp` moves down (negative Z) |
 
 ### Part 4: The session log
