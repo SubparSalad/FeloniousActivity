@@ -5,8 +5,8 @@
 //     in the other saves in Tests/Fixtures, is read and written again, and must come out byte
 //     for byte the same: a later system may add its own section or field, but it may not touch
 //     what version one saves.
-//   - LaterVersion1 holds the first version of every system that came after: plants with genes,
-//     gear, the stash, the bank, the case file, the crew and the road. Every value in it must
+//   - LaterVersion1 holds the first version of every system that came after: the run's seed,
+//     plants with genes, gear, the stash, the bank, the case file, the crew and the road. Every value in it must
 //     load as written down in its Values.txt.
 
 #include "SaveCoverageLists.h"
@@ -199,6 +199,7 @@ SIM_TEST("save fixtures: the save in LaterVersion1 loads with every value it was
 		EXPECT_TRUE(bRead, std::string(Name) + " loads: " + Problem);
 		Got[Name] = bRead ? SimTest::InWords(Value) : std::vector<std::string>();
 	};
+	Take("RunInfo", Section::RunInfo, "", FRunInfoSave(), &ReadRunInfo);
 	Take("Pot", Section::Plant, "Pot1", FPlantSave(), &ReadPlant);
 	Take("Scale", Section::Scale, "Scale1", FScaleSave(), &ReadScale);
 	Take("Bricks", Section::Bricks, "", CashSim::FBricks(), &ReadBricks);

@@ -63,6 +63,8 @@ namespace SaveSim
 	{
 		std::string GameRulesRow; // the DT_GameRules row this run plays by, such as "VersionOne"
 		std::string SavedByBuild; // the game build that last saved, for bug reports
+		std::uint64_t Seed = 0;   // the run's one seed, for what is planned from it again and again, such as the
+		                          // hallway's days. 0 until something needs it, and then the save is as it was before.
 	};
 
 	FSection WriteRunInfo(const FRunInfoSave& Info);

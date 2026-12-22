@@ -37,6 +37,7 @@ namespace SaveSim
 		{
 			constexpr std::uint16_t GameRulesRow = 1;
 			constexpr std::uint16_t SavedByBuild = 2;
+			constexpr std::uint16_t Seed = 3;
 		}
 
 		namespace ClockField
@@ -169,6 +170,10 @@ namespace SaveSim
 		FFieldWriter Out;
 		Out.WriteString(RunInfoField::GameRulesRow, Info.GameRulesRow);
 		Out.WriteString(RunInfoField::SavedByBuild, Info.SavedByBuild);
+		if (Info.Seed != 0)
+		{
+			Out.WriteUInt64(RunInfoField::Seed, Info.Seed);
+		}
 		return FinishSection(RunInfoVersion, Out);
 	}
 
@@ -182,6 +187,7 @@ namespace SaveSim
 		FRunInfoSave Info;
 		In.ReadString(RunInfoField::GameRulesRow, Info.GameRulesRow);
 		In.ReadString(RunInfoField::SavedByBuild, Info.SavedByBuild);
+		In.ReadUInt64(RunInfoField::Seed, Info.Seed);
 		Out = Info;
 		return true;
 	}

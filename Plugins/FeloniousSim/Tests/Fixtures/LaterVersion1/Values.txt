@@ -1,3 +1,6 @@
+RunInfo: GameRulesRow = "FullDemo"
+RunInfo: SavedByBuild = "fixture-later-1"
+RunInfo: Seed = 1658578120086650880
 Pot: bHasPlant = 1
 Pot: StrainRow = "ShortNotice"
 Pot: RulesRow = "Demo"
