@@ -506,7 +506,7 @@ namespace LaunderingSim
 		}
 		FFront& Owned = Money.Fronts[static_cast<size_t>(Front)];
 		const FFrontType& Type = Setup.FrontTypes[static_cast<size_t>(Owned.Type)];
-		if (Owned.Machines + Count > Type.MaxMachines)
+		if (Count > Type.MaxMachines - Owned.Machines) // not Machines + Count, which a huge Count would overflow
 		{
 			return EResult::NoRoom;
 		}
