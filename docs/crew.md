@@ -39,6 +39,8 @@ Eighteen rows in `DT_CrewHires`: seven people you already know from the demo, an
 
 The regulars and neighbors need to trust you first (`MinTrust`). Everyone else comes through a contact: the Plumber knows trimmers, the garden store clerk knows growers, the old head knows runners, lookouts and door hands, the accountant knows counter staff and bookkeepers, the electrician, the mechanic, the retired cook and the seed breeder each know their own kind. The routes are rows in [DT_Unlocks](../Data/Progression/DT_Unlocks.csv), like every other unlock.
 
+**Nobody joins before you have 100 customers.** That goes for every job, and for the people you already know. The director chose it on 22 December 2026, so the first hire comes near day 130, where [the climb](progression.md) puts the Operator rung. In [the long game's playthrough](balance/long-game.md) that's also after a runner has started to earn their wage. A player who stays small, with 30 or 40 regulars, never has a crew. The number is `ReqAmount` in the `Runner_Hire` row, and the other rows' own requirements, such as a car for a driver, come on top.
+
 **Who never works for you, and why.**
 
 - **Nadia** is a paralegal who reads case files all day. She knows exactly what working for you would be called.

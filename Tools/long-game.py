@@ -276,7 +276,7 @@ def tables(numbers):
         return f"day {typical} ({whole(typical * HOURS_PER_DAY)} h), {whole(there[0])} to {whole(there[-1])}" + ("" if len(there) == len(five) else f", {len(there)} of {len(five)}")
 
     steps = [(row["name"], numbers["results"][row["id"]]) for row in numbers["tries"] if row["kind"] == "Step"]
-    for name, got in steps + [("And the laundromat for $500 down: **the tables now**", now)]:
+    for name, got in steps + [("And crew from 100 customers: **the tables now**", now)]:
         rows.append([name, spread(got, lambda one: one["first_thousand"]), spread(got, lambda one: one["rungs"]["Delivery"]["day"]),
                      spread(got, lambda one: one["front"])]
                     + [on_day(got[player]["first_hire"]) for player in ("steady", "hustler")] + [money(got[player]["profit"]) for player in ("steady", "hustler")])

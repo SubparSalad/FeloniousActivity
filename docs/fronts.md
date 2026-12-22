@@ -355,7 +355,7 @@ Each one says what it saves, what it costs besides money and how it fails, by th
 
 ## Update 2: other people run it
 
-- **An attendant** ([the crew](crew.md)) works 8-hour shifts and does the floors. Lorna's own hours are in the $1,000 of weekly costs. Hired hands are extra.
+- **An attendant** ([the crew](crew.md)) works 8-hour shifts and does the floors. Lorna's own hours are in the $1,000 of weekly costs. Hired hands are extra, and like any crew they only join once you have 100 customers.
 - **A rota** is seven days by two shifts on one page. Somebody's sick now and then, and you cover it, close early, or pay double.
 - **A bookkeeper** does the page to the line, every week, and knows exactly what it is.
 - **Skimming** is found by hand. If you do the coin run yourself one week and there's more in the boxes than usual, now you know.

@@ -2,7 +2,7 @@
 
 Six kinds of simulated player each play 330 in-game days, 40 times over, to find where the whole game's economy breaks. Made by `bash Tools/long-game.sh`. The tables in this page are filled in by that script, and the words around them are written by hand, from the tables as of 22 December 2026.
 
-**The first report found a stall, and four numbers were changed to fix it.** They're all in the whole game's own rows. The one-room demo, version one and the 14-day demo, plays exactly as it did, and version one has [its own sweep](week-one.md). The other findings end with a **lever**: which number to move, and what moving it did here. Those are still the director's call.
+**The first report found a stall, and five numbers were changed to fix it.** The last of them, when crew can join, was the director's choice. They're all in the whole game's own rows. The one-room demo, version one and the 14-day demo, plays exactly as it did, and version one has [its own sweep](week-one.md). The other findings end with a **lever**: which number to move, and what moving it did here. Those are still the director's call.
 
 **What it can and can't tell you.** It counts dollars, days and arrests. It can't tell you what's fun, and a clever person will find things these players don't. Trust the size and direction of a result, not its last digits. [What was real and what was a stand-in](#what-was-real-and-what-was-a-stand-in) is at the bottom.
 
@@ -10,10 +10,10 @@ Six kinds of simulated player each play 330 in-game days, 40 times over, to find
 
 1. **The start moves now.** The car comes around day 43 instead of day 69. The plan says 35.
 2. **The laundromat is in reach.** It arrives around day 65, 52 real hours, and the economy design hoped for 40 to 55. At its whole price and the old numbers hardly anybody ever bought it.
-3. **A runner is worth hiring,** from about day 95. Before, a crew cost the Steady player $30,000 over the eleven months. Now it brings $13,000. Growers and trimmers still aren't needed.
+3. **A runner is worth hiring,** and the first one comes around day 123 to 144, near the plan's day 130. Before, a crew cost the Steady player $30,000 over the eleven months. Now it brings $20,000. Players who stay small never have a crew. Growers and trimmers still aren't needed.
 4. **Growing pays.** The Steady player, with 48 plants, keeps more than the Careful one with 12.
 5. **Big grows are safe from searches.** Even 240 plants hardly ever bring a warrant. What gets people caught is selling to the undercover officer and traffic stops.
-6. **Two rungs come far too early.** Operator and Boss count customers, so they arrive around day 40 and day 55 instead of 130 and 220.
+6. **Boss comes far too early.** It needs 40 customers, so it arrives around day 55 instead of day 220, and long before the first crew.
 7. **Without honest day work, everybody is evicted around day 18.** The first month needs it, or a softer debt.
 8. **No runaway money.** Weekly sales level off for everybody, or fall.
 
@@ -28,7 +28,8 @@ Each row adds one change to the row above it. Days are for the middle one of fiv
 | The ounce at $120 | day 25 (20 h), 22 to 26 | day 60 (48 h), 57 to 69 | day 114 (91 h), 100 to 132 | day 81 | day 81 | $144,247 | $86,977 |
 | And the car at $600 | day 25 (20 h), 22 to 26 | day 43 (34 h), 42 to 51 | day 100 (80 h), 93 to 107 | day 94 | day 97 | $152,617 | $95,923 |
 | And a runner brings 20 orders a shift | day 25 (20 h), 22 to 26 | day 43 (34 h), 42 to 51 | day 100 (80 h), 93 to 114 | day 94 | day 97 | $159,800 | $130,368 |
-| And the laundromat for $500 down: **the tables now** | day 25 (20 h), 22 to 26 | day 43 (34 h), 42 to 51 | day 65 (52 h), 58 to 65 | day 96 | day 102 | $157,886 | $123,350 |
+| And the laundromat for $500 down | day 25 (20 h), 22 to 26 | day 43 (34 h), 42 to 51 | day 65 (52 h), 58 to 65 | day 96 | day 102 | $157,886 | $123,350 |
+| And crew from 100 customers: **the tables now** | day 25 (20 h), 22 to 26 | day 43 (34 h), 42 to 51 | day 65 (52 h), 58 to 65 | day 144 | day 123 | $167,132 | $120,576 |
 <!-- end: steps -->
 
 | Number | Before | Now | Where |
@@ -37,11 +38,13 @@ Each row adds one change to the row above it. Days are for the middle one of fiv
 | The first car | $1,500 | $600 | `Car_Private` in `DT_Unlocks` |
 | Orders a runner brings in a shift | 10 | 20 | `Runner` in `DT_CrewRoles` |
 | What Lorna wants first for the laundromat | $1,500 | $500 | `DownPaymentUSD` in `DT_FrontRules` |
+| Customers before anybody joins your crew | 25 | 100 | `Runner_Hire` in `DT_Unlocks`, and the trimmer and lookout rows |
 
 - **The ounce** did the most. At $170, with each one in the same week 10% dearer, there was hardly anything left in the fifth. It can't go below $112: the Plumber buys back at $4 a gram, so a cheaper ounce could be sold straight back at a profit.
 - **The car** at $600 is a rough one from a private seller. At $800 the middle player has it on day 46.
-- **The runner** is the only change to crew. The wage stays at $120 a shift.
+- **The runner's** wage stays at $120 a shift.
 - **The laundromat** keeps its $9,000 price, its income, and half of each week to Lorna until she's paid. Only the first payment is smaller, so she's paid about two weeks later, after 17 weeks instead of 15. The [front design](../fronts.md) agrees. $750 down brings it about three weeks later than $500 does, and $1,000 about four.
+- **Crew from 100 customers** is the director's choice. At 25 a player could hire around day 40, about 50 days before a runner earned their wage. The Steady player reaches 100 around day 134 and the Hustler around day 104. The Careful, Grower and Casual players never do, so they work alone.
 - **The demo is untouched.** Its rows in `DT_GameRules` haven't changed, and the whole game has a row of its own, `FullGame`. No build uses that row yet.
 
 **These numbers don't match the first report's "before".** The simulated players used to hire by a simple rule and keep people who cost more than they brought in. Now they hire when somebody looks likely to earn their wage and more, and let go of a runner who doesn't. The rows above all play the new way, so they compare fairly. They also all buy the laundromat on Lorna's terms, which the money code doesn't have yet.
@@ -64,24 +67,24 @@ Real pace: an in-game day is 48 real minutes, so hours are real hours of play. A
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | The door | day 14 (11 h) | 15 (12 h) | 14 (11 h) | 14 (11 h) | 15 (12 h) | 30 (24 h) | 14 (11 h) |
 | On the road | day 35 (28 h) | 42 (34 h) | 51 (41 h) | 43 (34 h) | 42 (34 h) | 138 (110 h) | 49 (39 h) |
-| Supplier | day 70 (56 h) | 57 (46 h) | 71 (57 h) | 71 (57 h) | 113 (90 h) | no | 190 (152 h) |
-| Operator | day 130 (104 h) | 36 (29 h) | 48 (38 h) | 39 (31 h) | 36 (29 h) | no | 48 (38 h) |
+| Supplier | day 70 (56 h) | 57 (46 h) | 71 (57 h) | 71 (57 h) | 113 (90 h) | no | 169 (135 h) |
+| Operator | day 130 (104 h) | no | 134 (107 h) | 104 (83 h) | no | no | no |
 | Boss | day 220 (176 h) | 53 (42 h) | 59 (47 h) | 53 (42 h) | no | no | no |
-| The way out | day 300 (240 h) | 261 (209 h) | 303 (242 h) | no | no | no | no |
+| The way out | day 300 (240 h) | 261 (209 h) | 299 (239 h) | no | no | no | no |
 | First $1,000 earned | day 19 to 26 (15 to 21 h) | 26 (21 h) | 25 (20 h) | 22 (18 h) | 26 (21 h) | 43 (34 h) | 25 (20 h) |
 <!-- end: rungs -->
 
 **The first half fits the plan, or nearly.** The first $1,000 is in its band, On the road is a week or two behind, and Supplier is on time for the players who grow the business.
 
-**Operator and Boss come far too early.** Operator needs 25 customers for a runner, and Boss needs 40 for a block, and customers come faster than money. So the game says "Operator" about 50 days before a runner earns their wage.
+**Operator is on time for the players who grow,** and out of reach for those who stay small. It needs 100 customers for a runner.
 
-**Lever:** raise Operator's 25 customers in `DT_Unlocks` to about 100, and give Boss a money gate, because the Steady player never has more than 120. With crew from 100 customers the first hire lands on day 143 for the Steady player and day 117 for the Hustler, about as planned, and they keep about as much. But the players who stay small never get a crew.
+**Boss comes far too early.** It needs 40 customers for a block, and customers come faster than money, so the game says "Boss" about seven weeks before "Operator".
 
-**A question for the director: when should the first crew member come?** The plan says day 130. A runner pays for themselves from about day 95, and today anybody with 25 customers can hire one. I'd move the plan to day 95 and leave the 25, so nobody is shut out.
+**Lever:** give `Block_Hold` in `DT_Unlocks` a money gate as well, such as weekly sales. A higher count alone won't do it, because the Steady player never has more than about 120 customers.
 
 ## The first two months
 
-The Steady player sells $800 in week 4 and $2,250 in week 10, where the old numbers gave $1,300. They still sit between $2,200 and $3,000 from week 8 to week 17, saving for the house and the second grow, and then climb to about $8,900 a week.
+The Steady player sells $800 in week 4 and $2,250 in week 10, where the old numbers gave $1,300. They still sit between $2,200 and $3,000 from week 8 to week 16, saving for the house and the second grow, and then climb to about $8,900 a week.
 
 **Lever:** `ShopAroundPercentPerDay` in `DT_TurfRules` from 6 to 12 brings the Steady player's car from day 56 to day 46 and the first $1,000 from day 29 to day 22. It's the next number to try if the start still feels slow in play.
 
@@ -91,11 +94,11 @@ The Steady player sells $800 in week 4 and $2,250 in week 10, where the old numb
 | Player | Sales | Kept after costs | Cash at the end | In the bank | Customers | Plants | Ever arrested | First arrest | Days inside |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Careful | $135,316 | $92,585 | $1,682 | $80,022 | 40 | 12 | 0% | not reached | 0 |
-| Steady | $284,154 | $157,886 | $82,924 | $72,344 | 116 | 48 | 100% | day 54 | 7 |
-| Hustler | $438,162 | $123,350 | $16,552 | $60,078 | 232 | 240 | 100% | day 41 | 15 |
+| Steady | $287,144 | $167,132 | $86,854 | $75,091 | 116 | 48 | 100% | day 56 | 6 |
+| Hustler | $432,844 | $120,576 | $1,148 | $52,686 | 200 | 240 | 100% | day 41 | 19 |
 | Grower | $280,868 | $95,335 | $75,591 | $2,426 | 31 | 240 | 0% | not reached | 0 |
 | Careless | $10,102 | $5 | $230 | $0 | 0 | 3 | 100% | day 20 | 141 |
-| Casual | $93,415 | $47,848 | $1,083 | $17,057 | 28 | 6 | 100% | day 85 | 3 |
+| Casual | $93,570 | $48,159 | $1,102 | $17,350 | 28 | 6 | 100% | day 86 | 3 |
 <!-- end: ends -->
 
 *Kept after costs* is sales minus everything spent on the business. It leaves out clean money from a front.
@@ -106,16 +109,16 @@ Cash in hand at the end of each month:
 | Player | Month 1 | 3 | 5 | 7 | 9 | 11 |
 | --- | --- | --- | --- | --- | --- | --- |
 | Careful | $396 | $1,707 | $4,082 | $2,072 | $1,835 | $1,737 |
-| Steady | $412 | $1,138 | $1,406 | $23,930 | $53,044 | $74,539 |
-| Hustler | $455 | $688 | $1,784 | $4,967 | $43,704 | $27,498 |
+| Steady | $412 | $1,102 | $1,786 | $26,812 | $53,966 | $77,630 |
+| Hustler | $455 | $638 | $2,186 | $4,816 | $45,544 | $15,955 |
 | Grower | $404 | $1,641 | $1,031 | $2,294 | $4,740 | $57,960 |
 | Careless | $178 | $180 | $314 | $288 | $248 | $270 |
-| Casual | $402 | $1,017 | $2,295 | $4,817 | $5,223 | $1,322 |
+| Casual | $402 | $1,030 | $2,392 | $4,883 | $5,334 | $1,442 |
 <!-- end: cash -->
 
 Low cash in the Careful and Casual rows isn't trouble: their money is in the bank, washed.
 
-**The Hustler does worse than the Steady player.** They sell half as much again and keep less, mostly because of their own habits: they bank half as much again as they can explain, and push the shop's books past what's safe. The same player with honest books keeps $191,000 instead of $125,000 (60 games each). That's the game working: greed at the till is what the auditor is for.
+**The Hustler does worse than the Steady player.** They sell half as much again and keep less, mostly because of their own habits: they bank half as much again as they can explain, and push the shop's books past what's safe. The same player with honest books keeps $198,000 instead of $117,000 (60 games each). That's the game working: greed at the till is what the auditor is for.
 
 ## Who is worth hiring
 
@@ -124,10 +127,10 @@ Money kept over eleven months, 100 games each:
 | Who they hire | Steady | Hustler | Grower |
 | --- | --- | --- | --- |
 | Nobody | $154,000 | $117,000 | $94,000 |
-| Runners only | $167,000 | $182,000 | never hires |
-| Trimmers only | never needs one | $122,000 | never hires |
+| Runners only | $177,000 | $164,000 | never hires |
+| Trimmers only | never needs one | $123,000 | never hires |
 | Growers only | never needs one | never needs one | never hires |
-| Whoever looks worth it | $167,000 | $121,000 | never hires |
+| Whoever looks worth it | $174,000 | $121,000 | never hires |
 | *Whoever looks worth it, with the old numbers* | *$105,000, against $136,000 alone* | *$79,000, against $109,000 alone* | *$78,000, the same as alone* |
 
 - **A runner earns it for the Steady player,** clearly. For the Hustler runners alone bring much more, but the growers they then hire to fill their days take most of it back.
@@ -162,10 +165,10 @@ Honest employers notice nothing, and all 51 of today's crew tests still pass wit
 
 | Pay | Today's rules | The three rules | The three rules and a week up front |
 | --- | --- | --- | --- |
-| What they ask | $164,000 | $164,000 | $159,000 |
-| $1 a shift | $94,000 | $147,000 | $62,000 |
+| What they ask | $173,000 | $173,000 | $171,000 |
+| $1 a shift | $103,000 | $152,000 | $65,000 |
 
-Working alone keeps $154,000. Today a $1 crew already does harm, because unhappy people talk and the player spends 40 days inside. The three rules alone make them leave before they talk, and since hiring is free the player just replaces them, about 100 people over the eleven months, for nearly the money honest wages bring. So hiring has to cost something: a week's wage in advance, at the wage they ask. Somebody who pays properly hardly notices it. **I'd do both: the three rules, and the first week up front.**
+Working alone keeps $154,000. Today a $1 crew already does harm, because unhappy people talk and the player spends 39 days inside. The three rules alone make them leave before they talk, and since hiring is free the player just replaces them, about 90 people over the eleven months, for almost what working alone brings. So hiring has to cost something: a week's wage in advance, at the wage they ask. Somebody who pays properly hardly notices it. **I'd do both: the three rules, and the first week up front.**
 
 The issue's other three points don't move money much, and I agree with its own suggestions: no practice and no mistakes without work, nobody left standing after a new name at 0%, and a new shift hour that starts tomorrow.
 
@@ -184,7 +187,7 @@ The issue's other three points don't move money much, and I agree with its own s
 ## Who gets caught, and how
 
 - **Careless** is arrested on day 20 and four or five times in all, and spends 141 days inside. The game does punish carelessness.
-- **Steady, Hustler and Casual** are nearly always arrested in the end, first between day 41 and day 85, from selling to the undercover officer or from a stop on the road. They lose 3 to 15 days.
+- **Steady, Hustler and Casual** are nearly always arrested in the end, first between day 41 and day 86, from selling to the undercover officer or from a stop on the road. They lose 3 to 19 days.
 - **Careful and Grower**, who never sell to strangers who ask too much, are never arrested.
 - **Searches hardly happen.** Careless is searched in 72% of playthroughs, the Hustler in 8%, Steady and Casual in 2%, and the Grower never, with 240 plants. A search warrant needs 50 points tied to one address, and power and smell never add up to that, however big the grow is: `PowerBillSpike` counts the same for a bill a little over normal as for one ten times over, and splitting plants between addresses splits the evidence.
 
@@ -197,17 +200,17 @@ Each system switched off in turn: sales, and money kept after costs, over 16 pla
 <!-- made by Tools/long-game.sh: off -->
 | Switched off | Careful | Steady | Hustler | Grower | Careless | Casual |
 | --- | --- | --- | --- | --- | --- | --- |
-| Nothing: the tables as they stand | $134,029 / $91,405 | $288,209 / $162,671 | $444,016 / $125,747 | $282,520 / $95,065 | $9,369 / -$218 | $91,695 / $47,241 |
-| Skills | $134,432 / $91,716 | $267,735 / $144,493 | $402,436 / $103,550 | $264,686 / $86,468 | $8,824 / -$795 | $88,402 / $46,825 |
+| Nothing: the tables as they stand | $134,029 / $91,405 | $292,282 / $173,455 | $432,664 / $130,709 | $282,520 / $95,065 | $9,369 / -$218 | $92,126 / $47,468 |
+| Skills | $134,432 / $91,716 | $281,611 / $158,183 | $407,879 / $103,522 | $264,686 / $86,468 | $8,824 / -$795 | $88,402 / $46,825 |
 | Referrals | $54,879 / $24,590 | $71,576 / $31,085 | $97,014 / $20,425 | $62,762 / $17,008 | $9,999 / -$539 | $51,271 / $23,487 |
-| Strangers shopping around | $140,354 / $93,775 | $170,756 / $104,930 | $229,390 / $60,823 | $282,300 / $106,049 | $6,484 / -$4,245 | $117,712 / $44,916 |
-| Rival crews | $133,899 / $91,267 | $283,935 / $167,445 | $445,681 / $134,299 | $282,520 / $95,065 | $9,369 / -$218 | $91,695 / $47,260 |
-| The case file | $134,003 / $91,195 | $326,339 / $197,797 | $710,468 / $353,893 | $283,175 / $95,538 | $60,002 / $6,136 | $98,015 / $52,649 |
-| Heat | $133,219 / $90,754 | $285,842 / $169,145 | $539,844 / $225,351 | $293,088 / $102,140 | $10,612 / $548 | $90,188 / $47,728 |
-| Fronts | $133,509 / $90,768 | $302,411 / $180,960 | $581,207 / $253,485 | $279,661 / $91,723 | $9,482 / -$223 | $90,967 / $47,565 |
+| Strangers shopping around | $139,831 / $94,541 | $170,766 / $104,986 | $229,390 / $60,823 | $282,300 / $106,049 | $6,484 / -$4,245 | $112,556 / $54,060 |
+| Rival crews | $133,899 / $91,267 | $294,843 / $184,779 | $428,569 / $124,070 | $282,520 / $95,065 | $9,369 / -$218 | $92,126 / $47,468 |
+| The case file | $134,003 / $91,195 | $329,415 / $207,410 | $723,019 / $366,077 | $283,175 / $95,538 | $62,394 / $6,353 | $98,401 / $52,818 |
+| Heat | $133,219 / $90,754 | $300,371 / $184,754 | $529,161 / $217,784 | $293,088 / $102,140 | $10,612 / $548 | $90,188 / $47,728 |
+| Fronts | $133,509 / $90,768 | $303,305 / $187,360 | $608,249 / $271,053 | $279,661 / $91,723 | $9,482 / -$223 | $91,433 / $47,803 |
 | Crew | $134,029 / $91,405 | $237,045 / $141,853 | $341,065 / $111,513 | $282,520 / $95,065 | $9,369 / -$218 | $92,126 / $47,468 |
-| Off-map buyers | $134,029 / $91,405 | $277,971 / $153,383 | $448,800 / $121,855 | $109,931 / $37,729 | $9,369 / -$218 | $91,695 / $47,241 |
-| Grades | $110,997 / $65,339 | $196,389 / $79,293 | $281,322 / $55,438 | $92,562 / $23,356 | $7,946 / -$966 | $81,684 / $33,203 |
+| Off-map buyers | $134,029 / $91,405 | $280,233 / $166,562 | $431,397 / $119,379 | $109,931 / $37,729 | $9,369 / -$218 | $92,126 / $47,468 |
+| Grades | $110,997 / $65,339 | $210,386 / $100,541 | $285,572 / $59,515 | $92,562 / $23,356 | $7,946 / -$966 | $81,684 / $33,203 |
 | Honest day work | $273 / -$60 | $308 / -$60 | $308 / -$60 | $273 / -$60 | $325 / -$60 | $308 / -$60 |
 <!-- end: off -->
 
@@ -216,7 +219,7 @@ Each system switched off in turn: sales, and money kept after costs, over 16 pla
 - **Skills hardly show in the money.** Without them nobody's sales fall by more than a tenth. Only Charm changes a price, and the rest give information or comfort. A player may ask what level 8 Horticulture got them.
 - **A front costs the big players some of what they keep,** because cash goes into the bank instead of the next grow. The Hustler pays most, for the reason above. What they get is money they can spend in the open.
 - **The police are the Hustler's biggest cost.** Without the case file they'd keep almost three times as much.
-- **Rivals hardly show in the money,** $5,000 to $9,000 for the two big players.
+- **Rivals hardly show in the money,** about $11,000 for the Steady player and nothing clear for anyone else.
 - **Off-map buyers matter to the Grower,** and a little to the Steady player.
 - **Honest day work is what keeps the first month alive.** The debt to the Plumber, the rent and the next ounce all fall due before the first crop on day 27. The design only has day work for the week before court.
 
@@ -227,22 +230,22 @@ Each system switched off in turn: sales, and money kept after costs, over 16 pla
 <!-- made by Tools/long-game.sh: levers -->
 | Try | First $1,000 | On the road | Supplier | First front | Kept after costs | In the bank | Ever searched |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| The tables as they stand | 29 (23 h) | 56 (44 h) | 78 (62 h) | 65 (52 h) | $162,671 | $68,620 | 0% |
-| The front for its whole price | 29 (23 h) | 56 (44 h) | 78 (62 h) | never | $180,960 | $8,146 | 0% |
-| The front for $750 down | 29 (23 h) | 56 (44 h) | 78 (62 h) | 93 (74 h) | $162,167 | $66,612 | 0% |
-| Cover of $2000 a month | 29 (23 h) | 56 (44 h) | 78 (62 h) | 65 (52 h) | $156,858 | $75,384 | 0% |
-| A runner brings 30 orders a shift | 29 (23 h) | 56 (44 h) | 78 (62 h) | 65 (52 h) | $153,902 | $71,968 | 0% |
-| Crew only after 80 customers | 29 (23 h) | 56 (44 h) | 78 (62 h) | 65 (52 h) | $164,806 | $72,284 | 0% |
-| Word travels twice as fast | 22 (17 h) | 46 (37 h) | 71 (57 h) | 65 (52 h) | $175,258 | $76,528 | 0% |
-| The house for $1000 | 29 (23 h) | 56 (44 h) | 78 (62 h) | 79 (63 h) | $158,172 | $71,516 | 0% |
-| Power bills and smell say more | 29 (23 h) | 61 (48 h) | 85 (68 h) | 86 (69 h) | $3,191 | $0 | 100% |
-| Crew on $1 a shift | 29 (23 h) | 56 (44 h) | 82 (65 h) | 69 (55 h) | $72,001 | $26,537 | 0% |
+| The tables as they stand | 29 (23 h) | 56 (44 h) | 78 (62 h) | 65 (52 h) | $173,455 | $74,501 | 0% |
+| The front for its whole price | 29 (23 h) | 56 (44 h) | 78 (62 h) | never | $187,360 | $7,970 | 0% |
+| The front for $750 down | 29 (23 h) | 56 (44 h) | 78 (62 h) | 97 (77 h) | $171,660 | $71,946 | 0% |
+| Cover of $2000 a month | 29 (23 h) | 56 (44 h) | 78 (62 h) | 65 (52 h) | $164,596 | $76,582 | 0% |
+| A runner brings 30 orders a shift | 29 (23 h) | 56 (44 h) | 78 (62 h) | 65 (52 h) | $177,968 | $76,834 | 0% |
+| Crew after 80 customers | 29 (23 h) | 56 (44 h) | 78 (62 h) | 65 (52 h) | $164,806 | $72,284 | 0% |
+| Word travels twice as fast | 22 (17 h) | 46 (37 h) | 71 (57 h) | 65 (52 h) | $177,832 | $80,040 | 0% |
+| The house for $1000 | 29 (23 h) | 56 (44 h) | 78 (62 h) | 79 (63 h) | $181,623 | $83,127 | 0% |
+| Power bills and smell say more | 29 (23 h) | 61 (48 h) | 85 (68 h) | 86 (69 h) | $4,375 | $0 | 100% |
+| Crew on $1 a shift | 29 (23 h) | 56 (44 h) | 78 (62 h) | 65 (52 h) | $104,396 | $31,816 | 0% |
 | Prices 40% up | 96 (77 h) | never | never | never | -$3,171 | $0 | 0% |
-| Off-map ceiling $5000 | 29 (23 h) | 56 (44 h) | 78 (62 h) | 65 (52 h) | $158,762 | $68,620 | 0% |
-| Off-map ceiling $80000 | 29 (23 h) | 56 (44 h) | 78 (62 h) | 65 (52 h) | $164,159 | $68,620 | 0% |
-| Prices 10% down | 29 (23 h) | 57 (46 h) | 82 (65 h) | 72 (58 h) | $120,956 | $55,816 | 6% |
-| Prices 15% up | 42 (33 h) | 70 (56 h) | 124 (99 h) | 90 (72 h) | $98,959 | $52,412 | 0% |
-| Plants take three times as long | 29 (23 h) | 56 (44 h) | 78 (62 h) | 65 (52 h) | $145,149 | $65,497 | 0% |
+| Off-map ceiling $5000 | 29 (23 h) | 56 (44 h) | 78 (62 h) | 65 (52 h) | $168,584 | $74,501 | 0% |
+| Off-map ceiling $80000 | 29 (23 h) | 56 (44 h) | 78 (62 h) | 65 (52 h) | $174,001 | $74,501 | 0% |
+| Prices 10% down | 29 (23 h) | 57 (46 h) | 82 (65 h) | 69 (55 h) | $145,343 | $65,386 | 6% |
+| Prices 15% up | 42 (33 h) | 70 (56 h) | 127 (102 h) | 90 (72 h) | $95,913 | $55,468 | 0% |
+| Plants take three times as long | 29 (23 h) | 56 (44 h) | 78 (62 h) | 65 (52 h) | $178,122 | $78,757 | 0% |
 <!-- end: levers -->
 
 - **$10 a gram is a good price.** 10% less and 15% more both leave less. 40% more ruins the player.
@@ -258,7 +261,7 @@ In this order, one at a time, each with a new run:
 1. Day work available from day 1.
 2. Power and smell evidence that grows with the grow.
 3. The three pay rules and the first week up front.
-4. A later gate on Boss.
+4. A money gate on Boss.
 
 None of these matter before stage 2.
 
