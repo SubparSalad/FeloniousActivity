@@ -433,6 +433,11 @@ SIM_TEST("a story visit answers only on its own day, and a neighbor's visits fol
 	EXPECT_TRUE(Names(ECause::StoryDay, At(3, 0), EMood::NotFriendly) == std::set<std::string>{ "Doreen_Welcome" }, "banana bread on day 3");
 	EXPECT_TRUE(Names(ECause::StoryDay, At(4, 0), EMood::NotFriendly).empty(), "nothing on day 4");
 	EXPECT_TRUE(Names(ECause::StoryDay, At(12, 0), EMood::Friendly) == std::set<std::string>{ "Rival_Card" }, "the card on day 12");
+	EXPECT_TRUE(Names(ECause::StoryDay, At(7, 0), EMood::Friendly) == std::set<std::string>{ "Kai_Breakfast" }, "Kai drops by on the first Sunday");
+	EXPECT_TRUE(Names(ECause::StoryDay, At(14, 0), EMood::Friendly) == std::set<std::string>{ "Kai_Again" }, "and on the next one, as he said");
+	EXPECT_TRUE(Names(ECause::Delivery, At(5, 7), EMood::Any) == std::set<std::string>{ "Driver_Box" }, "a delivery brings the driver");
+	EXPECT_TRUE(Names(ECause::PowerOutage, At(10, 20), EMood::Friendly) == std::set<std::string>{ "Doreen_Outage" }, "in an outage a friendly Doreen comes over with a flashlight");
+	EXPECT_TRUE(Names(ECause::PowerOutage, At(10, 20), EMood::NotFriendly) == std::set<std::string>{ "Doreen_OutageNote" }, "and otherwise she writes");
 	EXPECT_TRUE(Names(ECause::NeighborComment, At(5, 7), EMood::Friendly) == std::set<std::string>{ "Doreen_Comment" }, "a friendly Doreen knocks");
 	EXPECT_TRUE(Names(ECause::NeighborComment, At(5, 7), EMood::NotFriendly) == std::set<std::string>{ "Doreen_CommentNote" }, "and otherwise she writes");
 }
@@ -458,6 +463,14 @@ SIM_TEST("the story's times hold: the inspection on its hour, the car in the aft
 	}
 }
 
+SIM_TEST("the delivery driver waits nine real seconds at the full demo's day length")
+{
+	const FSetup& Setup = Full();
+	const FVisit& Box = Setup.Visits[static_cast<size_t>(VisitNamed(Setup, "Driver_Box"))];
+	const double Seconds = Box.WaitMinutes * static_cast<double>(Setup.RealMinutesPerGameDay) * 60.0 / MinutesPerDay;
+	EXPECT_NEAR(Seconds, 9.0, 0.5, "his lines and DT_WeakSpots both say nine seconds");
+}
+
 SIM_TEST("before the evening, no two people can want your door at the same time")
 {
 	const FSetup& Setup = Full();
@@ -469,7 +482,9 @@ SIM_TEST("before the evening, no two people can want your door at the same time"
 			const FVisit& One = Setup.Visits[A];
 			const FVisit& Two = Setup.Visits[B];
 			const auto WantsDoor = [](const FVisit& Visit) { return (Visit.Spot == ESpot::Door || Visit.Spot == ESpot::Inside) && Visit.FromMinute < Evening; };
-			if (WantsDoor(One) && WantsDoor(Two))
+			// Two story visits can share an hour when their days differ: Kai's two Sundays.
+			const bool bDifferentDays = One.Cause == ECause::StoryDay && Two.Cause == ECause::StoryDay && One.Day != Two.Day;
+			if (WantsDoor(One) && WantsDoor(Two) && !bDifferentDays)
 			{
 				EXPECT_TRUE(One.ToMinute + One.WaitMinutes <= Two.FromMinute || Two.ToMinute + Two.WaitMinutes <= One.FromMinute,
 					One.Name + " and " + Two.Name + " could meet at your door");

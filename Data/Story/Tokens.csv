@@ -12,13 +12,14 @@ EvictionDeadline,The day Ash has to be out.,DT_Bills
 GraceDay,The last day late rent is accepted.,DT_Bills
 InspectionDay,The day of the building inspection.,the event that announces it
 LateFee,Pruitt's late fee.,DT_Bills
+LessonPrice,What Denise charges for a lesson over the phone.,LessonCostUSD in DT_Contacts (version 4)
 MemoryMinutes,How many minutes the regular stood outside the last time they were kept waiting.,the detail of the memory the line is about (version 3)
 MemoryWeight,What the bag a regular still remembers weighed.,the detail of the memory the line is about (version 3)
 MiddlePrice,Halfway between the player's price and the customer's offer.,the haggle
 OfferPrice,The customer's counter-offer.,the customer's row in DT_Customers
 Owed,What a regular owes for bags on the book.,the regulars' credit (version 3)
 PackageFee,What Plumber pays for holding the box.,DT_GameRules
-PlayerName,The player character's name: Ash unless the player picks another.,Character creation (stage 3); Ash until then
+PlayerName,The player character's name: Ash unless the player picks another.,The character card (version 5); Ash until then
 PowerCharge,What Pruitt adds to rent for the electric bill.,DT_Bills
 PowerIncrease,"How much the electric bill went up, as a percent.",DT_Bills
 Price,The player's asking price for this order.,the price set on the phone

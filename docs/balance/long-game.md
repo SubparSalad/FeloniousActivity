@@ -132,7 +132,7 @@ The issue's other three points don't move money much, and I agree with its own s
 
 ## The laundromat comes too late
 
-`DT_FrontTypes` asks $9,000 of clean money. A new player's clean money is the cash they can bank without questions, $1,200 a month of Cover (`DT_MoneyRules`). Rent and everything else is paid in street cash, which alone would take seven and a half months. They don't even bank that much, because there's little spare cash in the first five: the Careful player has only about $1,250 banked by day 154. So none of them gets there in eleven months. Meanwhile the Careful player's jar holds $40,000 they can't explain.
+`DT_FrontTypes` asks $9,000 of clean money. A new player's clean money is the cash they can bank without questions, $1,200 a month of Cover (`DT_MoneyRules`). At that pace the $9,000 alone takes seven and a half months. They don't even bank that much, because there's little spare cash in the first five: the Careful player has only about $1,250 banked by day 154. So none of them gets there in eleven months. Meanwhile the Careful player's jar holds $40,000 they can't explain.
 
 | First front on day (real hours) | Careful | Steady | Hustler | Grower | Casual |
 | --- | --- | --- | --- | --- | --- |

@@ -67,7 +67,7 @@ In stage 3 it gets bigger. You tell Pruitt you work nights at a bakery, to expla
 
 ## Build it small
 
-- **Version 5.** No new code. Mom's question is a scene with three choices, and each choice sets a story flag, which `DT_StoryScenes` already supports with `OnlyIf`. The moving-up ending's Mom lines check the flag.
+- **Version 5.** Written ([how the room plays](../../Data/Story/README.md#how-the-room-plays)), and it needs no new code. Mom's question (`Mom_Text`) is a scene with three choices, and each answer sets a story flag, which `DT_StoryScenes` already supports with `OnlyIf`. *Warehouse temp again* breaks on the spot, because she knows about the robot, and Ash has to pick a better one. After the day 13 call she comes back to whichever it was, and in the moving-up ending each answer has its own P.S. Coming clean is there too: she stops Ash, because she wants to hear it at her own table.
 - **Stage 3.** A plain C++ `FCoverLedger` with lies, support and exposure, and a check that runs when connected characters meet. Tests run a scripted month.
 
 ## Done when

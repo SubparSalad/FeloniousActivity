@@ -1,6 +1,6 @@
 Name,Version,Release,Character,DisplayName,Blurb,Teaches,IntroducedBy,MeetReqKind,MeetReqTarget,MeetReqAmount,LessonCostUSD,LessonFavor,TalkRisk,Notes
 Plumber,3,Stage3,Plumber,Plumber,"Fixes the building's pipes and moves weight on the side.",PostHarvest,None,Customers,None,3,0,"Help with a job across town",0.2,"Fronts the demo's first ounce (DT_GameRules FrontedProductGrams). Shows you Mylar bags."
-GardenClerk,4,Stage3,None,Garden store clerk,"Knows every lamp on the shelf and never asks what it's for.",Horticulture,None,Visits,GardenStore,3,40,None,0.05,"A new character for the story thread to cast. Sells the version 4 gear."
+GardenClerk,4,Stage3,GardenClerk,Denise from the garden store,"Knows every lamp on the shelf and never asks what it's for.",Horticulture,None,Visits,GardenStore,3,40,None,0.05,"Sells the version 4 gear. In the demo she is only on the phone, so a gear order counts as a visit to the store."
 Mentor,0,Stage3,None,Old head,"Sold on these streets for twenty years and never did a day.",StreetSmarts,None,Customers,None,10,0,"Carry a message, no questions",0.05,"Mentors teach for favors (#202). A regular vouches for you once you have ten."
 Lawyer,0,Stage2,None,Lawyer,"Cheap, tired and better than nothing.",Legal,None,Arrests,None,1,150,None,0,"Met at the first arrest (stage 2). The retainer is a route in DT_Unlocks. Lessons are Update 3."
 Electrician,0,Update1,None,Electrician,"Off the books and cash only.",Engineering,Plumber,Contact,Plumber,0,60,None,0.15,"Wires grow rooms for a fee, or teaches you to do it."
