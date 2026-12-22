@@ -62,6 +62,11 @@ namespace CraftSim
 		{ "SpeedBonusPerLevel", &FRules::SpeedBonusPerLevel, 0.f, 1.f },
 		{ "RevealEdgesLevel", &FRules::RevealEdgesLevel, 0.f, 100.f },
 		{ "RevealPerfectLevel", &FRules::RevealPerfectLevel, 0.f, 100.f },
+		{ "NotebookVersion", &FRules::NotebookVersion, 1.f, 6.f },
+		{ "NotebookUsualOver", &FRules::NotebookUsualOver, 1.f, 100.f },
+		{ "NotebookGoodFinish", &FRules::NotebookGoodFinish, 0.f, 1.f },
+		{ "NotebookMasterMinutes", &FRules::NotebookMasterMinutes, 1.f, 10000.f },
+		{ "NotebookLoss", &FRules::NotebookLoss, 0.f, 0.5f },
 	};
 
 	// DT_SkillRules (Data/Progression): the skill curve every skill shares, one row per
