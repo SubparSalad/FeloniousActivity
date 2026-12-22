@@ -18,7 +18,7 @@ Setting up from scratch is in [Project setup](project-setup.md). The rules Claud
 | DirectX 12 | Vulkan. Turn on SM6 for Lumen: see [Lighting needs SM6](#lighting-needs-sm6) |
 | The launcher's **Fab** tab, or Quixel Bridge | A Fab plugin made for Linux. See [Bought assets and Fab](#bought-assets-and-fab) |
 | Turn on **DLSS** or **FSR** | DLSS is NVIDIA only, and AMD's FSR plugin for Unreal is Windows only. Unreal's own **TSR** does the same job on Linux and is already on ([why](../settings-and-accessibility.md#fsr-doesnt-work-here-use-tsr)) |
-| **Package for Windows** | Linux builds only, which also run on a Steam Deck. Windows builds will come from a Windows 11 dual boot, planned before the first Windows build goes to a friend (see [Project setup](project-setup.md#good-to-know-on-linux)) |
+| **Package for Windows** | Linux builds only, which also run on a Steam Deck. Linux builds are one command: [Making a build](making-a-build.md). [Windows builds](windows-builds.md) will come from a Windows 11 dual boot, planned before the first one goes to a friend |
 | Move files in Windows Explorer | Move and rename assets only inside Unreal, never in Dolphin or a terminal, so references don't break |
 
 ## The editor runs in X11 mode

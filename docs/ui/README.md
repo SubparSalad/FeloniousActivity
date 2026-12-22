@@ -6,6 +6,8 @@ Every screen the one-room demo's version one needs, with sketches for versions 2
 
 The pictures are SVG files in [wireframes/](wireframes/), drawn at 1920 × 1080, the size Unreal's widget designer uses by default, so a box at x 1400 in a picture is at x 1400 in the designer. They are made by `python3 Tools/make-ui-wireframes.py`: change a screen there and run it again rather than editing the SVG by hand.
 
+The small pictures on the screens (the phone's apps, the mouse buttons, the scale's grab sizes, the week's dots) are drawn and ready to import: [the icons](icons.md).
+
 ## The rule: the room is the interface
 
 Version one has almost no HUD. The design keeps meters off the plant (#255), puts money in a jar that fills up (#258) and orders on a phone that buzzes on the table (#22, #157). So the player reads the game from the room:
