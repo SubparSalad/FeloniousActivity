@@ -69,6 +69,35 @@ class AfterAnArrest(StoryWorkshop):
         self.edit(self.CAST, lambda rows: [*rows, {**rows[0], "Name": "Kai"}])
         self.assert_says("Row Kai", "is in DT_Characters already")
 
+    def test_a_sign_reaches_a_player_with_no_regulars_left(self):
+        self.drop(self.SCENES, "Scene", "Friend_DoreenCold")
+        self.assert_says("Case.Whisper.FriendOnTheForce needs from people who are always there", "with Doreen.Cold")
+
+    def test_records_have_somebody_to_say_whichever_they_are(self):
+        self.drop(self.SCENES, "Scene", "Records_PruittBins")
+        self.assert_says("Case.Whisper.RecordsPulled needs with Case.Has.TrashPull")
+
+    def test_records_say_which_ones_they_are(self):
+        self.set_cell(self.SCENES, "Records_Nadia_01", "OnlyIf", "")
+        self.assert_says("Row Records_Nadia_01", "has to say which records they pulled")
+
+    def test_a_false_sign_cannot_be_told_from_a_true_one(self):
+        self.set_cell(self.SCENES, "Asking_Nadia_01", "Line", "A detective asked me about your building.")
+        self.assert_says("Row Asking_Nadia_01", 'says "detective"', "nobody who tells the player can know who it was")
+
+    def test_nor_by_when_it_comes(self):
+        self.set_cell(self.SCENES, "Car_Kai_01", "OnlyIf", "Case.Has.NeighborTip")
+        self.assert_says("Row Car_Kai_01", "Then the player could tell the two apart")
+
+    def test_the_signs_are_the_ones_in_the_code(self):
+        tool = self.root / "Tools/caught_story.py"
+        tool.write_text(tool.read_text(encoding="utf-8").replace('    "FriendOnTheForce": "a sign', '    "PhoneClicks": "a sign'), encoding="utf-8")
+        self.assert_says("Tools/caught_story.py", "PhoneClicks", "They have to be the same")
+
+    def test_a_second_search_has_its_morning_too(self):
+        self.drop(self.SCENES, "Scene", "Raid_MorningAgain")
+        self.assert_says("has nothing for Case.Search.Started", "with Case.Searched.Before")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -60,7 +60,7 @@ Heat is version 2 of the demo, "Someone is watching". The heat model in `Plugins
 | `InspectionNotice` (People are talking) | `Building.Inspection.Announced` and `Heat.Tipline.Posted` | The notice and the sheriff's flyer. On `{InspectionDay}`, `Visitor.Arrived.Inspector` brings Ms. Varga: `Inspection_Clean` or `Inspection_Seen` |
 | `PatrolSlowsDown` (Watched) | `Heat.Patrol.Slowed` | The first time, `Patrol_First` (and Doreen's tip if she's friendly). Later, the `PatrolOutside` thoughts and friendly Doreen's `PatrolSeen` notes |
 | `PoliceKnock` (Police at the door) | `Heat.Knock.Police` | The first time, `Deputy_Knock`, with the `Hiding` thoughts during the thirty seconds. When the door opens, Coombs's `CallAbout_` line for the biggest cause of heat, then `Deputy_Clean` or `Deputy_Caught`. Later knocks use `KnockAgain`, `IgnoredAgain` and `CleanAgain` |
-| `WarningEnding` (Raided) | `Heat.Raid.Started` | `Deputy_Raid`, then the caught ending |
+| `WarningEnding` (Raided) | `Heat.Raid.Started` | `Deputy_Raid`, then the caught ending. In stage 2 a judge's warrant replaces it ([below](#the-story-after-an-arrest)) |
 | The caught ending | `Demo.Ending.Caught` | `End_Caught_Card`, with the `GaveAway_` line for each of the top three causes of heat, biggest first |
 | The day's summary | none: the summary shows lines | `Summary_` plus the response for each close call that day, and `Summary_HeatRose` or `Summary_HeatFell` when the level changed |
 
@@ -274,12 +274,14 @@ Stage 2 is where being caught stops ending the run. [The arrest and court story]
 - **bOnce:** a scene here plays again on a later arrest unless this is `True`. Each case is a new story, so clear every `Story.` flag these scenes send when the case closes. Making up with Doreen lasts: if `Story.Doreen.Thawed` is set, first set `Story.Doreen.Friendly` and clear `Story.Doreen.Cold`. An arrest while out on bail is the same case, so it clears nothing. The demo's own flags, such as `Story.Doreen.Friendly`, stay.
 - **The stay-away list:** from the moment the player gets out until the case ends, somebody on it doesn't text, call or drop by. Skip any scene that opens with their `Text`, `Call` or `Door` line, except the ones that start on `Custody.Week.OnTheList`. The one phone call comes before there is a list. They can't be asked for a letter either.
 - **Small events:** `WrongFile` and `OnTheList` play once in a run. If a small event has no scene left to play, draw another.
+- **The signs:** `Case.Whisper.` plus a sign from the case file means play *one* scene, not all of them: the first in the table that fits, from somebody who's still around, that hasn't played for 28 days. Keep the day each one last played in the save. If none is left, nothing comes. `Car_Window`, `Records_Bill` and `Keen_Thought` wait for the player to look or for Mitch to leave. If that hasn't happened by bedtime, play the next one that fits. The rules also send `AskingAround` and `SameCarTwice` when there's no case, and nothing on screen may show the difference. With no case open, Doreen's three flags go by how things stand that day.
+- **The search:** `Case.Search.Started` replaces `Heat.Raid.Started` while the case file is on. Then comes either the arrest (`Custody.Scene.Arrest` with `Arrest.Raid`) or `Case.Search.Empty`. `Deputy_Raid`, the evening one, belongs to the demo.
 - **`Talk`** is one more channel: face to face, anywhere but the player's own door.
 - **Speaker** is a row of `DT_CaughtCast` or `DT_Characters`. Nobody is in both.
 
 In the full game, `Demo.Ending.Caught` starts the arrest instead of the end card. The rules in `Plugins/FeloniousSim` decide what happens, and events tell the story about it. The end of the script lists every event, when it comes, and what the dialogue sends back.
 
-`python3 Tools/story.py check` reads these tables with the demo's, and then checks what only they have (`Tools/caught_story.py`): every row of the custody tables that stage 2 can reach has its scene or its lines, every event is one the game sends, a phone call opens with the words in `DT_PhoneCalls`, a ruling that says a line is out agrees with `DT_WeakSpots`, and every player gets something at every step, in both builds, on a first arrest and on a later one.
+`python3 Tools/story.py check` reads these tables with the demo's, and then checks what only they have (`Tools/caught_story.py`): every row of the custody tables that stage 2 can reach has its scene or its lines, every event is one the game sends, a phone call opens with the words in `DT_PhoneCalls`, a ruling that says a line is out agrees with `DT_WeakSpots`, every sign the case file can send reaches a player who has no regulars left, no line of a sign that can be false gives it away, and every player gets something at every step, in both builds, on a first arrest and on a later one.
 
 ## The rival crews' story
 

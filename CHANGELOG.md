@@ -131,6 +131,7 @@ Changes collect under **Unreleased** until a build is made. Then that heading be
 - An automatic playthrough of version one's whole first week, not a feature yet: five kinds of simulated player grow, trim, bag, sell, pay rent, save and reload through every simulation at once, and the test prints when the first sale lands, how the rent goes and how much of each day has nothing to do.
 - How the inspection and a police knock end, for demo version 2: the inspector comes two days after the notice and passes the room, fails it for odor or finds the grow; after a knock and thirty seconds to hide, staying quiet leaves a card, a clean door lowers heat and anything in sight ends the run. The numbers are in a new table, `Data/Heat/DT_HeatRules.csv`.
 - What 34 people look like, for the art pass in demo versions 5 and 6, not in the game yet ([character sheets](SourceArt/prompts/characters.md)): everybody at your door, the crew you can hire and the rival crews, each with a face, clothes, colors, a way of standing and what never changes, plus the prompts to make them. No picture has been generated.
+- Signs that somebody's asking about you, and a search at six in the morning, for stage 2, not in the game yet ([the story](docs/story/caught-story.md#the-signs)). A car across the street, a stranger at the bus stop, a cousin who's usually wrong. Some signs are false, and you can't tell which. If the deputies find nothing, they write "nothing" and go.
 
 ### Changed
 

@@ -208,6 +208,9 @@ OWNER_BY_PREFIX = [
     ("Package.", "Package favor"),
     ("Custody.", "After an arrest: Tools/caught_story.py says when"),
     ("Arrest.", "After an arrest: what kind it was"),
+    ("Case.Whisper.", "The case file: a sign of the case reaches the player, or a false one"),
+    ("Case.Search.Started", "The case file: a search warrant is served"),
+    ("Case.Search.Empty", "The case file: a search that ends without an arrest"),
     ("Case.", "The case file: something that is true of it"),
     ("Doreen.", "After an arrest: what she and the player are to each other that night"),
     ("Kai.", "After an arrest: whether he can be asked for a favor"),
@@ -934,7 +937,7 @@ def main() -> int:
         return 1
     lines = len(scenes) + len(barks)
     print(f"  ✓ Dialogue OK: {len({r['Scene'] for r in scenes})} scenes, {lines} lines, {len(characters)} characters.")
-    print(f"  ✓ After an arrest: {len(caught_by_scene)} scenes, {len(caught) + len(read_rows(caught_story.LINES))} lines, "
+    print(f"  ✓ Being caught: {len(caught_by_scene)} scenes, {len(caught) + len(read_rows(caught_story.LINES))} lines, "
           f"{len(read_rows(caught_story.CAST))} more characters.")
     print(f"  ✓ The rival crews: {len(rivals_by_scene)} scenes, {len(rivals) + len(read_rows(rival_story.LINES))} lines, "
           f"{len(read_rows(rival_story.CAST))} more characters.")

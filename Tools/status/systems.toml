@@ -362,6 +362,7 @@ about = "Police never see a heat meter, only evidence. A detective adds it up an
 stage = "2"
 design = ["Plugins/FeloniousSim/README.md#how-the-case-file-works-in-short", "private:law"]
 numbers = ["Data/Law"]
+content = ["docs/story/caught-story.md#the-signs"]
 code = ["Case"]
 tests = ["CaseModelTests.cpp"]
 weeks = "Build weeks 44 to 47"

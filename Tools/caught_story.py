@@ -1,7 +1,7 @@
-"""The story after an arrest (stage 2): its rules, and the script made from its tables.
+"""The story of being caught (stage 2): its rules, and the script made from its tables.
 
-The demo's dialogue tables only know the demo's versions, so what is said from the arrest to the last day of
-a sentence has three tables of its own in Data/Story: DT_CaughtCast, DT_CaughtScenes and DT_CaughtLines.
+The demo's dialogue tables only know the demo's versions, so what is said from the first sign that somebody's asking
+about the player to the last day of a sentence has three tables of its own in Data/Story: DT_CaughtCast, DT_CaughtScenes and DT_CaughtLines.
 The story is docs/story/caught-story.md, and the rules it is told over are docs/after-the-arrest.md.
 
 There is nothing to run here: "python3 Tools/story.py check" and "build" call this file, and build writes
@@ -11,6 +11,7 @@ docs/story/caught-script.md.
 from __future__ import annotations
 
 import importlib
+import re
 import sys
 from collections import Counter, defaultdict
 from itertools import product
@@ -50,8 +51,26 @@ ELSEWHERE = {
 }
 # The one rule that is only single lines: Maxine's BondCall.
 RULES_AS_LINES = {"Custody.Rule.BondCalls"}
+# The signs of a case that reach the player (EWhisper in the case file's code), and when each one comes. On one of these the game
+# plays one scene, not all of them: the first in the table that fits and hasn't played for SIGN_RESTS days.
+SIGN = "Case.Whisper."
+SIGNS = {
+    "AskingAround": "a sign: somebody has been asking about the player. True while a case is open and still thin, and now and then false",
+    "SameCarTwice": "a sign: the same car, two nights running. True once police may follow the player, and now and then false",
+    "RecordsPulled": "a sign: the power bills or the trash. Only once one of those is in the file",
+    "NewCustomerTooKeen": "a sign: a customer who asks too much. Only once the player has sold to him",
+    "FriendOnTheForce": "a sign: a judge has signed a warrant, and it's for tomorrow morning. Never false",
+}
+MAYBE_FALSE = ("AskingAround", "SameCarTwice")      # the two the rules also send with no case open. Their lines can't know which it is
+SIGN_RESTS = 28         # days before the same scene can come again
+SIGN_FROM_ANYBODY = 2   # scenes each sign needs from people who are always there, so a player with no regulars left still gets it
+KNOWS_TOO_MUCH = re.compile(r"\b(police|deput\w+|sheriff\w*|detectives?|cops?|warrants?|badges?|undercover|arrest\w*)\b", re.I)
+CASE_CODE = Path(__file__).resolve().parent.parent / "Plugins/FeloniousSim/Source/FeloniousSim/Public/Case/CaseModel.h"
 # The other moments the game tells the story about, and when each one comes.
 MOMENTS = {
+    **{SIGN + name: when for name, when in SIGNS.items()},
+    "Case.Search.Started": "six in the morning, with a search warrant for the player's home",
+    "Case.Search.Empty": "the search found nothing, and what's left in the file isn't enough for an arrest, so they leave",
     "Custody.Property.Listed": "the last thing is in the tray",
     "Custody.Prints.Done": "the tenth finger is clean",
     **{f"Custody.Photo.{face}": f"the photo is taken with the {face.lower()} face" for face in ("Blank", "Tired", "Smiling", "Sorry")},
@@ -125,6 +144,7 @@ ANSWERS = {
 ONE_OF = [
     ("Arrest.Raid", "Arrest.Door", "Arrest.Warrant", "Arrest.Gate"),
     ("Arrest.First", "Arrest.Again"),
+    ("Case.Searched.Never", "Case.Searched.Before"),
     ("Custody.Lawyer.Defender", "Custody.Lawyer.Hired"),
     ("Case.Guess.Right", "Case.Guess.Wrong", "Case.Guess.Buyer"),
     ("Case.Paperwork.Gap", "Case.Paperwork.Whole"),
@@ -140,6 +160,8 @@ ASKS = {
     "Arrest.Gate": "it came on the morning the player left county, for a sale from before court",
     "Arrest.First": "it is the player's first arrest",
     "Arrest.Again": "the player has been arrested before",
+    "Case.Searched.Never": "nobody has searched the player's home in this run",
+    "Case.Searched.Before": "somebody has, whatever they found",
     "Custody.Lawyer.Defender": "the public defender has the case",
     "Custody.Lawyer.Hired": "the player's own lawyer has it",
     "Case.Guess.Right": "the player guessed the strongest lead that has a weak spot",
@@ -162,12 +184,14 @@ ASKS = {
     "Kai.Away": "one of those isn't true",
 }
 # Doreen's three are worked out once, when a new case opens, so mending things on the last night changes the next case and not this one.
+# A sign with no case open goes by how the two of them stand that day.
 HAS, TALKED, SPEAKS = "Case.Has.", "Case.Talked.", "Custody.Speaks."    # and then a kind of evidence, a regular, a regular
 # Switches other systems own (Data/Story/README.md).
 SWITCHES = ("Feature.Front", "Feature.ShortEnding")
 # Where the story has to go on for every player: some scene plays whatever happened, on the first arrest and on every later one.
 # DT_CustodyScenes leaves the small hours out of a later arrest, and the game goes straight to the file.
 ALWAYS = [
+    "Case.Search.Started", "Case.Search.Empty",
     "Custody.Scene.Arrest", "Custody.Scene.Mugshot", "Custody.Scene.CellSmallHours", "Custody.Guess.Open", "Custody.Guess.Made",
     "Custody.Scene.LawyerVisit", "Custody.Guess.Checked", "Custody.File.Open", "Custody.File.Closed", "Custody.Scene.BailHearing",
     "Custody.Bail.Added", "Custody.Scene.WaysOut", "Custody.Out.Arrived", "Custody.LetGo", "Custody.Home.Arrived", "Custody.Home.Later", "Custody.Week.TheOffer",
@@ -272,6 +296,7 @@ def check(by_scene: dict[str, list[dict[str, str]]], lines: list[dict[str, str]]
     check_events(by_scene, demo_sends)
     check_rows(by_scene)
     check_lines(lines)
+    check_signs(by_scene)
     for build in BUILDS:
         check_plays(build, by_scene, scenes, always_sent)
 
@@ -391,6 +416,42 @@ def check_lines(lines) -> None:
                                    "add it to LINES_NEEDED in Tools/caught_story.py")
 
 
+def signs_in_code() -> list[str]:
+    """The signs the case file can send, read from its own list of names."""
+    found = re.search(r"WhisperNames\[WhisperCount\] = \{(.*?)\}", CASE_CODE.read_text(encoding="utf-8"), re.S)
+    return [name for name in re.findall(r'"(\w+)"', found[1]) if name != "None"] if found else []
+
+
+def check_signs(by_scene) -> None:
+    """Every sign reaches every player, whoever is left to tell them, and a false one can't be told from a true one."""
+    where, code = f"Data/{SCENES}", signs_in_code()
+    if code != list(SIGNS):
+        problem("Tools/caught_story.py", f"SIGNS has {', '.join(SIGNS)}, and WhisperNames in {CASE_CODE.name} has {', '.join(code) or 'nothing'}. They have to be the same")
+    regulars = rows_of("Economy/DT_Customers.csv")
+    records = [HAS + kind for kind, row in rows_of("Law/DT_CaseEvidence.csv").items() if there(row) and row["bNeedsOpenCase"] == "True"]
+    for sign in SIGNS:
+        scenes = [rows for rows in by_scene.values() if rows[0]["StartsOn"] == SIGN + sign and there(rows[0])]
+        for rows in scenes:
+            first = rows[0]
+            if first["bOnce"] == "True":
+                problem(f"{first['_where']}, bOnce", f"has to be False: a sign can come again after {SIGN_RESTS} days")
+            if sign == "RecordsPulled" and first["OnlyIf"] not in records:
+                problem(f"{first['_where']}, OnlyIf", f"has to say which records they pulled: {' or '.join(records)}")
+            if sign in MAYBE_FALSE:
+                if first["OnlyIf"].startswith(("Case.", "Custody.", "Arrest.")):
+                    problem(f"{first['_where']}, OnlyIf", f"{first['OnlyIf']} is only true with a case, and {sign} can be false. Then the player could tell the two apart")
+                for row in rows:
+                    if found := KNOWS_TOO_MUCH.search(row["Line"]):
+                        problem(f"{row['_where']}, Line", f'says "{found.group()}". {sign} is sometimes false, so nobody who tells the player can know who it was')
+        for kind in records if sign == "RecordsPulled" else [""]:
+            for doreen in ("Doreen.Friend", "Doreen.Cold", "Doreen.Stranger"):
+                always = [rows for rows in scenes if rows[0]["OnlyIf"] in ("", kind, doreen) and rows[0]["Speaker"] not in regulars]
+                if len(always) < SIGN_FROM_ANYBODY:
+                    problem(where, f"has {len(always)} of the {SIGN_FROM_ANYBODY} scenes {SIGN}{sign} needs{f' with {kind}' if kind else ''} from people who are always there, "
+                                   f"with {doreen}. A player whose regulars have all left gets no other sign")
+                    break
+
+
 def check_plays(build: str, by_scene, scenes, always_sent) -> None:
     """Whoever the player is, something plays at every step that has to go on, on the first arrest and on later ones."""
     kept = {name: row for name, row in scenes.items() if there(row) and (build == "Full" or row["Build"] == "Smallest")}
@@ -428,7 +489,7 @@ def script_md(by_scene, lines, tokens, story) -> str:
       "[DT_CaughtLines](../../Data/Story/DT_CaughtLines.csv) and [DT_CaughtCast](../../Data/Story/DT_CaughtCast.csv). "
       "Don't edit this file: change the tables and run the build again.*")
     w("")
-    w("Everything said in stage 2 between an arrest and the last day of its sentence. The story it tells, and why, is "
+    w("Everything said in stage 2 from the first sign that somebody's asking about the player to the last day of a sentence. The story it tells, and why, is "
       "[the arrest and court story](caught-story.md). **Smallest** marks what the first, four-week build of it needs, and **full** the rest of stage 2. "
       "Words in braces, like {RentDay}, are filled in by the game.")
     w("")
@@ -451,6 +512,9 @@ def script_md(by_scene, lines, tokens, story) -> str:
     w("")
     w("Scenes that start on the same event play one after the other, in this order. **▸** marks a choice the player picks; **→** jumps to a numbered line. "
       "A scene plays again on a later arrest unless it says **once**.")
+    w("")
+    w(f"**The signs are different.** On a `{SIGN}` event only one scene plays: the first one here that fits, from somebody who's still around, that hasn't played for "
+      f"{SIGN_RESTS} days. If none is left, nothing comes.")
     w("")
     for scene, rows in by_scene.items():
         first = rows[0]

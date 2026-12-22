@@ -30,7 +30,7 @@ Each promise has a way to check it. The ones marked *checked* fail the repositor
 
 | Part | Stage | In the game | Real time |
 | --- | --- | --- | --- |
-| [Booking and the cell](#1-cuffs-to-street) | 2 | One evening, one night, one morning | 12 minutes, then 5 on later arrests |
+| [Booking and the cell](#1-cuffs-to-street) | 2 | The rest of the day, one night, one morning | 12 minutes, then 5 on later arrests |
 | [The week on bail](#2-the-week-on-bail) | 2 | 7 days, played as normal days with a file on the table | About 5½ hours of normal play on Real pace, under 2 on the demo's clock |
 | [Court](#3-court) | 2 | One morning | About 4 minutes |
 | [County jail](#4-county-jail) | 2 | 3, 10 or 30 days | 3, 6 or 10 minutes |
