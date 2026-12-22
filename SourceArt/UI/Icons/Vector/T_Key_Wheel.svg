@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" color="#fff">
+<title>A mouse with its wheel and up and down arrows</title>
+<rect x="25" y="11" width="78" height="106" rx="39" fill="none" stroke="currentColor" stroke-width="10"/><polyline points="64,57 64,71" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/><polygon points="64,26 76,38 52,38" fill="currentColor" stroke="currentColor" stroke-width="6" stroke-linejoin="round"/><polygon points="64,102 76,90 52,90" fill="currentColor" stroke="currentColor" stroke-width="6" stroke-linejoin="round"/>
+</svg>

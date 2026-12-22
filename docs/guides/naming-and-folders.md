@@ -43,7 +43,7 @@ Content/
 | `SK_` | Skeletal mesh | `SK_Player` |
 | `AM_` / `AS_` | Animation montage / sequence | `AM_WeighBag` |
 | `M_` / `MI_` | Material / material instance | `M_PlantLeaf`, `MI_PlantLeaf` |
-| `T_` | Texture, with a suffix for its kind: `_D` color, `_N` normal, `_ORM` packed masks | `T_Leaf_N` |
+| `T_` | Texture, with a suffix for its kind: `_D` color, `_N` normal, `_ORM` packed masks. Interface pictures have no suffix: `T_Icon_` for icons, `T_Key_` for keys and buttons | `T_Leaf_N`, `T_Icon_Check` |
 | `NS_` | Niagara particle system | `NS_LampDust` |
 | `DA_` / `DT_` | Data asset / data table | `DA_Strain_Starter`, `DT_Customers` |
 | `IA_` / `IMC_` | Input action / input mapping context | `IA_Interact`, `IMC_Room` |
