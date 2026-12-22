@@ -108,6 +108,7 @@ SIM_TEST("bank save: money with broken numbers is refused, and what was loaded s
 	Refused("more in the bank than numbers go", [](FMoney& Money) { Money.Bank = TooMuch; });
 	Refused("a clock from before the game", [](FMoney& Money) { Money.Minute = -1; });
 	Refused("a front open 200 hours a week", [](FMoney& Money) { Money.Fronts[0].OpenHoursPerWeek = 200; });
+	Refused("a new card on the door for 200 hours a week", [](FMoney& Money) { Money.Fronts[0].NextOpenHours = 200; });
 	Refused("a front with a negative number of machines", [](FMoney& Money) { Money.Fronts[1].Machines = -3; });
 	Refused("a debt too big to add up", [](FMoney& Money) { Money.Fronts[0].Debt = TooMuch; });
 	Refused("a deposit of less than nothing", [](FMoney& Money) { Money.Deposits[0].Amount = -100; });

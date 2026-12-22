@@ -60,13 +60,14 @@ namespace SaveSim
 		template <typename TFields, typename TFront>
 		void FrontFields(TFields& Fields, TFront& Front, const FTypeNames& TypeNames)
 		{
-			auto& [Type, OpenHoursPerWeek, Machines, ThisWeek, LastWeek, Debt] = Front;
+			auto& [Type, OpenHoursPerWeek, NextOpenHours, Machines, ThisWeek, LastWeek, Debt] = Front;
 			Fields.RowOrNone(1, Type, TypeNames);
 			Fields.Whole(2, OpenHoursPerWeek, 0, LaunderingSim::HoursPerWeek);
 			Fields.Whole(3, Machines, 0, MostMachines);
 			Fields.Object(4, [&Front](auto& Inner) { BooksFields(Inner, Front.ThisWeek); });
 			Fields.Object(5, [&Front](auto& Inner) { BooksFields(Inner, Front.LastWeek); });
 			Fields.Cents(6, Debt);
+			Fields.Whole(7, NextOpenHours, 0, LaunderingSim::HoursPerWeek);
 		}
 
 		template <typename TFields, typename TDeposit>

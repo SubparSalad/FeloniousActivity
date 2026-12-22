@@ -41,6 +41,8 @@ The regulars and neighbors need to trust you first (`MinTrust`). Everyone else c
 
 **Nobody joins before you have 100 customers.** That goes for every job, and for the people you already know. The director chose it on 22 December 2026, so the first hire comes near day 130, where [the climb](progression.md) puts the Operator rung. In [the long game's playthrough](balance/long-game.md) that's also after a runner has started to earn their wage. A player who stays small, with 30 or 40 regulars, never has a crew. The number is `ReqAmount` in the `Runner_Hire` row, and the other rows' own requirements, such as a car for a driver, come on top.
 
+**Nobody starts without a week's wage up front.** It's at the wage they ask, on top of their pay, and about $600 for a runner. Together with the price of [cutting somebody's pay](#what-moves-loyalty) it ends an easy trick: hiring a crew, dropping them to $1 a shift, and replacing whoever leaves. Somebody who pays fairly hardly notices ([the long game](balance/long-game.md#two-loopholes-closed)).
+
 **Who never works for you, and why.**
 
 - **Nadia** is a paralegal who reads case files all day. She knows exactly what working for you would be called.
@@ -87,7 +89,7 @@ Each person has four numbers from 0 to 100. The game keeps them on the server an
 
 ### What moves loyalty
 
-Seventeen rows in `DT_CrewLoyalty`. These are the ones that matter most.
+Eighteen rows in `DT_CrewLoyalty`. These are the ones that matter most.
 
 | What you do | Them | Everyone else |
 | --- | --- | --- |
@@ -95,6 +97,7 @@ Seventeen rows in `DT_CrewLoyalty`. These are the ones that matter most.
 | Miss payday (a day's grace), then each day after | -10, then -3 | |
 | Give the raise they asked for | +8 | |
 | Ignore it, each week | -4 | |
+| Cut their wage | -40 for all of it, less for a smaller cut, and never less than -8 | |
 | Pay their bail | +20 | +3 |
 | Send a lawyer | +8 | +1 |
 | Leave them inside | -25 | -6 |
@@ -245,6 +248,7 @@ A worker needs a body, a walk and a place to stand, which are the character and 
 
 ## Later, not now
 
+- Three smaller fixes from [issue 95](https://github.com/SubparSalad/FeloniousActivity/issues/95), before Update 2: nobody practices or makes mistakes on a shift with no work, a new name that nobody follows doesn't leave the undercover officer standing there alone, and a new shift hour starts tomorrow instead of cancelling today's.
 - Workers' own story scenes (#153), written with the story, not here.
 - A front's schedules, sick days and bills in depth (#174), with [the front businesses](fronts.md#update-2-other-people-run-it).
 - Prison friends who join the crew, with the prison game in Update 3.

@@ -136,7 +136,8 @@ namespace LaunderingSim
 			Books.SupplySupport = Limit.SupplySupport;
 			Books.TrafficSupport = Limit.TrafficSupport;
 			Books.Believable = Limit.Believable;
-			Books.FixedCosts = Round(static_cast<double>(Type.WeeklyFixedCosts) * WeekShare(OpenedAt, Money.Minute));
+			const int ExtraHours = std::max(0, Front.OpenHoursPerWeek - Type.StandardOpenHoursPerWeek);
+			Books.FixedCosts = Round(static_cast<double>(Type.WeeklyFixedCosts + Type.ExtraHourCost * ExtraHours) * WeekShare(OpenedAt, Money.Minute));
 			Books.CustomerSupplies = PercentOf(Books.RealSales, Type.SupplyCostPercent);
 			Books.Profit = Books.Reported - Books.CustomerSupplies - Books.ExtraSupplies - Books.FixedCosts;
 			Books.Tax = Books.Profit > 0 ? PercentOf(Books.Profit, Setup.Laws.IncomeTaxPercent) : 0;
@@ -179,6 +180,11 @@ namespace LaunderingSim
 			Front.LastWeek = Books;
 			Front.ThisWeek = FBooks{};
 			Front.ThisWeek.ClosedAt = Money.Minute;
+			if (Front.NextOpenHours > 0)
+			{
+				Front.OpenHoursPerWeek = Front.NextOpenHours;
+				Front.NextOpenHours = 0;
+			}
 			OutEvents.push_back({ EEventType::BooksClosed, Money.Minute, Index, Books.PaidToOwner });
 		}
 
@@ -251,6 +257,7 @@ namespace LaunderingSim
 			Require(Type.SupplyCostPercent > 0.f && Type.SupplyCostPercent <= 100.f, Where + "SupplyCostPercent must be above 0 and at most 100");
 			Require(Type.UncountedTradePercent >= 0.f && Type.UncountedTradePercent <= 100.f, Where + "UncountedTradePercent must be 0 to 100");
 			Require(Type.WeeklyFixedCosts >= 0 && Type.WeeklyFixedCosts <= MaxMoney, Where + "WeeklyFixedCostsUSD must be 0 to 100,000,000");
+			Require(Type.ExtraHourCost >= 0 && Type.ExtraHourCost <= MaxMoney, Where + "ExtraHourCostUSD in DT_FrontRules must be 0 to 100,000,000");
 		}
 		return Problems;
 	}
@@ -486,7 +493,13 @@ namespace LaunderingSim
 		{
 			return EResult::BadAmount;
 		}
-		Money.Fronts[static_cast<size_t>(Front)].OpenHoursPerWeek = Hours;
+		FFront& Shop = Money.Fronts[static_cast<size_t>(Front)];
+		const bool bJustOpened = Shop.ThisWeek.ClosedAt == Money.Minute; // while a week is open, ClosedAt holds when it opened
+		if (bJustOpened)
+		{
+			Shop.OpenHoursPerWeek = Hours;
+		}
+		Shop.NextOpenHours = Hours == Shop.OpenHoursPerWeek ? 0 : Hours;
 		return EResult::Done;
 	}
 

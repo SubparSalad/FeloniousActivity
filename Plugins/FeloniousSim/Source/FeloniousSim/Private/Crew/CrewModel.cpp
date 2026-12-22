@@ -2,6 +2,7 @@
 
 #include "Crew/CrewModel.h"
 
+#include <algorithm>
 #include <cmath>
 
 namespace CrewSim
@@ -144,6 +145,20 @@ namespace CrewSim
 		}
 
 		// Something happened to someone's loyalty, and the others may have seen it.
+		// A pay cut hurts at once: its share of the PayCut row, and at least what a raise
+		// earns, so cutting a wage and putting it back is never a way to be liked.
+		void CutPay(const FData& Data, FWorker& Worker, FCents NewWage)
+		{
+			const FLoyaltyRow& Cut = Data.Loyalty[static_cast<int>(ELoyalty::PayCut)];
+			const FLoyaltyRow& Raise = Data.Loyalty[static_cast<int>(ELoyalty::RaiseGiven)];
+			if (Cut.bActive)
+			{
+				const float Share = 1.f - static_cast<float>(static_cast<double>(NewWage) / static_cast<double>(Worker.Wage));
+				const float Change = std::min(Cut.Change * Share, Raise.bActive ? -Raise.Change : 0.f);
+				Worker.Loyalty = Clamp(Worker.Loyalty + Change, 0.f, MaxTrait);
+			}
+		}
+
 		void ChangeLoyalty(FCrew& Crew, const FData& Data, FWorker& Worker, ELoyalty What)
 		{
 			const FLoyaltyRow& Row = Data.Loyalty[static_cast<int>(What)];
@@ -644,6 +659,11 @@ namespace CrewSim
 			}
 		}
 
+		float StartingXp(const FData& Data, const FHireRow& Row)
+		{
+			return XpAtLevel(Data.Skill, ClampInt(Row.SkillLevel, 0, Data.Skill.MaxLevel));
+		}
+
 		// A free slot, or the one whose person has been gone the longest.
 		FWorker* FreeSlot(FCrew& Crew)
 		{
@@ -674,7 +694,7 @@ namespace CrewSim
 		return Crew;
 	}
 
-	EResult Hire(FCrew& Crew, const FData& Data, int HireRow, std::uint8_t Players, std::uint32_t Post, int& OutWorker)
+	EResult Hire(FCrew& Crew, const FData& Data, int HireRow, std::uint8_t Players, std::uint32_t Post, FCents UpFront, int& OutWorker)
 	{
 		OutWorker = 0;
 		if (!Data.Rules.bEnabled)
@@ -706,6 +726,10 @@ namespace CrewSim
 		{
 			return EResult::CrewFull;
 		}
+		if (UpFront < PayToStart(Data, HireRow))
+		{
+			return EResult::BadAmount;
+		}
 
 		FWorker Worker;
 		Worker.Id = Crew.NextId++;
@@ -718,7 +742,7 @@ namespace CrewSim
 		Worker.ShiftStartHour = Role.ShiftStartHour;
 		Worker.WorkDays = WeekdaysMondayToFriday;
 		Worker.MaxSkill = Row.MaxSkill;
-		Worker.Xp = XpAtLevel(Data.Skill, ClampInt(Row.SkillLevel, 0, Data.Skill.MaxLevel));
+		Worker.Xp = StartingXp(Data, Row);
 		const auto Vary = [&Worker, &Row](float Middle)
 		{
 			const float Offset = (2.f * RandomShare(Worker) - 1.f) * Clamp(Row.Spread, 0.f, MaxTrait);
@@ -740,6 +764,17 @@ namespace CrewSim
 		*Slot = Worker;
 		OutWorker = Worker.Id;
 		return EResult::Done;
+	}
+
+	FCents PayToStart(const FData& Data, int HireRow)
+	{
+		const FHireRow& Row = HireOf(Data, HireRow);
+		FWorker Somebody;
+		Somebody.Hire = HireRow;
+		Somebody.Role = Row.Role;
+		Somebody.MaxSkill = Row.MaxSkill;
+		Somebody.Xp = StartingXp(Data, Row);
+		return AskedWage(Data, Somebody) * Data.Rules.TiredAfterShifts;
 	}
 
 	EResult Fire(FCrew& Crew, const FData& Data, int Worker, FCents Severance, FEvents& OutEvents)
@@ -806,6 +841,10 @@ namespace CrewSim
 		if (PerShift <= 0 || PerShift > 100000 * CentsPerDollar)
 		{
 			return EResult::BadAmount;
+		}
+		if (PerShift < Found->Wage)
+		{
+			CutPay(Data, *Found, PerShift);
 		}
 		Found->Wage = PerShift;
 		if (Found->Asking > 0 && PerShift >= Found->Asking)

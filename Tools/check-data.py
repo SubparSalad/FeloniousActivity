@@ -178,7 +178,7 @@ CREW_ROLES = [
     "Enforcer", "Manager",
 ]
 CREW_LOYALTY = [
-    "PaidOnTime", "MissedPayday", "StillOwed", "PaidUp", "Underpaid", "RaiseGiven", "Promoted", "Overworked",
+    "PaidOnTime", "MissedPayday", "StillOwed", "PaidUp", "Underpaid", "RaiseGiven", "PayCut", "Promoted", "Overworked",
     "HelpedOut", "CaughtStealing", "WronglyAccused", "RaidAtWork", "BailedOut", "LawyerPaid", "LeftInside",
     "BossCaught", "Fired",
 ]
