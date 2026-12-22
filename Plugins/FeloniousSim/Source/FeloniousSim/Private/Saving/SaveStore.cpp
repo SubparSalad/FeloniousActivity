@@ -29,6 +29,7 @@
 
 #include "SaveBytes.h"
 
+#include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <cstdint>
@@ -525,26 +526,34 @@ namespace SaveSim
 			else
 			{
 				FRecord Record;
+				std::uint64_t LeftOut = 0; // the newest record left out because changes before it are missing
 				while (Cursor.Remaining() > 0)
 				{
 					if (!ReadRecord(Cursor, Record))
 					{
 						Report.JournalBytesDropped = Cursor.Remaining();
-						Report.Notes.push_back("The last change in the journal was cut off (" + std::to_string(Cursor.Remaining())
-							+ " bytes) and was dropped; everything before it was kept.");
+						if (LeftOut == 0) // or what came before it was left out as well, and the note for that is there
+						{
+							Report.Notes.push_back("The last change in the journal was cut off (" + std::to_string(Cursor.Remaining())
+								+ " bytes) and was dropped; everything before it was kept.");
+						}
 						break;
 					}
 					if (Record.Sequence <= Sequence)
 					{
 						continue; // already in the snapshot
 					}
-					if (Record.Sequence != Sequence + 1)
+					if (LeftOut > 0 || Record.Sequence != Sequence + 1)
 					{
 						// Changes are missing between the snapshot and this record: the snapshot
 						// came from the backup. Mixing older and newer sections could, say, keep a
 						// bag that was already sold, so the backup is used as it is.
-						Report.Notes.push_back("The newest changes couldn't be used because the main save file is damaged; the save was loaded from the backup.");
-						break;
+						if (LeftOut == 0)
+						{
+							Report.Notes.push_back("The newest changes couldn't be used because the main save file is damaged; the save was loaded from the backup.");
+						}
+						LeftOut = std::max(LeftOut, Record.Sequence);
+						continue;
 					}
 					Sequence = Record.Sequence;
 					++Report.JournalRecordsApplied;
@@ -560,6 +569,9 @@ namespace SaveSim
 						}
 					}
 				}
+				// Until the journal is emptied below, those records are still on disk. Numbering goes
+				// on after them, so none of them can ever look like the next change to this save.
+				Sequence = std::max(Sequence, LeftOut);
 			}
 		}
 
