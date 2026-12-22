@@ -190,6 +190,7 @@ bank: Fronts[0].LastWeek.OwnerPaidIn = 0 to 100000000000000000
 bank: Fronts[0].LastWeek.DebtAfter = 0 to 100000000000000000
 bank: Fronts[0].LastWeek.ClosedAt = 0 to 2880000000
 bank: Fronts[0].Debt = 0 to 100000000000000000
+bank: Fronts[0].NextOpenHours = 0 to 168
 bank: Deposits[0].Minute = 0 to 2880000000
 bank: Deposits[0].Amount = 0 to 99999999999010000
 bank: Deposits[1].Amount = 0 to 99999999999550000

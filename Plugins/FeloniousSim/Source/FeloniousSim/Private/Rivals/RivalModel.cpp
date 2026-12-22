@@ -549,9 +549,12 @@ namespace RivalSim
 
 		void StepTo(FRivals& Rivals, EStep Step, FEvents& OutEvents)
 		{
+			const EStep Before = Rivals.Step;
 			Rivals.Step = Step;
 			Rivals.DaysOnStep = 0;
-			OutEvents.push_back(EventNow(Rivals, EEvent::StepChanged));
+			FEvent Event = EventNow(Rivals, EEvent::StepChanged);
+			Event.Before = Before;
+			OutEvents.push_back(Event);
 		}
 
 		void Remember(FRivals& Rivals, const FData& Data, FEvents& OutEvents)

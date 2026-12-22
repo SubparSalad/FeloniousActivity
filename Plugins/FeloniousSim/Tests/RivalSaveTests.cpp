@@ -1,4 +1,4 @@
-// Automated tests for saving and loading the first rival crew (section 63).
+// Automated tests for saving and loading the first rival crew (section 64).
 // Run them with: bash Tools/test-sim.sh
 //
 // That every value of it comes back, and that damaged copies are refused, is checked for every

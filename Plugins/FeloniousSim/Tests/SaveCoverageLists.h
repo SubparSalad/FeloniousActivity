@@ -135,7 +135,7 @@ SAVE_FIELDS(EconomySim::FMemory, Event, Minute, Strength, Detail, LastSaidInText
 
 // Money washing: section 34
 SAVE_FIELDS(LaunderingSim::FMoney, bEnabled, Minute, Bank, Fronts, Deposits, Payments, Visible, Salary, NextBooksMinute)
-SAVE_FIELDS(LaunderingSim::FFront, Type, OpenHoursPerWeek, Machines, ThisWeek, LastWeek, Debt)
+SAVE_FIELDS(LaunderingSim::FFront, Type, OpenHoursPerWeek, NextOpenHours, Machines, ThisWeek, LastWeek, Debt)
 SAVE_FIELDS(LaunderingSim::FBooks, RealSales, CashThroughTill, ExtraSupplies, CustomerSupplies, Reported, Capacity, SupplySupport, TrafficSupport,
 	Believable, FixedCosts, Profit, Tax, PaidToOwner, OwnerPaidIn, DebtAfter, ClosedAt)
 SAVE_FIELDS(LaunderingSim::FDeposit, Minute, Amount, bDayReported, bCountedInFlag)
@@ -182,7 +182,7 @@ SAVE_FIELDS(RoadSim::FDelivery, Order, Customer, Place, From, Until, State)
 SAVE_FIELDS(RoadSim::FTraveler, bOut, LeftAt, Handed, Late, Stops, bDrove, Stop, NoStopBefore, NoKnownStopBefore)
 SAVE_FIELDS(RoadSim::FStop, Step, Reason, Reasons, OnTicket, Vehicle, Minutes, Suspicion, bSuspect, bNamedIt, bPattedDown)
 
-// The first rival crew: section 63
+// The first rival crew: section 64
 SAVE_FIELDS(RivalSim::FRivals, Minute, RandomState, DecidedDay, Blocks, Ties, bTakingNew, DaysSelling, DaysIdle, Reliability, Price, PriceOver, StoryDays, Cash, BrokeDays,
 	bFolded, TheirStoryDays, bKnowYou, Step, DaysOnStep, Grudge, Respect, Tolerated, LastDone, Pending, Deal, YouLastDid, LastSitDown, bOffered)
 SAVE_FIELDS(RivalSim::FBlock, Row, Yours, Theirs, SoldToday, Sold, Level)
@@ -345,7 +345,7 @@ NOT_SAVED(RivalSim::FDealRow, FromTables)
 NOT_SAVED(RivalSim::FStandingRow, FromTables)
 NOT_SAVED(RivalSim::FLevelRow, FromTables)
 NOT_SAVED(RivalSim::FData, FromTables)
-NOT_SAVED(RivalSim::FEvent, HandedOver, Type, Minute, Step, Level, Move, Block, Customer, At, Days, bByThem)
+NOT_SAVED(RivalSim::FEvent, HandedOver, Type, Minute, Step, Before, Level, Move, Block, Customer, At, Days, bByThem)
 NOT_SAVED(RivalSim::FRegular, WorkedOut, Customer, Block, Trust, Friends) // from the selling model's regulars, who save themselves
 NOT_SAVED(RivalSim::FAround, WorkedOut, PlayersOnline, Regulars)
 NOT_SAVED(RivalSim::FVisit, HandedOver, How, Block, Customer, Trust)

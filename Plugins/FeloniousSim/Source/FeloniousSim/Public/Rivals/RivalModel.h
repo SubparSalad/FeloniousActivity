@@ -338,7 +338,7 @@ namespace RivalSim
 
 	enum class EEvent : std::uint8_t
 	{
-		StepChanged,   // Step. Watching the first time is a new face at the bus stop, twice
+		StepChanged,   // Step, Before. Up or down one. Watching from Watching, the first time, is a new face at the bus stop, twice
 		LevelChanged,  // Block, Level: the notebook's page has a new word for you
 		SignShown,     // Move, Block, Customer, At: the crew's move comes then
 		MoveMade,      // Move, Block, Customer: it came. The landlord's inspection is announced by RivalStreet.h
@@ -370,6 +370,7 @@ namespace RivalSim
 		EEvent Type = EEvent::StepChanged;
 		FMinute Minute = 0;
 		EStep Step = EStep::Watching;
+		EStep Before = EStep::Watching;   // StepChanged: the step they were on
 		ELevel Level = ELevel::Nobody;
 		EMove Move = EMove::Count;
 		int Block = -1;                   // a row of FData::Blocks

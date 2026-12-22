@@ -532,7 +532,7 @@ namespace SimTest::PlayCrew
 		switch (Choice)
 		{
 		case 0:
-			Result = Hire(Crew, Tables(), Dice.Below(Tables().HireCount), static_cast<std::uint8_t>(Dice.Below(4)), Post, Hired);
+			Result = Hire(Crew, Tables(), Dice.Below(Tables().HireCount), static_cast<std::uint8_t>(Dice.Below(4)), Post, Dice.OneIn(8) ? 0 : 1000000, Hired);
 			break;
 		case 1:
 			Result = Dice.OneIn(4) ? Fire(Crew, Tables(), Someone, 10000 * Dice.Below(10), Events) : EResult::Done;

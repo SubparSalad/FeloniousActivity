@@ -11,6 +11,7 @@
 
 #include "Laundering/LaunderingModel.h"
 
+#include <algorithm>
 #include <cmath>
 #include <set>
 #include <string>
@@ -230,6 +231,7 @@ namespace SimTest
 		const FReader Fronts = Open(DataFolder, "Money/DT_FrontTypes.csv", Problems);
 		Fronts.Expect({ "DisplayName", "PriceUSD", "TypicalWeeklySalesUSD", "StandardOpenHoursPerWeek", "StandardMachines",
 			"MaxMachines", "MachinePriceUSD", "SupplyCostPercent", "UncountedTradePercent", "WeeklyFixedCostsUSD", "Notes" });
+		const FReader Shops = Open(DataFolder, "Fronts/DT_FrontRules.csv", Problems);
 		for (const std::vector<std::string>& Row : Fronts.Table.Rows)
 		{
 			FFrontType Type;
@@ -243,6 +245,15 @@ namespace SimTest
 			Type.SupplyCostPercent = Fronts.Number(Row, "SupplyCostPercent");
 			Type.UncountedTradePercent = Fronts.Number(Row, "UncountedTradePercent");
 			Type.WeeklyFixedCosts = Fronts.Cents(Row, "WeeklyFixedCostsUSD");
+			const auto Shop = std::find_if(Shops.Table.Rows.begin(), Shops.Table.Rows.end(), [&Row](const std::vector<std::string>& Rules) { return Rules[0] == Row[0]; });
+			if (Shop == Shops.Table.Rows.end())
+			{
+				Problems.push_back("DT_FrontRules.csv has no row " + Row[0]);
+			}
+			else
+			{
+				Type.ExtraHourCost = Shops.Cents(*Shop, "ExtraHourCostUSD");
+			}
 			Setup.FrontTypes.push_back(Type);
 		}
 

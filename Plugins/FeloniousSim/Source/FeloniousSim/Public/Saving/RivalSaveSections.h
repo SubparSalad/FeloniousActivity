@@ -1,4 +1,4 @@
-// The first rival crew in the save: section 63, whose customers are whose on each block, what
+// The first rival crew in the save: section 64, whose customers are whose on each block, what
 // the crew thinks of you and is about to do, which regulars buy from them, and the deal
 // (Rivals/RivalModel.h). One per save: everyone in the host's run shares it. The first release
 // with a rival is stage 3 of the roadmap; until then the game leaves this section out, and a

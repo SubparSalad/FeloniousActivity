@@ -6,7 +6,7 @@
 //
 // Reads one command a line, and answers "open" and "close" with one line. Money is in cents:
 //   new <bank>                                          a fresh start, owning one front
-//   type <sales> <hours> <machines> <supply %> <uncounted %> <fixed costs>
+//   type <sales> <hours> <machines> <supply %> <uncounted %> <fixed costs> <extra hour>
 //                                                       what kind of front it is, from now on
 //   open <machines> <hours> <real sales> <extra supplies>
 //                                                       the week so far. Answers: room, believable,
@@ -68,7 +68,7 @@ int main(int count, char** words)
 		else if (Command == "type")
 		{
 			std::cin >> Type.TypicalWeeklySales >> Type.StandardOpenHoursPerWeek >> Type.StandardMachines >> Type.SupplyCostPercent
-				>> Type.UncountedTradePercent >> Type.WeeklyFixedCosts;
+				>> Type.UncountedTradePercent >> Type.WeeklyFixedCosts >> Type.ExtraHourCost;
 		}
 		else if (Command == "open")
 		{

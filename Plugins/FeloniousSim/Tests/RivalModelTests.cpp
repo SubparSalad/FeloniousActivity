@@ -722,6 +722,15 @@ SIM_TEST("trouble climbs one step at a time, with time to answer, and stops wher
 	{
 		EXPECT_TRUE(Steps[2].second - Steps[1].second >= 6 * MinutesPerDay, "with at least six days between the notice and the warning, however much you sell");
 	}
+	EStep On = EStep::Watching;
+	for (const FEvent& Event : Events)
+	{
+		if (Event.Type == EEvent::StepChanged)
+		{
+			EXPECT_TRUE(Event.Before == On, "each says which step they were on");
+			On = Event.Step;
+		}
+	}
 	EXPECT_TRUE(Rivals.Step == EStep::Warning && Rivals.Grudge > 90.f, "and it goes no further, whatever the grudge");
 	EXPECT_TRUE(CountOf(Events, EEvent::DealOffered) == 1, "the way out is on the table with the notice");
 	for (const FEvent& Event : Events)
@@ -744,7 +753,10 @@ SIM_TEST("pulling back cools it down a step at a time, and leaving the block doe
 		int Days = 0;
 		for (; Each.Step > EStep::Watching && Days < 400; ++Days)
 		{
-			SellForDays(Each, Data, 1, Share);
+			for (const FEvent& Event : SellForDays(Each, Data, 1, Share))
+			{
+				EXPECT_TRUE(Event.Type != EEvent::StepChanged || static_cast<int>(Event.Before) == static_cast<int>(Event.Step) + 1, "it says they came down from the step above");
+			}
 		}
 		return Days;
 	};
