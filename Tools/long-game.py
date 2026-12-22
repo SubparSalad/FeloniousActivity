@@ -193,12 +193,16 @@ def money(value):
     return f"-${-value:,.0f}" if value < 0 else f"${value:,.0f}"
 
 
+def whole(value):
+    return int(value + 0.5)  # half a day rounds up, as on the page
+
+
 def on_day(value):
-    return "not reached" if value is None else f"day {value:.0f}"
+    return "not reached" if value is None else f"day {whole(value)}"
 
 
 def hours(value):
-    return "" if value is None else f" ({value * HOURS_PER_DAY:.0f} h)"
+    return "" if value is None else f" ({whole(value * HOURS_PER_DAY)} h)"
 
 
 def table(header, rows):
@@ -222,10 +226,10 @@ def tables(numbers):
         row = [RUNG_TITLES[rung], f"day {target}{hours(target)}"]
         for player in names:
             got = now[player]["rungs"][rung]
-            row.append("no" if got["day"] is None else f"{got['day']:.0f}{hours(got['day'])}")
+            row.append("no" if got["day"] is None else f"{whole(got['day'])}{hours(got['day'])}")
         rows.append(row)
     rows.append(["First $1,000 earned", "day 19 to 26 (15 to 21 h)"] + [
-        "no" if now[player]["first_thousand"] is None else f"{now[player]['first_thousand']:.0f}{hours(now[player]['first_thousand'])}" for player in names])
+        "no" if now[player]["first_thousand"] is None else f"{whole(now[player]['first_thousand'])}{hours(now[player]['first_thousand'])}" for player in names])
     out["rungs"] = table(["Rung", "Planned"] + list(names.values()), rows)
 
     rows = []
@@ -261,7 +265,7 @@ def tables(numbers):
     for row in [{"id": "same_games", "name": "The tables as they stand", "kind": "Lever"}] + [row for row in numbers["tries"] if row["kind"] != "Off"]:
         one = numbers["results"][row["id"]]["steady"]
         days = [one["first_thousand"], one["rungs"]["Delivery"]["day"], one["rungs"]["Supplier"]["day"], one["front"]]
-        rows.append([row["name"]] + ["never" if day is None else f"{day:.0f}{hours(day)}" for day in days]
+        rows.append([row["name"]] + ["never" if day is None else f"{whole(day)}{hours(day)}" for day in days]
                     + [money(one["profit"]), money(one["end_bank"]), f"{one['searched_pct']}%"])
     out["levers"] = table(["Try", "First $1,000", "On the road", "Supplier", "First front", "Kept after costs", "In the bank", "Ever searched"], rows)
     return out

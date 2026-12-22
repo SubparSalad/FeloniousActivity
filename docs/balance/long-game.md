@@ -1,6 +1,6 @@
 # The long game: eleven months of play
 
-Six kinds of simulated player each play 330 in-game days, 40 times over, to find where the whole game's economy breaks. Made by `bash Tools/long-game.sh`. The tables in this page are filled in by that script, and the words around them are written by hand, from the run at commit `a49702f`'s tables.
+Six kinds of simulated player each play 330 in-game days, 40 times over, to find where the whole game's economy breaks. Made by `bash Tools/long-game.sh`. The tables in this page are filled in by that script, and the words around them are written by hand, from the tables as of 22 December 2026 (commit `f799acd`).
 
 **No table was changed.** Tuning is the director's call, so each finding ends with a **lever**: which number to move, and what moving it did here. Version one isn't touched by any of this. Its first week has [its own sweep](week-one.md).
 
@@ -34,7 +34,7 @@ Real pace: an in-game day is 48 real minutes, so hours are real hours of play. A
 | Rung | Planned | Careful | Steady | Hustler | Grower | Careless | Casual |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | The door | day 14 (11 h) | 14 (11 h) | 14 (11 h) | 14 (11 h) | 14 (11 h) | 30 (24 h) | 14 (11 h) |
-| On the road | day 35 (28 h) | 92 (73 h) | 90 (72 h) | 64 (52 h) | 86 (69 h) | no | 91 (73 h) |
+| On the road | day 35 (28 h) | 92 (73 h) | 91 (72 h) | 65 (52 h) | 86 (69 h) | no | 91 (73 h) |
 | Supplier | day 70 (56 h) | 113 (90 h) | 113 (90 h) | 113 (90 h) | 127 (102 h) | no | 155 (124 h) |
 | Operator | day 130 (104 h) | 52 (41 h) | 52 (41 h) | 41 (33 h) | 48 (38 h) | no | 56 (44 h) |
 | Boss | day 220 (176 h) | 86 (69 h) | 82 (66 h) | 58 (46 h) | no | no | no |
@@ -60,7 +60,7 @@ The money kept at the end barely moves, so this makes the start quicker without 
 | Player | Sales | Kept after costs | Cash at the end | In the bank | Customers | Plants | Ever arrested | First arrest | Days inside |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Careful | $113,291 | $48,539 | $40,020 | $7,249 | 40 | 12 | 8% | not reached | 0 |
-| Steady | $193,574 | $21,119 | $17,418 | $5,356 | 115 | 48 | 100% | day 112 | 6 |
+| Steady | $193,574 | $21,119 | $17,418 | $5,356 | 115 | 48 | 100% | day 113 | 6 |
 | Hustler | $308,288 | $20,456 | $7,838 | $4,290 | 238 | 147 | 100% | day 84 | 12 |
 | Grower | $150,008 | $9,428 | $3,626 | $4,976 | 31 | 51 | 5% | not reached | 1 |
 | Careless | $14,479 | -$636 | $191 | $276 | 0 | 1 | 100% | day 15 | 102 |
@@ -137,7 +137,7 @@ The issue's other three points don't move money much, and I agree with its own s
 | First front on day (real hours) | Careful | Steady | Hustler | Grower | Casual |
 | --- | --- | --- | --- | --- | --- |
 | As it stands | never | never | never | never | never |
-| $1,500 down, [the front design's](https://github.com/SubparSalad/FeloniousActivity/pull/124) terms | 153 (122 h) | 181 (144 h) | 170 (136 h) | 160 (128 h) | 156 (125 h) |
+| $1,500 down, [the front design's](../fronts.md) terms | 153 (122 h) | 181 (144 h) | 170 (136 h) | 160 (128 h) | 156 (125 h) |
 | Those terms and $3,000 of Cover a month | 107 (86 h) | 114 (91 h) | 118 (94 h) | 104 (83 h) | 114 (91 h) |
 | And the quicker start above | 83 (66 h) | 100 (80 h) | 104 (83 h) | 79 (63 h) | 86 (69 h) |
 
@@ -193,25 +193,25 @@ Each system switched off in turn: sales, and money kept after costs, over 16 pla
 <!-- made by Tools/long-game.sh: levers -->
 | Try | First $1,000 | On the road | Supplier | First front | Kept after costs | In the bank | Ever searched |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| The tables as they stand | 36 (29 h) | 93 (74 h) | 99 (79 h) | never | $23,942 | $5,473 | 0% |
-| The first front for $1500 down | 36 (29 h) | 93 (74 h) | 99 (79 h) | 180 (144 h) | $24,556 | $10,106 | 0% |
-| Cover of $3000 a month | 36 (29 h) | 93 (74 h) | 99 (79 h) | 296 (237 h) | $23,694 | $5,830 | 0% |
-| Both of those together | 36 (29 h) | 93 (74 h) | 99 (79 h) | 114 (91 h) | $27,137 | $11,488 | 0% |
+| The tables as they stand | 37 (29 h) | 93 (74 h) | 99 (79 h) | never | $23,942 | $5,473 | 0% |
+| The first front for $1500 down | 37 (29 h) | 93 (74 h) | 99 (79 h) | 181 (144 h) | $24,556 | $10,106 | 0% |
+| Cover of $3000 a month | 37 (29 h) | 93 (74 h) | 99 (79 h) | 296 (237 h) | $23,694 | $5,830 | 0% |
+| Both of those together | 37 (29 h) | 93 (74 h) | 99 (79 h) | 114 (91 h) | $27,137 | $11,488 | 0% |
 | Word travels twice as fast | 31 (25 h) | 92 (73 h) | 113 (90 h) | never | $23,336 | $6,077 | 0% |
-| The house for $1000 | 36 (29 h) | 93 (74 h) | 124 (99 h) | never | $26,945 | $6,332 | 6% |
-| Power bills and smell say more | 37 (30 h) | 101 (81 h) | 130 (104 h) | never | $286 | $596 | 88% |
+| The house for $1000 | 37 (29 h) | 93 (74 h) | 124 (99 h) | never | $26,945 | $6,332 | 6% |
+| Power bills and smell say more | 37 (30 h) | 101 (81 h) | 131 (104 h) | never | $286 | $596 | 88% |
 | The Plumber's ounce for $120 | 28 (22 h) | 69 (55 h) | 78 (62 h) | never | $23,007 | $6,009 | 6% |
-| The car for $800 | 36 (29 h) | 86 (68 h) | 92 (74 h) | never | $25,082 | $5,910 | 6% |
-| Ounce $120 and car $800 and faster word | 24 (20 h) | 58 (46 h) | 64 (51 h) | never | $23,861 | $7,300 | 0% |
-| That start with the front on terms and $3000 of Cover | 24 (20 h) | 58 (46 h) | 64 (51 h) | 100 (80 h) | $27,856 | $11,231 | 6% |
-| Runners but no growers or trimmers | 36 (29 h) | 93 (74 h) | 99 (79 h) | never | $61,810 | $5,708 | 0% |
-| Crew on $1 a shift | 36 (29 h) | 93 (74 h) | 99 (79 h) | never | $77,721 | $5,212 | 6% |
+| The car for $800 | 37 (29 h) | 86 (68 h) | 92 (74 h) | never | $25,082 | $5,910 | 6% |
+| Ounce $120 and car $800 and faster word | 25 (20 h) | 58 (46 h) | 64 (51 h) | never | $23,861 | $7,300 | 0% |
+| That start with the front on terms and $3000 of Cover | 25 (20 h) | 58 (46 h) | 64 (51 h) | 100 (80 h) | $27,856 | $11,231 | 6% |
+| Runners but no growers or trimmers | 37 (29 h) | 93 (74 h) | 99 (79 h) | never | $61,810 | $5,708 | 0% |
+| Crew on $1 a shift | 37 (29 h) | 93 (74 h) | 99 (79 h) | never | $77,721 | $5,212 | 6% |
 | Prices 40% up | 81 (65 h) | never | never | never | -$2,127 | $154 | 25% |
-| Off-map ceiling $5000 | 36 (29 h) | 93 (74 h) | 99 (79 h) | never | $22,675 | $5,626 | 0% |
-| Off-map ceiling $80000 | 36 (29 h) | 93 (74 h) | 99 (79 h) | never | $26,174 | $5,626 | 0% |
+| Off-map ceiling $5000 | 37 (29 h) | 93 (74 h) | 99 (79 h) | never | $22,675 | $5,626 | 0% |
+| Off-map ceiling $80000 | 37 (29 h) | 93 (74 h) | 99 (79 h) | never | $26,174 | $5,626 | 0% |
 | Prices 10% down | 42 (34 h) | 101 (81 h) | 148 (118 h) | never | $12,187 | $4,386 | 12% |
-| Prices 15% up | 50 (40 h) | 112 (90 h) | 152 (121 h) | never | $9,258 | $3,862 | 6% |
-| Plants take three times as long | 36 (29 h) | 93 (74 h) | 99 (79 h) | never | $21,441 | $5,634 | 0% |
+| Prices 15% up | 51 (40 h) | 113 (90 h) | 152 (121 h) | never | $9,258 | $3,862 | 6% |
+| Plants take three times as long | 37 (29 h) | 93 (74 h) | 99 (79 h) | never | $21,441 | $5,634 | 0% |
 <!-- end: levers -->
 
 - **$10 a gram is a good price.** 10% less and 15% more both leave less. 40% more ruins the player.
@@ -241,7 +241,7 @@ None of these matter before stage 2. The first two are for the full demo, and ve
 | Orders, prices, regulars and their memory | Court, jail and what an arrest keeps ([after the arrest](../after-the-arrest.md)) | Plants each address has room for |
 | Heat, neighbors, knocks | Rungs and unlocks ([progression](../progression.md)) | What off-map buyers pay and how much they take |
 | The case file, warrants, traffic stops | Rent and rooms in [the town](../world/README.md) | How much cash each stash hides |
-| Crew, skills, money washing | How busy a laundromat gets, and its terms | How much people save before they wash |
+| Crew, skills, money washing | How busy a laundromat gets, and its terms ([running a front](../fronts.md)) | How much people save before they wash |
 
 Every guess is a row in `Tools/balance/long-game.csv` marked *Stand-in*, and can be changed there.
 
