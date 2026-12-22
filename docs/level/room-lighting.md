@@ -377,6 +377,8 @@ If it's over, do these in order and measure after each:
 2. Raise the sun timer's **Time** from 0.5 to `1`. Shadows are redrawn every time the sun moves.
 3. Lower `Bulb_Light`'s **Attenuation Radius** from 1000 to `600`.
 
+Still over, or not sure it's the lights? [When the game is slow](../guides/when-the-game-is-slow.md#step-3-switch-things-off-one-at-a-time) goes through everything in the room, the plant's shadow included.
+
 **Leave these off.** MegaLights is marked experimental and needs hardware ray tracing. Volumetric Fog costs a lot for a room this small and disappears at Low and Medium quality; [dust](room-effects.md#dust-in-the-lamps-light) does its job for less.
 
 **Low quality turns Lumen off,** so no light bounces and the corners go nearly black. Look once at Low: you should still be able to read the plant and find the door. Making Low look good is version 6's job.
