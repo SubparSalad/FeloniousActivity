@@ -213,7 +213,7 @@ guide = "docs/first-ten-minutes.md#what-this-adds-to-the-build-order"
 
 [[system]]
 name = "Story and dialogue"
-about = "Ash, three regulars, the neighbor, the landlord and Mom: every line they say, and three endings."
+about = "Ash, the regulars, the neighbor, the landlord, two growing teachers and Mom: every line they say, and three endings."
 stage = "1"
 version = 1
 design = ["docs/story/demo-story.md", "private:story"]

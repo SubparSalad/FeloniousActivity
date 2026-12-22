@@ -28,11 +28,12 @@ When saving from a spreadsheet, keep the file as CSV in UTF-8, with commas betwe
 Each row of `DT_StoryScenes.csv` is one line. Rows with the same **Scene** sit together and play from the first row down.
 
 - **Starting:** a scene plays once, the first time the event in **StartsOn** happens on or after **Day**, and only if the story flag in **OnlyIf** is set. These three go on the scene's first row only. A scene with no StartsOn is started by a prop or another system by name, like the welcome note on the fridge.
-- **Sharing a moment:** when several scenes start on the same event, they play one after another in the table's order.
+- **Who comes to the door:** a scene named in the **Plays** column of [`DT_HallVisits`](../Hallway/DT_HallVisits.csv) starts from that visit, never from the clock, and its OnlyIf still counts. If the scene can't play, don't plan the visit. If nobody opens and the visit doesn't try again, the scene is gone. So Kai's breakfast never plays to an empty hallway on Monday, and he doesn't knock on the second Sunday with nothing to say.
+- **Sharing a moment:** when several scenes start on the same event, they play one after another in the table's order. Read every OnlyIf at the moment the event happens, before any of those scenes plays. Otherwise a flag set by the first scene lets in the next one on the same knock: Lenny would sell his tools and give his picture away in one visit.
 - **Moving on:** after a row, the scene goes to the row in **Next**. An empty Next ends the scene.
 - **Choices:** a row with **Choice1** to **Choice3** shows those as buttons instead of moving on. Each choice says where it goes in **Choice1Next** to **Choice3Next**; empty means the scene ends. A choice in brackets, like *(Pay {Rent})*, is an action, not something Ash says.
-- **Events:** when a row plays, the event in **Event** goes out on the game's shared event list. `Story.` events are story flags that later scenes check with OnlyIf. The others ask a system to act, such as `Order.Requested` (Speaker is the customer) or `Rent.Pay`. The server checks and applies them, so the dialogue never moves money itself.
-- **Channel** says how the line shows: `Text`, `Voicemail`, `Door`, `Note`, `Inspect`, `Thought`, `Goal`, `Prompt`, `Summary` or `Ending`.
+- **Events:** when a row plays, the event in **Event** goes out on the game's shared event list. `Story.` events are story flags that later scenes check with OnlyIf, and any other event a line has sent works as a flag too, such as `Job.Accepted`. OnlyIf can also ask what another system knows (`Customer.Nadia.Loyal`, `Room.Grow.Visible`, `Cash.Enough.Rent`). The others ask a system to act, such as `Order.Requested` (Speaker is the customer) or `Rent.Pay`. The server checks and applies them, so the dialogue never moves money itself.
+- **Channel** says how the line shows: `Text`, `Call`, `Voicemail`, `Radio`, `Door`, `Note`, `Inspect`, `Thought`, `Goal`, `Prompt`, `Summary` or `Ending`. [The screens plan](../../docs/ui/README.md#every-line-has-a-home) says where each one appears.
 - **Note** is for the director and the builder: stage directions, sounds, what the peephole shows. The game never shows it.
 
 ## How single lines play
@@ -43,7 +44,7 @@ The situations version one needs, for each of Lenny, Kai and Nadia: `FirstOrder`
 
 Version two adds the heat lines in [How heat plays](#how-heat-plays): Doreen's `Comment_` lines and `PatrolSeen`, Coombs's `CallAbout_`, `KnockAgain`, `IgnoredAgain` and `CleanAgain`, the Player's `PatrolOutside` and `Hiding` thoughts, the Narrator's `GaveAway_` lines and a summary line for each close call.
 
-Version three adds everything a regular says once they remember you, in [How remembering plays](#how-remembering-plays).
+Version three adds everything a regular says once they remember you, in [How remembering plays](#how-remembering-plays). Version four adds the plant, the gear and two teachers, in [How growing plays](#how-growing-plays). Version five adds the room, the radio and Mom on the phone, in [How the room plays](#how-the-room-plays).
 
 ## How heat plays
 
@@ -113,6 +114,101 @@ The other lines version three needs for each regular: `OrderWindow` (an order wi
 
 `python3 Tools/story.py check` makes sure nobody goes blank. It fails if a regular has no line for something they can remember, at any of the three trust levels; if an order text has no `{Amount}` or `{Time}`; if a line quotes a number its memory doesn't have; if a row of `DT_TrustEvents` has no `Notebook_` line; or if a `Customer.` event names a person or a memory that doesn't exist. A new regular needs the same set of lines, and the check lists the ones that are missing.
 
+## How growing plays
+
+Version 4 of the demo is "A better grower": a careful second grow sells for clearly more than a careless first. So the lines have two jobs. They say what the plant is showing, and they make the wait worth it.
+
+**Two teachers.** Plumber texts rules nine to thirteen, each the first time it matters. Denise, at Potter's Row Garden Supply, sells the gear and calls every plant a tomato. She taught him. In the demo she is only ever on the phone, so ordering gear stands in for visiting the store, and she offers her lesson once `DT_Contacts` says she's met.
+
+**When something goes wrong,** the same five lines tell it, one set for each problem:
+
+| Situation | Who says it | When |
+| --- | --- | --- |
+| `Trouble_<problem>` | Ash, a thought | The first time the sign can be seen on a plant (`Grow.Trouble.<problem>`) |
+| `Advice_<problem>` | Denise by text once `Story.Denise.Met` is set, Plumber before that | A little later the same day. Show one of them, never both |
+| `Summary_Trouble_<problem>` | The day's summary, on the plant line | If it's still there at bedtime |
+| `Journal_<problem>` | The grow journal, in Ash's handwriting | Once the player has seen it |
+
+If the same problem comes back, show the thought and the summary line again but not the advice. The problems are `Hungry`, `FeedBurn`, `PhLockout`, `HeatStress`, `SpiderMites`, `FungusGnats`, `PowderyMildew`, `BudRot` and `RootRot`. A pot that's thirsty, soggy or too close to the lamp keeps the lines it has had since version one.
+
+**Everything has a line.**
+
+| When this happens | Event | What plays |
+| --- | --- | --- |
+| The first sale is done, and the gear shop opens | `Story.FirstSale.Done` | `Plumber_Store` |
+| The first gear order | `Gear.Ordered` | `Denise_Hello`. Every order: Denise's `Sells_<row>` for one thing in it, and the app's `OrderPlaced`. On the day, `DriverNear` as he starts up the stairs, then `Delivered` or `NoAnswer` |
+| A piece of gear is fitted or picked up | `Gear.Installed.<DT_Equipment row>` | Ash's `Inspect_<row>`, once. `Plumber_Tent` and `Plumber_Test` for two of them |
+| The box arrives | `Visitor.Arrived.DeliveryDriver` | `Driver_Clean` or `Driver_Seen` the first time. Later his `DoorHello` and `Thanks`, or `SeesGrow` with the grow in sight |
+| The driver tells the app | `Heat.Noticed.DeliverySeesGrow` | `App_Reported`, then `Plumber_DriverSaw` |
+| Denise will teach | `Contact.GardenClerk.Met` | `Denise_Offer`. Paying sends `Contact.GardenClerk.Lesson`. Later lessons use her `Lesson` lines |
+| The morning after the first harvest | `Time.Morning` with `Story.Tutorial.Harvested` | `Plumber_Strains`: three seeds to choose from. The first plant is always the starter strain, so the first rent doesn't hang on the choice. The second grow has to be ripe before the demo ends, which is what the `Demo` row's `BiologySpeed` in `DT_PlantRules` is for |
+| A plant is tall enough to top, topped, or trained | `Grow.Plant.ReadyToTop`, `Grow.Plant.Topped`, `Grow.Plant.Trained` | `Plumber_Topping`, then Ash's `Topped` and `Trained` |
+| A male plant can be told apart, or has seeded the others | `Grow.Male.Seen`, `Grow.Plant.Seeded` | `Plumber_Male`, Ash's `Seeded` |
+| Seeds go up, a cutting is taken, a cutting roots | `Supply.PriceRaise`, `Grow.Clone.Cut`, `Grow.Clone.Rooted` | `Denise_Cuttings`, `Plumber_Clones`, `Clone_Rooted` |
+| A harvest is cut early, on time or late | `Grow.Harvest.Early`, `.Peak`, `.Late` | `Summary_Harvest…` and `Journal_Harvest…`. Plumber's `HarvestEarly` or `HarvestLate` |
+| The harvest has dried, a jar is opened, a jar is foggy | `Product.Dried`, `Cure.Jar.Opened`, `Cure.Jar.Damp` | `Plumber_Jars`, Ash's `JarOpened`, `JarDamp` from Ash and Plumber |
+| A harvest gets its grade | `Product.Grade.<DT_GradePrices row>` | Ash's `Graded_<row>`, once for each. `Summary_BetterHarvest` or `Summary_WorseHarvest` |
+| A plant gets better | `Grow.Plant.Recovered` | Ash's `Recovered`, now and then Denise's |
+| A skill goes up a level | `Skill.<DT_Skills row>.Up` | Ash's `SkillUp_<row>`. What changed is the milestone's own text |
+| A regular tries the bag | none: the selling code picks the line | `HighQuality` for Loud and Exotic, `LowQuality` for Mids and Shake, `RightScent` when it's their `PreferredScent`, `NewProduct` when there's a second name to ask for |
+
+**What the summary says about the plant.** Still one line a day, and version one's order still holds. The new ones fit around it. The first that applies wins:
+
+1. `PlantDied`, `NothingPlanted`
+2. Things that can't wait: `Trouble_BudRot`, `Trouble_RootRot`, `JarDamp`, `MaleSeen`, `Seeded`
+3. The harvest: `HarvestEarly`, `HarvestPeak` or `HarvestLate` on the day it's cut, `BetterHarvest` or `WorseHarvest` on the day it gets its grade, and `PlantReady`
+4. The other troubles: `SpiderMites`, `PowderyMildew`, `HeatStress`, `PhLockout`, `FeedBurn`, `Hungry`, `FungusGnats`
+5. `Burned`, `Soggy`, `Thirsty`, `Stretching`
+6. Good or quiet news: `Recovered`, `CloneRooted`, `Cured`, `Drying`
+
+`DeliverySeesGrow` isn't a plant line. It goes with the day's close calls, like the heat lines of version two.
+
+**Saying no isn't the end.** `Denise_Offer`, and in version 5 `Denise_Job`, can be turned down. The question stays at the bottom of her text thread with its buttons, so the player can say yes on any later day.
+
+**Not built yet:** strains, clones and males are in the simulation, but most of these events are still only names. Whoever writes the version 4 components should send exactly these.
+
+`python3 Tools/story.py check` fails if a strain, a grade, a version 4 piece of gear, a skill or a grow problem is missing one of its lines. A new row in one of those tables lists what it still needs.
+
+## How the room plays
+
+Version 5 is "A room that feels lived in", done when a tester calls the room "my place" unprompted. So **no line in the game ever says it first**, and the check makes sure.
+
+**People leave things.** Most of what makes the room Ash's comes from somebody. A scene brings each thing and sends `Room.Gift.<thing>`, the room puts it out, and looking at it plays Ash's `Inspect_<thing>`:
+
+| Thing | Who and when | Only if |
+| --- | --- | --- |
+| `Folder` | Nadia, once she's loyal | `Customer.Nadia.Loyal` |
+| `IndexCard` | Wren, once she's loyal | `Customer.Referral.Loyal` |
+| `Tin` | Doreen, day 6 | She's friendly |
+| `NameTag` | Denise, for taking the job, day 7 | `Story.Denise.Met` |
+| `MitchCard` | Mitch, from day 8. It doesn't say which warehouse | |
+| `Tomato` | Denise, in the first gear order from day 8 | `Story.Denise.Met` |
+| `GhostDrawing` | Mom's box, day 9 | |
+| `TobesClock` | Tobes, from day 9. It can be refused | |
+| `VendingLabel` | Kai, from day 10 | He came for breakfast |
+| `Wrench` | Lenny, from day 12 | Ash helped him or sent him home |
+| `BusPhoto` | Lenny, from day 12 | Ash sold to him that night |
+
+The ones that come at the door are in the room as soon as the line plays. Three are only promised by text, so they turn up later: the tomato is in the box Emmett brings for that order, and the name tag and Mom's box are inside the door the next morning.
+
+A thing left in the room is never worth money and never does anything. That's the point of it.
+
+**The room becomes theirs.** When enough of it is the player's own, the room sends `Room.Feels.Home` once. How much is enough is a number for a data table, set when the room is built. From then on, an `Inspect_` situation with a `_Home` version uses that one: *It came with the apartment. So did the stain* turns into *My mattress. My stain.* Regulars say `RoomNoticed` the first time something new shows through the gap.
+
+**Mom calls.** `Mom_Text` on day 8 asks what the job is. The answer sets `Story.Mom.Job.Deliveries`, `.Service`, `.Plants` or `.NotSaid`. On day 13 the phone rings with a live call (`Mom_Call`, channel `Call`), and an hour after it she texts about whichever one it was. That evening, picked up or not, she has heard about the garden store if Ash works there (`Mom_GardenJob`). If Ash starts to come clean, she stops Ash and sets `Story.Mom.Knows`. In the moving-up ending each of the five has its own P.S. A player who tried to tell her gets two, and they agree with each other.
+
+**The radio** has two stations and one set of stories. A bulletin is `News_Open`, two or three stories, the weather (`News_Dry`, `News_Rain` or `News_Storm`) and `News_Close`, which comes to 20 to 30 seconds. Both stations need every story. The news can mention what the block has noticed (`News_TipLine`, after the flyer) and never what the player did.
+
+**The outage** sends `Power.Outage` and, when it's over, `Power.Restored`. Put it in the evening, while 4C's record is playing, because the best moment in it is the record stopping. Doreen's visit comes from `DT_HallVisits` (the cause `PowerOutage`), so she waits her turn if a customer is at the door. If a storm causes it, `News_Storm` that morning is the only warning.
+
+**The job.** `Denise_Job` offers shifts at Potter's Row, ten to four. `Job.Accepted` starts them. A shift is skipped with one `Shift` thought, then `Summary_Shift`, and Denise texts `ShiftDone`, `ShiftMissed` or `ShiftTired`. She only asks for a day when nobody in `DT_HallVisits` is due at the door between ten and four, so a shift never costs the player a box, a repair or breakfast with Kai.
+
+**What the summary says about the day.** One extra line at most, after the money and the plant. The first that happened wins: `SmokeAlarm`, `Outage`, `ShiftMissed`, `MomMissed`, `Gift`, `Shift`, `CookedMeal`.
+
+**The small lines.** `Meal`, `Hungry`, `SmokeAlarm`, the `Street_` and `Footsteps_` thoughts, and `StickyNote` for notes in Ash's handwriting. Show a street or footsteps thought only when that sound is really playing, and each one rarely: the sound should do the work.
+
+**Who you are.** The character card uses the Narrator's `WhoYouAre`, `WhoYouAreLater` and `PlayerNameRefused`, and the mirror uses `Inspect_MirrorChanged` after a change. No line describes the character, so none of them has to change with the look.
+
 ## Versions
 
 Every row has a **Version** from 1 to 6: the version of the [demo plan](../../docs/one-room-demo.md) that first needs it. Version one only needs the rows marked 1: the three regulars' texts and door lines, the haggle, the light bag, the rent reminder and the eviction screen. The game can skip any row above the version it's built as, so everything can be imported now.
@@ -155,7 +251,7 @@ To make the event names real Gameplay Tags, open **Project Settings → Gameplay
 
 Every line here was checked against the [content rules](../../docs/content-rules.md). The build script checks what a script can: every character is 18 or older, every token exists, every choice fits on a button and no line uses an emoji the game font may not draw. The rest is on whoever writes the line:
 
-- Players will be able to rename and redesign Ash (stage 3). Write `{PlayerName}` instead of Ash, and never give Ash a gender or describe Ash's looks. The build script catches the name.
+- Players make their own character: a card in version 5, the full creator in version 6. Write `{PlayerName}` instead of Ash, and never give Ash a gender or describe Ash's looks. The build script catches the name.
 - No real brands, places, agencies or people. The city is Corvale, the building is the Halcyon and the police are the Corvale County Sheriff's Office.
 - Nobody, Ash included, gains anything from using product. Customers use off screen. Plumber's rule 5 says it out loud.
 - The costs are shown, never preached: Lenny's sister, Mom's questions, the record in the caught ending.
