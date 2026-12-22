@@ -68,7 +68,7 @@ Months 9 to 15, with demo version 2.
 | [Shaky hands after a close call](../Plugins/FeloniousSim/README.md#how-nerve-works-in-short) | ✅ | ✅ | ✅ |  |  | Prepared, waiting for its stage |
 | [Neighbors who talk, and buyers you can't trust](mechanics/03-the-grapevine.md) | ✅ | ⬜ | ⬜ |  |  | Claude can prepare its numbers and its code |
 | [The case police build](../Plugins/FeloniousSim/README.md#how-the-case-file-works-in-short) | ✅ | ✅ | ✅ |  |  | Prepared, waiting for its stage |
-| [After the arrest](after-the-arrest.md) | ✅ | ✅ | ⬜ |  |  | Claude can prepare its code |
+| [After the arrest](after-the-arrest.md) | ✅ | ✅ | ⬜ | ✅ |  | Claude can prepare its code |
 | [Learning recipes from the room and from people](../Plugins/FeloniousSim/README.md#how-recipes-are-learned-in-short) | ✅ | ✅ | ✅ | ✅ |  | Prepared, waiting for its stage |
 
 ### The deputy test
@@ -257,7 +257,6 @@ Nothing is held up by these: the designs already follow the suggested answers. T
   - N3 No line on the page until Bookkeeping 4, only Lorna's face?
   - N4 Does Lorna ever find out?
   - N5 The visit as text first, and a scene only if there's time?
-  - N6 Late opening costs a wage for each extra hour, from Update 2 (#96)?
   - N7 New machines at $750 instead of $1,500?
 - [Where players gather, and how to run that place](marketing/community.md#decisions-for-you)
   - C1 A Discord at all?

@@ -363,16 +363,16 @@ Each one says what it saves, what it costs besides money and how it fails, by th
 
 ### Opening late
 
-[Issue #96](https://github.com/SubparSalad/FeloniousActivity/issues/96) found that opening around the clock is free, so the right answer is always 168 hours. My answer has three parts:
+[Issue #96](https://github.com/SubparSalad/FeloniousActivity/issues/96) found that opening around the clock was free, so the right answer was always 168 hours. Now it isn't:
 
 1. **In stage 3 the hours are fixed** at 7 to 9, seven days a week. Lorna goes home. There's nothing to exploit.
-2. **From Update 2, every hour past those 98 costs an attendant's wage,** $16.20 with the payroll tax. The weekly costs in the table cover the usual hours and no more.
+2. **From Update 2, every hour past those 98 costs an attendant's wage,** $16.20 with the payroll tax. That's `ExtraHourCostUSD` in `DT_FrontRules`, and the money code charges it. The weekly costs in the table cover the usual hours and no more.
 3. **A new card on the door counts from next Monday,** so changing it a minute before the books close does nothing.
 
-What a week leaves, with everything hidden that can be:
+What a week leaves, with everything hidden that can be. "If free" is what it left before the rule:
 
 <!-- fronts:late -->
-| Open until | Hours a week | More customers | Three quarters full, today | Three quarters full, proposed | Full, today | Full, proposed |
+| Open until | Hours a week | More customers | Three quarters full, if free | Three quarters full | Full, if free | Full |
 | --- | --- | --- | --- | --- | --- | --- |
 | 9 p.m. | 98 | 0.0% | $1,032 | $1,032 | $1,032 | $1,032 |
 | 10 p.m. | 105 | 1.4% | $1,079 | $999 | $1,156 | $1,077 |
@@ -459,15 +459,17 @@ The money model that exists does the books, the tax and what's believable. A `Fr
 - **Clients see** the room, the page and the card. The line stays on the server until Bookkeeping 4.
 - **New shared events:** `Front.Customer.Left`, `Front.Machine.Broke`, `Front.Machine.Fixed`, `Front.Find.Returned`, `Front.Page.Closed`, `Front.Letter.Sent`, `Front.Visit.Started`, `Front.Visit.Answered`. The skills already wait for `Front.Week.Clean` and `Front.Audit.Passed`.
 
-**Changes the money model needs,** none of them made here:
+**Changes the money model needs.** The third is made, and the others aren't yet:
 
 | # | Today | Proposed |
 | --- | --- | --- |
 | 1 | You buy a front outright | A down payment, then a share of each week to the seller. Her share can't count as the player's income, or it would help explain more street cash. |
 | 2 | Every machine you own counts | Only the ones that work, averaged over the week |
-| 3 | Longer hours are free (#96) | An attendant's wage for each hour past the usual ones, from next Monday |
+| 3 | Longer hours cost an attendant's wage for each hour past the usual ones, from next Monday (#96) | Done |
 | 4 | What doesn't add up reaches the police when the books close | It waits for the visit, and goes on at the size the visit leaves |
 | 5 | Trade nobody counts is one number for every laundromat | Each front keeps its own, so an upgrade can change it |
+| 6 | The Cover meter looks back 30 days, so it holds five Sundays of pay on some days and four on others (#96) | 28 days, always four weeks of pay |
+| 7 | The bank's report on a day over $10,000 goes out at once, and more cash the same day adds nothing to it (#96) | It goes out when the day ends, with the whole day's total |
 
 **And three numbers in other tables that don't fit yet:**
 
@@ -529,7 +531,6 @@ Each has a recommendation, and the tables already follow it.
 | N3 | No line on the page until Bookkeeping 4, only Lorna's face? | Yes |
 | N4 | Does Lorna ever find out? | One scene, late in stage 3. She asks once, and you decide. |
 | N5 | The visit as text first, and a scene only if there's time? | Yes |
-| N6 | Late opening costs a wage for each extra hour, from Update 2 (#96)? | Yes |
 | N7 | New machines at $750 instead of $1,500? | Yes, once the money across the whole game has been checked with it |
 
 ## Where the numbers come from

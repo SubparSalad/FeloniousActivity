@@ -73,6 +73,7 @@ namespace
 	constexpr std::uint32_t GrowHouse = 7;
 	constexpr std::uint32_t CornerBlock = 40;
 	constexpr std::uint8_t InPerson = 1; // the solo player did the hiring
+	constexpr FCents AnyPay = 1000000;   // up front: more than anybody asks to start
 
 	// Midnight at the start of a day, or an hour of it.
 	FMinute At(int Day, int Hour = 0)
@@ -124,7 +125,7 @@ namespace
 	int HireOne(FCrew& Crew, const FData& Data, const char* Row, std::uint8_t Players = InPerson, std::uint32_t Post = GrowHouse)
 	{
 		int Worker = 0;
-		const EResult Result = Hire(Crew, Data, Update2Load().HireRow(Row), Players, Post, Worker);
+		const EResult Result = Hire(Crew, Data, Update2Load().HireRow(Row), Players, Post, AnyPay, Worker);
 		EXPECT_TRUE(Result == EResult::Done, std::string("hiring ") + Row + " works");
 		return Worker;
 	}
@@ -270,7 +271,7 @@ SIM_TEST("broken crew data is refused in plain words: a minor, a promotion hired
 	EXPECT_TRUE(Problems(Minor) == 1, "nobody under 18 works for the player (content rule 5)");
 	FCrew Crew = NewCrew(Minor, 1, 0);
 	int Worker = 0;
-	EXPECT_TRUE(Hire(Crew, Minor, 0, InPerson, GrowHouse, Worker) == EResult::NoSuchHire && Worker == 0, "and the model won't hire them either");
+	EXPECT_TRUE(Hire(Crew, Minor, 0, InPerson, GrowHouse, AnyPay, Worker) == EResult::NoSuchHire && Worker == 0, "and the model won't hire them either");
 	FData Boss = Update2();
 	Boss.Hires[0].Role = ERole::Manager;
 	EXPECT_TRUE(Problems(Boss) == 1, "a manager is a promotion");
@@ -309,7 +310,7 @@ SIM_TEST("switched off, every crew call says so and changes nothing, even with t
 		bool bFlag = true;
 		FCents Paid = 1;
 		FCents Tax = 1;
-		EXPECT_TRUE(Hire(Crew, Data, 0, InPerson, GrowHouse, Worker) == EResult::Off && Worker == 0, "no hiring");
+		EXPECT_TRUE(Hire(Crew, Data, 0, InPerson, GrowHouse, AnyPay, Worker) == EResult::Off && Worker == 0, "no hiring");
 		EXPECT_TRUE(Fire(Crew, Data, 1, 0, Run.Events) == EResult::Off && Promote(Crew, Data, 1) == EResult::Off, "no firing, no promotions");
 		EXPECT_TRUE(SetWage(Crew, Data, 1, 100) == EResult::Off && SetSchedule(Crew, Data, 1, 9, 1) == EResult::Off
 			&& SetPost(Crew, Data, 1, 2) == EResult::Off && SetWork(Crew, Data, 1, 5.f) == EResult::Off
@@ -399,7 +400,7 @@ namespace
 					for (int Row = 0; Row < std::max(CrewData->HireCount, 1); ++Row)
 					{
 						int Worker = 0;
-						Run.Hired += Hire(Crew, *CrewData, Row, InPerson, GrowHouse, Worker) == EResult::Done ? 1 : 0;
+						Run.Hired += Hire(Crew, *CrewData, Row, InPerson, GrowHouse, AnyPay, Worker) == EResult::Done ? 1 : 0;
 					}
 				}
 				Crew.PolicePressure = 1.f;
@@ -499,10 +500,10 @@ SIM_TEST("hiring: people from the cast come once, strangers differ, the crew has
 	FCrew Crew = NewCrew(Data, 11, At(1, 9));
 	const int Kai = HireOne(Crew, Data, "Kai");
 	int Worker = 0;
-	EXPECT_TRUE(Hire(Crew, Data, Update2Load().HireRow("Kai"), InPerson, GrowHouse, Worker) == EResult::AlreadyHired, "there is only one Kai");
-	EXPECT_TRUE(Hire(Crew, Data, -1, InPerson, GrowHouse, Worker) == EResult::NoSuchHire && Hire(Crew, Data, MaxHires + 5, InPerson, GrowHouse, Worker)
+	EXPECT_TRUE(Hire(Crew, Data, Update2Load().HireRow("Kai"), InPerson, GrowHouse, AnyPay, Worker) == EResult::AlreadyHired, "there is only one Kai");
+	EXPECT_TRUE(Hire(Crew, Data, -1, InPerson, GrowHouse, AnyPay, Worker) == EResult::NoSuchHire && Hire(Crew, Data, MaxHires + 5, InPerson, GrowHouse, AnyPay, Worker)
 		== EResult::NoSuchHire, "a row that isn't there hires nobody");
-	EXPECT_TRUE(Hire(Crew, Data, Update2Load().HireRow("TrimHand"), 0, GrowHouse, Worker) == EResult::NobodyToHire,
+	EXPECT_TRUE(Hire(Crew, Data, Update2Load().HireRow("TrimHand"), 0, GrowHouse, AnyPay, Worker) == EResult::NobodyToHire,
 		"without a manager, somebody has to meet them");
 	const int First = HireOne(Crew, Data, "TrimHand");
 	const int Second = HireOne(Crew, Data, "TrimHand");
@@ -519,9 +520,29 @@ SIM_TEST("hiring: people from the cast come once, strangers differ, the crew has
 		HireOne(Crew, Data, "StreetHand", InPerson, CornerBlock);
 	}
 	EXPECT_TRUE(StateBureauInterested(Crew, Data), "a full crew interests the State Bureau");
-	EXPECT_TRUE(Hire(Crew, Data, Update2Load().HireRow("StreetHand"), InPerson, CornerBlock, Worker) == EResult::CrewFull, "and there is a limit");
+	EXPECT_TRUE(Hire(Crew, Data, Update2Load().HireRow("StreetHand"), InPerson, CornerBlock, AnyPay, Worker) == EResult::CrewFull, "and there is a limit");
 	EXPECT_NEAR(TurfPresence(Crew, Data, CornerBlock), Data.Rules.MaxCrew - 3, 0.001, "every runner on a block is a point of presence there");
 	EXPECT_TRUE(TurfPresence(Crew, Data, GrowHouse) == Data.Roles[static_cast<int>(ERole::Runner)].TurfPresence, "trimmers hold no block");
+}
+
+SIM_TEST("nobody starts work without a week's wage up front, so replacing a crew every week is never cheap (#95)")
+{
+	const FData& Data = Update2();
+	for (int Row = 0; Row < Data.HireCount; ++Row)
+	{
+		FCrew Crew = NewCrew(Data, 7, At(1, 7));
+		int Worker = 0;
+		const FCents Start = PayToStart(Data, Row);
+		if (Hire(Crew, Data, Row, InPerson, GrowHouse, AnyPay, Worker) == EResult::NoSuchHire)
+		{
+			continue; // from a later release
+		}
+		EXPECT_TRUE(Start == FindWorker(Crew, Worker)->Wage * Data.Rules.TiredAfterShifts, "it's a week at the wage they ask");
+		Crew = NewCrew(Data, 7, At(1, 7));
+		EXPECT_TRUE(Hire(Crew, Data, Row, InPerson, GrowHouse, Start - 1, Worker) == EResult::BadAmount && Worker == 0 && CrewSize(Crew) == 0,
+			"a cent less hires nobody");
+		EXPECT_TRUE(Hire(Crew, Data, Row, InPerson, GrowHouse, Start, Worker) == EResult::Done, "and then they can still be asked again");
+	}
 }
 
 SIM_TEST("a week's work: five shifts, wages due on payday, and the pay in dollars is the role's wage for that skill and person")
@@ -696,6 +717,69 @@ SIM_TEST("raises: someone worth more than they earn asks once, minds being ignor
 
 // ---------------------------------------------------------------------------
 // Loyalty
+
+SIM_TEST("pay cuts: they hurt at once, a deeper cut hurts more, and cutting a wage and putting it back never makes anyone like you (#95)")
+{
+	FData Data = Calm();
+	Data.Rules.LoyaltyDriftPerWeek = 0.f;
+	const float Whole = Data.Loyalty[static_cast<int>(ELoyalty::PayCut)].Change;
+	const float Raise = Data.Loyalty[static_cast<int>(ELoyalty::RaiseGiven)].Change;
+	const auto After = [&Data](double Share)
+	{
+		FCrew Crew = NewCrew(Data, 1, At(1, 7));
+		const int Kai = HireOne(Crew, Data, "Kai", InPerson, CornerBlock);
+		Edit(Crew, Kai).Loyalty = 90.f;
+		const FCents Wage = FindWorker(Crew, Kai)->Wage;
+		SetWage(Crew, Data, Kai, static_cast<FCents>(std::llround(static_cast<double>(Wage) * Share)));
+		return FindWorker(Crew, Kai)->Loyalty - 90.f;
+	};
+	EXPECT_NEAR(After(0.25), 0.75f * Whole, 0.05, "three quarters off costs three quarters of the row");
+	EXPECT_NEAR(After(0.5), 0.5f * Whole, 0.05, "half costs half");
+	EXPECT_NEAR(After(0.99), -Raise, 0.05, "even a small cut costs what a raise earns");
+	EXPECT_NEAR(After(1.0), 0.0, 0.001, "the same wage costs nothing");
+	EXPECT_NEAR(After(1.5), 0.0, 0.001, "and more is never a cut");
+
+	// The trick from #95: cut the wage before payday, let them ask, and give it straight back.
+	FCrew Crew = NewCrew(Data, 1, At(1, 7));
+	const int Kai = HireOne(Crew, Data, "Kai", InPerson, CornerBlock);
+	Edit(Crew, Kai).Loyalty = 90.f;
+	const FCents Fair = FindWorker(Crew, Kai)->Wage;
+	SetWage(Crew, Data, Kai, Fair * 8 / 10);
+	Edit(Crew, Kai).Asking = Fair;
+	SetWage(Crew, Data, Kai, Fair);
+	EXPECT_TRUE(FindWorker(Crew, Kai)->Loyalty <= 90.f, "a raise back to the old wage earns nothing in the end");
+}
+
+SIM_TEST("a crew on a dollar a shift comes apart within two months, and one paid what it asks doesn't (#95)")
+{
+	const FData& Data = Update2();
+	const auto StillThere = [&Data](bool bFair)
+	{
+		int Left = 0;
+		for (int Game = 0; Game < 50; ++Game)
+		{
+			FCrew Crew = NewCrew(Data, 9000 + static_cast<std::uint64_t>(Game), At(1, 7));
+			const int People[] = { HireOne(Crew, Data, "StreetHand", InPerson, CornerBlock), HireOne(Crew, Data, "TrimHand"), HireOne(Crew, Data, "GardenHand") };
+			for (const int Person : People)
+			{
+				if (!bFair)
+				{
+					SetWage(Crew, Data, Person, 100); // a dollar
+				}
+			}
+			FRun Run;
+			RunPaying(Crew, Data, At(57), Run);
+			for (const int Person : People)
+			{
+				const FWorker* Found = FindWorker(Crew, Person);
+				Left += Found != nullptr && (Found->Status == EStatus::Working || Found->Status == EStatus::Held) ? 1 : 0;
+			}
+		}
+		return Left / 150.0;
+	};
+	EXPECT_LT(StillThere(false), 0.1, "on a dollar a shift hardly anybody is left");
+	EXPECT_GT(StillThere(true), 0.9, "on their own wage nearly everybody is");
+}
 
 SIM_TEST("paid on time and treated well, a crew stays for a year; never paid, it is gone within a couple of months, angry and talking")
 {
@@ -1851,7 +1935,7 @@ SIM_TEST("nonsense in, nothing broken: time backwards, wild pressure, odd ids, b
 	for (int Person = 0; Person < 200; ++Person)
 	{
 		int Id = 0;
-		EXPECT_TRUE(Hire(Door, Data, Update2Load().HireRow("StreetHand"), InPerson, CornerBlock, Id) == EResult::Done && Id == Person + 1, "always room for one more");
+		EXPECT_TRUE(Hire(Door, Data, Update2Load().HireRow("StreetHand"), InPerson, CornerBlock, AnyPay, Id) == EResult::Done && Id == Person + 1, "always room for one more");
 		Fire(Door, Data, Id, 0, Run.Events);
 	}
 	EXPECT_TRUE(CrewSize(Door) == 0, "a revolving door");
@@ -1868,7 +1952,7 @@ SIM_TEST("five years of a full crew take well under a second, and nobody's numbe
 	{
 		while (CrewSize(Crew) < Data.Rules.MaxCrew)
 		{
-			Hire(Crew, Data, Update2Load().HireRow(Week % 2 == 0 ? "TrimHand" : "StreetHand"), InPerson, GrowHouse, Id);
+			Hire(Crew, Data, Update2Load().HireRow(Week % 2 == 0 ? "TrimHand" : "StreetHand"), InPerson, GrowHouse, AnyPay, Id);
 		}
 		RunPaying(Crew, Data, At(7 * Week + 1), Run);
 		for (const FWorker& Worker : Crew.Workers)

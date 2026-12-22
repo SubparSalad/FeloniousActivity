@@ -1,0 +1,18 @@
+Name,DisplayName,ContactName,Role,Age,Release,Voice
+Defender,Ms. Abara,Ms. Abara,"The public defender. Free, good at the job, and carrying this file under six others. What she hasn't got is time.",36,Stage2,"Quick, exact and kind. Says the hard part first. Signs texts ""- R.A."" and does her best thinking on the bus."
+HiredLawyer,Mr. Vail,Mr. Vail,"The lawyer the player can pay for. Better odds, more questions, a clean desk.",58,Stage2,"Unhurried, courteous, a little vain. Long sentences that land on their feet. Every joke is about the bill."
+Investigator,Hollis,Hollis,"The lawyers' investigator. Knocks on the neighbors' doors so the player doesn't have to, because the player isn't allowed to.",66,Stage2,"Mild and patient. Thirty years on the census. Reports what people said, and what they were cooking."
+Detective,Detective Pike,,"Wrote the file. Fair, patient, and still working. Not a villain: the player and Pike are reading the same pages from two sides of the table.",49,Stage2,"Soft, friendly, exact. Means the kindness and writes down the answer. Holds a coffee without drinking it."
+Judge,Judge Ostrander,,"Sets the bail by video, rules on the weak spots and reads the sentence.",61,Stage2,"Dry, brisk, humane. Does the arithmetic out loud. Half a second behind her own picture."
+Prosecutor,Grant Sewell,Grant Sewell,"The county prosecutor's office. Makes the offers, and isn't cruel about any of it.",44,Stage2,Overworked and plain. Talks like someone with eleven other folders. Honest about what he won't tell you.
+BookingClerk,Bev,,"The booking clerk at Corvale County Jail: the tray, the prints, the photo, the phone and the bag at the end.",55,Stage2,"Flat, funny, unshockable. Names every object out loud. Kinder than she sounds."
+CellQuiet,Walt,,The quiet one in the holding cell. In for parking tickets. Gives the best advice in the building if somebody sits down next to him.,63,Stage2,"Slow, short, worth waiting for. Never asks what anybody did."
+CellFriendly,Denny,,The friendly one in the holding cell. He's fishing for a story he can trade.,28,Stage2,"Cheerful, quick, always one question too many. Sounds like Mitch on purpose."
+NightDesk,The night desk,,Answers the public defender's phone all night.,33,Stage2,Calm and tired. Finds the good news in every number.
+Bondsman,Lorna,Night Heron,"Night Heron Bail Bonds. She never sleeps, and she calls every day.",59,Stage2,"Warm, raspy, all business. Calls everybody sweetheart. The friendliness is real and so is the paperwork."
+WrongNumber,Somebody else,,Whoever answers when the player misdials the one call.,71,Stage2,Gentle and pleased to be rung. Making soup.
+CheckInOfficer,Officer Pell,,"Check-ins and probation. Ninety cases, and usually the wrong folder.",52,Stage2,"Cheerful, distracted, encouraging. Very interested in a boat that doesn't exist."
+ClassLeader,Gene,,Runs the evening class and the first-offender program.,57,Stage2,Relentlessly positive. Exclamation marks. Claps.
+BunkNeighbor,Murray,,"Lends soup in county jail, two for one.",50,Stage2,"Pleasant and patient, like a shopkeeper. Never threatens. He just keeps standing there."
+BlockFace,The one from 2C,,Somebody from the Halcyon who turns up in county with news from home. It may be true.,41,Stage2,"Fast, friendly, a bit too well informed."
+FinesOffice,County fines office,,Calls when a part of a fine is late.,38,Stage2,Polite and reading from a card.

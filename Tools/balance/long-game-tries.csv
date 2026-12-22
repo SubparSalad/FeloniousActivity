@@ -23,7 +23,7 @@ EarlierCrew,Lever,Crew after 80 customers,table:Progression/DT_Unlocks|Runner_Hi
 FasterWord,Lever,Word travels twice as fast,table:Rivals/DT_TurfRules|Update2|ShopAroundPercentPerDay=12,Twice as many people try somebody new each day.
 CheapHouse,Lever,The house for $1000,table:Progression/DT_Unlocks|Home_House|CostUSD=1000,Half the price of the move from the apartment.
 StrongerRecords,Lever,Power bills and smell say more,table:Law/DT_CaseFeeds|PowerBillSpike|StrengthPerUnit=4;table:Law/DT_CaseEvidence|UtilityRecords|MaxStrength=30;table:Law/DT_CaseFeeds|SmellLeak|StrengthPerUnit=1;table:Law/DT_CaseEvidence|SmellComplaint|MaxStrength=30,A big grow could reach a search warrant without anybody selling to the officer.
-DollarWage,What-if,Crew on $1 a shift,player:WagePercent=1,What issue 95 allows today.
+DollarWage,What-if,Crew on $1 a shift,player:WagePercent=1,The loophole issue 95 found. It should always be worse than paying fairly.
 HigherPrice,What-if,Prices 40% up,player:PriceTimes=1.4,Asks $14 a gram for Good bud instead of $10.
 SmallOffMap,What-if,Off-map ceiling $5000,OffMapCeiling=5000,The truck stop's appetite is a guess. This is a small one.
 BigOffMap,What-if,Off-map ceiling $80000,OffMapCeiling=80000,And this is a big one.

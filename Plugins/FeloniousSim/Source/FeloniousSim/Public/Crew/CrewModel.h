@@ -82,6 +82,7 @@ namespace CrewSim
 		PaidUp,
 		Underpaid,
 		RaiseGiven,
+		PayCut,
 		Promoted,
 		Overworked,
 		HelpedOut,
@@ -97,7 +98,7 @@ namespace CrewSim
 	};
 	inline constexpr int LoyaltyCount = static_cast<int>(ELoyalty::Count);
 	inline constexpr const char* LoyaltyNames[LoyaltyCount] = {
-		"PaidOnTime", "MissedPayday", "StillOwed", "PaidUp", "Underpaid", "RaiseGiven", "Promoted", "Overworked",
+		"PaidOnTime", "MissedPayday", "StillOwed", "PaidUp", "Underpaid", "RaiseGiven", "PayCut", "Promoted", "Overworked",
 		"HelpedOut", "CaughtStealing", "WronglyAccused", "RaidAtWork", "BailedOut", "LawyerPaid", "LeftInside",
 		"BossCaught", "Fired",
 	};
@@ -390,7 +391,10 @@ namespace CrewSim
 	// Hires from a row of DT_CrewHires. Players is a bit per player who did the
 	// hiring in person; 0 means a manager did it, so the new hire has met no player.
 	// They start on the role's usual shift, Monday to Friday, at the wage they ask.
-	EResult Hire(FCrew& Crew, const FData& Data, int HireRow, std::uint8_t Players, std::uint32_t Post, int& OutWorker);
+	// Nobody starts without a week's wage in hand, on top of their pay: UpFront must
+	// be at least PayToStart, and the game pays it, as it does severance.
+	EResult Hire(FCrew& Crew, const FData& Data, int HireRow, std::uint8_t Players, std::uint32_t Post, FCents UpFront, int& OutWorker);
+	FCents PayToStart(const FData& Data, int HireRow); // TiredAfterShifts shifts at the wage they ask
 
 	// Lets someone go. A severance of a full week's pay (TiredAfterShifts shifts,
 	// whatever their schedule), with nothing still owed, keeps anyone from leaving angry.
@@ -400,6 +404,7 @@ namespace CrewSim
 	// managing uses the same skill as their old role, else they start over.
 	EResult Promote(FCrew& Crew, const FData& Data, int Worker);
 
+	// A lower wage than now costs loyalty at once (PayCut in DT_CrewLoyalty).
 	EResult SetWage(FCrew& Crew, const FData& Data, int Worker, FCents PerShift);
 	EResult SetSchedule(FCrew& Crew, const FData& Data, int Worker, int ShiftStartHour, std::uint8_t WorkDays);
 	EResult SetPost(FCrew& Crew, const FData& Data, int Worker, std::uint32_t Post);

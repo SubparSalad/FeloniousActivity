@@ -82,6 +82,7 @@ The story tables in [Data/Story](../../Data/Story/README.md) give every line a *
 | `Goal` | The phone's goals page (V3.1) | 3 |
 | `Inspect` | A caption with no speaker's name, in Ash's own words, the first time you pick something up or work it ([item lines](screen-text.md#item-lines)). Looking closely at things in the room comes in version 5 | 1 |
 | `Thought` | A caption in italics, Ash's own words | 2 |
+| `Talk` | A caption with the speaker's name, face to face anywhere but your own door: the station, the cell, the lawyer's table, the court. Choices as at the door | Stage 2 |
 
 Words in braces such as `{Rent}` and `{ProductName}` are filled in by one shared helper before any widget sees the line ([Tokens.csv](../../Data/Story/Tokens.csv) lists where each comes from). The filling in happens on each player's own PC, with Unreal's **Format Text**, so the game can speak another language later: the server sends which line and which values, never a finished sentence ([keeping the text translatable](../translation.md)).
 

@@ -1184,13 +1184,15 @@ namespace LongGame
 			{
 				return; // somebody just walked out over pay, and people heard
 			}
-			if (CrewSim::Hire(Crew, World.Crew.Data, World.Crew.HireRow(Name), 1, Post, Worker) != CrewSim::EResult::Done)
+			const int Row = World.Crew.HireRow(Name);
+			const FCents UpFront = CrewSim::PayToStart(World.Crew.Data, Row);
+			if (Economy.Cash < UpFront || CrewSim::Hire(Crew, World.Crew.Data, Row, 1, Post, UpFront, Worker) != CrewSim::EResult::Done)
 			{
 				return;
 			}
+			Spend(OutWages, UpFront);
 			const CrewSim::FWorker* Hired = CrewSim::FindWorker(Crew, Worker);
 			const FCents Wage = std::max<FCents>(Dollar, static_cast<FCents>(static_cast<double>(CrewSim::AskedWage(World.Crew.Data, *Hired)) * Style.Get("WagePercent") / 100.0));
-			Spend(OutWages, static_cast<FCents>(static_cast<double>(CrewSim::AskedWage(World.Crew.Data, *Hired)) * World.Get("HireUpFrontShifts")));
 			CrewSim::SetWage(Crew, World.Crew.Data, Worker, Wage);
 			LastHireDay = Day;
 			Result.FirstHireDay = Result.FirstHireDay < 0 ? Day : Result.FirstHireDay;

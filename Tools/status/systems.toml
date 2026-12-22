@@ -359,8 +359,9 @@ tests = ["CaseModelTests.cpp"]
 name = "After the arrest"
 about = "Booking, one phone call from memory, a night in the cell, and a week on bail taking the case apart."
 stage = "2"
-design = ["docs/after-the-arrest.md"]
+design = ["docs/after-the-arrest.md", "docs/story/caught-story.md"]
 numbers = ["Data/Custody", "Tools/caught.py"]
+content = ["docs/story/caught-script.md"]
 coming = ["code"]
 
 [[system]]

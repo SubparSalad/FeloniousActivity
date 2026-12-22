@@ -179,7 +179,7 @@ CREW_ROLES = [
     "Enforcer", "Manager",
 ]
 CREW_LOYALTY = [
-    "PaidOnTime", "MissedPayday", "StillOwed", "PaidUp", "Underpaid", "RaiseGiven", "Promoted", "Overworked",
+    "PaidOnTime", "MissedPayday", "StillOwed", "PaidUp", "Underpaid", "RaiseGiven", "PayCut", "Promoted", "Overworked",
     "HelpedOut", "CaughtStealing", "WronglyAccused", "RaidAtWork", "BailedOut", "LawyerPaid", "LeftInside",
     "BossCaught", "Fired",
 ]
@@ -2524,6 +2524,53 @@ TABLES.update({
     "Story/Tokens.csv": {
         "Meaning": ("text",),
         "FilledFrom": ("text",),
+    },
+})
+
+# The story after an arrest (docs/story/caught-story.md). DT_StoryScenes and DT_Barks only know the demo's versions, so stage 2's is in
+# three tables of its own. Tools/caught_story.py has the rules only it has.
+CAUGHT_CAST, CAUGHT_SCENES, CAUGHT_LINES = (f"Story/DT_Caught{part}.csv" for part in ("Cast", "Scenes", "Lines"))
+CAUGHT_CHANNELS = [*STORY_CHANNELS, "Talk"]      # face to face, away from the player's own door
+CAUGHT_SPEAKER = row_of("DT_Characters", "DT_CaughtCast", none=False, any_time=True)
+CAUGHT_LINE = ("maybe", row_of("DT_CaughtScenes", none=False, any_time=True))
+CAUGHT_BUILD = ("enum", ["Smallest", "Full"])   # section 10 of docs/after-the-arrest.md
+TABLES.update({
+    CAUGHT_CAST: {
+        "DisplayName": ("text",),
+        "ContactName": MAY_BE_BLANK,
+        "Role": ("text",),
+        "Age": ("int", 18, 120),     # content rule 5: adults only
+        "Release": RELEASE,
+        "Voice": ("text",),
+    },
+    CAUGHT_SCENES: {
+        "Scene": ("name",),
+        "Channel": ("enum", CAUGHT_CHANNELS),
+        "Speaker": CAUGHT_SPEAKER,
+        "Line": ("text",),
+        "Next": CAUGHT_LINE,
+        "Choice1": MAY_BE_BLANK,
+        "Choice1Next": CAUGHT_LINE,
+        "Choice2": MAY_BE_BLANK,
+        "Choice2Next": CAUGHT_LINE,
+        "Choice3": MAY_BE_BLANK,
+        "Choice3Next": CAUGHT_LINE,
+        "Event": STORY_EVENT,
+        "StartsOn": STORY_EVENT,
+        "OnlyIf": STORY_EVENT,
+        "Release": RELEASE,
+        "Build": CAUGHT_BUILD,
+        "bOnce": ("bool",),
+        "Note": MAY_BE_BLANK,
+    },
+    CAUGHT_LINES: {
+        "Speaker": CAUGHT_SPEAKER,
+        "Situation": ("name",),
+        "Channel": ("enum", CAUGHT_CHANNELS),
+        "Line": ("text",),
+        "Release": RELEASE,
+        "Build": CAUGHT_BUILD,
+        "Note": MAY_BE_BLANK,
     },
 })
 
