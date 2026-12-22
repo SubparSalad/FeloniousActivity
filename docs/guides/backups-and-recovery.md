@@ -27,7 +27,7 @@ How to keep copies of the project and of your game's save, and how to get everyt
 
 ## Get ready once
 
-**You need** an external drive or a USB stick with some free space. Today a backup takes well under 1 GB. It grows with the project. If you don't have one, you don't have to buy anything: make the backup in your home folder and upload that one file to your own Google Drive or Dropbox, not shared with anyone.
+**You need** an external drive or a USB stick with some free space. Today a backup takes well under 1 GB. It grows with the project. If you don't have one, you don't have to buy anything: make the `Felonious-backups` folder in your home folder instead, follow the same steps there, and upload the finished file to your own Google Drive or Dropbox, not shared with anyone.
 
 1. Plug the drive in. Open **Dolphin**: press the **Meta** key (the Windows key), type `Dolphin`, press **Enter**.
 2. Click the drive in the list on the left.
@@ -76,7 +76,7 @@ About ten minutes, mostly waiting. Pick a fixed day, such as Sunday evening.
    | *Unexpected EOF*, *Read error* or *No space left* | The file is incomplete, usually because the drive is full. Delete it, make room, and do step 5 again |
    | *File too large* while making it | The drive uses an old format that stops at 4 GB a file. Ask Claude how to change that. It means erasing the drive |
 
-7. **Take the drive out safely.** Close the terminal with **F4**, right-click the drive on the left in Dolphin, choose **Safely Remove**, and wait until it says you can. Then unplug it and keep it somewhere else than in the PC. A drive that's always plugged in breaks along with everything else.
+7. **Take the drive out safely.** In that terminal type `exit` and press **Enter**, then click **Home** on the left, so nothing is using the drive any more. Right-click the drive on the left, choose **Safely Remove**, and wait until it says you can. Then unplug it and keep it somewhere else than in the PC. A drive that's always plugged in breaks along with everything else.
 
 **Which to keep:** the newest four, plus one from each month. Delete the rest in Dolphin when space runs low.
 
@@ -92,7 +92,7 @@ Your run (the plant, the money, the customers) is in a folder called `Felonious`
 | A test build | Inside the build: `~/Dev/Builds/test-…/Linux/FeloniousActivity/Saved/SaveGames/Felonious`. Delete the build and the run goes with it |
 | A build for somebody else | `~/.config/Epic/FeloniousActivity/Saved/SaveGames/Felonious`. Press **Ctrl+H** in Dolphin to see `.config` |
 
-The weekly backup includes the first one. For the other two, copy them as below.
+The weekly backup includes the first one. For the other two, copy them as below, with the folder from this table in place of the first one in the command.
 
 **The game already protects itself** from crashes and power cuts: it writes every change as it happens and keeps a spare ([how it works](../../Plugins/FeloniousSim/Saving.md)). A copy is for what it can't undo: a run you ruined, a test that needs the same starting point every time, or a deleted folder.
 
