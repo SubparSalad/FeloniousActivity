@@ -3,6 +3,7 @@ Trim_Hand,1,Trim by hand,Product,Table,TrimKit,PostHarvest,None,0,None,0,Buds,0,
 Bag_Zip,1,Bag it,Product,Table,Scale_Pocket,PostHarvest,Buds,0,Baggie,1,Bag,1,None,0,10,0,3,"Weigh to the order and seal (#68). Input1Amount is 0 because the Weigh step measures out as many grams as the order asks."
 Build_FloorStash,2,Floorboard stash,Build,None,PryBar,Engineering,SmallBox,1,None,0,Stash_Floorboard,1,None,0,90,0.2,15,"The hiding spot under the loose board (#116, C8). Built where it goes, so no station. Finish sets its concealment."
 Bag_Mylar,4,Bag it smell-proof,Product,Table,Scale_Pocket,PostHarvest,Buds,0,MylarBag,1,Bag,1,None,0,12,0,3,"Plumber shows you how (#266). Bag_Zip with a smell-proof bag (G33)."
+Clean_TrimKit,4,Clean the scissors,Repair,Table,None,Engineering,TrimKit,1,None,0,TrimKit,1,None,0,10,0.6,0,"Wipe the resin off (C9). The same pair comes back, and nothing is used up: finish sets how clean it is (DT_GearWear). Xp is 0 because the practice comes from the Gear.Repaired event."
 Cook_Noodles,5,Noodles on the hot plate,Kitchen,HotPlate,None,None,Groceries,1,None,0,Meal,1,None,0,15,0,0,"A cheap meal (#168). Burn it and the smoke alarm goes off."
 Repair_Timer,5,Fix the timer,Repair,Table,None,Engineering,Timer_Outlet,1,SparePart,2,Timer_Outlet,1,None,0,20,0.4,0,"The same timer comes back, not a new one: finish sets its condition (DT_GearWear). Xp is 0 because the practice comes from the Gear.Repaired event."
 Repair_ClipFan,5,Fix the clip fan,Repair,Table,None,Engineering,Fan_Clip,1,SparePart,3,Fan_Clip,1,None,0,30,0.4,0,"As Repair_Timer."
