@@ -36,9 +36,9 @@ Building for the first time, or the build stops with words you don't know? [Your
 | The row type isn't in the import dropdown | The plugin isn't on or isn't built, or the struct for that table hasn't been written yet. Close the editor and ask Claude to build |
 | A list of problems after **Apply** about a column the row type doesn't have | Only a warning: the table still imports. Tell Claude the column's name so the struct gets it |
 | A column is *missing* | A real problem: check you picked the right CSV and the right row type |
-| Numbers look wrong in the game | Run `python3 Tools/check-data.py`. It explains every mistake in a CSV. Fix the CSV in `Data/`, never the table in Unreal, then right-click the table → **Reimport** |
+| Numbers look wrong in the game | Run `python3 Tools/check-data.py`. It names the cell of every mistake in a CSV and what to put instead ([how to read it](../changing-numbers.md#4-if-it-finds-a-mistake)). Fix the CSV in `Data/`, never the table in Unreal, then right-click the table → **Reimport** |
 | A change to the CSV does nothing | It wasn't reimported, or the component points at another row (`VersionOne` or `FullDemo`). Open the table in Unreal and check the number |
-| `python3 Tools/story.py check` fails | A story line is missing a field or uses a tag that doesn't exist. It names the row. After fixing, `python3 Tools/story.py build`, then reimport `DT_Barks` |
+| `python3 Tools/story.py check` fails | A story line is missing a field or uses a tag that doesn't exist. It names the line, row and column. After fixing, `python3 Tools/story.py build`, then reimport `DT_Barks` |
 | Red text: a table or row couldn't be found | A component's table or row is empty in its Details. The text names the component |
 
 ## Two players

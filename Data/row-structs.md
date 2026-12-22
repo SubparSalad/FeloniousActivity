@@ -12,7 +12,7 @@ How to add them:
 
 Rules that keep the CSVs and the structs in step:
 
-- A property name must match its column header exactly, including case. [`Tools/check-structs.py`](../Tools/check-structs.py) compares every struct, here and in the plugin, with its table on every push: names, types and values.
+- A property name must match its column header exactly, including case. [`Tools/check-structs.py`](../Tools/check-structs.py) compares every struct, here and in the plugin, with the table's entry in `TABLES` in [`Tools/check-data.py`](../Tools/check-data.py) on every push: names, types, words and limits. Every cell is checked against that same entry.
 - A struct or enum can't share its name with one of Unreal's own. No script here can see that, so search for a new name in [Epic's API docs](https://dev.epicgames.com/documentation/en-us/unreal-engine/API) first. `ESoundGroup` was [already taken](https://dev.epicgames.com/documentation/unreal-engine/API/Runtime/Engine/ESoundGroup).
 - Adding a column means changing three places in the same commit: the CSV, its struct (in the plugin for tables a simulation reads, otherwise here and in `Source/`), and the table's entry in `TABLES` in [`Tools/check-data.py`](../Tools/check-data.py).
 - References to rows in other tables are `FName`s holding a row name, and `None` means "no row".
