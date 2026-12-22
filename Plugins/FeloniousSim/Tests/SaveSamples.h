@@ -300,6 +300,7 @@ namespace SimTest
 			Player.Skills.Day = 12;
 			Player.Skills.DoneToday[0] = 4;
 			Player.Recipes = { { "Build_FloorStash", "FloorStash_Board", 2 * 24 * 60 + 90 }, { "Bag_Mylar", "Mylar_Plumber", Now - 1440 } };
+			Player.Nerve = { 15.5f, 40.25f, Now - 30 };
 			return Player;
 		}
 
