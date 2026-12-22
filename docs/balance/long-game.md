@@ -50,7 +50,7 @@ Real pace: an in-game day is 48 real minutes, so hours are real hours of play. A
 
 The Steady player sells $660 in week 4 and $730 in week 10. After the car and the house it climbs to about $9,000 a week. Three things hold the start down: the Plumber's ounce costs $170 of the $280 it sells for, only a few new customers turn up each week, and nothing can be delivered without a car.
 
-**Lever:** `ContactOuncePriceUSD` in `DT_GameRules` (FullDemo) from $170 to $120 moves the car from day 93 to day 69 and the first $1,000 from day 36 to day 28. It was the strongest single change. All three nudges together (ounce $120, `Car_Private` in `DT_Unlocks` $800, `ShopAroundPercentPerDay` in `DT_TurfRules` doubled to 12) give the first $1,000 on day 24, inside the plan, and the car on day 58.
+**Lever:** `ContactOuncePriceUSD` in `DT_GameRules` (FullDemo) from $170 to $120 moves the car from day 93 to day 69 and the first $1,000 from day 37 to day 28. It was the strongest single change. All three nudges together (ounce $120, `Car_Private` in `DT_Unlocks` $800, `ShopAroundPercentPerDay` in `DT_TurfRules` doubled to 12) give the first $1,000 on day 24, inside the plan, and the car on day 58.
 
 The money kept at the end barely moves, so this makes the start quicker without making anybody rich.
 
