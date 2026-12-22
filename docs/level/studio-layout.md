@@ -381,7 +381,7 @@ Version 2's thirty-second hide (#273) and the stage 2 search need places in the 
 | Under the mattress | -230, 150, 0 | 10 L | Through the chain, no. With the door wide open the mattress is in view, but not what's under it | 2 |
 | The closet shelf | 265, 225, 80 | 20 L | Only while the closet door is open | 2 |
 | The cereal box on the counter | 282, -160, 90 | 1 L | The counter is partly in view through the chain; the box doesn't stand out | 2 |
-| The loose floorboard (#116) | -230, 25, 0 | 2 L | No | 2 |
+| The loose floorboard (#116) | -230, 25, 0 | 4 L | No | 2 |
 | The corner behind the open door | -300 to -250, -250 to -150 | Not a container | No: an open door hides it | 2 |
 
 The closet itself is the one spot that can't be emptied in thirty seconds: the plant stays, and a shut closet only hides it from a look through the door, never from a search.

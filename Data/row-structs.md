@@ -39,7 +39,7 @@ The other columns are imported and wait for the version that uses them.
 
 ## Crafting/CraftingRows.h
 
-Recipes, their hands-on steps, the things they use and make, and the crafting rules. The design is in the [crafting system design](https://claude.ai/artifact/9wghPWbD3Lj5Phyxz3LZoy). The tested rules that read these rows are in `Plugins/FeloniousSim` (`Crafting/CraftModel.h`); these structs move into that plugin when the crafting component is built (build weeks 10 to 12).
+Recipes, their hands-on steps, the things they use and make, the crafting rules, and the room things take up in a hiding spot you built. The design is in the [crafting system design](https://claude.ai/artifact/9wghPWbD3Lj5Phyxz3LZoy). The tested rules that read these rows are in `Plugins/FeloniousSim` (`Crafting/CraftModel.h`); these structs move into that plugin when the crafting component is built (build weeks 10 to 12).
 
 Stations and tools are rows of `DT_Equipment`, and hazards are rows of `DT_HeatEvents`, so crafting has no tables of its own for them.
 
@@ -329,6 +329,29 @@ struct FELONIOUSACTIVITY_API FCraftRulesRow : public FTableRowBase
 	/** From this level, readouts mark the perfect band too. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Skill")
 	float RevealPerfectLevel = 6.f;
+};
+
+/** One row of DT_StashRules: how much room things take up in a hiding spot you built. The spot itself is its row in DT_Equipment. The tested rules that read both are in Storage/StashModel.h. */
+USTRUCT(BlueprintType)
+struct FELONIOUSACTIVITY_API FStashRulesRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	/** Demo version that adds it, with the first hiding spot. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
+	int32 Version = 1;
+
+	/** Liters that 100 g of bagged product takes up. The same as in DT_RoadRules, so a bag is as big under the floor as in a car. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Room")
+	float LitersPer100Grams = 1.f;
+
+	/** Liters that $1,000 of loose cash takes up. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Room")
+	float LitersPer1000USD = 0.06f;
+
+	/** Designer notes. Not shown to players. */
+	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
+	FString Notes;
 };
 ```
 

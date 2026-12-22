@@ -60,6 +60,7 @@ MODELS = {
     "CraftModelColumns.h": {"RecipeNumberColumns": "DT_Recipes", "StepNumberColumns": "DT_RecipeSteps",
                             "RulesNumberColumns": "DT_CraftRules", "SkillCurveColumns": "DT_SkillRules"},
     "SkillModelColumns.h": {"RulesNumberColumns": "DT_SkillRules"},
+    "StashModelColumns.h": {"RulesNumberColumns": "DT_StashRules", "SpotNumberColumns": "DT_Equipment"},
 }
 NUMBER_LIST = re.compile(r"TNumberColumn<\w+>\s+(\w+)\[\]\s*=\s*\{(.*?)\n\s*\};", re.S)
 NUMBER_LIMITS = re.compile(r'\{\s*"(\w+)",\s*&\w+::\w+,\s*(-?[\d.]+)f?,\s*(-?[\d.]+)f?\s*\}')

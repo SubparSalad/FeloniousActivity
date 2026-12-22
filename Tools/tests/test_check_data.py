@@ -403,6 +403,25 @@ class WhatTheGameNeeds(Workshop):
                 self.assert_says(f"Row {row}, column ", says.replace("her routine", "the routine"))
                 path.write_text(was, encoding="utf-8")
 
+    def test_a_hiding_spot(self):
+        gear, rules = "Growing/DT_Equipment.csv", "Crafting/DT_StashRules.csv"
+        for table, row, column, value, says in (
+                (gear, "Stash_Floorboard", "SizeLiters", "0", "holds nothing"),
+                (gear, "Stash_Floorboard", "EffectAmount", "0", "hides nothing"),
+                (gear, "Stash_Floorboard", "EffectAmount", "100", "below 100"),
+                (rules, "Demo", "Version", "3", "Stash_Floorboard arrives in version 2. Put 2"),
+                (rules, "Demo", "LitersPer100Grams", "2", "DT_RoadRules (Stage3 and Update1) says 1. Put 1")):
+            with self.subTest(column=column, value=value):
+                path = self.root / "Data" / table
+                was = path.read_text(encoding="utf-8")
+                self.set_cell(table, row, column, value)
+                self.assert_says(f"Row {row}, column {column}: ", says, count=1)
+                path.write_text(was, encoding="utf-8")
+
+    def test_a_hiding_spot_without_its_rules(self):
+        self.replace("Crafting/DT_StashRules.csv", "\nDemo,", "\nDemos,")
+        self.assert_says("Data/Crafting/DT_StashRules.csv", "needs a row named Demo", count=1)
+
     def test_a_row_version_one_cant_do_without(self):
         # Nothing else in the tables points at it, and after a commit git doesn't miss it either.
         self.replace("Economy/DT_Bills.csv", "Rent,1,", "Rents,1,")
