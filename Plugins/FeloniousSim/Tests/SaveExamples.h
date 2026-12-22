@@ -91,6 +91,10 @@ namespace SimTest
 		const FRivalNames& Streets = SimTest::SaveTables().RivalNames;
 		Each("rivals", Section::Rivals, Rivals(), [&Streets](const RivalSim::FRivals& In) { return WriteRivals(In, Streets); },
 			[&Streets](const FSection& Saved, RivalSim::FRivals& Out, std::string& Problem) { return ReadRivals(Saved, Streets, Out, Problem); });
+
+		const std::vector<std::string>& Places = SimTest::SaveTables().Property.PlaceNames;
+		Each("places", Section::Property, Property(), [&Places](const PropertySim::FProperty& In) { return WriteProperty(In, Places); },
+			[&Places](const FSection& Saved, PropertySim::FProperty& Out, std::string& Problem) { return ReadProperty(Saved, Places, Out, Problem); });
 	}
 
 	// The same, and selling's four sections as the one model they are:

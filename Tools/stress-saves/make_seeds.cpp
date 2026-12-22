@@ -156,6 +156,7 @@ int main(int, char** Args)
 		const auto Crew = [](const CrewSim::FCrew& In) { return WriteCrew(In, SimTest::PlayCrew::Names()); };
 		const auto Road = [](const RoadSim::FRoad& In) { return WriteRoad(In, SimTest::PlayRoad::Names()); };
 		const auto Rivals = [](const RivalSim::FRivals& In) { return WriteRivals(In, SimTest::PlayRivals::Names()); };
+		const auto Property = [](const PropertySim::FProperty& In) { return WriteProperty(In, SimTest::PlayProperty::Names()); };
 		Along(Section::Plant, "Pot1", SimTest::PlayPot::NewPot("ShortNotice"), 1800, &SimTest::PlayPot::Step, &WritePlant);
 		Along(Section::Gear, DemoHomeSaveKey, FHomeGearSave(), 240, &SimTest::PlayGear::Step, &WriteHomeGear);
 		Along(Section::Stash, FloorStashSaveKey, FStashSave(), 240, &SimTest::PlayStash::Step, &WriteStash);
@@ -168,6 +169,7 @@ int main(int, char** Args)
 		const auto Arrest = [](const SimTest::PlayCustody::FArrest& In) { return WriteCustody(In.Custody, SimTest::PlayCustody::Names()); };
 		Along(Section::Custody, SoloPlayerSaveKey, SimTest::PlayCustody::Start(), 1200, &SimTest::PlayCustody::Step, Arrest);
 		Along(Section::Rivals, "", RivalSim::NewRivals(SimTest::PlayRivals::Tables(), 23, 420), 1200, &SimTest::PlayRivals::Step, Rivals);
+		Along(Section::Property, "", SimTest::PlayProperty::Start(), 1200, &SimTest::PlayProperty::Step, Property);
 		namespace Sample = SimTest::SaveSample;
 		One(Section::Plant, "Pot1", WritePlant(Sample::Pot()));
 		One(Section::GrowRoom, DemoGrowRoomSaveKey, WriteGrowRoom(Sample::Closet()));
@@ -182,6 +184,7 @@ int main(int, char** Args)
 		One(Section::Custody, SoloPlayerSaveKey, WriteCustody(Sample::Custody(), SimTest::PlayCustody::Names()));
 		One(Section::Road, "", Road(Sample::Road()));
 		One(Section::Rivals, "", Rivals(Sample::Rivals()));
+		One(Section::Property, "", Property(Sample::Property()));
 	}
 	std::printf("%d seeds\n", Count);
 	return 0;

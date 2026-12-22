@@ -48,6 +48,8 @@
 #include "Progression/Carryover.h"
 #include "Progression/SkillHooks.h"
 #include "Progression/SkillModel.h"
+#include "Property/PropertyModel.h"
+#include "Property/PropertyMoney.h"
 #include "Rivals/RivalModel.h"
 #include "Rivals/RivalStreet.h"
 #include "Road/RoadCase.h"
@@ -65,6 +67,7 @@
 #include "Saving/PreRollSaveSections.h"
 #include "Saving/ProductSaveSections.h"
 #include "Saving/RegularsSave.h"
+#include "Saving/PropertySaveSections.h"
 #include "Saving/RivalSaveSections.h"
 #include "Saving/RoadSaveSections.h"
 #include "Saving/SaveSections.h"
@@ -203,6 +206,11 @@ SAVE_FIELDS(RivalSim::FBlock, Row, Yours, Theirs, SoldToday, Sold, Level)
 SAVE_FIELDS(RivalSim::FTie, Customer, Strikes, LastStrike, bWarned, bAsked, bAway, DaysAway)
 SAVE_FIELDS(RivalSim::FPending, Move, Block, Customer, At, bPutOff)
 SAVE_FIELDS(RivalSim::FDeal, bOn, DaysKept, DaysLeft, DaysOver, bRenew)
+
+// Places around town: section 65
+SAVE_FIELDS(PropertySim::FProperty, Minute, Places, Home, InsideUntilDay, PayThisWeek, ProvenPay)
+SAVE_FIELDS(PropertySim::FPlace, Row, Hold, SinceDay, Deposit, bHoles, Rooms, Searches, NextBillDay, Owed, LateSinceDay, bFeeAdded, OutDay, LoanLeft,
+	LoanPerWeek, bStreetMoney, NotBeforeDay)
 
 // ---------------------------------------------------------------------------
 // Not saved
@@ -347,9 +355,9 @@ NOT_SAVED(CustodySim::FSentence, WorkedOut, Steps, StepCount, AddsUpTo, Rung, Ro
 NOT_SAVED(CustodySim::FSentenceAsk, WorkedOut, WorstCharge, Charges, Convictions, ViewPoints, DealRungs, bArrestedOnBail, bLostInCourt)
 NOT_SAVED(CustodySim::FDealOffer, WorkedOut, Why, RungsDown, Sentence)
 NOT_SAVED(CustodySim::FKnown, "the story keeps these with its own state, and what counted is copied into FPast at the booking", bHelps, Talked)
-NOT_SAVED(CustodySim::FHoldings, HandedOver, Economy, Setup, JarBricks, Bags, Stash, StashData, Money, MoneySetup, Crew, CrewData)
+NOT_SAVED(CustodySim::FHoldings, HandedOver, Economy, Setup, JarBricks, Bags, Stash, StashData, Money, MoneySetup, Crew, CrewData, Property, PropertyData)
 NOT_SAVED(CustodySim::FLost, HandedOver, JarCash, StashCash, CleanMoney, Bags, Grams, Regulars, Crew, bFoundStash)
-NOT_SAVED(CustodySim::FHeard, HandedOver, Economy, Crew)
+NOT_SAVED(CustodySim::FHeard, HandedOver, Economy, Crew, Property)
 
 // The crew
 NOT_SAVED(CrewSim::FRules, FromTables)
@@ -395,6 +403,18 @@ NOT_SAVED(RivalSim::FAround, WorkedOut, PlayersOnline, Regulars)
 NOT_SAVED(RivalSim::FVisit, HandedOver, How, Block, Customer, Trust)
 NOT_SAVED(RivalSim::FBlockPage, WorkedOut, Whose, Yours, Theirs, bTheirHome, bWalkable)
 NOT_SAVED(RivalSim::FResident, "the game fills it in when it starts: nobody moves house", Block, bNamed)
+
+// Places around town
+NOT_SAVED(PropertySim::FRules, FromTables)
+NOT_SAVED(PropertySim::FRoute, FromTables)
+NOT_SAVED(PropertySim::FPlaceRow, FromTables)
+NOT_SAVED(PropertySim::FRoomRow, FromTables)
+NOT_SAVED(PropertySim::FData, FromTables)
+NOT_SAVED(PropertySim::FStanding, WorkedOut, Customers, Contacts, Engineering) // from the customers, the contacts and the skills, which save themselves
+NOT_SAVED(PropertySim::FQuote, WorkedOut, Now, Money, PerWeek, PaidAheadWeeks, Deposit, Back, Loan, PayNeeded)
+NOT_SAVED(PropertySim::FGives, WorkedOut, PlantSpots, CrewSlots, StashLevel, PowerLimitWatts, ParkingSpaces, Rooms, RoomsToFit)
+NOT_SAVED(PropertySim::FEvent, HandedOver, Type, Minute, Row, Cents, Day, Why, Money)
+NOT_SAVED(PropertySim::FPurse, "it only points at the jar and the bank, which save themselves", Cash, Money, Setup, Signals)
 
 // Skills and getting caught
 NOT_SAVED(SkillSim::FContent, FromTables)

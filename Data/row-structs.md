@@ -3495,7 +3495,7 @@ struct FELONIOUSACTIVITY_API FSoundscapeRow : public FTableRowBase
 
 ## World rows: not yet
 
-`DT_Districts`, `DT_Blocks`, `DT_Places`, `DT_Properties`, `DT_TravelModes`, `DT_Brands` and `DT_Signs` start with stage 2, so they have no Unreal row structs yet and version one doesn't import them. Until then every column is explained in [`World/README.md`](World/README.md), and `Tools/check-data.py` holds their types and limits. The structs get written when stage 2's first block is built.
+`DT_Districts`, `DT_Blocks`, `DT_Places`, `DT_Properties`, `DT_PropertyRules`, `DT_TravelModes`, `DT_Brands` and `DT_Signs` start with stage 2, so they have no Unreal row structs yet and version one doesn't import them. Until then every column is explained in [`World/README.md`](World/README.md), and `Tools/check-data.py` holds their types and limits. The structs get written when stage 2's first block is built. The one column version one does see is `PropertyRules` in `DT_GameRules` (`None` in both demo presets), which is already in `FGameRulesRow`.
 
 ## Arrest story rows: not yet
 

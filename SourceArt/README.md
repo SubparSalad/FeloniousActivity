@@ -22,7 +22,7 @@ Everything here except the [fonts](#fonts) was made by scripts in `Tools/`, with
 
 All but the motions need numpy once: `sudo pacman -S python-numpy`. The commands work in fish. The later-sounds, ambience, music, later-models and visitor scripts take part of a name to make only those files, such as `python Tools/make-music.py CalmDay`.
 
-These are **placeholders and gray boxes**, the stand-ins the scope guard asks for until the fun check. Better sounds can come from ElevenLabs with the prompts in [`prompts/version-one-sounds.md`](prompts/version-one-sounds.md), and final models come in versions 5 and 6.
+These are **placeholders and gray boxes**, the stand-ins the scope guard asks for until the fun check. Better sounds can come from ElevenLabs with the prompts in [`prompts/version-one-sounds.md`](prompts/version-one-sounds.md), and final models come in versions 5 and 6. The people's have [character sheets and prompts](prompts/characters.md) already, written by `python3 Tools/cast_sheets.py build`. No picture has been made from them.
 
 ## Version one's asset list
 

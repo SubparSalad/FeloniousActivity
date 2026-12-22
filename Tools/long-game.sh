@@ -50,7 +50,7 @@ echo "Building the playthrough with $("$CXX" --version | head -n 1)..." >&2
 OBJECTS=()
 PIDS=()
 for Model in Growing/PlantModel Growing/StrainGenetics Growing/GrowRoom Growing/GrowProblems Crafting/CraftModel Economy/EconomyModel Economy/RegularsModel Heat/HeatModel \
-  Laundering/LaunderingModel Crew/CrewModel Case/CaseModel Road/RoadModel Road/RoadCase \
+  Laundering/LaunderingModel Crew/CrewModel Case/CaseModel Road/RoadModel Road/RoadCase Property/PropertyModel Property/PropertyMoney \
   Progression/SkillModel Progression/SkillHooks Progression/Carryover; do
   "$CXX" "${MODEL_FLAGS[@]}" "${INCLUDES[@]}" -c "$SIM/Source/FeloniousSim/Private/$Model.cpp" -o "$BUILD_DIR/$(basename "$Model").o" &
   PIDS+=($!)

@@ -681,6 +681,14 @@ namespace Stress
 					[&Names](const RivalSim::FRivals& In) { return SaveSim::WriteRivals(In, Names); }, &SimTest::PlayRivals::Step);
 				break;
 			}
+			case SaveSim::Section::Property:
+			{
+				const std::vector<std::string>& Names = SimTest::PlayProperty::Names();
+				ExerciseLater<PropertySim::FProperty>("places", Section, Rng, C, bReadersOnly, 60,
+					[&Names](const FSection& In, PropertySim::FProperty& Out, std::string& Problem) { return SaveSim::ReadProperty(In, Names, Out, Problem); },
+					[&Names](const PropertySim::FProperty& In) { return SaveSim::WriteProperty(In, Names); }, &SimTest::PlayProperty::Step);
+				break;
+			}
 			case SaveSim::Section::Money: Money = &Section; break;
 			case SaveSim::Section::Orders: Orders = &Section; break;
 			case SaveSim::Section::Bills: Bills = &Section; break;

@@ -1,6 +1,6 @@
 # Corvale: the town past the one-room demo
 
-**Status: design and data for stage 2 onward.** Nothing here is built, and none of it belongs to stage 1. The one-room demo doesn't change. Numbers like #29 are idea numbers in the [design doc](https://claude.ai/artifact/Ptj1GLUosdvbepAJHhhn6y), and "I" is Claude.
+**Status: design and data for stage 2 onward.** The rules for renting and buying are written and tested, and switched off until stage 3. Nothing else here is built, and none of it belongs to stage 1. The one-room demo doesn't change. Numbers like #29 are idea numbers in the [design doc](https://claude.ai/artifact/Ptj1GLUosdvbepAJHhhn6y), and "I" is Claude.
 
 The town lives in tables, in [Data/World](../../Data/World/README.md). The maps and every table on this page are drawn from them by `python Tools/make-world-map.py`, so when a number changes, this page changes with it. What each block is like to stand on, who's there and what the signs say is in [the town guide](town-guide.md).
 
@@ -131,6 +131,32 @@ Each property differs in things you can feel, and all of them are columns in the
 
 **Three kinds of money open three kinds of place.** Dirty cash rents a room or a lock-up. Clean cash buys a front. Only income you can prove gets a mortgage on the bungalow, and that's the clearest reason to wash money at all.
 
+### Getting a place, and keeping it
+
+These rules are written and tested ([how they work](../../Plugins/FeloniousSim/README.md#how-places-around-town-work-in-short)), and switched off until stage 3. They start with the six places you reach first. Every number is in [DT_PropertyRules](../../Data/World/DT_PropertyRules.csv).
+
+| Place | To get it | Each week | Before the first bill | Plants, and wired | Crew a day |
+| --- | --- | --- | --- | --- | --- |
+| The house on Calder, rented | $2,000, half of it a deposit | $230 | 4 weeks | 6, then 12 | 2 |
+| The lock-up | $360, half of it a deposit | $90 | 2 weeks | none | 1 |
+| The grow house | $2,000, half of it a deposit | $260 | 4 weeks | 36, comes wired | 3 |
+| The stash house | $20,000 clean, or $26,000 in cash | $40 | 1 week | 3 | 2 |
+| The bungalow, with a mortgage | $47,000 clean | $418 | 1 week | 6, then 12 | 1 |
+| Shed 12 | $12,000, half of it a deposit | $1,350 | 4 weeks | 200, comes wired | 8 |
+
+- **Rent is late slowly, and never by surprise.** After 5 days there's a $25 fee. After 7 a letter comes with a date on it, two weeks off. Pay everything before that date and it's forgotten. Miss it and you're out, the deposit is gone, and nobody lets you have that place again for 8 weeks.
+- **A bank is slower and costs more.** A place you own gets its letter after 4 weeks and 8 more to pay. Then it's sold for 70% of its price, and you get what's left after the loan.
+- **The deposit comes back if you leave the place as you found it.** Wire a grow room into a rented house and it's gone.
+- **A mortgage wants a fifth down in clean money, and proof.** The bank looks at the last 8 weeks of what your front paid you. All the places you own may together cost a third of that. Rents aren't counted. The house on Calder needs about $657 a week, and the bungalow about $1,268. The realtor takes you there.
+- **Buying never washes money.** The deposit on a place you rented comes back in cash when you buy it, never off the price. You can sell after 8 weeks, and 8% goes to the agent and the county. A place bought with street money sells for street money.
+- **A search that finds a grow costs you the rooms.** The second one at the same address costs you the place. Police finding nothing costs nothing. They remember the address, also after you move out, get evicted or come back from prison.
+- **Nobody throws you out while you're locked up.** A date on a letter waits until two weeks after you're home, or after the booking if you're let go the same day. A long sentence ends every lease, and what you own waits for you.
+- **Lose your home and you're back in the studio.** 4B is always there, for its rent.
+
+**What it did to the long climb.** In the [eleven-month playthrough](../balance/long-game.md) the players now rent through these rules. The first car, the laundromat, the first hire and the Boss rung all came within five days of where they were. A mortgage on the house is possible from about day 220 for the careful player, the earliest. Buying it is a real choice: it pushes the way out from day 267 to about day 330 for that player, and 29 of 80 didn't get there in eleven months.
+
+**What's left open.** Tenants, prices that move with the block, and the four places that aren't in the list or a front: the halfway room, the flat, the boat shed and the farm. They have rows, and wait for their updates. Who holds a block is up to who sells there, never to who owns a house on it ([rivals](../rivals.md)). A house also keeps savings out of the county's reach: a prison stay takes a quarter of the bank and none of a house, and selling costs 8%. That matters from Update 3, and wants another look then.
+
 **One price, one place.** Prices that already live in another table (the house, the stash house, the laundromat, 4B's rent) stay there, and this table points to them. The data check fails if two tables give two prices.
 
 ### The fronts
@@ -213,6 +239,8 @@ Most residents are only data. In stage 3 about 60 of the 990 get a face, a home 
 ## How it gets built
 
 Everything here is generated: gray boxes from a script, textures from an image generator, and single props from a 3D generator. No bought packs, as the [art plan](https://claude.ai/artifact/1BUEazXGHSdCpEDwD9VEwt) decided. One rule makes that affordable: **build few pieces, and use them everywhere.**
+
+Stage 2's street and the Halcyon's stairs have walkthroughs, piece by piece: [build weeks 39 to 43](../guides/build-weeks/weeks-39-43.md).
 
 ### Three measurements that never change
 
@@ -421,6 +449,8 @@ It checks the town, redraws the maps and refills this page. Things to try:
 
 - **Move a block:** change `CenterXM` in [DT_Blocks](../../Data/World/DT_Blocks.csv). Push it into a road and the script names both.
 - **Change a rent:** `RentPerWeekUSD` in [DT_Properties](../../Data/World/DT_Properties.csv). Raise the house too far and `python3 Tools/check-data.py` tells you the deposit no longer matches.
+- **Make landlords kinder:** `RentOutAfterDays` in [DT_PropertyRules](../../Data/World/DT_PropertyRules.csv) is how long the letter gives you.
+- **Give a place more room:** `PlantSpots` and `PlantSpotsWired` in [DT_Properties](../../Data/World/DT_Properties.csv).
 - **Move a street:** its points are in [roads.csv](roads.csv), in meters from 4B. X is east and Y is south, so Unreal's numbers are these times 100.
 
 The script fails if blocks overlap, if a road cuts through one, if a place is far from its block, if the wrong police patrol a street, if a walk or drive takes too long, if the ladder needs more than the residents spend, or if a stage spends more than 30% of its weeks on the town. GitHub runs it on every push.
@@ -451,5 +481,7 @@ None of these is urgent. I've designed for the recommended answer each time, and
 **Ideas:** #18, #26, #29, #31, #41, #42, #45, #47, #49, #50, #61, #65, #115, #141, #142, #147, #149, #156, #160, #177, #199, #208, #236, #247, #249 and #252. No new idea list was made for this.
 
 **From this repository:** the [roadmap](../roadmap.md) for when things open, the [progression ladder](../progression.md) for rungs, contacts and unlocks, the [studio layout](../level/studio-layout.md) for every measurement, and the [money tables](../../Data/README.md#money-stage-3-switched-off-in-the-demo) for the laundromat.
+
+**From outside:** the mortgage's 7% is close to the US average for a 30-year loan, 7.15% on December 17, 2026 ([Freddie Mac](https://www.freddiemac.com/pmms)). Real lenders generally want two years of history from somebody who works for themselves, and sometimes accept one ([Fannie Mae](https://selling-guide.fanniemae.com/sel/b3-3.5-01/underwriting-factors-and-documentation-self-employed-borrower)). The game asks for eight weeks, because a whole playthrough is about eleven months. The rest of the numbers are mine.
 
 **From the design docs:** a dense town of about 2 by 2 km that starts at 6 to 10 blocks (tech plan), 3,000 to 5,000 residents on a full server and about 90 for each player (economy design), and the list of rooms at Fallow Ridge (law design).
