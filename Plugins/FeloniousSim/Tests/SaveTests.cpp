@@ -24,8 +24,10 @@
 #include <filesystem>
 #include <fstream>
 #include <functional>
+#include <iterator>
 #include <limits>
 #include <map>
+#include <random>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -635,6 +637,70 @@ SIM_TEST("a damaged snapshot falls back to the backup without mixing in newer ch
 	EXPECT_TRUE(Broken.Files == FilesBefore, "the damaged files are left exactly as they were");
 }
 
+SIM_TEST("changes left out because the main save file was damaged never come back into the save the backup started")
+{
+	// Another program holds the main save file, so no new one can be swapped into its place
+	// and the old journal stays on disk.
+	class FHeldSnapshot : public FMemoryStorage
+	{
+	public:
+		bool bHeld = false;
+		bool Rename(const std::string& From, const std::string& To) override
+		{
+			return !(bHeld && (From == "Run.fasave" || To == "Run.fasave")) && FMemoryStorage::Rename(From, To);
+		}
+	};
+	// With every record in the old journal whole, and with one in the middle damaged so nothing after it can be read.
+	for (const bool bJournalDamagedToo : { false, true })
+	{
+		// The player makes this many changes before starting the game again. The old journal
+		// holds changes 3 to 6, so one of these counts ends right before each of them.
+		for (int Changes = 0; Changes <= 7; ++Changes)
+		{
+			FHeldSnapshot Disk;
+			{
+				FSaveStore Store(Disk, "Run");
+				Store.Load();
+				Store.Put(30, "", MakeSection(1, "cash 60"));
+				Store.Compact(); // change 1, and the backup later on
+				Store.Put(30, "", MakeSection(1, "cash 95"));
+				Store.Compact(); // change 2: the main save file
+				for (const char* Bag : { "Bag1", "Bag2", "Bag3", "Bag4" })
+				{
+					Store.Put(20, Bag, MakeSection(1, "sealed")); // changes 3 to 6: the journal
+				}
+			}
+			Disk.Files["Run.fasave"][20] ^= 0x10;
+			if (bJournalDamagedToo)
+			{
+				FBytes& Journal = Disk.Files["Run.fajournal"];
+				Journal[8 + (Journal.size() - 8) * 3 / 8] ^= 0x10; // the middle of the second of the four
+			}
+			Disk.bHeld = true;
+			FSections Played;
+			std::uint64_t LastSequence = 0;
+			{
+				FSaveStore Store(Disk, "Run");
+				const FLoadReport Report = Store.Load(&CheckVersions);
+				EXPECT_TRUE(Report.bLoaded && Report.SnapshotFile == "Run.fasave.backup" && Store.All().size() == 1, "the backup is loaded, without the bags");
+				EXPECT_TRUE(Report.LastSequence == Store.LastSequence(), "the report says where the save's numbering goes on from");
+				for (int Change = 1; Change <= Changes; ++Change)
+				{
+					Store.Put(30, "", MakeSection(1, "cash " + std::to_string(60 + Change)));
+				}
+				Played = Store.All();
+				LastSequence = Store.LastSequence();
+			}
+			Disk.bHeld = false;
+			FLoadReport Report;
+			const FSections Loaded = Reopen(Disk, &Report);
+			EXPECT_TRUE(Report.bLoaded && Loaded == Played, std::to_string(Changes) + " changes later" + (bJournalDamagedToo ? ", with a damaged journal," : "")
+				+ " the save holds " + Describe(Loaded) + "instead of " + Describe(Played));
+			EXPECT_TRUE(Report.LastSequence >= LastSequence, "the numbering never goes back");
+		}
+	}
+}
+
 SIM_TEST("a save from a newer version of the game is refused and left untouched")
 {
 	// The file layout is newer.
@@ -685,6 +751,131 @@ SIM_TEST("a save from a newer version of the game is refused and left untouched"
 	FSection Future = WritePlant(FPlantSave{});
 	Future.Version = PlantVersion + 1;
 	EXPECT_TRUE(!ReadPlant(Future, Pot, Problem) && !Problem.empty(), "the plant reader refuses a newer plant too");
+
+	// Only the .next file is newer (a newer build stopped while tidying up). The save is
+	// still refused, and the older snapshot beside it is not handed to the game in its place.
+	FMemoryStorage Disk3;
+	{
+		FSaveStore Store(Disk3, "Run");
+		Store.Load();
+		Store.Put(2, "", MakeSection(1, "minute 420"));
+		Store.Compact();
+	}
+	Disk3.Files["Run.fasave.next"] = Snapshot;
+	FilesBefore = Disk3.Files;
+	{
+		FSaveStore Store(Disk3, "Run");
+		const FLoadReport Report = Store.Load(&CheckVersions);
+		EXPECT_TRUE(!Report.bLoaded && Report.Problem.find("newer version") != std::string::npos, "a newer .next file is refused: " + Report.Problem);
+		EXPECT_TRUE(Store.All().empty() && !Store.CanWrite(), "and the older snapshot is not handed to the game instead: " + Describe(Store.All()));
+	}
+	EXPECT_TRUE(Disk3.Files == FilesBefore, "the files are untouched");
+}
+
+SIM_TEST("a save that is there but can't be read right now is never taken for a new game or written over")
+{
+	// A virus scan or a cloud-sync program can hold a file for a moment, and a disk can fail
+	// to read one. The file is still the save. Only a file that isn't there means "no save yet".
+	FMemoryStorage Disk;
+	FSections Expected;
+	std::uint64_t LastSequence = 0;
+	{
+		FSaveStore Store(Disk, "Run");
+		Store.Load();
+		Store.Put(10, "Pot1", MakeSection(1, "seedling"));
+		Store.Put(30, "", MakeSection(1, "cash 60"));
+		Store.Compact(); // backup: empty; snapshot: seedling, 60
+		Store.Put(10, "Pot1", MakeSection(1, "flowering"));
+		Store.Compact(); // backup: seedling, 60; snapshot: flowering, 60
+		Store.Put(30, "", MakeSection(1, "cash 95")); // journal
+		Expected = Store.All();
+		LastSequence = Store.LastSequence();
+	}
+	// A crash while tidying up leaves the newest snapshot in the .next file.
+	Disk.Files["Run.fasave.next"] = EncodeSnapshot(Expected, LastSequence);
+	const auto FilesBefore = Disk.Files;
+
+	const std::vector<std::set<std::string>> Cases = {
+		{ "Run.fasave", "Run.fajournal", "Run.fasave.backup", "Run.fasave.next" }, // the whole folder
+		{ "Run.fasave" },      // the backup is older: falling back to it would lose days
+		{ "Run.fajournal" },   // the journal holds everything since the last tidy-up
+		{ "Run.fasave.next" }, // may be the newest snapshot there is
+	};
+	for (const std::set<std::string>& Locked : Cases)
+	{
+		const std::string Which = Locked.size() > 1 ? std::string("every file") : *Locked.begin();
+		Disk.Locked = Locked;
+		FSaveStore Store(Disk, "Run");
+		const FLoadReport Report = Store.Load(&CheckVersions);
+		EXPECT_TRUE(Report.bFoundSave && !Report.bLoaded && !Report.Problem.empty(),
+			"with " + Which + " unreadable the save is refused, not started again from nothing: " + Report.Problem);
+		EXPECT_TRUE(!Store.CanWrite() && !Store.Put(30, "", MakeSection(1, "cash 0")) && !Store.Compact(),
+			"with " + Which + " unreadable nothing can be written");
+		EXPECT_TRUE(Store.All().empty(), "with " + Which + " unreadable no half-loaded save is handed to the game: " + Describe(Store.All()));
+		EXPECT_TRUE(Disk.Files == FilesBefore, "with " + Which + " unreadable every file is left exactly as it was");
+	}
+
+	// Once the files can be read again, the whole save is there.
+	Disk.Locked.clear();
+	FLoadReport Report;
+	const FSections Loaded = Reopen(Disk, &Report);
+	EXPECT_TRUE(Report.bLoaded && Report.Problem.empty() && Loaded == Expected,
+		"the save loads whole once it can be read: " + Describe(Loaded) + " should be " + Describe(Expected));
+}
+
+SIM_TEST("an unreadable backup doesn't stop a good save from loading, but is never taken for no backup at all")
+{
+	FMemoryStorage Disk;
+	FSections Expected;
+	{
+		FSaveStore Store(Disk, "Run");
+		Store.Load();
+		Store.Put(30, "", MakeSection(1, "cash 60"));
+		Store.Compact();
+		Store.Put(30, "", MakeSection(1, "cash 95"));
+		Store.Compact(); // backup: 60; snapshot: 95
+		Store.Put(10, "Pot1", MakeSection(1, "seedling")); // journal
+		Expected = Store.All();
+	}
+
+	// The snapshot and the journal are good and newer than any backup, so the save loads.
+	{
+		FMemoryStorage Restarted;
+		Restarted.Files = Disk.Files;
+		Restarted.Locked = { "Run.fasave.backup" };
+		FSaveStore Store(Restarted, "Run");
+		const FLoadReport Report = Store.Load(&CheckVersions);
+		EXPECT_TRUE(Report.bLoaded && Report.Problem.empty() && Store.All() == Expected, "the save loads from its good snapshot and journal: " + Report.Problem);
+		bool bSaid = false;
+		for (const std::string& Note : Report.Notes)
+		{
+			bSaid = bSaid || Note.find("Run.fasave.backup") != std::string::npos;
+		}
+		EXPECT_TRUE(bSaid, "and the log says the backup couldn't be read");
+	}
+
+	// The snapshot is damaged and the backup can't be read: the backup may be the only good
+	// copy, so the save is refused and nothing is touched.
+	Disk.Files["Run.fasave"][12] ^= 0x01;
+	const auto DamagedBefore = Disk.Files;
+	Disk.Locked = { "Run.fasave.backup" };
+	{
+		FSaveStore Store(Disk, "Run");
+		const FLoadReport Report = Store.Load(&CheckVersions);
+		EXPECT_TRUE(Report.bFoundSave && !Report.bLoaded && !Report.Problem.empty() && !Store.CanWrite(), "a damaged snapshot with an unreadable backup is refused: " + Report.Problem);
+		EXPECT_TRUE(Disk.Files == DamagedBefore, "and every file is left exactly as it was");
+	}
+
+	// No snapshot at all beside an unreadable backup is not a first start either.
+	Disk.Files.erase("Run.fasave");
+	Disk.Files.erase("Run.fajournal");
+	const auto AloneBefore = Disk.Files;
+	{
+		FSaveStore Store(Disk, "Run");
+		const FLoadReport Report = Store.Load(&CheckVersions);
+		EXPECT_TRUE(Report.bFoundSave && !Report.bLoaded && !Report.Problem.empty() && !Store.CanWrite(), "an unreadable backup alone is refused, not started again from nothing: " + Report.Problem);
+		EXPECT_TRUE(Disk.Files == AloneBefore, "and it is left exactly as it was");
+	}
 }
 
 SIM_TEST("sections this version doesn't know are kept through loads and compactions")
@@ -731,6 +922,53 @@ SIM_TEST("deleting the save starts an empty one")
 	EXPECT_TRUE(Disk.Files.count("Run.fasave.backup") == 0, "the backup went too");
 	FLoadReport Report;
 	EXPECT_TRUE(Reopen(Disk, &Report).empty() && Report.bLoaded, "an empty save loads");
+}
+
+SIM_TEST("a save that can't be deleted because another program has a file open is never left looking damaged")
+{
+	// Files that another program holds: they can be read, but not deleted.
+	class FHeldFiles : public FMemoryStorage
+	{
+	public:
+		std::string Held;
+		bool Remove(const std::string& Name) override { return (Name != Held || Files.count(Name) == 0) && FMemoryStorage::Remove(Name); }
+	};
+
+	for (const char* Held : { "Run.fajournal", "Run.fasave.next", "Run.fasave.backup", "Run.fasave" })
+	{
+		const std::string With = std::string("with ") + Held + " held by another program, ";
+		FHeldFiles Disk;
+		FSections AtLastTidyUp;
+		FSections Older;
+		FSaveStore Store(Disk, "Run");
+		Store.Load(&CheckVersions);
+		Store.Put(30, "", MakeSection(1, "cash 60"));
+		Store.Compact();
+		Older = Store.All();
+		Store.Put(30, "", MakeSection(1, "cash 95"));
+		Store.Compact();
+		AtLastTidyUp = Store.All();
+		Store.Put(10, "Pot1", MakeSection(1, "seedling")); // only in the journal
+		const FSections Whole = Store.All();
+		// An older snapshot that a crash left behind, so all four files are there.
+		Disk.Files["Run.fasave.next"] = EncodeSnapshot(Older, 1);
+		Disk.Held = Held;
+		EXPECT_TRUE(!Store.DeleteSave(), With + "deleting says it failed");
+		EXPECT_TRUE(!Store.CanWrite() && !Store.Put(30, "", MakeSection(1, "cash 0")), With + "nothing of a new run is written over what is left");
+
+		FLoadReport Report;
+		const FSections Left = Reopen(Disk, &Report);
+		EXPECT_TRUE(Report.bLoaded && Report.Problem.empty(), With + "the next start still loads: " + Report.Problem);
+		const bool bJournalHeld = std::string(Held) == "Run.fajournal";
+		EXPECT_TRUE(Left == (bJournalHeld ? Whole : AtLastTidyUp), With + "it loads the old run and never a mix: " + Describe(Left));
+
+		// Once the other program lets go, deleting works.
+		Disk.Held.clear();
+		FSaveStore Again(Disk, "Run");
+		Again.Load(&CheckVersions);
+		EXPECT_TRUE(Again.DeleteSave() && Again.CanWrite(), With + "and later let go, the save is deleted");
+		EXPECT_TRUE(Reopen(Disk, &Report).empty() && Report.bLoaded, With + "and later let go, a new run starts empty");
+	}
 }
 
 SIM_TEST("a second copy of the game opening the same save can't write over the first: the older copy stops saving and says so")
@@ -842,7 +1080,8 @@ SIM_TEST("a full disk loses no change: the next write saves everything in a fres
 
 SIM_TEST("the store works the same on real files on disk")
 {
-	const std::filesystem::path Folder = std::filesystem::temp_directory_path() / ("felonious-save-test-" + std::to_string(std::rand()));
+	// A folder of its own for each run, so two runs of the tests at once can't share it.
+	const std::filesystem::path Folder = std::filesystem::temp_directory_path() / ("felonious-save-test-" + std::to_string(std::random_device()()));
 	std::filesystem::remove_all(Folder);
 	{
 		FDiskStorage Disk(Folder);
@@ -1002,6 +1241,124 @@ SIM_TEST("a damaged plant is refused rather than loaded with broken numbers")
 	FClockSave Backwards;
 	Backwards.GameMinutes = -5;
 	EXPECT_TRUE(!ReadClock(WriteClock(Backwards), ClockBack, Problem), "a clock before the run began");
+}
+
+SIM_TEST("a number far beyond anything that grows is refused, before an hour turns it into no number at all")
+{
+	const PlantSim::FRules& Rules = Data().RulesRow("VersionOne");
+	const PlantSim::FStrain& Strain = Data().Strain("ShortNotice");
+	std::string Problem;
+	const auto Loads = [&Problem](const PlantSim::FPlant& Plant)
+	{
+		FPlantSave Pot;
+		Pot.bHasPlant = true;
+		Pot.StrainRow = "ShortNotice";
+		Pot.RulesRow = "VersionOne";
+		Pot.Plant = Plant;
+		FPlantSave Back;
+		return ReadPlant(WritePlant(Pot), Back, Problem);
+	};
+	const auto BatchLoads = [&Problem](const PlantSim::FBatch& Batch)
+	{
+		FBatchSave Tray;
+		Tray.bHasBatch = true;
+		Tray.RulesRow = "VersionOne";
+		Tray.Batch = Batch;
+		FBatchSave Back;
+		return ReadBatch(WriteBatch(Tray), Back, Problem);
+	};
+
+	// A plant in flower, so every number it has is in use.
+	FPot Grown;
+	Grown.Plant = PlantSim::NewPlant(Rules);
+	for (int Hour = 0; Hour < 24 * 60 && Grown.Plant.Stage != PlantSim::EStage::Flowering; ++Hour)
+	{
+		TendOneHour(Grown, Strain, Rules, Hour);
+	}
+	EXPECT_TRUE(Grown.Plant.Stage == PlantSim::EStage::Flowering && Loads(Grown.Plant), "the plant it starts from is in flower and loads");
+
+	int Accepted = 0;
+	for (std::size_t Field = 0; Field < std::size(PlantFloats); ++Field)
+	{
+		for (float Sign : { 1.f, -1.f })
+		{
+			PlantSim::FPlant Broken = Grown.Plant;
+			Broken.*PlantFloats[Field] = Sign * 3.4e38f;
+			EXPECT_TRUE(!Loads(Broken), "plant number " + std::to_string(Field) + " at 3.4e38 is refused");
+
+			// The biggest number that is let in must not break the plant later on. Growth is
+			// multiplied by health, so health has a lower limit than the rest.
+			const float Biggest = PlantFloats[Field] == &PlantSim::FPlant::Health ? 1000.f : 1e12f;
+			FPot Odd = Grown;
+			Odd.Plant.*PlantFloats[Field] = Sign * Biggest;
+			if (!Loads(Odd.Plant))
+			{
+				// Only the hours it has grown can't be below zero: they are divided by.
+				EXPECT_TRUE(Sign < 0.f && PlantFloats[Field] == &PlantSim::FPlant::GrowthHours, "plant number " + std::to_string(Field) + " far past any real plant is let in");
+				continue;
+			}
+			++Accepted;
+			for (int Hour = 0; Hour < 24 * 30; ++Hour)
+			{
+				TendOneHour(Odd, Strain, Rules, Hour);
+			}
+			EXPECT_TRUE(Loads(Odd.Plant), "a plant loaded with number " + std::to_string(Field) + " at the most that is let in grows for a month and still loads: " + Problem);
+		}
+	}
+	EXPECT_TRUE(Accepted == 2 * static_cast<int>(std::size(PlantFloats)) - 1, "numbers far past any real plant are let in: only the impossible is refused");
+	PlantSim::FPlant Bright = Grown.Plant;
+	Bright.LightHistory[5] = 3.4e38f;
+	EXPECT_TRUE(!Loads(Bright), "a light reading of 3.4e38 is refused");
+
+	PlantSim::FPlant Backwards = Grown.Plant;
+	Backwards.GrowthHours = -1.f;
+	EXPECT_TRUE(!Loads(Backwards), "an hour less than none grown is refused: the next hour would divide by nothing");
+
+	PlantSim::FBatch Buds;
+	Buds.DryGrams = 20.f;
+	EXPECT_TRUE(BatchLoads(Buds), "the buds it starts from load");
+	for (std::size_t Field = 0; Field < std::size(BatchFloats); ++Field)
+	{
+		for (float Sign : { 1.f, -1.f })
+		{
+			PlantSim::FBatch Broken = Buds;
+			Broken.*BatchFloats[Field] = Sign * 3.4e38f;
+			EXPECT_TRUE(!BatchLoads(Broken), "bud number " + std::to_string(Field) + " at 3.4e38 is refused");
+
+			PlantSim::FBatch Odd = Buds;
+			Odd.*BatchFloats[Field] = Sign * 1e12f;
+			EXPECT_TRUE(BatchLoads(Odd), "bud number " + std::to_string(Field) + " far past any real harvest is let in");
+			for (int Hour = 0; Hour < 24 * 30; ++Hour)
+			{
+				PlantSim::AdvanceBatchGameHour(Odd, Rules, 1.f);
+			}
+			EXPECT_TRUE(BatchLoads(Odd), "buds loaded with number " + std::to_string(Field) + " at the most that is let in dry for a month and still load: " + Problem);
+		}
+	}
+
+	FClockSave Clock;
+	EXPECT_TRUE(!ReadClock(WriteClock({ std::numeric_limits<std::int64_t>::max() }), Clock, Problem), "a clock at the end of time is refused");
+	EXPECT_TRUE(ReadClock(WriteClock({ 1'000'000 * MinutesPerDay }), Clock, Problem), "a clock a million days in still loads");
+}
+
+SIM_TEST("bytes that belong to another section, or to nothing, never load as an empty pot or an empty tray")
+{
+	FFieldWriter Nothing;
+	const FSection Others[] = { FinishSection(1, Nothing), WriteClock({ 600 }), WriteRunInfo({ "VersionOne", "test" }), MakeSection(1, "cash 60") };
+	for (const FSection& Other : Others)
+	{
+		FPlantSave Pot;
+		FBatchSave Tray;
+		std::string Problem;
+		EXPECT_TRUE(!ReadPlant(Other, Pot, Problem) && !Problem.empty(), "refused as a pot");
+		Problem.clear();
+		EXPECT_TRUE(!ReadBatch(Other, Tray, Problem) && !Problem.empty(), "refused as a tray");
+	}
+	FPlantSave Pot;
+	FBatchSave Tray;
+	std::string Problem;
+	EXPECT_TRUE(ReadPlant(WritePlant(FPlantSave{}), Pot, Problem) && !Pot.bHasPlant, "a pot saved empty still loads empty");
+	EXPECT_TRUE(ReadBatch(WriteBatch(FBatchSave{}), Tray, Problem) && !Tray.bHasBatch, "and so does a tray");
 }
 
 SIM_TEST("a plant saved and loaded every few hours grows exactly like one that never was")

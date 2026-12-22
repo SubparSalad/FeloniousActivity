@@ -1,21 +1,23 @@
 # Source art
 
-The raw files that get imported into Unreal: sounds, models, and later textures. Unreal never reads this folder; you import from it into `Content/FeloniousActivity/`, and each subfolder here matches the Content folder it goes to. Every file is tracked by Git LFS and has a row in [`asset-log.csv`](asset-log.csv).
+The raw files that get imported into Unreal: sounds, models, and later textures. Unreal never reads this folder; you import from it into `Content/FeloniousActivity/`, and each subfolder here matches the Content folder it goes to. Every file is tracked by Git LFS and has a row in [`asset-log.csv`](asset-log.csv), except the icons' vector originals and the fonts' licenses, which are small text files.
 
 How assets get made is in the [Generated art and sound plan](https://claude.ai/artifact/1BUEazXGHSdCpEDwD9VEwt). This folder holds **version one** of the [one-room demo](../docs/one-room-demo.md): what the 17 features need to reach the fun check, plus music and background sound for all six versions.
 
 ## What's here, and what it cost
 
-Everything here was made by scripts in `Tools/`, with no paid service and no AI generator: **$0**. The scripts build each sound from small physical models (a motor rattling a phone on a table, water bubbles, metal and wood that ring when struck, paper that snaps) and each model from simple shapes at its real size. Run a script again and you get the same files.
+Everything here except the [fonts](#fonts) was made by scripts in `Tools/`, with no paid service and no AI generator: **$0**. The scripts build each sound from small physical models (a motor rattling a phone on a table, water bubbles, metal and wood that ring when struck, paper that snaps) and each model from simple shapes at its real size. Run a script again and you get the same files.
 
 | Script | Makes | Run it with |
 | --- | --- | --- |
 | `Tools/make-placeholder-sounds.py` | 49 sounds: 48 kHz, 16-bit mono WAV, all levelled to the same loudness | `python Tools/make-placeholder-sounds.py` |
 | `Tools/make-ambience.py` | 38 background sounds: 16 loops (the room, the building, the street, weather) and 22 one-shots (pipes, footsteps upstairs, a passing patrol car) | `python Tools/make-ambience.py` |
 | `Tools/make-music.py` | 16 pieces of music: 4C's record through the wall, the radio, the score and the endings | `python Tools/make-music.py` |
-| `Tools/make-graybox-meshes.py` | 24 gray-box models as binary glTF (`.glb`), real size, pivots placed for the game | `python Tools/make-graybox-meshes.py` |
+| `Tools/make-graybox-meshes.py` | 46 gray-box models as binary glTF (`.glb`), real size, pivots placed for the game | `python Tools/make-graybox-meshes.py` |
+| `Tools/make-motions.py` | 27 motions as keyframes in CSV files: doors, the phone, the can, the scissors, knocks and visitors, timed to the sounds | `python Tools/make-motions.py` |
+| `Tools/make-icons.py` | 20 interface icons: white PNGs to import, their vector originals and a contact sheet | `python Tools/make-icons.py` |
 
-All of them need numpy once: `sudo pacman -S python-numpy`. The commands work in fish. The ambience and music scripts take part of a name to make only those files, such as `python Tools/make-music.py CalmDay`.
+All but the motions need numpy once: `sudo pacman -S python-numpy`. The commands work in fish. The ambience and music scripts take part of a name to make only those files, such as `python Tools/make-music.py CalmDay`.
 
 These are **placeholders and gray boxes**, the stand-ins the scope guard asks for until the fun check. Better sounds can come from ElevenLabs with the prompts in [`prompts/version-one-sounds.md`](prompts/version-one-sounds.md), and final models come in versions 5 and 6.
 
@@ -86,7 +88,51 @@ In `Audio/Ambience/`, `Audio/Spots/` and `Audio/Music/`. All of them import into
 | 12 and 14. Cash | `Economy/SM_Cash_Bill`, `Economy/SM_Cash_Fold` | 15.6 × 6.6, 7.8 × 6.6 | Center of the base | |
 | 14. The cash jar | `Economy/SM_CashJar`, `Economy/SM_CashJar_Fill` | 9.5 wide, 15.6 tall | Center of the base. Put the fill at the jar's pivot and scale it on Z from 0 (empty) to 1 (full) | `Graybox_Glass` |
 
+And the small props [the first ten minutes](../docs/first-ten-minutes.md) need. Every one has its row in the [studio layout](../docs/level/studio-layout.md#placement-table):
+
+| Feature | Model | Size (cm) | Pivot | Slots that change in play |
+| --- | --- | --- | --- | --- |
+| 1. The studio | `Environment/Studio/SM_LightSwitch`, `Environment/Studio/SM_Outlet` | 7 × 11.5 | Center of the back, against the wall | |
+| 3. Time passes | `Environment/Studio/SM_CeilingBulb` | 9 wide, 17 long | The top, against the ceiling | `Graybox_Emitter`, the bulb, for a glowing material |
+| 4. One plant | `Growing/SM_Pot_Fabric11L_Empty` | 28 wide, 22 tall | Center of the base | The pot before the soil goes in. Swap it for `SM_Pot_Fabric11L` when it's filled |
+| 4. One plant | `Growing/SM_SoilBag_50L`, `Growing/SM_SeedPacket`, `Growing/SM_StarterKitBox` | 46 × 68 × 22, 9 × 14, 40 × 30 × 30 | Center of the base | `Graybox_Label`, for the words on them |
+| 6. Watering | `Environment/Studio/SM_Tap` | 41 tall | Center of the base | Water leaves the spout 20 cm in front of the pivot and 31 cm up. The can fits under it |
+| 6. Watering | `Growing/SM_WaterStream`, `Growing/SM_Puddle` | 100 long, 40 across | The top of the stream; the middle of the puddle | Scale the stream on Z to reach what it lands on, and the puddle on X and Y as it spreads |
+| 7. The lamp | `Environment/Studio/SM_LampPlug` | 29.5 from outlet to floor | The outlet's pivot: place both at the same spot | |
+| 8. Harvest and trim | `Growing/SM_TrimPile` | 13 wide, 2.5 tall | Center of the base | Scale it up as you trim |
+| 9. The scale and bags | `Products/SM_StashJar`, `Products/SM_StashJar_Fill` | 7 wide, 8.5 tall | Center of the base. The fill works like the cash jar's | `Graybox_Label`, the tape on the lid |
+| 9. The scale and bags | `Products/SM_BaggieBox` | 12 × 9 × 5 | Center of the base | `Graybox_Label` |
+| 15. Rent | `Environment/Studio/SM_Note_Welcome` | 15 × 20 | Center of the back, against the fridge | `Graybox_Paper` with 0 to 1 UVs, for Mr. Pruitt's words |
+
+And [the hallway](../docs/level/studio-layout.md#the-hallway) outside the door, which you only ever see from inside. It's in its own folder, `Environment/Hallway/`, and imports into `Content/FeloniousActivity/Environment/Hallway`. The other doors out there are more copies of `SM_FrontDoor`:
+
+| Feature | Model | Size (cm) | Pivot | Slots that change in play |
+| --- | --- | --- | --- | --- |
+| 12. Regulars at the door | `Environment/Hallway/SM_HallTube` | 124 × 14 × 4.8 | Top center, against the ceiling | `Graybox_Emitter`, the tube, for a glowing material |
+| 12. Regulars at the door | `Environment/Hallway/SM_Doormat` | 80 × 55 × 1.4 | Center of the base | `Graybox_Fabric`, whose top has 0 to 1 UVs for a word on the mat |
+| 12. Regulars at the door | `Environment/Hallway/SM_DoorCasing` | 116 × 223, 7 deep | The door's: place it at the same spot and turn as the door it frames | |
+| Version 2: the peephole | `Environment/Hallway/SM_DoorNumber` | 14 × 9 plate over a peephole | The door's, as above | `Graybox_Label` for 4A or 4D, with 0 to 1 UVs. `Graybox_Emitter`, the peephole's glass, which goes dark when someone is looking |
+
+Some models changed on 22 December 2026. If you imported one before that, right-click it in the Content Drawer and choose **Reimport**:
+
+- `SM_FrontDoor`: the door chain's track moved to the room side.
+- `SM_Plant_Seedling`, `SM_Plant_Vegetative`, `SM_Plant_Flowering`, `SM_Plant_Ripe`, `SM_Bud`, `SM_TrimPile` and `SM_StashJar_Fill`: their greens are darker, because the old ones [turned white under the grow lamp](../docs/visual-style.md#the-plant). The four plants also know where each leaf's tip is now, so that burnt tips can show.
+
 Every surface has UVs in meters, so a grid texture shows true scale. Props that share a slot name share one material in Unreal, which is the "one master material" idea from the plan.
+
+### Motions
+
+A motion is a small table: a time, and how far along the move is at that moment. Unreal imports each one as a curve, and a Timeline plays it on a door, a phone or a visitor. All 27 are named `Curve_…` and sit in the same folders as the things they move. [Movement and animation](../docs/animation/README.md) lists them by build week, with what each one is for.
+
+`Growing/SM_TrimScissors_Half_A` and `Growing/SM_TrimScissors_Half_B` are the trimming scissors in two pieces, so `Curve_Scissors_Snip` can open and shut them.
+
+### Interface icons
+
+Twenty icons for version one's screens, in `UI/Icons/`: the phone's two apps, arrows, marks, dots and rings, the scale's grab sizes and the mouse buttons. What each is for and how to import them is in [The icons](../docs/ui/icons.md). The originals in `UI/Icons/Vector/` stay out of Unreal.
+
+### Fonts
+
+In `UI/Fonts/`: Inter (interface), JetBrains Mono (the landlord and the scale) and Caveat Brush (Ash's handwriting). These three are the only files here that somebody else made. All are under the SIL Open Font License, which allows using them in a game that's sold, as long as the license goes along: `Tools/package-game.sh` puts the three `…-License.txt` files in every build. Which goes where, and where each came from, is in [the style guide](../docs/visual-style.md#fonts). How to import them is in [the shared pieces](../docs/guides/demo-screens/shared-pieces.md#optional-the-games-own-fonts).
 
 ### Built in Unreal instead
 
@@ -112,14 +158,21 @@ To check: click a sound's play button in the Content Drawer. Each one should be 
 1. Drag the `.glb` file into the matching Content folder and keep the import dialog's defaults. The gray-box materials come in with it.
 2. Open the mesh. The viewport's **Approx Size** should match the size in the table above. If it's 100 times too small or big, tell Claude.
 3. For anything you pick up or bump into, add collision in the mesh editor: **Collision → Add Box Simplified Collision**.
-4. If a model comes in facing the wrong way, rotate it where you place it. Sizes and pivots are what matter.
+4. A model's front should face Unreal's **+Y**, the green arrow. The [studio layout](../docs/level/studio-layout.md#placement-table)'s numbers already allow for that. Nobody has checked it in Unreal yet, so [check it with the first two models](../docs/level/studio-blockout.md#session-13-door-window-closet-and-furniture) before placing the rest. Outside that table, turn a model whichever way looks right: sizes and pivots are what matter.
 
 To check: drag the model into `L_Studio` next to a placed **Player Start** and see that it sits on the floor (or hangs from its top, for the lamp and its cord) at a believable size.
 
-**The plant's droop (for feature 5).** The plant models store a droop weight in their vertex color's alpha: 0 where a leaf meets the stem, rising toward the tip. In the plant's leaf material, multiply **Vertex Color**'s A pin by itself, multiply that by a Scalar Parameter `DroopCm`, and plug it into the Z of **World Position Offset** as a negative number. Then `DroopCm` from 0 to 15 takes the leaves from perky to wilted, and the simulation's stress can drive it. If the leaves don't move, reimport the plant with **Vertex Color Import Option** set to **Replace**.
+**Motions**
+
+1. Drag the `Curve_….csv` file into the matching Content folder.
+2. Next to **Import As**, choose **Float Curve**, then **Apply**. The files have no heading line on purpose: Unreal would read it as a keyframe.
+
+To check: double-click it. The graph should have the same shape as in [the picture](../docs/animation/motions.svg). What to do with it is in [Movement and animation](../docs/animation/README.md#put-a-motion-on-a-door-step-by-step).
+
+**The plant's droop (for feature 5).** The plant models store a droop weight in their vertex color's alpha: 0 where a leaf meets the stem, rising toward the tip, and less on small leaves. In the plant's leaf material, multiply **Vertex Color**'s A pin by itself, multiply that by a Scalar Parameter `DroopCm`, and plug it into the Z of **World Position Offset** as a negative number. Then `DroopCm` from 0 to 15 takes the leaves from perky to wilted, and the simulation's stress can drive it. If the leaves don't move, reimport the plant with **Vertex Color Import Option** set to **Replace**. The vertex color's red goes from 0 to 1 along every leaf, whatever its size, for burnt tips. [Week 7](../docs/guides/build-weeks/weeks-05-09.md#week-7-plant-health-you-can-see) puts both to use.
 
 ## The asset log and Steam
 
 [`asset-log.csv`](asset-log.csv) has one row per file: what made it, the prompt or recipe, the date, the plan it was made on and an ID. The scripts keep their own rows up to date, and any file from ElevenLabs or Meshy gets a row by hand. It proves each generated file came from a paid month, and it's where the Steam content survey's AI disclosure gets written from at stage 4.
 
-The files here come from code in this repository, so committing them to a public repository gives away nothing that isn't already public. The plan's rule still stands for paid generators: **switch the repository to private before the first ElevenLabs or Meshy file is committed.**
+The files here come from code in this repository, or are fonts whose license lets anybody share them, so committing them to a public repository gives away nothing that isn't already public. The plan's rule still stands for paid generators: **switch the repository to private before the first ElevenLabs or Meshy file is committed.**

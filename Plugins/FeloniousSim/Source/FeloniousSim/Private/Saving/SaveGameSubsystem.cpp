@@ -2,6 +2,7 @@
 
 #include "Saving/SaveGameSubsystem.h"
 
+#include "CoreGlobals.h"
 #include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
@@ -9,6 +10,7 @@
 #include "Growing/PlantDataRows.h"
 #include "HAL/PlatformFileManager.h"
 #include "Misc/App.h"
+#include "Misc/ConfigCacheIni.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "Saving/SaveSections.h"
@@ -65,9 +67,9 @@ namespace
 			{
 				return true;
 			}
-			// On Linux a rename replaces the old file in one step. Windows refuses to rename
-			// over an existing file, so delete it first. The save store only does this when
-			// another good copy of the save exists, so it stays safe.
+			// Unreal's page for MoveFile says it won't replace an existing file, though on Linux
+			// the system's own rename does. When it refuses, delete the old file first. The save
+			// store only does this when another good copy of the save exists, so it stays safe.
 			if (Files().FileExists(*ToPath) && Files().DeleteFile(*ToPath))
 			{
 				return Files().MoveFile(*ToPath, *FromPath);
@@ -94,7 +96,7 @@ namespace
 
 		bool WriteFile(const std::string& Name, const SaveSim::FBytes& Bytes, bool bAppend)
 		{
-			TUniquePtr<IFileHandle> File(Files().OpenWrite(*PathOf(Name), bAppend));
+			TUniquePtr<IFileHandle> File(Files().OpenWrite(*PathOf(Name), bAppend, false));
 			if (!File)
 			{
 				return false;
@@ -111,6 +113,18 @@ namespace
 	{
 		return std::string(TCHAR_TO_UTF8(*Text));
 	}
+
+	// The game's version, from Project Settings > Project > Description. FApp::GetBuildVersion
+	// describes the engine's build instead, so it only fills in when the project has no version.
+	FString GameVersion()
+	{
+		FString Version;
+		if (GConfig && GConfig->GetString(TEXT("/Script/EngineSettings.GeneralProjectSettings"), TEXT("ProjectVersion"), Version, GGameIni) && !Version.IsEmpty())
+		{
+			return Version;
+		}
+		return FApp::GetBuildVersion();
+	}
 }
 
 USaveGameSubsystem* USaveGameSubsystem::Get(const UObject* WorldContextObject)
@@ -118,6 +132,13 @@ USaveGameSubsystem* USaveGameSubsystem::Get(const UObject* WorldContextObject)
 	const UWorld* World = WorldContextObject ? WorldContextObject->GetWorld() : nullptr;
 	UGameInstance* GameInstance = World ? World->GetGameInstance() : nullptr;
 	return GameInstance ? GameInstance->GetSubsystem<USaveGameSubsystem>() : nullptr;
+}
+
+FString USaveGameSubsystem::GetSaveFolder()
+{
+	// Unreal should set this for as long as it runs an automated test.
+	const FString Name = GIsAutomationTesting ? TEXT("FeloniousTests") : TEXT("Felonious");
+	return FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("SaveGames"), Name);
 }
 
 void USaveGameSubsystem::Deinitialize()
@@ -134,26 +155,38 @@ void USaveGameSubsystem::Deinitialize()
 	Super::Deinitialize();
 }
 
-bool USaveGameSubsystem::IsServerCopy() const
+bool USaveGameSubsystem::MayUseSave() const
 {
 	// Asked on every call, not only when the save opens: in co-op a guest's game can load its
 	// own solo run and later join someone else's game as a client.
 	const UGameInstance* GameInstance = GetGameInstance();
 	const UWorld* World = GameInstance ? GameInstance->GetWorld() : nullptr;
-	return World != nullptr && World->GetNetMode() != NM_Client;
+	if (World == nullptr || World->GetNetMode() == NM_Client)
+	{
+		return false;
+	}
+#if WITH_EDITOR
+	// A level made for a test starts fresh every time. Pressing Play in one by hand isn't an
+	// automated test to Unreal, so without this it would write into the run being played.
+	if (World->GetMapName().Contains(TEXT("L_Test_")))
+	{
+		return false;
+	}
+#endif
+	return true;
 }
 
 void USaveGameSubsystem::EnsureLoaded()
 {
-	// A client never opens the save, so it can never add to it, tidy it or delete it.
-	if (bLoadAttempted || !IsServerCopy())
+	// A client or a test level never opens the save, so it can never add to it, tidy it or delete it.
+	if (bLoadAttempted || !MayUseSave())
 	{
 		return;
 	}
 	bLoadAttempted = true;
 
-	const FString Folder = FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("SaveGames"), TEXT("Felonious"));
-	Storage = MakeUnique<FUnrealSaveStorage>(Folder);
+	OpenFolder = GetSaveFolder();
+	Storage = MakeUnique<FUnrealSaveStorage>(OpenFolder);
 	Store = MakeUnique<SaveSim::FSaveStore>(*Storage, "Run");
 	LoadReport = Store->Load(&SaveSim::CheckVersions);
 
@@ -167,7 +200,7 @@ void USaveGameSubsystem::EnsureLoaded()
 		return;
 	}
 	UE_LOG(LogFeloniousSim, Log, TEXT("Save: %s from %s, %d changes from the journal."),
-		LoadReport.bFoundSave ? TEXT("loaded") : TEXT("started a new save"), *Folder, LoadReport.JournalRecordsApplied);
+		LoadReport.bFoundSave ? TEXT("loaded") : TEXT("started a new save"), *OpenFolder, LoadReport.JournalRecordsApplied);
 
 	// Note which build saved last, for bug reports. The run's rules stay as they were.
 	SaveSim::FRunInfoSave Info;
@@ -176,7 +209,7 @@ void USaveGameSubsystem::EnsureLoaded()
 	{
 		SaveSim::ReadRunInfo(*Saved, Info, Problem);
 	}
-	Info.SavedByBuild = ToUtf8(FApp::GetBuildVersion());
+	Info.SavedByBuild = ToUtf8(GameVersion());
 	Store->Put(SaveSim::Section::RunInfo, "", SaveSim::WriteRunInfo(Info));
 }
 
@@ -203,7 +236,7 @@ void USaveGameSubsystem::ShowProblem(const FString& Message) const
 bool USaveGameSubsystem::SaveNow()
 {
 	EnsureLoaded();
-	if (!IsServerCopy() || !Store || !Store->CanWrite())
+	if (!MayUseSave() || !Store || !Store->CanWrite())
 	{
 		return false;
 	}
@@ -225,7 +258,7 @@ bool USaveGameSubsystem::SaveNow()
 bool USaveGameSubsystem::DeleteSave()
 {
 	EnsureLoaded();
-	if (!IsServerCopy() || !Store)
+	if (!MayUseSave() || !Store)
 	{
 		return false;
 	}
@@ -247,25 +280,25 @@ bool USaveGameSubsystem::DeleteSave()
 bool USaveGameSubsystem::HasLoadedSave()
 {
 	EnsureLoaded();
-	return IsServerCopy() && LoadReport.bLoaded && LoadReport.bFoundSave;
+	return MayUseSave() && LoadReport.bLoaded && LoadReport.bFoundSave;
 }
 
 bool USaveGameSubsystem::CanSave()
 {
 	EnsureLoaded();
-	return IsServerCopy() && Store && Store->CanWrite();
+	return MayUseSave() && Store && Store->CanWrite();
 }
 
 FString USaveGameSubsystem::GetProblem()
 {
 	EnsureLoaded();
-	return IsServerCopy() ? FString(UTF8_TO_TCHAR(LoadReport.Problem.c_str())) : FString();
+	return MayUseSave() ? FString(UTF8_TO_TCHAR(LoadReport.Problem.c_str())) : FString();
 }
 
 const SaveSim::FSection* USaveGameSubsystem::FindSection(uint16 Type, const FString& Key)
 {
 	EnsureLoaded();
-	if (!IsServerCopy() || !Store || !LoadReport.bLoaded)
+	if (!MayUseSave() || !Store || !LoadReport.bLoaded)
 	{
 		return nullptr;
 	}
@@ -291,7 +324,7 @@ bool USaveGameSubsystem::RemoveSection(uint16 Type, const FString& Key)
 bool USaveGameSubsystem::Commit(std::vector<SaveSim::FChange> Changes)
 {
 	EnsureLoaded();
-	if (!IsServerCopy() || !Store || !Store->CanWrite())
+	if (!MayUseSave() || !Store || !Store->CanWrite())
 	{
 		return false;
 	}

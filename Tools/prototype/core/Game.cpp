@@ -1,0 +1,1872 @@
+// The player's commands, the clock, the phone, the door and the night. See Game.h.
+
+#include "Game.h"
+
+#include <algorithm>
+#include <cmath>
+#include <cstdlib>
+#include <limits>
+
+namespace Proto
+{
+	namespace
+	{
+		std::vector<std::string> SplitWords(const std::string& Line)
+		{
+			std::vector<std::string> Words;
+			std::string Word;
+			for (const char Char : Line)
+			{
+				if (Char != ' ')
+				{
+					Word += Char;
+				}
+				else if (!Word.empty())
+				{
+					Words.push_back(Word);
+					Word.clear();
+				}
+			}
+			if (!Word.empty())
+			{
+				Words.push_back(Word);
+			}
+			return Words;
+		}
+
+		std::string WordAt(const std::vector<std::string>& Words, std::size_t Index)
+		{
+			return Index < Words.size() ? Words[Index] : std::string();
+		}
+
+		// A whole number of at most 15 digits, which JavaScript holds exactly.
+		bool ReadWhole(const std::string& Text, std::int64_t& Out)
+		{
+			const bool bNegative = !Text.empty() && Text[0] == '-';
+			const std::string Digits = bNegative ? Text.substr(1) : Text;
+			if (Digits.empty() || Digits.size() > 15 || Digits.find_first_not_of("0123456789") != std::string::npos)
+			{
+				return false;
+			}
+			Out = std::strtoll(Text.c_str(), nullptr, 10);
+			return true;
+		}
+
+		// A plain decimal such as 72.5. Nothing fancier: no exponents, no "nan".
+		bool ReadDecimal(const std::string& Text, double& Out)
+		{
+			const std::size_t Dot = Text.find('.');
+			std::int64_t Whole = 0;
+			std::int64_t Fraction = 0;
+			if (Dot == std::string::npos)
+			{
+				if (!ReadWhole(Text, Whole))
+				{
+					return false;
+				}
+				Out = static_cast<double>(Whole);
+				return true;
+			}
+			const std::string After = Text.substr(Dot + 1);
+			if (!ReadWhole(Text.substr(0, Dot), Whole) || After.empty() || After[0] == '-' || !ReadWhole(After, Fraction))
+			{
+				return false;
+			}
+			Out = std::strtod(Text.c_str(), nullptr);
+			return true;
+		}
+
+		std::string Lower(std::string Text)
+		{
+			for (char& Char : Text)
+			{
+				Char = Char >= 'A' && Char <= 'Z' ? static_cast<char>(Char - 'A' + 'a') : Char;
+			}
+			return Text;
+		}
+
+		// A name as the player meant it: no control characters, and no spaces at the ends.
+		std::string TidyName(const std::string& Typed)
+		{
+			std::string Name;
+			for (const char Char : Typed)
+			{
+				const unsigned char Byte = static_cast<unsigned char>(Char);
+				if (Byte >= 0x20 && Byte != 0x7F)
+				{
+					Name += Char;
+				}
+			}
+			const std::size_t First = Name.find_first_not_of(' ');
+			return First == std::string::npos ? "" : Name.substr(First, Name.find_last_not_of(' ') - First + 1);
+		}
+
+		int CharactersIn(const std::string& Utf8)
+		{
+			return static_cast<int>(std::count_if(Utf8.begin(), Utf8.end(), [](char Char) { return (static_cast<unsigned char>(Char) & 0xC0) != 0x80; }));
+		}
+
+		// Phones type a curly apostrophe where the table has a straight one.
+		std::string PlainApostrophes(std::string Text)
+		{
+			const std::string Curly = "\xE2\x80\x99";
+			for (std::size_t At = Text.find(Curly); At != std::string::npos; At = Text.find(Curly, At + 1))
+			{
+				Text.replace(At, Curly.size(), "'");
+			}
+			return Text;
+		}
+
+		std::string SimpleCue(const char* Name)
+		{
+			return FJson().Object().Str("cue", Name).Close().Text();
+		}
+
+		// The situation in DT_Barks for a line the selling model asks for.
+		const char* SituationOf(EconomySim::ELine Line)
+		{
+			using EconomySim::ELine;
+			switch (Line)
+			{
+			case ELine::FirstOrder: return "FirstOrder";
+			case ELine::Order: return "Order";
+			case ELine::Declined: return "Declined";
+			case ELine::DoorHello: return "DoorHello";
+			case ELine::Haggle: return "Haggle";
+			case ELine::MetInMiddle: return "MetInMiddle";
+			case ELine::HeldPays: return "HeldPays";
+			case ELine::HeldLeaves: return "HeldLeaves";
+			case ELine::TooExpensive: return "TooExpensive";
+			case ELine::Thanks: return "Thanks";
+			case ELine::LightBag: return "LightBag";
+			case ELine::HeavyBag: return "HeavyBag";
+			case ELine::RentReminder: return "RentReminder";
+			case ELine::RentTaken: return "RentTaken";
+			case ELine::NoAnswer: return "NoAnswer";
+			default: return ""; // the rest belong to later versions, or to the ending
+			}
+		}
+	}
+
+	FGame::FGame(const FWorld& InWorld) : W(InWorld) {}
+
+	// ---- One line in, one line out
+
+	std::string FGame::Call(const std::string& Line)
+	{
+		if (!W.Problems.empty())
+		{
+			FJson Json;
+			Json.Object().Bool("ok", false).Str("why", "BadTables").Array("problems");
+			for (const std::string& Problem : W.Problems)
+			{
+				Json.StrItem(Problem);
+			}
+			return Json.Close().Array("cues").Close().Object("view").Close().Close().Text();
+		}
+		const std::vector<std::string> Words = SplitWords(Line);
+		const std::string Verb = WordAt(Words, 0);
+		if (Verb == "rules")
+		{
+			return RulesJson();
+		}
+		if (Verb == "view")
+		{
+			return WholeView();
+		}
+		if (Verb == "save")
+		{
+			return FJson().Object().Str("save", R.Saves > 0 ? SaveText() : "").Close().Text();
+		}
+		if (Verb == "log")
+		{
+			return FJson().Object().Str("log", R.Log).Close().Text();
+		}
+		if (Verb == "state")
+		{
+			return StateJson();
+		}
+		if (Verb == "truth")
+		{
+			return TruthJson();
+		}
+		Why.clear();
+		Cues.clear();
+		const std::size_t Space = Line.find(' ');
+		Play(Verb, Words, Space == std::string::npos ? "" : Line.substr(Space + 1));
+		return Reply();
+	}
+
+	void FGame::Refuse(const std::string& Reason)
+	{
+		Why = Reason;
+	}
+
+	void FGame::Play(const std::string& Verb, const std::vector<std::string>& Words, const std::string& Rest)
+	{
+		if (Verb == "new")
+		{
+			std::int64_t Seed = 0;
+			if (!ReadWhole(WordAt(Words, 1), Seed) || Seed < 0)
+			{
+				Refuse("BadNumber");
+				return;
+			}
+			NewRun(static_cast<std::uint64_t>(Seed), WordAt(Words, 2));
+			return;
+		}
+		if (Verb == "resume")
+		{
+			std::string Problem;
+			if (!Resume(Rest, Problem))
+			{
+				Refuse(Problem);
+			}
+			return;
+		}
+		if (R.Phase == EPhase::Title)
+		{
+			Refuse("NotStarted");
+			return;
+		}
+		if (Verb == "tick")
+		{
+			std::int64_t Ms = 0;
+			if (!ReadWhole(WordAt(Words, 1), Ms) || Ms < 0)
+			{
+				Refuse("BadNumber");
+				return;
+			}
+			Tick(Ms);
+			return;
+		}
+		if (Verb == "wake")
+		{
+			if (R.Phase == EPhase::Summary)
+			{
+				Wake();
+			}
+			else
+			{
+				Refuse("NotAsleep");
+			}
+			return;
+		}
+		if (R.Phase != EPhase::Awake)
+		{
+			Refuse("NotAwake");
+			return;
+		}
+		PlayAwake(Verb, Words, Rest);
+	}
+
+	void FGame::PlayAwake(const std::string& Verb, const std::vector<std::string>& Words, const std::string& Rest)
+	{
+		if (R.bNaming && Verb != "name" && Verb != "suggest")
+		{
+			Refuse("NameFirst");
+			return;
+		}
+		if (R.bTrimming && Verb != "trim")
+		{
+			Refuse("TrimFirst");
+			return;
+		}
+		// Doing one thing lets go of the other.
+		if (Verb != "pour")
+		{
+			StopPouring();
+		}
+		if (Verb != "lamp")
+		{
+			LetGoOfLamp();
+		}
+
+		if (Verb == "sleep")
+		{
+			Sleep(false);
+		}
+		else if (!PlayCloset(Verb, Words) && !PlayTable(Verb, Words, Rest) && !PlayPhone(Verb, Words) && !PlayDoor(Verb, Words))
+		{
+			Refuse("Unknown");
+		}
+	}
+
+	void FGame::NewRun(std::uint64_t Seed, const std::string& Tester)
+	{
+		R = FRun();
+		R.Phase = EPhase::Awake;
+		R.Seed = Seed;
+		R.Tester = Tester;
+		R.Seeds = W.Seeds;
+		R.Baggies = W.Baggies;
+		R.LampCm = static_cast<float>(W.Tune("LampStartCm"));
+		// One stream for the hands, one for which line somebody says. The selling model has its own.
+		R.Hands = CraftSim::SeededRandom(static_cast<std::uint32_t>(Seed * 2654435761u));
+		R.Story = CraftSim::SeededRandom(static_cast<std::uint32_t>(Seed * 2246822519u + 1u));
+
+		// The jar in the closet: a carefully grown plant of the starter strain, cut down to size.
+		FTray Stash;
+		Stash.Key = "Tray1";
+		Stash.bStash = true;
+		PlantSim::FPlant Grown = PlantSim::NewPlant(*W.PlantRules);
+		for (int Hour = 0; Hour < PlantSim::HoursPerDay * 60 && Grown.Stage != PlantSim::EStage::Ripe; ++Hour)
+		{
+			if (Grown.Water < W.PlantRules->WaterComfortMin + 0.05f)
+			{
+				PlantSim::Water(Grown, *W.PlantRules, 0.8f);
+			}
+			PlantSim::AdvanceGameHour(Grown, *W.Strain, *W.PlantRules, PlantSim::LightAtCanopy(W.Lamp, true, W.Lamp.BestDistanceCm));
+		}
+		if (PlantSim::Harvest(Grown, *W.Strain, *W.PlantRules, W.PlantRules->DefaultTrimQuality, Stash.Batch))
+		{
+			const float Weight = PlantSim::WeightGrams(Stash.Batch);
+			Stash.Batch.DryGrams *= Weight > 0.f ? W.StashGrams / Weight : 0.f;
+			R.Trays.push_back(Stash);
+		}
+
+		// The scale starts on the size the first regular buys.
+		const EconomySim::FCustomer* First = nullptr;
+		for (const EconomySim::FCustomer& Customer : Setup().Customers)
+		{
+			First = First == nullptr || Customer.FirstDay < First->FirstDay ? &Customer : First;
+		}
+		R.Size = First != nullptr ? std::max(0, First->UsualOrder) : 0;
+
+		EconomySim::FEvents Start;
+		R.Economy = EconomySim::NewEconomy(Setup(), EconomySim::StartOfDay(1) + Setup().Rules.WakeUpHour * EconomySim::MinutesPerHour, Seed, Start);
+		R.Today.WokeDay = EconomySim::DayOf(Now());
+		StartLog();
+		Handle(Start);
+		Saved();
+	}
+
+	// ---- The closet
+
+	bool FGame::PlayCloset(const std::string& Verb, const std::vector<std::string>& Words)
+	{
+		if (Verb == "closet")
+		{
+			if (!R.bClosetOpened)
+			{
+				R.bClosetOpened = true;
+				Log(SessionSim::ClosetOpened());
+				Saved();
+			}
+		}
+		else if (Verb == "look")
+		{
+			if (!R.bPlanted)
+			{
+				Refuse("NothingPlanted");
+				return true;
+			}
+			Log(SessionSim::PlantChecked(PotKey));
+		}
+		else if (Verb == "soil")
+		{
+			Why = WhyNotSoil();
+			if (Why.empty())
+			{
+				R.bSoil = true;
+				Saved();
+			}
+		}
+		else if (Verb == "seed")
+		{
+			Why = WhyNotSeed();
+			if (Why.empty())
+			{
+				R.Plant = PlantSim::NewPlant(*W.PlantRules);
+				R.bPlanted = true;
+				R.bWatered = false;
+				R.Seeds -= 1;
+				R.Today.TipBurnBefore = 0.f;
+				R.Today.LegginessBefore = 0.f;
+				R.Today.bWokeSoaked = false;
+				Log(SessionSim::SeedPlanted(PotKey, W.StrainRow, W.PlantRulesRow));
+				Saved();
+			}
+		}
+		else if (Verb == "pour")
+		{
+			LetGoOfLamp();
+			Pour(Words);
+		}
+		else if (Verb == "lamp")
+		{
+			StopPouring();
+			MoveLamp(Words);
+		}
+		else if (Verb == "cut")
+		{
+			Why = WhyNotCut();
+			if (Why.empty())
+			{
+				R.bTrimming = true;
+				R.TrimStartedMs = R.SittingMs;
+			}
+		}
+		else if (Verb == "trim")
+		{
+			Trim(Words);
+		}
+		else if (Verb == "clear")
+		{
+			Why = WhyNotClear();
+			if (Why.empty())
+			{
+				R.bPlanted = false;
+				R.Plant = PlantSim::FPlant();
+				Log(SessionSim::PotCleared(PotKey));
+				Saved();
+			}
+		}
+		else if (Verb == "stash")
+		{
+			Why = WhyNotStash();
+			for (FTray& Tray : R.Trays)
+			{
+				if (Why.empty() && Tray.bStash)
+				{
+					Tray.bOnTable = true;
+					R.Tray = R.Tray.empty() ? Tray.Key : R.Tray;
+					if (const FBarkRow* Row = PickBark("Player", "Inspect_StashJar"))
+					{
+						SayCue(Fill(Row->Name, Row->Line, FMention()), "thought");
+					}
+					Saved();
+				}
+			}
+		}
+		else
+		{
+			return false;
+		}
+		return true;
+	}
+
+	void FGame::Pour(const std::vector<std::string>& Words)
+	{
+		if (WordAt(Words, 1) == "end")
+		{
+			StopPouring();
+			return;
+		}
+		std::int64_t Ms = 0;
+		if (!R.bPlanted)
+		{
+			Refuse("NothingPlanted");
+			return;
+		}
+		if (!ReadWhole(WordAt(Words, 1), Ms) || Ms <= 0)
+		{
+			Refuse("BadNumber");
+			return;
+		}
+		Ms = std::min(Ms, static_cast<std::int64_t>(W.Tune("PourSliceMaxMs")));
+		const bool bWasDripping = R.bPouring && WaterWithPour() > 1.f;
+		R.bPouring = true;
+		R.SincePourMs = 0;
+		R.PouredShare += static_cast<float>(W.Tune("PourPotSharePerSecond") * static_cast<double>(Ms) / 1000.0);
+		if (!bWasDripping && WaterWithPour() > 1.f)
+		{
+			Cue(SimpleCue("PotDrips"));
+		}
+	}
+
+	void FGame::StopPouring()
+	{
+		if (!R.bPouring)
+		{
+			return;
+		}
+		PlantSim::Water(R.Plant, *W.PlantRules, R.PouredShare);
+		Log(SessionSim::Watered(PotKey, R.PouredShare));
+		R.Today.bWatered = true;
+		R.bPouring = false;
+		R.PouredShare = 0.f;
+		R.bWatered = true;
+		Saved();
+	}
+
+	void FGame::MoveLamp(const std::vector<std::string>& Words)
+	{
+		if (WordAt(Words, 1) == "end")
+		{
+			LetGoOfLamp();
+			return;
+		}
+		double Height = 0.0;
+		if (!ReadDecimal(WordAt(Words, 1), Height))
+		{
+			Refuse("BadNumber");
+			return;
+		}
+		R.LampCm = static_cast<float>(std::clamp(Height, W.Tune("LampMinCm"), W.Tune("LampMaxCm")));
+		R.bLampHeld = true;
+	}
+
+	void FGame::LetGoOfLamp()
+	{
+		if (!R.bLampHeld)
+		{
+			return;
+		}
+		R.bLampHeld = false;
+		Log(SessionSim::LampSet(PotKey, W.Lamp, R.LampCm, true));
+		Saved();
+	}
+
+	void FGame::Trim(const std::vector<std::string>& Words)
+	{
+		if (!R.bTrimming)
+		{
+			Refuse("NotTrimming");
+			return;
+		}
+		if (WordAt(Words, 1) == "cancel")
+		{
+			R.bTrimming = false;
+			return;
+		}
+		const std::int64_t Cuts = static_cast<std::int64_t>(W.Tune("TrimCuts"));
+		std::int64_t Clean = 0;
+		std::int64_t Of = 0;
+		if (!ReadWhole(WordAt(Words, 1), Clean) || !ReadWhole(WordAt(Words, 2), Of) || Of != Cuts || Clean < 0 || Clean > Of)
+		{
+			Refuse("BadNumber");
+			return;
+		}
+		if (R.SittingMs - R.TrimStartedMs < Cuts * static_cast<std::int64_t>(W.Tune("TrimMinMsPerCut")))
+		{
+			Refuse("TooFast");
+			return;
+		}
+		const float CleanShare = static_cast<float>(Clean) / static_cast<float>(Of);
+		const CraftSim::FCraftResult Done = CraftSim::Craft(*W.Trim, W.CraftRules, CraftSim::FCrafter(), &CleanShare, 1, 0.f);
+		FTray Tray;
+		Tray.Key = "Tray" + std::to_string(R.Trays.size() + 1);
+		Tray.bOnTable = true;
+		R.bTrimming = false;
+		if (!PlantSim::Harvest(R.Plant, *W.Strain, *W.PlantRules, Done.Finish, Tray.Batch))
+		{
+			Refuse("NothingToCut");
+			return;
+		}
+		Log(SessionSim::Harvested(PotKey, Tray.Key, CleanShare, Done.Finish, PlantSim::WeightGrams(Tray.Batch)));
+		R.bPlanted = false;
+		R.Plant = PlantSim::FPlant();
+		if (!(R.Pan.TrueGrams > 0.f))
+		{
+			R.Tray = Tray.Key;
+		}
+		R.Trays.push_back(Tray);
+		Saved();
+	}
+
+	// ---- The table
+
+	bool FGame::PlayTable(const std::string& Verb, const std::vector<std::string>& Words, const std::string& Rest)
+	{
+		if (Verb == "tray")
+		{
+			const FTray* Wanted = FindTray(WordAt(Words, 1));
+			if (Wanted == nullptr)
+			{
+				Refuse("NoSuchTray");
+			}
+			else if (!Wanted->bOnTable)
+			{
+				Refuse("TrayInCloset");
+			}
+			else if (Wanted->Key != R.Tray)
+			{
+				if (CraftSim::ScaleReading(R.Pan.TrueGrams, W.ScaleStepGrams) > 0.f)
+				{
+					Refuse("PanNotEmpty");
+					return true;
+				}
+				if (R.Pan.TrueGrams > 0.f)
+				{
+					// Dust the display doesn't show goes back where it came from.
+					const float Dust = CraftSim::TakeFromPan(R.Pan, W.CraftRules, CraftSim::EGrab::Handful, R.Hands);
+					Log(SessionSim::Grabbed(ScaleKey, R.Tray, CraftSim::EGrab::Handful, false, Dust));
+				}
+				R.Tray = Wanted->Key;
+				Saved();
+			}
+		}
+		else if (Verb == "size")
+		{
+			const std::vector<EconomySim::FPackageSize>& Sizes = Setup().PackageSizes;
+			const auto Found = std::find_if(Sizes.begin(), Sizes.end(), [&Words](const EconomySim::FPackageSize& Size) { return Size.Name == WordAt(Words, 1); });
+			if (Found == Sizes.end())
+			{
+				Refuse("NoSuchSize");
+				return true;
+			}
+			R.Size = static_cast<int>(Found - Sizes.begin());
+		}
+		else if (Verb == "add" || Verb == "take")
+		{
+			const bool bAdd = Verb == "add";
+			CraftSim::EGrab Grab = CraftSim::EGrab::Pinch;
+			if (!SessionSim::FindGrab(WordAt(Words, 1), Grab))
+			{
+				Refuse("NoSuchGrab");
+				return true;
+			}
+			Why = bAdd ? WhyNotWeigh() : R.Pan.TrueGrams > 0.f ? "" : "PanEmpty";
+			const FTray* Tray = TrayInUse();
+			if (!Why.empty() || Tray == nullptr)
+			{
+				return true;
+			}
+			const float Target = Setup().PackageSizes[static_cast<std::size_t>(R.Size)].Grams;
+			const auto AtTarget = [this, Target]()
+			{
+				return std::fabs(CraftSim::ScaleReading(R.Pan.TrueGrams, W.ScaleStepGrams) - Target) < 0.5f * W.ScaleStepGrams;
+			};
+			const bool bWasAtTarget = AtTarget();
+			const float Moved = bAdd ? CraftSim::AddToPan(R.Pan, Tray->Batch, W.CraftRules, Grab, R.Hands)
+				: CraftSim::TakeFromPan(R.Pan, W.CraftRules, Grab, R.Hands);
+			Log(SessionSim::Grabbed(ScaleKey, Tray->Key, Grab, bAdd, Moved));
+			if (AtTarget() && !bWasAtTarget)
+			{
+				Cue(SimpleCue("ScaleBeep"));
+			}
+			Saved();
+		}
+		else if (Verb == "seal")
+		{
+			Why = WhyNotSeal();
+			if (!Why.empty())
+			{
+				return true;
+			}
+			if (R.ProductName.empty() && !TrayInUse()->bStash)
+			{
+				R.bNaming = true; // it goes on every bag, so the first one waits for it
+				R.bNameRefused = false;
+				return true;
+			}
+			Seal();
+		}
+		else if (Verb == "name")
+		{
+			Name(Rest);
+		}
+		else if (Verb == "suggest")
+		{
+			if (!R.bNaming)
+			{
+				Refuse("NotNaming");
+				return true;
+			}
+			if (!W.NameSuggestions.empty())
+			{
+				const std::size_t Count = W.NameSuggestions.size();
+				const std::size_t Pick = std::min(Count - 1, static_cast<std::size_t>(CraftSim::NextUnit(R.Story) * static_cast<float>(Count)));
+				Cue(FJson().Object().Str("cue", "NameSuggested").Str("text", W.NameSuggestions[Pick]).Close().Text());
+			}
+		}
+		else if (Verb == "count")
+		{
+			Cue(FJson().Object().Str("cue", "JarCount").Int("cents", R.Economy.Cash).Close().Text());
+		}
+		else
+		{
+			return false;
+		}
+		return true;
+	}
+
+	void FGame::Seal()
+	{
+		FTray* Tray = FindTray(R.Tray);
+		FShelfBag Sealed;
+		if (Tray == nullptr
+			|| !CraftSim::SealBag(R.Pan, Tray->Batch, *W.PlantRules, W.Bag->Steps[0], Setup().PackageSizes[static_cast<std::size_t>(R.Size)].Grams,
+				W.ScaleStepGrams, W.BaggieSmellCut, Sealed.Bag))
+		{
+			Refuse("PanEmpty");
+			return;
+		}
+		Sealed.Number = ++R.BagsNumbered;
+		Sealed.bStash = Tray->bStash;
+		R.Baggies -= 1;
+		Log(SessionSim::BagSealed(ScaleKey, Tray->Key, Sealed.Number, Sealed.Bag));
+		R.Bags.push_back(Sealed);
+		Cue(FJson().Object().Str("cue", "BagSealed").Int("number", Sealed.Number).Close().Text());
+		Saved();
+	}
+
+	void FGame::Name(const std::string& Text)
+	{
+		const std::string Name = TidyName(Text);
+		R.bNameRefused = false;
+		if (!R.bNaming)
+		{
+			Refuse("NotNaming");
+		}
+		else if (Name.empty())
+		{
+			Refuse("NameEmpty");
+		}
+		else if (CharactersIn(Name) > static_cast<int>(W.Tune("NameMaxLength")))
+		{
+			Refuse("NameTooLong");
+		}
+		else if (Lower(PlainApostrophes(Name)) == Lower(W.StashName))
+		{
+			R.bNameRefused = true;
+			Refuse("NameRefused");
+		}
+		else
+		{
+			R.ProductName = Name; // never written to the session log: it is what somebody typed
+			R.bNaming = false;
+			Seal();
+		}
+	}
+
+	// ---- The phone
+
+	bool FGame::PlayPhone(const std::string& Verb, const std::vector<std::string>& Words)
+	{
+		if (Verb == "phone")
+		{
+			R.bPhoneLit = false;
+			R.BuzzesLeft = 0;
+		}
+		else if (Verb == "read")
+		{
+			const std::string Contact = WordAt(Words, 1);
+			bool bFound = false;
+			for (FMessage& Text : R.Texts)
+			{
+				if (Text.Contact == Contact)
+				{
+					bFound = true;
+					Text.bRead = true;
+				}
+			}
+			if (!bFound)
+			{
+				Refuse("NoSuchThread");
+				return true;
+			}
+			R.bPhoneLit = R.bPhoneLit && Unread() > 0;
+			Saved();
+		}
+		else if (Verb == "accept" || Verb == "decline")
+		{
+			const bool bAccept = Verb == "accept";
+			std::int64_t Id = 0;
+			const EconomySim::FOrder* Order = ReadWhole(WordAt(Words, 1), Id) && Id > 0 && Id < 1000000000 ? EconomySim::FindOrder(R.Economy, static_cast<int>(Id)) : nullptr;
+			if (Order == nullptr || Order->Status != EconomySim::EOrderStatus::Texted)
+			{
+				Refuse("NoSuchOrder");
+				return true;
+			}
+			Why = bAccept ? WhyNotAccept() : "";
+			if (!Why.empty())
+			{
+				return true;
+			}
+			Log(SessionSim::OrderAnswered(static_cast<int>(Id), bAccept));
+			EconomySim::FEvents Events;
+			EconomySim::AnswerOrder(R.Economy, Setup(), static_cast<int>(Id), bAccept, Events);
+			Handle(Events);
+			Saved();
+		}
+		else if (Verb == "price")
+		{
+			std::int64_t Cents = 0;
+			if (!ReadWhole(WordAt(Words, 1), Cents) || Cents < 0)
+			{
+				Refuse("BadNumber");
+				return true;
+			}
+			const std::int64_t Step = std::max<std::int64_t>(1, static_cast<std::int64_t>(W.Tune("PriceStepCents")));
+			const FCents Set = EconomySim::SetPricePerGram(R.Economy, Setup(), (Cents + Step / 2) / Step * Step);
+			Log(SessionSim::PriceSet(Set));
+			Saved();
+		}
+		else
+		{
+			return false;
+		}
+		return true;
+	}
+
+	// ---- The door
+
+	bool FGame::PlayDoor(const std::string& Verb, const std::vector<std::string>& Words)
+	{
+		std::int64_t Number = 0;
+		if (Verb == "door" && WordAt(Words, 1) == "open")
+		{
+			OpenDoor();
+		}
+		else if (Verb == "door" && WordAt(Words, 1) == "close")
+		{
+			CloseDoor();
+		}
+		else if (Verb == "offer")
+		{
+			Offer(ReadWhole(WordAt(Words, 1), Number) ? Number : 0);
+		}
+		else if (Verb == "hold" || Verb == "middle")
+		{
+			Answer(Verb == "hold");
+		}
+		else
+		{
+			return false;
+		}
+		return true;
+	}
+
+	void FGame::OpenDoor()
+	{
+		if (!R.bDoorOpen)
+		{
+			R.bDoorOpen = true;
+			Cue(SimpleCue("Chain"));
+			UpdateDoor();
+		}
+	}
+
+	void FGame::CloseDoor()
+	{
+		if (!R.bDoorOpen)
+		{
+			return;
+		}
+		R.bDoorOpen = false;
+		if (R.Caller != 0)
+		{
+			const int OrderId = R.Caller;
+			Log(SessionSim::SentAway(OrderId));
+			if (FOrderCard* Card = FindCard(OrderId))
+			{
+				Card->Ended = "SentAway";
+			}
+			EconomySim::FEvents Events;
+			EconomySim::SendAway(R.Economy, Setup(), OrderId, Events);
+			R.OfferedBag = 0;
+			Handle(Events);
+			Saved();
+		}
+	}
+
+	void FGame::Offer(std::int64_t Number)
+	{
+		const EconomySim::FOrder* Order = EconomySim::FindOrder(R.Economy, R.Caller);
+		const FShelfBag* Bag = Number > 0 && Number <= R.BagsNumbered ? FindBag(static_cast<int>(Number)) : nullptr;
+		if (!R.bDoorOpen)
+		{
+			Refuse("DoorShut");
+			return;
+		}
+		if (Order == nullptr)
+		{
+			Refuse("NobodyThere");
+			return;
+		}
+		if (Order->Status == EconomySim::EOrderStatus::Haggling)
+		{
+			Refuse("AnswerFirst");
+			return;
+		}
+		if (Bag == nullptr)
+		{
+			Refuse("NoSuchBag");
+			return;
+		}
+		Log(SessionSim::BagOffered(R.Caller, Bag->Number));
+		R.OfferedBag = Bag->Number;
+		EconomySim::FEvents Events;
+		const EconomySim::EOfferResult Result = EconomySim::OfferBag(R.Economy, Setup(), R.Caller, EconomySim::BagForSale(Bag->Bag), Events);
+		if (Result == EconomySim::EOfferResult::BagTooLight)
+		{
+			Refuse("BagTooLight");
+		}
+		Handle(Events);
+		SettleBag(Result);
+	}
+
+	void FGame::Answer(bool bHold)
+	{
+		const EconomySim::FOrder* Order = EconomySim::FindOrder(R.Economy, R.Caller);
+		if (!R.bDoorOpen || Order == nullptr || Order->Status != EconomySim::EOrderStatus::Haggling)
+		{
+			Refuse("NotHaggling");
+			return;
+		}
+		Log(SessionSim::HaggleAnswered(R.Caller, bHold));
+		EconomySim::FEvents Events;
+		const EconomySim::EOfferResult Result = EconomySim::AnswerHaggle(R.Economy, Setup(), R.Caller,
+			bHold ? EconomySim::EHaggleAnswer::Hold : EconomySim::EHaggleAnswer::MeetInMiddle, Events);
+		Handle(Events);
+		SettleBag(Result);
+	}
+
+	void FGame::SettleBag(EconomySim::EOfferResult Result)
+	{
+		if (Result == EconomySim::EOfferResult::Sold)
+		{
+			const int Number = R.OfferedBag;
+			R.Bags.erase(std::remove_if(R.Bags.begin(), R.Bags.end(), [Number](const FShelfBag& Bag) { return Bag.Number == Number; }), R.Bags.end());
+		}
+		if (Result != EconomySim::EOfferResult::Haggling)
+		{
+			R.OfferedBag = 0;
+		}
+		Saved();
+	}
+
+	// ---- The clock
+
+	void FGame::Tick(std::int64_t Ms)
+	{
+		Ms = std::min(Ms, static_cast<std::int64_t>(W.Tune("TickMaxMs")));
+		R.SittingMs += Ms;
+		if (R.Phase != EPhase::Awake)
+		{
+			return;
+		}
+		if (R.bPouring)
+		{
+			R.SincePourMs += Ms;
+			if (R.SincePourMs > static_cast<std::int64_t>(W.Tune("PourForgetMs")))
+			{
+				StopPouring();
+			}
+		}
+		R.CarryMs += Ms;
+		while (R.CarryMs >= W.MsPerGameMinute && R.Phase == EPhase::Awake)
+		{
+			R.CarryMs -= W.MsPerGameMinute;
+			StepMinute();
+		}
+		if (R.Phase == EPhase::Awake)
+		{
+			Nudge(Ms);
+		}
+	}
+
+	void FGame::StepMinute()
+	{
+		Advance(Now() + 1);
+		if (R.Economy.bEvicted)
+		{
+			EndRun();
+			return;
+		}
+		if (Now() % EconomySim::MinutesPerHour == 0)
+		{
+			HourPassed();
+		}
+		UpdateDoor();
+		BuzzAgain();
+		if (Now() >= EconomySim::StartOfDay(R.Today.WokeDay + 1) + static_cast<FMinute>(W.Tune("PassOutHour")) * EconomySim::MinutesPerHour)
+		{
+			Sleep(true);
+		}
+	}
+
+	// Runs the selling side to this minute, and lets the texts that were on their way arrive.
+	void FGame::Advance(FMinute Minute)
+	{
+		EconomySim::FEvents Events;
+		EconomySim::AdvanceTo(R.Economy, Setup(), Minute, Events);
+		Handle(Events);
+		for (std::size_t Index = 0; Index < R.OnTheWay.size();)
+		{
+			if (R.OnTheWay[Index].Minute > Now())
+			{
+				++Index;
+				continue;
+			}
+			const FMessage Arrived = R.OnTheWay[Index];
+			R.OnTheWay.erase(R.OnTheWay.begin() + static_cast<std::ptrdiff_t>(Index));
+			Deliver(Arrived, false);
+		}
+	}
+
+	// The plant lives an hour under the lamp as it hangs now.
+	void FGame::HourPassed()
+	{
+		LetGo();
+		if (R.bPlanted)
+		{
+			const std::uint32_t Happened = PlantSim::AdvanceGameHour(R.Plant, *W.Strain, *W.PlantRules, LightNow());
+			Log(SessionSim::PlantHours(PotKey, 1), Now(), 0);
+			if ((Happened & PlantSim::Event::StageChanged) != 0)
+			{
+				Log(SessionSim::StageChanged(PotKey, R.Plant.Stage), Now(), 0);
+				if (!R.bAsleep && R.Plant.Stage == PlantSim::EStage::Seedling)
+				{
+					Cue(SimpleCue("Sprout"));
+				}
+				if (!R.bAsleep)
+				{
+					Cue(FJson().Object().Str("cue", "Stage").Str("stage", StageRow(R.Plant.Stage)).Close().Text());
+				}
+			}
+			R.Today.bPlantDied = R.Today.bPlantDied || (Happened & PlantSim::Event::Died) != 0;
+			R.bTrimming = R.bTrimming && PlantSim::CanHarvest(R.Plant);
+		}
+		Saved();
+	}
+
+	void FGame::Sleep(bool bPassedOut)
+	{
+		LetGo();
+		R.bTrimming = false;
+		R.bNaming = false;
+		CloseDoor();
+		Log(SessionSim::SleepStarted(), Now(), bPassedOut ? 0 : 1);
+		R.bAsleep = true;
+		R.Summary = FSummary();
+		WritePlantLine();
+
+		const int Day = EconomySim::DayOf(Now());
+		const int WakeUpHour = Setup().Rules.WakeUpHour;
+		const FMinute Morning = EconomySim::StartOfDay(EconomySim::HourOf(Now()) < WakeUpHour ? Day : Day + 1) + WakeUpHour * EconomySim::MinutesPerHour;
+		while (Now() < Morning && !R.Economy.bEvicted)
+		{
+			Advance(std::min(Morning, (Now() / EconomySim::MinutesPerHour + 1) * EconomySim::MinutesPerHour));
+			if (!R.Economy.bEvicted && Now() % EconomySim::MinutesPerHour == 0)
+			{
+				HourPassed();
+			}
+		}
+		UpdateDoor();
+		if (R.Economy.bEvicted)
+		{
+			EndRun();
+			return;
+		}
+		WriteMoneyLine(bPassedOut);
+		if (!R.Summary.Plant.Row.empty())
+		{
+			// The summary's plant line is what sends the player to the pot in the morning.
+			std::string Name = R.Summary.Plant.Row;
+			const std::size_t At = Name.find("Summary_");
+			Log(SessionSim::Nudged(At == std::string::npos ? Name : Name.substr(At)), Now(), 0);
+		}
+		FToday Tomorrow;
+		Tomorrow.WokeDay = EconomySim::DayOf(Now());
+		Tomorrow.TipBurnBefore = R.Today.TipBurnBefore;
+		Tomorrow.LegginessBefore = R.Today.LegginessBefore;
+		Tomorrow.bWokeSoaked = RootsSoaked();
+		Tomorrow.bPlantDied = R.Today.bPlantDied;
+		R.Today = Tomorrow;
+		R.Phase = EPhase::Summary;
+		Saved();
+		Cue(SimpleCue("Saved"));
+	}
+
+	void FGame::Wake()
+	{
+		Log(SessionSim::Woke());
+		R.bAsleep = false;
+		R.Phase = EPhase::Awake;
+		R.CarryMs = 0;
+		R.TeachingStep = -1;
+		R.StepMs = 0;
+		R.QuietMs = 0;
+		R.bQuietNudged = false;
+		if (R.bPhoneLit)
+		{
+			Buzz();
+		}
+		UpdateDoor();
+		Saved();
+	}
+
+	void FGame::EndRun()
+	{
+		R.Phase = EPhase::Evicted;
+		R.bAsleep = false;
+		R.bPouring = false;
+		R.bLampHeld = false;
+		R.bTrimming = false;
+		R.bNaming = false;
+		R.bDoorOpen = false;
+		R.bPhoneLit = false;
+		for (FOrderCard& Card : R.Cards)
+		{
+			Card.Ended = Card.Ended.empty() ? "Missed" : Card.Ended;
+		}
+		UpdateDoor();
+		Saved();
+		Cue(SimpleCue("Saved"));
+	}
+
+	// ---- What the models say happened
+
+	void FGame::Handle(const EconomySim::FEvents& Events)
+	{
+		for (const EconomySim::FEvent& Event : Events)
+		{
+			HandleOne(Event);
+		}
+		UpdateDoor();
+	}
+
+	void FGame::HandleOne(const EconomySim::FEvent& Event)
+	{
+		using EconomySim::EEventType;
+		Log(SessionSim::Happened(Event, Setup()), Event.Minute, 0);
+
+		const std::string Speaker = Event.Customer >= 0 && Event.Customer < static_cast<int>(Setup().Customers.size())
+			? Setup().Customers[static_cast<std::size_t>(Event.Customer)].Name
+			: LandlordRow;
+		FMention Mention;
+		Mention.Package = Event.Package;
+		Mention.Visit = Event.VisitMinute;
+		Mention.Grams = Event.Grams;
+		Mention.Product = ProductOnSale();
+		if (const FShelfBag* Bag = FindBag(R.OfferedBag))
+		{
+			Mention.Product = Product(Bag->bStash);
+		}
+		if (Event.Type == EEventType::OrderTexted)
+		{
+			FOrderCard Card;
+			Card.Id = Event.OrderId;
+			Card.Customer = Event.Customer;
+			Card.Package = Event.Package;
+			Card.VisitMinute = Event.VisitMinute;
+			R.Cards.push_back(Card);
+		}
+		FOrderCard Unknown; // an order this phone never saw
+		FOrderCard* Known = FindCard(Event.OrderId);
+		FOrderCard& Card = Known != nullptr ? *Known : Unknown;
+		const auto End = [&Card](const char* How, FCents Price)
+		{
+			Card.Ended = Card.Ended.empty() ? How : Card.Ended;
+			Card.Price = Price;
+		};
+		const auto Left = [this, &Speaker, &Card]()
+		{
+			Cue(FJson().Object().Str("cue", "CallerLeft").Str("customer", Speaker).Str("how", Card.Ended).Close().Text());
+		};
+		const std::string Situation = SituationOf(Event.Line);
+
+		switch (Event.Type)
+		{
+		case EEventType::OrderTexted:
+			Say(Speaker, Situation, Mention, Event.OrderId);
+			break;
+		case EEventType::OrderDeclined:
+			End("Declined", PriceOf(Event.Package));
+			if (const FBarkRow* Row = PickBark(Speaker, Situation))
+			{
+				Deliver({ Speaker, Now(), Fill(Row->Name, Row->Line, Mention), 0, false }, true); // the player is looking at this thread
+			}
+			break;
+		case EEventType::OrderExpired:
+			End("Missed", PriceOf(Event.Package));
+			break;
+		case EEventType::VisitorArrived:
+			Card.bFirstVisit = Event.bFirstVisit;
+			break;
+		case EEventType::VisitorLeft:
+			End("GaveUp", PriceOf(Event.Package));
+			if (Situation.empty())
+			{
+				Left();
+			}
+			else
+			{
+				Say(Speaker, Situation, Mention); // nobody opened, so they text
+			}
+			break;
+		case EEventType::HaggleStarted:
+			if (const EconomySim::FOrder* Order = EconomySim::FindOrder(R.Economy, Event.OrderId))
+			{
+				Mention.Offer = Order->OfferPrice;
+				Mention.Middle = Order->MiddlePrice;
+				Mention.Price = Order->AskPrice;
+			}
+			Say(Speaker, Situation, Mention);
+			break;
+		case EEventType::SaleCompleted:
+			End("Sold", Event.Amount);
+			Mention.Middle = Event.Amount;
+			Mention.Price = Event.Amount;
+			Cue(FJson().Object().Str("cue", "Cash").Int("cents", Event.Amount).Close().Text());
+			Say(Speaker, Situation, Mention);
+			if (Event.BagLine != EconomySim::ELine::None)
+			{
+				Say(Speaker, SituationOf(Event.BagLine), Mention);
+				R.Today.bShorted = R.Today.bShorted || Event.BagLine == EconomySim::ELine::LightBag;
+			}
+			Left();
+			break;
+		case EEventType::WalkedAway:
+			End("WalkedAway", Event.Amount);
+			Mention.Price = Event.Amount;
+			Say(Speaker, Situation, Mention);
+			Left();
+			break;
+		case EEventType::RentReminder:
+			Say(Speaker, Situation, Mention);
+			break;
+		case EEventType::BillPaid:
+			R.Today.bRentPaid = true;
+			Say(Speaker, Situation, Mention);
+			break;
+		default:
+			break; // the day's end shows in the summary; the rest belong to later versions
+		}
+	}
+
+	// Who is at the door, and what they do about it.
+	void FGame::UpdateDoor()
+	{
+		const std::vector<HallwaySim::FCaller> Callers = HallwaySim::CallersFromOrders(W.Hall.Setup, R.Economy, Setup(), 0);
+		const int First = HallwaySim::AtTheDoor(Callers, Now());
+		const int OrderId = First < 0 ? 0 : Callers[static_cast<std::size_t>(First)].Id;
+		if (OrderId != R.Caller)
+		{
+			R.Caller = OrderId;
+			R.Knocks.clear();
+			R.NextKnock = 0;
+			if (OrderId != 0)
+			{
+				const HallwaySim::FCaller& Caller = Callers[static_cast<std::size_t>(First)];
+				R.Knocks = HallwaySim::PlanKnocks(W.Hall.Setup, Caller.Person, std::max(Caller.VisitMinute, Now()), Caller.LeaveMinute, 0.0);
+			}
+		}
+		if (OrderId == 0 || R.bAsleep)
+		{
+			return;
+		}
+		if (R.bDoorOpen)
+		{
+			// Only the first look counts: whoever has seen you already isn't greeted again.
+			EconomySim::FEvents Events;
+			if (EconomySim::AnswerDoor(R.Economy, Setup(), OrderId, Events))
+			{
+				Log(SessionSim::DoorAnswered(OrderId));
+				Handle(Events);
+				Greet(OrderId);
+			}
+			return;
+		}
+		for (; R.NextKnock < R.Knocks.size() && R.Knocks[R.NextKnock].Minute <= Now(); ++R.NextKnock)
+		{
+			const HallwaySim::ECue Knock = R.Knocks[R.NextKnock].Cue;
+			if (Knock == HallwaySim::ECue::Knocks || Knock == HallwaySim::ECue::KnocksAgain)
+			{
+				Cue(FJson().Object().Str("cue", "Knock").Str("knock", KnockOf(OrderId)).Bool("again", Knock == HallwaySim::ECue::KnocksAgain).Close().Text());
+			}
+		}
+	}
+
+	// The first words through the gap: the customer's own scene on their first visit, a hello after that.
+	void FGame::Greet(int OrderId)
+	{
+		const FOrderCard* Card = FindCard(OrderId);
+		if (Card == nullptr || Card->Customer < 0)
+		{
+			return;
+		}
+		const std::string& Name = Setup().Customers[static_cast<std::size_t>(Card->Customer)].Name;
+		FMention Mention;
+		Mention.Package = Card->Package;
+		Mention.Visit = Card->VisitMinute;
+		Mention.Product = ProductOnSale();
+		if (Card->bFirstVisit)
+		{
+			const FSceneRow* Row = nullptr;
+			for (const FSceneRow& Candidate : W.Scenes)
+			{
+				Row = Row == nullptr && Candidate.Scene == Name + "_FirstDoor" ? &Candidate : Row;
+			}
+			// The rows name the one after them. No scene is longer than the table.
+			std::size_t Steps = 0;
+			for (; Row != nullptr && Steps < W.Scenes.size(); Row = W.SceneRow(Row->Next), ++Steps)
+			{
+				SayCue(Fill(Row->Name, Row->Line, Mention), "door");
+			}
+			if (Steps > 0)
+			{
+				return;
+			}
+		}
+		Say(Name, "DoorHello", Mention);
+	}
+
+	void FGame::Deliver(FMessage Message, bool bQuietly)
+	{
+		Message.bRead = bQuietly;
+		R.Texts.push_back(Message);
+		if (bQuietly)
+		{
+			return;
+		}
+		R.LastContact = Message.Contact;
+		R.bPhoneLit = true;
+		if (!R.bAsleep)
+		{
+			Buzz();
+		}
+	}
+
+	void FGame::Buzz()
+	{
+		R.BuzzesLeft = static_cast<int>(W.Tune("PhoneRebuzzTimes"));
+		R.NextBuzz = Now() + static_cast<FMinute>(W.Tune("PhoneRebuzzGameMinutes"));
+		Cue(FJson().Object().Str("cue", "PhoneBuzz").Str("contact", R.LastContact).Bool("again", false).Close().Text());
+	}
+
+	void FGame::BuzzAgain()
+	{
+		if (R.bPhoneLit && R.BuzzesLeft > 0 && Now() >= R.NextBuzz)
+		{
+			R.BuzzesLeft -= 1;
+			R.NextBuzz = Now() + static_cast<FMinute>(W.Tune("PhoneRebuzzGameMinutes"));
+			Cue(FJson().Object().Str("cue", "PhoneBuzz").Str("contact", R.LastContact).Bool("again", true).Close().Text());
+		}
+	}
+
+	// ---- Nudges: the room asks, once a day each, when the player seems stuck (docs/first-ten-minutes.md)
+
+	void FGame::Nudge(std::int64_t Ms)
+	{
+		// The first lesson not learned yet, and the row of tuning.csv that says how long to wait for it.
+		struct FLesson
+		{
+			const char* Step;
+			const char* After;
+			bool* bDone;
+		};
+		const FLesson Lessons[] = {
+			{ "OpenCloset", "NudgeClosetSeconds", &R.Today.bNudgedCloset },
+			{ "FillPot", "NudgeSoilSeconds", &R.Today.bNudgedSoil },
+			{ "PlantSeed", "NudgeSeedSeconds", &R.Today.bNudgedSeed },
+			{ "FirstWatering", "NudgeWaterSeconds", &R.Today.bNudgedWater },
+		};
+		const auto MsOf = [this](const char* Row) { return static_cast<std::int64_t>(W.Tune(Row) * 1000.0); };
+
+		int Step = -1;
+		if (!R.bClosetOpened)
+		{
+			Step = 0;
+		}
+		else if (!R.bSoil)
+		{
+			Step = 1;
+		}
+		else if (!R.bPlanted)
+		{
+			Step = R.Seeds > 0 ? 2 : -1;
+		}
+		else if (!R.bWatered && R.Plant.Stage != PlantSim::EStage::Dead)
+		{
+			Step = 3;
+		}
+		if (Step != R.TeachingStep)
+		{
+			R.TeachingStep = Step;
+			R.StepMs = 0;
+		}
+		R.StepMs += Ms;
+		if (Step >= 0 && !*Lessons[Step].bDone && R.StepMs >= MsOf(Lessons[Step].After))
+		{
+			*Lessons[Step].bDone = true;
+			PlayNudge(Lessons[Step].Step);
+		}
+
+		if (!IsNight() && NothingPending())
+		{
+			R.QuietMs += Ms;
+			if (!R.bQuietNudged && R.QuietMs >= MsOf("NudgeQuietSeconds"))
+			{
+				R.bQuietNudged = true;
+				PlayNudge("SkipQuiet");
+			}
+		}
+		else
+		{
+			R.QuietMs = 0;
+			R.bQuietNudged = false;
+		}
+
+		const FMinute BedTime = EconomySim::StartOfDay(R.Today.WokeDay) + Setup().Rules.NightStartHour * EconomySim::MinutesPerHour
+			+ static_cast<FMinute>(W.Tune("NudgeBedGameMinutes"));
+		if (!R.Today.bNudgedBed && Now() >= BedTime)
+		{
+			R.Today.bNudgedBed = true;
+			PlayNudge("GoToBed");
+		}
+	}
+
+	void FGame::PlayNudge(const char* Step)
+	{
+		Log(SessionSim::Nudged(Step), Now(), 0);
+		Cue(FJson().Object().Str("cue", "Nudge").Str("step", Step).Close().Text());
+	}
+
+	// ---- The night's two lines
+
+	void FGame::WritePlantLine()
+	{
+		const PlantSim::FPlant& Plant = R.Plant;
+		const PlantSim::FRules& Rules = *W.PlantRules;
+		const bool bDead = R.bPlanted && Plant.Stage == PlantSim::EStage::Dead;
+		const bool bEmpty = !R.bPlanted || bDead;
+		const float Gap = R.LampCm - PlantHeight();
+		std::string Situation;
+		if (R.Today.bPlantDied)
+		{
+			Situation = "Summary_PlantDied";
+		}
+		else if (bEmpty)
+		{
+			Situation = R.Seeds > 0 ? "Summary_NothingPlanted" : "";
+		}
+		else if (Plant.Stage == PlantSim::EStage::Ripe || Plant.Stage == PlantSim::EStage::Overripe)
+		{
+			Situation = "Summary_PlantReady";
+		}
+		else if (Plant.TipBurn > R.Today.TipBurnBefore)
+		{
+			Situation = "Summary_Burned";
+		}
+		else if (R.Today.bWokeSoaked && R.Today.bWatered && RootsSoaked() && Plant.Water > Rules.WaterComfortMax)
+		{
+			Situation = "Summary_Soggy"; // more water on a pot that was still soaked: one full pour can't do this, however early the day ends
+		}
+		else if (Plant.Water < Rules.WaterComfortMin)
+		{
+			Situation = "Summary_Thirsty";
+		}
+		else if (Plant.Legginess > R.Today.LegginessBefore && Gap > W.Lamp.BestDistanceCm)
+		{
+			Situation = "Summary_Stretching";
+		}
+		R.Summary.bNoPlant = bEmpty;
+		// Day one has its own words for an empty pot; from day two on it's the second row.
+		const FBarkRow* Row = nullptr;
+		if (Situation == "Summary_NothingPlanted")
+		{
+			Row = W.Bark(R.Today.WokeDay == 1 ? "Narrator_Summary_NothingPlanted_01" : "Narrator_Summary_NothingPlanted_02");
+		}
+		else if (!Situation.empty())
+		{
+			Row = PickBark("Narrator", Situation);
+		}
+		if (Row != nullptr)
+		{
+			R.Summary.Plant = Fill(Row->Name, Row->Line, FMention());
+		}
+		// From here on, whatever happens to the plant belongs to the next summary.
+		R.Today.bPlantDied = false;
+		R.Today.TipBurnBefore = Plant.TipBurn;
+		R.Today.LegginessBefore = Plant.Legginess;
+	}
+
+	void FGame::WriteMoneyLine(bool bPassedOut)
+	{
+		const EconomySim::FDayLedger& Day = R.Economy.Yesterday;
+		R.Summary.bPassedOut = bPassedOut;
+		const char* Situation = "";
+		if (bPassedOut)
+		{
+			Situation = "Summary_PassedOut";
+		}
+		else if (!R.Economy.Bills.empty() && R.Economy.Bills[0].NextDueDay - Day.Day == 1)
+		{
+			Situation = Day.CashAtEnd >= Setup().Bills[0].Amount ? "Summary_RentTomorrowCovered" : "Summary_RentTomorrow";
+		}
+		else if (R.Today.bRentPaid)
+		{
+			Situation = "Summary_RentPaid";
+		}
+		else if (R.Today.bShorted)
+		{
+			Situation = "Summary_Shorted";
+		}
+		else if (Day.BagsSold > 0 && (Day.Day > 1 || R.Summary.bNoPlant))
+		{
+			Situation = "Summary_GoodDay";
+		}
+		else if (!R.Summary.bNoPlant) // the other two lines are about a plant that grew
+		{
+			Situation = Day.Day == 1 ? "Summary_FirstDay" : "Summary_NoSales";
+		}
+		if (const FBarkRow* Row = PickBark("Narrator", Situation))
+		{
+			R.Summary.Money = Fill(Row->Name, Row->Line, FMention());
+		}
+	}
+
+	// ---- Lines
+
+	const FBarkRow* FGame::PickBark(const std::string& Speaker, const std::string& Situation)
+	{
+		std::vector<const FBarkRow*> Rows;
+		for (const FBarkRow& Row : W.Barks)
+		{
+			if (Row.Speaker == Speaker && Row.Situation == Situation)
+			{
+				Rows.push_back(&Row);
+			}
+		}
+		if (Rows.empty())
+		{
+			return nullptr;
+		}
+		std::string& Last = R.LastRow[Speaker + " " + Situation];
+		if (Rows.size() > 1)
+		{
+			Rows.erase(std::remove_if(Rows.begin(), Rows.end(), [&Last](const FBarkRow* Row) { return Row->Name == Last; }), Rows.end());
+		}
+		const std::size_t Pick = Rows.size() < 2 ? 0
+			: std::min(Rows.size() - 1, static_cast<std::size_t>(CraftSim::NextUnit(R.Story) * static_cast<float>(Rows.size())));
+		Last = Rows[Pick]->Name;
+		return Rows[Pick];
+	}
+
+	FSpoken FGame::Fill(const std::string& Row, const std::string& Text, const FMention& Mention) const
+	{
+		FSpoken Said;
+		Said.Row = Row;
+		for (std::size_t At = Text.find('{'); At != std::string::npos; At = Text.find('{', At + 1))
+		{
+			const std::size_t End = Text.find('}', At);
+			if (End == std::string::npos)
+			{
+				break;
+			}
+			const std::string Token = Text.substr(At + 1, End - At - 1);
+			FValue Value;
+			if ((Token == "Amount" || Token == "BagWeight") && Mention.Package >= 0 && Mention.Package < static_cast<int>(Setup().PackageSizes.size()))
+			{
+				Value.Kind = FValue::EKind::Package;
+				Value.Text = Setup().PackageSizes[static_cast<std::size_t>(Mention.Package)].Name;
+			}
+			else if (Token == "Time")
+			{
+				Value.Kind = FValue::EKind::Minute;
+				Value.Whole = Mention.Visit;
+			}
+			else if (Token == "OfferPrice" || Token == "MiddlePrice" || Token == "Price")
+			{
+				Value.Kind = FValue::EKind::Cents;
+				Value.Whole = Token == "OfferPrice" ? Mention.Offer : Token == "MiddlePrice" ? Mention.Middle : Mention.Price;
+			}
+			else if (Token == "Weight")
+			{
+				Value.Kind = FValue::EKind::Grams;
+				Value.Grams = Mention.Grams;
+			}
+			else if (Token == "ProductName")
+			{
+				Value.Text = Mention.Product;
+			}
+			else if (Token == "Rent" && !Setup().Bills.empty())
+			{
+				Value.Kind = FValue::EKind::Cents;
+				Value.Whole = Setup().Bills[0].Amount;
+			}
+			else if (Token == "RentDay" && !Setup().Bills.empty())
+			{
+				const int DueDay = R.Economy.Bills.empty() ? Setup().Bills[0].FirstDueDay : R.Economy.Bills[0].NextDueDay;
+				Value.Kind = FValue::EKind::Weekday;
+				Value.Whole = static_cast<std::int64_t>(EconomySim::WeekdayOf(Setup().Rules, DueDay));
+			}
+			else
+			{
+				continue;
+			}
+			const bool bTwice = std::any_of(Said.Values.begin(), Said.Values.end(), [&Token](const auto& Pair) { return Pair.first == Token; });
+			if (!bTwice)
+			{
+				Said.Values.push_back({ Token, Value });
+			}
+		}
+		return Said;
+	}
+
+	void FGame::Say(const std::string& Speaker, const std::string& Situation, const FMention& Mention, int OrderId)
+	{
+		const FBarkRow* Row = PickBark(Speaker, Situation);
+		if (Row == nullptr)
+		{
+			return;
+		}
+		const FSpoken Said = Fill(Row->Name, Row->Line, Mention);
+		if (Row->Channel != "Text")
+		{
+			SayCue(Said, "door");
+			return;
+		}
+		FMessage Message;
+		Message.Contact = Speaker;
+		Message.Said = Said;
+		Message.Order = OrderId;
+		Message.Minute = Now();
+		if (Situation == "LightBag" || Situation == "HeavyBag")
+		{
+			// They weigh it at home, so what they think of it comes a little later.
+			Message.Minute += static_cast<FMinute>(W.Tune("BagTextDelayGameMinutes"));
+			R.OnTheWay.push_back(Message);
+			return;
+		}
+		Deliver(Message, false);
+	}
+
+	void FGame::SayCue(const FSpoken& Said, const char* Where)
+	{
+		Cue(FJson().Object().Str("cue", "Say").Str("where", Where).Raw("line", SpokenJson(Said)).Close().Text());
+	}
+
+	// ---- What is true right now
+
+	float FGame::PlantHeight() const
+	{
+		return R.bPlanted ? PlantSim::HeightCm(R.Plant, *W.Strain, *W.PlantRules) : 0.f;
+	}
+
+	bool FGame::RootsSoaked() const
+	{
+		return R.bPlanted && R.Plant.RootWetness > W.PlantRules->WaterComfortMax;
+	}
+
+	PlantSim::FLight FGame::LightNow() const
+	{
+		return PlantSim::LightAtCanopy(W.Lamp, true, R.LampCm - PlantHeight());
+	}
+
+	float FGame::WaterWithPour() const
+	{
+		return (R.bPlanted ? R.Plant.Water : W.PlantRules->StartWater) + R.PouredShare;
+	}
+
+	const FTray* FGame::TrayInUse() const
+	{
+		for (const FTray& Tray : R.Trays)
+		{
+			if (Tray.Key == R.Tray && Tray.bOnTable)
+			{
+				return &Tray;
+			}
+		}
+		return nullptr;
+	}
+
+	FTray* FGame::FindTray(const std::string& Key)
+	{
+		for (FTray& Tray : R.Trays)
+		{
+			if (Tray.Key == Key)
+			{
+				return &Tray;
+			}
+		}
+		return nullptr;
+	}
+
+	float FGame::LooseGrams(const FTray& Tray) const
+	{
+		return Tray.Key == R.Tray ? CraftSim::GramsLeftOffPan(Tray.Batch, R.Pan) : PlantSim::WeightGrams(Tray.Batch);
+	}
+
+	FShelfBag* FGame::FindBag(int Number)
+	{
+		for (FShelfBag& Bag : R.Bags)
+		{
+			if (Bag.Number == Number)
+			{
+				return &Bag;
+			}
+		}
+		return nullptr;
+	}
+
+	FOrderCard* FGame::FindCard(int OrderId)
+	{
+		for (FOrderCard& Card : R.Cards)
+		{
+			if (Card.Id == OrderId)
+			{
+				return &Card;
+			}
+		}
+		return nullptr;
+	}
+
+	const FOrderCard* FGame::FindCard(int OrderId) const
+	{
+		for (const FOrderCard& Card : R.Cards)
+		{
+			if (Card.Id == OrderId)
+			{
+				return &Card;
+			}
+		}
+		return nullptr;
+	}
+
+	std::string FGame::StatusOf(const FOrderCard& Card) const
+	{
+		if (!Card.Ended.empty())
+		{
+			return Card.Ended;
+		}
+		const EconomySim::FOrder* Order = EconomySim::FindOrder(R.Economy, Card.Id);
+		switch (Order != nullptr ? Order->Status : EconomySim::EOrderStatus::Planned)
+		{
+		case EconomySim::EOrderStatus::Texted: return "Texted";
+		case EconomySim::EOrderStatus::Accepted: return "Accepted";
+		case EconomySim::EOrderStatus::AtDoor: return "AtDoor";
+		case EconomySim::EOrderStatus::Haggling: return "Haggling";
+		case EconomySim::EOrderStatus::Planned: break;
+		}
+		return "Missed";
+	}
+
+	std::string FGame::KnockOf(int OrderId) const
+	{
+		const FOrderCard* Card = FindCard(OrderId);
+		const std::string Row = Card != nullptr && Card->Customer >= 0 ? "Knock_" + Setup().Customers[static_cast<std::size_t>(Card->Customer)].Name : "";
+		const bool bOwn = std::any_of(W.Captions.begin(), W.Captions.end(), [&Row](const auto& Caption) { return Caption.first == Row; });
+		return bOwn ? Row : "Knock_Generic";
+	}
+
+	FCents FGame::PriceOf(int Package) const
+	{
+		return Package >= 0 && Package < static_cast<int>(Setup().PackageSizes.size())
+			? EconomySim::BagPrice(R.Economy.PricePerGram, Setup().PackageSizes[static_cast<std::size_t>(Package)].Grams)
+			: 0;
+	}
+
+	int FGame::Unread() const
+	{
+		return static_cast<int>(std::count_if(R.Texts.begin(), R.Texts.end(), [](const FMessage& Text) { return !Text.bRead; }));
+	}
+
+	bool FGame::IsNight() const
+	{
+		const int Hour = EconomySim::HourOf(Now());
+		return Hour >= Setup().Rules.NightStartHour || Hour < Setup().Rules.WakeUpHour;
+	}
+
+	// Nothing in the room, on the phone or at the door needs the player.
+	bool FGame::NothingPending() const
+	{
+		const bool bPlantIsFine = R.bPlanted && R.Plant.Water >= W.PlantRules->WaterComfortMin && R.Plant.Stage != PlantSim::EStage::Dead
+			&& R.Plant.Stage != PlantSim::EStage::Ripe && R.Plant.Stage != PlantSim::EStage::Overripe;
+		const bool bNoOrders = std::none_of(R.Economy.Orders.begin(), R.Economy.Orders.end(),
+			[](const EconomySim::FOrder& Order) { return Order.Status != EconomySim::EOrderStatus::Planned; });
+		// Texts come until the first knocks. With something to sell it's worth staying up for them, so nobody is
+		// sent to bed before that: the pacing work's "sleeps when idle" player keeps to the same rule.
+		const bool bTextsAreOver = EconomySim::HourOf(Now()) >= Setup().Rules.VisitFirstHour || !HasEnoughForAnOrder();
+		return (bPlantIsFine || (!R.bPlanted && R.bSoil && R.Seeds == 0)) && bNoOrders && bTextsAreOver && Unread() == 0 && !R.bNaming && !R.bTrimming;
+	}
+
+	// A sealed bag, or loose buds enough for the smallest bag a regular asks for, in whichever tray.
+	// A gram left in the jar sells to nobody.
+	bool FGame::HasEnoughForAnOrder() const
+	{
+		float Smallest = std::numeric_limits<float>::max();
+		for (const EconomySim::FCustomer& Customer : Setup().Customers)
+		{
+			if (Customer.UsualOrder >= 0 && Customer.UsualOrder < static_cast<int>(Setup().PackageSizes.size()))
+			{
+				Smallest = std::min(Smallest, Setup().PackageSizes[static_cast<std::size_t>(Customer.UsualOrder)].Grams);
+			}
+		}
+		return !R.Bags.empty()
+			|| std::any_of(R.Trays.begin(), R.Trays.end(), [Smallest](const FTray& Tray) { return PlantSim::WeightGrams(Tray.Batch) >= Smallest; });
+	}
+
+	const EconomySim::FOrder* FGame::NextVisitor() const
+	{
+		const EconomySim::FOrder* Next = nullptr;
+		for (const EconomySim::FOrder& Order : R.Economy.Orders)
+		{
+			if (Order.Status == EconomySim::EOrderStatus::Accepted && (Next == nullptr || Order.VisitMinute < Next->VisitMinute))
+			{
+				Next = &Order;
+			}
+		}
+		return Next;
+	}
+
+	bool FGame::MattressLit() const
+	{
+		return (R.bQuietNudged && NothingPending()) || (R.Today.bNudgedBed && IsNight());
+	}
+
+	std::string FGame::WhyNotSoil() const
+	{
+		return R.bSoil ? "HasSoil" : "";
+	}
+
+	std::string FGame::WhyNotSeed() const
+	{
+		return R.bPlanted ? "AlreadyPlanted" : !R.bSoil ? "NeedsSoil" : R.Seeds < 1 ? "NoSeeds" : "";
+	}
+
+	std::string FGame::WhyNotPour() const
+	{
+		return R.bPlanted ? "" : "NothingPlanted";
+	}
+
+	std::string FGame::WhyNotCut() const
+	{
+		return R.bPlanted && PlantSim::CanHarvest(R.Plant) ? "" : "NothingToCut";
+	}
+
+	std::string FGame::WhyNotClear() const
+	{
+		return R.bPlanted && R.Plant.Stage == PlantSim::EStage::Dead ? "" : "NotDead";
+	}
+
+	std::string FGame::WhyNotStash() const
+	{
+		const bool bThere = R.bClosetOpened && std::any_of(R.Trays.begin(), R.Trays.end(), [](const FTray& Tray) { return Tray.bStash && !Tray.bOnTable; });
+		return bThere ? "" : "NoStash";
+	}
+
+	std::string FGame::WhyNotWeigh() const
+	{
+		const FTray* Tray = TrayInUse();
+		if (Tray == nullptr)
+		{
+			return WhyNotStash().empty() ? "TrayInCloset" : "NothingToWeigh";
+		}
+		return LooseGrams(*Tray) > 0.f ? "" : "TrayEmpty";
+	}
+
+	std::string FGame::WhyNotSeal() const
+	{
+		return !(CraftSim::ScaleReading(R.Pan.TrueGrams, W.ScaleStepGrams) > 0.f) ? "PanEmpty" : R.Baggies < 1 ? "NoBaggies" : "";
+	}
+
+	std::string FGame::WhyNotAccept() const
+	{
+		return HasEnoughForAnOrder() ? "" : "NothingToSell";
+	}
+
+	// ---- The session log
+
+	void FGame::Log(SessionSim::FLine Line, FMinute Minute, int Player)
+	{
+		Line.RealMs = R.SittingMs;
+		Line.GameMinute = Minute;
+		Line.Player = Player;
+		R.Log += SessionSim::Format(Line);
+	}
+}

@@ -16,7 +16,8 @@ Content/
 │   ├── Heat/                 Smell, noise, neighbors, police
 │   ├── Interaction/          Picking up, pulling open, inspecting
 │   ├── Environment/
-│   │   └── Studio/           The first apartment: walls, props, lighting
+│   │   ├── Studio/           The first apartment: walls, props, lighting
+│   │   └── Hallway/          What you can see of the hallway from inside
 │   ├── Data/                 Data assets and data tables: strains, prices, rules
 │   ├── UI/                   Phone, menus, HUD
 │   ├── Audio/
@@ -42,8 +43,10 @@ Content/
 | `SM_` | Static mesh | `SM_Pot_Fabric11L` |
 | `SK_` | Skeletal mesh | `SK_Player` |
 | `AM_` / `AS_` | Animation montage / sequence | `AM_WeighBag` |
+| `Curve_` | Curve: a [motion](../animation/README.md) a Timeline plays | `Curve_Phone_Buzz` |
 | `M_` / `MI_` | Material / material instance | `M_PlantLeaf`, `MI_PlantLeaf` |
-| `T_` | Texture, with a suffix for its kind: `_D` color, `_N` normal, `_ORM` packed masks | `T_Leaf_N` |
+| `T_` | Texture, with a suffix for its kind: `_D` color, `_N` normal, `_ORM` packed masks. Interface pictures have no suffix: `T_Icon_` for icons, `T_Key_` for keys and buttons | `T_Leaf_N`, `T_Icon_Check` |
+| `Font_` | Font, named for its job rather than its maker. `_World` on the end for the copy that Text Render uses | `Font_Interface`, `Font_Handwritten_World` |
 | `NS_` | Niagara particle system | `NS_LampDust` |
 | `DA_` / `DT_` | Data asset / data table | `DA_Strain_Starter`, `DT_Customers` |
 | `IA_` / `IMC_` | Input action / input mapping context | `IA_Interact`, `IMC_Room` |
@@ -51,6 +54,7 @@ Content/
 | `ST_` / `STT_` | StateTree / StateTree task, from demo version 2 | `ST_Visitor`, `STT_ShowSign` |
 | `MS_` / `SW_` | MetaSound / sound wave | `MS_Snip`, `SW_Snip_01` |
 | `L_` | Level (map) | `L_Studio` |
+| `L_Test_` | A level made for a test. It never touches your save | `L_Test_Pot` |
 
 ## C++ code
 

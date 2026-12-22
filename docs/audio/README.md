@@ -116,7 +116,7 @@ Every song is original and made for the game: no real songs, artists or stations
 3. **Five MetaSounds** for the takes, the same way as week 22: `MS_Spot_Pipes`, `MS_Spot_StepsOverhead`, `MS_Spot_DoorDownHall`, `MS_Spot_Creak`, `MS_Spot_DogFar`.
 4. **Groups.** Set the Sound Class to `SC_Music` on the neighbor's song and `SC_Background` on the rest.
 5. **Distance.** Right-click → **Audio → Sound Attenuation**, `ATT_Background`, inner radius 400 cm and falloff 600 cm, so the walls sound like walls from anywhere in the room. Set it on everything except `SW_Amb_RoomTone_Loop` (none: it's everywhere) and `SW_Amb_LampHum_Loop` (`ATT_Room`, so you can walk toward it).
-6. **Places.** Select each actor below in the Outliner and, in **Details → Actor → Tags**, add one tag with the same word: `GrowLamp`, `FrontDoor`, `Wall_West`, `Wall_East`, `Window_Blocker`, `Sink`, `Ceiling`, `Hall_Tube_C`. The game can't read Outliner names once it's packaged, but it can read tags.
+6. **Places.** Select each actor below in the Outliner and, in **Details → Actor → Tags**, add one tag with the same word: `GrowLamp`, `FrontDoor`, `Wall_West`, `Wall_East`, `Window_Blocker`, `Sink`, `Ceiling`, `Hall_Wall_North_East` (the hallway wall where 4C is; it comes with [the hallway session](../level/studio-blockout.md#bonus-session-the-hallway)). The game can't read Outliner names once it's packaged, but it can read tags.
 7. **Duck.** Right-click → **Audio → Mixes → Sound Mix**, `MIX_Duck`. Under **Sound Class Effects** add `SC_Music` and `SC_Background`, each with a **Volume Adjuster** of 0.4, a fade in of 0.1 s and a fade out of 1.5 s. Then open `SC_Cues` and add `MIX_Duck` under **Passive Sound Mix Modifiers**.
 8. **Ask Claude for the player:**
 

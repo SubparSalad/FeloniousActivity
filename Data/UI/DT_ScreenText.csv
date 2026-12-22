@@ -1,0 +1,114 @@
+Name,Version,Kind,Text,Notes
+Verb_Open,1,Verb,Open,The front door and the closet door.
+Verb_Close,1,Verb,Close,The same doors when they stand open.
+Verb_SendAway,1,Verb,Send them away,E on the front door while a customer waits at the gap. It shuts the door on them and ends the visit. 'Them' is one person whose gender the line never says.
+Verb_PickUpPhone,1,Verb,Pick up phone,
+Verb_ReadNote,1,Verb,Read,The welcome note on the fridge. What you do with a note is read it.
+Verb_PickUpCan,1,Verb,Pick up watering can,
+Verb_PickUpSoil,1,Verb,Pick up potting mix,The bag of soil.
+Verb_PickUpSeeds,1,Verb,Pick up seeds,The seed packet.
+Verb_PickUpScissors,1,Verb,Pick up scissors,
+Verb_PickUpStashJar,1,Verb,Pick up stash jar,The small jar in the closet with ready buds in it. Not the cash jar.
+Verb_PickUpBag,1,Verb,Pick up bag,One sealed bag of product.
+Verb_FillPot,1,Verb,Fill pot,Holding the soil and looking at the pot.
+Verb_PlantSeed,1,Verb,Plant a seed,Holding the seed packet and looking at the pot.
+Verb_ClearPot,1,Verb,Clear it out,A pot with a dead plant in it. The soil stays for the next seed.
+Verb_FillCan,1,Verb,Fill can,Holding the watering can and looking at the tap.
+Verb_Pour,1,Verb,Pour,Holding the watering can and looking at the pot.
+Verb_LampHeight,1,Verb,Raise or lower,The lamp on its chain.
+Verb_HarvestEarly,1,Verb,Harvest (early),"Holding the scissors while the plant is still flowering. Allowed, and it weighs less."
+Verb_Harvest,1,Verb,Harvest,Holding the scissors when the plant is ripe.
+Verb_UseScale,1,Verb,Weigh and bag,E on the scale moves to the close-up of the table.
+Verb_HandOver,1,Verb,Hand over,Holding a bag and looking at the gap in the door. The customer gets it.
+Verb_SleepEarly,1,Verb,Sleep until morning,The mattress before 10 p.m. It skips the rest of the day.
+Verb_Sleep,1,Verb,Sleep,The mattress from 10 p.m.
+Verb_CountJar,1,Verb,Count,Count the money in the cash jar.
+Verb_AgainToSeal,1,Verb,Again to seal,Hold to use is set to Press on and off: shown after the first press. Press the same key a second time to seal the bag.
+Verb_AgainToSleep,1,Verb,Again to sleep,As Verb_AgainToSeal and for the mattress.
+Verb_AgainToCount,1,Verb,Again to count,As Verb_AgainToSeal and for the cash jar.
+Reason_NeedsSoil,1,Reason,Needs soil first,Seeds or water at a pot with no soil in it.
+Reason_PotFull,1,Reason,The pot is full already,Soil at a pot that has soil.
+Reason_AlreadyPlanted,1,Reason,Already planted,Seeds at a pot with a plant in it.
+Reason_NoSeeds,1,Reason,No seeds left,An empty seed packet at an empty pot.
+Reason_CanEmpty,1,Reason,The can is empty,Only if the can runs dry. Build week 8 leaves that out so far.
+Reason_CanFull,1,Reason,The can is full,At the tap. Only if the can runs dry.
+Reason_NothingPlanted,1,Reason,Nothing planted yet,Scissors or water at a pot with no plant.
+Reason_NotReadyToCut,1,Reason,Not ready to cut,Scissors at a plant with no buds yet.
+Reason_NeedsScissors,1,Reason,Needs the scissors,A ripe plant with no scissors in hand.
+Reason_TrayFull,1,Reason,The tray is still full,Scissors at a ripe plant while the last harvest is still on the tray.
+Reason_LampHighest,1,Reason,As high as it goes,The lamp at its top notch.
+Reason_LampLowest,1,Reason,As low as it goes,The lamp at its bottom notch.
+Reason_InUse,1,Reason,In use,The phone or the scale while the other player has it.
+Reason_NothingToWeigh,1,Reason,Nothing to weigh yet,The scale with no buds on the table.
+Reason_NothingLeft,1,Reason,Nothing left to weigh,At the scale: the tray or the jar is empty. Takes the place of the word Add.
+Reason_PanNotEmpty,1,Reason,Empty the pan first,At the scale: the buds on the pan are from another batch. Two batches never share a bag.
+Reason_PanEmpty,1,Reason,Nothing on the pan,At the scale: takes the place of the words Seal bag and Take back.
+Reason_NoBaggies,1,Reason,Out of baggies,At the scale: takes the place of the words Seal bag.
+Reason_NothingToSell,1,Reason,Nothing to sell yet,The smaller line on the phone's Accept button while there is no product.
+Reason_NeedsBag,1,Reason,Needs a sealed bag,A customer at the gap and something in hand that isn't a sealed bag.
+Reason_LessThanAsked,1,Reason,Less than they asked for,The customer won't take a bag that looks like a smaller size. 'They' is one person whose gender the line never says.
+Hint_PickUp,1,Hint,The same key puts it down,The first thing a player picks up.
+Hint_Phone,1,Hint,Esc or right click puts it back,The phone. Esc is the key's name.
+Hint_Phone_Pad,1,Hint,B puts it back,The phone with a gamepad. B is the button's name.
+Hint_UseHeld,1,Hint,Left click uses what you're holding,The first time something in hand can be used on something.
+Hint_UseHeld_Pad,1,Hint,Right trigger uses what you're holding,The same with a gamepad.
+Hint_Pour,1,Hint,"Hold to pour, let go to stop",Says nothing about how much. The room teaches that.
+Hint_Pour_Press,1,Hint,"Press to pour, press again to stop",The same when Hold to use is set to Press on and off.
+Hint_LampHeight,1,Hint,"Roll up to raise it, down to lower it",The lamp's chain and the mouse wheel. Says nothing about how high.
+Hint_LampHeight_Pad,1,Hint,"D-pad up raises it, down lowers it",The same with a gamepad.
+Hint_HoldKey,1,Hint,Keep holding until the ring is full,The first time a key has to be held: the mattress or the cash jar.
+Phone_NoTexts,1,Screen,No texts yet,The phone's home page before the first text.
+Phone_JustNow,1,Screen,{Contact} · now,The newest text on the phone's home page when it has just come in.
+Phone_Today,1,Screen,Today {Time},Over a text in a thread.
+Phone_Yesterday,1,Screen,Yesterday {Time},Over a text in a thread.
+Order_Time,1,Screen,Around {Time},When the customer will knock.
+Order_Price,1,Screen,{Price} at your price,What the ordered bag costs at the price the player has set.
+Order_Accepted,1,Screen,Accepted,How an order stands or ended. Shown on the order card and under the text.
+Order_Declined,1,Screen,Declined,The player said no.
+Order_Missed,1,Screen,Missed,"Nobody answered the text or the door in time, or the customer got tired of standing there."
+Order_Sold,1,Screen,Sold,
+Order_WalkedAway,1,Screen,Walked away,The customer left over the price.
+Order_SentAway,1,Screen,Sent away,The player shut the door on the customer.
+Price_Now,1,Screen,Now: {GramPrice},The price per gram the customers see until the new one is set.
+Price_Step,1,Screen,{Step} a step,How much one press of plus or minus moves the price.
+Scale_OrderLine,1,Screen,{Customer} · {Amount} · around {Time},One accepted order at the scale.
+Scale_NoOrders,1,Screen,None right now,Under the heading Orders to fill.
+Scale_BagsMade,1,Screen,Bags made today: {Count},
+Name_Empty,1,Screen,It needs a name.,Done was pressed with nothing typed. It is the product that needs the name.
+Door_Offer,1,Screen,{Customer} offers {OfferPrice} for {Amount}.,
+Door_Hold,1,Screen,{Price} · may walk away,Under the button Hold your price. It is the customer who may walk away.
+Door_Meet,1,Screen,{MiddlePrice} · a sure sale,Under the button Meet in the middle.
+Sleep_Waiting,1,Screen,{Asleep} of {Players} asleep,Two players: the night waits until both lie down.
+Summary_RentDue,1,Screen,"Rent {Rent} is due in {DaysLeft} {DaysLeft}|plural(one=day,other=days), on {RentDay}",
+Clock_Day,1,Screen,{DayName} · Day {Day},The status bar of the phone uses the short day name.
+Clock_DayTime,1,Screen,{DayName} · Day {Day} · {Time},The pause menu.
+Title_Continue,1,Screen,Day {Day} · {Cash} in the jar,Under the button Continue: where the saved run stands.
+Title_StartOver,1,Screen,Start over? Your run on day {Day} will be deleted.,The question when a new run would replace a saved one.
+Settings_Keep,1,Screen,"Keep these settings? They change back by themselves in {Seconds} {Seconds}|plural(one=second,other=seconds).",After a new resolution or window mode. It counts down from 10.
+Settings_KeepYes,1,Screen,Keep them,
+Settings_KeepNo,1,Screen,Change back,The safe answer. It has the focus.
+Day_Monday,1,Screen,Monday,Fills {DayName} and {RentDay}.
+Day_Tuesday,1,Screen,Tuesday,
+Day_Wednesday,1,Screen,Wednesday,
+Day_Thursday,1,Screen,Thursday,
+Day_Friday,1,Screen,Friday,
+Day_Saturday,1,Screen,Saturday,
+Day_Sunday,1,Screen,Sunday,
+DayShort_Monday,1,Screen,Mon,Fills {DayName} on the phone's status bar.
+DayShort_Tuesday,1,Screen,Tue,
+DayShort_Wednesday,1,Screen,Wed,
+DayShort_Thursday,1,Screen,Thu,
+DayShort_Friday,1,Screen,Fri,
+DayShort_Saturday,1,Screen,Sat,
+DayShort_Sunday,1,Screen,Sun,
+Tip_SavesItself,1,Tip,The game saves as you play. Quit whenever you like. The rent will still be here.,
+Tip_TextSize,1,Tip,"The words can be bigger. Look for Text size in Settings, under Captions.","Text size, Settings and Captions are names from the settings screen."
+Tip_SoundCaptions,1,Tip,"Playing with the sound off? Sound captions, in Settings, put the knocks and the buzzes into words.",
+Tip_HoldToUse,1,Tip,"Tired of holding buttons down? Hold to use, in Settings, turns holding into pressing.",
+Tip_CameraMovement,1,Tip,"If the view makes you queasy, try Camera movement and Field of view in Settings.",
+Tip_Gamepad,1,Tip,Plug in a gamepad any time. The prompts follow whatever you touched last.,
+Tip_Controls,1,Tip,Forgot a key? The pause menu has a card for that.,
+Tip_Landlord,1,Tip,"Mr. Pruitt asks no questions, except the one about the rent.",The landlord. He also asks about nothing else because he doesn't want to know.
+Tip_Adults,1,Tip,Everyone who knocks on this door is an adult. Not all of them act like it.,A joke about how they behave. Every character in the game is an adult.
+Tip_NotForUse,1,Tip,"Nobody in 4B samples the product. It's rent, with leaves on.",4B is the player's apartment. Using product never helps the player and this line says so.
+Tip_MadeUp,1,Tip,"Corvale isn't a real place, and nobody in it is a real person. The rent is based on real rent.",

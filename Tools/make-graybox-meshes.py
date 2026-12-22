@@ -5,7 +5,9 @@ The one-room demo stays in gray boxes until the fun check. Plain boxes for the
 room and big furniture are quick to place in Unreal (week 3 of the learning
 guide does exactly that). This script makes the gray boxes that are fiddly to
 build from cubes: the plant at each growth stage, the props you pick up and
-use, the wall clock's hands and the front door. Each one has:
+use, the wall clock's hands, the front door, the small things the first ten
+minutes need, such as the tap and the soil bag, and what you can see of the
+hallway from inside. Each one has:
 
 - its real size, so the room reads true from the first day;
 - its pivot where the game needs it: the base for things that sit, the hinge
@@ -17,7 +19,10 @@ use, the wall clock's hands and the front door. Each one has:
 
 The plant's leaves also carry a droop weight in the vertex color's alpha
 (0 where a leaf joins the stem, rising toward its tip), so one material
-parameter can make the whole plant droop when it's stressed (feature 5).
+parameter can make the whole plant droop when it's stressed (feature 5). It
+grows with the distance, so small leaves sag less. The red says where along its
+own leaf a point is, from 0 to 1 at the tip whatever the leaf's size, which is
+what burnt tips need.
 
 Run it from the repository root (it works in fish too):
 
@@ -67,9 +72,14 @@ MATERIALS = {
     "Graybox_ClockFace": {"color": (0.93, 0.92, 0.88, 1), "metal": 0.0, "rough": 0.7},
     "Graybox_Dark": {"color": (0.06, 0.06, 0.06, 1), "metal": 0.0, "rough": 0.5},
     "Graybox_Cash": {"color": (0.55, 0.62, 0.5, 1), "metal": 0.0, "rough": 0.85},
-    "Graybox_Stem": {"color": (0.42, 0.55, 0.27, 1), "metal": 0.0, "rough": 0.7},
-    "Graybox_Leaf": {"color": (0.2, 0.45, 0.15, 1), "metal": 0.0, "rough": 0.6, "two_sided": True},
-    "Graybox_Bud": {"color": (0.62, 0.7, 0.45, 1), "metal": 0.0, "rough": 0.85},
+    # The plant's three are dark on purpose: anything brighter is washed out white under the grow
+    # lamp (docs/visual-style.md, "The plant"). The leaf is build week 7's HealthyColor.
+    "Graybox_Stem": {"color": (0.075, 0.14, 0.04, 1), "metal": 0.0, "rough": 0.7},
+    "Graybox_Leaf": {"color": (0.055, 0.15, 0.03, 1), "metal": 0.0, "rough": 0.6, "two_sided": True},
+    "Graybox_Bud": {"color": (0.13, 0.25, 0.1, 1), "metal": 0.0, "rough": 0.85},
+    "Graybox_Paper": {"color": (0.93, 0.91, 0.85, 1), "metal": 0.0, "rough": 0.9},
+    "Graybox_Cardboard": {"color": (0.6, 0.45, 0.3, 1), "metal": 0.0, "rough": 0.9},
+    "Graybox_Water": {"color": (0.55, 0.68, 0.75, 0.45), "metal": 0.0, "rough": 0.03, "blend": True},
 }
 
 
@@ -79,16 +89,17 @@ MATERIALS = {
 # ---------------------------------------------------------------------------
 
 class Part:
-    def __init__(self, pos, nrm, uv, idx, alpha=None):
+    def __init__(self, pos, nrm, uv, idx, alpha=None, along=None):
         self.pos = np.asarray(pos, float).reshape(-1, 3)
         self.nrm = np.asarray(nrm, float).reshape(-1, 3)
         self.uv = np.asarray(uv, float).reshape(-1, 2)
         self.idx = np.asarray(idx, np.int64).reshape(-1)
         self.alpha = np.zeros(len(self.pos)) if alpha is None else np.asarray(alpha, float)
+        self.along = np.zeros(len(self.pos)) if along is None else np.asarray(along, float)
 
     def moved(self, rot=None, move=(0, 0, 0)) -> "Part":
         r = np.eye(3) if rot is None else rot
-        return Part(self.pos @ r.T + np.asarray(move, float), self.nrm @ r.T, self.uv, self.idx, self.alpha)
+        return Part(self.pos @ r.T + np.asarray(move, float), self.nrm @ r.T, self.uv, self.idx, self.alpha, self.along)
 
 
 def rot_x(deg):
@@ -257,13 +268,145 @@ def torus(radius, thickness, arc_deg=360.0, nu=16, nv=8) -> Part:
 
 
 def merge(parts) -> Part:
-    pos, nrm, uv, idx, alpha = [], [], [], [], []
+    pos, nrm, uv, idx, alpha, along = [], [], [], [], [], []
     offset = 0
     for p in parts:
-        pos.append(p.pos), nrm.append(p.nrm), uv.append(p.uv), alpha.append(p.alpha)
+        pos.append(p.pos), nrm.append(p.nrm), uv.append(p.uv), alpha.append(p.alpha), along.append(p.along)
         idx.append(p.idx + offset)
         offset += len(p.pos)
-    return Part(np.concatenate(pos), np.concatenate(nrm), np.concatenate(uv), np.concatenate(idx), np.concatenate(alpha))
+    return Part(np.concatenate(pos), np.concatenate(nrm), np.concatenate(uv), np.concatenate(idx), np.concatenate(alpha),
+                np.concatenate(along))
+
+
+def span(x0, x1, y0, y1, z0, z1) -> Part:
+    """A box given by its edges instead of its size and center."""
+    return box((x1 - x0, y1 - y0, z1 - z0), ((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2))
+
+
+def turned(profile, segments=24, sharp=40.0) -> Part:
+    """A shape turned on a lathe: (radius, height) points, spun around Z.
+
+    List them from the bottom's middle, out, up and in to the top's middle, so the
+    outside faces out. Corners sharper than `sharp` degrees stay crisp.
+    """
+    pts = [np.array(p, float) for p in profile]
+    normals = []
+    for a, b in zip(pts, pts[1:]):
+        d = b - a
+        normals.append(np.array([d[1], -d[0]]) / (np.linalg.norm(d) or 1))
+    limit = math.cos(math.radians(sharp))
+    pos, nrm, uv, idx = [], [], [], []
+    run = 0.0
+    for k, (a, b) in enumerate(zip(pts, pts[1:])):
+        n0 = n1 = normals[k]
+        if k and float(np.dot(normals[k - 1], normals[k])) > limit:
+            n0 = normals[k - 1] + normals[k]
+        if k + 1 < len(normals) and float(np.dot(normals[k + 1], normals[k])) > limit:
+            n1 = normals[k + 1] + normals[k]
+        length = float(np.linalg.norm(b - a))
+        base = len(pos)
+        for i in range(segments + 1):
+            t = 2 * math.pi * i / segments
+            c, s = math.cos(t), math.sin(t)
+            for p, n, along in ((a, n0, run), (b, n1, run + length)):
+                pos.append((p[0] * c, p[0] * s, p[1]))
+                nrm.append((n[0] * c, n[0] * s, n[1]))
+                uv.append((t * max(a[0], b[0]) / 100, -along / 100))
+        for i in range(segments):
+            q = base + 2 * i
+            idx += [q, q + 2, q + 3, q, q + 3, q + 1]
+        run += length
+    return Part(pos, nrm, uv, idx)
+
+
+def frames(points):
+    """The direction along a path at each point, and two directions across it that never twist."""
+    pts = np.asarray(points, float)
+    step = np.diff(pts, axis=0)
+    step /= np.linalg.norm(step, axis=1, keepdims=True)
+    along = np.vstack([step[:1], step[:-1] + step[1:], step[-1:]])
+    along /= np.linalg.norm(along, axis=1, keepdims=True)
+    side = np.cross(along[0], (0, 0, 1) if abs(along[0][2]) < 0.9 else (0, 1, 0))
+    out = []
+    for t in along:
+        side = side - t * float(np.dot(side, t))
+        side = side / np.linalg.norm(side)
+        out.append((t, side, np.cross(t, side)))
+    return pts, out
+
+
+def rod(points, radius, segments=8) -> Part:
+    """A round bar, pipe or cord along a path of points. radius is one number, or one for each point."""
+    pts, frame = frames(points)
+    radii = np.broadcast_to(np.asarray(radius, float), (len(pts),))
+    pos, uv, idx = [], [], []
+    run = 0.0
+    for k, (p, (_, a, b)) in enumerate(zip(pts, frame)):
+        run += float(np.linalg.norm(p - pts[k - 1])) if k else 0.0
+        for i in range(segments + 1):
+            t = 2 * math.pi * i / segments
+            pos.append(p + radii[k] * (a * math.cos(t) + b * math.sin(t)))
+            uv.append((t * float(radii.max()) / 100, -run / 100))
+    row = segments + 1
+    for k in range(len(pts) - 1):
+        for i in range(segments):
+            q = k * row + i
+            idx += [q, q + 1, q + row + 1, q, q + row + 1, q + row]
+    pos = np.array(pos)
+    parts = [Part(pos, smooth_normals(pos, np.array(idx), seams=(row, len(pts))), uv, idx)]
+    for k, sign in ((0, -1), (len(pts) - 1, 1)):
+        t, a, b = frame[k]
+        spin = np.stack([a, b, t], axis=1)
+        parts.append(disk(radii[k], segments, 0, up=sign > 0).moved(spin, pts[k]))
+    return merge(parts)
+
+
+def bend(*corners, radius=3.0, steps=5) -> list:
+    """A path through these corners with each inside corner rounded off, for pipes and wire."""
+    pts = [np.array(c, float) for c in corners]
+    out = [pts[0]]
+    for a, b, c in zip(pts, pts[1:], pts[2:]):
+        r = min(radius, float(np.linalg.norm(a - b)) / 2.01, float(np.linalg.norm(c - b)) / 2.01)
+        p = b + (a - b) / np.linalg.norm(a - b) * r
+        q = b + (c - b) / np.linalg.norm(c - b) * r
+        for i in range(steps + 1):
+            t = i / steps
+            out.append((1 - t) ** 2 * p + 2 * t * (1 - t) * b + t * t * q)
+    return out + [pts[-1]]
+
+
+def power(v, p):
+    return math.copysign(abs(v) ** p, v)
+
+
+def pillow(size, center=(0, 0, 0), square=(3.0, 3.0), nu=28, nv=14) -> Part:
+    """A soft box, for cushions, sacks and loaves. square is how boxy it is from above and from the side (2 is round)."""
+    rx, ry, rz = (s / 2 for s in size)
+    pu, pv = 2.0 / square[0], 2.0 / square[1]
+    cx, cy, cz = center
+
+    def fn(u, v):
+        a, b = 2 * math.pi * u, math.pi * (v - 0.5)
+        flat = power(math.cos(b), pv)
+        return (cx + rx * flat * power(math.cos(a), pu), cy + ry * flat * power(math.sin(a), pu),
+                cz + rz * power(math.sin(b), pv))
+    part = surface(fn, nu, nv)
+    part.nrm[: nu + 1] = (0, 0, -1)
+    part.nrm[-(nu + 1):] = (0, 0, 1)
+    part.uv = part.uv * ((rx + ry) * math.pi / 100, rz * 2 / 100)
+    return part
+
+
+def tidy(part) -> Part:
+    """Drops triangles with no area, and points nothing uses."""
+    tri = part.idx.reshape(-1, 3)
+    p = part.pos.astype("<f4").astype(float)
+    area = np.linalg.norm(np.cross(p[tri[:, 1]] - p[tri[:, 0]], p[tri[:, 2]] - p[tri[:, 0]]), axis=1) / 2
+    tri = tri[area > 1e-6]
+    used = np.unique(tri)
+    new = np.full(len(part.pos), -1, np.int64)
+    new[used] = np.arange(len(used))
+    return Part(part.pos[used], part.nrm[used], part.uv[used], new[tri], part.alpha[used], part.along[used])
 
 
 class Model:
@@ -273,6 +416,7 @@ class Model:
         self.name, self.folder, self.feature, self.what, self.pivot = name, folder, feature, what, pivot
         self.slots: dict[str, list[Part]] = {}
         self.droop = False
+        self.made = RECIPE_DATE
 
     def add(self, material, *parts):
         self.slots.setdefault(material, []).extend(parts)
@@ -287,8 +431,8 @@ DROOP_LENGTH_CM = 20.0   # the droop weight reaches 1 this far along a leaf
 
 
 def leaflet(length, width, arch=0.12, segments=6, start_distance=0.0) -> Part:
-    """One leaflet: a pointed blade along +X, gently arched, with its droop weight."""
-    pos, nrm, uv, idx, alpha = [], [], [], [], []
+    """One leaflet: a pointed blade along +X, gently arched, with its droop weight and how far along each point is."""
+    pos, nrm, uv, idx, alpha, along = [], [], [], [], [], []
     for i in range(segments + 1):
         s = i / segments
         half = width / 2 * (math.sin(math.pi * min(1.0, s ** 0.75)) if i < segments else 0.0)
@@ -301,10 +445,11 @@ def leaflet(length, width, arch=0.12, segments=6, start_distance=0.0) -> Part:
             nrm.append(n)
             uv.append((x / 100, -y / 100))
             alpha.append(min(1.0, (start_distance + x) / DROOP_LENGTH_CM))
+            along.append(s)
     for i in range(segments):
         a, b, c, d = 2 * i, 2 * i + 1, 2 * i + 2, 2 * i + 3
         idx += [a, c, d, a, d, b]
-    return Part(pos, nrm, uv, idx, alpha)
+    return Part(pos, nrm, uv, idx, alpha, along)
 
 
 def leaf(fingers, length, stalk, lift_deg) -> list[Part]:
@@ -454,6 +599,19 @@ def models() -> list[Model]:
           torus(1.3, 0.3, 360, 12, 6).moved(rot_x(90), (-7.4, -2.4, 0.5)))
     out.append(m)
 
+    # The same scissors in two halves, so they can open and shut. A blade and the handle across the
+    # screw from it are one piece of metal: turn half A one way and half B the other, and both ends spread.
+    for half, side, blade_z, handle_z in (("A", 1, 0.25, 0.5), ("B", -1, 0.5, 0.25)):
+        m = Model(f"SM_TrimScissors_Half_{half}", "Growing", "8. Harvest and trim by hand (#195)",
+                  f"One half of the trimming scissors. With the other half in the same place, they're shut. "
+                  f"Yaw {'-' if side > 0 else ''}14 in Unreal opens it", "The pivot screw, at table height")
+        m.made = "2026-12-22"
+        m.add("Graybox_Metal", box((9, 0.9, 0.25), (4.5, 0.1 * side, blade_z)),
+              *([cylinder(0.35, 0.35, 0.8, 10, z0=0.0)] if half == "A" else []))
+        m.add("Graybox_Plastic", box((5.5, 1.0, 0.4), (-3.5, -1.1 * side, handle_z)).moved(rot_z(-8 * side)),
+              torus(1.3, 0.3, 360, 12, 6).moved(rot_x(90), (-7.4, -2.4 * side, handle_z)))
+        out.append(m)
+
     # Pocket scale, 0.1 g (DT_Equipment: Scale_Pocket). Platform top at 2.3 cm.
     m = Model("SM_Scale_Pocket", "Products", "9. The scale and the bags (#68)",
               "Pocket scale, 12.5 x 7 x 2 cm. Put buds on the platform at Z 2.3 cm; the display is its own slot",
@@ -532,7 +690,7 @@ def models() -> list[Model]:
     m.add("Graybox_Paint", box((100, 5, 215), (50, 0, 107.5)))
     m.add("Graybox_Metal", box((12, 1.5, 2), (86, -3.25, 100)), box((12, 1.5, 2), (86, 3.25, 100)),
           box((3, 1, 8), (91, -3.0, 100)), box((3, 1, 8), (91, 3.0, 100)),
-          box((2.5, 1.0, 12), (94, 3.0, 160)))
+          box((2.5, 1.0, 12), (94, -3.0, 160)))   # the chain's track, on the room side
     out.append(m)
 
     m = Model("SM_DoorChain", "Environment/Studio", "1. The studio and its closet (#256)",
@@ -545,6 +703,202 @@ def models() -> list[Model]:
         chain.append(link.moved(rot_x(90) if i % 2 else None, (1.6 + i * 2.1, 0.8, 0)))
     m.add("Graybox_Metal", *chain)
     out.append(m)
+    return out
+
+
+# ---------------------------------------------------------------------------
+# The small props the first ten minutes need (docs/first-ten-minutes.md)
+# ---------------------------------------------------------------------------
+
+def first_ten_minutes() -> list[Model]:
+    out = []
+
+    def add(name, folder, feature, what, pivot) -> Model:
+        m = Model(name, folder, feature, what, pivot)
+        m.made = "2026-12-22"
+        out.append(m)
+        return m
+
+    # Potting mix, 50 L (DT_Equipment: Soil_50L), lying flat on the closet shelf.
+    m = add("SM_SoilBag_50L", "Growing", "4. One plant that changes every day (#267)",
+            "Bag of potting mix, 50 L, lying flat: 46 x 68 x 22 cm. The label is its own slot",
+            "Center of the base")
+    m.add("Graybox_Plastic", pillow((46, 64, 22), (0, 0, 11), (6.0, 3.6)),
+          box((40, 3.5, 0.6), (0, 32.25, 11)), box((40, 3.5, 0.6), (0, -32.25, 11)))
+    m.add("Graybox_Label", quad(26, 30, (0, 9, 22.03)))
+
+    m = add("SM_SeedPacket", "Growing", "4. One plant that changes every day (#267)",
+            "Paper seed packet, 9 x 14 cm, lying face up. Its front has 0 to 1 UVs for the strain's name",
+            "Center of the base")
+    m.add("Graybox_Paper", span(-4.5, 4.5, -7, 6, 0, 0.4), span(-4.5, 4.5, 6, 7, 0.1, 0.55))
+    m.add("Graybox_Label", quad(7.0, 9.0, (0, -1.4, 0.42)))
+
+    m = add("SM_StarterKitBox", "Growing", "4. One plant that changes every day (#267)",
+            "The carton Plumber left, 40 x 30 x 30 cm, taped shut, with a shipping label on the front",
+            "Center of the base")
+    m.add("Graybox_Cardboard", span(-20, 20, -15, 15, 0, 29.6), span(-20, 20, -15, -0.15, 29.6, 30),
+          span(-20, 20, 0.15, 15, 29.6, 30))
+    m.add("Graybox_Label", span(-20.03, 20.03, -2.4, 2.4, 29.9, 30.03), quad(14, 9, (8, -15.03, 17), "-y"))
+
+    # The pot before the soil goes in: the same outside as SM_Pot_Fabric11L, hollow to its base.
+    m = add("SM_Pot_Fabric11L_Empty", "Growing", "4. One plant that changes every day (#267)",
+            "The 11 L fabric pot before the soil goes in, hollow inside. Same size and pivot as the "
+            "filled one: swap the mesh when the pot is filled", "Center of the base")
+    m.add("Graybox_Fabric", turned([(0, 0), (13, 0), (14, 22), (13.6, 22), (12.65, 0.8), (0, 0.8)], 28),
+          box((1.2, 6.0, 3.0), (14.3, 0, 19.0)), box((1.2, 6.0, 3.0), (-14.3, 0, 19.0)))
+
+    # Eight grams come in a jar this size (DT_GameRules: FrontedProductGrams).
+    m = add("SM_StashJar", "Products", "9. The scale and the bags (#68, #195)",
+            "Little glass jar with a screw lid, 7 cm wide, 8.5 cm tall. The tape on the lid is its own slot, "
+            "for the name on it", "Center of the base")
+    m.add("Graybox_Glass", turned([(0, 0), (3.2, 0), (3.5, 0.3), (3.5, 6.2), (3.0, 7.0), (2.75, 7.0), (2.75, 6.8),
+                                   (3.2, 6.1), (3.2, 0.5), (0, 0.5)], 28))
+    m.add("Graybox_Metal", turned([(3.15, 6.9), (3.3, 6.9), (3.3, 8.3), (3.1, 8.5), (0, 8.5)], 28))
+    m.add("Graybox_Label", quad(5.6, 2.2, (0, 0, 8.53)))
+
+    rng = np.random.default_rng(2300)
+    m = add("SM_StashJar_Fill", "Products", "9. The scale and the bags (#68, #195)",
+            "The buds inside the stash jar, 5.6 cm deep when full. Scale it on Z from 0 to 1",
+            "Center of the base: place it at the jar's pivot")
+    for z in (1.5, 3.2, 4.9):
+        turn = rng.uniform(0, 60)
+        for k in range(6):
+            a = math.radians(turn + 60 * k)
+            r = rng.uniform(1.05, 1.15)
+            m.add("Graybox_Bud", ellipsoid(r, r, 1.2, (1.95 * math.cos(a), 1.95 * math.sin(a), z), 8, 6))
+        m.add("Graybox_Bud", ellipsoid(1.2, 1.2, 1.2, (0, 0, z), 8, 6))
+    for parts in m.slots.values():
+        for p in parts:
+            p.pos[:, 2] = np.maximum(p.pos[:, 2], 0.55)
+
+    m = add("SM_BaggieBox", "Products", "9. The scale and the bags (#195)",
+            "Box of 100 zip baggies, 12 x 9 x 5 cm, open on top with one bag sticking up. The front label is "
+            "its own slot", "Center of the base")
+    m.add("Graybox_Cardboard", span(-6, 6, -4.5, 4.5, 0, 4.6), span(-6, 6, -4.5, -1.5, 4.6, 5),
+          span(-6, 6, 1.5, 4.5, 4.6, 5), span(-6, -4.2, -1.5, 1.5, 4.6, 5), span(4.2, 6, -1.5, 1.5, 4.6, 5))
+    m.add("Graybox_BagPlastic", span(-3.7, 3.7, -0.3, 0.3, 4.6, 7.4))
+    m.add("Graybox_Label", quad(9, 3.4, (0, -4.53, 2.4), "-y"))
+
+    # The can is 28 cm tall and has to fit under the spout.
+    m = add("SM_Tap", "Environment/Studio", "6. Watering by hand (#254)",
+            "Kitchen tap with a high spout. Water leaves it 20 cm in front of the pivot and 31 cm up, so the "
+            "28 cm watering can fits under it", "Center of the base, on the counter behind the sink")
+    m.add("Graybox_Metal", turned([(0, 0), (2.6, 0), (2.6, 0.8), (1.9, 1.4), (1.9, 7), (1.2, 8), (0, 8)], 20),
+          rod(bend((0, 0, 7.5), (0, 0, 40), (0, -20, 40), (0, -20, 31.8), radius=9.9, steps=8), 1.1, 12),
+          turned([(0, 31), (1.35, 31), (1.35, 33), (0, 33)], 12).moved(None, (0, -20, 0)),
+          rod([(1.5, 0, 5), (3.4, 0, 5)], 0.9, 12), rod([(3.0, 0, 5), (3.6, -1.2, 11.5)], (0.55, 0.4), 10))
+
+    m = add("SM_WaterStream", "Growing", "6. Watering by hand (#254)",
+            "A stream of water, 1 m long, for the tap and the watering can. Scale it on Z to reach what it lands on",
+            "Top, where the water leaves the spout")
+    m.add("Graybox_Water", turned([(0, -100), (0.35, -100), (0.6, 0), (0, 0)], 10))
+
+    m = add("SM_Puddle", "Growing", "6. Watering by hand (#254)",
+            "Puddle, about 40 cm across, for the water that drains out of the pot. Scale it on X and Y as it spreads",
+            "Center, on the floor")
+    edge = [18 + 1.6 * math.sin(3 * a + 0.5) + 1.2 * math.sin(5 * a) for a in np.linspace(0, 2 * math.pi, 33)[:-1]]
+    pool = turned([(0, 0), (1, 0), (0.94, 0.2), (0, 0.2)], 32)
+    for i, (x, y, _) in enumerate(pool.pos.copy()):
+        if x or y:
+            pool.pos[i, :2] *= edge[round(math.atan2(y, x) / (2 * math.pi) * 32) % 32]
+    m.add("Graybox_Water", pool)
+
+    m = add("SM_LightSwitch", "Environment/Studio", "1. The studio and its closet (#260)",
+            "Light switch, 7 x 11.5 cm plate", "Center of the back, against the wall")
+    m.add("Graybox_Label", span(-3.5, 3.5, -0.6, 0, -5.75, 5.75),
+          box((1.0, 1.6, 1.6)).moved(rot_x(25), (0, -0.9, 0.2)))
+    m.add("Graybox_Metal", *[turned([(0, 0), (0.3, 0), (0.2, 0.12), (0, 0.12)], 10).moved(rot_x(90), (0, -0.6, z))
+                             for z in (3.0, -3.0)])
+
+    m = add("SM_Outlet", "Environment/Studio", "7. The lamp and its height (#269)",
+            "Wall outlet with two sockets, 7 x 11.5 cm plate", "Center of the back, against the wall")
+    m.add("Graybox_Label", span(-3.5, 3.5, -0.6, 0, -5.75, 5.75))
+    for z in (2.0, -2.0):
+        m.add("Graybox_Paint", span(-1.7, 1.7, -0.8, -0.6, z - 1.4, z + 1.4))
+        m.add("Graybox_Dark", span(-0.75, -0.55, -0.83, -0.75, z - 0.2, z + 0.8),
+              span(0.55, 0.75, -0.83, -0.75, z - 0.2, z + 0.8),
+              turned([(0, 0), (0.28, 0), (0.28, 0.08), (0, 0.08)], 10).moved(rot_x(90), (0, -0.75, z - 0.75)))
+
+    m = add("SM_LampPlug", "Environment/Studio", "7. The lamp and its height (#269)",
+            "The grow lamp's plug, in the outlet's lower socket, with its cord hanging 29.5 cm down to the floor",
+            "The outlet's pivot: place it at the same spot")
+    m.add("Graybox_Dark", span(-1.3, 1.3, -3.4, -0.83, -3.1, -0.9),
+          rod(bend((0, -3.0, -2.0), (0, -4.6, -2.0), (0, -4.6, -12), (0, -3.2, -20), (0, -3.0, -29.5),
+                   radius=3, steps=4), 0.35, 8))
+
+    m = add("SM_CeilingBulb", "Environment/Studio", "3. Time passes (#263)",
+            "Bare bulb in a socket on the ceiling, 17 cm long. The bulb is its own slot, for a glowing material",
+            "Top, against the ceiling")
+    m.add("Graybox_Plastic", turned([(0, -9.5), (1.9, -9.5), (2.1, -4), (4.5, -2.5), (4.5, 0), (0, 0)], 24))
+    m.add("Graybox_Emitter", turned([(3 * math.sin(math.radians(a)), -14 - 3 * math.cos(math.radians(a)))
+                                     for a in range(0, 141, 20)] + [(1.4, -9.5), (0, -9.5)], 24))
+
+    m = add("SM_Note_Welcome", "Environment/Studio", "15. Weekly rent (#275)",
+            "Mr. Pruitt's welcome note, 15 x 20 cm, held up by a strip of tape. The sheet has 0 to 1 UVs for its words",
+            "Center of the back, against the fridge")
+    m.add("Graybox_Paper", span(-7.5, 7.5, -0.1, 0, -10, 10), quad(15, 20, (0, -0.12, 0), "-y"))
+    m.add("Graybox_Label", span(-2.5, 2.5, -0.2, 0, 8.8, 11))
+
+    rng = np.random.default_rng(2301)
+    m = add("SM_TrimPile", "Growing", "8. Harvest and trim by hand (#195)",
+            "The leaves trimming leaves on the tray, a loose heap about 13 cm wide. Scale it up as you trim",
+            "Center of the base")
+    m.add("Graybox_Leaf", turned([(0, 0.02), (5.2, 0.02), (4.2, 0.9), (2.2, 1.6), (0, 1.8)], 14, sharp=60))
+    for _ in range(46):
+        a, r = rng.uniform(0, 2 * math.pi), 5.0 * math.sqrt(rng.uniform(0, 1))
+        blade = leaflet(rng.uniform(2.0, 3.4), rng.uniform(0.6, 1.1), segments=3)
+        blade = blade.moved(rot_z(rng.uniform(0, 360)) @ rot_y(rng.uniform(-25, 5)),
+                            (r * math.cos(a), r * math.sin(a), 0.3 + 1.7 * (1 - (r / 5.4) ** 2)))
+        blade.pos[:, 2] = np.maximum(blade.pos[:, 2], 0.05)
+        m.add("Graybox_Leaf", blade)
+    return out
+
+
+# ---------------------------------------------------------------------------
+# The hallway outside the door (docs/level/studio-layout.md#the-hallway)
+# ---------------------------------------------------------------------------
+
+def hallway() -> list[Model]:
+    """What the chain gap and the peephole show of the hallway, and nothing they don't.
+
+    The casing and the number take the same place and turn as the SM_FrontDoor they belong to. That
+    door's chain track is on its -Y side, facing into the flat, so the hallway is on the +Y side.
+    """
+    out = []
+
+    def add(name, feature, what, pivot) -> Model:
+        m = Model(name, "Environment/Hallway", feature, what, pivot)
+        m.made = "2026-12-22"
+        out.append(m)
+        return m
+
+    # Hall_Tube_A shines from 5 cm under the ceiling, so the fitting stops just above that.
+    m = add("SM_HallTube", "12. Three regulars at the door (#256)",
+            "Tube light for the hallway's ceiling, 124 x 14 x 4.8 cm. The tube is its own slot, for a glowing material",
+            "Top center, against the ceiling")
+    m.add("Graybox_Plastic", span(-62, 62, -7, 7, -2.2, 0),
+          span(-62, -60, -4.5, 4.5, -4.8, -2.2), span(60, 62, -4.5, 4.5, -4.8, -2.2))
+    m.add("Graybox_Emitter", span(-60, 60, -4, 4, -4.7, -2.2))
+
+    m = add("SM_Doormat", "12. Three regulars at the door (#256)",
+            "Doormat, 80 x 55 cm, for the spot where visitors stand. Its top has 0 to 1 UVs, for a word on it",
+            "Center of the base")
+    m.add("Graybox_Dark", span(-40, 40, -27.5, 27.5, 0, 1.0))
+    m.add("Graybox_Fabric", span(-37, 37, -24.5, 24.5, 1.0, 1.35), quad(74, 49, (0, 0, 1.4)))
+
+    m = add("SM_DoorCasing", "12. Three regulars at the door (#256)",
+            "The frame around a shut hallway door, 116 x 223 cm, 7 cm deep, for a 100 x 215 cm door",
+            "The door's pivot: place it at the same spot and turn")
+    m.add("Graybox_Wood", span(-8, 0, -2.5, 4.5, 0, 223), span(100, 108, -2.5, 4.5, 0, 223), span(0, 100, -2.5, 4.5, 215, 223))
+
+    m = add("SM_DoorNumber", "The peephole, version 2 (#272)",
+            "Number plate, 14 x 9 cm, over a peephole, for a neighbor's door. The plate has 0 to 1 UVs, for 4A or 4D, "
+            "and the peephole's glass is its own slot, so it can go dark",
+            "The door's pivot: place it at the same spot and turn")
+    m.add("Graybox_Metal", span(43, 57, 2.5, 3.0, 167.5, 176.5),
+          turned([(1.0, 0), (1.7, 0), (1.7, 0.6), (1.0, 0.9)], 20).moved(rot_x(-90), (50, 2.5, 160)))
+    m.add("Graybox_Label", quad(13, 8, (0, -3.05, 172), "-y").moved(rot_z(180), (50, 0, 0)))
+    m.add("Graybox_Emitter", disk(1.05, 20, 0.5).moved(rot_x(-90), (50, 2.5, 160)))
     return out
 
 
@@ -593,7 +947,7 @@ def write_glb(model: Model, path: Path) -> dict:
     all_points = []
     triangles = 0
     for mat_name, parts in model.slots.items():
-        part = merge(parts)
+        part = merge(parts) if model.made == RECIPE_DATE else tidy(merge(parts))
         pos = (to_gltf(part.pos) / 100.0).astype("<f4")
         nrm = to_gltf(part.nrm)
         nrm = (nrm / np.maximum(np.linalg.norm(nrm, axis=1, keepdims=True), 1e-9)).astype("<f4")
@@ -608,6 +962,8 @@ def write_glb(model: Model, path: Path) -> dict:
         if model.droop:
             color = np.ones((len(pos), 4), "<f4")
             color[:, 3] = part.alpha
+            if mat_name == "Graybox_Leaf":
+                color[:, 0] = part.along
             attributes["COLOR_0"] = add_accessor(color, "VEC4", 5126, 34962)
         indices = add_accessor(part.idx.astype(index_type[0]), "SCALAR", index_type[1], 34963)
         triangles += len(part.idx) // 3
@@ -670,7 +1026,7 @@ def update_asset_log(rows: list[dict]) -> None:
 def main() -> None:
     rows = []
     print(f"{'File':48} {'Size W x D x H (cm)':>24} {'Tris':>6}  Slots")
-    for model in models():
+    for model in models() + first_ten_minutes() + hallway():
         rel = f"{model.folder}/{model.name}.glb"
         info = write_glb(model, OUT / rel)
         w, d, h = info["size_cm"]
@@ -682,7 +1038,7 @@ def main() -> None:
             "Model": "Built from simple shapes in code, no AI service",
             "Prompt": model.what,
             "Settings": f"Real size {w:.1f} x {d:.1f} x {h:.1f} cm; pivot: {model.pivot}; slots: {', '.join(info['slots'])}",
-            "Date": RECIPE_DATE,
+            "Date": model.made,
             "Plan": "Free",
             "GenerationId": f"recipe {RECIPE_VERSION}",
             "Status": "Gray box",

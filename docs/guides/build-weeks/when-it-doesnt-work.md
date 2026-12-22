@@ -12,9 +12,11 @@ Most problems get much smaller once you can answer these:
 
 1. **Which window?** Does it go wrong in the server window, the client window, or both? Something that works for the server but not the client is almost always a networking mistake (see [two players](#two-players)).
 2. **What does the Output Log say?** **Window → Output Log**, then search for `Error`, `Warning`, `Accessed None`, `owning`, `Save:` or `GameEvent`. Red text in the top left of the game window is the plugin saying what it couldn't load.
-3. **What changed since it last worked?** In VS Code's **Source Control** panel, or `git status` and `git diff` in a terminal. If you can't find it, `git stash` puts your changes aside so you can check the last commit still works, and `git stash pop` brings them back.
+3. **What changed since it last worked?** In VS Code's **Source Control** panel, or `git status` and `git diff` in a terminal. If you can't find it, close Unreal and type `git stash -u`: it puts your changes aside, new files included, so you can check the last commit still works. `git stash pop` brings them back. More ways back are in [Undoing mistakes](../saving-your-work.md#undoing-mistakes).
 
 ## The build and the plugin
+
+Building for the first time, or the build stops with words you don't know? [Your first build](../first-build.md) goes step by step.
 
 | You see | Try |
 | --- | --- |
@@ -26,6 +28,7 @@ Most problems get much smaller once you can answer these:
 | A Blueprint shows a node with *ERROR* or a missing pin | The C++ it calls changed name. Right-click the node → **Refresh Node**. If it's still broken, tell Claude which function and Blueprint |
 | Felonious Sim isn't in **Edit → Plugins** | The `.uproject` change didn't save, or the plugin isn't at `Plugins/FeloniousSim`. Ask Claude to check both |
 | `bash Tools/test-sim.sh` fails | That's the simulation's own tests, without Unreal. Don't change a test to make it pass: tell Claude which test failed and what you changed |
+| `bash Tools/test-unreal.sh` fails, or a test is red in **Test Automation** | Read the sentence under it: it often says what to click. [When a test is red](../tests-in-unreal.md#when-a-test-is-red) has the rest |
 
 ## Data tables
 
@@ -34,9 +37,9 @@ Most problems get much smaller once you can answer these:
 | The row type isn't in the import dropdown | The plugin isn't on or isn't built, or the struct for that table hasn't been written yet. Close the editor and ask Claude to build |
 | A list of problems after **Apply** about a column the row type doesn't have | Only a warning: the table still imports. Tell Claude the column's name so the struct gets it |
 | A column is *missing* | A real problem: check you picked the right CSV and the right row type |
-| Numbers look wrong in the game | Run `python3 Tools/check-data.py`. It explains every mistake in a CSV. Fix the CSV in `Data/`, never the table in Unreal, then right-click the table → **Reimport** |
+| Numbers look wrong in the game | Run `python3 Tools/check-data.py`. It names the cell of every mistake in a CSV and what to put instead ([how to read it](../changing-numbers.md#4-if-it-finds-a-mistake)). Fix the CSV in `Data/`, never the table in Unreal, then right-click the table → **Reimport** |
 | A change to the CSV does nothing | It wasn't reimported, or the component points at another row (`VersionOne` or `FullDemo`). Open the table in Unreal and check the number |
-| `python3 Tools/story.py check` fails | A story line is missing a field or uses a tag that doesn't exist. It names the row. After fixing, `python3 Tools/story.py build`, then reimport `DT_Barks` |
+| `python3 Tools/story.py check` fails | A story line is missing a field or uses a tag that doesn't exist. It names the line, row and column. After fixing, `python3 Tools/story.py build`, then reimport `DT_Barks` |
 | Red text: a table or row couldn't be found | A component's table or row is empty in its Details. The text names the component |
 
 ## Two players
@@ -62,6 +65,7 @@ Two more checks: **Get Player Controller** with index 0 in gameplay code is alwa
 | **Cast Failed** every time | The thing isn't the kind you're casting to. Print its name (**Get Display Name**) to see what it really is |
 | It worked, then stopped after a rename | Unreal left redirectors. Right-click the folder → **Fix Up Redirectors**, then compile the Blueprints that used it |
 | You can't tell what a Blueprint is doing | Click a node, press **F9** for a breakpoint, and play. The game stops there and you can hover over pins to read their values. **F9** again removes it |
+| You're not sure the thing belongs in a Blueprint at all | [Blueprint or C++?](../blueprint-or-cpp.md) |
 | A Blueprint won't compile | Click the error at the bottom of the Blueprint editor: it jumps to the node. Most are an unconnected pin or a variable of the wrong type |
 
 ## Screens and keys
@@ -72,7 +76,7 @@ Two more checks: **Get Player Controller** with index 0 in gameplay code is alwa
 | The mouse is stuck, or stuck free, after a screen closes | Every screen that calls **Set Input Mode Game and UI** and shows the cursor must undo both when it closes. **Shift+F1** frees the mouse meanwhile |
 | A gamepad or the keyboard can't reach a screen's buttons | The screen didn't give focus when it opened. **Set Keyboard Focus** on the first button |
 | A number on a screen lags behind or is wrong | Screens redraw from **On View Changed** and the view, never from an event's moment. If the server's number differs, the server's is right |
-| A screen slows the game down | A UMG property binding (the **Bind** dropdown) runs every frame. Set the text from an event instead |
+| A screen slows the game down | A UMG property binding (the **Bind** dropdown) runs every frame. Set the text from an event instead. [How to find it](../when-the-game-is-slow.md#the-screens) |
 | Keys do the wrong thing at the scale | The station swaps `IMC_Room` for `IMC_Station`. If walking still works there, the swap didn't happen. Week 7's test keys 1, 2 and 3 must be gone |
 | Text is too small on a smaller screen | Body text 24 or bigger, captions 28 or bigger, designed at 1920 × 1080 ([screen design](../../ui/README.md#how-to-build-ui-in-this-project)) |
 

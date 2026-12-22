@@ -6,7 +6,7 @@ Every line of dialogue in the one-room demo. **v1** to **v6** say which version 
 
 | Version | Scene lines | Single lines |
 | --- | --- | --- |
-| v1 | 9 | 85 |
+| v1 | 9 | 94 |
 | v2 | 84 | 80 |
 | v3 | 190 | 493 |
 | v4 | 34 | 11 |
@@ -2635,7 +2635,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **DoorAfterSentAway_Wary** · at the door · v3
 
-- it's kai. don't do the thing where u close the door. that thing sucked
+- it's kai. don't do the thing where i walk home with nothing. that thing sucked
 
 **DoorAfterSentAway_Loyal** · at the door · v3
 
@@ -2957,7 +2957,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **OrderAfterSentAway** · phone text · v3
 
-- {Amount}. {Time}. Last time you closed the door on me. I'd like to hear that it won't happen twice.
+- {Amount}. {Time}. Last time I left your door with nothing. I'd like to hear that it won't happen twice.
 
 **OrderAfterSentAway_Wary** · phone text · v3
 
@@ -3298,7 +3298,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **OrderAfterSentAway** · phone text · v3
 
-- {Amount} around {Time}? You shut the door on me last time, which I get, I had a lot of questions. I have fewer now.
+- {Amount} around {Time}? I went home with nothing last time, which I get, I had a lot of questions. I have fewer now.
 
 **OrderAfterSentAway_Wary** · phone text · v3
 
@@ -3966,6 +3966,41 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 - A little jar with masking tape on the lid. In marker: PLUMBER'S CHOICE. Whoever Plumber is, they left you a head start.
 
+**Inspect_SeedPacket** · looking at something · v1  
+*Shows once for each player, the first time they pick up the seed packet. Short Notice is the strain's name, so another strain needs its own situation. Ash was laid off.*
+
+- Short Notice, says the packet. That's also how my last job ended.
+
+**Inspect_Soil** · looking at something · v1  
+*Shows once for each player, the first time they pick up the potting mix.*
+
+- Somebody paid money for this dirt. There's a whole planet of it outside for free.
+
+**Inspect_Pot** · looking at something · v1  
+*Shows once for each player, the first time they fill the pot.*
+
+- A pot made of cloth. It's sturdier than it sounds. Most things here aren't.
+
+**Inspect_Lamp** · looking at something · v1  
+*Shows once for each player, the first time they raise or lower the lamp. The company is the player's business.*
+
+- One lamp, pointed at one pot. That's the whole company.
+
+**Inspect_WateringCan** · looking at something · v1  
+*Shows once for each player, the first time they pick up the watering can.*
+
+- A watering can. The most legal thing in the apartment.
+
+**Inspect_Scissors** · looking at something · v1  
+*Shows once for each player, the first time they pick up the trim scissors.*
+
+- Little scissors. Good for a long evening of very small decisions.
+
+**Inspect_SealedBag** · looking at something · v1  
+*Shows once for each player, the first time they pick up a sealed bag of product.*
+
+- It weighs less than my keys, and it's worth more than my coat.
+
 **Inspect_Closet** · looking at something · v5
 
 - The last tenant left an eviction notice taped inside the door. Nice touch.
@@ -4009,6 +4044,11 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **Inspect_Scale** · looking at something · v5
 
 - Accurate to a tenth of a gram. Nadia's is probably accurate to a hundredth.
+
+**Inspect_Scale** · looking at something · v1  
+*Shows once for each player, the first time they step away from the scale.*
+
+- It says POCKET SCALE on the side. Nobody has ever pocketed one for a good reason.
 
 **Inspect_Ledger** · looking at something · v5
 
@@ -4290,9 +4330,15 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 - A deputy knocked. You're still here. Today that counts as a good day.
 
-**Summary_RentTomorrow** · end-of-day summary · v1
+**Summary_RentTomorrow** · end-of-day summary · v1  
+*The night before rent day with less in the jar than the rent.*
 
 - Rent is due tomorrow. The cash jar knows. The cash jar is worried.
+
+**Summary_RentTomorrowCovered** · end-of-day summary · v1  
+*The same night with the whole rent in the jar.*
+
+- Rent is due tomorrow. The cash jar knows. The cash jar has it covered.
 
 **Summary_RentPaid** · end-of-day summary · v1
 
@@ -4313,12 +4359,12 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 - Another day, and the seeds are still in the packet. The rent isn't waiting for them.
 
 **Summary_Thirsty** · end-of-day summary · v1  
-*The pot ended the day below its comfort band.*
+*At bedtime the pot is drier than its comfort band (WaterComfortMin in DT\_PlantRules).*
 
 - The soil's gone pale and the leaves are hanging. Somebody's thirsty.
 
 **Summary_Soggy** · end-of-day summary · v1  
-*The roots stayed wetter than the comfort band (overwatering).*
+*More water on a pot that was still soaked: the roots were wetter than the comfort band (WaterComfortMax in DT\_PlantRules) in the morning, the plant was watered again that day, and at bedtime the pot and the roots are still wetter than that. One full pour never gets this line.*
 
 - The pot stayed soaked all day and the leaves are hanging. That's drowning, not thirst.
 

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 132" font-family="sans-serif" font-size="14">
+<title>The leaf's color on the screen as the lamp comes closer</title>
+<rect width="600" height="132" fill="#1c1c1f"/>
+<rect x="10" y="10" width="108" height="86" fill="#567b1d"/>
+<text x="64" y="118" fill="#f2f2f2" text-anchor="middle">73 cm</text>
+<rect x="128" y="10" width="108" height="86" fill="#6b952c"/>
+<text x="182" y="118" fill="#f2f2f2" text-anchor="middle">60 cm</text>
+<rect x="246" y="10" width="108" height="86" fill="#a9c75f"/>
+<text x="300" y="118" fill="#f2f2f2" text-anchor="middle">40 cm</text>
+<rect x="364" y="10" width="108" height="86" fill="#d8e7a7"/>
+<text x="418" y="118" fill="#f2f2f2" text-anchor="middle">25 cm</text>
+<rect x="482" y="10" width="108" height="86" fill="#e8f2c6"/>
+<text x="536" y="118" fill="#f2f2f2" text-anchor="middle">18 cm</text>
+</svg>

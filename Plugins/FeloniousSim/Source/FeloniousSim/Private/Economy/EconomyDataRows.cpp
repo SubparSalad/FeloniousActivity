@@ -5,8 +5,8 @@
 #include "Economy/EconomyDataRows.h"
 
 // The Unreal enums must line up with the model's, value for value.
-static_assert(static_cast<uint8>(EWeekday::Monday) == static_cast<uint8>(EconomySim::EWeekday::Monday), "EWeekday must match EconomySim::EWeekday");
-static_assert(static_cast<uint8>(EWeekday::Sunday) == static_cast<uint8>(EconomySim::EWeekday::Sunday), "EWeekday must match EconomySim::EWeekday");
+static_assert(static_cast<uint8>(EGameWeekday::Monday) == static_cast<uint8>(EconomySim::EWeekday::Monday), "EGameWeekday must match EconomySim::EWeekday");
+static_assert(static_cast<uint8>(EGameWeekday::Sunday) == static_cast<uint8>(EconomySim::EWeekday::Sunday), "EGameWeekday must match EconomySim::EWeekday");
 static_assert(static_cast<uint8>(EEconomyOrderStatus::Planned) == static_cast<uint8>(EconomySim::EOrderStatus::Planned), "EEconomyOrderStatus must match EconomySim::EOrderStatus");
 static_assert(static_cast<uint8>(EEconomyOrderStatus::Haggling) == static_cast<uint8>(EconomySim::EOrderStatus::Haggling), "EEconomyOrderStatus must match EconomySim::EOrderStatus");
 static_assert(static_cast<uint8>(EEconomyEventType::OrderTexted) == static_cast<uint8>(EconomySim::EEventType::OrderTexted), "EEconomyEventType must match EconomySim::EEventType");
@@ -44,6 +44,20 @@ namespace
 	std::string ModelName(const FName& Name)
 	{
 		return Name.IsNone() ? std::string() : std::string(TCHAR_TO_UTF8(*Name.ToString()));
+	}
+
+	// The memory event a row of DT_TrustEvents is about, or None. Compared as FNames: see Core/ModelNames.h.
+	EconomySim::ETrustEvent TrustEventOf(const FName& RowName)
+	{
+		for (int32 Index = 0; Index < EconomySim::TrustEventCount; ++Index)
+		{
+			const EconomySim::ETrustEvent Event = static_cast<EconomySim::ETrustEvent>(Index);
+			if (RowName == FName(UTF8_TO_TCHAR(EconomySim::TrustEventName(Event))))
+			{
+				return Event;
+			}
+		}
+		return EconomySim::ETrustEvent::None;
 	}
 
 	// The table is set in the Details panel and has the expected row type.
@@ -93,6 +107,7 @@ namespace EconomyRows
 		OutRules.PlayerMaxPricePerGram = ToCents(Rules.PlayerMaxPricePerGramUSD);
 		OutRules.EvictionDaysLate = Rules.EvictionDaysLate;
 		OutRules.OrderTextFirstHour = Rules.OrderTextFirstHour;
+		OutRules.FirstTextBeforeHour = Rules.FirstTextBeforeHour;
 		OutRules.VisitFirstHour = Rules.VisitFirstHour;
 		OutRules.DoorWaitMinutes = Rules.DoorWaitMinutes;
 
@@ -221,8 +236,8 @@ namespace EconomyRows
 
 			for (const TPair<FName, const FTrustEventRow*>& Pair : RowsInVersion<FTrustEventRow>(TrustEvents, RowsVersion))
 			{
-				EconomySim::ETrustEvent Event = EconomySim::ETrustEvent::None;
-				if (!EconomySim::FindTrustEvent(ModelName(Pair.Key), Event))
+				const EconomySim::ETrustEvent Event = TrustEventOf(Pair.Key);
+				if (Event == EconomySim::ETrustEvent::None)
 				{
 					OutProblems.Add(FString::Printf(TEXT("%s row %s: the regulars' memory has no event by this name, so nothing would ever raise it."),
 						*TrustEvents->GetName(), *Pair.Key.ToString()));

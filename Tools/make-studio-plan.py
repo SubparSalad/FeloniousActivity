@@ -86,15 +86,19 @@ SOIL_TOP = 19.0            # SM_Pot_Fabric11L: the soil's top
 PLANT_HEIGHTS = {"Seedling": 7.0, "Vegetative": 33.0, "Flowering": 51.0, "Ripe": 60.0}
 CHAIN_LENGTH = 20.0        # SM_DoorChain
 CHAIN_TRACK_LOCAL = (94.0, 3.0)   # SM_FrontDoor: the chain's slide track on the inside face
+CHAIN_PULL_LOCAL = (0.0, -1.5)    # SM_DoorChain: the links stand 1.5 cm off the wall and pull from there
 
-# Each gray-box model's bounds in its own frame (cm, Z up, front toward -Y), from
-# Tools/make-graybox-meshes.py: x from, x to, y from, y to, z from, z to.
+# Each gray-box model's bounds as Unreal shows it (cm, Z up), from Tools/make-graybox-meshes.py:
+# x from, x to, y from, y to, z from, z to. That script builds a model's front toward -Y, and
+# Unreal's importer turns it toward +Y: a point at (x, y, z) in the script lands at (x, -y, z).
+# Nobody has checked this in the editor yet. The first model placed will show it: see "Check the
+# first model's orientation" in docs/level/studio-blockout.md.
 MODEL_BOUNDS = {
     "SM_FrontDoor": (0, 100, -2.5, 2.5, 0, 215),
-    "SM_DoorChain": (0, 20, 0, 1.5, -3.5, 3.5),
-    "SM_WallClock": (-15, 15, -4, 0, -15, 15),
-    "SM_WallClock_HourHand": (-0.5, 0.5, -4.3, -4.1, -0.6, 8),
-    "SM_WallClock_MinuteHand": (-0.3, 0.3, -4.4, -4.3, -2, 12),
+    "SM_DoorChain": (0, 20, -1.5, 0, -3.5, 3.5),
+    "SM_WallClock": (-15, 15, 0, 4, -15, 15),
+    "SM_WallClock_HourHand": (-0.5, 0.5, 4.1, 4.3, -0.6, 8),
+    "SM_WallClock_MinuteHand": (-0.3, 0.3, 4.3, 4.4, -2, 12),
     "SM_Pot_Fabric11L": (-15, 15, -15, 15, 0, 22),
     "SM_Plant_Seedling": (-4, 4, -4, 4, 0, 7),
     "SM_Plant_Vegetative": (-17, 17, -17, 17, 0, 33),
@@ -114,6 +118,28 @@ MODEL_BOUNDS = {
     "SM_Cash_Fold": (-3.9, 3.9, -3.3, 3.3, 0, 0.8),
     "SM_CashJar": (-4.9, 4.9, -4.9, 4.9, 0, 15.6),
     "SM_CashJar_Fill": (-4.3, 4.3, -4.3, 4.3, 0, 12.5),
+    # The small props for the first ten minutes.
+    "SM_SoilBag_50L": (-23, 23, -34, 34, 0, 22.03),
+    "SM_SeedPacket": (-4.5, 4.5, -7, 7, 0, 0.55),
+    "SM_StarterKitBox": (-20, 20, -15, 15, 0, 30),
+    "SM_Pot_Fabric11L_Empty": (-15, 15, -15, 15, 0, 22),
+    "SM_StashJar": (-3.5, 3.5, -3.5, 3.5, 0, 8.5),
+    "SM_StashJar_Fill": (-3.05, 3.05, -3, 3, 0.55, 6.1),
+    "SM_BaggieBox": (-6, 6, -4.5, 4.5, 0, 7.4),
+    "SM_Tap": (-2.6, 4, -2.6, 21.35, 0, 41.1),
+    "SM_WaterStream": (-0.6, 0.6, -0.6, 0.6, -100, 0),
+    "SM_Puddle": (-18.8, 20, -17.8, 18.6, 0, 0.2),
+    "SM_LightSwitch": (-3.5, 3.5, 0, 1.96, -5.75, 5.75),
+    "SM_Outlet": (-3.5, 3.5, 0, 0.83, -5.75, 5.75),
+    "SM_LampPlug": (-1.3, 1.3, 0.83, 4.95, -29.5, -0.9),
+    "SM_CeilingBulb": (-4.5, 4.5, -4.5, 4.5, -17, 0),
+    "SM_Note_Welcome": (-7.5, 7.5, 0, 0.2, -10, 11),
+    "SM_TrimPile": (-7.9, 5.2, -5.1, 7.8, 0, 2.5),
+    # The hallway outside the door.
+    "SM_HallTube": (-62, 62, -7, 7, -4.8, 0),
+    "SM_Doormat": (-40, 40, -27.5, 27.5, 0, 1.4),
+    "SM_DoorCasing": (-8, 108, -4.5, 2.5, 0, 223),
+    "SM_DoorNumber": (43, 57, -3.4, -2.5, 158.3, 176.5),
 }
 
 MAKE_IT = {
@@ -180,6 +206,25 @@ SPAWN_TARGETS = {
     "Wall clock": (215.5, 115, 190),
     "Welcome note on the fridge": (234, -40, 140),
 }
+# The hallway, from inside the room: a visitor's body is 175 cm tall and 44 across the shoulders.
+PEEPHOLE_EYE = (-200.0, -256.0, 160.0)    # the middle of the door, just outside its outer face
+PEEPHOLE_REACH = 80.0                     # degrees to each side: a real door viewer shows about 160
+VISITOR_BODY = [(22 * math.cos(math.radians(a)), 22 * math.sin(math.radians(a)), z) for a in range(0, 360, 45) for z in (20, 90, 150)]
+HALL_SPOTS = {   # who stands where, and the actors whose surface is looked at
+    "A visitor at your door": "Spot_Visitor",
+    "Someone waiting their turn": "Spot_VisitorWait",
+    "Someone arriving at the stairs end": "Spot_VisitorArrive",
+}
+HALL_THINGS = {
+    "The light fitting outside your door": "Hall_Tube_A_Case",
+    "The light fitting by the stairs": "Hall_Tube_B_Case",
+    "Your doormat": "Hall_Mat",
+    "The rail and the board on the far wall": "Hall_Rail",
+    "Doreen's door, 4A": "Door_4A",
+    "4D": "Door_4D",
+    "4C": "Door_4C",
+    "The stair door": "Door_Stairs",
+}
 GUEST_TARGETS = {  # player 2's first frame: down the room at player 1 and the lit closet
     "Player 1": (-120, 130, 120),
     "the closet's lit doorway": (222, 200, 120),
@@ -235,7 +280,11 @@ class Item:
 
 def read_items() -> list[Item]:
     with CSV_PATH.open(newline="", encoding="utf-8") as f:
-        return [Item(row) for row in csv.DictReader(f)]
+        rows = list(csv.DictReader(f))
+    cut = [row["Name"] for row in rows if None in row]
+    if cut:
+        sys.exit(f"{CSV_PATH.name}: put quotes around the note of {', '.join(cut)}: it has a comma, which cuts it short.")
+    return [Item(row) for row in rows]
 
 
 # ---------------------------------------------------------------------------
@@ -493,7 +542,7 @@ def door_point(door: Item, local, yaw):
 
 def chain_angle(door: Item, chain: Item):
     """The door's Yaw when the chain pulls tight."""
-    plate = chain.pos[:2]
+    plate = door_point(chain, CHAIN_PULL_LOCAL, chain.yaw)
     f = lambda yaw: math.dist(door_point(door, CHAIN_TRACK_LOCAL, yaw), plate) - CHAIN_LENGTH
     lo, hi = 0.0, 45.0
     if f(lo) > 0:
@@ -588,6 +637,48 @@ def seen_through_chain(target, solids, gap):
         if not blocked(e, target, solids):
             return e
     return None
+
+
+def standable(items, door_yaw):
+    """Whether the player can stand at a point in the room, with the front door at this Yaw."""
+    polys = [poly for _, poly in walk_obstacles(items, PLAYER_RADIUS, door_yaw=door_yaw)]
+    x0, x1, y0, y1 = STUDIO
+    return lambda p: x0 < p[0] < x1 and y0 < p[1] < y1 and not any(inside(p, poly, 1e-6) for poly in polys)
+
+
+def shown_through_gap(target, solids, gap, stand, ignore=()):
+    """Can a player standing anywhere in the room see this point of the hallway through the chain gap?"""
+    for k in range(1, 16):
+        g = (gap[0][0] + (gap[1][0] - gap[0][0]) * k / 16, gap[0][1] + (gap[1][1] - gap[0][1]) * k / 16)
+        away = math.dist(g, target[:2])
+        way = ((g[0] - target[0]) / away, (g[1] - target[1]) / away)
+        if way[1] <= 0:
+            continue
+        for back in (40, 50, 65, 85, 110, 150, 200, 300, 400):
+            eye = (g[0] + way[0] * back, g[1] + way[1] * back, EYE_HEIGHT)
+            if stand(eye) and not blocked(eye, target, solids, ignore):
+                return True
+    return False
+
+
+def shown_by_peephole(target, solids, ignore=()):
+    dx, dy, dz = (t - e for t, e in zip(target, PEEPHOLE_EYE))
+    angle = math.degrees(math.atan2(math.hypot(dx, dz), -dy))
+    return angle <= PEEPHOLE_REACH and not blocked(PEEPHOLE_EYE, target, solids, ("FrontDoor", *ignore))
+
+
+def surface_points(item):
+    """Points just inside a thing's outline, from one end to the other and from bottom to top."""
+    x0, x1, y0, y1, z0, z1 = item.local_box()
+    a = math.radians(item.yaw)
+    out = []
+    for i in range(13):
+        for v in (0.1, 0.5, 0.9):
+            x, y = x0 + (x1 - x0) * (0.02 + 0.08 * i), y0 + (y1 - y0) * v
+            for w in (0.05, 0.5, 0.95):
+                out.append((item.pos[0] + x * math.cos(a) - y * math.sin(a), item.pos[1] + x * math.sin(a) + y * math.cos(a),
+                            item.pos[2] + z0 + (z1 - z0) * w))
+    return out
 
 
 DOORWAY_EYES = [(x, y, VISITOR_EYE) for x in (-235, -215, -200, -185, -165) for y in (-285, -310)]
@@ -688,10 +779,10 @@ SMALL = {"WallClock", "WallClock_HourHand", "WallClock_MinuteHand", "Pot", "Plan
          "Cash_Bill", "Cash_Fold", "CashJar", "CashJar_Fill", "DoorChain", "LightSwitch", "Outlet", "Radio",
          "Closet_Shelf", "SoilBag", "SeedPacket", "StashJar",
          "Sink", "HotPlate", "Note_Welcome", "Bulb", "StarterKit_Box", "Floorboard", "Cord_Wall", "Cord_Turn",
-         "Cord_Closet", "CerealBox"}
+         "Cord_Closet", "CerealBox", "StashJar_Fill", "LampPlug", "Tap", "WaterStream", "Puddle", "TrimPile", "BaggieBox"}
 KEYED = ["SoilBag", "Pot", "WallClock", "Phone", "WateringCan", "TrimTray", "Scale",
          "Baggie_Filled", "CashJar", "Radio", "LightSwitch", "DoorChain", "Outlet", "HotPlate", "Sink",
-         "Note_Welcome", "Floorboard", "Bulb", "CerealBox"]
+         "Note_Welcome", "Floorboard", "Bulb", "CerealBox", "BaggieBox"]
 KEY_NUDGE = {"DoorChain": (0, -8), "LightSwitch": (0, 8)}   # page pixels, to keep two close markers apart
 
 
@@ -733,7 +824,7 @@ def draw_room(svg, plan, items, door_yaw=0.0, closet_yaw=None, labels=True, hall
                     a, b = ((ax + bx) / 2, ay), ((ax + bx) / 2, by_)
                 svg.add(plan.line(a, b, "#7a4a12", 1.4, "4 2"))
             elif it.name not in ("Plant", "LampHanger", "WallClock_HourHand", "WallClock_MinuteHand",
-                                 "CashJar_Fill", "Bud", "TrimScissors", "Cash_Bill", "Cash_Fold", "Baggie_Empty"):
+                                 "CashJar_Fill", "StashJar_Fill", "LampPlug", "WaterStream", "Puddle", "TrimPile", "Bud", "TrimScissors", "Cash_Bill", "Cash_Fold", "Baggie_Empty"):
                 svg.add(plan.poly(it.footprint(), "#f2c14e" if not faint else "#eee", "#8c6d1f", 0.7))
         else:
             svg.add(plan.poly(it.footprint(), "#dcdcdc" if not faint else "#f0f0f0", "#666", 1,
@@ -1056,8 +1147,8 @@ def main() -> int:
     names = [i.name for i in items]
     check(len(names) == len(set(names)), "every name is used once")
     missing = [m for m in MODEL_BOUNDS if m.startswith("SM_") and not any(i.asset == m for i in items)
-               and not m.startswith("SM_Plant_")]
-    check(not missing, "all 24 gray-box models from SourceArt/ have a place" + (f" (missing: {missing})" if missing else ""))
+               and not m.startswith("SM_Plant_") and m != "SM_Pot_Fabric11L_Empty"]   # swapped in at another's spot
+    check(not missing, f"all {len(MODEL_BOUNDS)} gray-box models from SourceArt/ have a place" + (f" (missing: {missing})" if missing else ""))
 
     # 1. Nothing overlaps (walls may meet; things may sit on top of each other).
     solids = [i for i in items if i.solid and i.kind != "BlockingVolume" and not i.folder.startswith("Street")
@@ -1071,9 +1162,15 @@ def main() -> int:
             area = overlap_area(ccw(a.footprint()), ccw(b.footprint()))
             if area > 1.0:
                 pair = {a.name, b.name}
+                if a.folder.startswith("Hallway") and b.folder.startswith("Hallway") and any(
+                        n.startswith(("Casing_", "Hall_Rail", "Hall_Skirting")) for n in pair):
+                    continue   # a frame goes around its door, and the rail and the board run on behind both
                 expected = (pair <= {"WallClock", "WallClock_HourHand", "WallClock_MinuteHand"}
                             or pair == {"CashJar", "CashJar_Fill"} or pair == {"Pot", "Plant"}
-                            or pair == {"TrimTray", "Bud"} or "Note_Welcome" in pair and "Fridge" in pair
+                            or pair in ({"TrimTray", "Bud"}, {"TrimTray", "TrimPile"}, {"Pot", "Puddle"})
+                            or pair in ({"StashJar", "StashJar_Fill"}, {"Outlet", "LampPlug"}, {"LampPlug", "Cord_Wall"},
+                                        {"Sink", "Tap"}, {"Tap", "WaterStream"})   # the tap's box is mostly the air under its spout
+                            or "Note_Welcome" in pair and "Fridge" in pair
                             or pair == {"SoilBag", "SeedPacket"}
                             or pair == {"Sink", "Counter"} or pair == {"Wall_South_OverDoor", "FrontDoor"}
                             or pair == {"Closet_Header", "Closet_Door"} or "DoorChain" in pair)
@@ -1095,7 +1192,7 @@ def main() -> int:
     # 3. Doors swing clear.
     door, chain, closet = by["FrontDoor"], by["DoorChain"], by["Closet_Door"]
     floor_things = [b for b in boxes(items) if b.z0 < 200 and b.z1 > 0.5 and b.name not in
-                    ("FrontDoor", "Closet_Door", "DoorChain", "LightSwitch", "Outlet", "Cord_Wall", "Cord_Turn", "Cord_Closet")]
+                    ("FrontDoor", "Closet_Door", "DoorChain", "LightSwitch", "Outlet", "LampPlug", "Cord_Wall", "Cord_Turn", "Cord_Closet")]
 
     def swing_hits(item, a0, a1):
         hits = set()
@@ -1179,7 +1276,7 @@ def main() -> int:
         if seen_from_doorway(t, see_open):
             open_map[(x, y)] = True
     hall_solids = boxes(items, door_yaw=0.0)
-    peep_eye = (-200.0, -256.0, 160.0)
+    peep_eye = PEEPHOLE_EYE
     peep_map = []
     x = HALL[0] + 5
     while x < HALL[1]:
@@ -1201,6 +1298,33 @@ def main() -> int:
           f"the player at the door sees the cash jar, {math.dist(door_eye[:2], jar_mid[:2]) / 100:.1f} m away")
     check(by_chain_secret, "an open closet shows through the chain gap, so version 2's hide has a job to do")
 
+    # The hallway, from inside: through the chain gap in version one, and the peephole from version two.
+    stand = standable(items, chain_yaw)
+    near_door = [b for b in see_chain if b.bb[2] < 0]
+    hall_rows, hall_seen = [], {}
+    for label, name in {**HALL_SPOTS, **HALL_THINGS}.items():
+        it = by[name]
+        if label in HALL_SPOTS:
+            pts = [(it.pos[0] + dx, it.pos[1] + dy, z) for dx, dy, z in VISITOR_BODY]
+        else:
+            pts = surface_points(it)
+        mine = [i.name for i in items if i.folder.startswith("Hallway") and i.pos[:2] == it.pos[:2]]   # a door, its frame and its number
+        hall_seen[name] = (sum(shown_through_gap(p, near_door, gap, stand, mine) for p in pts) / len(pts),
+                           sum(shown_by_peephole(p, hall_solids, mine) for p in pts) / len(pts))
+        hall_rows.append((label, *hall_seen[name]))
+    for name, who in (("Spot_Visitor", "the visitor at your door"), ("Spot_VisitorWait", "whoever waits behind them")):
+        check(min(hall_seen[name]) > 0.3, f"the chain gap and the peephole both show {who}")
+    check(hall_seen["Spot_VisitorArrive"] == (0, 0), "visitors appear and disappear where neither the chain gap nor the peephole can see it")
+    check(hall_seen["Door_4A"][1] > 0.3, "the peephole shows Doreen's door")
+    wrong = [i.name for i in items if i.folder in ("Hallway/Trim", "Hallway/Doors") and (i.version == "1") != any(
+        shown_through_gap(p, near_door, gap, stand, [o.name for o in items if o.pos[:2] == i.pos[:2]]) for p in surface_points(i))]
+    # The lights aren't measured here. Hall_Tube_C is in version 2 because it adds half a lux at most where the gap can see.
+    check(not wrong, "the hallway's doors and trim are in version 1 exactly when the chain gap shows them" + (f" (not so: {wrong})" if wrong else ""))
+
+    parts = [(i, by["Door_" + i.name.split("_", 1)[1]]) for i in items if i.name.startswith(("Casing_", "Number_"))]
+    astray = [part.name for part, its_door in parts if (part.pos, part.yaw) != (its_door.pos, its_door.yaw)]
+    check(not astray, "every frame and number in the hallway has its own door's place and turn" + (f" (not so: {astray})" if astray else ""))
+
     # 8. Player 1's first view.
     p1 = by["PlayerStart_P1"]
     eye = (p1.pos[0], p1.pos[1], EYE_HEIGHT)
@@ -1211,7 +1335,7 @@ def main() -> int:
         h_ang = (h_ang + 180) % 360 - 180
         v_ang = math.degrees(math.atan2(t[2] - eye[2], math.hypot(t[0] - eye[0], t[1] - eye[1])))
         # The things aimed at, and what stands on them, don't count as in the way.
-        hit = blocked(eye, t, spawn_solids, ignore=("Pot", "StarterKit_Box", "StashJar", "Table", "Phone", "WallClock",
+        hit = blocked(eye, t, spawn_solids, ignore=("Pot", "StarterKit_Box", "StashJar", "StashJar_Fill", "Table", "Phone", "WallClock",
                                                     "WallClock_HourHand", "WallClock_MinuteHand", "Note_Welcome",
                                                     "Fridge", "Plant", "GrowLamp", "LampHanger"))
         ok = abs(h_ang) <= FOV_H / 2 - 2 and abs(v_ang) <= FOV_V / 2 - 1 and hit is None
@@ -1269,6 +1393,10 @@ def main() -> int:
     spawn_md = ["| Thing | Across | Up or down | Distance |", "| --- | --- | --- | --- |"]
     for label, h_ang, v_ang, dist, ok, hit in spawn_rows:
         spawn_md.append(f"| {label} | {h_ang:+.0f}° | {v_ang:+.0f}° | {dist / 100:.1f} m |")
+    hall_md = ["| What | Through the chain gap (version 1) | Through the peephole (version 2) |", "| --- | --- | --- |"]
+    for label, *shares in hall_rows:
+        hall_md.append(f"| {label} | " + " | ".join("no" if s == 0 else "yes" if s >= 0.8 else "partly" if s >= 0.25 else "only an edge"
+                                                      for s in shares) + " |")
     path_md = ["| # | Leg | Walk | At 600 cm/s | At 350 cm/s |", "| --- | --- | --- | --- | --- |"]
     for n, (label, path, d) in enumerate(day_paths, 1):
         path_md.append(f"| {n} | {label} | {d / 100:.1f} m | {d / WALK_SPEED_DEFAULT:.1f} s | {d / WALK_SPEED_INDOOR:.1f} s |")
@@ -1296,7 +1424,8 @@ def main() -> int:
         f"{len(chain_map)} of the room's {sum(1 for _ in studio_grid())} 10 cm squares are visible at table height.",
         f"- With the door wide open, {len(open_map)} squares are visible. The rest is the blind pocket behind the open door, "
         "the strip along the door's own wall and the inside of a shut closet.",
-        f"- The peephole sees {len(peep_map)} of the hallway's 10 cm squares, including Doreen's door and the stair door.",
+        f"- The peephole sees {len(peep_map)} of the hallway's 10 cm squares, including Doreen's door. "
+        "Your door sits 14 cm deep in the wall, so the two far ends are cut off.",
         f"- At Pitch -35 the sun lands on the floor at {patch_txt}, between the mattress and the table.",
         f"- The whole day's walking is {total / 100:.1f} m: {total / WALK_SPEED_DEFAULT:.0f} s at Unreal's default "
         f"walk speed ({WALK_SPEED_DEFAULT:.0f} cm/s) and {total / WALK_SPEED_INDOOR:.0f} s at {WALK_SPEED_INDOOR:.0f} cm/s.",
@@ -1306,6 +1435,7 @@ def main() -> int:
     text = replace_block(text, "placement", placement_tables(items))
     text = replace_block(text, "lamp", "\n".join(lamp_md))
     text = replace_block(text, "sight", "\n".join(sight_md))
+    text = replace_block(text, "hall", "\n".join(hall_md))
     text = replace_block(text, "spawn", "\n".join(spawn_md))
     text = replace_block(text, "paths", "\n".join(path_md))
     text = replace_block(text, "hide", "\n".join(hide_md))

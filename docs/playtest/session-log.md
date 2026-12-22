@@ -38,6 +38,8 @@ Each line starts with three numbers and a name:
 | What happened | `Order.Requested` | The same dotted names as the shared event list |
 | Details | `order=1 customer=Lenny` | Whatever that kind of line needs |
 
+A line that begins with `#` is a note, and the replay skips it. One kind counts: a run of the [browser prototype](../../Tools/prototype/README.md#try-a-different-number) with its sliders moved begins with a line such as `# numbers Rent=200 GrowSpeed=28`. `Tools/replay-session.sh` then plays it by those numbers and reports it apart from the others.
+
 ## Start a log
 
 The log is off unless you ask for it, so nobody's game ever writes one by surprise.
@@ -50,7 +52,8 @@ The log is off unless you ask for it, so nobody's game ever writes one by surpri
 The label is `F1`, never a name ([how labels work](findings.md#names-for-testers-and-findings)). Each sitting gets a file of its own, named with the label, the date and the time:
 
 - in the editor: `Saved/Playtest/` in the repository folder, which Git ignores,
-- in a packaged build: `~/.config/Epic/FeloniousActivity/Saved/Playtest/`.
+- in a build made for testers (Shipping): `~/.config/Epic/FeloniousActivity/Saved/Playtest/`,
+- in a test build for yourself (Development): `Linux/FeloniousActivity/Saved/Playtest/` inside the build's folder.
 
 If somebody quits and carries on later, the second file starts from the save as it was, and both can go in the report.
 
@@ -72,6 +75,8 @@ It takes about ten seconds and changes nothing. Give it several logs and the tes
 | **Day by day** | The same for each day, then every watering and every sale. "Nudged" beside a day's looks means the game sent them |
 
 **Doing something** counts ten seconds from each thing they did, because the log can't see somebody thinking. **Nothing needed doing** isn't the same as bored: they may have been enjoying the view. Your sheet says which.
+
+**To see why a number came out as it did,** [step through the run](step-through.md): the same log as a page in your browser, one moment at a time, with `bash Tools/replay-session.sh --walk F1.log`.
 
 [Findings](findings.md#from-a-finding-to-a-number) goes from each of these rows to the number that moves it.
 
@@ -128,7 +133,7 @@ Each has a function in `Playtest/SessionLog.h` that fills in the details, so the
 | `Craft.Scale.Added`, `Craft.Scale.Taken` | The scale, for each handful, pinch or crumb, with the grams it really moved | 11 |
 | `Craft.Bag.Sealed` | The scale, with the target, the reading and the true weight. Bags count from 1, and any on the shelf at the start come first | 12 |
 | `Order.Answered`, `Sale.Price.Set` | Economy, on **Answer Order** and **Set Price Per Gram** | 14, 17 |
-| `Sale.Bag.Offered`, `Sale.Haggle.Answered`, `Visitor.SentAway` | Economy, on **Offer Sealed Bag**, **Answer Haggle** and **Send Away** | 16, 17 |
+| `Visitor.Answered`, `Sale.Bag.Offered`, `Sale.Haggle.Answered`, `Visitor.SentAway` | Economy, on **Answer Door**, **Offer Sealed Bag**, **Answer Haggle** and **Send Away** | 16, 17 |
 | `Time.Sleep.Started`, `Time.Sleep.Ended` | The mattress | 20 |
 
 **What came of it.** The replay works these out for itself and checks them.
@@ -138,7 +143,7 @@ Each has a function in `Playtest/SessionLog.h` that fills in the details, so the
 | `Grow.Plant.StageChanged` | Plant Growth, on **On Stage Changed** | 9 |
 | `Order.Requested`, `Order.Declined`, `Order.Expired`, `Visitor.Arrived`, `Visitor.Left`, `Sale.Countered`, `Sale.Completed`, `Sale.Lost`, `Rent.Reminder`, `Rent.Paid`, `Rent.Missed`, `Demo.Ending.Evicted`, `Time.Day.Ended` | Economy, one for each event it sends out: hand the event to `SessionSim::Happened` and write what comes back | 14 |
 
-Version 3's regulars add `Visitor.Waiting`, `Sale.Tipped`, `Sale.Credit.Repaid`, `Regular.Referred` and `Regular.Remembered` the same way, with nothing more to do. An event with no name yet is written as `Selling.Event` with its number, so none is ever lost.
+Version 3's regulars add `Visitor.Waiting`, `Sale.Tipped`, `Sale.Credit.Repaid`, `Regular.Referred`, `Regular.Remembered` and `Regular.Stopped` the same way, with nothing more to do. An event with no name yet is written as `Selling.Event` with its number, so none is ever lost.
 
 **What only the game can see.** The report uses these, and the simulation doesn't.
 
@@ -152,7 +157,7 @@ A line the replay doesn't know is kept and ignored, so you can log anything else
 
 ## Privacy
 
-- The file stays on the PC the game ran on. Nothing is sent anywhere.
+- The file stays on the PC the game ran on. The game sends it nowhere. If you ask Claude to read it, what Claude reads goes to Anthropic, the company that makes Claude, and the [tester notice](../legal/privacy-notice.md#part-1-for-testers) says so.
 - It holds a label, never a name. The product name the player types is left out, because people type their own names, and so is the date (it's only in the file's name).
 - Tell every tester about it before they play. The [script](running-a-session.md#what-to-say-first) has the words. If they'd rather not, leave the log off.
 - Logs don't go in the repository, which is public. They live in `~/Dev/Playtests/`. Delete a tester's if they ask.

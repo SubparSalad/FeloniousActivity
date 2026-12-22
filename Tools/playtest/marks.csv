@@ -1,0 +1,4 @@
+Name,ShowAfter,MarkAfter,Why
+Needed,0:20,1:00,"Something in the room was asking for them and they did nothing. The playtest kit wants a text read within a minute of its buzz (docs/playtest/README.md, Checkpoint B)."
+Waiting,0:30,2:00,"Nothing to do but wait for a knock that is coming today. The kit's worry is standing and waiting for more than two minutes."
+Quiet,0:20,2:00,"Nothing at all needed doing. The fun check's good answer is under two minutes (docs/playtest/fun-check.md)."

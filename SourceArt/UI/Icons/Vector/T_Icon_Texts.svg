@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" color="#fff">
+<title>A speech bubble with three dots</title>
+<mask id="T_Icon_Texts_Cut" maskUnits="userSpaceOnUse" x="0" y="0" width="128" height="128"><rect width="128" height="128" fill="#fff"/><g color="#000"><circle cx="37" cy="54" r="8.5" fill="currentColor"/><circle cx="64" cy="54" r="8.5" fill="currentColor"/><circle cx="91" cy="54" r="8.5" fill="currentColor"/></g></mask><g mask="url(#T_Icon_Texts_Cut)"><rect x="8" y="14" width="112" height="80" rx="22" fill="currentColor"/><polygon points="30,88 30,114 58,88" fill="currentColor" stroke="currentColor" stroke-width="8" stroke-linejoin="round"/></g>
+</svg>

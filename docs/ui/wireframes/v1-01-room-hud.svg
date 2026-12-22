@@ -32,17 +32,17 @@
 <rect x="60" y="820" width="520" height="140" rx="6" fill="#464c56" stroke="#6f7784" stroke-width="2"/>
 <text x="70" y="846" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="400" fill="#a3abb7" text-anchor="start" font-style="italic">Mattress</text>
 <circle cx="960.0" cy="540.0" r="5" fill="#f3f1ec" stroke="none" stroke-width="2" opacity="0.8"/>
-<rect x="988.0" y="564.0" width="330" height="50" rx="10" fill="#101215" stroke="none" stroke-width="2" opacity="0.82"/>
+<rect x="988.0" y="564.0" width="330" height="50" rx="10" fill="#101215" stroke="none" stroke-width="2" opacity="0.88"/>
 <rect x="1000.0" y="572.0" width="34" height="34" rx="6" fill="#f3f1ec" stroke="none" stroke-width="2"/>
 <text x="1017.0" y="596.14" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="700" fill="#26221c" text-anchor="middle">E</text>
 <text x="1042.0" y="596.0" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#9299a6" text-anchor="start">/</text>
 <rect x="1058.0" y="572.0" width="34" height="34" rx="17" fill="#2a2e35" stroke="#f3f1ec" stroke-width="2"/>
 <text x="1075.0" y="596.14" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="700" fill="#f3f1ec" text-anchor="middle">X</text>
 <text x="1104.0" y="596.0" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="400" fill="#f3f1ec" text-anchor="start">Pick up phone</text>
-<rect x="988.0" y="620.0" width="420" height="40" rx="10" fill="#101215" stroke="none" stroke-width="2" opacity="0.6"/>
+<rect x="988.0" y="620.0" width="420" height="40" rx="10" fill="#101215" stroke="none" stroke-width="2" opacity="0.88"/>
 <text x="1004.0" y="647.0" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#a7adb6" text-anchor="start">Esc or right click puts it back</text>
-<rect x="660.0" y="980" width="600" height="52" rx="10" fill="#101215" stroke="none" stroke-width="2" opacity="0.7"/>
-<text x="960.0" y="1016" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="28" font-weight="400" fill="#a7adb6" text-anchor="middle" font-style="italic">[Phone buzzes]</text>
+<rect x="660.0" y="980" width="600" height="52" rx="10" fill="#101215" stroke="none" stroke-width="2" opacity="0.75"/>
+<text x="960.0" y="1016" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="28" font-weight="400" fill="#f3f1ec" text-anchor="middle" font-style="italic">[Phone buzzes]</text>
 <rect x="40" y="450" width="470" height="300" rx="12" fill="#1b1e24" stroke="#e0457b" stroke-width="2" stroke-dasharray="8 6"/>
 <text x="60" y="482" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="700" fill="#e0457b" text-anchor="start">Prompt states (one at a time)</text>
 <rect x="60" y="500" width="34" height="34" rx="6" fill="#f3f1ec" stroke="none" stroke-width="2"/>
@@ -56,7 +56,7 @@
 <text x="183" y="574" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="400" fill="#f3f1ec" text-anchor="start">Pour</text>
 <circle cx="84" cy="640" r="17" fill="none" stroke="#f2b134" stroke-width="5" stroke-dasharray="70 50"/>
 <text x="110" y="648" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#a7adb6" text-anchor="start">Hold: the ring fills</text>
-<rect x="60" y="680" width="430" height="46" rx="8" fill="#262a31" stroke="#3a3f47" stroke-width="2"/>
+<rect x="60" y="680" width="430" height="46" rx="8" fill="#101215" stroke="#3a3f47" stroke-width="2"/>
 <text x="76" y="711" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="400" fill="#9299a6" text-anchor="start">E  Plant seed   ·   Needs soil first</text>
 <line x1="900.0" y1="480.0" x2="960.0" y2="540.0" stroke="#e0457b" stroke-width="3"/>
 <circle cx="960.0" cy="540.0" r="6" fill="#e0457b" stroke="none" stroke-width="2"/>
@@ -85,7 +85,7 @@
 <text x="40" y="1232" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="700" fill="#1d1f23">Key: gray boxes are 3D objects in the room; dark panels and white text are on screen.</text>
 <circle cx="58.0" cy="1270" r="16" fill="#e0457b"/>
 <text x="58.0" y="1277" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">1</text>
-<text x="88.0" y="1278" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">Reticle: a 5 px dot at 80% white. It is the only thing always on</text>
+<text x="88.0" y="1278" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">Aiming dot: 10 px across, 80% white. It is the only thing always on</text>
 <text x="88.0" y="1308" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">screen, because picking things up needs an aim point.</text>
 <circle cx="58.0" cy="1346" r="16" fill="#e0457b"/>
 <text x="58.0" y="1353" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">2</text>

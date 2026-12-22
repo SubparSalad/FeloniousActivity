@@ -283,9 +283,15 @@ namespace HeatSim
 
 	FHeat NewHeat(const FData& Data, std::uint64_t Seed)
 	{
+		// The game hands the run's one seed to every system, and the selling model starts its
+		// stream from the seed itself. Heat starts from a different number, or the patrol and
+		// the knock would follow the regulars' texts roll for roll. The case file and the
+		// regulars' memory each have a number of their own too; no seed brings two of these
+		// streams within millions of rolls of each other.
+		constexpr std::uint64_t HeatStream = 0xE7037ED1A0B428DBull;
 		FHeat Heat;
 		Heat.Minute = WakeUpMinute(Data.Rules);
-		Heat.RandomState = Seed;
+		Heat.RandomState = Seed ^ HeatStream;
 		Heat.HighestLevel = LevelFor(0.f, Data);
 		StartDay(Heat, Data, DayOf(Heat.Minute));
 		return Heat;

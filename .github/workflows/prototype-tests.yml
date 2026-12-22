@@ -1,0 +1,53 @@
+name: Browser prototype
+
+# Builds the browser prototype and checks that it plays the same game in a browser as
+# on a PC: a robot plays seven weeks, and every answer, session log and playtest report
+# has to match, byte for byte. Runs only when something it's built from changes.
+# The same check runs on your PC with: bash Tools/test-prototype.sh
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - Data/**
+      - Plugins/FeloniousSim/**
+      - Tools/balance-sweep.py
+      - Tools/balance/levers.csv
+      - Tools/build-prototype.sh
+      - Tools/test-prototype.sh
+      - Tools/playtest/**
+      - Tools/prototype/**
+      - .github/workflows/prototype-tests.yml
+  pull_request:
+    paths:
+      - Data/**
+      - Plugins/FeloniousSim/**
+      - Tools/balance-sweep.py
+      - Tools/balance/levers.csv
+      - Tools/build-prototype.sh
+      - Tools/test-prototype.sh
+      - Tools/playtest/**
+      - Tools/prototype/**
+      - .github/workflows/prototype-tests.yml
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Browser and PC agree
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          lfs: false
+      # The version is pinned in Tools/prototype/build/emsdk-env.sh, which refuses any other.
+      - name: Install Emscripten
+        run: |
+          VERSION="$(sed -n 's/^EMSDK_VERSION=//p' Tools/prototype/build/emsdk-env.sh)"
+          git clone --quiet --depth 1 https://github.com/emscripten-core/emsdk "$HOME/emsdk"
+          "$HOME/emsdk/emsdk" install "$VERSION"
+          "$HOME/emsdk/emsdk" activate "$VERSION"
+      - name: Build it, play it and compare
+        run: bash Tools/test-prototype.sh

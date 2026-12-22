@@ -1320,6 +1320,6 @@ SIM_TEST("100 in-game days of heat, with smell, visitors and rolls every day, ru
 	}
 	const double Seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - Start).count();
 	std::printf("    100 days of heat in %.1f ms\n", Seconds * 1000.0);
-	EXPECT_LT(Seconds, 0.5, "seconds for 100 in-game days");
+	EXPECT_SECONDS(Seconds, 0.5, "seconds for 100 in-game days");
 	EXPECT_TRUE(std::isfinite(HeatNow(Heat, Data)), "heat after 100 days");
 }

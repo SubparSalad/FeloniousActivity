@@ -1,0 +1,255 @@
+# Tests inside Unreal
+
+A test is a small program that checks one thing in your game and says pass or fail. Unreal can run them for you with one click or one command. This page says what's worth testing that way, how to run the tests that are already written, what to do when one goes red, and how to build one yourself.
+
+> **Written ahead, not yet tried in Unreal.** The five tests on this page are real code, but nobody has run them in Unreal. They compile against [stand-ins for Unreal's headers](../../Tools/unreal-stubs/README.md) that we wrote by hand, and they passed in a small pretend Unreal, where eight mistakes put in on purpose each made one fail. The first real build may still complain about something in them. That's why they stay switched off until [Part 1](#part-1-switch-the-tests-on), and why a problem in them can't stop the game itself from building. If something looks different from this page, tell Claude what you see and fix the page together.
+
+**Once it's set up, this is all you need day to day:**
+
+```fish
+bash Tools/test-unreal.sh
+```
+
+## Who tests what
+
+| What | Checks | How you run it | How long |
+| --- | --- | --- | --- |
+| **The simulation's tests** | The rules: how the plant grows, what a customer pays, what the save file holds. No Unreal needed | `bash Tools/test-sim.sh` | A minute or two |
+| **Tests inside Unreal** (this page) | The joints between those rules and Unreal: the components, the imported tables, your Blueprints' settings and wires, a save that is written and loaded | `bash Tools/test-unreal.sh`, or **Tools → Test Automation** | A few minutes, mostly Unreal starting up |
+| **You, playing** | Whether it feels good, looks right and makes sense. Two players side by side | [Testing your work](testing-your-work.md) | As long as it takes |
+
+If a rule is wrong, the first kind should catch it. So the tests here don't check the rules again. They answer another question: *the rule is right, but did it reach the game?*
+
+## The five tests that are ready
+
+They live in `Plugins/FeloniousSim/Source/FeloniousSimTests/`, and Claude keeps them up to date. You don't need to read them.
+
+| Test | What it does | What it catches |
+| --- | --- | --- |
+| **Data: Imported tables match their CSV files** | Compares every table in `Content/FeloniousActivity` whose name starts with `DT_` with the CSV of the same name | You changed a number in the CSV and forgot to **Reimport**, or a table was imported under another name |
+| **Pot: Grows for 100 in-game days** | Puts a pot of Short Notice in an empty test world and looks after it, hour by hour, for 100 days. (`Tools/test-sim.sh` does it for every strain) | The Plant Growth component losing hours, water or the lamp on the way to the rules |
+| **Pot: Harvest fills the tray and empties the pot** | Cuts a ripe plant into a tray, then tries to cut a second one into the same tray | Product that disappears, is made twice, or is written over |
+| **Save: The pot and the tray come back** | Grows half a plant, closes, opens it again, ripens and harvests it, closes and opens once more | Anything that isn't saved, or comes back different |
+| **Save: A renamed strain does not lose the plant** | Loads a save whose strain is missing from the table, then puts the name back | A save that gets overwritten because it couldn't be read |
+
+**They never touch the game you're playing.** While Unreal runs tests, the save goes to its own folder, `Saved/SaveGames/FeloniousTests`. Your run is in `Saved/SaveGames/Felonious`. The save tests check that first, and stop without writing anything if it isn't so.
+
+**Levels made for tests never save at all.** In the editor, a level whose name starts with `L_Test_` starts fresh every time, even when you press Play in it yourself. So give every test level a name like that.
+
+## Part 1: Switch the tests on
+
+Do this once, in [build week 1, part 5](build-weeks/weeks-01-04.md#part-5-the-first-automated-test-in-the-editor), when the plugin is on and the data tables are imported.
+
+1. In Unreal, press **Ctrl+Shift+S** to save everything, then close the editor.
+2. Open a terminal: press the **Meta** key (the Windows key), type `Konsole`, press **Enter**. Then type these, with **Enter** after each:
+
+   ```fish
+   cd ~/Dev/FeloniousActivity
+   claude
+   ```
+
+3. Paste this (**Ctrl+Shift+V**) and press **Enter**:
+
+   > Switch on the tests from docs/guides/tests-in-unreal.md, on the branch I'm on. Commit what works first. Then add the module `FeloniousSimTests` to `Plugins/FeloniousSim/FeloniousSim.uplugin`, with type `Editor` and loading phase `Default`, regenerate the project files and build. In Config/DefaultEngine.ini, under `[/Script/AutomationController.AutomationControllerSettings]`, set `bElevateLogWarningsToErrors=false`, so a warning is shown but doesn't fail a test. If the build complains about the tests, fix the tests, not the game's code, and also fix the stand-in in Tools/unreal-stubs that let the mistake through.
+
+4. When Claude says it built, open the editor: `bash Tools/open-editor.sh`
+5. In the menu at the top, click **Edit → Plugins**. A window opens.
+6. Click its search box and type `Functional Testing Editor`. Tick the box next to it. Click **Restart Now** when Unreal offers it, and wait for the editor to come back. This adds the test window.
+
+If the build won't work and you want your evening back, tell Claude: *"Take FeloniousSimTests out of the .uplugin again and build."* The game doesn't need the tests to run.
+
+## Part 2: Run them with clicks
+
+1. Click **Tools → Test Automation**. A window opens. If it has several tabs along the top, click **Automation**.
+2. Wait until a list appears on the left. If it says it's looking for sessions, click the line with your PC's name.
+3. Click the search box above the list and type `FeloniousActivity`. The list shrinks to our tests, under **FeloniousActivity**, with **Data**, **Pot** and **Save** below it. Click the small arrows to open them.
+4. Tick the box next to **FeloniousActivity**. That ticks everything below it.
+5. Click **Start Tests** at the top.
+6. Watch the bars beside the names fill in. **Green** is a pass. **Red** is a fail. **Yellow** or orange usually means it passed with a warning.
+7. Click a test to read what it said, in the panel below the list.
+
+Don't press Play or change the level while they run.
+
+## Part 3: Run them with one command
+
+This starts Unreal without a window, runs the tests, and says how they went. It's the one to use before you push.
+
+1. Save everything in Unreal (**Ctrl+Shift+S**). The command reads files from the disk, so anything you haven't saved isn't tested. Closing the editor is best, because two copies of Unreal need a lot of memory.
+2. If the C++ changed since the last build, close the editor and run `bash Tools/build-editor.sh`. If you forget, the next command stops and says so, because it would test the old code.
+3. In a terminal in the project's folder, run:
+
+   ```fish
+   bash Tools/test-unreal.sh
+   ```
+
+4. Wait for the list. A good one looks like this:
+
+   ```text
+     ✓ FeloniousActivity.Data.Imported tables match their CSV files
+     ✓ FeloniousActivity.Pot.Grows for 100 in-game days
+     ✓ FeloniousActivity.Pot.Harvest fills the tray and empties the pot
+     ✓ FeloniousActivity.Save.A renamed strain does not lose the plant
+     ✓ FeloniousActivity.Save.The pot and the tray come back
+
+   All 5 tests passed.
+   ```
+
+It only says that when every test in the code really ran. A test that was skipped, didn't finish, or passed while something logged an error gets a ✗ too.
+
+To run only some, give it the start of their names: `bash Tools/test-unreal.sh FeloniousActivity.Save`
+
+## Part 4: See one go red
+
+Never trust a test you've only seen pass. Break something small on purpose, once, and watch it notice.
+
+1. In VS Code, open `Data/Core/DT_GameRules.csv`.
+2. Find the row that starts with `VersionOne`. Its `RealMinutesPerGameDay` is `15`. Change it to `16` and press **Ctrl+S**. Don't reimport anything in Unreal.
+3. Run `bash Tools/test-unreal.sh FeloniousActivity.Data`
+4. It should go red and say:
+
+   ```text
+     ✗ FeloniousActivity.Data.Imported tables match their CSV files: failed
+         DT_GameRules, row VersionOne: RealMinutesPerGameDay isn't the same as in the CSV. Right-click the table and choose Reimport.
+   ```
+
+5. Press **Ctrl+Z** in VS Code until it says `15` again, press **Ctrl+S**, and run the same command. Green.
+
+Do the same with every new test. When Claude writes one, ask: *"Break the thing it checks, show me the test fails, and put it back."*
+
+## When a test is red
+
+1. **Read the sentence under the ✗.** Our tests say what they expected in plain words, and often what to do.
+2. **If it's about a table,** reimport it: in the Content Drawer (**Ctrl+Space**), open `FeloniousActivity/Data`, right-click the table, click **Reimport**, then **Ctrl+Shift+S**.
+3. **Ask yourself what you changed** since the last green run. `git diff --stat` lists the files.
+4. **Give it to Claude,** with the sentence and what you changed:
+
+   > This test is red: (paste the lines). Since it was last green I changed (say what). Find out whether the game or the test is wrong before changing either, and tell me which.
+
+**Don't let anyone make it green by changing the test,** Claude included, unless you decided that the game should now behave differently. A test that is changed to fit the bug is worse than no test, because it says all is well.
+
+**A red line that isn't about your change.** Unreal fails a test when *anything* writes an error to the log while it runs, even something unrelated. The message says who complained. It's still worth fixing: an error in the log is rarely nothing.
+
+## What to test, week by week
+
+Ask for a test when a feature is finished and you've played it, in the same branch. One or two for each feature is plenty. Every prompt here ends the same way: *"Name it under FeloniousActivity, break the feature once to show me the test fails, and put it back."*
+
+| Build week | Ask Claude for a test that… |
+| --- | --- |
+| 1 | Nothing new. Switch on the five above |
+| 4: the clock | skips 8 hours and counts that **On Hour Passed** fired 8 times, in order. The week's own prompt already asks for it |
+| 5 and 6: the plant | checks how your Blueprints are set up ([the prompt is below](#the-test-that-checks-your-blueprints)). Then build [your own test](#part-5-build-one-yourself), the pot that draws its plant |
+| 9: the lamp | spawns `BP_Plant` and `BP_GrowLamp`, moves the lamp down its chain, and checks the pot is told the new height |
+| 10: harvest | cuts a ripe `BP_Plant` with the real cutting code, and checks `BP_TrimTray` holds the buds and the pot is empty |
+| 11 and 12: the bags | seals a bag the scale rounded, and checks the bag remembers its true weight and one baggie is gone |
+| 14 to 18: selling | plays a week with the Economy component's own clock, and checks the cash at the end is the cash at the start, plus every sale, minus every bill |
+| 19: rent | empties the jar before rent is due, and checks the run ends once and nothing sells after it |
+| 20 and 21: saving | saves, closes and opens again, in a test room like the ready save tests use, and checks the clock, jar, bags and name are the same. Save tests are the ones worth the most: a lost evening is the bug players don't forgive |
+
+**Test what must always be true, not today's numbers.** "The jar adds up" stays true forever. "Lenny pays $67" goes red the first time you tune a price in weeks 23 to 26, and a test that cries wolf gets ignored.
+
+### The test that checks your Blueprints
+
+A tick box that got unticked is the most common thing that breaks in a Blueprint, and nothing warns you. Ask for this one at the end of weeks 5 and 6, and let it grow as you add Blueprints:
+
+> Write an automation test called `FeloniousActivity.Blueprints.Set up right` in the FeloniousSimTests module. It loads the Blueprints we have so far from Content/FeloniousActivity (skip the ones that don't exist yet: BP_Plant, BP_GrowLamp, BP_TrimTray, BP_GameState, BP_GameMode) and checks how they are set up, without opening a level. BP_Plant, BP_GrowLamp and BP_TrimTray have Replicates on. Plant Growth has a Strain row and a Rules row that exist in their tables. Run Own Clock is off on every component that has it. No two components that save have the same Save Id. BP_GameMode uses BP_GameState. For each problem, say the Blueprint, the setting and what to click to fix it. Then untick Replicates on a copy to show me the test fails, and delete the copy.
+
+### What to leave to people
+
+- **How it feels.** Whether pouring is satisfying, the room is cozy, the knock makes you jump.
+- **How it looks,** past "is the right model showing".
+- **Two players.** Unreal can test this automatically, but the tests are hard to write and slow to run. Until stage 3, use [two windows side by side](testing-your-work.md#testing-with-two-players).
+- **Anything you'll throw away next week.** Test it when it stays.
+
+## Part 5: Build one yourself
+
+This one is made with Blueprint nodes, and it checks something the five ready tests can't: that **your** `DrawPlant` function really shows the right model. Do it at the end of build weeks 5 and 6. It takes about half an hour.
+
+The idea: a small level with one pot in it. The test lets a day pass at once and looks at which model the pot shows. After 24 hours, Short Notice is past its seedling and hasn't started to flower, so it has to be `SM_Plant_Vegetative`.
+
+### Make the level
+
+1. Click **File → New Level**. Choose **Basic** and click **Create**.
+2. Press **Ctrl+S**. In the window, open `Content/FeloniousActivity/Maps`, type the name `L_Test_Pot` and click **Save**. Type it exactly like that: the `L_Test_` at the start is what keeps this level away from your save.
+3. Click **Window → World Settings**. A panel opens on the right. Under **Game Mode**, set **GameMode Override** to **GameModeBase**. That's Unreal's own plain game mode: no clock, no money and no save, so nothing but your test touches the pot.
+4. Press **Ctrl+Space**, open `FeloniousActivity/Growing`, and drag `BP_Plant` into the level.
+5. Click the pot. In **Details**, click its **Plant Growth** component. Tick **Start Planted**, so it doesn't wait for a seed packet. Check that **Run Own Clock** is **not** ticked. These changes are only for this one pot, not for `BP_Plant`.
+
+   In week 20 you'll tick **Save And Load** on `BP_Plant` itself, and this pot will follow. That's fine: a level whose name starts with `L_Test_` never saves, so the pot still starts from a seed each time and your own run is safe.
+
+### Add the test
+
+1. Click **Window → Place Actors**. In its search box, type `Functional Test`. Drag **Functional Test** into the level, next to the pot.
+2. Keep it selected. In **Details**, search `Time Limit` and set it to `30`. If something gets stuck, the test then fails after 30 seconds instead of waiting forever.
+3. In the toolbar at the top, click the Blueprints button (its picture is a few joined boxes) and choose **Open Level Blueprint**. It opens in a new tab.
+4. **The start.** Go back to the level's tab, click the Functional Test once so it's selected, and return to the Level Blueprint. Right-click an empty spot, type `On Test Start`, and pick **Add On Test Start** for your Functional Test. A red event node appears.
+5. **The pot.** In the level's tab, click the pot. In the Level Blueprint, right-click an empty spot and pick **Create a Reference to BP_Plant**.
+6. **A day passes.** Drag from the pot's blue pin, type `Plant Growth`, and pick **Get Plant Growth**. Drag from that, type `Advance Game Hours`, and pick it. Set **Hours** to `24`. Drag a white wire from **On Test Start** to it.
+7. **What the pot shows.** Drag from the pot's blue pin again, type `Plant Mesh`, and pick **Get Plant Mesh**. Drag from that, type `Get Static Mesh`, and pick it.
+8. **The check.** Go to the level's tab and click the Functional Test. In the Level Blueprint, right-click and pick **Create a Reference to Functional Test**. Drag from it, type `Assert Equal Object`, and pick **Assert Equal (Object)**. Then:
+   - Connect the white pin from **Advance Game Hours**.
+   - **Actual:** the wire from **Get Static Mesh**.
+   - **Expected:** click the box and pick `SM_Plant_Vegetative`. If there's no box to click, press **Ctrl+Space**, drag `SM_Plant_Vegetative` into the graph, and connect that.
+   - **What:** type `The model after a day`.
+9. **The end.** Drag from the Functional Test reference, type `Finish Test`, and pick it. Set **Test Result** to **Succeeded**, and connect its white pin after the check. A test that never reaches **Finish Test** runs until its time limit and fails.
+10. Click **Compile**, then press **Ctrl+S** in both tabs.
+
+### Run it, then break it
+
+1. Open **Tools → Test Automation**, click **Refresh Tests**, and search `L_Test_Pot`. It should be under **Project → Functional Tests**.
+2. Tick it and click **Start Tests**. Unreal opens the level, plays it for a moment, and shows green.
+3. **Now see it go red.** In the Level Blueprint, change **Hours** from `24` to `10`, compile, save, and run it again. After 10 hours it's still a seedling, so the check fails and says which model it found. If it passes anyway, the check isn't connected.
+4. Put it back to `24`, compile, save, and run it once more. Green.
+
+From now on, if someone changes `DrawPlant` and the plant stops changing its model, this test says so. Run it from the window: `Tools/test-unreal.sh` only runs tests whose names start with **FeloniousActivity**.
+
+**Commit:** `tools: a test that the pot shows the right plant`
+
+## If it doesn't work
+
+| You see | Try |
+| --- | --- |
+| **Test Automation** isn't in the **Tools** menu | The **Functional Testing Editor** plugin isn't on, or the editor wasn't restarted ([Part 1](#part-1-switch-the-tests-on), step 5) |
+| The list is empty | Click **Refresh Tests** and wait a few seconds. If it lists sessions, click the one with your PC's name |
+| No `FeloniousActivity` in the list, or *Unreal found no test whose name starts with…* | The test module isn't on or isn't built. Ask Claude: *"Is FeloniousSimTests in FeloniousSim.uplugin, and did the last build include it?"* |
+| *Can't find Unreal Engine at…* | [Unreal isn't found](first-build.md#unreal-isnt-found-or-permission-denied) |
+| *The C++ has changed since the last build*, or *The game hasn't been built with Tools/build-editor.sh yet* | Close the editor, run `bash Tools/build-editor.sh`, then the tests again. After you switch branches or pull, this is normal |
+| *It's in the code, but Unreal didn't run it* | The test is new and its module isn't on or isn't built, or Unreal stopped halfway. Build and run again. If it stays, give Claude `Saved/TestResults/unreal.log` |
+| *No CSV in Data/ has this name* | The table was imported under another name, or its CSV was renamed. Right-click the table → **Rename** to match the CSV |
+| *Cannot find Property for column…*, or another message about a column | The CSV has a column the game's C++ doesn't know yet, so Unreal leaves it out. Tell Claude the column's name |
+| *Unreal stopped before it finished the tests* | Read the lines under it. *Missing or built with a different version* means the C++ changed: run `bash Tools/build-editor.sh`. Anything else: give Claude `Saved/TestResults/unreal.log` |
+| It has printed nothing for ten minutes | The first run can be slow while Unreal prepares its files. After ten minutes, press **Ctrl+C**, run the tests in the window instead, and tell Claude |
+| The Data test says *DT_GameRules is imported* was expected | The tables aren't in `Content/FeloniousActivity/Data` yet, or have other names ([week 1, part 4](build-weeks/weeks-01-04.md#part-4-wire-in-the-data-tables)) |
+| A Save test says *The save folder is the tests' own* was expected | Unreal didn't say it was testing, so the test stopped before writing anything. Your save is fine. Tell Claude: the check in `USaveGameSubsystem::GetSaveFolder` needs another way to know |
+| Your own test: **Advance Game Hours** does nothing | Plant Growth's **Start Planted** isn't ticked on this pot, or its **Strain** and **Rules** are empty |
+| Your own test: it fails after 30 seconds | A white wire is missing somewhere between **On Test Start** and **Finish Test** |
+| Your own test: it isn't in the list | Save the level (**Ctrl+S**), then click **Refresh Tests** |
+
+## Done when
+
+- [ ] **Tools → Test Automation** shows the five **FeloniousActivity** tests, all green
+- [ ] `bash Tools/test-unreal.sh` ends with *All 5 tests passed*
+- [ ] You've seen the Data test go red and green again
+- [ ] After weeks 5 and 6: your own pot test passes, and went red with 10 hours
+
+## What couldn't be confirmed
+
+These come from older pages, forum answers or memory, because Epic's 5.9 pages don't say. Check them first if something doesn't match:
+
+- the exact wording and place of buttons in the Test Automation window (**Refresh Tests**, the session list, the colors), and that a level's test sits under **Project → Functional Tests**;
+- the names of the nodes in Part 5, and that a failed **Assert** still fails the test when **Finish Test** says **Succeeded**. Step 3 of *Run it, then break it* shows you;
+- that `GIsAutomationTesting`, the switch the save uses to pick the tests' folder, still exists in 5.9. If it's gone, the plugin's first build stops at that name, and Claude finds what to do in [the stand-ins' list](../../Tools/unreal-stubs/README.md#what-it-cant-see). If it's there but never switches on, the save tests refuse to run;
+- that a level's name still contains `L_Test_` while it plays. Unreal puts its own letters in front of it. If this is wrong, a test level saves like any other. [Week 20](build-weeks/weeks-19-22.md#part-2-turn-on-saving-for-the-pot-the-tray-and-the-money) has you look once, before there's a run worth losing;
+- that `bElevateLogWarningsToErrors` is what makes a warning fail a test. The name comes from Epic's answer on the forum. Without it, the renamed-strain test may go red over a warning about the missing row;
+- that errors a test expects (the renamed strain) aren't listed as errors in the results file. If they are, that test shows a ✗ with *Unreal calls it a pass, but it logged an error*. Tell Claude;
+- the flags `Tools/test-unreal.sh` uses to start Unreal without a window (`-unattended -nopause -nosplash -nullrhi -nosound -stdout`), and what running the tests that way costs in minutes on your PC.
+
+## Where this comes from
+
+Epic's pages for Unreal 5.9 unless it says otherwise, read in December 2026:
+
+- [Run automation tests](https://dev.epicgames.com/documentation/unreal-engine/run-automation-tests-in-unreal-engine): the plugin, the window and the command line
+- [Review test results](https://dev.epicgames.com/documentation/en-us/unreal-engine/review-test-results-in-unreal-engine): the results file that `Tools/test-unreal.sh` reads
+- [Write C++ tests](https://dev.epicgames.com/documentation/unreal-engine/write-cplusplus-tests-in-unreal-engine) and [the automation test framework](https://dev.epicgames.com/documentation/unreal-engine/automation-test-framework-in-unreal-engine): where tests go, and leaving no files behind
+- [CQTest](https://dev.epicgames.com/documentation/unreal-engine/cqtest-test-framework-for-unreal-engine): the small test world the pot and save tests use
+- [Functional testing](https://dev.epicgames.com/documentation/unreal-engine/functional-testing-in-unreal-engine?lang=en-US): tests in a level, and [its list of checks](https://dev.epicgames.com/documentation/en-us/unreal-engine/python-api/class/FunctionalTest) (5.8)
+- [An error in the log fails the test](https://forums.unrealengine.com/t/blueprint-functional-tests-force-pass-fail-via-finish-test/2675311), an answer from Epic on the forum

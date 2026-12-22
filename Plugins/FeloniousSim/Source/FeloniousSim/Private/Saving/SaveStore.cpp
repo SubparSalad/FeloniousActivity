@@ -29,6 +29,7 @@
 
 #include "SaveBytes.h"
 
+#include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <cstdint>
@@ -379,6 +380,23 @@ namespace SaveSim
 		bOwnsSave = false;
 		bOpenedElsewhere = false;
 
+		// A file that is there but can't be read (another program has it open, or the disk
+		// gave an error) is not a missing file: it may hold the newest progress. It is never
+		// taken for "no save yet", and nothing is written over a file that may be the only
+		// copy of that progress.
+		std::string Unreadable; // the first such file that may be the newest copy of the save
+		bool bBackupUnreadable = false;
+		const auto Refuse = [this, &Report](const std::string& Name)
+		{
+			Sections.clear();
+			Sequence = 0;
+			bSnapshotOnDiskIsGood = false;
+			Report.bFoundSave = true;
+			Report.SnapshotFile.clear();
+			Report.Problem = "A save file (" + Name + ") is there but can't be read right now. Another program may have it open. "
+				"The save has not been changed. Close the game and try again.";
+		};
+
 		// 1. The snapshot. A crash while compacting can leave the newest one in the
 		// .next file, so every candidate is read and the newest good one wins.
 		bool bAnySnapshotFile = false;
@@ -389,6 +407,17 @@ namespace SaveSim
 			FBytes Data;
 			if (!Storage.Read(Name, Data))
 			{
+				if (Storage.Exists(Name))
+				{
+					if (Name == BackupName())
+					{
+						bBackupUnreadable = true;
+					}
+					else if (Unreadable.empty())
+					{
+						Unreadable = Name;
+					}
+				}
 				continue;
 			}
 			// A damaged .next file is only a snapshot that was being written when the game
@@ -399,7 +428,11 @@ namespace SaveSim
 			const EDecode Result = DecodeSnapshot(Data, Read, ReadSequence);
 			if (Result == EDecode::Newer)
 			{
+				Sections.clear(); // nothing from an older copy is handed to the game either
+				Sequence = 0;
+				bSnapshotOnDiskIsGood = false;
 				Report.bFoundSave = true;
+				Report.SnapshotFile.clear();
 				Report.Problem = "This save was made by a newer version of the game. Update the game to keep playing it. The save has not been changed.";
 				return Report;
 			}
@@ -423,6 +456,28 @@ namespace SaveSim
 
 		FBytes Journal;
 		const bool bHasJournal = Storage.Read(JournalName(), Journal);
+		if (!bHasJournal && Unreadable.empty() && Storage.Exists(JournalName()))
+		{
+			Unreadable = JournalName();
+		}
+
+		// The snapshot, the .next file and the journal can each hold the newest progress, so
+		// one of them being unreadable refuses the save. The backup is always older than a good
+		// snapshot, so it only matters when it may be the one good copy left.
+		if (!Unreadable.empty())
+		{
+			Refuse(Unreadable);
+			return Report;
+		}
+		if (bBackupUnreadable)
+		{
+			if (!bFoundGood)
+			{
+				Refuse(BackupName());
+				return Report;
+			}
+			Report.Notes.push_back(BackupName() + " is there but couldn't be read; the save was loaded without it.");
+		}
 
 		if (!bFoundGood)
 		{
@@ -471,26 +526,34 @@ namespace SaveSim
 			else
 			{
 				FRecord Record;
+				std::uint64_t LeftOut = 0; // the newest record left out because changes before it are missing
 				while (Cursor.Remaining() > 0)
 				{
 					if (!ReadRecord(Cursor, Record))
 					{
 						Report.JournalBytesDropped = Cursor.Remaining();
-						Report.Notes.push_back("The last change in the journal was cut off (" + std::to_string(Cursor.Remaining())
-							+ " bytes) and was dropped; everything before it was kept.");
+						if (LeftOut == 0) // or what came before it was left out as well, and the note for that is there
+						{
+							Report.Notes.push_back("The last change in the journal was cut off (" + std::to_string(Cursor.Remaining())
+								+ " bytes) and was dropped; everything before it was kept.");
+						}
 						break;
 					}
 					if (Record.Sequence <= Sequence)
 					{
 						continue; // already in the snapshot
 					}
-					if (Record.Sequence != Sequence + 1)
+					if (LeftOut > 0 || Record.Sequence != Sequence + 1)
 					{
 						// Changes are missing between the snapshot and this record: the snapshot
 						// came from the backup. Mixing older and newer sections could, say, keep a
 						// bag that was already sold, so the backup is used as it is.
-						Report.Notes.push_back("The newest changes couldn't be used because the main save file is damaged; the save was loaded from the backup.");
-						break;
+						if (LeftOut == 0)
+						{
+							Report.Notes.push_back("The newest changes couldn't be used because the main save file is damaged; the save was loaded from the backup.");
+						}
+						LeftOut = std::max(LeftOut, Record.Sequence);
+						continue;
 					}
 					Sequence = Record.Sequence;
 					++Report.JournalRecordsApplied;
@@ -506,6 +569,9 @@ namespace SaveSim
 						}
 					}
 				}
+				// Until the journal is emptied below, those records are still on disk. Numbering goes
+				// on after them, so none of them can ever look like the next change to this save.
+				Sequence = std::max(Sequence, LeftOut);
 			}
 		}
 
@@ -665,12 +731,14 @@ namespace SaveSim
 		{
 			return false;
 		}
+		// The journal goes first and the snapshot last, and the first file that can't be
+		// deleted (another program has it open) stops it there. So whether the game stops
+		// part way through or a file is held, what is left still loads, as the old run or
+		// an older copy of it, instead of looking damaged.
 		bool bAllGone = true;
-		// The journal goes first and the snapshot last, so if the game stops part way
-		// through, what is left still loads (as an older save) instead of looking damaged.
 		for (const std::string& Name : { JournalName(), NextName(), BackupName(), SnapshotName() })
 		{
-			bAllGone = Storage.Remove(Name) && bAllGone;
+			bAllGone = bAllGone && Storage.Remove(Name);
 		}
 		Sections.clear();
 		Sequence = 0;

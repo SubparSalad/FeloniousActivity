@@ -846,9 +846,13 @@ namespace CaseSim
 	FCase NewCase(const FData& Data, std::uint64_t Seed, FLink Suspect, FLink Home, std::int64_t Minute)
 	{
 		(void)Data;
+		// The game hands the run's one seed to every system. The case file starts its stream
+		// from a number of its own, as heat and the regulars' memory do, or the detective's
+		// paperwork would follow the selling model's dice roll for roll.
+		constexpr std::uint64_t CaseStream = 0x8EBC6AF09C88C6E3ull;
 		FCase Case;
 		Case.Minute = Minute;
-		Case.RandomState = Seed;
+		Case.RandomState = Seed ^ CaseStream;
 		Case.Suspect = Suspect;
 		TieLink(Case, Suspect);
 		TieLink(Case, Home);
@@ -1360,14 +1364,19 @@ namespace CaseSim
 			float Weight = 0.f;
 			if (Item != nullptr)
 			{
+				// A kind that doesn't exist, as a damaged save could hold, has no weight and no place in the lists.
 				const int Kind = KindIndex(Item->Kind);
+				const bool bKnown = Kind >= 0 && Kind < EvidenceCount;
 				const float Place01 = AffidavitWeight(Case, Row, Type, Place, *Item);
 				const float Counted = ItemValue(Case, Data, *Item, LiveView(Case), false);
 				const float AsIfIn = ItemValue(Case, Data, *Item, LiveView(Case), true);
 				Weight = Counted * Place01;
-				Fresh[Kind] += Weight;
-				Full[Kind] += Place01 > 0.f ? Counted : 0.f;
-				WithTainted[Kind] += AsIfIn * Place01;
+				if (bKnown)
+				{
+					Fresh[Kind] += Weight;
+					Full[Kind] += Place01 > 0.f ? Counted : 0.f;
+					WithTainted[Kind] += AsIfIn * Place01;
+				}
 			}
 			if (Index < Shown)
 			{

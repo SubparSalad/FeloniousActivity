@@ -21,7 +21,11 @@
 // "compacts": it writes a fresh snapshot and empties the journal.
 //
 // The store never overwrites a save it could not read, such as one made by a
-// newer version of the game.
+// newer version of the game. A file that is there but can't be read (another
+// program has it open, or the disk gave an error) counts as a save too, not as a
+// missing file: the load is refused and every file is left as it is. Only an
+// unreadable backup beside a good snapshot is passed over, since the snapshot is
+// always the newer of the two.
 //
 // Only one copy of the game may write a save. Each store that loads it writes a
 // number of its own to Run.faowner and checks it before every write. If another
@@ -96,7 +100,9 @@ namespace SaveSim
 
 		// Whether the file exists.
 		virtual bool Exists(const std::string& Name) = 0;
-		// Reads a whole file. False if it is missing or can't be read.
+		// Reads a whole file. False if it is missing or can't be read. The store asks
+		// Exists to tell the two apart, so Exists must stay true for a file that is
+		// there but locked or unreadable.
 		virtual bool Read(const std::string& Name, FBytes& Out) = 0;
 		// Creates or empties the file, writes the bytes, and makes sure they reach the disk.
 		virtual bool Write(const std::string& Name, const FBytes& Bytes) = 0;
@@ -167,7 +173,9 @@ namespace SaveSim
 		// player sleeps; the store also does it by itself when the journal gets long.
 		bool Compact();
 
-		// Deletes the save files and starts an empty save, for a new run.
+		// Deletes the save files and starts an empty save, for a new run. False if a file
+		// can't be deleted, such as when another program has it open: nothing more is saved
+		// this session, and what is left on disk still loads as the old run next time.
 		bool DeleteSave();
 
 		// The journal size that triggers a compaction, in bytes.

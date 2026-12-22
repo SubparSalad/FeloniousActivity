@@ -522,7 +522,7 @@ namespace EconomySim
 		FMinute NextDoorMinute(const FSetup& Setup, const FOrder& Order)
 		{
 			const int Wait = Setup.Trust.Rules.WaitingTextMinutes;
-			if (!Setup.Trust.bEnabled || Order.bWaitingSent || Wait <= 0)
+			if (!Setup.Trust.bEnabled || Order.bWaitingSent || Order.bDoorAnswered || Wait <= 0)
 			{
 				return Order.LeaveMinute;
 			}
@@ -625,13 +625,12 @@ namespace EconomySim
 			}
 		}
 
-		void OnDoorAnswered(FEconomy& Economy, const FSetup& Setup, FOrder& Order, FEvents& OutEvents)
+		void OnDoorAnswered(FEconomy& Economy, const FSetup& Setup, const FOrder& Order, FEvents& OutEvents)
 		{
-			if (!Setup.Trust.bEnabled || Order.bDoorAnswered)
+			if (!Setup.Trust.bEnabled)
 			{
 				return;
 			}
-			Order.bDoorAnswered = true;
 			const FMinute Waited = Economy.Minute - Order.KnockMinute;
 			const bool bOnTime = Waited <= static_cast<FMinute>(std::max(0, Setup.Trust.Rules.OnTimeMinutes));
 			Record(Economy, Setup, Order.Customer, bOnTime ? ETrustEvent::OnTime : ETrustEvent::Late, static_cast<float>(Waited), OutEvents);

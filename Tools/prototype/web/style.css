@@ -1,0 +1,1802 @@
+/* The prototype's look: gray boxes, as in docs/ui/wireframes. The room is
+   gray, anything you read is near-white on near-black, focus is amber, good
+   news is blue and bad news is red (never green against red), and the only
+   colour in the room belongs to living things, light and money. */
+
+:root {
+  color-scheme: dark; /* scrollbars on a desktop browser */
+
+  --world: #30343b;
+  --world-dark: #262a30;
+  --world-obj: #464c56;
+  --world-line: #6f7784;
+  --world-label: #a3abb7;
+  --panel: #101215;
+  --panel-2: #1a1d22;
+  --panel-3: #252930;
+  --text: #f3f1ec;
+  --dim: #a7adb6;
+  --faint: #9299a6;
+  --paper: #eee7d8;
+  --ink: #26221c;
+  --focus: #f2b134;
+  --good: #6fb7e9;
+  --bad: #e8836b;
+  --money: #7cc48b;
+
+  /* Text size is a setting: 1, 1.3 or 1.6. Nothing you read is smaller than --fs-small. */
+  --ts: 1;
+  --fs-small: calc(13px * var(--ts));
+  --fs-body: calc(16px * var(--ts));
+  --fs-caption: calc(17px * var(--ts));
+  --fs-title: calc(26px * var(--ts));
+  --caption-bg: 0.75;
+
+  --ui: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "DejaVu Sans Mono", "Roboto Mono", Menlo, Consolas, monospace;
+}
+
+/* At Large and Largest the smallest text uses the body size, so nothing is left behind. */
+:root.ts-large,
+:root.ts-largest {
+  --fs-small: var(--fs-body);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  background: #0b0c0e;
+  color: var(--text);
+  font-family: var(--ui);
+  font-size: var(--fs-body);
+  line-height: 1.35;
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* The whole game is one phone-shaped column, so it also sits well on a desktop. */
+#app {
+  position: relative;
+  height: 100vh;
+  height: 100dvh;
+  max-width: 480px;
+  margin: 0 auto;
+  background: var(--world);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------- The room ---------- */
+
+#room {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* The four places you can stand, side by side. Swiping sideways turns your head. */
+#spots {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x;
+}
+
+#spots::-webkit-scrollbar {
+  display: none;
+}
+
+.spot {
+  position: relative;
+  flex: 0 0 100%;
+  min-width: 0;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+  overflow: hidden;
+}
+
+.spot > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+.spot svg text {
+  font-family: var(--ui);
+}
+
+/* Things you can touch. The hit area is see-through; the picture is underneath. */
+.hot {
+  cursor: pointer;
+  outline: none;
+}
+
+.hot .hit {
+  fill: transparent;
+  pointer-events: all;
+}
+
+.hot.holds .hit {
+  touch-action: none;
+}
+
+.hot:focus-visible .hit {
+  stroke: var(--focus);
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+}
+
+/* The verb on a thing you can use: the touch version of the look-at prompt. */
+.chip rect {
+  fill: var(--panel);
+  fill-opacity: 0.86;
+  stroke: var(--world-line);
+  stroke-width: 1;
+}
+
+.chip text {
+  fill: var(--text);
+  font-weight: 600;
+}
+
+.chip.blocked rect {
+  fill-opacity: 0.8;
+  stroke-dasharray: 3 3;
+}
+
+.chip.blocked text {
+  fill: #c3c8d0;
+  font-weight: 500;
+}
+
+.chip .hint {
+  fill: var(--dim);
+  font-weight: 500;
+}
+
+.chip .ring-track {
+  fill: none;
+  stroke: #ffffff;
+  stroke-opacity: 0.25;
+  stroke-width: 3;
+}
+
+.chip .ring {
+  fill: none;
+  stroke: var(--focus);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.dot {
+  fill: #ffffff;
+  fill-opacity: 0.85;
+}
+
+.dot-ring {
+  fill: none;
+  stroke: #ffffff;
+  stroke-opacity: 0.7;
+  stroke-width: 1.5;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: dot-pulse 2.2s ease-in-out infinite;
+}
+
+@keyframes dot-pulse {
+  0%,
+  100% {
+    transform: scale(0.8);
+    stroke-opacity: 0.75;
+  }
+  50% {
+    transform: scale(1.25);
+    stroke-opacity: 0.2;
+  }
+}
+
+/* ---------- Under the room: what you hold, and where you can turn to ---------- */
+
+/* Floats over the floor, so picking something up never resizes the room. */
+#handbar {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  z-index: 3;
+}
+
+.held {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 5px 6px 5px 8px;
+  border-radius: 12px;
+  background: rgba(16, 18, 21, 0.9);
+  border: 1px solid #353a43;
+}
+
+.held > span {
+  flex: 1;
+  min-width: 0;
+}
+
+.held strong {
+  display: block;
+  font-size: var(--fs-body);
+  line-height: 1.2;
+}
+
+.held em {
+  display: block;
+  color: var(--dim);
+  font-size: var(--fs-small);
+  font-style: normal;
+}
+
+.held svg {
+  flex: 0 0 auto;
+  width: 46px;
+  height: 46px;
+}
+
+.haggle {
+  padding: 10px;
+  border-radius: 12px;
+  background: rgba(16, 18, 21, 0.94);
+  border: 1px solid #353a43;
+}
+
+.haggle p {
+  margin: 0 0 8px;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.paste {
+  width: 100%;
+  padding: 10px;
+  border: 1.5px solid var(--world-line);
+  border-radius: 10px;
+  background: #0b0d10;
+  color: var(--text);
+  font: 14px var(--mono);
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+#toast {
+  position: absolute;
+  left: 50%;
+  bottom: 152px;
+  z-index: 32;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 88%;
+  padding: 9px 14px;
+  border-radius: 20px;
+  border: 1.5px dashed var(--world-line);
+  background: #101215;
+  color: #d5d9e0;
+  font-size: var(--fs-body);
+  text-align: center;
+  pointer-events: none;
+}
+
+.btn {
+  appearance: none;
+  border: 1.5px solid var(--world-line);
+  background: var(--panel-3);
+  color: var(--text);
+  border-radius: 10px;
+  padding: 10px 14px;
+  min-height: 44px;
+  font-size: var(--fs-body);
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.btn:focus-visible,
+.btn.primary {
+  border-color: var(--focus);
+  border-width: 2.5px;
+  outline: none;
+}
+
+.btn:active {
+  background: #323843;
+}
+
+.btn[disabled] {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.btn small {
+  display: block;
+  margin-top: 2px;
+  color: var(--dim);
+  font-size: var(--fs-small);
+  font-weight: 500;
+}
+
+.btn.quiet {
+  background: transparent;
+}
+
+.btn.small {
+  flex: 0 0 auto;
+  padding: 8px 12px;
+}
+
+.btn.wide {
+  width: 100%;
+}
+
+.btn[aria-disabled="true"] {
+  color: var(--dim);
+  border-style: dashed;
+  border-color: var(--world-line);
+}
+
+/* A button you hold: it fills from the left. */
+.btn.fills {
+  position: relative;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.btn.fills::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--focus);
+  opacity: 0.42;
+  transform: scaleX(var(--fill, 0));
+  transform-origin: 0 50%;
+}
+
+.btn.fills > * {
+  position: relative;
+}
+
+#spotstrip {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  padding: 6px 8px calc(8px + env(safe-area-inset-bottom, 0px));
+  background: var(--panel);
+}
+
+#spotstrip button {
+  position: relative;
+  appearance: none;
+  border: 1.5px solid transparent;
+  border-radius: 10px;
+  background: var(--panel-2);
+  color: var(--dim);
+  padding: 5px 2px 4px;
+  min-height: 52px;
+  /* Four words share one row, so these grow a little less than the rest. */
+  font-size: min(var(--fs-small), 4.9vw, 20px);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#spotstrip button svg {
+  display: block;
+  width: 30px;
+  height: 26px;
+  margin: 0 auto 1px;
+}
+
+#spotstrip button[aria-current="true"] {
+  border-color: var(--world-line);
+  background: var(--panel-3);
+  color: var(--text);
+}
+
+#spotstrip button:focus-visible {
+  outline: 2px solid var(--focus);
+}
+
+/* Something over there wants you: the tile shakes like the thing itself. */
+#spotstrip button.calling {
+  border-color: var(--focus);
+  color: var(--text);
+}
+
+#spotstrip button.calling svg {
+  animation: rattle 0.5s linear infinite;
+}
+
+@keyframes rattle {
+  0%,
+  100% {
+    transform: translateX(0) rotate(0);
+  }
+  20% {
+    transform: translateX(-1.5px) rotate(-3deg);
+  }
+  40% {
+    transform: translateX(1.5px) rotate(3deg);
+  }
+  60% {
+    transform: translateX(-1px) rotate(-2deg);
+  }
+  80% {
+    transform: translateX(1px) rotate(2deg);
+  }
+}
+
+#pause-button {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 5;
+  display: grid;
+  place-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 22px;
+  background: rgba(16, 18, 21, 0.55);
+  color: var(--text);
+  cursor: pointer;
+}
+
+#pause-button svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* ---------- Captions: version one has no voices, so these are the dialogue ---------- */
+
+#captions {
+  position: absolute;
+  left: 8px;
+  right: 58px;
+  top: 8px;
+  z-index: 14;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  pointer-events: none;
+}
+
+/* With a close-up open, captions move to where it has room for them. */
+#app[data-screen="phone"] #captions {
+  left: 20px;
+  right: 20px;
+}
+
+#app[data-screen="station"] #captions {
+  top: 124px;
+  right: 8px;
+}
+
+.caption {
+  max-width: 100%;
+  padding: 7px 12px 8px;
+  border-radius: 8px;
+  background: rgba(8, 9, 11, var(--caption-bg));
+  color: var(--text);
+  font-size: var(--fs-caption);
+  line-height: 1.3;
+  text-shadow: 0 1px 2px #000;
+}
+
+.caption .who {
+  display: block;
+  color: var(--focus);
+  font-size: var(--fs-small);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.caption.sound {
+  font-style: italic;
+  color: #dfe3e8;
+}
+
+/* ---------- Motion in the room ---------- */
+
+.plant-sway {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: sway 6s ease-in-out infinite;
+}
+
+@keyframes sway {
+  0%,
+  100% {
+    transform: rotate(-0.5deg);
+  }
+  50% {
+    transform: rotate(0.6deg);
+  }
+}
+
+.drip {
+  animation: drip 0.9s ease-in infinite;
+}
+
+.drip.d2 {
+  animation-delay: 0.3s;
+}
+
+.drip.d3 {
+  animation-delay: 0.55s;
+}
+
+@keyframes drip {
+  0% {
+    transform: translateY(-6px);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(7px);
+    opacity: 0;
+  }
+}
+
+.shake {
+  animation: shake 0.16s linear 2;
+}
+
+@keyframes shake {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(-2px, 0.6px);
+  }
+  75% {
+    transform: translate(2px, -0.6px);
+  }
+}
+
+.buzzing {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rattle 0.12s linear infinite;
+}
+
+/* A thing asking for attention: it slumps, rattles or drips, and settles. */
+.nudge {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: rattle 0.32s ease-in-out 5;
+}
+
+.hop {
+  animation: hop 0.45s ease-out 1;
+}
+
+@keyframes hop {
+  0% {
+    transform: translate(120px, 90px) scale(1.2);
+    opacity: 0.4;
+  }
+  70% {
+    transform: translate(0, -8px);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+
+.caller {
+  animation: arrive 0.35s ease-out 1;
+}
+
+.caller-off {
+  animation: leave 0.65s ease-in 1 forwards;
+}
+
+@keyframes arrive {
+  from {
+    transform: translateX(26px);
+    opacity: 0;
+  }
+}
+
+@keyframes leave {
+  to {
+    transform: translateX(70px);
+    opacity: 0;
+  }
+}
+
+/* Cash comes through the gap and drops into the jar. */
+.cash-fly {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: cash 0.8s ease-in-out 1;
+}
+
+@keyframes cash {
+  0% {
+    transform: translate(-10px, 0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  60% {
+    transform: translate(76px, -58px) rotate(20deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(82px, 26px) rotate(60deg);
+    opacity: 0;
+  }
+}
+
+.jar-bump {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: bump 0.4s ease-out 0.7s 1;
+}
+
+@keyframes bump {
+  40% {
+    transform: scale(1.09);
+  }
+}
+
+.pour-stream {
+  stroke-dasharray: 5 4;
+  animation: pour 0.35s linear infinite;
+}
+
+@keyframes pour {
+  to {
+    stroke-dashoffset: -9;
+  }
+}
+
+.sprout-pop {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: pop 0.7s cubic-bezier(0.2, 1.6, 0.4, 1) 1;
+}
+
+@keyframes pop {
+  0% {
+    transform: scale(0.1);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.glow-pulse {
+  animation: glow 2.4s ease-in-out infinite;
+}
+
+@keyframes glow {
+  0%,
+  100% {
+    opacity: 0.75;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* Camera movement: Reduced. Nothing sways, slides or shakes. */
+:root.calm .plant-sway,
+:root.calm .dot-ring,
+:root.calm .glow-pulse,
+:root.calm .nudge,
+:root.calm .hop,
+:root.calm .caller,
+:root.calm .cash-fly,
+:root.calm .jar-bump,
+:root.calm .shake,
+:root.calm .buzzing,
+:root.calm #spotstrip button.calling svg {
+  animation: none;
+}
+
+:root.calm * {
+  scroll-behavior: auto !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plant-sway,
+  .dot-ring,
+  .glow-pulse {
+    animation: none;
+  }
+}
+
+/* ---------- Screens you open on purpose ---------- */
+
+/* Things you look at closely cover the room, but the row of places stays. */
+#overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  background: rgba(8, 9, 11, 0.72);
+}
+
+/* Cards that stop everything cover the whole screen. */
+#full {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+}
+
+#boot {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-content: center;
+  padding: 24px;
+  text-align: center;
+  background: var(--panel);
+}
+
+#fade {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+#fade.dark {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+:root.calm #fade {
+  transition: none;
+}
+
+.screen {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+}
+
+.screen.clear {
+  background: transparent;
+}
+
+.screen-head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+}
+
+.screen-head h1,
+.screen-head h2 {
+  flex: 1;
+  margin: 0;
+  font-size: var(--fs-title);
+  line-height: 1.15;
+}
+
+/* The part between the head and the foot scrolls, so the buttons at the bottom never cover any of it. */
+.screen-body {
+  flex: 1;
+  min-height: 0;
+  padding: 4px 16px 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+
+.screen-foot {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 12px calc(12px + env(safe-area-inset-bottom, 0px));
+  background: var(--panel);
+}
+
+.screen-foot .btn {
+  flex: 1 1 140px;
+}
+
+.dim {
+  color: var(--dim);
+}
+
+.small {
+  font-size: var(--fs-small);
+}
+
+.good {
+  color: var(--good);
+}
+
+.bad {
+  color: var(--bad);
+}
+
+.mono {
+  font-family: var(--mono);
+}
+
+.card {
+  background: var(--panel-2);
+  border: 1px solid #2c3037;
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+.rows {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 12px;
+  align-items: baseline;
+}
+
+.rows dt {
+  color: var(--dim);
+}
+
+.rows dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  line-height: 1.15;
+}
+
+h1 {
+  font-size: calc(var(--fs-title) * 1.15);
+}
+
+h3 {
+  margin-bottom: 8px;
+  color: var(--dim);
+  font-size: var(--fs-small);
+  font-weight: 600;
+}
+
+p {
+  margin: 0 0 6px;
+}
+
+.stack {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0;
+}
+
+.center {
+  text-align: center;
+}
+
+.lead {
+  font-size: calc(var(--fs-body) * 1.12);
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+/* A row of choices, one of them on. */
+.seg {
+  display: flex;
+  flex-wrap: wrap;
+  flex: 1;
+  min-width: 0;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 11px;
+  background: #0b0d10;
+}
+
+.seg button {
+  flex: 1 1 0;
+  min-width: min-content;
+  min-height: 42px;
+  padding: 4px 6px;
+  border: 2px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--dim);
+  font-size: var(--fs-body);
+  font-weight: 600;
+  line-height: 1.15;
+  cursor: pointer;
+}
+
+.seg button[aria-pressed="true"] {
+  border-color: var(--focus);
+  background: var(--panel-3);
+  color: var(--text);
+}
+
+.seg button:focus-visible {
+  outline: 2px solid var(--focus);
+}
+
+/* A slider thick enough for a thumb. Sideways moves it, up and down still scrolls the page. */
+input[type="range"] {
+  --share: 0.5;
+  appearance: none;
+  -webkit-appearance: none;
+  flex: 1;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  background: transparent;
+  touch-action: pan-y;
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--focus) calc(var(--share) * 100%), #3a404a 0);
+}
+
+input[type="range"]::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--focus) calc(var(--share) * 100%), #3a404a 0);
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 28px;
+  height: 28px;
+  margin-top: -11px;
+  border: 0;
+  border-radius: 50%;
+  background: #f3f1ec;
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: #f3f1ec;
+}
+
+/* ---------- The phone ---------- */
+
+.phone {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  padding: 10px 16px 8px;
+}
+
+.phone-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 12px 12px;
+  border: 5px solid #050607;
+  border-radius: 28px;
+  background: #14171c;
+  box-shadow: 0 0 0 1px #3b414b;
+}
+
+.phone-status {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 8px;
+  font-size: var(--fs-small);
+  font-weight: 600;
+}
+
+.phone-title {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 2px 0 6px;
+}
+
+.phone[data-page="home"] .phone-title {
+  display: none;
+}
+
+.phone-title h2 {
+  font-size: calc(var(--fs-body) * 1.25);
+}
+
+.btn.back {
+  min-width: 44px;
+  padding: 0;
+  border-color: transparent;
+  font-size: 30px;
+  line-height: 1;
+}
+
+.phone-page {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  padding: 0 4px 6px;
+}
+
+.phone-clock {
+  margin: 18px 0 14px;
+  font-size: calc(46px * min(var(--ts), 1.3));
+  font-weight: 300;
+  text-align: center;
+}
+
+.no-texts {
+  padding: 22px 0;
+  text-align: center;
+}
+
+.notice {
+  display: block;
+  width: 100%;
+  margin-bottom: 8px;
+  padding: 10px 12px;
+  border: 1px solid #2d323b;
+  border-radius: 12px;
+  background: #232830;
+  text-align: left;
+  cursor: pointer;
+}
+
+.notice strong {
+  display: block;
+}
+
+.notice span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: #c9ced6;
+}
+
+.badge,
+.app b {
+  display: inline-block;
+  min-width: 1.5em;
+  padding: 0 0.4em;
+  border-radius: 1em;
+  background: var(--focus);
+  color: #1a0f0b;
+  font-size: var(--fs-small);
+  line-height: 1.5;
+  text-align: center;
+}
+
+.apps {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 18px 8px;
+}
+
+.app {
+  position: relative;
+  min-height: 84px;
+  border: 0;
+  border-radius: 20px;
+  color: #fff;
+  font-size: calc(var(--fs-body) * 1.1);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.app.texts {
+  background: #2f6f56;
+}
+
+.app.price {
+  background: #7a6225;
+}
+
+.app b {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+}
+
+.app:focus-visible,
+.notice:focus-visible {
+  outline: 2px solid var(--focus);
+}
+
+.stamp {
+  margin: 12px 0 6px;
+  color: var(--faint);
+  font-size: var(--fs-small);
+  text-align: center;
+}
+
+.bubble {
+  width: fit-content;
+  max-width: 92%;
+  margin: 0 0 8px;
+  padding: 10px 13px;
+  border-radius: 4px 16px 16px 16px;
+  background: #2b313a;
+  line-height: 1.38;
+}
+
+.order {
+  margin: 0 0 12px;
+  padding: 10px 12px 12px;
+  border: 1.5px solid #343a44;
+  border-radius: 12px;
+  background: #1b1f25;
+}
+
+.order.open {
+  border-color: var(--focus);
+}
+
+.order p {
+  margin: 0 0 2px;
+}
+
+.order .pair {
+  margin-top: 10px;
+}
+
+.order .status {
+  margin-top: 6px;
+  font-weight: 700;
+}
+
+.price-big {
+  margin: 0;
+  font-size: calc(44px * min(var(--ts), 1.3));
+  font-weight: 800;
+  line-height: 1.1;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.price-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.btn.step {
+  min-width: 50px;
+  padding: 0;
+  font-size: 26px;
+}
+
+.price-ends {
+  display: flex;
+  justify-content: space-between;
+  margin: -4px 62px 10px;
+}
+
+.price-table {
+  width: 100%;
+  margin-bottom: 12px;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.price-table th {
+  color: var(--dim);
+  font-size: var(--fs-small);
+  font-weight: 500;
+  text-align: left;
+}
+
+.price-table td {
+  padding: 5px 0;
+  border-top: 1px solid #262b33;
+}
+
+.price-table th + th,
+.price-table td + td {
+  text-align: right;
+}
+
+.putdown {
+  margin-top: 8px;
+}
+
+/* ---------- The scale and the bags ---------- */
+
+.station {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: #6a5f52;
+}
+
+.station-top,
+.station-foot {
+  display: grid;
+  gap: 8px;
+  padding: 8px 10px;
+  background: rgba(16, 18, 21, 0.94);
+}
+
+.station-top {
+  padding-right: 60px;
+}
+
+.seg-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.seg-name {
+  min-width: 3.6em;
+  color: var(--dim);
+  font-size: var(--fs-small);
+  font-weight: 600;
+}
+
+.station [data-at="sizes"] button {
+  padding-inline: 6px;
+  white-space: nowrap;
+}
+
+.station .orders {
+  line-height: 1.35;
+}
+
+.station-table {
+  position: relative;
+  flex: 1;
+  min-height: 150px;
+}
+
+.station-table svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.station-table svg text {
+  font-family: var(--ui);
+}
+
+.zone {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+/* The pan on top, the tray below it, as they stand on the table. */
+.pan-zone {
+  top: 24%;
+  bottom: 32%;
+}
+
+.tray-zone {
+  top: 68%;
+  bottom: 0;
+}
+
+.tray-tabs {
+  position: absolute;
+  left: 8px;
+  bottom: 6px;
+  right: 8px;
+  display: flex;
+  gap: 6px;
+}
+
+.tray-tabs button {
+  min-height: 40px;
+  padding: 4px 10px;
+  border: 2px solid transparent;
+  border-radius: 9px;
+  background: rgba(16, 18, 21, 0.85);
+  color: var(--dim);
+  font-size: var(--fs-small);
+  font-weight: 600;
+}
+
+.tray-tabs button[aria-pressed="true"] {
+  border-color: var(--focus);
+  color: var(--text);
+}
+
+/* A phone held sideways has no height to spare: the scale on the left, its buttons on the right. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .station {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 46%);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .station-table {
+    grid-column: 1;
+    grid-row: 1 / 3;
+    min-height: 0;
+  }
+
+  .station-top,
+  .station-foot {
+    grid-column: 2;
+    padding-top: 6px;
+    padding-bottom: 6px;
+    gap: 6px;
+  }
+
+  .station-foot {
+    align-content: end;
+    overflow-y: auto;
+  }
+
+  /* The table is taller than its drawing here, which stands on the bottom edge. */
+  .pan-zone {
+    top: 45%;
+    bottom: 17%;
+  }
+
+  .tray-zone {
+    top: 83%;
+  }
+
+  #app[data-screen="station"] #captions {
+    top: 8px;
+    right: 48%;
+  }
+}
+
+/* ---------- The note on the fridge ---------- */
+
+.note-view {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 16px 20px;
+}
+
+.paper {
+  max-width: 100%;
+  overflow-y: auto;
+  padding: 24px 22px;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: calc(18px * var(--ts));
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: pre-line;
+  transform: rotate(-1deg);
+}
+
+.paper p {
+  margin: 0;
+}
+
+/* ---------- Naming ---------- */
+
+.naming .screen-body {
+  padding-top: 26px;
+}
+
+.name-box {
+  width: 100%;
+  min-height: 54px;
+  padding: 8px 14px;
+  border: 2.5px solid var(--focus);
+  border-radius: 10px;
+  background: #0b0d10;
+  color: var(--text);
+  font: 700 calc(22px * min(var(--ts), 1.3)) / 1.2 var(--ui);
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.name-info {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 6px 2px;
+}
+
+.naming .bad {
+  min-height: 2.7em;
+}
+
+.label-preview {
+  display: block;
+  width: min(230px, 62%);
+  margin: 18px auto 0;
+}
+
+/* ---------- Trimming ---------- */
+
+.trim {
+  overflow: hidden;
+  touch-action: none;
+}
+
+.trim-help {
+  margin: 0 16px;
+  color: var(--dim);
+}
+
+.trim svg {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+}
+
+.trim-word {
+  fill: var(--text);
+  font: 700 19px var(--ui);
+}
+
+.trim-word.clean {
+  fill: var(--good);
+}
+
+.trim-word.nick,
+.trim-word.stub {
+  fill: var(--bad);
+}
+
+.trim-count {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 4px;
+}
+
+/* Clean is a full blue dot, a miss is a red cross, the next one is a ring. */
+.trim-count i {
+  width: 16px;
+  height: 16px;
+  border: 2px solid #4a515c;
+  border-radius: 50%;
+}
+
+.trim-count i.now {
+  border-color: var(--focus);
+}
+
+.trim-count i.clean {
+  border-color: var(--good);
+  background: var(--good);
+}
+
+.trim-count i.stub,
+.trim-count i.nick {
+  border-color: transparent;
+  background:
+    linear-gradient(45deg, transparent 42%, var(--bad) 42% 58%, transparent 58%),
+    linear-gradient(-45deg, transparent 42%, var(--bad) 42% 58%, transparent 58%);
+}
+
+.snip {
+  min-height: 60px;
+}
+
+/* ---------- Title, pause, the end of the day ---------- */
+
+.title {
+  padding: 24px 22px calc(18px + env(safe-area-inset-bottom, 0px));
+  justify-content: space-between;
+}
+
+.title h1 {
+  margin-top: 6vh;
+  font-size: clamp(38px, 13vw, 58px);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 0.98;
+  text-transform: uppercase;
+}
+
+.title .tag {
+  margin-top: 12px;
+  color: var(--dim);
+  font-style: italic;
+}
+
+.title .keep {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1.5px dashed var(--world-line);
+  border-radius: 10px;
+}
+
+.title .foot {
+  margin: 0;
+}
+
+.ask .pair {
+  margin-top: 12px;
+}
+
+.summary .screen-body,
+.pause .screen-body,
+.eviction .screen-body {
+  padding-top: 20px;
+}
+
+.summary .card {
+  margin-top: 12px;
+}
+
+.line {
+  margin-top: 8px;
+  font-style: italic;
+}
+
+.plant-line {
+  padding-left: 12px;
+  border-left: 3px solid var(--focus);
+}
+
+.rent-line {
+  margin: 12px 0 8px;
+}
+
+.dots {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.dots i {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #59606c;
+  font-style: normal;
+}
+
+.dots i.past {
+  background: #333840;
+}
+
+.dots i.rent {
+  display: grid;
+  place-content: center;
+  width: 22px;
+  height: 22px;
+  background: var(--focus);
+  color: #221803;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.dots i.today {
+  outline: 2.5px solid var(--text);
+  outline-offset: 2px;
+}
+
+.saved {
+  flex: 1 1 100%;
+  margin: 0;
+  font-weight: 700;
+}
+
+.controls {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+}
+
+.controls dt {
+  font-weight: 700;
+}
+
+.controls dd {
+  margin: 0 0 8px;
+  color: var(--dim);
+}
+
+.eviction {
+  background: #000;
+}
+
+/* In the middle while it fits, and from the top down when it doesn't. */
+.eviction .screen-body {
+  display: flex;
+  flex-direction: column;
+}
+
+.eviction .stack {
+  margin-bottom: auto;
+}
+
+.eviction h1 {
+  margin: auto 0 16px;
+  font-size: clamp(40px, 14vw, 62px);
+  font-weight: 900;
+}
+
+.eviction .screen-foot {
+  background: #000;
+}
+
+/* ---------- Settings, other numbers and the playtest page ---------- */
+
+.settings-screen .tabs {
+  flex: 0 0 auto;
+  margin: 0 12px 6px;
+}
+
+.set-row {
+  padding: 12px 0;
+  border-bottom: 1px solid #262b33;
+}
+
+.set-row > p:last-child {
+  margin: 6px 0 0;
+}
+
+.slide-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Where the game's own number sits on a slider. The thumb is 28 wide, so its middle never reaches the ends. */
+.slide-row i {
+  position: absolute;
+  left: calc(14px + var(--share) * (100% - 28px));
+  width: 3px;
+  height: 18px;
+  margin-left: -1.5px;
+  border-radius: 2px;
+  background: var(--world-label);
+  pointer-events: none;
+}
+
+.slide-row i + input {
+  position: relative;
+}
+
+.number {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+}
+
+.number output {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.moved .number output {
+  color: var(--focus);
+  font-weight: 700;
+}
+
+.screen-foot .ask {
+  flex: 1;
+}
+
+.sliders .pair {
+  margin-top: 14px;
+}
+
+.changed p:last-child {
+  margin: 0;
+}
+
+.changed + .card {
+  margin-top: 12px;
+}
+
+.kept {
+  margin: 0 0 6px;
+  padding-left: 1.2em;
+}
+
+.credits {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.slide-row output {
+  min-width: 3.4em;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.report {
+  margin: 10px 0 0;
+  white-space: pre-wrap;
+  font-family: var(--mono);
+  user-select: text;
+  -webkit-user-select: text;
+}

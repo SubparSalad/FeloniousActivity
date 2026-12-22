@@ -20,8 +20,8 @@
 // How it's driven:
 //   - The game clock calls AdvanceTo with the current minute, as often as it
 //     likes (every in-game hour is plenty). A night's sleep is one call.
-//   - Player choices call SetPricePerGram, AnswerOrder, OfferBag, AnswerHaggle
-//     and SendAway.
+//   - Player choices call SetPricePerGram, AnswerOrder, AnswerDoor, OfferBag,
+//     AnswerHaggle and SendAway.
 //   - Every call appends what happened to an event list (FEvent). The game
 //     turns each event into a phone buzz, a knock, a line of dialogue (the
 //     Line field names the situation in Data/Story/DT_Barks.csv) or a sound,
@@ -55,6 +55,10 @@ namespace EconomySim
 	// The most dollars any amount can be: a safety limit far above anything in the game,
 	// not a balance number. It keeps every amount well inside 64-bit cents.
 	inline constexpr double MaxDollars = 1e12;
+
+	// A bag heavier than this (a ton) is not a bag but a broken number, and would break
+	// the day's totals and the save after it. A check, not a balance number.
+	inline constexpr float MaxBagGrams = 1e6f;
 	inline constexpr FMinute MinutesPerHour = 60;
 	inline constexpr FMinute MinutesPerDay = 24 * MinutesPerHour;
 	inline constexpr int DaysPerWeek = 7;
@@ -84,6 +88,7 @@ namespace EconomySim
 		int EvictionDaysLate = 0;                   // 0: evicted the night rent can't be paid
 		int OrderTextFirstHour = 0;                 // order texts arrive from this hour...
 		int VisitFirstHour = 0;                     // ...until this one, when the knocks begin (until NightStartHour)
+		int FirstTextBeforeHour = 0;                // a regular's very first text comes before this hour (0: any time in that window)
 		int DoorWaitMinutes = 0;                    // how long a customer waits at the door before giving up
 	};
 
@@ -174,7 +179,8 @@ namespace EconomySim
 		FMinute KnockMinute = 0;      // when they started knocking
 		bool bOnCredit = false;       // they asked to pay later: the bag goes on the book, not in the jar
 		bool bWaitingSent = false;    // they've texted that they're outside
-		bool bDoorAnswered = false;   // you've opened the door to them
+		// Every version.
+		bool bDoorAnswered = false;   // you've opened the door to them, so they know you're in
 	};
 
 	// What the model remembers about a regular.
@@ -266,7 +272,7 @@ namespace EconomySim
 		OrderDeclined,  // you said no (Line: Declined)
 		OrderExpired,   // nobody answered by the visit time
 		VisitorArrived, // a knock (Line: DoorHello; bFirstVisit on their first ever visit)
-		VisitorLeft,    // gave up knocking (Line: NoAnswer, or GaveUp in version 3), or sent away
+		VisitorLeft,    // gave up knocking (Line: NoAnswer, or GaveUp in version 3), or saw you and left with nothing (no Line)
 		HaggleStarted,  // a counter-offer (Line: Haggle; Amount is the offer)
 		SaleCompleted,  // cash for a bag (Line: Thanks, MetInMiddle or HeldPays; BagLine: LightBag or HeavyBag)
 		WalkedAway,     // no sale (Line: TooExpensive or HeldLeaves)
@@ -313,7 +319,7 @@ namespace EconomySim
 	enum class EOfferResult : std::uint8_t
 	{
 		NotAtDoor,   // no such order at the door right now: nothing changes
-		BagTooLight, // the bag is closer to a smaller size than the one ordered: refused, nothing changes
+		BagTooLight, // the bag is closer to a smaller size than the one ordered, or its weight is a broken number: refused, nothing changes
 		Sold,
 		Haggling,    // they countered; answer with AnswerHaggle
 		WalkedAway
@@ -351,6 +357,12 @@ namespace EconomySim
 		float BetterPriceShare = 0.f; // meeting in the middle ends this share higher, never above your price
 		float ReferralBonus = 0.f;    // regulars send friends this much more often (version 3)
 	};
+
+	// Opens the door to the customer knocking for this order. From here on they know you're in: if they
+	// leave, it isn't because nobody answered. Version 3 remembers whether you came on time. Offering a
+	// bag answers the door by itself, if this wasn't called first. Returns false, changing nothing, if
+	// nobody is knocking for this order or the door was already answered.
+	bool AnswerDoor(FEconomy& Economy, const FSetup& Setup, int OrderId, FEvents& OutEvents);
 
 	// Hands a bag through the chain to the customer at the door for this order.
 	EOfferResult OfferBag(FEconomy& Economy, const FSetup& Setup, int OrderId, const FBag& Bag, FEvents& OutEvents,

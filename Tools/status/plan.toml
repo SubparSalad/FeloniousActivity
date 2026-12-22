@@ -1,0 +1,340 @@
+# The rest of what Tools/status.py needs: the stages, the path to the fun check, when each
+# open choice starts to matter, and a reading order. The parts of the game themselves are
+# in Tools/status/systems.toml.
+
+# The owner's design docs. The links open only for the project's owner.
+[private]
+design = { title = "Design doc and release order", link = "https://claude.ai/artifact/Ptj1GLUosdvbepAJHhhn6y" }
+tech = { title = "Unreal Engine tech plan", link = "https://claude.ai/artifact/MSg7vmfadiGEK1gwuGu35n" }
+growing = { title = "Growing and production systems", link = "https://claude.ai/artifact/QvJEPxNW21wyGBC63g6keb" }
+law = { title = "Law side design", link = "https://claude.ai/artifact/UHZ27bHP4M1QTcimAgqbcV" }
+economy = { title = "Economy, money and laundering design", link = "https://claude.ai/artifact/VjzDHJ2m5LbtksPMfazeHk" }
+story = { title = "Story and real-world research", link = "https://claude.ai/artifact/PUDESLYiohRfpaKRWcnEuz" }
+crafting = { title = "Crafting system design", link = "https://claude.ai/artifact/9wghPWbD3Lj5Phyxz3LZoy" }
+character = { title = "Character creation design", link = "https://claude.ai/artifact/SCpM5RJLNjG3r4ep1rGCm9" }
+ideas = { title = "500 more game ideas", link = "https://claude.ai/artifact/KoKkDEQtUAFFWdfYBT4E3S" }
+marketing = { title = "Steam page and marketing plan", link = "https://claude.ai/artifact/8jtiKVuAzsFZWkBs9PPvs7" }
+
+# Pages and folders that don't describe one part of the game, so nothing has to claim them.
+# A name that ends in / covers everything inside.
+[ignore]
+pages = [
+  "docs/README.md", "docs/roadmap.md", "docs/one-room-demo.md", "docs/content-rules.md",
+  "docs/mechanics/README.md", "docs/guides/", "docs/patch-notes/", "docs/research/similar-games.md",
+]
+# Headings that sound like a list of choices and aren't one.
+headings = ["docs/research/age-ratings-and-stores.md#what-each-design-choice-does-to-the-rating"]
+
+# ------------------------------------------------------------------- Stages
+# The one being built now is the roadmap heading with the hammer on it.
+
+[[group]]
+stage = "1"
+title = "Version one, being built now"
+when = "Months 0 to 9"
+
+[[group]]
+stage = "2"
+title = "Stage 2: someone is watching"
+when = "Months 9 to 15, with demo version 2"
+
+[[group]]
+stage = "test"
+title = "The deputy test"
+when = "Around month 15"
+
+[[group]]
+stage = "3"
+title = "Stage 3: a neighborhood"
+when = "Months 16 to 26, with demo versions 3 to 5"
+
+[[group]]
+stage = "4"
+title = "Stage 4: demo and Early Access"
+when = "Months 26 to 38, with demo version 6"
+
+[[group]]
+stage = "after"
+title = "After launch"
+when = "Updates 1 to 5"
+
+# ------------------------------------------------------- The path to the fun check
+# `found` names assets or files that show the step is done. `box` is the start of the
+# roadmap checkbox that does. A later step that's done also counts for the ones before it.
+
+[[step]]
+name = "The tools, and the real project"
+part = "First month, week 1"
+guide = "docs/guides/first-month/week-1.md"
+start = "docs/guides/first-month/week-1.md#session-1-install-the-tools"
+first = "Install the tools"
+found = ["FeloniousActivity.uproject"]
+
+[[step]]
+name = "Blueprints, in a sandbox you can break"
+part = "First month, week 2"
+guide = "docs/guides/first-month/week-2.md"
+start = "docs/guides/first-month/week-2.md#session-6-your-first-blueprint"
+first = "Your first Blueprint"
+
+[[step]]
+name = "The studio in gray boxes"
+part = "First month, week 3"
+guide = "docs/guides/first-month/week-3.md"
+start = "docs/guides/first-month/week-3.md#session-11-plan-the-room"
+first = "Plan the room"
+found = ["L_Studio"]
+
+[[step]]
+name = "Pick up a watering can"
+part = "First month, week 4"
+guide = "docs/guides/first-month/week-4.md"
+start = "docs/guides/first-month/week-4.md#session-16-why-the-server-is-in-charge"
+first = "Why the server is in charge"
+found = ["GA_Interact"]
+box = "Learning months"
+
+[[step]]
+name = "Doors, using things, and time that passes"
+part = "Build weeks 1 to 4"
+guide = "docs/guides/build-weeks/weeks-01-04.md"
+start = "docs/guides/build-weeks/weeks-01-04.md#week-1-groundwork"
+first = "Groundwork"
+found = ["BP_WallClock", "BP_DayNight"]
+box = "Weeks 1 to 4"
+
+[[step]]
+name = "A plant you can keep alive or kill"
+part = "Build weeks 5 to 9"
+guide = "docs/guides/build-weeks/weeks-05-09.md"
+start = "docs/guides/build-weeks/weeks-05-09.md#weeks-5-and-6-one-plant-that-changes-every-day"
+first = "One plant that changes every day"
+found = ["BP_Plant", "BP_GrowLamp"]
+box = "Weeks 5 to 9"
+
+[[step]]
+name = "Trim, weigh, bag and name it"
+part = "Build weeks 10 to 13"
+guide = "docs/guides/build-weeks/weeks-10-13.md"
+start = "docs/guides/build-weeks/weeks-10-13.md#week-10-harvest-and-trim-by-hand"
+first = "Harvest and trim by hand"
+found = ["BP_Scale", "WBP_NameProduct"]
+box = "Weeks 10 to 13"
+
+[[step]]
+name = "Texts, knocks, haggling and cash"
+part = "Build weeks 14 to 18"
+guide = "docs/guides/build-weeks/weeks-14-18.md"
+start = "docs/guides/build-weeks/weeks-14-18.md#week-14-the-phone-buzzes-with-orders"
+first = "The phone buzzes with orders"
+found = ["BP_Phone", "BP_CashJar"]
+box = "Weeks 14 to 18"
+
+[[step]]
+name = "Rent, sleep, saving and sounds"
+part = "Build weeks 19 to 22"
+guide = "docs/guides/build-weeks/weeks-19-22.md"
+start = "docs/guides/build-weeks/weeks-19-22.md#week-19-weekly-rent"
+first = "Weekly rent"
+found = ["WBP_DaySummary", "MS_PhoneBuzz"]
+box = "Weeks 19 to 22"
+
+[[step]]
+name = "Tuning, then the fun check"
+part = "Build weeks 23 to 26"
+guide = "docs/guides/build-weeks/weeks-23-26.md"
+start = "docs/guides/build-weeks/weeks-23-26.md#week-23-tuning"
+first = "Tuning"
+box = "Weeks 23 to 26"
+
+# ------------------------------------------------------- When each choice matters
+# Tools/status.py finds the choices by itself: every heading in docs/ with "decisions",
+# "choices", "questions" or "settled" in it. Here is only when each list starts to matter,
+# in the order the summary shows them. A list without an entry shows up as "No date yet".
+
+[[time]]
+key = "now"
+title = "While version one is being built"
+
+[[time]]
+key = "fun"
+title = "At the fun check"
+
+[[time]]
+key = "2"
+title = "Before stage 2"
+
+[[time]]
+key = "3"
+title = "Before stage 3"
+
+[[time]]
+key = "4"
+title = "Before the Steam page and Early Access"
+
+[[time]]
+key = "after"
+title = "After launch"
+
+[[list]]
+heading = "docs/first-ten-minutes.md#settled-for-now"
+time = "now"
+note = "Cheap to change until their build weeks: 4, 20 and 15."
+
+[[list]]
+heading = "docs/level/studio-layout.md#decisions-for-the-director"
+time = "now"
+note = "The first one comes up in session 15."
+
+[[list]]
+heading = "docs/ui/README.md#decisions-for-the-director"
+time = "now"
+
+[[list]]
+heading = "docs/audio/README.md#choices-to-check-with-your-ears"
+time = "now"
+note = "Before build week 22. They need ears, not a computer."
+
+[[list]]
+heading = "docs/legal/README.md#decisions-for-you"
+time = "now"
+later = { L4 = "4", L5 = "4" }
+note = "The first three come up before the first tester, about build week 9."
+
+[[list]]
+heading = "docs/world/README.md#questions-for-you"
+time = "fun"
+later = { W3 = "4", W4 = "4", W5 = "after" }
+
+[[list]]
+heading = "docs/people-at-the-door.md#choices-for-the-director"
+time = "2"
+
+[[list]]
+heading = "docs/after-the-arrest.md#12-choices-you-may-want-to-change"
+time = "2"
+
+[[list]]
+heading = "docs/story/demo-story.md#decisions-for-the-director"
+time = "2"
+
+[[list]]
+heading = "docs/rivals.md#decisions-for-the-director"
+time = "3"
+
+[[list]]
+heading = "docs/progression.md#open-questions"
+time = "3"
+later = { P4 = "4" }
+
+[[list]]
+heading = "docs/vehicles.md#questions-worth-playing-before-deciding"
+time = "3"
+
+[[list]]
+heading = "docs/settings-and-accessibility.md#decisions-for-the-director"
+time = "4"
+
+[[list]]
+heading = "docs/research/age-ratings-and-stores.md#decisions-for-you"
+time = "4"
+
+[[list]]
+heading = "docs/products.md#decisions-for-the-director"
+time = "after"
+
+[[list]]
+heading = "docs/crew.md#questions-worth-playing-before-deciding"
+time = "after"
+
+# Choices that no list of choices holds.
+[[choice]]
+title = "Where demo versions 2 to 6 go"
+detail = "Recommended: fold each into the stage it matches. Built straight after version one, they'd move every later date by about 10 months."
+page = "docs/roadmap.md#later-one-room-demo-versions"
+time = "fun"
+
+[[choice]]
+title = "When the Steam page goes up"
+detail = "Recommended: around month 12 to 15 with the one-room demo, instead of in stage 4."
+page = "docs/marketing/steam-store-page.md#the-early-version-for-a-page-with-only-the-one-room-demo"
+time = "fun"
+
+[[choice]]
+title = "What Early Access costs"
+detail = "Recommended: $15 to $20, where every hit in the research sits."
+page = "docs/research/similar-games.md#what-this-means-for-the-plan"
+time = "4"
+
+# GitHub issues with the label `question` go on the phone page too. A stage, version or
+# update named in the title says when they matter; this says it for the ones without.
+[issues]
+90 = "3" # drying, which makes wet buds possible, arrives with demo version 4
+
+# Lists of ideas to keep or cut by number, whenever there's a quiet moment.
+[[keep]]
+title = "Ten mechanics worked out in depth"
+which = "M1 to M10"
+page = "docs/mechanics/README.md#the-ten"
+
+[[keep]]
+title = "Crafting ideas"
+which = "C1 to C25"
+page = "private:crafting"
+
+[[keep]]
+title = "Growing ideas"
+which = "G1 to G33"
+page = "private:growing"
+
+[[keep]]
+title = "Law side ideas"
+which = "L1 to L31"
+page = "private:law"
+
+[[keep]]
+title = "Economy ideas"
+which = "E1 to E9"
+page = "private:economy"
+
+[[keep]]
+title = "500 more ideas"
+which = "241 to 740"
+page = "private:ideas"
+
+# ------------------------------------------------------------- Reading order
+
+[[read]]
+title = "What the game is"
+pages = [
+  { page = "README.md", why = "The pitch, the stages and where everything is." },
+  { page = "docs/one-room-demo.md", why = "What version one holds, feature by feature, and the test for each." },
+  { page = "docs/first-ten-minutes.md", why = "What playing it is like, beat by beat." },
+]
+
+[[read]]
+title = "What it looks and sounds like"
+pages = [
+  { page = "docs/ui/README.md", why = "Every screen, drawn." },
+  { page = "docs/level/studio-layout.md", why = "The room, measured." },
+  { page = "docs/story/demo-story.md", why = "Who everybody is and how it can end." },
+]
+
+[[read]]
+title = "How it gets made"
+pages = [
+  { page = "docs/guides/first-month/README.md", why = "Twenty sessions from never having opened Unreal to a watering can you can pick up." },
+  { page = "docs/guides/build-weeks/README.md", why = "The 26 weeks after that." },
+  { page = "docs/guides/blueprint-or-cpp.md", why = "Which of Unreal's two ways to use for a new thing, and who makes what." },
+  { page = "docs/guides/unreal-words.md", why = "Look a word up when a page uses one you don't know." },
+  { page = "docs/content-rules.md", why = "The ten rules everything has to pass." },
+]
+
+[[read]]
+title = "Where it goes later"
+pages = [
+  { page = "docs/roadmap.md", why = "The whole order, stage by stage." },
+  { page = "docs/after-the-arrest.md", why = "What happens when you get caught." },
+  { page = "docs/world/README.md", why = "The town past the front door, with maps." },
+  { page = "docs/products.md", why = "The invented products, the strangest page here." },
+]

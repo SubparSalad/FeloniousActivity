@@ -11,7 +11,7 @@ Nothing here is a feature of its own. Each piece goes in with the build-order fe
 - **The room is the tutorial.** At 0:00 the player wakes facing a closet with light spilling out of it. Everything they'll use in the next hour is already in view, and anything they can't use yet says why when they look at it.
 - **One new action at a time.** Open, pick up, use what you hold, pour, adjust the lamp, sleep. Each comes up once, somewhere safe, before it matters. The sprout pops up about two minutes after planting, which is the first payoff.
 - **Safe defaults.** The lamp is already on, at a height that grows a sellable plant even if nobody touches it. The phone's price starts fair. Skipping a step gives a worse result, never a dead end.
-- **One decision for the director:** lower the soil's starting water from 0.8 to 0.4, so a first watering helps instead of drowning the seed. A first-timer who pours at planting and then waters whenever the leaves droop grows 0.2 g today and 12.0 g with the change. The measurements are [below](#measured-what-first-timer-habits-do-to-the-first-harvest).
+- **The soil starts half wet:** the director lowered its starting water from 0.8 to 0.4 on 21 December 2026, so a first watering helps instead of drowning the seed. A first-timer who pours at planting and then waters whenever the leaves droop grew 0.2 g before and grows 12.0 g now. The measurements are [below](#measured-what-first-timer-habits-do-to-the-first-harvest).
 - **The game speaks plainly once a day.** The end-of-day summary gets a second line about the plant ("The soil's gone pale and the leaves are hanging. Somebody's thirsty."). That's the safety net for a run that's going wrong. These lines are in `Data/Story/DT_Barks.csv`.
 - **Check it early.** Hand the game to one person who's never seen it at Checkpoint A and again at Checkpoint B, rather than waiting for week 24.
 
@@ -63,9 +63,9 @@ Times are for a typical first-timer. A player who stalls on a step gets a nudge 
 | 1 | 0:00, 7:00 a.m. | Wake on the mattress facing the closet | Looking and moving | Light and hum from the closet; nothing else asks for attention | none | |
 | 2 | 0:10 to 0:40 | Look around: the note on the fridge, the phone, the table, the jar | Rent is the goal; where the tools are | The note gives the rent and its day. Picking up the phone shows the time and the day, and no messages yet. The scale and tray say they're for later | "E  Read", "E  Pick up", greyed "Nothing to weigh yet" | |
 | 3 | about 0:45 | Open the closet | Open | The door swings fully open and the light floods out; the hum gets louder | "E  Open" | `Room.Closet.Opened` |
-| 4 | about 1:05 | Fill the pot | Pick up, then use what you hold | Soil bag and seed packet sit on the closet shelf beside the pot. The soil pours with a sound and the pot fills | "E  Pick up", "LMB  Fill pot" | |
-| 5 | about 1:20, 9:10 a.m. | Plant a seed | The same verb again, reinforced | The seed packet only works on a filled pot. The soil gets a dimple and a soft pat sound. The packet goes back on the shelf with seeds left in it, ready for the next grow | "LMB  Plant", greyed "Needs soil first" before the soil | `Grow.Seed.Planted` |
-| 6 | about 1:45 to 2:30 | Water it | Holding to pour, and "enough" | The fresh soil looks pale and dry. Pouring darkens it. When the pot is full, water drips out of the bottom and puddles on the closet floor, with a drip sound: stop | "E  Pick up" on the can, then "Hold LMB  Pour" | |
+| 4 | about 1:05 | Fill the pot | Pick up, then use what you hold | Soil bag and seed packet sit on the closet shelf beside the pot. The soil pours with a sound and the pot fills | "E  Pick up potting mix", "LMB  Fill pot" | |
+| 5 | about 1:20, 9:10 a.m. | Plant a seed | The same verb again, reinforced | The seed packet only works on a filled pot. The soil gets a dimple and a soft pat sound. The packet goes back on the shelf with seeds left in it, ready for the next grow | "LMB  Plant a seed", greyed "Needs soil first" before the soil | `Grow.Seed.Planted` |
+| 6 | about 1:45 to 2:30 | Water it | Holding to pour, and "enough" | The fresh soil looks pale and dry. Pouring darkens it. When the pot is full, water drips out of the bottom and puddles on the closet floor, with a drip sound: stop | "E  Pick up watering can", then "Hold LMB  Pour" | |
 | 7 | about 2:30 to 3:00 | Look at the lamp | The lamp has a height | The light makes a pool on the soil. At the starter height it's wide and soft. Lowering it tightens the pool and brightens it. Too close, and the pool turns harsh white on the leaves | "Wheel  Raise or lower" (first time only) | |
 | 8 | about 3:10, 12:10 p.m. | **The sprout** | It's alive, and it changes on its own | Two leaves push up through the soil with a small crack, 112 real seconds (3 game hours) after planting. The player is usually still at the closet to see it | none | `Grow.Plant.StageChanged` |
 | 9 | 3:10 to 9:22 | The afternoon | Time passes, and the plant follows; sleep skips a wait | The clock moves, the window turns orange and then dark at 8 p.m. (8:07), the seedling grows from about 2 to 5 cm. Pouring again while the soil is still dark makes it drip almost at once, which says it's full. Once nothing is left to do, Ash yawns and a beam of light falls across the mattress: sleeping now moves on to tomorrow, and beats 10 to 12 come early | "Hold E  Sleep until morning" | |
@@ -73,7 +73,7 @@ Times are for a typical first-timer. A player who stalls on a step gets a nudge 
 | 11 | about 9:30 | Sleep, then the summary | The day has a result | The summary shows money in and out, bags, product and days to rent, then one money line and, when the plant needs something, one plant line. Day one: "Day one. You own a plant, a lamp and a small amount of hope." The game saves | | |
 | 12 | about 9:45, day 2, 7 a.m. | The morning reveal | Sleeping grows the plant, and the lamp needs checking | The player wakes facing the closet again. The plant has roughly doubled overnight, from about 6 cm to 14 cm, and is visibly closer to the lamp | | |
 
-Without the jar, a regular's first text can still arrive from 10 a.m. (`OrderTextFirstHour`, 1:52 real) on day 1, before there's anything to sell. The phone handles that as described [below](#if-the-starter-stash-goes-in).
+Without the jar, a regular's first text still arrives between 10 a.m. and noon on day 1 (`OrderTextFirstHour` and `FirstTextBeforeHour`, 1:52 to 3:07 real), before there's anything to sell. The phone handles that as described [below](#if-the-starter-stash-goes-in).
 
 Twelve beats, six new actions (open, pick up, use what you hold, pour, the lamp chain, sleep), two readings (the note, the phone) and one payoff (the sprout). Beat 12 repeats every morning: waking facing the plant and the lamp is how a player learns to re-check the lamp's height each day, which turns out to be worth 4 to 5 g at harvest ([measured](#measured-what-first-timer-habits-do-to-the-first-harvest)).
 
@@ -83,14 +83,14 @@ Twelve beats, six new actions (open, pick up, use what you hold, pour, the lamp 
 
 ## If the starter stash goes in
 
-Version one has a stash jar of 8 g of product in the closet, from the `FrontedProductGrams` column of the `VersionOne` rules (`FrontedDebtUSD` stays 0, so nobody is owed for it), as [the pacing work](proposals/opening-days.md) recommended. Its label already says Plumber's Choice. In their runs Lenny's first text lands late in the morning of day 1 and he knocks that evening, with a median first sale at 7.5 real minutes (one run: the text at 11:10 a.m., the knock at 9 p.m.). So the scale and the door get taught on the evening of day 1, inside the first ten minutes. The director chose it on 21 December 2026. These beats slot into the afternoon and evening (beat 9). They also describe the first sale on any later day, because the same events start them whichever day it is.
+Version one has a stash jar of 8 g of product in the closet, from the `FrontedProductGrams` column of the `VersionOne` rules (`FrontedDebtUSD` stays 0, so nobody is owed for it), as [the pacing work](proposals/opening-days.md) recommended. Its label already says Plumber's Choice. In their runs Lenny's first text lands on day 1 and he knocks that evening, with a median first sale at 7.5 real minutes. Playing it in the [browser prototype](../Tools/prototype/README.md) showed that the text could still wait until almost 6 p.m., nearly seven real minutes with a silent phone. So a regular's very first text now comes before noon (`FirstTextBeforeHour` in the `VersionOne` rules): over 100 runs it buzzes 1.9 to 3.0 real minutes in, typically 2.5, and he still knocks that evening. So the scale and the door get taught on the evening of day 1, inside the first ten minutes. The director chose it on 21 December 2026. These beats slot into the afternoon and evening (beat 9). They also describe the first sale on any later day, because the same events start them whichever day it is.
 
 | # | When (real, game) | What happens | What it teaches | How the world teaches it | Prompt | Event |
 | --- | --- | --- | --- | --- | --- | --- |
-| S1 | with beat 3 | The jar is in the closet, labelled Plumber's Choice | There's something to sell already | It sits on the starter-kit box beside the seed packet, so it's found with the kit | "E  Pick up" | |
-| S2 | late morning, about 2:40 (11:10 a.m. in one run) | **The phone buzzes** | Texts come to the phone on the table | The phone rattles on the table and its screen lights up. If nobody picks it up, it buzzes again once each game hour, up to three times | "E  Pick up" | `Order.Requested` |
+| S1 | with beat 3 | The jar is in the closet, labelled Plumber's Choice | There's something to sell already | It sits on the starter-kit box, under the shelf with the seed packet, so it's found with the kit | "E  Pick up stash jar" | |
+| S2 | late morning, 1:52 to 3:07; about 2:30 typically | **The phone buzzes** | Texts come to the phone on the table | The phone rattles on the table and its screen lights up. If nobody picks it up, it buzzes again once each game hour, up to three times | "E  Pick up phone" | `Order.Requested` |
 | S3 | straight after | Read the order: Lenny's or Kai's first text, then Accept or Decline | Orders have an amount and a time | The phone opens straight to the newest unread text, with the amount ("one bag") and a time that evening. Accept shows that time again | Phone buttons | `Order.Accepted` |
-| S4 | about 3:30 to 6:00 | Weigh and bag at the table | Bag sizes, the scale, sealing | With the stash jar carried to the table, the scale stops being greyed. Pick the bag size on the scale: the scale's own display shows the target weight for that size. Add and take pinches; the scale beeps when it's exact. Hold to seal | "LMB  Add", "RMB  Take back", "1 to 3  Bag size", "Hold F  Seal" (from the HUD spec) | |
+| S4 | about 3:30 to 6:00 | Weigh and bag at the table | Bag sizes, the scale, sealing | With the stash jar carried to the table, the scale stops being greyed. Pick the bag size: the panel beside the scale shows the target weight for that size, and the scale's own display shows what's on the pan. Add and take pinches; the scale beeps when the number stops moving, on target or not. Hold to seal | "LMB  Add", "RMB  Take back", "1 to 3  Bag size", "Hold F  Seal" (from the HUD spec) | |
 | S5 | the order's time, from 6 p.m. (6:52); about 7:30 typically | **The knock** | A knock is a customer | Each regular has their own knock (Lenny's knock-knock, knock). The door rattles in its frame. If nobody answers, they knock again every 15 to 30 game minutes, each in their own time (`KnockAgainMinutes` in `DT_HallPeople`), until they give up | "E  Open" | `Visitor.Arrived.Lenny` |
 | S6 | straight after | The door opens to the chain | Sales happen through the gap | The door stops at the chain with a clank. The regular's first-visit lines play as captions (`Lenny_FirstDoor`). Holding the bag, looking at the gap and clicking hands it over | "LMB  Hand over" | |
 | S7 | at the door | Price, and one haggle | Your price, holding or meeting in the middle | The phone's price starts at `StartingPricePerGramUSD` ($10 a gram). That's above Lenny's usual $9, so Lenny's first visit teaches the haggle, with two buttons: hold your price, or meet in the middle. Kai and Nadia pay $10 without a fuss | Choice buttons | `Sale.Completed` |
@@ -114,7 +114,7 @@ Version one has a stash jar of 8 g of product in the closet, from the `FrontedPr
 | Sleep (hold E on the mattress) | 0:00: you wake on it | about 9:30 | Darkness, and the closet light on the mattress | The summary, then the morning reveal | Never sleeping: you pass out at 2 a.m. ([below](#the-player-who-ignores-everything)) |
 | Phone (E on the table) | 0:00, face up | 0:20 to look; the first text to use | Its rattle and lit screen | Opens to the newest unread text | Ignoring it: it buzzes again, up to three times, then the order expires. Nothing to sell yet: Accept is greyed and says so |
 | Harvest and trim (LMB) | 0:00, tray and scissors on the table | day 4 or 5 | The ripe look, and the night's plant line: "The plant looks finished. Tomorrow it's inventory." | The snip sound; the buds land in the tray | Cutting early: allowed, with less weight. The prompt says "Harvest (early)" while it's still flowering |
-| Scale and bags (LMB, RMB, 1 to 3, hold F) | 0:00, on the table, greyed | the first bag | Its own display, which shows the target once you pick a bag size | Taps, a beep at exact, the seal sound | A light bag: the regular grumbles at the door, Nadia by text |
+| Scale and bags (LMB, RMB, 1 to 3, hold F) | 0:00, on the table, greyed | the first bag | The panel beside it, which shows the target once you pick a bag size | Taps, a beep when the number settles, the seal sound | A light bag: the regular grumbles at the door, Nadia by text |
 | Naming | | the first sealed bag of your own harvest | The naming prompt (`Narrator_NamePrompt_01`) | The name is on the bag's label | A real brand: "That name belongs to somebody else." |
 | Door and chain (E) | 0:00, one turn away | the first knock | Each regular's own knock, and the door rattling | The chain stops the door with a clank | Not answering: they knock again every 15 to 30 game minutes for 75 real seconds, then text to say they came ([new lines](#lines-this-page-added)) |
 | Price and haggle | the phone's price page | the first visit | The regular's counter-offer and two buttons | They pay, or they leave | A silly price: they leave, and the summary says no sales |
@@ -127,7 +127,7 @@ These numbers come from the real plant model (`Plugins/FeloniousSim`, the `Versi
 
 **Watering habits, with the lamp kept 40 cm above the plant:**
 
-| Habit | `StartWater` 0.8 (today) | 0.4 (proposed) |
+| Habit | `StartWater` 0.8 (before) | 0.4 (now) |
 | --- | --- | --- |
 | Waters only when the soil is dry | 17.2 g | 17.1 g |
 | Waters when the soil looks pale | 16.8 g | 16.8 g |
@@ -137,7 +137,7 @@ These numbers come from the real plant model (`Plugins/FeloniousSim`, the `Versi
 | A full pour morning and evening | 1.9 g | 2.5 g |
 | Never waters | 4.6 g, alive | dies around the morning of day 4 |
 
-**A typical first-timer** pours right after planting, then waters whenever the leaves droop, and never touches the lamp at its starting height of 80 cm. That player grows **0.2 g today and 12.0 g with `StartWater` 0.4.** Today's soil starts nearly soaked, so the first pour floods it. The soaked roots make the leaves droop, the droop looks like thirst, and the player pours again.
+**A typical first-timer** pours right after planting, then waters whenever the leaves droop, and never touches the lamp at its starting height of 80 cm. That player grew **0.2 g at the old `StartWater` of 0.8, and grows 12.0 g at 0.4**, the value since 21 December 2026. The old soil started nearly soaked, so the first pour flooded it. The soaked roots made the leaves droop, the droop looked like thirst, and the player poured again.
 
 **The lamp, never moved from where it starts,** with the soil watered when dry:
 
@@ -149,7 +149,7 @@ Two other lamp runs matter. Lowering the lamp close on day 1 and never raising i
 
 What follows from this:
 
-1. **Decision for the director: `StartWater` 0.4 in the `VersionOne` row of `DT_PlantRules`.** Fresh soil from the bag starts damp, not soaked, so the first watering is the right thing to do and its feedback (dark soil, then the drip) teaches "enough". Careful players lose nothing. The natural first-timer goes from a lost run to a harvest that can pay rent. In the week playthrough's model (the pacing work ran it), 0.4 on its own takes the careless player from 0 to 66 of 100 first rents paid and leaves the careful player unchanged. With the 8 g jar as well, the careless player ends the first week with $69, so the two together make the first rent easier than "tight but payable". A never-waterer's plant dies around the morning of day 4, which the existing line `Narrator_Summary_PlantDied_01` was written for ("You had one job, and it was mostly watering."). Today it survives at 4.6 g, too little to pay rent. This page doesn't change the table: the change waits for the director, and the week-one playthrough should be run again after it.
+1. **`StartWater` 0.4 in the `VersionOne` row of `DT_PlantRules`, which the director chose on 21 December 2026.** Fresh soil from the bag starts damp, not soaked, so the first watering is the right thing to do and its feedback (dark soil, then the drip) teaches "enough". Careful players lose nothing. The natural first-timer goes from a lost run to a harvest that can pay rent. In the week playthrough's model (the pacing work ran it), 0.4 on its own takes the careless player from 0 to 66 of 100 first rents paid and leaves the careful player unchanged. With the 8 g jar as well, the careless player ends the first week with $69, so the two together make the first rent easier than "tight but payable". A never-waterer's plant now dies around the morning of day 4, which the existing line `Narrator_Summary_PlantDied_01` was written for ("You had one job, and it was mostly watering."). At 0.8 it survived at 4.6 g, too little to pay rent. With the change in, the week playthrough's tests all pass, and the [balance sweep](balance/week-one.md) was run again: with the jar, the careless player pays the first rent in 100 of 100 weeks with $69 left, and the careful player has $171 left.
 2. **The lamp starts on, 80 cm above the soil.** That's the best height for a player who never touches it, and it leaves room for a careful player to gain 4 to 5 g. When the lamp is built (feature 7), this number goes in a data table, not in the Blueprint.
 3. **The light pool follows the lamp's real numbers.** The cone is sized so its bright circle just covers the plant at the lamp's `BestDistanceCm` (40 cm for the starter lamp) and turns harsh white below `BurnDistanceCm` (25 cm). That way what the player sees is what the plant model uses.
 4. **Watering by the clock is the mistake the room has to catch.** A pour every morning costs most of the harvest whatever the starting water. The soggy look has to read differently from the thirsty one: soaked is dark, shiny soil, a heavy pot and a damp ring under it; thirsty is pale, cracked soil and a light pot. The leaves droop either way, so the soil is what tells them apart. Pouring into a pot that's already wet drips straight away. If that isn't enough, the summary's plant line says it in words.
@@ -159,7 +159,7 @@ What follows from this:
 | What they do | What the world does | What the summary says | Where it ends |
 | --- | --- | --- | --- |
 | Never opens the closet | The light and hum never stop. After 60 awake seconds the door creaks a few centimetres wider. Each morning they wake facing it | "Day one. You own a lamp, a pot and a packet of seeds that are still seeds." | Evicted on rent day, about an hour in, or a few minutes in if they sleep straight through the days |
-| Plants, then never waters | The soil goes pale and cracks, and the leaves hang | "The soil's gone pale and the leaves are hanging. Somebody's thirsty." | With `StartWater` 0.4 the plant dies around the morning of day 4: "You had one job, and it was mostly watering." |
+| Plants, then never waters | The soil goes pale and cracks, and the leaves hang | "The soil's gone pale and the leaves are hanging. Somebody's thirsty." | The plant dies around the morning of day 4: "You had one job, and it was mostly watering." |
 | Waters every morning, by the clock | Dark, shiny soil, a damp ring under the pot, and drooping leaves | "The pot stayed soaked all day and the leaves are hanging. That's drowning, not thirst." | About 5 to 7 g: a short first rent unless they change habits |
 | Never touches the lamp | Nothing goes wrong: the default height grows about 12 g | | A small harvest that can sometimes pay rent |
 | Lowers the lamp onto the plant | A harsh white pool, then crispy tips within a game day | "The top leaves are going crispy. The lamp's too close." | Dies if never raised |
@@ -169,7 +169,7 @@ What follows from this:
 | Doesn't answer the door | A knock again every 15 to 30 game minutes while they wait (120 game minutes, 75 real seconds), then they leave and text | Lenny: "I knocked. Then I did the knock. Nothing. I'll try another day - Lenny" | They want it again tomorrow |
 | Ignores the haggle | The default price is fair, so most sales go through without one | | |
 
-The summary's plant line only ever names one thing, the most urgent. Its order: the plant died, nothing planted, ready to harvest, burned, drowning, thirsty, stretching. With none of those it's left out. The existing money line stays as it is (first day, good day, no sales, shorted, rent tomorrow, rent paid), with one exception: the first-day and no-sales lines talk about a living plant, so when the plant line says the plant died or nothing is planted, those two stay off.
+The summary's plant line only ever names one thing, the most urgent. Its order: the plant died, nothing planted, ready to harvest, burned, drowning, thirsty, stretching. With none of those it's left out. The night before rent day the money line looks in the jar: it worries when there's less than the rent, and says it's covered when there isn't. The rest of the money line stays as it is (first day, good day, no sales, shorted, rent paid), with one exception: the first-day and no-sales lines talk about a living plant, so when the plant line says the plant died or nothing is planted, those two stay off.
 
 ### Nudges for a player who stalls
 
@@ -189,12 +189,12 @@ A step counts as stalled when the player has been awake for its stall time witho
 **Sleeping through a quiet stretch.** The pacing work measured that a player who sleeps whenever nothing is pending has 4.8 quiet real minutes in days 1 to 4 instead of 33.6, and reaches the first sale of their own harvest at 15 real minutes instead of 44. The game teaches it in three ways, none of them text:
 
 - **The prompt says what sleep does.** Before 10 p.m. the mattress reads "Hold E  Sleep until morning", and from then on "Hold E  Sleep". The verb is the lesson.
-- **The nudge** in the table above plays when nothing is pending: no unread text, no order waiting at the door, no step from this table still open, and the plant not thirsty or drowning.
+- **The nudge** in the table above plays when nothing is pending: no unread text, no order waiting at the door, no step from this table still open, and the plant not thirsty. A drowning plant doesn't count: all it needs is time, and sleeping gives it that. While there's enough to sell for one order, it also waits until 6 p.m. (`VisitFirstHour`), because texts can come until the first knocks. The measured player who sleeps when idle keeps to the same rule. Without it, the [browser prototype](../Tools/prototype/README.md) sent every player to bed on day 1 before Lenny's first text.
 - **The morning reveal** (beat 12) pays it off: the plant has visibly grown overnight.
 
 If an order is accepted and still to come, the prompt gains a second line, "Lenny's coming at 9 p.m.", and sleeping still works. The player decides, and misses the knock if they sleep through it.
 
-Every number in this table belongs in a data table (proposed: `DT_Onboarding`, version 1, one row per step, with columns `Step`, `CompletesOn`, `StallSeconds`, `NudgeTarget`, `NudgeCue`, `Version`), added with the groundwork for pick up and use. The pass-out hour (2 a.m.) belongs in `DT_GameRules` as `PassOutHour`, next to `NightStartHour`.
+Every number in this table belongs in a data table (proposed: `DT_Onboarding`, version 1, one row per step, with columns `Step`, `CompletesOn`, `StallSeconds`, `NudgeTarget`, `NudgeCue`, `Version`), added when the nudges are built in [week 22](guides/build-weeks/weeks-19-22.md#part-4-nudges-for-a-player-who-stalls). The pass-out hour (2 a.m.) belongs in `DT_GameRules` as `PassOutHour`, next to `NightStartHour`.
 
 ## A second player
 
@@ -224,22 +224,22 @@ Small additions to features that are already in [the build order](one-room-demo.
 
 | Feature | What onboarding adds | Add to its **Done when** |
 | --- | --- | --- |
-| 1. The studio and its closet | Host start beside the mattress facing the closet; Guest start inside the door; the closet door starts ajar; the welcome note on the fridge in the first view; the jar visible from the door; the sink on the counter, where the can is filled (the leak under it stays a version 2 beat) | The first frame shows the closet's light, the table and the clock |
+| 1. The studio and its closet | Host start beside the mattress facing the closet; Guest start inside the door; the closet door starts ajar; the welcome note on the fridge in the first view; the jar visible from the door; the sink on the counter, for filling the can later (it never runs dry in version one so far; the leak under it stays a version 2 beat) | The first frame shows the closet's light, the table and the clock |
 | 2. Pick up and use | The prompt with key and verb, the greyed reason and the first-use second line, each player's own. E picks up and puts down, LMB uses what you hold | Looking at the scale with nothing to weigh shows "Nothing to weigh yet". The second line shows until that player has done the action once |
-| 3. Time passes | Waking facing the closet every morning; `PassOutHour` | Staying up past 2 a.m. ends the day with the passed-out line |
+| 3. Time passes | Waking facing the closet every morning; `PassOutHour`. Both are built with sleeping, in [weeks 20 and 21](guides/build-weeks/weeks-19-22.md#weeks-20-and-21-end-the-day-summary-sleep-and-save) | Staying up past 2 a.m. ends the day with the passed-out line |
 | 4. One plant | Soil and seed as two uses; the sprout's crack and leaves; the leftover seeds on the shelf | The sprout appears about two real minutes after planting, with a sound |
 | 5. Plant health | Soil color follows the pot's water. Soaked and thirsty look different in the soil, while the leaves droop for both | Standing at the closet door, a tester can tell a soaked pot from a dry one without picking it up |
-| 6. Watering by hand | The drip and puddle at full; the `StartWater` decision | Pouring into a full pot drips straight away |
+| 6. Watering by hand | The drip and puddle at full; the pot starts half wet (`StartWater` 0.4), so the first pour is the right one | Pouring into a full pot drips straight away |
 | 7. The lamp | Starts on at 80 cm above the soil, on a chain that travels 25 to 140 cm; the light pool sized from `BestDistanceCm` and `BurnDistanceCm` | The pool covers the plant at the best distance and turns harsh below the burn distance |
 | 8. Harvest and trim | "Harvest (early)" while flowering; the "ready" plant line | |
-| 9. The scale and the bags | The target for the picked bag size shown beside the reading; the beep at exact | Player 2 can read the weight off the scale model (already in the screens spec) |
+| 9. The scale and the bags | The target for the picked bag size shown beside the reading; the beep when the reading has settled | Player 2 can read the weight off the scale model (already in the screens spec) |
 | 10. Name your product | The prompt on the first sealed bag of the player's own harvest only | |
 | 11. The phone | Rattle and lit screen; a buzz again each game hour, up to three times; Accept greyed with "Nothing to sell yet" while there's no product | An unread text buzzes again, and stops after three. With nothing to sell, Accept says why it's greyed |
-| 12. Three regulars at the door | Each regular's knock, the door rattling, a knock again every 15 to 30 game minutes (`KnockAgainMinutes` in `DT_HallPeople`), the chain's clank; the `NoAnswer` text when they give up. `DoorWaitMinutes` in the `VersionOne` rules was raised from 60 to 120 game minutes for this (37.5 to 75 real seconds), so a first-timer busy at the scale can get to the door. The pacing work measured that it changes nothing in the economy | A missed knock ends with that regular's text |
+| 12. Three regulars at the door | Each regular's knock, the door rattling, a knock again every 15 to 30 game minutes (`KnockAgainMinutes` in `DT_HallPeople`), the chain's clank; the `NoAnswer` text when they give up on a door nobody opened. `DoorWaitMinutes` in the `VersionOne` rules was raised from 60 to 120 game minutes for this (37.5 to 75 real seconds), so a first-timer busy at the scale can get to the door. The pacing work measured that it changes nothing in the economy | A missed knock ends with that regular's text. A customer you opened the door to leaves without one |
 | 13. Your price | The price starts at `StartingPricePerGramUSD` | |
 | 14. The cash jar | The jar gets fuller, with the counting sound, the moment the customer pays | |
 | 16. End the day | The plant line beside the money line, from the new summary situations | Each new situation shows its line when its condition is true at bedtime |
-| 17. Sounds | The cues this page needs that aren't in the placeholder set yet: lamp hum, closet creak, soil pour, seed pat, sprout crack, overflow drip, can-spout drip, chain clank, door open and close, yawn | Every nudge and every first-time feedback makes a sound |
+| 17. Sounds | [This page's own sounds](../SourceArt/README.md#sounds-for-the-first-ten-minutes): closet creak, soil pour, seed pat, sprout crack, overflow drip, can-spout drip, chain clank, door open and close, yawn. The nudges are built the same week ([week 22, part 4](guides/build-weeks/weeks-19-22.md#part-4-nudges-for-a-player-who-stalls)) | Every nudge and every first-time feedback makes a sound |
 
 **A first-timer test at both checkpoints.** At Checkpoint A (week 9) and Checkpoint B (week 18), hand the game to one person who hasn't seen it. Tell them only that rent is due, and watch for 15 minutes without helping. Write down where they stall. It's a small rehearsal of the fun check that catches teaching problems months earlier. Use a different person each time, because someone who has played once can't be a first-timer again.
 
@@ -281,11 +281,21 @@ Version one's rows in `Data/Story/DT_Barks.csv`, all checked by `Tools/story.py`
 | `Narrator_Summary_Stretching_01` | `Summary_Stretching` | Long, thin stems, reaching for a lamp that's too far away. |
 | `Narrator_Summary_PlantReady_01` | `Summary_PlantReady` | The plant looks finished. Tomorrow it's inventory. |
 | `Narrator_Summary_PassedOut_01` | `Summary_PassedOut` | You fell asleep on the floor. The mattress was right there. |
+| `Narrator_Summary_RentTomorrowCovered_01` | `Summary_RentTomorrowCovered` | Rent is due tomorrow. The cash jar knows. The cash jar has it covered. |
 | `Lenny_NoAnswer_01` | `NoAnswer` | I knocked. Then I did the knock. Nothing. I'll try another day - Lenny |
 | `Kai_NoAnswer_01` | `NoAnswer` | yo i was at ur door. knocked like a hundred times. text me when ur alive |
 | `Nadia_NoAnswer_01` | `NoAnswer` | I was at your door at {Time}. You weren't. Noted. |
 
-The plant lines come from the plant's state at bedtime: no plant; the plant model's `BecameThirsty` today or the pot below its comfort band; root wetness above `WaterComfortMax`; tip burn that rose today; legginess rising with the lamp farther than its best distance; the `Ripe` stage. The selling model's `VisitorLeft` event names `NoAnswer` as its line when nobody opened the door, and no line when you sent them away or they left in the middle of a haggle.
+The plant lines come from the plant's state at bedtime:
+
+- **Nothing planted:** no plant.
+- **Thirsty:** the pot is drier than its comfort band (`WaterComfortMin`). A plant that got thirsty today and was watered before bed gets no line, because its player already knew.
+- **Soggy:** more water went onto a pot that was still soaked. The roots were wetter than the comfort band (`WaterComfortMax`) in the morning, the plant was watered again that day, and at bedtime the pot and the roots are still wetter than that. One full pour never gets this line, however late it was and however early the next day ends. Somebody who fills the pot every day hears it on the second night, when the leaves are hanging too, and stops hearing it the day they leave the can alone.
+- **Burned:** tip burn that rose today.
+- **Stretching:** legginess rising with the lamp farther than its best distance.
+- **Ready:** the `Ripe` stage.
+
+The selling model's `VisitorLeft` event names `NoAnswer` as its line when nobody opened the door. It names no line when you opened it and they left with nothing: sent away, left standing there, or in the middle of a haggle.
 
 ## Content rules
 
@@ -309,6 +319,5 @@ Three small choices were made on 21 December 2026 so the pages agree. Each is ch
 
 | Question | Who decides |
 | --- | --- |
-| `StartWater` 0.4 for version one | The director (asked separately) |
 | The server-side phone log ([issue 23](https://github.com/SubparSalad/FeloniousActivity/issues/23)) | The multiplayer plan |
 | The lamp starts on in version one. When the electric bill (version 2), Plumber's lamp text (version 3) and strains that need dark hours (version 4, see [hours in the day](mechanics/08-hours-in-the-day.md)) give the switch a reason, should it start off again? Plumber's `Tut_Water` starts on `Grow.Lamp.On`, which never fires if the lamp is already on | Whoever builds version 3's tutorial texts |

@@ -11,6 +11,7 @@ The readable version with the reasoning, a picture of the build order and every 
 - **Done when** says what to press or try in the editor to check a feature.
 - **The two-player test:** next to the Play button, open the options, set the number of players to 2 and the net mode to Play As Listen Server, then check that the second window sees the same thing. Solo is a server with one player, so this catches anything living on the wrong side.
 - Gray boxes and placeholder sounds until the fun check passes. Every tunable number (day length, grow speed, prices, rent, customer limits) lives in a data table.
+- **Play it before you build it:** the [browser prototype](../Tools/prototype/README.md) is version one's whole loop on a phone, on the same simulation and tables, with flat drawings in place of the room. Use it to judge the pacing and the numbers; the feel of the room still has to be built.
 - **Teaching the loop:** version one has no tutorial texts, so the room does the teaching. [The first ten minutes](first-ten-minutes.md) lists what each feature adds for that (a look-at prompt, a nudge, a summary line) and what to add to its **Done when**.
 
 ## Version one: First harvest, first sale
@@ -43,8 +44,8 @@ Week 1 starts when the learning months end: the Unreal project is committed, a c
 
 ### The features
 
-**Week 1, groundwork.** The game rules run on the server even in solo, the shared event list exists, the empty data tables are wired in, and the automated test module runs one test. Push-model replication is switched on with `net.IsPushModelEnabled=1` under `[SystemSettings]` in `Config/DefaultEngine.ini` ([#24](https://github.com/SubparSalad/feloniousactivity/issues/24)), along with the rest of [the groundwork week](multiplayer.md#the-groundwork-week) in the multiplayer plan.
-- Done when: the two-player test spawns both players, the console command `net.IsPushModelEnabled` prints 1, and the editor's automation test window shows that first test passing.
+**Week 1, groundwork.** The game rules run on the server even in solo, the shared event list exists, the version one data tables are imported, and the first tests inside Unreal run. Push-model replication is switched on with `net.IsPushModelEnabled=1` under `[SystemSettings]` in `Config/DefaultEngine.ini` ([#24](https://github.com/SubparSalad/feloniousactivity/issues/24)), along with the rest of [the groundwork week](multiplayer.md#the-groundwork-week) in the multiplayer plan.
+- Done when: the two-player test spawns both players, the console command `net.IsPushModelEnabled` prints 1, and the editor's automation test window shows those tests passing.
 
 **1. The studio and its closet** (#260, #261). A gray-box studio with a front door and chain lock, a window, a mattress, a table, a shelf and a closet with one spot for a pot.
 - Done when: in the two-player test, both players walk the whole room, open and close the door, and nobody falls through the floor.

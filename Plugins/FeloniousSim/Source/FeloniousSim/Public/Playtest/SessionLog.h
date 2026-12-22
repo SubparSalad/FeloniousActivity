@@ -42,6 +42,11 @@ namespace SessionSim
 	// so an old tool says "newer log" instead of misreading one.
 	inline constexpr int FormatVersion = 1;
 
+	// The longest a sitting can be, far past any real one. A line whose clock says more is
+	// damaged: the replay would play every day up to it. Not balance numbers.
+	inline constexpr std::int64_t MostRealMs = 30LL * 24 * 60 * 60 * 1000;  // a month of real time
+	inline constexpr std::int64_t MostGameMinutes = 365LL * 24 * 60;        // a year in the game, before or after the first line
+
 	// What happened. These names are written into logs: never change or reuse one.
 	namespace Kind
 	{
@@ -64,6 +69,7 @@ namespace SessionSim
 		inline constexpr const char* OrderAnswered = "Order.Answered";
 		inline constexpr const char* BagOffered = "Sale.Bag.Offered";
 		inline constexpr const char* HaggleAnswered = "Sale.Haggle.Answered";
+		inline constexpr const char* DoorAnswered = "Visitor.Answered";
 		inline constexpr const char* SentAway = "Visitor.SentAway";
 		inline constexpr const char* SleepStarted = "Time.Sleep.Started";
 		inline constexpr const char* Woke = "Time.Sleep.Ended";
@@ -156,6 +162,8 @@ namespace SessionSim
 	FLine OrderAnswered(int OrderId, bool bAccept);
 	FLine BagOffered(int OrderId, int BagNumber);
 	FLine HaggleAnswered(int OrderId, bool bHold);
+	// The door opened to a knock, for the first time for this order.
+	FLine DoorAnswered(int OrderId);
 	FLine SentAway(int OrderId);
 	FLine SleepStarted();
 	FLine Woke();

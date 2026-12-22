@@ -11,13 +11,13 @@ The save keeps a run going between play sessions: the plant, the harvested buds,
 - **Labelled values.** Inside a section, every value has a field number, like a labelled box. Adding a new value later never breaks an old save: old saves just don't have that box, and the value starts at its default.
 - **Checksums.** Every change and every snapshot carries a checksum. If the power goes out halfway through writing, the half-written change is noticed and dropped, and everything before it is kept.
 - **All or nothing.** When one action changes two things, such as a harvest (the pot empties, the tray fills) or a sale (cash in, bag out), both changes go into the journal as one. After a crash either both are in the save or neither is, so a crash can never duplicate buds or cash.
-- **Never overwrite what can't be read.** A save made by a newer version of the game, or one that is damaged with no good backup, is refused and left exactly as it is, with a message on screen.
+- **Never overwrite what can't be read.** A save made by a newer version of the game, or one that is damaged with no good backup, is refused and left exactly as it is, with a message on screen. The same goes for a save file that is there but can't be opened just now, because a virus scan or a cloud-sync program has it, or the disk gave an error: it is never taken for "no save yet". Close the game and start it again.
 - **Only the server, and only one copy, writes.** On a client (a guest in co-op, or the second window of the editor's two-player test) the save is never opened: **Save Now**, **Delete Save** and the rest return false or nothing there. If two copies of the game that are both servers open the same save (two **Play Standalone** windows, say), the one that opened it last keeps saving and the other stops, with a message on screen, so neither can write over the other.
 - **Save state, not numbers.** Growth rates, prices and heat amounts are never saved. They come from the data tables when the game loads, so a balance change reaches old saves too.
 
 ## The files
 
-The save lives in `Saved/SaveGames/Felonious/` inside the project while playing in the editor (a packaged game uses `~/.config/Epic/FeloniousActivity/Saved/SaveGames/Felonious/`). Version one has one save:
+The save lives in `Saved/SaveGames/Felonious/` inside the project while playing in the editor (a build for players uses `~/.config/Epic/FeloniousActivity/Saved/SaveGames/Felonious/`, and a test build for yourself keeps it [inside its own folder](../../docs/builds-and-releases.md#two-kinds-of-build)). Version one has one save:
 
 | File | What it holds |
 | --- | --- |
@@ -27,7 +27,7 @@ The save lives in `Saved/SaveGames/Felonious/` inside the project while playing 
 | `Run.fasave.next` | Only while a new snapshot is being written |
 | `Run.faowner` | A number that says which copy of the game opened the save last. Not part of the save itself: **Delete Save** leaves it, and the next save takes it over |
 
-To start a fresh run while testing, close the game and delete the `Felonious` folder. The game itself calls **Delete Save** (for example on the eviction screen).
+To keep a copy of a run, or go back to one, follow [Backups and recovery](../../docs/guides/backups-and-recovery.md#your-games-save): always the whole folder, with the game closed. To start a fresh run while testing, close the game and delete the `Felonious` folder. The game itself calls **Delete Save** (for example on the eviction screen). If another program has one of the files open, **Delete Save** returns false and stops there, so the old run still loads at the next start and can be deleted again.
 
 ## What is saved
 
@@ -46,8 +46,9 @@ To start a fresh run while testing, close the game and delete the `Felonious` fo
 | Bills | 32 | none | Each bill by name (when it is next due, how late it is), and whether the run ended in eviction | `UEconomyComponent` |
 | Regulars | 33 | none | What the regulars remember (version 3): each regular by `DT_Customers` row name, with their trust, their memories (by `DT_TrustEvents` row name, with when, how vivid and when last mentioned), what they last paid and got, what they owe, and whether a friend has sent them; and the regulars' own random stream. A memory the game no longer knows is dropped on load, not refused | `UEconomyComponent`, demo version 3 only: saved in the same action as 30 to 32, and not written before version 3 |
 | Heat | 40 (41 to 49 kept for heat) | the home's save id (`Home` in the demo) | The whole heat model: every mark with its event, heat and time, heat's random stream, the warnings already given and the highest level (by `DT_HeatLevels` row name), today's log, the case file, and when the announced inspection comes | The heat component, demo version 2 |
+| Player | 50 | the player's save id (`Player1` in a solo run) | The player's skills (demo version 4): each skill by `DT_Skills` row name with its practice, the lessons taken and the last day it was practiced, and today's repeat counts by `DT_SkillXp` row name. May be left out while skills are switched off | The skills code, demo version 4 |
 
-The code for each section is in `Source/FeloniousSim/Public/Saving/SaveSections.h`, except heat (`HeatSaveSections.h`), the product, supplies, bags and scale (`ProductSaveSections.h`), the money side (`EconomySaveSections.h`) and the regulars (`RegularsSave.h`), which have files of their own. Reserved sections are kept untouched by this code until their own read and write code is added.
+The code for each section is in `Source/FeloniousSim/Public/Saving/SaveSections.h`, except heat (`HeatSaveSections.h`), the product, supplies, bags and scale (`ProductSaveSections.h`), the money side (`EconomySaveSections.h`), the regulars (`RegularsSave.h`) and the player's skills (`PlayerSaveSections.h`), which have files of their own. Reserved sections are kept untouched by this code until their own read and write code is added.
 
 ## Time in the save
 
@@ -76,16 +77,16 @@ Counting from midnight, not from the wake-up hour, keeps old saves correct if `W
 Ask Claude, for example: *"save the phone's texts."* The steps it follows:
 
 1. Pick the section number from the table above (or the next free one, and add it to the table).
-2. In `SaveSections.h` and `.cpp` (or files of its own for a big system, like `HeatSaveSections.h`), add a struct for what is saved, a version constant, a write function and a read function, with one field number per value. The read function checks that every number makes sense (no "not a number" values, no positions outside an array) and refuses the section otherwise.
+2. In `SaveSections.h` and `.cpp` (or files of its own for a big system, like `HeatSaveSections.h`), add a struct for what is saved, a version constant, a write function and a read function, with one field number per value. The read function checks that every number makes sense (no "not a number" values, no positions outside an array) and refuses the section otherwise. It also uses the limits in `Private/Saving/SaveLimits.h`, so no time, amount or count is so big that the next hour or sale overflows it, and refuses a section without the values every save has, so bytes that belong to something else never load as a fresh start.
 3. Add the version to `CurrentVersionOf` so a newer save is refused.
-4. Add a test that saves every field with a different value and reads it back, in `Tests/SaveTests.cpp` or a test file of its own. `Tests/SaveTestStorage.h` has files in memory that can lose power mid-write, a bit-for-bit compare and the fixture reader.
+4. Add a test that saves every field with a different value and reads it back, in `Tests/SaveTests.cpp` or a test file of its own. `Tests/SaveTestStorage.h` has files in memory that can lose power mid-write, a bit-for-bit compare and the fixture reader. Then add the section to the [save stress test](../../Tools/stress-saves/README.md) and run it, so damaged copies of it are tried too.
 5. In the Unreal component, write the section whenever the state changes and read it in `BeginPlay`, like the pot does.
 
 If a plant or batch field is added to the plant model, the build stops with a message that says exactly where to add it to the save. That keeps every field saved.
 
 ## Saves must never break
 
-`Tests/Fixtures/SaveVersion1/` holds a save made by the first version of this code, `Tests/Fixtures/HeatVersion1/` one made by the first version of the heat section, and `Tests/Fixtures/ProductVersion1/` one with the product, supplies, bags and scale, written as text (hex). A test loads it on every push and checks its exact values. **Never edit or regenerate these files.** When a section's version goes up, add a new fixture folder beside them, and keep every old one loading.
+`Tests/Fixtures/SaveVersion1/` holds a save made by the first version of this code, `Tests/Fixtures/HeatVersion1/` one made by the first version of the heat section, `Tests/Fixtures/ProductVersion1/` one with the product, supplies, bags and scale, and `Tests/Fixtures/PlayerVersion1/` one with a player's skills, written as text (hex). A test loads it on every push and checks its exact values. **Never edit or regenerate these files.** When a section's version goes up, add a new fixture folder beside them, and keep every old one loading.
 
 ## Heat in the save (demo version 2)
 
@@ -115,6 +116,23 @@ How the bagging code will use it (written ahead for build weeks 10 to 12; nothin
 5. When the player names the product (feature 10), write the **Product** section. Order texts read the name from there after a reload.
 6. On load, read each bag's smell cut again from its packaging row in `DT_Equipment`, so a balance change to the packaging reaches bags already sealed.
 
+## Skills in the save (demo version 4)
+
+Each player's skills are saved whole, under that player's save id, so a reload gives back the same levels and the same practice for the next chore. Today's repeat counts are in the save too: quitting and loading again can't make the fortieth watering of the day count like the first.
+
+What happens when the data tables change after a save was made:
+
+- **A balance change to `DT_SkillRules`** (a steeper curve, a higher self-taught cap) reaches old saves: the save holds practice, not levels, and levels come from today's curve.
+- **New or reordered rows in `DT_SkillXp`** keep today's counts right, because each count is saved by its row name. A row that is removed loses only today's count: that chore counts from full again until the day ends.
+- **A skill the game no longer has** is left out when loading, and everything else loads.
+
+How the skills code will use it (written ahead for demo version 4; nothing calls it yet):
+
+1. On the server only, when a player joins: `FindSection(SaveSim::Section::Player, <their save id>)`. In a solo run the id is `Player1`. If there is a section, `SaveSim::ReadPlayer` it with the skill tables; if not, or it is refused, start the player with untouched skills (`SkillSim::FSkills()`).
+2. Practice comes from work that is saved anyway, so write the player's section with `SaveSim::WritePlayer` in the same `FSaveActionScope` as the work: a sale saves the cash, the bag and the Charm it gave as one action.
+3. While skills are switched off (every demo version before 4) nothing changes them, so the section can be left out. A save that already holds one keeps it exactly as it is.
+4. In co-op each player has their own section inside the host's run, keyed by their own save id. Skills never leave that run.
+
 ## Switch it on in Unreal (build week 20)
 
 These steps are written ahead of time and haven't been tried in the editor yet. Claude will help with any build errors.
@@ -135,8 +153,9 @@ These steps are written ahead of time and haven't been tried in the editor yet. 
 6. **Two players:** set **Number of Players** to 2 and **Net Mode** to **Play As Listen Server**. Only the server window writes the save. Stop, play again with two players, and both windows show the restored plant.
 7. **A client can't touch the save:** in a widget shown in both windows, print **Can Save** and **Get Problem** on Begin Play. The server window prints true; the client window prints false and an empty line. Water the plant a few times as the server, stop, and play again: every pour is still there, whichever window closed last.
 8. **Two copies at once:** set **Net Mode** to **Play Standalone** with 2 players. Both windows are servers, so the one that opened the save last keeps it, and the first one shows *Another copy of the game opened this save* when it next tries to save.
-9. **A fresh run:** stop, delete `Saved/SaveGames/Felonious`, and play: the pot starts from a seed and the jar from $60.
+9. **The automatic tests:** `bash Tools/test-unreal.sh FeloniousActivity.Save` saves and loads a pot and a tray the same way, in `Saved/SaveGames/FeloniousTests`. While Unreal runs tests, the save system never touches the folder of the run you're playing. In the editor, a level whose name starts with `L_Test_` has no save at all, however it's started. See [Tests inside Unreal](../../docs/guides/tests-in-unreal.md).
+10. **A fresh run:** stop, delete `Saved/SaveGames/Felonious`, and play: the pot starts from a seed and the jar from $60.
 
 ## What hasn't been tested in Unreal yet
 
-Everything Unreal-specific: building the subsystem, the file access through Unreal's file system, the tick boxes on the three components, and loading in a two-player game. The save code underneath is fully tested, including a crash at every byte of a play session, damaged bytes anywhere in the journal, a plant saved and reloaded every 5 hours that grows bit for bit like one that never was, heat saved and reloaded every hour for 24 days that brings the very same patrols, knocks and inspections, and bagging saved after every tap that makes the very same bags. The money side has its own tests too (`Tests/EconomySaveTests.cpp`), including a week of selling saved and reloaded every 5 hours that plays exactly like one that never was. On top of those, the week playthrough (`Tests/WeekPlaythroughTests.cpp`) saves every section above as a player plays a whole week, reloads it each night and checks the week ends exactly the same.
+Everything Unreal-specific: building the subsystem, the file access through Unreal's file system, the tick boxes on the three components, and loading in a two-player game. The save code underneath is fully tested, including a crash at every byte of a play session, damaged bytes anywhere in the journal, a plant saved and reloaded every 5 hours that grows bit for bit like one that never was, heat saved and reloaded every hour for 24 days that brings the very same patrols, knocks and inspections, bagging saved after every tap that makes the very same bags, and a hundred days of practice saved and reloaded every hour that grows every skill bit for bit like practice that never was. The money side has its own tests too (`Tests/EconomySaveTests.cpp`), including a week of selling saved and reloaded every 5 hours that plays exactly like one that never was. On top of those, the week playthrough (`Tests/WeekPlaythroughTests.cpp`) saves every section above as a player plays a whole week, reloads it each night and checks the week ends exactly the same, skills included when they are switched on.

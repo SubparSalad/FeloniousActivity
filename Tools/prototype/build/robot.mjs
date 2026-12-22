@@ -1,0 +1,355 @@
+// Plays the browser prototype without a screen, and compares its builds.
+//
+//   node robot.mjs play <built folder> <out folder>       plays every week in WEEKS on the
+//       WebAssembly build. For each it writes the lines it sent (.lines), the answers (.wasm),
+//       and for each sitting the session log and the save sections it ended with (.log, .state).
+//       A week that plays by other numbers has them beside all of these (.numbers).
+//   node robot.mjs answer <built folder> <out folder>     sends the same lines to the plain
+//       JavaScript build, and writes its answers (.js).
+//   node robot.mjs report <built folder> <out folder>     has the playtest report's build play the
+//       simulated players' weeks (.log), and report on those and on the robot's (.log.report).
+//       It also takes each apart into the steps the page walks through (.log.steps).
+//
+// Tools/test-prototype.sh runs it. The robot sees what a player sees, except where its style
+// says otherwise, and rolls its own dice, so the same week always sends the same lines.
+
+import { existsSync, readFileSync, readdirSync, realpathSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+// How each kind of player behaves. Shares are from 0 to 1.
+const STYLES = {
+  // Looks after everything, and is quick to the door.
+  Careful: { waterBelow: 0.35, waterTo: 0.7, lampOff: 0, harvestEarly: false, price: 1000, yes: 1, middle: 1, offBy: 0, answers: 1, step: 625, bedtime: 22 },
+  // Forgets things, haggles sometimes, and leaves the odd knock.
+  Casual: { waterBelow: 0.28, waterTo: 0.85, lampOff: 12, harvestEarly: false, price: 1200, yes: 0.9, middle: 0.6, offBy: 0.1, answers: 0.9, step: 1000, bedtime: 23 },
+  // Overwaters, cuts early, sells light bags dear and holds the price.
+  Greedy: { waterBelow: 0.45, waterTo: 0.9, lampOff: -10, harvestEarly: true, price: 1150, yes: 1, middle: 0.2, offBy: -0.2, answers: 1, step: 1000, bedtime: 25 },
+  // Does nothing at all, and never goes to bed.
+  Idle: { idle: true, step: 1000, bedtime: 99 },
+  // Presses everything at any time, with numbers that make no sense.
+  Clumsy: { clumsy: true, waterBelow: 0.4, waterTo: 0.8, lampOff: 5, harvestEarly: false, price: 1000, yes: 0.8, middle: 0.5, offBy: 0.2, answers: 0.7, step: 437, bedtime: 23 },
+};
+// Each week: who plays, the game's seed, how many days, and the mornings that start from the
+// save instead of going on, as a page that was closed and opened again.
+const WEEKS = [
+  { style: 'Careful', seed: 1, days: 14, reopen: [3, 9] },
+  { style: 'Casual', seed: 2, days: 10, reopen: [] },
+  { style: 'Greedy', seed: 3, days: 10, reopen: [2] },
+  { style: 'Idle', seed: 4, days: 8, reopen: [] },
+  { style: 'Clumsy', seed: 5, days: 9, reopen: [4] },
+  // Every slider of the page at its one end, then at its other.
+  { style: 'Careful', seed: 6, days: 9, reopen: [3], slidersAt: 0 },
+  { style: 'Casual', seed: 7, days: 9, reopen: [4], slidersAt: -1 },
+];
+const NONSENSE = ['', ' ', 'tick -5', 'tick 99999999999999999999', 'tick x', 'pour -1', 'pour 250.5', 'lamp nan', 'lamp 1e9', 'price -100',
+  'price 99999999', 'trim 9 8', 'trim 1 1', 'accept 0', 'decline 999', 'offer -1', 'offer', 'tray', 'tray Tray99', 'size Ton', 'add fistful', 'take all',
+  'name', 'name    ', 'name <b>"Héllo" \\ {Amount}</b>', `name ${'x'.repeat(500)}`, 'read Nobody', 'resume', 'resume zzzz', 'door', 'door ajar', 'wake', 'NEW 1 P1', 'seed seed'];
+const ACTIONS = ['closet', 'look', 'soil', 'seed', 'pour 250', 'pour end', 'lamp 25', 'lamp 140', 'lamp end', 'cut', 'trim 3 8', 'trim cancel', 'clear', 'stash', 'phone',
+  'read Lenny', 'read Kai', 'price 1100', 'tray Tray1', 'tray Tray2', 'size Eighth', 'size Gram', 'add handful', 'add pinch', 'add crumb', 'take crumb', 'take handful',
+  'seal', 'suggest', 'door open', 'door close', 'offer 1', 'offer 2', 'hold', 'middle', 'count', 'accept 1', 'accept 2', 'decline 3'];
+const LONGEST_WEEK = 60000; // lines; a week that needs more is stuck
+
+function dice(seed) {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(state ^ (state >>> 15), state | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const load = async (folder, file) => import(pathToFileURL(join(resolve(folder), file)));
+
+// Changes numbers in a build's own copy of the tables, the way core.js does.
+async function changeTables(folder, { FS }, changes) {
+  const { createNumbers } = await load(folder, 'numbers.js');
+  const numbers = createNumbers((path) => FS.readFile(`/${path}`, { encoding: 'utf8' }));
+  for (const [path, text] of numbers.tables(changes)) FS.writeFile(`/${path}`, text);
+}
+
+// A fresh copy of the game, as a page that was just opened. changes is null, or a run's own numbers.
+export async function open(folder, file, changes = null) {
+  const { default: create } = await load(folder, file);
+  const module = await create();
+  const call = (line) => module.ccall('proto_call', 'string', ['string'], [line]);
+  if (changes) {
+    call('rules'); // it has read the game's own numbers by the time a run changes some
+    await changeTables(folder, module, changes);
+    call('tables');
+  }
+  return call;
+}
+
+export class Robot {
+  constructor(call, week) {
+    this.call = call;
+    this.week = week;
+    this.style = STYLES[week.style];
+    this.roll = dice(week.seed * 7919);
+    this.lines = [];
+    this.answers = [];
+    this.sittings = [];
+    this.view = {};
+    this.count = { sales: 0, harvests: 0, refused: 0 };
+    this.ignored = new Set(); // knocks this player decided not to answer
+  }
+
+  ask(line) {
+    if (this.lines.length >= LONGEST_WEEK) throw new Error(`stuck on day ${this.view.clock?.day}: the last line was ${this.lines.at(-1)}`);
+    const answer = this.call(line);
+    this.lines.push(line);
+    this.answers.push(answer);
+    return JSON.parse(answer);
+  }
+
+  send(line) {
+    const reply = this.ask(line);
+    if (!reply.view) return reply;
+    Object.assign(this.view, reply.view);
+    this.cues = reply.cues;
+    if (!reply.ok) this.count.refused += 1;
+    for (const cue of reply.cues) if (cue.cue === 'CallerLeft' && cue.how === 'Sold') this.count.sales += 1;
+    return reply;
+  }
+
+  // The session log so far, and what the game holds at the same moment.
+  endSitting() {
+    this.sittings.push({ state: this.ask('state').state, log: this.ask('log').log });
+  }
+
+  play() {
+    this.ask('rules');
+    if (this.style.clumsy) this.mash(); // before the game has started
+    this.send(`new ${this.week.seed} ${this.week.style}`);
+    this.ask('view');
+    while (this.view.phase !== 'evicted' && this.view.clock.day <= this.week.days) {
+      this.day();
+    }
+    this.ask('truth');
+    if (this.view.phase === 'evicted') this.endSitting();
+  }
+
+  day() {
+    const day = this.view.clock.day;
+    this.looked = -Infinity;
+    if (!this.style.idle) this.morning();
+    while (this.view.phase === 'awake') {
+      this.send(`tick ${this.style.step}`);
+      if (this.view.phase !== 'awake') break;
+      if (this.style.clumsy) this.fumble();
+      if (this.style.idle || this.view.phase !== 'awake') continue;
+      this.minute();
+      const { minute } = this.view.clock;
+      if (this.view.phase === 'awake' && minute >= (day - 1) * 1440 + this.style.bedtime * 60) this.send('sleep');
+    }
+    if (this.view.phase !== 'summary') return;
+    if (this.style.clumsy) this.mash(); // while asleep
+    this.send('wake');
+    // The log can be compared with the game right after a wake, where its last line is the game's last minute.
+    const next = this.view.clock.day;
+    if (this.week.reopen.includes(next)) {
+      this.endSitting();
+      this.send(`resume ${this.ask('save').save}`);
+    } else if (next > this.week.days) {
+      this.endSitting();
+    }
+  }
+
+  morning() {
+    if (!this.view.closet.opened) this.send('closet');
+    if (this.view.phone.priceCents !== this.style.price) this.send(`price ${this.style.price}`);
+    if (this.view.can.stash === '') this.send('stash');
+    this.garden();
+  }
+
+  minute() {
+    const { minute } = this.view.clock;
+    this.door();
+    this.phone();
+    if (minute - this.looked >= 45) {
+      this.looked = minute;
+      this.garden();
+      this.table();
+    }
+  }
+
+  garden() {
+    const { style } = this;
+    if (this.view.can.clear === '') this.send('clear');
+    if (this.view.can.soil === '') this.send('soil');
+    if (this.view.can.seed === '') this.send('seed');
+    if (!this.view.pot.planted) return;
+    this.send('look');
+    if (this.view.can.cut === '' && (this.view.pot.harvest !== 'early' || (style.harvestEarly && this.view.pot.budFill > 0.5))) {
+      this.send('cut');
+      for (let ms = 0; ms < 3000; ms += 500) this.send('tick 500');
+      if (this.view.trim.open) this.send(`trim ${Math.floor(this.roll() * 9)} 8`);
+      this.count.harvests += 1;
+      return this.garden();
+    }
+    const { bestGapCm } = this.rules().lamp;
+    const wanted = Math.round(this.view.lamp.heightCm - this.view.lamp.gapCm + bestGapCm + style.lampOff);
+    if (Math.abs(wanted - this.view.lamp.heightCm) >= 4) {
+      this.send(`lamp ${wanted}`);
+      this.send('lamp end');
+    }
+    if (this.view.pot.soilWater < style.waterBelow) {
+      for (let slices = 0; this.view.pot.soilWater < style.waterTo && slices < 40; slices += 1) {
+        this.send('pour 100');
+        this.send('tick 100');
+      }
+      this.send('pour end');
+    }
+  }
+
+  rules() {
+    this.known ??= JSON.parse(this.answers[0]);
+    return this.known;
+  }
+
+  phone() {
+    if (this.view.phone.unread === 0) return;
+    this.send('phone');
+    for (const thread of this.view.phone.threads) if (thread.unread > 0) this.send(`read ${thread.contact}`);
+    for (const order of this.view.orders.filter((entry) => entry.status === 'Texted')) {
+      this.send(`${this.roll() < this.style.yes ? 'accept' : 'decline'} ${order.id}`);
+    }
+  }
+
+  // Makes a bag for every accepted order that has none yet.
+  table() {
+    const spare = this.view.bags.map((bag) => bag.size);
+    for (const order of this.view.orders.filter((entry) => entry.status === 'Accepted')) {
+      const at = spare.indexOf(order.package);
+      if (at >= 0) spare.splice(at, 1);
+      else if (!this.bag(order.package)) return;
+    }
+  }
+
+  bag(size) {
+    if (this.view.scale.size !== size) this.send(`size ${size}`);
+    const tray = this.view.trays.filter((entry) => entry.where === 'table').sort((a, b) => b.grams - a.grams)[0];
+    if (!tray || tray.grams < this.view.scale.targetGrams) return false;
+    if (this.view.scale.tray !== tray.key) this.send(`tray ${tray.key}`);
+    for (let grabs = 0; grabs < 60; grabs += 1) {
+      const short = this.view.scale.targetGrams + this.style.offBy - this.view.scale.reading;
+      if (Math.abs(short) < 0.05) break;
+      this.send(short > 1 ? 'add handful' : short > 0.25 ? 'add pinch' : short > 0 ? 'add crumb' : short < -0.4 ? 'take pinch' : 'take crumb');
+    }
+    this.send('seal');
+    if (this.view.naming.open) {
+      this.send('suggest');
+      const offered = this.cues.find((cue) => cue.cue === 'NameSuggested');
+      this.send(`name ${offered ? offered.text : 'House Blend'}`);
+    }
+    return true;
+  }
+
+  door() {
+    const { door } = this.view;
+    if (door.knocking && !door.open) {
+      const knock = `${this.view.clock.day} ${door.knock}`;
+      if (this.ignored.has(knock)) return;
+      if (this.roll() >= this.style.answers) {
+        this.ignored.add(knock);
+        return;
+      }
+      this.send('door open');
+    }
+    for (let turns = 0; turns < 10 && this.view.door.open; turns += 1) {
+      const { caller } = this.view.door;
+      if (!caller) {
+        this.send('door close');
+      } else if (caller.status === 'Haggling') {
+        this.send(this.roll() < this.style.middle ? 'middle' : 'hold');
+      } else {
+        const bag = this.view.bags.find((entry) => entry.size === caller.package);
+        if (!bag && !this.bag(caller.package)) this.send('door close');
+        else if (!this.send(`offer ${(bag ?? this.view.bags.at(-1))?.number ?? 0}`).ok) this.send('door close');
+      }
+    }
+  }
+
+  mash() {
+    for (const line of [...NONSENSE.filter((entry) => entry !== 'wake' && !/^NEW/.test(entry)), ...ACTIONS]) this.send(line);
+  }
+
+  fumble() {
+    if (this.roll() < 0.1) this.send(NONSENSE[Math.floor(this.roll() * NONSENSE.length)]);
+    if (this.roll() < 0.08) this.send(ACTIONS[Math.floor(this.roll() * ACTIONS.length)]);
+    if (this.view.phase !== 'awake') return;
+    if (this.view.trim.open && this.roll() < 0.2) this.send('trim cancel');
+    if (this.view.naming.open && this.roll() < 0.2) {
+      for (const line of NONSENSE) this.send(line);
+      if (this.view.naming.open) this.send('name Fat Thumbs');
+    }
+  }
+}
+
+// The numbers a week or a sitting was played by, from the file beside it.
+const words = (changes) => Object.entries(changes).map(([name, value]) => `${name}=${value}`).join(' ');
+function numbersOf(name) {
+  if (!existsSync(`${name}.numbers`)) return null;
+  const pairs = readFileSync(`${name}.numbers`, 'utf8').trim().split(' ').map((pair) => pair.split('='));
+  return Object.fromEntries(pairs.map(([slider, value]) => [slider, Number(value)]));
+}
+
+const [mode, built, out] = process.argv.slice(2);
+const started = existsSync(process.argv[1] ?? '') ? realpathSync(process.argv[1]) : ''; // the folder may be a link
+if (started !== realpathSync(fileURLToPath(import.meta.url))) {
+  // Another script wants the robot for a scene of its own.
+} else if (mode === 'play') {
+  const summary = [];
+  const { createNumbers } = await load(built, 'numbers.js');
+  const { sliders } = createNumbers((path) => readFileSync(new URL(`../../../${path}`, import.meta.url), 'utf8'));
+  for (const week of WEEKS) {
+    const changes = 'slidersAt' in week ? Object.fromEntries(sliders.map(({ name, stops }) => [name, stops.at(week.slidersAt)])) : null;
+    const robot = new Robot(await open(built, 'sim.mjs', changes), week);
+    robot.play();
+    const name = join(out, `${week.style}-${week.seed}`);
+    writeFileSync(`${name}.lines`, `${robot.lines.join('\n')}\n`);
+    writeFileSync(`${name}.wasm`, `${robot.answers.join('\n')}\n`);
+    if (changes) writeFileSync(`${name}.numbers`, `${words(changes)}\n`);
+    robot.sittings.forEach(({ state, log }, index) => {
+      writeFileSync(`${name}-sitting${index + 1}.log`, log);
+      writeFileSync(`${name}-sitting${index + 1}.state`, Object.entries(state).map(([part, hex]) => `${part} ${hex}\n`).join(''));
+      if (changes) writeFileSync(`${name}-sitting${index + 1}.numbers`, `${words(changes)}\n`);
+    });
+    const { count, view } = robot;
+    summary.push(`  ${week.style}: ${robot.lines.length} lines, to day ${view.clock.day}${view.phase === 'evicted' ? ' (evicted)' : ''}, `
+      + `${count.harvests} harvests, ${count.sales} sales, $${(view.jar.cents / 100).toFixed(2)} left, ${count.refused} lines refused${changes ? `, with ${words(changes)}` : ''}`);
+  }
+  console.log(summary.join('\n'));
+} else if (mode === 'answer') {
+  for (const file of readdirSync(out).filter((name) => name.endsWith('.lines'))) {
+    const call = await open(built, 'sim-js.mjs', numbersOf(join(out, file.replace(/\.lines$/, ''))));
+    const answers = readFileSync(join(out, file), 'utf8').split('\n').slice(0, -1).map(call);
+    writeFileSync(join(out, file.replace(/\.lines$/, '.js')), `${answers.join('\n')}\n`);
+  }
+} else if (mode === 'report') {
+  // Each run gets a fresh copy, as core.js gives it.
+  const replay = async (args, files, changes = null) => {
+    const lines = [];
+    const print = (text) => lines.push(text);
+    const { default: create } = await load(built, 'report.mjs');
+    const module = await create({ noInitialRun: true, print, printErr: print });
+    if (changes) await changeTables(built, module, changes);
+    for (const [name, text] of files) module.FS.writeFile(name, text);
+    module.callMain(args);
+    return { text: `${lines.join('\n')}\n`, read: (name) => module.FS.readFile(name, { encoding: 'utf8' }) };
+  };
+  for (const player of ['careful', 'casual', 'careless', 'impatient', 'pushy']) {
+    writeFileSync(join(out, `${player}.log`), (await replay(['--example', player, 'week.log'], [])).read('week.log'));
+  }
+  for (const file of readdirSync(out).filter((name) => name.endsWith('.log'))) {
+    const files = [[file, readFileSync(join(out, file), 'utf8')]];
+    const changes = numbersOf(join(out, file.replace(/\.log$/, '')));
+    writeFileSync(join(out, `${file}.report`), (await replay([file], files, changes)).text);
+    writeFileSync(join(out, `${file}.steps`), (await replay(['--steps', file], files, changes)).text);
+  }
+} else {
+  console.error('Usage: node robot.mjs play|answer|report <built folder> <out folder>');
+  process.exit(2);
+}

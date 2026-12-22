@@ -723,6 +723,37 @@ SIM_TEST("at the door: open soon after the knock and they remember you were on t
 		"being sent away isn't giving up: no GaveUp text");
 }
 
+SIM_TEST("at the door: opening it is what counts as answering, however long the bag takes, and left standing there is being sent away")
+{
+	const int Kai = Who("Kai");
+	const auto Knocked = [Kai](FEvents& Events, int& OutId)
+	{
+		FEconomy Economy = Fresh(5);
+		Economy.Orders.clear();
+		AdvanceTo(Economy, V3(), At(1, 18), Events);
+		OutId = KnockNow(Economy, Kai, Events);
+		EXPECT_TRUE(AnswerDoor(Economy, V3(), OutId, Events), "the door opens at the knock");
+		return Economy;
+	};
+	int Id = 0;
+
+	FEvents Slow;
+	FEconomy Economy = Knocked(Slow, Id);
+	EXPECT_TRUE(RemembersAt(Slow, Kai, ETrustEvent::OnTime, 0, At(2, 0)), "opened at the knock: on time, before any bag");
+	AdvanceTo(Economy, V3(), At(1, 18) + Rules().WaitingTextMinutes + 5, Slow);
+	EXPECT_TRUE(Of(Slow, EEventType::WaitingAtDoor).empty(), "nobody texts that they're outside a door you've opened");
+	EXPECT_TRUE(Serve(Economy, Id, Bag(Usual(Kai)), Slow) == EOfferResult::Sold, "the bag took a while to weigh, and Kai buys");
+	EXPECT_TRUE(!RemembersAt(Slow, Kai, ETrustEvent::Late, 0, At(2, 0)), "and it still isn't late");
+
+	FEvents Standing;
+	Economy = Knocked(Standing, Id);
+	AdvanceTo(Economy, V3(), At(1, 18) + V3().Rules.DoorWaitMinutes + 1, Standing);
+	const std::vector<FEvent> Left = Of(Standing, EEventType::VisitorLeft, Kai);
+	EXPECT_TRUE(Left.size() == 1 && Left[0].Line == ELine::None, "left standing at an open door, Kai goes without a GaveUp text");
+	EXPECT_TRUE(!RemembersAt(Standing, Kai, ETrustEvent::MissedMeeting, 0, At(2, 0)), "it wasn't a missed meeting");
+	EXPECT_TRUE(RemembersAt(Standing, Kai, ETrustEvent::SentAway, 0, At(2, 0)), "he remembers leaving with nothing, as when you send him away");
+}
+
 SIM_TEST("order texts: answer inside the reply window and nothing is held against you; answer late and it's a slow reply; never answer and they remember that")
 {
 	const int Nadia = Who("Nadia");
@@ -1289,7 +1320,7 @@ SIM_TEST("four weeks of version 3, 100 chaotic runs and 20 steady ones: trust st
 	std::printf("    chaotic: 100 runs in %.3f s (%d evicted before the end): %d memories formed, %d waiting texts, %d repayments, %d friends sent\n",
 		Seconds, Evicted, Counts[static_cast<int>(EEventType::Remembered)], Counts[static_cast<int>(EEventType::WaitingAtDoor)],
 		Counts[static_cast<int>(EEventType::CreditRepaid)], Counts[static_cast<int>(EEventType::Referred)]);
-	EXPECT_LT(Seconds, 2.0, "seconds for 100 chaotic runs");
+	EXPECT_SECONDS(Seconds, 2.0, "seconds for 100 chaotic runs");
 	for (EEventType Type : { EEventType::Remembered, EEventType::WaitingAtDoor, EEventType::Referred })
 	{
 		EXPECT_TRUE(Counts[static_cast<int>(Type)] > 0, "the chaotic player sees each kind of memory event");
