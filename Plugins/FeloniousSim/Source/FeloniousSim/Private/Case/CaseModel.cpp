@@ -1364,14 +1364,19 @@ namespace CaseSim
 			float Weight = 0.f;
 			if (Item != nullptr)
 			{
+				// A kind that doesn't exist, as a damaged save could hold, has no weight and no place in the lists.
 				const int Kind = KindIndex(Item->Kind);
+				const bool bKnown = Kind >= 0 && Kind < EvidenceCount;
 				const float Place01 = AffidavitWeight(Case, Row, Type, Place, *Item);
 				const float Counted = ItemValue(Case, Data, *Item, LiveView(Case), false);
 				const float AsIfIn = ItemValue(Case, Data, *Item, LiveView(Case), true);
 				Weight = Counted * Place01;
-				Fresh[Kind] += Weight;
-				Full[Kind] += Place01 > 0.f ? Counted : 0.f;
-				WithTainted[Kind] += AsIfIn * Place01;
+				if (bKnown)
+				{
+					Fresh[Kind] += Weight;
+					Full[Kind] += Place01 > 0.f ? Counted : 0.f;
+					WithTainted[Kind] += AsIfIn * Place01;
+				}
 			}
 			if (Index < Shown)
 			{
