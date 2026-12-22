@@ -635,6 +635,7 @@ class Checker:
                 name = module.get("Name", "")
                 if self.modules.get(name, Path()) != descriptor.parent / "Source" / name:
                     self.problem(shown, 0, f"lists the module {name}, but Source/{name}/{name}.Build.cs isn't there.")
+        shared = {source.include: source.module for source in [*self.headers, *self.others]}     # header -> which of our modules has it
         for name, folder in self.modules.items():
             build = folder / f"{name}.Build.cs"
             shown = build.relative_to(self.root).as_posix()
@@ -646,11 +647,14 @@ class Checker:
             if code and len(starts) != 1:
                 self.problem(shown, 0, f"exactly one .cpp must say IMPLEMENT_MODULE(..., {name}); {len(starts)} do.")
             listed = set(re.findall(r'"(\w+)"', rules))
+            own = {source.include for source in [*self.headers, *self.others] if source.module == name}
             missing = defaultdict(list)
             for source in [*self.headers, *self.others]:
                 if source.module != name:
                     continue
                 for include, line in source.includes:
+                    if include not in own and shared.get(include, name) not in listed | {name}:
+                        missing[shared[include]].append(f"{source.shown}:{line} includes {include}")
                     stub = self.stubs() / include
                     if stub.exists():
                         home = re.search(r"^// Module: (\w+)", stub.read_text(encoding="utf-8"), re.M)
@@ -860,6 +864,7 @@ class Compiler:
         every module is a library of its own, and only what is marked with ..._API can be reached."""
         readelf = shutil.which("readelf") or shutil.which("llvm-readelf-20") or shutil.which("llvm-readelf")
         if not readelf:
+            print("  - Skipped: whether one module calls what another keeps to itself. It needs readelf (sudo pacman -S binutils).")
             return
         wanted, kept = defaultdict(set), defaultdict(set)     # name -> the (module, file) pairs that call it; the modules that keep it
         there = defaultdict(set)                              # module -> every name it holds itself
@@ -911,6 +916,7 @@ PLANTED = [
     ("a struct value with no starting value", "Public/Heat/HeatDataRows.h", "float HeatAdded = 0.f;", "float HeatAdded;", "give it a starting value"),
     ("using namespace beside Unreal", "Private/Heat/HeatDataRows.cpp", "\tconst int32 ProblemsBefore", "\tusing namespace HeatSim;\n\tconst int32 ProblemsBefore", "reference is ambiguous"),
     ("a module missing from the Build.cs", "FeloniousSim.Build.cs", '"NetCore",', "", 'add "NetCore"'),
+    ("one of our own modules missing from the Build.cs", f"{TESTS}/FeloniousSimTests.Build.cs", '\t\t\t"FeloniousSim",\n', "", 'add "FeloniousSim"'),
     ("the wrong header first", "Private/Saving/SaveGameSubsystem.cpp", '#include "Saving/SaveGameSubsystem.h"\n\n#include "CoreGlobals.h"\n', '#include "CoreGlobals.h"\n#include "Saving/SaveGameSubsystem.h"\n', "must be the file's own header"),
     # From here on only the compiler can tell.
     ("an FString printed without its star", "Private/Growing/PlantGrowthComponent.cpp", 'TEXT("%s: %s"), *GetPathNameSafe(this), *Message)', 'TEXT("%s: %s"), *GetPathNameSafe(this), Message)', "put_a_star_before_an_FString"),

@@ -136,7 +136,7 @@ USaveGameSubsystem* USaveGameSubsystem::Get(const UObject* WorldContextObject)
 
 FString USaveGameSubsystem::GetSaveFolder()
 {
-	// Unreal sets this while it runs an automated test, a test level's Play included.
+	// Unreal should set this for as long as it runs an automated test.
 	const FString Name = GIsAutomationTesting ? TEXT("FeloniousTests") : TEXT("Felonious");
 	return FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("SaveGames"), Name);
 }
@@ -155,26 +155,38 @@ void USaveGameSubsystem::Deinitialize()
 	Super::Deinitialize();
 }
 
-bool USaveGameSubsystem::IsServerCopy() const
+bool USaveGameSubsystem::MayUseSave() const
 {
 	// Asked on every call, not only when the save opens: in co-op a guest's game can load its
 	// own solo run and later join someone else's game as a client.
 	const UGameInstance* GameInstance = GetGameInstance();
 	const UWorld* World = GameInstance ? GameInstance->GetWorld() : nullptr;
-	return World != nullptr && World->GetNetMode() != NM_Client;
+	if (World == nullptr || World->GetNetMode() == NM_Client)
+	{
+		return false;
+	}
+#if WITH_EDITOR
+	// A level made for a test starts fresh every time. Pressing Play in one by hand isn't an
+	// automated test to Unreal, so without this it would write into the run being played.
+	if (World->GetMapName().Contains(TEXT("L_Test_")))
+	{
+		return false;
+	}
+#endif
+	return true;
 }
 
 void USaveGameSubsystem::EnsureLoaded()
 {
-	// A client never opens the save, so it can never add to it, tidy it or delete it.
-	if (bLoadAttempted || !IsServerCopy())
+	// A client or a test level never opens the save, so it can never add to it, tidy it or delete it.
+	if (bLoadAttempted || !MayUseSave())
 	{
 		return;
 	}
 	bLoadAttempted = true;
 
-	const FString Folder = GetSaveFolder();
-	Storage = MakeUnique<FUnrealSaveStorage>(Folder);
+	OpenFolder = GetSaveFolder();
+	Storage = MakeUnique<FUnrealSaveStorage>(OpenFolder);
 	Store = MakeUnique<SaveSim::FSaveStore>(*Storage, "Run");
 	LoadReport = Store->Load(&SaveSim::CheckVersions);
 
@@ -188,7 +200,7 @@ void USaveGameSubsystem::EnsureLoaded()
 		return;
 	}
 	UE_LOG(LogFeloniousSim, Log, TEXT("Save: %s from %s, %d changes from the journal."),
-		LoadReport.bFoundSave ? TEXT("loaded") : TEXT("started a new save"), *Folder, LoadReport.JournalRecordsApplied);
+		LoadReport.bFoundSave ? TEXT("loaded") : TEXT("started a new save"), *OpenFolder, LoadReport.JournalRecordsApplied);
 
 	// Note which build saved last, for bug reports. The run's rules stay as they were.
 	SaveSim::FRunInfoSave Info;
@@ -224,7 +236,7 @@ void USaveGameSubsystem::ShowProblem(const FString& Message) const
 bool USaveGameSubsystem::SaveNow()
 {
 	EnsureLoaded();
-	if (!IsServerCopy() || !Store || !Store->CanWrite())
+	if (!MayUseSave() || !Store || !Store->CanWrite())
 	{
 		return false;
 	}
@@ -246,7 +258,7 @@ bool USaveGameSubsystem::SaveNow()
 bool USaveGameSubsystem::DeleteSave()
 {
 	EnsureLoaded();
-	if (!IsServerCopy() || !Store)
+	if (!MayUseSave() || !Store)
 	{
 		return false;
 	}
@@ -268,25 +280,25 @@ bool USaveGameSubsystem::DeleteSave()
 bool USaveGameSubsystem::HasLoadedSave()
 {
 	EnsureLoaded();
-	return IsServerCopy() && LoadReport.bLoaded && LoadReport.bFoundSave;
+	return MayUseSave() && LoadReport.bLoaded && LoadReport.bFoundSave;
 }
 
 bool USaveGameSubsystem::CanSave()
 {
 	EnsureLoaded();
-	return IsServerCopy() && Store && Store->CanWrite();
+	return MayUseSave() && Store && Store->CanWrite();
 }
 
 FString USaveGameSubsystem::GetProblem()
 {
 	EnsureLoaded();
-	return IsServerCopy() ? FString(UTF8_TO_TCHAR(LoadReport.Problem.c_str())) : FString();
+	return MayUseSave() ? FString(UTF8_TO_TCHAR(LoadReport.Problem.c_str())) : FString();
 }
 
 const SaveSim::FSection* USaveGameSubsystem::FindSection(uint16 Type, const FString& Key)
 {
 	EnsureLoaded();
-	if (!IsServerCopy() || !Store || !LoadReport.bLoaded)
+	if (!MayUseSave() || !Store || !LoadReport.bLoaded)
 	{
 		return nullptr;
 	}
@@ -312,7 +324,7 @@ bool USaveGameSubsystem::RemoveSection(uint16 Type, const FString& Key)
 bool USaveGameSubsystem::Commit(std::vector<SaveSim::FChange> Changes)
 {
 	EnsureLoaded();
-	if (!IsServerCopy() || !Store || !Store->CanWrite())
+	if (!MayUseSave() || !Store || !Store->CanWrite())
 	{
 		return false;
 	}

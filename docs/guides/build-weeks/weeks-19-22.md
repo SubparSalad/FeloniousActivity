@@ -88,6 +88,7 @@ These steps are from [Saving.md](../../../Plugins/FeloniousSim/Saving.md#switch-
 1. Open `BP_Plant`, select **Plant Growth**, and under **Plant → Save** tick **Save And Load**. Leave **Save Id** empty for the one pot. (If you ever have two pots, each needs its own Save Id.)
 2. Open `BP_TrimTray`, select **Product Batch**, tick **Save And Load**, and set **Rules Table** to `DT_PlantRules`.
 3. Open `BP_GameState`, select **Economy**, and under **Economy → Save** tick **Save And Load**. The jar, the orders and the rent are always saved together.
+4. **Check that your test level still doesn't save.** The pot in `L_Test_Pot`, from [weeks 5 and 6](../tests-in-unreal.md#part-5-build-one-yourself), now has the box ticked too, and the game is meant to ignore it there. Do this now, while there's no run to lose: open **Window → Output Log**, right-click in it and choose **Clear Log**. Open `L_Test_Pot`, press **Play**, count to five, and stop. Type `Save:` in the log's search box. Nothing should be listed. If something is, don't press Play in that level again, and tell Claude what it says.
 
 ### Part 3: The mattress and the summary
 

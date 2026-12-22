@@ -8,6 +8,7 @@
 class FPackageName
 {
 public:
-	// The name is a path such as /Game/FeloniousActivity/Data/DT_GameRules.
-	static bool DoesPackageExist(const FString& LongPackageName, FString* OutFilename = nullptr, bool InAllowTextFormats = true);
+	// From a file on the disk to a name such as /Game/FeloniousActivity/Data/DT_GameRules. A last
+	// argument, flags that change how, is left out here.
+	static bool TryConvertFilenameToLongPackageName(const FString& InFilename, FString& OutPackageName, FString* OutFailureReason = nullptr);
 };

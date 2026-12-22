@@ -15,7 +15,8 @@
 //
 // While Unreal runs an automated test, the save is in a folder of its own,
 // Saved/SaveGames/FeloniousTests/, so a test can start a run, break it and delete it
-// without touching the one you're playing.
+// without touching the one you're playing. In the editor, a level whose name starts with
+// L_Test_ has no save at all: it starts fresh every time, however it's started.
 //
 // The file format and its safety rules live in plain C++ (SaveStore.h and
 // SaveSections.h), where the automated tests check them without the engine.
@@ -41,8 +42,11 @@ public:
 
 	virtual void Deinitialize() override;
 
-	/** The folder the save files are in: the player's own, or the tests' own while Unreal runs an automated test. */
+	/** The folder a save opened now would use: the player's own, or the tests' own while Unreal runs an automated test. */
 	static FString GetSaveFolder();
+
+	/** The folder of the save that is open, which stays the same until the game closes. Empty before the first use. */
+	const FString& GetOpenFolder() const { return OpenFolder; }
 
 	/**
 	 * Tidies the save into one fresh file and empties the journal. Call when the player
@@ -82,7 +86,8 @@ public:
 private:
 	friend class FSaveActionScope;
 
-	bool IsServerCopy() const;
+	/** Whether this copy of the game has the save: the server's, and not in a level made for a test. */
+	bool MayUseSave() const;
 	void EnsureLoaded();
 	void ShowProblem(const FString& Message) const;
 	void ReportIfOpenedElsewhere();
@@ -91,6 +96,7 @@ private:
 	TUniquePtr<SaveSim::IStorage> Storage;
 	TUniquePtr<SaveSim::FSaveStore> Store;
 	SaveSim::FLoadReport LoadReport;
+	FString OpenFolder;
 	bool bLoadAttempted = false;
 	bool bReportedOpenedElsewhere = false;
 

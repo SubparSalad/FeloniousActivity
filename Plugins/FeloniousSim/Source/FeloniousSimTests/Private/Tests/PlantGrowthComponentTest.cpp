@@ -87,10 +87,7 @@ bool FPotHarvestTest::RunTest(const FString& Parameters)
 	TestFalse(TEXT("A seed can't be harvested"), Pot.HarvestInto(&Tray));
 	TestTrue(TEXT("The tray starts empty"), !Tray.HasProduct());
 
-	for (int32 Hour = 0; Hour < 100 * 24 && Pot.GetLook().Stage != EPlantStage::Ripe; ++Hour)
-	{
-		SimTests::FRoom::LookAfter(Pot, 1);
-	}
+	SimTests::FRoom::GrowUntilRipe(Pot);
 	if (!TestTrue(TEXT("The plant got ripe"), Pot.CanHarvest()))
 	{
 		return false;
@@ -101,10 +98,16 @@ bool FPotHarvestTest::RunTest(const FString& Parameters)
 	TestTrue(FString::Printf(TEXT("The tray holds the buds (%.1f g)"), Grams), Tray.HasProduct() && Grams > 1.f);
 	TestTrue(TEXT("The pot is empty"), !Pot.GetLook().bHasPlant);
 
+	// The next plant is just as ripe, so only the full tray can be why it's refused.
 	Pot.PlantSeed();
-	SimTests::FRoom::LookAfter(Pot, 1);
-	TestFalse(TEXT("A second harvest is refused"), Pot.HarvestInto(&Tray));
+	SimTests::FRoom::GrowUntilRipe(Pot);
+	if (!TestTrue(TEXT("The next plant got ripe too"), Pot.CanHarvest()))
+	{
+		return false;
+	}
+	TestFalse(TEXT("A harvest into a full tray is refused"), Pot.HarvestInto(&Tray));
 	TestTrue(TEXT("The first harvest is still all there"), Tray.GetView().WeightGrams == Grams);
+	TestTrue(TEXT("The plant that was refused is still in the pot, and ripe"), Pot.CanHarvest());
 
 	FPlantQualityReport Report;
 	const float Taken = Tray.TakeProduct(Grams * 2.f, Report);

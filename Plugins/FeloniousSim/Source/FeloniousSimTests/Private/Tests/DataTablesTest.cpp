@@ -1,5 +1,5 @@
-// Every data table in Content/FeloniousActivity/Data, compared with the CSV file in Data/
-// it was imported from. The CSV is the one we edit, and Unreal only knows about a change
+// Every data table (DT_...) in Content/FeloniousActivity, compared with the CSV file of the
+// same name in Data/. The CSV is the one we edit, and Unreal only knows about a change
 // after Reimport, so this is the test for "I changed the number and nothing happened".
 
 #include "CoreMinimal.h"
@@ -17,10 +17,17 @@
 
 namespace
 {
-	UDataTable* FindImported(const FString& Name)
+	// The files in a folder of the project and the folders inside it, by name without the ending.
+	TMap<FString, FString> FilesByName(const FString& Folder, const TCHAR* Ending)
 	{
-		const FString Package = TEXT("/Game/FeloniousActivity/Data/") + Name;
-		return FPackageName::DoesPackageExist(Package) ? LoadObject<UDataTable>(nullptr, *(Package + TEXT(".") + Name)) : nullptr;
+		TArray<FString> Files;
+		FPlatformFileManager::Get().GetPlatformFile().FindFilesRecursively(Files, *Folder, Ending);
+		TMap<FString, FString> ByName;
+		for (const FString& Path : Files)
+		{
+			ByName.Add(FPaths::GetBaseFilename(Path), Path);
+		}
+		return ByName;
 	}
 
 	// The first value that differs between two rows, or empty when they're the same. Two texts
@@ -47,22 +54,43 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FImportedTablesTest, "FeloniousActivity.Data.Im
 
 bool FImportedTablesTest::RunTest(const FString& Parameters)
 {
-	TArray<FString> Files;
-	FPlatformFileManager::Get().GetPlatformFile().FindFilesRecursively(Files, *FPaths::Combine(FPaths::ProjectDir(), TEXT("Data")), TEXT(".csv"));
+	const TMap<FString, FString> CsvFiles = FilesByName(FPaths::Combine(FPaths::ProjectDir(), TEXT("Data")), TEXT(".csv"));
 
-	for (const FString& Path : Files)
+	int32 Compared = 0;
+	const UDataTable* GameRules = nullptr;
+	for (const TPair<FString, FString>& Asset : FilesByName(FPaths::Combine(FPaths::ProjectDir(), TEXT("Content/FeloniousActivity")), TEXT(".uasset")))
 	{
-		const FString Name = FPaths::GetBaseFilename(Path);
-		const UDataTable* Imported = FindImported(Name);
-		if (Imported == nullptr)
-		{
-			continue; // not imported yet: most tables are for later weeks
-		}
-		FString Csv;
-		if (!TestTrue(FString::Printf(TEXT("Read %s"), *Path), FFileHelper::LoadFileToString(Csv, *Path)))
+		const FString& Name = Asset.Key;
+		if (!Name.StartsWith(TEXT("DT_")))
 		{
 			continue;
 		}
+		// Content/FeloniousActivity/Data/DT_Bills.uasset is /Game/FeloniousActivity/Data/DT_Bills.DT_Bills to Unreal.
+		FString Package;
+		const UDataTable* Imported = FPackageName::TryConvertFilenameToLongPackageName(Asset.Value, Package)
+			? LoadObject<UDataTable>(nullptr, *(Package + TEXT(".") + Name))
+			: nullptr;
+		if (Imported == nullptr)
+		{
+			AddError(FString::Printf(TEXT("%s: Unreal can't open it as a data table. Import its CSV again."), *Name));
+			continue;
+		}
+		const FString* Path = CsvFiles.Find(Name);
+		if (Path == nullptr)
+		{
+			AddError(FString::Printf(TEXT("%s: no CSV in Data/ has this name. Rename the table to match its CSV, or delete it if the CSV is gone."), *Name));
+			continue;
+		}
+		if (Name == TEXT("DT_GameRules"))
+		{
+			GameRules = Imported;
+		}
+		FString Csv;
+		if (!TestTrue(FString::Printf(TEXT("Read %s"), **Path), FFileHelper::LoadFileToString(Csv, **Path)))
+		{
+			continue;
+		}
+		++Compared;
 		TStrongObjectPtr<UDataTable> File(NewObject<UDataTable>());
 		File->RowStruct = Imported->RowStruct;
 		for (const FString& Problem : File->CreateTableFromCSVString(Csv))
@@ -95,8 +123,9 @@ bool FImportedTablesTest::RunTest(const FString& Parameters)
 		}
 	}
 
+	AddInfo(FString::Printf(TEXT("Compared %d imported tables with their CSV files."), Compared));
+
 	// The table everything starts from (build week 1, part 4).
-	const UDataTable* GameRules = FindImported(TEXT("DT_GameRules"));
 	if (!TestTrue(TEXT("DT_GameRules is imported into Content/FeloniousActivity/Data"), GameRules != nullptr))
 	{
 		return false;

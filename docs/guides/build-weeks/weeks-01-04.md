@@ -103,7 +103,7 @@ Every tunable number lives in a CSV file in `Data/`. Unreal reads each one as a 
 | You see | Try |
 | --- | --- |
 | The row type isn't in the dropdown | The plugin isn't on or isn't built (part 1), or for Equipment Row, the struct isn't built yet. Close the editor and ask Claude to build |
-| A list of problems after **Apply**, such as a column that isn't in the row type | Read it: a column the struct doesn't have yet is only a warning, and the table still imports. Tell Claude the column's name so the struct gets it. A *missing* column is a real problem: check you picked the right CSV |
+| A list of problems after **Apply**, such as a column that isn't in the row type | Read it: a column the struct doesn't have yet is left out, and the rest of the table still imports. Tell Claude the column's name so the struct gets it. The test in part 5 stays red until it does. A *missing* column is a real problem: check you picked the right CSV |
 | Numbers look wrong | Run `python3 Tools/check-data.py` in the repository. It explains every mistake in a CSV. Fix the CSV, then right-click the table → **Reimport** |
 
 The full list is in [When it doesn't work](when-it-doesnt-work.md#data-tables).

@@ -108,4 +108,12 @@ namespace SimTests
 			Plant.AdvanceGameHours(1);
 		}
 	}
+
+	void FRoom::GrowUntilRipe(UPlantGrowthComponent& Plant)
+	{
+		for (int32 Hour = 0; Hour < 100 * 24 && Plant.GetLook().Stage != EPlantStage::Ripe; ++Hour)
+		{
+			LookAfter(Plant, 1);
+		}
+	}
 }

@@ -41,6 +41,7 @@ public:
 	void AddExpectedError(FString ExpectedErrorPattern, EAutomationExpectedErrorFlags::MatchType InCompareType = EAutomationExpectedErrorFlags::Contains, int32 Occurrences = 1);
 
 	void AddError(const FString& InError, int32 StackOffset = 0);
+	void AddInfo(const FString& InLogItem, int32 StackOffset = 0);
 
 	bool TestTrue(const TCHAR* What, bool Value);
 	bool TestTrue(const FString& What, bool Value);

@@ -2,7 +2,7 @@
 
 A test is a small program that checks one thing in your game and says pass or fail. Unreal can run them for you with one click or one command. This page says what's worth testing that way, how to run the tests that are already written, what to do when one goes red, and how to build one yourself.
 
-> **Written ahead, not yet tried in Unreal.** The five tests on this page are real code, but nobody has run them in Unreal. They compile against [stand-ins for Unreal's headers](../../Tools/unreal-stubs/README.md) that we wrote by hand, and they passed in a small pretend Unreal, where six mistakes put in on purpose each made one fail. The first real build may still complain about something in them. That's why they stay switched off until [Part 1](#part-1-switch-the-tests-on), and why a problem in them can't stop the game itself from building. If something looks different from this page, tell Claude what you see and fix the page together.
+> **Written ahead, not yet tried in Unreal.** The five tests on this page are real code, but nobody has run them in Unreal. They compile against [stand-ins for Unreal's headers](../../Tools/unreal-stubs/README.md) that we wrote by hand, and they passed in a small pretend Unreal, where eight mistakes put in on purpose each made one fail. The first real build may still complain about something in them. That's why they stay switched off until [Part 1](#part-1-switch-the-tests-on), and why a problem in them can't stop the game itself from building. If something looks different from this page, tell Claude what you see and fix the page together.
 
 **Once it's set up, this is all you need day to day:**
 
@@ -26,13 +26,15 @@ They live in `Plugins/FeloniousSim/Source/FeloniousSimTests/`, and Claude keeps 
 
 | Test | What it does | What it catches |
 | --- | --- | --- |
-| **Data: Imported tables match their CSV files** | Compares every table in `Content/FeloniousActivity/Data` with the CSV it came from | You changed a number in the CSV and forgot to **Reimport** |
-| **Pot: Grows for 100 in-game days** | Puts a pot in an empty test world and looks after every strain, hour by hour, for 100 days | The Plant Growth component losing hours, water or the lamp on the way to the rules |
-| **Pot: Harvest fills the tray and empties the pot** | Cuts a ripe plant into a tray | Product that disappears, or is made twice |
+| **Data: Imported tables match their CSV files** | Compares every table in `Content/FeloniousActivity` whose name starts with `DT_` with the CSV of the same name | You changed a number in the CSV and forgot to **Reimport**, or a table was imported under another name |
+| **Pot: Grows for 100 in-game days** | Puts a pot of Short Notice in an empty test world and looks after it, hour by hour, for 100 days. (`Tools/test-sim.sh` does it for every strain) | The Plant Growth component losing hours, water or the lamp on the way to the rules |
+| **Pot: Harvest fills the tray and empties the pot** | Cuts a ripe plant into a tray, then tries to cut a second one into the same tray | Product that disappears, is made twice, or is written over |
 | **Save: The pot and the tray come back** | Grows half a plant, closes, opens it again, ripens and harvests it, closes and opens once more | Anything that isn't saved, or comes back different |
 | **Save: A renamed strain does not lose the plant** | Loads a save whose strain is missing from the table, then puts the name back | A save that gets overwritten because it couldn't be read |
 
 **They never touch the game you're playing.** While Unreal runs tests, the save goes to its own folder, `Saved/SaveGames/FeloniousTests`. Your run is in `Saved/SaveGames/Felonious`. The save tests check that first, and stop without writing anything if it isn't so.
+
+**Levels made for tests never save at all.** In the editor, a level whose name starts with `L_Test_` starts fresh every time, even when you press Play in it yourself. So give every test level a name like that.
 
 ## Part 1: Switch the tests on
 
@@ -48,7 +50,7 @@ Do this once, in [build week 1, part 5](build-weeks/weeks-01-04.md#part-5-the-fi
 
 3. Paste this (**Ctrl+Shift+V**) and press **Enter**:
 
-   > Switch on the tests from docs/guides/tests-in-unreal.md, on the branch I'm on. Commit what works first. Then add the module `FeloniousSimTests` to `Plugins/FeloniousSim/FeloniousSim.uplugin`, with type `Editor` and loading phase `Default`, regenerate the project files and build. If the build complains about the tests, fix the tests, not the game's code, and also fix the stand-in in Tools/unreal-stubs that let the mistake through.
+   > Switch on the tests from docs/guides/tests-in-unreal.md, on the branch I'm on. Commit what works first. Then add the module `FeloniousSimTests` to `Plugins/FeloniousSim/FeloniousSim.uplugin`, with type `Editor` and loading phase `Default`, regenerate the project files and build. In Config/DefaultEngine.ini, under `[/Script/AutomationController.AutomationControllerSettings]`, set `bElevateLogWarningsToErrors=false`, so a warning is shown but doesn't fail a test. If the build complains about the tests, fix the tests, not the game's code, and also fix the stand-in in Tools/unreal-stubs that let the mistake through.
 
 4. When Claude says it built, open the editor: `bash Tools/open-editor.sh`
 5. In the menu at the top, click **Edit → Plugins**. A window opens.
@@ -73,7 +75,7 @@ Don't press Play or change the level while they run.
 This starts Unreal without a window, runs the tests, and says how they went. It's the one to use before you push.
 
 1. Save everything in Unreal (**Ctrl+Shift+S**). The command reads files from the disk, so anything you haven't saved isn't tested. Closing the editor is best, because two copies of Unreal need a lot of memory.
-2. If the C++ changed since the last build, close the editor and run `bash Tools/build-editor.sh`.
+2. If the C++ changed since the last build, close the editor and run `bash Tools/build-editor.sh`. If you forget, the next command stops and says so, because it would test the old code.
 3. In a terminal in the project's folder, run:
 
    ```fish
@@ -91,6 +93,8 @@ This starts Unreal without a window, runs the tests, and says how they went. It'
 
    All 5 tests passed.
    ```
+
+It only says that when every test in the code really ran. A test that was skipped, didn't finish, or passed while something logged an error gets a ✗ too.
 
 To run only some, give it the start of their names: `bash Tools/test-unreal.sh FeloniousActivity.Save`
 
@@ -139,7 +143,7 @@ Ask for a test when a feature is finished and you've played it, in the same bran
 | 11 and 12: the bags | seals a bag the scale rounded, and checks the bag remembers its true weight and one baggie is gone |
 | 14 to 18: selling | plays a week with the Economy component's own clock, and checks the cash at the end is the cash at the start, plus every sale, minus every bill |
 | 19: rent | empties the jar before rent is due, and checks the run ends once and nothing sells after it |
-| 20 and 21: saving | saves, closes and reopens a test level, and checks the clock, jar, bags and name are the same. Save tests are the ones worth the most: a lost evening is the bug players don't forgive |
+| 20 and 21: saving | saves, closes and opens again, in a test room like the ready save tests use, and checks the clock, jar, bags and name are the same. Save tests are the ones worth the most: a lost evening is the bug players don't forgive |
 
 **Test what must always be true, not today's numbers.** "The jar adds up" stays true forever. "Lenny pays $67" goes red the first time you tune a price in weeks 23 to 26, and a test that cries wolf gets ignored.
 
@@ -165,12 +169,12 @@ The idea: a small level with one pot in it. The test lets a day pass at once and
 ### Make the level
 
 1. Click **File → New Level**. Choose **Basic** and click **Create**.
-2. Press **Ctrl+S**. In the window, open `Content/FeloniousActivity/Maps`, type the name `L_Test_Pot` and click **Save**.
+2. Press **Ctrl+S**. In the window, open `Content/FeloniousActivity/Maps`, type the name `L_Test_Pot` and click **Save**. Type it exactly like that: the `L_Test_` at the start is what keeps this level away from your save.
 3. Click **Window → World Settings**. A panel opens on the right. Under **Game Mode**, set **GameMode Override** to **GameModeBase**. That's Unreal's own plain game mode: no clock, no money and no save, so nothing but your test touches the pot.
 4. Press **Ctrl+Space**, open `FeloniousActivity/Growing`, and drag `BP_Plant` into the level.
-5. Click the pot. In **Details**, click its **Plant Growth** component. Tick **Start Planted**, so it doesn't wait for a seed packet. Check that **Run Own Clock** and **Save And Load** are **not** ticked. These changes are only for this one pot, not for `BP_Plant`.
+5. Click the pot. In **Details**, click its **Plant Growth** component. Tick **Start Planted**, so it doesn't wait for a seed packet. Check that **Run Own Clock** is **not** ticked. These changes are only for this one pot, not for `BP_Plant`.
 
-   **Never leave Save And Load ticked in a test level.** If you press Play there by hand, Unreal doesn't count that as a test, so a pot that saves would write into the run you're playing. For the same reason, don't press Play in a test level that uses `BP_GameMode` once the game saves (week 20 on). Start it from the test window.
+   In week 20 you'll tick **Save And Load** on `BP_Plant` itself, and this pot will follow. That's fine: a level whose name starts with `L_Test_` never saves, so the pot still starts from a seed each time and your own run is safe.
 
 ### Add the test
 
@@ -208,6 +212,10 @@ From now on, if someone changes `DrawPlant` and the plant stops changing its mod
 | The list is empty | Click **Refresh Tests** and wait a few seconds. If it lists sessions, click the one with your PC's name |
 | No `FeloniousActivity` in the list, or *Unreal found no test whose name starts with…* | The test module isn't on or isn't built. Ask Claude: *"Is FeloniousSimTests in FeloniousSim.uplugin, and did the last build include it?"* |
 | *Can't find Unreal Engine at…* | [Unreal isn't found](first-build.md#unreal-isnt-found-or-permission-denied) |
+| *The C++ has changed since the last build*, or *The game hasn't been built with Tools/build-editor.sh yet* | Close the editor, run `bash Tools/build-editor.sh`, then the tests again. After you switch branches or pull, this is normal |
+| *It's in the code, but Unreal didn't run it* | The test is new and its module isn't on or isn't built, or Unreal stopped halfway. Build and run again. If it stays, give Claude `Saved/TestResults/unreal.log` |
+| *No CSV in Data/ has this name* | The table was imported under another name, or its CSV was renamed. Right-click the table → **Rename** to match the CSV |
+| *Cannot find Property for column…*, or another message about a column | The CSV has a column the game's C++ doesn't know yet, so Unreal leaves it out. Tell Claude the column's name |
 | *Unreal stopped before it finished the tests* | Read the lines under it. *Missing or built with a different version* means the C++ changed: run `bash Tools/build-editor.sh`. Anything else: give Claude `Saved/TestResults/unreal.log` |
 | It has printed nothing for ten minutes | The first run can be slow while Unreal prepares its files. After ten minutes, press **Ctrl+C**, run the tests in the window instead, and tell Claude |
 | The Data test says *DT_GameRules is imported* was expected | The tables aren't in `Content/FeloniousActivity/Data` yet, or have other names ([week 1, part 4](build-weeks/weeks-01-04.md#part-4-wire-in-the-data-tables)) |
@@ -230,6 +238,9 @@ These come from older pages, forum answers or memory, because Epic's 5.9 pages d
 - the exact wording and place of buttons in the Test Automation window (**Refresh Tests**, the session list, the colors), and that a level's test sits under **Project → Functional Tests**;
 - the names of the nodes in Part 5, and that a failed **Assert** still fails the test when **Finish Test** says **Succeeded**. Step 3 of *Run it, then break it* shows you;
 - that `GIsAutomationTesting`, the switch the save uses to pick the tests' folder, still exists in 5.9. If it's gone, the plugin's first build stops at that name, and Claude finds what to do in [the stand-ins' list](../../Tools/unreal-stubs/README.md#what-it-cant-see). If it's there but never switches on, the save tests refuse to run;
+- that a level's name still contains `L_Test_` while it plays. Unreal puts its own letters in front of it. If this is wrong, a test level saves like any other. [Week 20](build-weeks/weeks-19-22.md#part-2-turn-on-saving-for-the-pot-the-tray-and-the-money) has you look once, before there's a run worth losing;
+- that `bElevateLogWarningsToErrors` is what makes a warning fail a test. The name comes from Epic's answer on the forum. Without it, the renamed-strain test may go red over a warning about the missing row;
+- that errors a test expects (the renamed strain) aren't listed as errors in the results file. If they are, that test shows a ✗ with *Unreal calls it a pass, but it logged an error*. Tell Claude;
 - the flags `Tools/test-unreal.sh` uses to start Unreal without a window (`-unattended -nopause -nosplash -nullrhi -nosound -stdout`), and what running the tests that way costs in minutes on your PC.
 
 ## Where this comes from

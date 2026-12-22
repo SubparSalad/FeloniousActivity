@@ -31,7 +31,13 @@ namespace
 			return false;
 		}
 		USaveGameSubsystem* Save = USaveGameSubsystem::Get(Room.Pot);
-		return Test.TestTrue(TEXT("The room has a save, and it can be written"), Save != nullptr && Save->DeleteSave() && Save->CanSave());
+		if (!Test.TestTrue(TEXT("The room has a save, and it can be written"), Save != nullptr && Save->CanSave()))
+		{
+			return false;
+		}
+		// Deletes nothing unless the save that is open is in that folder too.
+		return Test.TestTrue(FString::Printf(TEXT("The open save is the tests' own (%s)"), *Save->GetOpenFolder()), Save->GetOpenFolder() == Folder)
+			&& Test.TestTrue(TEXT("The tests' last save can be deleted"), Save->DeleteSave() && Save->CanSave());
 	}
 }
 
