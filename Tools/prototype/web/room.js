@@ -249,6 +249,26 @@ export function createRoom({ host, strip, scenes, settings, onSpot, onUse }) {
 
   // Follows one finger until it lifts. It listens on the window, because the
   // thing under the finger may be drawn again while it is being held.
+  // The room acts when a finger lifts, and the browser sends that same tap's
+  // click a moment later, to whatever is under the finger by then. If the tap
+  // opened the phone, that could be its Accept button, so the click stops here.
+  function swallowClick() {
+    const stop = (e) => {
+      if (e.detail === 0) return; // from a keyboard or a screen reader, not this tap
+      e.stopPropagation();
+      e.preventDefault();
+      done();
+    };
+    const done = () => {
+      clearTimeout(timer);
+      window.removeEventListener('click', stop, true);
+      window.removeEventListener('pointerdown', done, true);
+    };
+    const timer = setTimeout(done, 700);
+    window.addEventListener('click', stop, true);
+    window.addEventListener('pointerdown', done, true);
+  }
+
   function follow(event, { move, end }) {
     const id = event.pointerId;
     const start = { x: event.clientX, y: event.clientY };
@@ -263,6 +283,7 @@ export function createRoom({ host, strip, scenes, settings, onSpot, onUse }) {
     const onEnd = (e) => {
       if (e.pointerId !== id) return;
       stop();
+      swallowClick();
       if (end) end(e, Math.hypot(e.clientX - start.x, e.clientY - start.y), e.type === 'pointercancel');
     };
     window.addEventListener('pointermove', onMove, true);
