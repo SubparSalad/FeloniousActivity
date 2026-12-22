@@ -429,6 +429,14 @@ numbers = ["Data/Rivals", "Tools/turf.py"]
 coming = ["code"]
 
 [[system]]
+name = "Running the laundromat"
+about = "Three short visits a week, one page on Sunday, and soap for customers who don't exist."
+stage = "3"
+design = ["docs/fronts.md"]
+numbers = ["Data/Fronts", "Tools/fronts.py"]
+coming = ["code"]
+
+[[system]]
 name = "Money washing and the first front"
 about = "A laundromat that can only wash what it could believably earn, and books that have to add up."
 stage = "3"

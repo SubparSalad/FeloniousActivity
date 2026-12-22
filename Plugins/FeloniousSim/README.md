@@ -201,6 +201,8 @@ This is stage 3 work (the playable slice's laundromat and Cover meter, from the 
 - **The paper trail.** The model sends five money signals to the case file: a day's cash deposits over the report limit, deposits split so no day goes over it (worse than one big deposit), cash payments to a seller who reports, a front's books that don't add up, and a weekly lifestyle gap while spending is over Cover. Each is a plain fact with a size; the case file decides what police do with it.
 - **Laws are data.** The report limits, the windows and the tax rate are rows of `DT_MoneyLaws`, one per law and jurisdiction, so a patch can change them the way real law changes.
 
+Customers, chores, the weekly page and the investigator's visit are designed in [Running a front business](../../docs/fronts.md), which lists what this model needs for them.
+
 What it leaves to later: cash as a physical object (weight, rot, seizure), staff, schedules and bills in depth, other fronts, property, casinos and the other washing methods are Update 2 and later.
 
 ## How the case file works, in short

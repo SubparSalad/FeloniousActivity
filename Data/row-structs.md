@@ -2972,3 +2972,7 @@ The tables in [`Products/`](Products/README.md) start in Update 1, so they have 
 ## Rival rows: not yet
 
 The tables in [`Rivals/`](Rivals/README.md) start in stage 3, so they have no Unreal row structs yet and version one doesn't import them. Until the rival model is built, the column reference is [Rivals/README.md](Rivals/README.md) and the column lists in `Tools/check-data.py`.
+
+## Rows for running a front: not yet
+
+The tables in [`Fronts/`](Fronts/README.md) start in stage 3, so they have no Unreal row structs yet and version one doesn't import them. Until the front model is built, the column reference is [Fronts/README.md](Fronts/README.md) and the column lists in `Tools/check-data.py`.
