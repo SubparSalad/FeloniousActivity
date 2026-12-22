@@ -23,6 +23,7 @@
 #include "Crafting/CraftModel.h"
 #include "Crafting/CraftTrail.h"
 #include "Crafting/RecipeLearning.h"
+#include "Crafting/RecipeNotebook.h"
 #include "Crew/CrewModel.h"
 #include "Crew/CrewSignals.h"
 #include "Economy/CashBricks.h"
@@ -142,10 +143,11 @@ SAVE_FIELDS(HeatSim::FMark, Event, Heat, AddedAtMinute)
 SAVE_FIELDS(HeatSim::FDayLog, Day, StartHeat, Added, Visitors, Responses, ResponseCount)
 
 // The player: section 50
-SAVE_FIELDS(SaveSim::FPlayerSave, Skills, Recipes)
+SAVE_FIELDS(SaveSim::FPlayerSave, Skills, Recipes, Notebook)
 SAVE_FIELDS(SkillSim::FSkills, Skills, Day, DoneToday)
 SAVE_FIELDS(SkillSim::FSkillState, Xp, Lessons, LastPracticeDay)
 SAVE_FIELDS(CraftSim::FKnownRecipe, Recipe, Lesson, Minute)
+SAVE_FIELDS(CraftSim::FNote, Recipe, ByHand, FromNotes, Good, Best, Usual, UsualGrip)
 
 // The case file: section 60
 SAVE_FIELDS(CaseSim::FCase, Minute, RandomState, State, CaseNumber, OpenedAtMinute, ColdReviews, Items, ItemCount, NextItemId, FadedAway, Suspect,
@@ -206,9 +208,10 @@ NOT_SAVED(CraftSim::FLesson, FromTables)
 NOT_SAVED(CraftSim::FCrafter, "SkillSim::CrafterFor makes it from the player's saved skills before every craft", SkillXp, Steadiness)
 NOT_SAVED(CraftSim::FStepResult, HandedOver, Value, Target, Miss, Score, bPerfect, bHazard)
 NOT_SAVED(CraftSim::FCraftResult, HandedOver, StepCount, Steps, ProcessScore, Finish, bHazard, bRuined, OutputAmount, ByproductAmount, WorkMinutes,
-	XpGained)
+	XpGained, Grip, bFromNotes)
 NOT_SAVED(CraftSim::FCraftContext, HandedOver, bKnowsRecipe, bAtStation, bHasTool, InputsOnHand, OrderGrams)
 NOT_SAVED(CraftSim::FReveal, WorkedOut, bShowsEdges, bShowsPerfect)
+NOT_SAVED(CraftSim::FPage, WorkedOut, bKnown, Made, Best, Usual, GoodOnesToGo, FromNotes, WorkMinutes, bToolShowsSigns, Learned)
 NOT_SAVED(CraftSim::FTrailEvent, HandedOver, Type, Amount, HeatEvent) // trim it leaves on the table is a thing in the room: whatever comes to hold that saves it
 NOT_SAVED(GearSim::FWear, FromTables)
 NOT_SAVED(StashSim::FRules, FromTables)
@@ -270,7 +273,7 @@ NOT_SAVED(CaseSim::FChargeRow, FromTables)
 NOT_SAVED(CaseSim::FData, FromTables)
 NOT_SAVED(CaseSim::FHourReport, HandedOver, Strength, Line, PreviousLine, State, bReview, bCaseOpened, bCaseWentCold, Confirmed, LabResults, Rulings,
 	RulingCount, bServeWarrant, ServeType, ServePlace, bWarrantExpired, Whisper, bWhisperTrue)
-NOT_SAVED(CaseSim::FSearch, HandedOver, Basis, Place, ProductGrams, CashCents, bGrowFound, bPackagingFound, bPhoneFound)
+NOT_SAVED(CaseSim::FSearch, HandedOver, Basis, Place, ProductGrams, CashCents, bGrowFound, bPackagingFound, bPhoneFound, bNotebookFound)
 NOT_SAVED(CaseSim::FSearchResult, HandedOver, SearchItem, Found, FoundCount, bUsedWarrant, bThrownOut, bEmpty, bCanArrest, Caught)
 NOT_SAVED(CaseSim::FFiledCharge, HandedOver, Charge, Severity, BailCents, Evidence, bAwaitingLab)
 NOT_SAVED(CaseSim::FArrestReport, HandedOver, CaseNumber, Minute, bHeld, Strength, Line, TrackStrength, Charges, ChargeCount, BailCents,

@@ -108,7 +108,7 @@ int main(int, char** Args)
 						if (CraftSim::SealBag(Scale.Pan, Tray.Batch, T.Plants.RulesRow(Tray.RulesRow), T.WeighStep, 3.5f, T.ScaleStep, T.SmellCut, Sealed.Bag, GearSim::ScaleDrift(Scale.Gear, T.ScaleWear))) { Shelf.Bags.push_back(Sealed); }
 					}
 				}
-				if (Pick(Rng, 3) == 0) { PracticeSomething(Player.Skills, T.Skills.Data, Economy.Minute, Rng); }
+				if (Pick(Rng, 3) == 0) { PracticeSomething(Player.Skills, T.Skills.Data, Economy.Minute, Rng); CraftSomething(Player.Notebook, Rng); }
 				if (Hour % 29 == 0 || Hour == 24 * 16 - 1)
 				{
 					FSections All;

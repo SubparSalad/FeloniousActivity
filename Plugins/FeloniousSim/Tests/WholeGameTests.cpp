@@ -24,6 +24,7 @@
 #include "TestFramework.h"
 
 #include "Crafting/CraftTrail.h"
+#include "Crafting/RecipeNotebook.h"
 #include "Progression/SkillHooks.h"
 #include "Saving/BrickSaveSections.h"
 #include "Saving/EconomySaveSections.h"
@@ -107,7 +108,7 @@ namespace
 			const SimTest::FSkillDataLoad SkillLoad = SimTest::LoadSkillData(Data, SkillRow, Content);
 			Keep(SkillLoad.Problems);
 			Skills = SkillLoad.Data;
-			CraftRules = Crafts.RulesFor(SimTest::FCraftData::Text(Crafts.GameRules, Preset, "CraftRules"), SkillRow);
+			CraftRules = CraftSim::NotebookInVersion(Crafts.RulesFor(SimTest::FCraftData::Text(Crafts.GameRules, Preset, "CraftRules"), SkillRow), Version);
 			PlantRules = Plants.RulesRow(PlantRow);
 			RoomRules = PlantSim::PlayedRoomRules(Rooms.Room(PlantRow), Version);
 			Troubles = PlantSim::PlayedProblems(Rooms.Troubles, Version);
@@ -308,7 +309,7 @@ namespace
 			Events.clear();
 		}
 
-		// Crafts a recipe with clumsy hands, if they may. Uses up what goes in and tells the heat what it left behind.
+		// Crafts a recipe with clumsy hands, if they may, or half the time from their notes once they've mastered it. Uses up what goes in and tells the heat what it left behind.
 		bool Craft(const std::string& Name, CraftSim::FCraftResult& Out, float OrderGrams = 0.f)
 		{
 			const auto Found = Tables.Crafts.Recipes.find(Name);
@@ -338,8 +339,20 @@ namespace
 				const CraftSim::FStep& Wanted = Row.Recipe.Steps[Step];
 				Values[Step] = Wanted.Target + (Dice.Share() - 0.5f) * 2.6f * Wanted.Window;
 			}
-			Out = CraftSim::Craft(Row.Recipe, Tables.CraftRules, SkillSim::CrafterFor(Skills, Tables.Skills, 1.f), Values, Row.Recipe.StepCount,
-				OrderGrams, Row.Tool == "TrimKit" ? ShareOf("TrimKit") : 1.f);
+			const CraftSim::FCrafter Crafter = SkillSim::CrafterFor(Skills, Tables.Skills, 1.f);
+			const float ToolShare = Row.Tool == "TrimKit" ? ShareOf("TrimKit") : 1.f;
+			const bool bMastered = CraftSim::CheckCanRepeat(Notebook, Tables.CraftRules, Name.c_str(), Row.Recipe, Context) == CraftSim::ECraftCheck::Ok;
+			if (bMastered && Dice.OneIn(2))
+			{
+				Out = CraftSim::CraftFromNotes(Notebook, Tables.CraftRules, Name.c_str(), Row.Recipe, Crafter, Context, ToolShare);
+				Expect(!Out.bHazard && !Out.bRuined && Out.XpGained == 0.f, Name + ": from the notes nothing goes wrong and nothing is learned");
+				++Did["repeated a recipe from the notes"];
+			}
+			else
+			{
+				Out = CraftSim::Craft(Row.Recipe, Tables.CraftRules, Crafter, Values, Row.Recipe.StepCount, OrderGrams, ToolShare);
+			}
+			CraftSim::WriteDown(Notebook, Tables.CraftRules, Name.c_str(), Out);
 			Expect(Out.Finish >= 0.f && Out.Finish <= 1.f && Out.OutputAmount >= 0.f, Name + ": a finish from 0 to 1, and never less than nothing made");
 			for (int Input = 0; Input < CraftSim::MaxInputs; ++Input)
 			{
@@ -906,7 +919,7 @@ namespace
 			Put(Section::Bricks, "", WriteBricks(JarBricks));
 			Put(Section::Heat, "Home", WriteHeat({ "Demo", Heat }, Tables.HeatLevels));
 			Put(Section::Stash, FloorStashSaveKey, WriteStash({ Stash, {} }));
-			Put(Section::Player, "Player1", WritePlayer({ Skills, Known }, Tables.Skills));
+			Put(Section::Player, "Player1", WritePlayer({ Skills, Known, Notebook }, Tables.Skills));
 			Put(Section::GrowRoom, DemoHomeSaveKey, WriteGrowRoom({ "Demo", Room }));
 			FHomeGearSave Home;
 			Home.Random = GearDice;
@@ -953,6 +966,7 @@ namespace
 			Skills = SkillSim::FSkills{};
 			Practices = SkillSim::FPractices{};
 			Known = CraftSim::FKnownRecipes{};
+			Notebook = CraftSim::FNotebook{};
 			Room = PlantSim::FGrowRoom{};
 			Gear.clear();
 			GearDice = CraftSim::FRandom{};
@@ -1017,6 +1031,7 @@ namespace
 				const bool bRead = ReadPlayer(In, Tables.Skills, Player, Problem);
 				Skills = Player.Skills;
 				Known = Player.Recipes;
+				Notebook = Player.Notebook;
 				return bRead;
 			});
 			Read(Section::GrowRoom, DemoHomeSaveKey, [&](const FSection& In)
@@ -1099,6 +1114,7 @@ namespace
 		SkillSim::FSkills Skills;
 		SkillSim::FPractices Practices;
 		CraftSim::FKnownRecipes Known;
+		CraftSim::FNotebook Notebook;
 		std::map<std::string, GearSim::FGear> Gear;
 		std::map<std::string, double> Items;
 		PlantSim::FGrowRoom Room;
@@ -1174,6 +1190,7 @@ SIM_TEST("every system of demo versions 2 to 5 at once, played badly and at rand
 		Happened(4, "planted a cutting or their own seed");
 		Happened(4, "bagged on a scale that had drifted");
 		Happened(4, "repaired something");
+		Happened(4, "repeated a recipe from the notes");
 		Happened(5, "built gear");
 	}
 }
