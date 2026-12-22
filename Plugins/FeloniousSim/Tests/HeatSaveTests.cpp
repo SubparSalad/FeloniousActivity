@@ -452,6 +452,28 @@ SIM_TEST("levels are saved by name: new or reordered DT_HeatLevels rows keep the
 	EXPECT_TRUE(Back.HighestLevel >= 0, "one hour later the highest level is back");
 }
 
+SIM_TEST("levels are found again even when Unreal spells their names with other capitals")
+{
+	// Unreal's names ignore capitals, and a packaged game may give them back in others.
+	HeatSim::FHeat Heat = HeatSim::NewHeat(Demo(), 1);
+	Heat.OnceFired = 1u << LevelNamed("Talked");
+	Heat.HighestLevel = LevelNamed("Watched");
+	std::vector<std::string> Shouted = LevelNames();
+	for (std::string& Name : Shouted)
+	{
+		for (char& Letter : Name)
+		{
+			Letter = Letter >= 'a' && Letter <= 'z' ? static_cast<char>(Letter - 'a' + 'A') : Letter;
+		}
+	}
+
+	HeatSim::FHeat Back;
+	std::string Problem;
+	EXPECT_TRUE(RoundTrip(Heat, Back, Problem, LevelNames(), Shouted), "loaded with other capitals: " + Problem);
+	EXPECT_TRUE(Back.OnceFired == Heat.OnceFired, "a warning that happened once doesn't come a second time");
+	EXPECT_TRUE(Back.HighestLevel == Heat.HighestLevel, "the highest level is still Watched");
+}
+
 SIM_TEST("an event the game no longer has is left out of the loaded heat, and everything else still loads")
 {
 	const HeatSim::FHeat Heat = PlayedHeat(5, 3);

@@ -109,6 +109,7 @@ namespace LongGame
 		int CaseOpenedDay = -1;
 		int FirstSearchDay = -1;
 		int FirstArrestDay = -1;
+		int FirstHireDay = -1;
 		int Searches = 0;
 		int Arrests = 0;
 		int RoadArrests = 0;
@@ -263,6 +264,11 @@ namespace LongGame
 		int StoryUntil = 0;                        // a rival's story about you is going round
 		int QuietUntil = 0;                        // neighbors are talking: fewer callers
 		int LowUntil = 0;                          // police are asking about you: nothing on foot either
+		double TurnedAway = 0.0;                   // dollars of orders a week there was product for and nobody to bring
+		double TurnedToday = 0.0;                  // grams of them today
+		double RunnerSales = 0.0;                  // dollars a week the runners bring in
+		double DayFull = 0.0;                      // how full your days have been lately, 0 to 1
+		int LastHireDay = 0;
 		std::vector<double> Texted;                // by bag size, texts in the last week or so
 		bool bConnect = false;
 
@@ -399,6 +405,7 @@ namespace LongGame
 		void NewDay()
 		{
 			Result.UsedMinutes += MinutesToday - std::max(0.0, Minutes); // yesterday's
+			DayFull += ((MinutesToday > 0.0 ? 1.0 - std::max(0.0, Minutes) / MinutesToday : 0.0) - DayFull) / 7.0;
 			Minutes = 60.0 * Style.Get("WorkHours") * (CourtDay > 0 ? World.Get("BailWeekWork") : 1.0);
 			MinutesToday = Minutes;
 			if (!Inside())
@@ -416,6 +423,9 @@ namespace LongGame
 				BlockSales[Block] *= 1.0 - 1.0 / World.SalesWindowDays;
 			}
 			RecentStreet *= 1.0 - 1.0 / 7.0;
+			TurnedAway *= 1.0 - 1.0 / 7.0;
+			RunnerSales *= 1.0 - 1.0 / 7.0;
+			TurnedToday = 0.0;
 			for (double& Texts : Texted)
 			{
 				Texts *= 1.0 - 1.0 / 7.0;
@@ -555,7 +565,7 @@ namespace LongGame
 			{
 				Reach(Operator); // from here a runner will work for you
 			}
-			if (Regulars >= World.BlockCustomersNeeded)
+			if (PostedBlocks(World.HoldingShare) > 0 && Economy.Cash - Debt + Money.Bank >= World.BossSavings)
 			{
 				Reach(Boss);
 			}
@@ -1028,7 +1038,7 @@ namespace LongGame
 			if (Fixed > 0)
 			{
 				Front.Machines += Fixed;
-				SellerOwed = std::max<FCents>(0, SellerOwed - Fixed * Usd(World.Get("FrontOffPerMachine")));
+				SellerOwed = std::max<FCents>(0, SellerOwed - Fixed * World.FrontOffPerMachine);
 			}
 			PaySeller(Front, bFirst);
 		}
@@ -1040,7 +1050,7 @@ namespace LongGame
 			{
 				return;
 			}
-			const FCents Share = std::min({ SellerOwed, Money.Bank, static_cast<FCents>(static_cast<double>(Clean) * World.Get("FrontSellerShare")) });
+			const FCents Share = std::min({ SellerOwed, Money.Bank, static_cast<FCents>(static_cast<double>(Clean) * World.FrontSellerShare) });
 			Money.Bank -= Share;
 			SellerOwed -= Share;
 			SellerPaid += Share;
@@ -1059,7 +1069,7 @@ namespace LongGame
 			if (static_cast<double>(Money.Fronts.size()) < World.Get("MaxFronts"))
 			{
 				const bool bFirst = Money.Fronts.empty();
-				const FCents Down = bFirst && World.Get("FrontDown") > 0.0 ? Usd(World.Get("FrontDown")) : Row.Price;
+				const FCents Down = bFirst && World.On("FrontOnTerms") ? World.FrontDown : Row.Price;
 				const FCents Asked = bFirst ? Down : std::max(Row.Price, World.SecondFrontPrice);
 				if (Money.Bank >= Asked)
 				{
@@ -1071,7 +1081,7 @@ namespace LongGame
 						{
 							// Bought on terms, broken machines and all: the seller is paid out of each week's clean money.
 							SellerOwed = Row.Price - Down;
-							Money.Fronts[static_cast<size_t>(Front)].Machines = Row.StandardMachines - static_cast<int>(World.Get("FrontBroken"));
+							Money.Fronts[static_cast<size_t>(Front)].Machines = Row.StandardMachines - World.FrontBroken;
 						}
 						FrontBusy.push_back(World.Get("FrontBusyStart"));
 						CaseSim::TieLink(Case, CaseSim::FrontLink(Front));
@@ -1182,6 +1192,8 @@ namespace LongGame
 			const FCents Wage = std::max<FCents>(Dollar, static_cast<FCents>(static_cast<double>(CrewSim::AskedWage(World.Crew.Data, *Hired)) * Style.Get("WagePercent") / 100.0));
 			Spend(OutWages, static_cast<FCents>(static_cast<double>(CrewSim::AskedWage(World.Crew.Data, *Hired)) * World.Get("HireUpFrontShifts")));
 			CrewSim::SetWage(Crew, World.Crew.Data, Worker, Wage);
+			LastHireDay = Day;
+			Result.FirstHireDay = Result.FirstHireDay < 0 ? Day : Result.FirstHireDay;
 			if (Hired->Role == CrewSim::ERole::Runner)
 			{
 				CrewSim::SetSchedule(Crew, World.Crew.Data, Worker, 12, Hired->WorkDays); // done by 6, so the evening's orders are settled
@@ -1199,23 +1211,68 @@ namespace LongGame
 			{
 				Plants += Site.Slots;
 			}
-			const FCents Week = 5 * World.Crew.Data.Roles[static_cast<int>(CrewSim::ERole::Grower)].WagePerShift;
-			const bool bCanPay = Economy.Cash > Reserve() + 2 * Week;
 			const int Big = Sites[Warehouse].bOpen ? Warehouse : (Sites[GrowHouse].bOpen ? GrowHouse : (Sites[House].bOpen ? House : Home));
 			const std::uint32_t Post = static_cast<std::uint32_t>(10 + Big);
-			// You look after two dozen plants yourself. A grower is on five days in seven.
-			if (bCanPay && World.On("HireGrowers") && Plants > 24 + 8 * Working(CrewSim::ERole::Grower))
+			// Somebody is hired when what they'd bring in is a quarter more than they cost, and let go
+			// after three weeks of bringing in less. An hour of yours is only worth money once your days are full.
+			const double Kept = World.Get("KeptOfSale");
+			const auto Weekly = [this](CrewSim::ERole Role)
+			{
+				return 5.0 * static_cast<double>(World.Crew.Data.Roles[static_cast<int>(Role)].WagePerShift) / 100.0 * Style.Get("WagePercent") / 100.0;
+			};
+			const auto Does = [this](CrewSim::ERole Role) { return 5.0 * static_cast<double>(World.Crew.Data.Roles[static_cast<int>(Role)].WorkPerShift); };
+			const double MinuteWorth = DayFull > 0.9 && MinutesToday > 0.0 ? RecentStreet * Kept / (7.0 * MinutesToday) : 0.0;
+			const int Runners = Working(CrewSim::ERole::Runner);
+			const int Growers = Working(CrewSim::ERole::Grower);
+			const int Trimmers = Working(CrewSim::ERole::Trimmer);
+			const double GrowerSaves = std::min(Does(CrewSim::ERole::Grower), std::max(0.0, 7.0 * Plants - Growers * Does(CrewSim::ERole::Grower))) * World.Get("PlantMinutes");
+			const double CutPerWeek = Plants / 4.0 * 70.0; // a plant takes about four weeks and weighs about 70 g
+			const double TrimmerSaves = std::min(Does(CrewSim::ERole::Trimmer), std::max(0.0, CutPerWeek - Trimmers * Does(CrewSim::ERole::Trimmer))) / 70.0 * World.TrimMinutes;
+			const auto Pays = [&](CrewSim::ERole Role, double Brings)
+			{
+				return Brings >= 1.25 * Weekly(Role) && Economy.Cash > Reserve() + Usd(2.0 * Weekly(Role));
+			};
+			if (World.On("HireRunners") && Pays(CrewSim::ERole::Runner, TurnedAway * Kept))
+			{
+				Hire("StreetHand", StreetPost);
+				TurnedAway = 0.0;
+			}
+			else if (World.On("HireGrowers") && Pays(CrewSim::ERole::Grower, GrowerSaves * MinuteWorth))
 			{
 				Hire("GardenHand", Post);
 			}
-			else if (bCanPay && World.On("HireTrimmers") && Plants > 60 * (1 + Working(CrewSim::ERole::Trimmer)))
+			else if (World.On("HireTrimmers") && Pays(CrewSim::ERole::Trimmer, TrimmerSaves * MinuteWorth))
 			{
 				Hire("TrimHand", Post);
 			}
-			else if (bCanPay && World.On("HireRunners") && Stock() > 28.0 && NoHands > 5.0 + World.Get("RunnerSparePercent") / 100.0 * 7.0 * Working(CrewSim::ERole::Runner))
+			else if (Runners > 0 && Day >= LastHireDay + 21 && RunnerSales * Kept < 0.8 * Runners * Weekly(CrewSim::ERole::Runner))
 			{
-				Hire("StreetHand", StreetPost);
-				NoHands = 0.0;
+				LetGo(CrewSim::ERole::Runner);
+			}
+		}
+
+		// The newest one goes, with a week's pay so nobody leaves angry.
+		void LetGo(CrewSim::ERole Role)
+		{
+			int Newest = 0;
+			FCents Severance = 0;
+			for (const CrewSim::FWorker& Worker : Crew.Workers)
+			{
+				if (Worker.Status == CrewSim::EStatus::Working && Worker.Role == Role && Worker.Id > Newest)
+				{
+					Newest = Worker.Id;
+					Severance = Worker.Wage * World.Crew.Data.Rules.TiredAfterShifts;
+				}
+			}
+			if (Newest == 0 || Economy.Cash < Severance)
+			{
+				return;
+			}
+			CrewSim::FEvents Events;
+			if (CrewSim::Fire(Crew, World.Crew.Data, Newest, Severance, Events) == CrewSim::EResult::Done)
+			{
+				Spend(OutWages, Severance);
+				LastHireDay = Day; // see how the rest do before deciding again
 			}
 		}
 
@@ -1317,7 +1374,7 @@ namespace LongGame
 		// Doors on the evening's run: by car, or on foot before there is one. Someone who hears police are
 		// asking about them doesn't walk around with it in their backpack.
 		double RunRoom() const { return std::min(Car != 0 ? 12.0 : (LyingLow() ? 0.0 : World.Get("FootDoors")), Style.Get("WorkHours")); }
-		double CrewRoom() const { return 0.7 * 10.0 * Working(CrewSim::ERole::Runner); } // five days in seven
+		double CrewRoom() const { return 5.0 / 7.0 * static_cast<double>(World.Crew.Data.Roles[static_cast<int>(CrewSim::ERole::Runner)].WorkPerShift) * Working(CrewSim::ERole::Runner); } // five days in seven
 
 		void HandleEconomy(const EconomySim::FEvents& First)
 		{
@@ -1371,6 +1428,11 @@ namespace LongGame
 				Result.Orders += 1.0;
 				Result.Declined += bTake ? 0.0 : 1.0;
 				const bool bHands = Taken < DoorRoom() + RunRoom() + CrewRoom() && bWorth;
+				if (!bHands && Stock() - Promised - TurnedToday >= Grams)
+				{
+					TurnedToday += Grams;
+					TurnedAway += Grams * static_cast<double>(Setup.Rules.StartingPricePerGram) / 100.0 * Style.Get("PriceTimes");
+				}
 				if (!bTake)
 				{
 					(bHands ? NoStock : NoHands) += 1.0;
@@ -1535,6 +1597,7 @@ namespace LongGame
 				return;
 			}
 			Fresh[Grade] -= Wanted;
+			RunnerSales += bRunner ? static_cast<double>(Economy.Cash - Before) / 100.0 : 0.0;
 			SkillSim::PracticeRecipe(Skills, World.Skills.Data, "Bag_Zip", static_cast<float>(World.BagXp), Economy.Minute, Practices);
 			const bool bOfficer = Event.Customer == World.Undercover;
 			if (bDoor && World.On("UseHeat"))
@@ -1724,6 +1787,18 @@ namespace LongGame
 			return Mine / (Mine + Theirs);
 		}
 
+		/** Blocks where you make at least this share of the sales and have a runner to post. */
+		int PostedBlocks(double Share)
+		{
+			int Blocks = 0;
+			for (size_t Block = 0; Block < World.Blocks.size(); ++Block)
+			{
+				const double Demand = World.Blocks[Block].Buyers * World.Blocks[Block].Spend * World.SalesWindowDays / 7.0;
+				Blocks += Demand > 0.0 && BlockSales[Block] / Demand >= Share ? 1 : 0;
+			}
+			return std::min(Blocks, Working(CrewSim::ERole::Runner));
+		}
+
 		double ShareOf(int Crew) const
 		{
 			double Sales = 0.0;
@@ -1825,12 +1900,7 @@ namespace LongGame
 			// Leading a block costs upkeep once there is crew to hold it.
 			if (Day % 7 == 5 && CrewSim::CrewSize(Crew) > 0)
 			{
-				int Leads = 0;
-				for (size_t Block = 0; Block < World.Blocks.size(); ++Block)
-				{
-					const double Demand = World.Blocks[Block].Buyers * World.Blocks[Block].Spend * World.SalesWindowDays / 7.0;
-					Leads += Demand > 0.0 && BlockSales[Block] / Demand >= 0.35 ? 1 : 0;
-				}
+				const int Leads = PostedBlocks(0.35);
 				if (Leads > 0)
 				{
 					Spend(OutTurf, std::min(Economy.Cash, Usd(World.UpkeepPerBlock * std::pow(Leads, World.UpkeepPower))));
@@ -2130,7 +2200,7 @@ namespace LongGame
 		const std::pair<const char*, double> Numbers[] = {
 			{ "first_thousand", Result.FirstThousandDay }, { "first_crop", Result.FirstCropDay }, { "front", Result.FrontDay },
 			{ "second_front", Result.SecondFrontDay }, { "seller_done", Result.SellerDoneDay }, { "car", Result.CarDay }, { "case_opened", Result.CaseOpenedDay },
-			{ "first_search", Result.FirstSearchDay }, { "first_arrest", Result.FirstArrestDay }, { "searches", Result.Searches },
+			{ "first_search", Result.FirstSearchDay }, { "first_arrest", Result.FirstArrestDay }, { "first_hire", Result.FirstHireDay }, { "searches", Result.Searches },
 			{ "arrests", Result.Arrests }, { "road_arrests", Result.RoadArrests }, { "days_inside", Result.DaysInside },
 			{ "convictions", Result.Convictions }, { "workers_arrested", Result.WorkersArrested }, { "workers_left", Result.WorkersLeft },
 			{ "rival_moves", Result.RivalMoves }, { "stops", Result.Stops }, { "inspections", Result.Inspections }, { "knocks", Result.Knocks }, { "whispers", Result.Whispers }, { "false_whispers", Result.FalseWhispers },

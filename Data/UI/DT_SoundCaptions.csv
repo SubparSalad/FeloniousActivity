@@ -8,7 +8,17 @@ ScaleBeep,1,[Scale beeps],Effects,SW_Scale_Beep,The number on the scale stops ch
 PotDrips,1,[Water drips from the pot],Effects,SW_OverflowDrip,Water puddles under the pot.,The pot is full.
 Sprout,1,[A tiny crack from the soil],Effects,SW_SproutCrack,Two leaves push up through the soil.,Plays once a grow.
 Yawn,1,[You yawn],Effects,MS_Yawn,Light falls across the mattress.,The nudge that sleeping is a good idea. Never names or describes the player.
-Knock_Police,2,[Three hard knocks],Cues,None,The whole door jumps in its frame.,The first police knock. The thirty seconds start here (#273).
-Knock_PoliceLouder,2,[Harder knocking],Cues,None,The door shakes harder and the chain swings.,The middle of the thirty seconds.
-Knock_PoliceLast,2,[Pounding on the door],Cues,None,The door shakes without stopping.,The last ten seconds.
+Knock_Police,2,[Three hard knocks],Cues,MS_Knock_Police,The whole door jumps in its frame.,The first police knock. The thirty seconds start here (#273).
+Knock_PoliceLouder,2,[Harder knocking],Cues,MS_Knock_PoliceLouder,The door shakes harder and the chain swings.,The middle of the thirty seconds.
+Knock_PoliceLast,2,[Pounding on the door],Cues,SW_Knock_PoliceLast_Loop,The door shakes without stopping.,The last ten seconds.
+Knock_Doreen,2,[Three polite knocks],Cues,MS_Knock_Doreen,The door rattles in its frame.,
+Knock_Pruitt,2,[Two flat knocks],Cues,MS_Knock_Pruitt,The door rattles in its frame.,
+PaperUnderDoor,2,[Paper slides under the door],Effects,MS_PaperUnderDoor,The note lies on the floor inside the door.,A note or a notice or a flyer or the rival's card.
+FloorboardCrack,2,[The floorboard cracks],Effects,SW_Floorboard_Crack,A split runs across the board and it sits up at one corner.,The board was pried too hard and shows from now on.
+PipeBurst,2,[A pipe bursts under the sink],Effects,SW_Pipe_Burst,Water spreads across the kitchen floor.,
 PatrolCar,2,[A car slows down outside],Cues,MS_Spot_PatrolPass,Red and blue light crosses the ceiling once.,
+Knock_Plumber,4,[One knock],Cues,MS_Knock_Plumber,The door rattles in its frame.,He never knocks twice.
+PhoneRing,5,[Phone rings],Cues,SW_PhoneRing,The screen lights up with the caller's name and the phone shuffles across the table.,Somebody calling instead of texting. Rings up to six times.
+SmokeAlarm,5,[Smoke alarm],Effects,SW_SmokeAlarm_Loop,Smoke fills the top of the room and the alarm's red light blinks.,Dinner burned.
+PowerOut,5,[Everything hums down and stops],Effects,SW_Power_Out,Every light in the room goes out.,
+FanBoxBang,5,[A loud bang at the table],Effects,SW_FanBox_Bang,The box slams together and everything on the table jumps.,The homemade fan box was pushed together too hard. The whole floor hears it.

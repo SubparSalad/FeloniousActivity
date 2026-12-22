@@ -77,6 +77,8 @@ function weigh(size, grams = 0) {
   }
   throw new Error(`the scale never read ${wanted} g`);
 }
+// Puts every last bud of the tray on the pan.
+const emptyOntoPan = () => { while (take(core.send('add handful')).ok); };
 const newestBag = () => view.bags[view.bags.length - 1].number;
 // A day-one player with a stash, a first order and whatever bag was asked for.
 function firstOrder(seed = 7, numbers = {}) {
@@ -520,8 +522,52 @@ const scenarios = {
     check(Math.abs(full - view.trays[0].grams - view.scale.reading) < 0.11, 'what left the tray is on the pan');
     for (let i = 0; i < 40 && view.scale.reading > 0; i += 1) send('take handful');
     check(Math.abs(full - view.trays[0].grams) < 0.11, 'and it all goes back');
-    for (let i = 0; i < 60 && !view.can.weigh; i += 1) send('add handful');
+    emptyOntoPan();
     refused('add handful', 'TrayEmpty');
+  },
+
+  'The scale opens while there are buds anywhere on the table, and only then'() {
+    start(3);
+    same(view.can.weigh, 'NothingToWeigh', 'before the closet is open');
+    send('closet');
+    same(view.can.weigh, 'TrayInCloset', 'with the stash still in the closet');
+    send('stash');
+    same(view.can.weigh, '', 'with the stash on the table');
+    // Everything is on the pan: it has to be possible to come back for it.
+    emptyOntoPan();
+    same([view.trays[0].grams, view.can.weigh], [0, ''], 'with all of it on the pan');
+    while (view.scale.reading > 0) send('take handful');
+
+    // A harvest the scale isn't set to, and the stash it is set to used up.
+    plant();
+    for (let day = 0; day < 6 && view.pot.harvest === 'no'; day += 1) {
+      if (view.pot.soilWater < 0.5) pour(1.6);
+      setLamp();
+      nextDay();
+    }
+    send('cut');
+    wait(8000);
+    send('trim 6 8');
+    send('tray Tray1');
+    for (let i = 0; i < 40 && view.trays.some((t) => t.key === 'Tray1' && t.grams > 0); i += 1) {
+      while (view.scale.reading < 3 && take(core.send('add handful')).ok);
+      send('seal');
+    }
+    same(view.scale.tray, 'Tray1', 'the tray the scale takes from');
+    refused('add handful', 'TrayEmpty');
+    same(view.can.weigh, '', 'with the stash used up and a harvest beside it');
+    send('tray Tray2');
+    send('add handful');
+
+    // And with nothing left at all, it says so.
+    start(3);
+    send('closet');
+    send('stash');
+    for (let i = 0; i < 40 && view.trays.some((t) => t.grams > 0); i += 1) {
+      while (view.scale.reading < 3 && take(core.send('add handful')).ok);
+      send('seal');
+    }
+    same(view.can.weigh, 'TrayEmpty', 'with every bud in a bag');
   },
 
   'The first harvest is trimmed by hand and named, and the name goes on the bag'() {
@@ -693,6 +739,21 @@ scenarios['Closing the page loses nothing, wherever you were'] = () => inBrowser
   for (let second = 0; second < 40; second += 1) next.tick(1000);
   const later = next.view().clock;
   same(next.resume().view.clock, later, 'the clock after quitting and continuing');
+});
+
+scenarios['A save can be copied from the title before Continue, and pasted however a message broke its lines'] = () => inBrowser(async (leave) => {
+  const first = await loadCore({ engine: process.argv[3] });
+  same(first.exportSave(), '', 'with nothing played yet');
+  first.newGame({ seed: 7, tester: 'P1', numbers: { Rent: 200 } });
+  for (const command of ['closet', 'soil', 'seed']) first.send(command);
+  const save = first.exportSave();
+  leave();
+  const next = await loadCore({ engine: process.argv[3] });
+  check(next.exportSave() === save, 'the title copies the run that Continue would open');
+  for (const text of [`\n ${save}\r\n`, save.replace(/.{60}/g, '$&\r\n'), save.replace(/.{76}/g, '$& ')]) {
+    const pasted = next.importSave(text);
+    same([pasted.ok, pasted.view.pot && pasted.view.pot.planted, next.numbers()], [true, true, { Rent: 200 }], 'a save with breaks in it');
+  }
 });
 
 scenarios['Deleting everything leaves nothing of the page on the device, even from the middle of a run'] = () => inBrowser(async (leave, kept) => {

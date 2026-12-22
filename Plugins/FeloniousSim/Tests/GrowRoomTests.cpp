@@ -108,10 +108,15 @@ namespace
 
 SIM_TEST("the plant and its harvest play exactly as they did before a room could have air, mold or pests")
 {
-	// Taken from the plant model at commit a49702f, before any of this existed.
-	const std::uint64_t Before = 0x9395F87460CD3B2Full;
+	// The plant model at commit a49702f, before any of this existed, gives the same number. Jars stay
+	// shut in these runs, because opening one was changed on purpose later: see the second number.
+	const std::uint64_t Before = 0x60F581787DF8FC16ull;
 	SimTest::FPlantRunCounts Counts;
-	EXPECT_TRUE(SimTest::PlantFingerprint(&Counts) == Before, "every number of 240 grows is the same, to the last digit");
+	EXPECT_TRUE(SimTest::PlantFingerprint(false, &Counts) == Before, "every number of 240 grows is the same, to the last digit");
+	// The same grows with the jars opened now and then, since opening one stopped drying buds faster
+	// than the line does. Before that it was 0x9395F87460CD3B2F.
+	const std::uint64_t WithJarsOpened = 0xDCDCD171497EEA0Dull;
+	EXPECT_TRUE(SimTest::PlantFingerprint(true) == WithJarsOpened, "and with the jars opened, the same as the day that was fixed");
 	EXPECT_GT(Counts.Harvests, 150, "most runs reach a harvest, so the fingerprint covers drying and curing");
 	EXPECT_GT(Counts.Deaths, 20, "some plants die");
 	EXPECT_GT(Counts.Burned, 50, "some burn");
@@ -1632,10 +1637,16 @@ SIM_TEST("picking a moldy batch over throws some away and makes the rest fit to 
 
 SIM_TEST("a jar closed a little too damp smells of it before it molds, and opening it in time saves the batch")
 {
-	const auto JarFor = [](bool bOpened)
+	// Taken off the line a little too soon, so the jar's air is just damp enough for mold.
+	const auto AlmostDry = [](FBatch& Batch)
+	{
+		Batch.Moisture = DemoRules().DryMoisture + (DemoRules().JarMoldActivity + 0.02f - DemoRules().JarActivityAtDry) / DemoRules().JarActivityPerMoisture;
+		Batch.DryProgress = (DemoRules().WetMoisture - Batch.Moisture) / (DemoRules().WetMoisture - DemoRules().DryMoisture);
+	};
+	const auto JarFor = [&AlmostDry](bool bOpened)
 	{
 		FBatch Batch = CutFrom(RipePlant(0.5f), NewTroubles(DemoRoom()));
-		Batch.Moisture = DemoRules().DryMoisture + (DemoRules().JarMoldActivity + 0.02f - DemoRules().JarActivityAtDry) / DemoRules().JarActivityPerMoisture;
+		AlmostDry(Batch);
 		Batch.DrySmoothnessScore = DemoRules().DrySmoothness;
 		MoveToJar(Batch);
 		EXPECT_TRUE(JarSmellsDamp(Batch, DemoRules(), DemoRoom()), "it smells damp from the start");
@@ -1653,7 +1664,7 @@ SIM_TEST("a jar closed a little too damp smells of it before it molds, and openi
 	{
 		// Smelling damp is the warning, and there has to be time to come and open the jar.
 		FBatch Batch = CutFrom(RipePlant(0.5f), NewTroubles(DemoRoom()));
-		Batch.Moisture = DemoRules().DryMoisture + (DemoRules().JarMoldActivity + 0.02f - DemoRules().JarActivityAtDry) / DemoRules().JarActivityPerMoisture;
+		AlmostDry(Batch);
 		MoveToJar(Batch);
 		int Hours = 0;
 		while (!IsBadBatch(Batch, DemoRules(), DemoRoom()) && Hours < 10 * HoursPerDay)

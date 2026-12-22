@@ -8,6 +8,7 @@ import csv
 import importlib
 import io
 import random
+import re
 import shutil
 import subprocess
 import sys
@@ -57,6 +58,7 @@ class Workshop(unittest.TestCase):
         (self.root / "docs/level").mkdir(parents=True)
         shutil.copy(REPO / "docs/level/studio-layout.csv", self.root / "docs/level")
         (self.root / "SourceArt").symlink_to(REPO / "SourceArt")
+        (self.root / "Plugins").symlink_to(REPO / "Plugins")
 
     def replace(self, table, old, new):
         """Changes one piece of a table's text, the way somebody typing in VS Code would."""
@@ -403,6 +405,27 @@ class WhatTheGameNeeds(Workshop):
                 self.assert_says(f"Row {row}, column ", says.replace("her routine", "the routine"))
                 path.write_text(was, encoding="utf-8")
 
+    def test_a_knock_needs_its_caption(self):
+        people, captions = "Hallway/DT_HallPeople.csv", "UI/DT_SoundCaptions.csv"
+        for table, row, column, value, says in (
+                (people, "Lenny", "Knock", "Leny", "needs a row Knock_Leny in DT_SoundCaptions, for players who can't hear it. Did you mean Knock_Lenny?"),
+                (people, "Lenny", "Knock", "Police", "Knock_Police only arrives in demo version 2"),
+                (captions, "Knock_Lenny", "Version", "3", "Knock_Lenny only arrives in demo version 3")):
+            with self.subTest(row=row, column=column, value=value):
+                path = self.root / "Data" / table
+                was = path.read_text(encoding="utf-8")
+                self.set_cell(table, row, column, value)
+                self.assert_says("Row Lenny, column Knock: ", says, count=1)
+                path.write_text(was, encoding="utf-8")
+
+    def test_a_caption_needs_its_sound(self):
+        for row, sound, wanted in (("PhoneBuzz", "MS_PhoneBuz", "SW_PhoneBuz_01.wav"), ("ScaleBeep", "SW_ScaleBeep", "SW_ScaleBeep.wav"),
+                                   ("ScaleBeep", "MS_Scale_Beep", "SW_Scale_Beep_01.wav")):
+            with self.subTest(sound=sound):
+                self.set_cell("UI/DT_SoundCaptions.csv", row, "Sound", sound)
+                self.assert_says(f"Row {row}, column Sound: there is no {wanted} under SourceArt", count=1)
+                shutil.copy(REPO / "Data/UI/DT_SoundCaptions.csv", self.root / "Data/UI")
+
     def test_a_hiding_spot(self):
         gear, rules = "Growing/DT_Equipment.csv", "Crafting/DT_StashRules.csv"
         for table, row, column, value, says in (
@@ -506,6 +529,124 @@ class NotTooStrict(Workshop):
         self.assert_fine()
 
 
+class StatsAndAchievements(Workshop):
+    """docs/achievements.md: what the game counts, and what it gives an achievement for."""
+
+    STATS = "Progression/DT_TrackedStats.csv"
+    ACHIEVEMENTS = "Progression/DT_Achievements.csv"
+
+    def add_achievements(self, count, **cells):
+        """More rows like The Usual, each with its own name."""
+        path = self.root / "Data" / self.ACHIEVEMENTS
+        header, *lines = cells_of(path.read_text(encoding="utf-8"))
+        usual = next(line for line in lines if line[0] == "TheUsual")
+        out = io.StringIO()
+        for index in range(count):
+            row = {**dict(zip(header, usual)), "Name": f"Extra{index}", "DisplayName": f"Extra {index}", **cells}
+            csv.writer(out, lineterminator="\n").writerow(row.values())
+        path.write_text(path.read_text(encoding="utf-8") + out.getvalue(), encoding="utf-8")
+
+    def test_the_design_page_lists_every_achievement_as_the_table_has_it(self):
+        page = (REPO / "docs/achievements.md").read_text(encoding="utf-8")
+        for name, row in check_data.read_table(REPO / "Data" / self.ACHIEVEMENTS).rows.items():
+            self.assertIn(f"| {row['DisplayName']} | {row['Description']} |", page, f"{name} in docs/achievements.md")
+
+    def test_a_title_about_a_stat_nobody_keeps(self):
+        self.set_cell("Progression/DT_Titles.csv", "FairWeight", "Stat", "FullBagsShare")
+        self.assert_says("DT_Titles.csv", 'there is no row "FullBagsShare" in DT_TrackedStats', "FullBagShare", count=1)
+
+    def test_a_stat_from_a_name_the_code_no_longer_has(self):
+        self.set_cell(self.STATS, "BagsSold", "RecordedBy", "Economy/EconomyModel.h:SaleFinished")
+        self.assert_says("Row BagsSold, column RecordedBy", '"SaleFinished" is not in Economy/EconomyModel.h any more', count=1)
+
+    def test_a_stat_from_a_header_that_isnt_there(self):
+        self.set_cell(self.STATS, "BagsSold", "RecordedBy", "Economy/SalesModel.h:SaleCompleted")
+        self.assert_says('no header "Economy/SalesModel.h"', count=1)
+
+    def test_a_stat_from_a_story_event_with_a_typo(self):
+        self.set_cell(self.STATS, "SecretFound", "RecordedBy", "Story:Story.Secret.Fuond")
+        self.assert_says('no event "Story.Secret.Fuond" in DT_StoryTags', "Story.Secret.Found", count=1)
+
+    def test_a_stat_from_words(self):
+        self.set_cell(self.STATS, "BagsSold", "RecordedBy", "the selling model")
+        self.assert_says('"the selling model" is not a place a stat can come from', count=1)
+
+    def test_a_stat_nothing_records_has_to_say_so(self):
+        self.set_cell(self.STATS, "LicenseHeld", "Missing", "")
+        self.assert_says("Row LicenseHeld, column Missing", "Say what the simulation still has to record", count=1)
+
+    def test_a_stat_nothing_uses(self):
+        self.set_cell(self.STATS, "BagsSold", "bOnEndCard", "False")
+        self.set_cell(self.ACHIEVEMENTS, "OpenForBusiness", "Stat", "PlantsHarvested")
+        self.assert_says("Row BagsSold", "kept but never used", count=1)
+
+    def test_an_achievement_that_comes_before_its_stat(self):
+        self.set_cell(self.ACHIEVEMENTS, "StillHere", "Stat", "ProblemsCured")
+        self.assert_says("Row StillHere, column Stat", "ProblemsCured only arrives in demo version 4", count=1)
+
+    def test_an_achievement_everybody_would_earn_on_the_first_night(self):
+        self.set_cell(self.ACHIEVEMENTS, "SomethingAboutMitch", "JudgedAt", "DayEnd")
+        self.assert_says("Row SomethingAboutMitch, column JudgedAt", "earned on the first night", count=1)
+
+    def test_an_achievement_that_needs_nothing(self):
+        self.set_cell(self.ACHIEVEMENTS, "FirstThousand", "Threshold", "0")
+        self.assert_says("Row FirstThousand, column Threshold", "reached before anybody plays", count=1)
+
+    def test_an_achievement_for_an_average(self):
+        self.set_cell(self.ACHIEVEMENTS, "TenGrand", "Stat", "FullBagShare")
+        self.assert_says("Row TenGrand, column Stat", "Averages are for titles", count=1)
+
+    def test_a_yes_or_no_with_a_number(self):
+        self.set_cell(self.ACHIEVEMENTS, "HiMom", "Threshold", "3")
+        self.assert_says("Row HiMom, column Threshold", "is a yes or no", count=1)
+
+    def test_a_closest_call_the_wrong_way_round(self):
+        self.set_cell(self.ACHIEVEMENTS, "CuttingItFine", "Comparison", "AtLeast")
+        self.assert_says("Row CuttingItFine, column Comparison", "keeps the lowest", count=1)
+
+    def test_moving_up_before_the_demo_can_end_that_way(self):
+        self.set_cell(self.ACHIEVEMENTS, "Enough", "JudgedAt", "MoveUp")
+        self.assert_says("Row Enough, column Version", "endings arrive in demo version 6", count=1)
+
+    def test_no_achievement_for_selling_to_someone_in_trouble(self):
+        self.set_cell(self.STATS, "TroubleEased", "RecordedBy", "Story:Story.Lenny.SoldAnyway")
+        self.assert_says("Row NotTonight, column Stat", "no achievement is ever given for that", count=1)
+
+    def test_no_achievement_for_using_product(self):
+        self.set_cell(self.STATS, "TroubleEased", "RecordedBy", "Story:Smoke.Shared")
+        self.assert_says("Row NotTonight, column Stat", "no achievement is ever given for that", count=2)     # the story has no such event either
+
+    def test_names_suit_all_ages(self):
+        self.set_cell(self.ACHIEVEMENTS, "TopShelf", "DisplayName", "High Times")
+        self.assert_says("Row TopShelf, column DisplayName", 'says "High"', count=1)
+
+    def test_two_achievements_with_one_name(self):
+        self.set_cell(self.ACHIEVEMENTS, "TopShelf", "DisplayName", "enough")
+        self.assert_says('is also the name of', count=1)
+
+    def test_a_description_that_doesnt_fit(self):
+        self.set_cell(self.ACHIEVEMENTS, "TopShelf", "Description", "Grow " + "and grow " * 12 + "a batch.")
+        self.assert_says("Row TopShelf, column Description", "100 is the most that fits", count=1)
+
+    def test_more_achievements_than_steam_gives_a_new_game(self):
+        self.add_achievements(43, Release="Update2")
+        self.assert_says("has 101 rows, and Steam gives a new game 100", count=1)
+
+    def test_a_launch_that_leaves_the_updates_no_room(self):
+        self.add_achievements(7)
+        self.assert_says("has 61 achievements by Early Access", count=1)
+
+    def test_mostly_about_money(self):
+        for row in ("ItsSunday", "HiMom", "GoodForIt", "WhatSmell", "ColdCase", "PlantDoctor"):
+            self.set_cell(self.ACHIEVEMENTS, row, "Path", "Money")
+        self.assert_says("has 11 Money achievements out of 54", "At most 20% are for money", count=1)
+
+    def test_a_way_to_play_that_is_left_out(self):
+        for row in ("OnTheBooks", "Enough"):
+            self.set_cell(self.ACHIEVEMENTS, row, "Path", "GettingBy")
+        self.assert_says("has only 3 achievements for StayingSmall", count=1)
+
+
 class RulesBetweenCells(Workshop):
     def test_a_grade_line_above_the_next_one(self):
         self.set_cell("Growing/DT_PlantRules.csv", "VersionOne", "GradeLoudMin", "95")
@@ -558,6 +699,12 @@ class RulesBetweenCells(Workshop):
         # Every message of a rule starts with a file, and with a row where there is one.
         self.set_cell("Growing/DT_Equipment.csv", "Lamp_GC75", "LightOutput", "0")
         self.assert_says("Data/Growing/DT_Equipment.csv:3:", "Row Lamp_GC75, column LightOutput", count=1)
+
+
+class TheLadder(Workshop):
+    def test_a_block_asks_for_the_savings_the_ladder_planned(self):
+        self.set_cell("Progression/DT_Unlocks.csv", "Block_Hold", "ReqAmount", "20000")
+        self.assert_says("Row Boss: DT_Unlocks asks for $20,000 saved to get Block, but the rung before moves up at $45,000.", count=1)
 
 
 class GearThatWears(Workshop):
@@ -613,6 +760,24 @@ class GearThatWears(Workshop):
     def test_cleaning_practice_that_would_count_twice(self):
         self.set_cell("Crafting/DT_Recipes.csv", "Clean_TrimKit", "Xp", "3")
         self.assert_says("Row Clean_TrimKit, column Xp", "Gear.Repaired", count=1)
+
+    def test_a_fan_that_drifts_like_a_scale(self):
+        self.set_cell(self.WEAR, "Fan_Clip", "DriftGrams", "0.2")
+        self.assert_says("Row Fan_Clip, column DriftGrams", "isn't a scale", "Put 0", count=1)
+
+    def test_a_scale_that_drifts_while_nobody_uses_it(self):
+        self.set_cell(self.WEAR, "Scale_Pocket", "WearsBy", "Days")
+        self.assert_says("Row Scale_Pocket, column WearsBy", "Put DaysUsed", count=1)
+
+    def test_a_scale_that_wears_and_never_drifts(self):
+        self.set_cell(self.WEAR, "Scale_Pocket", "DriftGrams", "0")
+        self.assert_says("Row Scale_Pocket, column WornShare", "DriftGrams", count=1)
+
+    def test_a_scale_that_drifts_before_anything_can_set_it_right(self):
+        self.set_cell("Crafting/DT_Recipes.csv", "Calibrate_Scale", "Version", "5")
+        self.set_cell("Crafting/DT_RecipeSteps.csv", "Calibrate_Scale_1", "Version", "5")
+        self.set_cell("Crafting/DT_RecipeLearning.csv", "CalibrateScale_Start", "Version", "5")
+        self.assert_says("Row Scale_Pocket, column DriftGrams", "no Repair recipe", "version 4", count=1)
 
 
 class TrashThatTalks(Workshop):
@@ -783,6 +948,363 @@ class LearningARecipe(Workshop):
         self.assert_says("Row Mylar_Plumber, column Teacher", "DT_Unlocks", "Data/Progression/DT_Unlocks.csv", "DT_RecipeLearning", count=2)
 
 
+class NamesAndSigns(Workshop):
+    """The invented brands and the words on the walls (docs/world/town-guide.md)."""
+
+    BRANDS, SIGNS = "World/DT_Brands.csv", "World/DT_Signs.csv"
+
+    def test_one_name_is_one_brand(self):
+        self.set_cell(self.BRANDS, "Hushfoot", "DisplayName", "glowcrate")
+        self.assert_says("Row Hushfoot, column DisplayName: ", "already the name in row Glowcrate", count=1)
+
+    def test_a_brand_cant_have_a_strains_name(self):
+        self.set_cell(self.BRANDS, "Kilnwater", "DisplayName", "Short Notice")
+        self.assert_says("Row Kilnwater, column DisplayName: ", "DT_Seeds, row ShortNotice", count=1)
+
+    def test_a_shop_is_called_the_same_on_the_map(self):
+        self.set_cell("World/DT_Places.csv", "CornerStore", "DisplayName", "Sundown Grocery")
+        self.assert_says("Row SunupGrocery, column DisplayName: ", '"Sundown Grocery"', count=1)
+
+    def test_a_name_nobody_looked_up_is_refused(self):
+        self.set_cell(self.BRANDS, "Nowish", "CheckedOn", "yes")
+        self.assert_says("Row Nowish, column CheckedOn: ", "the day somebody searched", count=1)
+
+    def test_a_name_was_looked_up_on_a_real_day_that_has_been(self):
+        for day in ("2099-01-01", "2026-02-31"):
+            with self.subTest(day=day):
+                self.set_cell(self.BRANDS, "Nowish", "CheckedOn", day)
+                self.assert_says("Row Nowish, column CheckedOn: ", count=1)
+
+    def test_a_shop_sign_says_the_shops_name(self):
+        self.set_cell(self.SIGNS, "Brick_Grocery", "Text", "SUNSET GROCERY")
+        self.assert_says("Row Brick_Grocery, column Text: ", 'the brand is called "Sunup Grocery"', count=1)
+
+    def test_a_phone_number_on_a_wall_is_nobodys(self):
+        self.set_cell(self.SIGNS, "Yard_Pizza", "SmallText", "Call 555-2368")
+        self.assert_says("Row Yard_Pizza, column SmallText: ", "Use one from 555-0100 to 555-0199", count=1)
+
+    def test_the_bench_has_the_number_you_ring_from_the_station(self):
+        self.set_cell(self.SIGNS, "Brick_Bench", "SmallText", "Night Heron Bail Bonds, 555-0134")
+        self.assert_says("Row Brick_Bench, column SmallText: ", "answers 555-0133", count=1)
+
+    def test_a_new_gear_brand_has_to_be_checked_first(self):
+        self.set_cell("Growing/DT_Equipment.csv", "Lamp_GC75", "Brand", "Windly")
+        self.assert_says("Data/Growing/DT_Equipment.csv", "Row Lamp_GC75, column Brand: ", '"Windly" has no row in DT_Brands', count=1)
+
+    def test_a_sign_comes_down_after_it_goes_up(self):
+        self.set_cell(self.SIGNS, "Market_LetParole", "ComesDown", "Stage3")
+        self.assert_says("Row Market_LetParole, column ComesDown: ", "Put a later one, or Never", count=1)
+
+    def test_a_sign_nobody_can_walk_up_to_yet(self):
+        self.set_cell(self.SIGNS, "Towers_Name", "Release", "Stage3")
+        self.assert_says("Row Towers_Name, column Release: ", "nobody can walk on Calder_Towers", "Put Stage4 or later", count=1)
+
+    def test_a_sign_hangs_on_its_own_block(self):
+        self.set_cell(self.SIGNS, "Brick_Change", "Block", "Kilnside_Halcyon")
+        self.assert_says("Row Brick_Change, column Block: ", "CornerStore stands on Kilnside_Brickyard", count=1)
+
+    def test_a_sign_too_long_to_read_in_passing(self):
+        self.set_cell(self.SIGNS, "Shops_CarWash", "Text", "QUARRY ROAD CAR WASH AND DETAILING CENTER")
+        self.assert_says("Row Shops_CarWash, column Text: ", "32 is what fits on a ShopSign", count=1)
+
+    def test_every_place_you_can_see_has_a_sign(self):
+        path = self.root / "Data" / self.SIGNS
+        path.write_text("".join(line for line in path.read_text(encoding="utf-8").splitlines(True) if ",BankMachine," not in line),
+                        encoding="utf-8")
+        self.assert_says("Data/World/DT_Places.csv", "Row BankMachine: ", "has no sign in DT_Signs", count=1)
+
+
+class TheRadio(Workshop):
+    """What may be on the news, when, and in whose words (docs/audio/radio.md)."""
+
+    ITEMS, LINES, BARKS = "Radio/DT_RadioItems.csv", "Radio/DT_RadioLines.csv", "Story/DT_Barks.csv"
+
+    def without(self, table, start):
+        path = self.root / "Data" / table
+        path.write_text("".join(line for line in path.read_text(encoding="utf-8").splitlines(True) if not line.startswith(start)),
+                        encoding="utf-8")
+
+    def test_both_stations_have_every_story(self):
+        self.without(self.BARKS, "NewsAngry_News_Smell_")
+        self.assert_says("Data/Radio/DT_RadioItems.csv", "Row News_Smell: ", "has no line for NewsAngry", count=1)
+
+    def test_a_line_with_no_item_would_never_play(self):
+        self.set_cell(self.BARKS, "NewsCalm_News_Bus_01", "Situation", "News_Buss")
+        self.assert_says("Row NewsCalm_News_Bus_01, column Situation: ", "Did you mean News_Bus?")
+
+    def test_later_lines_dont_go_in_the_demos_table(self):
+        self.set_cell(self.ITEMS, "News_Pothole", "Version", "0")
+        self.assert_says("Row NewsCalm_News_Pothole_01: ", "its lines go in DT_RadioLines", count=2)
+
+    def test_only_a_newsreader_is_on_the_radio(self):
+        self.set_cell(self.BARKS, "NewsCalm_News_Bus_01", "Channel", "Door")
+        self.assert_says("Row NewsCalm_News_Bus_01, column Speaker: ", "NewsCalm and NewsAngry are on the radio")
+
+    def test_a_story_too_long_for_a_bulletin(self):
+        self.set_cell(self.BARKS, "NewsCalm_News_Bus_01", "Line", " ".join(["bus"] * 21))
+        self.assert_says("Row NewsCalm_News_Bus_01, column Line: ", "is 21 words, and 20 is the most for Story", count=1)
+
+    def test_a_number_is_written_the_way_its_said(self):
+        self.set_cell(self.BARKS, "NewsCalm_News_Bus_01", "Line", "The number 9 bus is late.")
+        self.assert_says("Row NewsCalm_News_Bus_01, column Line: ", "has a number in digits", count=1)
+
+    def test_odile_never_shouts_and_buck_always_does(self):
+        self.set_cell(self.BARKS, "NewsCalm_News_Bus_01", "Line", "The bus is LATE.")
+        self.set_cell(self.BARKS, "NewsAngry_News_Bus_01", "Line", "The bus is late.")
+        self.assert_says("The calm station never raises its voice", "has 0 words in capitals", count=2)
+
+    def test_nobody_shouts_a_serious_story(self):
+        self.set_cell(self.ITEMS, "News_Smell", "bSerious", "True")
+        self.assert_says("Row NewsAngry_News_Smell_01, column Line: ", "This one is serious", count=1)
+
+    def test_a_story_about_something_the_game_doesnt_have(self):
+        self.set_cell(self.ITEMS, "News_Smell", "Trigger", "SmellLeek")
+        self.assert_says("Row News_Smell, column Trigger: ", "Did you mean SmellLeak?", "no story for the heat event SmellLeak", count=2)
+
+    def test_a_story_cant_come_before_its_cause(self):
+        self.set_cell(self.ITEMS, "News_Bridge", "Release", "Stage2")
+        self.assert_says("Row News_Bridge, column Trigger: ", "Checkpoint", "Stage2")
+
+    def test_the_news_never_gives_away_an_undercover_buyer(self):
+        self.set_cell(self.ITEMS, "News_Friendly", "Trigger", "UndercoverSale")
+        self.assert_says("Row News_Friendly, column Trigger: ", "can never be on the news", "who they had just sold to")
+
+    def test_the_day_summary_says_it_first(self):
+        self.set_cell(self.ITEMS, "News_Smell", "WaitDays", "0")
+        self.assert_says("Row News_Smell, column WaitDays: ", "the day's summary tells the player first", count=1)
+
+    def test_a_regular_says_it_before_the_radio_does(self):
+        self.set_cell(self.ITEMS, "News_Boiler", "WaitDays", "0")
+        self.assert_says("Row News_Boiler, column WaitDays: ", "Caretaker tells the player", count=1)
+
+    def test_the_radio_warns_when_nobody_else_does(self):
+        self.set_cell(self.ITEMS, "News_WetWeek", "ReactsTo", "None")
+        self.set_cell(self.ITEMS, "News_WetWeek", "Trigger", "None")
+        self.set_cell(self.ITEMS, "News_WetWeek", "FreshDays", "0")
+        self.assert_says("no story for the week Rain", "the radio has to", count=1)
+
+    def test_the_last_legal_day_is_always_announced(self):
+        self.set_cell(self.ITEMS, "News_Vote", "Trigger", "Announced")
+        self.assert_says("no story for Voted", "The player is always told the date", count=1)
+
+    def test_what_happens_at_the_players_own_door_stays_there(self):
+        for tag in ("Visitor.Arrived.Undercover", "Room.Gift.MitchCard", "Story.Mom.Knows", "Customer.Nadia.Loyal"):
+            with self.subTest(tag=tag):
+                self.set_cell(self.ITEMS, "News_Pipes", "Trigger", tag)
+                self.assert_says("Row News_Pipes, column Trigger: ", f"{tag} can never be on the news")
+
+    def test_a_tip_to_the_police_isnt_news(self):
+        self.set_cell(self.ITEMS, "News_Cheap", "Trigger", "CallItIn")
+        self.assert_says("Row News_Cheap, column Trigger: ", "it's only a tip", count=1)
+
+    def test_the_player_sees_it_before_the_radio_says_it(self):
+        self.set_cell(self.ITEMS, "News_Inspector", "WaitDays", "0")
+        self.assert_says("Row News_Inspector, column WaitDays: ", "sees it for themselves", count=1)
+
+    def test_a_new_law_and_a_checkpoint_are_said_at_once(self):
+        self.set_cell(self.ITEMS, "News_Vote", "WaitDays", "14")
+        self.set_cell(self.ITEMS, "News_Bridge", "WaitDays", "5")
+        self.assert_says("Row News_Vote, column WaitDays: ", "Row News_Bridge, column WaitDays: ", "while there's still time", count=2)
+
+    def test_a_story_cant_wait_for_something_a_later_version_adds(self):
+        scenes = "Story/DT_StoryScenes.csv"
+        for name, row in check_data.read_table(REPO / "Data" / scenes).rows.items():
+            if "Room.Pipe.Burst" in (row["Event"], row["StartsOn"], row["OnlyIf"]):
+                self.set_cell(scenes, name, "Version", "6")
+        self.assert_says("Row News_Pipes, column Trigger: ", "Room.Pipe.Burst first happens in demo version 6, and this row is in 5")
+
+    def test_every_bulletin_has_a_start_an_end_and_the_weather(self):
+        for item, piece in (("News_Close", "no row with Kind Close"), ("News_Rain", "when it's Rain")):
+            with self.subTest(item=item):
+                for table, start in ((self.ITEMS, item + ","), (self.BARKS, f"NewsCalm_{item}_"), (self.BARKS, f"NewsAngry_{item}_")):
+                    self.without(table, start)
+                self.assert_says("Data/Radio/DT_RadioItems.csv", piece)
+
+    def test_a_row_says_the_same_thing_everywhere(self):
+        self.set_cell(self.ITEMS, "News_Bus", "Release", "Stage2")
+        self.set_cell(self.BARKS, "NewsCalm_News_Goose_01", "Version", "6")
+        self.set_cell(self.ITEMS, "Ident_Dial", "Kind", "Story")
+        self.assert_says("Row News_Bus, column Release: has to be Stage3", "Row NewsCalm_News_Goose_01, column Version: is 6",
+                         "Row Ident_Dial: is a Story, so its name starts with News_", count=3)
+
+    def test_the_radio_isnt_there_before_version_five(self):
+        self.set_cell(self.ITEMS, "News_Bus", "Version", "1")
+        self.assert_says("Row News_Bus, column Version: ", "the radio arrives in version 5")
+
+    def test_the_news_never_knows_anybodys_name(self):
+        for name in ("Lenny", "Pruitt", "Halcyon"):
+            with self.subTest(name=name):
+                self.set_cell(self.BARKS, "NewsCalm_News_Bus_01", "Line", f"The bus is late. So is {name}.")
+                self.assert_says("Row NewsCalm_News_Bus_01, column Line: ", f"names {name}", count=1)
+
+    def test_a_story_cant_follow_one_that_may_never_happen(self):
+        self.set_cell(self.ITEMS, "News_GooseMoved", "Follows", "News_Smell")
+        self.assert_says("Row News_GooseMoved, column Follows: ", "might never be heard", count=1)
+
+    def test_a_story_cant_follow_itself(self):
+        self.set_cell(self.ITEMS, "News_GooseMoved", "Follows", "News_GooseMoved")
+        self.assert_says("Row News_GooseMoved, column Follows: ", "not the same one", count=1)
+
+    def test_an_ad_is_for_a_brand(self):
+        self.set_cell(self.ITEMS, "Ad_Nowish", "Brand", "None")
+        self.assert_says("Row Ad_Nowish, column Brand: ", "An ad is for a brand", count=1)
+
+
+class ABulletin(unittest.TestCase):
+    """Tools/radio.py prints what the two stations would say."""
+
+    def say(self, *words):
+        return subprocess.run([sys.executable, str(TOOLS / "radio.py"), *words], capture_output=True, text=True)
+
+    def test_has_two_stories_and_the_weather_on_both_stations(self):
+        result = self.say("SmellLeak", "Rain")
+        self.assertEqual((result.returncode, result.stderr), (0, ""))
+        for piece in ("Corvale Radio, 109.1", "Corvale Louder, 109.5", "It isn't gas.", "The garden show", "RAIN!"):
+            self.assertIn(piece, result.stdout)
+
+    def test_takes_about_half_a_minute(self):
+        radio = importlib.import_module("radio")
+        check_data.check_cells(check_data.read_tables())
+        shortest, longest = radio.lengths()
+        self.assertGreater(shortest, 15)
+        self.assertLess(longest, 32)
+        self.assertEqual(radio.bulletin(["News_LookIn", "News_Bus"], "News_Dry"),
+                         ["News_Open", "News_Bus", "News_LookIn", "News_Dry", "News_Close"])
+
+    def test_says_what_it_cant_do(self):
+        for words, answer in ((["Smel"], "no story or weather called Smel"), (["Rain", "Storm"], "one kind of weather"),
+                              (["Bus", "bus"], "never says the same thing twice"), (["Bus", "Goose", "Rent"], "has 2 stories")):
+            with self.subTest(words=words):
+                result = self.say(*words)
+                self.assertEqual((result.returncode, result.stderr), (2, ""))
+                self.assertIn(answer, result.stdout)
+
+
+class WhatTheGameRefuses(Workshop):
+    """Tables that look fine cell by cell, and that the game's own code won't load."""
+
+    def delete_row(self, table, row):
+        path = self.root / "Data" / table
+        lines = cells_of(path.read_text(encoding="utf-8"))
+        kept = [line for line in lines if line[0] != row]
+        self.assertEqual(len(kept), len(lines) - 1, f"{table} should have the row {row}")
+        out = io.StringIO()
+        csv.writer(out, lineterminator="\n").writerows(kept)
+        path.write_text(out.getvalue(), encoding="utf-8")
+
+    def test_any_table_with_no_rows_left(self):
+        for table in ("Audio/DT_Soundscape.csv", "Law/DT_CaseCharges.csv", "Story/Tokens.csv"):
+            path = self.root / "Data" / table
+            path.write_text(path.read_text(encoding="utf-8").split("\n")[0] + "\n", encoding="utf-8")
+        self.assert_says("Data/Audio/DT_Soundscape.csv", "Data/Law/DT_CaseCharges.csv", "Data/Story/Tokens.csv",
+                         "has its column names and no rows", count=3)
+
+    def test_no_data_folder(self):
+        shutil.rmtree(self.root / "Data")
+        self.assert_says("The Data folder is missing", "Discard Changes", count=1)
+
+    def test_a_hiding_spot_that_does_something_else(self):
+        self.set_cell("Growing/DT_Equipment.csv", "Stash_Floorboard", "Effect", "PlantFood")
+        self.assert_says("Row Stash_Floorboard, column Effect", "Put Concealment.", count=1)
+
+    def test_rules_that_code_plays_by(self):
+        for table, row in (("Law/DT_CaseRules.csv", "Stage3"), ("Progression/DT_SkillRules.csv", "Hardcore"),
+                           ("Road/DT_RoadRules.csv", "Update1"), ("World/DT_TravelModes.csv", "Walk")):
+            self.delete_row(table, row)
+        self.replace("Money/DT_MoneyRules.csv", "\nStandard,", "\nNormal,")
+        self.set_cell("Core/DT_GameRules.csv", "FullGame", "MoneyRules", "Normal")
+        self.assert_says("needs a row named Stage3", "needs a row named Standard", "needs a row named Hardcore", "needs a row named Update1",
+                         "needs a row named Walk", count=5)
+
+    def test_a_deposit_report_with_no_amount(self):
+        self.set_cell("Money/DT_MoneyLaws.csv", "CashDepositReport", "AmountUSD", "0")
+        self.assert_says("Row CashDepositReport, column AmountUSD", "Structuring", "above 0", count=1)
+
+    def test_a_deposit_report_with_no_amount_in_a_place_without_structuring(self):
+        self.set_cell("Money/DT_MoneyLaws.csv", "CashDepositReport", "AmountUSD", "0")
+        self.set_cell("Money/DT_MoneyLaws.csv", "Structuring", "bInForce", "False")
+        self.assertEqual(self.run_check().returncode, 0)
+
+    def test_something_an_arrest_doesnt_mention(self):
+        self.delete_row("Progression/DT_CaughtCarryover.csv", "Turf")
+        self.assert_says("Data/Progression/DT_CaughtCarryover.csv", "needs a row named Turf", count=1)
+
+    def test_something_an_arrest_cant_know(self):
+        self.replace("Progression/DT_CaughtCarryover.csv", "\nTurf,", "\nPlanes,")
+        self.assert_says("Row Planes", "needs a row named Turf", count=2)
+
+    def test_a_milestone_the_code_looks_for(self):
+        self.delete_row("Progression/DT_SkillMilestones.csv", "Hort_Thirst")
+        self.assert_says("Data/Progression/DT_SkillMilestones.csv", "needs a row named Hort_Thirst", count=1)
+
+    def test_a_top_skill_level_that_makes_crews_too_careful(self):
+        self.set_cell("Progression/DT_SkillRules.csv", "Standard", "MaxSkillLevel", "100")
+        self.assert_says("Row Update2, column CarePerLevelPercent", "100", count=1)
+
+    def test_pockets_that_come_after_the_road(self):
+        self.set_cell("Road/DT_CarryPlaces.csv", "OnYou", "Release", "Update1")
+        self.assert_says("Row OnYou, column Release", "Put Stage3", count=1)
+
+    def test_a_dog_with_a_worse_nose_than_an_officer(self):
+        self.set_cell("Road/DT_RoadRules.csv", "Update1", "DogLimitGrams", "50")
+        self.assert_says("Row Update1, column DogLimitGrams", "SmellLimitGrams (28)", count=1)
+
+    def test_a_tag_that_runs_out_before_its_warning(self):
+        self.set_cell("Road/DT_RoadRules.csv", "Stage3", "TagRenewDays", "3")
+        self.assert_says("Row Stage3, column TagWarnDays", "TagRenewDays (3)", count=1)
+
+    def test_a_no_that_comes_too_late(self):
+        self.set_cell("Road/DT_StopAnswers.csv", "Look_No", "Release", "Update1")
+        self.assert_says("Data/Road/DT_StopAnswers.csv", "refuse a search", "Stage3", count=1)
+
+    def test_feet_and_a_car_with_no_room(self):
+        self.set_cell("World/DT_TravelModes.csv", "Walk", "CarryLiters", "0")
+        self.set_cell("World/DT_TravelModes.csv", "Car", "CarryLiters", "0")
+        self.assert_says("Row Walk, column CarryLiters", "Row Car, column CarryLiters", count=2)
+
+    def test_a_bus_has_no_room_of_its_own(self):
+        """Nobody drives the bus, so what it carries is only a design note."""
+        self.set_cell("World/DT_TravelModes.csv", "Bus", "CarryLiters", "0")
+        self.assertEqual(self.run_check().returncode, 0)
+
+
+class LettersNobodySees(Workshop):
+    """Characters that look like nothing, or like something else, in the editor and in the game."""
+
+    def test_a_character_with_no_width(self):
+        self.replace("Economy/DT_PackageSizes.csv", "Eighth,1,an eighth,", "Eighth,1,an\u200b eighth,")
+        self.assert_says("Row Eighth, column DisplayName", "nobody can see", "Put an eighth.", count=1)
+
+    def test_a_control_character(self):
+        self.replace("Economy/DT_PackageSizes.csv", "Eighth,1,an eighth,", "Eighth,1,an eighth\x07,")
+        self.assert_says("Row Eighth, column DisplayName", "nobody can see", "Put an eighth.", count=1)
+
+    def test_text_saved_in_the_wrong_character_set(self):
+        for broken in ("caf\u00c3\u00a9", "it\u00e2\u20ac\u2122s", "caf\ufffd"):
+            with self.subTest(broken):
+                self.set_cell("Economy/DT_PackageSizes.csv", "Eighth", "DisplayName", broken)
+                self.assert_says("Row Eighth, column DisplayName", broken, "wrong character set", count=1)
+
+    def test_letters_from_other_languages(self):
+        self.set_cell("Economy/DT_PackageSizes.csv", "Eighth", "DisplayName", "un huiti\u00e8me \u00c3 \u00c2 \u20ac \u65e5\u672c")
+        self.assertEqual(self.run_check().returncode, 0, self.run_check().stdout)
+
+    def test_digits_from_another_keyboard(self):
+        """Unreal only reads 0 to 9. Python's own idea of a digit is wider."""
+        for digits in ("\u0663\u0665", "\uff13\uff15"):
+            with self.subTest(digits):
+                self.set_cell("Economy/DT_PackageSizes.csv", "Eighth", "StreetPriceUSD", digits)
+                self.assert_says("Row Eighth, column StreetPriceUSD", "is not a plain number", count=1)
+
+    def test_a_line_break_after_a_name_or_a_number(self):
+        self.set_cell("Economy/DT_PackageSizes.csv", "Eighth", "StreetPriceUSD", "35\n")
+        self.assert_says("Row Eighth, column StreetPriceUSD", count=1)
+
+    def test_a_line_break_in_a_row_name(self):
+        self.replace("Economy/DT_PackageSizes.csv", "\nEighth,1,", '\n"Eighth\n",1,')
+        self.assert_says("has to be one word of letters", "Put Eighth.")
+
+
 class BigChanges(Workshop):
     """An extra zero is still a good number, so the check asks about it instead of failing."""
 
@@ -938,6 +1460,13 @@ class TheSchema(unittest.TestCase):
                 ("Growing/DT_PlantStrains.csv", "PotencyPercent", "20%", "Put 20.")):
             with self.subTest(column=column, typed=typed):
                 self.assertIn(says, self.problem_with(table, column, typed))
+
+    def test_names_the_code_looks_for(self):
+        code = REPO / "Plugins/FeloniousSim/Source/FeloniousSim/Public/Progression"
+        holdings = (code / "Carryover.h").read_text(encoding="utf-8").split("HoldingNames[HoldingCount] = {")[1].split("}")[0]
+        self.assertEqual(re.findall(r'"(\w+)"', holdings), check_data.HOLDINGS)
+        milestones = (code / "SkillModel.h").read_text(encoding="utf-8").split("namespace MilestoneRow")[1].split("\n\t}")[0]
+        self.assertEqual(re.findall(r'"(\w+)"', milestones), check_data.MILESTONES_READ)
 
     def test_just_over_1_in_a_share_isnt_a_percent(self):
         self.assertNotIn("%", self.problem_with("Growing/DT_Equipment.csv", "LightOutput", "1.2"))

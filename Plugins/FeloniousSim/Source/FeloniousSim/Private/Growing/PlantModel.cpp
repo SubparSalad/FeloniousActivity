@@ -191,7 +191,7 @@ namespace PlantSim
 				const float FloweringHours = Strain.FloweringDays * Day;
 				if (FloweringHours > 0.f)
 				{
-					Plant.BudGrams += Strain.MaxDryYieldGrams * Plant.Frame * BudCare * Hours / FloweringHours;
+					Plant.BudGrams += Strain.MaxDryYieldGrams * Strain.BudGrowthShare * Plant.Frame * BudCare * Hours / FloweringHours;
 				}
 				Plant.FlowerStatHours += Hours;
 				Plant.FlowerCareSum += BudCare * Hours;
@@ -560,7 +560,12 @@ namespace PlantSim
 	{
 		if (Batch.Stage == EBatchStage::Curing && Batch.Moisture > Rules.RoomMoisture)
 		{
-			Batch.Moisture -= Clamp01(Rules.BurpExchange) * (Batch.Moisture - Rules.RoomMoisture);
+			const float Aired = Batch.Moisture - Clamp01(Rules.BurpExchange) * (Batch.Moisture - Rules.RoomMoisture);
+			// Water needs time to leave a bud. However often the lid comes off, the buds stay at least as
+			// damp as they'd be if they had hung on the line for as long as they've been in the jar.
+			const float DryHours = Rules.IdealDryDays * static_cast<float>(HoursPerDay);
+			const float OnTheLine = Batch.DryProgress + (DryHours > 0.f ? Batch.CureHours / DryHours : 0.f);
+			Batch.Moisture = Smaller(Batch.Moisture, Larger(Aired, MoistureForProgress(OnTheLine, Rules)));
 		}
 	}
 

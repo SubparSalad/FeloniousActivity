@@ -6,6 +6,8 @@
 import { setHtml } from './dom.js';
 import { ORDER_STATUS, capital, escapeHtml, reasonText, sizeText } from './words.js';
 
+const DOUBLE_TAP_MS = 400;    // a second tap this soon after a text opens wasn't meant for its buttons
+
 export function createPhone(game) {
   const root = document.createElement('div');
   root.className = 'phone';
@@ -23,6 +25,7 @@ export function createPhone(game) {
   let contact = '';
   let draft = null;       // the price you are about to set, in cents
   let ui = null;
+  let openedAt = 0;       // when the text on the page came up
 
   const nameOf = (row) => {
     const found = ui.rules.contacts.find((c) => c.row === row);
@@ -57,7 +60,9 @@ export function createPhone(game) {
       const { phone } = ui.view;
       const newest = phone.threads[0];
       const last = newest && newest.entries[newest.entries.length - 1];
-      return `<p class="phone-clock">${ui.core.clockText(ui.view.clock.minute)}</p>
+      // The clock is filled in after: drawing the page again every minute would take the
+      // button from under a mouse that is pressing it.
+      return `<p class="phone-clock" data-at="clock"></p>
         ${last ? `<button class="notice" data-act="thread" data-contact="${escapeHtml(newest.contact)}"><strong>${escapeHtml(nameOf(newest.contact))}</strong><span>${escapeHtml(ui.core.text(last.line))}</span></button>` : '<p class="dim no-texts">No texts yet</p>'}
         <div class="apps">
           <button class="app texts" data-act="texts"><span>Texts</span>${phone.unread ? `<b>${phone.unread}</b>` : ''}</button>
@@ -106,7 +111,8 @@ export function createPhone(game) {
   function draw(scroll = false) {
     if (!ui) return;
     const time = ui.core.clockText(ui.view.clock.minute);
-    if (at('time').textContent !== time) at('time').textContent = time;
+    const show = (name) => { const node = at(name); if (node && node.textContent !== time) node.textContent = time; };
+    show('time');
     const day = ui.core.dayText(ui.view.clock.minute);
     if (at('day').textContent !== day) at('day').textContent = day;
     const title = TITLES[page]();
@@ -115,6 +121,7 @@ export function createPhone(game) {
     // The slider is being dragged: redrawing it would drop it from under the finger.
     if (page === 'price' && sliding) return;
     const changed = setHtml(at('page'), PAGES[page]());
+    show('clock');
     // Somebody else has written too: the glow is off by now, so say so here.
     const waiting = page === 'thread' && ui.view.phone.threads.find((t) => t.unread && t.contact !== contact);
     const next = root.querySelector('.next-text');
@@ -130,6 +137,7 @@ export function createPhone(game) {
   function openThread(row) {
     contact = row;
     page = 'thread';
+    openedAt = performance.now();
     const thread = threadOf(row);
     if (thread && thread.unread) game.send(`read ${row}`);
     draw(true);
@@ -151,7 +159,7 @@ export function createPhone(game) {
   root.addEventListener('pointerdown', (event) => { if (event.target.dataset.act === 'slide') sliding = true; });
   for (const type of ['pointerup', 'pointercancel', 'change']) {
     root.addEventListener(type, () => {
-      if (!sliding) return;
+      if (!sliding && type !== 'change') return; // a keyboard moves the slider without a pointer
       sliding = false;
       draw();
     });
@@ -164,6 +172,7 @@ export function createPhone(game) {
     const step = ui.rules.tuning.PriceStepCents;
     const { minCents, maxCents } = ui.rules.price;
     if (act === 'slide') return;
+    if ((act === 'accept' || act === 'decline') && performance.now() - openedAt < DOUBLE_TAP_MS) return;
     if (act !== 'down') game.sound('Tap');
     if (act === 'down') { game.close(); return; }
     if (act === 'back') { page = page === 'thread' ? 'texts' : 'home'; draft = null; }

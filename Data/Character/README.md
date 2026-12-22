@@ -8,7 +8,7 @@ The design, with the reasoning, the art pipeline and the costs, is the [characte
 
 | File | What it holds | Rows in version 5 | Rows in version 6 |
 | --- | --- | --- | --- |
-| [DT_CreatorRules.csv](DT_CreatorRules.csv) | One row per preset in `DT_GameRules`: whether the card shows, the defaults for a new character, name length, height range and voice pitch | `VersionOne` (no card), `FullDemo` | |
+| [DT_CreatorRules.csv](DT_CreatorRules.csv) | One row per preset in `DT_GameRules`: whether the card shows, the defaults for a new character, name length, height range and voice pitch | `VersionOne` (no card), `FullDemo`, `FullGame` | |
 | [DT_PronounSets.csv](DT_PronounSets.csv) | they/them, she/her and he/him, with every form the dialogue fills in | 3 | Custom pronouns are typed by the player |
 | [DT_LookPresets.csv](DT_LookPresets.csv) | The six starting looks: body, face, hair, clothes, colors and shape, each with a name and no gender | 6 | |
 | [DT_AppearanceParts.csv](DT_AppearanceParts.csv) | Every piece a character is made of or wears, one slot each: body, head, hair, facial hair, brows, top, bottom, shoes, glasses | 31 | 11 more |
