@@ -45,15 +45,15 @@ OneAtATime,Stage4,6,One at a Time,Move up without ever growing two plants at onc
 TheLastTenant,Stage4,6,The Last Tenant,Find what was left behind.,TheRoom,SecretFound,AtLeast,1,Run,DayEnd,Everyone,True,
 Enough,Stage2,0,Enough,Pay a week's bills from four sales or fewer.,StayingSmall,FewestSalesInAPaidWeek,AtMost,4,Run,DayEnd,Everyone,False,"In version one, three sales already cover the rent."
 TwentyFiveStraight,Stage2,0,Twenty-Five Straight,Sell twenty-five bags in a row at exactly the right weight.,FairDealing,ExactBagsInARow,AtLeast,25,AllRuns,DayEnd,Doer,False,
-ColdCase,Stage2,0,Cold Case,Have a case against you go cold.,Quiet,CasesGoneCold,AtLeast,1,Run,DayEnd,Everyone,False,
+ColdCase,Stage2,0,Cold Case,Have a case against you go cold.,Quiet,CasesGoneCold,AtLeast,1,Run,DayEnd,Everyone,False,"It takes weeks of hardly selling. In the long game only the careless player gets there, in about half of the runs. Everyone else keeps selling, and an open case stays open."
 CleanHouse,Stage2,0,Clean House,Have a search come up empty.,Quiet,EmptySearches,AtLeast,1,Run,DayEnd,Everyone,False,
-SmallBusiness,Stage3,0,Small Business,Go 60 days without ever growing more than two plants at once.,StayingSmall,SmallDays,AtLeast,60,Run,DayEnd,Everyone,False,A careful player with two plants lasts all eleven months of the long game without being evicted.
+SmallBusiness,Stage3,0,Small Business,Go 60 days without ever growing more than two plants at once.,StayingSmall,SmallDays,AtLeast,60,Run,DayEnd,Everyone,False,"A careful player with two plants lasts all eleven months of the long game, never evicted and never arrested."
 AHundredDays,Stage3,0,A Hundred Days,Stay in business for 100 days.,GettingBy,DaysInBusiness,AtLeast,100,Run,DayEnd,Everyone,False,
-TenGrand,Stage3,0,Ten Grand,"Earn $10,000 from sales in one run.",Money,MoneyEarned,AtLeast,10000,Run,DayEnd,Everyone,False,"Around day 63 to 77 for the long game's careful player, with two plants or twelve."
-MirrorSignal,Stage3,0,"Mirror, Signal",Finish five clean delivery runs in a row.,Quiet,CleanRunsInARow,AtLeast,5,Run,DayEnd,Doer,False,
-TheNumbersAddUp,Stage3,0,The Numbers Add Up,Keep eight weeks of books nobody would question.,Quiet,BelievableWeeks,AtLeast,8,Run,DayEnd,Everyone,False,Waits for the laundromat's price: no simulated player can afford one in eleven months (docs/balance/long-game.md).
-PaidByCheck,Stage3,0,Paid by Check,Take home your first clean money from a business you own.,Money,CleanMoney,AtLeast,1,Run,DayEnd,Everyone,False,"Waits for the laundromat's price, like TheNumbersAddUp."
-Payday,Update2,0,Payday,"Pay everyone who works for you on time, ten paydays in a row.",People,PaydaysMetInARow,AtLeast,10,Run,DayEnd,Everyone,False,
-NobodyLeftInside,Update2,0,Nobody Left Inside,Bail out somebody who works for you.,People,CrewBailedOut,AtLeast,1,Run,DayEnd,Everyone,False,
+TenGrand,Stage3,0,Ten Grand,"Earn $10,000 from sales in one run.",Money,MoneyEarned,AtLeast,10000,Run,DayEnd,Everyone,False,"Around day 56 for the long game's careful player, with one plant, two or twelve."
+MirrorSignal,Stage3,0,"Mirror, Signal","Finish five clean delivery runs in a row, by bike or car.",Quiet,CleanRunsInARow,AtLeast,5,Run,DayEnd,Doer,False,"Nearly every careful or casual player in the long game does it, a careful one around day 96. About one in three of the Steady and Hustler players does."
+TheNumbersAddUp,Stage3,0,The Numbers Add Up,Keep eight weeks of books nobody would question.,Quiet,BelievableWeeks,AtLeast,8,Run,DayEnd,Everyone,False,"Around day 106 to 127 in the long game, eight weeks after buying the laundromat."
+PaidByCheck,Stage3,0,Paid by Check,Take home your first clean money from a business you own.,Money,CleanMoney,AtLeast,1,Run,DayEnd,Everyone,False,"Around day 57 to 71 in the long game, the week after buying the laundromat."
+Payday,Update2,0,Payday,"Pay everyone who works for you on time, ten paydays in a row.",People,PaydaysMetInARow,AtLeast,10,Run,DayEnd,Everyone,False,"Around day 205 in the long game. The first hire comes near day 130, and players who stay small never hire."
+NobodyLeftInside,Update2,0,Nobody Left Inside,Bail out somebody who works for you.,People,CrewBailedOut,AtLeast,1,Run,DayEnd,Everyone,False,"About four in five long games with a crew, around day 200."
 NotAWord,Update3,0,Not a Word,Keep quiet in questioning until your lawyer gets there.,Quiet,SilentArrests,AtLeast,1,Run,DayEnd,Everyone,False,
 TheWayOut,Later,0,The Way Out,Finish on the right side of the law.,GettingBy,LicenseHeld,AtLeast,1,Run,DayEnd,Everyone,False,

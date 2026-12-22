@@ -53,7 +53,7 @@ SecretFound,Stage4,6,What the last tenant left,Flag,Times,False,Story:Story.Secr
 RentsAfterALoss,Stage4,6,First rents paid after losing a place,Count,Times,False,Story:Demo.Ending.Evicted + Story:Demo.Ending.Caught + Economy/EconomyModel.h:BillPaid,A new run knows nothing about the last one. How the last run ended has to be kept per player.,
 MostPlantsAtOnce,Stage4,6,Most plants growing at once,Highest,Plants,False,,Nothing counts how many pots have a living plant in them at the same time.,
 SmallDays,Stage3,0,Days in a row with two plants or fewer,Streak,Days,False,Economy/EconomyModel.h:DayEnded,Nothing counts how many pots have a living plant in them at the same time.,
-CleanRunsInARow,Stage3,0,Clean delivery runs in a row,Streak,Times,False,Road/RoadModel.h:bClean,,
+CleanRunsInARow,Stage3,0,Clean delivery runs in a row,Streak,Times,False,Road/RoadModel.h:bClean + Road/RoadModel.h:bDrove,,Only runs on a bike or in a car. On foot nearly every run is clean.
 BelievableWeeks,Stage3,0,Weeks of believable books,Count,Weeks,False,Laundering/LaunderingModel.h:Believable + Laundering/LaunderingModel.h:Reported,,
 CleanMoney,Stage3,0,Clean money taken home,Sum,USD,False,Laundering/LaunderingModel.h:PaidToOwner,,
 Regulars,Stage3,0,Regulars,Highest,People,False,Economy/RegularsModel.h:FRegular,,For the title The plug.

@@ -98,7 +98,7 @@ Four are marked as spoilers. Steam hides those until they're earned: *Kevin*, *T
 | Something About Mitch | Move up without ever selling to Mitch. | 6 |
 | Cold Case | Have a case against you go cold. | Stage 2 |
 | Clean House | Have a search come up empty. | Stage 2 |
-| Mirror, Signal | Finish five clean delivery runs in a row. | Stage 3 |
+| Mirror, Signal | Finish five clean delivery runs in a row, by bike or car. | Stage 3 |
 | The Numbers Add Up | Keep eight weeks of books nobody would question. | Stage 3 |
 | Not a Word | Keep quiet in questioning until your lawyer gets there. | Update 3 |
 
@@ -148,7 +148,7 @@ Four are marked as spoilers. Steam hides those until they're earned: *Kevin*, *T
 
 ## Can they be earned?
 
-The simulated players from the [week](balance/week-one.md), the full demo and the [long game](balance/long-game.md) played these on December 22, 2026: 300 first weeks, more than 2,000 14-day demos and 36 long games. They don't play the story, so the ones about people's scenes, the inspection and the knock weren't tried.
+The simulated players from the [week](balance/week-one.md), the full demo and the [long game](balance/long-game.md) played these on December 22, 2026: 300 first weeks, more than 2,000 14-day demos and 320 long games. They don't play the story, so the ones about people's scenes, the inspection and the knock weren't tried. A day below is the middle one of forty games.
 
 | Achievement | What happened |
 | --- | --- |
@@ -162,9 +162,13 @@ The simulated players from the [week](balance/week-one.md), the full demo and th
 | Top Shelf | A careful second grow of Short Notice or Rent Party under the better lamp. An ordinary one gives Good |
 | Never Heard a Thing | Quiet Neighbor stays under the line without a filter, and about half of its careful runs save enough to move up. Rent Party needs the $70 filter, and then about four in ten do |
 | Small Circle, One at a Time | Every run with Rent Party and the better lamp, on Lenny, Kai and Nadia alone |
-| Small Business, A Hundred Days | A careful player with two plants was never evicted in eleven months |
-| Ten Grand | Around day 63 to 77, with two plants or twelve |
-| The Numbers Add Up, Paid by Check | **Not yet.** No simulated player can afford the laundromat in eleven months at today's price. They wait for [that fix](balance/long-game.md#the-laundromat-comes-too-late) |
+| Small Business, A Hundred Days | A careful player with two plants was never evicted and never arrested in eleven months |
+| Ten Grand | Around day 56 for a careful player, with one plant, two or twelve |
+| Paid by Check | Around day 57 to 71, the week after buying [the laundromat](balance/long-game.md#the-laundromat). The careless player gets there in about one game in four |
+| The Numbers Add Up | Around day 106 to 127, once eight honest weeks are in the books. A player with one or two plants gets there first |
+| Mirror, Signal | Nearly every careful or casual player, a careful one around day 96. About one in three of the Steady and Hustler players. Runs on foot don't count, because nearly every one of them is clean |
+| Cold Case | Only by hardly selling for weeks. The careless player gets there in about half of the games. Everyone else keeps selling, and an open case stays open |
+| Payday, Nobody Left Inside | Around day 200, and only for the players who hire a crew: nearly all of them pay ten paydays in a row, and about four in five bail somebody out. Players who stay small never hire, and miss nothing in the first release |
 
 ## What the simulation records today
 
