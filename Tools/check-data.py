@@ -483,6 +483,12 @@ TABLES = {
         "CountMinutesPerBrick": ("num", 0, 60),
         "Notes": MAY_BE_BLANK,
     },
+    "Economy/DT_PreRollRules.csv": {
+        "Version": VERSION,
+        "PriceUSD": ("num", 0.01, 1000),
+        "MostPerVisit": ("int", 1, 100),
+        "Notes": MAY_BE_BLANK,
+    },
     "Growing/DT_Equipment.csv": {
         "Version": VERSION,
         "DisplayName": ("text",),
@@ -3890,6 +3896,41 @@ def check_cash(rows_of):
                                                       "so banding it saves no counting. Put less.")
 
 
+def check_pre_rolls(rows_of):
+    """Design rules for pre-rolls (C22): worth more than the same Shake in a bag, and less than the next grade up."""
+    rules, recipes = rows_of("Economy/DT_PreRollRules.csv"), rows_of("Crafting/DT_Recipes.csv")
+    if rules is None or recipes is None:
+        return
+    if "Demo" not in rules:
+        problem("Data/Economy/DT_PreRollRules.csv", "needs a row named Demo: selling pre-rolls reads that row.")
+    rolling = recipes.get("Roll_PreRolls")
+    if rolling is None:
+        problem("Data/Crafting/DT_Recipes.csv", "needs a recipe named Roll_PreRolls: without it there are no pre-rolls to sell.")
+        return
+    spot = "Data/Crafting/DT_Recipes.csv, row Roll_PreRolls"
+    for column, item in (("Input1", "Buds"), ("Output", "PreRoll")):
+        if rolling[column] != item:
+            problem(f"{spot}, {column}", f"is {rolling[column]}, but the game takes the buds and hands over pre-rolls by these names. Put {item}.")
+    grams, count, arrives = num(rolling, "Input1Amount"), num(rolling, "OutputAmount"), num(rolling, "Version")
+    grades = rows_of("Economy/DT_GradePrices.csv") or {}
+    # What a gram brings in a bag, from the regulars. An undercover buyer pays anything, so he doesn't count.
+    pays = [num(row, "PaysPerGramUSD") for row in (rows_of("Economy/DT_Customers.csv") or {}).values() if row["bIsUndercover"] != "True"]
+    for name, row in rules.items():
+        where = f"Data/Economy/DT_PreRollRules.csv, row {name}"
+        if num(row, "Version") != arrives:
+            problem(f"{where}, Version", f"is {row['Version']}, but Roll_PreRolls arrives in version {arrives:g}. Make the two the same.")
+        if not (grams and count and pays and "Shake" in grades and "Mids" in grades):
+            continue
+        per_gram = num(row, "PriceUSD") * count / grams
+        shake, mids = (num(grades[grade], "PriceMultiplier") for grade in ("Shake", "Mids"))
+        if per_gram <= max(pays) * shake:
+            problem(f"{where}, PriceUSD", f"is {row['PriceUSD']}, which is ${per_gram:g} for a gram of Shake. A regular pays up to ${max(pays) * shake:g} "
+                                          "for it in a bag, so nobody would roll any. Put more.")
+        if per_gram >= min(pays) * mids:
+            problem(f"{where}, PriceUSD", f"is {row['PriceUSD']}, which is ${per_gram:g} for a gram of Shake. Mids bring ${min(pays) * mids:g} in a bag, "
+                                          "so it would pay to grow bad buds on purpose. Put less.")
+
+
 def check_gear(equipment, wear, items, recipes):
     """Gear that wears out, and the home repairs for it: cheaper than new, and sooner to fail. And scales, which drift."""
     if not equipment or wear is None:
@@ -6048,6 +6089,7 @@ def check_rules(tables):
     check_stash(rows_of)
     check_nerve(rows_of)
     check_cash(rows_of)
+    check_pre_rolls(rows_of)
     check_gear(equipment, rows_of("Growing/DT_GearWear.csv"), craft_items, recipes)
     check_built(equipment, recipes)
     check_grow_room(plant_rules, rows_of("Growing/DT_GrowRoomRules.csv"), rows_of("Growing/DT_GrowProblems.csv"),

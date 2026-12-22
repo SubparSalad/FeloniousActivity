@@ -183,6 +183,8 @@ namespace EconomySim
 		bool bWaitingSent = false;    // they've texted that they're outside
 		// Every version.
 		bool bDoorAnswered = false;   // you've opened the door to them, so they know you're in
+		// Version 4.
+		int PreRolls = 0;             // pre-rolls they've bought on this visit (PreRolls.h)
 	};
 
 	// What the model remembers about a regular.
@@ -216,6 +218,8 @@ namespace EconomySim
 		FCents CreditGiven = 0;   // bags handed over on credit, at their price
 		FCents CreditRepaid = 0;  // credit paid back
 		int CustomersSick = 0;    // regulars a bag of yours made sick today
+		// Version 4. MoneyIn already counts what they sold for.
+		int PreRollsSold = 0;
 	};
 
 	// The whole selling side of a run. Server only.
@@ -292,7 +296,9 @@ namespace EconomySim
 		Referred,       // they're sending a friend (Line: Referral; Friend is who)
 		Remembered,     // a regular will remember this (TrustEvent, TrustChange): for the notebook, the story and debugging
 		StoppedTexting, // their trust just fell below StopsOrderingBelowTrust: they won't text again unless it recovers (Line: StopsTexting)
-		GotSick         // a bag you sold them made them sick, and they text about it (Line: BadBatch; OrderId is tonight's order, now off, or 0)
+		GotSick,        // a bag you sold them made them sick, and they text about it (Line: BadBatch; OrderId is tonight's order, now off, or 0)
+		// Version 4.
+		PreRollsSold    // pre-rolls sold at the door on top of the order, which is still open (Count, and Amount for all of them)
 	};
 
 	struct FEvent
@@ -317,6 +323,8 @@ namespace EconomySim
 		bool bOnCredit = false;   // OrderTexted and SaleCompleted: on credit (Amount is then owed, not paid)
 		ETrustLevel TrustLevel = ETrustLevel::None; // on a customer's Line or MemoryLine: how they feel about you as they say it
 		float MemoryDetail = 0.f; // beside MemoryLine: the memory's number (FMemory::Detail), such as the bag's grams or minutes waited
+		// Version 4.
+		int Count = 0;            // PreRollsSold: how many
 	};
 
 	using FEvents = std::vector<FEvent>;
