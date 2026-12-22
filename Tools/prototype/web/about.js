@@ -1,0 +1,28 @@
+// The last tab of the settings: what this page keeps on the device, the button that deletes
+// it, and the notices of the software the page is built with.
+
+import { escapeHtml } from './words.js';
+
+// Asked for by the licenses. Where the words come from: docs/legal/credits.md, "The browser version".
+const NOTICE = [
+  'Built with Emscripten, Copyright (c) 2010-2014 Emscripten authors, with portions of Node.js, Copyright Joyent, Inc. and other Node contributors, and musl, Copyright © 2005-2020 Rich Felker, et al. All are used under this license:',
+  'Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:',
+  'The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.',
+  'THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.',
+];
+
+const KEPT = [
+  'Your run, with the name you gave your product',
+  'What happened in your latest sittings, for the playtest report',
+  'Your settings, and the numbers you tried',
+];
+
+export function aboutPage(asking) {
+  return `<div class="set-row"><p><strong>What this page keeps</strong></p>
+      <ul class="kept">${KEPT.map((what) => `<li>${what}</li>`).join('')}</ul>
+      <p class="dim small">It stays in this browser, on this device, unless you copy it out yourself.</p>
+      ${asking ? `<div class="card ask"><p>Delete everything? Your run can't be brought back.</p>
+        <div class="pair"><button class="btn" data-act="forget">Delete everything</button><button class="btn primary" data-act="keep">Keep it</button></div></div>`
+    : '<button class="btn wide" data-act="ask">Delete everything</button>'}</div>
+    <div class="set-row credits"><p><strong>Credits</strong></p>${NOTICE.map((text) => `<p class="dim small">${escapeHtml(text)}</p>`).join('')}</div>`;
+}

@@ -4,7 +4,9 @@
 #
 #   1. A robot plays five weeks as five kinds of player, one of them pressing everything at
 #      random, on the WebAssembly build. The same lines go to the plain JavaScript build and
-#      to a program built for this PC. Every answer has to match, byte for byte.
+#      to a program built for this PC. Every answer has to match, byte for byte. Two more weeks
+#      have every slider of "Try other numbers" at one end, then at the other. The PC plays
+#      those by tables that the balance sweep's code has changed, not the page's.
 #   2. Each sitting's session log is played again from its text alone. The replay may not
 #      differ anywhere, and has to end with the same plant, trays, bags, money and rent.
 #   3. The moments a normal week skips go as the design says: staying up too late, losing the
@@ -70,6 +72,22 @@ objects "$PC" "${MODELS[@]}" "$REPLAY"
 "$CXX" "${OBJECTS[@]}" -o "$PC/replay"
 export SIM_REPO_ROOT="$REPO_ROOT"
 
+# tables_for <a week or a sitting, without its ending>: the folder with the tables it was
+# played by, which is the project itself unless it has its own numbers beside it.
+tables_for() {
+  local Numbers Folder
+  if [[ ! -f "$1.numbers" ]]; then
+    echo "$REPO_ROOT"
+    return
+  fi
+  read -r -a Numbers <"$1.numbers"
+  Folder="$BUILD_DIR/tables,${Numbers[*]}"
+  if [[ ! -d "$Folder" ]]; then
+    python3 "$BUILD/changed-tables.py" "$Folder" "${Numbers[@]}"
+  fi
+  echo "$Folder"
+}
+
 FAILED=0
 # same <what> <this PC's file> <the browser's file>
 same() {
@@ -90,15 +108,17 @@ echo
 echo "The same answers in every build:"
 for Lines in "$PLAYED"/*.lines; do
   Week="${Lines%.lines}"
-  "$PC/game" <"$Lines" >"$Week.pc"
+  SIM_REPO_ROOT="$(tables_for "$Week")" "$PC/game" <"$Lines" >"$Week.pc"
   same "$(basename "$Week"), WebAssembly" "$Week.pc" "$Week.wasm"
   same "$(basename "$Week"), JavaScript" "$Week.pc" "$Week.js"
 done
 
 echo
 echo "The session logs, played again:"
-SITTINGS=("$PLAYED"/*.state)
-"$PC/log-check" "${SITTINGS[@]%.state}" || FAILED=$((FAILED + 1))
+for State in "$PLAYED"/*.state; do
+  Sitting="${State%.state}"
+  SIM_REPO_ROOT="$(tables_for "$Sitting")" "$PC/log-check" "$Sitting" || FAILED=$((FAILED + 1))
+done
 
 echo
 echo "The moments a week skips:"
@@ -113,7 +133,7 @@ for Player in careful casual careless impatient pushy; do
   same "the $Player simulated player's week" "$BUILD_DIR/$Player.log" "$Player.log"
 done
 for Log in *.log; do
-  "$PC/replay" "$Log" >"$BUILD_DIR/$Log.report" 2>&1
+  SIM_REPO_ROOT="$(tables_for "${Log%.log}")" "$PC/replay" "$Log" >"$BUILD_DIR/$Log.report" 2>&1
   same "the report on $Log" "$BUILD_DIR/$Log.report" "$Log.report"
 done
 

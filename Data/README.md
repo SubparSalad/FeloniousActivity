@@ -189,7 +189,7 @@ These are the targets from [docs/one-room-demo.md](../docs/one-room-demo.md) and
 
 This test's *careless* plant isn't the *careless* player of the week playthrough and the balance sweep, so their numbers differ. Here only the growing is careless: the plant still makes about 14 g, and every bag is weighed and sold well. The careless player also looks at the plant less, trims badly and rushes the scale, and harvests about 9 g.
 
-To see what a number does before changing it, `bash Tools/balance-sweep.sh` plays the same first week with each of the main numbers moved up and down, alone and in pairs, and writes the results to [docs/balance/week-one.md](../docs/balance/week-one.md) and an interactive page. `bash Tools/balance-sweep.sh --try GrowSpeed=24 --try FirstText=4` tries one mix of numbers. The numbers it moves are listed in `Tools/balance/levers.csv`; add a row there to sweep another one.
+To see what a number does before changing it, `bash Tools/balance-sweep.sh` plays the same first week with each of the main numbers moved up and down, alone and in pairs, and writes the results to [docs/balance/week-one.md](../docs/balance/week-one.md) and an interactive page. `bash Tools/balance-sweep.sh --try GrowSpeed=24 --try FirstText=4` tries one mix of numbers. The numbers it moves are listed in `Tools/balance/levers.csv`; add a row there to sweep another one. A row with `yes` under `Slider` also gets a slider in the [browser prototype](../Tools/prototype/README.md#try-a-different-number), to feel it instead of counting it.
 
 | Target | What the numbers give |
 | --- | --- |

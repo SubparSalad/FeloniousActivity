@@ -19,6 +19,7 @@ One line of text goes in, one line of JSON comes out. The answer stays valid unt
 | Line | Answer |
 | --- | --- |
 | `rules` | The numbers and lines that never change during a run: see [Rules](#rules). |
+| `tables` | Reads every table again, for a page that has [changed some of their numbers](#other-numbers). The game that was on is over. Answers like `rules`. |
 | `new <seed> <tester>` | Starts day 1 and a new sitting's log. `seed` is a whole number; the same seed plays the same week. `tester` is a label such as `P1`, letters and digits only, never a name. Answers with a [reply](#the-reply). |
 | `resume <save>` | Continues from a save made by `save`, and starts a new sitting's log. A reply. |
 | `tick <ms>` | Real milliseconds since the last tick. A reply. |
@@ -226,9 +227,9 @@ import { loadCore } from './core.js';
 const core = await loadCore();   // WebAssembly, or the JavaScript build where that is refused
 core.engine                      // "wasm" or "js"; loadCore({ engine: 'js' }) asks for one of them
 core.storageLasts                // false where the browser keeps nothing once the page closes
-core.rules                       // the Rules object above
+core.rules                       // the Rules object above. A run with other numbers has its own
 core.hasSave()                   // is there a game to continue on this device?
-core.newGame({ seed, tester })   // a reply
+core.newGame({ seed, tester })   // a reply. With { numbers: { Rent: 200 } } the run plays by those
 core.resume()                    // a reply: continues the device's save
 core.tick(ms)                    // a reply
 core.send('pour 100')            // a reply
@@ -239,13 +240,27 @@ core.dayText(minute)             // "Thursday · Day 4"
 core.moneyText(cents)            // "$160.00"
 core.truth()                     // the hidden numbers, for a designer's readout
 core.log()                       // this sitting's session log
-core.logs()                      // every sitting kept on this device: { id, tester, started, day, realMinutes, text }
+core.logs()                      // every sitting kept on this device: { id, tester, started, day, realMinutes, text },
+                                 // and { numbers } where its run changed some
 core.report(ids)                 // a promise of the replay report's text, for these ids or for all of them
 core.exportSave()                // the save as text, to move a game by hand
 core.importSave(text)            // a reply
+core.sliders                     // the numbers a run can change: { name, title, means, table, row, column, stops, game, text(value) }
+core.numbers()                   // what this run changed, such as { Rent: 200 }
+core.savedNumbers()              // the same for the run that Continue opens
+core.numbersText({ Rent: 200 })  // "Weekly rent: $200 (the game: $160)", a line for each
 core.forget()                    // removes the save and the logs from this device
 ```
 
 Every reply from `core.js` also carries `changed`, the names of the view's parts that differ from the reply before, so a screen can redraw only what moved.
 
-`core.js` keeps the save and the logs in the browser's own storage, on the device. Nothing is sent anywhere: [the session log's privacy rule](../../docs/playtest/session-log.md#privacy) holds here too.
+`core.js` keeps the save and the logs in the browser's own storage, on the device, under names that begin with `felonious-prototype.`. The screens keep the settings, the numbers tried and the title's summary of the last run under names that begin with `fa.`. **Settings, About, Delete everything** clears both. Nothing is sent anywhere: [the session log's privacy rule](../../docs/playtest/session-log.md#privacy) holds here too.
+
+### Other numbers
+
+`core/numbers.js` knows which numbers a run can change and how far. The list is the balance sweep's: the rows of [levers.csv](../balance/levers.csv) with `yes` under `Slider`, in that order, each with its stops under `Values`. Starting a run with `numbers` puts them into the page's own copy of the tables and sends `tables`, so the C++ reads them the way it reads any table and nothing in it knows about sliders. A number beyond a slider's ends stops at the end, and one that equals the game's own is left out.
+
+The numbers stay with the run:
+
+- **The save** ends in them after a dot: `<save>.Rent=200,DayLength=20`. A run by the game's own numbers has no dot, and saves from before there were sliders still open.
+- **Each sitting in `core.logs()`** has them under `numbers`, because a log only replays the same by the same tables. The report plays such runs apart from the others and says above them what was changed.

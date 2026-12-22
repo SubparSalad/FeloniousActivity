@@ -2,9 +2,11 @@
 // follow Data/UI/DT_Settings.csv and DT_SettingOptions.csv, so what a tester
 // learns here holds in the real game.
 
+const OURS = 'fa.'; // every key of the screens begins with it
 const KEY = 'fa.settings';
 
-export const TABS = ['Controls', 'Sound', 'Captions'];
+export const ABOUT = 'About'; // a page to read, not rows: about.js
+export const TABS = ['Controls', 'Sound', 'Captions', ABOUT];
 
 export const ROWS = [
   { key: 'HoldToUse', tab: 'Controls', name: 'Hold to use', help: 'Hold to pour and seal, or press once to start and again to stop.', fallback: 'Hold', options: [['Hold', 'Hold'], ['Toggle', 'Press on and off']] },
@@ -39,16 +41,28 @@ export const store = {
       // Private windows and full disks: the setting simply lasts until the page closes.
     }
   },
+  clear() {
+    try {
+      const keys = Array.from({ length: localStorage.length }, (_, index) => localStorage.key(index));
+      for (const key of keys) if (key.startsWith(OURS)) localStorage.removeItem(key);
+    } catch (error) {
+      // Nothing was kept.
+    }
+  },
 };
+
+// What the settings are until somebody changes them.
+function firstValues() {
+  const first = Object.fromEntries(ROWS.map((row) => [row.key, row.fallback]));
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) first.CameraMovement = 'Reduced';
+  return first;
+}
 
 export function createSettings() {
   const saved = store.read(KEY) || {};
-  const values = {};
-  for (const row of ROWS) values[row.key] = saved.values && row.key in saved.values ? saved.values[row.key] : row.fallback;
-  if (!saved.values && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    values.CameraMovement = 'Reduced';
-  }
-  const uses = saved.uses || {};
+  const values = firstValues();
+  for (const row of ROWS) if (saved.values && row.key in saved.values) values[row.key] = saved.values[row.key];
+  let uses = saved.uses || {};
   const listeners = [];
 
   const keep = () => store.write(KEY, { values, uses });
@@ -71,8 +85,14 @@ export function createSettings() {
       apply();
     },
     reset() {
-      for (const row of ROWS) values[row.key] = row.fallback;
+      Object.assign(values, firstValues());
       keep();
+      apply();
+    },
+    // As on the first visit. Nothing is written down until something is set again.
+    forget() {
+      Object.assign(values, firstValues());
+      uses = {};
       apply();
     },
     onChange: (listener) => listeners.push(listener),

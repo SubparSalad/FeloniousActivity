@@ -12,7 +12,9 @@ import { Robot, open } from './robot.mjs';
 
 const folder = resolve(process.argv[2] || 'Saved/Prototype/web');
 const { loadCore } = await import(pathToFileURL(`${folder}/core.js`));
+const { createNumbers } = await import(pathToFileURL(`${folder}/numbers.js`));
 const core = await loadCore({ engine: process.argv[3] });
+const table = (path) => readFileSync(new URL(`../../../${path}`, import.meta.url), 'utf8');
 
 // ---- A pair of hands
 
@@ -27,9 +29,9 @@ const cues = (name) => heard.filter((cue) => cue.cue === name);
 const said = (situation) => cues('Say').some((cue) => cue.line.row.includes(`_${situation}_`));
 const texted = (contact, situation) => view.phone.threads.some((t) => t.contact === contact && t.entries.some((e) => e.line.row.includes(`_${situation}_`)));
 
-function start(seed = 7) {
+function start(seed = 7, numbers = {}) {
   forget();
-  take(core.newGame({ seed, tester: 'P1' }));
+  take(core.newGame({ seed, tester: 'P1', numbers }));
 }
 function send(command) {
   const reply = take(core.send(command));
@@ -77,8 +79,8 @@ function weigh(size, grams = 0) {
 }
 const newestBag = () => view.bags[view.bags.length - 1].number;
 // A day-one player with a stash, a first order and whatever bag was asked for.
-function firstOrder(seed = 7) {
-  start(seed);
+function firstOrder(seed = 7, numbers = {}) {
+  start(seed, numbers);
   send('closet');
   send('stash');
   until(() => view.orders.length > 0, 'the first order');
@@ -652,43 +654,195 @@ scenarios['A sitting that starts in the middle of a haggle replays too'] = async
   }
 };
 
-scenarios['Closing the page loses nothing, wherever you were'] = async () => {
-  // A browser's storage and its goodbye, as far as core.js uses them.
+// A browser's storage and its goodbye, as far as core.js uses them. leave() closes the page.
+async function inBrowser(play) {
   const kept = new Map();
   const goodbye = [];
   const browser = {
-    localStorage: { getItem: (key) => kept.get(key) ?? null, setItem: (key, value) => kept.set(key, value), removeItem: (key) => kept.delete(key) },
+    localStorage: {
+      get length() { return kept.size; },
+      key: (index) => [...kept.keys()][index] ?? null,
+      getItem: (key) => kept.get(key) ?? null,
+      setItem: (key, value) => kept.set(key, value),
+      removeItem: (key) => kept.delete(key),
+    },
     document: { hidden: false, addEventListener: () => {} },
     addEventListener: (event, listener) => { if (event === 'pagehide') goodbye.push(listener); },
   };
   for (const [name, value] of Object.entries(browser)) Object.defineProperty(globalThis, name, { value, configurable: true });
   try {
-    const page = await loadCore({ engine: process.argv[3] });
-    page.newGame({ seed: 7, tester: 'P1' });
-    for (const command of ['closet', 'soil', 'seed']) page.send(command);
-    for (let second = 0; second < 40; second += 1) page.tick(1000);
-    for (const listener of goodbye) listener();
-    for (let second = 0; second < 5; second += 1) page.tick(1000); // nothing worth a save of its own
-    const clock = page.view().clock;
-    for (const listener of goodbye) listener();
-    const next = await loadCore({ engine: process.argv[3] });
-    check(next.hasSave(), 'there is a save to continue');
-    same(next.resume().view.clock, clock, 'the clock after opening the page again');
-    // And quitting to the title goes on from the same minute as well.
-    for (let second = 0; second < 40; second += 1) next.tick(1000);
-    const later = next.view().clock;
-    same(next.resume().view.clock, later, 'the clock after quitting and continuing');
+    await play(() => goodbye.forEach((listener) => listener()), kept);
   } finally {
     for (const name of Object.keys(browser)) delete globalThis[name];
+  }
+}
+
+scenarios['Closing the page loses nothing, wherever you were'] = () => inBrowser(async (leave) => {
+  const page = await loadCore({ engine: process.argv[3] });
+  page.newGame({ seed: 7, tester: 'P1' });
+  for (const command of ['closet', 'soil', 'seed']) page.send(command);
+  for (let second = 0; second < 40; second += 1) page.tick(1000);
+  leave();
+  for (let second = 0; second < 5; second += 1) page.tick(1000); // nothing worth a save of its own
+  const clock = page.view().clock;
+  leave();
+  const next = await loadCore({ engine: process.argv[3] });
+  check(next.hasSave(), 'there is a save to continue');
+  same(next.resume().view.clock, clock, 'the clock after opening the page again');
+  // And quitting to the title goes on from the same minute as well.
+  for (let second = 0; second < 40; second += 1) next.tick(1000);
+  const later = next.view().clock;
+  same(next.resume().view.clock, later, 'the clock after quitting and continuing');
+});
+
+scenarios['Deleting everything leaves nothing of the page on the device, even from the middle of a run'] = () => inBrowser(async (leave, kept) => {
+  kept.set('another.page', 'theirs');
+  kept.set('felonious-prototype.log.lost', 'a log no list names'); // from a page that closed while it was writing
+  const page = await loadCore({ engine: process.argv[3] });
+  page.newGame({ seed: 7, tester: 'P1', numbers: { Rent: 200 } });
+  for (const command of ['closet', 'soil', 'seed', 'sleep', 'wake']) page.send(command);
+  same([page.hasSave(), page.logs().length], [true, 1], 'before');
+  page.forget();
+  for (let second = 0; second < 5; second += 1) page.tick(1000);
+  page.send('sleep');
+  leave();
+  same([...kept.keys()], ['another.page'], 'what is left on the device');
+  same([page.hasSave(), page.logs(), page.savedNumbers()], [false, [], {}], 'what the page still knows');
+  check(page.newGame({ seed: 8, tester: 'P1' }).ok && page.hasSave(), 'the next run is kept again');
+});
+
+// ---- Other numbers: the sliders on the page
+
+const sliderFor = (name) => core.sliders.find((slider) => slider.name === name);
+const cellsOf = (line) => line.match(/(?:"(?:[^"]|"")*"|[^",]*)(?:,|$)/g).map((cell) => cell.replace(/,$/, ''));
+
+scenarios['Every stop of every slider is one changed cell in one table'] = () => {
+  const numbers = createNumbers(table);
+  check(numbers.sliders.length > 0, 'there are sliders');
+  for (const { name, table: path, row, column, stops, game } of numbers.sliders) {
+    check(stops.length > 2 && stops.includes(game), `${name} has somewhere to go from the game's own number`);
+    const before = table(path).split('\n');
+    const at = cellsOf(before[0]).indexOf(column);
+    for (const value of stops) {
+      const after = new Map(numbers.tables({ [name]: value })).get(path).split('\n');
+      const changed = after.filter((line, index) => line !== before[index]);
+      same(changed.length, value === game ? 0 : 1, `lines of ${path} changed for ${name} at ${value}`);
+      if (value === game) continue;
+      const cells = cellsOf(changed[0]);
+      const old = cellsOf(before[after.indexOf(changed[0])]);
+      same([cells[0], cells[at], Number(old[at])], [row, String(value), game], `the cell ${name} changes`);
+      check(cells.every((cell, index) => index === at || cell === old[index]) && cells.length === old.length, `${name} at ${value} changed more than its own cell`);
+    }
+  }
+};
+
+scenarios['Every slider says its numbers in words'] = () => {
+  const looks = { money: /^\$\d+(\.\d\d)?$/, hour: /^\d+:00 [AP]M$/, minutes: /^\d+ minutes$/, grams: /^\d+ g$/, day: /^day \d+$/, number: /^\d+$/ };
+  for (const { name, format, text, title, means, stops } of core.sliders) {
+    check(title && means, `${name} says what it is`);
+    for (const value of stops) check(looks[format].test(text(value)), `${name} at ${value} says "${text(value)}"`);
+  }
+  same(sliderFor('AskingPrice').text(9.5), '$9.50', 'half a dollar');
+  same(core.numbersText({ Rent: 200 }), `Weekly rent: $200 (the game: ${sliderFor('Rent').text(sliderFor('Rent').game)})`, 'one changed number');
+  same(core.numbersText({}), '', 'nothing changed');
+};
+
+scenarios['A run with other numbers plays by them, and the next one by the game\'s own again'] = () => {
+  start();
+  const own = [JSON.stringify(core.rules), view.rent.cents, view.phone.priceCents];
+  const numbers = { Rent: 200, AskingPrice: 8, DayLength: 20 };
+  start(7, numbers);
+  same([view.rent.cents, view.phone.priceCents, core.rules.price.startCents], [20000, 800, 800], 'the rent and the price');
+  same(core.numbers(), numbers, 'what the run says it changed');
+  const { minute } = view.clock;
+  wait(50000);
+  same(view.clock.minute - minute, 60, 'game minutes in 50 seconds, when a day takes 20 minutes');
+  start();
+  same([JSON.stringify(core.rules), view.rent.cents, view.phone.priceCents], own, 'the game afterwards');
+  same(core.numbers(), {}, 'what the next run says it changed');
+};
+
+scenarios['Plants grow faster or slower, and the first text comes earlier or later, as far as their sliders go'] = () => {
+  const size = (numbers) => { start(7, numbers); plant(); tendLampUntil(22); nextDay(); tendLampUntil(22); return core.truth().plant.frame; };
+  const { stops: speeds } = sliderFor('GrowSpeed');
+  const [slow, own, fast] = [size({ GrowSpeed: speeds[0] }), size(), size({ GrowSpeed: speeds.at(-1) })];
+  check(slow < own * 0.9 && own < fast * 0.9, `the plant on the second evening: ${slow}, ${own} and ${fast}`);
+  const latest = (numbers) => {
+    let last = 0;
+    for (let seed = 1; seed <= 12; seed += 1) { start(seed, numbers); until(() => view.orders.length > 0, 'the first text'); last = Math.max(last, hour()); }
+    return last;
+  };
+  const { stops: hours, game } = sliderFor('FirstTextHour');
+  const [early, usual, late] = [latest({ FirstTextHour: hours[0] }), latest(), latest({ FirstTextHour: hours.at(-1) })];
+  check(early < hours[0] && usual < game && late > game && late < hours.at(-1), `the latest first text of twelve runs: ${early}, ${usual} and ${late}`);
+};
+
+scenarios['A run keeps its other numbers: on Continue, in a copied save and after the page was closed'] = () => inBrowser(async (leave) => {
+  const numbers = { Rent: 200, GrowSpeed: 28 };
+  const page = await loadCore({ engine: process.argv[3] });
+  page.newGame({ seed: 7, tester: 'P1', numbers });
+  for (const command of ['closet', 'soil', 'seed']) page.send(command);
+  const copied = page.exportSave();
+  leave();
+  const next = await loadCore({ engine: process.argv[3] });
+  same([next.numbers(), next.savedNumbers()], [{}, numbers], 'on the title screen');
+  const continued = next.resume();
+  same([continued.ok, continued.view.rent.cents, continued.view.pot.planted, next.numbers()], [true, 20000, true, numbers], 'after Continue');
+  next.newGame({ seed: 8, tester: 'P1' });
+  same([next.view().rent.cents, next.numbers(), next.savedNumbers()], [sliderFor('Rent').game * 100, {}, {}], 'a new run');
+  const pasted = next.importSave(copied);
+  same([pasted.ok, pasted.view.rent.cents, pasted.view.pot.planted, next.savedNumbers()], [true, 20000, true, numbers], 'after the copied save');
+});
+
+scenarios['The numbers behind a copied save stay inside their sliders, and junk there is refused'] = () => {
+  start(7, { Rent: 200 });
+  const kept = core.exportSave();
+  const [save] = kept.split('.');
+  for (const junk of [`${save}.`, `${save}.Rent`, `${save}.Rent=`, `${save}.Rent=lots`, `${save}.Rent=-5`, `${save}.Rent=1e9`, `${save}.Rent=180,`, `${save}.Rent=180 DayLength=20`, '.Rent=180', 'hello.Rent=180', `${save.slice(0, 200)}.Rent=180`]) {
+    same(core.importSave(junk).why, 'BadSave', `opening a save that ends in "${junk.slice(-20)}"`);
+    same([core.exportSave() === kept, core.numbers(), view.rent.cents], [true, { Rent: 200 }, 20000], `the game after "${junk.slice(-20)}"`);
+  }
+  const { stops, game } = sliderFor('Rent');
+  for (const [behind, numbers] of [['Rent=99999', { Rent: stops.at(-1) }], ['Rent=0', { Rent: stops[0] }], [`Rent=${game}`, {}], ['Rent=137.5', { Rent: 137.5 }], ['FirstTextHour=14.6', { FirstTextHour: 15 }], ['Gravity=2', {}], ['Gravity=2,Rent=180', { Rent: 180 }]]) {
+    check(core.importSave(`${save}.${behind}`).ok, `a save with ${behind} should open`);
+    same(core.numbers(), numbers, `the numbers of a save with ${behind}`);
+  }
+};
+
+scenarios['The report plays every run by its own numbers, and says which they were'] = async () => {
+  const play = (numbers) => {
+    const order = firstOrder(7, numbers);
+    plant();
+    send(`accept ${order.id}`);
+    weigh(order.package);
+    send('seal');
+    until(() => view.door.knocking, 'the knock');
+    for (const command of ['door open', `offer ${newestBag()}`, 'sleep']) send(command);
+    for (let day = 2; day <= 4; day += 1) { send('wake'); pour(1); tendLampUntil(20); send('sleep'); }
+    return core.logs().at(-1).id;
+  };
+  const own = play({});
+  const other = play({ Rent: 200, AskingPrice: 9, GrowSpeed: 28 });
+  const agrees = (text) => (text.match(/the same plant, bags and cash as in the game/g) || []).length;
+  const alone = await core.report([own]);
+  same([agrees(alone), /Played by/.test(alone)], [1, false], 'the report on a run by the game\'s own numbers');
+  const both = await core.report([own, other]);
+  same(agrees(both), 2, `runs the report agrees with:\n${both.slice(0, 1500)}`);
+  for (const line of ['Played by the game\'s own numbers', 'Played by other numbers', ...core.numbersText({ Rent: 200, AskingPrice: 9, GrowSpeed: 28 }).split('\n')]) {
+    check(both.includes(`${line}\n`), `the report says "${line}"`);
   }
 };
 
 // ---- Play them all
 
 let failed = 0;
-const only = process.argv[4];
-for (const [name, play] of Object.entries(scenarios)) {
-  if (only && !name.includes(only)) continue;
+const only = process.argv[4] ?? '';
+const chosen = Object.entries(scenarios).filter(([name]) => name.includes(only));
+if (chosen.length === 0) {
+  console.error(`No scenario has "${only}" in its name.`);
+  process.exit(2);
+}
+for (const [name, play] of chosen) {
   try {
     await play();
     console.log(`  ✓ ${name}`);
@@ -697,5 +851,5 @@ for (const [name, play] of Object.entries(scenarios)) {
     console.log(`  ✗ ${name}\n      ${error.message}${process.env.TRACE ? `\n${error.stack}` : ''}`);
   }
 }
-console.log(failed ? `\n${failed} of ${Object.keys(scenarios).length} scenarios went wrong.` : `\nAll ${Object.keys(scenarios).length} scenarios went as they should.`);
+console.log(failed ? `\n${failed} of ${chosen.length} scenarios went wrong.` : `\nAll ${chosen.length} scenarios went as they should.`);
 process.exit(failed ? 1 : 0);

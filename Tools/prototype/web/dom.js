@@ -1,4 +1,4 @@
-// Two small helpers every screen uses.
+// Small helpers more than one screen uses.
 
 // Replaces a node's insides only when they changed, so a tap in progress, a
 // scroll position or an animation survives the ten updates a second.
@@ -20,6 +20,59 @@ export function painter() {
     const node = root.querySelector(`[data-part="${id}"]`);
     if (node) node.innerHTML = draw();
   };
+}
+
+// A slider thick enough for a thumb. words is what a screen reader says for its
+// number, and the caller's own "input" listener moves everything around it.
+export function slider({ key, label, min, max, step, value, words }) {
+  return `<input type="range" data-key="${key}" aria-label="${label}" aria-valuetext="${words}" min="${min}" max="${max}" step="${step}" value="${value}" style="--share:${(value - min) / (max - min)}">`;
+}
+
+export function moveSlider(input, words) {
+  input.style.setProperty('--share', (input.value - input.min) / (input.max - input.min));
+  input.setAttribute('aria-valuetext', words);
+}
+
+// A thumb on its way up or down the page can land on a slider. The browser moves the slider,
+// then sees that this is a scroll and cancels the touch: the slider goes back to where it was.
+export function forgiveScrolls() {
+  let touched = null;
+  document.addEventListener('pointerdown', ({ target }) => { touched = target.type === 'range' ? { input: target, value: target.value } : null; }, true);
+  document.addEventListener('pointercancel', () => {
+    if (touched && touched.input.value !== touched.value) {
+      touched.input.value = touched.value;
+      touched.input.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    touched = null;
+  }, true);
+}
+
+// A question has just come up: show all of it, with the safe answer in focus.
+export function showQuestion(root) {
+  const question = root.querySelector('.ask');
+  question.scrollIntoView({ block: 'nearest' });
+  question.querySelector('.primary').focus({ preventScroll: true });
+}
+
+// Copies text, and says on the button whether it worked. Where the browser has no
+// clipboard, the text goes into the spare box, selected, to be copied by hand.
+export async function copyText(text, button, spare) {
+  const words = button.textContent;
+  let ok = false;
+  try {
+    await navigator.clipboard.writeText(text);
+    ok = true;
+  } catch (error) {
+    spare.textContent = text;
+    spare.hidden = false;
+    spare.scrollIntoView({ block: 'nearest' });
+    const range = document.createRange();
+    range.selectNodeContents(spare);
+    window.getSelection().removeAllRanges();
+    window.getSelection().addRange(range);
+  }
+  button.textContent = ok ? 'Copied' : 'Selected. Copy it by hand';
+  setTimeout(() => { button.textContent = words; }, 2200);
 }
 
 // A button that has to be held until it fills, or, with "press on and off",

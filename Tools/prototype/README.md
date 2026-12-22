@@ -20,11 +20,17 @@ From waking up to bedtime takes a little over nine minutes, and sleep skips the 
 
 ## Try a different number
 
-1. Change a value in `Data/`, such as the rent in `Data/Economy/DT_Bills.csv`.
-2. Run `bash Tools/build-prototype.sh` again and reload the page. A new run plays by the new number.
-3. Keep it if it's better. Unreal will read the same file, so the change is already in the game.
+**On the page, right away.** **Try other numbers** on the title screen has a slider each for the rent, the price your phone starts on, how late a first text can come, how fast plants grow and how long a day lasts. The small mark on a slider is the game's own number. A run you start there plays by yours for as long as it lasts, and the pause screen and the playtest report say what was changed. Nothing in the project changes.
 
-For a question about odds, such as "how often does a careless player make rent?", ask `bash Tools/balance-sweep.sh`. It plays hundreds of weeks. The prototype answers the other kind of question: how it feels.
+**To keep one,** press **Copy my numbers** and paste it to Claude, or change it yourself:
+
+1. Change the value in `Data/`. What you copied says which file, row and column.
+2. Run `bash Tools/build-prototype.sh` again and reload the page. Every new run plays by the new number.
+3. Unreal will read the same file, so the change is already in the game.
+
+For a question about odds, such as "how often does a careless player make rent?", ask `bash Tools/balance-sweep.sh`. It plays hundreds of weeks, and what you copied ends with the line that asks it about your numbers. The prototype answers the other kind of question: how it feels.
+
+**For another slider,** put `yes` under `Slider` in that number's row of [levers.csv](../balance/levers.csv) and build the page again. It has to be a row that sets one cell of one table.
 
 ## Let somebody else play
 
@@ -39,6 +45,7 @@ Judge the loop here: whether you want to check on the plant, whether a text make
 | You have a body in a room. Walking, turning and carrying take time, and you only see what you face | One tap turns you to the door, the table, the closet or the bed. Chores are quicker, and a knock while your hands are full costs less |
 | You read the plant by walking around it under a real light | A flat drawing made from the same numbers: height, droop, yellowing, burned tips |
 | You pour, pinch, seal and hand over with the mouse on real objects | Holds, drags and big buttons. How good bagging feels has to be judged again in 3D |
+| The scale beeps every time its number settles, on target or not | It beeps only when the bag is exact |
 | Trimming is a short hold-and-click action, still to be designed | A timing game made for this page. The simulation turns your clean cuts into quality, but the timing is a guess |
 | The can is filled at the sink | The can never runs dry |
 | Two players in the same room | One player |
@@ -61,7 +68,7 @@ A few numbers have no column in the game's tables yet, such as how fast the can 
 
 `bash Tools/test-prototype.sh` takes about a minute, and GitHub runs it when the simulation, the tables or the prototype change:
 
-1. **The browser and the PC agree.** A robot plays five weeks as five kinds of player, one of them pressing everything at random. The same commands go to the browser build, its plain JavaScript twin and a program built for the PC, and every answer has to match, byte for byte.
+1. **The browser and the PC agree.** A robot plays five weeks as five kinds of player, one of them pressing everything at random, then one week with every slider at its lowest and one with every slider at its highest. The same commands go to the browser build, its plain JavaScript twin and a program built for the PC, and every answer has to match, byte for byte. In the last two weeks the PC reads tables that the balance sweep changed, so a slider does exactly what changing the table does.
 2. **The session logs tell the truth.** Each sitting is played again from its log alone, by the same replay a real playtest uses, and has to end with the same plant, trays, bags, money and rent.
 3. **The moments a normal week skips go as the design says:** staying up until 2, losing the flat, a dead plant, light and heavy bags, a customer nobody answered, two at the door at once, and saves opened halfway through a sale.
 4. **A new page keeps your run.** [Games saved by earlier pages](build/old-saves/README.md) open in this one and play on.
