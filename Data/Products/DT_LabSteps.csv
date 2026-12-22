@@ -1,0 +1,21 @@
+Name,Release,Recipe,StepOrder,DisplayName,Control,Target,PerfectBand,Window,HazardBeyond,Hazard,QualityWeight,WorldShift,bBlankOnSheet,bCanRework,ReworkYieldCostPercent,Cue,Notes
+Mix_SecondHelping_1,Update1,Mix_SecondHelping,1,Stir it even,Force,50,8,34,0,None,0.5,0,False,True,0,No dark streaks left on the spoon.,Uneven squares are how one person gets three of them.
+Mix_SecondHelping_2,Update1,Mix_SecondHelping,2,Cut it even,Finish,90,8,45,0,None,0.5,0,False,False,0,The last row is the same size as the first.,None
+Settle_1,Update1,Settle,1,Stir it round,Force,50,6,28,22,Spill,0.3,6,False,True,0,It stops slapping the bucket and starts to whisper.,None
+Settle_2,Update1,Settle,2,Keep it warm,Heat,60,5,22,19,Seep,0.4,8,False,False,0,"The surface goes still, like somebody listening.",The step everybody gets wrong once.
+Settle_3,Update1,Settle,3,Pour off at the right color,Color,70,5,20,0,None,0.3,8,True,True,10,"Gray, then green, then the neck of a pigeon. Stop there.",The cook's sheet just says: you'll see it.
+Dip_ShoreLeave_1,Update1,Dip_ShoreLeave,1,Warm the bath,Heat,45,6,24,21,Seep,0.25,6,False,False,0,A skin forms on it and doesn't break.,None
+Dip_ShoreLeave_2,Update1,Dip_ShoreLeave,2,Draw the cord through,Pour,55,5,20,18,SnappedCord,0.45,6,False,False,0,One wet note that never changes.,The hand crank. A steady speed matters more than the right one.
+Dip_ShoreLeave_3,Update1,Dip_ShoreLeave,3,Take it down when it turns,Color,65,6,24,0,None,0.3,8,True,True,10,"The thread goes from dull to bright, all along the rail at once.",None
+Fire_WarmSpell_1,Update2,Fire_WarmSpell,1,Portion the clay,Weight,50,6,26,0,None,0.2,0,False,True,0,Two of them balance.,None
+Fire_WarmSpell_2,Update2,Fire_WarmSpell,2,Bring the kiln up,Heat,80,4,16,14,KilnFire,0.45,6,False,False,0,The peephole goes from red to straw and holds.,None
+Fire_WarmSpell_3,Update2,Fire_WarmSpell,3,Open the door slowly,Force,30,5,20,16,CrackedBatch,0.35,6,True,False,0,The ticking slows down until you can count it.,The hardest thing in the lab is not looking.
+Pour_Housewarming_1,Update2,Pour_Housewarming,1,Warm the kettle,Heat,50,5,22,19,Seep,0.2,6,False,False,0,The steam leans one way.,None
+Pour_Housewarming_2,Update2,Pour_Housewarming,2,Fill the jars,Pour,40,5,20,17,Spill,0.35,4,False,True,8,The level climbs without a ripple.,None
+Pour_Housewarming_3,Update2,Pour_Housewarming,3,Write and set the label,Finish,90,6,42,0,None,0.45,0,False,True,0,It looks like a present.,Look is what this one sells on.
+Press_Passenger_1,Update3,Press_Passenger,1,Ink the plate,Color,60,5,20,0,None,0.4,8,True,True,6,The gray has a green edge when you tilt it.,None
+Press_Passenger_2,Update3,Press_Passenger,2,Pull the lever,Force,65,6,22,18,JammedPress,0.35,4,False,False,0,"One thump, no squeak.",None
+Press_Passenger_3,Update3,Press_Passenger,3,Leave them to dry,Time,50,8,30,0,None,0.25,0,False,False,0,They stop curling.,None
+Fold_LastSummer_1,Update4,Fold_LastSummer,1,Soak the cloth,Color,72,4,16,0,None,0.35,8,True,True,15,It goes the color of the sky you were thinking about.,None
+Fold_LastSummer_2,Update4,Fold_LastSummer,2,Fold it in four,Finish,92,5,32,0,None,0.2,0,False,True,0,The corners meet.,None
+Fold_LastSummer_3,Update4,Fold_LastSummer,3,Press the lid down,Force,58,4,16,14,BrokenSeal,0.45,4,False,False,0,"One click, not two.","A bad seal isn't found until the tin is opened, weeks later, by a customer."
