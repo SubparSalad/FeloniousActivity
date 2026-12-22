@@ -132,7 +132,7 @@ SAVE_FIELDS(EconomySim::FMemory, Event, Minute, Strength, Detail, LastSaidInText
 
 // Money washing: section 34
 SAVE_FIELDS(LaunderingSim::FMoney, bEnabled, Minute, Bank, Fronts, Deposits, Payments, Visible, Salary, NextBooksMinute)
-SAVE_FIELDS(LaunderingSim::FFront, Type, OpenHoursPerWeek, Machines, ThisWeek, LastWeek, Debt)
+SAVE_FIELDS(LaunderingSim::FFront, Type, OpenHoursPerWeek, NextOpenHours, Machines, ThisWeek, LastWeek, Debt)
 SAVE_FIELDS(LaunderingSim::FBooks, RealSales, CashThroughTill, ExtraSupplies, CustomerSupplies, Reported, Capacity, SupplySupport, TrafficSupport,
 	Believable, FixedCosts, Profit, Tax, PaidToOwner, OwnerPaidIn, DebtAfter, ClosedAt)
 SAVE_FIELDS(LaunderingSim::FDeposit, Minute, Amount, bDayReported, bCountedInFlag)

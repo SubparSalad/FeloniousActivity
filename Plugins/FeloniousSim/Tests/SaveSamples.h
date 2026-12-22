@@ -328,6 +328,7 @@ namespace SimTest
 			LaunderingSim::FFront Front;
 			Front.Type = 0;
 			Front.OpenHoursPerWeek = 84;
+			Front.NextOpenHours = 105;
 			Front.Machines = 12;
 			Front.ThisWeek.RealSales = 45000;
 			Front.ThisWeek.CashThroughTill = 60000;

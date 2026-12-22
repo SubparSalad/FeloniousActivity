@@ -10,7 +10,7 @@ It works out:
   2. Eight owners side by side: from one who never comes to one who writes in far too much.
   3. Twelve weeks of the owner this design is built for: three short visits a week.
   4. What holds the shop back as it fills, and what more machines are worth.
-  5. Opening late, with today's rules and with the ones the page proposes (issue #96).
+  5. Opening late, with and without a wage for every extra hour (issue #96).
   6. What the investigator's visit does to a week that didn't add up.
   7. The later fronts of Update 2, run through the same books.
 
@@ -124,14 +124,14 @@ class Books:
         self.process.stdin.flush()
         return [float(word) for word in self.process.stdout.readline().split()]
 
-    def kind(self, front, fixed=None):
-        """What kind of front it is from now on: a row with DT_FrontTypes' columns, and weekly costs if they aren't the row's own."""
+    def kind(self, front, extra_hour=0.0):
+        """What kind of front it is from now on: a row with DT_FrontTypes' columns, and what each hour past the usual ones costs."""
         self.tell("type", cents(num(front, "TypicalWeeklySalesUSD")), front["StandardOpenHoursPerWeek"], front["StandardMachines"], front["SupplyCostPercent"],
-                  front["UncountedTradePercent"], cents(num(front, "WeeklyFixedCostsUSD") if fixed is None else fixed))
+                  front["UncountedTradePercent"], cents(num(front, "WeeklyFixedCostsUSD")), cents(extra_hour))
 
-    def start(self, front=None, fixed=None):
+    def start(self, front=None, extra_hour=0.0):
         """A fresh start with money in the bank and one front of this kind."""
-        self.kind(front or self.laundromat, fixed)
+        self.kind(front or self.laundromat, extra_hour)
         self.tell("new", cents(1000000))
 
     def open(self, machines, hours, real, supplies):
@@ -161,12 +161,12 @@ def hideable(front, real, machines, hours):
     return max(0.0, min(capacity - real, real * num(front, "UncountedTradePercent") / 100))
 
 
-def filled(books, front, real, machines=None, hours=None, fixed=None):
+def filled(books, front, real, machines=None, hours=None, extra_hour=0.0):
     """The best a week can do: the soap for everything it could hide, and all of it written in."""
     machines, hours = machines or int(front["StandardMachines"]), hours or int(front["StandardOpenHoursPerWeek"])
     hides = hideable(front, real, machines, hours)
     return {"hides": hides, "supplies": hides * num(front, "SupplyCostPercent") / 100,
-            **books.week(machines, hours, real, hides * num(front, "SupplyCostPercent") / 100, 1.0, front=front, fixed=fixed)}
+            **books.week(machines, hours, real, hides * num(front, "SupplyCostPercent") / 100, 1.0, front=front, extra_hour=extra_hour)}
 
 
 def poisson(rng, expected):
@@ -363,15 +363,14 @@ def held_back(tables, wanted, machines, weeks=400):
 
 
 def late(tables, books, busy, closes, machines=None):
-    """A week open from 7 until this hour (31 is around the clock): clean money with today's rules, and with the ones proposed."""
+    """A week open from 7 until this hour (31 is around the clock): clean money if the extra hours were free, as they were before #96, and with what they cost."""
     hours = 7 * (closes - tables.opens)
     extra = sum(tables.shares[day][hour % 24] for day in range(7) for hour in range(tables.closes, closes))
     real = tables.full * busy / 100 * (1 + extra)
     machines = machines or tables.machines
-    today = filled(books, tables.type, real, machines, hours)
-    wages = num(tables.rules, "ExtraHourCostUSD") * max(0, hours - tables.hours)
-    proposed = filled(books, tables.type, real, machines, hours, fixed=num(tables.type, "WeeklyFixedCostsUSD") + wages)
-    return {"hours": hours, "extra": 100 * extra, "today": today["clean"], "proposed": proposed["clean"], "room": today["room"]}
+    free = filled(books, tables.type, real, machines, hours)
+    paid = filled(books, tables.type, real, machines, hours, extra_hour=num(tables.rules, "ExtraHourCostUSD"))
+    return {"hours": hours, "extra": 100 * extra, "free": free["clean"], "paid": paid["clean"], "room": free["room"]}
 
 
 def grown(tables, books, wanted, machines):
@@ -475,8 +474,8 @@ def page_tables(results):
                         about(over(main, "cash", week, week + 1)), about(over(main, "clean", week, week + 1)), about(over(main, "lorna", week, week + 1)), about(over(main, "owed", week, week + 1), 50)] for week in range(WEEKS)])
     shown["size"] = ("What more machines are worth: how full it gets, who finds no machine, and the most a week leaves", ["People who want to come"] + [f"{machines} machines" for machines in results.sizes],
                      [[f"{wanted}% of a full week"] + [f"{percent(busy)} full, {percent(away)} turned away, {about(clean)}" for busy, away, clean in row.values()] for wanted, row in results.grown.items()])
-    shown["late"] = ("Opening late: clean money a week, everything hidden", ["Open until", "Hours a week", "More customers", "Three quarters full, today", "Three quarters full, proposed", "Full, today", "Full, proposed"],
-                     [[clock(closes), f"{row[100]['hours']}", f"{row[100]['extra']:.1f}%", usd(row[75]["today"]), usd(row[75]["proposed"]), usd(row[100]["today"]), usd(row[100]["proposed"])] for closes, row in results.late.items()])
+    shown["late"] = ("Opening late: clean money a week, everything hidden", ["Open until", "Hours a week", "More customers", "Three quarters full, if free", "Three quarters full", "Full, if free", "Full"],
+                     [[clock(closes), f"{row[100]['hours']}", f"{row[100]['extra']:.1f}%", usd(row[75]["free"]), usd(row[75]["paid"]), usd(row[100]["free"]), usd(row[100]["paid"])] for closes, row in results.late.items()])
     outcomes = (("Nothing helps", 0, 0), ("One good answer", 1, 0), ("Two", 2, 0), ("Three", 3, 0), ("One lie the room gives away", 0, 1), ("Two", 0, 2))
     shown["visit"] = ("What goes in the case file after one week that didn't add up", ["You wrote in"] + [name for name, _, _ in outcomes],
                       [[f"{times:g} times what the week could hide" if times != 1 else "Everything the week could hide"] + [f"{size * tables.per_size * counts_for(tables, good, caught):.1f}" if size > 0.005 else "0" for _, good, caught in outcomes]
@@ -571,8 +570,8 @@ def check(results):
     # Late nights (#96).
     rule(abs(num(rules, "ExtraHourCostUSD") - tables.attendant_hour) < 0.01, f"ExtraHourCostUSD is {num(rules, 'ExtraHourCostUSD'):g}, but an attendant's hour in the crew tables costs {tables.attendant_hour:g}.")
     for busy in results.late[31]:
-        rule(results.late[31][busy]["proposed"] <= 1.05 * results.late[21][busy]["proposed"], f"opening around the clock still pays for a shop that's {busy}% full, even with the proposed costs.")
-    rule(any(results.late[closes][100]["proposed"] > results.late[21][100]["proposed"] for closes in (22, 23, 24)), "opening late never pays, even for a full shop, so it isn't a choice.")
+        rule(results.late[31][busy]["paid"] <= 1.05 * results.late[21][busy]["paid"], f"opening around the clock still pays for a shop that's {busy}% full, even with a wage for every extra hour.")
+    rule(any(results.late[closes][100]["paid"] > results.late[21][100]["paid"] for closes in (22, 23, 24)), "opening late never pays, even for a full shop, so it isn't a choice.")
     # The later fronts.
     for one, first in results.fronts.items():
         for two, second in results.fronts.items():

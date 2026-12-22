@@ -135,6 +135,7 @@ namespace LaunderingSim
 		float SupplyCostPercent = 0.f;   // supplies (soap, water, power) as a share of the sales they make possible
 		float UncountedTradePercent = 0.f; // trade an onlooker can't count, as a share of what the customers seen coming in spent
 		FCents WeeklyFixedCosts = 0;     // rent, insurance, licences and the attendant, every week whatever it sells
+		FCents ExtraHourCost = 0;        // each hour open past the standard ones: an attendant's wage, from the front's row of DT_FrontRules
 	};
 
 	// Everything the model reads from the data tables.
@@ -171,7 +172,8 @@ namespace LaunderingSim
 	struct FFront
 	{
 		int Type = -1;             // index into FSetup::FrontTypes
-		int OpenHoursPerWeek = 0;
+		int OpenHoursPerWeek = 0;  // this week's
+		int NextOpenHours = 0;     // a new card on the door, from the next week on. 0 for no change.
 		int Machines = 0;
 		FBooks ThisWeek;           // the open week
 		FBooks LastWeek;           // the last closed week: what the ledger shows
@@ -307,7 +309,9 @@ namespace LaunderingSim
 	// Takes over a front of this type, paid from the bank. OutFront is its index.
 	EResult BuyFront(FMoney& Money, const FSetup& Setup, int Type, int& OutFront);
 
-	// Opening hours per week, 1 to 168. More hours, more it could sell.
+	// Opening hours per week, 1 to 168. More hours, more it could sell, and each one
+	// past the standard hours costs ExtraHourCost. New hours count from the next week,
+	// or at once if the week has only just opened, so they can't be changed for the books.
 	EResult SetOpenHours(FMoney& Money, const FSetup& Setup, int Front, int Hours);
 
 	// Buys machines, paid from the bank, up to the type's MaxMachines.
