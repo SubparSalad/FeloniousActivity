@@ -173,7 +173,7 @@ namespace PropertySim
 		int Searches = 0;         // that found a grow
 		int NextBillDay = 0;
 		FCents Owed = 0;          // billed and not paid
-		int LateSinceDay = 0;     // the day the oldest of it was due. 0 with nothing owed
+		int LateSinceDay = 0;     // the day you fell behind: it stays until all of it is paid. 0 with nothing owed
 		bool bFeeAdded = false;
 		int OutDay = 0;           // the date on the notice: pay by then. 0 for none
 		FCents LoanLeft = 0;
@@ -241,6 +241,7 @@ namespace PropertySim
 		FCents PerWeek = 0;    // rent, or upkeep and the loan
 		int PaidAheadWeeks = 0; // before the first bill
 		FCents Deposit = 0;    // part of Now you can get back
+		FCents Back = 0;       // buying the place you rent: the old deposit, back in cash (TakeAndPay does it)
 		FCents Loan = 0;
 		FCents PayNeeded = 0;  // a mortgage: the proven pay a week the bank wants to see
 	};
@@ -326,8 +327,11 @@ namespace PropertySim
 	EResult Searched(FProperty& Property, const FData& Data, int Row, bool bFoundGrow, FEvents& OutEvents);
 
 	// You're locked up until HomeDay. Bills go on, but nobody throws you out before you've had
-	// time to pay. After a long one every lease has ended; what you own waits for you.
+	// time to pay. After a long one every lease has ended; what you own waits for you. Call it at
+	// the booking too, with today, or a notice can run out in the cell, and for house arrest.
 	void LockedUp(FProperty& Property, const FData& Data, int HomeDay, bool bLong, FEvents& OutEvents);
+	// You're home, on that day or sooner. Out early, the time to pay counts from today.
+	void CameHome(FProperty& Property, const FData& Data);
 
 	// ----- what it gives you -----
 

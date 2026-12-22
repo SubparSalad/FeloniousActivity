@@ -54,6 +54,7 @@ namespace PropertySim
 		if (Result == EResult::Done)
 		{
 			Spend(Out.Now, Row, Deal == EDeal::Rent, Deal == EDeal::BuyCash, From, Purse);
+			TakeBack(Out.Back, EMoney::Dirty, Purse); // apart from the price, or a street deposit would come out clean
 		}
 		return Result;
 	}

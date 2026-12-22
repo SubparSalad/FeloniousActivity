@@ -108,8 +108,11 @@ namespace PropertySim
 			const FCents Back = Why == ELost::Debt && Place.Hold == EHold::Owned ? std::max<FCents>(0, Left) : 0;
 			const EMoney Money = Place.bStreetMoney ? EMoney::Dirty : EMoney::Clean;
 			const int Row = Place.Row;
+			// Losing the lease some other way doesn't make police forget the address either.
+			const int Searches = Why == ELost::Search ? 0 : Place.Searches;
 			Place = FPlace{};
 			Place.Row = Row;
+			Place.Searches = Searches;
 			// A lease that ended while you were away is nobody's quarrel.
 			Place.NotBeforeDay = Why == ELost::Sentence ? 0 : DayOf(Minute) + Data.Rules.RefusedWeeks * DaysPerWeek;
 			OutEvents.push_back({ EEvent::PlaceLost, Minute, Row, Back, 0, Why, Money });
@@ -131,6 +134,22 @@ namespace PropertySim
 			{
 				Property.Home = -1;
 				OutEvents.push_back({ EEvent::HomeMoved, Property.Minute, Row, 0, 0 });
+			}
+		}
+
+		// Everybody has the studio, also in a run that was saved before places had rules.
+		void AddStudio(FProperty& Property, const FData& Data)
+		{
+			for (std::size_t Row = 0; Data.Rules.bEnabled && Row < Data.Places.size(); ++Row)
+			{
+				if (Data.Places[Row].bActive && Data.Places[Row].bStarter && FindPlace(Property, static_cast<int>(Row)) == nullptr)
+				{
+					FPlace Studio;
+					Studio.Row = static_cast<int>(Row);
+					Studio.Hold = EHold::Rented;
+					Studio.SinceDay = DayOf(Property.Minute);
+					Property.Places.push_back(Studio);
+				}
 			}
 		}
 
@@ -204,17 +223,7 @@ namespace PropertySim
 	{
 		FProperty Property;
 		Property.Minute = std::max<FMinute>(0, Minute);
-		for (std::size_t Row = 0; Data.Rules.bEnabled && Row < Data.Places.size(); ++Row)
-		{
-			if (Data.Places[Row].bActive && Data.Places[Row].bStarter)
-			{
-				FPlace Studio;
-				Studio.Row = static_cast<int>(Row);
-				Studio.Hold = EHold::Rented;
-				Studio.SinceDay = DayOf(Property.Minute);
-				Property.Places.push_back(Studio);
-			}
-		}
+		AddStudio(Property, Data);
 		return Property;
 	}
 
@@ -273,10 +282,7 @@ namespace PropertySim
 				}
 				Out.PayNeeded = static_cast<FCents>(std::ceil(static_cast<double>(Owning) * 100.0 / static_cast<double>(Rules.LoanPaymentPercent)));
 			}
-			if (bRenting) // the landlord takes your deposit off the price
-			{
-				Out.Now = std::max<FCents>(0, Out.Now - (Had->bHoles ? 0 : Had->Deposit));
-			}
+			Out.Back = bRenting && !Had->bHoles ? Had->Deposit : 0;
 		}
 
 		if (Had != nullptr && (Had->Hold == EHold::Owned || (bRenting && Deal == EDeal::Rent)))
@@ -436,6 +442,7 @@ namespace PropertySim
 
 	void AdvanceTo(FProperty& Property, const FData& Data, FMinute Minute, FEvents& OutEvents)
 	{
+		AddStudio(Property, Data);
 		if (Minute <= Property.Minute)
 		{
 			return;
@@ -523,6 +530,24 @@ namespace PropertySim
 			else if (Place.OutDay > 0)
 			{
 				Place.OutDay = std::max(Place.OutDay, HomeDay + (bRented ? Data.Rules.RentOutAfterDays : Data.Rules.LoanOutAfterDays));
+			}
+		}
+	}
+
+	void CameHome(FProperty& Property, const FData& Data)
+	{
+		if (!Data.Rules.bEnabled)
+		{
+			return;
+		}
+		const int Today = DayOf(Property.Minute);
+		Property.InsideUntilDay = std::min(Property.InsideUntilDay, Today);
+		for (FPlace& Place : Property.Places)
+		{
+			if (Place.OutDay > 0)
+			{
+				// No notice is ever longer than this, so one that is was held for a later day.
+				Place.OutDay = std::min(Place.OutDay, Today + (Place.Hold == EHold::Rented ? Data.Rules.RentOutAfterDays : Data.Rules.LoanOutAfterDays));
 			}
 		}
 	}

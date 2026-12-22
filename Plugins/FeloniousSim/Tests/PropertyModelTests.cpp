@@ -240,6 +240,18 @@ SIM_TEST("property: the house on Calder takes ten customers and $2,000, half of 
 	EXPECT_TRUE(Count(Events, EEvent::BillDue) == 2, "and the next one a week later");
 }
 
+SIM_TEST("property: a run saved before places had rules gets its studio, once")
+{
+	const FData& Data = Load().Data;
+	FProperty Old; // what an empty save section reads as
+	FEvents Events;
+	Go(Old, 3, Events);
+	Go(Old, 9, Events);
+	EXPECT_TRUE(Old.Places.size() == 1 && HomeRow(Old, Data) == Row("Halcyon_4B"), "one studio, and it's home");
+	Try(Old, "Calder_House", EDeal::Rent);
+	EXPECT_TRUE(MoveHome(Old, Data, Row("Calder_House")) == EResult::Done && MoveHome(Old, Data, Row("Halcyon_4B")) == EResult::Done, "there and back again");
+}
+
 SIM_TEST("property: falling behind gives a fee, then a letter with a date, and only then the street, three weeks after the first missed rent")
 {
 	const FData& Data = Load().Data;
@@ -380,7 +392,7 @@ SIM_TEST("property: a loan is paid off after thirty years of weekly payments, to
 	EXPECT_TRUE(BillPerWeek(Property, Data, House) == Usd(45) && BillMoney(Property, House) == EMoney::Either, "after that, taxes and repairs");
 }
 
-SIM_TEST("property: buying the house you rent takes the deposit off, and keeps what you built in it")
+SIM_TEST("property: buying the house you rent gives the deposit back in cash, and keeps what you built in it")
 {
 	const FData& Data = Load().Data;
 	const int House = Row("Calder_House");
@@ -390,9 +402,9 @@ SIM_TEST("property: buying the house you rent takes the deposit off, and keeps w
 	MoveHome(Property, Data, House);
 	Earn(Property, Usd(2000), 8);
 	Quote(Property, Data, Known(), House, EDeal::Mortgage, Bill);
-	EXPECT_TRUE(Bill.Now == Usd(27000), "the deposit comes off");
+	EXPECT_TRUE(Bill.Now == Usd(28000) && Bill.Back == Usd(1000), "the price is the price, and the deposit comes back");
 	Fit(Property, Data, Known(), House, ERoom::GrowRoom, false, Bill);
-	EXPECT_TRUE(Take(Property, Data, Known(), House, EDeal::Mortgage, Bill) == EResult::Done && Bill.Now == Usd(28000), "but not with holes in the wall");
+	EXPECT_TRUE(Take(Property, Data, Known(), House, EDeal::Mortgage, Bill) == EResult::Done && Bill.Now == Usd(28000) && Bill.Back == 0, "but not with holes in the wall");
 	EXPECT_TRUE(HasRoom(Property, House, ERoom::GrowRoom) && Property.Home == House, "the room and your bed stay");
 	EXPECT_TRUE(Find(Property, House)->Deposit == 0, "there is no landlord any more");
 }
@@ -494,6 +506,20 @@ SIM_TEST("property: police who find a grow tear the room out, the second time th
 	Searched(Dodger, Data, House, true, Ignored);
 	EXPECT_TRUE(!Has(Dodger, House), "moving out and back in doesn't make anybody forget");
 
+	FProperty Sentenced = Property;
+	LockedUp(Sentenced, Data, 200, true, Ignored);
+	EXPECT_TRUE(Try(Sentenced, "Calder_House", EDeal::Rent) == EResult::Done, "the lease ended with a long sentence, and a new one starts");
+	Searched(Sentenced, Data, House, true, Ignored);
+	EXPECT_TRUE(!Has(Sentenced, House), "but police remember the first time");
+
+	FProperty Evicted = Property;
+	Go(Evicted, 60, Ignored);
+	EXPECT_TRUE(!Has(Evicted, House), "nobody paid the rent");
+	Go(Evicted, 120, Ignored);
+	EXPECT_TRUE(Try(Evicted, "Calder_House", EDeal::Rent) == EResult::Done, "and months later it can be had again");
+	Searched(Evicted, Data, House, true, Ignored);
+	EXPECT_TRUE(!Has(Evicted, House), "an eviction doesn't make them forget either");
+
 	Searched(Property, Data, House, true, Events);
 	const FEvent* const Gone = First(Events, EEvent::PlaceLost);
 	EXPECT_TRUE(!Has(Property, House) && Gone != nullptr && Gone->Why == ELost::Search, "the second ends the lease");
@@ -528,6 +554,34 @@ SIM_TEST("property: nobody is thrown out while they're locked up, and a long sen
 	LockedUp(Later, Data, 70, false, Events);
 	Go(Later, 83, Events);
 	EXPECT_TRUE(Has(Later, House), "the same when the letter comes while you're away");
+
+	// Arrested the day before the date on the letter: a booking counts, however short.
+	FProperty Booked = Start();
+	FEvents Cell;
+	Try(Booked, "Calder_House", EDeal::Rent);
+	Go(Booked, 36, Cell);
+	EXPECT_TRUE(Find(Booked, House)->OutDay == 50, "pay by day 50");
+	Go(Booked, 49, Cell);
+	LockedUp(Booked, Data, 49, false, Cell);
+	Go(Booked, 62, Cell);
+	EXPECT_TRUE(Has(Booked, House), "the cell isn't where you lose it");
+	Go(Booked, 63, Cell);
+	EXPECT_TRUE(!Has(Booked, House), "two weeks after the booking, with nothing paid, you do");
+
+	// Told day 60, out on day 31.
+	FProperty Early = Start();
+	Try(Early, "Calder_House", EDeal::Rent);
+	Go(Early, 30, Cell);
+	LockedUp(Early, Data, 60, false, Cell);
+	FProperty Waiting = Early;
+	Go(Early, 31, Cell);
+	CameHome(Early, Data);
+	Go(Early, 36, Cell);
+	EXPECT_TRUE(Find(Early, House)->OutDay == 50, "home early, the letter gives the usual two weeks");
+	Go(Waiting, 40, Cell);
+	EXPECT_TRUE(Find(Waiting, House)->OutDay == 74, "still inside, it waits for the day you're due home");
+	CameHome(Waiting, Data);
+	EXPECT_TRUE(Find(Waiting, House)->OutDay == 55, "and home on the morning of day 41 takes the extra days back");
 
 	FProperty Long = Start();
 	FEvents Lost;
@@ -564,6 +618,15 @@ SIM_TEST("property: dirty cash rents and never buys a place with papers, and not
 	EXPECT_TRUE(TakeAndPay(Property, Data, Known(), House, EDeal::Buy, EFrom::Jar, Purse, Bill) == EResult::WrongMoney, "$140,000 from a jar doesn't buy a house");
 	EXPECT_TRUE(TakeAndPay(Property, Data, Known(), House, EDeal::Buy, EFrom::Bank, Purse, Bill) == EResult::NotEnoughMoney, "and $1,000 in the bank doesn't either");
 	EXPECT_TRUE(TakeAndPay(Property, Data, Known(), Stash, EDeal::BuyCash, EFrom::Bank, Purse, Bill) == EResult::WrongMoney, "the quiet seller won't take a transfer");
+
+	// The deposit was street money, so it comes back as street money and not off the clean price.
+	FProperty Buyer = Property;
+	LaunderingSim::FMoney Clean = LaunderingSim::NewMoney(Washing.Setup, Property.Minute);
+	Clean.Bank = Usd(140000);
+	FCents Pocket = 0;
+	const FPurse Other{ Pocket, Clean, Washing.Setup, Signals };
+	EXPECT_TRUE(TakeAndPay(Buyer, Data, Known(), House, EDeal::Buy, EFrom::Bank, Other, Bill) == EResult::Done, "the whole price from the bank");
+	EXPECT_TRUE(Clean.Bank == 0 && Pocket == Usd(1000), "and the deposit back in cash");
 
 	const LaunderingSim::FCoverMeter Before = LaunderingSim::CoverMeter(Money, Washing.Setup);
 	EXPECT_TRUE(TakeAndPay(Property, Data, Known(), Stash, EDeal::BuyCash, EFrom::Jar, Purse, Bill) == EResult::Done, "only cash");

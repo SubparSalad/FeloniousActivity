@@ -450,8 +450,8 @@ This starts in stage 3 (the house on Calder), built ahead and switched off; the 
 - **Bills add up on their own.** `AdvanceTo` adds each week's rent, or the upkeep and the loan, to what a place owes. The game pays with `PayBill`. Paying everything takes back the fee and the letter; paying a part doesn't.
 - **Losing a place takes weeks and gives a date.** The letter's day is in the `NoticeServed` event and in `FPlace::OutDay`. Nobody is thrown out while they're locked up: the date moves to after they're home.
 - **What it gives you is one call.** `Gives` has the plants there's room for, how many people can work there (`CrewSim::SetQuietWorkers` takes it), how good the stash is, the power, the parking and the rooms.
-- **Tell it about searches.** `Searched` after every search of one of these places, with whether police found a grow. Finding one tears out the rooms, and the second time at the same place it's gone.
-- **Houses never wash money.** A place bought with street money sells for street money, and every sale loses the fee. A test buys and sells every place every way and checks both.
+- **Tell it about searches.** `Searched` after every search of one of these places, with whether police found a grow. Finding one tears out the rooms, and the second time at the same place it's gone, however long ago the first was.
+- **Houses never wash money.** A place bought with street money sells for street money, and every sale loses the fee. A test buys and sells every place every way and checks both. Buying the place you rent gives the deposit back in cash (`FQuote::Back`).
 - **The bank only sees fronts.** `RecordPay` takes what a front paid its owner when the books closed. Nothing else counts as proven pay.
 - **What it leaves alone.** The studio, whose rent and eviction are the selling code's. The fronts, which are the money-washing code's. Who holds a block, which sales decide.
 

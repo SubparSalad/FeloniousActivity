@@ -147,15 +147,15 @@ These rules are written and tested ([how they work](../../Plugins/FeloniousSim/R
 - **Rent is late slowly, and never by surprise.** After 5 days there's a $25 fee. After 7 a letter comes with a date on it, two weeks off. Pay everything before that date and it's forgotten. Miss it and you're out, the deposit is gone, and nobody lets you have that place again for 8 weeks.
 - **A bank is slower and costs more.** A place you own gets its letter after 4 weeks and 8 more to pay. Then it's sold for 70% of its price, and you get what's left after the loan.
 - **The deposit comes back if you leave the place as you found it.** Wire a grow room into a rented house and it's gone.
-- **A mortgage wants a fifth down in clean money, and proof.** The bank looks at the last 8 weeks of what your front paid you. All your places together may cost a third of that. The house on Calder needs about $657 a week, and the bungalow about $1,268. The realtor takes you there.
-- **Buying never washes money.** You can sell after 8 weeks, and 8% goes to the agent and the county. A place bought with street money sells for street money.
-- **A search that finds a grow costs you the rooms.** The second one at the same address costs you the place. Police finding nothing costs nothing.
-- **Nobody throws you out while you're locked up.** After a short stay you get time to pay. A long sentence ends every lease, and what you own waits for you.
+- **A mortgage wants a fifth down in clean money, and proof.** The bank looks at the last 8 weeks of what your front paid you. All the places you own may together cost a third of that. Rents aren't counted. The house on Calder needs about $657 a week, and the bungalow about $1,268. The realtor takes you there.
+- **Buying never washes money.** The deposit on a place you rented comes back in cash when you buy it, never off the price. You can sell after 8 weeks, and 8% goes to the agent and the county. A place bought with street money sells for street money.
+- **A search that finds a grow costs you the rooms.** The second one at the same address costs you the place. Police finding nothing costs nothing. They remember the address, also after you move out, get evicted or come back from prison.
+- **Nobody throws you out while you're locked up.** A date on a letter waits until two weeks after you're home, or after the booking if you're let go the same day. A long sentence ends every lease, and what you own waits for you.
 - **Lose your home and you're back in the studio.** 4B is always there, for its rent.
 
 **What it did to the long climb.** In the [eleven-month playthrough](../balance/long-game.md) the players now rent through these rules. The first car, the laundromat, the first hire and the Boss rung all came within about a week of where they were. A mortgage on the house is possible from about day 220 for the careful player, the earliest. Buying it is a real choice: it pushes the way out from day 267 to day 323 for that player.
 
-**What's left open.** Tenants, prices that move with the block, and the seven places not in the list. The flat, the boat shed and the farm have rows, and wait for their updates. Who holds a block is up to who sells there, never to who owns a house on it ([rivals](../rivals.md)).
+**What's left open.** Tenants, prices that move with the block, and the four places that aren't in the list or a front: the halfway room, the flat, the boat shed and the farm. They have rows, and wait for their updates. Who holds a block is up to who sells there, never to who owns a house on it ([rivals](../rivals.md)). A house also keeps savings out of the county's reach: a prison stay takes a quarter of the bank and none of a house, and selling costs 8%. That matters from Update 3, and wants another look then.
 
 **One price, one place.** Prices that already live in another table (the house, the stash house, the laundromat, 4B's rent) stay there, and this table points to them. The data check fails if two tables give two prices.
 

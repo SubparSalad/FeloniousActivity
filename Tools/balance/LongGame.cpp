@@ -1021,7 +1021,10 @@ namespace LongGame
 				LaunderingSim::FSignals Signals;
 				if (World.On("BuyHouse"))
 				{
-					PropertySim::TakeAndPay(Property, World.Property.Data, Standing(), Row, PropertySim::EDeal::Mortgage, PropertySim::EFrom::Bank, Purse(Signals), Bill);
+					if (PropertySim::TakeAndPay(Property, World.Property.Data, Standing(), Row, PropertySim::EDeal::Mortgage, PropertySim::EFrom::Bank, Purse(Signals), Bill) == PropertySim::EResult::Done)
+					{
+						Result.Flow[OutPlaces] -= static_cast<double>(Bill.Back) / 100.0; // the old deposit, back in the jar
+					}
 				}
 			}
 		}
