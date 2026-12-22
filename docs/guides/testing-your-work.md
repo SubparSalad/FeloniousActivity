@@ -94,7 +94,7 @@ CLAUDE.md asks for the game's simulations (the plant, the economy, heat) to be t
 bash Tools/test-sim.sh
 ```
 
-It takes under half a minute and ends by saying how many tests passed. If one fails, don't change the test: tell Claude which one, and what you changed. [The plugin's README](../../Plugins/FeloniousSim/README.md#run-the-tests-on-your-pc) says what it needs.
+It takes a minute or two and ends by saying how many tests passed. If one fails, don't change the test: tell Claude which one, and what you changed. [The plugin's README](../../Plugins/FeloniousSim/README.md#run-the-tests-on-your-pc) says what it needs.
 
 Tests that need Unreal itself join them in [build week 1](build-weeks/weeks-01-04.md#part-5-the-first-automated-test-in-the-editor): your imported tables, the pot, and a save that is written and loaded. They run with one command too, and [Tests inside Unreal](tests-in-unreal.md) explains them:
 

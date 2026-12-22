@@ -11,7 +11,7 @@
 # by simulated players of different skill, and those weeks played again from their
 # session logs.
 # No Unreal needed, only a C++ compiler (on CachyOS: sudo pacman -S --needed base-devel).
-# Takes a few seconds. GitHub runs it too, on every push and pull request.
+# Takes a minute or two. GitHub runs it too, on every push and pull request.
 # Usage: bash Tools/test-sim.sh
 
 set -euo pipefail

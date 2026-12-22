@@ -121,7 +121,7 @@ E only ever picks up, opens and puts down, as in the first-month guide's week 2.
 
 1. Create `WBP_HUD` in `Content/FeloniousActivity/UI/` with a **Canvas Panel** as its root. Add an **Image** for the dot, anchored to the centre.
 2. Create `WBP_InteractPrompt`: a **Horizontal Box** with an Image for the key glyph and a **Text** for the verb, inside a **Border** with a dark background, 88% solid like every [panel over the room](../visual-style.md#panels-over-the-room), and a second Text for the hint underneath. Place it in `WBP_HUD`, anchored to the centre, offset down and to the right.
-3. Create `WBP_Captions`: a **Vertical Box** anchored bottom centre, holding up to three lines. Give it one function, `ShowLine(Speaker, Line, Seconds)`.
+3. Create `WBP_Captions`: a **Vertical Box** anchored bottom centre, holding up to two captions of up to three lines each. Give it one event, `ShowLine(Speaker, Line, Seconds)`.
 4. In the player controller Blueprint, on **Begin Play**, check **Is Local Controller**, then **Create Widget** (`WBP_HUD`) and **Add to Viewport**. Only the local player's machine makes widgets. The server never does.
 5. Feed the prompt from the look-at trace you built in week 2 (`FindThingInReach`). Call it every tenth of a second with a timer, not every frame, and only update the prompt when the thing looked at changes.
 
@@ -256,7 +256,7 @@ The bag's true weight and whether it's light are kept by the server (the craftin
 | Suggest a name | Tab | Y |
 | Done | Enter | A |
 
-There's no Cancel: the first bag needs a name. The bagging waits behind this screen.
+It opens on the first sealed bag of the player's own harvest. Bags from the stash jar never open it, because their name is always Plumber's Choice. There's no Cancel: the harvest needs a name. The bagging waits behind this screen.
 
 **Build it in UMG:** an **Editable Text Box** that takes keyboard focus when the screen opens, a label widget fed from its **On Text Changed** event, and two buttons. Done sends the name to the server, which checks it against the block list and either keeps it or sends back the refusal. The name then fills `{ProductName}` everywhere.
 

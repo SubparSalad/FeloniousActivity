@@ -101,6 +101,7 @@ Changes collect under **Unreleased** until a build is made. Then that heading be
 
 ### Fixed
 
+- The build weeks can be followed from week 1 to week 26 without two pages telling you different things: when to water the first test plant, soil before the seed, where every prop goes, which bag gets a name, and which sounds to import. The nudges for a player who gets stuck now have a week of their own (week 22), and a dead plant can be cleared out of the pot. None of it tried in Unreal yet.
 - One full watering no longer tells you the plant is drowning. That line is now for a pot that was still soaked in the morning and got more water anyway (the browser prototype, and the rule for version one's day summary).
 - A customer you opened the door to no longer texts that nobody answered when they leave with nothing. They saw you.
 - A bag you had sold can't come back after a damaged save. When the main save file was damaged, the game rightly went on from the backup, but if another program held the files at that moment, changes from the lost save could slip into the new one on the next start.

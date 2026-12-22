@@ -168,7 +168,7 @@ They're all made the same way: import the CSV as a **Float Curve**, add it to a 
   - At the top of `UpdateSwing`, call **Stop** on the knock's Timeline.
 - **The scissors:** import `SM_TrimScissors_Half_A` and `SM_TrimScissors_Half_B` from `SourceArt/Growing/`, and use both in `BP_TrimScissors` instead of the one-piece model. Put them in the same place. Half A's **Z (Yaw)** is −14 × (1 − the value), and half B's is 14 × (1 − the value).
 
-**A nudge that stays moved** (the soil bag, the seed packet, the closet). Use **Play from Start**. It ends at 1 and stays there. Each one plays at most once a day, so set the soil bag and the packet back while the screen is black for sleep. The bag leans with **X (Roll)** = 6 × the value. The packet turns with **Z (Yaw)** = 10 × the value and slides 2 cm × the value along the shelf.
+**A nudge that stays moved** (the soil bag, the seed packet, the closet). Use **Play from Start**. It ends at 1 and stays there. Each one plays at most once a day, so set all three back while the screen is black for sleep. The bag leans with **X (Roll)** = 6 × the value. The packet turns with **Z (Yaw)** = 10 × the value and slides 2 cm × the value along the shelf. The closet's `Door` creaks from where it rests: **Z (Yaw)** = `AjarAngle` − 3 × the value, so from -70 to -73, and only while `bOpen` is false. Without `AjarAngle` it would jump to shut first.
 
 **One that goes and stays** (the sprout, the lamp, a bud, the scale's number). Use **Play from Start**. It ends at 1, which is where the thing belongs now.
 

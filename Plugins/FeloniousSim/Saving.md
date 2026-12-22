@@ -48,7 +48,7 @@ To keep a copy of a run, or go back to one, follow [Backups and recovery](../../
 | Heat | 40 (41 to 49 kept for heat) | the home's save id (`Home` in the demo) | The whole heat model: every mark with its event, heat and time, heat's random stream, the warnings already given and the highest level (by `DT_HeatLevels` row name), today's log, the case file, and when the announced inspection comes | The heat component, demo version 2 |
 | Player | 50 | the player's save id (`Player1` in a solo run) | The player's skills (demo version 4): each skill by `DT_Skills` row name with its practice, the lessons taken and the last day it was practiced, and today's repeat counts by `DT_SkillXp` row name. May be left out while skills are switched off | The skills code, demo version 4 |
 
-The code for each section is in `Source/FeloniousSim/Public/Saving/SaveSections.h`, except heat (`HeatSaveSections.h`), the product, supplies, bags and scale (`ProductSaveSections.h`), the money side (`EconomySaveSections.h`) the regulars (`RegularsSave.h`) and the player's skills (`PlayerSaveSections.h`), which have files of their own. Reserved sections are kept untouched by this code until their own read and write code is added.
+The code for each section is in `Source/FeloniousSim/Public/Saving/SaveSections.h`, except heat (`HeatSaveSections.h`), the product, supplies, bags and scale (`ProductSaveSections.h`), the money side (`EconomySaveSections.h`), the regulars (`RegularsSave.h`) and the player's skills (`PlayerSaveSections.h`), which have files of their own. Reserved sections are kept untouched by this code until their own read and write code is added.
 
 ## Time in the save
 

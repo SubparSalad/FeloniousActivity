@@ -50,7 +50,7 @@ Cover the right side and guess first.
 | 10 to 12 | `BP_TrimTray`, and how `BP_Scale` and `BP_Baggie` look | Cuts, grabs, what the scale reads, the bag's true weight |
 | 14 to 19 | How the phone, the visitors and the cash jar look and move, and the phone's screens | Orders, haggling, cash and rent. The rules are already written |
 | 20 and 21 | `BP_Mattress`, the fade to black, the day's summary screen | What is saved, and when |
-| 22 | All the sounds | Nothing |
+| 22 | All the sounds, and how each nudge moves | When a nudge plays, and the captions for sounds |
 
 ## How the two meet
 
