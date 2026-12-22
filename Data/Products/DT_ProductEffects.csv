@@ -1,0 +1,31 @@
+Name,Release,Product,When,Stat,ChangePercent,LastsHours,PlayerSees,Notes
+SecondHelping_Mood,Update1,SecondHelping,Evening,Mood,20,10,Slow texts with a lot of commas in them.,None
+SecondHelping_More,Update1,SecondHelping,Evening,OrderSize,25,48,They order for four and there are two of them.,None
+SecondHelping_Sunday,Update1,SecondHelping,NextDay,MeetingWindow,-25,14,Can we do later. Much later.,None
+ShoreLeave_Mood,Update1,ShoreLeave,Evening,Mood,40,8,Everyone at the bar is standing closer together.,None
+ShoreLeave_Friends,Update1,ShoreLeave,Evening,Referrals,60,24,"A text from a number you don't know. They were with someone you do know, last night.",None
+ShoreLeave_Noon,Update1,ShoreLeave,NextDay,MeetingWindow,-40,14,They were going to be there at noon. It's four.,None
+ShoreLeave_Rent,Update1,ShoreLeave,Regulars,Budget,-20,0,"Rent first, they say now. They never used to have to say it.",None
+ShoreLeave_Talk,Update1,ShoreLeave,Regulars,TalkRisk,15,0,Your color comes up in a conversation you weren't part of.,None
+WarmSpell_Mood,Update1,WarmSpell,Evening,Mood,45,12,They text you good night. They've never done that.,None
+WarmSpell_Quiet,Update1,WarmSpell,Evening,TalkRisk,-20,24,Nothing at all. That's why people like selling these.,None
+WarmSpell_Pull,Update1,WarmSpell,Regulars,OrdersPerWeek,40,0,Every ten days becomes every seven.,Good for you and bad for them. The day summary shows both.
+WarmSpell_Alone,Update1,WarmSpell,Regulars,Referrals,-60,0,They used to mention people.,None
+WarmSpell_Door,Update1,WarmSpell,Regulars,MeetingWindow,-30,0,"Three messages, no answer. The light's on.",None
+DrySpell_Mood,Update1,DrySpell,Evening,Mood,20,1,"A thumbs up, and then nothing.",None
+DrySpell_Doubt,Update1,DrySpell,NextDay,Trust,-30,72,Was that the same as last time?,None
+DrySpell_Phone,Update1,DrySpell,Regulars,Budget,-25,0,Somebody else answers their phone.,None
+Housewarming_Mood,Update2,Housewarming,Evening,Mood,30,5,Six cars outside and every window lit.,None
+Housewarming_More,Update2,Housewarming,Evening,OrderSize,30,72,The host wants four more. Her sister's street has heard.,None
+Housewarming_Home,Update2,Housewarming,Regulars,Referrals,-30,0,They've stopped going to other people's parties.,None
+Housewarming_List,Update2,Housewarming,Regulars,TalkRisk,20,0,"There's a guest list on the fridge, and your first name is on it.",None
+Passenger_Mood,Update3,Passenger,Evening,Mood,30,4,They took the long way.,None
+Passenger_Window,Update3,Passenger,Evening,TalkRisk,10,24,An officer at the window can read it from there.,Only counts once it's illegal.
+Passenger_Repairs,Update3,Passenger,Regulars,Budget,-10,0,The car's in the shop again.,None
+LastSummer_Mood,Update4,LastSummer,Evening,Mood,70,3,They tell you about a lake.,None
+LastSummer_Trust,Update4,LastSummer,Evening,Trust,10,0,People don't forget who brought it.,None
+LastSummer_Today,Update4,LastSummer,NextDay,Mood,-35,48,"Today isn't that day, and they've noticed.",None
+LastSummer_Things,Update4,LastSummer,Regulars,Budget,-35,0,There's a clean square on the wall where the television was.,None
+SmallHours_Mood,Later,SmallHours,Evening,Mood,35,6,"A photo of a tray, very dark, with no message.",None
+SmallHours_Bus,Later,SmallHours,NextDay,MeetingWindow,-35,16,They fell asleep on the bus and went past you.,None
+SmallHours_Dark,Later,SmallHours,Regulars,OrdersPerWeek,20,0,They've stopped turning the lights on.,None

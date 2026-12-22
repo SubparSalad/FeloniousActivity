@@ -1,0 +1,11 @@
+Name,Release,DisplayName,Source,Track,Strength,MaxStrength,FadeDays,LabDays,MergeDays,bNeedsConfirming,bNeedsOpenCase,bOpensCase,bSeizes,bChainOfCustody,Notes
+HazeComplaint,Update1,A strange night in the building,Complaint,Street,6,15,5,0,1,True,False,False,False,False,"A batch got too warm and the feeling got out. Everyone on the stairs rang somebody they missed on the same night, and one of them mentioned it to an officer."
+MakersColor,Update1,"Your color, on people who won't say",Police,Street,3,15,14,0,1,False,True,False,False,False,Officers keep seeing one color of thread. Worth nothing until a case is open. Changing the color starts it again from zero.
+SiltTrace,Update1,River silt in the drain,Physical,Street,10,10,60,2,0,False,True,False,False,True,Residue on a bench or in a trap. A bench that gets wiped down after every batch doesn't leave any.
+CustomsCamera,Update1,Your car on a dockside camera,Police,Street,5,15,30,0,1,False,True,False,False,False,One frame each time you collect from the docks. Nobody looks at it until your name comes up.
+BatchMatch,Update1,The lab says one jar made both,Physical,Street,12,36,0,2,0,False,True,False,False,True,"Two finds with the same signature. Early on it only narrows things to the old cook's students, and counts for a share. Once the jar is yours alone it counts in full."
+LabSeized,Update1,A lab seized,Physical,Street,40,40,0,2,0,False,False,False,False,True,"Benches, silt and a jar, found in a search. The riverwork version of GrowSeized."
+HospitalReport,Update1,Somebody was hurt,Records,Street,9,36,21,0,1,True,False,True,False,False,"A Dry Spell let go in somebody's hand. The hospital has to tell the police, so it can open a case on its own. It names what was held, not who sold it."
+HostNames,Update2,A guest list,Records,Street,8,24,30,0,7,True,False,False,False,False,A host wrote down who came and what they bought. It's kept for the thank-you cards.
+CardInView,Update3,A card on a mirror,Police,Street,4,12,7,0,1,False,True,False,False,False,"A traffic stop with a Passenger in plain view, after it's listed. The driver says where they got it about half the time."
+DatedTin,Update4,A date in your handwriting,Physical,Street,6,18,0,2,0,False,True,False,False,True,A tin says what day it was made. A shelf of them says how long you've been doing this.
