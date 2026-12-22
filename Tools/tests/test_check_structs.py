@@ -68,7 +68,7 @@ class OneStruct(unittest.TestCase):
         self.assertEqual(self.problems_with(), [])
 
     def test_a_column_the_struct_doesnt_have(self):
-        self.assert_one(self.problems_with(Colour=("text",)), "Data/Things/DT_Things.csv", "column Colour", "FThingRow", "Rows.h")
+        self.assert_one(self.problems_with(Colour=("text",)), "Things/DT_Things.csv", "column Colour", "FThingRow", "Rows.h")
 
     def test_a_property_the_table_doesnt_have(self):
         self.assert_one(self.problems_with(Friend=None), "no column Friend")

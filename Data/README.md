@@ -147,7 +147,7 @@ Do this once per table, after the row structs from [row-structs.md](row-structs.
 
 **After you change a CSV:** run the check below, then right-click the table in the Content Browser and choose **Reimport**. If Unreal can't find the file (for example after cloning the repository to another folder), it asks you to pick it again.
 
-**If you tuned numbers inside Unreal**, copy them back before the next reimport overwrites them: right-click the table, choose **Export as CSV**, and save over the file in this folder.
+**If you tuned numbers inside Unreal**, type the same numbers into the CSV before the next reimport overwrites them. Don't save Unreal's **Export as CSV** over a file in this folder: it rewrites every cell in Unreal's own style, and the check below stops on it.
 
 To test a change in the editor: set `RealMinutesPerGameDay` in the `VersionOne` row to 2, reimport `DT_GameRules`, press **Play**, and the day should fly by. Set it back to 15 when you're done.
 
@@ -159,8 +159,9 @@ To test a change in the editor: set `RealMinutesPerGameDay` in the `VersionOne` 
 - **Row names** (first column) are one word of letters, digits and `_`, and are unique in their table. Other tables find rows by these names, so renaming one means updating every reference. Translations will find lines by them too, so once a line has shipped its row keeps its name ([why](../docs/translation.md#rules-for-writing-lines)).
 - **Text with a comma** goes in double quotes: `"Fabric pot, 11 L"`.
 - **Any editor works.** VS Code is fine. In a spreadsheet such as LibreOffice Calc (`sudo pacman -S libreoffice-fresh`), save as CSV with UTF-8 and commas, and quote text cells.
-- **Check before you import:** `python3 Tools/check-data.py`. It catches wrong column names, empty or badly typed cells, references to missing rows, customers under 18, and other mistakes, and says how to fix each one. `bash Tools/check-repo.sh` runs it too, and so does GitHub on every push.
-- **Adding a column** means changing the CSV, its row struct (see [row-structs.md](row-structs.md) for where it lives), and the table's entry in `Tools/check-data.py`, all in the same commit. `python3 Tools/check-structs.py` fails if the CSV and the struct don't match. If players read the column, it's Text (`FText`) in the struct, never String: `python3 Tools/check-text.py` checks.
+- **Check before you import:** `python3 Tools/check-data.py`. It reads every cell of every table and names the file, line, row and column of each mistake, with what to put instead. [Changing a number in the game](../docs/guides/changing-numbers.md) walks through a change click by click and explains its messages. `bash Tools/check-repo.sh` runs it too, and so does GitHub on every push.
+- **What a column accepts** (its smallest and biggest number, its words, or the table whose rows it names) is written once, in `TABLES` in `Tools/check-data.py`. If the check refuses a value you want, ask Claude to widen that column.
+- **Adding a column or a table** means changing the CSV, its row struct (see [row-structs.md](row-structs.md) for where it lives), and its entry in `TABLES`, all in the same commit. `python3 Tools/check-structs.py` fails if `TABLES` and the struct don't match. If players read the column, it's Text (`FText`) in the struct, never String: `python3 Tools/check-text.py` checks.
 
 ## How the numbers were chosen
 

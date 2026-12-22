@@ -216,8 +216,9 @@ class TheWholeFile(Workshop):
         self.assert_says("Data/Economy/DT_Bills.csv", "is missing", count=1)
 
     def test_a_copy_left_in_the_folder(self):
-        shutil.copy(self.root / "Data/Economy/DT_Bills.csv", self.root / "Data/Economy/DT_Bills_old.csv")
-        self.assert_says("Data/Economy/DT_Bills_old.csv", "move it out of Data/", count=1)
+        folder = self.root / "Data/Economy"
+        shutil.copy(folder / "DT_Bills.csv", folder / "DT_Bills_old.csv")
+        self.assert_says("Economy/DT_Bills_old.csv", "move it out of Data/", count=1)
 
 
 class RulesBetweenCells(Workshop):
@@ -299,6 +300,9 @@ class TheSchema(unittest.TestCase):
     def test_a_column_left_empty_for_none_doesnt_take_the_word(self):
         self.assertIn("Leave the cell empty", self.problem_with("Story/DT_StoryScenes.csv", "Event", "None"))
         self.assertIsNone(self.problem_with("Story/DT_StoryScenes.csv", "Event", ""))
+
+    def test_text_that_unreal_exported(self):
+        self.assertIn("just the words", self.problem_with("Economy/DT_PackageSizes.csv", "DisplayName", 'NSLOCTEXT("", "A1B2", "a gram")'))
 
     def test_every_yes_or_no(self):
         for table, column, _, _ in self.each_column("bool"):

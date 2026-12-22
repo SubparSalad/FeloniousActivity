@@ -2086,6 +2086,7 @@ CLIMBS = {
 
 # How a message is put together: see problem() and print_problems().
 WHERE = re.compile(r"^(Data/[\w/]+\.csv)(?:, row ([^,]+))?(?:, (\w+))?$")
+UNREAL_TEXT = re.compile(r"^(NSLOCTEXT|LOCTEXT|INVTEXT|LOCTABLE)\s*\(")
 CELL_END = re.compile(r"[,\r\n]")
 LETTER_FOR_DIGIT = re.compile(r"\d[OolI](?![A-Za-z])|(?<![A-Za-z])[OolI]\d")
 TYPED_NUMBER = re.compile(r"^\s*(?:[$€£]\s*)?([-+]?)\s*(?:[$€£]\s*)?((?=[.,]?\d)[\d.,' ]*?)\s*(%|[A-Za-z$€£/ ]{0,20})\s*$")
@@ -2143,7 +2144,7 @@ class Problem(NamedTuple):
 
 
 def problem(where, message):
-    """Adds a problem. `where` is "Data/Folder/DT_Table.csv", then ", row Name" and ", Column" where there is one."""
+    """Adds a problem. `where` is "Data/<folder>/<table>.csv", then ", row Name" and ", Column" where there is one."""
     match = WHERE.match(where)
     if not match:
         problems.append(Problem(where, 0, 0, "", message))
@@ -2374,7 +2375,7 @@ def pick(value, options, blank=""):
     meant, sure = closest(value, options)
     if sure:
         return f"Put {meant}."
-    return (f"Did you mean {meant}? " if meant else "") + f"Put {choices(options, value)}{blank}."
+    return (f"Did you mean {meant}? It can be " if meant else "Put ") + f"{choices(options, value)}{blank}."
 
 
 def read_number(value, whole=False):
@@ -2486,6 +2487,8 @@ def cell_problem(kind, value, row=None, tables=None):
     if tag == "text":
         if value != value.strip():
             return f"has a space at the {'start' if value[0] == ' ' else 'end'} of the text. Delete it."
+        if UNREAL_TEXT.match(value):
+            return "is written the way Unreal exports text. Put just the words, without NSLOCTEXT, the codes and the brackets."
         return "is empty. Write its text." if not value and kind != MAY_BE_BLANK else None
     if value != value.strip() and not cell_problem(kind, value.strip(), row, tables):
         return f'"{value}" has a space at the {"start" if value[0] == " " else "end"}. Put {value.strip()}.'
@@ -2508,7 +2511,7 @@ def cell_problem(kind, value, row=None, tables=None):
     if tag == "name":
         return None if ROW_NAME.match(value) else f'"{value}" has to be one word of letters, digits and _. Put None if there isn\'t one.'
     if tag == "event":
-        return None if value == "None" or EVENT_TAG.match(value) else f'"{value}" has to be an event name such as Heat.Knock.Police, or None.'
+        return None if value == "None" or EVENT_TAG.match(value) else f'"{value}" is not an event name. Put one such as Heat.Knock.Police, or None.'
     if tag == "asset":
         match = ASSET_PATH.match(value)
         if value == "None" or (match and match[1] == match[2] and match[1].startswith(tuple(f"{prefix}_" for prefix in kind[1:]))):
