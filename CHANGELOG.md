@@ -123,6 +123,8 @@ Changes collect under **Unreleased** until a build is made. Then that heading be
 
 ### Fixed
 
+- A plant's buds no longer swell by half the hour pollen reaches them, for demo version 4, not in the game yet. They keep their size and fill out more slowly from then on, and gray mold no longer takes them for fuller buds than they are.
+- Opening a jar over and over no longer dries the buds on the spot, for demo version 4, not in the game yet. Fifteen openings in a row used to turn buds fresh off the plant into buds ready to sell, with no drying at all. Now a jar never dries them faster than the line does. It still saves a batch that went in a little too damp.
 - Buds still wet from the harvest can't be bagged any more, for demo version 4, not in the game yet. Fresh off the plant they weigh four times what they do dry, so skipping the drying line was the best deal in the game: one Rent Party harvest sold wet made $560 with half of it still left over, against $286 dried. Versions one to three play exactly as before.
 - A saved plant can't vanish when you open the game. If the lamp happened to start before the pot, the pot wrote itself down as empty before it had read its own save. Found before the first build in Unreal.
 - A once-only warning, such as the inspection notice, can't come a second time after loading because Unreal spelled a heat level's name with other capitals (demo version 2).
