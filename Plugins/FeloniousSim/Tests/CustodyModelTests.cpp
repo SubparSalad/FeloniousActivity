@@ -1141,7 +1141,7 @@ SIM_TEST("a fine is paid in parts, a late part is a phone call and then a hand a
 	EXPECT_TRUE(Good.Count(EEventType::FineCall) == 1, "and not a third");
 }
 
-SIM_TEST("day work is there for anybody who's broke, three shifts a week, whether they were ever arrested or not")
+SIM_TEST("day work is there for anybody who's broke, two shifts a week, whether they were ever arrested or not")
 {
 	const FCents Pay = Load().Data.Work[Load().Work("OddJob")].Pays;
 	const auto Week = [](FRun& Run, FCents Keep)
@@ -1161,7 +1161,7 @@ SIM_TEST("day work is there for anybody who's broke, three shifts a week, whethe
 	const auto Monday = [](FRun& Run) { Run.Go(static_cast<FMinute>((CaseSim::DayOf(Run.Custody.Minute) - 1) / DaysPerWeek + 1) * DaysPerWeek * MinutesPerDay); };
 	FRun Never;
 	Monday(Never);
-	EXPECT_TRUE(Week(Never, 0) == 3 && Week(Never, 0) == 3, "three every week, however fast the money goes");
+	EXPECT_TRUE(Week(Never, 0) == 2 && Week(Never, 0) == 2, "two every week, however fast the money goes");
 	Never.Cash = Never.Data().Rules.BrokeBelow;
 	EXPECT_TRUE(Never.Work("OddJob") == EResult::NotNow, "none for somebody who isn't broke");
 	Never.Cash -= 1;
@@ -1175,7 +1175,7 @@ SIM_TEST("day work is there for anybody who's broke, three shifts a week, whethe
 	}
 	Monday(Caught);
 	Caught.Cash = 0;
-	EXPECT_TRUE(Week(Caught, 0) == 3 && Week(Caught, 0) == 3, "an arrest doesn't bring a job with it");
+	EXPECT_TRUE(Week(Caught, 0) == 2 && Week(Caught, 0) == 2, "an arrest doesn't bring a job with it");
 	EXPECT_TRUE(Caught.Work("EveningClass") == EResult::NotNow, "and there's no judge left to look good for");
 }
 
@@ -1266,7 +1266,8 @@ SIM_TEST("county runs its days in solo and ends with your scenes in co-op, with 
 			return Shifts;
 		};
 		const int First = WorkFor(3);
-		EXPECT_TRUE(First >= 3 && First <= 4 && Run.Cash >= Dollars(160), "enough for a week's rent before it's late");
+		Run.Cash += Dollars(35); // one eighth sold
+		EXPECT_TRUE(First >= 2 && First <= 4 && Run.Cash >= Dollars(160), "with one eighth sold, enough for a week's rent before it's late");
 		Run.Cash -= Dollars(160);
 		WorkFor(7);
 		EXPECT_TRUE(Run.Cash >= Dollars(98), "and for a new start in the week after");

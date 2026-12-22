@@ -333,7 +333,7 @@ SIM_TEST("An arrest and then a stay take what the table says, and never the same
 	EXPECT_TRUE(Arrest.JarCash == Dollars(900) && Arrest.Bags == 6 && Player.Economy.Cash == 0 && Player.Bags.empty(), "the jar and what was on you");
 	EXPECT_NEAR(Arrest.Grams, 21.0, 1e-4, "21 g of it");
 	EXPECT_TRUE(Arrest.CleanMoney == 0 && Arrest.StashCash == 0 && Player.Stash.Bags.size() == 2, "the bank and the stash are untouched");
-	Player.Economy.Cash = Dollars(210); // three shifts at the car wash
+	Player.Economy.Cash = Dollars(210); // earned since, two shifts and two eighths
 	const FLost Stay = TakeFor(Player.Has(), Custody2().Data, Carryover(), ECaught::Bail, ECaught::Jail, Player.Heard);
 	EXPECT_TRUE(Stay.JarCash == 0 && Player.Economy.Cash == Dollars(210), "day work isn't dirty cash");
 	EXPECT_TRUE(Stay.CleanMoney == Dollars(100) && Player.Money.Bank == Dollars(900), "a tenth of the clean money goes on lawyers");
@@ -435,15 +435,12 @@ SIM_TEST("Coming home after a stay: one week's rent, three days to earn it, and 
 		EXPECT_TRUE(std::none_of(Events.begin(), Events.end(), [HomeDay](const EconomySim::FEvent& Event)
 			{ return Event.Type == EconomySim::EEventType::OrderTexted && Event.Minute < At(HomeDay, 0); }), Stay + "nobody texts an empty room");
 
-		// Two shifts a day at the car wash until the grace runs out.
-		for (int Day = HomeDay; Day <= LastDayOfGrace(Rules, HomeDay); ++Day)
-		{
-			EconomySim::AdvanceTo(Economy, Trade().Setup, At(Day, 20), Events);
-			Economy.Cash += 2 * Rules.Work[Custody2().Work("OddJob")].Pays;
-		}
+		// A week's day work and one eighth sold, before the grace runs out.
+		EconomySim::AdvanceTo(Economy, Trade().Setup, At(LastDayOfGrace(Rules, HomeDay), 20), Events);
+		Economy.Cash += Rules.Rules.DayWorkPerWeek * Rules.Work[Custody2().Work("OddJob")].Pays + Dollars(35);
 		EconomySim::AdvanceTo(Economy, Trade().Setup, At(HomeDay + 5, 9), Events);
 		const auto Paid = std::count_if(Events.begin(), Events.end(), [](const EconomySim::FEvent& Event) { return Event.Type == EconomySim::EEventType::BillPaid; });
-		EXPECT_TRUE(Paid == 1 && Economy.Cash > 0 && Economy.Bills[0].DaysLate == 0, Stay + "one week's rent out of day work, and something over");
+		EXPECT_TRUE(Paid == 1 && Economy.Cash > 0 && Economy.Bills[0].DaysLate == 0, Stay + "one week's rent out of day work and a sale, and something over");
 		FCustody Custody;
 		EXPECT_TRUE(HearOfRent(Custody, Events) && !HearOfRent(Custody, {}), Stay + "the judge would hear about it");
 	}
@@ -1170,9 +1167,14 @@ SIM_TEST("Getting caught costs something every time, and leaves a way forward ev
 		return Out;
 	}();
 	constexpr int Weeks = 12;
-	const auto Live = [](std::uint64_t Seed, int Jar, bool bSells, bool bSpends, const FArrest& Arrest)
+	const auto Live = [](std::uint64_t Seed, int Jar, bool bSells, bool bSpends, const FArrest& Arrest, int Regulars = 99)
 	{
 		FStory Story(Seed, Custody2().Data);
+		for (size_t Index = 0; Index < Story.Player.Economy.Regulars.size(); ++Index)
+		{
+			// Everybody you know by name texts you, or only the first few.
+			Story.Player.Economy.Regulars[Index].bIntroduced = FullTrade().Customers[Index].bUndercover || Regulars-- > 0;
+		}
 		Story.Player.Stash.Cash = 0;
 		Story.Player.Money.Bank = std::string(Arrest.Route) == "PayInFull" || std::string(Arrest.Route) == "Bondsman" ? Dollars(30000) : 0;
 		Story.Judge = Arrest.bDropped ? &Strict : nullptr;
@@ -1245,13 +1247,22 @@ SIM_TEST("Getting caught costs something every time, and leaves a way forward ev
 				}
 			}
 		}
-		// Somebody who sells nothing gets by, and no better for the arrest. They may work off the court
+		// Broke, with one regular: day work and that one customer keep the room, caught or not.
+		for (const char* Route : { "", "Supervised", "WaitInside" })
+		{
+			for (const int Day : { 10, 12, 15, 17, 24 })
+			{
+				const FLife Small = Live(Seed, 0, true, false, FArrest{ *Route ? Day : 0, false, 0, Route }, 1);
+				EXPECT_TRUE(!Small.bEvicted, "seed " + std::to_string(Seed) + ", " + Route + ", day " + std::to_string(Day) + ": one regular and day work keep the room");
+			}
+		}
+		// Day work alone doesn't, and an arrest makes nobody better off. They may work off the court
 		// with a shift the other one didn't need, so the two can end a few dollars apart.
 		for (const bool bSpends : { false, true })
 		{
 			const FLife Free = Live(Seed, 0, false, bSpends, FArrest{});
 			const FLife Idle = Live(Seed, 0, false, bSpends, FArrest{ 10, false, 0, "Supervised" });
-			EXPECT_TRUE(!Idle.bEvicted && Idle.Money < Free.Money + 70.0, "seed " + std::to_string(Seed) + ": an arrest isn't a job, and it left $" + std::to_string(static_cast<int>(Idle.Money)) + " against $" + std::to_string(static_cast<int>(Free.Money)));
+			EXPECT_TRUE(Free.bEvicted && Idle.Money < Free.Money + 70.0, "seed " + std::to_string(Seed) + ": an arrest isn't a job, and it left $" + std::to_string(static_cast<int>(Idle.Money)) + " against $" + std::to_string(static_cast<int>(Free.Money)));
 		}
 	}
 }
