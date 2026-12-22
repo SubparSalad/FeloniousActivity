@@ -9,6 +9,7 @@
 #include "GearData.h"
 #include "HeatData.h"
 #include "PlantData.h"
+#include "RecipeLearningData.h"
 #include "SkillData.h"
 #include "TestFramework.h"
 
@@ -323,6 +324,7 @@ SIM_TEST("gear: a repair goes through the crafting model, and a better hand make
 	{
 		const CraftSim::FRecipe& Recipe = Crafts().Recipe(Name);
 		CraftSim::FCraftContext Bench;
+		Bench.bKnowsRecipe = CraftSim::Knows({}, SimTest::LoadLearningData(DataFolder()).In(FirstVersion), Name.c_str());
 		Bench.bAtStation = Bench.bHasTool = true;
 		Bench.InputsOnHand[0] = 1.f;
 		Bench.InputsOnHand[1] = Recipe.Input2Amount;
@@ -456,6 +458,7 @@ SIM_TEST("scissors: cleaning is one quick wipe that needs only the scissors, and
 	EXPECT_TRUE(Row.Recipe.StepCount == 1 && Row.Recipe.Steps[0].HazardBeyond == 0.f, "one step, and nothing can go wrong");
 	EXPECT_LT(Row.Recipe.WorkMinutes, 0.5f * Crafts().Recipe("Trim_Hand").WorkMinutes, "far quicker than a trim");
 	CraftSim::FCraftContext AtTheTable;
+	AtTheTable.bKnowsRecipe = CraftSim::Knows({}, SimTest::LoadLearningData(DataFolder()).In(ScissorsVersion), "Clean_TrimKit");
 	AtTheTable.bAtStation = AtTheTable.bHasTool = true;
 	AtTheTable.InputsOnHand[0] = 1.f;
 	EXPECT_TRUE(CraftSim::CheckCanCraft(Row.Recipe, AtTheTable) == CraftSim::ECraftCheck::Ok, "nothing to buy");

@@ -62,10 +62,9 @@ SEEDS = "Economy/DT_Seeds.csv"
 GRADES = "Economy/DT_GradePrices.csv"
 EQUIPMENT = "Growing/DT_Equipment.csv"
 SKILLS = "Progression/DT_Skills.csv"
-READS = (CHARACTERS, SCENES, BARKS, TOKENS, CUSTOMERS, HEAT_EVENTS, HEAT_LEVELS, TRUST_EVENTS, SEEDS, GRADES, EQUIPMENT, SKILLS)
-# Pests, mold and feeding mistakes. Until the plant model has this table, the lines below stand in for it.
-GROW_PROBLEMS = "Growing/DT_GrowProblems.csv"
-# Said for each of them: who, the start of the situation, the channel and what it's for.
+GROW_PROBLEMS = "Growing/DT_GrowProblems.csv"  # pests, mold and feeding mistakes
+READS = (CHARACTERS, SCENES, BARKS, TOKENS, CUSTOMERS, HEAT_EVENTS, HEAT_LEVELS, TRUST_EVENTS, SEEDS, GRADES, EQUIPMENT, SKILLS, GROW_PROBLEMS)
+# Said for each problem a plant can have: who, the start of the situation, the channel and what it's for.
 PROBLEM_LINES = [
     ("Player", "Trouble_", "Thought", "what Ash sees the first time"),
     ("Plumber", "Advice_", "Text", "Plumber's advice"),
@@ -156,7 +155,7 @@ OWNER_BY_PREFIX = [
     ("Room.Gift.", "Fired by the dialogue; the thing appears in the room"),
     ("Room.", "Room and its objects"),
     ("Gear.", "The gear shop: an order placed, or a piece of gear fitted"),
-    ("Contact.", "Contacts: when somebody can be met, and lessons paid for in the dialogue"),
+    ("Contact.", "Contacts: when somebody can be met, and what they teach in the dialogue"),
     ("Job.", "Fired by the dialogue; the part-time job starts or stays on offer"),
     ("Cash.", "Cash and the jar"),
     ("Power.", "Power and bills"),
@@ -324,32 +323,17 @@ def check_grower(barks) -> None:
         if row["PreferredScent"] != "Any":
             need(name, "RightScent", "Text", where, f"{row['PreferredScent']} is their PreferredScent, and this line is how a player finds out")
 
-    # Every problem a plant can have. If the table isn't there yet, the lines have to agree with each other.
-    # Every kind of line counts, so a problem can't slip out of the list by losing one of them,
-    # and a name that only one line uses is a typo.
-    prefix = "Trouble_"
-    said = {}  # each problem, and the rows about it, by which of the five kinds they are
+    # Every problem a plant can have needs all five kinds of line, and a line about a problem that isn't in the table never plays.
+    problems = tables[GROW_PROBLEMS].rows
+    for name in problems:
+        for speaker, start, channel, why in PROBLEM_LINES:
+            need(speaker, start + name, channel, f"Data/{GROW_PROBLEMS}, row {name}", why)
     for row in barks:
-        for kind, (speaker, start, channel, _) in enumerate(PROBLEM_LINES):
+        for speaker, start, channel, _ in PROBLEM_LINES:
             if start == "Journal_":
                 continue  # the grow journal has pages about other things too
-            if (row["Speaker"], row["Channel"]) == (speaker, channel) and row["Situation"].startswith(start):
-                said.setdefault(row["Situation"][len(start):], {})[kind] = row
-    written = {name for name, kinds in said.items() if len(kinds) > 1}
-    in_table = GROW_PROBLEMS in tables
-    for name in sorted(set(tables[GROW_PROBLEMS].rows) if in_table else written):
-        where = f"Data/{GROW_PROBLEMS if in_table else BARKS}, " + ("row" if in_table else "problem") + f" {name}"
-        for speaker, start, channel, why in PROBLEM_LINES:
-            need(speaker, start + name, channel, where, why)
-    if in_table:
-        for row in barks:
-            if row["Situation"].startswith(prefix) and row["Situation"][len(prefix):] not in tables[GROW_PROBLEMS].rows:
+            if (row["Speaker"], row["Channel"]) == (speaker, channel) and row["Situation"].startswith(start) and row["Situation"][len(start):] not in problems:
                 problem(row["_where"], f"{row['Situation']} names no row of DT_GrowProblems, so it never plays")
-    else:
-        for name, kinds in said.items():
-            if name not in written:
-                row = next(iter(kinds.values()))
-                problem(row["_where"], f"{row['Situation']} is the only line about {name}. Is the name right?")
 
 
 def check_room(scenes, barks) -> None:

@@ -13,6 +13,7 @@
 
 #include "CraftData.h"
 #include "EconomyData.h"
+#include "GrowRoomData.h"
 #include "HeatData.h"
 #include "PlantData.h"
 #include "SaveTestStorage.h"
@@ -21,10 +22,12 @@
 
 #include "Crafting/CraftModel.h"
 #include "Economy/EconomyModel.h"
+#include "Growing/GrowProblems.h"
 #include "Growing/PlantModel.h"
 #include "Heat/HeatModel.h"
 #include "Progression/SkillModel.h"
 #include "Saving/EconomySaveSections.h"
+#include "Saving/GrowRoomSaveSections.h"
 #include "Saving/HeatSaveSections.h"
 #include "Saving/PlayerSaveSections.h"
 #include "Saving/ProductSaveSections.h"
@@ -34,6 +37,7 @@
 
 #include <cstdint>
 #include <cstdlib>
+#include <iterator>
 #include <memory>
 #include <string>
 #include <utility>
@@ -451,6 +455,7 @@ namespace
 		SimTest::FPlantData Plants = SimTest::LoadPlantData(DataFolder() + "/Growing");
 		SimTest::FEconomyData Selling = SimTest::LoadEconomyData(DataFolder(), "VersionOne");
 		SimTest::FEconomyData Remembering = SimTest::LoadEconomyData(DataFolder(), "VersionOne", 3); // with the regulars' memory
+		SimTest::FGrowRoomData Rooms = SimTest::LoadGrowRoomData(DataFolder() + "/Growing");
 		SimTest::FCraftData Crafts = SimTest::LoadCraftData(DataFolder());
 		SimTest::FHeatDataLoad Heat = SimTest::LoadHeatData(DataFolder(), "FullDemo");
 		SimTest::FSkillDataLoad Skills = SimTest::LoadSkillData(DataFolder(), "Hardcore", { 0, SkillSim::ERelease::Later }); // the row whose skills rust
@@ -471,6 +476,10 @@ namespace
 			  CraftRules(T.Crafts.RulesRow("VersionOne")), WeighStep(T.Crafts.Recipe("Bag_Zip").Steps[0])
 		{
 			for (const auto& [Name, Strain] : T.Plants.Strains) { Strains.push_back(Name); }
+			const int Version = Setup.Trust.bEnabled ? 3 + static_cast<int>(Random.Below(2)) : 1; // half the later runs have mold and pests
+			RoomRules = PlantSim::PlayedRoomRules(T.Rooms.Room("Demo"), Version);
+			Troubles = PlantSim::PlayedProblems(T.Rooms.Troubles, Version);
+			Closet = { "Demo", PlantSim::NewGrowRoom(RoomRules, Troubles) };
 			Economy = EconomySim::NewEconomy(Setup, 480, static_cast<std::uint32_t>(Random.Next()), Events);
 			Home.RulesRow = "Demo";
 			Home.Heat = HeatSim::NewHeat(T.Heat.Data, Random.Next());
@@ -508,7 +517,10 @@ namespace
 		std::vector<std::string> Strains;
 		int Wildness = 1; // out of 10: how often an amount is anything at all
 		EconomySim::FEvents Events;
+		PlantSim::FRoomRules RoomRules;
+		PlantSim::FProblemRules Troubles;
 
+		FGrowRoomSave Closet;
 		FPlantSave Pot;
 		FBatchSave Tray;
 		FScaleSave Scale;
@@ -533,6 +545,7 @@ namespace
 					Pot.StrainRow = Strains[Random.Below(Strains.size())];
 					Pot.RulesRow = "VersionOne";
 					Pot.Plant = PlantSim::NewPlant(Rules);
+					Pot.Troubles = PlantSim::NewTroubles(RoomRules);
 					Supplies.Seeds[Pot.StrainRow] += static_cast<int>(Random.Below(3));
 				}
 				return;
@@ -546,19 +559,36 @@ namespace
 				Pot.LampHeightAboveSoilCm = Amount(60.f);
 			}
 			Pot.bLampOn = Random.OneIn(10) ? !Pot.bLampOn : Pot.bLampOn;
-			if (Pot.Plant.Water < 0.35f ? !Random.OneIn(4) : Random.OneIn(40)) { PlantSim::Water(Pot.Plant, Rules, Amount(0.8f)); }
-			if (Random.OneIn(60)) { PlantSim::Feed(Pot.Plant, Amount(0.5f)); }
+			if (Pot.Plant.Water < 0.35f ? !Random.OneIn(4) : Random.OneIn(40)) { PlantSim::WaterPot(Pot.Plant, Pot.Troubles, Rules, RoomRules, Amount(0.8f), Amount(50.f)); }
+			if (Random.OneIn(60)) { PlantSim::FeedPot(Pot.Plant, Pot.Troubles, RoomRules, Amount(0.5f)); }
 			const float Gap = Pot.LampHeightAboveSoilCm - PlantSim::HeightCm(Pot.Plant, Strain, Rules);
-			PlantSim::AdvanceGameHour(Pot.Plant, Strain, Rules, PlantSim::LightAtCanopy({ Pot.LampLightOutput, Pot.LampBestDistanceCm, Pot.LampBurnDistanceCm }, Pot.bLampOn, Gap));
+			if (Random.OneIn(60))
+			{
+				const auto Remedy = std::next(T.Rooms.Remedies.begin(), static_cast<std::ptrdiff_t>(Random.Below(T.Rooms.Remedies.size())));
+				PlantSim::UseRemedy(Remedy->second, Closet.Room, &Pot.Plant, &Pot.Troubles, RoomRules, Troubles);
+			}
+			PlantSim::FRoomGear Gear;
+			Gear.LampWatts = Amount(75.f);
+			Gear.bLampOn = Pot.bLampOn;
+			Gear.CoolingWatts = Random.OneIn(3) ? Amount(150.f) : 0.f;
+			Gear.Airflow = Share();
+			Gear.bDoorOpen = Random.OneIn(4);
+			PlantSim::FRoomPot InRoom;
+			InRoom.Plant = &Pot.Plant;
+			InRoom.Troubles = &Pot.Troubles;
+			InRoom.Strain = &Strain;
+			InRoom.Light = PlantSim::LightAtCanopy({ Pot.LampLightOutput, Pot.LampBestDistanceCm, Pot.LampBurnDistanceCm }, Pot.bLampOn, Gap);
+			PlantSim::AdvanceGrowRoom(Closet.Room, &InRoom, 1, Gear, Rules, RoomRules, Troubles);
 			const bool bDone = Pot.Plant.Stage == PlantSim::EStage::Ripe || Pot.Plant.Stage == PlantSim::EStage::Dead;
 			if (Random.OneIn(bDone ? 30 : 400))
 			{
 				FBatchSave Cut;
 				Cut.RulesRow = Pot.RulesRow;
-				Cut.bHasBatch = PlantSim::Harvest(Pot.Plant, Strain, Rules, Share(), Cut.Batch);
+				Cut.bHasBatch = PlantSim::HarvestFromRoom(Pot.Plant, Pot.Troubles, Strain, Rules, RoomRules, Troubles, Share(), Cut.Batch);
 				Tray = Cut.bHasBatch ? Cut : Tray;
 				Pot.bHasPlant = false;
 				Pot.Plant = PlantSim::FPlant();
+				Pot.Troubles = PlantSim::FPlantTroubles();
 			}
 		}
 
@@ -569,9 +599,10 @@ namespace
 				return;
 			}
 			const PlantSim::FRules& Rules = T.Plants.RulesRow(Tray.RulesRow);
-			PlantSim::AdvanceBatchGameHour(Tray.Batch, Rules, Amount(1.f));
+			PlantSim::AdvanceBatchInRoom(Tray.Batch, Closet.Room.Air, Rules, RoomRules, Amount(1.f));
 			if (Random.OneIn(80)) { PlantSim::MoveToJar(Tray.Batch); }
 			if (Random.OneIn(24)) { PlantSim::Burp(Tray.Batch, Rules); }
+			if (Random.OneIn(100)) { PlantSim::PickOver(Tray.Batch, RoomRules); }
 			for (std::size_t Grabs = Random.OneIn(4) ? Random.Below(12) : 0; Grabs > 0; --Grabs)
 			{
 				const CraftSim::EGrab Grab = static_cast<CraftSim::EGrab>(Random.Below(3));
@@ -601,6 +632,7 @@ namespace
 				EconomySim::FBag Bag;
 				Bag.Grams = Amount(Order.Package >= 0 ? Setup.PackageSizes[static_cast<std::size_t>(Order.Package)].Grams : 1.f);
 				Bag.Grade = static_cast<PlantSim::EGrade>(Random.Below(5));
+				Bag.Safety = Random.OneIn(3) ? Amount(30.f) : 100.f;
 				const bool bFromShelf = !Shelf.Bags.empty() && Random.OneIn(2);
 				Bag = bFromShelf ? EconomySim::BagForSale(Shelf.Bags.back().Bag) : Bag;
 				switch (Random.Below(6))
@@ -665,6 +697,7 @@ namespace
 			All[{ Section::Clock, "" }] = WriteClock({ Economy.Minute });
 			All[{ Section::Plant, "Pot1" }] = WritePlant(Pot);
 			All[{ Section::Batch, "Tray1" }] = WriteBatch(Tray);
+			All[{ Section::GrowRoom, DemoGrowRoomSaveKey }] = WriteGrowRoom(Closet);
 			All[{ Section::Scale, "Scale" }] = WriteScale(Scale);
 			All[{ Section::Bags, "Shelf" }] = WriteBags(Shelf);
 			All[{ Section::Supplies, "" }] = WriteSupplies(Supplies);
@@ -706,7 +739,7 @@ namespace
 			Economy = EconomySim::NewEconomy(Setup, 480, 1, Ignored);
 			const bool bRead = Report.bLoaded && Report.Notes.empty() && Store.All() == Before
 				&& ReadPlant(*Find(Section::Plant), Pot, Why) && ReadBatch(*Find(Section::Batch), Tray, Why) && ReadScale(*Find(Section::Scale), Scale, Why)
-				&& ReadBags(*Find(Section::Bags), Shelf, Why) && ReadSupplies(*Find(Section::Supplies), Supplies, Why)
+				&& ReadGrowRoom(*Find(Section::GrowRoom), Closet, Why) && ReadBags(*Find(Section::Bags), Shelf, Why) && ReadSupplies(*Find(Section::Supplies), Supplies, Why)
 				&& ReadHeat(*Find(Section::Heat), T.Heat.LevelNames, Home, Why) && ReadPlayer(*Find(Section::Player), T.Skills.Data, Player, Why)
 				&& ReadEconomy(Find(Section::Money), Find(Section::Orders), Find(Section::Bills), Find(Section::Regulars), Setup, Economy, Notes, Why);
 			const std::string When = " at in-game minute " + std::to_string(Economy.Minute);
@@ -728,7 +761,7 @@ namespace
 
 SIM_TEST("runs played at random, sloppily and unwisely, can be closed and opened at any hour and are exactly where they were")
 {
-	for (const auto* List : { &AllTables().Plants.Problems, &AllTables().Selling.Problems, &AllTables().Remembering.Problems, &AllTables().Crafts.Problems,
+	for (const auto* List : { &AllTables().Plants.Problems, &AllTables().Selling.Problems, &AllTables().Remembering.Problems, &AllTables().Rooms.Problems, &AllTables().Crafts.Problems,
 			&AllTables().Heat.Problems, &AllTables().Skills.Problems })
 	{
 		EXPECT_TRUE(List->empty(), "the data tables have a problem: " + (List->empty() ? "" : List->front()));

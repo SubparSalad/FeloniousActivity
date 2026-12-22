@@ -226,6 +226,7 @@ namespace
 	{
 		std::function<float(int Customer, int Day)> BagGrams; // empty: the exact weight ordered
 		std::function<PlantSim::EGrade(int Customer, int Day)> BagGrade; // empty: Good
+		std::function<float(int Customer, int Day)> BagSafety; // empty: 100, a clean bag
 		FMinute ReplyAfter = 0;    // minutes from the buzz to the answer
 		FMinute OpenAfter = 0;     // minutes from the knock to opening the door
 		bool bAcceptCredit = true; // say yes to "can I pay later?"
@@ -291,6 +292,7 @@ namespace
 					FBag Offered;
 					Offered.Grams = Player.BagGrams ? Player.BagGrams(Order->Customer, Day) : Ordered;
 					Offered.Grade = Player.BagGrade ? Player.BagGrade(Order->Customer, Day) : PlantSim::EGrade::Good;
+					Offered.Safety = Player.BagSafety ? Player.BagSafety(Order->Customer, Day) : 100.f;
 					if (OfferBag(Economy, Setup, OrderId, Offered, Events) == EOfferResult::Haggling)
 					{
 						AnswerHaggle(Economy, Setup, OrderId, EHaggleAnswer::MeetInMiddle, Events);
@@ -322,7 +324,8 @@ namespace
 	{
 		if (A.Trust != B.Trust || A.bHasBought != B.bHasBought || A.LastPaidPerGram != B.LastPaidPerGram || A.LastGrade != B.LastGrade
 			|| A.Owed != B.Owed || A.bAskedCreditThisWeek != B.bAskedCreditThisWeek || A.bIntroduced != B.bIntroduced
-			|| A.IntroducedDay != B.IntroducedDay || A.Memories.size() != B.Memories.size())
+			|| A.IntroducedDay != B.IntroducedDay || A.SickMinute != B.SickMinute || A.WellDay != B.WellDay
+			|| A.Memories.size() != B.Memories.size())
 		{
 			return false;
 		}
@@ -384,6 +387,8 @@ SIM_TEST("versions 1 and 2 play exactly as they did before regulars could rememb
 	Attached.Trust = V3().Trust;
 	Attached.Trust.bEnabled = false;
 	EXPECT_TRUE(SimTest::FingerprintRuns(Attached, 40, 21) == BeforeMemory, "memory data that is switched off changes nothing");
+	EXPECT_TRUE(SimTest::FingerprintRuns(Attached, 40, 21, nullptr, 0.f) == BeforeMemory,
+		"and a bag full of mold sells like any other: nobody gets sick before version 3");
 
 	// And on today's tables too, whatever their numbers.
 	FSetup Today = V1Data().Setup;
@@ -405,7 +410,10 @@ SIM_TEST("versions 1 and 2 play exactly as they did before regulars could rememb
 				"in version 2 nobody remembers, owes or keeps a buying history");
 		}
 	}
-	for (EEventType Type : { EEventType::WaitingAtDoor, EEventType::Tipped, EEventType::CreditRepaid, EEventType::Referred, EEventType::Remembered })
+	EXPECT_TRUE(SimTest::FingerprintRuns(V2Data().Setup, 20, 21, &Counts, 0.f) == SimTest::FingerprintRuns(V2Data().Setup, 20, 21),
+		"version 2 sells a bag full of mold like any other too");
+	for (EEventType Type : { EEventType::WaitingAtDoor, EEventType::Tipped, EEventType::CreditRepaid, EEventType::Referred, EEventType::Remembered,
+		EEventType::GotSick })
 	{
 		EXPECT_TRUE(Counts[static_cast<int>(Type)] == 0, "version 2 has no version 3 events");
 	}
@@ -445,7 +453,7 @@ SIM_TEST("the memory tables load at version 3, and every row is something the re
 			}
 		}
 	}
-	for (const char* Situation : { "Waiting", "GaveUp", "AsksCredit", "CreditRefused", "Referral", "Tip" })
+	for (const char* Situation : { "Waiting", "GaveUp", "AsksCredit", "CreditRefused", "Referral", "Tip", "BadBatch" })
 	{
 		EXPECT_TRUE(Barks.find(std::string(",") + Situation + ",") != std::string::npos, std::string("DT_Barks has lines for ") + Situation);
 	}
@@ -492,12 +500,13 @@ SIM_TEST("the Unreal row structs have every memory column, and the game copies e
 			EXPECT_TRUE(std::regex_search(Copy, Read), std::string("EconomyDataRows.cpp never copies ") + Struct + "::" + Column + " into the model");
 		}
 	};
-	Check("FCustomerRow", { "StartingTrust", "ReferralChancePerWeek", "AsksForCreditChance", "ReferredBy" });
+	Check("FCustomerRow", { "StartingTrust", "ReferralChancePerWeek", "AsksForCreditChance", "ReferredBy", "bIsUndercover" });
 	Check("FTrustEventRow", { "Version", "TrustChange", "WordOfMouth", "HalfLifeDays", "OrderLine", "DoorLine" });
 	Check("FTrustRulesRow", { "Version", "MaxMemories", "ForgetBelow", "LineMinStrength", "LineCooldownDays", "OnTimeMinutes",
 		"WaitingTextMinutes", "ReplyWithinMinutes", "OrdersAtZeroTrust", "OrdersAtFullTrust", "StopsOrderingBelowTrust",
 		"PayAtZeroTrust", "PayAtFullTrust", "WalkAwayAtZeroTrust", "WalkAwayAtFullTrust", "TipFromTrust", "TipChanceAtFullTrust",
-		"TipPercent", "ReferralFromTrust", "ReferralAtFullTrust", "ReferralTrustShare", "CreditFromTrust", "WaryBelowStart", "LoyalAboveStart" });
+		"TipPercent", "ReferralFromTrust", "ReferralAtFullTrust", "ReferralTrustShare", "CreditFromTrust", "WaryBelowStart", "LoyalAboveStart",
+		"SickBelowSafety", "SickAfterHours", "SickDays" });
 
 	// The CSV headers match the struct, so a new column can't be forgotten in one place.
 	const std::string TrustRules = ReadFile(RepoRoot() + "/Data/Economy/DT_TrustRules.csv");
@@ -1095,6 +1104,326 @@ SIM_TEST("credit: Lenny, short of money, asks to pay later; the bag goes on the 
 }
 
 // ---------------------------------------------------------------------------
+// A bad bag: whoever buys it gets sick the next day
+
+namespace
+{
+	// An exact bag of what this customer usually buys, with this Safety score. Nobody can tell at the door.
+	FBag BagOfSafety(int Customer, float Safety)
+	{
+		FBag Out = Bag(Usual(Customer));
+		Out.Safety = Safety;
+		return Out;
+	}
+
+	float MoldySafety()
+	{
+		return Rules().SickBelowSafety - 1.f;
+	}
+
+	FMinute SickAfter(const FSetup& Setup = V3())
+	{
+		return Setup.Trust.Rules.SickAfterHours * MinutesPerHour;
+	}
+
+	// This customer knocks now and buys the bag, haggling met in the middle.
+	void SellNow(FEconomy& Economy, const FSetup& Setup, int Customer, const FBag& Offered, FEvents& All)
+	{
+		const int Id = PlaceOrder(Economy, Customer, Economy.Minute, Economy.Minute, EOrderStatus::Accepted);
+		AdvanceTo(Economy, Setup, Economy.Minute, All);
+		EOfferResult Result = OfferBag(Economy, Setup, Id, Offered, All);
+		if (Result == EOfferResult::Haggling)
+		{
+			Result = AnswerHaggle(Economy, Setup, Id, EHaggleAnswer::MeetInMiddle, All);
+		}
+		EXPECT_TRUE(Result == EOfferResult::Sold, "the bag is sold");
+	}
+
+	// A run in which this customer bought a bag of this Safety on day 2, at seven in the evening.
+	FEconomy SoldOnDayTwo(int Customer, float Safety, FEvents& All, const FSetup& Setup = V3(), std::uint64_t Seed = 5)
+	{
+		FEconomy Economy = Fresh(Seed, Setup);
+		AdvanceTo(Economy, Setup, At(2, 19), All);
+		SellNow(Economy, Setup, Customer, BagOfSafety(Customer, Safety), All);
+		return Economy;
+	}
+
+	bool SameEvents(const FEvents& A, const FEvents& B)
+	{
+		bool bSame = A.size() == B.size();
+		for (size_t Index = 0; bSame && Index < A.size(); ++Index)
+		{
+			bSame = SameEvent(A[Index], B[Index]);
+		}
+		return bSame;
+	}
+}
+
+SIM_TEST("a moldy bag sells like any other, and the next morning they text that it made them sick, and remember it")
+{
+	const int Lenny = Who("Lenny");
+	FEvents Clean;
+	FEvents Moldy;
+	FEconomy Good = SoldOnDayTwo(Lenny, 100.f, Clean);
+	FEconomy Bad = SoldOnDayTwo(Lenny, MoldySafety(), Moldy);
+	EXPECT_TRUE(SameEvents(Clean, Moldy) && Good.Cash == Bad.Cash && RegularOf(Good, Lenny).Trust == RegularOf(Bad, Lenny).Trust,
+		"at the door nobody can tell: the same lines, the same money, the same trust");
+
+	const FMinute SickAt = At(2, 19) + SickAfter();
+	EXPECT_TRUE(DayOf(SickAt) == 3 && HourOf(SickAt) >= 6 && HourOf(SickAt) <= 12, "the text comes the next morning");
+	AdvanceTo(Bad, V3(), SickAt - 1, Moldy);
+	EXPECT_TRUE(Of(Moldy, EEventType::GotSick).empty() && Bad.Today.CustomersSick == 0, "nothing until then");
+
+	const double Before = RegularOf(Bad, Lenny).Trust;
+	AdvanceTo(Bad, V3(), SickAt, Moldy);
+	const std::vector<FEvent> Sick = Of(Moldy, EEventType::GotSick);
+	EXPECT_TRUE(Sick.size() == 1 && Sick[0].Customer == Lenny && Sick[0].Minute == SickAt && Sick[0].Line == ELine::BadBatch,
+		"Lenny texts that the bag made him sick");
+	EXPECT_TRUE(RemembersAt(Moldy, Lenny, ETrustEvent::SoldBadBatch, SickAt, SickAt), "he remembers it from that moment");
+	EXPECT_NEAR(RegularOf(Bad, Lenny).Trust - Before, Rule(ETrustEvent::SoldBadBatch).TrustChange, 1e-9, "it costs the trust in DT_TrustEvents");
+	EXPECT_TRUE(Bad.Today.CustomersSick == 1, "the day's summary counts him");
+	AdvanceTo(Bad, V3(), At(4, 1), Moldy);
+	EXPECT_TRUE(Bad.Yesterday.CustomersSick == 1 && Bad.Today.CustomersSick == 0, "once, on the day it happened");
+
+	AdvanceTo(Good, V3(), At(6, 0), Clean);
+	EXPECT_TRUE(Of(Clean, EEventType::GotSick).empty(), "a clean bag makes nobody sick");
+
+	// The line between them is the number in the table.
+	FEvents Edge;
+	FEconomy OnTheLine = SoldOnDayTwo(Lenny, Rules().SickBelowSafety, Edge);
+	AdvanceTo(OnTheLine, V3(), At(6, 0), Edge);
+	EXPECT_TRUE(Of(Edge, EEventType::GotSick).empty(), "a bag right at SickBelowSafety is still fine");
+}
+
+SIM_TEST("somebody who got sick orders nothing until they're better, and then they bring it up, on the phone and at the door")
+{
+	const int Kai = Who("Kai");
+	const FMinute SickAt = At(2, 19) + SickAfter();
+	const FMinute Better = StartOfDay(DayOf(SickAt) + Rules().SickDays);
+	int TextsWhenWell = 0;
+	int TextsWhenSick = 0;
+	int NextTexts = 0;
+	int NextTextsSaySo = 0;
+	int NextKnocksSaySo = 0;
+	for (std::uint64_t Seed = 1; Seed <= 40; ++Seed)
+	{
+		for (const float Safety : { 100.f, MoldySafety() })
+		{
+			FEvents All;
+			FEconomy Economy = SoldOnDayTwo(Kai, Safety, All, V3(), Seed);
+			Economy.Customers[static_cast<size_t>(Kai)].Urge = 1.0; // he already wants the next one
+			Economy.Customers[static_cast<size_t>(Kai)].BudgetLeft = 100000;
+			Play(Economy, V3(), FSteady(), At(16, 0), All);
+			const bool bSick = Safety < Rules().SickBelowSafety;
+			for (const FEvent& Event : Of(All, EEventType::OrderTexted, Kai))
+			{
+				(bSick ? TextsWhenSick : TextsWhenWell) += Event.Minute > SickAt && Event.Minute < Better ? 1 : 0;
+			}
+			if (bSick)
+			{
+				const FEvent* Text = FirstFrom(All, EEventType::OrderTexted, Kai, SickAt);
+				const FEvent* Knock = FirstFrom(All, EEventType::VisitorArrived, Kai, SickAt);
+				NextTexts += Text != nullptr ? 1 : 0;
+				NextTextsSaySo += Text != nullptr && Text->MemoryLine == Rule(ETrustEvent::SoldBadBatch).OrderLine ? 1 : 0;
+				NextKnocksSaySo += Knock != nullptr && Knock->MemoryLine == Rule(ETrustEvent::SoldBadBatch).DoorLine ? 1 : 0;
+			}
+		}
+	}
+	std::printf("    while he'd be sick, Kai texts %d times in 40 healthy runs and %d in 40 sick ones; he's back within two weeks in %d\n",
+		TextsWhenWell, TextsWhenSick, NextTexts);
+	EXPECT_TRUE(TextsWhenWell > 0 && TextsWhenSick == 0, "no orders from bed");
+	EXPECT_TRUE(NextTexts > 0 && NextTextsSaySo == NextTexts, "his next order asks for a different batch");
+	EXPECT_TRUE(NextKnocksSaySo > 0, "and so does his next hello at the door");
+}
+
+SIM_TEST("somebody who gets sick isn't coming tonight: their order is off, nobody knocks, and nothing about it is held against you")
+{
+	const int Lenny = Who("Lenny");
+	const FMinute SickAt = At(2, 19) + SickAfter();
+	for (const EOrderStatus Status : { EOrderStatus::Accepted, EOrderStatus::Texted, EOrderStatus::Planned })
+	{
+		FEvents All;
+		FEconomy Economy = SoldOnDayTwo(Lenny, MoldySafety(), All);
+		const int Tonight = PlaceOrder(Economy, Lenny, Status == EOrderStatus::Planned ? SickAt + 60 : SickAt - 60, At(3, 20), Status);
+		const size_t Before = All.size();
+		AdvanceTo(Economy, V3(), At(4, 0), All);
+		const FEvents Since(All.begin() + static_cast<std::ptrdiff_t>(Before), All.end());
+		const std::vector<FEvent> Sick = Of(Since, EEventType::GotSick, Lenny);
+		const bool bOnThePhone = Status != EOrderStatus::Planned;
+		EXPECT_TRUE(Sick.size() == 1 && Sick[0].OrderId == (bOnThePhone ? Tonight : 0),
+			"the text says which order is off, if it was on the phone at all");
+		EXPECT_TRUE(FindOrder(Economy, Tonight) == nullptr, "the order is gone");
+		for (const EEventType Never : { EEventType::OrderTexted, EEventType::OrderExpired, EEventType::VisitorArrived, EEventType::VisitorLeft })
+		{
+			EXPECT_TRUE(Of(Since, Never, Lenny).empty(), "no text, no knock, nobody left waiting");
+		}
+		EXPECT_TRUE(Of(Since, EEventType::Remembered, Lenny).size() == 1, "the bad bag is all he remembers of that day");
+	}
+}
+
+SIM_TEST("somebody standing at your door when it hits them finishes the visit first")
+{
+	FSetup Slow = V3();
+	Slow.Trust.Rules.SickAfterHours = 24; // seven in the evening, when people knock
+	const int Lenny = Who("Lenny");
+	for (const bool bOpen : { false, true })
+	{
+		FEvents All;
+		FEconomy Economy = SoldOnDayTwo(Lenny, MoldySafety(), All, Slow);
+		const int Tonight = PlaceOrder(Economy, Lenny, At(3, 12), At(3, 18, 50), EOrderStatus::Accepted);
+		AdvanceTo(Economy, Slow, At(3, 19, 5), All);
+		const FOrder* Order = FindOrder(Economy, Tonight);
+		EXPECT_TRUE(Order != nullptr && Order->Status == EOrderStatus::AtDoor && Of(All, EEventType::GotSick).empty(), "he's at the door, and not sick yet");
+		FMinute Left = Order != nullptr ? Order->LeaveMinute : 0;
+		if (bOpen)
+		{
+			SendAway(Economy, Slow, Tonight, All);
+			Left = Economy.Minute;
+		}
+		AdvanceTo(Economy, Slow, At(3, 23), All);
+		const std::vector<FEvent> Sick = Of(All, EEventType::GotSick, Lenny);
+		EXPECT_TRUE(Sick.size() == 1 && Sick[0].Minute == Left && Sick[0].OrderId == 0, "it hits him the moment he's gone");
+		const FEvent* Gone = FirstFrom(All, EEventType::VisitorLeft, Lenny, At(3, 18));
+		EXPECT_TRUE(Gone != nullptr && !Sick.empty() && Gone->Minute == Sick[0].Minute, "after he left the door, not before");
+	}
+}
+
+SIM_TEST("two moldy bags in a row make somebody sick once, and one after they're better does it again")
+{
+	FSetup Slow = V3();
+	Slow.Trust.Rules.SickAfterHours = 30; // long enough to buy a second bag first
+	const int Lenny = Who("Lenny");
+	FEvents All;
+	FEconomy Economy = SoldOnDayTwo(Lenny, MoldySafety(), All, Slow);
+	AdvanceTo(Economy, Slow, At(3, 19), All);
+	SellNow(Economy, Slow, Lenny, BagOfSafety(Lenny, 0.f), All);
+	AdvanceTo(Economy, Slow, At(8, 19), All);
+	std::vector<FEvent> Sick = Of(All, EEventType::GotSick, Lenny);
+	EXPECT_TRUE(Sick.size() == 1 && Sick[0].Minute == At(2, 19) + SickAfter(Slow), "once, from the first bag");
+	SellNow(Economy, Slow, Lenny, BagOfSafety(Lenny, 0.f), All);
+	AdvanceTo(Economy, Slow, At(12, 0), All);
+	Sick = Of(All, EEventType::GotSick, Lenny);
+	EXPECT_TRUE(Sick.size() == 2 && Sick[1].Minute == At(8, 19) + SickAfter(Slow), "and again, from a bag he bought after he was better");
+}
+
+SIM_TEST("the undercover buyer never gets sick: his bag goes into an evidence bag, and his silence is a tell")
+{
+	const int Mitch = Who("Undercover");
+	EXPECT_TRUE(V3().Customers[static_cast<size_t>(Mitch)].bUndercover, "the data says who he is");
+	FEvents All;
+	FEconomy Economy = SoldOnDayTwo(Mitch, 0.f, All);
+	AdvanceTo(Economy, V3(), At(8, 0), All);
+	EXPECT_TRUE(Of(All, EEventType::GotSick).empty() && !RemembersAt(All, Mitch, ETrustEvent::SoldBadBatch, 0, At(8, 0)),
+		"a bag full of mold, and not a word from Mitch");
+	for (size_t Index = 0; Index < V3().Customers.size(); ++Index)
+	{
+		EXPECT_TRUE(V3().Customers[Index].bUndercover == (static_cast<int>(Index) == Mitch), "he's the only one");
+	}
+}
+
+SIM_TEST("a moldy bag is still moldy after haggling, and after a save and load in the middle of it")
+{
+	const int Lenny = Who("Lenny");
+	FEconomy Economy = Fresh(5);
+	FEvents All;
+	AdvanceTo(Economy, V3(), At(2, 19), All);
+	const FCustomer& Row = V3().Customers[static_cast<size_t>(Lenny)];
+	SetPricePerGram(Economy, V3(), (Row.PaysPerGram + Row.HaggleLimitPerGram) / 2);
+	const int Id = KnockNow(Economy, Lenny, All);
+	EXPECT_TRUE(OfferBag(Economy, V3(), Id, BagOfSafety(Lenny, 0.f), All) == EOfferResult::Haggling, "he makes a counter-offer");
+
+	const SaveSim::FEconomySave Saved = SaveSim::WriteEconomy(Economy, V3());
+	FEconomy Loaded = Fresh(999);
+	std::vector<std::string> Notes;
+	std::string Problem;
+	EXPECT_TRUE(SaveSim::ReadEconomy(&Saved.Money, &Saved.Orders, &Saved.Bills, &Saved.Regulars, V3(), Loaded, Notes, Problem), "it loads: " + Problem);
+	EXPECT_TRUE(AnswerHaggle(Loaded, V3(), Id, EHaggleAnswer::MeetInMiddle, All) == EOfferResult::Sold, "they agree on a price");
+	AdvanceTo(Loaded, V3(), At(3, 23), All);
+	EXPECT_TRUE(Of(All, EEventType::GotSick, Lenny).size() == 1, "and the next day he's sick");
+}
+
+SIM_TEST("when somebody gets sick doesn't depend on how often the clock ticks")
+{
+	const int Nadia = Who("Nadia");
+	FEvents Once;
+	FEvents Often;
+	FEconomy InOneGo = SoldOnDayTwo(Nadia, 0.f, Once);
+	FEconomy MinuteByMinute = SoldOnDayTwo(Nadia, 0.f, Often);
+	AdvanceTo(InOneGo, V3(), At(9, 0), Once);
+	while (MinuteByMinute.Minute < At(9, 0))
+	{
+		AdvanceTo(MinuteByMinute, V3(), MinuteByMinute.Minute + 1, Often);
+	}
+	EXPECT_TRUE(Of(Once, EEventType::GotSick).size() == 1 && SameEvents(Once, Often), "a week in one step and minute by minute are the same week");
+}
+
+SIM_TEST("a jar full of mold: 100 chaotic four-week runs, every sick customer bought a bag first, nobody orders or knocks from bed, and business suffers")
+{
+	const FTrustRules& R = Rules();
+	int Sick = 0;
+	int Unexplained = 0;
+	int FromBed = 0;
+	int Miscounted = 0;
+	FCents CleanMoney = 0;
+	FCents MoldyMoney = 0;
+	for (std::uint64_t Seed = 1; Seed <= 100; ++Seed)
+	{
+		FEvents Clean;
+		SimTest::FingerprintRun(V3(), Seed, 28, nullptr, nullptr, &Clean);
+		for (const FEvent& Event : Of(Clean, EEventType::SaleCompleted))
+		{
+			CleanMoney += Event.Amount;
+		}
+
+		FEvents All;
+		FEconomy End;
+		SimTest::FingerprintRun(V3(), Seed, 28, nullptr, &End, &All, 0.f);
+		std::map<int, FMinute> SickFrom;  // the first bag since they were last sick
+		std::map<int, FMinute> BetterAt;
+		int SickInRun = 0;
+		for (const FEvent& Event : All)
+		{
+			switch (Event.Type)
+			{
+			case EEventType::SaleCompleted:
+				MoldyMoney += Event.Amount;
+				SickFrom.emplace(Event.Customer, Event.Minute + R.SickAfterHours * MinutesPerHour);
+				break;
+			case EEventType::GotSick:
+			{
+				const auto From = SickFrom.find(Event.Customer);
+				Unexplained += From == SickFrom.end() || Event.Minute != From->second ? 1 : 0;
+				SickFrom.erase(Event.Customer);
+				BetterAt[Event.Customer] = StartOfDay(DayOf(Event.Minute) + R.SickDays);
+				++SickInRun;
+				break;
+			}
+			case EEventType::OrderTexted:
+			case EEventType::VisitorArrived:
+				FromBed += Event.Minute < BetterAt[Event.Customer] ? 1 : 0;
+				break;
+			default:
+				break;
+			}
+		}
+		const int Mitch = Who("Undercover");
+		for (const auto& [Customer, When] : SickFrom)
+		{
+			Unexplained += Customer != Mitch && When < End.Minute && !End.bEvicted ? 1 : 0; // a sickness that never came
+		}
+		Sick += SickInRun;
+		Miscounted += End.Today.CustomersSick > SickInRun ? 1 : 0;
+	}
+	std::printf("    %d customers got sick; sales in 100 four-week runs: %s with clean bags, %s with moldy ones\n", Sick,
+		Money(CleanMoney).c_str(), Money(MoldyMoney).c_str());
+	EXPECT_GT(Sick, 200, "it happens again and again: at least twice in a chaotic run");
+	EXPECT_TRUE(Unexplained == 0, "each one bought a moldy bag exactly SickAfterHours before, and nobody who did is missed");
+	EXPECT_TRUE(FromBed == 0, "nobody orders or knocks while they're sick");
+	EXPECT_TRUE(Miscounted == 0, "the day's count never runs ahead");
+	EXPECT_TRUE(static_cast<double>(MoldyMoney) < 0.75 * static_cast<double>(CleanMoney), "selling mold costs at least a quarter of the sales");
+}
+
+// ---------------------------------------------------------------------------
 // Saving
 
 SIM_TEST("what the regulars remember saves and loads exactly, and a reloaded run plays on as if it never stopped")
@@ -1156,6 +1485,7 @@ SIM_TEST("a version 3 run saved and loaded with the whole money side every five 
 	Player.ReplyAfter = 40; // slow now and then, for late-reply memories
 	Player.OpenAfter = 25;  // long enough for "I'm outside" texts
 	Player.BagGrams = [](int Customer, int Day) { return Usual(Customer) + (Day % 4 == 0 ? -0.8f : Day % 5 == 0 ? 0.6f : 0.f); };
+	Player.BagSafety = [](int, int Day) { return Day % 6 == 3 ? 0.f : 100.f; }; // a moldy jar now and then
 	for (std::uint64_t Seed : { 2u, 9u, 31u })
 	{
 		FEconomy Straight = Fresh(Seed);
@@ -1189,7 +1519,8 @@ SIM_TEST("a version 3 run saved and loaded with the whole money side every five 
 		EXPECT_TRUE(bSame, "every text, knock, memory, tip, credit and referral comes at the same minute" + Run);
 		bool bSameState = Straight.Cash == Reloaded.Cash && Straight.RegularsRandomState == Reloaded.RegularsRandomState
 			&& Straight.Today.Tips == Reloaded.Today.Tips && Straight.Today.CreditGiven == Reloaded.Today.CreditGiven
-			&& Straight.Today.CreditRepaid == Reloaded.Today.CreditRepaid && Straight.Orders.size() == Reloaded.Orders.size()
+			&& Straight.Today.CreditRepaid == Reloaded.Today.CreditRepaid && Straight.Today.CustomersSick == Reloaded.Today.CustomersSick
+			&& Straight.Orders.size() == Reloaded.Orders.size()
 			&& Straight.Regulars.size() == Reloaded.Regulars.size();
 		for (size_t Index = 0; bSameState && Index < Straight.Regulars.size(); ++Index)
 		{
@@ -1205,12 +1536,15 @@ SIM_TEST("a version 3 run saved and loaded with the whole money side every five 
 		EXPECT_TRUE(bSameState, "the two runs end with the same jar, diaries, debts, open orders and dice" + Run);
 		int Remembered = 0;
 		int Waiting = 0;
+		int Sick = 0;
 		for (const FEvent& Event : StraightEvents)
 		{
 			Remembered += Event.Type == EEventType::Remembered ? 1 : 0;
 			Waiting += Event.Type == EEventType::WaitingAtDoor ? 1 : 0;
+			Sick += Event.Type == EEventType::GotSick ? 1 : 0;
 		}
-		EXPECT_TRUE(Remembered > 20 && Waiting > 0, "the run really made memories (" + std::to_string(Remembered) + ") and waiting texts" + Run);
+		EXPECT_TRUE(Remembered > 20 && Waiting > 0 && Sick > 0, "the run really made memories (" + std::to_string(Remembered)
+			+ "), waiting texts and sick customers (" + std::to_string(Sick) + ")" + Run);
 	}
 }
 
@@ -1229,6 +1563,8 @@ SIM_TEST("a save of regulars loads what it can: an unknown regular or memory is 
 	Nadia.Regular.bAskedCreditThisWeek = true;
 	Nadia.Regular.bIntroduced = true;
 	Nadia.Regular.IntroducedDay = 4;
+	Nadia.Regular.SickMinute = At(5, 9);
+	Nadia.Regular.WellDay = 7;
 	FMemory Memory;
 	Memory.Event = ETrustEvent::LightBag;
 	Memory.Minute = At(2, 19);
@@ -1280,6 +1616,12 @@ SIM_TEST("a save of regulars loads what it can: an unknown regular or memory is 
 	Broken = Saved;
 	Broken.Regulars[0].Regular.Owed = -1;
 	EXPECT_TRUE(!ReadRegulars(WriteRegulars(Broken), Loaded, Problem), "a negative debt is refused");
+	Broken = Saved;
+	Broken.Regulars[0].Regular.SickMinute = -5;
+	EXPECT_TRUE(!ReadRegulars(WriteRegulars(Broken), Loaded, Problem), "getting sick before the game began is refused");
+	Broken = Saved;
+	Broken.Regulars[0].Regular.WellDay = -5;
+	EXPECT_TRUE(!ReadRegulars(WriteRegulars(Broken), Loaded, Problem), "a day before the first is refused");
 	FSection Newer = WriteRegulars(Saved);
 	Newer.Version = RegularsVersion + 1;
 	EXPECT_TRUE(!ReadRegulars(Newer, Loaded, Problem), "a section from a newer game is refused");
@@ -1356,12 +1698,16 @@ SIM_TEST("nonsense memory data is named by the setup check, and can't crash the 
 	Broken.Trust.Rules.TipChanceAtFullTrust = 2.f;
 	Broken.Trust.Events[static_cast<int>(ETrustEvent::LightBag)].HalfLifeDays = 0.f;
 	Broken.Customers[0].StartingTrust = 150.f;
+	Broken.Trust.Rules.SickBelowSafety = 101.f;
+	Broken.Trust.Rules.SickAfterHours = -3;
+	Broken.Trust.Rules.SickDays = -1;
 	const std::vector<std::string> Problems = ValidateSetup(Broken);
 	for (const std::string& Problem : Problems)
 	{
 		std::printf("    caught: %s\n", Problem.c_str());
 	}
-	EXPECT_TRUE(Problems.size() == 4, "the check catches no room for memories, a tip chance above 1, a half-life of 0 and trust above 100");
+	EXPECT_TRUE(Problems.size() == 7, "the check catches no room for memories, a tip chance above 1, a half-life of 0, trust above 100, "
+		"a safety score above 100, and getting sick before buying or for less than no days");
 	EXPECT_TRUE(ValidateSetup(V3()).empty(), "the real version 3 data is fine");
 
 	FEvents Events;
@@ -1372,7 +1718,8 @@ SIM_TEST("nonsense memory data is named by the setup check, and can't crash the 
 	const FMemory* Kept = StrongestMemory(Economy.Regulars[0], Broken.Trust, Economy.Minute);
 	EXPECT_TRUE(Kept == nullptr || std::isfinite(Kept->Detail), "a broken number never gets into a memory");
 	SimTest::FingerprintRun(Broken, 1, 14);
-	EXPECT_TRUE(true, "two weeks on broken data run to the end");
+	SimTest::FingerprintRun(Broken, 2, 14, nullptr, nullptr, nullptr, std::nanf(""));
+	EXPECT_TRUE(true, "two weeks on broken data run to the end, with bags whose safety isn't a number too");
 }
 
 // ---------------------------------------------------------------------------

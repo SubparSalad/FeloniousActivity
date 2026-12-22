@@ -8,7 +8,8 @@
 // curve from Data/Progression/DT_SkillRules.
 //
 // How a craft runs, on the server:
-//   1. CheckCanCraft: the player is at the station, holding the tool, with the inputs.
+//   1. CheckCanCraft: the player knows the recipe (RecipeLearning.h) and is at the station,
+//      holding the tool, with the inputs.
 //   2. Each step's hands-on action ends in one number: grams on the pan, the share of
 //      clean cuts, how hard the pry bar was pushed, seconds on the heat. ScoreStep
 //      scores it against the step's window.
@@ -148,6 +149,7 @@ namespace CraftSim
 	{
 		Ok,
 		NoSteps,      // a broken recipe row
+		NotLearned,   // this player doesn't know the recipe yet
 		NotAtStation,
 		NoTool,
 		MissingInput, // not enough of an input to hand
@@ -157,6 +159,7 @@ namespace CraftSim
 	// What the game found around the player when they started.
 	struct FCraftContext
 	{
+		bool bKnowsRecipe = false;         // Knows in RecipeLearning.h, for this player
 		bool bAtStation = false;           // true also for recipes with no station
 		bool bHasTool = false;             // true also for recipes with no tool
 		float InputsOnHand[MaxInputs] = {};

@@ -184,11 +184,12 @@ EEconomyOfferResult UEconomyComponent::OfferSealedBag(int32 OrderId, const Craft
 	return OfferModelBag(OrderId, EconomySim::BagForSale(Bag));
 }
 
-EEconomyOfferResult UEconomyComponent::DebugOfferBag(int32 OrderId, float Grams, EProductGrade Grade)
+EEconomyOfferResult UEconomyComponent::DebugOfferBag(int32 OrderId, float Grams, EProductGrade Grade, float Safety)
 {
 	EconomySim::FBag Bag;
 	Bag.Grams = Grams;
 	Bag.Grade = static_cast<PlantSim::EGrade>(Grade);
+	Bag.Safety = Safety;
 	return OfferModelBag(OrderId, Bag);
 }
 
@@ -477,6 +478,7 @@ void UEconomyComponent::Publish(const EconomySim::FEvents& Events)
 	Next.LastDay.TipsUSD = EconomyRows::ToDollars(Day.Tips);
 	Next.LastDay.CreditGivenUSD = EconomyRows::ToDollars(Day.CreditGiven);
 	Next.LastDay.CreditRepaidUSD = EconomyRows::ToDollars(Day.CreditRepaid);
+	Next.LastDay.CustomersSick = Day.CustomersSick;
 	for (int Index = 0; Index < static_cast<int>(Model.Regulars.size()); ++Index)
 	{
 		const EconomySim::FRegular& Regular = Model.Regulars[static_cast<size_t>(Index)];

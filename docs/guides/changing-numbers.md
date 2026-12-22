@@ -41,7 +41,7 @@ When everything is fine, it prints this:
 
 ```
   - Front sites on the map whose numbers still have to join Data/Money/DT_FrontTypes.csv (Update 2): Bar, CarWash, CornerStore, CustomGarage, FoodTruck, NailSalon, UsedCarLot.
-  ✓ Data tables: 114 CSV files read, and every cell fits its column, its links and the design rules.
+  ✓ Data tables: 130 CSV files read, and every cell fits its column, its links and the design rules.
 ```
 
 The ✓ on the last line is what counts: go on to step 5. A line with a **-** is a note about work that comes later, not a mistake, and there's nothing for you to do about it.
