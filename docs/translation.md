@@ -217,22 +217,23 @@ Do it again in week 23, when the menus exist, and before each demo version goes 
 
 The made-up text can go into the real game, dressed up as German. **Time:** half an hour, and nothing of it stays.
 
-1. Open the project with `bash Tools/open-editor.sh`. At the top, **Tools** → **Localization Dashboard**.
-2. On the left, click the target **Game**. Under **Gather Text**, tick **Gather from Packages** and **Gather from Text Files**.
-3. Under **Cultures**, the native one should be **English**. Click **Add New Culture** and pick **German (de)**.
-4. In the toolbar of that part, click **Gather**. When it's done, the English row shows how many words it found: roughly what `python3 Tools/check-text.py --count` says for version one, or more.
-5. In the row for **German**, click **Export** and save the file as `German.po` in your home folder.
-6. In a terminal, in the project's folder:
+1. **Commit what you have first**, in VS Code's **Source Control**, so that cleaning up afterwards can't throw away anything real.
+2. Open the project with `bash Tools/open-editor.sh`. At the top, **Tools** → **Localization Dashboard**.
+3. On the left, click the target **Game**. Under **Gather Text**, tick **Gather from Packages** and **Gather from Text Files**.
+4. Under **Cultures**, the native one should be **English**. Click **Add New Culture** and pick **German (de)**.
+5. In the toolbar of that part, click **Gather**. When it's done, the English row shows how many words it found: roughly what `python3 Tools/check-text.py --count` says for version one, or more.
+6. In the row for **German**, click **Export** and save the file as `German.po` in your home folder.
+7. In a terminal, in the project's folder:
 
    ```
    python3 Tools/stretch-text.py ~/German.po
    ```
 
-   It says how many translations it filled in. Zero, or far fewer than step 4 found, means something is wrong: stop and tell Claude.
-7. Back in the German row, click **Import** and pick `German.po`. Then click **Compile**.
-8. Next to Play, **⋮** → **Standalone Game**. Press **`**, type `-culture=de`, press **Enter**.
-9. Go through every screen, once with **Text size: Normal** and once with **Largest**. Write down what is plain English, has lost its last `]`, or lies on top of something else. A name you typed yourself stays as it is.
-10. **Clean up.** Close the editor. In VS Code's **Source Control**, right-click each changed file under `Content/Localization` and `Config` → **Discard Changes**. Nothing from this test gets committed.
+   It says how many translations it filled in. Zero, or far fewer than step 5 found, means something is wrong: stop and tell Claude.
+8. Back in the German row, click **Import** and pick `German.po`. Then click **Compile**.
+9. Next to Play, **⋮** → **Standalone Game**. Press **`**, type `-culture=de`, press **Enter**.
+10. Go through every screen, once with **Text size: Normal** and once with **Largest**. Write down what is plain English, has lost its last `]`, or lies on top of something else. A name you typed yourself stays as it is.
+11. **Clean up.** Close the editor. In **Source Control**, point at **Changes** and click the curved arrow, **Discard All Changes**. VS Code asks whether to delete the new files too: yes. Nothing from this test gets committed.
 
 If a new line can't be found by the test because Unreal never gathered it, `keys` from week 14 shows it too.
 

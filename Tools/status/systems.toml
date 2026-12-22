@@ -609,7 +609,6 @@ about = "Every line is stored so it can be translated later."
 stage = "4"
 design = ["docs/translation.md"]
 numbers = ["Tools/check-text.py", "Tools/draw-screens.py"]
-content = ["docs/translation/german-machine-draft.csv"]
 coming = ["content"]
 next = "Play the game with stretched text in week 23. Translating waits until the lines stop changing"
 
