@@ -36,6 +36,10 @@ def cells_of(text):
     return list(csv.reader(io.StringIO(text, newline="")))
 
 
+def cells(*texts):
+    return [check_data.Cell(text, 1, 1) for text in texts]
+
+
 class Workshop(unittest.TestCase):
     """A copy of the real tables to break, one mistake at a time."""
 
@@ -221,6 +225,221 @@ class TheWholeFile(Workshop):
         self.assert_says("Economy/DT_Bills_old.csv", "move it out of Data/", count=1)
 
 
+class MistakesInALine(Workshop):
+    """A slip on one line, told apart by what was typed, because the fix is a different key each time."""
+
+    def test_a_comma_for_thousands_offers_the_whole_number_too(self):
+        self.replace("Economy/DT_Customers.csv", ",170,", ",1,700,")
+        self.assert_says("Row Lenny: has one cell too many", "Put 1.700 or 1700 in WeeklyBudgetUSD.", count=1)
+
+    def test_a_comma_in_a_whole_number_of_thousands(self):
+        self.assertEqual(check_data.wrong_count(["Name", "Uses"], {"Uses": ("int", 0, 5000)}, cells("A", "1", "000")),
+                         "has one cell too many, because Uses has a comma in it. Put 1000 in Uses.")
+
+    def test_the_number_to_type_isnt_followed_by_a_comma(self):
+        self.replace("Economy/DT_PackageSizes.csv", "an eighth,3.5,35,", "an eighth,3.5,35,50,")
+        self.assert_says("Row Eighth", "because StreetPriceUSD has a comma in it. Put 35.50 in StreetPriceUSD.", count=1)
+
+    def test_two_commas_in_a_row(self):
+        self.replace("Economy/DT_PackageSizes.csv", "an eighth,3.5,35,", "an eighth,3.5,,35,")
+        self.assert_says("Row Eighth", "Delete one of the two commas after Grams.", count=1)
+
+    def test_a_comma_deleted_between_two_numbers(self):
+        self.replace("Economy/DT_PackageSizes.csv", "an eighth,3.5,35,", "an eighth,3.535,")
+        self.assert_says("Row Eighth", "A comma is missing. Look between Grams and StreetPriceUSD.", count=1)
+
+    def test_a_missing_closing_quote_when_the_line_has_more_text(self):
+        self.replace("Growing/DT_Equipment.csv", '"Fabric pot, 11 L"', '"Fabric pot, 11 L')
+        self.assert_says("Data/Growing/DT_Equipment.csv:4:11\n", "Row Pot_11L", "never closes", count=1)
+
+    def test_a_comma_too_many_between_the_column_names(self):
+        self.replace("Economy/DT_PackageSizes.csv", "DisplayName,Grams,", "DisplayName,,Grams,")
+        self.assert_says("Data/Economy/DT_PackageSizes.csv:1:26", "Delete the comma", count=1)
+
+    def test_a_missing_opening_quote(self):
+        self.replace("Growing/DT_Equipment.csv", '"Fabric pot, 11 L"', 'Fabric pot, 11 L"')
+        self.assert_says("Row Pot_11L", "opening quote is missing", 'Put "Fabric pot, 11 L" in DisplayName.', count=1)
+
+    def test_a_missing_opening_quote_on_text_without_a_comma(self):
+        self.replace("Economy/DT_PackageSizes.csv", '"Single grams cost', "Single grams cost")
+        self.assert_says("Data/Economy/DT_PackageSizes.csv:2:", "Row Gram, column Notes: the opening quote is missing",
+                         'Put "Single grams cost the most per gram."', count=1)
+
+    def test_a_quote_in_the_middle_of_text_without_quotes(self):
+        self.replace("Economy/DT_PackageSizes.csv", "an eighth,", 'an "eighth" bag,')
+        self.assert_says("Row Eighth, column DisplayName", "Use ' instead", count=1)
+
+    def test_curly_quotes(self):
+        self.replace("Economy/DT_PackageSizes.csv", '"Single grams cost the most per gram."', "“Single grams cost the most per gram.”")
+        self.assert_says("Row Gram, column Notes", "curly quotes", 'Put "Single grams cost the most per gram."', count=1)
+
+    def test_curly_quotes_around_a_comma(self):
+        self.replace("Growing/DT_Equipment.csv", '"Fabric pot, 11 L"', "“Fabric pot, 11 L”")
+        self.assert_says("Row Pot_11L", "curly quotes", 'Put "Fabric pot, 11 L" in DisplayName.', count=1)
+
+    def test_a_space_before_the_opening_quote(self):
+        self.replace("Growing/DT_Equipment.csv", ',"Fabric pot, 11 L"', ', "Fabric pot, 11 L"')
+        self.assert_says("Data/Growing/DT_Equipment.csv:4:11\n", "Row Pot_11L", "space before the opening quote", count=1)
+
+    def test_a_comma_at_the_end_of_the_line(self):
+        self.replace("Economy/DT_PackageSizes.csv", 'per gram."', 'per gram.",')
+        self.assert_says("Row Gram", "Delete the comma at the end of the line", count=1)
+
+    def test_a_dot_or_semicolon_where_the_comma_goes(self):
+        for typed in ("3.5.35", "3.5;35"):
+            with self.subTest(typed=typed):
+                self.replace("Economy/DT_PackageSizes.csv", "an eighth,3.5,35,", f"an eighth,{typed},")
+                self.assert_says("Row Eighth", "one cell too few", "3.5,35", "Grams and StreetPriceUSD", count=1)
+                self.replace("Economy/DT_PackageSizes.csv", f"an eighth,{typed},", "an eighth,3.5,35,")
+
+    def test_two_rows_on_one_line(self):
+        self.replace("Economy/DT_PackageSizes.csv", '"A quarter ounce. Lenny\'s usual."\nHalf,', "Half,")
+        self.assert_says("Data/Economy/DT_PackageSizes.csv:4:1", "two rows", "in front of Half and press Enter", count=1)
+
+    def test_two_rows_on_one_line_after_a_quote(self):
+        self.replace("Economy/DT_PackageSizes.csv", 'per gram."\nEighth,', 'per gram."Eighth,')
+        self.assert_says("Data/Economy/DT_PackageSizes.csv:2", "in front of Eighth and press Enter", count=1)
+
+    def test_a_line_that_isnt_a_row(self):
+        for typed, says in (("   ", "only spaces"), ("# cheaper for the demo", "no comments"), ("// cheaper", "no comments")):
+            with self.subTest(typed=typed):
+                self.replace("Economy/DT_PackageSizes.csv", "\nEighth,", f"\n{typed}\nEighth,")
+                self.assert_says("Data/Economy/DT_PackageSizes.csv:3:1", says, "Delete", count=1)
+                self.replace("Economy/DT_PackageSizes.csv", f"\n{typed}\nEighth,", "\nEighth,")
+
+    def test_both_versions_of_a_git_conflict(self):
+        self.replace("Economy/DT_PackageSizes.csv", "Eighth,1,an eighth,3.5,35,",
+                     "<<<<<<< HEAD\nEighth,1,an eighth,3.5,40,\n=======\nEighth,1,an eighth,3.5,35,\n>>>>>>> main\n")
+        self.assert_says("Data/Economy/DT_PackageSizes.csv:3", "Git left two versions", "Ask Claude", count=1)
+
+
+class OneMistakeOneMessage(Workshop):
+    """A slip in one file doesn't send anybody to change a cell that was right."""
+
+    def test_a_row_that_cant_be_read_isnt_missed_by_other_tables(self):
+        self.replace("Growing/DT_PlantRules.csv", "\nVersionOne,", "\nVersion One,")
+        self.assert_says("Data/Growing/DT_PlantRules.csv", "Put VersionOne.", count=1)
+
+    def test_a_damaged_first_line_comes_first(self):
+        self.replace("Economy/DT_PackageSizes.csv", "DisplayName,Grams,", "DisplayName,")
+        out = self.assert_says("Data/Economy/DT_PackageSizes.csv:1:1", "the column Grams is missing", count=1)
+        self.assertNotIn("1.12", out)
+
+    def test_a_first_line_that_is_gone(self):
+        path = self.root / "Data/Economy/DT_PackageSizes.csv"
+        path.write_text(path.read_text(encoding="utf-8").split("\n", 1)[1], encoding="utf-8")
+        self.assert_says("Data/Economy/DT_PackageSizes.csv:1:1", "Name,Version,DisplayName", count=1)
+
+    def test_one_more_row_is_a_row(self):
+        self.set_cell("Economy/DT_PackageSizes.csv", "Gram", "StreetPriceUSD", "$1")
+        for row in ("Eighth", "Quarter", "Half"):
+            self.set_cell("Economy/DT_PackageSizes.csv", row, "StreetPriceUSD", "$1")
+        self.assert_says("1 more row has a problem in column StreetPriceUSD: Half.")
+
+
+class WhatTheGameNeeds(Workshop):
+    """Each of these used to pass the check, and then the game refused the table when it started."""
+
+    def test_a_price_nobody_can_pay(self):
+        self.set_cell("Core/DT_GameRules.csv", "VersionOne", "PlayerMinPricePerGramUSD", "0")
+        self.assert_says("Row VersionOne, column PlayerMinPricePerGramUSD: 0 is too low.", count=1)
+
+    def test_a_customer_who_pays_nothing(self):
+        self.set_cell("Economy/DT_Customers.csv", "Lenny", "PaysPerGramUSD", "0")
+        self.assert_says("Row Lenny, column PaysPerGramUSD: 0 is too low.", count=1)
+
+    def test_a_bill_by_the_unit_in_version_one(self):
+        self.set_cell("Economy/DT_Bills.csv", "Rent", "PricePerUnitUSD", "2")
+        self.assert_says("Row Rent, column PricePerUnitUSD", "version 2", "Put 0", count=1)
+
+    def test_a_pot_that_is_never_too_wet(self):
+        self.set_cell("Growing/DT_PlantRules.csv", "VersionOne", "WaterComfortMax", "1")
+        self.assert_says("Row VersionOne, column WaterComfortMax: 1 has to be below 1.", count=1)
+
+    def test_a_room_that_never_dries_a_jar(self):
+        self.set_cell("Growing/DT_PlantRules.csv", "Standard", "RoomMoisture", "0.5")
+        self.assert_says("Row Standard, column RoomMoisture: 0.5 has to be below DryMoisture", count=1)
+
+    def test_quality_that_nothing_counts_toward(self):
+        for column in ("WeightPotency", "WeightAroma", "WeightLook", "WeightSmoothness", "WeightSafety", "WeightConsistency"):
+            self.set_cell("Growing/DT_PlantRules.csv", "VersionOne", column, "0")
+        self.assert_says("Row VersionOne, column WeightPotency", "above 0", count=1)
+
+    def test_genetics_that_couldnt_work(self):
+        for column, value in (("PollenFromFlowerProgress", "1"), ("CloneRootDays", "0"), ("CloneSeedlingShare", "0"),
+                              ("RegularFemaleChancePercent", "0"), ("RegularFemaleChancePercent", "100")):
+            with self.subTest(column=column, value=value):
+                was = check_data.read_table(REPO / "Data/Growing/DT_GeneticsRules.csv").rows["Standard"][column]
+                self.set_cell("Growing/DT_GeneticsRules.csv", "Standard", column, value)
+                self.assert_says(f"Row Standard, column {column}: ", count=1)
+                self.set_cell("Growing/DT_GeneticsRules.csv", "Standard", column, was)
+
+    def test_two_heat_levels_that_start_together(self):
+        self.set_cell("Heat/DT_HeatLevels.csv", "Noticed", "MinHeat", "0")
+        self.assert_says("Row Noticed, column MinHeat: 0 has to be above", count=1)
+
+    def test_a_top_skill_level_below_a_milestone(self):
+        self.set_cell("Progression/DT_SkillRules.csv", "VersionOne", "MaxSkillLevel", "9")
+        self.assert_says("Row VersionOne, column MaxSkillLevel: 9 is below", "DT_SkillMilestones", "Put 10", count=1)
+
+    def test_people_in_the_hallway(self):
+        people, routines = "Hallway/DT_HallPeople.csv", "Hallway/DT_HallRoutines.csv"
+        visits, reactions = "Hallway/DT_HallVisits.csv", "Hallway/DT_HallReactions.csv"
+        for table, row, column, value, says in (
+                (people, "Lenny", "IfBusy", "Home", "ComesFrom is Stairs"),
+                (people, "Lenny", "ComesFrom", "Unit4A", "Put Home"),
+                (routines, "Doreen_Paper", "FromHour", "8", "has to be below ToHour (7.5)"),
+                (routines, "Doreen_SleepsLate", "VaryMinutes", "10", "past midnight"),
+                (routines, "Doreen_Paper", "FromHour", "6", "overlaps Doreen_SleepsLate"),
+                (visits, "Doreen_Welcome", "FromHour", "12", "Doreen can be away then, in her routine Doreen_Route"),
+                (visits, "Doreen_Welcome", "WaitMinutes", "0", "answer the door"),
+                (visits, "Plumber_Collect", "Day", "3", "Cause is"),
+                (visits, "Doreen_Comment", "Cause", "StoryDay", "Put the day"),
+                (reactions, "Lenny_Smell", "Where", "Asleep", "notice")):
+            with self.subTest(row=row, column=column, value=value):
+                path = self.root / "Data" / table
+                was = path.read_text(encoding="utf-8")
+                self.set_cell(table, row, column, value)
+                self.assert_says(f"Row {row}, column ", says.replace("her routine", "the routine"))
+                path.write_text(was, encoding="utf-8")
+
+    def test_a_row_version_one_cant_do_without(self):
+        # Nothing else in the tables points at it, and after a commit git doesn't miss it either.
+        self.replace("Economy/DT_Bills.csv", "Rent,1,", "Rents,1,")
+        self.assert_says("Data/Economy/DT_Bills.csv", "has no row Rent, and version one needs it", "put Rent back", count=1)
+
+    def test_every_row_version_one_cant_do_without(self):
+        for table, rows in check_data.NEEDED.items():
+            path = self.root / "Data" / table
+            text = path.read_text(encoding="utf-8")
+            for row in rows:
+                with self.subTest(table=table, row=row):
+                    path.write_text("".join(line for line in text.splitlines(True) if not line.startswith(f"{row},")), encoding="utf-8")
+                    self.assertIn(f"has no row {row}", self.assert_says(f"Data/{table}"))
+                    path.write_text(text.replace(f"\n{row},1,", f"\n{row},2,"), encoding="utf-8")
+                    self.assert_says(f"Row {row}, column Version", "Put 1")
+            path.write_text(text, encoding="utf-8")
+
+
+class NotTooStrict(Workshop):
+    def assert_fine(self, *pieces):
+        result = self.run_check()
+        self.assertEqual((result.returncode, result.stderr), (0, ""), result.stdout)
+        for piece in pieces:
+            self.assertIn(piece, result.stdout)
+
+    def test_rent_every_two_weeks_is_only_a_note(self):
+        # The week on bail comes in stage 2. Version one has no use for it, so it can't stop anybody tuning the rent.
+        self.set_cell("Economy/DT_Bills.csv", "Rent", "IntervalDays", "14")
+        self.assert_fine("Rent in Data/Economy/DT_Bills.csv", "14 days", "BailWeekDays")
+
+    def test_one_fixed_price(self):
+        self.set_cell("Core/DT_GameRules.csv", "VersionOne", "PlayerMinPricePerGramUSD", "10")
+        self.set_cell("Core/DT_GameRules.csv", "VersionOne", "PlayerMaxPricePerGramUSD", "10")
+        self.set_cell("Core/DT_GameRules.csv", "VersionOne", "StartingPricePerGramUSD", "10")
+        self.assert_fine()
+
+
 class RulesBetweenCells(Workshop):
     def test_a_grade_line_above_the_next_one(self):
         self.set_cell("Growing/DT_PlantRules.csv", "VersionOne", "GradeLoudMin", "95")
@@ -260,8 +479,36 @@ class BigChanges(Workshop):
         self.assertNotIn("is now", self.run_check().stdout)
 
     def test_a_renamed_row_is_asked_about(self):
+        self.replace("Economy/DT_Bills.csv", "Electricity,", "Power,")
+        self.assertIn("Row Electricity is gone", self.run_check().stdout)
+
+    def test_a_number_that_became_nothing_is_asked_about(self):
+        self.set_cell("Economy/DT_Bills.csv", "Rent", "FixedAmountUSD", "0")
+        self.set_cell("Economy/DT_Bills.csv", "Rent", "LateFeeUSD", "20")
+        self.assertIn("Row Rent, column FixedAmountUSD: was 160 and is now 0", self.run_check().stdout)
+
+    def test_a_misspelled_row_name_is_fixed_where_it_was_typed(self):
+        # The rows that point at it are right, so they shouldn't be told to copy the typo.
+        self.replace("Economy/DT_PackageSizes.csv", "\nEighth,", "\nEigth,")
+        out = self.assert_says("Data/Economy/DT_PackageSizes.csv:3:1", "Row Eigth: was called Eighth", "DT_Customers",
+                               "Put Eighth back", count=1)
+        self.assertNotIn("Did you mean Eigth", out)
+        self.assertNotIn("Row Eighth is gone", out)
+
+    def test_the_rent_under_another_name(self):
         self.replace("Economy/DT_Bills.csv", "Rent,1,", "Rents,1,")
-        self.assertIn("Row Rent is gone", self.run_check().stdout)
+        out = self.assert_says("Data/Economy/DT_Bills.csv:2:1", "Row Rents: was called Rent", "Put Rent back", count=1)
+        self.assertNotIn("is gone", out)
+
+    def test_a_row_other_tables_use_is_deleted(self):
+        path = self.root / "Data/Economy/DT_PackageSizes.csv"
+        path.write_text("".join(line for line in path.read_text(encoding="utf-8").splitlines(True) if not line.startswith("Eighth,")),
+                        encoding="utf-8")
+        self.assert_says("Data/Economy/DT_PackageSizes.csv", "Row Eighth is gone", "DT_Customers", count=1)
+
+    def test_a_seed_with_a_typo_isnt_copied_into_the_rules(self):
+        self.replace("Economy/DT_Seeds.csv", "\nShortNotice,", "\nShortnotice,")
+        self.assert_says("Data/Economy/DT_Seeds.csv", "Row Shortnotice: was called ShortNotice", "Put ShortNotice back", count=1)
 
 
 class TheSchema(unittest.TestCase):
@@ -357,6 +604,29 @@ class TheSchema(unittest.TestCase):
     def test_a_comma_for_thousands(self):
         self.assertIn("Put 1000.", self.problem_with("Growing/DT_Equipment.csv", "Uses", "1,000"))
         self.assertIn("Put 1.000 or 1000.", self.problem_with("Economy/DT_Bills.csv", "FixedAmountUSD", "1,000"))
+
+    def test_a_time_a_percent_and_a_power_of_ten(self):
+        for table, column, typed, says in (
+                ("Core/DT_GameRules.csv", "WakeUpHour", "7:00", "Put 7."), ("Core/DT_GameRules.csv", "WakeUpHour", "7:30", "Put 7 or 8."),
+                ("Hallway/DT_HallVisits.csv", "FromHour", "7:30", "Put 7.5."), ("Economy/DT_Bills.csv", "FixedAmountUSD", "1e3", "Put 1000."),
+                ("Economy/DT_GradePrices.csv", "PriceMultiplier", "100%", "Put 1."),
+                ("Growing/DT_PlantStrains.csv", "FrameGrowthPerDay", "12.5%", "Put 0.125."),
+                ("Growing/DT_PlantStrains.csv", "PotencyPercent", "20%", "Put 20.")):
+            with self.subTest(column=column, typed=typed):
+                self.assertIn(says, self.problem_with(table, column, typed))
+
+    def test_just_over_1_in_a_share_isnt_a_percent(self):
+        self.assertNotIn("%", self.problem_with("Growing/DT_Equipment.csv", "LightOutput", "1.2"))
+
+    def test_a_link_with_nothing_there_by_then(self):
+        rows = {"Economy/DT_Seeds.csv": {"ShortNotice": {"Version": "2"}}}
+        seeds = check_data.Table("Economy/DT_Seeds.csv")
+        seeds.rows = rows["Economy/DT_Seeds.csv"]
+        says = check_data.cell_problem(check_data.row_of("DT_Seeds"), "ShortNotice", {"DemoVersion": "1"}, {"Economy/DT_Seeds.csv": seeds})
+        self.assertIn("ShortNotice only arrives in demo version 2, and this row is in version 1.", says)
+        self.assertIn("give ShortNotice an earlier one in DT_Seeds", says)
+        self.assertNotIn("  ", says)
+        self.assertNotIn("None", says)
 
     def test_the_balance_sweep_only_tries_numbers_the_schema_allows(self):
         tried = 0

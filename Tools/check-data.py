@@ -15,12 +15,13 @@ How it works, in this order:
      names, the same number of cells on every line, and no row name used twice?
   2. Every cell, against its column in TABLES: a number between two limits, True
      or False, a word from a list, text, or the name of a row in another table
-     that is in the game by the time this row is.
+     that is in the game by the time this row is. And the rows in NEEDED, which
+     version one can't do without.
   3. The design rules, which compare cells with each other: the columns in CLIMBS
      that go up in order, then the check_... functions, one for each folder. They
      wait until steps 1 and 2 find nothing, because they need numbers to compare.
-  4. Cells that changed a lot since the last commit. An extra zero still fits its
-     column, so this only asks about them and never fails.
+  4. Cells that changed a lot since the last commit, or to or from 0. An extra zero
+     still fits its column, so this only asks about them and never fails.
 
 TABLES is the one list of every table and column. Tools/check-structs.py compares it
 with the C++ row structs and Tools/story.py reads the story tables through it, so a
@@ -69,6 +70,7 @@ def row_of(*tables, none=True, any_time=False, also=()):
 
 VERSION = ("int", 1, 6)
 MONEY = ("num", 0, 100000)
+PRICE = ("num", 0.01, 100000)    # money the game won't take a 0 for
 PERCENT = ("num", 0, 100)
 SHARE = ("num", 0, 1)
 WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
@@ -283,7 +285,7 @@ TABLES = {
         "StartingCashUSD": MONEY,
         "StarterStrain": row_of("DT_Seeds"),
         "StarterSeedCount": ("int", 0, 20),
-        "PlayerMinPricePerGramUSD": MONEY,
+        "PlayerMinPricePerGramUSD": PRICE,
         "PlayerMaxPricePerGramUSD": MONEY,
         "StartingPricePerGramUSD": MONEY,
         "OrderTextFirstHour": ("int", 0, 23),
@@ -312,7 +314,7 @@ TABLES = {
         "UsualOrder": row_of("DT_PackageSizes", none=False),
         "OrdersPerWeek": ("num", 0, 14),
         "FirstDay": ("int", 1, 365),
-        "PaysPerGramUSD": MONEY,
+        "PaysPerGramUSD": PRICE,
         "HaggleLimitPerGramUSD": MONEY,
         "WalkAwayChanceAtLimit": SHARE,
         "LightBagToleranceGrams": ("num", 0, 28),
@@ -483,7 +485,7 @@ TABLES = {
         "Version": VERSION,
         "Person": row_of("DT_HallPeople", none=False),
         "Trigger": ("enum", HALL_TRIGGERS),
-        "AtLeast": ("num", 0, 1000),
+        "AtLeast": ("num", 0.01, 1000),
         "Where": ("enum", ["Any"] + HALL_PLACES),
         "Priority": ("int", 1, 9),
         "Action": ("enum", HALL_GESTURES),
@@ -528,7 +530,7 @@ TABLES = {
         "TargetSource": ("enum", ["Fixed", "Order"]),
         "Target": ("num", 0, 1000),
         "PerfectBand": ("num", 0, 1000),
-        "Window": ("num", 0, 1000),
+        "Window": ("num", 0.0001, 1000),
         "HazardBeyond": ("num", 0, 1000),
         "Hazard": row_of("DT_HeatEvents"),
         "bHazardRuinsOutput": ("bool",),
@@ -1199,6 +1201,7 @@ TABLES = {
 PLANT_STRAINS = "Growing/DT_PlantStrains.csv"
 PLANT_RULES = "Growing/DT_PlantRules.csv"
 CRAFT_RULES = "Crafting/DT_CraftRules.csv"
+QUALITY_WEIGHTS = ["WeightPotency", "WeightAroma", "WeightLook", "WeightSmoothness", "WeightSafety", "WeightConsistency"]
 
 # The character creator's tables (Data/Character/README.md). Their colors, asset
 # paths and cross-links are checked in check_character() below.
@@ -1860,57 +1863,58 @@ TABLES[SOUNDSCAPE] = {
 }
 
 # The plant and crafting numbers (Data/Growing, Data/Crafting). The structs in the plugin say what each one does.
-RATE = ("num", 0, 10)        # a change per day at its worst or best
+RATE = ("num", 0, 50)        # a change per day at its worst or best
+MOISTURE = ("num", 0, 0.95)  # the share of a bud that is water
 HOURS = ("num", 0, 24)
 SPREAD = SHARE               # how far a trait varies between two seeds: 0.25 is about a quarter
 TABLES.update({
     "Growing/DT_PlantStrains.csv": {
         "DisplayName": ("text",),
         "FloweringType": ("enum", ["Photoperiod", "Autoflower"]),
-        "GerminationDays": ("num", 0.1, 60),
-        "SeedlingDays": ("num", 0.1, 100),
-        "VegDays": ("num", 0.1, 200),
-        "FloweringDays": ("num", 1, 200),
-        "RipeWindowDays": ("num", 0.1, 60),
-        "FrameGrowthPerDay": ("num", 0.001, 1),
-        "HeightAtFullFrameCm": ("num", 5, 400),
-        "MaxDryYieldGrams": ("num", 0.1, 1000),
+        "GerminationDays": ("num", 0.1, 30),
+        "SeedlingDays": ("num", 0.5, 60),
+        "VegDays": ("num", 0.5, 180),
+        "FloweringDays": ("num", 5, 200),
+        "RipeWindowDays": ("num", 0.5, 60),
+        "FrameGrowthPerDay": ("num", 0.01, 3),
+        "HeightAtFullFrameCm": ("num", 5, 500),
+        "MaxDryYieldGrams": ("num", 1, 5000),
         "PotencyPercent": ("num", 0, 40),
         "AromaPotential": PERCENT,
         "Stability": PERCENT,
         "Hardiness": PERCENT,
-        "WaterUsePerGameDay": ("num", 0, 2),
-        "FeedUsePerGameDay": ("num", 0, 2),
+        "WaterUsePerGameDay": ("num", 0, 5),
+        "FeedUsePerGameDay": ("num", 0, 5),
     },
     "Growing/DT_PlantRules.csv": {
         "BiologySpeed": ("num", 0.1, 100),
         "StartWater": SHARE,
-        "StartFeed": ("num", 0, 2),
-        "SeedlingStartFrame": ("num", 0.001, 1),
+        "StartFeed": ("num", 0, 5),
+        "SeedlingStartFrame": ("num", 0.001, 0.5),
         "WaterWiltPoint": SHARE,
         "WaterComfortMin": SHARE,
         "WaterComfortMax": SHARE,
         "WaterSoggyScore": SHARE,
-        "SoggyAverageGameHours": ("num", 0.1, 240),
-        "SoilDryingPerGameDay": ("num", 0, 2),
+        "SoggyAverageGameHours": ("num", 1, 240),
+        "SoilDryingPerGameDay": ("num", 0, 5),
         "FlushFeedLoss": SHARE,
         "FeedStarvedScore": SHARE,
-        "FeedComfortMin": ("num", 0, 5),
-        "FeedComfortMax": ("num", 0, 5),
-        "FeedBurnMax": ("num", 0, 10),
+        "FeedComfortMin": ("num", 0.001, 5),
+        "FeedComfortMax": ("num", 0.001, 5),
+        "FeedBurnMax": ("num", 0.001, 10),
         "FeedUseMultiplier": ("num", 0, 10),
         "VegLightHours": ("num", 1, 24),
         "FlowerLightHours": ("num", 1, 24),
         "FlowerTriggerLightHours": HOURS,
         "LightStarvationBelow": SHARE,
-        "LowLightStretch": ("num", 0, 5),
-        "StressThreshold": SHARE,
+        "LowLightStretch": ("num", 0, 3),
+        "StressThreshold": ("num", 0.01, 1),
         "DamageThreshold": SHARE,
         "StressGainPerGameDay": RATE,
         "StressRecoveryPerGameDay": RATE,
         "HealthLossPerGameDay": RATE,
         "HealthRecoveryPerGameDay": RATE,
-        "PotencyScorePerPercent": ("num", 0.1, 100),
+        "PotencyScorePerPercent": ("num", 0, 20),
         "EarlyHarvestPotency": SHARE,
         "OverripePotencyLossPerDay": SHARE,
         "PotencyStressPenalty": SHARE,
@@ -1918,27 +1922,27 @@ TABLES.update({
         "AromaCareWeight": SHARE,
         "LookTrimWeight": SHARE,
         "DefaultTrimQuality": SHARE,
-        "WetMoisture": SHARE,
-        "DryMoisture": SHARE,
-        "MinMoisture": SHARE,
-        "IdealDryDays": ("num", 0.1, 100),
-        "HarshDryDays": ("num", 0, 100),
-        "MoldDryDays": ("num", 0.1, 100),
+        "WetMoisture": MOISTURE,
+        "DryMoisture": MOISTURE,
+        "MinMoisture": MOISTURE,
+        "IdealDryDays": ("num", 0.1, 60),
+        "HarshDryDays": ("num", 0, 60),
+        "MoldDryDays": ("num", 0.1, 120),
         "FastDryAromaKeep": SHARE,
         "OverDryAromaLossPerDay": SHARE,
         "DrySmoothness": PERCENT,
-        "SellableMaxMoisture": SHARE,
+        "SellableMaxMoisture": MOISTURE,
         "JarActivityAtDry": SHARE,
-        "JarActivityPerMoisture": ("num", 0, 10),
+        "JarActivityPerMoisture": ("num", 0, 20),
         "JarMoldActivity": SHARE,
         "JarDryActivity": SHARE,
-        "RoomMoisture": SHARE,
+        "RoomMoisture": MOISTURE,
         "BurpExchange": SHARE,
         "CureSmoothnessMax": PERCENT,
-        "CureHalfDays": ("num", 0.1, 365),
+        "CureHalfDays": ("num", 0.1, 120),
         "DryJarAromaLossPerDay": SHARE,
         "MoldSafetyLossPerDay": PERCENT,
-        "SmellAtRipe": ("num", 0, 100),
+        "SmellAtRipe": ("num", 0, 10),
         "SmellVegFactor": SHARE,
         "WeightPotency": ("num", 0, 100),
         "WeightAroma": ("num", 0, 100),
@@ -1968,7 +1972,7 @@ TABLES.update({
         "HardinessSpread": SPREAD,
         "WaterUsePerGameDaySpread": SPREAD,
         "FeedUsePerGameDaySpread": SPREAD,
-        "PhenotypeNoise": SHARE,
+        "PhenotypeNoise": ("num", 0, 0.5),
         "InbreedingVigorLoss": SHARE,
         "RegularFemaleChancePercent": PERCENT,
         "FeminizedFemaleChancePercent": PERCENT,
@@ -1978,19 +1982,19 @@ TABLES.update({
         "PollenFromFlowerProgress": SHARE,
         "SeededYieldLoss": SHARE,
         "SeededPotencyLoss": SHARE,
-        "SeedsPerSeededGram": ("num", 0, 100),
+        "SeedsPerSeededGram": ("num", 0, 50),
         "CloneRootDays": ("num", 0, 60),
         "CloneSeedlingShare": SHARE,
         "CloneFatiguePerCut": SHARE,
-        "MotherRecoveryPerDay": SHARE,
+        "MotherRecoveryPerDay": ("num", 0, 10),
         "TiredMotherVigorLoss": SHARE,
     },
     CRAFT_RULES: {
-        "WindowScale": ("num", 0.1, 10),
-        "HandfulGrams": ("num", 0.01, 100),
-        "PinchGrams": ("num", 0.01, 100),
-        "CrumbGrams": ("num", 0.001, 100),
-        "GrabVariation": SHARE,
+        "WindowScale": ("num", 0.1, 5),
+        "HandfulGrams": ("num", 0.1, 50),
+        "PinchGrams": ("num", 0.01, 5),
+        "CrumbGrams": ("num", 0.001, 1),
+        "GrabVariation": ("num", 0, 0.95),
         "WindowBonusPerLevel": SHARE,
         "SpeedBonusPerLevel": SHARE,
         "RevealEdgesLevel": ("int", 0, 100),
@@ -2051,10 +2055,19 @@ TABLES.update({
 
 TABLE_PATHS = {Path(relative).stem: relative for relative in TABLES}
 
-# Columns that go up in order on every row, and why.
+# Rows version one can't do without, and what each one is. Nothing else in the tables points at them, so without this
+# list a deleted one would go unnoticed until the game is played.
+STARTER_GEAR = "part of the gear the player starts with"
+NEEDED = {
+    "Economy/DT_Bills.csv": {"Rent": "the bill that can end the run"},
+    "Economy/DT_Customers.csv": {"Lenny": "the first customer to text"},
+    "Growing/DT_Equipment.csv": dict.fromkeys(["ClosetSpot", "Lamp_GC75", "Pot_11L", "Soil_50L", "WateringCan", "ChainLock"], STARTER_GEAR),
+}
+
+# Columns that go up in order on every row, and why. The last step can be a number.
 CLIMBS = {
     "Core/DT_GameRules.csv": [
-        ("PlayerMinPricePerGramUSD < PlayerMaxPricePerGramUSD", "The two are the ends of the price slider on the phone."),
+        ("PlayerMinPricePerGramUSD <= PlayerMaxPricePerGramUSD", "The two are the ends of the price slider on the phone."),
         ("PlayerMinPricePerGramUSD <= StartingPricePerGramUSD <= PlayerMaxPricePerGramUSD", "The price starts somewhere on its slider."),
         ("OrderTextFirstHour < VisitFirstHour < NightStartHour",
          "Texts come first, knocks in the evening, and everyone is gone by night."),
@@ -2063,7 +2076,7 @@ CLIMBS = {
         ("PaysPerGramUSD <= HaggleLimitPerGramUSD", "The limit is the most they'll go up to from what they usually pay."),
     ],
     PLANT_RULES: [
-        ("WaterWiltPoint < WaterComfortMin < WaterComfortMax", "A pot goes from wilting to comfortable to too wet."),
+        ("WaterWiltPoint < WaterComfortMin < WaterComfortMax < 1", "A pot goes from wilting to comfortable to too wet, and 1 is full."),
         ("FeedComfortMin < FeedComfortMax < FeedBurnMax", "A pot goes from hungry to comfortable to burnt."),
         ("DamageThreshold <= StressThreshold", "A plant is stressed before it's hurt."),
         ("MinMoisture < DryMoisture <= WetMoisture", "Buds go from wet to dry to bone dry."),
@@ -2079,6 +2092,15 @@ CLIMBS = {
     "Crafting/DT_RecipeSteps.csv": [
         ("PerfectBand < Window", "The step scores 1 inside PerfectBand and 0 at Window."),
     ],
+    "Law/DT_CaseRules.csv": [
+        ("SourceCountsFrom <= OpenCaseAt", "One source alone can open a case, so it has to count by then."),
+    ],
+    "Hallway/DT_HallRoutines.csv": [
+        ("FromHour < ToHour", "A routine starts and ends on the same day."),
+    ],
+    "Hallway/DT_HallVisits.csv": [
+        ("FromHour <= ToHour < 24", "A visit starts and ends on the same day."),
+    ],
     "Progression/DT_SkillRules.csv": [
         ("SelfTaughtCap <= MaxSkillLevel", "Nobody teaches themselves past the top level."),
     ],
@@ -2092,6 +2114,11 @@ LETTER_FOR_DIGIT = re.compile(r"\d[OolI](?![A-Za-z])|(?<![A-Za-z])[OolI]\d")
 TYPED_NUMBER = re.compile(r"^\s*(?:[$€£]\s*)?([-+]?)\s*(?:[$€£]\s*)?((?=[.,]?\d)[\d.,' ]*?)\s*(%|[A-Za-z$€£/ ]{0,20})\s*$")
 ASSET_PATH = re.compile(r"^/Game/FeloniousActivity/(?:[A-Za-z0-9_]+/)+([A-Za-z0-9_]+)\.([A-Za-z0-9_]+)$")
 COUNTS = {1: "one", 2: "two", 3: "three"}
+GIT_CONFLICT = re.compile(r"^<{7} ", re.M)
+CLOCK = re.compile(r"^\s*(\d{1,2}):([0-5]\d)\s*$")
+POWER_OF_TEN = re.compile(r"^\s*[-+]?\d+(\.\d+)?[eE][-+]?\d{1,2}\s*$")
+BETWEEN_CELLS = re.compile(r"[.;:/ ]")      # what gets typed where a comma goes
+CURLY = "“”„"
 MOST_CHOICES = 14       # a longer list of words is cut to the closest few
 MOST_PER_COLUMN = 3     # the same column wrong in more rows than this is summed up in one line
 MOST_CHANGES = 10
@@ -2109,6 +2136,7 @@ class Cell(NamedTuple):
     text: str
     line: int       # where the cell starts in the file, as VS Code counts: both from 1
     column: int
+    quoted: bool = False
 
 
 class Line(NamedTuple):
@@ -2126,7 +2154,7 @@ class Table:
         self.header = []            # the header's cells
         self.rows = {}              # row name -> {column: text}
         self.places = {}            # row name -> {column: Cell}, with the row name's own cell under ""
-        self.broken = set()         # names of rows whose line couldn't be read
+        self.unread = False         # whether some of its lines couldn't be read, so a row that seems missing may be there
 
 
 class CsvMistake(Exception):
@@ -2163,8 +2191,8 @@ def parse_csv(text):
     line = column = 1
     at, end = 0, len(text)
     while at < end:
-        start_line, start_column = line, column
-        if text[at] == '"':
+        start_line, start_column, quoted = line, column, text[at] == '"'
+        if quoted:
             pieces, at, column = [], at + 1, column + 1
             while True:
                 close = text.find('"', at)
@@ -2181,8 +2209,13 @@ def parse_csv(text):
                 pieces.append('"')
                 at, column = at + 1, column + 1
             if at < end and text[at] not in ",\r\n":
-                if line != start_line:      # it ran on into the next row, and met the quote that opens a cell there
+                if line != start_line or inside.endswith(","):      # it ran on, and met the quote that opens another cell
                     raise CsvMistake(start_line, start_column, NEVER_CLOSES)
+                after = text[at:].split("\n", 1)[0].split(",")
+                name = after[0].strip()
+                if len(after) > 1 and ROW_NAME.match(name):
+                    raise CsvMistake(line, column - 1, f"a double quote ends the cell here, and {name} follows it. If {name} starts "
+                                                       f"the next row, a line break is missing: click in front of {name} and press Enter.")
                 raise CsvMistake(line, column - 1, "a double quote ends the cell here, but more text follows. "
                                                    'Type a quote inside text twice, like ""this"", or use \' instead.')
             value = "".join(pieces)
@@ -2190,8 +2223,11 @@ def parse_csv(text):
             stop = CELL_END.search(text, at)
             stop = stop.start() if stop else end
             value = text[at:stop]
+            if value.lstrip()[:1] == '"':
+                raise CsvMistake(start_line, start_column, "there is a space before the opening quote here, so the quote doesn't count. "
+                                                           "Delete the space.")
             at, column = stop, column + len(value)
-        cells.append(Cell(value, start_line, start_column))
+        cells.append(Cell(value, start_line, start_column, quoted))
         if at < end and text[at] == ",":
             at, column = at + 1, column + 1
             if at < end and text[at] not in "\r\n":
@@ -2220,10 +2256,16 @@ def read_table(path, relative=None):
     except UnicodeDecodeError:
         wrong(top, "is not saved as UTF-8, so letters such as é would break. " + SAVE_AS_CSV)
         return None
+    conflict = GIT_CONFLICT.search(text)
+    if conflict:
+        wrong(Cell("", text.count("\n", 0, conflict.start()) + 1, 1), "Git left two versions of the same lines here, from <<<<<<< to >>>>>>>, "
+              "because they changed in two places. Ask Claude to sort it out.")
+        return None
     try:
         lines = parse_csv(text)
     except CsvMistake as mistake:
-        wrong(mistake, str(mistake))
+        name = text.split("\n")[mistake.line - 1].split(",")[0]
+        wrong(mistake, str(mistake), f"Row {name}" if mistake.line > 1 and ROW_NAME.match(name) else "")
         return None
     if not lines:
         wrong(top, f"is empty. It needs a first line with its column names. {SEE_CHANGES}")
@@ -2237,24 +2279,31 @@ def read_table(path, relative=None):
             if sign in header[0]:
                 wrong(top, f"has {name} between its cells, and Unreal needs commas. " + SAVE_AS_CSV)
                 return None
-    check_header(table, kinds, wrong)
+    if not check_header(table, kinds, wrong):
+        table.unread = True     # every line would seem wrong next to a first line with cells missing
+        return table
 
     first_line, lower = {}, {}
     for line in lines[1:]:
         start = line.cells[0]
         name = start.text
+        if len(line.cells) == 1 and (not name.strip() or name.lstrip().startswith(("#", "//"))):
+            wrong(start, "this line has only spaces. Delete it." if not name.strip() else
+                  "a table has no comments: Unreal reads every line as a row. Delete this one, or put the words in a row's Notes.")
+            continue
         if len(line.cells) != len(header):
-            table.broken.add(name.strip())
+            table.unread = True
             wrong(start, wrong_count(header, kinds, line.cells), f"Row {name.strip() or '(no name)'}")
             continue
         if not name.strip():
+            table.unread = True
             wrong(start, "this line has no row name in its first cell. Put a name, or delete the line if nothing is on it.")
             continue
         if not ROW_NAME.match(name) or name == "None":
-            fixed = re.sub(r"[^A-Za-z0-9_]+", "_", name.strip()).strip("_")
+            fixed = re.sub(r"\W+", "_", re.sub(r"\s+", "", name), flags=re.ASCII).strip("_")
             wrong(start, f'the row name "{name}" has to be one word of letters, digits and _, starting with a letter.'
                   + (f" Put {fixed}." if ROW_NAME.match(fixed) and fixed != "None" else ""), f"Row {name.strip()}")
-            table.broken.add(name.strip())
+            table.unread = True
             continue
         if name.lower() in lower:
             other = lower[name.lower()]
@@ -2263,17 +2312,40 @@ def read_table(path, relative=None):
                   + ". Every row needs its own name, so rename one of them.", f"Row {name}")
             continue
         lower[name.lower()], first_line[name] = name, start.line
+        for column, cell in zip(header, line.cells):
+            stray = stray_quote(cell)
+            if stray:
+                wrong(cell, stray, f"Row {name}, column {column}")
         table.rows[name] = dict(zip(header, (cell.text for cell in line.cells)))
         table.places[name] = {**dict(zip(header, line.cells)), "": start}
     return table
 
 
+def stray_quote(cell):
+    """A quote that only one end of a cell has, or a curly one: the game would show it to the player. None if there is none."""
+    if cell.quoted:
+        return None
+    if cell.text[:1] in CURLY and cell.text[-1:] in CURLY and cell.text:
+        return f'has curly quotes around it, and they would show in the game. Put "{cell.text.strip(CURLY)}" with plain ones.'
+    if cell.text.endswith('"') and cell.text.count('"') == 1:
+        return f'the opening quote is missing. Put "{cell.text}'
+    if '"' in cell.text:
+        return "has a double quote in the middle, which breaks a table. Use ' instead."
+    return None
+
+
 def check_header(table, kinds, wrong):
-    """The first line: the right column names, spelled the way the C++ spells them."""
+    """The first line: the right column names, spelled the way the C++ spells them. False if the lines under it can't be
+    read by it."""
     if kinds is None:
-        return
+        return True
     key = "Token" if table.name == "Tokens" else "Name"
     first, *rest = table.header
+    if not any(cell.text in kinds for cell in rest):
+        every = [key, *kinds]
+        wrong(first, "the first line has to hold the column names, and it doesn't. Put this line above the rows: "
+              f"{','.join(every)}" if len(every) <= MOST_CHOICES else f"the first line has to hold the column names, and it doesn't. {BRING_BACK}")
+        return False
     if first.text != key:
         wrong(first, f'the first column is "{first.text}", and it holds the row names. Put {key}.')
     names = [cell.text for cell in rest]
@@ -2281,6 +2353,8 @@ def check_header(table, kinds, wrong):
     for index, cell in enumerate(rest):
         if cell.text in names[:index]:
             wrong(cell, f"the column {cell.text} is here twice. Delete one of them, with its cells.")
+        elif not cell.text.strip():
+            wrong(cell, "there is a comma too many between the column names. Delete the comma in front of this.")
         elif cell.text not in kinds:
             meant, _ = closest(cell.text, missing)
             if meant is None and len(missing) == 1:
@@ -2294,10 +2368,11 @@ def check_header(table, kinds, wrong):
     if missing:
         wrong(first, f"the column{'s' if len(missing) > 1 else ''} {in_words(missing, 'and')} {'are' if len(missing) > 1 else 'is'} "
                      f"missing. {SEE_CHANGES}")
+    return len(rest) == len(kinds)
 
 
 def wrong_count(header, kinds, cells):
-    """What to say about a line with too many or too few cells. One comma is usually the reason, so this looks for the one
+    """What to say about a line with too many or too few cells. One slip is usually the reason, so this looks for the one
     that makes every other cell fit its column."""
     extra = len(cells) - len(header)
     count = COUNTS.get(abs(extra), str(abs(extra)))
@@ -2308,29 +2383,66 @@ def wrong_count(header, kinds, cells):
     def fits(row):
         return kinds is not None and all(column in kinds and not cell_problem(kinds[column], text) for column, text in zip(header[1:], row[1:]))
 
+    if extra > 0:
+        text, column, why = quotes_that_dont_count(header, cells, extra)
+        if text:
+            return f'{much}, because {why}. Put "{text}" in {column}.'
+        if len(header) > 3 and extra == len(header) - 1 and ROW_NAME.match(texts[extra]):
+            return f"this line holds two rows, because a line break is missing. Click in front of {texts[extra]} and press Enter."
     if extra == 1:
-        found = []
+        found = {}
         for index in range(1, len(header)):
-            left, right = texts[index], texts[index + 1]
-            if kinds is not None and kinds.get(header[index], ("",))[0] == "text":
-                joined, fix = f"{left},{right}", f'"{left},{right}", with the quotes'
-                if right[:1] != " ":        # a comma in a sentence has a space after it
-                    continue
-            else:
-                joined = fix = f"{left}.{right}"
-            if fits(texts[:index] + [joined] + texts[index + 2:]):
-                found.append((header[index], fix))
+            for fix in without_comma((kinds or {}).get(header[index], ("",)), *texts[index:index + 2]):
+                if fits(texts[:index] + [fix] + texts[index + 2:]):
+                    found.setdefault(header[index], []).append(f'"{fix}"' if "," in fix else fix)
         if len(found) == 1:
-            return f"{much}, because {found[0][0]} has a comma in it. Put {found[0][1]}, in {found[0][0]}."
+            (column, fixes), = found.items()
+            return f"{much}, because {column} has a comma in it. Put {in_words(fixes)} in {column}."
         if 1 < len(found) <= MOST_GUESSES:
-            return f"{much}. {usual} Put {in_words(f'{fix} in {column}' for column, fix in found)}."
+            return f"{much}. {usual} Put {in_words(f'{in_words(fixes)} in {column}' for column, fixes in found.items())}."
         if found:
-            return f"{much}. {usual} Look between {found[0][0]} and {found[-1][0]}."
+            return f"{much}. {usual} Look between {list(found)[0]} and {list(found)[-1]}."
+        doubled = [index for index in range(1, len(cells) - 1) if not texts[index] and fits(texts[:index] + texts[index + 1:])]
+        if doubled:
+            return f"{much}. Delete one of the two commas after {(header + [''])[doubled[0] - 1]}."
+        if not texts[-1] and fits(texts[:-1]):
+            return f"{much}. Delete the comma at the end of the line."
     if extra == -1:
+        for index in range(1, len(cells)):
+            if kinds is None or header[index] not in kinds or not cell_problem(kinds[header[index]], texts[index]):
+                continue        # the cell is fine as it is, so the slip is somewhere else
+            pairs = [(texts[index][:slip.start()], texts[index][slip.end():]) for slip in BETWEEN_CELLS.finditer(texts[index])]
+            pairs = [pair for pair in pairs if fits([*texts[:index], *pair, *texts[index + 1:]])]
+            if pairs:
+                return (f'{much}. "{texts[index]}" holds both {header[index]} and {header[index + 1]}, and a comma goes between them. '
+                        f"Put {in_words(','.join(pair) for pair in pairs)}.")
         found = [header[index] for index in range(1, len(header)) if fits(texts[:index] + [filler(kinds, header[index])] + texts[index:])]
         if found:
             return f"{much}. {usual} " + (f"Look between {found[0]} and {found[-1]}." if len(found) > 1 else f"Look at {found[0]}.")
     return f"{much}: it has {len(cells)}, and the first line has {len(header)}. {usual}"
+
+
+def quotes_that_dont_count(header, cells, extra):
+    """Text with commas whose quotes are curly, or which lost its opening quote: what it should say, its column, and why."""
+    for index, cell in enumerate(cells[1:len(header)], 1):
+        text = ",".join(part.text for part in cells[index:index + extra + 1])
+        if any(part.quoted for part in cells[index:index + extra + 1]):
+            continue
+        if text[0:1] in CURLY and text[-1:] in CURLY and text:
+            return text.strip(CURLY), header[index], "only plain quotes count, and the text has curly quotes"
+        if text.endswith('"') and text.count('"') == 1:
+            return text[:-1], header[index], "the opening quote is missing"
+    return None, None, None
+
+
+def without_comma(kind, left, right):
+    """What a cell of this kind may have said before a comma split it in two."""
+    kind = kind[1] if kind[0] == "maybe" else kind
+    if kind[0] in ("int", "num"):
+        if not left or "." in left or not re.match(r"\d+$|\d{3}\.\d", right):      # two numbers with a dot are two cells
+            return []
+        return [text for text, _ in read_number(f"{left},{right}", kind[0] == "int")]
+    return [f"{left},{right}"] if kind[0] == "text" and right[:1] == " " else []      # in a sentence, a space follows a comma
 
 
 def filler(kinds, column):
@@ -2379,8 +2491,15 @@ def pick(value, options, blank=""):
 
 
 def read_number(value, whole=False):
-    """The numbers somebody may have meant by a cell that isn't a plain one, such as $35, 12,50 or 40%."""
-    match = TYPED_NUMBER.match(value.replace("−", "-").replace("–", "-"))
+    """The numbers somebody may have meant by a cell that isn't a plain one, such as $35, 12,50, 40% or 7:00, each with its %
+    or : if it had one."""
+    value = value.replace("−", "-").replace("–", "-")
+    clock = CLOCK.match(value)
+    if clock:
+        return [(f"{int(clock[1]) + int(clock[2]) / 60:g}", ":")]
+    if POWER_OF_TEN.match(value):
+        return [(f"{float(value):f}".rstrip("0").rstrip("."), "")]
+    match = TYPED_NUMBER.match(value)
     if not match:
         return []
     sign, digits, unit = match.groups()
@@ -2400,7 +2519,7 @@ def read_number(value, whole=False):
         text = ("0" if text.startswith(".") else "") + text.rstrip(".")
         if NUMBER.match(text):
             text = ("-" if sign == "-" else "") + text
-            numbers.append((text, unit == "%"))
+            numbers.append((text, unit if unit == "%" else ""))
     return numbers
 
 
@@ -2409,15 +2528,17 @@ def number_problem(kind, value):
     whole = tag == "int"
     pattern = WHOLE if whole else NUMBER
     span = f"Put a {'whole ' if whole else ''}number from {lo} to {hi}."
-    share = (lo, hi) == (0, 1) and not whole
+    share = lo == 0 and 0.5 <= hi <= 1 and not whole
     if value == "":
         return f"is empty. {span}" + (" 0 means it's not used." if lo <= 0 <= hi else "")
     if not pattern.match(value):
         if LETTER_FOR_DIGIT.search(value):
             return f'"{value}" has a letter where a digit should be: O and l look like 0 and 1. {span}'
         meant = []
-        for text, percent in read_number(value, whole):
-            if percent and share:
+        for text, sign in read_number(value, whole):
+            if sign == ":" and hi not in (23, 24):      # only an hour of the day can be a time
+                continue
+            if sign == "%" and hi <= 10:                # 1 is all of it there, and 100 in a column that counts in percent
                 text = f"{float(text) / 100:g}"
             if whole and "." in text and not float(text) % 1:
                 text = text.split(".")[0]
@@ -2435,8 +2556,8 @@ def number_problem(kind, value):
     if lo <= number <= hi:
         return None
     much = "high" if number > hi else "low"
-    if share and 1 < number <= 100:
-        return f"{value} is too high. Put a number from 0 to 1: it's a share, so {value}% is {number / 100:g}."
+    if share and 2 <= number <= 100:
+        return f"{value} is too high. Put a number from {lo} to {hi}: it's a share, so {value}% is {number / 100:g}."
     return f"{value} is too {much}. {span}"
 
 
@@ -2460,18 +2581,20 @@ def link_problem(kind, value, row, tables):
     if tables is None:
         return None if ROW_NAME.match(value.strip()) else f'"{value}" has to be the name of a row in {in_words(targets)}.'
     found = [tables.get(TABLE_PATHS[target]) for target in targets]
-    if None in found or any(value in table.broken for table in found):
-        return None         # the message about that file or line comes first
+    if None in found:
+        return None         # the message about that file comes first
     rows = {name: other for table in found for name, other in table.rows.items()}
+    if value not in rows and any(table.unread for table in found):
+        return None         # it may be on the line that can't be read
     ready = [name for name, other in rows.items() if any_time or not arrives_too_late(row, other)]
     if value not in rows:
         return f'there is no row "{value}" in {in_words(targets)}. {pick(value, [*ready, *also], ", or None" if none else "")}'
     if value in ready:
         return None
     late, here = arrives_too_late(row, rows[value])
-    return (f"{value} {late}, and this row {here}. "
-            + (f"Put one that's there by then: {choices(ready, value)}." if ready else "")
-            + (" Or put None." if none else ""))
+    if not ready:
+        return (f"{value} {late}, and this row {here}. No row is there by then, so give {value} an earlier one in {in_words(targets)}.")
+    return f"{value} {late}, and this row {here}. Put one that's there by then: {choices(ready, value)}{', or None' if none else ''}."
 
 
 def cell_problem(kind, value, row=None, tables=None):
@@ -2539,15 +2662,55 @@ def read_tables():
     return tables_read
 
 
-def check_cells(tables, folder=""):
-    """Every cell of every table against its column in TABLES, links to other tables included."""
+def check_names(tables, before):
+    """Rows that aren't there any more under the name somebody looks them up by: version one (NEEDED), or a row that points
+    at them. Says it once, at the row that lost its name, because the rows that use it are right. Returns the names it said."""
+    lost = {}       # (table, row name) -> who looks for it
+    for relative, rows in NEEDED.items():
+        table = tables.get(relative)
+        for name, what in rows.items() if table and not table.unread else ():
+            if name not in table.rows:
+                lost[relative, name] = [f"version one needs it: it's {what}"]
+            elif (num(table.rows[name], "Version") or 1) > 1:
+                problem(f"{table.where}, row {name}, Version", f"is {table.rows[name]['Version']}, and version one needs this row: it's {what}. Put 1.")
+    for table in tables.values():
+        for name, row in table.rows.items():
+            for column, kind in TABLES[table.relative].items():
+                targets = [TABLE_PATHS[target] for target in kind[1]] if kind[0] == "row" else []
+                value = row.get(column)
+                if any(target not in tables or tables[target].unread or value in tables[target].rows for target in targets):
+                    continue
+                for target in targets:
+                    if value in before.get(target, {}):
+                        lost.setdefault((target, value), []).append(f"{name} in {table.name} points at it")
+
+    for (relative, name), users in lost.items():
+        table, old = tables[relative], list(before.get(relative, {}))
+        now = None
+        if name in old:
+            new = [row for row in table.rows if row not in old]
+            same_place = [row for row in new if list(table.rows).index(row) == old.index(name)]
+            now = closest(name, new)[0] or (same_place[0] if same_place else None)
+        who = users[0] + (f", and so {'does' if len(users) == 2 else 'do'} {len(users) - 1} more" if len(users) > 1 else "")
+        if now:
+            problem(f"{table.where}, row {now}", f"was called {name} at the last commit, and {who}. Put {name} back.")
+        elif name in old:
+            problem(table.where, f"Row {name} is gone since the last commit, and {who}. Bring the row back. {SEE_CHANGES}")
+        else:
+            problem(table.where, f"has no row {name}, and {who}. If that row has another name now, put {name} back. {SEE_CHANGES}")
+    return set(lost)
+
+
+def check_cells(tables, folder="", said=()):
+    """Every cell of every table against its column in TABLES, links to other tables included. `said` holds the rows that
+    check_names already missed."""
     for relative, table in tables.items():
         if not relative.startswith(folder):
             continue
         for name, row in table.rows.items():
             for column, kind in TABLES[relative].items():
                 wrong = cell_problem(kind, row[column], row, tables) if column in row else None
-                if wrong:
+                if wrong and not (kind[0] == "row" and any((TABLE_PATHS[target], row[column]) in said for target in kind[1])):
                     problem(f"{table.where}, row {name}, {column}", wrong)
 
 
@@ -2559,44 +2722,52 @@ def check_climbs(tables):
             *steps, last = re.findall(r"(\w+)(?: (<=?))?", rule)
             for (low, sign), (high, _) in zip(steps, [*steps[1:], last]):
                 for name, row in table.rows.items():
-                    below, above = num(row, low), num(row, high)
+                    below, above = num(row, low), float(high) if high.isdigit() else num(row, high)
                     if not (below < above or (sign == "<=" and below == above)):
-                        problem(f"{table.where}, row {name}, {low}",
-                                f"{row[low]} has to be below {high} ({row[high]}){'' if sign == '<' else ', or the same'}. {why}")
+                        problem(f"{table.where}, row {name}, {low}", f"{row[low]} has to be below {high}"
+                                f"{'' if high.isdigit() else f' ({row[high]})'}{'' if sign == '<' else ', or the same'}. {why}")
 
 
-def big_changes(tables):
-    """Cells that changed a lot since the last commit, and rows that are gone. An extra zero is still a good number, so no
-    rule can catch one: this asks about it instead."""
+def last_commit(tables):
+    """What the tables that changed since the last commit held then: {table: {row name: {column: text}}}."""
     def git(*arguments):
         try:
             return subprocess.run(["git", *arguments], cwd=ROOT, capture_output=True, encoding="utf-8", errors="replace").stdout
         except OSError:
             return ""
 
-    found = []
+    before = {}
     for path in git("diff", "--name-only", "HEAD", "--", "Data").splitlines():
-        table = tables.get(path.removeprefix("Data/"))
+        relative = path.removeprefix("Data/")
+        if relative not in tables:
+            continue
         try:
-            header, *before = [[cell.text for cell in line.cells] for line in parse_csv(git("show", f"HEAD:{path}"))]
+            header, *lines = [[cell.text for cell in line.cells] for line in parse_csv(git("show", f"HEAD:{path}"))]
         except (CsvMistake, ValueError):
             continue
-        if table is None:
-            continue
-        for line in before:
-            old, name = dict(zip(header, line)), line[0]
+        before[relative] = {line[0]: dict(zip(header, line)) for line in lines}
+    return before
+
+
+def big_changes(tables, before, said=()):
+    """Cells that changed a lot since the last commit, and rows that are gone. An extra zero is still a good number, so no
+    rule can catch one: this asks about it instead. `said` holds the rows that check_names already missed."""
+    found = []
+    for relative, rows in before.items():
+        table = tables[relative]
+        for name, old in rows.items():
             if name not in table.rows:
-                if name not in table.broken:
-                    found.append((path, 0, 0, f"Row {name} is gone. The game or another table may look it up by that name."))
+                if not table.unread and (relative, name) not in said:
+                    found.append((table.where, 0, 0, f"Row {name} is gone. The game or another table may look it up by that name."))
                 continue
-            for column, kind in TABLES[table.relative].items():
+            for column, kind in TABLES[relative].items():
                 was, now = num(old, column), num(table.rows[name], column)
-                if kind[0] not in ("int", "num") or column in ("Version", "Release") or not was or not now:
+                if kind[0] not in ("int", "num") or column in ("Version", "Release") or None in (was, now) or was == now:
                     continue
-                times = max(now / was, was / now)
-                if times < 0 or times >= BIG_CHANGE:
+                times = max(now / was, was / now) if was and now else 0
+                if times <= 0 or times >= BIG_CHANGE:       # to or from 0, from plus to minus, or an extra zero
                     cell = table.places[name][column]
-                    found.append((path, cell.line, cell.column, f"Row {name}, column {column}: was {old[column]} and is now {cell.text}."))
+                    found.append((table.where, cell.line, cell.column, f"Row {name}, column {column}: was {old[column]} and is now {cell.text}."))
     return found
 
 
@@ -2613,7 +2784,8 @@ def print_problems(found):
         print(f"  ✗ {place(item.file, item.line, item.column)}")
         print(f"      {item.about or Path(item.file).stem}: {item.message}")
     for (file, column), rows in held_back.items():
-        print(f"  … {file}: {len(rows)} more rows have a problem in column {column}, such as {in_words(rows[:3], 'and')}.")
+        print(f"  … {file}: 1 more row has a problem in column {column}: {rows[0]}." if len(rows) == 1 else
+              f"  … {file}: {len(rows)} more rows have a problem in column {column}, such as {in_words(rows[:3], 'and')}.")
 
 
 def place(file, line, column):
@@ -3054,6 +3226,12 @@ def check_progression(rows_of):
 
     # Milestones: real skills and levels, honest targets, and one for every practice route.
     top = num(skill_rules.get("Standard", {}), "MaxSkillLevel") or 10
+    highest = max(milestones, key=lambda name: num(milestones[name], "Level") or 0, default=None)
+    reach = num(milestones[highest], "Level") if highest else 0
+    for name, row in skill_rules.items():
+        if name != "Standard" and num(row, "MaxSkillLevel") < reach <= top:
+            problem(f"{spot('DT_SkillRules', name)}, MaxSkillLevel", f"{row['MaxSkillLevel']} is below {reach:g}, the Level of {highest} in "
+                                                                  f"DT_SkillMilestones, so nobody could reach it. Put {reach:g} or more.")
     told = set()
     for name, row in milestones.items():
         where, skill, effect, target = spot("DT_SkillMilestones", name), row["Skill"], row["Effect"], row["Target"]
@@ -3512,6 +3690,9 @@ def check_crew(rows_of):
             if None not in (loss, skim) and skim and not loss:
                 problem(where, "SkimMaxPercent is set but NormalLossPercent is 0: with no honest loss to hide in, "
                                "the first short count would prove who took it.")
+            if None not in (loss, skim) and 2 * loss + skim > 50:
+                problem(f"{where}, NormalLossPercent", f"twice this ({loss:g}) plus SkimMaxPercent ({skim:g}) is more than 50, so over half "
+                                                       "of a shift's work could go missing. Lower one of the two.")
             if row.get("bPromotionOnly") == "True":
                 if name in hired:
                     problem(where, "is a promotion only, but a DT_CrewHires row is hired straight into it.")
@@ -3679,8 +3860,8 @@ def check_road(rows_of):
 
 
 def check_hallway(rows_of):
-    """Links between the hallway tables and the story, heat, bills and customers (docs/people-at-the-door.md).
-    Hours that clash with a routine are caught by the simulation tests (bash Tools/test-sim.sh)."""
+    """Links between the hallway tables and the story, heat, bills and customers (docs/people-at-the-door.md), and nobody
+    in two places at once."""
     people = rows_of("Hallway/DT_HallPeople.csv")
     visits = rows_of("Hallway/DT_HallVisits.csv") or {}
     reactions = rows_of("Hallway/DT_HallReactions.csv") or {}
@@ -3695,6 +3876,9 @@ def check_hallway(rows_of):
         elif characters and arrives_too_late(row, characters[name]):
             problem(f"{where}, row {name}, Version", f"is {row['Version']}, but in DT_Characters {name} "
                                                      f"{arrives_too_late(row, characters[name])[0]}.")
+        if (row["IfBusy"] == "Home") != (row["ComesFrom"] == "Unit4A"):
+            problem(f"{where}, row {name}, IfBusy", f"is {row['IfBusy']}, but ComesFrom is {row['ComesFrom']}: only somebody who lives in 4A "
+                    f"can wait at Home, and they never wait anywhere else. Put {'Home' if row['ComesFrom'] == 'Unit4A' else 'Behind or Stairs'}.")
         if row.get("Knock") == "None" and num(row, "KnockAgainMinutes"):
             problem(f"{where}, row {name}, KnockAgainMinutes", "is set, but Knock is None: they never knock. Put 0.")
     for name, row in customers.items():
@@ -3702,6 +3886,46 @@ def check_hallway(rows_of):
             problem(where, f"has no row {name}. Every customer in DT_Customers walks to your door, so each needs one.")
         elif num(people[name], "Version") != num(row, "Version"):
             problem(f"{where}, row {name}, Version", f"has to be {row['Version']}, the same as this customer's in DT_Customers.")
+
+    # Nobody in two places at once. A routine can start and end VaryMinutes earlier or later.
+    def days(row):
+        return {"Daily": set(WEEKDAYS), "Weekdays": set(WEEKDAYS[:5]), "Weekend": set(WEEKDAYS[5:])}.get(row["Days"], {row["Days"]})
+
+    def minutes(row, slack=0):
+        return round(num(row, "FromHour") * 60) - slack, round(num(row, "ToHour") * 60) + slack
+
+    where = "Data/Hallway/DT_HallRoutines.csv"
+    routines = rows_of("Hallway/DT_HallRoutines.csv") or {}
+    for index, (name, row) in enumerate(routines.items()):
+        vary = num(row, "VaryMinutes")
+        start, end = minutes(row, vary)
+        if start < 0 or end > 24 * 60:
+            problem(f"{where}, row {name}, VaryMinutes", f"{row['VaryMinutes']} minutes earlier or later goes past midnight. Put a smaller number, "
+                                                         "or move the hours.")
+        for other in list(routines)[:index]:
+            others = routines[other]
+            begins, ends = minutes(others, num(others, "VaryMinutes"))
+            if others["Person"] == row["Person"] and days(others) & days(row) and start < ends and begins < end:
+                problem(f"{where}, row {name}, FromHour", f"this overlaps {other}, which would put {row['Person']} in two places. VaryMinutes "
+                                                          "counts too: leave room for both.")
+    where = "Data/Hallway/DT_HallVisits.csv"
+    for name, row in visits.items():
+        if row["Place"] == "Door" and not num(row, "WaitMinutes"):
+            problem(f"{where}, row {name}, WaitMinutes", "is 0, so there's no time to answer the door. Put how many game minutes they wait.")
+        if row["Cause"] != "StoryDay" and num(row, "Day"):
+            problem(f"{where}, row {name}, Day", f"is set, but Cause is {row['Cause']}, and only a StoryDay has a day. Put 0.")
+        if row["Cause"] == "StoryDay" and not num(row, "Day"):
+            problem(f"{where}, row {name}, Day", "is 0, and Cause is StoryDay. Put the day it happens.")
+        start, end = minutes(row)
+        for other, others in routines.items():
+            begins, ends = minutes(others, num(others, "VaryMinutes"))
+            if (others["Person"] in (row["Person"], row["With"]) and others["Place"] in ("Out", "Asleep")
+                    and begins < end + num(row, "WaitMinutes") and start < ends):
+                problem(f"{where}, row {name}, FromHour", f"{others['Person']} can be away then, in the routine {other}. Move the visit.")
+    for name, row in reactions.items():
+        if row["Where"] in ("Out", "Asleep"):
+            problem(f"Data/Hallway/DT_HallReactions.csv, row {name}, Where", f"is {row['Where']}, and nobody notices anything there. "
+                                                                             "Pick another place.")
 
     # What plays when a visit happens: a story tag, a scene, or the start of a bark situation.
     scenes = rows_of("Story/DT_StoryScenes.csv")
@@ -4039,12 +4263,13 @@ def check_custody(rows_of):
             problem(f"{folder}DT_CustodyRules.csv", f"has no row {name}. DT_CaseRules has one, so an arrest under it would have no rules.")
         elif rules[name].get("Release") != row.get("Release"):
             problem(spot("DT_CustodyRules", name, "Release"), f"must be {row.get('Release')}, the same as in DT_CaseRules.")
-    rent = (rows_of("Economy/DT_Bills.csv") or {}).get("Rent")
+    # The week on bail comes after version one, so it can't stop anybody trying another rent there.
+    every = num((rows_of("Economy/DT_Bills.csv") or {}).get("Rent", {}), "IntervalDays") or 0
+    short = [name for name, row in rules.items() if num(row, "BailWeekDays") < every]
+    if short:
+        notes.append(f"Rent in Data/Economy/DT_Bills.csv is due every {every:g} days, longer than the week on bail (BailWeekDays in "
+                     "Data/Custody/DT_CustodyRules.csv), so that week can pass without a rent day. It's fine for version one.")
     for name, row in rules.items():
-        week, every = num(row, "BailWeekDays"), num(rent, "IntervalDays") if rent else None
-        if None not in (week, every) and week < every:
-            problem(spot("DT_CustodyRules", name, "BailWeekDays"),
-                    f"must be at least the {every:g} days between rents: a rent day always falls in the week on bail.")
         odds = [num(row, c) for c in ("GuiltyMinPercent", "GuiltyAtProbableCausePercent", "GuiltyAtBeyondDoubtPercent", "GuiltyMaxPercent")]
         if None not in odds and not odds[0] <= odds[1] < odds[2] <= odds[3]:
             problem(spot("DT_CustodyRules", name), "the odds must go GuiltyMinPercent, GuiltyAtProbableCausePercent, "
@@ -4194,12 +4419,14 @@ def main():
         print("No Data/ folder, nothing to check.")
         return 0
     tables = read_tables()
-    check_cells(tables)
+    before = last_commit(tables)
+    said = check_names(tables, before)
+    check_cells(tables, said=said)
     waiting = bool(problems)
     if not waiting:     # the rules that compare cells need every cell to be readable
         check_rules(tables)
 
-    changes = big_changes(tables)
+    changes = big_changes(tables, before, said)
     if changes:
         print("  ? Big changes since the last commit. If you meant them, carry on:")
         for file, line, column, message in changes[:MOST_CHANGES]:
@@ -4215,7 +4442,7 @@ def main():
     print(f"\nFound {len(problems)} problem{'s' if len(problems) > 1 else ''} in the data tables. In VS Code's terminal, "
           "Ctrl+click a file name to jump to the cell. Fix it, save, and run this again.")
     if waiting:
-        print("The rules that compare one cell with another are checked once every cell can be read.")
+        print("Links to a table with a broken line, and the rules that compare one cell with another, are checked once that's fixed.")
     return 1
 
 
@@ -4250,6 +4477,11 @@ def check_rules(tables):
             if row.get("ReferredBy") == name:
                 problem(f"{where}, row {name}, ReferredBy", "a customer can't refer themselves. Put another customer, or None.")
 
+    for name, row in (rows_of("Economy/DT_Bills.csv") or {}).items():
+        if num(row, "Version") == 1 and num(row, "PricePerUnitUSD"):
+            problem(f"Data/Economy/DT_Bills.csv, row {name}, PricePerUnitUSD",
+                    "bills by the unit only come in version 2, so the game refuses this one. Put 0, and the price in FixedAmountUSD.")
+
     for name in grades or {}:
         if name not in GRADES:
             problem(f"Data/Economy/DT_GradePrices.csv, row {name}", f"the plant sim gives no grade called {name}. {pick(name, GRADES)}")
@@ -4266,6 +4498,30 @@ def check_rules(tables):
     for name in plant_rules or {}:
         if genetics is not None and name not in genetics:
             problem("Data/Growing/DT_GeneticsRules.csv", f"has no row {name}. DT_PlantRules has one, and the two go together.")
+
+    for name, row in (plant_rules or {}).items():
+        spot = f"Data/{PLANT_RULES}, row {name}"
+        room, dry = num(row, "RoomMoisture"), num(row, "DryMoisture")
+        if room >= dry and dry != num(row, "WetMoisture"):      # the two are the same where buds don't have to dry
+            problem(f"{spot}, RoomMoisture", f"{row['RoomMoisture']} has to be below DryMoisture ({row['DryMoisture']}), or opening a jar "
+                                             "could never dry the buds in it.")
+        if not sum(num(row, column) for column in QUALITY_WEIGHTS):
+            problem(f"{spot}, {QUALITY_WEIGHTS[0]}", f"is 0, and so are the other weights, so nothing would count toward quality. Put a number "
+                                                     f"above 0 in one of {in_words(QUALITY_WEIGHTS)}.")
+    for name, row in (genetics or {}).items():
+        spot = f"Data/Growing/DT_GeneticsRules.csv, row {name}"
+        if row["bStrainGenetics"] != "True":
+            if row["bPlayerBreeding"] == "True":
+                problem(f"{spot}, bPlayerBreeding", "is True, and breeding needs bStrainGenetics, which is False. Make both the same.")
+            continue
+        for column, why in (("CloneRootDays", "a cutting takes time to root"), ("CloneSeedlingShare", "a clone starts as a small plant"),
+                            ("RegularFemaleChancePercent", "crosses would only ever give males")):
+            if not num(row, column):
+                problem(f"{spot}, {column}", f"is 0, and {why}. Put a number above 0.")
+        if num(row, "RegularFemaleChancePercent") == 100:
+            problem(f"{spot}, RegularFemaleChancePercent", "is 100, and crosses would only ever give females. Put a number below 100.")
+        if num(row, "PollenFromFlowerProgress") == 1:
+            problem(f"{spot}, PollenFromFlowerProgress", "is 1, and males would never shed pollen. Put a number below 1.")
 
     if equipment:
         where = "Data/Growing/DT_Equipment.csv"
@@ -4343,12 +4599,16 @@ def check_rules(tables):
 
     if levels:
         where = "Data/Heat/DT_HeatLevels.csv"
-        thresholds = [num(row, "MinHeat") for row in levels.values()]
-        if None not in thresholds:
-            if thresholds != sorted(thresholds):
-                problem(where, "rows should go from the lowest MinHeat to the highest.")
-            if thresholds and thresholds[0] != 0:
-                problem(where, "the first level should start at MinHeat 0.")
+        lowest, *_ = levels
+        if num(levels[lowest], "MinHeat"):
+            problem(f"{where}, row {lowest}, MinHeat", "is the first level, so it starts at no heat at all. Put 0.")
+        for (below, under), (name, row) in zip(levels.items(), [*levels.items()][1:]):
+            if num(row, "MinHeat") <= num(under, "MinHeat"):
+                problem(f"{where}, row {name}, MinHeat", f"{row['MinHeat']} has to be above {below}'s ({under['MinHeat']}): the rows go from "
+                                                         "the lowest heat to the highest.")
+            if num(row, "Version") < num(levels[lowest], "Version"):
+                problem(f"{where}, row {name}, Version", f"is {row['Version']}, and heat starts at {lowest}, which only arrives in version "
+                                                         f"{levels[lowest]['Version']}. Put that, or a later one.")
 
     check_character(rules,
                     rows_of("Character/DT_CreatorRules.csv"),
