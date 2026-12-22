@@ -33,7 +33,7 @@ An artist for the store picture, festivals and ads are on the [wishlists page](.
 
 | What | Price | Do you need it? |
 | --- | --- | --- |
-| Claude | [Pro $20, or $200 a year. Max from $100](https://claude.com/pricing?m=1) | Yes, some plan, because Claude writes the code. **This is the biggest line in the budget.** From January 2027 to month 38, Pro comes to about $760 and the $100 Max plan to $3,800. Use the smaller plan in months when you mostly build in the editor or test |
+| Claude | [Pro $20, or $200 a year. Max from $100](https://claude.com/pricing?m=1) | Yes, some plan, because Claude writes the code. **This is the biggest line in the budget.** From January 2027 to launch, Pro comes to about $760 to $960 and the $100 Max plan to $3,800 to $4,800. Use the smaller plan in months when you mostly build in the editor or test |
 | A voice or sound generator, such as ElevenLabs | [From $6](https://elevenlabs.io/pricing) | Only if you choose it for the final sounds. **The free plan isn't for games you sell.** Pay for the month you make them in, then stop |
 | A 3D model generator, such as Meshy | [$20](https://meshy.ai/pricing) | Only if you choose it. On the free plan you have to credit Meshy, and others may reuse the model |
 | GitHub's space for big files | $0 | The free space should last through stage 1 ([when it fills up](../guides/saving-your-work.md)) |
@@ -53,32 +53,32 @@ Tax help, a company and an artist aren't in these, because the price depends on 
 
 ## When the money goes out
 
-The [roadmap's order](../proposals/roadmap-order.md) is still yours to pick, so here are both. Month 0 is January 2027. The costs are the same. The new order only brings the first ones forward.
+This follows the [roadmap](../roadmap.md) as you decided to keep it. Month 0 is January 2027.
 
-"On paper" is what the roadmap says. "At your hours" is what the same plan comes to at about 20 hours a week.
+"On paper" is what the roadmap says. "At your hours" is what the same plan [comes to](../proposals/roadmap-order.md#whats-wrong-with-todays-plan) at about 20 hours a week. **Plan your money by the right-hand column,** and be glad if it goes faster.
 
-| What happens | Money | The new order | Today's order, on paper | Today's order, at your hours |
-| --- | --- | --- | --- | --- |
-| The fun check | $0 until here | Month 9, Oct 2027 | Month 9, Oct 2027 | Month 9, Oct 2027 |
-| Ask Australia's Board how to rate a small demo | $0 | Month 9, Oct 2027 | Month 22, Nov 2028 | Month 33, Oct 2029 |
-| Drive, Windows and the lawyer | Up to about $750 | Month 12, Jan 2028 | Month 25, Feb 2029 | Month 36, Jan 2030 |
-| Join Steam and pay | $100 | Month 13, Feb 2028 | Month 26, Mar 2029 | Month 37, Feb 2030 |
-| **Strangers play the demo** | $0 | **Month 15, Apr 2028** | **Month 28, May 2029** | **Month 39, Apr 2030** |
-| The Australian rating of the Early Access game | About $590 | Month 32, Sep 2029 | Month 32, Sep 2029 | Month 42, Jul 2030 |
-| **Early Access** | The first money comes in | **Month 38, Mar 2030** | **Month 38, Mar 2030** | **Month 48, Jan 2031** |
-| Steam's first payment | | About a month later | About a month later | About a month later |
+| What happens | Money | On paper | At your hours |
+| --- | --- | --- | --- |
+| The fun check | $0 until here | Month 9, Oct 2027 | Month 9, Oct 2027 |
+| Ask Australia's Board how to rate a demo | $0 | Month 22, Nov 2028 | Month 33, Oct 2029 |
+| Drive, Windows and the lawyer | Up to about $750 | Month 25, Feb 2029 | Month 36, Jan 2030 |
+| Join Steam and pay | $100 | Month 26, Mar 2029 | Month 37, Feb 2030 |
+| **Strangers play the demo** | $0 | **Month 28, May 2029** | **Month 39, Apr 2030** |
+| The Australian rating of the Early Access game | About $590 | Month 32, Sep 2029 | Month 42, Jul 2030 |
+| **Early Access** | The first money comes in | **Month 38, Mar 2030** | **Month 48, Jan 2031** |
+| Steam's first payment | | About a month later | About a month later |
 
 Three things to know about it:
 
-- **A late game costs time, not much money.** Only the Claude plan keeps running. If every build week takes a week and a half, the new order launches around month 57. That's 19 more months, or $380 on Pro and $1,900 on Max.
-- **A Windows friend moves the drive forward.** The [Windows guide](../guides/windows-builds.md) says months 3 to 9, for a friend who can't use your PC. If nobody asks, wait for the fun check.
-- **If the Steam page goes up early,** the [other open choice](../marketing/calendar.md#when-does-the-steam-page-go-up), the lawyer and Steam's fee come about 10 weeks before *the page*, not the demo.
+- **A late game costs time, not much money.** Only the Claude plan keeps running. If every build week takes a week and a half, launch lands around month 71. That's 23 more months than the right-hand column, or $460 on Pro and $2,300 on Max.
+- **A Windows friend moves the drive forward.** The [Windows guide](../guides/windows-builds.md) says months 3 to 9, for a friend who can't use your PC. If nobody asks, wait until the demo is near.
+- **An early Steam page moves the other costs forward.** When the page goes up is [still your choice](../marketing/calendar.md#when-does-the-steam-page-go-up). The early plan has the page and a one-room demo between December 2027 and March 2028, so the drive, the lawyer and Steam's fee would come around the end of 2027.
 
-Your own time is the real price: 38 months at 20 hours a week is about 3,300 hours.
+Your own time is the real price: 48 months at 20 hours a week is about 4,200 hours.
 
 ### Australia: pay, wait or learn
 
-A demo needs a rating there too, and the [ratings page](../research/age-ratings-and-stores.md#australia-step-by-step) wants the build that will launch. In the new order the demo comes almost two years before that build, so one rating may not cover both.
+A demo needs a rating there too, and the [ratings page](../research/age-ratings-and-stores.md#australia-step-by-step) wants the build that will launch. The demo comes about ten months before that build, so one rating may not cover both.
 
 1. **Leave Australia out of the demo, and pay once before Early Access.** This is what I'd do, and what the table assumes.
 2. **Pay twice,** about $1,170 in all.
@@ -88,7 +88,7 @@ A demo needs a rating there too, and the [ratings page](../research/age-ratings-
 
 | Option | What you get | What it costs you | My advice |
 | --- | --- | --- | --- |
-| **Your own pocket, a fixed amount a month** | $25 a month from January 2027 makes $325 by month 13 and $950 by month 38 | You keep everything | **Yes.** It covers the smallest path in the new order if you already have the drive or the license |
+| **Your own pocket, a fixed amount a month** | $30 a month from January 2027 makes $750 by month 25 and $1,440 by month 48 | You keep everything | **Yes.** That pays for the smallest path well before you need it, and for the sensible one at your hours |
 | **[Epic's MegaGrants](https://www.unrealengine.com/megagrants)** | Money for Unreal projects, solo developers included. [Usually $5,000 to $75,000](https://hellodarwin.com/business-aid/programs/epic-megagrants), says a grant website | An application. By the same website, you keep your game and don't pay it back | **Worth one try, after the fun check.** Both 2026 rounds are over and I found no official 2027 dates. Don't count on it |
 | **Grants where you live** | Some countries, states and cities fund games | An application, and often reports | Look once, after the fun check. Tell me the rules you find, but keep the place's name out of this repository |
 | **A publisher** | A payment ahead. The [middle one was $300,000](https://gamedevreports.substack.com/p/voyer-law-publishing-agreements-in) among 100 or so contracts one law firm studied | In the middle contract, half of the income, usually after they've earned the payment back | **Not now.** They want something to play. Decide after the demo, and never sign without a lawyer |
@@ -110,7 +110,7 @@ Steam takes out refunds and sales tax, then keeps 30%. One developer worked out 
 | $15 | $8.65 | 45 | 166 | 233 |
 | $20 | $11.55 | 34 | 124 | 175 |
 
-Copies sold on sale, or in countries with lower prices, bring in less, so the real numbers are higher. The Claude plan would add 88 copies at $15 for Pro and about 440 for Max, up to month 38.
+Copies sold on sale, or in countries with lower prices, bring in less, so the real numbers are higher. Up to month 48, the Claude plan would add about 110 copies at $15 for Pro and 555 for Max.
 
 - **Steam pays** [by the 30th of the next month](https://partner.steamgames.com/doc/finance/payments_salesreporting/faq), once at least $100 is waiting.
 - **Epic takes 5%, but only above the first $1 million** the game earns ([license](https://www.unrealengine.com/eula/unrealengine)). You still send Epic a [free form](https://www.unrealengine.com/release) before the game goes out.

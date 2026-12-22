@@ -43,14 +43,14 @@
 - [ ] **Decide what you're willing to spend** up to the demo: the smallest, the sensible or the full [path](budget-and-timeline.md#three-totals).
 - [ ] **Look at [Epic's MegaGrants](https://www.unrealengine.com/megagrants).** Is a round open? It's free to try. Claude can draft the application, and you send it.
 - [ ] **Search once for game grants where you live.**
-- [ ] **Email Australia's Classification Board** from the game's address: *"How should I get a small free demo rated, if the full game comes much later? And can somebody outside Australia become an accredited classifier?"*
 
 **Done when:** you have a number you're willing to spend, and you wrote it down.
 
-## Part 4: Three months before the Steam page
+## Part 4: Six to three months before the Steam page
 
 *First money: up to about $750. The page can go up before the demo, so count from whichever comes first.*
 
+- [ ] **Six months before, email Australia's Classification Board** from the game's address: *"How should I get a small free demo rated, if the full game comes much later? And can somebody outside Australia become an accredited classifier?"*
 - [ ] **Set up the [Windows drive](../guides/windows-builds.md),** if you haven't. Check for a spare drive and a license you already own before buying.
 - [ ] **Search for the name again.** New ones get filed all the time.
 - [ ] **Find a lawyer who knows games.** Ask three for the price of one hour, and whether they've worked on Steam games. Send the [six questions](../legal/README.md#what-to-ask-a-lawyer) ahead.
