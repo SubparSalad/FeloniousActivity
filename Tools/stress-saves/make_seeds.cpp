@@ -157,6 +157,7 @@ int main(int, char** Args)
 		Along(Section::Plant, "Pot1", SimTest::PlayPot::NewPot("ShortNotice"), 1800, &SimTest::PlayPot::Step, &WritePlant);
 		Along(Section::Gear, DemoHomeSaveKey, FHomeGearSave(), 240, &SimTest::PlayGear::Step, &WriteGear);
 		Along(Section::Stash, FloorStashSaveKey, FStashSave(), 240, &SimTest::PlayStash::Step, &WriteStash);
+		Along(Section::Bricks, "", SimTest::PlayJar::FJar(), 600, &SimTest::PlayJar::Step, [](const SimTest::PlayJar::FJar& In) { return WriteBricks(In.Bricks); });
 		Along(Section::Bank, SoloPlayerSaveKey, SimTest::PlayBank::Start(), 600, &SimTest::PlayBank::Step, Bank);
 		Along(Section::Case, SoloPlayerSaveKey, SimTest::PlayCase::Start(), 1200, &SimTest::PlayCase::Step, &WriteCase);
 		Along(Section::Crew, "", CrewSim::NewCrew(SimTest::PlayCrew::Tables(), 77, 420), 600, &SimTest::PlayCrew::Step, Crew);
@@ -167,6 +168,7 @@ int main(int, char** Args)
 		One(Section::Player, SoloPlayerSaveKey, WritePlayer(Sample::Player(), Tables().Skills.Data));
 		One(Section::Gear, DemoHomeSaveKey, WriteGear(Sample::Gear()));
 		One(Section::Stash, FloorStashSaveKey, WriteStash(Sample::Stash()));
+		One(Section::Bricks, "", WriteBricks(Sample::Bricks()));
 		One(Section::Bank, SoloPlayerSaveKey, Bank(Sample::Bank()));
 		One(Section::Case, SoloPlayerSaveKey, WriteCase(Sample::Case()));
 		One(Section::Crew, "", Crew(Sample::Crew()));

@@ -47,6 +47,7 @@ namespace SaveSim
 		inline constexpr std::uint16_t Bills = 32;    // bills and rent due, eviction (EconomySaveSections.h)
 		inline constexpr std::uint16_t Regulars = 33; // what the regulars remember: trust, memories, credit, one per save (version 3; RegularsSave.h)
 		inline constexpr std::uint16_t Bank = 34;     // clean money, front businesses and the paper trail, keyed by the player's save id (BankSaveSections.h)
+		inline constexpr std::uint16_t Bricks = 35;   // which part of the jar's cash is banded (version 3; BrickSaveSections.h)
 		inline constexpr std::uint16_t Heat = 40;     // the heat around a home, keyed by the home's save id (HeatSaveSections.h); 41 to 49 kept for heat
 		inline constexpr std::uint16_t Player = 50;   // one player's own state, their skills for now, keyed by the player's save id (PlayerSaveSections.h)
 		inline constexpr std::uint16_t Case = 60;     // the case file against one player, keyed by the player's save id (CaseSaveSections.h)

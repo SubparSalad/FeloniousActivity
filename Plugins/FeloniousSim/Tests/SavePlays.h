@@ -15,11 +15,13 @@
 
 #include "Case/CaseModel.h"
 #include "Crew/CrewModel.h"
+#include "Economy/CashBricks.h"
 #include "Gear/GearModel.h"
 #include "Growing/StrainGenetics.h"
 #include "Laundering/LaunderingModel.h"
 #include "Road/RoadModel.h"
 #include "Saving/BankSaveSections.h"
+#include "Saving/BrickSaveSections.h"
 #include "Saving/CaseSaveSections.h"
 #include "Saving/CrewSaveSections.h"
 #include "Saving/GearSaveSections.h"
@@ -27,6 +29,7 @@
 #include "Saving/SaveSections.h"
 #include "Storage/StashModel.h"
 
+#include <algorithm>
 #include <cstdint>
 #include <cstdlib>
 #include <string>
@@ -114,7 +117,7 @@ namespace SimTest::PlayStash
 		return ReadStash(WriteStash(In), Out, Problem);
 	}
 
-	// One reach into the stash: a bag in, a bag out, or cash either way. Now and then someone searches it.
+	// One reach into the stash: a bag in, a bag out, or cash either way, loose or in bricks. Now and then someone searches it.
 	inline void Step(FStashSave& Spot, int Number, std::string& Log)
 	{
 		FScriptDice Dice(Number);
@@ -126,8 +129,9 @@ namespace SimTest::PlayStash
 			StashSim::Build(Spot.Stash, Tables(), Work, Number * 60);
 		}
 		StashSim::FCents Jar = 1000000;
+		CashSim::FBricks JarBricks = { { Tables().Bricks.BrickCash, Dice.Unit() } };
 		int Id = 0;
-		switch (Dice.Below(5))
+		switch (Dice.Below(7))
 		{
 		case 0:
 		case 1:
@@ -150,6 +154,13 @@ namespace SimTest::PlayStash
 		case 3:
 			StashSim::PutCash(Spot.Stash, Tables(), Jar, 1 + Dice.Below(20000));
 			break;
+		case 4:
+			Log += "brick in " + std::to_string(static_cast<int>(StashSim::PutBrick(Spot.Stash, Tables(), Jar, JarBricks)));
+			break;
+		case 5:
+			Log += "brick out " + std::to_string(static_cast<int>(StashSim::TakeBrick(Spot.Stash, Tables(), Jar, JarBricks)));
+			Log += " as neat as " + SimTest::Num(JarBricks.back().Finish);
+			break;
 		default:
 			StashSim::TakeCash(Spot.Stash, Tables(), Jar, 1 + Dice.Below(20000));
 			break;
@@ -165,6 +176,55 @@ namespace SimTest::PlayStash
 				Spot.Labels.erase(Bag.Id);
 			}
 		}
+	}
+}
+
+namespace SimTest::PlayJar
+{
+	using namespace SaveSim;
+
+	// The cash is saved with the money (section 30), and what is banded in a section of its own.
+	struct FJar
+	{
+		CashSim::FCents Cash = 0;
+		CashSim::FBricks Bricks;
+	};
+
+	inline const CashSim::FData& Tables()
+	{
+		return PlayStash::Tables().Bricks;
+	}
+
+	inline bool Reload(const FJar& In, FJar& Out)
+	{
+		std::string Problem;
+		Out.Cash = In.Cash;
+		return ReadBricks(WriteBricks(In.Bricks), Out.Bricks, Problem);
+	}
+
+	// A sale, a brick made, or something paid for, and the jar counted after each.
+	inline void Step(FJar& Jar, int Number, std::string& Log)
+	{
+		FScriptDice Dice(Number);
+		switch (Dice.Below(3))
+		{
+		case 0:
+			Jar.Cash += 3500 * (1 + Dice.Below(4));
+			break;
+		case 1:
+		{
+			CraftSim::FCraftResult Work;
+			Work.Finish = Dice.Unit();
+			Work.OutputAmount = 1.f;
+			Log += "banded " + std::to_string(static_cast<int>(CashSim::Band(Jar.Bricks, Tables(), Jar.Cash, Work))) + "; ";
+			break;
+		}
+		default:
+			Jar.Cash -= std::min<CashSim::FCents>(Jar.Cash, 1 + Dice.Below(20000));
+			Log += "opened " + std::to_string(CashSim::OpenToPay(Jar.Bricks, Jar.Cash)) + "; ";
+			break;
+		}
+		Log += std::to_string(CashSim::LooseCash(Jar.Cash, Jar.Bricks)) + " loose, " + SimTest::Num(CashSim::CountMinutes(Jar.Cash, Jar.Bricks, Tables())) + " minutes to count";
 	}
 }
 

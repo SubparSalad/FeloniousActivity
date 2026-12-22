@@ -9,6 +9,7 @@
 #include "FieldList.h"
 #include "SaveLimits.h"
 #include "Saving/BankSaveSections.h"
+#include "Saving/BrickSaveSections.h"
 #include "Saving/CaseSaveSections.h"
 #include "Saving/CrewSaveSections.h"
 #include "Saving/EconomySaveSections.h"
@@ -622,6 +623,8 @@ namespace SaveSim
 			return RegularsVersion;
 		case Section::Bank:
 			return BankVersion;
+		case Section::Bricks:
+			return BricksVersion;
 		case Section::Heat:
 			return HeatVersion;
 		case Section::Player:

@@ -139,6 +139,9 @@ SIM_TEST("stash save: a new bag never takes the number of one still inside, and 
 	Refused("one bag twice", [](StashSim::FStash& Stash) { Stash.Bags[1].Id = Stash.Bags[0].Id; });
 	Refused("a bag with no number", [](StashSim::FStash& Stash) { Stash.Bags[0].Id = 0; });
 	Refused("a bag that weighs no number", [](StashSim::FStash& Stash) { Stash.Bags[0].Bag.TrueGrams = std::numeric_limits<float>::quiet_NaN(); });
+	Refused("a brick of nothing", [](StashSim::FStash& Stash) { Stash.Bricks[0].Cash = 0; });
+	Refused("a brick as neat as no number", [](StashSim::FStash& Stash) { Stash.Bricks[1].Finish = std::numeric_limits<float>::quiet_NaN(); });
+	Refused("more in bricks than the cash in there", [](StashSim::FStash& Stash) { Stash.Cash = 19999; });
 	Refused("cash below nothing", [](StashSim::FStash& Stash) { Stash.Cash = -1; });
 	Refused("more cash than there is", [](StashSim::FStash& Stash) { Stash.Cash = std::numeric_limits<std::int64_t>::max(); });
 }

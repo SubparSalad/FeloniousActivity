@@ -20,6 +20,7 @@
 #include "Crafting/RecipeLearning.h"
 #include "Crew/CrewModel.h"
 #include "Crew/CrewSignals.h"
+#include "Economy/CashBricks.h"
 #include "Economy/EconomyModel.h"
 #include "Economy/RegularsModel.h"
 #include "Gear/GearModel.h"
@@ -40,6 +41,7 @@
 #include "Road/RoadCase.h"
 #include "Road/RoadModel.h"
 #include "Saving/BankSaveSections.h"
+#include "Saving/BrickSaveSections.h"
 #include "Saving/CaseSaveSections.h"
 #include "Saving/CrewSaveSections.h"
 #include "Saving/EconomySaveSections.h"
@@ -97,7 +99,7 @@ SAVE_FIELDS(SaveSim::FGearPieceSave, SaveId, EquipmentRow, Gear)
 SAVE_FIELDS(GearSim::FGear, Condition, LifeScale, bStuckOn, Finish)
 SAVE_FIELDS(SaveSim::FStashSave, Stash, Labels)
 SAVE_FIELDS(SaveSim::FStashLabelSave, ProductKey, PackagingRow)
-SAVE_FIELDS(StashSim::FStash, bBuilt, Finish, BuiltAtMinute, Bags, NextBagId, Cash)
+SAVE_FIELDS(StashSim::FStash, bBuilt, Finish, BuiltAtMinute, Bags, NextBagId, Cash, Bricks)
 SAVE_FIELDS(StashSim::FStoredBag, Id, Bag)
 
 // Selling and the regulars: sections 30 to 33
@@ -122,6 +124,9 @@ SAVE_FIELDS(LaunderingSim::FBooks, RealSales, CashThroughTill, ExtraSupplies, Cu
 SAVE_FIELDS(LaunderingSim::FDeposit, Minute, Amount, bDayReported, bCountedInFlag)
 SAVE_FIELDS(LaunderingSim::FCashPayment, Minute, Amount, Seller, bReported)
 SAVE_FIELDS(LaunderingSim::FDated, Minute, Amount)
+
+// Cash bricks: section 35 for the jar's, and inside a stash's own section
+SAVE_FIELDS(CashSim::FBrick, Cash, Finish)
 
 // Heat: section 40
 SAVE_FIELDS(SaveSim::FHeatSave, RulesRow, Heat)
@@ -213,6 +218,8 @@ NOT_SAVED(EconomySim::FTrustRules, FromTables)
 NOT_SAVED(EconomySim::FTrust, FromTables)
 NOT_SAVED(EconomySim::FEvent, HandedOver)
 NOT_SAVED(EconomySim::FCharm, WorkedOut)
+NOT_SAVED(CashSim::FRules, FromTables)
+NOT_SAVED(CashSim::FData, FromTables)
 NOT_SAVED(LaunderingSim::FLaws, FromTables)
 NOT_SAVED(LaunderingSim::FRules, FromTables)
 NOT_SAVED(LaunderingSim::FFrontType, FromTables)

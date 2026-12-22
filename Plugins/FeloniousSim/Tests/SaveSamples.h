@@ -17,6 +17,7 @@
 
 #include "Case/CaseModel.h"
 #include "Crew/CrewModel.h"
+#include "Economy/CashBricks.h"
 #include "Economy/EconomyModel.h"
 #include "Growing/StrainGenetics.h"
 #include "Laundering/LaunderingModel.h"
@@ -224,6 +225,7 @@ namespace SimTest
 			Spot.Stash.Bags = { { 2, Bag(3.4f) }, { 4, Bag(28.25f) } };
 			Spot.Stash.NextBagId = 7;
 			Spot.Stash.Cash = 41250;
+			Spot.Stash.Bricks = { { 10000, 0.9375f }, { 10000, 0.40625f } };
 			Spot.Labels[2] = { "Product1", "Baggies_100" };
 			return Spot;
 		}
@@ -297,6 +299,12 @@ namespace SimTest
 			Player.Skills.DoneToday[0] = 4;
 			Player.Recipes = { { "Build_FloorStash", "FloorStash_Board", 2 * 24 * 60 + 90 }, { "Bag_Mylar", "Mylar_Plumber", Now - 1440 } };
 			return Player;
+		}
+
+		// Three hundred dollars of the jar with a band around each hundred, the last one done in a hurry.
+		inline CashSim::FBricks Bricks()
+		{
+			return { { 10000, 1.f }, { 10000, 0.8125f }, { 10000, 0.21875f } };
 		}
 
 		// Two fronts, one of them losing money, and a paper trail.

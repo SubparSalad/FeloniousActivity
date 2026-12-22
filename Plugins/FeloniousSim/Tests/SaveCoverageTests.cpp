@@ -93,6 +93,7 @@ namespace
 		Each("bank", Section::Bank, Bank(), [&Money](const LaunderingSim::FMoney& In) { return WriteBank(In, Money); },
 			[&Money](const FSection& Saved, LaunderingSim::FMoney& Out, std::string& Problem) { return ReadBank(Saved, Money, Out, Problem); });
 
+		Each("cash bricks", Section::Bricks, Bricks(), &WriteBricks, &ReadBricks);
 		Each("case file", Section::Case, Case(), &WriteCase, &ReadCase);
 
 		const std::vector<std::string>& Hires = SimTest::SaveTables().Crew.HireNames;

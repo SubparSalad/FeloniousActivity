@@ -595,6 +595,16 @@ namespace Stress
 					[&Setup](const LaunderingSim::FMoney& In) { return SaveSim::WriteBank(In, Setup); }, &SimTest::PlayBank::Step);
 				break;
 			}
+			case SaveSim::Section::Bricks:
+				ExerciseLater<SimTest::PlayJar::FJar>("bricks", Section, Rng, C, bReadersOnly, 60,
+					[](const FSection& In, SimTest::PlayJar::FJar& Out, std::string& Problem)
+					{
+						const bool bLoaded = SaveSim::ReadBricks(In, Out.Bricks, Problem);
+						Out.Cash = CashSim::BandedCash(Out.Bricks) + 4200; // the cash itself is in the money section
+						return bLoaded;
+					},
+					[](const SimTest::PlayJar::FJar& In) { return SaveSim::WriteBricks(In.Bricks); }, &SimTest::PlayJar::Step);
+				break;
 			case SaveSim::Section::Case:
 				ExerciseLater<CaseSim::FCase>("case", Section, Rng, C, bReadersOnly, 60, &SaveSim::ReadCase, &SaveSim::WriteCase, &SimTest::PlayCase::Step);
 				break;
