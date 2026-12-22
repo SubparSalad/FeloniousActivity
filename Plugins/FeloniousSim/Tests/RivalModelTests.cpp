@@ -153,6 +153,23 @@ namespace
 		return Data;
 	}
 
+	// Even the boldest crew only acts every other day. This one makes up its mind on the first
+	// morning, whichever dice it takes, so a test never hangs on the luck of one seed.
+	FRivals WarnedAndReady(const FData& Data)
+	{
+		for (std::uint64_t Seed = 1; Seed < 100; ++Seed)
+		{
+			FRivals Try = Warned(Data, Seed);
+			FEvents Ignored;
+			AdvanceTo(Try, Data, FAround(), At(1, Noon), Ignored);
+			if (Try.Pending.Move != EMove::Count)
+			{
+				return Warned(Data, Seed);
+			}
+		}
+		return Warned(Data);
+	}
+
 	FVisit VisitBy(int Customer, EVisit How, float Trust, int Where = 0)
 	{
 		FVisit Visit;
@@ -784,7 +801,7 @@ SIM_TEST("the crew never makes the same move again before its cooldown, and neve
 SIM_TEST("a story makes you look less reliable for ten days, and one loyal regular with a scale ends it")
 {
 	const FData Data = Always(EMove::SpreadWord);
-	FRivals Rivals = Warned(Data);
+	FRivals Rivals = WarnedAndReady(Data);
 	TakeNewCustomers(Rivals, Data, true);
 	SellShare(Rivals, Data, 0.3);
 	Rivals.DaysSelling = 20;
@@ -900,7 +917,7 @@ SIM_TEST("signing the deal calls off what was coming, holds you under the line a
 	FRivals Early = Fresh(Data);
 	EXPECT_TRUE(SignDeal(Early, Data, 1, 1, Cost, Events) == EResult::NotNow && Cost == 0, "there's no deal before there's a notice");
 
-	FRivals Rivals = Warned(Data);
+	FRivals Rivals = WarnedAndReady(Data);
 	TakeNewCustomers(Rivals, Data, true);
 	Rivals.DaysSelling = 28;
 	AdvanceTo(Rivals, Data, FAround(), At(1, Noon), Events);

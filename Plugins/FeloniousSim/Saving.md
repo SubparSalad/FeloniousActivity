@@ -57,6 +57,7 @@ To keep a copy of a run, or go back to one, follow [Backups and recovery](../../
 | Case file | 60 | the player's save id | The whole case against one player: every piece of evidence with its links, how police got it and its chain of custody; the warrant and the last ruling; what police know is theirs; and the case's random stream | The case code, stage 2 |
 | Crew | 61 | none | Everyone on the crew by `DT_CrewHires` row name: shifts, wages, what they're owed, loyalty, what they know and who they've met, and each one's own random stream; and how many can work at each place unnoticed | The crew code, update 2 |
 | Road | 62 | none | The cars and bikes by `DT_Vehicles` row name, with the distance each part will break at; who is waiting at their door; each player's run and traffic stop; and the road's random stream | The road code, stage 3 |
+| Rivals | 63 | none | The first rival crew: 14 days of sales on each block by `DT_Blocks` row name, with who its customers buy from; what each named regular has seen of you lately and who left, by `DT_Customers` row name; your reliability, grudge and respect; the step they're on, the deal, the crew's cash; a move they've shown a sign for and when it lands; and the crew's random stream | The rival code, stage 3 |
 
 The code for each section is in `Source/FeloniousSim/Public/Saving/SaveSections.h`, except these, which have files of their own: heat (`HeatSaveSections.h`), the product, supplies, bags and scale (`ProductSaveSections.h`), the gear and the stash (`GearSaveSections.h`), the pre-rolls (`PreRollSaveSections.h`), the money side (`EconomySaveSections.h`), the regulars (`RegularsSave.h`), the grow room and what is wrong with a plant (`GrowRoomSaveSections.h`), the bank (`BankSaveSections.h`), the cash bricks (`BrickSaveSections.h`), the player's skills (`PlayerSaveSections.h`), the case file (`CaseSaveSections.h`), the crew (`CrewSaveSections.h`) and the road (`RoadSaveSections.h`). Reserved sections are kept untouched by this code until their own read and write code is added.
 
@@ -209,14 +210,15 @@ Written ahead, like the systems themselves; nothing in Unreal calls them yet. Ea
 - **A deposit** takes cash out of the jar: **Bank** with **Money**. What the bank or a seller reports goes straight into the **Case file**, in the same action.
 - **Paying the crew** is **Crew** with **Money** or **Bank**, and what they're seen doing goes into **Heat** and the **Case file**.
 - **Handing over an order at a door** is **Road** with **Orders**, **Money** and **Bags**.
+- **A sale, a visit or a morning beside a rival crew** changes **Rivals**, and a regular who leaves or comes back changes **Regulars** with it. A word with the landlord changes **Heat** too. After loading, call `RivalSim::AfterLoading` once, so nothing the crew had planned lands in the first ten minutes.
 
 **When the data tables change after a save was made:**
 
 - Prices, chances, laws and wear all come from today's tables, so a balance change reaches old saves. When a front's books close (`BooksDay`, `BooksHour`) is the one exception: a run keeps the day and hour it started with.
 - **A strain's new numbers** reach every plant without genes of its own, and every new seed. A plant that is already growing from its own seed keeps its genes, as a real one would. After loading a pot, call `PlantSim::RestoreLine` with its strain, which puts back what isn't in its genes.
-- **A row that is taken out of a table:** a crew member, a car or an order from a customer is left out, and everyone else keeps their number. A front keeps its place in the list, closed for good, because the case file knows fronts by their place.
+- **A row that is taken out of a table:** a crew member, a car, a block the rival crew sells on or an order from a customer is left out, and everyone else keeps their number. A front keeps its place in the list, closed for good, because the case file knows fronts by their place.
 
-**In co-op,** the crew, the road, the gear and the stash belong to the host's run, and everyone shares them. The bank and the case file are one per player, by save id. The road and the crew know players by their place at the table (0 to 3), so give each player the same place back when the run loads.
+**In co-op,** the crew, the road, the rivals, the gear and the stash belong to the host's run, and everyone shares them. The bank and the case file are one per player, by save id. The road and the crew know players by their place at the table (0 to 3), so give each player the same place back when the run loads.
 
 **Not in the save, because nothing holds it yet:** seeds from the player's own plants (the bag of seeds in **Supplies** counts shop seeds by row), trim and other waste left lying in the room (demo version 2: a craft says how much it left, by `DT_CraftItems` row, and nothing keeps it yet), and the dice of a police search of the stash, which belong to that visit. Whoever builds one of these gives it a place in the save in the same change, and `Tools/check-saves.py` stops them if they forget.
 

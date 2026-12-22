@@ -766,7 +766,7 @@ namespace RivalSim
 	{
 		// A stream of the rivals' own from the run's one seed, as heat, the case file and the
 		// road have, or the crew would follow the selling model's dice roll for roll.
-		constexpr std::uint64_t RivalStream = 0x8EBC6AF09C88C6E3ull;
+		constexpr std::uint64_t RivalStream = 0x16ACBE2191BCC0FBull;
 		FRivals Rivals;
 		if (Data.Rules.bEnabled)
 		{
