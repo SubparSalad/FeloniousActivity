@@ -315,6 +315,11 @@ namespace HeatSim
 				AddMark(Heat, Data, EHeatEvent::NoiseHour, EventRowOf(Data, EHeatEvent::NoiseHour).HeatAdded);
 			}
 		}
+		else if (Conditions.bFoilInWindow)
+		{
+			// Foil shines by day. After dark it's one more dark window, and only light at its edges shows.
+			AddMark(Heat, Data, EHeatEvent::FoilWindowHour, EventRowOf(Data, EHeatEvent::FoilWindowHour).HeatAdded);
+		}
 
 		const std::int64_t From = Heat.Minute;
 		Heat.Minute += MinutesPerHour;

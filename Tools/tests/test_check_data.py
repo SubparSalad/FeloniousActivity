@@ -560,6 +560,27 @@ class GearThatWears(Workshop):
         self.assert_says("Row Repair_Timer, column Xp", "Gear.Repaired", count=1)
 
 
+class ThingsYouBuild(Workshop):
+    """Something the player builds needs a recipe that makes it, and no shop sells it."""
+
+    GEAR = "Growing/DT_Equipment.csv"
+
+    def test_a_built_thing_nobody_can_build(self):
+        self.replace("Crafting/DT_Recipes.csv", ",Window_Foil,1,", ",Meal,1,")
+        self.assert_says("Row Window_Foil, column Kind", "no Build recipe", count=1)
+
+    def test_a_built_thing_that_arrives_before_its_recipe(self):
+        self.set_cell(self.GEAR, "Window_Foil", "Version", "4")
+        self.assert_says("Row Window_Foil, column Version", "Build_WindowFoil", "version 5", count=1)
+
+    def test_a_built_thing_with_a_price(self):
+        self.set_cell(self.GEAR, "Exhaust_FanBox", "SoldBy", "Online")
+        self.assert_says("Row Exhaust_FanBox, column SoldBy", "Put None", count=1)
+        self.set_cell(self.GEAR, "Exhaust_FanBox", "SoldBy", "None")
+        self.set_cell(self.GEAR, "Exhaust_FanBox", "PriceUSD", "20")
+        self.assert_says("Row Exhaust_FanBox, column PriceUSD", "Put 0", count=1)
+
+
 class BigChanges(Workshop):
     """An extra zero is still a good number, so the check asks about it instead of failing."""
 

@@ -89,6 +89,7 @@ HEAT_EVENTS = [
     "SaleAtDoor", "VisitorAtNight", "ExtraVisitor", "NewFaceAtDoor", "SmellLeak", "LightLeakHour",
     "NoiseHour", "PowerBillSpike", "GrowWasteInTrash", "DeliverySeesGrow", "LandlordSmellsGrow",
     "RepairmanSeesGrow", "CustomerInTrouble", "UndercoverSale", "LoudWork", "SmokeAlarm",
+    "FoilWindowHour",
 ]
 WITNESSES = ["Neighbor", "Landlord", "Police", "Utility", "DeliveryDriver", "Repairman"]
 RESPONSES = ["None", "NeighborComment", "InspectionNotice", "PatrolSlowsDown", "PoliceKnock", "WarningEnding"]
@@ -3402,6 +3403,31 @@ def check_gear(equipment, wear, items, recipes):
                                                  "A home repair has to be cheaper than new.")
 
 
+def check_built(equipment, recipes):
+    """Things the player builds: a recipe makes each one, by the time it arrives, and no shop sells it."""
+    if not equipment or recipes is None:
+        return
+    made_by = {}
+    for name, row in recipes.items():
+        if row["Family"] == "Build":
+            made_by.setdefault(row["Output"], []).append(name)
+    for name, row in equipment.items():
+        if row["Kind"] != "Built":
+            continue
+        spot = f"Data/Growing/DT_Equipment.csv, row {name}"
+        makers = made_by.get(name)
+        if not makers:
+            problem(f"{spot}, Kind", f"is Built, but no Build recipe in DT_Recipes has {name} as its Output, so nobody could make it.")
+        else:
+            first = min(makers, key=lambda recipe: num(recipes[recipe], "Version"))
+            if num(recipes[first], "Version") > num(row, "Version"):
+                problem(f"{spot}, Version", f"is {row['Version']}, but the recipe that makes it, {first}, only arrives in version {recipes[first]['Version']}.")
+        if row["SoldBy"] != "None":
+            problem(f"{spot}, SoldBy", "is set, but Built things are made and not bought. Put None.")
+        if num(row, "PriceUSD"):
+            problem(f"{spot}, PriceUSD", "is set, but Built things cost their parts. Put 0.")
+
+
 def check_progression(rows_of):
     """Links and design rules for the progression tables in Data/Progression."""
     skills = rows_of("Progression/DT_Skills.csv")
@@ -5006,6 +5032,7 @@ def check_rules(tables):
     check_crafting(equipment, craft_items, recipes, recipe_steps)
     check_stash(rows_of)
     check_gear(equipment, rows_of("Growing/DT_GearWear.csv"), craft_items, recipes)
+    check_built(equipment, recipes)
     soundscape = rows_of(SOUNDSCAPE)
     if soundscape:
         check_soundscape(soundscape)
