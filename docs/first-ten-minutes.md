@@ -11,7 +11,7 @@ Nothing here is a feature of its own. Each piece goes in with the build-order fe
 - **The room is the tutorial.** At 0:00 the player wakes facing a closet with light spilling out of it. Everything they'll use in the next hour is already in view, and anything they can't use yet says why when they look at it.
 - **One new action at a time.** Open, pick up, use what you hold, pour, adjust the lamp, sleep. Each comes up once, somewhere safe, before it matters. The sprout pops up about two minutes after planting, which is the first payoff.
 - **Safe defaults.** The lamp is already on, at a height that grows a sellable plant even if nobody touches it. The phone's price starts fair. Skipping a step gives a worse result, never a dead end.
-- **One decision for the director:** lower the soil's starting water from 0.8 to 0.4, so a first watering helps instead of drowning the seed. A first-timer who pours at planting and then waters whenever the leaves droop grows 0.2 g today and 12.0 g with the change. The measurements are [below](#measured-what-first-timer-habits-do-to-the-first-harvest).
+- **The soil starts half wet:** the director lowered its starting water from 0.8 to 0.4 on 21 December 2026, so a first watering helps instead of drowning the seed. A first-timer who pours at planting and then waters whenever the leaves droop grew 0.2 g before and grows 12.0 g now. The measurements are [below](#measured-what-first-timer-habits-do-to-the-first-harvest).
 - **The game speaks plainly once a day.** The end-of-day summary gets a second line about the plant ("The soil's gone pale and the leaves are hanging. Somebody's thirsty."). That's the safety net for a run that's going wrong. These lines are in `Data/Story/DT_Barks.csv`.
 - **Check it early.** Hand the game to one person who's never seen it at Checkpoint A and again at Checkpoint B, rather than waiting for week 24.
 
@@ -127,7 +127,7 @@ These numbers come from the real plant model (`Plugins/FeloniousSim`, the `Versi
 
 **Watering habits, with the lamp kept 40 cm above the plant:**
 
-| Habit | `StartWater` 0.8 (today) | 0.4 (proposed) |
+| Habit | `StartWater` 0.8 (before) | 0.4 (now) |
 | --- | --- | --- |
 | Waters only when the soil is dry | 17.2 g | 17.1 g |
 | Waters when the soil looks pale | 16.8 g | 16.8 g |
@@ -137,7 +137,7 @@ These numbers come from the real plant model (`Plugins/FeloniousSim`, the `Versi
 | A full pour morning and evening | 1.9 g | 2.5 g |
 | Never waters | 4.6 g, alive | dies around the morning of day 4 |
 
-**A typical first-timer** pours right after planting, then waters whenever the leaves droop, and never touches the lamp at its starting height of 80 cm. That player grows **0.2 g today and 12.0 g with `StartWater` 0.4.** Today's soil starts nearly soaked, so the first pour floods it. The soaked roots make the leaves droop, the droop looks like thirst, and the player pours again.
+**A typical first-timer** pours right after planting, then waters whenever the leaves droop, and never touches the lamp at its starting height of 80 cm. That player grew **0.2 g at the old `StartWater` of 0.8, and grows 12.0 g at 0.4**, the value since 21 December 2026. The old soil started nearly soaked, so the first pour flooded it. The soaked roots made the leaves droop, the droop looked like thirst, and the player poured again.
 
 **The lamp, never moved from where it starts,** with the soil watered when dry:
 
@@ -149,7 +149,7 @@ Two other lamp runs matter. Lowering the lamp close on day 1 and never raising i
 
 What follows from this:
 
-1. **Decision for the director: `StartWater` 0.4 in the `VersionOne` row of `DT_PlantRules`.** Fresh soil from the bag starts damp, not soaked, so the first watering is the right thing to do and its feedback (dark soil, then the drip) teaches "enough". Careful players lose nothing. The natural first-timer goes from a lost run to a harvest that can pay rent. In the week playthrough's model (the pacing work ran it), 0.4 on its own takes the careless player from 0 to 66 of 100 first rents paid and leaves the careful player unchanged. With the 8 g jar as well, the careless player ends the first week with $69, so the two together make the first rent easier than "tight but payable". A never-waterer's plant dies around the morning of day 4, which the existing line `Narrator_Summary_PlantDied_01` was written for ("You had one job, and it was mostly watering."). Today it survives at 4.6 g, too little to pay rent. This page doesn't change the table: the change waits for the director, and the week-one playthrough should be run again after it.
+1. **`StartWater` 0.4 in the `VersionOne` row of `DT_PlantRules`, which the director chose on 21 December 2026.** Fresh soil from the bag starts damp, not soaked, so the first watering is the right thing to do and its feedback (dark soil, then the drip) teaches "enough". Careful players lose nothing. The natural first-timer goes from a lost run to a harvest that can pay rent. In the week playthrough's model (the pacing work ran it), 0.4 on its own takes the careless player from 0 to 66 of 100 first rents paid and leaves the careful player unchanged. With the 8 g jar as well, the careless player ends the first week with $69, so the two together make the first rent easier than "tight but payable". A never-waterer's plant now dies around the morning of day 4, which the existing line `Narrator_Summary_PlantDied_01` was written for ("You had one job, and it was mostly watering."). At 0.8 it survived at 4.6 g, too little to pay rent. With the change in, the week playthrough's tests all pass, and the [balance sweep](balance/week-one.md) was run again: with the jar, the careless player pays the first rent in 100 of 100 weeks with $69 left, and the careful player has $171 left.
 2. **The lamp starts on, 80 cm above the soil.** That's the best height for a player who never touches it, and it leaves room for a careful player to gain 4 to 5 g. When the lamp is built (feature 7), this number goes in a data table, not in the Blueprint.
 3. **The light pool follows the lamp's real numbers.** The cone is sized so its bright circle just covers the plant at the lamp's `BestDistanceCm` (40 cm for the starter lamp) and turns harsh white below `BurnDistanceCm` (25 cm). That way what the player sees is what the plant model uses.
 4. **Watering by the clock is the mistake the room has to catch.** A pour every morning costs most of the harvest whatever the starting water. The soggy look has to read differently from the thirsty one: soaked is dark, shiny soil, a heavy pot and a damp ring under it; thirsty is pale, cracked soil and a light pot. The leaves droop either way, so the soil is what tells them apart. Pouring into a pot that's already wet drips straight away. If that isn't enough, the summary's plant line says it in words.
@@ -159,7 +159,7 @@ What follows from this:
 | What they do | What the world does | What the summary says | Where it ends |
 | --- | --- | --- | --- |
 | Never opens the closet | The light and hum never stop. After 60 awake seconds the door creaks a few centimetres wider. Each morning they wake facing it | "Day one. You own a lamp, a pot and a packet of seeds that are still seeds." | Evicted on rent day, about an hour in, or a few minutes in if they sleep straight through the days |
-| Plants, then never waters | The soil goes pale and cracks, and the leaves hang | "The soil's gone pale and the leaves are hanging. Somebody's thirsty." | With `StartWater` 0.4 the plant dies around the morning of day 4: "You had one job, and it was mostly watering." |
+| Plants, then never waters | The soil goes pale and cracks, and the leaves hang | "The soil's gone pale and the leaves are hanging. Somebody's thirsty." | The plant dies around the morning of day 4: "You had one job, and it was mostly watering." |
 | Waters every morning, by the clock | Dark, shiny soil, a damp ring under the pot, and drooping leaves | "The pot stayed soaked all day and the leaves are hanging. That's drowning, not thirst." | About 5 to 7 g: a short first rent unless they change habits |
 | Never touches the lamp | Nothing goes wrong: the default height grows about 12 g | | A small harvest that can sometimes pay rent |
 | Lowers the lamp onto the plant | A harsh white pool, then crispy tips within a game day | "The top leaves are going crispy. The lamp's too close." | Dies if never raised |
@@ -229,7 +229,7 @@ Small additions to features that are already in [the build order](one-room-demo.
 | 3. Time passes | Waking facing the closet every morning; `PassOutHour` | Staying up past 2 a.m. ends the day with the passed-out line |
 | 4. One plant | Soil and seed as two uses; the sprout's crack and leaves; the leftover seeds on the shelf | The sprout appears about two real minutes after planting, with a sound |
 | 5. Plant health | Soil color follows the pot's water. Soaked and thirsty look different in the soil, while the leaves droop for both | Standing at the closet door, a tester can tell a soaked pot from a dry one without picking it up |
-| 6. Watering by hand | The drip and puddle at full; the `StartWater` decision | Pouring into a full pot drips straight away |
+| 6. Watering by hand | The drip and puddle at full; the pot starts half wet (`StartWater` 0.4), so the first pour is the right one | Pouring into a full pot drips straight away |
 | 7. The lamp | Starts on at 80 cm above the soil, on a chain that travels 25 to 140 cm; the light pool sized from `BestDistanceCm` and `BurnDistanceCm` | The pool covers the plant at the best distance and turns harsh below the burn distance |
 | 8. Harvest and trim | "Harvest (early)" while flowering; the "ready" plant line | |
 | 9. The scale and the bags | The target for the picked bag size shown beside the reading; the beep at exact | Player 2 can read the weight off the scale model (already in the screens spec) |
@@ -309,6 +309,5 @@ Three small choices were made on 21 December 2026 so the pages agree. Each is ch
 
 | Question | Who decides |
 | --- | --- |
-| `StartWater` 0.4 for version one | The director (asked separately) |
 | The server-side phone log ([issue 23](https://github.com/SubparSalad/FeloniousActivity/issues/23)) | The multiplayer plan |
 | The lamp starts on in version one. When the electric bill (version 2), Plumber's lamp text (version 3) and strains that need dark hours (version 4, see [hours in the day](mechanics/08-hours-in-the-day.md)) give the switch a reason, should it start off again? Plumber's `Tut_Water` starts on `Grow.Lamp.On`, which never fires if the lamp is already on | Whoever builds version 3's tutorial texts |
