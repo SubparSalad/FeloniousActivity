@@ -30,6 +30,7 @@ Tools/check-repo.sh runs it too, so GitHub checks every push.
 Only the Python standard library is used.
 """
 
+import argparse
 import difflib
 import importlib
 import re
@@ -206,6 +207,7 @@ def check_guides(by_table, tables):
 
 
 def main():
+    argparse.ArgumentParser(description="Check that every data table fits its C++ row struct.").parse_args()
     structs, enums = read_code()
     tables = {path.stem: path for path in sorted(DATA.rglob("*.csv"))}
     if len(structs) < 10:

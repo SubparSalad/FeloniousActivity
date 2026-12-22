@@ -31,6 +31,7 @@ crew, road, hallway and regulars models from this file and compare them with the
 Only the Python standard library is used.
 """
 
+import argparse
 import csv
 import difflib
 import math
@@ -5422,6 +5423,7 @@ def check_custody(rows_of):
 
 
 def main():
+    argparse.ArgumentParser(description="Check the game's data tables before Unreal imports them.").parse_args()
     if not DATA.is_dir():
         print(f"  ✗ The Data folder is missing, with every table in it. {BRING_BACK}")
         return 1

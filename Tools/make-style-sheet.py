@@ -25,7 +25,6 @@ the colors with Unreal yet.
 
 from __future__ import annotations
 
-import csv
 import hashlib
 import importlib.util
 import math
@@ -33,6 +32,8 @@ import re
 import sys
 from pathlib import Path
 from xml.sax.saxutils import escape
+
+from tablekit import number_problem, read_table
 
 ROOT = Path(__file__).resolve().parent.parent
 PALETTE = ROOT / "docs" / "visual-style.csv"
@@ -84,12 +85,21 @@ SELLABLE = "sil open font license"      # what a font's license has to say; add 
 # ---------------------------------------------------------------------------
 
 def read_palette(path: Path = PALETTE) -> dict[str, dict]:
-    with path.open(newline="", encoding="utf-8") as f:
-        palette = {row["Name"]: row for row in csv.DictReader(f)}
+    palette = {row["Name"]: row for row in read_table(path, "Name", rules=color_problems)}
     needed = {*DARK, *READ, "Ink", "Paper", *(name for names in (*SAME_SCREEN_COLORS.values(), *SAME_ROOM_COLORS.values()) for name in names)}
     if gone := sorted(needed - set(palette)):
         sys.exit(f"docs/visual-style.csv has no row for {', '.join(gone)}. Other files use {'it' if len(gone) == 1 else 'them'}, so put the row back or rename it there too.")
     return palette
+
+
+def color_problems(row):
+    """A color on a screen has a Hex, a paint in the room has R, G and B, and one on both has them all."""
+    if (row["Hex"] or row["Group"] not in ("Room", "Plant")) and not re.fullmatch("#[0-9a-fA-F]{6}", row["Hex"]):
+        yield "Hex", f'"{row["Hex"]}" isn\'t a color. It\'s a # and six digits or letters from a to f.' if row["Hex"] else "is empty."
+    if any(row[c] for c in "RGB") or row["Group"] in ("Room", "Plant") or any(row["Name"] in names for names in SAME_ROOM_COLORS.values()):
+        for column in "RGB":
+            if trouble := number_problem(row[column]):
+                yield column, trouble
 
 
 def hexed(rgb) -> str:
