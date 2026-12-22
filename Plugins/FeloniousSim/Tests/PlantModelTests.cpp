@@ -857,6 +857,57 @@ SIM_TEST("jarring buds too wet grows mold unless the jar is burped")
 	EXPECT_GT(GradeBatch(Burped, Rules).Safety, GradeBatch(Damp, Rules).Safety, "burping keeps the jar safer");
 }
 
+SIM_TEST("opening a wet jar over and over never dries the buds faster than hanging them up")
+{
+	const FRules& Rules = RulesRow("Demo");
+	const FStrain& Strain = StrainRow("RentParty");
+	const FRun Run = Grow(Strain, Rules, FGrower{}, CropHours(Strain, Rules), IsRipe);
+	const FBatch Cut = HarvestOrFail(Run.Plant, Strain, Rules);
+	const auto OpenManyTimes = [&Rules](FBatch& Batch)
+	{
+		for (int Time = 0; Time < 100; ++Time)
+		{
+			Burp(Batch, Rules);
+		}
+	};
+
+	FBatch Jarred = Cut;
+	MoveToJar(Jarred);
+	OpenManyTimes(Jarred);
+	EXPECT_NEAR(WeightGrams(Jarred), WeightGrams(Cut), 0.01, "no time has passed, so the water is still in them");
+	EXPECT_TRUE(!GradeBatch(Jarred, Rules).bReadyToSell, "straight from the plant, through the jar, and still not ready");
+
+	// Opened a hundred times every hour, the jar keeps up with the line and never beats it.
+	FBatch Hanging = Cut;
+	int Hours = 0;
+	while (!GradeBatch(Hanging, Rules).bReadyToSell && Hours < 10 * HoursPerDay)
+	{
+		EXPECT_TRUE(!GradeBatch(Jarred, Rules).bReadyToSell, "not ready before the buds on the line");
+		AdvanceBatchGameHour(Hanging, Rules, 1.f);
+		AdvanceBatchGameHour(Jarred, Rules, 1.f);
+		OpenManyTimes(Jarred);
+		EXPECT_GE(Jarred.Moisture, Hanging.Moisture - 0.0001f, "as damp as the buds on the line, or damper");
+		++Hours;
+	}
+	EXPECT_GT(Hours, HoursPerDay / 4, "drying takes most of a day here");
+	EXPECT_LT(GradeBatch(Jarred, Rules).Safety, GradeBatch(Hanging, Rules).Safety, "and the wet jar molded all that time");
+
+	// Closed a little too soon, a jar is still worth opening: that is what opening it is for.
+	FBatch Damp = Cut;
+	while (Damp.DryProgress < 0.9f)
+	{
+		AdvanceBatchGameHour(Damp, Rules, 1.f);
+	}
+	MoveToJar(Damp);
+	EXPECT_GT(JarWaterActivity(Damp, Rules), Rules.JarMoldActivity, "damp enough to mold");
+	for (int Hour = 0; Hour < 4; ++Hour)
+	{
+		AdvanceBatchGameHour(Damp, Rules, 1.f);
+	}
+	OpenManyTimes(Damp);
+	EXPECT_LT(JarWaterActivity(Damp, Rules), Rules.JarMoldActivity, "a few hours later, letting the damp air out stops the mold");
+}
+
 SIM_TEST("curing adds smoothness, most of it in the first two weeks")
 {
 	const FRules& Rules = RulesRow("Demo");
