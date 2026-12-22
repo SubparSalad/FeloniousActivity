@@ -153,7 +153,7 @@ A line the replay doesn't know is kept and ignored, so you can log anything else
 
 ## Privacy
 
-- The file stays on the PC the game ran on. Nothing is sent anywhere.
+- The file stays on the PC the game ran on. The game sends it nowhere. If you ask Claude to read it, what Claude reads goes to Anthropic, the company that makes Claude, and the [tester notice](../legal/privacy-notice.md#part-1-for-testers) says so.
 - It holds a label, never a name. The product name the player types is left out, because people type their own names, and so is the date (it's only in the file's name).
 - Tell every tester about it before they play. The [script](running-a-session.md#what-to-say-first) has the words. If they'd rather not, leave the log off.
 - Logs don't go in the repository, which is public. They live in `~/Dev/Playtests/`. Delete a tester's if they ask.
