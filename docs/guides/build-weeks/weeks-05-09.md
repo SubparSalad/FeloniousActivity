@@ -102,8 +102,9 @@ The starter kit has seeds, as many as `StarterSeedCount` in `DT_GameRules` (3 in
 ### Part 7: The automated test, and two players
 
 1. `bash Tools/test-sim.sh` grows every strain for 100 in-game days and more, in seconds. It should pass.
-2. Ask Claude for an automation test that does the same through the Plant Growth component inside Unreal, and run it in **Tools → Test Automation**.
-3. **Two players:** both windows should show the same stage and size, and the readout should agree. Press **5** in the client window: nothing happens, because **Add Water** only works on the server. That's correct. Plant the seed from the client window: it works, because it goes through the server-checked use.
+2. `bash Tools/test-unreal.sh` does the same through the Plant Growth component inside Unreal, with the test you switched on in week 1.
+3. Those two don't look at *your* Blueprint. Ask Claude for [the test that checks how your Blueprints are set up](../tests-in-unreal.md#the-test-that-checks-your-blueprints), then [build one yourself](../tests-in-unreal.md#part-5-build-one-yourself): it checks that the pot shows the right plant after a day.
+4. **Two players:** both windows should show the same stage and size, and the readout should agree. Press **5** in the client window: nothing happens, because **Add Water** only works on the server. That's correct. Plant the seed from the client window: it works, because it goes through the server-checked use.
 
 **If it doesn't work:**
 
@@ -119,7 +120,8 @@ The starter kit has seeds, as many as `StarterSeedCount` in `DT_GameRules` (3 in
 
 **Done when:**
 
-- [ ] `bash Tools/test-sim.sh` passes, and the Unreal automation test grows a plant for 100 in-game days in a few seconds
+- [ ] `bash Tools/test-sim.sh` passes, and `bash Tools/test-unreal.sh` grows every strain for 100 in-game days inside Unreal
+- [ ] Your own pot test is green, and goes red when you break it
 - [ ] In game, a well-kept plant reaches ready, and every stage looks different
 - [ ] Planted from the seed packet, which then has one seed fewer
 - [ ] In the two-player test, both windows show the same plant at the same stage

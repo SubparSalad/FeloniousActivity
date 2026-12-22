@@ -110,14 +110,11 @@ The full list is in [When it doesn't work](when-it-doesnt-work.md#data-tables).
 
 ### Part 5: The first automated test in the editor
 
-The plant, selling and save code already has its own tests (`bash Tools/test-sim.sh`). This part adds the editor's own test window, so tests that need Unreal (a data table loads, a ring of the clock fires) can run with one click.
+The plant, selling and save code already has its own tests (`bash Tools/test-sim.sh`). This part switches on the first tests that need Unreal. They're already written: one checks that every table you just imported matches its CSV, two grow and harvest a plant through the real component, and two save it and load it back. [Tests inside Unreal](../tests-in-unreal.md) has every click.
 
-1. Ask Claude:
-
-   > Part 5: add the project's first Unreal automation test: it loads DT_GameRules, finds the VersionOne row and checks that the day length is above zero. Name it so it shows under FeloniousActivity in the Test Automation window. Tell me which plugins the window needs.
-
-2. **Edit → Plugins**, search `Functional Testing Editor`, tick it, and restart the editor when asked.
-3. **Tools → Test Automation.** In the **Automation** tab, type `FeloniousActivity` in the search box, tick the test, and click **Start Tests**. A green result means it passed.
+1. Do its [Part 1](../tests-in-unreal.md#part-1-switch-the-tests-on): Claude switches the tests on and builds, then you turn on the plugin for the test window.
+2. Do its [Part 2](../tests-in-unreal.md#part-2-run-them-with-clicks): run them in **Tools → Test Automation**. Green means passed.
+3. Do its [Part 4](../tests-in-unreal.md#part-4-see-one-go-red): change one number on purpose and watch a test notice.
 4. In a terminal, run `bash Tools/test-sim.sh` too. It should end with every test passed.
 
 **Done when:**
@@ -126,9 +123,9 @@ The plant, selling and save code already has its own tests (`bash Tools/test-sim
 - [ ] `net.IsPushModelEnabled` prints 1, and the Output Log has no *No owning connection* warnings (search for `owning`)
 - [ ] The Output Log shows the `Debug.Hello` event once, from the server
 - [ ] Every version one table is imported into `Content/FeloniousActivity/Data`, and each opens with its rows
-- [ ] **Tools → Test Automation** shows the first test passing
+- [ ] **Tools → Test Automation** shows the five **FeloniousActivity** tests passing
 
-**Commits:** `tools: switch on the simulation plugin`, `tools: add the game state and the shared event list`, `tools: import the version one data tables`, `tools: add the first automated test in the editor`. Then ask Claude to open the pull request for `mcp/groundwork`, read it on GitHub, and merge it.
+**Commits:** `tools: switch on the simulation plugin`, `tools: add the game state and the shared event list`, `tools: import the version one data tables`, `tools: switch on the tests inside Unreal`. Then ask Claude to open the pull request for `mcp/groundwork`, read it on GitHub, and merge it.
 
 ---
 

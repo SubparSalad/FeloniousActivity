@@ -28,6 +28,7 @@ Building for the first time, or the build stops with words you don't know? [Your
 | A Blueprint shows a node with *ERROR* or a missing pin | The C++ it calls changed name. Right-click the node → **Refresh Node**. If it's still broken, tell Claude which function and Blueprint |
 | Felonious Sim isn't in **Edit → Plugins** | The `.uproject` change didn't save, or the plugin isn't at `Plugins/FeloniousSim`. Ask Claude to check both |
 | `bash Tools/test-sim.sh` fails | That's the simulation's own tests, without Unreal. Don't change a test to make it pass: tell Claude which test failed and what you changed |
+| `bash Tools/test-unreal.sh` fails, or a test is red in **Test Automation** | Read the sentence under it: it often says what to click. [When a test is red](../tests-in-unreal.md#when-a-test-is-red) has the rest |
 
 ## Data tables
 
@@ -64,6 +65,7 @@ Two more checks: **Get Player Controller** with index 0 in gameplay code is alwa
 | **Cast Failed** every time | The thing isn't the kind you're casting to. Print its name (**Get Display Name**) to see what it really is |
 | It worked, then stopped after a rename | Unreal left redirectors. Right-click the folder → **Fix Up Redirectors**, then compile the Blueprints that used it |
 | You can't tell what a Blueprint is doing | Click a node, press **F9** for a breakpoint, and play. The game stops there and you can hover over pins to read their values. **F9** again removes it |
+| You're not sure the thing belongs in a Blueprint at all | [Blueprint or C++?](../blueprint-or-cpp.md) |
 | A Blueprint won't compile | Click the error at the bottom of the Blueprint editor: it jumps to the node. Most are an unconnected pin or a variable of the wrong type |
 
 ## Screens and keys
