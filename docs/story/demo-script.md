@@ -9,7 +9,7 @@ Every line of dialogue in the one-room demo. **v1** to **v6** say which version 
 | v1 | 9 | 94 |
 | v2 | 84 | 80 |
 | v3 | 190 | 495 |
-| v4 | 101 | 183 |
+| v4 | 101 | 185 |
 | v5 | 142 | 150 |
 | v6 | 61 | 0 |
 
@@ -5247,6 +5247,10 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 - Those keep tomatoes fresh on the way to a friend's. I'm glad you have so many friends.
 
+**Sells_Food_Plant** · phone text · v4
+
+- Half of what the label says, dear. The label wants to sell you another bottle, and so do I.
+
 **Sells_Spray_Leaf** · phone text · v4
 
 - Get under the leaves too. And stop once it's fattening up, dear. Nobody wants spray on their salad.
@@ -5988,6 +5992,10 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **Inspect_Bags_Mylar_50** · looking at something · v4
 
 - Thick, shiny bags. Nothing gets out of these, not even a rumor.
+
+**Inspect_Food_Plant** · looking at something · v4
+
+- The plant gets three square meals from a bottle. I had crackers.
 
 **Inspect_Spray_Leaf** · looking at something · v4
 

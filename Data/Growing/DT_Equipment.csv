@@ -28,6 +28,7 @@ Scale_Jeweler,4,"Jeweler's scale, 0.01 g",Tarewell,Tool,Upgrade,Online,16,1,0,0,
 DryingLine,4,Drying line and clips,Corvale Hardware,Tool,Tool,Online,10,1,0,0,0,0,0,0,0,0,0,HangDrying,1,"Hang whole branches to dry slowly (#17)."
 Jars_Cure,4,"Glass jars, 6 x 1 L",Corvale Hardware,Storage,Tool,Online,18,1,0,0,0,0,0,90,0,6,0,CureCapacityGrams,170,"Curing and smell-proof storage (#17). About an ounce per jar."
 Bags_Mylar_50,4,"Smell-proof bags, 50",Packrat,Packaging,Consumable,Online,12,1,0,0,0,0,0,70,0,0,50,None,0,"Pricier bags that hold smell in."
+Food_Plant,4,Plant food,Backlot,Watering,Consumable,Online,8,1,0,0,0,0,0,0,0,0.5,10,PlantFood,0.25,"For the bigger lamps and strains, which empty the soil before harvest (#289). Uses is feedings."
 Spray_Leaf,4,Leaf spray,Backlot,Tool,Consumable,Online,14,1,0,0,0,0,0,0,0,0.5,6,None,0,"Knocks back mites and mildew (#14). Late in flower it stays on the buds. Uses is plants treated."
 Traps_Sticky,4,"Sticky traps, 5",Backlot,Tool,Consumable,Online,6,1,0,0,0,0,0,0,0,0,5,None,0,"Yellow cards for the flies over the soil (#14)."
 Bugs_Helpful,4,Helpful bugs,Backlot,Tool,Consumable,Online,24,1,0,0,0,0,0,0,0,0,1,None,0,"A paper cup of bugs that eat mites and leave nothing on the buds (#14). One plant."

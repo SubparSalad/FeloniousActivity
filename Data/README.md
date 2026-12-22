@@ -13,6 +13,7 @@ The C++ row structs that Unreal needs to read these files, with a one-line meani
 | [Crafting/DT_RecipeSteps.csv](Crafting/DT_RecipeSteps.csv) | Each recipe's hands-on steps: the number you aim for, how close counts as perfect, and what happens if you overdo it. | 2 steps | 15 more (v2 to v5) |
 | [Crafting/DT_CraftItems.csv](Crafting/DT_CraftItems.csv) | Things recipes use and make that aren't gear: buds, baggies, sealed bags, trim. | 4 items | 7 more (v2 to v5) |
 | [Crafting/DT_CraftRules.csv](Crafting/DT_CraftRules.csv) | Handful, pinch and crumb sizes on the scale, and what each skill level does for crafting. One row per preset, named by `DT_GameRules`. | `VersionOne` | `Demo`, `Standard` |
+| [Crafting/DT_StashRules.csv](Crafting/DT_StashRules.csv) | How much room product and cash take up in a hiding spot you built. The spot itself, with its size, its smell cut and how well it hides, is its row in `DT_Equipment`. One row, `Demo`. | not used | `Demo` (v2) |
 | [Progression/DT_SkillRules.csv](Progression/DT_SkillRules.csv) | How every skill grows: the XP curve, repeats that count less, the self-taught cap, lessons, rust and practice inside. One row per preset, named by `DT_GameRules`. | `VersionOne` (no growth) | `Demo`, `Standard`, `Arcade`, `Hardcore` |
 | [Economy/DT_Customers.csv](Economy/DT_Customers.csv) | Who buys: name, age, job, usual order, what they pay, how far they haggle and how likely they walk if you hold your price, how much a light bag bothers them, budget and payday. | Lenny, Kai, Nadia | Undercover (v2), Stranger and Referral (v3) |
 | [Economy/DT_PackageSizes.csv](Economy/DT_PackageSizes.csv) | Bag sizes customers order, with the going street price of each. | Gram, Eighth, Quarter | Half (v2), Ounce (v4) |
@@ -21,7 +22,7 @@ The C++ row structs that Unreal needs to read these files, with a one-line meani
 | [Economy/DT_Bills.csv](Economy/DT_Bills.csv) | Bills on a schedule. | Rent | Electricity (v2) |
 | [Economy/DT_TrustEvents.csv](Economy/DT_TrustEvents.csv) | What regulars remember: how each thing you do changes their trust and word of mouth, how fast the memory fades, and which lines it colors while it's vivid. Row names are the memory's name in the code. | none | 16 memories (v3) |
 | [Economy/DT_TrustRules.csv](Economy/DT_TrustRules.csv) | How regulars remember, and what trust changes: how many memories they keep, when a memory colors a line, what counts as on time, how trust moves orders, prices, walk-outs, tips, referrals and credit, and how far from a regular's starting trust their lines turn wary or loyal. One row, `Demo`. Memory is off until its version. | not used | `Demo` (v3) |
-| [Growing/DT_Equipment.csv](Growing/DT_Equipment.csv) | Every item of gear: the starter kit, room items and upgrades, with price, power, noise, light and smell numbers. Crafting stations and tools are rows here too. | 10 starter items | 7 in v2, 17 in v4, 6 in v5 |
+| [Growing/DT_Equipment.csv](Growing/DT_Equipment.csv) | Every item of gear: the starter kit, room items and upgrades, with price, power, noise, light and smell numbers. Crafting stations and tools are rows here too. | 10 starter items | 7 in v2, 18 in v4, 6 in v5 |
 | [Growing/DT_GrowRoomRules.csv](Growing/DT_GrowRoomRules.csv) | The air in the closet (heat, damp, how still it is), the soil's pH, and when a batch counts as bad. One row per `DT_PlantRules` row, with the same name. | `VersionOne` (no air, no problems) | `Demo`, `Standard` (v4) |
 | [Growing/DT_GrowProblems.csv](Growing/DT_GrowProblems.csv) | The nine things that go wrong with a plant: the shape you see, what brings it on, how fast it grows and fades, and what it costs. | none | 9 problems (v4) |
 | [Growing/DT_GrowRemedies.csv](Growing/DT_GrowRemedies.csv) | What the player can do about them, and the item each uses up. | none | 7 remedies (v4) |
@@ -128,6 +129,7 @@ Do this once per table, after the row structs from [row-structs.md](row-structs.
 | `DT_Recipes` | `RecipeRow` |
 | `DT_RecipeSteps` | `RecipeStepRow` |
 | `DT_CraftRules` | `CraftRulesRow` |
+| `DT_StashRules` | `StashRulesRow` |
 | `DT_SkillRules` | `SkillRulesRow` |
 | `DT_Customers` | `CustomerRow` |
 | `DT_PackageSizes` | `PackageSizeRow` |
@@ -223,6 +225,7 @@ The `Effect` column of `DT_Equipment` names one extra thing an item does, and `E
 | `CureCapacityGrams` | Holds product for curing, smell-proof | Grams it holds |
 | `DoorSecurity` | Makes the door harder to force | Strength, 0 to 100 |
 | `HangDrying` | Lets you hang branches to dry slowly | 1 when on |
+| `PlantFood` | Feeds a pot | How much one use adds to the soil, as a share of all it can hold |
 | `RevealsClimate` | Shows temperature and humidity | 1 when on |
 | `RevealsPh` | Shows the water's pH | 1 when on |
 | `RevealsTrichomes` | Shows ripeness up close | 1 when on |
@@ -240,6 +243,7 @@ Every crafting job is one recipe in `DT_Recipes` with one to four hands-on steps
 - **Hazards are heat events.** A step that goes more than `HazardBeyond` past its target raises the `DT_HeatEvents` row named in `Hazard`. Only overdoing sets one off, never falling short.
 - **Weighing is a measurement.** A `Weight` step aims at the grams the order asks for (`TargetSource` `Order`). Skill and the realism preset never stretch it, and it has no hazard.
 - **Version one grows no skill.** `SkillXpScale` is 0 in the `VersionOne` row of `Progression/DT_SkillRules`; skills arrive in version 4, and the data check refuses a preset that switches them on earlier. The crafting model reads the curve from there (the row `DT_GameRules` names in `SkillRules`) and what a level does for crafting from `DT_CraftRules`.
+- **Hiding spots are gear you build (version 2).** A row of `DT_Equipment` whose `Effect` is `Concealment` holds `SizeLiters`, keeps `SmellReductionPercent` of the smell in, and, built perfectly, makes a searcher miss what's inside `EffectAmount` times in 100. A rushed build is found more often. `DT_StashRules` says how much room a bag and $1,000 take up in it: the floorboard stash holds 400 g (about 14 ounces) or about $66,000 in twenties. [How the stash works](../Plugins/FeloniousSim/README.md#how-the-stash-works-in-short) has the rest.
 - **The tests read these tables.** `bash Tools/test-sim.sh` weighs hundreds of bags with the real numbers and checks that a careful player hits an exact quarter in about 15 taps. If you change a grab size or a step's window, run it.
 
 ### Repairs (demo version 5)

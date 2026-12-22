@@ -4,6 +4,9 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
+#include <iterator>
+#include <vector>
 
 namespace SkillSim
 {
@@ -17,10 +20,40 @@ namespace SkillSim
 			return std::isfinite(Hours) && Hours > 0.f ? static_cast<int>(std::min(Hours, MostHoursAhead)) : 0;
 		}
 
-		std::uint32_t GrowOneHour(PlantSim::FPlant& Plant, const PlantSim::FStrain& Strain, const PlantSim::FRules& Rules, const FLampSetup& Lamp)
+		PlantSim::FLight LightOn(const PlantSim::FPlant& Plant, const PlantSim::FStrain& Strain, const PlantSim::FRules& Rules, const FLampSetup& Lamp)
 		{
-			const float Distance = Lamp.HeightAboveSoilCm - PlantSim::HeightCm(Plant, Strain, Rules);
-			return PlantSim::AdvanceGameHour(Plant, Strain, Rules, PlantSim::LightAtCanopy(Lamp.Lamp, Lamp.bOn, Distance));
+			return PlantSim::LightAtCanopy(Lamp.Lamp, Lamp.bOn, Lamp.HeightAboveSoilCm - PlantSim::HeightCm(Plant, Strain, Rules));
+		}
+
+		// Watches Ahead, a copy of the plant, while RunHour grows it one hour at a time.
+		template <typename FRunHour>
+		FOutlook Watch(const FPerks& Perks, const PlantSim::FPlant& Ahead, const PlantSim::FRules& Rules, FRunHour RunHour)
+		{
+			FOutlook Outlook;
+			const int ThirstHours = WholeHours(Perks.ThirstWarningHours);
+			const int TroubleHours = WholeHours(Perks.TroubleWarningHours);
+			const int Farthest = std::max(ThirstHours, TroubleHours);
+			if (Farthest <= 0)
+			{
+				return Outlook;
+			}
+			for (int Hour = 0; Hour <= Farthest && Ahead.Stage != PlantSim::EStage::Dead; ++Hour)
+			{
+				if (Outlook.HoursToThirst < 0 && Hour <= ThirstHours && ThirstHours > 0 && Ahead.Water < Rules.WaterComfortMin)
+				{
+					Outlook.HoursToThirst = Hour;
+				}
+				if (Outlook.HoursToBurn < 0 && Hour <= TroubleHours && TroubleHours > 0 && Ahead.TipBurn > 0.f)
+				{
+					Outlook.HoursToBurn = Hour;
+				}
+				if (Outlook.HoursToRot < 0 && Hour <= TroubleHours && TroubleHours > 0 && Ahead.RootWetness > Rules.WaterComfortMax)
+				{
+					Outlook.HoursToRot = Hour;
+				}
+				RunHour();
+			}
+			return Outlook;
 		}
 
 		// The crafting model names three of the skills.
@@ -38,14 +71,16 @@ namespace SkillSim
 
 	// ---- Growing
 
-	bool IsInTrouble(const PlantSim::FPlant& Plant, const PlantSim::FRules& Rules)
+	bool IsInTrouble(const PlantSim::FPlant& Plant, const PlantSim::FRules& Rules, const PlantSim::FPlantTroubles& Troubles)
 	{
+		const bool bShows = std::any_of(std::begin(Troubles.bShows), std::end(Troubles.bShows), [](bool bOne) { return bOne; });
 		return Plant.Stage != PlantSim::EStage::Dead
-			&& (Plant.LastWaterScore < Rules.StressThreshold || Plant.LastFeedScore < Rules.StressThreshold || Plant.TipBurn > 0.f);
+			&& (bShows || Plant.LastWaterScore < Rules.StressThreshold || Plant.LastFeedScore < Rules.StressThreshold || Plant.TipBurn > 0.f);
 	}
 
 	void PracticePlantHour(FSkills& Skills, const FData& Data, const PlantSim::FPlant& Before, const PlantSim::FPlant& After,
-		std::uint32_t PlantEvents, const PlantSim::FRules& Rules, FMinute Minute, FPractices& Out)
+		std::uint32_t PlantEvents, const PlantSim::FRules& Rules, FMinute Minute, FPractices& Out,
+		const PlantSim::FPlantTroubles& TroublesBefore, const PlantSim::FPlantTroubles& TroublesAfter)
 	{
 		if (After.Stage == PlantSim::EStage::Dead)
 		{
@@ -55,7 +90,7 @@ namespace SkillSim
 		{
 			PracticeEvent(Skills, Data, GameEvent::PlantStageChanged, Minute, Out);
 		}
-		if (IsInTrouble(Before, Rules) && !IsInTrouble(After, Rules))
+		if (IsInTrouble(Before, Rules, TroublesBefore) && !IsInTrouble(After, Rules, TroublesAfter))
 		{
 			PracticeEvent(Skills, Data, GameEvent::PlantRecovered, Minute, Out);
 		}
@@ -64,32 +99,47 @@ namespace SkillSim
 	FOutlook LookAhead(const FPerks& Perks, const PlantSim::FPlant& Plant, const PlantSim::FStrain& Strain,
 		const PlantSim::FRules& Rules, const FLampSetup& Lamp)
 	{
-		FOutlook Outlook;
-		const int ThirstHours = WholeHours(Perks.ThirstWarningHours);
-		const int TroubleHours = WholeHours(Perks.TroubleWarningHours);
-		const int Farthest = std::max(ThirstHours, TroubleHours);
-		if (Farthest <= 0)
-		{
-			return Outlook;
-		}
 		PlantSim::FPlant Ahead = Plant;
-		for (int Hour = 0; Hour <= Farthest && Ahead.Stage != PlantSim::EStage::Dead; ++Hour)
+		return Watch(Perks, Ahead, Rules, [&]()
 		{
-			if (Outlook.HoursToThirst < 0 && Hour <= ThirstHours && ThirstHours > 0 && Ahead.Water < Rules.WaterComfortMin)
-			{
-				Outlook.HoursToThirst = Hour;
-			}
-			if (Outlook.HoursToBurn < 0 && Hour <= TroubleHours && TroubleHours > 0 && Ahead.TipBurn > 0.f)
-			{
-				Outlook.HoursToBurn = Hour;
-			}
-			if (Outlook.HoursToRot < 0 && Hour <= TroubleHours && TroubleHours > 0 && Ahead.RootWetness > Rules.WaterComfortMax)
-			{
-				Outlook.HoursToRot = Hour;
-			}
-			GrowOneHour(Ahead, Strain, Rules, Lamp);
+			PlantSim::AdvanceGameHour(Ahead, Strain, Rules, LightOn(Ahead, Strain, Rules, Lamp));
+		});
+	}
+
+	FOutlook LookAheadInRoom(const FPerks& Perks, const PlantSim::FGrowRoom& Room, const PlantSim::FRoomPot* Pots, int PotCount, int Which,
+		const PlantSim::FRoomGear& Gear, const FLampSetup& Lamp, const PlantSim::FRules& Rules,
+		const PlantSim::FRoomRules& RoomRules, const PlantSim::FProblemRules& Problems)
+	{
+		if (Pots == nullptr || Which < 0 || Which >= PotCount || Pots[Which].Plant == nullptr || Pots[Which].Strain == nullptr)
+		{
+			return FOutlook();
 		}
-		return Outlook;
+		// Copies of everything that changes, so looking changes nothing.
+		const size_t Count = static_cast<size_t>(PotCount);
+		PlantSim::FGrowRoom RoomAhead = Room;
+		std::vector<PlantSim::FRoomPot> PotsAhead(Pots, Pots + PotCount);
+		std::vector<PlantSim::FPlant> PlantsAhead(Count);
+		std::vector<PlantSim::FPlantTroubles> TroublesAhead(Count);
+		for (size_t Index = 0; Index < Count; ++Index)
+		{
+			PlantSim::FRoomPot& Pot = PotsAhead[Index];
+			if (Pot.Plant != nullptr)
+			{
+				PlantsAhead[Index] = *Pot.Plant;
+				Pot.Plant = &PlantsAhead[Index];
+			}
+			if (Pot.Troubles != nullptr)
+			{
+				TroublesAhead[Index] = *Pot.Troubles;
+				Pot.Troubles = &TroublesAhead[Index];
+			}
+		}
+		PlantSim::FRoomPot& Seen = PotsAhead[static_cast<size_t>(Which)];
+		return Watch(Perks, *Seen.Plant, Rules, [&]()
+		{
+			Seen.Light = LightOn(*Seen.Plant, *Seen.Strain, Rules, Lamp);
+			PlantSim::AdvanceGrowRoom(RoomAhead, PotsAhead.data(), PotCount, Gear, Rules, RoomRules, Problems);
+		});
 	}
 
 	int HoursToMold(const FPerks& Perks, const PlantSim::FBatch& Batch, const PlantSim::FRules& Rules, float DryingSpeed)
