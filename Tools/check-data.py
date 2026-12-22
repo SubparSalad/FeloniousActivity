@@ -560,6 +560,7 @@ TABLES = {
         "Kind": ("enum", ["Product", "Packaging", "Material", "Waste", "Food", "Cash"]),
         "Unit": ("enum", ["Grams", "Count", "Dollars"]),
         "BoughtAs": row_of("DT_Equipment"),
+        "HeatIfBinned": row_of("DT_HeatEvents", any_time=True),   # trim is in version 1, and its heat starts in 2
         "Notes": MAY_BE_BLANK,
     },
     "Crafting/DT_Recipes.csv": {
@@ -3404,6 +3405,11 @@ def check_crafting(equipment, items, recipes, steps):
         if name in equipment:
             problem(f"{items_where}, row {name}", "has the same name as a row in DT_Equipment. "
                                                      "Recipes look names up in both tables, so rename one of them.")
+    for name, row in items.items():
+        each = {"Grams": "gram", "Dollars": "dollar"}.get(row.get("Unit"))
+        if row.get("HeatIfBinned", "None") != "None" and each:
+            problem(f"{items_where}, row {name}, HeatIfBinned", f"is {row['HeatIfBinned']}, but {name} is measured in {each}s, and every {each} in the bin "
+                                                                "would raise that heat again. Put None, or Count in Unit.")
     things = {**equipment, **items}
 
     steps_by_recipe = {}
