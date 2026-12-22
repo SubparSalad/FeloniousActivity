@@ -24,6 +24,7 @@ Tools/check-repo.sh runs the check, so GitHub runs it on every push.
 Only the Python standard library is used.
 """
 
+import argparse
 import csv
 import re
 import sys
@@ -80,6 +81,9 @@ def takes_capital(line):
 
 
 def main():
+    parser = argparse.ArgumentParser(description="Check that everything a player reads can be translated later.")
+    parser.add_argument("--count", action="store_true", help="also list how many words there are to translate")
+    options = parser.parse_args()
     shown, structs = set(), 0
     for name, path, fields in row_structs():
         structs += 1
@@ -123,7 +127,7 @@ def main():
                                 f"\"{'A quarter' if odd else 'a quarter'}\", unlike {speaker}'s other lines. Start its sentences "
                                 f"with {'capitals' if usual else 'small letters'}, as {speaker} does elsewhere.")
 
-    if "--count" in sys.argv[1:]:
+    if options.count:
         for table, by_version in sorted(words.items(), key=lambda item: -sum(item[1].values())):
             split = ", ".join(f"{'v' if v.isdigit() else ''}{v}: {n}" for v, n in sorted(by_version.items()))
             print(f"  {sum(by_version.values()):6,}  {table}  ({split})")

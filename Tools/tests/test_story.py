@@ -3,6 +3,7 @@
 Run them from anywhere:  python3 -m unittest discover -s Tools/tests
 """
 
+import csv
 import importlib
 import shutil
 import sys
@@ -74,7 +75,8 @@ class Dialogue(Workshop):
 
     def test_something_left_in_the_room_has_a_line_for_looking_at_it(self):
         self.set_cell(self.BARKS, "Player_Inspect_Wrench_01", "Situation", "Inspect_Spanner")
-        self.assert_says("Row Lenny_Wrench_04", "leaves Wrench in the room", "Situation Inspect_Wrench", count=1)
+        self.assert_says("Row Lenny_Wrench_04", "leaves Wrench in the room", "Situation Inspect_Wrench",
+                         "Row Player_Inspect_Wrench_Leaving_01", count=2)
 
     def test_both_radio_stations_have_every_story(self):
         self.set_cell(self.BARKS, "NewsAngry_News_Goose_01", "Situation", "News_Bus")
@@ -119,6 +121,122 @@ class Dialogue(Workshop):
     def test_a_flag_from_a_later_version(self):
         self.set_cell(self.SCENES, "Plumber_Jealous_01", "OnlyIf", "Story.Mom.Knows")
         self.assert_says("Row Plumber_Jealous_01, column OnlyIf: ", "first sent in version 5", "for version 4", count=1)
+
+    def test_every_gift_has_a_line_for_packing_it(self):
+        self.set_cell(self.BARKS, "Player_Inspect_Wrench_Leaving_01", "Situation", "Inspect_Lamp_Leaving")
+        self.assert_says("Row Lenny_Wrench_04", "Situation Inspect_Wrench_Leaving and Channel Inspect", count=1)
+
+    def test_a_line_for_leaving_needs_a_plain_one(self):
+        self.set_cell(self.BARKS, "Player_Inspect_Lamp_Leaving_01", "Situation", "Inspect_Lampp_Leaving")
+        self.assert_says("Row Player_Inspect_Lamp_Leaving_01", "needs a plain Inspect_Lampp line too, for before the player moves out", count=1)
+
+    def test_an_ending_only_some_players_finish(self):
+        self.set_cell(self.SCENES, "End_Stayed_Card_01", "OnlyIf", "Story.Kai.Visited")
+        self.assert_says("In the full demo, Demo.Ending.Stayed doesn't always reach an end card",
+                         "In a demo with only versions 1, 2 and 6, Demo.Ending.Stayed doesn't always reach an end card", count=2)
+
+    def test_one_answer_that_leads_nowhere(self):
+        self.set_cell(self.SCENES, "End_MoveUp_Plumber_07", "Event", "")
+        self.assert_says("In the full demo, Demo.Ending.MoveUp doesn't always reach an end card", count=1)
+
+    def test_the_wishlist_line_is_no_ending(self):
+        # The Steam page may not be up, so a card nobody reaches without it doesn't count.
+        self.set_cell(self.SCENES, "End_Stayed_Card_01", "OnlyIf", "Feature.SteamPage")
+        self.assert_says("Demo.Ending.Stayed doesn't always reach an end card", count=2)
+
+    def test_two_people_offering_the_same_rooms(self):
+        self.set_cell(self.SCENES, "End_MoveUp_Cousin_01", "OnlyIf", "")
+        self.assert_says("Row End_MoveUp_Cousin_01", "sends Story.MoveUp.Accepted, and so does End_MoveUp_Plumber", "In the full demo both can play", count=1)
+
+    def test_the_early_demo_needs_its_own_offer(self):
+        self.set_cell(self.SCENES, "End_MoveUp_Cousin_01", "OnlyIf", "Debt.Paid")
+        self.assert_says("In a demo with only versions 1, 2 and 6, Demo.Ending.MoveUp doesn't always reach an end card",
+                         "In the full demo both can play", count=2)
+
+    def test_the_early_demo_doesnt_mention_people_it_hasnt_got(self):
+        self.set_cell(self.SCENES, "End_MoveUp_Card_02", "Line", "You paid every rent and cleared your debt.")
+        self.assert_says("Row End_MoveUp_Card_02", 'says "debt"', "OnlyIf Feature.ShortEnding", count=1)
+
+    def test_the_end_card_has_its_eight_numbers(self):
+        self.replace("UI/DT_ScreenText.csv", "EndCard_BagsSold", "EndCard_SoldToUndercover")
+        self.assert_says("has no row EndCard_BagsSold", "Row EndCard_SoldToUndercover", "they'd say who he is", count=2)
+
+    def test_an_ending_scene_waits_for_no_day(self):
+        self.set_cell(self.SCENES, "End_Stayed_Card_01", "Day", "20")
+        self.assert_says("Row End_Stayed_Card_01, column Day: ", "this scene might never play", count=1)
+
+    def move_above(self, scene, other):
+        """Puts a scene's rows above another scene's, because the table's order is the playing order."""
+        path = self.root / "Data" / self.SCENES
+        lines = path.read_text(encoding="utf-8").splitlines(keepends=True)
+        moving = [line for line in lines if line.startswith(f"{scene}_0")]
+        rest = [line for line in lines if not line.startswith(f"{scene}_0")]
+        at = next(i for i, line in enumerate(rest) if line.startswith(f"{other}_0"))
+        path.write_text("".join(rest[:at] + moving + rest[at:]), encoding="utf-8")
+
+    def test_nothing_plays_after_the_card(self):
+        self.move_above("End_MoveUp_Card", "End_MoveUp_Window")
+        self.assert_says("Row End_MoveUp_Window_01: plays after End_MoveUp_Card", "Row End_MoveUp_Tease_01: plays after End_MoveUp_Card", count=2)
+
+    def test_one_card_for_each_ending(self):
+        self.set_cell(self.SCENES, "End_Stayed_Wishlist_01", "OnlyIf", "")
+        self.assert_says("Row End_Stayed_Wishlist_01: is a second end card for the Stayed ending", count=1)
+
+    def test_a_scene_that_goes_round_in_a_circle(self):
+        self.set_cell(self.SCENES, "End_Stayed_Card_05", "Next", "End_Stayed_Card_01")
+        self.assert_says("Row End_Stayed_Card_05: goes round in a circle, so its scene never ends", count=5)
+
+    def test_one_run_gets_one_ending(self):
+        self.set_cell(self.SCENES, "End_MoveUp_Boxes_02", "Event", "Demo.Ending.Evicted")
+        self.assert_says("Row End_MoveUp_Boxes_01: sends Demo.Ending.Evicted in the middle of the MoveUp ending", count=1)
+
+    def test_a_goodbye_doesnt_start_the_move_again(self):
+        self.set_cell(self.SCENES, "End_MoveUp_Kai_02", "Event", "Story.MoveUp.Accepted")
+        self.assert_says("Row End_MoveUp_Kai_01: sends Story.MoveUp.Accepted, and so does End_MoveUp_Plumber", count=1)
+
+    def test_the_early_demos_single_lines_are_read_too(self):
+        self.set_cell(self.BARKS, "Narrator_Summary_LastDay_01", "Line", "That was day {LastDay}. Call Mom.")
+        self.assert_says("Row Narrator_Summary_LastDay_01", 'says "Mom"', count=1)
+
+    def early(self):
+        self.ARGUMENTS = ("early",)
+        listed = {}
+        for line in self.run_check().stdout.splitlines():
+            table, _, names = line.partition(": ")
+            listed[table.removeprefix("Data/")] = names.split()
+        return listed
+
+    def test_the_early_demo_can_be_listed(self):
+        listed = self.early()
+        self.assertIn("End_MoveUp_Cousin", listed[self.SCENES])
+        self.assertNotIn("End_MoveUp_Plumber", listed[self.SCENES])
+        self.assertNotIn("End_MoveUp_Mom", listed[self.SCENES])
+        self.assertIn("Narrator_GoalMoveUp_01", listed[self.BARKS])
+        self.assertIn("EndCard_BagsSold", listed["UI/DT_ScreenText.csv"])
+        self.assertNotIn("EndCard_BestGrade", listed["UI/DT_ScreenText.csv"])
+
+    def test_the_early_order_can_be_picked(self):
+        """Giving the listed rows Version 2 is all the dialogue needs, and the check still finds them afterwards."""
+        before = self.early()
+        for table in (self.SCENES, self.BARKS, "Story/DT_Characters.csv"):
+            path = self.root / "Data" / table
+            with path.open(encoding="utf-8", newline="") as f:
+                rows = list(csv.DictReader(f))
+            for row in rows:
+                if row.get("Scene", row["Name"]) in before[table]:
+                    row["Version"] = "2"
+            with path.open("w", encoding="utf-8", newline="") as f:
+                writer = csv.DictWriter(f, rows[0], lineterminator="\n")
+                writer.writeheader()
+                writer.writerows(rows)
+        self.ARGUMENTS = ("build",)
+        result = self.run_check()
+        self.assertEqual(result.returncode, 0, result.stdout)
+        after = self.early()
+        self.assertEqual([after[self.SCENES], after[self.BARKS]], [before[self.SCENES], before[self.BARKS]])
+        self.ARGUMENTS = ("build",)
+        self.set_cell(self.SCENES, "End_MoveUp_Boxes_02", "Line", "The Plumber gets his own.")
+        self.assert_says("Row End_MoveUp_Boxes_02", 'says "Plumber"', count=1)
 
     def test_the_script_has_a_name_for_every_channel(self):
         self.assertEqual(list(story.CHANNELS), check_data.STORY_CHANNELS)

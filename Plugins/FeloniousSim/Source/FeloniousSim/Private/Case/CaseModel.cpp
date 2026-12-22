@@ -1518,6 +1518,10 @@ namespace CaseSim
 		{
 			Find(EEvidence::PhoneSeized, 0.f, 0);
 		}
+		if (Search.bNotebookFound)
+		{
+			Find(EEvidence::NotebookSeized, 0.f, 0);
+		}
 
 		if (Basis == EBasis::NoBasis)
 		{

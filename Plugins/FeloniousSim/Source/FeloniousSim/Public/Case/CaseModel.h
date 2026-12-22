@@ -142,6 +142,8 @@ namespace CaseSim
 		CrewArrest,      // someone who works for the player was picked up
 		CrewStatement,   // a crew member told police what they know
 		CrewTip,         // someone who works, or worked, for the player let it slip
+		// Found in a search too, from demo version 4. New kinds go last, so the numbers above never change.
+		NotebookSeized,  // the player's notebook, when it says anything about product (CraftSim::IsEvidence)
 		Count
 	};
 	inline constexpr int EvidenceCount = static_cast<int>(EEvidence::Count);
@@ -151,6 +153,7 @@ namespace CaseSim
 		"CustomerTalks", "UndercoverBuy", "PlainView", "SearchRecord", "ProductSeized", "GrowSeized",
 		"PackagingSeized", "CashSeized", "PhoneSeized", "LargeCashReport", "StructuringFlag", "BigCashPurchase",
 		"FrontAudit", "NetWorthGap", "KnownAssociates", "CrewArrest", "CrewStatement", "CrewTip",
+		"NotebookSeized",
 	};
 
 	// The money signals the laundering code sends (LaunderingSim::ESignal), by the
@@ -554,6 +557,7 @@ namespace CaseSim
 		bool bGrowFound = false;
 		bool bPackagingFound = false;    // scales and bags
 		bool bPhoneFound = false;
+		bool bNotebookFound = false;     // and it gives the player away: an empty one, or one about noodles, is no find
 	};
 
 	// What getting caught means for what the player keeps. The names are the
@@ -574,7 +578,7 @@ namespace CaseSim
 	inline constexpr int CaughtCount = static_cast<int>(ECaught::Count);
 	inline constexpr const char* CaughtNames[CaughtCount] = { "None", "Warning", "Raid", "Bail", "Jail", "Prison" };
 
-	inline constexpr int MaxFindings = 5;
+	inline constexpr int MaxFindings = 6;
 	struct FSearchResult
 	{
 		int SearchItem = 0;          // the SearchRecord item, 0 if the case file is off

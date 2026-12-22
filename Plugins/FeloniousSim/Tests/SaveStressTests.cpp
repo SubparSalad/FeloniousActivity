@@ -324,7 +324,7 @@ namespace
 				Start();
 				return;
 			}
-			bOver = bDamaged && NoOtherGoodCopy();
+			bOver = bDamaged && (NoOtherGoodCopy() || LooksLikeANewerGames());
 			if (!bOver)
 			{
 				Problem = "a save with a good copy left was refused: " + Report.Problem;
@@ -390,18 +390,25 @@ namespace
 			}
 			else
 			{
-				const std::size_t At = Random.Below(Bytes.size());
-				if (At == 4 || At == 5)
-				{
-					return; // the format version: a file that says it is from a newer game is refused on purpose
-				}
-				Bytes[At] ^= static_cast<std::uint8_t>(1 + Random.Below(255));
+				Bytes[Random.Below(Bytes.size())] ^= static_cast<std::uint8_t>(1 + Random.Below(255));
 			}
 			DamagedFile = File->first;
 			bDamaged = true;
 			++Damages;
 			Saved = 0; // what only that file held is gone, but what loads must still be a state that was
 			Restart();
+		}
+
+		// With the main file gone or damaged, and the version number of the journal damaged to a higher one,
+		// nothing tells the save from a newer game's. It is refused and left alone, which loses nothing.
+		bool LooksLikeANewerGames()
+		{
+			const auto Main = Disk.Files.find("Run.fasave");
+			const auto Journal = Disk.Files.find("Run.fajournal");
+			FSections Sections;
+			std::uint64_t Sequence = 0;
+			const bool bMainIsGood = Main != Disk.Files.end() && DecodeSnapshot(Main->second, Sections, Sequence) == EDecode::Ok;
+			return !bMainIsGood && Journal != Disk.Files.end() && Journal->second.size() >= 8 && Journal->second[4] + 256 * Journal->second[5] > FileFormatVersion;
 		}
 
 		bool NoOtherGoodCopy()

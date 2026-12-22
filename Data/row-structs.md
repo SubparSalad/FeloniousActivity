@@ -39,7 +39,7 @@ The other columns are imported and wait for the version that uses them.
 
 ## Crafting/CraftingRows.h
 
-Recipes, their hands-on steps, the things they use and make, the crafting rules, the room things take up in a hiding spot you built, and what banding cash into bricks changes. The design is in the [crafting system design](https://claude.ai/artifact/9wghPWbD3Lj5Phyxz3LZoy). The tested rules that read these rows are in `Plugins/FeloniousSim` (`Crafting/CraftModel.h`, `Crafting/RecipeLearning.h` for who knows what); these structs move into that plugin when the crafting component is built (build weeks 10 to 12).
+Recipes, their hands-on steps, the things they use and make, the crafting rules, the room things take up in a hiding spot you built and how long it looks new, what banding cash into bricks changes, and what a pre-roll sells for. The design is in the [crafting system design](https://claude.ai/artifact/9wghPWbD3Lj5Phyxz3LZoy). The tested rules that read these rows are in `Plugins/FeloniousSim` (`Crafting/CraftModel.h`, `Crafting/RecipeLearning.h` for who knows what); these structs move into that plugin when the crafting component is built (build weeks 10 to 12).
 
 Stations and tools are rows of `DT_Equipment`, and hazards are rows of `DT_HeatEvents`, so crafting has no tables of its own for them.
 
@@ -375,9 +375,29 @@ struct FELONIOUSACTIVITY_API FCraftRulesRow : public FTableRowBase
 	/** From this level, readouts mark the perfect band too. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Skill")
 	float RevealPerfectLevel = 6.f;
+
+	/** Demo version the recipe notebook arrives in. Before it nothing is written down or repeated. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Notebook")
+	float NotebookVersion = 4.f;
+
+	/** The usual result is the average of about this many of the latest ones made by hand. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Notebook")
+	float NotebookUsualOver = 10.f;
+
+	/** A craft by hand that comes out this well or better, from 0 to 1, counts toward mastering its recipe. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Notebook")
+	float NotebookGoodFinish = 0.8f;
+
+	/** After a first good one, in-game minutes of good crafts by hand that master a recipe, at its own WorkMinutes: 45 makes it two plants trimmed or six bags. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Notebook")
+	float NotebookMasterMinutes = 45.f;
+
+	/** How far below the usual result a repeat from the notes comes out, on the same scale from 0 to 1. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Notebook")
+	float NotebookLoss = 0.05f;
 };
 
-/** One row of DT_StashRules: how much room things take up in a hiding spot you built. The spot itself is its row in DT_Equipment. The tested rules that read both are in Storage/StashModel.h. */
+/** One row of DT_StashRules: how much room things take up in a hiding spot you built, and how long the work looks new. The spot itself is its row in DT_Equipment. The tested rules that read both are in Storage/StashModel.h. */
 USTRUCT(BlueprintType)
 struct FELONIOUSACTIVITY_API FStashRulesRow : public FTableRowBase
 {
@@ -394,6 +414,14 @@ struct FELONIOUSACTIVITY_API FStashRulesRow : public FTableRowBase
 	/** Liters that $1,000 of loose cash takes up. Neat bricks take BrickLitersPer1000USD in DT_CashRules. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Room")
 	float LitersPer1000USD = 0.12f;
+
+	/** In-game days until new work looks old by itself. It gets a little harder to find all the time. 0 means it never looks new. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "New work")
+	float FreshDays = 3.f;
+
+	/** How much of its concealment a spot has the minute it's built, from 0 to 100. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "New work")
+	float FreshConcealmentPercent = 60.f;
 
 	/** Designer notes. Not shown to players. */
 	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
@@ -421,6 +449,118 @@ struct FELONIOUSACTIVITY_API FCashRulesRow : public FTableRowBase
 	/** In-game minutes to count one neat brick. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Counting")
 	float CountMinutesPerBrick = 0.2f;
+
+	/** Designer notes. Not shown to players. */
+	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
+	FString Notes;
+};
+
+/** One row of DT_PreRollRules: what a pre-roll sells for and how many a customer takes. What goes into one is the Roll_PreRolls recipe. The tested rules that read both are in Economy/PreRolls.h. */
+USTRUCT(BlueprintType)
+struct FELONIOUSACTIVITY_API FPreRollRulesRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	/** Demo version that adds it, with the lower grades. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
+	int32 Version = 1;
+
+	/** What one sells for, in dollars, whatever the price per gram on the phone. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Selling")
+	float PriceUSD = 5.f;
+
+	/** The most one customer takes in one visit. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Selling")
+	int32 MostPerVisit = 3;
+
+	/** Designer notes. Not shown to players. */
+	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
+	FString Notes;
+};
+```
+
+## Nerve/NerveRows.h
+
+What rattles the player, how it settles and what it does to their hands, from demo version 2. The tested rules that read all three tables are in the plugin's `Nerve/NerveModel.h`.
+
+```cpp
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Engine/DataTable.h"
+#include "NerveRows.generated.h"
+
+/** One row of DT_NerveRules: how a fright settles and what a full night is. */
+USTRUCT(BlueprintType)
+struct FELONIOUSACTIVITY_API FNerveRulesRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	/** Demo version that adds it. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
+	int32 Version = 1;
+
+	/** In-game minutes until a fresh fright (Jolt) has faded to nothing. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Nerve")
+	float SettleMinutes = 60.f;
+
+	/** Hours of sleep that restore all a night can. A shorter night restores its share. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Nerve")
+	float FullNightHours = 7.f;
+
+	/** Designer notes. Not shown to players. */
+	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
+	FString Notes;
+};
+
+/** One row of DT_NerveEvents: how much one game event rattles or calms the player. */
+USTRUCT(BlueprintType)
+struct FELONIOUSACTIVITY_API FNerveEventRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	/** Demo version that adds it. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
+	int32 Version = 1;
+
+	/** The game event's tag, as in DT_StoryTags. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Nerve")
+	FName Event;
+
+	/** Nerve that lasts until the player sleeps, on a scale from 0 (calm) to 100 (rattled). Below 0 calms them, and is never a product (content rule 3). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Nerve")
+	float NerveChange = 0.f;
+
+	/** Nerve on top of that, right when it happens. It fades within SettleMinutes. 0 on anything calming. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Nerve")
+	float Jolt = 0.f;
+
+	/** Designer notes. Not shown to players. */
+	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
+	FString Notes;
+};
+
+/** One row of DT_NerveBands: what Nerve does from MinNerve up to the next row. */
+USTRUCT(BlueprintType)
+struct FELONIOUSACTIVITY_API FNerveBandRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	/** Demo version that adds it. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
+	int32 Version = 1;
+
+	/** Where this row starts. The first row starts at 0. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Nerve")
+	float MinNerve = 0.f;
+
+	/** How steady the player's hands are, where 1 is steady. It narrows the windows of performed crafting steps, never of weighing. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Nerve")
+	float Steadiness = 1.f;
+
+	/** Nerve taken away by a full night's sleep that starts here. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Nerve")
+	float SleepRestore = 25.f;
 
 	/** Designer notes. Not shown to players. */
 	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))

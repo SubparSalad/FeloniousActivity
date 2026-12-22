@@ -445,6 +445,28 @@ class WhatTheGameNeeds(Workshop):
         self.replace("Crafting/DT_StashRules.csv", "\nDemo,", "\nDemos,")
         self.assert_says("Data/Crafting/DT_StashRules.csv", "needs a row named Demo", count=1)
 
+    def test_new_work_that_looks_new(self):
+        stash, recipes = "Crafting/DT_StashRules.csv", "Crafting/DT_Recipes.csv"
+        for table, row, column, value, where, says in (
+                (stash, "Demo", "FreshConcealmentPercent", "100", "Demo, column FreshConcealmentPercent", "as hard to find as old work"),
+                (recipes, "Age_FloorStash", "Input1", "PryBar", "Stash_Floorboard: ", "no Build recipe takes it in and gives it back")):
+            with self.subTest(column=column, value=value):
+                path = self.root / "Data" / table
+                was = path.read_text(encoding="utf-8")
+                self.set_cell(table, row, column, value)
+                self.assert_says(f"Row {where}", says, count=1)
+                path.write_text(was, encoding="utf-8")
+
+    def test_new_work_that_never_looks_new_needs_no_aging(self):
+        self.set_cell("Crafting/DT_StashRules.csv", "Demo", "FreshDays", "0")
+        self.set_cell("Crafting/DT_StashRules.csv", "Demo", "FreshConcealmentPercent", "100")
+        result = self.run_check()
+        self.assertEqual((result.returncode, result.stderr), (0, ""), result.stdout)
+
+    def test_aging_a_stash_doesnt_count_as_building_it(self):
+        self.set_cell("Crafting/DT_Recipes.csv", "Build_FloorStash", "Output", "SmallBox")
+        self.assert_says("Row Stash_Floorboard, column Kind", "nobody could make it", count=1)
+
     def test_cash_bricks(self):
         cash, recipes, stash = "Economy/DT_CashRules.csv", "Crafting/DT_Recipes.csv", "Crafting/DT_StashRules.csv"
         for table, row, column, value, where, says in (
@@ -487,6 +509,30 @@ class WhatTheGameNeeds(Workshop):
             path = self.root / "Data" / table
             path.write_text(path.read_text(encoding="utf-8").replace("Bag_Sample", "Bag_Free"), encoding="utf-8")
         self.assert_says("Data/Crafting/DT_Recipes.csv", "needs a recipe named Bag_Sample", count=1)
+
+    def test_pre_rolls(self):
+        rules, recipes, grades = "Economy/DT_PreRollRules.csv", "Crafting/DT_Recipes.csv", "Economy/DT_GradePrices.csv"
+        for table, row, column, value, where, says in (
+                (rules, "Demo", "Version", "5", "Demo, column Version", "Roll_PreRolls arrives in version 4"),
+                (rules, "Demo", "PriceUSD", "4.5", "Demo, column PriceUSD", "up to $4.6 for it in a bag"),
+                (rules, "Demo", "PriceUSD", "6.5", "Demo, column PriceUSD", "Mids bring $6.3 in a bag"),
+                (recipes, "Roll_PreRolls", "Input1Amount", "12", "Demo, column PriceUSD", "is 5, which is $2.5 for a gram of Shake"),
+                (grades, "Shake", "PriceMultiplier", "0.5", "Demo, column PriceUSD", "up to $5.75 for it in a bag"),
+                (recipes, "Roll_PreRolls", "Input1", "TrimWaste", "Roll_PreRolls, column Input1", "Put Buds"),
+                (recipes, "Roll_PreRolls", "Output", "Bag", "Roll_PreRolls, column Output", "Put PreRoll")):
+            with self.subTest(table=table, column=column, value=value):
+                path = self.root / "Data" / table
+                was = path.read_text(encoding="utf-8")
+                self.set_cell(table, row, column, value)
+                self.assert_says(f"Row {where}: ", says, count=1)
+                path.write_text(was, encoding="utf-8")
+
+    def test_pre_rolls_without_their_rules_or_their_recipe(self):
+        self.replace("Economy/DT_PreRollRules.csv", "\nDemo,", "\nDemos,")
+        for table in ("Crafting/DT_Recipes.csv", "Crafting/DT_RecipeSteps.csv", "Crafting/DT_RecipeLearning.csv", "Progression/DT_SkillXp.csv"):
+            path = self.root / "Data" / table
+            path.write_text(path.read_text(encoding="utf-8").replace("Roll_PreRolls", "Roll_Something"), encoding="utf-8")
+        self.assert_says("Data/Economy/DT_PreRollRules.csv", "needs a row named Demo", "Data/Crafting/DT_Recipes.csv", "needs a recipe named Roll_PreRolls", count=2)
 
     def test_a_row_version_one_cant_do_without(self):
         # Nothing else in the tables points at it, and after a commit git doesn't miss it either.
@@ -942,6 +988,75 @@ class LearningARecipe(Workshop):
     def test_a_person_and_the_unlocks_that_disagree(self):
         self.set_cell("Progression/DT_Unlocks.csv", "Mylar_Plumber", "Through", "GardenClerk")
         self.assert_says("Row Mylar_Plumber, column Teacher", "DT_Unlocks", "Data/Progression/DT_Unlocks.csv", "DT_RecipeLearning", count=2)
+
+
+class ShakyHands(Workshop):
+    """The player's Nerve (C13 and M9): what rattles them, and what never calms them."""
+    EVENTS, BANDS, RULES = "Nerve/DT_NerveEvents.csv", "Nerve/DT_NerveBands.csv", "Nerve/DT_NerveRules.csv"
+
+    def calmed_by(self, name, tag):
+        path = self.root / "Data" / self.EVENTS
+        path.write_text(path.read_text(encoding="utf-8").rstrip("\n") + f"\n{name},5,{tag},-8,0,A test row.\n", encoding="utf-8")
+
+    def tagged(self, tag):
+        path = self.root / "Data/Story/DT_StoryTags.csv"
+        path.write_text(path.read_text(encoding="utf-8").rstrip("\n") + f"\nTag999,{tag},A test tag.\n", encoding="utf-8")
+
+    def test_no_product_ever_calms_anyone(self):
+        # Content rule 3, by the tag it listens to or by the row's own name.
+        path = self.root / "Data" / self.EVENTS
+        was = path.read_text(encoding="utf-8")
+        for name, tag in (("LightUp", "Use.Buds"), ("Relax", "Smoke.Evening"), ("Relax", "Product.Named"), ("QuietNeighborEvening", "Room.Gift.NameTag"),
+                          ("Relax", "Room.Buds.Tried"), ("SecondHelping", "Room.Gift.NameTag")):
+            with self.subTest(name=name, tag=tag):
+                self.calmed_by(name, tag)
+                self.assert_says(f"Row {name}, column NerveChange", "content rule 3", count=1)
+                path.write_text(was, encoding="utf-8")
+
+    def test_a_product_may_still_rattle_someone(self):
+        self.set_cell(self.EVENTS, "PatrolSlows", "Event", "Product.Named")
+        self.assertEqual(self.run_check().returncode, 0, "only calming is refused")
+
+    def test_ordinary_life_may_calm(self):
+        self.tagged("Room.Bagpipes.Played")     # not a Bag
+        self.calmed_by("Bagpipes", "Room.Bagpipes.Played")
+        result = self.run_check()
+        self.assertEqual(result.returncode, 0, result.stdout)
+
+    def test_what_a_row_does(self):
+        self.set_cell(self.EVENTS, "PoliceKnock", "NerveChange", "-8")
+        self.assert_says("Row PoliceKnock, column Jolt: ", "calming", "Put 0", count=1)
+        self.set_cell(self.EVENTS, "PoliceKnock", "NerveChange", "0")
+        self.set_cell(self.EVENTS, "PoliceKnock", "Jolt", "0")
+        self.assert_says("Row PoliceKnock, column NerveChange", "does nothing", count=1)
+
+    def test_an_event_nothing_sends_or_listed_twice(self):
+        self.set_cell(self.EVENTS, "PatrolSlows", "Event", "Heat.Patrol.Slowd")
+        self.assert_says("Row PatrolSlows, column Event", "DT_StoryTags", "Heat.Patrol.Slowed", count=1)
+        self.set_cell(self.EVENTS, "PatrolSlows", "Event", "Heat.Knock.Police")
+        self.assert_says("Row PoliceKnock, column Event", "PatrolSlows", count=1)
+
+    def test_bands(self):
+        path = self.root / "Data" / self.BANDS
+        was = path.read_text(encoding="utf-8")
+        for row, column, value, says in (
+                ("Steady", "MinNerve", "5", "has to start at 0"),
+                ("Steady", "Steadiness", "0.9", "calm hands are steady"),
+                ("Rattled", "MinNerve", "30", "has to be above OnEdge"),
+                ("Shaking", "Steadiness", "0.7", "can't be above Rattled"),
+                ("Shaking", "SleepRestore", "0", "too low")):
+            with self.subTest(row=row, column=column):
+                self.set_cell(self.BANDS, row, column, value)
+                self.assert_says(f"Row {row}, column {column}: ", says, count=1)
+                path.write_text(was, encoding="utf-8")
+
+    def test_no_rules_row(self):
+        self.replace(self.RULES, "\nDemo,", "\nDemos,")
+        self.assert_says("Data/Nerve/DT_NerveRules.csv", "needs a row named Demo", count=1)
+
+    def test_bands_and_events_that_come_after_nerve_does(self):
+        self.set_cell(self.BANDS, "Steady", "Version", "3")
+        self.assert_says("Row Steady, column Version", "Nerve arrives in version 2. Put 2", count=1)
 
 
 class NamesAndSigns(Workshop):

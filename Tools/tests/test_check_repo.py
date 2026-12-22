@@ -60,6 +60,19 @@ class CheckRepoTest(unittest.TestCase):
         for word in words:
             self.assertIn(word, self.output)
 
+    # --- The other checks ---
+
+    def test_any_check_that_fails_stops_the_push(self):
+        self.commit()
+        scripts = sorted(set(re.findall(r"python3 (Tools/[\w-]+\.py)", CHECKER)))
+        for page in ("make-storyboard", "make-style-sheet", "story"):       # each has a page or a table to keep up to date
+            self.assertIn(f"Tools/{page}.py", scripts)
+        for script in scripts:
+            with self.subTest(script):
+                self.write(script, b"raise SystemExit(1)\n")
+                self.assert_reports("Found 1 problem(s)")
+                self.write(script, b"")
+
     # --- Big files ---
 
     def test_an_ordinary_commit_is_clean(self):

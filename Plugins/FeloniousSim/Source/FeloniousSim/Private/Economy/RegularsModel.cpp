@@ -124,15 +124,6 @@ namespace EconomySim
 			(bAtDoor ? Memory->LastSaidAtDoorDay : Memory->LastSaidInTextDay) = Day;
 		}
 
-		// Product that isn't safe went home with them. A second lot doesn't start the wait again.
-		void StartSickness(FRegular& Regular, const FSetup& Setup, FMinute Now)
-		{
-			if (Regular.SickMinute <= 0)
-			{
-				Regular.SickMinute = Now + std::max(1, Setup.Trust.Rules.SickAfterHours) * MinutesPerHour;
-			}
-		}
-
 		// The friend this regular can send: a customer whose ReferredBy is them and who hasn't been sent yet.
 		int FriendToSend(const FEconomy& Economy, const FSetup& Setup, int Customer)
 		{
@@ -664,6 +655,20 @@ namespace EconomySim
 			}
 		}
 
+		void OnProductSold(FEconomy& Economy, const FSetup& Setup, int Customer, float Safety)
+		{
+			if (!Setup.Trust.bEnabled || !IsCustomer(Setup, Customer))
+			{
+				return;
+			}
+			const FTrustRules& Rules = Setup.Trust.Rules;
+			FRegular& Regular = RegularOf(Economy, Customer);
+			if (Safety < Rules.SickBelowSafety && !Setup.Customers[static_cast<size_t>(Customer)].bUndercover && Regular.SickMinute <= 0)
+			{
+				Regular.SickMinute = Economy.Minute + std::max(1, Rules.SickAfterHours) * MinutesPerHour;
+			}
+		}
+
 		void OnSale(FEconomy& Economy, const FSetup& Setup, const FOrder& Order, FCents Price, float ReferralBonus, FEvents& OutEvents)
 		{
 			if (!Setup.Trust.bEnabled || !IsCustomer(Setup, Order.Customer))
@@ -715,11 +720,7 @@ namespace EconomySim
 			Regular.LastGrade = Order.Bag.Grade;
 			Regular.LastPaidPerGram = PaidPerGram;
 
-			// A bag that isn't safe, if they're going to use it.
-			if (Order.Bag.Safety < Rules.SickBelowSafety && !Row.bUndercover)
-			{
-				StartSickness(Regular, Setup, Economy.Minute);
-			}
+			OnProductSold(Economy, Setup, Customer, Order.Bag.Safety);
 
 			if (Order.bOnCredit)
 			{
@@ -807,7 +808,7 @@ namespace EconomySim
 			}
 			if (Sample.Safety < Setup.Trust.Rules.SickBelowSafety)
 			{
-				StartSickness(Regular, Setup, Economy.Minute);
+				OnProductSold(Economy, Setup, Customer, Sample.Safety);
 				return true;
 			}
 			Regular.SampleMinute = Economy.Minute + std::max(1, Setup.Trust.Rules.SampleAfterHours) * MinutesPerHour;

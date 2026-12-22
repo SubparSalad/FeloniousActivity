@@ -180,7 +180,7 @@ Six questions. One "no" is enough to skip it.
 
 ## What costs money
 
-**Nothing here gets bought without your yes.** None of it is needed before the page.
+**Nothing here gets bought without your yes.** None of it is needed before the page. What the whole launch costs is in the [budget](../business/budget-and-timeline.md).
 
 | What | Price | When | My recommendation |
 | --- | --- | --- | --- |

@@ -3,7 +3,7 @@
 // loosely: each regular's knock keeps its own rhythm, because the rhythm is
 // how you know who is outside.
 //
-// Browsers stay silent until the first touch; unlock() is called from one.
+// Browsers stay silent until you touch the page, so wakeOn() listens for that.
 
 const KNOCKS = {
   Knock_Lenny: [0, 0.17, 0.6],
@@ -20,11 +20,13 @@ export function createSound(settings) {
   let hum = null;
   let pour = null;
 
-  function unlock() {
-    if (audio) {
-      if (audio.state === 'suspended') audio.resume();
-      return;
-    }
+  function wake() {
+    if (!audio) begin();
+    // "suspended" in most browsers, and "interrupted" on an iPhone after a call.
+    if (audio && audio.state !== 'running') audio.resume().catch(() => {}); // too early: the next touch tries again
+  }
+
+  function begin() {
     const Context = window.AudioContext || window.webkitAudioContext;
     if (!Context) return;
     try {
@@ -124,7 +126,11 @@ export function createSound(settings) {
   };
 
   return {
-    unlock,
+    // Only a touch may start the sound. A mouse or a key counts as it goes down, a finger as it
+    // lifts, and a screen reader may send nothing but the click.
+    wakeOn(target) {
+      for (const type of ['pointerdown', 'pointerup', 'touchend', 'keydown', 'click']) target.addEventListener(type, wake, true);
+    },
     volumes,
     play(name, detail) {
       if (!audio || audio.state !== 'running' || !SOUNDS[name]) return;
@@ -168,11 +174,14 @@ export function createSound(settings) {
       }
       hum.gain.setTargetAtTime(level, audio.currentTime, 0.25);
     },
-    // Stops everything while the game is paused or the page is hidden.
-    hush(quiet) {
+    // Ends everything when you leave the page. An iPhone takes the sound away then, and often never
+    // gives the same one back (WebKit bugs 276016 and 291892), so the next touch makes a new one.
+    stop() {
       if (!audio) return;
-      if (quiet) audio.suspend();
-      else audio.resume();
+      audio.close().catch(() => {});
+      audio = null;
+      hum = null;
+      pour = null;
     },
   };
 }

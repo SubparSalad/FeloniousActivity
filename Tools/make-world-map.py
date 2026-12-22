@@ -34,6 +34,7 @@ is south, so Unreal's X and Y are these numbers times 100.
 
 from __future__ import annotations
 
+import argparse
 import csv
 import heapq
 import math
@@ -41,10 +42,13 @@ import re
 import sys
 from pathlib import Path
 
+from tablekit import Named, number_problem, read_table
+
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "Data"
 WORLD = ROOT / "docs" / "world"
 DOC_PATH = WORLD / "README.md"
+ROADS, PLAN = WORLD / "roads.csv", WORLD / "build-plan.csv"
 CHECK_ONLY = "--check" in sys.argv[1:]
 STALE: list[str] = []
 problems: list[str] = []
@@ -78,6 +82,8 @@ KITS = {
     "Strip": ("Strip mall", "strip mall", "A long low roof and a sign on a pole"),
     "Farm": ("Farm", "barn", "A barn, a greenhouse and fences"),
 }
+ROAD_KINDS = ["Street", "Main", "Highway", "River", "Rail", "CityLine"]
+PLAN_KINDS = ["Kit", "Blocks", "Inside", "Set", "Look", "Speed", "Systems", "Crossing"]
 # The most of the open blocks' spending a street-selling rung may need, before it stops being believable.
 # At the door you're nearly the only seller; on the road a rival crew holds the rest.
 RUNG_SHARE_MAX = {"Corner": 0.80, "Delivery": 0.50}
@@ -104,6 +110,16 @@ def read(path: Path) -> dict[str, dict[str, str]]:
         rows = list(csv.DictReader(handle))
     key = next(iter(rows[0]))
     return {row[key]: row for row in rows}
+
+
+def road_problems(road):
+    """A road's Points are places on the map, two numbers each."""
+    pairs = [pair.split() for pair in road["Points"].split(";")]
+    wrong = next((pair for pair in pairs if len(pair) != 2 or any(map(number_problem, pair))), None)
+    if wrong is not None:
+        yield "Points", f'"{" ".join(wrong)}" isn\'t a place. Each one is two numbers with a space between, and a ; before the next.'
+    elif len(pairs) < 2:
+        yield "Points", "has one place, and a road needs at least two."
 
 
 def val(row, column) -> float:
@@ -600,9 +616,16 @@ def property_cost(row, unlocks, fronts, bills) -> str:
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description="Check the town past the one-room demo, measure it, and draw its maps.", allow_abbrev=False)
+    parser.add_argument("--check", action="store_true", help="write nothing, and fail if a picture or the doc's tables are out of date")
+    parser.parse_args()     # CHECK_ONLY, at the top, has the answer
     districts, blocks, places, properties, modes = (read(DATA / "World" / f"DT_{name}.csv") for name in
                                                     ("Districts", "Blocks", "Places", "Properties", "TravelModes"))
-    roads, plan = read(WORLD / "roads.csv"), read(WORLD / "build-plan.csv")
+    release = {"Release": RELEASES}
+    rows = read_table(ROADS, "Name", ["WidthM"], {**release, "Kind": ROAD_KINDS}, road_problems)
+    roads = Named(ROADS, {road["Name"]: road for road in rows})
+    rows = read_table(PLAN, "Item", ["Count", "WeeksEach", "ActualWeeks"], {**release, "Kind": PLAN_KINDS})
+    plan = {item["Item"]: item for item in rows}
     rungs, pacing = read(DATA / "Progression" / "DT_Rungs.csv"), read(DATA / "Progression" / "DT_Pacing.csv")
     unlocks, fronts = read(DATA / "Progression" / "DT_Unlocks.csv"), read(DATA / "Money" / "DT_FrontTypes.csv")
     bills = read(DATA / "Economy" / "DT_Bills.csv")

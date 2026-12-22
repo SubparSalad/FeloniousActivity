@@ -265,7 +265,10 @@ namespace HeatSim
 	FHeat NewHeat(const FData& Data, std::uint64_t Seed);
 
 	// Runs one in-game hour. Call once per hour from the game clock, and once for
-	// each hour skipped by sleeping, in order.
+	// each hour skipped by sleeping, in order. On the hour, call it before anything
+	// that happens at that minute is recorded, such as a knock at exactly 10 p.m.:
+	// what is recorded counts in the hour this clock is in (Saving.md, "On the hour,
+	// heat goes first").
 	FHourReport AdvanceGameHour(FHeat& Heat, const FData& Data, const FHourConditions& Conditions);
 
 	// Somebody knocked at the door (the economy's VisitorArrived). Counts the day's

@@ -644,6 +644,7 @@ GardenClerk_Sells_Weight_Calibration_01,GardenClerk,Sells_Weight_Calibration,Tex
 GardenClerk_Sells_DryingLine_01,GardenClerk,Sells_DryingLine,Text,"Dried tomatoes, how lovely. Leave room between them, so the air gets around.",4,
 GardenClerk_Sells_Jars_Cure_01,GardenClerk,Sells_Jars_Cure,Text,"Canning jars. Leave some room at the top, open them every day, and don't tell me what's in them.",4,
 GardenClerk_Sells_Bags_Mylar_50_01,GardenClerk,Sells_Bags_Mylar_50,Text,Those keep tomatoes fresh on the way to a friend's. I'm glad you have so many friends.,4,
+GardenClerk_Sells_RollingPapers_50_01,GardenClerk,Sells_RollingPapers_50,Text,"Little paper sleeves. For your seed labels, I expect. I've stopped asking what people label.",4,
 GardenClerk_Sells_Food_Plant_01,GardenClerk,Sells_Food_Plant,Text,"Half of what the label says, dear. The label wants to sell you another bottle, and so do I.",4,
 GardenClerk_Sells_Spray_Leaf_01,GardenClerk,Sells_Spray_Leaf,Text,"Get under the leaves too. And stop once it's fattening up, dear. Nobody wants spray on their salad.",4,
 GardenClerk_Sells_Traps_Sticky_01,GardenClerk,Sells_Traps_Sticky,Text,"Lay one by the pot. They only catch the flies that can fly, so let the soil dry out as well.",4,
@@ -966,6 +967,7 @@ Player_Inspect_Weight_Calibration_01,Player,Inspect_Weight_Calibration,Inspect,"
 Player_Inspect_DryingLine_01,Player,Inspect_DryingLine,Inspect,A clothesline for plants. Everything goes up wet and comes down worth more.,4,
 Player_Inspect_Jars_Cure_01,Player,Inspect_Jars_Cure,Inspect,Six glass jars. I wish the rest of the apartment shut this well.,4,
 Player_Inspect_Bags_Mylar_50_01,Player,Inspect_Bags_Mylar_50,Inspect,"Thick, shiny bags. Nothing gets out of these, not even a rumor.",4,
+Player_Inspect_RollingPapers_50_01,Player,Inspect_RollingPapers_50,Inspect,"Fifty papers. Each one is thinner than my lease, and easier to read.",4,
 Player_Inspect_Food_Plant_01,Player,Inspect_Food_Plant,Inspect,The plant gets three square meals from a bottle. I had crackers.,4,
 Player_Inspect_Spray_Leaf_01,Player,Inspect_Spray_Leaf,Inspect,It says to shake well and keep away from food. The plant and I are both nervous.,4,
 Player_Inspect_Traps_Sticky_01,Player,Inspect_Traps_Sticky,Inspect,Five yellow cards covered in glue. It's the first trap in this apartment I set on purpose.,4,
@@ -1035,6 +1037,35 @@ Player_Inspect_Clock_Home_01,Player,Inspect_Clock_Home,Inspect,Four minutes fast
 Player_Inspect_HotPlate_Home_01,Player,Inspect_HotPlate_Home,Inspect,My kitchen. It's one burner and a lot of confidence.,5,
 Player_Inspect_Peephole_Home_01,Player,Inspect_Peephole_Home,Inspect,My hallway. The light by 4C flickers. I'd notice if it stopped.,5,
 Player_Inspect_FrontDoor_Home_01,Player,Inspect_FrontDoor_Home,Inspect,"My door. I know every sound it makes, and most of the people who make them.",5,
+Player_Inspect_Closet_Leaving_01,Player,Inspect_Closet_Leaving,Inspect,An empty closet. It still smells like a secret.,6,"Lines that end in _Leaving take over once the player says yes to moving up, until the keys go back. Each thing people left in the room has one, for going into a box."
+Player_Inspect_Mattress_Leaving_01,Player,Inspect_Mattress_Leaving,Inspect,The mattress stays. We had an understanding.,6,
+Player_Inspect_Window_Leaving_01,Player,Inspect_Window_Leaving,Inspect,Calder's over there. I've been looking at it for free.,6,
+Player_Inspect_Mirror_Leaving_01,Player,Inspect_Mirror_Leaving,Inspect,Well. That's who lived here.,6,
+Player_Inspect_CashJar_Leaving_01,Player,Inspect_CashJar_Leaving,Inspect,The jar rides with me. I'm not putting it in a box marked JAR.,6,
+Player_Inspect_EvictionNotice_Leaving_01,Player,Inspect_EvictionNotice_Leaving,Inspect,"TELL PLUMBER, crossed out. I'm leaving it up. Somebody ought to read it.",6,
+Player_Inspect_Clock_Leaving_01,Player,Inspect_Clock_Leaving,Inspect,Four minutes fast. I've been early to everything in here except the rent.,6,
+Player_Inspect_Calendar_Leaving_01,Player,Inspect_Calendar_Leaving,Inspect,The next red circle isn't mine.,6,
+Player_Inspect_Radio_Leaving_01,Player,Inspect_Radio_Leaving,Inspect,"I'm leaving it on the calm station, for whoever's next.",6,
+Player_Inspect_HotPlate_Leaving_01,Player,Inspect_HotPlate_Leaving,Inspect,It stays. It was always the hot plate's apartment.,6,
+Player_Inspect_Peephole_Leaving_01,Player,Inspect_Peephole_Leaving,Inspect,One last look. An empty hallway. My favorite kind.,6,
+Player_Inspect_Floorboard_Leaving_01,Player,Inspect_Floorboard_Leaving,Inspect,It still creaks differently from the others. I'm not telling anybody.,6,
+Player_Inspect_FrontDoor_Leaving_01,Player,Inspect_FrontDoor_Leaving,Inspect,"One door, one chain, one peephole. It held.",6,
+Player_Inspect_Fridge_Leaving_01,Player,Inspect_Fridge_Leaving,Inspect,"All that's left is half a lemon. I'm not packing it. I'm not throwing it out, either.",6,
+Player_Inspect_SmokeAlarm_Leaving_01,Player,Inspect_SmokeAlarm_Leaving,Inspect,It blinked. I'm choosing to call that a goodbye.,6,
+Player_Inspect_Lamp_Leaving_01,Player,Inspect_Lamp_Leaving,Inspect,"The lamp goes in the box last, so it comes out first.",6,
+Player_Inspect_WateringCan_Leaving_01,Player,Inspect_WateringCan_Leaving,Inspect,Still the most legal thing I own.,6,
+Player_Inspect_Scale_Leaving_01,Player,Inspect_Scale_Leaving,Inspect,It says POCKET SCALE on the side. Today it's finally going in a pocket.,6,
+Player_Inspect_GhostDrawing_Leaving_01,Player,Inspect_GhostDrawing_Leaving,Inspect,The ghost comes down last. It was here first.,6,
+Player_Inspect_VendingLabel_Leaving_01,Player,Inspect_VendingLabel_Leaving,Inspect,"B4. It's going on something in the new kitchen. Always empty, always worth a try.",6,
+Player_Inspect_Wrench_Leaving_01,Player,Inspect_Wrench_Leaving,Inspect,The wrench is in my coat. It doesn't need anything. I told it where we're going.,6,
+Player_Inspect_BusPhoto_Leaving_01,Player,Inspect_BusPhoto_Leaving,Inspect,"Eleven people and a bus, wrapped in my good shirt.",6,
+Player_Inspect_Folder_Leaving_01,Player,Inspect_Folder_Leaving,Inspect,"Still empty. I packed it flat, so it stays that way.",6,
+Player_Inspect_IndexCard_Leaving_01,Player,Inspect_IndexCard_Leaving,Inspect,DON'T GET ATTACHED. It's in my wallet.,6,
+Player_Inspect_TobesClock_Leaving_01,Player,Inspect_TobesClock_Leaving,Inspect,The clock's staying. It's seen enough.,6,
+Player_Inspect_MitchCard_Leaving_01,Player,Inspect_MitchCard_Leaving,Inspect,Mitch's card. I thought about packing it. Then I thought about why.,6,
+Player_Inspect_Tin_Leaving_01,Player,Inspect_Tin_Leaving,Inspect,Doreen's tin. The lid still shuts without a sound. I marked the box KITCHEN.,6,
+Player_Inspect_Tomato_Leaving_01,Player,Inspect_Tomato_Leaving,Inspect,The tomato's riding up front.,6,
+Player_Inspect_NameTag_Leaving_01,Player,Inspect_NameTag_Leaving,Inspect,"HELLO, MY NAME IS {PlayerName}. It's stuck on the first box, so they know whose it is.",6,
 Player_StickyNote_01,Player,StickyNote,Note,CLOSET. FAN. CHAIN. THEN THE DOOR.,5,"Sticky notes in Ash's handwriting (#285), for the wall by the door."
 Player_StickyNote_02,Player,StickyNote,Note,WATER THE PLANT. THEN YOURSELF.,5,"Sticky notes in Ash's handwriting (#285), for the wall by the door."
 Player_StickyNote_03,Player,StickyNote,Note,{RentDay} IS RENT. {RentDay} IS ALWAYS RENT.,5,"Sticky notes in Ash's handwriting (#285), for the wall by the door."
@@ -1052,6 +1083,7 @@ Narrator_Goal_08,Narrator,Goal,Goal,Name your product,3,
 Narrator_Goal_09,Narrator,Goal,Goal,Make your first sale,3,
 Narrator_Goal_10,Narrator,Goal,Goal,Pay {Rent} rent by {RentDay},3,
 Narrator_GoalDebt_01,Narrator,GoalDebt,Goal,Pay Plumber {Debt} by day {DebtDueDay},4,
+Narrator_GoalMoveUp_01,Narrator,GoalMoveUp,Goal,Have {MovingUpSavings} left after day {LastDay},6,"Joins the list when the first rent is paid (MoveUp_HintPlumber, or MoveUp_HintPruitt in the short ending)."
 Narrator_NamePrompt_01,Narrator,NamePrompt,Prompt,"Name your product. It goes on every bag, and customers will ask for it by name.",1,
 Narrator_NameRefused_01,Narrator,NameRefused,Prompt,That name belongs to somebody else. Pick one that's yours.,1,
 Narrator_EvictedPlain_01,Narrator,EvictedPlain,Ending,EVICTED. Rent was due and the jar came up short. The Halcyon already has a new tenant.,1,Version 1's plain eviction screen. Version 6 replaces it with the full evicted ending.
@@ -1088,6 +1120,9 @@ Narrator_Summary_PoliceKnock_01,Narrator,Summary_PoliceKnock,Summary,A deputy kn
 Narrator_Summary_RentTomorrow_01,Narrator,Summary_RentTomorrow,Summary,Rent is due tomorrow. The cash jar knows. The cash jar is worried.,1,The night before rent day with less in the jar than the rent.
 Narrator_Summary_RentTomorrowCovered_01,Narrator,Summary_RentTomorrowCovered,Summary,Rent is due tomorrow. The cash jar knows. The cash jar has it covered.,1,The same night with the whole rent in the jar.
 Narrator_Summary_RentPaid_01,Narrator,Summary_RentPaid,Summary,Rent paid. One more week at the Halcyon. Congratulations?,1,
+Narrator_Summary_SavingsOnTrack_01,Narrator,Summary_SavingsOnTrack,Summary,One day left. The jar has tomorrow's rent and a way out in it. Try not to look pleased.,6,"The night before the last day (DemoLengthDays) in place of RentTomorrowCovered, when the jar holds the rent and MovingUpSavingsUSD too, and nothing is owed."
+Narrator_Summary_SavingsShort_01,Narrator,Summary_SavingsShort,Summary,One day left. The jar can keep you here. It can't get you out of here yet.,6,"The same night with the rent covered and not enough on top. With less than the rent, RentTomorrow still wins."
+Narrator_Summary_LastDay_01,Narrator,Summary_LastDay,Summary,"Rent paid, and that was day {LastDay}. In the morning, somebody will want to know what's next.",6,"The last night, in place of RentPaid. The ending comes the next morning."
 Narrator_Summary_RentLate_01,Narrator,Summary_RentLate,Summary,You're behind on rent. Mr. Pruitt owns tape.,2,
 Narrator_Summary_PlantDied_01,Narrator,Summary_PlantDied,Summary,"The plant died. You had one job, and it was mostly watering.",1,
 Narrator_Summary_NothingPlanted_01,Narrator,Summary_NothingPlanted,Summary,"Day one. You own a lamp, a pot and a packet of seeds that are still seeds.",1,"The plant line of the day summary, beside the money line. Shown on day one when nothing is planted. See docs/first-ten-minutes.md."

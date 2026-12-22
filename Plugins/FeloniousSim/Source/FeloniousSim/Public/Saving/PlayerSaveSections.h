@@ -13,6 +13,12 @@
 // the start come from the table and aren't in the save. With none learned nothing is added,
 // so a save from before there were any reads and writes the same bytes as ever.
 //
+// And their Nerve (NerveModel.h), whole: what a scare left that lasts, the fresh jolt and
+// its minute. A calm player adds nothing, and a save without it reads as calm.
+//
+// And their recipe notebook (RecipeNotebook.h), one note for each recipe they made, by
+// DT_Recipes row name. An empty one adds nothing either.
+//
 // The curve, the self-taught cap, what each source is worth and what each level
 // gives are tuning numbers: they come from the data tables when the game loads,
 // never from the save. So a balance patch to DT_SkillRules reaches old saves, and
@@ -28,6 +34,8 @@
 #pragma once
 
 #include "Crafting/RecipeLearning.h"
+#include "Crafting/RecipeNotebook.h"
+#include "Nerve/NerveModel.h"
 #include "Progression/SkillModel.h"
 #include "Saving/SaveFields.h"
 #include "Saving/SaveStore.h"
@@ -47,6 +55,8 @@ namespace SaveSim
 	{
 		SkillSim::FSkills Skills;        // the skill model's whole state
 		CraftSim::FKnownRecipes Recipes; // what they learned from the room and from people
+		NerveSim::FNerve Nerve;          // how rattled they are
+		CraftSim::FNotebook Notebook;    // what they wrote down about each recipe they made
 	};
 
 	// Skills: the data the skill model plays by. Only its DT_SkillXp row names are

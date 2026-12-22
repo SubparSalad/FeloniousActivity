@@ -42,6 +42,7 @@ namespace SaveSim
 		inline constexpr std::uint16_t Scale = 23;    // the scale's pan and random stream, keyed by its save id (ProductSaveSections.h)
 		inline constexpr std::uint16_t Gear = 24;     // how worn and how well built each piece of gear is, keyed by the home's save id (GearSaveSections.h)
 		inline constexpr std::uint16_t Stash = 25;    // a hiding spot the player built and what's in it, keyed by its save id (GearSaveSections.h)
+		inline constexpr std::uint16_t PreRolls = 26; // pre-rolls kept together, keyed by the save id of what holds them (version 4; PreRollSaveSections.h)
 		inline constexpr std::uint16_t Money = 30;    // cash jar, price per gram, the day's ledger (EconomySaveSections.h)
 		inline constexpr std::uint16_t Orders = 31;   // regulars, open orders, the economy's random stream (EconomySaveSections.h)
 		inline constexpr std::uint16_t Bills = 32;    // bills and rent due, eviction (EconomySaveSections.h)

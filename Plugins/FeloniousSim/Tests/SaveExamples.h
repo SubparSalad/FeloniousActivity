@@ -48,6 +48,7 @@ namespace SimTest
 		Each("scale", Section::Scale, Scale(), &WriteScale, &ReadScale);
 		Each("gear", Section::Gear, Gear(), &WriteHomeGear, &ReadHomeGear);
 		Each("stash", Section::Stash, Stash(), &WriteStash, &ReadStash);
+		Each("pre-rolls", Section::PreRolls, PreRolls(), &WritePreRolls, &ReadPreRolls);
 
 		const std::vector<std::string>& Levels = SimTest::SaveTables().Heat.LevelNames;
 		Each("heat", Section::Heat, Heat(), [&Levels](const FHeatSave& In) { return WriteHeat(In, Levels); },
@@ -96,6 +97,13 @@ namespace SimTest
 				std::vector<std::string> Notes;
 				std::string Problem;
 				return ReadEconomy(&Saved.Money, &Saved.Orders, &Saved.Bills, &Saved.Regulars, Setup, Out, Notes, Problem) && Notes.empty();
+			});
+		// The regulars once more as they are written, so a value only their section has is tried too.
+		Each("regulars", std::vector<std::uint16_t>{ Section::Regulars }, CaptureRegulars(SimTest::SaveSample::Selling(SimTest::SaveTables()), Setup), FRegularsSave{},
+			[](const FRegularsSave& In, FRegularsSave& Out)
+			{
+				std::string Problem;
+				return ReadRegulars(WriteRegulars(In), Out, Problem);
 			});
 	}
 }
