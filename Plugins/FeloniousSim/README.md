@@ -284,7 +284,7 @@ That found one bug in the selling model. The minute a regular's next text came d
 bash Tools/test-sim.sh
 ```
 
-It needs a C++ compiler, which CachyOS has once `base-devel` is installed (`sudo pacman -S --needed base-devel`). It takes under half a minute and ends with `580 of 581 tests passed.` GitHub runs it on every push too.
+It needs a C++ compiler, which CachyOS has once `base-devel` is installed (`sudo pacman -S --needed base-devel`). It takes under half a minute and ends with `581 of 581 tests passed.` GitHub runs it on every push too.
 
 ## Switch it on in Unreal (build week 1)
 

@@ -215,7 +215,7 @@ export function momentsOf(data) {
   // What the game did while something was going on: a line of the night, or a moment of its own.
   function news(step, title, lines = [], marks = []) {
     let moment;
-    if (night) moment = add(night, step, `${title}.`, ...lines);
+    if (night) moment = add(night, step, [`${title}.`, ...lines].join(' '));
     else moment = start(step, 'saw', title, lines);
     for (const kind of marks) mark(moment, kind);
     return moment;

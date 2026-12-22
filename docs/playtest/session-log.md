@@ -74,6 +74,8 @@ It takes about ten seconds and changes nothing. Give it several logs and the tes
 
 **Doing something** counts ten seconds from each thing they did, because the log can't see somebody thinking. **Nothing needed doing** isn't the same as bored: they may have been enjoying the view. Your sheet says which.
 
+**To see why a number came out as it did,** [step through the run](step-through.md): the same log as a page in your browser, one moment at a time, with `bash Tools/replay-session.sh --walk F1.log`.
+
 [Findings](findings.md#from-a-finding-to-a-number) goes from each of these rows to the number that moves it.
 
 ### When the replay disagrees
