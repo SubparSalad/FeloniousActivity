@@ -1205,5 +1205,5 @@ SIM_TEST("genetics: breeding 20,000 seeds and crosses takes well under a second"
 	}
 	const double Seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - Start).count();
 	EXPECT_TRUE(std::isfinite(Total), "the numbers stay finite");
-	EXPECT_LT(Seconds, 0.5, "20,000 seeds and crosses, in seconds");
+	EXPECT_SECONDS(Seconds, 0.5, "20,000 seeds and crosses, in seconds");
 }
