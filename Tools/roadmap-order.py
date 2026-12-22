@@ -17,6 +17,7 @@ it needs, or leaves out a piece of the town from before launch.
 
 from __future__ import annotations
 
+import argparse
 import csv
 import re
 import sys
@@ -124,6 +125,9 @@ def piece_table(rows: list[dict], stages: list[str]) -> str:
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description="Add up the roadmap's build weeks, as it is now and as proposed.")
+    parser.add_argument("--check", action="store_true", help="write nothing, and fail if the page is old")
+    options = parser.parse_args()
     rows = load()
     check_order(rows)
     now, proposed = fill(rows, "Now", NOW), fill(rows, "Proposed", PROPOSED)
@@ -152,7 +156,7 @@ def main() -> int:
         if not pattern.search(new):
             problems.append(f"The page has no place for the table '{key}'")
         new = pattern.sub(lambda match: match[1] + body + "\n" + match[2], new)
-    if "--check" in sys.argv[1:]:
+    if options.check:
         if new != old:
             problems.append("The page's tables are old. Run: python3 Tools/roadmap-order.py")
     elif new != old:

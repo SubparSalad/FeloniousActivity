@@ -10,12 +10,14 @@
 #include "HeatData.h"
 #include "LaunderingData.h"
 #include "PlantData.h"
+#include "RecipeLearningData.h"
 #include "SkillData.h"
 #include "StashData.h"
 #include "TestFramework.h"
 
 #include "Case/CaseModel.h"
 #include "Crafting/CraftModel.h"
+#include "Crafting/RecipeLearning.h"
 #include "Economy/EconomyModel.h"
 #include "Growing/PlantModel.h"
 #include "Heat/HeatModel.h"
@@ -48,6 +50,11 @@ namespace
 		static const SimTest::FStashDataLoad Loaded = SimTest::LoadStashData(Root() + "/Data", "FullDemo", 2);
 		return Loaded.Data;
 	}
+
+	// Long after anything in these tests was built, when no work looks new any more. The tests
+	// that aren't about the fresh look ask then.
+	constexpr FMinute OneDay = 24 * 60;
+	constexpr FMinute Settled = 1000 * OneDay;
 
 	// A made-up spot with round numbers, for rules that hold whatever the tables say:
 	// 2 liters, half the smell, a best concealment of 80, 1 liter per 100 g and 0.1 per $1,000.
@@ -130,7 +137,7 @@ namespace
 	std::string Describe(const FStash& Stash)
 	{
 		std::string Text = (Stash.bBuilt ? "built " : "not built ") + std::to_string(Stash.Finish) + " at " + std::to_string(Stash.BuiltAtMinute)
-			+ ", next bag " + std::to_string(Stash.NextBagId) + ", cash " + std::to_string(Stash.Cash);
+			+ ", next bag " + std::to_string(Stash.NextBagId) + ", aged " + std::to_string(Stash.Aged) + ", cash " + std::to_string(Stash.Cash);
 		for (const FStoredBag& Stored : Stash.Bags)
 		{
 			Text += ", bag " + std::to_string(Stored.Id) + " " + std::to_string(Stored.Bag.TrueGrams) + " g";
@@ -139,14 +146,14 @@ namespace
 	}
 
 	// How many of these searches walk past a stash like this one.
-	int SearchesThatMiss(const FStash& Stash, const FData& Data, int Searches)
+	int SearchesThatMiss(const FStash& Stash, const FData& Data, int Searches, FMinute Minute = Settled)
 	{
 		CraftSim::FRandom Random = CraftSim::SeededRandom(116);
 		int Missed = 0;
 		for (int Index = 0; Index < Searches; ++Index)
 		{
 			FStash Copy = Stash;
-			Missed += Search(Copy, Data, Random).bFound ? 0 : 1;
+			Missed += Search(Copy, Data, Minute, Random).bFound ? 0 : 1;
 		}
 		return Missed;
 	}
@@ -189,6 +196,8 @@ SIM_TEST("the check on the stash's numbers catches a spot that holds nothing, on
 	EXPECT_TRUE(Problems(With([](FData& D) { D.Spot.SmellReductionPercent = 101.f; })) == 1, "more than all of the smell");
 	EXPECT_TRUE(Problems(With([](FData& D) { D.Rules.LitersPer100Grams = 0.f; })) == 1, "product that takes no room");
 	EXPECT_TRUE(Problems(With([](FData& D) { D.Rules.LitersPer1000USD = 60.f; })) == 1, "milliliters typed where liters go");
+	EXPECT_TRUE(Problems(With([](FData& D) { D.Rules.FreshDays = 3.f; D.Rules.FreshConcealmentPercent = 100.f; })) == 1, "a new look that changes nothing");
+	EXPECT_TRUE(Problems(With([](FData& D) { D.Rules.FreshDays = 300.f; })) >= 1, "work that looks new for most of a year");
 	EXPECT_TRUE(Problems(With([NaN](FData& D) { D.Spot.SizeLiters = NaN; })) >= 1, "a size that isn't a number");
 }
 
@@ -200,7 +209,7 @@ SIM_TEST("there's no stash until it's built: it holds nothing, hides nothing and
 	const FData Data = RoundNumbers();
 	FStash Stash;
 	const std::string Before = Describe(Stash);
-	const FSpot Spot = SpotOf(Stash, Data);
+	const FSpot Spot = SpotOf(Stash, Data, Settled);
 	EXPECT_TRUE(Spot.SizeLiters == 0.f && Spot.SmellReductionPercent == 0.f && Spot.Concealment == 0.f, "nothing to read yet");
 	FCents Jar = Dollars(50);
 	CraftSim::FBag Bag;
@@ -208,7 +217,7 @@ SIM_TEST("there's no stash until it's built: it holds nothing, hides nothing and
 	EXPECT_TRUE(PutCash(Stash, Data, Jar, Dollars(20)) == EResult::NotBuilt && TakeCash(Stash, Data, Jar, Dollars(20)) == EResult::NotBuilt,
 		"no cash in or out");
 	CraftSim::FRandom Random = CraftSim::SeededRandom(1);
-	EXPECT_TRUE(!Search(Stash, Data, Random).bFound, "and a search finds nothing");
+	EXPECT_TRUE(!Search(Stash, Data, Settled, Random).bFound, "and a search finds nothing");
 	EXPECT_TRUE(Jar == Dollars(50) && Describe(Stash) == Before, "nothing changed");
 }
 
@@ -232,7 +241,7 @@ SIM_TEST("a craft that made nothing builds nothing, and a cracked board still ma
 	const CraftSim::FCraftResult Cracked = Hands(1.6f, 0.98f);
 	EXPECT_TRUE(Cracked.bHazard, "levering that hard cracks the board");
 	EXPECT_TRUE(Build(Stash, Version2(), Cracked, 0) == EResult::Done, "but there's a hole under it all the same");
-	EXPECT_LT(SpotOf(Stash, Version2()).Concealment, SpotOf(Built(Version2(), CarefulHands()), Version2()).Concealment, "a cracked board shows");
+	EXPECT_LT(SpotOf(Stash, Version2(), Settled).Concealment, SpotOf(Built(Version2(), CarefulHands()), Version2(), Settled).Concealment, "a cracked board shows");
 }
 
 // ---------------------------------------------------------------------------
@@ -245,9 +254,9 @@ SIM_TEST("concealment is the spot's best times the build's finish")
 	for (const float Finish : { 0.f, 0.25f, 0.5f, 1.f })
 	{
 		Work.Finish = Finish;
-		EXPECT_NEAR(SpotOf(Built(RoundNumbers(), Work), RoundNumbers()).Concealment, 80.f * Finish, 1e-4, "a best of 80 at finish " + SimTest::Num(Finish));
+		EXPECT_NEAR(SpotOf(Built(RoundNumbers(), Work), RoundNumbers(), Settled).Concealment, 80.f * Finish, 1e-4, "a best of 80 at finish " + SimTest::Num(Finish));
 	}
-	const float Perfect = SpotOf(Built(Version2(), Hands(1.f, 1.f)), Version2()).Concealment;
+	const float Perfect = SpotOf(Built(Version2(), Hands(1.f, 1.f)), Version2(), Settled).Concealment;
 	EXPECT_NEAR(Perfect, SimTest::FCraftData::Number(Crafting().Equipment, "Stash_Floorboard", "EffectAmount"), 1e-4,
 		"perfect hands reach the number in DT_Equipment");
 }
@@ -256,8 +265,8 @@ SIM_TEST("a careful build hides better than a rushed one: more searches walk rig
 {
 	const FStash Careful = Built(Version2(), CarefulHands());
 	const FStash Rushed = Built(Version2(), RushedHands());
-	const float CarefulHides = SpotOf(Careful, Version2()).Concealment;
-	const float RushedHides = SpotOf(Rushed, Version2()).Concealment;
+	const float CarefulHides = SpotOf(Careful, Version2(), Settled).Concealment;
+	const float RushedHides = SpotOf(Rushed, Version2(), Settled).Concealment;
 	EXPECT_GT(CarefulHides, RushedHides + 10.f, "care is worth more than ten searches in a hundred");
 	EXPECT_LT(CarefulHides, 100.f, "but nothing is hidden for certain");
 	EXPECT_GT(RushedHides, 0.f, "and a rushed one still beats the table");
@@ -284,7 +293,7 @@ SIM_TEST("a full stash refuses the next bag, which stays in your hands, and take
 		++Bags;
 	}
 	EXPECT_TRUE(Bags >= 3 && Bags < 1000, "it holds a few ounces and then it's full, not " + std::to_string(Bags));
-	EXPECT_LE(UsedLiters(Stash, Version2()), SpotOf(Stash, Version2()).SizeLiters + 1e-4f, "never more than it holds");
+	EXPECT_LE(UsedLiters(Stash, Version2()), SpotOf(Stash, Version2(), Settled).SizeLiters + 1e-4f, "never more than it holds");
 	const std::string Full = Describe(Stash);
 	int Id = 99;
 	EXPECT_TRUE(PutBag(Stash, Version2(), BagOf(Ounce), Id) == EResult::Full && Id == 0, "one more doesn't go in");
@@ -447,7 +456,7 @@ SIM_TEST("less smell gets out of the stash: 30% less from a bag in it than from 
 	Batch.AromaKeep = 1.f;
 	const float Smell = PlantSim::SmellOf(Batch, Plants.RulesRow("Demo"));
 	const float Baggie = SimTest::FCraftData::Number(Crafting().Equipment, "Baggies_100", "SmellReductionPercent");
-	const FSpot Spot = SpotOf(Built(Version2(), RushedHands()), Version2());
+	const FSpot Spot = SpotOf(Built(Version2(), RushedHands()), Version2(), Settled);
 
 	const float OnTheTable[] = { Baggie };
 	const float InTheStash[] = { Baggie, Spot.SmellReductionPercent };
@@ -490,7 +499,7 @@ namespace
 		{
 			FStash Stash = Stocked();
 			CraftSim::FRandom Random = CraftSim::SeededRandom(Seed);
-			if (Search(Stash, Version2(), Random).bFound == bFinds)
+			if (Search(Stash, Version2(), Settled, Random).bFound == bFinds)
 			{
 				return CraftSim::SeededRandom(Seed);
 			}
@@ -504,7 +513,7 @@ SIM_TEST("a search that finds the stash takes everything in it, and the case fil
 {
 	FStash Stash = Stocked();
 	CraftSim::FRandom Random = StreamThat(true);
-	const FFound Found = Search(Stash, Version2(), Random);
+	const FFound Found = Search(Stash, Version2(), Settled, Random);
 	EXPECT_TRUE(Found.bFound && Found.Bags.size() == 2 && Found.Cash == Dollars(400), "they have both bags and the cash");
 	EXPECT_NEAR(Found.ProductGrams, 56.f, 1e-4, "two ounces");
 	EXPECT_TRUE(Stash.Bags.empty() && Stash.Cash == 0, "and the stash is empty");
@@ -535,7 +544,7 @@ SIM_TEST("a search that misses the stash leaves everything in it, and an empty-h
 	FStash Stash = Stocked();
 	const std::string Before = Describe(Stash);
 	CraftSim::FRandom Random = StreamThat(false);
-	const FFound Missed = Search(Stash, Version2(), Random);
+	const FFound Missed = Search(Stash, Version2(), Settled, Random);
 	EXPECT_TRUE(!Missed.bFound && Missed.Bags.empty() && Missed.ProductGrams == 0.f && Missed.Cash == 0, "they have nothing");
 	EXPECT_TRUE(Describe(Stash) == Before, "and everything is where you left it");
 
@@ -565,11 +574,192 @@ SIM_TEST("the same search gives the same answer every time, and each one is a fr
 	{
 		FStash A = Stocked();
 		FStash B = Stocked();
-		const bool bFirst = Search(A, Version2(), Once).bFound;
-		EXPECT_TRUE(bFirst == Search(B, Version2(), Again).bFound, "search " + std::to_string(Index) + " replays the same");
+		const bool bFirst = Search(A, Version2(), Settled, Once).bFound;
+		EXPECT_TRUE(bFirst == Search(B, Version2(), Settled, Again).bFound, "search " + std::to_string(Index) + " replays the same");
 		Finds += bFirst ? 1 : 0;
 	}
 	EXPECT_TRUE(Finds > 0 && Finds < 200, "some of them find it and some don't");
+}
+
+// ---------------------------------------------------------------------------
+// New work looks new (C17)
+
+namespace
+{
+	// RoundNumbers with a fresh look: a spot starts at a quarter of its concealment, and looks old after 4 days.
+	FData RoundAndFresh()
+	{
+		FData Data = RoundNumbers();
+		Data.Rules.FreshDays = 4.f;
+		Data.Rules.FreshConcealmentPercent = 25.f;
+		return Data;
+	}
+
+	// Work with this finish, whatever the recipe.
+	CraftSim::FCraftResult WorkOf(float Finish)
+	{
+		CraftSim::FCraftResult Work;
+		Work.OutputAmount = 1.f;
+		Work.Finish = Finish;
+		return Work;
+	}
+
+	// The Age_FloorStash craft, by how much of the new look comes off.
+	CraftSim::FCraftResult Aging(float Dulled)
+	{
+		return CraftSim::Craft(Crafting().Recipe("Age_FloorStash"), Crafting().RulesFor("Demo", "Demo"), CraftSim::FCrafter{}, &Dulled, 1, 0.f);
+	}
+}
+
+SIM_TEST("new work looks new: a stash hides worst the minute it's built, better every hour, and at its best once it looks old")
+{
+	const FData Data = RoundAndFresh();
+	const FMinute BuiltAt = 3 * OneDay + 100;
+	const FStash Stash = Built(Data, WorkOf(1.f), BuiltAt);
+	EXPECT_NEAR(FreshLook(Stash, Data, BuiltAt), 1.f, 1e-6, "brand new");
+	EXPECT_NEAR(SpotOf(Stash, Data, BuiltAt).Concealment, 20.f, 1e-4, "hides a quarter as well as its best of 80");
+	EXPECT_NEAR(FreshLook(Stash, Data, BuiltAt + 2 * OneDay), 0.5f, 1e-6, "halfway there");
+	EXPECT_NEAR(SpotOf(Stash, Data, BuiltAt + 2 * OneDay).Concealment, 50.f, 1e-4, "is halfway between");
+	float Last = 0.f;
+	for (FMinute Hour = 0; Hour <= 4 * 24; ++Hour)
+	{
+		const float Hides = SpotOf(Stash, Data, BuiltAt + Hour * 60).Concealment;
+		EXPECT_GT(Hides, Last, "hour " + std::to_string(Hour) + " hides better than the one before");
+		Last = Hides;
+	}
+	EXPECT_TRUE(Last == 80.f && FreshLook(Stash, Data, BuiltAt + 4 * OneDay) == 0.f, "after four days nothing about it looks new");
+	EXPECT_TRUE(SpotOf(Stash, Data, Settled).Concealment == 80.f, "and it stays that way");
+}
+
+SIM_TEST("in the demo a new stash is easier to find for a few days, however well it was built, and care still beats a rush")
+{
+	const FData& Data = Version2();
+	EXPECT_TRUE(Data.Rules.FreshDays >= 2.f && Data.Rules.FreshDays <= 5.f, "a few in-game days, not " + SimTest::Num(Data.Rules.FreshDays));
+	const FMinute OldAt = static_cast<FMinute>(Data.Rules.FreshDays * static_cast<float>(OneDay));
+	const FStash Careful = Built(Data, CarefulHands());
+	const FStash Rushed = Built(Data, RushedHands());
+	const int Searches = 20000;
+	const auto Missed = [&Data](const FStash& Stash, FMinute Minute)
+	{
+		return 100.f * static_cast<float>(SearchesThatMiss(Stash, Data, Searches, Minute)) / static_cast<float>(Searches);
+	};
+	const float CarefulNew = Missed(Careful, 0);
+	const float CarefulOld = Missed(Careful, OldAt);
+	const float RushedNew = Missed(Rushed, 0);
+	const float RushedOld = Missed(Rushed, OldAt);
+	EXPECT_NEAR(CarefulNew, SpotOf(Careful, Data, 0).Concealment, 1.5, "searches go by how it looks right now");
+	EXPECT_GT(CarefulOld, CarefulNew + 15.f, "waiting is worth more than fifteen searches in a hundred");
+	EXPECT_GT(RushedOld, RushedNew + 10.f, "for a rushed one too");
+	EXPECT_GT(CarefulNew, RushedNew + 5.f, "a careful build still hides better the day it's built");
+	EXPECT_GT(RushedNew, 0.f, "and even a new, rushed one beats the table");
+	std::printf("    of 100 searches, a careful stash is missed by %.0f the day it's built and %.0f after %.0f days; a rushed one by %.0f and %.0f\n",
+		static_cast<double>(CarefulNew), static_cast<double>(CarefulOld), static_cast<double>(Data.Rules.FreshDays),
+		static_cast<double>(RushedNew), static_cast<double>(RushedOld));
+}
+
+SIM_TEST("looking new changes only how well a stash hides: not its size, not the smell, not what's in it")
+{
+	const FData& Data = Version2();
+	const FStash Stash = Stocked();
+	const FSpot New = SpotOf(Stash, Data, 0);
+	const FSpot Old = SpotOf(Stash, Data, Settled);
+	EXPECT_TRUE(New.SizeLiters == Old.SizeLiters && New.SmellReductionPercent == Old.SmellReductionPercent, "the same hole, the same smell");
+	EXPECT_LT(New.Concealment, Old.Concealment, "but easier to spot");
+}
+
+SIM_TEST("aging a new stash makes it hide like an old one at once, and a rushed job of it takes off only some of the new look")
+{
+	const FData& Data = Version2();
+	const float Best = SpotOf(Built(Data, CarefulHands()), Data, Settled).Concealment;
+	const float Untouched = SpotOf(Built(Data, CarefulHands()), Data, 0).Concealment;
+	FStash Neat = Built(Data, CarefulHands());
+	EXPECT_TRUE(Age(Neat, Data, Aging(1.f), 60) == EResult::Done, "an hour after it's built");
+	EXPECT_TRUE(FreshLook(Neat, Data, 60) == 0.f && SpotOf(Neat, Data, 60).Concealment == Best, "it already hides as well as it ever will");
+	FStash Rushed = Built(Data, CarefulHands());
+	EXPECT_TRUE(Age(Rushed, Data, Aging(0.6f), 0) == EResult::Done, "a rushed job");
+	EXPECT_GT(SpotOf(Rushed, Data, 0).Concealment, Untouched + 1.f, "helps");
+	EXPECT_LT(SpotOf(Rushed, Data, 0).Concealment, Best - 1.f, "but some of it still shows");
+	EXPECT_TRUE(SpotOf(Rushed, Data, Settled).Concealment == Best, "and time does the rest");
+}
+
+SIM_TEST("aging again can only help: the best job counts, and there's nothing to do once it looks old")
+{
+	const FData Data = RoundAndFresh();
+	FStash Stash = Built(Data, WorkOf(1.f));
+	EXPECT_TRUE(Age(Stash, Data, WorkOf(0.5f), 0) == EResult::Done, "half of it off");
+	EXPECT_NEAR(SpotOf(Stash, Data, 0).Concealment, 50.f, 1e-4, "is half the way to 80");
+	EXPECT_TRUE(Age(Stash, Data, WorkOf(0.2f), 0) == EResult::Done, "a worse job after it");
+	EXPECT_NEAR(SpotOf(Stash, Data, 0).Concealment, 50.f, 1e-4, "makes it look no newer, and two poor jobs don't add up to a good one");
+	EXPECT_TRUE(Age(Stash, Data, WorkOf(1.f), 0) == EResult::Done && SpotOf(Stash, Data, 0).Concealment == 80.f, "a perfect one finishes it");
+	const std::string Before = Describe(Stash);
+	EXPECT_TRUE(Age(Stash, Data, WorkOf(1.f), 0) == EResult::LooksOld && Describe(Stash) == Before, "then there's nothing left to do");
+	FStash Waited = Built(Data, WorkOf(1.f));
+	EXPECT_TRUE(Age(Waited, Data, WorkOf(1.f), 4 * OneDay) == EResult::LooksOld && Waited.Aged == 0.f, "nor when time did it");
+}
+
+SIM_TEST("aging needs a stash and finished work, and never makes a poor build hide well")
+{
+	const FData Data = RoundAndFresh();
+	FStash None;
+	EXPECT_TRUE(Age(None, Data, WorkOf(1.f), 0) == EResult::NotBuilt && None.Aged == 0.f && FreshLook(None, Data, 0) == 0.f, "a plain floor");
+	FStash Poor = Built(Data, WorkOf(0.25f));
+	EXPECT_TRUE(Age(Poor, Data, CraftSim::FCraftResult{}, 0) == EResult::BuildFailed && Poor.Aged == 0.f, "work that made nothing");
+	EXPECT_TRUE(Age(Poor, Data, WorkOf(1.f), 0) == EResult::Done, "a perfect job on a poor build");
+	EXPECT_NEAR(SpotOf(Poor, Data, 0).Concealment, 20.f, 1e-4, "still hides a quarter as well as the best");
+}
+
+SIM_TEST("the Age recipe: learned with the board, quicker than the build, quiet, and all it needs is the stash")
+{
+	const SimTest::FCraftRecipeRow& Row = Crafting().Recipes.at("Age_FloorStash");
+	const SimTest::FCraftRecipeRow& Build = Crafting().Recipes.at("Build_FloorStash");
+	EXPECT_TRUE(Row.Version == Build.Version, "it arrives with the stash");
+	EXPECT_TRUE(Row.Inputs[0] == Build.Output && Row.Output == Build.Output && Row.Inputs[1] == "None", "the same stash comes back, and nothing is used up");
+	EXPECT_LT(Row.Recipe.WorkMinutes, Build.Recipe.WorkMinutes, "it's the shorter job");
+	const CraftSim::FLessons Lessons = SimTest::LoadLearningData(Root() + "/Data").In(2);
+	CraftSim::FKnownRecipes Known;
+	CraftSim::FCraftContext Floor;
+	Floor.bAtStation = Row.Station == "None";
+	Floor.bHasTool = Row.Tool == "None";
+	Floor.bKnowsRecipe = CraftSim::Knows(Known, Lessons, "Age_FloorStash");
+	Floor.InputsOnHand[0] = 1.f;
+	EXPECT_TRUE(CraftSim::CheckCanCraft(Row.Recipe, Floor) == CraftSim::ECraftCheck::NotLearned, "nobody hears of it before they find the board");
+	CraftSim::LearnFromEvent(Known, Lessons, "Room.Floorboard.Opened", 0);
+	Floor.bKnowsRecipe = CraftSim::Knows(Known, Lessons, "Age_FloorStash");
+	EXPECT_TRUE(CraftSim::CheckCanCraft(Row.Recipe, Floor) == CraftSim::ECraftCheck::Ok, "then bare hands will do, right where it is");
+	Floor.InputsOnHand[0] = 0.f;
+	EXPECT_TRUE(CraftSim::CheckCanCraft(Row.Recipe, Floor) == CraftSim::ECraftCheck::MissingInput, "once there is a stash");
+	EXPECT_TRUE(!Aging(5.f).bHazard && !Aging(0.f).bRuined, "it can't go loudly wrong");
+	EXPECT_GT(Aging(0.f).Finish, 0.f, "even a poor job takes a little off");
+}
+
+SIM_TEST("odd clocks and broken numbers never make a stash hide better than its best, or take the fresh look out of range")
+{
+	const float NaN = std::numeric_limits<float>::quiet_NaN();
+	const float Infinity = std::numeric_limits<float>::infinity();
+	const FMinute Clocks[] = { std::numeric_limits<FMinute>::min(), -1, 0, 1, OneDay, Settled, std::numeric_limits<FMinute>::max() };
+	for (const FMinute BuiltAt : Clocks)
+	{
+		for (const FMinute Minute : Clocks)
+		{
+			for (const float Bad : { NaN, Infinity, -Infinity, -1.f, 0.f, 1.f, 1000.f })
+			{
+				for (int Which = 0; Which < 3; ++Which)
+				{
+					FData Data = RoundAndFresh();
+					FStash Stash = Built(Data, WorkOf(1.f), BuiltAt);
+					(Which == 0 ? Data.Rules.FreshDays : Which == 1 ? Data.Rules.FreshConcealmentPercent : Stash.Aged) = Bad;
+					const float Look = FreshLook(Stash, Data, Minute);
+					const float Hides = SpotOf(Stash, Data, Minute).Concealment;
+					EXPECT_TRUE(Look >= 0.f && Look <= 1.f && Hides >= 0.f && Hides <= 80.f, "with " + SimTest::Num(Bad) + " it's still in range");
+				}
+			}
+		}
+	}
+	const FData Data = RoundAndFresh();
+	EXPECT_TRUE(FreshLook(Built(Data, WorkOf(1.f), 500), Data, 100) == 1.f, "a clock behind the build is a brand-new stash, not a newer one");
+	FStash Stash = Built(Data, WorkOf(1.f));
+	EXPECT_TRUE(Age(Stash, Data, WorkOf(NaN), 0) == EResult::Done && Stash.Aged == 0.f, "work with no real finish takes nothing off");
+	EXPECT_TRUE(Age(Stash, Data, WorkOf(Infinity), 0) == EResult::Done && Stash.Aged >= 0.f && Stash.Aged <= 1.f, "nor more than all of it");
 }
 
 // ---------------------------------------------------------------------------
@@ -609,15 +799,16 @@ SIM_TEST("switched off, every stash call says so and changes nothing, even with 
 			int Id = 5;
 			CraftSim::FBag Bag = BagOf(7.f);
 			EXPECT_TRUE(Build(Stash, Data, CarefulHands(), 100) == EResult::Off, "no building");
+			EXPECT_TRUE(Age(Stash, Data, WorkOf(1.f), 100) == EResult::Off && FreshLook(Stash, Data, 100) == 0.f, "no aging, and nothing looks new");
 			EXPECT_TRUE(PutBag(Stash, Data, BagOf(1.f), Id) == EResult::Off && Id == 0, "nothing in");
 			EXPECT_TRUE(TakeBag(Stash, Data, 1, Bag) == EResult::Off && Bag.TrueGrams == 7.f, "nothing out");
 			EXPECT_TRUE(PutCash(Stash, Data, Jar, Dollars(20)) == EResult::Off && TakeCash(Stash, Data, Jar, Dollars(20)) == EResult::Off
 				&& Jar == Dollars(100), "no cash either way");
-			const FSpot Spot = SpotOf(Stash, Data);
+			const FSpot Spot = SpotOf(Stash, Data, Settled);
 			EXPECT_TRUE(Spot.SizeLiters == 0.f && Spot.SmellReductionPercent == 0.f && Spot.Concealment == 0.f && UsedLiters(Stash, Data) == 0.f,
 				"nothing to read");
 			CraftSim::FRandom Random = CraftSim::SeededRandom(3);
-			EXPECT_TRUE(!Search(Stash, Data, Random).bFound && Random.State == CraftSim::SeededRandom(3).State, "nothing to find, and the dice don't move");
+			EXPECT_TRUE(!Search(Stash, Data, Settled, Random).bFound && Random.State == CraftSim::SeededRandom(3).State, "nothing to find, and the dice don't move");
 			EXPECT_TRUE(Describe(Stash) == Describe(Start), "and it is as it was: " + Describe(Stash));
 		}
 	}
@@ -627,7 +818,7 @@ namespace
 {
 	// Two weeks of the one-room demo, as text: every order, sale and rent day, and all the
 	// heat and police business, hour by hour, with an ounce bag at home that smells. With a
-	// stash's data, everything a stash can do is tried too: it's built on day 2, takes the bag
+	// stash's data, everything a stash can do is tried too: it's built on day 2 and aged on day 3, takes the bag
 	// and most of the jar every night and gives the cash back every morning, and police search
 	// it on day 10.
 	std::string PlayDemo(const EconomySim::FSetup& Selling, const HeatSim::FData& Heat, const CaseSim::FData& CaseData, const FData* StashData)
@@ -691,6 +882,10 @@ namespace
 					Build(Stash, Data, CarefulHands(), Economy.Minute);
 					TakeCash(Stash, Data, Economy.Cash, Stash.Cash);
 				}
+				if (Day == 3 && Hour == 9)
+				{
+					Age(Stash, Data, Aging(0.8f), Economy.Minute);
+				}
 				if (bBagAtHome && StashedBag == 0 && Hour == 20)
 				{
 					PutBag(Stash, Data, Bag, StashedBag);
@@ -701,14 +896,14 @@ namespace
 				}
 				if (Day == 10 && Hour == 4)
 				{
-					const FFound Taken = Search(Stash, Data, Dice);
+					const FFound Taken = Search(Stash, Data, Economy.Minute, Dice);
 					bBagAtHome = bBagAtHome && Taken.Bags.empty();
 					Found.ProductGrams = Taken.ProductGrams;
 					Found.CashCents = Taken.Cash;
 				}
 			}
 			// The bag's own packaging, then whatever it's in.
-			const float Barriers[] = { 20.f, StashedBag != 0 ? SpotOf(Stash, Data).SmellReductionPercent : 0.f };
+			const float Barriers[] = { 20.f, StashedBag != 0 ? SpotOf(Stash, Data, Economy.Minute).SmellReductionPercent : 0.f };
 			HeatSim::FHourConditions Smelly;
 			Smelly.SmellInHallway = bBagAtHome ? HeatSim::SmellReachingHallway(RawSmell, Barriers, 2) : 0.f;
 			const HeatSim::FHourReport Now = HeatSim::AdvanceGameHour(Room, Heat, Smelly);
@@ -775,14 +970,14 @@ SIM_TEST("broken numbers never lose anything, never make room and never hide a s
 		FData NoSpot = RoundNumbers();
 		NoSpot.Spot = { Bad, Bad, Bad };
 		FStash Odd = Built(NoSpot, CarefulHands());
-		const FSpot Spot = SpotOf(Odd, NoSpot);
+		const FSpot Spot = SpotOf(Odd, NoSpot, Settled);
 		EXPECT_TRUE(Spot.SizeLiters >= 0.f && std::isfinite(Spot.SizeLiters) && Spot.SmellReductionPercent >= 0.f && Spot.SmellReductionPercent <= 100.f
 			&& Spot.Concealment >= 0.f && Spot.Concealment <= 100.f, What + " as the spot's row, what the game reads is still in range");
 		EXPECT_TRUE(Put(Odd, NoSpot, 1.f) == EResult::Full, What + " as its size, nothing fits");
 
 		CraftSim::FCraftResult Work = CarefulHands();
 		Work.Finish = Bad;
-		const float Concealment = SpotOf(Built(RoundNumbers(), Work), RoundNumbers()).Concealment;
+		const float Concealment = SpotOf(Built(RoundNumbers(), Work), RoundNumbers(), Settled).Concealment;
 		EXPECT_TRUE(Concealment >= 0.f && Concealment <= 80.f, What + " as the finish, it hides no better than its best");
 	}
 	FStash Stash = Built(RoundNumbers(), CarefulHands());

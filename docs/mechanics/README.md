@@ -2,7 +2,7 @@
 
 The design doc and the 500-idea list hold hundreds of ideas, most of them one line long. This folder takes ten mechanics and works each one out the whole way: how it plays moment to moment, the rules and numbers underneath, how it connects to growing, money, heat and the story, the data tables it needs, the smallest version worth building, and the test that says it's done.
 
-Nothing here is built yet, and nothing here changes version one. Each mechanic names the demo version or update it belongs to, so it waits there (CLAUDE.md's scope guard). They're numbered M1 to M10 so you can keep or cut them by number, the same way as the design doc. Kept ones get a # number when they move into the design doc.
+Two of them have code already, built ahead and switched off: [M7's diary](../../Plugins/FeloniousSim/README.md#how-regulars-remember-in-short-demo-version-3) and the first slice of [M9, Nerve](../../Plugins/FeloniousSim/README.md#how-nerve-works-in-short). The rest isn't built, and nothing here changes version one. Each mechanic names the demo version or update it belongs to, so it waits there (CLAUDE.md's scope guard). They're numbered M1 to M10 so you can keep or cut them by number, the same way as the design doc. Kept ones get a # number when they move into the design doc.
 
 **How numbers are written here:** #68 is an idea in the [design doc](https://claude.ai/artifact/Ptj1GLUosdvbepAJHhhn6y). A plain number with the list named, like "381 in the 500-idea list", is from [500 more game ideas](https://claude.ai/artifact/KoKkDEQtUAFFWdfYBT4E3S), whose numbers are different from the design doc's. G, L and O numbers are from the growing, law and outside-ideas designs listed in [docs/README.md](../README.md).
 
@@ -43,7 +43,7 @@ They also line up with what the [similar-games research](../research/similar-gam
 
 ## How they connect
 
-Each arrow is an event on the shared event list. The plant simulation already exists; everything else is a proposal.
+Each arrow is an event on the shared event list. The plant simulation already exists, and so does the arrow from a close call to shaky hands.
 
 ```mermaid
 flowchart LR
@@ -100,4 +100,4 @@ That keeps the roadmap's dates: every mechanic fits inside a version that is alr
 
 ## Content rules
 
-Every page ends with its content-rules check. The two that need the most care are M4 and M5 (rule 10: hiding spots and buyer clues stay at TV-drama and news level, never real-world advice) and M9 (rule 3: nothing Ash grows or sells ever calms Ash down, and the data check should enforce that).
+Every page ends with its content-rules check. The two that need the most care are M4 and M5 (rule 10: hiding spots and buyer clues stay at TV-drama and news level, never real-world advice) and M9 (rule 3: nothing Ash grows or sells ever calms Ash down, and the data check enforces that).

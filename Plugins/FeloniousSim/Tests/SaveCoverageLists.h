@@ -61,6 +61,7 @@
 #include "Saving/RoadSaveSections.h"
 #include "Saving/SaveSections.h"
 #include "Saving/SaveStore.h"
+#include "Nerve/NerveModel.h"
 #include "Storage/StashModel.h"
 
 // ---------------------------------------------------------------------------
@@ -106,7 +107,7 @@ SAVE_FIELDS(SaveSim::FGearPieceSave, SaveId, EquipmentRow, Gear)
 SAVE_FIELDS(GearSim::FGear, Condition, LifeScale, bStuckOn, Finish, LastUsedDay)
 SAVE_FIELDS(SaveSim::FStashSave, Stash, Labels)
 SAVE_FIELDS(SaveSim::FStashLabelSave, ProductKey, PackagingRow)
-SAVE_FIELDS(StashSim::FStash, bBuilt, Finish, BuiltAtMinute, Bags, NextBagId, Cash, Bricks)
+SAVE_FIELDS(StashSim::FStash, bBuilt, Finish, BuiltAtMinute, Aged, Bags, NextBagId, Cash, Bricks)
 SAVE_FIELDS(StashSim::FStoredBag, Id, Bag)
 
 // Pre-rolls: section 26
@@ -122,6 +123,8 @@ SAVE_FIELDS(EconomySim::FBag, Grams, Grade, Safety)
 SAVE_FIELDS(EconomySim::FBillState, NextDueDay, DaysLate)
 SAVE_FIELDS(EconomySim::FDayLedger, Day, MoneyIn, MoneyOut, BagsSold, GramsSold, OrdersTexted, CustomersLost, CashAtEnd, Tips, CreditGiven, CreditRepaid,
 	CustomersSick, PreRollsSold)
+SAVE_FIELDS(SaveSim::FRegularsSave, RandomState, Regulars) // CaptureRegulars fills it from FEconomy
+SAVE_FIELDS(SaveSim::FRegularSave, CustomerRow, Regular)
 SAVE_FIELDS(EconomySim::FRegular, Trust, Memories, bHasBought, LastPaidPerGram, LastGrade, Owed, bAskedCreditThisWeek, bIntroduced, IntroducedDay,
 	SickMinute, WellDay)
 SAVE_FIELDS(EconomySim::FMemory, Event, Minute, Strength, Detail, LastSaidInTextDay, LastSaidAtDoorDay)
@@ -145,10 +148,11 @@ SAVE_FIELDS(HeatSim::FMark, Event, Heat, AddedAtMinute)
 SAVE_FIELDS(HeatSim::FDayLog, Day, StartHeat, Added, Visitors, Responses, ResponseCount)
 
 // The player: section 50
-SAVE_FIELDS(SaveSim::FPlayerSave, Skills, Recipes)
+SAVE_FIELDS(SaveSim::FPlayerSave, Skills, Recipes, Nerve)
 SAVE_FIELDS(SkillSim::FSkills, Skills, Day, DoneToday)
 SAVE_FIELDS(SkillSim::FSkillState, Xp, Lessons, LastPracticeDay)
 SAVE_FIELDS(CraftSim::FKnownRecipe, Recipe, Lesson, Minute)
+SAVE_FIELDS(NerveSim::FNerve, Lasting, Jolt, JoltMinute)
 
 // The case file: section 60
 SAVE_FIELDS(CaseSim::FCase, Minute, RandomState, State, CaseNumber, OpenedAtMinute, ColdReviews, Items, ItemCount, NextItemId, FadedAway, Suspect,
@@ -206,7 +210,7 @@ NOT_SAVED(CraftSim::FStep, FromTables)
 NOT_SAVED(CraftSim::FRecipe, FromTables)
 NOT_SAVED(CraftSim::FRules, FromTables)
 NOT_SAVED(CraftSim::FLesson, FromTables)
-NOT_SAVED(CraftSim::FCrafter, "SkillSim::CrafterFor makes it from the player's saved skills before every craft", SkillXp, Steadiness)
+NOT_SAVED(CraftSim::FCrafter, "SkillSim::CrafterFor makes it from the player's saved skills and Nerve before every craft", SkillXp, Steadiness)
 NOT_SAVED(CraftSim::FStepResult, HandedOver, Value, Target, Miss, Score, bPerfect, bHazard)
 NOT_SAVED(CraftSim::FCraftResult, HandedOver, StepCount, Steps, ProcessScore, Finish, bHazard, bRuined, OutputAmount, ByproductAmount, WorkMinutes,
 	XpGained)
@@ -218,6 +222,10 @@ NOT_SAVED(StashSim::FRules, FromTables)
 NOT_SAVED(StashSim::FSpotRow, FromTables)
 NOT_SAVED(StashSim::FData, FromTables)
 NOT_SAVED(StashSim::FSpot, WorkedOut, SizeLiters, SmellReductionPercent, Concealment)
+NOT_SAVED(NerveSim::FRules, FromTables)
+NOT_SAVED(NerveSim::FEventRow, FromTables)
+NOT_SAVED(NerveSim::FBandRow, FromTables)
+NOT_SAVED(NerveSim::FData, FromTables)
 NOT_SAVED(StashSim::FFound, HandedOver, bFound, Bags, ProductGrams, Cash)
 
 // Selling and money washing
@@ -333,8 +341,6 @@ NOT_SAVED(SessionSim::FLog, "it is the session log read back, which is a file of
 
 // The save code
 NOT_SAVED(SaveSim::FEconomySave, SaveParts)
-NOT_SAVED(SaveSim::FRegularsSave, SaveParts) // CaptureRegulars fills it from FEconomy, which is on the saved list
-NOT_SAVED(SaveSim::FRegularSave, SaveParts)
 NOT_SAVED(SaveSim::FRoadNames, FromTables)
 NOT_SAVED(SaveSim::FFieldWriter, SaveParts)
 NOT_SAVED(SaveSim::FFieldReader, SaveParts)

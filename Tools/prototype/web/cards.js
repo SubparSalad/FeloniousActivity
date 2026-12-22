@@ -30,6 +30,9 @@ function changedNumbers(core) {
   return lines ? `<div class="card changed"><h3>This run plays by other numbers</h3>${lines.split('\n').map((line) => `<p>${escapeHtml(line)}</p>`).join('')}</div>` : '';
 }
 
+// For the two pages people leave from, where the browser won't keep the run.
+const FORGETS = '<p class="keep">This browser forgets your run when it closes. To keep it, open Playtest report and press Copy the save.</p>';
+
 export function createTitle(game) {
   const root = make('screen title');
   let asking = false;
@@ -49,7 +52,7 @@ export function createTitle(game) {
         ${ui.core.logs().length ? '<button class="btn quiet wide" data-act="playtest">Playtest report</button>' : ''}
         ${pasting ? `<textarea class="paste" rows="2" aria-label="A copied save" placeholder="Paste a copied save here"></textarea><button class="btn wide" data-act="load">Load this save</button>${ui.core.hasSave() ? '<p class="dim small">This replaces the run you have now.</p>' : ''}`
     : '<button class="btn quiet wide" data-act="paste">Use a copied save</button>'}</div>`}
-      ${ui.core.storageLasts === false ? `<p class="keep">This browser won't keep your game. Copy the save before you close: it's in the pause menu.</p>` : ''}
+      ${ui.core.storageLasts ? '' : FORGETS}
       <p class="dim small foot">Browser prototype of demo version one. Gray boxes on purpose: it's here to find out whether growing, bagging and selling is fun.</p>`);
   };
   let ui = null;
@@ -209,7 +212,7 @@ export function createPause(game) {
     setHtml(root, `<div class="screen-body"><h1>Paused</h1><p class="dim">${core.dayText(view.clock.minute)} · ${core.clockText(view.clock.minute)}</p>
       <div class="stack"><button class="btn primary wide" data-act="resume">Resume</button><button class="btn wide" data-act="settings">Settings</button>
         <button class="btn wide" data-act="playtest">Playtest report</button><button class="btn wide" data-act="quit">Quit to title</button></div>
-      <p class="dim small">Your run is saved as you play.</p>
+      ${core.storageLasts ? '<p class="dim small">Your run is saved as you play.</p>' : FORGETS}
       ${changedNumbers(core)}
       <div class="card"><h3>Controls</h3><dl class="controls">${CONTROLS.map(([how, what]) => `<dt>${how}</dt><dd>${what}</dd>`).join('')}</dl></div></div>`);
   }

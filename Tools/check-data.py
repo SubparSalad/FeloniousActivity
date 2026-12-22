@@ -31,6 +31,7 @@ crew, road, hallway and regulars models from this file and compare them with the
 Only the Python standard library is used.
 """
 
+import argparse
 import csv
 import datetime
 import difflib
@@ -1332,6 +1333,7 @@ PLANT_STRAINS = "Growing/DT_PlantStrains.csv"
 PLANT_RULES = "Growing/DT_PlantRules.csv"
 CRAFT_RULES = "Crafting/DT_CraftRules.csv"
 STASH_RULES = "Crafting/DT_StashRules.csv"
+NERVE_RULES = "Nerve/DT_NerveRules.csv"
 STASH_SPOT = "Stash_Floorboard"     # the row of DT_Equipment the stash model reads
 QUALITY_WEIGHTS = ["WeightPotency", "WeightAroma", "WeightLook", "WeightSmoothness", "WeightSafety", "WeightConsistency"]
 
@@ -2440,6 +2442,28 @@ TABLES.update({
         "Version": VERSION,
         "LitersPer100Grams": ("num", 0.1, 10),
         "LitersPer1000USD": ("num", 0.01, 10),
+        "FreshDays": ("num", 0, 30),
+        "FreshConcealmentPercent": PERCENT,
+        "Notes": MAY_BE_BLANK,
+    },
+    NERVE_RULES: {
+        "Version": VERSION,
+        "SettleMinutes": ("num", 1, 1440),
+        "FullNightHours": ("num", 1, 12),
+        "Notes": MAY_BE_BLANK,
+    },
+    "Nerve/DT_NerveEvents.csv": {
+        "Version": VERSION,
+        "Event": ("event",),
+        "NerveChange": ("num", -50, 50),
+        "Jolt": ("num", 0, 100),
+        "Notes": MAY_BE_BLANK,
+    },
+    "Nerve/DT_NerveBands.csv": {
+        "Version": VERSION,
+        "MinNerve": ("num", 0, 99),
+        "Steadiness": ("num", 0.1, 1),
+        "SleepRestore": ("num", 1, 100),
         "Notes": MAY_BE_BLANK,
     },
 })
@@ -3735,7 +3759,7 @@ def check_learning(rows_of):
 
 
 def check_stash(rows_of):
-    """Design rules for hiding spots: their rows in DT_Equipment, and what fits in them in DT_StashRules."""
+    """Design rules for hiding spots: their rows in DT_Equipment, and what fits in them and how long they look new in DT_StashRules."""
     equipment = rows_of("Growing/DT_Equipment.csv") or {}
     if equipment.get(STASH_SPOT, {}).get("Effect", "Concealment") != "Concealment":
         problem(f"Data/Growing/DT_Equipment.csv, row {STASH_SPOT}, Effect",
@@ -3756,6 +3780,13 @@ def check_stash(rows_of):
         return
     if "Demo" not in rules:
         problem(f"Data/{STASH_RULES}", "needs a row named Demo: the stash model reads that row.")
+    # A recipe that takes a hiding spot in and gives the same one back takes its new look off.
+    aged = {row["Output"] for row in (rows_of("Crafting/DT_Recipes.csv") or {}).values()
+            if row["Family"] == "Build" and row["Output"] in (row["Input1"], row["Input2"])}
+    if any(num(row, "FreshDays") for row in rules.values()):
+        for name in sorted(set(spots) - aged):
+            problem(f"Data/Growing/DT_Equipment.csv, row {name}", "looks new for FreshDays (DT_StashRules), but no Build recipe takes it in and gives it back, "
+                                                                  "so nobody could take the new look off. Add one, like Age_FloorStash.")
     first = min(spots, key=lambda name: num(spots[name], "Version"), default=None)
     road = rows_of("Road/DT_RoadRules.csv") or {}
     for name, row in rules.items():
@@ -3763,11 +3794,77 @@ def check_stash(rows_of):
         if first and num(row, "Version") > num(spots[first], "Version"):
             arrives = spots[first]["Version"]
             problem(f"{where}, Version", f"is {row['Version']}, but {first} arrives in version {arrives}. Put {arrives}, or nothing fits in it until then.")
+        if num(row, "FreshDays") and num(row, "FreshConcealmentPercent") == 100:
+            problem(f"{where}, FreshConcealmentPercent", "is 100, so new work is as hard to find as old work. Put less, or 0 in FreshDays.")
         differ = [other for other in road if num(road[other], "LitersPer100Grams") != num(row, "LitersPer100Grams")]
         if differ:
             theirs = road[differ[0]]["LitersPer100Grams"]
             problem(f"{where}, LitersPer100Grams", f"is {row['LitersPer100Grams']}, but DT_RoadRules ({in_words(differ, 'and')}) says {theirs}. "
                                                    f"Put {theirs}, or change them together: a bag takes the same room under the floor as in a car.")
+
+
+def words_of(name):
+    """The words in a row name or an event tag, in small letters: Room.QuietNeighbor.Tried is room, quiet, neighbor, tried."""
+    return [word.lower() for word in re.findall(r"[A-Z]+(?![a-z])|[A-Z]?[a-z0-9]+", name)]
+
+
+def product_named_in(name, products):
+    """The first of these products whose words are in the name, one after the other, or None."""
+    words = words_of(name)
+    for product in sorted(products):
+        theirs = words_of(product)
+        if any(words[start:start + len(theirs)] == theirs for start in range(len(words))):
+            return product
+    return None
+
+
+def check_nerve(rows_of):
+    """The player's Nerve (C13 and M9): real events, bands that climb, and nothing the player grows or sells that calms (content rule 3)."""
+    rules, events, bands = (rows_of(table) for table in (NERVE_RULES, "Nerve/DT_NerveEvents.csv", "Nerve/DT_NerveBands.csv"))
+    if rules is not None and "Demo" not in rules:
+        problem(f"Data/{NERVE_RULES}", "needs a row named Demo: the Nerve model reads that row.")
+
+    products = {name for name, row in (rows_of("Crafting/DT_CraftItems.csv") or {}).items() if row["Kind"] == "Product"}
+    products.update(rows_of("Growing/DT_PlantStrains.csv") or {}, rows_of("Products/DT_Products.csv") or {})
+    tags = {row["Tag"] for row in (rows_of("Story/DT_StoryTags.csv") or {}).values()}
+    listed = {}
+    for name, row in (events or {}).items():
+        where, event = f"Data/Nerve/DT_NerveEvents.csv, row {name}", row["Event"]
+        change, jolt = num(row, "NerveChange"), num(row, "Jolt")
+        if change < 0:
+            product = product_named_in(name, products) or product_named_in(event, products)
+            if product or event.startswith((*NO_PRACTICE_FROM, "Product.")):
+                problem(f"{where}, NerveChange", f"{row['NerveChange']} would let {product or event} calm the player. Using product never helps "
+                                                 "them (content rule 3): only ordinary life calms, such as sleep, a meal or a call home. Delete the row.")
+                continue
+            if jolt:
+                problem(f"{where}, Jolt", f"is {row['Jolt']}, but NerveChange is below 0, so this is something calming, and that never startles anyone. Put 0.")
+        elif not change and not jolt:
+            problem(f"{where}, NerveChange", "is 0 and so is Jolt, so this row does nothing. Put how much it rattles the player, or delete the row.")
+        if tags and event not in tags:
+            problem(f"{where}, Event", f"'{event}' is not a Tag in DT_StoryTags, so it would never happen. {pick(event, sorted(tags))}")
+        if event in listed:
+            problem(f"{where}, Event", f"{event} is already in row {listed[event]}, and only the first one counts. Keep one of the two.")
+        listed.setdefault(event, name)
+
+    before = None
+    for name, row in (bands or {}).items():
+        where = f"Data/Nerve/DT_NerveBands.csv, row {name}"
+        if before is None:
+            if num(row, "MinNerve"):
+                problem(f"{where}, MinNerve", f"{row['MinNerve']} has to start at 0, so there's a row for a calm player.")
+            if num(row, "Steadiness") != 1:
+                problem(f"{where}, Steadiness", f"{row['Steadiness']} has to be 1 in the first row: calm hands are steady.")
+            for rule in (rules or {}).values():
+                if num(row, "Version") > num(rule, "Version"):
+                    problem(f"{where}, Version", f"is {row['Version']}, but Nerve arrives in version {rule['Version']}. Put {rule['Version']}.")
+        else:
+            if num(row, "MinNerve") <= num(bands[before], "MinNerve"):
+                problem(f"{where}, MinNerve", f"{row['MinNerve']} has to be above {before} ({bands[before]['MinNerve']}): the rows go from calm to rattled.")
+            if num(row, "Steadiness") > num(bands[before], "Steadiness"):
+                problem(f"{where}, Steadiness", f"{row['Steadiness']} can't be above {before} ({bands[before]['Steadiness']}): "
+                                                "more Nerve never makes hands steadier.")
+        before = name
 
 
 def check_cash(rows_of):
@@ -3905,7 +4002,8 @@ def check_built(equipment, recipes):
         return
     made_by = {}
     for name, row in recipes.items():
-        if row["Family"] == "Build":
+        # One that takes the thing in too works on it, such as Age_FloorStash. It doesn't make it.
+        if row["Family"] == "Build" and row["Output"] not in (row["Input1"], row["Input2"]):
             made_by.setdefault(row["Output"], []).append(name)
     for name, row in equipment.items():
         if row["Kind"] != "Built":
@@ -5817,6 +5915,7 @@ def check_custody(rows_of):
 
 
 def main():
+    argparse.ArgumentParser(description="Check the game's data tables before Unreal imports them.").parse_args()
     if not DATA.is_dir():
         print(f"  ✗ The Data folder is missing, with every table in it. {BRING_BACK}")
         return 1
@@ -5988,6 +6087,7 @@ def check_rules(tables):
     check_crafting(equipment, craft_items, recipes, recipe_steps)
     check_learning(rows_of)
     check_stash(rows_of)
+    check_nerve(rows_of)
     check_cash(rows_of)
     check_pre_rolls(rows_of)
     check_gear(equipment, rows_of("Growing/DT_GearWear.csv"), craft_items, recipes)

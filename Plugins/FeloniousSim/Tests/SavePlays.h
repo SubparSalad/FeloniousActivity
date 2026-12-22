@@ -121,7 +121,8 @@ namespace SimTest::PlayStash
 		return ReadStash(WriteStash(In), Out, Problem);
 	}
 
-	// One reach into the stash: a bag in, a bag out, or cash either way, loose or in bricks. Now and then someone searches it.
+	// One reach into the stash, an hour after the last: a bag in, a bag out, or cash either way, loose or in bricks.
+	// Now and then someone takes some of the new look off, or searches it.
 	inline void Step(FStashSave& Spot, int Number, std::string& Log)
 	{
 		FScriptDice Dice(Number);
@@ -132,6 +133,14 @@ namespace SimTest::PlayStash
 			Work.OutputAmount = 1.f;
 			StashSim::Build(Spot.Stash, Tables(), Work, Number * 60);
 		}
+		if (Dice.OneIn(8))
+		{
+			CraftSim::FCraftResult Work;
+			Work.Finish = Dice.Unit();
+			Work.OutputAmount = 1.f;
+			Log += "aged " + std::to_string(static_cast<int>(StashSim::Age(Spot.Stash, Tables(), Work, Number * 60))) + ", ";
+		}
+		Log += "looks new " + SimTest::Num(StashSim::FreshLook(Spot.Stash, Tables(), Number * 60)) + ", ";
 		StashSim::FCents Jar = 1000000;
 		CashSim::FBricks JarBricks = { { Tables().Bricks.BrickCash, Dice.Unit() } };
 		int Id = 0;
@@ -173,7 +182,7 @@ namespace SimTest::PlayStash
 		if (Dice.OneIn(40))
 		{
 			CraftSim::FRandom Searcher = CraftSim::SeededRandom(static_cast<std::uint32_t>(Number));
-			const StashSim::FFound Found = StashSim::Search(Spot.Stash, Tables(), Searcher);
+			const StashSim::FFound Found = StashSim::Search(Spot.Stash, Tables(), Number * 60, Searcher);
 			Log += Found.bFound ? ", found " + SimTest::Num(Found.ProductGrams) + " g and " + std::to_string(Found.Cash) : ", missed";
 			for (const StashSim::FStoredBag& Bag : Found.Bags)
 			{

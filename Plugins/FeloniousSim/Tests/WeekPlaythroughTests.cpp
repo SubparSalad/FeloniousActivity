@@ -20,6 +20,7 @@
 #include "EconomyData.h"
 #include "GearData.h"
 #include "HeatData.h"
+#include "NerveData.h"
 #include "PlantData.h"
 #include "RecipeLearningData.h"
 #include "SessionReplay.h"
@@ -31,6 +32,7 @@
 #include "Gear/GearModel.h"
 #include "Growing/PlantModel.h"
 #include "Heat/HeatModel.h"
+#include "Nerve/NerveModel.h"
 #include "Playtest/SessionLog.h"
 #include "Progression/Carryover.h"
 #include "Progression/SkillHooks.h"
@@ -404,6 +406,11 @@ namespace
 		const SkillSim::FData* Skills = nullptr;
 		SkillSim::FSkills StartingSkills;
 
+		// Runs the player's Nerve beside every action, as the server will: a close call shortly before
+		// each harvest, their hands into the crafting, and sleep. Null plays the week without that code.
+		const NerveSim::FData* Nerve = nullptr;
+		NerveSim::FNerve StartingNerve;
+
 		// The pocket scale's DT_GearWear row, as this demo version plays it: the scale drifts with
 		// the days it is used, and nobody calibrates it. Null plays the week without that code.
 		const GearSim::FWear* ScaleWear = nullptr;
@@ -481,6 +488,10 @@ namespace
 		// Skills, when the run attaches them
 		SkillSim::FSkills Skills;
 		SkillSim::FPractices Practice;
+
+		// The player's Nerve, when the run attaches it
+		NerveSim::FNerve Nerve;
+		float ShakiestHands = 1.f;
 	};
 
 	class FWeek
@@ -644,7 +655,12 @@ namespace
 
 		CraftSim::FCrafter CrafterNow() const
 		{
-			return Options.Skills != nullptr ? SkillSim::CrafterFor(R.Skills, *Options.Skills) : Crafter;
+			CraftSim::FCrafter Now = Options.Skills != nullptr ? SkillSim::CrafterFor(R.Skills, *Options.Skills) : Crafter;
+			if (Options.Nerve != nullptr)
+			{
+				Now.Steadiness = NerveSim::SteadinessAt(R.Nerve, *Options.Nerve, Economy.Minute);
+			}
+			return Now;
 		}
 
 		void Crafted(const char* RecipeRow, const CraftSim::FRecipe& Recipe, const CraftSim::FCraftResult& Result, FMinute Minute)
@@ -1049,6 +1065,11 @@ namespace
 		FMinute HarvestAndTrim(FMinute Now)
 		{
 			const float Clean = std::clamp(Style.TrimClean + Style.TrimSpread * (2.f * CraftSim::NextUnit(TrimHands) - 1.f), 0.f, 1.f);
+			if (Options.Nerve != nullptr)
+			{
+				NerveSim::Feel(R.Nerve, *Options.Nerve, "Heat.Knock.Police", Now - 10);
+				R.ShakiestHands = std::min(R.ShakiestHands, CrafterNow().Steadiness);
+			}
 			const CraftSim::FCraftResult Trim = CraftSim::Craft(*W.Trim, W.CraftRules, CrafterNow(), &Clean, 1, 0.f);
 			Crafted("Trim_Hand", *W.Trim, Trim, Now);
 			FTray Tray;
@@ -1688,6 +1709,7 @@ namespace
 		SeedsLeft = W.Seeds;
 		BaggiesLeft = W.Baggies;
 		R.Skills = Options.StartingSkills;
+		R.Nerve = Options.StartingNerve;
 		Hands = CraftSim::SeededRandom(static_cast<std::uint32_t>(Seed * 2654435761u));
 		TrimHands = CraftSim::SeededRandom(static_cast<std::uint32_t>(Seed * 40503u + 17u));
 		EconomySim::FEvents Start;
@@ -1788,6 +1810,10 @@ namespace
 				}
 				Store->Compact();
 				Reload("the next morning");
+			}
+			if (Options.Nerve != nullptr)
+			{
+				NerveSim::Sleep(R.Nerve, *Options.Nerve, Economy.Minute, At(Today + 1, Rules.WakeUpHour));
 			}
 			EconomySim::FEvents Night;
 			EconomySim::AdvanceTo(Economy, Setup(), At(Today + 1, Rules.WakeUpHour), Night);
@@ -2144,6 +2170,50 @@ SIM_TEST("week playthrough: with skills switched off, demo versions 1, 2 and 3 p
 	}
 	std::printf("    %d weeks with the skills code attached and switched off, each the same as without it, in %.1f s\n", Weeks,
 		std::chrono::duration<double>(std::chrono::steady_clock::now() - Started).count());
+}
+
+SIM_TEST("week playthrough: with Nerve switched off, version one plays the very same week as a game without it, and version two doesn't")
+{
+	const SimTest::FNerveDataLoad Off = SimTest::LoadNerveData(Root() + "/Data", "VersionOne");
+	const SimTest::FNerveDataLoad On = SimTest::LoadNerveData(Root() + "/Data", "FullDemo", 2);
+	EXPECT_TRUE(!Off.Data.bEnabled && On.Data.bEnabled, "version one has no Nerve, version two does");
+	const NerveSim::FNerve Terrified{ 100.f, 100.f, 0 };
+	int Weeks = 0;
+	int Shaken = 0;
+	for (const FStyle* Style : AllStyles)
+	{
+		for (std::uint64_t Seed = 1; Seed <= 20; ++Seed)
+		{
+			FRunOptions Without;
+			Without.bDiary = true;
+			const FWeekResult Plain = PlayWeek(*Style, Seed, Without);
+			const std::string Where = std::string(Style->Name) + " seed " + std::to_string(Seed);
+			std::string Why;
+			// A new player, and one whose save somehow holds the worst scare there is.
+			for (const NerveSim::FNerve& Start : { NerveSim::FNerve{}, Terrified })
+			{
+				FRunOptions With = Without;
+				With.Nerve = &Off.Data;
+				With.StartingNerve = Start;
+				const FWeekResult Week = PlayWeek(*Style, Seed, With);
+				EXPECT_TRUE(SameWeek(Plain, Week, Why), Where + ": " + Why);
+				EXPECT_TRUE(Week.Nerve.Lasting == Start.Lasting && Week.Nerve.Jolt == Start.Jolt && Week.Nerve.JoltMinute == Start.JoltMinute,
+					Where + ": a whole week with a knock before the harvest leaves Nerve as it was");
+				++Weeks;
+			}
+
+			// The check above isn't blind: switched on, that knock shows in the trim.
+			FRunOptions Rattled = Without;
+			Rattled.Nerve = &On.Data;
+			const FWeekResult Shaky = PlayWeek(*Style, Seed, Rattled);
+			EXPECT_TRUE(Shaky.Harvests == 0 || Shaky.ShakiestHands < 1.f, Where + ": the hands that trimmed were shaking");
+			EXPECT_LE(Shaky.TrimFinish, Plain.TrimFinish, Where + ": a scare never makes a better trim");
+			EXPECT_TRUE(NerveSim::SteadinessAt(Shaky.Nerve, On.Data, At(8, 12)) == 1.f, Where + ": and by the next noon they're steady");
+			Shaken += SameWeek(Plain, Shaky, Why) ? 0 : 1;
+		}
+	}
+	EXPECT_GT(Shaken, 0, "some weeks with a knock before the harvest come out different");
+	std::printf("    %d weeks with Nerve attached and switched off, each the same as without it; switched on, %d of %d change\n", Weeks, Shaken, Weeks / 2);
 }
 
 SIM_TEST("week playthrough: with skills switched on, the same weeks grow them, and a master's week does come out different")

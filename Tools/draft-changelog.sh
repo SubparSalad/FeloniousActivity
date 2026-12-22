@@ -11,6 +11,10 @@ set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
 since="${1:-$(git describe --tags --abbrev=0 2>/dev/null || true)}"
+if [[ -n "$since" ]] && ! git rev-parse --verify --quiet "$since^{commit}" >/dev/null; then
+  echo "There's no version or commit called $since. Your versions: $(git tag --list | paste -sd ' ' | sed 's/^$/none yet/')" >&2
+  exit 1
+fi
 range="${since:+$since..}HEAD"
 
 declare -A section=(

@@ -112,3 +112,44 @@ Tip_Landlord,1,Tip,"Mr. Pruitt asks no questions, except the one about the rent.
 Tip_Adults,1,Tip,Everyone who knocks on this door is an adult. Not all of them act like it.,A joke about how they behave. Every character in the game is an adult.
 Tip_NotForUse,1,Tip,"Nobody in 4B samples the product. It's rent, with leaves on.",4B is the player's apartment. Using product never helps the player and this line says so.
 Tip_MadeUp,1,Tip,"Corvale isn't a real place, and nobody in it is a real person. The rent is based on real rent.",
+EndCard_Title,6,Screen,How it went,Over the player's numbers on every end card (#230).
+EndCard_DaysInBusiness,6,Screen,"{Count} {Count}|plural(one=day,other=days) in business",The part after EndCard_ is a row of DT_TrackedStats. The words after the number stay in the same row.
+EndCard_PlantsHarvested,6,Screen,"{Count} {Count}|plural(one=plant,other=plants) harvested",
+EndCard_BagsSold,6,Screen,"{Count} {Count}|plural(one=bag,other=bags) sold",
+EndCard_CustomersServed,6,Screen,"Sold to {Count} {Count}|plural(one=person,other=people)",Different people. Each is counted once.
+EndCard_MoneyEarned,6,Screen,{Money} from sales,Before rent and seeds and gear.
+EndCard_RentsPaidOnTime,6,Screen,"{Count} {Count}|plural(one=rent,other=rents) paid on time",
+EndCard_HighestHeat,6,Screen,Most attention you drew: {HeatLevel},"{HeatLevel} is a DisplayName of DT_HeatLevels, such as Watched. Never a number."
+EndCard_BestGrade,6,Screen,Best harvest: {Grade},"{Grade} is a DisplayName of the best grade, such as Loud. Left out until something is harvested."
+EndCard_Achievements,6,Screen,Worth mentioning,Over the achievements a moving-up run earned. They show by name and don't say what they were for.
+Slot_Empty,6,Screen,Empty,A save slot with no run in it (#95).
+Slot_Run,6,Screen,{PlayerName} · Day {Day} · {Cash} in the jar,A save slot with a run in it.
+Slot_MovedUp,6,Screen,{PlayerName} · Moved to Calder Street,A finished run. The full game can pick it up from here.
+Slot_StillHere,6,Screen,{PlayerName} · Still in 4B,A finished run that ended with a name on the mailbox.
+Slot_Full,6,Screen,All three slots are taken. Pick one to replace.,New run was pressed with no slot free.
+Slot_Delete,6,Screen,Delete this run? Day {Day} and everything before it will be gone.,Before a slot is deleted or replaced.
+Difficulty_Ask,6,Screen,How hard should this be?,The question on New run (#218). The three answers are rows of DT_GameRules.
+Difficulty_Relaxed,6,Screen,Relaxed,
+Difficulty_RelaxedLine,6,Screen,Kinder numbers and calmer neighbors. The rent still knocks.,The line under the choice. It gives no numbers so the numbers can change.
+Difficulty_Normal,6,Screen,Normal,
+Difficulty_NormalLine,6,Screen,"Tight, and fair about it. Start here.",
+Difficulty_Realistic,6,Screen,Realistic,
+Difficulty_RealisticLine,6,Screen,"Less money, sharper neighbors, and nobody rounds down.",Rounds down: nobody lets you off a few dollars.
+Pace_Ask,6,Screen,How long should a day take?,Offered on its own and never hidden inside a difficulty.
+Pace_Minutes,6,Screen,{Minutes} minutes,15 or 22 or 30. Always more than one.
+Pace_Line,6,Screen,Longer days give you more time to read and think. Nothing else changes.,
+Pace_DoorAsk,6,Screen,How long do people wait at the door?,
+Pace_DoorUsual,6,Screen,The usual,
+Pace_DoorDouble,6,Screen,Twice as long,
+Pace_HideAsk,6,Screen,How long to hide things when the police knock?,
+Pace_HideSeconds,6,Screen,{Seconds} seconds,30 or 60. Always more than one.
+Pace_HideUntil,6,Screen,Until I answer the door,
+Feedback_Button,6,Screen,Send a note,The feedback button on the pause menu and the end cards (#305). It never opens by itself.
+Feedback_Ask,6,Screen,What was the best part? What was the worst?,
+Feedback_Private,6,Screen,"It goes to whoever makes this game. Please leave names out of it, yours included.",Under the box. No name or address is asked for.
+Feedback_Empty,6,Screen,It's blank. Mr. Pruitt writes more than that.,Send was pressed with nothing typed. Mr. Pruitt is the landlord with the short angry notes.
+Feedback_Sent,6,Screen,Sent. Thank you. It's going on the fridge.,Where a family puts something it's proud of.
+Feedback_Failed,6,Screen,"It didn't send. Your note is still here, so you can try again.",
+Tip_WaysOut,6,Tip,There are four ways this ends. One of them is staying.,Moved up or still here or evicted or caught.
+Tip_LongerDays,6,Tip,"Need more time to read? A new run can have longer days, and nothing else changes.",
+Tip_ThreeSlots,6,Tip,"There are three save slots. One for you, one for a friend, and one for finding out.",

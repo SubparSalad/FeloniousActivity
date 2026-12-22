@@ -28,12 +28,14 @@ the doc's tables are out of date, which is how GitHub runs it. Units are Unreal'
 
 from __future__ import annotations
 
-import csv
+import argparse
 import heapq
 import math
 import re
 import sys
 from pathlib import Path
+
+from tablekit import Named, number_problem, read_table
 
 ROOT = Path(__file__).resolve().parent.parent
 LEVEL = ROOT / "docs" / "level"
@@ -278,13 +280,18 @@ class Item:
         return (self.pos[2] + z0, self.pos[2] + z1)
 
 
+def item_problems(row: dict):
+    """What a row's Kind asks of its other cells."""
+    if row["Kind"] == "Model" and row["Asset"] not in MODEL_BOUNDS:
+        yield "Asset", f'there\'s no model called "{row["Asset"]}" in MODEL_BOUNDS, near the top of Tools/make-studio-plan.py.'
+    for column in ("SizeX", "SizeY", "SizeZ"):
+        if (row["Kind"] == "BlockingVolume" or row[column]) and (trouble := number_problem(row[column])):
+            yield column, trouble
+
+
 def read_items() -> list[Item]:
-    with CSV_PATH.open(newline="", encoding="utf-8") as f:
-        rows = list(csv.DictReader(f))
-    cut = [row["Name"] for row in rows if None in row]
-    if cut:
-        sys.exit(f"{CSV_PATH.name}: put quotes around the note of {', '.join(cut)}: it has a comma, which cuts it short.")
-    return [Item(row) for row in rows]
+    numbers = ("X", "Y", "Z", "Pitch", "Yaw", "ScaleX", "ScaleY", "ScaleZ", "Version")
+    return [Item(row) for row in read_table(CSV_PATH, "Name", numbers, {"Kind": [*MAKE_IT, "Model"]}, item_problems)]
 
 
 # ---------------------------------------------------------------------------
@@ -1134,8 +1141,11 @@ def replace_block(text, key, body):
 # ---------------------------------------------------------------------------
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description="Check the one-room demo's floor plan, measure it, and draw it.", allow_abbrev=False)
+    parser.add_argument("--check", action="store_true", help="write nothing, and fail if a picture or the doc's tables are out of date")
+    parser.parse_args()     # CHECK_ONLY, at the top, has the answer
     items = read_items()
-    by = {i.name: i for i in items}
+    by = Named(CSV_PATH, {i.name: i for i in items})
     problems = []
 
     def check(ok, msg):

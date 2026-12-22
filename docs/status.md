@@ -40,7 +40,7 @@ Months 0 to 9.
 | [Trimming, weighing and bagging](../Plugins/FeloniousSim/README.md#how-crafting-works-in-short) | ✅ | ✅ | ✅ |  | ✅ | [Build weeks 10 to 12](guides/build-weeks/weeks-10-13.md) |
 | [Naming your product](guides/demo-screens/name-your-product.md) | ✅ | ⬜ |  |  |  | [Build week 13](guides/build-weeks/weeks-10-13.md#week-13-name-your-product) |
 | [The phone and its orders](guides/demo-screens/phone.md) | ✅ | ✅ | ✅ | ✅ | ✅ | [Build week 14](guides/build-weeks/weeks-14-18.md#week-14-the-phone-buzzes-with-orders) |
-| [Regulars at the door](people-at-the-door.md) | ✅ | ✅ | ✅ | ✅ |  | [Build weeks 15 and 16](guides/build-weeks/weeks-14-18.md#weeks-15-and-16-three-regulars-at-the-door) |
+| [Regulars at the door](people-at-the-door.md) | ✅ | ✅ | ✅ | ✅ | ✅ | [Build weeks 15 and 16](guides/build-weeks/weeks-14-18.md#weeks-15-and-16-three-regulars-at-the-door) |
 | [Prices, haggling, the cash jar and rent](../Plugins/FeloniousSim/README.md#how-selling-works-in-short) | ✅ | ✅ | ✅ |  | ✅ | [Build weeks 17 to 19](guides/build-weeks/weeks-14-18.md#week-17-your-price-and-one-line-of-haggling) |
 | [Sleep, the day's summary and saving](../Plugins/FeloniousSim/Saving.md) | ✅ |  | ✅ |  |  | [Build weeks 20 and 21](guides/build-weeks/weeks-19-22.md#weeks-20-and-21-end-the-day-summary-sleep-and-save) |
 | [Sounds and music](audio/README.md) | ✅ | ✅ |  |  | ✅ | [Build week 22](guides/build-weeks/weeks-19-22.md#week-22-satisfying-sounds) |
@@ -65,6 +65,7 @@ Months 9 to 15, with demo version 2.
 | [The neighbor, the landlord and police at the door](people-at-the-door.md#what-each-demo-version-needs) | ✅ | ✅ | ✅ | ✅ | ✅ | Prepared, waiting for its stage |
 | [Smell, hiding and the search](mechanics/02-smell-as-air.md) | ✅ | ⬜ | ⬜ |  | ✅ | Claude can prepare its numbers and its code |
 | [The stash under the floor](../Plugins/FeloniousSim/README.md#how-the-stash-works-in-short) | ✅ | ✅ | ✅ |  | ✅ | Prepared, waiting for its stage |
+| [Shaky hands after a close call](../Plugins/FeloniousSim/README.md#how-nerve-works-in-short) | ✅ | ✅ | ✅ |  |  | Prepared, waiting for its stage |
 | [Neighbors who talk, and buyers you can't trust](mechanics/03-the-grapevine.md) | ✅ | ⬜ | ⬜ |  |  | Claude can prepare its numbers and its code |
 | [The case police build](../Plugins/FeloniousSim/README.md#how-the-case-file-works-in-short) | ✅ | ✅ | ✅ |  |  | Prepared, waiting for its stage |
 | [After the arrest](after-the-arrest.md) | ✅ | ✅ | ⬜ |  |  | Claude can prepare its code |
@@ -89,7 +90,7 @@ Months 16 to 26, with demo versions 3 to 5.
 | [Cash in bricks](../Plugins/FeloniousSim/README.md#how-cash-bricks-work-in-short) | ✅ | ✅ | ✅ |  | ✅ | Prepared, waiting for its stage |
 | [Pre-rolls from Shake](../Plugins/FeloniousSim/README.md#how-pre-rolls-work-in-short) | ✅ | ✅ | ✅ |  |  | Prepared, waiting for its stage |
 | [Skills that grow by doing](../Plugins/FeloniousSim/README.md#how-skills-work-in-short) | ✅ | ✅ | ✅ |  |  | Prepared, waiting for its stage |
-| [Strains and breeding](../Plugins/FeloniousSim/README.md#how-strains-and-genetics-work-in-short) | ✅ | ✅ | ✅ |  |  | Prepared, waiting for its stage |
+| [Strains and breeding](../Plugins/FeloniousSim/README.md#how-strains-and-genetics-work-in-short) | ✅ | ✅ | ✅ |  | ✅ | Prepared, waiting for its stage |
 | [Pests, mold and a bad batch](proposals/grow-problems.md) | ✅ | ✅ | ✅ |  | ✅ | Prepared, waiting for its stage |
 | [Exact buds](mechanics/01-bud-by-bud.md) | ✅ | ⬜ | ⬜ |  |  | Claude can prepare its numbers and its code |
 | [Gear that breaks and home repairs](../Plugins/FeloniousSim/README.md#how-gear-wears-out-in-short) | ✅ | ✅ | ✅ |  | ✅ | Prepared, waiting for its stage |
@@ -115,6 +116,7 @@ Months 26 to 38, with demo version 6.
 | [The Steam page](marketing/steam-store-page.md) | ✅ |  |  | ✅ | ✅ | Pick a logo. Screenshots and a trailer need the finished room |
 | [Devlogs, the trailer and press](marketing/README.md) | ✅ |  |  | ✅ |  | The first devlog can go out once you've read it |
 | [Age ratings and store rules](research/age-ratings-and-stores.md) | ✅ |  |  |  |  | Prepared, waiting for its stage |
+| [Money and the business steps](business/budget-and-timeline.md) | ✅ |  |  |  |  | Part 1 of the checklist is free and can be done now |
 | [Other languages](translation.md) | ✅ |  |  | ⬜ |  | Translating waits until the lines stop changing |
 
 ### After launch
@@ -184,6 +186,7 @@ Nothing is held up by these: the designs already follow the suggested answers. T
 - [The one-room demo's story](story/demo-story.md#decisions-for-the-director)
   - The fronted ounce
   - Is the ending too long?
+  - The third ending
   - Tobes
 
 ### Before stage 3

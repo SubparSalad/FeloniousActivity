@@ -43,6 +43,10 @@ while [[ $# -gt 0 ]]; do
       ;;
     --tables)
       TABLES="${2:-}"
+      if [[ -z "$TABLES" || "$TABLES" == -* ]]; then
+        echo "--tables needs a commit after it, such as a1b2c3d" >&2
+        exit 2
+      fi
       shift
       ;;
     -h | --help)
@@ -95,7 +99,7 @@ INCLUDES=(-I "$SIM/Source/FeloniousSim/Public" -I "$SIM/Tests")
 echo "Building the replay..." >&2
 OBJECTS=()
 PIDS=()
-for Model in Growing/PlantModel Growing/GrowRoom Growing/GrowProblems Crafting/CraftModel Crafting/RecipeLearning Economy/EconomyModel Economy/RegularsModel Heat/HeatModel \
+for Model in Growing/PlantModel Growing/GrowRoom Growing/GrowProblems Crafting/CraftModel Crafting/RecipeLearning Nerve/NerveModel Economy/EconomyModel Economy/RegularsModel Heat/HeatModel \
   Progression/SkillModel Progression/SkillHooks Progression/Carryover Gear/GearModel \
   Saving/SaveFields Saving/SaveStore Saving/SaveSections Saving/EconomySaveSections Saving/ProductSaveSections Saving/GrowRoomSaveSections Saving/RegularsSave Saving/PlayerSaveSections Playtest/SessionLog; do
   "$CXX" "${MODEL_FLAGS[@]}" "${INCLUDES[@]}" -c "$SIM/Source/FeloniousSim/Private/$Model.cpp" -o "$BUILD_DIR/$(basename "$Model").o" &

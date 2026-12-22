@@ -9,7 +9,7 @@ The save keeps a run going between play sessions: the plant, the harvested buds,
 - **One section per thing.** The save is a set of sections: one for the clock, one per pot, one per tray of buds, one for the cash jar, one for heat and so on ([the full list](#what-is-saved)). Each part of the game writes its own section whenever it changes: the pot every in-game hour, the jar on every sale.
 - **Changes are saved as they happen.** Each change is added to the end of a journal file straight away, so a crash or a power cut loses seconds, not a day. When the player sleeps, everything is tidied into one fresh snapshot file and the journal starts empty again.
 - **Labelled values.** Inside a section, every value has a field number, like a labelled box. Adding a new value later never breaks an old save: old saves just don't have that box, and the value starts at its default.
-- **Checksums.** Every change and every snapshot carries a checksum. If the power goes out halfway through writing, the half-written change is noticed and dropped, and everything before it is kept.
+- **Checksums.** Every change and every snapshot carries a checksum. If the power goes out halfway through writing, the half-written change is noticed and dropped, and everything before it is kept. If the journal is damaged further back, everything before the damage is kept, the log says how many changes were lost, and the journal is copied to `Run.fajournal.damaged` for a bug report, if there is room for it. The same goes for a journal that can't be used because the main save file is damaged.
 - **All or nothing.** When one action changes two things, such as a harvest (the pot empties, the tray fills) or a sale (cash in, bag out), both changes go into the journal as one. After a crash either both are in the save or neither is, so a crash can never duplicate buds or cash.
 - **Never overwrite what can't be read.** A save made by a newer version of the game, or one that is damaged with no good backup, is refused and left exactly as it is, with a message on screen. The same goes for a save file that is there but can't be opened just now, because a virus scan or a cloud-sync program has it, or the disk gave an error: it is never taken for "no save yet". Close the game and start it again.
 - **Only the server, and only one copy, writes.** On a client (a guest in co-op, or the second window of the editor's two-player test) the save is never opened: **Save Now**, **Delete Save** and the rest return false or nothing there. If two copies of the game that are both servers open the same save (two **Play Standalone** windows, say), the one that opened it last keeps saving and the other stops, with a message on screen, so neither can write over the other.
@@ -25,6 +25,7 @@ The save lives in `Saved/SaveGames/Felonious/` inside the project while playing 
 | `Run.fajournal` | Every change since then, one after another |
 | `Run.fasave.backup` | The snapshot before that, in case the newest is damaged |
 | `Run.fasave.next` | Only while a new snapshot is being written |
+| `Run.fajournal.damaged` | Only after more than the last change was lost: a copy of the journal, to send with a bug report. The game never reads it, and **Delete Save** deletes it |
 | `Run.faowner` | A number that says which copy of the game opened the save last. Not part of the save itself: **Delete Save** leaves it, and the next save takes it over |
 
 To keep a copy of a run, or go back to one, follow [Backups and recovery](../../docs/guides/backups-and-recovery.md#your-games-save): always the whole folder, with the game closed. To start a fresh run while testing, close the game and delete the `Felonious` folder. The game itself calls **Delete Save** (for example on the eviction screen). If another program has one of the files open, **Delete Save** returns false and stops there, so the old run still loads at the next start and can be deleted again.
@@ -43,7 +44,7 @@ To keep a copy of a run, or go back to one, follow [Backups and recovery](../../
 | Bags | 22 | the container's save id | Every sealed bag in it, in order: its product, its packaging row, its true weight, what the scale showed, the order it was made for, light, heavy or exact, and its report card | Feature 9 |
 | Scale | 23 | the scale's save id | The buds on the pan and the scale's random stream, so a reload can't re-roll the next pinch. From demo version 4 also how far it has drifted, so a reload can't undo that; a scale that reads true adds nothing | Feature 9 |
 | Gear | 24 | the home's save id (`Home` in the demo) | Every piece of gear that wears out or that the player built, by `DT_Equipment` row: how worn it is, its luck, a timer that stuck with the lamp on, how well it was built; and the random stream a new piece's luck comes from, so a reload can't roll a better fan | The gear code, demo versions 3 and 5 |
-| Stash | 25 | the spot's save id (`FloorStash`) | One hiding spot the player built: how well, when, the bags in it with their product and packaging, and the cash. From version 3 also which part of that cash is in bricks | The stash code, demo version 2 |
+| Stash | 25 | the spot's save id (`FloorStash`) | One hiding spot the player built: how well, when, how much of its new look was taken off, the bags in it with their product and packaging, and the cash. From version 3 also which part of that cash is in bricks | The stash code, demo version 2 |
 | Pre-rolls | 26 | the save id of what holds them | How many pre-rolls there are, and how safe the worst buds in them were. Left out with none | The crafting component, demo version 4 |
 | Money | 30 | none | The cash jar, your price per gram, and today's and yesterday's money for the summary (from version 3 with the day's tips, credit given and paid back, and customers who got sick) | `UEconomyComponent` |
 | Orders | 31 | none | Each regular by name (how much they want to buy, budget left, visits), the open orders, and the economy's random stream. From version 3 each open order also saves whether it is on credit, when its customer knocked, how safe the bag handed over was, and whether the waiting text went and the door was answered, and from version 4 how many pre-rolls they bought this visit | `UEconomyComponent` |
@@ -52,7 +53,7 @@ To keep a copy of a run, or go back to one, follow [Backups and recovery](../../
 | Bank | 34 | the player's save id | The clean side of the money: the bank, each front by `DT_FrontTypes` row name with this week's and last week's books, the deposits, payments and spending police could look at, and when the books close next | The laundering code, stage 3 |
 | Cash bricks | 35 | none | Which part of the jar's cash has a rubber band around it: each brick's cash and how neat it is. The cash itself is in Money, so both are written in one action. Left out with no bricks | The crafting component, demo version 3 |
 | Heat | 40 (41 to 49 kept for heat) | the home's save id (`Home` in the demo) | The whole heat model: every mark with its event, heat and time, heat's random stream, the warnings already given and the highest level (by `DT_HeatLevels` row name), today's log, the case file, and when the announced inspection comes | The heat component, demo version 2 |
-| Player | 50 | the player's save id (`Player1` in a solo run) | The player's skills (demo version 4): each skill by `DT_Skills` row name with its practice, the lessons taken and the last day it was practiced, and today's repeat counts by `DT_SkillXp` row name. May be left out while skills are switched off. From version 2 also the recipes they learned from the room and from people, by `DT_Recipes` and `DT_RecipeLearning` row name, with when; somebody who learned none adds nothing | The skills code, demo version 4, and the crafting component, version 2 |
+| Player | 50 | the player's save id (`Player1` in a solo run) | The player's skills (demo version 4): each skill by `DT_Skills` row name with its practice, the lessons taken and the last day it was practiced, and today's repeat counts by `DT_SkillXp` row name. May be left out while skills are switched off. From version 2 also the recipes they learned from the room and from people, by `DT_Recipes` and `DT_RecipeLearning` row name, with when; somebody who learned none adds nothing. And how rattled they are ([Nerve](README.md#how-nerve-works-in-short)): what lasts, the fresh jolt and its minute. A calm player adds nothing | The skills code, demo version 4, and the crafting component, version 2 |
 | Case file | 60 | the player's save id | The whole case against one player: every piece of evidence with its links, how police got it and its chain of custody; the warrant and the last ruling; what police know is theirs; and the case's random stream | The case code, stage 2 |
 | Crew | 61 | none | Everyone on the crew by `DT_CrewHires` row name: shifts, wages, what they're owed, loyalty, what they know and who they've met, and each one's own random stream; and how many can work at each place unnoticed | The crew code, update 2 |
 | Road | 62 | none | The cars and bikes by `DT_Vehicles` row name, with the distance each part will break at; who is waiting at their door; each player's run and traffic stop; and the road's random stream | The road code, stage 3 |
@@ -70,6 +71,14 @@ Every system saves time the same way: **in-game minutes as a 64-bit whole number
 Counting from midnight, not from the wake-up hour, keeps old saves correct if `WakeUpHour` is retuned. `FClockSave` in `SaveSections.h` does this arithmetic.
 
 **The clock's promise to every system** (for whoever builds the clock in week 4): when time jumps, such as sleeping 8 hours, the clock runs every skipped in-game hour in order, and each system ticks once per hour. The plant already works this way (`AdvanceGameHours(8)` runs 8 separate hours), and heat expects it too.
+
+**On the hour, heat goes first.** Heat uses its own clock to decide whether a knock came at night, so that clock has to be in the same hour as the knock. For every full hour, a skipped one included, the clock goes in this order:
+
+1. Selling, up to the last minute before the hour (9:59 p.m.).
+2. Every system that ticks once per hour, heat among them (10 p.m.).
+3. Selling, from the hour on.
+
+So a knock at exactly 10 p.m. is a night visit and one at 9:59 isn't, whether the hours go by one minute at a time or eight at once. A test plays both ways (`Tests/HeatModelTests.cpp`), and `Tests/WholeGameTests.cpp` runs every system in this order.
 
 ## Rules for every section
 
@@ -96,17 +105,20 @@ A new value in a section version one already writes is left out for as long as i
 
 ## Nothing may be missing from the save
 
-Three checks make sure a new system can't be built and its saving forgotten:
+Four checks make sure a new system can't be built and its saving forgotten:
 
 - **`Tools/check-saves.py`** (part of `Tools/check-repo.sh`, so it runs on every push) reads the simulation's code and finds every group of values in it. Each has to be on one of two lists in `Tests/SaveCoverageLists.h`: *saved*, with every value it holds, or *not saved*, with the reason that loses nothing (it comes from the tables, or it is worked out again, or it is handed over at once). A new one on neither list stops the check, and so does a new value in one that isn't saved, since that may be the first thing in it worth remembering. The message says what to do. What the Unreal components hold is listed there too, at the end: the values they put in the save, and the ones they can forget.
 - **The save coverage test** (`Tests/SaveCoverageTests.cpp`) takes an example of everything on the saved list, changes one value at a time, saves, loads, and checks that the change is still there. A value the save forgets is named in the message.
 - **The save ranges test** (`Tests/SaveRangesTests.cpp`) saves every number at the lowest and the highest it may be, from the list in `Tests/Fixtures/SaveRanges.txt`, and checks that it comes back exactly. So a jar with more cash than a small number type can hold is found, and so is a load that refuses a loyal worker. A range on the list may grow and never shrink, because somebody's save may be at the end of it. The same test then renames everything in the save that has a name, one at a time, and checks that the rest still loads.
+- **The whole-game test** (`Tests/WholeGameTests.cpp`) plays demo versions 2 to 5 with every system on, once in one go and once quitting and loading a whole save file along the way, and both have to end the same. So what one system hands to another is tried too, such as a bag that moves from the scale to the stash. A new system gets its section in that test's `Save()` and `Load()`.
 
 What they can't see: a value kept in a Blueprint, and whether a component really calls the save when it changes. The tests in [Test it in the editor](#test-it-in-the-editor) are for those.
 
 If something really shouldn't be saved, say why with `LEFT_OUT` in the lists. There is one today: a growing plant's strain numbers, which come from `DT_PlantStrains` when the game loads.
 
 ## Saves must never break
+
+**The file layout keeps two promises,** so an older game can tell a save from a newer one apart from a damaged one: every file starts with the same 8 bytes (`FASV`, the format version, the kind of file), and every snapshot ends in a checksum (CRC-32) of everything before it. If `FileFormatVersion` ever goes up, both stay. A save that says it is newer and has the right checksum is refused and left alone. With a wrong checksum it is damaged, and the backup is tried, unless the journal says it is newer too: then the backup is only what this game last saved before the newer one took over, and everything is left alone.
 
 The folders in `Tests/Fixtures/` hold saves made by the first version of each part, written as text (hex), and tests load them on every push:
 

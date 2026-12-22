@@ -217,13 +217,14 @@ namespace SimTest
 		}
 
 		// Two bags and some cash under the floor. Bag 1 was taken out again, and nobody wrote
-		// down what bag 4 is.
+		// down what bag 4 is. Some of the new look was taken off by hand.
 		inline SaveSim::FStashSave Stash()
 		{
 			SaveSim::FStashSave Spot;
 			Spot.Stash.bBuilt = true;
 			Spot.Stash.Finish = 0.625f;
 			Spot.Stash.BuiltAtMinute = 3 * 24 * 60 + 20 * 60 + 15;
+			Spot.Stash.Aged = 0.375f;
 			Spot.Stash.Bags = { { 2, Bag(3.4f) }, { 4, Bag(28.25f) } };
 			Spot.Stash.NextBagId = 7;
 			Spot.Stash.Cash = 41250;
@@ -300,6 +301,7 @@ namespace SimTest
 			Player.Skills.Day = 12;
 			Player.Skills.DoneToday[0] = 4;
 			Player.Recipes = { { "Build_FloorStash", "FloorStash_Board", 2 * 24 * 60 + 90 }, { "Bag_Mylar", "Mylar_Plumber", Now - 1440 } };
+			Player.Nerve = { 15.5f, 40.25f, Now - 30 };
 			return Player;
 		}
 
