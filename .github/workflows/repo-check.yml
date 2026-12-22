@@ -33,4 +33,4 @@ jobs:
       - name: Check the town map
         run: python3 Tools/make-world-map.py --check
       - name: Test the scripts that check the data tables, package, version and time a build and write the project status
-        run: python3 -m unittest discover -s Tools/tests
+        run: python3 Tools/test-tools.py
