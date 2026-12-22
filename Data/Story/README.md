@@ -7,6 +7,7 @@ Every line of dialogue in the one-room demo, as CSV files that Unreal imports as
 | `DT_Characters.csv` | Everyone who speaks: name, how the phone shows them, age, voice notes | Data table |
 | `DT_StoryScenes.csv` | Scripted conversations that play once: texts, voicemails, door talks, notes, endings | Data table |
 | `DT_Barks.csv` | Single lines the game picks from when something comes up: an order text, a light bag, a haggle | Data table |
+| `DT_CaughtCast.csv`, `DT_CaughtScenes.csv`, `DT_CaughtLines.csv` | The same three for what happens after an arrest, in stage 2: [the story after an arrest](#the-story-after-an-arrest) | Data tables, from stage 2 |
 | `DT_StoryTags.csv` | Every event name the dialogue uses, made by the build script | Data table of Gameplay Tags |
 | `Tokens.csv` | The words in braces, such as `{Rent}`, and where the game gets each value | Not imported: a reference |
 
@@ -261,6 +262,22 @@ An `Inspect_` situation with a `_Leaving` version uses that one from the offer u
 - Exactly one of two switches is on. `Feature.Front` is Plumber's front, from version 4. `Feature.ShortEnding` is for a demo without versions 3 to 5: it lets in Mr. Pruitt's cousin (`MoveUp_HintPruitt`, `End_MoveUp_Cousin`, `End_Stayed_PruittCousin`), a goodbye from each regular, and an R. who warns about the jar and not about a man to pay.
 - `python3 Tools/story.py early` lists what that demo takes from version 6, table by table: scenes, single lines, screen words, settings, music and stats. If the early order is picked, those rows get Version 2 and the rest stay at 6. Its `DT_GameRules` row also needs `DemoLengthDays` and `MovingUpSavingsUSD`. The goal list only arrives in version 3, so until then `GoalMoveUp` needs a place on the screen, or the text from Mr. Pruitt has to be enough.
 - The check plays all four endings both ways. It fails if one can miss its card, has two, or has something after it; if two scenes both start what comes next; if one ending sets off another; or if a line in the early demo names somebody who isn't in it. It reads the tables only: the rules above about the clock and the door are for the code.
+
+## The story after an arrest
+
+Stage 2 is where being caught stops ending the run. [The arrest and court story](../../docs/story/caught-story.md) says what happens and why, and every line is in [the arrest and court script](../../docs/story/caught-script.md). It has its own three tables, because `Version` only knows the demo. They work like the demo's three, with these differences:
+
+- **Release** says which stage a row arrives in, as in every table past the demo. Somebody who arrives in demo versions 3 to 5, such as Mom, folds into stage 3, so her lines here are Stage3 and nothing in stage 2 leans on them.
+- **Build** is `Smallest` for the first, four-week build of stage 2 and `Full` for the rest ([in what order](../../docs/after-the-arrest.md#10-what-to-build-and-when)). The `Smallest` rows make a whole story without the others.
+- **bOnce:** a scene here plays again on a later arrest unless this is `True`. Each case is a new story, so clear every `Story.` flag these scenes send when the case closes. Making up with Doreen lasts: if `Story.Doreen.Thawed` is set, first set `Story.Doreen.Friendly` and clear `Story.Doreen.Cold`. An arrest while out on bail is the same case, so it clears nothing. The demo's own flags, such as `Story.Doreen.Friendly`, stay.
+- **The stay-away list:** from the moment the player gets out until the case ends, somebody on it doesn't text, call or drop by. Skip any scene that opens with their `Text`, `Call` or `Door` line, except the ones that start on `Custody.Week.OnTheList`. The one phone call comes before there is a list. They can't be asked for a letter either.
+- **Small events:** `WrongFile` and `OnTheList` play once in a run. If a small event has no scene left to play, draw another.
+- **`Talk`** is one more channel: face to face, anywhere but the player's own door.
+- **Speaker** is a row of `DT_CaughtCast` or `DT_Characters`. Nobody is in both.
+
+In the full game, `Demo.Ending.Caught` starts the arrest instead of the end card. The rules in `Plugins/FeloniousSim` decide what happens, and events tell the story about it. The end of the script lists every event, when it comes, and what the dialogue sends back.
+
+`python3 Tools/story.py check` reads these tables with the demo's, and then checks what only they have (`Tools/caught_story.py`): every row of the custody tables that stage 2 can reach has its scene or its lines, every event is one the game sends, a phone call opens with the words in `DT_PhoneCalls`, a ruling that says a line is out agrees with `DT_WeakSpots`, and every player gets something at every step, in both builds, on a first arrest and on a later one.
 
 ## Versions
 

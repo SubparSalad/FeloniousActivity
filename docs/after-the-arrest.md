@@ -2,6 +2,8 @@
 
 What you do once you're caught: booking, the night in the cell, bail, the week out on bail, court, county jail and, later, prison. This is a design with data tables and a checking tool. None of it is in the game yet, and nothing here changes version one. It builds on the [law side design](https://claude.ai/artifact/UHZ27bHP4M1QTcimAgqbcV) (L numbers), [the case file](../Plugins/FeloniousSim/README.md) that stage 2 already has code for, [long-term progression](progression.md) and your ideas (# numbers). "List 312" means number 312 in the 500-idea list; those are still waiting for your pick, so the ones used here are suggestions until you say otherwise.
 
+What everybody says along the way is [the arrest and court story](story/caught-story.md).
+
 **This is a game, not legal advice.** The county, the court and its rules are invented. They borrow the shape of the real US system and bend it wherever that plays better.
 
 ## The idea in one paragraph
