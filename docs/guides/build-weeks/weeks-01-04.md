@@ -274,7 +274,7 @@ Steps 1 and 2 come first because every later screen builds on them. Changing the
 5. Feed the prompt from the look-at trace: a looping **Set Timer by Event** every 0.1 seconds that calls `FindThingInReach` (from the first month's week 2). If the hit actor **Does Implement Interface** `BPI_Usable`, call its **Get Use Prompt** with the player and the held item, and show it: the key (`LMB` when **Action** is `UseHeld` or `HoldUse`, `Wheel` when it's `Adjust`, otherwise `E`, with a ring that fills while the key is held for the two `Hold` actions), the **Verb**, and when **Can Use Now** is off, the **Reason** in grey (`#9299A6`; a darker grey is hard to read on the dark panel). Only set the widget's text when the thing looked at, or its answer, changed. Hide the prompt when nothing usable is in reach.
 6. Ask Claude to remove the week 2 stand-in text in the top left, now that the HUD shows the prompt.
 
-The first-use hint line and sound captions come later: the hint is counted in the settings save (weeks 20 and 21), and sound captions are a setting.
+The first-use hint line and sound captions come later: [the hint](../../ui/screen-text.md) is counted in the settings save (weeks 20 and 21), and sound captions are a setting.
 
 ### Part 5: A test block to use things on
 

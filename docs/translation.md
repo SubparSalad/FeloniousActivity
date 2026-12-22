@@ -67,7 +67,7 @@ One shared helper does it, using Unreal's **Format Text**. Never **Replace** on 
 | --- | --- | --- |
 | `{Rent}`, `{OfferPrice}` and all money | whole cents | **As Currency** (`FText::AsCurrencyBase`, USD) |
 | `{Time}`, `{WindowStart}` | the game's minute | **As Time** with the short style, and the **invariant** time zone. Otherwise Unreal shifts it to the player's own zone |
-| `{RentDay}`, `{InspectionDay}` | the day number | A small table of the seven day names |
+| `{RentDay}`, `{InspectionDay}` | the day number | The seven `Day_` rows of [`DT_ScreenText`](ui/screen-text.md) |
 | `{Amount}`, `{BagWeight}` | a row of `DT_PackageSizes` | Its `DisplayName` |
 | `{Weight}`, `{MemoryWeight}` | grams | **As Number** with one decimal place, put into a tiny line of its own, `{Number} g` |
 | `{DaysSurvived}`, `{VisitorsToday}`, `{MemoryMinutes}` | a whole number | **As Number**, passed as a number so plurals work |
