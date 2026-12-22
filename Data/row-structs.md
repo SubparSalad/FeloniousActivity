@@ -2,7 +2,7 @@
 
 Unreal needs a **row struct** for each data table: a C++ struct whose properties have the same names as the CSV's columns. This file holds the structs for tables no simulation reads yet, ready to paste in when the Unreal project's `Source/` folder exists (week 1, "the empty data tables are wired in"). It is also the column reference: every column has a one-line comment that says what it means and its unit.
 
-Tables that a simulation reads have their structs in the Felonious Sim plugin instead, next to the code that reads them: `DT_PlantStrains` and `DT_PlantRules` in `Public/Growing/PlantDataRows.h`, `DT_GeneticsRules` in `Public/Growing/StrainGeneticsRows.h`, and the game rules and economy tables as listed [below](#coregamerulesrowh-and-economyeconomydatarowsh-in-the-felonious-sim-plugin).
+Tables that a simulation reads have their structs in the Felonious Sim plugin instead, next to the code that reads them: `DT_PlantStrains` and `DT_PlantRules` in `Public/Growing/PlantDataRows.h`, `DT_GeneticsRules` in `Public/Growing/StrainGeneticsRows.h`, `DT_GrowRoomRules`, `DT_GrowProblems` and `DT_GrowRemedies` in `Public/Growing/GrowRoomRows.h`, and the game rules and economy tables as listed [below](#coregamerulesrowh-and-economyeconomydatarowsh-in-the-felonious-sim-plugin).
 
 How to add them:
 

@@ -1,6 +1,6 @@
-# What goes wrong with a grow: the plan
+# What goes wrong with a grow
 
-**Status: a plan, paused on 21 December 2026 before any code was written.** Nothing on this page is built or tested, and every number is a first guess. It covers #14, #15, #133, #289 and #290 from [the demo plan](../one-room-demo.md).
+**Status: the simulation is written and tested, and nothing in Unreal calls it yet.** It's switched off until the version that adds it. Every number is a first guess, tuned only with simulated grows, until somebody plays it. It covers #14, #15, #133, #289 and #290 from [the demo plan](../one-room-demo.md). How the code works is in [the plugin's README](../../Plugins/FeloniousSim/README.md#what-goes-wrong-with-a-grow-in-short-demo-version-4), and how to change the numbers is in [Data/README.md](../../Data/README.md#what-goes-wrong-with-a-grow-demo-version-4).
 
 ## The idea
 
@@ -10,16 +10,16 @@ The closet's air is worked out once per in-game hour: how hot, how damp, how sti
 
 | Part | From demo version |
 | --- | --- |
-| Burnt tips curl as well as turn brown | 1 (a look, not a rule) |
+| Burnt tips curl as well as turn brown | 1 (a look for the plant's model in Unreal, not a rule) |
 | A plant cut while its pot is soaked gives a batch with some mold, so the bad batch scene can happen | 3 |
 | Customers get sick from a moldy bag, and the regulars remember | 3 |
 | Room air, pests, mold on the plant, soil pH, and drying in the room's air | 4 |
 
-Versions 1 and 2 must play exactly as they do now. Record a fingerprint of today's plant and batch numbers first, then test against it.
+Versions 1 and 2 play exactly as they did before any of this was written. A test compares every plant and batch number with a fingerprint taken before.
 
 ## The nine problems
 
-These row names are agreed with the story thread. They go in a new table, `DT_GrowProblems`, next to the plant tables.
+One row each in `DT_GrowProblems`. The first time a sign can be seen, the game sends `Grow.Trouble.` plus the row name.
 
 | Row | Cause | Shape sign | What fixes it |
 | --- | --- | --- | --- |
@@ -33,29 +33,39 @@ These row names are agreed with the story thread. They go in a new table, `DT_Gr
 | `BudRot` | Damp, still air around full buds, worst with the lamp off | Gray fuzz on a sunken bud | Cut it out and lose those buds, dry the air |
 | `RootRot` | Roots kept soaked | Hangs limp in wet soil | Let the pot dry out |
 
-Leaf spray late in flower stays on the buds and costs smoothness and safety. A data check should refuse a problem with no shape sign, the way `SeenAs` works for sounds.
+The shape comes first, and the color only helps: `Tools/check-data.py` refuses a problem without a shape sign. In version one the lamp can already burn leaf tips, and those have to curl as well as turn brown.
 
-## Names already promised to other threads
+## What the player can do
 
-- **Story:** `Grow.Trouble.<Row>` is sent the first time a sign can be seen, once per problem per plant, and again if the problem is cured and comes back. `Grow.Plant.Recovered`, `Product.Batch.Bad`, `Product.Batch.ThrownOut`, `Product.Batch.Kept` and `Cure.Jar.Opened` keep their meaning. `Cure.Jar.Damp` is new: the jar is damp but not moldy yet. I also said I would update the "Not built yet" paragraph in `Data/Story/README.md`.
-- **Repairs:** the room takes `PlantSim::FRoomGear` from `Public/Growing/GrowRoom.h`, with `float Airflow` (0 still, 1 the clip fan), `float CoolingWatts`, `float LampWatts`, `bool bLampOn`, `float GearWatts` and `bool bDoorOpen`. Gear wearing out is theirs, not ours.
+One row each in `DT_GrowRemedies`. The five items are in `DT_Equipment` from version 4.
 
-## How it fits the code
+| Row | What it does | The catch |
+| --- | --- | --- |
+| `WipeLeaves` | Takes off half the mites or mildew | Never all of it, so you do it again |
+| `LeafSpray` | Takes off most of the mites and mildew at once | It has to wear off before harvest, or the buds taste of it and aren't safe |
+| `StickyTraps` | Catch the gnats for five days | The soil still has to dry |
+| `HelpfulBugs` | Eat the mites over four days and leave nothing behind | Dear, and slower than spray |
+| `CutOutRot` | Cuts out nearly all the bud rot | Good buds go with it, and it comes back unless the closet is aired |
+| `FixPh` | Brings the soil back to where the plant can feed | Tap water turns it again |
+| `CleanCloset` | Wipes out what the last grow left around the room | Does nothing for the plant that's in there now |
 
-- `Growing/GrowRoom.h` and `.cpp`, plain C++ in `namespace PlantSim`, with a new table `DT_GrowRoomRules` (one row per `DT_PlantRules` row) and a table for the fixes. Follow the strains pull request (#35) for the switch, the columns and the test layout.
-- `AdvanceGameHour` gets one optional last input: a condition score, a water use factor and a food reach factor. Left out, it changes nothing.
-- The room and each plant's problems are records of their own, beside `FPlant`, with their own save sections.
-- Bud rot at harvest becomes `MoldDays` on the batch, which already lowers Safety. Leaf spray needs one new batch field, the next free save number (16).
-- Bags carry their Safety to the sale. A regular who gets sick is saved, so a reload can't undo it, and it raises `SoldBadBatch`, which is already in `DT_TrustEvents`.
-- The air must settle toward a target each hour, never overshoot, and never go negative.
+Everything else is in the room already: a fan, an open door, a weaker lamp, less water, plain water to flush the pot.
 
-## Order of work
+## A bad batch
 
-1. Fingerprint of today's plant and batch numbers.
-2. Room air, then the plant's new input.
-3. The nine problems and their signs, then the fixes.
-4. Drying and curing in the room's air, and the version 3 soaked harvest.
-5. Sick customers and the regulars' memory.
-6. Saves, data checks, balance tests and the docs.
+- **How a batch goes bad.** Mold on the plant comes along at harvest, buds hung too damp or a jar closed too early grow it, and leaf spray that hadn't worn off counts too.
+- **You can see it.** Under `BadBatchSafety` anyone can tell (`Product.Batch.Bad`). A jar smells damp before it goes bad (`Cure.Jar.Damp`), and opening it in time saves it.
+- **Three ways out.** Throw it out, pick it over and lose a good part of it, or sell it and hope.
+- **If you sell it.** Under `SickBelowSafety` the buyer gets sick half a day later. They text, cancel, stay in bed for two days and remember it (`SoldBadBatch`), and it adds heat (`CustomerSick`). It's saved, so a reload can't undo it. The undercover buyer never gets sick or mentions it: his bag goes into an evidence bag.
 
-Balance tests to write: a careful grower loses little; a shut, still, soaked closet gives a bad batch; an exhaust that dies in flower cuts the crop but doesn't zero it; and a careful second grow sells for clearly more than a careless first.
+## What the simulated grows say
+
+- A careful grower with an $18 clip fan, who leaves the closet open at night, sees nothing go wrong. The bigger strains also need filtered water.
+- A closet kept shut and still, watered every morning, gives a batch that makes people sick. Of a Short Notice worth $77 as it is, $58 is left once the moldy buds are thrown away. Rent Party's fat buds rot right through.
+- A careful second grow in that same closet sells for $142 (Short Notice) or $288 (Rent Party).
+- An exhaust that dies in early flower costs about a quarter of the harvest, not all of it.
+
+## Still to do in version 4
+
+- The closet's component in Unreal, the nine shapes on the plant's model, and the events above.
+- A person playing it. Simulated growers never miss a sign, and real ones do.

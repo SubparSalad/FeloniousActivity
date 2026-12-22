@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Builds and runs the simulation's automated tests against the real data tables
 # in Data/: the plant model grown for hundreds of in-game days, thousands of
-# seeds, clones and crosses bred, saving and
+# seeds, clones and crosses bred, a closet's air with every pest and mold in it, saving and
 # loading with crashes, full disks and held files included, the heat model played through whole demo runs,
 # weeks of selling, trimming and bagging thousands of times, months of money
 # washing, the police case file fed by heat and money signals, the people outside

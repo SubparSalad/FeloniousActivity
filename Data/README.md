@@ -21,7 +21,10 @@ The C++ row structs that Unreal needs to read these files, with a one-line meani
 | [Economy/DT_Bills.csv](Economy/DT_Bills.csv) | Bills on a schedule. | Rent | Electricity (v2) |
 | [Economy/DT_TrustEvents.csv](Economy/DT_TrustEvents.csv) | What regulars remember: how each thing you do changes their trust and word of mouth, how fast the memory fades, and which lines it colors while it's vivid. Row names are the memory's name in the code. | none | 16 memories (v3) |
 | [Economy/DT_TrustRules.csv](Economy/DT_TrustRules.csv) | How regulars remember, and what trust changes: how many memories they keep, when a memory colors a line, what counts as on time, how trust moves orders, prices, walk-outs, tips, referrals and credit, and how far from a regular's starting trust their lines turn wary or loyal. One row, `Demo`. Memory is off until its version. | not used | `Demo` (v3) |
-| [Growing/DT_Equipment.csv](Growing/DT_Equipment.csv) | Every item of gear: the starter kit, room items and upgrades, with price, power, noise, light and smell numbers. Crafting stations and tools are rows here too. | 10 starter items | 7 in v2, 12 in v4, 2 in v5 |
+| [Growing/DT_Equipment.csv](Growing/DT_Equipment.csv) | Every item of gear: the starter kit, room items and upgrades, with price, power, noise, light and smell numbers. Crafting stations and tools are rows here too. | 10 starter items | 7 in v2, 17 in v4, 2 in v5 |
+| [Growing/DT_GrowRoomRules.csv](Growing/DT_GrowRoomRules.csv) | The air in the closet (heat, damp, how still it is), the soil's pH, and when a batch counts as bad. One row per `DT_PlantRules` row, with the same name. | `VersionOne` (no air, no problems) | `Demo`, `Standard` (v4) |
+| [Growing/DT_GrowProblems.csv](Growing/DT_GrowProblems.csv) | The nine things that go wrong with a plant: the shape you see, what brings it on, how fast it grows and fades, and what it costs. | none | 9 problems (v4) |
+| [Growing/DT_GrowRemedies.csv](Growing/DT_GrowRemedies.csv) | What the player can do about them, and the item each uses up. | none | 7 remedies (v4) |
 | [Growing/DT_GearWear.csv](Growing/DT_GearWear.csv) | How long gear lasts, how it quits, what you notice first and how good a home repair can be. One row per piece of gear that wears. | None: nothing wears out | The clip fan, the filter fan and the outlet timer (v5) |
 | [Audio/DT_Soundscape.csv](Audio/DT_Soundscape.csv) | What music and background sound plays when: its hours, weather, heat, the place it comes from, how loud and how often. Explained in [the audio direction](../docs/audio/README.md). | 15 rows (optional, except the lamp hum) | 11 in v2, 14 in v5, 3 in v6 |
 | [Hallway/DT_HallPeople.csv](Hallway/DT_HallPeople.csv) | How each person who comes to the door moves: walking speed, their own knock, how long until they knock again, where they wait when someone else is there, and what the peephole shows. How it plays is in [the people outside the door](../docs/people-at-the-door.md). | Lenny, Kai, Nadia | 7 in v2, 2 in v3, 1 in v4 |
@@ -137,6 +140,9 @@ Do this once per table, after the row structs from [row-structs.md](row-structs.
 | `DT_PlantRules` | `PlantRulesRow` |
 | `DT_Equipment` | `EquipmentRow` |
 | `DT_GearWear` | `GearWearRow` |
+| `DT_GrowRoomRules` | `GrowRoomRulesRow` |
+| `DT_GrowProblems` | `GrowProblemRow` |
+| `DT_GrowRemedies` | `GrowRemedyRow` |
 | `DT_HallPeople` | `HallPersonRow` |
 | `DT_HallRoutines` | `HallRoutineRow` |
 | `DT_HallVisits` | `HallVisitRow` |
@@ -245,6 +251,21 @@ From version 5 the clip fan, the filter fan and the outlet timer wear out. `Grow
 - **Cheaper than new, and sooner to fail.** `python3 Tools/check-data.py` counts whole boxes of parts against the price of new gear, and refuses a `RepairsTo` so high that a lucky repair could outlast an unlucky new one.
 - **Parts come from the pawn shop.** `Parts_Box` is the first row with `SoldBy` `PawnShop`. The shop isn't a place on the town map yet.
 - **The lives fit a 14-day demo.** The full game will want longer ones.
+
+## What goes wrong with a grow (demo version 4)
+
+Three tables hold the closet's air, the nine problems and the seven remedies. What each problem looks like and what fixes it is in [what goes wrong with a grow](../docs/proposals/grow-problems.md); how the code works is in [the plugin's README](../Plugins/FeloniousSim/README.md#what-goes-wrong-with-a-grow-in-short-demo-version-4).
+
+- **The switch.** `bGrowProblems` in `DT_GrowRoomRules`, together with the row's `Version`. With it off there is no air, no pest and no mold on the plant.
+- **"From" and "Full".** `TempFromC` is where a problem starts to like it, and `TempFullC` where it likes it best. "From" can be the higher number, for something that likes it dry. Both 0 means it doesn't care.
+- **Speeds are per in-game day**, whatever the grow speed, so a faster plant doesn't give the player less time to react.
+- **Two numbers to turn first.** `ProblemPressure` is how well everything grows on the player's plants, and `ProblemSpeed` how fast it all goes. `Standard` runs at 0.4 speed because its plants grow slower.
+- **A shape for every problem.** `ShapeSign` is one of nine shapes, and `None` isn't one of them. `ColorHelp` says what the color adds, for the artist.
+- **A new remedy is a new row**, and `Item` is the gear it uses up, or `None` for work done by hand. A new problem or sign needs code.
+- **A bad batch.** Below `BadBatchSafety` anyone can see that a batch is moldy. It can't be lower than `SickBelowSafety` in `DT_TrustRules`, or a batch could make people sick and look fine. A plant cut while its pot is soaked starts with `SoakedHarvestMoldDays` of mold, already from `SoakedHarvestVersion` 3.
+- **Sick customers** (version 3) are in `DT_TrustRules`: how unsafe a bag has to be (`SickBelowSafety`), how long until it hits (`SickAfterHours`) and how long they stay in bed and don't order (`SickDays`).
+
+`python3 Tools/check-data.py` refuses a problem that can't start or can't be cured, a remedy that does nothing and a closet the lamp would heat up without end.
 
 ## Money (stage 3, switched off in the demo)
 

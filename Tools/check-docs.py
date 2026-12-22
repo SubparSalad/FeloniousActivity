@@ -51,8 +51,6 @@ PROPOSED = {
     "DT_BuyerClues", "DT_Chores", "DT_CoverStories", "DT_HidingSpots", "DT_Items",
     "DT_NerveBands", "DT_NerveEvents", "DT_Noses", "DT_SearchProfiles", "DT_SmellLinks",
     "DT_SmellRooms", "DT_SmellSources", "DT_Wallets", "DT_WarmthEvents", "DT_Witnesses",
-    # docs/proposals/grow-problems.md
-    "DT_GrowProblems", "DT_GrowRoomRules",
 }
 
 # Pages that GitHub or a tool shows on its own, so nothing needs to link to them.

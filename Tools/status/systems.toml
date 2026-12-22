@@ -388,11 +388,21 @@ code = ["Growing"]
 tests = ["StrainGeneticsTests.cpp"]
 
 [[system]]
-name = "Pests, mold and exact buds"
-about = "A second, more careful grow: things that go wrong in it, and buds of real sizes to fit a bag."
+name = "Pests, mold and a bad batch"
+about = "The closet gets hot, damp or still, and something moves in. See it in time, or sell buds that make people sick."
 stage = "3"
 version = 4
-design = ["docs/mechanics/01-bud-by-bud.md", "private:growing"]
+design = ["docs/proposals/grow-problems.md", "Plugins/FeloniousSim/README.md#what-goes-wrong-with-a-grow-in-short-demo-version-4", "private:growing"]
+numbers = ["Data/Growing/DT_GrowRoomRules.csv", "Data/Growing/DT_GrowProblems.csv", "Data/Growing/DT_GrowRemedies.csv"]
+code = ["Growing"]
+tests = ["GrowRoomTests.cpp", "GrowRoomSaveTests.cpp"]
+
+[[system]]
+name = "Exact buds"
+about = "Buds of real sizes, picked one by one to fit a bag."
+stage = "3"
+version = 4
+design = ["docs/mechanics/01-bud-by-bud.md"]
 coming = ["numbers", "code"]
 
 [[system]]
