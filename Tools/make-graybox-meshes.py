@@ -275,14 +275,6 @@ def span(x0, x1, y0, y1, z0, z1) -> Part:
     return box((x1 - x0, y1 - y0, z1 - z0), ((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2))
 
 
-def label(width, height, center=(0, 0, 0), facing="-y") -> Part:
-    """A flat rectangle with 0..1 UVs, reading the right way up from the side it faces: -y, +y, -x, +x or z."""
-    if facing == "z":
-        return quad(width, height, center)
-    turn = {"-y": 0, "+x": 90, "+y": 180, "-x": -90}[facing]
-    return quad(width, height, normal_axis="-y").moved(rot_z(turn), center)
-
-
 def turned(profile, segments=24, sharp=40.0) -> Part:
     """A shape turned on a lathe: (radius, height) points, spun around Z.
 

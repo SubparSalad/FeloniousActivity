@@ -41,7 +41,7 @@ Version one leaves drying and curing out on purpose: the `VersionOne` row of `DT
 
 ### Part 2: The tray and the scissors
 
-1. Drag `SM_TrimTray.glb`, `SM_TrimScissors.glb` and `SM_Bud.glb` from `SourceArt/Growing/` into `Growing/`. Add box collision to the tray and the scissors.
+1. Drag `SM_TrimTray.glb`, `SM_TrimScissors.glb` and `SM_Bud.glb` from `SourceArt/Growing/` into `Growing/`. Add box collision to the tray and the scissors. `SM_TrimPile.glb`, from the same folder, is the heap of cut leaves for the tray: scale it up as you trim.
 2. **The scissors** are a holdable item, like the can: right-click the holdable base class from week 3 → **Create Child Blueprint Class**, `BP_TrimScissors`, with `SM_TrimScissors` as its mesh.
 3. **The tray:** make `BP_TrimTray` (Actor, **Replicates**). Components: `Tray` (Static Mesh, `SM_TrimTray`, as root), `Buds` (an **Instanced Static Mesh** with `SM_Bud`, attached to `Tray`), and **Product Batch** (click **Add**, search `Product Batch`).
 4. **On the clock:** as with the plant in week 5, on BeginPlay → **Switch Has Authority → Authority** → bind the Game Clock's **On Hour Passed** to a custom event that calls Product Batch's **Advance Game Hours** `1`. Nothing changes in version one, where buds come off dry, but version 4's drying will work without touching this.
