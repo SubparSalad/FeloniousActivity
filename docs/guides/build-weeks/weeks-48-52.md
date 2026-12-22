@@ -66,7 +66,7 @@ It's a **sublevel**: a second level, `L_Jail`, that's open at the same time as `
 
 ### Part 3: Getting there and back
 
-1. Place an **Empty Actor** at each scene's spot, named `Jail_Photo`, `Jail_Bunk`, `Jail_Table`, `Jail_Screen`, `Jail_Counter`, with a **Tag** of the same name, and one `Spot_BusStop` on Tallow Street.
+1. Place a **Target Point** at each scene's spot, named `Jail_Photo`, `Jail_Bunk`, `Jail_Table`, `Jail_Screen`, `Jail_Counter`, with a **Tag** of the same name, and one `Spot_BusStop` on Tallow Street.
 2. Ask Claude:
 
    > Add a server-only Send To Spot on FAPlayerController: it fades that player's screen to black over a second with Start Camera Fade and Should Fade Audio, moves the character to the actor with that tag, turns the camera the right way, sits them down if the spot is a chair, and fades in. Movement off, looking around still on, until the scene lets go. For testing: fa.Jail with a spot's name, and fa.Home.
