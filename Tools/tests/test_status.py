@@ -16,25 +16,25 @@ SYSTEMS = """
 name = "The plant"
 about = "It grows."
 stage = "1"
-design = ["docs/plant.md"]
+design = ["@/plant.md"]
 numbers = ["Data/Growing"]
 unreal = ["BP_Plant"]
 weeks = "Build week 5"
-guide = "docs/plant.md#build-it"
+guide = "@/plant.md#build-it"
 
 [[system]]
 name = "Heat"
 about = "It builds."
 stage = "2"
-design = ["docs/heat.md"]
+design = ["@/heat.md"]
 coming = ["code"]
 """
 
 PLAN = """
 private = {}
-list = [{ heading = "docs/plant.md#decisions-for-you", time = "now", later = { P3 = "2" } }]
+list = [{ heading = "@/plant.md#decisions-for-you", time = "now", later = { P3 = "2" } }]
 [ignore]
-pages = ["docs/README.md", "docs/roadmap.md"]
+pages = ["@/README.md", "@/roadmap.md"]
 [[group]]
 stage = "1"
 title = "Version one"
@@ -46,15 +46,15 @@ when = "Later"
 [[step]]
 name = "The project"
 part = "Week 1"
-guide = "docs/plant.md"
-start = "docs/plant.md#build-it"
+guide = "@/plant.md"
+start = "@/plant.md#build-it"
 first = "Make it"
 found = ["Game.uproject"]
 [[step]]
 name = "The plant"
 part = "Week 5"
-guide = "docs/plant.md"
-start = "docs/plant.md#build-it"
+guide = "@/plant.md"
+start = "@/plant.md#build-it"
 first = "Grow it"
 found = ["BP_Plant"]
 box = "Weeks 5"
@@ -66,7 +66,7 @@ key = "2"
 title = "Before stage 2"
 [[read]]
 title = "Start"
-pages = [{ page = "docs/plant.md", why = "It's short." }]
+pages = [{ page = "@/plant.md", why = "It's short." }]
 """
 
 PLANT = """# The plant
@@ -85,6 +85,11 @@ Steps.
 """
 
 
+def named(text):
+    """Puts the docs folder where the tests write @. A made-up page written out would fail Tools/check-docs.py."""
+    return text.replace("@/", "docs" + "/")
+
+
 class StatusTest(unittest.TestCase):
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
@@ -94,19 +99,19 @@ class StatusTest(unittest.TestCase):
             self.write(f"Tools/{name}", (TOOLS / name).read_text(encoding="utf-8"))
         self.write("Tools/status/systems.toml", SYSTEMS)
         self.write("Tools/status/plan.toml", PLAN)
-        self.write("docs/roadmap.md", "# Roadmap\n\n### Stage 1: One room 🔨\n\n- [ ] Weeks 5: a plant\n\n### Stage 2: Heat\n")
-        self.write("docs/README.md", "# Docs\n")
-        self.write("docs/plant.md", PLANT)
-        self.write("docs/heat.md", "# Heat\n")
-        self.write("Data/Growing/DT_Plant.csv", "Name\n")
+        self.write("@/roadmap.md", "# Roadmap\n\n### Stage 1: One room 🔨\n\n- [ ] Weeks 5: a plant\n\n### Stage 2: Heat\n")
+        self.write("@/README.md", "# Docs\n")
+        self.write("@/plant.md", PLANT)
+        self.write("@/heat.md", "# Heat\n")
+        self.write("Data/Growing/Plant.csv", "Name\n")
         self.write(".gitignore", "Saved/\n")
         subprocess.run(["git", "init", "-q"], cwd=self.root, check=True)
         self.run_script()
 
     def write(self, name, text):
-        path = self.root / name
+        path = self.root / named(name)
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(text, encoding="utf-8")
+        path.write_text(named(text), encoding="utf-8")
 
     def run_script(self, *arguments, code=0):
         done = subprocess.run([sys.executable, "Tools/status.py", *arguments], cwd=self.root, capture_output=True, text=True)
@@ -114,7 +119,7 @@ class StatusTest(unittest.TestCase):
         return done.stdout
 
     def summary(self):
-        return (self.root / "docs/status.md").read_text(encoding="utf-8")
+        return (self.root / named("@/status.md")).read_text(encoding="utf-8")
 
     def test_a_fresh_summary_passes(self):
         self.assertIn("matches the repository", self.run_script("--check"))
@@ -122,17 +127,17 @@ class StatusTest(unittest.TestCase):
         self.assertIn("Claude can prepare its code", self.summary())
 
     def test_a_new_page_fails_until_the_script_runs(self):
-        self.write("docs/rats.md", "# Rats\n")
+        self.write("@/rats.md", "# Rats\n")
         out = self.run_script("--check", code=1)
         self.assertIn("python3 Tools/status.py", out)
-        self.assertIn("docs/rats.md", out)
+        self.assertIn(named("@/rats.md"), out)
         self.run_script()
         self.assertIn("## Not sorted yet", self.summary())
         self.run_script("--check")
 
     def test_a_moved_file_is_named(self):
-        (self.root / "docs/heat.md").rename(self.root / "docs/warmth.md")
-        self.assertIn('"Heat": docs/heat.md doesn\'t exist', self.run_script(code=1))
+        (self.root / named("@/heat.md")).rename(self.root / named("@/warmth.md"))
+        self.assertIn(named('"Heat": @/heat.md doesn\'t exist'), self.run_script(code=1))
 
     def test_something_that_arrived_cant_still_be_coming(self):
         self.write("Tools/status/systems.toml", SYSTEMS.replace('numbers = ["Data/Growing"]', 'numbers = ["Data/Growing"]\ncoming = ["numbers"]'))
@@ -151,7 +156,7 @@ class StatusTest(unittest.TestCase):
         self.assertIn("- The plant: `BP_Plant`", self.summary())
 
     def test_a_ticked_roadmap_box_counts_for_the_steps_before_it(self):
-        self.write("docs/roadmap.md", (self.root / "docs/roadmap.md").read_text(encoding="utf-8").replace("- [ ]", "- [x]"))
+        self.write("@/roadmap.md", (self.root / named("@/roadmap.md")).read_text(encoding="utf-8").replace("- [ ]", "- [x]"))
         self.run_script()
         self.assertEqual(self.summary().count("| Done |"), 2)
 
@@ -162,7 +167,7 @@ class StatusTest(unittest.TestCase):
         self.assertNotIn("sing", now)
         self.assertIn("  - P3 Does it sing?", later)
         self.assertNotIn("Is it tall", text)
-        self.write("docs/heat.md", "# Heat\n\n## Open questions\n\n- **Is it hot?** Maybe.\n  It depends.\n- **Cold.** Decided: never.\n")
+        self.write("@/heat.md", "# Heat\n\n## Open questions\n\n- **Is it hot?** Maybe.\n  It depends.\n- **Cold.** Decided: never.\n")
         self.run_script()
         undated = self.summary().split("### No date yet")[1]
         self.assertIn("  - Is it hot?", undated)

@@ -72,13 +72,14 @@ If your numbers match the table, well done. If they don't, find the step where t
 
 ## Session 14: Light the studio
 
-Type the **Studio/Lights** table, using the [lighting plan](studio-layout.md#lighting-plan) for what each setting is for.
+Type the **Studio/Lights** table, using the [lighting plan](studio-layout.md#lighting-plan) for what each setting is for. [Lighting the studio, hour by hour](room-lighting.md) does the same with every click spelled out, plus the paint colors the numbers were worked out for.
 
 - **Sun:** the Basic level's own Directional Light. Only its rotation matters: (0, -35, -90) for day. Check that a patch of sunlight lands on the floor between the mattress and the table.
 - **Bulb:** set **Intensity Units** to **Lumens** before typing 800.
-- **Closet lamp:** after typing its numbers, drag `Closet_GrowLight` onto `GrowLamp` in the Outliner. That attaches it, so it follows the lamp when you change the cord's length.
+- **Window light:** a soft Rect Light just inside the window, with its arrow pointing into the room. Set its Intensity to 0 when you've seen it work, and leave it there until [day and night](room-lighting.md#part-5-make-the-day-move) drives it.
+- **Closet lamp:** 40 lumens is right, however small it looks. After typing its numbers, drag `Closet_GrowLight` onto `GrowLamp` in the Outliner. That attaches it, so it follows the lamp when you change the cord's length.
 - **Night:** set the sun's Pitch to 10. The room should be dark but walkable, with the closet the brightest thing in it.
-- **Exposure:** the Post Process Volume from session 4, with Min and Max EV100 both 1 to start.
+- **Exposure:** the Post Process Volume from session 4, with Exposure Compensation 0 and Min and Max EV100 both 3.
 
 **Try the lamp heights.** Select `LampHanger` and change its Scale Z to the numbers in the [lamp table](studio-layout.md#the-lamps-height), then set `GrowLamp`'s Z to match (260 minus 100 × the Scale Z). Put it back to the starting height (Scale Z 1.61, Z 99) when you're done.
 
