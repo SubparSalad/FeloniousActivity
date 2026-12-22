@@ -627,6 +627,51 @@ SIM_TEST("visitors: a sale adds heat, a late visit more, a new face more again, 
 	EXPECT_NEAR(RecordVisitor(Busy, Data, false), 0.f, 1e-6, "the next day's first visitor adds no visitor heat");
 }
 
+SIM_TEST("on the hour heat goes before the customers, so a knock at exactly 10 p.m. is a night visit, however far time jumps")
+{
+	FData Data = Demo();
+	Data.Rules.MaxVisitorsPerDay = 0; // only the hour of the knock counts here
+	const float Night = Added(EHeatEvent::VisitorAtNight);
+	const int Bedtime = Data.Rules.NightStartHour * MinutesPerHour;
+	const int Morning = (HoursPerDay + Data.Rules.NightEndHour) * MinutesPerHour;
+	struct FKnock
+	{
+		std::int64_t Minute;
+		float Expected;
+	};
+	const FKnock Knocks[] = { { Bedtime - 1, 0.f }, { Bedtime, Night }, { Bedtime + 30, Night }, { Morning - 1, Night }, { Morning, 0.f }, { Morning + 30, 0.f } };
+
+	// The clock's promise in Saving.md, with time going by in jumps of this many minutes.
+	for (const int Jump : { 1, 7, MinutesPerHour, 8 * MinutesPerHour })
+	{
+		FHeat Heat = NewHeat(Data, 1);
+		std::int64_t Now = Heat.Minute;
+		const auto Customers = [&](std::int64_t Until)
+		{
+			for (const FKnock& Knock : Knocks)
+			{
+				if (Knock.Minute > Now && Knock.Minute <= Until)
+				{
+					EXPECT_NEAR(RecordVisitor(Heat, Data, false), Knock.Expected, 1e-5, "a knock at minute " + std::to_string(Knock.Minute) + ", in jumps of " + std::to_string(Jump));
+				}
+			}
+			Now = Until;
+		};
+		while (Now < Morning + MinutesPerHour)
+		{
+			const std::int64_t Until = Now + Jump;
+			for (std::int64_t Hour = (Now / MinutesPerHour + 1) * MinutesPerHour; Hour <= Until; Hour += MinutesPerHour)
+			{
+				Customers(Hour - 1);
+				AdvanceGameHour(Heat, Data, {});
+				EXPECT_TRUE(Heat.Minute == Hour, "heat's clock is at the hour");
+				Customers(Hour);
+			}
+			Customers(Until);
+		}
+	}
+}
+
 SIM_TEST("night runs past midnight: 23:00 and 01:00 are night, 06:00 and 21:00 are not")
 {
 	const FRules& Rules = Demo().Rules;

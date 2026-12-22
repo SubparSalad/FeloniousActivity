@@ -1,6 +1,6 @@
 # A roadmap that fits your hours
 
-**Status: a proposal, written on 22 December 2026.** The [roadmap](../roadmap.md) hasn't changed and won't until you say yes. Stage 1 and the fun check stay exactly as they are.
+**Status: decided on 22 December 2026: keep today's order.** The [roadmap](../roadmap.md) stands as it is, and nothing below is the plan. The page stays for its count of the build weeks, which the fun check can compare with your real pace.
 
 **The short version.** The plan before Early Access holds more work than it has weeks, and most of the overflow is in stage 3. I'd finish the one room for strangers first, so other people can play it around month 15, then build the street and the neighborhood. About 36 weeks of work moves to after launch. Nothing is cut, and launch stays at month 38.
 
@@ -144,7 +144,7 @@ If a build week really takes you a week and a half, stretch every month by half.
 
 All of this is my work and none of yours: the roadmap, the release columns in the data tables, the town's build plan, the status page and the pages that name a stage.
 
-One part needs care. The game switches demo versions on by number, so building version 6 before version 3 would switch on 3, 4 and 5 as well. I'd mark version 6's rows as version 2, and write a shorter moving-up ending for the early demo, because the Plumber and Mom only arrive in later versions.
+One part needs care. The game switches demo versions on by number, so building version 6 before version 3 would switch on 3, 4 and 5 as well. I'd mark version 6's rows as version 2, apart from the ones that need the Plumber, Mom or anybody else from a later version. The shorter endings for that demo [are written](../../Data/Story/README.md#how-the-endings-play), and `python3 Tools/story.py early` lists the rows in every table.
 
 ## Checking the sums
 

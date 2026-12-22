@@ -117,6 +117,25 @@ SIM_TEST("stash save: weeks of bags and cash going in and out end the same with 
 	EXPECT_TRUE(!Forgetful.empty(), "a save that forgot the number of the next bag would be noticed");
 }
 
+SIM_TEST("stash save: a stash you aged looks no newer after a reload, and one saved before aging existed is as new as the day it was built says")
+{
+	const StashSim::FData& Data = PlayStash::Tables();
+	FStashSave Spot = SimTest::SaveSample::Stash();
+	const auto NewLook = [&Data](const FStashSave& Save) { return StashSim::FreshLook(Save.Stash, Data, Save.Stash.BuiltAtMinute); };
+	FStashSave Back;
+	EXPECT_TRUE(PlayStash::Reload(Spot, Back), "it loads");
+	EXPECT_TRUE(NewLook(Spot) == 0.625f && NewLook(Back) == 0.625f, "three eighths of the new look is still gone");
+
+	// Field 8 is Aged. The very first saves of a stash don't have it.
+	FSection Older = WriteStash(Spot);
+	const std::size_t Whole = Older.Payload.size();
+	Older.Payload = SimTest::WithoutField(Older.Payload, { 8 });
+	FStashSave Out;
+	std::string Problem;
+	EXPECT_TRUE(Older.Payload.size() < Whole && ReadStash(Older, Out, Problem), "a save without it still loads: " + Problem);
+	EXPECT_TRUE(Out.Stash.Aged == 0.f && NewLook(Out) == 1.f, "with all of its new look");
+}
+
 SIM_TEST("stash save: a new bag never takes the number of one still inside, and a bag nobody labeled stays")
 {
 	FStashSave Spot = SimTest::SaveSample::Stash();
@@ -142,6 +161,8 @@ SIM_TEST("stash save: a new bag never takes the number of one still inside, and 
 	Refused("a brick of nothing", [](StashSim::FStash& Stash) { Stash.Bricks[0].Cash = 0; });
 	Refused("a brick as neat as no number", [](StashSim::FStash& Stash) { Stash.Bricks[1].Finish = std::numeric_limits<float>::quiet_NaN(); });
 	Refused("more in bricks than the cash in there", [](StashSim::FStash& Stash) { Stash.Cash = 19999; });
+	Refused("a new look taken off by no number", [](StashSim::FStash& Stash) { Stash.Aged = std::numeric_limits<float>::quiet_NaN(); });
+	Refused("less than none of the new look taken off", [](StashSim::FStash& Stash) { Stash.Aged = -0.5f; });
 	Refused("cash below nothing", [](StashSim::FStash& Stash) { Stash.Cash = -1; });
 	Refused("more cash than there is", [](StashSim::FStash& Stash) { Stash.Cash = std::numeric_limits<std::int64_t>::max(); });
 }

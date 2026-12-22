@@ -108,7 +108,7 @@ SAVE_FIELDS(SaveSim::FGearPieceSave, SaveId, EquipmentRow, Gear)
 SAVE_FIELDS(GearSim::FGear, Condition, LifeScale, bStuckOn, Finish, LastUsedDay)
 SAVE_FIELDS(SaveSim::FStashSave, Stash, Labels)
 SAVE_FIELDS(SaveSim::FStashLabelSave, ProductKey, PackagingRow)
-SAVE_FIELDS(StashSim::FStash, bBuilt, Finish, BuiltAtMinute, Bags, NextBagId, Cash, Bricks)
+SAVE_FIELDS(StashSim::FStash, bBuilt, Finish, BuiltAtMinute, Aged, Bags, NextBagId, Cash, Bricks)
 SAVE_FIELDS(StashSim::FStoredBag, Id, Bag)
 
 // Selling and the regulars: sections 30 to 33

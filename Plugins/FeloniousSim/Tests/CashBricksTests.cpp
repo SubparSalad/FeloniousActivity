@@ -540,7 +540,7 @@ SIM_TEST("a search that finds the stash takes the bricks with the rest, and one 
 		StashSim::PutBrick(Stash, Data, Jar, InTheJar);
 		StashSim::PutCash(Stash, Data, Jar, Dollars(50));
 		CraftSim::FRandom Random = CraftSim::SeededRandom(Seed);
-		const StashSim::FFound Found = StashSim::Search(Stash, Data, Random);
+		const StashSim::FFound Found = StashSim::Search(Stash, Data, 30 * 24 * 60, Random);
 		if (Found.bFound)
 		{
 			++Finds;

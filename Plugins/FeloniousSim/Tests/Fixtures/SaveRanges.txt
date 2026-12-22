@@ -485,3 +485,4 @@ arrest: FineOwed = 0 to 100000000000000000
 arrest: FinePart = 0 to 100000000000000000
 arrest: FinePaid = 0 to 100000000000000000
 arrest: FineDueAt = 0 to 2880000000
+stash: Stash.Aged = 0 to 1000

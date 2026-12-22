@@ -204,7 +204,7 @@ Nothing now. Version one stays as it is, so the fun check tests the game and not
 
 **In co-op the server keeps the tally**, like everything else ([the one rule](multiplayer.md#the-one-rule)). At the end of the day it tells each player only what they earned, never the heat or the true weight behind it. Most go to everybody who was there. Four go only to the hands that did it: *Steady Hands*, *To the Gram*, *Twenty-Five Straight* and *Mirror, Signal*.
 
-**The end card's eight:** days in business, plants harvested, bags sold, people you sold to, money from sales, rents paid on time, the most attention you drew (as a word, never a number) and your best grade. Bags sold to Mitch never goes on it.
+**The end card's eight:** days in business, plants harvested, bags sold, people you sold to, money from sales, rents paid on time, the most attention you drew (as a word, never a number) and your best grade. Bags sold to Mitch never goes on it. Their words are the `EndCard_` rows of `DT_ScreenText`.
 
 ## Steam's rules
 

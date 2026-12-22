@@ -101,7 +101,7 @@ Hallway/Spots,Spot_Visitor,TargetPoint,,-205,-330,0,0,90,1,1,1,,,,1,Where a visi
 Hallway/Spots,Spot_VisitorArrive,TargetPoint,,-650,-315,0,0,0,1,1,1,,,,1,Visitors appear and disappear here at the stairs end. Neither the chain gap nor the peephole can see this corner
 Hallway/Spots,Spot_Handover,TargetPoint,,-152,-246,110,0,0,1,1,1,,,,1,The chain gap at hand height: bag out and cash in
 Hallway/Spots,Spot_VisitorWait,TargetPoint,,-330,-400,0,0,30,1,1,1,,,,1,"Where a second visitor waits while someone else is at the door. A third stands 60 cm further back, toward the stairs"
-Hallway/Spots,Spot_NeighborDoor,TargetPoint,,0,-425,0,0,90,1,1,1,,,,2,"Doreen's doorway: she stands here with the cat, for the paper, and to walk over to your door"
+Hallway/Spots,Spot_NeighborDoor,TargetPoint,,-50,-425,0,0,90,1,1,1,,,,2,"Doreen's doorway: she stands here with the cat, for the paper, and to walk over to your door"
 Studio/Spots,Spot_InsideDoor,TargetPoint,,-180,-190,0,0,90,1,1,1,,,,2,Where someone you let in stops first: the inspector looks at the smoke alarm from here
 Studio/Spots,Spot_InsideSink,TargetPoint,,200,-110,0,0,0,1,1,1,,,,2,Where the inspector and Sal check under the sink
 Studio/Spots,Spot_InsideCloset,TargetPoint,,170,150,0,0,0,1,1,1,,,,2,Where the inspector stands to look at the closet
