@@ -414,10 +414,13 @@ public:
 
 	bool Contains(const TCHAR* SubStr) const;
 	bool Contains(const FString& SubStr) const;
+	// Unlike ==, this one tells upper case from lower case.
+	bool Equals(const FString& Other) const;
 	bool StartsWith(const TCHAR* Prefix) const;
 	bool EndsWith(const TCHAR* Suffix) const;
 	FString ToLower() const&;
 	FString ToUpper() const&;
+	FString Replace(const TCHAR* From, const TCHAR* To) const&;
 
 	template <typename... Types>
 	[[nodiscard]] static FString Printf(UE::Core::TCheckedFormatString<std::type_identity_t<Types>...> Fmt, Types... Args);

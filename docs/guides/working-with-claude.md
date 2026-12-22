@@ -84,6 +84,8 @@ Claude Code asks before it changes files or runs commands. A good rule of thumb:
 
 For commands you approve every time, such as the `Tools/` scripts, you can choose not to be asked again.
 
+Claude can't open a Blueprint file, but you can [show it one](blueprint-or-cpp.md#show-claude-a-blueprint): copy the nodes and paste them as text.
+
 ## Claude inside the editor
 
 Epic's **Unreal MCP** lets Claude Code work inside the running editor: place and move things in a level, create Blueprints and input assets, read and change settings, run tests. It's experimental, so anything Claude builds through it goes on its own branch named `mcp/…` and gets merged with a pull request after you've tested it, as CLAUDE.md says.

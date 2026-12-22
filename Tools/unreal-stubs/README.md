@@ -7,7 +7,7 @@
 ```bash
 python3 Tools/check-unreal.py              # everything, about 15 seconds
 python3 Tools/check-unreal.py --rules      # only the header tool's rules, no compiler needed
-python3 Tools/check-unreal.py --self-test  # plants 31 mistakes and makes sure each is caught
+python3 Tools/check-unreal.py --self-test  # plants 33 mistakes and makes sure each is caught
 ```
 
 GitHub runs all of it on every pull request. `Tools/check-repo.sh` runs the rules. To run everything on your PC, install the compiler once: `sudo pacman -S --needed clang libc++`.
@@ -16,8 +16,8 @@ GitHub runs all of it on every pull request. `Tools/check-repo.sh` runs the rule
 
 - The code follows the Unreal Header Tool's rules, as far as the script knows them.
 - Every file compiles with Unreal's kind of compiler and most of its strictness: Clang 20, C++20, its standard library, warnings as errors.
-- Every function that is called is written somewhere.
-- Every Unreal header comes from a module that `FeloniousSim.Build.cs` lists.
+- Every function that is called is written somewhere, and one module never calls a function another module keeps to itself. In the editor each module is a library of its own, so the tests can only use what the plugin marks `FELONIOUSSIM_API`.
+- Every Unreal header, and every header of another module of ours, comes from a module that the code's own `Build.cs` lists.
 
 ## What it can't see
 
@@ -27,6 +27,7 @@ Only a build in Unreal itself shows these:
 - **Linking against the engine.** A call can match a stand-in and still not exist, or not be shared with plugins, in 5.9.
 - **A mistake in a stand-in.** If one describes a call wrongly, code that is wrong in the same way passes.
 - **Most of Unreal.** A header that isn't here stops the check, even if the code is right.
+- **The game's own module calling the plugin.** Whether it uses something the plugin keeps to itself is only checked for code that is in this repository, and `Source/` isn't yet.
 - **Whether it works.** Importing tables, sending changes to a second player, and writing save files are only described here, never run.
 
 These calls weren't confirmed on any Epic page, so look at them first if the first build complains:
@@ -35,6 +36,14 @@ These calls weren't confirmed on any Epic page, so look at them first if the fir
 - the C++ form of `AActor::HasAuthority`, `UObject::GetWorld` and `GetNameSafe`;
 - every last argument our code leaves out, because Epic's pages never print default values;
 - `NetMulticast` together with `Reliable`, which one Epic guide seems to rule out and its reference allows.
+
+And these, which only the tests in `FeloniousSimTests` and the save's choice of folder use:
+
+- `GIsAutomationTesting` in `CoreGlobals.h`. Epic's page for it is empty in 5.9; the 4.27 one and projects from 2026 have it. The plugin itself uses it, so if it's gone the build stops at that name in `SaveGameSubsystem.cpp`. Then let `GetSaveFolder` always return the run's own folder, and the save tests refuse to run until there's another way to tell;
+- `AActor::HasActorBegunPlay` and `DispatchBeginPlay`, and whether CQTest's little world starts Begin Play by itself (the tests handle both);
+- the forms of `AddError`, `AddInfo`, `AddExpectedError` and `TestTrue`, `TStrongObjectPtr`, `FString::Replace` and `FString::Equals`;
+- `UWorld::GetMapName`, read on the 4.26 page, and that the name keeps its `L_Test_` while the level plays. The save uses it, in the editor only;
+- `FActorTestSpawner`, `CreateTableFromCSVString`, `LoadObject` and `FindFilesRecursively`, which were read on the 5.8 pages.
 
 ## When the check says a header or a name is missing
 

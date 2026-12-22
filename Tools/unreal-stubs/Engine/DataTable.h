@@ -16,6 +16,11 @@ struct FTableRowBase
 class UDataTable : public UObject
 {
 public:
+	TObjectPtr<UScriptStruct> RowStruct;
+
+	// Replaces every row with the ones in this text. Returns what it couldn't read.
+	TArray<FString> CreateTableFromCSVString(const FString& InString);
+
 	virtual const TMap<FName, uint8*>& GetRowMap() const;
 	const UScriptStruct* GetRowStruct() const;
 	TArray<FName> GetRowNames() const;
