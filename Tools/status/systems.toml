@@ -427,8 +427,8 @@ coming = ["numbers", "code"]
 name = "The long climb"
 about = "Seven rungs from the closet to the way out, contacts who open doors, and what getting caught keeps."
 stage = "3"
-design = ["docs/progression.md"]
-numbers = ["Data/Progression", "Tools/pacing.py"]
+design = ["docs/progression.md", "docs/balance/long-game.md"]
+numbers = ["Data/Progression", "Tools/pacing.py", "Tools/long-game.sh"]
 coming = ["code"]
 
 [[system]]
