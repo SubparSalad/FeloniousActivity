@@ -96,7 +96,8 @@ These steps are from [Saving.md](../../../Plugins/FeloniousSim/Saving.md#switch-
 
    | Order | The day | Situation |
    | --- | --- | --- |
-   | 1 | Rent is due tomorrow | `Summary_RentTomorrow` |
+   | 1 | Rent is due tomorrow, and the jar holds less than that | `Summary_RentTomorrow` |
+   | | Rent is due tomorrow, and the jar holds enough | `Summary_RentTomorrowCovered` |
    | 2 | Rent was paid tonight | `Summary_RentPaid` |
    | 3 | A light bag was sold | `Summary_Shorted` |
    | 4 | No bags sold | `Summary_NoSales` |
@@ -111,8 +112,8 @@ These steps are from [Saving.md](../../../Plugins/FeloniousSim/Saving.md#switch-
    | 2 | There isn't one | `Summary_NothingPlanted` |
    | 3 | It turned ripe today | `Summary_PlantReady` |
    | 4 | Its leaf tips burned today | `Summary_Burned` |
-   | 5 | Its roots are soaked | `Summary_Soggy` |
-   | 6 | It's thirsty | `Summary_Thirsty` |
+   | 5 | Its roots were soaked this morning, and the pot and roots still are | `Summary_Soggy` |
+   | 6 | Its pot is drier than the comfort band | `Summary_Thirsty` |
    | 7 | It's stretching for a lamp that's too far away | `Summary_Stretching` |
 
    The no-sales and first-day lines talk about a living plant, so they stay off when the plant line is 1 or 2. If nobody went to bed, `Summary_PassedOut` shows first, above both. When a plant line shows, Claude's code also writes it in the [session log](../../playtest/session-log.md#who-writes-which-line), so a playtest's report can tell who looked at the plant without being told.

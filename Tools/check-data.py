@@ -277,6 +277,7 @@ TABLES = {
         "PlayerMaxPricePerGramUSD": MONEY,
         "StartingPricePerGramUSD": MONEY,
         "OrderTextFirstHour": ("int", 0, 23),
+        "FirstTextBeforeHour": ("int", 0, 23),
         "VisitFirstHour": ("int", 0, 23),
         "DoorWaitMinutes": ("int", 1, 1440),
         "EvictionDaysLate": ("int", 0, 30),
@@ -3824,6 +3825,11 @@ def main():
                 problem(f"{where}, row {name}",
                         "the hours must go OrderTextFirstHour, then VisitFirstHour, then NightStartHour: "
                         "texts come first, knocks in the evening, and everyone is gone by night.")
+            first_text = num(row, "FirstTextBeforeHour")
+            if None not in (first_text, texts, visits) and first_text != 0 and not texts < first_text <= visits:
+                problem(f"{where}, row {name}",
+                        "FirstTextBeforeHour must be later than OrderTextFirstHour and no later than VisitFirstHour, "
+                        "or 0 for not used: a regular's very first text comes between the two.")
 
     if customers:
         where = "Data/Economy/DT_Customers.csv"

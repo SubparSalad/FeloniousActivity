@@ -87,9 +87,13 @@ Changes collect under **Unreleased** until a build is made. Then that heading be
 - The screen designs' smallest text is bigger, so it can be read on a Steam Deck. Good news is blue instead of green, because green and red look alike to many people, and rent day has a $ beside its color.
 - Version one's pot starts half wet instead of nearly soaked, so watering right after planting is the right move, and a first-timer who waters whenever the leaves droop no longer drowns the plant.
 - Version one's regulars wait at the door for 2 in-game hours (75 real seconds) instead of 1 before giving up, so a first-timer busy at the scale can still get to the door.
+- On day one the phone buzzes within the first three minutes of play. Lenny's first text always comes before noon now; before, it could leave you waiting for almost seven.
+- The night before rent day, the cash jar only worries when it holds less than the rent. When you've already earned it, it says it has it covered.
 
 ### Fixed
 
+- One full watering no longer tells you the plant is drowning. That line now needs a pot that was soaked in the morning and still is at bedtime, so it's true when it says "all day" (the browser prototype, and the rule for version one's day summary).
+- A customer you opened the door to no longer texts that nobody answered when they leave with nothing. They saw you.
 - The landlord's reminder comes even when rent is due on day 2. The reminder goes out at wake-up the day before, and a run that starts at that very minute skipped it.
 - A regular who stops texting for good now has a name of their own in the playtest log, "Regular.Stopped", instead of an event number.
 - A damaged save can't slip impossible numbers into the game any more. Cash, a time or a count at the very top of its range used to load as good, then overflow on the next sale or hour, and a plant with a near-endless amount of water stopped being a number as it grew, so the game wrote a save it then refused to load. Every saved number now has a limit far past anything a real run can reach.

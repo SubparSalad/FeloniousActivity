@@ -423,7 +423,7 @@ SIM_TEST("the Unreal row structs have every column the economy model reads, and 
 	};
 	Check(Rules, "FGameRulesRow", { "DemoVersion", "StartDayOfWeek", "WakeUpHour", "NightStartHour", "StartingCashUSD",
 		"StartingPricePerGramUSD", "PlayerMinPricePerGramUSD", "PlayerMaxPricePerGramUSD", "EvictionDaysLate",
-		"OrderTextFirstHour", "VisitFirstHour", "DoorWaitMinutes" });
+		"OrderTextFirstHour", "FirstTextBeforeHour", "VisitFirstHour", "DoorWaitMinutes" });
 	Check(Rows, "FCustomerRow", { "Version", "UsualOrder", "OrdersPerWeek", "FirstDay", "PaysPerGramUSD", "HaggleLimitPerGramUSD",
 		"WalkAwayChanceAtLimit", "LightBagToleranceGrams", "WeeklyBudgetUSD", "PayDay" });
 	Check(Rows, "FPackageSizeRow", { "Version", "Grams", "StreetPriceUSD" });
@@ -507,6 +507,60 @@ SIM_TEST("nobody texts before their first day; each regular's first order comes 
 			EXPECT_TRUE(Found->second.Line == ELine::FirstOrder, Row.Name + "'s first text uses the FirstOrder lines");
 		}
 	}
+}
+
+SIM_TEST("a regular's first text ever comes before FirstTextBeforeHour; later texts keep the whole window, and no knock moves")
+{
+	// The same 200 weeks with the rule at noon and with it off, nobody answering.
+	FSetup Noon = Setup();
+	Noon.Rules.FirstTextBeforeHour = 12;
+	FSetup Off = Setup();
+	Off.Rules.FirstTextBeforeHour = 0;
+	int LatestFirst = 0, LatestFirstOff = 0, LatestLater = 0; // hours
+	int KnocksCompared = 0, KnocksMoved = 0;
+	for (std::uint64_t Seed = 1; Seed <= 200; ++Seed)
+	{
+		const auto TextsWith = [Seed](const FSetup& Rules)
+		{
+			FEvents Ignored, Events;
+			FEconomy Economy = NewEconomy(Rules, RunStart(), Seed, Ignored);
+			AdvanceTo(Economy, Rules, At(8, 0), Events);
+			return OfType(Events, EEventType::OrderTexted);
+		};
+		const std::vector<FEvent> With = TextsWith(Noon);
+		const std::vector<FEvent> Without = TextsWith(Off);
+		for (const FEvent& Text : With)
+		{
+			EXPECT_GE(HourOf(Text.Minute), Noon.Rules.OrderTextFirstHour, "no text comes before OrderTextFirstHour, first or later");
+			int& Latest = Text.Line == ELine::FirstOrder ? LatestFirst : LatestLater;
+			Latest = std::max(Latest, HourOf(Text.Minute));
+		}
+		bool bLateFirstText = false; // less than an hour before the first knocks, the knock has to wait for it
+		for (const FEvent& Text : Without)
+		{
+			if (Text.Line == ELine::FirstOrder)
+			{
+				LatestFirstOff = std::max(LatestFirstOff, HourOf(Text.Minute));
+				bLateFirstText = bLateFirstText || HourOf(Text.Minute) >= Off.Rules.VisitFirstHour - 1;
+			}
+		}
+		if (bLateFirstText)
+		{
+			continue;
+		}
+		EXPECT_TRUE(With.size() == Without.size(), "as many texts in the week either way");
+		for (const FEvent& Text : Without)
+		{
+			const auto Same = std::find_if(With.begin(), With.end(), [&Text](const FEvent& Other) { return Other.OrderId == Text.OrderId; });
+			++KnocksCompared;
+			KnocksMoved += Same == With.end() || Same->Customer != Text.Customer || Same->VisitMinute != Text.VisitMinute ? 1 : 0;
+		}
+	}
+	EXPECT_LT(LatestFirst, 12, "the latest first text's hour, with the rule at noon");
+	EXPECT_GT(LatestLater, 15, "later texts still come all afternoon");
+	EXPECT_GT(LatestFirstOff, 15, "0 means the rule isn't used: a first text can come all afternoon too");
+	EXPECT_GT(KnocksCompared, 1000, "knocks compared");
+	EXPECT_TRUE(KnocksMoved == 0, "the rule moves the first text and nothing else: " + std::to_string(KnocksMoved) + " knocks moved");
 }
 
 SIM_TEST("an order nobody answers expires at its visit time, and nobody knocks without an accepted order")
@@ -596,6 +650,43 @@ SIM_TEST("a customer whose knock nobody answers sends the NoAnswer text; one you
 	AdvanceTo(Haggle, Setup(), Haggle.Minute + Setup().Rules.DoorWaitMinutes, Events);
 	Left = OfType(Events, EEventType::VisitorLeft);
 	EXPECT_TRUE(Left.size() == 1 && Left[0].Line == ELine::None, "someone who left mid-haggle saw you too, so no text");
+}
+
+SIM_TEST("once you've opened the door they know you're there: a customer who then leaves with nothing sends no NoAnswer text")
+{
+	const int Kai = Customer("Kai");
+	int Order = 0;
+	FEvents Events;
+	const auto LeavesSaying = [&Events](FEconomy& Economy)
+	{
+		Events.clear();
+		AdvanceTo(Economy, Setup(), Economy.Minute + Setup().Rules.DoorWaitMinutes, Events);
+		const auto Left = OfType(Events, EEventType::VisitorLeft);
+		EXPECT_TRUE(Left.size() == 1, "they leave when their patience runs out");
+		EXPECT_TRUE(Economy.Today.CustomersLost == 1, "and count as a lost customer");
+		return Left.empty() ? ELine::Order : Left[0].Line;
+	};
+
+	FEconomy Opened = WithCustomerAtDoor(Kai, CustomerRow("Kai").PaysPerGram, 1, Order);
+	EXPECT_TRUE(!AnswerDoor(Opened, Setup(), Order + 1, Events), "nobody is knocking for another order");
+	EXPECT_TRUE(AnswerDoor(Opened, Setup(), Order, Events), "you can open the door to a knock");
+	EXPECT_TRUE(!AnswerDoor(Opened, Setup(), Order, Events), "a door already answered can't be answered again");
+	EXPECT_TRUE(Events.empty(), "in version one, opening the door by itself makes nothing happen");
+	EXPECT_TRUE(LeavesSaying(Opened) == ELine::None, "you opened and sold nothing: they saw you, so no text");
+
+	FEconomy Sold = WithCustomerAtDoor(Kai, CustomerRow("Kai").PaysPerGram, 1, Order);
+	EXPECT_TRUE(AnswerDoor(Sold, Setup(), Order, Events), "open the door...");
+	EXPECT_TRUE(OfferBag(Sold, Setup(), Order, Bag(UsualGrams(Kai)), Events) == EOfferResult::Sold, "...and the sale goes on as ever");
+
+	FEconomy TooLight = WithCustomerAtDoor(Kai, CustomerRow("Kai").PaysPerGram, 1, Order);
+	EXPECT_TRUE(OfferBag(TooLight, Setup(), Order, Bag(0.1f), Events) == EOfferResult::BagTooLight, "a crumb in a bag is handed back");
+	EXPECT_TRUE(!AnswerDoor(TooLight, Setup(), Order, Events), "holding out a bag already answered the door");
+	EXPECT_TRUE(LeavesSaying(TooLight) == ELine::None, "they saw you, so no text either");
+
+	FEconomy OnTheWay = WithCustomerAtDoor(Kai, CustomerRow("Kai").PaysPerGram, 1, Order);
+	OnTheWay.Orders[0].Status = EOrderStatus::Accepted;
+	OnTheWay.Orders[0].VisitMinute = OnTheWay.Minute + 60;
+	EXPECT_TRUE(!AnswerDoor(OnTheWay, Setup(), Order, Events), "nobody to open to before the knock");
 }
 
 SIM_TEST("a regular you turn down texts again the next day")
@@ -1212,4 +1303,31 @@ SIM_TEST("empty or nonsense data can't crash the model, and the setup check name
 	FEconomy Odd = NewEconomy(Broken, RunStart(), 1, Events);
 	AdvanceTo(Odd, Broken, At(10, 0), Events);
 	EXPECT_TRUE(Odd.Minute == At(10, 0), "even broken data runs to the end without hanging");
+}
+
+SIM_TEST("the setup check names a FirstTextBeforeHour that leaves no time for the first text, and the model still runs with one")
+{
+	const FRules& Rules = Setup().Rules;
+	for (const int Hour : { 0, Rules.OrderTextFirstHour + 1, Rules.VisitFirstHour })
+	{
+		FSetup Fine = Setup();
+		Fine.Rules.FirstTextBeforeHour = Hour;
+		EXPECT_TRUE(ValidateSetup(Fine).empty(), "FirstTextBeforeHour " + std::to_string(Hour) + " is fine");
+	}
+	for (const int Hour : { -1, 1, Rules.OrderTextFirstHour, Rules.VisitFirstHour + 1, 99 })
+	{
+		FSetup Broken = Setup();
+		Broken.Rules.FirstTextBeforeHour = Hour;
+		const std::vector<std::string> Problems = ValidateSetup(Broken);
+		EXPECT_TRUE(Problems.size() == 1 && Problems[0].find("FirstTextBeforeHour") != std::string::npos,
+			"FirstTextBeforeHour " + std::to_string(Hour) + " is named as the one mistake");
+		FEvents Ignored, Events;
+		FEconomy Economy = NewEconomy(Broken, RunStart(), 1, Ignored);
+		AdvanceTo(Economy, Broken, At(4, 0), Events);
+		for (const FEvent& Text : OfType(Events, EEventType::OrderTexted))
+		{
+			EXPECT_TRUE(HourOf(Text.Minute) >= Rules.OrderTextFirstHour && HourOf(Text.Minute) < Rules.VisitFirstHour,
+				"even then, texts keep to their window");
+		}
+	}
 }

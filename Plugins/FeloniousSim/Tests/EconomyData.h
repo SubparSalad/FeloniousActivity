@@ -164,6 +164,7 @@ namespace SimTest
 			Out.PlayerMaxPricePerGram = Rules.Cents(Row, "PlayerMaxPricePerGramUSD");
 			Out.EvictionDaysLate = Rules.Whole(Row, "EvictionDaysLate");
 			Out.OrderTextFirstHour = Rules.Whole(Row, "OrderTextFirstHour");
+			Out.FirstTextBeforeHour = Rules.Whole(Row, "FirstTextBeforeHour");
 			Out.VisitFirstHour = Rules.Whole(Row, "VisitFirstHour");
 			Out.DoorWaitMinutes = Rules.Whole(Row, "DoorWaitMinutes");
 		}

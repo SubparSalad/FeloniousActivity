@@ -6,7 +6,7 @@ Every line of dialogue in the one-room demo. **v1** to **v6** say which version 
 
 | Version | Scene lines | Single lines |
 | --- | --- | --- |
-| v1 | 9 | 85 |
+| v1 | 9 | 86 |
 | v2 | 84 | 80 |
 | v3 | 190 | 493 |
 | v4 | 34 | 11 |
@@ -4290,9 +4290,15 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 - A deputy knocked. You're still here. Today that counts as a good day.
 
-**Summary_RentTomorrow** · end-of-day summary · v1
+**Summary_RentTomorrow** · end-of-day summary · v1  
+*The night before rent day with less in the jar than the rent.*
 
 - Rent is due tomorrow. The cash jar knows. The cash jar is worried.
+
+**Summary_RentTomorrowCovered** · end-of-day summary · v1  
+*The same night with the whole rent in the jar.*
+
+- Rent is due tomorrow. The cash jar knows. The cash jar has it covered.
 
 **Summary_RentPaid** · end-of-day summary · v1
 
@@ -4313,12 +4319,12 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 - Another day, and the seeds are still in the packet. The rent isn't waiting for them.
 
 **Summary_Thirsty** · end-of-day summary · v1  
-*The pot ended the day below its comfort band.*
+*At bedtime the pot is drier than its comfort band (WaterComfortMin in DT\_PlantRules).*
 
 - The soil's gone pale and the leaves are hanging. Somebody's thirsty.
 
 **Summary_Soggy** · end-of-day summary · v1  
-*The roots stayed wetter than the comfort band (overwatering).*
+*The roots were wetter than the comfort band (WaterComfortMax in DT\_PlantRules) in the morning, and at bedtime the pot and the roots still are. One full pour never does that: the pot is back in its band by the next evening.*
 
 - The pot stayed soaked all day and the leaves are hanging. That's drowning, not thirst.
 

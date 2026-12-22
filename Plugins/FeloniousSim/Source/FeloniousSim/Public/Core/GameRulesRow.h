@@ -121,6 +121,10 @@ struct FELONIOUSSIM_API FGameRulesRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Selling")
 	int32 OrderTextFirstHour = 10;
 
+	/** A regular's very first text comes before this hour, so nobody waits half the day for it. 0 means any time in the window. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Selling")
+	int32 FirstTextBeforeHour = 0;
+
 	/** Customers knock from this hour until NightStartHour, at least an hour after their text. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Selling")
 	int32 VisitFirstHour = 18;

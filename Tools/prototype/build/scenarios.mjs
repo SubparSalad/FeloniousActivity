@@ -7,6 +7,7 @@
 
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
+import { Robot, open } from './robot.mjs';
 
 const folder = resolve(process.argv[2] || 'Saved/Prototype/web');
 const { loadCore } = await import(pathToFileURL(`${folder}/core.js`));
@@ -53,7 +54,14 @@ const untilHour = (wanted) => until(() => hour() >= wanted, `${wanted}:00`);
 function nextDay() { send('sleep'); if (view.phase === 'summary') send('wake'); }
 
 const pour = (seconds) => { for (let i = 0; i < seconds * 4; i += 1) { send('pour 250'); take(core.tick(250)); } send('pour end'); };
-function plant() { for (const command of ['closet', 'soil', 'seed']) send(command); pour(1.2); send(`lamp ${core.rules.lamp.bestGapCm}`); send('lamp end'); }
+// Holds the can until water runs out of the bottom.
+const pourFull = () => { do { send('pour 250'); take(core.tick(250)); } while (!view.pot.dripping); send('pour end'); };
+const setLamp = () => { send(`lamp ${(view.pot.heightCm + core.rules.lamp.bestGapCm).toFixed(1)}`); send('lamp end'); };
+function plant(water = () => pour(1.2)) { for (const command of ['closet', 'soil', 'seed']) send(command); water(); setLamp(); }
+// Moves the lamp up with the plant until ten, so only the water can go wrong.
+function tendLampUntilTen() { while (hour() < 22) { setLamp(); untilHour(Math.min(22, hour() + 1)); } }
+// Goes to bed. Gives back the row of the night's plant line, or nothing.
+function plantLineTonight() { send('sleep'); return view.summary.plantLine ? view.summary.plantLine.row : ''; }
 // Fills the pan until the display reads the wanted weight, as a careful player does.
 function weigh(size, grams = 0) {
   send(`size ${size}`);
@@ -193,6 +201,19 @@ const scenarios = {
     same([view.phase, view.clock.day], ['awake', 1], 'a new run after an eviction');
   },
 
+  async 'The night before the rent, the cash jar only worries when it is short'() {
+    start();
+    for (send('sleep'); view.summary.daysUntilRent !== 1; send('sleep')) send('wake');
+    check(view.summary.cashCents < view.summary.rentCents, 'somebody who sold nothing is short');
+    same(view.summary.moneyLine.row, 'Narrator_Summary_RentTomorrow_01', 'the line with too little in the jar');
+    // A careful player has earned the rent by then.
+    const robot = new Robot(await open(folder, process.argv[3] === 'js' ? 'sim-js.mjs' : 'sim.mjs'), { style: 'Careful', seed: 1, days: 6, reopen: [] });
+    robot.play();
+    const night = robot.answers.map((answer) => JSON.parse(answer).view?.summary).find((summary) => summary?.daysUntilRent === 1);
+    check(night.cashCents >= night.rentCents, `a careful player is short: ${night.cashCents} of ${night.rentCents}`);
+    same(night.moneyLine.row, 'Narrator_Summary_RentTomorrowCovered_01', 'the line with the rent in the jar');
+  },
+
   'Nobody opens the door: the customer texts, and the card says so'() {
     const order = firstOrder();
     send(`accept ${order.id}`);
@@ -225,6 +246,21 @@ const scenarios = {
     same(cues('CallerLeft').map((cue) => cue.how), ['SentAway'], 'how they left');
     check(!texted(order.customer, 'NoAnswer'), 'they were seen, so no text about nobody answering');
     same([view.door.caller, view.bags.length], [null, 1], 'the door and the bag');
+  },
+
+  async 'Left standing at an open door, a customer leaves, and nobody says you were out'() {
+    const order = meetFirst();
+    forget();
+    until(() => !view.door.caller, 'the customer to give up');
+    same(cues('CallerLeft').map((cue) => cue.how), ['GaveUp'], 'how they left');
+    send('sleep');
+    same(view.summary.customersLost, 1, 'customers lost');
+    check(!texted(order.customer, 'NoAnswer'), 'they saw you, so no text about nobody answering');
+    const log = core.log();
+    check(log.includes(`Visitor.Answered order=${order.id}`), 'the log says the door was opened to them');
+    check(!log.includes('NoAnswer'), 'the log says nobody answered');
+    const text = await core.report([core.logs().at(-1).id]);
+    check(text.includes('the same plant, bags and cash as in the game'), `the report says: ${text.slice(0, 700)}`);
   },
 
   'A bag that is far too small is handed back'() {
@@ -355,6 +391,44 @@ const scenarios = {
     same([view.pot.dripping, view.pot.soilWater, view.pot.soilLook], [false, 1, 'soaked'], 'the pot afterwards');
     for (let day = 0; day < 3; day += 1) { pour(4); nextDay(); }
     check(view.pot.rootsSoaked && view.pot.droop > 0, 'three days of drowning show on the plant');
+  },
+
+  'One full pour is no drowning: the night has nothing to say about it'() {
+    for (const late of [false, true]) {
+      start();
+      plant(late ? undefined : pourFull);
+      for (let day = 1; day <= 2; day += 1) {
+        tendLampUntilTen();
+        if (late && day === 1) pourFull(); // on top of the morning's water, so the roots are wet all the next day
+        same(plantLineTonight(), '', `night ${day} after a full pour ${late ? 'before bed' : 'in the morning'}`);
+        send('wake');
+      }
+    }
+  },
+
+  'Roots that never dry out are drowning: the plant hangs its leaves, and the night says why'() {
+    start();
+    plant(pourFull);
+    const lines = [];
+    for (let day = 1; day <= 3; day += 1) {
+      tendLampUntilTen();
+      if (day > 1) check(view.pot.rootsSoaked && view.pot.droop > 0.1, `the leaves hang on night ${day}: ${view.pot.droop}`);
+      lines.push(plantLineTonight());
+      send('wake');
+      pourFull();
+    }
+    same(lines, ['', 'Narrator_Summary_Soggy_01', 'Narrator_Summary_Soggy_01'], 'the plant lines');
+  },
+
+  'The night says "thirsty" about a pot that is dry at bedtime, and only then'() {
+    for (const [drink, line] of [[false, 'Narrator_Summary_Thirsty_01'], [true, '']]) {
+      start();
+      plant();
+      while (view.pot.soilWater >= core.rules.water.comfortMin) { tendLampUntilTen(); same(plantLineTonight(), '', 'a pot that is still damp'); send('wake'); }
+      tendLampUntilTen();
+      if (drink) pour(2);
+      same(plantLineTonight(), line, drink ? 'dry all day, watered before bed' : 'dry all day and still dry at bedtime');
+    }
   },
 
   'A can nobody put down stops pouring by itself'() {
@@ -499,6 +573,8 @@ const halfway = {
     () => { send('hold'); wait(5000); send('sleep'); send('wake'); }],
   'with somebody knocking': [() => { const order = firstOrder(); send(`accept ${order.id}`); until(() => view.door.knocking, 'the knock'); wait(3000); },
     () => { until(() => !view.door.knocking, 'them to give up'); send('sleep'); send('wake'); }],
+  'with the door open and nothing offered yet': [() => { meetFirst(); wait(3000); },
+    () => { until(() => !view.door.caller, 'them to give up'); send('sleep'); send('wake'); }],
   'with a text on its way': [() => { sellOddBag(1.12); wait(2000); }, () => { wait(60000); send('phone'); send('sleep'); send('wake'); wait(30000); }],
 };
 for (const [when, [before, after]] of Object.entries(halfway)) {
