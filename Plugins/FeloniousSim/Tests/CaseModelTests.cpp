@@ -18,6 +18,7 @@
 #include "Economy/EconomyModel.h"
 #include "Heat/HeatModel.h"
 #include "Laundering/LaunderingModel.h"
+#include "Road/RoadModel.h"
 
 #include <algorithm>
 #include <chrono>
@@ -954,6 +955,22 @@ SIM_TEST("the judge: a search warrant needs a place tied to the player and fresh
 	EXPECT_TRUE(JudgeWarrant(Elsewhere, Data, EWarrant::Search, Items, Count, Stash).Reason == EReason::TooWeak, "so no search of it");
 }
 
+SIM_TEST("a warrant built on an item of a kind that doesn't exist, as a damaged save could hold, gives that item no weight")
+{
+	const FData Data = Exact(Stage2());
+	FCase Case = Start(Data);
+	BuildHomeCase(Case, Data);
+	int Items[MaxAffidavitItems] = {};
+	const int Count = BuildAffidavit(Case, Data, EWarrant::Search, Home, Items, MaxAffidavitItems);
+	EXPECT_TRUE(Count > 0 && JudgeWarrant(Case, Data, EWarrant::Search, Items, Count, Home).Strength > 0.f, "a real item has weight");
+	for (int Index = 0; Index < Case.ItemCount; ++Index)
+	{
+		Case.Items[Index].Kind = static_cast<EEvidence>(255);
+	}
+	const FRuling Ruling = JudgeWarrant(Case, Data, EWarrant::Search, Items, Count, Home);
+	EXPECT_TRUE(Ruling.Result == ERuling::Denied && Ruling.Strength == 0.f && Ruling.Weights[0] == 0.f, "an item of no known kind has none");
+}
+
 SIM_TEST("the judge: evidence older than FreshDays counts for StaleShare, and evidence that was thrown out taints an affidavit")
 {
 	const FData Data = Exact(Stage2());
@@ -1717,9 +1734,9 @@ SIM_TEST("the same seed gives the same case, and a copy of the case carries on e
 	EXPECT_TRUE(After == CopyAfter, "a copy carries on like the original");
 }
 
-SIM_TEST("one run seed gives selling, the regulars, heat and the case file each their own dice")
+SIM_TEST("one run seed gives selling, the regulars, heat, the case file and the road each their own dice")
 {
-	// The game has one seed per run and hands it to every system. All four roll from the same
+	// The game has one seed per run and hands it to every system. All five roll from the same
 	// kind of stream, whose state moves on by one fixed step per roll. Two streams that start
 	// from the same number, or a few thousand steps apart, roll the same numbers in the same
 	// order: the run where the first regular texts early would always be the run where the
@@ -1731,6 +1748,8 @@ SIM_TEST("one run seed gives selling, the regulars, heat and the case file each 
 	EXPECT_TRUE(!Selling.Customers.empty(), "the selling tables loaded");
 	const HeatSim::FData& HeatData = HeatLoad().Data;
 	const FData& Data = Stage2();
+	RoadSim::FData Roads;
+	Roads.Rules.bEnabled = true;
 
 	int Shared = 0;
 	std::string First;
@@ -1743,7 +1762,8 @@ SIM_TEST("one run seed gives selling, the regulars, heat and the case file each 
 		const FCase Case = NewCase(Data, Seed, Me, Home, Heat.Minute);
 		const std::pair<const char*, std::uint64_t> Streams[] = {
 			{ "selling", Economy.RandomState }, { "the regulars", Economy.RegularsRandomState },
-			{ "heat", Heat.RandomState }, { "the case file", Case.RandomState } };
+			{ "heat", Heat.RandomState }, { "the case file", Case.RandomState },
+			{ "the road", RoadSim::NewRoad(Roads, Seed, Heat.Minute).RandomState } };
 		for (std::size_t A = 0; A < std::size(Streams); ++A)
 		{
 			for (std::size_t B = A + 1; B < std::size(Streams); ++B)

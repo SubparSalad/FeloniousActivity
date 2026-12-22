@@ -1,0 +1,8 @@
+Name,Release,DisplayName,BatchLostPercent,HoursLost,DamageUSD,HeatEvent,Evidence,BecomesProduct,PlayerSees,Notes
+Seep,Update1,A seep,25,1,0,None,StrangeNight,None,"The feeling gets out of the bucket, so you get out of the room. You stand in the street for an hour with the windows open. Everybody on the stairs is on the phone to somebody they miss.","It costs the player an hour and never touches them: no buff, no calm, nothing (content rule 3). A closed door and a quiet building keep it private."
+Spill,Update1,A spill,15,0.5,0,None,SiltTrace,None,"Gray water, everywhere, finding the drain.",Wiping it up before it dries takes twenty minutes and leaves nothing to find.
+SnappedCord,Update1,The cord snaps,30,0,0,LoudWork,None,None,It parts with a crack and takes the lamp with it.,None
+KilnFire,Update2,A fire in the kiln,100,3,1200,SmokeAlarm,None,None,"Smoke under the door, then the alarm, then the neighbors in their coats.",None
+CrackedBatch,Update2,The batch cracks,0,0,0,None,None,DrySpell,Every one of them sounds dull. They still look fine. That's the trouble.,The batch becomes Dry Spell. Smashing it is loud (LoudWork) and takes ten minutes. Nobody would know if you didn't.
+JammedPress,Update3,The press jams,20,1,0,LoudWork,None,None,"Two thumps and a squeak, and forty cards folded in half.",None
+BrokenSeal,Update4,A bad seal,35,0,0,None,None,None,Nothing. You'll hear about it in a month.,Found by the buyer: each one costs trust as well as the tin.

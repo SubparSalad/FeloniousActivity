@@ -6,6 +6,7 @@
 
 #include "Saving/ProductSaveSections.h"
 
+#include "SaveLimits.h"
 #include "Saving/SaveSections.h"
 
 #include <cmath>
@@ -116,7 +117,7 @@ namespace SaveSim
 
 		bool IsGrams(float Value)
 		{
-			return std::isfinite(Value) && Value >= 0.f;
+			return Limits::IsAmount(Value);
 		}
 
 		void WriteRowCounts(FFieldWriter& Out, std::uint16_t Tag, const std::map<std::string, std::int32_t>& Counts)
@@ -138,7 +139,7 @@ namespace SaveSim
 				std::int32_t Count = 0;
 				Entry.ReadString(RowCountField::Row, Row);
 				Entry.ReadInt32(RowCountField::Count, Count);
-				if (!Entry.IsValid() || Row.empty() || Count < 0)
+				if (!Entry.IsValid() || Row.empty() || !Limits::IsCount(Count))
 				{
 					return false;
 				}
@@ -174,7 +175,7 @@ namespace SaveSim
 		const auto Float = [&In, &bOk](std::uint16_t Tag, float& Value)
 		{
 			In.ReadFloat(Tag, Value);
-			bOk = bOk && std::isfinite(Value);
+			bOk = bOk && Limits::IsNumber(Value);
 		};
 		Float(PotencyPercent, Quality.PotencyPercent);
 		Float(Potency, Quality.Potency);
@@ -359,9 +360,9 @@ namespace SaveSim
 		}
 		FScaleSave Scale;
 		std::uint64_t State = Scale.Random.State;
-		In.ReadFloat(ScaleField::PanTrueGrams, Scale.Pan.TrueGrams);
-		In.ReadUInt64(ScaleField::RandomState, State);
-		if (!IsGrams(Scale.Pan.TrueGrams) || State > 0xFFFFFFFFull)
+		// Every save has both.
+		if (!In.ReadFloat(ScaleField::PanTrueGrams, Scale.Pan.TrueGrams) || !In.ReadUInt64(ScaleField::RandomState, State)
+			|| !IsGrams(Scale.Pan.TrueGrams) || State > 0xFFFFFFFFull)
 		{
 			OutProblem = "The scale in the save is damaged.";
 			return false;

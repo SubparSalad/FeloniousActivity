@@ -45,20 +45,26 @@ If your numbers match the table, well done. If they don't, find the step where t
 
 **3. The window.** The `Window_Blocker` row in **Studio/Shell**. For a Blocking Volume, type its size into **Brush Settings** (X 120, Y 20, Z 120) instead of scaling it.
 
-**4. Furniture and markers.** The cube rows in **Studio/Props**: the mattress, table, counter, hot plate, sink, fridge, the welcome note, the shelf by the door, the light switch, the outlet, the bulb, the three cord pieces and the floorboard marker. Skip every row whose v is 2 or 5 (the cereal box and the radio), and leave the floorboard out too if you like: it's version 2.
+**4. Furniture and markers.** The cube rows in **Studio/Props**: the mattress, table, counter, hot plate, sink, fridge, the shelf by the door, the three cord pieces and the floorboard marker. The welcome note, light switch, outlet, bulb and tap have models now: place them with step 6. Skip every row whose v is 2 or 5 (the cereal box and the radio), and leave the floorboard out too if you like: it's version 2.
 
 **5. Outliner folders.** Put each actor in the folder its table names: `Studio/Shell`, `Studio/Closet`, `Studio/Props` and so on.
 
-**6. The models.** The 24 gray-box models are in `SourceArt/`. The [SourceArt guide](../../SourceArt/README.md#importing-into-unreal) says to import each one with the feature that uses it, not all at once. For a first walk-through, import the door and the props you want to see; for the rest, a cube at the model's size is fine until its feature comes.
+**6. The models.** The 40 gray-box models are in `SourceArt/`. The [SourceArt guide](../../SourceArt/README.md#importing-into-unreal) says to import each one with the feature that uses it, not all at once. For a first walk-through, import the door and the props you want to see; for the rest, a cube at the model's size is fine until its feature comes.
 
 **Check the first model's orientation.** The table assumes how the models come in, and nobody has checked that in Unreal yet. So check it with these two before placing the rest:
 
-1. Import `SM_FrontDoor` and place it with its row's numbers: Location (-250, -252.5, 1.5), Rotation (0, 0, 0).
+1. Import and place `SM_FrontDoor`:
+   - In Unreal, press **Ctrl+Space** to open the Content Drawer and open `FeloniousActivity/Environment/Studio`. If a folder is missing, right-click → **New Folder**.
+   - Click **Import**. In the file window, go to the repository's `SourceArt/Environment/Studio` folder, click `SM_FrontDoor.glb` and click **Open**. Leave the import options as they are and click **Import**.
+   - Drag the new `SM_FrontDoor` from the Content Drawer into the room.
+   - In **Details → Transform**, type its row's numbers: Location `-250`, `-252.5`, `1.5` and Rotation `0`, `0`, `0`.
 2. It should fill the doorway exactly, flush with the room side of the wall.
 3. Type Yaw 30. The door's free edge should swing into the room. Then put Yaw back to 0.
 4. If the door only fills the doorway at a different Yaw, such as 90, 180 or -90, every model came in turned by that much. Add that number to the Yaw of every model row as you place it, and tell Claude, so the table can be fixed for everyone.
-5. Import `SM_WallClock` and place it with its row's numbers: Location (220, 115, 190), Rotation (0, 0, 90). Its face should look out from the closet's front wall, toward the mattress. If step 4 gave you a number to add, add it here too.
-6. If the clock is buried in the wall instead, type Yaw -90. If that brings its face out, the models have come in mirrored. Stop and tell Claude before placing more.
+5. Import `SM_WallClock` the same way as the door and drag it from the Content Drawer into the room.
+6. In **Details → Transform**, type Location `220`, `115`, `190` and Rotation `0`, `0`, `90`, pressing **Tab** between boxes and **Enter** after the last. If step 4 gave you a number to add, add it to the 90.
+7. Click in the viewport and press **F** to fly to it. Its face should look out from the closet's front wall, toward the mattress.
+8. If the clock is buried in the wall instead, type `-90` in Rotation's third box. If that brings its face out, the models have come in mirrored. Stop and tell Claude before placing more.
 
 **7. Walkways.** Fly through at standing height. The script already checked every walkway is at least 100 cm wide, so if somewhere feels tight, a row is probably typed wrong.
 

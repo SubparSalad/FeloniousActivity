@@ -118,6 +118,23 @@ MODEL_BOUNDS = {
     "SM_Cash_Fold": (-3.9, 3.9, -3.3, 3.3, 0, 0.8),
     "SM_CashJar": (-4.9, 4.9, -4.9, 4.9, 0, 15.6),
     "SM_CashJar_Fill": (-4.3, 4.3, -4.3, 4.3, 0, 12.5),
+    # The small props for the first ten minutes.
+    "SM_SoilBag_50L": (-23, 23, -34, 34, 0, 22.03),
+    "SM_SeedPacket": (-4.5, 4.5, -7, 7, 0, 0.55),
+    "SM_StarterKitBox": (-20, 20, -15, 15, 0, 30),
+    "SM_Pot_Fabric11L_Empty": (-15, 15, -15, 15, 0, 22),
+    "SM_StashJar": (-3.5, 3.5, -3.5, 3.5, 0, 8.5),
+    "SM_StashJar_Fill": (-3.05, 3.05, -3, 3, 0.55, 6.1),
+    "SM_BaggieBox": (-6, 6, -4.5, 4.5, 0, 7.4),
+    "SM_Tap": (-2.6, 4, -2.6, 21.35, 0, 41.1),
+    "SM_WaterStream": (-0.6, 0.6, -0.6, 0.6, -100, 0),
+    "SM_Puddle": (-18.8, 20, -17.8, 18.6, 0, 0.2),
+    "SM_LightSwitch": (-3.5, 3.5, 0, 1.96, -5.75, 5.75),
+    "SM_Outlet": (-3.5, 3.5, 0, 0.83, -5.75, 5.75),
+    "SM_LampPlug": (-1.3, 1.3, 0.83, 4.95, -29.5, -0.9),
+    "SM_CeilingBulb": (-4.5, 4.5, -4.5, 4.5, -17, 0),
+    "SM_Note_Welcome": (-7.5, 7.5, 0, 0.2, -10, 11),
+    "SM_TrimPile": (-7.9, 5.2, -5.1, 7.8, 0, 2.5),
 }
 
 MAKE_IT = {
@@ -239,7 +256,11 @@ class Item:
 
 def read_items() -> list[Item]:
     with CSV_PATH.open(newline="", encoding="utf-8") as f:
-        return [Item(row) for row in csv.DictReader(f)]
+        rows = list(csv.DictReader(f))
+    cut = [row["Name"] for row in rows if None in row]
+    if cut:
+        sys.exit(f"{CSV_PATH.name}: put quotes around the note of {', '.join(cut)}: it has a comma, which cuts it short.")
+    return [Item(row) for row in rows]
 
 
 # ---------------------------------------------------------------------------
@@ -692,10 +713,10 @@ SMALL = {"WallClock", "WallClock_HourHand", "WallClock_MinuteHand", "Pot", "Plan
          "Cash_Bill", "Cash_Fold", "CashJar", "CashJar_Fill", "DoorChain", "LightSwitch", "Outlet", "Radio",
          "Closet_Shelf", "SoilBag", "SeedPacket", "StashJar",
          "Sink", "HotPlate", "Note_Welcome", "Bulb", "StarterKit_Box", "Floorboard", "Cord_Wall", "Cord_Turn",
-         "Cord_Closet", "CerealBox"}
+         "Cord_Closet", "CerealBox", "StashJar_Fill", "LampPlug", "Tap", "WaterStream", "Puddle", "TrimPile", "BaggieBox"}
 KEYED = ["SoilBag", "Pot", "WallClock", "Phone", "WateringCan", "TrimTray", "Scale",
          "Baggie_Filled", "CashJar", "Radio", "LightSwitch", "DoorChain", "Outlet", "HotPlate", "Sink",
-         "Note_Welcome", "Floorboard", "Bulb", "CerealBox"]
+         "Note_Welcome", "Floorboard", "Bulb", "CerealBox", "BaggieBox"]
 KEY_NUDGE = {"DoorChain": (0, -8), "LightSwitch": (0, 8)}   # page pixels, to keep two close markers apart
 
 
@@ -737,7 +758,7 @@ def draw_room(svg, plan, items, door_yaw=0.0, closet_yaw=None, labels=True, hall
                     a, b = ((ax + bx) / 2, ay), ((ax + bx) / 2, by_)
                 svg.add(plan.line(a, b, "#7a4a12", 1.4, "4 2"))
             elif it.name not in ("Plant", "LampHanger", "WallClock_HourHand", "WallClock_MinuteHand",
-                                 "CashJar_Fill", "Bud", "TrimScissors", "Cash_Bill", "Cash_Fold", "Baggie_Empty"):
+                                 "CashJar_Fill", "StashJar_Fill", "LampPlug", "WaterStream", "Puddle", "TrimPile", "Bud", "TrimScissors", "Cash_Bill", "Cash_Fold", "Baggie_Empty"):
                 svg.add(plan.poly(it.footprint(), "#f2c14e" if not faint else "#eee", "#8c6d1f", 0.7))
         else:
             svg.add(plan.poly(it.footprint(), "#dcdcdc" if not faint else "#f0f0f0", "#666", 1,
@@ -1060,8 +1081,8 @@ def main() -> int:
     names = [i.name for i in items]
     check(len(names) == len(set(names)), "every name is used once")
     missing = [m for m in MODEL_BOUNDS if m.startswith("SM_") and not any(i.asset == m for i in items)
-               and not m.startswith("SM_Plant_")]
-    check(not missing, "all 24 gray-box models from SourceArt/ have a place" + (f" (missing: {missing})" if missing else ""))
+               and not m.startswith("SM_Plant_") and m != "SM_Pot_Fabric11L_Empty"]   # swapped in at another's spot
+    check(not missing, f"all {len(MODEL_BOUNDS)} gray-box models from SourceArt/ have a place" + (f" (missing: {missing})" if missing else ""))
 
     # 1. Nothing overlaps (walls may meet; things may sit on top of each other).
     solids = [i for i in items if i.solid and i.kind != "BlockingVolume" and not i.folder.startswith("Street")
@@ -1077,7 +1098,10 @@ def main() -> int:
                 pair = {a.name, b.name}
                 expected = (pair <= {"WallClock", "WallClock_HourHand", "WallClock_MinuteHand"}
                             or pair == {"CashJar", "CashJar_Fill"} or pair == {"Pot", "Plant"}
-                            or pair == {"TrimTray", "Bud"} or "Note_Welcome" in pair and "Fridge" in pair
+                            or pair in ({"TrimTray", "Bud"}, {"TrimTray", "TrimPile"}, {"Pot", "Puddle"})
+                            or pair in ({"StashJar", "StashJar_Fill"}, {"Outlet", "LampPlug"}, {"LampPlug", "Cord_Wall"},
+                                        {"Sink", "Tap"}, {"Tap", "WaterStream"})   # the tap's box is mostly the air under its spout
+                            or "Note_Welcome" in pair and "Fridge" in pair
                             or pair == {"SoilBag", "SeedPacket"}
                             or pair == {"Sink", "Counter"} or pair == {"Wall_South_OverDoor", "FrontDoor"}
                             or pair == {"Closet_Header", "Closet_Door"} or "DoorChain" in pair)
@@ -1099,7 +1123,7 @@ def main() -> int:
     # 3. Doors swing clear.
     door, chain, closet = by["FrontDoor"], by["DoorChain"], by["Closet_Door"]
     floor_things = [b for b in boxes(items) if b.z0 < 200 and b.z1 > 0.5 and b.name not in
-                    ("FrontDoor", "Closet_Door", "DoorChain", "LightSwitch", "Outlet", "Cord_Wall", "Cord_Turn", "Cord_Closet")]
+                    ("FrontDoor", "Closet_Door", "DoorChain", "LightSwitch", "Outlet", "LampPlug", "Cord_Wall", "Cord_Turn", "Cord_Closet")]
 
     def swing_hits(item, a0, a1):
         hits = set()
@@ -1215,7 +1239,7 @@ def main() -> int:
         h_ang = (h_ang + 180) % 360 - 180
         v_ang = math.degrees(math.atan2(t[2] - eye[2], math.hypot(t[0] - eye[0], t[1] - eye[1])))
         # The things aimed at, and what stands on them, don't count as in the way.
-        hit = blocked(eye, t, spawn_solids, ignore=("Pot", "StarterKit_Box", "StashJar", "Table", "Phone", "WallClock",
+        hit = blocked(eye, t, spawn_solids, ignore=("Pot", "StarterKit_Box", "StashJar", "StashJar_Fill", "Table", "Phone", "WallClock",
                                                     "WallClock_HourHand", "WallClock_MinuteHand", "Note_Welcome",
                                                     "Fridge", "Plant", "GrowLamp", "LampHanger"))
         ok = abs(h_ang) <= FOV_H / 2 - 2 and abs(v_ang) <= FOV_V / 2 - 1 and hit is None

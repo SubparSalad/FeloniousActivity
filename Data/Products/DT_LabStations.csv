@@ -1,0 +1,7 @@
+Name,Release,DisplayName,SoldBy,PriceUSD,bWithLabUnlock,PowerWatts,NoiseDb,PlayerText,Notes
+SettlingBench,Update1,Settling bench,HardwareStore,900,True,150,32,"Three buckets, a paddle and a lamp underneath to keep it warm.",Comes with the lab the retired cook sets up (DT_Unlocks Lab_OldCook). The price is for a second one.
+DippingRail,Update1,Dipping rail,HardwareStore,350,True,0,28,"A trough, a hand crank and a row of hooks. It looks like washing.",Comes with the lab too.
+BenchKiln,Update2,Bench kiln,HardwareStore,3800,False,3500,38,"The size of an oven, and it ticks all night. The power company will notice before the neighbors do.","Won't run on the studio's circuit. The electrician wires it for the usual fee, or you do it yourself at Engineering 6."
+PouringTable,Update2,Pouring table,HardwareStore,1200,False,900,30,Room for thirty jars and a kettle with a long neck.,None
+CardPress,Update3,Card press,HardwareStore,2200,False,250,55,"One lever, one thump. Do it in the daytime.","The thump is above the night noise limit, so a run after dark brings NoiseHour."
+TinShelf,Update4,Tin shelf,HardwareStore,300,False,0,0,"Dark, dry and dated. The only station where the work is leaving it alone.","Holds sixty tins, and a search finds all of them at once."

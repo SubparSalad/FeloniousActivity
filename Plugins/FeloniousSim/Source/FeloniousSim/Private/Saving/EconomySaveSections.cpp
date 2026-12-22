@@ -6,11 +6,12 @@
 
 #include "Saving/EconomySaveSections.h"
 
+#include "RowNames.h"
+#include "SaveLimits.h"
 #include "Saving/RegularsSave.h"
 #include "Saving/SaveSections.h"
 
 #include <algorithm>
-#include <cmath>
 #include <set>
 #include <string>
 
@@ -123,7 +124,7 @@ namespace SaveSim
 		{
 			for (size_t Index = 0; Index < Rows.size(); ++Index)
 			{
-				if (Rows[Index].Name == Name)
+				if (SameRowName(Rows[Index].Name, Name))
 				{
 					return static_cast<int>(Index);
 				}
@@ -156,10 +157,14 @@ namespace SaveSim
 
 		bool ReadLedger(const FFieldReader& In, std::uint16_t Tag, EconomySim::FDayLedger& Out)
 		{
-			FFieldReader Object;
-			if (!In.ReadObject(Tag, Object))
+			if (!In.Has(Tag))
 			{
 				return true; // not saved: keeps its fresh value
+			}
+			FFieldReader Object;
+			if (!In.ReadObject(Tag, Object) || !Object.IsValid())
+			{
+				return false;
 			}
 			EconomySim::FDayLedger Ledger = Out;
 			Object.ReadInt32(LedgerField::Day, Ledger.Day);
@@ -173,10 +178,10 @@ namespace SaveSim
 			Object.ReadInt64(LedgerField::Tips, Ledger.Tips);
 			Object.ReadInt64(LedgerField::CreditGiven, Ledger.CreditGiven);
 			Object.ReadInt64(LedgerField::CreditRepaid, Ledger.CreditRepaid);
-			const bool bSensible = Ledger.Day >= 0 && Ledger.MoneyIn >= 0 && Ledger.MoneyOut >= 0 && Ledger.BagsSold >= 0
-				&& std::isfinite(Ledger.GramsSold) && Ledger.GramsSold >= 0.f && Ledger.OrdersTexted >= 0
-				&& Ledger.CustomersLost >= 0 && Ledger.CashAtEnd >= 0
-				&& Ledger.Tips >= 0 && Ledger.CreditGiven >= 0 && Ledger.CreditRepaid >= 0;
+			const bool bSensible = Limits::IsDay(Ledger.Day) && Limits::IsCents(Ledger.MoneyIn) && Limits::IsCents(Ledger.MoneyOut)
+				&& Limits::IsCount(Ledger.BagsSold) && Limits::IsAmount(Ledger.GramsSold) && Limits::IsCount(Ledger.OrdersTexted)
+				&& Limits::IsCount(Ledger.CustomersLost) && Limits::IsCents(Ledger.CashAtEnd)
+				&& Limits::IsCents(Ledger.Tips) && Limits::IsCents(Ledger.CreditGiven) && Limits::IsCents(Ledger.CreditRepaid);
 			if (!bSensible)
 			{
 				return false;
@@ -310,11 +315,12 @@ namespace SaveSim
 		std::vector<std::string> Notes;
 
 		// ---- Money ----
-		Money.ReadInt64(MoneyField::Minute, Economy.Minute);
-		Money.ReadInt64(MoneyField::Cash, Economy.Cash);
+		// Every save has the time and the cash. Without them these bytes are something
+		// else, and must not load as a fresh jar.
+		const bool bIsMoney = Money.ReadInt64(MoneyField::Minute, Economy.Minute) && Money.ReadInt64(MoneyField::Cash, Economy.Cash);
 		EconomySim::FCents Price = Economy.PricePerGram;
 		Money.ReadInt64(MoneyField::PricePerGram, Price);
-		if (Economy.Minute < 0 || Economy.Cash < 0 || Price < 0
+		if (!bIsMoney || !Limits::IsMinute(Economy.Minute) || !Limits::IsCents(Economy.Cash) || !Limits::IsCents(Price)
 			|| !ReadLedger(Money, MoneyField::Today, Economy.Today) || !ReadLedger(Money, MoneyField::Yesterday, Economy.Yesterday))
 		{
 			OutProblem = "The cash jar in the save is damaged.";
@@ -327,7 +333,11 @@ namespace SaveSim
 		for (const FFieldReader& Object : Orders.ReadObjects(OrdersField::Customer))
 		{
 			std::string Name;
-			Object.ReadString(CustomerField::Name, Name);
+			if (!Object.IsValid() || !Object.ReadString(CustomerField::Name, Name) || Name.empty())
+			{
+				OutProblem = "A customer in the save is damaged.";
+				return false;
+			}
 			const int Index = IndexByName(Setup.Customers, Name);
 			if (Index < 0)
 			{
@@ -339,7 +349,7 @@ namespace SaveSim
 			Object.ReadInt64(CustomerField::BudgetLeft, State.BudgetLeft);
 			Object.ReadBool(CustomerField::HasTexted, State.bHasTexted);
 			Object.ReadInt32(CustomerField::Visits, State.Visits);
-			if (!std::isfinite(State.Urge) || State.Urge < 0.0 || State.BudgetLeft < 0 || State.Visits < 0)
+			if (!Limits::IsAmount(State.Urge) || !Limits::IsCents(State.BudgetLeft) || !Limits::IsCount(State.Visits))
 			{
 				OutProblem = "A customer in the save is damaged.";
 				return false;
@@ -375,13 +385,14 @@ namespace SaveSim
 			Object.ReadInt64(OrderField::KnockMinute, Order.KnockMinute);
 			Object.ReadBool(OrderField::WaitingSent, Order.bWaitingSent);
 			Object.ReadBool(OrderField::DoorAnswered, Order.bDoorAnswered);
-			const bool bSensible = Order.Id > 0 && Ids.count(Order.Id) == 0
+			const bool bSensible = Object.IsValid() && Order.Id > 0 && Order.Id < Limits::HighestCount && Ids.count(Order.Id) == 0
 				&& Status >= static_cast<std::int32_t>(EconomySim::EOrderStatus::Planned)
 				&& Status <= static_cast<std::int32_t>(EconomySim::EOrderStatus::Haggling)
 				&& Grade >= 0 && Grade < EconomySim::GradeCount
-				&& std::isfinite(Order.Bag.Grams) && Order.Bag.Grams >= 0.f
-				&& Order.TextMinute >= 0 && Order.VisitMinute >= 0 && Order.LeaveMinute >= 0 && Order.KnockMinute >= 0
-				&& Order.AskPrice >= 0 && Order.OfferPrice >= 0 && Order.MiddlePrice >= 0;
+				&& Limits::IsAmount(Order.Bag.Grams)
+				&& Limits::IsMinute(Order.TextMinute) && Limits::IsMinute(Order.VisitMinute)
+				&& Limits::IsMinute(Order.LeaveMinute) && Limits::IsMinute(Order.KnockMinute)
+				&& Limits::IsCents(Order.AskPrice) && Limits::IsCents(Order.OfferPrice) && Limits::IsCents(Order.MiddlePrice);
 			if (!bSensible)
 			{
 				OutProblem = "An order in the save is damaged.";
@@ -400,9 +411,14 @@ namespace SaveSim
 			Order.Bag.Grade = static_cast<PlantSim::EGrade>(Grade);
 			Economy.Orders.push_back(Order);
 		}
-		Orders.ReadInt32(OrdersField::NextOrderId, Economy.NextOrderId);
+		// Every save has the next order's number and the random stream, orders or not.
+		if (!Orders.ReadInt32(OrdersField::NextOrderId, Economy.NextOrderId) || !Limits::IsCount(Economy.NextOrderId)
+			|| !Orders.ReadUInt64(OrdersField::RandomState, Economy.RandomState))
+		{
+			OutProblem = "The customers and orders in the save are damaged.";
+			return false;
+		}
 		Economy.NextOrderId = std::max(Economy.NextOrderId, HighestId + 1); // a new order never reuses an id
-		Orders.ReadUInt64(OrdersField::RandomState, Economy.RandomState);
 
 		// ---- Bills ----
 		const int Today = EconomySim::DayOf(Economy.Minute);
@@ -410,7 +426,11 @@ namespace SaveSim
 		for (const FFieldReader& Object : Bills.ReadObjects(BillsField::Bill))
 		{
 			std::string Name;
-			Object.ReadString(BillField::Name, Name);
+			if (!Object.IsValid() || !Object.ReadString(BillField::Name, Name) || Name.empty())
+			{
+				OutProblem = "A bill in the save is damaged.";
+				return false;
+			}
 			const int Index = IndexByName(Setup.Bills, Name);
 			if (Index < 0)
 			{
@@ -420,7 +440,7 @@ namespace SaveSim
 			EconomySim::FBillState State = Economy.Bills[static_cast<size_t>(Index)];
 			Object.ReadInt32(BillField::NextDueDay, State.NextDueDay);
 			Object.ReadInt32(BillField::DaysLate, State.DaysLate);
-			if (State.NextDueDay < 1 || State.DaysLate < 0)
+			if (State.NextDueDay < 1 || !Limits::IsDay(State.NextDueDay) || !Limits::IsDay(State.DaysLate))
 			{
 				OutProblem = "A bill in the save is damaged.";
 				return false;
@@ -438,7 +458,11 @@ namespace SaveSim
 				State.NextDueDay += Interval;
 			}
 		}
-		Bills.ReadBool(BillsField::Evicted, Economy.bEvicted);
+		if (!Bills.ReadBool(BillsField::Evicted, Economy.bEvicted)) // every save says it, evicted or not
+		{
+			OutProblem = "The rent and bills in the save are damaged.";
+			return false;
+		}
 
 		// ---- Regulars (version 3) ----
 		if (RegularsSection != nullptr)

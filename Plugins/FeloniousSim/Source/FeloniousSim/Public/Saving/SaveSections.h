@@ -42,6 +42,7 @@ namespace SaveSim
 		inline constexpr std::uint16_t Bills = 32;    // bills and rent due, eviction (EconomySaveSections.h)
 		inline constexpr std::uint16_t Regulars = 33; // what the regulars remember: trust, memories, credit, one per save (version 3; RegularsSave.h)
 		inline constexpr std::uint16_t Heat = 40;     // the heat around a home, keyed by the home's save id (HeatSaveSections.h); 41 to 49 kept for heat
+		inline constexpr std::uint16_t Player = 50;   // one player's own state, their skills for now, keyed by the player's save id (PlayerSaveSections.h)
 	}
 
 	// ---- Run info: section 1, one per save ----
