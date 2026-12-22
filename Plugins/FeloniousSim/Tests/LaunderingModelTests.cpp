@@ -496,6 +496,59 @@ SIM_TEST("a losing week is paid from the bank, what the bank can't cover becomes
 	EXPECT_TRUE(Money.Bank == Good.PaidToOwner, "and only that reaches the bank");
 }
 
+SIM_TEST("opening late costs an attendant's wage for every extra hour, and a new card on the door counts from the next week (#96)")
+{
+	const FFrontType& Row = LaundromatRow();
+	int Front = -1;
+	FMoney Money = WithLaundromat(Front, Dollars(100000));
+	EXPECT_GT(Row.ExtraHourCost, 0, "an extra hour costs something");
+	Advance(Money, Money.NextBooksMinute - 1);
+	EXPECT_TRUE(SetOpenHours(Money, Setup(), Front, HoursPerWeek) == EResult::Done, "around the clock, a minute before the books close");
+	EXPECT_TRUE(FrontLimit(Money, Setup(), Front).Capacity == Row.TypicalWeeklySales && Money.Fronts[0].OpenHoursPerWeek == Row.StandardOpenHoursPerWeek,
+		"does nothing for this week");
+	Advance(Money, Money.NextBooksMinute);
+	EXPECT_TRUE(Money.Fronts[0].LastWeek.FixedCosts == Row.WeeklyFixedCosts, "and costs nothing in it");
+	EXPECT_TRUE(Money.Fronts[0].OpenHoursPerWeek == HoursPerWeek && Money.Fronts[0].NextOpenHours == 0, "the new week has the new hours");
+
+	Advance(Money, Money.NextBooksMinute - 1);
+	SetOpenHours(Money, Setup(), Front, Row.StandardOpenHoursPerWeek);
+	Advance(Money, Money.NextBooksMinute);
+	EXPECT_TRUE(Money.Fronts[0].LastWeek.FixedCosts == Row.WeeklyFixedCosts + Row.ExtraHourCost * (HoursPerWeek - Row.StandardOpenHoursPerWeek),
+		"every hour past the usual ones is paid for, even if the card changes back at the last minute: " + Cash(Money.Fronts[0].LastWeek.FixedCosts));
+	Advance(Money, Money.NextBooksMinute);
+	EXPECT_TRUE(Money.Fronts[0].LastWeek.FixedCosts == Row.WeeklyFixedCosts, "back at the usual hours, back to the usual costs");
+
+	Advance(Money, Money.Minute + 60);
+	SetOpenHours(Money, Setup(), Front, 40);
+	SetOpenHours(Money, Setup(), Front, Row.StandardOpenHoursPerWeek);
+	EXPECT_TRUE(Money.Fronts[0].NextOpenHours == 0, "changing your mind leaves the hours alone");
+	SetOpenHours(Money, Setup(), Front, 40);
+	Advance(Money, Money.NextBooksMinute);
+	Advance(Money, Money.NextBooksMinute);
+	EXPECT_TRUE(Money.Fronts[0].LastWeek.FixedCosts == Row.WeeklyFixedCosts, "shorter hours don't make the rent cheaper");
+
+	// The issue's sum: a shop that hides all it can, open all week or at the usual hours.
+	const auto Leaves = [&Row](int Hours)
+	{
+		int Shop = -1;
+		FMoney Week = WithLaundromat(Shop, Dollars(100000));
+		Advance(Week, Week.NextBooksMinute);
+		SetOpenHours(Week, Setup(), Shop, Hours);
+		const FCents Before = Week.Bank;
+		RecordRealSales(Week, Setup(), Shop, Row.TypicalWeeklySales);
+		const FFrontLimit Limit = FrontLimit(Week, Setup(), Shop);
+		const FCents Hides = std::min(Limit.Capacity, Limit.TrafficSupport) - Row.TypicalWeeklySales;
+		if (Hides > 0)
+		{
+			BuySupplies(Week, Setup(), Shop, static_cast<FCents>(static_cast<double>(Hides) * Row.SupplyCostPercent / 100.0));
+		}
+		PutCashThroughTill(Week, Setup(), Shop, FrontLimit(Week, Setup(), Shop).Room);
+		Advance(Week, Week.NextBooksMinute);
+		return Week.Bank - Before;
+	};
+	EXPECT_LT(Leaves(HoursPerWeek), Leaves(Row.StandardOpenHoursPerWeek), "even a full shop does worse open all night");
+}
+
 SIM_TEST("the first week's capacity and fixed costs count only the days the front was owned")
 {
 	const FFrontType& Row = LaundromatRow();
@@ -742,6 +795,7 @@ SIM_TEST("the setup check names every money number that is out of its range, and
 		Named("TypicalWeeklySalesUSD", [Money](FSetup& Broken) { Broken.FrontTypes[0].TypicalWeeklySales = Money; });
 		Named("MachinePriceUSD", [Money](FSetup& Broken) { Broken.FrontTypes[0].MachinePrice = Money; });
 		Named("WeeklyFixedCostsUSD", [Money](FSetup& Broken) { Broken.FrontTypes[0].WeeklyFixedCosts = Money; });
+		Named("ExtraHourCostUSD", [Money](FSetup& Broken) { Broken.FrontTypes[0].ExtraHourCost = Money; });
 	}
 	for (const int Hours : { -1, 24 * 400 })
 	{

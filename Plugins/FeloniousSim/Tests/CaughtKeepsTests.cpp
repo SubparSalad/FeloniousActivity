@@ -121,7 +121,7 @@ namespace
 			for (int Hired = 0; Hired < 8; ++Hired)
 			{
 				int Worker = 0;
-				CrewSim::Hire(Crew, Workers().Data, Hired, 1, 77, Worker);
+				CrewSim::Hire(Crew, Workers().Data, Hired, 1, 77, CrewSim::PayToStart(Workers().Data, Hired), Worker);
 			}
 		}
 
