@@ -1,6 +1,6 @@
 # A roadmap that fits your hours
 
-**Status: a proposal, written on 22 December 2026.** The [roadmap](../roadmap.md) hasn't changed and won't until you say yes. Stage 1 and the fun check stay exactly as they are.
+**Status: decided on 22 December 2026: keep today's order.** The [roadmap](../roadmap.md) stands as it is, and nothing below is the plan. The page stays for its count of the build weeks, which the fun check can compare with your real pace.
 
 **The short version.** The plan before Early Access holds more work than it has weeks, and most of the overflow is in stage 3. I'd finish the one room for strangers first, so other people can play it around month 15, then build the street and the neighborhood. About 36 weeks of work moves to after launch. Nothing is cut, and launch stays at month 38.
 
