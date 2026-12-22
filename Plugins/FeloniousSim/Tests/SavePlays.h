@@ -292,6 +292,34 @@ namespace SimTest::PlayPot
 		Log += " " + std::to_string(PlantSim::SeedCount(Pot.Genes, Pot.Plant, G.Rules)) + " seeds";
 	}
 
+	// The same pot in the hands of a breeder: cuttings from the mother until she is tired, one of
+	// them planted in her place, and that one sprayed into growing pollen, so she seeds herself.
+	inline void BreederStep(FPlantSave& Pot, int Hour, std::string& Log)
+	{
+		const FGenetics& G = Genetics();
+		if (Hour % 4 == 0 && PlantSim::CanTakeClone(Pot.Genes, Pot.Plant, G.Rules))
+		{
+			const PlantSim::FPlantGenes Clone = PlantSim::TakeClone(Pot.Genes, G.Rules);
+			Put(Log, "cutting", Clone.CloneVigor, Pot.Genes.MotherFatigue);
+			if (Hour == 180)
+			{
+				Pot.Genes = Clone;
+				Pot.Plant = PlantSim::NewPlant(G.PlantRules);
+			}
+		}
+		if (Pot.Genes.bClone && PlantSim::ReverseSex(Pot.Genes, Pot.Plant, G.Rules))
+		{
+			Log += "sprayed ";
+		}
+		if (Pot.Genes.bSexReversed)
+		{
+			const PlantSim::FPlantGenes Father = Pot.Genes;
+			Log += PlantSim::Pollinate(Pot.Genes, Pot.Plant, Father, Pot.Plant, G.Rules) ? "seeded herself " : "";
+		}
+		PlantSim::RestMother(Pot.Genes, G.Rules, G.PlantRules.BiologySpeed);
+		Step(Pot, Hour, Log);
+	}
+
 	inline FPlantSave NewPot(const std::string& Strain)
 	{
 		const FGenetics& G = Genetics();
@@ -663,6 +691,22 @@ namespace SimTest::PlayCase
 				Put(Log, "challenge", static_cast<int>(ChallengeItem(Case, Tables(), Item)));
 			}
 			break;
+		case 9:
+		{
+			// What the bank hands over in one go: a report about the player and a front that doesn't add up.
+			LaunderingSim::FSignal Signals[2];
+			Signals[0].Signal = static_cast<LaunderingSim::ESignal>(Dice.Below(LaunderingSim::SignalCount));
+			Signals[0].Minute = Case.Minute;
+			Signals[0].AmountCents = 1000 * Dice.Below(2000);
+			Signals[1].Signal = LaunderingSim::ESignal::FrontDoesntAddUp;
+			Signals[1].Minute = Case.Minute;
+			Signals[1].Size = Dice.Unit();
+			Signals[1].AmountCents = 1000 * Dice.Below(500);
+			Signals[1].Link = LaunderingSim::ELink::Front;
+			Signals[1].LinkId = Dice.Below(2);
+			Item = RecordMoneySignals(Case, Tables(), Signals, 2);
+			break;
+		}
 		default:
 			break;
 		}

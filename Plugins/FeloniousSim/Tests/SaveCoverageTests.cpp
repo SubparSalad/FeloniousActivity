@@ -7,10 +7,10 @@
 //     that is in the model and not in the save is named here;
 //   - every struct on the saved list is in one of the examples, and every kind of section the
 //     game can write has one, so neither list can go out of date.
+// SaveRangesTests.cpp goes on with how far each number can go, and with names that change.
 // Tools/check-saves.py checks the other half: that no struct is missing from the lists.
 
-#include "SaveCoverageLists.h"
-#include "SaveSamples.h"
+#include "SaveExamples.h"
 #include "TestFramework.h"
 
 #include <chrono>
@@ -22,23 +22,11 @@
 #include <vector>
 
 using namespace SaveSim;
+using SimTest::EveryExample;
+using SimTest::EverySection;
 
 namespace
 {
-	// Today's repeat counts are saved by the name of their DT_SkillXp row, and there is room for
-	// more rows than the table has. Made-up rows fill the rest, so every place has a name.
-	SkillSim::FData FullSkills()
-	{
-		SkillSim::FData Data = SimTest::SaveTables().Skills.Data;
-		while (Data.Sources.size() < static_cast<std::size_t>(SkillSim::MaxSources))
-		{
-			SkillSim::FSource Row = Data.Sources[0];
-			Row.Name = "MadeUp_" + std::to_string(Data.Sources.size());
-			Data.Sources.push_back(Row);
-		}
-		return Data;
-	}
-
 	struct FCovered
 	{
 		std::set<std::uint16_t> Sections; // the kinds of section the examples went through
@@ -62,48 +50,6 @@ namespace
 		Covered.Values += static_cast<int>(std::set<std::string>(All.Names.begin(), All.Names.end()).size());
 		Covered.Sections.insert(Sections.begin(), Sections.end());
 	}
-
-	// Every kind of section that is read by itself, with its example and its own two functions:
-	// Each(Name, Section, Example, Write, Read). Selling's four are read together, in the test below.
-	template <typename TEach>
-	void EverySection(TEach&& Each)
-	{
-		using namespace SimTest::SaveSample;
-		Each("run info", Section::RunInfo, FRunInfoSave{ "FullDemo", "build 12" }, &WriteRunInfo, &ReadRunInfo);
-		Each("clock", Section::Clock, FClockSave{ Now }, &WriteClock, &ReadClock);
-		Each("pot", Section::Plant, Pot(), &WritePlant, &ReadPlant);
-		Each("tray", Section::Batch, Tray(), &WriteBatch, &ReadBatch);
-		Each("grow room", Section::GrowRoom, Closet(), &WriteGrowRoom, &ReadGrowRoom);
-		Each("product", Section::Product, FProductSave{ "Hallway Haze", "ShortNotice" }, &WriteProduct, &ReadProduct);
-		Each("supplies", Section::Supplies, Supplies(), &WriteSupplies, &ReadSupplies);
-		Each("bags", Section::Bags, Shelf(), &WriteBags, &ReadBags);
-		Each("scale", Section::Scale, Scale(), &WriteScale, &ReadScale);
-		Each("gear", Section::Gear, Gear(), &WriteHomeGear, &ReadHomeGear);
-		Each("stash", Section::Stash, Stash(), &WriteStash, &ReadStash);
-
-		const std::vector<std::string>& Levels = SimTest::SaveTables().Heat.LevelNames;
-		Each("heat", Section::Heat, Heat(), [&Levels](const FHeatSave& In) { return WriteHeat(In, Levels); },
-			[&Levels](const FSection& Saved, FHeatSave& Out, std::string& Problem) { return ReadHeat(Saved, Levels, Out, Problem); });
-
-		const SkillSim::FData Skills = FullSkills();
-		Each("player", Section::Player, Player(), [&Skills](const FPlayerSave& In) { return WritePlayer(In, Skills); },
-			[&Skills](const FSection& Saved, FPlayerSave& Out, std::string& Problem) { return ReadPlayer(Saved, Skills, Out, Problem); });
-
-		const LaunderingSim::FSetup& Money = SimTest::SaveTables().Money.Setup;
-		Each("bank", Section::Bank, Bank(), [&Money](const LaunderingSim::FMoney& In) { return WriteBank(In, Money); },
-			[&Money](const FSection& Saved, LaunderingSim::FMoney& Out, std::string& Problem) { return ReadBank(Saved, Money, Out, Problem); });
-
-		Each("cash bricks", Section::Bricks, Bricks(), &WriteBricks, &ReadBricks);
-		Each("case file", Section::Case, Case(), &WriteCase, &ReadCase);
-
-		const std::vector<std::string>& Hires = SimTest::SaveTables().Crew.HireNames;
-		Each("crew", Section::Crew, Crew(), [&Hires](const CrewSim::FCrew& In) { return WriteCrew(In, Hires); },
-			[&Hires](const FSection& Saved, CrewSim::FCrew& Out, std::string& Problem) { return ReadCrew(Saved, Hires, Out, Problem); });
-
-		const FRoadNames& Names = SimTest::SaveTables().RoadNames;
-		Each("road", Section::Road, Road(), [&Names](const RoadSim::FRoad& In) { return WriteRoad(In, Names); },
-			[&Names](const FSection& Saved, RoadSim::FRoad& Out, std::string& Problem) { return ReadRoad(Saved, Names, Out, Problem); });
-	}
 }
 
 SIM_TEST("save coverage: every value every system remembers comes back from the save, changed one at a time")
@@ -113,28 +59,11 @@ SIM_TEST("save coverage: every value every system remembers comes back from the 
 	{
 		EXPECT_TRUE(false, Problem);
 	}
-	using namespace SimTest::SaveSample;
 	FCovered Covered;
-	EverySection([&Covered](const std::string& Name, std::uint16_t Kind, const auto& Sample, auto&& Write, auto&& Read)
+	EveryExample([&Covered](const std::string& Name, const std::vector<std::uint16_t>& Kinds, const auto& Sample, const auto& Empty, auto&& Reload)
 	{
-		using T = std::remove_cvref_t<decltype(Sample)>;
-		Check(Covered, Name, { Kind }, Sample, T{}, [&](const T& In, T& Out)
-		{
-			std::string Problem;
-			return Read(Write(In), Out, Problem);
-		});
+		Check(Covered, Name, Kinds, Sample, Empty, Reload);
 	});
-
-	const EconomySim::FSetup& Setup = SimTest::SaveTables().Economy.Setup;
-	Check(Covered, "selling", { Section::Money, Section::Orders, Section::Bills, Section::Regulars }, Selling(SimTest::SaveTables()),
-		FreshEconomy(SimTest::SaveTables()),
-		[&Setup](const EconomySim::FEconomy& In, EconomySim::FEconomy& Out)
-		{
-			const FEconomySave Saved = WriteEconomy(In, Setup);
-			std::vector<std::string> Notes;
-			std::string Problem;
-			return ReadEconomy(&Saved.Money, &Saved.Orders, &Saved.Bills, &Saved.Regulars, Setup, Out, Notes, Problem) && Notes.empty();
-		});
 
 	// Neither list may go out of date.
 	for (int Type = 1; Type <= 0xFFFF; ++Type)

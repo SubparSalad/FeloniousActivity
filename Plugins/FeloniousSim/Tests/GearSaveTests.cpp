@@ -193,6 +193,32 @@ SIM_TEST("strain save: a plant with genes of its own grows, gets pollinated and 
 		"forgetting the pollen would be noticed");
 }
 
+SIM_TEST("strain save: cuttings, a tired mother, and a plant sprayed into seeding herself go the same with the game closed every 1, 7 or 24 hours")
+{
+	const FPlantSave Start = PlayPot::NewPot("QuietNeighbor");
+	const int Hours = 40 * 24;
+	for (const int Every : { 1, 7, 24 })
+	{
+		const std::string Different = SimTest::DiffersAfterReloads(Start, Hours, Every, &PlayPot::BreederStep, &PlayPot::Reload);
+		EXPECT_TRUE(Different.empty(), "closed every " + std::to_string(Every) + " hours: " + Different);
+	}
+
+	// All of it happened along the way.
+	FPlantSave Pot = Start;
+	std::string Log;
+	bool bWasTired = false;
+	bool bWasWeakClone = false;
+	for (int Hour = 1; Hour <= Hours; ++Hour)
+	{
+		PlayPot::BreederStep(Pot, Hour, Log);
+		bWasTired = bWasTired || Pot.Genes.MotherFatigue > 0.f;
+		bWasWeakClone = bWasWeakClone || (Pot.Genes.bClone && Pot.Genes.CloneVigor < 1.f);
+	}
+	EXPECT_TRUE(bWasTired && bWasWeakClone, "a mother got tired, and a clone of a tired mother was planted");
+	EXPECT_TRUE(Log.find("sprayed ") != std::string::npos && Log.find("seeded herself ") != std::string::npos, "and the last one seeded herself");
+	EXPECT_TRUE(Pot.Genes.bSexReversed && Pot.Genes.bSeeded && Pot.Genes.bFatherSexReversed, "which her genes remember");
+}
+
 SIM_TEST("strain save: the strain row's numbers are never in the save, so a balance change reaches a plant that is already growing")
 {
 	const PlayPot::FGenetics& G = PlayPot::Genetics();

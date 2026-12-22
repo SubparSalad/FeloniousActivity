@@ -7,9 +7,13 @@
 //   - It remembers something the player would miss after closing the game: save it (Saving.md,
 //     "Adding a section"), list its values with SAVE_FIELDS in the order it declares them, and
 //     put one in the examples in SaveSamples.h.
-//   - Anything else: add NOT_SAVED with one of the reasons, or a reason of its own.
+//   - Anything else: add NOT_SAVED with one of the reasons, or a reason of its own, and its values.
 //
-// One value of a saved struct that a save shouldn't hold gets LEFT_OUT and the reason.
+// You added a value to a struct that isn't saved: does it remember something from one call to the
+// next? Then the struct has to be saved after all. If not, add the value to its line.
+//
+// One value of a saved struct that a save shouldn't hold gets LEFT_OUT and the reason. What a
+// component in Unreal holds is at the end of this file.
 
 #pragma once
 
@@ -62,7 +66,7 @@
 // ---------------------------------------------------------------------------
 
 // The run and the clock: sections 1 and 2
-SAVE_FIELDS(SaveSim::FRunInfoSave, GameRulesRow, SavedByBuild)
+SAVE_FIELDS(SaveSim::FRunInfoSave, GameRulesRow, SavedByBuild, Seed)
 SAVE_FIELDS(SaveSim::FClockSave, GameMinutes)
 
 // Growing: sections 10 to 12
@@ -180,34 +184,36 @@ NOT_SAVED(PlantSim::FLamp, FromTables) // its numbers are in FPlantSave until th
 NOT_SAVED(PlantSim::FGeneticsRules, FromTables)
 NOT_SAVED(PlantSim::FStrainLine, FromTables)
 NOT_SAVED(PlantSim::FTraitColumns, FromTables)
-NOT_SAVED(PlantSim::FLight, WorkedOut)
-NOT_SAVED(PlantSim::FLook, WorkedOut)
+NOT_SAVED(PlantSim::FLight, WorkedOut, Intensity, Burn)
+NOT_SAVED(PlantSim::FLook, WorkedOut, Stage, Size, HeightCm, BudFill, Droop, Yellowing, TipBurn, Legginess, WaterLevel, ClearShare, CloudyShare,
+	AmberShare)
 NOT_SAVED(PlantSim::FRoomRules, FromTables)
 NOT_SAVED(PlantSim::FProblemRule, FromTables)
 NOT_SAVED(PlantSim::FProblemRules, FromTables)
 NOT_SAVED(PlantSim::FRemedy, FromTables)
-NOT_SAVED(PlantSim::FRoomGear, WorkedOut) // from the lamp and the gear that is running, which save themselves
-NOT_SAVED(PlantSim::FRoomPot, HandedOver)
-NOT_SAVED(PlantSim::FSurroundings, WorkedOut)
-NOT_SAVED(PlantSim::FSigns, WorkedOut)
+NOT_SAVED(PlantSim::FRoomGear, WorkedOut, LampWatts, bLampOn, GearWatts, CoolingWatts, Airflow, bDoorOpen) // from the lamp and the gear that is running, which save themselves
+NOT_SAVED(PlantSim::FRoomPot, HandedOver, Plant, Troubles, Strain, Light, Events, Appeared, Cured)
+NOT_SAVED(PlantSim::FSurroundings, WorkedOut, Condition, WaterUse)
+NOT_SAVED(PlantSim::FSigns, WorkedOut, Shape)
 
 // Crafting, gear and the stash
 NOT_SAVED(CraftSim::FStep, FromTables)
 NOT_SAVED(CraftSim::FRecipe, FromTables)
 NOT_SAVED(CraftSim::FRules, FromTables)
 NOT_SAVED(CraftSim::FLesson, FromTables)
-NOT_SAVED(CraftSim::FCrafter, "SkillSim::CrafterFor makes it from the player's saved skills before every craft")
-NOT_SAVED(CraftSim::FStepResult, HandedOver)
-NOT_SAVED(CraftSim::FCraftResult, HandedOver)
-NOT_SAVED(CraftSim::FCraftContext, HandedOver)
-NOT_SAVED(CraftSim::FReveal, WorkedOut)
-NOT_SAVED(CraftSim::FTrailEvent, HandedOver) // trim it leaves on the table is a thing in the room: whatever comes to hold that saves it
+NOT_SAVED(CraftSim::FCrafter, "SkillSim::CrafterFor makes it from the player's saved skills before every craft", SkillXp, Steadiness)
+NOT_SAVED(CraftSim::FStepResult, HandedOver, Value, Target, Miss, Score, bPerfect, bHazard)
+NOT_SAVED(CraftSim::FCraftResult, HandedOver, StepCount, Steps, ProcessScore, Finish, bHazard, bRuined, OutputAmount, ByproductAmount, WorkMinutes,
+	XpGained)
+NOT_SAVED(CraftSim::FCraftContext, HandedOver, bKnowsRecipe, bAtStation, bHasTool, InputsOnHand, OrderGrams)
+NOT_SAVED(CraftSim::FReveal, WorkedOut, bShowsEdges, bShowsPerfect)
+NOT_SAVED(CraftSim::FTrailEvent, HandedOver, Type, Amount, HeatEvent) // trim it leaves on the table is a thing in the room: whatever comes to hold that saves it
 NOT_SAVED(GearSim::FWear, FromTables)
 NOT_SAVED(StashSim::FRules, FromTables)
 NOT_SAVED(StashSim::FSpotRow, FromTables)
 NOT_SAVED(StashSim::FData, FromTables)
-NOT_SAVED(StashSim::FSpot, WorkedOut)
-NOT_SAVED(StashSim::FFound, HandedOver)
+NOT_SAVED(StashSim::FSpot, WorkedOut, SizeLiters, SmellReductionPercent, Concealment)
+NOT_SAVED(StashSim::FFound, HandedOver, bFound, Bags, ProductGrams, Cash)
 
 // Selling and money washing
 NOT_SAVED(EconomySim::FRules, FromTables)
@@ -218,31 +224,32 @@ NOT_SAVED(EconomySim::FSetup, FromTables)
 NOT_SAVED(EconomySim::FTrustEventRule, FromTables)
 NOT_SAVED(EconomySim::FTrustRules, FromTables)
 NOT_SAVED(EconomySim::FTrust, FromTables)
-NOT_SAVED(EconomySim::FEvent, HandedOver)
-NOT_SAVED(EconomySim::FCharm, WorkedOut)
+NOT_SAVED(EconomySim::FEvent, HandedOver, Type, Minute, OrderId, Customer, Package, Bill, Amount, Grams, VisitMinute, bFirstVisit, Line, BagLine,
+	MemoryLine, TrustEvent, TrustChange, Friend, bOnCredit, TrustLevel, MemoryDetail)
+NOT_SAVED(EconomySim::FCharm, WorkedOut, BetterPriceShare, ReferralBonus)
 NOT_SAVED(CashSim::FRules, FromTables)
 NOT_SAVED(CashSim::FData, FromTables)
 NOT_SAVED(LaunderingSim::FLaws, FromTables)
 NOT_SAVED(LaunderingSim::FRules, FromTables)
 NOT_SAVED(LaunderingSim::FFrontType, FromTables)
 NOT_SAVED(LaunderingSim::FSetup, FromTables)
-NOT_SAVED(LaunderingSim::FCashPurchase, HandedOver)
-NOT_SAVED(LaunderingSim::FCoverMeter, WorkedOut)
-NOT_SAVED(LaunderingSim::FFrontLimit, WorkedOut)
-NOT_SAVED(LaunderingSim::FEvent, HandedOver)
-NOT_SAVED(LaunderingSim::FSignal, HandedOver)
+NOT_SAVED(LaunderingSim::FCashPurchase, HandedOver, Amount, Seller, bSellerReports, bVisible)
+NOT_SAVED(LaunderingSim::FCoverMeter, WorkedOut, Explained, Visible, Gap, GapShare, Band)
+NOT_SAVED(LaunderingSim::FFrontLimit, WorkedOut, Capacity, SupplySupport, TrafficSupport, Believable, ReportedSoFar, Room)
+NOT_SAVED(LaunderingSim::FEvent, HandedOver, Type, Minute, Front, Amount)
+NOT_SAVED(LaunderingSim::FSignal, HandedOver, Signal, Minute, Size, AmountCents, Link, LinkId)
 
-// The hallway: everyone's day comes from the run's seed and the clock, so it plans the same way again
+// The hallway: everyone's day comes from the run's seed and the clock, and both are saved (sections 1 and 2), so it plans the same way again
 NOT_SAVED(HallwaySim::FPerson, FromTables)
 NOT_SAVED(HallwaySim::FRoutine, FromTables)
 NOT_SAVED(HallwaySim::FVisit, FromTables)
 NOT_SAVED(HallwaySim::FReaction, FromTables)
 NOT_SAVED(HallwaySim::FSetup, FromTables)
-NOT_SAVED(HallwaySim::FStay, WorkedOut)
-NOT_SAVED(HallwaySim::FPlannedVisit, WorkedOut)
-NOT_SAVED(HallwaySim::FCue, WorkedOut)
-NOT_SAVED(HallwaySim::FCaller, WorkedOut)
-NOT_SAVED(HallwaySim::FScene, HandedOver)
+NOT_SAVED(HallwaySim::FStay, WorkedOut, Routine, From, To)
+NOT_SAVED(HallwaySim::FPlannedVisit, WorkedOut, Visit, Minute)
+NOT_SAVED(HallwaySim::FCue, WorkedOut, Cue, Minute)
+NOT_SAVED(HallwaySim::FCaller, WorkedOut, Id, Person, VisitMinute, LeaveMinute)
+NOT_SAVED(HallwaySim::FScene, HandedOver, WaitedMinutes, Smell, NoiseDb, Others, bGrowInSight, bPolice, bKnock)
 
 // Heat and the case file
 NOT_SAVED(HeatSim::FEventRow, FromTables)
@@ -250,22 +257,26 @@ NOT_SAVED(HeatSim::FLevelRow, FromTables)
 NOT_SAVED(HeatSim::FRules, FromTables)
 NOT_SAVED(HeatSim::FResponseRules, FromTables)
 NOT_SAVED(HeatSim::FData, FromTables)
-NOT_SAVED(HeatSim::FHourConditions, HandedOver)
-NOT_SAVED(HeatSim::FHourReport, HandedOver)
-NOT_SAVED(HeatSim::FBreakdown, WorkedOut)
+NOT_SAVED(HeatSim::FHourConditions, HandedOver, SmellInHallway, LightLeak, NoiseDb, bFoilInWindow)
+NOT_SAVED(HeatSim::FHourReport, HandedOver, Heat, Level, PreviousLevel, bNewDay, Response, ResponseLevel, bInspectionNow)
+NOT_SAVED(HeatSim::FBreakdown, WorkedOut, Total, ByEvent, ByWitness)
 NOT_SAVED(CaseSim::FRules, FromTables)
 NOT_SAVED(CaseSim::FEvidenceRow, FromTables)
 NOT_SAVED(CaseSim::FFeedRow, FromTables)
 NOT_SAVED(CaseSim::FWarrantRow, FromTables)
 NOT_SAVED(CaseSim::FChargeRow, FromTables)
 NOT_SAVED(CaseSim::FData, FromTables)
-NOT_SAVED(CaseSim::FHourReport, HandedOver)
-NOT_SAVED(CaseSim::FSearch, HandedOver)
-NOT_SAVED(CaseSim::FSearchResult, HandedOver)
-NOT_SAVED(CaseSim::FFiledCharge, HandedOver)
-NOT_SAVED(CaseSim::FArrestReport, HandedOver) // booking and court are a later release: what they keep of it, they save
-NOT_SAVED(CaseSim::FDiscoveryLine, WorkedOut)
-NOT_SAVED(CaseSim::FBreakdown, WorkedOut)
+NOT_SAVED(CaseSim::FHourReport, HandedOver, Strength, Line, PreviousLine, State, bReview, bCaseOpened, bCaseWentCold, Confirmed, LabResults, Rulings,
+	RulingCount, bServeWarrant, ServeType, ServePlace, bWarrantExpired, Whisper, bWhisperTrue)
+NOT_SAVED(CaseSim::FSearch, HandedOver, Basis, Place, ProductGrams, CashCents, bGrowFound, bPackagingFound, bPhoneFound)
+NOT_SAVED(CaseSim::FSearchResult, HandedOver, SearchItem, Found, FoundCount, bUsedWarrant, bThrownOut, bEmpty, bCanArrest, Caught)
+NOT_SAVED(CaseSim::FFiledCharge, HandedOver, Charge, Severity, BailCents, Evidence, bAwaitingLab)
+NOT_SAVED(CaseSim::FArrestReport, HandedOver, CaseNumber, Minute, bHeld, Strength, Line, TrackStrength, Charges, ChargeCount, BailCents,
+	CashSeizedCents, AssetsMarkedCents, GramsSeized, GramsBought, TopKinds, TopCount, bByWarrant, Warrant, Challengeable, ChallengeableCount,
+	ItemsToCourt, FadedAway, PriorArrests, Caught) // booking and court are a later release: what they keep of it, they save
+NOT_SAVED(CaseSim::FDiscoveryLine, WorkedOut, Item, Kind, Source, From, FeedIndex, Day, Reports, StrengthNow, Grams, Cents, Basis, Custody, Excluded,
+	LedBy, Informant, bConfirmed, bAwaitingLab)
+NOT_SAVED(CaseSim::FBreakdown, WorkedOut, Total, ByKind, BySource, Sources, CorroborationTimes)
 
 // The crew
 NOT_SAVED(CrewSim::FRules, FromTables)
@@ -275,9 +286,9 @@ NOT_SAVED(CrewSim::FLoyaltyRow, FromTables)
 NOT_SAVED(CrewSim::FMistakeRow, FromTables)
 NOT_SAVED(CrewSim::FSkillCurve, FromTables)
 NOT_SAVED(CrewSim::FData, FromTables)
-NOT_SAVED(CrewSim::FEvent, HandedOver)
-NOT_SAVED(CrewSim::FCount, HandedOver)
-NOT_SAVED(CrewSim::FSignal, HandedOver)
+NOT_SAVED(CrewSim::FEvent, HandedOver, Type, Minute, Worker, Role, Post, Amount, Lost, Cents, Mistake, HeatEvent, HeatTimes, Reason, bEarly)
+NOT_SAVED(CrewSim::FCount, HandedOver, Result, Handled, Short, ShortPercent, NormalPercent)
+NOT_SAVED(CrewSim::FSignal, HandedOver, Signal, Minute, Size, Grams, Worker, Post, Met, bInside, bOnPayroll)
 
 // The road
 NOT_SAVED(RoadSim::FRules, FromTables)
@@ -286,13 +297,14 @@ NOT_SAVED(RoadSim::FReasonRow, FromTables)
 NOT_SAVED(RoadSim::FAnswerRow, FromTables)
 NOT_SAVED(RoadSim::FVehicleRow, FromTables)
 NOT_SAVED(RoadSim::FData, FromTables)
-NOT_SAVED(RoadSim::FEvent, HandedOver)
-NOT_SAVED(RoadSim::FHeld, WorkedOut) // the server counts it from the items, which their own containers save
-NOT_SAVED(RoadSim::FLoad, WorkedOut)
-NOT_SAVED(RoadSim::FSeen, HandedOver)
-NOT_SAVED(RoadSim::FStopEnd, HandedOver)
-NOT_SAVED(RoadSim::FRunEnd, HandedOver)
-NOT_SAVED(RoadSim::FStopCase, HandedOver)
+NOT_SAVED(RoadSim::FEvent, HandedOver, Type, Minute, Order, Customer, Vehicle, Reason)
+NOT_SAVED(RoadSim::FHeld, WorkedOut, Grams, ProofGrams, Cash, bTools) // the server counts it from the items, which their own containers save
+NOT_SAVED(RoadSim::FLoad, WorkedOut, At)
+NOT_SAVED(RoadSim::FSeen, HandedOver, Vehicle, bLightsOn, bPhoneInHand, bSpeeding, bCheckpoint, bSuspect, bCarKnown)
+NOT_SAVED(RoadSim::FStopEnd, HandedOver, bOver, Reason, OnTicket, Ticket, bWarning, Vehicle, bPlateRun, bPattedDown, Search, FoundIn, Grams, Cash,
+	bTools, bLosesCar, bPassed, bClears, Minutes)
+NOT_SAVED(RoadSim::FRunEnd, HandedOver, Result, Minutes, Handed, Late, Stops, bDrove, bClean)
+NOT_SAVED(RoadSim::FStopCase, HandedOver, bArrest, bThrownOut, Record)
 
 // Skills and getting caught
 NOT_SAVED(SkillSim::FContent, FromTables)
@@ -301,23 +313,57 @@ NOT_SAVED(SkillSim::FSource, FromTables)
 NOT_SAVED(SkillSim::FMilestone, FromTables)
 NOT_SAVED(SkillSim::FData, FromTables)
 NOT_SAVED(SkillSim::FCarryover, FromTables)
-NOT_SAVED(SkillSim::FPractice, HandedOver)
-NOT_SAVED(SkillSim::FProgress, WorkedOut)
-NOT_SAVED(SkillSim::FPerks, WorkedOut)
-NOT_SAVED(SkillSim::FLampSetup, HandedOver)
-NOT_SAVED(SkillSim::FOutlook, WorkedOut)
-NOT_SAVED(SkillSim::FHarvestGuess, WorkedOut)
+NOT_SAVED(SkillSim::FPractice, HandedOver, Skill, Xp, LevelBefore, LevelAfter)
+NOT_SAVED(SkillSim::FProgress, WorkedOut, Level, Into, Needs)
+NOT_SAVED(SkillSim::FPerks, WorkedOut, ThirstWarningHours, TroubleWarningHours, HarvestGuessError, BetterPriceShare, ReferralBonus)
+NOT_SAVED(SkillSim::FLampSetup, HandedOver, Lamp, HeightAboveSoilCm, bOn)
+NOT_SAVED(SkillSim::FOutlook, WorkedOut, HoursToThirst, HoursToBurn, HoursToRot)
+NOT_SAVED(SkillSim::FHarvestGuess, WorkedOut, bKnows, Grams)
 
 // The playtest log
-NOT_SAVED(SessionSim::FLine, "it is a line of the session log, which is a file of its own")
-NOT_SAVED(SessionSim::FLog, "it is the session log read back, which is a file of its own")
+NOT_SAVED(SessionSim::FLine, "it is a line of the session log, which is a file of its own", RealMs, GameMinute, Player, Kind, Details)
+NOT_SAVED(SessionSim::FLog, "it is the session log read back, which is a file of its own", Lines, LineNumbers, Problems, bCutOff, bReadable)
 
 // The save code
 NOT_SAVED(SaveSim::FEconomySave, SaveParts)
 NOT_SAVED(SaveSim::FRegularsSave, SaveParts) // CaptureRegulars fills it from FEconomy, which is on the saved list
 NOT_SAVED(SaveSim::FRegularSave, SaveParts)
 NOT_SAVED(SaveSim::FRoadNames, FromTables)
+NOT_SAVED(SaveSim::FFieldWriter, SaveParts)
+NOT_SAVED(SaveSim::FFieldReader, SaveParts)
+NOT_SAVED(SaveSim::IStorage, SaveParts)
+NOT_SAVED(SaveSim::FSaveStore, SaveParts)
 NOT_SAVED(SaveSim::FSectionId, SaveParts)
 NOT_SAVED(SaveSim::FSection, SaveParts)
 NOT_SAVED(SaveSim::FChange, SaveParts)
 NOT_SAVED(SaveSim::FLoadReport, SaveParts)
+
+// ---------------------------------------------------------------------------
+// Things that aren't a struct
+// ---------------------------------------------------------------------------
+
+NOT_SAVED_OTHER(PlantSim::TNumberColumn, "it says which column of a table goes into which number")
+NOT_SAVED_OTHER(FBytes, "it is the bytes of the save themselves")
+NOT_SAVED_OTHER(Counter, "it gives every open save a number of its own, so a second copy of the game is noticed")
+
+// ---------------------------------------------------------------------------
+// The parts in Unreal: what each component holds, apart from its settings in the editor
+// ---------------------------------------------------------------------------
+// Only Tools/check-saves.py reads these, since the tests are built without Unreal. A component
+// should keep what it remembers in one model from the lists above, and little else.
+
+UNREAL_SAVES(UPlantGrowthComponent, Model, bHasPlant, Lamp, LampHeightAboveSoilCm, bLampOn)
+UNREAL_FORGETS(UPlantGrowthComponent, "it comes from the data tables, or is worked out again from the model", Look, ModelStrain, ModelRules, bRowsLoaded)
+UNREAL_FORGETS(UPlantGrowthComponent, "it only matters while the game is open", bKeepSaveUntouched, TestClockTimer)
+
+UNREAL_SAVES(UProductBatchComponent, Model, ModelRulesRow, bHasBatch)
+UNREAL_FORGETS(UProductBatchComponent, "it comes from the data tables, or is worked out again from the model", View, ModelRules)
+UNREAL_FORGETS(UProductBatchComponent, "it only matters while the game is open", bKeepSaveUntouched, TestClockTimer)
+
+UNREAL_SAVES(UEconomyComponent, Model)
+UNREAL_FORGETS(UEconomyComponent, "it comes from the data tables, or is worked out again from the model", View, Setup, bRowsLoaded)
+UNREAL_FORGETS(UEconomyComponent, "it only matters while the game is open", bKeepSaveUntouched, TestClockTimer)
+
+UNREAL_FORGETS(USaveGameSubsystem, "it is the save itself while it is open", Storage, Store, LoadReport, OpenFolder, bLoadAttempted,
+	bReportedOpenedElsewhere, ActionDepth, PendingChanges)
+UNREAL_FORGETS(FSaveActionScope, "it lasts for one action", Save)

@@ -20,6 +20,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
+#include <functional>
 #include <limits>
 #include <map>
 #include <string>
@@ -662,6 +663,35 @@ namespace SimTest
 		return Out;
 	}
 
+	// Each piece of text in a section, with the section's bytes once that text's last letter has
+	// changed: what an old save looks like after the game has renamed that thing.
+	inline std::vector<std::pair<std::string, SaveSim::FBytes>> WithEachNameChanged(const SaveSim::FBytes& Payload)
+	{
+		std::vector<std::pair<std::string, SaveSim::FBytes>> Out;
+		const std::function<void(std::size_t, std::size_t)> Look = [&](std::size_t Begin, std::size_t End)
+		{
+			for (std::size_t At = Begin; At + 7 <= End;)
+			{
+				const auto Byte = [&Payload, At](std::size_t Index) { return static_cast<std::size_t>(Payload[At + Index]); };
+				const std::size_t Length = Byte(3) | (Byte(4) << 8) | (Byte(5) << 16) | (Byte(6) << 24);
+				const std::size_t Next = std::min(End, At + 7 + Length);
+				if (Payload[At + 2] == static_cast<std::uint8_t>(SaveSim::EFieldType::Object))
+				{
+					Look(At + 7, Next);
+				}
+				else if (Payload[At + 2] == static_cast<std::uint8_t>(SaveSim::EFieldType::String) && Next > At + 7)
+				{
+					const auto Begins = Payload.begin();
+					Out.emplace_back(std::string(Begins + static_cast<std::ptrdiff_t>(At + 7), Begins + static_cast<std::ptrdiff_t>(Next)), Payload);
+					Out.back().second[Next - 1] = '~';
+				}
+				At = Next;
+			}
+		};
+		Look(0, Payload.size());
+		return Out;
+	}
+
 	// Cuts a section short at every length and flips bytes in it Rounds times, and hands each
 	// to Try, which reads it and gives back what is wrong with what it read, or nothing.
 	// Returns the first thing found, or nothing.
@@ -719,9 +749,10 @@ namespace SimTest
 	};                                                                                           \
 	inline const SimTest::FListSavedStruct SIM_CONCAT(ListSaved_, __LINE__)(#Type);
 
-// A struct no save holds, and why that loses nothing: one of the reasons at the top of
-// SaveCoverageLists.h.
-#define NOT_SAVED(Type, Reason)                                                                  \
+// A struct no save holds, and why that loses nothing: one of the reasons in SaveCoverageLists.h,
+// or its own. Its values go after the reason, unless it is a table's row or a part of the save
+// code. Tools/check-saves.py compares them with the header, so a new one gets looked at.
+#define NOT_SAVED(Type, Reason, ...)                                                             \
 	template <>                                                                                  \
 	struct SimTest::TNotSavedStruct<Type>                                                        \
 	{                                                                                            \
@@ -733,3 +764,9 @@ namespace SimTest
 // One value of a saved struct that isn't saved, and why that loses nothing.
 #define LEFT_OUT(Type, Value, Reason)                                                            \
 	inline const SimTest::FListLeftOut SIM_CONCAT(ListLeftOut_, __LINE__)(#Type, #Value, Reason);
+
+// These three are only for Tools/check-saves.py. Something that isn't a struct (a template, a
+// named list, a static value), a component's values that are saved, and those that aren't.
+#define NOT_SAVED_OTHER(Name, Reason)
+#define UNREAL_SAVES(Class, ...)
+#define UNREAL_FORGETS(Class, Reason, ...)

@@ -33,7 +33,7 @@ To keep a copy of a run, or go back to one, follow [Backups and recovery](../../
 
 | Section | Number | Key | What | Written by |
 | --- | --- | --- | --- | --- |
-| Run info | 1 | none | The `DT_GameRules` row the run plays by, and the build that last saved | Save subsystem |
+| Run info | 1 | none | The `DT_GameRules` row the run plays by, the build that last saved, and the run's seed: the one number the hallway plans everybody's days from, so a reload keeps every plan. It is left out until something sets it | Save subsystem |
 | Clock | 2 | none | In-game minutes since the run began (see below) | The clock, build week 4 |
 | Plant | 10 | the pot's Save Id | The whole plant model, its strain and rules rows, and the lamp it was last told about. From the release where strains differ (demo version 2), also the plant's own genes: every gene, the luck of its seed, how tired a mother is, and the pollen it caught; and from version 4 what is wrong with it, by `DT_GrowProblems` row name, the soil's pH and the leaf spray still on it | `UPlantGrowthComponent` |
 | Batch | 11 | the tray's Save Id | The harvested buds, drying or curing, and their rules row | `UProductBatchComponent` |
@@ -87,7 +87,7 @@ Ask Claude, for example: *"save the phone's texts."* The steps it follows:
 1. Pick the section number from the table above (or the next free one, and add it to the table).
 2. In `SaveSections.h` and `.cpp` (or files of its own for a big system, like `GearSaveSections.h`), add a struct for what is saved, a version constant, a write function and a read function, with one field number per value. New sections use `Private/Saving/FieldList.h`: one list of fields per struct, which both writes it and reads and checks it, so the two can't disagree. `BankSaveSections.cpp` is a good one to copy. Every number is checked to make sense (no "not a number" values, no positions outside an array, nothing so big that the next hour or sale overflows it), and a section without the values every save has is refused, so bytes that belong to something else never load as a fresh start.
 3. Add the version to `CurrentVersionOf` so a newer save is refused.
-4. List the system's structs in `Tests/SaveCoverageLists.h`, and add an example of it to `Tests/SaveSamples.h` and `Tests/SaveCoverageTests.cpp`. From then on the test changes every single value and checks that it comes back.
+4. List the system's structs in `Tests/SaveCoverageLists.h`, and add an example of it to `Tests/SaveSamples.h` and `Tests/SaveExamples.h`. From then on the tests change every single value and check that it comes back. Then run `SAVE_RANGES=add bash Tools/test-sim.sh` once, which works out the lowest and highest each new number may be and adds them to `Tests/Fixtures/SaveRanges.txt`. Read the new lines: is that really the most it can be?
 5. Add a test that plays the system twice, once with the game closed and opened again all along, and checks that both end the same (`DiffersAfterReloads` in `Tests/SaveCoverage.h`; `Tests/CrewSaveTests.cpp` shows how). Then add the section to the [save stress test](../../Tools/stress-saves/README.md) and run it, so damaged copies of it are tried too.
 6. In the Unreal component, write the section whenever the state changes and read it in `BeginPlay`, like the pot does.
 
@@ -95,10 +95,13 @@ A new value in a section version one already writes is left out for as long as i
 
 ## Nothing may be missing from the save
 
-Two checks make sure a new system can't be built and its saving forgotten:
+Three checks make sure a new system can't be built and its saving forgotten:
 
-- **`Tools/check-saves.py`** (part of `Tools/check-repo.sh`, so it runs on every push) reads the simulation's code and finds every group of values in it. Each has to be on one of two lists in `Tests/SaveCoverageLists.h`: *saved*, with every value it holds, or *not saved*, with the reason that loses nothing (it comes from the tables, or it is worked out again, or it is handed over at once). A new one on neither list stops the check, and the message says what to do.
+- **`Tools/check-saves.py`** (part of `Tools/check-repo.sh`, so it runs on every push) reads the simulation's code and finds every group of values in it. Each has to be on one of two lists in `Tests/SaveCoverageLists.h`: *saved*, with every value it holds, or *not saved*, with the reason that loses nothing (it comes from the tables, or it is worked out again, or it is handed over at once). A new one on neither list stops the check, and so does a new value in one that isn't saved, since that may be the first thing in it worth remembering. The message says what to do. What the Unreal components hold is listed there too, at the end: the values they put in the save, and the ones they can forget.
 - **The save coverage test** (`Tests/SaveCoverageTests.cpp`) takes an example of everything on the saved list, changes one value at a time, saves, loads, and checks that the change is still there. A value the save forgets is named in the message.
+- **The save ranges test** (`Tests/SaveRangesTests.cpp`) saves every number at the lowest and the highest it may be, from the list in `Tests/Fixtures/SaveRanges.txt`, and checks that it comes back exactly. So a jar with more cash than a small number type can hold is found, and so is a load that refuses a loyal worker. A range on the list may grow and never shrink, because somebody's save may be at the end of it. The same test then renames everything in the save that has a name, one at a time, and checks that the rest still loads.
+
+What they can't see: a value kept in a Blueprint, and whether a component really calls the save when it changes. The tests in [Test it in the editor](#test-it-in-the-editor) are for those.
 
 If something really shouldn't be saved, say why with `LEFT_OUT` in the lists. There is one today: a growing plant's strain numbers, which come from `DT_PlantStrains` when the game loads.
 

@@ -3,19 +3,26 @@
 
 Everything the simulation remembers is in structs, in the plugin's headers. Each struct has to be on one of the two
 lists in Plugins/FeloniousSim/Tests/SaveCoverageLists.h: saved, with every value it holds, or not saved, with the reason
-that loses nothing. This reads the headers and fails when:
-  - a struct is on neither list, so nobody has thought about whether it should be saved;
-  - a list names a struct that is gone, or names it twice;
-  - a saved struct's values aren't listed as the header declares them;
+that loses nothing. This reads the code and fails when:
+  - a struct or class is on neither list, so nobody has thought about whether it should be saved;
+  - a list names one that is gone, or names it twice;
+  - a struct's values aren't listed as the header declares them. That goes for one that isn't saved too, unless it comes
+    from the tables or belongs to the save code: a value added to something that used to be handed over and forgotten
+    may be the first thing it remembers;
+  - something could be remembered outside a struct: in a static or global value, a template, or a plain list with a name
+    of its own;
+  - a part in Unreal (a component) holds a value that is neither saved nor has a reason not to be;
   - a kind of section has no version check, or no row in the table in Plugins/FeloniousSim/Saving.md.
 
 The other half is a test (Tests/SaveCoverageTests.cpp): it changes every listed value and checks that it comes back from
 the save. Together they mean a new system can't be built and its saving left for later without anyone noticing.
 
+What this can't see: anything kept in a Blueprint, and whether a component really calls the save.
+
 Usage: python3 Tools/check-saves.py
 
-Tools/check-repo.sh runs it, so GitHub does on every push. Its tests are in Tools/tests/. Headers that need Unreal are
-left out: what those hold is in the plain structs. Only the Python standard library is used.
+Tools/check-repo.sh runs it, so GitHub does on every push. Its tests are in Tools/tests/. Only the Python standard
+library is used.
 """
 
 import re
@@ -24,31 +31,139 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PLUGIN = "Plugins/FeloniousSim"
-HEADERS = f"{PLUGIN}/Source/FeloniousSim/Public"
+CODE = f"{PLUGIN}/Source/FeloniousSim"
+HEADERS = f"{CODE}/Public"
 LISTS = f"{PLUGIN}/Tests/SaveCoverageLists.h"
 SECTION_NUMBERS = f"{HEADERS}/Saving/SaveSections.h"
 SECTION_CODE = f"{PLUGIN}/Source/FeloniousSim/Private/Saving/SaveSections.cpp"
 SECTION_TABLE = f"{PLUGIN}/Saving.md"
 
 NEEDS_UNREAL = re.compile(r'#include\s+"(CoreMinimal\.h|[\w/]*\.generated\.h|Engine/|Components/|Subsystems/)')
-COMMENT_OR_TEXT = re.compile(r'//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\\n])*"', re.S)
-OPENING = re.compile(r"\b(?P<kind>namespace|struct)\s+(?P<name>\w+(?:::\w+)*)\s*(?:final\s*)?(?::(?!:)[^{};]*)?$")
-SAVED = re.compile(r"^SAVE_FIELDS\(\s*([\w:]+)\s*,([^)]*)\)", re.M)
-NOT_SAVED = re.compile(r"^NOT_SAVED\(\s*([\w:]+)\s*,", re.M)
+COMMENT_OR_TEXT = re.compile(r'//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])\'', re.S)
+PREPROCESSOR = re.compile(r"^[ \t]*#(?:[^\n]*\\\n)*[^\n]*", re.M)
+TYPE = re.compile(r"\b(?P<kind>struct|class|union|enum)\b(?:\s+(?:class|struct)\b)?\s*(?P<name>\w+(?:::\w+)*)?\s*(?:final\s*)?(?::(?!:)[^=()]*)?$")
+NAMESPACE = re.compile(r"\bnamespace\b\s*(?P<name>\w+(?:::\w+)*)?\s*$")
+NO_VALUE = re.compile(r"(using|friend|template|typedef|static_assert|return|namespace|goto|break|continue|delete|throw)\b")
+PLAIN_LIST = re.compile(r"^using\s+(\w+)\s*=\s*std::(?:vector|map|set|multimap|multiset|unordered_\w+|array|deque|list|optional|pair|tuple|variant|string)\b(.*)$", re.S)
+NAMES = r"((?:\s*,\s*\w+)*)\s*\)"
+REASON = r'(\w+|"[^"\n]*")'
+SAVED = re.compile(r"^SAVE_FIELDS\(\s*([\w:]+)" + NAMES, re.M)
+NOT_SAVED = re.compile(r"^NOT_SAVED\(\s*([\w:]+)\s*,\s*" + REASON + NAMES, re.M)
+NOT_SAVED_OTHER = re.compile(r"^NOT_SAVED_OTHER\(\s*([\w:]+)\s*,", re.M)
+UNREAL_SAVES = re.compile(r"^UNREAL_SAVES\(\s*(\w+)" + NAMES, re.M)
+UNREAL_FORGETS = re.compile(r"^UNREAL_FORGETS\(\s*(\w+)\s*,\s*" + REASON + NAMES, re.M)
+MAY_GROW = {"FromTables", "SaveParts"}  # reasons that hold whatever values such a struct gets
 SECTION = re.compile(r"\bconstexpr\s+std::uint16_t\s+(\w+)\s*=\s*(\d+)\s*;")
 
 
 def without_comments(code):
     """The code with comments and quoted text taken out, so a brace or a semicolon in them can't confuse anything."""
-    return COMMENT_OR_TEXT.sub(lambda match: '""' if match[0][0] == '"' else " ", code)
+    return COMMENT_OR_TEXT.sub(lambda match: '""' if match[0][0] == '"' else "0" if match[0][0] == "'" else " ", code)
+
+
+def without_calls(code, name, keep=lambda inside: ""):
+    """The code without every `name(...)`, whatever is in its brackets. keep(inside) says what to leave in its place."""
+    out, at = "", 0
+    for match in re.finditer(rf"\b(?:{name})\s*\(", code):
+        if match.start() < at:
+            continue
+        end, depth = match.end(), 1
+        while end < len(code) and depth:
+            depth += (code[end] == "(") - (code[end] == ")")
+            end += 1
+        out += code[at:match.start()] + keep(code[match.end():end - 1])
+        at = end
+    return out + code[at:]
+
+
+def plain(code):
+    """The code with everything taken out that says nothing about what is remembered."""
+    code = PREPROCESSOR.sub("", without_comments(code))
+    code = re.sub(r"\[\[[^\]]*\]\]", " ", without_calls(code, "alignas"))
+    code = without_calls(code, "decltype", lambda inside: "auto")
+    code = without_calls(code, "UPROPERTY", lambda inside: "SETTING " if re.search(r"\bEdit\w+|\bBlueprintAssignable\b", inside) else "")
+    code = without_calls(code, "GENERATED_\\w*BODY|UFUNCTION|UCLASS|USTRUCT|UENUM")
+    return re.sub(r"\b[A-Z][A-Z0-9_]*_API\b", " ", code)
+
+
+def without_brackets(text, opens, closes):
+    """The text without what is in one kind of bracket, such as `std::map<int, float> A` without `<int, float>`."""
+    out, depth = "", 0
+    for at, letter in enumerate(text):
+        if letter == opens and (depth or opens != "<" or re.search(r"\w\s*$", text[:at])):
+            depth += 1
+        elif letter == closes and depth:
+            depth -= 1
+        elif not depth:
+            out += letter
+    return out if depth == 0 else text
+
+
+def is_function(text):
+    """True for a function, a macro or a test such as if (...): anything with round brackets before its =, if it has one."""
+    text = re.sub(r"\boperator\s*(?:\(\s*\)|[^\s\w(]+)", "operator", text)
+    text = without_brackets(without_brackets(text, "<", ">"), "[", "]")
+    return "(" in text.partition("=")[0] and not re.search(r"\(\s*[*&]\s*\w+\s*\)\s*\(", text)
+
+
+class Statement:
+    """One statement: its text, with {} for each block in it, and what was in each block, with the text before it."""
+
+    def __init__(self):
+        self.text = ""
+        self.blocks = []
+
+
+def statements(code):
+    """The statements of a piece of code that has been through plain()."""
+    found, stack = [], []
+    into, now = found, Statement()
+    round_brackets = 0
+    at = 0
+    while at < len(code):
+        letter = code[at]
+        at += 1
+        round_brackets = max(0, round_brackets + (letter == "(") - (letter == ")"))
+        if round_brackets and letter in "{};":
+            continue  # a value handed to a function, or for (;;)
+        if letter == "{":
+            inside = []
+            now.blocks.append((now.text, inside))
+            stack.append((into, now))
+            into, now = inside, Statement()
+        elif letter == "}":
+            if not stack:
+                break  # not C++ this can read
+            if now.text.strip() or now.blocks:
+                into.append(now)
+            into, now = stack.pop()
+            before = now.text.strip()
+            now.text += "{}"
+            following = code[at:].lstrip()[:1]
+            ends = NAMESPACE.search(before) or before in ("", "else", "do", "try") or before.endswith(":") or before.startswith("extern")
+            if ends or (is_function(before) and not TYPE.search(before) and following not in (",", "{", ";")):
+                into.append(now)
+                now = Statement()
+        elif letter == ";":
+            if now.text.strip() or now.blocks:
+                into.append(now)
+            now = Statement()
+        else:
+            now.text += letter
+    return found
 
 
 def names_in(declaration):
     """The names a line such as `float Added[EventCount] = {}, Total` declares. Nothing for a function or a type."""
-    declaration = declaration.strip()
-    if not declaration or re.match(r"(using|static|friend|template|struct|enum|class|union|typedef|static_assert)\b", declaration):
+    declaration = re.sub(r"^\s*(?:(?:public|private|protected)\s*:\s*)+", "", declaration).strip()
+    if not declaration or NO_VALUE.match(declaration) or re.search(r"\boperator\b", declaration):
         return []
-    if re.search(r"\boperator\b", declaration):  # a comparison, whose own = isn't a value's
+    if re.fullmatch(r"(struct|class|union|enum(\s+class)?)\s+\w+(\s*:\s*[\w:]+)?", declaration):  # only announced here
+        return []
+    pointer = re.search(r"\(\s*[*&]\s*(\w+)\s*\)\s*\(", declaration.partition("=")[0])
+    if pointer:
+        return [pointer[1]]
+    if is_function(declaration):
         return []
     parts, depth = [""], 0
     for letter in declaration:
@@ -59,65 +174,146 @@ def names_in(declaration):
             parts[-1] += letter
     names = []
     for part in parts:
-        part = part.partition("=")[0].partition("{")[0]
-        if "(" in part:
-            return []
-        name = re.search(r"(\w+)\s*(?:\[[^\]]*\]\s*)*$", part)
-        if name:
+        part = without_brackets(part.partition("=")[0].partition("{")[0], "[", "]")
+        name = re.search(r"(\w+)\s*(?::\s*\w+\s*)?$", part)
+        if name and (part is not parts[0] or re.search(r"[\w>*&]\s*[\s>*&]\w+\s*(?::\s*\w+\s*)?$", part) or names):
             names.append(name[1])
     return names
 
 
+def type_in(statement):
+    """The struct, class, union or enum a statement describes: (kind, name, its statements, the text after it), or None."""
+    if len(statement.blocks) == 0:
+        return None
+    before, inside = statement.blocks[0]
+    opening = TYPE.search(before)
+    if not opening or is_function(before[:opening.start()]):
+        return None
+    return opening["kind"], opening["name"], inside, statement.text[len(before) + 2:]
+
+
+def values_of(inside):
+    """The names of the values a struct holds, in order, from the statements between its braces."""
+    values = []
+    for statement in inside:
+        described = type_in(statement)
+        if described:
+            kind, name, deeper, after = described
+            if after.strip():
+                values += names_in("auto " + after)
+            elif kind in ("struct", "union") and not name:
+                values += values_of(deeper)  # its values belong to the one around it
+        elif not re.search(r"\b(static|SETTING)\b", statement.text):
+            values += names_in(statement.text)
+    return values
+
+
+def walk(code):
+    """Every statement outside functions, with the names of the namespaces and structs around it and whether one of those
+    is a class: (statement, "BrickSim::Deep", False)."""
+    def each(inside, around, in_class):
+        for statement in inside:
+            yield statement, around, in_class
+            if not statement.blocks:
+                continue
+            before, deeper = statement.blocks[0]
+            space = NAMESPACE.search(before)
+            described = type_in(statement)
+            name = space["name"] if space else described[1] if described and described[0] != "enum" else None
+            if space or before.strip().startswith("extern") or name:
+                template = bool(re.search(r"\btemplate\b", before))
+                yield from each(deeper, "::".join(filter(None, (around, name))), in_class or template or bool(described and described[0] == "class"))
+    yield from each(statements(plain(code)), "", False)
+
+
 def structs_in(code):
-    """Every struct in a header, in full, with the values it holds in order: {"GearSim::FGear": ["Condition", ...]}."""
-    code = without_comments(code)
+    """Every struct and class in a header, in full, with the values it holds in order: {"GearSim::FGear": ["Condition", ...]}.
+    What a class or a template has inside is its own business."""
     found = {}
-    stack = []  # what each open brace belongs to: a name for a namespace or a struct, None for anything else
-    statement = ""
-    held = []  # the statement each open brace interrupted
-    for letter in code:
-        if letter == "{":
-            opening = None if re.search(r"\btemplate\s*<[^;{}]*$", statement) else OPENING.search(statement)
-            stack.append((opening["kind"], opening["name"]) if opening else None)
-            held.append(statement)
-            if opening and opening["kind"] == "struct" and None not in stack:  # one inside a class is that class's own business
-                found["::".join(entry[1] for entry in stack if entry)] = []
-            statement = ""
-        elif letter == "}":
-            if not stack:
-                break  # not C++ this can read
-            closed = stack.pop()
-            before = held.pop()
-            if closed:
-                statement = "struct" if closed[0] == "struct" else ""
-            elif "(" in before.partition("=")[0] or re.search(r"\boperator\b", before):
-                statement = ""  # the end of a function
-            else:
-                statement = before + "{}"
-        elif letter == ";":
-            if stack and stack[-1] and stack[-1][0] == "struct" and None not in stack:
-                found["::".join(entry[1] for entry in stack)] += names_in(statement)
-            statement = ""
-        else:
-            statement += letter
+    for statement, around, in_class in walk(code):
+        described = type_in(statement)
+        if not described or in_class or described[0] == "enum" or re.search(r"\btemplate\b", statement.blocks[0][0]):
+            continue
+        kind, name, inside, after = described
+        if not name and re.match(r"\s*typedef\b", statement.text):
+            name = after.strip()
+        if name:
+            found["::".join(filter(None, (around, name)))] = values_of(inside)
     return found
 
 
-def structs_of_the_simulation():
+def templates_in(code):
+    return ["::".join(filter(None, (around, type_in(statement)[1]))) for statement, around, in_class in walk(code)
+            if not in_class and type_in(statement) and re.search(r"\btemplate\b", statement.blocks[0][0])
+            and values_of(type_in(statement)[2])]
+
+
+def plain_lists_in(code, structs):
+    """Names given to a list of plain numbers or text, which could hold a system's memory without any struct."""
+    known = {name.rpartition("::")[2] for name in structs}
+    found = []
+    for statement, _, in_class in walk(code):
+        match = PLAIN_LIST.match(statement.text.strip())
+        if match and not in_class and not known & set(re.findall(r"\w+", match[2])):
+            found.append(match[1])
+    return found
+
+
+def loose_values_in(code):
+    """Values that belong to no struct and outlive the function they are in: static ones and global ones."""
+    found = []
+
+    def look(inside, outside_everything):
+        for statement in inside:
+            text = re.sub(r"^\s*(?:(?:public|private|protected)\s*:\s*)+", "", statement.text).strip()
+            before = statement.blocks[0][0] if statement.blocks else ""
+            space = bool(statement.blocks) and bool(NAMESPACE.search(before) or re.match(r'extern\s*""\s*$', before.strip()))
+            described = type_in(statement)
+            if not space and not re.search(r"\bconst(expr|init)?\b", text):
+                stays = re.match(r"(?:inline\s+)?(?:static|thread_local)\b", text)
+                if described:
+                    if described[3].strip() and (outside_everything or stays) and not text.startswith("typedef"):
+                        found.extend(names_in("auto " + described[3]))
+                elif outside_everything or stays:
+                    found.extend(names_in(text))
+            for _, deeper in statement.blocks:
+                look(deeper, outside_everything and space)
+    look(statements(plain(code)), True)
+    return found
+
+
+def unreal_classes_in(code):
+    """What each class in a header for Unreal holds, without the settings made in the editor."""
+    return {described[1]: values_of(described[2]) for statement, _, in_class in walk(code)
+            for described in [type_in(statement)] if described and described[0] == "class" and not in_class}
+
+
+def the_code():
+    """Every source file of the plugin: (its path inside Source/FeloniousSim, its text)."""
+    for path in sorted((ROOT / CODE).rglob("*")):
+        if path.suffix in (".h", ".cpp"):
+            yield path.relative_to(ROOT / CODE).as_posix(), path.read_text(encoding="utf-8")
+
+
+def structs_of_the_simulation(files):
     """Every struct in the plugin's plain C++ headers: {"GearSim::FGear": ("Gear/GearModel.h", ["Condition", ...])}."""
     found = {}
-    for path in sorted((ROOT / HEADERS).rglob("*.h")):
-        code = path.read_text(encoding="utf-8")
-        if not NEEDS_UNREAL.search(code):
+    for path, code in files:
+        if path.startswith("Public/") and not NEEDS_UNREAL.search(code):
             for name, values in structs_in(code).items():
-                found[name] = (path.relative_to(ROOT / HEADERS).as_posix(), values)
+                found[name] = (path.removeprefix("Public/"), values)
     return found
+
+
+def names(text):
+    return re.findall(r"\w+", text)
 
 
 def problems_with_the_lists(structs, lists):
     problems = []
-    saved = [(name, [value.strip() for value in values.split(",")]) for name, values in SAVED.findall(lists)]
-    listed = [name for name, _ in saved] + NOT_SAVED.findall(lists)
+    saved = [(name, names(values)) for name, values in SAVED.findall(lists)]
+    not_saved = [(name, reason, names(values)) for name, reason, values in NOT_SAVED.findall(lists)]
+    listed = [name for name, _ in saved] + [name for name, _, _ in not_saved]
     for name, (header, _) in structs.items():
         if name not in listed:
             problems.append(f"{name} in {header} is on neither list in {LISTS}. If it remembers something the player would "
@@ -128,10 +324,55 @@ def problems_with_the_lists(structs, lists):
             problems.append(f"{LISTS} names {name}, and no header has a struct with that name. Take the line out.")
         elif listed.count(name) > 1:
             problems.append(f"{LISTS} has {name} more than once. It is either saved or not.")
-    for name, values in saved:
+    for name, reason, values in not_saved:
+        if name in structs and reason not in MAY_GROW and not values and structs[name][1]:
+            problems.append(f"{LISTS} doesn't name the values of {name}, which isn't saved. Put them after the reason, so a new "
+                            f"one gets looked at: {', '.join(structs[name][1])}.")
+    for name, values in saved + [(name, values) for name, _, values in not_saved if values]:
         if name in structs and values != structs[name][1]:
             problems.append(f"{LISTS} lists {name}'s values as {', '.join(values)}, but {structs[name][0]} declares "
-                            f"{', '.join(structs[name][1])}. They have to be the same, in the same order.")
+                            f"{', '.join(structs[name][1])}. They have to be the same, in the same order. If one is new, "
+                            "think first: does it remember something?")
+    return problems
+
+
+def problems_outside_structs(files, structs, lists):
+    problems = []
+    allowed = set(NOT_SAVED_OTHER.findall(lists))
+    seen = set()
+    for path, code in files:
+        found = []
+        if path.startswith("Public/") and not NEEDS_UNREAL.search(code):
+            found += [(name, "is a template, which can't be on the lists") for name in templates_in(code)]
+            found += [(name, "is a plain list with a name of its own, which isn't a struct") for name in plain_lists_in(code, structs)]
+        found += [(name, "is a static or global value, which no save can hold") for name in loose_values_in(code)]
+        for name, what in found:
+            seen.add(name)
+            if name not in allowed:
+                problems.append(f"{name} in {path} {what}. If it remembers something, keep that in a struct instead. If not, add "
+                                f"NOT_SAVED_OTHER({name}, \"the reason\") to {LISTS}.")
+    return problems + [f"{LISTS} names {name} with NOT_SAVED_OTHER, and it is gone. Take the line out." for name in sorted(allowed - seen)]
+
+
+def problems_with_unreal(classes, lists):
+    problems = []
+    listed = {}
+    for name, values in UNREAL_SAVES.findall(lists) + [(name, values) for name, _, values in UNREAL_FORGETS.findall(lists)]:
+        listed.setdefault(name, []).extend(names(values))
+    for name, values in classes.items():
+        for value in values:
+            if value not in listed.get(name, []):
+                problems.append(f"{name} holds {value}, and {LISTS} doesn't say whether it is saved. Add it to UNREAL_SAVES if the "
+                                "component puts it in the save, or to UNREAL_FORGETS with the reason that loses nothing.")
+    for name, values in listed.items():
+        if name not in classes:
+            problems.append(f"{LISTS} names {name}, and no header for Unreal has a class with that name. Take the line out.")
+            continue
+        for value in dict.fromkeys(values):
+            if value not in classes[name]:
+                problems.append(f"{LISTS} names {name}'s {value}, and it holds no such value. Take it out.")
+            elif values.count(value) > 1:
+                problems.append(f"{LISTS} names {name}'s {value} more than once. It is either saved or not.")
     return problems
 
 
@@ -157,15 +398,23 @@ def problems_with_the_sections(numbers, code, table):
 
 def main():
     read = lambda path: (ROOT / path).read_text(encoding="utf-8")
-    structs = structs_of_the_simulation()
-    problems = problems_with_the_lists(structs, read(LISTS))
+    files = list(the_code())
+    lists = read(LISTS)
+    structs = structs_of_the_simulation(files)
+    classes = {}
+    for path, code in files:
+        if path.startswith("Public/") and NEEDS_UNREAL.search(code):
+            classes.update(unreal_classes_in(code))
+    problems = problems_with_the_lists(structs, lists)
+    problems += problems_outside_structs(files, structs, lists)
+    problems += problems_with_unreal(classes, lists)
     problems += problems_with_the_sections(read(SECTION_NUMBERS), read(SECTION_CODE), read(SECTION_TABLE))
     if problems:
         print("The save could forget something:")
         for problem in problems:
             print(f"  ✗ {problem}")
         return 1
-    print(f"The save: {len(structs)} structs in the simulation, each one saved or with a reason not to be.")
+    print(f"The save: {len(structs)} structs in the simulation and {len(classes)} parts in Unreal, everything in them saved or with a reason not to be.")
     return 0
 
 

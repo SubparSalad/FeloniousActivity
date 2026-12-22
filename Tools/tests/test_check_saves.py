@@ -22,12 +22,6 @@ namespace BrickSim
 	enum class EStep : std::uint8_t { None, Count };
 	inline constexpr const char* StepNames[1] = { "None; {struct FText" };
 
-	template <typename T>
-	struct TColumn
-	{
-		T Value;
-	};
-
 	struct FBrick; // only announced here
 
 	// One brick.
@@ -54,6 +48,14 @@ namespace BrickSim
 	class FCounter
 	{
 		struct FPrivate { int Hidden = 0; };
+		int Count = 0;
+	};
+	enum class ESide : int { Left, Right };
+
+	template <typename T>
+	struct TColumn
+	{
+		T Value;
 	};
 
 	inline int Sum(const FPile& Pile) { int Total = 0; for (const FBrick& Brick : Pile.Bricks) { Total += 1; } return Total; }
@@ -65,6 +67,7 @@ SAVE_FIELDS(BrickSim::FBrick, Cash, Finish, Weight,
 	Steps, Labels, Stamp)
 SAVE_FIELDS(BrickSim::FPile, Bricks)
 NOT_SAVED(BrickSim::Deep::FInner, FromTables) // a table row
+NOT_SAVED(BrickSim::FCounter, "it counts, for the log (never for the game)", Count)
 '''
 NUMBERS = '''
 namespace Section
@@ -84,11 +87,13 @@ def structs(header=HEADER):
 
 class TheRealGame(unittest.TestCase):
     def test_forgets_nothing(self):
-        found = check_saves.structs_of_the_simulation()
+        files = list(check_saves.the_code())
+        found = check_saves.structs_of_the_simulation(files)
         self.assertGreater(len(found), 150)
         self.assertIn("Condition", found["GearSim::FGear"][1])
         lists = (check_saves.ROOT / check_saves.LISTS).read_text(encoding="utf-8")
         self.assertEqual(check_saves.problems_with_the_lists(found, lists), [])
+        self.assertEqual(check_saves.problems_outside_structs(files, found, lists), [])
 
 
 class ReadingAHeader(unittest.TestCase):
@@ -96,8 +101,25 @@ class ReadingAHeader(unittest.TestCase):
         self.assertEqual(check_saves.structs_in(HEADER), {
             "BrickSim::FBrick": ["Cash", "Finish", "Weight", "Steps", "Labels", "Stamp"],
             "BrickSim::FPile": ["Bricks"],
+            "BrickSim::FCounter": ["Count"],
             "BrickSim::Deep::FInner": ["Number"],
         })
+
+    def test_finds_a_struct_however_it_is_written(self):
+        for start in ("struct FELONIOUSSIM_API FOdd", "struct [[nodiscard]] FOdd", "struct alignas(8) FOdd", "struct FOdd final",
+                      "struct FOdd final : public FBase, IThing", "class FOdd", "class FELONIOUSSIM_API FOdd : FBase"):
+            found = check_saves.structs_in("namespace Odd {\n#define SOMETHING 1\n" + start + "\n{\n\tint Kept = 0;\n};\n}")
+            self.assertEqual(list(found), ["Odd::FOdd"], start)
+        self.assertEqual(check_saves.structs_in("typedef struct { int Kept; } FOdd;"), {"FOdd": ["Kept"]})
+        self.assertEqual(check_saves.structs_in("typedef struct FTag { int Kept; } FOdd;"), {"FTag": ["Kept"]})
+
+    def test_finds_a_value_however_it_is_written(self):
+        for value in ("std::function<int(int, float)> Kept;", "alignas(8) int Kept = 3;", "decltype(Sum(1)) Kept{};", "int Kept : 3 = 0;",
+                      "std::map<int, std::pair<int, int>> Kept = { { 1, { 2, 3 } } };", "[[maybe_unused]] int Kept;", "mutable int Kept[Most(3)] = {};",
+                      "union { int Kept; };", "struct { int Kept = 0; };", "struct { int Low; } Kept;", "enum class EMood { Good, Bad } Kept = EMood::Good;",
+                      "struct FPart { int Low; } Kept;", "int (*Kept)(int) = nullptr;", "const FBrick* Kept = nullptr;", "int Kept = Sum(1) + 2;"):
+            found = check_saves.structs_in("struct FOdd\n{\n\t" + value + "\n\tvoid Do(int A = Sum(3)) const { int Local = 0; }\n\tint Last = 0;\n};")
+            self.assertEqual(found["FOdd"], ["Kept", "Last"], value)
 
 
 class TheLists(unittest.TestCase):
@@ -117,8 +139,16 @@ class TheLists(unittest.TestCase):
         self.assertEqual(len(problems), 1)
         self.assertIn("names BrickSim::FGone, and no header has", problems[0])
 
+    def test_a_value_of_a_struct_that_is_handed_over_is_looked_at_too(self):
+        header = HEADER + "namespace BrickSim { struct FCount { int Loose = 0; float Seconds = 0.f; }; }"
+        start = LISTS + "NOT_SAVED(BrickSim::FCount, HandedOver"
+        self.assertEqual(self.problems(start + ", Loose, Seconds)\n", header), [])
+        self.assertIn("doesn't name the values of BrickSim::FCount", self.problems(start + ")\n", header)[0])
+        self.assertIn("declares Loose, Seconds", self.problems(start + ", Loose)\n", header)[0])
+        self.assertIn("doesn't name the values", self.problems(LISTS + 'NOT_SAVED(BrickSim::FCount, "it (really) goes, at once")\n', header)[0])
+
     def test_a_struct_on_both_is_named(self):
-        problems = self.problems(LISTS + "NOT_SAVED(BrickSim::FPile, HandedOver)\n")
+        problems = self.problems(LISTS + "NOT_SAVED(BrickSim::FPile, FromTables)\n")
         self.assertEqual(len(problems), 1)
         self.assertIn("has BrickSim::FPile more than once", problems[0])
 
@@ -129,6 +159,89 @@ class TheLists(unittest.TestCase):
         swapped = self.problems(LISTS.replace("Cash, Finish", "Finish, Cash"))
         self.assertEqual(len(swapped), 1)
         self.assertIn("in the same order", swapped[0])
+
+
+class ValuesOutsideStructs(unittest.TestCase):
+    def loose(self, code):
+        return check_saves.loose_values_in(code)
+
+    def test_a_value_that_outlives_its_function_or_belongs_to_nobody_is_found(self):
+        for code in ("namespace A { int Kept = 0; }", "namespace { std::vector<int> Kept; }", "namespace A { inline std::int64_t Kept{ 3 }; }",
+                     "static float Kept;", "int Sum() { static int Kept = 0; return ++Kept; }", "thread_local int Kept = 0;",
+                     "struct FA { static int Kept; };", "struct FA { inline static int Kept = 0; };", "extern int Kept;",
+                     "int Sum() { if (true) { static std::map<int, int> Kept; } return 0; }"):
+            self.assertEqual(self.loose(code), ["Kept"], code)
+
+    def test_what_never_changes_and_what_is_no_value_is_fine(self):
+        for code in ("#include <map>\n#define KEPT int Kept = 0;\nnamespace A { constexpr int Most = 4; }", "namespace A { inline constexpr char Text[] = \"x\"; }",
+                     "namespace { const std::vector<int> Rows = { 1, 2 }; }", "int Sum(int A = 3);", "static bool Is(int A) { int Local = 0; return A > Local; }",
+                     "namespace A { using FCents = int; struct FB; enum class EC { D }; }", "int Sum() { static const int Most = Work(3); return Most; }",
+                     "struct FA { int Kept = 0; static FA Make(); static constexpr int Most = 3; };", "template <typename T> T Zero = T{};",
+                     "extern \"C\" { int Sum(int A); }", "static_assert(sizeof(int) == 4, \"four\");", "FOut Write(const FIn& In, int B)\n{\n\tFOut Out;\n\treturn Out;\n}",
+                     "bool FA::operator==(const FA& B) const { return true; }", "FA::FA() : Kept(0), Other{ 1 } { Kept = 2; }"):
+            self.assertEqual(self.loose(code), [], code)
+
+    def test_a_name_for_a_plain_list_is_found(self):
+        self.assertEqual(check_saves.plain_lists_in("namespace A { struct FB { int C; }; using FList = std::vector<FB>; using FCents = std::int64_t; "
+                                                    "using FCash = std::map<int, FCents>; using FCheck = bool (*)(const std::vector<int>&); }", {"A::FB"}), ["FCash"])
+
+
+    def test_a_template_is_found_if_it_holds_anything(self):
+        self.assertEqual(check_saves.templates_in(HEADER + "namespace A { template <typename T> struct TIs { static constexpr bool Yes = true; }; }"), ["BrickSim::TColumn"])
+
+    def test_each_needs_a_reason_and_a_reason_needs_one(self):
+        files = [("Public/Cash/BrickModel.h", HEADER), ("Private/Cash/BrickModel.cpp", "namespace { int Kept = 0; }")]
+        reasons = LISTS + 'NOT_SAVED_OTHER(BrickSim::TColumn, "a column (of a table)")\nNOT_SAVED_OTHER(Kept, "for the log")\n'
+        self.assertEqual(check_saves.problems_outside_structs(files, structs(), reasons), [])
+        problems = check_saves.problems_outside_structs(files, structs(), LISTS + 'NOT_SAVED_OTHER(Gone, "for the log")\n')
+        self.assertEqual(len(problems), 3)
+        self.assertIn("BrickSim::TColumn in Public/Cash/BrickModel.h is a template", problems[0])
+        self.assertIn("Kept in Private/Cash/BrickModel.cpp is a static or global value", problems[1])
+        self.assertIn("names Gone", problems[2])
+
+
+class ThePartsInUnreal(unittest.TestCase):
+    HEADER = '''
+UCLASS()
+class FELONIOUSSIM_API UJarComponent : public UActorComponent
+{
+	GENERATED_BODY()
+public:
+	/** Rows; "all" of them. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Jar", meta = (ClampMin = "0"))
+	float Shown = 1.f;
+
+	UPROPERTY(BlueprintAssignable, Category = "Jar")
+	FOnJar OnJar;
+
+	UFUNCTION(BlueprintCallable)
+	void Fill(int32 Cents = 3);
+	virtual void BeginPlay() override { Super::BeginPlay(); }
+
+private:
+	UPROPERTY(ReplicatedUsing = OnRep_View)
+	FJarView View;
+	CashSim::FBricks Model;
+	FTimerHandle Timer;
+};
+USTRUCT()
+struct FJarView { GENERATED_BODY() UPROPERTY() int32 Cents = 0; };
+class UJarComponent;
+'''
+
+    def problems(self, lists):
+        return check_saves.problems_with_unreal(check_saves.unreal_classes_in(self.HEADER), lists)
+
+    def test_what_a_class_holds_is_found_without_its_settings(self):
+        self.assertEqual(check_saves.unreal_classes_in(self.HEADER), {"UJarComponent": ["View", "Model", "Timer"]})
+
+    def test_each_value_is_saved_or_has_a_reason(self):
+        good = 'UNREAL_SAVES(UJarComponent, Model)\nUNREAL_FORGETS(UJarComponent, "it is (only) shown, and a clock", View, Timer)\n'
+        self.assertEqual(self.problems(good), [])
+        self.assertIn("UJarComponent holds Timer", self.problems(good.replace(", Timer", ""))[0])
+        self.assertIn("names UJarComponent's Gone", self.problems(good.replace("Model)", "Model, Gone)"))[0])
+        self.assertIn("names UJarComponent's Model more than once", self.problems(good.replace("View,", "View, Model,"))[0])
+        self.assertIn("names UGone", self.problems(good + "UNREAL_SAVES(UGone, Model)\n")[0])
 
 
 class TheSections(unittest.TestCase):
