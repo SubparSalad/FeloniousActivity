@@ -258,7 +258,7 @@ const game = {
   },
   back() { const last = under.pop(); show(last || ''); },
   close() { under = []; if (open === 'phone' || open === 'note') sound.play('PutDown'); show(''); },
-  quit() { captions.clear(); under = []; core.quit?.(); view = { ...view, phase: 'title' }; show('title'); },
+  quit() { captions.clear(); under = []; view = { ...view, phase: 'title' }; show('title'); },
 
   newRun() { start(() => core.newGame({ seed: (Date.now() ^ (Math.random() * 0x7fffffff)) >>> 0, tester: 'P1' })); },
   resume() { start(() => core.resume()); },
@@ -506,7 +506,7 @@ async function boot() {
   $('boot').remove();
   show('title');
   setInterval(beat, TICK_MS);
-  // The test drives the page through this. It can do nothing a finger can't.
+  // For tests and for looking under the hood from the browser's console.
   window.fa = { core, game, page, room, screens, get view() { return view; }, get open() { return open; }, take };
 }
 
