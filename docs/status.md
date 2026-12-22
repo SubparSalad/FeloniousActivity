@@ -109,7 +109,7 @@ Months 26 to 38, with demo version 6.
 | Part | Design | Numbers | Tested code | Words and drawings | Art and sound | Next |
 | --- | :---: | :---: | :---: | :---: | :---: | --- |
 | [Endings, save slots and difficulty](one-room-demo.md#later-versions) | ✅ | ⬜ |  | ✅ |  | Claude can prepare its numbers |
-| [The Steam page](marketing/steam-store-page.md) | ✅ |  |  | ✅ | ⬜ | Screenshots and a trailer need the finished room |
+| [The Steam page](marketing/steam-store-page.md) | ✅ |  |  | ✅ | ✅ | Pick a logo. Screenshots and a trailer need the finished room |
 | [Devlogs, the trailer and press](marketing/README.md) | ✅ |  |  | ✅ |  | The first devlog can go out once you've read it |
 | [Age ratings and store rules](research/age-ratings-and-stores.md) | ✅ |  |  |  |  | Prepared, waiting for its stage |
 | [Other languages](translation.md) | ✅ |  |  | ⬜ |  | Translating waits until the lines stop changing |
@@ -243,7 +243,7 @@ Nothing is held up by these: the designs already follow the suggested answers. T
 ### No date yet
 
 - [Running a front business](fronts.md#decisions-for-the-director)
-  - N1 Lorna sells on terms: $1,500 down, then half of each week?
+  - N1 Lorna sells on terms: $500 down, then half of each week?
   - N2 Soap as real boxes that pile up?
   - N3 No line on the page until Bookkeeping 4, only Lorna's face?
   - N4 Does Lorna ever find out?

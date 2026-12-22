@@ -73,7 +73,7 @@ namespace SimTests
 		return Start(Test, TrayActor, *Tray) && Pot != nullptr;
 	}
 
-	UPlantGrowthComponent* FRoom::AddPot(FAutomationTestBase& Test, const FPlantTables& Tables, const TCHAR* StrainRow, bool bSave)
+	UPlantGrowthComponent* FRoom::AddPot(FAutomationTestBase& Test, const FPlantTables& Tables, const TCHAR* StrainRow, bool bSave, bool bLampFirst)
 	{
 		AActor& Actor = Spawner.SpawnActor<AActor>();
 		UPlantGrowthComponent* Plant = NewObject<UPlantGrowthComponent>(&Actor);
@@ -83,6 +83,10 @@ namespace SimTests
 		Plant->Rules.RowName = FName(TEXT("VersionOne"));
 		Plant->bSaveAndLoad = bSave;
 		Plant->SaveId = TEXT("TestPot");
+		if (bLampFirst)
+		{
+			HangLamp(*Plant);
+		}
 		return Start(Test, Actor, *Plant) ? Plant : nullptr;
 	}
 
