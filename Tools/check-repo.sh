@@ -15,7 +15,8 @@
 #   13. The C++ that talks to Unreal follows Unreal's header rules (Tools/check-unreal.py --rules).
 #       The full check, which also compiles it, runs on GitHub.
 #   14. The game's version and its save format agree (Tools/versions.py --check).
-# Checks 1 to 4 look at the last commit (HEAD); checks 5 to 14 read the files in the folder.
+#   15. The project's status page matches the repository (Tools/status.py --check).
+# Checks 1 to 4 look at the last commit (HEAD); checks 5 to 15 read the files in the folder.
 # Run it before pushing: bash Tools/check-repo.sh
 # GitHub runs it on every push and pull request.
 
@@ -135,10 +136,15 @@ if command -v python3 >/dev/null 2>&1 && ! python3 Tools/versions.py --check; th
   problems=$((problems + 1))
 fi
 
+# 15. The status page: what exists for each part of the game (docs/status.md).
+if command -v python3 >/dev/null 2>&1 && ! python3 Tools/status.py --check; then
+  problems=$((problems + 1))
+fi
+
 if [[ $problems -gt 0 ]]; then
   echo
   echo "Found $problems problem(s). Ask Claude to help fix them before pushing."
   exit 1
 fi
 
-echo "  ✓ All clean: big files are in Git LFS, no generated folders or secrets are committed, and the data tables, pacing, arrests, rivals, products, Unreal code, docs and versions check out."
+echo "  ✓ All clean: big files are in Git LFS, no generated folders or secrets are committed, and the data tables, pacing, arrests, rivals, products, Unreal code, docs, versions and status check out."
