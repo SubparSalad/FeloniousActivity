@@ -68,7 +68,7 @@ The same columns as [DT_CaseEvidence](../Law/DT_CaseEvidence.csv), explained in 
 
 ## DT_ProductListing: before and after the vote
 
-The weeks in which Passenger turns from legal to a crime, in `StepOrder`. `StartsDay` counts from the day it first appears in town, `bLegal` says which side of the line it's on, and `PriceTimes`, `DemandTimes` and `LoudnessTimes` multiply its row in `DT_Products`, which holds the numbers once it has settled down.
+The weeks in which Passenger turns from legal to a crime, in `StepOrder`. `StartsDay` counts from the day it first appears in town, `bLegal` says which side of the line it's on (while it's legal, a sale adds nothing to the case, so `LoudnessTimes` is 0), and `PriceTimes`, `DemandTimes` and `LoudnessTimes` multiply its row in `DT_Products`, which holds the numbers once it has settled down.
 
 ## DT_ProductAging: what waiting is worth
 

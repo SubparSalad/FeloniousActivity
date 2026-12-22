@@ -1,7 +1,7 @@
 Name,Release,Product,StepOrder,DisplayName,StartsDay,bLegal,PriceTimes,DemandTimes,LoudnessTimes,PlayerSees,Notes
 OnTheCounter,Update3,Passenger,1,On the counter,0,True,0.2,2.4,0,"It's next to the air fresheners, for the price of a coffee.",Legal. A front can sell it and bank the money clean.
 Announced,Update3,Passenger,2,In the paper,35,True,0.24,3.2,0,"A crash on the county road, a photo of a mirror, and a hearing in two weeks.","People stock up. So can you, and the news says exactly when it stops being legal."
-Voted,Update3,Passenger,3,Voted,49,True,0.35,4,0.1,Nine to two. It's a crime from midnight on Sunday.,A week's notice. The case file starts remembering who was selling it.
+Voted,Update3,Passenger,3,Voted,49,True,0.35,4,0,Nine to two. It's a crime from midnight on Sunday.,"A week's notice, and still legal to sell. What you hold on Monday isn't."
 Listed,Update3,Passenger,4,Listed,56,False,1.35,0.6,1.3,Every counter in town is empty on Monday morning.,Anything you still hold is now product. The price jumps and the buyers thin out.
 Scarce,Update3,Passenger,5,Scarce,70,False,1.2,0.8,1.1,Somebody offers you forty for the one on your own mirror.,The people who made it legally have stopped. It's you and the crooked ones.
 Settled,Update3,Passenger,6,Settled,98,False,1,1,1,"It costs what it costs, and nobody remembers the counter.",The long run. DT_Products holds these numbers.

@@ -667,7 +667,7 @@ def check(tables):
     # The line.
     honest, fakes = beads(tables, False), beads(tables, True)
     rule(all(fakes[week]["profit"] > honest[week]["profit"] for week in (0, 1)), "Dry Spell should pay better for the first two weeks, or nobody is tempted.")
-    rule(sum(w["profit"] for w in fakes[:8]) < sum(w["profit"] for w in honest[:8]), "Dry Spell should have cost more than it made by the end of week 8.")
+    rule(sum(w["profit"] for w in fakes[:8]) < sum(w["profit"] for w in honest[:8]), "Dry Spell should be behind Warm Spell by the end of week 8, everything counted.")
     rule(max(w["case"] for w in honest) < num(tables.case, "ProbableCauseAt"), "a dealer who sells only honest beads should never reach probable cause.")
     # Waiting, and the law.
     weeks = ages(tables)
@@ -676,7 +676,7 @@ def check(tables):
     legal = [phase for phase in phases if phase[0]["bLegal"] == "True"]
     rule(legal and legal == phases[:len(legal)], "Passenger should be legal first and illegal afterward, once.")
     rule(phases[-1][4] > phases[0][4], "Passenger should pay better a week once it's settled as illegal than it did on the counter, or listing it is the end of it.")
-    rule(phases[0][5] == 0, "a legal product should add nothing to the case.")
+    rule(all(phase[5] == 0 for phase in legal), "selling Passenger while it's legal should add nothing to the case.")
     cards, gain = hoard(tables)
     week = num(tables.rungs["Operator"], "SalesStartPerWeekUSD") * num(tables.rungs["Operator"], "MarginPercent") / 100
     rule(0 < gain < week, f"putting cards by before the vote makes {usd(gain)}. It should be worth doing and less than a week's margin ({usd(week)}).")

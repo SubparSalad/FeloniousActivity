@@ -3300,6 +3300,8 @@ def check_products(rows_of):
     phases = sorted(listing.values(), key=lambda row: num(row, "StepOrder") or 0)
     for name, row in listing.items():
         link("ProductListing", name, row, "Product", "DT_Products", products)
+        if row["bLegal"] == "True" and num(row, "LoudnessTimes"):
+            problem(spot("ProductListing", name, "LoudnessTimes"), "a sale that's legal can't add to the case. Set it to 0.")
     days = [num(row, "StartsDay") for row in phases]
     if phases and ([num(row, "StepOrder") for row in phases] != list(range(1, len(phases) + 1)) or days != sorted(set(days)) or days[0] != 0):
         problem("Data/Products/DT_ProductListing.csv", "steps run 1, 2, 3 with no gap, and their days climb from 0.")

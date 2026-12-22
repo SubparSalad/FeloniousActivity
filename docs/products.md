@@ -11,7 +11,7 @@ What you sell after the first plant: eight made-up products, who buys each one a
 - **Nobody swallows, smokes or injects any of it.** Riverwork is worn, held, lit, hung or opened. It looks like a craft stall.
 - **Each one is a different kind of problem,** the way each [rival crew](rivals.md) is. One is loud, one is tiny, one is bulky, one is legal until a vote, one makes you wait half a year. None is best at everything, and a script checks that on every push.
 - **You make it like a potter, not a chemist:** river silt, a jar older than you are, steady hands and a kiln that ticks all night.
-- **The fake is always on the table.** It pays better for two weeks. By week 8 it has cost you more than it made, and three people are in the hospital.
+- **The fake is always on the table.** It pays better for two weeks. By week 8 you're $1,400 behind a dealer who sold the real one, and three people have been to the hospital.
 - **You never use one, and nobody's trouble pays you.** There's no button for the first, and the data check refuses the second.
 
 ## What arrives when
@@ -179,7 +179,7 @@ New products mostly move money people already spend. If they added much more, th
 | Later | $35,185 | $18,717 | 21% of flower's | $10,351 | 13% of Boss's full week | 7.2 buckets | 7 free, 6 from the docks |
 <!-- /products:town -->
 
-The whole line is a second leg, never more than about a third of a full week at your rung of [the ladder](progression.md#the-ladder-broke-start-to-the-way-out). Silt is what ties you to somebody. In Update 1 the free buckets almost cover it. From Update 2 they cover about half, and the rest comes from Slip Nine, the people your new kiln just annoyed.
+The whole line is a second leg, never more than about a third of a full week at your rung of [the ladder](progression.md#the-ladder-broke-start-to-the-way-out). Silt is what ties you to somebody. In Update 1 the free buckets almost cover it. From Update 2 to Update 4 they cover about half, and the rest comes from Slip Nine, the people your new kiln just annoyed. Much later, the creek at Harrow nearly closes the gap.
 
 ## Who buys it
 
@@ -421,7 +421,7 @@ The one product that changes sides (O38, #132). The dates are in `DT_ProductList
 | --- | --- | --- | --- | --- | --- | --- |
 | On the counter | day 0 | yes | $6 | 44 | $227 | 0 |
 | In the paper | day 35 | yes | $7 | 58 | $373 | 0 |
-| Voted | day 49 | yes | $10 | 73 | $707 | 1 |
+| Voted | day 49 | yes | $10 | 73 | $707 | 0 |
 | Listed | day 56 | no | $40 | 11 | $434 | 4 |
 | Scarce | day 70 | no | $36 | 15 | $513 | 4 |
 | Settled | day 98 | no | $30 | 18 | $532 | 4 |
@@ -547,7 +547,7 @@ Each has a recommendation, and the tables already follow it. None blocks anythin
 
 | # | Decision | Recommendation |
 | --- | --- | --- |
-| K1 | Are lab products invented, instead of stand-ins for real drugs (G23)? | Yes. It gives the game something nobody else has, and it keeps rule 2 easy to follow. To undo it, delete `Data/Products/`, `Tools/products.py`, its check and this page. No other part of the game reads them. |
+| K1 | Are lab products invented, instead of stand-ins for real drugs (G23)? | Yes. It gives the game something nobody else has, and it keeps rule 2 easy to follow. To undo it, delete `Data/Products/`, `Tools/products.py`, its checks, this page and the links to it. No other part of the game reads them. |
 | K2 | The names | Keep them. A name is one cell in `DT_Products`, so changing one is easy until there's voice acting. |
 | K3 | Update 1 makes two products and buys one | Yes. A kiln on top of the first lab is too much for one update, and buying from Slip Nine first is what makes your own kiln matter. |
 | K4 | The Dry Spell offer never goes away | Yes. A choice you're only asked once is a cutscene. |
