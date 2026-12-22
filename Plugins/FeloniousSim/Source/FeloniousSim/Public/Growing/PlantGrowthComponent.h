@@ -170,6 +170,13 @@ private:
 	float LampHeightAboveSoilCm = 0.f;
 	bool bLampOn = false;
 
+	// Actors in a level start in no fixed order, so the lamp can speak before this pot has
+	// started. What it said then wins over the lamp in the save, as it does the other way round.
+	bool bToldAboutLamp = false;
+
+	// Off until Begin Play has read the save. Writing sooner would put an empty pot over the saved plant.
+	bool bSaveRead = false;
+
 	// Set when the save holds this pot but it couldn't be used: the save is then left
 	// alone instead of being overwritten, so the problem can be fixed without losing it.
 	bool bKeepSaveUntouched = false;
