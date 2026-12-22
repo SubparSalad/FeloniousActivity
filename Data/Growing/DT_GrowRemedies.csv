@@ -1,0 +1,8 @@
+Name,Version,DisplayName,Item,SpiderMites,FungusGnats,PowderyMildew,BudRot,RootRot,WorksDays,BudsLost,Residue,FixesPh,CleansRoom,Notes
+WipeLeaves,4,Wipe the leaves,None,0.5,0,0.5,0,0,0,0,0,0,0,A damp cloth and patience. Never all of it.
+LeafSpray,4,Spray the leaves,Spray_Leaf,0.8,0,0.7,0,0,0,0,0.6,0,0,Quick and strong. It has to wear off before harvest or the buds taste of it and aren't safe.
+StickyTraps,4,Hang sticky traps,Traps_Sticky,0,2,0,0,0,5,0,0,0,0,Catches the flies for days. The soil still has to dry.
+HelpfulBugs,4,Let helpful bugs loose,Bugs_Helpful,2.5,0,0,0,0,4,0,0,0,0,They eat the mites and leave nothing behind. Slower than spray.
+CutOutRot,4,Cut out the rot,None,0,0,0,0.9,0,0,1.3,0,0,0,The rotten buds go in the trash with some good ones around them.
+FixPh,4,Fix the soil's pH,Fixer_Ph,0,0,0,0,0,0,0,0,0.8,0,A few drops in the water. Test first.
+CleanCloset,4,Clean the closet,Cleaner_Closet,0,0,0,0,0,0,0,0,0,0.9,Walls and floor and pot. Best done between plants.

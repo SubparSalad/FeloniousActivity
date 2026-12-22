@@ -50,7 +50,7 @@ INCLUDES=(-I "$SIM/Source/FeloniousSim/Public" -I "$SIM/Tests")
 echo "Building with $("$CXX" --version | head -n 1)..."
 # The models and the save code, built exactly as Unreal builds them.
 MODEL_OBJECTS=()
-for Model in Growing/PlantModel Growing/StrainGenetics Crafting/CraftModel Economy/EconomyModel Economy/RegularsModel Heat/HeatModel \
+for Model in Growing/PlantModel Growing/StrainGenetics Growing/GrowRoom Growing/GrowProblems Crafting/CraftModel Economy/EconomyModel Economy/RegularsModel Heat/HeatModel \
   Laundering/LaunderingModel Crew/CrewModel Case/CaseModel Road/RoadModel Road/RoadCase \
   Hallway/HallwayModel Hallway/HallwayEconomy \
   Progression/SkillModel Progression/SkillHooks Progression/Carryover \

@@ -1,0 +1,10 @@
+Name,Version,DisplayName,ShapeSign,LooksLike,ColorHelp,bLiving,GrowthPerDay,FadePerDay,TempFromC,TempFullC,HumidityFrom,HumidityFull,WetSoilFrom,WetSoilFull,StillAirShare,NeedsBuds,AlwaysAround,Sheds,LingersDays,SeenFrom,LoupeFrom,GoneBelow,CareLoss,BudLossPerDay,HarvestMoldDays,HarvestCareLoss
+Hungry,4,Hungry,LowerLeafDrop,The lowest leaves hang down and then fall off,They turn yellow first,False,2,1.5,0,0,0,0,0,0,0,0,0,0,0,0.25,0.25,0.1,0,0,0,0
+FeedBurn,4,Too much plant food,TipCurl,Every leaf tip curls up and goes crisp,The tips turn dark brown,False,3,1,0,0,0,0,0,0,0,0,0,0,0,0.2,0.2,0.08,0,0,0,0
+PhLockout,4,Soil it can't feed from,NewLeafTwist,New leaves come out small and twisted,Pale between the veins,False,2,1,0,0,0,0,0,0,0,0,0,0,0,0.2,0.15,0.08,0.7,0,0,0
+HeatStress,4,Too hot,EdgeCurl,Leaf edges fold up like a taco,Dry and dull green,False,8,4,30,38,0,0,0,0,0,0,0,0,0,0.15,0.15,0.05,0.75,0,0,0
+SpiderMites,4,Spider mites,Webbing,Fine webs between the leaves and raised specks on them,The specks are pale,True,3,0.8,24,30,0.55,0.35,0,0,0,0,0.01,0.2,3,0.2,0.05,0.08,0.8,0,0,0.8
+FungusGnats,4,Fungus gnats,Flies,Tiny flies circle over the soil,None needed,True,3,1.5,0,0,0,0,0.7,0.9,0,0,0.01,0.2,1,0.15,0.05,0.06,0.25,0,0,0
+PowderyMildew,4,Powdery mildew,PowderPatches,Raised patches on the leaves like spilled flour,White on green,True,9,0.8,10,20,0.6,0.85,0,0,0.85,0,0.01,0.2,4,0.15,0.04,0.06,0.6,0,5,0.3
+BudRot,4,Bud rot,FuzzyBud,A bud goes soft and sinks in under gray fuzz,Gray and brown,True,12,0.5,10,18,0.65,0.9,0,0,0.6,0.1,0.01,0.2,4,0.12,0.04,0.05,0.3,0.3,8,0.4
+RootRot,4,Root rot,WetCollapse,It hangs limp although the soil is wet,Dull and gray green,True,3,0.6,12,22,0,0,0.8,0.95,0,0,0.01,0,0,0.2,0.1,0.08,0.95,0,0,0
