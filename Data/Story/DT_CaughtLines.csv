@@ -121,7 +121,7 @@ Bondsman_BondCall_05,Bondsman,BondCall,Call,"You sound like you're standing in a
 Bondsman_BondCall_06,Bondsman,BondCall,Call,Eat something with a color in it. That isn't in the contract. I just say it.,Stage2,Smallest,
 Bondsman_BondCall_07,Bondsman,BondCall,Call,Still in town? Still in town. Good. I'd miss this.,Stage2,Smallest,
 Bondsman_BondMissed_01,Bondsman,BondMissed,Text,"Four rings and no you, sweetheart. I'm writing it down in pencil. Next time it's pen.",Stage2,Smallest,
-Bondsman_BondMissedAgain_01,Bondsman,BondMissedAgain,Text,"You didn't pick up, sweetheart. I'm sorry. This one's in pen.",Stage2,Smallest,"The second miss and every one after it, with the strike."
+Bondsman_BondStrike_01,Bondsman,BondStrike,Text,"You didn't pick up, sweetheart. I'm sorry. This one's in pen.",Stage2,Smallest,A miss that makes a strike. BondMissed is for one that doesn't.
 Deputy_VisitKnock_01,Deputy,VisitKnock,Door,"It's Coombs, 4B. It's one of my evenings.",Stage2,Smallest,Supervised release: he's coming in either way. The thirty seconds start here.
 Deputy_VisitKnock_02,Deputy,VisitKnock,Door,"Same knock as before, 4B. Only this time I come in at the end of it.",Stage2,Smallest,
 Deputy_VisitKnock_03,Deputy,VisitKnock,Door,"Sheriff's office. I'm going to count the stairs again, from the bottom. Then I'm coming in.",Stage2,Smallest,

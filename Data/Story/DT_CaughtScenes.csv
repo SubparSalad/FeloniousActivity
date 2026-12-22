@@ -128,7 +128,7 @@ Cell_Dawn_02,Cell_Dawn,Talk,CellQuiet,Are you going to eat that?,,It's yours,Cel
 Cell_Dawn_03,Cell_Dawn,Talk,CellQuiet,"...Huh. People mostly say no, and then they don't eat it. Thank you.",,,,,,,,Story.Walt.Orange,,,Stage2,Full,False,
 Cell_Dawn_04,Cell_Dawn,Talk,CellQuiet,Halves. All right. I've got a thumbnail for that.,,,,,,,,Story.Walt.Orange,,,Stage2,Full,False,
 Cell_Dawn_05,Cell_Dawn,Talk,CellQuiet,Good. Eat. It's a long day on toast.,,,,,,,,,,,Stage2,Full,False,
-Cell_DawnAgain_01,Cell_DawnAgain,Thought,Player,Breakfast is an orange again. Walt's already looking at it. I've got half of it across the bench before he can ask.,Cell_DawnAgain_02,,,,,,,,Custody.Scene.CellDawn,Arrest.Again,Stage2,Full,False,
+Cell_DawnAgain_01,Cell_DawnAgain,Thought,Player,Breakfast is an orange again. Walt's already looking at it. I've got half of it across the bench before he can ask.,Cell_DawnAgain_02,,,,,,,Story.Walt.Orange,Custody.Scene.CellDawn,Arrest.Again,Stage2,Full,False,
 Cell_DawnAgain_02,Cell_DawnAgain,Talk,CellQuiet,"You're all right, you know.",,,,,,,,,,,Stage2,Full,False,
 File_Meet_01,File_Meet,Talk,Defender,"Ruth Abara, public defender. I've read your file twice, once at my desk and once on the bus. It's better on the bus.",File_Meet_02,,,,,,,,Custody.Scene.LawyerVisit,Custody.Lawyer.Defender,Stage2,Smallest,False,She puts it on the table and turns it round to face the player.
 File_Meet_02,File_Meet,Talk,Defender,This is everything they have. You're allowed to see it. Some people laugh at this part and some cry. Both are normal.,,,,,,,,,,,Stage2,Smallest,False,
@@ -140,6 +140,8 @@ File_GuessRight_01,File_GuessRight,Thought,Player,"There it is, in print. I knew
 File_GuessRight_02,File_GuessRight,Prompt,Narrator,"You guessed right. You know where to start, so you have an extra appointment on your first day out.",,,,,,,,,,,Stage2,Smallest,False,The GaveAway line for the biggest cause can sit under this.
 File_GuessWrong_01,File_GuessWrong,Thought,Player,That's hardly in here. I was angry at the wrong thing.,File_GuessWrong_02,,,,,,,,Custody.Guess.Checked,Case.Guess.Wrong,Stage2,Smallest,False,
 File_GuessWrong_02,File_GuessWrong,Thought,Player,It was this one. I never even thought about this one.,,,,,,,,,,,Stage2,Smallest,False,
+File_GuessBuyer_01,File_GuessBuyer,Thought,Player,He's in here. He's the biggest thing in here. There isn't one soft word on the page.,File_GuessBuyer_02,,,,,,,,Custody.Guess.Checked,Case.Guess.Buyer,Stage2,Smallest,False,
+File_GuessBuyer_02,File_GuessBuyer,Prompt,Narrator,"You were right about him, but there's nothing to work on. Look at who else is in the file.",,,,,,,,,,,Stage2,Smallest,False,
 File_Questions_01,File_Questions,Talk,Defender,"I have time to go through {Questions} {Questions}|plural(one=line,other=lines). Pick the ones that scare you.",,,,,,,,,Custody.File.Open,Custody.Lawyer.Defender,Stage2,Smallest,False,Then an Explains_ line for each one picked.
 File_QuestionsHired_01,File_QuestionsHired,Talk,HiredLawyer,Pick any {Questions}. We'll go through them slowly. I find slowly helps.,,,,,,,,,Custody.File.Open,Custody.Lawyer.Hired,Stage2,Full,False,
 File_Sheet_01,File_Sheet,Thought,Player,"I tell them about the bag. 9:40 on the bag, 8:15 on the sheet.",File_Sheet_02,,,,,,,,Custody.File.Open,Story.Sheet.Wrong,Stage2,Full,False,
@@ -180,7 +182,7 @@ Back_Bus_01,Back_Bus,Thought,Player,"The bus stop on Tallow Street, right outsid
 LetGo_Hall_01,LetGo_Hall,Talk,Deputy,Turns out there's nothing to charge you with. That's not the same as nothing.,LetGo_Hall_02,,,,,,,,Custody.LetGo,,Stage2,Smallest,False,"Seen through the door, and nothing sold, found or taken: a file with no crime in it."
 LetGo_Hall_02,LetGo_Hall,Talk,Deputy,"You're free to go, 4B. I'll walk you to the door. I'd have liked it to be a shorter walk for both of us.",LetGo_Hall_03,,,,,,,,,,Stage2,Smallest,False,
 LetGo_Hall_03,LetGo_Hall,Thought,Player,"They keep the folder. I see them put it back in the drawer, near the front.",,,,,,,,,,,Stage2,Smallest,False,
-Home_Searched_01,Home_Searched,Thought,Player,"They were neat about it. Everything I own is on the floor, in rows.",Home_Searched_02,,,,,,,,Custody.Home.Arrived,Case.Has.SearchRecord,Stage2,Smallest,False,
+Home_Searched_01,Home_Searched,Thought,Player,"They were neat about it. Everything I own is on the floor, in rows.",Home_Searched_02,,,,,,,,Custody.Home.Arrived,Arrest.Searched,Stage2,Smallest,False,
 Home_Searched_02,Home_Searched,Thought,Player,"There's one boot print, on an envelope that says FINAL REMINDER. I'd been meaning to do that myself.",,,,,,,,,,,Stage2,Smallest,False,
 Home_Seed_01,Home_Seed,Inspect,Player,"Under the radiator, one seed. Nobody looks under the radiator. I only looked because I was down here anyway.",,,,,,,,Room.Seed.Found,Custody.Home.Arrived,Case.Has.GrowSeized,Stage2,Smallest,False,Every raid misses something. This is how a grow starts again with nothing.
 Home_Untouched_01,Home_Untouched,Thought,Player,Nobody's been in. The lamp's on and the fan's going. It all just carried on without me.,,,,,,,,,Custody.Home.Arrived,Arrest.Warrant,Stage2,Smallest,False,
@@ -218,7 +220,7 @@ Doreen_NotesNew_01,Doreen_NotesNew,Thought,Player,Somebody's outside my door. Th
 Doreen_NotesNew_02,Doreen_NotesNew,Door,Doreen,"We haven't properly met. I'm 4A. I know a great deal about you, and I thought I should say hello before I learned any more.",,Hello,Doreen_NotesNew_03,What do you know?,Doreen_NotesNew_04,,,,,,Stage2,Full,True,
 Doreen_NotesNew_03,Doreen_NotesNew,Door,Doreen,There. That wasn't so hard for either of us.,,,,,,,,,,,Stage2,Full,True,
 Doreen_NotesNew_04,Doreen_NotesNew,Door,Doreen,"You're eleven pages, dear. The man in 3C is only nine.",,,,,,,,,,,Stage2,Full,True,
-Doreen_NotesAgain_01,Doreen_NotesAgain,Door,Doreen,"New dates, same door, 4B. I've started using a ruler.",,,,,,,,,Custody.Week.DoreenKnows,Arrest.Again,Stage2,Full,False,
+Doreen_NotesAgain_01,Doreen_NotesAgain,Door,Doreen,"New dates, same door. I've started using a ruler.",,,,,,,,,Custody.Week.DoreenKnows,Doreen.NotesGiven,Stage2,Full,False,
 Offer_Call_01,Offer_Call,Call,Prosecutor,"Grant Sewell, county prosecutor's office. I'm in the car, so if I go quiet, it's a tunnel. It's not a tactic.",Offer_Call_02,,,,,,,,Custody.Week.TheOffer,,Stage2,Smallest,False,"The terms are on the screen with the file: one rung off, and where that lands today. The button to take it stays there until the offer ends."
 Offer_Call_02,Offer_Call,Call,Prosecutor,"I can make this smaller. It's good until {OfferEnds}. After {OfferEnds}, it's a different conversation.",,What if I wait?,Offer_Call_03,What if you lose?,Offer_Call_04,I'll think about it,Offer_Call_05,,,,Stage2,Smallest,False,
 Offer_Call_03,Offer_Call,Call,Prosecutor,Then you're betting your week against my folder. Sometimes that's a good bet. I'm not going to tell you when.,,,,,,,,,,,Stage2,Smallest,False,
@@ -246,7 +248,7 @@ Rulings_SearchFell_03,Rulings_SearchFell,Call,Defender,A man just changed seats.
 Rulings_SearchFellHired_01,Rulings_SearchFellHired,Call,HiredLawyer,"And the warrant. It was built out of those lines, and it doesn't stand up without them. So the search falls, and what they found falls with it.",Rulings_SearchFellHired_02,,,,,,,,Custody.Search.Fell,Custody.Lawyer.Hired,Stage2,Full,False,
 Rulings_SearchFellHired_02,Rulings_SearchFellHired,Call,HiredLawyer,I've closed my office door. I'm going to sit here and be pleased for a full minute.,,,,,,,,,,,Stage2,Full,False,
 Rulings_Left_01,Rulings_Left,Thought,Player,"I read what's left. It's shorter. It's still got my name on it, but it's shorter.",,,,,,,,,Custody.Rulings.Done,Case.Cut.Some,Stage2,Smallest,False,
-Rulings_Same_01,Rulings_Same,Thought,Player,Nothing's moved. It's the same folder with a newer date on it.,,,,,,,,,Custody.Rulings.Done,Case.Cut.None,Stage2,Smallest,False,
+Rulings_Same_01,Rulings_Same,Thought,Player,"It's the same folder, with a newer date on it.",,,,,,,,,Custody.Rulings.Done,Case.Cut.None,Stage2,Smallest,False,
 Rulings_Dropped_01,Rulings_Dropped,Call,Defender,Are you sitting down? Sit on something. There isn't enough left. They're dropping it.,Rulings_Dropped_02,,,,,,,,Custody.Dropped,Custody.Lawyer.Defender,Stage2,Smallest,False,
 Rulings_Dropped_02,Rulings_Dropped,Call,Defender,There's no court on {CourtDay}. There's just a {CourtDay}.,,,,,,,,,,,Stage2,Smallest,False,
 Rulings_DroppedHired_01,Rulings_DroppedHired,Call,HiredLawyer,"They've withdrawn it. I had such a good speech, too. I'll say it to the dog.",,,,,,,,,Custody.Dropped,Custody.Lawyer.Hired,Stage2,Full,False,
@@ -296,6 +298,7 @@ List_Lenny_03,List_Lenny,Thought,Player,"He waits up for an answer. I know, beca
 List_Nadia_01,List_Nadia,Text,Nadia,"I was asked a direct question by an officer, and I answered it. I would do it again. I thought you should hear that from me and not from a file.",,I understand,List_Nadia_02,(Leave it on read),List_Nadia_03,,,,Custody.Week.OnTheList,Case.Talked.Nadia,Stage2,Full,True,
 List_Nadia_02,List_Nadia,Text,Nadia,You shouldn't have answered this. Your list has my name on it. Read your conditions.,,,,,,,,Custody.List.Answered,,,Stage2,Full,True,
 List_Nadia_03,List_Nadia,Thought,Player,I leave it. I get the feeling that was the test.,,,,,,,,Custody.List.Ignored,,,Stage2,Full,True,
+PageSix_Read_01,PageSix_Read,Thought,Player,"I'm on page six, between the weather and a lost cat. They gave the cat more room.",,,,,,,,,Custody.Week.BriefFame,,Stage2,Full,False,
 PageSix_Lenny_01,PageSix_Lenny,Text,Lenny,You're on page six. It's the photograph they took. I cut you out with the good scissors - Lenny,,"Please take it down, Lenny",PageSix_Lenny_02,Do you want me to sign it?,PageSix_Lenny_03,,,,Custody.Week.BriefFame,,Stage2,Full,True,
 PageSix_Lenny_02,PageSix_Lenny,Text,Lenny,"It's only on the refrigerator. I'll turn you around, so you're facing the milk - Lenny",,,,,,,,,,,Stage2,Full,True,
 PageSix_Lenny_03,PageSix_Lenny,Text,Lenny,"Would you? ""To Lenny."" Just that. I'll bring a pen that works - Lenny",,,,,,,,,,,Stage2,Full,True,
@@ -322,13 +325,13 @@ Work_WriteAStatement_01,Work_WriteAStatement,Thought,Player,"Something to say, i
 Work_WriteAStatement_02,Work_WriteAStatement,Thought,Player,I say it to the wall. It sounds true. I hadn't been sure it would.,,,,,,,,Story.LastWord.Sorry,,,Stage2,Full,False,
 Work_WriteAStatement_03,Work_WriteAStatement,Thought,Player,I say it to the wall. The wall's heard excuses. It seems relieved.,,,,,,,,Story.LastWord.Plain,,,Stage2,Full,False,
 Work_WriteAStatement_04,Work_WriteAStatement,Thought,Player,"I say it to the wall, in the room, which is a strange place to say it.",,,,,,,,Story.LastWord.Home,,,Stage2,Full,False,
-Rule_Visit_01,Rule_Visit,Door,Deputy,So this is what it's like with only you in it.,,Do you want some tea?,Rule_Visit_02,(Say nothing),Rule_Visit_03,,,,Custody.Rule.DeputyVisits,,Stage2,Smallest,True,The first visit. The player has had thirty seconds. He takes his hat off to come in.
+Rule_Visit_01,Rule_Visit,Door,Deputy,"So this is the inside, on a quiet night.",,Do you want some tea?,Rule_Visit_02,(Say nothing),Rule_Visit_03,,,,Custody.Rule.DeputyVisits,,Stage2,Smallest,True,The first visit. The player has had thirty seconds. He takes his hat off to come in.
 Rule_Visit_02,Rule_Visit,Door,Deputy,I'm not allowed. ...What kind is it?,,,,,,,,,,,Stage2,Smallest,True,
 Rule_Visit_03,Rule_Visit,Door,Deputy,"I'm not here to be rude about the decorating. I've been in houses with a room just for coats, and they were sadder than this.",,,,,,,,,,,Stage2,Smallest,True,
 Rule_VisitSeen_01,Rule_VisitSeen,Door,Deputy,"Ah, 4B.",Rule_VisitSeen_02,,,,,,,,Custody.Visit.Found,,Stage2,Smallest,False,"The visit found a grow or product. That's a new arrest, straight back inside until the same court day."
 Rule_VisitSeen_02,Rule_VisitSeen,Door,Deputy,You had a week. I'd have looked at the kettle for as long as you needed me to.,,,,,,,,,,,Stage2,Smallest,False,
 Rule_Curfew_01,Rule_Curfew,Thought,Player,"Ten o'clock, and I'm home. I've never been this early to anything.",,,,,,,,,Custody.Rule.Curfew,,Stage2,Full,True,
-Rule_CheckIn_01,Rule_CheckIn,Talk,CheckInOfficer,"Name? ...No, I've got it. Sit anywhere. That one's the warm one.",,,,,,,,,Custody.Rule.CheckIn,,Stage2,Smallest,True,
+Rule_CheckIn_01,Rule_CheckIn,Talk,CheckInOfficer,"Name? ...No, I've got it. Sit anywhere. That one's the warm one.",,,,,,,,,Custody.Rule.CheckIn,,Stage2,Smallest,False,
 Rule_CheckInLater_01,Rule_CheckInLater,Talk,CheckInOfficer,"Still here? Good. That's most of the test. Sit down, stand up, sign there.",,,,,,,,,Custody.CheckIn.Later,,Stage2,Smallest,False,
 Rule_CheckInBoat_01,Rule_CheckInBoat,Talk,CheckInOfficer,I told my wife about your boat. She says a person should have a hobby on land as well. For balance.,,,,,,,,,Custody.CheckIn.Later,Story.Boat.Yes,Stage2,Full,True,
 Rule_CheckInNoBoat_01,Rule_CheckInNoBoat,Talk,CheckInOfficer,I found your folder. It was under the boat.,,,,,,,,,Custody.CheckIn.Later,Story.Boat.No,Stage2,Full,True,
@@ -362,7 +365,7 @@ Court_Brought_01,Court_Brought,Door,Deputy,"It was yesterday, 4B. I kept looking
 Steps_Weak_01,Steps_Weak,Talk,Prosecutor,"I have twelve of these before lunch, so help me out. I can take a lot off this.",Steps_Weak_02,,,,,,,,Custody.Scene.LastOffer,Case.Weak,Stage2,Smallest,False,He sits on the bench beside the player with the folder on his knee.
 Steps_Weak_02,Steps_Weak,Talk,Prosecutor,"It isn't my heaviest folder. The elevator's out, so I'd know.",,,,,,,,,,,Stage2,Smallest,False,
 Steps_Strong_01,Steps_Strong,Talk,Prosecutor,"I'd like to have something for you. I don't. I think I win this one, and I think you know it.",,,,,,,,,Custody.Scene.LastOffer,Case.Strong,Stage2,Smallest,False,
-Steps_NoOffer_01,Steps_NoOffer,Talk,Prosecutor,I had something for you yesterday. It was good until nine.,,,,,,,,,Custody.Scene.LastOffer,Case.NoOffer,Stage2,Smallest,False,"Court was missed, so there's no last offer."
+Steps_NoOffer_01,Steps_NoOffer,Talk,Prosecutor,I sat beside an empty seat yesterday. I don't get to do this part twice.,,,,,,,,,Custody.Scene.LastOffer,Case.NoOffer,Stage2,Smallest,False,"Court was missed, so there's no last offer."
 Steps_Odds_01,Steps_Odds,Talk,Defender,You want my real number? It's {GuiltyPercent} percent that we lose if we make him prove it. I'm usually close. I don't enjoy being close.,,,,,,,,,Custody.Scene.LastOffer,Custody.Lawyer.Defender,Stage2,Smallest,False,"Then the screen: sign, plead guilty, or make them prove it, each with where it lands."
 Steps_OddsHired_01,Steps_OddsHired,Talk,HiredLawyer,{GuiltyPercent} percent that it goes against us. I've had worse odds in better suits.,,,,,,,,,Custody.Scene.LastOffer,Custody.Lawyer.Hired,Stage2,Full,False,
 Steps_Signed_01,Steps_Signed,Talk,Prosecutor,Thank you. Read it before you sign it. ...You really are reading it. Nobody reads it.,,,,,,,,,Custody.Deal.CourthouseSteps,,Stage2,Smallest,False,
@@ -414,5 +417,5 @@ County_Block_03,County_Block,Talk,BlockFace,"Sure, sure. Well, if you see 4B, te
 County_Out_01,County_Out,Talk,BookingClerk,One bag. Check it against the sheet. ...Go on. Get out of here. I mean that nicely.,,,,,,,,,Custody.Served.County,,Stage2,Smallest,False,
 Home_Pruitt_01,Home_Pruitt,Text,Pruitt,"A TENANT WAS PLACED IN YOUR UNIT. HE IS GONE NOW. MOSTLY. YOU OWE {RentOwed}, BY {GraceDay}. -MGMT",,,,,,,,,Custody.Home.FromInside,,Stage2,Smallest,False,
 Home_KeyKai_01,Home_KeyKai,Text,Kai,ok so everything green is still GREEN. there was a guy in your bed. i told him i'm the plant guy,,,,,,,,,Custody.Home.FromInside,Story.Key.Kai,Stage2,Full,False,
-Home_KeyDoreen_01,Home_KeyDoreen,Note,Doreen,4B. Watered. The tenant was polite about it. Sergeant wasn't. I didn't look in the closet. The closet needed water. - D.,,,,,,,,,Custody.Home.FromInside,Story.Key.Doreen,Stage2,Full,False,
+Home_KeyDoreen_01,Home_KeyDoreen,Note,Doreen,4B. Watered. The tenant was polite about it. Sergeant wasn't. I didn't look in the closet. I watered as if I had. - D.,,,,,,,,,Custody.Home.FromInside,Story.Key.Doreen,Stage2,Full,False,
 Home_KeyKept_01,Home_KeyKept,Thought,Player,"Nobody's watered anything. Whatever's still standing did its best, and I tell it so.",,,,,,,,,Custody.Home.FromInside,Story.Key.Kept,Stage2,Full,False,

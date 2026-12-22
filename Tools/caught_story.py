@@ -63,7 +63,7 @@ MOMENTS = {
     "Custody.Bail.Added": "the last step of the bail sum is on screen",
     "Custody.Out.Arrived": "the player is outside the Halcyon again",
     "Custody.Home.Arrived": "in through the player's own door with the week ahead, whatever time it is",
-    "Custody.Home.Later": "in through the player's own door for the first time since the arrest, after no week out: they waited inside, or took the deal at the hearing",
+    "Custody.Home.Later": "in through the player's own door for the first time since the latest arrest, after no week out: they waited inside, or took the deal at the hearing",
     "Custody.LetGo": "there isn't enough for a charge, so the player goes home before the phone call",
     "Custody.Box.Collected": "the morning after the box was kept",
     "Custody.Search.Fell": "the rulings threw out the search, straight after the weak spots are read out",
@@ -122,7 +122,7 @@ ONE_OF = [
     ("Arrest.Raid", "Arrest.Door", "Arrest.Warrant"),
     ("Arrest.First", "Arrest.Again"),
     ("Custody.Lawyer.Defender", "Custody.Lawyer.Hired"),
-    ("Case.Guess.Right", "Case.Guess.Wrong"),
+    ("Case.Guess.Right", "Case.Guess.Wrong", "Case.Guess.Buyer"),
     ("Case.Paperwork.Gap", "Case.Paperwork.Whole"),
     ("Case.Weak", "Case.Strong", "Case.NoOffer"),
     ("Case.Cut.Some", "Case.Cut.None"),
@@ -139,21 +139,24 @@ ASKS = {
     "Custody.Lawyer.Hired": "the player's own lawyer has it",
     "Case.Guess.Right": "the player guessed the strongest lead that has a weak spot",
     "Case.Guess.Wrong": "the player guessed something else",
+    "Case.Guess.Buyer": "the player guessed the undercover buyer: true, and nothing to work on",
+    "Arrest.Searched": "the police searched the room at this arrest, not on an earlier day",
     "Case.Paperwork.Gap": "two times on one bag don't match",
     "Case.Paperwork.Whole": "the paperwork is right",
-    "Case.Weak": "less than beyond a reasonable doubt is left when court opens",
-    "Case.Strong": "the case is still beyond a reasonable doubt",
-    "Case.NoOffer": "court was missed yesterday, so there is no last offer",
+    "Case.Weak": "there is a last offer, and less than beyond a reasonable doubt is left when court opens",
+    "Case.Strong": "there is no missed court, and the case is still beyond a reasonable doubt",
+    "Case.NoOffer": "court was missed yesterday, so there is no last offer, and neither of the two above is true",
     "Case.Cut.Some": "the rulings took something out of the file or made it count for less",
     "Case.Cut.None": "the rulings changed nothing",
     "Case.Search.Fell": "the rulings threw out the search",
-    "Doreen.Friend": "`Story.Doreen.Friendly` was set in the run, or she was given the key on an earlier arrest (`Story.Doreen.Thawed`)",
-    "Doreen.Cold": "`Story.Doreen.Cold` was set, and she has never been given the key",
+    "Doreen.Friend": "`Story.Doreen.Friendly` is set",
+    "Doreen.Cold": "`Story.Doreen.Cold` is set",
     "Doreen.Stranger": "neither: the two of them never got that far",
-    "Kai.Near": "Kai has been to the door and isn't on the stay-away list",
-    "Kai.Away": "he hasn't, or he is",
+    "Doreen.NotesGiven": "her day 2 scene for what she is now has already played, on an earlier arrest",
+    "Kai.Near": "Kai has been to the door, still comes round, and isn't on the stay-away list",
+    "Kai.Away": "one of those isn't true",
 }
-# Doreen's three are worked out once, when the arrest starts, so mending things on the last night changes the next arrest and not this one.
+# Doreen's three are worked out once, when a new case opens, so mending things on the last night changes the next case and not this one.
 HAS, TALKED, SPEAKS = "Case.Has.", "Case.Talked.", "Custody.Speaks."    # and then a kind of evidence, a regular, a regular
 # Switches other systems own (Data/Story/README.md).
 SWITCHES = ("Feature.Front", "Feature.ShortEnding")
@@ -169,14 +172,14 @@ ALWAYS = [
     "Custody.Verdict.Lost", "Custody.Scene.Sentencing", "Custody.Court.Over", "Custody.Court.Home", "Custody.Inside.Waiting",
     "Custody.Strike.First", "Custody.Strike.Second", "Custody.Revoked", "Custody.Broken", "Custody.County.Arrived", "Custody.Served.County",
     "Custody.Served.FirstOffender", "Custody.Served.Probation", "Custody.Fine.Call", "Custody.Fine.Paid", "Custody.Home.FromInside",
-    "Custody.CheckIn.Later", "Custody.ArrestedAgain", "Custody.Rule.Classes",
+    "Custody.Rule.CheckIn", "Custody.CheckIn.Later", "Custody.ArrestedAgain", "Custody.Rule.Classes",
 ]
 # The same, in the parts that only the full stage 2 has.
 ALWAYS_FULL = [
     "Custody.Scene.Property", "Custody.Property.Listed", "Custody.Scene.Fingerprints", "Custody.Scene.Questions", "Custody.Questions.Ready",
     "Custody.Questions.One", "Custody.Questions.Two", "Custody.Answer.Lawyer", "Custody.Scene.PhoneCall", "Custody.Scene.CellEvening",
     "Custody.Scene.CellDawn", "Custody.Scene.PropertyBack", "Custody.Phone.Back", "Custody.Week.NewsTravels", "Custody.Week.DoreenKnows",
-    "Custody.Week.OneBox", "Custody.Week.LastNight", "Custody.Lie.Found", "Custody.PaymentMissed", "Story.Key.Doreen",
+    "Custody.Week.OneBox", "Custody.Week.LastNight", "Custody.Lie.Found", "Custody.PaymentMissed", "Story.Key.Doreen", "Custody.Week.BriefFame", "Custody.Week.DetectiveSaysHi",
 ]
 # The game waits for these, so they have to come from a scene every player sees, whichever choices they make.
 MUST_SEND = {"Custody.Scene.CellSmallHours": "Custody.Guess.Open", "Custody.Scene.Questions": "Custody.Questions.Ready",
@@ -196,8 +199,8 @@ LINES_NEEDED = [
     ("Player", "DayWork", "Thought", "Full", "a day's work"),
     *((who, "LetterYes", "Text", "Full", "asked to speak for the player") for who in ("Kai", "Lenny", "Nadia", "Stranger", "Referral")),
     ("Bondsman", "BondCall", "Call", "Smallest", "the bondsman's daily call"),
-    ("Bondsman", "BondMissed", "Text", "Smallest", "nobody picked up, the first time"),
-    ("Bondsman", "BondMissedAgain", "Text", "Smallest", "nobody picked up again"),
+    ("Bondsman", "BondMissed", "Text", "Smallest", "nobody picked up, and it makes no strike"),
+    ("Bondsman", "BondStrike", "Text", "Smallest", "nobody picked up, and it makes a strike"),
     ("Deputy", "VisitKnock", "Door", "Smallest", "a deputy's visit on supervised release"),
     ("Deputy", "VisitClean", "Door", "Smallest", "a visit that finds nothing"),
     ("Player", "CountyDays", "Thought", "Full", "days going by in county"),
@@ -393,7 +396,8 @@ def check_plays(build: str, by_scene, scenes, always_sent) -> None:
         matter = [group for group in groups if asked & set(group) or group[0] == "Arrest.First"]
         for case in product(*matter):
             again = "Arrest.Again" in case
-            plays = [name for name, row in here if (not row["OnlyIf"] or row["OnlyIf"] in case or row["OnlyIf"] == "Feature.ShortEnding")
+            true = {*case, "Feature.ShortEnding", *(["Doreen.NotesGiven"] if again else [])}    # the worst case: every scene that plays once has played
+            plays = [name for name, row in here if (not row["OnlyIf"] or row["OnlyIf"] in true)
                      and not (again and row["bOnce"] == "True")]
             matters = [tag for group, tag in zip(matter, case) if asked & set(group)]
             player = " with " + " and ".join(matters) if matters else ""

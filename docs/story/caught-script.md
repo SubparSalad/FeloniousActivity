@@ -6,8 +6,8 @@ Everything said in stage 2 between an arrest and the last day of its sentence. T
 
 | Build | Scene lines | Single lines |
 | --- | --- | --- |
-| Stage 2, smallest | 127 | 78 |
-| Stage 2, full | 270 | 61 |
+| Stage 2, smallest | 129 | 78 |
+| Stage 2, full | 271 | 61 |
 | Stage 3, full | 20 | 4 |
 
 ## New people
@@ -739,7 +739,8 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 *full · a thought, shown as a subtitle · on `Custody.Scene.CellDawn` · only if `Arrest.Again`*
 
-**Ash:** Breakfast is an orange again. Walt's already looking at it. I've got half of it across the bench before he can ask.
+**Ash:** Breakfast is an orange again. Walt's already looking at it. I've got half of it across the bench before he can ask.  
+<sub>event `Story.Walt.Orange`</sub>
 
 **Walt:** You're all right, you know.
 
@@ -798,6 +799,15 @@ Scenes that start on the same event play one after the other, in this order. **�
 **Ash:** That's hardly in here. I was angry at the wrong thing.
 
 **Ash:** It was this one. I never even thought about this one.
+
+
+### File_GuessBuyer
+
+*smallest · a thought, shown as a subtitle · on `Custody.Guess.Checked` · only if `Case.Guess.Buyer`*
+
+**Ash:** He's in here. He's the biggest thing in here. There isn't one soft word on the page.
+
+**:** You were right about him, but there's nothing to work on. Look at who else is in the file.
 
 
 ### File_Questions
@@ -1020,7 +1030,7 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 ### Home_Searched
 
-*smallest · a thought, shown as a subtitle · on `Custody.Home.Arrived` · only if `Case.Has.SearchRecord`*
+*smallest · a thought, shown as a subtitle · on `Custody.Home.Arrived` · only if `Arrest.Searched`*
 
 **Ash:** They were neat about it. Everything I own is on the floor, in rows.
 
@@ -1207,9 +1217,9 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 ### Doreen_NotesAgain
 
-*full · at the door · on `Custody.Week.DoreenKnows` · only if `Arrest.Again`*
+*full · at the door · on `Custody.Week.DoreenKnows` · only if `Doreen.NotesGiven`*
 
-**Doreen:** New dates, same door, 4B. I've started using a ruler.
+**Doreen:** New dates, same door. I've started using a ruler.
 
 
 ### Offer_Call
@@ -1367,7 +1377,7 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 *smallest · a thought, shown as a subtitle · on `Custody.Rulings.Done` · only if `Case.Cut.None`*
 
-**Ash:** Nothing's moved. It's the same folder with a newer date on it.
+**Ash:** It's the same folder, with a newer date on it.
 
 
 ### Rulings_Dropped
@@ -1637,6 +1647,13 @@ Scenes that start on the same event play one after the other, in this order. **�
 <sub>event `Custody.List.Ignored`</sub>
 
 
+### PageSix_Read
+
+*full · a thought, shown as a subtitle · on `Custody.Week.BriefFame`*
+
+**Ash:** I'm on page six, between the weather and a lost cat. They gave the cat more room.
+
+
 ### PageSix_Lenny
 
 *full · phone text · on `Custody.Week.BriefFame` · **once***
@@ -1798,7 +1815,7 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 > *The first visit. The player has had thirty seconds. He takes his hat off to come in.*
 
-**Deputy Coombs:** So this is what it's like with only you in it.
+**Deputy Coombs:** So this is the inside, on a quiet night.
 
 - ▸ *Do you want some tea?* → `02`
 - ▸ *(Say nothing)* → `03`
@@ -1828,7 +1845,7 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 ### Rule_CheckIn
 
-*smallest · face to face · on `Custody.Rule.CheckIn` · **once***
+*smallest · face to face · on `Custody.Rule.CheckIn`*
 
 **Officer Pell:** Name? ...No, I've got it. Sit anywhere. That one's the warm one.
 
@@ -2056,7 +2073,7 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 > *Court was missed, so there's no last offer.*
 
-**Grant Sewell:** I had something for you yesterday. It was good until nine.
+**Grant Sewell:** I sat beside an empty seat yesterday. I don't get to do this part twice.
 
 
 ### Steps_Odds
@@ -2398,7 +2415,7 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 *full · paper note · on `Custody.Home.FromInside` · only if `Story.Key.Doreen`*
 
-**Doreen:** 4B. Watered. The tenant was polite about it. Sergeant wasn't. I didn't look in the closet. The closet needed water. - D.
+**Doreen:** 4B. Watered. The tenant was polite about it. Sergeant wasn't. I didn't look in the closet. I watered as if I had. - D.
 
 
 ### Home_KeyKept
@@ -2931,8 +2948,8 @@ Lines the game picks when it needs one. When a situation has several, it never p
 
 - Four rings and no you, sweetheart. I'm writing it down in pencil. Next time it's pen.
 
-**BondMissedAgain** · smallest · phone text  
-*The second miss and every one after it, with the strike.*
+**BondStrike** · smallest · phone text  
+*A miss that makes a strike. BondMissed is for one that doesn't.*
 
 - You didn't pick up, sweetheart. I'm sorry. This one's in pen.
 
@@ -3017,7 +3034,7 @@ The rest are these.
 | `Custody.Bail.Added` | the last step of the bail sum is on screen |
 | `Custody.Out.Arrived` | the player is outside the Halcyon again |
 | `Custody.Home.Arrived` | in through the player's own door with the week ahead, whatever time it is |
-| `Custody.Home.Later` | in through the player's own door for the first time since the arrest, after no week out: they waited inside, or took the deal at the hearing |
+| `Custody.Home.Later` | in through the player's own door for the first time since the latest arrest, after no week out: they waited inside, or took the deal at the hearing |
 | `Custody.LetGo` | there isn't enough for a charge, so the player goes home before the phone call |
 | `Custody.Box.Collected` | the morning after the box was kept |
 | `Custody.Search.Fell` | the rulings threw out the search, straight after the weak spots are read out |
@@ -3065,19 +3082,22 @@ And a scene can ask about these. Besides them there are `Case.Has.` with a kind 
 | `Custody.Lawyer.Hired` | the player's own lawyer has it |
 | `Case.Guess.Right` | the player guessed the strongest lead that has a weak spot |
 | `Case.Guess.Wrong` | the player guessed something else |
+| `Case.Guess.Buyer` | the player guessed the undercover buyer: true, and nothing to work on |
+| `Arrest.Searched` | the police searched the room at this arrest, not on an earlier day |
 | `Case.Paperwork.Gap` | two times on one bag don't match |
 | `Case.Paperwork.Whole` | the paperwork is right |
-| `Case.Weak` | less than beyond a reasonable doubt is left when court opens |
-| `Case.Strong` | the case is still beyond a reasonable doubt |
-| `Case.NoOffer` | court was missed yesterday, so there is no last offer |
+| `Case.Weak` | there is a last offer, and less than beyond a reasonable doubt is left when court opens |
+| `Case.Strong` | there is no missed court, and the case is still beyond a reasonable doubt |
+| `Case.NoOffer` | court was missed yesterday, so there is no last offer, and neither of the two above is true |
 | `Case.Cut.Some` | the rulings took something out of the file or made it count for less |
 | `Case.Cut.None` | the rulings changed nothing |
 | `Case.Search.Fell` | the rulings threw out the search |
-| `Doreen.Friend` | `Story.Doreen.Friendly` was set in the run, or she was given the key on an earlier arrest (`Story.Doreen.Thawed`) |
-| `Doreen.Cold` | `Story.Doreen.Cold` was set, and she has never been given the key |
+| `Doreen.Friend` | `Story.Doreen.Friendly` is set |
+| `Doreen.Cold` | `Story.Doreen.Cold` is set |
 | `Doreen.Stranger` | neither: the two of them never got that far |
-| `Kai.Near` | Kai has been to the door and isn't on the stay-away list |
-| `Kai.Away` | he hasn't, or he is |
+| `Doreen.NotesGiven` | her day 2 scene for what she is now has already played, on an earlier arrest |
+| `Kai.Near` | Kai has been to the door, still comes round, and isn't on the stay-away list |
+| `Kai.Away` | one of those isn't true |
 
 ## What the story tells the game
 
