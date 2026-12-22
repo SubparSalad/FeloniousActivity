@@ -126,7 +126,7 @@ CASE_CREW_SIGNALS = ["SeenWithYou", "CrewArrested", "CrewTalked", "CrewTipped"]
 # DT_CaughtCarryover, so the carryover code can pick its column by name.
 CASE_CAUGHT = ["Warning", "Raid", "Bail", "Jail", "Prison"]
 # How gear wears out and quits (Plugins/FeloniousSim/Source/FeloniousSim/Public/Gear/GearModel.h).
-GEAR_WEARS_BY = ["Days", "Uses"]
+GEAR_WEARS_BY = ["Days", "Uses", "DaysUsed"]
 GEAR_FAILS = ["None", "Stops", "Sticks"]
 # What can go wrong with a plant, and the shape each one shows
 # (Plugins/FeloniousSim/Source/FeloniousSim/Public/Growing/GrowProblems.h). Both need code, so a new one is a
@@ -448,6 +448,13 @@ TABLES = {
         "SickDays": ("int", 0, 30),
         "Notes": MAY_BE_BLANK,
     },
+    "Economy/DT_CashRules.csv": {
+        "Version": VERSION,
+        "BrickLitersPer1000USD": ("num", 0.01, 10),
+        "CountMinutesPer1000USD": ("num", 0.1, 1000),
+        "CountMinutesPerBrick": ("num", 0, 60),
+        "Notes": MAY_BE_BLANK,
+    },
     "Growing/DT_Equipment.csv": {
         "Version": VERSION,
         "DisplayName": ("text",),
@@ -478,6 +485,7 @@ TABLES = {
         "Life": ("num", 0.1, 10000),
         "LifeVariation": ("num", 0, 0.9),
         "WornShare": SHARE,
+        "DriftGrams": ("num", 0, 1),
         "SignsFrom": SHARE,
         "RepairsTo": SHARE,
         "SignsLine": ("text",),
@@ -550,9 +558,10 @@ TABLES = {
     "Crafting/DT_CraftItems.csv": {
         "Version": VERSION,
         "DisplayName": ("text",),
-        "Kind": ("enum", ["Product", "Packaging", "Material", "Waste", "Food"]),
-        "Unit": ("enum", ["Grams", "Count"]),
+        "Kind": ("enum", ["Product", "Packaging", "Material", "Waste", "Food", "Cash"]),
+        "Unit": ("enum", ["Grams", "Count", "Dollars"]),
         "BoughtAs": row_of("DT_Equipment"),
+        "HeatIfBinned": row_of("DT_HeatEvents", any_time=True),   # trim is in version 1, and its heat starts in 2
         "Notes": MAY_BE_BLANK,
     },
     "Crafting/DT_Recipes.csv": {
@@ -3418,6 +3427,11 @@ def check_crafting(equipment, items, recipes, steps):
         if name in equipment:
             problem(f"{items_where}, row {name}", "has the same name as a row in DT_Equipment. "
                                                      "Recipes look names up in both tables, so rename one of them.")
+    for name, row in items.items():
+        each = {"Grams": "gram", "Dollars": "dollar"}.get(row.get("Unit"))
+        if row.get("HeatIfBinned", "None") != "None" and each:
+            problem(f"{items_where}, row {name}, HeatIfBinned", f"is {row['HeatIfBinned']}, but {name} is measured in {each}s, and every {each} in the bin "
+                                                                "would raise that heat again. Put None, or Count in Unit.")
     things = {**equipment, **items}
 
     steps_by_recipe = {}
@@ -3631,10 +3645,43 @@ def check_nerve(rows_of):
         before = name
 
 
+def check_cash(rows_of):
+    """Design rules for cash banded into bricks: a brick has to take less room and less counting than the same cash loose."""
+    rules, recipes = rows_of("Economy/DT_CashRules.csv"), rows_of("Crafting/DT_Recipes.csv")
+    if rules is None or recipes is None:
+        return
+    if "Demo" not in rules:
+        problem("Data/Economy/DT_CashRules.csv", "needs a row named Demo: the cash bricks read that row.")
+    banding = recipes.get("Band_Cash")
+    if banding is None:
+        problem("Data/Crafting/DT_Recipes.csv", "needs a recipe named Band_Cash: its Input1Amount is how much cash goes in a brick.")
+        return
+    if banding["Input1"] != "LooseCash":
+        problem("Data/Crafting/DT_Recipes.csv, row Band_Cash, Input1", f"is {banding['Input1']}, but a brick is made of cash. Put LooseCash.")
+    dollars, arrives = num(banding, "Input1Amount"), num(banding, "Version")
+    stash = (rows_of(STASH_RULES) or {}).get("Demo", {})
+    for name, row in rules.items():
+        where = f"Data/Economy/DT_CashRules.csv, row {name}"
+        if num(row, "Version") > arrives:
+            problem(f"{where}, Version", f"is {row['Version']}, but Band_Cash arrives in version {arrives:g}. Put {arrives:g}, or banding does nothing until then.")
+        loose_liters = num(stash, "LitersPer1000USD")
+        if loose_liters is not None and num(row, "BrickLitersPer1000USD") >= loose_liters:
+            problem(f"{where}, BrickLitersPer1000USD", f"is {row['BrickLitersPer1000USD']}, but the same cash takes {loose_liters:g} loose (DT_StashRules), "
+                                                       "so banding it saves no room. Put less.")
+        loose_minutes = num(row, "CountMinutesPer1000USD") * dollars / 1000
+        if dollars and num(row, "CountMinutesPerBrick") >= loose_minutes:
+            problem(f"{where}, CountMinutesPerBrick", f"is {row['CountMinutesPerBrick']}, but the ${dollars:g} in a brick takes {loose_minutes:g} minutes loose, "
+                                                      "so banding it saves no counting. Put less.")
+
+
 def check_gear(equipment, wear, items, recipes):
-    """Gear that wears out, and the home repairs for it: cheaper than new, and sooner to fail."""
+    """Gear that wears out, and the home repairs for it: cheaper than new, and sooner to fail. And scales, which drift."""
     if not equipment or wear is None:
         return
+    repair_versions = {}        # gear: the demo versions its repairs arrive in
+    for row in (recipes or {}).values():
+        if row.get("Family") == "Repair":
+            repair_versions.setdefault(row["Output"], []).append(num(row, "Version"))
     for name, row in wear.items():
         spot = f"Data/Growing/DT_GearWear.csv, row {name}"
         if name not in equipment:
@@ -3643,9 +3690,18 @@ def check_gear(equipment, wear, items, recipes):
         sold = num(equipment[name], "Version")
         if num(row, "Version") < sold:
             problem(f"{spot}, Version", f"is {row['Version']}, but {name} only arrives in version {sold:g}. Put that, or a later one.")
+        if num(row, "DriftGrams"):
+            if equipment[name]["Effect"] != "ScaleStepGrams":
+                problem(f"{spot}, DriftGrams", f"is {row['DriftGrams']}, but {name} isn't a scale (its Effect in DT_Equipment is {equipment[name]['Effect']}). Put 0.")
+            elif row["WearsBy"] != "DaysUsed":
+                problem(f"{spot}, WearsBy", f"is {row['WearsBy']}, but a scale drifts with the days it is used on. Put DaysUsed.")
+            elif not any(version <= num(row, "Version") for version in repair_versions.get(name, [])):
+                problem(f"{spot}, DriftGrams", f"makes it drift from version {row['Version']}, and no Repair recipe in DT_Recipes sets it right by then. "
+                                               "Add one that calibrates it, or let it drift from a later version.")
         if row["Fails"] == "None":
-            if num(row, "WornShare") == 1:
-                problem(f"{spot}, WornShare", "is 1 on gear that never quits, so wearing out would change nothing. Put a number below 1.")
+            if num(row, "WornShare") == 1 and not num(row, "DriftGrams"):
+                problem(f"{spot}, WornShare", "is 1 on gear that never quits, so wearing out would change nothing. "
+                                              "Put a number below 1 (a scale can drift instead: put the grams in DriftGrams).")
             continue
         variation = num(row, "LifeVariation")
         most = (1 - variation) / (1 + variation)
@@ -5390,6 +5446,7 @@ def check_rules(tables):
     check_learning(rows_of)
     check_stash(rows_of)
     check_nerve(rows_of)
+    check_cash(rows_of)
     check_gear(equipment, rows_of("Growing/DT_GearWear.csv"), craft_items, recipes)
     check_built(equipment, recipes)
     check_grow_room(plant_rules, rows_of("Growing/DT_GrowRoomRules.csv"), rows_of("Growing/DT_GrowProblems.csv"),

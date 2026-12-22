@@ -422,6 +422,29 @@ class WhatTheGameNeeds(Workshop):
         self.replace("Crafting/DT_StashRules.csv", "\nDemo,", "\nDemos,")
         self.assert_says("Data/Crafting/DT_StashRules.csv", "needs a row named Demo", count=1)
 
+    def test_cash_bricks(self):
+        cash, recipes, stash = "Economy/DT_CashRules.csv", "Crafting/DT_Recipes.csv", "Crafting/DT_StashRules.csv"
+        for table, row, column, value, where, says in (
+                (cash, "Demo", "Version", "4", "Demo, column Version", "Band_Cash arrives in version 3. Put 3"),
+                (cash, "Demo", "BrickLitersPer1000USD", "0.12", "Demo, column BrickLitersPer1000USD", "0.12 loose (DT_StashRules)"),
+                (stash, "Demo", "LitersPer1000USD", "0.05", "Demo, column BrickLitersPer1000USD", "0.05 loose (DT_StashRules)"),
+                (cash, "Demo", "CountMinutesPerBrick", "2", "Demo, column CountMinutesPerBrick", "takes 2 minutes loose"),
+                (recipes, "Band_Cash", "Input1Amount", "10", "Demo, column CountMinutesPerBrick", "takes 0.2 minutes loose"),
+                (recipes, "Band_Cash", "Input1", "SmallBox", "Band_Cash, column Input1", "Put LooseCash")):
+            with self.subTest(table=table, column=column, value=value):
+                path = self.root / "Data" / table
+                was = path.read_text(encoding="utf-8")
+                self.set_cell(table, row, column, value)
+                self.assert_says(f"Row {where}: ", says, count=1)
+                path.write_text(was, encoding="utf-8")
+
+    def test_cash_bricks_without_their_rules_or_their_recipe(self):
+        self.replace("Economy/DT_CashRules.csv", "\nDemo,", "\nDemos,")
+        self.replace("Crafting/DT_Recipes.csv", "\nBand_Cash,", "\nBand_Money,")
+        self.replace("Crafting/DT_RecipeSteps.csv", ",3,Band_Cash,", ",3,Band_Money,")
+        self.replace("Crafting/DT_RecipeLearning.csv", ",3,Band_Cash,", ",3,Band_Money,")
+        self.assert_says("Data/Economy/DT_CashRules.csv", "needs a row named Demo", "Data/Crafting/DT_Recipes.csv", "needs a recipe named Band_Cash", count=2)
+
     def test_a_row_version_one_cant_do_without(self):
         # Nothing else in the tables points at it, and after a commit git doesn't miss it either.
         self.replace("Economy/DT_Bills.csv", "Rent,1,", "Rents,1,")
@@ -566,6 +589,42 @@ class GearThatWears(Workshop):
     def test_cleaning_practice_that_would_count_twice(self):
         self.set_cell("Crafting/DT_Recipes.csv", "Clean_TrimKit", "Xp", "3")
         self.assert_says("Row Clean_TrimKit, column Xp", "Gear.Repaired", count=1)
+
+    def test_a_fan_that_drifts_like_a_scale(self):
+        self.set_cell(self.WEAR, "Fan_Clip", "DriftGrams", "0.2")
+        self.assert_says("Row Fan_Clip, column DriftGrams", "isn't a scale", "Put 0", count=1)
+
+    def test_a_scale_that_drifts_while_nobody_uses_it(self):
+        self.set_cell(self.WEAR, "Scale_Pocket", "WearsBy", "Days")
+        self.assert_says("Row Scale_Pocket, column WearsBy", "Put DaysUsed", count=1)
+
+    def test_a_scale_that_wears_and_never_drifts(self):
+        self.set_cell(self.WEAR, "Scale_Pocket", "DriftGrams", "0")
+        self.assert_says("Row Scale_Pocket, column WornShare", "DriftGrams", count=1)
+
+    def test_a_scale_that_drifts_before_anything_can_set_it_right(self):
+        self.set_cell("Crafting/DT_Recipes.csv", "Calibrate_Scale", "Version", "5")
+        self.set_cell("Crafting/DT_RecipeSteps.csv", "Calibrate_Scale_1", "Version", "5")
+        self.set_cell("Crafting/DT_RecipeLearning.csv", "CalibrateScale_Start", "Version", "5")
+        self.assert_says("Row Scale_Pocket, column DriftGrams", "no Repair recipe", "version 4", count=1)
+
+
+class TrashThatTalks(Workshop):
+    """The heat an item raises in the building's bin."""
+
+    ITEMS = "Crafting/DT_CraftItems.csv"
+
+    def test_a_heat_event_that_isnt_one(self):
+        self.set_cell(self.ITEMS, "TrimWaste", "HeatIfBinned", "GrowWasteInTrsh")
+        self.assert_says("Row TrimWaste, column HeatIfBinned", "GrowWasteInTrash", count=1)
+
+    def test_a_weighed_item(self):
+        self.set_cell(self.ITEMS, "Buds", "HeatIfBinned", "GrowWasteInTrash")
+        self.assert_says("Row Buds, column HeatIfBinned", "every gram", "Put None", count=1)
+
+    def test_a_pile_of_cash(self):
+        self.set_cell(self.ITEMS, "LooseCash", "HeatIfBinned", "GrowWasteInTrash")
+        self.assert_says("Row LooseCash, column HeatIfBinned", "every dollar", "Put None", count=1)
 
 
 class ThingsYouBuild(Workshop):
