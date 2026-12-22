@@ -91,9 +91,13 @@ Changes collect under **Unreleased** until a build is made. Then that heading be
 - The screen designs' smallest text is bigger, so it can be read on a Steam Deck. Good news is blue instead of green, because green and red look alike to many people, and rent day has a $ beside its color.
 - Version one's pot starts half wet instead of nearly soaked, so watering right after planting is the right move, and a first-timer who waters whenever the leaves droop no longer drowns the plant.
 - Version one's regulars wait at the door for 2 in-game hours (75 real seconds) instead of 1 before giving up, so a first-timer busy at the scale can still get to the door.
+- On day one the phone buzzes two to three minutes in. Lenny's first text always comes before noon now; before, it could leave you waiting for almost seven.
+- The night before rent day, the cash jar only worries when it holds less than the rent. When you've already earned it, it says it has it covered.
 
 ### Fixed
 
+- One full watering no longer tells you the plant is drowning. That line is now for a pot that was still soaked in the morning and got more water anyway (the browser prototype, and the rule for version one's day summary).
+- A customer you opened the door to no longer texts that nobody answered when they leave with nothing. They saw you.
 - A bag you had sold can't come back after a damaged save. When the main save file was damaged, the game rightly went on from the backup, but if another program held the files at that moment, changes from the lost save could slip into the new one on the next start.
 - A damaged playtest log can't freeze the report. A line whose clock is years away from the rest is named and left out instead of being played up to, and a log whose supplies or starting clock can't be right is refused with the reason.
 - The landlord's reminder comes even when rent is due on day 2. The reminder goes out at wake-up the day before, and a run that starts at that very minute skipped it.

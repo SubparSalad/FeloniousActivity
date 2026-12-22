@@ -71,7 +71,7 @@ The first column is what you saw. The second is the row of the [report](session-
 | You saw | Check this in the report | Then try |
 | --- | --- | --- |
 | Days drag. They're awake with nothing to do | *Nothing needed doing*, *Longest stretch of nothing*, *First sleep* | First: did they know they could sleep? If they did, a shorter day: `RealMinutesPerGameDay` in `DT_GameRules` (**DayLength**) |
-| Too much at once. Knocks go unanswered, texts run out | *Lost: price, no answer, too light* | A longer day (**DayLength**), or `DoorWaitMinutes` in `DT_GameRules` |
+| Too much at once. Knocks go unanswered, texts run out | *Lost*: the second number, no answer | A longer day (**DayLength**), or `DoorWaitMinutes` in `DT_GameRules` |
 | Their own harvest comes too late | *First sale of their own harvest* | `BiologySpeed` in `DT_PlantRules` (**GrowSpeed**). A faster plant is also a smaller one, so watch *harvest*. Or **DayLength** |
 | Rent never worried them | *Rent*: more left over than the rent itself | Rent up: `FixedAmountUSD` in `DT_Bills` (**Rent**). Or fewer orders: `OrdersPerWeek` in `DT_Customers` (**OrdersPerWeek**) |
 | Evicted, though they played sensibly | *Rent*, *Sales*, *First harvest* | If the harvest was good and the sales were few: **OrdersPerWeek** or **BuyersPay**. If the harvest was small: read *The plant* below first. If it was close: `StartingCashUSD` in `DT_GameRules` (**StartingCash**) |
@@ -96,9 +96,10 @@ The first column is what you saw. The second is the row of the [report](session-
 | Bags come out light and nobody minds | *Bags (light, heavy)* | `LightBagToleranceGrams` in `DT_Customers`, down |
 | Trimming is a chore, or too easy | your notes | `PerfectBand` and `Window` of `Trim_Hand_1` in `DT_RecipeSteps` |
 | Nobody ever haggles | *Haggles*: 0, 0, and *Highest price asked* still at the start price | `PaysPerGramUSD` in `DT_Customers`, down a dollar, so the starting price is above it. Or `StartingPricePerGramUSD` in `DT_GameRules`, up (**AskingPrice**). If they never opened the price screen, it's teaching |
-| Everybody walks off | *Lost*: the first number | `HaggleLimitPerGramUSD` in `DT_Customers`, up (**BuyersPay** moves it and the price they pay together) |
+| Everybody walks off | *Lost*: the first number, price | `HaggleLimitPerGramUSD` in `DT_Customers`, up (**BuyersPay** moves it and the price they pay together) |
+| They open the door with nothing ready to sell | *Lost*: the third number, sent away | `DoorWaitMinutes` in `DT_GameRules`, up, if they were still weighing. If they had no product left, look at *Sales* first |
 | Holding the price never costs anything | *Haggles: held*, with nothing lost | `WalkAwayChanceAtLimit` in `DT_Customers`, up |
-| The knock comes when they can't get there | *Lost*: the second number | `DoorWaitMinutes` in `DT_GameRules`, up |
+| The knock comes when they can't get there | *Lost*: the second number, no answer | `DoorWaitMinutes` in `DT_GameRules`, up |
 
 Things that are never in a table: how a pour sounds, how clear the droop is, whether the cash feels good in the hand. Those are sounds, materials and animation. Describe them to Claude in the tester's words.
 

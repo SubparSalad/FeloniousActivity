@@ -94,6 +94,7 @@ SIM_TEST("session log: every line the game writes keeps its wording, so old logs
 		{ BagOffered(4, 2), "Sale.Bag.Offered order=4 bag=2" },
 		{ HaggleAnswered(4, true), "Sale.Haggle.Answered order=4 answer=hold" },
 		{ HaggleAnswered(4, false), "Sale.Haggle.Answered order=4 answer=middle" },
+		{ DoorAnswered(4), "Visitor.Answered order=4" },
 		{ SentAway(4), "Visitor.SentAway order=4" },
 		{ SleepStarted(), "Time.Sleep.Started" },
 		{ Woke(), "Time.Sleep.Ended" },

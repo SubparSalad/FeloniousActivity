@@ -1410,6 +1410,12 @@ namespace
 						R.KnocksMissedAsleep += 1;
 						break;
 					}
+					Log(SessionSim::DoorAnswered(Event.OrderId));
+					if (!EconomySim::AnswerDoor(Economy, Setup(), Event.OrderId, More))
+					{
+						Problem("the selling model has nobody at the door for a knock that was just heard");
+					}
+					LogMore();
 					if (BagFor(Event.OrderId) == nullptr)
 					{
 						// Still to bag: the customer waits at the chain while it's weighed.
@@ -2518,6 +2524,32 @@ SIM_TEST("week playthrough: ways to fill the quiet opening days, each played 100
 	std::printf("    %d weeks in %.2f s\n", Runs * 3 * static_cast<int>(std::size(OpeningDayVariants)), Seconds);
 }
 
+SIM_TEST("week playthrough: on day one the phone buzzes within the first few real minutes, as the first ten minutes are planned")
+{
+	// docs/first-ten-minutes.md plans Lenny's first text at about 2:40. It teaches the scale and the door that
+	// evening, so a slow one leaves a new player with nothing to do: before FirstTextBeforeHour it took 6:29 in
+	// one run of ten. Measured from waking up, for a player who stays up all day.
+	std::vector<double> Minutes;
+	for (int Run = 1; Run <= Runs; ++Run)
+	{
+		const FWeekResult Week = PlayWeek(Careful, static_cast<std::uint64_t>(Run));
+		const auto First = std::find_if(Week.Events.begin(), Week.Events.end(),
+			[](const EconomySim::FEvent& Event) { return Event.Type == EconomySim::EEventType::OrderTexted; });
+		EXPECT_TRUE(First != Week.Events.end() && EconomySim::DayOf(First->Minute) == 1, "the first text comes on day 1");
+		if (First != Week.Events.end())
+		{
+			Minutes.push_back(World().RealMinutesOf(First->Minute - At(1, Setup().Rules.WakeUpHour)));
+		}
+	}
+	std::sort(Minutes.begin(), Minutes.end());
+	if (!Minutes.empty())
+	{
+		EXPECT_LT(Minutes.back(), 4.0, "real minutes from waking up to the first text, in the slowest of 100 runs");
+		std::printf("    real minutes from waking up to the first text: fastest %.1f, typical %.1f, slowest %.1f\n", Minutes.front(), Median(Minutes),
+			Minutes.back());
+	}
+}
+
 SIM_TEST("week playthrough: a careful player's week with a stash jar of 8 g in the closet, day by day")
 {
 	FVariant Stash;
@@ -2707,6 +2739,85 @@ SIM_TEST("session replay: a call the game forgot to log, or a table changed sinc
 	Faster.Plants.Rules["VersionOne"].BiologySpeed *= 1.1f;
 	const SessionReplay::FReplay Grown = Replay(Text, Faster);
 	EXPECT_TRUE(!Grown.Differences.empty() && Grown.Differences[0].find("Grow.") != std::string::npos, "a faster plant is noticed at the plant");
+}
+
+SIM_TEST("session replay: a door opened to a customer who still leaves with nothing isn't counted as nobody answering")
+{
+	FRunOptions Logging;
+	Logging.LogFromDay = 1;
+	const SessionSim::FLog Week = SessionSim::ParseLog(PlayWeek(Careful, 1, Logging).SessionLog);
+	const auto Knock = std::find_if(Week.Lines.begin(), Week.Lines.end(),
+		[](const SessionSim::FLine& Line) { return Line.Is(SessionSim::OutcomeName(EconomySim::EEventType::VisitorArrived)); });
+	EXPECT_TRUE(Knock != Week.Lines.end(), "somebody knocks in the week");
+	if (Knock == Week.Lines.end())
+	{
+		return;
+	}
+	// The week up to that knock, and then nothing but what the player did about the door.
+	std::string UpToTheKnock;
+	for (auto Line = Week.Lines.begin(); Line <= Knock; ++Line)
+	{
+		UpToTheKnock += SessionSim::Format(*Line);
+	}
+	std::int64_t Order = 0;
+	Knock->GetWhole("order", Order);
+	const auto Opened = [&Knock](std::int64_t OrderId)
+	{
+		SessionSim::FLine Line = SessionSim::DoorAnswered(static_cast<int>(OrderId));
+		Line.RealMs = Knock->RealMs;
+		Line.GameMinute = Knock->GameMinute;
+		Line.Player = 1;
+		return SessionSim::Format(Line);
+	};
+	SessionSim::FLine Left = *Knock; // the same order, customer, bag and visit
+	Left.Kind = SessionSim::OutcomeName(EconomySim::EEventType::VisitorLeft);
+	Left.GameMinute += Setup().Rules.DoorWaitMinutes;
+
+	const SessionReplay::FReplay Ignored = Replay(UpToTheKnock + SessionSim::Format(Left));
+	EXPECT_TRUE(Ignored.bPlayed && Ignored.Differences.empty(), "nobody opened: " + JoinFirst(Ignored.Differences, 2));
+	EXPECT_TRUE(Ignored.Facts.GaveUp == 1 && Ignored.Facts.SentAway == 0, "that customer found nobody in");
+
+	const SessionReplay::FReplay Standing = Replay(UpToTheKnock + Opened(Order) + SessionSim::Format(Left));
+	EXPECT_TRUE(Standing.bPlayed && Standing.Differences.empty(), "the door opened: " + JoinFirst(Standing.Differences, 2));
+	EXPECT_TRUE(Standing.Facts.GaveUp == 0 && Standing.Facts.SentAway == 1, "that one saw you and left with nothing");
+
+	// A sitting that starts from a save made with them standing in the open door.
+	const auto FromSave = [&Knock](const EconomySim::FEconomy& Economy)
+	{
+		std::string Saved;
+		std::vector<SessionSim::FLine> Start = { SessionSim::Started(SimulatedBuild, "VersionOne", "Careful") };
+		for (const SaveSim::FChange& Change : SaveSim::EconomyChanges(SaveSim::WriteEconomy(Economy, Setup())))
+		{
+			Start.push_back(SessionSim::State(Change.Id, Change.Section));
+		}
+		for (SessionSim::FLine& Line : Start)
+		{
+			Line.GameMinute = Knock->GameMinute;
+			Saved += SessionSim::Format(Line);
+		}
+		return Saved;
+	};
+	EconomySim::FEconomy AtTheDoor = Replay(UpToTheKnock + Opened(Order)).Economy;
+	const SessionReplay::FReplay Later = Replay(FromSave(AtTheDoor) + SessionSim::Format(Left));
+	EXPECT_TRUE(Later.bPlayed && Later.Differences.empty(), "from the save: " + JoinFirst(Later.Differences, 2) + JoinFirst(Later.Problems, 2));
+	EXPECT_TRUE(Later.Facts.GaveUp == 0 && Later.Facts.SentAway == 1, "the save remembers that they saw you");
+
+	// The same with a haggle going on, saved by a game from before the door was written down. Nobody haggles through a shut door.
+	const auto Haggler = std::find_if(AtTheDoor.Orders.begin(), AtTheDoor.Orders.end(), [Order](const EconomySim::FOrder& Open) { return Open.Id == Order; });
+	EXPECT_TRUE(Haggler != AtTheDoor.Orders.end(), "their order is open");
+	if (Haggler != AtTheDoor.Orders.end())
+	{
+		Haggler->Status = EconomySim::EOrderStatus::Haggling;
+		Haggler->LeaveMinute = Left.GameMinute;
+		Haggler->bDoorAnswered = false;
+		const SessionReplay::FReplay Older = Replay(FromSave(AtTheDoor) + SessionSim::Format(Left));
+		EXPECT_TRUE(Older.bPlayed && Older.Differences.empty(), "from the older save: " + JoinFirst(Older.Differences, 2) + JoinFirst(Older.Problems, 2));
+		EXPECT_TRUE(Older.Facts.GaveUp == 0 && Older.Facts.SentAway == 1, "somebody who was haggling had seen you, whatever the save says");
+	}
+
+	const SessionReplay::FReplay Nobody = Replay(UpToTheKnock + Opened(Order + 100));
+	EXPECT_TRUE(Nobody.Differences.size() == 1 && Nobody.Differences[0].find("Visitor.Answered") != std::string::npos,
+		"a door opened to somebody who never knocked is noticed and named");
 }
 
 SIM_TEST("session replay: a hair's difference in weight, as another compiler may give, isn't called a difference")

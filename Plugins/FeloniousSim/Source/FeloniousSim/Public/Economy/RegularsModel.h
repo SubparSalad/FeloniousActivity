@@ -48,7 +48,7 @@ namespace EconomySim
 		SoldBadBatch,    // product that made them sick (version 4: nothing raises it yet)
 		SlowReply,       // you answered their text long after it came
 		NoReply,         // you never answered their text
-		SentAway,        // you closed the door on them without selling
+		SentAway,        // you closed the door on them without selling, or left them standing there until they went
 		None             // no event: also the number of events
 	};
 

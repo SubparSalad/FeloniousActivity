@@ -320,7 +320,7 @@ Holding E on the mattress fades to black, the night passes and the game saves. T
 | On screen | Data |
 | --- | --- |
 | Day name and number | The day that just ended. |
-| The money line | One `DT_Barks` line from the Narrator's summary situations, picked in this order: `RentTomorrow`, `RentPaid`, `Shorted`, `NoSales`, `GoodDay`, and `FirstDay` on day 1. `NoSales` and `FirstDay` talk about a living plant, so they stay off when the plant line is one of its first two. If nobody went to bed, `PassedOut` comes first. |
+| The money line | One `DT_Barks` line from the Narrator's summary situations, picked in this order: `RentTomorrow` (or `RentTomorrowCovered` when the jar already holds the rent), `RentPaid`, `Shorted`, `NoSales`, `GoodDay`, and `FirstDay` on day 1. `NoSales` and `FirstDay` talk about a living plant, so they stay off when the plant line is one of its first two. If nobody went to bed, `PassedOut` comes first. |
 | The plant line | Only when something is wrong with the plant or it's ready. One line, the most urgent: `PlantDied`, `NothingPlanted`, `PlantReady`, `Burned`, `Soggy`, `Thirsty`, `Stretching`. The server picks it from the plant at bedtime ([when each shows](../first-ten-minutes.md#lines-this-page-added)). |
 | Money | `MoneyInUSD`, `MoneyOutUSD` and `CashAtEndUSD` from `LastDay` in the economy view. Rent taken that day counts as money out. |
 | Rent | `RentUSD` and `DaysUntilRent`, with seven dots for the week: a ring on today, a bigger amber dot with a $ on rent day. |

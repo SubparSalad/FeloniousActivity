@@ -64,7 +64,7 @@ Order_Time,1,Screen,Around {Time},When the customer will knock.
 Order_Price,1,Screen,{Price} at your price,What the ordered bag costs at the price the player has set.
 Order_Accepted,1,Screen,Accepted,How an order stands or ended. Shown on the order card and under the text.
 Order_Declined,1,Screen,Declined,The player said no.
-Order_Missed,1,Screen,Missed,Nobody answered the text or the door in time.
+Order_Missed,1,Screen,Missed,"Nobody answered the text or the door in time, or the customer got tired of standing there."
 Order_Sold,1,Screen,Sold,
 Order_WalkedAway,1,Screen,Walked away,The customer left over the price.
 Order_SentAway,1,Screen,Sent away,The player shut the door on the customer.
