@@ -65,10 +65,9 @@ Work done through the Unreal MCP plugin, or any experiment you might throw away,
 
 ## Making a build
 
-When a build is ready to share (the first one will be 0.1.0, the one-room prototype):
+A build is the game as a folder of its own, for people without Unreal. [Making a build](making-a-build.md) goes through it click by click: the version number, the [changelog](../../CHANGELOG.md) (`bash Tools/draft-changelog.sh` drafts it), the [patch notes](../patch-notes/README.md), the build, and the tag on GitHub.
 
-1. In Unreal, use **Platforms → Linux → Package Project** and save the build to a folder **outside** the repository, such as `~/Dev/Builds`.
-2. Run `bash Tools/draft-changelog.sh` (or ask Claude to) to draft the list of changes since the last build. In [CHANGELOG.md](../../CHANGELOG.md), rename **Unreleased** to the version and date, such as `## [0.1.0] - 2027-03-14`, and start a new empty **Unreleased** section above it.
-3. Write the player-facing patch notes in [docs/patch-notes](../patch-notes/README.md).
-4. Commit as `docs: release 0.1.0` and push.
-5. On GitHub, open **Releases → Draft a new release**, create the tag `v0.1.0`, paste the patch notes, and publish.
+Two things to know before then:
+
+- **Builds stay out of the repository** and off GitHub's releases, which anyone can open. They go in `~/Dev/Builds`.
+- **Every build somebody else gets has its own version number and tag,** such as `v0.1.0`. That's how the checks know which saves are out there.

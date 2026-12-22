@@ -3,6 +3,8 @@
 
 #include "Hallway/HallwayDataRows.h"
 
+#include "Core/ModelNames.h"
+
 namespace
 {
 	std::string ToModelText(const FName& Name)
@@ -19,7 +21,7 @@ namespace
 	int32 NameColumn(const FName& Value, const char* const* Names, int32 Count, const TCHAR* Table, const FName& Row,
 		const TCHAR* Column, TArray<FString>& OutProblems)
 	{
-		const int32 Index = HallwaySim::FindName(Names, Count, TCHAR_TO_UTF8(*Value.ToString()));
+		const int32 Index = FindModelName(Names, Count, Value);
 		if (Index < 0)
 		{
 			OutProblems.Add(FString::Printf(TEXT("%s row %s: %s %s isn't a name the hallway model knows"),
@@ -52,9 +54,8 @@ bool BuildHallwayData(const UDataTable* PeopleTable, const UDataTable* RoutinesT
 	const UDataTable* ReactionsTable, int32 DemoVersion, const TArray<FName>& HeatLevelNames, int32 StartDayOfWeek,
 	float RealMinutesPerGameDay, HallwaySim::FSetup& OutSetup, TArray<FString>& OutProblems)
 {
-	using namespace HallwaySim;
 	const int32 ProblemsBefore = OutProblems.Num();
-	OutSetup = FSetup{};
+	OutSetup = HallwaySim::FSetup{};
 	OutSetup.StartDayOfWeek = StartDayOfWeek;
 	OutSetup.RealMinutesPerGameDay = RealMinutesPerGameDay;
 
@@ -71,12 +72,12 @@ bool BuildHallwayData(const UDataTable* PeopleTable, const UDataTable* RoutinesT
 		{
 			continue;
 		}
-		FPerson Out;
+		HallwaySim::FPerson Out;
 		Out.Name = ToModelText(Pair.Key);
-		Out.ComesFrom = static_cast<EFrom>(NameColumn(Row.ComesFrom, FromNames, FromCount, Table, Pair.Key, TEXT("ComesFrom"), OutProblems));
+		Out.ComesFrom = static_cast<HallwaySim::EFrom>(NameColumn(Row.ComesFrom, HallwaySim::FromNames, HallwaySim::FromCount, Table, Pair.Key, TEXT("ComesFrom"), OutProblems));
 		Out.WalkCmPerSec = Row.WalkCmPerSec;
 		Out.KnockAgainMinutes = Row.KnockAgainMinutes;
-		Out.IfBusy = static_cast<EWait>(NameColumn(Row.IfBusy, WaitNames, WaitCount, Table, Pair.Key, TEXT("IfBusy"), OutProblems));
+		Out.IfBusy = static_cast<HallwaySim::EWait>(NameColumn(Row.IfBusy, HallwaySim::WaitNames, HallwaySim::WaitCount, Table, Pair.Key, TEXT("IfBusy"), OutProblems));
 		Out.bPolice = Row.bPolice;
 		OutSetup.People.push_back(Out);
 	}
@@ -84,7 +85,7 @@ bool BuildHallwayData(const UDataTable* PeopleTable, const UDataTable* RoutinesT
 	for (const TPair<FName, uint8*>& Pair : PeopleTable->GetRowMap())
 	{
 		const FHallPersonRow& Row = *reinterpret_cast<const FHallPersonRow*>(Pair.Value);
-		const int32 Index = FindPerson(OutSetup, ToModelText(Pair.Key));
+		const int32 Index = HallwaySim::FindPerson(OutSetup, ToModelText(Pair.Key));
 		if (Index >= 0)
 		{
 			OutSetup.People[static_cast<size_t>(Index)].FirstVisitWith =
@@ -103,14 +104,14 @@ bool BuildHallwayData(const UDataTable* PeopleTable, const UDataTable* RoutinesT
 			{
 				continue;
 			}
-			FRoutine Out;
+			HallwaySim::FRoutine Out;
 			Out.Name = ToModelText(Pair.Key);
 			Out.Person = PersonColumn(OutSetup, Row.Person, false, Table, Pair.Key, TEXT("Person"), OutProblems);
-			Out.Days = static_cast<EDays>(NameColumn(Row.Days, DaysNames, DaysCount, Table, Pair.Key, TEXT("Days"), OutProblems));
+			Out.Days = static_cast<HallwaySim::EDays>(NameColumn(Row.Days, HallwaySim::DaysNames, HallwaySim::DaysCount, Table, Pair.Key, TEXT("Days"), OutProblems));
 			Out.FromMinute = ToMinutes(Row.FromHour);
 			Out.ToMinute = ToMinutes(Row.ToHour);
 			Out.VaryMinutes = Row.VaryMinutes;
-			Out.Place = static_cast<EPlace>(NameColumn(Row.Place, PlaceNames, PlaceCount, Table, Pair.Key, TEXT("Place"), OutProblems));
+			Out.Place = static_cast<HallwaySim::EPlace>(NameColumn(Row.Place, HallwaySim::PlaceNames, HallwaySim::PlaceCount, Table, Pair.Key, TEXT("Place"), OutProblems));
 			if (!Row.FromHeat.IsNone())
 			{
 				const int32 Level = HeatLevelNames.IndexOfByKey(Row.FromHeat);
@@ -139,20 +140,20 @@ bool BuildHallwayData(const UDataTable* PeopleTable, const UDataTable* RoutinesT
 			{
 				continue;
 			}
-			FVisit Out;
+			HallwaySim::FVisit Out;
 			Out.Name = ToModelText(Pair.Key);
 			Out.Person = PersonColumn(OutSetup, Row.Person, false, Table, Pair.Key, TEXT("Person"), OutProblems);
 			Out.With = PersonColumn(OutSetup, Row.With, true, Table, Pair.Key, TEXT("With"), OutProblems);
-			Out.Cause = static_cast<ECause>(NameColumn(Row.Cause, CauseNames, CauseCount, Table, Pair.Key, TEXT("Cause"), OutProblems));
+			Out.Cause = static_cast<HallwaySim::ECause>(NameColumn(Row.Cause, HallwaySim::CauseNames, HallwaySim::CauseCount, Table, Pair.Key, TEXT("Cause"), OutProblems));
 			Out.Day = Row.Day;
-			Out.Mood = static_cast<EMood>(NameColumn(Row.Mood, MoodNames, MoodCount, Table, Pair.Key, TEXT("Mood"), OutProblems));
+			Out.Mood = static_cast<HallwaySim::EMood>(NameColumn(Row.Mood, HallwaySim::MoodNames, HallwaySim::MoodCount, Table, Pair.Key, TEXT("Mood"), OutProblems));
 			Out.AfterMinutes = Row.AfterMinutes;
 			Out.FromMinute = ToMinutes(Row.FromHour);
 			Out.ToMinute = ToMinutes(Row.ToHour);
 			Out.bTodayOnly = Row.bTodayOnly;
-			Out.Spot = static_cast<ESpot>(NameColumn(Row.Place, SpotNames, SpotCount, Table, Pair.Key, TEXT("Place"), OutProblems));
+			Out.Spot = static_cast<HallwaySim::ESpot>(NameColumn(Row.Place, HallwaySim::SpotNames, HallwaySim::SpotCount, Table, Pair.Key, TEXT("Place"), OutProblems));
 			Out.WaitMinutes = Row.WaitMinutes;
-			Out.IfNoAnswer = static_cast<ENoAnswer>(NameColumn(Row.IfNoAnswer, NoAnswerNames, NoAnswerCount, Table, Pair.Key, TEXT("IfNoAnswer"), OutProblems));
+			Out.IfNoAnswer = static_cast<HallwaySim::ENoAnswer>(NameColumn(Row.IfNoAnswer, HallwaySim::NoAnswerNames, HallwaySim::NoAnswerCount, Table, Pair.Key, TEXT("IfNoAnswer"), OutProblems));
 			OutSetup.Visits.push_back(Out);
 		}
 	}
@@ -171,15 +172,15 @@ bool BuildHallwayData(const UDataTable* PeopleTable, const UDataTable* RoutinesT
 			{
 				continue;
 			}
-			FReaction Out;
+			HallwaySim::FReaction Out;
 			Out.Name = ToModelText(Pair.Key);
 			Out.Person = PersonColumn(OutSetup, Row.Person, false, Table, Pair.Key, TEXT("Person"), OutProblems);
-			Out.Trigger = static_cast<ETrigger>(NameColumn(Row.Trigger, TriggerNames, TriggerCount, Table, Pair.Key, TEXT("Trigger"), OutProblems));
+			Out.Trigger = static_cast<HallwaySim::ETrigger>(NameColumn(Row.Trigger, HallwaySim::TriggerNames, HallwaySim::TriggerCount, Table, Pair.Key, TEXT("Trigger"), OutProblems));
 			Out.AtLeast = Row.AtLeast;
 			Out.bAnywhere = Row.Where == FName(TEXT("Any"));
 			if (!Out.bAnywhere)
 			{
-				Out.Where = static_cast<EPlace>(NameColumn(Row.Where, PlaceNames, PlaceCount, Table, Pair.Key, TEXT("Where"), OutProblems));
+				Out.Where = static_cast<HallwaySim::EPlace>(NameColumn(Row.Where, HallwaySim::PlaceNames, HallwaySim::PlaceCount, Table, Pair.Key, TEXT("Where"), OutProblems));
 			}
 			Out.Priority = Row.Priority;
 			OutSetup.Reactions.push_back(Out);
@@ -190,7 +191,7 @@ bool BuildHallwayData(const UDataTable* PeopleTable, const UDataTable* RoutinesT
 		OutProblems.Add(TEXT("DT_HallReactions is missing or isn't a Hall Reaction Row table"));
 	}
 
-	for (const std::string& Problem : ValidateSetup(OutSetup))
+	for (const std::string& Problem : HallwaySim::ValidateSetup(OutSetup))
 	{
 		OutProblems.Add(UTF8_TO_TCHAR(Problem.c_str()));
 	}

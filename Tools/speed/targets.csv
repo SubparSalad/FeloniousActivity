@@ -1,0 +1,3 @@
+Name,For,AverageFps,SlowFps,FreezeMs,VideoMemoryGB,GameMemoryGB,Settings
+ThisPC,the RX 6700 XT PC the game is made on,80,60,100,6,4,"1920 x 1080, High, no frame rate limit"
+Deck,a Steam Deck,36,30,100,,4,"1280 x 800, Medium, render scale 67%, no frame rate limit"

@@ -37,7 +37,7 @@ The game's simulations live in a plugin, `Plugins/FeloniousSim`, which has been 
 | The build stops with red `error:` lines | Normal for a first build. Paste nothing: Claude reads the build output itself. If it's stuck after three tries, ask it to explain the error in plain words before trying again |
 | Felonious Sim isn't in the Plugins list | The `.uproject` change didn't save, or the plugin folder isn't at `Plugins/FeloniousSim`. Ask Claude to check both |
 
-More in [When it doesn't work](when-it-doesnt-work.md#the-build-and-the-plugin).
+[Your first build](../first-build.md#the-plugins-first-build) explains what these errors mean, and how to stop for the day without losing anything. More in [When it doesn't work](when-it-doesnt-work.md#the-build-and-the-plugin).
 
 ### Part 2: A game state, and the server in charge
 
@@ -169,7 +169,7 @@ This one is all yours, in Blueprints. A door is a Blueprint job in CLAUDE.md.
 
 1. In `Environment/Studio`, right-click → **Blueprint Class → Actor**, named `BP_FrontDoor`. Open it.
 2. **Class Defaults:** tick **Replicates**.
-3. **Components:** with **DefaultSceneRoot** selected, click **Add** → **Static Mesh**, name it `Door`, and set its mesh to `SM_FrontDoor`. Its pivot is the bottom of the hinge edge, so the root sits at the hinge. Add another Static Mesh, `Chain`, with `SM_DoorChain`, attached to the root (not the door), and move it to where the chain plate sits on the frame, 160 cm up on the side away from the hinge: Location 108, 4, 158.5 and Rotation Z 180 relative to the root, which is the `DoorChain` row of the [studio layout](../../level/studio-layout.md#placement-table).
+3. **Components:** with **DefaultSceneRoot** selected, click **Add** → **Static Mesh**, name it `Door`, and set its mesh to `SM_FrontDoor`. Its pivot is the bottom of the hinge edge, so the root sits at the hinge. Add another Static Mesh, `Chain`, with `SM_DoorChain`, attached to the root (not the door), and move it to where the chain plate sits on the frame, 160 cm up on the side away from the hinge: Location 108, 2.5, 158.5 and Rotation Z 180 relative to the root, which is the `DoorChain` row of the [studio layout](../../level/studio-layout.md#placement-table).
 4. **Class Settings → Interfaces → Add → BPI_Usable.** Compile. `Get Use Prompt` and `On Used` now appear under **Interfaces** in the My Blueprint panel.
 5. **Variables:**
 
@@ -356,13 +356,21 @@ The game uses Esc to back out of every screen and to pause. In the editor, Esc s
 
 1. Drag `SM_WallClock.glb`, `SM_WallClock_HourHand.glb` and `SM_WallClock_MinuteHand.glb` from `SourceArt/Environment/Studio/` into `Environment/Studio`.
 2. Make `BP_WallClock` (Actor). Add three Static Mesh components: `Face` (`SM_WallClock`), and `HourHand` and `MinuteHand`, both attached to `Face` at 0, 0, 0. The hands' pivots are already at the clock's center.
-3. **Work out which way the hands turn.** In the viewport, select `MinuteHand` and change its **Rotation**: try **X (Roll)** first. If the hand sweeps around the face, that's the axis. If it swings out of the face, put Roll back and try **Y (Pitch)**. Note which one it is.
+3. **Work out which way the hands turn.** In the viewport, select `MinuteHand` and change its **Rotation**: try **Y (Pitch)** first. If the hand sweeps around the face, that's the axis. If it swings out of the face, put Pitch back to 0 and try **X (Roll)**. Note which one it is.
 4. **Event Graph:** from **Event BeginPlay**, add **Set Timer by Event** with **Time** 0.25 and **Looping** ticked. Drag from its red **Event** pin and add a **Custom Event**, `UpdateHands`. In `UpdateHands`:
    - **Get Game State** → **Cast To BP_GameState** → get **Game Clock** → **Get Hour Of Day**. It's a number from 0 to 24, such as 13.5 for half past one.
    - Minute hand angle: **Fraction** of the hour × 360.
    - Hour hand angle: (hour **%** 12) × 30. (The `%` node is the remainder.)
-   - **Set Relative Rotation** on each hand, putting the angle on the axis you found. If the hands run backwards, multiply by -1.
-5. Place it on a wall where you can see it from the mattress, about 200 cm up.
+   - **Set Relative Rotation** on each hand, putting the angle on the axis you found. If the hands run backwards, multiply by -1. On Pitch they should need it.
+5. **Hang it on the wall.** It goes on the closet's front wall, facing the mattress. The numbers are the `WallClock` row of the [studio layout](../../level/studio-layout.md#placement-table).
+   1. Click **Compile**, then **Save**, and go back to the `L_Studio` tab at the top.
+   2. If you placed clock models by hand in [session 13](../first-month/week-3.md#session-13-door-window-closet-and-furniture), type `clock` in the **Outliner**'s search box, click each one it finds and press **Delete**. Then clear the search box.
+   3. Press **Ctrl+Space** to open the Content Drawer, find `BP_WallClock`, and drag it into the room. Anywhere will do.
+   4. It's still selected. In **Details**, under **Transform**, click in Location's first box and type `220`, press **Tab**, type `115`, press **Tab**, type `190`, press **Enter**.
+   5. In Rotation's third box (Z), type `90` and press **Enter**. The first two stay 0.
+   6. Click in the viewport and press **F** to fly to it. You should see the clock's face from inside the room.
+
+   **Nobody has checked the 90 in Unreal yet.** It's worked out from how Unreal imports models. If the clock is buried in the wall, type `-90` in that third box instead and tell Claude, so the table can be fixed.
 
 This runs on every PC, which is right: hands are only looks. The time itself comes from the server.
 
@@ -394,6 +402,7 @@ This runs on every PC, which is right: hands are only looks. The time itself com
 
 | You see | Try |
 | --- | --- |
+| The clock isn't on the wall, or only a flickering disk is | It's facing into the wall, so its face and hands are inside it. Change its Rotation Z from 90 to -90, or from -90 to 90 |
 | The hands don't move | Check the Cast To BP_GameState succeeds: put a **Print String** on its **Cast Failed** pin. If it fails, the game mode isn't using `BP_GameState` (week 1, part 2) |
 | The day is still 15 minutes long | The reimport didn't happen, or the CSV wasn't saved. Open `DT_GameRules` in Unreal and check the number. Is **Game Rules** on the clock set to `VersionOne`? |
 | The window never goes dark | The sun's **Mobility** isn't Movable, or the Sky Light's **Real Time Capture** is off. Check `BP_DayNight`'s **Sun** is set. A fixed exposure from session 14 can hide the change: set **Min EV100** and **Max EV100** lower, or remove the volume to compare |
