@@ -65,7 +65,11 @@ export function createRoom({ host, strip, scenes, settings, onSpot, onUse }) {
     tab.type = 'button';
     tab.dataset.spot = scene.id;
     tab.innerHTML = `<svg viewBox="0 0 30 26" aria-hidden="true">${scene.icon}</svg><span>${scene.name}</span>`;
-    tab.addEventListener('click', () => goTo(scene.id));
+    tab.addEventListener('click', () => {
+      // Tapping the place you are in puts down the phone, or steps away from the scale.
+      if (scene.id === state.spot && onSpot) onSpot(scene.id);
+      goTo(scene.id);
+    });
     strip.appendChild(tab);
   }
 
@@ -133,6 +137,7 @@ export function createRoom({ host, strip, scenes, settings, onSpot, onUse }) {
 
   // What a thing's chip says right now, or null for no chip.
   function chipFor(thing, now) {
+    if (thing.shared) return null; // one chip speaks for a whole row
     if (state.running && state.running.thing.id === thing.id && thing.stopVerb) {
       return { text: thing.stopVerb, kind: 'go' };
     }
@@ -152,6 +157,7 @@ export function createRoom({ host, strip, scenes, settings, onSpot, onUse }) {
   }
 
   function drawThings(part, things, shown) {
+    const focused = part.hots.contains(document.activeElement) ? document.activeElement.dataset.thing : '';
     part.hots.innerHTML = '';
     part.chips.innerHTML = '';
     const size = (CHIP_PX * state.textScale) / state.scale;
@@ -171,12 +177,14 @@ export function createRoom({ host, strip, scenes, settings, onSpot, onUse }) {
       const padX = Math.max(0, (least - w) / 2);
       const padY = Math.max(0, (least - h) / 2);
       el('rect', { class: 'hit', x: x - padX, y: y - padY, width: w + padX * 2, height: h + padY * 2, rx: 6 }, group);
+      if (thing.id === focused) group.focus({ preventScroll: true }); // a keyboard stays on the thing it was on
 
       const chip = shown[index];
       const [cx, cy] = thing.chipAt || [x + w / 2, y - 8];
       if (!chip) {
         // No words, but a quiet dot says "this is a thing" while hints are on.
-        if (settings.hintMode() !== 'Off' && (usable || thing.reason)) {
+        const spoken = thing.shared && settings.showsHint(thing.hintKey);
+        if (settings.hintMode() !== 'Off' && !spoken && (usable || thing.reason)) {
           const [dotX, dotY] = thing.dotAt || [cx, cy + 4];
           el('circle', { class: 'dot', cx: dotX, cy: dotY, r: usable ? 2.6 : 2, 'fill-opacity': usable ? 0.85 : 0.4 }, part.chips);
         }

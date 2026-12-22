@@ -6,7 +6,6 @@ import { painter } from './dom.js';
 import { reasonText } from './words.js';
 
 const MOST_TRAYS = 3; // trays of buds that fit behind the scale
-const MOST_BAGS = 4; // piles of bags that fit on the table's front edge
 
 // Bags that look the same share a pile. You can't tell a light one by looking.
 export function bagPiles(bags) {
@@ -19,7 +18,12 @@ export function bagPiles(bags) {
   return piles;
 }
 
-const pileX = (index) => 178 + index * 52;
+// Where each pile stands on the table's front edge. Up to four have room to spare; more stand
+// closer together and start nearer the phone, so that every one can still be picked up.
+function pileSpots(count) {
+  const [first, gap] = count > 4 ? [152, 182 / (count - 1)] : [178, 52];
+  return { gap, x: (index) => first + index * gap };
+}
 
 export function createTable(game) {
   const paint = painter();
@@ -76,12 +80,13 @@ export function createTable(game) {
       paint(root, 'phone', [view.phone.lit, page.buzzing, ui.timeText], () => `<g transform="translate(84 492) scale(1.35)"><g class="${page.buzzing ? 'buzzing' : ''}">${art.phone(view.phone.lit, ui.timeText)}</g></g>`);
       const held = page.heldBag;
       const piles = bagPiles(view.bags.filter((b) => b.number !== held));
-      paint(root, 'bags', piles, () => piles.slice(0, MOST_BAGS).map((pile, i) => {
+      const spots = pileSpots(piles.length);
+      paint(root, 'bags', piles, () => piles.map((pile, i) => {
         const size = rules.packages.find((p) => p.row === pile.size);
         const more = Math.min(3, pile.numbers.length) - 1;
         let out = '';
-        for (let n = more; n >= 0; n -= 1) out += `<g transform="translate(${pileX(i) + n * 4} ${528 - n * 4})">${art.bag(pile.product, size.displayName, 0.98)}</g>`;
-        if (pile.numbers.length > 1) out += `<g transform="translate(${pileX(i) + 20} ${474 - more * 4})"><circle r="10" fill="#101215" stroke="#f3f1ec"/><text y="4" text-anchor="middle" font-size="11" font-weight="700" fill="#f3f1ec">${pile.numbers.length}</text></g>`;
+        for (let n = more; n >= 0; n -= 1) out += `<g transform="translate(${spots.x(i) + n * 4} ${528 - n * 4})">${art.bag(pile.product, size.displayName, 0.98)}</g>`;
+        if (pile.numbers.length > 1) out += `<g transform="translate(${spots.x(i) + 20} ${474 - more * 4})"><circle r="10" fill="#101215" stroke="#f3f1ec"/><text y="4" text-anchor="middle" font-size="11" font-weight="700" fill="#f3f1ec">${pile.numbers.length}</text></g>`;
         return out;
       }).join(''));
     },
@@ -94,8 +99,11 @@ export function createTable(game) {
         { id: 'scale', name: 'Scale', box: [172, 414, 102, 52], chipAt: [232, 408], verb: 'Weigh and bag', reason: reasonText(view.can.weigh), mode: 'tap', onTap: () => game.open('station') },
       ];
       if (page.canAt === 'table' && page.held !== 'can') list.push({ id: 'can', name: 'Watering can', box: [2, 364, 84, 54], chipAt: [52, 360], verb: 'Pick up', mode: 'tap', onTap: () => game.pickUp('can') });
-      bagPiles(view.bags.filter((b) => b.number !== page.heldBag)).slice(0, MOST_BAGS).forEach((pile, i) => {
-        list.push({ id: `bag-${pile.numbers[0]}`, name: `${pile.product} bag`, hintKey: 'bag', box: [pileX(i) - 24, 474, 50, 58], chipAt: [pileX(i), 556], verb: 'Pick up', mode: 'tap', onTap: () => game.pickUp(`bag:${pile.numbers[0]}`) });
+      const piles = bagPiles(view.bags.filter((b) => b.number !== page.heldBag));
+      const spots = pileSpots(piles.length);
+      piles.forEach((pile, i) => {
+        const size = ui.rules.packages.find((p) => p.row === pile.size).displayName;
+        list.push({ id: `bag-${pile.numbers[0]}`, name: `${pile.product}, ${size}`, hintKey: 'bag', shared: i > 0, box: [spots.x(i) - spots.gap / 2, 474, spots.gap, 58], chipAt: [(spots.x(0) + spots.x(piles.length - 1)) / 2, 556], dotAt: [spots.x(i), 542], verb: 'Pick up', mode: 'tap', onTap: () => game.pickUp(`bag:${pile.numbers[0]}`) });
       });
       return list;
     },
