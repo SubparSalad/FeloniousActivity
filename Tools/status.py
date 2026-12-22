@@ -139,9 +139,14 @@ def plain(text):
 
 
 def read_settings(repository):
-    systems = tomllib.loads(repository.text(SYSTEMS)).get("system", [])
-    plan = tomllib.loads(repository.text(PLAN))
-    return systems, plan
+    settings = []
+    for name in (SYSTEMS, PLAN):
+        try:
+            settings.append(tomllib.loads(repository.text(name)))
+        except tomllib.TOMLDecodeError as trouble:
+            sys.exit(f"  ✗ {name} can't be read. Look for a missing quote, bracket or comma there: {trouble}.")
+    systems, plan = settings
+    return systems.get("system", []), plan
 
 
 # ------------------------------------------------------------- What each part has
