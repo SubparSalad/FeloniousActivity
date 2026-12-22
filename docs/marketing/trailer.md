@@ -1,4 +1,36 @@
-# Trailer script and shot list (draft in progress)
+# Trailer script and shot list
+
+*Written on 22 December 2026. Nothing here has been filmed, because nothing is playable in Unreal yet.*
+
+**The short version.** One idea, three cuts, each made when the build can show it. All three are filmed through the player's own eyes, in the real game, with its real screens. Every line spoken or shown is already in the game's dialogue tables.
+
+| Cut | Length | Filmed from | Where it goes | Earliest |
+| --- | --- | --- | --- | --- |
+| **A. First look** | 30 s | Demo version 1, gray boxes | Developer places and your own channels. Not Steam. | After build week 22 |
+| **B. The knock** | 50 s | Demo version 2, after the room's art pass | The first Steam page, and the demo | When version 2 is done |
+| **C. Every sale leaves evidence** | 60 s | Stage 3, plus stage 2's arrest scenes | The Early Access page and Next Fest | End of stage 3 |
+
+The dates are in the [calendar](calendar.md). This replaces the trailer beats that used to be in the [store page draft](steam-store-page.md#trailer-beats).
+
+## The idea
+
+**You never leave the room.** There are no swooping cameras and no shots the player couldn't see. The viewer stands where the player stands, so when somebody knocks, they knock on the viewer's door. It's also the cheapest way to film, and Steam wants a page's first trailer to be mostly gameplay ([Valve](https://partner.steamgames.com/doc/store/trailer)).
+
+Six rules for every cut:
+
+1. **Open on a picture that moves, never on black.** Valve warns that a viewer may give you less than 10 seconds, and many watch without sound. So the first frame is a door jumping in its frame, not a knock you have to hear.
+2. **It works muted.** The game's own captions stay on, and the trailer adds few words of its own.
+3. **Each shot shows one thing.** Steam also builds a short silent clip from the first trailer, so shots have to make sense alone.
+4. **No music while you hide.** After the knock the score hits once and stops. The thirty seconds are breathing, a lamp chain and a fist on the door.
+5. **The case leads, the product follows.** This is the game's difference, and it's also the safest thing to show ([video rules](../research/age-ratings-and-stores.md#videos-streams-and-ads)).
+6. **Only what's in the build.** If a shot's feature got cut or changed, the shot goes too.
+
+## Cut A: First look
+
+For people who like watching games get made. It says "gray boxes on purpose" in the first five seconds, so nobody judges the art.
+
+![Storyboard of cut A, fourteen frames](storyboard/cut-a.png)
+
 <!-- BEGIN GENERATED: cut-A -->
 | Time | Length | Shot | Picture | On screen | Sound |
 | --- | --- | --- | --- | --- | --- |
@@ -17,6 +49,13 @@
 | 0:26.0 | 1.6 s | JarFull | Money landing in the jar, and the pile inside going up a step | **Make rent.** | `SW_CashCount_02` |
 | 0:27.6 | 2.4 s | EndCard | The name, then the tagline | **Suspected of everything. Convicted of nothing.** | `SW_FrontDoor_Close` |
 <!-- END GENERATED: cut-A -->
+
+## Cut B: The knock
+
+The one that matters most. It starts at the worst moment, goes back two weeks, shows how you got there one small mark at a time, and ends by naming the reason.
+
+![Storyboard of cut B, twenty-six frames](storyboard/cut-b.png)
+
 <!-- BEGIN GENERATED: cut-B -->
 | Time | Length | Shot | Picture | On screen | Sound |
 | --- | --- | --- | --- | --- | --- |
@@ -47,6 +86,17 @@
 | 0:41.5 | 4.7 s | Caught | The caught ending's card, naming the reason | "What gave you away, biggest first: The smell. You got used to it. The hallway never did." | `SW_Score_Ending_Caught` |
 | 0:46.2 | 3.8 s | EndCard | The name, then the tagline | **Suspected of everything. Convicted of nothing.** |  |
 <!-- END GENERATED: cut-B -->
+
+- **"Two weeks earlier"** fits the full demo's 14 days. If the save you film from is a different length, change the words to match.
+- **The visitors after "Every sale leaves evidence"** each bring one kind of evidence: smell, a neighbor, power, a customer who asks too much, a patrol.
+- **The bags leave the table and the shot ends there.** Never show where they go (content rule 10).
+
+## Cut C: Every sale leaves evidence
+
+Cut B with a second half. The door opens, and instead of ending, the game goes on.
+
+![Storyboard of cut C, thirty-one frames](storyboard/cut-c.png)
+
 <!-- BEGIN GENERATED: cut-C -->
 | Time | Length | Shot | Picture | On screen | Sound |
 | --- | --- | --- | --- | --- | --- |
@@ -82,34 +132,59 @@
 | 0:52.5 | 3.2 s | Again | Home again. The phone buzzes on the table | "Is the store open. I know it's not a store." | `SW_PhoneBuzz_01` |
 | 0:55.7 | 4.3 s | EndCard | The name, then the tagline | **Suspected of everything. Convicted of nothing.** |  |
 <!-- END GENERATED: cut-C -->
+
+Gray frames with words are places that don't exist yet, not even as a floor plan. Plan those shots again when their sets are built.
+
+## Short vertical clips
+
+Five clips for YouTube Shorts and similar, 10 to 20 seconds, cut from the same recordings. Turn the picture upright by cropping, so keep the subject in the middle third when you film.
+
+| Clip | Shots | On screen | Product in view? |
+| --- | --- | --- | --- |
+| Drive-through | Knock, Handover | Lenny's line | A bag |
+| Thirty seconds | PoliceKnock, Deputy, TurnAround, LampOff, ClosetShut, Pounding | "You have thirty seconds." | For a moment: use a table with no bags for TikTok |
+| 3.4 | Scale | The number, and nothing else | Yes |
+| Tanning salon | PowerBill | The landlord's text | No |
+| She writes it down | Doreen, Patrol | "She writes it down." | No |
+
+TikTok bans showing drugs and makes no exception for games, so post only the clips marked No there.
+
+## The shot list
+
+Every shot once, with where to stand. Positions are in the [studio layout](../level/studio-layout.md)'s own numbers, in centimeters.
+
+- **Look** is pitch, then yaw. Down is negative.
+- **Zoom** means the picture is blown up in the edit by that much. It isn't a camera setting.
+- **Eye height** is 165 cm unless it says otherwise. If the player can't crouch yet, film those standing and tilt down a little more.
+
 <!-- BEGIN GENERATED: shots -->
 | Shot | What it is | Stand at (X, Y) | Look (Pitch, Yaw) | The room | Ready when |
 | --- | --- | --- | --- | --- | --- |
 | **FirstLight** | The first frame of the game: waking up facing a closet with light coming out of it | -120, 130 | -6, 5 | Morning of day 1. The closet door is ajar | Week 9 (lamp and closet light) |
-| **Note** | Reading the landlord's note on the fridge Line: `Pruitt_Welcome_01`. | 180, -20 | -14, -18 | Day 1. Look at the note and press E | Week 3 (picking things up) and the note screen |
-| **JarEmpty** | The cash jar on its shelf with $60 in the bottom | -65, -170 | -10, -90 | Day 1, before any sale | Week 18 (the cash jar) |
-| **Grow** | The plant going from sprout to ripe: four or five stages, cut on the same spot | 130, 172 (lean in to 140 cm) | -26, 2 | Stand on the same mark each game day. Closet door wide open | Weeks 5 and 6 (the plant's stages) |
-| **Pour** | Water going into the pot and the soil turning dark | 180, 172 (lean in to 150 cm) | -52, 2 | Pale, dry soil. Hold the left mouse button and pour | Week 8 (watering) |
-| **Trim** | Scissors taking a bud off the branch and dropping it in the tray | 10, 112 (lean in to 140 cm) | -55, -90 | A ripe plant, just cut. Stand on the window side of the table | Week 10 (harvest and trim) |
+| **Note** | Reading the landlord's note on the fridge Line: `Pruitt_Welcome_01`. | 180, -20 | -14, -18, zoom 1.7x | Day 1. Look at the note and press E | Week 3 (picking things up) and the note screen |
+| **JarEmpty** | The cash jar on its shelf with $60 in the bottom | -65, -170 | -10, -90, zoom 1.7x | Day 1, before any sale | Week 18 (the cash jar) |
+| **Grow** | The plant going from sprout to ripe: four or five stages, cut on the same spot | 130, 172 (lean in to 140 cm) | -26, 2, zoom 1.4x | Stand on the same mark each game day. Closet door wide open | Weeks 5 and 6 (the plant's stages) |
+| **Pour** | Water going into the pot and the soil turning dark | 180, 172 (lean in to 150 cm) | -52, 2, zoom 1.3x | Pale, dry soil. Hold the left mouse button and pour | Week 8 (watering) |
+| **Trim** | Scissors taking a bud off the branch and dropping it in the tray | 10, 112 (lean in to 140 cm) | -55, -90, zoom 1.6x | A ripe plant, just cut. Stand on the window side of the table | Week 10 (harvest and trim) |
 | **Scale** | The scale's close-up: 3.3, a pinch, 3.4, a crumb, 3.5, and the beep |  | The game's own screen | Buds on the pan, one crumb short of an eighth | Week 11 (the scale) |
 | **Name** | Typing a name for the product Line: `Narrator_NamePrompt_01`. |  | The game's own screen | First bag of a harvest. The name is yours to choose | Week 13 (naming) |
 | **Order** | The phone buzzes on the table and Lenny's order text comes up Line: `Lenny_Order_01`. |  | The game's own screen | Product already named, so the text uses it | Week 14 (the phone) |
-| **Knock** | The front door rattling with Lenny's own knock Line: `Knock_Lenny`. | -120, -60 | -10, -112 | Lenny's order accepted, 6 in the evening | Weeks 15 and 22 (the regulars and their knocks) |
-| **Handover** | A bag going out and cash coming in through a gap ten centimeters wide Line: `Lenny_FirstDoor_03`. | -122, -196 | -14, -122 | Lenny's first visit. The door opens as far as its chain | Weeks 15 and 16 (selling at the door) |
-| **JarFull** | Money landing in the jar, and the pile inside going up a step | -65, -170 | -10, -90 | The same spot as JarEmpty, right after a sale | Week 18 (the cash jar) |
+| **Knock** | The front door rattling with Lenny's own knock Line: `Knock_Lenny`. | -120, -60 | -10, -112, zoom 1.2x | Lenny's order accepted, 6 in the evening | Weeks 15 and 22 (the regulars and their knocks) |
+| **Handover** | A bag going out and cash coming in through a gap ten centimeters wide Line: `Lenny_FirstDoor_03`. | -122, -196 | -14, -122, zoom 1.7x | Lenny's first visit. The door opens as far as its chain | Weeks 15 and 16 (selling at the door) |
+| **JarFull** | Money landing in the jar, and the pile inside going up a step | -65, -170 | -10, -90, zoom 1.7x | The same spot as JarEmpty, right after a sale | Week 18 (the cash jar) |
 | **PoliceKnock** | Bags on the table, and past them the front door jumping in its frame Line: `Knock_Police`. | 110, 190 | -14, -122 | Evening. Six sealed bags on the table and the closet open | The knock (#273), with the door that shakes |
 | **Deputy** | A deputy in the hallway, hand still up from knocking Line: `Deputy_Knock_01`. | At the door | Through the peephole | Walk to the peephole on the second knock | The peephole (#272) and Deputy Coombs |
-| **TurnAround** | The turn from the peephole: the whole room, everything in it lit and in plain sight | -215, -225 | -11, 43 | Turn around at the door and hold still for one second | The peephole (#272) and the knock (#273) |
-| **LampOff** | The grow lamp going out | 130, 172 (lean in to 140 cm) | -26, 2 | Hiding: the lamp first | The knock (#273), with a lamp you can switch off |
-| **ClosetShut** | The closet door swinging shut on a dark closet | 60, 120 | -8, 18 | Hiding: the closet second | The knock (#273) |
-| **ClearTable** | Hands taking the bags off the table two at a time. Cut before they go anywhere | 60, 118 | -42, -100 | Hiding: the table last | The knock (#273) |
-| **Pounding** | The door shaking without stopping and the chain swinging Line: `Knock_PoliceLast`. | -120, -60 | -10, -112 | The last ten seconds, from where Knock was filmed | The knock (#273), with the door that shakes |
-| **Nadia** | Nadia at the chain with her sleeve over her nose Line: `Nadia_Smell_02`. | -122, -196 | -6, -122 | A ripe plant and no fan running, so the hallway smells | Smell in the hallway (#231) |
-| **Doreen** | Doreen in her doorway across the hall, writing something down | At the door | Through the peephole | Look through the peephole just after a customer leaves | The peephole (#272) and the neighbor (#165) |
+| **TurnAround** | The turn from the peephole: the whole room, everything in it lit and in plain sight | -95, -70 | -19, 36, zoom 1.6x | Turn away from the door, take two steps and hold still for one second | The peephole (#272) and the knock (#273) |
+| **LampOff** | The grow lamp going out | 130, 172 (lean in to 140 cm) | -26, 2, zoom 1.4x | Hiding: the lamp first | The knock (#273), with a lamp you can switch off |
+| **ClosetShut** | The closet door swinging shut on a dark closet | 60, 120 | -8, 18, zoom 1.3x | Hiding: the closet second | The knock (#273) |
+| **ClearTable** | Hands taking the bags off the table two at a time. Cut before they go anywhere | 60, 118 | -42, -100, zoom 1.2x | Hiding: the table last | The knock (#273) |
+| **Pounding** | The door shaking without stopping and the chain swinging Line: `Knock_PoliceLast`. | -120, -60 | -10, -112, zoom 1.2x | The last ten seconds, from where Knock was filmed | The knock (#273), with the door that shakes |
+| **Nadia** | Nadia at the chain with her sleeve over her nose Line: `Nadia_Smell_02`. | -122, -196 | -6, -122, zoom 1.9x | A ripe plant and no fan running, so the hallway smells | Smell in the hallway (#231) |
+| **Doreen** | Doreen in her doorway across the hall, writing something down | At the door | Through the peephole | Look through the peephole just after a customer leaves. She's small at the edge of the lens, so blow the picture up to double in the edit | The peephole (#272) and the neighbor (#165) |
 | **PowerBill** | The landlord's text about the electric meter Line: `Pruitt_PowerBill_01`. |  | The game's own screen | Scroll so the last line is in the middle of the phone | The electric bill (#234) |
-| **Mitch** | A new customer in a brand new work jacket, asking Line: `Undercover_Probing_02`. | -122, -196 | -6, -122 | Mitch's second visit, before you hand anything over | The undercover buyer (#34) |
-| **Patrol** | A patrol car slowing down four floors below, its lights on the ceiling Line: `PatrolCar`. | -110, 225 | -50, 90 | Stand 35 cm from the window and look down | The window (#257) and the patrol car (#217) |
-| **OpenUp** | The door opening onto its chain, and the deputy filling the gap Line: `Deputy_CallAbout_SmellLeak_01`. | -122, -196 | -6, -122 | The end of the thirty seconds | The knock (#273) and the visit at the door |
+| **Mitch** | A new customer in a brand new work jacket, asking Line: `Undercover_Probing_02`. | -122, -196 | -6, -122, zoom 1.9x | Mitch's second visit, before you hand anything over | The undercover buyer (#34) |
+| **Patrol** | A patrol car slowing down four floors below, its lights on the ceiling Line: `PatrolCar`. | -110, 225 | -50, 90, zoom 1.2x | Stand 35 cm from the window and look down | The window (#257) and the patrol car (#217) |
+| **OpenUp** | The door opening onto its chain, and the deputy filling the gap Line: `Deputy_CallAbout_SmellLeak_01`. | -122, -196 | -6, -122, zoom 1.9x | The end of the thirty seconds | The knock (#273) and the visit at the door |
 | **Black** | Black. One sound |  | Made in the editor | None | The edit |
 | **Caught** | The caught ending's card, naming the reason Line: `End_Caught_Card_03+Narrator_GaveAway_SmellLeak_01`. |  | The game's own screen | Get caught with smell as the biggest cause | The warning ending (#274) |
 | **Title** | The name on black |  | Made in the editor | None | The edit |
@@ -122,3 +197,46 @@
 | **Street** | Your car outside your front business at dusk, with a patrol car two spaces behind |  | A new set | Drive over at sunset | The neighborhood, the car (#50) and the front business (#29), stage 3 |
 | **Again** | Home again. The phone buzzes on the table Line: `Lenny_Order_02`. |  | The game's own screen | The first evening back | Any build with the way home in it, stage 3 |
 <!-- END GENERATED: shots -->
+
+### What the storyboard already found
+
+The frames are drawn from the measured room, so they caught problems before anything was built:
+
+- **The door chain hangs right across people's faces.** It's 160 cm up, and so are they. From a normal standing height you see eyes above the chain, which looks good. Lean down even 7 cm and it hides them. Film every door shot standing.
+- **From the front door you can hardly see the plant.** It's more than 6 meters away. The "turn around" shot works two steps into the room.
+- **You can't see the near lane of the street unless you're close to the window.** At 35 cm the patrol car is in view.
+- **Doreen is tiny in the peephole.** The shot needs blowing up to double, or it reads as an empty hallway.
+
+These come from a drawing, not the game. Check each one the first time the room exists.
+
+## How to film it
+
+1. **Make a save for each part.** One on day 1, one per plant stage, one on the evening of the knock. Copy the save folder, so you can film a take again.
+2. **Turn captions on, and text to its normal size.** Leave the HUD on.
+3. **Stand on the mark.** In the editor, move the **Player Start** to the shot's X and Y and turn it to the yaw, then press Play. For a before-and-after shot, such as the plant growing, don't touch it between takes.
+4. **Move like a person.** Slow turns, one action, then hold still for a second at each end. That second is what you cut on.
+5. **Record** with GPU Screen Recorder at 60 frames a second, and at 2560x1440 or more if your screen has it, so zoomed shots stay sharp. Record three takes of each.
+6. **Cut in Kdenlive** to the times above. Export at 1920x1080, H.264 and AAC in an .mp4, at 5,000 Kbps or more, as Valve asks.
+7. **Watch it once with no sound**, then show it to somebody who doesn't know the game. Ask what they think you do in it. If they say "hide something from the police", it works.
+
+**Sound.** The names in the tables are the [placeholder sounds](../audio/README.md), and those in brackets sit quietly underneath. There's no police knock of its own yet, so the plan uses the generic knock with the door's rattle.
+
+## Before you publish any cut
+
+- [ ] Every shot is from the build people can play or will be sold.
+- [ ] Every line on screen is still in the game.
+- [ ] The [content rules checklist](../content-rules.md#checklist-for-a-new-feature) passes: nobody uses product, no hiding place is shown, no real brand is in the picture.
+- [ ] If AI made any picture, voice or music in it, the [AI disclosure](steam-store-page.md#ai-disclosure) says so.
+- [ ] The Steam version's end card has no "Wishlist now". The version for other sites may have one, once the page exists.
+- [ ] Valve's [trailer page](https://partner.steamgames.com/doc/store/trailer) was read again that month. It was last read on 22 December 2026.
+- [ ] Before any advertising in Australia, ask about the ["Check the Classification" rule](../research/age-ratings-and-stores.md#australia-step-by-step).
+
+## Changing the script
+
+The tables come from two files: [trailer-shots.csv](trailer-shots.csv), one row per shot, and [trailer-cuts.csv](trailer-cuts.csv), which puts the shots in order. Edit those, then run:
+
+```
+python3 Tools/make-storyboard.py
+```
+
+It refuses a cut that runs the wrong length, a line that isn't in the game, words nobody has time to read, or a shot that needs a later version than its cut. Then it redraws the pictures. `--animatic B` also makes a rough video of cut B with the placeholder sounds, in `Saved/Trailer/`. It needs Python's numpy and Pillow, and ffmpeg for the video.

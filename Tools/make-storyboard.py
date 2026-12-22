@@ -197,13 +197,16 @@ def shot_table(shots):
         if shot["View"] == "Eyes":
             place = f"{float(shot['X']):g}, {float(shot['Y']):g}"
             if float(shot["Z"]) != EYE:
-                place += f" (lean in to {float(shot['Z']):g} cm)"
+                place += f" (eyes at {float(shot['Z']):g} cm)"
             look = f"{float(shot['Pitch']):g}, {float(shot['Yaw']):g}"
+            zoom = 1 / math.tan(math.radians(float(shot["FOV"]) / 2))   # the game's own view is 90 degrees wide
+            if zoom > 1.15:
+                look += f", zoom {zoom:.1f}x"
         elif shot["View"] == "Peephole":
             place, look = "At the door", "Through the peephole"
         else:
-            place, look = "", {"Screen": "The game's own screen", "Card": "Made in the editor", "Set": "A new set"}[shot["View"]]
-        line = f" Line: `{shot['Line']}`." if shot["Line"] else ""
+            place, look = "", {"Screen": "The game's own screen", "Card": "Made in the edit", "Set": "A new set"}[shot["View"]]
+        line = f". Line: `{shot['Line']}`" if shot["Line"] else ""
         out.append(f"| **{shot['Shot']}** | {shot['Action']}{line} | {place} | {look} | {shot['Setup']} | {shot['Needs']} |")
     return "\n".join(out)
 

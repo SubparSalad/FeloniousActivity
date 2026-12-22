@@ -1,0 +1,26 @@
+# Marketing drafts
+
+Everything for telling people about the game, written ahead of time. **Nothing here has been posted, sent or submitted, and nothing will be unless you do it.**
+
+| Page | What it is | Can you use it today? |
+| --- | --- | --- |
+| [Devlogs](devlogs/README.md) | How the monthly post works, and the first six, drafted | **Post 1, yes,** once you've read it and it sounds like you. The others say what they wait for. |
+| [Calendar](calendar.md) | What to film, post and submit, from now to the public demo | Yes, it starts the week you open Unreal |
+| [Trailer](trailer.md) | Three cuts, shot by shot, with a storyboard | No. The first needs build week 22. |
+| [Press and creator pitch](press-pitch.md) | Short descriptions, a fact sheet, three emails and answers to hard questions | No. It waits for something people can play. |
+| [Steam store page](steam-store-page.md) | The page's text, tags, pictures and trailer brief | No. It waits for demo version 2, or stage 4. |
+
+The [marketing plan](https://claude.ai/artifact/8jtiKVuAzsFZWkBs9PPvs7) (private to the project's owner) has the reasons, the goals and which communities to use.
+
+**This repository is public**, so these drafts can be read by anyone who finds them. Nothing in them is secret, but a post isn't a surprise once it's here.
+
+## House rules for anything you publish
+
+1. **Say only what's true today.** Today there are tested simulations, written dialogue and a measured room. There's no game to play yet. "Simulated", "written" and "planned" are honest words. "Features" isn't, until it's in a build.
+2. **Say who does what.** You design, direct and test. Claude, an AI, writes the code and drafted the dialogue and these posts. Every devlog ends with that line, so nobody can "find out".
+3. **Lead with the case, not the product.** A door, a badge and a list of evidence can go anywhere.
+4. **The [content rules](../content-rules.md) apply.** Never post growing advice, even as a joke title. Nobody uses product on screen. Hiding places stay out of pictures.
+5. **Don't name or compare another game,** and don't promise a date.
+6. **Nothing private.** No address, no full desktop in a screenshot, no names of friends who tested.
+7. **Read the place's rules the day you post.** Several communities don't accept games made with AI. Skip those rather than arguing.
+8. **Check the numbers again.** They come from the simulations, and tuning changes them. Each devlog says which file to look in.
