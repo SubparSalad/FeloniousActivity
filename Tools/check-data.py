@@ -2658,6 +2658,59 @@ TABLES.update({
     },
 })
 
+# What the crew says, from Update 2 (docs/story/crew-story.md). Tools/crew_story.py has the rules only it has.
+CREW_CAST, CREW_SCENES, CREW_LINES, CREW_NAMES = (f"Story/DT_Crew{part}.csv" for part in ("Cast", "Scenes", "Lines", "Names"))
+TITLES = {"Mr.", "Ms.", "Mrs.", "Dr.", "Judge", "Officer", "Detective", "Deputy", "Sheriff"}
+FAMILIES = {"Marsh"}    # surnames that two people share on purpose: Billie, and her mother at the dry cleaner's
+CREW_VOICE = row_of("DT_CrewCast", none=False, any_time=True)
+CREW_LINE = ("maybe", row_of("DT_CrewScenes", none=False, any_time=True))
+TABLES.update({
+    CREW_CAST: {
+        "Hire": row_of("DT_CrewHires"),             # None for a spare voice
+        "DisplayName": ("text",),
+        "ContactName": MAY_BE_BLANK,
+        "Age": ("maybe", ("int", 18, 120)),         # content rule 5: adults only. Blank for a spare voice
+        "Release": RELEASE,
+        "SlipsAfter": PERCENT,                      # points of loyalty under their own start. 0 is never
+        "WarmsAfter": PERCENT,                      # points over it. 0 is never
+        "Role": ("text",),
+        "Voice": ("text",),
+        "Slips": ("text",),
+    },
+    CREW_SCENES: {
+        "Scene": ("name",),
+        "Channel": ("enum", CAUGHT_CHANNELS),
+        "Speaker": row_of("DT_CrewCast", "DT_Characters", none=False, any_time=True),
+        "Line": ("text",),
+        "Next": CREW_LINE,
+        "Choice1": MAY_BE_BLANK,
+        "Choice1Next": CREW_LINE,
+        "Choice2": MAY_BE_BLANK,
+        "Choice2Next": CREW_LINE,
+        "Choice3": MAY_BE_BLANK,
+        "Choice3Next": CREW_LINE,
+        "Event": STORY_EVENT,
+        "StartsOn": STORY_EVENT,
+        "OnlyIf": STORY_EVENT,
+        "Release": RELEASE,
+        "bOnce": ("bool",),
+        "Note": MAY_BE_BLANK,
+    },
+    CREW_LINES: {
+        "Speaker": CREW_VOICE,
+        "Situation": ("name",),
+        "Channel": ("enum", CAUGHT_CHANNELS),
+        "Line": ("text",),
+        "Release": RELEASE,
+        "Note": MAY_BE_BLANK,
+    },
+    CREW_NAMES: {
+        "Release": RELEASE,
+        "DisplayName": ("text",),
+        "Notes": MAY_BE_BLANK,
+    },
+})
+
 # The radio (docs/audio/radio.md). The demo's lines are in DT_Barks with the rest of its dialogue; later stages' lines are in
 # DT_RadioLines, because DT_Barks only knows the demo's versions. check_radio() has the rules.
 RADIO_ITEMS = "Radio/DT_RadioItems.csv"
@@ -5016,6 +5069,41 @@ def check_signs(rows_of):
                                                              f"Add one with Place {name}.")
 
 
+def people_in(rows_of):
+    """Everybody with a name of their own: (where it's written, the name, their age or nothing), oldest tables first."""
+    casts = sorted(relative for relative in TABLES if re.fullmatch(r"Story/DT_\w+Cast\.csv", relative))
+    for relative, name_column, age_column in (("Story/DT_Characters.csv", "DisplayName", "Age"), ("Economy/DT_Customers.csv", "DisplayName", "Age"),
+                                              ("Fronts/DT_FrontRegulars.csv", "DisplayName", "Age"), ("Rivals/DT_RivalCrews.csv", "BossName", "BossAge")):
+        for row_name, row in (rows_of(relative) or {}).items():
+            yield f"Data/{relative}, row {row_name}, {name_column}", row[name_column], row[age_column]
+    guide = ROOT / "docs" / "world" / "town-guide.md"
+    if guide.is_file():
+        for name, age in re.findall(r"\*\*([^*]+)\*\*, (\d+)\b", guide.read_text(encoding="utf-8")):
+            yield "docs/world/town-guide.md", name, age
+    for relative in casts:
+        for row_name, row in (rows_of(relative) or {}).items():
+            if row.get("Hire") != "None":       # a spare voice's DisplayName is a label for the script
+                yield f"Data/{relative}, row {row_name}, DisplayName", row["DisplayName"], row["Age"]
+    for row_name, row in (rows_of(CREW_NAMES) or {}).items():
+        yield f"Data/{CREW_NAMES}, row {row_name}, DisplayName", row["DisplayName"], ""
+
+
+def check_people(rows_of):
+    """Two people in one town never share a first name or a surname, or a player takes one for the other."""
+    taken = {}
+    for where, name, age in people_in(rows_of):
+        words = [word for word in name.split() if word not in TITLES]
+        if not words or any(not word[0].isupper() for word in words) or words[0] == "The":
+            continue        # "The night desk" or "Unknown number" isn't a name
+        for word in words:
+            other_where, other, other_age = taken.setdefault(word, (where, name, age))
+            same = other == name and age and other_age == age
+            if other_where != where and not same and word not in FAMILIES:
+                problem(where, f"{name} shares a name with {other} ({other_where}). Give one of them another name. If they're the same person, "
+                               "make the name and the age the same. If they're family, add the name to FAMILIES in Tools/check-data.py.")
+                break
+
+
 def check_radio_lines(rows_of):
     """The radio's words: every item is read out by the right station, in its own voice (docs/audio/radio.md). story.py uses it too."""
     items = rows_of(RADIO_ITEMS)
@@ -6721,6 +6809,7 @@ def check_rules(tables):
                 rows_of("Money/DT_FrontTypes.csv"))
     check_world(rows_of)
     check_signs(rows_of)
+    check_people(rows_of)
     check_radio_lines(rows_of)
     check_radio(rows_of)
     check_phone(rows_of)

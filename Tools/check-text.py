@@ -72,7 +72,7 @@ NOT_SHOWN = {
     "Where",        # where a sign hangs, for the builder
     "Does", "WhoElseDoesIt", "StopsWhen",  # a chore in the design's words (Data/Fronts/README.md). PlayerText is the player's
     "Style", "Never", "Ending", "Helps",  # how somebody writes and signs on the phone, and what a text is for (Data/Phone/README.md)
-    "Note", "Role", "Voice", "DevComment", "Meaning", "FilledFrom",  # the story tables' own notes
+    "Note", "Role", "Voice", "Slips", "DevComment", "Meaning", "FilledFrom",  # the story tables' own notes
 }
 # The dialogue tables have no structs yet (Data/Story/README.md lists their types).
 STORY_TEXT = {"Line", "Choice1", "Choice2", "Choice3", "DisplayName", "ContactName"}

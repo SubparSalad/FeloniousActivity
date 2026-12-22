@@ -68,6 +68,13 @@ class PackageGameTest(unittest.TestCase):
         self.program("Engine/Build/BatchFiles/RunUAT.sh", UNREAL_STAND_IN)
         (self.unreal / "Engine/Build/Build.version").write_text(BUILD_VERSION, encoding="utf-8")
 
+        # The script looks for an open editor on the whole computer. Here it only finds what this test started: tests run side by
+        # side, and whoever runs them may have the real editor open.
+        self.look = base / "bin"
+        self.look.mkdir()
+        (self.look / "pgrep").write_text(f'#!/bin/sh\nexec "{shutil.which("pgrep")}" -P {os.getpid()} "$@"\n', encoding="utf-8")
+        (self.look / "pgrep").chmod(0o755)
+
     def program(self, name, text):
         path = self.unreal / name
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -78,7 +85,7 @@ class PackageGameTest(unittest.TestCase):
         done = subprocess.run(
             ["bash", "Tools/package-game.sh", *arguments], cwd=self.repo.root, capture_output=True, text=True,
             env={**os.environ, "HOME": str(self.home), "UE_ROOT": str(self.unreal), "BUILDS_DIR": str(self.builds),
-                 "UNREAL_ARGUMENTS": str(self.arguments), **environment})
+                 "UNREAL_ARGUMENTS": str(self.arguments), "PATH": f"{self.look}{os.pathsep}{os.environ['PATH']}", **environment})
         self.output = done.stdout + done.stderr
         return done.returncode
 

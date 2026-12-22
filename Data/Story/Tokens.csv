@@ -10,9 +10,11 @@ BoxPay,What keeping the box for a night pays.,PaysUSD of OneBox in DT_CustodyEve
 Bribe,What Sal wants to forget the closet.,DT_GameRules
 BuybackPrice,What Plumber pays for the whole harvest.,the harvest weight times ContactBuysPerGramUSD in DT_GameRules
 CallMoney,What Mom offers to send.,EffectAmount of Mom in DT_PhoneCalls (stage 2)
+CameBack,"What a trimmer handed back from a shift, in grams with its unit.",a crew shift: the amount done less what is missing (Update 2)
 CashCarried,The cash the player had on them at the arrest.,the arrest (stage 2)
 CourtCosts,What the court charges when a case ends.,the event that says it's owed (stage 2)
 CourtDay,The day of the week court is.,the bail week's calendar (stage 2)
+CrewBail,The bail for somebody who works for the player.,BailUSD in DT_CrewRoles (Update 2)
 Customer,The name of the regular a note or a calendar line is about.,DisplayName in DT_Customers (version 3)
 DaysSurvived,Days played before the ending.,the clock
 DealShare,"The share of the neighborhood the deal leaves the player, as a percent.",ShareCapPercent of KeepYourSide in DT_RivalDeals (stage 3)
@@ -45,6 +47,7 @@ PriceHigh,The top of the usual street price for a bag.,DT_Customers
 PriceLow,The bottom of the usual street price for a bag.,DT_Customers
 ProductName,"The name the player gave the product being sold. Product from the stash jar in the closet is always Plumber's Choice: version one's free 8 g, and Plumber's fronted ounce from version 4.",the naming box
 Questions,How many questions the lawyer has time for.,QuestionsAtVisit in DT_Lawyers (stage 2)
+Raise,The wage per shift somebody on the crew asks for.,the crew: their wage at today's skill (Update 2)
 Rent,Weekly rent.,Rent in DT_Bills
 RentDay,The day of the week rent is due.,DT_Bills
 RentIncrease,How much rent goes up after Pruitt sees something new.,DT_Bills
@@ -53,7 +56,9 @@ RentWaitDays,How many more days Mr. Pruitt waits for the rent after the call.,Ef
 RulingsDay,The day the judge's rulings come.,the bail week's calendar (stage 2)
 SentenceDays,How many days the sentence runs.,DaysOutside in DT_SentenceLadder (stage 2)
 Time,"A time of day, such as 8 p.m.",the order or event
+UpFront,"A week's wage, which nobody starts without.",the crew: five shifts at the wage they ask (Update 2)
 VisitorsToday,How many people knocked today.,the heat system
+WagesOwed,Everything somebody on the crew is still owed from a payday.,the crew: their overdue wages (Update 2)
 Weight,What the bag actually weighed.,the scale
 WindowEnd,End of the customer's meeting window.,the order (version 3)
 WindowStart,Start of the customer's meeting window.,the order (version 3)

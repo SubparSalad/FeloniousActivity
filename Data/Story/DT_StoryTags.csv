@@ -37,425 +37,455 @@ Tag035,Cash.Short.Rent,Cash and the jar. Starts or gates Pruitt_FirstShort.
 Tag036,Contact.GardenClerk.Lesson,"Contacts: when somebody can be met, and what they teach in the dialogue. Fired in Denise_Offer."
 Tag037,Contact.GardenClerk.Met,"Contacts: when somebody can be met, and what they teach in the dialogue. Starts or gates Denise_Offer."
 Tag038,Contact.Plumber.SmellProofBags,"Contacts: when somebody can be met, and what they teach in the dialogue. Fired in Plumber_SmellProof."
-Tag039,Custody.Answer.Answer,"After an arrest: Tools/caught_story.py says when. Fired in Questions_One, Questions_Three, Questions_Two."
-Tag040,Custody.Answer.Dodge,"After an arrest: Tools/caught_story.py says when. Fired in Questions_One, Questions_Three, Questions_Two."
-Tag041,Custody.Answer.Lawyer,After an arrest: Tools/caught_story.py says when. Starts or gates Questions_Lawyer.
-Tag042,Custody.ArrestedAgain,After an arrest: Tools/caught_story.py says when. Starts or gates Rearrested.
-Tag043,Custody.Bail.Added,After an arrest: Tools/caught_story.py says when. Starts or gates Hearing_Speak.
-Tag044,Custody.BondOwed,After an arrest: Tools/caught_story.py says when. Starts or gates Bond_Owed.
-Tag045,Custody.Box.Collected,After an arrest: Tools/caught_story.py says when. Starts or gates Box_Gone.
-Tag046,Custody.Box.Kept,"After an arrest: Tools/caught_story.py says when. Fired in Box_Plumber, Box_Unknown. Starts or gates Box_Night."
-Tag047,Custody.Box.Refused,"After an arrest: Tools/caught_story.py says when. Fired in Box_Plumber, Box_Unknown."
-Tag048,Custody.Broken,After an arrest: Tools/caught_story.py says when. Starts or gates Served_Broken.
-Tag049,Custody.Call.Bondsman,After an arrest: Tools/caught_story.py says when. Starts or gates Call_Bondsman.
-Tag050,Custody.Call.Kai,After an arrest: Tools/caught_story.py says when. Starts or gates Call_Kai.
-Tag051,Custody.Call.Lenny,After an arrest: Tools/caught_story.py says when. Starts or gates Call_Lenny.
-Tag052,Custody.Call.Mom,After an arrest: Tools/caught_story.py says when. Starts or gates Call_Mom.
-Tag053,Custody.Call.Nadia,After an arrest: Tools/caught_story.py says when. Starts or gates Call_Nadia.
-Tag054,Custody.Call.Plumber,After an arrest: Tools/caught_story.py says when. Starts or gates Call_Plumber.
-Tag055,Custody.Call.Pruitt,After an arrest: Tools/caught_story.py says when. Starts or gates Call_Pruitt.
-Tag056,Custody.Call.PublicDefender,After an arrest: Tools/caught_story.py says when. Starts or gates Call_PublicDefender.
-Tag057,Custody.Call.TookMoney,After an arrest: Tools/caught_story.py says when. Fired in Call_Mom.
-Tag058,Custody.Call.WrongNumber,After an arrest: Tools/caught_story.py says when. Starts or gates Call_WrongNumber.
-Tag059,Custody.ChargesAdded,"After an arrest: Tools/caught_story.py says when. Starts or gates Charges_Added, Charges_AddedHired."
-Tag060,Custody.CheckIn.Later,"After an arrest: Tools/caught_story.py says when. Starts or gates Rule_CheckInBoat, Rule_CheckInLater, Rule_CheckInNoBoat."
-Tag061,Custody.County.Arrived,After an arrest: Tools/caught_story.py says when. Starts or gates County_In.
-Tag062,Custody.County.CardGame,After an arrest: Tools/caught_story.py says when. Starts or gates County_Cards.
-Tag063,Custody.County.MailCall,After an arrest: Tools/caught_story.py says when. Starts or gates County_Mail.
-Tag064,Custody.County.SomeoneFromTheBlock,After an arrest: Tools/caught_story.py says when. Starts or gates County_Block.
-Tag065,Custody.County.SoupLoan,After an arrest: Tools/caught_story.py says when. Starts or gates County_Soup.
-Tag066,Custody.Court.Brought,After an arrest: Tools/caught_story.py says when. Starts or gates Court_Brought.
-Tag067,Custody.Court.Home,"After an arrest: Tools/caught_story.py says when. Starts or gates After_Home, After_HomeKai."
-Tag068,Custody.Court.Late,After an arrest: Tools/caught_story.py says when. Starts or gates Court_Late.
-Tag069,Custody.Court.Missed,After an arrest: Tools/caught_story.py says when. Starts or gates Court_Missed.
-Tag070,Custody.Court.Over,"After an arrest: Tools/caught_story.py says when. Starts or gates After_Defender, After_Hired, After_Pike."
-Tag071,Custody.CourtCosts,After an arrest: Tools/caught_story.py says when. Starts or gates Court_Costs.
-Tag072,Custody.Deal.CourthouseSteps,After an arrest: Tools/caught_story.py says when. Starts or gates Steps_Signed.
-Tag073,Custody.Deal.Midweek,After an arrest: Tools/caught_story.py says when. Starts or gates Offer_Taken.
-Tag074,Custody.Deal.Today,After an arrest: Tools/caught_story.py says when. Starts or gates Out_Today.
-Tag075,Custody.Dropped,"After an arrest: Tools/caught_story.py says when. Starts or gates Dropped_Kai, Dropped_Pike, Rulings_Dropped, Rulings_DroppedHired."
-Tag076,Custody.File.Closed,"After an arrest: Tools/caught_story.py says when. Starts or gates File_Home, File_HomeHired."
-Tag077,Custody.File.Open,"After an arrest: Tools/caught_story.py says when. Starts or gates File_Questions, File_QuestionsHired, File_Sheet."
-Tag078,Custody.Fine.Call,After an arrest: Tools/caught_story.py says when. Starts or gates Fine_Late.
-Tag079,Custody.Fine.Paid,After an arrest: Tools/caught_story.py says when. Starts or gates Fine_Paid.
-Tag080,Custody.FineCollected,After an arrest: Tools/caught_story.py says when. Starts or gates Fine_Taken.
-Tag081,Custody.Guess.Checked,"After an arrest: Tools/caught_story.py says when. Starts or gates File_GuessBuyer, File_GuessRight, File_GuessWrong."
-Tag082,Custody.Guess.Made,After an arrest: Tools/caught_story.py says when. Starts or gates SmallHours_Guessed.
-Tag083,Custody.Guess.Open,After an arrest: Tools/caught_story.py says when. Fired in SmallHours_Light. Starts or gates SmallHours_Guess.
-Tag084,Custody.Home.Arrived,"After an arrest: Tools/caught_story.py says when. Starts or gates Home_File, Home_Searched, Home_Seed, Home_Untouched."
-Tag085,Custody.Home.FromInside,"After an arrest: Tools/caught_story.py says when. Starts or gates Home_KeyDoreen, Home_KeyKai, Home_KeyKept, Home_Pruitt."
-Tag086,Custody.Home.Later,"After an arrest: Tools/caught_story.py says when. Starts or gates Home_Later, Home_SeedLater."
-Tag087,Custody.Inside.Waiting,After an arrest: Tools/caught_story.py says when. Starts or gates Inside_Week.
-Tag088,Custody.LastWord.Unwritten,After an arrest: Tools/caught_story.py says when. Starts or gates LastWord_None.
-Tag089,Custody.LastWord.Written,"After an arrest: Tools/caught_story.py says when. Starts or gates LastWord_Home, LastWord_Plain, LastWord_Sorry."
-Tag090,Custody.Lawyer.Defender,"After an arrest: Tools/caught_story.py says when. Starts or gates After_Defender, Charges_Added, Court_Defender, File_Home, File_Meet, File_Questions, Offer_Defender, Rule_NothingNew, Rulings_Call, Rulings_Dropped, Rulings_SearchFell, Steps_Odds, Ways_Open."
-Tag091,Custody.Lawyer.Hired,"After an arrest: Tools/caught_story.py says when. Starts or gates After_Hired, Charges_AddedHired, Court_Hired, File_HomeHired, File_MeetHired, File_QuestionsHired, Offer_Hired, Rule_NothingNewHired, Rulings_CallHired, Rulings_DroppedHired, Rulings_SearchFellHired, Steps_OddsHired, Ways_OpenHired."
-Tag092,Custody.LetGo,After an arrest: Tools/caught_story.py says when. Starts or gates LetGo_Hall.
-Tag093,Custody.Lie.Found,"After an arrest: Tools/caught_story.py says when. Starts or gates Lie_Close, Lie_Cousin, Lie_Deliveries, Lie_Found, Lie_Visitors."
-Tag094,Custody.List.Answered,"After an arrest: Tools/caught_story.py says when. Fired in List_Kai, List_Lenny, List_Nadia."
-Tag095,Custody.List.Ignored,"After an arrest: Tools/caught_story.py says when. Fired in List_Kai, List_Lenny, List_Nadia."
-Tag096,Custody.Out.Arrived,After an arrest: Tools/caught_story.py says when. Starts or gates Back_Bus.
-Tag097,Custody.Out.Bondsman,After an arrest: Tools/caught_story.py says when. Starts or gates Out_Bondsman.
-Tag098,Custody.Out.PayInFull,After an arrest: Tools/caught_story.py says when. Starts or gates Out_PayInFull.
-Tag099,Custody.Out.Supervised,After an arrest: Tools/caught_story.py says when. Starts or gates Out_Supervised.
-Tag100,Custody.Out.WaitInside,After an arrest: Tools/caught_story.py says when. Starts or gates Out_WaitInside.
-Tag101,Custody.PaymentMissed,After an arrest: Tools/caught_story.py says when. Starts or gates Strike_Payment.
-Tag102,Custody.Phone.Back,"After an arrest: Tools/caught_story.py says when. Fired in Back_Bag. Starts or gates Back_Kai, Back_Lenny, Back_Mom, Back_Plumber."
-Tag103,Custody.Photo.Blank,After an arrest: Tools/caught_story.py says when. Starts or gates Photo_Blank.
-Tag104,Custody.Photo.Smiling,"After an arrest: Tools/caught_story.py says when. Starts or gates Hearing_Smiling, Photo_Smiling."
-Tag105,Custody.Photo.Sorry,After an arrest: Tools/caught_story.py says when. Starts or gates Photo_Sorry.
-Tag106,Custody.Photo.Tired,After an arrest: Tools/caught_story.py says when. Starts or gates Photo_Tired.
-Tag107,Custody.Plead,After an arrest: Tools/caught_story.py says when. Starts or gates Plead_Guilty.
-Tag108,Custody.Prints.Done,After an arrest: Tools/caught_story.py says when. Starts or gates Prints_Done.
-Tag109,Custody.Property.Listed,After an arrest: Tools/caught_story.py says when. Starts or gates Property_Sheet.
-Tag110,Custody.Questions.One,After an arrest: Tools/caught_story.py says when. Fired in Questions_One. Starts or gates Questions_Two.
-Tag111,Custody.Questions.Ready,"After an arrest: Tools/caught_story.py says when. Fired in Questions_Open, Questions_OpenAgain. Starts or gates Questions_One."
-Tag112,Custody.Questions.Two,After an arrest: Tools/caught_story.py says when. Fired in Questions_Two. Starts or gates Questions_Three.
-Tag113,Custody.Revoked,After an arrest: Tools/caught_story.py says when. Starts or gates Strike_Revoked.
-Tag114,Custody.Routine.CountyBunk,After an arrest: Tools/caught_story.py says when. Starts or gates County_Bunk.
-Tag115,Custody.Routine.CountyCall,After an arrest: Tools/caught_story.py says when. Starts or gates County_Phone.
-Tag116,Custody.Routine.CountyCart,After an arrest: Tools/caught_story.py says when. Starts or gates County_Cart.
-Tag117,Custody.Rule.CheckIn,After an arrest: Tools/caught_story.py says when. Starts or gates Rule_CheckIn.
-Tag118,Custody.Rule.Classes,After an arrest: Tools/caught_story.py says when. Starts or gates Rule_Class.
-Tag119,Custody.Rule.Curfew,After an arrest: Tools/caught_story.py says when. Starts or gates Rule_Curfew.
-Tag120,Custody.Rule.DeputyVisits,After an arrest: Tools/caught_story.py says when. Starts or gates Rule_Visit.
-Tag121,Custody.Rule.NoNewArrests,"After an arrest: Tools/caught_story.py says when. Starts or gates Rule_NothingNew, Rule_NothingNewHired."
-Tag122,Custody.Rule.StayAway,After an arrest: Tools/caught_story.py says when. Starts or gates Rule_StayAway.
-Tag123,Custody.Rulings.Done,"After an arrest: Tools/caught_story.py says when. Starts or gates Rulings_Left, Rulings_Same."
-Tag124,Custody.Scene.Arrest,"After an arrest: Tools/caught_story.py says when. Starts or gates Arrest_Card, Arrest_CardAgain, Arrest_Door, Arrest_Gate, Arrest_HallCold, Arrest_HallWarm, Arrest_Raid, Arrest_Warrant."
-Tag125,Custody.Scene.BailHearing,"After an arrest: Tools/caught_story.py says when. Starts or gates Hearing_Open, Hearing_Smiling."
-Tag126,Custody.Scene.CellDawn,"After an arrest: Tools/caught_story.py says when. Starts or gates Cell_Dawn, Cell_DawnAgain."
-Tag127,Custody.Scene.CellEvening,"After an arrest: Tools/caught_story.py says when. Starts or gates Cell_Evening, Cell_EveningAgain."
-Tag128,Custody.Scene.CellSmallHours,After an arrest: Tools/caught_story.py says when. Starts or gates SmallHours_Light.
-Tag129,Custody.Scene.CourtMorning,"After an arrest: Tools/caught_story.py says when. Starts or gates Court_Bench, Court_Coombs, Court_Defender, Court_DoreenThawed, Court_DoreenTold, Court_DoreenWarm, Court_Hired, Court_Kai, Court_Lenny, Court_Mitch, Court_Nadia, Court_Walt."
-Tag130,Custody.Scene.Fingerprints,"After an arrest: Tools/caught_story.py says when. Starts or gates Prints_Glass, Prints_GlassAgain."
-Tag131,Custody.Scene.LastOffer,"After an arrest: Tools/caught_story.py says when. Starts or gates Steps_NoOffer, Steps_Odds, Steps_OddsHired, Steps_Strong, Steps_Weak."
-Tag132,Custody.Scene.LawyerVisit,"After an arrest: Tools/caught_story.py says when. Starts or gates File_Meet, File_MeetHired, File_Open, File_Walt."
-Tag133,Custody.Scene.Mugshot,After an arrest: Tools/caught_story.py says when. Starts or gates Photo_Feet.
-Tag134,Custody.Scene.PhoneCall,"After an arrest: Tools/caught_story.py says when. Starts or gates Call_Phone, Call_PhoneAgain."
-Tag135,Custody.Scene.Property,"After an arrest: Tools/caught_story.py says when. Starts or gates Property_Tray, Property_TrayAgain."
-Tag136,Custody.Scene.PropertyBack,After an arrest: Tools/caught_story.py says when. Starts or gates Back_Bag.
-Tag137,Custody.Scene.Questions,"After an arrest: Tools/caught_story.py says when. Starts or gates Questions_Open, Questions_OpenAgain."
-Tag138,Custody.Scene.Ride,After an arrest: Tools/caught_story.py says when. Starts or gates Ride_Window.
-Tag139,Custody.Scene.Sentencing,After an arrest: Tools/caught_story.py says when. Starts or gates Sentence_Ladder.
-Tag140,Custody.Scene.Verdict,After an arrest: Tools/caught_story.py says when. Starts or gates Verdict_Wait.
-Tag141,Custody.Scene.WaysOut,"After an arrest: Tools/caught_story.py says when. Starts or gates Ways_Open, Ways_OpenHired."
-Tag142,Custody.Search.Fell,"After an arrest: Tools/caught_story.py says when. Starts or gates Rulings_SearchFell, Rulings_SearchFellHired."
-Tag143,Custody.Sentence.CountyTen,After an arrest: Tools/caught_story.py says when. Starts or gates Sentence_CountyTen.
-Tag144,Custody.Sentence.CountyThirty,After an arrest: Tools/caught_story.py says when. Starts or gates Sentence_CountyThirty.
-Tag145,Custody.Sentence.CountyWeekend,After an arrest: Tools/caught_story.py says when. Starts or gates Sentence_CountyWeekend.
-Tag146,Custody.Sentence.Fine,After an arrest: Tools/caught_story.py says when. Starts or gates Sentence_Fine.
-Tag147,Custody.Sentence.FirstOffender,After an arrest: Tools/caught_story.py says when. Starts or gates Sentence_FirstOffender.
-Tag148,Custody.Sentence.Probation,After an arrest: Tools/caught_story.py says when. Starts or gates Sentence_Probation.
-Tag149,Custody.Sentence.TimeServed,After an arrest: Tools/caught_story.py says when. Starts or gates Sentence_TimeServed.
-Tag150,Custody.Served.County,After an arrest: Tools/caught_story.py says when. Starts or gates County_Out.
-Tag151,Custody.Served.FirstOffender,After an arrest: Tools/caught_story.py says when. Starts or gates Program_Done.
-Tag152,Custody.Served.Probation,"After an arrest: Tools/caught_story.py says when. Starts or gates Probation_Done, Probation_DoneBoat."
-Tag153,Custody.Soup.Borrowed,After an arrest: Tools/caught_story.py says when. Fired in County_Soup.
-Tag154,Custody.Soup.Due,After an arrest: Tools/caught_story.py says when. Starts or gates County_SoupDue.
-Tag155,Custody.Speaks.Kai,After an arrest: Tools/caught_story.py says when. Starts or gates Court_Kai.
-Tag156,Custody.Speaks.Lenny,After an arrest: Tools/caught_story.py says when. Starts or gates Court_Lenny.
-Tag157,Custody.Speaks.Nadia,After an arrest: Tools/caught_story.py says when. Starts or gates Court_Nadia.
-Tag158,Custody.Spot.CustomerTalks,After an arrest: Tools/caught_story.py says when. Starts or gates Spot_CustomerTalks.
-Tag159,Custody.Spot.NeighborTip,After an arrest: Tools/caught_story.py says when. Starts or gates Spot_NeighborTip.
-Tag160,Custody.Spot.PatrolSighting,After an arrest: Tools/caught_story.py says when. Starts or gates Spot_PatrolSighting.
-Tag161,Custody.Spot.PhoneSeized,After an arrest: Tools/caught_story.py says when. Starts or gates Spot_PhoneSeized.
-Tag162,Custody.Spot.PlainView,After an arrest: Tools/caught_story.py says when. Starts or gates Spot_PlainView.
-Tag163,Custody.Spot.SmellComplaint,After an arrest: Tools/caught_story.py says when. Starts or gates Spot_SmellComplaint.
-Tag164,Custody.Spot.TrashPull,After an arrest: Tools/caught_story.py says when. Starts or gates Spot_TrashPull.
-Tag165,Custody.Spot.UtilityRecords,After an arrest: Tools/caught_story.py says when. Starts or gates Spot_UtilityRecords.
-Tag166,Custody.Spot.WitnessStatement,After an arrest: Tools/caught_story.py says when. Starts or gates Spot_WitnessStatement.
-Tag167,Custody.Statement.Cell,After an arrest: Tools/caught_story.py says when. Fired in Cell_Evening.
-Tag168,Custody.Statement.Detective,After an arrest: Tools/caught_story.py says when. Fired in Pike_Friendly.
-Tag169,Custody.Statement.Phone,After an arrest: Tools/caught_story.py says when. Fired in Call_Kai.
-Tag170,Custody.Strike.First,After an arrest: Tools/caught_story.py says when. Starts or gates Strike_First.
-Tag171,Custody.Strike.Second,After an arrest: Tools/caught_story.py says when. Starts or gates Strike_Second.
-Tag172,Custody.Verdict.Lost,After an arrest: Tools/caught_story.py says when. Starts or gates Verdict_Lost.
-Tag173,Custody.Verdict.Won,After an arrest: Tools/caught_story.py says when. Starts or gates Verdict_Won.
-Tag174,Custody.Visit.Found,After an arrest: Tools/caught_story.py says when. Starts or gates Rule_VisitSeen.
-Tag175,Custody.Week.BriefFame,"After an arrest: Tools/caught_story.py says when. Starts or gates PageSix_Lenny, PageSix_Read."
-Tag176,Custody.Week.CourtDay,After an arrest: Tools/caught_story.py says when. Starts or gates CourtDay_Bus.
-Tag177,Custody.Week.DetectiveSaysHi,After an arrest: Tools/caught_story.py says when. Starts or gates Pike_Friendly.
-Tag178,Custody.Week.DoreenKnows,"After an arrest: Tools/caught_story.py says when. Starts or gates Doreen_NotesAgain, Doreen_NotesCold, Doreen_NotesNew, Doreen_NotesWarm."
-Tag179,Custody.Week.LastNight,"After an arrest: Tools/caught_story.py says when. Starts or gates LastNight_Key, LastNight_KeyNoKai, LastNight_Room."
-Tag180,Custody.Week.NewsTravels,"After an arrest: Tools/caught_story.py says when. Starts or gates News_Kai, News_Lenny, News_Nadia, News_Pruitt."
-Tag181,Custody.Week.OnTheList,"After an arrest: Tools/caught_story.py says when. Starts or gates List_Kai, List_Lenny, List_Nadia."
-Tag182,Custody.Week.OneBox,"After an arrest: Tools/caught_story.py says when. Starts or gates Box_Plumber, Box_Unknown."
-Tag183,Custody.Week.RulingsCall,"After an arrest: Tools/caught_story.py says when. Starts or gates Rulings_Call, Rulings_CallHired."
-Tag184,Custody.Week.TheOffer,"After an arrest: Tools/caught_story.py says when. Starts or gates Offer_Call, Offer_Defender, Offer_Hired."
-Tag185,Custody.Week.WrongFile,After an arrest: Tools/caught_story.py says when. Starts or gates Boat_File.
-Tag186,Custody.Work.AskForALetter,After an arrest: Tools/caught_story.py says when. Starts or gates Work_AskForALetter.
-Tag187,Custody.Work.CourtClothes,After an arrest: Tools/caught_story.py says when. Starts or gates Work_CourtClothes.
-Tag188,Custody.Work.EveningClass,After an arrest: Tools/caught_story.py says when. Starts or gates Work_EveningClass.
-Tag189,Custody.Work.HelpOut,After an arrest: Tools/caught_story.py says when. Starts or gates Work_HelpOut.
-Tag190,Custody.Work.OddJob,After an arrest: Tools/caught_story.py says when. Starts or gates Work_OddJob.
-Tag191,Custody.Work.WriteAStatement,After an arrest: Tools/caught_story.py says when. Starts or gates Work_WriteAStatement.
-Tag192,Customer.Anyone.Left,"The regulars' memory: an event when it happens, and a flag for as long as they remember it. Starts or gates Plumber_LostOne."
-Tag193,Customer.Anyone.Loyal,"The regulars' memory: an event when it happens, and a flag for as long as they remember it. Starts or gates Plumber_Regulars."
-Tag194,Customer.Anyone.Remembers.GaveCredit,"The regulars' memory: an event when it happens, and a flag for as long as they remember it. Starts or gates Plumber_Book."
-Tag195,Customer.Anyone.Remembers.MissedMeeting,"The regulars' memory: an event when it happens, and a flag for as long as they remember it. Starts or gates Plumber_MissedDoor."
-Tag196,Customer.Anyone.Remembers.SoldBadBatch,"The regulars' memory: an event when it happens, and a flag for as long as they remember it. Starts or gates Plumber_BatchSold."
-Tag197,Customer.Lenny.Loyal,"The regulars' memory: an event when it happens, and a flag for as long as they remember it. Starts or gates End_Evicted_Lenny."
-Tag198,Customer.Lenny.Remembers.HeavyBag,"The regulars' memory: an event when it happens, and a flag for as long as they remember it. Starts or gates Kai_HeardGood."
-Tag199,Customer.Lenny.Remembers.LightBag,"The regulars' memory: an event when it happens, and a flag for as long as they remember it. Starts or gates Kai_HeardLight."
-Tag200,Customer.Nadia.Loyal,"The regulars' memory: an event when it happens, and a flag for as long as they remember it. Starts or gates End_Evicted_Nadia, End_MoveUp_Nadia, Nadia_Case, Nadia_Folder."
-Tag201,Customer.Nadia.Remembers.FairWeight,"The regulars' memory: an event when it happens, and a flag for as long as they remember it. Starts or gates Nadia_Voicemail."
-Tag202,Customer.Referral.Loyal,"The regulars' memory: an event when it happens, and a flag for as long as they remember it. Starts or gates End_MoveUp_Wren, Referral_Card."
-Tag203,Customer.Referral.Remembers.FairWeight,"The regulars' memory: an event when it happens, and a flag for as long as they remember it. Starts or gates Referral_Slow."
-Tag204,Customer.Referral.Remembers.LightBag,"The regulars' memory: an event when it happens, and a flag for as long as they remember it. Starts or gates Nadia_AboutWren."
-Tag205,Debt.Due,Debt system. Starts or gates Plumber_DebtDue.
-Tag206,Debt.Late,Debt system. Fired in Plumber_CollectShort.
-Tag207,Debt.Paid,"Debt system. Starts or gates End_Evicted_PlumberPaid, End_Stayed_PlumberPaid, Plumber_Squeeze."
-Tag208,Debt.Pay,Fired by the dialogue; the economy checks the cash and pays the debt. Fired in Plumber_CollectPaid.
-Tag209,Debt.Unpaid,"Debt system. Starts or gates End_Evicted_PlumberOwed, End_Stayed_PlumberOwed."
-Tag210,Demo.Ending.Caught,"Demo flow: starts or ends an ending. Fired in Deputy_Caught, Deputy_Raid. Starts or gates End_Caught_Card, End_Caught_DoreenCold, End_Caught_DoreenWarm, End_Caught_Kai, End_Caught_Mom, End_Caught_Phone, End_Caught_Plumber."
-Tag211,Demo.Ending.Evicted,"Demo flow: starts or ends an ending. Starts or gates End_Evicted_Door, End_Evicted_Notice."
-Tag212,Demo.Ending.MoveUp,"Demo flow: starts or ends an ending. Starts or gates End_MoveUp_Cousin, End_MoveUp_Plumber."
-Tag213,Demo.Ending.Stayed,Demo flow: starts or ends an ending. Starts or gates End_Stayed_Pruitt.
-Tag214,Doreen.Cold,"After an arrest: what she and the player are to each other that night. Starts or gates Arrest_HallCold, Doreen_NotesCold, Key_DoreenCold."
-Tag215,Doreen.Friend,"After an arrest: what she and the player are to each other that night. Starts or gates Arrest_HallWarm, Court_DoreenWarm, Doreen_NotesWarm, Key_DoreenWarm."
-Tag216,Doreen.NotesGiven,After an arrest: what she and the player are to each other that night. Starts or gates Doreen_NotesAgain.
-Tag217,Doreen.Stranger,"After an arrest: what she and the player are to each other that night. Starts or gates Doreen_NotesNew, Key_DoreenNew."
-Tag218,Feature.Drying,Switch: on when this feature is built. Starts or gates Tut_Dry.
-Tag219,Feature.Front,"Switch: on when this feature is built. Starts or gates Back_Plumber, Box_Plumber, Plumber_Front, Secret_Floorboard."
-Tag220,Feature.FrontedOunce,Switch: on when this feature is built. Starts or gates Tut_FrontedOunce.
-Tag221,Feature.ShortEnding,"Switch: on when this feature is built. Starts or gates Box_Unknown, End_MoveUp_Cousin, End_MoveUp_KaiShort, End_MoveUp_LennyShort, End_MoveUp_NadiaShort, End_Stayed_PruittCousin, MoveUp_HintPruitt, Secret_FloorboardShort."
-Tag222,Feature.SteamPage,"Switch: on when this feature is built. Starts or gates End_MoveUp_Wishlist, End_Stayed_Wishlist."
-Tag223,Gear.Installed.Bags_Mylar_50,"The gear shop: an order placed, or a piece of gear fitted. Starts or gates Plumber_SmellProof."
-Tag224,Gear.Installed.GrowTent_2x4,"The gear shop: an order placed, or a piece of gear fitted. Starts or gates Plumber_Tent."
-Tag225,Gear.Installed.Kit_pH,"The gear shop: an order placed, or a piece of gear fitted. Starts or gates Plumber_Test."
-Tag226,Gear.Ordered,"The gear shop: an order placed, or a piece of gear fitted. Starts or gates Denise_Hello, Denise_Tomato."
-Tag227,Grow.Clone.Cut,Plant simulation. Starts or gates Plumber_Clones.
-Tag228,Grow.Clone.Rooted,Plant simulation. Starts or gates Clone_Rooted.
-Tag229,Grow.Lamp.On,Plant simulation. Starts or gates Tut_Water.
-Tag230,Grow.Male.Seen,Plant simulation. Starts or gates Plumber_Male.
-Tag231,Grow.Plant.Burned,Plant simulation. Starts or gates Tut_Burned.
-Tag232,Grow.Plant.Harvested,"Plant simulation. Starts or gates Plumber_Buyback, Tut_Dry, Tut_Harvested."
-Tag233,Grow.Plant.Overwatered,Plant simulation. Starts or gates Tut_Drowning.
-Tag234,Grow.Plant.Ready,Plant simulation. Starts or gates Tut_Ready.
-Tag235,Grow.Plant.ReadyToTop,Plant simulation. Starts or gates Plumber_Topping.
-Tag236,Grow.Plant.StageChanged,Plant simulation. Starts or gates Tut_Growing.
-Tag237,Grow.Plant.Thirsty,Plant simulation. Starts or gates Tut_Thirsty.
-Tag238,Grow.Planted.Bagseed,Plant simulation. Starts or gates Plumber_Seeds.
-Tag239,Grow.Seed.Planted,Plant simulation. Starts or gates Tut_Lamp.
-Tag240,Heat.Knock.Answered,Heat system. Fired in Deputy_Knock.
-Tag241,Heat.Knock.DoorOpened,"Heat system. Starts or gates Deputy_Caught, Deputy_Clean."
-Tag242,Heat.Knock.Ignored,Heat system. Fired in Deputy_Knock. Starts or gates Deputy_Card.
-Tag243,Heat.Knock.Passed,"Heat system. Fired in Deputy_Clean. Starts or gates Doreen_KnockCold, Doreen_KnockWarm."
-Tag244,Heat.Knock.Police,Heat system. Starts or gates Deputy_Knock.
-Tag245,Heat.Noticed.DeliverySeesGrow,"Heat system. Starts or gates App_Reported, Plumber_DriverSaw."
-Tag246,Heat.Noticed.ExtraVisitor,"Heat system. Starts or gates Doreen_VisitorsWarm, Doreen_Warning."
-Tag247,Heat.Noticed.FoilWindowHour,Heat system. Starts or gates Notice_Foil.
-Tag248,Heat.Noticed.GrowWasteInTrash,Heat system. Starts or gates Notice_Trash.
-Tag249,Heat.Noticed.LightLeakHour,Heat system. Starts or gates Notice_Light.
-Tag250,Heat.Noticed.NoiseHour,Heat system. Starts or gates Notice_Noise.
-Tag251,Heat.Noticed.SmellLeak,Heat system. Starts or gates Notice_Smell.
-Tag252,Heat.Noticed.VisitorAtNight,Heat system. Starts or gates Notice_LateVisitor.
-Tag253,Heat.Patrol.Slowed,"Heat system. Starts or gates Doreen_Lookout, Patrol_First, Tut_CloseCall."
-Tag254,Heat.Raid.Started,Heat system. Starts or gates Deputy_Raid.
-Tag255,Heat.Tipline.Posted,Heat system. Starts or gates Lobby_Flyer.
-Tag256,Job.Accepted,Fired by the dialogue; the part-time job starts or stays on offer. Fired in Denise_Job. Starts or gates Mom_GardenJob.
-Tag257,Job.Declined,Fired by the dialogue; the part-time job starts or stays on offer. Fired in Denise_Job.
-Tag258,Kai.Away,After an arrest: whether he can be asked for a favor. Starts or gates LastNight_KeyNoKai.
-Tag259,Kai.Near,After an arrest: whether he can be asked for a favor. Starts or gates LastNight_Key.
-Tag260,Order.Accepted,Fired by the dialogue; the order system creates the order. Starts or gates Tut_Bag.
-Tag261,Order.Requested,"Fired by the dialogue; the order system creates the order. Fired in Kai_Hello, Kai_PlusOne, Lenny_First, Nadia_Hello."
-Tag262,Package.PickedUp,Package favor. Starts or gates Plumber_PackageDone.
-Tag263,Power.Bill.High,Power and bills. Starts or gates Pruitt_PowerBill.
-Tag264,Power.Outage,"Power and bills. Starts or gates Doreen_OutageCold, Doreen_OutageWarm, Kai_Outage, Outage_Dark, Plumber_Outage, Pruitt_Outage."
-Tag265,Power.Restored,Power and bills. Starts or gates Power_Back.
-Tag266,Product.Batch.Bad,"A harvest gone bad: the plant simulation finds it, the dialogue says what the player did with it. Starts or gates Batch_Bad."
-Tag267,Product.Batch.Kept,"A harvest gone bad: the plant simulation finds it, the dialogue says what the player did with it. Fired in Batch_Bad."
-Tag268,Product.Batch.ThrownOut,"A harvest gone bad: the plant simulation finds it, the dialogue says what the player did with it. Fired in Batch_Bad. Starts or gates Plumber_BatchOut."
-Tag269,Product.Dried,"Harvest, scale and naming. Starts or gates Plumber_Jars."
-Tag270,Product.Named,"Harvest, scale and naming. Starts or gates Tut_Named."
-Tag271,Rent.Late,Fired by the dialogue; the economy applies it. Fired in Pruitt_FirstShort.
-Tag272,Rent.Paid,"Economy: a rent went through. Starts or gates MoveUp_HintPlumber, MoveUp_HintPruitt."
-Tag273,Rent.Pay,Fired by the dialogue; the economy checks the cash and pays the rent. Fired in Pruitt_FirstRent.
-Tag274,Rent.Raise,Fired by the dialogue; the economy applies it. Fired in Pruitt_NiceThings.
-Tag275,Rent.Surcharge,Fired by the dialogue; the economy applies it. Fired in Pruitt_PowerBill.
-Tag276,Rival.Answer.LetItEnd,Fired by the dialogue; the rival rules act on it (Tools/rival_story.py). Fired in Deal_ThreeDays.
-Tag277,Rival.Answer.Sign,"Fired by the dialogue; the rival rules act on it (Tools/rival_story.py). Fired in Billie_CloseTrouble, Offer_First, SitDown_Trouble, SitDown_TroubleAgain."
-Tag278,Rival.Crew.Folded,"The rival crews: Tools/rival_story.py says when. Starts or gates Gone_Billie, Gone_Pearl, Gone_Plumber, Gone_Rory, Gone_Window."
-Tag279,Rival.Deal.BrokenByThem,The rival crews: Tools/rival_story.py says when. Starts or gates Broken_ByThem.
-Tag280,Rival.Deal.BrokenByYou,"The rival crews: Tools/rival_story.py says when. Starts or gates Broken_ByYou, Broken_ByYouAgain."
-Tag281,Rival.Deal.Ended,"The rival crews: Tools/rival_story.py says when. Starts or gates Deal_Ended, Deal_EndedAgain."
-Tag282,Rival.Deal.Line,"The rival crews: Tools/rival_story.py says when. Starts or gates Line_Again, Line_First."
-Tag283,Rival.Deal.NeedsTwo,The rival crews: Tools/rival_story.py says when. Starts or gates Sign_BothOfYou.
-Tag284,Rival.Deal.Offered,"The rival crews: Tools/rival_story.py says when. Starts or gates Offer_Again, Offer_First."
-Tag285,Rival.Deal.Signed,"The rival crews: Tools/rival_story.py says when. Starts or gates Signed_Again, Signed_First."
-Tag286,Rival.Home.Elsewhere,"The rival crews: Tools/rival_story.py says when. Starts or gates Ask_ByMail, Billie_AtTheCorner, Face_Van, Osei_WrongDoor."
-Tag287,Rival.Home.Halcyon,"The rival crews: Tools/rival_story.py says when. Starts or gates Ask_Who, Billie_Trouble, Face_Window, Osei_Shirts."
-Tag288,Rival.InAll.Deal,"The rival crews: Tools/rival_story.py says when. Starts or gates Billie_Deal, Deal_Invite, Pearl_Deal, Rory_Deal."
-Tag289,Rival.InAll.Quiet,"The rival crews: Tools/rival_story.py says when. Starts or gates Billie_Quiet, Faye_Hello, Pearl_Quiet, Quiet_Invite, Rory_Quiet."
-Tag290,Rival.InAll.Trouble,"The rival crews: Tools/rival_story.py says when. Starts or gates Billie_AtTheCorner, Billie_Trouble, Pearl_Trouble, Rory_Trouble."
-Tag291,Rival.Move.SpreadWord,"The rival crews: Tools/rival_story.py says when. Starts or gates Rory_Card, Rory_CardAgain."
-Tag292,Rival.Now.Deal,"The rival crews: Tools/rival_story.py says when. Starts or gates Deal_AskedForYou, Deal_ThreeDays."
-Tag293,Rival.Now.Quiet,The rival crews: Tools/rival_story.py says when. Starts or gates Quiet_Ticket.
-Tag294,Rival.Regular.LeftForThem,"The rival crews: Tools/rival_story.py says when. Starts or gates Faye_Took, Faye_TookAgain."
-Tag295,Rival.Regular.Told,"The rival crews: Tools/rival_story.py says when. Starts or gates Faye_Why, Faye_WhyAgain."
-Tag296,Rival.Sign.LandlordWord,"The rival crews: Tools/rival_story.py says when. Starts or gates Osei_Shirts, Osei_WrongDoor."
-Tag297,Rival.SitDown.Done,"The rival crews: Tools/rival_story.py says when. Starts or gates SitDown_Deal, SitDown_DealAgain, SitDown_First, SitDown_Trouble, SitDown_TroubleAgain."
-Tag298,Rival.SitDown.NotNow,"The rival crews: Tools/rival_story.py says when. Starts or gates SitDown_Gone, SitDown_NobodyToAsk, SitDown_NothingToSay, SitDown_Ticket."
-Tag299,Rival.SitDown.TooSoon,The rival crews: Tools/rival_story.py says when. Starts or gates SitDown_TooSoon.
-Tag300,Rival.Step.Notice,"The rival crews: Tools/rival_story.py says when. Starts or gates Notice_Again, Notice_Card."
-Tag301,Rival.Step.Warning,The rival crews: Tools/rival_story.py says when. Starts or gates Plumber_Warning.
-Tag302,Rival.Step.Watching,"The rival crews: Tools/rival_story.py says when. Starts or gates Face_Van, Face_Window, Rory_Bus."
-Tag303,Rival.StepDown.Notice,The rival crews: Tools/rival_story.py says when. Starts or gates Easier_Notice.
-Tag304,Rival.StepDown.Watching,The rival crews: Tools/rival_story.py says when. Starts or gates Easier_Watching.
-Tag305,Rival.Story.OverAboutThem,The rival crews: Tools/rival_story.py says when. Starts or gates Pearl_StoryOver.
-Tag306,Rival.Story.OverAboutYou,The rival crews: Tools/rival_story.py says when. Starts or gates Kai_StoryOver.
-Tag307,Rival.Traced.LeanOnRegular,"The rival crews: Tools/rival_story.py says when. Starts or gates Traced_LeanOnRegular, Traced_LeanOnRegularAgain."
-Tag308,Rival.Traced.SpreadWord,"The rival crews: Tools/rival_story.py says when. Starts or gates Traced_SpreadWord, Traced_SpreadWordAgain."
-Tag309,Room.Closet.Opened,"Room and its objects. Starts or gates Tut_FrontedOunce, Tut_Plant."
-Tag310,Room.Feels.Home,"Room and its objects. Starts or gates Home_First, Plumber_Decorating, Pruitt_Pictures."
-Tag311,Room.Floorboard.Opened,"Room and its objects. Starts or gates Floorboard_Found, Secret_Floorboard, Secret_FloorboardShort."
-Tag312,Room.Gift.BusPhoto,Fired by the dialogue; the thing appears in the room. Fired in Lenny_Photo.
-Tag313,Room.Gift.Folder,Fired by the dialogue; the thing appears in the room. Fired in Nadia_Folder.
-Tag314,Room.Gift.GhostDrawing,Fired by the dialogue; the thing appears in the room. Fired in Mom_Box.
-Tag315,Room.Gift.IndexCard,Fired by the dialogue; the thing appears in the room. Fired in Referral_Card.
-Tag316,Room.Gift.MitchCard,Fired by the dialogue; the thing appears in the room. Fired in Undercover_Card.
-Tag317,Room.Gift.NameTag,Fired by the dialogue; the thing appears in the room. Fired in Denise_Job.
-Tag318,Room.Gift.Tin,Fired by the dialogue; the thing appears in the room. Fired in Doreen_Tin.
-Tag319,Room.Gift.TobesClock,Fired by the dialogue; the thing appears in the room. Fired in Stranger_Clock.
-Tag320,Room.Gift.Tomato,Fired by the dialogue; the thing appears in the room. Fired in Denise_Tomato.
-Tag321,Room.Gift.VendingLabel,Fired by the dialogue; the thing appears in the room. Fired in Kai_VendingMachine.
-Tag322,Room.Gift.Wrench,Fired by the dialogue; the thing appears in the room. Fired in Lenny_Wrench.
-Tag323,Room.Grow.Hidden,"Room and its objects. Starts or gates Deputy_Clean, Driver_Clean, Inspection_Clean, Repairman_Clean."
-Tag324,Room.Grow.Visible,"Room and its objects. Starts or gates Deputy_Caught, Driver_Seen, Inspection_Seen, Repairman_Seen."
-Tag325,Room.Pipe.Burst,"Room and its objects. Starts or gates Plumber_RealPlumber, Pruitt_PipeText."
-Tag326,Room.Seed.Found,"Room and its objects. Fired in Home_Seed, Home_SeedLater."
-Tag327,Room.Upgrades.Visible,Room and its objects. Starts or gates Pruitt_NiceThings.
-Tag328,Sale.Completed,Sales at the door. Starts or gates Tut_FirstSale.
-Tag329,Story.Ask.Doreen,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Ask_Who. Starts or gates Doreen_Billie, Doreen_BillieCold."
-Tag330,Story.Ask.DoreenByMail,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Ask_ByMail. Starts or gates Doreen_ByMail, Doreen_ByMailCold."
-Tag331,Story.Ask.Plumber,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Ask_ByMail, Ask_Who. Starts or gates Plumber_Billie."
-Tag332,Story.Billie.Asked,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Billie_Ticket. Starts or gates Billie_Semester, Billie_YouAndMe."
-Tag333,Story.Billie.Chair,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Billie_Deal, Billie_Quiet, SitDown_First. Starts or gates Plumber_BusStop, Plumber_Doorstep."
-Tag334,Story.Billie.Met,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Billie_YouAndMe. Starts or gates Billie_AtTheCorner, Billie_CloseDeal, Billie_CloseQuiet, Billie_CloseTrouble, Billie_Deal, Billie_Quiet, Billie_Trouble, Deal_Invite, Jacket_Deal, Jacket_Quiet, Jacket_Ready, Jacket_Trouble, Plumber_BusStop, Plumber_Doorstep, Quiet_Invite, SitDown_Deal, SitDown_First, SitDown_Trouble."
-Tag335,Story.Billie.Named,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Billie_AtTheCorner, Billie_Ticket, Billie_Trouble, Doreen_Billie, Doreen_BillieCold, Doreen_ByMail, Doreen_ByMailCold, Plumber_Billie, Rory_Rest. Starts or gates Ask_ByMail, Ask_Same, Ask_Who, SitDown_NobodyToAsk, SitDown_NothingToSay."
-Tag336,Story.Billie.Sits,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Billie_AtTheCorner, Billie_Deal, Billie_Quiet, Billie_Trouble, SitDown_First. Starts or gates Billie_Ticket."
-Tag337,Story.Boat.No,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Boat_File. Starts or gates Rule_CheckInNoBoat.
-Tag338,Story.Boat.Yes,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Boat_File. Starts or gates Probation_DoneBoat, Rule_CheckInBoat."
-Tag339,Story.Buyback.Taken,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Plumber_Buyback.
-Tag340,Story.Card.Noticed,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Notice_Card. Starts or gates Notice_Again.
-Tag341,Story.Card.Read,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Notice_Card, Quiet_Ticket. Starts or gates Ask_ByMail, Ask_Same, Ask_Who."
-Tag342,Story.Deal.BrokeIt,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Broken_ByYou. Starts or gates Broken_ByYou, Broken_ByYouAgain, Broken_Halves."
-Tag343,Story.Deal.EndedOnce,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Deal_Ended. Starts or gates Deal_Ended, Deal_EndedAgain."
-Tag344,Story.Deal.Refused,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Offer_First.
-Tag345,Story.Deal.Signed,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Signed_First. Starts or gates Broken_Halves, Signed_Again, Signed_First."
-Tag346,Story.Debt.Started,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Plumber_Front.
-Tag347,Story.Denise.Met,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Denise_Hello. Starts or gates Denise_Cuttings, Denise_Job, Denise_Tomato, End_MoveUp_Denise."
-Tag348,Story.Denise.Taught,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Denise_Offer. Starts or gates Plumber_Jealous.
-Tag349,Story.Doreen.Cold,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Doreen_Door. Starts or gates Doreen_Billie, Doreen_BillieCold, Doreen_ByMail, Doreen_ByMailCold, Doreen_KnockCold, Doreen_OutageCold, Doreen_Warning, End_Caught_DoreenCold, End_Evicted_DoreenCold, End_MoveUp_DoreenCold, End_Stayed_DoreenCold."
-Tag350,Story.Doreen.Friendly,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Doreen_Door. Starts or gates Doreen_KnockWarm, Doreen_Lookout, Doreen_OutageWarm, Doreen_Tin, Doreen_VisitorsWarm, End_Caught_DoreenWarm, End_Evicted_DoreenWarm, End_MoveUp_DoreenWarm, End_Stayed_DoreenWarm."
-Tag351,Story.Doreen.Hostile,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Doreen_Warning.
-Tag352,Story.Doreen.LetIn,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Doreen_NotesWarm. Starts or gates Doreen_Caller.
-Tag353,Story.Doreen.Lookout,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Doreen_Lookout.
-Tag354,Story.Doreen.Thawed,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Key_DoreenCold, Key_DoreenNew. Starts or gates Court_DoreenThawed."
-Tag355,Story.Doreen.Told,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Doreen_Caller. Starts or gates Court_DoreenTold.
-Tag356,Story.Driver.Saw,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Driver_Seen.
-Tag357,Story.Evicted.KeysReturned,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in End_Evicted_Door. Starts or gates End_Evicted_Card, End_Evicted_DoreenCold, End_Evicted_DoreenWarm, End_Evicted_Floorboard, End_Evicted_Kai, End_Evicted_Lenny, End_Evicted_Mom, End_Evicted_Nadia, End_Evicted_PlumberOwed, End_Evicted_PlumberPaid, End_Evicted_Rival."
-Tag358,Story.Face.Seen,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Face_Van, Face_Window."
-Tag359,Story.Faye.Asks,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Faye_Why, Faye_WhyAgain. Starts or gates Faye_Asks, Faye_WhyAgain."
-Tag360,Story.Faye.Met,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Faye_Asks, Faye_Hello, Faye_Mint. Starts or gates Faye_Hello, Faye_Took, Faye_TookAgain, Faye_Why, Faye_WhyAgain."
-Tag361,Story.Faye.Took,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Faye_Took, Faye_TookAgain. Starts or gates Faye_Mint, Faye_TookAgain."
-Tag362,Story.Fifteen.Heard,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Billie_CloseDeal, Billie_CloseQuiet, Billie_CloseTrouble, Gone_Billie. Starts or gates Plumber_Fifteen."
-Tag363,Story.FirstSale.Done,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Tut_FirstSale. Starts or gates Kai_Hello, Lenny_Credit, Lenny_Voicemail_Bus, Plumber_Buyback, Plumber_Package, Plumber_Store."
-Tag364,Story.Gone.Rail,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Gone_Billie. Starts or gates Gone_Jacket, Gone_JacketWorn."
-Tag365,Story.Jacket.Kept,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Gone_Jacket, Jacket_Deal, Jacket_Quiet, Jacket_Trouble. Starts or gates Rory_Jacket."
-Tag366,Story.Jacket.Offered,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Gone_Jacket, Jacket_Deal, Jacket_Quiet, Jacket_Trouble. Starts or gates Gone_Jacket, Gone_JacketWorn, Jacket_Deal, Jacket_Quiet, Jacket_Ready, Jacket_Trouble."
-Tag367,Story.Jacket.Returned,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Jacket_Quiet, Jacket_Trouble."
-Tag368,Story.Kai.Friend,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Kai_Tacos. Starts or gates End_MoveUp_Kai, Kai_Sunday, Kai_VendingMachine."
-Tag369,Story.Kai.KeptOut,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Kai_WantsIn.
-Tag370,Story.Kai.LetIn,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Kai_WantsIn.
-Tag371,Story.Kai.Met,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Kai_Hello. Starts or gates Kai_Outage, Kai_PlusOne, Kai_PocketDial, Kai_RobotCall, Nadia_Hello."
-Tag372,Story.Kai.Visited,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Kai_FirstDoor. Starts or gates After_HomeKai, Back_Kai, Dropped_Kai, End_Caught_Kai, End_Evicted_Kai, End_Stayed_Kai, Kai_Tacos, Kai_WantsIn, News_Kai."
-Tag373,Story.Kai.Warned,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Kai_PocketDial.
-Tag374,Story.Key.Doreen,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in LastNight_Key, LastNight_KeyNoKai. Starts or gates Home_KeyDoreen, Key_DoreenCold, Key_DoreenNew, Key_DoreenWarm."
-Tag375,Story.Key.Kai,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in LastNight_Key. Starts or gates Home_KeyKai, Key_Kai."
-Tag376,Story.Key.Kept,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in LastNight_Key, LastNight_KeyNoKai. Starts or gates Home_KeyKept."
-Tag377,Story.LastWord.Home,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Work_WriteAStatement. Starts or gates LastWord_Home.
-Tag378,Story.LastWord.Plain,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Work_WriteAStatement. Starts or gates LastWord_Plain.
-Tag379,Story.LastWord.Sorry,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Work_WriteAStatement. Starts or gates LastWord_Sorry.
-Tag380,Story.Lenny.CreditCut,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in LennysSister_Text. Starts or gates Lenny_CreditCut.
-Tag381,Story.Lenny.CreditKept,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in LennysSister_Text.
-Tag382,Story.Lenny.Fronted,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Lenny_Credit. Starts or gates Lenny_Late, LennysSister_Text."
-Tag383,Story.Lenny.HalfPaid,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Lenny_Late.
-Tag384,Story.Lenny.Helped,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Lenny_Trouble. Starts or gates Lenny_AfterHelped.
-Tag385,Story.Lenny.PhotoKept,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Lenny_Photo. Starts or gates End_MoveUp_LennyPhoto.
-Tag386,Story.Lenny.Pressed,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Lenny_Late.
-Tag387,Story.Lenny.Refused,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Lenny_Credit. Starts or gates Lenny_PaidCash.
-Tag388,Story.Lenny.SentHome,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Lenny_Trouble. Starts or gates Lenny_AfterSentHome.
-Tag389,Story.Lenny.SoldAnyway,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Lenny_Trouble. Starts or gates Doreen_SawLenny, Lenny_AfterSold, Lenny_Photo."
-Tag390,Story.Lenny.Steadier,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Lenny_AfterHelped, Lenny_AfterSentHome. Starts or gates Lenny_Wrench."
-Tag391,Story.Lenny.WrenchKept,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Lenny_Wrench. Starts or gates End_MoveUp_Lenny.
-Tag392,Story.Lie.Cousin,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Questions_One. Starts or gates Lie_Cousin.
-Tag393,Story.Lie.Deliveries,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Questions_Two. Starts or gates Lie_Deliveries.
-Tag394,Story.Lie.Visitors,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Questions_Three. Starts or gates Lie_Visitors.
-Tag395,Story.Line.Crossed,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Line_First. Starts or gates Line_Again, Line_First."
-Tag396,Story.Mom.Job.Deliveries,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Mom_Text. Starts or gates End_MoveUp_MomDeliveries, Mom_AfterDeliveries."
-Tag397,Story.Mom.Job.NotSaid,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Mom_Text. Starts or gates End_MoveUp_MomNotSaid, Mom_AfterNotSaid."
-Tag398,Story.Mom.Job.Plants,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Mom_Text. Starts or gates End_MoveUp_MomPlants, Mom_AfterPlants."
-Tag399,Story.Mom.Job.Service,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Mom_Text. Starts or gates End_MoveUp_MomService, Mom_AfterService."
-Tag400,Story.Mom.Knows,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Mom_Call. Starts or gates End_MoveUp_MomKnows, Mom_AfterKnows."
-Tag401,Story.Mom.KnowsGarden,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Mom_GardenJob.
-Tag402,Story.Mom.Missed,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Mom_Call.
-Tag403,Story.Mom.PickedUp,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Mom_Call. Starts or gates Mom_AfterDeliveries, Mom_AfterNotSaid, Mom_AfterPlants, Mom_AfterService."
-Tag404,Story.MoveUp.Accepted,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in End_MoveUp_Cousin, End_MoveUp_Plumber. Starts or gates End_MoveUp_Boxes, End_MoveUp_Card, End_MoveUp_Denise, End_MoveUp_DoreenCold, End_MoveUp_DoreenWarm, End_MoveUp_Floorboard, End_MoveUp_Kai, End_MoveUp_KaiShort, End_MoveUp_Lenny, End_MoveUp_LennyPhoto, End_MoveUp_LennyShort, End_MoveUp_Mom, End_MoveUp_MomDeliveries, End_MoveUp_MomKnows, End_MoveUp_MomNotSaid, End_MoveUp_MomPlants, End_MoveUp_MomService, End_MoveUp_Nadia, End_MoveUp_NadiaShort, End_MoveUp_OldJob, End_MoveUp_Pruitt, End_MoveUp_Tease, End_MoveUp_Tobes, End_MoveUp_Window, End_MoveUp_Wishlist, End_MoveUp_Wren."
-Tag405,Story.MoveUp.Window,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in End_MoveUp_Window.
-Tag406,Story.Offer.Made,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Offer_First. Starts or gates Offer_Again, Offer_First."
-Tag407,Story.Osei.Shirts,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Osei_Shirts, Osei_WrongDoor. Starts or gates Osei_After."
-Tag408,Story.Package.Accepted,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Plumber_Package. Starts or gates Plumber_PackageDone.
-Tag409,Story.Package.Refused,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Plumber_Package.
-Tag410,Story.Pearl.Met,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Pearl_Hotel. Starts or gates Pearl_Deal, Pearl_Quiet, Pearl_Trouble."
-Tag411,Story.Pearl.Stops,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Pearl_Deal, Pearl_Quiet, Pearl_Trouble. Starts or gates Pearl_Hotel."
-Tag412,Story.Pruitt.Warned,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Pruitt_InspectionFailed, Pruitt_InspectionGrowSeen."
-Tag413,Story.Referral.Loud,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Kai_Hello.
-Tag414,Story.Referral.Quiet,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Kai_Hello.
-Tag415,Story.Repairman.Paid,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Repairman_Seen.
-Tag416,Story.Repairman.Talks,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Repairman_Seen.
-Tag417,Story.Rival.NoteRead,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Rival_Note. Starts or gates Ask_Same, Billie_Semester, End_Evicted_Rival, End_Stayed_Rival, Plumber_Rival."
-Tag418,Story.Rory.Jacket,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Rory_Jacket.
-Tag419,Story.Rory.Rest,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Rory_Found, Rory_NotFound. Starts or gates Rory_Rest."
-Tag420,Story.Rory.Seen,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Rory_Bus.
-Tag421,Story.Rory.Starts,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Rory_Card, Rory_Deal, Rory_Quiet, Rory_Trouble. Starts or gates Rory_Window."
-Tag422,Story.Rory.Told,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Rory_Rest. Starts or gates Plumber_Graduated, Rory_Card, Rory_CardAgain, Rory_Deal, Rory_Jacket, Rory_Quiet, Rory_Trouble."
-Tag423,Story.Rory.Window,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Rory_Window. Starts or gates Rory_Found, Rory_NotFound."
-Tag424,Story.Secret.Found,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Secret_Floorboard, Secret_FloorboardShort. Starts or gates End_MoveUp_Floorboard, Rory_Found, Rory_NotFound."
-Tag425,Story.Sheet.Read,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Property_Sheet. Starts or gates Property_SheetRight, Property_SheetWrong."
-Tag426,Story.Sheet.Wrong,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Property_SheetWrong. Starts or gates File_Sheet.
-Tag427,Story.SitDown.Deal,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in SitDown_Deal. Starts or gates SitDown_DealAgain.
-Tag428,Story.SitDown.Trouble,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in SitDown_Trouble. Starts or gates SitDown_TroubleAgain.
-Tag429,Story.Stayed.Mailbox,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in End_Stayed_Mailbox.
-Tag430,Story.Stayed.Settled,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in End_Stayed_Pruitt. Starts or gates End_Stayed_Card, End_Stayed_DoreenCold, End_Stayed_DoreenWarm, End_Stayed_Kai, End_Stayed_Mailbox, End_Stayed_Mom, End_Stayed_PlumberOwed, End_Stayed_PlumberPaid, End_Stayed_PruittCousin, End_Stayed_Rival, End_Stayed_Wishlist."
-Tag431,Story.Stranger.ClockRefused,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Stranger_Clock.
-Tag432,Story.Stranger.Coming,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Kai_PlusOne. Starts or gates End_MoveUp_Tobes, Stranger_Door."
-Tag433,Story.Stranger.FakeBill,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Stranger_FakeBill. Starts or gates Kai_FakeBill.
-Tag434,Story.Stranger.KeptOut,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Stranger_Door.
-Tag435,Story.Stranger.LetIn,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Stranger_Door. Starts or gates Stranger_Closets.
-Tag436,Story.Tobes.Placed,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Rory_Rest.
-Tag437,Story.Traced.Free,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Traced_LeanOnRegular. Starts or gates Traced_LeanOnRegularAgain.
-Tag438,Story.Traced.Word,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Traced_SpreadWord. Starts or gates Traced_SpreadWordAgain.
-Tag439,Story.Tutorial.Harvested,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Tut_Harvested. Starts or gates Plumber_Strains.
-Tag440,Story.Tutorial.ReadyToSell,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Tut_FrontedOunce, Tut_Named. Starts or gates Tut_Door."
-Tag441,Story.Tutorial.RulesDone,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Tut_Door. Starts or gates Lenny_First.
-Tag442,Story.Tutorial.Started,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Tut_MoveIn. Starts or gates Plumber_Front.
-Tag443,Story.Walt.Advice,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Cell_Evening. Starts or gates File_Walt.
-Tag444,Story.Walt.Orange,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Cell_Dawn, Cell_DawnAgain. Starts or gates Court_Walt."
-Tag445,Supply.Ordered,Fired by the dialogue; the economy applies it. Starts or gates Plumber_Squeeze.
-Tag446,Supply.PriceRaise,Fired by the dialogue; the economy applies it. Fired in Plumber_Squeeze. Starts or gates Denise_Cuttings.
-Tag447,Time.Evening,"Clock: fired at each time of day. Starts or gates Denise_Job, Doreen_Door, Doreen_SawLenny, Doreen_Tin, Kai_PlusOne, Kai_PocketDial, Kai_RobotCall, Lenny_Voicemail_Bus, LennysSister_Text, Mom_GardenJob, Mom_Voicemail1, Mom_Voicemail2, Mom_Voicemail3, Nadia_Case, Nadia_Hello, Nadia_Voicemail, Plumber_Package."
-Tag448,Time.Morning,"Clock: fired at each time of day. Starts or gates Kai_FakeBill, Kai_HeardGood, Kai_HeardLight, Kai_Hello, Kai_Sunday, Kai_Tacos, Lenny_AfterHelped, Lenny_AfterSentHome, Lenny_AfterSold, Lenny_Credit, Lenny_CreditCut, Lenny_Late, Lenny_PaidCash, Mom_Box, Mom_Call, Mom_Text, Nadia_AboutWren, Plumber_Calendar, Plumber_Strains, Rival_Note, Robot_Voicemail1, Robot_Voicemail2, Stranger_Closets, Tut_MoveIn."
-Tag449,Time.Night,"Clock: fired at each time of day. Starts or gates Referral_Slow, Tut_Sleep."
-Tag450,Visitor.Arrived.DeliveryDriver,"Door: fired when someone knocks. Starts or gates Driver_Clean, Driver_Seen."
-Tag451,Visitor.Arrived.Inspector,"Door: fired when someone knocks. Starts or gates Inspection_Clean, Inspection_Seen."
-Tag452,Visitor.Arrived.Kai,"Door: fired when someone knocks. Starts or gates Kai_FirstDoor, Kai_VendingMachine, Kai_WantsIn."
-Tag453,Visitor.Arrived.Lenny,"Door: fired when someone knocks. Starts or gates Lenny_FirstDoor, Lenny_Photo, Lenny_Trouble, Lenny_Wrench."
-Tag454,Visitor.Arrived.Nadia,"Door: fired when someone knocks. Starts or gates Nadia_FirstDoor, Nadia_Folder."
-Tag455,Visitor.Arrived.Plumber,"Door: fired when someone knocks. Starts or gates Plumber_CollectPaid, Plumber_CollectShort."
-Tag456,Visitor.Arrived.Pruitt,"Door: fired when someone knocks. Starts or gates Pruitt_FirstRent, Pruitt_FirstShort, Pruitt_NiceThings."
-Tag457,Visitor.Arrived.Referral,"Door: fired when someone knocks. Starts or gates Referral_Card, Referral_FirstDoor."
-Tag458,Visitor.Arrived.Repairman,"Door: fired when someone knocks. Starts or gates Repairman_Clean, Repairman_Seen."
-Tag459,Visitor.Arrived.Stranger,"Door: fired when someone knocks. Starts or gates Stranger_Clock, Stranger_Door."
-Tag460,Visitor.Arrived.Undercover,Door: fired when someone knocks. Starts or gates Undercover_Card.
+Tag039,Crew.Favor.Done,"The crew: Tools/crew_story.py says when. Fired in Favor_Doreen, Favor_GardenHand, Favor_Kai, Favor_Lenny, Favor_StreetHand, Favor_TrimHand, Favor_Wren."
+Tag040,Crew.Favor.Doreen,The crew: Tools/crew_story.py says when. Starts or gates Favor_Doreen.
+Tag041,Crew.Favor.GardenHand,The crew: Tools/crew_story.py says when. Starts or gates Favor_GardenHand.
+Tag042,Crew.Favor.Kai,The crew: Tools/crew_story.py says when. Starts or gates Favor_Kai.
+Tag043,Crew.Favor.Lenny,The crew: Tools/crew_story.py says when. Starts or gates Favor_Lenny.
+Tag044,Crew.Favor.StreetHand,The crew: Tools/crew_story.py says when. Starts or gates Favor_StreetHand.
+Tag045,Crew.Favor.TrimHand,The crew: Tools/crew_story.py says when. Starts or gates Favor_TrimHand.
+Tag046,Crew.Favor.Wren,The crew: Tools/crew_story.py says when. Starts or gates Favor_Wren.
+Tag047,Crew.Hire.Yes,"The crew: Tools/crew_story.py says when. Fired in Meet_Bookkeeper, Meet_CityDriver, Meet_CounterClerk, Meet_CuttingHand, Meet_DoorHand, Meet_Doreen, Meet_GardenHand, Meet_Kai, Meet_LabHand, Meet_Lenny, Meet_Mitch, Meet_NightOwl, Meet_OddJobs, Meet_Sal, Meet_SpareFamily, Meet_SpareGrumble, Meet_SpareStudent, Meet_StreetHand, Meet_Tobes, Meet_TrimHand, Meet_Wren."
+Tag048,Crew.Meet.Bookkeeper,The crew: Tools/crew_story.py says when. Starts or gates Meet_Bookkeeper.
+Tag049,Crew.Meet.CityDriver,The crew: Tools/crew_story.py says when. Starts or gates Meet_CityDriver.
+Tag050,Crew.Meet.CounterClerk,The crew: Tools/crew_story.py says when. Starts or gates Meet_CounterClerk.
+Tag051,Crew.Meet.CuttingHand,The crew: Tools/crew_story.py says when. Starts or gates Meet_CuttingHand.
+Tag052,Crew.Meet.DoorHand,The crew: Tools/crew_story.py says when. Starts or gates Meet_DoorHand.
+Tag053,Crew.Meet.Doreen,The crew: Tools/crew_story.py says when. Starts or gates Meet_Doreen.
+Tag054,Crew.Meet.GardenHand,The crew: Tools/crew_story.py says when. Starts or gates Meet_GardenHand.
+Tag055,Crew.Meet.Kai,The crew: Tools/crew_story.py says when. Starts or gates Meet_Kai.
+Tag056,Crew.Meet.LabHand,The crew: Tools/crew_story.py says when. Starts or gates Meet_LabHand.
+Tag057,Crew.Meet.Lenny,The crew: Tools/crew_story.py says when. Starts or gates Meet_Lenny.
+Tag058,Crew.Meet.Mitch,The crew: Tools/crew_story.py says when. Starts or gates Meet_Mitch.
+Tag059,Crew.Meet.NightOwl,The crew: Tools/crew_story.py says when. Starts or gates Meet_NightOwl.
+Tag060,Crew.Meet.OddJobs,The crew: Tools/crew_story.py says when. Starts or gates Meet_OddJobs.
+Tag061,Crew.Meet.Sal,The crew: Tools/crew_story.py says when. Starts or gates Meet_Sal.
+Tag062,Crew.Meet.SpareFamily,The crew: Tools/crew_story.py says when. Starts or gates Meet_SpareFamily.
+Tag063,Crew.Meet.SpareGrumble,The crew: Tools/crew_story.py says when. Starts or gates Meet_SpareGrumble.
+Tag064,Crew.Meet.SpareStudent,The crew: Tools/crew_story.py says when. Starts or gates Meet_SpareStudent.
+Tag065,Crew.Meet.StreetHand,The crew: Tools/crew_story.py says when. Starts or gates Meet_StreetHand.
+Tag066,Crew.Meet.Tobes,The crew: Tools/crew_story.py says when. Starts or gates Meet_Tobes.
+Tag067,Crew.Meet.TrimHand,The crew: Tools/crew_story.py says when. Starts or gates Meet_TrimHand.
+Tag068,Crew.Meet.Wren,The crew: Tools/crew_story.py says when. Starts or gates Meet_Wren.
+Tag069,Custody.Answer.Answer,"After an arrest: Tools/caught_story.py says when. Fired in Questions_One, Questions_Three, Questions_Two."
+Tag070,Custody.Answer.Dodge,"After an arrest: Tools/caught_story.py says when. Fired in Questions_One, Questions_Three, Questions_Two."
+Tag071,Custody.Answer.Lawyer,After an arrest: Tools/caught_story.py says when. Starts or gates Questions_Lawyer.
+Tag072,Custody.ArrestedAgain,After an arrest: Tools/caught_story.py says when. Starts or gates Rearrested.
+Tag073,Custody.Bail.Added,After an arrest: Tools/caught_story.py says when. Starts or gates Hearing_Speak.
+Tag074,Custody.BondOwed,After an arrest: Tools/caught_story.py says when. Starts or gates Bond_Owed.
+Tag075,Custody.Box.Collected,After an arrest: Tools/caught_story.py says when. Starts or gates Box_Gone.
+Tag076,Custody.Box.Kept,"After an arrest: Tools/caught_story.py says when. Fired in Box_Plumber, Box_Unknown. Starts or gates Box_Night."
+Tag077,Custody.Box.Refused,"After an arrest: Tools/caught_story.py says when. Fired in Box_Plumber, Box_Unknown."
+Tag078,Custody.Broken,After an arrest: Tools/caught_story.py says when. Starts or gates Served_Broken.
+Tag079,Custody.Call.Bondsman,After an arrest: Tools/caught_story.py says when. Starts or gates Call_Bondsman.
+Tag080,Custody.Call.Kai,After an arrest: Tools/caught_story.py says when. Starts or gates Call_Kai.
+Tag081,Custody.Call.Lenny,After an arrest: Tools/caught_story.py says when. Starts or gates Call_Lenny.
+Tag082,Custody.Call.Mom,After an arrest: Tools/caught_story.py says when. Starts or gates Call_Mom.
+Tag083,Custody.Call.Nadia,After an arrest: Tools/caught_story.py says when. Starts or gates Call_Nadia.
+Tag084,Custody.Call.Plumber,After an arrest: Tools/caught_story.py says when. Starts or gates Call_Plumber.
+Tag085,Custody.Call.Pruitt,After an arrest: Tools/caught_story.py says when. Starts or gates Call_Pruitt.
+Tag086,Custody.Call.PublicDefender,After an arrest: Tools/caught_story.py says when. Starts or gates Call_PublicDefender.
+Tag087,Custody.Call.TookMoney,After an arrest: Tools/caught_story.py says when. Fired in Call_Mom.
+Tag088,Custody.Call.WrongNumber,After an arrest: Tools/caught_story.py says when. Starts or gates Call_WrongNumber.
+Tag089,Custody.ChargesAdded,"After an arrest: Tools/caught_story.py says when. Starts or gates Charges_Added, Charges_AddedHired."
+Tag090,Custody.CheckIn.Later,"After an arrest: Tools/caught_story.py says when. Starts or gates Rule_CheckInBoat, Rule_CheckInLater, Rule_CheckInNoBoat."
+Tag091,Custody.County.Arrived,After an arrest: Tools/caught_story.py says when. Starts or gates County_In.
+Tag092,Custody.County.CardGame,After an arrest: Tools/caught_story.py says when. Starts or gates County_Cards.
+Tag093,Custody.County.MailCall,After an arrest: Tools/caught_story.py says when. Starts or gates County_Mail.
+Tag094,Custody.County.SomeoneFromTheBlock,After an arrest: Tools/caught_story.py says when. Starts or gates County_Block.
+Tag095,Custody.County.SoupLoan,After an arrest: Tools/caught_story.py says when. Starts or gates County_Soup.
+Tag096,Custody.Court.Brought,After an arrest: Tools/caught_story.py says when. Starts or gates Court_Brought.
+Tag097,Custody.Court.Home,"After an arrest: Tools/caught_story.py says when. Starts or gates After_Home, After_HomeKai."
+Tag098,Custody.Court.Late,After an arrest: Tools/caught_story.py says when. Starts or gates Court_Late.
+Tag099,Custody.Court.Missed,After an arrest: Tools/caught_story.py says when. Starts or gates Court_Missed.
+Tag100,Custody.Court.Over,"After an arrest: Tools/caught_story.py says when. Starts or gates After_Defender, After_Hired, After_Pike."
+Tag101,Custody.CourtCosts,After an arrest: Tools/caught_story.py says when. Starts or gates Court_Costs.
+Tag102,Custody.Deal.CourthouseSteps,After an arrest: Tools/caught_story.py says when. Starts or gates Steps_Signed.
+Tag103,Custody.Deal.Midweek,After an arrest: Tools/caught_story.py says when. Starts or gates Offer_Taken.
+Tag104,Custody.Deal.Today,After an arrest: Tools/caught_story.py says when. Starts or gates Out_Today.
+Tag105,Custody.Dropped,"After an arrest: Tools/caught_story.py says when. Starts or gates Dropped_Kai, Dropped_Pike, Rulings_Dropped, Rulings_DroppedHired."
+Tag106,Custody.File.Closed,"After an arrest: Tools/caught_story.py says when. Starts or gates File_Home, File_HomeHired."
+Tag107,Custody.File.Open,"After an arrest: Tools/caught_story.py says when. Starts or gates File_Questions, File_QuestionsHired, File_Sheet."
+Tag108,Custody.Fine.Call,After an arrest: Tools/caught_story.py says when. Starts or gates Fine_Late.
+Tag109,Custody.Fine.Paid,After an arrest: Tools/caught_story.py says when. Starts or gates Fine_Paid.
+Tag110,Custody.FineCollected,After an arrest: Tools/caught_story.py says when. Starts or gates Fine_Taken.
+Tag111,Custody.Guess.Checked,"After an arrest: Tools/caught_story.py says when. Starts or gates File_GuessBuyer, File_GuessRight, File_GuessWrong."
+Tag112,Custody.Guess.Made,After an arrest: Tools/caught_story.py says when. Starts or gates SmallHours_Guessed.
+Tag113,Custody.Guess.Open,After an arrest: Tools/caught_story.py says when. Fired in SmallHours_Light. Starts or gates SmallHours_Guess.
+Tag114,Custody.Home.Arrived,"After an arrest: Tools/caught_story.py says when. Starts or gates Home_File, Home_Searched, Home_Seed, Home_Untouched."
+Tag115,Custody.Home.FromInside,"After an arrest: Tools/caught_story.py says when. Starts or gates Home_KeyDoreen, Home_KeyKai, Home_KeyKept, Home_Pruitt."
+Tag116,Custody.Home.Later,"After an arrest: Tools/caught_story.py says when. Starts or gates Home_Later, Home_SeedLater."
+Tag117,Custody.Inside.Waiting,After an arrest: Tools/caught_story.py says when. Starts or gates Inside_Week.
+Tag118,Custody.LastWord.Unwritten,After an arrest: Tools/caught_story.py says when. Starts or gates LastWord_None.
+Tag119,Custody.LastWord.Written,"After an arrest: Tools/caught_story.py says when. Starts or gates LastWord_Home, LastWord_Plain, LastWord_Sorry."
+Tag120,Custody.Lawyer.Defender,"After an arrest: Tools/caught_story.py says when. Starts or gates After_Defender, Charges_Added, Court_Defender, File_Home, File_Meet, File_Questions, Offer_Defender, Rule_NothingNew, Rulings_Call, Rulings_Dropped, Rulings_SearchFell, Steps_Odds, Ways_Open."
+Tag121,Custody.Lawyer.Hired,"After an arrest: Tools/caught_story.py says when. Starts or gates After_Hired, Charges_AddedHired, Court_Hired, File_HomeHired, File_MeetHired, File_QuestionsHired, Offer_Hired, Rule_NothingNewHired, Rulings_CallHired, Rulings_DroppedHired, Rulings_SearchFellHired, Steps_OddsHired, Ways_OpenHired."
+Tag122,Custody.LetGo,After an arrest: Tools/caught_story.py says when. Starts or gates LetGo_Hall.
+Tag123,Custody.Lie.Found,"After an arrest: Tools/caught_story.py says when. Starts or gates Lie_Close, Lie_Cousin, Lie_Deliveries, Lie_Found, Lie_Visitors."
+Tag124,Custody.List.Answered,"After an arrest: Tools/caught_story.py says when. Fired in List_Kai, List_Lenny, List_Nadia."
+Tag125,Custody.List.Ignored,"After an arrest: Tools/caught_story.py says when. Fired in List_Kai, List_Lenny, List_Nadia."
+Tag126,Custody.Out.Arrived,After an arrest: Tools/caught_story.py says when. Starts or gates Back_Bus.
+Tag127,Custody.Out.Bondsman,After an arrest: Tools/caught_story.py says when. Starts or gates Out_Bondsman.
+Tag128,Custody.Out.PayInFull,After an arrest: Tools/caught_story.py says when. Starts or gates Out_PayInFull.
+Tag129,Custody.Out.Supervised,After an arrest: Tools/caught_story.py says when. Starts or gates Out_Supervised.
+Tag130,Custody.Out.WaitInside,After an arrest: Tools/caught_story.py says when. Starts or gates Out_WaitInside.
+Tag131,Custody.PaymentMissed,After an arrest: Tools/caught_story.py says when. Starts or gates Strike_Payment.
+Tag132,Custody.Phone.Back,"After an arrest: Tools/caught_story.py says when. Fired in Back_Bag. Starts or gates Back_Kai, Back_Lenny, Back_Mom, Back_Plumber."
+Tag133,Custody.Photo.Blank,After an arrest: Tools/caught_story.py says when. Starts or gates Photo_Blank.
+Tag134,Custody.Photo.Smiling,"After an arrest: Tools/caught_story.py says when. Starts or gates Hearing_Smiling, Photo_Smiling."
+Tag135,Custody.Photo.Sorry,After an arrest: Tools/caught_story.py says when. Starts or gates Photo_Sorry.
+Tag136,Custody.Photo.Tired,After an arrest: Tools/caught_story.py says when. Starts or gates Photo_Tired.
+Tag137,Custody.Plead,After an arrest: Tools/caught_story.py says when. Starts or gates Plead_Guilty.
+Tag138,Custody.Prints.Done,After an arrest: Tools/caught_story.py says when. Starts or gates Prints_Done.
+Tag139,Custody.Property.Listed,After an arrest: Tools/caught_story.py says when. Starts or gates Property_Sheet.
+Tag140,Custody.Questions.One,After an arrest: Tools/caught_story.py says when. Fired in Questions_One. Starts or gates Questions_Two.
+Tag141,Custody.Questions.Ready,"After an arrest: Tools/caught_story.py says when. Fired in Questions_Open, Questions_OpenAgain. Starts or gates Questions_One."
+Tag142,Custody.Questions.Two,After an arrest: Tools/caught_story.py says when. Fired in Questions_Two. Starts or gates Questions_Three.
+Tag143,Custody.Revoked,After an arrest: Tools/caught_story.py says when. Starts or gates Strike_Revoked.
+Tag144,Custody.Routine.CountyBunk,After an arrest: Tools/caught_story.py says when. Starts or gates County_Bunk.
+Tag145,Custody.Routine.CountyCall,After an arrest: Tools/caught_story.py says when. Starts or gates County_Phone.
+Tag146,Custody.Routine.CountyCart,After an arrest: Tools/caught_story.py says when. Starts or gates County_Cart.
+Tag147,Custody.Rule.CheckIn,After an arrest: Tools/caught_story.py says when. Starts or gates Rule_CheckIn.
+Tag148,Custody.Rule.Classes,After an arrest: Tools/caught_story.py says when. Starts or gates Rule_Class.
+Tag149,Custody.Rule.Curfew,After an arrest: Tools/caught_story.py says when. Starts or gates Rule_Curfew.
+Tag150,Custody.Rule.DeputyVisits,After an arrest: Tools/caught_story.py says when. Starts or gates Rule_Visit.
+Tag151,Custody.Rule.NoNewArrests,"After an arrest: Tools/caught_story.py says when. Starts or gates Rule_NothingNew, Rule_NothingNewHired."
+Tag152,Custody.Rule.StayAway,After an arrest: Tools/caught_story.py says when. Starts or gates Rule_StayAway.
+Tag153,Custody.Rulings.Done,"After an arrest: Tools/caught_story.py says when. Starts or gates Rulings_Left, Rulings_Same."
+Tag154,Custody.Scene.Arrest,"After an arrest: Tools/caught_story.py says when. Starts or gates Arrest_Card, Arrest_CardAgain, Arrest_Door, Arrest_Gate, Arrest_HallCold, Arrest_HallWarm, Arrest_Raid, Arrest_Warrant."
+Tag155,Custody.Scene.BailHearing,"After an arrest: Tools/caught_story.py says when. Starts or gates Hearing_Open, Hearing_Smiling."
+Tag156,Custody.Scene.CellDawn,"After an arrest: Tools/caught_story.py says when. Starts or gates Cell_Dawn, Cell_DawnAgain."
+Tag157,Custody.Scene.CellEvening,"After an arrest: Tools/caught_story.py says when. Starts or gates Cell_Evening, Cell_EveningAgain."
+Tag158,Custody.Scene.CellSmallHours,After an arrest: Tools/caught_story.py says when. Starts or gates SmallHours_Light.
+Tag159,Custody.Scene.CourtMorning,"After an arrest: Tools/caught_story.py says when. Starts or gates Court_Bench, Court_Coombs, Court_Defender, Court_DoreenThawed, Court_DoreenTold, Court_DoreenWarm, Court_Hired, Court_Kai, Court_Lenny, Court_Mitch, Court_Nadia, Court_Norris."
+Tag160,Custody.Scene.Fingerprints,"After an arrest: Tools/caught_story.py says when. Starts or gates Prints_Glass, Prints_GlassAgain."
+Tag161,Custody.Scene.LastOffer,"After an arrest: Tools/caught_story.py says when. Starts or gates Steps_NoOffer, Steps_Odds, Steps_OddsHired, Steps_Strong, Steps_Weak."
+Tag162,Custody.Scene.LawyerVisit,"After an arrest: Tools/caught_story.py says when. Starts or gates File_Meet, File_MeetHired, File_Norris, File_Open."
+Tag163,Custody.Scene.Mugshot,After an arrest: Tools/caught_story.py says when. Starts or gates Photo_Feet.
+Tag164,Custody.Scene.PhoneCall,"After an arrest: Tools/caught_story.py says when. Starts or gates Call_Phone, Call_PhoneAgain."
+Tag165,Custody.Scene.Property,"After an arrest: Tools/caught_story.py says when. Starts or gates Property_Tray, Property_TrayAgain."
+Tag166,Custody.Scene.PropertyBack,After an arrest: Tools/caught_story.py says when. Starts or gates Back_Bag.
+Tag167,Custody.Scene.Questions,"After an arrest: Tools/caught_story.py says when. Starts or gates Questions_Open, Questions_OpenAgain."
+Tag168,Custody.Scene.Ride,After an arrest: Tools/caught_story.py says when. Starts or gates Ride_Window.
+Tag169,Custody.Scene.Sentencing,After an arrest: Tools/caught_story.py says when. Starts or gates Sentence_Ladder.
+Tag170,Custody.Scene.Verdict,After an arrest: Tools/caught_story.py says when. Starts or gates Verdict_Wait.
+Tag171,Custody.Scene.WaysOut,"After an arrest: Tools/caught_story.py says when. Starts or gates Ways_Open, Ways_OpenHired."
+Tag172,Custody.Search.Fell,"After an arrest: Tools/caught_story.py says when. Starts or gates Rulings_SearchFell, Rulings_SearchFellHired."
+Tag173,Custody.Sentence.CountyTen,After an arrest: Tools/caught_story.py says when. Starts or gates Sentence_CountyTen.
+Tag174,Custody.Sentence.CountyThirty,After an arrest: Tools/caught_story.py says when. Starts or gates Sentence_CountyThirty.
+Tag175,Custody.Sentence.CountyWeekend,After an arrest: Tools/caught_story.py says when. Starts or gates Sentence_CountyWeekend.
+Tag176,Custody.Sentence.Fine,After an arrest: Tools/caught_story.py says when. Starts or gates Sentence_Fine.
+Tag177,Custody.Sentence.FirstOffender,After an arrest: Tools/caught_story.py says when. Starts or gates Sentence_FirstOffender.
+Tag178,Custody.Sentence.Probation,After an arrest: Tools/caught_story.py says when. Starts or gates Sentence_Probation.
+Tag179,Custody.Sentence.TimeServed,After an arrest: Tools/caught_story.py says when. Starts or gates Sentence_TimeServed.
+Tag180,Custody.Served.County,After an arrest: Tools/caught_story.py says when. Starts or gates County_Out.
+Tag181,Custody.Served.FirstOffender,After an arrest: Tools/caught_story.py says when. Starts or gates Program_Done.
+Tag182,Custody.Served.Probation,"After an arrest: Tools/caught_story.py says when. Starts or gates Probation_Done, Probation_DoneBoat."
+Tag183,Custody.Soup.Borrowed,After an arrest: Tools/caught_story.py says when. Fired in County_Soup.
+Tag184,Custody.Soup.Due,After an arrest: Tools/caught_story.py says when. Starts or gates County_SoupDue.
+Tag185,Custody.Speaks.Kai,After an arrest: Tools/caught_story.py says when. Starts or gates Court_Kai.
+Tag186,Custody.Speaks.Lenny,After an arrest: Tools/caught_story.py says when. Starts or gates Court_Lenny.
+Tag187,Custody.Speaks.Nadia,After an arrest: Tools/caught_story.py says when. Starts or gates Court_Nadia.
+Tag188,Custody.Spot.CustomerTalks,After an arrest: Tools/caught_story.py says when. Starts or gates Spot_CustomerTalks.
+Tag189,Custody.Spot.NeighborTip,After an arrest: Tools/caught_story.py says when. Starts or gates Spot_NeighborTip.
+Tag190,Custody.Spot.PatrolSighting,After an arrest: Tools/caught_story.py says when. Starts or gates Spot_PatrolSighting.
+Tag191,Custody.Spot.PhoneSeized,After an arrest: Tools/caught_story.py says when. Starts or gates Spot_PhoneSeized.
+Tag192,Custody.Spot.PlainView,After an arrest: Tools/caught_story.py says when. Starts or gates Spot_PlainView.
+Tag193,Custody.Spot.SmellComplaint,After an arrest: Tools/caught_story.py says when. Starts or gates Spot_SmellComplaint.
+Tag194,Custody.Spot.TrashPull,After an arrest: Tools/caught_story.py says when. Starts or gates Spot_TrashPull.
+Tag195,Custody.Spot.UtilityRecords,After an arrest: Tools/caught_story.py says when. Starts or gates Spot_UtilityRecords.
+Tag196,Custody.Spot.WitnessStatement,After an arrest: Tools/caught_story.py says when. Starts or gates Spot_WitnessStatement.
+Tag197,Custody.Statement.Cell,After an arrest: Tools/caught_story.py says when. Fired in Cell_Evening.
+Tag198,Custody.Statement.Detective,After an arrest: Tools/caught_story.py says when. Fired in Pike_Friendly.
+Tag199,Custody.Statement.Phone,After an arrest: Tools/caught_story.py says when. Fired in Call_Kai.
+Tag200,Custody.Strike.First,After an arrest: Tools/caught_story.py says when. Starts or gates Strike_First.
+Tag201,Custody.Strike.Second,After an arrest: Tools/caught_story.py says when. Starts or gates Strike_Second.
+Tag202,Custody.Verdict.Lost,After an arrest: Tools/caught_story.py says when. Starts or gates Verdict_Lost.
+Tag203,Custody.Verdict.Won,After an arrest: Tools/caught_story.py says when. Starts or gates Verdict_Won.
+Tag204,Custody.Visit.Found,After an arrest: Tools/caught_story.py says when. Starts or gates Rule_VisitSeen.
+Tag205,Custody.Week.BriefFame,"After an arrest: Tools/caught_story.py says when. Starts or gates PageSix_Lenny, PageSix_Read."
+Tag206,Custody.Week.CourtDay,After an arrest: Tools/caught_story.py says when. Starts or gates CourtDay_Bus.
+Tag207,Custody.Week.DetectiveSaysHi,After an arrest: Tools/caught_story.py says when. Starts or gates Pike_Friendly.
+Tag208,Custody.Week.DoreenKnows,"After an arrest: Tools/caught_story.py says when. Starts or gates Doreen_NotesAgain, Doreen_NotesCold, Doreen_NotesNew, Doreen_NotesWarm."
+Tag209,Custody.Week.LastNight,"After an arrest: Tools/caught_story.py says when. Starts or gates LastNight_Key, LastNight_KeyNoKai, LastNight_Room."
+Tag210,Custody.Week.NewsTravels,"After an arrest: Tools/caught_story.py says when. Starts or gates News_Kai, News_Lenny, News_Nadia, News_Pruitt."
+Tag211,Custody.Week.OnTheList,"After an arrest: Tools/caught_story.py says when. Starts or gates List_Kai, List_Lenny, List_Nadia."
+Tag212,Custody.Week.OneBox,"After an arrest: Tools/caught_story.py says when. Starts or gates Box_Plumber, Box_Unknown."
+Tag213,Custody.Week.RulingsCall,"After an arrest: Tools/caught_story.py says when. Starts or gates Rulings_Call, Rulings_CallHired."
+Tag214,Custody.Week.TheOffer,"After an arrest: Tools/caught_story.py says when. Starts or gates Offer_Call, Offer_Defender, Offer_Hired."
+Tag215,Custody.Week.WrongFile,After an arrest: Tools/caught_story.py says when. Starts or gates Boat_File.
+Tag216,Custody.Work.AskForALetter,After an arrest: Tools/caught_story.py says when. Starts or gates Work_AskForALetter.
+Tag217,Custody.Work.CourtClothes,After an arrest: Tools/caught_story.py says when. Starts or gates Work_CourtClothes.
+Tag218,Custody.Work.EveningClass,After an arrest: Tools/caught_story.py says when. Starts or gates Work_EveningClass.
+Tag219,Custody.Work.HelpOut,After an arrest: Tools/caught_story.py says when. Starts or gates Work_HelpOut.
+Tag220,Custody.Work.OddJob,After an arrest: Tools/caught_story.py says when. Starts or gates Work_OddJob.
+Tag221,Custody.Work.WriteAStatement,After an arrest: Tools/caught_story.py says when. Starts or gates Work_WriteAStatement.
+Tag222,Customer.Anyone.Left,"The regulars' memory: an event when it happens, and a flag for as long as they remember it. Starts or gates Plumber_LostOne."
+Tag223,Customer.Anyone.Loyal,"The regulars' memory: an event when it happens, and a flag for as long as they remember it. Starts or gates Plumber_Regulars."
+Tag224,Customer.Anyone.Remembers.GaveCredit,"The regulars' memory: an event when it happens, and a flag for as long as they remember it. Starts or gates Plumber_Book."
+Tag225,Customer.Anyone.Remembers.MissedMeeting,"The regulars' memory: an event when it happens, and a flag for as long as they remember it. Starts or gates Plumber_MissedDoor."
+Tag226,Customer.Anyone.Remembers.SoldBadBatch,"The regulars' memory: an event when it happens, and a flag for as long as they remember it. Starts or gates Plumber_BatchSold."
+Tag227,Customer.Lenny.Loyal,"The regulars' memory: an event when it happens, and a flag for as long as they remember it. Starts or gates End_Evicted_Lenny."
+Tag228,Customer.Lenny.Remembers.HeavyBag,"The regulars' memory: an event when it happens, and a flag for as long as they remember it. Starts or gates Kai_HeardGood."
+Tag229,Customer.Lenny.Remembers.LightBag,"The regulars' memory: an event when it happens, and a flag for as long as they remember it. Starts or gates Kai_HeardLight."
+Tag230,Customer.Nadia.Loyal,"The regulars' memory: an event when it happens, and a flag for as long as they remember it. Starts or gates End_Evicted_Nadia, End_MoveUp_Nadia, Nadia_Case, Nadia_Folder."
+Tag231,Customer.Nadia.Remembers.FairWeight,"The regulars' memory: an event when it happens, and a flag for as long as they remember it. Starts or gates Nadia_Voicemail."
+Tag232,Customer.Referral.Loyal,"The regulars' memory: an event when it happens, and a flag for as long as they remember it. Starts or gates End_MoveUp_Wren, Referral_Card."
+Tag233,Customer.Referral.Remembers.FairWeight,"The regulars' memory: an event when it happens, and a flag for as long as they remember it. Starts or gates Referral_Slow."
+Tag234,Customer.Referral.Remembers.LightBag,"The regulars' memory: an event when it happens, and a flag for as long as they remember it. Starts or gates Nadia_AboutWren."
+Tag235,Debt.Due,Debt system. Starts or gates Plumber_DebtDue.
+Tag236,Debt.Late,Debt system. Fired in Plumber_CollectShort.
+Tag237,Debt.Paid,"Debt system. Starts or gates End_Evicted_PlumberPaid, End_Stayed_PlumberPaid, Plumber_Squeeze."
+Tag238,Debt.Pay,Fired by the dialogue; the economy checks the cash and pays the debt. Fired in Plumber_CollectPaid.
+Tag239,Debt.Unpaid,"Debt system. Starts or gates End_Evicted_PlumberOwed, End_Stayed_PlumberOwed."
+Tag240,Demo.Ending.Caught,"Demo flow: starts or ends an ending. Fired in Deputy_Caught, Deputy_Raid. Starts or gates End_Caught_Card, End_Caught_DoreenCold, End_Caught_DoreenWarm, End_Caught_Kai, End_Caught_Mom, End_Caught_Phone, End_Caught_Plumber."
+Tag241,Demo.Ending.Evicted,"Demo flow: starts or ends an ending. Starts or gates End_Evicted_Door, End_Evicted_Notice."
+Tag242,Demo.Ending.MoveUp,"Demo flow: starts or ends an ending. Starts or gates End_MoveUp_Cousin, End_MoveUp_Plumber."
+Tag243,Demo.Ending.Stayed,Demo flow: starts or ends an ending. Starts or gates End_Stayed_Pruitt.
+Tag244,Doreen.Cold,"After an arrest: what she and the player are to each other that night. Starts or gates Arrest_HallCold, Doreen_NotesCold, Key_DoreenCold."
+Tag245,Doreen.Friend,"After an arrest: what she and the player are to each other that night. Starts or gates Arrest_HallWarm, Court_DoreenWarm, Doreen_NotesWarm, Key_DoreenWarm."
+Tag246,Doreen.NotesGiven,After an arrest: what she and the player are to each other that night. Starts or gates Doreen_NotesAgain.
+Tag247,Doreen.Stranger,"After an arrest: what she and the player are to each other that night. Starts or gates Doreen_NotesNew, Key_DoreenNew."
+Tag248,Feature.Drying,Switch: on when this feature is built. Starts or gates Tut_Dry.
+Tag249,Feature.Front,"Switch: on when this feature is built. Starts or gates Back_Plumber, Box_Plumber, Plumber_Front, Secret_Floorboard."
+Tag250,Feature.FrontedOunce,Switch: on when this feature is built. Starts or gates Tut_FrontedOunce.
+Tag251,Feature.ShortEnding,"Switch: on when this feature is built. Starts or gates Box_Unknown, End_MoveUp_Cousin, End_MoveUp_KaiShort, End_MoveUp_LennyShort, End_MoveUp_NadiaShort, End_Stayed_PruittCousin, MoveUp_HintPruitt, Secret_FloorboardShort."
+Tag252,Feature.SteamPage,"Switch: on when this feature is built. Starts or gates End_MoveUp_Wishlist, End_Stayed_Wishlist."
+Tag253,Gear.Installed.Bags_Mylar_50,"The gear shop: an order placed, or a piece of gear fitted. Starts or gates Plumber_SmellProof."
+Tag254,Gear.Installed.GrowTent_2x4,"The gear shop: an order placed, or a piece of gear fitted. Starts or gates Plumber_Tent."
+Tag255,Gear.Installed.Kit_pH,"The gear shop: an order placed, or a piece of gear fitted. Starts or gates Plumber_Test."
+Tag256,Gear.Ordered,"The gear shop: an order placed, or a piece of gear fitted. Starts or gates Denise_Hello, Denise_Tomato."
+Tag257,Grow.Clone.Cut,Plant simulation. Starts or gates Plumber_Clones.
+Tag258,Grow.Clone.Rooted,Plant simulation. Starts or gates Clone_Rooted.
+Tag259,Grow.Lamp.On,Plant simulation. Starts or gates Tut_Water.
+Tag260,Grow.Male.Seen,Plant simulation. Starts or gates Plumber_Male.
+Tag261,Grow.Plant.Burned,Plant simulation. Starts or gates Tut_Burned.
+Tag262,Grow.Plant.Harvested,"Plant simulation. Starts or gates Plumber_Buyback, Tut_Dry, Tut_Harvested."
+Tag263,Grow.Plant.Overwatered,Plant simulation. Starts or gates Tut_Drowning.
+Tag264,Grow.Plant.Ready,Plant simulation. Starts or gates Tut_Ready.
+Tag265,Grow.Plant.ReadyToTop,Plant simulation. Starts or gates Plumber_Topping.
+Tag266,Grow.Plant.StageChanged,Plant simulation. Starts or gates Tut_Growing.
+Tag267,Grow.Plant.Thirsty,Plant simulation. Starts or gates Tut_Thirsty.
+Tag268,Grow.Planted.Bagseed,Plant simulation. Starts or gates Plumber_Seeds.
+Tag269,Grow.Seed.Planted,Plant simulation. Starts or gates Tut_Lamp.
+Tag270,Heat.Knock.Answered,Heat system. Fired in Deputy_Knock.
+Tag271,Heat.Knock.DoorOpened,"Heat system. Starts or gates Deputy_Caught, Deputy_Clean."
+Tag272,Heat.Knock.Ignored,Heat system. Fired in Deputy_Knock. Starts or gates Deputy_Card.
+Tag273,Heat.Knock.Passed,"Heat system. Fired in Deputy_Clean. Starts or gates Doreen_KnockCold, Doreen_KnockWarm."
+Tag274,Heat.Knock.Police,Heat system. Starts or gates Deputy_Knock.
+Tag275,Heat.Noticed.DeliverySeesGrow,"Heat system. Starts or gates App_Reported, Plumber_DriverSaw."
+Tag276,Heat.Noticed.ExtraVisitor,"Heat system. Starts or gates Doreen_VisitorsWarm, Doreen_Warning."
+Tag277,Heat.Noticed.FoilWindowHour,Heat system. Starts or gates Notice_Foil.
+Tag278,Heat.Noticed.GrowWasteInTrash,Heat system. Starts or gates Notice_Trash.
+Tag279,Heat.Noticed.LightLeakHour,Heat system. Starts or gates Notice_Light.
+Tag280,Heat.Noticed.NoiseHour,Heat system. Starts or gates Notice_Noise.
+Tag281,Heat.Noticed.SmellLeak,Heat system. Starts or gates Notice_Smell.
+Tag282,Heat.Noticed.VisitorAtNight,Heat system. Starts or gates Notice_LateVisitor.
+Tag283,Heat.Patrol.Slowed,"Heat system. Starts or gates Doreen_Lookout, Patrol_First, Tut_CloseCall."
+Tag284,Heat.Raid.Started,Heat system. Starts or gates Deputy_Raid.
+Tag285,Heat.Tipline.Posted,Heat system. Starts or gates Lobby_Flyer.
+Tag286,Job.Accepted,Fired by the dialogue; the part-time job starts or stays on offer. Fired in Denise_Job. Starts or gates Mom_GardenJob.
+Tag287,Job.Declined,Fired by the dialogue; the part-time job starts or stays on offer. Fired in Denise_Job.
+Tag288,Kai.Away,After an arrest: whether he can be asked for a favor. Starts or gates LastNight_KeyNoKai.
+Tag289,Kai.Near,After an arrest: whether he can be asked for a favor. Starts or gates LastNight_Key.
+Tag290,Order.Accepted,Fired by the dialogue; the order system creates the order. Starts or gates Tut_Bag.
+Tag291,Order.Requested,"Fired by the dialogue; the order system creates the order. Fired in Kai_Hello, Kai_PlusOne, Lenny_First, Nadia_Hello."
+Tag292,Package.PickedUp,Package favor. Starts or gates Plumber_PackageDone.
+Tag293,Power.Bill.High,Power and bills. Starts or gates Pruitt_PowerBill.
+Tag294,Power.Outage,"Power and bills. Starts or gates Doreen_OutageCold, Doreen_OutageWarm, Kai_Outage, Outage_Dark, Plumber_Outage, Pruitt_Outage."
+Tag295,Power.Restored,Power and bills. Starts or gates Power_Back.
+Tag296,Product.Batch.Bad,"A harvest gone bad: the plant simulation finds it, the dialogue says what the player did with it. Starts or gates Batch_Bad."
+Tag297,Product.Batch.Kept,"A harvest gone bad: the plant simulation finds it, the dialogue says what the player did with it. Fired in Batch_Bad."
+Tag298,Product.Batch.ThrownOut,"A harvest gone bad: the plant simulation finds it, the dialogue says what the player did with it. Fired in Batch_Bad. Starts or gates Plumber_BatchOut."
+Tag299,Product.Dried,"Harvest, scale and naming. Starts or gates Plumber_Jars."
+Tag300,Product.Named,"Harvest, scale and naming. Starts or gates Tut_Named."
+Tag301,Rent.Late,Fired by the dialogue; the economy applies it. Fired in Pruitt_FirstShort.
+Tag302,Rent.Paid,"Economy: a rent went through. Starts or gates MoveUp_HintPlumber, MoveUp_HintPruitt."
+Tag303,Rent.Pay,Fired by the dialogue; the economy checks the cash and pays the rent. Fired in Pruitt_FirstRent.
+Tag304,Rent.Raise,Fired by the dialogue; the economy applies it. Fired in Pruitt_NiceThings.
+Tag305,Rent.Surcharge,Fired by the dialogue; the economy applies it. Fired in Pruitt_PowerBill.
+Tag306,Rival.Answer.LetItEnd,Fired by the dialogue; the rival rules act on it (Tools/rival_story.py). Fired in Deal_ThreeDays.
+Tag307,Rival.Answer.Sign,"Fired by the dialogue; the rival rules act on it (Tools/rival_story.py). Fired in Billie_CloseTrouble, Offer_First, SitDown_Trouble, SitDown_TroubleAgain."
+Tag308,Rival.Crew.Folded,"The rival crews: Tools/rival_story.py says when. Starts or gates Gone_Billie, Gone_Pearl, Gone_Plumber, Gone_Rory, Gone_Window."
+Tag309,Rival.Deal.BrokenByThem,The rival crews: Tools/rival_story.py says when. Starts or gates Broken_ByThem.
+Tag310,Rival.Deal.BrokenByYou,"The rival crews: Tools/rival_story.py says when. Starts or gates Broken_ByYou, Broken_ByYouAgain."
+Tag311,Rival.Deal.Ended,"The rival crews: Tools/rival_story.py says when. Starts or gates Deal_Ended, Deal_EndedAgain."
+Tag312,Rival.Deal.Line,"The rival crews: Tools/rival_story.py says when. Starts or gates Line_Again, Line_First."
+Tag313,Rival.Deal.NeedsTwo,The rival crews: Tools/rival_story.py says when. Starts or gates Sign_BothOfYou.
+Tag314,Rival.Deal.Offered,"The rival crews: Tools/rival_story.py says when. Starts or gates Offer_Again, Offer_First."
+Tag315,Rival.Deal.Signed,"The rival crews: Tools/rival_story.py says when. Starts or gates Signed_Again, Signed_First."
+Tag316,Rival.Home.Elsewhere,"The rival crews: Tools/rival_story.py says when. Starts or gates Ask_ByMail, Billie_AtTheCorner, Face_Van, Osei_WrongDoor."
+Tag317,Rival.Home.Halcyon,"The rival crews: Tools/rival_story.py says when. Starts or gates Ask_Who, Billie_Trouble, Face_Window, Osei_Shirts."
+Tag318,Rival.InAll.Deal,"The rival crews: Tools/rival_story.py says when. Starts or gates Billie_Deal, Deal_Invite, Pearl_Deal, Rory_Deal."
+Tag319,Rival.InAll.Quiet,"The rival crews: Tools/rival_story.py says when. Starts or gates Billie_Quiet, Faye_Hello, Pearl_Quiet, Quiet_Invite, Rory_Quiet."
+Tag320,Rival.InAll.Trouble,"The rival crews: Tools/rival_story.py says when. Starts or gates Billie_AtTheCorner, Billie_Trouble, Pearl_Trouble, Rory_Trouble."
+Tag321,Rival.Move.SpreadWord,"The rival crews: Tools/rival_story.py says when. Starts or gates Rory_Card, Rory_CardAgain."
+Tag322,Rival.Now.Deal,"The rival crews: Tools/rival_story.py says when. Starts or gates Deal_AskedForYou, Deal_ThreeDays."
+Tag323,Rival.Now.Quiet,The rival crews: Tools/rival_story.py says when. Starts or gates Quiet_Ticket.
+Tag324,Rival.Regular.LeftForThem,"The rival crews: Tools/rival_story.py says when. Starts or gates Faye_Took, Faye_TookAgain."
+Tag325,Rival.Regular.Told,"The rival crews: Tools/rival_story.py says when. Starts or gates Faye_Why, Faye_WhyAgain."
+Tag326,Rival.Sign.LandlordWord,"The rival crews: Tools/rival_story.py says when. Starts or gates Osei_Shirts, Osei_WrongDoor."
+Tag327,Rival.SitDown.Done,"The rival crews: Tools/rival_story.py says when. Starts or gates SitDown_Deal, SitDown_DealAgain, SitDown_First, SitDown_Trouble, SitDown_TroubleAgain."
+Tag328,Rival.SitDown.NotNow,"The rival crews: Tools/rival_story.py says when. Starts or gates SitDown_Gone, SitDown_NobodyToAsk, SitDown_NothingToSay, SitDown_Ticket."
+Tag329,Rival.SitDown.TooSoon,The rival crews: Tools/rival_story.py says when. Starts or gates SitDown_TooSoon.
+Tag330,Rival.Step.Notice,"The rival crews: Tools/rival_story.py says when. Starts or gates Notice_Again, Notice_Card."
+Tag331,Rival.Step.Warning,The rival crews: Tools/rival_story.py says when. Starts or gates Plumber_Warning.
+Tag332,Rival.Step.Watching,"The rival crews: Tools/rival_story.py says when. Starts or gates Face_Van, Face_Window, Rory_Bus."
+Tag333,Rival.StepDown.Notice,The rival crews: Tools/rival_story.py says when. Starts or gates Easier_Notice.
+Tag334,Rival.StepDown.Watching,The rival crews: Tools/rival_story.py says when. Starts or gates Easier_Watching.
+Tag335,Rival.Story.OverAboutThem,The rival crews: Tools/rival_story.py says when. Starts or gates Pearl_StoryOver.
+Tag336,Rival.Story.OverAboutYou,The rival crews: Tools/rival_story.py says when. Starts or gates Kai_StoryOver.
+Tag337,Rival.Traced.LeanOnRegular,"The rival crews: Tools/rival_story.py says when. Starts or gates Traced_LeanOnRegular, Traced_LeanOnRegularAgain."
+Tag338,Rival.Traced.SpreadWord,"The rival crews: Tools/rival_story.py says when. Starts or gates Traced_SpreadWord, Traced_SpreadWordAgain."
+Tag339,Room.Closet.Opened,"Room and its objects. Starts or gates Tut_FrontedOunce, Tut_Plant."
+Tag340,Room.Feels.Home,"Room and its objects. Starts or gates Home_First, Plumber_Decorating, Pruitt_Pictures."
+Tag341,Room.Floorboard.Opened,"Room and its objects. Starts or gates Floorboard_Found, Secret_Floorboard, Secret_FloorboardShort."
+Tag342,Room.Gift.BusPhoto,Fired by the dialogue; the thing appears in the room. Fired in Lenny_Photo.
+Tag343,Room.Gift.Folder,Fired by the dialogue; the thing appears in the room. Fired in Nadia_Folder.
+Tag344,Room.Gift.GhostDrawing,Fired by the dialogue; the thing appears in the room. Fired in Mom_Box.
+Tag345,Room.Gift.IndexCard,Fired by the dialogue; the thing appears in the room. Fired in Referral_Card.
+Tag346,Room.Gift.MitchCard,Fired by the dialogue; the thing appears in the room. Fired in Undercover_Card.
+Tag347,Room.Gift.NameTag,Fired by the dialogue; the thing appears in the room. Fired in Denise_Job.
+Tag348,Room.Gift.Tin,Fired by the dialogue; the thing appears in the room. Fired in Doreen_Tin.
+Tag349,Room.Gift.TobesClock,Fired by the dialogue; the thing appears in the room. Fired in Stranger_Clock.
+Tag350,Room.Gift.Tomato,Fired by the dialogue; the thing appears in the room. Fired in Denise_Tomato.
+Tag351,Room.Gift.VendingLabel,Fired by the dialogue; the thing appears in the room. Fired in Kai_VendingMachine.
+Tag352,Room.Gift.Wrench,Fired by the dialogue; the thing appears in the room. Fired in Lenny_Wrench.
+Tag353,Room.Grow.Hidden,"Room and its objects. Starts or gates Deputy_Clean, Driver_Clean, Inspection_Clean, Repairman_Clean."
+Tag354,Room.Grow.Visible,"Room and its objects. Starts or gates Deputy_Caught, Driver_Seen, Inspection_Seen, Repairman_Seen."
+Tag355,Room.Pipe.Burst,"Room and its objects. Starts or gates Plumber_RealPlumber, Pruitt_PipeText."
+Tag356,Room.Seed.Found,"Room and its objects. Fired in Home_Seed, Home_SeedLater."
+Tag357,Room.Upgrades.Visible,Room and its objects. Starts or gates Pruitt_NiceThings.
+Tag358,Sale.Completed,Sales at the door. Starts or gates Tut_FirstSale.
+Tag359,Story.Ask.Doreen,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Ask_Who. Starts or gates Doreen_Billie, Doreen_BillieCold."
+Tag360,Story.Ask.DoreenByMail,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Ask_ByMail. Starts or gates Doreen_ByMail, Doreen_ByMailCold."
+Tag361,Story.Ask.Plumber,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Ask_ByMail, Ask_Who. Starts or gates Plumber_Billie."
+Tag362,Story.Billie.Asked,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Billie_Ticket. Starts or gates Billie_Semester, Billie_YouAndMe."
+Tag363,Story.Billie.Chair,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Billie_Deal, Billie_Quiet, SitDown_First. Starts or gates Plumber_BusStop, Plumber_Doorstep."
+Tag364,Story.Billie.Met,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Billie_YouAndMe. Starts or gates Billie_AtTheCorner, Billie_CloseDeal, Billie_CloseQuiet, Billie_CloseTrouble, Billie_Deal, Billie_Quiet, Billie_Trouble, Deal_Invite, Jacket_Deal, Jacket_Quiet, Jacket_Ready, Jacket_Trouble, Plumber_BusStop, Plumber_Doorstep, Quiet_Invite, SitDown_Deal, SitDown_First, SitDown_Trouble."
+Tag365,Story.Billie.Named,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Billie_AtTheCorner, Billie_Ticket, Billie_Trouble, Doreen_Billie, Doreen_BillieCold, Doreen_ByMail, Doreen_ByMailCold, Plumber_Billie, Rory_Rest. Starts or gates Ask_ByMail, Ask_Same, Ask_Who, SitDown_NobodyToAsk, SitDown_NothingToSay."
+Tag366,Story.Billie.Sits,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Billie_AtTheCorner, Billie_Deal, Billie_Quiet, Billie_Trouble, SitDown_First. Starts or gates Billie_Ticket."
+Tag367,Story.Boat.No,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Boat_File. Starts or gates Rule_CheckInNoBoat.
+Tag368,Story.Boat.Yes,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Boat_File. Starts or gates Probation_DoneBoat, Rule_CheckInBoat."
+Tag369,Story.Buyback.Taken,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Plumber_Buyback.
+Tag370,Story.Card.Noticed,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Notice_Card. Starts or gates Notice_Again.
+Tag371,Story.Card.Read,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Notice_Card, Quiet_Ticket. Starts or gates Ask_ByMail, Ask_Same, Ask_Who."
+Tag372,Story.Deal.BrokeIt,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Broken_ByYou. Starts or gates Broken_ByYou, Broken_ByYouAgain, Broken_Halves."
+Tag373,Story.Deal.EndedOnce,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Deal_Ended. Starts or gates Deal_Ended, Deal_EndedAgain."
+Tag374,Story.Deal.Refused,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Offer_First.
+Tag375,Story.Deal.Signed,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Signed_First. Starts or gates Broken_Halves, Signed_Again, Signed_First."
+Tag376,Story.Debt.Started,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Plumber_Front.
+Tag377,Story.Denise.Met,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Denise_Hello. Starts or gates Denise_Cuttings, Denise_Job, Denise_Tomato, End_MoveUp_Denise."
+Tag378,Story.Denise.Taught,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Denise_Offer. Starts or gates Plumber_Jealous.
+Tag379,Story.Doreen.Cold,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Doreen_Door. Starts or gates Doreen_Billie, Doreen_BillieCold, Doreen_ByMail, Doreen_ByMailCold, Doreen_KnockCold, Doreen_OutageCold, Doreen_Warning, End_Caught_DoreenCold, End_Evicted_DoreenCold, End_MoveUp_DoreenCold, End_Stayed_DoreenCold."
+Tag380,Story.Doreen.Friendly,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Doreen_Door. Starts or gates Doreen_KnockWarm, Doreen_Lookout, Doreen_OutageWarm, Doreen_Tin, Doreen_VisitorsWarm, End_Caught_DoreenWarm, End_Evicted_DoreenWarm, End_MoveUp_DoreenWarm, End_Stayed_DoreenWarm."
+Tag381,Story.Doreen.Hostile,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Doreen_Warning.
+Tag382,Story.Doreen.LetIn,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Doreen_NotesWarm. Starts or gates Doreen_Caller.
+Tag383,Story.Doreen.Lookout,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Doreen_Lookout.
+Tag384,Story.Doreen.Thawed,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Key_DoreenCold, Key_DoreenNew. Starts or gates Court_DoreenThawed."
+Tag385,Story.Doreen.Told,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Doreen_Caller. Starts or gates Court_DoreenTold.
+Tag386,Story.Driver.Saw,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Driver_Seen.
+Tag387,Story.Evicted.KeysReturned,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in End_Evicted_Door. Starts or gates End_Evicted_Card, End_Evicted_DoreenCold, End_Evicted_DoreenWarm, End_Evicted_Floorboard, End_Evicted_Kai, End_Evicted_Lenny, End_Evicted_Mom, End_Evicted_Nadia, End_Evicted_PlumberOwed, End_Evicted_PlumberPaid, End_Evicted_Rival."
+Tag388,Story.Face.Seen,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Face_Van, Face_Window."
+Tag389,Story.Faye.Asks,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Faye_Why, Faye_WhyAgain. Starts or gates Faye_Asks, Faye_WhyAgain."
+Tag390,Story.Faye.Met,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Faye_Asks, Faye_Hello, Faye_Mint. Starts or gates Faye_Hello, Faye_Took, Faye_TookAgain, Faye_Why, Faye_WhyAgain."
+Tag391,Story.Faye.Took,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Faye_Took, Faye_TookAgain. Starts or gates Faye_Mint, Faye_TookAgain."
+Tag392,Story.Fifteen.Heard,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Billie_CloseDeal, Billie_CloseQuiet, Billie_CloseTrouble, Gone_Billie. Starts or gates Plumber_Fifteen."
+Tag393,Story.FirstSale.Done,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Tut_FirstSale. Starts or gates Kai_Hello, Lenny_Credit, Lenny_Voicemail_Bus, Plumber_Buyback, Plumber_Package, Plumber_Store."
+Tag394,Story.Gone.Rail,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Gone_Billie. Starts or gates Gone_Jacket, Gone_JacketWorn."
+Tag395,Story.Jacket.Kept,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Gone_Jacket, Jacket_Deal, Jacket_Quiet, Jacket_Trouble. Starts or gates Rory_Jacket."
+Tag396,Story.Jacket.Offered,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Gone_Jacket, Jacket_Deal, Jacket_Quiet, Jacket_Trouble. Starts or gates Gone_Jacket, Gone_JacketWorn, Jacket_Deal, Jacket_Quiet, Jacket_Ready, Jacket_Trouble."
+Tag397,Story.Jacket.Returned,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Jacket_Quiet, Jacket_Trouble."
+Tag398,Story.Kai.Friend,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Kai_Tacos. Starts or gates End_MoveUp_Kai, Kai_Sunday, Kai_VendingMachine."
+Tag399,Story.Kai.KeptOut,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Kai_WantsIn.
+Tag400,Story.Kai.LetIn,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Kai_WantsIn.
+Tag401,Story.Kai.Met,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Kai_Hello. Starts or gates Kai_Outage, Kai_PlusOne, Kai_PocketDial, Kai_RobotCall, Nadia_Hello."
+Tag402,Story.Kai.Visited,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Kai_FirstDoor. Starts or gates After_HomeKai, Back_Kai, Dropped_Kai, End_Caught_Kai, End_Evicted_Kai, End_Stayed_Kai, Kai_Tacos, Kai_WantsIn, News_Kai."
+Tag403,Story.Kai.Warned,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Kai_PocketDial.
+Tag404,Story.Key.Doreen,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in LastNight_Key, LastNight_KeyNoKai. Starts or gates Home_KeyDoreen, Key_DoreenCold, Key_DoreenNew, Key_DoreenWarm."
+Tag405,Story.Key.Kai,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in LastNight_Key. Starts or gates Home_KeyKai, Key_Kai."
+Tag406,Story.Key.Kept,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in LastNight_Key, LastNight_KeyNoKai. Starts or gates Home_KeyKept."
+Tag407,Story.LastWord.Home,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Work_WriteAStatement. Starts or gates LastWord_Home.
+Tag408,Story.LastWord.Plain,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Work_WriteAStatement. Starts or gates LastWord_Plain.
+Tag409,Story.LastWord.Sorry,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Work_WriteAStatement. Starts or gates LastWord_Sorry.
+Tag410,Story.Lenny.CreditCut,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in LennysSister_Text. Starts or gates Lenny_CreditCut.
+Tag411,Story.Lenny.CreditKept,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in LennysSister_Text.
+Tag412,Story.Lenny.Fronted,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Lenny_Credit. Starts or gates Lenny_Late, LennysSister_Text."
+Tag413,Story.Lenny.HalfPaid,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Lenny_Late.
+Tag414,Story.Lenny.Helped,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Lenny_Trouble. Starts or gates Lenny_AfterHelped.
+Tag415,Story.Lenny.PhotoKept,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Lenny_Photo. Starts or gates End_MoveUp_LennyPhoto.
+Tag416,Story.Lenny.Pressed,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Lenny_Late.
+Tag417,Story.Lenny.Refused,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Lenny_Credit. Starts or gates Lenny_PaidCash.
+Tag418,Story.Lenny.SentHome,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Lenny_Trouble. Starts or gates Lenny_AfterSentHome.
+Tag419,Story.Lenny.SoldAnyway,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Lenny_Trouble. Starts or gates Doreen_SawLenny, Lenny_AfterSold, Lenny_Photo."
+Tag420,Story.Lenny.Steadier,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Lenny_AfterHelped, Lenny_AfterSentHome. Starts or gates Lenny_Wrench."
+Tag421,Story.Lenny.WrenchKept,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Lenny_Wrench. Starts or gates End_MoveUp_Lenny.
+Tag422,Story.Lie.Cousin,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Questions_One. Starts or gates Lie_Cousin.
+Tag423,Story.Lie.Deliveries,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Questions_Two. Starts or gates Lie_Deliveries.
+Tag424,Story.Lie.Visitors,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Questions_Three. Starts or gates Lie_Visitors.
+Tag425,Story.Line.Crossed,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Line_First. Starts or gates Line_Again, Line_First."
+Tag426,Story.Mom.Job.Deliveries,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Mom_Text. Starts or gates End_MoveUp_MomDeliveries, Mom_AfterDeliveries."
+Tag427,Story.Mom.Job.NotSaid,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Mom_Text. Starts or gates End_MoveUp_MomNotSaid, Mom_AfterNotSaid."
+Tag428,Story.Mom.Job.Plants,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Mom_Text. Starts or gates End_MoveUp_MomPlants, Mom_AfterPlants."
+Tag429,Story.Mom.Job.Service,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Mom_Text. Starts or gates End_MoveUp_MomService, Mom_AfterService."
+Tag430,Story.Mom.Knows,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Mom_Call. Starts or gates End_MoveUp_MomKnows, Mom_AfterKnows."
+Tag431,Story.Mom.KnowsGarden,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Mom_GardenJob.
+Tag432,Story.Mom.Missed,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Mom_Call.
+Tag433,Story.Mom.PickedUp,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Mom_Call. Starts or gates Mom_AfterDeliveries, Mom_AfterNotSaid, Mom_AfterPlants, Mom_AfterService."
+Tag434,Story.MoveUp.Accepted,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in End_MoveUp_Cousin, End_MoveUp_Plumber. Starts or gates End_MoveUp_Boxes, End_MoveUp_Card, End_MoveUp_Denise, End_MoveUp_DoreenCold, End_MoveUp_DoreenWarm, End_MoveUp_Floorboard, End_MoveUp_Kai, End_MoveUp_KaiShort, End_MoveUp_Lenny, End_MoveUp_LennyPhoto, End_MoveUp_LennyShort, End_MoveUp_Mom, End_MoveUp_MomDeliveries, End_MoveUp_MomKnows, End_MoveUp_MomNotSaid, End_MoveUp_MomPlants, End_MoveUp_MomService, End_MoveUp_Nadia, End_MoveUp_NadiaShort, End_MoveUp_OldJob, End_MoveUp_Pruitt, End_MoveUp_Tease, End_MoveUp_Tobes, End_MoveUp_Window, End_MoveUp_Wishlist, End_MoveUp_Wren."
+Tag435,Story.MoveUp.Window,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in End_MoveUp_Window.
+Tag436,Story.Norris.Advice,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Cell_Evening. Starts or gates File_Norris.
+Tag437,Story.Norris.Orange,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Cell_Dawn, Cell_DawnAgain. Starts or gates Court_Norris."
+Tag438,Story.Offer.Made,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Offer_First. Starts or gates Offer_Again, Offer_First."
+Tag439,Story.Osei.Shirts,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Osei_Shirts, Osei_WrongDoor. Starts or gates Osei_After."
+Tag440,Story.Package.Accepted,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Plumber_Package. Starts or gates Plumber_PackageDone.
+Tag441,Story.Package.Refused,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Plumber_Package.
+Tag442,Story.Pearl.Met,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Pearl_Hotel. Starts or gates Pearl_Deal, Pearl_Quiet, Pearl_Trouble."
+Tag443,Story.Pearl.Stops,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Pearl_Deal, Pearl_Quiet, Pearl_Trouble. Starts or gates Pearl_Hotel."
+Tag444,Story.Pruitt.Warned,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Pruitt_InspectionFailed, Pruitt_InspectionGrowSeen."
+Tag445,Story.Referral.Loud,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Kai_Hello.
+Tag446,Story.Referral.Quiet,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Kai_Hello.
+Tag447,Story.Repairman.Paid,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Repairman_Seen.
+Tag448,Story.Repairman.Talks,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Repairman_Seen.
+Tag449,Story.Rival.NoteRead,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Rival_Note. Starts or gates Ask_Same, Billie_Semester, End_Evicted_Rival, End_Stayed_Rival, Plumber_Rival."
+Tag450,Story.Rory.Jacket,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Rory_Jacket.
+Tag451,Story.Rory.Rest,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Rory_Found, Rory_NotFound. Starts or gates Rory_Rest."
+Tag452,Story.Rory.Seen,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Rory_Bus.
+Tag453,Story.Rory.Starts,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Rory_Card, Rory_Deal, Rory_Quiet, Rory_Trouble. Starts or gates Rory_Window."
+Tag454,Story.Rory.Told,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Rory_Rest. Starts or gates Plumber_Graduated, Rory_Card, Rory_CardAgain, Rory_Deal, Rory_Jacket, Rory_Quiet, Rory_Trouble."
+Tag455,Story.Rory.Window,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Rory_Window. Starts or gates Rory_Found, Rory_NotFound."
+Tag456,Story.Secret.Found,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Secret_Floorboard, Secret_FloorboardShort. Starts or gates End_MoveUp_Floorboard, Rory_Found, Rory_NotFound."
+Tag457,Story.Sheet.Read,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Property_Sheet. Starts or gates Property_SheetRight, Property_SheetWrong."
+Tag458,Story.Sheet.Wrong,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Property_SheetWrong. Starts or gates File_Sheet.
+Tag459,Story.SitDown.Deal,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in SitDown_Deal. Starts or gates SitDown_DealAgain.
+Tag460,Story.SitDown.Trouble,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in SitDown_Trouble. Starts or gates SitDown_TroubleAgain.
+Tag461,Story.Stayed.Mailbox,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in End_Stayed_Mailbox.
+Tag462,Story.Stayed.Settled,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in End_Stayed_Pruitt. Starts or gates End_Stayed_Card, End_Stayed_DoreenCold, End_Stayed_DoreenWarm, End_Stayed_Kai, End_Stayed_Mailbox, End_Stayed_Mom, End_Stayed_PlumberOwed, End_Stayed_PlumberPaid, End_Stayed_PruittCousin, End_Stayed_Rival, End_Stayed_Wishlist."
+Tag463,Story.Stranger.ClockRefused,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Stranger_Clock.
+Tag464,Story.Stranger.Coming,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Kai_PlusOne. Starts or gates End_MoveUp_Tobes, Stranger_Door."
+Tag465,Story.Stranger.FakeBill,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Stranger_FakeBill. Starts or gates Kai_FakeBill.
+Tag466,Story.Stranger.KeptOut,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Stranger_Door.
+Tag467,Story.Stranger.LetIn,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Stranger_Door. Starts or gates Stranger_Closets.
+Tag468,Story.Tobes.Placed,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Rory_Rest.
+Tag469,Story.Traced.Free,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Traced_LeanOnRegular. Starts or gates Traced_LeanOnRegularAgain.
+Tag470,Story.Traced.Word,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Traced_SpreadWord. Starts or gates Traced_SpreadWordAgain.
+Tag471,Story.Tutorial.Harvested,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Tut_Harvested. Starts or gates Plumber_Strains.
+Tag472,Story.Tutorial.ReadyToSell,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Tut_FrontedOunce, Tut_Named. Starts or gates Tut_Door."
+Tag473,Story.Tutorial.RulesDone,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Tut_Door. Starts or gates Lenny_First.
+Tag474,Story.Tutorial.Started,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Tut_MoveIn. Starts or gates Plumber_Front.
+Tag475,Supply.Ordered,Fired by the dialogue; the economy applies it. Starts or gates Plumber_Squeeze.
+Tag476,Supply.PriceRaise,Fired by the dialogue; the economy applies it. Fired in Plumber_Squeeze. Starts or gates Denise_Cuttings.
+Tag477,Time.Evening,"Clock: fired at each time of day. Starts or gates Denise_Job, Doreen_Door, Doreen_SawLenny, Doreen_Tin, Kai_PlusOne, Kai_PocketDial, Kai_RobotCall, Lenny_Voicemail_Bus, LennysSister_Text, Mom_GardenJob, Mom_Voicemail1, Mom_Voicemail2, Mom_Voicemail3, Nadia_Case, Nadia_Hello, Nadia_Voicemail, Plumber_Package."
+Tag478,Time.Morning,"Clock: fired at each time of day. Starts or gates Kai_FakeBill, Kai_HeardGood, Kai_HeardLight, Kai_Hello, Kai_Sunday, Kai_Tacos, Lenny_AfterHelped, Lenny_AfterSentHome, Lenny_AfterSold, Lenny_Credit, Lenny_CreditCut, Lenny_Late, Lenny_PaidCash, Mom_Box, Mom_Call, Mom_Text, Nadia_AboutWren, Plumber_Calendar, Plumber_Strains, Rival_Note, Robot_Voicemail1, Robot_Voicemail2, Stranger_Closets, Tut_MoveIn."
+Tag479,Time.Night,"Clock: fired at each time of day. Starts or gates Referral_Slow, Tut_Sleep."
+Tag480,Visitor.Arrived.DeliveryDriver,"Door: fired when someone knocks. Starts or gates Driver_Clean, Driver_Seen."
+Tag481,Visitor.Arrived.Inspector,"Door: fired when someone knocks. Starts or gates Inspection_Clean, Inspection_Seen."
+Tag482,Visitor.Arrived.Kai,"Door: fired when someone knocks. Starts or gates Kai_FirstDoor, Kai_VendingMachine, Kai_WantsIn."
+Tag483,Visitor.Arrived.Lenny,"Door: fired when someone knocks. Starts or gates Lenny_FirstDoor, Lenny_Photo, Lenny_Trouble, Lenny_Wrench."
+Tag484,Visitor.Arrived.Nadia,"Door: fired when someone knocks. Starts or gates Nadia_FirstDoor, Nadia_Folder."
+Tag485,Visitor.Arrived.Plumber,"Door: fired when someone knocks. Starts or gates Plumber_CollectPaid, Plumber_CollectShort."
+Tag486,Visitor.Arrived.Pruitt,"Door: fired when someone knocks. Starts or gates Pruitt_FirstRent, Pruitt_FirstShort, Pruitt_NiceThings."
+Tag487,Visitor.Arrived.Referral,"Door: fired when someone knocks. Starts or gates Referral_Card, Referral_FirstDoor."
+Tag488,Visitor.Arrived.Repairman,"Door: fired when someone knocks. Starts or gates Repairman_Clean, Repairman_Seen."
+Tag489,Visitor.Arrived.Stranger,"Door: fired when someone knocks. Starts or gates Stranger_Clock, Stranger_Door."
+Tag490,Visitor.Arrived.Undercover,Door: fired when someone knocks. Starts or gates Undercover_Card.
