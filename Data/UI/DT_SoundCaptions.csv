@@ -5,9 +5,9 @@ Knock_Kai,1,[Three quick knocks],Cues,MS_Knock_Kai,The door rattles in its frame
 Knock_Nadia,1,[Three even knocks],Cues,MS_Knock_Nadia,The door rattles in its frame.,
 Knock_Generic,1,[Knocking],Cues,MS_Knock_Generic,The door rattles in its frame.,For anyone without a knock of their own.
 ScaleBeep,1,[Scale beeps],Effects,SW_Scale_Beep,The number on the scale stops changing.,The reading has settled.
-PotDrips,1,[Water drips from the pot],Effects,None,Water puddles under the pot.,The pot is full. Sound arrives with the first-ten-minutes cues.
-Sprout,1,[A tiny crack from the soil],Effects,None,Two leaves push up through the soil.,Plays once a grow.
-Yawn,1,[You yawn],Effects,None,Light falls across the mattress.,The nudge that sleeping is a good idea. Never names or describes the player.
+PotDrips,1,[Water drips from the pot],Effects,SW_OverflowDrip,Water puddles under the pot.,The pot is full.
+Sprout,1,[A tiny crack from the soil],Effects,SW_SproutCrack,Two leaves push up through the soil.,Plays once a grow.
+Yawn,1,[You yawn],Effects,MS_Yawn,Light falls across the mattress.,The nudge that sleeping is a good idea. Never names or describes the player.
 Knock_Police,2,[Three hard knocks],Cues,None,The whole door jumps in its frame.,The first police knock. The thirty seconds start here (#273).
 Knock_PoliceLouder,2,[Harder knocking],Cues,None,The door shakes harder and the chain swings.,The middle of the thirty seconds.
 Knock_PoliceLast,2,[Pounding on the door],Cues,None,The door shakes without stopping.,The last ten seconds.

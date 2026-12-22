@@ -45,6 +45,7 @@ Judge the loop here: whether you want to check on the plant, whether a text make
 | You have a body in a room. Walking, turning and carrying take time, and you only see what you face | One tap turns you to the door, the table, the closet or the bed. Chores are quicker, and a knock while your hands are full costs less |
 | You read the plant by walking around it under a real light | A flat drawing made from the same numbers: height, droop, yellowing, burned tips |
 | You pour, pinch, seal and hand over with the mouse on real objects | Holds, drags and big buttons. How good bagging feels has to be judged again in 3D |
+| The scale beeps every time its number settles, on target or not | It beeps only when the bag is exact |
 | Trimming is a short hold-and-click action, still to be designed | A timing game made for this page. The simulation turns your clean cuts into quality, but the timing is a guess |
 | The can is filled at the sink | The can never runs dry |
 | Two players in the same room | One player |

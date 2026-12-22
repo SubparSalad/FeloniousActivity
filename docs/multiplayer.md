@@ -162,6 +162,7 @@ Built in `UEconomyComponent`, which goes on the game state.
 ### Joining (stage 3)
 
 - A friend joins through a Steam invite or the friends list, into the host's game.
+- **One thing to fix then:** each PC sets the closet door ajar by itself when the game starts. If the host has opened and shut that door, a joiner sees it ajar and the host sees it shut, until somebody uses it. Whether it was ever opened has to be replicated by then.
 - **They arrive through the front door with their own keys, never with a knock**, because in this game a knock always means a customer or the police. They appear in the hallway and walk in. If the door is busy (a customer at the chain, or the police knock), they wait out of sight until it clears. If the chain is on, the server takes it off for them.
 - They catch up from replicated state: the plant, the tray, the jar, the clock and the phone's history. Story scenes and one-off messages don't replay.
 - In version one the only second player is the editor's two-player test. Both players start at once, player 2 by the front door. The default game mode puts each player at a random free start, so tag the two starts `Host` and `Guest` and have the game mode pick by tag.

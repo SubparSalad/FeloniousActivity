@@ -44,8 +44,8 @@ Week 1 starts when the learning months end: the Unreal project is committed, a c
 
 ### The features
 
-**Week 1, groundwork.** The game rules run on the server even in solo, the shared event list exists, the empty data tables are wired in, and the automated test module runs one test. Push-model replication is switched on with `net.IsPushModelEnabled=1` under `[SystemSettings]` in `Config/DefaultEngine.ini` ([#24](https://github.com/SubparSalad/feloniousactivity/issues/24)), along with the rest of [the groundwork week](multiplayer.md#the-groundwork-week) in the multiplayer plan.
-- Done when: the two-player test spawns both players, the console command `net.IsPushModelEnabled` prints 1, and the editor's automation test window shows that first test passing.
+**Week 1, groundwork.** The game rules run on the server even in solo, the shared event list exists, the version one data tables are imported, and the first tests inside Unreal run. Push-model replication is switched on with `net.IsPushModelEnabled=1` under `[SystemSettings]` in `Config/DefaultEngine.ini` ([#24](https://github.com/SubparSalad/feloniousactivity/issues/24)), along with the rest of [the groundwork week](multiplayer.md#the-groundwork-week) in the multiplayer plan.
+- Done when: the two-player test spawns both players, the console command `net.IsPushModelEnabled` prints 1, and the editor's automation test window shows those tests passing.
 
 **1. The studio and its closet** (#260, #261). A gray-box studio with a front door and chain lock, a window, a mattress, a table, a shelf and a closet with one spot for a pot.
 - Done when: in the two-player test, both players walk the whole room, open and close the door, and nobody falls through the floor.
