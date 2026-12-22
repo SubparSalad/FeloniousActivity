@@ -1,14 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 132" font-family="sans-serif" font-size="14">
 <title>The leaf's color on the screen as the lamp comes closer</title>
 <rect width="600" height="132" fill="#1c1c1f"/>
-<rect x="10" y="10" width="108" height="86" fill="#658822"/>
+<rect x="10" y="10" width="108" height="86" fill="#648722"/>
 <text x="64" y="118" fill="#f2f2f2" text-anchor="middle">73 cm</text>
 <rect x="128" y="10" width="108" height="86" fill="#799f2e"/>
 <text x="182" y="118" fill="#f2f2f2" text-anchor="middle">60 cm</text>
-<rect x="246" y="10" width="108" height="86" fill="#a9c952"/>
+<rect x="246" y="10" width="108" height="86" fill="#aac952"/>
 <text x="300" y="118" fill="#f2f2f2" text-anchor="middle">40 cm</text>
 <rect x="364" y="10" width="108" height="86" fill="#d1e488"/>
 <text x="418" y="118" fill="#f2f2f2" text-anchor="middle">25 cm</text>
-<rect x="482" y="10" width="108" height="86" fill="#e1efab"/>
+<rect x="482" y="10" width="108" height="86" fill="#e1efaa"/>
 <text x="536" y="118" fill="#f2f2f2" text-anchor="middle">18 cm</text>
 </svg>

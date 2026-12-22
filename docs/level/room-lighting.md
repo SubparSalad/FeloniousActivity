@@ -296,13 +296,13 @@ These are the numbers behind that table. Each is how bright a spot looks on the 
 <!-- BEGIN GENERATED: room -->
 | Time | Mattress | Middle of the floor | Darkest corner | Wall by the clock | West wall | Inside the closet |
 | --- | --- | --- | --- | --- | --- | --- |
-| 7:00 a.m. | 191 | 99 | 51 | 160 | 164 | 206 |
+| 7:00 a.m. | 192 | 99 | 51 | 159 | 164 | 207 |
 | 9:00 a.m. | 250 | 119 | 64 | 190 | 203 | 208 |
-| 12:00 p.m. | 228 | 131 | 72 | 204 | 214 | 208 |
+| 12:00 p.m. | 228 | 131 | 72 | 203 | 214 | 209 |
 | 3:00 p.m. | 226 | 129 | 70 | 201 | 211 | 208 |
-| 6:00 p.m. | 204 | 109 | 58 | 179 | 186 | 206 |
-| 7:00 p.m. | 178 | 98 | 51 | 158 | 164 | 206 |
-| 7:45 p.m. | 137 | 89 | 45 | 207 | 137 | 205 |
+| 6:00 p.m. | 204 | 109 | 58 | 178 | 186 | 207 |
+| 7:00 p.m. | 178 | 98 | 51 | 157 | 164 | 206 |
+| 7:45 p.m. | 138 | 89 | 45 | 207 | 136 | 205 |
 | 9:00 p.m. | 113 | 83 | 44 | 134 | 121 | 205 |
 <!-- END GENERATED: room -->
 
@@ -319,11 +319,11 @@ On its own that's a dark, dull green, and it'll look wrong in the color window. 
 <!-- BEGIN GENERATED: leaf -->
 | Lamp to leaf | What it is | Light, lux | Red, green, blue on screen |
 | --- | --- | --- | --- |
-| 73 cm | Where the lamp starts, over a seedling | 37 | 101, 136, 34 |
+| 73 cm | Where the lamp starts, over a seedling | 36 | 100, 135, 34 |
 | 60 cm |  | 49 | 121, 159, 46 |
-| 40 cm | The best distance | 96 | 169, 201, 82 |
+| 40 cm | The best distance | 96 | 170, 201, 82 |
 | 25 cm | The closest that's safe | 200 | 209, 228, 136 |
-| 18 cm | Too close: the leaves burn | 314 | 225, 239, 171 |
+| 18 cm | Too close: the leaves burn | 313 | 225, 239, 170 |
 <!-- END GENERATED: leaf -->
 
 So the light itself warns the player: a leaf that's nearly white is about to burn. When you build the hanging lamp in week 9, give its `Light` the numbers from [Part 3](#part-3-the-lamps).

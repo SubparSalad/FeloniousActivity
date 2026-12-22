@@ -139,7 +139,7 @@ The starter kit has seeds, as many as `StarterSeedCount` in `DT_GameRules` (3 in
 The plant models share one material slot for leaves, `Graybox_Leaf`. You'll make one material with knobs (parameters) that the plant turns.
 
 1. In `Growing/`, right-click → **Material**, named `M_PlantLeaf`. Open it.
-2. **Color.** Add two **Vector Parameters**, `HealthyColor` (a mid green) and `SickColor` (a dull yellow-brown), and a **Scalar Parameter** `Yellowing`. A **Lerp** from HealthyColor to SickColor with Yellowing as **Alpha**.
+2. **Color.** Add two **Vector Parameters**, `HealthyColor` (a dark green: R 0.07, G 0.17, B 0.045, which looks [right under the lamp](../../level/room-lighting.md#the-plant-under-the-lamp)) and `SickColor` (a dull yellow-brown), and a **Scalar Parameter** `Yellowing`. A **Lerp** from HealthyColor to SickColor with Yellowing as **Alpha**.
 3. **Burnt tips.** The models store, in their **Vertex Color**'s alpha (**A**), how far along a leaf each point is: 0 at the stem, 1 at the tip. Add a **Vertex Color** node. Multiply its **A** by itself (sharper tips), then by a Scalar Parameter `TipBurn`. Use that as the Alpha of a second **Lerp**, from the first Lerp's result to a Vector Parameter `BurnColor` (dark brown). Plug it into **Base Color**.
 4. **Droop.** This is the step from [SourceArt/README.md](../../../SourceArt/README.md#importing-into-unreal). Add Scalar Parameters `Droop`, `MaxDroopCm` (default 15) and `SickDroop` (default 0.5). The droop to show is the larger of **Droop** and **Yellowing × SickDroop**, so a sick plant sags even when its water is right: a **Max** node. Multiply it by `MaxDroopCm`, then by **A × A** from the Vertex Color, then by -1. Put that into the **B** (blue, Z) of an **Append Vector**, or a **Make Float 3** with 0 for X and Y, and plug it into **World Position Offset**.
 5. **Apply** and save. Right-click `M_PlantLeaf` → **Create Material Instance**, named `MI_PlantLeaf`. Its parameters can be tuned there without touching the material.
@@ -280,7 +280,7 @@ The plant model needs one number from the lamp: **the height from the soil to th
    - `Hook`: a **Scene** component as the root. This is the point on the closet ceiling the chain hangs from.
    - `Chain`: Static Mesh `SM_LampHanger`, attached to `Hook` at 0, 0, 0.
    - `Lamp`: Static Mesh `SM_GrowLamp_GC75`, attached to `Hook`.
-   - `Light`: a **Rect Light** attached to `Lamp`, pointing straight down. Move your closet Rect Light's settings from [session 14](../first-month/week-3.md#session-14-light-the-studio) onto it, then delete the old one from the level.
+   - `Light`: a **Rect Light** attached to `Lamp`, pointing straight down. Move your closet Rect Light's settings from [session 14](../first-month/week-3.md#session-14-light-the-studio) onto it, then delete the old one from the level. Its Intensity is 50 lumens ([why so few](../../level/room-lighting.md#the-closet-lamp-closet_growlight)).
 3. **Variables:** `Notch` (Integer, **RepNotify**), and `Plant` (type `BP_Plant`, Object Reference, **Instance Editable**).
 4. **OnRep_Notch** (every PC): read the notch spacing and count from the data table, work out the chain length so the lamp hangs at that notch, **Set Relative Scale 3D** on `Chain` with Z = length ÷ 100, and **Set Relative Location** on `Lamp` at Z = -length. Then, only on the server (**Switch Has Authority → Authority**), tell the plant:
    - Lamp height above soil = `Lamp`'s **World Location Z** − (`Plant`'s **Actor Location Z** + 19). The 19 is the top of the soil in the pot model.
@@ -288,7 +288,7 @@ The plant model needs one number from the lamp: **the height from the soil to th
    - `Plant` → **Plant Growth** → **Set Lamp** with the light, the height and **Lamp On** ticked. Version one's lamp stays on day and night; a timer comes with version 4.
 5. **Add BPI_Usable.** **On Used:** `AdjustUp` (the mouse wheel rolled forward, from week 3) raises one notch and `AdjustDown` lowers one, kept between 0 and the top notch with a **Clamp (Integer)**. The server steps it one notch per call, so a player's PC never says what height to use. **Get Use Prompt:** **Verb** `Raise or lower`, **Action** `Adjust`; at the top or bottom notch, add the reason (`As high as it goes`).
 6. **Event BeginPlay → Switch Has Authority → Authority:** set **Notch** to the starting notch from the data, about 80 cm above the soil, so the plant gets a lamp height from the start. That height grows a plant you can sell even if nobody touches the lamp ([why](../../first-ten-minutes.md#measured-what-first-timer-habits-do-to-the-first-harvest)). Because setting a RepNotify variable in Blueprints runs its OnRep on the server too, the plant hears about it straight away.
-7. **The lamp's glow:** give the lamp's `Graybox_Emitter` slot a simple material with an **Emissive Color** (a warm white × 5).
+7. **The lamp's glow:** give the lamp's `Graybox_Emitter` slot a glowing material, as in [Lamp glow](../../level/room-effects.md#lamp-glow).
 8. In `BP_Plant`, delete the BeginPlay **Set Lamp** from week 5. The lamp tells the plant now.
 9. **Place it:** drag `BP_GrowLamp` into the closet with `Hook` on the ceiling above the pot. In its Details, set **Plant** to the `BP_Plant` in the level.
 

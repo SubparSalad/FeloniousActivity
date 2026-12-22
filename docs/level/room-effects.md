@@ -50,7 +50,7 @@ A surface can give off light itself. Unreal calls that **emissive**. With the ca
 ### Put it on
 
 1. Double-click `SM_GrowLamp_GC75` in the Content Drawer. In **Details** → **Material Slots**, set `Graybox_Emitter` to `MI_LampGlow`. Save.
-2. If your project has a ceiling bulb model, do the same with `MI_BulbGlow`. Then click the bulb in the level and untick **Cast Shadow**, or it'll block the light sitting inside it.
+2. Do the same for `SM_CeilingBulb`, with `MI_BulbGlow`. Then click `Bulb` in the Outliner and untick **Cast Shadow**, or it'll block the light sitting inside it.
 3. Leave **Emissive Light Source** unticked. The Rect Light already does the lighting. This material only makes the panel look lit.
 
 ### A little haze around it
@@ -148,7 +148,7 @@ In the [first ten minutes](../first-ten-minutes.md), nobody tells the player whe
 
 Pouring runs on the server, so the looks need two small messages to every PC. Paste this:
 
-> Add water looks to week 8, on a branch called `mcp/water-looks`. BP_Plant tells every player's PC two things: whether somebody is pouring into it right now, and each time a pour ran past full and drained. The server decides both; use RepNotify or a multicast, whichever docs/multiplayer.md prefers. Each PC then draws its own looks. While pouring: a stream from the can's spout down to the soil, using the gray-box water stream model in SourceArt/Growing if it's there and a 1 cm wide cylinder if not, scaled on Z to the distance. When it drains: a Niagara burst called NS_PotDrip at the pot's base, 6 drops over 3 seconds, slowing, with SW_OverflowDrip; and a flat puddle under the pot that spreads from nothing to 40 cm across over 4 seconds, then shrinks away over two in-game hours. Pouring again while it's there keeps it at full size. Everything uses M_Water. A player who joins late sees the puddle but not old drips. Then tell me what to check.
+> Add water looks to week 8, on a branch called `mcp/water-looks`. BP_Plant tells every player's PC two things: whether somebody is pouring into it right now, and each time a pour ran past full and drained. The server decides both; use RepNotify or a multicast, whichever docs/multiplayer.md prefers. Each PC then draws its own looks. While pouring: a stream from the can's spout down to the soil, using SM_WaterStream from SourceArt/Growing, scaled on Z to the distance. When it drains: a Niagara burst called NS_PotDrip at the pot's base, 6 drops over 3 seconds, slowing, with SW_OverflowDrip; and SM_Puddle under the pot, which spreads from nothing to 40 cm across over 4 seconds, then shrinks away over two in-game hours. Pouring again while it's there keeps it at full size. Everything uses M_Water. A player who joins late sees the puddle but not old drips. Then tell me what to check.
 
 **When it's right:**
 
