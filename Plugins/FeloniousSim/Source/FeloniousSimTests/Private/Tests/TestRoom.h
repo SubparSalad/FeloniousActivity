@@ -42,8 +42,10 @@ namespace SimTests
 		// closed and opened again.
 		bool Open(FAutomationTestBase& Test, const FPlantTables& Tables, const TCHAR* StrainRow, bool bSave);
 
-		// Another pot in the same room, or null (and a failed test) if it couldn't start.
-		UPlantGrowthComponent* AddPot(FAutomationTestBase& Test, const FPlantTables& Tables, const TCHAR* StrainRow, bool bSave);
+		// Another pot in the same room, or null (and a failed test) if it couldn't start. With
+		// bLampFirst its lamp speaks before the pot has started, as it can in a level, where actors
+		// start in no fixed order.
+		UPlantGrowthComponent* AddPot(FAutomationTestBase& Test, const FPlantTables& Tables, const TCHAR* StrainRow, bool bSave, bool bLampFirst = false);
 
 		// Hangs a lamp like the starter one above a pot and switches it on.
 		static void HangLamp(UPlantGrowthComponent& Plant);

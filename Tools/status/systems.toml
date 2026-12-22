@@ -542,11 +542,11 @@ name = "The Steam page"
 about = "What the store page says, what it shows, and which stage makes each claim true."
 stage = "4"
 version = 6
-design = ["docs/marketing/steam-store-page.md"]
+design = ["docs/marketing/steam-store-page.md", "docs/marketing/logo-and-capsules.md"]
 content = ["docs/marketing/steam-store-page.md#short-description"]
-coming = ["art"]
+art = ["docs/marketing/store-art", "SourceArt/Marketing/Fonts"]
 unreal = []
-next = "Screenshots and a trailer need the finished room"
+next = "Pick a logo. Screenshots and a trailer need the finished room"
 
 [[system]]
 name = "Devlogs, the trailer and press"
