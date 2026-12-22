@@ -68,6 +68,7 @@ namespace SaveSim
 			Fields.Amount(1, Lasting);
 			Fields.Amount(2, Jolt);
 			Fields.Minute(3, JoltMinute);
+			Fields.Check(Lasting <= NerveSim::MaxNerve && Jolt <= NerveSim::MaxNerve);
 		}
 
 		// Inside the skill model object.

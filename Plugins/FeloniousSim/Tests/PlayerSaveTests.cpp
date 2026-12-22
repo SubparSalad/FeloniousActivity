@@ -644,6 +644,8 @@ SIM_TEST("Nerve: a calm player is saved in the same bytes as before there was an
 	};
 	Refused({ std::numeric_limits<float>::quiet_NaN(), 0.f, 0 }, "Nerve that isn't a number");
 	Refused({ 0.f, -5.f, 0 }, "a jolt below nothing");
+	Refused({ 100.5f, 0.f, 0 }, "Nerve past the most there is");
+	Refused({ 0.f, 100.5f, 0 }, "a jolt past the most there is");
 	Refused({ 0.f, 5.f, -1 }, "a jolt from before the game began");
 	Refused({ 0.f, 5.f, std::numeric_limits<std::int64_t>::max() }, "a jolt at the end of time");
 }
